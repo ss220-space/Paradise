@@ -16,6 +16,8 @@
 	custom_price = PAYCHECK_LOWER
 	var/ignore_flags = FALSE
 	var/safety_hypo = FALSE
+	/// Allow use for empty reagents
+	var/allow_empty = FALSE
 
 /obj/item/reagent_containers/hypospray/get_ru_names()
 	return list(
@@ -34,6 +36,10 @@
 		return .
 
 	if(!reagents || !reagents.total_volume)
+		if(allow_empty)
+			. |= ATTACK_CHAIN_SUCCESS
+			return
+
 		balloon_alert(user, "пусто!")
 		return .
 
@@ -465,17 +471,20 @@
 	return
 
 /obj/item/reagent_containers/hypospray/autoinjector/attack(mob/living/carbon/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	if(!reagents.total_volume || spent)
+	if(spent || !(allow_empty || reagents.total_volume))
 		balloon_alert(user, "инъектор пуст!")
 		return ATTACK_CHAIN_PROCEED
 	if(only_self && target != user)
 		balloon_alert(user, "только для самоиспользования!")
 		return ATTACK_CHAIN_PROCEED
 	. = ..()
-	if(ATTACK_CHAIN_SUCCESS_CHECK(.))
+	if(allow_empty || ATTACK_CHAIN_SUCCESS_CHECK(.))
 		spent = TRUE
 		update_icon(UPDATE_ICON_STATE)
-		playsound(loc, 'sound/effects/stimpak.ogg', 35, TRUE)
+		on_success_inject(target, user, def_zone)
+
+/obj/item/reagent_containers/hypospray/autoinjector/proc/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	playsound(loc, 'sound/effects/stimpak.ogg', 35, TRUE)
 
 /obj/item/reagent_containers/hypospray/autoinjector/examine(mob/user)
 	. = ..()
