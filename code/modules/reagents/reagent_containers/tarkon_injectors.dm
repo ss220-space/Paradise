@@ -109,3 +109,14 @@
 	name = "Антидот xTG-12"
 	desc = "Выводит все реагенты из тела."
 	icon_state = "TG12"
+
+
+
+// MARK: Antidote xTG-12
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj_1
+	name = "stimulator SJ-1"
+	desc = "Боевой стимулятор. Используется для увеличения силы и выносливости перед боем. Уменьшает ощущение боли. Разрешен к применению бойцами спецподразделений. Разработан Terra Group Labs, с маркировкой SJ1. Имеет побочные эффекты."
+	icon_state = "SJ1"
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj_1/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	target.apply_status_effect(/datum/status_effect/sport_grouped/strength_level_delta, src, 1)
