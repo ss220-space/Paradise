@@ -6,16 +6,64 @@
 	icon_state = "Obdolbos2"
 	list_reagents = list()
 	allow_empty = TRUE
+	/// Alert for effect
+	var/alert_type = null
+
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/update_icon_state()
+	icon_state = "[initial(icon_state)][spent ? "_empty" : ""]"
+
+/atom/movable/screen/alert/tarkov
+	icon = 'icons/obj/medicine/tarkov_injectors.dmi'
+	name = "Эффекты из Таркова"
+	desc = "Вы не должны это видеть в игре."
+	icon_state = "Obdolbos2"
+
+/atom/movable/screen/alert/status_effect/tarkov
+	icon = 'icons/obj/medicine/tarkov_injectors.dmi'
+	name = "Эффекты из Таркова"
+	desc = "Вы не должны это видеть в игре."
+	icon_state = "Obdolbos2"
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/show_alert(mob/living/target)
+	if(alert_type)
+		target.throw_alert(name, alert_type)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/clear_alert(mob/living/target)
+	target.clear_alert(name)
 
 // MARK: P22
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/p22
 	name = "autoinjector P22"
 	desc = "Боевой стимулятор. Разработан Terra Group Labs, с маркировкой P22. Позволяет получать меньшие повреждения костям и сосудам при физическом воздействии за счет пассивного включения в работу внутренней мускулатуры."
 	icon_state = "P22"
+	alert_type = /atom/movable/screen/alert/tarkov/p22
+	var/effect_duration = 300 SECONDS
+	var/damage_mod = 1.25
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/p22/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	. = ..()
-	//TODO vakons: доделать после мержа PR#9036 будет использовать эффект игнора переломов оттуда
+	if(!ishuman(target))
+		return
+	show_alert(target)
+	var/mob/living/carbon/human/human_target = target
+	human_target.add_fracture_ignore_trait(src)
+	RegisterSignal(human_target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(get_damage_mod))
+	addtimer(CALLBACK(src, PROC_REF(on_finish_effect), human_target), effect_duration)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/p22/proc/on_finish_effect(mob/living/carbon/human/human_target)
+	human_target.remove_fracture_ignore_trait(src)
+	UnregisterSignal(human_target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
+	clear_alert(human_target)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/p22/proc/get_damage_mod(datum/source, list/damage_mods, damage_amount, damagetype, def_zone, sharp, obj/item/used_weapon)
+	SIGNAL_HANDLER
+	damage_mods += damage_mod
+
+/atom/movable/screen/alert/tarkov/p22
+	name = "Препарат 22"
+	desc = "Вы не будете получать новые переломы, внутренние и артериальные кровотечения."
+	icon_state = "P22"
 
 
 // MARK: Antidote xTG-12
@@ -36,6 +84,7 @@
 	var/force_tox_reduce = 100
 	var/tox_heal_amount = 5
 	var/brute_damage_amount = 3
+	alert_type = /atom/movable/screen/alert/status_effect/tarkov/xtg_12
 
 /datum/status_effect/antidote_xtg_12/tick(seconds_between_ticks)
 	if(owner.reagents.total_volume > 0)
@@ -56,3 +105,7 @@
 	if(update)
 		owner.updatehealth("heal")
 
+/atom/movable/screen/alert/status_effect/tarkov/xtg_12
+	name = "Антидот xTG-12"
+	desc = "Выводит все реагенты из тела."
+	icon_state = "TG12"
