@@ -12,6 +12,10 @@
 	var/datum/movespeed_modifier/tarkov/movespeed_mod = null
 	/// Damage mods
 	var/alist/damage_mods = null
+	/// Bloodloss amount modificator
+	var/bleeding_mod = 1
+	/// Bleeding regeneration modificator
+	var/bleeding_regen = 1
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/update_icon_state()
 	icon_state = "[initial(icon_state)][spent ? "_empty" : ""]"
@@ -135,6 +139,30 @@
 	if(!istype(human_target))
 		return
 	human_target.remove_fracture_ignore_trait(src)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_bleeding_mod(mob/living/carbon/target, bleeding_mod)
+	RegisterSignal(target, COMSIG_MOB_GET_BLEEDING_MOD, PROC_REF(get_bleeding_mod))
+	src.bleeding_mod = bleeding_mod
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_bleeding_mod(mob/living/carbon/target)
+	UnregisterSignal(target, COMSIG_MOB_GET_BLEEDING_MOD)
+	bleeding_mod = 1
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/get_bleeding_mod(datum/source, list/bleeding_mods)
+	SIGNAL_HANDLER
+	bleeding_mods += bleeding_mod
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_bleeding_regen(mob/living/carbon/target, bleeding_regen)
+	RegisterSignal(target, COMSIG_MOB_GET_BLEEDING_REGEN_MOD, PROC_REF(get_bleeding_regen))
+	src.bleeding_regen = bleeding_regen
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_bleeding_regen(mob/living/carbon/target)
+	UnregisterSignal(target, COMSIG_MOB_GET_BLEEDING_REGEN_MOD)
+	bleeding_regen = 1
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/get_bleeding_regen(datum/source, list/bleeding_regen_mods)
+	SIGNAL_HANDLER
+	bleeding_regen_mods += bleeding_regen
 
 
 // MARK: P22
@@ -299,3 +327,25 @@
 
 /atom/movable/screen/alert/tarkov/sj6_debuff
 	desc = "Ваш организм истощен."
+
+
+// MARK: Zagustin
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin
+	name = "injector \"Zagustin\""
+	desc = "Боевой стимулятор. Используется для расширения способностей организма перед боем."
+	icon_state = "Zagustin"
+	buff_alert = /atom/movable/screen/alert/tarkov/zagustin
+	buff_duration = 240 SECONDS
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_start_buff(mob/living/carbon/target)
+	add_bleeding_mod(target, 0.1)
+	add_bleeding_regen(target, 5)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_finish_buff(mob/living/carbon/target)
+	remove_bleeding_mod(target)
+	remove_bleeding_regen(target)
+
+/atom/movable/screen/alert/tarkov/zagustin
+	name = "Кровоостанавливающее средство \"Загустин\""
+	desc = "Уменьшает кровопотерю и ускоряет заживление кровотечений."
+	icon_state = "Zagustin"

@@ -148,6 +148,13 @@
 	var/current_bleed = 0
 	var/internal_bleeding_rate = 0
 	var/has_arterial_bleed = FALSE
+	// calculate bleeding regeneration
+	var/bleeding_regeneration = BLEEDING_DECREASE
+	var/list/bleeding_regen_mods = list()
+	SEND_SIGNAL(src, COMSIG_MOB_GET_BLEEDING_REGEN_MOD, bleeding_regen_mods)
+	for(var/new_mod in bleeding_regen_mods)
+		bleeding_regeneration *= new_mod
+
 	// calculate total bleeding from bodyparts
 	var/list/bleeding_bodyparts_cache = bleeding_bodyparts
 	for(var/obj/item/organ/external/bodypart as anything in bleeding_bodyparts_cache)
@@ -168,7 +175,7 @@
 			has_arterial_bleed = TRUE
 
 		if(bodypart.bleeding_amount > 0)
-			bodypart.bleeding_amount = max(0, bodypart.bleeding_amount - BLEEDING_DECREASE)
+			bodypart.bleeding_amount = max(0, bodypart.bleeding_amount - bleeding_regeneration)
 			if(bodypart.bleedsuppress > bodypart.bleeding_amount)
 				bodypart.bleedsuppress = bodypart.bleeding_amount
 
@@ -213,6 +220,11 @@
 	var/traneksam_amount = reagents.get_reagent_amount("traneksam_acid")
 	if(traneksam_amount > 0)
 		additional_bleed_mod -= round(clamp((traneksam_amount / 10), 0, 1) * 0.75, 0.05) //traneksam acid suppress existing bleeding
+
+	var/list/bleeding_mods = list()
+	SEND_SIGNAL(src, COMSIG_MOB_GET_BLEEDING_MOD, bleeding_mods)
+	for(var/new_mod in bleeding_mods)
+		additional_bleed_mod *= new_mod
 
 	// calculate speed mod by blood volume
 	var/speed_by_volume = get_bloodloss_speed_mod_by_volume()

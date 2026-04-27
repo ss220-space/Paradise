@@ -88,6 +88,10 @@
 #define COMSIG_MOB_APPLY_BLOCKING_RESISTANCES "mob_apply_blocking_resistances"
 ///from base of /mob/living/proc/apply_damage(): (damage, damagetype, def_zone, blocked, sharp, used_weapon, spread_damage, forced)
 #define COMSIG_MOB_APPLY_DAMAGE "mob_apply_damage"
+///from base of /mob/living/carbon/human/proc/calculate_current_bleeding(): (list/bleeding_mods) for calculate bleeding amount
+#define COMSIG_MOB_GET_BLEEDING_MOD "mob_get_bleeding_mod"
+///from base of /mob/living/carbon/human/proc/calculate_current_bleeding(): (list/bleeding_mods) for calculate bleeding regeneration
+#define COMSIG_MOB_GET_BLEEDING_REGEN_MOD "mob_get_bleeding_regeneration_mod"
 
 ///from base of obj/item/afterattack(): (atom/target, mob/user, proximity_flag, click_parameters)
 #define COMSIG_MOB_ITEM_AFTERATTACK "mob_item_afterattack"
