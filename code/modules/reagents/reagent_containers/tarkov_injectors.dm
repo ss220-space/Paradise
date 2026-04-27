@@ -58,7 +58,8 @@
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/p22/proc/get_damage_mod(datum/source, list/damage_mods, damage_amount, damagetype, def_zone, sharp, obj/item/used_weapon)
 	SIGNAL_HANDLER
-	damage_mods += damage_mod
+	if(damagetype == BRUTE)
+		damage_mods += damage_mod
 
 /atom/movable/screen/alert/tarkov/p22
 	name = "Препарат 22"
@@ -113,10 +114,33 @@
 
 
 // MARK: Antidote xTG-12
-/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj_1
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj1
 	name = "stimulator SJ-1"
 	desc = "Боевой стимулятор. Используется для увеличения силы и выносливости перед боем. Уменьшает ощущение боли. Разрешен к применению бойцами спецподразделений. Разработан Terra Group Labs, с маркировкой SJ1. Имеет побочные эффекты."
 	icon_state = "SJ1"
+	alert_type = /atom/movable/screen/alert/tarkov/sj1
+	var/effect_duration = 180 SECONDS
+	var/stamina_mod = 0.9
 
-/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj_1/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj1/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	show_alert(target)
 	target.apply_status_effect(/datum/status_effect/sport_grouped/strength_level_delta, src, 1)
+	RegisterSignal(target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(get_stamina_damage_mod))
+	ADD_TRAIT(target, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
+	addtimer(CALLBACK(src, PROC_REF(on_finish_effect), target), effect_duration)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj1/proc/get_stamina_damage_mod(datum/source, list/damage_mods, damage_amount, damagetype, def_zone, sharp, obj/item/used_weapon)
+	SIGNAL_HANDLER
+	if(damagetype == STAMINA)
+		damage_mods += stamina_mod
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj1/proc/on_finish_effect(mob/living/carbon/target)
+	target.remove_status_effect(/datum/status_effect/sport_grouped/strength_level_delta, src)
+	UnregisterSignal(target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
+	REMOVE_TRAIT(target, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
+	clear_alert(target)
+
+/atom/movable/screen/alert/tarkov/sj1
+	name = "Стимулятор SJ-1"
+	desc = "Вы чувствуете себя сильнее и не обращаете внимания на боль."
+	icon_state = "SJ1"
