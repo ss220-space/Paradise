@@ -145,12 +145,24 @@
 	UnregisterSignal(target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
 	REMOVE_TRAIT(target, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
 	clear_alert(target)
+	target.throw_alert(name, /atom/movable/screen/alert/tarkov/sj1/debuff)
+	target.add_movespeed_modifier(/datum/movespeed_modifier/tarkov/sj1)
+	addtimer(CALLBACK(src, PROC_REF(on_finish_debuff_effect), target), effect_duration)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj1/proc/on_finish_debuff_effect(mob/living/carbon/target)
+	target.remove_movespeed_modifier(/datum/movespeed_modifier/tarkov/sj1)
+	clear_alert(target)
 
 /atom/movable/screen/alert/tarkov/sj1
 	name = "Стимулятор SJ-1"
 	desc = "Вы чувствуете себя сильнее и не обращаете внимания на боль."
 	icon_state = "SJ1"
 
+/atom/movable/screen/alert/tarkov/sj1/debuff
+	desc = "Вы чувствуете слабость во всем теле."
+
+/datum/movespeed_modifier/tarkov/sj1
+	multiplicative_slowdown = 0.3
 
 // MARK: Stimulator SJ-12
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj12
