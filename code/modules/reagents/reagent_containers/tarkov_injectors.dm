@@ -32,6 +32,12 @@
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/clear_alert(mob/living/target)
 	target.clear_alert(name)
 
+/datum/movespeed_modifier/tarkov
+	movetypes = GROUND
+	blacklisted_movetypes = (FLYING|FLOATING)
+	conflicts_with = MOVE_CONFLICT_GOTTAGOFAST
+
+
 // MARK: P22
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/p22
 	name = "autoinjector P22"
@@ -113,7 +119,7 @@
 
 
 
-// MARK: Antidote xTG-12
+// MARK: Stimulator SJ-1
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj1
 	name = "stimulator SJ-1"
 	desc = "Боевой стимулятор. Используется для увеличения силы и выносливости перед боем. Уменьшает ощущение боли. Разрешен к применению бойцами спецподразделений. Разработан Terra Group Labs, с маркировкой SJ1. Имеет побочные эффекты."
@@ -144,3 +150,31 @@
 	name = "Стимулятор SJ-1"
 	desc = "Вы чувствуете себя сильнее и не обращаете внимания на боль."
 	icon_state = "SJ1"
+
+
+// MARK: Stimulator SJ-12
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj12
+	name = "battle stimulator SJ-12"
+	desc = "Разработан для бойцов спецподразделений. Замедляет работу некоторых функций организма и они временно начинают работать с профицитом потребления энергии. Препарат заставляет выбрасывать вазопрессин в гипоталамусе, что приводит к изменению работы надпочечников, снижает температуру тела и повышает внимательность."
+	icon_state = "SJ12"
+	alert_type = /atom/movable/screen/alert/tarkov/sj12
+	var/effect_duration = 180 SECONDS
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj12/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	show_alert(target)
+	ADD_TRAIT(target, TRAIT_BADASS, UNIQUE_TRAIT_SOURCE(src))
+	target.add_movespeed_modifier(/datum/movespeed_modifier/tarkov/sj12)
+	addtimer(CALLBACK(src, PROC_REF(on_finish_effect), target), effect_duration)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/sj12/proc/on_finish_effect(mob/living/carbon/target)
+	REMOVE_TRAIT(target, TRAIT_BADASS, UNIQUE_TRAIT_SOURCE(src))
+	target.remove_movespeed_modifier(/datum/movespeed_modifier/tarkov/sj12)
+	clear_alert(target)
+
+/atom/movable/screen/alert/tarkov/sj12
+	name = "Боевой стимулятор SJ-12"
+	desc = "Ваша скорость и внимательность повышена."
+	icon_state = "SJ12"
+
+/datum/movespeed_modifier/tarkov/sj12
+	multiplicative_slowdown = -0.2
