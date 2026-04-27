@@ -332,7 +332,7 @@
 // MARK: Zagustin
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin
 	name = "injector \"Zagustin\""
-	desc = "Боевой стимулятор. Используется для расширения способностей организма перед боем."
+	desc = "Ингибирует активаторы профибринолизина и тормозит его превращение в фибринолизин. Временно уменьшает кровопотерю и увеличивает регенерацию ран."
 	icon_state = "Zagustin"
 	buff_alert = /atom/movable/screen/alert/tarkov/zagustin
 	buff_duration = 240 SECONDS
@@ -349,3 +349,65 @@
 	name = "Кровоостанавливающее средство \"Загустин\""
 	desc = "Уменьшает кровопотерю и ускоряет заживление кровотечений."
 	icon_state = "Zagustin"
+
+
+// MARK: Propital
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/propital
+	name = "injector \"Propital\""
+	desc = "Стимулирует процессы регенерации, за счет усиления биосинтеза пуриновых и пиримидиновых оснований, РНК, функциональных и ферментативных клеточных элементов. Повышает метаболизм, здоровье и жизнеспособность. Имеет длительные побочные эффекты."
+	icon_state = "Propital"
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/propital/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	. = ..()
+	target.apply_status_effect(/datum/status_effect/propital_heal)
+	target.adjustCloneLoss(15)
+
+/datum/status_effect/propital_heal
+	id = "heal"
+	duration = 8 SECONDS
+	alert_type = /atom/movable/screen/alert/status_effect/tarkov/propital
+	var/heal_amount = 10
+
+/datum/status_effect/propital_heal/tick(seconds_between_ticks)
+	var/update = NONE
+	update |= owner.heal_overall_damage(heal_amount, heal_amount, updating_health = FALSE)
+	if(prob(30) && ishuman(owner))
+		update |= heal_random_injure(owner)
+	if(update)
+		owner.updatehealth("heal")
+	owner.adjust_nutrition(-5)
+
+/datum/status_effect/propital_heal/proc/heal_random_injure(mob/living/carbon/human/human)
+	var/list/obj/item/organ/external/injures = list()
+	for(var/obj/item/organ/external/bodypart as anything in human.bodyparts)
+		if(isnull(bodypart) || bodypart.is_robotic())
+			continue
+		if(bodypart.has_fracture())
+			injures += bodypart
+			continue
+		if(bodypart.has_arterial_bleeding())
+			injures += bodypart
+			continue
+		if(bodypart.has_internal_bleeding())
+			injures += bodypart
+			continue
+
+	if(!length(injures))
+		return FALSE
+
+	var/obj/item/organ/external/bodypart = pick(injures)
+	if(bodypart.has_fracture())
+		bodypart.mend_fracture()
+		return TRUE
+	if(bodypart.has_arterial_bleeding())
+		bodypart.stop_arterial_bleeding()
+		return TRUE
+	if(bodypart.has_internal_bleeding())
+		bodypart.stop_internal_bleeding()
+		return TRUE
+	return FALSE
+
+/atom/movable/screen/alert/status_effect/tarkov/propital
+	name = "Регенеративный препарат \"Пропитал\""
+	desc = "Регенерация тела."
+	icon_state = "Propital"
