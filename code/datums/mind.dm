@@ -760,6 +760,14 @@
 		. += "<b>NO</b>|<a href='byond://?src=[UID()];zombie=zombie'>zombie</a>|<a href='byond://?src=[UID()];zombie=zombievirus'>infect</a>"
 	. += _memory_edit_role_enabled(ROLE_ZOMBIE)
 
+/datum/mind/proc/memory_edit_mindflayer()
+	. = _memory_edit_header("mindflayer")
+	if(has_antag_datum(/datum/antagonist/mindflayer))
+		. += "<b><font color='red'>MINDFLAYER</font></b>|<a href='byond://?src=[UID()];mindflayer=clear'>no</a>"
+	else
+		. += "<a href='byond://?src=[UID()];mindflayer=mindflayer'>mindflayer</a>|<b>NO</b>"
+	. += _memory_edit_role_enabled(ROLE_MIND_FLAYER)
+
 /datum/mind/proc/edit_memory()
 	if(!SSticker || !SSticker.mode)
 		tgui_alert(usr, "Not before round-start!", "Alert")
@@ -814,6 +822,8 @@
 		sections["vox raider"] = memory_edit_vox_raider()
 		/** Zombies **/
 		sections["zombie"] = memory_edit_zombie(H)
+		/** MINDFLAYER **/
+		sections["mindflayer"] = memory_edit_mindflayer()
 
 	if(isAI(current))
 		sections["malf_ai"] = memory_edit_malf_ai()
@@ -2014,6 +2024,22 @@
 				message_admins("[key_name_admin(usr)] has removed the zombie virus from [key_name(current)].")
 				log_admin("[key_name(usr)] has removed the zombie virus from [key_name(current)].")
 				current.create_log(MISC_LOG, "[key_name(current)] had their zombie virus admin-removed by [key_name_admin(usr)]")
+
+	else if(href_list["mindflayer"])
+		switch(href_list["mindflayer"])
+			if("clear")
+				if(!has_antag_datum(/datum/antagonist/mindflayer))
+					return
+				remove_antag_datum(/datum/antagonist/mindflayer)
+				message_admins("[key_name_admin(usr)] has de-mindflayer'ed [key_name(current)].")
+				log_admin("[key_name(usr)] has de-mindflayer'ed [key_name(current)].")
+			if("mindflayer")
+				if(has_antag_datum(/datum/antagonist/mindflayer))
+					return
+				make_mindflayer()
+				message_admins("[key_name_admin(usr)] has mindflayer'ed [key_name(current)].")
+				log_admin("[key_name(usr)] has mindflayer'ed [key_name(current)].")
+
 
 	else if(href_list["devil"])
 		switch(href_list["devil"])
