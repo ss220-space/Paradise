@@ -31,7 +31,6 @@
 #define COLOR_DARKMODE_BACKGROUND "#202020"
 #define COLOR_DARKMODE_DARKBACKGROUND "#171717"
 #define COLOR_DARKMODE_TEXT "#a4bad6"
-
 // MARK: White & Black
 #define COLOR_WHITE "#ffffff"
 #define COLOR_OFF_WHITE "#fff5ed"

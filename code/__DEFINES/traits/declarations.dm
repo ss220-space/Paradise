@@ -228,6 +228,8 @@
 #define TRAIT_IGNORING_GRAVITY "ignores_gravity"
 /// We have some form of forced gravity acting on us
 #define TRAIT_FORCED_GRAVITY "forced_gravity"
+/// Reflection of projectiles like carp
+#define TRAIT_DEFLECTS_PROJECTILES "deflects_projectiles"
 
 // MARK: item traits
 #define TRAIT_CMAGGED "cmagged"

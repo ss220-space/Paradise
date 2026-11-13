@@ -3,7 +3,7 @@
 #define FLAYER_INNATE_POWER 1
 /// Denotes that this power can only be obtained by purchasing it.
 #define FLAYER_PURCHASABLE_POWER 2
-/// Denotes that this power can not be obtained normally. Primarily used for base types such as [/datum/spell/flayer/weapon].
+/// Denotes that this power can not be obtained normally.
 #define FLAYER_UNOBTAINABLE_POWER 3
 
 /// How many swarms can you drain per person?

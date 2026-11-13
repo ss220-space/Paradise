@@ -712,3 +712,29 @@
 	do_teleport(target, target_turf, 15)
 	user.investigate_log("[key_name_log(user)] teleprodded [key_name_log(target)] from [COORD(target_turf)] to [COORD(target)].", INVESTIGATE_TELEPORTATION)
 
+/obj/item/melee/baton/security/flayerprod
+	name = "swarmprod"
+	icon_state = "swarmprod"
+	base_icon_state = "swarmprod"
+	item_state = "swarmprod"
+	stamina_damage = 45
+	w_class = WEIGHT_CLASS_BULKY
+	flags = ABSTRACT
+	active = TRUE
+	cell = /obj/item/stock_parts/cell/flayerprod
+	var/radio_disable_time = 8 SECONDS
+
+/obj/item/melee/baton/security/flayerprod/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+
+/obj/item/melee/baton/security/flayerprod/update_icon()
+	return
+
+/obj/item/melee/baton/security/flayerprod/screwdriver_act(mob/living/user, obj/item/I)
+	return
+
+/obj/item/melee/baton/security/flayerprod/attack_self(mob/user)
+	return
+
+// Добавить выключение радио

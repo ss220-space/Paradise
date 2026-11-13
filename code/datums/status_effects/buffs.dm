@@ -1100,3 +1100,94 @@
 		return
 	var/mob/living/carbon/human/human_owner = owner
 	human_owner.remove_fracture_ignore_trait(src)
+
+// MindFlayer
+// Rejuv
+/atom/movable/screen/alert/status_effect/flayer_rejuv
+	name = "Регенерация"
+	desc = "Вы регенерируете."
+	icon_state = "drunk2"
+
+/datum/status_effect/flayer_rejuv
+	id = "rejuvination"
+	duration = 5 SECONDS
+	alert_type = /atom/movable/screen/alert/status_effect/flayer_rejuv
+	var/heal_amount = 5 // 25 total healing of both brute and burn at base
+
+/datum/status_effect/flayer_rejuv/on_creation(mob/living/new_owner, extra_duration, extra_heal_amount)
+	if(isnum(extra_duration))
+		duration += extra_duration
+	if(isnum(extra_heal_amount))
+		heal_amount += extra_heal_amount
+	return ..()
+
+/datum/status_effect/flayer_rejuv/on_apply()
+	owner.SetWeakened(0)
+	owner.SetStunned(0)
+	owner.SetKnockdown(0)
+	owner.SetParalysis(0)
+	owner.SetSleeping(0)
+	owner.SetConfused(0)
+	owner.setStaminaLoss(0)
+	owner.set_resting(FALSE, instant = TRUE)
+	owner.get_up(instant = TRUE)
+	return ..()
+
+/datum/status_effect/flayer_rejuv/tick()
+	if(!ishuman(owner) || owner.stat == DEAD)
+		return
+
+	var/mob/living/carbon/human/flayer = owner
+	flayer.adjustBruteLoss(-heal_amount)
+	flayer.adjustFireLoss(-heal_amount)
+	flayer.updatehealth()
+	// if(flayer.has_status_effect(STATUS_EFFECT_TERMINATOR_FORM))
+		// Massive healing when in terminator mode
+		// flayer.adjustStaminaLoss(-60)
+
+// Quicksilver Form
+/atom/movable/screen/alert/status_effect/quicksilver_form
+	name = "Форма ртути"
+	desc = "Ваше тело гораздо менее твердое."
+	icon_state = "high"
+
+/datum/status_effect/quicksilver_form
+	id = "quicksilver_form"
+	duration = 10 SECONDS
+	tick_interval = 0
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/quicksilver_form
+	/// Temporary storage of the owner's flags to restore them properly after the ability is over
+	var/temporary_flag_storage
+	/// Do we also reflect projectiles
+	var/should_deflect = FALSE
+
+/datum/status_effect/quicksilver_form/on_creation(mob/living/new_owner, extra_duration, reflect_projectiles)
+	if(isnum(extra_duration))
+		duration += extra_duration
+	should_deflect = reflect_projectiles
+	return ..()
+
+/datum/status_effect/quicksilver_form/on_apply()
+	var/obj/item/item_one = owner.get_active_hand()
+	if(item_one)
+		item_one.equip_to_best_slot(owner)
+	var/obj/item/item_two = owner.get_inactive_hand()
+	if(item_two)
+		// Equip to best slot only works for the item in the active hand. As such, if we detect an item, we swap, equip, then swap back
+		owner.swap_hand()
+		item_two.equip_to_best_slot(owner)
+		owner.swap_hand()
+	if(should_deflect)
+		ADD_TRAIT(owner, TRAIT_DEFLECTS_PROJECTILES, UNIQUE_TRAIT_SOURCE(src))
+	ADD_TRAIT(owner, TRAIT_HANDS_BLOCKED, "[id]")
+	temporary_flag_storage = owner.pass_flags
+	owner.pass_flags |= (PASSTABLE | PASSGRILLE | PASSMOB | PASSFENCE | PASSDOOR)
+	owner.add_atom_colour(COLOR_SILVER, TEMPORARY_COLOUR_PRIORITY)
+	return TRUE
+
+/datum/status_effect/quicksilver_form/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_DEFLECTS_PROJECTILES, UNIQUE_TRAIT_SOURCE(src))
+	REMOVE_TRAIT(owner, TRAIT_HANDS_BLOCKED, "[id]")
+	owner.pass_flags = temporary_flag_storage
+	owner.remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_SILVER)

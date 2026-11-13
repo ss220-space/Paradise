@@ -33,6 +33,12 @@
 	/// Have we notified that our victim does not give swarms from draining.
 	var/has_notified = FALSE
 
+/datum/antagonist/mindflayer/New()
+	. = ..()
+	if(!length(ability_list))
+		ability_list = get_spells_of_type(FLAYER_PURCHASABLE_POWER)
+		ability_list += get_passives_of_type(FLAYER_PURCHASABLE_POWER)
+
 /datum/antagonist/mindflayer/add_owner_to_gamemode()
 	SSticker.mode.mindflayers += owner
 
@@ -52,10 +58,12 @@
 		user.faction -= "flayer"
 
 /datum/antagonist/mindflayer/greet()
-	. = list()
-	if(owner?.current && !silent)
-		. += span_userdanger("Вы — пожиратель разума!")
-		. += "Высасывайте мозги голой рукой на вредоносном намерении, чтобы получать рои, затем тратьте их в меню самолучшения."
+	var/list/messages = list()
+	SEND_SOUND(owner.current, sound('sound/ambience/antag/mindflayer_alert.ogg'))
+	messages.Add(span_userdanger("Вы чувствуете, как внутри вашего корпуса что-то шевелится... Вы <b>Пожиратель Разума!</b>"))
+	messages.Add("Поглощайте интеллект, целясь в голову пустой рукой с намерением <b>Вредить (4)</b>, чтобы усиливать свой рой!")
+	return messages
+
 
 /datum/antagonist/mindflayer/Destroy(force)
 	harvesting = null
@@ -103,24 +111,24 @@
 		return FALSE
 
 	if(HAS_TRAIT(owner.current, TRAIT_MINDFLAYER_NULLIFIED))
-		send_swarm_message("We do not have the energy for this...")
+		send_swarm_message("У нас нет на это энергии...")
 		return FALSE
 
 	if(IS_MINDFLAYER(H))
-		send_swarm_message("Their hive rejects the connection.")
+		send_swarm_message("Их улей отвергает связь.")
 		return FALSE
 
 	var/obj/item/organ/internal/brain/brain = H.get_int_organ(/obj/item/organ/internal/brain)
 	if(!istype(brain))
-		send_swarm_message("This entity has no brain to harvest from.")
+		send_swarm_message("У этой сущности нет мозга, который можно поглотить.")
 		return FALSE
 
 	if(!H.ckey && !H.player_ghosted)
-		send_swarm_message("This brain does not contain the spark that feeds us. Find more suitable prey.")
+		send_swarm_message("В этом мозге нет искры, которая питает нас.")
 		return FALSE
 
 	if(brain.get_effective_damage() >= brain.max_damage || (H.stat == DEAD && !H.has_status_effect(STATUS_EFFECT_RECENTLY_SUCCUMBED)))
-		send_swarm_message("We detect no neural activity to harvest from this brain.")
+		send_swarm_message("Мы не обнаруживаем в этом мозге нейронной активности, которую можно поглотить.")
 		return FALSE
 
 	var/unique_drain_id = H.UID()
@@ -129,7 +137,7 @@
 	else if(drained_humans[unique_drain_id] > BRAIN_DRAIN_LIMIT)
 		if(!has_notified)
 			has_notified = TRUE
-			send_swarm_message("You have drained most of the life force from [H]'s brain, and you will get no more swarms from them!")
+			send_swarm_message("Вы высосали большую часть жизненной силы из мозга [H]!")
 		return DRAIN_BUT_NO_SWARMS
 
 	return TRUE
@@ -147,47 +155,45 @@
 		return
 
 	user.visible_message(
-		span_danger("[user] puts [user.p_their()] fingers on [H]'s head and begins harvesting!"),
-		span_userdanger("We begin our harvest on [H].")
+		span_danger("[user] прижима[PLUR_ET_YUT(user)] пальцы к голове [H] и начина[PLUR_ET_YUT(user)] поглощение!"),
+		span_userdanger("Мы начинаем поглощение [H]."),
+		span_notice("Вы слышите гул электричества.")
 	)
-	to_chat(H, span_notice("You hear the hum of electricity."))
 
 	if(!do_after(user, 2 SECONDS, H, show_progress = FALSE))
 		if(!QDELETED(src))
-			send_swarm_message("Our connection was incomplete.")
+			send_swarm_message("Наша связь была неполной.")
 			harvesting = null
 			has_notified = FALSE
 		return
 
 	var/unique_drain_id = H.UID()
 
-	while(do_after(user, DRAIN_TIME, H, show_progress = FALSE))
-		if(QDELETED(src) || QDELETED(user) || QDELETED(H) || QDELETED(drained_brain) || drained_brain.loc != H || owner?.current != user)
-			break
+	while(!do_after(user, DRAIN_TIME, H, show_progress = TRUE))
+		send_swarm_message("Наша связь обрывается.")
+		return
 
-		var/check_harvest = check_valid_harvest(H)
-		if(!check_harvest)
-			break
+	if(QDELETED(src) || QDELETED(user) || QDELETED(H) || QDELETED(drained_brain) || drained_brain.loc != H || owner?.current != user)
+		return
 
-		H.Beam(user, icon_state = "b_beam", icon = 'icons/effects/beam.dmi', time = DRAIN_TIME, beam_color = COLOR_ASSEMBLY_PURPLE)
+	var/check_harvest = check_valid_harvest(H)
+	if(!check_harvest)
+		return
 
-		var/datum/species/victim_species = H.dna?.species
-		var/species_brain_mod = (victim_species && isnum(victim_species.brain_mod)) ? victim_species.brain_mod : 1
-		var/physiology_brain_mod = (H.physiology && isnum(H.physiology.brain_mod)) ? H.physiology.brain_mod : 1
-		var/damage_to_deal = drain_amount * drain_multiplier * species_brain_mod * physiology_brain_mod
-		H.adjustBrainLoss(damage_to_deal, forced = TRUE)
+	H.Beam(user, icon_state = "drain_life", icon = 'icons/effects/effects.dmi', time = DRAIN_TIME)
 
-		if(check_harvest != DRAIN_BUT_NO_SWARMS)
-			adjust_swarms(damage_to_deal)
-			drained_humans[unique_drain_id] += damage_to_deal
+	var/datum/species/victim_species = H.dna?.species
+	var/species_brain_mod = (victim_species && isnum(victim_species.brain_mod)) ? victim_species.brain_mod : 1
+	var/physiology_brain_mod = (H.physiology && isnum(H.physiology.brain_mod)) ? H.physiology.brain_mod : 1
+	var/damage_to_deal = drain_amount * drain_multiplier * species_brain_mod * physiology_brain_mod
+	H.adjustBrainLoss(damage_to_deal, forced = TRUE)
 
-		drained_brain.max_damage = max(1, drained_brain.max_damage - 0.25)
-		drained_brain.temporary_damage += 0.25
+	if(check_harvest != DRAIN_BUT_NO_SWARMS)
+		adjust_swarms(damage_to_deal)
+		drained_humans[unique_drain_id] += damage_to_deal
 
-	if(!QDELETED(src))
-		send_swarm_message("Our connection severs.")
-		harvesting = null
-		has_notified = FALSE
+	drained_brain.max_damage = max(1, drained_brain.max_damage - 0.25)
+	drained_brain.temporary_damage += 0.25
 
 /datum/antagonist/mindflayer/proc/handle_mindflayer()
 	var/mob/living/user = owner?.current
@@ -212,3 +218,67 @@
 	if(flayer_swarm_display)
 		static_inventory -= flayer_swarm_display
 		QDEL_NULL(flayer_swarm_display)
+
+
+/// Called when the mob becomes a mindflayer. Grants innate abilities.
+/datum/antagonist/mindflayer/on_gain()
+	. = ..()
+	var/list/innate_powers = get_spells_of_type(FLAYER_INNATE_POWER)
+	for(var/power_path in innate_powers)
+		var/datum/action/cooldown/spell/flayer/spell = new power_path()
+		add_ability(spell)
+	owner.current.faction += list("flayer")
+
+/// Adds a spell ability to the mindflayer and registers it with the mind's spell list.
+/datum/antagonist/mindflayer/proc/add_ability(datum/action/cooldown/spell/flayer/to_add)
+	if(!to_add)
+		return
+	var/datum/action/cooldown/spell/flayer/existing = has_spell(to_add)
+	if(existing)
+		return
+	to_add.cling = src
+	powers += to_add
+	owner.AddSpell(to_add)
+
+/// Checks if the mindflayer already has a given spell type.
+/datum/antagonist/mindflayer/proc/has_spell(datum/action/cooldown/spell/flayer/to_get)
+	for(var/datum/action/cooldown/spell/flayer/spell in powers)
+		if(istype(spell, to_get))
+			return spell
+	return null
+
+/// Returns a list of all flayer action typepaths of the given power_type.
+/datum/antagonist/mindflayer/proc/get_spells_of_type(spell_type)
+	var/list/spells = list()
+	for(var/spell_path in subtypesof(/datum/action/cooldown/spell/flayer))
+		var/datum/action/cooldown/spell/flayer/temp_spell = new spell_path()
+		if(temp_spell.power_type != spell_type)
+			qdel(temp_spell)
+			continue
+		qdel(temp_spell)
+		spells += spell_path
+	return spells
+
+/// Checks if a mindflayer has a given passive already
+/// * Arguments: to_get - Some datum/mindflayer_passive to check if a mindflayer has
+/// * Returns: The datum/mindflayer_passive if the mindflayer has the passive already, null otherwise
+/datum/antagonist/mindflayer/proc/has_passive(datum/mindflayer_passive/to_get)
+	for(var/datum/mindflayer_passive/passive in powers)
+		if(passive.name == to_get.name)
+			return passive
+	return null
+
+/// Adds a passive ability to the mindflayer
+/// * Arguments: to_add - The passive to add
+/datum/antagonist/mindflayer/proc/add_passive(datum/mindflayer_passive/to_add)
+	if(!to_add)
+		return
+	var/datum/mindflayer_passive/existing = has_passive(to_add)
+	if(existing)
+		return
+	to_add.flayer = src
+	to_add.owner = owner.current
+	to_add.on_apply()
+	powers += to_add
+	check_special_stage_ability(to_add)
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))

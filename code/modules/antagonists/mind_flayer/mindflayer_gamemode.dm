@@ -3,24 +3,25 @@
 	if(!length(mindflayers))
 		return
 
-	var/list/text = list(span_bold(span_fontsize2("The mindflayers were:")))
+	var/list/text = list(span_bold(span_fontsize2("Пожирателями разума были:")))
 	for(var/datum/mind/mindflayer in mindflayers)
 		var/traitorwin = TRUE
-		text += "<br>[mindflayer.get_mind_key()] was [mindflayer.name] and "
+		text += "<br>[mindflayer.get_mind_key()] был [mindflayer.name] ("
 		if(mindflayer.current)
 			if(mindflayer.current.stat == DEAD)
-				text += span_bold("died!")
+				text += span_bold("умер!")
 			else
-				text += span_bold("survived!")
+				text += span_bold("жив!")
 		else
-			text += span_bold("had their body destroyed!")
+			text += span_bold("тело уничтожено!")
+		text += ")"
 
 		var/list/all_objectives = mindflayer.get_all_objectives()
 
 		if(length(all_objectives))
 			var/count = 1
 			for(var/datum/objective/objective in all_objectives)
-				text += "<br><b>Objective #[count]</b>: [objective.explanation_text]"
+				text += "<br><b>Цель #[count]</b>: [objective.explanation_text]"
 				if(objective.check_completion())
 					if(istype(objective, /datum/objective/steal))
 						var/datum/objective/steal/steal_objective = objective
