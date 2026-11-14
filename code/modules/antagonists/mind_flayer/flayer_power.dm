@@ -10,6 +10,8 @@
 	var/power_type = FLAYER_UNOBTAINABLE_POWER
 	/// The cost in swarms to purchase this ability (0 for innate)
 	var/base_cost = 0
+	/// Should this spell's cost increase by a static amount every purchase? 0 means it will stay the base cost for every upgrade.
+	var/static_upgrade_increase = 0
 	/// Current cost to purchase/upgrade (updated when added)
 	var/current_cost = 0
 	/// Category tree this power belongs to (FLAYER_CATEGORY_GENERAL/DESTROYER/INTRUDER)
@@ -25,20 +27,41 @@
 	/// Whether this power checks for nullification implant
 	var/checks_nullification = TRUE
 
-/datum/action/cooldown/spell/flayer/proc/on_purchase(mob/user, datum/antagonist/mindflayer/antag)
-	SHOULD_CALL_PARENT(TRUE)
-	if(!user || !user.mind || !antag)
-		qdel(src)
-		return FALSE
-	cling = antag
-	Grant(user)
-	return TRUE
-
 /datum/action/cooldown/spell/flayer/Destroy(force)
 	if(cling)
 		cling.powers -= src
 	cling = null
 	return ..()
+
+/datum/mindflayer_passive
+	/// Reference to the mindflayer antag datum that owns this passive
+	var/datum/antagonist/mindflayer/flayer
+	/// Current level of the passive
+	var/level = 1
+	/// Max level of the passive
+	var/max_level = 1
+	/// Determines whether the power is always given to the mindflayer or if it must be purchased.
+	var/power_type = FLAYER_UNOBTAINABLE_POWER
+	/// The initial cost of purchasing the passive.
+	var/base_cost = 0
+	/// Should this passive's cost increase by a static amount every purchase? 0 means it will stay the base cost for every upgrade.
+	var/static_upgrade_increase = 0
+	/// The current price to upgrade the passive
+	var/current_cost = 0
+	/// The class that this passive is for or FLAYER_CATEGORY_GENERAL to make it unrelated to a specific tree
+	var/category = FLAYER_CATEGORY_GENERAL
+	/// The current `stage` that we are on for our powers. Currently only hides powers of a higher stage.
+	var/stage = 1
+	/// A brief description of what the passive's upgrades do
+	var/upgrade_info = "This passive needs upgrade info!"
+	/// If the passive checks for a nullification implant/effect, set to FALSE to make it usable despite nullification
+	var/checks_nullification = TRUE
+	/// The name of the passive
+	var/name = "Mindflayer Passive"
+	/// The description of the passive
+	var/desc = "A mindflayer passive."
+	/// Owner mob
+	var/mob/owner
 
 /datum/action/cooldown/spell/flayer/weapon
 	name = "Manifest Weapon"
@@ -109,7 +132,7 @@
 /datum/action/cooldown/spell/flayer/augment_menu
 	name = "Протоколы улучшения"
 	desc = "Выберите, как мы усовершенствуем себя."
-	background_icon_state = "choose_module"
+	button_icon_state = "choose_module"
 	power_type = FLAYER_INNATE_POWER
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_state(mob/user)
@@ -136,11 +159,11 @@
 			on_purchase(user, path)
 			update_static_data(ui.user)
 
-/datum/action/cooldown/spell/flayer/augment_menu/proc/get_powers_of_category(category)
+/datum/antagonist/mindflayer/proc/get_powers_of_category(category)
 	var/list/powers = list()
-	for(var/path in ability_list)
-		if(ispath(path, /datum/spell))
-			var/datum/spell/flayer/spell = path
+	for(var/path in src.ability_list)
+		if(ispath(path, /datum/action/cooldown/spell/flayer))
+			var/datum/action/cooldown/spell/flayer/spell = path
 			if(spell.category == category)
 				powers += list(list(
 					"name" = spell.name,
@@ -155,7 +178,7 @@
 			if(passive.category == category)
 				powers += list(list(
 					"name" = passive.name,
-					"desc" = passive.purchase_text,
+					"desc" = passive.desc,
 					"max_level" = passive.max_level,
 					"cost" = passive.base_cost,
 					"stage" = passive.stage,
@@ -164,7 +187,7 @@
 
 	return powers
 
-/datum/action/cooldown/spell/flayer/augment_menu/proc/build_ability_tabs()
+/datum/antagonist/mindflayer/proc/build_ability_tabs()
 	var/list/ability_tabs = list()
 	for(var/category in category_stage)
 		ability_tabs += list(list(
@@ -177,32 +200,32 @@
 /datum/action/cooldown/spell/flayer/augment_menu/ui_data(mob/user)
 	var/list/data = list()
 	var/list/known_abilities = list()
-	data["usable_swarms"] = flayer.usable_swarms
-	for(var/datum/mindflayer_passive/passive in flayer.powers)
+	data["usable_swarms"] = cling.usable_swarms
+	for(var/datum/mindflayer_passive/passive in cling.powers)
 		known_abilities += list(list(
-									"name" = passive.name,
-										"current_level" = passive.level,
-										"max_level" = passive.max_level,
-										"cost" = passive.current_cost,
-										"upgrade_text" = passive.upgrade_info,
-										"ability_path" = passive.type
-									))
+			"name" = passive.name,
+			"current_level" = passive.level,
+			"max_level" = passive.max_level,
+			"cost" = passive.current_cost,
+			"upgrade_text" = passive.upgrade_info,
+			"ability_path" = passive.type
+		))
 
-	for(var/datum/spell/flayer/spell in flayer.powers)
+	for(var/datum/action/cooldown/spell/flayer/spell in cling.powers)
 		known_abilities += list(list(
-									"name" = spell.name,
-									"current_level" = spell.level,
-									"max_level" = spell.max_level,
-									"cost" = spell.current_cost,
-									"upgrade_text" = spell.upgrade_info,
-									"ability_path" = spell.type
-								))
+			"name" = spell.name,
+			"current_level" = spell.level,
+			"max_level" = spell.max_level,
+			"cost" = spell.current_cost,
+			"upgrade_text" = spell.upgrade_info,
+			"ability_path" = spell.type
+		))
 	data["known_abilities"] = known_abilities
 	return data
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_static_data(mob/user)
 	var/list/static_data = list()
-	static_data["ability_tabs"] = flayer.build_ability_tabs()
+	static_data["ability_tabs"] = cling.build_ability_tabs()
 	return static_data
 
 /*
@@ -210,31 +233,31 @@
  * If so it adds the ability and increments the category stage if needed, then returns TRUE
  * otherwise, returns FALSE
  */
-/datum/antagonist/mindflayer/proc/try_purchase_spell(datum/spell/flayer/to_add)
-	var/datum/spell/flayer/existing_spell = has_spell(to_add)
+/datum/antagonist/mindflayer/proc/try_purchase_spell(datum/action/cooldown/spell/flayer/to_add)
+	var/datum/action/cooldown/spell/flayer/existing_spell = has_spell(to_add)
 	if(existing_spell && (existing_spell.level >= existing_spell.max_level))
-		send_swarm_message("That function is already at its strongest.")
+		send_swarm_message("Эта функция уже достигла своего максимума.")
 		qdel(to_add)
 		return FALSE
 
 	if(to_add.current_cost > get_swarms())
-		send_swarm_message("We need [to_add.current_cost - get_swarms()] more swarm\s for this...")
+		send_swarm_message("Нам нужно ещё [to_add.current_cost - get_swarms()] единиц роя для этого...")
 		qdel(to_add)
 		return FALSE
 
 	if(category_stage[to_add.category] < to_add.stage)
-		send_swarm_message("We do not have all the knowledge needed for this.")
+		send_swarm_message("Нам не хватает всех необходимых знаний для этого.")
 		qdel(to_add)
 		return FALSE
 
 	if(to_add.stage == FLAYER_CAPSTONE_STAGE)
 		if(!can_pick_capstone && !existing_spell)
-			send_swarm_message("We have already forsaken that knowledge.")
+			send_swarm_message("Мы уже отказались от этого знания.")
 			qdel(to_add)
 			return FALSE
 
 		can_pick_capstone = FALSE
-		send_swarm_message("We evolve to the ultimate being.")
+		send_swarm_message("Мы эволюционируем до высшего существа.")
 
 	if(category_stage[to_add.category] == to_add.stage)
 		category_stage[to_add.category] += 1
@@ -253,29 +276,29 @@
 	var/datum/mindflayer_passive/existing_passive = has_passive(to_add)
 	if(existing_passive)
 		if(existing_passive.level >= to_add.max_level)
-			send_swarm_message("That function is already at its strongest.")
+			send_swarm_message("Эта функция уже достигла своего максимума.")
 			return FALSE
 		to_add.current_cost = existing_passive.current_cost
 
 	if(to_add.current_cost > get_swarms())
-		send_swarm_message("We need [to_add.current_cost - get_swarms()] more swarm\s for this...")
+		send_swarm_message("Нам нужно ещё [to_add.current_cost - get_swarms()] единиц роя для этого...")
 		return FALSE
 
 	if(category_stage[to_add.category] < to_add.stage)
-		send_swarm_message("We do not have all the knowledge needed for this...")
+		send_swarm_message("Нам не хватает всех необходимых знаний для этого.")
 		return FALSE
 
 	if(to_add.stage == FLAYER_CAPSTONE_STAGE)
 		if(!can_pick_capstone && !existing_passive)
-			send_swarm_message("We have already forsaken that knowledge.")
+			send_swarm_message("Мы уже отказались от этого знания.")
 			return FALSE
 		can_pick_capstone = FALSE
-		send_swarm_message("We evolve to the ultimate being.")
+		send_swarm_message("Мы эволюционируем до высшего существа.")
 	if(category_stage[to_add.category] == to_add.stage)
 		category_stage[to_add.category] += 1
 
 	adjust_swarms(-to_add.current_cost)
-	add_passive(to_add, src)
+	add_passive(to_add)
 	return TRUE
 /*
  * Mindflayer code relies on on_purchase to grant powers and passives.
@@ -284,15 +307,15 @@
  */
 /datum/action/cooldown/spell/flayer/proc/on_purchase(mob/user, datum/path)
 	SHOULD_CALL_PARENT(TRUE)
-	if(!istype(user) || !user.mind || !flayer)
+	if(!istype(user) || !user.mind || !cling)
 		qdel(src)
 		return FALSE
-	if(ispath(path, /datum/spell))
+	if(ispath(path, /datum/action))
 		var/datum/action/cooldown/spell/flayer/to_add = new path(user)
-		return flayer.try_purchase_spell(to_add)
+		return cling.try_purchase_spell(to_add)
 
 	var/datum/mindflayer_passive/to_add = new path(user) //If its not a spell, it's a passive
-	return flayer.try_purchase_passive(to_add)
+	return cling.try_purchase_passive(to_add)
 
 /// This is the proc that handles spell upgrades, override this to have upgrades change duration/strength etc
 /datum/action/cooldown/spell/flayer/proc/on_apply()
@@ -303,5 +326,5 @@
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "upgraded", level))
 
 /// This is a proc that is called when the ability is purchased and first added to the flayer
-/datum/spell/flayer/proc/spell_purchased() // I'd call it `on_purchased` but that is already taken
+/datum/action/cooldown/spell/flayer/proc/spell_purchased() // I'd call it `on_purchased` but that is already taken
 	return

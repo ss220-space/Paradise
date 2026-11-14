@@ -1191,3 +1191,69 @@
 	REMOVE_TRAIT(owner, TRAIT_HANDS_BLOCKED, "[id]")
 	owner.pass_flags = temporary_flag_storage
 	owner.remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_SILVER)
+
+// Overclock
+#define COMBUSTION_TEMPERATURE 500
+
+/atom/movable/screen/alert/status_effect/overclock
+	name = "Разогнанный"
+	desc = "Вы чувствуете прилив энергии и жар."
+	icon_state = "high"
+
+/datum/status_effect/overclock
+	id = "overclock"
+	alert_type = /atom/movable/screen/alert/status_effect/overclock
+	var/heat_per_tick = 5
+	var/stacks = 0
+	var/danger_stack_amount = 20
+
+/datum/status_effect/overclock/on_creation(mob/living/new_owner, new_heating)
+	if(isnum(new_heating))
+		heat_per_tick = new_heating
+	..()
+
+/datum/status_effect/overclock/on_apply()
+	owner.next_move_modifier -= 0.3 // Same attack speed buff as mephedrone
+	return TRUE
+
+/datum/status_effect/overclock/on_remove()
+	owner.next_move_modifier += 0.3
+
+/datum/status_effect/overclock/tick()
+	owner.bodytemperature += heat_per_tick * ((stacks >= danger_stack_amount) ? 2 : 1) // After 20 seconds the heat penalty doubles
+	if(owner.bodytemperature >= COMBUSTION_TEMPERATURE)
+		owner.adjust_fire_stacks(5)
+		owner.IgniteMob()
+		to_chat(owner, span_userdanger("Ваши компоненты не выдерживают нагрева и воспламеняются!"))
+		qdel(src)
+	stacks += 1
+	if(stacks == danger_stack_amount)
+		to_chat(owner, span_userdanger("Ваши компоненты подвергаются опасной перегрузке!"))
+
+#undef COMBUSTION_TEMPERATURE
+
+// Terminator form
+/atom/movable/screen/alert/status_effect/terminator_form
+	name = "Форма терминатора"
+	desc = "Ваш организм способен на короткое время выйти за пределы своих возможностей."
+	icon_state = "high"
+
+/datum/status_effect/terminator_form
+	id = "terminator_form"
+	duration = 1 MINUTES
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/terminator_form
+	var/mutable_appearance/eye
+
+/datum/status_effect/terminator_form/on_apply()
+	owner.status_flags |= TERMINATOR_FORM
+	ADD_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
+	var/mutable_appearance/overlay = mutable_appearance('icons/mob/clothing/eyes.dmi', "terminator", ABOVE_MOB_LAYER)
+	owner.add_overlay(overlay)
+	eye = overlay
+	return TRUE
+
+/datum/status_effect/terminator_form/on_remove()
+	owner.status_flags &= ~TERMINATOR_FORM
+	REMOVE_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
+	owner.cut_overlay(eye)

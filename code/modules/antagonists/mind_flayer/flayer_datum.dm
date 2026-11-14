@@ -108,6 +108,7 @@
 
 /datum/antagonist/mindflayer/proc/check_valid_harvest(mob/living/carbon/human/H)
 	if(!owner?.current || QDELETED(owner.current) || !H || QDELETED(H))
+		send_swarm_message("Что-то не так...")
 		return FALSE
 
 	if(HAS_TRAIT(owner.current, TRAIT_MINDFLAYER_NULLIFIED))
@@ -160,7 +161,7 @@
 		span_notice("Вы слышите гул электричества.")
 	)
 
-	if(!do_after(user, 2 SECONDS, H, show_progress = FALSE))
+	if(!do_after(user, 2 SECONDS, H, show_progress = TRUE))
 		if(!QDELETED(src))
 			send_swarm_message("Наша связь была неполной.")
 			harvesting = null
@@ -169,31 +170,29 @@
 
 	var/unique_drain_id = H.UID()
 
-	while(!do_after(user, DRAIN_TIME, H, show_progress = TRUE))
-		send_swarm_message("Наша связь обрывается.")
-		return
+	while(do_after(user, DRAIN_TIME, H, NONE, interaction_key = DOAFTER_SOURCE_MINDFLAYER_HARVEST, max_interact_count = 1))
+		var/check_harvest = check_valid_harvest(H)
+		if(!check_harvest)
+			break
+		user.face_atom(H)
+		H.Beam(user, icon_state = "drain_life", icon = 'icons/effects/effects.dmi', time = DRAIN_TIME, beam_color = COLOR_ASSEMBLY_PURPLE)
 
-	if(QDELETED(src) || QDELETED(user) || QDELETED(H) || QDELETED(drained_brain) || drained_brain.loc != H || owner?.current != user)
-		return
+		var/datum/species/victim_species = H.dna?.species
+		var/species_brain_mod = (victim_species && isnum(victim_species.brain_mod)) ? victim_species.brain_mod : 1
+		var/physiology_brain_mod = (H.physiology && isnum(H.physiology.brain_mod)) ? H.physiology.brain_mod : 1
+		var/damage_to_deal = drain_amount * drain_multiplier * species_brain_mod * physiology_brain_mod
+		H.adjustBrainLoss(damage_to_deal, forced = TRUE)
 
-	var/check_harvest = check_valid_harvest(H)
-	if(!check_harvest)
-		return
+		if(check_harvest != DRAIN_BUT_NO_SWARMS)
+			adjust_swarms(damage_to_deal)
+			drained_humans[unique_drain_id] += damage_to_deal
 
-	H.Beam(user, icon_state = "drain_life", icon = 'icons/effects/effects.dmi', time = DRAIN_TIME)
+		drained_brain.max_damage = max(1, drained_brain.max_damage - 0.25)
+		drained_brain.temporary_damage += 0.25
 
-	var/datum/species/victim_species = H.dna?.species
-	var/species_brain_mod = (victim_species && isnum(victim_species.brain_mod)) ? victim_species.brain_mod : 1
-	var/physiology_brain_mod = (H.physiology && isnum(H.physiology.brain_mod)) ? H.physiology.brain_mod : 1
-	var/damage_to_deal = drain_amount * drain_multiplier * species_brain_mod * physiology_brain_mod
-	H.adjustBrainLoss(damage_to_deal, forced = TRUE)
-
-	if(check_harvest != DRAIN_BUT_NO_SWARMS)
-		adjust_swarms(damage_to_deal)
-		drained_humans[unique_drain_id] += damage_to_deal
-
-	drained_brain.max_damage = max(1, drained_brain.max_damage - 0.25)
-	drained_brain.temporary_damage += 0.25
+	send_swarm_message("Наша связь обрывается.")
+	harvesting = null
+	has_notified = FALSE
 
 /datum/antagonist/mindflayer/proc/handle_mindflayer()
 	var/mob/living/user = owner?.current
@@ -247,6 +246,46 @@
 			return spell
 	return null
 
+/// Checks if a mindflayer has a given passive already
+/datum/antagonist/mindflayer/proc/has_passive(datum/mindflayer_passive/to_get)
+	for(var/datum/mindflayer_passive/passive in powers)
+		if(passive.name == to_get.name)
+			return passive
+	return null
+
+/// Adds a passive ability to the mindflayer
+/datum/antagonist/mindflayer/proc/add_passive(datum/mindflayer_passive/to_add)
+	if(!to_add)
+		return
+	var/datum/mindflayer_passive/existing = has_passive(to_add)
+	if(existing)
+		return FALSE
+
+	to_add.flayer = src
+	to_add.owner = owner.current
+	powers += to_add
+	check_special_stage_ability(to_add)
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
+	return TRUE
+
+/// Checks if we are eligible to get a special ability for reaching the third stage in a given subclass
+/datum/antagonist/mindflayer/proc/check_special_stage_ability(datum/action/cooldown/spell/flayer/adding_spell)
+	if(!istype(adding_spell) || category_stage[adding_spell.category] < 3)
+		return
+
+	switch(adding_spell.category)
+		if(FLAYER_CATEGORY_DESTROYER)
+			// if(has_spell(/datum/spell/flayer/techno_wall))
+			// 	return
+			// add_ability(new /datum/spell/flayer/techno_wall)
+			send_swarm_message("We gain the ability to bring our internal firewalls into a crystalized form in the physical world")
+
+		if(FLAYER_CATEGORY_INTRUDER)
+			// if(has_spell(/datum/spell/flayer/self/weapon/access_tuner))
+			// 	return
+			// add_ability(new /datum/spell/flayer/self/weapon/access_tuner)
+			send_swarm_message("We gain the ability to manipulate airlocks from a distance.")
+
 /// Returns a list of all flayer action typepaths of the given power_type.
 /datum/antagonist/mindflayer/proc/get_spells_of_type(spell_type)
 	var/list/spells = list()
@@ -259,26 +298,14 @@
 		spells += spell_path
 	return spells
 
-/// Checks if a mindflayer has a given passive already
-/// * Arguments: to_get - Some datum/mindflayer_passive to check if a mindflayer has
-/// * Returns: The datum/mindflayer_passive if the mindflayer has the passive already, null otherwise
-/datum/antagonist/mindflayer/proc/has_passive(datum/mindflayer_passive/to_get)
-	for(var/datum/mindflayer_passive/passive in powers)
-		if(passive.name == to_get.name)
-			return passive
-	return null
-
-/// Adds a passive ability to the mindflayer
-/// * Arguments: to_add - The passive to add
-/datum/antagonist/mindflayer/proc/add_passive(datum/mindflayer_passive/to_add)
-	if(!to_add)
-		return
-	var/datum/mindflayer_passive/existing = has_passive(to_add)
-	if(existing)
-		return
-	to_add.flayer = src
-	to_add.owner = owner.current
-	to_add.on_apply()
-	powers += to_add
-	check_special_stage_ability(to_add)
-	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
+/// Returns a list of all flayer passive typepaths of the given power_type.
+/datum/antagonist/mindflayer/proc/get_passives_of_type(power_type)
+	var/list/passives = list()
+	for(var/passive_path in subtypesof(/datum/mindflayer_passive))
+		var/datum/mindflayer_passive/temp_passive = new passive_path()
+		if(temp_passive.power_type != power_type)
+			qdel(temp_passive)
+			continue
+		qdel(temp_passive)
+		passives += passive_path
+	return passives

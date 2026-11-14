@@ -21,6 +21,7 @@
 	user.apply_status_effect(STATUS_EFFECT_FLAYER_REJUV, extra_healing)
 
 /datum/action/cooldown/spell/flayer/rejuv/on_apply()
+	..()
 	switch(level)
 		if(FLAYER_POWER_LEVEL_TWO)
 			extra_healing = 3
@@ -50,6 +51,7 @@
 	user.apply_status_effect(STATUS_EFFECT_QUICKSILVER_FORM, extra_duration, should_get_reflection)
 
 /datum/action/cooldown/spell/flayer/quicksilver_form/on_apply()
+	..()
 	switch(level)
 		if(FLAYER_POWER_LEVEL_TWO)
 			should_get_reflection = TRUE
@@ -58,25 +60,45 @@
 
 // Overclock
 /// A toggle ability that makes you speedy and attack faster while heating up, level one cast is guaranteed to hurt a bit.
-// /datum/spell/flayer/self/overclock
-// 	name = "Overclock"
-// 	desc = "Allows us to move and attack faster, at the cost of putting extra strain on our motors and heating us up a dangerous amount."
-// 	power_type = FLAYER_PURCHASABLE_POWER
-// 	base_cooldown = 15 SECONDS
-// 	category = FLAYER_CATEGORY_DESTROYER
-// 	action_icon_state = "strained_muscles"
-// 	stage = 3
-// 	max_level = 3
-// 	base_cost = 125
-// 	upgrade_info = "Upgrading this improves our heat sinks, making us heat up slower."
-// 	var/heat_per_tick = 22
+/datum/action/cooldown/spell/flayer/overclock
+	name = "Разгон"
+	desc = "Позволяет нам двигаться и атаковать быстрее, за счет дополнительной нагрузки на наши двигатели и опасного перегрева."
+	power_type = FLAYER_PURCHASABLE_POWER
+	cooldown_time = 15 SECONDS
+	category = FLAYER_CATEGORY_DESTROYER
+	button_icon_state = "strained_muscles"
+	stage = 3
+	max_level = 3
+	base_cost = 125
+	upgrade_info = "После улучшения наши радиаторы нагреваются медленнее."
+	var/heat_per_tick = 22
 
-// /datum/spell/flayer/self/overclock/cast(list/targets, mob/living/user)
-// 	if(user.has_status_effect(STATUS_EFFECT_OVERCLOCK))
-// 		user.remove_status_effect(STATUS_EFFECT_OVERCLOCK)
-// 		return
-// 	user.apply_status_effect(STATUS_EFFECT_OVERCLOCK, heat_per_tick)
+/datum/action/cooldown/spell/flayer/overclock/cast(list/targets, mob/living/user)
+	if(user.has_status_effect(STATUS_EFFECT_OVERCLOCK))
+		user.remove_status_effect(STATUS_EFFECT_OVERCLOCK)
+		return
+	user.apply_status_effect(STATUS_EFFECT_OVERCLOCK, heat_per_tick)
 
-// /datum/spell/flayer/self/overclock/on_apply()
-// 	..()
-// 	heat_per_tick -= 5
+/datum/action/cooldown/spell/flayer/overclock/on_apply()
+	..()
+	heat_per_tick -= 5
+
+// Terminator
+/datum/action/cooldown/spell/flayer/terminator_form
+	name = "Форма T.E.R.M.I.N.A.T.O.R."
+	desc = "На короткое время мы становимся неуязвимыми к смерти. Однако это нас не исцелит, и мы умрем по истечении срока действия, если будем сильно повреждены. Использование \"Быстрой перезагрузки\" в этой форме будет восстанавливать много выносливости."
+	power_type = FLAYER_PURCHASABLE_POWER
+	cooldown_time = 5 MINUTES // Base uptime is 20%
+	category = FLAYER_CATEGORY_DESTROYER
+	stage = FLAYER_CAPSTONE_STAGE
+	button_icon_state = "mutate"
+	base_cost = 200
+	static_upgrade_increase = 50 // Total cost of 750 swarms
+	max_level = 3
+
+/datum/action/cooldown/spell/flayer/terminator_form/cast(list/targets, mob/living/user)
+	user.apply_status_effect(STATUS_EFFECT_TERMINATOR_FORM)
+
+/datum/action/cooldown/spell/flayer/terminator_form/on_apply()
+	..()
+	// cooldown_handler.recharge_duration -= 1 MINUTES
