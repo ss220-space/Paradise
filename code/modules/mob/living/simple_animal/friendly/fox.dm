@@ -58,6 +58,7 @@
 	icon_living = "fox_forest"
 	icon_dead = "fox_forest_dead"
 	icon_resting = "fox_forest_rest"
+	minbodytemp = 0
 	melee_damage_type = BRUTE
 	melee_damage_upper = 12
 
@@ -74,11 +75,9 @@
 /mob/living/simple_animal/pet/dog/fox/forest/winter
 	weather_immunities = list(TRAIT_SNOWSTORM_IMMUNE)
 
-/mob/living/simple_animal/pet/dog/fox/forest/winter/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
+/mob/living/simple_animal/pet/dog/fox/forest/winter/evil_santa
+	atmos_requirements = null
+	faction = list("hostile", "syndicate", "winter")
 
 //Captain fox
 /mob/living/simple_animal/pet/dog/fox/Renault
@@ -107,6 +106,7 @@
 	icon_living = "Syndifox"
 	icon_dead = "Syndifox_dead"
 	icon_resting = "Syndifox_rest"
+	minbodytemp = 0
 	faction = list("syndicate")
 	unique_pet = TRUE
 	gold_core_spawnable = NO_SPAWN
@@ -125,12 +125,6 @@
 		PREPOSITIONAL = "Синдилисе",
 	)
 
-/mob/living/simple_animal/pet/dog/fox/SyndiFox/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
-
 /mob/living/simple_animal/pet/dog/fox/Syndifox/Initialize(mapload)
 	. = ..()
 	add_language(LANGUAGE_GALACTIC_COMMON)
@@ -144,6 +138,7 @@
 	icon_living = "alisa"
 	icon_dead = "alisa_dead"
 	icon_resting = "alisa_rest"
+	minbodytemp = 0
 	faction = list("nanotrasen")
 	unique_pet = TRUE
 	gold_core_spawnable = NO_SPAWN
@@ -159,12 +154,6 @@
 		ACCUSATIVE = "Алису",
 		INSTRUMENTAL = "Алисой",
 		PREPOSITIONAL = "Алисе",
-	)
-
-/mob/living/simple_animal/pet/dog/fox/alisa/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/pet/dog/fox/alisa/Initialize(mapload)

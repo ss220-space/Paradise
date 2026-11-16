@@ -7,6 +7,8 @@
 	name = "drone"
 	icon = 'icons/obj/circuits.dmi'
 	icon_state = "setup_medium_med"
+	maxbodytemp = 500
+	minbodytemp = 0
 	health = 25
 	maxHealth = 25
 	damage_coeff = list(BRUTE = 0.5, BURN = 0.7, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
@@ -36,11 +38,6 @@
 	return ..()
 
 /mob/living/simple_animal/circuit_drone/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 500, \
-		minbodytemp = 0, \
-	)
 	AddComponent(/datum/component/shell, list(
 		new /obj/item/circuit_component/bot_circuit(),
 		new /obj/item/circuit_component/remotecam/drone()

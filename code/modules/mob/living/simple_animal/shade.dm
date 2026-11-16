@@ -6,6 +6,8 @@
 	icon_state = "shade"
 	icon_living = "shade"
 	icon_dead = "shade_dead"
+	maxbodytemp = 4000
+	minbodytemp = 0
 	maxHealth = 50
 	health = 50
 	speak_emote = list("шипит")
@@ -32,13 +34,6 @@
 /mob/living/simple_animal/shade/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_CULT_VEIL_SIGHT, INNATE_TRAIT)
-
-/mob/living/simple_animal/shade/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 4000, \
-	)
 
 /mob/living/simple_animal/shade/death(gibbed)
 	. = ..()

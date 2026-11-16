@@ -86,25 +86,18 @@
 	///Sentience type, for slime potions. SHOULD BE AN ELEMENT BUT I DONT CARE ABOUT IT FOR NOW
 	var/sentience_type = SENTIENCE_ORGANIC
 
-	var/list/atmos_requirements = list(
-		"min_oxy" = 5,
-		"max_oxy" = 0,
-		"min_plas" = 0,
-		"max_plas" = 1,
-		"min_co2" = 0,
-		"max_co2" = 5,
-		"min_n2" = 0,
-		"max_n2" = 0
-	)
-	/// Brute damage per second taken while the atmos doesn't fit all the requirements above.
+	var/list/habitable_atmos = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
+	/// This damage is taken when atmos doesn't fit all the requirements above.
 	/// Set to 0 to avoid adding the atmos_requirements element.
 	var/unsuitable_atmos_damage = 2.5
-	/// Set to FALSE to avoid getting damage from temparature
-	var/affects_by_temperature = TRUE
 	/// Minimal body temperature without receiving damage
-	var/minimum_survivable_temperature = 250
+	var/minimum_survivable_temperature = NPC_DEFAULT_MIN_TEMP
 	/// Maximal body temperature without receiving damage
-	var/maximum_survivable_temperature = 350
+	var/maximum_survivable_temperature = NPC_DEFAULT_MAX_TEMP
+	/// This damage is taken when the body temp is too cold. Set both this and unsuitable_heat_damage to 0 to avoid adding the body_temp_sensitive element.
+	var/unsuitable_cold_damage = 1
+	/// This damage is taken when the body temp is too hot. Set both this and unsuitable_cold_damage to 0 to avoid adding the body_temp_sensitive element.
+	var/unsuitable_heat_damage = 1
 
 /mob/living/basic/Initialize(mapload)
 	. = ..()
@@ -123,21 +116,35 @@
 	if(speak_emote)
 		speak_emote = string_list(speak_emote)
 
-	apply_atmos_requirements()
-	apply_temperature_requirements()
-
-/mob/living/basic/proc/apply_atmos_requirements()
-	if(unsuitable_atmos_damage == 0)
+#ifdef UNIT_TESTS
+	///We need to wait for SSair to be initialized before we can check atmos/temp requirements.
+	if(mapload && !SSair.initialized)
+		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
 		return
+#endif
 
-	atmos_requirements = string_assoc_list(atmos_requirements)
+	apply_atmos_requirements(mapload)
+	apply_temperature_requirements(mapload)
 
-	AddElement(/datum/element/atmos_requirements, atmos_requirements, unsuitable_atmos_damage)
+/mob/living/basic/proc/on_ssair_init(datum/source)
+	SIGNAL_HANDLER
+	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+	apply_atmos_requirements(TRUE)
+	apply_temperature_requirements(TRUE)
 
-/mob/living/basic/proc/apply_temperature_requirements()
-	if(!affects_by_temperature)
+/// Ensures this mob can take atmospheric damage if it's supposed to
+/mob/living/basic/proc/apply_atmos_requirements(mapload)
+	if(unsuitable_atmos_damage == 0 || isnull(habitable_atmos))
 		return
-	AddComponent(/datum/component/animal_temperature, minimum_survivable_temperature, maximum_survivable_temperature)
+	//String assoc list returns a cached list, so this is like a static list to pass into the element below.
+	habitable_atmos = string_assoc_list(habitable_atmos)
+	AddElement(/datum/element/atmos_requirements, habitable_atmos, unsuitable_atmos_damage, mapload)
+
+/// Ensures this mob can take temperature damage if it's supposed to
+/mob/living/basic/proc/apply_temperature_requirements(mapload)
+	if((unsuitable_cold_damage == 0 && unsuitable_heat_damage == 0) || (minimum_survivable_temperature <= 0 && maximum_survivable_temperature >= INFINITY))
+		return
+	AddElement(/datum/element/body_temp_sensitive, minimum_survivable_temperature, maximum_survivable_temperature, unsuitable_cold_damage, unsuitable_heat_damage, mapload)
 
 /mob/living/basic/Life(delta_time, times_fired)
 	. = ..()

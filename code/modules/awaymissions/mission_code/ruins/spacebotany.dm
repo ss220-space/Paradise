@@ -48,22 +48,14 @@
 	atmos_requirements = null
 	maxHealth = 120
 	health = 120
+	unsuitable_heat_damage = 0
 	melee_damage_lower = 0
 	melee_damage_upper = 40
 	can_hide = TRUE
 	aggro_vision_range = 6
 	damage_coeff = list(BRUTE = 1, FIRE = -0.1, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
 
-/mob/living/simple_animal/hostile/killertomato/spacebotany/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 500, \
-		minbodytemp = 150, \
-		heat_damage = 0, \
-	)
-
 /mob/living/simple_animal/hostile/tree/palm
-
 	name = "Palm tree"
 	icon = 'icons/obj/flora/jungletreesmall.dmi'
 	icon_state = "palm"

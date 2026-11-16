@@ -17,6 +17,8 @@
 	incorporeal_move = INCORPOREAL_REVENANT
 	see_invisible = INVISIBILITY_REVENANT
 	invisibility = INVISIBILITY_REVENANT
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	health =  INFINITY //Revenants don't use health, they use essence instead
 	maxHealth =  INFINITY
 	nightvision = 8
@@ -77,13 +79,6 @@
 	ADD_TRAIT(src, TRAIT_NO_FLOATING_ANIM, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_WET_IMMUNITY, INNATE_TRAIT)
 	AddElement(/datum/element/simple_flying)
-
-/mob/living/simple_animal/revenant/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/revenant/Life(seconds, times_fired)
 	..()

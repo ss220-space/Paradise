@@ -110,10 +110,9 @@
 				occupantData["temperatureSuitability"] = 1
 		else if(isanimal(occupant))
 			var/mob/living/simple_animal/silly = occupant
-			var/datum/component/animal_temperature/temp = silly.GetComponent(/datum/component/animal_temperature)
-			if(silly.bodytemperature < temp?.minbodytemp)
+			if(silly.bodytemperature < silly.minbodytemp)
 				occupantData["temperatureSuitability"] = -3
-			else if(silly.bodytemperature > temp?.maxbodytemp)
+			else if(silly.bodytemperature > silly.maxbodytemp)
 				occupantData["temperatureSuitability"] = 3
 		// Blast you, imperial measurement system
 		occupantData["btCelsius"] = occupant.bodytemperature - T0C

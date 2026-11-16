@@ -16,6 +16,7 @@
 	mobility_flags = MOBILITY_FLAGS_REST_CAPABLE_DEFAULT
 	atmos_requirements = null
 
+	minbodytemp = 0
 	maxHealth = 50
 	health = 50
 	voice_name = "нимфа дионы"
@@ -57,12 +58,6 @@
 		ACCUSATIVE = "нимфу дионы",
 		INSTRUMENTAL = "нимфой дионы",
 		PREPOSITIONAL = "нимфе дионы",
-	)
-
-/mob/living/simple_animal/diona/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /datum/action/innate/diona/merge

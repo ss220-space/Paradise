@@ -23,6 +23,7 @@
 	icon_state = "ghost2"
 	icon_living = "ghost2"
 	icon_dead = "ghost"
+	minbodytemp = 0
 	density = FALSE // ghost
 	invisibility = 60 // no seriously ghost
 
@@ -46,12 +47,6 @@
 	faction = list("undead") // did I mention ghost
 	loot = list(/obj/item/reagent_containers/food/snacks/ectoplasm)
 	del_on_death = 1
-
-/mob/living/simple_animal/hostile/ghost/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/ghost/Initialize(mapload)
 	. = ..()
@@ -78,6 +73,8 @@
 	response_harm = "бьёт"
 	speak_emote = list("бряцает", "трещит")
 	emote_see = list("бряцает", "трещит")
+	maxbodytemp = 1500
+	minbodytemp = 0
 	maxHealth = 40
 	health = 40
 	harm_intent_damage = 5
@@ -108,13 +105,6 @@
 		PREPOSITIONAL = "ожившем скелете",
 	)
 
-/mob/living/simple_animal/hostile/skeleton/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
-	)
-
 /mob/living/simple_animal/hostile/skeleton/eskimo
 	name = "undead eskimo"
 	desc = "The reanimated remains of some poor traveler."
@@ -142,6 +132,7 @@
 	icon_state = "zombie_s"
 	icon_living = "zombie_s"
 	icon_dead = "zombie_l"
+	minbodytemp = 0
 	turns_per_move = 10
 	response_help = "gently prods"
 	response_disarm = "shoves"
@@ -158,13 +149,7 @@
 
 	faction = list("undead")
 	loot = list(/obj/effect/decal/cleanable/blood/gibs)
-	del_on_death = 1
-
-/mob/living/simple_animal/hostile/zombie/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
+	del_on_death = TRUE
 
 /mob/living/simple_animal/hostile/zombie/whiteship
 	speak = list("RAWR!","Rawr!","GRR!","Growl!")

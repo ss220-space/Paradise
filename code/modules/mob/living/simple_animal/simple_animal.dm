@@ -58,6 +58,15 @@
 	/// Healable by medical stacks? Defaults to yes.
 	var/healable = TRUE
 
+	/// Minimal body temperature without receiving damage
+	var/minbodytemp = NPC_DEFAULT_MIN_TEMP
+	/// Maximal body temperature without receiving damage
+	var/maxbodytemp = NPC_DEFAULT_MAX_TEMP
+	/// This damage is taken when the body temp is too cold. Set both this and unsuitable_heat_damage to 0 to avoid adding the body_temp_sensitive element.
+	var/unsuitable_cold_damage = 1
+	/// This damage is taken when the body temp is too hot. Set both this and unsuitable_cold_damage to 0 to avoid adding the body_temp_sensitive element.
+	var/unsuitable_heat_damage = 1
+
 	/// Atmos effect - Yes, you can make creatures that require plasma or co2 to survive. N2O is a trace gas and handled separately, hence why it isn't here. It'd be hard to add it. Hard and me don't mix (Yes, yes make all the dick jokes you want with that.) - Errorage
 	var/list/atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0) // Leaving something at 0 means it's off - has no maximum.
 	/// Brute damage per second taken while the atmos doesn't fit all the requirements above.
@@ -206,11 +215,30 @@
 	if(LAZYLEN(loot))
 		loot = string_list(loot)
 	damage_coeff = string_assoc_list(damage_coeff)
-	if(LAZYLEN(atmos_requirements))
-		apply_atmos_requirements()
 	if(footstep_type)
 		AddElement(/datum/element/footstep, footstep_type)
 	add_strippable_element()
+
+#ifdef UNIT_TESTS
+	// We need to wait for SSair to be initialized before we can check atmos/temp requirements.
+	if(mapload && !SSair.initialized)
+		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
+		return
+#endif
+
+	init_atmos_temp_requirement(mapload)
+
+/mob/living/simple_animal/proc/on_ssair_init(datum/source)
+	SIGNAL_HANDLER
+	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+	init_atmos_temp_requirement(TRUE)
+
+/mob/living/simple_animal/proc/init_atmos_temp_requirement(mapload)
+	if(atmos_requirements && unsuitable_atmos_damage)
+		atmos_requirements = string_assoc_list(atmos_requirements)
+		AddElement(/datum/element/atmos_requirements, atmos_requirements, unsuitable_atmos_damage, mapload)
+	if((unsuitable_cold_damage || unsuitable_heat_damage) && (minbodytemp > 0 || maxbodytemp < INFINITY))
+		AddElement(/datum/element/body_temp_sensitive, minbodytemp, maxbodytemp, unsuitable_cold_damage, unsuitable_heat_damage, mapload)
 
 /mob/living/simple_animal/Destroy()
 	QDEL_NULL(pcollar)
@@ -229,17 +257,6 @@
 		SSidlenpcpool.idle_mobs_by_zlevel[our_turf.z] -= src
 
 	return ..()
-
-/mob/living/simple_animal/ComponentInitialize()
-	AddComponent(/datum/component/animal_temperature)
-
-/mob/living/simple_animal/proc/apply_atmos_requirements()
-	if(unsuitable_atmos_damage == 0 || isnull(atmos_requirements))
-		return
-
-	atmos_requirements = string_assoc_list(atmos_requirements)
-
-	AddElement(/datum/element/atmos_requirements, atmos_requirements, unsuitable_atmos_damage)
 
 ///Extra effects to add when the mob is tamed, such as adding a riding or whatever.
 /mob/living/simple_animal/proc/tamed(whomst)
@@ -372,7 +389,6 @@
 			src.dust()
 			return
 	. = ..()
-	SEND_SIGNAL(src, COMSIG_ANIMAL_HANDLE_ENVIRONMENT, readonly_environment)
 
 /mob/living/simple_animal/get_temp_devisor()
 	return temperature_normalization_speed

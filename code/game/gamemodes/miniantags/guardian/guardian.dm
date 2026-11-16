@@ -22,6 +22,8 @@ GLOBAL_LIST_EMPTY(parasites)
 	attack_sound = 'sound/weapons/punch1.ogg'
 	atmos_requirements = null
 	attacktext = "бьёт"
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = INFINITY //The spirit itself is invincible
 	health = INFINITY
 	environment_smash = 0
@@ -71,13 +73,6 @@ GLOBAL_LIST_EMPTY(parasites)
 		REMOVE_TRAIT(summoner, TRAIT_CASTABLE_LOC, src.type)
 	GLOB.parasites -= src
 	return ..()
-
-/mob/living/simple_animal/hostile/guardian/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/guardian/med_hud_set_health()
 	if(summoner)

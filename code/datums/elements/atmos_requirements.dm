@@ -25,9 +25,11 @@
 	src.unsuitable_atmos_damage = unsuitable_atmos_damage
 	RegisterSignal(target, COMSIG_LIVING_HANDLE_BREATHING, PROC_REF(on_non_stasis_life))
 
+#ifdef UNIT_TESTS
 	if(!mapload)
 		return
 	check_safe_environment(target)
+#endif
 
 /datum/element/atmos_requirements/Detach(datum/target)
 	. = ..()

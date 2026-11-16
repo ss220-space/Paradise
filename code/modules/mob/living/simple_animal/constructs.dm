@@ -8,6 +8,7 @@
 	response_disarm = "flails at"
 	response_harm   = "punches"
 	icon_dead = "shade_dead"
+	minbodytemp = 0
 	speed = 0
 	stop_automated_movement = TRUE
 	nightvision = 8
@@ -56,12 +57,6 @@
 	ADD_TRAIT(src, TRAIT_NO_FLOATING_ANIM, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_CULT_VEIL_SIGHT, INNATE_TRAIT)
 	AddElement(/datum/element/simple_flying)
-
-/mob/living/simple_animal/hostile/construct/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/construct/death(gibbed)
 	. = ..()
