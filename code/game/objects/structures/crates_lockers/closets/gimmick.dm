@@ -12,7 +12,7 @@
 	open_sound_volume = 25
 
 /obj/structure/closet/cabinet/add_debris_element()
-	AddElement(/datum/element/debris, DEBRIS_WOOD, -40, 5)
+	generate_debris_handler(DEBRIS_WOOD, -40, 5)
 
 /obj/structure/closet/acloset
 	name = "strange closet"
@@ -76,9 +76,9 @@
 	new /obj/item/melee/energy/sword/saber(src)
 	new /obj/item/melee/energy/sword/saber(src)
 	new /obj/item/melee/energy/sword/saber(src)
-	new /obj/item/gun/energy/laser(src)
-	new /obj/item/gun/energy/laser(src)
-	new /obj/item/gun/energy/laser(src)
+	new /obj/item/gun/energy/laser/hitscan/carbine(src)
+	new /obj/item/gun/energy/laser/hitscan/carbine(src)
+	new /obj/item/gun/energy/laser/hitscan/carbine(src)
 	new /obj/item/melee/baton/security/loaded(src)
 	new /obj/item/melee/baton/security/loaded(src)
 	new /obj/item/melee/baton/security/loaded(src)
@@ -100,9 +100,9 @@
 	new /obj/item/melee/energy/sword/saber(src)
 	new /obj/item/melee/energy/sword/saber(src)
 	new /obj/item/melee/energy/sword/saber(src)
-	new /obj/item/gun/energy/laser(src)
-	new /obj/item/gun/energy/laser(src)
-	new /obj/item/gun/energy/laser(src)
+	new /obj/item/gun/energy/laser/hitscan/carbine(src)
+	new /obj/item/gun/energy/laser/hitscan/carbine(src)
+	new /obj/item/gun/energy/laser/hitscan/carbine(src)
 	new /obj/item/melee/baton/security/loaded(src)
 	new /obj/item/melee/baton/security/loaded(src)
 	new /obj/item/melee/baton/security/loaded(src)

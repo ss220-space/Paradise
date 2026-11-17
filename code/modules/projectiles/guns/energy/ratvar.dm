@@ -21,10 +21,9 @@
 	var/heal_bullet = /obj/item/ammo_casing/energy/rat/slug/heal
 	var/stun_bullet = /obj/item/ammo_casing/energy/rat/slug/stun
 	isclockwork = TRUE
-	blocks_emissive = FALSE
 
 /obj/item/gun/energy/clockwork/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "латунный дробовик",
 		GENITIVE = "латунного дробовика",
 		DATIVE = "латунному дробовику",
@@ -37,7 +36,7 @@
 	. = ..()
 	if(!isclocker(user))
 		return
-	. += span_clockitalic("\n Остал[declension_ru(cell.charge, "ся", "ось", "ось")] [cell.charge] заряд[DECL_CREDIT(cell.charge)].")
+	. += span_clockitalic("\n Остал[DECL_SYA_OS_OS(cell.charge)] [cell.charge] заряд[DECL_0_A_OV(cell.charge)].")
 
 /obj/item/gun/energy/clockwork/proc/charge()
 	cell.charge = min(cell.charge + charge_rate, cell.maxcharge)
@@ -46,6 +45,7 @@
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(charge)), charge_speed, TIMER_LOOP | TIMER_DELETE_ME)
 	enchants = GLOB.gun_and_heart_spells
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/item/gun/energy/clockwork/update_overlays()
 	if(!enchant_type)
@@ -74,12 +74,9 @@
 /obj/item/gun/energy/clockwork/update_icon_state()
 	return
 
-/obj/item/gun/energy/clockwork/emp_act(severity)
-	return
-
-/obj/item/gun/energy/clockwork/process_fire(atom/target, mob/living/user, message = TRUE, list/modifiers, zone_override, bonus_spread = 0)
-	if(!isclocker(user))
-		kill_shooter(user)
+/obj/item/gun/energy/clockwork/process_fire(zone_override, secondary_fire = FALSE)
+	if(!isclocker(gun_user))
+		kill_shooter(gun_user)
 		return
 	. = ..()
 	if(!enchant_type)
@@ -115,8 +112,6 @@
 	icon_state = "brasssniper"
 	item_state = "brasssniper"
 	ammo_type = list(/obj/item/ammo_casing/energy/rat/snipe)
-	zoomable = TRUE
-	zoom_amt = 7 //Long range, enough to see in front of you, but no tiles behind you.
 	cell_type = /obj/item/stock_parts/cell/clock/sniper
 	charge_rate = 1
 	recoil = new /datum/gun_recoil/mega()
@@ -131,7 +126,7 @@
 	stun_bullet =/obj/item/ammo_casing/energy/rat/snipe/stun
 
 /obj/item/gun/energy/clockwork/sniper/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "латунная снайперская винтовка",
 		GENITIVE = "латунной снайперской винтовки",
 		DATIVE = "латунной снайперской винтовке",
@@ -139,6 +134,10 @@
 		INSTRUMENTAL = "латунной снайперской винтовкой",
 		PREPOSITIONAL = "латунной снайперской винтовке",
 	)
+
+/obj/item/gun/energy/clockwork/sniper/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/scope, range_modifier = 2)
 
 /obj/item/gun/energy/gun/minigun/clockwork
 	name = "brass minigun"
@@ -151,10 +150,10 @@
 	isclockwork = TRUE
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/light/rat)
 	recoil = new /datum/gun_recoil/high()
-	blocks_emissive = FALSE
+	fire_delay = 0.1 SECONDS
 	COOLDOWN_DECLARE(overheated)
 	COOLDOWN_DECLARE(balloon)
-	var/datum/component/automatic_fire/autofire
+	var/datum/component/automatedfire/autofire/autofire
 	var/overheat = FALSE
 	var/last_fire = 0
 	var/delay_no_beacon = 50
@@ -167,7 +166,7 @@
 	var/heal_bullet = /obj/item/ammo_casing/energy/rat_sphere/heal
 
 /obj/item/gun/energy/gun/minigun/clockwork/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "латунный миниган",
 		GENITIVE = "латунного минигана",
 		DATIVE = "латунному минигану",
@@ -178,8 +177,14 @@
 
 /obj/item/gun/energy/gun/minigun/clockwork/Initialize(mapload)
 	. = ..()
+	autofire = GetComponent(/datum/component/automatedfire/autofire)
 	START_PROCESSING(SSprocessing, src)
 	enchants = GLOB.minigun_spells
+
+/obj/item/gun/energy/gun/minigun/clockwork/Destroy()
+	STOP_PROCESSING(SSprocessing, src)
+	autofire = null
+	return ..()
 
 /obj/item/gun/energy/gun/minigun/clockwork/process()
 	. = ..()
@@ -196,13 +201,6 @@
 	if(COOLDOWN_FINISHED(src, overheated))
 		overheat = FALSE
 
-/obj/item/gun/energy/gun/minigun/clockwork/ComponentInitialize()
-	AddComponent( \
-		/datum/component/automatic_fire, \
-		0.1 SECONDS \
-		)
-	autofire = src.GetComponent(/datum/component/automatic_fire)
-
 /obj/item/gun/energy/gun/minigun/clockwork/update_overlays()
 	. = ..()
 	if(overheat)
@@ -211,7 +209,7 @@
 		. += "[initial(icon_state)]_overlay_[enchant_type]"
 
 /obj/item/gun/energy/gun/minigun/clockwork/update_icon_state()
-	if(autofire.autofire_stat == AUTOFIRE_STAT_FIRING && !overheat)
+	if(autofire?.shooting && !overheat)
 		icon_state = "clockgun_firing"
 	else
 		icon_state = "clockgun"
@@ -239,10 +237,10 @@
 		QDEL_NULL(chambered)
 	newshot()
 
-/obj/item/gun/energy/gun/minigun/clockwork/process_fire(atom/target, mob/living/user, message = TRUE, list/modifiers, zone_override, bonus_spread = 0)
+/obj/item/gun/energy/gun/minigun/clockwork/process_fire(zone_override, secondary_fire = FALSE)
 	if(overheat)
 		if(COOLDOWN_FINISHED(src, balloon))
-			balloon_alert(user, "миниган перегрет!")
+			balloon_alert(gun_user, "миниган перегрет!")
 			COOLDOWN_START(src, balloon, 1 SECONDS)
 		return
 	if(enchant_type > 0)

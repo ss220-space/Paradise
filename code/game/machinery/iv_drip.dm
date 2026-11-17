@@ -26,7 +26,7 @@
 			. += filling
 
 /obj/machinery/iv_drip/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 
 	if(!ishuman(user) || !ishuman(over_object))
@@ -66,7 +66,7 @@
 		START_PROCESSING(SSmachines, src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	if(bag && istype(I, /obj/item/reagent_containers))
+	if(bag && is_reagent_container(I))
 		add_fingerprint(user)
 		I.melee_attack_chain(user, bag, modifiers)
 		return ATTACK_CHAIN_BLOCKED_ALL

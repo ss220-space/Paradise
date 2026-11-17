@@ -1,6 +1,4 @@
-import { round } from 'common/math';
-import { capitalize } from 'common/string';
-import { useBackend } from '../backend';
+import { Fragment, type ReactNode } from 'react';
 import {
   AnimatedNumber,
   Box,
@@ -12,10 +10,11 @@ import {
   Stack,
   Table,
   Tooltip,
-} from '../components';
+} from 'tgui-core/components';
+import { round } from 'tgui-core/math';
+import { capitalize } from 'tgui-core/string';
+import { useBackend } from '../backend';
 import { Window } from '../layouts';
-import { Fragment, ReactNode } from 'react';
-import { ProgressBarProps } from '../components/ProgressBar';
 
 const stats = [
   ['good', 'Норма'],
@@ -32,15 +31,15 @@ const abnormalities = [
   ],
   ['hasVirus', 'bad', 'Обнаружен вирус в кровотоке пациента.'],
   ['blind', 'average', 'Обнаружена катаракта.'],
-  ['colourblind', 'average', 'Обнаружены нарушения в работе фоторецепторов'],
+  ['colourblind', 'average', 'Обнаружены нарушения в работе фоторецепторов.'],
   ['nearsighted', 'average', 'Обнаружено смещение сетчатки.'],
+  ['hasIrradiated', 'average', 'Обнаружено радиационное облучение.'],
 ];
 
 const damages = [
   ['Удушье', 'oxyLoss'],
   ['Повреждение мозга', 'brainLoss'],
   ['Отравление', 'toxLoss'],
-  ['Радиационное поражение', 'radLoss'],
   ['Механические повреждения', 'bruteLoss'],
   ['Генетические повреждения', 'cloneLoss'],
   ['Термические повреждения', 'fireLoss'],
@@ -48,14 +47,16 @@ const damages = [
 ];
 
 const damageRange: Record<string, [number, number]> = {
-  'average': [0.25, 0.5],
-  'bad': [0.5, Infinity],
+  average: [0.25, 0.5],
+  bad: [0.5, Infinity],
 };
 
 const mapTwoByTwo = <T, R>(a: T[][], c: (s: T[], c2: T[], i: number) => R) => {
-  let result: R[] = [];
+  const result: R[] = [];
   for (let i = 0; i < a.length; i += 2) {
-    result.push(c(a[i], a[i + 1], i));
+    const pair = a.slice(i, i + 2);
+    if (pair.length < 2) break;
+    result.push(c(pair[0], pair[1], i));
   }
   return result;
 };
@@ -66,10 +67,10 @@ const reduceOrganStatus = (A: ReactNode[]) => {
         (a, s) => (
           <>
             {a}
-            <Box key={s.toString()}>{s}</Box>
+            <Box key={s?.toString()}>{s}</Box>
           </>
         ),
-        null
+        null,
       )
     : null;
 };
@@ -114,6 +115,7 @@ type Occupant = {
   bodyTempC: number;
   bodyTempF: number;
   hasBorer: boolean;
+  hasIrradiated: boolean;
   blind: boolean;
   colourblind: boolean;
   nearsighted: boolean;
@@ -256,7 +258,8 @@ const BodyScannerMainAbnormalities = (props: BodyScannerProps) => {
       occupant.blind ||
       occupant.colourblind ||
       occupant.nearsighted ||
-      occupant.hasVirus
+      occupant.hasVirus ||
+      occupant.hasIrradiated
     )
   ) {
     return (
@@ -275,7 +278,7 @@ const BodyScannerMainAbnormalities = (props: BodyScannerProps) => {
               {a[2]}
             </Box>
           );
-        }
+        } else return '';
       })}
     </Section>
   );
@@ -313,7 +316,7 @@ const BodyScannerMainDamage = (props: BodyScannerProps) => {
   );
 };
 
-const BodyScannerMainDamageBar = (props: ProgressBarProps) => {
+const BodyScannerMainDamageBar = (props: any) => {
   const { value, mb, ...rest } = props;
   return (
     <ProgressBar
@@ -435,7 +438,7 @@ const BodyScannerMainOrgansExternal = (props: Organs<ExternalOrgan>) => {
                   ),
                 ])}
                 {reduceOrganStatus(
-                  o.shrapnel.map((s) => (s.known ? s.name : 'Инородное тело'))
+                  o.shrapnel.map((s) => (s.known ? s.name : 'Инородное тело')),
                 )}
               </Box>
             </Table.Cell>

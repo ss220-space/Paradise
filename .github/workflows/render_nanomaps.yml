@@ -21,14 +21,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: "Update Branch"
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Branch
         run: |
-          git fetch origin
           git branch -f nanomap-render
           git checkout nanomap-render
           git reset --hard origin/master220
+
       - name: "Generate Maps"
         run: "./tools/github-actions/nanomap-renderer-invoker.sh"
 

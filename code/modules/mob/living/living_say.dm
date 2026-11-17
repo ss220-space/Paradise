@@ -37,6 +37,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	":u" = SUP_FREQ_NAME,				"#u" = SUP_FREQ_NAME,			"№u" = SUP_FREQ_NAME,			".u" = SUP_FREQ_NAME,
 	":z" = SRV_FREQ_NAME,				"#z" = SRV_FREQ_NAME,			"№z" = SRV_FREQ_NAME,			".z" = SRV_FREQ_NAME,
 	":p" = AI_FREQ_NAME,				"#p" = AI_FREQ_NAME,			"№p" = AI_FREQ_NAME,			".p" = AI_FREQ_NAME,
+	":e1" = EVENT_ALPHA_FREQ_NAME,		"#e1" = EVENT_ALPHA_FREQ_NAME,	"№e1" = EVENT_ALPHA_FREQ_NAME,	".e1" = EVENT_ALPHA_FREQ_NAME,
+	":e2" = EVENT_BETA_FREQ_NAME,		"#e2" = EVENT_BETA_FREQ_NAME,	"№e2" = EVENT_BETA_FREQ_NAME,	".e2" = EVENT_BETA_FREQ_NAME,
+	":e3" = EVENT_GAMMA_FREQ_NAME,		"#e3" = EVENT_GAMMA_FREQ_NAME,	"№e3" = EVENT_GAMMA_FREQ_NAME,	".e3" = EVENT_GAMMA_FREQ_NAME,
 
 	// English text uppercase
 	":R" = R_EAR_MODE,				"#R" = R_EAR_MODE,				"№R" = R_EAR_MODE,				".R" = R_EAR_MODE,
@@ -56,6 +59,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	":Z" = SRV_FREQ_NAME,				"#Z" = SRV_FREQ_NAME,			"№Z" = SRV_FREQ_NAME,			".Z" = SRV_FREQ_NAME,
 	":P" = AI_FREQ_NAME,				"#P" = AI_FREQ_NAME,			"№P" = AI_FREQ_NAME,			".P" = AI_FREQ_NAME,
 	":." = PRS_FREQ_NAME,				"#." = PRS_FREQ_NAME,			"№." = PRS_FREQ_NAME,			".." = PRS_FREQ_NAME,
+	":E1" = EVENT_ALPHA_FREQ_NAME,		"#E1" = EVENT_ALPHA_FREQ_NAME,	"№E1" = EVENT_ALPHA_FREQ_NAME,	".E1" = EVENT_ALPHA_FREQ_NAME,
+	":E2" = EVENT_BETA_FREQ_NAME,		"#E2" = EVENT_BETA_FREQ_NAME,	"№E2" = EVENT_BETA_FREQ_NAME,	".E2" = EVENT_BETA_FREQ_NAME,
+	":E3" = EVENT_GAMMA_FREQ_NAME,		"#E3" = EVENT_GAMMA_FREQ_NAME,	"№E3" = EVENT_GAMMA_FREQ_NAME,	".E3" = EVENT_GAMMA_FREQ_NAME,
 
 	// Russian text lowercase
 	":к" = R_EAR_MODE,				"#к" = R_EAR_MODE,				"№к" = R_EAR_MODE,				".к" = R_EAR_MODE,
@@ -77,6 +83,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	":з" = AI_FREQ_NAME,				"#з" = AI_FREQ_NAME,			"№з" = AI_FREQ_NAME,			".з" = AI_FREQ_NAME,
 	":ё" = CORDS_MODE,				"#ё" = CORDS_MODE,				"№ё" = CORDS_MODE,				".ё" = CORDS_MODE,
 	":ю" = PRS_FREQ_NAME,				"#ю" = PRS_FREQ_NAME,			"№ю" = PRS_FREQ_NAME,			".ю" = PRS_FREQ_NAME,
+	":у1" = EVENT_ALPHA_FREQ_NAME,		"#у1" = EVENT_ALPHA_FREQ_NAME,	"№у1" = EVENT_ALPHA_FREQ_NAME,	".у1" = EVENT_ALPHA_FREQ_NAME,
+	":у2" = EVENT_BETA_FREQ_NAME,		"#у2" = EVENT_BETA_FREQ_NAME,	"№у2" = EVENT_BETA_FREQ_NAME,	".у2" = EVENT_BETA_FREQ_NAME,
+	":у3" = EVENT_GAMMA_FREQ_NAME,		"#у3" = EVENT_GAMMA_FREQ_NAME,	"№у3" = EVENT_GAMMA_FREQ_NAME,	".у3" = EVENT_GAMMA_FREQ_NAME,
 
 	// Russian text uppercase
 	":К" = R_EAR_MODE,				"#К" = R_EAR_MODE,				"№К" = R_EAR_MODE,				".К" = R_EAR_MODE,
@@ -97,13 +106,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	":З" = AI_FREQ_NAME,				"#З" = AI_FREQ_NAME,			"№З" = AI_FREQ_NAME,			".З" = AI_FREQ_NAME,
 	":Ё" = CORDS_MODE,				"#Ё" = CORDS_MODE,				"№Ё" = CORDS_MODE,				".Ё" = CORDS_MODE,
 	":Ю" = PRS_FREQ_NAME,				"#Ю" = PRS_FREQ_NAME,			"№Ю" = PRS_FREQ_NAME,			".Ю" = PRS_FREQ_NAME,
+	":У1" = EVENT_ALPHA_FREQ_NAME,		"#У1" = EVENT_ALPHA_FREQ_NAME,	"№У1" = EVENT_ALPHA_FREQ_NAME,	".У1" = EVENT_ALPHA_FREQ_NAME,
+	":У2" = EVENT_BETA_FREQ_NAME,		"#У2" = EVENT_BETA_FREQ_NAME,	"№У2" = EVENT_BETA_FREQ_NAME,	".У2" = EVENT_BETA_FREQ_NAME,
+	":У3" = EVENT_GAMMA_FREQ_NAME,		"#У3" = EVENT_GAMMA_FREQ_NAME,	"№У3" = EVENT_GAMMA_FREQ_NAME,	".У3" = EVENT_GAMMA_FREQ_NAME,
 
 	// English symbols no case
 	":~" = CORDS_MODE,				"#~" = CORDS_MODE,				"№~" = CORDS_MODE,				".~" = CORDS_MODE,
 	":," = SYND_TAIPAN_FREQ_NAME,		"#," = SYND_TAIPAN_FREQ_NAME,	"№," = SYND_TAIPAN_FREQ_NAME,	".," = SYND_TAIPAN_FREQ_NAME,
-	":1" = EVENT_ALPHA_FREQ_NAME,		"#1" = EVENT_ALPHA_FREQ_NAME,	"№1" = EVENT_ALPHA_FREQ_NAME,	".1" = EVENT_ALPHA_FREQ_NAME,
-	":2" = EVENT_BETA_FREQ_NAME,		"#2" = EVENT_BETA_FREQ_NAME,	"№2" = EVENT_BETA_FREQ_NAME,	".2" = EVENT_BETA_FREQ_NAME,
-	":3" = EVENT_GAMMA_FRE_NAME,		"#3" = EVENT_GAMMA_FRE_NAME,	"№3" = EVENT_GAMMA_FRE_NAME,	".3" = EVENT_GAMMA_FRE_NAME,
 	// Russian symbols no case
 		// None yet.
 
@@ -112,6 +121,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	":$" = ERT_FREQ_NAME,				"#$" = ERT_FREQ_NAME,			"№$" = ERT_FREQ_NAME,			".$" = ERT_FREQ_NAME,
 	":_" = SYNDTEAM_FREQ_NAME,		"#_" = SYNDTEAM_FREQ_NAME,		"№_" = SYNDTEAM_FREQ_NAME,		"._" = SYNDTEAM_FREQ_NAME,
 	":-" = DTH_FREQ_NAME,				"#-" = DTH_FREQ_NAME,			"№-" = DTH_FREQ_NAME,			".-" = DTH_FREQ_NAME,
+	":vr" = VOX_RAID_FREQ_NAME,		"#vr" = VOX_RAID_FREQ_NAME,		".vr" = VOX_RAID_FREQ_NAME,		":мк" = VOX_RAID_FREQ_NAME,
+	"#мк" = VOX_RAID_FREQ_NAME,		".мк" = VOX_RAID_FREQ_NAME,
 	":+" = SPEC_FREQ_NAME,			"#+" = SPEC_FREQ_NAME,			"№+" = SPEC_FREQ_NAME,			".+" = SPEC_FREQ_NAME //activate radio-specific special functions
 ))
 
@@ -190,7 +201,7 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 	returns[3] = null
 	return returns
 
-/mob/living/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE)
+/mob/living/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
 	if(client)
 		client.check_say_flood(5)
 		if(check_mute(client.ckey, MUTE_IC))
@@ -210,6 +221,8 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 		return FALSE
 
 	if(copytext(message, 1, 2) == "*")
+		if(ignore_emotes)
+			return FALSE
 		return emote(copytext(message, 2), intentional = TRUE)
 
 	var/ending = copytext(message, length(message))
@@ -243,14 +256,11 @@ GLOBAL_LIST_EMPTY(channel_to_radio_key)
 		first_piece.speaking.broadcast(src, first_piece.message)
 		return TRUE
 
-	var/message_mode = parse_message_mode(first_piece.message, HEADSET_MODE)
-
-	//parse the radio code and consume it
-	if(message_mode)
-		if(message_mode == HEADSET_MODE)
-			first_piece.message = copytext_char(first_piece.message, 2)	//it would be really nice if the parse procs could do this for us.
-		else
-			first_piece.message = copytext_char(first_piece.message, 3)
+	var/list/parsed_mesage = parse_message_mode(first_piece.message, HEADSET_MODE)
+	var/message_mode = null
+	if(parsed_mesage)
+		first_piece.message = parsed_mesage[2]
+		message_mode = parsed_mesage[1]
 
 	//And only after everything is done, we hissin'
 	for(var/datum/multilingual_say_piece/piece as anything in message_pieces)

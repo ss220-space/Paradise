@@ -25,6 +25,9 @@
 /obj/machinery/power/terminal/update_icon_state()
 	return
 
+/obj/machinery/power/terminal/should_have_node()
+	return TRUE
+
 /obj/machinery/power/proc/can_terminal_dismantle(mob/living/user)
 	return FALSE
 
@@ -55,7 +58,8 @@
 	playsound(loc, 'sound/items/deconstruct.ogg', 50, TRUE)
 	if(!do_after(user, 5 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || HAS_TRAIT(src, TRAIT_UNDERFLOOR) || (master && !master.can_terminal_dismantle(user)))
 		return FALSE
-	if(prob(50) && electrocute_mob(user, powernet, src, 1, TRUE))
+	CALCULATE_SKILL_MOD(user, ELECTRICITY_NEGATIVE_CHANCE_MOD, prob_mod)
+	if(prob(50 * prob_mod) && electrocute_mob(user, powernet, src, 1, TRUE))
 		do_sparks(5, TRUE, master)
 		return FALSE
 	. = TRUE

@@ -5,7 +5,7 @@
 	righthand_file = 'icons/mob/inhands/lavaland/fish_items_righthand.dmi'
 	item_state = "food"
 	var/overlay_sprite
-	list_reagents = list("nutriment" = 2, "vitamin" = 4, "protein" = 2)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 2, /datum/reagent/consumable/nutriment/vitamin = 4, /datum/reagent/consumable/nutriment/protein = 2)
 
 /obj/item/reagent_containers/food/snacks/lavaland/soft_meat
 	name = "soft meat cut"
@@ -13,13 +13,13 @@
 	gender = FEMALE
 	icon_state = "soft_meat_cut"
 	item_state = "soft_meat_cut"
-	list_reagents = list("nutriment" = 1, "vitamin" = 3, "protein" = 3)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 1, /datum/reagent/consumable/nutriment/vitamin = 3, /datum/reagent/consumable/nutriment/protein = 3)
 	filling_color = "#D49284"
 	tastes = list("сырого мяса" = 1)
 	foodtype = MEAT | RAW
 
 /obj/item/reagent_containers/food/snacks/lavaland/soft_meat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "нежная мясная вырезка",
 		GENITIVE = "нежной мясной вырезки",
 		DATIVE = "нежной мясной вырезке",
@@ -34,13 +34,13 @@
 	gender = NEUTER
 	icon_state = "eel_filet"
 	item_state = "eel_filet"
-	list_reagents = list("nutriment" = 2, "menthol" = 3, "protein" = 4)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 2, /datum/reagent/medicine/menthol = 3, /datum/reagent/consumable/nutriment/protein = 4)
 	filling_color = "#414F71"
 	tastes = list("сырого мяса" = 1)
 	foodtype = MEAT | RAW
 
 /obj/item/reagent_containers/food/snacks/lavaland/eel_filet/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "филе угря",
 		GENITIVE = "филе угря",
 		DATIVE = "филе угря",
@@ -54,14 +54,14 @@
 	desc = "Достаточно большой кусок мяса, добытый из хищной рыбы. Не рекомендуется к употреблению в сыром виде."
 	icon_state = "predatory_fish_slice"
 	item_state = "predatory_fish_slice"
-	list_reagents = list("nutriment" = 2, "toxin" = 2, "protein" = 4)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 2, /datum/reagent/toxin = 2, /datum/reagent/consumable/nutriment/protein = 4)
 	bitesize = 3
 	filling_color = "#BE7C64"
 	tastes = list("очень горького мяса" = 1)
 	foodtype = MEAT | TOXIC | RAW
 
 /obj/item/reagent_containers/food/snacks/lavaland/predator_meat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кусок мяса хищной рыбы",
 		GENITIVE = "куска мяса хищной рыбы",
 		DATIVE = "куску мяса хищной рыбы",
@@ -76,14 +76,14 @@
 	gender = PLURAL
 	icon = 'icons/obj/lavaland/lavaland_food.dmi'
 	icon_state = "soft_meat_cubes"
-	list_reagents = list("nutriment" = 2, "vitamin" = 3, "protein" = 3)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 2, /datum/reagent/consumable/nutriment/vitamin = 3, /datum/reagent/consumable/nutriment/protein = 3)
 	bitesize = 3
 	filling_color = "#BE7C64"
 	tastes = list("нежного мяса" = 1)
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/soft_meat_cubes/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "нежные мясные кубики",
 		GENITIVE = "нежных мясных кубиков",
 		DATIVE = "нежным мясным кубикам",
@@ -97,14 +97,14 @@
 	desc = "Кусок мяса хищной рыбы, обжаренный в печи. Пригоден к употреблению."
 	icon = 'icons/obj/lavaland/lavaland_food.dmi'
 	icon_state = "predatory_fish_slab"
-	list_reagents = list("nutriment" = 4, "protein" = 6)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 4, /datum/reagent/consumable/nutriment/protein = 6)
 	bitesize = 3
 	filling_color = "#BE7C64"
 	tastes = list("мяса" = 1)
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/predatory_fish_slab/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "жаренный кусок мяса хищной рыбы",
 		GENITIVE = "жаренного куска мяса хищной рыбы",
 		DATIVE = "жаренному куску мяса хищной рыбы",
@@ -119,14 +119,14 @@
 	gender = PLURAL
 	icon = 'icons/obj/lavaland/lavaland_food.dmi'
 	icon_state = "eel_ringlets"
-	list_reagents = list("nutriment" = 4, "protein" = 6)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 4, /datum/reagent/consumable/nutriment/protein = 6)
 	bitesize = 3
 	filling_color = "#BE7C64"
 	tastes = list("нежного мяса" = 1)
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/eel_ringlets/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "колечки из угря",
 		GENITIVE = "колечек из угря",
 		DATIVE = "колечкам из угря",
@@ -144,7 +144,7 @@
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/thali_lazis_bacon/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кусочек бекона Тали Лазис",
 		GENITIVE = "кусочка бекона Тали Лазис",
 		DATIVE = "кусочку бекона Тали Лазис",
@@ -162,7 +162,7 @@
 	foodtype = FRUIT
 
 /obj/item/reagent_containers/food/snacks/lavaland/thali_lazis_cacti/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кусочек кактуса Тали Лазис",
 		GENITIVE = "кусочка кактуса Тали Лазис",
 		DATIVE = "кусочку кактуса Тали Лазис",
@@ -180,7 +180,7 @@
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/thali_lazis_wing/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кусочек крылышка Тали Лазис",
 		GENITIVE = "кусочка крылышка Тали Лазис",
 		DATIVE = "кусочку крылышка Тали Лазис",
@@ -198,7 +198,7 @@
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/thali_lazis_fish/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кусочек рыбы Тали Лазис",
 		GENITIVE = "кусочка рыбы Тали Лазис",
 		DATIVE = "кусочку рыбы Тали Лазис",
@@ -216,7 +216,7 @@
 	foodtype = MEAT
 
 /obj/item/reagent_containers/food/snacks/lavaland/thali_lazis_crunchie/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "хрустящий кусочек Тали Лазис",
 		GENITIVE = "хрустящего кусочка Тали Лазис",
 		DATIVE = "хрустящему кусочку Тали Лазис",
@@ -234,7 +234,7 @@
 	foodtype = VEGETABLES
 
 /obj/item/reagent_containers/food/snacks/lavaland/thali_lazis_bungus/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "грибной кусочек Тали Лазис",
 		GENITIVE = "грибного кусочка Тали Лазис",
 		DATIVE = "грибному кусочку Тали Лазис",
@@ -252,13 +252,14 @@
 	righthand_file = 'icons/mob/inhands/lavaland/food_righthand.dmi'
 	item_state = "food"
 	bitesize = 100 //eat whole thing down
-	list_reagents = list("nutriment" = 6, "protein" = 6)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 6, /datum/reagent/consumable/nutriment/protein = 6)
 	tastes = list("вкусной еды" = 1)
 	has_special_eating_effects = TRUE
 	eat_time = 5 SECONDS
 	foodtype = MEAT
+
 /obj/item/reagent_containers/food/snacks/lavaland_food/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо Лазиса",
 		GENITIVE = "блюда Лазиса",
 		DATIVE = "блюду Лазиса",
@@ -271,12 +272,12 @@
 	name = "fine meal"
 	desc = "Мясо Голиафа, обжаренное в соку кактусового фрукта. Невероятно вкусное и питательное."
 	gender = FEMALE
-	list_reagents = list("vitfro" = 6, "protein" = 7, "vitamin" = 3)
+	list_reagents = list(/datum/reagent/consumable/vitfro = 6, /datum/reagent/consumable/nutriment/protein = 7, /datum/reagent/consumable/nutriment/vitamin = 3)
 	tastes = list("сбалансированной еды" = 1)
 	foodtype = MEAT|FRUIT
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/fine_meal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "изысканная еда Лазиса",
 		GENITIVE = "изысканной еды Лазиса",
 		DATIVE = "изысканной еде Лазиса",
@@ -297,7 +298,7 @@
 	tastes = list("тяжёлых времён" = 1)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/freaky_leg/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Причудливые Ноги\"",
 		GENITIVE = "блюда \"Причудливые Ноги\"",
 		DATIVE = "блюду \"Причудливые Ноги\"",
@@ -315,12 +316,12 @@
 	name = "veggie meal"
 	desc = "Обычно пеплоходцы питаются мясом местной фауны, однако, если правильно смешать нужные вещества, то получится крайне полезное растительное блюдо. Хотя на вкус оно так себе."
 	icon_state = "veggie_meal"
-	list_reagents = list("spaceacillin" = 10, "lavaland_extract" = 2, "vitfro" = 20, "sal_acid" = 15)
+	list_reagents = list(/datum/reagent/medicine/spaceacillin = 10, /datum/reagent/medicine/lavaland_extract = 2, /datum/reagent/consumable/vitfro = 20, /datum/reagent/medicine/sal_acid = 15)
 	tastes = list("трав" = 1)
 	foodtype = FRUIT|VEGETABLES
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/veggie_meal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "вегетарианское блюдо Лазиса",
 		GENITIVE = "вегетарианского блюда Лазиса",
 		DATIVE = "вегетарианскому блюду Лазиса",
@@ -340,7 +341,7 @@
 	icon_state = "hunters_treat"
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/hunters_treat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Угощение Охотника\"",
 		GENITIVE = "блюда \"Угощение Охотника\"",
 		DATIVE = "блюду \"Угощение Охотника\"",
@@ -358,9 +359,9 @@
 	name = "yum-grub"
 	desc = "Мясо златожора, обжаренное вместе с грибами. Говорят, что оно благотворно воздействует на здоровье нервной системы и сенсорных органов."
 	icon_state = "yum_grub"
-	list_reagents = list("oculine" = 12, "mannitol" = 12, "vitamin" = 3)
+	list_reagents = list(/datum/reagent/medicine/oculine = 12, /datum/reagent/medicine/mannitol = 12, /datum/reagent/consumable/nutriment/vitamin = 3)
 /obj/item/reagent_containers/food/snacks/lavaland_food/yum_grub/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Ям-Граб\"",
 		GENITIVE = "блюда \"Ям-Граб\"",
 		DATIVE = "блюду \"Ям-Граб\"",
@@ -374,10 +375,10 @@
 	desc = "Несколько жизненно-важных органов, грубо удаленных из тела и насаженных на железный стержень. Настолько же первобытно, насколько и вкусно!"
 	icon_state = "ashie_kebab"
 	item_state = "ashie_kebab"
-	list_reagents = list("nutriment" = 6, "protein" = 6, "ephedrine" = 10)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 6, /datum/reagent/consumable/nutriment/protein = 6, /datum/reagent/medicine/ephedrine = 10)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/ashie_kebab/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пепло-кебаб Лазиса",
 		GENITIVE = "пепло-кебаба Лазиса",
 		DATIVE = "пепло-кебАбу Газиса",
@@ -397,7 +398,7 @@
 	icon_state = "tail_o_dead"
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/tail_o_dead/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Отрезанный Хвост\"",
 		GENITIVE = "блюда \"Отрезанный Хвост\"",
 		DATIVE = "блюду \"Отрезанный Хвост\"",
@@ -418,7 +419,7 @@
 	var/active = FALSE
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/cure_curse/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Проклятое Лечение\"",
 		GENITIVE = "блюда \"Проклятое Лечение\"",
 		DATIVE = "блюду \"Проклятое Лечение\"",
@@ -436,7 +437,7 @@
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/cure_curse/attackby(obj/item/I, mob/user, params)
 	. = ..()
-	if(!istype(I, /obj/item/melee/touch_attack/healtouch))
+	if(!istype(I, /obj/item/melee/touch_attack/healtouch/shaman))
 		return ..()
 	if(active)
 		balloon_alert(user, "уже активно!")
@@ -465,7 +466,7 @@
 	icon_state = "wings_n_fangs_n_tentacles"
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/wings_n_fangs_n_tentacles/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Крылья, клыки и щупальца\"",
 		GENITIVE = "блюда \"Крылья, клыки и щупальца\"",
 		DATIVE = "блюду \"Крылья, клыки и щупальца\"",
@@ -487,11 +488,11 @@
 	name = "goli-kernels"
 	desc = "небольшой мясной шарик на \"подносе\" из грибной шляпки. Вкуснятина!"
 	icon_state = "goli_kernels"
-	list_reagents = list("nutriment" = 2, "protein" = 2)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 2, /datum/reagent/consumable/nutriment/protein = 2)
 	eat_time = 0 SECONDS
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/goli_kernels/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Голи-кернельс\"",
 		GENITIVE = "блюда \"Голи-кернельс\"",
 		DATIVE = "блюду \"Голи-кернельс\"",
@@ -507,6 +508,9 @@
 		return TRUE	//abort
 
 	var/mob/living/carbon/human/target = hit_atom
+	if(!get_location_accessible(target, BODY_ZONE_PRECISE_MOUTH))
+		return .
+
 	target.eat(src, target)
 	qdel(src)
 
@@ -515,11 +519,11 @@
 	desc = "Кусок мяса, срезанный с массивного постамента в честь славной охоты. Невероятно вкусно."
 	gender = FEMALE
 	icon_state = "grace_of_lazis"
-	list_reagents = list("protein" = 4, "vitamin" = 2)
+	list_reagents = list(/datum/reagent/consumable/nutriment/protein = 4, /datum/reagent/consumable/nutriment/vitamin = 2)
 	eat_time = 0 SECONDS
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/grace_of_lazis/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "порция с постамента \"Благодать Лазис Ардакса\"",
 		GENITIVE = "порции с постамента \"Благодать Лазис Ардакса\"",
 		DATIVE = "порции с постамента \"Благодать Лазис Ардакса\"",
@@ -532,10 +536,10 @@
 	name = "beer grub stew"
 	desc = "Алкогольное рагу, приготовленное с использованием мяса златожора. Питательно!"
 	icon_state = "beer_grub_stew"
-	list_reagents = list("nutriment" = 4, "protein" = 6, "beer" = 7)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 4, /datum/reagent/consumable/nutriment/protein = 6, /datum/reagent/consumable/ethanol/beer = 7)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/beer_grub_stew/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тушёное рагу",
 		GENITIVE = "тушёного рагу",
 		DATIVE = "тушёному рагу",
@@ -554,10 +558,10 @@
 	desc = "Отвратительно выглядящая на вид вязкая красная паста, сделанная из ошмётков тел. На вкус невероятно омерзительно."
 	gender = FEMALE
 	icon_state = "thick_red_paste"
-	list_reagents = list("protein" = 2)
+	list_reagents = list(/datum/reagent/consumable/nutriment/protein = 2)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/thick_red_paste/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "густая красная паста",
 		GENITIVE = "густой красной пасты",
 		DATIVE = "густой красной пасте",
@@ -577,10 +581,10 @@
 	gender = FEMALE
 	icon_state = "black_blood_sausage"
 	item_state = "black_blood_sausage"
-	list_reagents = list("nutriment" = 4, "protein" = 3, "ashiezine" = 6)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 4, /datum/reagent/consumable/nutriment/protein = 3, /datum/reagent/medicine/ashiezine = 6)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/black_blood_sausage/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "черная кровяная колбаска",
 		GENITIVE = "черной кровяной колбаски",
 		DATIVE = "черной кровяной колбаске",
@@ -597,7 +601,7 @@
 	item_state = "xeno_sticks"
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/xeno_sticks/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ксено-палочки",
 		GENITIVE = "ксено-палочек",
 		DATIVE = "ксено-палочкам",
@@ -615,10 +619,10 @@
 	name = "filet madras"
 	desc = "Нежное филе рыбы, обжаренное вместе с грибами. Невероятно вкусно."
 	icon_state = "filet_madras"
-	list_reagents = list("nutriment" = 3, "protein" = 2, "pen_acid" = 4)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 3, /datum/reagent/consumable/nutriment/protein = 2, /datum/reagent/medicine/pen_acid = 4)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/filet_madras/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Филе Мадрас\"",
 		GENITIVE = "блюда \"Филе Мадрас\"",
 		DATIVE = "блюду \"Филе Мадрас\"",
@@ -631,10 +635,10 @@
 	name = "eel katigo"
 	desc = "Филе донного угря с травяными приправами и \"соусом\" в виде собранных кусков мяса. Питательно!"
 	icon_state = "eel_katigo"
-	list_reagents = list("nutriment" = 3, "protein" = 2, "nicotine" = 6, "menthol" = 15)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 3, /datum/reagent/consumable/nutriment/protein = 2, /datum/reagent/nicotine = 6, /datum/reagent/medicine/menthol = 15)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/eel_katigo/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Угорь Катиго\"",
 		GENITIVE = "блюда \"Угорь Катиго\"",
 		DATIVE = "блюду \"Угорь Катиго\"",
@@ -647,10 +651,10 @@
 	name = "predatory chowder"
 	desc = "Суп, приготовленный с использованием рыбного мяса, приправ и человеческих органов. Вкусно!"
 	icon_state = "predatory_chowder"
-	list_reagents = list("nutriment" = 3, "protein" = 2, "godblood" = 20)
+	list_reagents = list(/datum/reagent/consumable/nutriment = 3, /datum/reagent/consumable/nutriment/protein = 2, /datum/reagent/medicine/omnizine_diluted/godblood = 20)
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/predatory_chowder/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Похлёбка Хищника\"",
 		GENITIVE = "блюда \"Похлёбка Хищника\"",
 		DATIVE = "блюду \"Похлёбка Хищника\"",
@@ -665,7 +669,7 @@
 	icon_state = "abu_ghosh"
 
 /obj/item/reagent_containers/food/snacks/lavaland_food/abu_ghosh/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюдо \"Абу Гош\"",
 		GENITIVE = "блюда \"Абу Гош\"",
 		DATIVE = "блюду \"Абу Гош\"",
@@ -700,7 +704,7 @@
 	max_combined_w_class = 30
 
 /obj/item/storage/lava_tray/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "поднос \"Тали Лазис\"",
 		GENITIVE = "подноса \"Тали Лазис\"",
 		DATIVE = "подносу \"Тали Лазис\"",

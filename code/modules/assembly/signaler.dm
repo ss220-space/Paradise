@@ -19,7 +19,7 @@
 	var/airlock_wire = null
 
 /obj/item/assembly/signaler/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сигнальное устройство",
 		GENITIVE = "сигнального устройства",
 		DATIVE = "сигнальному устройству",
@@ -93,7 +93,7 @@
 /obj/item/assembly/signaler/Topic(href, href_list)
 	..()
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !in_range(loc, usr))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !in_range(loc, usr))
 		close_window(usr, "radio")
 		onclose(usr, "radio")
 		return

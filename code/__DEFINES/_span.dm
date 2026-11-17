@@ -24,6 +24,7 @@
 #define span_typing(str) ("<span class='typing'>[str]</span>")
 #define span_value(str) ("<span class='value'>[str]</span>")
 #define span_body(str) ("<span class='body'>[str]</span>")
+#define span_linkify(str) ("<span class='linkify'>[str]</span>")
 
 /**
  * MARK: General Stuff
@@ -123,6 +124,8 @@
 #define span_boldwarning(str) ("<span class='boldwarning'>[str]</span>")
 #define span_boldwarning_alt(str) ("<span class='boldwarning'>" + str + "</span>")
 #define span_announce(str) ("<span class='announce'>[str]</span>")
+#define span_major_announcement_text(str) ("<span class='major_announcement_text'>" + str + "</span>")
+#define span_major_announcement_title(str) ("<span class='major_announcement_title'>" + str + "</span>")
 #define span_warningbig(str) ("<span class='warning big'>[str]</span>")
 #define span_danger(str) ("<span class='danger'>[str]</span>")
 #define span_danger_alt(str) ("<span class='danger'>" + str + "</span>")
@@ -137,10 +140,12 @@
 #define span_boldnotice_alt(str) ("<span class='boldnotice'>" + str + "</span>")
 #define span_smallnotice(str) ("<span class='smallnotice'>" + str + "</span>")
 #define span_smallnoticeital(str) ("<span class='smallnoticeital'>" + str + "</span>")
+#define span_subheader_announcement_text(str) ("<span class='subheader_announcement_text'>" + str + "</span>")
 #define span_hear(str) ("<span class='hear'>[str]</span>")
 #define span_adminnotice(str) ("<span class='adminnotice'>[str]</span>")
 #define span_unconscious(str) ("<span class='unconscious'>[str]</span>")
 #define span_suicide(str) ("<span class='suicide'>[str]</span>")
+#define span_ooc_announcement_text(str) ("<span class='ooc_announcement_text'>" + str + "</span>")
 
 /**
  * MARK: Announcements
@@ -177,6 +182,12 @@
 #define span_shadowling(str) ("<span class='shadowling'>[str]</span>")
 #define span_shadowling_alt(str) ("<span class='shadowling'>" + str + "</span>")
 #define span_holoparasite(str) ("<span class='holoparasite'>[str]</span>")
+#define span_swarmer(str) ("<span class='swarmer'>[str]</span>")
+#define span_swarmerbold(str) ("<span class='swarmerbold'>[str]</span>")
+#define span_swarmeritalic(str) ("<span class='swarmeritalic'>[str]</span>")
+#define span_swarmerboldlarge(str) ("<span class='swarmerboldlarge'>[str]</span>")
+#define span_zombie(str) ("<span class='zombie'>[str]</span>")
+#define span_zombielarge(str) ("<span class='zombielarge'>[str]</span>")
 
 /**
  * MARK: Cults

@@ -292,12 +292,12 @@
 	name = "обработка омертвелых тканей"
 	allowed_tools = list(
 		/obj/item/reagent_containers/dropper = 100,
-		/obj/item/reagent_containers/glass/bottle = 90,
-		/obj/item/reagent_containers/food/drinks/drinkingglass = 85,
-		/obj/item/reagent_containers/food/drinks/bottle = 80,
-		/obj/item/reagent_containers/glass/beaker = 75,
+		/obj/item/reagent_containers/cup/bottle = 90,
+		/obj/item/reagent_containers/cup/glass/drinkingglass = 85,
+		/obj/item/reagent_containers/cup/glass/bottle = 80,
+		/obj/item/reagent_containers/cup/beaker = 75,
 		/obj/item/reagent_containers/spray = 60,
-		/obj/item/reagent_containers/glass/bucket = 50,
+		/obj/item/reagent_containers/cup/bucket = 50,
 	)
 
 	time = 2.4 SECONDS
@@ -307,7 +307,7 @@
 	if(!.)
 		return FALSE
 	var/obj/item/reagent_containers/container = tool
-	if(!container.reagents.has_reagent("mitocholide"))
+	if(!container.reagents.has_reagent(/datum/reagent/medicine/mitocholide))
 		user.visible_message(
 			span_notice("[user] нерешительно смотр[PLUR_IT_YAT(user)] на [tool.declent_ru(ACCUSATIVE)], ничего не предпринимая."),
 			span_notice("Вы нерешительно смотрите на [tool.declent_ru(ACCUSATIVE)]. Кажется, что [GEND_HE_SHE(tool)] не содержат митоколида."),
@@ -337,7 +337,7 @@
 	var/obj/item/reagent_containers/container = tool
 	var/mitocholide = FALSE
 
-	if(container.reagents.has_reagent("mitocholide"))
+	if(container.reagents.has_reagent(/datum/reagent/medicine/mitocholide))
 		mitocholide = TRUE
 
 	var/trans = container.reagents.trans_to(target, container.amount_per_transfer_from_this)
@@ -348,8 +348,8 @@
 			affected.unnecrotize()
 
 		user.visible_message(
-			span_notice("[user] вылива[PLUR_ET_YUT(user)] [trans] единиц[DECL_SEC_MIN(trans)] вещества из [tool.declent_ru(GENITIVE)] на омертвелые ткани в [affected.declent_ru(PREPOSITIONAL)] [target]."),
-			span_notice("Вы выливаете [trans] единиц[DECL_SEC_MIN(trans)] вещества из [tool.declent_ru(GENITIVE)] на омертвелые ткани в [affected.declent_ru(PREPOSITIONAL)] [target]."),
+			span_notice("[user] вылива[PLUR_ET_YUT(user)] [trans] единиц[DECL_U_Y_0(trans)] вещества из [tool.declent_ru(GENITIVE)] на омертвелые ткани в [affected.declent_ru(PREPOSITIONAL)] [target]."),
+			span_notice("Вы выливаете [trans] единиц[DECL_U_Y_0(trans)] вещества из [tool.declent_ru(GENITIVE)] на омертвелые ткани в [affected.declent_ru(PREPOSITIONAL)] [target]."),
 			chat_message_type = MESSAGE_TYPE_COMBAT
 		)
 
@@ -358,7 +358,7 @@
 /datum/surgery_step/treat_necrosis/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 
-	if(!istype(tool, /obj/item/reagent_containers))
+	if(!is_reagent_container(tool))
 		return SURGERY_STEP_INCOMPLETE
 
 	var/obj/item/reagent_containers/container = tool
@@ -367,8 +367,8 @@
 	container.reagents.reaction(target, REAGENT_INGEST)	//technically it's contact, but the reagents are being applied to internal tissue
 
 	user.visible_message(
-		span_warning("[user] дёрга[PLUR_ET_YUT(user)] рукой, проливая [trans] единиц[DECL_SEC_MIN(trans)] вещества из [tool.declent_ru(GENITIVE)] мимо раны на [affected.declent_ru(PREPOSITIONAL)] [target]!"),
-		span_warning("Вы дёргаете рукой, проливая [trans] единиц[DECL_SEC_MIN(trans)] вещества из [tool.declent_ru(GENITIVE)] мимо раны на [affected.declent_ru(PREPOSITIONAL)] [target]!"),
+		span_warning("[user] дёрга[PLUR_ET_YUT(user)] рукой, проливая [trans] единиц[DECL_U_Y_0(trans)] вещества из [tool.declent_ru(GENITIVE)] мимо раны на [affected.declent_ru(PREPOSITIONAL)] [target]!"),
+		span_warning("Вы дёргаете рукой, проливая [trans] единиц[DECL_U_Y_0(trans)] вещества из [tool.declent_ru(GENITIVE)] мимо раны на [affected.declent_ru(PREPOSITIONAL)] [target]!"),
 		chat_message_type = MESSAGE_TYPE_COMBAT
 	)
 

@@ -21,36 +21,39 @@
 /obj/machinery/light/floor,
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
-"eW" = (
-/obj/effect/decal/warning_stripes/west,
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
 "eX" = (
 /obj/machinery/light/floor,
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
+"fM" = (
+/obj/structure/table,
+/obj/item/gun/projectile/automatic/pistol/aps,
+/obj/item/gun/projectile/automatic/pistol/deagle,
+/obj/item/gun/projectile/automatic/pistol/enforcer,
+/obj/item/gun/projectile/automatic/pistol/enforcer/lethal,
+/obj/item/gun/projectile/automatic/pistol/m1911,
+/obj/item/gun/projectile/automatic/pistol/sp8,
+/obj/item/gun/projectile/automatic/pistol/stechkin,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "gL" = (
-/obj/effect/decal/warning_stripes/west,
 /obj/structure/stairs{
 	dir = 8
 	},
 /turf/simulated/floor/mineral/titanium/blue,
 /area/fastload/blue)
 "he" = (
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 "hq" = (
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
-"hG" = (
-/obj/machinery/light_switch/directional/west,
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
 "jk" = (
 /turf/simulated/wall/indestructible/reinforced,
 /area/fastload/blue)
@@ -69,22 +72,31 @@
 /obj/machinery/door/airlock/engineering,
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
+"lw" = (
+/obj/structure/table,
+/obj/item/gun/projectile/automatic/smg/c20r,
+/obj/item/gun/projectile/automatic/smg/c20r/auto,
+/obj/item/gun/projectile/automatic/smg/c20r/rusted,
+/obj/item/gun/projectile/automatic/smg/saber/rubber,
+/obj/item/gun/projectile/automatic/smg/sfg,
+/obj/item/gun/projectile/automatic/smg/sp91rc,
+/obj/item/gun/projectile/automatic/smg/sparkle_a12,
+/obj/item/gun/projectile/automatic/smg/wt550,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "nd" = (
 /obj/structure/rack,
 /obj/item/stack/sheet/metal/fifty,
 /obj/item/stack/sheet/rglass/fifty,
 /obj/item/stack/sheet/glass/fifty,
 /obj/item/stack/sheet/plasteel/fifty,
+/obj/item/stack/sheet/plasmaglass/fifty,
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
 "oJ" = (
 /obj/machinery/light,
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
-"pn" = (
-/obj/spacepod/sec,
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
 "pZ" = (
 /obj/machinery/tcomms/core/station,
 /turf/simulated/floor/mineral/titanium/purple,
@@ -109,7 +121,9 @@
 /turf/simulated/wall/indestructible/reinforced,
 /area/fastload)
 "vI" = (
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
 "vR" = (
@@ -125,12 +139,33 @@
 /obj/spacepod/sec,
 /turf/space,
 /area/space)
+"xb" = (
+/obj/structure/table,
+/obj/item/gun/projectile/automatic/sniper_rifle/axmc,
+/obj/item/gun/projectile/automatic/sniper_rifle/compact,
+/obj/item/gun/projectile/automatic/sniper_rifle/syndicate,
+/obj/item/gun/projectile/automatic/sniper_rifle/syndicate/penetrator,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
+"xF" = (
+/obj/structure/table,
+/obj/item/gun/projectile/revolver/detective,
+/obj/item/gun/projectile/revolver/ga12,
+/obj/item/gun/projectile/revolver/mateba,
+/obj/item/gun/projectile/revolver/nagant,
+/obj/item/gun/projectile/revolver/rsh_12,
+/obj/item/gun/projectile/revolver/russian,
+/obj/item/gun/projectile/revolver/taurus,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "xL" = (
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/arrows/black{
 	dir = 8
 	},
-/obj/effect/decal/warning_stripes/south,
-/obj/effect/decal/warning_stripes/northwestcorner,
+/obj/effect/turf_decal/stripes/line,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 1
+	},
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
 "xQ" = (
@@ -141,21 +176,19 @@
 /obj/effect/landmark/spawner/late/cyborg,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/fastload/blue)
-"zn" = (
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
-"zP" = (
-/obj/effect/decal/warning_stripes/northwest,
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
+"zN" = (
+/obj/structure/table,
+/obj/item/gun/projectile/bombarda,
+/obj/item/gun/projectile/bombarda/bombplet,
+/obj/item/gun/projectile/bombarda/secgl/x4,
+/obj/item/gun/projectile/bombarda/secgl/m79,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "An" = (
 /turf/simulated/openspace,
 /area/fastload/purple)
 "AX" = (
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/arrows/black{
 	dir = 4
 	},
 /turf/simulated/floor/mineral/titanium/purple,
@@ -169,10 +202,29 @@
 "BO" = (
 /turf/simulated/wall/indestructible/reinforced,
 /area/fastload/purple)
+"Ca" = (
+/obj/machinery/vending/gun_mods/advanced,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "Cc" = (
 /obj/machinery/light_switch/directional/south,
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
+"De" = (
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/structure/table,
+/obj/item/gun/projectile/automatic/shotgun/bulldog,
+/obj/item/gun/projectile/automatic/shotgun/bulldog/mastiff,
+/obj/item/gun/projectile/automatic/shotgun/minotaur,
+/obj/item/gun/projectile/automatic/smg/kedr,
+/obj/item/gun/projectile/automatic/smg/mini_uzi,
+/obj/item/gun/projectile/automatic/smg/ppsh,
+/obj/item/gun/projectile/automatic/smg/ppsh/rusted,
+/obj/item/gun/projectile/automatic/tommygun,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "DZ" = (
 /obj/item/radio/intercom/directional/north,
 /turf/simulated/floor/mineral/titanium/yellow,
@@ -193,12 +245,11 @@
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
 "Hi" = (
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
-"HE" = (
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
 "JC" = (
 /obj/machinery/computer/account_database,
 /turf/simulated/floor/mineral/titanium/purple,
@@ -212,7 +263,7 @@
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 "ND" = (
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/arrows/black{
 	dir = 4
 	},
 /obj/machinery/light_switch/directional/south,
@@ -221,10 +272,6 @@
 "Pd" = (
 /turf/simulated/openspace,
 /area/fastload)
-"Qa" = (
-/obj/effect/decal/warning_stripes/north,
-/turf/simulated/floor/mineral/titanium/blue,
-/area/fastload/blue)
 "QS" = (
 /obj/machinery/station_map/security/directional/north,
 /turf/simulated/floor/mineral/titanium/blue,
@@ -233,16 +280,40 @@
 /obj/item/radio/intercom/directional/north,
 /turf/simulated/floor/mineral/titanium/blue,
 /area/fastload/blue)
+"SG" = (
+/obj/structure/table,
+/obj/item/gun/projectile/automatic/ik60,
+/obj/item/gun/projectile/automatic/l6_saw,
+/obj/item/gun/projectile/automatic/l6_saw/toy,
+/obj/item/gun/projectile/automatic/lr30,
+/obj/item/gun/projectile/automatic/m52,
+/obj/item/gun/projectile/automatic/m90,
+/obj/item/gun/projectile/automatic/m90/rusted,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "Tl" = (
 /obj/structure/ladder,
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
 "Uj" = (
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/arrows/black{
 	dir = 8
 	},
 /turf/simulated/floor/mineral/titanium/blue,
 /area/fastload/blue)
+"UR" = (
+/turf/simulated/floor/mineral/titanium/blue,
+/area/fastload/blue)
+"VP" = (
+/obj/structure/table,
+/obj/item/gun/projectile/automatic/ak814,
+/obj/item/gun/projectile/automatic/aks74u,
+/obj/item/gun/projectile/automatic/aks74u/rusted,
+/obj/item/gun/projectile/automatic/arg,
+/obj/item/gun/projectile/automatic/cats,
+/obj/item/gun/projectile/automatic/gyropistol,
+/turf/simulated/floor/mineral/titanium/purple,
+/area/fastload/purple)
 "Xa" = (
 /obj/machinery/light{
 	dir = 4
@@ -253,24 +324,39 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/item/gun/projectile/shotgun/automatic/combat,
+/obj/item/gun/projectile/shotgun/automatic/dual_tube,
+/obj/item/gun/projectile/shotgun/boltaction,
+/obj/item/gun/projectile/shotgun/lethal,
+/obj/item/gun/projectile/shotgun/riot,
+/obj/item/gun/projectile/shotgun/riot/short,
+/obj/item/gun/projectile/shotgun/winchester,
+/obj/item/gun/projectile/shotgun/winchester/cargo,
+/obj/structure/table,
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 "YB" = (
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 "Zk" = (
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /obj/structure/stairs{
 	dir = 4
 	},
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 "ZW" = (
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /turf/simulated/floor/mineral/titanium/yellow,
 /area/fastload)
 "ZY" = (
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 
@@ -2144,18 +2230,18 @@ ay
 ay
 jk
 jO
-HE
-HE
-HE
-hG
-HE
-HE
-HE
-HE
-HE
-HE
-zn
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2209,19 +2295,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2275,19 +2361,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2341,19 +2427,19 @@ ay
 ay
 ay
 jk
-QS
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2407,19 +2493,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2473,19 +2559,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+QS
+UR
+UR
+UR
+UR
+UR
+UR
 aJ
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2540,18 +2626,18 @@ ay
 ay
 jk
 RU
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
 aw
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2605,19 +2691,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
 yS
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2671,19 +2757,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2737,19 +2823,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -2803,18 +2889,18 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-zP
-eW
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 gL
 jk
 ay
@@ -2869,18 +2955,18 @@ ay
 ay
 ay
 jk
-HE
-pn
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-Qa
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 Uj
 jk
 ay
@@ -2935,19 +3021,19 @@ ay
 ay
 ay
 jk
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-HE
-Qa
-HE
-HE
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
+UR
 jk
 ay
 ay
@@ -6373,14 +6459,14 @@ YB
 YB
 YB
 Xw
-YB
-YB
-YB
-Xw
-YB
-YB
-YB
-YB
+VP
+SG
+fM
+De
+lw
+xb
+zN
+xF
 BO
 jD
 jD
@@ -6512,7 +6598,7 @@ YB
 YB
 YB
 YB
-YB
+Ca
 BO
 jD
 jD

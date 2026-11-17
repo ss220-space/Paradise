@@ -34,13 +34,11 @@
 	var/can_fast_load = TRUE
 	/// One bullet load duration
 	var/bullet_load_duration = 0.4 SECONDS
-	/// Use bullet type overlay
-	var/use_bullet_type_overlay = FALSE
 	/// Additional info to be added to examine text.
 	var/extra_info = ""
 
 /obj/item/ammo_box/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "коробка [get_ammo_descriptor()] [get_cartridge_marking()]",
 		GENITIVE = "коробки [get_ammo_descriptor()] [get_cartridge_marking()]",
 		DATIVE = "коробке [get_ammo_descriptor()] [get_cartridge_marking()]",
@@ -58,6 +56,45 @@
 	update_appearance(UPDATE_ICON|UPDATE_DESC)
 	initial_mats = materials.Copy()
 	update_mat_value()
+
+	register_context()
+	register_item_context()
+
+/obj/item/ammo_box/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+
+	if(length(stored_ammo))
+		context[SCREENTIP_CONTEXT_RMB] = "Разрядить"
+		. = CONTEXTUAL_SCREENTIP_SET
+
+	if(held_item == src && length(stored_ammo))
+		context[SCREENTIP_CONTEXT_LMB] = "Разрядить"
+		. = CONTEXTUAL_SCREENTIP_SET
+
+	if(isammocasing(held_item))
+		var/obj/item/ammo_casing/casing = held_item
+		if(!ammo_suitability(casing))
+			return
+		context[SCREENTIP_CONTEXT_LMB] = "Зарядить"
+		. = CONTEXTUAL_SCREENTIP_SET
+
+	if(isammobox(held_item) && held_item != src)
+		var/obj/item/ammo_box/box = held_item
+		if(!ammo_suitability(box.get_round(TRUE))) // no hint if there's no ammo to get
+			return
+		context[SCREENTIP_CONTEXT_LMB] = "Зарядить"
+		. = CONTEXTUAL_SCREENTIP_SET
+
+	return .
+
+/obj/item/ammo_box/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
+	. = ..()
+
+	if(isammocasing(target) && !user.is_in_hands(target))
+		if(!ammo_suitability(target))
+			return
+		context[SCREENTIP_CONTEXT_LMB] = "Зарядить"
+		return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/ammo_box/Destroy()
 	QDEL_LIST(stored_ammo)
@@ -86,9 +123,9 @@
 	if(!istype(mag_ammo))
 		return ""
 
-	if(caliber && max_ammo) // Text references a 'магазин' as only magazines generally have the caliber variable initialized
+	if(caliber && max_ammo)
 		readout += "<b><u>ВМЕСТИМОСТЬ</u></b>"
-		readout += "- Вмещает в себя вплоть до <b>[max_ammo]</b> боеприпас[declension_ru(max_ammo, "а", "ов", "ов")] калибра <b>[caliber]</b>."
+		readout += "- Вмещает в себя вплоть до <b>[max_ammo]</b> боеприпас[DECL_A_OV_OV(max_ammo)] калибра <b>[caliber]</b>."
 
 	readout += "[mag_ammo.add_notes_ammo()]"
 
@@ -118,27 +155,6 @@
 /obj/item/ammo_box/examine(mob/user)
 	. = ..()
 	. += span_notice("[capitalize(get_ammo_descriptor())] внутри: <b>[length(stored_ammo)]/[max_ammo]</b>.")
-
-/obj/item/ammo_box/update_overlays()
-	. = ..()
-	if(!use_bullet_type_overlay)
-		return
-	var/ammo = length(stored_ammo)
-	if(!ammo)
-		return
-	var/bullet_type = get_bullet_type()
-	if(!bullet_type)
-		return
-	. += image('icons/obj/weapons/ammo_type_overlay.dmi', icon_state = bullet_type)
-
-/obj/item/ammo_box/proc/get_bullet_type()
-	var/ammo = length(stored_ammo)
-	if(!ammo)
-		return null
-	var/obj/item/ammo_casing/last_bullet = stored_ammo[length(stored_ammo)]
-	if(!istype(last_bullet))
-		return null
-	return last_bullet.bullet_type
 
 /obj/item/ammo_box/proc/give_round(obj/item/ammo_casing/new_casing, replace_spent = FALSE, count_chambered = FALSE, mob/user)
 	if(!ammo_suitability(new_casing))
@@ -207,11 +223,12 @@
 	var/ammo_casing = isammocasing(I)
 
 	if(ammo_box)
+		CALCULATE_SKILL_MOD(user, MAGAZINE_RELOAD_MOD, skill_modifier)
 		var/obj/item/ammo_box/box = I
 		for(var/obj/item/ammo_casing/casing in box.stored_ammo)
 			if(!can_fast_load)
 				playsound(src, insert_sound, 50, TRUE)
-				if(!do_after(user, bullet_load_duration, box, DA_IGNORE_USER_LOC_CHANGE, max_interact_count = 1))
+				if(!do_after(user, bullet_load_duration * skill_modifier, box, DA_IGNORE_USER_LOC_CHANGE, max_interact_count = 1))
 					break
 				box.update_appearance()
 				box.update_equipped_item()
@@ -266,7 +283,19 @@
 		update_appearance(UPDATE_ICON)
 		user.put_in_hands(casing)
 
-/obj/item/ammo_box/click_alt(mob/user)
+/obj/item/ammo_box/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+
+	attack_self(user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/item/ammo_box/attack_self_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(.)
+		return
+
 	attack_self(user)
 
 /obj/item/ammo_box/update_icon_state()
@@ -303,13 +332,12 @@
 	gender = MALE
 	materials = list(MAT_METAL = 2000)
 	can_fast_load = FALSE
-	use_bullet_type_overlay = TRUE
 	/// Name of the gun this magazine is for.
 	/// Should be in genitive case like `"пистолета \"Стечкин\""` or `"пулемёта L6 SAW"`.
 	var/gun_name = ""
 
 /obj/item/ammo_box/magazine/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "магазин [gun_name] [get_cartridge_marking()]",
 		GENITIVE = "магазина [gun_name] [get_cartridge_marking()]",
 		DATIVE = "магазину [gun_name] [get_cartridge_marking()]",
@@ -328,6 +356,8 @@
 
 /obj/item/ammo_box/magazine/proc/empty_magazine()
 	var/atom/drop_loc = drop_location()
+	playsound(loc, remove_sound, 50, TRUE)
 	for(var/obj/item/ammo in stored_ammo)
 		ammo.forceMove(drop_loc)
 		stored_ammo -= ammo
+

@@ -1,0 +1,4 @@
+/obj/structure/cable:
+  banned_variables:
+	- icon_state
+	- cable_layer

@@ -47,7 +47,7 @@
 	)
 
 /obj/machinery/autolathe/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автолат",
 		GENITIVE = "автолата",
 		DATIVE = "автолату",
@@ -71,6 +71,7 @@
 	wires = new(src)
 	files = new /datum/research/autolathe(src)
 	matching_designs = list()
+	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 
 
 /obj/machinery/autolathe/upgraded/Initialize(mapload)
@@ -83,6 +84,12 @@
 	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
 	component_parts += new /obj/item/stack/sheet/glass(null)
 	RefreshParts()
+
+/obj/machinery/autolathe/logistics
+
+/obj/machinery/autolathe/logistics/Initialize(mapload)
+	. = ..()
+	install_logistics_interface(LOGISTICS_MODE_RECEIVE)
 
 /obj/machinery/autolathe/Destroy()
 	SStgui.close_uis(wires)
@@ -137,7 +144,8 @@
 
 			recipes.Add(list(list(
 				"name" = D.build_object_name,
-				"desc" = created_object.desc,
+				"name_en" = created_object.name,
+				"desc" = D.build_object_desc,
 				"category" = categories,
 				"uid" = D.UID(),
 				"requirements" =  matreq,
@@ -168,6 +176,7 @@
 	data["showhacked"] = hacked ? TRUE : FALSE
 	data["buildQueue"] = queue
 	data["buildQueueLen"] = queue.len
+	data["logistics_enabled"] = logistics_board_installed()
 	return data
 
 /obj/machinery/autolathe/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -177,6 +186,8 @@
 	add_fingerprint(usr)
 
 	. = TRUE
+	if(try_logistics_ui_act(action, usr))
+		return
 	switch(action)
 		if("clear_queue")
 			queue = list()
@@ -508,7 +519,7 @@
 	adjust_hacked(TRUE)
 
 /obj/machinery/autolathe/security/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автолат службы безопасности",
 		GENITIVE = "автолата службы безопасности",
 		DATIVE = "автолату службы безопасности",
@@ -516,3 +527,9 @@
 		INSTRUMENTAL = "автолатом службы безопасности",
 		PREPOSITIONAL = "автолате службы безопасности",
 	)
+
+/obj/machinery/autolathe/security/logistics
+
+/obj/machinery/autolathe/security/logistics/Initialize(mapload)
+	. = ..()
+	install_logistics_interface(LOGISTICS_MODE_RECEIVE)

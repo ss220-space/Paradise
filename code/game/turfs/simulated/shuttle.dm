@@ -8,11 +8,10 @@
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	smoothing_groups = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_PLASTITANIUM_WALLS
 	canSmoothWith = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_AIRLOCK + SMOOTH_GROUP_WINDOW_FULLTILE_SHUTTLE + SMOOTH_GROUP_FILLER + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_PLASTITANIUM_WALLS + SMOOTH_GROUP_TRANSPARENT_FLOOR
-	thermal_conductivity = 0.05
 	heat_capacity = 0
 
 /turf/simulated/wall/shuttle/add_debris_element()
-	AddElement(/datum/element/debris, DEBRIS_SPARKS, -40, 8, 1)
+	generate_debris_handler(DEBRIS_SPARKS, -40, 8, 1)
 
 /turf/simulated/wall/shuttle/dismantle_wall(devastated = 0, explode = 0)
 	return
@@ -32,7 +31,7 @@
 /turf/simulated/wall/shuttle/singularity_act()
 	return
 
-/turf/simulated/wall/shuttle/singularity_pull(S, current_size)
+/turf/simulated/wall/shuttle/singularity_pull(atom/singularity, current_size)
 	return
 
 /turf/simulated/wall/shuttle/burn_down()

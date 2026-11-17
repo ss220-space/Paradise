@@ -21,13 +21,13 @@
 	layer = TABLE_LAYER
 	pass_flags_self = PASSTABLE|LETPASSTHROW
 	can_astar_pass = CANASTARPASS_ALWAYS_PROC
-	climbable = TRUE
 	max_integrity = 100
 	integrity_failure = 30
 	smooth = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_TABLES
 	canSmoothWith = SMOOTH_GROUP_TABLES
 	creates_cover = TRUE
+	var/static/list/give_turf_traits
 	var/frame = /obj/structure/table_frame
 	var/framestack = /obj/item/stack/rods
 	var/buildstack = /obj/item/stack/sheet/metal
@@ -39,6 +39,10 @@
 	var/flipped = FALSE
 	/// Can this table be flipped?
 	var/can_be_flipped = TRUE
+
+/obj/structure/table/ComponentInitialize()
+	. = ..()
+	make_climbable()
 
 /obj/structure/table/Initialize(mapload)
 	. = ..()
@@ -93,9 +97,11 @@
 	new /obj/structure/table/reinforced/brass(loc)
 	qdel(src)
 
-/obj/structure/table/do_climb(mob/living/user)
-	. = ..()
-	item_placed(user)
+///Adds the element used to make the object climbable, and also the one that shift the mob buckled to it up.
+/obj/structure/table/proc/make_climbable()
+	AddElement(/datum/element/climb_walkable)
+	AddElement(/datum/element/climbable)
+	AddElement(/datum/element/elevation, pixel_shift = 12)
 
 /obj/structure/table/attack_hand(mob/living/user)
 	..()
@@ -156,7 +162,7 @@
 		return TRUE
 	return FALSE
 
-/obj/structure/table/proc/on_exit(datum/source, atom/movable/leaving, atom/newLoc)
+/obj/structure/table/proc/on_exit(datum/source, atom/movable/leaving, direction)
 	SIGNAL_HANDLER
 
 	if(leaving.movement_type & PHASING)
@@ -171,7 +177,7 @@
 	if(checkpass(leaving, PASSTABLE) || ((pass_flags_self & LETPASSTHROW) && leaving.throwing))
 		return
 
-	if(density && dir == get_dir(leaving, newLoc))
+	if(density && dir == direction)
 		leaving.Bump(src)
 		return COMPONENT_ATOM_BLOCK_EXIT
 
@@ -204,25 +210,26 @@
 
 /obj/structure/table/can_touch(mob/living/user, flip = FALSE)
 	. = ..()
+	if(flip && user.mob_size <= MOB_SIZE_TINY)
+		to_chat(user, span_notice("Вы слишком маленький, чтобы перевернуть [declent_ru(ACCUSATIVE)]."))
+		return FALSE
 	if(. && !flip && flipped)
 		to_chat(user, span_notice("Вы не можете забраться на перевернутый стол."))
 		return FALSE
 
 /obj/structure/table/mouse_drop_receive(obj/dropping, mob/user, params)
-	if(..())
-		return TRUE
 	if(!isitem(dropping) || user.get_active_hand() != dropping)
-		return FALSE
-	if(isrobot(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		return FALSE
+		return ..()
+	if(isrobot(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		return
 	if(istype(dropping, /obj/item/storage/bag/tray)) // we don't put the tray on the table
-		return FALSE
+		return
 	if(!user.drop_item_ground(dropping))
-		return FALSE
+		return
 	if(dropping.loc != loc)
 		add_fingerprint(user)
 		step(dropping, get_dir(dropping, src))
-		return TRUE
+		return
 
 /obj/structure/table/proc/tablepush(mob/living/victim, mob/user)
 	if(HAS_TRAIT(user, TRAIT_PACIFISM) || GLOB.pacifism_after_gt)
@@ -336,10 +343,7 @@
 		return FALSE
 	return check_table.straight_table_check(direction)
 
-/obj/structure/table/verb/do_flip()
-	set name = "Flip/Unflip table"
-	set desc = "Flips or unflips a table"
-	set src in oview(1)
+GAME_VERB_SRC(/obj/structure/table, do_flip, oview(1), "Flip/Unflip table", VERB_CATEGORY_HIDDEN)
 	actual_flip(usr)
 
 /// Used to determine whether the table can be flipped over.
@@ -357,12 +361,16 @@
 			return
 
 		user.visible_message(span_warning("[DECLENT_RU_CAP(user, NOMINATIVE)] переворачивает [declent_ru(ACCUSATIVE)]!"))
-
-		if(climbable)
+		if(HAS_TRAIT(src, TRAIT_CLIMBABLE))
 			structure_shaken()
+		RemoveElement(/datum/element/climb_walkable)
+		RemoveElement(/datum/element/climbable)
+		RemoveElement(/datum/element/elevation, pixel_shift = 12)
 	else
 		if(!unflip())
 			to_chat(user, span_notice("Никак не поддаётся."))
+			return
+		make_climbable()
 
 /obj/structure/table/proc/flip(direction, throw_around = TRUE)
 	if(flipped)
@@ -377,7 +385,6 @@
 			if(thing.anchored)
 				continue
 			INVOKE_ASYNC(thing, TYPE_PROC_REF(/atom/movable, throw_at), pick(targets), 1, 1)
-
 	dir = direction
 	if(dir != NORTH)
 		layer = 5
@@ -434,7 +441,7 @@
 /obj/structure/table/proc/update_flipped_turf()
 	var/static/list/give_turf_traits
 	if(!give_turf_traits)
-		give_turf_traits = string_list(list(TRAIT_TURF_IGNORE_SLOWDOWN, TRAIT_TURF_IGNORE_SLIPPERY))
+		give_turf_traits = string_list(list(TRAIT_TURF_IGNORE_SLOWDOWN, TRAIT_TURF_IGNORE_SLIPPERY, TRAIT_IMMERSE_STOPPED))
 	if(flipped)
 		RemoveElement(/datum/element/give_turf_traits, give_turf_traits)
 	else
@@ -446,10 +453,11 @@
 
 /obj/structure/table/glass
 	name = "glass table"
-	desc = "Looks fragile. You should totally flip it. It is begging for it."
+	desc = "Выглядит хрупко. Наверное, не стоит на него натыкаться."
 	icon = 'icons/obj/smooth_structures/glass_table.dmi'
 	icon_state = "glass_table-0"
 	buildstack = /obj/item/stack/sheet/glass
+	can_be_flipped = FALSE
 	canSmoothWith = null
 	max_integrity = 70
 	resistance_flags = ACID_PROOF
@@ -458,6 +466,16 @@
 	smoothing_groups = SMOOTH_GROUP_GLASS_TABLES
 	canSmoothWith = SMOOTH_GROUP_GLASS_TABLES
 	base_icon_state = "glass_table"
+
+/obj/structure/table/glass/get_ru_names()
+	return alist(
+		NOMINATIVE = "стеклянный стол",
+		GENITIVE = "стеклянного стола",
+		DATIVE = "стеклянному столу",
+		ACCUSATIVE = "стеклянный стол",
+		INSTRUMENTAL = "стеклянным столом",
+		PREPOSITIONAL = "стеклянном столе",
+	)
 
 /obj/structure/table/glass/Initialize(mapload)
 	. = ..()
@@ -493,7 +511,7 @@
 		return
 
 	// It won't break with neative gravity.
-	if(M.get_gravity() > NO_GRAVITY && M.mob_size > MOB_SIZE_SMALL)
+	if(M.has_gravity() > NO_GRAVITY && M.mob_size > MOB_SIZE_SMALL)
 		table_shatter(M)
 
 /obj/structure/table/glass/flip(direction, throw_around = TRUE)
@@ -561,7 +579,7 @@
 	resistance_flags = FLAMMABLE
 
 /obj/structure/table/wood/add_debris_element()
-	AddElement(/datum/element/debris, DEBRIS_WOOD, -40, 5)
+	generate_debris_handler(DEBRIS_WOOD, -40, 5)
 
 /obj/structure/table/wood/narsie_act(total_override = TRUE)
 	if(!total_override)
@@ -663,6 +681,7 @@
 	buildstack = /obj/item/stack/sheet/plasteel
 	max_integrity = 200
 	integrity_failure = 50
+	can_be_flipped = FALSE
 	armor = list(MELEE = 10, BULLET = 30, LASER = 30, ENERGY = 100, BOMB = 20, BIO = 0, FIRE = 80, ACID = 70)
 
 /obj/structure/table/reinforced/deconstruction_hints(mob/user)
@@ -689,7 +708,6 @@
 	icon_state = "brass_table-0"
 	base_icon_state = "brass_table"
 	resistance_flags = FIRE_PROOF | ACID_PROOF
-	can_be_flipped = FALSE
 	frame = /obj/structure/table_frame/brass
 	framestack = /obj/item/stack/sheet/brass
 	buildstack = /obj/item/stack/sheet/brass

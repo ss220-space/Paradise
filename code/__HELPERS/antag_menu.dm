@@ -28,7 +28,7 @@
 			temp_list["status"] = "(МЁРТВ)"
 		else if(!antag_mind.current.client)
 			temp_list["status"] = "(КРС)"
-		if(istype(get_area(antag_mind.current), /area/security/permabrig))
+		if(istype(get_area(antag_mind.current), /area/station/security/prison/perma))
 			temp_list["status"] += "(ПЕРМА)"
 		// temp_list["ckey"] = antag_mind.current.client?.ckey
 	temp_list["ckey"] = ckey(antag_mind.key)
@@ -82,7 +82,6 @@
 	prepare_antag_list(mode.eventmiscs, cached_data, "Ивентроль", antagonist_cache)
 	prepare_antag_list(mode.traders, cached_data, "Торговец", antagonist_cache)
 	prepare_antag_list(mode.morphs, cached_data, "Морф", antagonist_cache)
-	prepare_antag_list(mode.swarmers, cached_data, "Свармер", antagonist_cache)
 	prepare_antag_list(mode.guardians, cached_data, "Голопаразит", antagonist_cache)
 	prepare_antag_list(mode.revenants, cached_data, "Ревенант", antagonist_cache)
 	prepare_antag_list(mode.headslugs, cached_data, "Личинка генокрада", antagonist_cache)

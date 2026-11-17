@@ -2,8 +2,10 @@
 #define MOVES_HITSCAN -1
 /// How many pixels to move the muzzle flash up so your character doesn't look like they're shitting out lasers.
 #define MUZZLE_EFFECT_PIXEL_INCREMENT 17
+#define DAMAGE_TO_BLOODSPLATTER 10
 
 /obj/projectile
+	abstract_type = /obj/projectile
 	name = "projectile"
 	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "bullet"
@@ -13,6 +15,7 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	movement_type = FLYING
 	animate_movement = NO_STEPS
+	blocks_emissive = EMISSIVE_BLOCK_GENERIC
 	//The sound this plays on impact.
 	var/hitsound = 'sound/weapons/pierce.ogg'
 	var/hitsound_wall = ""
@@ -68,6 +71,9 @@
 	var/damage_type = BRUTE
 	/// Determines if the projectile will skip any damage inflictions.
 	var/nodamage = FALSE
+	/// Set when prehit effects should prevent this projectile from hitting its target.
+	// TODO: Port PROJECTILE_DELETE_WITHOUT_HITTING from TG
+	var/prehit_cancelled = FALSE
 	/// Defines what armor to use when it hits things.  Must be set to bullet, laser, energy,or bomb	//Cael - bio and rad are also valid
 	var/flag = BULLET
 	///How much armor this projectile pierces.
@@ -109,6 +115,8 @@
 	var/ricochets = 0
 	var/ricochets_max = 2
 	var/ricochet_chance = 30
+	/// If our projectile can ricochet from any walls
+	var/can_ricochet_from_everything = FALSE
 
 	/// For when you want your projectile to have a chain coming out of the gun
 	var/chain = null
@@ -166,6 +174,23 @@
 	var/impact_light_range = 2
 	var/impact_light_color_override
 	var/hitscan_duration = 0.3 SECONDS
+	/// If true directly targeted turfs can be hit
+	var/can_hit_turfs = FALSE
+
+	// Homing
+	/// If the projectile is currently homing. Warning - this changes projectile's processing logic, reverting it to segmented processing instead of new raymarching logic
+	/// This does not actually set up the projectile to home in on a target - you need to set that up with set_homing_target() on the projectile!
+	VAR_FINAL/homing = FALSE
+	/// Target the projectile is homing on
+	var/atom/homing_target
+	/// Angles per move segment, distance is based on SSprojectiles.pixels_per_decisecond
+	/// With pixels_per_decisecond set to 16 and homing_turn_speed, the projectile can turn up to 20 pixels per turf passed
+	var/homing_turn_speed = 10
+	// Allowed leeway in pixels
+	var/homing_inaccuracy_min = 0
+	var/homing_inaccuracy_max = 0
+	var/homing_offset_x = 0
+	var/homing_offset_y = 0
 
 /obj/projectile/Initialize(mapload)
 	. = ..()
@@ -213,6 +238,12 @@
 /obj/projectile/proc/prehit(atom/target)
 	return TRUE
 
+/// bullets of a gun with iff friends list fly through the listed mobs
+/obj/projectile/proc/iff_passes_through(atom/bumped_atom)
+	if(!isliving(bumped_atom) || bumped_atom == original || !isgun(firer_source_atom))
+		return FALSE
+	return SEND_SIGNAL(firer_source_atom, COMSIG_GUN_CHECK_FRIEND, bumped_atom) & GUN_TARGET_IS_FRIEND
+
 /obj/projectile/proc/on_hit(atom/target, blocked = 0, hit_zone)
 	var/turf/target_loca = get_turf(target)
 	var/hitx
@@ -246,18 +277,16 @@
 	var/mob/living/carbon/human/H
 	var/organ_hit_text = ""
 	if(blocked < 100) // not completely blocked
-		if(!nodamage && damage && L.blood_volume && damage_type == BRUTE)
+		if(!nodamage && damage && L.blood_volume && damage_type == BRUTE && damage > DAMAGE_TO_BLOODSPLATTER)
 			var/splatter_dir = Angle
 			if(starting)
 				splatter_dir = !isnull(Angle) ? Angle : round(get_angle(starting, target_loca), 1)
-			if(isalien(L) || isfacehugger(L))
-				new /obj/effect/temp_visual/dir_setting/bloodsplatter/xenosplatter(target_loca, splatter_dir)
-			else
-				var/blood_color = BLOOD_COLOR_RED
-				if(ishuman(target))
-					H = target
-					blood_color = H.dna.species.blood_color
-				new /obj/effect/temp_visual/dir_setting/bloodsplatter(target_loca, splatter_dir, blood_color)
+			var/splatter_color = L.get_blood_color()
+			if(splatter_color)
+				if(isalien(L) || isfacehugger(L))
+					new /obj/effect/temp_visual/dir_setting/bloodsplatter/xenosplatter(target_loca, splatter_dir, splatter_color)
+				else
+					new /obj/effect/temp_visual/dir_setting/bloodsplatter(target_loca, splatter_dir, splatter_color)
 
 			if(prob(33))
 				var/list/shift = list("x" = 0, "y" = 0)
@@ -293,8 +322,7 @@
 								"поражён[GEND_A_O_Y(L)]",
 								"прошибает")
 			L.visible_message(span_danger("[DECLENT_RU_CAP(L, NOMINATIVE)] [hit_text] [declent_ru(INSTRUMENTAL)] [organ_hit_text]"), \
-								span_userdanger("В вас попали [declent_ru(INSTRUMENTAL)] [organ_hit_text]"),
-								projectile_message = TRUE)	//X has fired Y is now given by the guns so you cant tell who shot you if you could not see the shooter
+								span_userdanger("В вас попали [declent_ru(INSTRUMENTAL)] [organ_hit_text]"))	//X has fired Y is now given by the guns so you cant tell who shot you if you could not see the shooter
 
 		if(immolate)
 			L.adjust_fire_stacks(immolate)
@@ -338,6 +366,28 @@
 	beam_index = point_cache
 	beam_segments[beam_index] = null
 
+/// Makes projectile home onto the passed target with minor inaccuracy
+/obj/projectile/proc/set_homing_target(atom/target)
+	if(!target || (!isturf(target) && !isturf(target.loc)))
+		return FALSE
+	homing = TRUE
+	homing_target = target
+	homing_offset_x = rand(homing_inaccuracy_min, homing_inaccuracy_max)
+	homing_offset_y = rand(homing_inaccuracy_min, homing_inaccuracy_max)
+	if(prob(50))
+		homing_offset_x = -homing_offset_x
+	if(prob(50))
+		homing_offset_y = -homing_offset_y
+
+/obj/projectile/proc/process_homing()
+	if(!homing_target)
+		return
+	var/datum/point/new_point = RETURN_PRECISE_POINT(homing_target)
+	new_point.x += homing_offset_x
+	new_point.y += homing_offset_y
+	var/new_angle = closer_angle_difference(Angle, angle_between_points(RETURN_PRECISE_POINT(src), new_point))
+	set_angle(Angle + clamp(new_angle, -homing_turn_speed, homing_turn_speed))
+
 /obj/projectile/Bump(atom/bumped_atom)
 	. = ..()
 
@@ -354,6 +404,11 @@
 		if(bumped_atom == firer || (bumped_atom == firer.loc && ismecha(bumped_atom))) //cannot shoot yourself or your mech
 			loc = bumped_atom.loc
 			return FALSE
+
+	if(iff_passes_through(bumped_atom))
+		loc = get_turf(bumped_atom)
+		LAZYADD(permutated, bumped_atom)
+		return FALSE
 
 	var/turf/bumped_turf = get_turf(bumped_atom)
 	var/distance = get_dist(bumped_turf, starting) // Get the distance between the turf shot from and the mob we hit and use that for the calculations.
@@ -380,6 +435,8 @@
 		return
 
 	prehit(bumped_atom)
+	if(prehit_cancelled)
+		return FALSE
 
 	var/permutation = bumped_atom.bullet_act(src, def_zone) // searches for return value, could be deleted after run so check A isn't null
 	if(permutation == -1 || forcedodge == -1 ||forcedodge >= 1) // the bullet passes through a dense object!
@@ -397,6 +454,8 @@
 			if(length(mobs_list))
 				var/mob/living/picked_mob = pick(mobs_list)
 				prehit(picked_mob)
+				if(prehit_cancelled)
+					return FALSE
 				picked_mob.bullet_act(src, def_zone)
 	qdel(src)
 
@@ -431,6 +490,8 @@
 		return
 	last_projectile_move = world.time
 	// Keep on course
+	if(homing)
+		process_homing()
 	if(!hitscanning)
 		var/matrix/matrix = new
 		matrix.Turn(Angle)
@@ -459,6 +520,8 @@
 		else if(T != loc)
 			step_towards(src, T)
 			hitscan_last = loc
+		if(can_hit_turfs && isturf(original) && loc == get_turf(original)  && !(original in permutated))
+			Bump(original)
 		if(original && (original.layer >= PROJECTILE_HIT_THRESHOLD_LAYER && !isliving(original)))
 			if(loc == get_turf(original) && !(original in permutated))
 				Bump(original)
@@ -495,8 +558,11 @@
 	original_angle = Angle
 	if(spread)
 		Angle += (rand() - 0.5) * spread
-	if(firer && ismob(firer) && firer.a_intent != INTENT_HELP)
-		hit_crawling_mobs_chance =  100
+	if(firer && ismob(firer))
+		if(firer.a_intent != INTENT_HELP || firer.IsLying())
+			hit_crawling_mobs_chance =  100
+		else
+			hit_crawling_mobs_chance = 0
 	// Turn right away
 	var/matrix/M = new
 	M.Turn(Angle)
@@ -557,6 +623,9 @@
 		return TRUE
 
 	if(flag == BULLET && (A.flags_ricochet & RICOCHET_BALLISTIC))
+		return TRUE
+
+	if((can_ricochet_from_everything) && (A.flags_ricochet & RICOCHET_SPECIAL))
 		return TRUE
 
 	return FALSE
@@ -710,3 +779,4 @@
 
 #undef MOVES_HITSCAN
 #undef MUZZLE_EFFECT_PIXEL_INCREMENT
+#undef DAMAGE_TO_BLOODSPLATTER

@@ -42,8 +42,11 @@ GLOBAL_VAR_INIT(recall_time_limit, 72000) //apparently used for the comm console
 
 GLOBAL_VAR_INIT(timezoneOffset, 0) // The difference betwen midnight (of the host computer) and 0 world.ticks.
 
-// For FTP requests. (i.e. downloading runtime logs.)
-// However it'd be ok to use for accessing attack logs and such too, which are even laggier.
+/**
+ * For FTP requests. (i.e. downloading runtime logs.)
+ *
+ * However it'd be ok to use for accessing attack logs and such too, which are even laggier.
+ */
 GLOBAL_VAR_INIT(fileaccess_timer, 0)
 
 GLOBAL_VAR_INIT(gametime_offset, 432000) // 12:00 in seconds
@@ -57,8 +60,6 @@ GLOBAL_DATUM_INIT(data_core, /datum/datacore, new) // Station datacore, manifest
 
 GLOBAL_VAR_INIT(panic_bunker_enabled, FALSE) // Is the panic bunker enabled
 GLOBAL_VAR_INIT(pending_server_update, FALSE)
-
-GLOBAL_LIST_EMPTY(ability_verbs) // Create-level abilities
 
 GLOBAL_LIST_INIT(pipe_colors, list(
 	"grey" = PIPE_COLOR_GREY,
@@ -93,3 +94,9 @@ GLOBAL_VAR_INIT(all_robot_skins_permited, FALSE)
 
 /// Global list of all /datum/mod_theme
 GLOBAL_LIST_INIT(mod_themes, setup_mod_themes())
+
+GLOBAL_DATUM(lone_operative_meta, /datum/event_meta/lone_operative)
+
+GLOBAL_DATUM(main_fission_reactor, /obj/machinery/atmospherics/fission_reactor)
+
+GLOBAL_VAR(holy_weapon_type) //TODO: If religions from TG are added, move them to the religions file.

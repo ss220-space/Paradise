@@ -62,6 +62,10 @@
 	. = ..()
 	SSpersistent_data.register(src)
 
+/mob/living/simple_animal/pet/cat/Runtime/Destroy()
+	SSpersistent_data.registered_atoms -= src
+	return ..()
+
 /mob/living/simple_animal/pet/cat/Runtime/persistent_load()
 	read_memory()
 	deploy_the_cats()
@@ -78,7 +82,6 @@
 /mob/living/simple_animal/pet/cat/Runtime/death(gibbed)
 	if(can_die())
 		write_memory(TRUE)
-		SSpersistent_data.registered_atoms -= src // We just saved. Dont save at round end
 	return ..()
 
 /mob/living/simple_animal/pet/cat/Runtime/proc/read_memory()
@@ -113,9 +116,7 @@
 	..()
 	make_babies()
 
-/mob/living/simple_animal/pet/cat/verb/sit()
-	set name = "Сесть"
-	set category = VERB_CATEGORY_IC
+GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC)
 
 	if(resting)
 		set_resting(FALSE)
@@ -165,7 +166,7 @@
 				custom_emote(EMOTE_VISIBLE, pick("вылизыва%(ет,ют)% шерсть.", "подёргива%(ет,ют)% усами.", "отряхива%(ет,ют)% шерсть."))
 
 	//MICE!
-	if(eats_mice && isturf(loc) && !incapacitated())
+	if(eats_mice && isturf(loc) && !incapacitated)
 		for(var/mob/living/simple_animal/mouse/mouse in view(1, src))
 			if(!mouse.stat && Adjacent(mouse))
 				custom_emote(EMOTE_VISIBLE, "броса%(ет,ют)%ся на мышь!")
@@ -174,7 +175,7 @@
 				movement_target = null
 				stop_automated_movement = FALSE
 				break
-		for(var/obj/item/toy/cattoy/toy in view(1, src))
+		for(var/obj/item/toy/plushie/cattoy/toy in view(1, src))
 			if(toy.cooldown < world.time)
 				custom_emote(EMOTE_VISIBLE, "подбрасыва%(ет,ют)% игрушечную мышь своей лапой!")
 				toy.cooldown = world.time + 40 SECONDS
@@ -276,14 +277,14 @@
 		if(D.icon_state != "donut2")
 			D.name = "frosted donut"
 			D.icon_state = "donut2"
-			D.reagents.add_reagent("sprinkles", 2)
+			D.reagents.add_reagent(/datum/reagent/consumable/sprinkles, 2)
 			D.filling_color = "#FF69B4"
 
 /mob/living/simple_animal/pet/cat/cak/attack_hand(mob/living/L)
 	..()
 	if(L.a_intent == INTENT_HARM && L.reagents && !stat)
-		L.reagents.add_reagent("nutriment", 0.4)
-		L.reagents.add_reagent("vitamin", 0.4)
+		L.reagents.add_reagent(/datum/reagent/consumable/nutriment, 0.4)
+		L.reagents.add_reagent(/datum/reagent/consumable/nutriment/vitamin, 0.4)
 
 /mob/living/simple_animal/pet/cat/cak/CheckParts(list/parts)
 	..()

@@ -57,6 +57,9 @@ GLOBAL_PROTECT(log_end)
 
 	WRITE_LOG(GLOB.mapmanip_log, "MAPMANIP: [text][GLOB.log_end]")
 
+/proc/log_circuit(text)
+	WRITE_LOG(GLOB.circuit_log, "Integrated Circuit: [text][GLOB.log_end]")
+
 /proc/log_vote(text)
 	if(CONFIG_GET(flag/log_vote))
 		WRITE_LOG(GLOB.world_game_log, "VOTE: [text][GLOB.log_end]")
@@ -75,6 +78,11 @@ GLOBAL_PROTECT(log_end)
 		WRITE_LOG(GLOB.world_game_log, "ACCESS OUT: [message][GLOB.log_end]")
 		if(last_mob.ckey in GLOB.admin_datums)
 			WRITE_LOG(GLOB.world_game_log, "ADMIN: Admin [key_name(last_mob)] logged out[GLOB.log_end]")
+
+/proc/log_access_afk(client/last_mob)
+	if(CONFIG_GET(flag/log_access))
+		var/message = "[key_name(last_mob)]"
+		WRITE_LOG(GLOB.world_game_log, "AFK: [message][GLOB.log_end]")
 
 /proc/log_say(text, mob/speaker)
 	if(CONFIG_GET(flag/log_say))
@@ -123,6 +131,9 @@ GLOBAL_PROTECT(log_end)
 /proc/log_qdel(text)
 	WRITE_LOG(GLOB.world_qdel_log, "QDEL: [text][GLOB.log_end]")
 
+/proc/log_signal(text)
+	WRITE_LOG(GLOB.signal_log, "SIGNAL: [text][GLOB.log_end]")
+
 /proc/log_mentorsay(text, mob/speaker)
 	if(CONFIG_GET(flag/log_adminchat))
 		WRITE_LOG(GLOB.world_game_log, "MENTORSAY: [speaker.simple_info_line()]: [html_decode(text)][GLOB.log_end]")
@@ -165,7 +176,7 @@ GLOBAL_PROTECT(log_end)
 		WRITE_LOG(GLOB.world_game_log, "GAME: End objective log for [html_decode(Mind.key)]/[html_decode(Mind.name)][GLOB.log_end]")
 
 /proc/log_world(text, root_log = FALSE)
-	#if defined(GAME_TESTS) || defined(MAP_TESTS) || defined(TESTING)
+	#if defined(UNIT_TESTS) || defined(MAP_TESTS) || defined(TESTING)
 	SEND_TEXT(world.log, text)
 	#else
 	if(config && CONFIG_GET(flag/enable_root_log) || root_log)
@@ -204,6 +215,13 @@ GLOBAL_PROTECT(log_end)
 	messages.Add(": [text]")
 	messages.Add("[GLOB.log_end]")
 	WRITE_LOG(GLOB.tgui_log, messages.Join())
+
+#if defined(REFERENCE_TRACKING) // Doing it locally
+#define log_reftracker(msg) log_gc("## REF SEARCH [msg]")
+
+#else //Not tracking at all
+#define log_reftracker(msg)
+#endif
 
 #ifdef REFERENCE_TRACKING
 /proc/log_gc(text)
@@ -425,10 +443,3 @@ GLOBAL_PROTECT(log_end)
 		return "([AREACOORD(T)])"
 	else if(A.loc)
 		return "(UNKNOWN (?, ?, ?))"
-
-#if defined(REFERENCE_TRACKING) // Doing it locally
-#define log_reftracker(msg) log_gc("## REF SEARCH [msg]")
-
-#else //Not tracking at all
-#define log_reftracker(msg)
-#endif

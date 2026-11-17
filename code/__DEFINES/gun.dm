@@ -6,7 +6,9 @@
 /// Under slot identifier
 #define ATTACHMENT_SLOT_UNDER "under"
 /// Sibyl slot identifier
-#define ATTACHMENT_SLOT_SIBYL "sibyl"
+#define ATTACHMENT_SLOT_LOCKING_PIN "locking_pin"
+/// Stock slot identifier
+#define ATTACHMENT_SLOT_STOCK "stock"
 
 // Keys for attachment X/Y offset values
 #define ATTACHMENT_OFFSET_X "x"
@@ -32,25 +34,29 @@
 #define GUN_MODULE_CLASS_SHOTGUN_UNDER (1<<9)
 #define GUN_MODULE_CLASS_RIFLE_UNDER (1<<10)
 #define GUN_MODULE_CLASS_SNIPER_UNDER (1<<11)
+
 #define GUN_MODULE_CLASS_ENERGY_WEAPON (1 << 12)
+
+// Stock slot types flags
+#define GUN_MODULE_CLASS_SMG_STOCK (1 << 13)
+
+// Stock slot types flags
+#define GUN_MODULE_CLASS_LOCKING_PIN (1 << 14)
 
 GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 	ATTACHMENT_SLOT_MUZZLE = "ствол",
 	ATTACHMENT_SLOT_RAIL = "верхняя планка",
 	ATTACHMENT_SLOT_UNDER = "цевьё",
-	ATTACHMENT_SLOT_SIBYL = "курок"
+	ATTACHMENT_SLOT_STOCK = "приклад",
+	ATTACHMENT_SLOT_LOCKING_PIN = "курок"
 ))
-//MARK: Firemodes
-/// Single shot firemode
-#define GUN_SINGLE_MODE 0
-/// Burst fire mode
-#define GUN_BURST_MODE 1
-/// Full auto firemode
-#define GUN_AUTO_MODE 2
 
 #define GUN_MODE_SINGLE_ONLY 1
 #define GUN_MODE_SINGLE_BURST 2
 #define GUN_MODE_SINGLE_BURST_AUTO 3
+
+/// For gunpoints, how many tiles around the target the shooter can roam without losing their shot
+#define GUNPOINT_SHOOTER_STRAY_RANGE 4
 
 //MARK: Calibers
 
@@ -77,8 +83,6 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 #define CALIBER_DOT_357 ".357 Magnum"
 /// Used in small caliber revolvers
 #define CALIBER_DOT_38 ".38"
-/// Used in Gatfruit revolver
-#define CALIBER_DOT_36 ".36"
 /// Used in improvised revolver
 #define CALIBER_DOT_257 ".257"
 /// Used in Nagant revolver
@@ -117,8 +121,8 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 #define CALIBER_84MM "84 мм"
 
 // Rocket systems
-/// Used in rocket launchers
-#define CALIBER_ROCKET "rocket"
+/// Used in light rocket launcher like RPG-232
+#define CALIBER_ROCKET_70MM "ракета 70 мм"
 
 // Special ammunition
 /// Used in speargun
@@ -131,6 +135,9 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 // Energy weapons
 /// Used in laser weapons
 #define CALIBER_LASER "\"лазер\""
+
+/// The caliber used by the (gatfruit) peashooter
+#define CALIBER_PEA "pea"
 
 // Foam force weapons
 /// Used in foam guns
@@ -170,8 +177,12 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 #define GUN_ACCURACY_PISTOL new /datum/gun_accuracy/pistol()
 /// Enforcer accuracy
 #define GUN_ACCURACY_PISTOL_ENFORCER new /datum/gun_accuracy/pistol/enforcer()
+/// Laser pistol accuracy
+#define GUN_ACCURACY_PISTOL_LASER new /datum/gun_accuracy/pistol/laser()
 /// Uplink pistol accuracy (better than normal pistols)
 #define GUN_ACCURACY_PISTOL_UPLINK new /datum/gun_accuracy/pistol/uplink()
+/// Scarecrow accuracy
+#define GUN_ACCURACY_PISTOL_UPLINK_SCARECROW new /datum/gun_accuracy/pistol/uplink/scarecrow()
 /// Stechkin accuracy
 #define GUN_ACCURACY_PISTOL_STECHKIN new /datum/gun_accuracy/pistol/stechkin()
 /// Rifle accuracy (more than default)
@@ -180,21 +191,39 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 #define GUN_ACCURACY_RIFLE_LASER new /datum/gun_accuracy/rifle/laser()
 /// Uplink rifles accuracy (better than default rifles)
 #define GUN_ACCURACY_RIFLE_UPLINK new /datum/gun_accuracy/rifle/uplink()
+/// Extend spread rifle accuracy
+#define GUN_ACCURACY_RIFLE_EXTEND_SPREAD new /datum/gun_accuracy/rifle/extend_spread()
 /// Sniper rifle accuracy (100% hit)
 #define GUN_ACCURACY_SNIPER new /datum/gun_accuracy/sniper()
 
-// Bullet type overlays
-#define BULLET_TYPE_PLAIN "plain_bullet"
-#define BULLET_TYPE_RUBBER "rubber"
-#define BULLET_TYPE_ARMOR_PIERCING "armor_piercing"
-#define BULLET_TYPE_EXPANSIVE "expansive"
-#define BULLET_TYPE_FIRE "fire"
-#define BULLET_TYPE_LASER "laser"
-#define BULLET_TYPE_DISABLER "disabler"
-
-/// Magazine reload duration
-#define GUN_MAGAZINE_RELOAD_DURATION (1 SECONDS)
+#define GUN_ACCURACY_BOW new /datum/gun_accuracy/bow()
+#define GUN_ACCURACY_BOW_ADVANCED new /datum/gun_accuracy/bow/advanced()
+#define GUN_ACCURACY_BOW_MASTER new /datum/gun_accuracy/bow/master()
 
 // Chrono beam stuff
 #define CHRONO_BEAM_RANGE 3
 #define CHRONO_FRAME_COUNT 22
+
+// MARK: Firemodes
+#define GUN_FIREMODE_SEMIAUTO "semi-auto fire mode"
+#define GUN_FIREMODE_BURSTFIRE "burst-fire mode"
+#define GUN_FIREMODE_AUTOMATIC "automatic fire mode"
+#define GUN_FIREMODE_AUTOBURST "auto-burst-fire mode"
+
+//autofire component fire callback callback return flags
+#define AUTOFIRE_CONTINUE (1<<0)
+#define AUTOFIRE_SUCCESS (1<<1)
+
+
+// Scope component flags
+/// Do we have the scope cancel on move?
+#define SCOPE_MOVEMENT_CANCELS (1<<0)
+/// Can we use scope from mechs, lockers, etc?
+#define SCOPE_TURF_ONLY (1<<1)
+/// Do we let the user scope and click on the middle of their screen?
+#define SCOPE_CLICK_MIDDLE (1<<2)
+/// Should the user hold the item in active hand to use it?
+#define SCOPE_NEED_ACTIVE_HAND (1<<3)
+
+#define SEVERITY_ITEM 0
+#define SEVERITY_GUN 1

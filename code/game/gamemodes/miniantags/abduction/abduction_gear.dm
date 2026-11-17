@@ -23,6 +23,11 @@
 	stealth_armor = getArmor(arglist(stealth_armor))
 	combat_armor = getArmor(arglist(combat_armor))
 
+/obj/item/clothing/suit/armor/abductor/vest/Destroy()
+	stealth_armor = null
+	combat_armor = null
+	return ..()
+
 /obj/item/clothing/suit/armor/abductor/vest/proc/toggle_nodrop()
 	var/prev_has = HAS_TRAIT_FROM(src, TRAIT_NODROP, ABDUCTOR_VEST_TRAIT)
 	if(prev_has)
@@ -92,7 +97,7 @@
 
 /obj/item/clothing/suit/armor/abductor/vest/IsReflect()
 	DeactivateStealth()
-	return 0
+	return REFLECT_NOTHING
 
 /obj/item/clothing/suit/armor/abductor/vest/ui_action_click(mob/user, datum/action/action, leftclick)
 	switch(mode)
@@ -185,10 +190,10 @@
 
 /obj/item/abductor/gizmo/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!ScientistCheck(user))
-		return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+		return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 	if(!console)
 		to_chat(user, span_warning("The device is not linked to console!"))
-		return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+		return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 
 	. = ATTACK_CHAIN_PROCEED_SUCCESS
 
@@ -254,7 +259,7 @@
 
 /obj/item/abductor/silencer/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!isgrey(user) && !AbductorCheck(user))
-		return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+		return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 	. = ATTACK_CHAIN_PROCEED_SUCCESS
 	radio_off(target, user)
 
@@ -283,7 +288,7 @@
 
 	for(var/obj/item/radio/radio in all_items)
 		radio.set_listening(FALSE) // Prevents the radio from buzzing due to the EMP, preserving possible stealthiness.
-		radio.emp_act(1)
+		radio.emp_act(EMP_HEAVY)
 
 /obj/item/abductor/mind_device
 	name = "mental interface device"
@@ -373,6 +378,7 @@
 	item_state = "alienpistol"
 	origin_tech = "combat=4;magnets=7;powerstorage=3;abductor=3"
 	trigger_guard = TRIGGER_GUARD_ALLOW_ALL
+	selfcharge = TRUE
 
 /obj/item/paper/abductor
 	name = "Dissection Guide"
@@ -528,7 +534,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	target.Weaken(knockdown_time)
 
 /obj/item/melee/baton/abductor/proc/SleepAttack(mob/living/target, mob/living/user)
-	if(target.incapacitated(IGNORE_RESTRAINTS|IGNORE_GRAB))
+	if(INCAPACITATED_IGNORING(target, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB))
 		target.visible_message(
 			span_danger("[user] induces sleep in [target] with [src]!"),
 			span_userdanger("You suddenly feel very drowsy!"),
@@ -536,13 +542,14 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		playsound(src, on_stun_sound, 50, TRUE, -1)
 		target.Sleeping(2 MINUTES)
 		add_attack_logs(user, target, "put to sleep with [src]")
-	else
-		target.AdjustDrowsy(2 SECONDS)
-		to_chat(user, span_warning("Sleep inducement works fully only on stunned specimens! "))
-		target.visible_message(
-			span_danger("[user] tried to induce sleep in [target] with [src]!"),
-			span_userdanger("You suddenly feel drowsy!"),
-		)
+		return
+
+	target.AdjustDrowsy(2 SECONDS)
+	to_chat(user, span_warning("Sleep inducement works fully only on stunned specimens! "))
+	target.visible_message(
+		span_danger("[user] tried to induce sleep in [target] with [src]!"),
+		span_userdanger("You suddenly feel drowsy!"),
+	)
 
 /obj/item/melee/baton/abductor/proc/CuffAttack(mob/living/carbon/target, mob/living/user)
 	if(!iscarbon(target))
@@ -768,7 +775,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	icon = 'icons/obj/abductor.dmi'
 	icon_state = "bed"
 	no_icon_updates = 1 //no icon updates for this; it's static.
-	injected_reagents = list("corazone","spaceacillin")
+	injected_reagents = list(/datum/reagent/medicine/corazone, /datum/reagent/medicine/spaceacillin)
 	reagent_target_amount = 31 //the patient needs at least 30u of spaceacillin to prevent necrotization.
 	inject_amount = 10
 
@@ -805,7 +812,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	var/base_icon = "alien_mender_brute"
 
 /obj/item/reagent_containers/applicator/abductor/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "инопланетный авто-мендер",
 		GENITIVE = "инопланетного авто-мендера",
 		DATIVE = "инопланетному авто-мендеру",
@@ -827,10 +834,10 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 /obj/item/reagent_containers/applicator/abductor/brute
 	name = "alien brute mender"
 	desc = "Небольшое электронное устройство, предназначенное для местного применения лекарственных препаратов. Эта версия — для заживления механических повреждений. Выполнено из прочного инопланетного материала."
-	list_reagents = list("styptic_powder" = 200)
+	list_reagents = list(/datum/reagent/medicine/styptic_powder = 200)
 
 /obj/item/reagent_containers/applicator/abductor/brute/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "инопланетный авто-мендер (Мех. Повреждения)",
 		GENITIVE = "инопланетного авто-мендера (Мех. Повреждения)",
 		DATIVE = "инопланетному авто-мендеру (Мех. Повреждения)",
@@ -843,10 +850,10 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	name = "alien burn mender"
 	desc = "Небольшое электронное устройство, предназначенное для местного применения лекарственных препаратов. Эта версия — для заживления термических повреждений. Выполнено из прочного инопланетного материала."
 	base_icon = "alien_mender_burn"
-	list_reagents = list("silver_sulfadiazine" = 200)
+	list_reagents = list(/datum/reagent/medicine/silver_sulfadiazine = 200)
 
 /obj/item/reagent_containers/applicator/abductor/burn/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "инопланетный авто-мендер (Терм. Повреждения)",
 		GENITIVE = "инопланетного авто-мендера (Терм. Повреждения)",
 		DATIVE = "инопланетному авто-мендеру (Терм. Повреждения)",
@@ -860,7 +867,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	desc = "Прототип улучшенного авто-мендера, созданного компанией \"Вита-пром\" как альтернатива стандартным мендерам \"Нанотрейзен\". \
 	Обладает увеличенным объёмом хранилища веществ и возможностью пробивать плотные материалы. Не попал в серийное производство из-за сложности и дороговизны, но всё ещё встречается на рынке в качестве единичных экземплеров."
 	volume = 500
-	list_reagents = list("synthflesh" = 500)
+	list_reagents = list(/datum/reagent/medicine/synthflesh = 500)
 	icon_state = "mender2_empty"
 	item_state = "mender2"
 	base_icon = "mender2"
@@ -868,7 +875,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	emagged = FALSE
 
 /obj/item/reagent_containers/applicator/abductor/industrial/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "продвинутый авто-мендер",
 		GENITIVE = "продвинутого авто-мендера",
 		DATIVE = "продвинутому авто-мендеру",
@@ -877,7 +884,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		PREPOSITIONAL = "продвинутом авто-мендере",
 	)
 
-/obj/item/reagent_containers/glass/bottle/abductor
+/obj/item/reagent_containers/cup/bottle/abductor
 	name = "alien bottle"
 	desc = "Прочная бутылка, сделанная из инопланетного материала."
 	icon = 'icons/obj/abductor.dmi'
@@ -886,8 +893,8 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	item_state = "alien_bottle"
 	volume = 50
 
-/obj/item/reagent_containers/glass/bottle/abductor/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/bottle/abductor/get_ru_names()
+	return alist(
 		NOMINATIVE = "инопланетная бутылка",
 		GENITIVE = "инопланетной бутылки",
 		DATIVE = "инопланетной бутылке",
@@ -896,12 +903,12 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		PREPOSITIONAL = "инопланетной бутылке",
 	)
 
-/obj/item/reagent_containers/glass/bottle/abductor/rezadone
+/obj/item/reagent_containers/cup/bottle/abductor/rezadone
 	name = "rezadone bottle"
-	list_reagents = list("rezadone" = 50)
+	list_reagents = list(/datum/reagent/medicine/rezadone = 50)
 
-/obj/item/reagent_containers/glass/bottle/abductor/rezadone/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/bottle/abductor/rezadone/get_ru_names()
+	return alist(
 		NOMINATIVE = "инопланетная бутылка (Резадон)",
 		GENITIVE = "инопланетной бутылки (Резадон)",
 		DATIVE = "инопланетной бутылке (Резадон)",
@@ -910,12 +917,12 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		PREPOSITIONAL = "инопланетной бутылке (Резадон)",
 	)
 
-/obj/item/reagent_containers/glass/bottle/abductor/epinephrine
+/obj/item/reagent_containers/cup/bottle/abductor/epinephrine
 	name = "epinephrine bottle"
-	list_reagents = list("epinephrine" = 50)
+	list_reagents = list(/datum/reagent/medicine/epinephrine = 50)
 
-/obj/item/reagent_containers/glass/bottle/abductor/epinephrine/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/bottle/abductor/epinephrine/get_ru_names()
+	return alist(
 		NOMINATIVE = "инопланетная бутылка (Эпинефрин)",
 		GENITIVE = "инопланетной бутылки (Эпинефрин)",
 		DATIVE = "инопланетной бутылке (Эпинефрин)",
@@ -924,12 +931,12 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		PREPOSITIONAL = "инопланетной бутылке (Эпинефрин)",
 	)
 
-/obj/item/reagent_containers/glass/bottle/abductor/salgu
+/obj/item/reagent_containers/cup/bottle/abductor/salgu
 	name = "saline-glucose solution bottle"
-	list_reagents = list("salglu_solution" = 50)
+	list_reagents = list(/datum/reagent/medicine/salglu_solution = 50)
 
-/obj/item/reagent_containers/glass/bottle/abductor/salgu/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/bottle/abductor/salgu/get_ru_names()
+	return alist(
 		NOMINATIVE = "инопланетная бутылка (Физиологический раствор)",
 		GENITIVE = "инопланетной бутылки (Физиологический раствор)",
 		DATIVE = "инопланетной бутылке (Физиологический раствор)",
@@ -938,12 +945,12 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		PREPOSITIONAL = "инопланетной бутылке (Физиологический раствор)",
 	)
 
-/obj/item/reagent_containers/glass/bottle/abductor/oculine
+/obj/item/reagent_containers/cup/bottle/abductor/oculine
 	name = "oculine bottle"
-	list_reagents = list("oculine" = 50)
+	list_reagents = list(/datum/reagent/medicine/oculine = 50)
 
-/obj/item/reagent_containers/glass/bottle/abductor/oculine/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/bottle/abductor/oculine/get_ru_names()
+	return alist(
 		NOMINATIVE = "инопланетная бутылка (Окулин)",
 		GENITIVE = "инопланетной бутылки (Окулин)",
 		DATIVE = "инопланетной бутылке (Окулин)",
@@ -952,12 +959,12 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 		PREPOSITIONAL = "инопланетной бутылке (Окулин)",
 	)
 
-/obj/item/reagent_containers/glass/bottle/abductor/pen_acid
+/obj/item/reagent_containers/cup/bottle/abductor/pen_acid
 	name = "pentetic acid bottle"
-	list_reagents = list("pen_acid" = 50)
+	list_reagents = list(/datum/reagent/medicine/pen_acid = 50)
 
-/obj/item/reagent_containers/glass/bottle/abductor/pen_acid/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/bottle/abductor/pen_acid/get_ru_names()
+	return alist(
 		NOMINATIVE = "инопланетная бутылка (Пентетовая кислота)",
 		GENITIVE = "инопланетной бутылки (Пентетовая кислота)",
 		DATIVE = "инопланетной бутылке (Пентетовая кислота)",
@@ -977,7 +984,7 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 	theme = "abductor"
 
 /obj/item/healthanalyzer/abductor/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "инопланетный анализатор здоровья",
 		GENITIVE = "инопланетного анализатора здоровья",
 		DATIVE = "инопланетному анализатору здоровья",
@@ -997,11 +1004,11 @@ Congratulations! You are now trained for invasive xenobiology research!"}
 /obj/item/storage/firstaid_abductor/populate_contents()
 	new /obj/item/reagent_containers/applicator/abductor/brute(src)
 	new /obj/item/reagent_containers/applicator/abductor/burn(src)
-	new /obj/item/reagent_containers/glass/bottle/abductor/rezadone(src)
-	new /obj/item/reagent_containers/glass/bottle/abductor/epinephrine(src)
-	new /obj/item/reagent_containers/glass/bottle/abductor/salgu(src)
-	new /obj/item/reagent_containers/glass/bottle/abductor/oculine(src)
-	new /obj/item/reagent_containers/glass/bottle/abductor/pen_acid(src)
+	new /obj/item/reagent_containers/cup/bottle/abductor/rezadone(src)
+	new /obj/item/reagent_containers/cup/bottle/abductor/epinephrine(src)
+	new /obj/item/reagent_containers/cup/bottle/abductor/salgu(src)
+	new /obj/item/reagent_containers/cup/bottle/abductor/oculine(src)
+	new /obj/item/reagent_containers/cup/bottle/abductor/pen_acid(src)
 
 /obj/item/clothing/gloves/abductor_agent
 	desc = "These gloves seems to protect the wearer from electric shock."

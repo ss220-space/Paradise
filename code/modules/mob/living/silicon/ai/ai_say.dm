@@ -62,10 +62,7 @@
 GLOBAL_VAR_INIT(announcing_vox, 0) // Stores the time of the last announcement
 #define VOX_DELAY 100
 
-/mob/living/silicon/ai/verb/announcement_help()
-	set name = "Памятка по оповещениям"
-	set desc = "Display a list of vocal words to announce to the crew."
-	set category = VERB_CATEGORY_AICOMMANDS
+GAME_VERB_DESC(/mob/living/silicon/ai, announcement_help, "Памятка по оповещениям", "Display a list of vocal words to announce to the crew.", VERB_CATEGORY_AICOMMANDS)
 
 	if(!ai_announcement_string_menu)
 		var/list/dat = list()
@@ -150,7 +147,7 @@ GLOBAL_VAR_INIT(announcing_vox, 0) // Stores the time of the last announcement
 	for(var/mob/player_mob as anything in GLOB.player_list)
 		if(player_mob.client && !(player_mob.client.prefs.sound & SOUND_AI_VOICE))
 			var/turf/player_turf = get_turf(player_mob)
-			if(player_turf && player_turf.z == z && player_mob.can_hear())
+			if(player_turf && player_turf.z == z && !HAS_TRAIT(player_mob, TRAIT_DEAF))
 				SEND_SOUND(player_mob, announce_sound)
 				to_chat(player_mob, formatted_message)
 
@@ -169,7 +166,7 @@ GLOBAL_VAR_INIT(announcing_vox, 0) // Stores the time of the last announcement
 				if(player_mob.client && player_mob.client.prefs.sound & SOUND_AI_VOICE)
 					var/turf/player_turf = get_turf(player_mob)
 
-					if(player_turf && player_turf.z == z_level && player_mob.can_hear())
+					if(player_turf && player_turf.z == z_level && !HAS_TRAIT(player_mob, TRAIT_DEAF))
 						voice.volume = 100 * player_mob.client.prefs.get_channel_volume(CHANNEL_VOX)
 						SEND_SOUND(player_mob, voice)
 		else

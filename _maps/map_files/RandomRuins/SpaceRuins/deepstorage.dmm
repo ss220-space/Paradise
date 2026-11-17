@@ -219,9 +219,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "av" = (
-/obj/structure/toilet{
-	dir = 4
-	},
+/obj/structure/toilet/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -230,10 +228,7 @@
 /obj/structure/mirror{
 	pixel_x = 30
 	},
-/obj/structure/sink{
-	dir = 4;
-	pixel_x = 11
-	},
+/obj/structure/sink/directional/east,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -247,11 +242,11 @@
 /area/ruin/unpowered)
 "ay" = (
 /obj/structure/table,
-/obj/item/gun/projectile/automatic/wt550{
+/obj/item/gun/projectile/automatic/smg/wt550{
 	pixel_x = -3;
 	pixel_y = 6
 	},
-/obj/item/gun/projectile/automatic/wt550{
+/obj/item/gun/projectile/automatic/smg/wt550{
 	pixel_x = 2
 	},
 /obj/structure/reagent_dispensers/peppertank{
@@ -327,11 +322,11 @@
 /area/ruin/unpowered)
 "aG" = (
 /obj/structure/closet/cardboard,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "aH" = (
@@ -390,11 +385,11 @@
 /area/ruin/unpowered)
 "aP" = (
 /obj/structure/closet/cardboard,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
-/obj/item/reagent_containers/food/drinks/cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
+/obj/item/reagent_containers/cup/soda_cans/cola,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -416,17 +411,13 @@
 	},
 /area/ruin/unpowered)
 "aT" = (
-/obj/machinery/shower{
-	dir = 4
-	},
+/obj/machinery/shower/directional/west,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
 /area/ruin/unpowered)
 "aU" = (
-/obj/machinery/shower{
-	dir = 8
-	},
+/obj/machinery/shower/directional/east,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -474,9 +465,7 @@
 	},
 /area/ruin/unpowered)
 "bb" = (
-/obj/machinery/shower{
-	dir = 4
-	},
+/obj/machinery/shower/directional/west,
 /obj/item/soap,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -575,16 +564,12 @@
 /turf/simulated/floor/light,
 /area/ruin/unpowered)
 "br" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "bs" = (
 /obj/machinery/power/smes,
-/obj/structure/cable{
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "bu" = (
@@ -613,9 +598,7 @@
 /obj/machinery/power/terminal{
 	dir = 1
 	},
-/obj/structure/cable{
-	icon_state = "0-4"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "bz" = (
@@ -664,22 +647,12 @@
 /obj/machinery/power/apc/noalarm/directional/west{
 	keep_preset_name = 1
 	},
-/obj/structure/cable{
-	icon_state = "0-4"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "bH" = (
 /obj/machinery/power/port_gen/pacman,
-/obj/structure/cable{
-	icon_state = "0-2"
-	},
-/turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
-"bI" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "bJ" = (
@@ -815,12 +788,6 @@
 "mL" = (
 /obj/machinery/tcomms/relay/ruskie{
 	network_id = "STORAGE-RELAY"
-	},
-/turf/simulated/floor/plasteel,
-/area/ruin/unpowered)
-"xL" = (
-/obj/structure/cable{
-	icon_state = "1-2"
 	},
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
@@ -2597,8 +2564,8 @@ ar
 ar
 ac
 br
-xL
-bI
+br
+br
 ar
 ar
 ar
@@ -2735,7 +2702,7 @@ ar
 ar
 ac
 bH
-bI
+br
 ar
 ar
 ar

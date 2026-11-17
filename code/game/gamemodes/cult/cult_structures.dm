@@ -81,7 +81,7 @@
 	if(!iscultist(user))
 		to_chat(user, "[heathen_message]")
 		return
-	if(invisibility)
+	if(HAS_TRAIT(src, TRAIT_CULT_CONCEALED))
 		to_chat(user, span_cultitalic("The magic in [src] is being channeled into Redspace, reveal the structure first!"))
 		return
 	if(HAS_TRAIT(user, TRAIT_HULK))
@@ -96,7 +96,7 @@
 
 	var/choice = show_radial_menu(user, src, choosable_items, require_near = TRUE)
 	var/picked_type = choosable_items[choice]
-	if(!QDELETED(src) && picked_type && Adjacent(user) && !user.incapacitated() && cooldowntime <= world.time)
+	if(!QDELETED(src) && picked_type && Adjacent(user) && !user.incapacitated && cooldowntime <= world.time)
 		add_fingerprint(user)
 		cooldowntime = world.time + creation_delay
 		var/obj/O = new picked_type(drop_location())
@@ -122,17 +122,15 @@
 /obj/structure/cult/functional/cult_conceal()
 	set_density(FALSE)
 	visible_message(span_danger("[src] fades away."))
-	invisibility = INVISIBILITY_HIDDEN_RUNES
-	alpha = 100 //To help ghosts distinguish hidden objs
+	set_cult_veil(TRUE)
 	light_range = 0
 	light_power = 0
 	update_light()
 
 /obj/structure/cult/functional/cult_reveal()
 	set_density(initial(density))
-	invisibility = 0
+	set_cult_veil(FALSE)
 	visible_message(span_danger("[src] suddenly appears!"))
-	alpha = initial(alpha)
 	light_range = initial(light_range)
 	light_power = initial(light_power)
 	update_light()
@@ -148,7 +146,7 @@
 	selection_prompt = "You study the rituals on the altar..."
 	selection_title = "Altar"
 	creation_message = span_cultitalic_alt("You kneel before the altar and your faith is rewarded with a %ITEM%!")
-	choosable_items = list("Eldritch Whetstone" = /obj/item/whetstone/cult, "Flask of Unholy Water" = /obj/item/reagent_containers/food/drinks/bottle/unholywater,
+	choosable_items = list("Eldritch Whetstone" = /obj/item/whetstone/cult, "Flask of Unholy Water" = /obj/item/reagent_containers/cup/glass/bottle/unholywater,
 							"Construct Shell" = /obj/structure/constructshell)
 
 /obj/structure/cult/functional/forge
@@ -256,7 +254,7 @@ GLOBAL_LIST_INIT(blacklisted_pylon_turfs, typecacheof(list(
 
 /obj/structure/cult/functional/pylon/Destroy()
 	STOP_PROCESSING(SSobj, src)
-	..()
+	return ..()
 
 /obj/structure/cult/functional/pylon/cult_conceal()
 	STOP_PROCESSING(SSobj, src)
@@ -334,7 +332,7 @@ GLOBAL_LIST_INIT(blacklisted_pylon_turfs, typecacheof(list(
 /obj/effect/gateway/singularity_act()
 	return
 
-/obj/effect/gateway/singularity_pull()
+/obj/effect/gateway/singularity_pull(atom/singularity, current_size)
 	return
 
 /obj/effect/gateway/Bumped(atom/movable/moving_atom)

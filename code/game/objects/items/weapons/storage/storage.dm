@@ -58,36 +58,41 @@
 	var/foldable_amt = 0
 	/// Lazy list of mobs which are currently viewing the storage inventory.
 	var/list/mobs_viewing
+	/// Increase "w_class" of storage when something inside it
+	var/dynamic_storage_size = FALSE
+	// "w_class" of storage when something inside it
+	var/storage_with_item_size = WEIGHT_CLASS_BULKY
 
 /obj/item/storage/Initialize(mapload)
 	. = ..()
 
 	can_hold = typecacheof(can_hold)
+	if(can_hold)
+		can_hold = string_assoc_list(can_hold)
 	cant_hold = typecacheof(cant_hold)
-
-	if(allow_quick_empty)
-		verbs += /obj/item/storage/verb/quick_empty
-	else
-		verbs -= /obj/item/storage/verb/quick_empty
+	if(cant_hold)
+		cant_hold = string_assoc_list(cant_hold)
+	if(w_class_override)
+		w_class_override = string_list(w_class_override)
 
 	if(allow_quick_gather)
-		verbs += /obj/item/storage/verb/toggle_gathering_mode
+		verbs += /obj/item/storage/proc/toggle_gathering_mode
 	else
-		verbs -= /obj/item/storage/verb/toggle_gathering_mode
+		verbs -= /obj/item/storage/proc/toggle_gathering_mode
 
 	populate_contents()
 
 	if(display_contents_with_number)
 		boxes = new /atom/movable/screen/storage()
 		boxes.name = "storage"
-		boxes.master = src
+		boxes.master_ref = WEAKREF(src)
 		boxes.icon_state = "block"
 		boxes.screen_loc = "7,7 to 10,8"
 		boxes.layer = HUD_LAYER
 		boxes.plane = HUD_PLANE
 
 	closer = new /atom/movable/screen/close()
-	closer.master = src
+	closer.master_ref = WEAKREF(src)
 
 	orient2hud()
 
@@ -131,10 +136,10 @@
 		return
 
 	// Stops inventory actions in a mech, while ventcrawling and while being incapacitated
-	if(ismecha(user.loc) || is_ventcrawling(user) || user.incapacitated())
+	if(ismecha(user.loc) || is_ventcrawling(user) || user.incapacitated)
 		return
 
-	if(over_object == user && IsReachableBy(user))
+	if(over_object == user && IsReachableBy(user)) // this must come before the screen objects only block
 		open(user)
 		return
 
@@ -142,23 +147,16 @@
 		var/obj/item/storage = over_object
 		if(!(storage.item_flags & IN_STORAGE))
 			dump_storage(user, over_object)
-		return
+			return
 
-	// Checking the possibility to dump the contents on the table /floor
-	if(istype(src, /obj/item/storage/lockbox))
-		return
-
-	if(!istable(over_object) && !isfloorturf(over_object))
-		return
-
-	if(!length(contents) || loc != user || user.incapacitated() || !over_object.IsReachableBy(user))
+	if(istype(src, /obj/item/storage/lockbox) || (!istable(over_object) && !isfloorturf(over_object)) \
+		|| !length(contents) || loc != user || user.incapacitated || !over_object.IsReachableBy(user))
 		return
 
 	if(tgui_alert(user, "Опустошить содержимое [declent_ru(GENITIVE)] на [over_object.declent_ru(ACCUSATIVE)]?", "Подтверждение", list("Да", "Нет")) != "Да")
 		return
 
-	// Re-checking after the alert
-	if(!user || !over_object || user.incapacitated() || loc != user || !over_object.IsReachableBy(user))
+	if(!user || !over_object || user.incapacitated || loc != user || !over_object.IsReachableBy(user))
 		return
 
 	if(user.s_active == src)
@@ -169,12 +167,11 @@
 		span_notice("[user] опустоша[PLUR_ET_YUT(user)] содерижмое [declent_ru(GENITIVE)] на [over_object.declent_ru(ACCUSATIVE)]."),
 		span_notice("Вы опустошаете содержимое [declent_ru(ACCUSATIVE)] на [over_object.declent_ru(ACCUSATIVE)]."),
 	)
-
 	var/turf/object_turf = get_turf(over_object)
 	for(var/obj/item/item in src)
 		remove_from_storage(item, object_turf)
 
-	update_appearance()
+	update_appearance() // For content-sensitive icons
 
 /obj/item/storage/click_alt(mob/user)
 	if(isobserver(user))
@@ -245,21 +242,24 @@
 
 	for(var/mob/dead/observer/observe in user.inventory_observers)
 		if(!observe.client)
+			observe.handle_when_autoobserve_move()
 			LAZYREMOVE(user.inventory_observers, observe)
 			continue
 		show_to(observe, TRUE)
 
 /obj/item/storage/proc/hide_from(mob/user, from_inv_observers = FALSE)
 	LAZYREMOVE(mobs_viewing, user) // Remove clientless mobs too
-	if(!user.client)
-		return
-	user.client.screen -= boxes
 	var/datum/storage_box/box = LAZYACCESS(storage_boxes, user)
-	if(box)
-		user.client.screen -= box.screens_list()
+	var/client/user_client = user.client
+	if(storage_boxes)
 		storage_boxes -= user
-	user.client.screen -= closer
-	user.client.screen -= contents
+	if(user_client)
+		if(box)
+			user_client.screen -= box.screens_list()
+		user_client.screen -= boxes
+		user_client.screen -= closer
+		user_client.screen -= contents
+
 	if(user.s_active == src)
 		user.s_active = null
 
@@ -270,8 +270,8 @@
 
 	for(var/mob/dead/observer/observe in user.inventory_observers)
 		if(!observe.client)
+			observe.handle_when_autoobserve_move()
 			LAZYREMOVE(user.inventory_observers, observe)
-			continue
 		hide_from(observe, TRUE)
 
 /obj/item/storage/proc/on_mob_qdeleting(mob/source, force)
@@ -399,33 +399,33 @@
 	/// Storage closer ref
 	var/atom/movable/screen/close/closer
 
-/datum/storage_box/New(master)
+/datum/storage_box/New(new_master)
 	// Making ref to parent storage
-	storage = master
+	storage = new_master
 
 	// Initialize screen objects
 	start = new
 	start.icon_state = "storage_start"
-	start.master = master
+	start.master_ref = WEAKREF(new_master)
 
 	end = new
 	end.icon_state = "storage_end"
-	end.master = master
+	end.master_ref = WEAKREF(new_master)
 
 	continued = new
 	continued.icon_state = "storage_continue"
-	continued.master = master
+	continued.master_ref = WEAKREF(new_master)
 
 	top = new
 	top.icon_state = "storage_top"
-	top.master = master
+	top.master_ref = WEAKREF(new_master)
 
 	bottom = new
 	bottom.icon_state = "storage_bottom"
-	bottom.master = master
+	bottom.master_ref = WEAKREF(new_master)
 
 	closer = new
-	closer.master = master
+	closer.master_ref = WEAKREF(new_master)
 
 	place_items = new
 
@@ -642,6 +642,9 @@
 				usr.balloon_alert(usr, "слишком далеко!")
 			return FALSE
 
+	if(SEND_SIGNAL(src, COMSIG_PRE_INSERT_INTO_STORAGE, usr) & BLOCK_INSERTING_ITEM)
+		return FALSE
+
 	if(length(contents) >= storage_slots)
 		if(!stop_messages)
 			usr.balloon_alert(usr, "нет места!")
@@ -683,7 +686,8 @@
 			usr.balloon_alert(usr, "нет места!")
 		return FALSE
 
-	if(W.w_class >= w_class && (isstorage(W)))
+	var/using_differentiant_size_component = SEND_SIGNAL(src, COMSIG_CHECK_DIFFERENTIATE_SIZE_COMPONENT) & HAS_DIFFERENTIATE_SIZE_COMPONENT
+	if(W.w_class >= w_class && (isstorage(W)) && !using_differentiant_size_component)
 		if(!istype(src, /obj/item/storage/backpack/holding))	//bohs should be able to hold backpacks again. The override for putting a boh in a boh is in backpack.dm.
 			if(!stop_messages)
 				usr.balloon_alert(usr, "слишком большой объект!")
@@ -742,6 +746,7 @@
 
 		for(var/mob/dead/observer/observe in usr.inventory_observers)
 			if(!observe.client)
+				observe.handle_when_autoobserve_move()
 				LAZYREMOVE(usr.inventory_observers, observe)
 				continue
 			observe.client.screen -= W
@@ -765,6 +770,7 @@
 	W.pixel_x = initial(W.pixel_x)
 	W.mouse_opacity = MOUSE_OPACITY_OPAQUE //So you can click on the area around the item to equip it, instead of having to pixel hunt
 	update_icon()
+	SEND_SIGNAL(src, COMSIG_ITEM_INSERTED_INTO_STORAGE)
 	return TRUE
 
 /// Call this proc to handle the removal of an item from the storage item. The item will be moved to the atom sent as new_target
@@ -806,11 +812,12 @@
 		W.maptext = ""
 	W.on_exit_storage(src)
 	update_icon()
+	SEND_SIGNAL(src, COMSIG_ITEM_REMOVED_FROM_STORAGE)
 	return TRUE
 
-/obj/item/storage/Exited(atom/movable/departed, atom/newLoc)
-	remove_from_storage(departed, newLoc) //worry not, comrade; this only gets called once
-	. = ..()
+/obj/item/storage/Exited(atom/movable/gone, direction)
+	remove_from_storage(gone) //worry not, comrade; this only gets called once
+	return ..()
 
 /obj/item/storage/deconstruct(disassembled = TRUE)
 	var/drop_loc = loc
@@ -883,9 +890,7 @@
 		show_to(user)
 	return ..()
 
-/obj/item/storage/verb/toggle_gathering_mode()
-	set name = "Режим сбора"
-	set category = VERB_CATEGORY_OBJECT
+GAME_PROC_SRC(/obj/item/storage, toggle_gathering_mode, usr, "Режим сбора", VERB_CATEGORY_HIDDEN)
 
 	pickup_all_on_tile = !pickup_all_on_tile
 	switch(pickup_all_on_tile)
@@ -894,18 +899,11 @@
 		if(FALSE)
 			to_chat(usr, "[DECLENT_RU_CAP(src, NOMINATIVE)] теперь будет собирать один предмет с тайла за раз")
 
-/obj/item/storage/verb/quick_empty()
-	set name = "Выбросить содержимое"
-	set category = VERB_CATEGORY_OBJECT
-
-	if((!ishuman(usr) && (loc != usr)) || usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
-		return
-
-	drop_inventory(usr)
-
 /obj/item/storage/proc/drop_inventory(user)
+	if(user)
+		hide_from(user)
+
 	var/turf/current_turf = get_turf(src)
-	hide_from(user)
 	for(var/obj/item/item in contents)
 		remove_from_storage(item, current_turf)
 		CHECK_TICK
@@ -919,7 +917,9 @@
 	return // Override
 
 /obj/item/storage/emp_act(severity)
-	..()
+	. = ..()
+	if(. & EMP_PROTECT_CONTENTS)
+		return
 	for(var/i in contents)
 		var/atom/A = i
 		A.emp_act(severity)

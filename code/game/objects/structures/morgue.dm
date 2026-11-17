@@ -39,7 +39,7 @@
 	var/status
 
 /obj/structure/morgue/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "холодильник для трупов",
 		GENITIVE = "холодильника для трупов",
 		DATIVE = "холодильнику для трупов",
@@ -185,7 +185,7 @@
 	return TRUE
 
 /obj/structure/morgue/relaymove(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	tray_toggle(user)
 
@@ -206,7 +206,7 @@
 	QDEL_NULL(connected)
 
 /obj/structure/morgue/container_resist_act(mob/living/carbon/user)
-	if(!iscarbon(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!iscarbon(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	to_chat(user, span_alert("Вы пытаетесь вылезти из [declent_ru(GENITIVE)]..."))
@@ -255,7 +255,7 @@
 	var/obj/structure/morgue/morgue
 
 /obj/structure/m_tray/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "поддон холодильника для трупов",
 		GENITIVE = "поддона холодильника для трупов",
 		DATIVE = "поддону холодильника для трупов",
@@ -294,7 +294,7 @@
 	if(!ismob(dropping) && !istype(dropping, /obj/structure/closet/body_bag))
 		return
 
-	if(!ismob(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!ismob(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(isliving(dropping))
@@ -305,7 +305,6 @@
 
 	if(user != dropping)
 		user.visible_message(span_warning("[user] помеща[PLUR_ET_YUT(user)] [dropping.declent_ru(GENITIVE)] на [declent_ru(GENITIVE)]!"))
-	return TRUE
 
 /obj/structure/m_tray/CanAllowThrough(atom/movable/mover, border_dir)
 	. = ..()
@@ -357,7 +356,7 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	var/toggle_sound = 'sound/items/deconstruct.ogg'
 
 /obj/machinery/crematorium/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "крематорий",
 		GENITIVE = "крематория",
 		DATIVE = "крематорию",
@@ -500,12 +499,12 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	QDEL_NULL(connected)
 
 /obj/machinery/crematorium/relaymove(mob/user)
-	if(cremating || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(cremating || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	tray_toggle(user)
 
 /obj/machinery/crematorium/container_resist_act(mob/living/carbon/user)
-	if(cremating || !iscarbon(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(cremating || !iscarbon(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	to_chat(user, span_alert("Вы пытаетесь вылезти из [declent_ru(GENITIVE)]..."))
 	tray_toggle(user)
@@ -514,14 +513,11 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	if(user.stat == DEAD || !(user.sight & (SEEOBJS|SEEMOBS)))
 		user.overlay_fullscreen("remote_view", /atom/movable/screen/fullscreen/impaired, 2)
 
-/obj/machinery/crematorium/verb/cremate_verb()
-	set name = "Cremate"
-	set src in oview(1)
-
+GAME_VERB_SRC(/obj/machinery/crematorium, cremate_verb, oview(1), "Кремировать", VERB_CATEGORY_HIDDEN)
 	try_cremate(usr)
 
 /obj/machinery/crematorium/proc/try_cremate(mob/user)
-	if(user.incapacitated() || !isAI(user) && HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || !isAI(user) && HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(stat & NOPOWER)
@@ -667,7 +663,7 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	var/obj/machinery/crematorium/crematorium
 
 /obj/structure/c_tray/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "поддон крематория",
 		GENITIVE = "поддона крематория",
 		DATIVE = "поддону крематория",
@@ -713,7 +709,7 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	if(!ismob(dropping) && !istype(dropping, /obj/structure/closet/body_bag))
 		return
 
-	if(!ismob(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!ismob(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(isliving(dropping))
@@ -724,7 +720,6 @@ GLOBAL_LIST_EMPTY(crematoriums)
 
 	if(user != dropping)
 		user.visible_message(span_warning("[user] помеща[PLUR_ET_YUT(user)] [dropping.declent_ru(GENITIVE)] на [declent_ru(GENITIVE)]!"))
-	return TRUE
 
 /obj/structure/c_tray/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE
@@ -741,7 +736,7 @@ GLOBAL_LIST_EMPTY(crematoriums)
 	var/id = 1
 
 /obj/machinery/crema_switch/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "активатор крематория",
 		GENITIVE = "активатора крематория",
 		DATIVE = "активатору крематория",

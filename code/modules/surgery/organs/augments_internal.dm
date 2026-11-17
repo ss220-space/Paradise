@@ -11,17 +11,12 @@
 	righthand_file = 'icons/mob/inhands/implants_righthand.dmi'
 	abstract_type = /obj/item/organ/internal/cyberimp
 
-/obj/item/organ/internal/cyberimp/New(mob/M = null)
+/obj/item/organ/internal/cyberimp/Initialize(mapload, mob/M = null)
 	. = ..()
 	if(implant_overlay)
 		var/image/overlay = new /image(icon, implant_overlay)
 		overlay.color = implant_color
 		overlays |= overlay
-
-/obj/item/organ/internal/cyberimp/emp_act(severity)
-	if(emp_shielded(severity))
-		return
-	return // These shouldn't be hurt by EMPs in the standard way
 
 /obj/item/organ/internal/cyberimp/can_insert(mob/living/user, mob/living/carbon/target, fail_message = "Данное устройство не предусмотрено для существ с подобной анатомией.")
 	. = ..()
@@ -36,9 +31,10 @@
 	parent_organ_zone = BODY_ZONE_HEAD
 
 /obj/item/organ/internal/cyberimp/brain/emp_act(severity)
-	if(!owner || emp_proof)
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
 		return
-	if(emp_shielded(severity))
+	if(!owner)
 		return
 	var/stun_amount = (5 + (severity-1 ? 0 : 5)) STATUS_EFFECT_CONSTANT
 	owner.Stun(stun_amount)
@@ -65,7 +61,7 @@
 	emp_proof = TRUE
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/hardened/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "укрепленный имплант анти-дроп",
 		GENITIVE = "укрепленного импланта анти-дропа",
 		DATIVE = "укрепленному импланту анти-дропа",
@@ -132,9 +128,8 @@
 		active = FALSE
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/emp_act(severity)
-	if(!owner || emp_proof)
-		return
-	if(emp_shielded(severity))
+	. = ..()
+	if(. & EMP_PROTECT_SELF || !owner)
 		return
 	var/range = severity ? 10 : 5
 	var/atom/A
@@ -142,7 +137,6 @@
 	var/obj/item/R_item = owner.r_hand
 
 	release_items()
-	..()
 	var/list/surrounds = oview(range)
 	if(L_item)
 		A = pick(surrounds)
@@ -192,10 +186,8 @@
 		owner.adjustStaminaLoss(-9)
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/emp_act(severity)
-	if(emp_shielded(severity))
-		return
-	..()
-	if(crit_fail || emp_proof)
+	. = ..()
+	if(. & EMP_PROTECT_SELF || crit_fail)
 		return
 	crit_fail = TRUE
 	addtimer(CALLBACK(src, PROC_REF(reboot)), 90 / severity)
@@ -227,10 +219,8 @@
 		to_chat(owner, span_notice("You hear a small beep in your head as your Neural Jumpstarter finishes recharging."))
 
 /obj/item/organ/internal/cyberimp/brain/anti_sleep/emp_act(severity)
-	if(emp_shielded(severity))
-		return
 	. = ..()
-	if(crit_fail || emp_proof)
+	if(. & EMP_PROTECT_SELF || crit_fail)
 		return
 	crit_fail = TRUE
 	owner.AdjustSleeping(400 SECONDS)
@@ -271,9 +261,8 @@
 	origin_tech = "materials=2;biotech=3"
 
 /obj/item/organ/internal/cyberimp/mouth/breathing_tube/emp_act(severity)
-	if(emp_proof)
-		return
-	if(emp_shielded(severity))
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
 		return
 	if(prob(60/severity) && owner)
 		to_chat(owner, span_warning("Your breathing tube suddenly closes!"))
@@ -307,11 +296,10 @@
 		target.physiology.hunger_mod /= hunger_modificator
 
 /obj/item/organ/internal/cyberimp/chest/nutriment/emp_act(severity)
-	if(!owner || emp_proof)
+	. = ..()
+	if(. & EMP_PROTECT_SELF || !owner)
 		return
-	if(emp_shielded(severity))
-		return
-	owner.reagents.add_reagent("????",poison_amount / severity) //food poisoning
+	owner.reagents.add_reagent(/datum/reagent/questionmark, poison_amount / severity) //food poisoning
 	to_chat(owner, span_warning("You feel like your insides are burning."))
 
 /obj/item/organ/internal/cyberimp/chest/nutriment/plus
@@ -367,11 +355,10 @@
 	synthesizing = FALSE
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/emp_act(severity)
-	if(!owner || emp_proof)
+	. = ..()
+	if(. & EMP_PROTECT_SELF || !owner)
 		return
-	if(emp_shielded(severity))
-		return
-	owner.reagents.add_reagent("????",poison_amount / severity) //food poisoning
+	owner.reagents.add_reagent(/datum/reagent/questionmark, poison_amount / severity) //food poisoning
 	to_chat(owner, span_warning("You feel like your insides are burning."))
 
 /obj/item/organ/internal/cyberimp/chest/nutriment_old/plus
@@ -438,9 +425,8 @@
 	owner.heal_damages(heal_brute, heal_burn, heal_tox, heal_oxy)
 
 /obj/item/organ/internal/cyberimp/chest/reviver/emp_act(severity)
-	if(!owner || emp_proof)
-		return
-	if(emp_shielded(severity))
+	. = ..()
+	if(. & EMP_PROTECT_SELF || !owner)
 		return
 	if(reviving)
 		revive_cost += 200
@@ -467,7 +453,7 @@
 	implant_overlay = null
 	origin_tech = "materials=3;engineering=4"
 	slot = INTERNAL_ORGAN_CHEST_EXOFRAME
-	species_restrictions = list(SPECIES_MACNINEPERSON)
+	species_restrictions = list(SPECIES_MACHINEPERSON)
 	var/id = "EXO_DEFAULT"
 	var/given_health = 0
 	var/repair_time = 1 SECONDS
@@ -480,7 +466,7 @@
 	var/coldmod = 1
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "стандартный каркас экзоскелета",
 		GENITIVE = "стандартного каркаса экзоскелета",
 		DATIVE = "стандартному каркасу экзоскелета",
@@ -518,9 +504,8 @@
 	return ..()
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/emp_act(severity)
-	if(emp_proof || crit_fail)
-		return
-	if(emp_shielded(severity))
+	. = ..()
+	if(. & EMP_PROTECT_SELF || crit_fail)
 		return
 
 	if(!ishuman(owner))
@@ -567,7 +552,7 @@
 	strength_gain = 3
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/reinforced/get_ru_names()
-	return list(
+	return alist(
 			NOMINATIVE = "укрепленный каркас экзоскелета",
 			GENITIVE = "укрепленного каркаса экзоскелета",
 			DATIVE = "укрепленному каркасу экзоскелета",
@@ -589,7 +574,7 @@
 	external_emp_damage = 1.5
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/industrial/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "промышленный каркас экзоскелета",
 		GENITIVE = "промышленного каркаса экзоскелета",
 		DATIVE = "промышленному каркасу экзоскелета",
@@ -603,7 +588,7 @@
 	desc = "Несущая опора, выполняющая роль \"скелета\" в конструкции гуманоидных роботов. Облегченная модель из пластитанового сплава с повышенной прочностью конструкции."
 	id = "EXO_COMBAT"
 	icon_state = "exoframe_combat"
-	origin_tech = "materials=4;engineering=4;illegal=3;combat=4"
+	origin_tech = "materials=4;engineering=4;syndicate=3;combat=4"
 	given_health = 40
 	repair_time = 4 SECONDS
 	traits_added = list(TRAIT_IGNOREDAMAGESLOWDOWN)
@@ -614,7 +599,7 @@
 	actions_types = list(/datum/action/item_action/organ_action/toggle)
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/combat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой каркас экзоскелета",
 		GENITIVE = "боевого каркаса экзоскелета",
 		DATIVE = "боевому каркасу экзоскелета",
@@ -636,11 +621,11 @@
 	return ..()
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/combat/emp_act(severity)
-	if(emp_shielded(severity))
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
 		return
 	if(active)
 		ui_action_click()
-	. = ..()
 	if(owner && crit_fail)
 		REMOVE_TRAIT(owner, TRAIT_COMBAT_EXOFRAME_EMP_SHIELD, UNIQUE_TRAIT_SOURCE(src))
 	return .

@@ -99,8 +99,22 @@
 	/// Whether this is a head position
 	var/head_position = FALSE
 
+	/// Should this job be allowed to be picked for the bureaucratic error event?
+	var/allow_bureaucratic_error = TRUE
+
 	/// Lazylist of traits added to the liver of the mob assigned this job (used for the classic "cops heal from donuts" reaction, among others)
 	var/list/liver_traits = null
+
+	/// Traits added to the mind of the mob assigned this job
+	var/list/mind_traits
+
+	/// Skill levels by job list
+	var/list/skill_levels = list()
+	/// Discount skills category
+	var/list/discount_skill_category = list()
+	/// Skill levels by alt titles jobs
+	var/alist/alt_skill_levels = null
+	var/base_free_skill_point = DEFAULT_FREE_POINTS
 
 #define MAX_START_MONEY_MULTIPLIER 3
 
@@ -112,15 +126,25 @@
 	min_start_money = paycheck
 	max_start_money = paycheck * MAX_START_MONEY_MULTIPLIER
 
+	var/typecache_key = discount_skill_category.Join("-")
+	if(typecache_key in GLOB.discount_categories_typecaches)
+		discount_skill_category = GLOB.discount_categories_typecaches[typecache_key]
+		return
+	discount_skill_category = typecacheof(discount_skill_category)
+	GLOB.discount_categories_typecaches[typecache_key] = discount_skill_category
+
 #undef MAX_START_MONEY_MULTIPLIER
 
 /// Executes after the mob has been spawned in the map. Client might not be yet in the mob, and is thus a separate variable.
 /datum/job/proc/after_spawn(mob/living/spawned, client/player_client)
 	SHOULD_CALL_PARENT(TRUE)
-
+	if(length(mind_traits))
+		spawned.mind.add_traits(mind_traits, JOB_TRAIT)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_JOB_AFTER_SPAWN, src, spawned)
 	var/obj/item/organ/internal/liver/liver = spawned.get_organ_slot(INTERNAL_ORGAN_LIVER)
 	if(liver && length(liver_traits))
 		liver.add_traits(liver_traits, JOB_TRAIT)
+
 
 /datum/job/proc/announce(mob/living/carbon/human/H)
 	return
@@ -134,6 +158,7 @@
 	if(outfit)
 		H.equipOutfit(outfit, visualsOnly)
 
+	H.mind?.recalculate_skills(ref_job = title)
 	H.dna.species.after_equip_job(src, H, visualsOnly)
 
 	if(!visualsOnly && announce)
@@ -309,6 +334,8 @@
 	if(length(gear_leftovers))
 		for(var/datum/gear/G in gear_leftovers)
 			var/obj/item/placed_in = G.spawn_item(null, H.client.prefs.get_gear_metadata(G))
+			if(!placed_in)
+				continue
 			if(placed_in.equip_to_best_slot(H))
 				to_chat(H, span_notice("Placing [placed_in.name] in your inventory!"))
 				continue
@@ -323,6 +350,8 @@
 	if(ismodcontrol(H.back))
 		var/obj/item/mod/control/mod_control = H.back
 		mod_control.quick_activation()
+
+	INVOKE_ASYNC(src, PROC_REF(skill_select_offer), H)
 
 	return TRUE
 
@@ -360,6 +389,12 @@
 		PDA.ownrank = C.rank
 		PDA.update_appearance(UPDATE_NAME)
 
+/datum/outfit/job/proc/skill_select_offer(mob/living/carbon/human/user)
+	var/choice = tgui_alert(user, message = "Хотите настроить навыки?", title = "Настройка навыков", buttons = list("Да", "Позже"))
+	if(choice == "Да")
+		var/datum/ui_module/skills_upgrade_win/skills_win = new()
+		skills_win.show(user, user)
+
 /datum/outfit/job/get_chameleon_disguise_info()
 	var/list/types = ..()
 	if(allow_backbag_choice && backpack)
@@ -384,3 +419,16 @@
 		if(job_exp >= job_requirement)
 			return FALSE
 	return TRUE
+
+/datum/job/proc/get_skill_level(skill_type, alt_job_title)
+	var/list/used_skill_table = skill_levels
+
+	if(alt_job_title && alt_skill_levels)
+		var/list/alt_skills = alt_skill_levels[alt_job_title]
+		if(alt_skills)
+			used_skill_table = alt_skills
+
+	var/level = used_skill_table[skill_type]
+	if(level == null)
+		return SKILL_LEVEL_NONE
+	return level

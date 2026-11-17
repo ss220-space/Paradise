@@ -334,12 +334,12 @@
 	src.movement_type = construct_from.movement_type
 	src.thrown = !!construct_from.throwing
 	src.anchored = construct_from.anchored
-	src.gravity = construct_from.get_gravity()
+	src.gravity = construct_from.has_gravity()
 
 	if(ismob(construct_from))
 		var/mob/mob_construct = construct_from
 		src.faction = mob_construct.faction?.Copy()
-		src.incapacitated = mob_construct.incapacitated()
+		src.incapacitated = mob_construct.incapacitated
 
 		if(mob_construct.buckled)
 			src.buckled_info = new(mob_construct.buckled, access, no_id, call_depth + 1)

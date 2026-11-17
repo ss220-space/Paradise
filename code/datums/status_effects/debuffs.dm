@@ -31,7 +31,7 @@
 
 /datum/status_effect/cultghost/tick(seconds_between_ticks)
 	if(owner.reagents)
-		owner.reagents.del_reagent("holywater") //can't be deconverted
+		owner.reagents.del_reagent(/datum/reagent/holywater) //can't be deconverted
 
 // MARK: crusher_mark
 /datum/status_effect/crusher_mark
@@ -222,15 +222,17 @@
 		qdel(src)
 
 /datum/status_effect/saw_bleed/on_remove()
+	var/turf/current_turf = get_turf(owner)
 	if(needs_to_bleed)
-		var/turf/T = get_turf(owner)
-		new /obj/effect/temp_visual/bleed/explode(T)
-		for(var/d in GLOB.alldirs)
-			new /obj/effect/temp_visual/dir_setting/bloodsplatter(T, d)
-		playsound(T, SFX_DESECRATION, 200, TRUE, -1)
+		new /obj/effect/temp_visual/bleed/explode(current_turf)
+		var/splatter_color = owner.get_blood_color()
+		if(splatter_color)
+			for(var/splatter_dir in GLOB.alldirs)
+				new /obj/effect/temp_visual/dir_setting/bloodsplatter(current_turf, dir2angle(splatter_dir), splatter_color)
+		playsound(current_turf, SFX_DESECRATION, 200, TRUE, -1)
 		owner.adjustBruteLoss(bleed_damage)
 	else
-		new /obj/effect/temp_visual/bleed(get_turf(owner))
+		new /obj/effect/temp_visual/bleed(current_turf)
 
 /datum/status_effect/saw_bleed/bloodletting
 	id = "bloodletting"
@@ -241,11 +243,14 @@
 // MARK: stamina_dot
 /datum/status_effect/stamina_dot
 	id = "stamina_dot"
-	duration = 130
+	duration = 13 SECONDS
 	alert_type = null
 
 /datum/status_effect/stamina_dot/tick(seconds_between_ticks)
 	owner.adjustStaminaLoss(10)
+
+	if(owner.getStaminaLoss() >= owner.max_stamina)
+		qdel(src)
 
 // MARK: oxy_dot
 /datum/status_effect/oxy_dot
@@ -328,7 +333,7 @@
 	if(t_hearts && prob(t_hearts * 10))	// 60% on MAX
 		owner.adjustFireLoss(t_hearts)	// 6 MAX
 
-	if(!owner.incapacitated() && !HAS_TRAIT(owner, TRAIT_HANDS_BLOCKED) && prob(30 + t_eyes * 7))	// 100% on MAX
+	if(!owner.incapacitated && !HAS_TRAIT(owner, TRAIT_HANDS_BLOCKED) && prob(30 + t_eyes * 7))	// 100% on MAX
 		// lets check our arms first
 		var/obj/item/left_hand = owner.l_hand
 		var/obj/item/right_hand = owner.r_hand
@@ -390,7 +395,7 @@
 				owner.a_intent_change(INTENT_HARM)
 			if(owner.hand && owner.l_hand != found_gun)
 				owner.swap_hand()
-			found_gun.process_fire(target, owner, zone_override = BODY_ZONE_HEAD)	// hell yeah! few headshots for mr. vampire!
+			found_gun.fast_fire(target, owner, zone_override = BODY_ZONE_HEAD)	// hell yeah! few headshots for mr. vampire!
 			found_gun.attack(owner, owner, def_zone = BODY_ZONE_HEAD)	// attack ourselves also in case gun has no ammo
 
 // start of `living` level status procs.
@@ -539,12 +544,20 @@
 		return FALSE
 	delay_diff = CONFIG_GET(number/movedelay/walk_delay) - CONFIG_GET(number/movedelay/run_delay)
 	RegisterSignal(owner, COMSIG_MOB_MOVE_INTENT_TOGGLED, PROC_REF(on_move_intent_toggle))
+	RegisterSignal(owner, COMSIG_COMPONENT_CLEAN_FACE_ACT, PROC_REF(on_face_clean))
 	on_move_intent_toggle()
 
 /datum/status_effect/transient/drowsiness/on_remove()
 	. = ..()
 	UnregisterSignal(owner, COMSIG_MOB_MOVE_INTENT_TOGGLED)
 	owner.remove_movespeed_modifier(/datum/movespeed_modifier/status_effect/drowsiness)
+	UnregisterSignal(owner, COMSIG_COMPONENT_CLEAN_FACE_ACT)
+
+/// Signal proc for [COMSIG_COMPONENT_CLEAN_FACE_ACT]. When we wash our face, reduce drowsiness by a bit.
+/datum/status_effect/transient/drowsiness/proc/on_face_clean(datum/source)
+	SIGNAL_HANDLER
+
+	remove_duration(rand(4 SECONDS, 6 SECONDS))
 
 #define DROWSY_MULTIPLICATIVE_SLOWDOWN 6
 
@@ -708,13 +721,13 @@
 	. = ..()
 	if(traits_to_apply)
 		owner.add_traits(traits_to_apply, TRAIT_STATUS_EFFECT(id))
-	if(needs_update_stat || issilicon(owner))
+	if(needs_update_stat || issilicon(owner) || isswarmer(owner))
 		owner.update_stat()
 
 /datum/status_effect/incapacitating/on_remove()
 	if(traits_to_apply)
 		owner.remove_traits(traits_to_apply, TRAIT_STATUS_EFFECT(id))
-	if(needs_update_stat || issilicon(owner))
+	if(needs_update_stat || issilicon(owner) || isswarmer(owner))
 		owner.update_stat()
 	return ..()
 
@@ -731,7 +744,7 @@
 	traits_to_apply = list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED)
 
 /datum/status_effect/incapacitating/stun/on_apply()
-	if(issilicon(owner))
+	if(issilicon(owner) || isswarmer(owner))
 		traits_to_apply |= TRAIT_KNOCKEDOUT
 	return ..()
 
@@ -759,7 +772,7 @@
 	traits_to_apply = list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED, TRAIT_FLOORED)
 
 /datum/status_effect/incapacitating/weakened/on_apply()
-	if(issilicon(owner))
+	if(issilicon(owner) || isswarmer(owner))
 		traits_to_apply |= TRAIT_KNOCKEDOUT
 	return ..()
 
@@ -852,7 +865,7 @@
 	if(dreamer.get_drunkenness() > 0)
 		comfort += 1 //Aren't naps SO much better when drunk?
 		dreamer.AdjustDrunk(-0.4 SECONDS * comfort) //reduce drunkenness while sleeping.
-	if(comfort > 1 && prob(3))//You don't heal if you're just sleeping on the floor without a blanket.
+	if(comfort > 1)//You don't heal if you're just sleeping on the floor without a blanket.
 		brute_heal += 1 * comfort
 		burn_heal += 1 * comfort
 	if(brute_heal > 0 || burn_heal > 0)
@@ -945,6 +958,10 @@
 /datum/status_effect/transient/jittery/calc_decay()
 	return (-0.2 + (owner.resting ? -0.8 : 0)) SECONDS
 
+/datum/status_effect/transient/jittery/on_remove()
+	. = ..()
+	owner.update_offsets()
+
 /datum/status_effect/transient/jittery/get_examine_text()
 	switch(strength)
 		if(600 SECONDS to INFINITY)
@@ -963,56 +980,119 @@
 /datum/status_effect/transient/lose_breath
 	id = "lose_breath"
 
-#define HALLUCINATE_COOLDOWN_MIN 20 SECONDS
-#define HALLUCINATE_COOLDOWN_MAX 50 SECONDS
-/// This is multiplied with [/mob/var/hallucination] to determine the final cooldown. A higher hallucination value means shorter cooldown.
-#define HALLUCINATE_COOLDOWN_FACTOR 0.003
-/// Percentage defining the chance at which an hallucination may spawn past the cooldown.
-#define HALLUCINATE_CHANCE 20
-// Severity weights, should sum up to 100!
-#define HALLUCINATE_MINOR_WEIGHT 60
-#define HALLUCINATE_MODERATE_WEIGHT 25
-#define HALLUCINATE_MAJOR_WEIGHT 15
-
 // MARK: Hallucination
 /datum/status_effect/transient/hallucination
 	id = "hallucination"
-	var/next_hallucination = 0
+	/// The lower range of when the next hallucination will trigger after one occurs.
+	var/lower_tick_interval = 20 SECONDS
+	/// The upper range of when the next hallucination will trigger after one occurs.
+	var/upper_tick_interval = 40 SECONDS
+	/// The maximum hallucination tier that can be picked.
+	var/max_hallucination_tier = HALLUCINATION_TIER_COMMON
+	/// If TRUE, we only select hallucinations from the hallucination_tier.
+	/// If FALSE, it will also include anything below the hallucination_tier.
+	var/strict_tier = FALSE
+	/// Tier can be variable, based on the duration of the hallucination.
+	var/variable_tier = TRUE
+	/// The cooldown for when the next hallucination can occur
+	COOLDOWN_DECLARE(hallucination_cooldown)
+
+	/// How intense the hallucinations are (0-10 stacks). Derived from remaining strength.
+	var/hallucination_stacks = 0
+
+/datum/status_effect/transient/hallucination/on_apply()
+	if(HAS_TRAIT(owner, TRAIT_HALLUCINATION_IMMUNE))
+		return FALSE
+	RegisterSignal(owner, SIGNAL_ADDTRAIT(TRAIT_HALLUCINATION_IMMUNE), PROC_REF(delete_self))
+
+	var/dose = strength
+	duration = STATUS_EFFECT_PERMANENT
+	strength = dose
+	hallucination_stacks = clamp(strength / (30 SECONDS), 0, 10)
+	COOLDOWN_START(src, hallucination_cooldown, rand(lower_tick_interval, upper_tick_interval))
+	return TRUE
+
+/datum/status_effect/transient/hallucination/proc/delete_self()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/status_effect/transient/hallucination/on_remove()
+	UnregisterSignal(owner, list(
+		COMSIG_LIVING_HEALTHSCAN,
+		SIGNAL_ADDTRAIT(TRAIT_HALLUCINATION_IMMUNE),
+	))
+
+/// Add a dose (in deciseconds).
+/datum/status_effect/transient/hallucination/proc/add_dose(seconds)
+	seconds = max(0, seconds)
+	strength += seconds
+	hallucination_stacks = clamp(strength / (30 SECONDS), 0, 10)
+
+/// Reduce by a dose.
+/datum/status_effect/transient/hallucination/proc/reduce_dose(seconds)
+	seconds = max(0, seconds)
+	strength = max(0, strength - seconds)
+	hallucination_stacks = clamp(strength / (30 SECONDS), 0, 10)
+	if(hallucination_stacks <= 0)
+		qdel(src)
+
+/// Reset to absolute dose.
+/datum/status_effect/transient/hallucination/proc/reset_to(amount)
+	amount = max(0, amount)
+	strength = amount
+	hallucination_stacks = clamp(strength / (30 SECONDS), 0, 10)
 
 /datum/status_effect/transient/hallucination/tick(seconds_between_ticks)
-	. = ..()
-	if(!.)
-		return
+	. = TRUE
+	if(QDELETED(owner))
+		qdel(src)
+		return FALSE
 
 	if(!iscarbon(owner))
 		return
 
-	if(next_hallucination > world.time)
+	if(owner.stat == DEAD)
 		return
 
-	next_hallucination = world.time + rand(HALLUCINATE_COOLDOWN_MIN, HALLUCINATE_COOLDOWN_MAX) / (strength * HALLUCINATE_COOLDOWN_FACTOR)
-	if(!prob(HALLUCINATE_CHANCE))
+	var/dt = seconds_between_ticks * 10
+	strength = max(0, strength - dt)
+
+	// Stacks are strictly derived from remaining strength.
+	hallucination_stacks = clamp(strength / (30 SECONDS), 0, 10)
+
+	if(hallucination_stacks <= 0)
+		qdel(src)
 		return
 
-	// Pick a severity
-	var/list/severity = list()
-	switch(rand(100))
-		if(0 to HALLUCINATE_MINOR_WEIGHT)
-			severity = GLOB.minor_hallutinations.Copy()
-		if((HALLUCINATE_MINOR_WEIGHT + 1) to (HALLUCINATE_MINOR_WEIGHT + HALLUCINATE_MODERATE_WEIGHT))
-			severity = GLOB.medium_hallutinations.Copy()
-		if((HALLUCINATE_MINOR_WEIGHT + HALLUCINATE_MODERATE_WEIGHT + 1) to 100)
-			severity = GLOB.major_hallutinations.Copy()
+	if(!COOLDOWN_FINISHED(src, hallucination_cooldown))
+		return
 
-	owner.hallucinate_living(pickweight(severity))
+	var/effective_stacks = round(hallucination_stacks)
 
-#undef HALLUCINATE_COOLDOWN_MIN
-#undef HALLUCINATE_COOLDOWN_MAX
-#undef HALLUCINATE_COOLDOWN_FACTOR
-#undef HALLUCINATE_CHANCE
-#undef HALLUCINATE_MINOR_WEIGHT
-#undef HALLUCINATE_MODERATE_WEIGHT
-#undef HALLUCINATE_MAJOR_WEIGHT
+	var/lower_cd = lower_tick_interval
+	var/upper_cd = upper_tick_interval
+	if(variable_tier)
+		switch(effective_stacks)
+			if(0 to 2)
+				max_hallucination_tier = HALLUCINATION_TIER_COMMON
+				lower_cd *= 1.2
+				upper_cd *= 1.2
+			if(3 to 5)
+				max_hallucination_tier = prob(10) ? HALLUCINATION_TIER_RARE : HALLUCINATION_TIER_UNCOMMON
+			if(6 to 8)
+				max_hallucination_tier = HALLUCINATION_TIER_RARE
+				lower_cd *= 0.75
+				upper_cd *= 0.75
+			if(9 to 10)
+				max_hallucination_tier = HALLUCINATION_TIER_VERYSPECIAL
+				lower_cd *= 0.5
+				upper_cd *= 0.5
+
+	var/datum/hallucination/picked_hallucination = get_random_hallucination(max_hallucination_tier, strict_tier)
+	if(owner.cause_hallucination(picked_hallucination, "[id] status effect"))
+		COOLDOWN_START(src, hallucination_cooldown, rand(lower_cd, upper_cd))
+	else
+		COOLDOWN_START(src, hallucination_cooldown, randfloat(lower_cd * 0.75, upper_cd * 0.75))
 
 // MARK: Eye blurry
 /datum/status_effect/transient/eye_blurry
@@ -1023,7 +1103,7 @@
 		return FALSE
 
 	// Refresh the blur when a client jumps into the mob, in case we get put on a clientless mob with no hud
-	RegisterSignal(owner, list(COMSIG_MOB_LOGIN, SIGNAL_ADDTRAIT(TRAIT_SIGHT_BYPASS), SIGNAL_REMOVETRAIT(TRAIT_SIGHT_BYPASS)), PROC_REF(update_blur))
+	RegisterSignals(owner, list(COMSIG_MOB_LOGIN, SIGNAL_ADDTRAIT(TRAIT_SIGHT_BYPASS), SIGNAL_REMOVETRAIT(TRAIT_SIGHT_BYPASS)), PROC_REF(update_blur))
 
 	// Apply initial blur
 	update_blur()
@@ -1040,6 +1120,7 @@
 	// Maybe this should be bad for server perfomance, but i dont test it on production server
 	for(var/mob/dead/observer/observe in owner.inventory_observers)
 		if(!observe.client)
+			observe.handle_when_autoobserve_move()
 			LAZYREMOVE(owner.inventory_observers, observe)
 			continue
 		game_plane_master_controller = observe.hud_used.plane_master_controllers[PLANE_MASTERS_GAME]
@@ -1061,6 +1142,7 @@
 	// Maybe this should be bad for server perfomance, but i dont test it on production server
 	for(var/mob/dead/observer/observe in owner.inventory_observers)
 		if(!observe.client)
+			observe.handle_when_autoobserve_move()
 			LAZYREMOVE(owner.inventory_observers, observe)
 			continue
 		game_plane_master_controller = observe.hud_used.plane_master_controllers[PLANE_MASTERS_GAME]
@@ -1566,3 +1648,91 @@
 	name = "Unbalanced"
 	desc = "You're being shoved around by airflow! You can resist this by moving, but moving against the wind will be slow."
 	icon_state = "unbalanced"
+
+// MARK: Capitulated
+/datum/status_effect/incapacitating/capitulated
+	id = "capitulated"
+	duration = 20 SECONDS
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = null
+	traits_to_apply = list(TRAIT_INCAPACITATED, TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED)
+
+/datum/status_effect/incapacitating/capitulated/on_apply()
+	. = ..()
+	if(!.)
+		return
+	owner.drop_all_held_items()
+
+/datum/status_effect/gene_instability
+	id = "gene_instability"
+	abstract_type = /datum/status_effect/gene_instability
+	status_type = STATUS_EFFECT_REPLACE
+
+/datum/status_effect/gene_instability/minor/tick(seconds_between_ticks)
+	var/instability = DEFAULT_GENE_STABILITY - owner.gene_stability
+	if(SPT_PROB(instability * 0.1, seconds_between_ticks))
+		owner.adjustFireLoss(min(5, instability * 0.67) * seconds_between_ticks)
+		to_chat(owner, span_danger("Вы ощущаете, как ваша кожа горит и покрывается волдырями!"))
+
+/datum/status_effect/gene_instability/major/tick(seconds_between_ticks)
+	var/instability = DEFAULT_GENE_STABILITY - owner.gene_stability
+	if(SPT_PROB(instability * 0.83, seconds_between_ticks))
+		owner.adjustCloneLoss(min(4, instability * 0.05) * seconds_between_ticks)
+		to_chat(owner, span_danger("Вам кажется, что ваше тело теряет свою форму."))
+	if(SPT_PROB(instability * 0.1, seconds_between_ticks))
+		owner.adjustToxLoss(min(5, instability * 0.67) * seconds_between_ticks)
+		to_chat(owner, span_danger("Вы чувствуете слабость и тошноту."))
+
+/datum/status_effect/gene_instability/major/critical/tick(seconds_between_ticks)
+	. = ..()
+	if(SPT_PROB(1, seconds_between_ticks))
+		to_chat(owner, span_biggerdanger("Вам невероятно плохо... Что-то не так!"))
+		addtimer(CALLBACK(src, PROC_REF(on_time_end)), 30 SECONDS)
+
+/datum/status_effect/gene_instability/major/critical/proc/on_time_end()
+	if(owner.gene_stability < GENETIC_DAMAGE_STAGE_3)
+		owner.gib()
+
+// MARK: staminaregen_block
+/datum/status_effect/staminaregen_block
+	id = "staminaregen_block"
+	alert_type = null
+	duration = 1 SECONDS
+
+/// Duration can be specified on creation
+/datum/status_effect/staminaregen_block/on_creation(mob/living/new_owner, new_duration)
+	if(new_duration)
+		duration = new_duration
+	return ..()
+
+/datum/status_effect/staminaregen_block/on_apply()
+	ADD_TRAIT(owner, TRAIT_BLOCK_STAMINA_REGEN, id)
+	return ..()
+
+/datum/status_effect/staminaregen_block/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_BLOCK_STAMINA_REGEN, id)
+
+// MARK: metabolize_block
+/datum/status_effect/metabolize_block
+	id = "metabolize_block"
+	alert_type = null
+	duration = 10 SECONDS
+	/// Overlay applied to mob, if set on creation
+	var/mutable_appearance/overlay
+
+/// Duration and set overlays can be specified on creation
+/datum/status_effect/metabolize_block/on_creation(mob/living/new_owner, new_duration, mutable_appearance/new_overlay)
+	if(new_duration)
+		duration = new_duration
+	if(new_overlay)
+		overlay = new_overlay
+	return ..()
+
+/datum/status_effect/metabolize_block/on_apply()
+	ADD_TRAIT(owner, TRAIT_BLOCK_METABOLIZE, id)
+	owner.add_overlay(overlay)
+	return ..()
+
+/datum/status_effect/metabolize_block/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_BLOCK_METABOLIZE, id)
+	owner.cut_overlay(overlay)

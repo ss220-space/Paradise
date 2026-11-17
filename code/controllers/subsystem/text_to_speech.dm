@@ -1,10 +1,8 @@
 SUBSYSTEM_DEF(tts)
 	name = "Text-to-Speech"
-	init_order = INIT_ORDER_DEFAULT
 	wait = 1 SECONDS
+	priority = FIRE_PRIORITY_TTS
 	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
-	cpu_display = SS_CPUDISPLAY_HIGH
-	ss_id = "text_to_speech"
 
 	var/tts_wanted = 0
 	var/tts_request_failed = 0
@@ -206,7 +204,7 @@ SUBSYSTEM_DEF(tts)
 		tts_seeds[seed.name] = seed
 		tts_seeds_names += seed.name
 		tts_seeds_names_by_donator_levels["[seed.donator_level]"] += list(seed.name)
-	tts_seeds_names = sortTim(tts_seeds_names, cmp = /proc/cmp_text_asc)
+	sortTim(tts_seeds_names, GLOBAL_PROC_REF(cmp_text_asc))
 
 	tts_effect_map = list(
 		"[SOUND_EFFECT_ROBOT]" = list(
@@ -219,12 +217,17 @@ SUBSYSTEM_DEF(tts)
 			"[SOUND_EFFECT_RADIO]" = SOUND_EFFECT_RADIO_MASKFILTER,
 			"[SOUND_EFFECT_MEGAPHONE]" = SOUND_EFFECT_MEGAPHONE
 		),
+		"[SOUND_EFFECT_OLD_VOCODER]" = list(
+			"[SOUND_EFFECT_NONE]" = SOUND_EFFECT_OLD_VOCODER,
+			"[SOUND_EFFECT_RADIO]" = SOUND_EFFECT_OLD_VOCODER,
+			"[SOUND_EFFECT_MEGAPHONE]" = SOUND_EFFECT_MEGAPHONE
+		),
 	)
 
 /datum/controller/subsystem/tts/Initialize()
 	is_enabled = CONFIG_GET(flag/tts_enabled)
 	if(!is_enabled)
-		flags |= SS_NO_FIRE
+		ss_flags |= SS_NO_FIRE
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/tts/fire()
@@ -407,6 +410,8 @@ SUBSYSTEM_DEF(tts)
 			voice = "[filename]_maskfilter.ogg"
 		if(SOUND_EFFECT_RADIO_MASKFILTER)
 			voice = "[filename]_radio_maskfilter.ogg"
+		if(SOUND_EFFECT_OLD_VOCODER)
+			voice = "[filename]_old_vocoder.ogg"
 		else
 			CRASH("Invalid sound effect chosen.")
 	if(effect != SOUND_EFFECT_NONE)
@@ -473,7 +478,7 @@ SUBSYSTEM_DEF(tts)
 /datum/controller/subsystem/tts/proc/get_local_channel_by_owner(owner)
 	var/channel = tts_local_channels_by_owner[owner]
 	if(isnull(channel))
-		channel = SSsounds.reserve_sound_channel_datumless()
+		channel = SSsounds.reserve_sound_channel()
 		tts_local_channels_by_owner[owner] = channel
 	return channel
 

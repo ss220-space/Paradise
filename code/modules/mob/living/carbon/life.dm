@@ -1,5 +1,5 @@
 /mob/living/carbon/Life(seconds, times_fired)
-	set invisibility = 0
+	set invisibility = FALSE
 
 	if(HAS_TRAIT(src, TRAIT_NO_TRANSFORM))
 		return
@@ -20,13 +20,8 @@
 	if(QDELETED(src))
 		return
 
-	if(.) //not dead
-		handle_blood()
-
 	if(LAZYLEN(processing_patches))
 		handle_patches()
-
-	handle_wetness(times_fired)
 
 	// Increase germ_level regularly
 	handle_germs()
@@ -65,7 +60,7 @@
 
 //Second link in a breath chain, calls check_breath()
 /mob/living/carbon/proc/breathe(datum/gas_mixture/environment)
-	if(reagents.has_reagent("lexorin"))
+	if(reagents.has_reagent(/datum/reagent/lexorin))
 		return
 	if(istype(loc, /obj/machinery/atmospherics/unary/cryo_cell))
 		return
@@ -220,16 +215,10 @@
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)
 		organ.on_life()
 
-//remember to remove the "proc" of the child procs of these.
-/mob/living/carbon/proc/handle_blood()
-	return
-
 /mob/living/carbon/handle_chemicals_in_body()
+	if(HAS_TRAIT(src, TRAIT_BLOCK_METABOLIZE))
+		return
 	reagents.metabolize(src)
-
-/mob/living/carbon/proc/handle_wetness(times_fired)
-	if(times_fired % 20==2) //dry off a bit once every 20 ticks or so
-		wetlevel = max(wetlevel - 1,0)
 
 /mob/living/carbon/proc/handle_stomach(times_fired)
 	for(var/thing in stomach_contents)
@@ -383,3 +372,21 @@
 /mob/living/carbon/proc/handle_germs()
 	if(germ_level < GERM_LEVEL_AMBIENT && prob(30))	//if you're just standing there, you shouldn't get more germs beyond an ambient level
 		germ_level++
+
+// MARK: LIVER
+///Check to see if we have the liver, if not automatically gives you last-stage effects of lacking a liver.
+/mob/living/carbon/proc/handle_liver(seconds_per_tick)
+	if(HAS_TRAIT(src, TRAIT_NO_DNA) || HAS_TRAIT(src, TRAIT_LIVERLESS_METABOLISM))
+		return
+
+	var/obj/item/organ/internal/liver/liver = get_organ_slot(INTERNAL_ORGAN_LIVER)
+	var/obj/item/organ/internal/organ = safepick(internal_organs)
+	if(liver)
+		return
+
+	adjustToxLoss(0.8 * seconds_per_tick, forced = TRUE)
+	organ.internal_receive_damage(0.2  * seconds_per_tick, silent = TRUE)
+
+/mob/living/carbon/proc/undergoing_liver_failure()
+	var/obj/item/organ/internal/liver/liver = get_organ_slot(INTERNAL_ORGAN_LIVER)
+	return liver && liver.status & ORGAN_DEAD

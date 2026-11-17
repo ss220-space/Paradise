@@ -9,7 +9,7 @@
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
 /obj/structure/closet/crate/necropolis/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сундук некрополя",
 		GENITIVE = "сундука некрополя",
 		DATIVE = "сундуку некрополя",
@@ -81,13 +81,13 @@
 					new /obj/item/clothing/suit/space/hardsuit/champion(src)
 				if(2)
 					new /obj/item/clothing/suit/space/hardsuit/champion/templar(src)
-					new /obj/item/reagent_containers/food/drinks/bottle/holywater/hell(src)
+					new /obj/item/reagent_containers/cup/glass/bottle/holywater/hell(src)
 				if(3)
 					new /obj/item/clothing/suit/space/hardsuit/champion/templar/premium(src)
-					new /obj/item/reagent_containers/food/drinks/bottle/holywater(src)
+					new /obj/item/reagent_containers/cup/glass/bottle/holywater(src)
 				if(4)
 					new /obj/item/clothing/suit/space/hardsuit/champion/inquisitor(src)
-					new /obj/item/reagent_containers/food/drinks/bottle/holywater/hell(src)
+					new /obj/item/reagent_containers/cup/glass/bottle/holywater/hell(src)
 		if(25)
 			new /obj/item/eflowers(src)
 		if(26)
@@ -125,7 +125,7 @@
 	name = "puzzling chest"
 
 /obj/structure/closet/crate/necropolis/puzzle/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "загадочный сундук",
 		GENITIVE = "загадочного сундука",
 		DATIVE = "загадочному сундуку",
@@ -152,7 +152,7 @@
 	icon_state = "datadisk1"
 	var/modkit_design = /datum/design/unique_modkit
 
-/obj/item/disk/design_disk/modkit_disc/New()
+/obj/item/disk/design_disk/modkit_disc/Initialize(mapload)
 	. = ..()
 	blueprint = new modkit_design
 
@@ -205,7 +205,7 @@
 	desc = "A device which causes kinetic accelerators to permanently gain damage against creature types killed with it."
 	id = "bountymod"
 	materials = list(MAT_METAL = 4000, MAT_SILVER = 4000, MAT_GOLD = 4000, MAT_BLUESPACE = 4000)
-	reagents_list = list("blood" = 40)
+	reagents_list = list(/datum/reagent/blood = 40)
 	build_path = /obj/item/borg/upgrade/modkit/bounty
 	category = list("Mining")
 
@@ -222,7 +222,7 @@
 	var/usedHand
 
 /obj/item/rod_of_asclepius/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "посох асклепия",
 		GENITIVE = "посоха асклепия",
 		DATIVE = "посоху асклепия",
@@ -282,8 +282,12 @@
 	else
 		to_chat(itemUser, failText)
 		return
-	to_chat(itemUser, span_notice("Змея, довольная вашей клятвой, намертво прирастает к вашему предплечью. Ваши мысли теперь вращаются только вокруг помощи другим, а вред — всего лишь смутное, греховное воспоминание..."))
-	var/datum/status_effect/hippocraticOath/effect = itemUser.apply_status_effect(STATUS_EFFECT_HIPPOCRATIC_OATH)
+
+	apply_oath(itemUser)
+
+/obj/item/rod_of_asclepius/proc/apply_oath(mob/living/carbon/user)
+	to_chat(user, span_notice("Змея, довольная вашей клятвой, намертво прирастает к вашему предплечью. Ваши мысли теперь вращаются только вокруг помощи другим, а вред — всего лишь смутное, греховное воспоминание..."))
+	var/datum/status_effect/hippocraticOath/effect = user.apply_status_effect(STATUS_EFFECT_HIPPOCRATIC_OATH)
 	effect.hand = usedHand
 	activated()
 
@@ -301,12 +305,12 @@
 	desc = "Очаровательный букет, делающий носителя дружелюбным в глазах фауны. Сожмите букет, чтобы призвать приручённых существ. Не призывает мегафауну. <b>Для приручения мегафауны требуется 35 контактов.</b>"
 	icon = 'icons/obj/lavaland/artefacts.dmi'
 	icon_state = "eflower"
-	var/next_summon = 0
 	var/list/summons = list()
 	attack_verb = list("коснулся", "погладил", "провёл")
+	COOLDOWN_DECLARE(eflowers_summon)
 
 /obj/item/eflowers/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "зачарованные цветы",
 		GENITIVE = "зачарованных цветов",
 		DATIVE = "зачарованным цветам",
@@ -320,17 +324,22 @@
 /obj/item/eflowers/attack_self(mob/user)
 	var/turf/T = get_turf(user)
 	var/area/A = get_area(user)
-	if(next_summon > world.time)
+	if(!COOLDOWN_FINISHED(src, eflowers_summon))
 		to_chat(user, span_warning("Вы пока не можете этого сделать!"))
 		return
 	if(is_station_level(T.z) && !A.outdoors)
 		to_chat(user, span_warning("Кажется, призывать фауну в помещении — плохая идея."))
 		return
 	user.visible_message(span_warning("[user] протягивает букет, призывая союзников!"))
-	for(var/mob/m in summons)
-		m.forceMove(T)
+
+	for(var/mob/mob_to_summon as anything in summons.Copy())
+		if(QDELETED(mob_to_summon))
+			summons -= mob_to_summon
+			continue
+		mob_to_summon.forceMove(T)
+
 	playsound(T, 'sound/effects/splat.ogg', 80, 5, -1)
-	next_summon = world.time + COOLDOWN_SUMMON
+	COOLDOWN_START(src, eflowers_summon, COOLDOWN_SUMMON)
 
 #undef COOLDOWN_SUMMON
 
@@ -383,7 +392,7 @@
 	attack_verb = list("плс'л","атк'л","руб'л")
 
 /obj/item/rune_scimmy/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "рунический ятаган",
 		GENITIVE = "рунического ятагана",
 		DATIVE = "руническому ятагану",
@@ -407,9 +416,12 @@
 	status = NONE
 	item_flags = NO_PIXEL_RANDOM_DROP
 	contents = newlist(/obj/item/cursed_katana)
+	sound_on = 'sound/weapons/swings/katana_swing4.ogg'
+	sound_off = 'sound/weapons/swings/katana_swing4.ogg'
+	emp_proof = TRUE
 
 /obj/item/organ/internal/cyberimp/arm/katana/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тёмный осколок",
 		GENITIVE = "тёмного осколка",
 		DATIVE = "тёмному осколку",
@@ -430,9 +442,6 @@
 	user.drop_item_ground(src, force = TRUE, silent = TRUE)
 	insert(user)
 
-/obj/item/organ/internal/cyberimp/arm/katana/emp_act() //Organic, no emp stuff
-	return
-
 /obj/item/organ/internal/cyberimp/arm/katana/Retract()
 	var/obj/item/cursed_katana/katana = active_item
 	if(!katana || katana.shattered)
@@ -442,7 +451,7 @@
 		playsound(owner, 'sound/misc/demon_attack1.ogg', 50, TRUE)
 		owner.apply_damage(25, BRUTE, parent_organ_zone, TRUE)
 	katana.drew_blood = FALSE
-	katana.clean_blood()
+	katana.wash_tg(CLEAN_TYPE_BLOOD)
 	return ..()
 
 /obj/item/organ/internal/cyberimp/arm/katana/Extend()
@@ -483,7 +492,6 @@
 	icon_state = "cursed_katana"
 	force = 15
 	armour_penetration = 15
-	block_chance = 50
 	block_type = MELEE_ATTACKS
 	sharp = TRUE
 	w_class = WEIGHT_CLASS_HUGE
@@ -498,10 +506,10 @@
 		ATTACK_CUT = list(COMBO_STEPS = list(DISARM_SLASH, DISARM_SLASH, HARM_SLASH), COMBO_PROC = PROC_REF(cut)),
 		ATTACK_HEAL = list(COMBO_STEPS = list(HARM_SLASH, DISARM_SLASH, HARM_SLASH, DISARM_SLASH), COMBO_PROC = PROC_REF(heal)),
 		ATTACK_SHATTER = list(COMBO_STEPS = list(DISARM_SLASH, HARM_SLASH, DISARM_SLASH, HARM_SLASH), COMBO_PROC = PROC_REF(shatter)),
-		)
+	)
 
 /obj/item/cursed_katana/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "проклятая катана",
 		GENITIVE = "проклятой катаны",
 		DATIVE = "проклятой катане",
@@ -509,6 +517,9 @@
 		INSTRUMENTAL = "проклятой катаной",
 		PREPOSITIONAL = "проклятой катане",
 	)
+
+/obj/item/cursed_katana/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = NON_PROJECTILE_ATTACKS)
 
 /obj/item/cursed_katana/ComponentInitialize()
 	. = ..()

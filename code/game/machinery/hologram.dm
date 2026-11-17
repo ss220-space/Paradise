@@ -388,7 +388,7 @@ GLOBAL_LIST_EMPTY(holopads)
 	return FALSE
 
 /obj/machinery/hologram/holopad/proc/validate_user(mob/living/user)
-	if(QDELETED(user) || user.incapacitated() || !user.client)
+	if(QDELETED(user) || user.incapacitated || !user.client)
 		return FALSE
 
 	if(isAI(user))
@@ -545,6 +545,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	Impersonation = null
 	if(!QDELETED(HC))
 		HC.Disconnect(HC.calling_holopad)
+	HC = null
 	return ..()
 
 /obj/effect/overlay/holo_pad_hologram/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)

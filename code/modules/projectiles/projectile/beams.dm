@@ -10,14 +10,14 @@
 	eyeblur = 4 SECONDS
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/red_laser
 	reflectability = REFLECTABILITY_ENERGY
-	light_system = MOVABLE_LIGHT
+	light_system = OVERLAY_LIGHT
 	light_range = 2
-	light_color = COLOR_SOFT_RED
+	light_color = COLOR_RED_LIGHT
 	ricochets_max = 50	//Honk!
 	ricochet_chance = 80
 
 /obj/projectile/beam/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лазер",
 		GENITIVE = "лазера",
 		DATIVE = "лазеру",
@@ -45,7 +45,7 @@
 	hitsound = 'sound/weapons/resonator_blast.ogg'
 
 /obj/projectile/beam/laser/heavylaser/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мощный лазер",
 		GENITIVE = "мощного лазера",
 		DATIVE = "мощному лазеру",
@@ -60,7 +60,7 @@
 	stamina = 33
 
 /obj/projectile/beam/laser/slug/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лазерный импульс",
 		GENITIVE = "лазерного импульса",
 		DATIVE = "лазерному импульсу",
@@ -75,7 +75,7 @@
 	damage = 15
 
 /obj/projectile/beam/laser/shot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лазерная дробь",
 		GENITIVE = "лазерной дроби",
 		DATIVE = "лазерной дроби",
@@ -98,7 +98,7 @@
 	log_override = TRUE
 
 /obj/projectile/beam/practice/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "безвредный лазер",
 		GENITIVE = "безвредного лазера",
 		DATIVE = "безвредному лазеру",
@@ -113,7 +113,7 @@
 	damage = 5
 
 /obj/projectile/beam/scatter/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лазерная гранула",
 		GENITIVE = "лазерной гранулы",
 		DATIVE = "лазерной грануле",
@@ -130,6 +130,7 @@
 	tile_dropoff = 0.75
 	forcedodge = -1
 	range = 15
+	armour_penetration = 100
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/green_laser
 	light_color = LIGHT_COLOR_GREEN
 	tracer_type = /obj/effect/projectile/tracer/xray
@@ -137,7 +138,7 @@
 	impact_type = /obj/effect/projectile/impact/xray
 
 /obj/projectile/beam/xray/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "рентгеновский луч",
 		GENITIVE = "рентгеновского луча",
 		DATIVE = "рентгеновскому лучу",
@@ -149,7 +150,6 @@
 /obj/projectile/beam/disabler
 	name = "disabler beam"
 	icon_state = "omnilaser"
-	damage = 25
 	shockbull = TRUE
 	damage_type = STAMINA
 	flag = ENERGY
@@ -162,7 +162,7 @@
 	impact_type = /obj/effect/projectile/impact/disabler
 
 /obj/projectile/beam/disabler/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "дизейблер",
 		GENITIVE = "дизейблера",
 		DATIVE = "дизейблеру",
@@ -171,9 +171,13 @@
 		PREPOSITIONAL = "дизейблере",
 	)
 
+/obj/projectile/beam/disabler/scatter
+	name = "disabler pellet"
+	icon_state = "scatter_disabler"
+	damage = 5
+
 /obj/projectile/beam/specter/laser
 	name = "specter laser beam"
-	damage = 25
 
 /obj/projectile/beam/specter/disabler
 	name = "specter paralyzer beam"
@@ -202,7 +206,7 @@
 	impact_type = /obj/effect/projectile/impact/pulse
 
 /obj/projectile/beam/pulse/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "импульсный заряд",
 		GENITIVE = "импульсного заряда",
 		DATIVE = "импульсному заряду",
@@ -254,7 +258,7 @@
 	light_color = LIGHT_COLOR_GREEN
 
 /obj/projectile/beam/emitter/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "импульс излучателя",
 		GENITIVE = "импульса излучателя",
 		DATIVE = "импульсу излучателя",
@@ -284,8 +288,8 @@
 	// Add this to SM psi coefficient on hit for lasers
 	var/psi_change
 
-/obj/projectile/beam/emitter/singularity_pull()
-	return //don't want the emitters to miss
+/obj/projectile/beam/emitter/singularity_pull(atom/singularity, current_size)
+	return // don't want the emitters to miss
 
 /obj/projectile/beam/emitter/hitscan/bluelens
 	name = "electrodisruptive beam"
@@ -410,7 +414,7 @@
 	light_color = LIGHT_COLOR_DARK_BLUE
 
 /obj/projectile/beam/lasertag/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лазертаг",
 		GENITIVE = "лазертага",
 		DATIVE = "лазертагу",
@@ -465,7 +469,7 @@
 	light_color = LIGHT_COLOR_PINK
 
 /obj/projectile/beam/sniper/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "снайперский луч",
 		GENITIVE = "снайперского луча",
 		DATIVE = "снайперскому лучу",
@@ -486,7 +490,7 @@
 	light_color = LIGHT_COLOR_CYAN
 
 /obj/projectile/beam/podsniper/disabler/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "луч снайперского дизейблера",
 		GENITIVE = "луча снайперского дизейблера",
 		DATIVE = "лучу снайперского дизейблера",
@@ -502,7 +506,7 @@
 	hitsound = 'sound/weapons/resonator_blast.ogg'
 
 /obj/projectile/beam/podsniper/laser/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "снайперский лазер",
 		GENITIVE = "снайперского лазера",
 		DATIVE = "снайперскому лазеру",
@@ -517,7 +521,7 @@
 	immolate = 2
 
 /obj/projectile/beam/immolator/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "импульс иммолятора",
 		GENITIVE = "импульса иммолятора",
 		DATIVE = "импульсу иммолятора",
@@ -533,7 +537,7 @@
 	immolate = 3
 
 /obj/projectile/beam/immolator/strong/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мощный импульс иммолятора",
 		GENITIVE = "мощного импульса иммолятора",
 		DATIVE = "мощному импульсу иммолятора",
@@ -549,7 +553,7 @@
 	immolate = 1
 
 /obj/projectile/beam/immolator/weak/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лёгкий импульс иммолятора",
 		GENITIVE = "лёгкого импульса иммолятора",
 		DATIVE = "лёгкому импульсу иммолятора",
@@ -579,7 +583,7 @@
 	damage = 15
 
 /obj/projectile/beam/immolator/mech/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "импульс иммолятора меха",
 		GENITIVE = "импульса иммолятора меха",
 		DATIVE = "импульсу иммолятора меха",
@@ -604,7 +608,7 @@
 	light_color = LIGHT_COLOR_PURPLE
 
 /obj/projectile/beam/instakill/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "инстагиб лазер",
 		GENITIVE = "инстагиб лазера",
 		DATIVE = "инстагиб лазеру",
@@ -634,6 +638,7 @@
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/blue_laser
 	icon_state = "blue_laser"
 	light_color = LIGHT_COLOR_LIGHT_CYAN
+	damage = 20
 
 /obj/projectile/beam/dominator/slaughter
 	name = "execution slaughter beam"
@@ -646,7 +651,7 @@
 	hitsound_wall = 'sound/weapons/sear.ogg'
 
 /obj/projectile/beam/dominator/slaughter/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "луч казни",
 		GENITIVE = "луча казни",
 		DATIVE = "лучу казни",
@@ -658,7 +663,6 @@
 /obj/projectile/beam/dominator/paralyzer
 	name = "paralyzer beam"
 	icon_state = "omnilaser"
-	damage = 25
 	shockbull = TRUE
 	damage_type = STAMINA
 	flag = ENERGY
@@ -669,7 +673,7 @@
 	light_color = LIGHT_COLOR_LIGHT_CYAN
 
 /obj/projectile/beam/dominator/paralyzer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "дизейблер",
 		GENITIVE = "дизейблера",
 		DATIVE = "дизейблеру",
@@ -699,7 +703,7 @@
 	var/weaken_time = 0
 
 /obj/projectile/beam/anomaly/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "луч стабилизатора аномалий",
 		GENITIVE = "луча стабилизатора аномалий",
 		DATIVE = "лучу стабилизатора аномалий",
@@ -733,7 +737,7 @@
 	light_color = LIGHT_COLOR_BLUE
 
 /obj/projectile/beam/anomaly/stabilizer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "стабилизирующий луч",
 		GENITIVE = "стабилизирующего луча",
 		DATIVE = "стабилизирующему лучу",
@@ -749,7 +753,7 @@
 	light_color = COLOR_SOFT_RED
 
 /obj/projectile/beam/anomaly/destabilizer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "дестабилизирующий луч",
 		GENITIVE = "дестабилизирующего луча",
 		DATIVE = "дестабилизирующему лучу",
@@ -764,7 +768,7 @@
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/orange_laser
 
 /obj/projectile/beam/laser/light/rat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лазер часовой энергии",
 		GENITIVE = "лазера часовой энергии",
 		DATIVE = "лазеру часовой энергии",
@@ -810,3 +814,140 @@
 	hitsound = 'sound/weapons/parry.ogg'
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/green_particles
 	light_color = LIGHT_COLOR_GREEN
+
+/**
+ * This projectile deals burn damage to silicons and
+ * applies a stamina regeneration block on hit.
+ */
+/obj/projectile/beam/disabler/swarmer
+	name = "swarmer laser"
+	icon_state = "default_swarmer"
+	/// For how long this disables stamina regeneration on hit
+	var/staminaregen_block_duration = 1 SECONDS
+
+/**
+ * Deals burn damage instead of stamina if the target is not human.
+ * Applies stamina regenerate block on hit.
+ */
+/obj/projectile/beam/disabler/swarmer/on_hit(atom/target, blocked, hit_zone)
+	if(isswarmer(target))
+		return FALSE
+
+	if(!isliving(target))
+		return ..()
+
+	if(!ishuman(target))
+		var/mob/living/difficult_target = target
+		return difficult_target.apply_damage(damage, BURN, hit_zone, blocked)
+
+	var/mob/living/carbon/human/human_target = target
+	human_target.apply_status_effect(STATUS_EFFECT_STAMINAREGEN_BLOCK, staminaregen_block_duration)
+	return ..()
+
+/// Used in small swarmer turrets, is shooted three times
+/obj/projectile/beam/disabler/swarmer/weak_turret
+	name = "weak turret laser"
+	damage = 10
+
+/// Used in big swarmer turrets
+/obj/projectile/beam/disabler/swarmer/strong_turret
+	name = "strong turret laser"
+	damage = 45
+	armour_penetration = 30
+	forcedodge = 2
+
+/// Used in mega-swarmer minigun
+/obj/projectile/beam/disabler/swarmer/minigun
+	damage = 15
+
+/// Basic projectile
+/obj/projectile/beam/disabler/swarmer/generalist
+	damage = 20
+
+/// Used in double shots
+/obj/projectile/beam/disabler/swarmer/double
+	name = "double swarmer laser"
+	icon_state = "double_shot_swarmer"
+	damage = 22
+
+/// Applies knockdown on hit
+/obj/projectile/beam/disabler/swarmer/empowered
+	name = "strong swarmer laser"
+	icon_state = "charged_shot_swarmer"
+	damage = 50
+	knockdown = 1 SECONDS
+
+/// How much of current charge is drained for energy guns.
+#define ENERGYGUN_DRAIN_PERCENTAGE 0.25
+/// How much of current charge is drained for ion carbines.
+#define ION_ENERGYGUN_DRAIN_PERCENTAGE 0.5
+
+/// Resets sybils, switches modes, unloads guns
+/obj/projectile/beam/disabler/swarmer/sabotage
+	name = "sabotage swarmer laser"
+	icon_state = "sabotage_shot_swarmer"
+	damage = 22
+
+/**
+ * If target has a projectile gun, it either unloads the magazine,
+ * or empties it fully.
+ *
+ * If it has an ion ammo type,
+ */
+/obj/projectile/beam/disabler/swarmer/sabotage/on_hit(atom/target, blocked, hit_zone)
+	. = ..()
+	if(!isliving(target) || !.)
+		return
+
+	var/mob/living/target_mob = target
+	var/obj/item/gun/gun = target_mob.is_type_in_hands(/obj/item/gun)
+	if(!gun)
+		return
+
+	if(is_projectilegun(gun))
+		handle_projectilegun(gun, target_mob)
+	else if(is_energygun(gun))
+		handle_energygun(gun)
+
+/**
+ * Proc used to handle energy gun sabotaging.
+ *
+ * Resets shooting mode to disabler, resets sibyls,
+ * and discharges the battery.
+ */
+/obj/projectile/beam/disabler/swarmer/sabotage/proc/handle_energygun(obj/item/gun/energy/gun)
+	gun.select_fire()
+
+	var/obj/item/gun_module/sibyl/sibyl_mod = gun.sibyl_mod
+	sibyl_mod?.lock()
+
+	var/obj/item/stock_parts/cell/cell = gun.get_cell()
+	if(!cell)
+		return
+
+	var/cell_discharge_percentage = ENERGYGUN_DRAIN_PERCENTAGE
+	if(is_path_in_list(/obj/item/ammo_casing/energy/ion, gun.ammo_type))
+		cell_discharge_percentage = ION_ENERGYGUN_DRAIN_PERCENTAGE
+
+	cell.use(round(cell.maxcharge * cell_discharge_percentage))
+	gun.update_icon()
+
+/**
+ * Proc used to handle projectile gun sabotaging.
+ *
+ * If the gun has an internal magazine, it unloads the magazine fully.
+ * Otherwise, unload the magazine instead.
+ */
+/obj/projectile/beam/disabler/swarmer/sabotage/proc/handle_projectilegun(obj/item/gun/projectile/gun, mob/living/target)
+	var/obj/item/ammo_box/magazine/magazine = gun.magazine
+	if(!magazine)
+		return
+
+	if(!istype(magazine, /obj/item/ammo_box/magazine/internal))
+		gun.unload_act(target)
+		return
+
+	magazine.empty_magazine() // If the magazine is built in, empty it instead
+
+#undef ENERGYGUN_DRAIN_PERCENTAGE
+#undef ION_ENERGYGUN_DRAIN_PERCENTAGE

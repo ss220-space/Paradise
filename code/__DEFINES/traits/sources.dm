@@ -9,6 +9,7 @@
 #define CULT_TRAIT "cult"
 #define CLOCK_TRAIT "clockwork_cult"
 #define DEVIL_TRAIT "devil"
+#define ZOMBIE_TRAIT "zombie"
 #define INNATE_TRAIT "innate"
 #define EAR_DAMAGE "ear_damage"
 #define EYE_DAMAGE "eye_damage"
@@ -35,6 +36,7 @@
 
 #define CMAGGED "clown_emag"
 
+#define NO_HITSCAN_TURRET_TRAIT "no-hitscan-in-turret"
 #define ABSTRACT_ITEM_TRAIT "abstract-item"
 #define ABDUCTOR_VEST_TRAIT "abductor-vest"
 #define CYBORG_ITEM_TRAIT "cyborg-item"
@@ -183,5 +185,36 @@
 
 #define BUTTON_TRAIT "button"
 
+#define STATION_TRAIT "station-trait"
+
 /// Trait given by echolocation component.
 #define ECHOLOCATION_TRAIT "echolocation"
+
+#define NO_EARS "no_ears"
+/// Traits related to guns
+#define GUN_TRAIT "gun"
+
+/// Trait from mob/living/update_offsets()
+#define UPDATE_OFFSET_TRAIT "update_offset"
+
+/// From grabbing someone
+#define GRABBING_TRAIT "grabbing"
+
+/// A trait gained by leaning against a wall
+#define LEANING_TRAIT "leaning"
+
+#define GIVE_TRAIT "give"
+/// Trait from mob/living/update_transform()
+#define UPDATE_TRANSFORM_TRAIT "update_transform"
+
+/// Trait acquired from being painted a certain color
+#define ATOM_COLOR_TRAIT "atom_color"
+
+/// Trait associated with deathmatch
+#define DEATHMATCH_TRAIT "deathmatch"
+
+/// From the item_scaling element
+#define ITEM_SCALING_TRAIT "item_scaling"
+
+/// Trait granted by lipstick
+#define LIPSTICK_TRAIT "lipstick_trait"

@@ -34,6 +34,7 @@
 	has_special_eating_effects = TRUE
 
 /obj/item/reagent_containers/food/pill/random_drugs/Initialize(mapload)
+	. = ..()
 	icon_state = "pill" + pick("2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20")
 
 	name = "[pick_list(CHEMISTRY_TOOLS_FILE, "CYBERPUNK_drug_prefixes")] [pick_list(CHEMISTRY_TOOLS_FILE, "CYBERPUNK_drug_suffixes")]"
@@ -43,12 +44,14 @@
 
 	while(primaries > 0)
 		primaries--
-		reagents.add_reagent(pick_list(CHEMISTRY_TOOLS_FILE, "CYBERPUNK_drug_primaries"), 6)
+		var/p_drug_id = pick_list(CHEMISTRY_TOOLS_FILE, "CYBERPUNK_drug_primaries")
+		var/datum/reagent/p_drug = find_chemical_reagent_by_id(p_drug_id)
+		reagents.add_reagent(p_drug.type, 6)
 	while(adulterants > 0)
 		adulterants--
-		reagents.add_reagent(pick_list(CHEMISTRY_TOOLS_FILE, "CYBERPUNK_drug_adulterants"), 3)
-
-	. = ..()
+		var/a_drug_id = pick_list(CHEMISTRY_TOOLS_FILE, "CYBERPUNK_drug_adulterants")
+		var/datum/reagent/a_drug = find_chemical_reagent_by_id(a_drug_id)
+		reagents.add_reagent(a_drug.type, 3)
 
 /obj/item/reagent_containers/food/pill/random_drugs/on_mob_eating_effect(mob/drug_addict)
 	drug_addict.client.give_award(/datum/award/score/maintenance_pills, drug_addict) //Progresses score by one

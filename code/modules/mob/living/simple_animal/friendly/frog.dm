@@ -45,6 +45,7 @@
 		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
+	add_traits(list(TRAIT_NODROWN, TRAIT_SWIMMER), INNATE_TRAIT)
 
 /mob/living/simple_animal/frog/ComponentInitialize()
 	AddComponent( \
@@ -76,7 +77,7 @@
 	icon_dead = "rare_frog_dead"
 	icon_resting = "rare_frog"
 	var/toxin_per_touch = 2.5
-	var/toxin_type = "toxin"
+	var/toxin_type = /datum/reagent/toxin
 	gold_core_spawnable = HOSTILE_SPAWN
 	holder_type = /obj/item/holder/frog/toxic
 

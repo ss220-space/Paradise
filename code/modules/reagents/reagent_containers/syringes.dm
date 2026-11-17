@@ -8,6 +8,7 @@
 	item_state = "syringe_0"
 	icon_state = "0"
 	belt_icon = "syringe"
+	fill_icon_state = "syringe"
 	possible_transfer_amounts = list(5, 10, 15)
 	volume = 15
 	sharp = TRUE
@@ -15,6 +16,7 @@
 	materials = list(MAT_METAL=10, MAT_GLASS=20)
 	container_type = TRANSPARENT
 	custom_price = PAYCHECK_MIN * 0.2
+	fill_icon_thresholds = list(1, 5, 10 ,15)
 	var/busy = FALSE
 	var/mode = SYRINGE_DRAW
 	var/projectile_type = /obj/projectile/bullet/dart/syringe
@@ -24,7 +26,7 @@
 	var/ignores_pierceimmune = FALSE
 
 /obj/item/reagent_containers/syringe/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц",
 		GENITIVE = "шприца",
 		DATIVE = "шприцу",
@@ -37,9 +39,6 @@
 	if(list_reagents) //syringe starts in inject mode if its already got something inside
 		mode = SYRINGE_INJECT
 	. = ..()
-
-/obj/item/reagent_containers/syringe/on_reagent_change()
-	update_icon()
 
 /obj/item/reagent_containers/syringe/equipped(mob/user, slot, initial = FALSE)
 	. = ..()
@@ -110,7 +109,7 @@
 
 				var/trans = target.reagents.trans_to(src, amount_per_transfer_from_this) // transfer from, transfer to - who cares?
 
-				to_chat(user, span_notice("Вы заполняете [declent_ru(ACCUSATIVE)] <b>[trans]</b> единиц[declension_ru(trans, "ей", "ами", "ами")] вещества. Теперь он содержит <b>[reagents.total_volume]</b> единиц[DECL_SEC_MIN(reagents.total_volume)] вещества."))
+				to_chat(user, span_notice("Вы заполняете [declent_ru(ACCUSATIVE)] <b>[trans]</b> единиц[DECL_YEJ_AMI_AMI(trans)] вещества. Теперь он содержит <b>[reagents.total_volume]</b> единиц[DECL_U_Y_0(reagents.total_volume)] вещества."))
 			if(reagents.holder_full())
 				mode = !mode
 				update_icon()
@@ -149,7 +148,7 @@
 			reagents.reaction(L, REAGENT_INGEST, fraction)
 			reagents.trans_to(target, amount_per_transfer_from_this)
 			after_transfer(target)
-			to_chat(user, span_notice("Вы вкололи <b>[amount_per_transfer_from_this]</b> единиц[DECL_SEC_MIN(amount_per_transfer_from_this)] вещества с помощью [declent_ru(GENITIVE)]. В нём остаётся <b>[reagents.total_volume]</b> единиц[declension_ru(reagents.total_volume, "а", "ы", "")] вещества."))
+			to_chat(user, span_notice("Вы вкололи <b>[amount_per_transfer_from_this]</b> единиц[DECL_U_Y_0(amount_per_transfer_from_this)] вещества с помощью [declent_ru(GENITIVE)]. В нём остаётся <b>[reagents.total_volume]</b> единиц[DECL_A_Y_0(reagents.total_volume)] вещества."))
 			if(istype(target, /obj/item/reagent_containers/food))
 				var/obj/item/reagent_containers/food/F = target
 				F.log_eating = TRUE
@@ -172,12 +171,6 @@
 
 /obj/item/reagent_containers/syringe/update_overlays()
 	. = ..()
-	var/rounded_vol
-	if(reagents?.total_volume)
-		rounded_vol = clamp(round((reagents.total_volume / volume * 15), 5), 1, 15)
-		var/mutable_appearance/filling_overlay = mutable_appearance('icons/obj/reagentfillings.dmi', "syringe[rounded_vol]")
-		filling_overlay.color = get_color_matrix_from_reagents(reagents.reagent_list)
-		. += filling_overlay
 	if(ismob(loc) || istype(loc, /obj/item/gripper))
 		var/injoverlay
 		switch(mode)
@@ -191,10 +184,10 @@
 /obj/item/reagent_containers/syringe/antiviral
 	name = "Syringe (spaceacillin)"
 	desc = "Щприц с антибиотическим средством."
-	list_reagents = list("spaceacillin" = 15)
+	list_reagents = list(/datum/reagent/medicine/spaceacillin = 15)
 
 /obj/item/reagent_containers/syringe/antiviral/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Космоциллин)",
 		GENITIVE = "шприца (Космоциллин)",
 		DATIVE = "шприцу (Космоциллин)",
@@ -206,10 +199,10 @@
 /obj/item/reagent_containers/syringe/charcoal
 	name = "Syringe (charcoal)"
 	desc = "Шприц со средством против отравлений."
-	list_reagents = list("charcoal" = 15)
+	list_reagents = list(/datum/reagent/medicine/charcoal = 15)
 
 /obj/item/reagent_containers/syringe/charcoal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Активированный уголь)",
 		GENITIVE = "шприца (Активированный уголь)",
 		DATIVE = "шприцу (Активированный уголь)",
@@ -218,13 +211,16 @@
 		PREPOSITIONAL = "шприце (Активированный уголь)",
 	)
 
+/obj/item/reagent_containers/syringe/charcoal/ussp
+	list_reagents = list(/datum/reagent/medicine/charcoal = 13, /datum/reagent/salmonella = 2)
+
 /obj/item/reagent_containers/syringe/epinephrine
 	name = "Syringe (Epinephrine)"
 	desc = "Шприц со средством для стабилизации критических пациентов."
-	list_reagents = list("epinephrine" = 15)
+	list_reagents = list(/datum/reagent/medicine/epinephrine = 15)
 
 /obj/item/reagent_containers/syringe/epinephrine/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Эпинефрин)",
 		GENITIVE = "шприца (Эпинефрин)",
 		DATIVE = "шприцу (Эпинефрин)",
@@ -236,10 +232,10 @@
 /obj/item/reagent_containers/syringe/insulin
 	name = "Syringe (insulin)"
 	desc = "Шприц со средством для борьбы с диабетической комой."
-	list_reagents = list("insulin" = 15)
+	list_reagents = list(/datum/reagent/medicine/insulin = 15)
 
 /obj/item/reagent_containers/syringe/insulin/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Инсулин)",
 		GENITIVE = "шприца (Инсулин)",
 		DATIVE = "шприцу (Инсулин)",
@@ -251,10 +247,10 @@
 /obj/item/reagent_containers/syringe/calomel
 	name = "Syringe (calomel)"
 	desc = "Шприц со средством для выведения веществ из кровотока."
-	list_reagents = list("calomel" = 15)
+	list_reagents = list(/datum/reagent/medicine/calomel = 15)
 
 /obj/item/reagent_containers/syringe/calomel/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Каломель)",
 		GENITIVE = "шприца (Каломель)",
 		DATIVE = "шприцу (Каломель)",
@@ -266,10 +262,10 @@
 /obj/item/reagent_containers/syringe/heparin
 	name = "Syringe (heparin)"
 	desc = "Шприц с антикоагулянтом."
-	list_reagents = list("heparin" = 15)
+	list_reagents = list(/datum/reagent/heparin = 15)
 
 /obj/item/reagent_containers/syringe/heparin/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Гепарин)",
 		GENITIVE = "шприца (Гепарин)",
 		DATIVE = "шприцу (Гепарин)",
@@ -281,10 +277,10 @@
 /obj/item/reagent_containers/syringe/bioterror
 	name = "bioterror syringe"
 	desc = "Щприц с несколькими нервно-паралитическими ядами."
-	list_reagents = list("neurotoxin" = 5, "capulettium_plus" = 5, "sodium_thiopental" = 5)
+	list_reagents = list(/datum/reagent/consumable/ethanol/neurotoxin = 5, /datum/reagent/capulettium_plus = 5, /datum/reagent/sodium_thiopental = 5)
 
 /obj/item/reagent_containers/syringe/bioterror/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Нейротоксины)",
 		GENITIVE = "шприца (Нейротоксины)",
 		DATIVE = "шприцу (Нейротоксины)",
@@ -298,10 +294,10 @@
 	desc = "Странный шприц, измазанный в зелёной жиже."
 	amount_per_transfer_from_this = 1
 	volume = 1
-	list_reagents = list("gluttonytoxin" = 1)
+	list_reagents = list(/datum/reagent/gluttonytoxin = 1)
 
 /obj/item/reagent_containers/syringe/gluttony/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Благословение Чревоугодия)",
 		GENITIVE = "шприца (Благословение Чревоугодия)",
 		DATIVE = "шприцу (Благословение Чревоугодия)",
@@ -313,10 +309,10 @@
 /obj/item/reagent_containers/syringe/capulettium_plus
 	name = "capulettium plus syringe"
 	desc = "Шприц со средством для имитации смерти."
-	list_reagents = list("capulettium_plus" = 15)
+	list_reagents = list(/datum/reagent/capulettium_plus = 15)
 
 /obj/item/reagent_containers/syringe/capulettium_plus/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Капулеттий+)",
 		GENITIVE = "шприца (Капулеттий+)",
 		DATIVE = "шприцу (Капулеттий+)",
@@ -328,10 +324,10 @@
 /obj/item/reagent_containers/syringe/sarin
 	name = "sarin syringe"
 	desc = "Щприц со смертельно опасным нервно-паралитическим ядом."
-	list_reagents = list("sarin" = 15)
+	list_reagents = list(/datum/reagent/sarin = 15)
 
 /obj/item/reagent_containers/syringe/sarin/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Зарин)",
 		GENITIVE = "шприца (Зарин)",
 		DATIVE = "шприцу (Зарин)",
@@ -343,10 +339,10 @@
 /obj/item/reagent_containers/syringe/pancuronium
 	name = "pancuronium syringe"
 	desc = "Шприц с парализующим веществом."
-	list_reagents = list("pancuronium" = 15)
+	list_reagents = list(/datum/reagent/pancuronium = 15)
 
 /obj/item/reagent_containers/syringe/pancuronium/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Панкуроний+)",
 		GENITIVE = "шприца (Панкуроний+)",
 		DATIVE = "шприцу (Панкуроний+)",
@@ -360,10 +356,10 @@
 	desc = "Шприц, используемый для смертельных инъекций. Вмещает в себя вплоть до <b>50</b> единиц вещества."
 	amount_per_transfer_from_this = 50
 	volume = 50
-	list_reagents = list("toxin" = 15, "pancuronium" = 10, "cyanide" = 5, "facid" = 10, "fluorine" = 10)
+	list_reagents = list(/datum/reagent/toxin = 15, /datum/reagent/pancuronium = 10, /datum/reagent/cyanide = 5, /datum/reagent/acid/facid = 10, /datum/reagent/fluorine = 10)
 
 /obj/item/reagent_containers/syringe/lethal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Смертельная инъекция)",
 		GENITIVE = "шприца (Смертельная инъекция)",
 		DATIVE = "шприцу (Смертельная инъекция)",
@@ -375,10 +371,10 @@
 /obj/item/reagent_containers/syringe/steroids
 	name = "Syringe (Стероиды)"
 	desc = "Шприц с опасным для здоровья веществом, которое способствует быстрому увеличению мышечной массы."
-	list_reagents = list("steroids" = 15)
+	list_reagents = list(/datum/reagent/status_effect/steroids = 15)
 
 /obj/item/reagent_containers/syringe/steroids/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шприц (Стероиды)",
 		GENITIVE = "шприца (Стероиды)",
 		DATIVE = "шприцу (Стероиды)",

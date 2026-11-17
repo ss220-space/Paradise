@@ -36,7 +36,7 @@
 	spider_intro_text = "Будучи Дроном Ужаса, ваша задача — постройка и защита гнезда. Плетите паутину, используйте свои замедляющие плевки и замораживающие укусы для защиты яиц и гнезда. Помните, вы не регенерируете и двигаетесь медленно вне паутины!."
 
 /mob/living/simple_animal/hostile/poison/terror_spider/builder/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Дрон Ужаса",
 		GENITIVE = "Дрона Ужаса",
 		DATIVE = "Дрону Ужаса",
@@ -54,14 +54,14 @@
 	L.Slowed(4 SECONDS)
 	if(!poisonable)
 		return TRUE
-	if(L.reagents.has_reagent("frostoil", 100))
+	if(L.reagents.has_reagent(/datum/reagent/consumable/frostoil, 100))
 		return TRUE
 	var/inject_target = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD)
 	if(HAS_TRAIT(L, TRAIT_INCAPACITATED) || L.can_inject(null, FALSE, inject_target, FALSE))
-		L.reagents.add_reagent("frostoil", 20)
+		L.reagents.add_reagent(/datum/reagent/consumable/frostoil, 20)
 		visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вонзает свои длинные клыки глубоко в [inject_target] [target.declent_ru(ACCUSATIVE)]!"))
 	else
-		L.reagents.add_reagent("frostoil", 10)
+		L.reagents.add_reagent(/datum/reagent/consumable/frostoil, 10)
 		visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] вонзает свои длинные клыки глубоко в [inject_target] [target.declent_ru(ACCUSATIVE)]!"))
 	return TRUE
 
@@ -83,7 +83,7 @@
 	desc = "Очень толстая паутина."
 
 /obj/structure/spider/terrorweb/queen/builder/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "паутина Дрона Ужаса",
 		GENITIVE = "паутиы Дрона Ужаса",
 		DATIVE = "паутине Дрона Ужаса",

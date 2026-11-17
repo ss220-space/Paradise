@@ -19,7 +19,7 @@
 		 * Someday, someone will definitely clean it up to the end.
 		 */
 		//if(mapload)
-		//	stack_trace("[name] spawned in a bad turf ([loc]) at [AREACOORD(src)] in [get_area(src)]. Please remove it or allow it to pass never_should_have_come_here if it's intended.")
+		//	stack_trace("[name] spawned in a bad turf ([loc]) at [AREACOORD(src)] in [get_area(src)]. Please remove it or allow it to pass `never_should_have_come_here` if it's intended.")
 		return INITIALIZE_HINT_QDEL
 
 	var/static/list/loc_connections = list(
@@ -42,9 +42,9 @@
 
 /// Checks if we are allowed to be in `here_turf`, and returns that result. Subtypes should override this when necessary.
 /obj/effect/decal/proc/never_should_have_come_here(turf/here_turf)
-	return iswallturf(here_turf) || ismineralturf(here_turf) || (isgroundlessturf(here_turf) && !GET_TURF_BELOW(here_turf))
+	return isclosedturf(here_turf) || (isgroundlessturf(here_turf) && !GET_TURF_BELOW(here_turf))
 
-/obj/effect/decal/proc/on_decal_move(turf/changed, path, list/new_baseturfs, flags, list/post_change_callbacks)
+/obj/effect/decal/proc/on_decal_move(turf/changed, path, list/post_change_callbacks)
 	SIGNAL_HANDLER
 	post_change_callbacks += CALLBACK(src, PROC_REF(sanity_check_self))
 
@@ -53,7 +53,7 @@
 		qdel(src)
 
 /obj/effect/decal/attackby(obj/item/item, mob/user, params)
-	if(!isglassreagentcontainer(item) && !istype(item, /obj/item/reagent_containers/food/drinks))
+	if(!iscup(item) && !istype(item, /obj/item/reagent_containers/cup/glass))
 		return ATTACK_CHAIN_PROCEED
 
 	add_fingerprint(user)
@@ -118,7 +118,13 @@
 
 /obj/effect/turf_decal/Destroy(force)
 	SHOULD_CALL_PARENT(FALSE)
-
+//#ifdef UNIT_TESTS
+// If we don't do this, turf decals will end up stacking up on a tile, and break the overlay limit
+// I hate it too bestie
+	//if(GLOB.running_create_and_destroy)
+	//	var/turf/T = loc
+	//	T.RemoveElement(/datum/element/decal, icon, icon_state, dir, null, layer, alpha, color, FALSE, null)
+//#endif
 	// Intentionally used over moveToNullspace(), which calls doMove(), which fires
 	// off an enormous amount of procs, signals, etc, that this temporary effect object
 	// never needs or affects.

@@ -18,31 +18,19 @@
 /obj/machinery/power/smes{
 	charge = 5e+006
 	},
-/obj/structure/cable{
-	icon_state = "0-2";
-	pixel_y = 1;
-	d2 = 2
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "af" = (
 /obj/machinery/power/terminal{
 	dir = 8
 	},
-/obj/structure/cable{
-	icon_state = "0-2";
-	pixel_y = 1;
-	d2 = 2
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "ag" = (
 /obj/machinery/power/apc/noalarm/directional/north,
-/obj/structure/cable{
-	icon_state = "0-2";
-	pixel_y = 1;
-	d2 = 2
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "ah" = (
@@ -64,27 +52,7 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "ak" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/example)
-"al" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/example)
-"am" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "an" = (
@@ -94,23 +62,13 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "ao" = (
-/obj/structure/cable{
-	icon_state = "0-2";
-	pixel_y = 1;
-	d2 = 2
-	},
+/obj/structure/cable,
 /obj/machinery/gateway/centeraway,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "ap" = (
 /obj/machinery/gateway{
 	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/example)
-"aq" = (
-/obj/structure/cable{
-	icon_state = "1-2"
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
@@ -127,54 +85,30 @@
 /area/awaymission/example)
 "at" = (
 /obj/machinery/gateway,
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "au" = (
 /obj/machinery/gateway{
 	dir = 6
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "av" = (
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/awaymission/example)
 "aw" = (
 /turf/simulated/floor/plating,
 /area/awaymission/example)
-"ax" = (
-/obj/structure/cable{
-	icon_state = "0-4";
-	d2 = 4
-	},
-/turf/simulated/floor/plating,
-/area/awaymission/example)
 "ay" = (
 /obj/machinery/light/small,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/awaymission/example)
-"az" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/plasteel,
-/area/awaymission/example)
 "aA" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/blood/oil,
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
@@ -259,8 +193,8 @@
 /area/awaymission/example)
 "aQ" = (
 /turf/simulated/floor/plasteel{
-	icon_state = "yellowfull";
-	dir = 8
+	dir = 8;
+	icon_state = "yellowfull"
 	},
 /area/awaymission/example)
 "aR" = (
@@ -375,7 +309,7 @@
 /area/awaymission/example)
 "bf" = (
 /obj/structure/table,
-/obj/item/reagent_containers/glass/beaker,
+/obj/item/reagent_containers/cup/beaker,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -442,8 +376,8 @@
 /area/awaymission/example)
 "bo" = (
 /turf/simulated/floor/plasteel{
-	icon_state = "stage_stairs";
-	dir = 8
+	dir = 8;
+	icon_state = "stage_stairs"
 	},
 /area/awaymission/example)
 "bp" = (
@@ -477,9 +411,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/example)
 "bs" = (
-/obj/structure/toilet{
-	pixel_y = 12
-	},
+/obj/structure/toilet/directional/north,
 /obj/machinery/light/small{
 	dir = 4
 	},
@@ -551,11 +483,7 @@
 	},
 /area/awaymission/example)
 "bC" = (
-/obj/structure/sink{
-	dir = 8;
-	pixel_x = -12;
-	pixel_y = 2
-	},
+/obj/structure/sink/directional/west,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -590,7 +518,7 @@
 /area/awaymission/example)
 "bH" = (
 /obj/structure/table,
-/obj/item/reagent_containers/food/drinks/cans/sodawater,
+/obj/item/reagent_containers/cup/soda_cans/sodawater,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -634,7 +562,7 @@
 /area/awaymission/example)
 "bM" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/food/drinks/bottle/wine,
+/obj/item/reagent_containers/cup/glass/bottle/wine,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -4149,7 +4077,7 @@ aa
 aa
 aa
 ab
-ax
+av
 ab
 aa
 aa
@@ -4281,7 +4209,7 @@ aa
 aa
 aa
 ab
-az
+ak
 ab
 aa
 aa
@@ -4347,7 +4275,7 @@ ab
 ab
 ab
 ab
-az
+ak
 ab
 ab
 aa
@@ -4412,7 +4340,7 @@ aa
 ab
 ae
 ak
-aq
+ak
 aA
 aD
 ab
@@ -4477,7 +4405,7 @@ aa
 aa
 ab
 af
-al
+ak
 ar
 ac
 aE
@@ -4543,7 +4471,7 @@ aa
 aa
 ab
 ag
-am
+ak
 ab
 ab
 ab

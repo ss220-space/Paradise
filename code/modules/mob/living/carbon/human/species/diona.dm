@@ -1,6 +1,7 @@
 /datum/species/diona
 	name = SPECIES_DIONA
 	name_plural = "Dionaea"
+	ru_genitive = "дионы"
 	icobase = 'icons/mob/human_races/r_diona.dmi'
 	deform = 'icons/mob/human_races/r_def_plant.dmi'
 	language = LANGUAGE_DIONA
@@ -40,7 +41,7 @@
 	skinned_type = /obj/item/stack/sheet/wood
 
 	blood_species = "Diona"
-	blood_color = "#004400"
+	blood_color = BLOOD_COLOR_DIONA
 	flesh_color = "#907E4A"
 	butt_sprite = "diona"
 
@@ -88,6 +89,12 @@
 		JOB_MIN_AGE_COMMAND = 26,
 	)
 
+	max_select_skills = list(
+		/datum/skill/general/mech_drive = 0,
+		/datum/skill/service/botany = 5,
+		/datum/skill/research/robotics = 0,
+	)
+
 /datum/species/diona/can_understand(mob/other)
 	if(isnymph(other))
 		return TRUE
@@ -97,28 +104,26 @@
 /datum/species/diona/on_species_gain(mob/living/carbon/human/H)
 	. = ..()
 	H.gender = NEUTER
-	add_verb(H, /mob/living/carbon/human/proc/emote_creak)
 
 /datum/species/diona/on_species_loss(mob/living/carbon/human/H)
 	. = ..()
-	remove_verb(H, /mob/living/carbon/human/proc/emote_creak)
 	H.clear_alert("nolight")
 
 /datum/species/diona/handle_reagents(mob/living/carbon/human/H, datum/reagent/R)
 
-	switch(R.id)
+	switch(R.type)
 
-		if("glyphosate", "atrazine")
+		if(/datum/reagent/glyphosate, /datum/reagent/glyphosate/atrazine)
 			H.adjustToxLoss(3) //Deal additional damage
 			return TRUE
-		if("iron")
-			H.reagents.remove_reagent(R.id, R.metabolization_rate * H.metabolism_efficiency * H.digestion_ratio)
+		if(/datum/reagent/iron)
+			H.reagents.remove_reagent(R.type, R.metabolization_rate * H.metabolism_efficiency * H.digestion_ratio)
 			return FALSE
-		if("salglu_solution")
+		if(/datum/reagent/medicine/salglu_solution)
 			if(prob(33))
 				H.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
 				H.adjustFireLoss(-1, affect_robotic = FALSE)
-			H.reagents.remove_reagent(R.id, R.metabolization_rate * H.metabolism_efficiency * H.digestion_ratio)
+			H.reagents.remove_reagent(R.type, R.metabolization_rate * H.metabolism_efficiency * H.digestion_ratio)
 			return FALSE
 
 	return ..()

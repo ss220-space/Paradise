@@ -1,24 +1,48 @@
-import { flow } from 'common/fp';
-import { filter, sortBy } from 'common/collections';
-import { useBackend, useSharedState } from '../backend';
-import { useState } from 'react';
+import { declension_ru } from 'common/l10n';
+import { sortBy } from 'es-toolkit';
+import { useMemo, useState } from 'react';
 import {
-  Button,
-  LabeledList,
   Box,
-  Section,
+  Button,
+  DmIcon,
   Dropdown,
+  Icon,
   Input,
-  Table,
+  LabeledList,
   Modal,
+  Section,
   Stack,
-} from '../components';
+  Table,
+} from 'tgui-core/components';
+import { flow } from 'tgui-core/fp';
+import { capitalize, createSearch } from 'tgui-core/string';
+import { useBackend, useSharedState } from '../backend';
 import { Window } from '../layouts';
-import { createSearch, declension_ru } from 'common/string';
+
+export type CargoPackContent = {
+  name: string;
+  name_en?: string | null;
+  icon?: string | null;
+  icon_state?: string | null;
+};
+
+type CargoSupplyPack = SupplyPack & {
+  contents: CargoPackContent[];
+  cost: number;
+  creditsCost: number;
+  ref: string;
+  has_sale: boolean;
+  is_enough_techs: boolean;
+};
+
+type CargoCatalogueData = {
+  categories: Category[];
+  supply_packs: CargoSupplyPack[];
+};
 
 export const CargoConsole = (_props: unknown) => {
-  const [contentsModal, setContentsModal] = useState<string[]>(null);
-  const [contentsModalTitle, setContentsModalTitle] = useState<string>(null);
+  const [contentsModal, setContentsModal] = useState<CargoPackContent[]>([]);
+  const [contentsModalTitle, setContentsModalTitle] = useState<string>('');
 
   return (
     <Window width={1000} height={800} theme="cargo">
@@ -42,14 +66,14 @@ export const CargoConsole = (_props: unknown) => {
   );
 };
 
-export type ContentsModalProps = {
-  contentsModal: string[];
-  setContentsModal: React.Dispatch<React.SetStateAction<string[]>>;
+export type ContentsModalProps<T = string> = {
+  contentsModal: T[];
+  setContentsModal: React.Dispatch<React.SetStateAction<T[]>>;
   contentsModalTitle: string;
   setContentsModalTitle: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const ContentsModal = (properties: ContentsModalProps) => {
+const ContentsModal = (properties: ContentsModalProps<CargoPackContent>) => {
   const {
     contentsModal,
     setContentsModal,
@@ -57,33 +81,104 @@ const ContentsModal = (properties: ContentsModalProps) => {
     setContentsModalTitle,
   } = properties;
 
-  if (contentsModal !== null && contentsModalTitle !== null) {
+  const groupedContents = useMemo(() => {
+    const grouped = new Map<
+      string,
+      { content: CargoPackContent; count: number }
+    >();
+
+    for (const content of contentsModal) {
+      const key = `${content.icon}|${content.icon_state}|${content.name}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        grouped.set(key, { content, count: 1 });
+      }
+    }
+
+    return sortBy(
+      [...grouped.values()],
+      [(entry) => entry.content.name.toLowerCase()],
+    );
+  }, [contentsModal]);
+
+  const totalItems = contentsModal.length;
+
+  if (contentsModal.length && contentsModalTitle !== '') {
     return (
       <Modal
         maxWidth="75%"
-        width={window.innerWidth + 'px'}
-        maxHeight={window.innerHeight * 0.75 + 'px'}
+        width={`${window.innerWidth}px`}
+        maxHeight={`${window.innerHeight * 0.75}px`}
         mx="auto"
       >
-        <Box width="100%" bold>
-          <h1>Содержимое {contentsModalTitle}:</h1>
-        </Box>
-        <Box>
-          {contentsModal.map((i) => (
-            // This needs keying. I hate it.
-            <Box key={i}>- {i}</Box>
-          ))}
-        </Box>
-        <Box m={2}>
-          <Button
-            onClick={() => {
-              setContentsModal(null);
-              setContentsModalTitle(null);
-            }}
-          >
-            Close
-          </Button>
-        </Box>
+        <Section
+          title={`Содержимое: ${contentsModalTitle}`}
+          buttons={
+            <Button
+              icon="times"
+              onClick={() => {
+                setContentsModal([]);
+                setContentsModalTitle('');
+              }}
+            >
+              Закрыть
+            </Button>
+          }
+        >
+          <Box maxHeight="20rem" overflowY="auto" overflowX="hidden">
+            <Table>
+              {groupedContents.map(({ content, count }, index) => {
+                const dividerStyle =
+                  index < groupedContents.length - 1
+                    ? {
+                        borderBottom: 'var(--divider-border)',
+                      }
+                    : undefined;
+                return (
+                  <Table.Row
+                    key={`${content.icon}|${content.icon_state}|${content.name}`}
+                  >
+                    <Table.Cell
+                      collapsing
+                      width="42px"
+                      verticalAlign="middle"
+                      style={dividerStyle}
+                    >
+                      {content.icon && content.icon_state ? (
+                        <DmIcon
+                          icon={content.icon}
+                          icon_state={content.icon_state}
+                          fallback={<Icon name="box" color="gray" />}
+                          width="32px"
+                          height="32px"
+                        />
+                      ) : (
+                        <Icon name="box" color="gray" />
+                      )}
+                    </Table.Cell>
+                    <Table.Cell verticalAlign="middle" style={dividerStyle}>
+                      {capitalize(content.name)}
+                    </Table.Cell>
+                    <Table.Cell
+                      collapsing
+                      textAlign="right"
+                      verticalAlign="middle"
+                      style={dividerStyle}
+                    >
+                      {count > 1 && (
+                        <Box color="good" bold>
+                          {`× ${count} шт.`}
+                        </Box>
+                      )}
+                    </Table.Cell>
+                  </Table.Row>
+                );
+              })}
+            </Table>
+          </Box>
+        </Section>
       </Modal>
     );
   } else {
@@ -105,8 +200,8 @@ const StatusPane = (_properties) => {
   const { is_public, points, credits, timeleft, moving, at_station } = data;
 
   // Shuttle status text
-  let statusText: string;
-  let shuttleButtonText: string;
+  let statusText: string = '';
+  let shuttleButtonText: string = '';
   if (!moving && !at_station) {
     statusText = 'Не на объекте';
     shuttleButtonText = 'Вызвать шаттл';
@@ -115,12 +210,7 @@ const StatusPane = (_properties) => {
     shuttleButtonText = 'Вернуть шаттл';
   } else if (moving) {
     shuttleButtonText = 'В пути';
-    statusText =
-      'В пути к объекту (прилетит через ' +
-      timeleft +
-      ' минут' +
-      declension_ru(timeleft, 'у', 'ы', '') +
-      ')';
+    statusText = `В пути к объекту (прилетит через: ${timeleft})`;
   }
 
   return (
@@ -148,49 +238,59 @@ const StatusPane = (_properties) => {
   );
 };
 
-export type CataloguePaneProps = {
-  setContentsModal: React.Dispatch<React.SetStateAction<string[]>>;
+export type CataloguePaneProps<T = string> = {
+  setContentsModal: React.Dispatch<React.SetStateAction<T[]>>;
   setContentsModalTitle: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const CataloguePane = (properties: CataloguePaneProps) => {
-  const { act, data } = useBackend<CataloguePaneData>();
+const CataloguePane = (properties: CataloguePaneProps<CargoPackContent>) => {
+  const { act, data } = useBackend<CargoCatalogueData>();
   const { categories, supply_packs } = data;
 
   const [category, setCategory] = useSharedState(
     'category',
-    'Чрезвычайные ситуации'
+    'Чрезвычайные ситуации',
   );
 
   const [searchText, setSearchText] = useSharedState('search_text', '');
 
   const { setContentsModal, setContentsModalTitle } = properties;
 
-  const packSearch = createSearch<SupplyPack>(
-    searchText,
-    (crate) => crate.name
+  const packSearch = createSearch<CargoSupplyPack>(searchText, (crate) =>
+    [
+      crate.name,
+      ...crate.contents.flatMap((content) => [
+        content.name,
+        content.name_en ?? '',
+      ]),
+    ].join('|'),
   );
+
+  const targetCategory = !searchText
+    ? categories.filter((c) => c.name === category)[0]?.category || category
+    : null;
 
   const cratesToShow = flow([
     (supply_packs) =>
-      filter<SupplyPack>(
-        supply_packs,
-        (pack) =>
-          pack.cat ===
-          (filter(categories, (c) => c.name === category)[0].category ||
-            searchText)
-      ),
+      supply_packs.filter((pack: CargoSupplyPack) => {
+        if (searchText) {
+          return true;
+        }
+        return pack.cat === targetCategory;
+      }),
     (supply_packs) =>
-      searchText ? filter<SupplyPack>(supply_packs, packSearch) : supply_packs,
+      searchText ? supply_packs.filter(packSearch) : supply_packs,
     (supply_packs) =>
-      sortBy<SupplyPack>(supply_packs, (pack) => pack.name.toLowerCase()),
+      sortBy<CargoSupplyPack>(supply_packs, [
+        (pack) => pack.name.toLowerCase(),
+      ]),
   ])(supply_packs);
 
   let titleText = 'Перечень грузов для заказа';
   if (searchText) {
-    titleText = 'Результаты поиска "' + searchText + '":';
+    titleText = `Результаты поиска "${searchText}":`;
   } else if (category) {
-    titleText = 'Просмотр категории "' + category + '"';
+    titleText = `Просмотр категории "${category}"`;
   }
   return (
     <Stack.Item>
@@ -214,66 +314,96 @@ const CataloguePane = (properties: CataloguePaneProps) => {
         />
         <Box maxHeight={25} overflowY="auto" overflowX="hidden">
           <Table m="0.5rem">
-            {cratesToShow.map((c) => (
-              <Table.Row key={c.name}>
-                <Table.Cell bold>
-                  <Box
-                    color={
-                      !c.is_enough_techs
-                        ? 'red'
-                        : c.has_sale
-                          ? 'good'
-                          : 'default'
-                    }
+            {cratesToShow.map((c, index) => {
+              const firstContent = c.contents[0];
+              const dividerStyle =
+                index < cratesToShow.length - 1
+                  ? { borderBottom: 'var(--divider-border)' }
+                  : undefined;
+              return (
+                <Table.Row key={c.name}>
+                  <Table.Cell
+                    collapsing
+                    width="42px"
+                    verticalAlign="middle"
+                    style={dividerStyle}
                   >
-                    {c.name} (
-                    {c.cost
-                      ? c.cost + ' очк' + declension_ru(c.cost, 'о', 'а', 'ов')
-                      : ''}
-                    {c.creditsCost && c.cost ? ' ' : ''}
-                    {c.creditsCost
-                      ? c.creditsCost +
-                        ' Кредит' +
-                        declension_ru(c.creditsCost, '', 'а', 'ов')
-                      : ''}
-                    )
-                  </Box>
-                </Table.Cell>
-                <Table.Cell textAlign="right" pr={1}>
-                  <Button
-                    icon="shopping-cart"
-                    onClick={() =>
-                      act('order', {
-                        crate: c.ref,
-                        multiple: 0,
-                      })
-                    }
+                    {firstContent?.icon && firstContent.icon_state ? (
+                      <DmIcon
+                        icon={firstContent.icon}
+                        icon_state={firstContent.icon_state}
+                        fallback={<Icon name="box" color="gray" />}
+                        width="32px"
+                        height="32px"
+                      />
+                    ) : (
+                      <Icon name="box" color="gray" />
+                    )}
+                  </Table.Cell>
+                  <Table.Cell bold verticalAlign="middle" style={dividerStyle}>
+                    <Box
+                      color={
+                        !c.is_enough_techs
+                          ? 'red'
+                          : c.has_sale
+                            ? 'good'
+                            : 'default'
+                      }
+                    >
+                      {c.name} (
+                      {c.cost
+                        ? `${c.cost} очк${declension_ru(c.cost, 'о', 'а', 'ов')}`
+                        : ''}
+                      {c.creditsCost && c.cost ? ' ' : ''}
+                      {c.creditsCost
+                        ? c.creditsCost +
+                          ' Кредит' +
+                          declension_ru(c.creditsCost, '', 'а', 'ов')
+                        : ''}
+                      )
+                    </Box>
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="right"
+                    pr={1}
+                    verticalAlign="middle"
+                    style={dividerStyle}
                   >
-                    Заказать 1
-                  </Button>
-                  <Button
-                    icon="cart-plus"
-                    onClick={() =>
-                      act('order', {
-                        crate: c.ref,
-                        multiple: 1,
-                      })
-                    }
-                  >
-                    Заказать несколько
-                  </Button>
-                  <Button
-                    icon="search"
-                    onClick={() => {
-                      setContentsModal(c.contents);
-                      setContentsModalTitle(c.name);
-                    }}
-                  >
-                    Содержимое
-                  </Button>
-                </Table.Cell>
-              </Table.Row>
-            ))}
+                    <Button
+                      icon="shopping-cart"
+                      onClick={() =>
+                        act('order', {
+                          crate: c.ref,
+                          multiple: 0,
+                        })
+                      }
+                    >
+                      Заказать 1
+                    </Button>
+                    <Button
+                      icon="cart-plus"
+                      onClick={() =>
+                        act('order', {
+                          crate: c.ref,
+                          multiple: 1,
+                        })
+                      }
+                    >
+                      Заказать несколько
+                    </Button>
+                    <Button
+                      icon="search"
+                      onClick={() => {
+                        setContentsModal(c.contents);
+                        setContentsModalTitle(c.name);
+                      }}
+                    >
+                      Содержимое
+                    </Button>
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
           </Table>
         </Box>
       </Section>

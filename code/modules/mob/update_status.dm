@@ -34,17 +34,11 @@
 
 // Procs that give information about the status of the mob
 
-/mob/proc/can_hear()
-	return TRUE
-
 /mob/proc/has_vision(information_only = FALSE)
 	return 1
 
 /mob/proc/can_speak()
 	return 1
-
-/mob/proc/incapacitated(ignore_flags)
-	return FALSE
 
 // Procs that update other things about the mob
 

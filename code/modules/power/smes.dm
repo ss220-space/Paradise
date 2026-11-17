@@ -102,6 +102,9 @@
 	if(clevel > 0)
 		. += "smes-og[clevel]"
 
+/obj/machinery/power/smes/should_have_node()
+	return TRUE
+
 /obj/machinery/power/smes/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
 		return ..()
@@ -162,7 +165,8 @@
 	return TRUE
 
 /obj/machinery/power/smes/proc/check_electrocute(mob/user, power_source, obj/source)
-	if(prob(50) && electrocute_mob(user, power_source, source, 1, TRUE))
+	CALCULATE_SKILL_MOD(user, ELECTRICITY_NEGATIVE_CHANCE_MOD, prob_mod)
+	if(prob(50 * prob_mod) && electrocute_mob(user, power_source, source, 1, TRUE))
 		do_sparks(5, TRUE, src)
 		return TRUE
 	return FALSE
@@ -449,9 +453,9 @@
 		if(prob(15)) //Power drain
 			do_sparks(3, TRUE, src)
 			if(prob(50))
-				emp_act(1)
+				emp_act(EMP_HEAVY)
 			else
-				emp_act(2)
+				emp_act(EMP_LIGHT)
 		if(prob(5)) //smoke only
 			var/datum/effect_system/fluid_spread/smoke/smoke = new
 			smoke.set_up(amount = 3, location = src.loc)

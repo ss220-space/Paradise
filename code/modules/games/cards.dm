@@ -81,7 +81,7 @@
 			return ATTACK_CHAIN_PROCEED
 		if(LAZYLEN(cardhand.cards) > 1)
 			var/confirm = tgui_alert(user, "Вы уверены, что хотите вернуть [LAZYLEN(cardhand.cards)] [LAZYLEN(cardhand.cards) < 5 ? "карты" : "карт"] в колоду?", "Вернуть руку?", list("Да", "Нет"))
-			if(confirm != "Да" || !Adjacent(user) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+			if(confirm != "Да" || !Adjacent(user) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !user.is_in_hands(cardhand))
 				return ATTACK_CHAIN_PROCEED
 		for(var/datum/playingcard/card in cardhand.cards)
 			cards += card
@@ -94,7 +94,7 @@
 
 /obj/item/deck/examine(mob/user)
 	. = ..()
-	. += span_notice("В колоде [LAZYLEN(cards)] [declension_ru(LAZYLEN(cards), "карта", "карты", "карт")].")
+	. += span_notice("В колоде [LAZYLEN(cards)] карт[DECL_A_Y_0(LAZYLEN(cards))].")
 
 /obj/item/deck/attack_hand(mob/user)
 	draw_card(user)
@@ -147,7 +147,7 @@
 
 // Datum actions
 /obj/item/deck/proc/draw_card(mob/living/carbon/human/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
 		return
 
 	if(!LAZYLEN(cards))
@@ -176,7 +176,7 @@
 	)
 
 /obj/item/deck/proc/deal_card(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
 		return
 
 	if(!LAZYLEN(cards))
@@ -185,7 +185,7 @@
 
 	var/list/players = list()
 	for(var/mob/living/carbon/player in viewers(3, user))
-		if(!player.incapacitated() && !HAS_TRAIT(player, TRAIT_HANDS_BLOCKED))
+		if(!player.incapacitated && !HAS_TRAIT(player, TRAIT_HANDS_BLOCKED))
 			players += player
 
 	if(!LAZYLEN(players))
@@ -193,7 +193,7 @@
 		return
 
 	var/mob/living/carbon/target = tgui_input_list(user, "Кому вы хотите раздать карту?", "Раздать карту", players)
-	if(!user || !src || !target || !Adjacent(user) || get_dist(user, target) > 3 || target.incapacitated() || HAS_TRAIT(target, TRAIT_HANDS_BLOCKED))
+	if(!user || !src || !target || !Adjacent(user) || get_dist(user, target) > 3 || target.incapacitated || HAS_TRAIT(target, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(!LAZYLEN(cards))
@@ -203,31 +203,31 @@
 	deal_at(user, target, 1)
 
 /obj/item/deck/proc/deal_card_multi(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
 		return
 
 	if(!LAZYLEN(cards))
 		balloon_alert(user, "в колоде нет карт!")
 		return
 
-	var/dcard = tgui_input_number(usr, "Сколько карт вы хотите раздать? Вы можете раздать до <b>[LAZYLEN(cards)] [declension_ru(LAZYLEN(cards), "карты", "карт", "карт")]</b>.", "Раздать карты", 1, LAZYLEN(cards), 1)
-	if(isnull(dcard) || !LAZYLEN(cards) || !Adjacent(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	var/dcard = tgui_input_number(usr, "Сколько карт вы хотите раздать? Вы можете раздать до <b>[LAZYLEN(cards)] карт[DECL_Y_0_0(LAZYLEN(cards))]</b>.", "Раздать карты", 1, LAZYLEN(cards), 1)
+	if(isnull(dcard) || !LAZYLEN(cards) || !Adjacent(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	dcard = clamp(min(round(abs(dcard)), LAZYLEN(cards)), 1, 10)	// we absolutely trust our players
 
 	var/list/players = list()
 	for(var/mob/living/carbon/player in viewers(3, user))
-		if(!player.incapacitated() && !HAS_TRAIT(player, TRAIT_HANDS_BLOCKED))
+		if(!player.incapacitated && !HAS_TRAIT(player, TRAIT_HANDS_BLOCKED))
 			players += player
 
 	if(!LAZYLEN(players))
-		to_chat(user, span_warning("Вы хотите раздать <b>[dcard]</b> [declension_ru(LAZYLEN(cards), "карту", "карты", "карт")], но вокруг нет игроков!"))
+		to_chat(user, span_warning("Вы хотите раздать <b>[dcard]</b> карт[DECL_U_Y_0(LAZYLEN(cards))], но вокруг нет игроков!"))
 		return
-	to_chat(user, span_notice("Вы раздаёте <b>[dcard]</b> [declension_ru(LAZYLEN(cards), "карту", "карты", "карт")]."))
+	to_chat(user, span_notice("Вы раздаёте <b>[dcard]</b> карт[DECL_U_Y_0(LAZYLEN(cards))]."))
 
-	var/mob/living/carbon/target = tgui_input_list(user, "Кому вы хотите раздать [dcard] [declension_ru(LAZYLEN(cards), "карту", "карты", "карт")]?", "Раздать карты", players)
-	if(!user || !src || !target || !Adjacent(user) || get_dist(user, target) > 3 || target.incapacitated() || HAS_TRAIT(target, TRAIT_HANDS_BLOCKED))
+	var/mob/living/carbon/target = tgui_input_list(user, "Кому вы хотите раздать [dcard] карт[DECL_U_Y_0(LAZYLEN(cards))]?", "Раздать карты", players)
+	if(!user || !src || !target || !Adjacent(user) || get_dist(user, target) > 3 || target.incapacitated || HAS_TRAIT(target, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(LAZYLEN(cards) < dcard)
@@ -248,13 +248,13 @@
 		cardhand.update_appearance(UPDATE_NAME|UPDATE_DESC|UPDATE_OVERLAYS)
 	if(user == target)
 		user.visible_message(
-			span_notice("[user] разда[PLUR_YOT_YUT(user)] себе <b>[dcard]</b> [declension_ru(cards, "карту", "карты", "карт")]."),
-			span_notice("Вы раздаёте себе <b>[dcard]</b> [declension_ru(dcard, "карту", "карты", "карт")].")
+			span_notice("[user] разда[PLUR_YOT_YUT(user)] себе <b>[dcard]</b> карт[DECL_U_Y_0(cards)]."),
+			span_notice("Вы раздаёте себе <b>[dcard]</b> карт[DECL_U_Y_0(dcard)].")
 		)
 	else
 		user.visible_message(
-			span_notice("[user] разда[PLUR_YOT_YUT(user)] [target] <b>[dcard]</b> [declension_ru(cards, "карту", "карты", "карт")]."),
-			span_notice("Вы раздаёте [target] <b>[dcard]</b> [declension_ru(dcard, "карту", "карты", "карт")].")
+			span_notice("[user] разда[PLUR_YOT_YUT(user)] [target] <b>[dcard]</b> карт[DECL_U_Y_0(cards)]."),
+			span_notice("Вы раздаёте [target] <b>[dcard]</b> карт[DECL_U_Y_0(dcard)].")
 		)
 	INVOKE_ASYNC(cardhand, TYPE_PROC_REF(/atom/movable, throw_at), get_step(target, target.dir), 3, 1, user)
 
@@ -266,7 +266,7 @@
 	return CLICK_ACTION_SUCCESS
 
 /obj/item/deck/proc/deckshuffle(mob/user)
-	if(!COOLDOWN_FINISHED(src, shuffle_cooldown) || !iscarbon(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!COOLDOWN_FINISHED(src, shuffle_cooldown) || !iscarbon(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	COOLDOWN_START(src, shuffle_cooldown, 1 SECONDS)
@@ -336,7 +336,7 @@
 	var/pickedcard
 
 /obj/item/cardhand/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "игральные карты",
 		GENITIVE = "игральных карт",
 		DATIVE = "игральным картам",
@@ -472,7 +472,7 @@
 /obj/item/cardhand/proc/Removecard()
 	var/mob/living/carbon/user = usr
 
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !Adjacent(user))
 		return
 
 	var/pickablecards = list()
@@ -513,12 +513,12 @@
 /obj/item/cardhand/proc/discard()
 	var/mob/living/carbon/user = usr
 
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	var/maxcards = min(LAZYLEN(cards), 5)
 	var/discards = tgui_input_number(usr, "Сколько карт вы хотите сбросить? Вы можете сбросить до <b>[maxcards]</b> карт[maxcards == 1 ? "ы" : ""].", "Сбросить карты", max_value = maxcards)
-	if(discards > maxcards || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(discards > maxcards || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	for(var/i in 1 to discards)
@@ -571,17 +571,17 @@
 	. = ..()
 	if(LAZYLEN(cards) > 1)
 		name = "hand of [LAZYLEN(cards)] cards"
-		ru_names = list(
-			NOMINATIVE = "[LAZYLEN(cards)] карт[declension_ru(LAZYLEN(cards), "а", "ы", "")]",
-			GENITIVE = "[LAZYLEN(cards)] карт[declension_ru(LAZYLEN(cards), "ы", "", "")]",
-			DATIVE = "[LAZYLEN(cards)] карт[declension_ru(LAZYLEN(cards), "е", "ам", "ам")]",
-			ACCUSATIVE = "[LAZYLEN(cards)] карт[DECL_SEC_MIN(LAZYLEN(cards))]",
-			INSTRUMENTAL = "[LAZYLEN(cards)] карт[declension_ru(LAZYLEN(cards), "ой", "ами", "ами")]",
-			PREPOSITIONAL = "[LAZYLEN(cards)] карт[declension_ru(LAZYLEN(cards), "е", "ах", "ах")]"
+		ru_names = alist(
+			NOMINATIVE = "[LAZYLEN(cards)] карт[DECL_A_Y_0(LAZYLEN(cards))]",
+			GENITIVE = "[LAZYLEN(cards)] карт[DECL_Y_0_0(LAZYLEN(cards))]",
+			DATIVE = "[LAZYLEN(cards)] карт[DECL_YE_AM_AM(LAZYLEN(cards))]",
+			ACCUSATIVE = "[LAZYLEN(cards)] карт[DECL_U_Y_0(LAZYLEN(cards))]",
+			INSTRUMENTAL = "[LAZYLEN(cards)] карт[DECL_OJ_AMI_AMI(LAZYLEN(cards))]",
+			PREPOSITIONAL = "[LAZYLEN(cards)] карт[DECL_YE_AH_AH(LAZYLEN(cards))]"
 		)
 	else
 		name = "playing card"
-		ru_names = list(
+		ru_names = alist(
 			NOMINATIVE = "игральная карта",
 			GENITIVE = "игральной карты",
 			DATIVE = "игральной карте",

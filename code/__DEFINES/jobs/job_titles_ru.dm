@@ -80,7 +80,7 @@ GLOBAL_LIST_EMPTY(job_titles_ru_to_en)
 #define JOB_TITLE_RU_MIME "Мим"
 #define JOB_TITLE_RU_JANITOR "Уборщик"
 #define JOB_TITLE_RU_LIBRARIAN "Библиотекарь"
-#define JOB_TITLE_RU_EXPLORER "Исследователь"
+#define JOB_TITLE_RU_EXPLORER "Исследователь врат"
 
 // Civilians
 #define JOB_TITLE_RU_CIVILIAN "Гражданский"
@@ -95,7 +95,7 @@ GLOBAL_LIST_EMPTY(job_titles_ru_to_en)
 #define JOB_TITLE_RU_CCOFFICER "Офицер ЦК \"Нанотрейзен\""
 #define JOB_TITLE_RU_CCFIELD "Полевой офицер ЦК \"Нанотрейзен\""
 #define JOB_TITLE_RU_CCSPECOPS "Офицер специальных операций \"Нанотрейзен\""
-#define JOB_TITLE_RU_CCSUPREME "Верховный главнокомандующий \"Нанотрейзен\""
+#define JOB_TITLE_RU_CCCAPTAIN "Капитан флота \"Нанотрейзен\""
 #define JOB_TITLE_RU_CCSOLGOV "Адмирал Солнечного Флота ТСФ"
 
 // Emergency Response Team (ERT)
@@ -166,6 +166,7 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	JOB_TITLE_SCIENTIST = JOB_TITLE_RU_SCIENTIST,
 	JOB_TITLE_ROBOTICIST = JOB_TITLE_RU_ROBOTICIST,
 	JOB_TITLE_SPACEPOD_TECHNICIAN = JOB_TITLE_RU_SPACEPOD_TECHNICIAN,
+	JOB_TITLE_EXPLORER = JOB_TITLE_RU_EXPLORER,
 	JOB_TITLE_SCIENCE_STUDENT = JOB_TITLE_RU_SCIENCE_STUDENT,
 
 // Security
@@ -196,7 +197,6 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	JOB_TITLE_MIME = JOB_TITLE_RU_MIME,
 	JOB_TITLE_JANITOR = JOB_TITLE_RU_JANITOR,
 	JOB_TITLE_LIBRARIAN = JOB_TITLE_RU_LIBRARIAN,
-	JOB_TITLE_EXPLORER = JOB_TITLE_RU_EXPLORER,
 
 // Civilians
 	JOB_TITLE_CIVILIAN = JOB_TITLE_RU_CIVILIAN,
@@ -211,7 +211,7 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 	JOB_TITLE_CCOFFICER = JOB_TITLE_RU_CCOFFICER,
 	JOB_TITLE_CCFIELD = JOB_TITLE_RU_CCFIELD,
 	JOB_TITLE_CCSPECOPS = JOB_TITLE_RU_CCSPECOPS,
-	JOB_TITLE_CCSUPREME = JOB_TITLE_RU_CCSUPREME,
+	JOB_TITLE_CCCAPTAIN = JOB_TITLE_RU_CCCAPTAIN,
 	JOB_TITLE_CCSOLGOV = JOB_TITLE_RU_CCSOLGOV,
 
 // Emergency Response Team (ERT)
@@ -304,6 +304,8 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 #define ALT_JOB_TITLE_RU_CYBERNETIC_ENGINEER "Кибернетический инженер"
 // Student scientist
 #define ALT_JOB_TITLE_RU_JUNIOR_RESEARCHER "Младший научный сотрудник"
+// Explorer
+#define ALT_JOB_TITLE_RU_SPACE_EXPLORER "Исследователь космоса"
 
 // Warden
 #define ALT_JOB_TITLE_RU_OVERSEER "Надзиратель"
@@ -313,6 +315,7 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 #define ALT_JOB_TITLE_RU_CRIMINOLOGIST "Криминалист"
 // Security officer
 #define ALT_JOB_TITLE_RU_PATROL_OFFICER "Патрульный СБ"
+#define ALT_JOB_TITLE_RU_SECURITY_CADET "Кадет СБ"
 // Brig medic
 #define ALT_JOB_TITLE_RU_SECURITY_MEDIC "Врач СБ"
 #define ALT_JOB_TITLE_RU_TACTICAL_MEDIC "Тактический медик"

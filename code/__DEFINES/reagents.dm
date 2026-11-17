@@ -6,16 +6,26 @@
 #define REAGENT_OVERDOSE_FLAGS 2
 #define REAGENT_EVAPARATION_RATIO 0.3
 
-// container_type defines
-#define INJECTABLE (1<<0) // Makes it possible to add reagents through droppers and syringes.
-#define DRAWABLE (1<<1) // Makes it possible to remove reagents through syringes.
-
-#define REFILLABLE (1<<3) // Makes it possible to add reagents through any reagent container.
-#define DRAINABLE (1<<4) // Makes it possible to remove reagents through any reagent container.
+//Methods to interact with reagents in the holder
+/// Makes it possible to add reagents through droppers and syringes.
+#define INJECTABLE (1<<0)
+/// Makes it possible to remove reagents through syringes.
+#define DRAWABLE (1<<1)
+/// Makes it possible to add reagents through any reagent container.
+#define REFILLABLE (1<<2)
+/// Makes it possible to remove reagents through any reagent container.
+#define DRAINABLE (1<<3)
+/// Allows items to be dunked into this container for transfering reagents. Used in conjunction with the dunkable component.
+#define DUNKABLE (1<<4)
 
 #define TRANSPARENT (1<<5) // Used on containers which you want to be able to see the reagents off.
 #define AMOUNT_VISIBLE (1<<6) // For non-transparent containers that still have the general amount of reagents in them visible.
 
+//Special properties
+///If the holder is a sealed container - Used if you don't want reagent contents boiling out (plasma, specifically, in which case it only bursts out when at ignition temperatures)
+#define SEALED_CONTAINER (1<<10)
+/// Prevents splashing for open reagent containers
+#define NO_SPLASH (1<<11)
 // Is an open container for all intents and purposes.
 #define OPENCONTAINER (REFILLABLE | DRAINABLE | TRANSPARENT)
 
@@ -28,3 +38,30 @@
 
 /// Water temperature
 #define COLD_WATER_TEMPERATURE 283.15 // 10 degrees celsius
+
+/// Sanity check limit to clamp chems to sane amounts and prevent rounding errors during transfer.
+#define CHEMICAL_VOLUME_ROUNDING 0.01
+
+/// The minimum amount of a fire penetrating chemical required to turn a fire into fire penetrating
+#define CHEM_FIRE_PENETRATION_THRESHOLD 10
+/// An intensity greater than this will cause a fire to be star shape
+#define CHEM_FIRE_STAR_THRESHOLD 30
+
+#define CHEM_FIRE_IRREGULAR_THRESHOLD 15
+
+//Reaction Properties
+#define PROPERTY_FUELING "fueling"
+#define PROPERTY_OXIDIZING "oxidizing"
+#define PROPERTY_FLOWING "flowing"
+#define PROPERTY_FIRE_PENETRATING "fire-penetrating"
+
+#define PROPERTY_RADIUS "radius" // Fire related admin property
+#define PROPERTY_INTENSITY "intensity" // Fire related admin property
+#define PROPERTY_DURATION "duration" // Fire related admin property
+
+#define COMBUST_DATA_RADIUS "radius"
+#define COMBUST_DATA_INTENSITY "intensity"
+#define COMBUST_DATA_DURATION "duration"
+#define COMBUST_DATA_SUPPLEMENTED "supplemented"
+#define COMBUST_DATA_FIRECOLOR "firecolor"
+#define COMBUST_DATA_PENETRATING "fire_penetrating"

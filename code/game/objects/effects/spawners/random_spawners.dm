@@ -278,7 +278,7 @@
 		/obj/item/storage/fancy/cigarettes/cigpack_syndicate = 1,
 		/obj/item/deck/cards/syndicate = 1,
 		/obj/item/storage/secure/briefcase/syndie = 1,
-		/obj/item/toy/syndicateballoon = 1,
+		/obj/item/toy/balloon/syndicate = 1,
 		/obj/item/soap/syndie = 1,
 		/obj/item/clothing/under/syndicate = 1,
 		/obj/item/clothing/under/syndicate/tacticool = 1,
@@ -297,7 +297,7 @@
 		/obj/item/wrench = 1,
 		/obj/item/reagent_containers/food/snacks/syndicake = 1,
 		/obj/item/coin/antagtoken/syndicate = 1,
-		/obj/item/gun/projectile/automatic/pistol = 1,
+		/obj/item/gun/projectile/automatic/pistol/stechkin = 1,
 	)
 
 /obj/effect/spawner/random_spawners/syndicate/loot/level2
@@ -365,7 +365,7 @@
 		/obj/item/rad_laser = 1,
 		/obj/item/storage/box/syndie_kit/emp = 1,
 		/obj/item/batterer = 1,
-		/obj/item/toy/carpplushie/dehy_carp = 1,
+		/obj/item/toy/plushie/carp/dehy_carp = 1,
 		/obj/item/clothing/glasses/hud/security/chameleon = 1,
 		/obj/item/mod/module/visor/thermal = 1,
 		/obj/item/mod/module/stealth = 1,
@@ -377,7 +377,7 @@
 	icon_state = "armory"
 	// Loot schema: high-power weapons (m90, esword, ebow, revolver), devices that negate depot challenges (thermal glasses, chameleon device), explosives
 	result = list(
-		/obj/item/gun/projectile/automatic/c20r/rusted = 1,
+		/obj/item/gun/projectile/automatic/smg/c20r/rusted = 1,
 		/obj/item/gun/projectile/automatic/m90/rusted = 1,
 		/obj/item/melee/energy/sword/saber = 1,
 		/obj/item/gun/energy/kinetic_accelerator/crossbow/old = 1,
@@ -389,7 +389,6 @@
 		/obj/item/chameleon = 1,
 		/obj/item/reagent_containers/hypospray/autoinjector/stimulants = 1,
 		/obj/item/grenade/plastic/x4 = 1,
-		/obj/item/mod/control/pre_equipped/traitor_elite = 1,
 	)
 
 // Layout-affecting spawns
@@ -463,8 +462,34 @@
 	icon_state = "guncabinet_laser"
 	result = list(
 		/obj/structure/closet/secure_closet/guncabinet/lasergun = 50,
-		/obj/structure/closet/secure_closet/guncabinet/lr30 = 50,
+		//obj/structure/closet/secure_closet/guncabinet/lr30 = 50,
+		//obj/structure/closet/secure_closet/guncabinet/energygun = 50,
+		/obj/structure/closet/secure_closet/guncabinet/automatic_carbine = 50,
+		/obj/structure/closet/secure_closet/guncabinet/accumulator_gun = 50,
 	)
+
+/obj/effect/spawner/random_spawners/security_lasers/Initialize(mapload)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_UPGRADED_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/lasercarbine = 50,
+			/obj/structure/closet/secure_closet/guncabinet/plasma_pistols = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_HITSCAN_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/lasergun = 50,
+			/obj/structure/closet/secure_closet/guncabinet/lasergun/pistols = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_ACCUMULATOR_RIFLE_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/accumulator_gun = 50,
+			/obj/structure/closet/secure_closet/guncabinet/accumulator_gun/pistols = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_AUTOMATIC_LASER_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/automatic_carbine = 50,
+			/obj/structure/closet/secure_closet/guncabinet/automatic_carbine/pistols = 50,
+		)
+	return ..()
 
 /obj/effect/spawner/random_spawners/security_ballistics
 	name = "ballistics closet spawner"
@@ -475,6 +500,28 @@
 		/obj/structure/closet/secure_closet/guncabinet/wt550 = 34,
 	)
 
+/obj/effect/spawner/random_spawners/security_ballistics/Initialize(mapload)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_UPGRADED_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/sfg = 33,
+			/obj/structure/closet/secure_closet/guncabinet/saber = 33,
+			/obj/structure/closet/secure_closet/guncabinet/ak814 = 34,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_HITSCAN_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/lasergun/smg = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_ACCUMULATOR_RIFLE_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/accumulator_gun/smg = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_AUTOMATIC_LASER_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/automatic_carbine/smg = 50,
+		)
+	return ..()
+
+
 /obj/effect/spawner/random_spawners/security_shotguns
 	name = "shotguns closet spawner"
 	icon_state = "guncabinet_ballistic"
@@ -482,3 +529,18 @@
 		/obj/structure/closet/secure_closet/guncabinet/riot_shotgun = 50,
 		/obj/structure/closet/secure_closet/guncabinet/winchester = 50,
 	)
+
+/obj/effect/spawner/random_spawners/security_shotguns/Initialize(mapload)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_HITSCAN_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/lasergun/shotguns = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_ACCUMULATOR_RIFLE_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/accumulator_gun/shotguns = 50,
+		)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_AUTOMATIC_LASER_ARMORY))
+		result = list(
+			/obj/structure/closet/secure_closet/guncabinet/automatic_carbine/shotguns = 50,
+		)
+	return ..()

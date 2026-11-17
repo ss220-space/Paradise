@@ -57,7 +57,7 @@
 	add_fingerprint(user)
 	if(user && msg)
 		var/time = DisplayTimeText(delayoverride)
-		balloon_alert(user, "взведено на [time] секунд[DECL_SEC_MIN(delayoverride / 10)]!")
+		balloon_alert(user, "взведено на [time] секунд[DECL_U_Y_0(delayoverride / 10)]!")
 
 	if(shrapnel_type && shrapnel_radius)
 		shrapnel_initialized = TRUE
@@ -81,7 +81,7 @@
 	. = ..()
 	if(display_timer)
 		if(det_time > 1)
-			. += span_notice("Таймер установлен на <b>[det_time/10]</b> секунд[DECL_SEC_MIN(det_time/10)].")
+			. += span_notice("Таймер установлен на <b>[det_time/10]</b> секунд[DECL_U_Y_0(det_time/10)].")
 		else
 			. += span_warning("Настроено на <b>мгновенную</b> детонацию.")
 	. += span_notice("Механизм активации может быть настроен <b>закручивающим</b> инструментом.")
@@ -92,7 +92,7 @@
 
 /obj/item/grenade/proc/prime(mob/user)
 	SEND_SIGNAL(src, COMSIG_GRENADE_DETONATE, user)
-	return
+	return TRUE
 
 /obj/item/grenade/proc/update_mob()
 	if(ismob(loc))
@@ -100,16 +100,8 @@
 		M.drop_item_ground(src)
 
 /obj/item/grenade/screwdriver_act(mob/living/user, obj/item/I)
-	switch(det_time)
-		if(0.1 SECONDS)
-			det_time = 1 SECONDS
-		if(1 SECONDS)
-			det_time = 3 SECONDS
-		if(3 SECONDS)
-			det_time = 5 SECONDS
-		if(5 SECONDS)
-			det_time = 0.1 SECONDS
-	balloon_alert(user, "время детонации — [det_time == 0.1 SECONDS ? "мгновенно" : "[det_time/10] секунд[DECL_SEC_MIN(det_time/10)]"]")
+	det_time = det_time == 5 SECONDS ? 3 SECONDS : 5 SECONDS
+	balloon_alert(user, "время детонации — [det_time/10] секунд[DECL_U_Y_0(det_time/10)]")
 	add_fingerprint(user)
 	return TRUE
 
@@ -120,12 +112,16 @@
 /obj/item/grenade/blob_vore_act(obj/structure/blob/special/core/voring_core)
 	obj_destruction(MELEE)
 
+#define TRIPWIRE_GRENADE_DETONATION_TIME 0.4 SECONDS
+
 /obj/item/grenade/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
 	var/turf/turf = get_turf(base)
 	forceMove(turf)
 	active = TRUE
 	update_appearance(UPDATE_ICON_STATE)
 	playsound(turf, 'sound/weapons/armbomb.ogg', 60, TRUE)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/item/grenade, prime)), 1 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(prime)), TRIPWIRE_GRENADE_DETONATION_TIME)
 	base.attached_item = null
 	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
+
+#undef TRIPWIRE_GRENADE_DETONATION_TIME

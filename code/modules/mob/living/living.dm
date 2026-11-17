@@ -21,16 +21,20 @@
 			stack_trace("Mob [type] has improper ventcrawler_trait value.")
 
 	if(mobility_flags & MOBILITY_REST)
-		add_verb(src, /mob/living/proc/toggle_resting)
+		ASSIGN_GAME_VERB(src, /mob/living, toggle_resting)
 		if(!density)	// we want undense mobs to stay undense when they stop resting
 			ADD_TRAIT(src, TRAIT_UNDENSE, INNATE_TRAIT)
 
 	if(length(weather_immunities))
 		add_traits(weather_immunities, INNATE_TRAIT)
 
+	register_context()
+
 	GLOB.mob_living_list += src
 
 /mob/living/Destroy()
+	if(leaned_object)
+		stop_leaning()
 	for(var/s in ownedSoullinks)
 		var/datum/soullink/S = s
 		S.ownerDies(FALSE)
@@ -41,8 +45,6 @@
 		S.sharerDies(FALSE)
 		S.removeSoulsharer(src) //If a sharer is destroy()'d, they are simply removed
 	sharedSoullinks = null
-	if(ranged_ability)
-		ranged_ability.remove_ranged_ability(src)
 	remove_from_all_data_huds()
 	now_pushing = null
 	if(LAZYLEN(status_effects))
@@ -53,7 +55,10 @@
 			else
 				S.be_replaced()
 	GLOB.mob_living_list -= src
-	GLOB.respawnable_list -= src
+	remove_from_respawnable_list()
+	QDEL_NULL(middleClickOverride)
+	if(mind?.current == src)
+		mind.current = null
 	return ..()
 
 // Used to determine the forces dependend on the mob size
@@ -85,11 +90,7 @@
 	med_hud_set_status()
 
 /mob/living/ghostize(can_reenter_corpse = 1)
-	var/prev_client = client
 	. = ..()
-	if(.)
-		if(ranged_ability && prev_client)
-			ranged_ability.remove_mousepointer(prev_client)
 	SEND_SIGNAL(src, COMSIG_LIVING_GHOSTIZED)
 
 /mob/living/proc/OpenCraftingMenu()
@@ -97,11 +98,6 @@
 
 /mob/living/IsLying()
 	return body_position == LYING_DOWN
-
-/mob/living/canface()
-	if(!(mobility_flags & MOBILITY_MOVE))
-		return FALSE
-	return ..()
 
 /mob/living/onZImpact(turf/impacted_turf, levels, impact_flags = NONE)
 	if(!isopenspaceturf(impacted_turf))
@@ -121,7 +117,7 @@
 		return .
 
 	// If you are incapped, you probably can't brace yourself
-	var/can_help_themselves = !incapacitated(IGNORE_RESTRAINTS)
+	var/can_help_themselves = !INCAPACITATED_IGNORING(src, INCAPABLE_RESTRAINTS)
 	if(can_help_themselves)
 		var/obj/item/organ/external/wing/bodypart_wing = get_organ(BODY_ZONE_WING)
 		if(bodypart_wing && !bodypart_wing.has_fracture()) // wings can soften
@@ -220,12 +216,10 @@
 
 	// spread diseases
 	for(var/datum/disease/virus/virus in diseases)
-		if(virus.spread_flags & CONTACT)
-			virus.Contract(bumped_mob, act_type = CONTACT, need_protection_check = TRUE)
+		virus.Contract(bumped_mob, act_type = CONTACT, need_protection_check = TRUE)
 
 	for(var/datum/disease/virus/virus in bumped_mob.diseases)
-		if(virus.spread_flags & CONTACT)
-			virus.Contract(src, act_type = CONTACT, need_protection_check = TRUE)
+		virus.Contract(src, act_type = CONTACT, need_protection_check = TRUE)
 
 	if(bumped_mob.pulledby && bumped_mob.pulledby != src && HAS_TRAIT(bumped_mob, TRAIT_RESTRAINED))
 		if(!(world.time % 5))
@@ -305,11 +299,6 @@
 	// okay, so we didn't switch. but should we push?
 	// not if he's not CANPUSH of course
 	if(!(bumped_mob.status_flags & CANPUSH) || HAS_TRAIT(bumped_mob, TRAIT_PUSHIMMUNE))
-		return TRUE
-	//anti-riot equipment is also anti-push
-	if(bumped_mob.r_hand && !isclothing(bumped_mob.r_hand) && prob(bumped_mob.r_hand.block_chance * 2))
-		return TRUE
-	if(bumped_mob.l_hand && !isclothing(bumped_mob.l_hand) && prob(bumped_mob.l_hand.block_chance * 2))
 		return TRUE
 
 //Called when we bump into an obj
@@ -440,11 +429,12 @@
 	if(!(interaction_flags_atom & INTERACT_ATOM_IGNORE_INCAPACITATED))
 		var/ignore_flags = NONE
 		if(interaction_flags_atom & INTERACT_ATOM_IGNORE_RESTRAINED)
-			ignore_flags |= IGNORE_RESTRAINTS
-		if(!(interaction_flags_atom & INTERACT_ATOM_CHECK_GRAB))
-			ignore_flags |= IGNORE_GRAB
+			ignore_flags |= INCAPABLE_RESTRAINTS
 
-		if(incapacitated(ignore_flags))
+		if(!(interaction_flags_atom & INTERACT_ATOM_CHECK_GRAB))
+			ignore_flags |= INCAPABLE_GRAB
+
+		if(INCAPACITATED_IGNORING(src, ignore_flags))
 			to_chat(src, span_warning("Вы сейчас недееспособны!"))
 			return FALSE
 
@@ -516,7 +506,7 @@
 			return projectile_allow_through(mover, border_dir)
 		return TRUE
 	if(mover.throwing)
-		return body_position == LYING_DOWN || mover.throwing.thrower == src
+		return body_position == LYING_DOWN || mover.throwing.get_thrower() == src
 	if(pulling && pulling == mover && grab_state >= GRAB_NECK)	// pulled mob can step through us
 		return TRUE
 	if(buckled == mover)
@@ -583,19 +573,14 @@
 	update_pull_movespeed()
 	pullin?.update_icon(UPDATE_ICON_STATE)
 
-/mob/living/verb/stop_pulling1()
-	set name = "Прекратить тащить"
-	set category = VERB_CATEGORY_IC
-	stop_pulling()
-
 /mob/living/proc/stop_hand_bleedsuppress()
 	left_hand_bleed_suppress_lib = null
 	right_hand_bleed_suppress_lib = null
 	update_hands_HUD()
 
 //same as above
-/mob/living/pointed(atom/A as mob|obj|turf in view())
-	if(incapacitated())
+/mob/living/pointed(atom/A)
+	if(incapacitated)
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_FAKEDEATH))
 		return FALSE
@@ -617,13 +602,7 @@
 			visible_message("<b>[declent_ru(NOMINATIVE)]</b> указыва[PLUR_ET_YUT(src)] [hand_item.declent_ru(INSTRUMENTAL)] на [pointed_object].")
 			return TRUE
 
-		target.visible_message(
-			span_danger("[declent_ru(NOMINATIVE)] направля[PLUR_ET_YUT(src)] [hand_item.declent_ru(INSTRUMENTAL)] на [pointed_object]!"),
-			span_userdanger("[declent_ru(NOMINATIVE)] направля[PLUR_ET_YUT(src)] [hand_item.declent_ru(INSTRUMENTAL)] на вас!"),
-		)
-		SEND_SOUND(target, sound('sound/weapons/targeton.ogg'))
-		SEND_SOUND(src, sound('sound/weapons/targeton.ogg'))
-		add_emote_logs(src, "point [hand_item] HARM to [key_name(target)] [COORD(target)]")
+		hand_item.interact_with_atom_secondary(target, src)
 		return TRUE
 
 	if(istype(hand_item, /obj/item/toy/russian_revolver/trick_revolver) && target != hand_item)
@@ -777,31 +756,51 @@
 	return
 
 /mob/living/proc/revive()
+	if(QDELETED(src))
+		return FALSE
 	rejuvenate()
-	if(iscarbon(src))
-		var/mob/living/carbon/C = src
 
-		if(C.handcuffed && !initial(C.handcuffed))
-			C.drop_item_ground(C.handcuffed, TRUE)
+/mob/living/carbon/revive()
+	if(reagents)
+		reagents.clear_reagents()
+		QDEL_LIST(reagents.addiction_list)
+		reagents.addiction_threshold_accumulated.Cut()
 
-		if(C.legcuffed && !initial(C.legcuffed))
-			C.drop_item_ground(C.legcuffed, TRUE)
+	if(iscultist(src))
+		if(SSticker.mode.cult_risen)
+			SSticker.mode.rise(src)
+		if(SSticker.mode.cult_ascendant)
+			SSticker.mode.ascend(src)
 
-		if(C.reagents)
-			C.reagents.clear_reagents()
-			QDEL_LIST(C.reagents.addiction_list)
-			C.reagents.addiction_threshold_accumulated.Cut()
-		if(iscultist(src))
-			if(SSticker.mode.cult_risen)
-				SSticker.mode.rise(src)
-			if(SSticker.mode.cult_ascendant)
-				SSticker.mode.ascend(src)
+	QDEL_LIST(processing_patches)
+	..()
 
-		QDEL_LIST(C.processing_patches)
+/mob/living/carbon/human/revive()
+	//Fix up all organs and replace lost ones.
+	check_and_regenerate_organs() //Regenerate limbs and organs only if they're really missing.
+
+	var/update_appearance = FALSE
+	if(remove_skeleton(update_appearance = FALSE))
+		update_appearance = TRUE
+	if(cure_husk(update_appearance = FALSE))
+		update_appearance = TRUE
+	if(update_appearance)
+		UpdateAppearance()
+	revive_no_clone_removal()
+
+	if(!client || !key) //Don't boot out anyone already in the mob.
+		for(var/obj/item/organ/internal/brain/H in world)
+			if(H.brainmob)
+				if(H.brainmob.real_name == src.real_name)
+					if(H.brainmob.mind)
+						H.brainmob.mind.transfer_to(src)
+						qdel(H)
+
+	..()
 
 // rejuvenate: Called by `revive` to get the mob into a revivable state
 // the admin "rejuvenate" command calls `revive`, not this proc.
-/mob/living/proc/rejuvenate()
+/mob/living/proc/rejuvenate(remove_disease = TRUE)
 	var/mob/living/carbon/human/human_mob = null //Get this declared for use later.
 
 	// shut down various types of badness
@@ -841,30 +840,12 @@
 	SetDeaf(0)
 	heal_overall_damage(1000, 1000)
 	ExtinguishMob()
-	CureAllDiseases(FALSE)
-	fire_stacks = 0
-	fire_stacks = 0
-	on_fire = 0
+	if(remove_disease)
+		CureAllDiseases(FALSE)
 	suiciding = 0
 	if(buckled) //Unbuckle the mob and clear the alerts.
 		buckled.unbuckle_mob(src, force = TRUE)
 
-	if(iscarbon(src))
-		var/mob/living/carbon/C = src
-		C.uncuff()
-
-		for(var/thing in C.diseases)
-			var/datum/disease/D = thing
-			D.cure(need_immunity = FALSE)
-
-		// restore all of the human's blood and reset their shock stage
-		if(ishuman(src))
-			human_mob = src
-			human_mob.set_heartattack(FALSE)
-			human_mob.restore_blood()
-			human_mob.decaylevel = 0
-			human_mob.remove_all_embedded_objects()
-			human_mob.remove_all_parasites()
 	SEND_SIGNAL(src, COMSIG_LIVING_AHEAL)
 	restore_all_organs()
 	surgeries.Cut() //End all surgeries.
@@ -884,6 +865,17 @@
 		human_mob.update_dna()
 	return
 
+/mob/living/carbon/rejuvenate(remove_disease = TRUE)
+	. = ..()
+	uncuff()
+
+/mob/living/carbon/human/rejuvenate(remove_disease = TRUE)
+	. = ..()
+	set_heartattack(FALSE)
+	decaylevel = 0
+	remove_all_embedded_objects()
+	remove_all_parasites()
+
 /mob/living/proc/remove_CC()
 	SetWeakened(0)
 	SetStunned(0)
@@ -897,10 +889,7 @@
 /mob/living/proc/UpdateDamageIcon()
 	return
 
-/mob/living/proc/Examine_OOC()
-	set name = "Мета-инфа (OOC)"
-	set category = VERB_CATEGORY_OOC
-	set src in view()
+GAME_VERB_SRC(/mob/living, Examine_OOC, view(), "Мета-инфа (OOC)", VERB_CATEGORY_HIDDEN)
 
 	if(CONFIG_GET(flag/allow_metadata))
 		if(client)
@@ -959,59 +948,69 @@
 	puller.stop_pulling()
 	visible_message(span_danger("Ноги [name] путаются и [GEND_HE_SHE(src)] с грохотом пада[PLUR_ET_YUT(src)] на пол!"))
 
-/mob/living/proc/makeTrail(turf/T)
+/mob/living/proc/makeTrail(turf/target_turf)
 	if(no_gravity())
 		return
 
-	var/blood_exists = FALSE
+	if(!isturf(loc))
+		return
 
-	for(var/obj/effect/decal/cleanable/trail_holder/C in loc) // checks for blood splatter already on the floor
-		blood_exists = TRUE
+	var/trail_type = getTrail()
+	if(!trail_type)
+		return
 
-	if(isturf(loc))
-		var/trail_type = getTrail()
+	if(blood_volume < 0.5 * BLOOD_VOLUME_SURVIVE) // don't leave trail if blood volume below a threshold
+		return
 
-		if(trail_type)
-			var/brute_ratio = round(getBruteLoss()/maxHealth, 0.1)
+	apply_blood_trail_bleeding()
 
-			if(blood_volume && blood_volume > max(BLOOD_VOLUME_NORMAL*(1 - brute_ratio * 0.25), 0)) // don't leave trail if blood volume below a threshold
-				setBlood(max(blood_volume - max(1, brute_ratio * 2), 0)) // that depends on our brute damage.
-				var/newdir = get_dir(T, loc)
+	var/newdir = get_dir(target_turf, loc)
+	if(newdir != src.dir)
+		newdir = newdir | dir
 
-				if(newdir != src.dir)
-					newdir = newdir | dir
+		if(newdir == 3) //N + S
+			newdir = NORTH
 
-					if(newdir == 3) //N + S
-						newdir = NORTH
+		else if(newdir == 12) //E + W
+			newdir = EAST
 
-					else if(newdir == 12) //E + W
-						newdir = EAST
+	if((newdir in GLOB.cardinal) && (prob(50)))
+		newdir = turn(get_dir(target_turf, loc), 180)
 
-				if((newdir in GLOB.cardinal) && (prob(50)))
-					newdir = turn(get_dir(T, loc), 180)
+	//prepare on floor blood trail
+	var/on_floor_blood_exists = FALSE
+	for(var/obj/effect/decal/cleanable/trail_holder/trail in loc) // checks for blood splatter already on the floor
+		on_floor_blood_exists = TRUE
+	if(!on_floor_blood_exists)
+		new /obj/effect/decal/cleanable/trail_holder(loc)
 
-				if(!blood_exists)
-					new /obj/effect/decal/cleanable/trail_holder(loc)
+	for(var/obj/effect/decal/cleanable/trail_holder/trail in loc)
+		if((((newdir in trail.existing_dirs) && trail_type != "trails_1" && trail_type != "trails_2") || length(trail.existing_dirs) > 16))
+			continue //maximum amount of overlays is 16 (all light & heavy directions filled)
 
-				for(var/obj/effect/decal/cleanable/trail_holder/TH in loc)
-					if((!(newdir in TH.existing_dirs) || trail_type == "trails_1" || trail_type == "trails_2") && length(TH.existing_dirs) <= 16) //maximum amount of overlays is 16 (all light & heavy directions filled)
-						TH.existing_dirs += newdir
-						TH.overlays.Add(image('icons/effects/blood.dmi', trail_type, dir = newdir))
-						TH.transfer_mob_blood_dna(src)
+		trail.existing_dirs += newdir
+		trail.overlays.Add(image('icons/effects/blood.dmi', trail_type, dir = newdir))
+		trail.transfer_mob_blood_dna(src)
 
-						if(ishuman(src))
-							var/mob/living/carbon/human/H = src
+		if(ishuman(src))
+			var/mob/living/carbon/human/human_target = src
+			if(human_target.dna.species.blood_color)
+				trail.color = human_target.dna.species.blood_color
+			continue
 
-							if(H.dna.species.blood_color)
-								TH.color = H.dna.species.blood_color
+		trail.color = BLOOD_COLOR_RED
 
-						else
-							TH.color = BLOOD_COLOR_RED
+/mob/living/proc/apply_blood_trail_bleeding() // that depends on our brute damage.
+	var/brute_ratio = round(getBruteLoss() / maxHealth, 0.1)
+	setBlood(max(blood_volume - max(1, brute_ratio * 2), 0))
 
 /mob/living/carbon/human/makeTrail(turf/T)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD) || !bleed_rate)
 		return
 	..()
+
+/mob/living/carbon/human/apply_blood_trail_bleeding() // that depends on our bleed rate
+	AdjustBlood(-bleed_rate)
 
 /mob/living/proc/getTrail()
 	if(getBruteLoss() < 300)
@@ -1036,10 +1035,7 @@
 		return FALSE
 	return TRUE
 
-/mob/living/verb/resist()
-	set name = "Сопротивляться"
-	set category = VERB_CATEGORY_IC
-
+GAME_VERB(/mob/living, resist, "Сопротивляться", VERB_CATEGORY_IC)
 	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_resist)))
 
 ///proc extender of [/mob/living/verb/resist] meant to make the process queable if the server is overloaded when the verb is called
@@ -1085,19 +1081,19 @@
 			if(vampire_grab)
 				. = vampire_grab.grab_resist_chances[MARTIAL_GRAB_AGGRESSIVE]
 			else
-				var/martial_override = grabber.mind?.martial_art?.get_resist_chance(GRAB_AGGRESSIVE)
+				var/martial_override = grabber.mind?.martial_art?.get_resist_chance(GRAB_AGGRESSIVE, grabber.pulling)
 				. = isnull(martial_override) ? GRAB_RESIST_CHANCE_AGGRESSIVE : martial_override
 		if(GRAB_NECK)
 			if(vampire_grab)
 				. = vampire_grab.grab_resist_chances[MARTIAL_GRAB_NECK]
 			else
-				var/martial_override = grabber.mind?.martial_art?.get_resist_chance(GRAB_NECK)
+				var/martial_override = grabber.mind?.martial_art?.get_resist_chance(GRAB_NECK, grabber.pulling)
 				. = isnull(martial_override) ? GRAB_RESIST_CHANCE_NECK : martial_override
 		if(GRAB_KILL)
 			if(vampire_grab)
 				. = vampire_grab.grab_resist_chances[MARTIAL_GRAB_KILL]
 			else
-				var/martial_override = grabber.mind?.martial_art?.get_resist_chance(GRAB_KILL)
+				var/martial_override = grabber.mind?.martial_art?.get_resist_chance(GRAB_KILL, grabber.pulling)
 				. = isnull(martial_override) ? GRAB_RESIST_CHANCE_KILL : martial_override
 	if(. > 0)
 		if(ishuman(src))
@@ -1331,16 +1327,19 @@
 	return HEARING_PROTECTION_NONE
 
 /mob/living/singularity_act()
-	investigate_log("([key_name_log(src)]) has been consumed by the singularity.", INVESTIGATE_ENGINE) //Oh that's where the clown ended up!
+	investigate_log("has been consumed by the singularity.", INVESTIGATE_ENGINE) //Oh that's where the clown ended up!
+	investigate_log("has been gibbed by the singularity.", INVESTIGATE_DEATHS)
 	gib()
 	return 20
 
-/mob/living/singularity_pull(S, current_size)
+/mob/living/singularity_pull(atom/singularity, current_size)
 	..()
+	if(move_resist == INFINITY)
+		return
 	if(current_size >= STAGE_SIX) //your puny magboots/wings/whatever will not save you against supermatter singularity
-		throw_at(S, 14, 3, src, TRUE)
+		throw_at(singularity, 14, 3, src, TRUE)
 	else if(!mob_negates_gravity())
-		step_towards(src,S)
+		step_towards(src, singularity)
 
 /mob/living/narsie_act()
 	if(client)
@@ -1386,13 +1385,13 @@
 	..()
 
 /// Helper proc that causes the mob to do a jittering animation by jitter_amount.
-/// `jitteriness` will only apply up to 300 (maximum jitter effect).
-/mob/living/proc/do_jitter_animation(jitteriness, loop_amount = 6)
-	var/amplitude = min(4, (jitteriness / 100) + 1)
-	var/pixel_x_diff = rand(-amplitude, amplitude)
-	var/pixel_y_diff = rand(-amplitude / 3, amplitude / 3)
-	animate(src, pixel_x = pixel_x_diff, pixel_y = pixel_y_diff, time = 0.2 SECONDS, loop = loop_amount, flags = ANIMATION_PARALLEL)
-	animate(pixel_x = -pixel_x_diff, pixel_y = -pixel_y_diff, time = 0.2 SECONDS)
+/// `jitter_amount` will only apply up to 300 (maximum jitter effect).
+/mob/living/proc/do_jitter_animation(jitter_amount = 100, loop_amount = 6)
+	var/amplitude = min(4, (jitter_amount / 100) + 1)
+	var/pixel_w_diff = rand(-amplitude, amplitude)
+	var/pixel_z_diff = rand(-amplitude / 3, amplitude / 3)
+	animate(src, pixel_w = pixel_w_diff, pixel_z = pixel_z_diff, time = 0.2 SECONDS, loop = loop_amount, flags = ANIMATION_RELATIVE|ANIMATION_PARALLEL)
+	animate(pixel_w = -pixel_w_diff, pixel_z = -pixel_z_diff, time = 0.2 SECONDS, flags = ANIMATION_RELATIVE)
 
 /mob/living/proc/get_temperature(datum/gas_mixture/environment)
 	if(istype(loc, /obj/structure/closet/crate/critter))
@@ -1438,7 +1437,9 @@
 	. = TRUE
 	to_chat(user, span_notice("Вы начинаете разделывать [declent_ru(ACCUSATIVE)]..."))
 	playsound(loc, 'sound/weapons/slice.ogg', 50, TRUE, -1)
-	if(!do_after(user, I.has_speed_harvest ? 1 SECONDS : (4 SECONDS * mob_size), src, NONE, max_interact_count = 1, cancel_on_max = TRUE) || !Adjacent(user))
+	CALCULATE_SKILL_MOD(user, BUTCHERING_SPEED_MOD, butchering_skill_mod)
+	var/butchering_duration = I.has_speed_harvest ? 1 SECONDS : (4 SECONDS * mob_size)
+	if(!do_after(user, butchering_duration * butchering_skill_mod, src, NONE, max_interact_count = 1, cancel_on_max = TRUE) || !Adjacent(user))
 		return .
 	harvest(user)
 
@@ -1452,11 +1453,17 @@
 	visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] разделывает [declent_ru(ACCUSATIVE)]."))
 	gib()
 
-/mob/living/proc/can_use_guns(obj/item/gun/G)
-	if(G.trigger_guard != TRIGGER_GUARD_ALLOW_ALL && !IsAdvancedToolUser() && !is_monkeybasic(src))
+/mob/living/proc/can_use_guns(obj/item/gun/gun)
+	if(gun.trigger_guard != TRIGGER_GUARD_ALLOW_ALL && !IsAdvancedToolUser() && !is_monkeybasic(src))
 		to_chat(src, span_warning("У вас недостаточно ловкости для этого!"))
-		return 0
-	return 1
+		return FALSE
+	if(gun.trigger_guard == TRIGGER_GUARD_NONE)
+		to_chat(src, span_warning("Вы не можете стрелять из этого!"))
+		return FALSE
+	if(HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
+		balloon_alert(src, "руки скованы!")
+		return FALSE
+	return TRUE
 
 /mob/living/can_be_pulled(atom/movable/puller, grab_state, force, supress_message)
 	return ..() && !(buckled?.buckle_prevents_pull)
@@ -1571,12 +1578,10 @@
 
 			//Share diseases that are spread by touch
 			for(var/datum/disease/virus/virus in diseases)
-				if(virus.spread_flags & CONTACT)
-					virus.Contract(pulled_living, act_type = CONTACT, need_protection_check = TRUE, zone = zone_selected)
+				virus.Contract(pulled_living, act_type = CONTACT, need_protection_check = TRUE, zone = zone_selected)
 
 			for(var/datum/disease/virus/virus in pulled_living.diseases)
-				if(virus.spread_flags & CONTACT)
-					virus.Contract(src, act_type = CONTACT, need_protection_check = TRUE, zone = hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
+				virus.Contract(src, act_type = CONTACT, need_protection_check = TRUE, zone = hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 
 			if(iscarbon(pulled_living) && HAS_TRAIT(src, TRAIT_STRONG_GRABBER))
 				pulled_living.grabbedby(src)
@@ -1587,7 +1592,9 @@
 
 	update_pull_movespeed()
 
-/mob/living/proc/set_pull_offsets(mob/living/target, grab_state_to_offset = GRAB_PASSIVE)
+/mob/living/proc/set_pull_offsets(mob/living/target, grab_state_to_offset = GRAB_PASSIVE, animate = TRUE)
+	if(HAS_TRAIT(target, TRAIT_FORCE_GRASPED))
+		return // Force Grab should not rotate or pixel-shift the victim.
 	if(target.buckled)
 		return //don't make them change direction or offset them if they're buckled into something.
 	var/offset = 0
@@ -1602,33 +1609,30 @@
 			offset = GRAB_PIXEL_SHIFT_KILL
 	var/same_loc = target.loc == loc
 	var/direction = same_loc ? dir : get_dir(target, src)
-	var/target_pixel_x = target.base_pixel_x + target.body_position_pixel_x_offset
-	var/target_pixel_y = target.base_pixel_y + target.body_position_pixel_y_offset
 	target.setDir(direction)
 	target.update_layer()
-	if(direction & NORTH)
-		target_pixel_y += offset
-	else if(direction & SOUTH)
-		target_pixel_y -= offset
-	if(direction & EAST)
-		if(same_loc && target.lying_angle == LYING_ANGLE_EAST) //update the dragged dude's direction if we've turned
-			target.set_lying_angle(LYING_ANGLE_WEST)
-		else if(!same_loc && target.lying_angle == LYING_ANGLE_WEST)
-			target.set_lying_angle(LYING_ANGLE_EAST)
-		target_pixel_x += offset
-	else if(direction & WEST)
-		if(same_loc && target.lying_angle == LYING_ANGLE_WEST)
-			target.set_lying_angle(LYING_ANGLE_EAST)
-		else if(!same_loc && target.lying_angle == LYING_ANGLE_EAST)
-			target.set_lying_angle(LYING_ANGLE_WEST)
-		target_pixel_x -= offset
-	animate(target, pixel_x = target_pixel_x, pixel_y = target_pixel_y, 0.3 SECONDS)
+	var/dir_filter = target.dir
+	if(ISDIAGONALDIR(dir_filter))
+		dir_filter = EWCOMPONENT(dir_filter)
+	switch(dir_filter)
+		if(NORTH)
+			target.add_offsets(GRABBING_TRAIT, x_add = 0, y_add = offset, animate = animate)
+		if(SOUTH)
+			target.add_offsets(GRABBING_TRAIT, x_add = 0, y_add = -offset, animate = animate)
+		if(EAST)
+			if(target.lying_angle == LYING_ANGLE_WEST) //update the dragged dude's direction if we've turned
+				target.set_lying_angle(LYING_ANGLE_EAST)
+			target.add_offsets(GRABBING_TRAIT, x_add = offset, y_add = 0, animate = animate)
+		if(WEST)
+			if(target.lying_angle == LYING_ANGLE_EAST)
+				target.set_lying_angle(LYING_ANGLE_WEST)
+			target.add_offsets(GRABBING_TRAIT, x_add = -offset, y_add = 0, animate = animate)
 
 /mob/living/proc/reset_pull_offsets(mob/living/target, override)
 	if(!override && target.buckled)
 		return
 	update_layer()
-	animate(target, pixel_x = target.base_pixel_x + target.body_position_pixel_x_offset , pixel_y = target.base_pixel_y + target.body_position_pixel_y_offset, 0.1 SECONDS)
+	target.remove_offsets(GRABBING_TRAIT)
 
 /mob/living/Move_Pulled(atom/moving_atom)
 	. = ..()
@@ -1687,55 +1691,6 @@
 	for(var/obj/item/item as anything in get_equipped_items(INCLUDE_POCKETS | INCLUDE_HELD))
 		item.extinguish_light(force)
 
-/mob/living/vv_edit_var(var_name, var_value)
-	switch(var_name)
-		if(NAMEOF(src, maxHealth))
-			if(!isnum(var_value) || var_value <= 0)
-				return FALSE
-		if(NAMEOF(src, health)) //this doesn't work. gotta use procs instead.
-			return FALSE
-		if(NAMEOF(src, resting))
-			set_resting(var_value)
-			. = TRUE
-		if(NAMEOF(src, lying_angle))
-			set_lying_angle(var_value)
-			. = TRUE
-		if(NAMEOF(src, buckled))
-			set_buckled(var_value)
-			. = TRUE
-		if(NAMEOF(src, num_legs))
-			set_num_legs(var_value)
-			. = TRUE
-		if(NAMEOF(src, usable_legs))
-			set_usable_legs(var_value)
-			. = TRUE
-		if(NAMEOF(src, num_hands))
-			set_num_hands(var_value)
-			. = TRUE
-		if(NAMEOF(src, usable_hands))
-			set_usable_hands(var_value)
-			. = TRUE
-		if(NAMEOF(src, body_position))
-			set_body_position(var_value)
-			. = TRUE
-		if(NAMEOF(src, current_size))
-			if(var_value == 0) //prevents divisions of and by zero.
-				return FALSE
-			update_transform(var_value/current_size)
-			. = TRUE
-
-	if(!isnull(.))
-		datum_flags |= DF_VAR_EDITED
-		return .
-
-	. = ..()
-
-	switch(var_name)
-		if(NAMEOF(src, maxHealth))
-			updatehealth(reason = "var edit")
-		if(NAMEOF(src, lighting_alpha))
-			sync_lighting_plane_alpha()
-
 /mob/living/throw_at(atom/target, range, speed, mob/thrower, spin, diagonals_first, datum/callback/callback, force, dodgeable, block_movement)
 	stop_pulling()
 	return ..()
@@ -1777,13 +1732,9 @@
 		return TRUE
 	face_atom(target)
 	if(!has_vision(information_only = TRUE))
-		to_chat(src, chat_box_regular(span_notice("Здесь что-то есть, но вы не видите — что именно.")), MESSAGE_TYPE_INFO, confidential = TRUE)
+		to_chat(src, boxed_message(span_notice("Здесь что-то есть, но вы не видите — что именно.")), MESSAGE_TYPE_INFO, confidential = TRUE)
 		return TRUE
 	return FALSE
-
-/mob/living/examine(mob/user, infix, suffix)
-	. = ..()
-	SEND_SIGNAL(src, COMSIG_LIVING_EXAMINE, user, .)
 
 /**
  * Sets the mob's direction lock towards a given atom.
@@ -1865,6 +1816,8 @@
 	. = ..()
 	if(. == FALSE) //null is a valid value here, we only want to return if FALSE is explicitly passed.
 		return .
+
+	update_incapacitated()
 	/*
 	if(pulledby)
 		if(!. && stat == SOFT_CRIT)
@@ -1941,6 +1894,7 @@
 	if(!resting)
 		get_up()
 
+#define LYING_OFFSET "lying_offset"
 /// Proc to append behavior related to lying down.
 /mob/living/proc/on_lying_down(new_lying_angle)
 	update_layer()
@@ -1948,7 +1902,7 @@
 	if(HAS_TRAIT(src, TRAIT_FLOORED) && !(dir & (NORTH|SOUTH)))
 		setDir(pick(NORTH, SOUTH)) // We are and look helpless.
 	if(rotate_on_lying)
-		body_position_pixel_y_offset = pixel_y_lying_offset
+		add_offsets(LYING_OFFSET, y_add = pixel_y_lying_offset)
 	if(!buckled || buckled.buckle_lying == NO_BUCKLE_LYING)
 		lying_angle_on_lying_down(new_lying_angle)
 
@@ -1961,16 +1915,16 @@
 	update_layer()
 	remove_traits(list(TRAIT_UI_BLOCKED, TRAIT_PULL_BLOCKED, TRAIT_UNDENSE), LYING_DOWN_TRAIT)
 	// Make sure it doesn't go out of the southern bounds of the tile when standing.
-	body_position_pixel_y_offset = get_pixel_y_offset_standing(current_size)
+	remove_offsets(LYING_OFFSET)
 	set_lying_angle(0)
 
+#undef LYING_OFFSET
+
 /// Returns what the body_position_pixel_y_offset should be if the current size were `value`
-/mob/living/proc/get_pixel_y_offset_standing(value)
+/mob/living/proc/get_transform_translation_size(value)
 	return (value-1) * get_cached_height() * 0.5
 
-/mob/living/proc/toggle_resting()
-	set name = "Лечь"
-	set category = VERB_CATEGORY_IC
+GAME_VERB_PROC(/mob/living, toggle_resting, "Лечь", VERB_CATEGORY_IC)
 
 	set_resting(!resting, silent = FALSE)
 
@@ -2083,6 +2037,7 @@
 			update_blurry_effects()
 			update_unconscious_overlay()
 		if(DEAD)
+			REMOVE_TRAIT(src, TRAIT_DEAF, STAT_TRAIT)
 			update_sight()
 			update_blind_effects()
 			update_blurry_effects()
@@ -2096,6 +2051,7 @@
 				REMOVE_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_KNOCKEDOUT)
 			remove_traits(list(TRAIT_HANDS_BLOCKED, TRAIT_INCAPACITATED, TRAIT_FLOORED), STAT_TRAIT)
 		if(DEAD)
+			ADD_TRAIT(src, TRAIT_DEAF, STAT_TRAIT)
 			SetDizzy(0)
 			SetJitter(0)
 			SetLoseBreath(0)
@@ -2169,10 +2125,10 @@
 
 	update_ssd_overlay()	// special SSD overlay handling
 
-/mob/living/verb/succumb()
-	set hidden = TRUE
+GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
+	VERB_ARG(whispered, VERB_ARG_TYPE_NUM, VERB_ARG_SOURCE_INPUT)
 	// if you use the verb you better mean it
-	do_succumb(FALSE)
+	do_succumb(!whispered)
 
 /mob/living/proc/do_succumb(cancel_on_no_words)
 	if(stat == DEAD)
@@ -2222,19 +2178,19 @@
 
 /mob/living/magic_charge_act(mob/user)
 	if(LAZYLEN(mob_spell_list))
-		for(var/obj/effect/proc_holder/spell/spell as anything in mob_spell_list)
-			if(spell.cooldown_handler.is_on_cooldown())
+		for(var/datum/action/cooldown/spell/spell as anything in mob_spell_list)
+			if(spell.next_use_time >= world.time)
 				continue
 
-			spell.revert_cast()
+			spell.reset_spell_cooldown()
 			. |= RECHARGE_SUCCESSFUL
 
 	if(LAZYLEN(mind?.spell_list))
-		for(var/obj/effect/proc_holder/spell/spell as anything in mind?.spell_list)
-			if(spell.cooldown_handler.is_on_cooldown())
+		for(var/datum/action/cooldown/spell/spell as anything in mind?.spell_list)
+			if(spell.next_use_time >= world.time)
 				continue
 
-			spell.revert_cast()
+			spell.reset_spell_cooldown()
 			. |= RECHARGE_SUCCESSFUL
 
 	to_chat(src, span_notice("Вы чувствуете [(. & RECHARGE_SUCCESSFUL) ? "поток магической энергии, это приятно!" : "себя очень странно на мгновение, но это проходит."]"))
@@ -2263,3 +2219,203 @@
 /// Prints an ominous message if something bad is going to happen to you
 /mob/living/proc/ominous_nosebleed()
 	to_chat(src, span_warning("You feel a bit nauseous for just a moment."))
+
+
+/**
+ * Adds an offset to the mob's pixel position.
+ *
+ * * source: The source of the offset, a string
+ * * w_add: pixel_w offset
+ * * x_add: pixel_x offset
+ * * y_add: pixel_y offset
+ * * z_add: pixel_z offset
+ * * animate: If TRUE, the mob will animate to the new position. If FALSE, it will instantly move.
+ */
+/mob/living/proc/add_offsets(source, w_add, x_add, y_add, z_add, animate = TRUE)
+	LAZYINITLIST(offsets)
+	if(isnum(w_add))
+		LAZYSET(offsets[PIXEL_W_OFFSET], source, w_add)
+	if(isnum(x_add))
+		LAZYSET(offsets[PIXEL_X_OFFSET], source, x_add)
+	if(isnum(y_add))
+		LAZYSET(offsets[PIXEL_Y_OFFSET], source, y_add)
+	if(isnum(z_add))
+		LAZYSET(offsets[PIXEL_Z_OFFSET], source, z_add)
+	update_offsets(animate)
+
+/**
+ * Goes through all pixel adjustments and removes any tied to the passed source.
+ *
+ * * source: The source of the offset to remove
+ * * animate: If TRUE, the mob will animate to the position with any offsets removed. If FALSE, it will instantly move.
+ */
+/mob/living/proc/remove_offsets(source, animate = TRUE)
+	for(var/offset in offsets)
+		LAZYREMOVE(offsets[offset], source)
+		ASSOC_UNSETEMPTY(offsets, offset)
+	UNSETEMPTY(offsets)
+	update_offsets(animate)
+
+/**
+ * Updates the mob's pixel position according to the offsets.
+ *
+ * * animate: If TRUE, the mob will animate to the new position. If FALSE, it will instantly move.
+ *
+ * Returns TRUE if the mob's position has changed, FALSE otherwise.
+ */
+/mob/living/proc/update_offsets(animate = FALSE)
+	var/new_w = base_pixel_w
+	var/new_x = base_pixel_x
+	var/new_y = base_pixel_y
+	var/new_z = base_pixel_z
+
+	for(var/offset_key in LAZYACCESS(offsets, PIXEL_W_OFFSET))
+		new_w += offsets[PIXEL_W_OFFSET][offset_key]
+	for(var/offset_key in LAZYACCESS(offsets, PIXEL_X_OFFSET))
+		new_x += offsets[PIXEL_X_OFFSET][offset_key]
+	for(var/offset_key in LAZYACCESS(offsets, PIXEL_Y_OFFSET))
+		new_y += offsets[PIXEL_Y_OFFSET][offset_key]
+	for(var/offset_key in LAZYACCESS(offsets, PIXEL_Z_OFFSET))
+		new_z += offsets[PIXEL_Z_OFFSET][offset_key]
+
+	if(new_w == pixel_w && new_x == pixel_x && new_y == pixel_y && new_z == pixel_z)
+		return FALSE
+
+	SEND_SIGNAL(src, COMSIG_LIVING_UPDATE_OFFSETS, new_x, new_y, new_w, new_z, animate)
+
+	if(!animate)
+		pixel_w = new_w
+		pixel_x = new_x
+		pixel_y = new_y
+		pixel_z = new_z
+		return TRUE
+
+	// ensures the floating animation doesn't mess with our animation
+	if(HAS_TRAIT(src, TRAIT_MOVE_FLOATING))
+		ADD_TRAIT(src, TRAIT_NO_FLOATING_ANIM, UPDATE_OFFSET_TRAIT)
+		addtimer(TRAIT_CALLBACK_REMOVE(src, TRAIT_NO_FLOATING_ANIM, UPDATE_OFFSET_TRAIT), 0.3 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE)
+
+	animate(src,
+		pixel_w = new_w,
+		pixel_x = new_x,
+		pixel_y = new_y,
+		pixel_z = new_z,
+		flags = ANIMATION_PARALLEL,
+		time = UPDATE_TRANSFORM_ANIMATION_TIME,
+	)
+	return TRUE
+
+/**
+ * Checks if we are offset by the passed source for the passed pixel.
+ *
+ * * source: The source of the offset
+ * If not supplied, it will report the total offset of the passed pixel.
+ * * pixel: Optional, The pixel to check.
+ * If not supplied, just reports if it's offset by the source at all (returning the first offset found).
+ *
+ * Returns the offset if we are, 0 otherwise.
+ */
+/mob/living/proc/has_offset(source, pixel)
+	if(isnull(source) && isnull(pixel))
+		stack_trace("has_offset() requires at least one argument.")
+		return 0
+
+	if(isnull(source))
+		if(!length(offsets?[pixel]))
+			return 0
+
+		var/total_found_offset = 0
+		for(var/found_offset in offsets[pixel])
+			total_found_offset += has_offset(found_offset, pixel)
+		return total_found_offset
+
+	if(isnull(pixel))
+		for(var/found_pixel in offsets)
+			var/found_offset = has_offset(source, found_pixel)
+			if(found_offset)
+				return found_offset
+
+		return 0
+
+	return offsets?[pixel]?[source] || 0
+
+// Updates offsets if base pixel changes
+// Future TODO: move base pixel onto /obj and make mobs just set a base pixel using a source
+/mob/living/set_base_pixel_x(new_value)
+	. = ..()
+	update_offsets()
+
+/mob/living/set_base_pixel_y(new_value)
+	. = ..()
+	update_offsets()
+
+/// Returns a string for the specified body zone. If we have a bodypart in this zone, refers to its plaintext_zone instead.
+/mob/living/proc/parse_zone_with_bodypart(zone)
+	var/obj/item/organ/external/part = get_bodypart(zone)
+
+	return part?.plaintext_zone || parse_zone(zone)
+
+/mob/living/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	if(!isgun(held_item))
+		return
+
+	var/obj/item/gun/held_gun = held_item
+	if(!held_gun.can_hold_up || user.a_intent != INTENT_HARM)
+		return
+
+	context[SCREENTIP_CONTEXT_RMB] = "Взять на мушку"
+	return CONTEXTUAL_SCREENTIP_SET
+
+/mob/living/proc/adjust_max_health(amount)
+	maxHealth = (maxHealth + amount)
+	updatehealth()
+
+/**
+ * Used to update the makeup on a human and apply/remove lipstick traits, then store/unstore them on the head object in case it gets severed
+ **/
+/mob/living/proc/update_lips(new_style, new_color, apply_trait, update = TRUE)
+	return
+
+/**
+ * A wrapper for [mob/living/carbon/human/proc/update_lips] that sets the lip style and color to null.
+ **/
+/mob/living/proc/clean_lips()
+	return
+
+/mob/living/proc/set_gene_stability(value)
+	if(gene_stability == value)
+		return
+
+	gene_stability = value
+
+	if(ignore_gene_stability)
+		return
+
+	if(value < GENETIC_DAMAGE_STAGE_3)
+		apply_status_effect(/datum/status_effect/gene_instability/major/critical)
+		return
+
+	if(value < GENETIC_DAMAGE_STAGE_2)
+		apply_status_effect(/datum/status_effect/gene_instability/major)
+		return
+
+	if(value < GENETIC_DAMAGE_STAGE_1)
+		apply_status_effect(/datum/status_effect/gene_instability/minor)
+		return
+	remove_status_effect(/datum/status_effect/gene_instability)
+
+/mob/living/proc/embed_item_inside(obj/item/thing, embedded_zone, silent = FALSE)
+	return
+
+/mob/living/proc/vomit(
+	lost_nutrition = VOMIT_NUTRITION_LOSS,
+	mode = NONE,
+	stun = VOMIT_STUN_TIME,
+	distance = VOMIT_DISTANCE,
+	message = TRUE
+)
+	return
+
+/mob/living/proc/check_brain_for_complex_interactions()
+	return getBrainLoss() < 60

@@ -35,7 +35,7 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 	origin_tech = "programming=2"
 
 	light_on = FALSE
-	light_system = MOVABLE_LIGHT_DIRECTIONAL
+	light_system = OVERLAY_LIGHT_DIRECTIONAL
 	light_range = 2
 
 	interaction_flags_atom = parent_type::interaction_flags_atom | INTERACT_ATOM_ALLOW_USER_LOCATION | INTERACT_ATOM_IGNORE_MOBILITY
@@ -94,6 +94,7 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 		new/datum/data/pda/app/manifest,
 		new/datum/data/pda/app/atmos_scanner,
 		new/datum/data/pda/utility/flashlight,
+		new/datum/data/pda/app/bank,
 	)
 	var/list/shortcut_cache = list()
 	var/list/shortcut_cat_order = list()
@@ -171,7 +172,7 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 	if(loc != user)
 		return FALSE
 
-	if(user.incapacitated() || !isAI(user) && HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || !isAI(user) && HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE
 
 	return TRUE
@@ -224,10 +225,7 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 /obj/item/pda/proc/close(mob/user)
 	SStgui.close_uis(src)
 
-/obj/item/pda/verb/verb_reset_pda()
-	set category = VERB_CATEGORY_OBJECT
-	set name = "Сброс КПК"
-	set src in usr
+GAME_VERB_SRC(/obj/item/pda, verb_reset_pda, usr, "Сброс КПК", VERB_CATEGORY_HIDDEN)
 
 	if(issilicon(usr))
 		return
@@ -272,26 +270,7 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 	request_cartridge?.on_id_updated()
 	update_icon(UPDATE_OVERLAYS)
 
-/obj/item/pda/verb/verb_remove_id()
-	set category = VERB_CATEGORY_OBJECT
-	set name = "Извлечь ID-карту"
-	set src in usr
-
-	if(issilicon(usr))
-		return
-
-	if(can_use(usr))
-		if(id)
-			remove_id(usr)
-		else
-			to_chat(usr, span_notice("This PDA does not have an ID in it."))
-	else
-		to_chat(usr, span_notice("You cannot do this while restrained."))
-
-/obj/item/pda/verb/verb_remove_pen()
-	set category = VERB_CATEGORY_OBJECT
-	set name = "Извлечь ручку"
-	set src in usr
+GAME_VERB_SRC(/obj/item/pda, verb_remove_pen, usr, "Извлечь ручку", VERB_CATEGORY_HIDDEN)
 	remove_pen(usr)
 
 /obj/item/pda/proc/remove_pen(mob/user)
@@ -549,11 +528,14 @@ GLOBAL_LIST_EMPTY(name_to_PDAs)
 
 // Pass along the pulse to atoms in contents, largely added so pAIs are vulnerable to EMP
 /obj/item/pda/emp_act(severity)
+	. = ..()
 	for(var/atom/A in src)
 		A.emp_act(severity)
 
 /obj/item/pda/proc/play_ringtone(list/balloon_alertees)
 	var/sound_file = ttone_sound[ttone] ? ttone_sound[ttone] : 'sound/machines/twobeep_high.ogg'
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_PDA_GLITCHED))
+		sound_file = SFX_GLITCHED_PDA_RINGTONE
 	playsound(loc, sound_file, 50, TRUE)
 	var/ring_message = "*[ttone]*"
 	audible_message(ring_message)

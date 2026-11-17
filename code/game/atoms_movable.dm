@@ -57,6 +57,7 @@
 	var/max_buckled_mobs = 1
 	/// Whether things buckled to this atom can be pulled while they're buckled
 	var/buckle_prevents_pull = FALSE
+	var/buckle_bonus_spread = 45
 
 	/**
 	  * In case you have multiple types, you automatically use the most useful one.
@@ -78,10 +79,10 @@
 	/// without snowflake code all of the place.
 	var/set_dir_on_move = TRUE
 
-	/// Either FALSE, [EMISSIVE_BLOCK_GENERIC], or [EMISSIVE_BLOCK_UNIQUE]
-	var/blocks_emissive = FALSE
+	/// Either [EMISSIVE_BLOCK_NONE], [EMISSIVE_BLOCK_GENERIC], or [EMISSIVE_BLOCK_UNIQUE]
+	var/blocks_emissive = EMISSIVE_BLOCK_NONE
 	///Internal holder for emissive blocker object, do not use directly use blocks_emissive
-	var/atom/movable/emissive_blocker/em_block
+	var/atom/movable/render_step/emissive_blocker/em_block
 
 	///Lazylist to keep track on the sources of illumination.
 	var/list/affected_dynamic_lights
@@ -123,40 +124,33 @@
 	/// Last location of the atom for demo recording purposes
 	var/atom/demo_last_loc
 
+/mutable_appearance/emissive_blocker
+
+/mutable_appearance/emissive_blocker/New()
+	. = ..()
+	// Need to do this here because it's overridden by the parent call
+	// This is a microop which is the sole reason why this child exists, because its static this is a really cheap way to set color without setting or checking it every time we create an atom
+	color = EM_BLOCK_COLOR
+
 /atom/movable/attempt_init(loc, ...)
-	var/turf/T = get_turf(src)
-	if(T && SSatoms.initialized != INITIALIZATION_INSSATOMS && GLOB.space_manager.is_zlevel_dirty(T.z))
-		GLOB.space_manager.postpone_init(T.z, src)
+	var/turf/current_turf = get_turf(src)
+	if(current_turf && SSatoms.initialized != INITIALIZATION_INSSATOMS && GLOB.space_manager.is_zlevel_dirty(current_turf.z))
+		GLOB.space_manager.postpone_init(current_turf.z, src)
 		return
 	. = ..()
 
 /atom/movable/Initialize(mapload, ...)
 	. = ..()
-	switch(blocks_emissive)
-		if(EMISSIVE_BLOCK_GENERIC)
-			var/static/mutable_appearance/emissive_blocker/blocker = new
-			blocker.icon = icon
-			blocker.icon_state = icon_state
-			blocker.dir = dir
-			blocker.alpha = alpha
-			blocker.appearance_flags |= appearance_flags
-			blocker.plane = GET_NEW_PLANE(EMISSIVE_PLANE, PLANE_TO_OFFSET(plane))
-			// Ok so this is really cursed, but I want to set with this blocker cheaply while
-			// still allowing it to be removed from the overlays list later.
-			// So I'm gonna flatten it, then insert the flattened overlay into overlays AND the managed overlays list, directly.
-			// I'm sorry!
-			var/mutable_appearance/flat = blocker.appearance
-			overlays += flat
-			if(managed_overlays)
-				if(islist(managed_overlays))
-					managed_overlays += flat
-				else
-					managed_overlays = list(managed_overlays, flat)
-			else
-				managed_overlays = flat
 
-		if(EMISSIVE_BLOCK_UNIQUE)
-			render_target = UID()
+	// This one is incredible.
+	// `if(x) else { /* code */ }` is surprisingly fast, and it's faster than a switch, which is seemingly not a jump table.
+	// From what I can tell, a switch case checks every single branch individually, although sane, is slow in a hot proc like this.
+	// So, we make the most common `blocks_emissive` value, EMISSIVE_BLOCK_GENERIC, 0, getting to the fast else branch quickly.
+	// If it fails, then we can check over every value it can be (here, EMISSIVE_BLOCK_UNIQUE is the only one that matters).
+	// This saves several hundred milliseconds of init time.
+	if(blocks_emissive)
+		if(blocks_emissive == EMISSIVE_BLOCK_UNIQUE)
+			render_target = UID_of(src)
 			em_block = new(null, src)
 			overlays += em_block
 			if(managed_overlays)
@@ -166,14 +160,39 @@
 					managed_overlays = list(managed_overlays, em_block)
 			else
 				managed_overlays = em_block
+	else
+		var/static/mutable_appearance/emissive_blocker/blocker = new()
+		if(!blocker)
+			WARNING("Emissive blocker static instance is null during init of [src]! Skipping emissive setup.")
+			return
+		blocker.icon = icon
+		blocker.icon_state = icon_state
+		blocker.dir = dir
+		blocker.appearance_flags = appearance_flags | EMISSIVE_APPEARANCE_FLAGS
+		blocker.plane = GET_NEW_PLANE(EMISSIVE_PLANE, PLANE_TO_OFFSET(plane)) // Takes a light path through the normal macro for a microop
+		if(IS_TOPDOWN_PLANE(plane))
+			blocker.layer = TOPDOWN_TO_EMISSIVE_LAYER(layer)
+		// Ok so this is really cursed, but I want to set with this blocker cheaply while
+		// Still allowing it to be removed from the overlays list later
+		// So I'm gonna flatten it, then insert the flattened overlay into overlays AND the managed overlays list, directly
+		// I'm sorry
+		var/mutable_appearance/flat = blocker.appearance
+		overlays += flat
+		if(managed_overlays)
+			if(islist(managed_overlays))
+				managed_overlays += flat
+			else
+				managed_overlays = list(managed_overlays, flat)
+		else
+			managed_overlays = flat
 
 	if(opacity)
 		AddElement(/datum/element/light_blocking)
 
 	switch(light_system)
-		if(MOVABLE_LIGHT)
+		if(OVERLAY_LIGHT)
 			AddComponent(/datum/component/overlay_lighting)
-		if(MOVABLE_LIGHT_DIRECTIONAL)
+		if(OVERLAY_LIGHT_DIRECTIONAL)
 			AddComponent(/datum/component/overlay_lighting, is_directional = TRUE)
 
 /atom/movable/Destroy(force)
@@ -203,23 +222,51 @@
 
 	. = ..()
 
-	LAZYNULL(important_recursive_contents)//has to be before moveToNullspace() so that we can exit our spatial_grid cell if we're in it
-
 	if(loc)
 		loc.handle_atom_del(src)
-	for(var/atom/movable/AM in contents)
-		qdel(AM)
+	for(var/atom/movable/movable_content in contents)
+		qdel(movable_content)
+
 	move_to_null_space()
 
-/atom/movable/get_emissive_block()
-	switch(blocks_emissive)
-		if(EMISSIVE_BLOCK_GENERIC)
-			return fast_emissive_blocker(src)
-		if(EMISSIVE_BLOCK_UNIQUE)
-			if(!em_block && !QDELETED(src))
-				render_target = UID()
+	// This absolutely must be after moveToNullspace()
+	// We rely on Entered and Exited to manage this list, and the copy of this list that is on any /atom/movable "Containers"
+	// If we clear this before the nullspace move, a ref to this object will be hung in any of its movable containers
+	LAZYNULL(important_recursive_contents)
+
+	vis_locs = null //clears this atom out of all viscontents
+
+	// Checking length(vis_contents) before cutting has significant speed benefits
+	if(length(vis_contents))
+		vis_contents.Cut()
+
+/atom/movable/proc/update_emissive_block()
+	// This one is incredible.
+	// `if(x) else { /* code */ }` is surprisingly fast, and it's faster than a switch, which is seemingly not a jump table.
+	// From what I can tell, a switch case checks every single branch individually, although sane, is slow in a hot proc like this.
+	// So, we make the most common `blocks_emissive` value, EMISSIVE_BLOCK_GENERIC, 0, getting to the fast else branch quickly.
+	// If it fails, then we can check over every value it can be (here, EMISSIVE_BLOCK_UNIQUE is the only one that matters).
+	// This saves several hundred milliseconds of init time.
+	if(blocks_emissive)
+		if(blocks_emissive == EMISSIVE_BLOCK_UNIQUE)
+			if(em_block)
+				SET_PLANE(em_block, EMISSIVE_PLANE, src)
+			else if(!QDELETED(src))
+				render_target = UID_of(src)
 				em_block = new(null, src)
 			return em_block
+		// Implied else if(blocks_emissive == EMISSIVE_BLOCK_NONE) -> return
+	// EMISSIVE_BLOCK_GENERIC == 0
+	else
+		return fast_emissive_blocker(src)
+
+/atom/movable/update_overlays()
+	var/list/overlays = ..()
+	var/emissive_block = update_emissive_block()
+	if(emissive_block)
+		// Emissive block should always go at the beginning of the list
+		overlays.Insert(1, emissive_block)
+	return overlays
 
 /atom/movable/vv_edit_var(var_name, var_value)
 	var/static/list/banned_edits = list(NAMEOF_STATIC(src, step_x) = TRUE, NAMEOF_STATIC(src, step_y) = TRUE, NAMEOF_STATIC(src, step_size) = TRUE, NAMEOF_STATIC(src, bounds) = TRUE)
@@ -380,7 +427,8 @@
  */
 /atom/movable/proc/check_pulling(only_pulling = FALSE, z_allowed = FALSE)
 	if(pulling)
-		if(get_dist(src, pulling) > 1 || (z != pulling.z && !z_allowed))
+		var/is_force_grasp = HAS_TRAIT(pulling, TRAIT_FORCE_GRASPED)
+		if((!is_force_grasp && get_dist(src, pulling) > 1) || (is_force_grasp && get_dist(src, pulling) > FORCE_GRAB_MAX_DISTANCE) || (z != pulling.z && !z_allowed))
 			stop_pulling()
 		else if(!isturf(loc))
 			stop_pulling()
@@ -389,8 +437,18 @@
 			stop_pulling()
 		else if(pulling.anchored || pulling.move_resist > move_force)
 			stop_pulling()
-	if(!only_pulling && pulledby && moving_diagonally != FIRST_DIAG_STEP && (!in_range(src, pulledby) || (z != pulledby.z && !z_allowed))) //separated from our puller and not in the middle of a diagonal move.
-		pulledby.stop_pulling()
+	if(!only_pulling && pulledby && moving_diagonally != FIRST_DIAG_STEP)
+		var/dist = get_dist(src, pulledby)
+		var/too_far = FALSE
+		if(HAS_TRAIT(src, TRAIT_FORCE_GRASPED))
+			if(dist > FORCE_GRAB_MAX_DISTANCE)
+				too_far = TRUE
+		else
+			if(!in_range(src, pulledby))
+				too_far = TRUE
+		var/z_diff = (z != pulledby.z && !z_allowed)
+		if(too_far || z_diff)
+			pulledby.stop_pulling()
 
 /atom/movable/proc/can_be_pulled(atom/movable/puller, grab_state, force, supress_message)
 	if(src == puller || !isturf(loc))
@@ -431,11 +489,12 @@
 			else if(. <= GRAB_PASSIVE) // Grab got upgraded from a passive one.
 				pulling.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED), CHOKEHOLD_TRAIT)
 		if(GRAB_NECK)
+			pulling.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED), CHOKEHOLD_TRAIT) // Just in case traits somehow were't applied (like grippedby[... , grab_state_override = GRAB_NECK] proc)
 			if(. >= GRAB_KILL) // Grab got downgraded from kill grab.
 				REMOVE_TRAIT(pulling, TRAIT_FLOORED, CHOKEHOLD_TRAIT)
 		if(GRAB_KILL)
 			if(. <= GRAB_KILL) // Grab got ugraded from neck grab.
-				ADD_TRAIT(pulling, TRAIT_FLOORED, CHOKEHOLD_TRAIT)
+				pulling.add_traits(list(TRAIT_FLOORED, TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED), CHOKEHOLD_TRAIT) // And like above we re-adding all traits in case of grippedby(... , grab_state_override = GRAB_KILL)
 
 /// Use this to override topmost bump thing in [/turf/proc/Enter()].
 /// Should return an atom to bump.
@@ -476,6 +535,11 @@
  * if you want something to move onto a tile with a beartrap or recycler or tripmine or mouse without that object knowing about it at all, use this
  * most of the time you want forceMove()
  */
+/**
+ * meant for movement with zero side effects. only use for objects that are supposed to move "invisibly" (like eye mobs or ghosts)
+ * if you want something to move onto a tile with a beartrap or recycler or tripmine or mouse without that object knowing about it at all, use this
+ * most of the time you want forceMove()
+ */
 /atom/movable/proc/abstract_move(atom/new_loc)
 	RESOLVE_ACTIVE_MOVEMENT // This should NEVER happen, but, just in case...
 	var/atom/old_loc = loc
@@ -507,10 +571,10 @@
 	if(is_multi_tile && isturf(loc))
 		old_locs = locs // locs is a special list, this is effectively the same as .Copy() but with less steps
 		for(var/atom/exiting_loc as anything in old_locs)
-			if(!exiting_loc.Exit(src, newloc))
+			if(!exiting_loc.Exit(src, direct))
 				return .
 	else
-		if(!loc.Exit(src, newloc))
+		if(!loc.Exit(src, direct))
 			return .
 
 	var/list/new_locs
@@ -545,11 +609,11 @@
 
 	if(old_locs) // This condition will only be true if it is a multi-tile object.
 		for(var/atom/exited_loc as anything in (old_locs - new_locs))
-			exited_loc.Exited(src, newloc)
+			exited_loc.Exited(src, direct)
 	else // Else there's just one loc to be exited.
-		oldloc.Exited(src, newloc)
+		oldloc.Exited(src, direct)
 	if(oldarea != newarea)
-		oldarea.Exited(src, newarea)
+		oldarea.Exited(src, direct)
 
 	if(new_locs) // Same here, only if multi-tile.
 		for(var/atom/entered_loc as anything in (new_locs - old_locs))
@@ -649,6 +713,8 @@
 	if(. && pulling && pulling == pullee && pulling != moving_from_pull)
 		if(pulling.anchored)
 			stop_pulling()
+		else if(HAS_TRAIT(pulling, TRAIT_FORCE_GRASPED))
+			check_pulling()
 		else
 			// Puller and pullee more than one tile away or in diagonal position and whatever the pullee is pulling
 			// isn't already moving from a pull as it'll most likely result in an infinite loop a la ouroborus.
@@ -692,7 +758,7 @@
 		. = FALSE
 
 	var/area/area = get_area(src)
-	if(!no_gravity() && get_gravity() < 0 && area.outdoors && !iswallturf(src)) // If no ceiling above us with antigravity, fall up in space.
+	if(!no_gravity() && has_gravity() < 0 && area.outdoors && !iswallturf(src)) // If no ceiling above us with antigravity, fall up in space.
 		INVOKE_ASYNC(src, TYPE_PROC_REF(/atom/movable, fall_up_in_space))
 		return FALSE
 
@@ -743,9 +809,6 @@
 		var/same_z_layer = (GET_TURF_PLANE_OFFSET(old_turf) == GET_TURF_PLANE_OFFSET(new_turf))
 		on_changed_z_level(old_turf, new_turf, same_z_layer)
 
-	for(var/datum/light_source/light as anything in light_sources) // Cycle through the light sources on this atom and tell them to update.
-		light.source_atom.update_light()
-
 	if(HAS_SPATIAL_GRID_CONTENTS(src))
 		if(old_turf && new_turf && (old_turf.z != new_turf.z \
 			|| GET_SPATIAL_INDEX(old_turf.x) != GET_SPATIAL_INDEX(new_turf.x) \
@@ -760,7 +823,7 @@
 		else if(new_turf && !old_turf)
 			SSspatial_grid.enter_cell(src, new_turf)
 
-	SSdemo.mark_dirty(src)
+	//SSdemo.mark_dirty(src)
 	return TRUE
 
 /**
@@ -837,7 +900,7 @@
 	if(destination)
 		. = doMove(destination)
 	else
-		CRASH("No valid destination passed into forceMove")
+		CRASH("No valid destination passed into forceMove for [src], [src.type]")
 
 /atom/movable/proc/doMove(atom/destination)
 	. = FALSE
@@ -856,6 +919,7 @@
 		var/same_loc = oldloc == destination
 		var/area/old_area = get_area(oldloc)
 		var/area/destarea = get_area(destination)
+		var/movement_dir = get_dir(src, destination)
 
 		moving_diagonally = NONE
 
@@ -878,10 +942,10 @@
 				)
 
 				if(old_area && old_area != destarea)
-					old_area.Exited(src, destarea)
+					old_area.Exited(src, movement_dir)
 
 				for(var/atom/left_loc as anything in (locs - new_locs))
-					left_loc.Exited(src, destination)
+					left_loc.Exited(src, movement_dir)
 
 				for(var/atom/entering_loc as anything in (new_locs - locs))
 					entering_loc.Entered(src, oldloc)
@@ -892,7 +956,7 @@
 				if(oldloc)
 					oldloc.Exited(src, destination)
 					if(old_area && old_area != destarea)
-						old_area.Exited(src, destarea)
+						old_area.Exited(src, movement_dir)
 
 				destination.Entered(src, oldloc)
 				if(destarea && old_area != destarea)
@@ -909,12 +973,12 @@
 			var/area/old_area = get_area(oldloc)
 			if(is_multi_tile && isturf(oldloc))
 				for(var/atom/old_loc as anything in locs)
-					old_loc.Exited(src, null)
+					old_loc.Exited(src, NONE)
 			else
-				oldloc.Exited(src, null)
+				oldloc.Exited(src, NONE)
 
 			if(old_area)
-				old_area.Exited(src, null)
+				old_area.Exited(src, NONE)
 
 	RESOLVE_ACTIVE_MOVEMENT
 
@@ -1277,6 +1341,9 @@
 	if(throwing || !target || HAS_TRAIT(src, TRAIT_NODROP) || speed <= 0)
 		return FALSE
 
+	if(SEND_SIGNAL(src, COMSIG_MOVABLE_PRE_THROW, args) & COMPONENT_CANCEL_THROW)
+		return
+
 	pulledby?.stop_pulling()
 
 	// They are moving! Wouldn't it be cool if we calculated their momentum and added it to the throw?
@@ -1560,11 +1627,11 @@
 		gourmet.adjust_nutrition(2 * victim.health)
 
 	for(var/datum/disease/virus/virus in victim.diseases)
-		if(virus.spread_flags > NON_CONTAGIOUS)
+		if(virus.spread_flags & ~NON_CONTAGIOUS)
 			virus.Contract(gourmet)
 
 	for(var/datum/disease/virus/virus in gourmet.diseases)
-		if(virus.spread_flags > NON_CONTAGIOUS)
+		if(virus.spread_flags & ~NON_CONTAGIOUS)
 			virus.Contract(victim)
 
 	victim.forceMove(gourmet)
@@ -1611,19 +1678,6 @@
  */
 /atom/movable/proc/deadchat_plays(mode = DEADCHAT_ANARCHY_MODE, cooldown = 12 SECONDS)
 	return AddComponent(/datum/component/deadchat_control/cardinal_movement, mode, list(), cooldown)
-
-/// Easy way to remove the component when the fun has been played out
-/atom/movable/proc/stop_deadchat_plays()
-	var/datum/component/deadchat_control/comp = GetComponent(/datum/component/deadchat_control)
-	if(!QDELETED(comp))
-		qdel(comp)
-
-/atom/movable/vv_get_dropdown()
-	. = ..()
-	if(!GetComponent(/datum/component/deadchat_control))
-		.["Give deadchat control"] = "byond://?_src_=vars;grantdeadchatcontrol=[UID()]"
-	else
-		.["Remove deadchat control"] = "byond://?_src_=vars;removedeadchatcontrol=[UID()]"
 
 /atom/movable/proc/fall_up_in_space()
 	visible_message(span_boldwarning("[declent_ru(NOMINATIVE)] улетает вверх под воздействием отрицательной гравитации!"),

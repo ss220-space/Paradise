@@ -63,8 +63,14 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	tag = ARMORID
 
 /datum/armor/Destroy(force)
+	if(!force && tag)
+		return QDEL_HINT_LETMELIVE
+
 	GLOB.armor_cache -= tag
 	GLOB.armor_by_type -= type
+	// something really wants us gone
+	datum_flags &= ~DF_USE_TAG
+	tag = null
 	return ..()
 
 /// Gets the rating of armor for the specified rating
@@ -153,5 +159,11 @@ GLOBAL_LIST_EMPTY(armor_cache)
 
 	CRASH("Unknown armor type '[armor_type]'")
 
+/datum/armor/can_vv_mark()
+	return FALSE
+
+/datum/armor/vv_get_dropdown()
+	SHOULD_CALL_PARENT(FALSE)
+	return list("", "MUST MODIFY ARMOR VALUES ON THE PARENT ATOM")
 
 #undef ARMORID

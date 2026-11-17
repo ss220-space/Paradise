@@ -1,6 +1,7 @@
 /datum/species/skrell
 	name = SPECIES_SKRELL
 	name_plural = "Skrell"
+	ru_genitive = "скрелла"
 	icobase = 'icons/mob/human_races/r_skrell.dmi'
 	deform = 'icons/mob/human_races/r_def_skrell.dmi'
 	language = LANGUAGE_SKRELL
@@ -33,7 +34,7 @@
 	heatmod = 1.5
 
 	blood_species = "Skrell"
-	blood_color = "#1D2CBF"
+	blood_color = BLOOD_COLOR_SKRELL
 	base_color = "#38b661" //RGB: 56, 182, 97.
 	default_hair_colour = "#38b661"
 	eyes = "skrell_eyes_s"
@@ -87,50 +88,8 @@
 		JOB_MIN_AGE_COMMAND = 25,
 	)
 
-/datum/species/skrell/on_species_gain(mob/living/carbon/human/H)
-	. = ..()
-	add_verb(H, list(
-		/mob/living/carbon/human/proc/emote_warble,
-		/mob/living/carbon/human/proc/emote_sad_trill,
-		/mob/living/carbon/human/proc/emote_joyfull_trill,
-		/mob/living/carbon/human/proc/emote_croaking,
-		/mob/living/carbon/human/proc/emote_discontent,
-		/mob/living/carbon/human/proc/emote_relax,
-		/mob/living/carbon/human/proc/emote_excitement,
-		/mob/living/carbon/human/proc/emote_confusion,
-		/mob/living/carbon/human/proc/emote_understand))
-	remove_verb(H, list(
-		/mob/living/carbon/human/verb/emote_grin,
-		/mob/living/carbon/human/verb/emote_wink,
-		/mob/living/carbon/human/verb/emote_eyebrow,
-		/mob/living/carbon/human/verb/emote_glare,
-		/mob/living/carbon/human/verb/emote_chuckle,
-		/mob/living/carbon/human/verb/emote_frown,
-		/mob/living/carbon/human/verb/emote_snuffle))
-
 /datum/species/skrell/gain_muscles(mob/living/target, datum/strength_level/default, max_level, can_become_stronger)
 	..(target, target.gender == FEMALE ? default.prev_level : default, max_level, can_become_stronger)
-
-/datum/species/skrell/on_species_loss(mob/living/carbon/human/H)
-	. = ..()
-	remove_verb(H, list(
-		/mob/living/carbon/human/proc/emote_warble,
-		/mob/living/carbon/human/proc/emote_sad_trill,
-		/mob/living/carbon/human/proc/emote_joyfull_trill,
-		/mob/living/carbon/human/proc/emote_croaking,
-		/mob/living/carbon/human/proc/emote_discontent,
-		/mob/living/carbon/human/proc/emote_relax,
-		/mob/living/carbon/human/proc/emote_excitement,
-		/mob/living/carbon/human/proc/emote_confusion,
-		/mob/living/carbon/human/proc/emote_understand))
-	add_verb(H, list(
-		/mob/living/carbon/human/verb/emote_grin,
-		/mob/living/carbon/human/verb/emote_wink,
-		/mob/living/carbon/human/verb/emote_eyebrow,
-		/mob/living/carbon/human/verb/emote_glare,
-		/mob/living/carbon/human/verb/emote_chuckle,
-		/mob/living/carbon/human/verb/emote_frown,
-		/mob/living/carbon/human/verb/emote_snuffle))
 
 /datum/species/skrell/water_act(mob/living/carbon/human/M, volume, temperature, source, method)
 	. = ..()
@@ -144,7 +103,7 @@
 			M.updatehealth()
 
 /datum/species/skrell/handle_reagents(mob/living/carbon/human/H, datum/reagent/R)
-	if(R.id == "water")
+	if(R.type == /datum/reagent/water)
 		var/update = NONE
 		if(H.getFireLoss() < 25 && H.getBruteLoss() < 25)
 			update |= H.heal_overall_damage(1, 1, updating_health = FALSE)

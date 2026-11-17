@@ -33,6 +33,12 @@
 	var/obj/item/melee/energy_katana/my_katana
 	var/obj/item/stock_parts/cell/cell
 
+/datum/antagonist/ninja/New()
+	. = ..()
+	skill_bonuses = list(
+		/datum/skill/combat/melee = SKILL_LEVEL_EXPERT,
+	)
+
 /datum/antagonist/ninja/on_gain()
 	if(!owner?.current)
 		return FALSE
@@ -146,7 +152,7 @@
 /datum/antagonist/ninja/proc/finalize_antag_paradise_mode()
 	give_objectives()
 	announce_objectives()
-	SEND_SOUND(owner.current, sound('sound/ambience/alarm4.ogg'))
+	SEND_SOUND(owner.current, sound('sound/ambience/misc/alarm4.ogg'))
 
 /datum/antagonist/ninja/proc/name_ninja()
 	var/ninja_name_first = pick(GLOB.ninja_titles)
@@ -182,6 +188,7 @@
 
 	var/obj/item/radio/headset/ninja/my_headset = new
 	human_ninja.equip_to_slot(my_headset, ITEM_SLOT_EAR_RIGHT, initial = TRUE)
+	my_headset.set_listening(TRUE, actual_setting = TRUE)
 
 	my_katana = new
 	human_ninja.equip_to_slot(my_katana, ITEM_SLOT_BELT, initial = TRUE)
@@ -533,7 +540,7 @@
 		maroon_objective.update_explanation()
 		maroon_objective.alarm_changes()
 		var/list/messages = maroon_objective.owner.prepare_announce_objectives()
-		to_chat(maroon_objective.owner.current, chat_box_red(messages.Join("<br>")))
+		to_chat(maroon_objective.owner.current, custom_boxed_message("red_box center", messages.Join("<br>")))
 
 /datum/antagonist/ninja/proc/forge_hacker_ninja_objectives()
 

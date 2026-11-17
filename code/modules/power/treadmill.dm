@@ -26,6 +26,9 @@
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
 
+/obj/machinery/power/port_gen/should_have_node()
+	return TRUE
+
 /obj/machinery/power/treadmill/proc/on_entered(datum/source, mob/living/arrived, atom/old_loc, list/atom/old_locs)
 	SIGNAL_HANDLER
 
@@ -37,7 +40,7 @@
 	else
 		mobs_running[arrived] = arrived.last_movement
 
-/obj/machinery/power/treadmill/proc/on_exited(datum/source, mob/living/departed, atom/newLoc)
+/obj/machinery/power/treadmill/proc/on_exited(datum/source, mob/living/departed, direction)
 	SIGNAL_HANDLER
 
 	if(anchored && isliving(departed))

@@ -68,8 +68,15 @@
 	)
 	var/obj/item/clothing/accessory/holobadge/attached_badge
 
-/obj/item/clothing/suit/armor/vest/security/update_icon_state()
-	icon_state = "armor[attached_badge ? "sec" : ""]"
+/obj/item/clothing/suit/armor/vest/security/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/item_skins)
+
+/obj/item/clothing/suit/armor/vest/security/update_overlays()
+	. = ..()
+	if(!attached_badge)
+		return
+	. += mutable_appearance(icon, "badge")
 	update_equipped_item(update_speedmods = FALSE)
 
 /obj/item/clothing/suit/armor/vest/security/update_desc(updates = ALL)
@@ -91,7 +98,7 @@
 		attached_badge = I
 		var/datum/action/item_action/remove_badge/holoaction = new(src)
 		holoaction.Grant(user)
-		update_appearance(UPDATE_ICON_STATE|UPDATE_DESC)
+		update_appearance(UPDATE_ICON_STATE|UPDATE_OVERLAYS|UPDATE_DESC)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -103,10 +110,10 @@
 		for(var/datum/action/item_action/remove_badge/action in actions)
 			LAZYREMOVE(actions, action)
 			action.Remove(user)
+		to_chat(user, span_notice("Вы снимаете [attached_badge.declent_ru(ACCUSATIVE)] с [declent_ru(GENITIVE)]."))
 		attached_badge = null
 		update_appearance(UPDATE_ICON_STATE|UPDATE_DESC)
 		update_equipped_item()
-		to_chat(user, span_notice("Вы снимаете [attached_badge.declent_ru(ACCUSATIVE)] с [declent_ru(GENITIVE)]."))
 		return
 	..()
 
@@ -332,7 +339,7 @@
 	var/hit_reflect_chance = 50
 
 /obj/item/clothing/suit/armor/laserproof/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "абляционный бронежилет",
 		GENITIVE = "абляционного бронежилета",
 		DATIVE = "абляционному бронежилету",
@@ -341,58 +348,12 @@
 		PREPOSITIONAL = "абляционном бронежилете",
 	)
 
-/obj/item/clothing/suit/armor/reflector
-	name = "reflector coat"
-	desc = "Высокотехнологичное инновационное пальто, изготовленное из светоотражающего материала, предназначенное для отражения энергетических лучей. Сочетает в себе стиль и самые передовые технологии."
-	icon_state = "reflector"
-	item_state = "reflector"
-	blood_overlay_type = "armor"
-	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|ARMS
-	armor = list(MELEE = 10, BULLET = 10, LASER = 60, ENERGY = 60, BOMB = 0, BIO = 0, FIRE = 100, ACID = 100)
-	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
-	sprite_sheets = list(
-		SPECIES_DRASK = 'icons/mob/clothing/species/drask/suit.dmi',
-		SPECIES_GREY = 'icons/mob/clothing/species/grey/suit.dmi',
-		SPECIES_MONKEY = 'icons/mob/clothing/species/monkey/suit.dmi',
-		SPECIES_FARWA = 'icons/mob/clothing/species/monkey/suit.dmi',
-		SPECIES_WOLPIN = 'icons/mob/clothing/species/monkey/suit.dmi',
-		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/suit.dmi',
-		SPECIES_STOK = 'icons/mob/clothing/species/monkey/suit.dmi',
-		SPECIES_UNATHI = 'icons/mob/clothing/species/unathi/suit.dmi',
-		SPECIES_ASHWALKER_BASIC = 'icons/mob/clothing/species/unathi/suit.dmi',
-		SPECIES_ASHWALKER_SHAMAN = 'icons/mob/clothing/species/unathi/suit.dmi',
-		SPECIES_DRACONOID = 'icons/mob/clothing/species/unathi/suit.dmi',
-		SPECIES_VOX = 'icons/mob/clothing/species/vox/suit.dmi',
-	)
-	var/static/list/reflect_zones = list(BODY_ZONE_CHEST, BODY_ZONE_PRECISE_GROIN, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
-	var/hit_reflect_chance = 50
-
-/obj/item/clothing/suit/armor/reflector/get_ru_names()
-	return list(
-		NOMINATIVE = "рефлекторное пальто",
-		GENITIVE = "рефлекторное пальто",
-		DATIVE = "рефлекторному пальто",
-		ACCUSATIVE = "рефлекторное пальто",
-		INSTRUMENTAL = "рефлекторным пальто",
-		PREPOSITIONAL = "рефлекторном пальто",
-	)
-
-/obj/item/clothing/suit/armor/reflector/IsReflect(def_zone)
-	if(!(def_zone in reflect_zones))
-		return FALSE
-
-	if(prob(hit_reflect_chance))
-		return TRUE
-
-	return FALSE
-
 /obj/item/clothing/suit/armor/laserproof/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/high_value_item)
 
 /obj/item/clothing/suit/armor/laserproof/IsReflect()
-	if(prob(hit_reflect_chance))
-		return 1
+	return prob(hit_reflect_chance)
 
 /obj/item/clothing/suit/armor/vest/det_suit
 	desc = "An armored vest with a detective's badge on it."
@@ -459,12 +420,11 @@
 
 /obj/item/clothing/suit/armor/reactive/teleport/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "атаку", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
-		return 0
+		return HIT_RESULT_FAILED
 	if(prob(hit_reaction_chance))
 		var/mob/living/carbon/human/H = owner
 		owner.visible_message(
-			span_danger("Реактивная телепортная система отражает [attack_text] [H.declent_ru(GENITIVE)]!"),
-			projectile_message = (attack_type == PROJECTILE_ATTACK)
+			span_danger("Реактивная телепортная система отражает [attack_text] [H.declent_ru(GENITIVE)]!")
 		)
 		var/list/turfs = new/list()
 		for(var/turf/T in orange(tele_range, H))
@@ -481,36 +441,35 @@
 			turfs += pick(/turf in orange(tele_range, H))
 		var/turf/picked = pick(turfs)
 		if(!isturf(picked))
-			return
+			return HIT_RESULT_FAILED
 		H.forceMove(picked)
-		return 1
-	return 0
+		return HIT_RESULT_SUCCESS
+	return HIT_RESULT_FAILED
 
 /obj/item/clothing/suit/armor/reactive/fire
 	name = "reactive incendiary armor"
 
 /obj/item/clothing/suit/armor/reactive/fire/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "атаку", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
-		return 0
+		return HIT_RESULT_FAILED
 	if(prob(hit_reaction_chance))
 		owner.visible_message(
-			span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] блокирует [attack_text], выпуская струи пламени!"),
-			projectile_message = (attack_type == PROJECTILE_ATTACK)
+			span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] блокирует [attack_text], выпуская струи пламени!")
 		)
 		for(var/mob/living/carbon/C in range(6, owner))
 			if(C != owner)
 				C.fire_stacks += 8
 				C.IgniteMob()
 		owner.fire_stacks = -20
-		return 1
-	return 0
+		return HIT_RESULT_SUCCESS
+	return HIT_RESULT_FAILED
 
 /obj/item/clothing/suit/armor/reactive/stealth
 	name = "reactive stealth armor"
 
 /obj/item/clothing/suit/armor/reactive/stealth/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "удар", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
-		return 0
+		return HIT_RESULT_FAILED
 	if(prob(hit_reaction_chance))
 		var/mob/living/simple_animal/hostile/illusion/escape/E = new(owner.loc)
 		E.Copy_Parent(owner, 50)
@@ -518,23 +477,21 @@
 		E.Goto(owner, E.move_to_delay, E.minimum_distance)
 		owner.alpha = 0
 		owner.visible_message(
-			span_danger("[owner] получает [attack_text] в грудь!"),
-			projectile_message = (attack_type == PROJECTILE_ATTACK)
+			span_danger("[owner] получает [attack_text] в грудь!")
 		) //We pretend to be hit, since blocking it would stop the message otherwise
 		spawn(40)
 			owner.alpha = initial(owner.alpha)
-		return 1
+		return HIT_RESULT_SUCCESS
 
 /obj/item/clothing/suit/armor/reactive/tesla
 	name = "reactive tesla armor"
 
 /obj/item/clothing/suit/armor/reactive/tesla/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "атаку", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(!active)
-		return 0
+		return HIT_RESULT_FAILED
 	if(prob(hit_reaction_chance))
 		owner.visible_message(
-			span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] блокирует [attack_text], испуская разряды молний!"),
-			projectile_message = (attack_type == PROJECTILE_ATTACK)
+			span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] блокирует [attack_text], испуская разряды молний!")
 		)
 		for(var/mob/living/M in view(6, owner))
 			if(M == owner)
@@ -542,7 +499,7 @@
 			owner.Beam(M,icon_state="lightning[rand(1, 12)]",icon='icons/effects/effects.dmi',time=5)
 			M.adjustFireLoss(25)
 			playsound(M, 'sound/machines/defib_zap.ogg', 50, TRUE, -1)
-		return 1
+		return HIT_RESULT_SUCCESS
 
 //All of the armor below is mostly unused
 
@@ -692,7 +649,7 @@
 	hide_tail_by_species = list(SPECIES_VULPKANIN)
 
 /obj/item/clothing/suit/hooded/drake/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "доспех из дрейка",
 		GENITIVE = "доспеха из дрейка",
 		DATIVE = "доспеху из дрейка",
@@ -700,6 +657,16 @@
 		INSTRUMENTAL = "доспехом из дрейка",
 		PREPOSITIONAL = "доспехе из дрейка",
 	)
+
+/obj/item/clothing/suit/hooded/drake/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents)
+	. = ..()
+	// We are in the nullspace
+	if(!new_turf)
+		return
+	if(!is_mining_level(new_turf.z))
+		armor = getArmor(melee = 35, bullet = 15, laser = 25, energy = 20, bomb = 35, bio = 30, fire = 50, acid = 50)
+		return
+	armor = getArmor(melee = 70, bullet = 30, laser = 50, energy = 40, bomb = 70, bio = 60, fire = 100, acid = 100)
 
 /obj/item/clothing/head/hooded/drake
 	name = "drake helmet"
@@ -713,7 +680,7 @@
 	flags_cover = HEADCOVERSEYES
 
 /obj/item/clothing/head/hooded/drake/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шлем из дрейка",
 		GENITIVE = "шлема из дрейка",
 		DATIVE = "шлему из дрейка",
@@ -722,18 +689,28 @@
 		PREPOSITIONAL = "шлеме из дрейка",
 	)
 
+/obj/item/clothing/head/hooded/drake/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents)
+	. = ..()
+	// We are in the nullspace
+	if(!new_turf)
+		return
+	if(!is_mining_level(new_turf.z))
+		armor = getArmor(melee = 35, bullet = 15, laser = 25, energy = 20, bomb = 35, bio = 30, fire = 50, acid = 50)
+		return
+	armor = getArmor(melee = 70, bullet = 30, laser = 50, energy = 40, bomb = 70, bio = 60, fire = 100, acid = 100)
+
 /obj/item/clothing/suit/hooded/goliath
 	name = "goliath cloak"
 	icon_state = "goliath_cloak"
 	item_state = "goliath_cloak"
 	desc = "Прочный и практичный плащ, созданный из различных материалов, добытых из монстров. Он пользуется большим спросом у тех, кто ведёт жизнь отшельника или изгнанника."
 	allowed = ALLOWED_MINING_SUIT_ITEMS
-	armor = list(MELEE = 40, BULLET = 15, LASER = 30, ENERGY = 15, BOMB = 35, BIO = 0, FIRE = 80, ACID = 60) //a fair alternative to bone armor, requiring alternative materials and gaining a suit slot
+	armor = list(MELEE = 35, BULLET = 10, LASER = 25, ENERGY = 15, BOMB = 35, BIO = 0, FIRE = 50, ACID = 50) //a fair alternative to bone armor, requiring alternative materials and gaining a suit slot
 	hoodtype = /obj/item/clothing/head/hooded/goliath
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 
 /obj/item/clothing/suit/hooded/goliath/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "накидка из голиафа",
 		GENITIVE = "накидки из голиафа",
 		DATIVE = "накидке из голиафа",
@@ -747,11 +724,11 @@
 	icon_state = "golhood"
 	item_state = "golhood"
 	desc = "Защитный и скрывающий капюшон."
-	armor = list(MELEE = 40, BULLET = 15, LASER = 30, ENERGY = 15, BOMB = 35, BIO = 0, FIRE = 80, ACID = 60)
+	armor = list(MELEE = 35, BULLET = 10, LASER = 25, ENERGY = 15, BOMB = 35, BIO = 0, FIRE = 50, ACID = 50)
 	flags_cover = HEADCOVERSEYES
 
 /obj/item/clothing/head/hooded/goliath/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "капюшон накидки из голиафа",
 		GENITIVE = "капюшона накидки из голиафа",
 		DATIVE = "капюшону накидки из голиафа",
@@ -774,7 +751,7 @@
 	magical = TRUE
 
 /obj/item/clothing/head/hooded/goliath/wizard/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "череп шамана",
 		GENITIVE = "черепа шамана",
 		DATIVE = "черепу шамана",
@@ -814,7 +791,7 @@
 	hide_tail_by_species = list(SPECIES_VULPKANIN)
 
 /obj/item/clothing/suit/armor/bone/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "костяная броня",
 		GENITIVE = "костяной брони",
 		DATIVE = "костяной броне",
@@ -867,7 +844,7 @@
 	)
 
 /obj/item/clothing/suit/armor/cartilage/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "броня из хрящевых пластин",
 		GENITIVE = "брони из хрящевых пластин",
 		DATIVE = "броне из хрящевых пластин",
@@ -885,7 +862,7 @@
 	body_parts_covered = UPPER_TORSO|ARMS
 
 /obj/item/clothing/suit/armor/cartilage/cartilage_pads/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "наплечники из хрящевых пластин",
 		GENITIVE = "наплечников из хрящевых пластин",
 		DATIVE = "наплечникам из хрящевых пластин",
@@ -917,7 +894,7 @@
 	body_parts_covered = LOWER_TORSO|LEGS
 
 /obj/item/clothing/suit/armor/cartilage/cartilage_greaves/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "поножи из хрящевых пластин",
 		GENITIVE = "поножей из хрящевых пластин",
 		DATIVE = "поножам из хрящевых пластин",

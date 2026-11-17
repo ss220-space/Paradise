@@ -1,32 +1,14 @@
 /proc/makeDatumRefLists()
-	// Markings
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/body_markings, GLOB.marking_styles_list)
-	// Head accessory
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/head_accessory, GLOB.head_accessory_styles_list)
-	// Hair
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/hair, GLOB.hair_styles_public_list, GLOB.hair_styles_male_list, GLOB.hair_styles_female_list, GLOB.hair_styles_full_list)
-	// Hair gradients
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/hair_gradient, GLOB.hair_gradients_list)
-	// Facial hair
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/facial_hair, GLOB.facial_hair_styles_list, GLOB.facial_hair_styles_male_list, GLOB.facial_hair_styles_female_list)
-	// Underwear
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/underwear, GLOB.underwear_list, GLOB.underwear_m, GLOB.underwear_f)
-	// Undershirt
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/undershirt, GLOB.undershirt_list, GLOB.undershirt_m, GLOB.undershirt_f)
-	// Socks
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/socks, GLOB.socks_list, GLOB.socks_m, GLOB.socks_f)
-	// Alt heads
-	init_sprite_accessory_subtypes(/datum/sprite_accessory/alt_heads, GLOB.alt_heads_list)
 
 	init_datum_subtypes(/datum/wryn_building, GLOB.wryn_structures, null, "name")
+	init_datum_subtypes(/datum/zombie_class, GLOB.zombie_classes, null, "name")
+	init_datum_subtypes(/datum/chem_property, GLOB.chemical_properties_list, null, "name")
 
 	init_datum_subtypes(/datum/robot_skin, GLOB.robot_skins, null, "type")
 
 	init_subtypes(/datum/surgery_step, GLOB.surgery_steps)
 	init_subtypes(/obj/item/slimepotion, GLOB.slime_potions)
 	init_subtypes(/datum/preference_info, GLOB.preferences_info)
-	// Different bodies
-	__init_body_accessory(/datum/body_accessory/body)
 	// Different tails
 	__init_body_accessory(/datum/body_accessory/tail)
 	// Different wings
@@ -167,7 +149,12 @@
 		GLOB.preference_toggles[preference_toggle_type] = new preference_toggle_type()
 
 	// Init chemical reagents
-	init_datum_subtypes(/datum/reagent, GLOB.chemical_reagents_list, null, "id")
+	for(var/reagent_path in subtypesof(/datum/reagent))
+		var/datum/reagent/reagent = new reagent_path()
+		if(reagent.id == null)
+			continue
+
+		GLOB.chemical_reagents_list[reagent_path] = reagent
 
 	// Chemical Reactions - Initialises all /datum/chemical_reaction into an assoc list of: reagent -> list of chemical reactions
 	// For example:
@@ -219,6 +206,38 @@
 		GLOB.exoframe_types[exoframe_instance.id] = exoframe_instance
 
 	init_dice_rolls()
+
+	// Init list for skills
+	init_datum_subtypes(/datum/skill, GLOB.skills, null, "name")
+
+	var/list/banned_skill_books = list(
+		/obj/item/book/skill_manual/random,
+		/obj/item/book/skill_manual/general,
+		/obj/item/book/skill_manual/general/random,
+		/obj/item/book/skill_manual/service,
+		/obj/item/book/skill_manual/service/random,
+		/obj/item/book/skill_manual/combat,
+		/obj/item/book/skill_manual/combat/random,
+		/obj/item/book/skill_manual/engineering,
+		/obj/item/book/skill_manual/engineering/random,
+		/obj/item/book/skill_manual/medical,
+		/obj/item/book/skill_manual/medical/random,
+		/obj/item/book/skill_manual/research,
+		/obj/item/book/skill_manual/research/random,
+	)
+	GLOB.skill_manual_types = subtypesof(/obj/item/book/skill_manual) - banned_skill_books
+
+	GLOB.skill_neurotrainers = subtypesof(/obj/item/neurotrainer) - GLOB.skill_neurotrainer_blacklist
+
+	var/list/banned_skill_types = list(
+		/datum/skill/general,
+		/datum/skill/service,
+		/datum/skill/combat,
+		/datum/skill/medical,
+		/datum/skill/research,
+	)
+	GLOB.skill_types = subtypesof(/datum/skill) - banned_skill_types
+
 /**
  * Creates every subtype of a given prototype (excluding the prototype itself) and adds them to a list
  *
@@ -246,7 +265,7 @@
 /proc/init_datum_subtypes(prototype, list/output_list, list/excluded_types, association_variable)
 	if(!istype(output_list))
 		output_list = list()
-	for(var/subtype_path in subtypesof(prototype) - excluded_types)
+	for(var/subtype_path in valid_subtypesof(prototype) - excluded_types)
 		var/datum/new_datum = new subtype_path()
 		if(istype(new_datum))
 			var/association_value
@@ -326,7 +345,8 @@
 		EQUIPMENT("Industrial Mining Satchel", /obj/item/storage/bag/ore/bigger, 500),
 		EQUIPMENT("Meson Health Scanner HUD", /obj/item/clothing/glasses/hud/health/meson, 1500),
 		EQUIPMENT("Mining Charge Detonator", /obj/item/detonator, 150),
-		EQUIPMENT("Mining Satchel Upgrade", /obj/item/mining_satchel_upgrade, 600)
+		EQUIPMENT("Mining Satchel Upgrade", /obj/item/mining_satchel_upgrade, 600),
+		EQUIPMENT("Grapple Gun", /obj/item/grapple_gun, 1500),
 	)
 	prize_list["Consumables"] = list(
 		EQUIPMENT("Marker Beacons (10)", /obj/item/stack/marker_beacon/ten, 100),
@@ -339,7 +359,7 @@
 		EQUIPMENT("Industrial Mining Charge", /obj/item/grenade/plastic/miningcharge, 500),
 		EQUIPMENT("Whetstone", /obj/item/whetstone, 500),
 		EQUIPMENT("Fulton Pack", /obj/item/extraction_pack, 1500),
-		EQUIPMENT("Jaunter", /obj/item/wormhole_jaunter, 900),
+		EQUIPMENT("Jaunter", /obj/item/wormhole_jaunter, 2000),
 		EQUIPMENT("Chasm Jaunter Recovery Grenade", /obj/item/grenade/jaunter_grenade, 3000), // fishing rod supremacy
 		EQUIPMENT("Lazarus Injector", /obj/item/lazarus_injector, 600),
 		EQUIPMENT("Point Transfer Card (500)", /obj/item/card/mining_point_card, 500),
@@ -368,6 +388,14 @@
 		EQUIPMENT("KA Hyper Chassis", /obj/item/borg/upgrade/modkit/chassis_mod/orange, 500),
 		EQUIPMENT("KA White Tracer Rounds", /obj/item/borg/upgrade/modkit/tracer, 250),
 	)
+	prize_list["Kinetic Spear"] = list(
+		EQUIPMENT("Kinetic Spear", /obj/item/twohanded/mining_spear, 500),
+		EQUIPMENT("Standart Spear Core", /obj/item/mining_spear_core/standart, 300),
+		EQUIPMENT("Recall Spear Core", /obj/item/mining_spear_core/recall, 400),
+		EQUIPMENT("Healing Spear Core", /obj/item/mining_spear_core/healing, 600),
+		EQUIPMENT("AoE Spear Core", /obj/item/mining_spear_core/aoe_effect, 600),
+		EQUIPMENT("Hunting Spear Core", /obj/item/mining_spear_core/hunting, 1000),
+	)
 	prize_list["Digging Tools"] = list(
 		EQUIPMENT("Diamond Pickaxe", /obj/item/pickaxe/diamond, 1500),
 		EQUIPMENT("Kinetic Accelerator", /obj/item/gun/energy/kinetic_accelerator, 1000),
@@ -385,7 +413,7 @@
 		EQUIPMENT("Minebot Melee Upgrade", /obj/item/mine_bot_upgrade, 400),
 	)
 	prize_list["Miscellaneous"] = list(
-		EQUIPMENT("Absinthe", /obj/item/reagent_containers/food/drinks/bottle/absinthe/premium, 500),
+		EQUIPMENT("Absinthe", /obj/item/reagent_containers/cup/glass/bottle/absinthe/premium, 500),
 		EQUIPMENT("Alien Toy", /obj/item/clothing/mask/facehugger/toy, 300),
 		EQUIPMENT("Richard & Co cigarettes", /obj/item/storage/fancy/cigarettes/cigpack_richard, 400),
 		EQUIPMENT("Cigar", /obj/item/clothing/mask/cigarette/cigar/havana, 300),
@@ -396,7 +424,7 @@
 		EQUIPMENT("Luxury Elite Bar Capsule", /obj/item/survivalcapsule/luxuryelite, 10000),
 		EQUIPMENT("Soap", /obj/item/soap/nanotrasen, 400),
 		EQUIPMENT("Space Cash", /obj/item/stack/spacecash/magic_linked, 2500),
-		EQUIPMENT("Whiskey", /obj/item/reagent_containers/food/drinks/bottle/whiskey, 500),
+		EQUIPMENT("Whiskey", /obj/item/reagent_containers/cup/glass/bottle/whiskey, 500),
 		EQUIPMENT("HRD-MDE Project Box", /obj/item/storage/box/hardmode_box, 2500),
 	)
 	prize_list["Extra"] = list(
@@ -412,9 +440,9 @@
 	)
 	prize_list["Scum"] = list(
 		EQUIPMENT("Trauma Kit", /obj/item/stack/medical/bruise_pack/advanced, 150),
-		EQUIPMENT("Whisky", /obj/item/reagent_containers/food/drinks/bottle/whiskey, 100),
-		EQUIPMENT("Beer", /obj/item/reagent_containers/food/drinks/cans/beer, 50),
-		EQUIPMENT("Absinthe", /obj/item/reagent_containers/food/drinks/bottle/absinthe/premium, 250),
+		EQUIPMENT("Whisky", /obj/item/reagent_containers/cup/glass/bottle/whiskey, 100),
+		EQUIPMENT("Beer", /obj/item/reagent_containers/cup/soda_cans/beer, 50),
+		EQUIPMENT("Absinthe", /obj/item/reagent_containers/cup/glass/bottle/absinthe/premium, 250),
 		EQUIPMENT("Cigarettes", /obj/item/storage/fancy/cigarettes, 100),
 		EQUIPMENT("Medical Marijuana", /obj/item/storage/fancy/cigarettes/cigpack_med, 250),
 		EQUIPMENT("Richard & Co cigarettes", /obj/item/storage/fancy/cigarettes/cigpack_richard, 400),
@@ -507,10 +535,8 @@
 		skin_list[skin_data.item_path] = list()
 	skin_list[skin_data.item_path] += skin_data
 
-/**
- * Checks if that loc and dir has an item on the wall
-**/
-// Wall mounted machinery which are visually on the wall.
+// Checks if that loc and dir has an item on the wall
+/// Wall mounted machinery which are visually on the wall.
 GLOBAL_LIST_INIT(wallitems_interior, typecacheof(list(
 	/obj/item/radio/intercom,
 	/obj/item/storage/secure/safe,
@@ -520,6 +546,7 @@ GLOBAL_LIST_INIT(wallitems_interior, typecacheof(list(
 	/obj/machinery/defibrillator_mount,
 	/obj/machinery/door_control,
 	/obj/machinery/door_timer,
+	/obj/machinery/driver_button,
 	/obj/machinery/embedded_controller/radio/airlock,
 	/obj/machinery/firealarm,
 	/obj/machinery/flasher,
@@ -528,6 +555,7 @@ GLOBAL_LIST_INIT(wallitems_interior, typecacheof(list(
 	/obj/machinery/newscaster,
 	/obj/machinery/power/apc,
 	/obj/machinery/requests_console,
+	/obj/machinery/shower,
 	/obj/machinery/status_display,
 	/obj/structure/closet/fireaxecabinet,
 	/obj/structure/extinguisher_cabinet,
@@ -535,36 +563,40 @@ GLOBAL_LIST_INIT(wallitems_interior, typecacheof(list(
 	/obj/structure/noticeboard,
 	/obj/structure/reagent_dispensers/peppertank,
 	/obj/structure/sign,
+	/obj/structure/torch_holder,
 )))
 
-// Wall mounted machinery which are visually coming out of the wall.
-// These do not conflict with machinery which are visually placed on the wall.
+/// Wall mounted machinery which are visually coming out of the wall.
+/// These do not conflict with machinery which are visually placed on the wall.
 GLOBAL_LIST_INIT(wallitems_exterior, typecacheof(list(
+	/obj/machinery/camera,
 	/obj/machinery/light,
+	/obj/machinery/light_construct,
+	/obj/structure/sink,
 )))
 
 /**
- * Global list of body zone constants to Russian names in all grammatical cases
+ * Global alist of body zone constants to Russian names in all grammatical cases
  *
  * Used for getting declined body part names in messages.
  * Example: [GLOB.body_zone[limb_zone][ACCUSATIVE]] returns "голову" for BODY_ZONE_HEAD
  */
-GLOBAL_LIST_INIT(body_zone, list(
-	BODY_ZONE_HEAD = list(NOMINATIVE = "голова", GENITIVE = "головы", DATIVE = "голове", ACCUSATIVE = "голову", INSTRUMENTAL = "головой", PREPOSITIONAL = "голове"),
-	BODY_ZONE_CHEST = list(NOMINATIVE = "грудь", GENITIVE = "груди", DATIVE = "груди", ACCUSATIVE = "грудь", INSTRUMENTAL = "грудью", PREPOSITIONAL = "груди"),
-	BODY_ZONE_L_ARM = list(NOMINATIVE = "левая рука", GENITIVE = "левой руки", DATIVE = "левой руке", ACCUSATIVE = "левую руку", INSTRUMENTAL = "левой рукой", PREPOSITIONAL = "левой руке"),
-	BODY_ZONE_R_ARM = list(NOMINATIVE = "правая рука", GENITIVE = "правой руки", DATIVE = "правой руке", ACCUSATIVE = "правую руку", INSTRUMENTAL = "правой рукой", PREPOSITIONAL = "правой руке"),
-	BODY_ZONE_L_LEG = list(NOMINATIVE = "левая нога", GENITIVE = "левой ноги", DATIVE = "левой ноге", ACCUSATIVE = "левую ногу", INSTRUMENTAL = "левой ногой", PREPOSITIONAL = "левой ноге"),
-	BODY_ZONE_R_LEG = list(NOMINATIVE = "правая нога", GENITIVE = "правой ноги", DATIVE = "правой ноге", ACCUSATIVE = "правую ногу", INSTRUMENTAL = "правой ногой", PREPOSITIONAL = "правой ноге"),
-	BODY_ZONE_TAIL = list(NOMINATIVE = "хвост", GENITIVE = "хвоста", DATIVE = "хвосту", ACCUSATIVE = "хвост", INSTRUMENTAL = "хвостом", PREPOSITIONAL = "хвосте"),
-	BODY_ZONE_WING = list(NOMINATIVE = "крылья", GENITIVE = "крыльев", DATIVE = "крыльям", ACCUSATIVE = "крылья", INSTRUMENTAL = "крыльями", PREPOSITIONAL = "крыльях"),
-	BODY_ZONE_PRECISE_EYES = list(NOMINATIVE = "глаза", GENITIVE = "глаз", DATIVE = "глазам", ACCUSATIVE = "глаза", INSTRUMENTAL = "глазами", PREPOSITIONAL = "глазах"),
-	BODY_ZONE_PRECISE_MOUTH = list(NOMINATIVE = "рот", GENITIVE = "рта", DATIVE = "рту", ACCUSATIVE = "рот", INSTRUMENTAL = "ртом", PREPOSITIONAL = "рте"),
-	BODY_ZONE_PRECISE_GROIN = list(NOMINATIVE = "живот", GENITIVE = "живота", DATIVE = "животу", ACCUSATIVE = "живот", INSTRUMENTAL = "животом", PREPOSITIONAL = "животе"),
-	BODY_ZONE_PRECISE_L_HAND = list(NOMINATIVE = "левая кисть", GENITIVE = "левой кисти", DATIVE = "левой кисти", ACCUSATIVE = "левую кисть", INSTRUMENTAL = "левой кистью", PREPOSITIONAL = "левой кисти"),
-	BODY_ZONE_PRECISE_R_HAND = list(NOMINATIVE = "правая кисть", GENITIVE = "правой кисти", DATIVE = "правой кисти", ACCUSATIVE = "правую кисть", INSTRUMENTAL = "правой кистью", PREPOSITIONAL = "правой кисти"),
-	BODY_ZONE_PRECISE_L_FOOT = list(NOMINATIVE = "левая ступня", GENITIVE = "левой ступни", DATIVE = "левой ступне", ACCUSATIVE = "левую ступню", INSTRUMENTAL = "левой ступнёй", PREPOSITIONAL = "левой ступне"),
-	BODY_ZONE_PRECISE_R_FOOT = list(NOMINATIVE = "правая ступня", GENITIVE = "правой ступни", DATIVE = "правой ступне", ACCUSATIVE = "правую ступню", INSTRUMENTAL = "правой ступнёй", PREPOSITIONAL = "правой ступне"),
+GLOBAL_ALIST_INIT(body_zone, alist(
+	BODY_ZONE_HEAD = alist(NOMINATIVE = "голова", GENITIVE = "головы", DATIVE = "голове", ACCUSATIVE = "голову", INSTRUMENTAL = "головой", PREPOSITIONAL = "голове"),
+	BODY_ZONE_CHEST = alist(NOMINATIVE = "грудь", GENITIVE = "груди", DATIVE = "груди", ACCUSATIVE = "грудь", INSTRUMENTAL = "грудью", PREPOSITIONAL = "груди"),
+	BODY_ZONE_L_ARM = alist(NOMINATIVE = "левая рука", GENITIVE = "левой руки", DATIVE = "левой руке", ACCUSATIVE = "левую руку", INSTRUMENTAL = "левой рукой", PREPOSITIONAL = "левой руке"),
+	BODY_ZONE_R_ARM = alist(NOMINATIVE = "правая рука", GENITIVE = "правой руки", DATIVE = "правой руке", ACCUSATIVE = "правую руку", INSTRUMENTAL = "правой рукой", PREPOSITIONAL = "правой руке"),
+	BODY_ZONE_L_LEG = alist(NOMINATIVE = "левая нога", GENITIVE = "левой ноги", DATIVE = "левой ноге", ACCUSATIVE = "левую ногу", INSTRUMENTAL = "левой ногой", PREPOSITIONAL = "левой ноге"),
+	BODY_ZONE_R_LEG = alist(NOMINATIVE = "правая нога", GENITIVE = "правой ноги", DATIVE = "правой ноге", ACCUSATIVE = "правую ногу", INSTRUMENTAL = "правой ногой", PREPOSITIONAL = "правой ноге"),
+	BODY_ZONE_TAIL = alist(NOMINATIVE = "хвост", GENITIVE = "хвоста", DATIVE = "хвосту", ACCUSATIVE = "хвост", INSTRUMENTAL = "хвостом", PREPOSITIONAL = "хвосте"),
+	BODY_ZONE_WING = alist(NOMINATIVE = "крылья", GENITIVE = "крыльев", DATIVE = "крыльям", ACCUSATIVE = "крылья", INSTRUMENTAL = "крыльями", PREPOSITIONAL = "крыльях"),
+	BODY_ZONE_PRECISE_EYES = alist(NOMINATIVE = "глаза", GENITIVE = "глаз", DATIVE = "глазам", ACCUSATIVE = "глаза", INSTRUMENTAL = "глазами", PREPOSITIONAL = "глазах"),
+	BODY_ZONE_PRECISE_MOUTH = alist(NOMINATIVE = "рот", GENITIVE = "рта", DATIVE = "рту", ACCUSATIVE = "рот", INSTRUMENTAL = "ртом", PREPOSITIONAL = "рте"),
+	BODY_ZONE_PRECISE_GROIN = alist(NOMINATIVE = "живот", GENITIVE = "живота", DATIVE = "животу", ACCUSATIVE = "живот", INSTRUMENTAL = "животом", PREPOSITIONAL = "животе"),
+	BODY_ZONE_PRECISE_L_HAND = alist(NOMINATIVE = "левая кисть", GENITIVE = "левой кисти", DATIVE = "левой кисти", ACCUSATIVE = "левую кисть", INSTRUMENTAL = "левой кистью", PREPOSITIONAL = "левой кисти"),
+	BODY_ZONE_PRECISE_R_HAND = alist(NOMINATIVE = "правая кисть", GENITIVE = "правой кисти", DATIVE = "правой кисти", ACCUSATIVE = "правую кисть", INSTRUMENTAL = "правой кистью", PREPOSITIONAL = "правой кисти"),
+	BODY_ZONE_PRECISE_L_FOOT = alist(NOMINATIVE = "левая ступня", GENITIVE = "левой ступни", DATIVE = "левой ступне", ACCUSATIVE = "левую ступню", INSTRUMENTAL = "левой ступнёй", PREPOSITIONAL = "левой ступне"),
+	BODY_ZONE_PRECISE_R_FOOT = alist(NOMINATIVE = "правая ступня", GENITIVE = "правой ступни", DATIVE = "правой ступне", ACCUSATIVE = "правую ступню", INSTRUMENTAL = "правой ступнёй", PREPOSITIONAL = "правой ступне"),
 ))
 
 /proc/init_dice_rolls()
@@ -573,3 +605,11 @@ GLOBAL_LIST_INIT(body_zone, list(
 		var/datum/dice_roll/d_roll = new roll_path()
 		rolls[d_roll.number] = d_roll
 	GLOB.dice_rolls = rolls
+
+/// Functions like init_subtypes, but uses the subtype's path as a key for easy access
+/proc/init_subtypes_w_path_keys(prototype, list/our_list)
+	if(!istype(our_list))
+		our_list = list()
+	for(var/path in subtypesof(prototype))
+		our_list[path] = new path()
+	return our_list

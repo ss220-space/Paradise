@@ -10,27 +10,27 @@
 	pass_flags = PASSTABLE
 	var/obj/item/reagent_containers/beaker = null
 	var/global/list/allowed_items = list (
-		/obj/item/reagent_containers/food/snacks/grown/tomato  = "tomatojuice",
-		/obj/item/reagent_containers/food/snacks/grown/carrot  = "carrotjuice",
-		/obj/item/reagent_containers/food/snacks/grown/grapes = "grapejuice",
-		/obj/item/reagent_containers/food/snacks/grown/grapes/green = "grapejuice",
-		/obj/item/reagent_containers/food/snacks/grown/banana  = "banana",
-		/obj/item/reagent_containers/food/snacks/grown/potato = "potato",
-		/obj/item/reagent_containers/food/snacks/grown/citrus/lemon = "lemonjuice",
-		/obj/item/reagent_containers/food/snacks/grown/citrus/orange = "orangejuice",
-		/obj/item/reagent_containers/food/snacks/grown/citrus/lime = "limejuice",
-		/obj/item/reagent_containers/food/snacks/grown/watermelon = "watermelonjuice",
-		/obj/item/reagent_containers/food/snacks/watermelonslice = "watermelonjuice",
-		/obj/item/reagent_containers/food/snacks/grown/berries/poison = "poisonberryjuice",
-		/obj/item/reagent_containers/food/snacks/grown/berries = "berryjuice",
-		/obj/item/reagent_containers/food/snacks/grown/pumpkin = "pumpkinjuice",
-		/obj/item/reagent_containers/food/snacks/grown/blumpkin = "blumpkinjuice",
-		/obj/item/reagent_containers/food/snacks/grown/pineapple = "pineapplejuice",
-		/obj/item/reagent_containers/food/snacks/grown/peaslaugh = "laughsyrup"
+		/obj/item/reagent_containers/food/snacks/grown/tomato  = /datum/reagent/consumable/drink/tomatojuice,
+		/obj/item/reagent_containers/food/snacks/grown/carrot  = /datum/reagent/consumable/drink/carrotjuice,
+		/obj/item/reagent_containers/food/snacks/grown/grapes = /datum/reagent/consumable/drink/grapejuice,
+		/obj/item/reagent_containers/food/snacks/grown/grapes/green = /datum/reagent/consumable/drink/grapejuice,
+		/obj/item/reagent_containers/food/snacks/grown/banana  = /datum/reagent/consumable/drink/banana,
+		/obj/item/reagent_containers/food/snacks/grown/potato = /datum/reagent/consumable/drink/potato_juice,
+		/obj/item/reagent_containers/food/snacks/grown/citrus/lemon = /datum/reagent/consumable/drink/lemonjuice,
+		/obj/item/reagent_containers/food/snacks/grown/citrus/orange = /datum/reagent/consumable/drink/orangejuice,
+		/obj/item/reagent_containers/food/snacks/grown/citrus/lime = /datum/reagent/consumable/drink/limejuice,
+		/obj/item/reagent_containers/food/snacks/grown/watermelon = /datum/reagent/consumable/drink/watermelonjuice,
+		/obj/item/reagent_containers/food/snacks/watermelonslice = /datum/reagent/consumable/drink/watermelonjuice,
+		/obj/item/reagent_containers/food/snacks/grown/berries/poison = /datum/reagent/consumable/drink/poisonberryjuice,
+		/obj/item/reagent_containers/food/snacks/grown/berries = /datum/reagent/consumable/drink/berryjuice,
+		/obj/item/reagent_containers/food/snacks/grown/pumpkin = /datum/reagent/consumable/drink/pumpkinjuice,
+		/obj/item/reagent_containers/food/snacks/grown/blumpkin = /datum/reagent/consumable/drink/blumpkinjuice,
+		/obj/item/reagent_containers/food/snacks/grown/pineapple = /datum/reagent/consumable/drink/pineapplejuice,
+		/obj/item/reagent_containers/food/snacks/grown/peaslaugh = /datum/reagent/consumable/drink/laughsyrup
 	)
 
 /obj/machinery/juicer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "соковыжималка",
 		GENITIVE = "соковыжималки",
 		DATIVE = "соковыжималке",
@@ -41,7 +41,7 @@
 
 /obj/machinery/juicer/Initialize(mapload)
 	. = ..()
-	beaker = new /obj/item/reagent_containers/glass/beaker/large(src)
+	beaker = new /obj/item/reagent_containers/cup/beaker/large(src)
 
 /obj/machinery/juicer/update_icon_state()
 	icon_state = "juicer"+num2text(!isnull(beaker))
@@ -51,14 +51,13 @@
 		return ..()
 
 	add_fingerprint(user)
-	if(isglassreagentcontainer(I) || istype(I, /obj/item/reagent_containers/food/drinks/drinkingglass))
+	if(iscup(I) || istype(I, /obj/item/reagent_containers/cup/glass/drinkingglass))
 		if(beaker)
 			balloon_alert(user, "внутри уже есть ёмкость!")
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..()
 		beaker = I
-		verbs += /obj/machinery/juicer/verb/detach
 		update_icon(UPDATE_ICON_STATE)
 		updateUsrDialog()
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -138,15 +137,11 @@
 	updateUsrDialog()
 	return
 
-/obj/machinery/juicer/verb/detach()
-	set category = VERB_CATEGORY_OBJECT
-	set name = "Извлечь ёмкость"
-	set src in oview(1)
+/obj/machinery/juicer/proc/detach()
 	if(usr.stat != 0)
 		return
 	if(!beaker)
 		return
-	verbs -= /obj/machinery/juicer/verb/detach
 	beaker.forceMove(loc)
 	beaker = null
 	update_icon(UPDATE_ICON_STATE)

@@ -32,7 +32,7 @@
 	)
 
 /obj/item/clothing/mask/gas/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "противогаз",
 		GENITIVE = "противогаза",
 		DATIVE = "противогазу",
@@ -59,7 +59,7 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/mask/gas/welding/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сварочный протовогаз",
 		GENITIVE = "сварочного протовогаза",
 		DATIVE = "сварочному протовогазу",
@@ -86,6 +86,7 @@
 	armor = list(MELEE = 10, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 0, BIO = 50, FIRE = 20, ACID = 40)
 	resistance_flags = FIRE_PROOF
 	can_toggle = TRUE
+	actions_types = list(/datum/action/item_action/adjust)
 
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/mask.dmi',
@@ -106,7 +107,7 @@
 	)
 
 /obj/item/clothing/mask/gas/explorer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "противогаз исследователя",
 		GENITIVE = "противогаза исследователя",
 		DATIVE = "противогазу исследователя",
@@ -149,7 +150,7 @@
 	permeability_coefficient = 0.01
 
 /obj/item/clothing/mask/banemask/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска Бейна",
 		GENITIVE = "маски Бейна",
 		DATIVE = "маске Бейна",
@@ -169,7 +170,7 @@
 	armor = list(MELEE = 0, BULLET = 0, LASER = 2, ENERGY = 2, BOMB = 0, BIO = 75, FIRE = 0, ACID = 0)
 
 /obj/item/clothing/mask/gas/plaguedoctor/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска чумного доктора",
 		GENITIVE = "маски чумного доктора",
 		DATIVE = "маске чумного доктора",
@@ -186,7 +187,7 @@
 	armor = list(MELEE = 15, BULLET = 15, LASER = 15, ENERGY = 15, BOMB = 15, BIO = 50, FIRE = 100, ACID = 50)
 
 /obj/item/clothing/mask/gas/swat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска спецназа",
 		GENITIVE = "маски спецназа",
 		DATIVE = "маске спецназа",
@@ -212,7 +213,7 @@
 	AddElement(/datum/element/tts_modifier, SOUND_EFFECT_MASKFILTER)
 
 /obj/item/clothing/mask/gas/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска \"Синдиката\"",
 		GENITIVE = "маски \"Синдиката\"",
 		DATIVE = "маске \"Синдиката\"",
@@ -243,7 +244,7 @@
 	dog_fashion = /datum/dog_fashion/head/clown
 
 /obj/item/clothing/mask/gas/clown_hat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "клоунский парик с маской",
 		GENITIVE = "клоунского парика с маской",
 		DATIVE = "клоунскому парику с маской",
@@ -282,7 +283,7 @@
 	item_state = "sexyclown"
 
 /obj/item/clothing/mask/gas/clown_hat/sexy/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сексуальный клоунский парик с маской",
 		GENITIVE = "сексуального клоунского парика с маской",
 		DATIVE = "сексуальному клоунскому парику с маской",
@@ -298,7 +299,7 @@
 	item_state = "joker"
 
 /obj/item/clothing/mask/gas/clown_hat/joker/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "клоунский парик с маской настоящего безумца",
 		GENITIVE = "клоунского парика с маской настоящего безумца",
 		DATIVE = "клоунскому парику с маской настоящего безумца",
@@ -318,7 +319,7 @@
 	)
 
 /obj/item/clothing/mask/gas/clown_hat/rainbow/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "радужный клоунский парик с маской",
 		GENITIVE = "радужного клоунского парика с маской",
 		DATIVE = "радужному клоунскому парику с маской",
@@ -337,7 +338,7 @@
 	magical = TRUE
 
 /obj/item/clothing/mask/gas/clownwiz/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "магический клоунский парик с маской",
 		GENITIVE = "магического клоунского парика с маской",
 		DATIVE = "магическому клоунскому парику с маской",
@@ -378,7 +379,7 @@
 	resistance_flags = FLAMMABLE
 
 /obj/item/clothing/mask/gas/mime/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "счастливая маска мима",
 		GENITIVE = "счастливой маски мима",
 		DATIVE = "счастливой маске мима",
@@ -416,7 +417,8 @@
 	if(!user?.mind || slot != ITEM_SLOT_MASK)
 		return
 
-	//var/obj/effect/proc_holder/spell/mime/speak/mask/mask_spell = null
+
+	/*//var/obj/effect/proc_holder/spell/mime/speak/mask/mask_spell = null
 	for(var/obj/effect/proc_holder/spell/mime/speak/spell in user.mind.spell_list)
 		if(istype(spell, /obj/effect/proc_holder/spell/mime/speak/mask))
 			//mask_spell = spell
@@ -428,7 +430,7 @@
 	// 	mask_spell.action.enable_invisibility(FALSE)
 	// 	return
 
-	user.mind.AddSpell(new /obj/effect/proc_holder/spell/mime/speak/mask)
+	user.mind.AddSpell(new /obj/effect/proc_holder/spell/mime/speak/mask)*/
 
 /obj/item/clothing/mask/gas/mime/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
@@ -436,7 +438,8 @@
 	if(!user?.mind || slot != ITEM_SLOT_MASK)
 		return
 
-	var/obj/effect/proc_holder/spell/mime/speak/mask/spell = locate() in user.mind.spell_list
+
+	/*var/obj/effect/proc_holder/spell/mime/speak/mask/spell = locate() in user.mind.spell_list
 	if(!spell)
 		return
 
@@ -444,16 +447,16 @@
 	// 	spell.action.enable_invisibility(TRUE)
 	// 	return
 
-	if(user.mind.miming)
+	if(HAS_MIND_TRAIT(user, TRAIT_MIMING))
 		spell.cast(list(user))
-	user.mind.RemoveSpell(spell)
+	user.mind.RemoveSpell(spell)*/
 
 /obj/item/clothing/mask/gas/mime/sad
 	name = "sad mime mask"
 	icon_state = "sadmask"
 
 /obj/item/clothing/mask/gas/mime/sad/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "печальная маска мима",
 		GENITIVE = "печальной маски мима",
 		DATIVE = "печальной маске мима",
@@ -467,7 +470,7 @@
 	icon_state = "angrymask"
 
 /obj/item/clothing/mask/gas/mime/angry/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "злобная маска мима",
 		GENITIVE = "злобной маски мима",
 		DATIVE = "злобной маске мима",
@@ -481,7 +484,7 @@
 	icon_state = "cluelessmask"
 
 /obj/item/clothing/mask/gas/mime/clueless/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "равнодушная маска мима",
 		GENITIVE = "равнодушной маски мима",
 		DATIVE = "равнодушной маске мима",
@@ -495,7 +498,7 @@
 	icon_state = "morutopia"
 
 /obj/item/clothing/mask/gas/mime/morutopia/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска Трагика",
 		GENITIVE = "маски Трагика",
 		DATIVE = "маске Трагика",
@@ -511,7 +514,7 @@
 	magical = TRUE
 
 /obj/item/clothing/mask/gas/mime/wizard/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "магическая маска мима",
 		GENITIVE = "магической маски мима",
 		DATIVE = "магической маске мима",
@@ -535,7 +538,7 @@
 	resistance_flags = FLAMMABLE
 
 /obj/item/clothing/mask/gas/monkeymask/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска обезьяны",
 		GENITIVE = "маски обезьяны",
 		DATIVE = "маске обезьяны",
@@ -551,7 +554,7 @@
 	item_state = "sexymime"
 
 /obj/item/clothing/mask/gas/mime/sexy/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сексуальная маска мима",
 		GENITIVE = "сексуальной маски мима",
 		DATIVE = "сексуальной маске мима",
@@ -568,7 +571,7 @@
 	item_state = "mime_old"
 
 /obj/item/clothing/mask/gas/mime/old/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "классическая маска мима",
 		GENITIVE = "классической маски мима",
 		DATIVE = "классической маске мима",
@@ -585,7 +588,7 @@
 	resistance_flags = FLAMMABLE
 
 /obj/item/clothing/mask/gas/cyborg/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "визор робота",
 		GENITIVE = "визора робота",
 		DATIVE = "визору робота",
@@ -603,7 +606,7 @@
 	actions_types = list(/datum/action/item_action/hoot)
 
 /obj/item/clothing/mask/gas/owl_mask/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "маска совы",
 		GENITIVE = "маски совы",
 		DATIVE = "маске совы",
@@ -652,7 +655,7 @@
 	var/aggressiveness = AGGRESSIVENESS_FIRST_POSITION
 	var/safety = 1
 	can_toggle = TRUE
-	actions_types = list(/datum/action/item_action/halt)
+	actions_types = list(/datum/action/item_action/halt, /datum/action/item_action/adjust)
 	custom_price = PAYCHECK_CREW
 	var/static/list/phrase_list = list(
 
@@ -677,7 +680,7 @@
 								)
 
 /obj/item/clothing/mask/gas/sechailer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "противогаз службы безопасности",
 		GENITIVE = "противогаза службы безопасности",
 		DATIVE = "противогазу службы безопасности",
@@ -714,6 +717,7 @@
 	desc = "Тактический противогаз чёрного цвета с красными обзорными стёклами. Разработан компанией \"Стальная Гвардия\" специально для сотрудников станционной службы безопасности \"Нанотрейзен\". Обеспечивает защиту лица, глаз и органов дыхания от неблагоприятных условий внешней среды."
 	icon_state = "tactical_mask"
 	armor = list(MELEE = 10, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 0, BIO = 50, FIRE = 10, ACID = 30)
+	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
@@ -721,7 +725,7 @@
 	custom_price = PAYCHECK_COMMAND
 
 /obj/item/clothing/mask/gas/sechailer/tactical/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тактический противогаз СБ",
 		GENITIVE = "тактического противогаза СБ",
 		DATIVE = "тактическому противогазу СБ",
@@ -735,13 +739,14 @@
 	desc = "Тактический противогаз чёрного цвета с более агрессивным Подчи-о-натором 3000."
 	icon_state = "hosmask"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
+	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
 	actions_types = list(/datum/action/item_action/halt)
 
 /obj/item/clothing/mask/gas/sechailer/hos/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тактический противогаз ГСБ",
 		GENITIVE = "тактического противогаза ГСБ",
 		DATIVE = "тактическому противогазу ГСБ",
@@ -755,13 +760,14 @@
 	desc = "Тактический противогаз синего цвета с более агрессивным Подчи-о-натором 3000."
 	icon_state = "wardenmask"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
+	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
 	actions_types = list(/datum/action/item_action/halt)
 
 /obj/item/clothing/mask/gas/sechailer/warden/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тактический противогаз смотрителя",
 		GENITIVE = "тактического противогаза смотрителя",
 		DATIVE = "тактическому противогазу смотрителя",
@@ -775,13 +781,14 @@
 	desc = "Тактический противогаз с более агрессивным Подчи-о-натором 3000."
 	icon_state = "officermask"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
+	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
 	actions_types = list(/datum/action/item_action/halt)
 
 /obj/item/clothing/mask/gas/sechailer/swat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тактический противогаз",
 		GENITIVE = "тактического противогаза",
 		DATIVE = "тактическому противогазу",
@@ -796,13 +803,14 @@
 	icon_state = "blue_sechailer"
 	item_state = "blue_sechailer"
 	armor = list(MELEE = 10, BULLET = 10, LASER = 10, ENERGY = 10, BOMB = 10, BIO = 50, FIRE = 100, ACID = 50)
+	flags_cover = MASKCOVERSMOUTH|MASKCOVERSEYES
 	aggressiveness = AGGRESSIVENESS_THIRD_POSITION
 	phrase = 12
 	can_toggle = FALSE
 	actions_types = list(/datum/action/item_action/halt)
 
 /obj/item/clothing/mask/gas/sechailer/blue/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "синий тактический противогаз",
 		GENITIVE = "синего тактического противогаза",
 		DATIVE = "синему тактическому противогазу",
@@ -820,7 +828,7 @@
 	actions_types = list(/datum/action/item_action/halt)
 
 /obj/item/clothing/mask/gas/sechailer/cyborg/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мегафон службы безопасности",
 		GENITIVE = "мегафона службы безопасности",
 		DATIVE = "мегафону службы безопасности",
@@ -838,6 +846,8 @@
 		if(halt_action)
 			halt_action.name = "[uppertext(key)]!"
 			halt_action.UpdateButtonIcon()
+	else
+		return ..()
 
 /obj/item/clothing/mask/gas/sechailer/proc/switch_halt_phrase(mob/user)
 	var/key = phrase_list[phrase]
@@ -903,7 +913,7 @@
 		to_chat(user, span_warning("The [name] is already broken."))
 		return .
 	var/confirm = tgui_alert(user, "Do you want to cut off the voice modulator? Warning: It will destroy mask's functionality.", "Cut voice modulator?", list("Yes", "No"))
-	if(confirm != "Yes" || aggressiveness == AGGRESSIVENESS_BROKEN || !Adjacent(user) || user.incapacitated())
+	if(confirm != "Yes" || aggressiveness == AGGRESSIVENESS_BROKEN || !Adjacent(user) || user.incapacitated)
 		return .
 	if(!I.use_tool(src, user, volume = I.tool_volume))
 		return .
@@ -949,10 +959,10 @@
 	item_state = "ghostface_mask"
 	flags_inv = HIDEGLASSES
 	flags_cover = HIDENAME|MASKCOVERSMOUTH|MASKCOVERSEYES
-	species_restricted = list(SPECIES_HUMAN, SPECIES_MACNINEPERSON, SPECIES_SKRELL, SPECIES_SLIMEPERSON, SPECIES_DIONA, SPECIES_NUCLEATION)
+	species_restricted = list(SPECIES_HUMAN, SPECIES_MACHINEPERSON, SPECIES_SKRELL, SPECIES_SLIMEPERSON, SPECIES_DIONA, SPECIES_NUCLEATION)
 
 /obj/item/clothing/mask/gas/ghostface/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кричащая маска",
 		GENITIVE = "кричащей маски",
 		DATIVE = "кричащей маске",
@@ -1003,7 +1013,7 @@
 	item_state = "mining_gas"
 
 /obj/item/clothing/mask/gas/mining_medic/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шахтёрский респиратор",
 		GENITIVE = "шахтёрского респиратора",
 		DATIVE = "шахтёрскому респиратору",

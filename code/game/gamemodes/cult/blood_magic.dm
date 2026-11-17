@@ -13,7 +13,7 @@
 
 /datum/action/innate/cult/blood_magic/proc/Positioning()
 	for(var/datum/hud/hud as anything in viewers)
-		var/our_view = hud.mymob?.canon_client?.view || "15x15"
+		var/our_view = hud.mymob?.canon_client?.view_size.getView()|| SQUARE_VIEWPORT_SIZE
 		var/atom/movable/screen/movable/action_button/button = viewers[hud]
 		var/position = screen_loc_to_offset(button.screen_loc)
 		var/list/position_list = list()
@@ -61,7 +61,7 @@
 		remove_spell()
 		return
 	BS = possible_spells[entered_spell_name]
-	if(QDELETED(src) || owner.incapacitated() || !BS || (rune && !(locate(/obj/effect/rune/empower) in range(1, owner))) || (length(spells) >= limit))
+	if(QDELETED(src) || owner.incapacitated || !BS || (rune && !(locate(/obj/effect/rune/empower) in range(1, owner))) || (length(spells) >= limit))
 		return
 
 	if(!channeling)
@@ -143,7 +143,7 @@
 	..()
 
 /datum/action/innate/cult/blood_spell/IsAvailable(feedback = FALSE)
-	if(!iscultist(owner) || owner.incapacitated() || !charges)
+	if(!iscultist(owner) || owner.incapacitated || !charges)
 		return FALSE
 	return ..()
 
@@ -207,7 +207,7 @@
 		span_warning("[owner]'s body flashes a bright blue!"), \
 		span_cultitalic("You speak the cursed words, channeling an electromagnetic pulse from your body.")
 	)
-	owner.emp_act(2)
+	owner.emp_act(EMP_LIGHT)
 	add_attack_logs(owner, owner, "activated EMP spell")
 	empulse(owner, 2, 5, cause = "cult")
 	owner.whisper(invocation)
@@ -266,68 +266,48 @@
 	button_icon_state = "equip"
 	magic_path = /obj/item/melee/blood_magic/armor
 
+
 /datum/action/innate/cult/blood_spell/horror
 	name = "Hallucinations"
 	desc = "Gives hallucinations to a target at range. A silent and invisible spell."
 	button_icon_state = "horror"
-	var/obj/effect/proc_holder/horror/PH
 	charges = 4
+	click_action = TRUE
+	enable_text = span_cultitalic_alt("You prepare to horrify a target...")
+	disable_text = span_cultitalic_alt("You dispel the magic...")
 
-/datum/action/innate/cult/blood_spell/horror/New()
-	PH = new()
-	PH.attached_action = src
-	..()
+/datum/action/innate/cult/blood_spell/horror/InterceptClickOn(mob/living/clicker, params, atom/clicked_on)
+	var/turf/caller_turf = get_turf(clicker)
+	if(!isturf(caller_turf))
+		return FALSE
 
-/datum/action/innate/cult/blood_spell/horror/Destroy()
-	var/obj/effect/proc_holder/horror/destroy = PH
-	. = ..()
-	if(destroy  && !QDELETED(destroy))
-		QDEL_NULL(destroy)
+	if(!ishuman(clicked_on) || get_dist(clicker, clicked_on) > 7)
+		return FALSE
 
-/datum/action/innate/cult/blood_spell/horror/Activate()
-	PH.toggle(owner) //the important bit
+	var/mob/living/carbon/human/human_clicked = clicked_on
+	if(iscultist(human_clicked))
+		return FALSE
+
+	return ..()
+
+/datum/action/innate/cult/blood_spell/horror/do_ability(mob/living/clicker, mob/living/carbon/human/clicked_on)
+	clicked_on.Hallucinate(120 SECONDS)
+	SEND_SOUND(clicker, sound('sound/effects/ghost.ogg', FALSE, TRUE, 50))
+
+
+	addtimer(CALLBACK(clicked_on, TYPE_PROC_REF(/atom/, remove_alt_appearance), "cult_apoc", TRUE), 4 MINUTES, TIMER_OVERRIDE|TIMER_UNIQUE)
+	to_chat(clicker, span_cult("[clicked_on] has been cursed with living nightmares!"))
+
+	charges--
+	desc = base_desc
+	desc += "<br><b><u>Has [charges] use\s remaining</u></b>."
+	build_all_button_icons()
+	SSblackbox.record_feedback("tally", "cult_spell_invoke", 1, "[name]")
+	if(charges <= 0)
+		to_chat(clicker, span_cult("You have exhausted the spell's power!"))
+		qdel(src)
+
 	return TRUE
-
-/obj/effect/proc_holder/horror
-	ranged_mousepointer = 'icons/effects/cult_target.dmi'
-	var/datum/action/innate/cult/blood_spell/attached_action
-
-/obj/effect/proc_holder/horror/Destroy()
-	var/datum/action/innate/cult/blood_spell/AA = attached_action
-	. = ..()
-	if(AA && !QDELETED(AA))
-		QDEL_NULL(AA)
-
-/obj/effect/proc_holder/horror/proc/toggle(mob/user)
-	if(active)
-		remove_ranged_ability(user, span_cult("You dispel the magic..."))
-	else
-		add_ranged_ability(user, span_cult("You prepare to horrify a target..."))
-
-/obj/effect/proc_holder/horror/InterceptClickOn(mob/living/user, params, atom/target)
-	if(..())
-		return FALSE
-	if(ranged_ability_user.incapacitated() || !iscultist(user))
-		user.ranged_ability.remove_ranged_ability(user)
-		return FALSE
-	var/turf/T = get_turf(ranged_ability_user)
-	if(!isturf(T))
-		return FALSE
-	if(target in view(7, ranged_ability_user))
-		if(!ishuman(target) || iscultist(target))
-			return FALSE
-		var/mob/living/carbon/human/H = target
-		H.Hallucinate(120 SECONDS)
-		attached_action.charges--
-		attached_action.desc = attached_action.base_desc
-		attached_action.desc += "<br><b><u>Has [attached_action.charges] use\s remaining</u></b>."
-		attached_action.UpdateButtonIcon()
-		user.ranged_ability.remove_ranged_ability(user, span_cult("<b>[H] has been cursed with living nightmares!</b>"))
-		if(attached_action.charges <= 0)
-			to_chat(ranged_ability_user, span_cult("You have exhausted the spell's power!"))
-			qdel(src)
-			return TRUE
-	return FALSE
 
 /datum/action/innate/cult/blood_spell/veiling
 	name = "Conceal Presence"
@@ -378,6 +358,7 @@
 
 // The "magic hand" items
 /obj/item/melee/blood_magic
+	abstract_type = /obj/item/melee/blood_magic
 	name = "magical aura"
 	desc = "A sinister looking aura that distorts the flow of reality around it."
 	icon_state = "disintegrate"
@@ -414,13 +395,18 @@
 			source.desc = source.base_desc
 			source.desc += "<br><b><u>Has [uses] use\s remaining</u></b>."
 			source.UpdateButtonIcon()
-	..()
+	return ..()
 
 /obj/item/melee/blood_magic/attack_self(mob/living/user)
 	afterattack(user, user, TRUE)
 
 /obj/item/melee/blood_magic/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!iscarbon(user) || !iscultist(user))
+		uses = 0
+		qdel(src)
+		return ATTACK_CHAIN_BLOCKED_ALL
+	if(target.can_block_magic(MAGIC_RESISTANCE_HOLY))
+		to_chat(user, span_danger("[user] absorbs your spell!"))
 		uses = 0
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -458,22 +444,19 @@
 	if(iscultist(target))
 		return
 
-	user.visible_message(	span_warning("[user] holds up [user.p_their()] hand, which explodes in a flash of red light!"), \
-							span_cultitalic("You attempt to stun [L] with the spell!"))
+	user.visible_message(
+		span_warning("[user] holds up [user.p_their()] hand, which explodes in a flash of red light!"),
+		span_cultitalic("You attempt to stun [L] with the spell!"),
+	)
 
-	user.mob_light(LIGHT_COLOR_BLOOD_MAGIC, 3, _duration = 2)
+	user.mob_light(LIGHT_COLOR_BLOOD_MAGIC, 3, duration = 2)
 
-	var/obj/item/nullrod/N = locate() in target
-
-	if(N)
-		target.visible_message(span_warning("Святое оружие [target.declent_ru(GENITIVE)] поглощает красный свет!"), \
-								span_userdanger("Ваше святое оружие поглощает ослепляющий свет!"))
+	if(L.can_block_magic(MAGIC_RESISTANCE_HOLY))
+		target.visible_message(
+			span_warning("Святое оружие [target.declent_ru(GENITIVE)] поглощает красный свет!"),
+			span_userdanger("Ваше святое оружие поглощает ослепляющий свет!"),
+		)
 		uses--
-		return ..()
-
-	if(ismindshielded(L))
-		target.visible_message(span_warning("Имплант [target.declent_ru(GENITIVE)] блокирует красный свет!"), \
-								span_userdanger("Ваш имплант блокирует ослепляющий свет!"))
 		return ..()
 
 	to_chat(user, span_cultitalic("In a brilliant flash of red, [L] falls to the ground!"))
@@ -534,7 +517,7 @@
 	var/input_rune_key = tgui_input_list(user, "Choose a rune to teleport to.", "Rune to Teleport to", potential_runes) //we know what key they picked
 	var/obj/effect/rune/teleport/actual_selected_rune = potential_runes[input_rune_key] //what rune does that key correspond to?
 	var/turf/destination = get_turf(actual_selected_rune)
-	if(!src || QDELETED(src) || !user || user.l_hand != src && user.r_hand != src || user.incapacitated() || !actual_selected_rune || !destination)
+	if(!src || QDELETED(src) || !user || user.l_hand != src && user.r_hand != src || user.incapacitated || !actual_selected_rune || !destination)
 		return
 
 	var/turf/origin = get_turf(teleporting_mob)

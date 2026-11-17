@@ -90,6 +90,8 @@
 	return "[verb]: \"[message]\""
 
 /mob/proc/hear_say(list/message_pieces, verb = "говор%(ит,ят)%", italics = FALSE, mob/speaker = null, sound/speech_sound, sound_vol, sound_frequency, use_voice = TRUE, is_whisper = FALSE)
+	set waitfor = FALSE
+
 	SEND_SIGNAL(src, COMSIG_MOVABLE_HEAR, speaker, message_pieces)
 
 	if(!client)
@@ -150,7 +152,7 @@
 				custom_emote(EMOTE_AUDIBLE, message_clean, TRUE)
 			return
 
-	if(!can_hear())
+	if(HAS_TRAIT(src, TRAIT_DEAF))
 		// INNATE is the flag for audible-emote-language, so we don't want to show an "x talks but you cannot hear them" message if it's set
 		// if(!language || !(language.flags & INNATE))
 		if(speaker == src)
@@ -198,7 +200,7 @@
 	speaker_name = colorize_name(speaker, speaker_name)
 	track = handle_track(message, genderize_decode(speaker, verb), speaker, speaker_name, follow_target, hard_to_hear)
 
-	if(!can_hear())
+	if(HAS_TRAIT(src, TRAIT_DEAF))
 		if(prob(20))
 			to_chat(src, span_warning("Ваша гарнитура вибрирует, но вы не слышите ни звука!"))
 	else
@@ -208,10 +210,11 @@
 			to_chat(src, "[part_a][speaker_name][part_b][message]</span></span>")
 
 		if(client?.prefs.toggles2 & PREFTOGGLE_2_RUNECHAT)
-			create_chat_message(speaker, message_clean, list("radio"))
+			if(speaker && get_turf(speaker))
+				create_chat_message(speaker, message_clean, list("radio"))
 
 		if(src != speaker || isrobot(src) || isAI(src))
-			INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, src, src, message_tts, speaker.tts_seed, FALSE, SOUND_EFFECT_RADIO, null, null, 'sound/effects/radio_chatter.ogg', speaker)
+			INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, src, src, message_tts, speaker?.tts_seed, FALSE, SOUND_EFFECT_RADIO, null, null, 'sound/effects/radio_chatter.ogg', speaker)
 
 /mob/proc/handle_speaker_name(atom/movable/speaker = null, vname, hard_to_hear)
 	var/speaker_name = UNKNOWN_NAME_RUS
@@ -255,7 +258,7 @@
 		hear_sleep(multilingual_to_message(message_pieces))
 		return
 
-	if(!can_hear())
+	if(HAS_TRAIT(src, TRAIT_DEAF))
 		return
 
 	var/message_clean = combine_message(message_pieces, speaker)
@@ -272,7 +275,7 @@
 		var/mob/speaker_mob = speaker
 		name = speaker_mob.voice_name
 
-	if((client?.prefs.toggles2 & PREFTOGGLE_2_RUNECHAT) && can_hear())
+	if((client?.prefs.toggles2 & PREFTOGGLE_2_RUNECHAT) && !HAS_TRAIT(src, TRAIT_DEAF))
 		create_chat_message(H, message_clean, list("radio"))
 
 	INVOKE_ASYNC(GLOBAL_PROC, /proc/tts_cast, H, src, message_tts, speaker.tts_seed, TRUE, SOUND_EFFECT_RADIO)

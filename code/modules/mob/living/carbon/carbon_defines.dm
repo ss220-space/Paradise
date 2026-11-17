@@ -7,7 +7,7 @@
 	rotate_on_lying = TRUE
 	pull_hand = null
 	throw_range = 3
-	looting_icon_mode = LOOT_ICON_FLAT_ICON
+	blocks_emissive = EMISSIVE_BLOCK_NONE
 	var/list/stomach_contents
 	var/list/processing_patches
 	var/list/internal_organs	= list()
@@ -26,8 +26,6 @@
 	var/pose = null
 
 	var/pulse = PULSE_NORM	//current pulse level
-
-	var/wetlevel = 0 //how wet the mob is
 
 	/// Last mind to control this mob, for blood-based cloning
 	var/datum/mind/last_mind = null
@@ -49,6 +47,11 @@
 	COOLDOWN_DECLARE(pain_cd)
 
 	var/list/overlays_standing[TOTAL_LAYERS]
+
+	/// Obscured hide flags (hideflags that can't be seen AND can't be interacted with)
+	var/obscured_slots = NONE
+	/// Covered hide flags (hideflags that can be seen, BUT can't be interacted with)
+	var/covered_slots = NONE
 
 /mob/living/carbon/vv_edit_var(var_name, var_value)
 	switch(var_name)

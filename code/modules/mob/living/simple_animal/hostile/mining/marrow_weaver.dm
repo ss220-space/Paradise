@@ -25,7 +25,7 @@
 	pass_flags = PASSTABLE
 	attack_sound = 'sound/weapons/bite.ogg'
 	deathmessage = "переворачивается на спину, изо рта идёт пена, после чего замирает."
-	var/poison_type = "spore"
+	var/poison_type = /datum/reagent/toxin/spore
 	var/poison_per_bite = 5
 	var/buttmad = FALSE
 	var/melee_damage_lower_angery0 = 13
@@ -36,7 +36,7 @@
 	var/anger_speed = 4
 
 /mob/living/simple_animal/hostile/asteroid/marrowweaver/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "костномозговой ткач",
 		GENITIVE = "костномозгового ткача",
 		DATIVE = "костномозговому ткачу",
@@ -64,7 +64,7 @@
 			melee_damage_upper = melee_damage_upper_angery1
 			move_to_delay = anger_move_to_delay
 			set_varspeed(anger_speed)
-			poison_type = "venom"
+			poison_type = /datum/reagent/venom
 			poison_per_bite = 6
 	else
 		if(health > maxHealth/2)
@@ -123,7 +123,7 @@
 	singular_name = "chitin chunk"
 
 /obj/item/stack/sheet/animalhide/weaver_chitin/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "хитин ткача",
 		GENITIVE = "хитина ткача",
 		DATIVE = "хитину ткача",
@@ -164,12 +164,12 @@
 	melee_damage_lower = 10 //stronger venom, but weaker attack.
 	melee_damage_upper = 13
 
-	poison_type = "frostoil"
+	poison_type = /datum/reagent/consumable/frostoil
 
 	crusher_loot = /obj/item/crusher_trophy/gland
 
 /mob/living/simple_animal/hostile/asteroid/marrowweaver/frost/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "морозный костномозговой ткач",
 		GENITIVE = "морозного костномозгового ткача",
 		DATIVE = "морозному костномозговому ткачу",

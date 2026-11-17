@@ -8,7 +8,7 @@
 /obj/effect/landmark/Initialize(mapload)
 	. = ..()
 	set_tag()
-	GLOB.landmarks_list += src
+	GLOB.landmarks_list |= src
 
 /obj/effect/landmark/Destroy()
 	GLOB.landmarks_list -= src
@@ -21,7 +21,7 @@
 /obj/effect/landmark/ex_act()
 	return
 
-/obj/effect/landmark/singularity_pull()
+/obj/effect/landmark/singularity_pull(atom/singularity, current_size)
 	return
 
 /obj/effect/landmark/singularity_act()
@@ -74,7 +74,11 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark/newplayer_start)
 INITIALIZE_IMMEDIATE(/obj/effect/landmark/awaystart)
 
 /obj/effect/landmark/awaystart/Initialize(mapload)
+	. = ..()
 	GLOB.awaydestinations.Add(src)
+
+/obj/effect/landmark/awaystart/Destroy()
+	GLOB.awaydestinations -= src
 	return ..()
 
 // MARK: SPAWNER
@@ -158,6 +162,14 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark/awaystart)
 	spawner_list = GLOB.xeno_spawn
 	return ..()
 
+/obj/effect/landmark/spawner/swarmer
+	name = "swarmer_spawn"
+	icon_state = "swarmer_spawn"
+
+/obj/effect/landmark/spawner/swarmer/Initialize(mapload)
+	spawner_list = GLOB.swarmer_spawn
+	return ..()
+
 /obj/effect/landmark/spawner/ninjastart
 	name = "ninjastart"
 	icon_state = "ninjastart"
@@ -180,13 +192,6 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark/awaystart)
 
 /obj/effect/landmark/spawner/carp/Initialize(mapload)
 	spawner_list = GLOB.carplist
-	return ..()
-
-/obj/effect/landmark/spawner/raider_spawn
-	name = "voxstart"
-
-/obj/effect/landmark/spawner/raider_spawn/Initialize(mapload)
-	spawner_list = GLOB.raider_spawn
 	return ..()
 
 /obj/effect/landmark/spawner/ertdirector
@@ -381,13 +386,14 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark/awaystart)
 
 /obj/effect/landmark/start/Initialize(mapload)
 	. = ..()
-	GLOB.start_landmarks_list += src
+	GLOB.start_landmarks_list |= src
+
+/obj/effect/landmark/start/set_tag()
 	if(name != "start")
 		tag = "start*[name]"
 
 /obj/effect/landmark/start/Destroy()
 	GLOB.start_landmarks_list -= src
-	tag = null
 	return ..()
 
 /obj/effect/landmark/start/civilian
@@ -577,6 +583,10 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark/awaystart)
 /obj/effect/landmark/start/investor
 	name = JOB_TITLE_INVESTOR
 	icon_state = "Investor"
+
+/obj/effect/landmark/start/explorer
+	name = JOB_TITLE_EXPLORER
+	icon_state = "Explorer"
 
 // MARK: COSTUME
 /// Costume spawner, selects a random subclass and disappears
@@ -828,11 +838,284 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark/awaystart)
 /obj/effect/landmark/start_override/prisoner
 	connected_outfit = /datum/outfit/job/assistant/prisoner
 
-// MARK: Game Tests
+// MARK: Unit Tests
 /// Marks the bottom left of the testing zone.
-/obj/effect/landmark/game_test/bottom_left_corner
-	name = "game test zone bottom left"
+/obj/effect/landmark/unit_test/bottom_left_corner
+	name = "unit test zone bottom left"
 
 /// Marks the top right of the testing zone.
-/obj/effect/landmark/game_test/top_right_corner
-	name = "game test zone top right"
+/obj/effect/landmark/unit_test/top_right_corner
+	name = "unit test zone top right"
+
+/obj/effect/landmark/start/hangover
+	name = "hangover spawn"
+	icon_state = "hangover_spawn"
+
+	/// A list of everything this hangover spawn created as part of the hangover station trait
+	var/list/hangover_debris = list()
+
+	/// A list of everything this hangover spawn created as part of the birthday station trait
+	var/list/party_debris = list()
+
+	/// Whether our landmark was taken
+	var/used = FALSE
+
+/obj/effect/landmark/start/hangover/Initialize(mapload)
+	. = ..()
+	create_debris(get_turf(src))
+
+/obj/effect/landmark/start/hangover/Destroy()
+	LAZYCLEARLIST(hangover_debris)
+	LAZYCLEARLIST(party_debris)
+	return ..()
+
+/obj/effect/landmark/start/hangover/proc/create_debris(turf/our_turf)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_BIRTHDAY))
+		party_debris += new /obj/effect/decal/cleanable/confetti(get_turf(src)) //a birthday celebration can also be a hangover
+		var/list/bonus_confetti = GLOB.alldirs
+		for(var/confettis in bonus_confetti)
+			var/party_turf_to_spawn_on = get_step(src, confettis)
+			if(!issimulatedturf(party_turf_to_spawn_on))
+				continue
+			if(iswallturf(party_turf_to_spawn_on))
+				continue
+			var/dense_object = FALSE
+			for(var/atom/content in party_turf_to_spawn_on)
+				if(content.density)
+					dense_object = TRUE
+					break
+			if(dense_object)
+				continue
+			if(prob(50))
+				party_debris += new /obj/effect/decal/cleanable/confetti(party_turf_to_spawn_on)
+			if(prob(10))
+				party_debris += new /obj/item/toy/balloon(party_turf_to_spawn_on)
+			if(prob(5))
+				party_debris += new /obj/item/toy/balloon/long(party_turf_to_spawn_on)
+
+	if(!HAS_TRAIT(SSstation, STATION_TRAIT_HANGOVER))
+		return
+	if(prob(80))
+		hangover_debris += new /obj/effect/decal/cleanable/vomit(our_turf)
+	if(prob(70))
+		var/bottle_count = rand(1, 4)
+		for(var/index in 1 to bottle_count)
+			var/turf/turf_to_spawn_on = get_step(our_turf, pick(GLOB.alldirs))
+			if(!issimulatedturf(turf_to_spawn_on))
+				continue
+			if(iswallturf(turf_to_spawn_on))
+				continue
+			var/dense_object = FALSE
+			for(var/atom/content in turf_to_spawn_on.contents)
+				if(content.density)
+					dense_object = TRUE
+					break
+			if(dense_object)
+				continue
+			hangover_debris += new /obj/item/reagent_containers/cup/soda_cans/beer/almost_empty(turf_to_spawn_on)
+
+// MARK: NAVIGATE
+
+//Landmark that creates destinations for the navigate verb to path to
+/obj/effect/landmark/navigate_destination
+	name = "navigate verb destination"
+	icon_state = "navigate"
+	var/location
+
+/obj/effect/landmark/navigate_destination/Initialize(mapload)
+	. = ..()
+	return INITIALIZE_HINT_LATELOAD
+
+/obj/effect/landmark/navigate_destination/LateInitialize()
+	if(!location)
+		var/obj/machinery/door/airlock/airlock = locate(/obj/machinery/door/airlock) in loc
+		location = airlock ? format_text(airlock.declent_ru(ACCUSATIVE)) : get_area_name(src, apply_formatting = TRUE)
+
+	GLOB.navigate_destinations[loc] = location
+
+	qdel(src)
+
+//Command
+/obj/effect/landmark/navigate_destination/bridge
+	location = "Мостик"
+
+/obj/effect/landmark/navigate_destination/hop
+	location = "Кабинет главы персонала"
+
+/obj/effect/landmark/navigate_destination/vault
+	location = "Хранилище"
+
+/obj/effect/landmark/navigate_destination/teleporter
+	location = "Телепортер"
+
+/obj/effect/landmark/navigate_destination/gateway
+	location = "Врата"
+
+/obj/effect/landmark/navigate_destination/eva
+	location = "Хранилище ВКД"
+
+/obj/effect/landmark/navigate_destination/aiupload
+	location = "Загрузочная ИИ"
+
+/obj/effect/landmark/navigate_destination/minisat_access_ai
+	location = "Доступ к мини-спутнику ИИ"
+
+/obj/effect/landmark/navigate_destination/minisat_access_tcomms
+	location = "Доступ к мини-спутнику телекоммуникаций"
+
+/obj/effect/landmark/navigate_destination/minisat_access_tcomms_ai
+	location = "Доступ к мини-спутнику ИИ и телекоммуникаций"
+
+/obj/effect/landmark/navigate_destination/tcomms
+	location = "Телекоммуникации"
+
+//Departments
+/obj/effect/landmark/navigate_destination/sec
+	location = "Служба безопасности"
+
+/obj/effect/landmark/navigate_destination/det
+	location = "Кабинет детектива"
+
+/obj/effect/landmark/navigate_destination/research
+	location = "Научный отдел"
+
+/obj/effect/landmark/navigate_destination/engineering
+	location = "Инженерный отдел"
+
+/obj/effect/landmark/navigate_destination/techstorage
+	location = "Технический склад"
+
+/obj/effect/landmark/navigate_destination/atmos
+	location = "Атмосферный отсек"
+
+/obj/effect/landmark/navigate_destination/med
+	location = "Медицинский отдел"
+
+/obj/effect/landmark/navigate_destination/chemistry
+	location = "Химическая лаборатория"
+
+/obj/effect/landmark/navigate_destination/cargo
+	location = "Снабжение"
+
+//Common areas
+/obj/effect/landmark/navigate_destination/bar
+	location = "Бар"
+
+/obj/effect/landmark/navigate_destination/dorms
+	location = "Дормитории"
+
+/obj/effect/landmark/navigate_destination/court
+	location = "Зал суда"
+
+/obj/effect/landmark/navigate_destination/tools
+	location = "Склад инструментов"
+
+/obj/effect/landmark/navigate_destination/library
+	location = "Библиотека"
+
+/obj/effect/landmark/navigate_destination/chapel
+	location = "Часовня"
+
+/obj/effect/landmark/navigate_destination/minisat_access_chapel_library
+	location = "Доступ к мини-спутнику часовни и библиотеки"
+
+/obj/effect/landmark/navigate_destination/theatre
+	location = "Театр"
+
+//Shuttle docks
+/obj/effect/landmark/navigate_destination/dockarrival
+	location = "Док челнока прибытия"
+
+/obj/effect/landmark/navigate_destination/dockesc
+	location = "Док челнока эвакуации"
+
+/obj/effect/landmark/navigate_destination/dockescpod
+	location = "Док эвакуационной капсулы"
+
+/obj/effect/landmark/navigate_destination/dockescpod1
+	location = "Док эвакуационной капсулы 1"
+
+/obj/effect/landmark/navigate_destination/dockescpod2
+	location = "Док эвакуационной капсулы 2"
+
+/obj/effect/landmark/navigate_destination/dockescpod3
+	location = "Док эвакуационной капсулы 3"
+
+/obj/effect/landmark/navigate_destination/dockescpod4
+	location = "Док эвакуационной капсулы 4"
+
+/obj/effect/landmark/navigate_destination/dockaux
+	location = "Вспомогательный док"
+
+//Maint
+/obj/effect/landmark/navigate_destination/incinerator
+	location = "Мусоросжигатель"
+
+/obj/effect/landmark/navigate_destination/disposals
+	location = "Утилизация"
+
+//Service
+/obj/effect/landmark/navigate_destination/kitchen
+	location = "Кухня"
+
+/obj/effect/landmark/navigate_destination/hydro
+	location = "Гидропоника"
+
+/obj/effect/landmark/navigate_destination/janitor
+	location = "Подсобка уборщика"
+
+//Sec
+/obj/effect/landmark/navigate_destination/gamma_armory
+	location = "Оружейная \"Гамма\""
+
+/obj/effect/landmark/navigate_destination/permabrig
+	location = "Пермабриг"
+
+/obj/effect/landmark/navigate_destination/lawyer
+	location = "Кабинет адвоката"
+
+/obj/effect/landmark/navigate_destination/sec_pod_pilot
+	location = "Ангар пилота СБ"
+
+//Med
+/obj/effect/landmark/navigate_destination/virology
+	location = "Вирусология"
+
+/obj/effect/landmark/navigate_destination/morgue
+	location = "Морг"
+
+/obj/effect/landmark/navigate_destination/genetics
+	location = "Генетика"
+
+//Engi
+/obj/effect/landmark/navigate_destination/supermatter
+	location = "Двигатель Суперматерии"
+
+/obj/effect/landmark/navigate_destination/nfr
+	location = "Реактор ядерного распада"
+
+/obj/effect/landmark/navigate_destination/singulo
+	location = "Двигатель сингулярности/теслы"
+
+/obj/effect/landmark/navigate_destination/gravity_generator
+	location = "Генератор гравитации"
+
+/obj/effect/landmark/navigate_destination/turbine
+	location = "Турбина"
+
+//Cargo
+/obj/effect/landmark/navigate_destination/mining_shuttle
+	location = "Шахтёрский шаттл"
+
+//Sci
+/obj/effect/landmark/navigate_destination/robo
+	location = "Отдел робототехники"
+
+/obj/effect/landmark/navigate_destination/sci_chem
+	location = "Химическая лаборатория НИО"
+
+/obj/effect/landmark/navigate_destination/xenobiology
+	location = "Ксенобиология"
+
+/obj/effect/landmark/navigate_destination/mechanic
+	location = "Ангар механика"

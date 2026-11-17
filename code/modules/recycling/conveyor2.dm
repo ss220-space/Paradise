@@ -294,10 +294,9 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 
 	start_conveying(conveyable)
 
-/obj/machinery/conveyor/proc/conveyable_exit(datum/source, atom/movable/conveyable, atom/newLoc)
+/obj/machinery/conveyor/proc/conveyable_exit(datum/source, atom/movable/conveyable, direction)
 	SIGNAL_HANDLER
 
-	var/direction = get_dir(loc, newLoc)
 	var/has_conveyor = neighbors["[direction]"]
 
 	if(conveyable.z != z || !has_conveyor || !isturf(conveyable.loc)) //If you've entered something on us, stop moving
@@ -604,7 +603,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 /obj/item/conveyor_construct/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)
 		return
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 	if(!isfloorturf(target))
 		return
@@ -642,7 +641,7 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 /obj/item/conveyor_switch_construct/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)
 		return
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 	if(!isfloorturf(target))
 		return

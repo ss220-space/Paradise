@@ -35,7 +35,7 @@ Thus, the two variables affect pump operation are set in New():
 	if(!ishuman(user) && !issilicon(user))
 		return
 
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		to_chat(user, span_warning("You can't do that right now!"))
 		return
 
@@ -108,8 +108,10 @@ Thus, the two variables affect pump operation are set in New():
 	var/datum/gas_mixture/removed = air1.remove(transfer_moles)
 	air2.merge(removed)
 
-	parent1.update = TRUE
-	parent2.update = TRUE
+	if(parent1)
+		parent1.update = TRUE
+	if(parent2)
+		parent2.update = TRUE
 
 	return TRUE
 

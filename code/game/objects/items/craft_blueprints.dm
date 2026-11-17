@@ -28,7 +28,7 @@
 	var/required_toner = 10
 
 /obj/item/craft_blueprints/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "чертежи для крафта",
 		GENITIVE = "чертежей для крафта",
 		DATIVE = "чертежам для крафта",
@@ -49,7 +49,7 @@
 
 /obj/item/craft_blueprints/Destroy()
 	. = ..()
-	UnregisterSignal(COMSIG_ITEM_PLACED_ON_TABLE)
+	UnregisterSignal(src, COMSIG_ITEM_PLACED_ON_TABLE)
 
 /obj/item/craft_blueprints/update_desc(updates)
 	. = ..()
@@ -108,7 +108,7 @@
 	item.pixel_y = clamp(y_offset - (ICON_SIZE_Y / 2), - (ICON_SIZE_Y / 2), ICON_SIZE_Y / 2)
 
 /obj/item/craft_blueprints/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
-	if(over_object != user || !ishuman(user) || user.incapacitated())
+	if(over_object != user || !ishuman(user) || user.incapacitated)
 		return
 
 	var/mob/living/human = user
@@ -130,7 +130,8 @@
 		balloon_alert(user, "не хватает компонентов")
 		return
 	to_chat(user, span_notice("Вы начинаете крафт предмета \"[crafting_name]\"..."))
-	if(!do_after(user, craft_duration, src))
+	CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
+	if(!do_after(user, craft_duration * construction_mod, src))
 		return
 	surroundings = get_surroundings(user)
 	if(!check_tools(user, tools, surroundings))

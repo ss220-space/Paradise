@@ -31,7 +31,7 @@
 	)
 
 /obj/item/camera/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "фотоаппарат",
 		GENITIVE = "фотоаппарата",
 		DATIVE = "фотоаппарату",
@@ -67,7 +67,7 @@
 	item_state = on ? item_on : item_off
 
 /obj/item/camera/click_alt(mob/user)
-	if(!issilicon(user) && (user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))) // silicons have inbuilt cameras, that' why unique check here
+	if(!issilicon(user) && (user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))) // silicons have inbuilt cameras, that' why unique check here
 		return
 
 	var/new_picture_size = tgui_input_list(user, "Photo Size", "Pick a size of resulting photo.", list(1,3,5,7))
@@ -77,7 +77,7 @@
 	return CLICK_ACTION_SUCCESS
 
 /obj/item/camera/AltShiftClick(mob/user)
-	if(!issilicon(usr) && (usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED)))
+	if(!issilicon(usr) && (usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED)))
 		return
 
 	flashing_lights = !flashing_lights
@@ -223,7 +223,7 @@
 
 	var/datum/picture/P = new()
 	if(istype(src,/obj/item/camera/digital) && ishuman(user))
-		P.fields["name"] = tgui_input_text(user, "Name photo:", "Photo", encode = FALSE)
+		P.fields["name"] = tgui_input_text(user, "Name photo:", "Photo")
 		P.name = P.fields["name"]//So the name is displayed on the print/delete list.
 	else
 		P.fields["name"] = "photo"

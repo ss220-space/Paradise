@@ -5,6 +5,7 @@
  * Initialized and added to sfx_datum_by_key in /datum/controller/subsystem/sounds/init_sound_keys()
  */
 /datum/sound_effect
+	abstract_type = /datum/sound_effect
 	/// sfx key define with which we are associated with, see code\__DEFINES\sound.dm
 	var/key
 	/// list of paths to our files, use the /assoc subtype if your paths are weighted
@@ -337,6 +338,13 @@
 	file_paths = list(
 		'sound/voice/unathi/f_u_scream.ogg',
 		'sound/voice/unathi/f_u_scream2.ogg',
+	)
+
+/datum/sound_effect/u_mscream
+	key = SFX_U_MSCREAM
+	file_paths = list(
+		'sound/voice/unathi/m_u_scream.ogg',
+		'sound/voice/unathi/m_u_scream2.ogg',
 	)
 
 /datum/sound_effect/bonebreak
@@ -708,4 +716,80 @@
 	file_paths = list(
 		'sound/goonstation/items/mender.ogg',
 		'sound/goonstation/items/mender2.ogg',
+	)
+
+/datum/sound_effect/glitched_pda
+	key = SFX_GLITCHED_PDA_RINGTONE
+	file_paths = list(
+		'sound/machines/twobeep_voice1.ogg',
+		'sound/machines/twobeep_voice2.ogg',
+	)
+
+/datum/sound_effect/hypertorus_melting
+	key = SFX_HYPERTORUS_MELTING
+	file_paths = list(
+		'sound/machines/sm/accent/delam/1.ogg',
+		'sound/machines/sm/accent/delam/2.ogg',
+		'sound/machines/sm/accent/delam/3.ogg',
+		'sound/machines/sm/accent/delam/4.ogg',
+		'sound/machines/sm/accent/delam/5.ogg',
+		'sound/machines/sm/accent/delam/6.ogg',
+		'sound/machines/sm/accent/delam/7.ogg',
+		'sound/machines/sm/accent/delam/8.ogg',
+		'sound/machines/sm/accent/delam/9.ogg',
+		'sound/machines/sm/accent/delam/10.ogg',
+		'sound/machines/sm/accent/delam/11.ogg',
+		'sound/machines/sm/accent/delam/12.ogg',
+		'sound/machines/sm/accent/delam/13.ogg',
+		'sound/machines/sm/accent/delam/14.ogg',
+		'sound/machines/sm/accent/delam/15.ogg',
+		'sound/machines/sm/accent/delam/16.ogg',
+		'sound/machines/sm/accent/delam/17.ogg',
+		'sound/machines/sm/accent/delam/18.ogg',
+		'sound/machines/sm/accent/delam/19.ogg',
+		'sound/machines/sm/accent/delam/20.ogg',
+		'sound/machines/sm/accent/delam/21.ogg',
+		'sound/machines/sm/accent/delam/22.ogg',
+		'sound/machines/sm/accent/delam/23.ogg',
+		'sound/machines/sm/accent/delam/24.ogg',
+		'sound/machines/sm/accent/delam/25.ogg',
+		'sound/machines/sm/accent/delam/26.ogg',
+		'sound/machines/sm/accent/delam/27.ogg',
+		'sound/machines/sm/accent/delam/28.ogg',
+		'sound/machines/sm/accent/delam/29.ogg',
+		'sound/machines/sm/accent/delam/30.ogg',
+		'sound/machines/sm/accent/delam/31.ogg',
+		'sound/machines/sm/accent/delam/32.ogg',
+		'sound/machines/sm/accent/delam/33.ogg',
+	)
+
+/datum/sound_effect/bloodcrawl_emerge
+	key = SFX_BLOODCRAWL_EMERGE
+	file_paths = list(
+		'sound/hallucinations/behind_you1.ogg',
+		'sound/hallucinations/im_here1.ogg',
+		'sound/hallucinations/turn_around1.ogg',
+		'sound/hallucinations/i_see_you1.ogg',
+	)
+
+/datum/sound_effect/heavy_footstep
+	key = SFX_HEAVYFOOTSTEP
+	file_paths = list(
+		'sound/effects/footstep/heavy1.ogg',
+		'sound/effects/footstep/heavy2.ogg',
+	)
+
+/datum/sound_effect/hallucination_i_m_here
+	key = SFX_IM_HERE
+	file_paths = list(
+		'sound/effects/hallucinations/im_here1.ogg',
+		'sound/effects/hallucinations/im_here2.ogg',
+	)
+
+/datum/sound_effect/flamethrower
+	key = SFX_FLAMETHROWER
+	file_paths = list(
+		'sound/weapons/gun_flamethrower1.ogg',
+		'sound/weapons/gun_flamethrower2.ogg',
+		'sound/weapons/gun_flamethrower3.ogg',
 	)

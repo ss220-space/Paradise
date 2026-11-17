@@ -23,15 +23,28 @@
 	var/mutable_appearance/icon_beaker //cached overlay
 	/// Different dispensers have different overlay for installed beaker
 	var/beaker_overlay_name = "disp_beaker"
-	var/list/dispensable_reagents = list("hydrogen", "lithium", "carbon", "nitrogen", "oxygen", "fluorine",
-	"sodium", "aluminum", "silicon", "phosphorus", "sulfur", "chlorine", "potassium", "iron",
-	"copper", "mercury", "plasma", "radium", "water", "ethanol", "sugar", "iodine", "bromine", "silver", "chromium")
-	var/list/upgrade_reagents = list("oil", "ash", "acetone", "saltpetre", "ammonia", "diethylamine", "fuel")
-	var/list/hacked_reagents = list("toxin")
+	var/list/dispensable_reagents = list(
+		/datum/reagent/hydrogen, /datum/reagent/lithium, /datum/reagent/carbon, /datum/reagent/nitrogen,
+		/datum/reagent/oxygen, /datum/reagent/fluorine, /datum/reagent/sodium, /datum/reagent/aluminum,
+		/datum/reagent/silicon, /datum/reagent/phosphorus, /datum/reagent/sulfur, /datum/reagent/chlorine,
+		/datum/reagent/potassium, /datum/reagent/iron, /datum/reagent/copper, /datum/reagent/mercury,
+		/datum/reagent/plasma, /datum/reagent/radium, /datum/reagent/water, /datum/reagent/consumable/ethanol,
+		/datum/reagent/consumable/sugar, /datum/reagent/iodine, /datum/reagent/bromine, /datum/reagent/silver,
+		/datum/reagent/chromium,
+	)
+	var/list/upgrade_reagents = list(
+		/datum/reagent/oil, /datum/reagent/ash, /datum/reagent/acetone,
+		/datum/reagent/saltpetre, /datum/reagent/ammonia,
+		/datum/reagent/diethylamine, /datum/reagent/fuel,
+	)
+	var/list/hacked_reagents = list(/datum/reagent/toxin, /datum/reagent/toxin/phoron)
 	var/is_drink = FALSE
+	var/base_skill = /datum/skill/medical/chemistry
+	var/dispence_skill_name = CHEMISTRY_DISPENSE_RAND_SIZE
+	var/dispence_random_prob_name = CHEMISTRY_DISPENSE_RAND_REAGENT_PROB
 
 /obj/machinery/chem_dispenser/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "химический раздатчик",
 		GENITIVE = "химического раздатчика",
 		DATIVE = "химическому раздатчику",
@@ -54,74 +67,6 @@
 	component_parts += new /obj/item/stack/sheet/glass(null)
 	component_parts += new cell_type(null)
 	dispensable_reagents = sortAssoc(dispensable_reagents)
-	RefreshParts()
-
-/obj/machinery/chem_dispenser/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
-	RefreshParts()
-
-/obj/machinery/chem_dispenser/supgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
-	component_parts += new /obj/item/stock_parts/cell/bluespace
-	RefreshParts()
-
-/obj/machinery/chem_dispenser/mutagensaltpeter
-	name = "botanical chemical dispenser"
-	desc = "Узкоспециализированная модель химического раздатчика, настроенная на синтез ограниченного числа веществ, специально для ботанических нужд."
-	obj_flags = NODECONSTRUCT
-
-	dispensable_reagents = list(
-		"mutagen",
-		"saltpetre",
-		"eznutriment",
-		"left4zednutriment",
-		"robustharvestnutriment",
-		"water",
-		"atrazine",
-		"pestkiller",
-		"cryoxadone",
-		"ammonia",
-		"ash",
-		"diethylamine",
-	)
-	upgrade_reagents = list()
-
-/obj/machinery/chem_dispenser/mutagensaltpeter/get_ru_names()
-	return list(
-		NOMINATIVE = "ботанический раздатчик",
-		GENITIVE = "ботанического раздатчика",
-		DATIVE = "ботаническому раздатчику",
-		ACCUSATIVE = "ботанический раздатчик",
-		INSTRUMENTAL = "ботаническим раздатчиком",
-		PREPOSITIONAL = "ботаническом раздатчике",
-	)
-
-/obj/machinery/chem_dispenser/mutagensaltpeter/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
 	RefreshParts()
 
 /obj/machinery/chem_dispenser/RefreshParts()
@@ -149,7 +94,7 @@
 	if(panel_open)
 		. += span_notice("Панель техобслуживания открыта.")
 	if(in_range(user, src) || isobserver(user))
-		. += span_notice("<br>Монитор состояния сообщает: скорость зарядки - <b>[recharge_amount]</b> единиц[DECL_SEC_MIN(recharge_amount)] энергии за единицу времени.<br>Энергоэффективность увеличена на <b>[round((powerefficiency * 1000) - 100, 1)]%</b>")
+		. += span_notice("<br>Монитор состояния сообщает: скорость зарядки - <b>[recharge_amount]</b> единиц[DECL_U_Y_0(recharge_amount)] энергии за единицу времени.<br>Энергоэффективность увеличена на <b>[round((powerefficiency * 1000) - 100, 1)]%</b>")
 
 /obj/machinery/chem_dispenser/process()
 	if(recharge_counter >= 4)
@@ -181,6 +126,16 @@
 		ui.open()
 
 /obj/machinery/chem_dispenser/ui_data(mob/user)
+	var/static/alist/dispense_amounts = alist(
+		SKILL_LEVEL_NONE = 			list(10, 100),
+		SKILL_LEVEL_BEGINNER = 		list(10, 50, 100),
+		SKILL_LEVEL_BASIC = 		list(10, 30, 50, 100),
+		SKILL_LEVEL_ADVANCED = 		list(1, 10, 30, 50, 100),
+		SKILL_LEVEL_PROFESSIONAL = 	list(1, 10, 20, 30, 50, 100),
+		SKILL_LEVEL_EXPERT = 		list(1, 10, 20, 25, 30, 50, 100),
+		SKILL_LEVEL_LEGEND = 		list(1, 10, 20, 25, 30, 50, 100),
+		SKILL_LEVEL_UNAVAILABLE = 	list(100),
+	)
 	var/list/data = list()
 
 	data["glass"] = is_drink
@@ -188,12 +143,14 @@
 	data["energy"] = cell.charge ? cell.charge * powerefficiency : "0" //To prevent NaN in the UI.
 	data["maxEnergy"] = cell.maxcharge * powerefficiency
 	data["isBeakerLoaded"] = beaker ? 1 : 0
+	GET_SKILL_LEVEL(user, base_skill, skill_level)
+	data["dispenseAmounts"] = dispense_amounts[skill_level]
 
 	var/beakerContents[0]
 	var/beakerCurrentVolume = 0
 	if(beaker?.reagents && length(beaker.reagents.reagent_list))
 		for(var/datum/reagent/R in beaker.reagents.reagent_list)
-			beakerContents.Add(list(list("name" = R.name, "id"=R.id, "volume" = R.volume))) // list in a list because Byond merges the first list...
+			beakerContents.Add(list(list("name" = R.name, "id" = "[R.type]", "volume" = R.volume))) // list in a list because Byond merges the first list...
 			beakerCurrentVolume += R.volume
 	data["beakerContents"] = beakerContents
 
@@ -208,7 +165,7 @@
 	for(var/re in dispensable_reagents)
 		var/datum/reagent/temp = GLOB.chemical_reagents_list[re]
 		if(temp)
-			chemicals.Add(list(list("title" = temp.name, "id" = temp.id, "commands" = list("dispense" = temp.id), "reagentColor" = temp.color))) // list in a list because Byond merges the first list...
+			chemicals.Add(list(list("title" = temp.name, "id" = "[temp.type]", "commands" = list("dispense" = "[temp.type]"), "reagentColor" = temp.color))) // list in a list because Byond merges the first list...
 	data["chemicals"] = chemicals
 
 	return data
@@ -224,37 +181,60 @@
 		//Chem dispenser dispense amount
 		if("amount")
 			amount = clamp(round(text2num(params["amount"]), 1), 0, 100) //Round to nearest 1 and clamp to 0 - 100
+
 		if("dispense")
 			if(!is_operational() || QDELETED(cell))
 				return
-			if(!beaker || !dispensable_reagents.Find(params["reagent"]))
+
+			var/reagent_type = text2path(params["reagent"])
+			if(!beaker || !dispensable_reagents.Find(reagent_type))
 				return
-			var/datum/reagents/R = beaker.reagents
-			var/free = R.maximum_volume - R.total_volume
+
+			var/datum/reagents/reagents = beaker.reagents
+			var/free = reagents.maximum_volume - reagents.total_volume
 			var/actual = min(amount, (cell.charge * powerefficiency) * 10, free)
+			var/reagent = reagent_type
+
 			if(!cell.use(actual / powerefficiency))
 				atom_say("Недостаточно энергии для завершения операции!")
 				return
-			R.add_reagent(params["reagent"], actual)
+
+			CALCULATE_SKILL_MOD(usr, dispence_skill_name, dispense_rand_size)
+			actual += min(amount * dispense_rand_size * (rand(0, 1) * dispense_rand_size), free) // assistants gets free drinks, but can evaporate energy in seconds
+
+			CALCULATE_SKILL_MOD(usr, dispence_random_prob_name, dispence_random_prob)
+			dispence_random_prob *= 100
+			if(prob(dispence_random_prob))
+				reagent = pick(dispensable_reagents)
+			reagents.add_reagent(reagent, actual)
+
 			update_icon(UPDATE_OVERLAYS)
 		if("remove")
 			var/amount = text2num(params["amount"])
+
 			if(!beaker || !amount)
 				return
-			var/datum/reagents/R = beaker.reagents
-			var/id = params["reagent"]
+
+			var/datum/reagents/reagents = beaker.reagents
+			var/reagent_type = text2path(params["reagent"])
+
 			if(amount > 0)
-				R.remove_reagent(id, amount)
+				reagents.remove_reagent(reagent_type, amount)
+
 			else if(amount == -1) //Isolate instead
-				R.isolate_reagent(id)
+				reagents.isolate_reagent(reagent_type)
+
 			else if(amount == -2) //Round to lesser number (a.k.a 14.61 -> 14)
-				R.floor_reagent(id)
+				reagents.floor_reagent(reagent_type)
+
 		if("ejectBeaker")
 			if(!beaker)
 				return
+
 			beaker.forceMove(loc)
 			if(Adjacent(usr) && !issilicon(usr))
 				usr.put_in_hands(beaker, ignore_anim = FALSE)
+
 			beaker = null
 			update_icon(UPDATE_OVERLAYS)
 		else
@@ -270,7 +250,7 @@
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
-	if(isglassreagentcontainer(I) || istype(I, /obj/item/reagent_containers/food/drinks))
+	if(iscup(I) || istype(I, /obj/item/reagent_containers/cup/glass))
 		add_fingerprint(user)
 		if(panel_open)
 			balloon_alert(user, "техпанель открыта!")
@@ -287,13 +267,6 @@
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
-
-/obj/machinery/chem_dispenser/crowbar_act(mob/user, obj/item/I)
-	if(!panel_open)
-		balloon_alert(user, "техпанель закрыта!")
-		return
-	if(default_deconstruction_crowbar(user, I))
-		return TRUE
 
 /obj/machinery/chem_dispenser/deconstruct(disassembled)
 	if(beaker)
@@ -322,12 +295,19 @@
 		return
 
 	hackedcheck = !hackedcheck
-	balloon_alert(user, "защитные протоколы [hackedcheck ? "активированы" : "дезактивированы"]")
+	balloon_alert(user, "защитные протоколы [hackedcheck ? "дезактивированы" : "активированы"]")
 	update_reagents(UPDATE_TYPE_HACK)
 	SStgui.update_uis(src)
 
 /obj/machinery/chem_dispenser/screwdriver_act(mob/user, obj/item/I)
 	if(default_deconstruction_screwdriver(user, "[initial(icon_state)]-o", "[initial(icon_state)]", I))
+		return TRUE
+
+/obj/machinery/chem_dispenser/crowbar_act(mob/user, obj/item/I)
+	if(!panel_open)
+		balloon_alert(user, "техпанель закрыта!")
+		return
+	if(default_deconstruction_crowbar(user, I))
 		return TRUE
 
 /obj/machinery/chem_dispenser/wrench_act(mob/user, obj/item/I)
@@ -372,22 +352,71 @@
 		beaker_cache["[random_pixel]"] = beaker_olay
 	. += beaker_cache["[random_pixel]"]
 
+/obj/machinery/chem_dispenser/upgraded/Initialize(mapload)
+	. = ..()
+	component_parts = list()
+	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
+	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
+	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
+	component_parts += new /obj/item/stock_parts/capacitor/super(null)
+	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
+	component_parts += new /obj/item/stack/sheet/glass(null)
+	component_parts += new /obj/item/stack/cable_coil(null)
+	RefreshParts()
+
+/obj/machinery/chem_dispenser/supgraded/Initialize(mapload)
+	. = ..()
+	component_parts = list()
+	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
+	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
+	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
+	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
+	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
+	component_parts += new /obj/item/stack/sheet/glass(null)
+	component_parts += new /obj/item/stack/cable_coil(null)
+	component_parts += new /obj/item/stock_parts/cell/bluespace
+	RefreshParts()
+
+/*******************************
+		Soda dispenser
+********************************/
+
 /obj/machinery/chem_dispenser/soda
 	name = "soda fountain"
 	desc = "Машина, способная синтезировать целый ряд самых разных напитков. Круто!"
 	icon_state = "soda_dispenser"
 	beaker_overlay_name = "bar_beaker"
 	ui_title = "Фонтан Напитков 10000"
-	dispensable_reagents = list("banana", "berryjuice", "carrotjuice", "coffee", "cola", "dr_gibb", "grapejuice", "hot_coco", "ice", "lemon_lime",
-	"lemonjuice", "limejuice", "milk", "orangejuice", "potato", "sodawater", "soymilk", "space_up", "spacemountainwind", "sugar",
-	"tea", "tomatojuice", "tonic", "water", "watermelonjuice")
-	upgrade_reagents = list("bananahonk", "milkshake", "cafe_latte", "cafe_mocha", "triple_citrus", "icecoffe","icetea")
-	hacked_reagents = list("thirteenloko")
-	var/list/hackedupgrade_reagents = list("zaza") //I possess zaza
+	dispensable_reagents = list(
+		/datum/reagent/consumable/drink/banana, /datum/reagent/consumable/drink/berryjuice,
+		/datum/reagent/consumable/drink/carrotjuice, /datum/reagent/consumable/drink/coffee,
+		/datum/reagent/consumable/drink/cold/space_cola, /datum/reagent/consumable/drink/cold/dr_gibb,
+		/datum/reagent/consumable/drink/grapejuice, /datum/reagent/consumable/hot_coco,
+		/datum/reagent/consumable/drink/cold/ice, /datum/reagent/consumable/drink/cold/lemon_lime,
+		/datum/reagent/consumable/drink/lemonjuice, /datum/reagent/consumable/drink/limejuice,
+		/datum/reagent/consumable/drink/milk, /datum/reagent/consumable/drink/orangejuice,
+		/datum/reagent/consumable/drink/potato_juice, /datum/reagent/consumable/drink/cold/sodawater,
+		/datum/reagent/consumable/drink/milk/soymilk, /datum/reagent/consumable/drink/cold/space_up,
+		/datum/reagent/consumable/drink/cold/spacemountainwind, /datum/reagent/consumable/sugar,
+		/datum/reagent/consumable/drink/tea, /datum/reagent/consumable/drink/tomatojuice,
+		/datum/reagent/consumable/drink/cold, /datum/reagent/water,
+		/datum/reagent/consumable/drink/watermelonjuice,
+	)
+	upgrade_reagents = list(
+		/datum/reagent/consumable/drink/bananahonk, /datum/reagent/consumable/drink/cold/milkshake,
+		/datum/reagent/consumable/drink/coffee/cafe_latte, /datum/reagent/consumable/drink/coffee/cafe_latte/cafe_mocha,
+		/datum/reagent/consumable/drink/triple_citrus, /datum/reagent/consumable/drink/coffee/icecoffee,
+		/datum/reagent/consumable/drink/tea/icetea,
+	)
+	hacked_reagents = list(/datum/reagent/consumable/ethanol/thirteenloko)
+	var/list/hackedupgrade_reagents = list(/datum/reagent/consumable/drink/cold/zaza) //I possess zaza
 	is_drink = TRUE
+	base_skill = /datum/skill/service/drink_mixing
+	dispence_skill_name = DRINKS_DISPENSE_RAND_SIZE
+	dispence_random_prob_name = DRINKS_DISPENSE_RAND_REAGENT_PROB
 
 /obj/machinery/chem_dispenser/soda/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "раздатчик напитков",
 		GENITIVE = "раздатчика напитков",
 		DATIVE = "раздатчику напитков",
@@ -431,19 +460,48 @@
 		dispensable_reagents |= hackedupgrade_reagents
 	return ..()
 
+/*******************************
+		Beer dispenser
+********************************/
+
 /obj/machinery/chem_dispenser/beer
 	name = "booze dispenser"
 	desc = "Машина, способная синтезировать для вас любую алкогольную бурду, которая только может прийти в голову. Настоящее чудо алкологольных технологий!"
 	icon_state = "booze_dispenser"
 	beaker_overlay_name = "bar_beaker"
 	ui_title = "Наливатель Бухла 9001"
-	dispensable_reagents = list("ice", "cream", "cider", "beer", "kahlua", "whiskey", "wine", "vodka", "gin", "rum", "tequila", "vermouth", "cognac", "ale", "mead", "synthanol", "jagermeister", "bluecuracao", "sambuka", "schnaps", "sheridan")
-	upgrade_reagents = list("iced_beer", "irishcream", "manhattan", "antihol", "synthignon", "bravebull")
-	hacked_reagents = list("goldschlager", "patron", "absinthe", "ethanol", "nothing", "sake", "bitter", "champagne", "aperol", "noalco_beer")
+	dispensable_reagents = list(
+		/datum/reagent/consumable/drink/cold/ice, /datum/reagent/consumable/drink/milk/cream,
+		/datum/reagent/consumable/ethanol/cider, /datum/reagent/consumable/ethanol/beer,
+		/datum/reagent/consumable/ethanol/kahlua, /datum/reagent/consumable/ethanol/whiskey,
+		/datum/reagent/consumable/ethanol/wine, /datum/reagent/consumable/ethanol/vodka,
+		/datum/reagent/consumable/ethanol/gin, /datum/reagent/consumable/ethanol/rum,
+		/datum/reagent/consumable/ethanol/tequila, /datum/reagent/consumable/ethanol/vermouth,
+		/datum/reagent/consumable/ethanol/cognac, /datum/reagent/consumable/ethanol/ale,
+		/datum/reagent/consumable/ethanol/mead, /datum/reagent/consumable/ethanol/synthanol,
+		/datum/reagent/consumable/ethanol/jagermeister, /datum/reagent/consumable/ethanol/bluecuracao,
+		/datum/reagent/consumable/ethanol/sambuka, /datum/reagent/consumable/ethanol/schnaps,
+		/datum/reagent/consumable/ethanol/sheridan,
+	)
+	upgrade_reagents = list(
+		/datum/reagent/consumable/ethanol/iced_beer, /datum/reagent/consumable/ethanol/irish_cream,
+		/datum/reagent/consumable/ethanol/manhattan, /datum/reagent/medicine/antihol,
+		/datum/reagent/consumable/ethanol/synthanol/synthignon, /datum/reagent/consumable/ethanol/brave_bull,
+	)
+	hacked_reagents = list(
+		/datum/reagent/consumable/ethanol/goldschlager, /datum/reagent/consumable/ethanol/patron,
+		/datum/reagent/consumable/ethanol/absinthe, /datum/reagent/consumable/ethanol,
+		/datum/reagent/consumable/drink/nothing, /datum/reagent/consumable/ethanol/sake,
+		/datum/reagent/consumable/ethanol/bitter, /datum/reagent/consumable/ethanol/champagne,
+		/datum/reagent/consumable/ethanol/aperol, /datum/reagent/consumable/drink/non_alcoholic_beer,
+	)
 	is_drink = TRUE
+	base_skill = /datum/skill/service/drink_mixing
+	dispence_skill_name = DRINKS_DISPENSE_RAND_SIZE
+	dispence_random_prob_name = DRINKS_DISPENSE_RAND_REAGENT_PROB
 
 /obj/machinery/chem_dispenser/beer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "раздатчик алкоголя",
 		GENITIVE = "раздатчика алкоголя",
 		DATIVE = "раздатчику алкоголя",
@@ -476,16 +534,29 @@
 	component_parts += new cell_type(null)
 	RefreshParts()
 
-//botanical chemical dispenser
+/*******************************
+	Botanical dispenser
+********************************/
+
 /obj/machinery/chem_dispenser/botanical
 	name = "botanical chemical dispenser"
 	desc = "Узкоспециализированная модель химического раздатчика, настроенная на синтез ограниченного числа веществ, специально для ботанических нужд."
 	ui_title = "Ботанический ХимРаздатчик"
-	dispensable_reagents = list("mutagen", "saltpetre", "ammonia", "water")
-	upgrade_reagents = list("atrazine", "glyphosate", "pestkiller", "diethylamine", "ash")
+	dispensable_reagents = list(
+		/datum/reagent/mutagen, /datum/reagent/saltpetre,
+		/datum/reagent/ammonia, /datum/reagent/water,
+	)
+	upgrade_reagents = list(
+		/datum/reagent/glyphosate/atrazine, /datum/reagent/glyphosate,
+		/datum/reagent/pestkiller, /datum/reagent/diethylamine,
+		/datum/reagent/ash,
+	)
+	base_skill = /datum/skill/service/botany
+	dispence_skill_name = BOTANY_DISPENSE_RAND_SIZE
+	dispence_random_prob_name = BOTANY_DISPENSE_RAND_REAGENT_PROB
 
 /obj/machinery/chem_dispenser/botanical/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ботанический раздатчик",
 		GENITIVE = "ботанического раздатчика",
 		DATIVE = "ботаническому раздатчику",
@@ -518,7 +589,55 @@
 	component_parts += new cell_type(null)
 	RefreshParts()
 
-// Handheld chem dispenser
+/obj/machinery/chem_dispenser/mutagensaltpeter
+	name = "botanical chemical dispenser"
+	desc = "Узкоспециализированная модель химического раздатчика, настроенная на синтез ограниченного числа веществ, специально для ботанических нужд."
+	obj_flags = NODECONSTRUCT
+	dispensable_reagents = list(
+		/datum/reagent/mutagen,
+		/datum/reagent/saltpetre,
+		/datum/reagent/plantnutriment/eznutriment,
+		/datum/reagent/plantnutriment/left4zednutriment,
+		/datum/reagent/plantnutriment/robustharvestnutriment,
+		/datum/reagent/water,
+		/datum/reagent/glyphosate/atrazine,
+		/datum/reagent/pestkiller,
+		/datum/reagent/medicine/cryoxadone,
+		/datum/reagent/ammonia,
+		/datum/reagent/ash,
+		/datum/reagent/diethylamine,
+	)
+	upgrade_reagents = list()
+	base_skill = /datum/skill/service/botany
+	dispence_skill_name = BOTANY_DISPENSE_RAND_SIZE
+	dispence_random_prob_name = BOTANY_DISPENSE_RAND_REAGENT_PROB
+
+/obj/machinery/chem_dispenser/mutagensaltpeter/get_ru_names()
+	return alist(
+		NOMINATIVE = "ботанический раздатчик",
+		GENITIVE = "ботанического раздатчика",
+		DATIVE = "ботаническому раздатчику",
+		ACCUSATIVE = "ботанический раздатчик",
+		INSTRUMENTAL = "ботаническим раздатчиком",
+		PREPOSITIONAL = "ботаническом раздатчике",
+	)
+
+/obj/machinery/chem_dispenser/mutagensaltpeter/Initialize(mapload)
+	. = ..()
+	component_parts = list()
+	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
+	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
+	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
+	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
+	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
+	component_parts += new /obj/item/stack/sheet/glass(null)
+	component_parts += new /obj/item/stack/cable_coil(null)
+	RefreshParts()
+
+/*******************************
+	Handheld chem dispenser
+********************************/
+
 /obj/item/handheld_chem_dispenser
 	name = "handheld chem dispenser"
 	desc = "Компактная версия химического раздатчика. Удобно!"
@@ -530,15 +649,27 @@
 	var/amount = 10
 	var/mode = "dispense"
 	var/is_drink = FALSE
-	var/list/dispensable_reagents = list("hydrogen", "lithium", "carbon", "nitrogen", "oxygen", "fluorine",
-	"sodium", "aluminum", "silicon", "phosphorus", "sulfur", "chlorine", "potassium", "iron",
-	"copper", "mercury", "plasma", "radium", "water", "ethanol", "sugar", "iodine", "bromine", "silver", "chromium")
+	var/list/dispensable_reagents = list(
+		/datum/reagent/hydrogen, /datum/reagent/lithium,
+		/datum/reagent/carbon, /datum/reagent/nitrogen,
+		/datum/reagent/oxygen, /datum/reagent/fluorine,
+		/datum/reagent/sodium, /datum/reagent/aluminum,
+		/datum/reagent/silicon, /datum/reagent/phosphorus,
+		/datum/reagent/sulfur, /datum/reagent/chlorine,
+		/datum/reagent/potassium, /datum/reagent/iron,
+		/datum/reagent/copper, /datum/reagent/mercury,
+		/datum/reagent/plasma, /datum/reagent/radium,
+		/datum/reagent/water, /datum/reagent/consumable/ethanol,
+		/datum/reagent/consumable/sugar, /datum/reagent/iodine,
+		/datum/reagent/bromine, /datum/reagent/silver,
+		/datum/reagent/chromium,
+	)
 	var/current_reagent = null
 	var/efficiency = 0.2
 	var/recharge_rate = 1 // Keep this as an integer
 
 /obj/item/handheld_chem_dispenser/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ручной химический раздатчик",
 		GENITIVE = "ручного химического раздатчика",
 		DATIVE = "ручному химическому раздатчику",
@@ -568,6 +699,8 @@
 
 	if(!check_allowed_items(target,target_self = TRUE) || !target.is_refillable())
 		return
+	var/datum/reagent/current_reagent_datum = GLOB.chemical_reagents_list[current_reagent]
+	var/reagent_name = current_reagent_datum ? current_reagent_datum.name : "[current_reagent]"
 	switch(mode)
 		if("dispense")
 			var/free = target.reagents.maximum_volume - target.reagents.total_volume
@@ -575,14 +708,14 @@
 			target.reagents.add_reagent(current_reagent, actual)
 			cell.charge -= actual / efficiency
 			if(actual)
-				to_chat(user, span_notice("Вы наливаете [amount] единиц[DECL_SEC_MIN(amount)] [current_reagent] в [target.declent_ru(ACCUSATIVE)]."))
+				to_chat(user, span_notice("Вы наливаете [amount] единиц[DECL_U_Y_0(amount)] [reagent_name] в [target.declent_ru(ACCUSATIVE)]."))
 			update_icon(UPDATE_OVERLAYS)
 		if("remove")
 			if(!target.reagents.remove_reagent(current_reagent, amount))
-				to_chat(user, span_notice("Вы удаляете [amount] единиц[DECL_SEC_MIN(amount)] [current_reagent] из [target.declent_ru(GENITIVE)]."))
+				to_chat(user, span_notice("Вы удаляете [amount] единиц[DECL_U_Y_0(amount)] [reagent_name] из [target.declent_ru(GENITIVE)]."))
 		if("isolate")
 			if(!target.reagents.isolate_reagent(current_reagent))
-				to_chat(user, span_notice("Вы удаляете всё, кроме [current_reagent] в [target.declent_ru(PREPOSITIONAL)]."))
+				to_chat(user, span_notice("Вы удаляете всё, кроме [reagent_name] в [target.declent_ru(PREPOSITIONAL)]."))
 
 /obj/item/handheld_chem_dispenser/attack_self(mob/user)
 	if(cell)
@@ -617,7 +750,7 @@
 	for(var/re in dispensable_reagents)
 		var/datum/reagent/temp = GLOB.chemical_reagents_list[re]
 		if(temp)
-			chemicals.Add(list(list("title" = temp.name, "id" = temp.id, "commands" = list("dispense" = temp.id)))) // list in a list because Byond merges the first list...
+			chemicals.Add(list(list("title" = temp.name, "id" = "[temp.type]", "commands" = list("dispense" = "[temp.type]")))) // list in a list because Byond merges the first list...
 	data["chemicals"] = chemicals
 
 	return data
@@ -631,8 +764,9 @@
 		if("amount")
 			amount = clamp(round(text2num(params["amount"])), 0, 50) // round to nearest 1 and clamp to 0 - 50
 		if("dispense")
-			if(params["reagent"] in dispensable_reagents)
-				current_reagent = params["reagent"]
+			var/reagent_type = text2path(params["reagent"])
+			if(reagent_type in dispensable_reagents)
+				current_reagent = reagent_type
 				update_icon(UPDATE_OVERLAYS)
 		if("mode")
 			switch(params["mode"])
@@ -721,13 +855,30 @@
 	item_state = "handheld_booze"
 	icon_state = "handheld_booze"
 	is_drink = TRUE
-	dispensable_reagents = list("ice", "cream", "cider", "beer", "kahlua", "whiskey", "wine", "vodka", "gin", "rum", "tequila",
-	"vermouth", "cognac", "ale", "mead", "synthanol", "jagermeister", "bluecuracao", "sambuka", "schnaps", "sheridan", "iced_beer",
-	"irishcream", "manhattan", "antihol", "synthignon", "bravebull", "goldschlager", "patron", "absinthe", "ethanol", "nothing",
-	"sake", "bitter", "champagne", "aperol", "noalco_beer")
+	dispensable_reagents = list(
+		/datum/reagent/consumable/drink/cold/ice, /datum/reagent/consumable/drink/milk/cream,
+		/datum/reagent/consumable/ethanol/cider, /datum/reagent/consumable/ethanol/beer,
+		/datum/reagent/consumable/ethanol/kahlua, /datum/reagent/consumable/ethanol/whiskey,
+		/datum/reagent/consumable/ethanol/wine, /datum/reagent/consumable/ethanol/vodka,
+		/datum/reagent/consumable/ethanol/gin, /datum/reagent/consumable/ethanol/rum,
+		/datum/reagent/consumable/ethanol/tequila, /datum/reagent/consumable/ethanol/vermouth,
+		/datum/reagent/consumable/ethanol/cognac, /datum/reagent/consumable/ethanol/ale,
+		/datum/reagent/consumable/ethanol/mead, /datum/reagent/consumable/ethanol/synthanol,
+		/datum/reagent/consumable/ethanol/jagermeister, /datum/reagent/consumable/ethanol/bluecuracao,
+		/datum/reagent/consumable/ethanol/sambuka, /datum/reagent/consumable/ethanol/schnaps,
+		/datum/reagent/consumable/ethanol/sheridan, /datum/reagent/consumable/ethanol/iced_beer,
+		/datum/reagent/consumable/ethanol/irish_cream, /datum/reagent/consumable/ethanol/manhattan,
+		/datum/reagent/medicine/antihol, /datum/reagent/consumable/ethanol/synthanol/synthignon,
+		/datum/reagent/consumable/ethanol/brave_bull, /datum/reagent/consumable/ethanol/goldschlager,
+		/datum/reagent/consumable/ethanol/patron, /datum/reagent/consumable/ethanol/absinthe,
+		/datum/reagent/consumable/ethanol, /datum/reagent/consumable/drink/nothing,
+		/datum/reagent/consumable/ethanol/sake, /datum/reagent/consumable/ethanol/bitter,
+		/datum/reagent/consumable/ethanol/champagne, /datum/reagent/consumable/ethanol/aperol,
+		/datum/reagent/consumable/drink/non_alcoholic_beer,
+	)
 
 /obj/item/handheld_chem_dispenser/booze/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ручной алкогольный раздатчик",
 		GENITIVE = "ручного алкогольного раздатчика",
 		DATIVE = "ручному алкогольному раздатчику",
@@ -742,13 +893,28 @@
 	item_state = "handheld_soda"
 	icon_state = "handheld_soda"
 	is_drink = TRUE
-	dispensable_reagents = list("water", "ice", "soymilk", "coffee", "tea", "hot_coco", "cola", "spacemountainwind", "dr_gibb",
-	"space_up", "tonic", "sodawater", "lemon_lime", "grapejuice", "sugar", "orangejuice", "lemonjuice", "limejuice", "tomatojuice",
-	"banana", "watermelonjuice", "carrotjuice", "potato", "berryjuice", "bananahonk", "milkshake", "cafe_latte", "cafe_mocha",
-	"triple_citrus", "icecoffe", "icetea", "thirteenloko")
+	dispensable_reagents = list(
+		/datum/reagent/water, /datum/reagent/consumable/drink/cold/ice,
+		/datum/reagent/consumable/drink/milk,
+		/datum/reagent/consumable/drink/milk/soymilk, /datum/reagent/consumable/drink/coffee,
+		/datum/reagent/consumable/drink/tea, /datum/reagent/consumable/hot_coco,
+		/datum/reagent/consumable/drink/cold/space_cola, /datum/reagent/consumable/drink/cold/spacemountainwind,
+		/datum/reagent/consumable/drink/cold/dr_gibb, /datum/reagent/consumable/drink/cold/space_up,
+		/datum/reagent/consumable/drink/cold, /datum/reagent/consumable/drink/cold/sodawater,
+		/datum/reagent/consumable/drink/cold/lemon_lime, /datum/reagent/consumable/drink/grapejuice,
+		/datum/reagent/consumable/sugar, /datum/reagent/consumable/drink/orangejuice,
+		/datum/reagent/consumable/drink/lemonjuice, /datum/reagent/consumable/drink/limejuice,
+		/datum/reagent/consumable/drink/tomatojuice, /datum/reagent/consumable/drink/banana,
+		/datum/reagent/consumable/drink/watermelonjuice, /datum/reagent/consumable/drink/carrotjuice,
+		/datum/reagent/consumable/drink/potato_juice, /datum/reagent/consumable/drink/berryjuice,
+		/datum/reagent/consumable/drink/bananahonk, /datum/reagent/consumable/drink/cold/milkshake,
+		/datum/reagent/consumable/drink/coffee/cafe_latte, /datum/reagent/consumable/drink/coffee/cafe_latte/cafe_mocha,
+		/datum/reagent/consumable/drink/triple_citrus, /datum/reagent/consumable/drink/coffee/icecoffee,
+		/datum/reagent/consumable/drink/tea/icetea, /datum/reagent/consumable/ethanol/thirteenloko,
+	)
 
 /obj/item/handheld_chem_dispenser/soda/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ручной раздатчик напитков",
 		GENITIVE = "ручного раздатчика напитков",
 		DATIVE = "ручному раздатчику напитков",
@@ -761,22 +927,22 @@
 	name = "handheld botanical chemical dispenser"
 	desc = "Компактная версия ботанического раздатчика. Удобно!"
 	dispensable_reagents = list(
-		"mutagen",
-		"saltpetre",
-		"eznutriment",
-		"left4zednutriment",
-		"robustharvestnutriment",
-		"water",
-		"atrazine",
-		"pestkiller",
-		"cryoxadone",
-		"ammonia",
-		"ash",
-		"diethylamine",
+		/datum/reagent/mutagen,
+		/datum/reagent/saltpetre,
+		/datum/reagent/plantnutriment/eznutriment,
+		/datum/reagent/plantnutriment/left4zednutriment,
+		/datum/reagent/plantnutriment/robustharvestnutriment,
+		/datum/reagent/water,
+		/datum/reagent/glyphosate/atrazine,
+		/datum/reagent/pestkiller,
+		/datum/reagent/medicine/cryoxadone,
+		/datum/reagent/ammonia,
+		/datum/reagent/ash,
+		/datum/reagent/diethylamine,
 	)
 
 /obj/item/handheld_chem_dispenser/botanical/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "компактный кухонный раздатчик",
 		GENITIVE = "компактного кухонного раздатчика",
 		DATIVE = "компактному кухонному раздатчику",
@@ -789,14 +955,14 @@
 	name = "handheld cooking chemical dispenser"
 	desc = "Компактный кухонный раздатчик. Удобно!"
 	dispensable_reagents = list(
-		"sodiumchloride",
-		"blackpepper",
-		"ketchup",
-		"herbsmix",
+		/datum/reagent/consumable/sodiumchloride,
+		/datum/reagent/consumable/blackpepper,
+		/datum/reagent/consumable/ketchup,
+		/datum/reagent/consumable/herbs,
 	)
 
 /obj/item/handheld_chem_dispenser/cooking/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "компактный кухонный раздатчик",
 		GENITIVE = "компактного кухонного раздатчика",
 		DATIVE = "компактному кухонному раздатчику",
@@ -807,3 +973,4 @@
 
 #undef UPDATE_TYPE_HACK
 #undef UPDATE_TYPE_COMPONENTS
+

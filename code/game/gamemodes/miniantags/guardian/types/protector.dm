@@ -16,9 +16,9 @@
 	if(toggle)
 		visible_message(span_danger("Взрыв отражается от энергетического щита [src]!")) //FLEX
 
-/mob/living/simple_animal/hostile/guardian/protector/New()
-	..()
-	AddSpell(new /obj/effect/proc_holder/spell/forcewall/greater/guardian)
+/mob/living/simple_animal/hostile/guardian/protector/Initialize(mapload)
+	. = ..()
+	AddSpell(new /datum/action/cooldown/spell/forcewall/greater/guardian)
 
 /mob/living/simple_animal/hostile/guardian/protector/ToggleMode()
 	if(cooldown > world.time)
@@ -51,11 +51,11 @@
 			return
 		else
 			if(iseffect(summoner.loc))
-				to_chat(src, span_holoparasite("Вы вышли из дальности связи и вернулись обратно! Вы можете двигаться только в радиусе [range] метр[DECL_CREDIT(range)] от [summoner.real_name]!"))
+				to_chat(src, span_holoparasite("Вы вышли из дальности связи и вернулись обратно! Вы можете двигаться только в радиусе [range] метр[DECL_0_A_OV(range)] от [summoner.real_name]!"))
 				visible_message(span_danger("[src] возвращается к своему хозяину."))
 				Recall(TRUE)
 			else
-				to_chat(summoner, span_holoparasite("Вы вышли из дальности связи и вернулись обратно! Вы можете двигаться только в радиусе [range] метр[DECL_CREDIT(range)] от <b>[src]</b>!"))
+				to_chat(summoner, span_holoparasite("Вы вышли из дальности связи и вернулись обратно! Вы можете двигаться только в радиусе [range] метр[DECL_0_A_OV(range)] от <b>[src]</b>!"))
 				summoner.visible_message(span_danger("[summoner] отпрыгива[PLUR_ET_YUT(summoner)] назад к своему защитнику."))
 				new /obj/effect/temp_visual/guardian/phase/out(get_turf(summoner))
 				summoner.forceMove(get_turf(src))
@@ -88,21 +88,21 @@
 		to_chat(summoner, span_danger("Ваше тело не выдерживает нагрузки от поддержания [src] в таком состоянии, оно начинает разрушаться!"))
 		summoner.adjustCloneLoss(amount / 2)
 
-/obj/effect/proc_holder/spell/forcewall/greater/guardian
+/datum/action/cooldown/spell/forcewall/greater/guardian
 	name = "Голографическая силовая стена"
 	desc = "Создает перед вами непробиваемый барьер, через который могут проходить вы и ваш хозяин."
-	clothes_req = FALSE
 	invocation = "YOU SHALL NOT PASS!"
+	spell_requirements = NONE
 	wall_type = /obj/effect/forcefield/wizard/guardian
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 
 /obj/effect/forcefield/wizard/guardian
 	desc = "Непробиваемый барьер неизвестной сущности."
 	icon_state = "at_shield2"
-	lifetime = 15 SECONDS
+	initial_duration = 15 SECONDS
 
 /obj/effect/forcefield/wizard/guardian/CanAllowThrough(atom/movable/mover, border_dir)
 	. = ..()
-	var/mob/living/simple_animal/hostile/guardian/guardian = wizard
+	var/mob/living/simple_animal/hostile/guardian/guardian = mover
 	if(istype(guardian) && mover == guardian.summoner)
 		return TRUE
-

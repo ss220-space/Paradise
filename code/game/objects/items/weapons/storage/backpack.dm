@@ -10,8 +10,7 @@
 	item_state = "backpack"
 	lefthand_file = 'icons/mob/inhands/clothing_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/clothing_righthand.dmi'
-	w_class = WEIGHT_CLASS_BULKY
-	slot_flags = ITEM_SLOT_BACK	//ERROOOOO
+	slot_flags = ITEM_SLOT_BACK
 	max_w_class = WEIGHT_CLASS_NORMAL
 	max_combined_w_class = 21
 	storage_slots = 21
@@ -24,6 +23,12 @@
 	equip_sound = 'sound/items/handling/equip/backpack_equip.ogg'
 	pickup_sound = 'sound/items/handling/pickup/backpack_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/backpack_drop.ogg'
+	dynamic_storage_size = TRUE
+
+/obj/item/storage/backpack/ComponentInitialize()
+	. = ..()
+	if(dynamic_storage_size)
+		AddComponent(/datum/component/differentiate_storage_size, storage_with_item_size)
 
 /obj/item/storage/backpack/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -65,7 +70,7 @@
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 60, ACID = 50)
 
 /obj/item/storage/backpack/holding/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюспейс рюкзак",
 		GENITIVE = "блюспейс рюкзака",
 		DATIVE = "блюспейс рюкзаку",
@@ -113,9 +118,9 @@
 		span_italics("You hear the sound of scientific evil brewing!"),
 	)
 	qdel(I)
-	var/obj/singularity/singulo = new(get_turf(user))
-	singulo.energy = 300 //To give it a small boost
-	message_admins("[ADMIN_FULLMONTY(user)] created singularity using two bag of holding at [ADMIN_COORDJMP(singulo)]!")
+	var/obj/reality_tear/tear = new(get_turf(user))
+	tear.start_disaster()
+	message_admins("[ADMIN_FULLMONTY(user)] created singularity using two bag of holding at [ADMIN_COORDJMP(tear)]!")
 	add_game_logs("created singularity using two bag of holding!", user)
 	qdel(src)
 
@@ -126,7 +131,7 @@
 	item_state = "holdingsat"
 
 /obj/item/storage/backpack/holding/satchel/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюспейс сумка",
 		GENITIVE = "блюспейс сумки",
 		DATIVE = "блюспейс сумке",
@@ -147,7 +152,7 @@
 	max_combined_w_class = 40
 
 /obj/item/storage/backpack/holding/satchel/duffelbag/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюспейс спортивная сумка",
 		GENITIVE = "блюспейс спортивная сумки",
 		DATIVE = "блюспейс спортивная сумке",
@@ -164,7 +169,7 @@
 	max_combined_w_class = 60
 
 /obj/item/storage/backpack/santabag/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мешок с подарками",
 		GENITIVE = "мешка с подарками",
 		DATIVE = "мешку с подарками",
@@ -212,7 +217,7 @@
 	new /obj/item/toy/crayon/rainbow(src)
 	new /obj/item/storage/fancy/crayons(src)
 	new /obj/item/reagent_containers/spray/waterflower(src)
-	new /obj/item/reagent_containers/food/drinks/bottle/bottleofbanana(src)
+	new /obj/item/reagent_containers/cup/glass/bottle/bottleofbanana(src)
 	new /obj/item/instrument/bikehorn(src)
 	new /obj/item/bikehorn(src)
 	new /obj/item/clown_recorder(src)
@@ -264,7 +269,7 @@
 	item_state = "explorerpack"
 
 /obj/item/storage/backpack/explorer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "рюкзак исследователя",
 		GENITIVE = "рюкзака исследователя",
 		DATIVE = "рюкзаку исследователя",
@@ -438,7 +443,7 @@
 	item_state = "securitypack"
 
 /obj/item/storage/backpack/satchel_explorer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сумка исследователя",
 		GENITIVE = "сумки исследователя",
 		DATIVE = "сумке исследователя",
@@ -518,12 +523,9 @@
 	resistance_flags = FIRE_PROOF
 	var/strap_side_straight = FALSE
 
-/obj/item/storage/backpack/satchel/verb/switch_strap()
-	set name = "Перекинуть ремешок"
-	set category = VERB_CATEGORY_OBJECT
-	set src in usr
+GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перекинуть ремешок", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 	strap_side_straight = !strap_side_straight
 	icon_state = strap_side_straight ? "satchel-flipped" : "satchel"
@@ -538,10 +540,10 @@
 	name = "smuggler's satchel"
 	desc = "A very slim satchel that can easily fit into tight spaces."
 	icon_state = "satchel-flat"
-	w_class = WEIGHT_CLASS_NORMAL //Can fit in backpacks itself.
 	max_combined_w_class = 15
 	level = 1
 	cant_hold = list(/obj/item/storage/backpack/satchel_flat) //muh recursive backpacks
+	dynamic_storage_size = FALSE
 
 /obj/item/storage/backpack/satchel_flat/Initialize(mapload)
 	. = ..()
@@ -635,7 +637,7 @@
 	desc = "Набор с необходимым минимумом, чтобы превратить рядового члена экипажа в Шахтёра."
 
 /obj/item/storage/backpack/duffel/mining_conscript/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "стартовый набор Шахтёра",
 		GENITIVE = "стартового набора Шахтёра",
 		DATIVE = "стартовому набору Шахтёра",
@@ -676,7 +678,7 @@
 	desc = "Набор, содержащий всё необходимое для спасения ваших товарищей-шахтёров от неминуемой смерти."
 
 /obj/item/storage/backpack/duffel/vendor_ext/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "набор для спасения и эвакуации",
 		GENITIVE = "набора для спасения и эвакуации",
 		DATIVE = "набору для спасения и эвакуации",
@@ -706,7 +708,7 @@
 	new /obj/item/ammo_box/magazine/smgm45(src)
 	new /obj/item/ammo_box/magazine/smgm45(src)
 	new /obj/item/ammo_box/magazine/smgm45(src)
-	new /obj/item/gun/projectile/automatic/c20r(src)
+	new /obj/item/gun/projectile/automatic/smg/c20r/auto(src)
 	new /obj/item/gun_module/muzzle/suppressor(src)
 
 /obj/item/storage/backpack/duffel/syndie/bulldogbundle
@@ -735,7 +737,7 @@
 	new /obj/item/bodyanalyzer/advanced(src)
 	new /obj/item/reagent_containers/hypospray/autoinjector/nanocalcium(src)
 	new /obj/item/stack/medical/splint(src)
-	new /obj/item/reagent_containers/glass/bottle/atropine(src)
+	new /obj/item/reagent_containers/cup/bottle/atropine(src)
 
 /obj/item/storage/backpack/duffel/syndie/c4/populate_contents()
 	for(var/i in 1 to 10)
@@ -761,7 +763,7 @@
 	new /obj/item/bonegel(src)
 	new /obj/item/bonesetter(src)
 	new /obj/item/FixOVein(src)
-	new /obj/item/reagent_containers/glass/bottle/morphine(src)
+	new /obj/item/reagent_containers/cup/bottle/morphine(src)
 	new /obj/item/reagent_containers/syringe/antiviral(src)
 	new /obj/item/clothing/suit/straight_jacket(src)
 	new /obj/item/clothing/mask/muzzle(src)
@@ -784,6 +786,11 @@
 	if(prob(50))
 		new /obj/item/circular_saw(src)
 		new /obj/item/surgicaldrill(src)
+
+/obj/item/storage/backpack/duffel/syndie/bow/populate_contents()
+	new /obj/item/gun/projectile/bow/tactical(src)
+	new /obj/item/storage/backpack/quiver/modern/full(src)
+	new /obj/item/storage/backpack/quiver/modern/full(src)
 
 /obj/item/storage/backpack/duffel/captain
 	name = "captain's duffelbag"

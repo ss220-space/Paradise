@@ -66,11 +66,8 @@
 
 	return 1
 
-/proc/cannotPossess(A)
-	var/mob/dead/observer/G = A
-	if(G.has_enabled_antagHUD && CONFIG_GET(flag/antag_hud_restricted))
-		return 1
-	return 0
+/proc/cannotPossess(mob/dead/observer/ghost)
+	return istype(ghost) && ghost.persistent_client?.antaghud_enabled && CONFIG_GET(flag/antag_hud_restricted)
 
 /proc/iscuffed(A)
 	if(iscarbon(A))
@@ -387,12 +384,9 @@ GLOBAL_LIST_INIT(intents, list(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM
 			else			return INTENT_HARM
 
 //change a mob's act-intent. Input the intent as a string such as "help" or use "right"/"left
-/mob/verb/a_intent_change(input as text)
-	set name = "a-intent"
-	set hidden = 1
-
+/mob/proc/a_intent_change(input as text)
 	if(can_change_intents)
-		if(ishuman(src) || isalienadult(src) || isbrain(src) || isdevil(src))
+		if(ishuman(src) || isalienadult(src) || isbrain(src) || isdevil(src) || isswarmer(src))
 			switch(input)
 				if(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM)
 					a_intent = input
@@ -417,9 +411,7 @@ GLOBAL_LIST_INIT(intents, list(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM
 				else
 					hud_used.action_intent.icon_state = "help"
 
-/mob/living/verb/mob_sleep()
-	set name = "Спать"
-	set category = VERB_CATEGORY_IC
+GAME_VERB(/mob/living, mob_sleep, "Спать", VERB_CATEGORY_IC)
 
 	if(IsSleeping())
 		to_chat(src, span_notice("Вы уже спите."))
@@ -469,6 +461,7 @@ GLOBAL_LIST_INIT(intents, list(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM
 		if(M.client && ((!isnewplayer(M) && M.stat == DEAD) || check_rights(R_ADMIN|R_MOD, FALSE, M)) && M.get_preference(PREFTOGGLE_CHAT_DEAD))
 			var/follow
 			var/lname
+			var/display = get_display_key(subject?.client)
 			if(subject)
 				if(subject != M)
 					follow = "([ghost_follow_link(subject, ghost=M)]) "
@@ -478,47 +471,47 @@ GLOBAL_LIST_INIT(intents, list(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM
 				if(isobserver(subject))
 					DM = subject
 				if(check_rights(R_ADMIN|R_MOD, FALSE, M))							// What admins see
-					lname = "[keyname][(DM?.client.prefs.toggles2 & PREFTOGGLE_2_ANON) ? (@"[ANON]") : (DM ? "" : "^")] ([name])"
-				else
-					if(DM?.client.prefs.toggles2 & PREFTOGGLE_2_ANON)	// If the person is actually observer they have the option to be anonymous
-						lname = "<i>Anon</i> ([name])"
-					else if(DM)									// Non-anons
-						lname = "[keyname] ([name])"
-					else										// Everyone else (dead people who didn't ghost yet, etc.)
-						lname = name
+					lname = "[keyname][display == ANON_KEY ? "\[ANON\]" : ""] ([name])"
+				else if(DM)									// Non-anons
+					lname = "[display] ([name])"
+				else 										// Everyone else (dead people who didn't ghost yet, etc.)
+					lname = name
 				lname = "[span_name("[lname]")] "
 			to_chat(M, span_deadsay("[follow][lname][message]"))
 
 /proc/notify_ghosts(message, ghost_sound = null, enter_link = null, title = null, atom/source = null, image/alert_overlay = null, flashwindow = TRUE, action = NOTIFY_JUMP) //Easy notification of ghosts.
-	for(var/mob/dead/observer/O in GLOB.player_list)
-		if(O.client)
-			to_chat(O, span_ghostalert("[message][(enter_link) ? " [enter_link]" : ""]"))
+	for(var/mob/dead/observer/ghost in GLOB.player_list)
+		if(ghost.client)
+			to_chat(ghost, span_ghostalert("[message][(enter_link) ? " [enter_link]" : ""]"))
 			if(ghost_sound)
-				SEND_SOUND(O, sound(ghost_sound))
+				SEND_SOUND(ghost, sound(ghost_sound))
 			if(flashwindow)
-				window_flash(O.client)
+				window_flash(ghost.client)
 			if(source)
-				var/atom/movable/screen/alert/notify_action/A = O.throw_alert("[source.UID()]_notify_action", /atom/movable/screen/alert/notify_action)
-				if(A)
-					if(O.client.prefs && O.client.prefs.UI_style)
-						A.icon = ui_style2icon(O.client.prefs.UI_style)
+				var/atom/movable/screen/alert/notify_action/toast = ghost.throw_alert(
+					category = "[source.UID()]_notify_action",
+					type = /atom/movable/screen/alert/notify_action,
+				)
+				if(toast)
+					if(ghost.client.prefs && ghost.client.prefs.UI_style)
+						toast.icon = ui_style2icon(ghost.client.prefs.UI_style)
 					if(title)
-						A.name = title
-					A.desc = message
-					A.action = action
-					A.target = source
+						toast.name = title
+					toast.desc = message
+					toast.action = action
+					toast.target_ref = WEAKREF(source)
 					if(!alert_overlay)
 						var/old_layer = source.layer
 						var/old_plane = source.plane
 						source.layer = FLOAT_LAYER
 						source.plane = FLOAT_PLANE
-						A.add_overlay(source)
+						toast.add_overlay(source)
 						source.layer = old_layer
 						source.plane = old_plane
 					else
 						alert_overlay.layer = FLOAT_LAYER
 						alert_overlay.plane = FLOAT_PLANE
-						A.add_overlay(alert_overlay)
+						toast.add_overlay(alert_overlay)
 
 /**
  * Checks if a mob's ghost can reenter their body or not. Used to check for DNR or AntagHUD.
@@ -532,7 +525,7 @@ GLOBAL_LIST_INIT(intents, list(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM
 	return TRUE
 
 /mob/proc/switch_to_camera(obj/machinery/camera/C)
-	if(!C.can_use() || incapacitated() || (get_dist(C, src) > 1 || machine != src || !has_vision()))
+	if(!C.can_use() || incapacitated || (get_dist(C, src) > 1 || machine != src || !has_vision()))
 		return FALSE
 	check_eye(src)
 	return TRUE
@@ -567,7 +560,7 @@ GLOBAL_LIST_INIT(intents, list(INTENT_HELP,INTENT_DISARM,INTENT_GRAB,INTENT_HARM
 				var/obj/item/card/id/ID = A
 				if(ID.registered_name == oldname)
 					ID.registered_name = newname
-					ID.name = "[newname]’s ID Card ([ID.assignment])"
+					ID.update_label(newname)
 					ID.RebuildHTML()
 					if(!search_pda)	break
 					search_id = 0

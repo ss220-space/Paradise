@@ -1,4 +1,4 @@
-import { filter, sortBy } from 'common/collections';
+import { sortBy } from 'es-toolkit';
 import { type ReactNode, useState } from 'react';
 import {
   Box,
@@ -7,10 +7,9 @@ import {
   ProgressBar,
   Section,
   Stack,
-} from '../components';
-import { toFixed } from 'common/math';
-import type { BooleanLike } from 'common/react';
-
+} from 'tgui-core/components';
+import { toFixed } from 'tgui-core/math';
+import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
 import { getGasColor, getGasLabel } from '../constants';
 import { Window } from '../layouts';
@@ -123,12 +122,11 @@ export const SupermatterContent = (props: SupermatterProps) => {
   const [allGasActive, setAllGasActive] = useState(false);
   let gas_composition = Object.entries(props.gas_composition);
   if (!allGasActive) {
-    gas_composition = filter(
-      gas_composition,
-      ([gas_path, amount]) => amount !== 0
+    gas_composition = gas_composition.filter(
+      ([gas_path, amount]) => amount !== 0,
     );
   }
-  gas_composition = sortBy(gas_composition, ([_, amount]) => -amount);
+  gas_composition = sortBy(gas_composition, [([_, amount]) => -amount]);
 
   return (
     <Stack height="100%">
@@ -136,7 +134,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
         <Section fill scrollable title={`${area_name}`} buttons={sectionButton}>
           <Stack vertical>
             <SupermatterEntry
-              title="Integrity"
+              title="Целостность"
               alwaysShowChevron
               content={
                 <ProgressBar
@@ -169,7 +167,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
               }
             />
             <SupermatterEntry
-              title="Internal Energy"
+              title="Внутренняя энергия"
               alwaysShowChevron
               content={
                 <ProgressBar
@@ -205,7 +203,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
               }
             />
             <SupermatterEntry
-              title="Zap Power Transmission"
+              title="Передача энергии разряда"
               alwaysShowChevron
               content={
                 <ProgressBar
@@ -238,7 +236,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
               }
             />
             <SupermatterEntry
-              title="Absorbed Moles"
+              title="Поглощённые моли"
               content={
                 <ProgressBar
                   value={gas_total_moles}
@@ -250,12 +248,12 @@ export const SupermatterContent = (props: SupermatterProps) => {
                     bad: [1800, Infinity],
                   }}
                 >
-                  {`${toFixed(gas_total_moles, 2)} Moles`}
+                  {`${toFixed(gas_total_moles, 2)} молей`}
                 </ProgressBar>
               }
             />
             <SupermatterEntry
-              title="Temperature"
+              title="Температура"
               content={
                 <ProgressBar
                   value={logScale(gas_temperature)}
@@ -273,7 +271,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
               }
             />
             <SupermatterEntry
-              title="Temperature Limit"
+              title="Температурный предел"
               alwaysShowChevron
               content={`${temp_limit} K`}
               detail={
@@ -291,7 +289,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
               }
             />
             <SupermatterEntry
-              title="Waste Multiplier"
+              title="Множитель отходов"
               alwaysShowChevron
               content={
                 <ProgressBar
@@ -322,7 +320,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
               }
             />
             <SupermatterEntry
-              title="Absorption Ratio"
+              title="Коэффициент поглощения"
               content={`${absorbed_ratio * 100}%`}
             />
           </Stack>
@@ -332,13 +330,13 @@ export const SupermatterContent = (props: SupermatterProps) => {
         <Section
           fill
           scrollable
-          title="Gases"
+          title="Газы"
           buttons={
             <Button
               icon={allGasActive ? 'times' : 'book-open'}
               onClick={() => setAllGasActive(!allGasActive)}
             >
-              {allGasActive ? 'Hide Gases' : 'Show All Gases'}
+              {allGasActive ? 'Скрыть газы' : 'Показать все газы'}
             </Button>
           }
         >
@@ -346,7 +344,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
             {gas_composition.map(([gas_tlv, amount]) => (
               <SupermatterEntry
                 key={gas_tlv}
-                title={getGasLabel(gas_tlv) || 'Unknown'}
+                title={getGasLabel(gas_tlv) || 'Неизвестно'}
                 content={
                   <ProgressBar
                     color={getGasColor(gas_tlv)}
@@ -364,7 +362,7 @@ export const SupermatterContent = (props: SupermatterProps) => {
                       {gas_metadata[gas_tlv].numeric_data.length ? (
                         <>
                           <Box mb={1}>
-                            At <b>100% Composition</b> gives:
+                            При <b>100% концентрации</b> даёт:
                           </Box>
                           <LabeledList>
                             {gas_metadata[gas_tlv].numeric_data.map(
@@ -387,16 +385,16 @@ export const SupermatterContent = (props: SupermatterProps) => {
                                       ? `+${effect.amount}${effect.unit}`
                                       : effect.amount + effect.unit}
                                   </LabeledList.Item>
-                                )
+                                ),
                             )}
                           </LabeledList>
                         </>
                       ) : (
-                        'Has no composition effects'
+                        'Не имеет эффектов от концентрации'
                       )}
                     </>
                   ) : (
-                    'Has no effects'
+                    'Не имеет эффектов'
                   )
                 }
               />

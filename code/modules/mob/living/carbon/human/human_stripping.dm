@@ -26,7 +26,17 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 )))
 
 /mob/living/carbon/human/proc/should_strip(mob/user)
-	if(user.pulling != src || user.grab_state != GRAB_AGGRESSIVE)
+	var/mob/living/user_living = user
+	if(user_living?.mob_size <= MOB_SIZE_SMALL)
+		return FALSE
+
+	if(user.pulling != src)
+		return TRUE
+
+	if(isrobot(user))
+		return !user.can_buckle || !can_buckle_to
+
+	if(user.grab_state != GRAB_AGGRESSIVE)
 		return TRUE
 
 	if(ishuman(user))
@@ -74,7 +84,7 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 	var/obj/item/clothing/accessory/accessory
 	if(accessories_len > 1)
 		accessory = tgui_input_list(user, "Select an accessory to remove from [jumpsuit]", "Accessory Removal", jumpsuit.accessories)
-		if(!accessory || !LAZYIN(jumpsuit.accessories, accessory) || !source.Adjacent(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		if(!accessory || !LAZYIN(jumpsuit.accessories, accessory) || !source.Adjacent(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 			return
 	else
 		accessory = jumpsuit.accessories[1]
@@ -85,7 +95,7 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 			span_danger("You start to take off [accessory] from [source]'s [jumpsuit]!")
 			)
 
-	if(!do_after(user, POCKET_STRIP_DELAY, jumpsuit, NONE, max_interact_count = 1) || QDELETED(accessory) || !LAZYIN(jumpsuit.accessories, accessory) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!do_after(user, POCKET_STRIP_DELAY, jumpsuit, NONE, max_interact_count = 1) || QDELETED(accessory) || !LAZYIN(jumpsuit.accessories, accessory) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	accessory.on_removed(source)

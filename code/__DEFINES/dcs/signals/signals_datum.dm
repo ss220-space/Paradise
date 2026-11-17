@@ -9,10 +9,15 @@
 #define COMSIG_COMPONENT_REMOVING "component_removing"
 /// before a datum's Destroy() is called: (force), returning a nonzero value will cancel the qdel operation
 #define COMSIG_PREQDELETED "parent_preqdeleted"
+/// Called whenever an admin manually deletes an object, via the "Delete" verb, before qdel() is called: (client/deleting_admin)
+#define COMSIG_ADMIN_DELETING "parent_admin_deleting"
 /// just before a datum's Destroy() is called: (force), at this point none of the other components chose to interrupt qdel and Destroy will be called
 #define COMSIG_QDELETING "parent_qdeleting"
 /// generic topic handler (usr, href_list)
 #define COMSIG_TOPIC "handle_topic"
+/// handler for vv_do_topic (usr, href_list)
+#define COMSIG_VV_TOPIC "vv_topic"
+	#define COMPONENT_VV_HANDLED (1<<0)
 /// Forces you to equip a hood
 #define COMSIG_EQUIP_HOOD "force_hood_equip"
 
@@ -27,25 +32,6 @@
 ///from datum/species/on_species_loss(): (datum/species/lost_species)
 #define COMSIG_SPECIES_LOSS "species_loss"
 
-// /datum/action signals
-///from base of datum/action/proc/Trigger(): (datum/action)
-#define COMSIG_ACTION_TRIGGER "action_trigger"
-	#define COMPONENT_ACTION_BLOCK_TRIGGER (1<<0)
-/// From /datum/action/Grant(): (mob/grant_to)
-#define COMSIG_ACTION_GRANTED "action_grant"
-/// From /datum/action/Grant(): (datum/action)
-#define COMSIG_MOB_GRANTED_ACTION "mob_action_grant"
-/// From /datum/action/Remove(): (mob/removed_from)
-#define COMSIG_ACTION_REMOVED "action_removed"
-/// From /datum/action/Remove(): (datum/action)
-#define COMSIG_MOB_REMOVED_ACTION "mob_action_removed"
-/// From /datum/action/apply_button_overlay()
-#define COMSIG_ACTION_OVERLAY_APPLY "action_overlay_applied"
-// TODO: spaghetti write comment here
-#define COMSIG_ACTION_BUTTON_UPDATE "action_button_update"
-	#define COMSIG_ACTION_UPDATE_INTERRUPT (1<<0)
-/// From base of /datum/action/cooldown/proc/set_statpanel_format(): (list/stat_panel_data)
-#define COMSIG_ACTION_SET_STATPANEL "ability_set_statpanel"
 /// From /datum/action/innate/borer/make_larvae/Activate (turf/turf)
 #define COMSIG_BORER_REPRODUCE "borer_reproduced"
 ///from /datum/action/armguard_hidden_blade/Trigger(): ()
@@ -145,8 +131,6 @@
 #define COMSIG_REAGENT_INJECTED "reagent_inject"
 
 // /datum/element/movetype_handler signals
-/// Called when the floating anim has to be temporarily stopped and restarted later: (timer)
-#define COMSIG_PAUSE_FLOATING_ANIM "pause_floating_anim"
 /// From base of datum/element/movetype_handler/on_movement_type_trait_gain: (flag, old_movement_type)
 #define COMSIG_MOVETYPE_FLAG_ENABLED "movetype_flag_enabled"
 /// From base of datum/element/movetype_handler/on_movement_type_trait_loss: (flag, old_movement_type)
@@ -164,3 +148,19 @@
 
 /// Sent after removing a camera from the cameranet datum (/datum/cameranet/proc/removeCamera(obj/machinery/camera/c))
 #define COMSIG_CAMERANET_CAMERA_REMOVED "cameranet_camera_removed"
+
+/// from /datum/species/proc/spec_hitby()
+#define COMSIG_SPECIES_HITBY "species_hitby"
+
+///from /datum/sprite_editor_workspace/is_valid_color(): (color)
+#define COMSIG_SPRITE_EDITOR_VALIDATE_COLOR "sprite_editor_validate_color"
+	#define COLOR_IS_INVALID (1<<0)
+
+/// fired on a datum when event-logger tracking is enabled on it [/datum/proc/enable_evlogging]: ()
+#define COMSIG_EVLOGGING_ENABLED "evlogging_enabled"
+/// fired on a datum when event-logger tracking is disabled on it [/datum/proc/disable_evlogging]: ()
+#define COMSIG_EVLOGGING_DISABLED "evlogging_disabled"
+
+/// fired on the source datum whenever an event is added for it in the event logger: (/datum/event_logger_track/track, list/event_data)
+#define COMSIG_EVLOG_EVENT_ADDED "evlog_event_added"
+

@@ -178,6 +178,14 @@
 /atom/proc/add_debris_element()
 	return
 
+GLOBAL_ALIST_EMPTY(debris_handlers)
+
+/atom/proc/generate_debris_handler(debris_icon_state, debris_velocity = -40, debris_amount = 8, debris_scale = 1)
+	var/key = "[debris_icon_state] [debris_velocity] [debris_amount] [debris_scale]"
+	if(!GLOB.debris_handlers[key])
+		GLOB.debris_handlers[key] = new /datum/debris_handler(debris_icon_state, debris_velocity, debris_amount, debris_scale)
+	debris_handler = GLOB.debris_handlers[key]
+
 /**
  * Among other things, used by flamethrower and boiler spray to calculate if flame/spray can pass through.
  * Returns an atom for specific effects (primarily flames and acid spray) that damage things upon contact.
@@ -211,23 +219,21 @@
 	var/turf/adjacent_turf
 	var/atom/blocking_atom
 
-	var/datum/can_pass_info/pass_info = new(mover, no_id = FALSE)
-
-	blocking_direction |= start_turf.CanAStarPass(move_direction, pass_info)
-	for(current_obstacle in start_turf) // First, check objects to block exit
+	blocking_direction |= start_turf.BlockedExitDirs(mover, move_direction)
+	for(current_obstacle in start_turf) //First, check objects to block exit
 		if(mover == current_obstacle || (current_obstacle in forget))
 			continue
 		if(!isstructure(current_obstacle) && !ismob(current_obstacle) && !isvehicle(current_obstacle))
 			continue
 		blocking_atom = current_obstacle
-		blocking_direction |= blocking_atom.CanAStarPass(move_direction, pass_info)
+		blocking_direction |= blocking_atom.BlockedExitDirs(mover, move_direction)
 		if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 			return blocking_atom
 
 	// Check for atoms in adjacent turf EAST/WEST
 	if(fd1 && fd1 != move_direction)
 		adjacent_turf = get_step(start_turf, fd1)
-		if(adjacent_turf.CanAStarPass(fd2, pass_info) || adjacent_turf.CanAStarPass(fd1, pass_info))
+		if(adjacent_turf.BlockedExitDirs(mover, fd2) || adjacent_turf.BlockedPassDirs(mover, fd1))
 			blocking_direction |= fd1
 			if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 				return adjacent_turf
@@ -237,7 +243,7 @@
 			if(!isstructure(current_obstacle) && !ismob(current_obstacle) && !isvehicle(current_obstacle))
 				continue
 			blocking_atom = current_obstacle
-			if(blocking_atom.CanAStarPass(fd2, pass_info) || blocking_atom.CanAStarPass(fd1, pass_info))
+			if(blocking_atom.BlockedExitDirs(mover, fd2) || blocking_atom.BlockedPassDirs(mover, fd1))
 				blocking_direction |= fd1
 				if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 					return blocking_atom
@@ -246,7 +252,7 @@
 	// Check for atoms in adjacent turf NORTH/SOUTH
 	if(fd2 && fd2 != move_direction)
 		adjacent_turf = get_step(start_turf, fd2)
-		if(adjacent_turf.CanAStarPass(fd1, pass_info) || adjacent_turf.CanAStarPass(fd2, pass_info))
+		if(adjacent_turf.BlockedExitDirs(mover, fd1) || adjacent_turf.BlockedPassDirs(mover, fd2))
 			blocking_direction |= fd2
 			if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 				return adjacent_turf
@@ -256,14 +262,14 @@
 			if(!isstructure(current_obstacle) && !ismob(current_obstacle) && !isvehicle(current_obstacle))
 				continue
 			blocking_atom = current_obstacle
-			if(blocking_atom.CanAStarPass(fd1, pass_info) || blocking_atom.CanAStarPass(fd2, pass_info))
+			if(blocking_atom.BlockedExitDirs(mover, fd1) || blocking_atom.BlockedPassDirs(mover, fd2))
 				blocking_direction |= fd2
 				if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 					return blocking_atom
 				break
 
 	// Check the turf itself
-	blocking_direction |= target_turf.CanAStarPass(move_direction, pass_info)
+	blocking_direction |= target_turf.BlockedPassDirs(mover, move_direction)
 	if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 		return target_turf
 	for(current_obstacle in target_turf) // Finally, check atoms in the target turf
@@ -272,9 +278,7 @@
 		if(!isstructure(current_obstacle) && !ismob(current_obstacle) && !isvehicle(current_obstacle))
 			continue
 		blocking_atom = current_obstacle
-		blocking_direction |= blocking_atom.CanAStarPass(move_direction, pass_info)
-		if((fd1 && blocking_direction == fd1) || (fd2 && blocking_direction == fd2))
-			return blocking_atom
+		blocking_direction |= blocking_atom.BlockedPassDirs(mover, move_direction)
 		if((!fd1 || blocking_direction & fd1) && (!fd2 || blocking_direction & fd2))
 			return blocking_atom
 
@@ -513,25 +517,21 @@
 /proc/check_wall_item(floor_loc, dir_toward_wall, check_external = FALSE)
 	var/wall_loc = get_step(floor_loc, dir_toward_wall)
 	for(var/obj/checked_object in floor_loc)
-		if(!check_external)
-			if(!is_type_in_typecache(checked_object, GLOB.wallitems_interior))
-				continue
-
-			// Direction works sometimes
-			if(checked_object.dir == dir_toward_wall)
+		if(check_external)
+			if(is_type_in_typecache(checked_object, GLOB.wallitems_exterior) && checked_object.dir == dir_toward_wall)
 				return TRUE
-
-			// Some stuff doesn't use dir properly, so we need to check pixel instead
-			// That's exactly what get_turf_pixel() does
-			if(get_turf_pixel(checked_object) == wall_loc)
-				return TRUE
-
 			continue
 
-		if(!is_type_in_typecache(checked_object, GLOB.wallitems_exterior))
+		if(!is_type_in_typecache(checked_object, GLOB.wallitems_interior))
 			continue
 
+		//Direction works sometimes
 		if(checked_object.dir == dir_toward_wall)
+			return TRUE
+
+		//Some stuff doesn't use dir properly, so we need to check pixel instead
+		//That's exactly what get_turf_pixel() does
+		if(get_turf_pixel(checked_object) == wall_loc)
 			return TRUE
 
 	// Some stuff is placed directly on the wallturf (signs).
@@ -663,4 +663,44 @@
 		current_turf = get_step_towards(current_turf, target_turf)
 		step_count++
 
+	return TRUE
+
+/**
+ * Line of sight check!
+ * Spawns a dummy object and then iterates through each turf to see if it's blocked by something not handled by pass_args.
+ * Contains a mid_los_check, meant to be overriden by subtypes.
+ * args:
+ * * user = Origin to start at.
+ * * target = End point.
+ * * pass_args = pass_flags given to dummy object to allow it to ignore certain types of blockades.
+ */
+/proc/los_check(atom/movable/user, mob/target, pass_args = PASSTABLE|PASSGLASS|PASSGRILLE, datum/callback/mid_check)
+	var/turf/user_turf = user.loc
+	if(!istype(user_turf))
+		return FALSE
+	var/obj/dummy = new(user_turf)
+	dummy.pass_flags |= pass_args //Grille/Glass so it can be used through common windows
+	var/turf/previous_step = user_turf
+	var/first_step = TRUE
+	for(var/turf/next_step as anything in (get_line(user_turf, target) - user_turf))
+		if(first_step)
+			for(var/obj/blocker in user_turf)
+				if(!blocker.density || !(blocker.flags & ON_BORDER))
+					continue
+				if(blocker.CanPass(dummy, get_dir(user_turf, next_step)))
+					continue
+				return FALSE // Could not leave the first turf.
+			first_step = FALSE
+		if(next_step.density)
+			qdel(dummy)
+			return FALSE
+		for(var/atom/movable/movable as anything in next_step)
+			if(!movable.CanPass(dummy, get_dir(next_step, previous_step)))
+				qdel(dummy)
+				return FALSE
+		if(mid_check?.Invoke(user, target, pass_args, next_step, dummy) == FALSE) // specify false as it may return null if there's no check
+			qdel(dummy)
+			return FALSE
+		previous_step = next_step
+	qdel(dummy)
 	return TRUE

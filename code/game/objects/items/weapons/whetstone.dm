@@ -20,7 +20,7 @@
 	var/requires_sharpness = TRUE
 
 /obj/item/whetstone/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "точильный камень",
 		GENITIVE = "точильного камня",
 		DATIVE = "точильному камню",
@@ -77,12 +77,13 @@
 
 /obj/item/whetstone/attack_self(mob/living/carbon/human/user)
 	. = ..()
-	if(!ishuman(user) || !istype(user.dna.species.unarmed, /datum/unarmed_attack/claws))
+	var/datum/unarmed_attack/attack = user.get_unarmed_attack()
+	if(!ishuman(user) || !istype(attack , /datum/unarmed_attack/claws))
 		return .
 	if(!uses)
 		to_chat(user, span_warning("Точильный брусок слишком изношен, чтобы его можно было использовать повторно!"))
 		return .
-	var/datum/unarmed_attack/claws/claws = user.dna.species.unarmed
+	var/datum/unarmed_attack/claws/claws = attack
 	if(claws.damage > initial(claws.damage))
 		to_chat(user, span_warning("Вы больше не можете точить свои когти!"))
 		return .
@@ -106,7 +107,7 @@
 	claws_increment = 200
 
 /obj/item/whetstone/super/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "суперточильный блок",
 		GENITIVE = "суперточильного блока",
 		DATIVE = "суперточильному блоку",
@@ -127,7 +128,7 @@
 	uses = 2
 
 /obj/item/whetstone/crab_shell/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "панцирь пепельного рака",
 		GENITIVE = "панциря пепельного рака",
 		DATIVE = "панцирю пепельного рака",

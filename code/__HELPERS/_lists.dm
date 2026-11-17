@@ -260,34 +260,32 @@
 		return "[output][and_text][input_list[current_index]]"
 
 /**
- * Returns a list in plain russian as a string
+ * Возвращает список в виде строки на русском языке (с разделителями и "и" перед последним элементом).
  *
- * Arguments:
- * * input_list - The list to convert to a string
- * * nothing_text - Text to return if the list is empty
- * * and_text - Text to use before the last item
- * * comma_text - Text to use between items
- * * final_comma_text - Text to use before the last item (replaces comma_text for the last comma)
+ * Пример: `russian_list(list("болт", "гайка", "шайба"))` вернёт `"болт, гайка и шайба"`.
+ * С `final_comma_text = ","` вернёт `"болт, гайка, и шайба"`.
+ *
+ * Аргументы:
+ * * `input_list` - Список для преобразования в строку.
+ * * `nothing_text` - Текст, возвращаемый для пустого списка.
+ * * `and_text` - Текст перед последним элементом.
+ * * `comma_text` - Разделитель между элементами.
+ * * `final_comma_text` - Разделитель перед последней запятой (заменяет `comma_text` у последней; по умолчанию пусто — без оксфордской запятой).
  */
-/proc/russian_list(list/input_list, nothing_text = "ничего", and_text = " и ", comma_text = ", ", final_comma_text = "" )
+/proc/russian_list(list/input_list, nothing_text = "ничего", and_text = " и ", comma_text = ", ", final_comma_text = "")
+	SHOULD_BE_PURE(TRUE)
 	var/list_length = length(input_list)
 	if(!list_length)
 		return "[nothing_text]"
-	else if(list_length == 1)
+	if(list_length == 1)
 		return "[input_list[1]]"
-	else if(list_length == 2)
+	if(list_length == 2)
 		return "[input_list[1]][and_text][input_list[2]]"
-	else
-		var/output = ""
-		var/current_index = 1
-		while(current_index < list_length)
-			if(current_index == list_length - 1)
-				comma_text = final_comma_text
-
-			output += "[input_list[current_index]][comma_text]"
-			current_index++
-
-		return "[output][and_text][input_list[current_index]]"
+	var/output = ""
+	for(var/index in 1 to (list_length - 1))
+		var/separator = (index == (list_length - 1)) ? final_comma_text : comma_text
+		output += "[input_list[index]][separator]"
+	return "[output][and_text][input_list[list_length]]"
 
 /**
  * Returns list element or null. Should prevent "index out of bounds" error.
@@ -338,23 +336,70 @@
 	return !length(target_list)
 
 /**
- * Checks if an atom is of a type present in the given list
+ * Checks for specific types in a list.
+ *
+ * If using zebra mode the list should be an assoc list with truthy/falsey values.
+ * The check short circuits so earlier entries in the input list will take priority.
+ * Ergo, subtypes should come before parent types.
+ * Notice that this is the opposite priority of [/proc/typecacheof].
  *
  * Arguments:
- * * checked_atom - The atom to check the type of
- * * target_list - The list of types to check against
- * * check_subtypes - If TRUE, includes subtypes in the check
+ * - [type_to_check][/datum]: An instance to check.
+ * - [list_to_check][/list]: A list of typepaths to check the type_to_check against.
+ * - check_subtypes: Whether we check for subtypes.
+ * - zebra: Whether to use the value of the matching type (if check_subtypes is TRUE, closest to our type) in the list instead of just returning true when a match is found.
+ * - return_first_match: If zebra is true and check_subtypes is true, this will return the first match found, instead of the value of closest type
  */
-/proc/is_type_in_list(atom/checked_atom, list/target_list, check_subtypes = TRUE)
-	if(!checked_atom || !length(target_list) || !checked_atom)
+/proc/is_type_in_list(datum/type_to_check, list/list_to_check, check_subtypes = TRUE, zebra = FALSE, return_first_match = FALSE)
+	if(!LAZYLEN(list_to_check) || !type_to_check)
 		return FALSE
-	for(var/target_type in target_list)
-		if(check_subtypes)
-			if(istype(checked_atom, target_type))
-				return TRUE
-		else
-			if(checked_atom.type == target_type)
-				return TRUE
+
+	if(!check_subtypes)
+		for(var/type in list_to_check)
+			if(type_to_check.type == type)
+				return !zebra || list_to_check[type]
+		return FALSE
+
+	. = FALSE
+	var/highest_matched_type
+	for(var/type in list_to_check)
+		if(!istype(type_to_check, type))
+			continue
+		if(!zebra)
+			return TRUE
+		if(return_first_match || type == type_to_check.type)
+			return list_to_check[type]
+		if(!highest_matched_type || ispath(type, highest_matched_type))
+			. = list_to_check[type]
+			highest_matched_type = type
+
+/**
+ * Checks for specific paths in a list.
+ *
+ * If using zebra mode the list should be an assoc list with truthy/falsey values.
+ * The check short circuits so earlier entries in the input list will take priority.
+ * Ergo, subpaths should come before parent paths.
+ * Notice that this is the opposite priority of [/proc/typecacheof].
+ *
+ * Arguments:
+ * - path_to_check: A typepath to check.
+ * - [list_to_check][/list]: A list of typepaths to check the path_to_check against.
+ * - check_subpaths: Whether we check for subpaths.
+ * - zebra: Whether to use the value of the mathing path in the list instead of just returning true when a match is found.
+ */
+/proc/is_path_in_list(path_to_check, list/list_to_check, check_subpaths = TRUE, zebra = FALSE)
+	if(!LAZYLEN(list_to_check) || !path_to_check)
+		return FALSE
+
+	if(check_subpaths)
+		for(var/path in list_to_check)
+			if(ispath(path_to_check, path))
+				return !zebra || list_to_check[path]
+		return FALSE
+
+	for(var/path in list_to_check)
+		if(path_to_check == path)
+			return !zebra || list_to_check[path]
 	return FALSE
 
 /**
@@ -368,6 +413,11 @@
 	if(!type_cache || !length(type_cache) || !checked_atom)
 		return FALSE
 	return type_cache[checked_atom.type]
+
+/proc/is_path_in_typecache(atom_type, list/type_cache)
+	if(!type_cache || !length(type_cache) || !atom_type)
+		return FALSE
+	return type_cache[atom_type]
 
 /**
  * Returns a new list with only atoms that are in the provided typecache
@@ -1222,15 +1272,13 @@
 	while(element_to_remove in target_list)
 		target_list -= element_to_remove
 
-// MARK: TODO: REF
 ///sort any value in a list
-/proc/sort_list(list/list_to_sort, cmp = /proc/cmp_text_asc)
+/proc/sort_list(list/list_to_sort, cmp = GLOBAL_PROC_REF(cmp_text_asc))
 	return sortTim(list_to_sort.Copy(), cmp)
 
-// MARK: TODO: REF
-///uses sort_list() but uses the var's name specifically
-/proc/sort_names(list/list_to_sort)
-	return sort_list(list_to_sort, cmp = /proc/cmp_name_asc)
+///uses sort_list() but uses the var's name specifically. This should probably be using mergeAtom() instead
+/proc/sort_names(list/list_to_sort, order = 1)
+	return sortTim(list_to_sort.Copy(), order >= 0 ? GLOBAL_PROC_REF(cmp_name_asc) : GLOBAL_PROC_REF(cmp_name_dsc))
 
 /**
  * Takes a weighted list and expands it into raw entries
@@ -1287,10 +1335,10 @@
 	if(!islist(first_list) || !islist(second_list))
 		return FALSE
 
-	if(first_list.len != second_list.len)
+	if(length(first_list) != length(second_list))
 		return FALSE
 
-	for(var/current_index in 1 to first_list.len)
+	for(var/current_index in 1 to length(first_list))
 		if(first_list[current_index] != second_list[current_index])
 			return FALSE
 

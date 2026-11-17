@@ -8,9 +8,9 @@
 #define BLOOD_ANTIGEN_B (1 << 1)
 
 GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
-			"blood",
-			"slimejelly",
-			"cryoxadone",
+			/datum/reagent/blood,
+			/datum/reagent/slimejelly,
+			/datum/reagent/medicine/cryoxadone,
 		))
 
 /datum/reagent/water
@@ -18,17 +18,38 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 	id = "water"
 	description = "Повсеместно распространённое химическое вещество, состоящее из водорода и кислорода."
 	reagent_state = LIQUID
-	color = "#0064C8" // rgb: 0, 100, 200
+	color = "#AAAAAA77" // rgb: 170, 170, 170, 77 (alpha)
 	taste_description = "воды"
 	var/cooling_temperature = 2
 	process_flags = ORGANIC | SYNTHETIC
 	drink_icon = "glass_clear"
 	drink_name = "Стакан воды"
 	drink_desc = "Обычный стакан обычной воды."
+	chemfiresupp = TRUE
+	intensitymod = -3
 	var/water_temperature = COLD_WATER_TEMPERATURE	// As reagents don't have a temperature value, we'll just use 10 celsius.
 
+/// How many wet stacks you get per units of water when it's applied by touch.
+#define WATER_TO_WET_STACKS_FACTOR_TOUCH 0.5
 /datum/reagent/water/reaction_mob(mob/living/M, method = REAGENT_TOUCH, volume)
 	M.water_act(volume, water_temperature, src, method)
+	if(method & REAGENT_TOUCH)
+		M.adjust_wet_stacks(volume * WATER_TO_WET_STACKS_FACTOR_TOUCH) // Water makes you wet, at a 50% water-to-wet-stacks ratio. Which, in turn, gives you some mild protection from being set on fire!
+
+	if(method & (REAGENT_TOUCH)) // wakey wakey eggs and bakey
+		M.AdjustDizzy(-2 SECONDS)
+		M.AdjustConfused(-2 SECONDS)
+		M.AdjustDrowsy(-4 SECONDS)
+		M.AdjustJitter(-4 SECONDS)
+		M.AdjustSleeping(-15 SECONDS)
+		M.adjust_unconscious(-8 SECONDS)
+		var/drunkness_restored = HAS_TRAIT(M, TRAIT_WATER_ADAPTATION) ? -0.5 : -0.25
+		M.AdjustDrunk(drunkness_restored)
+
+	if((method & REAGENT_INGEST) && HAS_TRAIT(M, TRAIT_WATER_ADAPTATION) && volume >= 4)
+		M.adjust_wet_stacks(0.15 * volume)
+
+#undef WATER_TO_WET_STACKS_FACTOR_TOUCH
 
 /datum/reagent/water/reaction_turf(turf/T, volume)
 	T.water_act(volume, water_temperature, src)
@@ -38,6 +59,23 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 /datum/reagent/water/reaction_obj(obj/O, volume)
 	O.water_act(volume, water_temperature, src)
+
+/datum/reagent/water/mineral
+	name = "Mineral Water"
+	id = "mineral_water"
+
+/datum/reagent/water/mineral/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	affected_mob.adjustToxLoss(-0.05, updating_health = FALSE)
+	return STATUS_UPDATE_HEALTH
+
+/datum/reagent/water/salt
+	name = "Saltwater"
+	id = "salt_water"
+	description = "Water, but salty. Smells like... the station infirmary?"
+	color = "#aaaaaa9d" // rgb: 170, 170, 170, 77 (alpha)
+	taste_description = "the sea"
+	cooling_temperature = 3
 
 /datum/reagent/lube
 	name = "Космическая смазка"
@@ -61,41 +99,25 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 	harmless = TRUE
 	process_flags = ORGANIC | SYNTHETIC
 	taste_description = "средства для мытья полов"
+	var/clean_types = CLEAN_WASH
 
 /datum/reagent/space_cleaner/reaction_obj(obj/O, volume)
-	if(iseffect(O))
-		var/obj/effect/E = O
-		if(E.is_cleanable())
-			var/obj/effect/decal/cleanable/blood/B = E
-			if(!(istype(B) && B.off_floor))
-				qdel(E)
-	else
-		if(O.simulated)
-			O.remove_atom_colour(WASHABLE_COLOUR_PRIORITY)
-			var/obj/item/clothing/suit/space/hardsuit/H = O
-			if(istype(H) && H.helmet)
-				H.helmet.remove_atom_colour(WASHABLE_COLOUR_PRIORITY)
-		O.clean_blood()
+	. = ..()
+	O?.wash_tg(clean_types)
 
 /datum/reagent/space_cleaner/reaction_turf(turf/T, volume)
-	if(volume >= 1)
-		var/floor_only = TRUE
-		for(var/obj/effect/decal/cleanable/C in T)
-			var/obj/effect/decal/cleanable/blood/B = C
-			if(istype(B) && B.off_floor)
-				floor_only = FALSE
-			else
-				qdel(C)
-		T.remove_atom_colour(WASHABLE_COLOUR_PRIORITY)
-		if(floor_only)
-			T.clean_blood()
+	. = ..()
+	if(volume < 1)
+		return
 
-		for(var/mob/living/simple_animal/slime/M in T)
-			M.adjustToxLoss(rand(5, 10))
+	T.wash_tg(clean_types, TRUE)
 
 /datum/reagent/space_cleaner/reaction_mob(mob/living/M, method=REAGENT_TOUCH, volume)
-	M.clean_blood()
-	SEND_SIGNAL(M, COMSIG_COMPONENT_CLEAN_ACT, 1)
+	. = ..()
+	if(!(method & (REAGENT_TOUCH)))
+		return
+
+	M.wash_tg(clean_types)
 
 /datum/reagent/blood
 	data = list("donor"=null,"diseases"=null,"blood_DNA"=null,"blood_type"=null,"blood_species"=null,"blood_colour"=BLOOD_COLOR_RED,"resistances"=null,"trace_chem"=null,"mind"=null,"ckey"=null,"gender"=null,"real_name"=null,"cloneable"=null,"factions"=null, "dna" = null)
@@ -157,20 +179,16 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 /datum/reagent/blood/reaction_mob(mob/living/M, method=REAGENT_TOUCH, volume)
 	if(data && data["diseases"])
 		for(var/datum/disease/virus/V in data["diseases"])
-
-			if(V.spread_flags < BLOOD)
-				continue
-
 			if(method == REAGENT_TOUCH)
-				V.Contract(M, need_protection_check = TRUE, act_type = CONTACT)
+				V.Contract(M, act_type = BLOOD, need_protection_check = TRUE, act_type = CONTACT)
 			else
-				V.Contract(M, need_protection_check = FALSE)
+				V.Contract(M, act_type = BLOOD, need_protection_check = FALSE)
 
 	if(method == REAGENT_INGEST && iscarbon(M))
 		var/mob/living/carbon/C = M
-		if(C.get_blood_id() == "blood")
+		if(C.get_blood_type() == /datum/reagent/blood)
 			if(!data || !(data["blood_type"] in get_safe_blood(C.dna.blood_type)) || !(data["blood_species"] == C.dna.species.blood_species))
-				C.reagents.add_reagent("toxin", volume * 0.5)
+				C.reagents.add_reagent(/datum/reagent/toxin, volume * 0.5)
 			else
 				C.blood_volume = min(C.blood_volume + round(volume, 0.1), BLOOD_VOLUME_NORMAL)
 
@@ -220,10 +238,6 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 /datum/reagent/blood/synthetic/reaction_mob(mob/living/M, method=REAGENT_TOUCH, volume)
 	if(data && data["diseases"])
 		for(var/datum/disease/virus/V in data["diseases"])
-
-			if(V.spread_flags < BLOOD)
-				continue
-
 			if(method == REAGENT_TOUCH)
 				V.Contract(M, need_protection_check = TRUE, act_type = CONTACT)
 			else
@@ -240,9 +254,9 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 	if(method == REAGENT_INGEST && iscarbon(M))
 		var/mob/living/carbon/C = M
-		if(C.get_blood_id() == "blood")
+		if(C.get_blood_type() == /datum/reagent/blood)
 			if(!data || !(C.dna.species.blood_species == "Vox"))
-				C.reagents.add_reagent("toxin", volume * 0.5)
+				C.reagents.add_reagent(/datum/reagent/toxin, volume * 0.5)
 				if(C.stat != DEAD)
 					C.adjustOxyLoss(4)
 			else
@@ -259,9 +273,9 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 	if(method == REAGENT_INGEST && iscarbon(M))
 		var/mob/living/carbon/C = M
-		if(C.get_blood_id() == "blood")
+		if(C.get_blood_type() == /datum/reagent/blood)
 			if(!data || C.dna.species.blood_species == "Vox")
-				C.reagents.add_reagent("toxin", volume * 0.5)
+				C.reagents.add_reagent(/datum/reagent/toxin, volume * 0.5)
 				if(C.stat != DEAD)
 					C.adjustOxyLoss(4)
 			else
@@ -345,11 +359,15 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 			if(prob(5))
 				M.AdjustCultSlur(10 SECONDS)//5 seems like a good number...
 				M.say(pick("Ав'те Нар'си","Па'лид Морс","ИНО ИНО ОРА АНА","САТ АНА!","Дайм'ниодиес Арс'иай Ле'ионес","Игкау'хом'нау ен Кеосу","Хо Дьяк'нос ту Ап'айрон","Ар'ж На'си","Диабо ас Во'исцум","Си гн'ам Ко'ну"))
+		else if(HAS_TRAIT(M, TRAIT_EVIL) && prob(25)) //Congratulations, your committment to evil has now made holy water a deadly poison to you!
+			M.emote("scream")
+			update_flags |= M.adjustFireLoss(1.5, updating_health = FALSE)
+
 	if(current_cycle >= 75 && prob(33))	// 30 units, 150 seconds
 		M.AdjustConfused(6 SECONDS)
 		if(isvampirethrall(M))
 			M.mind.remove_antag_datum(/datum/antagonist/mindslave/thrall)
-			holder.remove_reagent(id, volume)
+			holder.remove_reagent(type, volume)
 			M.visible_message(span_biggerdanger("[M] отшатыва[PLUR_ET_YUT(M)]ся, [GEND_HIS_HER(M)] кожа окрашивается в яркий цвет, [GEND_HE_SHE(M)] вновь обрета[PLUR_ET_YUT(M)] чувство контроля над собой!"))
 			M.SetJitter(0)
 			M.SetStuttering(0)
@@ -358,7 +376,7 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 		if(iscultist(M))
 			SSticker.mode.remove_cultist(M.mind)
-			holder.remove_reagent(id, volume)	// maybe this is a little too perfect and a max() cap on the statuses would be better??
+			holder.remove_reagent(type, volume)	// maybe this is a little too perfect and a max() cap on the statuses would be better??
 			M.SetJitter(0)
 			M.SetStuttering(0)
 			M.SetConfused(0)
@@ -368,9 +386,12 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 					if(is_type_in_list(I, CULT_CLOTHING))
 						H.drop_item_ground(I)
 			return
+		else if(HAS_TRAIT(M, TRAIT_EVIL)) //At this much holy water, you're probably going to fucking melt. good luck
+			update_flags |= M.adjustFireLoss(5, updating_health = FALSE)
+
 		if(isclocker(M))
 			SSticker.mode.remove_clocker(M.mind)
-			holder.remove_reagent(id, volume)
+			holder.remove_reagent(type, volume)
 			M.SetJitter(0)
 			M.SetStuttering(0)
 			M.SetConfused(0)
@@ -391,17 +412,16 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 				M.emote("scream")
 			vamp.base_nullification()
 			vamp.bloodusable = max(vamp.bloodusable - 3,0)
-			var/vomit_stun = (vamp.nullification == OLD_NULLIFICATION)? 8 SECONDS : FALSE
+			var/vomit_stun = 8 SECONDS
 			if(vamp.bloodusable)
 				V.vomit(0, VOMIT_BLOOD, vomit_stun)
-				if(!vomit_stun)
-					V.adjustBruteLoss(3)
+				V.adjustBruteLoss(3)
 			else
-				holder.remove_reagent(id, volume)
+				holder.remove_reagent(type, volume)
 				V.vomit(0, stun = vomit_stun)
 				return
 		else
-			if(!vamp.bloodtotal && vamp.nullification == NEW_NULLIFICATION)
+			if(!vamp.bloodtotal)
 				return ..() | update_flags
 			switch(current_cycle)
 				if(1 to 4)
@@ -593,6 +613,9 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 /datum/reagent/status_effect/steroids/on_mob_life(mob/living/target)
 	. = ..()
 	if(!ishuman(target))
+		return
+
+	if(!(target.dna.species.bodyflags & HAS_HAIR))
 		return
 
 	if(!prob(3))

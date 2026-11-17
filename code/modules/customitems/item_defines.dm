@@ -56,7 +56,7 @@
 		to_chat(user, span_notice("[target] already has body markings, any more would look silly!"))
 		return .
 
-	var/datum/sprite_accessory/body_markings/tattoo/temp_tatt = GLOB.marking_styles_list[tattoo_icon]
+	var/datum/sprite_accessory/body_markings/tattoo/temp_tatt = SSaccessories.body_markings_list[tattoo_icon]
 	if(!(target.dna.species.name in temp_tatt.species_allowed))
 		to_chat(user, span_notice("You can't think of a way to make the [tattoo_name] design work on [target == user ? "your" : "[target]'s"] body type."))
 		return .
@@ -92,8 +92,8 @@
 		ink.color = rgb(tattoo_r, tattoo_g, tattoo_b, 190)
 		. += ink
 
-/obj/item/fluff/tattoo_gun/New()
-	..()
+/obj/item/fluff/tattoo_gun/Initialize(mapload)
+	. = ..()
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/item/fluff/tattoo_gun/elliot_cybernetic_tat
@@ -107,7 +107,7 @@
 /obj/item/fluff/tattoo_gun/elliot_cybernetic_tat/attack_self(mob/user as mob)
 	if(!used)
 		var/ink_color = tgui_input_color(usr, "Please select an ink color.", "Tattoo Ink Color", rgb(tattoo_r, tattoo_g, tattoo_b))
-		if(!isnull(ink_color) && !(user.incapacitated() || used))
+		if(!isnull(ink_color) && !(user.incapacitated || used))
 			tattoo_r = color2R(ink_color)
 			tattoo_g = color2G(ink_color)
 			tattoo_b = color2B(ink_color)
@@ -140,7 +140,7 @@
 	sharp = 0
 
 /obj/item/melee/claymore/fluff/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
-	return 0
+	return HIT_RESULT_FAILED
 
 /obj/item/fluff/rsik_katana //Xydonus: Rsik Ugsharki Atan
 	name = "ceremonial katana"
@@ -181,11 +181,6 @@
 	icon = 'icons/obj/custom_items.dmi'
 	icon_state = "book_berner_1"
 
-/obj/item/clothing/glasses/sunglasses_fake/fluff/kaki //Rapidvalj: Kakicharakiti
-	name = "broken thermonocle"
-	desc = "A weathered Vox thermonocle, doesn't seem to work anymore."
-	icon_state = "thermoncle"
-
 /obj/item/fluff/rapid_wheelchair_kit //Rapidvalj: Hakikarahiti
 	name = "wheelchair conversion kit"
 	desc = "Набор деталей для инвалидной коляски."
@@ -196,7 +191,7 @@
 	var/new_desc = "Роскошная инвалидная коляска, когда-то принадлежавшая воксу."
 
 /obj/item/fluff/rapid_wheelchair_kit/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "комплект модификаций для инвалидной коляски",
 		GENITIVE = "комплекта модификаций для инвалидной коляски",
 		DATIVE = "комплекту модификаций для инвалидной коляски",
@@ -206,7 +201,7 @@
 	)
 
 /obj/item/fluff/rapid_wheelchair_kit/afterattack(obj/vehicle/ridden/wheelchair/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(istype(target))
@@ -215,31 +210,6 @@
 
 	to_chat(user, span_warning("Вы не можете модифицировать [target.declent_ru(ACCUSATIVE)]!"))
 
-/obj/item/lighter/zippo/fluff/purple // GodOfOreos: Jason Conrad
-	name = "purple engraved zippo"
-	desc = "All craftsspacemanship is of the highest quality. It is encrusted with refined plasma sheets. On the item is an image of a dwarf and the words 'Strike the Earth!' etched onto the side."
-	icon = 'icons/obj/custom_items.dmi'
-	icon_state = "purple_zippo_off"
-	item_state = "purplezippo"
-	icon_on = "purple_zippo_on"
-	icon_off = "purple_zippo_off"
-
-/obj/item/lighter/zippo/fluff/michael_guess_1 // mrbits: Callista Gold
-	name = "engraved lighter"
-	desc = "A golden lighter, engraved with some ornaments."
-	icon = 'icons/obj/custom_items.dmi'
-	icon_state = "guessip"
-	item_state = "rubysfluffzippo"
-	icon_on = "guessipon"
-	icon_off = "guessip"
-
-/obj/item/lighter/zippo/fluff/duckchan // Duckchan: Rybys Romney
-	name = "Monogrammed Zippo"
-	desc = " A shiny purple zippo lighter, engraved with Rybys Romney and BuzzPing's name, with a festive green flame."
-	icon = 'icons/obj/custom_items.dmi'
-	icon_state = "rybysfluff"
-	icon_on = "rybysfluffopen"
-	icon_off = "rybysfluff"
 
 /obj/item/fluff/dogwhistle //phantasmicdream: Zeke Varloss
 	name = "Sax's whistle"
@@ -280,7 +250,7 @@
 /obj/item/storage/toolbox/fluff/lunchbox/populate_contents()
 	new /obj/item/reagent_containers/food/snacks/sandwich(src)
 	new /obj/item/reagent_containers/food/snacks/chips(src)
-	new /obj/item/reagent_containers/food/drinks/cans/cola(src)
+	new /obj/item/reagent_containers/cup/soda_cans/cola(src)
 
 /obj/item/fluff/wingler_comb
 	name = "blue comb"
@@ -310,7 +280,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/fluff/desolate_coat_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(!istype(target, /obj/item/clothing/suit/armor/hos))
@@ -342,7 +312,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/fluff/fei_gasmask_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(istype(target, /obj/item/clothing/mask/gas) && !istype(target, /obj/item/clothing/mask/gas/welding))
@@ -374,7 +344,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/fluff/desolate_baton_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(istype(target, /obj/item/melee/baton/security) && !istype(target, /obj/item/melee/baton/security/cattleprod))
@@ -398,7 +368,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/fluff/cardgage_helmet_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(istype(target, /obj/item/clothing/head/welding))
@@ -418,7 +388,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 
 /obj/item/fluff/merchant_sallet_modkit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	var/mob/living/carbon/human/H = user
@@ -459,7 +429,7 @@
 	w_class = 2
 
 /obj/item/fluff/k3_webbing_modkit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(istype(target, /obj/item/clothing/suit/storage/labcoat) || istype(target, /obj/item/clothing/suit/storage/hazardvest))
@@ -484,7 +454,7 @@
 
 /*
 /obj/item/fluff/pyro_wintersec_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity || !ishuman(user) || user.incapacitated())
+	if(!proximity || !ishuman(user) || user.incapacitated)
 		return
 	var/mob/living/carbon/human/H = user
 
@@ -539,7 +509,7 @@
 
 /*
 /obj/item/fluff/sylus_conversion_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity || !ishuman(user) || user.incapacitated())
+	if(!proximity || !ishuman(user) || user.incapacitated)
 		return
 	var/mob/living/carbon/human/H = user
 
@@ -651,8 +621,8 @@
 	name = "The Sobriety Skullcap"
 	desc = "A hat suited for the king of the pirates"
 
-/obj/item/clothing/head/pirate/fluff/stumpy/New()
-	..()
+/obj/item/clothing/head/pirate/fluff/stumpy/Initialize(mapload)
+	. = ..()
 	START_PROCESSING(SSobj, src)
 
 /obj/item/clothing/head/pirate/fluff/stumpy/Destroy()
@@ -690,7 +660,7 @@
 	var/state = "Soldier Up"
 
 /obj/item/clothing/head/helmet/fluff/merchant_sallet/attack_self(mob/user)
-	if(!user.incapacitated() && (world.time > cooldown + toggle_cooldown) && Adjacent(user))
+	if(!user.incapacitated && (world.time > cooldown + toggle_cooldown) && Adjacent(user))
 		var/list/options = list()
 		options["Soldier Up"] = list(
 			"icon_state"	= "merchant_sallet_visor_bevor",
@@ -715,7 +685,7 @@
 
 		var/choice = tgui_input_list(user, "How would you like to adjust the helmet?", "Adjust Helmet", options)
 
-		if(choice && choice != state && !user.incapacitated() && Adjacent(user))
+		if(choice && choice != state && !user.incapacitated && Adjacent(user))
 			var/list/new_state = options[choice]
 			icon_state = new_state["icon_state"]
 			state = choice
@@ -852,12 +822,9 @@
 	blood_overlay_type = "coat"
 	body_parts_covered = UPPER_TORSO|ARMS
 
-/obj/item/clothing/suit/fluff/kluys/verb/toggle()
-	set name = "Режим наноткани"
-	set category = VERB_CATEGORY_OBJECT
-	set src in usr
+GAME_VERB_SRC(/obj/item/clothing/suit/fluff/kluys, toggle, usr, "Режим наноткани", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return FALSE
 
 	switch(icon_state)
@@ -957,7 +924,7 @@
 	item_state = suit_adjusted ? "[base_item_state]_on" : base_item_state
 
 /obj/item/clothing/suit/storage/fluff/k3_webbing/adjustsuit(mob/user)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 
 	suit_adjusted = !suit_adjusted
@@ -1124,12 +1091,9 @@
 	. = ..()
 	verbs -= /obj/item/clothing/under/verb/rollsuit
 
-/obj/item/clothing/under/fluff/jane_sidsuit/verb/toggle_zipper()
-	set name = "Молния костюма"
-	set category = VERB_CATEGORY_OBJECT
-	set src in usr
+GAME_VERB_SRC(/obj/item/clothing/under/fluff/jane_sidsuit, toggle_zipper, usr, "Молния костюма", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return FALSE
 
 	up = !up
@@ -1276,16 +1240,6 @@
 	icon_state = "superior_boots"
 	item_state = "superior_boots"
 
-/obj/item/nullrod/fluff/chronx //chronx100: Hughe O'Splash
-	fluff_transformations = list(/obj/item/nullrod/fluff/chronx/scythe)
-
-/obj/item/nullrod/fluff/chronx/scythe
-	name = "Soul Collector"
-	desc = "An ancient scythe used by the worshipers of Cthulhu. Tales say it is used to prepare souls for Cthulhu's great devouring. Someone carved their name into the handle: Hughe O'Splash"
-	icon = 'icons/obj/custom_items.dmi'
-	icon_state = "chronx_scythe"
-	item_state = "chronx_scythe"
-
 /obj/item/clothing/head/fluff/chronx //chronx100: Hughe O'Splash
 	name = "Cthulhu's Hood"
 	desc = "Hood worn by the worshipers of Cthulhu. You see a name inscribed in blood on the inside: Hughe O'Splash"
@@ -1338,12 +1292,6 @@
 	icon_state = "vest_black"
 	item_state = "vest_black"
 	sprite_sheets = null
-
-/obj/item/clothing/under/pants/fluff/combat
-	name = "combat pants"
-	desc = "Medium style tactical pants, for the fashion aware combat units out there."
-	icon_state = "combat_pants"
-	item_color = "combat_pants"
 
 /obj/item/clothing/suit/jacket/fluff/elliot_windbreaker // DaveTheHeadcrab: Elliot Campbell
 	name = "nylon windbreaker"
@@ -1477,7 +1425,7 @@
 	icon_state = "modkit"
 
 /obj/item/fluff/decemviri_spacepod_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !ishuman(user) || user.incapacitated())
+	if(!proximity_flag || !ishuman(user) || user.incapacitated)
 		return
 
 	if(!isspacepod(target))

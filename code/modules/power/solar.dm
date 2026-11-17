@@ -17,7 +17,7 @@
 	var/obj/machinery/power/solar_control/control = null
 
 /obj/machinery/power/solar/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "солнечная панель",
 		GENITIVE = "солнечной панели",
 		DATIVE = "солнечной панели",
@@ -30,6 +30,9 @@
 	. = ..()
 	Make(S)
 	connect_to_network()
+
+/obj/machinery/power/port_gen/should_have_node()
+	return anchored
 
 /obj/machinery/power/solar/Destroy()
 	unset_control() //remove from control computer
@@ -131,7 +134,7 @@
 	if(p_angle > 90)			// if facing more than 90deg from sun, zero output
 		sunfrac = 0
 		return
-		
+
 	var/cos_p_angle = cos(p_angle)
 
 	sunfrac = POW2(cos_p_angle)
@@ -158,9 +161,6 @@
 	stat |= BROKEN
 	unset_control()
 	update_icon(UPDATE_OVERLAYS)
-
-/obj/machinery/power/solar/fake/New(turf/loc, obj/item/solar_assembly/S)
-	..(loc, S, 0)
 
 /obj/machinery/power/solar/fake/process()
 	. = PROCESS_KILL
@@ -207,7 +207,7 @@
 	var/glass_type = null
 
 /obj/item/solar_assembly/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "заготовка солнечной панели",
 		GENITIVE = "заготовки солнечной панели",
 		DATIVE = "заготовке солнечной панели",
@@ -367,6 +367,9 @@
 
 	if(computerframe)
 		qdel(computerframe)
+
+/obj/machinery/power/port_gen/should_have_node()
+	return anchored
 
 /obj/machinery/power/solar_control/proc/setup()
 	set_panels(cdir)

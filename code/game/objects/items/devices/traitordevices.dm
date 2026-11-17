@@ -29,7 +29,7 @@ effective or pretty fucking useless.
 	var/charges = 3
 
 /obj/item/batterer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "подавитель разума",
 		GENITIVE = "подавителя разума",
 		DATIVE = "подавителю разума",
@@ -40,7 +40,7 @@ effective or pretty fucking useless.
 
 /obj/item/batterer/examine(mob/user)
 	. = ..()
-	. += span_notice("У [declent_ru(GENITIVE)] осталось [charges] заряд[DECL_CREDIT(charges)].")
+	. += span_notice("У [declent_ru(GENITIVE)] осталось [charges] заряд[DECL_0_A_OV(charges)].")
 
 /obj/item/batterer/attack_self(mob/living/carbon/user, flag = 0, emp = 0)
 	if(!user)
@@ -62,7 +62,7 @@ effective or pretty fucking useless.
 
 	playsound(loc, 'sound/misc/interference.ogg', 50, TRUE)
 	charges--
-	to_chat(user,span_notice("Вы активируете [declent_ru(ACCUSATIVE)]. У него осталось [charges] заряд[DECL_CREDIT(charges)]."))
+	to_chat(user,span_notice("Вы активируете [declent_ru(ACCUSATIVE)]. У него осталось [charges] заряд[DECL_0_A_OV(charges)]."))
 	addtimer(CALLBACK(src, PROC_REF(recharge)), 3 MINUTES)
 
 /obj/item/batterer/proc/recharge()
@@ -99,7 +99,7 @@ effective or pretty fucking useless.
 	var/used = 0 // is it cooling down?
 
 /obj/item/rad_laser/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "анализатор здоровья",
 		GENITIVE = "анализатора здоровья",
 		DATIVE = "анализатору здоровья",
@@ -173,12 +173,26 @@ effective or pretty fucking useless.
 	attack_self(usr)
 	add_fingerprint(usr)
 
+/// Checks if a given atom is in range of a radio jammer, returns TRUE if it is.
+/proc/is_within_radio_jammer_range(atom/source)
+	var/turf/source_turf = get_turf(source)
+	if(!source_turf)
+		return FALSE
+	for(var/obj/item/jammer/jammer as anything in GLOB.active_jammers)
+		var/turf/jammer_turf = get_turf(jammer)
+		if(!jammer_turf)
+			continue
+		if(IN_GIVEN_RANGE(source_turf, jammer_turf, jammer.range))
+			return TRUE
+	return FALSE
+
 /obj/item/jammer
 	name = "radio jammer"
 	desc = "Device used to disrupt nearby radio communication."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "jammer"
 	var/active = FALSE
+	/// The range of devices to disable while active
 	var/range = 12
 
 /obj/item/jammer/Destroy()
@@ -214,7 +228,7 @@ effective or pretty fucking useless.
 	var/flawless = FALSE
 
 /obj/item/teleporter/Destroy()
-	if(isprocessing)
+	if(datum_flags & DF_ISPROCESSING)
 		STOP_PROCESSING(SSobj, src)
 	return ..()
 
@@ -240,6 +254,7 @@ effective or pretty fucking useless.
 		update_icon(UPDATE_ICON_STATE)
 
 /obj/item/teleporter/emp_act(severity)
+	. = ..()
 	if(!prob(50 / severity))
 		return
 
@@ -302,7 +317,7 @@ effective or pretty fucking useless.
 	if(charges > 0) //While we want EMP triggered teleports to drain charge, we also do not want it to go negative charge, as such we need this check here
 		charges--
 		update_icon(UPDATE_ICON_STATE)
-		if(!isprocessing)
+		if(!(datum_flags & DF_ISPROCESSING))
 			START_PROCESSING(SSobj, src)
 
 	var/turf/destination = pick(turfs)
@@ -421,7 +436,7 @@ effective or pretty fucking useless.
 	duration = 5
 
 /obj/item/teleporter/admin
-	desc = "A strange syndicate version of a cult veil shifter. \n This one seems EMP proof, and with much better safety protocols."
+	desc = "A strange syndicate version of a cult veil shifter. \nThis one seems EMP proof, and with much better safety protocols."
 	charges = 8
 	max_charges = 8
 	flawless = TRUE

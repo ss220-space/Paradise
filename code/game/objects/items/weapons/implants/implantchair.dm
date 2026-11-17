@@ -132,7 +132,7 @@
 		return FALSE
 	if(target != user && (!Adjacent(user) && !user.Adjacent(target)))
 		return FALSE
-	if(!isliving(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!isliving(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE
 	if(!ishuman(target))
 		to_chat(user, span_warning("[src] cannot hold this!"))
@@ -156,7 +156,7 @@
 		return FALSE
 	if(occupant == user) // so that the guy inside can't eject himself -Agouri
 		return FALSE
-	if(user && (!ishuman(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)))
+	if(user && (!ishuman(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)))
 		return FALSE
 	occupant.forceMove(loc)
 	add_fingerprint(user)
@@ -164,15 +164,5 @@
 	update_icon(UPDATE_ICON_STATE)
 	return TRUE
 
-/obj/machinery/implantchair/verb/get_out()
-	set name = "Извлечь сидящего"
-	set category = VERB_CATEGORY_OBJECT
-	set src in oview(1)
+GAME_VERB_SRC(/obj/machinery/implantchair, get_out, oview(1), "Извлечь сидящего", VERB_CATEGORY_HIDDEN)
 	go_out(usr)
-
-/obj/machinery/implantchair/verb/move_inside()
-	set name = "Залезть внутрь"
-	set category = VERB_CATEGORY_OBJECT
-	set src in oview(1)
-	put_mob(usr, usr)
-

@@ -46,7 +46,7 @@
 	COOLDOWN_DECLARE(eject_effects_cd)
 
 /obj/machinery/disposal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мусоропровод",
 		GENITIVE = "мусоропровода",
 		DATIVE = "мусоропроводу",
@@ -124,10 +124,11 @@
 		trunk = null
 	return ..()
 
-/obj/machinery/disposal/singularity_pull(S, current_size)
+/obj/machinery/disposal/singularity_pull(atom/singularity, current_size)
 	..()
-	if(current_size >= STAGE_FIVE)
-		deconstruct()
+	if(current_size < STAGE_FIVE)
+		return
+	deconstruct()
 
 //This proc returns TRUE if the item can be picked up and FALSE if it can't.
 //Set the stop_messages to stop it from printing messages
@@ -264,7 +265,7 @@
 // mouse drop another mob or self
 //
 /obj/machinery/disposal/mouse_drop_receive(mob/living/target, mob/living/user, params)
-	if(!istype(target) || target.buckled || target.has_buckled_mobs() || !in_range(user, src) || !in_range(user, target) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || isAI(user))
+	if(!istype(target) || target.buckled || target.has_buckled_mobs() || !in_range(user, src) || !in_range(user, target) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || isAI(user))
 		return
 	if(user.has_status_effect(STATUS_EFFECT_LEANING) || target.has_status_effect(STATUS_EFFECT_LEANING))
 		return
@@ -279,7 +280,6 @@
 		else
 			viewer.show_message("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] заталкивать [target.declent_ru(ACCUSATIVE)] в мусоропровод.", 3)
 	INVOKE_ASYNC(src, TYPE_PROC_REF(/obj/machinery/disposal, put_in), target, user)
-	return TRUE
 
 /obj/machinery/disposal/proc/put_in(mob/living/target, mob/living/user) // need this proc to use INVOKE_ASYNC in other proc. You're not recommended to use that one
 	var/msg
@@ -288,11 +288,11 @@
 		return
 	if(QDELETED(src) || target_loc != target.loc)
 		return
-	if(target == user && !user.incapacitated())	// if drop self, then climbed in
+	if(target == user && !user.incapacitated)	// if drop self, then climbed in
 											// must be awake, not stunned or whatever
 		msg = "[DECLENT_RU_CAP(user, NOMINATIVE)] залеза[PLUR_ET_YUT(user)] в [declent_ru(ACCUSATIVE)]."
 		to_chat(user, "Вы залезаете в [declent_ru(ACCUSATIVE)].")
-	else if(target != user && !user.incapacitated() && !HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	else if(target != user && !user.incapacitated && !HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		msg = "[DECLENT_RU_CAP(user, NOMINATIVE)] заталкива[PLUR_ET_YUT(user)] [target.name] в [declent_ru(ACCUSATIVE)]!"
 		to_chat(user, "Вы заталкиваете [target.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]!")
 		if(!iscarbon(user))
@@ -585,7 +585,8 @@
 /obj/machinery/disposal/CanAllowThrough(atom/movable/mover, border_dir)
 	. = ..()
 	if((isitem(mover) && !isprojectile(mover)) && mover.throwing && mover.pass_flags != PASSEVERYTHING)
-		if((prob(75)  || mover.throwing.thrower && HAS_TRAIT(mover.throwing.thrower, TRAIT_BADASS)) && can_be_inserted(mover, TRUE))
+		var/mob/thrower_mob_resolved = mover.throwing.get_thrower()
+		if((prob(75)  || mover.throwing.thrower && HAS_TRAIT(thrower_mob_resolved, TRAIT_BADASS)) && can_be_inserted(mover, TRUE))
 			mover.forceMove(src)
 			SEND_SIGNAL(mover, COMSIG_DISPOSAL_INJECT, src)
 			visible_message("[DECLENT_RU_CAP(mover, NOMINATIVE)] приземляется в [declent_ru(ACCUSATIVE)].")
@@ -610,7 +611,7 @@
 	var/to_waste = TRUE
 
 /obj/machinery/disposal/deliveryChute/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "грузовой люк",
 		GENITIVE = "грузового люка",
 		DATIVE = "грузовому люку",

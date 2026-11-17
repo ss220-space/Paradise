@@ -51,7 +51,7 @@
 	var/ui_theme = "nanotrasen"
 
 /obj/machinery/mecha_part_fabricator/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "фабрикатор экзоскелетов",
 		GENITIVE = "фабрикатора экзоскелетов",
 		DATIVE = "фабрикатору экзоскелетов",
@@ -76,6 +76,7 @@
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	component_parts += new /obj/item/stack/sheet/glass(null)
 	RefreshParts()
+	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 	if(is_taipan(z))
 		req_access = list(ACCESS_SYNDICATE)
 
@@ -100,6 +101,12 @@
 		PROTOLATHE_CATEGORY_MEDICAL,
 		MECH_FAB_CATEGORY_MISC,
 	)
+
+/obj/machinery/mecha_part_fabricator/logistics
+
+/obj/machinery/mecha_part_fabricator/logistics/Initialize(mapload)
+	. = ..()
+	install_logistics_interface(LOGISTICS_MODE_RECEIVE)
 
 /obj/machinery/mecha_part_fabricator/Destroy()
 	var/datum/component/material_container/materials = GetComponent(/datum/component/material_container)
@@ -182,6 +189,7 @@
 	. = FALSE
 	if(!local_designs.known_designs[D.id] || !(D.build_type & allowed_design_types))
 		return
+
 	if(being_built)
 		atom_say("Ошибка: уже в процессе печати!", FALSE)
 		return
@@ -196,9 +204,10 @@
 
 	// Start building the design
 	var/build_time = get_design_build_time(D)
+	CALCULATE_SKILL_MOD(usr, MECH_CONSTRUCT_DURATION_MOD, skill_duration_mod)
 	being_built = D
 	build_start = world.time
-	build_end = build_start + build_time
+	build_end = build_start + build_time * skill_duration_mod
 	use_power = ACTIVE_POWER_USE
 	add_overlay("fabricator_active")
 	addtimer(CALLBACK(src, PROC_REF(build_design_timer_finish), D, final_cost), build_time)
@@ -232,7 +241,7 @@
 			real_item.forceMove(lockbox)
 			lockbox.name += " ([real_item.name])"
 			var/real_item_ru_name = DECLENT_RU_CAP(real_item, NOMINATIVE)
-			lockbox.ru_names = list(
+			lockbox.ru_names = alist(
 				NOMINATIVE = "защищённый кейс ([real_item_ru_name])",
 				GENITIVE = "защищённого кейса ([real_item_ru_name])",
 				DATIVE = "защищённому кейсу ([real_item_ru_name])",
@@ -410,13 +419,16 @@
 		data["buildStart"] = null
 		data["buildEnd"] = null
 
+	data["logistics_enabled"] = logistics_board_installed()
 	return data
 
-/obj/machinery/mecha_part_fabricator/ui_act(action, params)
+/obj/machinery/mecha_part_fabricator/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return
 
 	. = TRUE
+	if(try_logistics_ui_act(action, usr))
+		return
 	switch(action)
 		if("category")
 			var/new_cat = params["cat"]
@@ -435,6 +447,10 @@
 			if(!(id in local_designs.known_designs))
 				return
 			var/datum/design/D = local_designs.known_designs[id]
+			CALCULATE_SKILL_MOD(ui.user, MECH_CONSTRUCT_RAND_BUILD_PROB, skill_rand_prob)
+			skill_rand_prob *= 100
+			if(prob(skill_rand_prob))
+				D = pick(local_designs.known_designs)
 			if(!(D.build_type & allowed_design_types) || length(D.reagents_list))
 				return
 			LAZYADD(build_queue, D)
@@ -526,15 +542,13 @@
 	component_parts += new /obj/item/stack/sheet/glass(null)
 	RefreshParts()
 
-/obj/machinery/mecha_part_fabricator/spacepod/Initialize(mapload)
-	. = ..()
 	categories = list(
-		"Pod_Weaponry",
-		"Pod_Armor",
-		"Pod_Cargo",
-		"Pod_Parts",
-		"Pod_Frame",
-		"Misc",
+		POD_FAB_CATEGORY_WEAPONRY,
+		POD_FAB_CATEGORY_ARMOR,
+		POD_FAB_CATEGORY_CARGO,
+		POD_FAB_CATEGORY_PARTS,
+		POD_FAB_CATEGORY_FRAME,
+		POD_FAB_CATEGORY_MISC,
 	)
 
 /**
@@ -549,7 +563,7 @@
 	categories = list(MECH_FAB_CATEGORY_CYBORG)
 
 /obj/machinery/mecha_part_fabricator/robot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "фабрикатор роботов",
 		GENITIVE = "фабрикатора роботов",
 		DATIVE = "фабрикатору роботов",
@@ -566,7 +580,7 @@
 	ui_theme = "nologo"
 
 /obj/machinery/mecha_part_fabricator/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "фабрикатор экзоскелетов \"Синдиката\"",
 		GENITIVE = "фабрикатора экзоскелетов \"Синдиката\"",
 		DATIVE = "фабрикатору экзоскелетов \"Синдиката\"",

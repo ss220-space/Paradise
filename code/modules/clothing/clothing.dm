@@ -48,6 +48,9 @@
 
 	var/obj/item/radio/spy_spider/spy_spider_attached = null
 
+	/// What level of emp protection item has
+	var/emp_protection = EMP_PROTECTION_NONE
+
 /obj/item/clothing/Initialize(mapload)
 	if(LAZYLEN(clothing_traits))
 		clothing_traits = string_list(clothing_traits)
@@ -70,19 +73,19 @@
 /obj/item/clothing/examine_tags(mob/user)
 	. = ..()
 	if(clothing_flags & THICKMATERIAL)
-		.["плотный"] = "Выполнен из плотного материала, защищающего от уколов."
+		.["плотн[genderize_examine_descriptor("ый", "ая", "ое", "ые")]"] = "Выполнен из плотного материала, защищающего от уколов."
 	if((clothing_flags & STOPSPRESSUREDAMAGE) || (visor_flags & STOPSPRESSUREDAMAGE))
-		.["устойчивый к давлению"] = "Способен защитить носителя от экстремального давления."
+		.["устойчив[genderize_examine_descriptor("ый", "ая", "ое", "ые")] к давлению"] = "Способен защитить носителя от экстремального давления."
 	if((clothing_traits & TRAIT_QUICK_CARRY) || (clothing_traits & TRAIT_QUICKER_CARRY))
-		.["тактильный"] = "Уменьшает время для поднятия существ в пожарный захват на [(clothing_traits & TRAIT_QUICKER_CARRY) ? "две секунды" : "одну секунду"]."
+		.["тактильн[genderize_examine_descriptor("ый", "ая", "ое", "ые")]"] = "Уменьшает время для поднятия существ в пожарный захват на [(clothing_traits & TRAIT_QUICKER_CARRY) ? "две секунды" : "одну секунду"]."
 	if(clothing_traits & FINGERS_COVERED)
-		.["закрывающий пальцы"] = "Пальцы носителя закрыты."
+		.["закрывающ[genderize_examine_descriptor("ий", "ая", "ее", "ие")] пальцы"] = "Пальцы носителя закрыты."
 	if(clothing_traits & TRAIT_FAST_CUFFING)
-		.["сдерживающий"] = "Позволяет носителю заковывать существ в наручники быстрее."
+		.["сдерживающ[genderize_examine_descriptor("ий", "ая", "ее", "ие")]"] = "Позволяет носителю заковывать существ в наручники быстрее."
 	if((item_flags & BANGPROTECT_MINOR) || (item_flags & BANGPROTECT_TOTAL))
-		.["защищающий слух"] = "Защищает органы слуха носителя от громких звуков."
+		.["защищающ[genderize_examine_descriptor("ий", "ая", "ее", "ие")] слух"] = "Защищает органы слуха носителя от громких звуков."
 	if(flash_protect > FLASH_PROTECTION_NONE)
-		.["защищающий зрение"] = "Обеспечивает [flash_protect == FLASH_PROTECTION_FLASH ? "умеренную защиту от вспышек cвета" : "сильную защиту от интенсивного света, в том числе от сварочного огня"]."
+		.["защищающ[genderize_examine_descriptor("ий", "ая", "ее", "ие")] зрение"] = "Обеспечивает [flash_protect == FLASH_PROTECTION_FLASH ? "умеренную защиту от вспышек cвета" : "сильную защиту от интенсивного света, в том числе от сварочного огня"]."
 
 /obj/item/clothing/examine_descriptor(mob/user)
 	return "предмет одежды"
@@ -162,7 +165,7 @@
 			readout += "Нет информации о прочности или защите."
 
 		var/formatted_readout = span_notice("<b>ЗАЩИТНЫЕ ХАРАКТЕРИСТИКИ</b><hr>[jointext(readout, "\n")]")
-		to_chat(usr, chat_box_examine(formatted_readout))
+		to_chat(usr, boxed_message(formatted_readout))
 
 /obj/item/clothing/update_icon_state()
 	if(!can_toggle)
@@ -238,12 +241,14 @@
 	update_appearance()
 
 // Aurora forensics port.
-/obj/item/clothing/clean_blood()
+/obj/item/clothing/wash_tg(clean_types)
 	. = ..()
-	gunshot_residue = null
+	if(clean_types & CLEAN_TYPE_FIBERS)
+		gunshot_residue = null
+		. |= COMPONENT_CLEANED
 
 /obj/item/clothing/proc/can_use(mob/user)
-	if(isliving(user) && !user.incapacitated() && !HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(isliving(user) && !user.incapacitated && !HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return TRUE
 	return FALSE
 
@@ -477,8 +482,14 @@
 		if(blood_overlay)
 			. += blood_overlay
 
+/obj/item/clothing/gloves/wash_tg(clean_types)
+	. = ..()
+	if((clean_types & CLEAN_TYPE_BLOOD) && transfer_blood > 0)
+		transfer_blood = 0
+		. |= COMPONENT_CLEANED|COMPONENT_CLEANED_GAIN_XP
+
 /obj/item/clothing/under/proc/set_sensors(mob/living/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(user.pulledby && user.pulledby.grab_state >= GRAB_NECK)
 		balloon_alert(user, "не добраться!")
@@ -517,26 +528,23 @@
 	else if(ismob(src.loc))
 		switch(sensor_mode)
 			if(0)
-				for(var/mob/V in viewers(user, 1))
+				for(var/mob/V in viewers(1, user))
 					V.show_message(span_warning("[user] отключа[PLUR_ET_YUT(user)] датчики [src.loc]."), 1)
 			if(1)
-				for(var/mob/V in viewers(user, 1))
+				for(var/mob/V in viewers(1, user))
 					V.show_message("[user] устанавлива[PLUR_ET_YUT(user)] датчики [src.loc] в бинарный режим.", 1)
 			if(2)
-				for(var/mob/V in viewers(user, 1))
+				for(var/mob/V in viewers(1, user))
 					V.show_message("[user] устанавлива[PLUR_ET_YUT(user)] датчики [src.loc] в режим мониторинга жизненных показателей.", 1)
 			if(3)
-				for(var/mob/V in viewers(user, 1))
+				for(var/mob/V in viewers(1, user))
 					V.show_message("[user] устанавлива[PLUR_ET_YUT(user)] датчики [src.loc] в режим мониторинга жизненных показателей и текущего местоположения.", 1)
 		if(ishuman(src))
 			var/mob/living/carbon/human/H = src
 			if(H.w_uniform == src)
 				H.update_suit_sensors()
 
-/obj/item/clothing/under/verb/toggle()
-	set name = "Датчики костюма"
-	set category = VERB_CATEGORY_OBJECT
-	set src in usr
+GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костюма", VERB_CATEGORY_HIDDEN)
 	set_sensors(usr)
 
 /obj/item/clothing/under/GetID()
@@ -581,7 +589,7 @@
 	adjust_headgear(user)
 
 /obj/item/clothing/head/proc/adjust_headgear(mob/living/carbon/human/user)
-	if(!can_toggle || user.incapacitated() || world.time < cooldown + toggle_cooldown)
+	if(!can_toggle || user.incapacitated || world.time < cooldown + toggle_cooldown)
 		return FALSE
 
 	. = TRUE
@@ -645,7 +653,7 @@
 
 /// Proc that moves gas/breath masks out of the way
 /obj/item/clothing/mask/proc/adjustmask(mob/living/carbon/human/user)
-	if(!can_toggle || !ishuman(user) || user.incapacitated())
+	if(!can_toggle || !ishuman(user) || user.incapacitated)
 		return FALSE
 
 	. = TRUE
@@ -823,6 +831,14 @@
 		return
 	name = "mangled [initial(name)]"
 
+/obj/item/clothing/shoes/wash_tg(clean_types)
+	. = ..()
+
+	if(clean_types & CLEAN_TYPE_BLOOD)
+		bloody_shoes = list(BLOOD_STATE_HUMAN = 0, BLOOD_STATE_XENO = 0, BLOOD_STATE_NOT_BLOODY = 0)
+		blood_state = BLOOD_STATE_NOT_BLOODY
+		. |= COMPONENT_CLEANED
+
 /obj/item/clothing/shoes/update_desc()
 	. = ..()
 	if(!cut_open)
@@ -921,7 +937,7 @@
 	if(ignore_suitadjust)
 		to_chat(user, span_notice("You attempt to button up the velcro on [src], before promptly realising how foolish you are."))
 		return
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 
 	if(HAS_TRAIT(user, TRAIT_HULK))
@@ -1012,7 +1028,7 @@
 	name = "Space helmet"
 	icon_state = "space"
 	desc = "A special helmet designed for work in a hazardous, low-pressure environment."
-	clothing_flags = STOPSPRESSUREDAMAGE|THICKMATERIAL|STACKABLE_HELMET_EXEMPT
+	clothing_flags = STOPSPRESSUREDAMAGE|THICKMATERIAL|STACKABLE_HELMET_EXEMPT|PEPPERPROOF
 	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
 	flags_inv = parent_type::flags_inv|HIDEHAIR|HIDENAME|HIDEMASK
 	item_state = "s_helmet"
@@ -1057,6 +1073,8 @@
 	undyeable = TRUE
 	var/obj/item/tank/jetpack/suit/jetpack = null
 	var/jetpack_upgradable = FALSE
+	/// Original slowdown with modifiers
+	var/original_slowdown
 
 /obj/item/clothing/suit/space/Initialize(mapload)
 	. = ..()
@@ -1086,9 +1104,17 @@
 
 /obj/item/clothing/suit/space/equipped(mob/user, slot, initial = FALSE)
 	. = ..()
-	if(jetpack && slot == ITEM_SLOT_CLOTH_OUTER)
-		for(var/datum/action/action as anything in jetpack.actions)
-			action.Grant(user)
+	if(slot == ITEM_SLOT_CLOTH_OUTER)
+		if(isnull(original_slowdown))
+			original_slowdown = slowdown
+		CALCULATE_SKILL_MOD(user, SPACESUIT_SLOWDOWN_MOD, skill_factor)
+		slowdown = original_slowdown * skill_factor
+		if(jetpack)
+			for(var/datum/action/action as anything in jetpack.actions)
+				action.Grant(user)
+	else if(!isnull(original_slowdown))
+		slowdown = original_slowdown
+		original_slowdown = null
 
 /obj/item/clothing/suit/space/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
@@ -1096,6 +1122,8 @@
 		for(var/datum/action/action as anything in jetpack.actions)
 			action.Remove(user)
 		jetpack.turn_off(user)
+	if(!isnull(original_slowdown))
+		slowdown = original_slowdown
 
 /obj/item/clothing/suit/space/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/tank/jetpack/suit))
@@ -1282,12 +1310,6 @@
 		to_chat(user, span_notice("Вы прикрепили [accessory.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
 	return TRUE
 
-/obj/item/clothing/under/verb/removetie()
-	set name = "Убрать аксессуар"
-	set category = VERB_CATEGORY_OBJECT
-	set src in usr
-	handle_accessories_removal(usr)
-
 /obj/item/clothing/under/click_alt(mob/user)
 	if(handle_accessories_removal(user))
 		return CLICK_ACTION_SUCCESS
@@ -1301,7 +1323,7 @@
 	var/obj/item/clothing/accessory/accessory
 	if(accessories_len > 1)
 		accessory = tgui_input_list(user, "Выберите аксессуар для удаления с [declent_ru(GENITIVE)]", "Удаление аксессуара", accessories)
-		if(!accessory || !LAZYIN(accessories, accessory) || !Adjacent(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		if(!accessory || !LAZYIN(accessories, accessory) || !Adjacent(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 			return FALSE
 	else
 		accessory = accessories[1]
@@ -1328,16 +1350,13 @@
 	for(var/obj/item/clothing/accessory/accessory as anything in accessories)
 		. += accessory.attached_examine(user, src)
 
-/obj/item/clothing/under/verb/rollsuit()
-	set name = "Сменить стиль униформы"
-	set category = VERB_CATEGORY_OBJECT
-	set src in usr
+GAME_VERB_SRC(/obj/item/clothing/under, rollsuit, usr, "Сменить стиль униформы", VERB_CATEGORY_HIDDEN)
 
 	if(!ishuman(usr))
 		return
 
 	var/mob/living/carbon/human/owner = usr
-	if(owner.incapacitated() || HAS_TRAIT(owner, TRAIT_HANDS_BLOCKED))
+	if(owner.incapacitated || HAS_TRAIT(owner, TRAIT_HANDS_BLOCKED))
 		to_chat(owner, span_notice("Вы не можете изменить стиль этой одежды прямо сейчас!"))
 		return
 
@@ -1418,9 +1437,9 @@
 			turfs += pick(/turf in orange(3, H))
 		var/turf/picked = pick(turfs)
 		if(!isturf(picked))
-			return
+			return HIT_RESULT_FAILED
 		H.forceMove(picked)
-		return 1
+		return HIT_RESULT_SUCCESS
 	return ..()
 
 /**
@@ -1470,4 +1489,6 @@
 	if(istype(user) && user.dna && ("[blood_state]blood" in user.dna.species.get_blood_overlays()))
 		blood_mask = user.dna.species.blood_mask
 
-	return mutable_appearance(blood_mask, "[blood_state]blood", color = blood_color)
+	var/mutable_appearance/blood_overlay = mutable_appearance(blood_mask, "[blood_state]blood")
+	blood_overlay.color = blood_color
+	return blood_overlay

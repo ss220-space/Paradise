@@ -19,7 +19,7 @@
 	var/obj/item/storage/backpack/modstorage/bag
 
 /obj/item/mod/module/storage/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль вместимости",
 		GENITIVE = "модуля вместимости",
 		DATIVE = "модулю вместимости",
@@ -93,7 +93,7 @@
 	max_items = 14
 
 /obj/item/mod/module/storage/large_capacity/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль повышенной вместимости",
 		GENITIVE = "модуля повышенной вместимости",
 		DATIVE = "модулю повышенной вместимости",
@@ -114,7 +114,7 @@
 	origin_tech = "materials=6;bluespace=5;syndicate=2"
 
 /obj/item/mod/module/storage/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль вместимости Синдиката",
 		GENITIVE = "модуля вместимости Синдиката",
 		DATIVE = "модулю вместимости Синдиката",
@@ -136,7 +136,7 @@
 	required_slots = list(ITEM_SLOT_BELT)
 
 /obj/item/mod/module/storage/belt/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль пониженной вместимости",
 		GENITIVE = "модуля пониженной вместимости",
 		DATIVE = "модулю пониженной вместимости",
@@ -157,7 +157,7 @@
 	max_items = 21
 
 /obj/item/mod/module/storage/bluespace/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль блюспейс-хранилища",
 		GENITIVE = "модуля блюспейс-хранилища",
 		DATIVE = "модулю блюспейс-хранилища",
@@ -219,7 +219,7 @@
 	var/skip_trails = FALSE
 
 /obj/item/mod/module/jetpack/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль ионного джетпака",
 		GENITIVE = "модуля ионного джетпака",
 		DATIVE = "модулю ионного джетпака",
@@ -297,7 +297,7 @@
 	origin_tech = "materials=4;magnets=4;engineering=5" //To replace the old hardsuit upgrade jetpack levels.
 
 /obj/item/mod/module/jetpack/advanced/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль продвинутого джетпака",
 		GENITIVE = "модуля продвинутого джетпака",
 		DATIVE = "модулю продвинутого джетпака",
@@ -318,9 +318,11 @@
 	idle_power_cost = DEFAULT_CHARGE_DRAIN * 0.3
 	incompatible_modules = list(/obj/item/mod/module/emp_shield, /obj/item/mod/module/dna_lock)
 	required_slots = list(ITEM_SLOT_BACK|ITEM_SLOT_BELT)
+	/// How much emp protection this module grants to its wearer when fully extended.
+	var/protection_factor = EMP_PROTECTION_MODERATE
 
 /obj/item/mod/module/emp_shield/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль защиты от ЭМИ",
 		GENITIVE = "модуля защиты от ЭМИ",
 		DATIVE = "модулю защиты от ЭМИ",
@@ -331,11 +333,36 @@
 
 /obj/item/mod/module/emp_shield/on_install()
 	. = ..()
-	mod.emp_proof = TRUE
+	mod.AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/item/mod/module/emp_shield/on_uninstall(deleting = FALSE)
 	. = ..()
-	mod.emp_proof = FALSE
+	mod.RemoveElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+
+// MARK: Advanced EMP shield
+/// Advanced EMP Shield - Protects the wearer (and suit) from EMPs.
+/obj/item/mod/module/emp_shield/advanced
+	name = "MOD advanced EMP shield module"
+	desc = "Модуль для МЭК, является усовершенствованной версией модуля защиты от ЭМИ. Будучи установленным в костюм и включенным, защищает не только МЭК, \
+			но и его носителя от воздействия ЭМИ, постоянно потребляя заряд костюма."
+	origin_tech = "materials=6;bluespace=6;syndicate=2"
+	complexity = 2
+
+/obj/item/mod/module/emp_shield/advanced/get_ru_names()
+	return alist(
+		NOMINATIVE = "модуль улучшенной защиты от ЭМИ",
+		GENITIVE = "модуля улучшенной защиты от ЭМИ",
+		DATIVE = "модулю улучшенной защиты от ЭМИ",
+		ACCUSATIVE = "модуль улучшенной защиты от ЭМИ",
+		INSTRUMENTAL = "модулем улучшенной защиты от ЭМИ",
+		PREPOSITIONAL = "модуле улучшенной защиты от ЭМИ",
+	)
+
+/obj/item/mod/module/emp_shield/advanced/on_part_activation()
+	mod.wearer.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
+
+/obj/item/mod/module/emp_shield/advanced/on_part_deactivation(deleting = FALSE)
+	mod.wearer.RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 
 // MARK: Flashlight
 /// Flashlight - Gives the suit a customizable flashlight.
@@ -350,7 +377,7 @@
 	incompatible_modules = list(/obj/item/mod/module/flashlight, /obj/item/mod/module/flashlight/darkness)
 	overlay_state_inactive = "module_light"
 	overlay_state_active = "module_light_on"
-	light_system = MOVABLE_LIGHT_DIRECTIONAL
+	light_system = OVERLAY_LIGHT_DIRECTIONAL
 	light_range = 4
 	light_on = FALSE
 	required_slots = list(ITEM_SLOT_HEAD|ITEM_SLOT_MASK)
@@ -362,7 +389,7 @@
 	var/max_range = 5
 
 /obj/item/mod/module/flashlight/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль фонарика",
 		GENITIVE = "модуля фонарика",
 		DATIVE = "модулю фонарика",
@@ -413,13 +440,13 @@
 	desc = "Модуль для МЭК, представляющий собой пару темнариков, устанавливаемых по бокам шлема. \
 			Полезно для затемнения пространства в настраиваемом радиусе."
 	light_color = COLOR_BLACK
-	light_system = MOVABLE_LIGHT
+	light_system = OVERLAY_LIGHT
 	light_range = 2
 	min_range = 1
 	max_range = 3
 
 /obj/item/mod/module/flashlight/darkness/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль темнарика",
 		GENITIVE = "модуля темнарика",
 		DATIVE = "модулю темнарика",
@@ -452,7 +479,7 @@
 	var/dispense_time = 0 SECONDS
 
 /obj/item/mod/module/dispenser/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль раздатчика бургеров",
 		GENITIVE = "модуля раздатчика бургеров",
 		DATIVE = "модулю раздатчика бургеров",
@@ -491,7 +518,7 @@
 	var/max_temp = 318.15
 
 /obj/item/mod/module/thermal_regulator/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль регуляции температуры",
 		GENITIVE = "модуля регуляции температуры",
 		DATIVE = "модулю регуляции температуры",
@@ -532,7 +559,7 @@
 	var/dna = null
 
 /obj/item/mod/module/dna_lock/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль ДНК-блокировки",
 		GENITIVE = "модуля ДНК-блокировки",
 		DATIVE = "модулю ДНК-блокировки",
@@ -545,14 +572,12 @@
 	. = ..()
 	RegisterSignal(mod, COMSIG_MOD_ACTIVATE, PROC_REF(on_mod_activation))
 	RegisterSignal(mod, COMSIG_MOD_MODULE_REMOVAL, PROC_REF(on_mod_removal))
-	RegisterSignal(mod, COMSIG_ATOM_EMP_ACT, PROC_REF(on_emp))
 	RegisterSignal(mod, COMSIG_ATOM_EMAG_ACT, PROC_REF(on_emag))
 
 /obj/item/mod/module/dna_lock/on_uninstall(deleting = FALSE)
 	. = ..()
 	UnregisterSignal(mod, COMSIG_MOD_ACTIVATE)
 	UnregisterSignal(mod, COMSIG_MOD_MODULE_REMOVAL)
-	UnregisterSignal(mod, COMSIG_ATOM_EMP_ACT)
 	UnregisterSignal(mod, COMSIG_ATOM_EMAG_ACT)
 
 /obj/item/mod/module/dna_lock/on_use()
@@ -562,9 +587,10 @@
 
 /obj/item/mod/module/dna_lock/emp_act(severity)
 	. = ..()
-	if(mod.emp_proof)
-		return
+	if(. & EMP_PROTECT_SELF)
+		return .
 	on_emp(src, severity)
+	return .
 
 /obj/item/mod/module/dna_lock/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
@@ -580,8 +606,6 @@
 	return FALSE
 
 /obj/item/mod/module/dna_lock/proc/on_emp(datum/source, severity)
-	SIGNAL_HANDLER
-
 	dna = null
 
 /obj/item/mod/module/dna_lock/proc/on_emag(datum/source, mob/user, obj/item/card/emag/emag_card)
@@ -603,7 +627,7 @@
 		atom_say("ОШИБКА: ДНК пользователя не совпадает с ДНК владельца.")
 		return MOD_CANCEL_REMOVAL
 
-// MARK: EMP-proof DNA
+// MARK: EMP-proof DNA lock
 /obj/item/mod/module/dna_lock/emp_shield
 	name = "MOD DN-MP shield lock"
 	desc = "Модуль для МЭК, интегрированный в систему герметизации и электронику костюма. \
@@ -614,7 +638,7 @@
 	use_energy_cost = DEFAULT_CHARGE_DRAIN * 5
 
 /obj/item/mod/module/dna_lock/emp_shield/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль ДНК-блокировки и защиты от ЭМИ",
 		GENITIVE = "модуля ДНК-блокировки и защиты от ЭМИ",
 		DATIVE = "модулю ДНК-блокировки и защиты от ЭМИ",
@@ -625,11 +649,11 @@
 
 /obj/item/mod/module/dna_lock/emp_shield/on_install()
 	. = ..()
-	mod.emp_proof = TRUE
+	mod.AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/item/mod/module/dna_lock/emp_shield/on_uninstall(deleting = FALSE)
 	. = ..()
-	mod.emp_proof = FALSE
+	mod.RemoveElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 // MARK: Plasma stabilizer
 /// Plasma Stabilizer - Prevents plasmamen from igniting in the suit
@@ -645,7 +669,7 @@
 	required_slots = list(ITEM_SLOT_HEAD)
 
 /obj/item/mod/module/plasma_stabilizer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль стабилизации плазмы",
 		GENITIVE = "модуля стабилизации плазмы",
 		DATIVE = "модулю стабилизации плазмы",
@@ -682,7 +706,7 @@
 	. += span_notice("Данный модуль будет бесполезен там, где есть только один этаж.")
 
 /obj/item/mod/module/jump_jet/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль ионных двигателей",
 		GENITIVE = "модуля ионных двигателей",
 		DATIVE = "модулю ионных двигателей",
@@ -734,7 +758,7 @@
 	var/former_visor_mask_flags = NONE
 
 /obj/item/mod/module/mouthhole/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль пищеприёмника",
 		GENITIVE = "модуля пищеприёмника",
 		DATIVE = "модулю пищеприёмника",
@@ -799,7 +823,7 @@
 	. += span_notice("Данный модуль будет бесполезен там, где есть только один этаж.")
 
 /obj/item/mod/module/longfall/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль амортизации",
 		GENITIVE = "модуля амортизации",
 		DATIVE = "модулю амортизации",
@@ -848,7 +872,7 @@
 	var/power_per_step = DEFAULT_CHARGE_DRAIN * 0.3
 
 /obj/item/mod/module/joint_torsion/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль кинетической зарядки",
 		GENITIVE = "модуля кинетической зарядки",
 		DATIVE = "модулю кинетической зарядки",
@@ -901,7 +925,7 @@
 	incompatible_modules = list(/obj/item/mod/module/shock_absorber)
 
 /obj/item/mod/module/shock_absorber/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль шокопоглощения",
 		GENITIVE = "модуля шокопоглощения",
 		DATIVE = "модулю шокопоглощения",
@@ -934,7 +958,7 @@
 	required_slots = list(ITEM_SLOT_HEAD)
 
 /obj/item/mod/module/hearing_protection/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль акустической защиты",
 		GENITIVE = "модуля акустической защиты",
 		DATIVE = "модулю акустической защиты",
@@ -975,7 +999,7 @@
 	var/former_visor_flags
 
 /obj/item/mod/module/hat_stabilizer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль стабилизатора шляп",
 		GENITIVE = "модуля стабилизатора шляп",
 		DATIVE = "модулю стабилизатора шляп",
@@ -1010,7 +1034,7 @@
 	removable = FALSE
 
 /obj/item/mod/module/hat_stabilizer/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль стабилизатора шляп Синдиката",
 		GENITIVE = "модуля стабилизатора шляп Синдиката",
 		DATIVE = "модулю стабилизатора шляп Синдиката",
@@ -1033,7 +1057,7 @@
 	var/activation_step_time_booster = 2
 
 /obj/item/mod/module/activation_upgrade/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль улучшенных актуаторов",
 		GENITIVE = "модуля улучшенных актуаторов",
 		DATIVE = "модулю улучшенных актуаторов",
@@ -1059,7 +1083,7 @@
 	removable = FALSE
 
 /obj/item/mod/module/activation_upgrade/advanced/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль продвинутых актуаторов",
 		GENITIVE = "модуля продвинутых актуаторов",
 		DATIVE = "модулю продвинутых актуаторов",
@@ -1076,7 +1100,7 @@
 	activation_step_time_booster = 4
 
 /obj/item/mod/module/activation_upgrade/elite/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль элитных актуаторов",
 		GENITIVE = "модуля элитных актуаторов",
 		DATIVE = "модулю элитных актуаторов",
@@ -1099,7 +1123,7 @@
 	var/original_speed_cached
 
 /obj/item/mod/module/deployed_upgrade/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль улучшенных сервоприводов",
 		GENITIVE = "модуля  улучшенных сервоприводов",
 		DATIVE = "модулю  улучшенных сервоприводов",

@@ -14,10 +14,12 @@
 	if(wear_mask)
 		skipface |= wear_mask.flags_inv & HIDENAME
 
+	var/temp_name = "[HAS_TRAIT(src, TRAIT_I_WANT_BRAINS)? "воняющий труп ": ""][..()]"
+
 	if(skipjumpsuit && (skipface || HAS_TRAIT(src, TRAIT_NO_SPECIES_EXAMINE))) //either obscured or on the nospecies list
-		return ..() //omit the species when examining
+		return temp_name //omit the species when examining
 	else
-		return "[..()],<b><font color='[examine_color]'> [GET_RU_SPECIES_NAME(displayed_species)]</font></b>"
+		return "[temp_name],<b><font color='[examine_color]'> [GET_RU_SPECIES_NAME(displayed_species)]</font></b>"
 
 /mob/living/carbon/human/examine(mob/user)
 	var/skipgloves = 0
@@ -49,7 +51,7 @@
 		skipeyes |= wear_mask.flags_inv & HIDEGLASSES
 		skipears |= wear_mask.flags_inv & HIDEHEADSETS
 
-	var/msg = ""
+	var/list/msg = list()
 
 	//uniform
 	if(w_uniform && !skipjumpsuit && !(w_uniform.item_flags & ABSTRACT))
@@ -178,17 +180,15 @@
 	if(wear_id)
 		msg += "[GEND_HE_SHE_CAP(src)] нос[PLUR_IT_YAT(src)] [icon2html(wear_id, user)] <b>[wear_id.declent_ru(ACCUSATIVE)]</b> на креплении ID-карты.\n"
 
+	var/rolled_down = FALSE
+	if(w_uniform && istype(w_uniform, /obj/item/clothing/under))
+		var/obj/item/clothing/under/jumpsuit = w_uniform
+		rolled_down = jumpsuit.rolled_down
+
 	var/list/strength_list = list()
 	SEND_SIGNAL(src, COMSIG_GET_STRENGTH, strength_list)
 	var/datum/strength_level/strength_level = !length(strength_list) ? STRENGTH_LEVEL_DEFAULT : strength_list[1]
-
-	// Check if the clothes hide the uniform
-	var/hides_uniform = FALSE
-	if(wear_suit && (wear_suit.flags_inv & HIDEJUMPSUIT))
-		hides_uniform = TRUE
-
-	// Show strength if clothing does not hide the uniform
-	if(!hides_uniform && strength_level != STRENGTH_LEVEL_DEFAULT)
+	if((rolled_down || !w_uniform || (w_uniform.item_flags & ABSTRACT)) && (!wear_suit || (wear_suit.item_flags & ABSTRACT)) && strength_level != STRENGTH_LEVEL_DEFAULT)
 		msg += span_notice("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] [strength_level.strength_examine][GEND_YM_OI_YM_YMI(src)].\n")
 
 	//Status effects
@@ -214,7 +214,7 @@
 							if(G.can_reenter_corpse == 0)
 								foundghost = FALSE
 							break
-				if(!foundghost)
+				if(!foundghost && !HAS_TRAIT(src, TRAIT_MIND_TEMPORARILY_GONE))
 					msg += span_deadsay(" [GEND_HIS_HER_CAP(src)] душа покинула тело")
 		msg += span_deadsay("...\n")
 
@@ -243,7 +243,7 @@
 				if(bodypart.is_robotic())
 					msg += span_warning("<b>Технический люк на [GLOB.body_zone[limb_zone][PREPOSITIONAL]] открыт.</b>\n")
 				else
-					msg += span_warning("<b>У н[GEND_HIS_HER(src)] открытый разрез на [GLOB.body_zone[limb_zone][PREPOSITIONAL]].</b>\n")
+					msg += span_warning("<b>У н[GEND_HIS_HER(src)] [bodypart.open != ORGAN_ORGANIC_VIOLENT_OPEN? "открытый разрез" : "жестокое рассечёние"] на [GLOB.body_zone[limb_zone][PREPOSITIONAL]].</b>\n")
 
 			for(var/obj/item/embed in bodypart.embedded_objects)
 				msg += span_warning("<b>В [GEND_HIS_HER(src)] [GLOB.body_zone[limb_zone][PREPOSITIONAL]] застрял [icon2html(embed, user)] [embed.declent_ru(NOMINATIVE)]!</b>\n")
@@ -300,16 +300,16 @@
 	if(fire_stacks < 0)
 		msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] немного мокр[GEND_YM_OI_YM_YMI(src)].\n")
 
-	switch(wetlevel)
-		if(1)
+	switch(round(get_wet_stacks()))
+		if(1 to 4)
 			msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] слегка влажн[GEND_YM_OI_YM_YMI(src)].\n")
-		if(2)
+		if(5 to 8)
 			msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] чуть мокр[GEND_YM_OI_YM_YMI(src)].\n")
-		if(3)
+		if(9 to 12)
 			msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] мокр[GEND_YM_OI_YM_YMI(src)].\n")
-		if(4)
+		if(13 to 16)
 			msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] очень мокр[GEND_YM_OI_YM_YMI(src)].\n")
-		if(5)
+		if(17 to INFINITY)
 			msg += span_warning("[GEND_HE_SHE_CAP(src)] выгляд[PLUR_IT_YAT(src)] полностью промокш[GEND_IM_EI_IM_IMI(src)].\n")
 
 	if(nutrition < NUTRITION_LEVEL_HYPOGLYCEMIA)
@@ -326,6 +326,9 @@
 	if(dna.species.can_be_pale && blood_volume < BLOOD_VOLUME_PALE && ((get_covered_bodyparts() & FULL_BODY) != FULL_BODY))
 		msg += span_warning("У н[GEND_HIS_HER(src)] бледная кожа.\n")
 
+	if(HAS_TRAIT(src, TRAIT_PLAGUE_ZOMBIE)) //to tell plague zombies easier through clothing
+		msg += "[GEND_HE_SHE_CAP(src)] пахн[PLUR_ET_UT(src)] гнилью и смертью!\n"
+
 	var/datum/antagonist/vampire/vampire_datum = mind?.has_antag_datum(/datum/antagonist/vampire)
 	if(istype(vampire_datum) && vampire_datum.draining)
 		msg += span_warning("<b>[GEND_HE_SHE_CAP(src)] впил[GEND_SYA_AS_OS_IS(src)] своими клыками в шею [vampire_datum.draining].\n</b>")
@@ -335,30 +338,78 @@
 			continue
 		if(bodypart.tourniquet.applied_bodypart != bodypart)
 			continue
-		msg += span_warning("<a href='byond://?src=[UID()];tourniquet_object=[bodypart.tourniquet.UID()];limb=[bodypart.UID()]' class='warning'>[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru(NOMINATIVE)] пережат[GEND_A_O_Y(src)] [icon2html(bodypart.tourniquet, src)] [bodypart.tourniquet.declent_ru(INSTRUMENTAL)]!</a>\n")
+		msg += span_warning("<a href='byond://?src=[UID()];tourniquet_object=[bodypart.tourniquet.UID()];limb=[bodypart.UID()]' class='warning'>[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru_base(NOMINATIVE)] пережат[GEND_A_O_Y(src)] [icon2html(bodypart.tourniquet, src)] [bodypart.tourniquet.declent_ru(INSTRUMENTAL)]!</a>\n")
 
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		if(!bodypart.has_fracture() || bodypart.fracture != FRACTURE_TYPE_OPEN)
 			continue
-		msg += span_warning("<a href='byond://?src=[UID()];open_fracture_limb=[bodypart.UID()]' class='warning'>Из [GEND_HIS_HER(src)] [bodypart.declent_ru(GENITIVE)] торчит кость!</a>\n")
+		msg += span_warning("<a href='byond://?src=[UID()];open_fracture_limb=[bodypart.UID()]' class='warning'>Из [GEND_HIS_HER(src)] [bodypart.declent_ru_base(GENITIVE)] торчит кость!</a>\n")
 
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		if(!bodypart.bleeding_amount)
 			if(bodypart.bleedsuppress)
-				msg += span_warning("У н[GEND_HIS_HER(src)] [bodypart.declent_ru(NOMINATIVE)] перевязан[GEND_A_O_Y(src)] чем-то.\n")
+				msg += span_warning("У н[GEND_HIS_HER(src)] [bodypart.declent_ru_base(NOMINATIVE)] перевязан[GEND_A_O_Y(src)] чем-то.\n")
 			continue
 
 		var/suppressed = bodypart.bleeding_amount <= bodypart.bleedsuppress
 		if(suppressed)
-			msg += span_warning("[capitalize(GEND_HIS_HER(src))] [bodypart.declent_ru(NOMINATIVE)] перевязан[GEND_A_O_Y(bodypart)] чем-то окровавленным.\n")
+			msg += span_warning("[capitalize(GEND_HIS_HER(src))] [bodypart.declent_ru_base(NOMINATIVE)] перевязан[GEND_A_O_Y(bodypart)] чем-то окровавленным.\n")
 		else if(bodypart.has_arterial_bleeding())
-			msg += span_warning(span_bold("Из [GEND_HIS_HER(src)] [bodypart.declent_ru(GENITIVE)] хлещет кровь!\n"))
+			msg += span_warning(span_bold("Из [GEND_HIS_HER(src)] [bodypart.declent_ru_base(GENITIVE)] хлещет кровь!\n"))
 		else if(bodypart.has_heavy_bleeding())
-			msg += span_warning(span_bold("[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru(NOMINATIVE)] обильно кровоточ[PLUR_IT_AT(bodypart)]!\n"))
+			msg += span_warning(span_bold("[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru_base(NOMINATIVE)] обильно кровоточ[PLUR_IT_AT(bodypart)]!\n"))
 		else
-			msg += span_warning(span_bold("[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru(NOMINATIVE)] кровоточ[PLUR_IT_AT(bodypart)]!\n"))
+			msg += span_warning(span_bold("[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru_base(NOMINATIVE)] кровоточ[PLUR_IT_AT(bodypart)]!\n"))
 
-	if(reagents.has_reagent("teslium"))
+	// Heal skill: 5 - fractures, 6 - blood and internal bleeding, 7 - damages
+	if(in_range(user, src))
+		GET_SKILL_LEVEL(user, /datum/skill/medical/heal, examine_heal_skill_level)
+		if(examine_heal_skill_level >= SKILL_LEVEL_PROFESSIONAL)
+			for(var/obj/item/organ/external/bodypart as anything in bodyparts)
+				if(!bodypart.has_fracture())
+					continue
+				if(bodypart.fracture == FRACTURE_TYPE_CRACK)
+					msg += span_warning(span_bold("У н[GEND_HIS_HER(src)] трещина в [bodypart.declent_ru_base(PREPOSITIONAL)].\n"))
+				else
+					msg += span_warning(span_bold("У н[GEND_HIS_HER(src)] сломан[GEND_A_O_Y(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)].\n"))
+
+			if(examine_heal_skill_level >= SKILL_LEVEL_EXPERT)
+				if(!HAS_TRAIT(src, TRAIT_NO_BLOOD))
+					var/heal_blood_percent = round((blood_volume / BLOOD_VOLUME_NORMAL) * 100)
+					var/heal_blood_text = "Уровень крови: [heal_blood_percent]%"
+					if(blood_volume <= BLOOD_VOLUME_OKAY)
+						heal_blood_text = span_danger("Уровень крови: [heal_blood_percent]% (критический)")
+					else if(blood_volume <= BLOOD_VOLUME_SAFE)
+						heal_blood_text = span_warning("Уровень крови: [heal_blood_percent]% (низкий)")
+					msg += "[heal_blood_text]\n"
+
+				var/list/internal_bleedings = list()
+				for(var/obj/item/organ/external/bodypart as anything in bodyparts)
+					if(bodypart.has_internal_bleeding())
+						internal_bleedings += "в [bodypart.declent_ru_base(PREPOSITIONAL)]"
+				if(length(internal_bleedings))
+					var/internal_bleeding_title = length(internal_bleedings) > 1 ? "Внутренние кровотечения" : "Внутреннее кровотечение"
+					var/internal_bleeding_list = internal_bleedings.Join(", ")
+					msg += span_warning(span_bold("[internal_bleeding_title]: [internal_bleeding_list].\n"))
+
+				if(examine_heal_skill_level >= SKILL_LEVEL_LEGEND)
+					msg += "Уровень повреждений: "
+					msg += "[span_color("удушье [getOxyLoss()]", "#0080ff")], "
+					msg += "[span_color("отравление [getToxLoss()]", "green")], "
+					msg += "[span_color("терм. [getFireLoss()]", "#FF8000")], "
+					msg += "[span_color("мех. [getBruteLoss()]", "red")].\n"
+
+	if(hasHUD(user, EXAMINE_HUD_MEDICAL) && !HAS_TRAIT(src, TRAIT_NO_BLOOD) && blood_volume < max_blood)
+		var/blood_volume_text
+		if(blood_volume >= BLOOD_VOLUME_PALE)
+			blood_volume_text = span_warning("Пониженный уровень крови.")
+		else if(blood_volume >= BLOOD_VOLUME_BAD)
+			blood_volume_text = span_warning("Низкий уровень крови.")
+		else
+			blood_volume_text = span_warning("Критический уровень крови!")
+		msg += "[blood_volume_text]\n"
+
+	if(reagents.has_reagent(/datum/reagent/teslium))
 		msg += span_warning("[GEND_HE_SHE_CAP(src)] излуча[PLUR_ET_YUT(src)] мягкое голубое свечение!\n")
 
 	if(!appears_dead)
@@ -375,7 +426,7 @@
 				if(!key)
 					msg += span_deadsay("[GEND_HE_SHE_CAP(src)] в полной кататонии. Должно быть, тяготы жизни в глубоком космосе оказались непосильны для н[GEND_HIS_HER(src)]. Шансы на восстановление ничтожны.\n")
 				else if(!client)
-					msg += span_deadsay("[GEND_HE_SHE_CAP(src)] внезапно заснул[GEND_A_O_I(src)]. [GEND_HE_SHE_CAP(src)] может скоро проснуться.\n")
+					msg += span_deadsay("[GEND_HE_SHE_CAP(src)] страдает от космического расстройства сна. [GEND_HE_SHE_CAP(src)] может скоро проснуться.\n")
 
 		if(HAS_TRAIT_FROM(src, TRAIT_AI_UNTRACKABLE, CHANGELING_TRAIT))
 			msg += span_italics("[GEND_HE_SHE_CAP(src)] двигает своё тело неестественно и откровенно нечеловеческим образом.\n")
@@ -387,7 +438,7 @@
 	if(istype(implant) && implant.activated)
 		msg += span_italics("Вы замечаете странный [implant.biological ? "нарост" : "блеск"] на [GEND_HIS_HER(src)] хвосте.\n")
 
-	if(get_gravity(src) < -NO_GRAVITY && !buckled)
+	if(has_gravity(src) < -NO_GRAVITY && !buckled)
 		msg += "[GEND_HE_SHE_CAP(src)] наход[PLUR_IT_YAT(src)]ся на потолке.\n"
 
 	if(user.no_gravity() && !buckled)
@@ -449,7 +500,6 @@
 					if(R.fields["id"] == E.fields["id"])
 						medical = R.fields["p_stat"]
 
-		msg += "[span_deptradio("Состояние:")] [span_notice(get_desc_for_medical_status(hud_list[STATUS_HUD].icon_state))]\n"
 		msg += "[span_deptradio("Психологический статус:")] <a href='byond://?src=[UID()];medical=1'>\[[medical]\]</a>\n"
 		msg += "[span_deptradio("Медицинские записи:")] <a href='byond://?src=[UID()];medrecord=`'>\[View\]</a> <a href='byond://?src=[UID()];medrecordadd=`'>\[Добавить комментарий\]</a>\n"
 
@@ -462,11 +512,8 @@
 			pose = addtext(pose,".") //Makes sure all emotes end with a period.
 		msg += "\n[p_they(TRUE)] [p_are()] [pose]"
 
-	. = list(msg)
-	SEND_SIGNAL(src, COMSIG_PARENT_EXAMINE, user, .)
-
-/mob/living/carbon/human/get_examine_time()
-	return 1 SECONDS
+	. = list(msg.Join(""))
+	SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE, user, .)
 
 /**
  * Shows any and all examine text related to any status effects the user has.
@@ -516,7 +563,19 @@
 
 		return (have_hud_exam & hud_exam)
 
-	else if(isrobot(M) || isAI(M)) //Stand-in/Stopgap to prevent pAIs from freely altering records, pending a more advanced Records system
+	else if(isrobot(M))
+		var/mob/living/silicon/robot/robot = M
+		var/is_hydro_hud_active = FALSE
+		for(var/datum/action/innate/action as anything in robot.module_actions)
+			if(!istype(action, /datum/action/innate/robot_sight_hydro))
+				continue
+
+			is_hydro_hud_active = action.active ? EXAMINE_HUD_BOTANY : FALSE
+			break
+
+		return hud_exam & is_hydro_hud_active || hud_exam & EXAMINE_HUD_SECURITY_READ || hud_exam & EXAMINE_HUD_SECURITY_WRITE || hud_exam & EXAMINE_HUD_MEDICAL
+
+	else if(isAI(M)) //Stand-in/Stopgap to prevent pAIs from freely altering records, pending a more advanced Records system
 		return hud_exam & EXAMINE_HUD_SECURITY_READ || hud_exam & EXAMINE_HUD_SECURITY_WRITE || hud_exam & EXAMINE_HUD_MEDICAL
 
 	else if(ispAI(M))

@@ -16,7 +16,7 @@
 	can_adjust = FALSE
 
 /obj/item/clothing/under/plasmaman/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "защитный костюм плазмолюда",
 		GENITIVE = "защитного костюма плазмолюда",
 		DATIVE = "защитному костюму плазмолюда",
@@ -27,7 +27,7 @@
 
 /obj/item/clothing/under/plasmaman/examine(mob/user)
 	. = ..()
-	. += span_notice("Встроенный огнетушитель имеет [extinguishes_left] заряд[DECL_CREDIT(extinguishes_left)].")
+	. += span_notice("Встроенный огнетушитель имеет [extinguishes_left] заряд[DECL_0_A_OV(extinguishes_left)].")
 
 /obj/item/clothing/under/plasmaman/proc/Extinguish(mob/living/carbon/human/H)
 	if(!istype(H))
@@ -72,7 +72,7 @@
 	icon = 'icons/obj/device.dmi'
 
 /obj/item/extinguisher_refill/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "картридж пополнения встроенного огнетушителя",
 		GENITIVE = "картриджа пополнения встроенного огнетушителя",
 		DATIVE = "картриджу пополнения встроенного огнетушителя",

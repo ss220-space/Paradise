@@ -93,7 +93,7 @@ Difficulty: Very Hard
 	var/obj/effect/abstract/beam = null
 
 /mob/living/simple_animal/hostile/megafauna/ancient_robot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Ветус Спекулятор",
 		GENITIVE = "Ветус Спекулятора",
 		DATIVE = "Ветус Спекулятору",
@@ -176,18 +176,18 @@ Difficulty: Very Hard
 		return
 
 	armour_penetration = 66
-	TL.armour_penetration = 66
-	TR.armour_penetration = 66
-	BL.armour_penetration = 66
-	BR.armour_penetration = 66
+	TL?.armour_penetration = 66
+	TR?.armour_penetration = 66
+	BL?.armour_penetration = 66
+	BR?.armour_penetration = 66
 
 /mob/living/simple_animal/hostile/megafauna/ancient_robot/unrage()
 	. = ..()
 	armour_penetration = 50
-	TL.armour_penetration = 50
-	TR.armour_penetration = 50
-	BL.armour_penetration = 50
-	BR.armour_penetration = 50
+	TL?.armour_penetration = 50
+	TR?.armour_penetration = 50
+	BL?.armour_penetration = 50
+	BR?.armour_penetration = 50
 
 /mob/living/simple_animal/hostile/megafauna/ancient_robot/OpenFire()
 	if(charging)
@@ -321,7 +321,7 @@ Difficulty: Very Hard
 	if(!body_shield_enabled)
 		return ..()
 	do_sparks(2, TRUE, src)
-	visible_message(span_danger("Щит [declent_ru(ACCUSATIVE)] отражает [P.declent_ru(ACCUSATIVE)] с искрами!"), span_userdanger("Вы отражаете снаряд!"), projectile_message = TRUE)
+	visible_message(span_danger("Щит [declent_ru(ACCUSATIVE)] отражает [P.declent_ru(ACCUSATIVE)] с искрами!"), span_userdanger("Вы отражаете снаряд!"))
 	if(P.damage)
 		disable_shield()
 
@@ -400,7 +400,7 @@ Difficulty: Very Hard
 				var/turf/S = get_turf(src)
 				if(!S || !T)
 					return
-				var/obj/projectile/energy/shock_revolver/ancient/O = new /obj/projectile/energy/shock_revolver/ancient(S)
+				var/obj/projectile/energy/tesla/ancient/O = new /obj/projectile/energy/tesla/ancient(S)
 				O.current = S
 				O.firer = src
 				O.yo = T.y - S.y
@@ -644,7 +644,7 @@ Difficulty: Very Hard
 	var/who_am_i = null
 
 /mob/living/simple_animal/hostile/ancient_robot_leg/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "опора",
 		GENITIVE = "опоры",
 		DATIVE = "опоре",
@@ -786,7 +786,7 @@ Difficulty: Very Hard
 	duration = 20
 
 /obj/effect/temp_visual/rock/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "парящий камень",
 		GENITIVE = "парящего камня",
 		DATIVE = "парящему камню",

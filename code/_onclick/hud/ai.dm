@@ -1,5 +1,6 @@
 /atom/movable/screen/ai
 	icon = 'icons/mob/screen_ai.dmi'
+	mouse_over_pointer = MOUSE_HAND_POINTER
 
 /atom/movable/screen/ai/aicore
 	name = "Ядро ИИ"
@@ -27,9 +28,7 @@
 /atom/movable/screen/ai/camera_track/Click()
 	if(isAI(usr))
 		var/mob/living/silicon/ai/AI = usr
-		var/target_name = tgui_input_list(AI, "Выберите цель для отслеживания", "Объекты слежения", AI.trackable_mobs())
-		if(target_name)
-			AI.ai_camera_track(target_name)
+		AI.ai_camera_track()
 
 /atom/movable/screen/ai/camera_light
 	name = "Переключить освещение камеры"

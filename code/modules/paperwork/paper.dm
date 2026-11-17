@@ -19,7 +19,6 @@
 	body_parts_covered = HEAD
 	resistance_flags = FLAMMABLE
 	max_integrity = 50
-	blocks_emissive = FALSE
 	attack_verb = list("стукнул")
 	permeability_coefficient = 0.01
 	dog_fashion = /datum/dog_fashion/head
@@ -54,7 +53,7 @@
 	var/time = "00:00"
 
 /obj/item/paper/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "бумага",
 		GENITIVE = "бумаги",
 		DATIVE = "бумаге",
@@ -347,6 +346,13 @@
 	add_hiddenprint(user) // No more forging nasty documents as someone else, you jerks
 	if(!is_pen(item_write) && !iscrayon(item_write))
 		return
+
+	if(is_pen(item_write)) // Can't use TRAIT_TRANSFORM_ACTIVE cause you can click multipen or fountain pen
+		var/obj/item/pen/writing_pen = item_write
+		if(!writing_pen.can_write)
+			balloon_alert(user, "защёлкнуто!")
+			return
+
 	if(loc != user && !Adjacent(user, recurse = 2) && !loc.Adjacent(user))
 		return // If paper is not in usr, then it must be near them
 
@@ -368,7 +374,7 @@
 
 /obj/item/paper/Topic(href, href_list)
 	..()
-	if(!usr || usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(!usr || usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(href_list["auto_write"])
@@ -869,7 +875,7 @@
 		GLOB.major_announcement.announce(
 			message = "[target.real_name] настоящим приказом был понижен до Гражданского. Немедленно обработайте этот запрос. Невыполнение этих распоряжений является основанием для расторжения контракта.",
 			new_title = ANNOUNCE_CCDEMOTE_RU,
-			new_sound = 'sound/AI/commandreport.ogg'
+			new_sound = SSstation.announcer.get_rand_report_sound(),
 		)
 		for(var/datum/data/record/R in sortRecord(GLOB.data_core.security))
 			if(R.fields["name"] == target.real_name)
@@ -881,7 +887,7 @@
 		GLOB.major_announcement.announce(
 			message = "[target.real_name] настоящим приказом был понижен до Гражданского. Немедленно обработайте этот запрос. Невыполнение этих распоряжений является основанием для расторжения контракта.",
 			new_title = ANNOUNCE_CCDEMOTE_RU,
-			new_sound = 'sound/AI/commandreport.ogg'
+			new_sound = SSstation.announcer.get_rand_report_sound(),
 		)
 		for(var/datum/data/record/R in sortRecord(GLOB.data_core.security))
 			if(R.fields["name"] == target.real_name)
@@ -941,6 +947,7 @@
 	var/from // = "Научная станция Nanotrasen &#34;Cyberiad&#34;"
 	var/notice = "Перед заполнением прочтите от начала до конца | Во всех PDA имеется ручка"
 	var/access = null //form visible only with appropriate access
+	var/syndicate = FALSE
 	paper_width = 600 //Width of the window that opens
 	paper_height = 700 //Height of the window that opens
 	var/is_header_needed = TRUE
@@ -964,6 +971,7 @@
 	altername = "Приказ"
 	category = "Главы станции"
 	info = "<font face=\"Verdana\" color=black>Я, <span class=\"paper_field\"></span>, в должности <span class=\"paper_field\"></span>, приказываю:<br><br><span class=\"paper_field\"></span><hr><br><center><font size=\"4\"><b>Подписи и штампы</b></font></center><br><br>Подпись инициатора: <span class=\"paper_field\"></span><br>Время подписания приказа: <span class=\"paper_field\"></span><br>Дата подписания приказа: <span class=\"paper_field\"></span><br><hr><font size = \"1\">*Данный документ подлежит ксерокопированию, для сохранения в архиве должностного лица.</font></font>"
+
 /obj/item/paper/form/NT_COM_ST
 	name = "Форма NT-COM-ST"
 	id = "NT-COM-ST"
@@ -1466,6 +1474,7 @@
 	access = ACCESS_SYNDICATE_COMMAND
 	confidential = TRUE
 	category = null
+	syndicate = TRUE
 	var/const/footer_to_taipan =   "<i><font face=\"Verdana\" color=black size = \"1\">\
 									<hr>\
 									*Несоблюдение и/или нарушение указаний, содержащихся в данном письме, карается смертью.\
@@ -1604,3 +1613,15 @@
 
 /obj/item/paper/pamphletdeathsquad/update_icon_state()
 	return
+
+/obj/item/paper/mortar
+	name = "Инструкция по сборке снаряда для мортиры"
+	info = "<b>Инструкция по сборке снаряда для мортиры</b></br>\
+	1) Для начала соберите боевую часть. Для этого нужно вставить минимум один(максимум 2) бикер, с нужными вам реагентами.</br>\
+	Помните: у снаряда есть ограничения по вместимости бикеров(50 с камерой и 100 без)</br>\
+	2) После того, как вставите нужные бикеры, закрутите крышку отверткой.</br> \
+	Внимание: Не рекомендуется пытаться раскрутить крышку после сборки. Это приведет к преждевременному смешению содержимого.</br> \
+	3) Затем необходимо вставить собраную боевую часть в корпус снаряда.</br> \
+	4) Затем вставьте в корпус бикер с топливом(минимум 60 юнитов). Наши снаряды используют водород в качестве оного</br> \
+	5) После этого можно завершить сборку снаряда, закрутив крышку отверткой \
+	"

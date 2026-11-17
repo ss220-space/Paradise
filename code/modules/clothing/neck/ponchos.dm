@@ -34,14 +34,6 @@
 	flip(user)
 	return CLICK_ACTION_SUCCESS
 
-/obj/item/clothing/neck/poncho/verb/flip_poncho()
-	set name = "Перекинуть пончо"
-	set category = VERB_CATEGORY_OBJECT
-	set desc = "Flip poncho behind your back"
-	set src in usr
-
-	flip(usr)
-
 /obj/item/clothing/neck/poncho/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(flipped)
@@ -59,7 +51,7 @@
 /obj/item/clothing/neck/poncho/proc/flip(mob/living/carbon/human/user)
 	if(!ishuman(user))
 		return
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		to_chat(user, span_warning("You can't do that right now!"))
 		return
 	if(user.neck != src)

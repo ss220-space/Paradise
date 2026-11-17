@@ -123,7 +123,7 @@
 			icon_flick()
 			var/obj/machinery/camera/C = target
 			if(prob(20))
-				C.emp_act(1)
+				C.emp_act(EMP_HEAVY)
 				visible_message(span_notice("You hit the lens of [C] with [src], temporarily disabling the camera!"))
 
 				log_admin("[key_name(user)] EMPd a camera with a signmaker")
@@ -173,7 +173,7 @@
 	var/obj/item/signmaker/projector = null
 
 /obj/structure/holosoap/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "голографическое мыло",
 		GENITIVE = "голографического мыла",
 		DATIVE = "голографическому мылу",

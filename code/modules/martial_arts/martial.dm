@@ -76,6 +76,15 @@
 /datum/martial_art/proc/can_use(mob/living/carbon/human/human)
 	return !HAS_TRAIT(human, TRAIT_PACIFISM) && !HAS_TRAIT(human, TRAIT_MARTIAL_ARTS_SUPPRESSED)
 
+/// Whether this style can use the rapid attack speed from Polar Star gloves and clockwork FASTPUNCH gauntlets.
+/datum/martial_art/proc/can_use_rapid_gloves()
+	return FALSE
+
+/// Whether the mob can use the rapid attack speed from Polar Star gloves and clockwork FASTPUNCH gauntlets.
+/mob/living/proc/can_use_rapid_gloves()
+	var/datum/martial_art/martial_art = mind?.martial_art
+	return !martial_art || martial_art.can_use_rapid_gloves()
+
 /datum/martial_art/proc/act(step, mob/living/carbon/human/user, mob/living/carbon/human/target, could_start_new_combo = TRUE)
 	if(!can_use(user))
 		return MARTIAL_ARTS_CANNOT_USE
@@ -111,16 +120,16 @@
 /datum/martial_art/proc/check_combos(step, mob/living/carbon/human/user, mob/living/carbon/human/target, could_start_new_combo = TRUE)
 	. = FALSE
 	for(var/thing in current_combos)
-		var/datum/martial_combo/MC = thing
-		if(!MC.check_combo(step, target))
-			current_combos -= MC	// It failed so remove it
+		var/datum/martial_combo/combo = thing
+		if(!combo.check_combo(step, target))
+			current_combos -= combo
 		else
-			switch(MC.progress_combo(user, target, src))
+			switch(combo.progress_combo(user, target, src))
 				if(MARTIAL_COMBO_FAIL)
-					current_combos -= MC
+					current_combos -= combo
 				if(MARTIAL_COMBO_DONE_NO_CLEAR)
 					. = TRUE
-					current_combos -= MC
+					current_combos -= combo
 				if(MARTIAL_COMBO_DONE)
 					reset_combos()
 					return TRUE
@@ -139,8 +148,8 @@
 
 /datum/martial_art/proc/basic_hit(mob/living/carbon/human/A, mob/living/carbon/human/D)
 
-	var/damage = rand(A.dna.species.punchdamagelow + A.physiology.punch_damage_low, A.dna.species.punchdamagehigh + A.physiology.punch_damage_high)
-	var/datum/unarmed_attack/attack = A.dna.species.unarmed
+	var/damage = rand((A.dna.species.punchdamagelow + A.physiology.punch_damage_low) * A.physiology.punch_damage_low_mod, (A.dna.species.punchdamagehigh + A.physiology.punch_damage_high) * A.physiology.punch_damage_high_mod)
+	var/datum/unarmed_attack/attack = A.get_unarmed_attack()
 
 	var/atk_verb = "[pick(attack.attack_verb)]"
 	if(D.body_position == LYING_DOWN)
@@ -173,13 +182,13 @@
 		D.visible_message(span_danger("[A] has weakened [D]!!"), \
 								span_userdanger("[A] has weakened [D]!"))
 		D.apply_effect(4 SECONDS, KNOCKDOWN, armor_block)
-		D.forcesay(GLOB.hit_appends)
+		D.force_say(GLOB.hit_appends)
 	else if(D.body_position == LYING_DOWN)
-		D.forcesay(GLOB.hit_appends)
+		D.force_say(GLOB.hit_appends)
 	return TRUE
 
 /datum/martial_art/proc/attack_reaction(mob/living/carbon/human/defender, mob/living/carbon/human/attacker, obj/item/I, visible_message, self_message)
-	if(can_use(defender) && defender.in_throw_mode && !defender.incapacitated(IGNORE_GRAB))
+	if(can_use(defender) && defender.in_throw_mode && !INCAPACITATED_IGNORING(defender, INCAPABLE_GRAB))
 		if(prob(block_chance))
 			if(visible_message || self_message)
 				defender.visible_message(visible_message, self_message)
@@ -221,12 +230,7 @@
 		if(isbaton(human.get_item_by_slot(ITEM_SLOT_HAND_RIGHT)))
 			human.drop_r_hand()
 
-	if(has_explaination_verb)
-		add_verb(human, /mob/living/carbon/human/proc/martial_arts_help)
-
-	if(has_dirslash)
-		add_verb(human, /mob/living/carbon/human/proc/dirslash_enabling)
-		human.dirslash_enabled = TRUE
+	add_martial_art_verbs(human)
 
 	human.mind.known_martial_arts.Add(src)
 	human.mind.martial_art = get_highest_weight(human)
@@ -247,14 +251,28 @@
 	human.mind.martial_art = get_highest_weight(human)
 	remove_martial_art_verbs(human)
 	REMOVE_TRAIT(human, TRAIT_STRONG_MUSCLES, UNIQUE_TRAIT_SOURCE(src))
+	if(human.mind.martial_art)
+		human.mind.martial_art.add_martial_art_verbs(human)
 	human.update_body(TRUE)
 	return TRUE
 
 /datum/martial_art/proc/remove_martial_art_verbs(mob/living/carbon/human/old_human)
-	remove_verb(old_human, /mob/living/carbon/human/proc/martial_arts_help)
-	remove_verb(old_human, /mob/living/carbon/human/proc/dirslash_enabling)
-	old_human.dirslash_enabled = initial(old_human.dirslash_enabled)
+	UNASSIGN_GAME_VERB(old_human, /mob/living/carbon/human, martial_arts_help)
+	UNASSIGN_GAME_VERB(old_human, /mob/living/carbon/human, dirslash_enabling)
+	if(istype(old_human))
+		old_human.dirslash_enabled = initial(old_human.dirslash_enabled)
 	return TRUE
+
+/datum/martial_art/proc/add_martial_art_verbs(mob/living/carbon/human/human)
+	if(!ishuman(human))
+		return
+
+	if(has_explaination_verb)
+		ASSIGN_GAME_VERB(human, /mob/living/carbon/human, martial_arts_help)
+
+	if(has_dirslash)
+		ASSIGN_GAME_VERB(human, /mob/living/carbon/human, dirslash_enabling)
+		human.dirslash_enabled = TRUE
 
 ///	Returns the martial art with the highest weight from all the ones someone knows.
 /datum/martial_art/proc/get_highest_weight(mob/living/carbon/human/human)
@@ -264,20 +282,15 @@
 			highest_weight = MA
 	return highest_weight
 
-/mob/living/carbon/human/proc/martial_arts_help()
-	set name = "Информацию о БИ"
-	set desc = "Gives information about the martial arts you know."
-	set category = VERB_CATEGORY_MARTIALARTS
+GAME_VERB_PROC_DESC(/mob/living/carbon/human, martial_arts_help, "Информацию о БИ", "Gives information about the martial arts you know.", VERB_CATEGORY_MARTIALARTS)
 	var/mob/living/carbon/human/human = usr
 	if(!istype(human))
 		to_chat(usr, span_warning("You shouldn't have access to this verb. Report this as a bug to the github please."))
 		return
 	human.mind.martial_art.give_explaination(human)
 
-/mob/living/carbon/human/proc/dirslash_enabling()
-	set name = "Атака по направлению"
-	set desc = "If direction slash is enabled, you can attack mobs, by clicking behind their backs"
-	set category = VERB_CATEGORY_MARTIALARTS
+GAME_VERB_PROC_DESC(/mob/living/carbon/human, dirslash_enabling, "Атака по направлению", "If direction slash is enabled, you can attack mobs, by clicking behind their backs", VERB_CATEGORY_MARTIALARTS)
+
 	dirslash_enabled = !dirslash_enabled
 	to_chat(src, span_notice("Directrion slash is [dirslash_enabled? "enabled" : "disabled"] now."))
 
@@ -473,7 +486,7 @@
 	item_state = "cqcmanual"
 
 /obj/item/CQC_manual/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "старое руководство",
 		GENITIVE = "старого руководства",
 		DATIVE = "старому руководству",
@@ -515,7 +528,7 @@
 	item_state = "syringe_0"
 
 /obj/item/CQC_manual/chef/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "имплант улучшения CQC",
 		GENITIVE = "импланта улучшения CQC",
 		DATIVE = "импланту улучшения CQC",
@@ -571,7 +584,7 @@
 	item_state = "mr_cheng_manual"
 
 /obj/item/mr_chang_technique/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "журнал \"Техника Агрессивного Маркетинга\"",
 		GENITIVE = "журнала \"Техника Агрессивного Маркетинга\"",
 		DATIVE = "журналу \"Техника Агрессивного Маркетинга\"",
@@ -601,7 +614,7 @@
 	item_state = "throwingknives"
 
 /obj/item/throwing_manual/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мануал \"Курс Техники метания ножей молодого Десантника\"",
 		GENITIVE = "мануала \"Курс Техники метания ножей молодого Десантника\"",
 		DATIVE = "мануалу \"Курс Техники метания ножей молодого Десантника\"",
@@ -633,7 +646,9 @@
 	throwforce = 20
 	attack_verb = list("сокрушил", "ударил", "огрел")
 	icon_state = "bostaff0"
-	block_chance = 50
+
+/obj/item/twohanded/bostaff/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES)
 
 /obj/item/twohanded/bostaff/update_icon_state()
 	icon_state = "bostaff[HAS_TRAIT(src, TRAIT_WIELDED)]"
@@ -699,7 +714,7 @@
 /obj/item/twohanded/bostaff/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = ITEM_ATTACK)
 	if(HAS_TRAIT(src, TRAIT_WIELDED))
 		return ..()
-	return FALSE
+	return HIT_RESULT_FAILED
 
 /atom/movable/screen/combo
 	icon_state = ""
@@ -735,6 +750,50 @@
 	if(!streak)
 		return
 	icon_state = "combo"
+
+/obj/item/midichlorian_injector
+	name = "midichlorian injector"
+	desc = "Странный автоинъектор, наполненный странной светящейся жидкостью. Да прибудет с тобой сила."
+	icon = 'icons/obj/ninjaobjects.dmi'
+	icon_state = "injector"
+	var/used = FALSE
+
+/obj/item/midichlorian_injector/get_ru_names()
+	return alist(
+		NOMINATIVE = "инъектор мидихлориан",
+		GENITIVE = "инъектора мидихлориан",
+		DATIVE = "инъектору мидихлориан",
+		ACCUSATIVE = "инъектор мидихлориан",
+		INSTRUMENTAL = "инъектором мидихлориан",
+		PREPOSITIONAL = "инъекторе мидихлориан",
+	)
+
+/obj/item/midichlorian_injector/update_icon_state()
+	icon_state = used ? "injector-used" : "injector"
+
+/obj/item/midichlorian_injector/update_desc(updates = ALL)
+	. = ..()
+	desc = used ? "Пустой автоинъектор." : initial(desc)
+
+/obj/item/midichlorian_injector/attack_self(mob/living/carbon/human/user)
+	if(!istype(user))
+		return TRUE
+
+	if(used)
+		to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] больше ничего не осталось."))
+		return TRUE
+
+	user.visible_message(
+		span_warning("[user] вкалывает себе что-то [declent_ru(INSTRUMENTAL)]."),
+		span_warning("Вы вводите себе содержимое [declent_ru(GENITIVE)].")
+	)
+
+	var/datum/martial_art/force/force_art = new
+	force_art.teach(user)
+
+	used = TRUE
+	update_appearance(UPDATE_ICON_STATE|UPDATE_DESC)
+	return FALSE
 
 #undef HAS_COMBOS
 #undef COMBO_ALIVE_TIME

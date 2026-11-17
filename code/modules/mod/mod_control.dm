@@ -25,6 +25,9 @@
 	onmob_sheets = list(
 		ITEM_SLOT_BACK_STRING = 'icons/mob/clothing/modsuit/mod_clothing.dmi',
 	)
+	sprite_sheets = list(
+		SPECIES_GREY = 'icons/mob/clothing/modsuit/species/grey/mod_clothing.dmi',
+	)
 	max_heat_protection_temperature = SPACE_SUIT_MAX_TEMP_PROTECT
 	min_cold_protection_temperature = SPACE_SUIT_MIN_TEMP_PROTECT
 	siemens_coefficient = 0.5
@@ -74,8 +77,6 @@
 	var/mob/living/carbon/human/wearer
 	/// Internal storage in a modsuit.
 	var/obj/item/storage/backpack/modstorage/bag
-	/// Is it EMP proof?
-	var/emp_proof = FALSE
 	/// List of overlays the mod has. Needs to be cut onremoval / module deactivation
 	var/list/mod_overlays = list()
 	/// Is the jetpack on so we should make ion effects?
@@ -87,9 +88,8 @@
 	/// AI or pAI mob inhabiting the MOD.
 	var/mob/living/silicon/ai_assistant
 
-
 /obj/item/mod/control/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блок управления МЭК",
 		GENITIVE = "блока управления МЭК",
 		DATIVE = "блоку управления МЭК",
@@ -150,9 +150,10 @@
 		else
 			. += span_notice("Слот для ядра пуст.")
 
-/obj/item/mod/control/examine_more(mob/user)
-	. = ..()
-	. += "<i>[extended_desc]</i>"
+/obj/item/mod/control/add_deep_lore()
+	if(!extended_desc)
+		return
+	AddElement(/datum/element/examine_lore, lore = extended_desc)
 
 /obj/item/mod/control/process()
 	if(seconds_electrified > 0)
@@ -364,7 +365,7 @@
 
 /obj/item/mod/control/click_alt(mob/user)
 	. = ..()
-	if(!ishuman(user) || !Adjacent(user) || user.incapacitated(FALSE, TRUE) || !bag)
+	if(!ishuman(user) || !Adjacent(user) || user.incapacitated || !bag)
 		return
 	bag.forceMove(user)
 	bag.show_to(user)
@@ -404,11 +405,15 @@
 
 /obj/item/mod/control/emp_act(severity)
 	. = ..()
+	if(active && wearer)
+		to_chat(wearer, span_warning("Зафиксирован [severity > 1 ? "слабый" : "мощный"] всплеск ЭМИ!"))
+	if(. & EMP_PROTECT_SELF)
+		return .
+	for(var/obj/item/mod/module/module as anything in modules)
+		module.emp_act(severity)
 	if(!active || !wearer)
-		return
-	to_chat(wearer, span_warning("Зафиксирован [severity > 1 ? "слабый" : "мощный"] всплеск ЭМИ!"))
-	if(emp_proof)
-		return
+		return .
+
 	selected_module?.on_deactivation(display_message = TRUE)
 	wearer.apply_damage(10 / severity, BURN) //Test this with ion shotguns.
 	to_chat(wearer, span_danger("Костюм начинает резко нагреваться от ЭМИ, обжигая вас!"))
@@ -690,7 +695,11 @@
 
 /obj/item/mod/control/proc/update_speed()
 	var/total_slowdown = 0
-	total_slowdown += slowdown_deployed
+	var/skill_factor = 1
+	if(wearer)
+		CALCULATE_SKILL_MOD(wearer, SPACESUIT_SLOWDOWN_MOD, skill_modifier)
+		skill_factor = skill_modifier
+	total_slowdown += slowdown_deployed * skill_factor
 
 	var/list/module_slowdowns = list()
 	SEND_SIGNAL(src, COMSIG_MOD_UPDATE_SPEED, module_slowdowns)

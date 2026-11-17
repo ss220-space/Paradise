@@ -50,7 +50,7 @@
 	var/datum/action/innate/diona/steal_blood/steal_blood_action = new()
 
 /mob/living/simple_animal/diona/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "нимфа дионы",
 		GENITIVE = "нимфы дионы",
 		DATIVE = "нимфе дионы",
@@ -92,8 +92,8 @@
 	var/mob/living/simple_animal/diona/user = owner
 	user.steal_blood()
 
-/mob/living/simple_animal/diona/New()
-	..()
+/mob/living/simple_animal/diona/Initialize(mapload)
+	. = ..()
 	if(name == initial(name)) //To stop Pun-Pun becoming generic.
 		name = "[name] ([rand(1, 1000)])"
 		real_name = name
@@ -274,10 +274,10 @@
 		if(do_after(src, 2 SECONDS, G, max_interact_count = 1))
 			visible_message("[DECLENT_RU_CAP(src, NOMINATIVE)] жадно поглощает [G.declent_ru(ACCUSATIVE)].","Вы жадно пожираете [G.declent_ru(ACCUSATIVE)].")
 			playsound(loc, 'sound/items/eatfood.ogg', 30, FALSE, frequency = 1.5)
-			if(G.reagents.get_reagent_amount("nutriment") + G.reagents.get_reagent_amount("plantmatter") < 1)
+			if(G.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment) + G.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter) < 1)
 				adjust_nutrition(2)
 			else
-				adjust_nutrition((G.reagents.get_reagent_amount("nutriment") + G.reagents.get_reagent_amount("plantmatter")) * 2)
+				adjust_nutrition((G.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment) + G.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter)) * 2)
 			qdel(G)
 
 /mob/living/simple_animal/diona/proc/steal_blood()

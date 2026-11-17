@@ -371,6 +371,10 @@
 		/obj/item/clothing/under/pants/track,
 		/obj/item/clothing/under/pants/khaki,
 		/obj/item/clothing/under/pants/camo,
+		/obj/item/clothing/under/pants/combat,
+		/obj/item/clothing/under/pants/sandpants,
+		/obj/item/clothing/under/pants/galifepants,
+
 	)
 	gear_tweaks += new /datum/gear_tweak/path(pants, src, TRUE)
 
@@ -406,10 +410,26 @@
 	index_name = "old Soviet dress"
 	path = /obj/item/clothing/under/dress50s
 
-/datum/gear/uniform/galifepants
-	index_name = "check breeches"
-	path = /obj/item/clothing/under/pants/galifepants
+/datum/gear/uniform/bandit_uniform
+	index_name = "bandit uniform"
+	path = /obj/item/clothing/under/bandit
 
-/datum/gear/uniform/sandpants
-	index_name = "long sand pants"
-	path = /obj/item/clothing/under/pants/sandpants
+/datum/gear/uniform/goon_uniform
+	index_name = "goon uniform"
+	path = /obj/item/clothing/under/goon
+
+/datum/gear/uniform/gopnik_uniform
+	index_name = "gopnik uniform"
+	path = /obj/item/clothing/under/gopnik
+
+/datum/gear/uniform/chainsmoker
+	index_name = "chainsmoker uniform"
+	path = /obj/item/clothing/under/chainsmoker
+
+/datum/gear/uniform/male_club_uniform
+	index_name = "male club uniform"
+	path = /obj/item/clothing/under/maleclub
+
+/datum/gear/uniform/girl_club_uniform
+	index_name = "girl club uniform"
+	path = /obj/item/clothing/under/girlclub

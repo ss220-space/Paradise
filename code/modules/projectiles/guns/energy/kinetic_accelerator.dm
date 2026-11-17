@@ -40,7 +40,7 @@
 	)
 
 /obj/item/gun/energy/kinetic_accelerator/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "прото-кинетический акселератор",
 		GENITIVE = "прото-кинетического акселератора",
 		DATIVE = "прото-кинетическому акселератору",
@@ -122,12 +122,6 @@
 	unique_frequency = TRUE
 	max_mod_capacity = 200
 
-/obj/item/gun/energy/kinetic_accelerator/cyborg/attach_modkit(obj/item/borg/upgrade/modkit/MK, mob/user)
-	if(isrobot(loc))
-		var/mob/living/silicon/robot/loc_robot = loc
-		loc_robot.install_upgrade(MK)
-	return MK.install(src, user)
-
 /obj/item/gun/energy/kinetic_accelerator/cyborg/modkit_predeattach(obj/item/borg/upgrade/modkit/MK, mob/living/silicon/robot/owner)
 	if(istype(owner))
 		owner.upgrades -= MK
@@ -144,6 +138,7 @@
 	. = ..()
 	if(!holds_charge)
 		empty()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/item/gun/energy/kinetic_accelerator/shoot_live_shot(mob/living/user, atom/target, pointblank = FALSE, message = TRUE)
 	. = ..()
@@ -186,9 +181,6 @@
 	deltimer(recharge_timerid)
 	recharge_timerid = addtimer(CALLBACK(src, PROC_REF(reload)), recharge_time, TIMER_STOPPABLE)
 
-/obj/item/gun/energy/kinetic_accelerator/emp_act(severity)
-	return
-
 /obj/item/gun/energy/kinetic_accelerator/robocharge()
 	return
 
@@ -207,6 +199,9 @@
 	if(empty_state && !can_shoot())
 		. += empty_state
 
+/obj/item/gun/energy/kinetic_accelerator/shoot_with_empty_chamber(mob/living/user)
+	return overheat ? FALSE : ..()
+
 // MARK: KA Variations
 /obj/item/gun/energy/kinetic_accelerator/experimental
 	name = "experimental kinetic accelerator"
@@ -220,7 +215,7 @@
 	max_mod_capacity = 150
 
 /obj/item/gun/energy/kinetic_accelerator/experimental/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "экспериментальный кинетический акселератор",
 		GENITIVE = "экспериментального кинетического акселератора",
 		DATIVE = "экспериментальному кинетическому акселератору",
@@ -244,7 +239,7 @@
 	trigger_guard = TRIGGER_GUARD_ALLOW_ALL
 
 /obj/item/gun/energy/kinetic_accelerator/mega/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "магмитовый кинетический акселератор",
 		GENITIVE = "магмитового кинетического акселератора",
 		DATIVE = "магмитовому кинетическому акселератору",
@@ -276,7 +271,7 @@
 	var/modifier = 1
 
 /obj/item/borg/upgrade/modkit/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "набор модификаций кинетического акселератора",
 		GENITIVE = "набора модификаций кинетического акселератора",
 		DATIVE = "набору модификаций кинетического акселератора",
@@ -284,6 +279,12 @@
 		INSTRUMENTAL = "набором модификаций кинетического акселератора",
 		PREPOSITIONAL = "наборе модификаций кинетического акселератора"
 	)
+
+/obj/item/borg/upgrade/modkit/Destroy()
+	if(istype(loc, /obj/item/gun/energy/kinetic_accelerator))
+		var/obj/item/gun/energy/kinetic_accelerator/accelerator = loc
+		accelerator.modkits -= src
+	return ..()
 
 /obj/item/borg/upgrade/modkit/examine(mob/user)
 	. = ..()
@@ -363,7 +364,7 @@
 	cost = 24 // So you can fit four plus a tracer cosmetic.
 
 /obj/item/borg/upgrade/modkit/range/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация увеличения дальности",
 		GENITIVE = "модификации увеличения дальности",
 		DATIVE = "модификации увеличения дальности",
@@ -385,7 +386,7 @@
 	modifier = 10
 
 /obj/item/borg/upgrade/modkit/damage/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация увеличения урона",
 		GENITIVE = "модификации увеличения урона",
 		DATIVE = "модификации увеличения урона",
@@ -408,7 +409,7 @@
 	compatibility = COMPATIBILITY_STANDART|COMPATIBILITY_CYBORG
 
 /obj/item/borg/upgrade/modkit/cooldown/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация сокращения перезарядки",
 		GENITIVE = "модификации сокращения перезарядки",
 		DATIVE = "модификации сокращения перезарядки",
@@ -448,7 +449,7 @@
 	compatibility = COMPATIBILITY_MINEBOT
 
 /obj/item/borg/upgrade/modkit/cooldown/haste/minebot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация сокращения перезарядки шахтобота",
 		GENITIVE = "модификации сокращения перезарядки шахтобота",
 		DATIVE = "модификации сокращения перезарядки шахтобота",
@@ -466,7 +467,7 @@
 	cost = 50
 
 /obj/item/borg/upgrade/modkit/cooldown/repeater/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация \"Репитер\"",
 		GENITIVE = "модификации \"Репитер\"",
 		DATIVE = "модификации \"Репитер\"",
@@ -474,6 +475,21 @@
 		INSTRUMENTAL = "модификацией \"Репитер\"",
 		PREPOSITIONAL = "модификации \"Репитер\""
 	)
+
+/obj/item/borg/upgrade/modkit/cooldown/repeater/install(obj/item/gun/energy/kinetic_accelerator/KA, mob/user)
+	. = ..()
+	if(.)
+		KA.add_firemode(GUN_FIREMODE_AUTOMATIC, user)
+		KA.set_fire_delay(0.2 SECONDS)
+		KA.balloon_alert(user, "установлено")
+
+/obj/item/borg/upgrade/modkit/cooldown/repeater/uninstall(obj/item/gun/energy/kinetic_accelerator/KA)
+	KA.remove_firemode(GUN_FIREMODE_AUTOMATIC, usr)
+	KA.set_fire_delay(initial(KA.fire_delay))
+	return ..()
+
+/obj/item/gun/energy/kinetic_accelerator/process_fire(zone_override, secondary_fire)
+	return overheat ? AUTOFIRE_CONTINUE : ..()
 
 /obj/item/borg/upgrade/modkit/cooldown/repeater/borg
 	compatibility = COMPATIBILITY_CYBORG
@@ -540,7 +556,7 @@
 	turf_aoe = TRUE
 
 /obj/item/borg/upgrade/modkit/aoe/turfs/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация взрывной добычи",
 		GENITIVE = "модификации взрывной добычи",
 		DATIVE = "модификации взрывной добычи",
@@ -555,7 +571,7 @@
 	modifier = 0.25
 
 /obj/item/borg/upgrade/modkit/aoe/turfs/andmobs/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация боевой взрывной добычи",
 		GENITIVE = "модификации боевой взрывной добычи",
 		DATIVE = "модификации боевой взрывной добычи",
@@ -570,7 +586,7 @@
 	modifier = 0.2
 
 /obj/item/borg/upgrade/modkit/aoe/mobs/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация боевого взрыва",
 		GENITIVE = "модификации боевого взрыва",
 		DATIVE = "модификации боевого взрыва",
@@ -595,7 +611,7 @@
 	cost = 0
 
 /obj/item/borg/upgrade/modkit/minebot_passthrough/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация прохождения сквозь шахтоботов",
 		GENITIVE = "модификации прохождения сквозь шахтоботов",
 		DATIVE = "модификации прохождения сквозь шахтоботов",
@@ -611,7 +627,7 @@
 	denied_type = /obj/item/borg/upgrade/modkit/hardness
 
 /obj/item/borg/upgrade/modkit/hardness/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация увеличения пробивной силы",
 		GENITIVE = "модификации увеличения пробивной силы",
 		DATIVE = "модификации увеличения пробивной силы",
@@ -634,7 +650,7 @@
 	modifier = 0.25 // A bonus 15 damage if you burst the field on a target, 60 if you lure them into it.
 
 /obj/item/borg/upgrade/modkit/resonator_blasts/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация резонирующего взрыва",
 		GENITIVE = "модификации резонирующего взрыва",
 		DATIVE = "модификации резонирующего взрыва",
@@ -665,7 +681,7 @@
 	cost = 35
 
 /obj/item/borg/upgrade/modkit/indoors/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация уменьшения штрафа от давления",
 		GENITIVE = "модификации уменьшения штрафа от давления",
 		DATIVE = "модификации уменьшения штрафа от давления",
@@ -687,7 +703,7 @@
 	compatibility = COMPATIBILITY_STANDART
 
 /obj/item/borg/upgrade/modkit/trigger_guard/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модифицированный курок",
 		GENITIVE = "модифицированного курка",
 		DATIVE = "модифицированному курку",
@@ -717,7 +733,7 @@
 	var/chassis_name = "super-kinetic accelerator"
 
 /obj/item/borg/upgrade/modkit/chassis_mod/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация \"Супер шасси\"",
 		GENITIVE = "модификации \"Супер шасси\"",
 		DATIVE = "модификации \"Супер шасси\"",
@@ -744,7 +760,7 @@
 	chassis_name = "hyper-kinetic accelerator"
 
 /obj/item/borg/upgrade/modkit/chassis_mod/orange/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация \"Гипер шасси\"",
 		GENITIVE = "модификации \"Гипер шасси\"",
 		DATIVE = "модификации \"Гипер шасси\"",
@@ -763,7 +779,7 @@
 	var/bolt_color = "#FFFFFF"
 
 /obj/item/borg/upgrade/modkit/tracer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация белых трассирующих снарядов",
 		GENITIVE = "модификации белых трассирующих снарядов",
 		DATIVE = "модификации белых трассирующих снарядов",
@@ -781,7 +797,7 @@
 	desc = "Позволяет настроить цвет трассирующего следа и взрыва снарядов кинетического акселератора."
 
 /obj/item/borg/upgrade/modkit/tracer/adjustable/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация регулируемых трассирующих снарядов",
 		GENITIVE = "модификации регулируемых трассирующих снарядов",
 		DATIVE = "модификации регулируемых трассирующих снарядов",
@@ -809,7 +825,7 @@
 	var/static/list/damage_heal_order = list(BRUTE, BURN, OXY)
 
 /obj/item/borg/upgrade/modkit/lifesteal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кристалл кражи жизни",
 		GENITIVE = "кристалла кражи жизни",
 		DATIVE = "кристаллу кражи жизни",
@@ -838,7 +854,7 @@
 	var/list/bounties_reaped
 
 /obj/item/borg/upgrade/modkit/bounty/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модификация \"Сифон смерти\"",
 		GENITIVE = "модификации \"Сифон смерти\"",
 		DATIVE = "модификации \"Сифон смерти\"",

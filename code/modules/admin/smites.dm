@@ -151,8 +151,8 @@
 
 /datum/smite/cold/apply_effect(mob/living/target, reason)
 	to_chat(target, span_userdanger("Вы чувствуете как холод пронизывает ваше тело! Боги наказали вас за [reason]!"))
-	target.reagents.add_reagent("frostoil", 40)
-	target.reagents.add_reagent("ice", 40)
+	target.reagents.add_reagent(/datum/reagent/consumable/frostoil, 40)
+	target.reagents.add_reagent(/datum/reagent/consumable/drink/cold/ice, 40)
 
 // MARK: Hunger
 /datum/smite/hunger
@@ -264,7 +264,8 @@
 		type = /mob/living/simple_animal/pig
 
 	var/mob/living/mob = new type(turf)
-	target.mind.transfer_to(mob)
+	if(target.mind)
+		target.mind.transfer_to(mob)
 	qdel(target)
 	to_chat(mob, span_userdanger("Вы чувствуете как ваша сущность координально меняется. Боги наказали вас за [reason]!"))
 	logmsg = "transformed into [mob]."
@@ -329,7 +330,7 @@
 		type = /mob/living/simple_animal/hostile/shitcur_goblin
 
 	var/mob/living/simple_animal/hostile/mob = new type(turf)
-	mob.GiveTarget(mob)
+	mob.GiveTarget(target)
 	mob.toggle_ai(AI_ON)
 	to_chat(target, span_userdanger("[DECLENT_RU_CAP(mob, NOMINATIVE)] появляется из воздуха! Боги наказали вас за [reason]!"))
 	logmsg = "summon angry [mob]."
@@ -376,7 +377,7 @@
 	GLOB.major_announcement.announce(
 		message = "[target.real_name] настоящим приказом был понижен до Гражданского. Немедленно обработайте этот запрос. Невыполнение этих распоряжений является основанием для расторжения контракта.",
 		new_title = ANNOUNCE_CCDEMOTE_RU,
-		new_sound = 'sound/AI/commandreport.ogg'
+		new_sound = SSstation.announcer.get_rand_report_sound(),
 	)
 
 	for(var/datum/data/record/record in sortRecord(GLOB.data_core.security))
@@ -433,9 +434,9 @@
 /datum/smite/global_hunting/activate(mob/living/target, reason)
 	var/bounty = tgui_input_number(usr, "Выберите денежное вознаграждение поделённое между исполнителями приговора.", "Выбор вознаграждения", 5000, INFINITY, 0)
 	GLOB.major_announcement.announce(
-		message = "[target.real_name] настоящим приказом был лишён защиты Космического Закона и приговорён к смертной казни. Всему экипажу разрешено и рекомендуется исполнить приговор. Между членами экипажа принявшими участие в процессе казни будет автоматически распределено денежное вознаграждение в размере [bounty] кредит[DECL_CREDIT(bounty)].",
+		message = "[target.real_name] настоящим приказом был лишён защиты Космического Закона и приговорён к смертной казни. Всему экипажу разрешено и рекомендуется исполнить приговор. Между членами экипажа принявшими участие в процессе казни будет автоматически распределено денежное вознаграждение в размере [bounty] кредит[DECL_0_A_OV(bounty)].",
 		new_title = ANNOUNCE_CCKILL_RU,
-		new_sound = 'sound/AI/commandreport.ogg'
+		new_sound = SSstation.announcer.get_rand_report_sound(),
 	)
 	ADD_TRAIT(target, TRAIT_NO_CLONE, ADMIN_TRAIT)
 	target.AddComponent(/datum/component/killing_reward, bounty)
@@ -597,7 +598,8 @@
 	to_chat(target, span_userdanger("Вы чувствуете, что в вашей руке появилась долька арбуза. Но что она значит?"))
 
 // MARK: Admin smite proc
-ADMIN_VERB_ONLY_CONTEXT_MENU(admin_smite, R_ADMIN|R_EVENT, "Smite", mob/living/target in GLOB.mob_list)
+ADMIN_VERB_ONLY_CONTEXT_MENU(admin_smite, R_ADMIN|R_EVENT, "Smite", /mob/living)
+	VERB_ARG_TYPED(target, VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /mob/living)
 	if(!istype(target))
 		to_chat(user, span_warning("Покарать можно только существ с типом начинающимся на /mob/living"), confidential = TRUE)
 		return

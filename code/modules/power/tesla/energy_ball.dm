@@ -1,12 +1,13 @@
-#define TESLA_DEFAULT_ENERGY (695.304 MEGA JOULES * 0.01)
-#define TESLA_MINI_ENERGY (347.652 MEGA JOULES * 0.01) // Has a weird scaling thing so this is a lie for now (doesn't generate power anyways).
+#define TESLA_DEFAULT_ENERGY (1.73826 MEGA JOULES)
+#define TESLA_MINI_ENERGY (869.13 KILO JOULES)
+#define MAX_ENERGY_BALLS_COUNT 15
 
 // Zap constants, speeds up targeting
+#define BIKE (COIL + 1)
 #define COIL (ROD + 1)
 #define ROD (RIDE + 1)
 #define RIDE (LIVING + 1)
-#define LIVING (APC + 1)
-#define APC (MACHINERY + 1)
+#define LIVING (MACHINERY + 1)
 #define MACHINERY (BLOB + 1)
 #define BLOB (STRUCTURE + 1)
 #define STRUCTURE (1)
@@ -46,9 +47,11 @@
 	var/energy_to_lower = -20
 	/// List of objects already shocked in the current cycle to avoid double shocks.
 	var/list/shocked_things = list()
+	/// Looping ambient sound of the tesla ball.
+	var/datum/looping_sound/tesla/soundloop
 
 /obj/energy_ball/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "энергетический шар",
 		GENITIVE = "энергетического шара",
 		DATIVE = "энергетическому шару",
@@ -60,12 +63,16 @@
 /obj/energy_ball/Initialize(mapload, starting_energy = 50, is_miniball = FALSE)
 	. = ..()
 
+	soundloop = new(src, FALSE)
+
 	energy = starting_energy
 	miniball = is_miniball
 	START_PROCESSING(SSobj, src)
 
 	if(is_miniball)
 		return
+
+	soundloop.start()
 
 	set_light(10, 7, "#5e5edd")
 	var/turf/spawned_turf = get_turf(src)
@@ -79,6 +86,7 @@
 
 	QDEL_LIST(orbiting_balls)
 	STOP_PROCESSING(SSobj, src)
+	QDEL_NULL(soundloop)
 
 	return ..()
 
@@ -96,10 +104,11 @@
 		var/list/shocking_info = list()
 		tesla_zap(source = src, zap_range = 3, power = TESLA_DEFAULT_ENERGY, shocked_targets = shocking_info, zap_flags = ZAP_TESLA_FLAGS)
 
-		pixel_x = -32
-		pixel_y = -32
+		pixel_x = -ICON_SIZE_X
+		pixel_y = -ICON_SIZE_Y
+		var/clamped_balls_length = clamp(length(orbiting_balls), 2, 3)
 		for(var/ball in orbiting_balls)
-			var/range = rand(1, clamp(length(orbiting_balls), 2, 3))
+			var/range = rand(1, clamped_balls_length)
 			var/list/temp_shock = list()
 			// We zap off the main ball instead of ourselves to make things looks proper
 			tesla_zap(source = src, zap_range = range, power = TESLA_MINI_ENERGY / 7 * range, shocked_targets = temp_shock, zap_flags = ZAP_TESLA_FLAGS)
@@ -109,7 +118,7 @@
 /obj/energy_ball/examine(mob/user)
 	. = ..()
 	if(length(orbiting_balls))
-		. += "Вокруг вращается [length(orbiting_balls)] мини-шар[DECL_CREDIT(length(orbiting_balls))]."
+		. += "Вокруг вращается [length(orbiting_balls)] мини-шар[DECL_0_A_OV(length(orbiting_balls))]."
 
 /obj/energy_ball/proc/move(move_amount)
 	var/list/dirs = GLOB.alldirs.Copy()
@@ -158,7 +167,10 @@
 	if(!loc)
 		return
 
-	var/obj/energy_ball/miniball = new /obj/energy_ball(
+	if(length(orbiting_balls) > MAX_ENERGY_BALLS_COUNT)
+		return
+
+	var/obj/energy_ball/miniball = new(
 		loc,
 		/* starting_energy = */ 0,
 		/* is_miniball = */ TRUE
@@ -171,11 +183,11 @@
 	orbitsize -= (orbitsize / ICON_SIZE_ALL) * (ICON_SIZE_ALL * 0.25)
 	miniball.orbit(src, orbitsize, pick(FALSE, TRUE), rand(10, 25), pick(3, 4, 5, 6, 36))
 
-/obj/energy_ball/Bump(atom/bumped_atom, effect_applied = TRUE)
+/obj/energy_ball/Bump(atom/bumped_atom)
 	. = ..()
 	dust_mobs(bumped_atom)
 
-/obj/energy_ball/Bumped(atom/movable/moving_atom, effect_applied = TRUE)
+/obj/energy_ball/Bumped(atom/movable/moving_atom)
 	. = ..()
 	dust_mobs(moving_atom)
 
@@ -220,6 +232,17 @@
 	carbon.investigate_log("has been dusted by an energy ball.", INVESTIGATE_DEATHS)
 	carbon.dust()
 
+/datum/milla_safe/tesla_electrolyze
+
+/datum/milla_safe/tesla_electrolyze/on_run(atom/target, power)
+	if(!target)
+		return
+	var/turf/current_turf = get_turf(target)
+	if(!current_turf)
+		return
+	var/datum/gas_mixture/env = get_turf_air(current_turf)
+	env.electrolyze(working_power = power / 200)
+
 /proc/tesla_zap(atom/source, zap_range = 3, power, cutoff = 4e5, zap_flags = ZAP_DEFAULT_FLAGS, list/shocked_targets = list())
 	if(QDELETED(source))
 		return
@@ -237,6 +260,7 @@
 		/mob/living = TRUE,
 		/obj/machinery = TRUE,
 		/obj/structure = TRUE,
+		/obj/vehicle/ridden = TRUE,
 
 		// Things that we don't want to shock.
 		/mob/living/simple_animal/slime = FALSE,
@@ -277,6 +301,17 @@
 		// NOTE: these type checks are safe because CURRENTLY the range family of procs returns turfs in least to greatest distance order
 		// This is unspecified behavior tho, so if it ever starts acting up just remove these optimizations and include a distance check
 
+		if(closest_type >= BIKE)
+			break
+
+		else if(istype(target_atom, /obj/vehicle/ridden/bicycle)) // God's not on our side cause he hates idiots.
+			var/obj/vehicle/ridden/bicycle/bicycle = target_atom
+			if(!HAS_TRAIT(bicycle, TRAIT_BEING_SHOCKED) && bicycle.can_buckle) // Gee goof thanks for the boolean
+				// We use both of these to save on istype and typecasting overhead later on
+				// While still allowing common code to run before hand
+				closest_type = BIKE
+				closest_atom = bicycle
+
 		else if(closest_type >= COIL)
 			continue //no need checking these other things
 
@@ -309,13 +344,6 @@
 			if(target_living.stat != DEAD && !HAS_TRAIT(target_living, TRAIT_TESLA_SHOCKIMMUNE) && !HAS_TRAIT(target_living, TRAIT_BEING_SHOCKED))
 				closest_type = LIVING
 				closest_atom = target_atom
-
-		else if(closest_type >= APC)
-			continue
-
-		else if(isapc(target_atom))
-			closest_type = APC
-			closest_atom = target_atom
 
 		else if(closest_type >= MACHINERY)
 			continue
@@ -371,6 +399,13 @@
 	else
 		power = closest_atom.zap_act(power, zap_flags)
 
+	// Electrolysis.
+	var/turf/target_turf = get_turf(closest_atom)
+	if(target_turf)
+		var/datum/milla_safe/tesla_electrolyze/milla = new()
+		milla.invoke_async(closest_atom, power)
+		target_turf.recalculate_atmos_connectivity()
+
 	if(prob(20))
 		var/list/shocked_copy = shocked_targets.Copy()
 		tesla_zap(source = closest_atom, zap_range = next_range, power = power * 0.5, cutoff = cutoff, zap_flags = zap_flags, shocked_targets = shocked_copy)
@@ -380,14 +415,15 @@
 
 	tesla_zap(source = closest_atom, zap_range = next_range, power = power, cutoff = cutoff, zap_flags = zap_flags, shocked_targets = shocked_targets)
 
+#undef BIKE
 #undef COIL
 #undef ROD
 #undef RIDE
 #undef LIVING
-#undef APC
 #undef MACHINERY
 #undef BLOB
 #undef STRUCTURE
 
 #undef TESLA_DEFAULT_ENERGY
 #undef TESLA_MINI_ENERGY
+#undef MAX_ENERGY_BALLS_COUNT

@@ -39,7 +39,7 @@
 		return
 
 	// should be full water to extinguish mobs
-	var/should_extinguish = reagents.has_reagent("water", amount = 1)
+	var/should_extinguish = reagents.has_reagent(/datum/reagent/water, amount = 1)
 	for(var/atom/movable/thing as anything in turf)
 		reagents.reaction(thing)
 		if(should_extinguish && isliving(thing))
@@ -88,8 +88,8 @@
 	name = "steam"
 	icon_state = "extinguish"
 
-/obj/effect/particle_effect/steam/New()
-	..()
+/obj/effect/particle_effect/steam/Initialize(mapload)
+	. = ..()
 	QDEL_IN(src, 20)
 
 /datum/effect_system/steam_spread

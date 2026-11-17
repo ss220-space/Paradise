@@ -8,12 +8,7 @@
 	energy_drain = 10
 	var/dam_force = 20
 	harmful = TRUE
-
-/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/can_attach(obj/mecha/M)
-	if(..())
-		if(istype(M, /obj/mecha/working) || istype(M, /obj/mecha/combat/lockersyndie))
-			return TRUE
-	return FALSE
+	module_type = MECH_EQUIPMENT_WORKING
 
 /obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/action(atom/target, list/modifiers)
 	if(!action_checks(target))
@@ -24,6 +19,34 @@
 		var/obj/O = target
 		if(ismecha(O) || isspacepod(O)) //no fun allowed
 			return FALSE
+
+		if(istype(target, /obj/machinery/atmospherics/reactor_chamber))
+			var/obj/machinery/atmospherics/reactor_chamber/chamber = target
+			if(chamber.chamber_state != CHAMBER_OPEN) // we need to handle this a bit special
+				chamber.attack_hand(chassis.occupant)
+				return FALSE
+			if(chamber.held_rod)
+				if(length(chassis.cargo) >= chassis.cargo_capacity)
+					occupant_message(span_warning("Not enough room in the cargo compartment!"))
+					return FALSE
+				chamber.held_rod.add_hiddenprint(chassis.occupant)
+				chassis.visible_message(span_notice("[chassis] lifts [target] and starts to load it into the cargo compartment."))
+				LAZYADD(chassis.cargo,  chamber.held_rod)
+				chamber.held_rod.forceMove(chassis)
+				chamber.held_rod = null
+				playsound(chamber.loc, 'sound/machines/podopen.ogg', 50, 1)
+				chamber.update_icon(UPDATE_OVERLAYS)
+				return FALSE
+
+			for(var/obj/item/nuclear_rod/rod in chassis.cargo)
+				rod.add_hiddenprint(chassis.occupant)
+				chamber.held_rod = rod
+				rod.forceMove(chamber)
+				LAZYREMOVE(chassis.cargo, rod)
+				playsound(chamber.loc, 'sound/machines/podclose.ogg', 50, 1)
+				chamber.update_icon(UPDATE_OVERLAYS)
+				return FALSE
+
 		if(!O.anchored)
 			if(length(chassis.cargo) < chassis.cargo_capacity)
 				chassis.visible_message("[chassis] lifts [target] and starts to load it into cargo compartment.")
@@ -117,19 +140,13 @@
 	icon_state = "tesla"
 	origin_tech = "materials=5;bluespace=6;"
 	selectable = MODULE_SELECTABLE_NONE
+	module_type = MECH_EQUIPMENT_WORKING
 
-/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/can_attach(obj/mecha/M)
-	if(..())
-		if(istype(M, /obj/mecha/working))
-			return TRUE
-	return FALSE
-
-/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/attach_act(obj/mecha/M)
+/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/attach_act(obj/mecha/mech)
 	chassis.cargo_expanded = TRUE
 	chassis.cargo_capacity = 40
 
-/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/detach_act(obj/mecha/M)
-	chassis.cargo_expanded = FALSE
+/obj/item/mecha_parts/mecha_equipment/cargo_upgrade/detach_act(obj/mecha/mech)
 	chassis.cargo_capacity = initial(chassis.cargo_capacity)
 
 /obj/item/mecha_parts/mecha_equipment/rcd
@@ -142,22 +159,23 @@
 	item_flags = NO_MAT_REDEMPTION
 	var/obj/item/rcd/mecha_ref/rcd_holder
 	usesound = 'sound/items/deconstruct.ogg'
+	module_type = MECH_EQUIPMENT_WORKING
 
 /obj/item/mecha_parts/mecha_equipment/rcd/Initialize(mapload)
+	. = ..()
 	GLOB.rcd_list += src
-	rcd_holder = new(loc)
+	rcd_holder = new(src)
+	rcd_holder.holder_ref = WEAKREF(src)
 	rcd_holder.power_use_multiplier = energy_drain
 	rcd_holder.canRwall = TRUE
-	. = ..()
 
 /obj/item/mecha_parts/mecha_equipment/rcd/Destroy()
 	GLOB.rcd_list -= src
-	rcd_holder.chassis = null
 	QDEL_NULL(rcd_holder)
 	return ..()
 
-/obj/item/mecha_parts/mecha_equipment/rcd/attach_act(obj/mecha/M)
-	rcd_holder.chassis = M
+/obj/item/mecha_parts/mecha_equipment/rcd/attach_act(obj/mecha/mech)
+	rcd_holder.chassis = mech
 
 /obj/item/mecha_parts/mecha_equipment/rcd/action(atom/target, list/modifiers)
 	if(!action_checks(target) || get_dist(chassis, target)>3)
@@ -250,12 +268,7 @@
 	equip_cooldown = 1 SECONDS
 	energy_drain = 250
 	range = MECHA_MELEE | MECHA_RANGED
-
-/obj/item/mecha_parts/mecha_equipment/mimercd/can_attach(obj/mecha/combat/M)
-	if(..())
-		if(istype(M, /obj/mecha/combat/reticence) || istype(M, /obj/mecha/combat/lockersyndie))
-			return TRUE
-	return FALSE
+	module_type = MECH_EQUIPMENT_MIME
 
 /obj/item/mecha_parts/mecha_equipment/mimercd/action(atom/target, list/modifiers)
 	if(istype(target, /turf/space/transit))//>implying these are ever made -Sieve
@@ -298,19 +311,11 @@
 /obj/item/mecha_parts/mecha_equipment/multimodule/is_melee()
 	return targeted_module?.is_melee()
 
-/obj/item/mecha_parts/mecha_equipment/multimodule/can_attach(obj/mecha/M)
-	if(!..())
-		return FALSE
-	for(var/obj/item/mecha_parts/mecha_equipment/module in modules)
-		if(!module.can_attach(M))
-			return FALSE
-	return TRUE
-
-/obj/item/mecha_parts/mecha_equipment/multimodule/attach_act(obj/mecha/M)
+/obj/item/mecha_parts/mecha_equipment/multimodule/attach_act(obj/mecha/mech)
 	for(var/thing in modules)
 		var/obj/item/mecha_parts/mecha_equipment/module = modules[thing]
 		module.chassis = chassis
-		module.attach_act(M)
+		module.attach_act(mech)
 
 /obj/item/mecha_parts/mecha_equipment/multimodule/detach_act()
 	for(var/thing in modules)
@@ -362,7 +367,10 @@
 
 /obj/item/mecha_parts/mecha_equipment/multimodule/handle_ui_act(action, list/params)
 	if(action == "switch_module")
-		targeted_module = locateUID(params["module"])
+		var/obj/item/mecha_parts/mecha_equipment/new_module = locateUID(params["module"])
+		if(!istype(new_module) || modules[new_module.type] != new_module)
+			return FALSE
+		targeted_module = new_module
 		occupant_message("Switched to [targeted_module]")
 		return TRUE
 
@@ -371,7 +379,7 @@
 /obj/item/mecha_parts/mecha_equipment/multimodule/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/storage/bible))
 		var/obj/item/mecha_parts/mecha_equipment/extinguisher/extinguisher = locate() in src
-		if(extinguisher?.reagents && user.mind?.isholy)
+		if(extinguisher?.reagents && user.mind && HAS_MIND_TRAIT(user, TRAIT_HOLY))
 			var/obj/item/storage/bible/bible = I
 			bible.add_holy_water(user, extinguisher)
 			return ATTACK_CHAIN_PROCEED
@@ -391,6 +399,7 @@
 	name = "cable layer"
 	desc = "Equipment for engineering exosuits. Lays cable along the exosuit's path."
 	icon_state = "mecha_wire"
+	module_type = MECH_EQUIPMENT_WORKING
 	var/obj/structure/cable/last_piece
 	var/obj/item/stack/cable_coil/cable
 	var/max_cable = 1000
@@ -403,12 +412,6 @@
 	QDEL_NULL(cable)
 	last_piece = null
 	. = ..()
-
-/obj/item/mecha_parts/mecha_equipment/cable_layer/can_attach(obj/mecha/M)
-	if(..())
-		if(istype(M, /obj/mecha/working) || istype(M, /obj/mecha/combat/lockersyndie))
-			return TRUE
-	return FALSE
 
 /obj/item/mecha_parts/mecha_equipment/cable_layer/attach_act()
 	RegisterSignal(chassis, COMSIG_MOVABLE_MOVED, PROC_REF(layCable))
@@ -494,33 +497,17 @@
 	var/turf/new_turf = get_turf(M)
 	if(equip_ready || !istype(new_turf) || !dismantleFloor(new_turf))
 		return reset()
-	var/fdirn = turn(Dir, 180)
 	for(var/obj/structure/cable/LC in new_turf)		// check to make sure there's not a cable there already
-		if(LC.d1 == fdirn || LC.d2 == fdirn)
-			return reset()
+		return reset()
 	if(!use_cable(1))
 		return reset()
 	var/obj/structure/cable/NC = new(new_turf)
-	NC.cable_color("red")
-	NC.d1 = 0
-	NC.d2 = fdirn
+	NC.cable_color(CABLE_HEX_COLOR_RED)
 	NC.update_icon(UPDATE_ICON_STATE)
 
-	var/datum/powernet/PN
-	if(last_piece && last_piece.d2 != Dir)
-		last_piece.d1 = min(last_piece.d2, Dir)
-		last_piece.d2 = max(last_piece.d2, Dir)
-		last_piece.update_icon(UPDATE_ICON_STATE)
-		PN = last_piece.powernet
-
-	if(!PN)
-		PN = new()
-	NC.powernet = PN
-	PN.cables += NC
-	NC.mergeConnectedNetworks(NC.d2)
+	NC.mergeConnectedNetworks(NC)
 
 	//NC.mergeConnectedNetworksOnTurf()
-	last_piece = NC
 	return TRUE
 
 /obj/item/mecha_parts/mecha_equipment/extinguisher
@@ -529,10 +516,11 @@
 	icon_state = "mecha_exting"
 	equip_cooldown = 1.5 SECONDS
 	range = MECHA_MELEE | MECHA_RANGED
+	module_type = MECH_EQUIPMENT_WORKING
 
 /obj/item/mecha_parts/mecha_equipment/extinguisher/Initialize(mapload)
 	create_reagents(1000)
-	reagents.add_reagent("water", 1000)
+	reagents.add_reagent(/datum/reagent/water, 1000)
 	. = ..()
 
 /obj/item/mecha_parts/mecha_equipment/extinguisher/action(atom/target, list/modifiers) //copypasted from extinguisher. TODO: Rewrite from scratch.
@@ -601,12 +589,6 @@
 /obj/item/mecha_parts/mecha_equipment/extinguisher/on_reagent_change()
 	return
 
-/obj/item/mecha_parts/mecha_equipment/extinguisher/can_attach(obj/mecha/M)
-	if(..())
-		if(istype(M, /obj/mecha/working) || istype(M, /obj/mecha/combat/lockersyndie))
-			return TRUE
-	return FALSE
-
 /obj/item/mecha_parts/mecha_equipment/extinguisher/get_snowflake_data()
 	return list(
 		"snowflake_id" = MECHA_SNOWFLAKE_ID_EXTINGUISHER,
@@ -621,6 +603,7 @@
 	energy_drain = 100
 	equip_cooldown = 0.5 SECONDS
 	range = MECHA_MELEE | MECHA_RANGED
+	module_type = MECH_EQUIPMENT_WORKING
 	var/max_barriers = 5
 	var/list/barriers = list()
 	var/creation_time = 0 //time to create a holosbarriers in deciseconds.
@@ -688,12 +671,6 @@
 
 	return FALSE
 
-/obj/item/mecha_parts/mecha_equipment/holowall/can_attach(obj/mecha/M)
-	if(..())
-		if(istype(M, /obj/mecha/working) || istype(M, /obj/mecha/combat/lockersyndie))
-			return TRUE
-	return FALSE
-
 /obj/item/mecha_parts/mecha_equipment/eng_toolset
 	name = "Engineering toolset"
 	desc = "Equipment for engineering exosuits. Gives a set of good tools."
@@ -705,6 +682,7 @@
 	equip_cooldown = 1.5 SECONDS
 	energy_drain = 100
 	harmful = TRUE
+	module_type = MECH_EQUIPMENT_WORKING
 	var/list/items_list = newlist(/obj/item/screwdriver/cyborg, /obj/item/wrench/cyborg, /obj/item/weldingtool/experimental/mecha,
 		/obj/item/crowbar/cyborg, /obj/item/wirecutters/cyborg, /obj/item/multitool/cyborg)
 	var/obj/item/selected_item
@@ -721,12 +699,6 @@
 		item.tool_enabled = TRUE
 	selected_item = pick(items_list)
 
-/obj/item/mecha_parts/mecha_equipment/eng_toolset/can_attach(obj/mecha/M)
-	if(..())
-		if(istype(M, /obj/mecha/working) || istype(M, /obj/mecha/combat/lockersyndie))
-			return TRUE
-	return FALSE
-
 /obj/item/mecha_parts/mecha_equipment/eng_toolset/get_snowflake_data()
 	var/list/data = list(
 		"snowflake_id" = MECHA_SNOWFLAKE_ID_TOOLSET,
@@ -742,7 +714,10 @@
 
 /obj/item/mecha_parts/mecha_equipment/eng_toolset/handle_ui_act(action, list/params)
 	if(action == "change_tool")
-		selected_item = locateUID(params["selected_item"])
+		var/obj/item/new_item = locateUID(params["selected_item"])
+		if(!(new_item in items_list))
+			return FALSE
+		selected_item = new_item
 		occupant_message("Switched to [selected_item]")
 		return TRUE
 

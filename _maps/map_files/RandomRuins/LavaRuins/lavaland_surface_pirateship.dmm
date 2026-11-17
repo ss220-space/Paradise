@@ -34,10 +34,7 @@
 	pixel_x = -8;
 	pixel_y = -2
 	},
-/obj/structure/cable/yellow{
-	d2 = 4;
-	icon_state = "0-4"
-	},
+/obj/structure/cable/layer1,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "by" = (
@@ -62,9 +59,7 @@
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/lavaland/surface/outdoors)
 "ca" = (
-/obj/structure/cable/cyan{
-	icon_state = "6-8"
-	},
+/obj/structure/cable/cyan,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -111,7 +106,9 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
 "es" = (
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark/lavaland_air,
@@ -154,7 +151,7 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "fH" = (
-/obj/item/reagent_containers/food/drinks/bottle/jagermeister{
+/obj/item/reagent_containers/cup/glass/bottle/jagermeister{
 	pixel_x = 19;
 	pixel_y = -2
 	},
@@ -212,7 +209,9 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "gu" = (
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dust,
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/decal/cleanable/dirt,
@@ -220,15 +219,17 @@
 /area/lavaland/surface/outdoors)
 "gC" = (
 /obj/structure/railing,
-/obj/effect/decal/warning_stripes/south{
-	color = "1F1F1F"
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
 	},
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/suit_storage_unit/pirate,
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
 "gJ" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
@@ -238,7 +239,9 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "gO" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/structure/shuttle/engine/heater{
 	icon_state = "heater3x3_side_inv"
 	},
@@ -266,9 +269,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
-/obj/structure/cable/white{
-	icon_state = "1-2"
-	},
+/obj/structure/cable/white,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -320,7 +321,9 @@
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
 "hM" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/machinery/power/smes{
 	charge = 1e+006
 	},
@@ -333,9 +336,7 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable/orange{
-	icon_state = "9-10"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel/stairs/lavaland_air,
 /area/ruin/powered/pirateship)
 "hW" = (
@@ -345,11 +346,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "4-9"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -362,23 +359,26 @@
 /turf/simulated/floor/engine,
 /area/ruin/powered/pirateship)
 "iK" = (
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating/lavaland_air,
 /area/lavaland/surface/outdoors)
 "iN" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/machinery/atmospherics/unary/vent_pump{
 	dir = 8;
 	pixel_x = -1;
 	pixel_y = 3
 	},
 /obj/machinery/power/port_gen/pacman,
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 2
 	},
-/obj/effect/decal/warning_stripes/southeastcorner,
 /obj/effect/decal/cleanable/cobweb2,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -398,9 +398,7 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "jc" = (
-/obj/structure/cable/cyan{
-	icon_state = "4-8"
-	},
+/obj/structure/cable/cyan,
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
 "jj" = (
@@ -430,9 +428,7 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
 "jx" = (
-/obj/structure/cable/yellow{
-	icon_state = "1-4"
-	},
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
 "jB" = (
@@ -483,7 +479,9 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "kQ" = (
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
 "kV" = (
@@ -565,22 +563,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/decal/cleanable/dust,
-/obj/structure/cable/white{
-	icon_state = "1-2"
-	},
+/obj/structure/cable/white,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "ng" = (
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-10"
-	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-6"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
@@ -597,7 +584,7 @@
 /obj/structure/chair/comfy/black,
 /obj/effect/mob_spawn/human/corpse/pirate/ranged,
 /obj/effect/decal/cleanable/blood/old,
-/obj/item/reagent_containers/food/drinks/bottle/rum{
+/obj/item/reagent_containers/cup/glass/bottle/rum{
 	pixel_x = 16;
 	pixel_y = -14
 	},
@@ -619,7 +606,9 @@
 /area/ruin/powered/pirateship)
 "nz" = (
 /obj/structure/mopbucket/full,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -627,30 +616,23 @@
 /obj/machinery/power/emitter{
 	dir = 1
 	},
-/obj/structure/cable/yellow{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable/layer1,
 /obj/structure/railing,
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
 "nE" = (
 /obj/machinery/vending/snack,
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-9"
-	},
+/obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "nF" = (
-/obj/structure/cable/yellow{
-	icon_state = "1-4"
-	},
+/obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	pixel_x = 4
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "nL" = (
@@ -692,12 +674,8 @@
 /turf/simulated/wall/mineral/plastitanium,
 /area/lavaland/surface/outdoors)
 "oq" = (
-/obj/structure/cable/orange{
-	icon_state = "2-6"
-	},
-/obj/structure/cable/yellow{
-	icon_state = "8-10"
-	},
+/obj/structure/cable/orange,
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/pod/dark/lavaland_air,
@@ -707,9 +685,7 @@
 	pixel_x = -6;
 	pixel_y = -7
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/engine,
 /area/ruin/powered/pirateship)
@@ -727,9 +703,7 @@
 	pixel_x = 3;
 	pixel_y = 9
 	},
-/obj/structure/cable/white{
-	icon_state = "1-2"
-	},
+/obj/structure/cable/white,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -739,10 +713,8 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable/orange{
-	icon_state = "2-10"
-	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "pi" = (
@@ -766,8 +738,12 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "qd" = (
-/obj/effect/decal/warning_stripes/north,
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
@@ -813,9 +789,7 @@
 /turf/simulated/floor/plating/lavaland_air,
 /area/lavaland/surface/outdoors)
 "rq" = (
-/obj/structure/cable/yellow{
-	icon_state = "1-4"
-	},
+/obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
 	},
@@ -830,12 +804,8 @@
 /area/ruin/powered/pirateship)
 "ru" = (
 /obj/item/trash/chips,
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/engine,
 /area/ruin/powered/pirateship)
 "rE" = (
@@ -843,16 +813,6 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
-"rF" = (
-/obj/structure/railing{
-	dir = 1
-	},
-/obj/structure/cable/orange{
-	icon_state = "4-6"
-	},
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel/dark/lavaland_air,
-/area/ruin/powered/pirateship)
 "sl" = (
 /obj/structure/window/plasmareinforced{
 	color = 000000;
@@ -888,11 +848,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "sU" = (
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -921,11 +877,9 @@
 	dir = 4;
 	on = 1
 	},
-/obj/structure/cable/yellow{
-	icon_state = "2-4"
-	},
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "wc" = (
@@ -944,9 +898,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/decal/cleanable/dust,
-/obj/structure/cable/orange{
-	icon_state = "1-2"
-	},
+/obj/structure/cable/orange,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "wN" = (
@@ -954,7 +906,9 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
 "wO" = (
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/pod/dark/lavaland_air,
@@ -974,11 +928,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "6-8"
-	},
+/obj/structure/cable/layer1,
 /obj/item/clothing/suit/hgpirate,
 /turf/simulated/floor/plasteel/grimy/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -1095,11 +1045,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "yQ" = (
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
+/obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -1156,7 +1102,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "zW" = (
-/obj/effect/decal/warning_stripes/yellow,
+/obj/effect/turf_decal/delivery,
 /obj/structure/closet/crate/engineering,
 /obj/item/stack/cable_coil/blue,
 /obj/item/apc_electronics,
@@ -1185,10 +1131,7 @@
 	pixel_y = -4
 	},
 /obj/structure/table/reinforced,
-/obj/structure/cable{
-	d2 = 4;
-	icon_state = "0-4"
-	},
+/obj/structure/cable,
 /obj/machinery/light/small{
 	dir = 8
 	},
@@ -1205,7 +1148,9 @@
 /turf/simulated/floor/engine,
 /area/ruin/powered/pirateship)
 "Bd" = (
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /obj/machinery/light/small{
 	dir = 4
 	},
@@ -1231,17 +1176,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "5-9"
-	},
+/obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
-	},
-/obj/structure/cable/yellow{
-	d2 = 2;
-	icon_state = "0-2"
 	},
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/effect/decal/cleanable/dust,
@@ -1265,19 +1202,7 @@
 /turf/simulated/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/powered/pirateship)
 "Cs" = (
-/obj/structure/cable/yellow{
-	icon_state = "8-10"
-	},
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/cable/yellow{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "6-8"
-	},
+/obj/structure/cable/layer1,
 /obj/machinery/atmospherics/unary/vent_pump{
 	pixel_x = -3
 	},
@@ -1290,8 +1215,8 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "Cu" = (
-/obj/effect/decal/warning_stripes/west{
-	color = "1F1F1F"
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
 	},
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/light/small{
@@ -1300,7 +1225,7 @@
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
 "CI" = (
-/obj/effect/decal/warning_stripes/yellow,
+/obj/effect/turf_decal/delivery,
 /obj/structure/rack,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -1329,7 +1254,9 @@
 "DK" = (
 /obj/structure/closet/body_bag,
 /obj/effect/mob_spawn/human/corpse/pirate,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -1338,9 +1265,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/door/airlock/glass,
-/obj/structure/cable/white{
-	icon_state = "1-2"
-	},
+/obj/structure/cable/white,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -1386,9 +1311,7 @@
 /area/lavaland/surface/outdoors)
 "EQ" = (
 /obj/machinery/power/terminal,
-/obj/structure/cable/yellow{
-	icon_state = "0-9"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/glass{
 	pixel_x = -13;
 	pixel_y = 7
@@ -1403,9 +1326,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/structure/cable/blue{
-	icon_state = "4-8"
-	},
+/obj/structure/cable/layer3,
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dust,
@@ -1453,11 +1374,7 @@
 /obj/structure/curtain/open/shower,
 /obj/item/soap/deluxe,
 /obj/item/bikehorn/rubberducky,
-/obj/machinery/shower{
-	dir = 1;
-	layer = 5;
-	pixel_y = -5
-	},
+/obj/machinery/shower/directional/west,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -1483,9 +1400,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/structure/cable/blue{
-	icon_state = "4-8"
-	},
+/obj/structure/cable/layer3,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
@@ -1542,7 +1457,7 @@
 	dir = 5
 	},
 /obj/item/healthanalyzer/advanced,
-/obj/item/reagent_containers/glass/bottle/charcoal{
+/obj/item/reagent_containers/cup/bottle/charcoal{
 	pixel_x = -9;
 	pixel_y = 11
 	},
@@ -1554,8 +1469,8 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "IG" = (
-/obj/effect/decal/warning_stripes/southwest{
-	color = "1F1F1F"
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
 	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
@@ -1589,14 +1504,11 @@
 /turf/simulated/floor/engine,
 /area/ruin/powered/pirateship)
 "IZ" = (
-/obj/effect/decal/warning_stripes/south,
-/obj/structure/cable/cyan{
-	icon_state = "6-9"
-	},
-/obj/structure/cable/blue{
-	icon_state = "6-8"
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
 	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "Ja" = (
@@ -1619,7 +1531,9 @@
 /area/ruin/unpowered/safe_cave)
 "Jf" = (
 /obj/structure/dispenser/oxygen,
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /obj/machinery/light/small{
 	dir = 4
 	},
@@ -1654,6 +1568,7 @@
 /obj/effect/decal/cleanable/blood/gibs/robot/down,
 /obj/item/light/tube/large,
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/green,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "JO" = (
@@ -1674,6 +1589,7 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/stairs/lavaland_air,
 /area/ruin/powered/pirateship)
 "KA" = (
@@ -1689,7 +1605,7 @@
 /area/ruin/powered/pirateship)
 "KD" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/disco,
+/obj/machinery/jukebox/disco,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "KE" = (
@@ -1727,8 +1643,8 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
 "LT" = (
-/obj/effect/decal/warning_stripes/yellow/partial,
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/delivery/partial,
+/obj/effect/turf_decal/arrows/black{
 	color = "EDCBFF"
 	},
 /obj/effect/decal/cleanable/dust,
@@ -1736,11 +1652,7 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "LZ" = (
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
+/obj/structure/cable/layer1,
 /obj/item/gps{
 	pixel_x = -9;
 	pixel_y = 6
@@ -1763,8 +1675,8 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
 "Md" = (
-/obj/effect/decal/warning_stripes/yellow/partial,
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/delivery/partial,
+/obj/effect/turf_decal/arrows/black{
 	color = "EDCBFF"
 	},
 /obj/effect/decal/cleanable/dust,
@@ -1788,19 +1700,17 @@
 /obj/structure/railing/corner{
 	dir = 1
 	},
-/obj/structure/cable/pink{
-	icon_state = "5-8"
-	},
 /obj/item/stack/sheet/metal{
 	amount = 10;
 	pixel_x = -13;
 	pixel_y = -13
 	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "Nt" = (
-/obj/effect/decal/warning_stripes/yellow,
+/obj/effect/turf_decal/delivery,
 /obj/item/extinguisher{
 	pixel_x = 7;
 	pixel_y = 5
@@ -1817,7 +1727,7 @@
 /obj/item/reagent_containers/syringe{
 	pixel_y = -11
 	},
-/obj/item/reagent_containers/glass/bottle/morphine{
+/obj/item/reagent_containers/cup/bottle/morphine{
 	pixel_x = -10;
 	pixel_y = -7
 	},
@@ -1834,7 +1744,9 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
 "Oe" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/structure/shuttle/engine/heater{
 	icon_state = "heater3x3_side"
 	},
@@ -1850,10 +1762,10 @@
 /obj/structure/rack,
 /obj/structure/railing,
 /obj/machinery/power/apc/worn_out/directional/west,
-/obj/effect/decal/warning_stripes/south,
-/obj/structure/cable/blue{
-	icon_state = "4-8"
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
 	},
+/obj/structure/cable/layer3,
 /obj/item/pickaxe/drill{
 	pixel_x = -1;
 	pixel_y = 1
@@ -1866,7 +1778,7 @@
 /area/ruin/powered/pirateship)
 "Ot" = (
 /obj/structure/spider/stickyweb,
-/obj/structure/toilet,
+/obj/structure/toilet/directional/north,
 /obj/structure/curtain/open/shower/security,
 /obj/structure/spider/cocoon,
 /obj/effect/decal/cleanable/dust,
@@ -1886,6 +1798,7 @@
 /obj/item/trash/sosjerky,
 /obj/item/trash/raisins,
 /obj/item/trash/pistachios,
+/obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "OE" = (
@@ -1901,7 +1814,7 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "OI" = (
-/obj/item/reagent_containers/food/drinks/bottle/absinthe/premium{
+/obj/item/reagent_containers/cup/glass/bottle/absinthe/premium{
 	pixel_x = -5;
 	pixel_y = -6
 	},
@@ -1909,14 +1822,16 @@
 	pixel_x = 8;
 	pixel_y = 3
 	},
-/obj/item/reagent_containers/food/drinks/bottle/absinthe/premium{
+/obj/item/reagent_containers/cup/glass/bottle/absinthe/premium{
 	pixel_x = 3;
 	pixel_y = -10
 	},
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
 "Ps" = (
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/lavaland_air,
@@ -1930,11 +1845,11 @@
 	dir = 9;
 	pixel_x = -2
 	},
-/obj/structure/cable/green{
-	icon_state = "0-8"
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
 	},
-/obj/effect/decal/warning_stripes/northeastcorner,
 /obj/structure/closet/walllocker/emerglocker/directional/east,
+/obj/structure/cable/layer1,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "PA" = (
@@ -1944,24 +1859,14 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/structure/cable/blue{
-	icon_state = "4-8"
-	},
-/obj/structure/cable/orange{
-	icon_state = "5-9"
-	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "PL" = (
 /obj/machinery/power/terminal,
-/obj/structure/cable/yellow{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/structure/cable/orange{
-	icon_state = "4-5"
-	},
+/obj/structure/cable/layer1,
+/obj/structure/cable/orange,
 /obj/machinery/power/apc/worn_out/directional/west,
 /obj/effect/decal/cleanable/glass{
 	pixel_x = 16;
@@ -1970,14 +1875,14 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	pixel_x = 4
 	},
-/obj/effect/decal/warning_stripes/northwestcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 1
+	},
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "PT" = (
 /obj/machinery/atmospherics/binary/pump,
-/obj/structure/cable/yellow{
-	icon_state = "1-8"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/glass{
 	pixel_x = -9;
 	pixel_y = 12
@@ -2035,11 +1940,11 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dust,
-/obj/item/reagent_containers/food/drinks/bottle/rum{
+/obj/item/reagent_containers/cup/glass/bottle/rum{
 	pixel_x = -7;
 	pixel_y = 9
 	},
-/obj/item/reagent_containers/food/drinks/bottle/rum{
+/obj/item/reagent_containers/cup/glass/bottle/rum{
 	pixel_x = 5;
 	pixel_y = 9
 	},
@@ -2054,10 +1959,8 @@
 	dir = 4;
 	pixel_y = -4
 	},
-/obj/structure/cable/green{
-	icon_state = "1-6"
-	},
 /obj/effect/decal/cleanable/dust,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "QU" = (
@@ -2066,9 +1969,7 @@
 	dir = 4;
 	pixel_x = -2
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/item/newspaper{
 	pixel_x = -4;
 	pixel_y = -2
@@ -2093,11 +1994,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dust,
-/obj/structure/cable/yellow{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
+/obj/structure/cable/layer1,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "Ro" = (
@@ -2229,12 +2126,7 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dust,
-/obj/structure/cable/orange{
-	icon_state = "1-2"
-	},
-/obj/structure/cable/yellow{
-	icon_state = "2-4"
-	},
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "UD" = (
@@ -2268,11 +2160,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -2289,13 +2177,11 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
-/obj/structure/cable/white{
-	icon_state = "2-8"
-	},
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "Vz" = (
@@ -2303,12 +2189,14 @@
 	pixel_x = -11;
 	pixel_y = 12
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/item/mop{
 	pixel_x = -6;
 	pixel_y = -17
 	},
-/obj/item/reagent_containers/glass/bucket{
+/obj/item/reagent_containers/cup/bucket{
 	pixel_x = -9;
 	pixel_y = -7
 	},
@@ -2316,7 +2204,9 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "VS" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/machinery/atmospherics/pipe/manifold/visible,
 /obj/structure/shuttle/engine/heater{
 	icon_state = "heater3x3"
@@ -2332,14 +2222,9 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/lavaland/surface/outdoors)
 "Wc" = (
-/obj/structure/cable/blue{
-	icon_state = "4-8"
-	},
+/obj/structure/cable/layer3,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/structure/cable/orange{
-	icon_state = "1-8"
-	},
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -2355,11 +2240,7 @@
 	pixel_x = -2
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/scrubbers,
-/obj/structure/cable/yellow{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-5"
-	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -2383,7 +2264,9 @@
 /obj/machinery/atmospherics/pipe/simple/visible/supply{
 	pixel_x = -2
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
 	dir = 5
 	},
@@ -2395,7 +2278,7 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "Xk" = (
-/obj/item/reagent_containers/food/condiment/rice,
+/obj/item/reagent_containers/condiment/rice,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -2406,9 +2289,7 @@
 	name = "Broken Computer"
 	},
 /obj/item/dice/d2,
-/obj/structure/cable{
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /obj/item/radio/intercom/directional/east,
 /obj/effect/decal/cleanable/dust,
 /obj/machinery/light/small{
@@ -2480,19 +2361,14 @@
 	dir = 5;
 	pixel_x = -2
 	},
-/obj/structure/cable/green{
-	icon_state = "1-4"
-	},
-/obj/structure/cable/green{
-	icon_state = "1-8"
-	},
+/obj/structure/cable/layer1,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "YH" = (
-/obj/structure/cable{
-	icon_state = "1-8"
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
-/obj/effect/decal/warning_stripes/east,
 /obj/item/stack/sheet/mineral/plasma{
 	amount = 5;
 	pixel_x = -2;
@@ -2501,7 +2377,9 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "YI" = (
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/effect/decal/cleanable/glass,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating/lavaland_air,
@@ -2527,8 +2405,8 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "ZL" = (
-/obj/effect/decal/warning_stripes/west{
-	color = "1F1F1F"
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
 	},
 /turf/simulated/floor/mineral/plastitanium/lavaland_air,
 /area/ruin/powered/pirateship)
@@ -3496,7 +3374,7 @@ Oo
 DG
 TD
 Uk
-rF
+qF
 hW
 mC
 eG

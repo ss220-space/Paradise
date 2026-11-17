@@ -128,21 +128,16 @@
 				return
 			var/mob/living/living = target
 			visible_message(span_warning("[user]'s [src] sparks for a moment with bright light!"))
-			user.mob_light(LIGHT_COLOR_HOLY_MAGIC, 3, _duration = 2) //No questions
+			user.mob_light(LIGHT_COLOR_HOLY_MAGIC, 3, duration = 2) //No questions
 
-			if(living.null_rod_check())
+			if(living.can_block_magic(MAGIC_RESISTANCE_HOLY))
 				visible_message(span_warning("[target]'s holy weapon absorbs the light!"))
 				deplete_spell()
 				return
 
-			if(ismindshielded(living))
-				target.visible_message(span_warning("Имплант [target.declent_ru(GENITIVE)] блокирует свет!"))
-				return
-
 			living.Knockdown(3 SECONDS)
 			living.apply_damage(55, STAMINA)
-			if(!ismindshielded(living))
-				living.apply_status_effect(STATUS_EFFECT_STAMINADOT)
+			living.apply_status_effect(STATUS_EFFECT_STAMINADOT)
 			living.flash_eyes(1, TRUE)
 			if(isrobot(living))
 				var/mob/living/silicon/robot/robot = living
@@ -158,7 +153,7 @@
 		if(KNOCK_SPELL)
 			if(!proximity_flag) //magical key only works if you're close enough
 				return
-			if(istype(target, /obj/machinery/door))
+			if(is_door(target))
 				var/obj/machinery/door/door = target
 				if(istype(door, /obj/machinery/door/airlock/hatch/gamma))
 					return
@@ -170,7 +165,7 @@
 				deplete_spell()
 			else if(iscloset(target))
 				var/obj/structure/closet/closet = target
-				if(istype(closet, /obj/structure/closet/secure_closet))
+				if(is_secure_closet(closet))
 					var/obj/structure/closet/secure_closet/SC = closet
 					SC.locked = FALSE
 				playsound(get_turf(usr), 'sound/magic/knock.ogg', 20, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
@@ -232,12 +227,14 @@
 	attack_verb = list("уколол", "ткнул", "полоснул")
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	w_class = WEIGHT_CLASS_HUGE
-	block_chance = 20
 	needs_permit = TRUE
 
 /obj/item/twohanded/ratvarian_spear/Initialize(mapload)
 	. = ..()
 	enchants = GLOB.spear_spells
+
+/obj/item/twohanded/ratvarian_spear/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2.5, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES, _parry_cooldown = (2 / 3) SECONDS ) // 0.666667 seconds for 60% uptime.
 
 /obj/item/twohanded/ratvarian_spear/update_icon_state()
 	icon_state = "ratvarian_spear[HAS_TRAIT(src, TRAIT_WIELDED)]"
@@ -286,7 +283,7 @@
 			if(!iscarbon(target))
 				return
 			var/mob/living/carbon/carbon = target
-			if(carbon.mind?.isholy)
+			if(carbon.mind && HAS_MIND_TRAIT(carbon, TRAIT_HOLY))
 				to_chat(carbon, span_danger("You feel as foreigner thoughts tries to pierce your mind..."))
 				deplete_spell()
 				return
@@ -321,12 +318,14 @@
 	force = 25
 	armour_penetration = 30
 	sharp = TRUE
-	block_chance = 25
 	hitsound = 'sound/weapons/bladeslice.ogg'
 
 /obj/item/clock_borg_spear/Initialize(mapload)
 	. = ..()
 	enchants = GLOB.spear_spells
+
+/obj/item/clock_borg_spear/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2.2, _stamina_coefficient = 0.45, _parryable_attack_types = ALL_ATTACK_TYPES, _parry_cooldown = (2 / 3) SECONDS ) // 0.666667 seconds for 60% uptime.
 
 /obj/item/clock_borg_spear/update_overlays()
 	. = ..()
@@ -345,7 +344,7 @@
 			if(!iscarbon(target))
 				return
 			var/mob/living/carbon/carbon = target
-			if(carbon.mind?.isholy)
+			if(carbon.mind && HAS_MIND_TRAIT(carbon, TRAIT_HOLY))
 				to_chat(carbon, span_danger("You feel as foreigner thoughts tries to pierce your mind..."))
 				deplete_spell()
 				return
@@ -377,11 +376,13 @@
 	throwforce = 40
 	w_class = WEIGHT_CLASS_HUGE
 	needs_permit = TRUE
-	block_chance = 25
 
 /obj/item/twohanded/clock_hammer/Initialize(mapload)
 	. = ..()
 	enchants = GLOB.hammer_spells
+
+/obj/item/twohanded/clock_hammer/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2.2, _stamina_coefficient = 0.45, _parryable_attack_types = ALL_ATTACK_TYPES, _parry_cooldown = (2 / 3) SECONDS ) // 0.666667 seconds for 60% uptime.
 
 /obj/item/twohanded/clock_hammer/ComponentInitialize()
 	. = ..()
@@ -447,9 +448,9 @@
 		if(CRUSH_SPELL)
 			if(ishuman(living))
 				var/mob/living/carbon/human/human = living
-				var/obj/item/rod = human.null_rod_check()
-				if(rod)
-					human.visible_message(span_danger("[human]'s [rod] shines as it deflects magic from [user]!"))
+				var/atom/antimagic_source = human.can_block_magic_and_get_source()
+				if(antimagic_source)
+					human.visible_message(span_danger("[antimagic_source] shines as it deflects magic from [user]!"))
 					deplete_spell()
 					return
 				var/obj/item/organ/external/BP = pick(human.bodyparts)
@@ -566,16 +567,16 @@
 	if(isclocker(target))
 		return
 	if(ishuman(target) && enchant_type == BLOODSHED_SPELL)
-		var/mob/living/carbon/human/human = target
-		var/obj/item/organ/external/bodypart = pick(human.bodyparts)
+		var/mob/living/carbon/human/human_target = target
+		var/obj/item/organ/external/bodypart = pick(human_target.bodyparts)
 		if(bodypart.internal_bleeding())
-			to_chat(user, span_warning("You tear through [human]'s skin releasing the blood from [human.p_their()] [bodypart.name]!"))
-			playsound(get_turf(human), 'sound/effects/pierce.ogg', 30, TRUE)
-			human.setBlood(max(human.blood_volume - 100, 0))
-			var/splatter_dir = get_angle(user, human)
-			blood_color = human.dna.species.blood_color
-			new /obj/effect/temp_visual/dir_setting/bloodsplatter(human.drop_location(), splatter_dir, blood_color)
-			human.emote("scream")
+			to_chat(user, span_warning("You tear through [human_target]'s skin releasing the blood from [human_target.p_their()] [bodypart.name]!"))
+			playsound(get_turf(human_target), 'sound/effects/pierce.ogg', 30, TRUE)
+			human_target.setBlood(max(human_target.blood_volume - 100, 0))
+			var/splatter_color = human_target.get_blood_color()
+			if(splatter_color)
+				new /obj/effect/temp_visual/dir_setting/bloodsplatter(human_target.drop_location(), get_angle(user, human_target), splatter_color)
+			human_target.emote("scream")
 			deplete_spell()
 	if(swordsman)
 		user.changeNext_move(CLICK_CD_RAPID)
@@ -601,11 +602,13 @@
 	throw_range = 3
 	attack_verb = list("стукнул", "толкнул", "долбанул", "ударил")
 	hitsound = 'sound/weapons/smash.ogg'
-	block_chance = 55
 
 /obj/item/shield/clock_buckler/Initialize(mapload)
 	. = ..()
 	enchants = GLOB.shield_spells
+
+/obj/item/shield/clock_buckler/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.4, _parry_time_out_time = PARRY_SHIELD_TIMEOUT, _parryable_attack_types = ALL_ATTACK_TYPES)
 
 /obj/item/shield/clock_buckler/update_overlays()
 	. = ..()
@@ -851,21 +854,26 @@
 	normal_armor = armor //initialize, so it will be easier to change armors stats
 	harden_armor = getArmor(arglist(harden_armor))
 
+/obj/item/clothing/suit/armor/clockwork/Destroy()
+	normal_armor = null
+	harden_armor = null
+	return ..()
+
 /obj/item/clothing/suit/armor/clockwork/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text, final_block_chance, damage, attack_type)
 	if(enchant_type == ABSORB_SPELL && isclocker(owner))
 		owner.visible_message(span_danger("[attack_text] is absorbed by [src] sparks!"))
 		playsound(loc, "sparks", 100, TRUE)
 		new /obj/effect/temp_visual/ratvar/sparks(get_turf(owner))
 		deplete_spell()
-		return TRUE
-	return FALSE
+		return HIT_RESULT_SUCCESS
+	return HIT_RESULT_FAILED
 
 /obj/item/clothing/suit/armor/clockwork/IsReflect(def_zone)
 	if(!ishuman(loc))
-		return FALSE
+		return REFLECT_NOTHING
 	var/mob/living/carbon/human/owner = loc
 	if(owner.wear_suit != src)
-		return FALSE
+		return REFLECT_NOTHING
 	if(enchant_type == REFLECT_SPELL && isclocker(owner))
 		playsound(loc, "sparks", 100, TRUE)
 		new /obj/effect/temp_visual/ratvar/sparks(get_turf(owner))
@@ -874,8 +882,8 @@
 			deplete_spell()
 		else
 			reflect_uses--
-		return TRUE
-	return FALSE
+		return REFLECT_NORMAL
+	return REFLECT_NOTHING
 
 /obj/item/clothing/suit/armor/clockwork/attack_self(mob/user)
 	. = ..()
@@ -968,7 +976,7 @@
 			if(human.gloves != src)
 				to_chat(human, span_notice("You should wear [src]!"))
 				return
-			if(human.mind.martial_art)
+			if(!human.can_use_rapid_gloves())
 				to_chat(human, span_warning("You're too powerful to use it!"))
 				return
 			ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT(FASTPUNCH_SPELL))
@@ -996,7 +1004,7 @@
 		return
 	if(enchant_type == STUNHAND_SPELL && isliving(A))
 		var/mob/living/living = A
-		if(living.null_rod_check())
+		if(living.can_block_magic(MAGIC_RESISTANCE_HOLY))
 			src.visible_message(span_warning("[living]'s holy weapon absorbs the light!"))
 			deplete_spell()
 			return
@@ -1013,7 +1021,7 @@
 		playsound(loc, 'sound/weapons/egloves.ogg', 50, TRUE, -1)
 		add_attack_logs(user, living, "Stunned with [src]")
 		deplete_spell()
-	if(north_star && !user.mind.martial_art)
+	if(north_star && user.can_use_rapid_gloves())
 		user.changeNext_move(CLICK_CD_RAPID)
 	if(fire_casting && iscarbon(A))
 		var/mob/living/carbon/C = A
@@ -1217,9 +1225,7 @@
 		apc = loc
 	else
 		stack_trace("Invalid location for Integration cog")
-
-/obj/machinery/integration_cog/emp_act(severity)
-	return
+	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 
 /obj/machinery/integration_cog/process(seconds_per_tick)
 	if(apc.cell?.charge > 0 && apc.operating)
@@ -1266,10 +1272,9 @@
 	var/obj/item/borg/upgrade/vtec/vtec_upgrade = locate() in robot.upgrades
 	if(!vtec_upgrade)
 		vtec_upgrade = new
-		if(vtec_upgrade.action(robot))
-			robot.install_upgrade(vtec_upgrade)
-		else
+		if(!robot.install_upgrade(vtec_upgrade, user))
 			qdel(vtec_upgrade)
+			return .
 
 // A drone shell. Just click on it and it will boot up itself!
 /obj/item/clockwork/cogscarab
@@ -1384,7 +1389,7 @@
 			if(TIME_SPELL)
 				add_attack_logs(user, user, "Time stopped with [src]")
 				qdel(src)
-				new /obj/effect/timestop/clockwork(get_turf(user), null, null, list(user))
+				new /obj/effect/timestop/slowing(get_turf(user), null, null, list(user))
 			if(RECONSTRUCT_SPELL)
 				add_attack_logs(user, user, "Reconstructed with [src]")
 				qdel(src)
@@ -1519,7 +1524,7 @@
 	clocker.heal_overall_damage(heal, heal, affect_robotic = robo_affect_heal)
 	if(!can_adv_heal)
 		return
-	clocker.reagents?.add_reagent("epinephrine", 5)
+	clocker.reagents?.add_reagent(/datum/reagent/medicine/epinephrine, 5)
 	var/mob/living/carbon/human/H = clocker
 	for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
 		bodypart.stop_internal_bleeding()
@@ -1579,10 +1584,10 @@
 	. = ..()
 	playsound(src, soundin = 'sound/magic/clockwork/heart_beat.ogg', vol = 100, vary = FALSE, extrarange = radius, pressure_affected = FALSE, falloff_distance = radius)
 
-/obj/effect/temp_visual/ratvar/reconstruct/heart_pulse/New()
-	radius = GLOB.heart.pulse_range
-	sleep_time = 1 * GLOB.heart.pulse_range
-	duration = 1 * GLOB.heart.pulse_range
+/obj/effect/temp_visual/ratvar/reconstruct/heart_pulse/Initialize(mapload, pulse_range)
+	radius = pulse_range
+	sleep_time = 1 * pulse_range
+	duration = 1 * pulse_range
 	. = ..()
 
 /obj/effect/temp_visual/ratvar/reconstruct/heart_pulse/heal

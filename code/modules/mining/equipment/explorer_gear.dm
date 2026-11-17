@@ -33,7 +33,7 @@
 	)
 
 /obj/item/clothing/suit/hooded/explorer/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "костюм исследователя",
 		GENITIVE = "костюма исследователя",
 		DATIVE = "костюму исследователя",
@@ -72,7 +72,7 @@
 	)
 
 /obj/item/clothing/head/hooded/explore/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "капюшон исследователя",
 		GENITIVE = "капюшона исследователя",
 		DATIVE = "капюшону исследователя",
@@ -105,7 +105,7 @@
 	)
 
 /obj/item/clothing/suit/space/hostile_environment/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Э.К.З.О. костюм",
 		GENITIVE = "Э.К.З.О. костюма ",
 		DATIVE = "Э.К.З.О. костюму",
@@ -128,10 +128,20 @@
 	var/mob/living/carbon/C = loc
 	if(istype(C) && prob(2)) //cursed by bubblegum
 		if(prob(15))
-			new /obj/effect/hallucination/delusion(C.loc, C, force_kind = "demon", duration = 100, skip_nearby = 0)
+			C.cause_hallucination(/datum/hallucination/delusion/preset/demon, "hostile environment suit hallucination", duration = 100, skip_nearby = FALSE)
 			to_chat(C, span_colossus("<b>[pick("МЕНЯ НЕ УБИТЬ.", "НАЧНИ ТУТ РЕЗНЮ!", "Я ТЕБЯ ВИЖУ.", "МЫ ОДНО ЦЕЛОЕ!", "СМЕРТИ МЕНЯ НЕ СДЕРЖАТЬ.", "УСТРОЙ КРОВАВУЮ БАНЮ!")]</b>"))
 		else
 			to_chat(C, span_warning("[pick("Вы слышите тихий шепот.", "Вы чуете пепел.", "Вам жарко.", "Вы слышите рёв вдали.")]"))
+
+/obj/item/clothing/suit/space/hostile_environment/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents)
+	. = ..()
+	// We are in the nullspace
+	if(!new_turf)
+		return
+	if(!is_mining_level(new_turf.z))
+		armor = getArmor(melee = 35, bullet = 25, laser = 25, energy = 25, bomb = 25, bio = 50, fire = 50, acid = 50)
+		return
+	armor = getArmor(melee = 70, bullet = 50, laser = 50, energy = 50, bomb = 50, bio = 100, fire = 100, acid = 100)
 
 /obj/item/clothing/head/helmet/space/hostile_environment
 	name = "H.E.C.K. helmet"
@@ -153,7 +163,7 @@
 	)
 
 /obj/item/clothing/head/helmet/space/hostile_environment/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Э.К.З.О. шлем",
 		GENITIVE = "Э.К.З.О. шлема ",
 		DATIVE = "Э.К.З.О. шлему",
@@ -171,6 +181,16 @@
 /obj/item/clothing/head/helmet/space/hostile_environment/update_overlays()
 	. = ..()
 	. += mutable_appearance(icon, "hostile_env_glass", appearance_flags = RESET_COLOR)
+
+/obj/item/clothing/head/helmet/space/hostile_environment/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents)
+	. = ..()
+	// We are in the nullspace
+	if(!new_turf)
+		return
+	if(!is_mining_level(new_turf.z))
+		armor = getArmor(melee = 35, bullet = 25, laser = 25, energy = 25, bomb = 25, bio = 50, fire = 50, acid = 50)
+		return
+	armor = getArmor(melee = 70, bullet = 50, laser = 50, energy = 50, bomb = 50, bio = 100, fire = 100, acid = 100)
 
 /obj/item/clothing/head/helmet/space/hardsuit/champion
 	name = "champion's helmet"
@@ -191,7 +211,7 @@
 	)
 
 /obj/item/clothing/head/helmet/space/hardsuit/champion/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "чемпионский шлем",
 		GENITIVE = "чемпионского шлема",
 		DATIVE = "чемпионскому шлему",
@@ -221,7 +241,7 @@
 	)
 
 /obj/item/clothing/suit/space/hardsuit/champion/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "чемпионская броня",
 		GENITIVE = "чемпионской брони",
 		DATIVE = "чемпионской броне",
@@ -236,7 +256,7 @@
 	item_color = "templar"
 
 /obj/item/clothing/head/helmet/space/hardsuit/champion/templar/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шлем Чёрного Храмовника",
 		GENITIVE = "шлема Чёрного Храмовника",
 		DATIVE = "шлему Чёрного Храмовника",
@@ -250,10 +270,10 @@
 	icon_state = "darktemplar-follower0"
 	item_color = "darktemplar-follower0"
 	helmettype = /obj/item/clothing/head/helmet/space/hardsuit/champion/templar
-	species_restricted = list(SPECIES_HUMAN, SPECIES_SLIMEPERSON, SPECIES_SKELETON, SPECIES_NUCLEATION, SPECIES_MACNINEPERSON, SPECIES_PLASMAMAN, SPECIES_DIONA, SPECIES_KIDAN, SPECIES_SHADOW_BASIC) // only humanoids. And we don't have animal sprites.
+	species_restricted = list(SPECIES_HUMAN, SPECIES_SLIMEPERSON, SPECIES_SKELETON, SPECIES_NUCLEATION, SPECIES_MACHINEPERSON, SPECIES_PLASMAMAN, SPECIES_DIONA, SPECIES_KIDAN, SPECIES_SHADOW_BASIC) // only humanoids. And we don't have animal sprites.
 
 /obj/item/clothing/suit/space/hardsuit/champion/templar/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "доспехи Чёрного Храмовника",
 		GENITIVE = "доспехов Чёрного Храмовника",
 		DATIVE = "доспехам Чёрного Храмовника",
@@ -268,7 +288,7 @@
 	item_color = "hightemplar"
 
 /obj/item/clothing/head/helmet/space/hardsuit/champion/templar/premium/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шлем высшего Чёрного Храмовника",
 		GENITIVE = "шлема высшего Чёрного Храмовника",
 		DATIVE = "шлему высшего Чёрного Храмовника",
@@ -284,7 +304,7 @@
 	helmettype = /obj/item/clothing/head/helmet/space/hardsuit/champion/templar/premium
 
 /obj/item/clothing/suit/space/hardsuit/champion/templar/premium/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "доспехи высшего Чёрного Храмовника",
 		GENITIVE = "доспехов высшего Чёрного Храмовника",
 		DATIVE = "доспехам высшего Чёрного Храмовника",
@@ -299,7 +319,7 @@
 	item_color = "inquisitor"
 
 /obj/item/clothing/head/helmet/space/hardsuit/champion/inquisitor/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шлем инквизитора",
 		GENITIVE = "шлема инквизитора",
 		DATIVE = "шлему инквизитора",
@@ -315,7 +335,7 @@
 	helmettype = /obj/item/clothing/head/helmet/space/hardsuit/champion/inquisitor
 
 /obj/item/clothing/suit/space/hardsuit/champion/inquisitor/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "скафандр инквизитора",
 		GENITIVE = "скафандра инквизитора",
 		DATIVE = "скафандру инквизитора",
@@ -353,7 +373,7 @@
 	)
 
 /obj/item/clothing/suit/hooded/pathfinder/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мантия первопроходца",
 		GENITIVE = "мантии первопроходца",
 		DATIVE = "мантии первопроходца",
@@ -384,7 +404,7 @@
 	)
 
 /obj/item/clothing/head/hooded/pathfinder/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "каса первопроходца",
 		GENITIVE = "касы первопроходца",
 		DATIVE = "касе первопроходца",
@@ -401,7 +421,7 @@
 	hoodtype = /obj/item/clothing/head/hooded/explorer/mining
 
 /obj/item/clothing/suit/hooded/explorer/mining/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "белый костюм исследователя",
 		GENITIVE = "белого костюма исследователя",
 		DATIVE = "белому костюму исследователя",
@@ -416,7 +436,7 @@
 	item_state = "mining_explorer"
 
 /obj/item/clothing/head/hooded/explorer/mining/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "белый капюшон исследователя",
 		GENITIVE = "белого капюшона исследователя",
 		DATIVE = "белому капюшону исследователя",

@@ -10,6 +10,7 @@
 	clown_gain_text = "Your syndicate training has allowed you to overcome your clownish nature, allowing you to wield weapons without harming yourself."
 	clown_removal_text = "You lose your syndicate training and return to your own clumsy, clownish self."
 	antag_menu_name = "Раб"
+	has_skill_bonus = FALSE
 	/// Whether mindslave uses special handling on transfer mind.
 	var/special = FALSE
 	/// Icon slave master will get, must be without "hud" prefix.
@@ -105,3 +106,21 @@
 // Helper proc that determines if a mob is a mindslave.
 /proc/ismindslave(mob/living/carbon/human/slave)
 	return istype(slave) && slave.mind?.has_antag_datum(/datum/antagonist/mindslave, FALSE)
+
+//Mindslaved thrall risen by the wizards necromantic stone
+/datum/antagonist/mindslave/necromancy
+	name = "Necromancy-risen Thrall"
+	master_hud_icon = "wizard"
+
+/datum/antagonist/mindslave/necromancy/apply_innate_effects(mob/living/mob_override)
+	. = ..()
+	var/mob/mob = .
+	ADD_TRAIT(mob, TRAIT_NECROMANT_CURSED, UNIQUE_TRAIT_SOURCE(src))
+
+/datum/antagonist/mindslave/necromancy/remove_innate_effects(mob/living/mob_override)
+	. = ..()
+	var/mob/mob = .
+	REMOVE_TRAIT(mob, TRAIT_NECROMANT_CURSED, UNIQUE_TRAIT_SOURCE(src))
+
+/datum/antagonist/mindslave/necromancy/plague_zombie
+	name = "Necromancy-risen Plague Zombie"

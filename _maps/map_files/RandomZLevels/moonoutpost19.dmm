@@ -98,21 +98,6 @@
 	},
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
-"ap" = (
-/obj/structure/alien/weeds,
-/obj/structure/bed/nest,
-/obj/item/clothing/mask/facehugger{
-	icon_state = "facehugger_impregnated";
-	item_state = "facehugger_impregnated";
-	stat = 2
-	},
-/obj/item/gun/projectile/automatic/pistol,
-/obj/effect/decal/cleanable/blood/gibs{
-	color = "red";
-	icon_state = "gib1_flesh"
-	},
-/turf/simulated/floor/plating/asteroid/airless,
-/area/moonoutpost19/hive)
 "aq" = (
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -365,10 +350,7 @@
 /area/moonoutpost19/syndicateoutpost)
 "aV" = (
 /obj/machinery/gateway,
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"
@@ -440,9 +422,7 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "bf" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -543,7 +523,9 @@
 /obj/item/radio/off{
 	pixel_x = 2
 	},
-/obj/effect/decal/warning_stripes/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "br" = (
@@ -560,7 +542,9 @@
 	info = "Log 1:<br>We got our promised supply drop today. We were only meant to get it, what, a week ago? This bloody gateway keeps desyncing itself, and that means subsisting off recycled water and carb packs. No clue where the damn thing connects to on its off days, and HQ say we are 'not to touch it if it isn't linking to command.' We dumped off the assload of crates Jim filled, got our boxes of oxygen, food and drink, and closed the portal.<br><br>Log 2:<br>Damn thing is acting up again. Three days no contact this time. I thought I heard clanking noises from it yesterday. Jim is going on about the NT base or some shit. We've been over this before &ndash; They don't know we're here, that engineer was too drunk to recognise his suit, especially since I had it painted orange. He's starting to get annoying. We're safe.<br><br>Log 3:<br>Gateway synced itself up automatically today. I opened it for an instant to spy through it, got a glimpse of the inside of a transport container. Either HQ's redecorating or something, or there's more than two of these things.";
 	name = "Personal Log"
 	},
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bs" = (
@@ -569,10 +553,10 @@
 	name = "Gateway Access";
 	req_access = list(150)
 	},
-/obj/structure/cable{
-	icon_state = "1-2"
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
 	},
-/obj/effect/decal/warning_stripes/north,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bt" = (
@@ -582,7 +566,9 @@
 /obj/structure/table,
 /obj/item/storage/firstaid/regular,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bu" = (
@@ -594,7 +580,9 @@
 	pixel_y = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bv" = (
@@ -606,9 +594,7 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "bw" = (
-/obj/structure/sink{
-	pixel_y = 28
-	},
+/obj/structure/sink/directional/north,
 /obj/machinery/light/small{
 	dir = 8
 	},
@@ -648,9 +634,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bB" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
@@ -672,9 +656,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bF" = (
-/obj/structure/toilet{
-	dir = 1
-	},
+/obj/structure/toilet/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -744,9 +726,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bQ" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/door/airlock/highsecurity{
 	locked = 1;
 	name = "Gateway";
@@ -755,9 +735,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/syndicateoutpost)
 "bR" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
+/obj/structure/cable,
 /obj/structure/table,
 /obj/item/storage/toolbox/mechanical{
 	pixel_x = -2;
@@ -765,7 +743,9 @@
 	},
 /obj/item/clothing/gloves/color/yellow,
 /obj/item/multitool,
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bS" = (
@@ -775,22 +755,15 @@
 	output_level = 15000;
 	outputting = 0
 	},
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bT" = (
-/obj/structure/cable{
-	d2 = 4;
-	icon_state = "0-4"
-	},
+/obj/structure/cable,
 /obj/machinery/computer/monitor,
-/obj/structure/cable{
-	icon_state = "4-8"
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
 	},
-/obj/effect/decal/warning_stripes/northeast,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bU" = (
@@ -798,12 +771,16 @@
 /obj/machinery/alarm/monitor/directional/north{
 	req_access = list(150)
 	},
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bV" = (
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bW" = (
@@ -829,7 +806,9 @@
 /obj/machinery/conveyor{
 	id = "awaysyndie"
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "bZ" = (
@@ -839,10 +818,10 @@
 /obj/structure/sign/poster/contraband/syndicate_recruitment{
 	pixel_y = 32
 	},
-/obj/effect/decal/warning_stripes/yellow/partial{
+/obj/effect/turf_decal/delivery/partial{
 	dir = 8
 	},
-/obj/effect/decal/warning_stripes/arrow{
+/obj/effect/turf_decal/arrows/black{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel/airless{
@@ -894,17 +873,19 @@
 	pixel_y = 32
 	},
 /obj/structure/alien/weeds/node,
-/obj/effect/decal/warning_stripes/northeastcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel/airless{
 	name = "floor"
 	},
 /area/moonoutpost19/syndicateoutpost)
 "cf" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -933,7 +914,9 @@
 /obj/structure/sign/securearea{
 	pixel_y = 32
 	},
-/obj/effect/decal/warning_stripes/northwestcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 1
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -942,9 +925,7 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "ci" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/structure/table,
 /obj/machinery/cell_charger,
 /obj/machinery/light/small{
@@ -955,18 +936,19 @@
 	info = "Alright, listen up. If you're reading this, I'm either taking a shit or I've been recalled back to Command. Either way, you'll need to know how to restore power. We've stolen this stuff from Nanotrasen, so all the equipment is jury-rigged. We have generators that work on both plasma and uranium, about 50 sheets should power the outpost for quite a while. If the generators aren't working, which is very likely, take the power cell on the desk and put it into the APC in the hallway. That should get the place running, at least for a little while.";
 	name = "Engineering Instructions"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cj" = (
 /obj/machinery/power/terminal{
 	dir = 1
 	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
 	},
-/obj/effect/decal/warning_stripes/north,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "ck" = (
@@ -976,7 +958,9 @@
 /area/moonoutpost19/syndicateoutpost)
 "cl" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/northwestcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 1
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cm" = (
@@ -986,7 +970,9 @@
 /obj/structure/sign/poster/contraband/hacking_guide{
 	pixel_x = 32
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cn" = (
@@ -1003,7 +989,9 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "cp" = (
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1049,12 +1037,7 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "ct" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1063,9 +1046,7 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "cu" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1076,9 +1057,7 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "cv" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -1088,15 +1067,11 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "cw" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cx" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/door/airlock/engineering{
 	name = "Power Maintenance";
 	req_access = list(150)
@@ -1104,34 +1079,20 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cy" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/moonoutpost19/syndicateoutpost)
-"cz" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cA" = (
 /obj/machinery/space_heater,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cB" = (
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
@@ -1139,7 +1100,9 @@
 /obj/machinery/mineral/processing_unit{
 	dir = 1
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/machinery/conveyor{
 	id = "awaysyndie"
 	},
@@ -1153,7 +1116,9 @@
 /area/moonoutpost19/syndicateoutpost)
 "cE" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1241,7 +1206,9 @@
 "cM" = (
 /obj/item/storage/box/lights/mixed,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cN" = (
@@ -1250,7 +1217,9 @@
 	desc = "A portable generator for emergency backup power.";
 	name = "P.A.C.M.A.N.-type portable generator"
 	},
-/obj/effect/decal/warning_stripes/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cO" = (
@@ -1260,12 +1229,16 @@
 	desc = "A portable generator for emergency backup power.";
 	name = "S.U.P.E.R.P.A.C.M.A.N.-type portable generator"
 	},
-/obj/effect/decal/warning_stripes/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cP" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cQ" = (
@@ -1274,7 +1247,9 @@
 	layer = 3.1;
 	name = "mining conveyor"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1351,7 +1326,9 @@
 /area/moonoutpost19/syndicateoutpost)
 "cW" = (
 /obj/structure/alien/weeds/node,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel/airless{
 	name = "floor"
 	},
@@ -1365,7 +1342,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/effect/decal/warning_stripes/yellow/hollow,
+/obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel/airless{
 	name = "floor"
 	},
@@ -1438,7 +1415,9 @@
 	input_dir = 1;
 	output_dir = 2
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/machinery/conveyor{
 	id = "awaysyndie"
 	},
@@ -1455,7 +1434,9 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1506,7 +1487,7 @@
 	amount = 10
 	},
 /obj/structure/alien/weeds,
-/obj/effect/decal/warning_stripes/yellow/hollow,
+/obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel/airless{
 	name = "floor"
 	},
@@ -1516,16 +1497,20 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
-/obj/effect/decal/warning_stripes/yellow/partial,
-/obj/effect/decal/warning_stripes/arrow,
-/obj/effect/decal/warning_stripes/northeastcorner,
+/obj/effect/turf_decal/delivery/partial,
+/obj/effect/turf_decal/arrows/black,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel/airless{
 	name = "floor"
 	},
 /area/moonoutpost19/syndicateoutpost)
 "dn" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1544,10 +1529,7 @@
 	desc = "A portable generator for emergency backup power.";
 	name = "S.U.P.E.R.P.A.C.M.A.N.-type portable generator"
 	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -1616,7 +1598,9 @@
 	},
 /area/moonoutpost19/syndicateoutpost)
 "dx" = (
-/obj/effect/decal/warning_stripes/northwestcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 1
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -1634,7 +1618,9 @@
 	icon_state = "bulb-broken";
 	status = 2
 	},
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /turf/simulated/floor/plating/airless{
 	name = "plating"
 	},
@@ -1650,9 +1636,7 @@
 /turf/simulated/mineral,
 /area/moonoutpost19/khonsu19)
 "dB" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -1662,7 +1646,9 @@
 /obj/item/clothing/mask/gas,
 /obj/item/pickaxe/drill,
 /obj/item/clothing/head/helmet/space/syndicate/orange,
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/plating/airless{
 	name = "plating"
 	},
@@ -1674,7 +1660,9 @@
 	pixel_y = -32
 	},
 /obj/machinery/portable_atmospherics/canister/oxygen,
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /turf/simulated/floor/plating/airless{
 	name = "plating"
 	},
@@ -1687,14 +1675,6 @@
 	icon = 'icons/effects/blood.dmi';
 	icon_state = "tracks"
 	},
-/turf/simulated/floor/plating/asteroid/airless,
-/area/moonoutpost19/khonsu19)
-"dF" = (
-/obj/item/flashlight/lantern{
-	icon_state = "lantern-on";
-	on = 1
-	},
-/obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/khonsu19)
 "dG" = (
@@ -1853,7 +1833,9 @@
 "eb" = (
 /obj/structure/rack,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/plating/airless{
 	name = "plating"
 	},
@@ -1899,9 +1881,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "ei" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 10
 	},
@@ -1913,29 +1893,22 @@
 	},
 /area/moonoutpost19/mo19research)
 "ej" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "ek" = (
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /obj/machinery/shieldwallgen{
 	locked = 0;
 	req_access = null
-	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
 	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19research)
@@ -2061,9 +2034,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "ex" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 4;
 	initialize_directions = 11
@@ -2084,22 +2055,20 @@
 	name = "xenobiology monitor";
 	network = list("MO19X")
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "ez" = (
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	desc = "A heavy duty blast door that opens mechanically. This one has been applied with an acid-proof coating.";
 	id_tag = "Awaylab";
 	name = "Acid-Proof containment chamber blast door"
 	},
-/obj/structure/cable,
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /turf/simulated/floor/plating,
@@ -2214,9 +2183,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "eO" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/visible,
 /obj/structure/chair/office/light{
 	dir = 4
@@ -2245,7 +2212,9 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -2311,10 +2280,7 @@
 	desc = "A portable generator for emergency backup power.";
 	name = "P.A.C.M.A.N.-type portable generator"
 	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "eZ" = (
@@ -2327,18 +2293,8 @@
 	},
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
-"fa" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/effect/mapping_helpers/turfs/damage,
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "fb" = (
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/machinery/power/smes{
 	charge = 1.5e+006;
 	input_level = 10000;
@@ -2352,17 +2308,12 @@
 /obj/machinery/power/terminal{
 	dir = 4
 	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/machinery/alarm/all_access/directional/north,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "fd" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/blood/tracks{
 	color = "red";
 	desc = "Your instincts say you shouldn't be following these.";
@@ -2383,9 +2334,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "fe" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "ff" = (
@@ -2393,9 +2342,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "fg" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/item/newspaper,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -2436,7 +2383,9 @@
 "fk" = (
 /obj/machinery/door/firedoor,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -2448,9 +2397,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "fm" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/visible,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -2465,25 +2412,12 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/moonoutpost19/mo19research)
-"fo" = (
-/obj/structure/cable,
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
-/obj/machinery/door/poddoor/preopen{
-	desc = "A heavy duty blast door that opens mechanically. This one has been applied with an acid-proof coating.";
-	id_tag = "Awaylab";
-	name = "Acid-Proof containment chamber blast door"
-	},
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/turf/simulated/floor/plating,
 /area/moonoutpost19/mo19research)
 "fp" = (
 /obj/structure/alien/weeds{
@@ -2508,12 +2442,6 @@
 	},
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
-"fr" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "fs" = (
 /obj/effect/decal/cleanable/blood/tracks{
 	color = "red";
@@ -2526,9 +2454,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "ft" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/blood/tracks{
 	color = "red";
 	desc = "Your instincts say you shouldn't be following these.";
@@ -2545,9 +2471,7 @@
 /obj/structure/sign/securearea{
 	pixel_x = 32
 	},
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
@@ -2593,27 +2517,14 @@
 	icon_state = "whitepurplecorner"
 	},
 /area/moonoutpost19/mo19research)
-"fx" = (
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "fy" = (
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/generic,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "fz" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -2621,38 +2532,32 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "fA" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "fB" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/door/firedoor,
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "fC" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds/node,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "fD" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 5
 	},
@@ -2676,7 +2581,9 @@
 /obj/item/shard{
 	icon_state = "small"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -2702,9 +2609,7 @@
 /obj/item/shard{
 	icon_state = "medium"
 	},
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -2795,25 +2700,11 @@
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
-"fN" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
-"fO" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "fP" = (
 /turf/simulated/wall/r_wall/rust,
 /area/moonoutpost19/mo19utilityroom)
 "fQ" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/research{
 	density = 0;
@@ -2830,12 +2721,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "fR" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
@@ -2893,15 +2779,6 @@
 /obj/item/cigbutt,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
-"fZ" = (
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "ga" = (
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -2916,10 +2793,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19research)
 "gc" = (
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/structure/grille,
 /obj/machinery/door/poddoor/preopen{
 	desc = "A heavy duty blast door that opens mechanically. This one has been applied with an acid-proof coating.";
@@ -2986,12 +2860,7 @@
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "gh" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/blood/oil{
 	color = "black"
 	},
@@ -2999,31 +2868,9 @@
 /area/moonoutpost19/mo19utilityroom)
 "gi" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
-"gj" = (
-/obj/structure/closet/secure_closet{
-	icon_state = "sec";
-	name = "security officer's locker";
-	req_access = list(271)
-	},
-/obj/item/clothing/suit/armor/vest,
-/obj/item/reagent_containers/spray/pepper,
-/obj/item/grenade/flashbang,
-/obj/item/storage/belt/security,
-/obj/item/reagent_containers/food/drinks/cans/beer{
-	pixel_x = -3;
-	pixel_y = -2
-	},
-/obj/machinery/alarm/all_access/directional/north,
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "red"
-	},
-/area/moonoutpost19/mo19research)
 "gk" = (
 /obj/structure/reagent_dispensers/peppertank{
 	pixel_x = -30
@@ -3061,9 +2908,7 @@
 /obj/structure/sign/biohazard{
 	pixel_x = 32
 	},
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -3081,7 +2926,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -3093,7 +2940,9 @@
 	},
 /obj/structure/closet/l3closet/scientist,
 /obj/structure/alien/weeds,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3110,24 +2959,24 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "gs" = (
 /obj/structure/alien/weeds/node,
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "gt" = (
-/obj/structure/sink{
-	dir = 8;
-	pixel_x = -12;
-	pixel_y = 2
-	},
+/obj/structure/sink/directional/west,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -3136,7 +2985,9 @@
 	},
 /area/moonoutpost19/mo19research)
 "gu" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
@@ -3145,10 +2996,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "gv" = (
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/structure/disposalpipe/segment{
 	desc = "An underfloor disposal pipe. This one has been applied with an acid-proof coating.";
 	dir = 4;
@@ -3159,7 +3007,6 @@
 	id_tag = "Awaylab";
 	name = "Acid-Proof containment chamber blast door"
 	},
-/obj/structure/cable,
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /turf/simulated/floor/plating,
@@ -3204,7 +3051,9 @@
 /obj/item/mmi,
 /obj/item/mmi,
 /obj/structure/alien/weeds,
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3235,7 +3084,9 @@
 	name = "Acid-Proof disposal pipe"
 	},
 /obj/structure/alien/weeds,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3355,7 +3206,9 @@
 	},
 /obj/item/pen,
 /obj/item/radio/off,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3370,41 +3223,21 @@
 	},
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
-"gO" = (
-/obj/structure/cable,
-/obj/machinery/door/poddoor/preopen{
-	desc = "A heavy duty blast door that opens mechanically. This one has been applied with an acid-proof coating.";
-	id_tag = "Awaylab";
-	name = "Acid-Proof containment chamber blast door"
-	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19research)
 "gP" = (
 /obj/effect/decal/cleanable/blood/oil{
 	color = "black"
 	},
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/power/apc/noalarm/directional/east{
 	cell_type = 15000;
 	locked = 0;
 	req_access = list();
 	start_charge = 100
 	},
-/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "gQ" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/item/stack/rods,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -3504,7 +3337,9 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3563,9 +3398,7 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19research)
 "hf" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/firealarm/no_alarm/directional/east,
 /obj/structure/alien/weeds,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -3617,9 +3450,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "hl" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/blood/oil{
 	color = "black"
 	},
@@ -3857,9 +3688,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "hH" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/cobweb,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -3880,16 +3709,7 @@
 /turf/simulated/wall,
 /area/moonoutpost19/mo19arrivals)
 "hL" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
-"hM" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -3907,7 +3727,7 @@
 	id_tag = "Awaybiohazard";
 	name = "Acid-Proof biohazard containment door"
 	},
-/obj/effect/decal/warning_stripes/yellow,
+/obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurplecorner"
@@ -3921,9 +3741,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "hQ" = (
-/obj/structure/toilet{
-	dir = 4
-	},
+/obj/structure/toilet/directional/west,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/small{
 	dir = 1
@@ -3949,10 +3767,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "hT" = (
-/obj/structure/sink{
-	dir = 4;
-	pixel_x = 11
-	},
+/obj/structure/sink/directional/east,
 /obj/structure/urinal{
 	pixel_y = 29
 	},
@@ -3965,18 +3780,14 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "hU" = (
-/obj/machinery/shower{
-	pixel_y = 16
-	},
+/obj/machinery/shower/directional/north,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
 /area/moonoutpost19/mo19arrivals)
 "hV" = (
-/obj/machinery/shower{
-	pixel_y = 16
-	},
+/obj/machinery/shower/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -4057,7 +3868,7 @@
 	name = "Acid-Proof biohazard containment door"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/decal/warning_stripes/yellow,
+/obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4069,7 +3880,7 @@
 	id_tag = "Awaybiohazard";
 	name = "Acid-Proof biohazard containment door"
 	},
-/obj/effect/decal/warning_stripes/yellow,
+/obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplecorner"
 	},
@@ -4080,7 +3891,9 @@
 	dir = 8
 	},
 /obj/item/circuitboard/teleporter,
-/obj/effect/decal/warning_stripes/northwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4138,10 +3951,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "il" = (
-/obj/structure/sink{
-	dir = 4;
-	pixel_x = 11
-	},
+/obj/structure/sink/directional/east,
 /obj/structure/mirror{
 	broken = 1;
 	desc = "Oh no, seven years of bad luck!";
@@ -4167,9 +3977,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "io" = (
-/obj/machinery/shower{
-	dir = 8
-	},
+/obj/machinery/shower/directional/east,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -4179,7 +3987,9 @@
 /obj/item/paicard{
 	pixel_x = 4
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4214,7 +4024,9 @@
 /area/moonoutpost19/mo19arrivals)
 "it" = (
 /obj/structure/rack,
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4228,7 +4040,9 @@
 	},
 /area/moonoutpost19/mo19research)
 "iv" = (
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4243,15 +4057,15 @@
 	info = "<i>19 06 2554</i><br><br><i>I fucking knew it. There was a major breach, that idiotic force field failed, and the xenomorphs rushed out and took out the scientists. I've managed to make it to my office and closed the blast doors. I can hear them trying to pry open the doors. Probably don't have long. I have no clue what has happened to the rest of the crew, for all I know they've been killed to produce more of the fucks.</i>";
 	name = "Hastily Written Note"
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "ix" = (
-/obj/structure/toilet{
-	dir = 4
-	},
+/obj/structure/toilet/directional/west,
 /obj/machinery/light/small{
 	dir = 1
 	},
@@ -4282,9 +4096,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "iB" = (
-/obj/machinery/shower{
-	dir = 8
-	},
+/obj/machinery/shower/directional/east,
 /obj/item/bikehorn/rubberducky,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -4328,9 +4140,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "iH" = (
-/obj/structure/sink{
-	pixel_y = 28
-	},
+/obj/structure/sink/directional/north,
 /obj/machinery/light/small{
 	dir = 8
 	},
@@ -4374,9 +4184,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "iL" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
@@ -4384,18 +4192,19 @@
 /obj/structure/sign/securearea{
 	pixel_y = 32
 	},
-/obj/machinery/shower{
-	dir = 4;
-	name = "emergency shower"
+/obj/machinery/shower/directional/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
 	},
-/obj/effect/decal/warning_stripes/northwest,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "iN" = (
 /obj/structure/closet/firecloset,
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4406,22 +4215,24 @@
 	},
 /obj/structure/table,
 /obj/machinery/computer/id_upgrader,
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "iP" = (
 /obj/machinery/light/small,
-/obj/effect/decal/warning_stripes/south,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "iQ" = (
-/obj/machinery/shower{
-	dir = 1
-	},
+/obj/machinery/shower/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -4497,9 +4308,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "ja" = (
-/obj/structure/toilet{
-	dir = 1
-	},
+/obj/structure/toilet/directional/south,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -4515,19 +4324,19 @@
 /obj/item/taperecorder{
 	pixel_x = -3
 	},
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
 "jd" = (
-/obj/structure/sink{
-	dir = 8;
-	pixel_x = -12;
-	pixel_y = 2
-	},
+/obj/structure/sink/directional/west,
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/southwest,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4594,7 +4403,9 @@
 "jn" = (
 /obj/structure/closet/emcloset,
 /obj/machinery/light/small,
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -4614,22 +4425,6 @@
 	dir = 5;
 	icon_state = "cafeteria"
 	},
-/area/moonoutpost19/mo19arrivals)
-"jq" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/firedoor,
-/obj/item/reagent_containers/food/condiment/peppermill{
-	pixel_x = 3
-	},
-/obj/item/reagent_containers/food/condiment/saltshaker{
-	pixel_x = -3
-	},
-/obj/machinery/door/poddoor/shutters{
-	dir = 8;
-	id_tag = "awaykitchen";
-	name = "Serving Hatch"
-	},
-/turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "jr" = (
 /obj/structure/closet/secure_closet{
@@ -4663,9 +4458,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "ju" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -4812,17 +4605,6 @@
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
-"jQ" = (
-/obj/structure/table,
-/obj/item/book/manual/barman_recipes{
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/food/drinks/shaker,
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "cafeteria"
-	},
-/area/moonoutpost19/mo19arrivals)
 "jR" = (
 /obj/structure/table,
 /obj/item/storage/box/donkpockets{
@@ -4863,9 +4645,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "jW" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "jX" = (
@@ -4912,13 +4692,6 @@
 /obj/structure/reagent_dispensers/fueltank,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
-"kc" = (
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
-/obj/effect/mapping_helpers/turfs/damage,
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "kd" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
@@ -4950,9 +4723,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kh" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/light/small{
 	dir = 1
 	},
@@ -4992,17 +4763,8 @@
 	icon_state = "cafeteria"
 	},
 /area/moonoutpost19/mo19research)
-"kk" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "kl" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -5014,15 +4776,6 @@
 	icon_state = "arrival"
 	},
 /area/moonoutpost19/mo19arrivals)
-"kn" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/effect/decal/cleanable/blood/oil{
-	color = "black"
-	},
-/turf/simulated/floor/plating,
-/area/moonoutpost19/mo19utilityroom)
 "ko" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/public/glass{
@@ -5077,9 +4830,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "ku" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/unary/vent_pump{
 	dir = 4;
 	layer = 2.4;
@@ -5128,9 +4879,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "kA" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5155,10 +4904,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "kD" = (
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
+/obj/structure/cable,
 /obj/machinery/power/apc/noalarm/directional/north{
 	cell_type = 15000;
 	locked = 0;
@@ -5173,9 +4919,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "kF" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/item/cigbutt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -5184,9 +4928,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kG" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5195,9 +4937,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kH" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5207,9 +4947,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "kI" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -5269,9 +5007,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
@@ -5279,9 +5015,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kQ" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5290,9 +5024,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "kR" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/door/firedoor{
 	density = 1;
 	icon_state = "door_closed";
@@ -5327,9 +5059,7 @@
 /area/moonoutpost19/mo19arrivals)
 "kU" = (
 /obj/machinery/light/small,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5347,9 +5077,7 @@
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "kW" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -5425,9 +5153,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "li" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5536,11 +5262,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "lw" = (
-/obj/structure/sink/kitchen{
-	desc = "A sink used for washing one's hands and face. It looks rusty and home-made";
-	name = "old sink";
-	pixel_y = 28
-	},
+/obj/structure/sink/kitchen/directional/north,
 /turf/simulated/floor/plasteel/t0c{
 	icon_state = "showroomfloor"
 	},
@@ -5600,9 +5322,7 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "lJ" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5656,9 +5376,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/alarm/all_access/directional/north,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -5795,9 +5513,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "mn" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -5808,9 +5524,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "mo" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
@@ -5820,9 +5534,7 @@
 	icon_state = "door_closed";
 	opacity = 1
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -5942,23 +5654,6 @@
 	dir = 8
 	},
 /obj/structure/chair/comfy/beige,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/moonoutpost19/mo19arrivals)
-"mF" = (
-/obj/structure/table,
-/obj/item/reagent_containers/food/drinks/bottle/whiskey{
-	pixel_x = -6;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/food/drinks/drinkingglass{
-	pixel_x = 6;
-	pixel_y = 8
-	},
-/obj/item/reagent_containers/food/drinks/drinkingglass{
-	pixel_x = 3
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6215,7 +5910,9 @@
 /obj/structure/chair{
 	dir = 8
 	},
-/obj/effect/decal/warning_stripes/southeastcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 2
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ns" = (
@@ -6236,7 +5933,9 @@
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "nv" = (
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nx" = (
@@ -6273,9 +5972,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "nA" = (
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
@@ -6315,18 +6012,24 @@
 /area/moonoutpost19/mo19arrivals)
 "nF" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/decal/warning_stripes/southeastcorner,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 2
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nG" = (
 /obj/structure/table,
 /obj/item/storage/fancy/cigarettes/dromedaryco,
-/obj/effect/decal/warning_stripes/southeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nI" = (
@@ -6360,7 +6063,9 @@
 "nK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nL" = (
@@ -6427,16 +6132,6 @@
 	name = "floor"
 	},
 /area/moonoutpost19/mo19arrivals)
-"nU" = (
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/moonoutpost19/mo19arrivals)
 "nV" = (
 /obj/machinery/newscaster/directional/east,
 /turf/simulated/floor/carpet{
@@ -6468,7 +6163,9 @@
 	network = list("MO19")
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "nY" = (
@@ -6596,7 +6293,9 @@
 	dir = 1;
 	on = 1
 	},
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "op" = (
@@ -6638,7 +6337,7 @@
 "ot" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/firedoor,
-/obj/item/reagent_containers/glass/rag{
+/obj/item/rag{
 	pixel_y = 5
 	},
 /obj/machinery/door/poddoor/shutters{
@@ -6657,12 +6356,16 @@
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ov" = (
-/obj/effect/decal/warning_stripes/east,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ow" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/warning_stripes/west,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /turf/simulated/floor/plasteel,
 /area/moonoutpost19/mo19arrivals)
 "ox" = (
@@ -6778,9 +6481,7 @@
 /area/moonoutpost19/mo19arrivals)
 "oJ" = (
 /obj/machinery/door/airlock/maintenance,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19arrivals)
 "oK" = (
@@ -6794,35 +6495,6 @@
 /obj/item/reagent_containers/food/snacks/meat/humanoid/monkey,
 /obj/item/reagent_containers/food/snacks/meat/humanoid/monkey,
 /obj/item/reagent_containers/food/snacks/meat/humanoid/monkey,
-/turf/simulated/floor/plasteel/t0c{
-	icon_state = "showroomfloor"
-	},
-/area/moonoutpost19/mo19arrivals)
-"oL" = (
-/obj/structure/closet/secure_closet{
-	locked = 0;
-	name = "kitchen Cabinet";
-	req_access = list(271)
-	},
-/obj/item/reagent_containers/food/condiment/flour,
-/obj/item/reagent_containers/food/condiment/flour,
-/obj/item/reagent_containers/food/condiment/sugar,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel/t0c{
-	icon_state = "showroomfloor"
-	},
-/area/moonoutpost19/mo19arrivals)
-"oM" = (
-/obj/structure/closet/secure_closet{
-	icon_state = "fridge";
-	locked = 0;
-	name = "refrigerator";
-	req_access = list(271)
-	},
-/obj/item/reagent_containers/food/condiment/milk,
-/obj/item/reagent_containers/food/condiment/milk,
-/obj/item/reagent_containers/food/condiment/milk,
-/obj/item/storage/fancy/egg_box,
 /turf/simulated/floor/plasteel/t0c{
 	icon_state = "showroomfloor"
 	},
@@ -6947,6 +6619,62 @@
 	germ_level = 20
 	},
 /area/moonoutpost19/mo19arrivals)
+"wd" = (
+/obj/structure/alien/weeds,
+/obj/structure/bed/nest,
+/obj/item/clothing/mask/facehugger{
+	icon_state = "facehugger_impregnated";
+	item_state = "facehugger_impregnated";
+	stat = 2
+	},
+/obj/item/gun/projectile/automatic/pistol/stechkin,
+/obj/effect/decal/cleanable/blood/gibs{
+	color = "red";
+	icon_state = "gib1_flesh"
+	},
+/turf/simulated/floor/plating/asteroid/airless,
+/area/moonoutpost19/hive)
+"wZ" = (
+/obj/structure/closet/secure_closet{
+	icon_state = "sec";
+	name = "security officer's locker";
+	req_access = list(271)
+	},
+/obj/item/clothing/suit/armor/vest,
+/obj/item/reagent_containers/spray/pepper,
+/obj/item/grenade/flashbang,
+/obj/item/storage/belt/security,
+/obj/item/reagent_containers/cup/soda_cans/beer{
+	pixel_x = -3;
+	pixel_y = -2
+	},
+/obj/machinery/alarm/all_access/directional/north,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "red"
+	},
+/area/moonoutpost19/mo19research)
+"xR" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/firedoor,
+/obj/item/reagent_containers/condiment/peppermill{
+	pixel_x = 3
+	},
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -3
+	},
+/obj/machinery/door/poddoor/shutters{
+	dir = 8;
+	id_tag = "awaykitchen";
+	name = "Serving Hatch"
+	},
+/turf/simulated/floor/carpet,
+/area/moonoutpost19/mo19arrivals)
+"Ft" = (
+/obj/item/flashlight/lantern/on,
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/simulated/floor/plating/asteroid/airless,
+/area/moonoutpost19/khonsu19)
 "Jr" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /obj/effect/decal/cleanable/dirt,
@@ -6982,6 +6710,23 @@
 	germ_level = 20
 	},
 /area/moonoutpost19/mo19arrivals)
+"Qh" = (
+/obj/structure/table,
+/obj/item/reagent_containers/cup/glass/bottle/whiskey{
+	pixel_x = -6;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_x = 6;
+	pixel_y = 8
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_x = 3
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/moonoutpost19/mo19arrivals)
 "RV" = (
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -6990,6 +6735,46 @@
 	icon_state = "white"
 	},
 /area/moonoutpost19/mo19research)
+"Wo" = (
+/obj/structure/closet/secure_closet{
+	locked = 0;
+	name = "kitchen Cabinet";
+	req_access = list(271)
+	},
+/obj/item/reagent_containers/condiment/flour,
+/obj/item/reagent_containers/condiment/flour,
+/obj/item/reagent_containers/condiment/sugar,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel/t0c{
+	icon_state = "showroomfloor"
+	},
+/area/moonoutpost19/mo19arrivals)
+"XK" = (
+/obj/structure/closet/secure_closet{
+	icon_state = "fridge";
+	locked = 0;
+	name = "refrigerator";
+	req_access = list(271)
+	},
+/obj/item/reagent_containers/condiment/milk,
+/obj/item/reagent_containers/condiment/milk,
+/obj/item/reagent_containers/condiment/milk,
+/obj/item/storage/fancy/egg_box,
+/turf/simulated/floor/plasteel/t0c{
+	icon_state = "showroomfloor"
+	},
+/area/moonoutpost19/mo19arrivals)
+"XX" = (
+/obj/structure/table,
+/obj/item/book/manual/barman_recipes{
+	pixel_y = 5
+	},
+/obj/item/reagent_containers/cup/glass/shaker,
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "cafeteria"
+	},
+/area/moonoutpost19/mo19arrivals)
 
 (1,1,1) = {"
 aa
@@ -8714,7 +8499,7 @@ ab
 ab
 ab
 ad
-ap
+wd
 aw
 aq
 ao
@@ -10817,11 +10602,11 @@ ab
 eU
 hu
 fe
-fO
-kk
-fO
-kn
-kc
+fe
+hL
+fe
+gh
+dB
 eT
 aZ
 aZ
@@ -10920,7 +10705,7 @@ ab
 ab
 eT
 eY
-fx
+fe
 fS
 ga
 hg
@@ -10935,7 +10720,7 @@ eV
 eV
 fP
 fP
-fr
+fe
 eU
 aZ
 aZ
@@ -11040,11 +10825,11 @@ gL
 fM
 eT
 hH
-fO
+fe
 hl
-fa
-fO
-hM
+dB
+fe
+hL
 fP
 iH
 ja
@@ -11148,12 +10933,12 @@ ab
 ab
 eU
 eZ
-fr
+fe
 fV
 fV
 hh
 eT
-fr
+fe
 eV
 eV
 fP
@@ -11262,12 +11047,12 @@ ab
 ab
 eU
 fc
-fN
+fe
 ga
 ff
 hn
 eT
-fr
+fe
 eV
 jr
 hC
@@ -11376,8 +11161,8 @@ ab
 ab
 eT
 fb
-fa
-fZ
+dB
+fe
 gP
 hm
 eU
@@ -11495,7 +11280,7 @@ gi
 eU
 eU
 eT
-fr
+fe
 eV
 ht
 hC
@@ -11604,12 +11389,12 @@ ab
 ab
 eT
 fe
-fO
+fe
 gh
-fO
-fO
+fe
+fe
 gQ
-hM
+hL
 fP
 jt
 jX
@@ -11947,7 +11732,7 @@ ab
 eU
 fs
 fP
-gj
+wZ
 eu
 gG
 gS
@@ -12059,7 +11844,7 @@ dZ
 dZ
 ea
 eV
-fr
+fe
 eV
 fU
 gl
@@ -13541,11 +13326,11 @@ dZ
 ek
 ez
 ez
-fo
+ez
 fF
 gc
 gv
-gO
+ez
 he
 ea
 dA
@@ -14469,7 +14254,7 @@ iy
 hK
 hJ
 kD
-nU
+kW
 mz
 kX
 ln
@@ -15337,7 +15122,7 @@ ab
 as
 bT
 ck
-cz
+cw
 cN
 as
 ab
@@ -15835,7 +15620,7 @@ aZ
 dA
 hK
 hK
-jq
+xR
 jT
 ot
 jT
@@ -16064,14 +15849,14 @@ dA
 hJ
 iW
 jo
-jQ
+XX
 kq
 iY
 iY
 iY
 lT
 lS
-mF
+Qh
 is
 aZ
 aZ
@@ -16526,7 +16311,7 @@ hK
 hK
 lx
 lx
-oL
+Wo
 hK
 aZ
 aZ
@@ -16754,7 +16539,7 @@ aZ
 hJ
 ly
 lV
-oM
+XK
 hJ
 aZ
 dA
@@ -17739,7 +17524,7 @@ ab
 ab
 ab
 dz
-dF
+Ft
 dI
 aZ
 aZ

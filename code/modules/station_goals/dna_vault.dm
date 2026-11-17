@@ -78,7 +78,7 @@ GLOBAL_LIST_EMPTY(dna_vaults)
 	var/list/dna = list()
 
 /obj/item/dna_probe/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ДНК-семплер",
 		GENITIVE = "ДНК-семплера",
 		DATIVE = "ДНК-семплеру",
@@ -189,7 +189,7 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 	var/list/obj/structure/fillers = list()
 
 /obj/machinery/dna_vault/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ДНК хранилище",
 		GENITIVE = "ДНК хранилища",
 		DATIVE = "ДНК хранилищу",
@@ -218,8 +218,6 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 			plants_max = G.plant_count
 			dna_max = G.human_count
 			break
-
-	..()
 
 /obj/machinery/dna_vault/update_icon_state()
 	if(stat & NOPOWER)
@@ -322,7 +320,7 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 			to_chat(user, span_warning("[DECLENT_RU_CAP(probe, NOMINATIVE)] не содержит релевантных данных."))
 			return ATTACK_CHAIN_PROCEED
 		check_goal()
-		to_chat(user, span_notice("Получены новые данные: <b>[uploaded]</b> [declension_ru(uploaded,"запись","записи","записей")]!"))
+		to_chat(user, span_notice("Получены новые данные: <b>[uploaded]</b> запис[DECL_0_I_YEJ(uploaded)]!"))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	return ..()

@@ -34,17 +34,7 @@
 	if(slot == ITEM_SLOT_BACK)
 		return TRUE
 
-/obj/item/watertank/verb/toggle_mister()
-	set name = "Вынуть шланг"
-	set category = VERB_CATEGORY_OBJECT
-
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
-		return
-
-	if(usr.get_item_by_slot(ITEM_SLOT_BACK) != src)
-		to_chat(usr, span_notice("The watertank needs to be on your back to use."))
-		return
-
+/obj/item/watertank/proc/toggle_mister()
 	on = !on
 
 	var/mob/living/carbon/human/user = usr
@@ -107,19 +97,19 @@
 	var/obj/item/watertank/tank
 
 /obj/item/reagent_containers/spray/mister/Initialize(mapload)
-	. = ..()
-	if(check_tank_exists(loc, usr, src))
-		tank = loc
-		reagents = tank.reagents	//This mister is really just a proxy for the tank's reagents
-		loc = tank
-	return
+	if(!check_tank_exists(loc, usr, src))
+		return INITIALIZE_HINT_QDEL
+	tank = loc
+	reagents = tank.reagents	//This mister is really just a proxy for the tank's reagents
+	return ..()
 
 /obj/item/reagent_containers/spray/mister/Destroy()
 	if(tank)
 		tank.remove_noz()
 		tank.noz = null
 	tank = null
-	. = ..()
+	reagents = null // Unset, this is the tanks reagents
+	return ..()
 
 /obj/item/reagent_containers/spray/mister/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
@@ -132,9 +122,6 @@
 
 /proc/check_tank_exists(parent_tank, mob/living/carbon/M, obj/O)
 	if(!parent_tank || !istype(parent_tank, /obj/item/watertank))	//To avoid weird issues from admin spawns
-		if(istype(M))
-			M.temporarily_remove_item_from_inventory(O)
-		qdel(O)
 		return FALSE
 	else
 		return TRUE
@@ -157,7 +144,7 @@
 
 /obj/item/watertank/janitor/Initialize(mapload)
 	. = ..()
-	reagents.add_reagent("cleaner", 500)
+	reagents.add_reagent(/datum/reagent/space_cleaner, 500)
 
 /obj/item/reagent_containers/spray/mister/janitor
 	name = "janitor spray nozzle"
@@ -165,7 +152,6 @@
 	icon_state = "misterjani"
 	item_state = "misterjani"
 	amount_per_transfer_from_this = 5
-	possible_transfer_amounts = null
 
 /obj/item/watertank/janitor/make_noz()
 	return new /obj/item/reagent_containers/spray/mister/janitor(src)
@@ -187,9 +173,9 @@
 	item_state = "waterbackpackatmos"
 	volume = 200
 
-/obj/item/watertank/atmos/New()
-	..()
-	reagents.add_reagent("water", 200)
+/obj/item/watertank/atmos/Initialize(mapload)
+	. = ..()
+	reagents.add_reagent(/datum/reagent/water, 200)
 
 /obj/item/watertank/atmos/make_noz()
 	return new /obj/item/extinguisher/mini/nozzle(src)
@@ -232,22 +218,18 @@
 	var/nanofrost_cooldown = 0
 
 /obj/item/extinguisher/mini/nozzle/Initialize(mapload)
-	. = ..()
-	if(check_tank_exists(loc, usr, src))
-		tank = loc
-		qdel(reagents)
-		reagents = tank.reagents
-		max_water = tank.volume
-		loc = tank
-
-/obj/item/extinguisher/mini/nozzle/Initialize(mapload)
-	. = ..()
+	if(!check_tank_exists(loc, usr, src))
+		return INITIALIZE_HINT_QDEL
+	tank = loc
+	reagents = tank.reagents
+	max_water = tank.volume
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+	return ..()
 
 /obj/item/extinguisher/mini/nozzle/Destroy()
 	tank = null
 	reagents = null
-	. = ..()
+	return ..()
 
 /obj/item/extinguisher/mini/nozzle/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	. = ..()

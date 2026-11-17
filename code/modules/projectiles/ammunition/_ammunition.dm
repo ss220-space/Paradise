@@ -26,7 +26,7 @@
 	/// Variance for inaccuracy fundamental to the casing
 	var/variance = 0
 	/// Delay for energy weapons
-	var/delay = 0
+	var/delay = 0.4 SECONDS
 	/// Randomspread for automatics
 	var/randomspread = FALSE
 	/// Override this to make your gun have a faster fire rate, in tenths of a second. 4 is the default gun cooldown.
@@ -36,6 +36,9 @@
 	/// Whether we can pick this shell by clicking on it with the ammo box
 	var/can_be_box_inserted = TRUE
 
+	var/speed_modifier = 1
+	var/range_modifier = 1
+
 	/// What type of muzzle flash effect will be shown. If null then no effect and flash of light will be shown
 	var/muzzle_flash_effect = /obj/effect/temp_visual/target_angled/muzzle_flash
 	/// What color the flash has. If null then the flash won't cause lighting
@@ -44,8 +47,6 @@
 	var/muzzle_flash_range = MUZZLE_FLASH_RANGE_WEAK
 	/// How strong the flash is
 	var/muzzle_flash_strength = MUZZLE_FLASH_STRENGTH_WEAK
-	/// Ammo type overlay for magazines (not add overlay if null)
-	var/bullet_type = null
 
 	/// Ammo marking for desc and names. Should be like `"9x19 мм БП."`
 	var/ammo_marking = null
@@ -59,11 +60,23 @@
 	var/no_update_names = FALSE
 	/// `desc` won't be dynamically updated if set to `TRUE`
 	var/no_update_desc = FALSE
+	///Is our bullet have homing capabilities?
+	var/smart_bullet = FALSE
+	/// How many tiles away should we check for smart auto-locking
+	var/auto_lock_range = 1
 
 /obj/item/ammo_casing/Initialize(mapload)
 	. = ..()
 	if(projectile_type)
 		BB = new projectile_type(src)
+		BB.ru_names = string_assoc_list(alist(
+			NOMINATIVE = "пуля [get_ammo_marking()]",
+			GENITIVE = "пули [get_ammo_marking()]",
+			DATIVE = "пуле [get_ammo_marking()]",
+			ACCUSATIVE = "пулю [get_ammo_marking()]",
+			INSTRUMENTAL = "пулей [get_ammo_marking()]",
+			PREPOSITIONAL = "пуле [get_ammo_marking()]",
+		))
 	pixel_x = rand(-10, 10)
 	pixel_y = rand(-10, 10)
 	dir = pick(GLOB.alldirs)
@@ -129,10 +142,10 @@
 
 	// No dividing by 0
 	if(initial_damage)
-		var/lethal_hits_to_crit_str = span_warning("[HITS_TO_CRIT((initial(exam_proj.damage) * proj_damage_mult) * pellets)] попадан[declension_ru(HITS_TO_CRIT((initial(exam_proj.damage) * proj_damage_mult) * pellets), "ие", "ия", "ий")]")
+		var/lethal_hits_to_crit_str = span_warning("[HITS_TO_CRIT((initial(exam_proj.damage) * proj_damage_mult) * pellets)] попадан[DECL_E_YA_J(HITS_TO_CRIT((initial(exam_proj.damage) * proj_damage_mult) * pellets))]")
 		readout += "- Для нанесения <b>[span_red("летальных ранений")]</b> противнику боеприпасами [span_warning(get_ammo_marking())] потребуется примерно [lethal_hits_to_crit_str]."
 	if(initial_stamina)
-		var/non_lethal_hits_to_crit_str = span_warning("[HITS_TO_CRIT((initial(exam_proj.stamina) * proj_stamine_mult) * pellets)] попадан[declension_ru(HITS_TO_CRIT((initial(exam_proj.stamina) * proj_stamine_mult) * pellets), "ие", "ия", "ий")]")
+		var/non_lethal_hits_to_crit_str = span_warning("[HITS_TO_CRIT((initial(exam_proj.stamina) * proj_stamine_mult) * pellets)] попадан[DECL_E_YA_J(HITS_TO_CRIT((initial(exam_proj.stamina) * proj_stamine_mult) * pellets))]")
 		readout += "- Для <b>[span_blue("нелетального")]</b> обезвреживания противника боеприпасами [span_warning(get_ammo_marking())] потребуется примерно [non_lethal_hits_to_crit_str]."
 
 	return readout.Join("\n") // Sending over a single string, rather than the whole list
@@ -148,7 +161,7 @@
 	if(BB)
 		gender = MALE
 		name = "[get_ammo_marking()] cartridge"
-		ru_names = string_list(list(
+		ru_names = string_assoc_list(alist(
 			NOMINATIVE = "патрон [get_ammo_marking()]",
 			GENITIVE = "патрона [get_ammo_marking()]",
 			DATIVE = "патрону [get_ammo_marking()]",
@@ -159,7 +172,7 @@
 	else
 		gender = FEMALE
 		name = "[caliber] bullet casing"
-		ru_names = string_list(list(
+		ru_names = string_assoc_list(alist(
 			NOMINATIVE = "гильза [caliber]",
 			GENITIVE = "гильзы [caliber]",
 			DATIVE = "гильзе [caliber]",
@@ -220,7 +233,7 @@
 		balloon_alert(user, "не получилось собрать")
 		return ATTACK_CHAIN_PROCEED
 	box.update_appearance(UPDATE_ICON|UPDATE_DESC)
-	to_chat(user, span_notice("Вы собрали [boolets] гильз[DECL_SEC_MIN(boolets)]. Теперь в [box.declent_ru(GENITIVE)] [length(box.stored_ammo)] гильз[declension_ru(length(box.stored_ammo),"а","ы","")]."))
+	to_chat(user, span_notice("Вы собрали [boolets] гильз[DECL_U_Y_0(boolets)]. Теперь в [box.declent_ru(GENITIVE)] [length(box.stored_ammo)] гильз[DECL_A_Y_0(length(box.stored_ammo))]."))
 	if(box.can_fast_load)
 		playsound(src, 'sound/weapons/gun_interactions/bulletinsert.ogg', 50, TRUE)
 	return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -243,7 +256,7 @@
 		BB.name = initial(BB.name)
 	else
 		to_chat(user, span_notice("Вы наносите \"[label_text]\" на патрон."))
-		BB.ru_names = list(
+		BB.ru_names = alist(
 			NOMINATIVE = "пуля \"[label_text]\"",
 			GENITIVE = "пули \"[label_text]\"",
 			DATIVE = "пуле \"[label_text]\"",

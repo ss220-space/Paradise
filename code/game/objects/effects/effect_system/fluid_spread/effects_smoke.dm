@@ -413,8 +413,16 @@
 	victim.vomit()
 	INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob, emote), "cough")
 
+/obj/effect/particle_effect/fluid/smoke/vomiting/zombie/smoke_mob(mob/living/carbon/victim)
+	if(HAS_TRAIT(victim, TRAIT_I_WANT_BRAINS))
+		return FALSE
+	return ..()
+
 /datum/effect_system/fluid_spread/smoke/vomiting
 	effect_type = /obj/effect/particle_effect/fluid/smoke/vomiting
+
+/datum/effect_system/fluid_spread/smoke/zombie
+	effect_type = /obj/effect/particle_effect/fluid/smoke/vomiting/zombie
 
 /////////////////////////////////////////////
 // Chem smoke
@@ -498,7 +506,7 @@
 
 	var/where = "[AREACOORD(location)]"
 	var/contained = length(contained_reagents) ? "\[[contained_reagents.Join(", ")]\] @ [chemholder.chem_temp]K" : null
-	if(carry.my_atom?.fingerprintslast) //Some reagents don't have a my_atom in some cases
+	if(carry?.my_atom?.fingerprintslast) //Some reagents don't have a my_atom in some cases
 		var/mob/M = get_mob_by_key(carry.my_atom.fingerprintslast)
 		var/more = ""
 		if(M)

@@ -11,12 +11,20 @@
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_WEAPON)
 
+/datum/design/gate_gun
+	id = "gate_gun"
+	req_tech = list(RESEARCH_TREE_COMBAT = 4, RESEARCH_TREE_MAGNETS = 4, RESEARCH_TREE_POWERSTORAGE = 4)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 10000, MAT_GLASS = 2000, MAT_URANIUM = 3000, MAT_TITANIUM = 1000)
+	build_path = /obj/item/gun/energy/gun/nuclear/gate
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
 /datum/design/decloner
 	id = "decloner"
 	req_tech = list(RESEARCH_TREE_COMBAT = 5, RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_BIOTECH = 6, RESEARCH_TREE_PLASMA = 7)
 	build_type = PROTOLATHE
 	materials = list(MAT_GOLD = 5000,MAT_URANIUM = 10000)
-	reagents_list = list("mutagen" = 40)
+	reagents_list = list(/datum/reagent/mutagen = 40)
 	build_path = /obj/item/gun/energy/decloner
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_WEAPON)
@@ -181,10 +189,10 @@
 
 /datum/design/stunrevolver
 	id = "stunrevolver"
-	req_tech = list(RESEARCH_TREE_COMBAT = 4, RESEARCH_TREE_MATERIALS = 4, RESEARCH_TREE_POWERSTORAGE = 5)
+	req_tech = list(RESEARCH_TREE_COMBAT = 6, RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_POWERSTORAGE = 5)
 	build_type = PROTOLATHE
-	materials = list(MAT_METAL = 10000, MAT_GLASS = 10000, MAT_SILVER = 10000)
-	build_path = /obj/item/gun/energy/shock_revolver
+	materials = list(MAT_METAL = SHEET_MATERIAL_AMOUNT * 5, MAT_GLASS = SHEET_MATERIAL_AMOUNT * 5, MAT_SILVER = SHEET_MATERIAL_AMOUNT * 5)
+	build_path = /obj/item/gun/energy/tesla_cannon
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_WEAPON)
 
@@ -275,6 +283,57 @@
 	build_path = /obj/item/gun_module/rail/scope/x8
 	category = list(PROTOLATHE_CATEGORY_WEAPON)
 
+/datum/design/pyroclaw
+	id = "pyro_gloves"
+	req_tech = list(RESEARCH_TREE_COMBAT = 7, RESEARCH_TREE_MATERIALS = 7, RESEARCH_TREE_ENGINEERING = 7, RESEARCH_TREE_PLASMA = 7)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 10000, MAT_GLASS = 5000, MAT_SILVER = 4000, MAT_TITANIUM = 4000, MAT_PLASMA = 8000)
+	build_path = /obj/item/clothing/gloves/color/black/pyro_claws
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+/datum/design/real_plasma_pistol
+	id = "real_plasma_pistol"
+	req_tech = null
+	build_type = PROTOLATHE
+	materials = list(MAT_SILVER = 6000, MAT_TITANIUM = 4000, MAT_PLASMA = 4000)
+	build_path = /obj/item/gun/energy/plasma_pistol
+	locked = TRUE
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+/datum/design/v1_arm
+	id = "v1_arm"
+	req_tech = list(RESEARCH_TREE_COMBAT = 7, RESEARCH_TREE_MAGNETS = 6, RESEARCH_TREE_ENGINEERING = 6, RESEARCH_TREE_BIOTECH = 7)
+	build_type = PROTOLATHE
+	materials = list(MAT_GOLD = 5000, MAT_URANIUM = 4000, MAT_METAL = 10000, MAT_TITANIUM = 2000, MAT_BLUESPACE = 2000)
+	reagents_list = list(/datum/reagent/blood = 50)
+	build_path = /obj/item/v1_arm_shell
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+/datum/design/compound_bow
+	id = "compound_bow"
+	req_tech = list(RESEARCH_TREE_COMBAT = 5, RESEARCH_TREE_ENGINEERING = 5, RESEARCH_TREE_MATERIALS = 5)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 10000, MAT_TITANIUM = 2000, MAT_DIAMOND = 2000)
+	build_path = /obj/item/gun/projectile/bow/compound
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+/datum/design/modern_arrow
+	id = "modern_arrow"
+	req_tech = list(RESEARCH_TREE_COMBAT = 5, RESEARCH_TREE_ENGINEERING = 5, RESEARCH_TREE_MATERIALS = 5)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 500, MAT_METAL = 500)
+	build_path = /obj/item/ammo_casing/caseless/arrow/modern
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+/datum/design/modern_quiver
+	id = "modern_quiver"
+	req_tech = list(RESEARCH_TREE_COMBAT = 5, RESEARCH_TREE_ENGINEERING = 5, RESEARCH_TREE_MATERIALS = 5)
+	build_type = PROTOLATHE
+	materials = list(MAT_DIAMOND = 500, MAT_TITANIUM = 500, MAT_BLUESPACE = 500)
+	build_path = /obj/item/storage/backpack/quiver/modern
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+
 /////////////////////////////////////////
 ////////////////ILLEGAL//////////////////
 /////////////////////////////////////////
@@ -320,7 +379,7 @@
 	req_tech = list(RESEARCH_TREE_COMBAT = 6, RESEARCH_TREE_ENGINEERING = 6, RESEARCH_TREE_ILLEGAL = 5)
 	build_type = PROTOLATHE
 	materials = list(MAT_METAL = 4500, MAT_SILVER = 1500, MAT_TITANIUM = 5000)
-	build_path = /obj/item/gun/projectile/automatic/pistol
+	build_path = /obj/item/gun/projectile/automatic/pistol/stechkin
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_ILLEGAL)
 
@@ -374,7 +433,7 @@
 	req_tech = list(RESEARCH_TREE_BIOTECH = 7, RESEARCH_TREE_PROGRAMMING = 7, RESEARCH_TREE_ILLEGAL = 3)
 	build_type = PROTOLATHE
 	materials = list(MAT_METAL = 2000, MAT_DIAMOND = 1500)
-	reagents_list = list("stable_mutagen" = 20)
+	reagents_list = list(/datum/reagent/stable_mutagen = 20)
 	build_path = /obj/item/dnascrambler
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_ILLEGAL)
@@ -384,7 +443,7 @@
 	req_tech = list(RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_PROGRAMMING = 7, RESEARCH_TREE_ILLEGAL = 2)
 	build_type = PROTOLATHE
 	materials = list(MAT_METAL = 5000, MAT_GLASS = 3000)
-	build_path = /obj/item/camera_bug
+	build_path = /obj/item/camera_bug/syndicate
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_ILLEGAL)
 
@@ -485,19 +544,36 @@
 	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_ILLEGAL)
 
-/datum/design/pyroclaw
-	id = "pyro_gloves"
-	req_tech = list(RESEARCH_TREE_COMBAT = 7, RESEARCH_TREE_MATERIALS = 7, RESEARCH_TREE_ENGINEERING = 7, RESEARCH_TREE_PLASMA = 7)
+/datum/design/laser_mod_upgrade
+	id = "laser_mod_upgrade"
+	req_tech = list(RESEARCH_TREE_COMBAT = 6, RESEARCH_TREE_MAGNETS = 5, RESEARCH_TREE_POWERSTORAGE = 5, RESEARCH_TREE_ENGINEERING = 4, RESEARCH_TREE_PROGRAMMING = 5)
 	build_type = PROTOLATHE
-	materials = list(MAT_METAL = 10000, MAT_GLASS = 5000, MAT_SILVER = 4000, MAT_TITANIUM = 4000, MAT_PLASMA = 8000)
-	build_path = /obj/item/clothing/gloves/color/black/pyro_claws
+	materials = list(MAT_METAL = 30000, MAT_GLASS = 8000, MAT_GOLD = 6000, MAT_DIAMOND = 5000)
+	build_path = /obj/item/laser_modification_case
 	category = list(PROTOLATHE_CATEGORY_WEAPON)
 
-/datum/design/real_plasma_pistol
-	id = "real_plasma_pistol"
-	req_tech = null
+/datum/design/upgraded_chemical_flamethrower
+	id = "chem_flamethrower_extended"
+	req_tech = list(RESEARCH_TREE_COMBAT = 6, RESEARCH_TREE_ENGINEERING = 7, RESEARCH_TREE_PLASMA = 5)
 	build_type = PROTOLATHE
-	materials = list(MAT_SILVER = 6000, MAT_TITANIUM = 4000, MAT_PLASMA = 4000)
-	build_path = /obj/item/gun/energy/plasma_pistol
-	locked = TRUE
+	materials = list(MAT_TITANIUM = 7000, MAT_METAL = 13000, MAT_GOLD = 1000)
+	build_path = /obj/item/chemical_flamethrower/extended
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+// The normal and extended canisters can be obtained from cargo aswell, pyrotechnical ones are RnD exclusive
+/datum/design/chemical_canister
+	id = "chemical_canister"
+	req_tech = list(RESEARCH_TREE_MATERIALS = 3, RESEARCH_TREE_PLASMA = 4)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 5000)
+	reagents_list = list(/datum/reagent/fuel = 20)
+	build_path = /obj/item/chemical_canister
+	category = list(PROTOLATHE_CATEGORY_WEAPON)
+
+/datum/design/chemical_canister/extended
+	id = "chemical_canister_extended"
+	req_tech = list(RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_PLASMA = 4)
+	materials = list(MAT_METAL = 10000)
+	reagents_list = list(/datum/reagent/fuel = 40)
+	build_path = /obj/item/chemical_canister/extended
 	category = list(PROTOLATHE_CATEGORY_WEAPON)

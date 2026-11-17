@@ -50,6 +50,7 @@
 	strip_delay = 50
 	put_on_delay = 50
 	magical = TRUE
+	clothing_flags = CASTING_CLOTHES
 
 /obj/item/clothing/shoes/sandal/marisa
 	desc = "A pair of magic, black shoes."
@@ -125,7 +126,7 @@
 		user.RemoveElement(/datum/element/waddling)
 
 /obj/item/clothing/shoes/clown_shoes/CtrlClick(mob/living/user)
-	if(!isliving(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!isliving(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(user.get_active_hand() != src)
 		to_chat(user, "You must hold [src] in your hand to do this.")
@@ -168,7 +169,7 @@
 	item_state = "highjacks"
 
 /obj/item/clothing/shoes/jackboots/high/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "высокие берцы",
 		GENITIVE = "высоких берцов",
 		DATIVE = "высоким берцам",
@@ -231,7 +232,7 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/shoes/workboots/mining/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шахтёрские ботинки",
 		GENITIVE = "шахтёрских ботинок",
 		DATIVE = "шахтёрским ботинкам",
@@ -254,10 +255,7 @@
 
 	return ..()
 
-/obj/item/clothing/shoes/workboots/mining/verb/verb_remove_knife()
-	set category = VERB_CATEGORY_OBJECT
-	set name = "Достать нож"
-	set src in usr
+GAME_VERB_SRC(/obj/item/clothing/shoes/workboots/mining, verb_remove_knife, usr, "Достать нож", VERB_CATEGORY_HIDDEN)
 	remove_knife(usr)
 
 /obj/item/clothing/shoes/workboots/mining/proc/remove_knife(mob/user)
@@ -484,7 +482,7 @@
 	paintable = FALSE
 
 /obj/item/clothing/shoes/footwraps/goliath/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "обмотки из шкуры голиафа",
 		GENITIVE = "обмоток из шкуры голиафа",
 		DATIVE = "обмоткам из шкуры голиафа",
@@ -503,7 +501,7 @@
 	paintable = FALSE
 
 /obj/item/clothing/shoes/footwraps/dragon/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "обмотки из шкуры пепельного дракона",
 		GENITIVE = "обмоток из шкуры пепельного дракона",
 		DATIVE = "обмоткам из шкуры пепельного дракона",
@@ -583,7 +581,7 @@
 	. += span_warning("Эти ботинки снабжены специальным механизмом для прыжков, работающим на основе технологии \"хонк-спейс\", позволяя выполнять захватывающие акробатические трюки!")
 
 /obj/item/clothing/shoes/bhop/clown/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "клоунские башмаки",
 		GENITIVE = "клоунских башмаков",
 		DATIVE = "клоунским башмакам",
@@ -610,7 +608,7 @@
 	user.RemoveElement(/datum/element/waddling)
 
 /obj/item/clothing/shoes/bhop/clown/CtrlClick(mob/living/user)
-	if(!isliving(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!isliving(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(user.get_active_hand() != src)
 		balloon_alert(user, "нужно держать в руках!")
@@ -684,11 +682,28 @@
 	species_restricted = list(SPECIES_HUMAN)
 
 /obj/item/clothing/shoes/chad/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "сапоги Гигачада",
 		GENITIVE = "сапога Гигачада",
 		DATIVE = "сапогу Гигачада",
 		ACCUSATIVE = "сапоги Гигачада",
 		INSTRUMENTAL = "сапогами Гигачада",
 		PREPOSITIONAL = "сапогах Гигачада",
+	)
+
+/obj/item/clothing/shoes/crocks
+	name = "crocks shoes"
+	desc = "Пара резиновых сабо. Выглядят как сплавленная воедино дешевая пластмасса."
+	icon_state = "crocks"
+	item_state = "crocks"
+	species_restricted = list("exclude", SPECIES_ASHWALKER_BASIC, SPECIES_ASHWALKER_SHAMAN, SPECIES_UNATHI)
+
+/obj/item/clothing/shoes/chad/get_ru_names()
+	return alist(
+		NOMINATIVE = "жёлтые кроксы",
+		GENITIVE = "жёлтых кроксов",
+		DATIVE = "жёлтым кроксам",
+		ACCUSATIVE = "жёлтые кроксы",
+		INSTRUMENTAL = "жёлтыми кроксами",
+		PREPOSITIONAL = "жёлтых кроксах",
 	)

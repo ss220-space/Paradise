@@ -12,7 +12,7 @@
 	gender = PLURAL
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "ash"
-	scoop_reagents = list("ash" = 10)
+	scoop_reagents = list(/datum/reagent/ash = 10)
 	mergeable_decal = FALSE
 
 /obj/effect/decal/cleanable/ash/Initialize(mapload)
@@ -50,7 +50,7 @@
 	name = "black powder"
 	mouse_opacity = TRUE
 	no_scoop = TRUE
-	scoop_reagents = list("blackpowder" = 40) // size 2 explosion when activated
+	scoop_reagents = list(/datum/reagent/blackpowder = 40) // size 2 explosion when activated
 
 /obj/effect/decal/cleanable/flour
 	name = "flour"
@@ -113,6 +113,8 @@
 	layer = OBJ_LAYER
 	icon_state = "cobweb1"
 	resistance_flags = FLAMMABLE
+	clean_type = CLEAN_TYPE_HARD_DECAL
+	is_mopped = FALSE
 
 /obj/effect/decal/cleanable/molten_object
 	name = "gooey grey mass"
@@ -120,6 +122,7 @@
 	layer = OBJ_LAYER
 	icon_state = "molten"
 	mergeable_decal = FALSE
+	clean_type = CLEAN_TYPE_HARD_DECAL
 
 /obj/effect/decal/cleanable/molten_object/large
 	name = "big gooey grey mass"
@@ -130,6 +133,8 @@
 	desc = "Somebody should remove that."
 	layer = OBJ_LAYER
 	icon_state = "cobweb2"
+	clean_type = CLEAN_TYPE_HARD_DECAL
+	is_mopped = FALSE
 
 /obj/effect/decal/cleanable/vomit
 	name = "vomit"
@@ -140,14 +145,14 @@
 	icon_state = "vomit_1"
 	random_icon_states = list("vomit_1", "vomit_2", "vomit_3", "vomit_4")
 	no_clear = TRUE
-	scoop_reagents = list("vomit" = 5)
+	scoop_reagents = list(/datum/reagent/vomit = 5)
 
 /obj/effect/decal/cleanable/vomit/green
 	name = "green vomit"
 	desc = "It's all gummy. Ew."
 	icon_state = "gvomit_1"
 	random_icon_states = list("gvomit_1", "gvomit_2", "gvomit_3", "gvomit_4")
-	scoop_reagents = list("green_vomit" = 5)
+	scoop_reagents = list(/datum/reagent/greenvomit = 5)
 
 /obj/effect/decal/cleanable/shreds
 	name = "shreds"
@@ -203,10 +208,7 @@
 	plane = GAME_PLANE
 	icon_state = "flour"
 	color = "#D5820B"
-	scoop_reagents = list("fungus" = 10)
-
-/obj/effect/decal/cleanable/fungus/never_should_have_come_here(turf/here_turf)
-	return FALSE
+	scoop_reagents = list(/datum/reagent/fungus = 10)
 
 /obj/effect/decal/cleanable/confetti //PARTY TIME!
 	name = "confetti"

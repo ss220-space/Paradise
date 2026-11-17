@@ -78,7 +78,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	return cursed_parts
 
 /obj/structure/clockwork/functional/heart/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Сердце Ратвара",
 		GENITIVE = "Сердца Ратвара",
 		DATIVE = "Сердцу Ратвара",
@@ -89,8 +89,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 
 /obj/structure/clockwork/functional/heart/Initialize(mapload)
 	if(GLOB.heart)
-		qdel(src, TRUE)
-		return
+		return INITIALIZE_HINT_QDEL
 	GLOB.poi_list += src
 	GLOB.heart = src
 	enchants = GLOB.gun_and_heart_spells
@@ -158,7 +157,6 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 		for(var/turf/tile in orange(1, src))
 			new /obj/effect/gibspawner/clock(tile)
 		playsound(src, 'sound/effects/forge_destroy.ogg', 50, TRUE)
-		GLOB.heart = null
 	if(SSticker.mode.clocker_objs.clock_status != RATVAR_NEEDS_SUMMONING && SSticker.mode.clocker_objs.clock_status != RATVAR_HAS_RISEN)
 		for(var/datum/mind/clock_mind in SSticker.mode.clockwork_cult)
 			if(clock_mind?.current)
@@ -168,11 +166,13 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	for(var/part in spawned_parts)
 		LAZYREMOVE(GLOB.poi_list, part)
 		qdel(part)
-	if(gateway)
-		QDEL_NULL(gateway)
+	QDEL_NULL(gateway)
 	spawned_parts = null
+	GLOB.heart = null
+	GLOB.poi_list -= src
 	GLOB.total_curses = 3
-	. = ..()
+	return ..()
+
 /obj/structure/clockwork/functional/heart/mouse_drop_receive(atom/movable/dropping, mob/user, params)
 	if(!isclocker(user))
 		return
@@ -231,7 +231,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	var/area/summon_zone = get_area(src)
 	GLOB.major_announcement.announce("Была обнаружена аномально высокая концентрация энергии в [summon_zone.map_name]. Источник энергии указывает на попытку вызвать внепространственного бога по имени Ратвар. Сорвите ритуал любой ценой, пока станция не была уничтожена! Действие космического закона и стандартных рабочих процедур приостановлено. Весь экипаж должен уничтожать культистов на месте.",
 		ANNOUNCE_CCPARANORMAL_RU,
-		'sound/AI/commandreport.ogg'
+		SSstation.announcer.get_rand_report_sound()
 	)
 	gateway = new
 	gateway.heart = src
@@ -320,7 +320,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	parent.take_damage(damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
 
 /obj/structure/heart_filler/mouse_drop_receive(atom/movable/dropping, mob/user, params)
-	parent.mouse_drop_receive(dropping, user, params)
+	return parent.mouse_drop_receive(dropping, user, params)
 
 /obj/structure/heart_filler/attackby(obj/item/I, mob/user, params)
 	parent.attackby(I, user, params)
@@ -342,7 +342,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	mouse_drag_pointer = MOUSE_DRAG_POINTER
 
 /obj/structure/part_dial/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "большой латунный циферблат",
 		GENITIVE = "большого латунного циферблата",
 		DATIVE = "большому латунному циферблату",
@@ -376,9 +376,13 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	new /obj/effect/decal/cleanable/ash(user.loc)
 
 /obj/structure/part_dial/Initialize(mapload)
+	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(pulse)), 10 SECONDS, TIMER_LOOP | TIMER_DELETE_ME)
 	GLOB.poi_list += src
-	. = ..()
+
+/obj/structure/part_dial/Destroy(force)
+	GLOB.poi_list -= src
+	return ..()
 
 /obj/structure/part_dial/proc/pulse()
 	new /obj/effect/temp_visual/ratvar/reconstruct/part(src.loc)
@@ -395,7 +399,7 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	can_put_in_closet = FALSE
 
 /obj/item/part_upper/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "латунная деталь",
 		GENITIVE = "латунной детали",
 		DATIVE = "латунной детали",
@@ -431,6 +435,10 @@ GLOBAL_DATUM(heart, /obj/structure/clockwork/functional/heart)
 	. = ..()
 	GLOB.poi_list += src
 	addtimer(CALLBACK(src, PROC_REF(pulse)), 10 SECONDS, TIMER_LOOP | TIMER_DELETE_ME)
+
+/obj/item/part_upper/Destroy(force)
+	GLOB.poi_list -= src
+	return ..()
 
 /obj/item/part_upper/proc/destroy_curse(mob/living/user)
 	if(!GLOB.heart?.curse_upper)

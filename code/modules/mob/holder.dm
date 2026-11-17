@@ -9,8 +9,8 @@
 	origin_tech = "biotech=2"
 	holder_flags = HUMAN_HOLDER
 
-/obj/item/holder/New()
-	..()
+/obj/item/holder/Initialize(mapload)
+	. = ..()
 	START_PROCESSING(SSobj, src)
 
 /obj/item/holder/Destroy()
@@ -47,6 +47,7 @@
 		M.show_message(message, m_type, chat_message_type)
 
 /obj/item/holder/emp_act(intensity)
+	. = ..()
 	for(var/mob/living/M in contents)
 		M.emp_act(intensity)
 

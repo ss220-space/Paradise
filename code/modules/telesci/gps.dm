@@ -56,6 +56,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 		. += "working"
 
 /obj/item/gps/emp_act(severity)
+	. = ..()
 	emped = TRUE
 	update_icon(UPDATE_OVERLAYS)
 	addtimer(CALLBACK(src, PROC_REF(reboot)), EMP_DISABLE_TIME)
@@ -193,12 +194,9 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	gpstag = "BORG0"
 	desc = "Внутренняя система позиционирования шахтёрского робота. Служит маяком для поиска повреждённых единиц или инструментом координации командой."
 
-/obj/item/gps/cyborg/Initialize(mapload)
+/obj/item/gps/cyborg/Initialize(mapload, gpstag = "gps-b", upgraded = FALSE, tracking = TRUE)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, CYBORG_ITEM_TRAIT)
-
-/obj/item/gps/cyborg/New(gpstag = "gps-b", upgraded = FALSE, tracking = TRUE)
-	. = ..()
 	src.gpstag = gpstag
 	src.upgraded = upgraded
 	src.tracking = tracking
@@ -276,7 +274,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	w_class = WEIGHT_CLASS_TINY
 
 /obj/item/gpsupgrade/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "модуль улучшения GPS",
 		GENITIVE = "модуля улучшения GPS",
 		DATIVE = "модулю улучшения GPS",

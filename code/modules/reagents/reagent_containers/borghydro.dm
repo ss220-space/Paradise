@@ -6,7 +6,7 @@
 	icon = 'icons/obj/hypo.dmi'
 	item_state = "hypo"
 	icon_state = "borghypo"
-	possible_transfer_amounts = null
+	has_variable_transfer_amount = FALSE
 	var/mode = 1
 	var/charge_cost = 50
 	var/charge_tick = 0
@@ -16,15 +16,19 @@
 
 	var/list/datum/reagents/reagent_list = list()
 	var/list/reagent_ids = list( \
-		"salglu_solution" = list('icons/effects/bleed.dmi', "bleed10"), \
-		"mannitol" = list('icons/obj/species_organs/grey.dmi', "brain2"), \
-		"epinephrine" = list('icons/obj/surgery.dmi', "heart-on"), \
-		"spaceacillin" = list('icons/effects/effects.dmi', "greenglow"), \
-		"charcoal" = list('icons/mob/screen_corgi.dmi', "tox1"), \
-		"hydrocodone" = list('icons/mob/actions/actions.dmi', "magicm"))
+		/datum/reagent/medicine/salglu_solution = list('icons/effects/bleed.dmi', "bleed10"), \
+		/datum/reagent/medicine/mannitol = list('icons/obj/species_organs/grey.dmi', "brain2"), \
+		/datum/reagent/medicine/epinephrine = list('icons/obj/surgery.dmi', "heart-on"), \
+		/datum/reagent/medicine/spaceacillin = list('icons/effects/effects.dmi', "greenglow"), \
+		/datum/reagent/medicine/charcoal = list('icons/mob/screen_corgi.dmi', "tox1"), \
+		/datum/reagent/medicine/hydrocodone = list('icons/mob/actions/actions.dmi', "magicm"))
+
+/obj/item/reagent_containers/borghypo/Destroy(force)
+	QDEL_LIST(reagent_list)
+	return ..()
 
 /obj/item/reagent_containers/borghypo/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "робо-гипоспрей",
 		GENITIVE = "робо-гипоспрея",
 		DATIVE = "робо-гипоспрею",
@@ -40,16 +44,16 @@
 	charge_cost = 20
 	recharge_time = 2
 	reagent_ids = list( \
-		"syndicate_nanites" = list('icons/mob/swarmer.dmi', "swarmer_ranged"), \
-		"salglu_solution" = list('icons/effects/bleed.dmi', "bleed10"), \
-		"epinephrine" = list('icons/obj/surgery.dmi', "heart-on"), \
-		"potass_iodide" = list('icons/obj/decals.dmi', "radiation"), \
-		"hydrocodone" = list('icons/mob/actions/actions.dmi', "magicm"))
+		/datum/reagent/medicine/syndicate_nanites = list('icons/mob/swarmer.dmi', "swarmer_ranged"), \
+		/datum/reagent/medicine/salglu_solution = list('icons/effects/bleed.dmi', "bleed10"), \
+		/datum/reagent/medicine/epinephrine = list('icons/obj/surgery.dmi', "heart-on"), \
+		/datum/reagent/medicine/potass_iodide = list('icons/obj/decals.dmi', "radiation"), \
+		/datum/reagent/medicine/hydrocodone = list('icons/mob/actions/actions.dmi', "magicm"))
 	bypass_protection = TRUE
 	upgrade_path = null //no upgrades
 
 /obj/item/reagent_containers/borghypo/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Синди-робо-гипоспрей",
 		GENITIVE = "Синди-робо-гипоспрея",
 		DATIVE = "Синди-робо-гипоспрею",
@@ -62,19 +66,19 @@
 	name = "upgraded cyborg hypospray"
 	desc = "Улучшенная версия робо-гипоспрея. Передовой химический синтезатор, оборудованный системой инъекции, разработанный для тяжёлого медицинского оборудования."
 	reagent_ids = list( \
-		"salglu_solution" = list('icons/effects/bleed.dmi', "bleed10"), \
-		"mannitol" = list('icons/obj/species_organs/grey.dmi', "brain2"), \
-		"epinephrine" = list('icons/obj/surgery.dmi', "heart-on"), \
-		"spaceacillin" = list('icons/effects/effects.dmi', "greenglow"), \
-		"pen_acid" = list('icons/mob/screen_corgi.dmi', "tox1"), \
-		"hydrocodone" = list('icons/mob/actions/actions.dmi', "magicm"), \
-		"perfluorodecalin" = list('icons/obj/surgery.dmi', "lungs"), \
-		"calomel" = list('icons/obj/items.dmi', "soap"), \
-		"oculine" = list('icons/obj/surgery.dmi', "eyes"))
+		/datum/reagent/medicine/salglu_solution = list('icons/effects/bleed.dmi', "bleed10"), \
+		/datum/reagent/medicine/mannitol = list('icons/obj/species_organs/grey.dmi', "brain2"), \
+		/datum/reagent/medicine/epinephrine = list('icons/obj/surgery.dmi', "heart-on"), \
+		/datum/reagent/medicine/spaceacillin = list('icons/effects/effects.dmi', "greenglow"), \
+		/datum/reagent/medicine/pen_acid = list('icons/mob/screen_corgi.dmi', "tox1"), \
+		/datum/reagent/medicine/hydrocodone = list('icons/mob/actions/actions.dmi', "magicm"), \
+		/datum/reagent/medicine/perfluorodecalin = list('icons/obj/surgery.dmi', "lungs"), \
+		/datum/reagent/medicine/calomel = list('icons/obj/janitor.dmi', "soap"), \
+		/datum/reagent/medicine/oculine = list('icons/obj/surgery.dmi', "eyes"))
 	upgrade_path = null //no upgrades
 
 /obj/item/reagent_containers/borghypo/upgraded/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "улучшенный робо-гипоспрей",
 		GENITIVE = "улучшенного робо-гипоспрея",
 		DATIVE = "улучшенному робо-гипоспрею",
@@ -85,10 +89,6 @@
 
 /obj/item/reagent_containers/borghypo/upgraded/super
 	bypass_protection = TRUE
-
-/obj/item/reagent_containers/borghypo/empty()
-	set hidden = TRUE
-	return
 
 /obj/item/reagent_containers/borghypo/Initialize(mapload)
 	for(var/R in reagent_ids)
@@ -166,7 +166,7 @@
 	var/contained = injected.name
 	var/trans = our_reagents.trans_to(target, amount_per_transfer_from_this)
 	add_attack_logs(user, target, "Injected with [name] containing [contained], transfered [trans] units", injected.harmless ? ATKLOG_ALMOSTALL : null)
-	to_chat(user, span_notice("Вы вкалываете <b>[trans]</b> единиц[DECL_SEC_MIN(trans)]. В хранилище осталось ещё <b>[our_reagents.total_volume]</b> единиц[declension_ru(our_reagents.total_volume, "а", "ы", "")] вещества."))
+	to_chat(user, span_notice("Вы вкалываете <b>[trans]</b> единиц[DECL_U_Y_0(trans)]. В хранилище осталось ещё <b>[our_reagents.total_volume]</b> единиц[DECL_A_Y_0(our_reagents.total_volume)] вещества."))
 
 /obj/item/reagent_containers/borghypo/attack_self(mob/user)
 	radial_menu(user)
@@ -182,7 +182,7 @@
 	mode = choices.Find(choice)
 
 	var/datum/reagent/R = GLOB.chemical_reagents_list[reagent_ids[mode]]
-	amount_per_transfer_from_this  = (reagent_ids[mode] == "perfluorodecalin") ? 3 : 5
+	amount_per_transfer_from_this  = (reagent_ids[mode] == /datum/reagent/medicine/perfluorodecalin) ? 3 : 5
 	to_chat(user, span_notice("Конфигурация синтезатора обновлена. Активирован синтез вещества \"[R.name]\"."))
 
 /obj/item/reagent_containers/borghypo/examine(mob/user)
@@ -197,7 +197,7 @@
 		for(var/datum/reagents/RS in reagent_list)
 			var/datum/reagent/R = locate() in RS.reagent_list
 			if(R)
-				. += span_notice("Содержит в себе <b>[R.volume]</b> единиц[DECL_SEC_MIN(R.volume)] вещества \"[R.name]\".")
+				. += span_notice("Содержит в себе <b>[R.volume]</b> единиц[DECL_U_Y_0(R.volume)] вещества \"[R.name]\".")
 				empty = FALSE
 
 		if(empty)
@@ -207,12 +207,12 @@
 	name = "Basic Medical Hypospray"
 	desc = "Сильно упрощённая версия медицинского гипоспрея, способная ввести узко-ограниченный набор лекарственных медикаментов для оказания первой помощи."
 	reagent_ids = list( \
-		"salglu_solution" = list('icons/effects/bleed.dmi', "bleed10"), \
-		"epinephrine" = list('icons/obj/surgery.dmi', "heart-on"))
+		/datum/reagent/medicine/salglu_solution = list('icons/effects/bleed.dmi', "bleed10"), \
+		/datum/reagent/medicine/epinephrine = list('icons/obj/surgery.dmi', "heart-on"))
 	upgrade_path = /obj/item/reagent_containers/borghypo/basic/upgraded
 
 /obj/item/reagent_containers/borghypo/basic/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "стандартный медицинский гипоспрей",
 		GENITIVE = "стандартного медицинского гипоспрея",
 		DATIVE = "стандартному медицинскому гипоспрею",
@@ -225,15 +225,15 @@
 	name = "Upgraded Basic Medical Hypospray"
 	desc = "Упрощённная версия медицинского гипоспрея, способная ввести ограниченный набор медикаментов для лечения пациентов."
 	reagent_ids = list( \
-		"salglu_solution" = list('icons/effects/bleed.dmi', "bleed10"), \
-		"epinephrine" = list('icons/obj/surgery.dmi', "heart-on"), \
-		"charcoal" = list('icons/mob/screen_corgi.dmi', "tox1"), \
-		"sal_acid" = list('icons/mob/actions/actions.dmi', "fleshmend"), \
-		"salbutamol" = list('icons/obj/surgery.dmi', "lungs"))
+		/datum/reagent/medicine/salglu_solution = list('icons/effects/bleed.dmi', "bleed10"), \
+		/datum/reagent/medicine/epinephrine = list('icons/obj/surgery.dmi', "heart-on"), \
+		/datum/reagent/medicine/charcoal = list('icons/mob/screen_corgi.dmi', "tox1"), \
+		/datum/reagent/medicine/sal_acid = list('icons/mob/actions/actions.dmi', "red_cross"), \
+		/datum/reagent/medicine/salbutamol = list('icons/obj/surgery.dmi', "lungs"))
 	upgrade_path = null //no upgrades
 
 /obj/item/reagent_containers/borghypo/basic/upgraded/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "улучшенный медицинский гипоспрей",
 		GENITIVE = "улучшенного медицинского гипоспрея",
 		DATIVE = "улучшенному медицинскому гипоспрею",
@@ -251,13 +251,13 @@
 	emagged = TRUE
 	var/safety_hypo = FALSE
 	reagent_ids = list( \
-		"amanitin" = list('icons/obj/hydroponics/harvest.dmi', "amanita"), \
-		"cyanide" = list('icons/mob/screen_corgi.dmi', "tox1"), \
-		"sodium_thiopental" = list('icons/obj/surgery.dmi', "lungs"))
+		/datum/reagent/amanitin = list('icons/obj/hydroponics/harvest.dmi', "amanita"), \
+		/datum/reagent/cyanide = list('icons/mob/screen_corgi.dmi', "tox1"), \
+		/datum/reagent/sodium_thiopental = list('icons/obj/surgery.dmi', "lungs"))
 	upgrade_path = null //no upgrades
 
 /obj/item/reagent_containers/borghypo/emagged/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "0ШNBK4_IИБ3KT0Я",
 		GENITIVE = "0ШNBK4_IИБ3KT0Я",
 		DATIVE = "0ШNBK4_IИБ3KT0Я",

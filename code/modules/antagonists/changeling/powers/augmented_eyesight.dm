@@ -1,48 +1,62 @@
-/**
- * Augmented Eyesight: Gives you thermal and night vision - bye bye, flashlights. Also, high DNA cost because of how powerful it is.
- * Possible todo: make a custom message for directing a penlight/flashlight at the eyes - not sure what would display though.
- */
 /datum/action/changeling/augmented_eyesight
-	name = "Augmented Eyesight"
-	desc = "Creates heat receptors in our eyes and dramatically increases light sensing ability."
-	helptext = "Grants us thermal vision or flash protection. We will become a lot more vulnerable to flash based devices while thermal vision is active."
+	name = "Продвинутое зрение"
+	desc = "Создаёт тепловые рецепторы и светочувствительные мембраны в наших глазах."
+	helptext = "Рецепторы дают нам видеть во тьме и улавливать тепло, но делает нас уязвимыми ко вспышкам, а мембраны защищают от вспышек и лечат поврежения глаз. Они видны на сканерах. Можно использовать в низшей форме."
+	dna_cost = 1
 	button_icon_state = "augmented_eyesight"
 	power_type = CHANGELING_PURCHASABLE_POWER
-	dna_cost = 2
+	var/obj/item/organ/internal/cyberimp/eyes/shield/ling/eyes = new(null)
 
 /datum/action/changeling/augmented_eyesight/on_purchase(mob/user, /datum/antagonist/changeling/antag)
 	if(!..())
 		return FALSE
 
-	var/obj/item/organ/internal/cyberimp/eyes/shield/ling/eyes = new(null)
 	eyes.insert(user)
 
 /datum/action/changeling/augmented_eyesight/sting_action(mob/living/carbon/user)
 	if(!istype(user))
 		return FALSE
 
-	var/obj/item/organ/internal/cyberimp/eyes/eyes
+	delete_organ_item()
+
 	if(active)
 		eyes = new /obj/item/organ/internal/cyberimp/eyes/shield/ling(null)
+		user.balloon_alert(user, "защитные мембраны")
 		active = FALSE
 	else
-		eyes = new /obj/item/organ/internal/cyberimp/eyes/thermals/ling(null)
+		eyes = new /obj/item/organ/internal/cyberimp/eyes/thermals/empproof/ling(null)
+		user.balloon_alert(user, "тепловые рецепторы")
 		active = TRUE
 
 	eyes.insert(user)
 	return TRUE
 
+/datum/action/changeling/augmented_eyesight/Remove(mob/user)
+	delete_organ_item()
+	return ..()
+
+/datum/action/changeling/augmented_eyesight/proc/delete_organ_item(mob/living/carbon/user)
+	var/obj/item/thing = eyes.remove(user)
+	qdel(thing)
+
 /obj/item/organ/internal/cyberimp/eyes/shield/ling
 	name = "protective membranes"
-	desc = "These variable transparency organic membranes will protect you from welders and flashes and heal your eye damage."
+	desc = "Эти защитные мембраны с переменной прозрачностью защитят вас от сварочных работ и вспышек, а также помогут восстановить поврежденные глаза."
 	icon_state = "ling_eyeshield"
 	implant_overlay = null
 	slot = INTERNAL_ORGAN_EYE_LING
 	status = NONE
-	aug_message = "We adjust our eyes to protect them from bright lights."
+	aug_message = "Мембраны приспосабливаются для защиты глаз от яркого света."
 
-/obj/item/organ/internal/cyberimp/eyes/shield/ling/emp_act(severity)
-	return
+/obj/item/organ/internal/cyberimp/eyes/shield/ling/get_ru_names()
+	return alist(
+		NOMINATIVE = "защитные мембраны",
+		GENITIVE = "защитных мембран",
+		DATIVE = "защитным мембранам",
+		ACCUSATIVE = "защитные мембраны",
+		INSTRUMENTAL = "защитными мембранами",
+		PREPOSITIONAL = "защитных мембранах",
+	)
 
 /obj/item/organ/internal/cyberimp/eyes/shield/ling/on_life()
 	if(!QDELETED(owner))
@@ -52,7 +66,7 @@
 
 	var/obj/item/organ/internal/eyes/eyes = owner.get_int_organ(/obj/item/organ/internal/eyes)
 	if(owner.AmountBlinded() || owner.AmountEyeBlurry() || (eyes?.damage > 0))
-		owner.reagents.add_reagent("oculine", 1)
+		owner.reagents.add_reagent(/datum/reagent/medicine/oculine, 1)
 
 	if(HAS_TRAIT(owner, TRAIT_NEARSIGHTED) || HAS_TRAIT(owner, TRAIT_BLIND))
 		update_flags |= owner.CureNearsighted()
@@ -63,23 +77,30 @@
 
 /obj/item/organ/internal/cyberimp/eyes/shield/ling/prepare_eat()
 	var/obj/object = ..()
-	object.reagents.add_reagent("oculine", 15)
+	object.reagents.add_reagent(/datum/reagent/medicine/oculine, 15)
 	return object
 
-/obj/item/organ/internal/cyberimp/eyes/thermals/ling
+/obj/item/organ/internal/cyberimp/eyes/thermals/empproof/ling
 	name = "heat receptors"
-	desc = "These heat receptors dramatically increases eyes light sensing ability."
+	desc = "Эти тепловые рецепторы повысят вашу чувствительность к световому и тепловому излучению."
 	icon_state = "ling_thermal"
 	eye_colour = "#000000"
 	implant_overlay = null
 	slot = INTERNAL_ORGAN_EYE_LING
 	status = NONE
-	aug_message = "We adjust our eyes to sense prey through walls."
+	aug_message = "Рецепторы фокусируются и позволяют нам лучше видеть в темноте и сквозь препятствия."
 
-/obj/item/organ/internal/cyberimp/eyes/thermals/ling/emp_act(severity)
-	return
+/obj/item/organ/internal/cyberimp/eyes/thermals/empproof/ling/get_ru_names()
+	return alist(
+		NOMINATIVE = "тепловые рецепторы",
+		GENITIVE = "тепловых рецепторов",
+		DATIVE = "тепловым рецепторам",
+		ACCUSATIVE = "тепловые рецепторы",
+		INSTRUMENTAL = "тепловыми рецепторами",
+		PREPOSITIONAL = "тепловых рецепторах",
+	)
 
-/obj/item/organ/internal/cyberimp/eyes/thermals/ling/insert(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
+/obj/item/organ/internal/cyberimp/eyes/thermals/empproof/ling/insert(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
 	. = ..()
 	if(ishuman(owner))
 		var/mob/living/carbon/human/h_owner = owner
@@ -87,7 +108,7 @@
 		if(!h_owner.vision_type)
 			h_owner.set_vision_override(/datum/vision_override/nightvision)
 
-/obj/item/organ/internal/cyberimp/eyes/thermals/ling/remove(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
+/obj/item/organ/internal/cyberimp/eyes/thermals/empproof/ling/remove(mob/living/carbon/M, special = ORGAN_MANIPULATION_DEFAULT)
 	if(ishuman(owner))
 		var/mob/living/carbon/human/h_owner = owner
 		h_owner.weakeyes = FALSE

@@ -41,7 +41,7 @@
 	var/blowing_up = FALSE
 
 /obj/item/extinguisher/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "огнетушитель",
 		GENITIVE = "огнетушителя",
 		DATIVE = "огнетушителю",
@@ -68,7 +68,7 @@
 	can_explode = FALSE
 
 /obj/item/extinguisher/mini/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "карманный огнетушитель",
 		GENITIVE = "карманного огнетушителя",
 		DATIVE = "карманному огнетушителю",
@@ -81,7 +81,7 @@
 	. = ..()
 	if(!reagents && starting_water)
 		create_reagents(max_water)
-		reagents.add_reagent("water", max_water)
+		reagents.add_reagent(/datum/reagent/water, max_water)
 
 	if(!can_explode)
 		return .
@@ -126,7 +126,7 @@
 	if(blowing_up)
 		return
 
-	if(can_explode && safety && reagents && reagents.reagent_list.len)
+	if(can_explode && safety && reagents && length(reagents.reagent_list))
 		var/temp = reagents.chem_temp
 
 		if(temp >= EXTINGUISHER_TEMP_DETONATION)
@@ -157,7 +157,7 @@
 		span_notice("Вы начинаете [safety ? "снимать" : "ставить"] предохранитель...")
 	)
 
-	if(!user || !do_after(user, 0.5 SECONDS, target = src) || QDELETED(src))
+	if(!user || !do_after(user, 0.5 SECONDS, target = src, timed_action_flags = DA_IGNORE_USER_LOC_CHANGE|DA_IGNORE_LYING) || QDELETED(src))
 		return
 
 	safety = !safety
@@ -195,7 +195,7 @@
 	update_appearance(UPDATE_ICON_STATE|UPDATE_DESC)
 
 /obj/item/extinguisher/proc/explode_at_heat()
-	if(!safety || blowing_up || !reagents || !reagents.reagent_list.len)
+	if(!safety || blowing_up || !reagents || !length(reagents.reagent_list))
 		return
 
 	var/temp = reagents.chem_temp
@@ -246,7 +246,7 @@
 		var/obj/structure/reagent_dispensers/watertank/watertank = target
 		var/transferred = watertank.reagents.trans_to(src, max_water)
 		if(transferred > 0)
-			to_chat(user, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] был заправлен на [transferred] единиц[DECL_SEC_MIN(transferred)]."))
+			to_chat(user, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] был заправлен на [transferred] единиц[DECL_U_Y_0(transferred)]."))
 			playsound(loc, 'sound/effects/refill.ogg', 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 			for(var/datum/reagent/water/reagent in reagents.reagent_list)
 				reagent.cooling_temperature = cooling_power
@@ -368,7 +368,7 @@
 	addtimer(CALLBACK(src, PROC_REF(finalize_steam_explosion)), current_delay)
 
 /obj/item/extinguisher/proc/finalize_steam_explosion()
-	if(QDELETED(src) || !reagents || !reagents.reagent_list.len)
+	if(QDELETED(src) || !reagents || !length(reagents.reagent_list))
 		return
 
 	var/turf/landed_turf = get_turf(src)
@@ -392,6 +392,9 @@
 	if(!blowing_up)
 		return
 	icon_state = new_state
+
+/obj/item/extinguisher/cyborg
+	can_explode = FALSE
 
 #undef EXTINGUISHER_TEMP_MED
 #undef EXTINGUISHER_TEMP_HIGH

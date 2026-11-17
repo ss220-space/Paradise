@@ -42,10 +42,6 @@
 
 // Querying status of the mob
 
-// Whether the mob can hear things
-/mob/living/can_hear()
-	return !HAS_TRAIT(src, TRAIT_DEAF)
-
 // Whether the mob is able to see
 // `information_only` is for stuff that's purely informational - like blindness overlays
 // This flag exists because certain things like angel statues expect this to be false for dead people
@@ -62,27 +58,24 @@
 			return FALSE
 	return TRUE
 
-/**
- * Checks if a mob is incapacitated.
- * Normally being restrained or agressively grabbed counts as incapacitated
- * unless there is a flag being used to check if it's ignored.
- *
- * Arguments:
- * * ignore_flags (optional) bitflags that determine if special situations are exempt from being considered incapacitated
- *
- * bitflags: (see code/__DEFINES/flags.dm)
- * * IGNORE_RESTRAINTS - mob in a restraint (handcuffs/straightjacket) is not considered incapacitated
- * * IGNORE_GRAB - mob that is agressively grabbed is not considered incapacitated
- */
-/mob/living/incapacitated(ignore_flags)
+// Remember, anything that influences this needs to call update_incapacitated somehow when it changes
+// Most often best done in [code/modules/mob/living/init_signals.dm]
+/mob/living/build_incapacitated()
+	// Holds a set of flags that describe how we are currently incapacitated
+	var/incap_status = NONE
 	if(HAS_TRAIT(src, TRAIT_INCAPACITATED))
-		return TRUE
+		incap_status |= TRADITIONAL_INCAPACITATED
 
-	if(!(ignore_flags & IGNORE_RESTRAINTS) && HAS_TRAIT(src, TRAIT_RESTRAINED))
-		return TRUE
-	if(!(ignore_flags & IGNORE_GRAB) && pulledby && pulledby.grab_state > GRAB_PASSIVE)
-		return TRUE
-	return FALSE
+	if(HAS_TRAIT(src, TRAIT_RESTRAINED))
+		incap_status |= INCAPABLE_RESTRAINTS
+
+	if(pulledby && pulledby.grab_state >= GRAB_AGGRESSIVE)
+		incap_status |= INCAPABLE_GRAB
+
+	if(HAS_TRAIT(src, TRAIT_STASIS))
+		incap_status |= INCAPABLE_STASIS
+
+	return incap_status
 
 /mob/living/proc/update_stamina()
 	return

@@ -1,4 +1,6 @@
 #define DRYING_TIME 5 * 60 * 10 //for 1 unit of depth in puddle (amount var)
+#define DAMAGE_TO_PLAY_SOUND 20
+#define DAMAGE_TO_ADD_BLOOD 5
 
 /obj/effect/decal/cleanable/blood
 	name = "blood"
@@ -10,6 +12,7 @@
 	random_icon_states = list("mfloor1", "mfloor2", "mfloor3", "mfloor4", "mfloor5", "mfloor6", "mfloor7")
 	blood_DNA = list()
 	bloodiness = BLOOD_AMOUNT_PER_DECAL
+	clean_type = CLEAN_TYPE_BLOOD
 	var/base_icon = 'icons/effects/blood.dmi'
 	var/blood_state = BLOOD_STATE_HUMAN
 	var/basecolor = BLOOD_COLOR_RED
@@ -25,14 +28,14 @@
 #undef DRYING_TIME
 
 /obj/effect/decal/cleanable/blood/get_ru_names_cached() //we can't cache this now
-	return is_dry? list(
+	return is_dry? alist(
 		NOMINATIVE = "засохшая кровь",
 		GENITIVE = "засохшей крови",
 		DATIVE = "засохшей крови",
 		ACCUSATIVE = "засохшую кровь",
 		INSTRUMENTAL = "засохшей кровью",
 		PREPOSITIONAL = "засохшей крови",
-	): list(
+	): alist(
 		NOMINATIVE = "кровь",
 		GENITIVE = "крови",
 		DATIVE = "крови",
@@ -99,7 +102,7 @@
 		user.bloody_hands += taken
 		user.hand_blood_color = basecolor
 		user.update_worn_gloves()
-		add_verb(user, /mob/living/carbon/human/proc/bloody_doodle)
+		ASSIGN_GAME_VERB(user, /mob/living/carbon/human, bloody_doodle)
 
 /obj/effect/decal/cleanable/blood/can_bloodcrawl_in()
 	return TRUE
@@ -112,7 +115,7 @@
 
 	blood_decal_crossed(arrived)
 
-/obj/effect/decal/cleanable/blood/proc/on_exited(datum/source, atom/movable/departed, atom/newLoc)
+/obj/effect/decal/cleanable/blood/proc/on_exited(datum/source, atom/movable/departed, direction)
 	SIGNAL_HANDLER
 
 	if(off_floor || !ishuman(departed))
@@ -165,7 +168,7 @@
 	layer = ABOVE_WINDOW_LAYER
 	vis_flags = VIS_INHERIT_PLANE
 	alpha = 180
-	//is_mopped = FALSE
+	is_mopped = FALSE
 
 /obj/effect/decal/cleanable/blood/splatter/over_window/never_should_have_come_here(turf/here_turf)
 	return isgroundlessturf(here_turf)
@@ -181,7 +184,7 @@
 	var/drips = 1
 
 /obj/effect/decal/cleanable/blood/drip/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "капли крови",
 		GENITIVE = "капель крови",
 		DATIVE = "каплям крови",
@@ -204,7 +207,7 @@
 	var/list/existing_dirs = list()
 
 /obj/effect/decal/cleanable/trail_holder/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кровь",
 		GENITIVE = "крови",
 		DATIVE = "крови",
@@ -244,7 +247,7 @@
 	icon_state = "gib2"
 	random_icon_states = list("gib1", "gib2", "gib3", "gib4", "gib5", "gib6")
 	no_clear = TRUE
-	scoop_reagents = list("liquidgibs" = 5)
+	scoop_reagents = list(/datum/reagent/liquidgibs = 5)
 	mergeable_decal = FALSE
 	var/image/giblets
 	var/fleshcolor = "#FFFFFF"
@@ -252,7 +255,7 @@
 	var/squishy = TRUE
 
 /obj/effect/decal/cleanable/blood/gibs/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "кровавое месиво",
 		GENITIVE = "кровавого месива",
 		DATIVE = "кровавому месиву",
@@ -315,7 +318,7 @@
 
 /obj/effect/decal/cleanable/blood/gibs/core
 	random_icon_states = list("gibmid1", "gibmid2", "gibmid3")
-	scoop_reagents = list("liquidgibs" = 15)
+	scoop_reagents = list(/datum/reagent/liquidgibs = 15)
 
 /obj/effect/decal/cleanable/blood/gibs/cleangibs //most ironic name ever...
 	scoop_reagents = null
@@ -355,6 +358,7 @@
 	icon_state = "hitsplatter1"
 	random_icon_states = list("hitsplatter1", "hitsplatter2", "hitsplatter3")
 	layer = ABOVE_WINDOW_LAYER
+	is_mopped = FALSE
 	/// The turf we just came from, so we can back up when we hit a wall
 	var/turf/prev_loc
 	/// Skip making the final blood splatter when we're done, like if we're not in a turf
@@ -371,6 +375,8 @@
 	var/leave_blood = TRUE
 	/// The cached info about the blood
 	var/list/blood_dna_info
+	/// The final damage dealt to the mob (after armor), used to determine blood effects
+	var/damage_dealt = 0
 
 /obj/effect/decal/cleanable/blood/hitsplatter/Initialize(mapload, splatter_strength)
 	. = ..()
@@ -387,9 +393,10 @@
 
 /obj/effect/decal/cleanable/blood/hitsplatter/proc/expire()
 	if(isturf(loc) && !skip)
-		playsound(src, 'sound/effects/splatter.ogg', 60, TRUE, -1)
-		if(blood_dna_info)
-			loc.add_blood(blood_dna_info)
+		if(damage_dealt > DAMAGE_TO_PLAY_SOUND)
+			playsound(src, 'sound/effects/splatter.ogg', 60, TRUE, -1)
+		if(blood_dna_info && damage_dealt > DAMAGE_TO_ADD_BLOOD)
+			loc.add_blood(blood_dna_info, basecolor)
 	if(!QDELETED(src))
 		qdel(src)
 
@@ -419,7 +426,7 @@
 			continue
 		if(splatter_strength_cached <= 0)
 			break
-		iter_atom.add_blood(blood_dna_info)
+		iter_atom.add_blood(blood_dna_info, basecolor)
 
 	splatter_strength--
 	// we used all our blood so go away
@@ -428,15 +435,16 @@
 		return
 
 	if(!leave_blood)
-		loc.add_blood(blood_dna_info)
+		loc.add_blood(blood_dna_info, basecolor)
 		return
 
 	// make a trail
-	var/obj/effect/decal/cleanable/blood/fly_trail = new(loc, null, blood_dna_info)
+	var/obj/effect/decal/cleanable/blood/fly_trail = new(loc)
 	fly_trail.dir = dir
 	if(ISDIAGONALDIR(flight_dir))
 		fly_trail.transform = fly_trail.transform.Turn((flight_dir == NORTHEAST || flight_dir == SOUTHWEST) ? 135 : 45)
 	fly_trail.icon_state = pick("trails_1", "trails_2")
+	fly_trail.basecolor = basecolor
 	//fly_trail.adjust_bloodiness(fly_trail.bloodiness * -0.66)
 	fly_trail.update_appearance(UPDATE_ICON)
 
@@ -471,24 +479,31 @@
 			return
 
 	if(!leave_blood)
-		prev_loc.add_blood(blood_dna_info)
+		prev_loc.add_blood(blood_dna_info, basecolor)
 		return
 
-	var/obj/effect/decal/cleanable/blood/splatter/over_window/final_splatter = new(prev_loc, null, blood_dna_info)
+	var/obj/effect/decal/cleanable/blood/splatter/over_window/final_splatter = new(prev_loc)
+	final_splatter.basecolor = basecolor
+	final_splatter.update_appearance(UPDATE_ICON)
 	final_splatter.pixel_x = (dir == EAST ? 32 : (dir == WEST ? -32 : 0))
 	final_splatter.pixel_y = (dir == NORTH ? 32 : (dir == SOUTH ? -32 : 0))
 
 /// A special case for hitsplatters hitting windows, since those can actually be moved around, store it in the window and slap it in the vis_contents
 /obj/effect/decal/cleanable/blood/hitsplatter/proc/land_on_window(obj/structure/window/the_window)
 	if(!leave_blood)
-		the_window.add_blood(blood_dna_info)
+		the_window.add_blood(blood_dna_info, basecolor)
 		return TRUE
 
 	if(!the_window.fulltile)
 		return FALSE
 
-	var/obj/effect/decal/cleanable/final_splatter = new /obj/effect/decal/cleanable/blood/splatter/over_window(prev_loc, null, blood_dna_info)
+	var/obj/effect/decal/cleanable/blood/splatter/over_window/final_splatter = new(prev_loc)
+	final_splatter.basecolor = basecolor
+	final_splatter.update_appearance(UPDATE_ICON)
 	final_splatter.forceMove(the_window)
 	the_window.vis_contents += final_splatter
 	expire()
 	return TRUE
+
+#undef DAMAGE_TO_PLAY_SOUND
+#undef DAMAGE_TO_ADD_BLOOD

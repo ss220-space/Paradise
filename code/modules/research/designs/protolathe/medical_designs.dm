@@ -15,7 +15,7 @@
 	req_tech = list(RESEARCH_TREE_BLUESPACE = 6, RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_PLASMA = 4)
 	build_type = PROTOLATHE
 	materials = list(MAT_GLASS = 3000, MAT_PLASMA = 3000, MAT_DIAMOND = 250, MAT_BLUESPACE = 250)
-	build_path = /obj/item/reagent_containers/glass/beaker/bluespace
+	build_path = /obj/item/reagent_containers/cup/beaker/bluespace
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
 /datum/design/noreactbeaker
@@ -23,7 +23,7 @@
 	req_tech = list(RESEARCH_TREE_MATERIALS = 3, RESEARCH_TREE_ENGINEERING = 3, RESEARCH_TREE_PLASMA = 3)
 	build_type = PROTOLATHE
 	materials = list(MAT_METAL = 3000)
-	build_path = /obj/item/reagent_containers/glass/beaker/noreact
+	build_path = /obj/item/reagent_containers/cup/beaker/noreact
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
 /datum/design/cyborg_analyzer
@@ -340,6 +340,24 @@
 	build_path = /obj/item/organ/internal/cyberimp/arm/surgery
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
+/datum/design/cyberimp_surgical_laser
+	id = "ls_surgery"
+	req_tech = list(RESEARCH_TREE_MATERIALS = 6, RESEARCH_TREE_BIOTECH = 4, RESEARCH_TREE_MAGNETS = 5)
+	build_type = PROTOLATHE | MECHFAB
+	materials = list(MAT_METAL = 14000, MAT_GLASS = 11000, MAT_SILVER = 6000, MAT_GOLD = 6000)
+	construction_time = 200
+	build_path = /obj/item/organ/internal/cyberimp/arm/surgery/adv
+	category = list(PROTOLATHE_CATEGORY_MEDICAL)
+
+/datum/design/cyberimp_surgical_alien
+	id = "al_surgery"
+	req_tech = list(RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_BIOTECH = 4, RESEARCH_TREE_ALIEN = 3)
+	build_type = PROTOLATHE | MECHFAB
+	materials = list(MAT_METAL = 35500, MAT_SILVER = 16500, MAT_PLASMA = 5600, MAT_TITANIUM = 13500)
+	construction_time = 200
+	build_path = /obj/item/organ/internal/cyberimp/arm/surgery/alien
+	category = list(PROTOLATHE_CATEGORY_MEDICAL)
+
 /datum/design/cyberimp_toolset
 	id = "ci-toolset"
 	req_tech = list(RESEARCH_TREE_MATERIALS = 3, RESEARCH_TREE_ENGINEERING = 4, RESEARCH_TREE_BIOTECH = 4, RESEARCH_TREE_POWERSTORAGE = 4)
@@ -502,6 +520,15 @@
 	build_path = /obj/item/organ/internal/cyberimp/eyes/map/fire
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
+/datum/design/cyberimp_scope
+	id = "ci-scope"
+	req_tech = list(RESEARCH_TREE_MATERIALS = 6, RESEARCH_TREE_PROGRAMMING = 4, RESEARCH_TREE_BIOTECH = 7, RESEARCH_TREE_MAGNETS = 5, RESEARCH_TREE_PLASMA = 4)
+	build_type = PROTOLATHE | MECHFAB
+	construction_time = 60
+	materials = list(MAT_METAL = 600, MAT_GLASS = 600, MAT_SILVER = 600, MAT_GOLD = 600, MAT_PLASMA = 1000, MAT_DIAMOND = 2000)
+	build_path = /obj/item/organ/internal/cyberimp/eyes/scope
+	category = list(PROTOLATHE_CATEGORY_MEDICAL)
+
 /datum/design/cyberimp_antidrop
 	id = "ci-antidrop"
 	req_tech = list(RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_PROGRAMMING = 6, RESEARCH_TREE_BIOTECH = 5)
@@ -653,6 +680,15 @@
 	materials = list(MAT_METAL = 500, MAT_GLASS = 500)
 	construction_time = 60
 	build_path = /obj/item/organ/internal/liver/cybernetic
+	category = list(PROTOLATHE_CATEGORY_MEDICAL)
+
+/datum/design/cybernetic_liver_u
+	id = "cybernetic_liver_u"
+	req_tech = list(RESEARCH_TREE_BIOTECH = 5, RESEARCH_TREE_MATERIALS = 5, RESEARCH_TREE_ENGINEERING = 5)
+	build_type = PROTOLATHE | MECHFAB
+	materials = list(MAT_METAL = 500, MAT_GLASS = 500, MAT_SILVER = 500)
+	construction_time = 60
+	build_path = /obj/item/organ/internal/liver/cybernetic/upgraded
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
 /datum/design/cybernetic_kidneys

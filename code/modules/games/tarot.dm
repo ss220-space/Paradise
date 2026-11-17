@@ -7,7 +7,7 @@
 	icon_state = "deck_tarot"
 
 /obj/item/deck/tarot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "колода карт таро",
 		GENITIVE = "колоды карт таро",
 		DATIVE = "колоде карт таро",
@@ -30,7 +30,7 @@
 			cards += new /datum/playingcard("[number] [ru_suit[suit]]", "tarot_[suit]", "card_back_tarot")
 
 /obj/item/deck/tarot/deckshuffle(mob/user)
-	if(!COOLDOWN_FINISHED(src, shuffle_cooldown) || !iscarbon(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!COOLDOWN_FINISHED(src, shuffle_cooldown) || !iscarbon(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	COOLDOWN_START(src, shuffle_cooldown, 1 SECONDS)

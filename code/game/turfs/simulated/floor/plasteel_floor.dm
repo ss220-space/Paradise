@@ -26,7 +26,7 @@
 	temperature = TCMB
 
 /turf/simulated/floor/plasteel/pressure_debug/Initialize(mapload)
-	..()
+	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(update_color)), 1, TIMER_LOOP)
 
 /turf/simulated/floor/plasteel/pressure_debug/proc/update_color()
@@ -64,6 +64,15 @@
 
 /turf/simulated/floor/plasteel/dark
 	icon_state = "darkfull"
+
+/turf/simulated/floor/plasteel/dark/airless
+	oxygen = 0
+	nitrogen = 0
+	temperature = TCMB
+
+/turf/simulated/floor/plasteel/dark/nitrogen
+	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	oxygen = 0
 
 /turf/simulated/floor/plasteel/dark/telecomms
 	nitrogen = 100

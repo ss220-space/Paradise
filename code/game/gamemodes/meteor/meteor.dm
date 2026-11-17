@@ -21,16 +21,18 @@
 	..()
 
 /datum/game_mode/meteor/proc/sendmeteors()
+	SSaugury?.register_storm(src)
 	var/waveduration = world.time + rand(0,1000) + text2num("[wave]000") / 2
 	var/waitduration = rand(3000,6000)
 	while(waveduration - world.time > 0)
 		sleep(max(65 - text2num("[wave]0") / 2, 40))
-		INVOKE_ASYNC(GLOBAL_PROC, /proc/spawn_meteors, 6, GLOB.meteors_normal)
+		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(spawn_meteors), 6, GLOB.meteors_normal)
 	wave++
 	sleep(waitduration)
 	sendmeteors()
 
 /datum/game_mode/meteor/declare_completion()
+	SSaugury?.unregister_storm(src)
 	var/text
 	var/survivors = 0
 	for(var/mob/living/player in GLOB.player_list)

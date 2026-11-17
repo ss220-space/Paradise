@@ -1,3 +1,32 @@
+/// Convers HIDEX to ITEM_SLOT_X, should be phased out in favor of using latter everywhere later
+/proc/hidden_slots_to_inventory_slots(hidden_slots)
+	var/obscured = NONE
+	if(hidden_slots & HIDENECK)
+		obscured |= ITEM_SLOT_NECK
+	if(hidden_slots & HIDEMASK)
+		obscured |= ITEM_SLOT_MASK
+	/*
+	if(hidden_slots & HIDEBELT)
+		obscured |= ITEM_SLOT_BELT
+	*/
+	if(hidden_slots & HIDEGLASSES)
+		obscured |= ITEM_SLOT_EYES
+	if(hidden_slots & HIDEHEADSETS)
+		obscured |= ITEM_SLOT_EARS
+	if(hidden_slots & HIDEGLOVES)
+		obscured |= ITEM_SLOT_GLOVES
+	if(hidden_slots & HIDEJUMPSUIT)
+		obscured |= ITEM_SLOT_CLOTH_INNER
+	if(hidden_slots & HIDESHOES)
+		obscured |= ITEM_SLOT_FEET
+	if(hidden_slots & HIDESUITSTORAGE)
+		obscured |= ITEM_SLOT_SUITSTORE
+	/*
+	if(hidden_slots & HIDEHEADGEAR)
+		obscured |= ITEM_SLOT_HEAD
+	*/
+	return obscured
+
 /mob/living/carbon/swap_hand()
 	var/obj/item/item_in_hand = get_active_hand()
 
@@ -150,7 +179,7 @@
 		else
 			visible_message(
 				span_warning("[name] пыта[PLUR_ET_YUT(src)]ся снять [cuffs.declent_ru(ACCUSATIVE)]!"),
-				span_notice("Вы пытаетесь снять [cuffs.declent_ru(ACCUSATIVE)]. Это займёт примерно [breakout_time / 10] секунд[DECL_SEC_MIN(breakout_time / 10)]."),
+				span_notice("Вы пытаетесь снять [cuffs.declent_ru(ACCUSATIVE)]. Это займёт примерно [breakout_time / 10] секунд[DECL_U_Y_0(breakout_time / 10)]."),
 			)
 		if(do_after(src, breakout_time, src, DA_IGNORE_USER_LOC_CHANGE|DEFAULT_DOAFTER_IGNORE|DA_IGNORE_HELD_ITEM, max_interact_count = 1,
 			cancel_on_max = TRUE, cancel_message = ""))
@@ -189,7 +218,7 @@
 
 	visible_message(
 		span_warning("[name] грыз[PLUR_YOT_UT(src)] [I.declent_ru(GENITIVE)], пытаясь освободиться!"),
-		span_notice("Вы пытаетесь избавиться от [I.declent_ru(GENITIVE)]. Это займёт примерно [time / 10] секунд[DECL_SEC_MIN(time / 10)]."),
+		span_notice("Вы пытаетесь избавиться от [I.declent_ru(GENITIVE)]. Это займёт примерно [time / 10] секунд[DECL_U_Y_0(time / 10)]."),
 	)
 
 	if(!do_after(src, time, src, DEFAULT_DOAFTER_IGNORE|DA_IGNORE_HELD_ITEM) || QDELETED(I) || I != wear_mask)

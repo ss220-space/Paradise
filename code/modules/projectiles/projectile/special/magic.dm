@@ -8,10 +8,15 @@
 	damage_type = OXY
 	nodamage = TRUE
 	armour_penetration = 100
+	ricochet_chance = 0
 	flag = "magic"
+	/// determines what type of antimagic can block the spell projectile
+	var/antimagic_flags = MAGIC_RESISTANCE
+	/// determines the drain cost on the antimagic item
+	var/antimagic_charge_cost = 1
 
 /obj/projectile/magic/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "разряд пустоты",
 		GENITIVE = "разряда пустоты",
 		DATIVE = "разряду пустоты",
@@ -19,6 +24,104 @@
 		INSTRUMENTAL = "разрядом пустоты",
 		PREPOSITIONAL = "разряде пустоты",
 	)
+
+/obj/projectile/magic/prehit(atom/target)
+	. = ..()
+
+	if(isliving(target))
+		var/mob/living/victim = target
+		if(victim.can_block_magic(antimagic_flags, antimagic_charge_cost))
+			visible_message(span_warning("[src] fizzles on contact with [victim]!"))
+			prehit_cancelled = TRUE
+			qdel(src)
+			return
+/*
+	if(istype(target, /obj/machinery/hydroponics))
+		var/obj/machinery/hydroponics/plant_tray = target
+		if(!plant_tray.myseed)
+			return
+
+		if(plant_tray.myseed.get_gene(/datum/plant_gene/trait/anti_magic))
+			visible_message(span_warning("[src] fizzles on contact with [plant_tray]!"))
+			qdel(src)
+			return
+*/
+/// Gives magic projectiles an area of effect radius that will bump into any nearby mobs
+/obj/projectile/magic/aoe
+
+	/// The AOE radius that the projectile will trigger on people.
+	var/trigger_range = 1
+	/// Whether our projectile will only be able to hit the original target / clicked on atom
+	var/can_only_hit_target = FALSE
+		/// Whether our projectile leaves a trail behind it  as it moves.
+	var/trail = FALSE
+	/// The duration of the trail before deleting.
+	var/trail_lifespan = 0 SECONDS
+	/// The icon the trail uses.
+	var/trail_icon = 'icons/obj/magic.dmi'
+	/// The icon state the trail uses.
+	var/trail_icon_state = "arrow"
+	/// Can we spawn a trail effect again?
+	COOLDOWN_DECLARE(trail_cooldown)
+
+/obj/projectile/magic/aoe/Range()
+	if(trigger_range >= 1)
+		for(var/mob/living/nearby_guy in range(trigger_range, get_turf(src)))
+			if(nearby_guy.stat == DEAD)
+				continue
+			if(nearby_guy == firer)
+				continue
+			// Bump handles anti-magic checks for us, conveniently.
+			return Bump(nearby_guy)
+
+	return ..()
+
+/obj/projectile/magic/aoe/prehit(atom/target)
+	if(can_only_hit_target && target != original)
+		return
+	return ..()
+
+/obj/projectile/magic/aoe/magic_missile
+	name = "magic missile"
+	icon_state = "magicm"
+	range = 100
+	speed = 15
+	trigger_range = 0
+	can_only_hit_target = TRUE
+	paralyze = 6 SECONDS
+	hitsound = 'sound/magic/mm_hit.ogg'
+
+	trail = TRUE
+	trail_lifespan = 20
+	trail_icon_state = "magicmd"
+
+/obj/projectile/magic/aoe/magic_missile/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	if(!trail || paused || QDELETED(src) || !COOLDOWN_FINISHED(src, trail_cooldown))
+		return
+
+	var/obj/effect/overlay/trail_effect = new /obj/effect/overlay(loc)
+	trail_effect.pixel_x = pixel_x
+	trail_effect.pixel_y = pixel_y
+	trail_effect.icon = trail_icon
+	trail_effect.icon_state = trail_icon_state
+	trail_effect.set_density(FALSE)
+	trail_effect.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	QDEL_IN(trail_effect, trail_lifespan)
+	COOLDOWN_START(src, trail_cooldown, trail_lifespan)
+
+/obj/projectile/magic/aoe/magic_missile/lesser
+	color = "red" //Looks more culty this way
+	range = 10
+
+/obj/projectile/magic/aoe/magic_missile/honk
+	name = "A bike horn"
+	icon = 'icons/obj/items.dmi'
+	icon_state = "bike_horn"
+
+	trail_icon = 'icons/obj/items.dmi'
+	trail_lifespan = 5
+	trail_icon_state = "bike_horn"
 
 // MARK: Death Bolt
 /obj/projectile/magic/death
@@ -38,7 +141,7 @@
 	impact_light_color_override = LIGHT_COLOR_PURPLE
 
 /obj/projectile/magic/death/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "заряд смерти",
 		GENITIVE = "заряда смерти",
 		DATIVE = "заряду смерти",
@@ -72,7 +175,7 @@
 	var/exp_fire = 2
 
 /obj/projectile/magic/fireball/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "огненный шар",
 		GENITIVE = "огненного шара",
 		DATIVE = "огненному шару",
@@ -118,7 +221,7 @@
 	var/hellfire_type = /datum/reagent/napalm/hellfire
 
 /obj/projectile/magic/fireball/infernal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "адский фаербол",
 		GENITIVE = "адского фаербола",
 		DATIVE = "адскому фаерболу",
@@ -143,7 +246,7 @@
 	icon_state = "ion"
 
 /obj/projectile/magic/resurrection/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "воскрешающий заряд",
 		GENITIVE = "воскрешающего заряда",
 		DATIVE = "воскрешающему заряду",
@@ -178,7 +281,7 @@
 	var/outer_tele_radius = 6
 
 /obj/projectile/magic/teleport/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "телепортационный импульс",
 		GENITIVE = "телепортационного импульса",
 		DATIVE = "телепортационному импульсу",
@@ -209,7 +312,7 @@
 		/obj/structure/mineral_door/transparent/diamond)
 
 /obj/projectile/magic/door/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "заряд создания дверей",
 		GENITIVE = "заряда создания дверей",
 		DATIVE = "заряду создания дверей",
@@ -225,7 +328,7 @@
 		CreateDoor(target)
 	else if(isturf(T) && T.density)
 		CreateDoor(T)
-	else if(istype(target, /obj/machinery/door))
+	else if(is_door(target))
 		OpenDoor(target)
 	else if(iscloset(target))
 		OpenCloset(target)
@@ -254,7 +357,7 @@
 	damage_type = BURN
 
 /obj/projectile/magic/change/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "заряд полиморфа",
 		GENITIVE = "заряда полиморфа",
 		DATIVE = "заряду полиморфа",
@@ -268,156 +371,162 @@
 	wabbajack(change)
 
 /proc/wabbajack(mob/living/M)
-	if(istype(M) && M.stat != DEAD && !HAS_TRAIT(M, TRAIT_NO_TRANSFORM))
-		ADD_TRAIT(M, TRAIT_NO_TRANSFORM, PERMANENT_TRANSFORMATION_TRAIT)
-		M.icon = null
-		M.cut_overlays()
-		M.invisibility = INVISIBILITY_ABSTRACT
+	if(istype(M) && M.stat == DEAD || HAS_TRAIT(M, TRAIT_NO_TRANSFORM))
+		return
 
-		if(isrobot(M))
-			var/mob/living/silicon/robot/Robot = M
-			QDEL_NULL(Robot.mmi)
-			Robot.notify_ai(ROBOT_NOTIFY_AI_CONNECTED)
-		else
-			if(ishuman(M))
-				var/mob/living/carbon/human/H = M
-				// Make sure there are no organs or limbs to drop
-				for(var/t in H.bodyparts)
-					qdel(t)
-				for(var/i in H.internal_organs)
-					qdel(i)
-			for(var/obj/item/W in M)
-				M.temporarily_remove_item_from_inventory(W, force = TRUE)
-				qdel(W)
+	if(SEND_SIGNAL(M, COMSIG_LIVING_PRE_WABBAJACKED, M) & STOP_WABBAJACK)
+		return
 
-		var/mob/living/new_mob
-		var/briefing_msg
-		var/is_new_mind = FALSE
+	ADD_TRAIT(M, TRAIT_NO_TRANSFORM, PERMANENT_TRANSFORMATION_TRAIT)
+	M.icon = null
+	M.cut_overlays()
+	M.invisibility = INVISIBILITY_ABSTRACT
 
-		var/randomize = pick("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК", "ЖИВОТНОЕ")
-		switch(randomize)
-			if("РОБОТ")
-				is_new_mind = TRUE
-				var/path
-				if(prob(50))
-					path = pick(typesof(/mob/living/silicon/robot/syndicate))
-					new_mob = new path(M.loc)
-					briefing_msg = ""
-				else
-					new_mob = new /mob/living/silicon/robot/ert/gamma(M.loc)
-					briefing_msg = ""
-				new_mob.gender = M.gender
-				new_mob.invisibility = 0
-				new_mob.job = JOB_TITLE_CYBORG
-				var/mob/living/silicon/robot/Robot = new_mob
-				if(ishuman(M))
-					Robot.mmi = new /obj/item/mmi(new_mob)
-					Robot.mmi.transfer_identity(M)	//Does not transfer key/client.
-				else
-					Robot.mmi = new /obj/item/mmi/robotic_brain(new_mob)
-					Robot.mmi.brainmob.timeofhostdeath = M.timeofdeath
-					Robot.mmi.brainmob.set_stat(CONSCIOUS)
-					Robot.mmi.update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
-				Robot.lawupdate = FALSE
-				Robot.disconnect_from_ai()
-				Robot.clear_inherent_laws()
-				Robot.clear_zeroth_law()
-			if("ТЕРРОР")
-				is_new_mind = TRUE
-				var/terror = pick(prob(20); "lurker", prob(20); "knight", prob(20); "drone", prob(15); "widow", prob(15); "reaper", prob(10); "destroyer")
-				switch(terror)
-					if("lurker")
-						new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/lurker(M.loc)
-					if("knight")
-						new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/knight(M.loc)
-					if("drone")
-						new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/builder(M.loc)
-					if("widow")
-						new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/widow(M.loc)
-					if("reaper")
-						new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/reaper(M.loc)
-					if("destroyer")
-						new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/destroyer(M.loc)
-				new_mob.universal_speak = TRUE
-			if("КСЕНОМОРФ")
-				is_new_mind = TRUE
-				if(prob(50))
-					new_mob = new /mob/living/carbon/alien/humanoid/hunter(M.loc)
-				else
-					new_mob = new /mob/living/carbon/alien/humanoid/sentinel(M.loc)
-				new_mob.universal_speak = TRUE
+	if(isrobot(M))
+		var/mob/living/silicon/robot/Robot = M
+		QDEL_NULL(Robot.mmi)
+		Robot.notify_ai(ROBOT_NOTIFY_AI_CONNECTED)
+	else
+		if(ishuman(M))
+			var/mob/living/carbon/human/H = M
+			// Make sure there are no organs or limbs to drop
+			for(var/t in H.bodyparts)
+				qdel(t)
+			for(var/i in H.internal_organs)
+				qdel(i)
+		for(var/obj/item/W in M)
+			M.temporarily_remove_item_from_inventory(W, force = TRUE)
+			qdel(W)
 
-				briefing_msg = "Вам разрешается убивать нексеноморфов среди вас. Прежде всего вам лучше обнаружить других себеподобных и подготовить место для улья.."
-			if("ЖИВОТНОЕ")
-				is_new_mind = TRUE
-				var/beast = pick("carp", "bear", "statue", "giantspider", "syndiemouse")
-				switch(beast)
-					if("carp")
-						new_mob = new /mob/living/simple_animal/hostile/carp(M.loc)
-					if("bear")
-						new_mob = new /mob/living/simple_animal/hostile/bear(M.loc)
-					if("statue")
-						new_mob = new /mob/living/simple_animal/hostile/statue(M.loc)
-					if("giantspider")
-						var/spiderType = pick("hunterspider","nursespider","basicspider")
-						switch(spiderType)
-							if("hunterspider")
-								new_mob = new /mob/living/simple_animal/hostile/poison/giant_spider/hunter(M.loc)
-							if("nursespider")
-								new_mob = new /mob/living/simple_animal/hostile/poison/giant_spider/nurse(M.loc)
-							if("basicspider")
-								new_mob = new /mob/living/simple_animal/hostile/poison/giant_spider(M.loc)
-					if("syndiemouse")
-						new_mob = new /mob/living/simple_animal/hostile/retaliate/syndirat(M.loc)
-				briefing_msg = "Вы агрессивное животное, питаемое жаждой голода, вы можете совершать убийства, \
-				сбиваться в стаи или следовать своему пути одиночки, но цель всегда будет одна — утолить свой голод."
-				new_mob.universal_speak = TRUE
-			if("ЧЕЛОВЕК")
-				if(prob(50))
-					new_mob = new /mob/living/carbon/human(M.loc)
-					var/mob/living/carbon/human/H = new_mob
-					var/datum/preferences/A = new()	//Randomize appearance for the human
-					A.species = get_random_species(TRUE)
-					A.copy_to(new_mob)
-					randomize = H.dna.species.name
-					if(ishuman(M))
-						briefing_msg = "Вы тот же самый гуманоид, с тем же сознанием и той же памятью, \
-						но ваша кожа теперь какая-то другая, да и вы сами теперь какой-то другой."
-					else
-						is_new_mind = TRUE
-						briefing_msg = "Вы превратились в разумного гуманоида, знакомым с устройством мира и НТ."
-				else
-					new_mob = new /mob/living/carbon/human/lesser/monkey(M.loc)
-					if(ishuman(M))
-						briefing_msg = "Вы разумная мартышка, вам хоть и хочется бананов, \
-						но у вас по прежнему память о своей прошлой жизни..."
-					else
-						is_new_mind = TRUE
-						briefing_msg = "Вы разумная мартышка, и вам хочется бананов."
+	var/mob/living/new_mob
+	var/briefing_msg
+	var/is_new_mind = FALSE
 
+	var/randomize = pick("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК", "ЖИВОТНОЕ")
+	switch(randomize)
+		if("РОБОТ")
+			is_new_mind = TRUE
+			var/path
+			if(prob(50))
+				path = pick(typesof(/mob/living/silicon/robot/syndicate))
+				new_mob = new path(M.loc)
+				briefing_msg = ""
 			else
-				return
+				new_mob = new /mob/living/silicon/robot/ert/gamma(M.loc)
+				briefing_msg = ""
+			new_mob.gender = M.gender
+			new_mob.invisibility = 0
+			new_mob.job = JOB_TITLE_CYBORG
+			var/mob/living/silicon/robot/Robot = new_mob
+			if(ishuman(M))
+				Robot.mmi = new /obj/item/mmi(new_mob)
+				Robot.mmi.transfer_identity(M)	//Does not transfer key/client.
+			else
+				Robot.mmi = new /obj/item/mmi/robotic_brain(new_mob)
+				Robot.mmi.brainmob.timeofhostdeath = M.timeofdeath
+				Robot.mmi.brainmob.set_stat(CONSCIOUS)
+				Robot.mmi.update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
+			Robot.lawupdate = FALSE
+			Robot.disconnect_from_ai()
+			Robot.clear_inherent_laws()
+			Robot.clear_zeroth_law()
+		if("ТЕРРОР")
+			is_new_mind = TRUE
+			var/terror = pick(prob(20); "lurker", prob(20); "knight", prob(20); "drone", prob(15); "widow", prob(15); "reaper", prob(10); "destroyer")
+			switch(terror)
+				if("lurker")
+					new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/lurker(M.loc)
+				if("knight")
+					new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/knight(M.loc)
+				if("drone")
+					new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/builder(M.loc)
+				if("widow")
+					new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/widow(M.loc)
+				if("reaper")
+					new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/reaper(M.loc)
+				if("destroyer")
+					new_mob = new /mob/living/simple_animal/hostile/poison/terror_spider/destroyer(M.loc)
+			new_mob.universal_speak = TRUE
+		if("КСЕНОМОРФ")
+			is_new_mind = TRUE
+			if(prob(50))
+				new_mob = new /mob/living/carbon/alien/humanoid/hunter(M.loc)
+			else
+				new_mob = new /mob/living/carbon/alien/humanoid/sentinel(M.loc)
+			new_mob.universal_speak = TRUE
 
-		add_attack_logs(null, M, "became [new_mob.real_name]", ATKLOG_ALL)
+			briefing_msg = "Вам разрешается убивать нексеноморфов среди вас. Прежде всего вам лучше обнаружить других себеподобных и подготовить место для улья.."
+		if("ЖИВОТНОЕ")
+			is_new_mind = TRUE
+			var/beast = pick("carp", "bear", "statue", "giantspider", "syndiemouse")
+			switch(beast)
+				if("carp")
+					new_mob = new /mob/living/simple_animal/hostile/carp(M.loc)
+				if("bear")
+					new_mob = new /mob/living/simple_animal/hostile/bear(M.loc)
+				if("statue")
+					new_mob = new /mob/living/simple_animal/hostile/statue(M.loc)
+				if("giantspider")
+					var/spiderType = pick("hunterspider","nursespider","basicspider")
+					switch(spiderType)
+						if("hunterspider")
+							new_mob = new /mob/living/simple_animal/hostile/poison/giant_spider/hunter(M.loc)
+						if("nursespider")
+							new_mob = new /mob/living/simple_animal/hostile/poison/giant_spider/nurse(M.loc)
+						if("basicspider")
+							new_mob = new /mob/living/simple_animal/hostile/poison/giant_spider(M.loc)
+				if("syndiemouse")
+					new_mob = new /mob/living/simple_animal/hostile/retaliate/syndirat(M.loc)
+			briefing_msg = "Вы агрессивное животное, питаемое жаждой голода, вы можете совершать убийства, \
+			сбиваться в стаи или следовать своему пути одиночки, но цель всегда будет одна — утолить свой голод."
+			new_mob.universal_speak = TRUE
+		if("ЧЕЛОВЕК")
+			if(prob(50))
+				new_mob = new /mob/living/carbon/human(M.loc)
+				var/mob/living/carbon/human/H = new_mob
+				var/datum/preferences/A = new()	//Randomize appearance for the human
+				A.species = get_random_species(TRUE)
+				A.copy_to(new_mob)
+				randomize = H.dna.species.name
+				if(ishuman(M))
+					briefing_msg = "Вы тот же самый гуманоид, с тем же сознанием и той же памятью, \
+					но ваша кожа теперь какая-то другая, да и вы сами теперь какой-то другой."
+				else
+					is_new_mind = TRUE
+					briefing_msg = "Вы превратились в разумного гуманоида, знакомым с устройством мира и НТ."
+			else
+				new_mob = new /mob/living/carbon/human/lesser/monkey(M.loc)
+				if(ishuman(M))
+					briefing_msg = "Вы разумная мартышка, вам хоть и хочется бананов, \
+					но у вас по прежнему память о своей прошлой жизни..."
+				else
+					is_new_mind = TRUE
+					briefing_msg = "Вы разумная мартышка, и вам хочется бананов."
 
-		new_mob.a_intent = INTENT_HARM
-		if(M.mind)
-			M.mind.transfer_to(new_mob)
-			if(is_new_mind)
-				new_mob.mind.wipe_memory()
-				if(briefing_msg)
-					new_mob.mind.store_memory(briefing_msg)
 		else
-			new_mob.possess_by_player(M.ckey)
+			return
 
+	add_attack_logs(null, M, "became [new_mob.real_name]", ATKLOG_ALL)
+	new_mob.a_intent = INTENT_HARM
+	if(M.mind)
+		M.mind.transfer_to(new_mob)
 		if(is_new_mind)
-			to_chat(new_mob, span_danger("Вы потеряли свою личность и память! Отыгрывайте новое существо!"))
-		to_chat(new_mob, span_danger("ТЕПЕРЬ ВЫ [uppertext(randomize)]"))
-		if(briefing_msg)
-			to_chat(new_mob, chat_box_red(span_userdanger("[briefing_msg]")))
+			new_mob.mind.wipe_memory()
+			if(briefing_msg)
+				new_mob.mind.store_memory(briefing_msg)
+	else
+		new_mob.possess_by_player(M.ckey)
 
-		qdel(M)
-		return new_mob
+	if(is_new_mind)
+		to_chat(new_mob, span_danger("Вы потеряли свою личность и память! Отыгрывайте новое существо!"))
+	to_chat(new_mob, span_danger("ТЕПЕРЬ ВЫ [uppertext(randomize)]"))
+	if(briefing_msg)
+		to_chat(new_mob, custom_boxed_message("red_box center", span_userdanger("[briefing_msg]")))
+
+	SEND_SIGNAL(M, COMSIG_LIVING_ON_WABBAJACKED, new_mob)
+
+	qdel(M)
+	return new_mob
 
 // MARK: Animation Bolt
 /obj/projectile/magic/animate
@@ -426,7 +535,7 @@
 	damage_type = BURN
 
 /obj/projectile/magic/animate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "анимационный заряд",
 		GENITIVE = "анимационного заряда",
 		DATIVE = "анимационному заряду",
@@ -451,7 +560,7 @@
 					messages.Add(span_userdanger("You have been transformed into an animated statue."))
 					messages.Add("You cannot move when monitored, but are nearly invincible and deadly when unobserved! Hunt down those who shackle you.")
 					messages.Add("Do not harm [firer.real_name], your creator.")
-					to_chat(statue, chat_box_red(messages.Join("<br>")))
+					to_chat(statue, custom_boxed_message("red_box center", messages.Join("<br>")))
 				prisoner.forceMove(statue)
 				qdel(target)
 		else
@@ -476,7 +585,7 @@
 	nodamage = FALSE
 
 /obj/projectile/magic/spellblade/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "энергия лезвия",
 		GENITIVE = "энергии лезвия",
 		DATIVE = "энергии лезвия",
@@ -494,7 +603,7 @@
 	var/slip_disable_time = 10 SECONDS
 
 /obj/projectile/magic/slipping/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "волшебный банан",
 		GENITIVE = "волшебного банана",
 		DATIVE = "волшебному банану",
@@ -503,8 +612,8 @@
 		PREPOSITIONAL = "волшебном банане",
 	)
 
-/obj/projectile/magic/slipping/New()
-	..()
+/obj/projectile/magic/slipping/Initialize(mapload)
+	. = ..()
 	SpinAnimation()
 
 /obj/projectile/magic/slipping/on_hit(atom/target, blocked = 0)
@@ -536,7 +645,7 @@
 	forced_accuracy = TRUE
 
 /obj/projectile/magic/arcane_barrage/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "тайный заряд",
 		GENITIVE = "тайного заряда",
 		DATIVE = "тайному заряду",
@@ -559,7 +668,7 @@
 		if(ishuman(target))
 			var/mob/living/carbon/human/H = target
 			if(H.stat != DEAD)
-				H.reagents.add_reagent("unholywater", 4)
+				H.reagents.add_reagent(/datum/reagent/fuel/unholywater, 4)
 		if(isshade(target) || isconstruct(target))
 			var/mob/living/simple_animal/M = target
 			if(M.health + 5 < M.maxHealth)
@@ -577,7 +686,7 @@
 	var/hit = FALSE
 
 /obj/projectile/magic/shadow_hand/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "теневая рука",
 		GENITIVE = "теневой руки",
 		DATIVE = "теневой руке",
@@ -614,7 +723,7 @@
 	icon_state = null
 
 /obj/projectile/magic/demonic_grasp/get_ru_names()
-	return list(
+	return alist(
 			NOMINATIVE = "демоническая хватка",
 			GENITIVE = "демонической хватки",
 			DATIVE = "демонической хватке",

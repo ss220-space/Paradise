@@ -15,8 +15,17 @@
 	if(flags & INITIALIZED)
 		stack_trace("Warning: [src]([type]) initialized multiple times!")
 	flags |= INITIALIZED
+	if(length(GLOB.newplayer_start))
+		forceMove(pick(GLOB.newplayer_start))
+	else
+		forceMove(locate(1,1,1))
 	add_to_mob_list()
 	return INITIALIZE_HINT_NORMAL
+
+/mob/new_player/Destroy(force)
+	if(mind)
+		mind.current = null // We best null their mind as well, otherwise /every/ single new player is going to explode the server a little more going in/out of the round
+	return ..()
 
 /mob/new_player/proc/privacy_consent()
 	close_window(src, "playersetup")
@@ -71,6 +80,7 @@
 	if(href_list["ready"])
 		if(!client.tos_consent)
 			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+			privacy_consent()
 			return FALSE
 		if(client.version_blocked)
 			client.show_update_notice()
@@ -141,6 +151,7 @@
 	if(href_list["observe"])
 		if(!client.tos_consent)
 			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+			privacy_consent()
 			return FALSE
 		if(client.version_blocked)
 			client.show_update_notice()
@@ -179,8 +190,8 @@
 			observer.name = observer.real_name
 			observer.possess_by_player(key)
 			observer.persistent_client.time_of_death = world.time
-			QDEL_NULL(mind)
-			if(CONFIG_GET(flag/respawn_observer)) GLOB.respawnable_list += observer			// If enabled in config - observer cant respawn as Player
+			if(CONFIG_GET(flag/respawn_observer))
+				observer.add_to_respawnable_list()			// If enabled in config - observer cant respawn as Player
 			qdel(src)
 			return 1
 
@@ -191,6 +202,7 @@
 	if(href_list["late_join"])
 		if(!client.tos_consent)
 			to_chat(usr, span_warning("Прежде чем присоединиться, вы должны согласиться с политикой конфиденциальности!"))
+			privacy_consent()
 			return FALSE
 		if(client.version_blocked)
 			client.show_update_notice()
@@ -278,7 +290,7 @@
 		return
 
 	if(href_list["focus"])
-		winset(client, "mapwindow.map", "focus=true")
+		winset(client, SKIN_MAPWINDOW_MAP, "focus=true")
 		return
 
 /mob/new_player/proc/IsJobAvailable(rank)
@@ -380,7 +392,7 @@
 		return FALSE
 
 	if("[client.prefs.default_slot]" in persistent_client.joined_as_slots)
-		tgui_alert(usr, span_warning("Вы уже играли за этого персонажа в этом раунде!"))
+		tgui_alert(usr, "Вы уже играли за этого персонажа в этом раунде!")
 		return FALSE
 
 	if(rank == "RandomJob")
@@ -497,7 +509,7 @@
 	if(!IsAdminJob(rank))
 		GLOB.data_core.manifest_inject(character)
 		AnnounceArrival(character, rank, join_message)
-		AddEmploymentContract(character)
+		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(add_employment_contract), character), 3 SECONDS)
 
 		if(GLOB.summon_guns_triggered)
 			give_guns(character)
@@ -541,12 +553,10 @@
 	message = replacetext(message,"$join_message",join_message)
 	return message
 
-/mob/new_player/proc/AddEmploymentContract(mob/living/carbon/human/employee)
-	spawn(30)
-		for(var/C in GLOB.employmentCabinets)
-			var/obj/structure/filingcabinet/employment/employmentCabinet = C
-			if(employmentCabinet.populated)
-				employmentCabinet.addFile(employee)
+/proc/add_employment_contract(mob/living/carbon/human/employee)
+	for(var/obj/structure/filingcabinet/employment/cabinet as anything in GLOB.employmentCabinets)
+		if(cabinet.populated)
+			cabinet.addFile(employee)
 
 /mob/new_player/proc/AnnounceCyborg(mob/living/character, rank, join_message)
 	if(SSticker.current_state == GAME_STATE_PLAYING)
@@ -676,12 +686,13 @@
 	var/mob/living/carbon/human/new_character = new(loc)
 	new_character.lastarea = get_area(loc)
 
-	LAZYADD(persistent_client.joined_as_slots, "[client.prefs.default_slot]")
 
 	handle_can_be_antagonist()
 	if(SSticker.random_players || appearance_isbanned(new_character))
 		client.prefs.random_character()
 		client.prefs.real_name = random_name(client.prefs.gender)
+
+	LAZYADD(persistent_client.joined_as_slots, "[client.prefs.default_slot]")
 
 	client.prefs.copy_to(new_character)
 
@@ -749,10 +760,6 @@
 
 /mob/new_player/is_ready()
 	return ready && ..()
-
-// No hearing announcements
-/mob/new_player/can_hear()
-	return FALSE
 
 /mob/new_player/mob_negates_gravity()
 	return TRUE //no need to calculate if they have gravity.

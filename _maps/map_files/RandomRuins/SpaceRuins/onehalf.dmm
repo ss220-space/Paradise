@@ -4,23 +4,7 @@
 /area/template_noop)
 "ab" = (
 /obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
-/turf/space,
-/area/space/nearstation)
-"ac" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/turf/space,
-/area/space/nearstation)
-"ad" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
+/obj/structure/cable,
 /turf/space,
 /area/space/nearstation)
 "ae" = (
@@ -31,31 +15,17 @@
 	},
 /turf/space,
 /area/space/nearstation)
-"af" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
-/turf/space,
-/area/space/nearstation)
 "ag" = (
 /turf/simulated/wall,
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "ah" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/dorms_med)
-"ai" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/turf/space,
-/area/space/nearstation)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "ak" = (
 /turf/simulated/wall,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "al" = (
 /obj/machinery/sleeper{
 	dir = 4
@@ -63,12 +33,12 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "am" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "an" = (
 /obj/structure/table,
 /obj/item/storage/firstaid/toxin{
@@ -79,57 +49,63 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "ao" = (
 /obj/structure/bed,
 /obj/item/bedsheet/brown,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "ap" = (
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aq" = (
 /obj/machinery/door/airlock/external,
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "ar" = (
 /turf/simulated/wall,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "as" = (
 /obj/machinery/door/poddoor{
 	id_tag = "bayext1";
 	name = "mining drone bay blast door"
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "at" = (
 /obj/machinery/door/poddoor{
 	id_tag = "bayext2";
 	name = "mining drone bay blast door"
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "au" = (
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "bayext3";
 	name = "mining drone bay blast door"
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "av" = (
 /obj/machinery/door/poddoor{
 	id_tag = "bayext4";
 	name = "mining drone bay blast door"
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aw" = (
 /obj/structure/lattice,
 /turf/space,
@@ -137,22 +113,22 @@
 "ax" = (
 /obj/structure/lattice,
 /turf/space,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "ay" = (
 /obj/structure/table_frame,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "az" = (
 /obj/machinery/washing_machine,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "aA" = (
 /obj/structure/bed/roller,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aB" = (
 /obj/machinery/light{
 	dir = 4
@@ -166,53 +142,51 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aC" = (
 /obj/machinery/light{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aD" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/machinery/light/small{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aE" = (
 /obj/structure/disposalpipe/trunk,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aF" = (
 /obj/structure/disposalpipe/trunk,
 /obj/item/stack/ore/diamond,
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aG" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aI" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "aJ" = (
 /obj/machinery/iv_drip,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aK" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aL" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -222,7 +196,7 @@
 	keep_preset_name = 1
 	},
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "aM" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/poddoor{
@@ -230,7 +204,7 @@
 	name = "mining drone bay blast door"
 	},
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aN" = (
 /obj/machinery/door_control{
 	id = "bayint1";
@@ -257,7 +231,7 @@
 	pixel_y = 6
 	},
 /turf/simulated/wall,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aO" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/poddoor{
@@ -265,7 +239,7 @@
 	name = "mining drone bay blast door"
 	},
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aP" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/poddoor{
@@ -273,7 +247,7 @@
 	name = "mining drone bay blast door"
 	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aQ" = (
 /obj/machinery/door_control{
 	id = "bayint3";
@@ -300,7 +274,7 @@
 	pixel_y = 6
 	},
 /turf/simulated/wall,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aR" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/door/poddoor{
@@ -308,55 +282,46 @@
 	name = "mining drone bay blast door"
 	},
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aS" = (
 /obj/structure/disposalpipe/trunk,
 /obj/structure/disposaloutlet{
 	dir = 1
 	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aT" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "aU" = (
 /obj/item/stack/sheet/metal,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "aV" = (
 /obj/machinery/door/airlock/medical/glass{
 	name = "airlock"
 	},
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aW" = (
 /obj/machinery/door/airlock,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aX" = (
-/obj/structure/cable{
-	icon_state = "1-2"
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
 	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
-/obj/effect/decal/warning_stripes/northwest,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "aY" = (
-/obj/structure/cable{
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /obj/structure/closet/crate/medical,
 /obj/item/clothing/accessory/stethoscope,
 /obj/item/healthanalyzer,
@@ -368,45 +333,44 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/ruin/onehalf/dorms_med)
+/area/ruin/space/has_grav/onehalf/dorms_med)
 "aZ" = (
-/obj/structure/cable{
-	icon_state = "0-8"
-	},
+/obj/structure/cable,
 /obj/machinery/power/apc/noalarm/directional/north{
 	keep_preset_name = 1
 	},
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "ba" = (
 /obj/structure/disposalpipe/segment,
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bb" = (
-/obj/effect/decal/warning_stripes/north,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bc" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bd" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "be" = (
 /obj/structure/disposalpipe/broken{
 	dir = 4
@@ -416,67 +380,36 @@
 	icon_state = "coil_red2"
 	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
-"bf" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/effect/mapping_helpers/turfs/damage,
-/turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bg" = (
 /obj/structure/disposalpipe/junction{
 	dir = 4
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bh" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bi" = (
 /obj/structure/disposalpipe/broken{
 	dir = 4
 	},
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
-"bj" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
-/turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bk" = (
 /obj/structure/disposalpipe/junction{
 	dir = 4
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bl" = (
 /obj/machinery/door/airlock/public/glass{
 	name = "glass airlock"
@@ -484,40 +417,36 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bm" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bn" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bo" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bp" = (
 /obj/machinery/door/airlock/maintenance_hatch,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bq" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -526,45 +455,45 @@
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "br" = (
 /obj/structure/disposalpipe/junction/yjunction{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bs" = (
 /obj/structure/disposalpipe/trunk{
 	dir = 8
 	},
 /obj/machinery/disposal,
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bt" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bu" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bv" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bw" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bx" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/disposalpipe/segment{
@@ -572,24 +501,26 @@
 	},
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "by" = (
 /obj/structure/disposalpipe/segment,
-/obj/effect/decal/warning_stripes/northeast,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bz" = (
 /obj/structure/closet/emcloset,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bA" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bB" = (
 /obj/machinery/door/airlock/public/glass{
 	name = "glass airlock"
@@ -598,89 +529,87 @@
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bD" = (
 /obj/structure/disposalpipe/junction{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bE" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /obj/machinery/light,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bF" = (
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bG" = (
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bH" = (
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bI" = (
 /obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bJ" = (
 /obj/structure/girder,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bK" = (
 /obj/machinery/vending/coffee,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bL" = (
 /obj/machinery/vending/snack,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bN" = (
 /obj/structure/disposalpipe/trunk{
 	dir = 1
 	},
 /obj/machinery/disposal,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bO" = (
 /obj/structure/girder/reinforced,
 /obj/item/stack/sheet/plasteel,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bP" = (
 /obj/structure/girder/reinforced,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bQ" = (
-/obj/structure/cable{
-	icon_state = "0-4"
-	},
+/obj/structure/cable,
 /obj/machinery/power/apc/noalarm/directional/north{
 	keep_preset_name = 1
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "bR" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bS" = (
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bT" = (
 /turf/simulated/wall/r_wall,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "bU" = (
 /obj/item/stack/sheet/metal,
 /turf/space,
@@ -690,17 +619,17 @@
 /obj/item/stack/rods,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bW" = (
 /obj/structure/disposalpipe/trunk,
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/drone_bay)
+/area/ruin/space/has_grav/onehalf/drone_bay)
 "bX" = (
 /turf/simulated/wall/r_wall,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bY" = (
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "bZ" = (
 /obj/structure/disposalpipe/junction{
 	dir = 1
@@ -708,16 +637,16 @@
 /obj/item/shard,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "ca" = (
 /obj/structure/disposalpipe/segment,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cb" = (
 /obj/structure/grille,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cc" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
@@ -726,22 +655,22 @@
 	name = "bridge blast door"
 	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cd" = (
 /obj/structure/table,
 /obj/item/flashlight/lamp,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "ce" = (
 /obj/structure/table,
 /obj/item/paper,
 /obj/item/pen,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cf" = (
 /obj/structure/closet/emcloset,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cg" = (
 /obj/machinery/light{
 	dir = 1;
@@ -749,29 +678,25 @@
 	},
 /obj/structure/computerframe,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "ch" = (
 /obj/structure/computerframe,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "ci" = (
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
+/obj/structure/cable,
 /obj/structure/table,
 /obj/item/stack/spacecash/c1000,
 /obj/item/stack/spacecash/c500{
 	pixel_y = 9
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cj" = (
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "ck" = (
 /obj/structure/girder/reinforced,
 /turf/simulated/floor/plating/airless,
@@ -787,7 +712,7 @@
 	},
 /obj/item/stack/rods,
 /turf/space,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cn" = (
 /obj/structure/lattice,
 /obj/structure/disposalpipe/segment{
@@ -809,7 +734,7 @@
 	name = "bridge blast door"
 	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cp" = (
 /obj/structure/disposalpipe/segment{
 	dir = 10
@@ -817,51 +742,38 @@
 /obj/structure/table,
 /obj/item/paper_bin,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cq" = (
 /obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cr" = (
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cs" = (
 /obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "ct" = (
-/obj/structure/cable{
-	icon_state = "2-4"
-	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
+/obj/structure/cable,
 /obj/structure/table,
 /obj/item/lighter/zippo,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cu" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
-/obj/structure/cable{
-	icon_state = "0-4"
-	},
-/obj/structure/cable{
-	icon_state = "0-2"
-	},
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "onehalf bridge";
 	name = "bridge blast door"
 	},
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cv" = (
 /obj/item/stack/rods,
 /turf/space,
@@ -880,46 +792,32 @@
 	icon_state = "medium"
 	},
 /turf/space,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cz" = (
 /obj/structure/grille/broken,
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
+/obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cA" = (
 /obj/structure/disposalpipe/trunk{
 	dir = 1
 	},
 /obj/machinery/disposal,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cB" = (
 /obj/item/stack/tile/plasteel{
 	pixel_x = 7;
 	pixel_y = 8
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cC" = (
 /obj/structure/cable,
 /obj/machinery/power/solar_control,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
-"cD" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "onehalf bridge";
-	name = "bridge blast door"
-	},
-/turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cE" = (
 /obj/item/stack/tile/wood,
 /turf/space,
@@ -929,11 +827,9 @@
 /area/space)
 "cG" = (
 /obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
+/obj/structure/cable,
 /turf/space,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cH" = (
 /obj/structure/lattice,
 /obj/structure/disposalpipe/broken{
@@ -943,17 +839,17 @@
 	dir = 8
 	},
 /turf/space,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cI" = (
 /obj/machinery/door/airlock/command/glass{
 	name = "Bridge"
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cJ" = (
 /obj/machinery/light/small,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cK" = (
 /obj/machinery/door/poddoor/preopen{
 	id_tag = "onehalf bridge";
@@ -963,28 +859,28 @@
 	name = "Bridge"
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cL" = (
 /obj/item/crowbar,
 /obj/item/multitool,
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cM" = (
 /obj/structure/safe/floor,
 /obj/item/tank/internals/oxygen/red,
 /obj/item/clothing/mask/gas/syndicate,
 /obj/item/clothing/suit/space/hardsuit/syndi,
-/obj/item/reagent_containers/food/drinks/bottle/rum,
-/obj/item/reagent_containers/food/drinks/bottle/rum,
+/obj/item/reagent_containers/cup/glass/bottle/rum,
+/obj/item/reagent_containers/cup/glass/bottle/rum,
 /obj/item/folder/syndicate/blue,
 /turf/simulated/floor/plating,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cN" = (
 /obj/structure/chair/comfy/black{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cO" = (
 /obj/structure/lattice,
 /obj/item/stack/cable_coil/cut{
@@ -992,39 +888,32 @@
 	icon_state = "coil_red2"
 	},
 /turf/space,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cQ" = (
 /obj/machinery/light{
 	dir = 8
 	},
 /obj/machinery/vending/sovietsoda,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cR" = (
 /obj/item/stack/sheet/plasteel,
 /turf/space,
 /area/space)
-"cS" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/turf/space,
-/area/ruin/onehalf/hallway)
 "cU" = (
 /obj/structure/grille,
 /obj/structure/window/full/reinforced,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
+/area/ruin/space/has_grav/onehalf/hallway)
 "cV" = (
 /obj/structure/table,
 /obj/machinery/recharger,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cW" = (
 /obj/structure/chair,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "cX" = (
 /obj/structure/table,
 /obj/machinery/door_control{
@@ -1033,51 +922,28 @@
 	pixel_y = 5
 	},
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
-"cY" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/structure/cable{
-	icon_state = "0-4"
-	},
-/obj/structure/cable,
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "onehalf bridge";
-	name = "bridge blast door"
-	},
-/turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
-"cZ" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "1-2"
-	},
-/obj/structure/cable{
-	icon_state = "2-8"
-	},
-/turf/space,
-/area/space/nearstation)
+/area/ruin/space/has_grav/onehalf/bridge)
 "db" = (
 /obj/structure/table,
 /obj/item/flashlight,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "dc" = (
 /obj/structure/table,
 /obj/item/stack/ore/bluespace_crystal,
 /obj/item/coin/plasma,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "dd" = (
 /obj/structure/closet/firecloset/full,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "de" = (
 /obj/machinery/light,
 /obj/structure/table,
 /obj/item/storage/firstaid,
 /turf/simulated/floor/plasteel,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/bridge)
 "dg" = (
 /obj/structure/girder/reinforced,
 /obj/item/stack/sheet/plasteel,
@@ -1087,54 +953,10 @@
 /obj/structure/grille,
 /obj/item/shard,
 /turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/hallway)
-"dk" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/structure/cable{
-	icon_state = "0-2"
-	},
-/obj/structure/cable{
-	icon_state = "0-4"
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "onehalf bridge";
-	name = "bridge blast door"
-	},
-/turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
-"dl" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "onehalf bridge";
-	name = "bridge blast door"
-	},
-/turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
-"dn" = (
-/obj/structure/grille,
-/obj/structure/window/full/reinforced,
-/obj/structure/cable{
-	icon_state = "0-2"
-	},
-/obj/structure/cable{
-	icon_state = "0-8"
-	},
-/obj/machinery/door/poddoor/preopen{
-	id_tag = "onehalf bridge";
-	name = "bridge blast door"
-	},
-/turf/simulated/floor/plating/airless,
-/area/ruin/onehalf/bridge)
+/area/ruin/space/has_grav/onehalf/hallway)
 "do" = (
 /obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
+/obj/structure/cable,
 /obj/item/shard{
 	icon_state = "medium"
 	},
@@ -1142,23 +964,8 @@
 /area/space/nearstation)
 "dp" = (
 /obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/structure/cable{
-	icon_state = "1-4"
-	},
+/obj/structure/cable,
 /obj/item/stack/rods,
-/turf/space,
-/area/space/nearstation)
-"dq" = (
-/obj/structure/lattice,
-/obj/structure/cable{
-	icon_state = "4-8"
-	},
-/obj/structure/cable{
-	icon_state = "1-8"
-	},
 /turf/space,
 /area/space/nearstation)
 
@@ -1275,7 +1082,7 @@ aa
 (6,1,1) = {"
 aa
 cF
-ac
+ab
 ak
 ay
 ax
@@ -1297,12 +1104,12 @@ aa
 (7,1,1) = {"
 aa
 ab
-af
+ab
 ak
 az
 aI
 aI
-bf
+bd
 bw
 bz
 bJ
@@ -1318,7 +1125,7 @@ aa
 "}
 (8,1,1) = {"
 aa
-ac
+ab
 ag
 ag
 ag
@@ -1340,7 +1147,7 @@ aa
 "}
 (9,1,1) = {"
 aa
-ac
+ab
 ag
 al
 aA
@@ -1362,7 +1169,7 @@ aa
 "}
 (10,1,1) = {"
 aa
-ac
+ab
 ag
 am
 am
@@ -1384,13 +1191,13 @@ aa
 "}
 (11,1,1) = {"
 aa
-ac
+ab
 ag
 an
 aB
 aY
 ag
-bf
+bd
 bw
 bO
 bY
@@ -1406,13 +1213,13 @@ aa
 "}
 (12,1,1) = {"
 aa
-ac
+ab
 ag
 ag
 ag
 ag
 ag
-bf
+bd
 bw
 bP
 aw
@@ -1428,13 +1235,13 @@ aa
 "}
 (13,1,1) = {"
 aa
-ac
+ab
 ag
 ao
 aC
 ao
 ag
-bj
+bh
 aL
 bX
 bX
@@ -1450,7 +1257,7 @@ aa
 "}
 (14,1,1) = {"
 aa
-ac
+ab
 ah
 ap
 ap
@@ -1464,7 +1271,7 @@ ax
 cy
 cG
 cO
-cS
+cG
 cj
 cz
 dp
@@ -1472,7 +1279,7 @@ aa
 "}
 (15,1,1) = {"
 aa
-ac
+ab
 ag
 ao
 ao
@@ -1489,12 +1296,12 @@ bR
 aI
 aI
 dj
-ac
+ab
 aa
 "}
 (16,1,1) = {"
 aa
-ac
+ab
 ag
 ag
 ag
@@ -1511,13 +1318,13 @@ bT
 cU
 cU
 bT
-ac
+ab
 aa
 "}
 (17,1,1) = {"
 aa
-ad
-ai
+ab
+ab
 aq
 aD
 aq
@@ -1533,7 +1340,7 @@ bT
 aw
 cF
 bT
-ac
+ab
 aa
 "}
 (18,1,1) = {"
@@ -1555,7 +1362,7 @@ bT
 cc
 cc
 bT
-ac
+ab
 aa
 "}
 (19,1,1) = {"
@@ -1577,7 +1384,7 @@ cQ
 cV
 db
 bT
-ac
+ab
 aa
 "}
 (20,1,1) = {"
@@ -1598,8 +1405,8 @@ cB
 cr
 cq
 dc
-dk
-dq
+cu
+ab
 aa
 "}
 (21,1,1) = {"
@@ -1620,8 +1427,8 @@ cL
 cr
 cr
 dd
-dl
-ac
+cu
+ab
 aa
 "}
 (22,1,1) = {"
@@ -1642,8 +1449,8 @@ cM
 cr
 cW
 ch
-dl
-ac
+cu
+ab
 aa
 "}
 (23,1,1) = {"
@@ -1664,8 +1471,8 @@ cr
 cr
 cr
 ch
-dl
-ac
+cu
+ab
 aa
 "}
 (24,1,1) = {"
@@ -1686,8 +1493,8 @@ cN
 cr
 cr
 cr
-dn
-dq
+cu
+ab
 aa
 "}
 (25,1,1) = {"
@@ -1709,7 +1516,7 @@ ch
 cX
 de
 bT
-ac
+ab
 aa
 "}
 (26,1,1) = {"
@@ -1725,13 +1532,13 @@ bG
 bT
 bT
 cu
-cD
-cD
-cD
-cY
+cu
+cu
+cu
+cu
 bT
 bT
-ac
+ab
 aa
 "}
 (27,1,1) = {"
@@ -1746,14 +1553,14 @@ bp
 ar
 ar
 aw
-ad
-ai
-ai
-ai
-cZ
-ai
-ai
-af
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 aa
 "}
 (28,1,1) = {"

@@ -17,7 +17,7 @@
 	var/inject_amount = 1
 
 /obj/machinery/optable/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "операционный стол",
 		GENITIVE = "операционного стола",
 		DATIVE = "операционному столу",
@@ -25,6 +25,10 @@
 		INSTRUMENTAL = "операционным столом",
 		PREPOSITIONAL = "операционном столе",
 	)
+
+/obj/machinery/optable/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/elevation, pixel_shift = 6)
 
 /obj/machinery/optable/Initialize(mapload)
 	. = ..()
@@ -46,13 +50,12 @@
 		return
 	if(!check_table()) //If the Operating Table is occupied, you cannot put someone else on it
 		return
-	if(user.buckled || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //Is the person trying to use the table incapacitated or restrained?
+	if(user.buckled || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //Is the person trying to use the table incapacitated or restrained?
 		return
 	if(!ismob(O) || !iscarbon(O)) //Only Mobs and Carbons can go on this table (no syptic patches please)
 		return
 	add_fingerprint(user)
 	take_patient(O, user)
-	return TRUE
 
 /**
  * Updates the `patient` var to be the mob occupying the table
@@ -75,7 +78,7 @@
 		for(var/mob/living/carbon/C in get_turf(src))
 			var/datum/reagents/R = C.reagents
 			for(var/chemical in injected_reagents)
-				R.check_and_add(chemical,reagent_target_amount,inject_amount)
+				R.check_and_add(chemical, reagent_target_amount, inject_amount)
 
 /obj/machinery/optable/proc/take_patient(mob/living/carbon/new_patient, mob/living/carbon/user)
 	var/turf/table_turf = get_turf(src)
@@ -112,7 +115,8 @@
 	. = TRUE
 	if(!I.tool_start_check(src, user, 0))
 		return
-	if(I.use_tool(src, user, 20, volume = I.tool_volume))
+	CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
+	if(I.use_tool(src, user, 2 SECONDS * construction_mod, volume = I.tool_volume))
 		user.balloon_alert(user, "разобрано")
 		new /obj/item/stack/sheet/plasteel(loc, 5)
 		qdel(src)

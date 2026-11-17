@@ -141,8 +141,8 @@
 /obj/item/gun/energy/printer
 	name = "cyborg lmg"
 	desc = "A machinegun that fires 3d-printed flachettes slowly regenerated using a cyborg's internal power source."
-	icon_state = "l6closed0"
-	icon = 'icons/obj/weapons/projectile.dmi'
+	icon = 'icons/obj/weapons/guns_48x32.dmi'
+	icon_state = "l6saw_cyborg"
 	cell_type = /obj/item/stock_parts/cell/secborg
 	ammo_type = list(/obj/item/ammo_casing/energy/c3dbullet)
 	can_charge = FALSE
@@ -151,8 +151,9 @@
 /obj/item/gun/energy/printer/update_overlays()
 	return list()
 
-/obj/item/gun/energy/printer/emp_act()
-	return
+/obj/item/gun/energy/printer/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 // MARK: Instakill Lasers
 /obj/item/gun/energy/laser/instakill
@@ -166,8 +167,9 @@
 	accuracy = GUN_ACCURACY_RIFLE
 	attachable_allowed = GUN_MODULE_CLASS_NONE
 
-/obj/item/gun/energy/laser/instakill/emp_act() //implying you could stop the instagib
-	return
+/obj/item/gun/energy/laser/instakill/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/item/gun/energy/laser/instakill/red
 	desc = "A specialized ASMD laser-rifle, capable of flat-out disintegrating most targets in a single hit. This one has a red design."
@@ -212,7 +214,7 @@
 	clumsy_check = FALSE //Admin spawn only, might as well let clowns use it.
 	selfcharge = TRUE
 	ammo_x_offset = 3
-	var/mimic_type = /obj/item/gun/projectile/automatic/pistol //Setting this to the mimicgun type does exactly what you think it will.
+	var/mimic_type = /obj/item/gun/projectile/automatic/pistol/stechkin //Setting this to the mimicgun type does exactly what you think it will.
 	accuracy = GUN_ACCURACY_DEFAULT
 
 /obj/item/gun/energy/mimicgun/newshot()
@@ -230,7 +232,7 @@
 	cell_type = /obj/item/stock_parts/cell/infinite
 
 /obj/item/gun/energy/vortex_shotgun/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "вортекс-дробовик",
 		GENITIVE = "вортекс-дробовика",
 		DATIVE = "вортекс-дробовику",
@@ -336,7 +338,7 @@
 		overloaded = TRUE
 		cell.use(125)
 		playsound(carbon.loc, 'sound/machines/terminal_prompt_confirm.ogg', 75, TRUE)
-		atom_say("Overloading failure.", use_tts = FALSE)
+		atom_say("Overloading success.", use_tts = FALSE)
 		set_light(3) // extra visual effect to make it more noticable to user and victims alike
 		holder = carbon
 		RegisterSignal(holder, COMSIG_MOB_SWAP_HANDS, PROC_REF(discharge))
@@ -354,7 +356,7 @@
 	UnregisterSignal(holder, COMSIG_MOB_SWAP_HANDS)
 	holder = null
 
-/obj/item/gun/energy/plasma_pistol/process_fire(atom/target, mob/living/user, message = TRUE, list/modifiers, zone_override, bonus_spread = 0)
+/obj/item/gun/energy/plasma_pistol/process_fire(zone_override, secondary_fire = FALSE)
 	if(charging)
 		return
 	return ..()
@@ -403,8 +405,9 @@
 	icon_state = "emittercannon"
 	var/charge_cost = 750
 
-/obj/item/gun/energy/emittercannon/emp_act(severity)
-	return
+/obj/item/gun/energy/emittercannon/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 // MARK: Chrono gun
 /obj/item/gun/energy/chrono_gun
@@ -416,7 +419,7 @@
 	item_flags = DROPDEL
 	ammo_type = list(/obj/item/ammo_casing/energy/chrono_beam)
 	can_charge = FALSE
-	fire_delay = 50
+	fire_delay = 5 SECONDS
 	var/obj/item/chrono_eraser/TED = null
 	var/obj/structure/chrono_field/field = null
 	var/turf/startpos = null
@@ -433,10 +436,10 @@
 /obj/item/gun/energy/chrono_gun/update_overlays()
 	return list()
 
-/obj/item/gun/energy/chrono_gun/process_fire(atom/target, mob/living/user, message = TRUE, list/modifiers, zone_override, bonus_spread = 0)
+/obj/item/gun/energy/chrono_gun/process_fire(zone_override, secondary_fire = FALSE)
 	if(field)
 		field_disconnect(field)
-	..()
+	return ..()
 
 /obj/item/gun/energy/chrono_gun/Destroy()
 	if(TED)
@@ -474,7 +477,7 @@
 		if(field == F)
 			var/turf/currentpos = get_turf(src)
 			var/mob/living/user = src.loc
-			if((currentpos == startpos) && (field in view(CHRONO_BEAM_RANGE, currentpos)) && !user.incapacitated())
+			if((currentpos == startpos) && (field in view(CHRONO_BEAM_RANGE, currentpos)) && !user.incapacitated)
 				return 1
 		field_disconnect(F)
 		return 0
@@ -492,18 +495,17 @@
 	item_state = ""
 	ninja_weapon = TRUE
 	w_class = WEIGHT_CLASS_BULKY
-	weapon_weight = WEAPON_MEDIUM
 	slot_flags = NONE
 	item_flags = DROPDEL|ABSTRACT|NOBLUDGEON
 	ammo_type = list(/obj/item/ammo_casing/energy/shuriken)
 	can_charge = FALSE
-	burst_size = 3
+	burst_amount = 3
 	var/cost = 100
 	var/obj/item/clothing/suit/space/space_ninja/my_suit = null
 	var/datum/action/item_action/advanced/ninja/toggle_shuriken_fire_mode/my_action = null
 
 /obj/item/gun/energy/shuriken_emitter/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "генератор энергетических сюрикенов",
 		GENITIVE = "генератора энергетических сюрикенов",
 		DATIVE = "генератору энергетических сюрикенов",
@@ -527,40 +529,27 @@
 	qdel(src)
 
 /obj/item/gun/energy/shuriken_emitter/can_shoot(mob/user)
-	return !my_suit.ninjacost(cost*burst_size)
+	. = ..()
+	return !my_suit.ninjacost(cost * burst_amount)
 
 /obj/item/gun/energy/shuriken_emitter/borg
 	name = "robotic shuriken emitter"
 	desc = "A device sneakily hidden inside your robotic hand. Shoots 3 energy shurikens that slows and temporary blinds their targets"
 	ammo_type = list(/obj/item/ammo_casing/energy/shuriken/borg)
-	// Эти два значения не нужны боргам — они не носят ниндзя костюм
+	item_flags = ABSTRACT|NOBLUDGEON
+	// These two values are not needed for borgs - they don't wear a ninja suit
 	cost = null
 	my_suit = null
 
 /obj/item/gun/energy/shuriken_emitter/borg/equip_to_best_slot(mob/M)
 	return
 
-/obj/item/gun/energy/shuriken_emitter/borg/can_shoot(mob/user)
-	return TRUE
-
-// MARK: Vox spike thrower
-/obj/item/gun/energy/spikethrower //It's like the cyborg LMG, uses energy to make spikes
-	name = "Vox spike thrower"
-	desc = "A vicious alien projectile weapon. Parts of it quiver gelatinously, as though the thing is insectile and alive."
-	icon = 'icons/obj/weapons/projectile.dmi'
-	icon_state = "spikethrower"
-	item_state = "spikethrower"
-	w_class = WEIGHT_CLASS_SMALL
-	fire_sound_text = "a strange noise"
-	burst_size = 2 // burst has to be stored here
-	can_charge = FALSE
-	selfcharge = TRUE
-	charge_delay = 10
-	restricted_species = list(/datum/species/vox)
-	ammo_type = list(/obj/item/ammo_casing/energy/spike)
-
-/obj/item/gun/energy/spikethrower/emp_act()
+/obj/item/gun/energy/shuriken_emitter/borg/run_drop_held_item(mob/user)
 	return
+
+/obj/item/gun/energy/shuriken_emitter/borg/can_shoot(mob/user)
+	. = ..()
+	return TRUE
 
 // MARK: Noise cannon
 /obj/item/gun/energy/noisecannon

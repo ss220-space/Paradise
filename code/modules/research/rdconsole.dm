@@ -116,22 +116,50 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 /proc/CallMaterialName(return_name)
 	switch(return_name)
+		if("metal")
+			return_name = "Сталь"
+		if("glass")
+			return_name = "Стекло"
+		if("silver")
+			return_name = "Серебро"
+		if("gold")
+			return_name = "Золото"
+		if("diamond")
+			return_name = "Алмаз"
+		if("uranium")
+			return_name = "Уран"
+		if("titanium")
+			return_name = "Титан"
+		if("plastic")
+			return_name = "Пластик"
+		if("bananium")
+			return_name = "Бананиум"
+		if("tranquillite")
+			return_name = "Транквилит"
 		if("plasma")
 			return_name = "Твёрдая плазма"
-		if("clown")
-			return_name = "Бананиум"
-		if("mime")
-			return_name = "Транквилит"
 		if("bluespace")
 			return_name = "Блюспейс-пыль"
+		if("rglass")
+			return_name = "Армированное стекло"
+		if("plasteel")
+			return_name = "Пласталь"
+		if("plastitanium")
+			return_name = "Пластитан"
+		if("plasmaglass")
+			return_name = "Плазменное стекло"
+		if("titaniumglass")
+			return_name = "Титановое стекло"
+		if("plastitaniumglass")
+			return_name = "Пластитановое стекло"
 		else
 			var/datum/reagent/our_reagent = GLOB.chemical_reagents_list[return_name]
-			if(our_reagent && initial(our_reagent.id) == return_name)
-				return_name = initial(our_reagent.name)
+			if(our_reagent)
+				return_name = our_reagent.name
 	return capitalize(return_name)
 
 /obj/machinery/computer/rdconsole/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "консоль НИО",
 		GENITIVE = "консоли НИО",
 		DATIVE = "консоли НИО",
@@ -178,6 +206,11 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 /obj/machinery/computer/rdconsole/Initialize(mapload)
 	. = ..()
+	AddComponent(/datum/component/usb_port, list(
+		/obj/item/circuit_component/rd_search,
+		/obj/item/circuit_component/rd_lathe,
+		/obj/item/circuit_component/rd_destructor,
+	))
 	files = new /datum/research(src) //Setup the research data holder.
 	matching_designs = list()
 	if(is_taipan(z))
@@ -195,7 +228,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	QDEL_NULL(files)
 	QDEL_NULL(t_disk)
 	QDEL_NULL(d_disk)
-	matching_designs.Cut()
+	LAZYCLEARLIST(matching_designs)
 	if(linked_destroy)
 		linked_destroy.linked_console = null
 		linked_destroy = null
@@ -358,10 +391,12 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return
 
 	linked_destroy.busy = TRUE
+	CALCULATE_SKILL_MOD(user, RESEARCH_DURATION_MOD, skill_duration_mod)
+	var/deconstruct_delay = DECONSTRUCT_DELAY * skill_duration_mod
 	flick("[linked_destroy.base_icon_state]_process", linked_destroy)
-	add_wait_message("Разборка объекта и обновление базы данных...", DECONSTRUCT_DELAY)
+	add_wait_message("Разборка объекта и обновление базы данных...", deconstruct_delay)
 	playsound(loc, 'sound/machines/rnd_machines/destructor_scanning.ogg', HALFWAY_SOUND_VOLUME, TRUE, -1, use_reverb = TRUE)
-	addtimer(CALLBACK(src, PROC_REF(finish_destroyer), temp_tech, user), DECONSTRUCT_DELAY)
+	addtimer(CALLBACK(src, PROC_REF(finish_destroyer), temp_tech, user), deconstruct_delay)
 
 // Sends salvaged materials to a linked protolathe, if any.
 /obj/machinery/computer/rdconsole/proc/send_mats()
@@ -380,63 +415,80 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 /obj/machinery/computer/rdconsole/proc/finish_destroyer(list/temp_tech, mob/user)
 	clear_wait_message()
 	if(!linked_destroy || !temp_tech)
-		return
+		return FALSE
+
+	var/success = TRUE
+	if(user)
+		CALCULATE_SKILL_MOD(user, RESEARCH_SUCCESS_MOD, skill_chance_mod)
+		success = prob(100 * skill_chance_mod)
+
+	var/actually_increased = FALSE
 
 	if(!linked_destroy.hacked)
 		if(!linked_destroy.loaded_item)
-			to_chat(usr, span_danger("[DECLENT_RU_CAP(linked_destroy, NOMINATIVE)] пуст!"))
-		else
+			if(user)
+				to_chat(user, span_danger("[DECLENT_RU_CAP(linked_destroy, NOMINATIVE)] пуст!"))
+		else if(success)
 			var/tech_log
 			for(var/T in temp_tech)
 				var/new_level = files.UpdateTech(T, temp_tech[T])
 				if(new_level)
 					tech_log += "[T] [new_level], "
-			if(tech_log)
+					actually_increased = TRUE
+			if(tech_log && user)
 				investigate_log("[user] increased tech deconstructing [linked_destroy.loaded_item]: [tech_log]. ", INVESTIGATE_RESEARCH)
-		send_mats()
-		linked_destroy.loaded_item = null
 
-	for(var/obj/I in linked_destroy.contents)
-		for(var/mob/M in I.contents)
-			M.death()
-		if(istype(I, /obj/item/stack/sheet))//Only deconstructs one sheet at a time instead of the entire stack
-			var/obj/item/stack/sheet/S = I
-			if(S.amount > 1)
-				S.amount--
-				linked_destroy.loaded_item = S
-			else
-				qdel(S)
-		else if(!(I in linked_destroy.component_parts))
-			qdel(I)
+			for(var/obj/contained_object in linked_destroy.contents)
+				for(var/mob/contained_mob in contained_object.contents)
+					contained_mob.death()
+				if(istype(contained_object, /obj/item/stack/sheet))
+					var/obj/item/stack/sheet/S = contained_object
+					if(S.amount > 1)
+						S.amount--
+						linked_destroy.loaded_item = S
+					else
+						qdel(S)
+				else if(!(contained_object in linked_destroy.component_parts))
+					qdel(contained_object)
 
-	linked_destroy.loaded_item = null
-	linked_destroy.busy = FALSE
-	linked_destroy.update_icon(UPDATE_ICON_STATE)
-	use_power(DECONSTRUCT_POWER)
-	menu = MENU_MAIN
-	submenu = SUBMENU_MAIN
-	SStgui.update_uis(src)
+			linked_destroy.loaded_item = null
+			linked_destroy.busy = FALSE
+			linked_destroy.update_icon(UPDATE_ICON_STATE)
+			use_power(DECONSTRUCT_POWER)
+			menu = MENU_MAIN
+			submenu = SUBMENU_MAIN
+			SStgui.update_uis(src)
 
-/obj/machinery/computer/rdconsole/proc/start_machine(obj/machinery/r_n_d/machine, design_id, amount)
+	return actually_increased
+
+/obj/machinery/computer/rdconsole/proc/start_machine(obj/machinery/r_n_d/machine, design_id, amount, mob/user)
 	if(!machine)
-		to_chat(usr, span_danger("Выбранное оборудование не подключено!"))
-		return
+		to_chat(user, span_danger("Выбранное оборудование не подключено!"))
+		return FALSE
 
 	var/is_lathe = istype(machine, /obj/machinery/r_n_d/protolathe)
 	var/is_imprinter = istype(machine, /obj/machinery/r_n_d/circuit_imprinter)
 
 	if(!is_lathe && !is_imprinter)
-		to_chat(usr, span_danger("Неподходящий тип подключённого оборудования!"))
-		return
+		to_chat(user, span_danger("Неподходящий тип подключённого оборудования!"))
+		return FALSE
 
 	if(machine.busy)
-		to_chat(usr, span_danger("[DECLENT_RU_CAP(machine, NOMINATIVE)] занят!"))
-		return
+		to_chat(user, span_danger("[DECLENT_RU_CAP(machine, NOMINATIVE)] занят!"))
+		return FALSE
 
 	var/datum/design/being_built = files.known_designs[design_id]
 	if(!being_built)
-		to_chat(usr, span_danger("Выбран неизвестный шаблон печати!"))
-		return
+		to_chat(user, span_danger("Выбран неизвестный шаблон печати!"))
+		return FALSE
+
+	var/skill_rand_prob = 1
+	if(usr)
+		CALCULATE_SKILL_MOD(user, PROTOLATHE_RAND_BUILD_PROB, calculated_prob)
+		skill_rand_prob = calculated_prob
+	skill_rand_prob *= 100
+	if(user && prob(skill_rand_prob))
+		being_built = pick(matching_designs)
 
 	for(var/obj/machinery/r_n_d/server/rnd_server as anything in connected_servers)
 		if(!rnd_server || QDELETED(rnd_server))
@@ -446,66 +498,84 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		if(being_built && console_has_access && (rnd_server.is_design_blacklisted(being_built.id)))
 			add_wait_message("Шаблон печати находится в чёрном списке!", SYNC_RESEARCH_DELAY)
 			playsound(src, 'sound/machines/buzz-sigh.ogg', 50, TRUE, -1)
-			to_chat(usr, span_danger("Шаблон \"[being_built.build_object_name]\" находится в чёрном списке печати!"))
-			return
+			to_chat(user, span_danger("Шаблон \"[being_built.build_object_name]\" находится в чёрном списке печати!"))
+			return FALSE
 	connected_servers -= null
 
 	if(!(being_built.build_type & (is_lathe ? PROTOLATHE : IMPRINTER)))
-		message_admins("[machine] exploit attempted by [ADMIN_LOOKUPFLW(usr)]!")
-		return
+		message_admins("[machine] exploit attempted by [key_name_log(user)]!")
+		return FALSE
 
-	if(length(being_built.make_reagents)) // build_type should equal BIOGENERATOR though..
-		return
+	if(length(being_built.make_reagents))
+		return FALSE
 
 	var/max_amount = is_lathe ? 10 : 1
 	amount = max(1, min(max_amount, amount))
+
+	var/protolathe_skill_level
+	GET_SKILL_LEVEL(user, /datum/skill/research/protolathe, calculated_level)
+	protolathe_skill_level = calculated_level ||= SKILL_LEVEL_BASIC
+	if(protolathe_skill_level < SKILL_LEVEL_BASIC)
+		amount += rand(0, 3)
 
 	var/power = BUILD_POWER
 	for(var/M in being_built.materials)
 		power += round(being_built.materials[M] * amount / 5)
 	power = max(BUILD_POWER, power)
 
-	// goes down (1 -> 0.4) with upgrades
+	var/skill_duration_mod = 1
+	if(user)
+		CALCULATE_SKILL_MOD(user, PROTOLATHE_DURATION_MOD, calculated_duration)
+		skill_duration_mod = calculated_duration
 	var/coeff = machine.efficiency_coeff
 
 	var/time_to_construct = 0
 	if(is_imprinter)
-		time_to_construct = IMPRINTER_DELAY * amount
+		time_to_construct = IMPRINTER_DELAY * amount * skill_duration_mod
 	else
-		time_to_construct = PROTOLATHE_CONSTRUCT_DELAY * coeff * being_built.lathe_time_factor * amount ** 0.8
+		time_to_construct = PROTOLATHE_CONSTRUCT_DELAY * coeff * skill_duration_mod * being_built.lathe_time_factor * (amount ** 0.8)
 
 	if(is_lathe)
-		add_wait_message("Печать объекта. Ожидайте...", time_to_construct)
+		if(user)
+			add_wait_message("Печать объекта. Ожидайте...", time_to_construct)
 		flick("[machine.base_icon_state]_work", machine)
 	else
-		add_wait_message("Печать платы. Ожидайте...", time_to_construct)
+		if(user)
+			add_wait_message("Печать платы. Ожидайте...", time_to_construct)
 		flick("[machine.base_icon_state]_work", machine)
-		playsound(machine.loc, 'sound/machines/rnd_machines/circuitprinter_print.ogg', HALFWAY_SOUND_VOLUME, TRUE, -1, use_reverb = TRUE)
+		playsound(machine.loc, 'sound/machines/rnd_machines/circuitprinter_print.ogg', HALFWAY_SOUND_VOLUME, TRUE, -1)
 
 	machine.busy = TRUE
 	use_power(power)
 
+	var/skill_resource_mod = 1
+	if(user)
+		CALCULATE_SKILL_MOD(user, PROTOLATHE_RESOURCE_MOD, calculated_resource)
+		skill_resource_mod = calculated_resource
+	coeff *= skill_resource_mod
 	var/list/efficient_mats = list()
 	for(var/MAT in being_built.materials)
 		efficient_mats[MAT] = being_built.materials[MAT] * coeff
 
 	var/enough_materials = TRUE
-
 	if(!machine.materials.has_materials(efficient_mats, amount))
 		balloon_alert_to_viewers("недостаточно материала для печати!")
 		enough_materials = FALSE
 	else
 		for(var/R in being_built.reagents_list)
-			if(!machine.reagents.has_reagent(R, being_built.reagents_list[R]) * coeff)
+			if(!machine.reagents.has_reagent(R, being_built.reagents_list[R] * coeff))
 				balloon_alert_to_viewers("недостаточно реагентов для печати!")
 				enough_materials = FALSE
 
-	if(enough_materials)
-		machine.materials.use_amount(efficient_mats, amount)
-		for(var/R in being_built.reagents_list)
-			machine.reagents.remove_reagent(R, being_built.reagents_list[R] * coeff)
+	if(!enough_materials)
+		machine.busy = FALSE
+		return FALSE
 
-	addtimer(CALLBACK(src, PROC_REF(finish_machine), usr, amount, enough_materials, machine, being_built, coeff), time_to_construct)
+	machine.materials.use_amount(efficient_mats, amount)
+	for(var/R in being_built.reagents_list)
+		machine.reagents.remove_reagent(R, being_built.reagents_list[R] * coeff)
+
+	addtimer(CALLBACK(src, PROC_REF(finish_machine), user, amount, enough_materials, machine, being_built, coeff), time_to_construct)
 
 	for(var/obj/machinery/r_n_d/server/S in SSmachines.get_by_type(/obj/machinery/r_n_d/server))
 		if(S.disabled)
@@ -513,56 +583,69 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		if(syndicate != S.syndicate)
 			continue
 		if(istype(S, /obj/machinery/r_n_d/server/core) || istype(S, /obj/machinery/r_n_d/server/centcom))
-			S.add_usage_log(usr, being_built, machine)
+			if(user)
+				S.add_usage_log(user, being_built, machine)
+	return TRUE
 
 /obj/machinery/computer/rdconsole/proc/finish_machine(mob/user, amount, enough_materials, obj/machinery/r_n_d/machine, datum/design/being_built, coeff)
-	if(machine)
-		if(enough_materials && being_built)
-			investigate_log("[key_name_log(user)] built [amount] of [being_built.build_path] via [machine].", INVESTIGATE_RESEARCH)
+	if(!machine || !enough_materials || !being_built)
+		if(machine)
+			machine.busy = FALSE
+		return
 
-			var/locked = being_built.locked && !is_taipan(z)
-			for(var/i in 1 to amount)
-				var/obj/new_item = new being_built.build_path(src)
-				if(istype(new_item, /obj/item/storage/backpack/holding))
-					new_item.investigate_log("built by [key_name_log(user)]", INVESTIGATE_ENGINE)
+	if(user)
+		investigate_log("[key_name_log(user)] built [amount] of [being_built.build_path] via [machine].", INVESTIGATE_RESEARCH)
 
-				if(isitem(new_item) && !istype(new_item, /obj/item/stack/sheet)) // To avoid materials dupe glitches
-					var/obj/item/new_item_item = new_item
-					new_item_item.update_materials_coeff(coeff)
+	var/locked = being_built.locked && !is_taipan(z)
 
-				if(locked && isitem(new_item))
-					var/obj/item/real_item = new_item
-					var/obj/item/storage/lockbox/research/lockbox = new /obj/item/storage/lockbox/research(machine.loc)
-					real_item.forceMove(lockbox)
-					lockbox.name += " ([real_item.name])"
-					var/real_item_ru_name = DECLENT_RU_CAP(real_item, NOMINATIVE)
-					lockbox.ru_names = list(
-						NOMINATIVE = "защищённый кейс ([real_item_ru_name])",
-						GENITIVE = "защищённого кейса ([real_item_ru_name])",
-						DATIVE = "защищённому кейсу ([real_item_ru_name])",
-						ACCUSATIVE = "защищённый кейс ([real_item_ru_name])",
-						INSTRUMENTAL = "защищённым кейсом ([real_item_ru_name])",
-						PREPOSITIONAL = "защищённом кейсе ([real_item_ru_name])"
-					)
-					lockbox.origin_tech = real_item.origin_tech
-					lockbox.req_access = being_built.access_requirement
-					lockbox.w_class = real_item.w_class > lockbox.w_class ? real_item.w_class : lockbox.w_class
+	for(var/print_index in 1 to amount)
+		var/obj/new_item = new being_built.build_path(!user ? src : machine.loc)
 
-					var/list/lockbox_access
-					for(var/A in lockbox.req_access)
-						lockbox_access += "[get_access_desc(A)] "
-					lockbox.desc = "Металлический контейнер с электронным замком. Требуемый уровень доступа — \"[lockbox_access]\"."
-				else
-					new_item.loc = machine.loc
+		if(istype(new_item, /obj/item/storage/backpack/holding) && user)
+			new_item.investigate_log("built by [key_name_log(user)]", INVESTIGATE_ENGINE)
 
-		machine.busy = FALSE
+		if(isitem(new_item) && !istype(new_item, /obj/item/stack/sheet))
+			var/obj/item/new_item_item = new_item
+			new_item_item.update_materials_coeff(coeff)
+
+		if(locked && isitem(new_item))
+			var/obj/item/real_item = new_item
+			var/obj/item/storage/lockbox/research/lockbox = new /obj/item/storage/lockbox/research(!user ? src : machine.loc)
+			real_item.forceMove(lockbox)
+			lockbox.name += " ([real_item.name])"
+			var/real_item_ru_name = DECLENT_RU_CAP(real_item, NOMINATIVE)
+			lockbox.ru_names = alist(
+				NOMINATIVE = "защищённый кейс ([real_item_ru_name])",
+				GENITIVE = "защищённого кейса ([real_item_ru_name])",
+				DATIVE = "защищённому кейсу ([real_item_ru_name])",
+				ACCUSATIVE = "защищённый кейс ([real_item_ru_name])",
+				INSTRUMENTAL = "защищённым кейсом ([real_item_ru_name])",
+				PREPOSITIONAL = "защищённом кейсе ([real_item_ru_name])"
+			)
+			lockbox.origin_tech = real_item.origin_tech
+			lockbox.req_access = being_built.access_requirement
+			lockbox.w_class = real_item.w_class > lockbox.w_class ? real_item.w_class : lockbox.w_class
+			var/list/lockbox_access
+			for(var/access_id in lockbox.req_access)
+				lockbox_access += "[get_access_desc(access_id)] "
+			lockbox.desc = "Металлический контейнер с электронным замком. Требуемый уровень доступа — \[[lockbox_access]\]."
+
+			if(!user)
+				SEND_SIGNAL(src, COMSIG_CIRCUIT_RND_PRINT_COMPLETE, lockbox)
+		else
+			if(user)
+				new_item.forceMove(machine.loc)
+			else
+				SEND_SIGNAL(src, COMSIG_CIRCUIT_RND_PRINT_COMPLETE, new_item)
+
+	machine.busy = FALSE
 	if(istype(machine, /obj/machinery/r_n_d/protolathe))
 		playsound(machine.loc, 'sound/machines/rnd_machines/lathe_print.ogg', HALFWAY_SOUND_VOLUME, TRUE, -1, use_reverb = TRUE)
 
 	clear_wait_message()
 	SStgui.update_uis(src)
 
-/obj/machinery/computer/rdconsole/ui_act(action, list/params)
+/obj/machinery/computer/rdconsole/ui_act(action, list/params, datum/tgui/ui)
 	if(..())
 		return
 
@@ -572,6 +655,12 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	add_fingerprint(usr)
 
 	switch(action)
+		if("open_logistics")
+			if(menu == MENU_LATHE)
+				linked_lathe?.try_open_logistics(usr)
+			else if(menu == MENU_IMPRINTER)
+				linked_imprinter?.try_open_logistics(usr)
+
 		if("nav") //Switches menu screens. Converts a sent text string into a number. Saves a LOT of code.
 			var/next_menu = text2num(params["menu"])
 			var/next_submenu = text2num(params["submenu"])
@@ -634,7 +723,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(t_disk && known)
 				var/datum/tech/new_known = known.copyTech()
 				t_disk.name = "[t_disk.default_name] ([new_known])"
-				t_disk.ru_names = list(
+				t_disk.ru_names = alist(
 					NOMINATIVE = "дискета технологий ([new_known])",
 					GENITIVE = "дискеты технологий ([new_known])",
 					DATIVE = "дискете технологий ([new_known])",
@@ -715,14 +804,14 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			sync = !sync
 
 		if("build") //Causes the Protolathe to build something.
-			start_machine(linked_lathe, params["id"], text2num(params["amount"]))
-
+			start_machine(linked_lathe, params["id"], text2num(params["amount"]), ui.user)
 		if("imprint") //Causes the Circuit Imprinter to build something.
-			start_machine(linked_imprinter, params["id"], text2num(params["amount"]))
+			start_machine(linked_imprinter, params["id"], text2num(params["amount"]), ui.user)
 
 		if("disposeI")  //Causes the circuit imprinter to dispose of a single reagent (all of it)
 			if(linked_imprinter)
-				linked_imprinter.reagents.del_reagent(params["id"])
+				var/reagent_type = text2path(params["id"])
+				linked_imprinter.reagents.del_reagent(reagent_type)
 
 		if("disposeallI") //Causes the circuit imprinter to dispose of all it's reagents.
 			if(linked_imprinter)
@@ -730,7 +819,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("disposeP")  //Causes the protolathe to dispose of a single reagent (all of it)
 			if(linked_lathe)
-				linked_lathe.reagents.del_reagent(params["id"])
+				var/reagent_type = text2path(params["id"])
+				linked_lathe.reagents.del_reagent(reagent_type)
 
 		if("disposeallP") //Causes the protolathe to dispose of all it's reagents.
 			if(linked_lathe)
@@ -836,15 +926,14 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 	if(submenu == SUBMENU_LATHE_CATEGORY)
 		for(var/datum/design/D in matching_designs)
-			var/item_name = D.build_object_name
 			var/list/design_list = list()
 			designs_list[++designs_list.len] = design_list
 			var/list/design_materials_list = list()
 			var/obj/item/created_object = D.build_path
 			design_list["materials"] = design_materials_list
 			design_list["id"] = D.id
-			design_list["name"] = item_name
-			design_list["desc"] = created_object.desc
+			design_list["name"] = D.build_object_name
+			design_list["desc"] = D.build_object_desc
 			design_list["icon"] = created_object.icon
 			design_list["icon_state"] = created_object.icon_state
 			var/can_build = is_imprinter ? 1 : 50
@@ -888,7 +977,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			loaded_chemicals[++loaded_chemicals.len] = loaded_chemical
 			loaded_chemical["name"] = R.name
 			loaded_chemical["volume"] = R.volume
-			loaded_chemical["id"] = R.id
+			loaded_chemical["id"] = R.type
 
 /obj/machinery/computer/rdconsole/proc/can_copy_design(datum/design/D)
 	if(D)
@@ -902,6 +991,56 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return TRUE
 
 	return FALSE
+
+/obj/machinery/computer/rdconsole/proc/usb_find_design(design_id)
+	if(!files || !design_id)
+		return null
+
+	var/search_id = lowertext(design_id)
+
+	var/datum/design/design_data
+	for(var/searched_design_id in files.known_designs)
+		design_data = files.known_designs[searched_design_id]
+		if(design_data && lowertext(design_data.id) == search_id && (design_data.build_type & (PROTOLATHE | IMPRINTER)))
+			return design_data
+
+	return null
+
+/obj/machinery/computer/rdconsole/proc/usb_get_all_designs()
+	if(!files)
+		return list()
+
+	var/list/all_ids = list()
+	var/datum/design/design_info
+	for(var/cached_design_id in files.known_designs)
+		design_info = files.known_designs[cached_design_id]
+		if(!design_info || !design_info.id)
+			continue
+		if((design_info.build_type & (PROTOLATHE | IMPRINTER)) || ispath(design_info.build_path, /obj/item/gun) || ispath(design_info.build_path, /obj/item/ammo_casing))
+			all_ids += design_info.id
+	return all_ids
+
+
+/obj/machinery/computer/rdconsole/proc/usb_recycle_item(obj/item/recycled_item)
+	if(!linked_destroy || linked_destroy.busy)
+		return null
+
+	var/obj/item/item_to_recycle = recycled_item
+	if(item_to_recycle)
+		item_to_recycle.forceMove(linked_destroy)
+		linked_destroy.loaded_item = item_to_recycle
+	else
+		item_to_recycle = linked_destroy.loaded_item
+
+	if(!item_to_recycle || QDELETED(item_to_recycle))
+		return null
+
+	var/list/temp_tech = linked_destroy.ConvertReqString2List(item_to_recycle.origin_tech)
+
+
+	var/tech_upgraded = finish_destroyer(temp_tech, user = null)
+
+	return tech_upgraded
 
 /obj/machinery/computer/rdconsole/ui_data(mob/user)
 	var/list/data = list()
@@ -918,6 +1057,11 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	data["linked_destroy"] = linked_destroy ? 1 : 0
 	data["linked_lathe"] = linked_lathe ? 1 : 0
 	data["linked_imprinter"] = linked_imprinter ? 1 : 0
+	data["logistics_enabled"] = FALSE
+	if(menu == MENU_LATHE && linked_lathe)
+		data["logistics_enabled"] = linked_lathe.logistics_board_installed()
+	else if(menu == MENU_IMPRINTER && linked_imprinter)
+		data["logistics_enabled"] = linked_imprinter.logistics_board_installed()
 	data["sync"] = sync
 	data["admin"] = check_rights(R_ADMIN, FALSE, user)
 	data["disk_type"] = d_disk ? "design" : (t_disk ? "tech" : null)
@@ -1051,7 +1195,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	id = 1
 
 /obj/machinery/computer/rdconsole/core/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "главная консоль НИО",
 		GENITIVE = "главной консоли НИО",
 		DATIVE = "главной консоли НИО",
@@ -1076,7 +1220,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	circuit = /obj/item/circuitboard/rdconsole/robotics
 
 /obj/machinery/computer/rdconsole/robotics/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "робототехническая консоль НИО",
 		GENITIVE = "робототехнической консоли НИО",
 		DATIVE = "робототехнической консоли НИО",
@@ -1095,7 +1239,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	circuit = /obj/item/circuitboard/rdconsole/experiment
 
 /obj/machinery/computer/rdconsole/experiment/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "консоль НИО (Э.К.С.П.Е.Р.И-МЕНТОР)",
 		GENITIVE = "консоли НИО (Э.К.С.П.Е.Р.И-МЕНТОР)",
 		DATIVE = "консоли НИО (Э.К.С.П.Е.Р.И-МЕНТОР)",
@@ -1114,7 +1258,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	circuit = /obj/item/circuitboard/rdconsole/mechanics
 
 /obj/machinery/computer/rdconsole/mechanics/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "консоль НИО (Мастерская челноков)",
 		GENITIVE = "консоли НИО (Мастерская челноков)",
 		DATIVE = "консоли НИО (Мастерская челноков)",
@@ -1138,7 +1282,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	circuit = /obj/item/circuitboard/rdconsole/public
 
 /obj/machinery/computer/rdconsole/public/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "публичная консоль НИО",
 		GENITIVE = "публичной консоли НИО",
 		DATIVE = "публичной консоли НИО",
@@ -1161,7 +1305,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	icon_keyboard = null
 
 /obj/machinery/computer/rdconsole/cargo/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "консоль НИО отдела Снабжения",
 		GENITIVE = "консоли НИО отдела Снабжения",
 		DATIVE = "консоли НИО отдела Снабжения",

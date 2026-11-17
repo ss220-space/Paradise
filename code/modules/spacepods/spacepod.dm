@@ -22,7 +22,7 @@
 	icon_state = "paint_red"
 
 /obj/item/pod_paint_bucket/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "набор для покраски челнока",
 		GENITIVE = "набора для покраски челнока",
 		DATIVE = "набору для покраски челнока",
@@ -98,7 +98,7 @@
 	var/datum/action/innate/pod/pod_misc/misc_action = new
 
 /obj/spacepod/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "космический челнок",
 		GENITIVE = "космического челнока",
 		DATIVE = "космическому челноку",
@@ -239,9 +239,6 @@
 
 	light_color = icon_light_color[src.icon_state]
 
-	if(blocks_emissive)
-		add_overlay(get_emissive_block())
-
 /obj/spacepod/bullet_act(obj/projectile/P)
 	. = P.on_hit(src)
 	if(P.damage_type == BRUTE || P.damage_type == BURN)
@@ -345,6 +342,7 @@
 				deal_damage(50)
 
 /obj/spacepod/emp_act(severity)
+	. = ..()
 	occupant_sanity_check()
 	cargo_hold.emp_act(severity)
 
@@ -355,9 +353,9 @@
 		COOLDOWN_START(src, cooldown_emp, 80 SECONDS / severity)
 
 	switch(severity)
-		if(1)
+		if(EMP_HEAVY)
 			message_to_riders(span_warning("Консоль челнока мигает: ОБНАРУЖЕНА МОЩНАЯ ЭМИ-ВОЛНА!"))
-		if(2)
+		if(EMP_LIGHT)
 			message_to_riders(span_warning("Консоль челнока мигает: ОБНАРУЖЕНА ЭМИ-ВОЛНА!"))
 
 /obj/spacepod/proc/play_sound_to_riders(mysound)
@@ -476,6 +474,23 @@
 	if(!ATTACK_CHAIN_CANCEL_CHECK(.))
 		deal_damage(cached_damage)
 
+/obj/spacepod/examine(mob/user)
+	. = ..()
+	var/integrity = health * 100 / initial(health)
+	switch(integrity)
+		if(100)
+			. += span_notice("Он полностью невредим.")
+		if(85 to 99)
+			. += span_notice("Он незначительно повреждён.")
+		if(65 to 85)
+			. += span_notice("Он немного повреждён.")
+		if(45 to 65)
+			. += span_notice("Он сильно повреждён.")
+		if(25 to 45)
+			. += span_notice("Он тяжело повреждён.")
+		else
+			. += span_warning("Он вот-вот развалится.")
+
 /obj/spacepod/crowbar_act(mob/user, obj/item/I)
 	if(user.a_intent == INTENT_HARM)
 		return
@@ -488,22 +503,25 @@
 	else
 		balloon_alert(user, "люк заблокирован!")
 
-/obj/spacepod/welder_act(mob/user, obj/item/I)
+/obj/spacepod/welder_act(mob/user, obj/item/welder)
 	if(user.a_intent == INTENT_HARM)
 		return
 	. = TRUE
-	if(!hatch_open)
-		balloon_alert(user, "откройте технический люк!")
-		return
 	if(health >= initial(health))
-		to_chat(user, span_boldnotice("[DECLENT_RU_CAP(src, NOMINATIVE)] полностью отремонтирован!"))
+		balloon_alert(user, "челнок целый!")
 		return
-	if(!I.tool_use_check(user, 0))
+	if(!welder.tool_use_check(user, 0))
 		return
-	to_chat(user, span_notice("Вы начинаете сварку челнока..."))
-	if(I.use_tool(src, user, 20, 3, volume = I.tool_volume))
+	WELDER_ATTEMPT_REPAIR_MESSAGE
+	while(health < initial(health))
+		if(!welder.use_tool(src, user, 20, volume = welder.tool_volume))
+			break
+
 		repair_damage(10)
-		to_chat(user, span_notice("Вы устраняете [pick("вмятины","повреждения","дефекты")] при помощи [I.declent_ru(GENITIVE)]."))
+		to_chat(user, span_notice("Вы устраняете [pick("вмятины","повреждения","дефекты")] при помощи [welder.declent_ru(GENITIVE)]."))
+
+	if(health >= initial(health))
+		balloon_alert(user, "челнок полностью отремонтирован!")
 
 /obj/spacepod/proc/add_equipment(mob/user, obj/item/spacepod_equipment/SPE, slot)
 	if(equipment_system.vars[slot])
@@ -677,7 +695,7 @@
 	health = 600
 
 /obj/spacepod/sec/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "космический челнок охраны",
 		GENITIVE = "космического челнока охраны",
 		DATIVE = "космическому челноку охраны",
@@ -694,7 +712,7 @@
 	unlocked = FALSE
 
 /obj/spacepod/syndi/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "космический челнок \"Синдиката\"",
 		GENITIVE = "космического челнока \"Синдиката\"",
 		DATIVE = "космическому челноку \"Синдиката\"",
@@ -751,7 +769,7 @@
 	update_icons()
 
 /obj/spacepod/proc/toggle_internal_tank(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -783,22 +801,21 @@
 		return 1
 
 /obj/spacepod/mouse_drop_receive(mob/living/dropping, mob/living/user, params)
-	if(user == pilot || (user in passengers) || !isliving(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		return FALSE
+	if(user == pilot || (user in passengers) || !isliving(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		return
 
-	. = TRUE
 	if(isliving(dropping))
 		occupant_sanity_check()
 
-		if(dropping != user && unlocked && (dropping.stat == DEAD || dropping.incapacitated()))
+		if(dropping != user && unlocked && (dropping.stat == DEAD || dropping.incapacitated))
 			if(length(passengers) >= max_passengers && !pilot)
 				to_chat(user, span_danger("<b>Этот человек не может управлять челноком!</b>"))
-				return .
+				return
 			if(length(passengers) < max_passengers)
 				visible_message(span_danger("[user.name] начина[PLUR_ET_YUT(user)] загрузку [dropping.declent_ru(GENITIVE)] в челнок!"))
 				if(do_after(user, 5 SECONDS, dropping))
 					moved_other_inside(dropping)
-			return .
+			return
 
 		if(dropping == user)
 			enter_pod(user)
@@ -831,7 +848,7 @@
 		balloon_alert(user, "нет места!")
 
 /obj/spacepod/proc/enter_pod(mob/user)
-	if(!ishuman(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!ishuman(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE
 
 	if(equipment_system.lock_system && !unlocked)
@@ -921,7 +938,7 @@
 	to_chat(user, span_notice("Вы выбрались из [declent_ru(GENITIVE)]."))
 
 /obj/spacepod/proc/lock_pod(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if((user in passengers) && user != pilot)
@@ -936,7 +953,7 @@
 		to_chat(user, span_warning("Вы [unlocked ? "разблокировали" : "заблокировали"] двери."))
 
 /obj/spacepod/proc/toggleDoors(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -969,7 +986,7 @@
 	to_chat(user, span_warning("Рядом нет шлюзов."))
 
 /obj/spacepod/proc/fireWeapon(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -983,7 +1000,7 @@
 	equipment_system.weapon_system.fire_weapons()
 
 /obj/spacepod/proc/unload(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -997,7 +1014,7 @@
 	equipment_system.cargo_system.unload()
 
 /obj/spacepod/proc/toggleLights(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -1014,7 +1031,7 @@
 	visible_message("Прожекторы [lights ? "включены" : "выключены"].")
 
 /obj/spacepod/proc/checkSeat(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	to_chat(user, span_notice("Вы начинаете искать потерянные вещи под сиденьем."))
@@ -1035,7 +1052,7 @@
 		to_chat(user, span_notice("Вы решаете не обыскивать [declent_ru(ACCUSATIVE)]."))
 
 /obj/spacepod/proc/startScan(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -1197,6 +1214,10 @@
 
 	. = TRUE
 
+	var/skill_factor
+	if(pilot)
+		CALCULATE_SKILL_MOD(pilot, SPACEPOD_BATTERY_USAGE_MOD, skill_mod)
+		skill_factor = skill_mod
 	if(health <= 0)
 		to_chat(user, span_warning("Она мертва, Джим."))
 		. = FALSE
@@ -1204,9 +1225,9 @@
 		to_chat(user, span_warning("Батарея не обнаружена."))
 		. = FALSE
 	else if(!COOLDOWN_FINISHED(src, cooldown_emp))
-		to_chat(user, span_warning("Интерфейс не отвечает. Перезагрузка через [COOLDOWN_TIMELEFT(src, cooldown_emp)] [DECL_SEC_MIN(COOLDOWN_TIMELEFT(src, cooldown_emp))]."))
+		to_chat(user, span_warning("Интерфейс не отвечает. Перезагрузка через [COOLDOWN_TIMELEFT(src, cooldown_emp)] [DECL_U_Y_0(COOLDOWN_TIMELEFT(src, cooldown_emp))]."))
 		. = FALSE
-	else if(!battery.use(1))
+	else if(!battery.use(1 / skill_factor))
 		to_chat(user, span_warning("Недостаточно энергии."))
 		. = FALSE
 	if(!.)

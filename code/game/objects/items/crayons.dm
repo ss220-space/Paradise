@@ -15,7 +15,59 @@
 	interaction_flags_atom = parent_type::interaction_flags_atom | INTERACT_ATOM_IGNORE_MOBILITY
 	var/colour = COLOR_RED
 	var/drawtype = "rune"
-	var/list/graffiti = list("body","amyjon","face","matt","revolution","engie","guy","end","dwarf","uboa","up","down","left","right","heart","borgsrogue","voxpox","shitcurity","catbeast","hieroglyphs1","hieroglyphs2","hieroglyphs3","security","syndicate1","syndicate2","nanotrasen","lie","valid","arrowleft","arrowright","arrowup","arrowdown","chicken","hailcrab","brokenheart","peace","scribble","scribble2","scribble3","skrek","squish","tunnelsnake","yip","youaredead")
+	var/static/list/graffiti = list(
+		"body",
+		"amyjon",
+		"face",
+		"matt",
+		"revolution",
+		"engie",
+		"guy",
+		"end",
+		"dwarf",
+		"uboa",
+		"up",
+		"down",
+		"left",
+		"right",
+		"heart",
+		"borgsrogue",
+		"voxpox",
+		"shitcurity",
+		"catbeast",
+		"hieroglyphs1",
+		"hieroglyphs2",
+		"hieroglyphs3",
+		"security",
+		"syndicate1",
+		"syndicate2",
+		"nanotrasen",
+		"lie",
+		"valid",
+		"arrowleft",
+		"arrowright",
+		"arrowup",
+		"arrowdown",
+		"chicken",
+		"hailcrab",
+		"brokenheart",
+		"peace",
+		"scribble",
+		"scribble2",
+		"scribble3",
+		"skrek",
+		"squish",
+		"tunnelsnake",
+		"yip",
+		"youaredead",
+		"cyka",
+		"antilizard",
+		"Tunnel",
+		"Gib",
+		"space",
+		"prolizard",
+		"no_cake",
+	)
 	var/list/letters = list("a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z")
 	var/uses = NORMAL_CRAYONS_USES
 	var/instant = 0
@@ -23,6 +75,7 @@
 	var/dat = {"<!DOCTYPE html><meta charset="UTF-8">"}
 	var/busy = FALSE
 	var/list/validSurfaces = list(/turf/simulated/floor)
+	var/can_change_colour = FALSE
 
 /obj/item/toy/crayon/suicide_act(mob/user)
 	user.visible_message(span_suicide("[user] is jamming the [name] up [user.p_their()] nose and into [user.p_their()] brain. It looks like [user.p_theyre()] trying to commit suicide."))
@@ -46,7 +99,7 @@
 		if(!((i + 1) % 3)) //3 buttons in a row
 			dat += "<br>"
 	dat += "<hr>"
-	graffiti.Find()
+	graffiti.Find(null)
 	dat += "<h3>Graffiti:</h3><br>"
 	dat += "<a href='byond://?src=[UID()];type=random_graffiti'>Random graffiti</a>"
 	var/c = 1
@@ -74,7 +127,7 @@
 			temp = pick(graffiti)
 		else
 			temp = href_list["type"]
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !usr.is_in_active_hand(src))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !usr.is_in_active_hand(src))
 		return
 	drawtype = temp
 	update_window(usr)
@@ -133,6 +186,10 @@
 		to_chat(user, span_warning("There is no more of [huffable ? "paint in " : ""][name] left!"))
 		qdel(src)
 
+/obj/item/paint_palette/set_painting_tool_color(chosen_color)
+	. = ..()
+	current_color = chosen_color
+
 /obj/item/toy/crayon/red
 	name = "red crayon"
 	dye_color = DYE_RED
@@ -172,7 +229,8 @@
 	colourName = "purple"
 	dye_color = DYE_PURPLE
 
-/obj/item/toy/crayon/random/New()
+/obj/item/toy/crayon/random/Initialize(mapload)
+	. = ..()
 	icon_state = pick(list("crayonred", "crayonorange", "crayonyellow", "crayongreen", "crayonblue", "crayonpurple"))
 	switch(icon_state)
 		if("crayonred")
@@ -205,7 +263,6 @@
 			colour = COLOR_PURPLE
 			colourName = "purple"
 			dye_color = DYE_PURPLE
-	..()
 
 /obj/item/toy/crayon/black
 	name = "black crayon"
@@ -238,7 +295,7 @@
 	..()
 
 /obj/item/toy/crayon/mime/Topic(href,href_list)
-	if(!Adjacent(usr) || usr.incapacitated())
+	if(!Adjacent(usr) || usr.incapacitated)
 		return
 	if(href_list["color"])
 		if(colour != COLOR_WHITE)
@@ -256,6 +313,7 @@
 	colourName = "rainbow"
 	uses = BETTER_CRAYONS_USES
 	dye_color = DYE_RAINBOW
+	can_change_colour = TRUE
 
 /obj/item/toy/crayon/rainbow/attack_self(mob/living/user as mob)
 	update_window(user)
@@ -265,7 +323,7 @@
 	..()
 
 /obj/item/toy/crayon/rainbow/Topic(href,href_list[])
-	if(!Adjacent(usr) || usr.incapacitated())
+	if(!Adjacent(usr) || usr.incapacitated)
 		return
 	if(href_list["color"])
 		var/temp = tgui_input_color(usr, "Please select colour.", "Crayon colour")
@@ -314,9 +372,21 @@
 /obj/item/toy/crayon/spraycan/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)
 		return
-
-	if(capped)
+	if(!can_paint(target, user))
 		return
+
+	if(isobj(target))
+		target.balloon_alert_to_viewers("закрашивание...")
+		if(!do_after(user, 5 SECONDS, target, NONE))
+			return
+
+		if(!can_paint(target, user))
+			return
+
+		uses--
+		playsound(src, 'sound/effects/spray.ogg', 20, TRUE)
+		SEND_SIGNAL(target, COMSIG_OBJ_PAINTED, colour)
+		return ..()
 
 	if(iscarbon(target))
 		if(uses-10 > 0)
@@ -356,6 +426,8 @@
 	if(!uses)
 		to_chat(user, span_warning("Не похоже, что бы осталось достаточно краски"))
 		return FALSE
+	if(isobj(object) && !(object.flags & UNPAINTABLE))
+		return TRUE
 	return TRUE
 
 /obj/item/toy/crayon/spraycan/paintkit

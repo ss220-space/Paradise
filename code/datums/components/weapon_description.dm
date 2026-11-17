@@ -22,8 +22,8 @@
 		src.attached_proc = attached_proc
 
 /datum/element/weapon_description/Detach(datum/target)
-	. = ..()
 	UnregisterSignal(target, list(COMSIG_ATOM_EXAMINE, COMSIG_TOPIC))
+	return ..()
 
 /**
  *
@@ -56,7 +56,7 @@
 	SIGNAL_HANDLER
 
 	if(href_list["examine"])
-		to_chat(user, chat_box_examine("[build_label_text(source)]"))
+		to_chat(user, boxed_message("[build_label_text(source)]"))
 
 /**
  *
@@ -80,23 +80,23 @@
 		var/throws_str
 
 		if(source.force > 0 && source.throwforce > 0)
-			melee_hits_str = span_warning("[HITS_TO_CRIT(source.force)] удар[DECL_CREDIT(HITS_TO_CRIT(source.force))]")
-			throws_str = span_warning("[HITS_TO_CRIT(source.throwforce)] брос[declension_ru(HITS_TO_CRIT(source.throwforce), "ок", "ка", "ков")]")
+			melee_hits_str = span_warning("[HITS_TO_CRIT(source.force)] удар[DECL_0_A_OV(HITS_TO_CRIT(source.force))]")
+			throws_str = span_warning("[HITS_TO_CRIT(source.throwforce)] брос[DECL_OK_KA_KOV(HITS_TO_CRIT(source.throwforce))]")
 
 			readout += "- Потребуется примерно [melee_hits_str] или [throws_str], чтобы нанести <b>[span_red("летальные ранения")]</b> противнику."
 		else if(source.force > 0)
-			melee_hits_str = span_warning("[HITS_TO_CRIT(source.force)] удар[DECL_CREDIT(HITS_TO_CRIT(source.force))]")
+			melee_hits_str = span_warning("[HITS_TO_CRIT(source.force)] удар[DECL_0_A_OV(HITS_TO_CRIT(source.force))]")
 
 			readout += "- Потребуется примерно [melee_hits_str], чтобы нанести <b>[span_red("летальные ранения")]</b> противнику."
 		else if(source.throwforce > 0)
-			throws_str = span_warning("[HITS_TO_CRIT(source.throwforce)] брос[declension_ru(HITS_TO_CRIT(source.throwforce), "ок", "ка", "ков")]")
+			throws_str = span_warning("[HITS_TO_CRIT(source.throwforce)] брос[DECL_OK_KA_KOV(HITS_TO_CRIT(source.throwforce))]")
 
 			readout += "- Потребуется примерно [throws_str], чтобы нанести <b>[span_red("летальные ранения")]</b> противнику."
 		else
 			readout += "- Не наносит значимого ущерба в ближнем бою."
 
-		if(source.armour_penetration > 0 || source.block_chance > 0)
-			readout += "- Имеет [span_warning("[weapon_tag_convert(source.armour_penetration)]")] способность к пробитию брони и [span_warning("[weapon_tag_convert(source.block_chance)]")] вероятность заблокировать атаку."
+		if(source.armour_penetration > 0)
+			readout += "- Имеет [span_warning("[weapon_tag_convert(source.armour_penetration)]")] способность к пробитию брони."
 
 	// Custom manual notes
 	if(source.offensive_notes)

@@ -5,7 +5,7 @@
 	var/list/modified_turfs = list()
 	var/mob_ref_key
 
-/datum/proximity_monitor/advanced/gravity/New(atom/_host, range, _ignore_if_not_on_turf = TRUE, gravity)
+/datum/proximity_monitor/advanced/gravity/New(atom/_host, range, works_when_not_on_turf = FALSE, gravity)
 	. = ..()
 	gravity_value = gravity
 	recalculate_field(full_recalc = TRUE)
@@ -64,3 +64,60 @@
 
 /datum/proximity_monitor/advanced/gravity/warns_on_entrance/proc/clear_recent_warning(mob_ref_key)
 	LAZYREMOVE(recently_warned, mob_ref_key)
+
+/obj/effect/gravity_fluff_field
+	icon = 'icons/obj/smooth_structures/grav_field.dmi'
+	icon_state = "grav_field-0"
+	base_icon_state = "grav_field"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	pass_flags_self = LETPASSCLICKS
+	smooth = SMOOTH_BITMASK
+	smoothing_groups = SMOOTH_GROUP_GRAV_FIELD
+	canSmoothWith = SMOOTH_GROUP_GRAV_FIELD
+	alpha = 200
+	var/mutable_appearance/emissive
+	var/particles/particle_type
+
+/obj/effect/gravity_fluff_field/Initialize(mapload, strength)
+	. = ..()
+	if(isnull(strength))
+		return INITIALIZE_HINT_QDEL
+	QUEUE_SMOOTH(src)
+	QUEUE_SMOOTH_NEIGHBORS(src)
+	switch(strength)
+		if(2 to INFINITY)
+			particle_type = /particles/grav_field_down/strong
+		if(1 to 2)
+			particle_type = /particles/grav_field_down
+		if(0 to 1)
+			particle_type = /particles/grav_field_float
+		if(-INFINITY to -1)
+			particle_type = /particles/grav_field_up
+	if(particle_type)
+		add_shared_particles(particle_type)
+		color = particle_type::color
+	RegisterSignal(src, COMSIG_ATOM_SMOOTHED_ICON, PROC_REF(smoothed))
+
+/obj/effect/gravity_fluff_field/Destroy(force)
+	if(particle_type)
+		remove_shared_particles(particle_type)
+	emissive = null
+	return ..()
+
+/obj/effect/gravity_fluff_field/proc/smoothed(datum/source)
+	SIGNAL_HANDLER
+	cut_overlay(emissive)
+	emissive = emissive_appearance('icons/obj/smooth_structures/grav_field_emissive.dmi', "grav_field_emissive-[splittext(icon_state, "-")[2]]", src)
+	add_overlay(emissive)
+
+/datum/proximity_monitor/advanced/gravity/subtle_effect
+
+/datum/proximity_monitor/advanced/gravity/subtle_effect/setup_field_turf(turf/target)
+	. = ..()
+	if(target.density)
+		return
+	new /obj/effect/gravity_fluff_field(target, gravity_value)
+
+/datum/proximity_monitor/advanced/gravity/subtle_effect/cleanup_field_turf(turf/target)
+	. = ..()
+	qdel(locate(/obj/effect/gravity_fluff_field) in target)

@@ -6,6 +6,7 @@
 	icon_state = "crossbow"
 	item_state = "crossbow"
 	w_class = WEIGHT_CLASS_SMALL
+	weapon_weight = WEAPON_LIGHT
 	materials = list(MAT_METAL=2000)
 	origin_tech = "combat=4;magnets=4;syndicate=4"
 	suppressed = 1
@@ -20,7 +21,7 @@
 	attachable_allowed = GUN_MODULE_CLASS_NONE
 
 /obj/item/gun/energy/kinetic_accelerator/crossbow/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мини энерго-арбалет",
 		GENITIVE = "мини энерго-арбалета",
 		DATIVE = "мини энерго-арбалету",
@@ -49,7 +50,7 @@
 	accuracy = GUN_ACCURACY_RIFLE
 
 /obj/item/gun/energy/kinetic_accelerator/crossbow/large/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "энергетический арбалет",
 		GENITIVE = "энергетического арбалета",
 		DATIVE = "энергетическому арбалету",
@@ -77,7 +78,7 @@
 	accuracy = GUN_ACCURACY_DEFAULT
 
 /obj/item/gun/energy/kinetic_accelerator/crossbow/toy/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "игрушечный энерго-арбалет",
 		GENITIVE = "игрушечного энерго-арбалета",
 		DATIVE = "игрушечному энерго-арбалету",

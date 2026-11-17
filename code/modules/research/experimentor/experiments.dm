@@ -269,7 +269,7 @@
 /datum/experimentor_result_handler/scan/heat/handle_critical(obj/machinery/r_n_d/experimentor/machine, obj/item/exp_on)
 	..()
 	playsound(machine, 'sound/machines/ding.ogg', 50, TRUE)
-	var/obj/item/reagent_containers/food/drinks/cups/coffee_cup/small/coffee/experimentor/heat/cup = new (get_turf(pick(oview(1, machine))))
+	var/obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee/experimentor/heat/cup = new (get_turf(pick(oview(1, machine))))
 	machine.investigate_log("Experimentor has made a cup of [cup.selected_reagent] coffee.", INVESTIGATE_EXPERIMENTOR)
 
 /datum/experimentor_result_handler/scan/heat/handle_malfunctions(obj/machinery/r_n_d/experimentor/machine, obj/item/exp_on)
@@ -343,7 +343,7 @@
 /datum/experimentor_result_handler/scan/cold/handle_critical(obj/machinery/r_n_d/experimentor/machine, obj/item/exp_on)
 	..()
 	playsound(machine, 'sound/machines/ding.ogg', 50, TRUE)
-	var/obj/item/reagent_containers/food/drinks/cups/coffee_cup/small/coffee/experimentor/cold/cup = new (get_turf(pick(oview(1, machine))))
+	var/obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee/experimentor/cold/cup = new (get_turf(pick(oview(1, machine))))
 	machine.investigate_log("Experimentor has made a cup of [cup.selected_reagent] coffee.", INVESTIGATE_EXPERIMENTOR)
 
 /datum/experimentor_result_handler/scan/cold/handle_malfunctions(obj/machinery/r_n_d/experimentor/machine, obj/item/exp_on)
@@ -449,7 +449,7 @@
 			if(!atom_movable.anchored)
 				throw_at.Add(atom_movable)
 
-		for(var/counter in 1 to throw_at.len)
+		for(var/counter in 1 to length(throw_at))
 			var/atom/movable/cast = throw_at[counter]
 			cast.throw_at(pick(throw_at), 10, 1)
 		return

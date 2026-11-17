@@ -46,7 +46,7 @@
 	var/obj/item/emitter_disk/diskie
 
 /obj/machinery/power/emitter/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "эмиттер",
 		GENITIVE = "эмиттера",
 		DATIVE = "эмиттеру",
@@ -69,6 +69,9 @@
 	sparks = new
 	sparks.attach(src)
 	sparks.set_up(5, TRUE, src)
+
+/obj/machinery/power/port_gen/should_have_node()
+	return anchored
 
 /obj/machinery/power/emitter/Destroy()
 	if(SSticker.IsRoundInProgress())
@@ -126,7 +129,7 @@
 	active_power_usage = power_usage
 
 /obj/machinery/power/emitter/click_alt(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		to_chat(user, span_warning("You can't do that right now!"))
 		return CLICK_ACTION_BLOCKING
 
@@ -192,6 +195,7 @@
 	update_appearance()
 
 /obj/machinery/power/emitter/emp_act(severity) // Emitters are hardened but still might have issues
+	. = ..()
 	return TRUE
 
 /obj/machinery/power/emitter/attack_animal(mob/living/simple_animal/user)
@@ -436,6 +440,13 @@
 		WELDER_FLOOR_SLICE_SUCCESS_MESSAGE
 		disconnect_from_network()
 		welded = FALSE
+
+/obj/machinery/power/emitter/deathmatch //it doesn't fires anyway
+	active_power_usage = 0
+	idle_power_usage = 0
+	locked = TRUE
+	welded = TRUE
+	req_access = list("science")
 
 /obj/item/emitter_disk
 	name = "Diode Disk: Debugger"

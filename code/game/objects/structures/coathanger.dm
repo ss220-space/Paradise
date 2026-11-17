@@ -38,8 +38,7 @@
 	return ..()
 
 /obj/structure/coatrack/mouse_drop_receive(obj/item/I, mob/user, params)
-	. = TRUE
-	move_on_rack(I, user)
+	return move_on_rack(I, user)
 
 /obj/structure/coatrack/Bumped(atom/movable/moving_atom)
 	. = ..()
@@ -57,7 +56,7 @@
 			break
 
 	if(can_hang)
-		if(user && (user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !user.drop_transfer_item_to_loc(moving_atom, src)))
+		if(user && (user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || !user.drop_transfer_item_to_loc(moving_atom, src)))
 			return .
 		. = TRUE
 		coat = moving_atom

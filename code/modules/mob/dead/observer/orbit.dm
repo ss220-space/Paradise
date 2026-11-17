@@ -7,6 +7,13 @@
 		qdel(src)
 	owner = new_owner
 
+/datum/orbit_menu/Destroy(force)
+	var/owner_menu = owner?.orbit_menu
+	if(owner_menu && owner_menu == src)
+		owner.orbit_menu = null
+	owner = null
+	return ..()
+
 /datum/orbit_menu/ui_state(mob/user)
 	return GLOB.observer_state
 
@@ -176,7 +183,6 @@
 							"Ученики магов — ([length(SSticker.mode.apprentices)])" = (mind in SSticker.mode.apprentices),
 							"Торговцы — ([length(SSticker.mode.traders)])" = (mind in SSticker.mode.traders),
 							"Морфы — ([length(SSticker.mode.morphs)])" = (mind in SSticker.mode.morphs),
-							"Свармеры — ([length(SSticker.mode.swarmers)])" = (mind in SSticker.mode.swarmers),
 							"Голопаразиты — ([length(SSticker.mode.guardians)])" = (mind in SSticker.mode.guardians),
 							"Ревенанты — ([length(SSticker.mode.revenants)])" = (mind in SSticker.mode.revenants),
 							"Воксы рейдеры — ([length(SSticker.mode.raiders)])" = (mind in SSticker.mode.raiders),

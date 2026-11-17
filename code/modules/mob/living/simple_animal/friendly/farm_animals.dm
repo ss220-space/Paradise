@@ -1,6 +1,7 @@
 //goat
 /mob/living/simple_animal/hostile/retaliate/goat
 	name = "goat"
+	gender = FEMALE
 	desc = "Не отличаются приятным нравом."
 	icon_state = "goat"
 	icon_living = "goat"
@@ -35,18 +36,18 @@
 	footstep_type = FOOTSTEP_MOB_SHOE
 
 /mob/living/simple_animal/hostile/retaliate/goat/get_ru_names()
-	return list(
-		NOMINATIVE = "козёл",
-		GENITIVE = "козла",
-		DATIVE = "козлу",
-		ACCUSATIVE = "козла",
-		INSTRUMENTAL = "козлом",
-		PREPOSITIONAL = "козле",
+	return alist(
+		NOMINATIVE = "коза",
+		GENITIVE = "козы",
+		DATIVE = "козе",
+		ACCUSATIVE = "козу",
+		INSTRUMENTAL = "козой",
+		PREPOSITIONAL = "козе",
 	)
 
-/mob/living/simple_animal/hostile/retaliate/goat/New()
-	udder = new()
+/mob/living/simple_animal/hostile/retaliate/goat/Initialize(mapload)
 	. = ..()
+	udder = new()
 
 /mob/living/simple_animal/hostile/retaliate/goat/Destroy()
 	QDEL_NULL(udder)
@@ -89,7 +90,7 @@
 	if(user.a_intent == INTENT_HARM)
 		return ..()
 
-	if(isglassreagentcontainer(I))
+	if(iscup(I))
 		add_fingerprint(user)
 		if(stat != CONSCIOUS)
 			to_chat(user, span_warning("[src] has problems with health."))	// yeah, ITS DEAD
@@ -167,7 +168,7 @@
 	COOLDOWN_DECLARE(feeded_cow)
 
 /mob/living/simple_animal/cow/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "корова",
 		GENITIVE = "коровы",
 		DATIVE = "корове",
@@ -176,8 +177,8 @@
 		PREPOSITIONAL = "корове",
 	)
 
-/mob/living/simple_animal/cow/New()
-	..()
+/mob/living/simple_animal/cow/Initialize(mapload)
+	. = ..()
 	if(!body_color)
 		body_color = pick(validColors)
 	icon_living = "[icon_prefix]_[body_color]"
@@ -221,7 +222,7 @@
 		qdel(I)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	if(isglassreagentcontainer(I))
+	if(iscup(I))
 		add_fingerprint(user)
 		if(stat != CONSCIOUS)
 			to_chat(user, span_warning("[src] has problems with health."))
@@ -295,7 +296,7 @@
 	holder_type = /obj/item/holder/chick
 
 /mob/living/simple_animal/chick/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "цыплёнок",
 		GENITIVE = "цыплёнка",
 		DATIVE = "цыплёнку",
@@ -304,10 +305,10 @@
 		PREPOSITIONAL = "цыплёнке",
 	)
 
-/mob/living/simple_animal/chick/New()
-	..()
-	pixel_x = rand(-6, 6)
-	pixel_y = rand(0, 10)
+/mob/living/simple_animal/chick/Initialize(mapload)
+	. = ..()
+	pixel_x = base_pixel_x + rand(-6, 6)
+	pixel_y = base_pixel_y + rand(0, 10)
 
 /mob/living/simple_animal/chick/Life(seconds, times_fired)
 	. =..()
@@ -371,7 +372,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	holder_type = /obj/item/holder/chicken
 
 /mob/living/simple_animal/chicken/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "курица",
 		GENITIVE = "курицы",
 		DATIVE = "курице",
@@ -380,8 +381,8 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 		PREPOSITIONAL = "курице",
 	)
 
-/mob/living/simple_animal/chicken/New()
-	..()
+/mob/living/simple_animal/chicken/Initialize(mapload)
+	. = ..()
 	if(!body_color)
 		body_color = pick(validColors)
 	icon_state = "[icon_prefix]_[body_color]"
@@ -486,7 +487,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	holder_type = /obj/item/holder/cock
 
 /mob/living/simple_animal/cock/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "петух",
 		GENITIVE = "петуха",
 		DATIVE = "петуху",
@@ -527,7 +528,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	blood_volume = BLOOD_VOLUME_NORMAL
 
 /mob/living/simple_animal/pig/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "свинья",
 		GENITIVE = "свиньи",
 		DATIVE = "свинье",
@@ -564,7 +565,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	footstep_type = FOOTSTEP_MOB_SHOE
 
 /mob/living/simple_animal/turkey/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "индейка",
 		GENITIVE = "индейки",
 		DATIVE = "индейке",
@@ -607,7 +608,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	footstep_type = FOOTSTEP_MOB_CLAW
 
 /mob/living/simple_animal/goose/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "гусь",
 		GENITIVE = "гуся",
 		DATIVE = "гусю",
@@ -630,7 +631,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	maxHealth = 20
 
 /mob/living/simple_animal/goose/gosling/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "гусёнок",
 		GENITIVE = "гусёнка",
 		DATIVE = "гусёнку",
@@ -667,7 +668,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	footstep_type = FOOTSTEP_MOB_CLAW
 
 /mob/living/simple_animal/seal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "белёк",
 		GENITIVE = "белька",
 		DATIVE = "бельку",
@@ -703,7 +704,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	blood_volume = BLOOD_VOLUME_NORMAL
 
 /mob/living/simple_animal/walrus/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "морж",
 		GENITIVE = "моржа",
 		DATIVE = "моржу",
@@ -716,10 +717,15 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	name = "udder"
 	var/feeded = FALSE
 
-/obj/item/udder/New()
-	create_reagents(80)
-	reagents.add_reagent("milk", 20)
+/obj/item/udder/Initialize(mapload)
 	. = ..()
+	create_reagents(80)
+	reagents.add_reagent(/datum/reagent/consumable/drink/milk, 20)
+
+/obj/item/udder/Destroy(force)
+	reagents.my_atom = null
+	QDEL_NULL(reagents)
+	return ..()
 
 /obj/item/udder/proc/generateMilk()
 	var/probability = 5
@@ -727,9 +733,9 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 		probability = 30
 
 	if(prob(probability))
-		reagents.add_reagent("milk", rand(5, 10))
+		reagents.add_reagent(/datum/reagent/consumable/drink/milk, rand(5, 10))
 
-/obj/item/udder/proc/milkAnimal(obj/item/reagent_containers/glass/container, mob/user)
+/obj/item/udder/proc/milkAnimal(obj/item/reagent_containers/cup/container, mob/user)
 	if(!container.reagents)
 		balloon_alert(user, "неподходящая ёмкость!")
 		return FALSE
@@ -748,19 +754,19 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 
 /mob/living/simple_animal/hostile/retaliate/goat/hump
 	name = "humpback goat"
-	desc = "Очень злой и горбатый козёл. Он, кажется, привык к тесному ящику."
+	desc = "Очень злая и горбатая коза. Она, кажется, привыкла к тесному ящику."
 	icon_state = "goat_hump"
 	icon_living = "goat_hump"
 	icon_resting = "goat_hump_rest"
 
 /mob/living/simple_animal/hostile/retaliate/goat/hump/get_ru_names()
-	return list(
-		NOMINATIVE = "горбатый козёл",
-		GENITIVE = "горбатого козла",
-		DATIVE = "горбатому козлу",
-		ACCUSATIVE = "горбатого козла",
-		INSTRUMENTAL = "горбатым козлом",
-		PREPOSITIONAL = "горбатом козле",
+	return alist(
+		NOMINATIVE = "горбатая коза",
+		GENITIVE = "горбатой козы",
+		DATIVE = "горбатой козе",
+		ACCUSATIVE = "горбатую козу",
+		INSTRUMENTAL = "горбатой козой",
+		PREPOSITIONAL = "горбатой козе",
 	)
 
 /mob/living/simple_animal/cock/cool
@@ -772,7 +778,7 @@ GLOBAL_VAR_INIT(chicken_count, 0)
 	icon_dead = "cool_cock_dead"
 
 /mob/living/simple_animal/cock/cool/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "крутой петух",
 		GENITIVE = "крутого петуха",
 		DATIVE = "крутому петуху",

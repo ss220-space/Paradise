@@ -25,7 +25,7 @@
 	var/obj/item/dart_cartridge/cartridge = null //Container of darts.
 	var/max_beakers = 3
 	var/dart_reagent_amount = 15
-	var/containers_type = /obj/item/reagent_containers/glass/beaker
+	var/containers_type = /obj/item/reagent_containers/cup/beaker
 	var/list/starting_chems = null
 
 /obj/item/gun/dartgun/update_icon_state()
@@ -56,7 +56,7 @@
 	if(get_dist(user, src) <= 2)
 		if(length(beakers))
 			. += span_notice("[src] contains:")
-			for(var/obj/item/reagent_containers/glass/beaker/B in beakers)
+			for(var/obj/item/reagent_containers/cup/beaker/B in beakers)
 				if(B.reagents && length(B.reagents.reagent_list))
 					for(var/datum/reagent/R in B.reagents.reagent_list)
 						. += span_notice("[R.volume] units of [R.name]")
@@ -83,9 +83,9 @@
 		update_icon()
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	if(isglassreagentcontainer(I))
+	if(iscup(I))
 		add_fingerprint(user)
-		var/obj/item/reagent_containers/glass/beaker/new_beaker = I
+		var/obj/item/reagent_containers/cup/beaker/new_beaker = I
 		if(!istype(new_beaker, containers_type))
 			to_chat(user, span_warning("The [new_beaker.name] doesn't seem to fit into [src]."))
 			return ATTACK_CHAIN_PROCEED
@@ -102,6 +102,9 @@
 	return ..()
 
 /obj/item/gun/dartgun/can_shoot(mob/user)
+	. = ..()
+	if(!.)
+		return FALSE
 	if(!cartridge)
 		return FALSE
 	return cartridge.darts
@@ -128,7 +131,7 @@
 
 	if(length(mixing))
 		var/mix_amount = dart_reagent_amount/mixing.len
-		for(var/obj/item/reagent_containers/glass/beaker/B in mixing)
+		for(var/obj/item/reagent_containers/cup/beaker/B in mixing)
 			B.reagents.trans_to(dart,mix_amount)
 
 	return dart
@@ -201,7 +204,7 @@
 
 	if(length(beakers))
 		var/i = 1
-		for(var/obj/item/reagent_containers/glass/beaker/B in beakers)
+		for(var/obj/item/reagent_containers/cup/beaker/B in beakers)
 			dat += "Beaker [i] contains: "
 			if(B.reagents && length(B.reagents.reagent_list))
 				for(var/datum/reagent/R in B.reagents.reagent_list)
@@ -238,6 +241,9 @@
 	return 0
 
 /obj/item/gun/dartgun/Topic(href, href_list)
+	if(href_list["gun_modification"])
+		return ..()
+
 	src.add_fingerprint(usr)
 	if(href_list["stop_mix"])
 		var/index = text2num(href_list["stop_mix"])
@@ -254,7 +260,7 @@
 		var/index = text2num(href_list["eject"])
 		if(index <= length(beakers))
 			if(beakers[index])
-				var/obj/item/reagent_containers/glass/beaker/B = beakers[index]
+				var/obj/item/reagent_containers/cup/beaker/B = beakers[index]
 				to_chat(usr, span_notice("You remove [B] from [src]."))
 				mixing -= B
 				beakers -= B
@@ -264,10 +270,10 @@
 	src.updateUsrDialog()
 	return
 
-/obj/item/gun/dartgun/process_fire(atom/target, mob/living/user, message = TRUE, list/modifiers, zone_override, bonus_spread = 0)
+/obj/item/gun/dartgun/process_fire(zone_override, secondary_fire = FALSE)
 	if(cartridge)
 		spawn(0)
-			fire_dart(target,user)
+			fire_dart(target, gun_user)
 	else
 		to_chat(usr, span_warning("[src] is empty."))
 
@@ -276,10 +282,10 @@
 	desc = "A small gas-powered dartgun, fitted for nonhuman hands."
 
 /obj/item/gun/dartgun/vox/medical
-	starting_chems = list("silver_sulfadiazine","styptic_powder","charcoal")
+	starting_chems = list(/datum/reagent/medicine/silver_sulfadiazine,/datum/reagent/medicine/styptic_powder,/datum/reagent/medicine/charcoal)
 
 /obj/item/gun/dartgun/vox/raider
-	starting_chems = list("space_drugs","ether","haloperidol")
+	starting_chems = list(/datum/reagent/space_drugs,/datum/reagent/medicine/ether,/datum/reagent/medicine/haloperidol)
 
 /obj/effect/syringe_gun_dummy //moved this shitty thing here
 	name = ""

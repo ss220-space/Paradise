@@ -76,6 +76,11 @@
 		loader_landmark = src
 	INVOKE_ASYNC(src, PROC_REF(load_room_async))
 
+/obj/effect/landmark/map_loader/hotel_room/Destroy()
+	if(loader_landmark == src)
+		loader_landmark = null
+	return ..()
+
 /obj/effect/landmark/map_loader/hotel_room/proc/load_room_async()
 	if(QDELETED(src))
 		return
@@ -142,8 +147,9 @@
 	var/datum/money_account/account			// Account we're pulling from
 	var/roomtimer							// timer PS handle for updating room
 
-/obj/machinery/door/unpowered/hotel_door/New()
-	..()
+/obj/machinery/door/unpowered/hotel_door/Initialize(mapload)
+	. = ..()
+
 	if(id)
 		name = "Room [id]"
 
@@ -198,8 +204,8 @@
 	color = "#0CF"
 	var/id
 
-/obj/item/card/hotel_card/New(loc, ID)
-	..()
+/obj/item/card/hotel_card/Initialize(mapload, ID)
+	. = ..()
 	if(ID)
 		id = ID
 	if(id)
@@ -244,7 +250,7 @@
 	room_doors.Cut()
 	vacant_rooms.Cut()
 	guests.Cut()
-
+	controller = null
 	return ..()
 
 // to check a person into a room; no financial stuff; returns the keycard
@@ -266,7 +272,7 @@
 	vacant_rooms -= D
 	guests[occupant] = roomid
 
-	var/obj/item/card/hotel_card/C = new(ID = roomid)
+	var/obj/item/card/hotel_card/C = new(null, roomid)
 	D.card = C
 	return C
 

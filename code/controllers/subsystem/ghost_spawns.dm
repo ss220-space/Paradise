@@ -1,11 +1,8 @@
 SUBSYSTEM_DEF(ghost_spawns)
 	name = "Ghost Spawns"
-	flags = SS_BACKGROUND | SS_NO_INIT
+	ss_flags = SS_BACKGROUND | SS_NO_INIT
 	wait = 1 SECONDS
 	runlevels = RUNLEVEL_GAME
-	offline_implications = "Ghosts will no longer be able to respawn as event mobs (Blob, etc..). Shuttle call recommended."
-	cpu_display = SS_CPUDISPLAY_LOW
-	ss_id = "ghost_spawns"
 
 	/// List of polls currently ongoing, to be checked on next fire()
 	var/list/datum/candidate_poll/currently_polling
@@ -91,7 +88,7 @@ SUBSYSTEM_DEF(ghost_spawns)
 
 		A.icon = ui_style2icon(M.client?.prefs.UI_style)
 		A.name = "Поиск кандидатов"
-		A.desc = "[question]\n\n(истекает через [poll_time / 10] секунд[DECL_SEC_MIN(poll_time / 10)])"
+		A.desc = "[question]\n\n(истекает через [poll_time / 10] секунд[DECL_U_Y_0(poll_time / 10)])"
 		A.show_time_left = TRUE
 		A.poll = alert_poll
 		A.update_candidates_number_overlay()

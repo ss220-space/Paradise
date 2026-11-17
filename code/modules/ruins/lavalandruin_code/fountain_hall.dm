@@ -7,7 +7,7 @@
 	can_buckle = TRUE
 
 /obj/structure/sacrificealtar/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "жертвенный алтарь",
 		GENITIVE = "жертвенного алтаря",
 		DATIVE = "жертвенному алтарю",
@@ -17,7 +17,7 @@
 	)
 
 /obj/structure/sacrificealtar/attack_hand(mob/living/user)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 	if(!has_buckled_mobs())
 		return
@@ -40,7 +40,7 @@
 	var/last_process = 0
 
 /obj/structure/healingfountain/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "целебный фонтан",
 		GENITIVE = "целебного фонтана",
 		DATIVE = "целебному фонтану",
@@ -58,7 +58,7 @@
 		return
 	last_process = world.time
 	to_chat(user, span_notice("Вода кажется теплой и успокаивающей, когда вы касаетесь её. Фонтан мгновенно высыхает вскоре после этого."))
-	user.reagents.add_reagent("godblood", 20)
+	user.reagents.add_reagent(/datum/reagent/medicine/omnizine_diluted/godblood, 20)
 	update_icon()
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_icon), UPDATE_ICON_STATE), time_between_uses)
 

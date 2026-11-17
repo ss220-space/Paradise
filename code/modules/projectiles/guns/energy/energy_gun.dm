@@ -26,8 +26,9 @@
 	..()
 	robocharge()
 
-/obj/item/gun/energy/gun/cyborg/emp_act()
-	return
+/obj/item/gun/energy/gun/cyborg/ComponentInitialize()
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 // MARK: Mini energy gun
 /obj/item/gun/energy/gun/mini
@@ -35,6 +36,7 @@
 	desc = "A small, pistol-sized energy gun with a built-in flashlight. It has two settings: disable and kill."
 	icon_state = "mini"
 	w_class = WEIGHT_CLASS_SMALL
+	weapon_weight = WEAPON_LIGHT
 	ammo_x_offset = 2
 	charge_sections = 3
 	attachable_allowed = GUN_MODULE_CLASS_ENERGY_WEAPON
@@ -58,6 +60,7 @@
 	force = 10
 	ammo_type = list(/obj/item/ammo_casing/energy/electrode/hos, /obj/item/ammo_casing/energy/disabler/hos, /obj/item/ammo_casing/energy/laser/hos, /obj/item/ammo_casing/energy/dominator/slaughter)
 	ammo_x_offset = 4
+	weapon_weight = WEAPON_LIGHT
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 	attachable_allowed = GUN_MODULE_CLASS_PISTOL_RAIL | GUN_MODULE_CLASS_PISTOL_UNDER
 	attachable_offset = list(
@@ -76,6 +79,7 @@
 	icon_state = "bsgun"
 	item_state = "gun"
 	force = 7
+	weapon_weight = WEAPON_LIGHT
 	ammo_type = list(/obj/item/ammo_casing/energy/electrode/blueshield, /obj/item/ammo_casing/energy/disabler/blueshield, /obj/item/ammo_casing/energy/laser/blueshield)
 	ammo_x_offset = 1
 	shaded_charge = TRUE
@@ -94,6 +98,7 @@
 	icon_state = "pdw9pistol"
 	item_state = "gun"
 	force = 7
+	weapon_weight = WEAPON_LIGHT
 	ammo_type = list(/obj/item/ammo_casing/energy/electrode/hos, /obj/item/ammo_casing/energy/laser/hos)
 	ammo_x_offset = 1
 	shaded_charge = TRUE
@@ -139,8 +144,8 @@
 	ammo_x_offset = 1
 	ammo_type = list(/obj/item/ammo_casing/energy/electrode, /obj/item/ammo_casing/energy/disabler, /obj/item/ammo_casing/energy/laser)
 	selfcharge = TRUE
-	accuracy = GUN_ACCURACY_RIFLE_LASER
-	attachable_allowed = GUN_MODULE_CLASS_ENERGY_WEAPON
+	accuracy = GUN_ACCURACY_PISTOL_LASER
+	attachable_allowed = GUN_MODULE_CLASS_ENERGY_WEAPON | GUN_MODULE_CLASS_PISTOL_RAIL | GUN_MODULE_CLASS_PISTOL_UNDER
 	attachable_offset = list(
 		ATTACHMENT_SLOT_RAIL = list(ATTACHMENT_OFFSET_X = 0, ATTACHMENT_OFFSET_Y = 9),
 		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 7, ATTACHMENT_OFFSET_Y = -8),
@@ -149,6 +154,42 @@
 /obj/item/gun/energy/gun/nuclear/sibyl/Initialize(mapload)
 	. = ..()
 	install_sibyl()
+
+/obj/item/gun/energy/gun/nuclear/gate
+	name = "ntsl energy gun"
+	desc = "Энергетический карабин, который будто создан для пустоты: \
+			в открытом космосе и внутри врат ловит рассеянное излучение, \
+			сам набирает заряд и позволяет стрелять. Но стоит вернуться на \
+			станцию — что-то в её энергосети глушит контур: выстрел блокируется, \
+			индикатор гаснет, оружие становится бесполезным куском металла."
+	icon_state = "ntsl"
+	item_state = "ntsl"
+	charge_sections = 3
+	ammo_x_offset = 2
+	slot_flags = ITEM_SLOT_BELT | ITEM_SLOT_BACK
+	ammo_type = list(/obj/item/ammo_casing/energy/laser)
+	accuracy = GUN_ACCURACY_RIFLE_LASER
+	attachable_allowed = GUN_MODULE_CLASS_ENERGY_WEAPON | GUN_MODULE_CLASS_RIFLE_RAIL | GUN_MODULE_CLASS_RIFLE_UNDER
+	starting_attachment_types = list(/obj/item/gun_module/gategun)
+	attachable_offset = list(
+		ATTACHMENT_SLOT_RAIL = list(ATTACHMENT_OFFSET_X = 5, ATTACHMENT_OFFSET_Y = 9),
+		ATTACHMENT_SLOT_UNDER = list(ATTACHMENT_OFFSET_X = 8, ATTACHMENT_OFFSET_Y = -5),
+	)
+
+/obj/item/gun/energy/gun/nuclear/gate/get_ru_names()
+	return alist(
+		NOMINATIVE = "энергетический карабин \"Сектор\"",
+		GENITIVE = "энергетического карабина \"Сектор\"",
+		DATIVE = "энергетическому карабину \"Сектор\"",
+		ACCUSATIVE = "энергетический карабин \"Сектор\"",
+		INSTRUMENTAL = "энергетическим карабином \"Сектор\"",
+		PREPOSITIONAL = "энергетическом карабине \"Сектор\""
+	)
+
+/obj/item/gun/energy/gun/nuclear/gate/update_icon_state()
+	. = ..()
+	item_state = "[initial(icon_state)]_[ratio]"
+
 
 // MARK: Laser Gatling gun
 /obj/item/gun/energy/gun/minigun
@@ -160,24 +201,28 @@
 	origin_tech = "combat=7;magnets=6;powerstorage=6"
 	slot_flags = FALSE
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
-	weapon_weight = WEAPON_MEDIUM
 	w_class = WEIGHT_CLASS_GIGANTIC
 	throw_range = 0
 	can_charge = FALSE
 	cell_type = /obj/item/stock_parts/cell/laser/gatling
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/light)
 	selfcharge = TRUE
-	charge_delay = 5
-	recharge_rate = 600
+	recharge_rate = 1000
 	slowdown = 0.4
 	accuracy = new /datum/gun_accuracy/minimal/gatling()
 	recoil = GUN_RECOIL_LOW
 	attachable_allowed = GUN_MODULE_CLASS_NONE
+	fire_delay = 0.4 SECONDS
+	windup_autofire = TRUE
+	windup_autofire_reduction_multiplier = 0.1
+	windup_autofire_cap = 0.25
+	gun_firemode = GUN_FIREMODE_AUTOMATIC
+	gun_firemode_list = list(GUN_FIREMODE_AUTOMATIC)
 	var/force_unwielded = 10
 	var/force_wielded = 20
 
 /obj/item/gun/energy/gun/minigun/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Гатлинг-лазер",
 		GENITIVE = "Гатлинг-лазера",
 		DATIVE = "Гатлинг-лазеру",
@@ -193,19 +238,6 @@
 		force_wielded = src.force_wielded, \
 		require_twohands = TRUE \
 	)
-	AddComponent( \
-		/datum/component/automatic_fire, \
-		0.4 SECONDS, \
-		TRUE, \
-		0.05, \
-		0.25, \
-		1 SECONDS \
-	)
-
-
-/obj/item/gun/energy/gun/minigun/can_be_pulled(atom/movable/user, force, show_message = FALSE)
-	..()
-	balloon_alert(user, "слишком тяжело!")
 
 /obj/item/gun/energy/gun/minigun/update_icon_state()
 	item_state = !cell ? initial(item_state) : "[initial(item_state)][!can_shoot(silent = TRUE) ? "1" : ""]"
@@ -218,9 +250,9 @@
 		return .
 
 	var/obj/item/ammo_casing/energy/shot = ammo_type[select]
-	var/charge_amount = round(cell.charge / (shot.e_cost * burst_size))
+	var/charge_amount = round(cell.charge / (shot.e_cost * burst_amount))
 
-	. += span_notice("Индикатор батареи сообщает: заряда хватит на <b>[charge_amount]</b> [declension_ru(charge_amount, "выстрел", "выстрела", "выстрелов")].")
+	. += span_notice("Индикатор батареи сообщает: заряда хватит на <b>[charge_amount]</b> выстрел[DECL_0_A_OV(charge_amount)].")
 
 /obj/item/gun/energy/gun/minigun/pulse
 	name = "Pulse gatling gun"
@@ -232,7 +264,7 @@
 	cell_type = /obj/item/stock_parts/cell/infinite
 
 /obj/item/gun/energy/gun/minigun/pulse/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Гатлинг-пульсер",
 		GENITIVE = "Гатлинг-пульсера",
 		DATIVE = "Гатлинг-пульсеру",

@@ -11,7 +11,7 @@
 	var/speed_multiplier = 1 //How fast it distills. Defaults to 100% (1.0). Lower is better.
 
 /obj/structure/fermenting_barrel/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "деревянная бочка",
 		GENITIVE = "деревянной бочки",
 		DATIVE = "деревянной бочке",
@@ -25,7 +25,7 @@
 	create_reagents(300) //Bluespace beakers, but without the portability or efficiency in circuits.
 
 /obj/structure/fermenting_barrel/add_debris_element()
-	AddElement(/datum/element/debris, DEBRIS_WOOD, -40, 5)
+	generate_debris_handler(DEBRIS_WOOD, -40, 5)
 
 /obj/structure/fermenting_barrel/examine(mob/user)
 	. = ..()
@@ -46,7 +46,7 @@
 			data["tastes"] = list(G.wine_flavor = 1)
 		else
 			data["tastes"] = list(G.tastes[1] = 1)
-		reagents.add_reagent("fruit_wine", amount, data)
+		reagents.add_reagent(/datum/reagent/consumable/ethanol/fruit_wine, amount, data)
 	qdel(G)
 	playsound(src, 'sound/effects/bubbles.ogg', 50, TRUE)
 

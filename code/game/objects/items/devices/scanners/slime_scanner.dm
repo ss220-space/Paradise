@@ -11,7 +11,7 @@
 
 /obj/item/slime_scanner/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
-	if(user.incapacitated() || user.AmountBlinded())
+	if(user.incapacitated || user.AmountBlinded())
 		return .
 	if(!isslime(target))
 		to_chat(user, span_warning("This device can only scan slimes!"))
@@ -52,4 +52,4 @@
 	if(T.effectmod)
 		msgs += span_notice("Core mutation in progress: [T.effectmod]")
 		msgs += span_notice("Progress in core mutation: [T.applied] / [SLIME_EXTRACT_CROSSING_REQUIRED]")
-	to_chat(user, chat_box_healthscan(msgs.Join("<br>")))
+	to_chat(user, custom_boxed_message("blue_box", msgs.Join("<br>")))

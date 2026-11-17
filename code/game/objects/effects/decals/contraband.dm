@@ -14,7 +14,7 @@
 	var/is_unfurled = FALSE
 
 /obj/item/poster/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "свёрнутый постер",
 		GENITIVE = "свёрнутого постера",
 		DATIVE = "свёрнутому постеру",
@@ -132,7 +132,7 @@
 	var/poster_item_icon_state = "rolled_poster"
 
 /obj/structure/sign/poster/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "постер",
 		GENITIVE = "постера",
 		DATIVE = "постеру",
@@ -154,10 +154,10 @@
 /obj/structure/sign/poster/proc/build_poster_ru_names()
 	if(!original_name)
 		return
-	var/list/base_names = get_ru_names()
+	var/alist/base_names = get_ru_names()
 	if(!base_names)
 		return
-	return list(
+	return alist(
 		NOMINATIVE = "[base_names[NOMINATIVE]] \"[original_name]\"",
 		GENITIVE = "[base_names[GENITIVE]] \"[original_name]\"",
 		DATIVE = "[base_names[DATIVE]] \"[original_name]\"",
@@ -285,7 +285,7 @@
 	desc = "Вы не можете разобрать, что было изображено на постере. Он испорчен."
 
 /obj/structure/sign/poster/ripped/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "порванный постер",
 		GENITIVE = "порванного постера",
 		DATIVE = "порванному постеру",
@@ -306,7 +306,7 @@
 	poster_item_desc = "Этот постер оснащён собственной автоматической клеевой системой для удобного крепления на любую вертикальную поверхность. Его вульгарные темы сделали его контрабандой на объектах \"Нанотрейзен\"."
 
 /obj/structure/sign/poster/contraband/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "контрабандный постер",
 		GENITIVE = "контрабандного постера",
 		DATIVE = "контрабандному постеру",
@@ -340,6 +340,8 @@
 	name = "Похотливый Ксеноморф"
 	desc = "Еретический постер, изображающий главную звезду столь же еретической книги."
 	icon_state = "poster4"
+
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/contraband/lusty_xenomorph, 32, 32)
 
 /obj/structure/sign/poster/contraband/syndicate_recruitment
 	name = "Набор в Синдикат"
@@ -626,6 +628,72 @@
 	desc = "Хлебом единым жив человек."
 	icon_state = "bread"
 
+/obj/structure/sign/poster/contraband/cone
+	name = "Конус"
+	desc = "Реклама джазововой сессии \"человека с дорожным конусом\"."
+	icon_state = "cone"
+
+/obj/structure/sign/poster/contraband/felinid_smokers
+	name = "Курящие фелиниды"
+	desc = "Плакат с фелинидами, отдыхающими на вашей станции"
+	icon_state = "felinid_smokers"
+
+/obj/structure/sign/poster/contraband/kerberos_show
+	name = "Шоу Кербероса"
+	desc = "\"Помни, что всё это, как и твоя жизнь, — неправда.\""
+	icon_state = "kerberos_show"
+
+/obj/structure/sign/poster/contraband/valve
+	name = "Вентиль"
+	desc = "Постер призывающий открыть свои глаза и разум."
+	icon_state = "valve"
+
+/obj/structure/sign/poster/contraband/night_cat_blues
+	name = "Полуночный кот"
+	desc = "Минималистичное изображение растягивающегося кота в сумерках Венеры"
+	icon_state = "night_cat_blues"
+
+/obj/structure/sign/poster/contraband/worm
+	name = "Черви"
+	desc = "Шанс появиться в каждом яблоке и сердце!"
+	icon_state = "worm"
+
+/obj/structure/sign/poster/contraband/syndicate_s
+	name = "Логотип холдинга \"Синдикат\""
+	desc = "Выдержанные красные и багровые оттенки и чёрная, словно из монолита, буква \"S\" в центре, которую узнают все наёмнические организации Приграничья и всего обитаемого космоса. Именно этот холдинг в своё время организовал подрыв одной из кораблей \"Нанотрейзен\" в секторе Эпсилон Эриданы, откуда они поспешно свернулись и перенесли свои операции в соседствующий сектор Эпсилон Лукусты."
+	icon_state = "syndicate"
+
+/obj/structure/sign/poster/contraband/quadra
+	name = "Боец частной военной корпорации \"Квадра\""
+	desc = "Мужчина в чёрно-красной экипировке смотрит сквозь визор своего шлема на вас, прямо с плаката и взгляд его пробирает вас до костей. \"Квадра\" известна своими профессиональными наёмниками, которые постоянно действуют в Приграничных секторах, наводя хаос на объектах ТСФ, \"Нанотрейзен\" и любых других корпораций, рискнувших посягнуть на их пространство. По слухам, командир отряда — Зенит, является одним из курирующих офицеров Стола Директоров холдинга \"Синдикат\", что делает \"Квадру\" одним из самых опасных наёмнических объединений в секторах Приграничья."
+	icon_state = "quadra"
+
+/obj/structure/sign/poster/contraband/syndicate2
+	name = "Агитационный плакат холдинга \"Синдикат\""
+	desc = "Знакомые кроваво-красные тона, чёрная, будто смоль, змея в форме буквы \"S\" красуется по середине. Ниже, мелким шрифтом, вы можете различить частично стёртые слова агитационных лозунгов: \"Корпораты отобрали у вас душу! Забрали ваши права на само существование! Очнитесь! Поднимите голову и сбросьте с себя груз из бесконечной работы и присоединяйтесь к свободным агентам концерна!\""
+	icon_state = "syndicate2"
+
+/obj/structure/sign/poster/contraband/cattraction
+	name = "Фото-плакат \"Центр притяжения\""
+	desc = "Фотография бетонной стены, на которой, судя по всему, кровью, нарисована знакомая вам змея холдинга \"Синдикат\" заключённая в подобие звезды. \"Синдикат — место сбора всемирного зла!\" — кричит фраза под руной. В углу плаката надпись: \"Фотография выполнена в секторе Эпсилон Лукусты\"."
+	icon_state = "cattraction"
+
+/obj/structure/sign/poster/contraband/gorlex_marauder
+	name = "Мародёр Горлекса"
+	desc = "На вас, из багряно-чёрной тьмы, смотрит неизвестный, одетый в печально знакомый скафандр Мародёров Горлекса. Половина его тела освещена таким же красным, как и скафандр, лезвием светового меча. Одна только мысль о том, каких монстров и чудовищ, как в физическом, так и духовном смысле, нанимают кураторы Горлекса заставляет вас слегка поёжиться. Хорошо, что вы на самой спокойной станции в секторе..."
+	icon_state = "gorlex_marauder"
+
+/obj/structure/sign/poster/contraband/poster_donkko
+	name = "Детский плакат от корпорации \"Donk Co.\""
+	desc = "С плаката на вас смотрит маленький человечек, выполненный в стиле давно забытой детской игры, популярной на Земле, в Солнечной Системе. Он одет в такой же мультяшный комплект ВКД мародёров Горлекса, однако, не внушает особо страха, а выглядит даже смешно. Похоже, в концерн \"Синдикат\" вербуют с самого детства."
+	icon_state = "susposter"
+
+/obj/structure/sign/poster/contraband/susposter
+	name = "Новые вкусы от \"Donk Co.\""
+	desc = "Постер с рекламой новых вкусов донк-покетов."
+	icon_state = "poster_donkko"
+
+
 //MARK: Official posters
 /obj/structure/sign/poster/official
 	poster_item_name = "motivational poster"
@@ -633,7 +701,7 @@
 	poster_item_icon_state = "rolled_poster_legit"
 
 /obj/structure/sign/poster/official/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "мотивационный постер",
 		GENITIVE = "мотивационного постера",
 		DATIVE = "мотивационному постеру",
@@ -783,6 +851,8 @@
 	desc = "Просто, но впечатляюще."
 	icon_state = "poster27_legit"
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/official/fruit_bowl, 32, 32)
+
 /obj/structure/sign/poster/official/pda_ad
 	name = "Реклама КПК"
 	desc = "Постер, рекламирующий последнюю модель КПК от поставщиков \"Нанотрейзен\"."
@@ -915,7 +985,7 @@
 
 /obj/structure/sign/poster/official/cargotech
 	name = "Освоил"
-	desc = "Изображение каргонца, который  демонстрирует свои достижения в освоении техники: мулботов, консоли заказов, системы доставки."
+	desc = "Изображение каргонца, который демонстрирует свои достижения в освоении техники: мулботов, консоли заказов, системы доставки."
 	icon_state = "poster_cargo"
 
 /obj/structure/sign/poster/official/cargogorilas
@@ -1040,7 +1110,7 @@
 	poster_item_desc = "Крайне Секретный постер."
 
 /obj/structure/sign/poster/secret/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "секретный постер",
 		GENITIVE = "секретного постера",
 		DATIVE = "секретному постеру",

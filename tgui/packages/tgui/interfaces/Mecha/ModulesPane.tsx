@@ -1,26 +1,20 @@
-import { GasmixParser } from 'tgui/interfaces/common/GasmixParser';
+import { useState } from 'react';
 import {
   Box,
   Button,
-  Collapsible,
   DmIcon,
-  Tabs,
-  Table,
+  Dropdown,
   Icon,
   LabeledList,
-  NoticeBox,
   NumberInput,
   ProgressBar,
   Section,
   Stack,
-  Divider,
-  Dropdown,
-} from '../../components';
-import { formatPower } from '../../format';
-import { toFixed } from 'common/math';
-import { classes } from 'common/react';
-import { useState } from 'react';
-
+  Table,
+  Tabs,
+} from 'tgui-core/components';
+import { formatPower } from 'tgui-core/format';
+import { toFixed } from 'tgui-core/math';
 import { useBackend } from '../../backend';
 import type { MainData, MechModule } from './data';
 import { useHonk } from './honk';
@@ -127,7 +121,7 @@ export const ModulesPane = (_props: unknown) => {
                       </Stack.Item>
                     </Stack>
                   </Button>
-                )
+                ),
               )}
             </Stack.Item>
             <Stack.Item grow pl={1}>
@@ -528,10 +522,12 @@ type Data = {
 };
 type Reagent = {
   name: string;
+  id: string;
   volume: number;
 };
 type KnownReagent = {
   name: string;
+  id: string;
   enabled: boolean;
 };
 const SnowflakeSyringe = (props) => {
@@ -579,7 +575,7 @@ const SnowflakeSyringe = (props) => {
                 act('equip_act', {
                   ref: ref,
                   gear_action: `toggle_reagent`,
-                  reagent: reagent.name,
+                  reagent: reagent.id,
                 })
               }
             />

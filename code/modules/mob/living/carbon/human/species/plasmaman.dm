@@ -1,6 +1,7 @@
 /datum/species/plasmaman
 	name = SPECIES_PLASMAMAN
 	name_plural = "Plasmamen"
+	ru_genitive = "плазмолюда"
 	icobase = 'icons/mob/human_races/r_plasmaman_sb.dmi'
 	deform = 'icons/mob/human_races/r_plasmaman_pb.dmi'  // TODO: Need deform.
 	dangerous_existence = TRUE //So so much
@@ -25,7 +26,7 @@
 
 	taste_sensitivity = TASTE_SENSITIVITY_NO_TASTE //skeletons can't taste anything
 
-	butt_sprite = "plasma"
+	butt_sprite = /datum/reagent/plasma
 
 	breathid = "tox"
 
@@ -53,7 +54,8 @@
 	meat_type = /obj/item/reagent_containers/food/snacks/meat/humanoid/plasmaman
 
 	speciesbox = /obj/item/storage/box/survival/species/plasmaman
-	flesh_color = "#8b3fba"
+	flesh_color = BLOOD_COLOR_PLASMAMAN
+	//blood_color = BLOOD_COLOR_PLASMAMAN
 
 	toxic_food = NONE
 	disliked_food = NONE
@@ -71,14 +73,20 @@
 		"с" = list("сс", "ссс", "сссс"),
 	)
 
+	max_select_skills = list(
+		/datum/skill/general/mod_use = 4,
+		/datum/skill/service/botany = 0,
+		/datum/skill/engineering/atmos = 4,
+		/datum/skill/medical/genetic = 0,
+		/datum/skill/medical/virusology = 0,
+	)
+
 /datum/species/plasmaman/on_species_gain(mob/living/carbon/human/H)
 	. = ..()
-	add_verb(H, /mob/living/carbon/human/proc/emote_rattle)
 	RegisterSignal(H, COMSIG_CARBON_RECEIVE_FRACTURE, PROC_REF(on_fracture))
 
 /datum/species/plasmaman/on_species_loss(mob/living/carbon/human/H)
 	. = ..()
-	remove_verb(H, /mob/living/carbon/human/proc/emote_rattle)
 	UnregisterSignal(H, COMSIG_CARBON_RECEIVE_FRACTURE)
 
 //внёс перевод акцента речи, шипящий звук. Но я не смог осилить и он почему-то по прежнему не работает, похоже не тут настраивается -- ПУПС
@@ -251,21 +259,21 @@
 				P.Extinguish(H)
 	H.update_fire()
 	..()
-	if(H.reagents.get_reagent_amount("pure_plasma") < 5) //increasing chock_reduction by 20
-		H.reagents.add_reagent("pure_plasma", 1)
+	if(H.reagents.get_reagent_amount(/datum/reagent/medicine/pure_plasma) < 5) //increasing chock_reduction by 20
+		H.reagents.add_reagent(/datum/reagent/medicine/pure_plasma, 1)
 
 /datum/species/plasmaman/proc/on_fracture(mob/living/carbon/human/user, datum/fracture_type/fracture)
 	SIGNAL_HANDLER
 	user.reagents.add_reagent(/datum/reagent/plasma_dust, fracture.plasma_dust)
 
 /datum/species/plasmaman/handle_reagents(mob/living/carbon/human/H, datum/reagent/R)
-	switch(R.id)
-		if("plasma")
+	switch(R.type)
+		if(/datum/reagent/plasma)
 			H.heal_overall_damage(0.5, 0.5)
 			H.adjust_alien_plasma(20)
-			H.reagents.remove_reagent(R.id, REAGENTS_METABOLISM)
+			H.reagents.remove_reagent(R.type, REAGENTS_METABOLISM)
 			return FALSE //Handling reagent removal on our own. Prevents plasma from dealing toxin damage to Plasmaman
-		if("plasma_dust")
+		if(/datum/reagent/plasma_dust)
 			H.heal_overall_damage(0.25, 0.25)
 			H.adjust_alien_plasma(20)
 			if(prob(1))
@@ -274,7 +282,7 @@
 				for(var/obj/item/organ/external/bodypart as anything in fractured_organs)
 					if(bodypart.mend_fracture())
 						break
-			H.reagents.remove_reagent(R.id, REAGENTS_METABOLISM)
+			H.reagents.remove_reagent(R.type, REAGENTS_METABOLISM)
 			return FALSE
 	return ..()
 

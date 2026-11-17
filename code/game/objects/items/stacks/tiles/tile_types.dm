@@ -11,6 +11,7 @@
 	throw_range = 20
 	max_amount = 60
 	flags = CONDUCT
+	logistics_count_amount = TRUE
 	var/turf_type = null
 	var/mineralType = null
 
@@ -67,6 +68,11 @@
 	turf_type = /turf/simulated/floor/wood
 	resistance_flags = FLAMMABLE
 	energy_type = /datum/robot_energy_storage/wood
+
+/obj/item/stack/tile/wood/decompile_act(obj/item/matter_decompiler/C, mob/user)
+	C.stored_comms["wood"] += 1
+	qdel(src)
+	return TRUE
 
 /obj/item/stack/tile/wood/dark
 	name = "dark wood floor tiles"
@@ -229,9 +235,14 @@
 	throw_range = 7
 	turf_type = /turf/simulated/floor/plasteel
 	mineralType = "metal"
+	matter_amount = 0.25
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 70)
 	resistance_flags = FIRE_PROOF
 	energy_type = /datum/robot_energy_storage/metal
+
+/obj/item/stack/tile/plasteel/four
+	amount = 4
+
 // LIGHT
 /obj/item/stack/tile/light
 	name = "light tiles"

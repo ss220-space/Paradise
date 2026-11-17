@@ -4,6 +4,9 @@
 /// Within given range, but not counting z-levels
 #define IN_GIVEN_RANGE(source, other, given_range) (get_dist(source, other) <= given_range && (get_step(source, 0)?:z) == (get_step(other, 0)?:z))
 
+/// Checks if potential_weakref is a weakref of thing.
+#define IS_WEAKREF_OF(thing, potential_weakref) (isdatum(thing) && !isnull(potential_weakref) && thing.weak_reference == potential_weakref)
+
 // Atoms
 #define isatom(A) (isloc(A))
 
@@ -15,7 +18,16 @@
 
 #define isimage(thing) (istype(thing, /image))
 
-#define IS_WEAKREF_OF(thing, potential_weakref) (isdatum(thing) && !isnull(potential_weakref) && thing.weak_reference == potential_weakref)
+GLOBAL_VAR_INIT(magic_appearance_detecting_image, new /image) // appearances are awful to detect safely, but this seems to be the best way ~ninjanomnom
+#define isappearance(thing) (!isimage(thing) && !ispath(thing) && istype(GLOB.magic_appearance_detecting_image, thing))
+
+// The filters list has the same ref type id as a filter, but isnt one and also isnt a list, so we have to check if the thing has Cut() instead
+GLOBAL_VAR_INIT(refid_filter, TYPEID(filter(type="angular_blur")))
+#define isfilter(thing) (!hascall(thing, "Cut") && TYPEID(thing) == GLOB.refid_filter)
+
+#define isgenerator(A) (istype(A, /generator))
+
+#define isalist(A) (istype(A, /alist))
 
 // Mobs
 
@@ -32,6 +44,8 @@
 #define iscarbon(A) (istype(A, /mob/living/carbon))
 
 #define ishuman(A) (istype(A, /mob/living/carbon/human))
+
+#define isdummy(A) (istype(A, /mob/living/carbon/human/dummy))
 
 #define isalien(A) (istype(A, /mob/living/carbon/alien))
 
@@ -55,6 +69,8 @@
 
 // Simple animals
 #define is_simple_animal(A) (istype(A, /mob/living/simple_animal))
+
+#define is_lavaland_fauna(A) (istype(A, /mob/living/simple_animal/hostile/asteroid))
 
 #define isshade(A) (istype(A, /mob/living/simple_animal/shade))
 
@@ -117,6 +133,12 @@
 
 #define isspeedloader(A) (istype(A, /obj/item/ammo_box/speedloader))
 
+#define is_energygun(A) (istype(A, /obj/item/gun/energy))
+
+#define is_projectilegun(A) (istype(A, /obj/item/gun/projectile))
+
+#define is_swarmerprojectile(A) (istype(A, /obj/projectile/beam/disabler/swarmer))
+
 #define isbaton(A) (istype(A, /obj/item/melee/baton))
 
 #define is_pen(W) (istype(W, /obj/item/pen))
@@ -140,11 +162,17 @@
 
 #define issyringe(A) (istype(A, /obj/item/reagent_containers/syringe))
 
-#define isglassreagentcontainer(A) (istype(A, /obj/item/reagent_containers/glass))
+#define iscup(A) (istype(A, /obj/item/reagent_containers/cup))
 
 #define is_spectercell(A) (istype(A, /obj/item/weapon_cell/specter))
 
+#define is_energy_gun_cell(A) (istype(A, /obj/item/weapon_cell/energy_gun))
+
 #define is_cash(A) (istype(A, /obj/item/coin) || istype(A, /obj/item/stack/spacecash))
+
+#define isvoxcash(W) (istype(W, /obj/item/stack/vox_cash))
+
+#define is_door(A) (istype(A, /obj/machinery/door))
 
 #define is_airlock(A) (istype(A, /obj/machinery/door/airlock))
 
@@ -166,8 +194,15 @@
 
 #define is_module_input(A) (istype(A, /obj/item/circuit_component/module_input))
 
-
 #define is_mmi(A) (istype(A, /obj/item/mmi))
+
+#define isdisposalunit(A) (istype(A, /obj/machinery/disposal))
+
+#define is_syndi_camera_bug(A) (istype(A, /obj/item/camera_bug/syndicate))
+
+#define is_laser_modification_case(A) (istype(A, /obj/item/laser_modification_case))
+
+#define issmartfridge(A) (istype(A, /obj/machinery/smartfridge))
 
 GLOBAL_LIST_INIT(pointed_types, typecacheof(list(
 	/obj/item/pen,
@@ -210,10 +245,16 @@ GLOBAL_LIST_INIT(glass_sheet_types, typecacheof(list(
 #define iscoret3(O) (istype(O, /obj/item/assembly/signaler/core) && O.tier == 3)
 #define iscell(O) (istype(O, /obj/item/stock_parts/cell)) // Not assembly, but neaely.
 
+#define iscyborgmobilitymodule(O) (istype(O, /obj/item/borg/destroyer/mobility))
+
 //Turfs
 #define issimulatedturf(A) (istype(A, /turf/simulated))
 
 #define isspaceturf(A) (istype(A, /turf/space))
+
+#define isnearstation(A) (istype(A, /area/space/nearstation))
+
+#define iscordon(A) (istype(A, /turf/cordon))
 
 #define isopenspaceturf(A) (istype(A, /turf/simulated/openspace) || istype(A, /turf/space/openspace))
 
@@ -222,6 +263,8 @@ GLOBAL_LIST_INIT(glass_sheet_types, typecacheof(list(
 #define is_space_or_openspace(A) (isopenspaceturf(A) || isspaceturf(A))
 
 #define isfloorturf(A) (istype(A, /turf/simulated/floor))
+
+#define isplasteelfloor(A) (istype(A, /turf/simulated/floor/plasteel))
 
 #define iswallturf(A) (istype(A, /turf/simulated/wall))
 
@@ -265,9 +308,12 @@ GLOBAL_LIST_INIT(glass_sheet_types, typecacheof(list(
 #define ismodcore(A) istype(A, /obj/item/mod/core)
 
 GLOBAL_LIST_INIT(turfs_without_ground, typecacheof(list(
-	/turf/space,
+	/turf/simulated/floor/beach/water,
 	/turf/simulated/floor/chasm,
+	/turf/simulated/floor/lava,
 	/turf/simulated/openspace,
+	/turf/space,
+	/turf/space/openspace,
 )))
 
 #define isgroundlessturf(A) (is_type_in_typecache(A, GLOB.turfs_without_ground))
@@ -282,6 +328,8 @@ GLOBAL_LIST_INIT(turfs_without_ground, typecacheof(list(
 
 #define isgroin(A) (istype(A, /obj/item/organ/external/groin))
 
+#define ishead(A) (istype(A, /obj/item/organ/external/head))
+
 /// in some situations we can't rely on dynamic typing and use if(statement)
 #define istrue(statement) (statement == TRUE)
 
@@ -295,6 +343,9 @@ GLOBAL_LIST_INIT(turfs_without_ground, typecacheof(list(
 #define ismouse(A) (istype(A, /mob/living/simple_animal/mouse))
 #define isbot(A) (istype(A, /mob/living/simple_animal/bot))
 #define isswarmer(A) (istype(A, /mob/living/simple_animal/hostile/swarmer))
+#define is_basicswarmer(A) (istype(A, /mob/living/simple_animal/hostile/swarmer/basic))
+#define is_roverswarmer(A) (istype(A, /mob/living/simple_animal/hostile/swarmer/rover))
+#define is_builderswarmer(A) (istype(A, /mob/living/simple_animal/hostile/swarmer/builder))
 #define isguardian(A) (istype(A, /mob/living/simple_animal/hostile/guardian))
 #define isnymph(A) (istype(A, /mob/living/simple_animal/diona))
 #define ishostile(A) (istype(A, /mob/living/simple_animal/hostile))
@@ -344,6 +395,7 @@ GLOBAL_LIST_INIT(turfs_without_ground, typecacheof(list(
 
 // Locations
 #define is_ventcrawling(A) (istype(A.loc, /obj/machinery/atmospherics))
+#define is_mecha_occupant(A) (istype(A.loc, /obj/mecha))
 
 //Human sub-species
 #define isshadowling(A) (is_species(A, /datum/species/shadow/ling))
@@ -377,6 +429,12 @@ GLOBAL_LIST_INIT(turfs_without_ground, typecacheof(list(
 #define isdrask(A) (is_species(A, /datum/species/drask))
 #define iswryn(A) (is_species(A, /datum/species/wryn))
 #define ismoth(A) (is_species(A, /datum/species/moth))
+
+// Antag
+#define IS_CHANGELING(A) (A?.mind?.has_antag_datum(/datum/antagonist/changeling))
+
+#define is_esword(A) (istype(A, /obj/item/melee/energy/sword))
+#define is_dualsaber(A) (istype(A, /obj/item/twohanded/dualsaber))
 
 #define is_clown_job(job_type) (istype(job_type, /datum/job/service/clown))
 
@@ -412,9 +470,24 @@ GLOBAL_LIST_INIT(turfs_without_ground, typecacheof(list(
 #define iscoreflux(A) (istype(A, /obj/item/assembly/signaler/core/energetic))
 #define iscore(A) (istype(A, /obj/item/assembly/signaler/core))
 
+#define is_job(A) (istype(A, /datum/job))
+#define is_money_account(A) (istype(A, /datum/money_account))
 #define isorgan(A) (istype(A, /obj/item/organ))
 
 #define isaccessory(A) (istype(A, /obj/item/clothing/accessory))
 
 #define is_cargo_shelf(A) (istype(A, /obj/structure/cargo_shelf))
 #define is_crate(A) (istype(A, /obj/structure/closet/crate))
+
+#define is_closet(A) (istype(A, /obj/structure/closet))
+#define is_secure_closet(A) (istype(A, /obj/structure/closet/secure_closet))
+
+#define is_area_nearby_station(checked_area) (istype(checked_area, /area/space) || istype(checked_area, /area/space/nearstation) || istype(checked_area, /area/centcom/asteroid))
+#define is_area_shuttle(checked_area) (istype(checked_area, /area/shuttle))
+
+#define is_reagent_container(O) (istype(O, /obj/item/reagent_containers))
+#define is_reagent_dispenser(O) (istype(O, /obj/structure/reagent_dispensers))
+
+#define is_mining_spear_core(A) (istype(A, /obj/item/mining_spear_core))
+
+#define is_swarmer_object(A) (istype(A, /obj/structure/swarmer) || istype(A, /obj/machinery/porta_turret/swarmer))

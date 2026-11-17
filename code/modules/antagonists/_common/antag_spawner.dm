@@ -205,10 +205,10 @@
 		to_chat(user, span_notice("The demons do not respond to your summon. Perhaps you should try again later."))
 
 /obj/item/antag_spawner/slaughter_demon/spawn_antag(client/C, turf/T, type = "", mob/user)
-	var/obj/effect/dummy/slaughter/holder = new /obj/effect/dummy/slaughter(T)
-	var/mob/living/simple_animal/demon/demon = new demon_type(holder)
+	var/mob/living/simple_animal/demon/demon = new demon_type(T)
+	var/datum/action/cooldown/spell/jaunt/bloodcrawl/jaunt = locate() in demon.mob_spell_list
+	jaunt.enter_jaunt(demon)
 	demon.vialspawned = TRUE
-	demon.holder = holder
 	demon.possess_by_player(C.key)
 	demon.mind.assigned_role = ROLE_DEMON
 	demon.mind.special_role = SPECIAL_ROLE_DEMON
@@ -224,7 +224,7 @@
 	KillDaCrew.completed = TRUE
 	demon.mind.objectives += KillDaCrew
 	var/list/messages = demon.mind.prepare_announce_objectives()
-	to_chat(demon, chat_box_red(messages.Join("<br>")))
+	to_chat(demon, custom_boxed_message("red_box center", messages.Join("<br>")))
 
 /obj/item/antag_spawner/slaughter_demon/laughter
 	name = "vial of tickles"
@@ -306,7 +306,7 @@
 	KillDaCrew.completed = TRUE
 	M.mind.objectives += KillDaCrew
 	var/list/messages = M.mind.prepare_announce_objectives()
-	to_chat(M, chat_box_red(messages.Join("<br>")))
+	to_chat(M, custom_boxed_message("red_box center", messages.Join("<br>")))
 	SEND_SOUND(src, sound('sound/magic/mutate.ogg'))
 
 ///////////Pulse Demon
@@ -378,4 +378,4 @@
 	demon.mind.objectives += kill_crew
 
 	var/list/messages = demon.mind.prepare_announce_objectives()
-	to_chat(demon, chat_box_red(messages.Join("<br>")))
+	to_chat(demon, custom_boxed_message("red_box center", messages.Join("<br>")))

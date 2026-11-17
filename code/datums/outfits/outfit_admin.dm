@@ -143,9 +143,11 @@
 	name = "Syndicate Stirke Team Officer"
 	pda = /obj/item/pinpointer
 
-/datum/outfit/admin/syndicate_strike_team/officer/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
-	.=..()
-	H.back.contents += new /obj/item/disk/nuclear/unrestricted
+/datum/outfit/admin/syndicate_strike_team/officer/post_equip(mob/living/carbon/human/officer, visualsOnly = FALSE)
+	. = ..()
+	if(visualsOnly)
+		return
+	officer.equip_or_collect(new /obj/item/disk/nuclear/unrestricted, ITEM_SLOT_BACKPACK)
 
 /datum/outfit/admin/syndicate_strike_team/full_gear
 	can_be_admin_equipped = TRUE
@@ -204,7 +206,6 @@
 
 /datum/outfit/admin/special_reaction_team
 	name = "Special Reaction Team Member"
-
 	uniform = /obj/item/clothing/under/fluff/jay_turtleneck
 	suit = /obj/item/clothing/suit/storage/blueshield/srt
 	back = /obj/item/storage/backpack/satchel_blueshield/srt
@@ -215,7 +216,7 @@
 	l_ear = /obj/item/radio/headset/ert/alt
 	l_pocket = /obj/item/reagent_containers/hypospray/combat
 	r_pocket = /obj/item/reagent_containers/food/snacks/candy/mre
-	glasses = /obj/item/clothing/glasses/hud/blueshield
+	glasses = /obj/item/clothing/glasses/hud/multimode
 	id = /obj/item/card/id/centcom
 
 	backpack_contents = list(
@@ -223,7 +224,7 @@
 		/obj/item/ammo_box/magazine/sp8 = 2,
 		/obj/item/storage/box/survival/responseteam = 1,
 		/obj/item/gun/energy/gun/blueshield = 1,
-		/obj/item/gun/projectile/automatic/proto = 1,
+		/obj/item/gun/projectile/automatic/smg/saber = 1,
 		/obj/item/ammo_box/magazine/smgm9mm = 4,
 		/obj/item/shield/riot/tele = 1,
 		/obj/item/gun_module/muzzle/suppressor = 1,
@@ -261,40 +262,6 @@
 	if(istype(I))
 		apply_to_card(I, H, get_centcom_access("Special Reaction Team Member"), "Special Reaction Team Member")
 		I.law_level = LAW_LEVEL_RESPONSE_TEAM
-	H.update_hud_set()
-
-/datum/outfit/admin/nt_navy_captain
-	name = "NT Navy Captain"
-
-	uniform = /obj/item/clothing/under/rank/centcom/captain
-	back = /obj/item/storage/backpack/satchel
-	belt = /obj/item/storage/belt/rapier/centcomm
-	gloves = /obj/item/clothing/gloves/color/white
-	shoes = /obj/item/clothing/shoes/centcom
-	head = /obj/item/clothing/head/beret/centcom/captain
-	l_ear = /obj/item/radio/headset/centcom
-	glasses = /obj/item/clothing/glasses/hud/security/sunglasses
-	id = /obj/item/card/id/centcom
-	pda = /obj/item/pda/centcom
-	backpack_contents = list(
-		/obj/item/storage/box/survival/centcomofficer = 1,
-		/obj/item/gun/energy/pulse/pistol = 1,
-		/obj/item/implanter/death_alarm = 1,
-	)
-	implants = list(
-		/obj/item/implant/mindshield/ert,
-		/obj/item/implant/dust,
-	)
-
-/datum/outfit/admin/nt_navy_captain/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
-	. = ..()
-	if(visualsOnly)
-		return
-
-	var/obj/item/card/id/I = H.wear_id
-	if(istype(I))
-		apply_to_card(I, H, get_centcom_access("Nanotrasen Navy Captain"), "Nanotrasen Navy Captain")
-		I.law_level = LAW_LEVEL_CENTCOMM
 	H.update_hud_set()
 
 /datum/outfit/admin/nt_diplomat
@@ -413,7 +380,6 @@
 	. = ..()
 	if(visualsOnly)
 		return
-
 	var/obj/item/radio/R = H.l_ear
 	R.set_frequency(DTH_FREQ)
 	R.requires_tcomms = FALSE
@@ -430,9 +396,12 @@
 	name = "NT Death Commando officer"
 	can_be_admin_equipped = FALSE
 
-/datum/outfit/admin/death_commando/officer/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
-	.=..()
-	H.back.contents += new /obj/item/disk/nuclear/unrestricted
+/datum/outfit/admin/death_commando/officer/post_equip(mob/living/carbon/human/officer, visualsOnly = FALSE)
+	. = ..()
+	if(visualsOnly)
+		return
+
+	officer.equip_or_collect(new /obj/item/disk/nuclear/unrestricted, ITEM_SLOT_BACKPACK)
 
 /datum/outfit/admin/pirate
 	name = "Space Pirate"
@@ -527,7 +496,7 @@
 	backpack_contents = list(
 		/obj/item/storage/box/survival = 1,
 		/obj/item/flashlight = 1,
-		/obj/item/reagent_containers/food/drinks/bottle/bottleofbanana = 1,
+		/obj/item/reagent_containers/cup/glass/bottle/bottleofbanana = 1,
 		/obj/item/grenade/clown_grenade = 1,
 		/obj/item/melee/baton/security/cattleprod = 1,
 		/obj/item/stock_parts/cell/super = 1,
@@ -560,9 +529,9 @@
 	pda = /obj/item/pda/mime
 	backpack_contents = list(
 		/obj/item/storage/box/survival = 1,
-		/obj/item/reagent_containers/food/drinks/bottle/bottleofnothing = 1,
+		/obj/item/reagent_containers/cup/glass/bottle/bottleofnothing = 1,
 		/obj/item/toy/crayon/mime = 1,
-		/obj/item/gun/projectile/automatic/pistol = 1,
+		/obj/item/gun/projectile/automatic/pistol/stechkin = 1,
 		/obj/item/ammo_box/magazine/m10mm = 1,
 		/obj/item/gun_module/muzzle/suppressor = 1,
 		/obj/item/card/emag = 1,
@@ -754,7 +723,7 @@
 	suit = /obj/item/clothing/suit/sovietcoat
 	glasses = /obj/item/clothing/glasses/sunglasses
 	r_pocket = /obj/item/flashlight/seclite
-	belt = /obj/item/gun/projectile/automatic/pistol/APS
+	belt = /obj/item/gun/projectile/automatic/pistol/aps
 
 	backpack_contents = list(
 		/obj/item/lighter = 1,
@@ -794,7 +763,7 @@
 	suit_store = /obj/item/tank/internals/emergency_oxygen/double
 
 	backpack_contents = list(
-		/obj/item/gun/projectile/automatic/pistol/APS = 1,
+		/obj/item/gun/projectile/automatic/pistol/aps = 1,
 		/obj/item/ammo_box/magazine/pistolm9mm = 1,
 		/obj/item/storage/fancy/cigarettes/cigpack_syndicate = 1,
 		/obj/item/lighter/zippo = 1,
@@ -1108,7 +1077,7 @@
 	head = /obj/item/clothing/head/det_hat
 	glasses = /obj/item/clothing/glasses/thermal/monocle
 	l_pocket = /obj/item/ammo_box/speedloader/a357
-	r_hand = /obj/item/gun/projectile/automatic/proto
+	r_hand = /obj/item/gun/projectile/automatic/smg/saber
 
 /datum/outfit/admin/tournament_chef //Steven Seagal FTW
 	name = "Tournament Chef"
@@ -1128,7 +1097,7 @@
 	uniform = /obj/item/clothing/under/rank/janitor
 	back = /obj/item/storage/backpack
 	shoes = /obj/item/clothing/shoes/color/black
-	l_hand = /obj/item/reagent_containers/glass/bucket
+	l_hand = /obj/item/reagent_containers/cup/bucket
 	backpack_contents = list(
 		/obj/item/grenade/chem_grenade/cleaner = 2,
 		/obj/item/stack/tile/plasteel = 7,
@@ -1141,7 +1110,7 @@
 
 	var/obj/item/reagent_containers/R = H.l_hand
 	if(istype(R))
-		R.reagents.add_reagent("water", 70)
+		R.reagents.add_reagent(/datum/reagent/water, 70)
 
 /datum/outfit/admin/survivor
 	name = "Survivor"
@@ -1308,10 +1277,10 @@
 	V.bloodtotal = 9999
 	H.mind.offstation_role = TRUE
 	V.add_subclass(SUBCLASS_ANCIENT, FALSE)
-	H.mind.AddSpell(new /obj/effect/proc_holder/spell/shapeshift/bats)
-	H.mind.AddSpell(new /obj/effect/proc_holder/spell/shapeshift/hellhound)
+	H.mind.AddSpell(new /datum/action/cooldown/spell/shapeshift/bats)
+	H.mind.AddSpell(new /datum/action/cooldown/spell/shapeshift/hellhound)
 	H.force_gene_block(GLOB.jumpblock, TRUE)
-	H.gene_stability = 100
+	H.set_gene_stability(100)
 
 /datum/outfit/admin/wizard
 	name = "Blue Wizard"

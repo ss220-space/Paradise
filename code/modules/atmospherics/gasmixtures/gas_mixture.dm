@@ -67,32 +67,6 @@ What are the archived variables for?
 
 	var/private_temperature = 0 //in Kelvin
 
-	// Archived versions of the private fields.
-	// Only gas_mixture should use these.
-	var/private_oxygen_archived = 0
-	var/private_carbon_dioxide_archived = 0
-	var/private_nitrogen_archived = 0
-	var/private_toxins_archived = 0
-	var/private_sleeping_agent_archived = 0
-	var/private_agent_b_archived = 0
-	var/private_hydrogen_archived = 0
-	var/private_water_vapor_archived = 0
-	var/private_hypernoblium_archived = 0
-	var/private_nitrium_archived = 0
-	var/private_tritium_archived = 0
-	var/private_bz_archived = 0
-	var/private_pluoxium_archived = 0
-	var/private_miasma_archived = 0
-	var/private_freon_archived = 0
-	var/private_healium_archived = 0
-	var/private_proto_nitrate_archived = 0
-	var/private_zauker_archived = 0
-	var/private_halon_archived = 0
-	var/private_helium_archived = 0
-	var/private_antinoblium_archived = 0
-
-	var/private_temperature_archived = 0
-
 	var/private_hotspot_temperature = 0
 	var/private_hotspot_volume = 0
 	var/private_fuel_burnt = 0
@@ -359,11 +333,6 @@ What are the archived variables for?
 /datum/gas_mixture/proc/heat_capacity()
 	return HEAT_CAPACITY_GASES1(private_oxygen, private_carbon_dioxide, private_nitrogen, private_toxins, private_sleeping_agent, private_agent_b, private_hydrogen, private_water_vapor, private_hypernoblium, private_nitrium, private_tritium) + \
 	HEAT_CAPACITY_GASES2(private_bz, private_pluoxium, private_miasma, private_freon, private_healium, private_proto_nitrate, private_zauker, private_halon, private_helium, private_antinoblium, innate_heat_capacity)
-
-/datum/gas_mixture/proc/heat_capacity_archived()
-	return HEAT_CAPACITY_GASES1(private_oxygen_archived, private_carbon_dioxide_archived, private_nitrogen_archived, private_toxins_archived, private_sleeping_agent_archived, private_agent_b_archived, private_hydrogen_archived, private_water_vapor_archived, private_hypernoblium_archived, private_nitrium_archived, private_tritium_archived) + \
-	HEAT_CAPACITY_GASES2(private_bz_archived, private_pluoxium_archived, private_miasma_archived, private_freon_archived, private_healium_archived, private_proto_nitrate_archived, private_zauker_archived, private_halon_archived, private_helium_archived, private_antinoblium_archived, innate_heat_capacity)
-
 /// Calculate moles
 /datum/gas_mixture/proc/total_moles()
 	return private_oxygen + private_carbon_dioxide + private_nitrogen + private_toxins + private_sleeping_agent + private_agent_b + private_hydrogen + private_water_vapor + private_hypernoblium + private_nitrium + private_tritium + private_bz + private_pluoxium + private_miasma + private_freon + private_healium + private_proto_nitrate + private_zauker + private_halon + private_helium + private_antinoblium
@@ -436,6 +405,8 @@ What are the archived variables for?
 
 /datum/gas_mixture/proc/react(atom/dump_location)
 	var/reacting = FALSE //set to TRUE if a notable reaction occured (used by pipe_network)
+	if(private_hypernoblium && private_hypernoblium >= REACTION_OPPRESSION_THRESHOLD && private_temperature > REACTION_OPPRESSION_MIN_TEMP)
+		return reacting
 	// ==================== Agent B Conversion ====================
 	if((private_agent_b > MINIMUM_MOLE_COUNT) && private_temperature > AGENT_B_CONVERSION_MIN_TEMP)
 		if(private_toxins > MINIMUM_HEAT_CAPACITY && private_carbon_dioxide > MINIMUM_HEAT_CAPACITY)
@@ -910,34 +881,7 @@ What are the archived variables for?
 			continue
 
 		current_reaction.react(air_mixture = src, working_power = working_power, electrolyzer_args = electrolyzer_args)
-
-
-/datum/gas_mixture/proc/archive()
-	private_oxygen_archived = private_oxygen
-	private_carbon_dioxide_archived = private_carbon_dioxide
-	private_nitrogen_archived =  private_nitrogen
-	private_toxins_archived = private_toxins
-	private_sleeping_agent_archived = private_sleeping_agent
-	private_agent_b_archived = private_agent_b
-	private_hydrogen_archived = private_hydrogen
-	private_water_vapor_archived = private_water_vapor
-	private_hypernoblium_archived = private_hypernoblium
-	private_nitrium_archived = private_nitrium
-	private_tritium_archived = private_tritium
-	private_bz_archived = private_bz
-	private_pluoxium_archived = private_pluoxium
-	private_miasma_archived = private_miasma
-	private_freon_archived = private_freon
-	private_healium_archived = private_healium
-	private_proto_nitrate_archived = private_proto_nitrate
-	private_zauker_archived = private_zauker
-	private_halon_archived = private_halon
-	private_helium_archived = private_helium
-	private_antinoblium_archived = private_antinoblium
-
-	private_temperature_archived = private_temperature
-
-	return TRUE
+	set_dirty()
 
 /datum/gas_mixture/proc/merge(datum/gas_mixture/giver)
 	if(!giver)
@@ -1099,6 +1043,31 @@ What are the archived variables for?
 
 	return removed
 
+/datum/gas_mixture/proc/clear()
+	private_oxygen = 0
+	private_nitrogen = 0
+	private_carbon_dioxide = 0
+	private_toxins = 0
+	private_sleeping_agent = 0
+	private_agent_b = 0
+	private_hydrogen = 0
+	private_water_vapor = 0
+	private_hypernoblium = 0
+	private_nitrium = 0
+	private_tritium = 0
+	private_bz = 0
+	private_pluoxium = 0
+	private_miasma = 0
+	private_freon = 0
+	private_healium = 0
+	private_proto_nitrate = 0
+	private_zauker = 0
+	private_halon = 0
+	private_helium = 0
+	private_antinoblium = 0
+
+	set_dirty()
+
 /datum/gas_mixture/proc/copy_from(datum/gas_mixture/sample)
 	private_oxygen = sample.private_oxygen
 	private_carbon_dioxide = sample.private_carbon_dioxide
@@ -1181,6 +1150,109 @@ What are the archived variables for?
 	return result
 
 #undef ADD_GAS_IF_EXISTS
+
+/// Add a specific amount of moles to specified gas or add a new gas to the mix
+/// amount is added so make it negative to remove
+/datum/gas_mixture/proc/adjust_gas(gas, amount)
+	amount = QUANTIZE(amount)
+	switch(gas)
+		if(TLV_O2)
+			private_oxygen += amount
+		if(TLV_N2)
+			private_nitrogen += amount
+		if(TLV_PL)
+			private_toxins += amount
+		if(TLV_CO2)
+			private_carbon_dioxide += amount
+		if(TLV_N2O)
+			private_sleeping_agent += amount
+		if(TLV_H2)
+			private_hydrogen += amount
+		if(TLV_H2O)
+			private_water_vapor += amount
+		if(TLV_AGENT_B)
+			private_agent_b += amount
+		if(TLV_TRITIUM)
+			private_tritium += amount
+		if(TLV_BZ)
+			private_bz += amount
+		if(TLV_PLUOXIUM)
+			private_pluoxium += amount
+		if(TLV_MIASMA)
+			private_miasma += amount
+		if(TLV_FREON)
+			private_freon += amount
+		if(TLV_NITRIUM)
+			private_nitrium += amount
+		if(TLV_HEALIUM)
+			private_healium += amount
+		if(TLV_PROTO_NITRATE)
+			private_proto_nitrate += amount
+		if(TLV_ZAUKER)
+			private_zauker += amount
+		if(TLV_HALON)
+			private_halon += amount
+		if(TLV_HELIUM)
+			private_helium += amount
+		if(TLV_ANTINOBLIUM)
+			private_antinoblium += amount
+		if(TLV_HYPERNOBLIUM)
+			private_hypernoblium += amount
+		else
+			CRASH("Unknown gas type: [gas]")
+	set_dirty()
+
+/// Add a specific amount of moles to all the gasses present or add a new gas to the mix
+///gases_moles is an associative list of gas species to their amount to be added
+/datum/gas_mixture/proc/adjust_multiple_gases(list/gases_moles)
+	for(var/gas_tlv, amount in gases_moles)
+		adjust_gas(gas_tlv, amount)
+
+///Removes an amount of a specific gas from the gas_mixture.
+///Returns: gas_mixture with the gas removed
+/datum/gas_mixture/proc/remove_specific(gas, amount)
+	var/datum/gas_mixture/removed = new type
+	removed.private_temperature = private_temperature
+
+	#define REMOVE_GAS_CASE(GAS_FLAG, PRIVATE_VAR) \
+		if(GAS_FLAG) { \
+			amount = QUANTIZE(min(amount, PRIVATE_VAR)); \
+			if(amount <= 0) \
+				return null; \
+			PRIVATE_VAR -= amount; \
+			removed.PRIVATE_VAR = amount; \
+		}
+
+	switch(gas)
+		REMOVE_GAS_CASE(TLV_O2, private_oxygen)
+		REMOVE_GAS_CASE(TLV_N2, private_nitrogen)
+		REMOVE_GAS_CASE(TLV_PL, private_toxins)
+		REMOVE_GAS_CASE(TLV_CO2, private_carbon_dioxide)
+		REMOVE_GAS_CASE(TLV_N2O, private_sleeping_agent)
+		REMOVE_GAS_CASE(TLV_H2, private_hydrogen)
+		REMOVE_GAS_CASE(TLV_H2O, private_water_vapor)
+		REMOVE_GAS_CASE(TLV_AGENT_B, private_agent_b)
+		REMOVE_GAS_CASE(TLV_TRITIUM, private_tritium)
+		REMOVE_GAS_CASE(TLV_BZ, private_bz)
+		REMOVE_GAS_CASE(TLV_PLUOXIUM, private_pluoxium)
+		REMOVE_GAS_CASE(TLV_MIASMA, private_miasma)
+		REMOVE_GAS_CASE(TLV_FREON, private_freon)
+		REMOVE_GAS_CASE(TLV_NITRIUM, private_nitrium)
+		REMOVE_GAS_CASE(TLV_HEALIUM, private_healium)
+		REMOVE_GAS_CASE(TLV_PROTO_NITRATE, private_proto_nitrate)
+		REMOVE_GAS_CASE(TLV_ZAUKER, private_zauker)
+		REMOVE_GAS_CASE(TLV_HALON, private_halon)
+		REMOVE_GAS_CASE(TLV_HELIUM, private_helium)
+		REMOVE_GAS_CASE(TLV_ANTINOBLIUM, private_antinoblium)
+		REMOVE_GAS_CASE(TLV_HYPERNOBLIUM, private_hypernoblium)
+		else
+			CRASH("Unknown gas type: [gas]")
+
+	#undef REMOVE_GAS_CASE
+
+	set_dirty()
+	return removed
+
 
 //Takes the amount of the gas you want to PP as an argument
 //So I don't have to do some hacky switches/defines/magic strings

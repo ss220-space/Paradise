@@ -19,7 +19,7 @@
 	data_hud_type = DATA_HUD_MEDICAL_ADVANCED
 
 	/// Can be set to draw from this for reagents.
-	var/obj/item/reagent_containers/glass/reagent_glass = null
+	var/obj/item/reagent_containers/cup/reagent_glass = null
 	/// Set to "tox", "ointment" or "o2" for the other two firstaid kits.
 	var/skin = null
 	var/mob/living/carbon/patient = null
@@ -42,11 +42,11 @@
 	/// If enabled, the Medibot will not move automatically.
 	var/stationary_mode = FALSE
 	///Setting which reagents to use to treat what by default. By id.
-	var/treatment_brute = "salglu_solution"
-	var/treatment_oxy = "salbutamol"
-	var/treatment_fire = "salglu_solution"
-	var/treatment_tox = "charcoal"
-	var/treatment_virus = "spaceacillin"
+	var/treatment_brute = /datum/reagent/medicine/salglu_solution
+	var/treatment_oxy = /datum/reagent/medicine/salbutamol
+	var/treatment_fire = /datum/reagent/medicine/salglu_solution
+	var/treatment_tox = /datum/reagent/medicine/charcoal
+	var/treatment_virus = /datum/reagent/medicine/spaceacillin
 	/// If on, the bot will attempt to treat viral infections, curing them if possible.
 	var/treat_virus = TRUE
 	/// Self explanatory :)
@@ -56,7 +56,7 @@
 	var/drops_parts = TRUE
 
 /mob/living/simple_animal/bot/medbot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "медбот",
 		GENITIVE = "медбота",
 		DATIVE = "медботу",
@@ -93,12 +93,12 @@
 	name = "Mysterious Medibot"
 	desc = "Загадочный медбот. От него веет тайнами..."
 	skin = "bezerk"
-	treatment_oxy = "perfluorodecalin"
-	treatment_brute = "bicaridine"
-	treatment_fire = "kelotane"
+	treatment_oxy = /datum/reagent/medicine/perfluorodecalin
+	treatment_brute = /datum/reagent/medicine/bicaridine
+	treatment_fire = /datum/reagent/medicine/kelotane
 
 /mob/living/simple_animal/bot/medbot/mysterious/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "загадочный медбот",
 		GENITIVE = "загадочного медбота",
 		DATIVE = "загадочному медботу",
@@ -112,9 +112,9 @@
 	desc = "Вам лучше быть застрахованным!"
 	skin = "bezerk"
 	faction = list("syndicate")
-	treatment_oxy = "perfluorodecalin"
-	treatment_brute = "bicaridine"
-	treatment_fire = "kelotane"
+	treatment_oxy = /datum/reagent/medicine/perfluorodecalin
+	treatment_brute = /datum/reagent/medicine/bicaridine
+	treatment_fire = /datum/reagent/medicine/kelotane
 	syndicate_aligned = TRUE
 	bot_core_type = /obj/machinery/bot_core/medbot/syndicate
 	control_freq = BOT_FREQ + 1000 // make it not show up on lists
@@ -122,7 +122,7 @@
 	radio_config = list(PUB_FREQ_NAME = 1, MED_FREQ_NAME = 1, SYND_FREQ_NAME = 1)
 
 /mob/living/simple_animal/bot/medbot/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "подозрительный медбот",
 		GENITIVE = "подозрительного медбота",
 		DATIVE = "подозрительному медботу",
@@ -164,12 +164,14 @@
 	prev_access = access_card.access
 	qdel(J)
 
-	var/datum/atom_hud/medsensor = GLOB.huds[DATA_HUD_MEDICAL_ADVANCED]
-	medsensor.show_to(src)
-
 	if(new_skin)
 		skin = new_skin
 	update_icon()
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_MEDBOT_MANIA) && is_station_level(z))
+		treatment_brute = /datum/reagent/medicine/bicaridine
+		treatment_fire = /datum/reagent/medicine/kelotane
+		treatment_oxy = /datum/reagent/medicine/perfluorodecalin
+		treatment_tox = /datum/reagent/medicine/pen_acid
 
 /mob/living/simple_animal/bot/medbot/bot_reset()
 	..()
@@ -288,14 +290,14 @@
 		step_to(src, (get_step_away(src, user)))	//if medbot took some damage
 		return .
 
-	if(isglassreagentcontainer(I))
+	if(iscup(I))
 		add_fingerprint(user)
 		if(locked)
 			balloon_alert(user, "техпанель заблокирована!")
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		if(reagent_glass)
 			balloon_alert(user, "слот для ёмкости занят!")
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ..() | ATTACK_CHAIN_NO_AFTERATTACK
 		reagent_glass = I
@@ -416,8 +418,8 @@
 	//If we have and are using a medicine beaker, return any reagent the patient is missing
 	if(use_beaker && reagent_glass?.reagents.total_volume)
 		for(var/datum/reagent/R in reagent_glass.reagents.reagent_list)
-			if(!C.reagents.has_reagent(R.id))
-				return R.id
+			if(!C.reagents.has_reagent(R.type))
+				return R.type
 
 /mob/living/simple_animal/bot/medbot/proc/assess_viruses(mob/living/carbon/C)
 	. = FALSE
@@ -519,7 +521,7 @@
 	var/beaker_injection //If and what kind of beaker reagent needs to be injected
 
 	if(emagged == 2 || hijacked) //Emagged! Time to poison everybody.
-		reagent_id = "pancuronium"
+		reagent_id = /datum/reagent/pancuronium
 	else
 		beaker_injection = assess_beaker_injection(C)
 		reagent_id = select_medication(C, beaker_injection)

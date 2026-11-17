@@ -6,7 +6,7 @@
 	origin_tech = "materials=2;biotech=4;combat=3;syndicate=2"
 	implant_data = /datum/implant_fluff/adrenaline
 	actions_types = null
-	base_cooldown = 120 SECONDS
+	base_cooldown = 6 MINUTES
 
 /obj/item/implant/adrenalin/Initialize(mapload)
 	. = ..()
@@ -14,13 +14,14 @@
 		action = new(src)
 
 /obj/item/implant/adrenalin/Destroy()
-	. = ..()
 	QDEL_NULL(action)
+	return ..()
 
 /obj/item/implant/adrenalin/implant(mob/living/carbon/human/source, mob/user, force)
 	. = ..()
-	if(.)
-		add_item_action(action)
+	if(!.)
+		return
+	add_item_action(action)
 
 /obj/item/implant/adrenalin/create_new_cooldown()
 	var/datum/implant_cooldown/charges/C = new
@@ -59,17 +60,17 @@
 	imp_in.set_resting(FALSE, instant = TRUE)
 	imp_in.get_up(instant = TRUE)
 
-	imp_in.reagents.add_reagent("synaptizine", 5)
-	imp_in.reagents.add_reagent("omnizine", 5)
-	imp_in.reagents.add_reagent("stimulative_agent", 5)
-	imp_in.reagents.add_reagent("adrenaline", 3)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/synaptizine, 5)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/omnizine, 5)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/stimulative_agent, 5)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/adrenaline, 3)
 
 	imp_in.apply_status_effect(/datum/status_effect/adrenaline)
 
 	imp_in.AdjustBlood(-67.2)
 	imp_in.adjust_nutrition(-50)
 
-	return TRUE
+	return ..()
 
 /obj/item/implanter/adrenalin
 	name = "bio-chip implanter (adrenalin)"
@@ -101,12 +102,14 @@
 	imp_in.set_resting(FALSE, instant = TRUE)
 	imp_in.get_up(instant = TRUE)
 
-	imp_in.reagents.add_reagent("synaptizine", 5)
-	imp_in.reagents.add_reagent("omnizine", 5)
-	imp_in.reagents.add_reagent("stimulative_agent", 5)
-	imp_in.reagents.add_reagent("adrenaline", 3)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/synaptizine, 5)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/omnizine, 5)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/stimulative_agent, 5)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/adrenaline, 3)
 
 	imp_in.apply_status_effect(/datum/status_effect/adrenaline/prototype)
+
+	. = ..()
 
 	if(!uses)
 		qdel(src)

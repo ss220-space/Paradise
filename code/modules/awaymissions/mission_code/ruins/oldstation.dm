@@ -218,105 +218,105 @@
 		footstep++
 
 // Chemical bottles
-/obj/item/reagent_containers/glass/bottle/aluminum
+/obj/item/reagent_containers/cup/bottle/aluminum
 	name = "aluminum bottle"
-	list_reagents = list("aluminum" = 30)
+	list_reagents = list(/datum/reagent/aluminum = 30)
 
-/obj/item/reagent_containers/glass/bottle/hydrogen
+/obj/item/reagent_containers/cup/bottle/hydrogen
 	name = "hydrogen bottle"
-	list_reagents = list("hydrogen" = 30)
+	list_reagents = list(/datum/reagent/hydrogen = 30)
 
-/obj/item/reagent_containers/glass/bottle/lithium
+/obj/item/reagent_containers/cup/bottle/lithium
 	name = "lithium bottle"
-	list_reagents = list("lithium" = 30)
+	list_reagents = list(/datum/reagent/lithium = 30)
 
-/obj/item/reagent_containers/glass/bottle/carbon
+/obj/item/reagent_containers/cup/bottle/carbon
 	name = "carbon bottle"
-	list_reagents = list("carbon" = 30)
+	list_reagents = list(/datum/reagent/carbon = 30)
 
-/obj/item/reagent_containers/glass/bottle/nitrogen
+/obj/item/reagent_containers/cup/bottle/nitrogen
 	name = "nitrogen bottle"
-	list_reagents = list("nitrogen" = 30)
+	list_reagents = list(/datum/reagent/nitrogen = 30)
 
-/obj/item/reagent_containers/glass/bottle/oxygen
+/obj/item/reagent_containers/cup/bottle/oxygen
 	name = "oxygen bottle"
-	list_reagents = list("oxygen" = 30)
+	list_reagents = list(/datum/reagent/oxygen = 30)
 
-/obj/item/reagent_containers/glass/bottle/fluorine
+/obj/item/reagent_containers/cup/bottle/fluorine
 	name = "fluorine bottle"
-	list_reagents = list("fluorine" = 30)
+	list_reagents = list(/datum/reagent/fluorine = 30)
 
-/obj/item/reagent_containers/glass/bottle/sodium
+/obj/item/reagent_containers/cup/bottle/sodium
 	name = "sodium bottle"
-	list_reagents = list("sodium" = 30)
+	list_reagents = list(/datum/reagent/sodium = 30)
 
-/obj/item/reagent_containers/glass/bottle/silicon
+/obj/item/reagent_containers/cup/bottle/silicon
 	name = "silicon bottle"
-	list_reagents = list("silicon" = 30)
+	list_reagents = list(/datum/reagent/silicon = 30)
 
-/obj/item/reagent_containers/glass/bottle/phosphorus
+/obj/item/reagent_containers/cup/bottle/phosphorus
 	name = "phosphorus bottle"
-	list_reagents = list("phosphorus" = 30)
+	list_reagents = list(/datum/reagent/phosphorus = 30)
 
-/obj/item/reagent_containers/glass/bottle/sulfur
+/obj/item/reagent_containers/cup/bottle/sulfur
 	name = "sulfur bottle"
-	list_reagents = list("sulfur" = 30)
+	list_reagents = list(/datum/reagent/sulfur = 30)
 
-/obj/item/reagent_containers/glass/bottle/chlorine
+/obj/item/reagent_containers/cup/bottle/chlorine
 	name = "chlorine bottle"
-	list_reagents = list("chlorine" = 30)
+	list_reagents = list(/datum/reagent/chlorine = 30)
 
-/obj/item/reagent_containers/glass/bottle/potassium
+/obj/item/reagent_containers/cup/bottle/potassium
 	name = "potassium bottle"
-	list_reagents = list("potassium" = 30)
+	list_reagents = list(/datum/reagent/potassium = 30)
 
-/obj/item/reagent_containers/glass/bottle/iron
+/obj/item/reagent_containers/cup/bottle/iron
 	name = "iron bottle"
-	list_reagents = list("iron" = 30)
+	list_reagents = list(/datum/reagent/iron = 30)
 
-/obj/item/reagent_containers/glass/bottle/copper
+/obj/item/reagent_containers/cup/bottle/copper
 	name = "copper bottle"
-	list_reagents = list("copper" = 30)
+	list_reagents = list(/datum/reagent/copper = 30)
 
-/obj/item/reagent_containers/glass/bottle/mercury
+/obj/item/reagent_containers/cup/bottle/mercury
 	name = "mercury bottle"
-	list_reagents = list("mercury" = 30)
+	list_reagents = list(/datum/reagent/mercury = 30)
 
-/obj/item/reagent_containers/glass/bottle/radium
+/obj/item/reagent_containers/cup/bottle/radium
 	name = "radium bottle"
-	list_reagents = list("radium" = 30)
+	list_reagents = list(/datum/reagent/radium = 30)
 
-/obj/item/reagent_containers/glass/bottle/water
+/obj/item/reagent_containers/cup/bottle/water
 	name = "water bottle"
-	list_reagents = list("water" = 30)
+	list_reagents = list(/datum/reagent/water = 30)
 
-/obj/item/reagent_containers/glass/bottle/ethanol
+/obj/item/reagent_containers/cup/bottle/ethanol
 	name = "ethanol bottle"
-	list_reagents = list("ethanol" = 30)
+	list_reagents = list(/datum/reagent/consumable/ethanol = 30)
 
-/obj/item/reagent_containers/glass/bottle/sugar
+/obj/item/reagent_containers/cup/bottle/sugar
 	name = "sugar bottle"
-	list_reagents = list("sugar" = 30)
+	list_reagents = list(/datum/reagent/consumable/sugar = 30)
 
-/obj/item/reagent_containers/glass/bottle/sacid
+/obj/item/reagent_containers/cup/bottle/sacid
 	name = "sulphuric acid bottle"
-	list_reagents = list("sacid" = 30)
+	list_reagents = list(/datum/reagent/acid = 30)
 
-/obj/item/reagent_containers/glass/bottle/welding_fuel
+/obj/item/reagent_containers/cup/bottle/welding_fuel
 	name = "welding fuel bottle"
-	list_reagents = list("fuel" = 30)
+	list_reagents = list(/datum/reagent/fuel = 30)
 
-/obj/item/reagent_containers/glass/bottle/silver
+/obj/item/reagent_containers/cup/bottle/silver
 	name = "silver bottle"
-	list_reagents = list("silver" = 30)
+	list_reagents = list(/datum/reagent/silver = 30)
 
-/obj/item/reagent_containers/glass/bottle/iodine
+/obj/item/reagent_containers/cup/bottle/iodine
 	name = "iodine bottle"
-	list_reagents = list("iodine" = 30)
+	list_reagents = list(/datum/reagent/iodine = 30)
 
-/obj/item/reagent_containers/glass/bottle/bromine
+/obj/item/reagent_containers/cup/bottle/bromine
 	name = "bromine bottle"
-	list_reagents = list("bromine" = 30)
+	list_reagents = list(/datum/reagent/bromine = 30)
 
 // areas
 //area/ruin/space/ancientstation
@@ -324,11 +324,11 @@
 /area/ruin/space/ancientstation/hivebot
 	name = "Hivebot Mothership"
 	icon_state = "xenocell1"
-	ambientsounds = MINING_SOUNDS
+	ambience_index = AMBIENCE_MINING
 
 /area/ruin/space/ancientstation/cowasteroid
 	icon_state = "away2"
-	ambientsounds = MINING_SOUNDS
+	ambience_index = AMBIENCE_MINING
 
 //charly
 
@@ -347,7 +347,7 @@
 /area/ruin/space/ancientstation/charlie_engi
 	name = "Charlie Station Engineering"
 	icon_state = "engine"
-	ambientsounds = ENGINEERING_SOUNDS
+	ambience_index = AMBIENCE_ENGI
 
 /area/ruin/space/ancientstation/charlie_comm
 	name = "Charlie Station Command"
@@ -380,37 +380,37 @@
 /area/ruin/space/ancientstation/charlie_sec
 	name = "Charlie Station Security"
 	icon_state = "security"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 /area/ruin/space/ancientstation/charlie_armory
 	name = "Charlie Station Armory"
 	icon_state = "secarmory"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 /area/ruin/space/ancientstation/charlie_warden
 	name = "Charlie Station Warden's Room"
 	icon_state = "brig"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 /area/ruin/space/ancientstation/charlie_prison
 	name = "Charlie Station Prison"
 	icon_state = "sec_prison"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 /area/ruin/space/ancientstation/charlie_punishmentcell
 	name = "Charlie Station Punishment Cell"
 	icon_state = "brigcella"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 /area/ruin/space/ancientstation/charlie_secrest
 	name = "Charlie Station Rest Room"
 	icon_state = "red"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 /area/ruin/space/ancientstation/charlie_secintel
 	name = "Charlie Station Interrogation"
 	icon_state = "holdingcell"
-	ambientsounds = HIGHSEC_SOUNDS
+	ambience_index = AMBIENCE_DANGER
 
 //theta
 
@@ -459,24 +459,24 @@
 /area/ruin/space/ancientstation/beta_medbay
 	name = "Beta Station Medbay"
 	icon_state = "away1"
-	ambientsounds = MEDICAL_SOUNDS
+	ambience_index = AMBIENCE_MEDICAL
 
 /area/ruin/space/ancientstation/beta_medstorage
 	name = "Beta Station Medical Storage"
 	icon_state = "quartstorage"
-	ambientsounds = MEDICAL_SOUNDS
+	ambience_index = AMBIENCE_MEDICAL
 
 /area/ruin/space/ancientstation/beta_surgery
 	name = "Beta Station Surgery"
 	icon_state = "surgery"
-	ambientsounds = MEDICAL_SOUNDS
+	ambience_index = AMBIENCE_MEDICAL
 
 /area/ruin/space/ancientstation/beta_surgery1
 	name = "Beta Station Surgery"
 	icon_state = "surgery1"
-	ambientsounds = MEDICAL_SOUNDS
+	ambience_index = AMBIENCE_MEDICAL
 
 /area/ruin/space/ancientstation/beta_atmos
 	name = "Beta Station Atmospherics"
 	icon_state = "atmos"
-	ambientsounds = ENGINEERING_SOUNDS
+	ambience_index = AMBIENCE_ENGI

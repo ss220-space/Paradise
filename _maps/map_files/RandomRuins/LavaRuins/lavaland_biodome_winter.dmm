@@ -49,7 +49,7 @@
 	dir = 1
 	},
 /obj/structure/table,
-/obj/item/reagent_containers/food/drinks/mug,
+/obj/item/reagent_containers/cup/glass/mug,
 /turf/simulated/floor/plating,
 /area/ruin/powered/snow_biodome)
 "ak" = (
@@ -211,9 +211,7 @@
 /turf/simulated/floor/plating/ice/smooth,
 /area/ruin/powered/snow_biodome)
 "bw" = (
-/obj/machinery/shower{
-	dir = 4
-	},
+/obj/machinery/shower/directional/east,
 /obj/structure/curtain/open/shower,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -356,7 +354,7 @@
 /area/ruin/powered/snow_cabin)
 "xO" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/food/drinks/cups/coffee_cup/small/coffee,
+/obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee,
 /turf/simulated/floor/carpet,
 /area/ruin/powered/snow_cabin)
 "xU" = (
@@ -420,7 +418,7 @@
 	},
 /area/ruin/powered/snow_cabin)
 "Fx" = (
-/obj/structure/toilet,
+/obj/structure/toilet/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -525,7 +523,7 @@
 "OV" = (
 /obj/structure/table/wood,
 /obj/item/newspaper,
-/obj/item/reagent_containers/food/drinks/mug,
+/obj/item/reagent_containers/cup/glass/mug,
 /turf/simulated/floor/carpet,
 /area/ruin/powered/snow_cabin)
 "PD" = (
@@ -622,11 +620,7 @@
 /turf/simulated/floor/wood,
 /area/ruin/powered/snow_cabin)
 "ZZ" = (
-/obj/structure/sink{
-	dir = 8;
-	pixel_x = -12;
-	pixel_y = 2
-	},
+/obj/structure/sink/directional/west,
 /obj/structure/mirror{
 	pixel_x = -26
 	},

@@ -24,7 +24,7 @@
 	var/regrowth_time_high = 16 MINUTES
 
 /obj/structure/flora/ash/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "крупные грибы",
 		GENITIVE = "крупных грибов",
 		DATIVE = "крупным грибам",
@@ -120,7 +120,7 @@
 	regrowth_time_high = 6000
 
 /obj/structure/flora/ash/leaf_shroom/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "лиственные грибы",
 		GENITIVE = "лиственных грибов",
 		DATIVE = "лиственным грибам",
@@ -146,7 +146,7 @@
 	regrowth_time_high = 5400
 
 /obj/structure/flora/ash/cap_shroom/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "высокие грибы",
 		GENITIVE = "высоких грибов",
 		DATIVE = "высоким грибам",
@@ -175,7 +175,7 @@
 	regrowth_time_high = 6000
 
 /obj/structure/flora/ash/stem_shroom/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "скопление грибов",
 		GENITIVE = "скопления грибов",
 		DATIVE = "скоплению грибов",
@@ -201,7 +201,7 @@
 	regrowth_time_high = 7200
 
 /obj/structure/flora/ash/cacti/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "фруктовый кактус",
 		GENITIVE = "фруктового кактуса",
 		DATIVE = "фруктовому кактусу",
@@ -235,7 +235,7 @@
 	regrowth_time_high = 4000
 
 /obj/structure/flora/ash/fireblossom/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "огнецвет",
 		GENITIVE = "огнецвета",
 		DATIVE = "огнецвету",
@@ -262,7 +262,7 @@
 	regrowth_time_high = 6000
 
 /obj/structure/flora/ash/coaltree/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "угледрево",
 		GENITIVE = "угледрева",
 		DATIVE = "угледреву",
@@ -281,7 +281,7 @@
 	wine_power = 0.2
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "грибная стружка",
 		GENITIVE = "грибной стружки",
 		DATIVE = "грибной стружке",
@@ -305,7 +305,7 @@
 	wine_power = 0.4
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "грибной лист",
 		GENITIVE = "грибного листа",
 		DATIVE = "грибному листу",
@@ -322,7 +322,7 @@
 	wine_power = 0.7
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "грибная шляпка",
 		GENITIVE = "грибной шляпки",
 		DATIVE = "грибной шляпке",
@@ -339,7 +339,7 @@
 	wine_power = 0.6
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "грибная ножка",
 		GENITIVE = "грибной ножки",
 		DATIVE = "грибной ножке",
@@ -356,7 +356,7 @@
 	wine_power = 0.5
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/cactus_fruit/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "плод кактуса",
 		GENITIVE = "плода кактуса",
 		DATIVE = "плоду кактуса",
@@ -374,7 +374,7 @@
 	wine_power = 0.4
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/fireblossom/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "цветок огнецвета",
 		GENITIVE = "цветка огнецвета",
 		DATIVE = "цветку огнецвета",
@@ -396,7 +396,7 @@
 	w_class = WEIGHT_CLASS_NORMAL
 
 /obj/item/reagent_containers/food/snacks/grown/ash_flora/coaltree_log/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "бревно угледрева",
 		GENITIVE = "бревна угледрева",
 		DATIVE = "бревну угледрева",
@@ -422,6 +422,8 @@
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
+	return ..()
+
 //SEEDS
 
 /obj/item/seeds/lavaland
@@ -435,7 +437,7 @@
 	potency = 15
 	growthstages = 3
 	rarity = 20
-	reagents_add = list("nutriment" = 0.1)
+	reagents_add = list(/datum/reagent/consumable/nutriment = 0.1)
 	resistance_flags = FIRE_PROOF
 
 /obj/item/seeds/lavaland/cactus
@@ -448,7 +450,7 @@
 	genes = list(/datum/plant_gene/trait/fire_resistance)
 	growing_icon = 'icons/obj/hydroponics/growing_fruits.dmi'
 	growthstages = 2
-	reagents_add = list("vitamin" = 0.04, "nutriment" = 0.04, "vitfro" = 0.08)
+	reagents_add = list(/datum/reagent/consumable/nutriment/vitamin = 0.04, /datum/reagent/consumable/nutriment = 0.04, /datum/reagent/consumable/vitfro = 0.08)
 
 /obj/item/seeds/lavaland/polypore
 	name = "pack of polypore mycelium"
@@ -459,7 +461,7 @@
 	product = /obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings
 	genes = list(/datum/plant_gene/trait/plant_type/fungal_metabolism, /datum/plant_gene/trait/fire_resistance)
 	growing_icon = 'icons/obj/hydroponics/growing_mushrooms.dmi'
-	reagents_add = list("sugar" = 0.06, "ethanol" = 0.04, "stabilizing_agent" = 0.06, "minttoxin" = 0.02)
+	reagents_add = list(/datum/reagent/consumable/sugar = 0.06, /datum/reagent/consumable/ethanol = 0.04, /datum/reagent/stabilizing_agent = 0.06, /datum/reagent/minttoxin = 0.02)
 
 /obj/item/seeds/lavaland/porcini
 	name = "pack of porcini mycelium"
@@ -470,7 +472,7 @@
 	product = /obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf
 	genes = list(/datum/plant_gene/trait/plant_type/fungal_metabolism, /datum/plant_gene/trait/fire_resistance)
 	growing_icon = 'icons/obj/hydroponics/growing_mushrooms.dmi'
-	reagents_add = list("nutriment" = 0.06, "vitfro" = 0.04, "nicotine" = 0.04)
+	reagents_add = list(/datum/reagent/consumable/nutriment = 0.06, /datum/reagent/consumable/vitfro = 0.04, /datum/reagent/nicotine = 0.04)
 
 /obj/item/seeds/lavaland/inocybe
 	name = "pack of inocybe mycelium"
@@ -481,7 +483,7 @@
 	product = /obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap
 	genes = list(/datum/plant_gene/trait/plant_type/fungal_metabolism, /datum/plant_gene/trait/fire_resistance)
 	growing_icon = 'icons/obj/hydroponics/growing_mushrooms.dmi'
-	reagents_add = list("lsd" = 0.04, "entpoly" = 0.08, "psilocybin" = 0.04)
+	reagents_add = list(/datum/reagent/lsd = 0.04, /datum/reagent/consumable/entpoly = 0.08, /datum/reagent/psilocybin = 0.04)
 
 /obj/item/seeds/lavaland/ember
 	name = "pack of embershroom mycelium"
@@ -492,7 +494,7 @@
 	product = /obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem
 	genes = list(/datum/plant_gene/trait/plant_type/fungal_metabolism, /datum/plant_gene/trait/glow, /datum/plant_gene/trait/fire_resistance)
 	growing_icon = 'icons/obj/hydroponics/growing_mushrooms.dmi'
-	reagents_add = list("tinlux" = 0.04, "vitamin" = 0.02, "space_drugs" = 0.02)
+	reagents_add = list(/datum/reagent/consumable/tinlux = 0.04, /datum/reagent/consumable/nutriment/vitamin = 0.02, /datum/reagent/space_drugs = 0.02)
 
 /obj/item/seeds/lavaland/fireblossom
 	name = "pack of fire blossom seeds"
@@ -503,7 +505,7 @@
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	product = /obj/item/reagent_containers/food/snacks/grown/ash_flora/fireblossom
 	genes = list(/datum/plant_gene/trait/fire_resistance, /datum/plant_gene/trait/glow/yellow)
-	reagents_add = list("tinlux" = 0.04, "nutriment" = 0.03, "carbon" = 0.05)
+	reagents_add = list(/datum/reagent/consumable/tinlux = 0.04, /datum/reagent/consumable/nutriment = 0.03, /datum/reagent/carbon = 0.05)
 
 /obj/item/seeds/lavaland/coaltree
 	name = "pack of coaltree seeds"
@@ -514,10 +516,10 @@
 	plantname = "Coaltree"
 	product = /obj/item/reagent_containers/food/snacks/grown/ash_flora/coaltree_log
 	genes = list(/datum/plant_gene/trait/fire_resistance)
-	reagents_add = list("nutriment" = 0.04, "coaltree_extract" = 0.1)
+	reagents_add = list(/datum/reagent/consumable/nutriment = 0.04, /datum/reagent/medicine/coaltree_extract = 0.1)
 
 /obj/item/seeds/lavaland/coaltree/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка семян угледрева",
 		GENITIVE = "пачки семян угледрева",
 		DATIVE = "пачке семян угледрева",
@@ -531,20 +533,20 @@
 //what you can craft with these things
 /datum/crafting_recipe/mushroom_bowl
 	name = "Mushroom Bowl"
-	result = /obj/item/reagent_containers/food/drinks/mushroom_bowl
+	result = /obj/item/reagent_containers/cup/glass/mushroom_bowl
 	reqs = list(/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings = 5)
 	category = CAT_PRIMAL
 	subcategory = CAT_MISC2
 
-/obj/item/reagent_containers/food/drinks/mushroom_bowl
+/obj/item/reagent_containers/cup/glass/mushroom_bowl
 	name = "mushroom bowl"
 	desc = "Мисковая чаша. Не еда, хотя когда-то могла содержать её."
 	icon = 'icons/obj/lavaland/ash_flora.dmi'
 	icon_state = "mushroom_bowl"
 	w_class = WEIGHT_CLASS_SMALL
 
-/obj/item/reagent_containers/food/drinks/mushroom_bowl/get_ru_names()
-	return list(
+/obj/item/reagent_containers/cup/glass/mushroom_bowl/get_ru_names()
+	return alist(
 		NOMINATIVE = "грибная чаша",
 		GENITIVE = "грибной чаши",
 		DATIVE = "грибной чаше",
@@ -553,7 +555,7 @@
 		PREPOSITIONAL = "грибной чаше",
 	)
 
-/obj/item/reagent_containers/food/drinks/mushroom_bowl/attackby(obj/item/I, mob/user, params)
+/obj/item/reagent_containers/cup/glass/mushroom_bowl/attackby(obj/item/I, mob/user, params)
 	if(!istype(I, /obj/item/lavaland_dye))
 		return ..()
 
@@ -594,7 +596,7 @@
 	delete_on_harvest = TRUE
 
 /obj/structure/flora/ash/rock/add_debris_element()
-	AddElement(/datum/element/debris, DEBRIS_ROCK, -20, 10)
+	generate_debris_handler(DEBRIS_ROCK, -20, 10)
 
 /obj/structure/flora/ash/rock/style_2
 	icon_state = "basalt2"

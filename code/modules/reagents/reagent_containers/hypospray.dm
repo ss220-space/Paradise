@@ -11,7 +11,7 @@
 	belt_icon = "hypospray"
 	possible_transfer_amounts = list(1, 2, 3, 4, 5, 10, 15, 20, 25, 30)
 	resistance_flags = ACID_PROOF
-	container_type = OPENCONTAINER
+	container_type = OPENCONTAINER | NO_SPLASH
 	slot_flags = ITEM_SLOT_BELT
 	custom_price = PAYCHECK_LOWER
 	var/ignore_flags = FALSE
@@ -20,7 +20,7 @@
 	var/allow_empty = FALSE
 
 /obj/item/reagent_containers/hypospray/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "гипоспрей",
 		GENITIVE = "гипоспрея",
 		DATIVE = "гипоспрею",
@@ -61,18 +61,18 @@
 	var/trans = reagents.trans_to(target, amount_per_transfer_from_this)
 
 	if(safety_hypo)
-		visible_message(span_warning("[user] вкалыва[PLUR_ET_YUT(user)] [target] <b>[trans]</b> единиц[DECL_SEC_MIN(trans)] вещества \"[primary_reagent_name]\"."))
+		visible_message(span_warning("[user] вкалыва[PLUR_ET_YUT(user)] [target] <b>[trans]</b> единиц[DECL_U_Y_0(trans)] вещества \"[primary_reagent_name]\"."))
 		playsound(loc, 'sound/goonstation/items/hypo.ogg', 80)
 
-	to_chat(user, span_notice("Вы вкалываете <b>[trans]</b> единиц[DECL_SEC_MIN(trans)]. В [declent_ru(PREPOSITIONAL)] осталось ещё <b>[reagents.total_volume]</b> единиц[declension_ru(reagents.total_volume, "а", "ы", "")]."))
+	to_chat(user, span_notice("Вы вкалываете <b>[trans]</b> единиц[DECL_U_Y_0(trans)]. В [declent_ru(PREPOSITIONAL)] осталось ещё <b>[reagents.total_volume]</b> единиц[DECL_A_Y_0(reagents.total_volume)]."))
 	add_attack_logs(user, target, "Injected with [src] containing ([english_list(injected)])", reagents.harmless_helper() ? ATKLOG_ALMOSTALL : null)
 
 /obj/item/reagent_containers/hypospray/on_reagent_change()
 	if(safety_hypo && !emagged)
 		var/found_forbidden_reagent = FALSE
 		for(var/datum/reagent/R in reagents.reagent_list)
-			if(!GLOB.safe_chem_list.Find(R.id))
-				reagents.del_reagent(R.id)
+			if(!GLOB.safe_chem_list.Find(R.type))
+				reagents.del_reagent(R.type)
 				found_forbidden_reagent = TRUE
 		if(found_forbidden_reagent)
 			if(ismob(loc))
@@ -98,7 +98,7 @@
 	var/color_overlay = "colour_hypo"
 
 /obj/item/reagent_containers/hypospray/safety/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "медицинский гипоспрей",
 		GENITIVE = "медицинского гипоспрея",
 		DATIVE = "медицинскому гипоспрею",
@@ -123,10 +123,10 @@
 		var/obj/item/toy/crayon/spraycan/can = I
 		if(can.capped)
 			balloon_alert(user, "баллончик закрыт!")
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		if(can.uses < 2)
 			balloon_alert(user, "недостаточно краски!")
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		balloon_alert(user, "покрашено")
 		playsound(user.loc, 'sound/effects/spray.ogg', 20, TRUE)
 		paint_color = can.colour
@@ -153,7 +153,7 @@
 	color_overlay = "colour_upgradedhypo"
 
 /obj/item/reagent_containers/hypospray/safety/upgraded/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "улучшенный медицинский гипоспрей",
 		GENITIVE = "улучшенного медицинского гипоспрея",
 		DATIVE = "улучшенному медицинскому гипоспрею",
@@ -170,10 +170,10 @@
 
 /obj/item/reagent_containers/hypospray/safety/ert
 	name = "medical hypospray (Omnizine)"
-	list_reagents = list("omnizine" = 30)
+	list_reagents = list(/datum/reagent/medicine/omnizine = 30)
 
 /obj/item/reagent_containers/hypospray/safety/ert/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "медицинский гипоспрей (Омнизин)",
 		GENITIVE = "медицинского гипоспрея (Омнизин)",
 		DATIVE = "медицинскому гипоспрею (Омнизин)",
@@ -185,11 +185,11 @@
 /obj/item/reagent_containers/hypospray/CMO
 	volume = 250
 	possible_transfer_amounts = list(1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50)
-	list_reagents = list("omnizine" = 100)
+	list_reagents = list(/datum/reagent/medicine/omnizine = 100)
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF
 
 /obj/item/reagent_containers/hypospray/CMO/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "гипоспрей Главного Врача",
 		GENITIVE = "гипоспрея Главного Врача",
 		DATIVE = "гипоспрею Главного Врача",
@@ -209,14 +209,14 @@
 	name = "combat stimulant injector"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою."
 	amount_per_transfer_from_this = 15
-	possible_transfer_amounts = null
+	has_variable_transfer_amount = FALSE
 	icon_state = "combat_hypo"
 	volume = 90
 	ignore_flags = 1 // So they can heal their comrades.
-	list_reagents = list("epinephrine" = 30, "weak_omnizine" = 30, "salglu_solution" = 30)
+	list_reagents = list(/datum/reagent/medicine/epinephrine = 30, /datum/reagent/medicine/omnizine_diluted = 30, /datum/reagent/medicine/salglu_solution = 30)
 
 /obj/item/reagent_containers/hypospray/combat/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор",
 		GENITIVE = "боевого инъектора",
 		DATIVE = "боевому инъектору",
@@ -236,10 +236,10 @@
 	name = "Hydrocodon combat stimulant injector"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит гидрокодон."
 	icon_state = "hypocombat-hydro"
-	list_reagents = list("hydrocodone" = 90)
+	list_reagents = list(/datum/reagent/medicine/hydrocodone = 90)
 
 /obj/item/reagent_containers/hypospray/ertm/hydrocodone/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Гидрокодон)",
 		GENITIVE = "боевого инъектора (Гидрокодон)",
 		DATIVE = "боевому инъектору (Гидрокодон)",
@@ -253,10 +253,10 @@
 	name = "Perfluorodecalin combat stimulant injector"
 	icon_state = "hypocombat-perfa"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит Перфтордекалин."
-	list_reagents = list("perfluorodecalin" = 90)
+	list_reagents = list(/datum/reagent/medicine/perfluorodecalin = 90)
 
 /obj/item/reagent_containers/hypospray/ertm/perfluorodecalin/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Перфтодекалин)",
 		GENITIVE = "боевого инъектора (Перфтодекалин)",
 		DATIVE = "боевому инъектору (Перфтодекалин)",
@@ -269,10 +269,10 @@
 	name = "Pentic acid combat stimulant injector"
 	icon_state = "hypocombat-dtpa"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит пентетовую кислоту."
-	list_reagents = list("pen_acid" = 90)
+	list_reagents = list(/datum/reagent/medicine/pen_acid = 90)
 
 /obj/item/reagent_containers/hypospray/ertm/pentic_acid/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Пентетовая кислота)",
 		GENITIVE = "боевого инъектора (Пентетовая кислота)",
 		DATIVE = "боевому инъектору (Пентетовая кислота)",
@@ -285,10 +285,10 @@
 	name = "Epinephrine combat stimulant injector"
 	icon_state = "hypocombat-epi"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит эпинефрин."
-	list_reagents = list("epinephrine" = 90)
+	list_reagents = list(/datum/reagent/medicine/epinephrine = 90)
 
 /obj/item/reagent_containers/hypospray/ertm/epinephrine/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Эпинефрин)",
 		GENITIVE = "боевого инъектора (Эпинефрин)",
 		DATIVE = "боевому инъектору (Эпинефрин)",
@@ -301,10 +301,10 @@
 	name = "Mannitol combat stimulant injector"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит маннитол."
 	icon_state = "hypocombat-mani"
-	list_reagents = list("mannitol" = 90)
+	list_reagents = list(/datum/reagent/medicine/mannitol = 90)
 
 /obj/item/reagent_containers/hypospray/ertm/mannitol/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Маннитол)",
 		GENITIVE = "боевого инъектора (Маннитол)",
 		DATIVE = "боевому инъектору (Маннитол)",
@@ -317,10 +317,10 @@
 	name = "Oculine combat stimulant injector"
 	icon_state = "hypocombat-ocu"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит окулин."
-	list_reagents = list("oculine" = 90)
+	list_reagents = list(/datum/reagent/medicine/oculine = 90)
 
 /obj/item/reagent_containers/hypospray/ertm/oculine/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Окулин)",
 		GENITIVE = "боевого инъектора (Окулин)",
 		DATIVE = "боевому инъектору (Окулин)",
@@ -334,11 +334,11 @@
 	name = "DilOmni-Salglu solution combat stimulant injector"
 	icon_state = "hypocombat-womnisal"
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Содержит разбавленный омнизин и физиологический раствор."
-	list_reagents = list("weak_omnizine" = 45, "salglu_solution" = 45)
+	list_reagents = list(/datum/reagent/medicine/omnizine_diluted = 45, /datum/reagent/medicine/salglu_solution = 45)
 	possible_transfer_amounts = list(10, 20, 30)
 
 /obj/item/reagent_containers/hypospray/ertm/omnisal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Разб. омнизин + Физраствор)",
 		GENITIVE = "боевого инъектора (Разб. омнизин + Физраствор)",
 		DATIVE = "боевому инъектору (Разб. омнизин + Физраствор)",
@@ -350,10 +350,10 @@
 /obj/item/reagent_containers/hypospray/combat/nanites
 	desc = "Модифицированный автоинъектор с воздушной иглой, используемый оперативниками поддержки для быстрого заживления ран в бою. Заполнен дорогостоящими медицинскими нанитами для быстрого заживления."
 	volume = 100
-	list_reagents = list("nanites" = 100)
+	list_reagents = list(/datum/reagent/medicine/adminordrazine/nanites = 100)
 
 /obj/item/reagent_containers/hypospray/combat/nanites/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "боевой инъектор (Боевые наниты)",
 		GENITIVE = "боевого инъектора (Боевые наниты)",
 		DATIVE = "боевому инъектору (Боевые наниты)",
@@ -369,12 +369,12 @@
 	item_state = "autoinjector"
 	belt_icon = "autoinjector"
 	amount_per_transfer_from_this = 10
-	possible_transfer_amounts = null
+	has_variable_transfer_amount = FALSE
 	volume = 10
 	ignore_flags = TRUE //so you can medipen through hardsuits
 	container_type = DRAWABLE
 	flags = null
-	list_reagents = list("epinephrine" = 10)
+	list_reagents = list(/datum/reagent/medicine/epinephrine = 10)
 	custom_price = PAYCHECK_MIN
 	/// Whether we can rename and repaint source
 	var/reskin_allowed = FALSE
@@ -384,7 +384,7 @@
 	var/spent = FALSE
 
 /obj/item/reagent_containers/hypospray/autoinjector/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Эпинефрин)",
 		GENITIVE = "автоинъектора (Эпинефрин)",
 		DATIVE = "автоинъектору (Эпинефрин)",
@@ -433,10 +433,10 @@
 		if(can.capped)
 			balloon_alert(user, )
 			balloon_alert(user, "баллончик закрыт!")
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		if(can.uses <= 0)
 			balloon_alert(user, "недостаточно краски!")
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		var/static/list/injector_icons = list(
 			"Completely Blue" = image('icons/obj/hypo.dmi', "ablueinjector"),
 			"Blue" = image('icons/obj/hypo.dmi', "blueinjector"),
@@ -448,8 +448,8 @@
 			"Gray" = image('icons/obj/hypo.dmi', "stimpen")
 		)
 		var/choice = show_radial_menu(user, user, injector_icons, radius = 48, custom_check = CALLBACK(src, PROC_REF(check_reskin), user))
-		if(!choice || loc != user || can.loc != user || !can.uses || user.incapacitated())
-			return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+		if(!choice || loc != user || can.loc != user || !can.uses || user.incapacitated)
+			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 		balloon_alert(user, "покрашено")
 		playsound(user.loc, 'sound/effects/spray.ogg', 20, TRUE)
 		current_skin = choice
@@ -460,15 +460,11 @@
 	return ..()
 
 /obj/item/reagent_containers/hypospray/autoinjector/proc/check_reskin(mob/living/user)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return FALSE
 	if(loc != user)
 		return FALSE
 	return TRUE
-
-/obj/item/reagent_containers/hypospray/autoinjector/empty()
-	set hidden = TRUE
-	return
 
 /obj/item/reagent_containers/hypospray/autoinjector/attack(mob/living/carbon/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(spent || !(allow_empty || reagents.total_volume))
@@ -497,10 +493,10 @@
 	name = "teporone autoinjector"
 	desc = "Маленький инъектор в форме ручки, содержащий внутри дозу тепорона. Быстрый способ восстановления температуры тела до естественных показателей."
 	icon_state = "lepopen"
-	list_reagents = list("teporone" = 10)
+	list_reagents = list(/datum/reagent/medicine/teporone = 10)
 
 /obj/item/reagent_containers/hypospray/autoinjector/teporone/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Тепорон)",
 		GENITIVE = "автоинъектора (Тепорон)",
 		DATIVE = "автоинъектору (Тепорон)",
@@ -513,10 +509,10 @@
 	name = "traneksam acid autoinjector"
 	desc = "Маленький инъектор в форме ручки, содержащий внутри дозу транексамовой кислота. Экстренный способ остановки кровотечений."
 	icon_state = "orangeinjector"
-	list_reagents = list("traneksam_acid" = 5)
+	list_reagents = list(/datum/reagent/medicine/traneksam_acid = 5)
 
 /obj/item/reagent_containers/hypospray/autoinjector/traneksam/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Транексамовая кислота)",
 		GENITIVE = "автоинъектора (Транексамовая кислота)",
 		DATIVE = "автоинъектору (Транексамовая кислота)",
@@ -531,10 +527,10 @@
 	icon_state = "violetinjector"
 	volume = 15
 	amount_per_transfer_from_this = 15
-	list_reagents = list("neuromatin" = 15)
+	list_reagents = list(/datum/reagent/medicine/neuromatin = 15)
 
 /obj/item/reagent_containers/hypospray/autoinjector/neuromatin/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Нейроматин)",
 		GENITIVE = "автоинъектора (Нейроматин)",
 		DATIVE = "автоинъектору (Нейроматин)",
@@ -549,10 +545,10 @@
 	icon_state = "stimpen"
 	volume = 20
 	amount_per_transfer_from_this = 20
-	list_reagents = list("methamphetamine" = 10, "coffee" = 10)
+	list_reagents = list(/datum/reagent/methamphetamine = 10, /datum/reagent/consumable/drink/coffee = 10)
 
 /obj/item/reagent_containers/hypospray/autoinjector/stimpack/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Стим-пак)",
 		GENITIVE = "автоинъектора (Стим-пак)",
 		DATIVE = "автоинъектору (Стим-пак)",
@@ -567,10 +563,10 @@
 	icon_state = "stimpen"
 	amount_per_transfer_from_this = 50
 	volume = 50
-	list_reagents = list("stimulants" = 50)
+	list_reagents = list(/datum/reagent/medicine/stimulants = 50)
 
 /obj/item/reagent_containers/hypospray/autoinjector/stimulants/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Стимуляторы)",
 		GENITIVE = "автоинъектора (Стимуляторы)",
 		DATIVE = "автоинъектору (Стимуляторы)",
@@ -586,10 +582,10 @@
 	belt_icon = "survival_medipen"
 	volume = 42
 	amount_per_transfer_from_this = 42
-	list_reagents = list("salbutamol" = 10, "teporone" = 15, "epinephrine" = 10, "lavaland_extract" = 2, "weak_omnizine" = 5) //Short burst of healing, followed by minor healing from the saline
+	list_reagents = list(/datum/reagent/medicine/salbutamol = 10, /datum/reagent/medicine/teporone = 15, /datum/reagent/medicine/epinephrine = 10, /datum/reagent/medicine/lavaland_extract = 2, /datum/reagent/medicine/omnizine_diluted = 5) //Short burst of healing, followed by minor healing from the saline
 
 /obj/item/reagent_containers/hypospray/autoinjector/survival/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор выживания",
 		GENITIVE = "автоинъектора выживания",
 		DATIVE = "автоинъектору выживания",
@@ -604,10 +600,10 @@
 	icon_state = "redinjector"
 	volume = 40
 	amount_per_transfer_from_this = 40
-	list_reagents = list("salbutamol" = 10, "adv_lava_extract" = 10, "teporone" = 10, "hydrocodone" = 10)
+	list_reagents = list(/datum/reagent/medicine/salbutamol = 10, /datum/reagent/medicine/adv_lava_extract = 10, /datum/reagent/medicine/teporone = 10, /datum/reagent/medicine/hydrocodone = 10)
 
 /obj/item/reagent_containers/hypospray/autoinjector/survival/luxury/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "улучшенный автоинъектор выживания",
 		GENITIVE = "улучшенного автоинъектора выживания",
 		DATIVE = "улучшенному автоинъектору выживания",
@@ -634,10 +630,10 @@
 	icon_state = "bonepen"
 	amount_per_transfer_from_this = 15
 	volume = 15
-	list_reagents = list("nanocalcium" = 15)
+	list_reagents = list(/datum/reagent/medicine/nanocalcium = 15)
 
 /obj/item/reagent_containers/hypospray/autoinjector/nanocalcium/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "экспериментальный автоинъектор (Нано-Кальций)",
 		GENITIVE = "экспериментального автоинъектора (Нано-Кальций)",
 		DATIVE = "экспериментальному автоинъектору (Нано-Кальций)",
@@ -662,7 +658,7 @@
 	container_type = OPENCONTAINER
 
 /obj/item/reagent_containers/hypospray/autoinjector/selfmade/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "самодельный автоинъектор",
 		GENITIVE = "самодельного автоинъектора",
 		DATIVE = "самодельному автоинъектору",
@@ -682,10 +678,10 @@
 	icon_state = "ablueinjector"
 	amount_per_transfer_from_this = 20
 	volume = 20
-	list_reagents = list("salbutamol" = 20)
+	list_reagents = list(/datum/reagent/medicine/salbutamol = 20)
 
 /obj/item/reagent_containers/hypospray/autoinjector/salbutamol/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Сальбутамол)",
 		GENITIVE = "автоинъектора (Сальбутамол)",
 		DATIVE = "автоинъектору (Сальбутамол)",
@@ -698,10 +694,10 @@
 	name = "Radium autoinjector"
 	desc = "Маленький инъектор в форме ручки, содержащий внутри дозу радия для экстренной первой помощи нуклеациям."
 	icon_state = "ablueinjector"
-	list_reagents = list("radium" = 10)
+	list_reagents = list(/datum/reagent/radium = 10)
 
 /obj/item/reagent_containers/hypospray/autoinjector/radium/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Радий)",
 		GENITIVE = "автоинъектора (Радий)",
 		DATIVE = "автоинъектору (Радий)",
@@ -716,10 +712,10 @@
 	icon_state = "greeninjector"
 	amount_per_transfer_from_this = 20
 	volume = 20
-	list_reagents = list("charcoal" = 20)
+	list_reagents = list(/datum/reagent/medicine/charcoal = 20)
 
 /obj/item/reagent_containers/hypospray/autoinjector/charcoal/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Активированный уголь)",
 		GENITIVE = "автоинъектора (Активированный уголь)",
 		DATIVE = "автоинъектору (Активированный уголь)",
@@ -734,14 +730,83 @@
 	icon_state = "redinjector"
 	amount_per_transfer_from_this = 15
 	volume = 15
-	list_reagents = list("sanguinius" = 15)
+	list_reagents = list(/datum/reagent/medicine/sanguinius = 15)
 
 /obj/item/reagent_containers/hypospray/autoinjector/sanguinius/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "автоинъектор (Сангвиний)",
 		GENITIVE = "автоинъектора (Сангвиний)",
 		DATIVE = "автоинъектору (Сангвиний)",
 		ACCUSATIVE = "автоинъектор (Сангвиний)",
 		INSTRUMENTAL = "автоинъектором (Сангвиний)",
 		PREPOSITIONAL = "автоинъекторе (Сангвиний)",
+	)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure
+	name = "Anti-Plague Sequence Alpha autoinjector"
+	desc = "Небольшой автоинъектор, содержащий 15 единиц противовирусной сыворотки Альфа. Предотвращает заражение, лечит заражение 1-го уровня."
+	icon_state = "zombiepen"
+	amount_per_transfer_from_this = 15
+	volume = 15
+	container_type = NONE // No sucking out the reagent
+	list_reagents = list(/datum/reagent/zombie_cure = 15)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/get_ru_names()
+	return alist(
+		NOMINATIVE = "автоинъектор (Противовирусная сыворотка Альфа)",
+		GENITIVE = "автоинъектора (Противовирусная сыворотка Альфа)",
+		DATIVE = "автоинъектору (Противовирусная сыворотка Альфа)",
+		ACCUSATIVE = "автоинъектор (Противовирусная сыворотка Альфа)",
+		INSTRUMENTAL = "автоинъектором (Противовирусная сыворотка Альфа)",
+		PREPOSITIONAL = "автоинъекторе (Противовирусная сыворотка Альфа)",
+	)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+	. = ..()
+	if(proximity_flag)
+		playsound(loc, 'sound/weapons/smg_empty_alarm.ogg', 20, TRUE) //Sucker for sounds, also gets zombies attention.
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/zombiecure2
+	name = "Anti-Plague Sequence Beta autoinjector"
+	desc = "Небольшой автоинъектор, содержащий 15 единиц противовирусной сыворотки Бета. Ослабляет зомби, лечит слабые заражения."
+	list_reagents = list(/datum/reagent/zombie_cure/second = 15)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/zombiecure2/get_ru_names()
+	return alist(
+		NOMINATIVE = "автоинъектор (Противовирусная сыворотка Бета)",
+		GENITIVE = "автоинъектора (Противовирусная сыворотка Бета)",
+		DATIVE = "автоинъектору (Противовирусная сыворотка Бета)",
+		ACCUSATIVE = "автоинъектор (Противовирусная сыворотка Бета)",
+		INSTRUMENTAL = "автоинъектором (Противовирусная сыворотка Бета)",
+		PREPOSITIONAL = "автоинъекторе (Противовирусная сыворотка Бета)",
+	)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/zombiecure3
+	name = "Anti-Plague Sequence Gamma autoinjector"
+	desc = "Небольшой автоинъектор, содержащий 15 единиц противовирусной сыворотки Гамма. Снижает исцеление зомби. Лечит заражение 5-й стадии и замедляет заражение 6-й стадии."
+	list_reagents = list(/datum/reagent/zombie_cure/third = 15)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/zombiecure3/get_ru_names()
+	return alist(
+		NOMINATIVE = "автоинъектор (Противовирусная сыворотка Гамма)",
+		GENITIVE = "автоинъектора (Противовирусная сыворотка Гамма)",
+		DATIVE = "автоинъектору (Противовирусная сыворотка Гамма)",
+		ACCUSATIVE = "автоинъектор (Противовирусная сыворотка Гамма)",
+		INSTRUMENTAL = "автоинъектором (Противовирусная сыворотка Гамма)",
+		PREPOSITIONAL = "автоинъекторе (Противовирусная сыворотка Гамма)",
+	)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/zombiecure4
+	name = "Anti-Plague Sequence Omega autoinjector"
+	desc = "Небольшой автоинъектор, содержащий 15 единиц противовирусной сыворотки Омега. Лечит все случаи некротизирующей чумы. Также исцеляет мёртвые конечности."
+	list_reagents = list(/datum/reagent/zombie_cure/fourth = 15)
+
+/obj/item/reagent_containers/hypospray/autoinjector/zombiecure/zombiecure4/get_ru_names()
+	return alist(
+		NOMINATIVE = "автоинъектор (Противовирусная сыворотка Омега)",
+		GENITIVE = "автоинъектора (Противовирусная сыворотка Омега)",
+		DATIVE = "автоинъектору (Противовирусная сыворотка Омега)",
+		ACCUSATIVE = "автоинъектор (Противовирусная сыворотка Омега)",
+		INSTRUMENTAL = "автоинъектором (Противовирусная сыворотка Омега)",
+		PREPOSITIONAL = "автоинъекторе (Противовирусная сыворотка Омега)",
 	)

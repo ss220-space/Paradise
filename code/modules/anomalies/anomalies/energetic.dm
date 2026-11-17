@@ -37,7 +37,7 @@
 		eballs.Add(new type(loc, src))
 
 /obj/effect/anomaly/energetic/Destroy()
-	QDEL_LAZYLIST(eballs)
+	QDEL_LIST(eballs)
 	return ..()
 
 /obj/effect/anomaly/energetic/collapse()
@@ -145,7 +145,7 @@
 	collapse_shock_damage = 10
 
 /obj/effect/anomaly/energetic/tier1/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "малая энергетическая аномалия", \
 		GENITIVE = "малой энергетической аномалии", \
 		DATIVE = "малой энергетической аномалии", \
@@ -178,7 +178,7 @@
 	eballs_types = list(/obj/effect/energy_ball = 1)
 
 /obj/effect/anomaly/energetic/tier2/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "энергетическая аномалия", \
 		GENITIVE = "энергетической аномалии", \
 		DATIVE = "энергетической аномалии", \
@@ -210,7 +210,7 @@
 	eballs_types = list(/obj/effect/energy_ball = 3, /obj/effect/energy_ball/big = 1)
 
 /obj/effect/anomaly/energetic/tier3/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "большая энергетическая аномалия", \
 		GENITIVE = "большой энергетической аномалии", \
 		DATIVE = "большой энергетической аномалии", \
@@ -219,8 +219,9 @@
 		PREPOSITIONAL = "большой энергетической аномалии",
 	)
 
-/obj/effect/anomaly/energetic/tier3/New()
+/obj/effect/anomaly/energetic/tier3/Initialize(mapload, spawn_strength, spawn_stability)
 	. = ..()
+
 	for(var/mob/mob as anything in GLOB.player_list)
 		if(mob.stat)
 			continue
@@ -233,12 +234,12 @@
 
 /obj/effect/energy_ball
 	name = "энергетический шар"
-	desc = "Миниатюрная, отностилельно стабильная шаровая молния. Обычно появляется вместе с энергетическими аномалиями."
+	desc = "Миниатюрная, относительно стабильная шаровая молния. Обычно появляется вместе с энергетическими аномалиями."
 	icon = 'icons/effects/anomalies.dmi'
 	icon_state = "energetic1"
 	gender = MALE
 	alpha = 0
-	light = 5
+	light_power = 5
 	/// Anomaly that src conected with.
 	var/obj/effect/anomaly/energetic/owner
 	/// The proportion of the size relative to the default size.
@@ -247,7 +248,7 @@
 	var/spawn_type = /obj/effect/anomaly/energetic/tier1
 
 /obj/effect/energy_ball/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "энергетический шар", \
 		GENITIVE = "энергетического шара", \
 		DATIVE = "энергетическому шару", \
@@ -256,7 +257,7 @@
 		PREPOSITIONAL = "энергетическом шаре",
 	)
 
-/obj/effect/energy_ball/New(loc, owner)
+/obj/effect/energy_ball/Initialize(mapload, owner)
 	. = ..()
 	src.owner = owner
 
@@ -270,7 +271,8 @@
 
 /obj/effect/energy_ball/Destroy()
 	STOP_PROCESSING(SSobj, src)
-	. = ..()
+	owner = null
+	return ..()
 
 /obj/effect/energy_ball/process()
 	if(QDELETED(owner) || owner.loc == null)
@@ -351,7 +353,7 @@
 	eball_dist = 5
 
 /obj/effect/anomaly/energetic/tier4/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "колоссальная энергетическая аномалия", \
 		GENITIVE = "колоссальной энергетической аномалии", \
 		DATIVE = "колоссальной энергетической аномалии", \
@@ -360,9 +362,13 @@
 		PREPOSITIONAL = "колоссальной энергетической аномалии",
 	)
 
-/obj/effect/anomaly/energetic/tier4/New()
+/obj/effect/anomaly/energetic/tier4/Initialize(mapload, spawn_strength, spawn_stability)
 	. = ..()
-	for(var/mob/living/mob as anything in GLOB.player_list)
+	var/turf/cur_turf = get_turf(src)
+	for(var/mob/living/mob as anything in GLOB.mob_living_list)
+		if(mob.z != cur_turf.z)
+			continue
+
 		mob.electrocute_act(rand(5, 15), src)
 		if(mob.stat)
 			continue

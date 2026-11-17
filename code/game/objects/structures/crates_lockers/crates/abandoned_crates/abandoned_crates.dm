@@ -106,7 +106,7 @@
 		)
 
 /obj/structure/closet/crate/secure/loot/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "заброшенный ящик",
 		GENITIVE = "заброшенного ящика",
 		DATIVE = "заброшенному ящику",
@@ -140,7 +140,7 @@
 	if(!user.can_perform_action(src))
 		return
 
-	var/input = tgui_input_text(user, title = "Дека-кодовый замок", message = "Введите [code_length] цифр[DECL_SEC_MIN(code_length)]. Все цифры должны быть уникальными.", max_length = code_length)
+	var/input = tgui_input_text(user, title = "Дека-кодовый замок", message = "Введите [code_length] цифр[DECL_U_Y_0(code_length)]. Все цифры должны быть уникальными.", max_length = code_length)
 
 	if(input == code)
 		if(!spawned_loot)
@@ -252,7 +252,7 @@
 			emag_act(user)
 			return ATTACK_CHAIN_BLOCKED_ALL
 		add_fingerprint(user)
-		return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+		return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 	return ..()
 
 /obj/structure/closet/crate/secure/loot/emag_act(mob/user)

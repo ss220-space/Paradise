@@ -150,6 +150,7 @@
 		memorize_carbon(fucking_target, user, 3, FALSE)
 
 /obj/item/memorizer/emp_act(severity)
+	. = ..()
 	if(!try_use_flash())
 		return FALSE
 	for(var/mob/living/carbon/fucking_target in viewers(3, get_turf(src)))
@@ -186,7 +187,7 @@
 					fucking_target.mind.objectives += custom_objective
 					fucking_target.mind.lost_memory = TRUE
 					var/list/messages = fucking_target.mind.prepare_announce_objectives()
-					to_chat(fucking_target, chat_box_red(messages.Join("<br>")))
+					to_chat(fucking_target, custom_boxed_message("red_box center", messages.Join("<br>")))
 				last_used = world.time
 				if(fucking_target.weakeyes)
 					fucking_target.Stun(4 SECONDS)

@@ -91,11 +91,11 @@
 		/obj/item/toy/katana = 10,
 		/obj/item/stack/sheet/mineral/abductor/fifty = 20,
 		/obj/item/sord = 20,
-		/obj/item/toy/syndicateballoon = 15,
+		/obj/item/toy/balloon/syndicate = 15,
 		/obj/item/lighter/zippo/gonzofist = 5,
 		/obj/item/lighter/zippo/engraved = 5,
 		/obj/item/lighter/zippo/nt_rep = 5,
-		/obj/item/gun/projectile/automatic/c20r/toy = 1,
+		/obj/item/gun/projectile/automatic/smg/c20r/toy = 1,
 		/obj/item/gun/projectile/automatic/l6_saw/toy = 1,
 		/obj/item/gun/projectile/automatic/toy/pistol = 2,
 		/obj/item/gun/projectile/automatic/toy/pistol/enforcer/riot = 1,
@@ -108,7 +108,6 @@
 		/obj/item/clothing/head/kitty = 5,
 		/obj/item/coin/antagtoken = 5,
 		/obj/item/toy/prizeball/figure = 15,
-		/obj/item/toy/prizeball/therapy = 10,
 		/obj/item/bedsheet/patriot = 2,
 		/obj/item/bedsheet/rainbow = 2,
 		/obj/item/bedsheet/captain = 2,
@@ -128,7 +127,7 @@
 		/obj/item/guardiancreator/biological = 5,
 		/obj/item/organ/internal/vocal_cords/adamantine = 15,
 		/obj/item/storage/pill_bottle/random_meds/labelled = 25,
-		/obj/item/reagent_containers/glass/bottle/reagent/omnizine = 15,
+		/obj/item/reagent_containers/cup/bottle/reagent/omnizine = 15,
 		/obj/item/dnainjector/telemut = 5,
 		/obj/item/dnainjector/midgit = 5,
 		/obj/item/dnainjector/morph = 5,
@@ -245,7 +244,7 @@
 	var/safe_levels = 10
 
 /obj/machinery/power/bluespace_tap/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "блюспейс сборщик",
 		GENITIVE = "блюспейс сборщика",
 		DATIVE = "блюспейс сборщику",
@@ -275,6 +274,9 @@
 		component_parts += new /obj/item/stack/ore/bluespace_crystal(null)
 	if(!powernet)
 		connect_to_network()
+
+/obj/machinery/power/port_gen/should_have_node()
+	return TRUE
 
 /obj/machinery/power/bluespace_tap/Destroy()
 	QDEL_LIST(fillers)

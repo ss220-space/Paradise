@@ -16,7 +16,7 @@
 	var/obj/item/card/id/inserted_id = null
 
 /obj/machinery/bodyscanner/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "медицинский сканер",
 		GENITIVE = "медицинского сканера",
 		DATIVE = "медицинскому сканеру",
@@ -123,29 +123,29 @@
 
 /obj/machinery/bodyscanner/mouse_drop_receive(mob/living/carbon/human/H, mob/user, params)
 	if(!istype(H))
-		return FALSE //not human
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		return FALSE //user shouldn't be doing things
+		return //not human
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		return //user shouldn't be doing things
 	if(H.anchored)
-		return FALSE //mob is anchored???
+		return //mob is anchored???
 	if(get_dist(user, src) > 1 || get_dist(user, H) > 1)
-		return FALSE //doesn't use adjacent() to allow for non-cardinal (fuck my life)
+		return //doesn't use adjacent() to allow for non-cardinal (fuck my life)
 	if(!ishuman(user) && !isrobot(user))
-		return FALSE //not a borg or human
+		return //not a borg or human
 	if(panel_open)
 		balloon_alert(user, "техпанель открыта!")
-		return TRUE //panel open
+		return //panel open
 	if(occupant)
 		balloon_alert(user, "внутри кто-то есть!")
-		return TRUE //occupied
+		return //occupied
 	if(H.buckled)
-		return FALSE
+		return
 	if(H.abiotic())
 		balloon_alert(user, "руки субъекта заняты!")
-		return TRUE
+		return
 	if(H.has_buckled_mobs()) //mob attached to us
 		to_chat(user, span_warning("Вы не поместитесь в [declent_ru(ACCUSATIVE)], пока на вас сидит слайм!"))
-		return TRUE
+		return
 
 	if(H == user)
 		visible_message("[user] начина[PLUR_ET_YUT(user)] залезать в [declent_ru(ACCUSATIVE)].")
@@ -161,7 +161,6 @@
 	to_chat(H, span_boldnotice("Крышка [declent_ru(GENITIVE)] закрывается и окружающие звуки сразу становятся тише. Вы видите вокруг множество датчиков и слышите тихое гудение внутренних систем аппарата."))
 	add_fingerprint(user)
 	SStgui.update_uis(src)
-	return TRUE
 
 /obj/machinery/bodyscanner/attack_ai(user)
 	return attack_hand(user)
@@ -197,16 +196,13 @@
 	. = ..()
 
 /obj/machinery/bodyscanner/relaymove(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE //maybe they should be able to get out with cuffs, but whatever
 	go_out()
 
-/obj/machinery/bodyscanner/verb/eject()
-	set src in oview(1)
-	set category = VERB_CATEGORY_OBJECT
-	set name = "Извлечь пациента"
+GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь пациента", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 	go_out()
 	add_fingerprint(usr)
@@ -321,7 +317,7 @@
 		var/extOrganData[0]
 		for(var/obj/item/organ/external/E as anything in occupant.bodyparts)
 			var/organData[0]
-			organData["name"] = E.declent_ru(NOMINATIVE)
+			organData["name"] = E.declent_ru_base(NOMINATIVE)
 			organData["open"] = E.open
 			organData["germ_level"] = E.germ_level
 			organData["bruteLoss"] = E.brute_dam
@@ -386,6 +382,7 @@
 		occupantData["blind"] = HAS_TRAIT(occupant, TRAIT_BLIND)
 		occupantData["colourblind"] = HAS_TRAIT(occupant, TRAIT_COLORBLIND)
 		occupantData["nearsighted"] = HAS_TRAIT(occupant, TRAIT_NEARSIGHTED)
+		occupantData["hasIrradiated"] = HAS_TRAIT(occupant, TRAIT_IRRADIATED)
 
 	data["occupant"] = occupantData
 	return data
@@ -489,17 +486,17 @@
 		dat += "[extra_font]\tУровень крови: [blood_percent] ([occupant.blood_volume] u)</font><br>"
 
 		if(occupant.reagents)
-			dat += "Эпинефрин: [occupant.reagents.get_reagent_amount("epinephrine")] u<br>"
-			dat += "Эфир: [occupant.reagents.get_reagent_amount("ether")] u<br>"
+			dat += "Эпинефрин: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/epinephrine)] u<br>"
+			dat += "Эфир: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/ether)] u<br>"
 
-			extra_font = (occupant.reagents.get_reagent_amount("silver_sulfadiazine") < 30 ? "<font color='black'>" : "<font color='red'>")
-			dat += "[extra_font]\tСульфадиазин серебра: [occupant.reagents.get_reagent_amount("silver_sulfadiazine")] u</font><br>"
+			extra_font = (occupant.reagents.get_reagent_amount(/datum/reagent/medicine/silver_sulfadiazine) < 30 ? "<font color='black'>" : "<font color='red'>")
+			dat += "[extra_font]\tСульфадиазин серебра: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/silver_sulfadiazine)] u</font><br>"
 
-			extra_font = (occupant.reagents.get_reagent_amount("styptic_powder") < 30 ? "<font color='black'>" : "<font color='red'>")
-			dat += "[extra_font]\tКровоостанавливающая пудра: [occupant.reagents.get_reagent_amount("styptic_powder")] u<br>"
+			extra_font = (occupant.reagents.get_reagent_amount(/datum/reagent/medicine/styptic_powder) < 30 ? "<font color='black'>" : "<font color='red'>")
+			dat += "[extra_font]\tКровоостанавливающая пудра: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/styptic_powder)] u<br>"
 
-			extra_font = (occupant.reagents.get_reagent_amount("salbutamol") < 30 ? "<font color='black'>" : "<font color='red'>")
-			dat += "[extra_font]\tСальбутамол: [occupant.reagents.get_reagent_amount("salbutamol")] u<br>"
+			extra_font = (occupant.reagents.get_reagent_amount(/datum/reagent/medicine/salbutamol) < 30 ? "<font color='black'>" : "<font color='red'>")
+			dat += "[extra_font]\tСальбутамол: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/salbutamol)] u<br>"
 
 		dat += "<hr><table border='1'>"
 		dat += "<tr>"

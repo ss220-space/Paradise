@@ -250,6 +250,7 @@
 	return TRUE
 
 /obj/machinery/power/compressor/multitool_act(mob/living/user, obj/item/I)
+	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
 
@@ -292,10 +293,10 @@
 	if(rpm > 1000)
 		suck_in()
 
-/obj/machinery/power/compressor/proc/leave_inlet_turf(turf/source, atom/movable/entered)
+/obj/machinery/power/compressor/proc/leave_inlet_turf(turf/source, atom/movable/leaving, direction)
 	SIGNAL_HANDLER  //COMSIG_ATOM_EXIT
 
-	var/list/things = list(entered)
+	var/list/things = list(leaving)
 	while(length(things))
 		var/atom/movable/thing = things[1]
 		things -= thing
@@ -403,7 +404,7 @@
 
 	// We just changed our composition
 	gas_heat_capacity = compressor_gas.heat_capacity()
-	
+
 	var/bearing_damage_ratio = (1 - compressor.bearing_damage / BEARING_DAMAGE_MAX)
 
 	// The portion of the thermal energy of the gas converted to kinetic energy
@@ -667,7 +668,9 @@
 	ui_interact(user)
 
 /obj/machinery/computer/turbine_computer/multitool_act(mob/living/user, obj/item/I)
-	. = ..()
+	. = TRUE
+	if(!I.multitool_check_buffer(user))
+		return
 	var/obj/item/multitool/tool = I
 	compressor = tool.buffer
 	to_chat(user, span_notice("You link [src] to the turbine compressor in [I]'s buffer."))

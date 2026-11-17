@@ -249,7 +249,7 @@
 	)
 
 /obj/item/storage/fancy/cigarettes/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет",
 		GENITIVE = "пачки сигарет",
 		DATIVE = "пачке сигарет",
@@ -330,7 +330,7 @@
 	item_state = "Dpacket"
 
 /obj/item/storage/fancy/cigarettes/dromedaryco/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка \"Марсианский Табак\"",
 		GENITIVE = "пачки \"Марсианский Табак\"",
 		DATIVE = "пачке \"Марсианский Табак\"",
@@ -346,7 +346,7 @@
 	item_state = "robustpacket"
 
 /obj/item/storage/fancy/cigarettes/syndicate/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Синдиката\"",
 		GENITIVE = "пачки сигарет \"Синдиката\"",
 		DATIVE = "пачке сигарет \"Синдиката\"",
@@ -369,7 +369,7 @@
 	cigarette_type = /obj/item/clothing/mask/cigarette/medical_marijuana
 
 /obj/item/storage/fancy/cigarettes/cigpack_med/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Доктор Виталя\"",
 		GENITIVE = "пачки сигарет \"Доктор Виталя\"",
 		DATIVE = "пачке сигарет \"Доктор Виталя\"",
@@ -386,7 +386,7 @@
 	cigarette_type = /obj/item/clothing/mask/cigarette/menthol
 
 /obj/item/storage/fancy/cigarettes/cigpack_uplift/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Лёгкие на подъём\"",
 		GENITIVE = "пачки сигарет \"Лёгкие на подъём\"",
 		DATIVE = "пачке сигарет \"Лёгкие на подъём\"",
@@ -401,7 +401,7 @@
 	cigarette_type = /obj/item/clothing/mask/cigarette/richard
 
 /obj/item/storage/fancy/cigarettes/cigpack_richard/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Ричард и Компания\"",
 		GENITIVE = "пачки сигарет \"Ричард и Компания\"",
 		DATIVE = "пачке сигарет \"Ричард и Компания\"",
@@ -417,7 +417,7 @@
 	item_state = "robustpacket"
 
 /obj/item/storage/fancy/cigarettes/cigpack_robust/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Робаст\"",
 		GENITIVE = "пачки сигарет \"Робаст\"",
 		DATIVE = "пачке сигарет \"Робаст\"",
@@ -435,7 +435,7 @@
 	cigarette_type = /obj/item/clothing/mask/cigarette/robustgold
 
 /obj/item/storage/fancy/cigarettes/cigpack_robustgold/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Золотой Робаст\"",
 		GENITIVE = "пачки сигарет \"Золотой Робаст\"",
 		DATIVE = "пачке сигарет \"Золотой Робаст\"",
@@ -451,7 +451,7 @@
 	item_state = "carppacket"
 
 /obj/item/storage/fancy/cigarettes/cigpack_carp/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "Пачка сигарет \"Дымящий Карп\"",
 		GENITIVE = "пачки сигарет \"Дымящий Карп\"",
 		DATIVE = "пачке сигарет \"Дымящий Карп\"",
@@ -467,7 +467,7 @@
 	item_state = "midoripacket"
 
 /obj/item/storage/fancy/cigarettes/cigpack_midori/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Табак Мидори\"",
 		GENITIVE = "пачки сигарет \"Табак Мидори\"",
 		DATIVE = "пачке сигарет \"Табак Мидори\"",
@@ -488,7 +488,7 @@
 	cigarette_type = /obj/item/clothing/mask/cigarette/shadyjims
 
 /obj/item/storage/fancy/cigarettes/cigpack_shadyjims/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"от Шейди Джима\"",
 		GENITIVE = "пачки сигарет \"от Шейди Джима\"",
 		DATIVE = "пачке сигарет \"от Шейди Джима\"",
@@ -505,7 +505,7 @@
 	cigarette_type = /obj/item/clothing/mask/cigarette/random
 
 /obj/item/storage/fancy/cigarettes/cigpack_random/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "пачка сигарет \"Энигма\"",
 		GENITIVE = "пачки сигарет \"Энигма\"",
 		DATIVE = "пачке сигарет \"Энигма\"",
@@ -527,7 +527,7 @@
 	can_hold = list(/obj/item/rollingpaper)
 
 /obj/item/storage/fancy/rollingpapers/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "упаковка рулонной бумаги",
 		GENITIVE = "упаковки рулонной бумаги",
 		DATIVE = "упаковке рулонной бумаги",
@@ -563,7 +563,7 @@
 	can_hold = list(/obj/item/clothing/mask/cigarette/cigar)
 
 /obj/item/storage/fancy/cigcase/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "портсигар",
 		GENITIVE = "портсигара",
 		DATIVE = "портсигару",
@@ -590,24 +590,25 @@
 	icon_type = "vial"
 	use_sound = 'sound/items/handling/cardboard_box_rustle_light.ogg'
 	storage_slots = 6
-	can_hold = list(/obj/item/reagent_containers/glass/beaker/vial)
+	can_hold = list(/obj/item/reagent_containers/cup/beaker/vial)
 
 /obj/item/storage/fancy/vials/populate_contents()
-	for(var/I = 1 to storage_slots)
-		new /obj/item/reagent_containers/glass/beaker/vial(src)
+	for(var/I in 1 to storage_slots)
+		new /obj/item/reagent_containers/cup/beaker/vial(src)
+
 
 /obj/item/storage/lockbox/vials
 	name = "secure vial storage box"
 	desc = "A locked box for keeping things away from children."
 	icon = 'icons/obj/vialbox.dmi'
 	icon_state = "vialbox0"
-	can_hold = list(/obj/item/reagent_containers/glass/beaker/vial)
+	can_hold = list(/obj/item/reagent_containers/cup/beaker/vial)
 	storage_slots = 6
 	req_access = list(ACCESS_VIROLOGY)
 
 /obj/item/storage/lockbox/vials/populate_contents()
-	for(var/I = 1 to storage_slots)
-		new /obj/item/reagent_containers/glass/beaker/vial(src)
+	for(var/i in 1 to storage_slots)
+		new /obj/item/reagent_containers/cup/beaker/vial(src)
 	update_icon()
 
 /obj/item/storage/lockbox/vials/update_icon_state()
@@ -622,6 +623,16 @@
 	else
 		. += "ledb"
 
+/obj/item/storage/lockbox/vials/zombie_cure
+	name = "secure vial storage box - 'Anti-Plague Sequences'"
+
+/obj/item/storage/lockbox/vials/zombie_cure/populate_contents()
+	new /obj/item/reagent_containers/cup/bottle/zombiecure1(src)
+	new /obj/item/reagent_containers/cup/bottle/zombiecure2(src)
+	new /obj/item/reagent_containers/cup/bottle/zombiecure3(src)
+	new /obj/item/reagent_containers/cup/bottle/zombiecure4(src)
+
+
 /*
  * MARK: Aquatic Starter Kit
  */
@@ -633,7 +644,7 @@
 	med_bot_skin = "fish"
 
 /obj/item/storage/firstaid/aquatic_kit/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "набор для ухода за аквариумом",
 		GENITIVE = "набора для ухода за аквариумом",
 		DATIVE = "набору для ухода за аквариумом",
@@ -661,14 +672,14 @@
 	pixel_y = 4
 	storage_slots = 14
 	can_hold = list(
-		/obj/item/reagent_containers/food/condiment/pack/sugar,
-		/obj/item/reagent_containers/food/condiment/pack/creamer,
-		/obj/item/reagent_containers/food/condiment/pack/aspartame,
-		/obj/item/reagent_containers/food/condiment/pack/chocolate,
+		/obj/item/reagent_containers/condiment/pack/sugar,
+		/obj/item/reagent_containers/condiment/pack/creamer,
+		/obj/item/reagent_containers/condiment/pack/aspartame,
+		/obj/item/reagent_containers/condiment/pack/chocolate,
 	)
 
 /obj/item/storage/fancy/coffee_condi_display/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "шоу-бокс для добавок к кофе",
 		GENITIVE = "шоу-бокса для добавок к кофе",
 		DATIVE = "шоу-боксу для добавок к кофе",
@@ -684,15 +695,15 @@
 	. = list()
 	var/list/added_overlays = list()
 
-	for(var/obj/item/reagent_containers/food/condiment/pack/pack in contents)
+	for(var/obj/item/reagent_containers/condiment/pack/pack in contents)
 		var/overlay_name
-		if(istype(pack, /obj/item/reagent_containers/food/condiment/pack/sugar))
+		if(istype(pack, /obj/item/reagent_containers/condiment/pack/sugar))
 			overlay_name = "condi_display_sugar"
-		else if(istype(pack, /obj/item/reagent_containers/food/condiment/pack/aspartame))
+		else if(istype(pack, /obj/item/reagent_containers/condiment/pack/aspartame))
 			overlay_name = "condi_display_sweetener"
-		else if(istype(pack, /obj/item/reagent_containers/food/condiment/pack/creamer))
+		else if(istype(pack, /obj/item/reagent_containers/condiment/pack/creamer))
 			overlay_name = "condi_display_creamer"
-		else if(istype(pack, /obj/item/reagent_containers/food/condiment/pack/chocolate))
+		else if(istype(pack, /obj/item/reagent_containers/condiment/pack/chocolate))
 			overlay_name = "condi_display_chocolate"
 
 		if(overlay_name && !(overlay_name in added_overlays))
@@ -701,13 +712,13 @@
 
 /obj/item/storage/fancy/coffee_condi_display/populate_contents()
 	for(var/i in 1 to 4)
-		new /obj/item/reagent_containers/food/condiment/pack/sugar(src)
+		new /obj/item/reagent_containers/condiment/pack/sugar(src)
 	for(var/i in 1 to 3)
-		new /obj/item/reagent_containers/food/condiment/pack/aspartame(src)
+		new /obj/item/reagent_containers/condiment/pack/aspartame(src)
 	for(var/i in 1 to 4)
-		new /obj/item/reagent_containers/food/condiment/pack/creamer(src)
+		new /obj/item/reagent_containers/condiment/pack/creamer(src)
 	for(var/i in 1 to 3)
-		new /obj/item/reagent_containers/food/condiment/pack/chocolate(src)
+		new /obj/item/reagent_containers/condiment/pack/chocolate(src)
 	update_appearance()
 
 /*
@@ -727,7 +738,7 @@
 	)
 
 /obj/item/storage/fancy/coffee_cart_rack/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "стойка для кофе-картриджей",
 		GENITIVE = "стойки для кофе-картриджей",
 		DATIVE = "стойке для кофе-картриджей",

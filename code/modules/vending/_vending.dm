@@ -198,8 +198,8 @@
 	/// do I look unpowered, even when powered?
 	var/force_no_power_icon_state = FALSE
 
-	var/light_range_on = 1
-	var/light_power_on = 0.5
+	var/light_range_on = MINIMUM_USEFUL_LIGHT_RANGE
+	var/light_power_on = 0.7
 
 	/// If this vending machine can be tipped or not
 	var/tiltable = TRUE
@@ -259,7 +259,7 @@
 	var/vandal_secure = FALSE
 
 /obj/machinery/vending/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "торговый автомат",
 		GENITIVE = "торгового автомата",
 		DATIVE = "торговому автомату",
@@ -267,6 +267,20 @@
 		INSTRUMENTAL = "торговым автоматом",
 		PREPOSITIONAL = "торговом автомате",
 	)
+
+/obj/machinery/vending/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	context[SCREENTIP_CONTEXT_LMB] = "Посмотреть содержимое"
+	if(!held_item)
+		return CONTEXTUAL_SCREENTIP_SET
+
+	switch(held_item.tool_behaviour)
+		if(TOOL_SCREWDRIVER)
+			context[SCREENTIP_CONTEXT_LMB] = "[panel_open ? "Закрыть" : "Открыть"] панель"
+		if(TOOL_WRENCH)
+			context[SCREENTIP_CONTEXT_LMB] = "[anchored ? "Ослабить" : "Затянуть"] болты"
+		if(TOOL_CROWBAR)
+			context[SCREENTIP_CONTEXT_LMB] = "Разобрать"
+	return CONTEXTUAL_SCREENTIP_SET
 
 /**
  * Initialize the vending machine
@@ -283,6 +297,7 @@
 	var/build_inv = FALSE
 	if(!refill_canister)
 		build_inv = TRUE
+		build_products_from_categories()
 	else
 		component_parts = list()
 		var/obj/item/circuitboard/vendor/V = new
@@ -329,6 +344,7 @@
 		)
 
 	update_icon(UPDATE_OVERLAYS)
+	register_context()
 
 /obj/machinery/vending/click_alt(mob/user)
 	if(!tilted)
@@ -367,8 +383,6 @@
 /obj/machinery/vending/update_overlays()
 	. = ..()
 
-	underlays.Cut()
-
 	if((stat & NOPOWER) || force_no_power_icon_state)
 		if(broken_overlay && (stat & BROKEN))
 			. += broken_overlay
@@ -381,7 +395,7 @@
 		if(broken_overlay)
 			. += broken_overlay
 		if(broken_lightmask_overlay)
-			underlays += emissive_appearance(icon, broken_lightmask_overlay, src)
+			. += emissive_appearance(icon, broken_lightmask_overlay, src, alpha = src.alpha)
 		if(panel_overlay && panel_open)
 			. += panel_overlay
 		return
@@ -403,7 +417,7 @@
 			. += deny_lightmask
 
 	if(!lightmask_used && lightmask_overlay)
-		underlays += emissive_appearance(icon, lightmask_overlay, src)
+		. += emissive_appearance(icon, lightmask_overlay, src, alpha = src.alpha)
 
 	if(panel_overlay && panel_open)
 		. += panel_overlay
@@ -437,7 +451,6 @@
 /obj/machinery/vending/extinguish_light(force = FALSE)
 	if(light_on)
 		set_light_on(FALSE)
-		underlays.Cut()
 
 /obj/machinery/vending/proc/flick_vendor_overlay(flick_flag = FLICK_NONE)
 	if(flick_sequence & (FLICK_VEND|FLICK_DENY))
@@ -795,7 +808,7 @@
 		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] дребезжит, но ничего не выдаёт!"))
 		return
 
-	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] товар[declension_ru(num_freebies, "", "ы", "ы")] из своего ассортимента[credits_contained > 0 ? " и купюры" : ""]!"))
+	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] товар[DECL_0_Y_Y(num_freebies)] из своего ассортимента[credits_contained > 0 ? " и купюры" : ""]!"))
 
 	for(var/i in 1 to num_freebies)
 		playsound(src, 'sound/machines/machine_vend.ogg', 50, TRUE, extrarange = -3)
@@ -923,7 +936,7 @@
 	else
 		to_chat(user, display_parts(user))
 	if(moved)
-		balloon_alert(user, "пополнено [moved] товар[DECL_CREDIT(moved)]")
+		balloon_alert(user, "пополнено [moved] товар[DECL_0_A_OV(moved)]")
 		W.play_rped_sound()
 	return TRUE
 
@@ -995,8 +1008,8 @@
 
 /obj/machinery/vending/ui_static_data(mob/user)
 	var/list/data = list()
-	if(ads_list.len)
-		data["ad"] = ads_list[rand(1, ads_list.len)]
+	if(length(ads_list))
+		data["ad"] = ads_list[rand(1, length(ads_list))]
 
 	data["all_products_free"] = all_products_free
 	data["product_records"] = list()
@@ -1075,8 +1088,8 @@
 	data["item_slot"] = item_slot // boolean
 	data["inserted_item_name"] = inserted_item ? DECLENT_RU_CAP(inserted_item, NOMINATIVE) : FALSE
 
-	if(prob(10) && ads_list.len)
-		data["ad"] = ads_list[rand(1, ads_list.len)]
+	if(prob(10) && length(ads_list))
+		data["ad"] = ads_list[rand(1, length(ads_list))]
 
 	return data
 

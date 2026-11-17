@@ -22,7 +22,7 @@ export const file_labels = {
 		file_extensions: ['.dmm'],
 	},
 	'Инструменты': {
-		filepaths: ['tools/', '.vscode/', '.bin/', '.gemini/'],
+		filepaths: ['tools/', '.vscode/', '.bin/'],
 	},
 	'Изменение конфига': {
 		filepaths: ['config/', 'code/controllers/configuration/entries/'],
@@ -73,6 +73,9 @@ export const title_labels = {
 	//  },
 	'Do Not Merge': {
 		keywords: ['[dnm]', '[do not merge]'],
+	},
+	'Halloween': {
+		keywords: ['[Halloween]'],
 	},
 	//  "GBP: No Update": {
 	//    keywords: ["[no gbp]"],

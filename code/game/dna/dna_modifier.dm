@@ -66,14 +66,14 @@
 	interaction_flags_mouse_drop = NEED_DEXTERITY
 	var/locked = FALSE
 	var/mob/living/carbon/occupant = null
-	var/obj/item/reagent_containers/glass/beaker = null
+	var/obj/item/reagent_containers/cup/beaker = null
 	var/opened = 0
 	var/damage_coeff
 	var/scan_level
 	var/precision_coeff
 
 /obj/machinery/dna_scannernew/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "ДНК-модификатор",
 		GENITIVE = "ДНК-модификатора",
 		DATIVE = "ДНК-модификатору",
@@ -127,11 +127,9 @@
 /obj/machinery/dna_scannernew/AllowDrop()
 	return FALSE
 
-/obj/machinery/dna_scannernew/verb/eject()
-	set src in oview(1)
-	set name = "Извлечь субъект"
+GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь субъект", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 	eject_occupant(usr)
 	add_fingerprint(usr)
@@ -149,39 +147,38 @@
 		for(var/mob/M in src)//Failsafe so you can get mobs out
 			M.forceMove(get_turf(src))
 
-/obj/machinery/dna_scannernew/mouse_drop_receive(atom/movable/O, mob/user, params)
-	if(!istype(O))
+/obj/machinery/dna_scannernew/mouse_drop_receive(atom/movable/dropped, mob/user, params)
+	if(!istype(dropped))
 		return
-	if(O.loc == user) //no you can't pull things out of your ass
+	if(dropped.loc == user) //no you can't pull things out of your ass
 		return
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
 		return
-	if(O.anchored || get_dist(user, src) > 1 || get_dist(user, O) > 1 || user.contents.Find(src)) // is the mob anchored, too far away from you, or are you too far away from the source
+	if(dropped.anchored || get_dist(user, src) > 1 || get_dist(user, dropped) > 1 || user.contents.Find(src)) // is the mob anchored, too far away from you, or are you too far away from the source
 		return
-	if(!ismob(O)) //humans only
+	if(!ismob(dropped)) //humans only
 		return
-	if(isanimal(O) || issilicon(O)) //animals and robutts dont fit
+	if(isanimal(dropped) || issilicon(dropped)) //animals and robutts dont fit
 		return
 	if(!ishuman(user) && !isrobot(user)) //No ghosts or mice putting people into the sleeper
 		return
 	if(user.loc==null) // just in case someone manages to get a closet into the blue light dimension, as unlikely as that seems
 		return
-	if(!isturf(user.loc) || !isturf(O.loc)) // are you in a container/closet/pod/etc?
+	if(!isturf(user.loc) || !isturf(dropped.loc)) // are you in a container/closet/pod/etc?
 		return
 	if(occupant)
 		balloon_alert(user, "внутри кто-то есть!")
-		return TRUE
-	var/mob/living/L = O
-	if(!istype(L) || L.buckled)
 		return
-	if(L.abiotic())
+	var/mob/living/living_mob = dropped
+	if(!istype(living_mob) || living_mob.buckled)
+		return
+	if(living_mob.abiotic())
 		balloon_alert(user, "руки субъекта заняты!")
-		return TRUE
-	if(L.has_buckled_mobs()) //mob attached to us
-		to_chat(user, span_warning("[L] не помест[PLUR_IT_YAT(L)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(L)] сидит слайм!"))
-		return TRUE
-	put_in(L, user)
-	return TRUE
+		return
+	if(living_mob.has_buckled_mobs()) //mob attached to us
+		to_chat(user, span_warning("[living_mob] не помест[PLUR_IT_YAT(living_mob)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(living_mob)] сидит слайм!"))
+		return
+	put_in(living_mob, user)
 
 /obj/machinery/dna_scannernew/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -190,7 +187,7 @@
 	if(exchange_parts(user, I))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
-	if(isglassreagentcontainer(I))
+	if(iscup(I))
 		add_fingerprint(user)
 		if(beaker)
 			balloon_alert(user, "слот для ёмкости занят!")
@@ -239,7 +236,7 @@
 		return TRUE
 
 /obj/machinery/dna_scannernew/relaymove(mob/user)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return FALSE //maybe they should be able to get out with cuffs, but whatever
 	go_out()
 
@@ -334,7 +331,7 @@
 	var/selected_menu_key = PAGE_UI
 
 /obj/machinery/computer/scan_consolenew/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "консоль управления ДНК-модификатором",
 		GENITIVE = "консоли управления ДНК-модификатором",
 		DATIVE = "консоли управления ДНК-модификатором",
@@ -493,7 +490,7 @@
 	data["beakerLabel"] = null
 	data["beakerVolume"] = 0
 	if(connected.beaker)
-		data["beakerLabel"] = connected.beaker.label_text ? connected.beaker.label_text : null
+		data["beakerLabel"] = DECLENT_RU_CAP(connected.beaker, NOMINATIVE)
 		if(connected.beaker.reagents && length(connected.beaker.reagents.reagent_list))
 			for(var/datum/reagent/R in connected.beaker.reagents.reagent_list)
 				data["beakerVolume"] += R.volume
@@ -538,7 +535,8 @@
 			connected.locked = TRUE //lock it
 
 			SStgui.update_uis(src)
-			sleep(10 * radiation_duration) // sleep for radiation_duration seconds
+			CALCULATE_SKILL_MOD(usr, IRRADIATION_DURATION_MOD, skill_mod)
+			sleep(10 * radiation_duration * skill_mod) // sleep for radiation_duration seconds
 
 			irradiating = 0
 			connected.locked = lock_state
@@ -582,7 +580,8 @@
 			connected.locked = TRUE //lock it
 
 			SStgui.update_uis(src)
-			sleep(10 * radiation_duration) // sleep for radiation_duration seconds
+			CALCULATE_SKILL_MOD(usr, IRRADIATION_DURATION_MOD, skill_mod)
+			sleep(10 * radiation_duration * skill_mod) // sleep for radiation_duration seconds
 
 			irradiating = 0
 			connected.locked = lock_state
@@ -633,7 +632,8 @@
 			connected.locked = TRUE //lock it
 
 			SStgui.update_uis(src)
-			sleep(10 * radiation_duration) // sleep for radiation_duration seconds
+			CALCULATE_SKILL_MOD(usr, IRRADIATION_DURATION_MOD, skill_mod)
+			sleep(10 * radiation_duration * skill_mod) // sleep for radiation_duration seconds
 
 			irradiating = 0
 			connected.locked = lock_state
@@ -668,7 +668,7 @@
 						connected.occupant.UpdateAppearance()
 		if("ejectBeaker")
 			if(connected.beaker)
-				var/obj/item/reagent_containers/glass/B = connected.beaker
+				var/obj/item/reagent_containers/cup/B = connected.beaker
 				B.forceMove(connected.loc)
 				connected.beaker = null
 				if(Adjacent(usr) && !issilicon(usr))
@@ -724,7 +724,8 @@
 					connected.locked = TRUE //lock it
 
 					SStgui.update_uis(src)
-					sleep(2 SECONDS)
+					CALCULATE_SKILL_MOD(usr, IRRADIATION_DURATION_MOD, skill_mod)
+					sleep(2 SECONDS * skill_mod)
 
 					irradiating = 0
 					connected.locked = lock_state
@@ -783,7 +784,8 @@
 
 	// Cooldown
 	injector_ready = FALSE
-	addtimer(CALLBACK(src, PROC_REF(injector_cooldown_finish)), (30 / connected.precision_coeff) SECONDS)
+	CALCULATE_SKILL_MOD(usr, IRRADIATION_DURATION_MOD, skill_mod)
+	addtimer(CALLBACK(src, PROC_REF(injector_cooldown_finish)), (30 / connected.precision_coeff * skill_mod) SECONDS)
 
 	// Create it
 	var/datum/dna2/record/buf = buffers[buffer_id]

@@ -11,9 +11,9 @@
 // The type of surgeries that an initiator can start.
 // Note that this doesn't apply for surgeries applied on missing organs.
 /// An initiator with this can start surgeries on organic organs. Make sure that anything that can be sharp gets this as well.
-#define SURGERY_INITIATOR_ORGANIC 1
+#define SURGERY_INITIATOR_ORGANIC (1<<0)
 /// An initiator with this can start surgeries on robotic organs.
-#define SURGERY_INITIATOR_ROBOTIC 2
+#define SURGERY_INITIATOR_ROBOTIC (1<<1)
 
 // How "open" an organ is.
 
@@ -25,11 +25,13 @@
 #define ORGAN_ORGANIC_OPEN 1
 /// An organ that's encased, probably with bone, where that casing has been cut through.
 #define ORGAN_ORGANIC_ENCASED_OPEN 2
+/// An organ that has been violently opened, likely via damage.
+#define ORGAN_ORGANIC_VIOLENT_OPEN 3
 
 /// Synthetic organ that's been unscrewed.
-#define ORGAN_SYNTHETIC_LOOSENED 3
+#define ORGAN_SYNTHETIC_LOOSENED 4
 /// Synthetic organ that's had its panel opened.
-#define ORGAN_SYNTHETIC_OPEN 4
+#define ORGAN_SYNTHETIC_OPEN 5
 
 // Return defines for surgery steps
 

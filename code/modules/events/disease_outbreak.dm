@@ -23,6 +23,9 @@
 		1; /datum/disease/virus/pierrot_throat/advanced,
 		1; /datum/disease/virus/tuberculosis,
 		1; /datum/disease/virus/wizarditis,
+		1; /datum/disease/virus/blood_plague,
+		1; /datum/disease/virus/zombie,
+		1; /datum/disease/virus/gbs,
 		2; /datum/disease/virus/babylonian_fever
 	)
 	if(virus_type == /datum/disease/virus/advance)
@@ -36,7 +39,7 @@
 	GLOB.major_announcement.announce(
 		message = "Вспышка вирусной угрозы 7-го уровня зафиксирована на борту станции [station_name()]. Всему персоналу надлежит сдержать ее распространение.",
 		new_title = ANNOUNCE_BIOHAZARD_RU,
-		new_sound2 = 'sound/AI/outbreak7.ogg'
+		new_sound2 = ANNOUNCER_OUTBREAK7,
 	)
 
 /datum/event/disease_outbreak/start()

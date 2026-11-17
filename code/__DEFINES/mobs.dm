@@ -234,7 +234,7 @@
 #define SPECIES_GREY "Grey"
 #define SPECIES_HUMAN "Human"
 #define SPECIES_KIDAN "Kidan"
-#define SPECIES_MACNINEPERSON "Machine"
+#define SPECIES_MACHINEPERSON "Machine"
 #define SPECIES_MONKEY "Monkey"
 #define SPECIES_FARWA "Farwa"
 #define SPECIES_WOLPIN "Wolpin"
@@ -293,7 +293,7 @@ GLOBAL_LIST_INIT(ru_species, list(
 	SPECIES_GREY = "серый",
 	SPECIES_HUMAN = "человек",
 	SPECIES_KIDAN = "кидан",
-	SPECIES_MACNINEPERSON = "КПБ",
+	SPECIES_MACHINEPERSON = "КПБ",
 	SPECIES_MONKEY = "шимпанзе",
 	SPECIES_FARWA = "фарва",
 	SPECIES_WOLPIN = "вульпин",
@@ -348,6 +348,7 @@ GLOBAL_LIST_INIT(ru_species, list(
 
 // Eye protection
 #define FLASH_PROTECTION_VERYVUNERABLE -4
+#define FLASH_PROTECTION_EXTRA_SENSITIVE -2
 #define FLASH_PROTECTION_SENSITIVE -1
 #define FLASH_PROTECTION_NONE 0
 #define FLASH_PROTECTION_FLASH 1
@@ -369,10 +370,8 @@ GLOBAL_LIST_INIT(ru_species, list(
 
 #define IS_HORIZONTAL(x) (x.body_position == LYING_DOWN)
 
-///How much a mob's sprite should be moved when they're lying down
-#define PIXEL_Y_OFFSET_LYING -3
-///How much a mob's sprite should be moved when they're lying up (on the ceiling)
-#define PIXEL_Y_OFFSET_LYING_REVERSED 3
+/// How much a mob's sprite should be moved when they're lying down
+#define PIXEL_Y_OFFSET_LYING -8
 
 // Slip flags, also known as lube flags
 /// The mob will not slip if they're walking intent
@@ -430,6 +429,8 @@ GLOBAL_LIST_INIT(ru_species, list(
 #define SHOCK_DELAY_STUN (1<<6)
 /// Makes the weaken into a knockdown
 #define SHOCK_KNOCKDOWN (1<<7)
+/// No skeleton animation if a human was shocked
+#define SHOCK_NO_HUMAN_ANIM (1<<8)
 
 // tesla_zap
 #define ZAP_MACHINE_EXPLOSIVE (1<<0)
@@ -476,12 +477,18 @@ GLOBAL_LIST_INIT(ru_species, list(
 #define EYE_CONTACT_RANGE 5
 
 // Incapacitated status effect flags
-/// If the incapacitated status effect will ignore a mob in restraints (handcuffs)
-#define IGNORE_RESTRAINTS (1<<0)
-/// If the incapacitated status effect will ignore a mob in stasis (stasis beds)
-#define IGNORE_STASIS (1<<1)
-/// If the incapacitated status effect will ignore a mob being agressively grabbed
-#define IGNORE_GRAB (1<<2)
+/// If the mob is normal incapacitated. Should never need this, just avoids issues if we ever overexpand this
+#define TRADITIONAL_INCAPACITATED (1<<0)
+/// If the incapacitated status effect is being caused by restraints (handcuffs)
+#define INCAPABLE_RESTRAINTS (1<<1)
+/// If the incapacitated status effect is being caused by stasis (stasis beds)
+#define INCAPABLE_STASIS (1<<2)
+/// If the incapacitated status effect is being caused by being agressively grabbed
+#define INCAPABLE_GRAB (1<<3)
+
+/// Checks to see if a mob would be incapacitated even while ignoring some types
+/// Does this by inverting the passed in flags and seeing if we're still incapacitated
+#define INCAPACITATED_IGNORING(mob, flags) (mob.incapacitated & ~(flags))
 
 /// If reading is required to perform action (can't read a book if you are illiterate)
 #define NEED_LITERACY (1<<0)
@@ -603,3 +610,21 @@ GLOBAL_LIST_INIT(ru_species, list(
 
 // Megafauna
 #define MINER_DASH_RANGE 4
+
+// Used in living mob offset list for determining pixel offsets
+#define PIXEL_W_OFFSET "w"
+#define PIXEL_X_OFFSET "x"
+#define PIXEL_Y_OFFSET "y"
+#define PIXEL_Z_OFFSET "z"
+
+// /datum/sprite_accessory/gradient defines
+#define GRADIENT_APPLIES_TO_HAIR (1<<0)
+#define GRADIENT_APPLIES_TO_FACIAL_HAIR (1<<1)
+
+/**
+ * EMP protection
+ * These values are additive to determine your overall emp protection
+ */
+#define EMP_PROTECTION_NONE 0
+#define EMP_PROTECTION_MODERATE 1
+#define EMP_PROTECTION_HIGH 2

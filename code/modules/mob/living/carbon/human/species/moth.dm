@@ -9,6 +9,7 @@
 /datum/species/moth
 	name = SPECIES_MOTH
 	name_plural = "Nianae"
+	ru_genitive = "луам"
 	language = LANGUAGE_MOTH
 	icobase = 'icons/mob/human_races/r_moth.dmi'
 	deform = 'icons/mob/human_races/r_moth.dmi'
@@ -21,7 +22,7 @@
 	reagent_tag = ORGANIC
 	tox_mod = 1.5
 	blood_species = "Nian"
-	blood_color = "#b9ae9c"
+	blood_color = BLOOD_COLOR_MOTH
 	unarmed_type = /datum/unarmed_attack/claws
 	scream_verb = "жужж%(ит,ат)%"
 	female_giggle_sound = list('sound/voice/mothchitter.ogg')
@@ -89,12 +90,14 @@
 		JOB_MIN_AGE_COMMAND = 15,
 	)
 
+	max_select_skills = list(
+		/datum/skill/service/cleaning = 3,
+		/datum/skill/combat/accuracy = 1,
+	)
+
 /datum/species/moth/on_species_gain(mob/living/carbon/human/H)
 	. = ..()
 	H.add_movespeed_mod_immunities(type, /datum/movespeed_modifier/limbless)
-	add_verb(H, /mob/living/carbon/human/proc/emote_flap)
-	add_verb(H, /mob/living/carbon/human/proc/emote_aflap)
-	add_verb(H, /mob/living/carbon/human/proc/emote_flutter)
 	var/datum/action/innate/cocoon/cocoon = locate() in H.actions
 	if(!cocoon)
 		cocoon = new
@@ -111,9 +114,6 @@
 /datum/species/moth/on_species_loss(mob/living/carbon/human/H)
 	. = ..()
 	H.remove_movespeed_mod_immunities(type, /datum/movespeed_modifier/limbless)
-	remove_verb(H, /mob/living/carbon/human/proc/emote_flap)
-	remove_verb(H, /mob/living/carbon/human/proc/emote_aflap)
-	remove_verb(H, /mob/living/carbon/human/proc/emote_flutter)
 	var/datum/action/innate/cocoon/cocoon = locate() in H.actions
 	cocoon?.Remove(H)
 	UnregisterSignal(H, COMSIG_LIVING_FIRE_TICK)
@@ -124,9 +124,9 @@
 	H.remove_status_effect(STATUS_EFFECT_BURNT_WINGS)
 
 /datum/species/moth/handle_reagents(mob/living/carbon/human/H, datum/reagent/R)
-	if(R.id == "pestkiller")
+	if(R.type == /datum/reagent/pestkiller)
 		H.adjustToxLoss(3)
-		H.reagents.remove_reagent(R.id, REAGENTS_METABOLISM)
+		H.reagents.remove_reagent(R.type, REAGENTS_METABOLISM)
 		return TRUE
 
 	return ..()
@@ -194,7 +194,7 @@
 		return
 	H.visible_message(span_notice("[H] замирает, начиная плести кокон..."), span_notice("Вы концентрируетесь на создании кокона... (Это займёт [COCOON_WEAVE_DELAY / 10] секунд, вы должны оставаться неподвижным.)"))
 	if(do_after(H, COCOON_WEAVE_DELAY, H, DEFAULT_DOAFTER_IGNORE|DA_IGNORE_HELD_ITEM))
-		if(H.incapacitated())
+		if(H.incapacitated)
 			to_chat(H, span_warning("Вы не можете создать кокон в текущем состоянии."))
 			return
 		H.visible_message(span_notice("[H] заканчивает плести кокон!"), span_notice("Вы заканчиваете плести свой кокон."))

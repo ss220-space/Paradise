@@ -159,12 +159,6 @@
 	icon_state = "bunny"
 	dog_fashion = /datum/dog_fashion/head/rabbit
 
-/obj/item/clothing/head/flatcap
-	name = "flat cap"
-	desc = "A working man's cap."
-	icon_state = "flat_cap"
-	item_state = "detective"
-
 /obj/item/clothing/head/pirate
 	name = "pirate hat"
 	desc = "Yarr."
@@ -514,12 +508,44 @@
 	icon_state = "lordadmiralhat"
 	item_state = "lordadmiralhat"
 
+/obj/item/clothing/head/lordadmiralhat/admiral
+	name = "admiral hat"
+	desc = "Шляпа снятая с головы самого адмирала флота НТ. Или ССП? ТСФ? Не важно. Она снята с головы о-о-очень важной шишки."
+
+/obj/item/clothing/head/lordadmiralhat/admiral/get_ru_names()
+	return alist(
+		NOMINATIVE = "адмиральская шляпа",
+		GENITIVE = "адмиральской шляпы",
+		DATIVE = "адмиральской шляпе",
+		ACCUSATIVE = "адмиральскую шляпу",
+		INSTRUMENTAL = "адмиральской шляпы",
+		PREPOSITIONAL = "адмиральской шляпе",
+	)
+
 /obj/item/clothing/head/human_head
 	name = "bloated human head"
 	desc = "A horribly bloated and mismatched human head."
 	icon_state = "lingspacehelmet"
 	item_state = "lingspacehelmet"
 	flags_cover = MASKCOVERSEYES|MASKCOVERSMOUTH
+
+/obj/item/clothing/head/oldhuman_head
+	name = "old human head"
+	desc = "Дешевая силиконовая маска в виде человеческой головы."
+	icon_state = "oldhumanhelmet"
+	item_state = "oldhumanhelmet"
+	flags_inv = HIDENAME|HIDEHEADSETS|HIDE_ALL_HAIR
+	species_restricted = list("exclude", SPECIES_VOX, SPECIES_VOX_ARMALIS)
+
+/obj/item/clothing/head/oldhuman_head/get_ru_names()
+	return alist(
+		NOMINATIVE = "старая силиконовая маска",
+		GENITIVE = "старой силиконовой маски",
+		DATIVE = "старой силиконовой маске",
+		ACCUSATIVE = "старую силиконовую маску",
+		INSTRUMENTAL = "старой силиконовой маской",
+		PREPOSITIONAL = "старой силиконовой маске",
+	)
 
 /obj/item/clothing/head/papersack
 	name = "paper sack hat"
@@ -602,7 +628,7 @@
 	)
 
 /obj/item/clothing/head/scorched_skull/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "обожжённый череп",
 		GENITIVE = "обожжённого черепа",
 		DATIVE = "обожжённому черепу",
@@ -631,7 +657,7 @@
 	)
 
 /obj/item/clothing/head/roach/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "роуч",
 		GENITIVE = "роуча",
 		DATIVE = "роучу",
@@ -724,7 +750,7 @@
 	)
 
 /obj/item/clothing/head/colour/headband/get_ru_names()
-	return list(
+	return alist(
 		NOMINATIVE = "повязка на голову",
 		GENITIVE = "повязки на голову",
 		DATIVE = "повязке на голову",
@@ -737,3 +763,35 @@
 	. = ..()
 	AddComponent(/datum/component/spraycan_paintable)
 
+/obj/item/clothing/head/jew_hat
+	name = "Jew hat"
+	desc = "Плоская синяя кипа. Вы чувствуете внезапное желание изучать древние тексты и спорить о природе вселенной. Мазл тов!"
+	icon_state = "jew_hat"
+	item_state = "jew_hat"
+	w_class = WEIGHT_CLASS_TINY
+
+/obj/item/clothing/head/jew_hat/get_ru_names()
+	return alist(
+		NOMINATIVE = "кипа",
+		GENITIVE = "кипы",
+		DATIVE = "кипе",
+		ACCUSATIVE = "кипу",
+		INSTRUMENTAL = "кипой",
+		PREPOSITIONAL = "кипе",
+	)
+
+/obj/item/clothing/head/flatcap
+	name = "flat cap"
+	desc = "Острый козырёк, плоский верх. Стоит надеть — и вас охватывает непреодолимое желание курить и спрашивать у прохожих время."
+	icon_state = "flatcap"
+	item_state = "flatcap"
+
+/obj/item/clothing/head/flatcap/get_ru_names()
+	return alist(
+		NOMINATIVE = "картуз",
+		GENITIVE = "картуза",
+		DATIVE = "картузу",
+		ACCUSATIVE = "картуз",
+		INSTRUMENTAL = "картузом",
+		PREPOSITIONAL = "картузе",
+	)

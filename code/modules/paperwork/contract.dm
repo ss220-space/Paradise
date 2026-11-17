@@ -7,6 +7,10 @@
 	var/datum/mind/target
 	item_flags = NOBLUDGEON
 
+/obj/item/paper/contract/Destroy(force)
+	target = null
+	return ..()
+
 /obj/item/paper/contract/proc/update_text()
 	return
 
@@ -17,11 +21,10 @@
 	icon_state = "good_contract"
 	signed = TRUE
 
-/obj/item/paper/contract/employment/New(atom/loc, mob/living/nOwner)
+/obj/item/paper/contract/employment/Initialize(mapload, mob/living/nOwner)
 	. = ..()
 	if(!nOwner || !nOwner.mind)
-		qdel(src)
-		return -1
+		return INITIALIZE_HINT_QDEL
 	target = nOwner.mind
 	update_text()
 	GLOB.employmentContracts |= src
@@ -60,7 +63,7 @@
 	src.contract = contract
 	name = "адский контракт [contract.contract_subject]"
 	close_button = "<a href='byond://?src=[UID()];close_contract=1' class='close-button'>✖</a>"
-	ru_names = list(
+	ru_names = alist(
 		NOMINATIVE = "адский контракт [contract.contract_subject]",
 		GENITIVE = "адского контракта [contract.contract_subject]",
 		DATIVE = "адскому контракту [contract.contract_subject]",
@@ -70,10 +73,16 @@
 	)
 	update_text()
 
+/obj/item/paper/contract/infernal/Destroy(force)
+	contract = null
+	devilinfo = null
+	owner = null
+	return ..()
+
 /obj/item/paper/contract/infernal/suicide_act(mob/user)
 	if(signed && (user == target.current) && ishuman(user))
 		var/mob/living/carbon/human/human = user
-		human.forcesay("О, ВЕЛИКИЙ АД! Я ТРЕБУЮ, ЧТОБЫ ТЫ НЕМЕДЛЕННО ЗАБРАЛ СВОЮ НАГРАДУ!")
+		human.force_say("О, ВЕЛИКИЙ АД! Я ТРЕБУЮ, ЧТОБЫ ТЫ НЕМЕДЛЕННО ЗАБРАЛ СВОЮ НАГРАДУ!")
 		human.visible_message(span_suicide("[human.declent_ru(NOMINATIVE)] поднимает контракт, заявляющий права на его душу, а затем сразу же загорается. Похоже, [GEND_HE_SHE(human)] пытается покончить с собой!"))
 		human.adjust_fire_stacks(20)
 		human.IgniteMob()
@@ -147,7 +156,7 @@
 			("[user.declent_ru(NOMINATIVE)] поднос[PLUR_IT_YAT(user)] [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)], но [I.declent_ru(NOMINATIVE)] не загорается!"),
 			span_danger("[declent_ru(NOMINATIVE)] не загорается!"),
 		)
-		return ATTACK_CHAIN_PROCEED|ATTACK_CHAIN_NO_AFTERATTACK
+		return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
 
 	return ..()
 

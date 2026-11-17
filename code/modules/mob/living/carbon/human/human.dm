@@ -2,6 +2,9 @@
 	icon = null // This is now handled by overlays -- we just keep an icon for the sake of the map editor.
 	create_dna()
 
+	// This needs to be called very very early in human init (before organs / species are created at the minimum)
+	setup_organless_effects()
+
 	. = ..()
 
 	if(!tts_seed)
@@ -26,6 +29,8 @@
 	AddElement(/datum/element/strippable, GLOB.strippable_human_items,  TYPE_PROC_REF(/mob/living/carbon/human/, should_strip))
 	UpdateAppearance()
 	GLOB.human_list += src
+	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_FACE_ACT, PROC_REF(clean_face))
+	GLOB.interaction_panel.register_mob(src)
 
 /mob/living/carbon/human/Destroy()
 	bleeding_bodyparts.Cut()
@@ -34,7 +39,15 @@
 	SSmobs.cubemonkeys -= src
 	GLOB.human_list -= src
 	SEND_SIGNAL(src, COMSIG_HUMAN_DESTROYED)
+	GLOB.interaction_panel.unregister_mob(src)
 	return ..()
+
+/// This proc is for holding effects applied when a mob is missing certain organs
+/// It is called very, very early in human init because all humans innately spawn with no organs and gain them during init
+/// Gaining said organs removes these effects
+/mob/living/carbon/human/proc/setup_organless_effects()
+	// And no ears, and get them via set species
+	ADD_TRAIT(src, TRAIT_DEAF, NO_EARS)
 
 /mob/living/carbon/human/OpenCraftingMenu()
 	handcrafting.ui_interact(src)
@@ -476,15 +489,46 @@
 		return .
 	if(!(flags & SHOCK_ILLUSION))
 		if(shock_damage * siemens_coeff >= 5)
-			forcesay()
+			INVOKE_ASYNC(src, PROC_REF(force_say))
 		if(undergoing_cardiac_arrest() && (shock_damage * siemens_coeff >= 1) && prob(25))
 			if(set_heartattack(FALSE) && stat == CONSCIOUS)
 				to_chat(src, span_warning("Вы чувствуете, как ваше сердце вновь бьётся!"))
 
+	if(!(flags & SHOCK_NO_HUMAN_ANIM))
+		electrocution_animation(4 SECONDS)
+
 	dna.species.spec_electrocute_act(src, shock_damage, source, siemens_coeff, flags, jitter_time, stutter_time, stun_duration)
 
+/// Turns a mob black, flashes a skeleton overlay. Just like a cartoon!
+/mob/living/carbon/human/proc/electrocution_animation(anim_duration)
+	var/mutable_appearance/zap_appearance
+
+	// If we have a species, we need to handle mutant parts and stuff
+	if(dna?.species)
+		add_atom_colour(COLOR_BLACK, TEMPORARY_COLOUR_PRIORITY)
+		var/static/mutable_appearance/shock_animation_dna
+		if(!shock_animation_dna)
+			shock_animation_dna = mutable_appearance('icons/mob/human.dmi', "electrocuted_base")
+			shock_animation_dna.appearance_flags |= RESET_COLOR|KEEP_APART
+		zap_appearance = shock_animation_dna
+
+	// Otherwise do a generic animation
+	else
+		var/static/mutable_appearance/shock_animation_generic
+		if(!shock_animation_generic)
+			shock_animation_generic = mutable_appearance('icons/mob/human.dmi', "electrocuted_generic")
+			shock_animation_generic.appearance_flags |= RESET_COLOR|KEEP_APART
+		zap_appearance = shock_animation_generic
+
+	add_overlay(zap_appearance)
+	addtimer(CALLBACK(src, PROC_REF(end_electrocution_animation), zap_appearance), anim_duration)
+
+/mob/living/carbon/human/proc/end_electrocution_animation(mutable_appearance/zap_appearance)
+	remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_BLACK)
+	cut_overlay(zap_appearance)
+
 /mob/living/carbon/human/Topic(href, href_list)
-	if(in_range(src, usr) && !usr.incapacitated() && !HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(in_range(src, usr) && !usr.incapacitated && !HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 
 		if(href_list["embedded_object"])
 			var/obj/item/organ/external/bodypart = locateUID(href_list["embedded_limb"])
@@ -530,22 +574,31 @@
 			var/obj/item/organ/external/bodypart = locateUID(href_list["open_fracture_limb"])
 			if(QDELETED(bodypart) || !bodypart.has_fracture() || bodypart.fracture != FRACTURE_TYPE_OPEN)
 				return
+			GET_SKILL_LEVEL(usr, /datum/skill/medical/heal, heal_skill_level)
+			if(heal_skill_level < SKILL_LEVEL_BEGINNER)
+				balloon_alert(usr, "проблема с навыками")
+				return
+			// level 2 - 20%, levl 3 - 40%, level 4 - 60%, level 5 - 80%, level 6,7 - 100%
+			var/reattach_chance = min(100, 20 * (heal_skill_level - SKILL_LEVEL_NONE))
+			if(usr != src) // double chance
+				reattach_chance = min(100, reattach_chance * 2)
 			if(!do_after(usr, 10 SECONDS, src, max_interact_count = 1))
 				return
 			if(QDELETED(bodypart) || !bodypart.has_fracture() || bodypart.fracture != FRACTURE_TYPE_OPEN)
 				return
 			bodypart.owner.emote("scream")
-			if(prob(bodypart.fracture.reattach_chance)) //success
+			if(prob(reattach_chance)) //success
 				bodypart.fracture = FRACTURE_TYPE_CLOSED
+				balloon_alert(usr, "кость вправлена")
 				return
-			bodypart.owner.custom_pain("Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru(NOMINATIVE)] горит огнем!")
+			bodypart.owner.custom_pain("Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)] горит огнем!")
 			bodypart.external_receive_damage(brute = bodypart.fracture.reattach_fail_damage)
-			bodypart.bleeding_amount = max(bodypart.bleeding_amount, min(bodypart.bleeding_amount + 10, bodypart.max_bleeding_amount))
+			bodypart.bleeding_amount = min(bodypart.bleeding_amount, bodypart.max_bleeding_amount)
 			return
 
 	if(href_list["criminal"])
 		if(hasHUD(usr, EXAMINE_HUD_SECURITY_WRITE))
-			if(usr.incapacitated())
+			if(usr.incapacitated)
 				return
 			var/found_record = 0
 			var/perpname = get_visible_name(add_id_name = FALSE)
@@ -593,7 +646,7 @@
 
 	if(href_list["secrecord"])
 		if(hasHUD(usr, EXAMINE_HUD_SECURITY_READ))
-			if(usr.incapacitated())
+			if(usr.incapacitated)
 				return
 			var/perpname = get_visible_name(add_id_name = FALSE)
 			var/read = 0
@@ -617,7 +670,7 @@
 
 	if(href_list["secrecordComment"])
 		if(hasHUD(usr, EXAMINE_HUD_SECURITY_READ))
-			if(usr.incapacitated() && !isobserver(usr)) //give the ghosts access to "View Comment Log" while they can't manipulate it
+			if(usr.incapacitated && !isobserver(usr)) //give the ghosts access to "View Comment Log" while they can't manipulate it
 				return
 			var/perpname = get_visible_name(add_id_name = FALSE)
 			var/read = 0
@@ -640,17 +693,17 @@
 				to_chat(usr, span_warning("Unable to locate a data core entry for this person."))
 
 	if(href_list["secrecordadd"])
-		if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr, EXAMINE_HUD_SECURITY_WRITE))
+		if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr, EXAMINE_HUD_SECURITY_WRITE))
 			return
 		var/raw_input = tgui_input_text(usr, "Add Comment:", "Security records", multiline = TRUE, encode = FALSE)
 		var/sanitized = copytext(trim(sanitize(raw_input)), 1, MAX_MESSAGE_LEN)
-		if(!sanitized || usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr,  EXAMINE_HUD_SECURITY_WRITE))
+		if(!sanitized || usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr,  EXAMINE_HUD_SECURITY_WRITE))
 			return
 		add_comment(usr, "security", sanitized)
 
 	if(href_list["medical"])
 		if(hasHUD(usr, EXAMINE_HUD_MEDICAL))
-			if(usr.incapacitated())
+			if(usr.incapacitated)
 				return
 			var/modified = 0
 			var/perpname = get_visible_name(add_id_name = FALSE)
@@ -676,7 +729,7 @@
 
 	if(href_list["medrecord"])
 		if(hasHUD(usr, EXAMINE_HUD_MEDICAL))
-			if(usr.incapacitated())
+			if(usr.incapacitated)
 				return
 			var/read = 0
 			var/perpname = get_visible_name(add_id_name = FALSE)
@@ -701,7 +754,7 @@
 
 	if(href_list["medrecordComment"])
 		if(hasHUD(usr, EXAMINE_HUD_MEDICAL))
-			if(usr.incapacitated())
+			if(usr.incapacitated)
 				return
 			var/perpname = get_visible_name(add_id_name = FALSE)
 			var/read = FALSE
@@ -723,17 +776,17 @@
 				to_chat(usr, span_warning("Unable to locate a data core entry for this person."))
 
 	if(href_list["medrecordadd"])
-		if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr, EXAMINE_HUD_MEDICAL))
+		if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr, EXAMINE_HUD_MEDICAL))
 			return
 		var/raw_input = tgui_input_text(usr, "Add Comment:", "Medical records", multiline = TRUE, encode = FALSE)
 		var/sanitized = copytext(trim(sanitize(raw_input)), 1, MAX_MESSAGE_LEN)
-		if(!sanitized || usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr,  EXAMINE_HUD_MEDICAL))
+		if(!sanitized || usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !hasHUD(usr,  EXAMINE_HUD_MEDICAL))
 			return
 		add_comment(usr, "medical", sanitized)
 
 	if(href_list["employment_more"])
 		if(hasHUD(usr, EXAMINE_HUD_SKILLS))
-			if(usr.incapacitated() && !isobserver(usr))
+			if(usr.incapacitated && !isobserver(usr))
 				return
 
 			var/skills
@@ -769,23 +822,17 @@
 	. = ..()
 	if(.)
 		return .
-	if(!can_hear())
+	if(HAS_TRAIT(src, TRAIT_DEAF))
 		return HEARING_PROTECTION_TOTAL
-	if(l_ear)
-		if(l_ear.item_flags & BANGPROTECT_TOTAL)
-			return HEARING_PROTECTION_TOTAL
-		if(l_ear.item_flags & BANGPROTECT_MINOR)
-			return HEARING_PROTECTION_MINOR
-	if(r_ear)
-		if(r_ear.item_flags & BANGPROTECT_TOTAL)
-			return HEARING_PROTECTION_TOTAL
-		if(r_ear.item_flags & BANGPROTECT_MINOR)
-			return HEARING_PROTECTION_MINOR
-	if(head)
-		if(head.item_flags & BANGPROTECT_TOTAL)
-			return HEARING_PROTECTION_TOTAL
-		if(head.item_flags & BANGPROTECT_MINOR)
-			return HEARING_PROTECTION_MINOR
+
+	if(!(l_ear || r_ear || head))
+		return
+
+	if((head && head?.item_flags & HEARING_PROTECTION_TOTAL) || (l_ear && l_ear?.item_flags & HEARING_PROTECTION_TOTAL) || (r_ear && r_ear?.item_flags & HEARING_PROTECTION_TOTAL))
+		return HEARING_PROTECTION_TOTAL
+
+	if((head && head?.item_flags & BANGPROTECT_MINOR) || (l_ear && l_ear?.item_flags & BANGPROTECT_MINOR) || (r_ear && r_ear?.item_flags & BANGPROTECT_MINOR))
+		return BANGPROTECT_MINOR
 
 /mob/living/carbon/human/abiotic(full_body = FALSE)
 	if(full_body && ((src.l_hand && !(src.l_hand.item_flags & ABSTRACT)) || (src.r_hand && !(src.r_hand.item_flags & ABSTRACT)) || (src.back || src.wear_mask || src.head || src.shoes || src.w_uniform || src.wear_suit || src.glasses || src.l_ear || src.r_ear || src.gloves)))
@@ -912,31 +959,6 @@
 	recalculate_limbs_status()
 	return TRUE
 
-/mob/living/carbon/human/revive()
-	//Fix up all organs and replace lost ones.
-	restore_all_organs() //Rejuvenate and reset all existing organs.
-	check_and_regenerate_organs() //Regenerate limbs and organs only if they're really missing.
-	surgeries.Cut() //End all surgeries.
-
-	var/update_appearance = FALSE
-	if(remove_skeleton(update_appearance = FALSE))
-		update_appearance = TRUE
-	if(cure_husk(update_appearance = FALSE))
-		update_appearance = TRUE
-	if(update_appearance)
-		UpdateAppearance()
-	revive_no_clone_removal()
-
-	if(!client || !key) //Don't boot out anyone already in the mob.
-		for(var/obj/item/organ/internal/brain/H in world)
-			if(H.brainmob)
-				if(H.brainmob.real_name == src.real_name)
-					if(H.brainmob.mind)
-						H.brainmob.mind.transfer_to(src)
-						qdel(H)
-
-	..()
-
 /mob/living/carbon/human/proc/is_lung_ruptured()
 	var/obj/item/organ/internal/lungs/L = get_int_organ(/obj/item/organ/internal/lungs)
 	if(!L)
@@ -966,13 +988,10 @@
 		dna.real_name = name
 	return name
 
-/mob/living/carbon/human/verb/check_pulse()
-	set name = "Проверить пульс"
-	set desc = "Посчитать частоту сердечного ритма гуманоида."
-	set src in view(1)
+GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверить пульс", VERB_CATEGORY_HIDDEN)
 	var/self = 0
 
-	if(!isliving(usr) || usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(!isliving(usr) || usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(usr == src)
@@ -1005,20 +1024,6 @@
 	else
 		to_chat(usr, span_notice("[self ? "Ваш пульс" : "Пульс [declent_ru(ACCUSATIVE)]"] – [src.get_pulse(GETPULSE_HAND)]."))
 		balloon_alert(usr, "пульс замерен")
-
-/mob/living/carbon/human/verb/begin_strip()
-	set name = "Обыскать"
-	set desc = "Обыскать цель."
-	set src in view(1)
-
-	if(!isliving(usr) || usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
-		return
-
-	if(usr == src)
-		check_self_for_injuries()
-		return
-
-	SEND_SIGNAL(src, COMSIG_MOUSEDROP_ONTO, usr, usr)
 
 /**
  * Set up DNA and species.
@@ -1296,6 +1301,9 @@
 	return species_check
 
 /mob/living/carbon/human/get_default_language()
+	if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS)) // you're not allowed to speak common
+		return GLOB.all_languages[LANGUAGE_ZOMBIE]
+
 	if(default_language)
 		return default_language
 
@@ -1303,18 +1311,15 @@
 		return null
 	return dna.species.default_language ? GLOB.all_languages[dna.species.default_language] : null
 
-/mob/living/carbon/human/proc/bloody_doodle()
-	set category = VERB_CATEGORY_IC
-	set name = "Рисовать кровью"
-	set desc = "Используйте кровь на ваших руках, чтобы рисовать ею на полу и на стенах."
+GAME_VERB_PROC_DESC(/mob/living/carbon/human, bloody_doodle, "Рисовать кровью", "Используйте кровь на ваших руках, чтобы рисовать ею на полу и на стенах.", VERB_CATEGORY_IC)
 
 	if(usr != src)
 		return 0 //something is terribly wrong
-	if(incapacitated())
+	if(incapacitated)
 		balloon_alert(src, "невозможно в данный момент!")
 		return
 	if(!bloody_hands)
-		remove_verb(src, /mob/living/carbon/human/proc/bloody_doodle)
+		UNASSIGN_GAME_VERB(src, /mob/living/carbon/human, bloody_doodle)
 
 	if(gloves)
 		balloon_alert(src, "перчатки мешают!")
@@ -1344,7 +1349,7 @@
 	/// tweeter style
 	var/max_length = bloody_hands * 30
 
-	var/message = tgui_input_text(src, "Напишите сообщение. Максимальная длина — [max_length] символ[DECL_CREDIT(max_length)].", "Письмо кровью", max_length = max_length)
+	var/message = tgui_input_text(src, "Напишите сообщение. Максимальная длина — [max_length] символ[DECL_0_A_OV(max_length)].", "Письмо кровью", max_length = max_length)
 	if(origin != loc)
 		balloon_alert(src, "не двигайтесь во время письма!")
 		return
@@ -1382,7 +1387,7 @@
 	var/obj/item/organ/external/head/head_organ = get_organ(BODY_ZONE_HEAD)
 	if(!istype(head_organ))
 		return
-	var/datum/sprite_accessory/hair/hair_style = GLOB.hair_styles_full_list[head_organ.h_style]
+	var/datum/sprite_accessory/hair/hair_style = SSaccessories.hairstyles_list[head_organ.h_style]
 	var/mutable_appearance/MA
 	if(hair_style)
 		var/icon/hair = new /icon("icon" = hair_style.icon, "icon_state" = "[hair_style.icon_state]_s")
@@ -1486,83 +1491,120 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 	return threatcount
 
+// Overrides the point value that the mob is worth
 /mob/living/carbon/human/singularity_act()
 	. = 20
-	if(mind)
-		if((mind.assigned_role == JOB_TITLE_ENGINEER) || (mind.assigned_role == JOB_TITLE_CHIEF_ENGINEER))
+	switch(mind?.assigned_role)
+		if(JOB_TITLE_ENGINEER, JOB_TITLE_CHIEF_ENGINEER)
 			. = 100
-		if(mind.assigned_role == JOB_TITLE_ENGINEER_TRAINEE)	//Чем глупее, тем вкуснее
+		if(JOB_TITLE_ENGINEER_TRAINEE) // The stupider, the tastier
 			. = 300
-		if(mind.assigned_role == JOB_TITLE_CLOWN)
+		if(JOB_TITLE_CLOWN)
 			. = rand(-1000, 1000)
-	..() //Called afterwards because getting the mind after getting gibbed is sketchy
+	..() // Called afterwards because getting the mind after getting gibbed is sketchy
 
-/mob/living/carbon/human/singularity_pull(S, current_size)
+/mob/living/carbon/human/singularity_pull(atom/singularity, current_size)
 	..()
-	if(current_size >= STAGE_THREE)
-		var/list/handlist = list(l_hand, r_hand)
-		for(var/obj/item/hand_item in handlist)
-			if(prob(current_size * 5) && hand_item.w_class >= ((11-current_size)/2)	&& drop_item_ground(hand_item))
-				step_towards(hand_item, src)
-				to_chat(src, span_warning("[S] вырывает [hand_item.declent_ru(ACCUSATIVE)] из вашей хватки!"))
+	if(current_size < STAGE_THREE)
+		return
+	var/list/handlist = list(l_hand, r_hand)
+	for(var/obj/item/hand_item in handlist)
+		if(!prob(current_size * 5) || hand_item.w_class < ((11 - current_size) / 2) || !drop_item_ground(hand_item))
+			continue
+		step_towards(hand_item, src)
+		to_chat(src, span_warning("[singularity.declent_ru(NOMINATIVE)] вырывает [hand_item.declent_ru(ACCUSATIVE)] из вашей хватки!"))
 
-/mob/living/carbon/human/narsie_act(obj/singularity/god/narsie/narsie)
+/mob/living/carbon/human/narsie_act(obj/god/narsie)
 	if(iswizard(src) && iscultist(src)) //Wizard cultists are immune to narsie because it would prematurely end the wiz round that's about to end by the automated shuttle call anyway
 		return
 	if(narsie)
 		narsie.soul_devoured++
-	..()
+	return ..()
 
-/mob/living/carbon/human/ratvar_act(weak, obj/singularity/god/ratvar/ratvar)
+/mob/living/carbon/human/ratvar_act(weak, obj/god/ratvar)
 	if(ratvar)
 		ratvar.soul_devoured++
-	. = ..()
+	return ..()
 
-/mob/living/carbon/human/proc/do_cpr(mob/living/carbon/human/H)
-	if(H == src)
+/mob/living/carbon/human/proc/do_cpr(mob/living/carbon/human/target_human)
+	GET_SKILL_LEVEL(src, /datum/skill/medical/heal, heal_skill_level)
+	if(heal_skill_level < SKILL_LEVEL_BASIC)
+		return // skill issue
+	if(target_human == src)
 		balloon_alert(src, "слр на себе невозможна!")
 		return
-	if(H.stat == DEAD || HAS_TRAIT(H, TRAIT_FAKEDEATH))
+	if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
 		balloon_alert(src, "цель мертва!")
 		return
 	if(!check_has_mouth())
 		balloon_alert(src, "у вас нет рта!")
 		return
-	if(!H.check_has_mouth())
+	if(!target_human.check_has_mouth())
 		balloon_alert(src, "у цели нет рта!")
 		return
 	if((head && (head.flags_cover & HEADCOVERSMOUTH)) || (wear_mask && (wear_mask.flags_cover & MASKCOVERSMOUTH) && !wear_mask.up))
 		balloon_alert(src, "ваш рот заблокирован!")
 		return
-	if((H.head && (H.head.flags_cover & HEADCOVERSMOUTH)) || (H.wear_mask && (H.wear_mask.flags_cover & MASKCOVERSMOUTH) && !H.wear_mask.up))
+	if((target_human.head && (target_human.head.flags_cover & HEADCOVERSMOUTH)) || (target_human.wear_mask && (target_human.wear_mask.flags_cover & MASKCOVERSMOUTH) && !target_human.wear_mask.up))
 		balloon_alert(src, "рот цели заблокирован!")
 		return
-	if(H.receiving_cpr) // To prevent spam stacking
+	if(target_human.receiving_cpr) // To prevent spam stacking
 		balloon_alert(src, "на цели уже применяют слр!")
 		return
 	visible_message(
-		span_danger("[src] пыта[PLUR_ET_YUT(src)]ся провести СЛР на [H.declent_ru(PREPOSITIONAL)]."),
+		span_danger("[src] пыта[PLUR_ET_YUT(src)]ся провести СЛР на [target_human.declent_ru(PREPOSITIONAL)]."),
 		ignored_mobs = src
 	)
-	H.balloon_alert(src, "проведение слр...")
-	H.receiving_cpr = TRUE
-	if(do_after(src, 4 SECONDS, H, NONE))
-		if(H.health <= HEALTH_THRESHOLD_CRIT)
-			H.heal_damage_type(15, OXY)
-			H.SetLoseBreath(0)
-			H.AdjustParalysis(-2 SECONDS)
-			visible_message(
-				span_danger("[src] успешно провод[PLUR_IT_YAT(src)] СЛР на [H.declent_ru(PREPOSITIONAL)]."),
-				ignored_mobs = src
-			)
-			H.balloon_alert(src, "слр проведена")
-			to_chat(H, span_notice("Вы чувствуете поток свежего воздуха, идущего в вашие лёгкие."))
-			H.receiving_cpr = FALSE
-			add_attack_logs(src, H, "CPRed", ATKLOG_ALL)
-			return TRUE
-	else
-		H.receiving_cpr = FALSE
-		balloon_alert(src, "не двигайтесь во время слр!")
+	target_human.balloon_alert(src, "проведение слр...")
+	target_human.receiving_cpr = TRUE
+	var/cpr_power = max(0, heal_skill_level - SKILL_LEVEL_ADVANCED)
+	var/cpr_logged = FALSE
+	while(!QDELETED(target_human) && !QDELETED(src) && target_human.health <= HEALTH_THRESHOLD_CRIT)
+		if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
+			break
+		if(!do_after(src, 4 SECONDS, target_human, NONE))
+			balloon_alert(src, "не двигайтесь во время слр!")
+			break
+		if(QDELETED(target_human) || QDELETED(src) || target_human.health > HEALTH_THRESHOLD_CRIT)
+			break
+		if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
+			break
+		target_human.heal_damage_type(15 + cpr_power * 5, OXY)
+		target_human.SetLoseBreath(0)
+		var/paralysis_reduction = (2 + cpr_power) SECONDS
+		target_human.AdjustParalysis(-paralysis_reduction)
+		visible_message(
+			span_danger("[src] успешно провод[PLUR_IT_YAT(src)] СЛР на [target_human.declent_ru(PREPOSITIONAL)]."),
+			ignored_mobs = src
+		)
+		target_human.balloon_alert(src, "слр проведена")
+		to_chat(target_human, span_notice("Вы чувствуете поток свежего воздуха, идущего в ваши лёгкие."))
+		if(!cpr_logged)
+			add_attack_logs(src, target_human, "CPRed", ATKLOG_ALL)
+			cpr_logged = TRUE
+		target_human.try_cpr_status_cure(heal_skill_level)
+	if(!QDELETED(target_human))
+		target_human.receiving_cpr = FALSE
+	return TRUE
+
+/// remove random status effect
+/mob/living/carbon/human/proc/try_cpr_status_cure(heal_skill_level)
+	var/list/removable_effects = list()
+	for(var/datum/status_effect/effect as anything in status_effects)
+		if(istype(effect, /datum/status_effect/transient) || istype(effect, /datum/status_effect/incapacitating))
+			removable_effects += effect
+	if(!length(removable_effects))
+		return FALSE
+	var/cure_chance = max(1, heal_skill_level - SKILL_LEVEL_ADVANCED + 1)
+	if(!prob(cure_chance))
+		return FALSE
+	var/datum/status_effect/effect_to_remove = pick(removable_effects)
+	remove_status_effect(effect_to_remove.type)
+	visible_message(
+		span_notice("[GEND_HE_SHE_CAP(src)] приход[PLUR_IT_YAT(src)] в себя после СЛР."),
+		span_notice("Вы приходите в себя после СЛР.")
+	)
+	return TRUE
 
 /mob/living/carbon/human/has_mutated_organs()
 	for(var/obj/item/organ/external/E as anything in bodyparts)
@@ -1619,12 +1661,12 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 /mob/living/carbon/human/forceFed(obj/item/reagent_containers/food/toEat, mob/user, fullness)
 	if(!istype(toEat, /obj/item/reagent_containers/food/pill/patch) && !check_has_mouth())
-		if(!((istype(toEat, /obj/item/reagent_containers/food/drinks) && (ismachineperson(src)))))
+		if(!((istype(toEat, /obj/item/reagent_containers/cup/glass) && (ismachineperson(src)))))
 			balloon_alert(user, "у цели нет рта!")
 			return FALSE
 	return ..()
 
-/mob/living/carbon/human/selfDrink(obj/item/reagent_containers/food/drinks/toDrink)
+/mob/living/carbon/human/selfDrink(obj/item/reagent_containers/cup/glass/toDrink)
 	if(!check_has_mouth())
 		if(!ismachineperson(src))
 			balloon_alert(src, "у вас нет рта!")
@@ -1783,19 +1825,6 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 	..()
 
-/mob/living/carbon/human/vv_get_dropdown()
-	. = ..()
-	. += "---"
-	.["Set Species"] = "byond://?_src_=vars;setspecies=[UID()]"
-	.["Copy Outfit"] = "byond://?_src_=vars;copyoutfit=[UID()]"
-	.["Make AI"] = "byond://?_src_=vars;makeai=[UID()]"
-	.["Make cyborg"] = "byond://?_src_=vars;makerobot=[UID()]"
-	.["Make monkey"] = "byond://?_src_=vars;makemonkey=[UID()]"
-	.["Make alien"] = "byond://?_src_=vars;makealien=[UID()]"
-	.["Make slime"] = "byond://?_src_=vars;makeslime=[UID()]"
-	.["Make superhero"] = "byond://?_src_=vars;makesuper=[UID()]"
-	. += "---"
-
 /mob/living/carbon/human/adjust_nutrition(change, forced)
 	if(!forced && HAS_TRAIT(src, TRAIT_NO_HUNGER) && !isvampire(src))
 		return FALSE
@@ -1870,7 +1899,7 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	brains.original_body = WEAKREF(self_chest)
 
 /mob/living/carbon/human/is_literate()
-	return getBrainLoss() < 100
+	return check_brain_for_complex_interactions()
 
 /mob/living/carbon/human/fakefire()
 	ADD_TRAIT(src, TRAIT_FAKE_FIRE, FAKEFIRE_TRAIT)
@@ -1917,18 +1946,10 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		arm.attack_self(src)
 	return ..()
 
-/mob/living/carbon/human/verb/pose()
-	set name = "Задать позу"
-	set desc = "Устанавливает короткое описание отображаемое при омотре вас."
-	set category = VERB_CATEGORY_IC
-
+GAME_VERB_DESC(/mob/living/carbon/human, pose, "Задать позу", "Устанавливает короткое описание отображаемое при омотре вас.", VERB_CATEGORY_IC)
 	pose = tgui_input_text(usr, "Это [declent_ru(NOMINATIVE)]. [capitalize(GEND_HE_SHE(src))]...", "Выбор позы", pose)
 
-/mob/living/carbon/human/verb/set_flavor()
-	set name = "Описание внешности"
-	set desc = "Устанавливает подробное описание внешности вашего персонажа."
-	set category = VERB_CATEGORY_IC
-
+GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внешности", "Устанавливает подробное описание внешности вашего персонажа.", VERB_CATEGORY_IC)
 	update_flavor_text()
 
 /mob/living/carbon/human/harvest(mob/living/user)
@@ -2055,7 +2076,7 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	return ishuman(target) && target.body_position == LYING_DOWN
 
 /mob/living/carbon/human/proc/fireman_carry(mob/living/carbon/target)
-	if(!can_be_firemanned(target) || incapacitated(IGNORE_GRAB))
+	if(!can_be_firemanned(target) || INCAPACITATED_IGNORING(src, INCAPABLE_GRAB))
 		target.balloon_alert(src, "цель не лежит!")
 		return
 	/// if you have latex you are faster at grabbing
@@ -2079,7 +2100,7 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		return
 
 	//Second check to make sure they're still valid to be carried
-	if(!can_be_firemanned(target) || incapacitated(IGNORE_GRAB) || target.buckled)
+	if(!can_be_firemanned(target) || INCAPACITATED_IGNORING(src, INCAPABLE_GRAB) || target.buckled)
 		visible_message(
 			span_warning("[declent_ru(DATIVE)] не удаётся взять [target.declent_ru(ACCUSATIVE)] в пожарный захват."),
 			ignored_mobs = src
@@ -2094,3 +2115,91 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 /mob/living/carbon/human/compressor_grind()
 	dna.species.compressor_grind(loc)
+
+/**
+ * Called when this human should be washed
+ */
+/mob/living/carbon/human/wash_tg(clean_types)
+	. = ..()
+
+	if(!is_mouth_covered() && clean_lips())
+		. |= COMPONENT_CLEANED
+
+	// Wash hands if exposed
+	if(!gloves && (clean_types & CLEAN_TYPE_BLOOD) && bloody_hands > 0 && !(covered_slots & HIDEGLOVES))
+		bloody_hands = 0
+		update_worn_gloves()
+		. |= COMPONENT_CLEANED
+
+/mob/living/carbon/human/clean_lips()
+	if(!lip_style)
+		return FALSE
+	update_lips(null, null, update = TRUE)
+	return TRUE
+
+/mob/living/carbon/human/update_lips(new_style, new_color, apply_trait, update = TRUE)
+	lip_style = new_style
+	lip_color = new_color
+
+	var/obj/item/organ/external/head/hopefully_a_head = get_bodypart(BODY_ZONE_HEAD)
+	REMOVE_TRAITS_IN(src, LIPSTICK_TRAIT)
+	if(hopefully_a_head)
+		hopefully_a_head.stored_lipstick_trait = null
+		hopefully_a_head.lip_style = new_style
+		hopefully_a_head.lip_color = new_color
+	if(new_style && apply_trait)
+		ADD_TRAIT(src, apply_trait, LIPSTICK_TRAIT)
+		hopefully_a_head?.stored_lipstick_trait = apply_trait
+
+	if(update)
+		update_body() // lips is done as a body layer
+
+/**
+ * Wash the hands, cleaning either the gloves if equipped and not obscured, otherwise the hands themselves if they're not obscured.
+ *
+ * Returns false if we couldn't wash our hands due to them being obscured, otherwise true
+ */
+/mob/living/carbon/human/proc/wash_hands(clean_types)
+	if(covered_slots & HIDEGLOVES)
+		return FALSE
+
+	if(gloves)
+		gloves.wash_tg(clean_types)
+	else if((clean_types & CLEAN_TYPE_BLOOD) && bloody_hands > 0)
+		bloody_hands = 0
+		update_worn_gloves()
+
+	return TRUE
+
+/**
+ * Called on the COMSIG_COMPONENT_CLEAN_FACE_ACT signal
+ */
+/mob/living/carbon/human/proc/clean_face(datum/source, clean_types)
+	SIGNAL_HANDLER
+	if(!is_mouth_covered() && clean_lips())
+		. = TRUE
+
+	if(glasses && !is_eyes_covered(ITEM_SLOT_MASK|ITEM_SLOT_HEAD) && glasses.wash_tg(clean_types))
+		. = TRUE
+
+	if(wear_mask && !(covered_slots & HIDEMASK) && wear_mask.wash_tg(clean_types))
+		. = TRUE
+
+
+/mob/living/carbon/human/get_lootpanel_cache_key()
+	return "[generate_icon_render_key()] \
+			[w_uniform?.icon] [w_uniform?.icon_state] \
+			[wear_suit?.icon] [wear_suit?.icon_state] \
+			[head?.icon] [head?.icon_state] \
+			[shoes?.icon] [shoes?.icon_state] \
+			[gloves?.icon] [gloves?.icon_state] \
+			[glasses?.icon] [glasses?.icon_state] \
+			[wear_mask?.icon] [wear_mask?.icon_state] \
+			[back?.icon] [back?.icon_state] \
+			[belt?.icon] [belt?.icon_state]"
+
+/mob/living/carbon/human/proc/get_unarmed_attack()
+	var/datum/antagonist/zombie/zombie = mind?.has_antag_datum(/datum/antagonist/zombie)
+	if(!istype(zombie))
+		return dna.species.unarmed
+	return zombie.claw_attack
