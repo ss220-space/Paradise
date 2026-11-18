@@ -616,7 +616,7 @@
 	var/current_strength = target.get_strength_level_number()
 	add_strength_buff(target, current_strength < 3 ? 3 - current_strength : 1)
 	add_movespeed_slowdown(target, -0.3)
-	if(!prob(10))
+	if(prob(50))
 		return
 	negative_effect = pick(
 		OBDOLBOS_INTOXICATION,
