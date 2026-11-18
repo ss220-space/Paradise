@@ -355,6 +355,7 @@
 		EQUIPMENT("Brute First-Aid Kit", /obj/item/storage/firstaid/brute, 800),
 		EQUIPMENT("Fire First-Aid Kit", /obj/item/storage/firstaid/fire, 800),
 		EQUIPMENT("Emergency Charcoal Injector", /obj/item/reagent_containers/hypospray/autoinjector/charcoal, 400),
+		EQUIPMENT("MULE Stimulator", /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule, 500),
 		EQUIPMENT("Mining Charge", /obj/item/grenade/plastic/miningcharge/lesser, 150),
 		EQUIPMENT("Industrial Mining Charge", /obj/item/grenade/plastic/miningcharge, 500),
 		EQUIPMENT("Whetstone", /obj/item/whetstone, 500),

@@ -2867,6 +2867,63 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	announce_beacons = list("Medbay" = list("Medbay", "Chief Medical Officer's Desk"), "Security" = list("Brig Medbay"))
 
 
+/datum/supply_packs/medical/tarkov_p22
+	name = "Препараты 22"
+	contains = list(
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22,
+	)
+	cost = 10
+	credits_cost = 3000
+	containername = "ящик с препаратами 22"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с препаратами 22",
+		GENITIVE = "ящика с препаратами 22",
+		DATIVE = "ящику с препаратами 22",
+		ACCUSATIVE = "ящик с препаратами 22",
+		INSTRUMENTAL = "ящиком с препаратами 22",
+		PREPOSITIONAL = "ящике с препаратами 22",
+	)
+
+/datum/supply_packs/medical/tarkov_morphine
+	name = "Инъекторы с морфием"
+	contains = list(
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine,
+	)
+	cost = 50
+	containername = "ящик с инъекторами морфия"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с инъекторами морфия",
+		GENITIVE = "ящика с инъекторами морфия",
+		DATIVE = "ящику с инъекторами морфия",
+		ACCUSATIVE = "ящик с инъекторами морфия",
+		INSTRUMENTAL = "ящиком с инъекторами морфия",
+		PREPOSITIONAL = "ящике с инъекторами морфия",
+	)
+
+/datum/supply_packs/medical/tarkov_mule
+	name = "Стимуляторы MULE"
+	contains = list(
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule,
+	)
+	cost = 20
+	containername = "ящик со стимуляторами MULE"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик со стимуляторами MULE",
+		GENITIVE = "ящика со стимуляторами MULE",
+		DATIVE = "ящику со стимуляторами MULE",
+		ACCUSATIVE = "ящик со стимуляторами MULE",
+		INSTRUMENTAL = "ящиком со стимуляторами MULE",
+		PREPOSITIONAL = "ящике со стимуляторами MULE",
+	)
+
 /datum/supply_packs/medical/modsuit
 	name = "Медицинские МЭК"
 	contains = list(
@@ -6993,6 +7050,27 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		ACCUSATIVE = "ящик с тепловизионными очками \"Хамелеон\"",
 		INSTRUMENTAL = "ящиком с тепловизионными очками \"Хамелеон\"",
 		PREPOSITIONAL = "ящике с тепловизионными очками \"Хамелеон\"",
+	)
+
+/datum/supply_packs/contraband/tarkov_injectors
+	name = "Набор инъекторов Таркова"
+	contains = list(
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol,
+	)
+	cost = 50
+	containertype = /obj/structure/closet/crate/syndicate
+	required_tech = list(RESEARCH_TREE_ILLEGAL = 4, RESEARCH_TREE_BIOTECH = 5)
+	containername = "ящик с инъекторами Таркова"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с инъекторами Таркова",
+		GENITIVE = "ящика с инъекторами Таркова",
+		DATIVE = "ящику с инъекторами Таркова",
+		ACCUSATIVE = "ящик с инъекторами Таркова",
+		INSTRUMENTAL = "ящиком с инъекторами Таркова",
+		PREPOSITIONAL = "ящике с инъекторами Таркова",
 	)
 
 /datum/supply_packs/contraband/autoimplanter

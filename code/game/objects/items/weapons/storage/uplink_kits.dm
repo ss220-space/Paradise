@@ -921,6 +921,54 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 	new /obj/item/ammo_box/magazine/m10mm(src)
 	new /obj/item/ammo_box/magazine/m10mm(src)
 
+/obj/item/storage/box/syndie_kit/tarkov_injectors
+	name = "Tarkov injectors kit"
+	desc = "Коробка с набором инъекторов и стимуляторов Terra Group Labs."
+	storage_slots = 15
+	max_combined_w_class = 30
+
+/obj/item/storage/box/syndie_kit/tarkov_injectors/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор инъекторов Таркова",
+		GENITIVE = "набора инъекторов Таркова",
+		DATIVE = "набору инъекторов Таркова",
+		ACCUSATIVE = "набор инъекторов Таркова",
+		INSTRUMENTAL = "набором инъекторов Таркова",
+		PREPOSITIONAL = "наборе инъекторов Таркова",
+	)
+
+/obj/item/storage/box/syndie_kit/tarkov_injectors/populate_contents()
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/propital(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/l1(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/adrenaline(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine(src)
+	if(prob(50))
+		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m(src)
+
 /obj/item/storage/box/syndie_kit/kedr_kit
 	name = "smg K-45 kit"
 	desc = "Коробка, содержащая пистолет-пулемет K-45, глушитель и четыре дополнительных магазина."

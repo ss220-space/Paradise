@@ -312,7 +312,7 @@
 	else if(adjusted_pressure >= dna.species.hazard_low_pressure)
 		throw_alert("pressure", /atom/movable/screen/alert/lowpressure, 1)
 	else
-		if(HAS_TRAIT(src, TRAIT_RESIST_COLD))
+		if(HAS_TRAIT(src, TRAIT_RESIST_COLD) || HAS_TRAIT(src, TRAIT_RESIST_LOW_PRESSURE))
 			clear_alert("pressure")
 		else
 			var/pressure_damage = LOW_PRESSURE_DAMAGE * physiology.pressure_mod * physiology.brute_mod

@@ -8983,6 +8983,7 @@
 	pixel_y = 4
 	},
 /obj/item/storage/firstaid/regular,
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22,
 /obj/structure/table/wood/fancy/royalblue,
 /obj/effect/turf_decal/siding/wood,
 /turf/simulated/floor/wood{
@@ -9313,6 +9314,9 @@
 	pixel_y = 5
 	},
 /obj/item/storage/firstaid/fire,
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin,
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin,
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin,
 /obj/structure/table/wood/fancy/royalblue,
 /obj/effect/turf_decal/siding/wood,
 /turf/simulated/floor/wood{

@@ -2150,6 +2150,124 @@
 	excludefrom = list(UPLINK_TYPE_NUCLEAR)
 
 /**
+ * MARK: Medical supplies
+ */
+/datum/uplink_item/medical
+	category = "Медицинские препараты"
+
+/datum/uplink_item/medical/tarkov_p22
+	name = "Препарат 22"
+	desc = "Боевой стимулятор Terra Group Labs. На пять минут защищает от новых переломов и кровотечений, но повышает получаемый физический урон."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_xtg12
+	name = "Антидот XTG-12"
+	desc = "Выводит реагенты из крови, нейтрализует токсины и даёт временную защиту от отравлений. Может ухудшить самочувствие."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_sj1
+	name = "Стимулятор SJ-1"
+	desc = "Повышает силу, снижает урон по выносливости и притупляет боль. После окончания действия вызывает слабость."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_sj12
+	name = "Боевой стимулятор SJ-12"
+	desc = "Повышает скорость и внимательность на три минуты."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12
+	cost = 3
+	excludefrom = list(UPLINK_TYPE_NUCLEAR)
+
+/datum/uplink_item/medical/tarkov_sj12_nuclear
+	name = "Боевой стимулятор SJ-12"
+	desc = "Повышает скорость и внимательность на три минуты."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12
+	cost = 20
+	uplinktypes = list(UPLINK_TYPE_NUCLEAR)
+	surplus = 0
+
+/datum/uplink_item/medical/tarkov_sj6
+	name = "Боевой стимулятор SJ-6"
+	desc = "Усиливает организм, ускоряет регенерацию и даёт возможность совершать прыжки. После окончания действия истощает организм."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_sj9
+	name = "Экспериментальный стимулятор SJ-9"
+	desc = "Понижает температуру тела и затрудняет обнаружение тепловизорами на пять минут."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9
+	cost = 2
+
+/datum/uplink_item/medical/tarkov_zagustin
+	name = "Гемостатическое средство \"Загустин\""
+	desc = "Уменьшает кровопотерю и ускоряет заживление кровотечений на три минуты."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_obdolbos
+	name = "Экспериментальный коктейль \"Обдолбос\""
+	desc = "Усиливает организм и ускоряет регенерацию на десять минут. С небольшим шансом вызывает тяжёлые побочные эффекты."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos
+	cost = 2
+
+/datum/uplink_item/medical/tarkov_pnb
+	name = "Экспериментальный стимулятор ПНБ"
+	desc = "Восстанавливает утраченную конечность, лечит переломы и кровотечения. Имеет тяжёлые побочные эффекты."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/pnb
+	cost = 5
+
+/datum/uplink_item/medical/tarkov_btg
+	name = "Экспериментальный препарат \"Ворон\""
+	desc = "Даёт подобие теплового зрения на десять минут, постепенно повреждая глаза."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/btg
+	cost = 3
+
+/datum/uplink_item/medical/tarkov_meldonin
+	name = "Препарат Мельдонин"
+	desc = "Защищает от декомпрессии на пять минут. После окончания действия вызывает кислородное голодание и слабость."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_trimadol
+	name = "Препарат Тримадол"
+	desc = "Ускоряет восстановление выносливости, снимает боль и немного повышает скорость. После окончания действия истощает организм."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol
+	cost = 2
+
+/datum/uplink_item/medical/tarkov_l1
+	name = "Инъектор норадреналина"
+	desc = "Одноразовый шприц с препаратом L1. Мгновенно снимает оглушение и восстанавливает силы."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/l1
+	cost = 8
+
+/datum/uplink_item/medical/tarkov_morphine
+	name = "Инъектор с морфием"
+	desc = "Снимает боль и игнорирует переломы на три минуты. Может вызвать сонливость."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine
+	cost = 4
+
+/datum/uplink_item/medical/tarkov_ahf1m
+	name = "Кровоостанавливающий препарат AHF1-M"
+	desc = "Останавливает текущие кровотечения, ускоряет их заживление и защищает от новых. Расходует питательные вещества."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_mule
+	name = "Стимулятор MULE"
+	desc = "Позволяет игнорировать замедление от переноски грузов на пять минут. После окончания действия расходует силы."
+	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule
+	cost = 1
+
+/datum/uplink_item/medical/tarkov_injectors
+	name = "Набор инъекторов Таркова"
+	desc = "Набор из пятнадцати различных инъекторов, стимуляторов и препаратов Terra Group Labs."
+	item = /obj/item/storage/box/syndie_kit/tarkov_injectors
+	cost = 20
+	surplus = 0
+
+/**
  * MARK: Space Suits & MODs
  */
 /datum/uplink_item/suits

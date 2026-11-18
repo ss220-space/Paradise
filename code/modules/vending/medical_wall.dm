@@ -38,6 +38,11 @@
 		/obj/item/reagent_containers/syringe/charcoal = 4,
 		/obj/item/reagent_containers/syringe/antiviral = 4,
 		/obj/item/reagent_containers/food/pill/tox = 1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12 = 3,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin = 3,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa = 3,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m = 2,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/etg = 3,
 	)
 	armor = list(MELEE = 50, BULLET = 20, LASER = 20, ENERGY = 20, BOMB = 0, BIO = 0, FIRE = 100, ACID = 70)
 	resistance_flags = FIRE_PROOF

@@ -133,6 +133,10 @@
 		/obj/effect/spawner/random_spawners/mod/maint = 10,
 		/obj/item/tripod/camera = 1,
 		/obj/item/book/skill_manual/random = 2,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1 = 1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos = 1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/btg/low_quality = 1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa = 1,
 		////////////////CONTRABAND STUFF//////////////////
 		/obj/item/grenade/clown_grenade = 3,
 		/obj/item/seeds/ambrosia/cruciatus = 3,

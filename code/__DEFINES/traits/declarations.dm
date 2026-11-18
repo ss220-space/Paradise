@@ -301,6 +301,8 @@
 // MARK: old species traits
 /// This human mob doesn't bleed
 #define TRAIT_NO_BLOOD "no_blood"
+/// This human mob cannot receive new bleedings
+#define TRAIT_BLEEDING_IMMUNE "bleeding_immune"
 /// This human mob will only regenerate blood through the transfusion
 #define TRAIT_NO_BLOOD_RESTORE "no_blood_restore"
 /// This human mob has non-blood reagent in their veins
@@ -344,6 +346,8 @@
 #define TRAIT_EMBEDIMMUNE "embed_immunity"
 /// This human mob will not be affected by fracture effects
 #define TRAIT_IGNORE_FRACTURE "ignore_fracture"
+/// This human mob cannot receive new fractures
+#define TRAIT_PREVENT_FRACTURE "prevent_fracture"
 /// This human mob will never suffer from the malnutrition
 #define TRAIT_NO_HUNGER "no_hunger"
 /// This human mob will not obtain additional bonuses/penalties from nutrition level (look at /datum/element/nutrition_effects)
@@ -478,6 +482,7 @@
 #define TRAIT_BLOCK_METABOLIZE "block_metabolize"
 
 #define TRAIT_PRESSURE_VISION "pressure_vision"
+#define TRAIT_RESIST_LOW_PRESSURE "resist_low_pressure"
 
 /// GLOB trait, applied whenever something in the world wants to use the distortion plane
 /// Distortion is an expensive effect, so it's worthwhile to keep it off until we care

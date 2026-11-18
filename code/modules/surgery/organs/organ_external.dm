@@ -466,7 +466,7 @@
 	if(is_robotic())
 		return
 
-	if(owner && HAS_TRAIT(owner, TRAIT_NO_BLOOD))
+	if(owner && (HAS_TRAIT(owner, TRAIT_NO_BLOOD) || HAS_TRAIT(owner, TRAIT_BLEEDING_IMMUNE)))
 		return
 
 	if(has_arterial_bleeding())
@@ -1008,7 +1008,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	if(owner)
 		if(HAS_TRAIT(owner, TRAIT_GODMODE))
 			return FALSE
-		if(HAS_TRAIT(owner, TRAIT_NO_BLOOD))
+		if(HAS_TRAIT(owner, TRAIT_NO_BLOOD) || HAS_TRAIT(owner, TRAIT_BLEEDING_IMMUNE))
 			return FALSE
 	if(is_robotic())
 		return FALSE
@@ -1040,7 +1040,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	return TRUE
 
 /obj/item/organ/external/proc/arterial_bleeding(silent = FALSE)
-	if(owner && (HAS_TRAIT(owner, TRAIT_GODMODE) || HAS_TRAIT(owner, TRAIT_NO_BLOOD)))
+	if(owner && (HAS_TRAIT(owner, TRAIT_GODMODE) || HAS_TRAIT(owner, TRAIT_NO_BLOOD) || HAS_TRAIT(owner, TRAIT_BLEEDING_IMMUNE)))
 		return FALSE
 
 	if(is_robotic())
@@ -1085,7 +1085,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 /obj/item/organ/external/proc/fracture(silent = FALSE, datum/fracture_type/new_fracture = FRACTURE_TYPE_CLOSED)
 	if(!CONFIG_GET(flag/bones_can_break))
 		return FALSE
-	if(owner && HAS_TRAIT(owner, TRAIT_GODMODE))
+	if(owner && (HAS_TRAIT(owner, TRAIT_GODMODE) || HAS_TRAIT(owner, TRAIT_PREVENT_FRACTURE)))
 		return FALSE
 	if(is_robotic() || cannot_break)
 		return FALSE
