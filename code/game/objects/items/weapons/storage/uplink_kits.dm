@@ -924,8 +924,6 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 /obj/item/storage/box/syndie_kit/tarkov_injectors
 	name = "Tarkov injectors kit"
 	desc = "Коробка с набором инъекторов и стимуляторов Terra Group Labs."
-	storage_slots = 15
-	max_combined_w_class = 30
 
 /obj/item/storage/box/syndie_kit/tarkov_injectors/get_ru_names()
 	return alist(

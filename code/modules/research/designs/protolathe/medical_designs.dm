@@ -149,14 +149,6 @@
 	build_path = /obj/item/reagent_containers/hypospray/safety/upgraded
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
-/datum/design/tarkov_l1
-	id = "tarkov_l1"
-	req_tech = list(RESEARCH_TREE_ILLEGAL = 7, RESEARCH_TREE_BIOTECH = 4)
-	build_type = PROTOLATHE
-	materials = list(MAT_METAL = 500, MAT_GLASS = 500, MAT_PLASMA = 500)
-	build_path = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/l1
-	category = list(PROTOLATHE_CATEGORY_MEDICAL)
-
 /datum/design/item/scalpel_laser1
 	id = "scalpel_laser1"
 	req_tech = list(RESEARCH_TREE_BIOTECH = 2, RESEARCH_TREE_MATERIALS = 2, RESEARCH_TREE_MAGNETS = 2)
