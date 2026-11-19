@@ -47,7 +47,10 @@
 	/// Extra duration we gain from upgrading
 	var/extra_duration = 0 // Base duration is 10 seconds
 
-/datum/action/cooldown/spell/flayer/quicksilver_form/cast(list/targets, mob/living/user)
+/datum/action/cooldown/spell/flayer/quicksilver_form/cast(atom/cast_on)
+	var/mob/living/user = cast_on
+	if(!istype(user))
+		user = owner
 	user.apply_status_effect(STATUS_EFFECT_QUICKSILVER_FORM, extra_duration, should_get_reflection)
 
 /datum/action/cooldown/spell/flayer/quicksilver_form/on_apply()
@@ -73,7 +76,10 @@
 	upgrade_info = "После улучшения наши радиаторы нагреваются медленнее."
 	var/heat_per_tick = 22
 
-/datum/action/cooldown/spell/flayer/overclock/cast(list/targets, mob/living/user)
+/datum/action/cooldown/spell/flayer/overclock/cast(atom/cast_on)
+	var/mob/living/user = cast_on
+	if(!istype(user))
+		user = owner
 	if(user.has_status_effect(STATUS_EFFECT_OVERCLOCK))
 		user.remove_status_effect(STATUS_EFFECT_OVERCLOCK)
 		return
@@ -96,7 +102,10 @@
 	static_upgrade_increase = 50 // Total cost of 750 swarms
 	max_level = 3
 
-/datum/action/cooldown/spell/flayer/terminator_form/cast(list/targets, mob/living/user)
+/datum/action/cooldown/spell/flayer/terminator_form/cast(atom/cast_on)
+	var/mob/living/user = cast_on
+	if(!istype(user))
+		user = owner
 	user.apply_status_effect(STATUS_EFFECT_TERMINATOR_FORM)
 
 /datum/action/cooldown/spell/flayer/terminator_form/on_apply()

@@ -13,8 +13,12 @@
 	max_level = 2
 	/// The console we currently have a mark on
 	var/obj/marked_computer
+	/// If TRUE, the next StartCooldown() call will be suppressed (used when marking or on failed teleport)
+	var/skip_next_cooldown = FALSE
 	/// The typecache of things we are allowed to teleport to and from
 	var/static/list/machine_typecache = list()
+	click_to_activate = TRUE
+	unset_after_click = TRUE
 
 /datum/action/cooldown/spell/flayer/computer_recall/New()
 	. = ..()
@@ -45,21 +49,36 @@
 	marked_computer = null
 	return ..()
 
+/datum/action/cooldown/spell/flayer/computer_recall/StartCooldown(override_cooldown_time, override_melee_cooldown_time)
+	if(skip_next_cooldown)
+		skip_next_cooldown = FALSE
+		return
+	return ..()
+
+/datum/action/cooldown/spell/flayer/computer_recall/unset_click_ability(mob/on_who, refund_cooldown)
+	. = ..()
+	if(!marked_computer || refund_cooldown)
+		return
+	return TRUE
+
 /datum/action/cooldown/spell/flayer/computer_recall/cast(atom/cast_on)
 	var/mob/living/user = owner
 	var/obj/target = cast_on
 
 	if(!is_type_in_typecache(target, machine_typecache))
 		cling.send_swarm_message("неподходящая цель!")
+		skip_next_cooldown = TRUE
 		return
 
 	if(!marked_computer)
 		marked_computer = target
 		user.balloon_alert(user, "отмечено")
 		cling.send_swarm_message("Вы незаметно касаетесь [target.declent_ru(ACCUSATIVE)] и помечаете его как свой домашний компьютер.")
+		skip_next_cooldown = TRUE
 		return
 
 	if(SEND_SIGNAL(user, COMSIG_MOVABLE_TELEPORTING, get_turf(user)) & COMPONENT_BLOCK_TELEPORT)
+		skip_next_cooldown = TRUE
 		return FALSE
 
 	var/turf/start_turf = get_turf(target)
@@ -112,6 +131,8 @@
 	base_cost = 100
 	current_cost = 100
 	max_level = 2
+	click_to_activate = TRUE
+	unset_after_click = TRUE
 	/// How big can we make our wall
 	var/max_walls = 3
 	/// Starting turf for the wall. Should be nulled after each cast or the cancelling of a cast
@@ -151,20 +172,17 @@
 		cling.send_swarm_message(span_notice("Мы возводим кристаллизованный брандмауэр вокруг себя!"))
 		start_turf = null
 		cooldown_time = initial(cooldown_time)
-		unset_after_click = TRUE
 		return
 
 	if(start_turf && target_turf == start_turf)
 		cling.send_swarm_message(span_notice("Вы убираете пометку с тайла."))
 		start_turf = null
 		cooldown_time = initial(cooldown_time)
-		unset_after_click = TRUE
 		return
 
 	if(!start_turf)
 		start_turf = target_turf
 		cooldown_time = 0
-		unset_after_click = FALSE
 		cling.send_swarm_message(span_notice("Выберите вторую точку для создания стены."))
 		return
 
@@ -177,7 +195,6 @@
 
 	start_turf = null
 	cooldown_time = initial(cooldown_time)
-	unset_after_click = TRUE
 
 /obj/structure/tech_barrier
 	name = "crystalized firewall"

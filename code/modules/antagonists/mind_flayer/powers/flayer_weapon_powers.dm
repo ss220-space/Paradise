@@ -12,9 +12,12 @@
 	cooldown_time = 1 SECONDS
 
 /datum/action/cooldown/spell/flayer/weapon/swarmprod/on_apply()
-	if(!weapon_ref)
-		create_new_weapon()
 	var/obj/item/melee/baton/security/flayerprod/prod = weapon_ref
+	if(!prod)
+		create_new_weapon()
+		if(!weapon_ref)
+			return
+		prod = weapon_ref
 	var/obj/item/stock_parts/cell/flayerprod/cell = prod.cell
 	cell.chargerate = initial(cell.chargerate) + 200 * level
 

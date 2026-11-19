@@ -69,6 +69,8 @@
 	power_type = FLAYER_UNOBTAINABLE_POWER
 	var/weapon_type
 	var/obj/item/weapon_ref
+	/// Persistent reference to the current weapon object (survives deactivation/reactivation)
+	var/obj/item/current_weapon = null
 
 /datum/action/cooldown/spell/flayer/weapon/New()
 	. = ..()
@@ -81,6 +83,7 @@
 	if(!isnull(weapon_ref))
 		return
 	weapon_ref = new weapon_type(src)
+	current_weapon = weapon_ref
 
 /datum/action/cooldown/spell/flayer/weapon/cast(atom/cast_on)
 	var/mob/living/carbon/human/user = cast_on
@@ -90,8 +93,19 @@
 		return FALSE
 
 	if(weapon_ref && (user.l_hand == weapon_ref || user.r_hand == weapon_ref))
-		retract(user)
+		retract(user, TRUE)
 		return TRUE
+
+	if(current_weapon && istype(current_weapon, weapon_type) && !QDELETED(current_weapon) && current_weapon.loc == user)
+		weapon_ref = current_weapon
+		if(user.put_in_active_hand(weapon_ref, ignore_anim = TRUE, silent = TRUE))
+			RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(retract), override = TRUE)
+			RegisterSignal(user, COMSIG_MOB_WEAPON_APPEARS, PROC_REF(retract), override = TRUE)
+			return weapon_ref
+		weapon_ref = null
+
+	if(weapon_ref && !QDELETED(weapon_ref) && !(user.l_hand == weapon_ref || user.r_hand == weapon_ref))
+		weapon_ref = null
 
 	SEND_SIGNAL(user, COMSIG_MOB_WEAPON_APPEARS)
 
@@ -106,10 +120,14 @@
 		cling.send_swarm_message("Мы не можем достать [weapon_ref.declent_ru(ACCUSATIVE)] в этой руке...")
 		return FALSE
 
-	user.put_in_hands(weapon_ref)
-	RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(retract), override = TRUE)
-	RegisterSignal(user, COMSIG_MOB_WEAPON_APPEARS, PROC_REF(retract), override = TRUE)
-	return weapon_ref
+	if(user.put_in_active_hand(weapon_ref, ignore_anim = TRUE, silent = TRUE))
+		RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(retract), override = TRUE)
+		RegisterSignal(user, COMSIG_MOB_WEAPON_APPEARS, PROC_REF(retract), override = TRUE)
+		return weapon_ref
+
+	return FALSE
+
+
 
 /datum/action/cooldown/spell/flayer/weapon/proc/retract(mob/user, any_hand = FALSE)
 	SIGNAL_HANDLER
@@ -117,17 +135,13 @@
 		return
 	if(!any_hand && !istype(user.get_active_hand(), weapon_type))
 		return
-	var/done = FALSE
-	if(istype(user.get_active_hand(), weapon_type))
-		qdel(user.get_active_hand())
-		done = TRUE
-	if(!any_hand && istype(user.get_inactive_hand(), weapon_type))
-		qdel(user.get_inactive_hand())
-		done = TRUE
-	if(done)
-		. = COMPONENT_CANCEL_DROP
-		UnregisterSignal(owner, list(COMSIG_MOB_KEY_DROP_ITEM_DOWN, COMSIG_MOB_WEAPON_APPEARS))
+	current_weapon = weapon_ref
+	if(weapon_ref)
+		user.drop_transfer_item_to_loc(weapon_ref, user, force = TRUE, silent = TRUE)
 		weapon_ref = null
+
+	UnregisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
+	UnregisterSignal(user, COMSIG_MOB_WEAPON_APPEARS)
 
 /datum/action/cooldown/spell/flayer/augment_menu
 	name = "Протоколы улучшения"

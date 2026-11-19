@@ -178,5 +178,3 @@
 
 /obj/item/wall_bug/computer_bug/link_to_camera(obj/item/camera_bug/the_bug)
 	..()
-	if(the_bug)
-		flayer = cling

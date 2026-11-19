@@ -161,7 +161,7 @@
 		span_notice("Вы слышите гул электричества.")
 	)
 
-	if(!do_after(user, 2 SECONDS, H, show_progress = TRUE))
+	if(!do_after(user, 2 SECONDS, H))
 		if(!QDELETED(src))
 			send_swarm_message("Наша связь была неполной.")
 			harvesting = null
@@ -170,7 +170,7 @@
 
 	var/unique_drain_id = H.UID()
 
-	while(do_after(user, DRAIN_TIME, H, NONE, interaction_key = DOAFTER_SOURCE_MINDFLAYER_HARVEST, max_interact_count = 1))
+	while(do_after(user, DRAIN_TIME, H, NONE, interaction_key = DOAFTER_SOURCE_MINDFLAYER_HARVEST, max_interact_count = 1, show_progress = FALSE))
 		var/check_harvest = check_valid_harvest(H)
 		if(!check_harvest)
 			break
@@ -234,10 +234,16 @@
 		return
 	var/datum/action/cooldown/spell/flayer/existing = has_spell(to_add)
 	if(existing)
+		existing.on_apply()
+		qdel(to_add)
 		return
 	to_add.cling = src
-	powers += to_add
+	to_add.level = 1
+	to_add.current_cost += to_add.static_upgrade_increase
 	owner.AddSpell(to_add)
+	powers += to_add
+	to_add.spell_purchased()
+	check_special_stage_ability(to_add)
 
 /// Checks if the mindflayer already has a given spell type.
 /datum/antagonist/mindflayer/proc/has_spell(datum/action/cooldown/spell/flayer/to_get)
@@ -265,7 +271,6 @@
 	to_add.owner = owner.current
 	powers += to_add
 	check_special_stage_ability(to_add)
-	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
 	return TRUE
 
 /// Checks if we are eligible to get a special ability for reaching the third stage in a given subclass
