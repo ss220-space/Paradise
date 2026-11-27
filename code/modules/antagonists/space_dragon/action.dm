@@ -89,29 +89,25 @@
 	ASSERT(dragon.rift_ability == src) // Badmin protection.
 	QDEL_NULL(dragon.rift_ability) // Deletes this action when used successfully, we re-gain a new one on success later.
 
-/datum/action/innate/lesser_carp_rift
+/datum/action/cooldown/mob_cooldown/lesser_carp_rift
 	name = "малый разлом карпов"
 	desc = "Открывает малый разлом карпов, который позволяет перемещаться на малое расстояние."
 	button_icon_state = "rift"
 	background_icon_state = "bg_alien"
-	var/cooldown_time = 15 SECONDS
-	var/melee_cooldown_time = 0 SECONDS // Handled by rift
+	cooldown_time = 15 SECONDS
+	melee_cooldown_time = 0 SECONDS // Handled by rift
 	/// How far away can you place a rift?
 	var/range = 3
-	COOLDOWN_DECLARE(rift_cooldown)
 
-/datum/action/innate/lesser_carp_rift/Activate()
-	if(!COOLDOWN_FINISHED(src, rift_cooldown))
-		to_chat(owner, span_warning("Способность на перезарядке! Осталось секунд: [round(COOLDOWN_TIMELEFT(src, rift_cooldown)) / 10]!"))
-		return FALSE
+/datum/action/cooldown/mob_cooldown/lesser_carp_rift/Activate()
 	var/turf/current_location = get_turf(owner)
 	var/turf/destination = get_teleport_loc(current_location, owner, range)
 	if(!make_rift(destination))
 		return FALSE
-	COOLDOWN_START(src, rift_cooldown, cooldown_time)
+	StartCooldown()
 	return TRUE
 
-/datum/action/innate/lesser_carp_rift/proc/make_rift(atom/target_atom)
+/datum/action/cooldown/mob_cooldown/lesser_carp_rift/proc/make_rift(atom/target_atom)
 	if(owner.Adjacent(target_atom))
 		owner.balloon_alert(owner, "слишком близко!")
 		return FALSE

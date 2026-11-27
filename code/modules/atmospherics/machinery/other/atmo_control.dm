@@ -12,6 +12,7 @@
 	var/list/sensor_data = list()
 
 	var/output = SENSOR_SCAN_PRESSURE|SENSOR_SCAN_TEMPERATURE
+	var/list/output_gasses = list()
 
 /obj/machinery/atmospherics/air_sensor/Initialize(mapload)
 	. = ..()
@@ -71,8 +72,7 @@
 		return
 
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/air_sample = location.get_readonly_air()
-	var/list/gas_data = air_sample.get_interesting()
+	var/datum/gas_mixture/air_sample = location.get_air()
 
 	if(output & SENSOR_SCAN_PRESSURE)
 		sensor_data[TLV_PRESSURE] = round(air_sample.return_pressure(), 0.1)
@@ -89,11 +89,9 @@
 	if(total_moles <= 0)
 		return
 
-	var/list/gas_meta = GLOB.gas_meta
 
-	for(var/gas_key, moles in gas_data)
-		var/list/gas_meta_list = gas_meta[gas_key]
-		if(output & gas_meta_list[META_GAS_SENSOR_FLAG])
+	for(var/gas_key, moles in air_sample.moles)
+		if(gas_key in output_gasses)
 			sensor_data[gas_key] = round(100 * moles / total_moles, 0.1)
 
 /obj/machinery/atmospherics/air_sensor/o2

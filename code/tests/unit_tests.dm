@@ -41,6 +41,7 @@
 #include "test_subsystem_metric_sanity.dm"
 #include "test_tgui_create_message.dm"
 #include "test_timer_sanity.dm"
+#include "test_turf_atmos.dm"
 #include "test_washing.dm"
 #endif
 

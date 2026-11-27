@@ -21,43 +21,44 @@
 	var/list/turf/simulated/adjacent_turfs = list()
 
 	var/scrubbing = TRUE //FALSE = siphoning, TRUE = scrubbing
-	var/scrub = SCRUB_CO2
+	///The list of gases we are filtering
+	var/list/filter_types = list(/datum/gas/carbon_dioxide)
 
 	var/volume_rate = 200
 	var/widenet = FALSE //is this scrubber acting on the 3x3 area around it.
 
 	connect_types = list(1,3) //connects to regular and scrubber pipes
-
 	var/static/alist/gas_power_costs = alist(
-		SCRUB_O2 = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_N2 = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_CO2 = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_PL = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_N2O = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_H2 = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_H2O = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_TRITIUM = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_BZ = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_PLUOXIUM = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_MIASMA = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_FREON = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_NITRIUM = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_HEALIUM = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_PROTO_NITRATE = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_ZAUKER = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_HALON = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_HELIUM = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_ANTINOBLIUM = SCRUBBER_IDLE_POWER_USAGE,
-		SCRUB_HYPERNOBLIUM = SCRUBBER_IDLE_POWER_USAGE
+		/datum/gas/oxygen = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/nitrogen = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/carbon_dioxide = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/plasma = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/nitrous_oxide = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/hydrogen = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/water_vapor = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/tritium = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/bz = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/pluoxium = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/miasma = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/freon = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/nitrium = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/healium = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/proto_nitrate = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/zauker = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/halon = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/helium = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/antinoblium = SCRUBBER_IDLE_POWER_USAGE,
+		/datum/gas/hypernoblium = SCRUBBER_IDLE_POWER_USAGE
 	)
+
 
 /obj/machinery/atmospherics/unary/vent_scrubber/on
 	on = TRUE
-	scrub = parent_type::scrub|SCRUB_N2O|SCRUB_PL
+	filter_types = list(/datum/gas/carbon_dioxide, /datum/gas/nitrous_oxide, /datum/gas/plasma)
 
 /obj/machinery/atmospherics/unary/vent_scrubber/on_tox
 	on = TRUE
-	scrub = parent_type::scrub|SCRUB_N2O
+	filter_types = list(/datum/gas/carbon_dioxide, /datum/gas/nitrous_oxide)
 
 /obj/machinery/atmospherics/unary/vent_scrubber/Initialize(mapload)
 	. = ..()
@@ -161,7 +162,7 @@
 		"power" = on,
 		"scrubbing" = scrubbing,
 		"widenet" = widenet,
-		"filter" = scrub,
+		"filter" = filter_types,
 	)
 
 	return data
@@ -190,10 +191,10 @@
 
 	if("scrub" in params)
 		var/scrub_flag = params["scrub"]
-		if(scrub_flag & scrub)
-			scrub &= ~scrub_flag
+		if(scrub_flag in filter_types)
+			filter_types -= scrub_flag
 		else
-			scrub |= scrub_flag
+			filter_types |= scrub_flag
 
 	update_appearance(UPDATE_ICON)
 
@@ -230,7 +231,7 @@
 	if(!tile || !istype(tile))
 		return FALSE
 
-	if(scrubbing && !should_scrub(tile.get_readonly_air()))
+	if(scrubbing && !should_scrub(tile.get_air()))
 		return FALSE
 
 	var/datum/milla_safe/vent_scrubber_process/milla = new()
@@ -240,23 +241,9 @@
 	if(!scrubbing)
 		return FALSE
 
-	var/list/mixture = environment.get_interesting()
-	var/list/gas_meta = GLOB.gas_meta
+	return length(filter_types & environment.moles)
 
-	for(var/gas_key, value in mixture)
-		var/list/gas_meta_list = gas_meta[gas_key]
-		if(gas_meta_list[META_GAS_SCRUB_FLAG] & scrub)
-			if(value > MINIMUM_MOLE_COUNT)
-				return TRUE
-
-	return FALSE
-
-#define SCRUB_GAS_SIMPLE(bit, gas_name) \
-	if(scrub & bit) { \
-		filtered_out.set_##gas_name(removed.gas_name()); \
-		removed.set_##gas_name(0); \
-	}
-
+#define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
 /datum/milla_safe/vent_scrubber_process
 
 /datum/milla_safe/vent_scrubber_process/on_run(obj/machinery/atmospherics/unary/vent_scrubber/scrubber, turf/simulated/tile)
@@ -264,52 +251,41 @@
 		return FALSE
 
 	var/datum/gas_mixture/environment = get_turf_air(tile)
+	var/datum/gas_mixture/air_contents = scrubber.air_contents
+	var/list/filter_types = scrubber.filter_types
+	var/list/env_cached_moles = environment.moles
+	var/volume_rate = scrubber.volume_rate
 
 	if(scrubber.scrubbing)
-		if(scrubber.should_scrub(environment))
-			var/transfer_moles = min(1, scrubber.volume_rate / environment.volume) * environment.total_moles()
-
-			//Take a gas sample
-			var/datum/gas_mixture/removed = environment.remove(transfer_moles)
-			if(isnull(removed)) //in space
-				return
-
-			var/scrub = scrubber.scrub
-
-			//Filter it
+		if(length(env_cached_moles & filter_types))
+			///contains all of the gas we're sucking out of the tile, gets put into our parent pipenet
 			var/datum/gas_mixture/filtered_out = new
-			filtered_out.set_temperature(removed.temperature())
+			var/list/filtered_out_cached_moles = filtered_out.moles
+			filtered_out.set_temperature(environment.temperature())
 
-			SCRUB_GAS_SIMPLE(SCRUB_O2, oxygen)
-			SCRUB_GAS_SIMPLE(SCRUB_N2, nitrogen)
-			SCRUB_GAS_SIMPLE(SCRUB_CO2, carbon_dioxide)
-			SCRUB_GAS_SIMPLE(SCRUB_PL, toxins)
-			SCRUB_GAS_SIMPLE(SCRUB_N2O, sleeping_agent)
-			SCRUB_GAS_SIMPLE(SCRUB_H2, hydrogen)
-			SCRUB_GAS_SIMPLE(SCRUB_H2O, water_vapor)
+			///maximum percentage of the turfs gas we can filter
+			var/removal_ratio =  min(1, volume_rate / environment.volume)
 
-			SCRUB_GAS_SIMPLE(SCRUB_TRITIUM, tritium)
-			SCRUB_GAS_SIMPLE(SCRUB_BZ, bz)
-			SCRUB_GAS_SIMPLE(SCRUB_PLUOXIUM, pluoxium)
-			SCRUB_GAS_SIMPLE(SCRUB_MIASMA, miasma)
-			SCRUB_GAS_SIMPLE(SCRUB_FREON, freon)
-			SCRUB_GAS_SIMPLE(SCRUB_NITRIUM, nitrium)
-			SCRUB_GAS_SIMPLE(SCRUB_HEALIUM, healium)
-			SCRUB_GAS_SIMPLE(SCRUB_PROTO_NITRATE, proto_nitrate)
-			SCRUB_GAS_SIMPLE(SCRUB_ZAUKER, zauker)
-			SCRUB_GAS_SIMPLE(SCRUB_HALON, halon)
-			SCRUB_GAS_SIMPLE(SCRUB_HELIUM, helium)
-			SCRUB_GAS_SIMPLE(SCRUB_ANTINOBLIUM, antinoblium)
-			SCRUB_GAS_SIMPLE(SCRUB_HYPERNOBLIUM, hypernoblium)
+			var/total_moles_to_remove = 0
+			for(var/gas_id in filter_types & env_cached_moles)
+				total_moles_to_remove += env_cached_moles[gas_id]
 
-			if(removed.agent_b() > 0)
-				filtered_out.set_agent_b(removed.agent_b())
-				removed.set_agent_b(0)
+			if(total_moles_to_remove == 0)//sometimes this gets non gc'd values
+				environment.garbage_collect()
+				return FALSE
+
+			for(var/gas_id in filter_types & env_cached_moles)
+				filtered_out.add_gas(gas_id)
+				//take this gases portion of removal_ratio of the turfs air, or all of that gas_id if less than or equal to MINIMUM_MOLES_TO_SCRUB
+				var/transferred_moles = max(QUANTIZE(env_cached_moles[gas_id] * removal_ratio * (env_cached_moles[gas_id] / total_moles_to_remove)), min(MINIMUM_MOLES_TO_SCRUB, env_cached_moles[gas_id]))
+
+				filtered_out_cached_moles[gas_id] = transferred_moles
+				env_cached_moles[gas_id] -= transferred_moles
+
+			environment.garbage_collect()
 
 			//Remix the resulting gases
-			scrubber.air_contents.merge(filtered_out)
-
-			environment.merge(removed)
+			air_contents.merge(filtered_out)
 
 	else //Just siphoning all air
 		if(scrubber.air_contents.return_pressure() >= (50 * ONE_ATMOSPHERE))
@@ -325,7 +301,8 @@
 		scrubber.parent.update = TRUE
 
 	return TRUE
-//#undef SCRUB_GAS_SIMPLE
+
+#undef MINIMUM_MOLES_TO_SCRUB
 
 /obj/machinery/atmospherics/unary/vent_scrubber/power_change(forced = FALSE)
 	if(!..())

@@ -244,7 +244,7 @@
 			environment = O.return_obj_air()
 		if(isnull(environment))
 			var/turf/T = get_turf(H)
-			environment = T.get_readonly_air()
+			environment = T.get_air()
 		if(environment)
 			if(environment.total_moles())
 				if(environment.oxygen() && environment.oxygen() >= OXYCONCEN_PLASMEN_IGNITION) //Same threshhold that extinguishes fire

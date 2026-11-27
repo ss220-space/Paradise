@@ -5,8 +5,10 @@
 			Обладает средней степенью проницаемости веществ и минимальным коэффициентом проницаемости газов."
 	icon_state = "breath"
 	item_state = "breath"
-	clothing_flags = AIRTIGHT
+	clothing_flags = MASKINTERNALS
 	flags_cover = MASKCOVERSMOUTH
+	visor_flags = MASKINTERNALS
+	visor_flags_cover = MASKCOVERSMOUTH
 	gas_transfer_coefficient = 0.10
 	permeability_coefficient = 0.50
 	actions_types = list(/datum/action/item_action/adjust)
@@ -31,6 +33,8 @@
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_WRYN = 'icons/mob/clothing/species/wryn/mask.dmi',
 	)
+	/// Can this mask be adjusted?
+	var/adjustable = TRUE
 
 /obj/item/clothing/mask/breath/get_ru_names()
 	return alist(
@@ -47,11 +51,19 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/breath/attack_self(mob/user)
-	adjustmask(user)
+	if(adjustable)
+		adjust_visor(user)
 
-/obj/item/clothing/mask/breath/click_alt(mob/living/user)
-	adjustmask(user)
+/obj/item/clothing/mask/breath/click_alt(mob/user)
+	if(!adjustable)
+		return
+	adjust_visor(user)
 	return CLICK_ACTION_SUCCESS
+
+/obj/item/clothing/mask/breath/examine(mob/user)
+	. = ..()
+	if(adjustable)
+		. += span_notice("Alt-click [src] to adjust it.")
 
 /obj/item/clothing/mask/breath/medical
 	name = "medical mask"

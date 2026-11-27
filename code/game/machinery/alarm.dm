@@ -28,33 +28,6 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	"[AALARM_MODE_FLOOD]" = "Flood",
 ))
 
-GLOBAL_LIST_INIT(human_tlv, list(
-		TLV_O2 = new /datum/tlv/oxygen(),
-		TLV_N2 = new /datum/tlv/nitrogen(),
-		TLV_CO2 = new /datum/tlv/carbon_dioxide(),
-		TLV_PL = new /datum/tlv/dangerous(),
-		TLV_N2O = new /datum/tlv/dangerous(),
-		TLV_H2 = new /datum/tlv/dangerous(),
-		TLV_H2O = new /datum/tlv/water_vapor(),
-		TLV_TRITIUM = new /datum/tlv/dangerous(),
-		TLV_BZ = new /datum/tlv/dangerous(),
-		TLV_PLUOXIUM = new /datum/tlv/ignore(),
-		TLV_MIASMA = new /datum/tlv/dangerous(),
-		TLV_FREON = new /datum/tlv/dangerous(),
-		TLV_NITRIUM = new /datum/tlv/dangerous(),
-		TLV_HEALIUM = new /datum/tlv/dangerous(),
-		TLV_PROTO_NITRATE = new /datum/tlv/dangerous(),
-		TLV_ZAUKER = new /datum/tlv/dangerous(),
-		TLV_HALON = new /datum/tlv/dangerous(),
-		TLV_HELIUM = new /datum/tlv/ignore(),
-		TLV_ANTINOBLIUM = new /datum/tlv/ignore(),
-		TLV_HYPERNOBLIUM = new /datum/tlv/ignore(),
-		TLV_OTHER = new /datum/tlv/other_gas(),
-		TLV_PRESSURE = new /datum/tlv/pressure(),
-		TLV_TEMPERATURE = new /datum/tlv/temperature()
-	))
-
-
 /obj/machinery/alarm
 	name = "air alarm"
 	icon = 'icons/obj/machines/monitors.dmi'
@@ -134,28 +107,43 @@ GLOBAL_LIST_INIT(human_tlv, list(
 			AA.preset = preset
 			apply_preset(AALARM_PRESET_HUMAN) // Only this air alarm should send a cycle.
 
-	var/list/tlv_config = GLOB.human_tlv.Copy()
+	var/list/tlv_collection = calculate_tlv()
 
 	switch(preset)
 		if(AALARM_PRESET_VOX)
-			tlv_config[TLV_O2] = new /datum/tlv/vox_oxygen()
-			tlv_config[TLV_N2] = new /datum/tlv/oxygen()
-			tlv_config[TLV_TEMPERATURE] = new /datum/tlv/vox_temperature()
+			tlv_collection[/datum/gas/oxygen] = new /datum/tlv/vox_oxygen()
+			tlv_collection[/datum/gas/nitrogen] = new /datum/tlv/oxygen()
+			tlv_collection[TLV_TEMPERATURE] = new /datum/tlv/vox_temperature()
 
 		if(AALARM_PRESET_COLDROOM)
-			tlv_config[TLV_H2] = new /datum/tlv/dangerous()
-			tlv_config[TLV_PRESSURE] = new /datum/tlv/cold_room_pressure()
-			tlv_config[TLV_TEMPERATURE] = new /datum/tlv/cold_room_temperature()
+			tlv_collection[TLV_PRESSURE] = new /datum/tlv/cold_room_pressure()
+			tlv_collection[TLV_TEMPERATURE] = new /datum/tlv/cold_room_temperature()
 
 		if(AALARM_PRESET_SERVER)
-			for(var/key in tlv_config)
-				tlv_config[key] = new /datum/tlv/ignore()
-			tlv_config[TLV_TEMPERATURE] = new /datum/tlv/server_temperature()
+			for(var/key in tlv_collection)
+				tlv_collection[key] = new /datum/tlv/no_checks()
+			tlv_collection[TLV_TEMPERATURE] = new /datum/tlv/server_temperature()
 
-	TLV = tlv_config
+	TLV = tlv_collection
 	if(!no_cycle_after)
 		mode = AALARM_MODE_CYCLE
 		apply_mode()
+
+/proc/calculate_tlv()
+	var/list/tlv_collection = list()
+	var/list/cached_gas_info = GLOB.meta_gas_info
+	tlv_collection[TLV_PRESSURE] = new /datum/tlv/pressure
+	tlv_collection[TLV_TEMPERATURE] = new /datum/tlv/temperature
+	for(var/datum/gas/gas_path as anything in cached_gas_info[META_GAS_ID])
+		if(ispath(gas_path, /datum/gas/oxygen))
+			tlv_collection[gas_path] = new /datum/tlv/oxygen
+		else if(ispath(gas_path, /datum/gas/carbon_dioxide))
+			tlv_collection[gas_path] = new /datum/tlv/carbon_dioxide
+		else if(cached_gas_info[META_GAS_DANGER][gas_path])
+			tlv_collection[gas_path] = new /datum/tlv/dangerous
+		else
+			tlv_collection[gas_path] = new /datum/tlv/no_checks
+	return tlv_collection
 
 /obj/machinery/alarm/Initialize(mapload, direction, building = FALSE)
 	. = ..()
@@ -217,8 +205,8 @@ GLOBAL_LIST_INIT(human_tlv, list(
 		var/datum/milla_safe/airalarm_heat_cool/milla = new()
 		milla.invoke_async(src)
 
-	var/datum/gas_mixture/environment = location.get_readonly_air()
-	var/list/gas_data = environment.get_interesting()
+	var/datum/gas_mixture/environment = location.get_air()
+	var/list/gas_data = environment.moles
 	var/GET_PP = R_IDEAL_GAS_EQUATION * environment.temperature() / environment.volume
 	var/datum/tlv/cur_tlv
 
@@ -560,8 +548,8 @@ GLOBAL_LIST_INIT(human_tlv, list(
 	if(!istype(location))
 		return
 
-	var/datum/gas_mixture/environment = location.get_readonly_air()
-	var/list/gas_data = gas_mixture_parser_faster(environment)
+	var/datum/gas_mixture/environment = location.get_air()
+	var/list/gas_data = gas_mixture_parser(environment)
 
 	var/total = gas_data[TLV_TOTAL_MOLES] || 1
 	var/GET_PP = R_IDEAL_GAS_EQUATION * gas_data[TLV_TEMPERATURE] / environment.return_volume()
@@ -575,8 +563,7 @@ GLOBAL_LIST_INIT(human_tlv, list(
 	var/pressure_danger = pressure_tlv.get_danger_level(environment_pressure)
 	danger_levels += pressure_danger
 
-	for(var/gas_key in GLOB.gas_meta)
-		var/moles = gas_data[gas_key] || 0
+	for(var/gas_key, moles in gas_data["gases"])
 		var/percent = moles / total * 100
 		var/partial_pressure = moles * GET_PP
 		var/datum/tlv/cur_tlv = TLV[gas_key]
@@ -676,10 +663,10 @@ GLOBAL_LIST_INIT(human_tlv, list(
 	var/datum/tlv/selected
 	var/list/thresholds = list()
 
-	for(var/gas_id, meta_list in GLOB.gas_meta)
+	for(var/gas_id, meta_list in GLOB.meta_gas_info)
 		var/list/gas_info = meta_list
 		thresholds += list(list("name" = gas_info[META_GAS_NAME], "settings" = list()))
-		selected = TLV[gas_id] || TLV[TLV_OTHER]
+		selected = TLV[gas_id]
 		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "min2", "selected" = selected.min2))
 		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "min1", "selected" = selected.min1))
 		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "max1", "selected" = selected.max1))

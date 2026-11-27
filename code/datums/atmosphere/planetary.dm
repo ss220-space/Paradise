@@ -1,21 +1,21 @@
 // Atmos types used for planetary airs
 /datum/atmosphere/lavaland
-	id = ENVIRONMENT_LAVALAND
+	id = LAVALAND_DEFAULT_ATMOS
 
 	base_gases = list(
-		ATMOSPHERE_OXYGEN = 9,
-		ATMOSPHERE_NITROGEN = 18,
+		/datum/gas/oxygen = 9,
+		/datum/gas/nitrogen = 18,
 	)
 	normal_gases = list(
-		ATMOSPHERE_OXYGEN = 10,
-		ATMOSPHERE_NITROGEN = 10,
-		ATMOSPHERE_CARBON_DIOXIDE = 10,
+		/datum/gas/oxygen = 10,
+		/datum/gas/nitrogen = 10,
+		/datum/gas/carbon_dioxide = 10,
 	)
 	restricted_gases = list(
-		ATMOSPHERE_TOXINS = 0.1,
-		ATMOSPHERE_BZ = 1.2,
-		ATMOSPHERE_MIASMA = 1.2,
-		ATMOSPHERE_WATER_VAPOR = 0.1,
+		/datum/gas/plasma = 0.1,
+		/datum/gas/bz = 1.2,
+		/datum/gas/miasma = 1.2,
+		/datum/gas/water_vapor = 0.1,
 	)
 	restricted_chance = 30
 
@@ -27,21 +27,21 @@
 	maximum_pressure = LAVALAND_EQUIPMENT_EFFECT_PRESSURE - 1
 
 /datum/atmosphere/cold
-	id = ENVIRONMENT_COLD
+	id = ICEMOON_DEFAULT_ATMOS
 
 	base_gases = list(
-		ATMOSPHERE_OXYGEN = 5,
-		ATMOSPHERE_NITROGEN = 10,
+		/datum/gas/oxygen = 5,
+		/datum/gas/nitrogen = 10,
 	)
 	normal_gases = list(
-		ATMOSPHERE_OXYGEN = 10,
-		ATMOSPHERE_NITROGEN = 10,
-		ATMOSPHERE_CARBON_DIOXIDE = 10,
+		/datum/gas/oxygen = 10,
+		/datum/gas/nitrogen = 10,
+		/datum/gas/carbon_dioxide = 10,
 	)
 	restricted_gases = list(
-		ATMOSPHERE_TOXINS = 0.1,
-		ATMOSPHERE_WATER_VAPOR = 0.1,
-		ATMOSPHERE_MIASMA = 1.2,
+		/datum/gas/plasma = 0.1,
+		/datum/gas/water_vapor = 0.1,
+		/datum/gas/miasma = 1.2,
 	)
 	restricted_chance = 20
 
@@ -52,11 +52,11 @@
 	maximum_pressure = LAVALAND_EQUIPMENT_EFFECT_PRESSURE - 1
 
 /datum/atmosphere/temperate
-	id = ENVIRONMENT_TEMPERATE
+	id = TEMPERATE_DEFAULT_ATMOS
 
 	base_gases = list(
-		ATMOSPHERE_OXYGEN = MOLES_O2STANDARD,
-		ATMOSPHERE_NITROGEN = MOLES_N2STANDARD,
+		/datum/gas/oxygen = MOLES_O2STANDARD,
+		/datum/gas/nitrogen = MOLES_N2STANDARD,
 	)
 	normal_gases = list()
 	restricted_gases = list()

@@ -247,12 +247,6 @@
 /datum/action/item_action/laugh_track
 	name = "Проиграть смех"
 
-/datum/action/item_action/adjust
-
-/datum/action/item_action/adjust/New(Target)
-	..()
-	name = "Поднять/Опустить [target]"
-
 /datum/action/item_action/pontificate
 	name = "Крутить усы"
 

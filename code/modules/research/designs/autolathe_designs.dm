@@ -1028,3 +1028,23 @@
 	materials = list(MAT_METAL = 40000) //20 metal
 	build_path = /obj/item/weapon_cell/energy_gun
 	category = list(PRINTER_CATEGORY_HACKED, AUTOLATHE_CATEGORY_SECURITY)
+
+/datum/design/gas_filter
+	id = "gas_filter"
+	build_type = PROTOLATHE | AUTOLATHE
+	materials = list(MAT_METAL = SMALL_MATERIAL_AMOUNT)
+	build_path = /obj/item/gas_filter
+	category = list(
+		AUTOLATHE_CATEGORY_MISC,
+		PROTOLATHE_CATEGORY_EQUIPMENT,
+	)
+
+/datum/design/plasmaman_gas_filter
+	id = "plasmaman_gas_filter"
+	build_type = PROTOLATHE | AUTOLATHE
+	materials = list(MAT_METAL = SMALL_MATERIAL_AMOUNT)
+	build_path = /obj/item/gas_filter/plasmaman
+	category = list(
+		AUTOLATHE_CATEGORY_MISC,
+		PROTOLATHE_CATEGORY_EQUIPMENT,
+	)

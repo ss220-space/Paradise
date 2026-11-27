@@ -604,7 +604,7 @@
 	var/update_flags = STATUS_UPDATE_NONE
 	if(prob(55))
 		update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-	if(M.bodytemperature > BODYTEMP_NORMAL)
+	if(M.bodytemperature > M.get_body_temp_normal())
 		M.adjust_bodytemperature(-10)
 	return ..() | update_flags
 
@@ -1155,20 +1155,20 @@
 	var/update_flags = overdose_info[REAGENT_OVERDOSE_FLAGS]
 	if(severity == 1)
 		if(effect <= 2)
-			M.vomit(0, VOMIT_BLOOD, 0 SECONDS)
+			M.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 			M.AdjustBlood(-rand(5, 10))
 		else if(effect <= 4)
-			M.vomit(0, VOMIT_BLOOD, 0 SECONDS)
+			M.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 			M.AdjustBlood(-rand(1, 2))
 	else if(severity == 2)
 		if(effect <= 2)
 			M.visible_message(span_warning("[M] тряс[PLUR_YOT_YUT(M)]ся, кровь хлещет прямо из [GEND_HIS_HER(M)] пор!"))
 			M.bleed(rand(10, 20))
 		else if(effect <= 4)
-			M.vomit(0, VOMIT_BLOOD, 0 SECONDS)
+			M.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 			M.AdjustBlood(-rand(5, 10))
 		else if(effect <= 8)
-			M.vomit(0, VOMIT_BLOOD, 0 SECONDS)
+			M.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 			M.AdjustBlood(-rand(1, 2))
 	return list(effect, update_flags)
 
@@ -1186,9 +1186,7 @@
 	var/temperature_effect = 40
 
 /datum/reagent/medicine/teporone/on_mob_life(mob/living/M)
-	var/normal_temperature = M?.dna?.species.body_temperature
-	if(!normal_temperature)
-		normal_temperature = BODYTEMP_NORMAL
+	var/normal_temperature = M?.get_body_temp_normal(apply_change = FALSE)
 	var/difference = M.bodytemperature - normal_temperature
 	if(abs(difference) > temperature_effect)
 		var/current_effect = difference > 0 ? -temperature_effect : temperature_effect
@@ -1606,9 +1604,7 @@
 /datum/reagent/medicine/pure_plasma/on_mob_life(mob/living/carbon/M)
 	var/update_flags = STATUS_UPDATE_NONE
 	if(isplasmaman(M))
-		var/normal_temperature = M?.dna?.species.body_temperature
-		if(!normal_temperature)
-			normal_temperature = BODYTEMP_NORMAL
+		var/normal_temperature = M?.get_body_temp_normal(apply_change = FALSE)
 		if(M.bodytemperature < normal_temperature)
 			M.adjust_bodytemperature(5 * TEMPERATURE_DAMAGE_COEFFICIENT)
 		update_flags |= M.adjustBruteLoss(-0.25, FALSE, affect_robotic = FALSE)
@@ -1768,7 +1764,7 @@
 	if(volume < 20)
 		if(prob(10))
 			to_chat(user, span_warning("Вы кашляете запекшейся кровью!"))
-			user.vomit(0, VOMIT_BLOOD, 0)
+			user.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 			user.AdjustBlood(-15)
 			return .
 
@@ -1782,7 +1778,7 @@
 	if(prob(10))
 		to_chat(user, span_danger("Вы захлёбываетесь собственной кровью!"))
 		user.AdjustLoseBreath(2 SECONDS)
-		user.vomit(0, VOMIT_BLOOD, 0)
+		user.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 		user.AdjustBlood(-30)
 		return .
 

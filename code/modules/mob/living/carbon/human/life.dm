@@ -179,7 +179,7 @@
 			if(species.breathid == "o2")
 				throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
 			else if(species.breathid == "tox")
-				throw_alert(ALERT_NOT_ENOUGH_TOX, /atom/movable/screen/alert/not_enough_tox)
+				throw_alert(ALERT_NOT_ENOUGH_PLASMA, /atom/movable/screen/alert/not_enough_plas)
 			else if(species.breathid == "co2")
 				throw_alert( ALERT_NOT_ENOUGH_CO2, /atom/movable/screen/alert/not_enough_co2)
 			else if(species.breathid == "n2")
@@ -333,7 +333,7 @@
 	if((suit_flags & STOPSPRESSUREDAMAGE) && (head_flags & STOPSPRESSUREDAMAGE))
 		return
 
-	for(var/gas_id, gas_amount in environment.get_interesting())
+	for(var/gas_id, gas_amount in environment.moles)
 		switch(gas_id)
 			if(TLV_ANTINOBLIUM) // Antinoblium - irradiates the target.
 				if(gas_amount >= MOLES_GAS_VISIBLE && prob(min(gas_amount, 100)))

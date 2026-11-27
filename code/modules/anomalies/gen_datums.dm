@@ -34,7 +34,7 @@
 		return FALSE
 
 	for(var/turf/T in range(center, range))
-		if(!issimulatedturf(T) || !T.is_safe())
+		if(is_safe_turf(T, extended_safety_checks = TRUE))
 			return FALSE
 
 	return TRUE

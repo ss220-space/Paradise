@@ -312,12 +312,10 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	// Extra effects should always fire after the compositions are all finished
 	// Some extra effects like [/datum/sm_gas/carbon_dioxide/extra_effects]
 	// needs more than one gas and rely on a fully parsed gas_percentage.
-	var/list/gases = absorbed_gasmix.get_interesting()
-	for(var/tlv_id in gases)
-		var/datum/sm_gas/sm_gas = current_gas_behavior[tlv_id]
-		if(!sm_gas)
-			continue
-		sm_gas.extra_effects(src)
+	var/list/cached_current_gas_behavior = current_gas_behavior
+	for(var/gas_path in absorbed_gasmix.moles)
+		var/datum/sm_gas/sm_gas = cached_current_gas_behavior[gas_path]
+		sm_gas?.extra_effects(src)
 
 	// PART 3: POWER PROCESSING
 	internal_energy_factors = calculate_internal_energy()
@@ -359,11 +357,14 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	var/device_energy = internal_energy * REACTION_POWER_MODIFIER
 
 	/// Do waste on another gasmix so we can keep a copy of the gasmix we use for processing.
-	absorbed_gasmix.set_temperature((absorbed_gasmix.temperature() + device_energy * waste_multiplier / THERMAL_RELEASE_MODIFIER))
-	absorbed_gasmix.set_temperature(clamp(absorbed_gasmix.temperature(), TCMB, 2500 * waste_multiplier))
-	absorbed_gasmix.set_toxins(absorbed_gasmix.toxins() + max(device_energy * waste_multiplier / PLASMA_RELEASE_MODIFIER, 0))
-	absorbed_gasmix.set_oxygen((absorbed_gasmix.oxygen() + max(((device_energy + absorbed_gasmix.temperature() * waste_multiplier) - T0C) / OXYGEN_RELEASE_MODIFIER, 0)))
-	env.merge(absorbed_gasmix)
+	var/datum/gas_mixture/merged_gasmix = absorbed_gasmix.copy()
+	merged_gasmix.set_temperature((merged_gasmix.temperature() + device_energy * waste_multiplier / THERMAL_RELEASE_MODIFIER))
+	merged_gasmix.set_temperature(clamp(merged_gasmix.temperature(), TCMB, 2500 * waste_multiplier))
+	merged_gasmix.assert_gases(/datum/gas/plasma, /datum/gas/oxygen)
+	merged_gasmix.moles[/datum/gas/plasma] += max(device_energy * waste_multiplier / PLASMA_RELEASE_MODIFIER, 0)
+	merged_gasmix.moles[/datum/gas/oxygen] += max(((device_energy + merged_gasmix.temperature() * waste_multiplier) - T0C) / OXYGEN_RELEASE_MODIFIER, 0)
+	merged_gasmix.garbage_collect()
+	env.merge(merged_gasmix)
 	recalculate_atmos_connectivity()
 
 	// PART 6: EXTRA BEHAVIOUR
@@ -688,23 +689,19 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 		return
 
 	var/cached_current_gas_behavior = current_gas_behavior
-
-	var/list/gases = absorbed_gasmix.get_interesting()
 	var/cached_gas_percentage = gas_percentage
-	for(var/tlv_id, mole_count in gases)
+	for(var/gas_path, mole_count in absorbed_gasmix.moles)
 		if(mole_count < MINIMUM_MOLE_COUNT) //save processing power from small amounts like these
 			continue
-
-		cached_gas_percentage[tlv_id] = mole_count / total_moles
-		var/datum/sm_gas/sm_gas = cached_current_gas_behavior[tlv_id]
+		cached_gas_percentage[gas_path] = mole_count / total_moles
+		var/datum/sm_gas/sm_gas = cached_current_gas_behavior[gas_path]
 		if(!sm_gas)
 			continue
-
-		gas_power_transmission_rate += sm_gas.power_transmission * cached_gas_percentage[tlv_id]
-		gas_heat_modifier += sm_gas.heat_modifier * cached_gas_percentage[tlv_id]
-		gas_heat_resistance += sm_gas.heat_resistance * cached_gas_percentage[tlv_id]
-		gas_heat_power_generation += sm_gas.heat_power_generation * cached_gas_percentage[tlv_id]
-		gas_powerloss_inhibition += sm_gas.powerloss_inhibition * cached_gas_percentage[tlv_id]
+		gas_power_transmission_rate += sm_gas.power_transmission * cached_gas_percentage[gas_path]
+		gas_heat_modifier += sm_gas.heat_modifier * cached_gas_percentage[gas_path]
+		gas_heat_resistance += sm_gas.heat_resistance * cached_gas_percentage[gas_path]
+		gas_heat_power_generation += sm_gas.heat_power_generation * cached_gas_percentage[gas_path]
+		gas_powerloss_inhibition += sm_gas.powerloss_inhibition * cached_gas_percentage[gas_path]
 
 	gas_heat_power_generation = clamp(gas_heat_power_generation, 0, 1)
 	gas_powerloss_inhibition = clamp(gas_powerloss_inhibition, 0, 1)
@@ -1103,7 +1100,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	var/turf/target_turf = get_turf(target)
 	var/pressure = 1
 	// Calculate pressure and do electrolysis.
-	var/datum/gas_mixture/air_mixture = target_turf?.get_readonly_air()
+	var/datum/gas_mixture/air_mixture = target_turf?.get_air()
 	if(air_mixture)
 		pressure = max(1, air_mixture.return_pressure())
 		var/datum/milla_safe/supermatter_electrolyze/milla = new()

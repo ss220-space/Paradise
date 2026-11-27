@@ -511,6 +511,7 @@
 #define STATION_TRAIT_UPGRADED_ARMORY "station_trait_upgraded_armory"
 #define STATION_TRAIT_GREEN_ENERGY "station_trait_green_energy"
 #define STATION_TRAIT_OUTDATED_HARDSUITS "station_trait_outdated_hardsuits"
+#define STATION_TRAIT_UNNATURAL_ATMOSPHERE "station_trait_unnatural_atmosphere"
 
 // MARK: Radiation
 /// Marks that this object is irradiated
@@ -703,3 +704,16 @@
 
 /// Trait that allows an item to perform holy rites akin to a nullrod
 #define TRAIT_NULLROD_ITEM "nullrod_item"
+
+#define TRAIT_ANOSMIA "anosmia"
+
+#define TRAIT_NO_BREATHLESS_DAMAGE "spacebreathing"
+
+#define TRAIT_KEEN_NOSE "keen_nose"
+
+#define TRAIT_TOXINLOVER "toxinlover"
+
+/// Mob is immune to toxin damage
+#define TRAIT_TOXIMMUNE "toxin_immune"
+
+#define TRAIT_STRONG_STOMACH "strong_stomach"

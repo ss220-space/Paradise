@@ -100,3 +100,9 @@ GLOBAL_LIST_EMPTY(snowstorm_sounds)
 GLOBAL_LIST_EMPTY(world_flora)
 
 GLOBAL_LIST_EMPTY(zombie_classes)
+
+GLOBAL_LIST_INIT(floor_diseases, list(
+	/datum/disease/virus/nebula_nausea = 2,
+	/datum/disease/virus/gastritium = 2,
+	/datum/disease/virus/carpellosis = 1,
+))

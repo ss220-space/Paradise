@@ -971,11 +971,11 @@ GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEG
 		if(green)
 			if(!no_text)
 				visible_message(span_warning("[src.name] вырвало зелёной липкой массой!"),span_warning("Вас вырвало зелёной липкой массой!"))
-			location.add_vomit_floor(FALSE, TRUE)
+			location.add_vomit_floor(src, vomit_type = /obj/effect/decal/cleanable/vomit/green)
 		else
 			if(!no_text)
 				visible_message(span_warning("[src.name] наблевал[GEND_A_O_I(src)] на себя!"),span_warning("Вы наблевали на себя!"))
-			location.add_vomit_floor(TRUE)
+			location.add_vomit_floor(src, vomit_type = /obj/effect/decal/cleanable/vomit/tox)
 
 /mob/proc/AddSpell(datum/action/cooldown/spell/spell)
 	if(!istype(spell))

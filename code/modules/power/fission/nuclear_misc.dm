@@ -155,7 +155,7 @@
 	var/list/gasdata = list()
 	var/max_moles = air.total_moles()
 	var/list/datum/reactor_gas_effect/gas_data = GLOB.reactor_coolant_effects
-	for(var/gas, amount in air.get_interesting())
+	for(var/gas, amount in air.moles)
 		var/list/gas_info = list()
 		gas_info["name"] = gas
 		gas_info["amount"] = amount
@@ -166,7 +166,7 @@
 	gasdata = list()
 	max_moles = active.moderator_gas.total_moles()
 	gas_data = GLOB.reactor_moderator_effects
-	for(var/gas, amount in active.moderator_gas.get_interesting())
+	for(var/gas, amount in active.moderator_gas.moles)
 		var/list/gas_info = list()
 		gas_info["name"] = gas
 		gas_info["amount"] = amount

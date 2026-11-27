@@ -137,6 +137,10 @@
 	var/mob/owner
 	/// Boolean. If TRUE, the Click() proc will attempt to Click() on the master first if there is a master.
 	var/click_master = TRUE
+	///If set, this overlay will be added to the icon.
+	var/overlay_state
+	///The file to fetch the overlay from
+	var/overlay_icon = 'icons/hud/screen_alert.dmi'
 
 /atom/movable/screen/alert/Initialize(mapload, datum/hud/hud_owner)
 	. = ..()
@@ -174,6 +178,8 @@
 	var/atom/our_master = master_ref?.resolve()
 	if(istype(our_master) && !QDELETED(our_master))
 		. += add_atom_icon(our_master)
+	if(overlay_state)
+		. += mutable_appearance(overlay_icon, overlay_state)
 
 /// Returns a copy of the appearance of the atom, with its base pixel coordinates. Useful for overlays
 /atom/movable/screen/alert/proc/add_atom_icon(atom/atom)
@@ -216,42 +222,53 @@
 /atom/movable/screen/alert/not_enough_oxy
 	name = "Удушье (Недостаток  O2)"
 	desc = "Вам не хватает кислорода.<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "not_enough_oxy"
+	icon_state = ALERT_NOT_ENOUGH_OXYGEN
 
 /atom/movable/screen/alert/too_much_oxy
 	name = "Удушье (Избыток O2)"
 	desc = "В воздухе слишком много кислорода!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "too_much_oxy"
+	icon_state = ALERT_TOO_MUCH_OXYGEN
 
 /atom/movable/screen/alert/not_enough_nitro
 	name = "Удушье (Недостаток N)"
 	desc = "Вам не хватает азота.<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "not_enough_nitro"
+	icon_state = ALERT_NOT_ENOUGH_NITRO
 
 /atom/movable/screen/alert/too_much_nitro
 	name = "Удушье (Избыток N)"
 	desc = "Слишком много азота в воздухе!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "too_much_nitro"
+	icon_state = ALERT_TOO_MUCH_NITRO
 
 /atom/movable/screen/alert/not_enough_co2
 	name = "Удушье (Недостаток CO2)"
 	desc = "Вам не хватает углекислого газа!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "not_enough_co2"
+	icon_state = ALERT_NOT_ENOUGH_CO2
 
 /atom/movable/screen/alert/too_much_co2
 	name = "Удушье (Избыток CO2)"
 	desc = "Слишком много углекислого газа в воздухе!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "too_much_co2"
+	icon_state = ALERT_TOO_MUCH_CO2
 
-/atom/movable/screen/alert/not_enough_tox
+/atom/movable/screen/alert/not_enough_plas
 	name = "Удушье (Недостаток Плазмы)"
 	desc = "Вам не хватает плазмы!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "not_enough_tox"
+	icon_state = ALERT_NOT_ENOUGH_PLASMA
 
-/atom/movable/screen/alert/too_much_tox
+/atom/movable/screen/alert/too_much_plas
 	name = "Удушье (Плазма)"
 	desc = "В воздухе горючая токсичная плазма!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
-	icon_state = "too_much_tox"
+	icon_state = ALERT_TOO_MUCH_PLASMA
+
+/atom/movable/screen/alert/not_enough_n2o
+	name = "Удушье (Недостаток N2O)"
+	desc = "Вам не хватает закиси азота!<br>Найдите пригодный для дыхания воздух, прежде чем потерять сознание!"
+	icon_state = ALERT_NOT_ENOUGH_N2O
+
+/atom/movable/screen/alert/too_much_n2o
+	name = "Удушье (N2O)"
+	desc = "В воздухе закись азота и вы дышите ей! Найдите пригодный для дыхания воздух, прежде чем потерять сознание!<br>В рюкзаке у вас есть баллон и маска."
+	icon_state = ALERT_TOO_MUCH_N2O
+
 //End gas alerts
 
 /atom/movable/screen/alert/gross
@@ -982,3 +999,15 @@
 		return FALSE
 
 	return living_owner.stop_leaning()
+
+/atom/movable/screen/alert/bronchodilated
+	name = "Bronchodilated"
+	desc = "You feel like your lungs are larger than usual! You're taking deeper breaths!"
+	icon_state = "bronchodilated"
+	overlay_icon = 'icons/obj/medical/organs/organs.dmi'
+	overlay_state = "lungs"
+
+/atom/movable/screen/alert/bronchoconstricted
+	name = "Bronchocontracted"
+	desc = "You feel like your lungs are smaller than usual! You might need a higher pressure environment/internals to breathe!"
+	overlay_state = "bronchoconstricted"

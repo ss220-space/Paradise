@@ -205,7 +205,7 @@
 		loot = string_list(loot)
 	damage_coeff = string_assoc_list(damage_coeff)
 	if(LAZYLEN(atmos_requirements))
-		atmos_requirements = string_assoc_list(atmos_requirements)
+		apply_atmos_requirements()
 	if(footstep_type)
 		AddElement(/datum/element/footstep, footstep_type)
 	add_strippable_element()
@@ -230,6 +230,14 @@
 
 /mob/living/simple_animal/ComponentInitialize()
 	AddComponent(/datum/component/animal_temperature)
+
+/mob/living/simple_animal/proc/apply_atmos_requirements()
+	if(unsuitable_atmos_damage == 0)
+		return
+
+	atmos_requirements = string_assoc_list(atmos_requirements)
+
+	AddElement(/datum/element/atmos_requirements, atmos_requirements, unsuitable_atmos_damage)
 
 ///Extra effects to add when the mob is tamed, such as adding a riding or whatever.
 /mob/living/simple_animal/proc/tamed(whomst)
@@ -364,48 +372,7 @@
 		if(dist > leash_radius)
 			src.dust()
 			return
-
-	var/atmos_suitable = TRUE
-
-	if(!HAS_TRAIT(src, TRAIT_NO_BREATH))
-		var/tox = readonly_environment.toxins()
-		var/oxy = readonly_environment.oxygen()
-		var/n2 = readonly_environment.nitrogen()
-		var/co2 = readonly_environment.carbon_dioxide()
-
-		if(atmos_requirements["min_oxy"] && oxy < atmos_requirements["min_oxy"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
-		else if(atmos_requirements["max_oxy"] && oxy > atmos_requirements["max_oxy"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_TOO_MUCH_OXYGEN, /atom/movable/screen/alert/too_much_oxy)
-		else
-			clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
-			clear_alert(ALERT_TOO_MUCH_OXYGEN)
-
-		if(atmos_requirements["min_tox"] && tox < atmos_requirements["min_tox"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_NOT_ENOUGH_TOX, /atom/movable/screen/alert/not_enough_tox)
-		else if(atmos_requirements["max_tox"] && tox > atmos_requirements["max_tox"])
-			atmos_suitable = FALSE
-			throw_alert(ALERT_TOO_MUCH_TOX, /atom/movable/screen/alert/too_much_tox)
-		else
-			clear_alert(ALERT_TOO_MUCH_TOX)
-			clear_alert(ALERT_NOT_ENOUGH_TOX)
-
-		if(atmos_requirements["min_n2"] && n2 < atmos_requirements["min_n2"])
-			atmos_suitable = FALSE
-		else if(atmos_requirements["max_n2"] && n2 > atmos_requirements["max_n2"])
-			atmos_suitable = FALSE
-
-		if(atmos_requirements["min_co2"] && co2 < atmos_requirements["min_co2"])
-			atmos_suitable = FALSE
-		else if(atmos_requirements["max_co2"] && co2 > atmos_requirements["max_co2"])
-			atmos_suitable = FALSE
-
-		if(!atmos_suitable)
-			adjustHealth(unsuitable_atmos_damage)
-
+	. = ..()
 	SEND_SIGNAL(src, COMSIG_ANIMAL_HANDLE_ENVIRONMENT, readonly_environment)
 
 /mob/living/simple_animal/gib()

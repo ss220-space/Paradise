@@ -14,29 +14,33 @@
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		return
 
-	if(!breath || (breath.total_moles() == 0))
+	var/total_moles = breath.total_moles()
+
+	if(!breath || (total_moles == 0))
 		//Aliens breathe in vaccuum
 		return FALSE
 
-	var/toxins_used = 0
-	var/tox_detect_threshold = 0.02
-	var/breath_pressure = (breath.total_moles() * R_IDEAL_GAS_EQUATION * breath.temperature()) / BREATH_VOLUME
+	var/plasma_used = 0
+	var/plasma_detect_threshold = 0.02
+	var/breath_pressure = breath.get_breath_partial_pressure(total_moles)
+	var/plasma = breath.moles[/datum/gas/plasma]
 
-	//Partial pressure of the toxins in our breath
-	var/Toxins_pp = (breath.toxins() / breath.total_moles()) * breath_pressure
 
-	if(Toxins_pp > tox_detect_threshold) // Detect toxins in air
-		adjust_alien_plasma(breath.toxins() * 250)
+	//Partial pressure of the plasma in our breath
+	var/plasma_pp = (plasma / total_moles) * breath_pressure
+
+	if(plasma_pp > plasma_detect_threshold) // Detect plasma in air
+		adjust_alien_plasma(plasma * 250)
 		throw_alert("alien_tox", /atom/movable/screen/alert/alien_tox)
 
-		toxins_used = breath.toxins()
+		plasma_used = plasma
 
 	else
 		clear_alert("alien_tox")
 
-	//Breathe in toxins and out oxygen
-	breath.set_toxins(breath.toxins() - toxins_used)
-	breath.set_oxygen(breath.oxygen() + toxins_used)
+	//Breathe in plasma and out oxygen
+	breath.adjust_gas(/datum/gas/plasma, -plasma_used)
+	breath.adjust_gas(/datum/gas/oxygen, plasma_used)
 
 	//BREATH TEMPERATURE
 	handle_breath_temperature(breath)

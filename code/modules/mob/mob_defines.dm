@@ -172,6 +172,8 @@
 	var/obj/item/back = null
 	/// Human
 	var/obj/item/tank/internal = null
+	/// "External" air tank. Never set this manually. Not required to stay directly equipped on the mob (i.e. could be a machine or MOD suit module).
+	var/obj/item/tank/external = null
 	/// Carbon
 	var/obj/item/storage/s_active = null
 	/// Carbon

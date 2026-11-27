@@ -26,7 +26,7 @@
 			//Heart Attack, if applicable
 			handle_heartattack()
 			//Breathing, if applicable
-			handle_breathing(times_fired)
+			handle_breathing(seconds)
 
 		if(QDELETED(src)) // diseases can qdel the mob via transformations
 			return
@@ -40,7 +40,7 @@
 		if(isnull(readonly_environment))
 			var/turf/location = get_turf(src)
 			if(!isnull(location))
-				readonly_environment = location.get_readonly_air()
+				readonly_environment = location.get_air()
 
 		handle_environment(readonly_environment)
 

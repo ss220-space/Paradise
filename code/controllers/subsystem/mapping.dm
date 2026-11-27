@@ -142,12 +142,7 @@ SUBSYSTEM_DEF(mapping)
 	if(initialized)
 		return
 
-	environments = list()
-
-	for(var/type in subtypesof(/datum/atmosphere))
-		var/datum/atmosphere/atmosphere = new type()
-		environments[atmosphere.id] = atmosphere.env_id
-
+	SSair.generate_atmos()
 	setupPlanes()
 	find_last_played_maps()
 	var/datum/lavaland_theme/lavaland_theme_type = pick(subtypesof(/datum/lavaland_theme))

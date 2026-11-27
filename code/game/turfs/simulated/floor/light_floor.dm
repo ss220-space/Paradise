@@ -140,12 +140,10 @@
 
 /turf/simulated/floor/light/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/light/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 #undef LIGHTFLOOR_ON
 #undef LIGHTFLOOR_WHITE

@@ -221,7 +221,7 @@
 
 /// Proc used to get rid of the occupant (teleport it to a safe place)
 /obj/structure/swarmer/organic_analyzer/proc/teleport_to_safe()
-	var/turf/safe_turf = find_safe_turf(z)
+	var/turf/safe_turf = find_safe_turf(z, TRUE, TRUE)
 	if(!safe_turf)
 		occupant.forceMove(loc)
 		return
@@ -242,8 +242,8 @@
 	air_contents.set_temperature(T20C)
 	air_contents.volume = 50
 
-	air_contents.set_oxygen(O2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
-	air_contents.set_nitrogen(N2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
+	air_contents.set_gas(/datum/gas/oxygen, O2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
+	air_contents.set_gas(/datum/gas/nitrogen, N2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
 
 /obj/structure/swarmer/organic_analyzer/swarmer_grab_act(mob/living/simple_animal/hostile/swarmer/swarmer)
 	if(!occupant)

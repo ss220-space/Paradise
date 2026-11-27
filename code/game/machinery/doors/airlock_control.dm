@@ -163,7 +163,7 @@
 	if(on)
 		var/turf/location = get_turf(src)
 
-		var/datum/gas_mixture/air_sample = location.get_readonly_air()
+		var/datum/gas_mixture/air_sample = location.get_air()
 		var/pressure = round(air_sample.return_pressure(), 0.1)
 
 		if(abs(pressure - previousPressure) > 0.001 || previousPressure == null)

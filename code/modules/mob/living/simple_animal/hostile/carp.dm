@@ -283,4 +283,25 @@
 	icon_dead = "koi5-dead"
 	randomize_icon = FALSE
 
+/// Carp-parasite from carpellosis disease
+/mob/living/simple_animal/hostile/carp/ella
+	name = "Элла"
+	real_name = "Элла"
+	desc = "Оно вышло из кого-то."
+	gold_core_spawnable = NO_SPAWN
+
+/mob/living/simple_animal/hostile/carp/ella/get_ru_names()
+	return alist(
+		NOMINATIVE = "космический кои",
+		GENITIVE = "космического кои",
+		DATIVE = "космическому кои",
+		ACCUSATIVE = "космического кои",
+		INSTRUMENTAL = "космическим кои",
+		PREPOSITIONAL = "космическом кои",
+	)
+
+/mob/living/simple_animal/hostile/carp/ella/Initialize(mapload)
+	. = ..()
+	death() // It comes into the world dead when the disease is cured
+
 #undef REGENERATION_DELAY

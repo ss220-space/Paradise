@@ -15,8 +15,27 @@
 	var/on = FALSE
 	/// The volume of gas that can be scrubbed every time `process_atmos()` is called (0.5 seconds).
 	var/volume_rate = 101.325
+	/// Multiplier with ONE_ATMOSPHERE, if the enviroment pressure is higher than that, the scrubber won't work
+	var/overpressure_m = 100
 	/// Is this scrubber acting on the 3x3 area around it.
 	var/widenet = FALSE
+	///List of gases that can be scrubbed
+	var/list/scrubbing = list(
+		/datum/gas/plasma,
+		/datum/gas/carbon_dioxide,
+		/datum/gas/nitrous_oxide,
+		/datum/gas/bz,
+		/datum/gas/nitrium,
+		/datum/gas/tritium,
+		/datum/gas/hypernoblium,
+		/datum/gas/water_vapor,
+		/datum/gas/freon,
+		/datum/gas/hydrogen,
+		/datum/gas/healium,
+		/datum/gas/proto_nitrate,
+		/datum/gas/zauker,
+		/datum/gas/halon,
+	)
 
 /obj/machinery/portable_atmospherics/scrubber/emp_act(severity)
 	if(stat & (BROKEN|NOPOWER))
@@ -59,51 +78,37 @@
 		for(var/turf/simulated/tile as anything in turf.GetAtmosAdjacentTurfs(alldir = TRUE))
 			scrubber.scrub(get_turf_air(tile))
 
-#define FILTER_GAS(gas) \
-	filtered_out.set_##gas(removed.gas()); \
-	removed.set_##gas(0)
-
 /obj/machinery/portable_atmospherics/scrubber/proc/scrub(datum/gas_mixture/environment)
-	var/transfer_moles = min(1, volume_rate / environment.volume) * environment.total_moles()
+	if(air_contents.return_pressure() >= overpressure_m * ONE_ATMOSPHERE)
+		return FALSE
 
-	//Take a gas sample
-	var/datum/gas_mixture/removed
-	removed = environment.remove(transfer_moles)
+	var/list/cached_moles = environment.moles
 
-	//Filter it
-	if(!removed)
-		return
-
+	//contains all of the gas we're sucking out of the tile, gets put into our parent pipenet
 	var/datum/gas_mixture/filtered_out = new
 
-	filtered_out.set_temperature(removed.temperature())
+	filtered_out.set_temperature(environment.temperature())
 
-	FILTER_GAS(toxins)
-	FILTER_GAS(carbon_dioxide)
-	FILTER_GAS(sleeping_agent)
-	FILTER_GAS(agent_b)
-	FILTER_GAS(hydrogen)
-	FILTER_GAS(water_vapor)
-	FILTER_GAS(tritium)
-	FILTER_GAS(bz)
-	FILTER_GAS(pluoxium)
-	FILTER_GAS(miasma)
-	FILTER_GAS(freon)
-	FILTER_GAS(nitrium)
-	FILTER_GAS(healium)
-	FILTER_GAS(proto_nitrate)
-	FILTER_GAS(zauker)
-	FILTER_GAS(halon)
-	FILTER_GAS(helium)
-	FILTER_GAS(antinoblium)
-	FILTER_GAS(hypernoblium)
+	//maximum percentage of the turfs gas we can filter
+	var/removal_ratio =  min(1, volume_rate / environment.volume)
 
+	var/total_moles_to_remove = 0
+	for(var/gas_id, value in cached_moles & scrubbing)
+		total_moles_to_remove += value
+
+	if(!total_moles_to_remove)//no gases to remove
+		return FALSE
+
+	for(var/gas_id, value in cached_moles & scrubbing)
+		var/transferred_moles = max(QUANTIZE(value * removal_ratio * (value / total_moles_to_remove)), min(MOLAR_ACCURACY*1000, value))
+
+		filtered_out.moles[gas_id] += transferred_moles
+		cached_moles[gas_id] -= transferred_moles
+
+	environment.garbage_collect()
 	//Remix the resulting gases
 	air_contents.merge(filtered_out)
 
-	environment.merge(removed)
-
-#undef FILTER_GAS
 
 /obj/machinery/portable_atmospherics/scrubber/return_obj_air()
 	RETURN_TYPE(/datum/gas_mixture)

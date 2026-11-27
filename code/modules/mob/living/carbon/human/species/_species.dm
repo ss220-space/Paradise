@@ -57,7 +57,7 @@
 	var/heat_level_2 = 400 //! Heat damage level 2 above this point.
 	var/heat_level_3 = 460 //! Heat damage level 3 above this point; used for body temperature
 
-	var/body_temperature = BODYTEMP_NORMAL //!non-IS_SYNTHETIC species will try to stabilize at this temperature. (also affects temperature processing)
+	var/bodytemp_normal = BODYTEMP_NORMAL //!non-IS_SYNTHETIC species will try to stabilize at this temperature. (also affects temperature processing)
 	var/reagent_tag //Used for metabolizing reagents.
 
 	var/digestion_ratio = 1 //!How quickly the species digests/absorbs reagents.
@@ -1418,7 +1418,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		to_chat(source, span_danger("Вы чувствуете слабость в мышцах."))
 
 	if(time_since_irradiated > RAD_MOB_VOMIT && SPT_PROB(RAD_MOB_VOMIT_PROB, seconds_per_tick))
-		source.vomit(VOMIT_BLOOD, lost_nutrition = 10)
+		source.vomit(vomit_flags = VOMIT_CATEGORY_BLOOD, lost_nutrition = 10)
 
 	if(time_since_irradiated > RAD_MOB_MUTATE && SPT_PROB(RAD_MOB_MUTATE_PROB, seconds_per_tick))
 		to_chat(source, span_danger("Вы мутируете!"))

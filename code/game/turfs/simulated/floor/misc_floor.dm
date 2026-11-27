@@ -3,7 +3,7 @@
 
 /turf/simulated/floor/vault/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/wall/vault
 	icon = 'icons/turf/walls.dmi'
@@ -14,9 +14,7 @@
 	icon_state = "bcircuit"
 
 /turf/simulated/floor/bluegrid/telecomms
-	nitrogen = 100
-	oxygen = 0
-	temperature = 80
+	initial_gas_mix = TCOMMS_ATMOS
 
 /turf/simulated/floor/bluegrid/telecomms/server
 	name = "server base"
@@ -33,9 +31,7 @@
 
 /turf/simulated/floor/greengrid/airless
 	name = "airless floor"
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/greengrid/airless/Initialize(mapload)
 	. = ..()
@@ -173,7 +169,7 @@
 
 /turf/simulated/floor/noslip/lavaland
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/lubed
 	name = "slippery floor"
@@ -192,7 +188,7 @@
 
 /turf/simulated/floor/lubed/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 //Clockwork floor: Slowly heals toxin damage on nearby servants.
 /turf/simulated/floor/clockwork
@@ -262,4 +258,4 @@
 
 /turf/simulated/floor/clockwork/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS

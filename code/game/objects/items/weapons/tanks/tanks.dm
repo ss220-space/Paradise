@@ -17,6 +17,8 @@
 	var/integrity = 3
 	var/volume = 70
 	var/fillable = TRUE
+	/// Icon state when in a tank holder or a surgical table. Null makes it incompatible with tank holder.
+	var/tank_holder_icon_state = "holder_generic"
 
 /obj/item/tank/Initialize(mapload)
 	. = ..()

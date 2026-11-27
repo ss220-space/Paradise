@@ -5,7 +5,7 @@
 	icon_state = "riverwater_motion"
 	baseturf = /turf/simulated/floor/water
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_TEMPERATE
+	atmos_environment = TEMPERATE_DEFAULT_ATMOS
 	slowdown = 1
 	//bullet_sizzle = TRUE
 	//bullet_bounce_sound = null //needs a splashing sound one day.
@@ -87,6 +87,8 @@
 /turf/simulated/floor/water/no_planet_atmos
 	baseturf = /turf/simulated/floor/water/no_planet_atmos
 	atmos_mode = ATMOS_MODE_SEALED
+	atmos_environment = null
+	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 
 /turf/simulated/floor/water/no_planet_atmos/deep
 	name = "deep water"
@@ -104,7 +106,6 @@
 	exhaust_swimmer_prob = 100
 
 /turf/simulated/floor/water/beach
-	atmos_mode = ATMOS_MODE_SEALED
 	desc = "Come on in, it's great!"
 	icon = 'icons/turf/beach.dmi'
 	icon_state = "water"
@@ -112,6 +113,9 @@
 	baseturf = /turf/simulated/floor/water/beach
 	//fishing_datum = /datum/fish_source/ocean/beach
 	reagent_to_extract = /datum/reagent/water/salt
+	atmos_mode = ATMOS_MODE_SEALED
+	atmos_environment = null
+	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 
 /*
 /turf/simulated/floor/water/beach/Initialize(mapload)
@@ -136,7 +140,7 @@
 	desc = "You think entering this water would probably go extremely badly."
 
 /turf/simulated/floor/water/lavaland_atmos
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/water/lavaland_atmos/basalt
 	icon = 'icons/turf/floors/water_lavaland.dmi'
@@ -223,6 +227,8 @@
 		the odd fish darting through the water."
 	baseturf = /turf/simulated/floor/water/hot_spring
 	atmos_mode = ATMOS_MODE_SEALED
+	atmos_environment = null
+	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 	immerse_overlay_alpha = 190
 	//fishing_datum = /datum/fish_source/hot_spring
 	reagent_to_extract = /datum/reagent/water/mineral

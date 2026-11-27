@@ -44,7 +44,7 @@
 	alert_type = /atom/movable/screen/alert/not_enough_oxy
 
 /datum/hallucination/fake_alert/need_plasma
-	alert_category = ALERT_NOT_ENOUGH_TOX
+	alert_category = ALERT_NOT_ENOUGH_PLASMA
 	alert_type = /atom/movable/screen/alert/not_enough_tox
 
 /datum/hallucination/fake_alert/need_co2
@@ -56,7 +56,7 @@
 	alert_type = /atom/movable/screen/alert/too_much_oxy
 
 /datum/hallucination/fake_alert/bad_plasma
-	alert_category = ALERT_TOO_MUCH_TOX
+	alert_category = ALERT_TOO_MUCH_PLASMA
 	alert_type = /atom/movable/screen/alert/too_much_tox
 
 /datum/hallucination/fake_alert/bad_co2

@@ -16,13 +16,14 @@
 	actions_types = list(/datum/action/item_action/toggle_helmet_light, /datum/action/item_action/toggle_welding_screen/plasmaman)
 	visor_vars_to_toggle = VISOR_FLASHPROTECT | VISOR_TINT
 	flags_inv = HIDEHEADSETS|HIDEGLASSES|HIDENAME
-	visor_flags_cover = HEADCOVERSMOUTH|HEADCOVERSEYES
+	visor_flags = NONE
 	visor_flags_inv = HIDEGLASSES|HIDENAME
+	visor_flags_cover = NONE
 	icon = 'icons/obj/clothing/species/plasmaman/hats.dmi'
 	species_restricted = list(SPECIES_PLASMAMAN)
 	sprite_sheets = list(SPECIES_PLASMAMAN = 'icons/mob/clothing/species/plasmaman/helmet.dmi')
 	var/upgradable = FALSE
-	var/on = FALSE
+	var/helmet_on = FALSE
 	var/smile = FALSE
 	var/smile_color = "#FF0000"
 	var/visor_icon = "envisor"
@@ -40,61 +41,55 @@
 
 /obj/item/clothing/head/helmet/space/plasmaman/Initialize(mapload)
 	. = ..()
-	weldingvisortoggle(silent = TRUE)
+	visor_toggling()
 
 /obj/item/clothing/head/helmet/space/plasmaman/click_alt(mob/user)
-	weldingvisortoggle(user)
+	adjust_visor(user)
 	return CLICK_ACTION_SUCCESS
 
 /obj/item/clothing/head/helmet/space/plasmaman/ui_action_click(mob/user, datum/action/action, leftclick)
 	if(istype(action, /datum/action/item_action/toggle_helmet_light))
 		toggle_light(user)
 	else if(istype(action, /datum/action/item_action/toggle_welding_screen/plasmaman))
-		weldingvisortoggle(user)
+		adjust_visor(user)
 
-/obj/item/clothing/head/helmet/space/plasmaman/weldingvisortoggle(mob/user, silent = FALSE)
+/obj/item/clothing/head/helmet/space/plasmaman/adjust_visor(mob/living/user)
 	. = ..()
 	if(!.)
 		return .
-	if(!silent)
-		playsound(loc, 'sound/mecha/mechmove03.ogg', 30, TRUE) //Visors don't just come from nothing
-	if(!on)
-		return .
-	toggle_light()
-	if(user)
-		balloon_alert(user, "сварочный визор блокирует свет!")
+	toggle_light(user)
 
 /obj/item/clothing/head/helmet/space/plasmaman/update_icon_state()
 	if(!upgradable)
-		icon_state = "[initial(icon_state)][on ? "-light":""]"
+		icon_state = "[initial(icon_state)][helmet_on ? "-light":""]"
 		item_state = icon_state
 		return
 
 	switch(armor.getRating(MELEE))
 		if(30)
-			icon_state = "[initial(icon_state)][on ? "-light":""]"
+			icon_state = "[initial(icon_state)][helmet_on ? "-light":""]"
 			item_state = icon_state
-		if(40,50)
-			icon_state = "[initial(icon_state)]_reinf[on ? "-light":""]"
+		if(40, 50)
+			icon_state = "[initial(icon_state)]_reinf[helmet_on ? "-light":""]"
 			item_state = icon_state
 		if(60)
-			icon_state = "[initial(icon_state)]_reinf_full[on ? "-light":""]"
+			icon_state = "[initial(icon_state)]_reinf_full[helmet_on ? "-light":""]"
 			item_state = icon_state
 
 /obj/item/clothing/head/helmet/space/plasmaman/proc/toggle_light(mob/user)
-	if(!on && !up)
+	if(!helmet_on && !up)
 		if(user)
 			balloon_alert(user, "сварочный визор блокирует свет!")
 		return FALSE
 
-	on = !on
-	update_icon(UPDATE_ICON_STATE)
-	set_light_on(on)
+	helmet_on = !helmet_on
+	update_appearance(UPDATE_ICON_STATE)
+	set_light_on(helmet_on)
 	update_equipped_item(update_speedmods = FALSE)
 	return TRUE
 
 /obj/item/clothing/head/helmet/space/plasmaman/extinguish_light(force = FALSE)
-	if(on)
+	if(helmet_on)
 		toggle_light()
 
 /obj/item/clothing/head/helmet/space/plasmaman/equipped(mob/living/carbon/human/user, slot, initial)

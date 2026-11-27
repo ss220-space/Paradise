@@ -150,16 +150,14 @@
 
 /turf/simulated/floor/plating/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/plating/cold
-	atmos_environment = ENVIRONMENT_COLD
+	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
 
 /turf/simulated/floor/plating/airless
 	name = "airless plating"
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/plating/airless/Initialize(mapload)
 	. = ..()
@@ -295,7 +293,7 @@
 	icon = 'icons/turf/floors/ice_turfs.dmi'
 	base_icon_state = "ice_turfs"
 	icon_state = "unsmooth"
-	atmos_environment = ENVIRONMENT_LAVALAND
+	initial_gas_mix = LAVALAND_DEFAULT_ATMOS
 	baseturf = /turf/simulated/floor/plating/ice
 	slowdown = 1
 	smooth = SMOOTH_BITMASK
@@ -312,7 +310,5 @@
 /turf/simulated/floor/plating/ice/smooth
 	icon_state = "smooth"
 
-
 /turf/simulated/floor/plating/nitrogen
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS

@@ -793,3 +793,18 @@
 		'sound/weapons/gun_flamethrower2.ogg',
 		'sound/weapons/gun_flamethrower3.ogg',
 	)
+
+/datum/sound_effect/visor_down
+	key = SFX_VISOR_DOWN
+	file_paths = list(
+		'sound/items/handling/helmet/visor_down1.ogg',
+		'sound/items/handling/helmet/visor_down2.ogg',
+		'sound/items/handling/helmet/visor_down3.ogg',
+	)
+
+/datum/sound_effect/visor_up
+	key = SFX_VISOR_UP
+	file_paths = list(
+		'sound/items/handling/helmet/visor_up1.ogg',
+		'sound/items/handling/helmet/visor_up2.ogg',
+	)

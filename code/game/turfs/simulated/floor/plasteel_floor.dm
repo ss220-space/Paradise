@@ -15,30 +15,26 @@
 
 /turf/simulated/floor/plasteel/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/plasteel/pressure_debug
 
 /turf/simulated/floor/plasteel/pressure_debug/airless
 	name = "airless floor"
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/plasteel/pressure_debug/Initialize(mapload)
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(update_color)), 1, TIMER_LOOP)
 
 /turf/simulated/floor/plasteel/pressure_debug/proc/update_color()
-	var/datum/gas_mixture/air = get_readonly_air()
+	var/datum/gas_mixture/air = get_air()
 	var/ratio = min(1, air.return_pressure() / ONE_ATMOSPHERE)
 	color = rgb(255 * (1 - ratio), 0, 255 * ratio)
 
 /turf/simulated/floor/plasteel/airless
 	name = "airless floor"
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/plasteel/airless/Initialize(mapload)
 	. = ..()
@@ -66,22 +62,17 @@
 	icon_state = "darkfull"
 
 /turf/simulated/floor/plasteel/dark/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/plasteel/dark/nitrogen
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
-	oxygen = 0
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/plasteel/dark/telecomms
-	nitrogen = 100
-	oxygen = 0
-	temperature = 80
+	initial_gas_mix = TCOMMS_ATMOS
 
 /turf/simulated/floor/plasteel/dark/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/plasteel/freezer
 	icon_state = "freezerfloor"
@@ -99,14 +90,14 @@
 
 /turf/simulated/floor/plasteel/stairs/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/plasteel/grimy
 	icon_state = "grimy"
 
 /turf/simulated/floor/plasteel/grimy/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 
 /turf/simulated/floor/plasteel/hight_cap
 	heat_capacity = 1e+006
@@ -118,4 +109,4 @@
 	temperature = T0C
 
 /turf/simulated/floor/plasteel/cold
-	atmos_environment = ENVIRONMENT_COLD
+	initial_gas_mix = ICEMOON_DEFAULT_ATMOS

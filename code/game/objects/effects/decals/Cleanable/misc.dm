@@ -147,6 +147,10 @@
 	no_clear = TRUE
 	scoop_reagents = list(/datum/reagent/vomit = 5)
 
+/obj/effect/decal/cleanable/vomit/tox
+	icon_state = "vomittox_1"
+	random_icon_states = list("vomittox_1", "vomittox_2", "vomittox_3", "vomittox_4")
+
 /obj/effect/decal/cleanable/vomit/green
 	name = "green vomit"
 	desc = "It's all gummy. Ew."

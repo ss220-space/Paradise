@@ -112,7 +112,7 @@
 	var/unsafe_wrenching = FALSE
 	var/filled_pipe = FALSE
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment_air = location.get_readonly_air()
+	var/datum/gas_mixture/environment_air = location.get_air()
 
 	var/datum/gas_mixture/inside_air = air_contents
 	if(inside_air.total_moles() > 0 || internal_pressure)

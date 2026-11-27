@@ -171,7 +171,7 @@
 
 /turf/simulated/floor/chasm/straight_down/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 	baseturf = /turf/simulated/floor/chasm/straight_down/lava_land_surface //Chasms should not turn into lava
 	light_range = 2
 	light_power = 0.75
@@ -188,4 +188,5 @@
 /turf/simulated/floor/chasm/straight_down/lava_land_surface/normal_air
 	atmos_mode = ATMOS_MODE_SEALED
 	atmos_environment = null
+	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 

@@ -133,7 +133,7 @@
 	return
 
 /turf/simulated/floor/plating/asteroid/cold
-	atmos_environment = ENVIRONMENT_COLD
+	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
 
 /// Used by ashstorms to replenish basalt tiles that have been dug up without going through all of them.
 GLOBAL_LIST_EMPTY(dug_up_basalt)
@@ -172,9 +172,7 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	baseturf = /turf/simulated/floor/lava
 
 /turf/simulated/floor/plating/asteroid/basalt/airless
-	temperature = TCMB
-	oxygen = 0
-	nitrogen = 0
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/plating/asteroid/basalt/Initialize(mapload)
 	. = ..()
@@ -209,26 +207,22 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	baseturf = /turf/simulated/floor/plating/asteroid/ancient/airless
 
 /turf/simulated/floor/plating/asteroid/ancient/airless
-	temperature = TCMB
-	oxygen = 0
-	nitrogen = 0
+	initial_gas_mix = AIRLESS_ATMOS
 
 ///////Surface. The surface is warm, but survivable without a suit. Internals are required. The floors break to chasms, which drop you into the underground.
 
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface_hard
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
 	baseturf = /turf/simulated/floor/lava/lava_land_surface
 
 /turf/simulated/floor/plating/asteroid/airless
-	temperature = TCMB
-	oxygen = 0
-	nitrogen = 0
+	initial_gas_mix = AIRLESS_ATMOS
 	turf_type = /turf/simulated/floor/plating/asteroid/airless
 
 /turf/simulated/floor/plating/asteroid/snow
@@ -241,7 +235,7 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	slowdown = 2
 	environment_type = "snow"
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_COLD
+	atmos_environment = ICEMOON_DEFAULT_ATMOS
 	digResult = /obj/item/stack/sheet/mineral/snow
 
 /turf/simulated/floor/plating/asteroid/snow/get_ru_names()
@@ -267,16 +261,14 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	return FALSE
 
 /turf/simulated/floor/plating/asteroid/snow/airless
-	temperature = TCMB
-	oxygen = 0
-	nitrogen = 0
+	initial_gas_mix = AIRLESS_ATMOS
 	atmos_mode = ATMOS_MODE_SEALED
+	atmos_environment = null
 
 /turf/simulated/floor/plating/asteroid/snow/atmosphere
 	atmos_mode = ATMOS_MODE_SEALED
+	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
+	atmos_environment = null
 
 /turf/simulated/floor/plating/asteroid/snow/atmosphere/temperature
-	atmos_environment = ENVIRONMENT_TEMPERATE
-
-/turf/simulated/floor/plating/asteroid/snow/temperature
-	temperature = 255.37
+	initial_gas_mix = OPENTURF_DEFAULT_ATMOS

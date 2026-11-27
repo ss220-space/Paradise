@@ -989,25 +989,25 @@ fn milla_track_pressure_tiles(
             "Invalid radius",
         )))? as i32;
 
-    internal_track_pressure_tiles(x as i32 - 1, y as i32 - 1, z as i32 - 1, radius)?;
+    internal_track_pressure_tiles(x as i16 - 1, y as i16 - 1, z as i16 - 1, radius as i16)?;
     Ok(ByondValue::NULL)
 }
 
 /// Rust version of tracking the pressure of all nearby tiles next tick.
-fn internal_track_pressure_tiles(x: i32, y: i32, z: i32, radius: i32) -> ByondResult<()> {
+fn internal_track_pressure_tiles(x: i16, y: i16, z: i16, radius: i16) -> ByondResult<()> {
     let mut tracked_pressure_tiles = TRACKED_PRESSURE_TILES.lock().unwrap();
     for dx in -radius..=radius {
         if x + dx < 0 {
             continue;
         }
-        if x + dx >= MAP_SIZE as i32 {
+        if x + dx >= MAP_SIZE as i16 {
             break;
         }
         for dy in -radius..=radius {
             if y + dy < 0 {
                 continue;
             }
-            if y + dy >= MAP_SIZE as i32 {
+            if y + dy >= MAP_SIZE as i16 {
                 break;
             }
             tracked_pressure_tiles.push((x + dx, y + dy, z as usize));
@@ -1038,7 +1038,7 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
     let inactive = buffers.get_inactive().read().unwrap();
     let mut tracked_pressure_tiles = TRACKED_PRESSURE_TILES.lock().unwrap();
 
-    let mut tiles_by_zlevel: Vec<Vec<(i32, i32)>> = Vec::new();
+    let mut tiles_by_zlevel: Vec<Vec<(i16, i16)>> = Vec::new();
     for _z in 0..inactive.0.len() {
         tiles_by_zlevel.push(Vec::new());
     }
@@ -1056,7 +1056,7 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
     for z in 0..tiles_by_zlevel.len() {
         let z_level = inactive.0[z as usize].read().unwrap();
         for (x, y) in &tiles_by_zlevel[z] {
-            if let Some(index) = ZLevel::maybe_get_index(*x, *y) {
+            if let Some(index) = ZLevel::maybe_get_index((*x).into(), (*y).into()) {
                 tracked_pressures.push(*x as f32 + 1.0);
                 tracked_pressures.push(*y as f32 + 1.0);
                 tracked_pressures.push(z as f32 + 1.0);

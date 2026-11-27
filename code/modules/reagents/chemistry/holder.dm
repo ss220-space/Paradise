@@ -982,41 +982,6 @@
 		trans_data["diseases"] = temp
 	return trans_data
 
-/datum/reagents/proc/generate_taste_message(minimum_percent = TASTE_SENSITIVITY_NORMAL, mob/living/user)
-	var/list/out = list()
-	var/list/reagent_tastes = list() //in the form reagent_tastes["descriptor"] = strength
-	//mobs should get this message when either they cannot taste, the tastes are all too weak for them to detect, or the tastes somehow don't have any strength
-	var/no_taste_text = "вкус чего-то неописуемого"
-	if(minimum_percent > 100)
-		return no_taste_text
-	for(var/datum/reagent/R in reagent_list)
-		if(!R.taste_mult)
-			continue
-		var/list/taste_amount = R.taste_amplification(user)
-		for(var/taste_desc in taste_amount)
-			reagent_tastes[taste_desc] += taste_amount[taste_desc]
-	//deal with percentages
-	//TODO: may want to sort these from strong to weak
-	var/total_taste = counterlist_sum(reagent_tastes)
-	if(total_taste <= 0)
-		return no_taste_text
-	for(var/taste_desc in reagent_tastes)
-		var/percent = (reagent_tastes[taste_desc] / total_taste) * 100
-		if(percent < minimum_percent) //the lower the minimum percent, the more sensitive the message is
-			continue
-		var/intensity_desc = "едва заметный привкус"
-		if(percent > minimum_percent * 3 && percent != 100)
-			intensity_desc = "привкус"
-		else if(percent > minimum_percent * 2 || percent == 100)
-			intensity_desc = ""
-
-		if(intensity_desc != "")
-			out += "[intensity_desc] [taste_desc]"
-		else
-			out += "вкус [taste_desc]"
-
-	return russian_list(out, no_taste_text)
-
 ///////////////////////////////////////////////////////////////////////////////////
 
 // Convenience proc to create a reagents holder for an atom
@@ -1134,3 +1099,15 @@
 	//assemble all the pieces
 	var/finalcolor = rgb(red, green, blue)
 	return finalcolor
+
+//================================TASTE===================================================
+/**
+ * Returns what this holder's reagents taste like
+ *
+ * Arguments:
+ * * mob/living/taster - who is doing the tasting. Some mobs can pick up specific flavours.
+ * * minimum_percent - the lower the minimum percent, the more sensitive the message is.
+ */
+/datum/reagents/proc/generate_taste_message(mob/living/taster, minimum_percent)
+	return generate_reagents_taste_message(reagent_list, taster, minimum_percent)
+	

@@ -83,7 +83,7 @@
 				to_chat(affected_mob, span_danger("Живот урчит и бурлит с неистовой силой!"))
 			if(prob(2) && affected_mob.nutrition >= 100)
 				affected_mob.adjustBruteLoss(5)
-				affected_mob.vomit(6, 0, TRUE, 7, 0)
+				affected_mob.vomit(lost_nutrition = 6, stun_base_time = 0.1 SECONDS, distance = 7, message = FALSE)
 				affected_mob.visible_message(
 					span_danger("[DECLENT_RU_CAP(affected_mob, NOMINATIVE)] с такой силой рвёт, что [affected_mob.declent_ru(ACCUSATIVE)] отбрасывает назад!"),
 					span_userdanger("Вас вырывает потоком магической желчи с такой силой, что вас отбрасывает назад!"),
@@ -204,7 +204,7 @@
 				affected_mob.AdjustConfused(5 SECONDS)
 				playsound(get_turf(affected_mob), 'sound/effects/splat.ogg', 50, 1)
 				var/turf/location = get_turf(affected_mob)
-				location.add_vomit_floor(FALSE, FALSE, /obj/effect/decal/cleanable/vomit/spacematter)
+				location.add_vomit_floor(affected_mob, vomit_type = /obj/effect/decal/cleanable/vomit/spacematter)
 
 /obj/effect/decal/cleanable/vomit/spacematter
 	name = "spacematter vomit"

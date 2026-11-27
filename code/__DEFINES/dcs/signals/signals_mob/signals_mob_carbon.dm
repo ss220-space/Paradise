@@ -99,3 +99,14 @@
 #define COMSIG_HUMAN_FORCESAY "human_forcesay"
 
 #define COMSIG_HUMAN_UNARMED_ATTACK "human_unarmed_attack"
+
+///Called when a carbon attempts to breath, before the breath has actually occurred
+#define COMSIG_CARBON_ATTEMPT_BREATHE "carbon_attempt_breathe"
+	// Prevents the breath
+	#define COMSIG_CARBON_BLOCK_BREATH (1<<0)
+
+///Called when a carbon breathes, before the breath has actually occurred
+#define COMSIG_CARBON_PRE_BREATHE "carbon_pre_breathe"
+
+///Called when a carbon vomits : (distance, force)
+#define COMSIG_CARBON_VOMITED "carbon_vomited"

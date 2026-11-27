@@ -398,7 +398,7 @@
 
 	var/obj/item/thing = organ_to_dissect.remove(target)
 	qdel(thing)
-	target.vomit(50, VOMIT_BLOOD, 0 SECONDS)
+	target.vomit(lost_nutrition = 50, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 	if(target.has_pain())
 		target.emote("scream")
 
@@ -1351,8 +1351,8 @@
 	interior_air = new
 	interior_air.set_temperature(T20C)
 	interior_air.volume = 200
-	interior_air.set_oxygen(O2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
-	interior_air.set_nitrogen(N2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
+	interior_air.set_gas(/datum/gas/oxygen, O2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
+	interior_air.set_gas(/datum/gas/nitrogen, N2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
 
 /obj/structure/closet/coffin/vampire/proc/update_trophies(datum/antagonist/vampire/vampire)
 	heal_brute += vampire.get_trophies(INTERNAL_ORGAN_HEART)						// 150 MAX
@@ -1492,7 +1492,7 @@
 
 		human_vampire.cure_radiation()
 
-		human_vampire.set_bodytemperature(human_vampire.dna ? human_vampire.dna.species.body_temperature : BODYTEMP_NORMAL)
+		human_vampire.set_bodytemperature(human_vampire.get_body_temp_normal(apply_change = FALSE))
 		human_vampire.surgeries.Cut()
 		human_vampire.SetDisgust(0)
 		human_vampire.SetSlowed(0)

@@ -225,22 +225,36 @@
 
 	//Internal Fusion gases
 	var/list/fusion_gasdata = list()
-	var/list/internal_fusion_gas_list = connected_core.internal_fusion.get_interesting()
-	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
-		var/gas_id = gas_path.id
-		fusion_gasdata.Add(list(list(
-			"id" = gas_id,
-			"amount" = round(internal_fusion_gas_list[gas_id] || 0, 0.01),
-		)))
+	if(connected_core.internal_fusion.total_moles())
+		for(var/gas_type in connected_core.internal_fusion.moles)
+			var/datum/gas/gas = gas_type
+			fusion_gasdata.Add(list(list(
+				"id"= initial(gas.id),
+				"amount" = round(connected_core.internal_fusion.moles[gas], 0.01),
+			)))
+	else
+		for(var/gas_type in connected_core.internal_fusion.moles)
+			var/datum/gas/gas = gas_type
+			fusion_gasdata.Add(list(list(
+				"id" = initial(gas.id),
+				"amount" = 0,
+			)))
 	//Moderator gases
 	var/list/moderator_gasdata = list()
-	var/list/moderator_internal_gas_list = connected_core.moderator_internal.get_interesting()
-	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
-		var/gas_id = gas_path.id
-		moderator_gasdata.Add(list(list(
-			"id" = gas_id,
-			"amount" = round(moderator_internal_gas_list[gas_id] || 0, 0.01),
-		)))
+	if(connected_core.moderator_internal.total_moles())
+		for(var/gas_type in connected_core.moderator_internal.moles)
+			var/datum/gas/gas = gas_type
+			moderator_gasdata.Add(list(list(
+				"id"= initial(gas.id),
+				"amount" = round(connected_core.moderator_internal.moles[gas], 0.01),
+			)))
+	else
+		for(var/gas_type in connected_core.moderator_internal.moles)
+			var/datum/gas/gas = gas_type
+			moderator_gasdata.Add(list(list(
+				"id"= initial(gas.id),
+				"amount" = 0,
+			)))
 
 	data["fusion_gases"] = fusion_gasdata
 	data["moderator_gases"] = moderator_gasdata
@@ -281,12 +295,12 @@
 
 	data["waste_remove"] = connected_core.waste_remove
 	data["filter_types"] = list()
-	var/list/cached_gas_info = GLOB.gas_meta
-	for(var/gas_id in cached_gas_info)
+	var/cached_gas_info = GLOB.meta_gas_info
+	for(var/path in cached_gas_info[META_GAS_ID])
 		data["filter_types"] += list(list(
-			"gas_id" = gas_id,
-			"gas_name" = cached_gas_info[gas_id][META_GAS_NAME],
-			"enabled" = (gas_id in connected_core.moderator_scrubbing)
+			"gas_id" = cached_gas_info[META_GAS_ID][path],
+			"gas_name" = cached_gas_info[META_GAS_NAME][path],
+			"enabled" = (path in connected_core.moderator_scrubbing)
 		))
 
 	data["cooling_volume"] = connected_core.air_contents.volume

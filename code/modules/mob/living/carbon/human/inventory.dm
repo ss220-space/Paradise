@@ -56,10 +56,6 @@
 		update_fhair()
 		update_head_accessory()
 
-	if(toggle_off && internal && !has_airtight_items())
-		internal = null
-		update_action_buttons_icon()
-
 	if((mask.flags_inv & HIDEGLASSES) || \
 		(mask.flags_inv_transparent & HIDEGLASSES) || \
 		(initial(mask.flags_inv) & HIDEGLASSES) || \
@@ -87,9 +83,6 @@
 	if(!check_item)
 		return
 
-	if(toggle_off && internal && !has_airtight_items())
-		internal = null
-		update_action_buttons_icon()
 	if(forced || \
 		(check_item.flags_inv & HIDE_ALL_HAIR) || \
 		(initial(check_item.flags_inv) & HIDE_ALL_HAIR) || \
@@ -806,4 +799,62 @@
 	// future todo; we should collect a list of all bodypart overlays and what conceals/reveals them dynamically, rather than hardcoding this
 	if((added_slots|removed_slots) & (HIDEJUMPSUIT|HIDEHAIR|HIDETAIL))
 		update_body()
+
+
+/mob/living/carbon/human/toggle_internals(obj/item/tank, is_external = FALSE)
+	// Just close the tank if it's the one the mob already has open.
+	var/obj/item/existing_tank = is_external ? external : internal
+	if(tank == existing_tank)
+		return toggle_close_internals(is_external)
+
+	// Use breathing tube regardless of mask.
+	if(can_breathe_tube())
+		return toggle_open_internals(tank, is_external)
+
+	// Use mask in absence of tube.
+	if(can_breathe_mask())
+		return toggle_open_internals(tank, is_external)
+	// We have a valid mask but it's pulled down
+	else if(isclothing(wear_mask))
+		var/obj/item/clothing/mask = wear_mask
+		if (mask.up && (mask.visor_flags & MASKINTERNALS) && !(mask.clothing_flags & INTERNALS_ADJUST_EXEMPT) && mask.adjust_visor(src))
+			return toggle_open_internals(tank, is_external)
+
+	// Use helmet in absence of tube or valid mask.
+	if(can_breathe_helmet())
+		return toggle_open_internals(tank, is_external)
+	// We have a valid helmet but its visor is up
+	else if(isclothing(head))
+		var/obj/item/clothing/helmet = head
+		if (helmet.up && (helmet.visor_flags & HEADINTERNALS) && !(helmet.clothing_flags & INTERNALS_ADJUST_EXEMPT) && helmet.adjust_visor(src))
+			return toggle_open_internals(tank, is_external)
+
+	// Notify user of missing valid breathing apparatus.
+	if (wear_mask)
+		// Invalid mask
+		to_chat(src, span_warning("[wear_mask] can't use [tank]!"))
+	else if (head)
+		// Invalid headgear
+		to_chat(src, span_warning("[head] isn't airtight! You need a mask!"))
+	else
+		// Not wearing any breathing apparatus.
+		to_chat(src, span_warning("You need a mask!"))
+
+/// Returns TRUE if the tank successfully toggles open/closed. Opens the tank only if a breathing apparatus is found.
+/mob/living/carbon/human/toggle_externals(obj/item/tank)
+	return toggle_internals(tank, TRUE)
+
+/// Returns the helmet if an air tank compatible helmet is equipped.
+/mob/living/carbon/human/proc/can_breathe_helmet()
+	if (astype(head, /obj/item/clothing)?.clothing_flags & HEADINTERNALS)
+		return head
+
+/// Returns the mask if an air tank compatible mask is equipped.
+/mob/living/carbon/human/proc/can_breathe_mask()
+	if (astype(wear_mask, /obj/item/clothing)?.clothing_flags & MASKINTERNALS)
+		return wear_mask
+
+/// Returns the object that allows us to breathe internals - tube implant, mask or helmet
+/mob/living/carbon/human/can_breathe_internals()
+	return can_breathe_tube() || can_breathe_mask() || can_breathe_helmet()
 

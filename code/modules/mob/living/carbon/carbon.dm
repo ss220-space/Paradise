@@ -3,6 +3,7 @@
 	GLOB.carbon_list += src
 	AddComponent(/datum/component/anti_juggling)
 	ADD_TRAIT(src, TRAIT_CAN_HOLD_ITEMS, INNATE_TRAIT) // Carbons are assumed to be innately capable of having arms, we check their arms count instead
+	breathing_loop = new(src, _direct = TRUE)
 
 /mob/living/carbon/Destroy()
 	// We need to delete the back slot first, for modsuits. Otherwise, we have issues.
@@ -17,6 +18,7 @@
 	QDEL_LIST(internal_organs)
 	QDEL_LIST(stomach_contents)
 	QDEL_LIST(processing_patches)
+	QDEL_NULL(breathing_loop)
 	var/mob/living/simple_animal/borer/B = has_brain_worms()
 	if(B)
 		B.leave_host()
@@ -76,14 +78,29 @@
 	return FALSE
 
 /mob/living/carbon/vomit(
+	vomit_flags = VOMIT_CATEGORY_DEFAULT,
+	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
 	lost_nutrition = VOMIT_NUTRITION_LOSS,
-	mode = NONE,
-	stun = VOMIT_STUN_TIME,
+	stun_base_time = VOMIT_STUN_TIME,
 	distance = VOMIT_DISTANCE,
-	message = TRUE
+	message = TRUE,
+	purge_ratio = 0.1
 )
-	if(ismachineperson(src)) // IPCs do not vomit particulates.
+	var/force = (vomit_flags & MOB_VOMIT_FORCE)
+	if((HAS_TRAIT(src, TRAIT_NO_HUNGER) || HAS_TRAIT(src, TRAIT_TOXINLOVER)) && !force)
 		return FALSE
+
+	if(!force && HAS_TRAIT(src, TRAIT_STRONG_STOMACH))
+		lost_nutrition *= 0.5
+
+	SEND_SIGNAL(src, COMSIG_CARBON_VOMITED, distance, force)
+
+	// cache some stuff that we'll need later (at least multiple times)
+	var/starting_dir = dir
+	var/message = (vomit_flags & MOB_VOMIT_MESSAGE)
+	var/stun = (vomit_flags & MOB_VOMIT_STUN)
+	var/knockdown = (vomit_flags & MOB_VOMIT_KNOCKDOWN)
+	var/blood = (vomit_flags & MOB_VOMIT_BLOOD)
 
 	if(is_muzzled())
 		if(message)
@@ -91,51 +108,81 @@
 
 		return FALSE
 
-	if(stun)
-		Stun(stun)
-
-	if((nutrition - VOMIT_SAFE_NUTRITION) < lost_nutrition && (!(mode & VOMIT_BLOOD)))
+	if(!force && !blood && (nutrition - VOMIT_SAFE_NUTRITION) < lost_nutrition)
 		if(message)
 			visible_message(span_warning("[name] сухо кашля[PLUR_ET_YUT(src)]."), \
 							span_userdanger("Вы пытаетесь проблеваться, но в вашем желудке пусто!"))
 
 		if(stun)
-			Weaken(stun * 2.5)
+			var/stun_time = stun_base_time * 2.5
+			if(HAS_TRAIT(src, TRAIT_STRONG_STOMACH))
+				stun_time *= 0.5
+			Stun(stun_time)
+		if(knockdown)
+			Knockdown(stun_base_time * 2.5)
+		return TRUE
 
-		return FALSE
-
-	if(message)
+	if(is_mouth_covered()) //make this add a blood/vomit overlay later it'll be hilarious
+		if(message)
+			visible_message(
+				span_danger("[src] throws up all over [p_them()]self!"),
+				span_userdanger("You throw up all over yourself!"),
+			)
+			visible_message(span_danger("[name] блю[PLUR_YOT_YUT(src)] на себя!"), \
+					span_userdanger("Вы блюёте на себя!"))
+			//add_mood_event("vomit", /datum/mood_event/vomitself)
+		distance = 0
+	else if(message)
 		visible_message(span_danger("[name] блю[PLUR_YOT_YUT(src)]!"), \
 						span_userdanger("Вы блюёте!"))
+		//if(!HAS_TRAIT(src, TRAIT_VOMIT_SLURPER))
+			//add_mood_event("vomit", /datum/mood_event/vomit)
+
+	if(stun)
+		var/stun_time = stun_base_time
+		if(!blood && HAS_TRAIT(src, TRAIT_STRONG_STOMACH))
+			stun_time *= 0.5
+		Stun(stun_time)
+	if(knockdown)
+		Knockdown(stun_base_time)
 
 	playsound(get_turf(src), 'sound/effects/splat.ogg', 50, TRUE)
-	var/turf/turf = get_turf(src)
+	var/need_mob_update = FALSE
+	var/turf/location = get_turf(src)
 
-	if(!turf)
+	if(!location)
 		return FALSE
+
+	if(!blood)
+		adjust_nutrition(-lost_nutrition)
+		need_mob_update += adjustToxLoss(-3, updating_health = FALSE)
 
 	var/max_nutriment_vomit_dist = 0
 	if(lost_nutrition)
 		max_nutriment_vomit_dist = floor((nutrition - VOMIT_SAFE_NUTRITION) / lost_nutrition)
 
-	for(var/i = 1 to distance)
+	for(var/i in 1 to distance)
 		if(max_nutriment_vomit_dist >= i)
-			turf.add_vomit_floor()
+			location.add_vomit_floor(src, vomit_type, vomit_flags, purge_ratio)
 			adjust_nutrition(-lost_nutrition)
 
 			if(stun)
 				adjustToxLoss(-3)
 
-		if(mode & VOMIT_BLOOD)
-			add_splatter_floor(turf)
+		if(blood)
+			if(location)
+				add_splatter_floor(location)
 
-			if(stun)
-				adjustBruteLoss(3)
+			if(vomit_flags & MOB_VOMIT_HARM)
+				need_mob_update += adjustBruteLoss(3, updating_health = FALSE)
 
-		turf = get_step(turf, dir)
+		location = get_step(location, dir)
 
-		if(turf.is_blocked_turf())
+		if(location.is_blocked_turf())
 			break
+
+	if(need_mob_update) // so we only have to call updatehealth() once as opposed to n times
+		updatehealth()
 
 	return FALSE
 

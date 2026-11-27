@@ -155,7 +155,7 @@
 /turf/simulated/wall/mineral/plasma/proc/PlasmaBurn(temperature)
 	new girder_type(src)
 	ChangeTurf(/turf/simulated/floor/plating)
-	atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 400)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 400, PLASMA_HEAT_TEMP))
 
 /turf/simulated/wall/mineral/plasma/temperature_expose(exposed_temperature, exposed_volume)//Doesn't fucking work because walls don't interact with air :(
 	..()
