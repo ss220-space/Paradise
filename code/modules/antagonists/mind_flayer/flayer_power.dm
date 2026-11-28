@@ -5,7 +5,7 @@
 	background_icon_state = "bg_flayer"
 	spell_requirements = NONE
 	/// Reference to the mindflayer antag datum that owns this power
-	var/datum/antagonist/mindflayer/cling
+	var/datum/antagonist/mindflayer/flayer
 	/// Determines whether the power is innate (free) or purchasable
 	var/power_type = FLAYER_UNOBTAINABLE_POWER
 	/// The cost in swarms to purchase this ability (0 for innate)
@@ -18,19 +18,41 @@
 	var/category = FLAYER_CATEGORY_GENERAL
 	/// Stage required to unlock this power (1-4)
 	var/stage = 1
-	/// Max level for upgrades
-	var/max_level = 1
-	/// Current ability level (incremented on purchase/upgrade)
-	var/level = 1
 	/// Text shown in the shop UI for upgrade descriptions
 	var/upgrade_info = "TODO add upgrade info"
 	/// Whether this power checks for nullification implant
 	var/checks_nullification = TRUE
 
+/// Override level_spell to only increase level and cost, not reduce cooldown.
+/// Flayer uses swarm cost for upgrades, not cooldown reduction.
+/datum/action/cooldown/spell/flayer/level_spell(bypass_cap = FALSE)
+	if(!bypass_cap && (spell_level >= spell_max_level))
+		return FALSE
+	spell_level++
+	current_cost += static_upgrade_increase
+	name = "[get_spell_title()][initial(name)]"
+	build_all_button_icons(UPDATE_BUTTON_NAME)
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "upgraded", spell_level))
+	return TRUE
+
+/// Override delevel_spell to only decrease level and cost.
+/datum/action/cooldown/spell/flayer/delevel_spell()
+	if(spell_level <= 1)
+		return FALSE
+	spell_level--
+	if(static_upgrade_increase > 0)
+		current_cost -= static_upgrade_increase
+	if(current_cost < base_cost)
+		current_cost = base_cost
+	name = "[get_spell_title()][initial(name)]"
+	build_all_button_icons(UPDATE_BUTTON_NAME)
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "degraded", spell_level))
+	return TRUE
+
 /datum/action/cooldown/spell/flayer/Destroy(force)
-	if(cling)
-		cling.powers -= src
-	cling = null
+	if(flayer)
+		flayer.powers -= src
+	flayer = null
 	return ..()
 
 /datum/mindflayer_passive
@@ -69,13 +91,10 @@
 	power_type = FLAYER_UNOBTAINABLE_POWER
 	var/weapon_type
 	var/obj/item/weapon_ref
-	/// Persistent reference to the current weapon object (survives deactivation/reactivation)
-	var/obj/item/current_weapon = null
-
-/datum/action/cooldown/spell/flayer/weapon/New()
-	. = ..()
 
 /datum/action/cooldown/spell/flayer/weapon/Destroy(force, ...)
+	if(weapon_ref)
+		qdel(weapon_ref)
 	weapon_ref = null
 	return ..()
 
@@ -83,65 +102,58 @@
 	if(!isnull(weapon_ref))
 		return
 	weapon_ref = new weapon_type(src)
-	current_weapon = weapon_ref
+	weapon_ref.flags |= ABSTRACT
+	ADD_TRAIT(weapon_ref, TRAIT_NODROP, INNATE_TRAIT)
 
 /datum/action/cooldown/spell/flayer/weapon/cast(atom/cast_on)
-	var/mob/living/carbon/human/user = cast_on
-	if(!user)
-		user = cling?.owner?.current
+	var/mob/living/user = owner
 	if(!user)
 		return FALSE
 
 	if(weapon_ref && (user.l_hand == weapon_ref || user.r_hand == weapon_ref))
-		retract(user, TRUE)
+		retract(user)
 		return TRUE
 
-	if(current_weapon && istype(current_weapon, weapon_type) && !QDELETED(current_weapon) && current_weapon.loc == user)
-		weapon_ref = current_weapon
-		if(user.put_in_active_hand(weapon_ref, ignore_anim = TRUE, silent = TRUE))
-			RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(retract), override = TRUE)
-			RegisterSignal(user, COMSIG_MOB_WEAPON_APPEARS, PROC_REF(retract), override = TRUE)
-			return weapon_ref
+	if(weapon_ref && !QDELETED(weapon_ref))
+		qdel(weapon_ref)
 		weapon_ref = null
 
-	if(weapon_ref && !QDELETED(weapon_ref) && !(user.l_hand == weapon_ref || user.r_hand == weapon_ref))
-		weapon_ref = null
-
-	SEND_SIGNAL(user, COMSIG_MOB_WEAPON_APPEARS)
-
-	create_new_weapon()
+	if(isnull(weapon_ref))
+		create_new_weapon()
 	if(isnull(weapon_ref))
 		return FALSE
 
-	weapon_ref.flags |= ABSTRACT
-	ADD_TRAIT(weapon_ref, TRAIT_NODROP, INNATE_TRAIT)
-
 	if(HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || (!user.get_organ("r_hand") && !user.get_organ("l_hand")))
-		cling.send_swarm_message("Мы не можем достать [weapon_ref.declent_ru(ACCUSATIVE)] в этой руке...")
+		flayer.send_swarm_message("Мы не можем достать [weapon_ref.declent_ru(ACCUSATIVE)] в этой руке...")
+		qdel(weapon_ref)
+		weapon_ref = null
 		return FALSE
 
-	if(user.put_in_active_hand(weapon_ref, ignore_anim = TRUE, silent = TRUE))
-		RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(retract), override = TRUE)
-		RegisterSignal(user, COMSIG_MOB_WEAPON_APPEARS, PROC_REF(retract), override = TRUE)
-		return weapon_ref
-
-	return FALSE
-
-
-
-/datum/action/cooldown/spell/flayer/weapon/proc/retract(mob/user, any_hand = FALSE)
-	SIGNAL_HANDLER
-	if(!user)
-		return
-	if(!any_hand && !istype(user.get_active_hand(), weapon_type))
-		return
-	current_weapon = weapon_ref
-	if(weapon_ref)
-		user.drop_transfer_item_to_loc(weapon_ref, user, force = TRUE, silent = TRUE)
+	if(!user.put_in_hands(weapon_ref))
+		qdel(weapon_ref)
 		weapon_ref = null
+		return FALSE
+
+	RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(dropkey), override = TRUE)
+	return TRUE
+
+/datum/action/cooldown/spell/flayer/weapon/proc/dropkey(mob/living/host)
+	SIGNAL_HANDLER
+	if(weapon_ref && (host.l_hand == weapon_ref || host.r_hand == weapon_ref))
+		retract(host)
+	return COMPONENT_CANCEL_DROP
+
+/datum/action/cooldown/spell/flayer/weapon/proc/retract(mob/user)
+	SIGNAL_HANDLER
+	if(!user || !weapon_ref || QDELETED(weapon_ref))
+		return
 
 	UnregisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
-	UnregisterSignal(user, COMSIG_MOB_WEAPON_APPEARS)
+	user.drop_item_ground(weapon_ref, force = TRUE, silent = TRUE)
+	qdel(weapon_ref)
+	weapon_ref = null
+	user.update_held_items()
+
 
 /datum/action/cooldown/spell/flayer/augment_menu
 	name = "Протоколы улучшения"
@@ -182,7 +194,7 @@
 				powers += list(list(
 					"name" = spell.name,
 					"desc" = spell.desc,
-					"max_level" = spell.max_level,
+					"max_level" = spell.spell_max_level,
 					"cost" = spell.base_cost,
 					"stage" = spell.stage,
 					"ability_path" = spell.type
@@ -214,24 +226,28 @@
 /datum/action/cooldown/spell/flayer/augment_menu/ui_data(mob/user)
 	var/list/data = list()
 	var/list/known_abilities = list()
-	data["usable_swarms"] = cling.usable_swarms
-	for(var/datum/mindflayer_passive/passive in cling.powers)
+	data["usable_swarms"] = flayer.usable_swarms
+	for(var/datum/mindflayer_passive/passive in flayer.powers)
 		known_abilities += list(list(
 			"name" = passive.name,
 			"current_level" = passive.level,
 			"max_level" = passive.max_level,
 			"cost" = passive.current_cost,
 			"upgrade_text" = passive.upgrade_info,
+			"desc" = passive.desc,
 			"ability_path" = passive.type
 		))
 
-	for(var/datum/action/cooldown/spell/flayer/spell in cling.powers)
+	for(var/datum/action/cooldown/spell/flayer/spell in flayer.powers)
+		if(istype(spell, /datum/action/cooldown/spell/flayer/augment_menu))
+			continue
 		known_abilities += list(list(
 			"name" = spell.name,
-			"current_level" = spell.level,
-			"max_level" = spell.max_level,
+			"current_level" = spell.spell_level,
+			"max_level" = spell.spell_max_level,
 			"cost" = spell.current_cost,
 			"upgrade_text" = spell.upgrade_info,
+			"desc" = spell.desc,
 			"ability_path" = spell.type
 		))
 	data["known_abilities"] = known_abilities
@@ -239,7 +255,7 @@
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_static_data(mob/user)
 	var/list/static_data = list()
-	static_data["ability_tabs"] = cling.build_ability_tabs()
+	static_data["ability_tabs"] = flayer.build_ability_tabs()
 	return static_data
 
 /*
@@ -249,7 +265,7 @@
  */
 /datum/antagonist/mindflayer/proc/try_purchase_spell(datum/action/cooldown/spell/flayer/to_add)
 	var/datum/action/cooldown/spell/flayer/existing_spell = has_spell(to_add)
-	if(existing_spell && (existing_spell.level >= existing_spell.max_level))
+	if(existing_spell && (existing_spell.spell_level >= existing_spell.spell_max_level))
 		send_swarm_message("Эта функция уже достигла своего максимума.")
 		qdel(to_add)
 		return FALSE
@@ -278,8 +294,8 @@
 
 	to_add.current_cost = to_add.base_cost
 	adjust_swarms(-to_add.current_cost)
-	add_ability(to_add) // Level gets set to 1 when AddSpell is called later, it also handles the cost
-	return TRUE // The reason we do this is cause we don't have the spell object that will get added to the mindflayer yet
+	add_ability(to_add)
+	return TRUE
 
 /*
  * Given a passive, checks if a mindflayer is able to afford, and has the prerequisites for that spell.
@@ -321,24 +337,25 @@
  */
 /datum/action/cooldown/spell/flayer/proc/on_purchase(mob/user, datum/path)
 	SHOULD_CALL_PARENT(TRUE)
-	if(!istype(user) || !user.mind || !cling)
+	if(!istype(user) || !user.mind || !flayer)
 		qdel(src)
 		return FALSE
 	if(ispath(path, /datum/action))
 		var/datum/action/cooldown/spell/flayer/to_add = new path(user)
-		return cling.try_purchase_spell(to_add)
+		return flayer.try_purchase_spell(to_add)
 
 	var/datum/mindflayer_passive/to_add = new path(user) //If its not a spell, it's a passive
-	return cling.try_purchase_passive(to_add)
+	return flayer.try_purchase_passive(to_add)
 
 /// This is the proc that handles spell upgrades, override this to have upgrades change duration/strength etc
 /datum/action/cooldown/spell/flayer/proc/on_apply()
 	SHOULD_CALL_PARENT(TRUE)
-	level++
-	current_cost += static_upgrade_increase
-
-	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "upgraded", level))
+	level_spell()
 
 /// This is a proc that is called when the ability is purchased and first added to the flayer
-/datum/action/cooldown/spell/flayer/proc/spell_purchased() // I'd call it `on_purchased` but that is already taken
+/datum/action/cooldown/spell/flayer/proc/spell_purchased()
 	return
+
+
+
+

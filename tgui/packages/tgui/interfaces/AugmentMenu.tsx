@@ -143,11 +143,9 @@ const Menu = () => {
             </Button>
           </Flex.Item>
         </Flex>
-        {!!k && (
-          <Flex color="#666" my={0.5} ml={1.5} width="95%" fontSize="12px">
-            {ability.desc}
-          </Flex>
-        )}
+        <Flex color="#666" my={0.5} ml={1.5} width="95%" fontSize="12px">
+          {ability.desc}
+        </Flex>
       </Box>
     );
   };

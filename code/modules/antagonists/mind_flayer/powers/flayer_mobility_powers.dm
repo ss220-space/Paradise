@@ -9,16 +9,17 @@
 	category = FLAYER_CATEGORY_INTRUDER
 	stage = 2
 	base_cost = 125
+	current_cost = 125
 	static_upgrade_increase = 25
-	max_level = 2
+	click_to_activate = TRUE
+	unset_after_click = FALSE
+	spell_max_level = 2
 	/// The console we currently have a mark on
 	var/obj/marked_computer
 	/// If TRUE, the next StartCooldown() call will be suppressed (used when marking or on failed teleport)
 	var/skip_next_cooldown = FALSE
 	/// The typecache of things we are allowed to teleport to and from
 	var/static/list/machine_typecache = list()
-	click_to_activate = TRUE
-	unset_after_click = TRUE
 
 /datum/action/cooldown/spell/flayer/computer_recall/New()
 	. = ..()
@@ -41,8 +42,7 @@
 			/obj/machinery/reagentgrinder,
 			/obj/machinery/sleeper,
 			/obj/machinery/bodyscanner,
-			/obj/machinery/photocopier
-			// /obj/machinery/barsign
+			/obj/machinery/photocopier,
 		))
 
 /datum/action/cooldown/spell/flayer/computer_recall/Destroy(force, ...)
@@ -63,18 +63,21 @@
 
 /datum/action/cooldown/spell/flayer/computer_recall/cast(atom/cast_on)
 	var/mob/living/user = owner
+	if(!istype(user))
+		return FALSE
 	var/obj/target = cast_on
 
 	if(!is_type_in_typecache(target, machine_typecache))
-		cling.send_swarm_message("неподходящая цель!")
+		flayer.send_swarm_message("неподходящая цель!")
 		skip_next_cooldown = TRUE
 		return
 
 	if(!marked_computer)
 		marked_computer = target
 		user.balloon_alert(user, "отмечено")
-		cling.send_swarm_message("Вы незаметно касаетесь [target.declent_ru(ACCUSATIVE)] и помечаете его как свой домашний компьютер.")
+		flayer.send_swarm_message("Вы незаметно касаетесь [target.declent_ru(ACCUSATIVE)] и помечаете его как свой домашний компьютер.")
 		skip_next_cooldown = TRUE
+		unset_click_ability(user, FALSE)
 		return
 
 	if(SEND_SIGNAL(user, COMSIG_MOVABLE_TELEPORTING, get_turf(user)) & COMPONENT_BLOCK_TELEPORT)
@@ -84,7 +87,7 @@
 	var/turf/start_turf = get_turf(target)
 	var/turf/end_turf = get_turf(marked_computer)
 	if(end_turf.z != start_turf.z)
-		cling.send_swarm_message("Соединение между [target.declent_ru(INSTRUMENTAL)] и [marked_computer.declent_ru(INSTRUMENTAL)] слишком нестабильно!")
+		flayer.send_swarm_message("Соединение между [target.declent_ru(INSTRUMENTAL)] и [marked_computer.declent_ru(INSTRUMENTAL)] слишком нестабильно!")
 
 	user.visible_message(
 		span_danger("[user] дематериализу[PLUR_ET_YUT(user)]ся и прыга[PLUR_ET_YUT(user)] сквозь экран [target.declent_ru(GENITIVE)]!"),
@@ -110,10 +113,19 @@
 	animate(user, 0.5 SECONDS, 0, transform = previous)
 	user.visible_message(span_warning("[user] внезапно пролеза[PLUR_ET_YUT(user)] сквозь монитор [marked_computer.declent_ru(GENITIVE)]!"))
 	marked_computer = null
+	unset_click_ability(user, FALSE)
+
+/datum/action/cooldown/spell/flayer/computer_recall/level_spell(bypass_cap = FALSE)
+	if(!..(bypass_cap))
+		return FALSE
+	if(spell_level >= FLAYER_POWER_LEVEL_TWO)
+		cooldown_time = max(cooldown_time / 2, 1 SECONDS)
+	return TRUE
 
 /datum/action/cooldown/spell/flayer/computer_recall/on_apply()
 	..()
-	// cooldown_handler.recharge_duration -= 30 SECONDS
+	if(spell_level >= FLAYER_POWER_LEVEL_TWO)
+		cooldown_time = max(cooldown_time - 30 SECONDS, 1 SECONDS)
 
 /*
  * Ok so this is slightly a stretch, but it hinders enemy mobility while not hindering the flayer
@@ -130,9 +142,9 @@
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 100
 	current_cost = 100
-	max_level = 2
+	spell_max_level = 2
 	click_to_activate = TRUE
-	unset_after_click = TRUE
+	unset_after_click = FALSE
 	/// How big can we make our wall
 	var/max_walls = 3
 	/// Starting turf for the wall. Should be nulled after each cast or the cancelling of a cast
@@ -144,11 +156,10 @@
 	if(refund_cooldown) // this is only true if the user intentionally turned off the spell
 		start_turf = null
 
-/datum/action/cooldown/spell/flayer/techno_wall/is_valid_target(atom/cast_on)
+/datum/action/cooldown/spell/flayer/techno_wall/is_valid_target(atom/target)
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/techno_wall/cast(atom/cast_on)
-	. = ..()
 	var/turf/target_turf = get_turf(cast_on)
 	var/user_found = FALSE
 	for(var/mob/living/check in target_turf.contents)
@@ -162,20 +173,20 @@
 		var/dir_right = turn(owner.dir, 90)
 		var/dir_left = turn(owner.dir, 270)
 
-		new /obj/structure/tech_barrier(target_turf, 100 * level)
+		new /obj/structure/tech_barrier(target_turf, 100 * spell_level)
 		for(var/i in 1 to walls_amount)
-			new /obj/structure/tech_barrier(get_step(target_turf, dir_right), 100 * level)
+			new /obj/structure/tech_barrier(get_step(target_turf, dir_right), 100 * spell_level)
 
 		for(var/i in 1 to (odd_number ? walls_amount : walls_amount + 1))
-			new /obj/structure/tech_barrier(get_step(target_turf, dir_left), 100 * level)
+			new /obj/structure/tech_barrier(get_step(target_turf, dir_left), 100 * spell_level)
 
-		cling.send_swarm_message(span_notice("Мы возводим кристаллизованный брандмауэр вокруг себя!"))
+		flayer.send_swarm_message(span_notice("Мы возводим кристаллизованный брандмауэр вокруг себя!"))
 		start_turf = null
 		cooldown_time = initial(cooldown_time)
 		return
 
 	if(start_turf && target_turf == start_turf)
-		cling.send_swarm_message(span_notice("Вы убираете пометку с тайла."))
+		flayer.send_swarm_message(span_notice("Вы убираете пометку с тайла."))
 		start_turf = null
 		cooldown_time = initial(cooldown_time)
 		return
@@ -183,18 +194,21 @@
 	if(!start_turf)
 		start_turf = target_turf
 		cooldown_time = 0
-		cling.send_swarm_message(span_notice("Выберите вторую точку для создания стены."))
+		flayer.send_swarm_message(span_notice("Выберите вторую точку для создания стены."))
 		return
+		should_go_on_cooldown = FALSE
 
 	var/wall_count
 	for(var/turf/T as anything in get_line(target_turf, start_turf))
 		if(max_walls <= wall_count)
 			break
-		new /obj/structure/tech_barrier(T, 100 * level)
+		new /obj/structure/tech_barrier(T, 100 * spell_level)
 		wall_count++
 
 	start_turf = null
 	cooldown_time = initial(cooldown_time)
+
+	unset_click_ability(owner)
 
 /obj/structure/tech_barrier
 	name = "crystalized firewall"

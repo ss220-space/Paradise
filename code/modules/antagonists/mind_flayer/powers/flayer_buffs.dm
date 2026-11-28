@@ -5,30 +5,38 @@
 	power_type = FLAYER_INNATE_POWER
 	button_icon_state = "quick_reboot"
 	upgrade_info = "Увеличьте объём исцеления."
-	max_level = 4
+	spell_max_level = 4
 	cooldown_time = 20 SECONDS
 	stat_allowed = UNCONSCIOUS
 	base_cost = 50
 	current_cost = 50
 	static_upgrade_increase = 25
 	var/extra_healing = 0
+	var/heal_duration = 0
 
 /datum/action/cooldown/spell/flayer/rejuv/cast(atom/cast_on)
-	var/mob/living/user = cast_on
-	if(!user || !istype(user, /mob/living))
+	var/mob/living/user = owner
+	to_chat(owner, span_notice("Мы начинаем быстро исцеляться."))
+	user.apply_status_effect(STATUS_EFFECT_FLAYER_REJUV, extra_healing, heal_duration)
+
+/datum/action/cooldown/spell/flayer/rejuv/level_spell(bypass_cap = FALSE)
+	if(!..(bypass_cap))
 		return FALSE
-	to_chat(user, span_notice("Мы начинаем быстро исцеляться."))
-	user.apply_status_effect(STATUS_EFFECT_FLAYER_REJUV, extra_healing)
+	cooldown_time = max(cooldown_time - 3 SECONDS, 5 SECONDS)
+	return TRUE
 
 /datum/action/cooldown/spell/flayer/rejuv/on_apply()
 	..()
-	switch(level)
+	switch(spell_level)
 		if(FLAYER_POWER_LEVEL_TWO)
 			extra_healing = 3
+			heal_duration = 2 SECONDS
 		if(FLAYER_POWER_LEVEL_THREE)
 			extra_healing = 7
+			heal_duration = 4 SECONDS
 		if(FLAYER_POWER_LEVEL_FOUR)
 			extra_healing = 12
+			heal_duration = 6 SECONDS
 
 // Quick silver
 /datum/action/cooldown/spell/flayer/quicksilver_form
@@ -40,7 +48,7 @@
 	category = FLAYER_CATEGORY_DESTROYER
 	stage = 2
 	base_cost = 100
-	max_level = 3
+	spell_max_level = 3
 	upgrade_info = "После первого улучшения мы также отражаем выпущенные в нас снаряды. После второго улучшения продолжительность эффекта удваивается."
 	/// Do we get bullet reflection
 	var/should_get_reflection = FALSE
@@ -48,21 +56,18 @@
 	var/extra_duration = 0 // Base duration is 10 seconds
 
 /datum/action/cooldown/spell/flayer/quicksilver_form/cast(atom/cast_on)
-	var/mob/living/user = cast_on
-	if(!istype(user))
-		user = owner
+	var/mob/living/user = owner
 	user.apply_status_effect(STATUS_EFFECT_QUICKSILVER_FORM, extra_duration, should_get_reflection)
 
 /datum/action/cooldown/spell/flayer/quicksilver_form/on_apply()
 	..()
-	switch(level)
+	switch(spell_level)
 		if(FLAYER_POWER_LEVEL_TWO)
 			should_get_reflection = TRUE
 		if(FLAYER_POWER_LEVEL_THREE)
 			extra_duration += 10 SECONDS
 
 // Overclock
-/// A toggle ability that makes you speedy and attack faster while heating up, level one cast is guaranteed to hurt a bit.
 /datum/action/cooldown/spell/flayer/overclock
 	name = "Разгон"
 	desc = "Позволяет нам двигаться и атаковать быстрее, за счет дополнительной нагрузки на наши двигатели и опасного перегрева."
@@ -71,15 +76,13 @@
 	category = FLAYER_CATEGORY_DESTROYER
 	button_icon_state = "strained_muscles"
 	stage = 3
-	max_level = 3
+	spell_max_level = 3
 	base_cost = 125
 	upgrade_info = "После улучшения наши радиаторы нагреваются медленнее."
 	var/heat_per_tick = 22
 
 /datum/action/cooldown/spell/flayer/overclock/cast(atom/cast_on)
-	var/mob/living/user = cast_on
-	if(!istype(user))
-		user = owner
+	var/mob/living/user = owner
 	if(user.has_status_effect(STATUS_EFFECT_OVERCLOCK))
 		user.remove_status_effect(STATUS_EFFECT_OVERCLOCK)
 		return
@@ -100,12 +103,10 @@
 	button_icon_state = "mutate"
 	base_cost = 200
 	static_upgrade_increase = 50 // Total cost of 750 swarms
-	max_level = 3
+	spell_max_level = 3
 
 /datum/action/cooldown/spell/flayer/terminator_form/cast(atom/cast_on)
-	var/mob/living/user = cast_on
-	if(!istype(user))
-		user = owner
+	var/mob/living/user = owner
 	user.apply_status_effect(STATUS_EFFECT_TERMINATOR_FORM)
 
 /datum/action/cooldown/spell/flayer/terminator_form/on_apply()

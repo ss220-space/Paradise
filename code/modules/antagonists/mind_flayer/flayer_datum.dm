@@ -32,6 +32,10 @@
 	var/can_pick_capstone = TRUE
 	/// Have we notified that our victim does not give swarms from draining.
 	var/has_notified = FALSE
+	/// A name that will display in place of the flayer's real name when speaking.
+	var/mimicking = ""
+	/// TTS seed used in mimic voice ability.
+	var/tts_mimicking = ""
 
 /datum/antagonist/mindflayer/New()
 	. = ..()
@@ -237,13 +241,22 @@
 		existing.on_apply()
 		qdel(to_add)
 		return
-	to_add.cling = src
-	to_add.level = 1
-	to_add.current_cost += to_add.static_upgrade_increase
+	to_add.flayer = src
+	to_add.spell_level = 1
 	owner.AddSpell(to_add)
 	powers += to_add
 	to_add.spell_purchased()
 	check_special_stage_ability(to_add)
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
+
+/// Removes a spell ability from the mindflayer by type path.
+/datum/antagonist/mindflayer/proc/remove_ability(spell_type)
+	var/datum/action/cooldown/spell/flayer/existing = has_spell(spell_type)
+	if(!existing)
+		return
+	owner.RemoveSpell(existing)
+	powers -= existing
+	qdel(existing)
 
 /// Checks if the mindflayer already has a given spell type.
 /datum/antagonist/mindflayer/proc/has_spell(datum/action/cooldown/spell/flayer/to_get)
@@ -271,6 +284,7 @@
 	to_add.owner = owner.current
 	powers += to_add
 	check_special_stage_ability(to_add)
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
 	return TRUE
 
 /// Checks if we are eligible to get a special ability for reaching the third stage in a given subclass
