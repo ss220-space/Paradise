@@ -23,7 +23,6 @@
 	var/wraparound = TRUE
 	var/tile_travel = OVERMAP_STATION_CELL_TILES / OVERMAP_TILE_SPAN
 
-	var/list/datum/overmap_sector_message/comms_messages = list()
 	var/list/hazard_shapes
 
 /datum/overmap_sector/New(sector_id, sector_name, sector_size, sector_access)
@@ -42,26 +41,10 @@
 		qdel(overmap_object)
 	objects.Cut()
 	bubbles.Cut()
-	QDEL_LIST(comms_messages)
 	overmap_release_area(map_area)
 	map_area = null
 	QDEL_NULL(reservation)
 	return ..()
-
-/datum/overmap_sector/proc/add_comms_message(datum/overmap_sector_message/message)
-	if(!message)
-		return
-	comms_messages += message
-	while(length(comms_messages) > OVERMAP_COMMS_MAX_MESSAGES)
-		var/datum/overmap_sector_message/old = comms_messages[1]
-		comms_messages.Cut(1, 2)
-		qdel(old)
-	for(var/obj/machinery/overmap_intercom/panel as anything in GLOB.overmap_intercoms)
-		if(QDELETED(panel))
-			continue
-		if(panel.get_comms_sector() != src)
-			continue
-		panel.on_sector_message(message)
 
 /datum/overmap_sector/proc/build_map()
 	var/span = size + OVERMAP_VIEW_PAD

@@ -4,7 +4,6 @@ import {
   Button,
   Collapsible,
   Input,
-  NoticeBox,
   Section,
   Stack,
   TextArea,
@@ -33,12 +32,10 @@ type Cipher = {
 };
 
 type Data = {
-  linked: BooleanLike;
   sector_name?: string;
   vessel_name?: string;
   cooldown: number;
   can_send: BooleanLike;
-  jammed: BooleanLike;
   max_body: number;
   key_len: number;
   beep_muted: BooleanLike;
@@ -80,12 +77,10 @@ const CryptoLamp = (props: { locked: boolean; encrypted: boolean }) => {
 export const OvermapIntercom = () => {
   const { act, data } = useBackend<Data>();
   const {
-    linked,
     sector_name,
     vessel_name,
     cooldown,
     can_send,
-    jammed,
     max_body,
     key_len = 6,
     beep_muted,
@@ -131,8 +126,7 @@ export const OvermapIntercom = () => {
       title="Sector Comms"
       width={920}
       height={720}
-      linked={linked}
-      onRelink={() => act('relink')}
+      linked
       rail={
         <OvermapRail
           name={vessel_name || 'Панель связи'}
@@ -140,7 +134,6 @@ export const OvermapIntercom = () => {
           lamps={[
             { label: 'эфир', on: !!can_send || cooldownLeft > 0 },
             { label: 'кд', warn: cooldownLeft > 0, on: cooldownLeft > 0 },
-            { label: 'помехи', bad: !!jammed, on: !!jammed },
             { label: 'beep', on: !beep_muted, warn: !!beep_muted },
           ]}
           extra={
@@ -159,11 +152,6 @@ export const OvermapIntercom = () => {
           <Stack fill vertical>
             <Stack.Item shrink={0}>
               <Section title="Передача">
-                {!!jammed && (
-                  <NoticeBox danger>
-                    Помехи гипертранслятора. Передача недоступна.
-                  </NoticeBox>
-                )}
                 <TextArea
                   fluid
                   height={4}
@@ -326,7 +314,7 @@ export const OvermapIntercom = () => {
           <Section
             fill
             scrollable
-            title="Журнал сектора"
+            title="Межсекторный журнал"
             buttons={
               <Input
                 width={16}

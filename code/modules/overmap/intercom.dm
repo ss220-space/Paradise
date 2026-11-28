@@ -1,6 +1,19 @@
+/datum/controller/subsystem/overmap/proc/add_comms_message(datum/overmap_sector_message/message)
+	if(!message)
+		return
+	comms_messages += message
+	while(length(comms_messages) > OVERMAP_COMMS_MAX_MESSAGES)
+		var/datum/overmap_sector_message/old = comms_messages[1]
+		comms_messages.Cut(1, 2)
+		qdel(old)
+	for(var/obj/machinery/overmap_intercom/panel as anything in GLOB.overmap_intercoms)
+		if(QDELETED(panel))
+			continue
+		panel.on_sector_message(message)
+
 /obj/machinery/overmap_intercom
 	name = "sector comms panel"
-	desc = "Настенная панель секторной связи. Рассылает сообщения всем панелям в текущем секторе. Имеет встроенный шифратор."
+	desc = "Настенная панель секторной связи. Рассылает сообщения всем панелям во всех секторах. Имеет встроенный шифратор."
 	icon = 'icons/obj/machines/overmap.dmi'
 	icon_state = "sector_intercom"
 	anchored = TRUE
@@ -77,11 +90,6 @@
 	if(resolved == vessel)
 		return
 	vessel = resolved
-
-/obj/machinery/overmap_intercom/proc/get_comms_sector()
-	if(!vessel)
-		link_vessel()
-	return vessel?.sector
 
 /obj/machinery/overmap_intercom/proc/find_cipher(key)
 	for(var/datum/overmap_comms_cipher/cipher as anything in known_ciphers)
@@ -176,22 +184,18 @@
 	var/list/data = list()
 	if(!vessel)
 		link_vessel()
-	var/datum/overmap_sector/sector = get_comms_sector()
-	data["linked"] = !!vessel
-	data["sector_name"] = sector?.name
+	data["sector_name"] = vessel?.sector?.name
 	data["vessel_name"] = vessel?.get_overmap_display_name()
-	data["cooldown"] = max(0, round((next_transmit - world.time) / 10))
-	data["can_send"] = !!sector && !(stat & (NOPOWER|BROKEN)) && world.time >= next_transmit && !vessel?.is_overmap_jammed()
-	data["jammed"] = !!vessel?.is_overmap_jammed()
+	data["cooldown"] = max(0, CEILING((next_transmit - world.time) / (1 SECONDS), 1))
+	data["can_send"] = !(stat & (NOPOWER|BROKEN)) && world.time >= next_transmit
 	data["max_body"] = OVERMAP_COMMS_MAX_BODY
 	data["key_len"] = OVERMAP_COMMS_KEY_LEN
 	data["beep_muted"] = beep_muted
 	data["send_key"] = saved_send_key
 	var/list/messages = list()
-	if(sector)
-		for(var/i = length(sector.comms_messages); i >= 1; i--)
-			var/datum/overmap_sector_message/message = sector.comms_messages[i]
-			messages += list(ui_message_entry(message))
+	for(var/i = length(SSovermap.comms_messages); i >= 1; i--)
+		var/datum/overmap_sector_message/message = SSovermap.comms_messages[i]
+		messages += list(ui_message_entry(message))
 	data["messages"] = messages
 	var/list/ciphers = list()
 	for(var/datum/overmap_comms_cipher/cipher as anything in known_ciphers)
@@ -206,9 +210,6 @@
 	if(stat & (NOPOWER|BROKEN))
 		return TRUE
 	switch(action)
-		if("relink")
-			link_vessel()
-			. = TRUE
 		if("toggle_beep")
 			beep_muted = !beep_muted
 			. = TRUE
@@ -254,13 +255,6 @@
 		if("send")
 			if(!vessel)
 				link_vessel()
-			var/datum/overmap_sector/sector = get_comms_sector()
-			if(!sector)
-				to_chat(user, span_warning("Нет связи с сектором."))
-				return TRUE
-			if(vessel.is_overmap_jammed())
-				to_chat(user, span_warning("Помехи гипертранслятора. Передача невозможна."))
-				return TRUE
 			if(world.time < next_transmit)
 				to_chat(user, span_warning("Передатчик ещё остывает."))
 				return TRUE
@@ -270,11 +264,11 @@
 				return TRUE
 			var/key = sanitize_comms_key(params["key"])
 			saved_send_key = key || ""
-			var/datum/overmap_sector_message/message = new(body, key, vessel.get_overmap_display_name(), sector.id)
+			var/datum/overmap_sector_message/message = new(body, key, vessel?.get_overmap_display_name() || get_area_name(src) || name)
 			if(key)
 				LAZYSET(message.unlocked_by, UID(), TRUE)
-			sector.add_comms_message(message)
 			next_transmit = world.time + OVERMAP_COMMS_COOLDOWN
+			SSovermap.add_comms_message(message)
 			use_power = ACTIVE_POWER_USE
 			addtimer(VARSET_CALLBACK(src, use_power, IDLE_POWER_USE), 2 SECONDS)
 			addtimer(CALLBACK(src, PROC_REF(refresh_comms_ui)), OVERMAP_COMMS_COOLDOWN)
@@ -282,16 +276,13 @@
 			playsound(src, 'sound/machines/terminal_prompt_confirm.ogg', 40, FALSE)
 			. = TRUE
 		if("decrypt")
-			var/datum/overmap_sector/sector = get_comms_sector()
-			if(!sector)
-				return TRUE
 			var/msg_id = params["id"]
 			var/key = sanitize_comms_key(params["key"])
 			if(!msg_id || !key)
 				to_chat(user, span_warning("Нужен ключ шифрования."))
 				return TRUE
 			var/datum/overmap_sector_message/message
-			for(var/datum/overmap_sector_message/entry as anything in sector.comms_messages)
+			for(var/datum/overmap_sector_message/entry as anything in SSovermap.comms_messages)
 				if(entry.id == msg_id)
 					message = entry
 					break

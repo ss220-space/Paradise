@@ -577,6 +577,8 @@ GLOBAL_LIST_INIT(default_pirate_channels, list(
 	tcm.message_pieces = message_pieces_copy
 	tcm.source_level = position.z
 	tcm.source_position = position
+	if(!requires_tcomms && !istype(src, /obj/item/radio/headset))
+		tcm.shortwave_origin = SSovermap.shortwave_position(position)
 	tcm.freq = connection.frequency
 	tcm.vmask = voicemask
 	tcm.needs_tcomms = requires_tcomms
@@ -629,13 +631,21 @@ GLOBAL_LIST_INIT(default_pirate_channels, list(
 	broadcast_message(tcm)
 	qdel(tcm) // Delete the message datum
 
-/obj/item/radio/proc/can_receive(freq, level, obj/machinery/tcomms/core/network = null)
-	if(!is_listening())
+/obj/item/radio/proc/in_reception_range(level, obj/machinery/tcomms/core/network, list/shortwave_origin)
+	if(0 in level)
+		return TRUE
+	var/turf/position = get_turf(src)
+	if(!position)
 		return FALSE
-	if(!(0 in level))
-		var/turf/position = get_turf(src)
-		if(!position || (network ? !network.position_reachable(position) : !(position.z in level)))
-			return FALSE
+	if(network?.position_reachable(position))
+		return TRUE
+	if(shortwave_origin && !requires_tcomms && !istype(src, /obj/item/radio/headset))
+		return overmap_radio_in_range(shortwave_origin, SSovermap.shortwave_position(position))
+	return !network && (position.z in level)
+
+/obj/item/radio/proc/can_receive(freq, level, obj/machinery/tcomms/core/network = null, list/shortwave_origin = null)
+	if(!is_listening() || !in_reception_range(level, network, shortwave_origin))
+		return FALSE
 	if(freq in SSradio.ANTAG_FREQS)
 		if(!syndiekey)
 			return FALSE

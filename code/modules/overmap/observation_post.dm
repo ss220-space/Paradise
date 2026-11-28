@@ -4,6 +4,7 @@
 	desc = "Пост наблюдения за сектором."
 	icon_state = "radio"
 	map_color = "#a0a0a0"
+	var/radio_silence = FALSE
 	var/operational = TRUE
 	var/template_path = "_maps/map_files/overmap/observation_post.dmm"
 	var/template_loaded = FALSE
@@ -109,7 +110,7 @@
 	var/affiliation = SSovermap.faction_options[identity["faction"]] || "не установлена"
 	var/route = arrived ? "прибыл из сектора '[from_sector?.name || "неизвестно"]'" : "убыл в сектор '[to_sector?.name || "неизвестно"]'"
 	var/body = "Контроль гиперпереходов: корабль класса [identity["class"]], фракция: [affiliation], номер: [identity["number"]], [route]."
-	sector.add_comms_message(new /datum/overmap_sector_message(body, SSovermap.observation_comms_key, "Наблюдательный пост", sector.id))
+	SSovermap.add_comms_message(new /datum/overmap_sector_message(body, SSovermap.observation_comms_key, "Наблюдательный пост"))
 
 /datum/controller/subsystem/overmap/proc/spawn_observation_post()
 	var/datum/overmap_sector/sector = station_entity?.sector || local_sector

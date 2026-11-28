@@ -33,9 +33,6 @@
 		return relations?["fleet/[controller.diplomacy_key(ship.ship_ai)]"] || 0
 	return 0
 
-/datum/overmap_ship_ai/proc/has_retaliation(obj/overmap/entity/ship)
-	return !is_fleet_member(ship) && contact_relation(ship) < 0
-
 /datum/overmap_ship_ai/proc/hostile_to(obj/overmap/entity/ship)
 	if(QDELETED(ship) || ship == owner || ship.is_ai_destroyed() || is_fleet_member(ship))
 		return FALSE
@@ -47,11 +44,9 @@
 		return FALSE
 	return hostile(affiliation)
 
-/datum/overmap_ship_ai/proc/receive_hit(obj/overmap/entity/attacker, obj/projectile/shot, direct = TRUE)
+/datum/overmap_ship_ai/proc/receive_hit(obj/overmap/entity/attacker, obj/projectile/shot)
 	if(QDELETED(attacker) || attacker == owner || is_fleet_member(attacker) || owner.is_ai_destroyed())
 		return
-	if(direct)
-		owner.last_attacker_uid = attacker.UID()
 	var/key = controller.diplomacy_key(src)
 	if(key in shot.overmap_hit_groups)
 		return
@@ -68,7 +63,6 @@
 	var/friendly = contact_relation(attacker) > 0 || (affiliation in controller.friends_for(src))
 	var/threshold = faction == "neutral" || !friendly ? 3 : 9
 	if(incidents[id] < threshold)
-		report("warning", attacker)
 		return
 	var/list/relations = controller.fleet_relations[key]
 	if(!relations)
@@ -78,7 +72,6 @@
 	if(attacker.ship_ai)
 		relations -= "ship/[id]"
 	relations[contact_key] = -1
-	report("retaliate", attacker)
 	for(var/datum/overmap_ship_ai/member as anything in controller.ships)
 		if(controller.diplomacy_key(member) == key)
 			member.next_think = 0

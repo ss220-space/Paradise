@@ -8,10 +8,8 @@
 	var/datum/overmap_radar_cache/radar_cache = new
 	var/project_terrain = TRUE
 	var/vessel_flags = OVERMAP_VESSEL_STATION
-	var/radio_silence = FALSE
 	var/sector_visit = 0
 	var/traffic_number
-	var/last_attacker_uid
 	var/status = OVERMAP_STATUS_OVERMAP
 	var/vessel_mass = 10000
 	var/list/obj/machinery/ship_engine/engines = list()

@@ -165,6 +165,5 @@
 		var/list/aim = aims[gun]
 		var/obj/overmap/entity/contact = area_fire ? null : weapon_targets[gun]
 		if(SEND_SIGNAL(gun, COMSIG_OVERMAP_WEAPON_CAN_AIM, owner, aim[1], aim[2]) && clear_shot(gun, aim, contact))
-			report(area_fire ? "suppress" : "fire", contact)
 			SEND_SIGNAL(gun, COMSIG_OVERMAP_WEAPON_FIRE, owner, aim[1], aim[2], null, FALSE)
 			weapon_snapshots -= gun

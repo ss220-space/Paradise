@@ -14,8 +14,8 @@ import {
 import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
-import { AIShipsAdmin } from './overmap/AIShipsAdmin';
 import { shipFactionOptions } from './overmap/AIDiplomacy';
+import { AIShipsAdmin } from './overmap/AIShipsAdmin';
 import { GalaxyAdmin } from './overmap/GalaxyAdmin';
 
 type Sector = {
@@ -103,12 +103,6 @@ type CommsMessage = {
   scrambled?: string;
 };
 
-type CommsSector = {
-  id: string;
-  name: string;
-  messages: CommsMessage[] | Record<string, CommsMessage>;
-};
-
 type Data = {
   picking: BooleanLike;
   pick_for_dump: BooleanLike;
@@ -139,7 +133,7 @@ type Data = {
   ai?: { faction_options: Record<string, string> };
   faction_iff_keys?: Record<string, string>;
   transponders?: Transponder[] | Record<string, Transponder>;
-  comms?: CommsSector[] | Record<string, CommsSector>;
+  comms?: CommsMessage[] | Record<string, CommsMessage>;
 };
 
 const TAB_CONTROL = 0;
@@ -522,16 +516,16 @@ const ControlTab = () => {
                   </Box>
                 </LabeledList.Item>
               )}
-              <LabeledList.Item label="Радиообмен">
-                {!!selected.is_entity && (
+              {selected.radio_silence != null && (
+                <LabeledList.Item label="Радиообмен">
                   <FlagButton
                     uid={selected.uid}
                     field="radio_silence"
                     value={selected.radio_silence}
                     label="Радиомолчание"
                   />
-                )}
-              </LabeledList.Item>
+                </LabeledList.Item>
+              )}
               <LabeledList.Item label="Флаги">
                 <FlagButton
                   uid={selected.uid}
@@ -646,7 +640,8 @@ const SpawnTab = () => {
   const [iconState, setIconState] = useState('object');
   const objectMobility = useState(false);
   const shuttleMobility = useState(true);
-  const [movable, setMovable] = kind === 'shuttle' ? shuttleMobility : objectMobility;
+  const [movable, setMovable] =
+    kind === 'shuttle' ? shuttleMobility : objectMobility;
   const [immune, setImmune] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -1011,13 +1006,9 @@ const TransponderTab = () => {
 
 const CommsTab = () => {
   const { act, data } = useBackend<Data>();
-  const sectors = asList(data.comms);
-  const [sectorId, setSectorId] = useState(sectors[0]?.id || '');
   const [body, setBody] = useState('');
   const [key, setKey] = useState('');
   const [sender, setSender] = useState('');
-  const current =
-    sectors.find((sector) => sector.id === sectorId) || sectors[0];
   return (
     <Section title="Межсекторная связь">
       <Section title="Ключи связи текущей смены">
@@ -1038,17 +1029,6 @@ const CommsTab = () => {
         </LabeledList>
       </Section>
       <LabeledList>
-        <LabeledList.Item label="Сектор">
-          <Dropdown
-            width="100%"
-            options={sectors.map((sector) => ({
-              value: sector.id,
-              displayText: sector.name,
-            }))}
-            selected={current?.id || ''}
-            onSelected={setSectorId}
-          />
-        </LabeledList.Item>
         <LabeledList.Item label="Отправитель">
           <Input value={sender} onChange={setSender} />
         </LabeledList.Item>
@@ -1064,7 +1044,6 @@ const CommsTab = () => {
           icon="paper-plane"
           onClick={() =>
             act('comms_send', {
-              sector: current?.id,
               text: body,
               key,
               sender,
@@ -1073,21 +1052,16 @@ const CommsTab = () => {
         >
           Отправить
         </Button>
-        <Button
-          color="bad"
-          onClick={() => act('comms_clear', { sector: current?.id })}
-        >
-          Очистить сектор
-        </Button>
+        <Button.Confirm color="bad" onClick={() => act('comms_clear')}>
+          Очистить журнал
+        </Button.Confirm>
       </Box>
-      {asList(current?.messages).map((message) => (
+      {asList(data.comms).map((message) => (
         <Box key={message.id} mb={0.6}>
           <Button
             color="bad"
             icon="times"
-            onClick={() =>
-              act('comms_delete', { sector: current?.id, id: message.id })
-            }
+            onClick={() => act('comms_delete', { id: message.id })}
           />{' '}
           <b>{message.sender}</b>
           {message.key ? ` [${message.key}]` : ' [открыто]'}: {message.text}

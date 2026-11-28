@@ -33,7 +33,7 @@
 		plans[path] = list("name" = ship_name, "role" = "light", "template" = template)
 	return plans[path]
 
-/datum/overmap_ai_controller/proc/spawn_fleet(datum/overmap_sector/sector, x, y, list/plans, faction, group, name_template = OVERMAP_SHIP_NAME_TEMPLATE, radio_silence = FALSE, datum/callback/can_continue)
+/datum/overmap_ai_controller/proc/spawn_fleet(datum/overmap_sector/sector, x, y, list/plans, faction, group, name_template = OVERMAP_SHIP_NAME_TEMPLATE, datum/callback/can_continue)
 	if(!length(plans))
 		return list()
 	if(!length(group))
@@ -59,7 +59,6 @@
 			ship.ship_basename = plan["name"]
 			ship.registration_class = plan["ship_class"]
 			ship.ship_name_format = name_template
-			ship.radio_silence = radio_silence
 			ship.ship_ai = new(ship, src, plan["role"], faction, group)
 			CHECK_TICK
 	catch(var/exception/error)

@@ -6,9 +6,6 @@
 	var/list/fleet_relations = list()
 	var/list/fleet_recognized = list()
 	var/list/fleet_incidents = list()
-	var/list/fleet_reports = list()
-	var/list/fleet_report_queue = list()
-	var/list/fleet_next_report = list()
 	var/list/buckets = list()
 	var/list/contacts = list()
 	var/list/sector_contacts = list()
@@ -35,11 +32,6 @@
 	fleet_relations = null
 	fleet_recognized = null
 	fleet_incidents = null
-	fleet_reports = null
-	for(var/key in fleet_report_queue)
-		clear_report_queue(key)
-	fleet_report_queue = null
-	fleet_next_report = null
 	ship_ids = null
 	return ..()
 
@@ -88,11 +80,6 @@
 	for(var/key, record in fleet_incidents)
 		var/list/incidents = record
 		incidents -= id
-	for(var/key, record in fleet_reports)
-		var/list/history = record
-		for(var/signature in history)
-			if(findtextEx(signature, "/[id]/"))
-				history -= signature
 
 /datum/overmap_ai_controller/proc/group_key(datum/overmap_ship_ai/brain)
 	return "[brain.owner.sector?.id]/[brain.faction]/[brain.group]"
@@ -120,11 +107,7 @@
 		var/targetable = (ship.overmap_kind in list(OVERMAP_KIND_SHUTTLE, OVERMAP_KIND_STATION, OVERMAP_KIND_POD))
 		if(!isnull(ship.structure_faction))
 			targetable = TRUE
-		var/destroyed = ship.is_ai_destroyed()
-		var/list/entry = list("ship" = ship, "x" = x, "y" = y, "radius" = radius, "targetable" = targetable && !destroyed, "destroyed" = destroyed)
-		var/list/old_entry = previous[ship]
-		if(ship.shuttle && destroyed && old_entry && !old_entry["destroyed"])
-			report_loss(ship)
+		var/list/entry = list("ship" = ship, "x" = x, "y" = y, "radius" = radius, "targetable" = targetable && !ship.is_ai_destroyed())
 		contacts[ship] = entry
 		LAZYADD(sector_contacts[ship.sector], list(entry))
 		if(!(ship in previous))
@@ -170,16 +153,9 @@
 	for(var/key in fleet_incidents)
 		if(!active_fleets[key])
 			fleet_incidents -= key
-	for(var/key in fleet_next_report)
-		var/fleet = copytext(key, 1, findlasttext(key, "/"))
-		if(!active_fleets[fleet])
-			fleet_next_report -= key
 	for(var/key in fleet_recognized)
 		if(!active_groups[key])
 			fleet_recognized -= key
-	for(var/key in fleet_reports)
-		if(!active_groups[key])
-			fleet_reports -= key
 	rebuild_fleet_sensors()
 
 /datum/overmap_ai_controller/proc/nearby(datum/overmap_sector/sector, x, y, reach)
@@ -211,10 +187,6 @@
 		fleet_friends.Cut()
 		fleet_relations.Cut()
 		fleet_recognized.Cut()
-		fleet_reports.Cut()
-		for(var/key in fleet_report_queue)
-			clear_report_queue(key)
-		fleet_next_report.Cut()
 		fleet_incidents.Cut()
 		return
 	if(world.time >= index_until)
@@ -230,7 +202,6 @@
 			brain.think()
 		if(world.tick_usage - budget_start > 5)
 			break
-	process_reports()
 
 /datum/overmap_ship_ai
 	var/obj/overmap/entity/owner
@@ -242,8 +213,6 @@
 	var/slot
 	var/enabled = TRUE
 	var/state = "patrol"
-	var/reported_state
-	var/target_affiliation
 	var/next_think = 0
 	var/obj/overmap/entity/target
 	var/target_visible = FALSE
@@ -412,8 +381,6 @@
 
 /datum/overmap_ship_ai/proc/acquire_target()
 	target_visible = FALSE
-	var/obj/overmap/entity/previous_target = target
-	var/previous_affiliation = target_affiliation
 	if(order?["kind"] == "attack")
 		target = locateUID(order["target"])
 		var/list/assigned = controller.contacts[target]
@@ -441,13 +408,6 @@
 		last_seen = world.time
 	else if(QDELETED(target) || target.sector != owner.sector || (controller.contacts[target] && !hostile_to(target)) || world.time - last_seen > (8 SECONDS))
 		target = null
-
-	if(target_visible)
-		target_affiliation = perceived_faction(target)
-		if(target != previous_target)
-			report("engage", target)
-	if(previous_target && previous_target != target && previous_affiliation == "unknown" && !QDELETED(previous_target) && previous_target.sector == owner.sector && !hostile_to(previous_target) && perceived_faction(previous_target) != "unknown")
-		report("cancel", previous_target)
 
 /datum/overmap_ship_ai/proc/flight_control(elapsed)
 	owner.flight.match_navigation_velocity(wanted_x / (1 SECONDS), wanted_y / (1 SECONDS), elapsed)

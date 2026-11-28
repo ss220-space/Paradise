@@ -16,7 +16,6 @@
 		order = null
 	if(owner.is_ai_destroyed() || !owner.ai_drive_intact())
 		state = "disabled"
-		report_state()
 		target = null
 		wanted_x = 0
 		wanted_y = 0
@@ -52,7 +51,6 @@
 	else
 		combat_movement()
 		aim_and_fire()
-	report_state()
 	avoid_collisions()
 	var/speed = sqrt(wanted_x ** 2 + wanted_y ** 2)
 	if(speed > navigation_speed())

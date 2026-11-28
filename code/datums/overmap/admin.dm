@@ -174,7 +174,9 @@
 	data["status"] = istype(vessel) ? vessel.status : null
 	data["sensors_on"] = istype(vessel) && (vessel.long_sensors_on || vessel.short_sensors_on)
 	data["has_flight"] = istype(vessel) && !!vessel.flight
-	data["radio_silence"] = istype(vessel) && vessel.radio_silence
+	if(istype(vessel, /obj/overmap/entity/virtual_structure/observation_post))
+		var/obj/overmap/entity/virtual_structure/observation_post/post = vessel
+		data["radio_silence"] = post.radio_silence
 	data["supports_structure_ai"] = istype(vessel) && vessel.supports_stationary_ai()
 	data["structure_ai"] = istype(vessel) && vessel.stationary_ai
 	data["structure_faction"] = istype(vessel) ? overmap_ai_faction(vessel) : null
@@ -266,23 +268,13 @@
 	. = list()
 	if(!SSovermap)
 		return
-	for(var/sector_id in SSovermap.sectors)
-		var/datum/overmap_sector/sector = SSovermap.sectors[sector_id]
-		if(QDELETED(sector))
-			continue
-		var/list/messages = list()
-		for(var/datum/overmap_sector_message/message as anything in sector.comms_messages)
-			messages += list(list(
-				"id" = message.id,
-				"sender" = message.sender_name,
-				"key" = message.encryption_key,
-				"text" = message.plaintext,
-				"scrambled" = message.scrambled,
-			))
+	for(var/datum/overmap_sector_message/message as anything in SSovermap.comms_messages)
 		. += list(list(
-			"id" = sector.id,
-			"name" = sector.name,
-			"messages" = messages,
+			"id" = message.id,
+			"sender" = message.sender_name,
+			"key" = message.encryption_key,
+			"text" = message.plaintext,
+			"scrambled" = message.scrambled,
 		))
 
 /datum/overmap_admin_panel/proc/resolve_selected(uid)
@@ -459,31 +451,22 @@
 			beacon.push_to_vessel()
 			return TRUE
 		if("comms_send")
-			var/datum/overmap_sector/sector = SSovermap?.sectors[params["sector"]]
-			if(!sector)
-				return TRUE
 			var/body = trim(params["text"])
 			if(!body)
 				return TRUE
 			var/key = trim(params["key"])
-			sector.add_comms_message(new /datum/overmap_sector_message(body, key, params["sender"] || "Центральное коммандование", sector.id))
-			log_admin("[key_name(user)] sent overmap comms to [sector.id].")
+			SSovermap.add_comms_message(new /datum/overmap_sector_message(body, key, params["sender"] || "Центральное командование"))
+			log_admin("[key_name(user)] sent overmap comms to all sectors.")
 			return TRUE
 		if("comms_delete")
-			var/datum/overmap_sector/sector = SSovermap?.sectors[params["sector"]]
-			if(!sector)
-				return TRUE
-			for(var/datum/overmap_sector_message/message as anything in sector.comms_messages)
+			for(var/datum/overmap_sector_message/message as anything in SSovermap.comms_messages)
 				if(message.id == params["id"])
-					sector.comms_messages -= message
+					SSovermap.comms_messages -= message
 					qdel(message)
 					break
 			return TRUE
 		if("comms_clear")
-			var/datum/overmap_sector/sector = SSovermap?.sectors[params["sector"]]
-			if(!sector)
-				return TRUE
-			QDEL_LIST(sector.comms_messages)
+			QDEL_LIST(SSovermap.comms_messages)
 			return TRUE
 	return FALSE
 
@@ -542,8 +525,9 @@
 			if(SSovermap.ai_controller)
 				SSovermap.ai_controller.index_until = 0
 		if("radio_silence")
-			if(istype(vessel))
-				vessel.radio_silence = truthy(value)
+			var/obj/overmap/entity/virtual_structure/observation_post/post = vessel
+			if(istype(post))
+				post.radio_silence = truthy(value)
 		if("speed_x")
 			token.speed[1] = text2num(value) || 0
 			token.refresh_heading_overlay()

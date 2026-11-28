@@ -9,6 +9,7 @@ SUBSYSTEM_DEF(overmap)
 		/datum/controller/subsystem/shuttle,
 	)
 
+	var/list/datum/overmap_sector_message/comms_messages = list()
 	var/list/datum/overmap_sector/sectors = list()
 
 	var/list/datum/overmap_sector/sector_order = list()

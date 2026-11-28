@@ -110,7 +110,7 @@
 	controller.pending_spawns = count
 	var/list/created
 	try
-		created = controller.spawn_fleet(sector, x, y, plans, faction, group, name_template, !!params["radio_silence"], CALLBACK(src, PROC_REF(can_spawn_ai_fleet), user))
+		created = controller.spawn_fleet(sector, x, y, plans, faction, group, name_template, CALLBACK(src, PROC_REF(can_spawn_ai_fleet), user))
 	catch(var/exception/error)
 		controller.pending_spawns = 0
 		throw error

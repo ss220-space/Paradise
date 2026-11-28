@@ -7,7 +7,6 @@
 	LAZYADD(overmap_hit_vessels, id)
 	if(victim.ship_ai?.is_fleet_member(overmap_firer_vessel))
 		return
-	victim.last_attacker_uid = overmap_firer_vessel.UID()
 	victim.ship_ai?.receive_hit(overmap_firer_vessel, src)
 
 	var/datum/overmap_ai_controller/controller = SSovermap.ai_controller
@@ -17,4 +16,4 @@
 		if(controller.diplomacy_key(brain) in overmap_hit_groups)
 			continue
 		if(brain.friendly_to(victim) && controller.contact_for(brain, overmap_firer_vessel) && controller.contact_for(brain, victim))
-			brain.receive_hit(overmap_firer_vessel, src, direct = FALSE)
+			brain.receive_hit(overmap_firer_vessel, src)

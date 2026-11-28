@@ -14,9 +14,9 @@ import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../../backend';
 import {
   AIDiplomacy,
-  shipFactionOptions,
   type AIDiplomacyValue,
   type AIRelationOption,
+  shipFactionOptions,
 } from './AIDiplomacy';
 import { AIFleetOrders } from './AIFleetOrders';
 
@@ -119,7 +119,6 @@ export const AIShipsAdmin = () => {
     relations: [],
   };
   const [group, setGroup] = useState('');
-  const [radioSilence, setRadioSilence] = useState(false);
   const [nameTemplate, setNameTemplate] = useState(
     data.ai?.name_template || '$faction$-$class$-$id$ $shipname$',
   );
@@ -184,14 +183,6 @@ export const AIShipsAdmin = () => {
               placeholder="Новое соединение автоматически"
               onChange={setGroup}
             />
-          </LabeledList.Item>
-          <LabeledList.Item label="Радиообмен">
-            <Button.Checkbox
-              checked={radioSilence}
-              onClick={() => setRadioSilence(!radioSilence)}
-            >
-              Радиомолчание
-            </Button.Checkbox>
           </LabeledList.Item>
           <LabeledList.Item label="Шаблон имени">
             <Input fluid value={nameTemplate} onChange={setNameTemplate} />
@@ -384,7 +375,6 @@ export const AIShipsAdmin = () => {
             act('ai_spawn', {
               faction,
               name_template: nameTemplate,
-              radio_silence: radioSilence,
               ...diplomacy,
               group,
               sector: sector?.id,

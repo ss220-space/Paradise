@@ -93,7 +93,6 @@
 		ai_destroyed_cells++
 		if(!ai_destroyed && ai_hull_cells > 0 && ai_destroyed_cells / ai_hull_cells >= 0.35)
 			ai_destroyed = TRUE
-			ship_ai?.controller.report_loss(src)
 			ship_ai?.set_enabled(FALSE)
 			if(ship_ai)
 				ship_ai.state = "destroyed"
@@ -149,8 +148,6 @@
 	shape_dirty = TRUE
 	hull_version++
 	radar_epoch++
-	last_attacker_uid = null
-	ship_ai.reported_state = null
 	ship_ai.set_enabled(resume)
 	ship_ai.controller.index_until = 0
 	update_overmap_visibility()

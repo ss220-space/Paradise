@@ -11,7 +11,6 @@
 	refresh_weapons()
 	acquire_target()
 	state = target_visible ? "standoff" : "stopped"
-	report_state()
 	if(target_visible)
 		aim_and_fire()
 
