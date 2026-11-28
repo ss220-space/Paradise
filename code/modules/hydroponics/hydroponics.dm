@@ -948,7 +948,7 @@
 			span_notice("[user] аккуратно втира[PLUR_ET_YUT(user)] [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
 			span_notice("Вы аккуратно втираете [I.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
 		)
-		yieldmod = 1.7
+		myseed.yield += 4
 		waterlevel = maxwater
 		nutrilevel = maxnutri
 		plant_hud_set_nutrient()
