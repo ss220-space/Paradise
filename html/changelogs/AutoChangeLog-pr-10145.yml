@@ -1,0 +1,4 @@
+author: "Bizzonium"
+delete-after: True
+changes:
+  - bugfix: "Загрузка кармана бингла больше не может сломать атмос. (PR #10145)"
