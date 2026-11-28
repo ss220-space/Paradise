@@ -107,7 +107,7 @@
 	switch(kind)
 		if("distress", "scanned_by", "dock_fail")
 			return "bad"
-		if("recall", "undock", "iff_lost")
+		if("recall", "undock", "iff_lost", "overboard")
 			return "warn"
 		if("dock", "appear")
 			return "good"
@@ -115,20 +115,22 @@
 			return "iff"
 	return "info"
 
-/datum/component/overmap_sensors/proc/add_sensor_journal(message, kind = "info", turf/spot, display_name, tone, note)
+/datum/component/overmap_sensors/proc/add_sensor_journal(message, kind = "info", turf/spot, display_name, tone, note, datum/overmap_sector/location_sector)
 	var/obj/overmap/entity/vessel = parent
 	if(!sensor_journal)
 		sensor_journal = list()
-	if(!spot)
+	if(!spot && kind != "overboard")
 		spot = vessel.get_overmap_turf()
+	if(!location_sector)
+		location_sector = vessel.sector
 	if(isnull(tone))
 		tone = sensor_journal_tone(kind)
 	sensor_journal += list(list(
 		"time" = station_time_timestamp(),
 		"text" = message,
 		"kind" = kind,
-		"x" = vessel.sector && spot ? vessel.sector.coord_x(spot) : spot?.x,
-		"y" = vessel.sector && spot ? vessel.sector.coord_y(spot) : spot?.y,
+		"x" = location_sector && spot ? location_sector.coord_x(spot) : spot?.x,
+		"y" = location_sector && spot ? location_sector.coord_y(spot) : spot?.y,
 		"name" = display_name,
 		"tone" = tone,
 		"note" = note,
@@ -139,7 +141,7 @@
 		journal_notification_pending = TRUE
 		journal_notification_kind = kind
 		addtimer(CALLBACK(src, PROC_REF(flush_sensor_journal)), 0, TIMER_DELETE_ME)
-	else if(sensor_journal_tone(kind) == "bad")
+	else if(kind == "overboard" || (journal_notification_kind != "overboard" && sensor_journal_tone(kind) == "bad"))
 		journal_notification_kind = kind
 
 /datum/component/overmap_sensors/proc/flush_sensor_journal()

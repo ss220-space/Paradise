@@ -735,8 +735,8 @@
 /obj/overmap/entity/proc/can_receive_sensor_log()
 	return sensor_pack?.can_receive_sensor_log()
 
-/obj/overmap/entity/proc/add_sensor_journal(message, kind, turf/spot, display_name, tone, note)
-	sensor_pack?.add_sensor_journal(message, kind, spot, display_name, tone, note)
+/obj/overmap/entity/proc/add_sensor_journal(message, kind, turf/spot, display_name, tone, note, datum/overmap_sector/location_sector)
+	sensor_pack?.add_sensor_journal(message, kind, spot, display_name, tone, note, location_sector)
 
 /obj/overmap/entity/proc/senses_object(obj/overmap/other)
 	return sensor_pack?.senses_object(other)

@@ -33,6 +33,8 @@
 			for(var/atom/movable/thing as anything in spot.contents)
 				if(thing.simulated && !isobserver(thing) && !istype(thing, /obj/docking_port))
 					dump_in_space(thing)
+					if(!QDELETED(thing) && thing.loc == spot)
+						recover_lost_in_hyperspace(thing, SSovermap.flight_reservations[src])
 		spot.name = initial(spot.name)
 		spot.turf_flags &= ~NOJAUNT
 	return ..()

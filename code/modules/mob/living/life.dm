@@ -109,7 +109,7 @@
 			clear_alert("pressure", clear_override = TRUE)
 		return
 	if(hyperspace_too_close_to_border(spot))
-		delete_lost_in_hyperspace(src)
+		recover_lost_in_hyperspace(src)
 		return
 	throw_alert("pressure", /atom/movable/screen/alert/highpressure/hyperspace, 2, override = TRUE)
 	if(stat == DEAD)

@@ -604,7 +604,7 @@
 			if(hyperspace_too_close_to_border(spot))
 				var/obj/spacepod/pod_to_rescue = thing
 				if(!isspacepod(pod_to_rescue) || !pod_to_rescue.rescue_from_transit())
-					delete_lost_in_hyperspace(thing)
+					recover_lost_in_hyperspace(thing, parent)
 				continue
 			var/dx = 0
 			var/dy = 0
@@ -619,7 +619,7 @@
 			if(max(dx, dy) > OVERMAP_HYPERSPACE_HULL_KEEP)
 				var/obj/spacepod/stray_pod = thing
 				if(!isspacepod(stray_pod) || !stray_pod.rescue_from_transit())
-					delete_lost_in_hyperspace(thing)
+					recover_lost_in_hyperspace(thing, parent)
 				continue
 			var/turf/dest = locate(port.x + (thing.x - pad.x), port.y + (thing.y - pad.y), port.z)
 			if(is_hyperspace_turf(dest))
@@ -629,7 +629,7 @@
 				if(isspaceturf(here) && !is_hyperspace_turf(here))
 					dest = nearest_real_space_turf(here)
 			if(!dest)
-				delete_lost_in_hyperspace(thing)
+				recover_lost_in_hyperspace(thing, parent)
 				continue
 			thing.forceMove(dest)
 

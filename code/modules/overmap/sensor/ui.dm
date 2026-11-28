@@ -60,6 +60,9 @@
 /obj/machinery/computer/sensors/proc/play_sensor_alert(kind)
 	if(!kind || (stat & (NOPOWER|BROKEN)))
 		return
+	if(kind == "overboard")
+		playsound(src, 'sound/machines/twobeep_high.ogg', 30, FALSE)
+		return
 	switch(kind)
 		if("iff_lost")
 			kind = "iff"

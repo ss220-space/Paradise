@@ -37,10 +37,12 @@
 
 	for(var/atom/movable/movable in contents)
 		dump_in_space(movable)
+		if(!QDELETED(movable) && movable.loc == src)
+			recover_lost_in_hyperspace(movable, SSovermap.flight_reservations[reservation])
 
 /turf/space/transit/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	. = ..()
-	if(!arrived)
+	if(arrived?.loc != src)
 		return
 	if(!arrived.simulated || istype(arrived, /obj/docking_port))
 		return //this was fucking hilarious, the docking ports were getting thrown to random Z-levels
@@ -67,19 +69,23 @@
 		var/obj/spacepod/craft = dumpee
 		if(isspacepod(craft) && craft.rescue_from_transit())
 			return
-		if(vessel?.eject_to_bubble(dumpee, origin))
+		if(hyperspace_too_close_to_border(origin) && !vessel?.hull_turfs?[origin])
+			if(!vessel || !overmap_hull_gripped(dumpee, vessel))
+				recover_lost_in_hyperspace(dumpee, vessel)
+			return
+		if(vessel && !vessel.is_jumping() && vessel.eject_to_bubble(dumpee, origin))
 			return
 		var/obj/docking_port/mobile/shuttle = get_shuttle_for_transit_reservation(reservation)
 		var/turf/shuttle_turf = shuttle && get_turf(shuttle)
 		if(shuttle_turf && !is_hyperspace_turf(shuttle_turf))
 			dump_near_shuttle_in_real_space(dumpee, shuttle)
 			return
-		if(hyperspace_too_close_to_border(origin))
-			delete_lost_in_hyperspace(dumpee)
-			return
 		expose_to_hyperspace(dumpee)
 		return
 
+	var/datum/overmap_bubble/bubble = SSovermap.bubble_for_turf(origin)
+	if(bubble?.reservation && !bubble.static_level && SSovermap.recover_transit_object(dumpee, origin = bubble.sector))
+		return
 	dump_to_linked_space_edge(dumpee)
 
 /proc/hyperspace_reservation_bounds(datum/turf_reservation/reservation)
@@ -97,16 +103,19 @@
 	if(!bounds)
 		return FALSE
 	var/edge = min(spot.x - bounds[1], spot.y - bounds[2], bounds[3] - spot.x, bounds[4] - spot.y)
-	return edge <= OVERMAP_HYPERSPACE_BORDER_KILL
+	return edge <= OVERMAP_HYPERSPACE_BORDER_MARGIN
 
-/proc/delete_lost_in_hyperspace(atom/movable/thing)
-	if(QDELETED(thing))
+/proc/recover_lost_in_hyperspace(atom/movable/thing, obj/overmap/entity/vessel)
+	if(QDELETED(thing) || !thing.simulated || !isturf(thing.loc) || isobserver(thing) || istype(thing, /obj/docking_port))
 		return
-	for(var/mob/living/victim in thing.get_all_contents())
-		if(victim.ckey || victim.client)
-			to_chat(victim, span_userdanger(span_reallybig("Вы потерялись в гиперпространстве.")))
-			victim.ghostize(FALSE)
-	qdel(thing)
+	if(isprojectile(thing) || iseffect(thing))
+		qdel(thing)
+		return
+	if(!vessel)
+		var/datum/turf_reservation/reservation = SSmapping.used_turfs[thing.loc]
+		vessel = SSovermap.flight_reservations[reservation] || SSovermap.shuttle_vessels[get_shuttle_for_transit_reservation(reservation)]
+	if(!SSovermap.recover_transit_object(thing, vessel))
+		dump_to_linked_space_edge(thing)
 
 /proc/nearest_real_space_turf(turf/origin)
 	if(!origin)

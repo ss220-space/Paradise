@@ -97,20 +97,20 @@
 			cross_frame_with_pull(thing, ground)
 			var/hit = FALSE
 			if(isliving(faller) && faller.loc == ground)
-				apply_fall_damage(faller)
+				overmap_apply_fall_damage(faller)
 				hit = TRUE
 			if(pulled_falling && pulled.loc == ground)
-				apply_fall_damage(pulled)
+				overmap_apply_fall_damage(pulled)
 				hit = TRUE
 			if(hit && !QDELETED(struck))
 				struck.apply_damage(OVERMAP_ATMOSPHERE_FALL_DAMAGE, BRUTE, BODY_ZONE_HEAD)
 				struck.apply_damage(OVERMAP_ATMOSPHERE_FALL_DAMAGE, BRUTE, spread_damage = TRUE)
 	return TRUE
 
-/datum/overmap_atmosphere/proc/apply_fall_damage(mob/living/faller)
+/proc/overmap_apply_fall_damage(mob/living/faller, body_damage = OVERMAP_ATMOSPHERE_FALL_DAMAGE)
 	faller.apply_damage(OVERMAP_ATMOSPHERE_FALL_DAMAGE, BRUTE, BODY_ZONE_L_LEG)
 	faller.apply_damage(OVERMAP_ATMOSPHERE_FALL_DAMAGE, BRUTE, BODY_ZONE_R_LEG)
-	faller.apply_damage(OVERMAP_ATMOSPHERE_FALL_DAMAGE, BRUTE, spread_damage = TRUE)
+	faller.apply_damage(body_damage, BRUTE, spread_damage = TRUE)
 	faller.AdjustKnockdown(Z_FALL_KNOCKDOWN_DURATION)
 
 /datum/overmap_atmosphere/proc/nearest_open_ground(turf/origin, pod = FALSE)

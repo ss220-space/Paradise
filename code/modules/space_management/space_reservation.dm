@@ -125,7 +125,7 @@
 /datum/turf_reservation/transit/proc/space_dump(atom/source, atom/movable/enterer)
 	SIGNAL_HANDLER
 
-	if(!enterer)
+	if(enterer?.loc != source)
 		return
 	if(!enterer.simulated || istype(enterer, /obj/docking_port))
 		return //this was fucking hilarious, the docking ports were getting thrown to random Z-levels

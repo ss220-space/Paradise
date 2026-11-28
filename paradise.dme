@@ -3918,6 +3918,7 @@
 #include "code\modules\overmap\service.dm"
 #include "code\modules\overmap\station_config.dm"
 #include "code\modules\overmap\taipan.dm"
+#include "code\modules\overmap\transit_recovery.dm"
 #include "code\modules\overmap\transponder.dm"
 #include "code\modules\overmap\turfs.dm"
 #include "code\modules\overmap\admin\galaxy.dm"
