@@ -38,28 +38,25 @@
 	if(!carrying)
 		qdel(src)
 
-/obj/item/overmap_hull_grip/proc/hold(mob/living/user, obj/overmap/entity/ship, turf/contact)
-	var/turf/spot = get_turf(user)
-	var/datum/frame = SSovermap.frame_owner(spot)
-	if(!frame)
-		return FALSE
-	var/list/point_world = SSovermap.frame_to_world(frame, spot)
-	var/list/anchor = ship.world_to_hull(point_world[1], point_world[2])
-	var/turf/destination = SSovermap.world_to_frame(ship, point_world[1], point_world[2])
-	if(contact)
-		var/nearest = INFINITY
-		destination = null
-		for(var/turf/candidate in RANGE_TURFS(1, contact))
-			if(abs(candidate.x - contact.x) + abs(candidate.y - contact.y) != 1)
-				continue
-			if(ship.hull_area_turfs[candidate] || SSovermap.frame_owner(candidate) != ship || candidate.is_blocked_turf(exclude_mobs = TRUE))
-				continue
-			var/distance = (candidate.x - anchor[1]) ** 2 + (candidate.y - anchor[2]) ** 2
-			if(distance < nearest)
-				destination = candidate
-				nearest = distance
-	if(!destination || destination.is_blocked_turf(exclude_mobs = TRUE))
-		return FALSE
+/obj/overmap/entity/proc/grip_position(turf/contact, turf/origin, datum/frame)
+	var/turf/destination
+	var/nearest = INFINITY
+	for(var/direction in GLOB.alldirs)
+		var/turf/candidate = get_step(contact, direction)
+		if(!candidate || hull_turfs[candidate] || SSovermap.frame_owner(candidate) != src || candidate.is_blocked_turf(exclude_mobs = TRUE))
+			continue
+		if(ISDIAGONALDIR(direction) && !contact.Adjacent(candidate))
+			continue
+		var/turf/projected = frame == src ? candidate : SSovermap.mirror_turf(candidate, origin)
+		if(!projected || !projected.Adjacent(origin) || (projected != origin && projected.is_blocked_turf(exclude_mobs = TRUE)))
+			continue
+		var/distance = (projected.x - origin.x) ** 2 + (projected.y - origin.y) ** 2
+		if(distance < nearest)
+			destination = candidate
+			nearest = distance
+	return destination
+
+/obj/item/overmap_hull_grip/proc/hold(mob/living/user, obj/overmap/entity/ship, turf/contact, turf/destination)
 	holder = user
 	vessel = ship
 	gripped_turf = contact
@@ -98,17 +95,7 @@
 		return
 	if(!vessel.hull_turfs[spot] || !gripped_turf || get_dist(gripped_turf, spot) > 1)
 		return
-	var/turf/destination
-	var/nearest = INFINITY
-	for(var/turf/candidate in RANGE_TURFS(1, spot))
-		if(abs(candidate.x - spot.x) + abs(candidate.y - spot.y) != 1)
-			continue
-		if(vessel.hull_area_turfs[candidate] || SSovermap.frame_owner(candidate) != vessel || candidate.is_blocked_turf(exclude_mobs = TRUE) || get_dist(holder, candidate) > 1)
-			continue
-		var/distance = get_dist(holder, candidate) + get_dist(candidate, spot) / 10
-		if(distance < nearest)
-			destination = candidate
-			nearest = distance
+	var/turf/destination = vessel.grip_position(spot, get_turf(holder), vessel)
 	if(!destination)
 		return
 	carried_pull = holder.pulling

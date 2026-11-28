@@ -146,7 +146,7 @@
 	if(istype(hull_grip) && (isturf(A) || isstructure(A) || is_door(A) || istype(A, /obj/effect/abstract/hull_proxy_tile)))
 		hull_grip.afterattack(A, src, TRUE, modifiers)
 		return
-	if(length(SSovermap.flying_vessels) && (isturf(A) || isstructure(A) || is_door(A)) && overmap_grab_hull(src, get_turf(A)))
+	if(length(SSovermap.flying_vessels) && (isturf(A) || isstructure(A) || is_door(A)) && overmap_grab_hull(src, A))
 		return
 
 	if(in_throw_mode)
