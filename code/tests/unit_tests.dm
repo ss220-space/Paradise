@@ -18,6 +18,7 @@
 #include "test_components.dm"
 #include "test_create_and_destroy.dm"
 #include "test_detect_room.dm"
+#include "test_disposal_suck_air.dm"
 #include "test_elements.dm"
 #include "test_emotes.dm"
 #include "test_get_turf_pixel.dm"
