@@ -199,6 +199,82 @@
 		swing_sound = SFX_CHOP_SWING_HEAVY \
 	)
 
+/obj/item/twohanded/magmite_axe
+	name = "magmite axe"
+	desc = "Массивный, грозно выглядящий пилотопор, созданный с использованием костяного нароста ослеплённого жнеца. Идеален для убийства и последующей разделки чудовищ."
+	icon_state = "magmite_axe0"
+	base_icon_state = "magmite_axe"
+	gender = MALE
+	hitsound = 'sound/weapons/blade1.ogg'
+	force_unwielded = 10
+	force_wielded = 35
+	throwforce = 25
+	armour_penetration = 10
+	damtype = "fire"
+	sharp = TRUE
+	embed_chance = 25
+	embedded_ignore_throwspeed_threshold = TRUE
+	w_class = WEIGHT_CLASS_BULKY
+	slot_flags = ITEM_SLOT_BACK
+	toolspeed = 0.25
+	attack_verb = list("атаковал", "рубанул", "поранил", "порезал")
+	usesound = 'sound/items/crowbar.ogg'
+	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
+	has_speed_harvest = TRUE
+	resistance_flags = FIRE_PROOF | LAVA_PROOF
+	var/obj/projectile/magmite_blast/magmiteblast = /obj/projectile/magmite_blast
+
+/obj/item/twohanded/fireaxe/boneaxe/guillotine/get_ru_names()
+	return alist(
+		NOMINATIVE = "магмитовый топор",
+		GENITIVE = "магмитового топора",
+		DATIVE = "магмитовому топору",
+		ACCUSATIVE = "магмитовый топор",
+		INSTRUMENTAL = "магмитовым топором",
+		PREPOSITIONAL = "магмитовом топоре",
+	)
+
+/obj/item/twohanded/magmite_axe/update_icon_state()
+	icon_state = "[base_icon_state][HAS_TRAIT(src, TRAIT_WIELDED)]"
+
+/obj/item/twohanded/magmite_axe/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+	. = ..()
+	if(!proximity_flag)
+		return
+	if(HAS_TRAIT(src, TRAIT_WIELDED)) //destroys windows and grilles in one hit
+		if(is_window(target) || istype(target, /obj/structure/grille))
+			var/obj/structure/W = target
+			W.obj_destruction("fireaxe")
+
+/obj/item/twohanded/magmite_axe/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	if(!HAS_TRAIT(src, TRAIT_WIELDED))
+		balloon_alert(user, "нужен двуручный хват!")
+		return ITEM_INTERACT_BLOCKING
+	if(interacting_with == user)
+		return ITEM_INTERACT_BLOCKING
+	if(!("ashwalker" in user.faction))
+		return ITEM_INTERACT_BLOCKING
+	fire_magma_blast(interacting_with, user, modifiers)
+	user.changeNext_move(4 SECONDS)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/twohanded/magmite_axe/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	return interact_with_atom_secondary(interacting_with, user, modifiers)
+
+/obj/item/twohanded/magmite_axe/proc/fire_magma_blast(atom/target, mob/living/user, list/modifiers)
+	var/turf/proj_turf = user.loc
+
+	if(!isturf(proj_turf))
+		return
+
+	var/obj/projectile/magmite_blast/magmite_blast = new magmiteblast(proj_turf)
+	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SECONDARY, target, user, magmite_blast)
+	magmite_blast.firer = user
+	magmite_blast.firer_source_atom = src
+	playsound(user, 'sound/magic/fireball.ogg', 160, TRUE)
+	magmite_blast.fire()
+
 /obj/item/twohanded/fireaxe/energized
 	desc = "Someone with a love for fire axes decided to turn this one into a high-powered energy weapon. Seems excessive."
 	force_wielded = 30
