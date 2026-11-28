@@ -49,6 +49,34 @@
 /obj/overmap/entity/proc/can_approach_station()
 	return shuttle && !below_station && !atmosphere && !relay_capture && !docked_ship && !length(docked_guests) && !docking_approach?.aligning && in_free_flight() && in_station_approach_range()
 
+/obj/overmap/entity/proc/leave_station_approach()
+	if(!below_station || !in_free_flight() || programmed_mission || relay_capture || docked_ship || length(docked_guests) || docking_approach?.aligning)
+		return "Сейчас нельзя отдалиться от станции."
+	var/datum/overmap_bubble/space = local_space
+	if(!space)
+		return "Станция недоступна."
+	var/list/center = space.to_bubble(get_world_x(), get_world_y())
+	var/cosine = cos(get_facing())
+	var/sine = sin(get_facing())
+	for(var/turf/tile as anything in hull_turfs)
+		var/dx = tile.x - hull_center_x
+		var/dy = tile.y - hull_center_y
+		var/projected_x = center[1] + dx * cosine + dy * sine
+		var/projected_y = center[2] - dx * sine + dy * cosine
+		var/x = FLOOR(projected_x + 0.5, 1)
+		var/y = FLOOR(projected_y + 0.5, 1)
+		for(var/column in x - 1 to x + 1)
+			for(var/row in y - 1 to y + 1)
+				var/turf/spot = locate(column, row, space.bubble_z)
+				if(!spot || !overmap_tiles_overlap(projected_x - column, projected_y - row, cosine, sine))
+					continue
+				if(!isspaceturf(spot) || spot.is_blocked_turf() || space.hull_under(spot))
+					return "Для выхода выведите весь корпус шаттла в свободный космос."
+	QDEL_NULL(docking_approach)
+	set_below_station(FALSE)
+	remember_pose()
+	return TRUE
+
 /obj/overmap/entity/proc/set_below_station(enabled)
 	if(below_station == enabled)
 		return
@@ -190,7 +218,7 @@
 	token.physical_space = space
 	return space
 
-/obj/overmap/entity/proc/record_undock_origin(obj/docking_port/stationary/pad)
+/obj/overmap/entity/proc/record_undock_origin(obj/docking_port/stationary/pad, by_route)
 	map_hull()
 
 	if(docked_ship)
@@ -203,12 +231,12 @@
 		return
 	if(undock_host?.dock_host?.planet_landing)
 		undock_zone = null
-		undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2])
+		undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2], FALSE)
 		return
 	undock_zone = SSovermap.station_docking_zone
-	if(undock_zone?.accepts_pad(pad) && !(programmed || programmed_mission))
+	if(undock_zone?.accepts_pad(pad) && !by_route)
 		undock_host = SSovermap.station_entity
-		undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2])
+		undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2], FALSE)
 		return
 	undock_zone = null
 
@@ -219,7 +247,7 @@
 	if(!frame || frame.bubble_z != hull_z)
 		undock_origin = null
 		return
-	undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2])
+	undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2], by_route)
 
 /obj/overmap/entity/proc/place_at_undock_origin()
 	var/list/origin = undock_origin
@@ -258,7 +286,7 @@
 	speed[2] = 0
 	set_world_position(spot[1], spot[2])
 	local_space = origin_space
-	if((programmed || programmed_mission) && origin_space.host == SSovermap.station_entity && in_station_approach_range())
+	if(origin[5] && origin_space.host == SSovermap.station_entity && in_station_approach_range())
 		set_below_station(TRUE)
 	undock_origin = null
 	undock_host = null

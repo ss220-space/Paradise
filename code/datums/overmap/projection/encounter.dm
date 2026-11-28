@@ -139,6 +139,29 @@
 		return null
 	return locate(CEILING(spot[1] - 0.5, 1), CEILING(spot[2] - 0.5, 1), bubble_z)
 
+/datum/overmap_bubble/proc/nearest_station_space(x, y)
+	var/turf/nearest
+	var/best = INFINITY
+	for(var/radius in 0 to max(world.maxx, world.maxy))
+		if(radius * radius >= best)
+			break
+		for(var/dx in -radius to radius)
+			var/column = x + dx
+			if(column <= TRANSITIONEDGE || column > world.maxx - TRANSITIONEDGE)
+				continue
+			var/step_y = abs(dx) == radius ? 1 : radius * 2
+			for(var/dy = -radius; dy <= radius; dy += step_y)
+				var/row = y + dy
+				var/distance = dx * dx + dy * dy
+				if(distance >= best || row <= TRANSITIONEDGE || row > world.maxy - TRANSITIONEDGE)
+					continue
+				var/turf/spot = locate(column, row, bubble_z)
+				if(!isspaceturf(spot) || is_hyperspace_turf(spot) || spot.is_blocked_turf() || hull_under(spot))
+					continue
+				nearest = spot
+				best = distance
+	return nearest
+
 /datum/overmap_bubble/proc/hull_under(turf/spot, blocking = FALSE)
 	var/list/spot_world = to_world(spot.x, spot.y)
 	for(var/obj/overmap/entity/vessel as anything in ships)
@@ -153,7 +176,7 @@
 	for(var/obj/overmap/entity/vessel as anything in flying)
 		if(QDELETED(vessel) || !vessel.free_flight_view || vessel.sector != sector || vessel.formation_pad)
 			continue
-		if(covers(to_bubble(vessel.get_world_x(), vessel.get_world_y()), vessel.hull_radius))
+		if((vessel.below_station && vessel.local_space == src) || covers(to_bubble(vessel.get_world_x(), vessel.get_world_y()), vessel.hull_radius))
 			ships[vessel] = TRUE
 	if(length(ships))
 		last_occupied = world.time
@@ -185,7 +208,8 @@
 			qdel(proxy)
 			proxy = vessel.create_hull_proxy(locate(round(center_x), round(center_y), bubble_z), TRUE, background)
 			ship_proxies[vessel] = proxy
-		proxy.place(spot[1], spot[2], bubble_z, vessel.get_facing(), bounds, elapsed)
+		var/list/anchor_bounds = background && vessel.local_space == src ? list(1, 1, world.maxx, world.maxy) : bounds
+		proxy.place(spot[1], spot[2], bubble_z, vessel.get_facing(), anchor_bounds, elapsed)
 	for(var/obj/overmap/entity/vessel as anything in ship_proxies)
 		if(!drawn[vessel])
 			qdel(ship_proxies[vessel])

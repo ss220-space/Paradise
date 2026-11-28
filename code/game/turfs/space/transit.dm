@@ -70,6 +70,8 @@
 		if(isspacepod(craft) && craft.rescue_from_transit())
 			return
 		if(hyperspace_too_close_to_border(origin) && !vessel?.hull_turfs?[origin])
+			if(vessel?.below_station && isliving(dumpee) && !vessel.is_jumping() && vessel.eject_to_bubble(dumpee, origin))
+				return
 			if(!vessel || !overmap_hull_gripped(dumpee, vessel))
 				recover_lost_in_hyperspace(dumpee, vessel)
 			return

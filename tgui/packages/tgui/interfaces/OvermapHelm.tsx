@@ -85,6 +85,7 @@ export type OvermapHelmData = {
   dock_preview?: { x: number; y: number; facing: number; tiles: number[] };
   can_ship_undock?: BooleanLike;
   can_stop?: BooleanLike;
+  below_station?: BooleanLike;
   can_approach_station?: BooleanLike;
   can_enter_station_approach?: BooleanLike;
   can_approach_planet?: BooleanLike;

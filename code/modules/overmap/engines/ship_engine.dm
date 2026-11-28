@@ -87,8 +87,11 @@
 	return !density
 
 /obj/machinery/ship_engine/setDir(newdir)
+	var/old_dir = dir
 	. = ..()
 	fuel_port?.set_inlet_direction(REVERSE_DIR(dir))
+	if(firing && dir != old_dir)
+		update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/ship_engine/shuttleRotate(rotation, params)
 	setDir(angle2dir(rotation + dir2angle(dir)))
@@ -174,39 +177,34 @@
 
 /obj/machinery/ship_engine/update_overlays()
 	. = ..()
-	if(integrated_exhaust)
-		if(firing && (active_pushes & REVERSE_DIR(dir)))
-			var/mutable_appearance/glow = mutable_appearance(icon, "thrust", appearance_flags = PIXEL_SCALE)
-			glow.dir = dir
-			. += glow
-			var/mutable_appearance/flame = mutable_appearance(icon, "thrust_burn_unshaded", appearance_flags = PIXEL_SCALE)
-			flame.dir = dir
-			flame.pixel_w = (!!(dir & EAST) - !!(dir & WEST)) * engine_size * ICON_SIZE_X
-			flame.pixel_z = (!!(dir & NORTH) - !!(dir & SOUTH)) * engine_size * ICON_SIZE_Y
-			. += flame
-			var/mutable_appearance/light = emissive_appearance(icon, "thrust_burn_unshaded", src, appearance_flags = PIXEL_SCALE)
-			light.dir = dir
-			light.pixel_w = flame.pixel_w
-			light.pixel_z = flame.pixel_z
-			. += light
-		return
-	if(firing && (active_pushes & REVERSE_DIR(dir)))
-		. += exhaust_overlay(mutable_appearance(burn_icon, burn_state, appearance_flags = PIXEL_SCALE))
-		. += exhaust_overlay(emissive_appearance(burn_icon, burn_state, src, appearance_flags = PIXEL_SCALE))
-	if(icon != 'icons/obj/machines/ship_engine.dmi')
-		return
-	if(can_burn())
-		. += mutable_appearance(icon, "nozzle_idle")
+	if(nozzle_firing())
+		var/flame_icon = integrated_exhaust ? icon : burn_icon
+		var/flame_state = integrated_exhaust ? "thrust_burn_unshaded" : burn_state
+		var/matrix/placement = exhaust_transform()
+		if(integrated_exhaust)
+			. += "thrust"
+		var/mutable_appearance/flame = mutable_appearance(flame_icon, flame_state, appearance_flags = PIXEL_SCALE)
+		flame.transform = placement
+		. += make_mutable_appearance_directional(flame, dir)
+		var/mutable_appearance/light = emissive_appearance(flame_icon, flame_state, src, appearance_flags = PIXEL_SCALE)
+		light.transform = placement
+		. += make_mutable_appearance_directional(light, dir)
+	if(icon == 'icons/obj/machines/ship_engine.dmi' && can_burn())
+		. += "nozzle_idle"
 
-/obj/machinery/ship_engine/proc/exhaust_overlay(mutable_appearance/flame)
+/obj/machinery/ship_engine/proc/nozzle_firing()
+	return firing && (active_pushes & REVERSE_DIR(dir))
+
+/obj/machinery/ship_engine/proc/exhaust_transform()
+	var/dx = !!(dir & EAST) - !!(dir & WEST)
+	var/dy = !!(dir & NORTH) - !!(dir & SOUTH)
+	if(integrated_exhaust)
+		return matrix().Translate(dx * engine_size * ICON_SIZE_X, dy * engine_size * ICON_SIZE_Y)
 	var/flame_scale = 1 + (engine_size - 1) / 2
-	var/reach = (engine_size + flame_scale) * ICON_SIZE_X / 2
-	flame.dir = REVERSE_DIR(dir)
-	flame.pixel_w = (engine_size - 1) * ICON_SIZE_X / 2 + (!!(dir & EAST) - !!(dir & WEST)) * reach
-	flame.pixel_z = (engine_size - 1) * ICON_SIZE_Y / 2 + (!!(dir & NORTH) - !!(dir & SOUTH)) * reach
-	if(flame_scale != 1)
-		flame.transform = matrix().Scale(flame_scale)
-	return flame
+	var/reach = (engine_size + flame_scale) / 2
+	var/center = (engine_size - 1) / 2
+	var/matrix/placement = matrix().Scale(flame_scale)
+	return placement.Translate((center + dx * reach) * ICON_SIZE_X, (center + dy * reach) * ICON_SIZE_Y)
 
 /obj/machinery/ship_engine/proc/spawn_engine_fillers(list/dirs)
 	for(var/direct in dirs)

@@ -61,15 +61,17 @@ export const HelmDockingButton = () => {
         <Icon name={data.dock_preview ? 'anchor' : 'shuttle-space'} />{' '}
         {data.radar_locked ? 'Прыжок…' : label}
       </button>
-      {!!data.in_atmosphere && (
+      {(!!data.in_atmosphere || !!data.below_station) && (
         <div className="HelmAtmosphereActions">
           <button
             type="button"
             className="HelmButton"
             disabled={busy}
-            onClick={() => act('leave_atmosphere')}
+            onClick={() =>
+              act(data.below_station ? 'leave_station' : 'leave_atmosphere')
+            }
           >
-            Вылететь
+            {data.below_station ? 'Отдалиться' : 'Вылететь'}
           </button>
         </div>
       )}

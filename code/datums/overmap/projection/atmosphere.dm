@@ -162,7 +162,7 @@
 	return visible
 
 /proc/overmap_background_appearance(atom/source)
-	var/mutable_appearance/copy = new(source)
+	var/mutable_appearance/copy = new(image(source, dir = source.dir))
 	if(length(copy.overlays))
 		copy.overlays = overmap_background_overlays(copy.overlays)
 	if(length(copy.underlays))

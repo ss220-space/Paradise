@@ -163,7 +163,7 @@
 		return
 	for(var/client/viewer as anything in eyes)
 		var/turf/spot = eyes[viewer]
-		if(spot.z == anchor.z && (spot.x - frame.target_x) ** 2 + (spot.y - frame.target_y) ** 2 <= reach ** 2)
+		if(spot?.z == anchor.z && (spot.x - frame.target_x) ** 2 + (spot.y - frame.target_y) ** 2 <= reach ** 2)
 			out[viewer] = TRUE
 
 /datum/fog_scene/proc/cast_center(datum/fog_view/view)

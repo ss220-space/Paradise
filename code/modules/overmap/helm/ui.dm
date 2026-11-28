@@ -116,6 +116,7 @@
 	data["is_shuttle"] = !!vessel.overmap_shuttle
 	data["is_pod"] = !!vessel.overmap_pod
 	data["can_ship_undock"] = !!vessel.docked_ship || length(vessel.docked_guests)
+	data["below_station"] = vessel.below_station
 	data["can_approach_station"] = vessel.can_approach_station()
 	data["can_enter_station_approach"] = vessel.get_speed() <= OVERMAP_STATION_APPROACH_SPEED
 	data["can_approach_planet"] = vessel.can_approach_planet()
@@ -187,6 +188,11 @@ GAME_VERB_NATIVE_INSTANT(/client, helm_input, "HelmInput", VERB_CATEGORY_HIDDEN,
 			if(!choice || choice == "Отмена" || QDELETED(site) || QDELETED(craft) || vessel != craft || QDELETED(ui) || ui.closing || ui_status(user, state) != UI_INTERACTIVE)
 				return TRUE
 			var/result = site.dock_vessel(craft, options[choice])
+			if(result != TRUE)
+				to_chat(user, span_warning("[result]"))
+			return TRUE
+		if("leave_station")
+			var/result = vessel.leave_station_approach()
 			if(result != TRUE)
 				to_chat(user, span_warning("[result]"))
 			return TRUE

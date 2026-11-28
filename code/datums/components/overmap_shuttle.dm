@@ -3,6 +3,7 @@
 	var/list/owned_dock_ids_cache
 	var/owned_docks_dirty = TRUE
 	var/preparing_undock = FALSE
+	var/programmed_departure = FALSE
 	var/list/obj/machinery/door/airlock/external/docking/collar_cache
 
 /datum/component/overmap_shuttle/Initialize()
@@ -415,18 +416,19 @@
 			"dir" = dir2text(door.dir),
 		))
 
-/datum/component/overmap_shuttle/proc/begin_physical_undock(instant = FALSE)
+/datum/component/overmap_shuttle/proc/begin_physical_undock(instant = FALSE, by_route = FALSE)
 	if(preparing_undock)
 		return "Гиперпространство ещё готовится."
 	preparing_undock = TRUE
 	try
-		. = prepare_physical_undock(instant)
+		. = prepare_physical_undock(instant, by_route)
 	catch(var/exception/error)
+		programmed_departure = FALSE
 		preparing_undock = FALSE
 		throw error
 	preparing_undock = FALSE
 
-/datum/component/overmap_shuttle/proc/prepare_physical_undock(instant = FALSE)
+/datum/component/overmap_shuttle/proc/prepare_physical_undock(instant, by_route)
 	var/obj/overmap/entity/vessel = parent
 	if(vessel.overmap_kind != OVERMAP_KIND_SHUTTLE)
 		return "Судно уже в открытом космосе."
@@ -453,10 +455,12 @@
 	var/can_status = vessel.shuttle.canDock(undock_pad)
 	if(can_status != SHUTTLE_CAN_DOCK && can_status != SHUTTLE_ALREADY_DOCKED)
 		return dock_fail_text(can_status)
+	programmed_departure = by_route
 	if(instant)
 		if(can_status != SHUTTLE_ALREADY_DOCKED)
 			vessel.shuttle.overmap_force_dock = TRUE
 			if(vessel.shuttle.dock(undock_pad, force = TRUE, transit = TRUE))
+				programmed_departure = FALSE
 				vessel.shuttle.overmap_force_dock = FALSE
 				return "Не удалось уйти с площадки."
 			vessel.shuttle.overmap_force_dock = FALSE
@@ -464,6 +468,7 @@
 		owned_docks_dirty = TRUE
 		return TRUE
 	if(vessel.shuttle.request(undock_pad))
+		programmed_departure = FALSE
 		return "Не удалось уйти с площадки."
 	var/obj/overmap/entity/host = vessel.docked_to
 	play_area_sound('sound/effects/hyperspace_begin.ogg')
@@ -531,8 +536,10 @@
 		return
 	if(istype(new_dock, /obj/docking_port/stationary/transit))
 		if(!istype(old_dock, /obj/docking_port/stationary/transit))
-			vessel.record_undock_origin(old_dock)
+			vessel.record_undock_origin(old_dock, programmed_departure)
+		programmed_departure = FALSE
 		return
+	programmed_departure = FALSE
 	if(vessel.atmosphere?.surface.bubble_z == new_dock.z)
 		var/list/ground = list()
 		for(var/turf/tile as anything in move_data["new_turfs"])

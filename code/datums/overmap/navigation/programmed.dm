@@ -250,7 +250,7 @@
 	if(vessel.hull_needs_transit_undock())
 		if(!persist_until_dock && vessel.shuttle?.mode != SHUTTLE_IDLE && vessel.shuttle?.mode != SHUTTLE_RECHARGING)
 			return
-		var/undock_result = vessel.begin_physical_undock(persist_until_dock)
+		var/undock_result = vessel.begin_physical_undock(persist_until_dock, by_route = TRUE)
 		if(undock_result != TRUE)
 			vessel.announce_programmed("[undock_result]")
 		return

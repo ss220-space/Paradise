@@ -442,10 +442,12 @@
 	for(var/obj/machinery/ship_engine/engine as anything in engines)
 		if(!engine.virtual_engine_owner && engine.z != hull_z)
 			continue
-		var/push = REVERSE_DIR(engine.dir)
-		var/firing = engine.firing && (engine.active_pushes & push)
+		var/firing = engine.nozzle_firing()
 		var/strength = firing ? engine.last_applied_thrust / (OVERMAP_ENGINE_SMALL_THRUST * 4) : 0
-		. += list(list(engine.thrust_origin_x() - hull_center_x, engine.thrust_origin_y() - hull_center_y, engine.dir, firing, round(strength, 0.001)))
+		var/edge_offset = (engine.engine_size - 1) / 2
+		var/x = engine.thrust_origin_x() - hull_center_x + (!!(engine.dir & EAST) - !!(engine.dir & WEST)) * edge_offset
+		var/y = engine.thrust_origin_y() - hull_center_y + (!!(engine.dir & NORTH) - !!(engine.dir & SOUTH)) * edge_offset
+		. += list(list(x, y, engine.dir, firing, round(strength, 0.001)))
 
 /obj/overmap/entity/proc/radar_shapes()
 	. = list()
@@ -525,9 +527,21 @@
 		else
 			thing.setDir(turn(thing.dir || SOUTH, other.quarter_turns() - quarter_turns()))
 		return TRUE
-	if(below_station)
-		return FALSE
 	var/list/exit_world = hull_to_world(exit_turf.x, exit_turf.y)
+	if(below_station)
+		if(!isliving(thing) || !local_space)
+			return FALSE
+		var/list/point = local_space.to_bubble(exit_world[1], exit_world[2])
+		var/x = clamp(FLOOR(point[1] + 0.5, 1), 1 + TRANSITIONEDGE, world.maxx - TRANSITIONEDGE)
+		var/y = clamp(FLOOR(point[2] + 0.5, 1), 1 + TRANSITIONEDGE, world.maxy - TRANSITIONEDGE)
+		var/turf/landing = local_space.nearest_station_space(x, y)
+		if(!landing)
+			return FALSE
+		var/drift_dir = turn(thing.dir || SOUTH, -quarter_turns())
+		cross_frame_with_pull(thing, landing)
+		thing.setDir(drift_dir)
+		thing.newtonian_move(drift_dir)
+		return TRUE
 
 	var/datum/overmap_bubble/bubble = local_space?.sector == sector ? local_space : null
 	var/turf/landing = bubble?.turf_at(exit_world[1], exit_world[2])
@@ -849,6 +863,8 @@
 	for(var/datum/overmap_bubble/bubble as anything in bubbles)
 		var/list/center = bubble.to_world(bubble.center_x, bubble.center_y)
 		var/reach = max(bubble.bounds[3] - bubble.bounds[1], bubble.bounds[4] - bubble.bounds[2]) / 2 + 1
+		if(bubble.host && bubble.host == station_entity && !bubble.host.dock_host?.planet_landing)
+			reach += OVERMAP_STATION_APPROACH_MARGIN
 		bubble.process_bubble(flight_index.nearby(bubble.sector, center[1], center[2], reach))
 		SSovermap_visuals.queue_update(bubble)
 	for(var/obj/overmap/entity/vessel as anything in flying)

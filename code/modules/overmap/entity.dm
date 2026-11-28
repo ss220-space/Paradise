@@ -915,10 +915,10 @@
 		return overmap_pod.build_dock_list()
 	return overmap_shuttle ? overmap_shuttle.build_dock_list() : list()
 
-/obj/overmap/entity/proc/begin_physical_undock(instant = FALSE)
+/obj/overmap/entity/proc/begin_physical_undock(instant = FALSE, by_route = FALSE)
 	if(overmap_pod)
 		return overmap_pod.begin_undock()
-	return overmap_shuttle ? overmap_shuttle.begin_physical_undock(instant) : "Нет шаттла."
+	return overmap_shuttle ? overmap_shuttle.begin_physical_undock(instant, by_route) : "Нет шаттла."
 
 /obj/overmap/entity/proc/begin_physical_dock(instant = FALSE)
 	if(overmap_pod)

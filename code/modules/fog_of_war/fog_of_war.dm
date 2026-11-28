@@ -374,7 +374,7 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 
 /datum/fog_view/proc/render_plane()
 	var/turf/plane_turf = frame ? frame.anchor() : center
-	. = scene?.background ? PLANET_SURFACE_PLANE : FOG_OF_WAR_PLANE
+	. = scene?.background ? FLOOR_PLANE : FOG_OF_WAR_PLANE
 	if(plane_turf && SSmapping.max_plane_offset)
 		. -= PLANE_RANGE * GET_TURF_PLANE_OFFSET(plane_turf)
 
@@ -455,6 +455,10 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 			continue
 		if(tile.z != center.z)
 			continue
+		if(scene?.background)
+			var/obj/effect/abstract/hull_proxy_tile/background/visual = scene.drawn[tile]
+			if(istype(visual) && visual.roofed)
+				continue
 
 		var/turf/local_anchor = proxy_sight ? hidden[tile] : null
 		if(tile == center && !local_anchor)
@@ -496,11 +500,12 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 	return QDELETED(anchor) ? null : anchor
 
 /datum/fog_view/proc/make_fog_image(atom/tile, plane)
+	var/mask_layer = scene?.background ? SPACE_LAYER + 0.01 : FOG_OF_WAR_LAYER
 	var/atom/pinned = visual_anchor(tile)
 	if(pinned)
 		var/image/hung = image(LIGHTING_ICON, pinned, "dark_lighting_object")
 		hung.plane = plane
-		hung.layer = scene?.background ? LIGHTING_LAYER + 1 : FOG_OF_WAR_LAYER
+		hung.layer = mask_layer
 
 		hung.appearance_flags = RESET_COLOR|RESET_ALPHA
 		hung.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -523,7 +528,7 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 
 	var/image/fog = image(LIGHTING_ICON, anchor, "dark_lighting_object")
 	fog.plane = plane
-	fog.layer = scene?.background ? LIGHTING_LAYER + 1 : FOG_OF_WAR_LAYER
+	fog.layer = mask_layer
 	fog.appearance_flags = RESET_COLOR|RESET_ALPHA|RESET_TRANSFORM
 	fog.pixel_x = pixel_x
 	fog.pixel_y = pixel_y

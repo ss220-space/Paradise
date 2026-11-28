@@ -136,7 +136,7 @@
 		skip_windup = TRUE
 	var/departure_dock = hull_needs_transit_undock() ? programmed_current_pad() : null
 	if(profile?.instant_undock && status == OVERMAP_STATUS_DOCKED)
-		var/undock_result = begin_physical_undock(TRUE)
+		var/undock_result = begin_physical_undock(TRUE, by_route = TRUE)
 		if(undock_result != TRUE)
 			return undock_result
 	programmed_selected_dock = dock_id
