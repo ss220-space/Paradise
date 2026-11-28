@@ -10,6 +10,7 @@
 			place_at_undock_origin()
 		remember_pose()
 	else
+		set_below_station(FALSE)
 		QDEL_NULL(atmosphere)
 		clear_encounter_visuals()
 	var/obj/docking_port/stationary/transit/pad = shuttle.get_docked()

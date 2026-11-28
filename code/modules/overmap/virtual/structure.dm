@@ -173,7 +173,7 @@
 		QDEL_NULL(physical_space)
 	return ..()
 
-/obj/overmap/entity/virtual_structure/create_hull_proxy(turf/viewer_turf, glowing = FALSE)
+/obj/overmap/entity/virtual_structure/create_hull_proxy(turf/viewer_turf, glowing = FALSE, background = FALSE)
 	return new /datum/hull_proxy/virtual(src, viewer_turf)
 
 /obj/overmap/entity/virtual_structure/in_free_flight()

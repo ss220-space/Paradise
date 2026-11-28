@@ -93,6 +93,8 @@
 
 /obj/overmap/entity/proc/collision_space()
 	var/obj/overmap/entity/body = docked_ship || src
+	if(body.below_station && body.local_space?.host == SSovermap.station_entity)
+		return null
 	return body.local_space
 
 /obj/overmap/entity/proc/contacts_at(fraction, obj/overmap/entity/other)
@@ -378,7 +380,7 @@
 			return
 
 /datum/controller/subsystem/overmap/proc/process_collision_pair(obj/overmap/entity/vessel, obj/overmap/entity/other)
-	if((other.docked_ship || other) == (vessel.docked_ship || vessel) || vessel.docking_approach?.aligning || other.docking_approach?.aligning || vessel.navigation_collision_disabled() || other.navigation_collision_disabled())
+	if(vessel.below_station != other.below_station || (other.docked_ship || other) == (vessel.docked_ship || vessel) || vessel.docking_approach?.aligning || other.docking_approach?.aligning || vessel.navigation_collision_disabled() || other.navigation_collision_disabled())
 		return FALSE
 	var/hit = vessel.collide(other)
 	if(!hit)

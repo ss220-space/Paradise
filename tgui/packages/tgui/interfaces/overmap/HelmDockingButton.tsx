@@ -34,6 +34,10 @@ export const HelmDockingButton = () => {
     label = 'Сблизиться';
     action = 'approach_planet';
     enabled = true;
+  } else if (data.can_approach_station) {
+    label = 'Сблизиться';
+    action = 'approach_station';
+    enabled = !!data.can_enter_station_approach;
   } else if (data.can_relay_jump) {
     label = 'Прыжок';
     action = 'relay_jump';
@@ -48,7 +52,9 @@ export const HelmDockingButton = () => {
         title={
           data.dock_preview && !data.dock_in_range
             ? 'Подведите корабль к отмеченной области или отмените заход'
-            : undefined
+            : data.can_approach_station && !data.can_enter_station_approach
+              ? 'Для сближения снизьте скорость до 10'
+              : undefined
         }
         onClick={() => act(action)}
       >

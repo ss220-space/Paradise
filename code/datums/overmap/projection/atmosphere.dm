@@ -143,7 +143,7 @@
 	if(thing.simulated && overmap_exposed_surface(spot))
 		layers = null
 
-/datum/overmap_surface_chunk/proc/surface_overlays(list/source)
+/proc/overmap_background_overlays(list/source)
 	var/list/visible = list()
 	for(var/entry in source)
 		var/mutable_appearance/child = new(entry)
@@ -155,21 +155,25 @@
 		child.plane = FLOAT_PLANE
 		child.appearance_flags &= ~KEEP_APART
 		if(length(child.overlays))
-			child.overlays = surface_overlays(child.overlays)
+			child.overlays = overmap_background_overlays(child.overlays)
 		if(length(child.underlays))
-			child.underlays = surface_overlays(child.underlays)
+			child.underlays = overmap_background_overlays(child.underlays)
 		visible += child
 	return visible
 
-/datum/overmap_surface_chunk/proc/appearance_at(atom/source, turf/spot)
+/proc/overmap_background_appearance(atom/source)
 	var/mutable_appearance/copy = new(source)
 	if(length(copy.overlays))
-		copy.overlays = surface_overlays(copy.overlays)
+		copy.overlays = overmap_background_overlays(copy.overlays)
 	if(length(copy.underlays))
-		copy.underlays = surface_overlays(copy.underlays)
+		copy.underlays = overmap_background_overlays(copy.underlays)
 	copy.plane = FLOAT_PLANE
 	copy.appearance_flags = KEEP_TOGETHER|PIXEL_SCALE
 	copy.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	return copy
+
+/datum/overmap_surface_chunk/proc/appearance_at(atom/source, turf/spot)
+	var/mutable_appearance/copy = overmap_background_appearance(source)
 	copy.pixel_x += (spot.x - center_x) * ICON_SIZE_X
 	copy.pixel_y += (spot.y - center_y) * ICON_SIZE_Y
 	return copy

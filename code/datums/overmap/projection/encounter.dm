@@ -142,7 +142,7 @@
 /datum/overmap_bubble/proc/hull_under(turf/spot, blocking = FALSE)
 	var/list/spot_world = to_world(spot.x, spot.y)
 	for(var/obj/overmap/entity/vessel as anything in ships)
-		if(QDELETED(vessel) || !vessel.free_flight_view || !length(vessel.hull_turfs))
+		if(QDELETED(vessel) || !vessel.free_flight_view || vessel.below_station || !length(vessel.hull_turfs))
 			continue
 		var/turf/hull_turf = blocking ? vessel.solid_hull_at(spot_world[1], spot_world[2]) : vessel.hull_turf_at(spot_world[1], spot_world[2])
 		if(hull_turf)
@@ -162,7 +162,8 @@
 			remove_drifter(drifter)
 		return
 	for(var/obj/overmap/entity/vessel as anything in ships)
-		sweep_hull(vessel)
+		if(!vessel.below_station)
+			sweep_hull(vessel)
 	for(var/atom/movable/drifter as anything in drifters)
 		try_board(drifter)
 	if(length(drifters))
@@ -179,8 +180,10 @@
 			continue
 		drawn[vessel] = TRUE
 		var/datum/hull_proxy/proxy = ship_proxies[vessel]
-		if(QDELETED(proxy))
-			proxy = vessel.create_hull_proxy(locate(round(center_x), round(center_y), bubble_z), TRUE)
+		var/background = vessel.below_station
+		if(QDELETED(proxy) || proxy.background != background)
+			qdel(proxy)
+			proxy = vessel.create_hull_proxy(locate(round(center_x), round(center_y), bubble_z), TRUE, background)
 			ship_proxies[vessel] = proxy
 		proxy.place(spot[1], spot[2], bubble_z, vessel.get_facing(), bounds, elapsed)
 	for(var/obj/overmap/entity/vessel as anything in ship_proxies)

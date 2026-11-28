@@ -131,10 +131,12 @@
 	if(needs_physics())
 		if(held_brake || (dampeners && !manual_drive && !autopilot && (vessel.shuttle || vessel.overmap_pod)))
 			brake(elapsed)
-		if(navigation_speed_limited() && (!vessel.overmap_pod || (engines_state && strongest_thrust())))
+		var/limit_cruise = navigation_speed_limited() && (!vessel.overmap_pod || (engines_state && strongest_thrust()))
+		if(limit_cruise)
 			enforce_cruise_speed(elapsed)
-			var/current = vessel.get_speed()
-			var/limit = OVERMAP_FROM_DISPLAY(OVERMAP_PROGRAMMED_CRUISE)
+		if(vessel.below_station || limit_cruise)
+			var/current = sqrt(vessel.speed[1] ** 2 + vessel.speed[2] ** 2)
+			var/limit = vessel.below_station ? OVERMAP_STATION_APPROACH_SPEED : OVERMAP_FROM_DISPLAY(OVERMAP_PROGRAMMED_CRUISE)
 			if(current > limit)
 				vessel.speed[1] *= limit / current
 				vessel.speed[2] *= limit / current
@@ -568,6 +570,8 @@
 
 /datum/component/overmap_flight/proc/get_effective_cruise()
 	var/obj/overmap/entity/vessel = parent
+	if(vessel.below_station)
+		return min(cruise_speed, OVERMAP_STATION_APPROACH_SPEED)
 	if(vessel.ship_ai?.enabled)
 		return vessel.max_speed
 	var/limit = cruise_speed

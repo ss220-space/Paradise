@@ -13,9 +13,62 @@
 		mirror = terrain_view
 	mirror.update(elapsed)
 
+/obj/overmap/entity/proc/station_approach_region()
+	var/obj/overmap/entity/station = SSovermap.station_entity
+	if(!sector || station?.sector != sector || station.dock_host?.planet_landing)
+		return null
+	return station.physical_space?.ensure_region()
+
+/obj/overmap/entity/proc/in_station_approach_range()
+	var/list/region = station_approach_region()
+	if(!region)
+		return FALSE
+	var/x_pos = get_world_x()
+	var/y_pos = get_world_y()
+	var/left = region[1] - OVERMAP_STATION_APPROACH_MARGIN
+	var/right = region[3] + OVERMAP_STATION_APPROACH_MARGIN
+	var/bottom = region[2] - OVERMAP_STATION_APPROACH_MARGIN
+	var/top = region[4] + OVERMAP_STATION_APPROACH_MARGIN
+	if(x_pos >= left && x_pos <= right && y_pos >= bottom && y_pos <= top)
+		return TRUE
+	if(x_pos < left - hull_radius || x_pos > right + hull_radius || y_pos < bottom - hull_radius || y_pos > top + hull_radius)
+		return FALSE
+	var/facing = get_facing()
+	var/cosine = cos(facing)
+	var/sine = sin(facing)
+	var/half_tile = (abs(cosine) + abs(sine)) / 2
+	for(var/turf/edge as anything in hull_edge)
+		var/dx = edge.x - hull_center_x
+		var/dy = edge.y - hull_center_y
+		var/x_edge = x_pos + dx * cosine + dy * sine
+		var/y_edge = y_pos - dx * sine + dy * cosine
+		if(x_edge >= left - half_tile && x_edge <= right + half_tile && y_edge >= bottom - half_tile && y_edge <= top + half_tile)
+			return TRUE
+	return FALSE
+
+/obj/overmap/entity/proc/can_approach_station()
+	return shuttle && !below_station && !atmosphere && !relay_capture && !docked_ship && !length(docked_guests) && !docking_approach?.aligning && in_free_flight() && in_station_approach_range()
+
+/obj/overmap/entity/proc/set_below_station(enabled)
+	if(below_station == enabled)
+		return
+	below_station = enabled
+	if(enabled)
+		local_space = SSovermap.station_entity.physical_space
+		if(flight)
+			flight.navigation_ignore_collisions = FALSE
+	QDEL_NULL(terrain_view)
+	flight?.navigation?.reset()
+	radar_docks_until = 0
+	radar_epoch++
+
 /obj/overmap/entity/proc/keep_inside_local_space()
 	if(atmosphere)
 		return
+	if(below_station)
+		if(in_station_approach_range() && !is_jumping())
+			return
+		set_below_station(FALSE)
 	var/static/next_retry = 0
 	if(world.time > next_retry)
 		next_retry = world.time + 5 SECONDS
@@ -153,7 +206,7 @@
 		undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2])
 		return
 	undock_zone = SSovermap.station_docking_zone
-	if(undock_zone?.accepts_pad(pad))
+	if(undock_zone?.accepts_pad(pad) && !(programmed || programmed_mission))
 		undock_host = SSovermap.station_entity
 		undock_origin = list(hull_z, hull_center_x, hull_center_y, shuttle.overmap_origin()[2])
 		return
@@ -205,6 +258,8 @@
 	speed[2] = 0
 	set_world_position(spot[1], spot[2])
 	local_space = origin_space
+	if((programmed || programmed_mission) && origin_space.host == SSovermap.station_entity && in_station_approach_range())
+		set_below_station(TRUE)
 	undock_origin = null
 	undock_host = null
 

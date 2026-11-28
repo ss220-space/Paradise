@@ -155,6 +155,8 @@
 	var/list/obj/effect/landmark/overmap_navigation_beacon/navigation_beacons
 	var/navigation_step = 0
 	var/navigation_dock_prepared = FALSE
+	var/entering_station_approach = FALSE
+	var/holding_for_station_dock = FALSE
 	var/navigation_entry_ready = FALSE
 	var/list/navigation_entry_box
 	var/departure_dock_id
@@ -210,7 +212,7 @@
 	INVOKE_ASYNC(src, PROC_REF(navigation_arrived))
 
 /datum/overmap_programmed_mission/proc/navigate_to(world_x, world_y, heading, obj/overmap/entity/host, arrival_range = 1, fly_through = FALSE)
-	vessel.flight.navigate_world(world_x, world_y, heading, host, arrival_range = arrival_range, ignore_collisions = TRUE, known_obstacles_only = FALSE, entry_box = navigation_entry_box, fly_through = fly_through)
+	vessel.flight.navigate_world(world_x, world_y, heading, host, arrival_range = arrival_range, ignore_collisions = !vessel.below_station && !entering_station_approach, known_obstacles_only = FALSE, entry_box = navigation_entry_box, fly_through = fly_through)
 
 /datum/overmap_programmed_mission/proc/eta_string()
 	if(QDELETED(vessel))

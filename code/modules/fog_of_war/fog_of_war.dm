@@ -54,7 +54,7 @@ GLOBAL_VAR_INIT(fog_rust_error, null)
 
 GLOBAL_LIST_EMPTY(fog_attached_views)
 
-/proc/fog_attach_client(client/viewer, datum/fog_frame/frame)
+/proc/fog_attach_client(client/viewer, datum/fog_frame/frame, datum/fog_scene/scene)
 	if(!viewer)
 		return null
 	var/list/datum/fog_view/views = GLOB.fog_attached_views[viewer]
@@ -66,6 +66,7 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 	if(!view)
 		view = new(viewer)
 		view.frame = frame
+		view.scene = scene
 		views[key] = view
 
 	view.dirty = TRUE
@@ -373,7 +374,7 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 
 /datum/fog_view/proc/render_plane()
 	var/turf/plane_turf = frame ? frame.anchor() : center
-	. = FOG_OF_WAR_PLANE
+	. = scene?.background ? PLANET_SURFACE_PLANE : FOG_OF_WAR_PLANE
 	if(plane_turf && SSmapping.max_plane_offset)
 		. -= PLANE_RANGE * GET_TURF_PLANE_OFFSET(plane_turf)
 
@@ -499,7 +500,7 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 	if(pinned)
 		var/image/hung = image(LIGHTING_ICON, pinned, "dark_lighting_object")
 		hung.plane = plane
-		hung.layer = FOG_OF_WAR_LAYER
+		hung.layer = scene?.background ? LIGHTING_LAYER + 1 : FOG_OF_WAR_LAYER
 
 		hung.appearance_flags = RESET_COLOR|RESET_ALPHA
 		hung.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -522,7 +523,7 @@ GLOBAL_LIST_EMPTY(fog_attached_views)
 
 	var/image/fog = image(LIGHTING_ICON, anchor, "dark_lighting_object")
 	fog.plane = plane
-	fog.layer = FOG_OF_WAR_LAYER
+	fog.layer = scene?.background ? LIGHTING_LAYER + 1 : FOG_OF_WAR_LAYER
 	fog.appearance_flags = RESET_COLOR|RESET_ALPHA|RESET_TRANSFORM
 	fog.pixel_x = pixel_x
 	fog.pixel_y = pixel_y

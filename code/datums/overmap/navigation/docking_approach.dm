@@ -45,7 +45,7 @@
 		if(!vessel.overmap_pod || (pad && (QDELETED(pad) || !vessel.pad_matches_host(pad, vessel.get_dock_host()))) || (space && (vessel.local_space != space || pod_landing.z != space.bubble_z)))
 			return FALSE
 	else if(host)
-		if(QDELETED(host) || host.sector != vessel.sector || host.docked_ship)
+		if(QDELETED(host) || host.sector != vessel.sector || host.below_station != vessel.below_station || host.docked_ship)
 			return FALSE
 		var/turf/door = target[1]
 		if(QDELETED(door))

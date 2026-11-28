@@ -64,7 +64,7 @@
 	data["navigation_target"] = nav?.navigation_target?.get_overmap_display_name()
 	data["navigation_target_id"] = nav?.navigation_target?.UID()
 	data["programmed_cancellable"] = !!vessel.programmed_mission?.cancellable
-	data["max_speed"] = round(OVERMAP_DISPLAY_SPEED(nav ? (nav.navigation_speed_limited() ? nav.get_effective_cruise() : nav.cruise_speed) : 0), 0.1)
+	data["max_speed"] = round(OVERMAP_DISPLAY_SPEED(nav ? ((vessel.below_station || nav.navigation_speed_limited()) ? nav.get_effective_cruise() : nav.cruise_speed) : 0), 0.1)
 	data["engines_on"] = !!nav?.engines_state
 	data["braking"] = !!nav?.held_brake
 	data["thrust"] = vessel.get_total_thrust()
@@ -116,6 +116,8 @@
 	data["is_shuttle"] = !!vessel.overmap_shuttle
 	data["is_pod"] = !!vessel.overmap_pod
 	data["can_ship_undock"] = !!vessel.docked_ship || length(vessel.docked_guests)
+	data["can_approach_station"] = vessel.can_approach_station()
+	data["can_enter_station_approach"] = vessel.get_speed() <= OVERMAP_STATION_APPROACH_SPEED
 	data["can_approach_planet"] = vessel.can_approach_planet()
 	data["can_dock_service"] = !!vessel.service_dock_host()
 	data["in_atmosphere"] = !!vessel.atmosphere
@@ -187,6 +189,10 @@ GAME_VERB_NATIVE_INSTANT(/client, helm_input, "HelmInput", VERB_CATEGORY_HIDDEN,
 			var/result = site.dock_vessel(craft, options[choice])
 			if(result != TRUE)
 				to_chat(user, span_warning("[result]"))
+			return TRUE
+		if("approach_station")
+			if(vessel.can_approach_station() && vessel.get_speed() <= OVERMAP_STATION_APPROACH_SPEED)
+				vessel.set_below_station(TRUE)
 			return TRUE
 		if("approach_planet")
 			if(!vessel.approach_planet())

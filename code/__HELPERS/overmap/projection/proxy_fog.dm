@@ -43,12 +43,21 @@
 	if(!viewer)
 		return
 	var/atom/movable/screen/overmap_proxy_void/backdrop = GLOB.fog_proxy_backdrops[viewer]
-	var/needed = length(GLOB.fog_attached_views[viewer]) > 0
-	if(needed && QDELETED(backdrop))
+	var/list/views = GLOB.fog_attached_views[viewer]
+	if(!length(views))
+		if(!QDELETED(backdrop))
+			viewer.screen -= backdrop
+			qdel(backdrop)
+			GLOB.fog_proxy_backdrops -= viewer
+		return
+	if(QDELETED(backdrop))
 		backdrop = new
 		GLOB.fog_proxy_backdrops[viewer] = backdrop
 		viewer.screen += backdrop
-	else if(!needed && !QDELETED(backdrop))
-		viewer.screen -= backdrop
-		qdel(backdrop)
-		GLOB.fog_proxy_backdrops -= viewer
+	for(var/frame in views)
+		var/datum/fog_view/view = views[frame]
+		if(view.scene?.background)
+			var/turf/where = view.frame.anchor()
+			SET_PLANE_EXPLICIT(backdrop, PLANET_SURFACE_PLANE, where)
+			return
+	backdrop.plane = OVERMAP_PROXY_VOID_PLANE

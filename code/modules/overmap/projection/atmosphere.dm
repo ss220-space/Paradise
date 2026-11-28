@@ -1,5 +1,5 @@
 /obj/overmap/entity/proc/can_approach_planet()
-	return (shuttle || overmap_pod) && in_free_flight() && !atmosphere && !relay_capture && !docked_ship && !length(docked_guests) && !docking_approach?.aligning && get_dock_host()?.dock_host?.planet_landing
+	return (shuttle || overmap_pod) && in_free_flight() && !atmosphere && !below_station && !relay_capture && !docked_ship && !length(docked_guests) && !docking_approach?.aligning && get_dock_host()?.dock_host?.planet_landing
 
 /obj/overmap/entity/proc/approach_planet()
 	if(!can_approach_planet())

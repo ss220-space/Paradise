@@ -117,3 +117,58 @@
 		copy_light()
 		return
 	setup_shading()
+
+/obj/effect/abstract/hull_proxy_tile/background
+	appearance_flags = KEEP_TOGETHER|PIXEL_SCALE
+	layer = SPACE_LAYER
+	var/mutable_appearance/background_light
+
+/obj/effect/abstract/hull_proxy_tile/background/setup_shading()
+	SET_PLANE_EXPLICIT(src, PLANET_SURFACE_PLANE, frame_turf)
+	watched_source = source_turf()
+	RegisterSignals(watched_source, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXITED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON), PROC_REF(on_source_contents))
+	RegisterSignals(watched_source, list(COMSIG_ATOM_UPDATED_ICON, COMSIG_ATOM_SMOOTHED_ICON), PROC_REF(on_source_icon))
+	rebuild_contents()
+
+/obj/effect/abstract/hull_proxy_tile/background/rebuild_contents()
+	var/turf/source = source_turf()
+	var/list/layers = list(overmap_background_appearance(source))
+	var/list/previous = frame
+	frame = list()
+	for(var/atom/movable/thing as anything in source)
+		if(QDELETED(thing) || !thing.simulated || thing.invisibility || (thing.vis_flags & VIS_HIDE) || isobserver(thing) || istype(thing, /obj/docking_port))
+			continue
+		layers += overmap_background_appearance(thing)
+		frame += thing
+		if(!(thing in previous))
+			RegisterSignals(thing, list(COMSIG_ATOM_UPDATED_ICON, COMSIG_ATOM_DIR_CHANGE), PROC_REF(on_source_icon))
+	for(var/atom/movable/gone as anything in previous)
+		if(!(gone in frame))
+			UnregisterSignal(gone, list(COMSIG_ATOM_UPDATED_ICON, COMSIG_ATOM_DIR_CHANGE))
+	if(background_light)
+		layers += background_light
+	overlays = layers
+	copy_light()
+
+/obj/effect/abstract/hull_proxy_tile/background/on_source_icon()
+	addtimer(CALLBACK(src, PROC_REF(rebuild_contents)), 0, TIMER_UNIQUE|TIMER_DELETE_ME)
+
+/obj/effect/abstract/hull_proxy_tile/background/copy_light()
+	var/atom/movable/lighting_object/light = hull_turf.lighting_object
+	if(light?.color == copied_light_color && light?.icon_state == copied_light_state)
+		return
+	copied_light_color = light?.color
+	copied_light_state = light?.icon_state
+	if(background_light)
+		overlays -= background_light
+		background_light = null
+	if(light)
+		background_light = mutable_appearance(LIGHTING_ICON, light.icon_state, LIGHTING_LAYER, plane = FLOAT_PLANE)
+		background_light.color = light.color
+		background_light.blend_mode = BLEND_MULTIPLY
+		overlays += background_light
+
+/obj/effect/abstract/hull_proxy_tile/background/Destroy()
+	for(var/atom/movable/thing as anything in frame)
+		UnregisterSignal(thing, list(COMSIG_ATOM_UPDATED_ICON, COMSIG_ATOM_DIR_CHANGE))
+	return ..()

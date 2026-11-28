@@ -102,7 +102,7 @@
 			break
 		if(QDELETED(src) || QDELETED(vessel) || revision != version)
 			return
-		if(obstacle == vessel || obstacle == host || obstacle.docked_ship == vessel || !isturf(obstacle.loc) || obstacle.dock_host?.planet_landing || !obstacle.project_terrain)
+		if((vessel.below_station && obstacle == SSovermap.station_entity) || obstacle == vessel || obstacle == host || obstacle.docked_ship == vessel || !isturf(obstacle.loc) || obstacle.dock_host?.planet_landing || !obstacle.project_terrain)
 			continue
 		if(flight.navigation_known_obstacles_only && !vessel.iff_detects(obstacle) && !obstacle.visible_without_scanner && vessel.object_visibility(obstacle, vessel.get_overmap_turf(), vessel.sensor_reach_cells()) <= OVERMAP_CHART_UNSEEN_ALPHA)
 			continue
@@ -132,7 +132,7 @@
 	var/list/limits = list((sector.origin_x + 0.5) * span + vessel.hull_radius, (sector.origin_y + 0.5) * span + vessel.hull_radius, (sector.origin_x + sector.size - 1.5) * span - vessel.hull_radius, (sector.origin_y + sector.size - 1.5) * span - vessel.hull_radius)
 	var/list/result
 	var/precision = 2
-	if(host?.physical_space && !entry_box)
+	if(host?.physical_space && !entry_box && !(vessel.below_station && host == SSovermap.station_entity))
 		var/datum/overmap_navigation_grid/grid = new(src, host.physical_space, boxes, limits, finish)
 		result = grid.find_path(start)
 		precision = grid.path_precision

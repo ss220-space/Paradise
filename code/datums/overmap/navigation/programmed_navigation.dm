@@ -28,7 +28,7 @@
 			var/datum/overmap_docking_approach/approach = new(vessel)
 			approach.pad = pad
 			approach.space = vessel.atmosphere?.surface || host.physical_space
-			if(!host.dock_host?.planet_landing && SSovermap.station_docking_zone?.accepts_pad(pad))
+			if(!vessel.below_station && !host.dock_host?.planet_landing && SSovermap.station_docking_zone?.accepts_pad(pad))
 				approach.space = null
 				approach.target_x = SSovermap.station_docking_zone.get_world_x()
 				approach.target_y = SSovermap.station_docking_zone.get_world_y()
@@ -63,6 +63,20 @@
 			navigation_entry_box = null
 			navigation_entry_ready = TRUE
 			return
+	if(host && host == SSovermap.station_entity && !host.dock_host?.planet_landing && !vessel.below_station)
+		var/list/region = vessel.station_approach_region()
+		if(region)
+			entering_station_approach = TRUE
+			if(!vessel.in_station_approach_range() || vessel.get_speed() > OVERMAP_STATION_APPROACH_SPEED)
+				var/margin = OVERMAP_STATION_APPROACH_MARGIN - 2
+				var/x_pos = clamp(vessel.get_world_x(), region[1] - margin, region[3] + margin)
+				var/y_pos = clamp(vessel.get_world_y(), region[2] - margin, region[4] + margin)
+				navigate_to(x_pos, y_pos)
+				return
+			entering_station_approach = FALSE
+			vessel.set_below_station(TRUE)
+			navigation_entry_box = null
+			navigation_entry_ready = TRUE
 	if(!navigation_dock_prepared && !prepare_navigation())
 		return
 	var/datum/overmap_docking_approach/approach = vessel.docking_approach
@@ -71,6 +85,21 @@
 		return
 	if(!approach.update_target())
 		navigation_dock_prepared = FALSE
+		return
+	if(vessel.below_station && host == SSovermap.station_entity)
+		navigation_step = length(navigation_beacons) + 2
+		var/obj/docking_port/mobile/occupant = approach.pad?.get_docked()
+		holding_for_station_dock = occupant && occupant != vessel.shuttle
+		if(holding_for_station_dock)
+			var/heading = dir2angle(approach.pad.dir)
+			var/offset = max(20, vessel.hull_radius + max(occupant.width, occupant.height) + 4)
+			var/hold_x = approach.target_x + sin(heading) * offset
+			var/hold_y = approach.target_y + cos(heading) * offset
+			if(!vessel.flight.autopilot && abs(vessel.get_world_x() - hold_x) + abs(vessel.get_world_y() - hold_y) <= 2)
+				return
+			navigate_to(hold_x, hold_y, approach.target_facing, host)
+		else
+			navigate_to(approach.target_x, approach.target_y, approach.target_facing, host)
 		return
 	if(vessel.atmosphere)
 		navigation_step = length(navigation_beacons) + 2
@@ -134,6 +163,9 @@
 /datum/overmap_programmed_mission/proc/navigation_arrived()
 	if(phase != OVERMAP_PROG_FLY)
 		return
+	if(entering_station_approach || holding_for_station_dock)
+		continue_navigation()
+		return
 	if(departure_pending)
 		departure_step++
 		if(!continue_departure())
@@ -191,6 +223,9 @@
 	continue_navigation()
 
 /datum/overmap_programmed_mission/proc/continue_departure()
+	if(vessel.below_station)
+		departure_pending = FALSE
+		return FALSE
 	if(!departure_beacons)
 		departure_beacons = list()
 		var/obj/docking_port/stationary/pad = SSshuttle.getDock(departure_dock_id, warn = FALSE)

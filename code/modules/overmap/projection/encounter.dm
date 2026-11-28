@@ -313,6 +313,7 @@
 		undock_ship()
 		return
 	var/list/spot = docked_ship.hull_to_world(dock_hull_x, dock_hull_y)
+	set_below_station(docked_ship.below_station)
 	local_space = docked_ship.local_space
 	flight.set_facing(docked_ship.get_facing() + dock_facing_offset)
 	set_world_position(spot[1], spot[2])
@@ -381,8 +382,10 @@
 				continue
 			seen[other] = TRUE
 			var/datum/hull_proxy/proxy = neighbor_proxies[other]
-			if(QDELETED(proxy))
-				proxy = other.create_hull_proxy(locate(round(hull_center_x), round(hull_center_y), hull_z))
+			var/background = other.below_station && !below_station
+			if(QDELETED(proxy) || proxy.background != background)
+				qdel(proxy)
+				proxy = other.create_hull_proxy(locate(round(hull_center_x), round(hull_center_y), hull_z), background = background)
 				neighbor_proxies[other] = proxy
 			proxy.place(spot[1], spot[2], hull_z, other.get_facing() - get_facing(), flight_bounds, elapsed)
 	for(var/obj/overmap/entity/other as anything in neighbor_proxies)
@@ -417,7 +420,7 @@
 		var/distance = sqrt((other.get_world_x() - get_world_x()) ** 2 + (other.get_world_y() - get_world_y()) ** 2)
 		. += list(list(
 			"id" = other.UID(),
-			"name" = other.get_overmap_display_name(),
+			"name" = other.below_station ? "[other.get_overmap_display_name()] (под станцией)" : other.get_overmap_display_name(),
 			"x" = spot[1] - hull_center_x,
 			"y" = spot[2] - hull_center_y,
 			"rot" = other.get_facing() - get_facing(),
@@ -467,6 +470,8 @@
 			var/list/spot = world_to_hull(drifter_world[1], drifter_world[2])
 			if(sqrt((spot[1] - hull_center_x) ** 2 + (spot[2] - hull_center_y) ** 2) > hull_radius + OVERMAP_DRIFTER_RANGE)
 				continue
+			if(below_station && bubble == local_space && masks_terrain_at(locate(FLOOR(spot[1] + 0.5, 1), FLOOR(spot[2] + 0.5, 1), hull_z)))
+				continue
 			seen[drifter] = TRUE
 			var/obj/effect/abstract/hull_proxy_tile/mirror = drifter_mirrors[drifter]
 			if(!mirror)
@@ -494,7 +499,7 @@
 /obj/overmap/entity/proc/foreign_hull_at(turf/exit_turf, blocking = FALSE)
 	var/list/exit_world = hull_to_world(exit_turf.x, exit_turf.y)
 	for(var/obj/overmap/entity/other as anything in SSovermap.flying_vessels)
-		if(other == src || other.sector != sector)
+		if(other == src || other.sector != sector || other.below_station != below_station)
 			continue
 		var/turf/hull_turf = blocking ? other.solid_hull_at(exit_world[1], exit_world[2]) : other.hull_turf_at(exit_world[1], exit_world[2])
 		if(hull_turf)
@@ -520,6 +525,8 @@
 		else
 			thing.setDir(turn(thing.dir || SOUTH, other.quarter_turns() - quarter_turns()))
 		return TRUE
+	if(below_station)
+		return FALSE
 	var/list/exit_world = hull_to_world(exit_turf.x, exit_turf.y)
 
 	var/datum/overmap_bubble/bubble = local_space?.sector == sector ? local_space : null
@@ -667,6 +674,10 @@
 /datum/controller/subsystem/overmap/proc/mirror_turf(turf/spot, turf/viewer_turf)
 	var/datum/spot_owner = frame_owner(spot)
 	var/datum/viewer_owner = frame_owner(viewer_turf)
+	var/obj/overmap/entity/source_ship = spot_owner
+	var/obj/overmap/entity/view_ship = viewer_owner
+	if((istype(source_ship) && source_ship.below_station) != (istype(view_ship) && view_ship.below_station))
+		return null
 	if(!spot_owner || !viewer_owner || spot_owner == viewer_owner || !frame_sector(spot_owner) || frame_sector(spot_owner) != frame_sector(viewer_owner))
 		return null
 	var/list/point = frame_to_world(spot_owner, spot)
@@ -749,7 +760,7 @@
 		return TRUE
 	var/list/foreign = vessel.foreign_hull_at(src, blocking = TRUE)
 	var/turf/hull_turf = foreign?[2]
-	if(!hull_turf && vessel.local_space)
+	if(!hull_turf && !vessel.below_station && vessel.local_space)
 		var/list/point = vessel.hull_to_world(x, y)
 		hull_turf = vessel.local_space.turf_at(point[1], point[2])
 	if(!hull_turf?.is_blocked_turf(exclude_mobs = TRUE))

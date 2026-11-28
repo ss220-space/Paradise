@@ -21,6 +21,8 @@
 	if(!local_space.orbital)
 		return
 	fog = new /datum/fog_scene/station(vessel)
+	if(vessel.below_station)
+		fog.background = TRUE
 	RegisterSignal(SSdcs, COMSIG_GLOB_OVERMAP_TERRAIN_CHANGED, PROC_REF(terrain_changed))
 
 /datum/terrain_mirror/Destroy(force)
@@ -163,7 +165,7 @@
 			var/obj/effect/abstract/hull_proxy_tile/tile = tiles[shown]
 			var/fresh = !tile
 			if(fresh)
-				tile = new(null)
+				tile = vessel.below_station ? new /obj/effect/abstract/hull_proxy_tile/background(null) : new(null)
 				tile.hull_turf = shown
 				tile.shown_turf = shown
 				tile.frame_turf = viewer_turf

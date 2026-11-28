@@ -15,14 +15,18 @@
 
 	var/datum/fog_scene/fog
 	var/copy_lighting = TRUE
+	var/background = FALSE
 
-/datum/hull_proxy/New(obj/overmap/entity/vessel, turf/viewer_turf, glowing = FALSE)
+/datum/hull_proxy/New(obj/overmap/entity/vessel, turf/viewer_turf, glowing = FALSE, background = FALSE)
 	src.vessel = vessel
 	src.viewer_turf = viewer_turf
-	if(glowing)
+	src.background = background
+	if(glowing && !background)
 		glow = new(null)
 		refresh_glow()
 	fog = create_fog()
+	if(background)
+		fog.background = TRUE
 	rebuild_tiles()
 	RegisterSignal(vessel, COMSIG_QDELETING, PROC_REF(on_vessel_deleted))
 	if(copy_lighting)
@@ -91,7 +95,7 @@
 		var/obj/effect/abstract/hull_proxy_tile/tile = previous[hull_turf]
 		var/fresh = !tile
 		if(fresh)
-			tile = new(null)
+			tile = background ? new /obj/effect/abstract/hull_proxy_tile/background(null) : new(null)
 		tile.base_x = (hull_turf.x - vessel.hull_center_x) * ICON_SIZE_X
 		tile.base_y = (hull_turf.y - vessel.hull_center_y) * ICON_SIZE_Y
 		tile.hull_turf = hull_turf

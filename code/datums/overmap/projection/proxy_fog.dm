@@ -58,6 +58,7 @@
 /datum/fog_scene
 
 	var/label = "proxy"
+	var/background = FALSE
 
 	var/datum/fog_frame/proxy/frame
 
@@ -110,11 +111,9 @@
 			continue
 		var/datum/fog_view/view = fog_attached_to(viewer, frame)
 		if(!view)
-			view = fog_attach_client(viewer, frame)
+			view = fog_attach_client(viewer, frame, src)
 			if(!view)
 				continue
-			view.scene = src
-
 			view.radius = -1
 		mine[viewer] = TRUE
 

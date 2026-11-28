@@ -259,6 +259,7 @@
 	flight?.release_pilot()
 	QDEL_NULL(docking_approach)
 	var/duration = hyperrelay_jump_duration(relay)
+	set_below_station(FALSE)
 	relay_jump_from = relay
 	relay_portal_jump = !!portal
 	if(relay_portal_jump)

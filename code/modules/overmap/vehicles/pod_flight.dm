@@ -103,10 +103,10 @@
 	next_ram_effect = world.time + (1 SECONDS)
 	pod.play_sound_to_riders('sound/effects/clang.ogg')
 
-/obj/overmap/entity/proc/create_hull_proxy(turf/viewer_turf, glowing = FALSE)
+/obj/overmap/entity/proc/create_hull_proxy(turf/viewer_turf, glowing = FALSE, background = FALSE)
 	if(overmap_pod)
 		return new /datum/hull_proxy/pod(src, viewer_turf)
-	return new /datum/hull_proxy(src, viewer_turf, glowing)
+	return new /datum/hull_proxy(src, viewer_turf, glowing, background)
 
 /obj/effect/abstract/hull_proxy_tile/pod
 	var/obj/spacepod/craft

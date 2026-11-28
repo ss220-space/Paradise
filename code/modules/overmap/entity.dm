@@ -93,6 +93,7 @@
 	var/list/hull_collars
 	var/list/radar_shape
 	var/datum/turf_reservation/flight_reservation
+	var/below_station = FALSE
 	var/datum/overmap_atmosphere/atmosphere
 	var/obj/overmap/entity/docked_ship
 	var/list/obj/overmap/entity/docked_guests = list()
@@ -529,6 +530,8 @@
 			if(!isturf(loc))
 				return "Выход в гиперпространство"
 			return "Гиперпространство"
+	if(below_station)
+		return "Под станцией · лимит скорости 10"
 	if(is_moving())
 		return "В полёте"
 	if(halted)
@@ -628,7 +631,7 @@
 		return atmosphere.surface.host
 	if(docked_to)
 		return docked_to
-	if(in_station_docking_zone())
+	if(below_station || in_station_docking_zone())
 		return SSovermap.station_entity
 	var/turf/here = get_overmap_turf()
 	if(!here)

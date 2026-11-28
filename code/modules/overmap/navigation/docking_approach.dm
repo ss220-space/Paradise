@@ -39,6 +39,8 @@
 				break
 	if(!candidate)
 		for(var/obj/overmap/entity/other as anything in nearby_ships)
+			if(below_station != other.below_station)
+				continue
 			for(var/list/theirs as anything in other.hull_collars)
 				var/turf/door_turf = theirs[1]
 				var/obj/machinery/door/airlock/external/docking/door = locate() in door_turf
@@ -181,6 +183,8 @@
 			. += list(list("id" = door.UID(), "name" = target[5], "x" = point_world[1], "y" = point_world[2], "available" = !!probe.own))
 			qdel(probe)
 	for(var/obj/overmap/entity/other as anything in nearby_ships)
+		if(below_station != other.below_station)
+			continue
 		for(var/list/collar as anything in other.hull_collars)
 			var/turf/tile = collar[1]
 			var/obj/machinery/door/airlock/external/docking/door = locate() in tile
