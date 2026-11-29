@@ -1731,6 +1731,10 @@ What are the archived variables for?
 /datum/gas_mixture/readonly
 
 /datum/gas_mixture/readonly/New(datum/gas_mixture/parent)
+	refresh_from(parent)
+
+/// Copies the parent's values into this readonly mixture. Only the parent's refresh paths may call this.
+/datum/gas_mixture/readonly/proc/refresh_from(datum/gas_mixture/parent)
 	private_oxygen = parent.private_oxygen
 	private_carbon_dioxide = parent.private_carbon_dioxide
 	private_nitrogen = parent.private_nitrogen
