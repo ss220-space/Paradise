@@ -7,19 +7,10 @@
 	priority = TEST_AFTER_CREATE_AND_DESTROY
 	/// Types that already failed to collect when this test was added. Remove a type once its leak is fixed.
 	var/static/list/known_failures = list(
-		// Other mobs and their spells
-		/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner,
-		/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/guidance,
-		/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/hunter,
-		// Energy sphere projectiles
-		/obj/projectile/energy/sphere,
-		/obj/projectile/energy/sphere/attack,
-		/obj/projectile/energy/sphere/heal,
 		// Nuclear rod fabricators
 		/obj/machinery/nuclear_rod_fabricator,
 		/obj/machinery/nuclear_rod_fabricator/upgraded,
 		// Other objects and datums
-		/obj/structure/energy_net,
 		/datum/component/material_container,
 	)
 	/// How long each object waits in the check queue during this test.
