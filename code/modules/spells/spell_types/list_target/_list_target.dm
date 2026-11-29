@@ -41,3 +41,13 @@
 /datum/action/cooldown/spell/list_target/New(Target, original)
 	. = ..()
 	targeting = new targeting_type(owner, src)
+
+/datum/action/cooldown/spell/list_target/Destroy()
+	QDEL_NULL(targeting)
+	return ..()
+
+/datum/action/cooldown/spell/list_target/Remove(mob/living/remove_from)
+	. = ..()
+	// A spell made without a target outlives its mob, so it must not keep the mob.
+	if(targeting)
+		targeting.owner = null
