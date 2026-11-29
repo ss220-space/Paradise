@@ -54,12 +54,9 @@
 	. = ..()
 	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
 	// Give spells
-	var/datum/action/cooldown/spell/aoe/flicker_lights/flick = new
-	flick.Grant(src)
-	var/datum/action/cooldown/spell/aoe/blind/blind = new
-	blind.Grant(src)
-	var/datum/action/cooldown/spell/nightvision/nightvision = new()
-	nightvision.Grant(src)
+	AddSpell(new /datum/action/cooldown/spell/aoe/flicker_lights)
+	AddSpell(new /datum/action/cooldown/spell/aoe/blind)
+	AddSpell(new /datum/action/cooldown/spell/nightvision)
 
 	// Set creator
 	if(creator)

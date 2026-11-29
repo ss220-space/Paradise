@@ -58,3 +58,81 @@
 	qdel(item)
 	TEST_ASSERT(QDELETED(folded), "Deleting the folded item did not delete the structure inside it")
 	TEST_ASSERT_NULL(item.origin, "The deleted folded item kept its structure in origin")
+
+/// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
+/datum/unit_test/room_test/aoe_spell_targeting_follows_owner
+
+/datum/unit_test/room_test/aoe_spell_targeting_follows_owner/Run()
+	var/mob/living/carbon/human/first = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/second = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/aoe/blind/spell = new
+	TEST_ASSERT_NULL(spell.targeting, "A new aoe spell made its targeting before it was used")
+
+	spell.Grant(first)
+	var/list/targets = spell.get_things_to_cast_on(first)
+	TEST_ASSERT_NOTNULL(spell.targeting, "The aoe spell made no targeting for its cast")
+	TEST_ASSERT_EQUAL(spell.targeting.owner, first, "The aoe spell's targeting does not see its owner")
+	TEST_ASSERT(second in targets, "The aoe spell did not find the mob next to its owner")
+	TEST_ASSERT(!(first in targets), "The aoe spell targeted its own owner")
+
+	var/datum/aoe_targeting/old_targeting = spell.targeting
+	spell.Grant(second)
+	TEST_ASSERT_NULL(spell.targeting, "The aoe spell kept its targeting after it was removed from its first owner")
+	TEST_ASSERT(QDELETED(old_targeting), "The aoe spell's old targeting was not deleted")
+	targets = spell.get_things_to_cast_on(second)
+	TEST_ASSERT_EQUAL(spell.targeting.owner, second, "The aoe spell's targeting did not follow it to the second owner")
+	TEST_ASSERT(first in targets, "The moved aoe spell did not find its first owner")
+	TEST_ASSERT(!(second in targets), "The moved aoe spell targeted its new owner")
+
+	old_targeting = spell.targeting
+	qdel(second)
+	TEST_ASSERT_NULL(spell.owner, "The aoe spell kept its deleted owner")
+	TEST_ASSERT_NULL(spell.targeting, "An ownerless aoe spell kept its targeting")
+	TEST_ASSERT(QDELETED(old_targeting), "The ownerless aoe spell's targeting was not deleted")
+	TEST_ASSERT_NULL(old_targeting.parent, "The deleted targeting kept its spell")
+	qdel(spell)
+
+/// Checks that a list-target spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
+/datum/unit_test/room_test/list_target_spell_targeting_follows_owner
+
+/datum/unit_test/room_test/list_target_spell_targeting_follows_owner/Run()
+	var/mob/living/carbon/human/first = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/second = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/list_target/remotetalk/spell = new
+	TEST_ASSERT_NULL(spell.targeting, "A new list-target spell made its targeting before it was used")
+
+	spell.Grant(first)
+	spell.get_list_targets(first, spell.target_radius)
+	TEST_ASSERT_NOTNULL(spell.targeting, "The list-target spell made no targeting for its cast")
+	TEST_ASSERT_EQUAL(spell.targeting.owner, first, "The list-target spell's targeting does not see its owner")
+
+	var/datum/aoe_targeting/old_targeting = spell.targeting
+	spell.Grant(second)
+	TEST_ASSERT_NULL(spell.targeting, "The list-target spell kept its targeting after it was removed from its first owner")
+	TEST_ASSERT(QDELETED(old_targeting), "The list-target spell's old targeting was not deleted")
+	spell.get_list_targets(second, spell.target_radius)
+	TEST_ASSERT_EQUAL(spell.targeting.owner, second, "The list-target spell's targeting did not follow it to the second owner")
+
+	old_targeting = spell.targeting
+	qdel(second)
+	TEST_ASSERT_NULL(spell.owner, "The list-target spell kept its deleted owner")
+	TEST_ASSERT_NULL(spell.targeting, "An ownerless list-target spell kept its targeting")
+	TEST_ASSERT(QDELETED(old_targeting), "The ownerless list-target spell's targeting was not deleted")
+	TEST_ASSERT_NULL(old_targeting.parent, "The deleted targeting kept its spell")
+	qdel(spell)
+
+/// Checks that the spells a statue and a space dragon give themselves are deleted with them.
+/datum/unit_test/room_test/mob_innate_aoe_spells_are_deleted
+
+/datum/unit_test/room_test/mob_innate_aoe_spells_are_deleted/Run()
+	for(var/mob_type in list(/mob/living/simple_animal/hostile/statue, /mob/living/simple_animal/hostile/megafauna/dragon/space_dragon))
+		var/mob/living/spell_mob = allocate(mob_type)
+		var/list/spells = list()
+		for(var/datum/action/cooldown/spell/spell in spell_mob.actions)
+			spells += spell
+		TEST_ASSERT(length(spells), "[mob_type] did not get its spells")
+		qdel(spell_mob)
+		for(var/datum/action/cooldown/spell/spell as anything in spells)
+			if(!QDELETED(spell))
+				TEST_FAIL("[spell.type] was not deleted with [mob_type]")
+				qdel(spell)
