@@ -46,8 +46,11 @@
 	if(target.pulledby && target.pulledby.grab_state >= GRAB_KILL && atmos_requirements["min_oxy"])
 		return FALSE
 
-	if(!issimulatedturf(target.loc))
-		return TRUE
+	var/datum/gas_mixture/air
+	var/atom/location = target.loc
+	air = astype(location, /obj)?.return_obj_air()
+	if(isnull(air))
+		air = astype(location, /turf)?.get_air()
 
 	var/can_breathe_vacuum = HAS_TRAIT(target, TRAIT_NO_BREATHLESS_DAMAGE) || HAS_TRAIT(target, TRAIT_NO_BREATH)
 
@@ -56,8 +59,6 @@
 	var/min_n2 = can_breathe_vacuum ? 0 : atmos_requirements["min_n2"]
 	var/min_co2 = can_breathe_vacuum ? 0 : atmos_requirements["min_co2"]
 
-	var/turf/simulated/open_turf = target.loc
-	var/datum/gas_mixture/air = open_turf.get_air()
 	if(isnull(air))
 		if(can_breathe_vacuum)
 			return TRUE

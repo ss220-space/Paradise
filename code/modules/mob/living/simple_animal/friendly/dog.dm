@@ -245,7 +245,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/pet/dog, chasetail, "Гоняться �
 	emote_see = list("трясёт головой", "пытается поймать свой хвост","дрожит")
 	desc = initial(desc)
 	set_light_on(FALSE)
-	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
 	REMOVE_TRAIT(src, TRAIT_NO_BREATH, CORGI_HARDSUIT_TRAIT)
 	var/datum/component/animal_temperature/temp = GetComponent(/datum/component/animal_temperature)
 	temp?.minbodytemp = initial(temp?.minbodytemp)

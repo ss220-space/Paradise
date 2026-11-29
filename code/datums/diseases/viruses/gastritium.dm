@@ -11,6 +11,10 @@
 	/// The chance of burped out tritium to be hot during max stage
 	var/tritium_burp_hot_chance = 10
 
+/datum/disease/virus/gastritium/Destroy()
+	affected_mob?.remove_body_temperature_change("gastritium")
+	return ..()
+
 /datum/disease/virus/gastritium/stage_act(seconds_per_tick)
 	. = ..()
 	if(!.)
@@ -38,6 +42,11 @@
 	var/change_limit = max(affected_mob.get_body_temp_heat_damage_limit() - 5 - affected_mob.get_body_temp_normal(apply_change = FALSE), 0)
 	affected_mob.add_body_temperature_change("gastritium", min(15 * stage, change_limit))
 
+
+/datum/disease/virus/gastritium/cure(id, need_immunity)
+	. = ..()
+	affected_mob?.remove_body_temperature_change("gastritium")
+
 /datum/disease/virus/gastritium/proc/tritium_burp(hot_chance = FALSE)
 	var/datum/gas_mixture/burp = new
 	burp.set_gas(/datum/gas/tritium, MOLES_GAS_VISIBLE)
@@ -47,4 +56,4 @@
 		if(affected_mob.stat < UNCONSCIOUS)
 			to_chat(affected_mob, span_warning("Твоё горло ощущается горячим!"))
 	affected_mob.visible_message("burps out green gas.", visible_message_flags = EMOTE_MESSAGE)
-	astype(affected_mob.loc, /turf).blind_release_air(burp)
+	astype(affected_mob.loc, /turf)?.blind_release_air(burp)

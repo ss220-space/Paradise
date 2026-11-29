@@ -607,7 +607,6 @@
 
 /// Extremelly radioactive gas with severe toxin damage
 /obj/item/organ/internal/lungs/proc/too_much_antinoblium(mob/living/carbon/breather, datum/gas_mixture/breath, antinoblium_pp, old_antinoblium_pp)
-	breathe_gas_volume(breath, /datum/gas/antinoblium)
 	var/gas_breathed = breathe_gas_volume(breath, /datum/gas/antinoblium)
 	var/moles_visible = GLOB.meta_gas_info[META_GAS_MOLES_VISIBLE][/datum/gas/antinoblium] * BREATH_PERCENTAGE
 	// more severe side effects than trit

@@ -322,19 +322,17 @@
 			valve_open = !valve_open
 			if(valve_open)
 				logmsg = "Valve was <b>opened</b> by [key_name_log(usr)], starting a transfer into [holding || "air"]."
-				/*
 				if(!holding)
 					logmsg = "Valve was <b>opened</b> by [key_name_log(usr)], starting a transfer into the air."
-					if(air_contents.toxins() > 0)
+					if(air_contents.moles[/datum/gas/plasma] > 0)
 						message_admins("[key_name_admin(usr)] opened a canister that contains plasma in [ADMIN_VERBOSEJMP(src)]!")
 						log_admin("[key_name(usr)] opened a canister that contains plasma at [AREACOORD(src)]")
-					if(air_contents.sleeping_agent() > 0)
+					if(air_contents.moles[/datum/gas/nitrous_oxide] > 0)
 						message_admins("[key_name_admin(usr)] opened a canister that contains N2O in [ADMIN_VERBOSEJMP(src)]!")
 						log_admin("[key_name(usr)] opened a canister that contains N2O at [AREACOORD(src)]")
-					if(air_contents.sleeping_agent() > 0)
+					if(air_contents.moles[/datum/gas/hydrogen] > 0)
 						message_admins("[key_name_admin(usr)] opened a canister that contains Hydrogen in [ADMIN_VERBOSEJMP(src)]!")
 						log_admin("[key_name(usr)] opened a canister that contains Hydrogen at [AREACOORD(src)]")
-				*/
 			else
 				logmsg = "Valve was <b>closed</b> by [key_name_log(usr)], stopping the transfer into the [holding || "air"]."
 			investigate_log(logmsg, INVESTIGATE_ATMOS)

@@ -1611,7 +1611,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		humi.remove_movespeed_modifier(/datum/movespeed_modifier/cold)
 		// display alerts based on how hot it is
 		// Can't be a switch due to http://www.byond.com/forum/post/2750423
-		if(bodytemp in heat_level_1 to heat_level_1)
+		if(bodytemp in heat_level_1 to heat_level_2)
 			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 1)
 		else if(bodytemp in heat_level_2 to heat_level_3)
 			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 2)

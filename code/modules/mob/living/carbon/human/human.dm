@@ -2239,7 +2239,7 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 /mob/living/carbon/human/get_body_temp_cold_damage_limit()
 	return dna.species.cold_level_1
 
-/mob/living/carbon/human/vomit/vomit(
+/mob/living/carbon/human/vomit(
 	vomit_flags = VOMIT_CATEGORY_DEFAULT,
 	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
 	lost_nutrition = VOMIT_NUTRITION_LOSS,

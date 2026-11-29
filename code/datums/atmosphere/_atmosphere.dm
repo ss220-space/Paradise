@@ -37,28 +37,31 @@
 	// Now let the random choices begin
 	var/datum/gas/gastype
 	var/amount
-	while(gasmix.return_pressure() < target_pressure)
-		if(!prob(restricted_chance) || !length(spicy_gas))
-			gastype = pick(normal_gases)
-			amount = normal_gases[gastype]
-		else
-			gastype = pick(spicy_gas)
-			amount = spicy_gas[gastype]
-			spicy_gas -= gastype //You can only pick each restricted gas once
+	if(length(spicy_gas) || length(normal_gases))
+		while(gasmix.return_pressure() < target_pressure)
+			if(!prob(restricted_chance) || !length(spicy_gas))
+				gastype = pick(normal_gases)
+				amount = normal_gases[gastype]
+			else
+				gastype = pick(spicy_gas)
+				amount = spicy_gas[gastype]
+				spicy_gas -= gastype //You can only pick each restricted gas once
 
-		amount *= rand(50, 200) / 100 // Randomly modifes the amount from half to double the base for some variety
-		amount *= pressure_scalar // If we pick a really small target pressure we want roughly the same mix but less of it all
-		amount = CEILING(amount, 0.1)
+			amount *= rand(50, 200) / 100 // Randomly modifes the amount from half to double the base for some variety
+			amount *= pressure_scalar // If we pick a really small target pressure we want roughly the same mix but less of it all
+			amount = CEILING(amount, 0.1)
 
-		cached_moles[gastype] += amount
+			cached_moles[gastype] += amount
 
 	// Ensure that minimum_pressure is actually a hard lower limit
 	target_pressure = clamp(target_pressure, minimum_pressure + (cached_moles[gastype] * 0.1), maximum_pressure)
 
 	// That last one put us over the limit, remove some of it
-	while(gasmix.return_pressure() > target_pressure)
-		cached_moles[gastype] -= cached_moles[gastype] * 0.1
-	cached_moles[gastype] = FLOOR(cached_moles[gastype], 0.1)
+	if(gastype)
+		while(gasmix.return_pressure() > target_pressure)
+			cached_moles[gastype] -= cached_moles[gastype] * 0.1
+		cached_moles[gastype] = FLOOR(cached_moles[gastype], 0.1)
+
 	gasmix.garbage_collect()
 
 	// Now finally lets make that string
