@@ -717,3 +717,9 @@
 #define TRAIT_TOXIMMUNE "toxin_immune"
 
 #define TRAIT_STRONG_STOMACH "strong_stomach"
+
+/// Trait for when you can no longer gain body heat
+#define TRAIT_HYPOTHERMIC "body_hypothermic"
+
+/// Mob does not regulate core temperature
+#define TRAIT_COLD_BLOODED "cold_blooded"

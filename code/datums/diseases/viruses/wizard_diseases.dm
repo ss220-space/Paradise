@@ -83,7 +83,7 @@
 				to_chat(affected_mob, span_danger("Живот урчит и бурлит с неистовой силой!"))
 			if(prob(2) && affected_mob.nutrition >= 100)
 				affected_mob.adjustBruteLoss(5)
-				affected_mob.vomit(lost_nutrition = 6, stun_base_time = 0.1 SECONDS, distance = 7, message = FALSE)
+				affected_mob.vomit(vomit_flags = VOMIT_CATEGORY_DEFAULT & ~MOB_VOMIT_MESSAGE, lost_nutrition = 6, stun_base_time = 0.1 SECONDS, distance = 7)
 				affected_mob.visible_message(
 					span_danger("[DECLENT_RU_CAP(affected_mob, NOMINATIVE)] с такой силой рвёт, что [affected_mob.declent_ru(ACCUSATIVE)] отбрасывает назад!"),
 					span_userdanger("Вас вырывает потоком магической желчи с такой силой, что вас отбрасывает назад!"),

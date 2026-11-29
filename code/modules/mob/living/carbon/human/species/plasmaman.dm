@@ -23,12 +23,11 @@
 	cold_level_1 = 240
 	cold_level_2 = 180
 	cold_level_3 = 100
-
+	// Body temperature for Plasmen is much lower human as they can handle colder environments
+	bodytemp_normal = (BODYTEMP_NORMAL - 40)
 	taste_sensitivity = TASTE_SENSITIVITY_NO_TASTE //skeletons can't taste anything
 
 	butt_sprite = /datum/reagent/plasma
-
-	breathid = "tox"
 
 	burn_mod = 1.2
 	heatmod = 1.2
@@ -247,7 +246,7 @@
 			environment = T.get_air()
 		if(environment)
 			if(environment.total_moles())
-				if(environment.oxygen() && environment.oxygen() >= OXYCONCEN_PLASMEN_IGNITION) //Same threshhold that extinguishes fire
+				if(environment.moles[/datum/gas/oxygen] >= OXYCONCEN_PLASMEN_IGNITION) //Same threshhold that extinguishes fire
 					H.adjust_fire_stacks(0.5)
 					if(!H.on_fire && H.fire_stacks > 0)
 						H.visible_message(span_danger("Тело [H] вступает в реакцию с атмосферой и загорается!"),span_userdanger("Ваше тело вступает в реакцию с атмосферой и загорается!"))

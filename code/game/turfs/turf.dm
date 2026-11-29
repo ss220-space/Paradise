@@ -958,9 +958,14 @@
 	var/list/cached_gas_ids = GLOB.meta_gas_info[META_GAS_ID]
 	for(var/gas_id, value in gasmix.moles)
 		result[cached_gas_ids[gas_id]] = value
-
+	result["atmos_mode"] = T.atmos_mode
+	result["environment_id"] = SSmapping.environments[T.atmos_environment]
+	result["atmos_mode"] = T.atmos_mode
+	result["innate_heat_capacity"] = T.heat_capacity
+	result["temperature"] = T.temperature || gasmix.temperature()
+	result["turf"] = T
 	if(!isnull(T))
-		set_tile_atmos(T, arglist(result), atmos_mode = T.atmos_mode, environment_id = SSmapping.environments[T.atmos_environment], innate_heat_capacity = T.heat_capacity, temperature = (T.temperature || gasmix.temperature()))
+		set_tile_atmos(arglist(result))
 
 /turf/simulated/proc/update_hotspot(update_interval)
 	// This is a horrible (but fast) way to do this. Don't copy it.
@@ -1065,8 +1070,8 @@
 	if(air.lastread < SSair.milla_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(src, milla_tile)
-		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
+		air.copy_from_milla(milla_tile)
 		air.dirty = FALSE
 		air.synchronized = FALSE
 	return air

@@ -794,7 +794,6 @@ SUBSYSTEM_DEF(air)
 	turf_air.dirty = FALSE
 	turf_air.synchronized = FALSE
 
-
 /// Similar to addtimer, but triggers once MILLA enters synchronous mode.
 /datum/controller/subsystem/air/proc/synchronize(datum/milla_safe/callback)
 	// Any proc that wants MILLA to be synchronous should not sleep.
@@ -858,7 +857,7 @@ SUBSYSTEM_DEF(air)
 	atmos_gen = list()
 	var/list/environments = list()
 	for(var/datum/atmosphere/atmostype as anything in subtypesof(/datum/atmosphere))
-		var/datum/atmosphere/atmosphere = new type()
+		var/datum/atmosphere/atmosphere = new atmostype()
 		atmos_gen[atmosphere.id] = atmosphere
 		environments[atmosphere.id] = atmosphere.env_id
 

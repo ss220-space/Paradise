@@ -297,7 +297,7 @@
 
 /// If the lungs need Nitrogen to breathe properly, N2 is exchanged with CO2.
 /obj/item/organ/internal/lungs/proc/breathe_nitro(mob/living/carbon/breather, datum/gas_mixture/breath, nitro_pp, old_nitro_pp)
-	if(nitro_pp < safe_nitro_min /*&& !HAS_TRAIT(breather, TRAIT_NO_BREATHLESS_DAMAGE)*/)
+	if(nitro_pp < safe_nitro_min && !HAS_TRAIT(breather, TRAIT_NO_BREATHLESS_DAMAGE))
 		// Suffocation side-effects.
 		// Not safe to check the old pp because of can_breath_vacuum
 		if(!HAS_TRAIT(breather, TRAIT_ANOSMIA))
@@ -676,7 +676,7 @@
 		// The lungs can breathe anyways. What are you? Some bottom-feeding, scum-sucking algae eater?
 		breather.failed_last_breath = FALSE
 		// Vacuum-adapted lungs regenerate oxyloss even when breathing nothing.
-		if(!breather.InCritical() && breather.oxyloss)
+		if(!(breather.health >= HEALTH_THRESHOLD_CRIT) && breather.oxyloss)
 			breather.adjustOxyLoss(-5)
 	else
 		// Can't breathe!
@@ -688,7 +688,7 @@
 	// Copy the breath's temperature into breath_out to avoid cooling the output breath down unfairly
 	breath_out.set_temperature(breath.temperature())
 
-	var/old_euphoria = (n2o_euphoria == EUPHORIA_ACTIVE || healium_euphoria == EUPHORIA_ACTIVE)
+	//var/old_euphoria = (n2o_euphoria == EUPHORIA_ACTIVE || healium_euphoria == EUPHORIA_ACTIVE)
 
 	// Cache for sonic speed
 	var/alist/last_partial_pressures = src.last_partial_pressures

@@ -44,11 +44,11 @@ pub(crate) fn internal_initialize(z: i32) -> ByondResult<ByondValue> {
 /// BYOND API for defining an environment that a tile can be exposed to.
 #[byond_fn]
 fn milla_create_environment(
-    oxygen: ByondValue,
-    carbon_dioxide: ByondValue,
-    nitrogen: ByondValue,
-    toxins: ByondValue,
-    sleeping_agent: ByondValue,
+    o2: ByondValue,
+    co2: ByondValue,
+    n2: ByondValue,
+    plasma: ByondValue,
+    n2o: ByondValue,
     agent_b: ByondValue,
     hydrogen: ByondValue,
     water_vapor: ByondValue,
@@ -69,11 +69,11 @@ fn milla_create_environment(
 ) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     internal_create_environment(
-        conversion::byond_to_option_f32(&oxygen)?,
-        conversion::byond_to_option_f32(&carbon_dioxide)?,
-        conversion::byond_to_option_f32(&nitrogen)?,
-        conversion::byond_to_option_f32(&toxins)?,
-        conversion::byond_to_option_f32(&sleeping_agent)?,
+        conversion::byond_to_option_f32(&o2)?,
+        conversion::byond_to_option_f32(&co2)?,
+        conversion::byond_to_option_f32(&n2)?,
+        conversion::byond_to_option_f32(&plasma)?,
+        conversion::byond_to_option_f32(&n2o)?,
         conversion::byond_to_option_f32(&agent_b)?,
         conversion::byond_to_option_f32(&hydrogen)?,
         conversion::byond_to_option_f32(&water_vapor)?,
@@ -97,11 +97,11 @@ fn milla_create_environment(
 
 /// Define an environment that a tile can be exposed to.
 pub(crate) fn internal_create_environment(
-    oxygen: Option<f32>,
-    carbon_dioxide: Option<f32>,
-    nitrogen: Option<f32>,
-    toxins: Option<f32>,
-    sleeping_agent: Option<f32>,
+    o2: Option<f32>,
+    co2: Option<f32>,
+    n2: Option<f32>,
+    plasma: Option<f32>,
+    n2o: Option<f32>,
     agent_b: Option<f32>,
     hydrogen: Option<f32>,
     water_vapor: Option<f32>,
@@ -121,20 +121,20 @@ pub(crate) fn internal_create_environment(
     temperature: Option<f32>,
 ) -> u8 {
     let mut tile = Tile::new();
-    if let Some(value) = oxygen {
-        tile.gases.set_oxygen(value);
+    if let Some(value) = o2 {
+        tile.gases.set_o2(value);
     }
-    if let Some(value) = carbon_dioxide {
-        tile.gases.set_carbon_dioxide(value);
+    if let Some(value) = co2 {
+        tile.gases.set_co2(value);
     }
-    if let Some(value) = nitrogen {
-        tile.gases.set_nitrogen(value);
+    if let Some(value) = n2 {
+        tile.gases.set_n2(value);
     }
-    if let Some(value) = toxins {
-        tile.gases.set_toxins(value);
+    if let Some(value) = plasma {
+        tile.gases.set_plasma(value);
     }
-    if let Some(value) = sleeping_agent {
-        tile.gases.set_sleeping_agent(value);
+    if let Some(value) = n2o {
+        tile.gases.set_n2o(value);
     }
     if let Some(value) = agent_b {
         tile.gases.set_agent_b(value);
@@ -486,11 +486,11 @@ pub(crate) fn internal_set_tile(
     airtight_west: Option<f32>,
     atmos_mode: Option<f32>,
     environment: Option<f32>,
-    oxygen: Option<f32>,
-    carbon_dioxide: Option<f32>,
-    nitrogen: Option<f32>,
-    toxins: Option<f32>,
-    sleeping_agent: Option<f32>,
+    o2: Option<f32>,
+    co2: Option<f32>,
+    n2: Option<f32>,
+    plasma: Option<f32>,
+    n2o: Option<f32>,
     agent_b: Option<f32>,
     hydrogen: Option<f32>,
     water_vapor: Option<f32>,
@@ -572,20 +572,20 @@ pub(crate) fn internal_set_tile(
             }
         }
     }
-    if let Some(value) = oxygen {
-        tile.gases.set_oxygen(value);
+    if let Some(value) = o2 {
+        tile.gases.set_o2(value);
     }
-    if let Some(value) = carbon_dioxide {
-        tile.gases.set_carbon_dioxide(value);
+    if let Some(value) = co2 {
+        tile.gases.set_co2(value);
     }
-    if let Some(value) = nitrogen {
-        tile.gases.set_nitrogen(value);
+    if let Some(value) = n2 {
+        tile.gases.set_n2(value);
     }
-    if let Some(value) = toxins {
-        tile.gases.set_toxins(value);
+    if let Some(value) = plasma {
+        tile.gases.set_plasma(value);
     }
-    if let Some(value) = sleeping_agent {
-        tile.gases.set_sleeping_agent(value);
+    if let Some(value) = n2o {
+        tile.gases.set_n2o(value);
     }
     if let Some(value) = agent_b {
         tile.gases.set_agent_b(value);
@@ -682,8 +682,8 @@ fn milla_get_tile(turf: ByondValue, mut list: ByondValue) -> ByondResult<ByondVa
             .and_then(|r| r.ok())
             .unwrap_or_else(|| {
                 let mut air = Tile::new();
-                air.gases.set_oxygen(20.0);
-                air.gases.set_nitrogen(80.0);
+                air.gases.set_o2(20.0);
+                air.gases.set_n2(80.0);
                 air.thermal_energy = air.heat_capacity() * T20C;
                 air
             });

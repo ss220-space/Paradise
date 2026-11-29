@@ -413,6 +413,18 @@
 	if(next_trans == 17)
 		next_trans = 0
 
+/obj/machinery/atmospherics/unary/cryo_cell/handle_internal_lifeform(mob/lifeform_inside_me, breath_request)
+	if(breath_request <= 0)
+		return null
+
+	//return breathable air
+	var/datum/gas_mixture/air1 = air_contents
+	var/breath_percentage = breath_request / air1.volume
+	. = air1.remove(air1.total_moles() * breath_percentage)
+
+	//update molar changes throughout the pipenet
+	parent?.update = 1
+
 /obj/machinery/atmospherics/unary/cryo_cell/proc/heat_gas_contents()
 	if(!occupant)
 		return

@@ -33,6 +33,14 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	/// I am sorry
 	var/pipeline_cycle = -1
 
+/datum/gas_mixture/New(volume)
+	moles = list()
+	if(!isnull(volume))
+		src.volume = volume
+	if(src.volume <= 0)
+		stack_trace("Created a gas mixture with zero volume!")
+	reaction_results = new
+
 //listmos procs
 //use the macros in performance intensive areas. for their definitions, refer to code/__DEFINES/atmospherics.dm
 
@@ -119,7 +127,18 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 /// Gets the gas visuals for everything in this mixture
 /datum/gas_mixture/proc/return_visuals(turf/z_context)
 	var/list/output
-	GAS_OVERLAYS(moles, output, z_context)
+	output = list()
+	var/offset = GET_TURF_PLANE_OFFSET(z_context) + 1
+	var/list/_META_MOLES_VISIBLE = GAS_META[META_GAS_MOLES_VISIBLE]
+	var/list/_META_GAS_OVERLAY = GAS_META[META_GAS_OVERLAY]
+	for(var/gas_id, amount in moles)
+		if(GLOB.nonoverlaying_gases[gas_id])
+			continue
+		if(amount <= _META_MOLES_VISIBLE[gas_id])
+			continue
+		var/_GAS_OVERLAY = _META_GAS_OVERLAY[gas_id][offset]
+		output += _GAS_OVERLAY[min(TOTAL_VISIBLE_STATES, CEILING(amount / MOLES_GAS_VISIBLE_STEP, 1))]
+
 	return output
 
 /// Calculate thermal energy in joules
@@ -707,8 +726,6 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	values_cut_under(moles, 0, TRUE)
 	set_dirty()
 
-
-
 //Takes the amount of the gas you want to PP as an argument
 //So I don't have to do some hacky switches/defines/magic strings
 
@@ -721,7 +738,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 
 /datum/gas_mixture/proc/copy_from_milla(list/milla)
 	var/list/milla_ids = GAS_META[META_GAS_MILLA_INDEX]
-	var/list/cached_milla = moles = list()
+	var/list/cached_milla = moles
 	for(var/type, id in milla_ids)
 		cached_milla[type] = milla[id]
 
@@ -730,7 +747,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	private_hotspot_temperature = milla[MILLA_INDEX_HOTSPOT_TEMPERATURE]
 	private_hotspot_volume = milla[MILLA_INDEX_HOTSPOT_VOLUME]
 	private_fuel_burnt = milla[MILLA_INDEX_FUEL_BURNT]
-	garbage_collect()
+	values_cut_under(cached_milla, MOLAR_ACCURACY, TRUE)
 
 /proc/share_many_airs(list/mixtures, atom/root)
 	var/total_volume = 0
@@ -815,8 +832,6 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 /datum/gas_mixture/proc/hotspot_expose(temperature, volume)
 	return
 
-
-
 /datum/gas_mixture/bound_to_turf
 	synchronized = FALSE
 	var/dirty = FALSE
@@ -844,4 +859,6 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	var/list/cached_ids = GAS_META[META_GAS_ID]
 	for(var/gas, value in moles)
 		moles_list[cached_ids[gas]] = value
-	set_tile_atmos(bound_turf, arglist(moles_list), temperature = private_temperature)
+	moles_list["temperature"] = private_temperature
+	moles_list["turf"] = bound_turf
+	set_tile_atmos(arglist(moles_list))

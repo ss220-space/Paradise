@@ -103,7 +103,6 @@
 	//The size of the phase space hypertorus
 	var/toroidal_size = (2 * PI) + TORADIANS(arctan((volume - TOROID_VOLUME_BREAKEVEN) / TOROID_VOLUME_BREAKEVEN))
 	//Calculation of the gas power, only for theoretical instability calculations
-	var/gas_power = 0
 	var/list/cached_fusion_power = GAS_META[META_GAS_FUSION_POWER]
 	var/gas_power = values_dot(cached_fusion_power, internal_fusion.moles)
 	gas_power += 0.75 * values_dot(cached_fusion_power, moderator_internal.moles)

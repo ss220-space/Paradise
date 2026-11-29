@@ -1,7 +1,7 @@
 /mob/living/simple_animal/hostile/airmob
 	gender = FEMALE
 	healable = FALSE // It would be strange if styptic powder treated compressed air.
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	unsuitable_atmos_damage = 0
 	sentience_type = SENTIENCE_OTHER
 	deathmessage = "распадается."

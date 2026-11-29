@@ -787,6 +787,9 @@
 	if(update_appearance)
 		UpdateAppearance()
 	revive_no_clone_removal()
+	set_coretemperature(get_body_temp_normal(apply_change = FALSE))
+	heat_exposure_stacks = 0
+	seconds_in_low_pressure = 0
 
 	if(!client || !key) //Don't boot out anyone already in the mob.
 		for(var/obj/item/organ/internal/brain/H in world)
@@ -2412,10 +2415,8 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 	vomit_flags = VOMIT_CATEGORY_DEFAULT,
 	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
 	lost_nutrition = VOMIT_NUTRITION_LOSS,
-	mode = NONE,
 	stun_base_time = VOMIT_STUN_TIME,
 	distance = VOMIT_DISTANCE,
-	message = TRUE
 )
 	return
 

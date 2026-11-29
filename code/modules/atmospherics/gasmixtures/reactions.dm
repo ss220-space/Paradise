@@ -642,13 +642,13 @@
  * Exothermic.
  * Requires oxygen as catalyst.
  */
-/datum/gas_reaction/standard/nitrous_decomp
+/datum/gas_reaction/standard/nitrium_decomposition
 	priority_group = PRIORITY_POST_FORMATION
 	name = "Nitrous Oxide Decomposition"
 	id = "nitrous_decomp"
 	desc = "Decomposition of Nitrous Oxide under high temperature."
 
-/datum/gas_reaction/standard/nitrous_decomp/init_reqs()
+/datum/gas_reaction/standard/nitrium_decomposition/init_reqs()
 	requirements = list(
 		/datum/gas/nitrous_oxide = MINIMUM_MOLE_COUNT * 2,
 		"MIN_TEMP" = N2O_DECOMPOSITION_MIN_TEMPERATURE,

@@ -42,3 +42,11 @@
 #define CAGE_STAGE_THREE "stage_three"
 
 #define ALERT_BRONCHODILATION "bronchodilation"
+
+#define ALERT_XENO_FIRE "alien_fire"
+#define ALERT_XENO_PLASMA "alien_plas"
+
+#define ALERT_PRESSURE "pressure"
+#define ALERT_TEMPERATURE "temp"
+#define ALERT_TEMPERATURE_HOT "temphot"
+#define ALERT_TEMPERATURE_COLD "tempcold"

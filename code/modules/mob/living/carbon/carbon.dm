@@ -83,7 +83,6 @@
 	lost_nutrition = VOMIT_NUTRITION_LOSS,
 	stun_base_time = VOMIT_STUN_TIME,
 	distance = VOMIT_DISTANCE,
-	message = TRUE,
 	purge_ratio = 0.1
 )
 	var/force = (vomit_flags & MOB_VOMIT_FORCE)
@@ -176,7 +175,7 @@
 			if(vomit_flags & MOB_VOMIT_HARM)
 				need_mob_update += adjustBruteLoss(3, updating_health = FALSE)
 
-		location = get_step(location, dir)
+		location = get_step(location, starting_dir)
 
 		if(location.is_blocked_turf())
 			break

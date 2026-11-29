@@ -177,6 +177,8 @@
 	/// Health of the mob before being admin-frozen, restored afterwards
 	var/admin_prev_health = null
 
+	var/temperature_normalization_speed = 5
+
 /mob/living/simple_animal/Initialize(mapload)
 	. = ..()
 	GLOB.simple_animals[AIStatus] += src
@@ -232,7 +234,7 @@
 	AddComponent(/datum/component/animal_temperature)
 
 /mob/living/simple_animal/proc/apply_atmos_requirements()
-	if(unsuitable_atmos_damage == 0)
+	if(unsuitable_atmos_damage == 0 || isnull(atmos_requirements))
 		return
 
 	atmos_requirements = string_assoc_list(atmos_requirements)
@@ -364,9 +366,6 @@
 						custom_emote(EMOTE_AUDIBLE, pick(emote_hear))
 
 /mob/living/simple_animal/handle_environment(datum/gas_mixture/readonly_environment)
-	if(!readonly_environment)
-		return
-
 	if(leash)
 		var/dist = get_dist(src, leash)
 		if(dist > leash_radius)
@@ -374,6 +373,9 @@
 			return
 	. = ..()
 	SEND_SIGNAL(src, COMSIG_ANIMAL_HANDLE_ENVIRONMENT, readonly_environment)
+
+/mob/living/simple_animal/get_temp_devisor()
+	return temperature_normalization_speed
 
 /mob/living/simple_animal/gib()
 	if(icon_gib)

@@ -36,7 +36,7 @@ GLOBAL_LIST_EMPTY(swarmers)
 	light_on = FALSE
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 	hud_type = /datum/hud/swarmer
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	unsuitable_atmos_damage = 0
 	move_force = MOVE_FORCE_DEFAULT
 	pull_force = PULL_FORCE_DEFAULT

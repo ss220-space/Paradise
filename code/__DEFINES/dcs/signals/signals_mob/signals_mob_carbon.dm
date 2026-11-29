@@ -75,8 +75,6 @@
 ///From /mob/living/carbon/human/proc/set_species(): (datum/species/old_species)
 #define COMSIG_HUMAN_SPECIES_CHANGED "human_species_changed"
 	#define COMPONENT_HAS_ELEMENT (1<<0)
-/// Source: /mob/living/carbon/human/handle_environment(datum/gas_mixture/environment)
-#define COMSIG_HUMAN_EARLY_HANDLE_ENVIRONMENT "human_early_handle_environment"
 ///From mob/living/carbon/human/update_inv_back()
 #define	COMSIG_HUMAN_UPDATE_BACK "human_update_back"
 
@@ -110,3 +108,6 @@
 
 ///Called when a carbon vomits : (distance, force)
 #define COMSIG_CARBON_VOMITED "carbon_vomited"
+
+///from /mob/living/carbon/human/proc/set_coretemperature(): (oldvalue, newvalue)
+#define COMSIG_HUMAN_CORETEMP_CHANGE "human_coretemp_change"

@@ -22363,7 +22363,7 @@
 	dir = 1;
 	name = "Фильтр Кислорода (O2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/structure/window/reinforced{
 	dir = 4
@@ -24454,7 +24454,7 @@
 	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
 	name = "Фильтр Токсинов (Плазма)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -31650,7 +31650,7 @@
 	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Кислорода (O2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
@@ -43178,7 +43178,7 @@
 	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
 	name = "Фильтр Оксида Азота (NO2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/structure/window/reinforced{
 	dir = 8
@@ -79730,7 +79730,7 @@
 	dir = 4;
 	name = "Фильтр Углекислого Газа (СO2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/electrical)
@@ -101287,7 +101287,7 @@
 	dir = 1;
 	name = "Фильтр Азота (N2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/structure/window/reinforced{
 	dir = 4
@@ -103535,7 +103535,7 @@
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Азота (N2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "yellowfull"
@@ -103751,7 +103751,7 @@
 	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Углекислого Газа (СO2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/structure/window/reinforced{
 	dir = 8

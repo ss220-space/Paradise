@@ -663,9 +663,8 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/datum/tlv/selected
 	var/list/thresholds = list()
 
-	for(var/gas_id, meta_list in GLOB.meta_gas_info)
-		var/list/gas_info = meta_list
-		thresholds += list(list("name" = gas_info[META_GAS_NAME], "settings" = list()))
+	for(var/gas_id, name in GLOB.meta_gas_info[META_GAS_NAME])
+		thresholds += list(list("name" = name, "settings" = list()))
 		selected = TLV[gas_id]
 		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "min2", "selected" = selected.min2))
 		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "min1", "selected" = selected.min1))

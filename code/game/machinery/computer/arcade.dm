@@ -542,7 +542,7 @@
 						M.adjust_nutrition(-50) //lose a lot of food
 						var/turf/location = usr.loc
 						if(issimulatedturf(location))
-							location.add_vomit_floor(M, vomit_type = /obj/effect/decal/cleanable/vomit/tox)
+							location.add_vomit_floor(M, vomit_type = /obj/effect/decal/cleanable/vomit/toxic)
 				if(ORION_TRAIL_FLUX)
 					if(prob(75))
 						M.Weaken(6 SECONDS)

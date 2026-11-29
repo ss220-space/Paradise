@@ -5,7 +5,7 @@
 	form = "Бактерия"
 	agent = "Атмобактер Пилори"
 	cure_text = /datum/reagent/consumable/drink/milk::name
-	cures = list(/datum/reagent/consumable/milk)
+	cures = list(/datum/reagent/consumable/drink/milk)
 	infectable_mobtypes = list(/mob/living/carbon/human)
 	spread_flags = NON_CONTAGIOUS
 	severity = DISEASE_SEVERITY_HARMFUL
@@ -20,22 +20,22 @@
 
 	switch(stage)
 		if(2)
-			if(prob(1, seconds_per_tick))
+			if(SPT_PROB(1, seconds_per_tick))
 				affected_mob.emote("burp")
 		if(3)
-			if(prob(1, seconds_per_tick) && affected_mob.stat < UNCONSCIOUS)
+			if(SPT_PROB(1, seconds_per_tick) && affected_mob.stat < UNCONSCIOUS)
 				to_chat(affected_mob, span_warning("Твой желудок издаёт турбинные звуки..."))
-			else if(prob(1, seconds_per_tick))
+			else if(SPT_PROB(1, seconds_per_tick))
 				affected_mob.emote("burp")
 		if(4)
-			if(prob(1, seconds_per_tick) && affected_mob.stat < UNCONSCIOUS)
+			if(SPT_PROB(1, seconds_per_tick) && affected_mob.stat < UNCONSCIOUS)
 				to_chat(affected_mob, span_warning("Ты начинаешь чувствовать себя как камера сгорания..."))
-			else if(prob(1, seconds_per_tick))
+			else if(SPT_PROB(1, seconds_per_tick))
 				tritium_burp()
 		if(5)
-			if(prob(1, seconds_per_tick) && affected_mob.stat < UNCONSCIOUS)
+			if(SPT_PROB(1, seconds_per_tick) && affected_mob.stat < UNCONSCIOUS)
 				to_chat(affected_mob, span_warning("Такое чувство, будто ты вот-вот расслоишься..."))
-			else if(prob(1, seconds_per_tick))
+			else if(SPT_PROB(1, seconds_per_tick))
 				tritium_burp(hot_chance = TRUE)
 	var/change_limit = max(affected_mob.get_body_temp_heat_damage_limit() - 5 - affected_mob.get_body_temp_normal(apply_change = FALSE), 0)
 	affected_mob.add_body_temperature_change("gastritium", min(15 * stage, change_limit))

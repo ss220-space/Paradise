@@ -1110,4 +1110,3 @@
  */
 /datum/reagents/proc/generate_taste_message(mob/living/taster, minimum_percent)
 	return generate_reagents_taste_message(reagent_list, taster, minimum_percent)
-	

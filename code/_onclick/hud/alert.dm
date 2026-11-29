@@ -140,7 +140,7 @@
 	///If set, this overlay will be added to the icon.
 	var/overlay_state
 	///The file to fetch the overlay from
-	var/overlay_icon = 'icons/hud/screen_alert.dmi'
+	var/overlay_icon = 'icons/mob/screen_alert.dmi'
 
 /atom/movable/screen/alert/Initialize(mapload, datum/hud/hud_owner)
 	. = ..()
@@ -425,7 +425,7 @@
 
 //ALIENS
 
-/atom/movable/screen/alert/alien_tox
+/atom/movable/screen/alert/alien_plas
 	name = "Плазма"
 	desc = "В воздухе горючая плазма.<br>Если она воспламенится, вам не поздоровится."
 	icon_state = "alien_tox"
@@ -1004,7 +1004,7 @@
 	name = "Bronchodilated"
 	desc = "You feel like your lungs are larger than usual! You're taking deeper breaths!"
 	icon_state = "bronchodilated"
-	overlay_icon = 'icons/obj/medical/organs/organs.dmi'
+	overlay_icon = 'icons/obj/surgery.dmi'
 	overlay_state = "lungs"
 
 /atom/movable/screen/alert/bronchoconstricted

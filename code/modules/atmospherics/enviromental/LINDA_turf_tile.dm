@@ -40,7 +40,7 @@
 	GAS_OVERLAYS(moles, new_overlay_types, src)
 
 	if(atmos_overlay_types)
-		for(var/overlay in atmos_overlay_types-new_overlay_types) //doesn't remove overlays that would only be added
+		for(var/overlay in atmos_overlay_types - new_overlay_types) //doesn't remove overlays that would only be added
 			vis_contents -= overlay
 
 	if(length(new_overlay_types))
@@ -152,29 +152,29 @@
 	var/turf/parent = parent_type
 	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
 		mix.private_temperature = temperature
-	var/list/cached_moles = mix
+	var/list/cached_moles = mix.moles
 	var/list/air = list(
-		cached_moles[GAS_O2],
-		cached_moles[GAS_CO2],
-		cached_moles[GAS_N2],
-		cached_moles[GAS_PLASMA],
-		cached_moles[GAS_N2O],
-		cached_moles[GAS_AGENT_B],
-		cached_moles[GAS_HYDROGEN],
-		cached_moles[GAS_WATER_VAPOR],
-		cached_moles[GAS_TRITIUM],
-		cached_moles[GAS_BZ],
-		cached_moles[GAS_PLUOXIUM],
-		cached_moles[GAS_MIASMA],
-		cached_moles[GAS_FREON],
-		cached_moles[GAS_NITRIUM],
-		cached_moles[GAS_HEALIUM],
-		cached_moles[GAS_PROTO_NITRATE],
-		cached_moles[GAS_ZAUKER],
-		cached_moles[GAS_HALON],
-		cached_moles[GAS_HEALIUM],
-		cached_moles[GAS_ANTINOBLIUM],
-		cached_moles[GAS_HYPER_NOBLIUM],
+		cached_moles[/datum/gas/oxygen],
+		cached_moles[/datum/gas/carbon_dioxide],
+		cached_moles[/datum/gas/nitrogen],
+		cached_moles[/datum/gas/plasma],
+		cached_moles[/datum/gas/nitrous_oxide],
+		cached_moles[/datum/gas/agent_b],
+		cached_moles[/datum/gas/hydrogen],
+		cached_moles[/datum/gas/water_vapor],
+		cached_moles[/datum/gas/tritium],
+		cached_moles[/datum/gas/bz],
+		cached_moles[/datum/gas/pluoxium],
+		cached_moles[/datum/gas/miasma],
+		cached_moles[/datum/gas/freon],
+		cached_moles[/datum/gas/nitrium],
+		cached_moles[/datum/gas/healium],
+		cached_moles[/datum/gas/proto_nitrate],
+		cached_moles[/datum/gas/zauker],
+		cached_moles[/datum/gas/halon],
+		cached_moles[/datum/gas/helium],
+		cached_moles[/datum/gas/antinoblium],
+		cached_moles[/datum/gas/hypernoblium],
 		mix.private_temperature
 	)
 	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) +  air + connectivity[2]

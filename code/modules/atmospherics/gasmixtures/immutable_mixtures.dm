@@ -28,7 +28,7 @@
 /datum/gas_mixture/immutable/copy_from_ratio()
 	return FALSE //we're immutable.
 
-/datum/gas_mixture/immutable/proc/set_gas(gas_specie, amount)
+/datum/gas_mixture/immutable/set_gas(gas_specie, amount)
 	return
 
 //used by space tiles
