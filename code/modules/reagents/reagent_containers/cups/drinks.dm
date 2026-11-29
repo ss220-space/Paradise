@@ -177,14 +177,10 @@
 /obj/item/reagent_containers/cup/glass/waterbottle
 	name = "bottle of water"
 	desc = "Пластиковая ёмкость для питьевой воды. Стандартного объёма."
-	gender = FEMALE
-	icon = 'icons/obj/drinks.dmi'
 	icon_state = "smallbottle"
 	item_state = "bottle"
 	list_reagents = list(/datum/reagent/water = 50)
 	materials = list(MAT_PLASTIC = MINERAL_MATERIAL_AMOUNT)
-	volume = 50
-	amount_per_transfer_from_this = 10
 	fill_icon_thresholds = list(0, 10, 25, 50, 75, 80, 90)
 	is_glass = FALSE
 	// The 2 bottles have separate cap overlay icons because if the bottle falls over while bottle flipping the cap stays aligned on the rotated overlay

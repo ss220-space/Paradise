@@ -80,10 +80,10 @@
 	if(has_lid && isnull(lid_assembly) && istype(held_item, /obj/item/assembly_holder))
 		context[SCREENTIP_CONTEXT_LMB] = "Прикрепить заготовку"
 		return CONTEXTUAL_SCREENTIP_SET
-	if(isnull(attached_cell) && !isnull(lid_assembly) && istype(held_item, /obj/item/stock_parts/cell))
+	if(isnull(attached_cell) && !isnull(lid_assembly) && iscell(held_item))
 		context[SCREENTIP_CONTEXT_LMB] = "Прикрепить батарею"
 		return CONTEXTUAL_SCREENTIP_SET
-	if(attached_cell && !cell_wired && istype(held_item, /obj/item/stack/cable_coil))
+	if(attached_cell && !cell_wired && iscoil(held_item))
 		context[SCREENTIP_CONTEXT_LMB] = "Подключить провода"
 		return CONTEXTUAL_SCREENTIP_SET
 
@@ -253,7 +253,7 @@
 			return ITEM_INTERACT_SUCCESS
 		return ITEM_INTERACT_BLOCKING
 
-	if(lid_assembly && istype(tool, /obj/item/stock_parts/cell))
+	if(lid_assembly && iscell(tool))
 		if(attached_cell)
 			balloon_alert(user, "батарея уже прикреплена!")
 			return ITEM_INTERACT_BLOCKING
@@ -276,7 +276,7 @@
 		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
 		return ITEM_INTERACT_SUCCESS
 
-	if(attached_cell && istype(tool, /obj/item/stack/cable_coil))
+	if(attached_cell && iscoil(tool))
 		if(cell_wired)
 			balloon_alert(user, "провода уже подключены!")
 			return ITEM_INTERACT_BLOCKING
