@@ -51,7 +51,6 @@
 		/obj/machinery/nuclear_rod_fabricator,
 		/obj/machinery/nuclear_rod_fabricator/upgraded,
 		// Other objects and datums
-		/obj/item/gun/projectile/automatic/stationary_gun,
 		/obj/structure/energy_net,
 		/datum/component/material_container,
 	)
