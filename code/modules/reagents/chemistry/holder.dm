@@ -13,6 +13,13 @@
 	var/list/addiction_threshold_accumulated = new/list()
 	var/flags
 	var/locked = FALSE
+	var/max_fire_rad = 5
+	var/max_fire_int = 20
+	var/max_fire_dur = 24
+	var/min_fire_rad = 1
+	var/min_fire_int = 3
+	var/min_fire_dur = 3
+	var/trigger_volatiles = FALSE
 
 /datum/reagents/New(maximum = 100, temperature_minimum, temperature_maximum)
 	maximum_volume = maximum
@@ -418,7 +425,8 @@
 				var/min_temp = C.min_temp			//Minimum temperature required for the reaction to occur (heat to/above this)
 				var/max_temp = C.max_temp			//Maximum temperature allowed for the reaction to occur (cool to/below this)
 				for(var/B in C.required_reagents)
-					if(!has_reagent(B, C.required_reagents[B]))
+					var/datum/reagent/required_reagent = has_reagent(B, C.required_reagents[B])
+					if(!required_reagent)
 						break
 					if((B == /datum/reagent/blood) && (C.required_blood_group || C.required_blood_species))
 						if(C.required_blood_group)
@@ -428,7 +436,7 @@
 							if(!find_blood_species(C))
 								break
 					total_matching_reagents++
-					multipliers += round(get_reagent_amount(B) / C.required_reagents[B])
+					multipliers += round(required_reagent.volume / C.required_reagents[B])
 				for(var/B in C.required_catalysts)
 					if(has_reagent(B, C.required_catalysts[B]))
 						total_matching_catalysts++
@@ -456,6 +464,8 @@
 					if(!C.last_can_react_check(src))
 						continue
 					var/multiplier = min(multipliers)
+					if(multiplier < 1)
+						continue
 					var/preserved_data = null
 					for(var/B in C.required_reagents)
 						if(!preserved_data)
@@ -465,7 +475,6 @@
 					var/created_volume = C.result_amount*multiplier
 					if(C.result)
 						SSblackbox.record_feedback("tally", "chemical_reaction", C.result_amount * multiplier, C.result)
-						multiplier = max(multiplier, 1) //this shouldnt happen ...
 						add_reagent(C.result, C.result_amount*multiplier)
 						set_data(C.result, preserved_data)
 
@@ -493,10 +502,104 @@
 					C.on_reaction(src, created_volume)
 					reaction_occured = TRUE
 					break
-
 	while(reaction_occured)
+	if(trigger_volatiles)
+		var/list/combust_data = calc_combust_data()
+		if(combust_data)
+			clear_reagents()
+			combust(get_turf(my_atom), combust_data[COMBUST_DATA_RADIUS], combust_data[COMBUST_DATA_INTENSITY], combust_data[COMBUST_DATA_DURATION], combust_data[COMBUST_DATA_SUPPLEMENTED], combust_data[COMBUST_DATA_FIRECOLOR], combust_data[COMBUST_DATA_PENETRATING])
+		trigger_volatiles = FALSE
 	update_total()
 	return FALSE
+
+/datum/reagents/proc/calc_combust_data()
+	var/radius = 0
+	var/intensity = 0
+	var/duration = 0
+	var/supplemented = 0
+	var/fire_penetrating = FALSE
+	var/intensityfire = 0
+	var/durationfire = 0
+	var/rangefire = 0
+	var/max_spec_volume = 20
+	var/list/supplements = list()
+
+	for(var/datum/reagent/reagent as anything in reagent_list)
+		var/reagent_volume = reagent.volume
+		if(reagent.chemfiresupp)
+			supplements += reagent
+			supplemented += reagent.intensitymod * reagent_volume
+			intensity += reagent.intensitymod * reagent_volume
+			duration += reagent.durationmod * reagent_volume
+			radius += reagent.radiusmod * reagent_volume
+			if(reagent.fire_penetrating && reagent_volume >= CHEM_FIRE_PENETRATION_THRESHOLD)
+				fire_penetrating = TRUE
+		if(reagent.chemfirescpec && reagent_volume > max_spec_volume)
+			max_spec_volume = reagent_volume
+			intensityfire = reagent.intensityfire
+			durationfire = reagent.durationfire
+			rangefire = reagent.rangefire
+
+	radius = max(radius, rangefire)
+	intensity = max(intensity, intensityfire)
+	duration = max(duration, durationfire)
+	supplemented = max(supplemented, intensityfire)
+
+	if(intensity <= 0)
+		return null
+
+	// some upper and lower limits
+	if(radius <= min_fire_rad)
+		radius = min_fire_rad
+	else if(radius >= max_fire_rad)
+		radius = max_fire_rad
+	if(intensity <= min_fire_int)
+		intensity = min_fire_int
+	else if(intensity >= max_fire_int)
+		intensity = max_fire_int
+	if(duration <= min_fire_dur)
+		duration = min_fire_dur
+	else if(duration >= max_fire_dur)
+		duration = max_fire_dur
+
+	return list(
+		COMBUST_DATA_RADIUS = radius,
+		COMBUST_DATA_INTENSITY = intensity,
+		COMBUST_DATA_DURATION = duration,
+		COMBUST_DATA_SUPPLEMENTED = supplemented,
+		COMBUST_DATA_FIRECOLOR = mix_burn_colors(supplements),
+		COMBUST_DATA_PENETRATING = fire_penetrating,
+	)
+
+/datum/reagents/proc/combust(turf/sourceturf, radius, intensity, duration, supplemented, firecolor, fire_penetrating, flush_beaker = TRUE)
+	if(!sourceturf)
+		return
+	if(sourceturf.density || sourceturf.blocks_air)
+		return // Has recently exploded, so no explosion this time. Prevents instagib satchel charges.
+
+	var/flameshape = FLAMESHAPE_DEFAULT
+
+	// shape
+	if(supplemented > 0 && intensity > CHEM_FIRE_STAR_THRESHOLD)
+		flameshape = FLAMESHAPE_STAR
+
+	if(supplemented < 0 && intensity < CHEM_FIRE_IRREGULAR_THRESHOLD)
+		flameshape = FLAMESHAPE_IRREGULAR
+		radius += 2 //  to make up for tiles lost to irregular shape
+
+	log_and_message_admins("Chemical fire with Intensity: [intensity], Duration: [duration], Radius: [radius], Flameshape: [flameshape] in [sourceturf.loc.name] ([sourceturf.x],[sourceturf.y],[sourceturf.z]).", sourceturf.x, sourceturf.y, sourceturf.z)
+
+	var/datum/reagent/reagent = new()
+	reagent.durationfire = duration
+	reagent.intensityfire = intensity
+	reagent.rangefire = radius
+
+	reagent.burncolor = firecolor
+	reagent.color = firecolor
+
+	reagent.fire_penetrating = fire_penetrating
+
+	new /obj/flamer_fire(sourceturf, reagent, radius, null, flameshape)
 
 /datum/reagents/proc/floor_reagent(reagent)
 	for(var/A in reagent_list)
@@ -980,3 +1083,56 @@
 		return
 	for(var/mob/viewer in viewers(5, location))
 		to_chat(viewer, notification)
+
+/proc/mix_one_color(list/weight, list/color)
+	if(!weight || !color || length(weight) != length(color))
+		return 0
+
+	var/contents = length(weight)
+	var/i
+
+	//normalize weights
+	var/listsum = 0
+	for(i in 1 to contents)
+		listsum += weight[i]
+	for(i in 1 to contents)
+		weight[i] /= listsum
+
+	//mix them
+	var/mixedcolor = 0
+	for(i in 1 to contents)
+		mixedcolor += weight[i]*color[i]
+	mixedcolor = floor(mixedcolor)
+
+	mixedcolor = min(max(mixedcolor, 0), 255)
+
+	return mixedcolor
+
+/proc/mix_burn_colors(list/reagent_list)
+	var/contents = length(reagent_list)
+	var/list/weight = new /list(contents)
+	var/list/redcolor = new /list(contents)
+	var/list/greencolor = new /list(contents)
+	var/list/bluecolor = new /list(contents)
+
+	for(var/i in 1 to contents)
+		//fill the list of weights
+		var/datum/reagent/re = reagent_list[i]
+		weight[i] = max(re.volume, 1) * re.burncolormod
+		//fill the lists of colors
+		var/hue = re.burncolor
+		if(length(hue) != 7)
+			return 0
+		var/list/color_list = rgb2num(hue)
+		redcolor[i] = color_list[1]
+		greencolor[i] = color_list[2]
+		bluecolor[i] = color_list[3]
+
+	//mix all the colors
+	var/red = mix_one_color(weight,redcolor)
+	var/green = mix_one_color(weight,greencolor)
+	var/blue = mix_one_color(weight,bluecolor)
+
+	//assemble all the pieces
+	var/finalcolor = rgb(red, green, blue)
+	return finalcolor

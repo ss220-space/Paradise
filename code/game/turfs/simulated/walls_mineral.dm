@@ -286,9 +286,9 @@
 
 //sub-type to be used for interior shuttle walls
 //won't get an underlay of the destination turf on shuttle move
-/turf/simulated/wall/mineral/titanium/interior/copyTurf(turf/T)
+/turf/simulated/wall/mineral/titanium/interior/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
-		T.ChangeTurf(type)
+		T.ChangeTurf(type, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays = underlays
 	if(T.icon_state != icon_state)
@@ -302,7 +302,7 @@
 	T.transform = transform
 	return T
 
-/turf/simulated/wall/mineral/titanium/copyTurf(turf/T)
+/turf/simulated/wall/mineral/titanium/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
 
@@ -412,9 +412,9 @@
 	return
 
 //have to copypaste this code
-/turf/simulated/wall/mineral/plastitanium/interior/copyTurf(turf/T)
+/turf/simulated/wall/mineral/plastitanium/interior/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
-		T.ChangeTurf(type)
+		T.ChangeTurf(type, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays = underlays
 	if(T.icon_state != icon_state)
@@ -428,6 +428,6 @@
 	T.transform = transform
 	return T
 
-/turf/simulated/wall/mineral/plastitanium/copyTurf(turf/T)
+/turf/simulated/wall/mineral/plastitanium/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform

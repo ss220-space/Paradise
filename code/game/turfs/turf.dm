@@ -495,7 +495,8 @@
 /turf/proc/AfterChange(flags, oldType = null)
 	levelupdate()
 	initialize_milla()
-	recalculate_atmos_connectivity()
+	if(!(flags & CHANGETURF_SKIP_ATMOS_CONNECTIVITY))
+		recalculate_atmos_connectivity()
 
 	//update firedoor adjacency
 	var/list/turfs_to_check = get_adjacent_open_turfs(src) | src
@@ -625,6 +626,15 @@
 				on_top.singularity_act()
 	ChangeTurf(baseturf)
 	return 2
+
+/turf/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/stack/pipe_cleaner_coil))
+		add_fingerprint(user) // thats clowns rights
+		var/obj/item/stack/pipe_cleaner_coil/pipe_c = tool
+		pipe_c.place_turf(src, user)
+		return ITEM_INTERACT_SUCCESS
+
+	return ..()
 
 /turf/attackby(obj/item/used, mob/user, params)
 	. = ..()
@@ -1190,3 +1200,7 @@
 	for(var/atom/movable/to_clean as anything in src)
 		if(all_contents || HAS_TRAIT(to_clean, TRAIT_MOPABLE))
 			. |= to_clean.wash_tg(clean_types)
+
+/turf/proc/on_atom_inited(datum/source, atom/movable/movable)
+	SIGNAL_HANDLER
+	return
