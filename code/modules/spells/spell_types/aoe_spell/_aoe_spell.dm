@@ -21,9 +21,19 @@
 	. = ..()
 	targeting = new targeting_type(owner, src)
 
+/datum/action/cooldown/spell/aoe/Destroy()
+	QDEL_NULL(targeting)
+	return ..()
+
 /datum/action/cooldown/spell/aoe/Grant(mob/grant_to)
 	. = ..()
 	targeting.owner = grant_to
+
+/datum/action/cooldown/spell/aoe/Remove(mob/living/remove_from)
+	. = ..()
+	// A spell made without a target outlives its mob, so it must not keep the mob.
+	if(targeting)
+		targeting.owner = null
 
 // At this point, cast_on == owner. Either works.
 // Don't extend this for your spell! Look at cast_on_thing_in_aoe.
