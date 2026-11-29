@@ -698,6 +698,39 @@
 		INSTRUMENTAL = "медалью HRD-MDE \"Ничего Не Произошло\"",
 		PREPOSITIONAL = "медали HRD-MDE \"Ничего Не Произошло\""
 	)
+
+// Chocolate medal - wearable accessory (transformed from the candy version)
+/obj/item/clothing/accessory/medal/choco_medal
+	name = "Chocolate medal"
+	desc = "Шоколадная медаль. Почти как настоящая! Её можно надеть на комбинезон."
+	icon = 'icons/obj/food/candy.dmi'
+	icon_state = "choco_medal"
+	item_state = "choco_medal"
+	gender = FEMALE
+
+/obj/item/clothing/accessory/medal/choco_medal/get_ru_names()
+	return alist(
+		NOMINATIVE = "шоколадная медаль",
+		GENITIVE = "шоколадной медали",
+		DATIVE = "шоколадной медали",
+		ACCUSATIVE = "шоколадную медаль",
+		INSTRUMENTAL = "шоколадной медалью",
+		PREPOSITIONAL = "шоколадной медали",
+	)
+
+/obj/item/clothing/accessory/medal/choco_medal/on_removed(mob/detacher)
+	. = ..()
+	if(!.)
+		return
+
+	var/obj/item/reagent_containers/food/snacks/candy/choco_medal/C = new(get_turf(.))
+	C.unwrapped = TRUE
+	C.icon_state = "choco_medal"
+	C.item_state = "choco_medal"
+	if(detacher)
+		detacher.put_in_hands(C)
+	qdel(src)
+
 /*
 	Holobadges are worn on the belt or neck, and can be used to show that the holder is an authorized
 	Security agent - the user details can be imprinted on the badge with a Security-access ID card,
