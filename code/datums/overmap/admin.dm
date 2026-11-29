@@ -1,5 +1,5 @@
 /datum/overmap_admin_panel
-	var/obj/overmap/selected
+	var/selected_uid
 	var/picking = FALSE
 	var/pick_for_dump = FALSE
 	var/filter_name = ""
@@ -22,7 +22,6 @@
 	open_helms = list()
 
 /datum/overmap_admin_panel/Destroy()
-	selected = null
 	for(var/obj/machinery/computer/helm/admin/helm as anything in open_helms)
 		UnregisterSignal(helm, COMSIG_QDELETING)
 	QDEL_LIST(open_helms)
@@ -51,7 +50,7 @@
 	data["filter_docked"] = filter_docked
 	if(picking)
 		data["candidates"] = collect_candidates()
-	data["selected"] = serialize_token(selected)
+	data["selected"] = serialize_token(resolve_selected())
 	data["dump_list"] = serialize_dump_list()
 	data["consoles"] = serialize_sensor_consoles()
 	data["uploaded_dmm"] = uploaded_template?.name
@@ -279,7 +278,9 @@
 
 /datum/overmap_admin_panel/proc/resolve_selected(uid)
 	if(!uid)
-		return selected
+		uid = selected_uid
+	if(!uid)
+		return null
 	var/obj/overmap/token = locateUID(uid)
 	if(istype(token) && !QDELETED(token))
 		return token
@@ -320,7 +321,7 @@
 			if(pick_for_dump)
 				dump_uids |= token.UID()
 			else
-				selected = token
+				selected_uid = token.UID()
 				picking = FALSE
 			return TRUE
 		if("dump_remove")
@@ -360,8 +361,8 @@
 				to_chat(user, span_warning("Станцию удалять нельзя."), confidential = TRUE)
 				return TRUE
 			log_admin("[key_name(user)] deleted overmap token [token] ([token.type]).")
-			if(selected == token)
-				selected = null
+			if(selected_uid == token.UID())
+				selected_uid = null
 			qdel(token)
 			return TRUE
 		if("helm")
@@ -700,7 +701,7 @@
 				gate.destination_sector = dest
 				gate.destination_x = text2num(params["dest_x"])
 				gate.destination_y = text2num(params["dest_y"])
-			selected = token
+			selected_uid = token.UID()
 			report_spawn(user, token, "overmap [kind] \"[token.get_overmap_display_name()]\"")
 		if("ruin", "shuttle")
 			if(truthy(params["virtual"]))
@@ -712,12 +713,13 @@
 					return
 				sector.add_object(structure, spot)
 				apply_spawn_look(structure, params)
-				selected = structure
+				selected_uid = structure.UID()
 				report_spawn(user, structure, "virtual overmap [kind] \"[structure.get_overmap_display_name()]\" (template: [virtual_template?.name || "empty"])")
 				return
 			if(kind == "shuttle")
 				var/datum/map_template/shuttle_template = resolve_template(params["template_id"], params["template_kind"])
-				selected = spawn_shuttle_in_hyperspace(shuttle_template, sector, spot, user)
+				var/obj/overmap/entity/selected = spawn_shuttle_in_hyperspace(shuttle_template, sector, spot, user)
+				selected_uid = selected?.UID()
 				if(selected)
 					apply_spawn_look(selected, params)
 					report_spawn(user, selected, "shuttle \"[selected.get_overmap_display_name()]\" (template: [shuttle_template.name])")
@@ -749,7 +751,7 @@
 					to_chat(user, span_warning("Не удалось загрузить dmm."), confidential = TRUE)
 					return
 			var/obj/overmap/entity/feature/ruin/ruin_token = site.tokens[1]
-			selected = ruin_token
+			selected_uid = ruin_token.UID()
 			apply_spawn_look(ruin_token, params)
 			report_spawn(user, ruin_token, "overmap [kind] \"[ruin_token.get_overmap_display_name()]\" (template: [template?.name || "empty"])")
 		else

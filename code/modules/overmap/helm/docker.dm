@@ -6,14 +6,14 @@
 	use_power = NO_POWER_USE
 	access_station = FALSE
 	shuttlePortName = "Произвольная точка"
-	var/obj/overmap/entity/bound_host
+	var/datum/weakref/bound_host_ref
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/overmap/Initialize(mapload)
 	. = ..()
 	stat &= ~NOPOWER
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/overmap/proc/bind_landing_host(obj/overmap/entity/host)
-	bound_host = host
+	bound_host_ref = WEAKREF(host)
 	var/datum/component/overmap_dock_host/pads = host?.dock_host
 	access_station = pads?.z_kind == OVERMAP_DOCK_Z_STATION
 	access_mining = pads?.z_kind == OVERMAP_DOCK_Z_MINING
@@ -24,12 +24,13 @@
 	QDEL_NULL(eyeobj)
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/overmap/proc/ruin_region()
-	var/obj/overmap/entity/feature/ruin/ruin = bound_host
+	var/obj/overmap/entity/feature/ruin/ruin = bound_host_ref?.resolve()
 	if(!istype(ruin))
 		return null
 	return ruin.landing_region
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/overmap/proc/landing_z_allowed(z_level)
+	var/obj/overmap/entity/bound_host = bound_host_ref?.resolve()
 	if(!bound_host)
 		return FALSE
 	if(bound_host.dock_host)
@@ -73,7 +74,7 @@
 				var/turf/candidate = locate(rand(12, world.maxx - 12), rand(12, world.maxy - 12), num_level)
 				if(!candidate)
 					continue
-				if(bound_host.dock_host?.planet_landing)
+				if(!space_turfs_only)
 					if(!overmap_lavaland_landing_blocked(candidate))
 						start = candidate
 						break
@@ -107,7 +108,7 @@
 		return
 	if(!landing_z_allowed(T.z))
 		return SHUTTLE_DOCKER_BLOCKED
-	if(bound_host.dock_host?.planet_landing && overmap_lavaland_landing_blocked(T))
+	if(!space_turfs_only && overmap_lavaland_landing_blocked(T))
 		return SHUTTLE_DOCKER_BLOCKED
 	for(var/obj/docking_port/port as anything in overlappers)
 		if(!istype(port, /obj/docking_port/stationary))
@@ -156,9 +157,12 @@
 		eyeobj.setLoc(get_turf(eyeobj))
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/overmap/placeLandingSpot()
+	var/obj/overmap/entity/bound_host = bound_host_ref?.resolve()
+	if(!bound_host)
+		return
 	. = ..()
 	var/obj/machinery/computer/helm/helm = loc
-	if(!istype(helm) || !my_port || QDELETED(helm.vessel) || !bound_host)
+	if(!istype(helm) || !my_port || QDELETED(helm.vessel) || QDELETED(bound_host))
 		return
 	my_port.overmap_dock_mode = OVERMAP_DOCK_MANUAL
 	my_port.overmap_dock_label = "Произвольная точка"

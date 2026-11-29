@@ -115,8 +115,8 @@
 		controller.pending_spawns = 0
 		throw error
 	controller.pending_spawns = 0
-	selected = created[length(created)]
-	var/obj/overmap/entity/virtual_structure/ai/last_ship = selected
+	var/obj/overmap/entity/virtual_structure/ai/last_ship = created[length(created)]
+	selected_uid = last_ship.UID()
 	group = last_ship.ship_ai.group
 	var/fleet_key = controller.diplomacy_key(last_ship.ship_ai)
 	controller.fleet_enemies[fleet_key] = enemies

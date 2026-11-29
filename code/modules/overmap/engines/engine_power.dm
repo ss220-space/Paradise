@@ -1,14 +1,15 @@
 /obj/machinery/ship_engine/proc/get_power_apc() as /obj/machinery/power/apc
-	if(!QDELETED(power_apc) && (power_apc.area == get_area(src) || vessel?.shuttle?.shuttle_areas[power_apc.area]) && (!vessel?.shuttle || vessel.shuttle.overmap_is_hull_turf(get_turf(power_apc))))
+	var/obj/machinery/power/apc/power_apc = power_apc_ref?.resolve()
+	if(power_apc && (power_apc.area == get_area(src) || vessel?.shuttle?.shuttle_areas[power_apc.area]) && (!vessel?.shuttle || vessel.shuttle.overmap_is_hull_turf(get_turf(power_apc))))
 		return power_apc
-	power_apc = null
+	power_apc_ref = null
 	var/list/areas = list(get_area(src))
 	for(var/area/place as anything in vessel?.shuttle?.shuttle_areas)
 		areas |= place
 	for(var/area/place as anything in areas)
 		for(var/obj/machinery/power/apc/candidate as anything in place?.apc)
 			if(!QDELETED(candidate) && (!vessel?.shuttle || vessel.shuttle.overmap_is_hull_turf(get_turf(candidate))))
-				power_apc = candidate
+				power_apc_ref = WEAKREF(candidate)
 				return candidate
 
 /obj/machinery/ship_engine/proc/requires_apc_power()

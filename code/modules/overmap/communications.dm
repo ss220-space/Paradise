@@ -55,6 +55,7 @@
 		for(var/obj/machinery/tcomms/node as anything in list(src) + linked_relays)
 			var/list/point = SSovermap.spatial_position(node)
 			if(point)
+				point.Cut(4)
 				coverage_nodes += list(list(node, point))
 	for(var/list/entry as anything in coverage_nodes)
 		var/obj/machinery/tcomms/node = entry[1]

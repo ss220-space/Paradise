@@ -23,8 +23,15 @@
 	overmap_clear_tile_for_feature(spot)
 	var/obj/overmap/placed = new token_type(spot)
 	parent.add_object(placed, spot)
+	if(token)
+		UnregisterSignal(token, COMSIG_QDELETING)
 	token = placed
+	RegisterSignal(placed, COMSIG_QDELETING, PROC_REF(on_token_deleted))
 	return TRUE
+
+/datum/overmap_feature/proc/on_token_deleted()
+	SIGNAL_HANDLER
+	token = null
 
 /datum/overmap_feature/ruin
 	id = "ruin"
@@ -64,7 +71,6 @@
 		var/datum/overmap_space_region/cell = SSovermap.claim_space_region(region_size, src, quadrant)
 		if(!cell)
 			continue
-		cells += cell
 		var/turf/spot
 		if(!placed)
 			spot = parent.get_nearest_open_turf(coord_x, coord_y)
@@ -72,7 +78,9 @@
 		else
 			spot = parent.get_random_open_turf()
 		if(!spot)
+			qdel(cell)
 			continue
+		cells += cell
 		overmap_clear_tile_for_feature(spot)
 		var/obj/overmap/entity/feature/ruin/ruin_token = new(spot)
 		ruin_token.configure(src, cell)
@@ -107,6 +115,8 @@
 	build_space()
 
 /datum/overmap_space_region/Destroy()
+	for(var/turf/space/overmap_region/tile in space_reservation?.reserved_turfs)
+		tile.region = null
 	token = null
 	site = null
 	space_area?.region = null

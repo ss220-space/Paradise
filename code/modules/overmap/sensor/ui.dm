@@ -160,7 +160,7 @@
 				return TRUE
 			view_mode = new_mode
 			scanning = FALSE
-			scanning_target = null
+			set_scan_target(null)
 			scan_finished = FALSE
 			scan_info = null
 			update_scan_info(TRUE)
@@ -176,7 +176,7 @@
 				vessel.set_short_sensors(!vessel.short_sensors_on)
 				if(!vessel.short_sensors_on)
 					scanning = FALSE
-					scanning_target = null
+					set_scan_target(null)
 					scan_finished = FALSE
 			update_scan_info()
 			. = TRUE
@@ -218,7 +218,7 @@
 			. = TRUE
 		if("close_scan")
 			scanning = FALSE
-			scanning_target = null
+			set_scan_target(null)
 			scan_error = null
 			scan_info = null
 			scan_finished = FALSE

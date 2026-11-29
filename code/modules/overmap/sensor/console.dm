@@ -51,6 +51,7 @@
 		link_vessel()
 
 /obj/machinery/computer/sensors/Destroy()
+	set_scan_target(null)
 	GLOB.sensor_computers -= src
 	if(vessel)
 		UnregisterSignal(vessel, list(COMSIG_OVERMAP_MOVED, COMSIG_OVERMAP_DISPLAY_CHANGED))

@@ -171,9 +171,15 @@
 	return ..()
 
 /obj/machinery/transponder/virtual/proc/bind_target(obj/overmap/entity/target)
-	if(!target)
+	if(QDELETED(target))
 		return
-	vessel = target
+	if(vessel != target)
+		if(vessel)
+			UnregisterSignal(vessel, COMSIG_QDELETING)
+			if(src in vessel.transponders)
+				vessel.unregister_transponder(src)
+		vessel = target
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_target_deleted))
 	var/obj/machinery/transponder/real = target.transponder
 	if(real && real != src)
 		broadcast_name = real.broadcast_name
@@ -189,6 +195,10 @@
 			iff_channels += new /datum/overmap_iff_channel(channel.id, channel.label, channel.permanent, channel.receive, channel.transmit)
 		return
 	adopt_vessel_identity()
+
+/obj/machinery/transponder/virtual/proc/on_target_deleted()
+	SIGNAL_HANDLER
+	vessel = null
 
 /obj/machinery/transponder/virtual/push_to_vessel()
 	if(!vessel)

@@ -52,6 +52,22 @@
 		"has_hull" = size_x && size_y,
 	)
 
+/obj/machinery/computer/sensors/proc/set_scan_target(obj/overmap/target)
+	if(scanning_target == target)
+		return
+	if(scanning_target)
+		UnregisterSignal(scanning_target, COMSIG_QDELETING)
+	scanning_target = target
+	if(target)
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_scan_target_deleted))
+
+/obj/machinery/computer/sensors/proc/on_scan_target_deleted()
+	SIGNAL_HANDLER
+	set_scan_target(null)
+	scan_info = null
+	scan_finished = FALSE
+	show_scan_view()
+
 /obj/machinery/computer/sensors/proc/show_scan_view()
 	if(QDELETED(scanning_target))
 		scan_error = "Цель сканирования потеряна."
@@ -72,7 +88,7 @@
 	if(view_mode != OVERMAP_SENSOR_KIND_SHORT || !can_run() || !vessel.short_sensors_on || QDELETED(target) || target == vessel || !vessel.can_short_scan(target))
 		return FALSE
 	scanning = TRUE
-	scanning_target = target
+	set_scan_target(target)
 	selected_uid = target.UID()
 	scan_error = null
 	scan_info = null

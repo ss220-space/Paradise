@@ -62,6 +62,22 @@
 	AddComponent(/datum/component/overmap_sensors)
 	AddComponent(/datum/component/overmap_dock_host, OVERMAP_DOCK_Z_RUIN)
 
+/obj/overmap/entity/feature/ruin/Destroy()
+	var/datum/overmap_feature/ruin/ruin_site = site
+	var/datum/overmap_space_region/region = landing_region
+	site = null
+	landing_region = null
+	. = ..()
+	if(QDELETED(ruin_site))
+		return
+	ruin_site.tokens -= src
+	ruin_site.cells -= region
+	if(ruin_site.token == src)
+		ruin_site.token = length(ruin_site.tokens) ? ruin_site.tokens[1] : null
+	qdel(region)
+	if(!length(ruin_site.tokens))
+		qdel(ruin_site)
+
 /obj/overmap/entity/feature/ruin/proc/configure(datum/overmap_feature/ruin/new_site, datum/overmap_space_region/cell)
 	site = new_site
 	landing_region = cell

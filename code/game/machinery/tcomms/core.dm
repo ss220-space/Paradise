@@ -31,7 +31,7 @@
 	/// What tab of the UI were currently on
 	var/ui_tab = UI_TAB_CONFIG
 	var/coverage_tick = -1
-	var/list/coverage_nodes = list()
+	var/list/coverage_nodes
 
 /obj/machinery/tcomms/core/get_ru_names()
 	return alist(
@@ -77,6 +77,7 @@
  * Ensures that the machine is taken out of the global list when destroyed, and also unlinks all connected relays
  */
 /obj/machinery/tcomms/core/Destroy()
+	coverage_nodes = null
 	for(var/obj/machinery/tcomms/relay/R in linked_relays)
 		R.Reset()
 	QDEL_NULL(nttc) // Delete the NTTC datum
@@ -147,6 +148,7 @@
  */
 /obj/machinery/tcomms/core/proc/refresh_zlevels()
 	coverage_tick = -1
+	coverage_nodes = null
 	if(QDELING(src))
 		return
 	// Refresh the list

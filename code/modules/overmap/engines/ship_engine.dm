@@ -27,7 +27,7 @@
 	var/requires_apc = FALSE
 	var/side_thrust_fraction = 0.08
 	var/wall_mounted = FALSE
-	var/obj/machinery/power/apc/power_apc
+	var/datum/weakref/power_apc_ref
 	var/active_pushes = NONE
 	var/engine_board
 
