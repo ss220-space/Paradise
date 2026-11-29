@@ -495,7 +495,8 @@
 /turf/proc/AfterChange(flags, oldType = null)
 	levelupdate()
 	initialize_milla()
-	recalculate_atmos_connectivity()
+	if(!(flags & CHANGETURF_SKIP_ATMOS_CONNECTIVITY))
+		recalculate_atmos_connectivity()
 
 	//update firedoor adjacency
 	var/list/turfs_to_check = get_adjacent_open_turfs(src) | src

@@ -36,3 +36,25 @@
 	event.kill()
 
 	TEST_ASSERT_EQUAL(length(event.vents), 0, "The vent clog event kept its vents after kill()")
+
+/// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
+/datum/unit_test/room_test/stationary_machinegun_clears_refs
+
+/datum/unit_test/room_test/stationary_machinegun_clears_refs/Run()
+	var/obj/structure/stationary_machinegun/planted = allocate(/obj/structure/stationary_machinegun)
+	TEST_ASSERT_NOTNULL(planted.internal_gun, "The machinegun has no internal gun")
+	// A buckled gunner is unbuckled during the delete, which still needs the gun.
+	TEST_ASSERT(planted.buckle_mob(allocate(/mob/living/carbon/human), force = TRUE), "The machinegun did not buckle the gunner")
+	qdel(planted)
+	TEST_ASSERT_NULL(planted.internal_gun, "The deleted machinegun kept its internal gun")
+	TEST_ASSERT_NULL(planted.item, "The deleted machinegun kept its item")
+
+	// Folded: the structure sits inside its item, as after dragging it onto a user.
+	var/obj/structure/stationary_machinegun/folded = allocate(/obj/structure/stationary_machinegun)
+	var/obj/item/stationary_machinegun/item = folded.item
+	item.forceMove(run_loc_floor_bottom_left)
+	folded.forceMove(item)
+	TEST_ASSERT_EQUAL(item.origin, folded, "The folded item does not point to its structure")
+	qdel(item)
+	TEST_ASSERT(QDELETED(folded), "Deleting the folded item did not delete the structure inside it")
+	TEST_ASSERT_NULL(item.origin, "The deleted folded item kept its structure in origin")
