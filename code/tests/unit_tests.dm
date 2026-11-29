@@ -53,6 +53,7 @@
 #include "test_topic_log_masks_key.dm"
 #include "test_touch_records.dm"
 #include "test_turret_last_target.dm"
+#include "test_uid_pin.dm"
 #include "test_washing.dm"
 #endif
 
