@@ -40,8 +40,12 @@
 	internal_gun = new internal_gun(src)
 
 /obj/structure/stationary_machinegun/Destroy()
-	QDEL_NULL(item)
-	return ..()
+	// A folded machinegun is deleted through its item, which is then already being deleted.
+	if(!QDELETED(item))
+		qdel(item)
+	item = null
+	. = ..()
+	QDEL_NULL(internal_gun)
 
 /obj/structure/stationary_machinegun/setDir(newdir)
 	internal_gun.locked_dir = newdir
@@ -131,6 +135,10 @@
 		INSTRUMENTAL = "станковым пулеметом",
 		PREPOSITIONAL = "станковом пулемете",
 	)
+
+/obj/item/stationary_machinegun/Destroy()
+	. = ..()
+	origin = null
 
 /obj/item/stationary_machinegun/attack_self(mob/user)
 	plant(user)
