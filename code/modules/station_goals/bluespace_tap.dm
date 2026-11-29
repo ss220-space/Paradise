@@ -57,6 +57,7 @@
 
 /obj/machinery/power/bluespace_tap
 	name = "Bluespace harvester"
+	desc = "Экспериментальная установка, которая извлекает предметы из других измерений."
 	icon = 'icons/obj/machines/bluespace_tap.dmi'
 	icon_state = "bluespace_tap"
 	base_icon_state = "bluespace_tap"
@@ -76,6 +77,7 @@
 	var/stabilizer_priority = TRUE
 	var/auto_shutdown = TRUE
 	var/dirty = FALSE
+	var/radiation_timer
 	var/points = 0
 	var/total_points = 0
 	var/next_motherlode = HARVESTER_MOTHERLODE_POINTS
@@ -134,6 +136,11 @@
 
 /obj/machinery/power/bluespace_tap/should_have_node()
 	return TRUE
+
+/obj/machinery/power/bluespace_tap/examine(mob/user)
+	. = ..()
+	if(dirty)
+		. += span_warning("Сборщик забит грязью. Вымойте его, чтобы возобновить добычу.")
 
 /obj/machinery/power/bluespace_tap/Destroy()
 	for(var/obj/structure/spawner/nether/bluespace_tap/portal as anything in active_nether_portals)
@@ -198,7 +205,10 @@
 	var/needed = max(0, desired_mining_power - clamp(30 MEGA - desired_mining_power, 0, 15 MEGA))
 	stabilizer_power = 0
 	if(stabilizers && !emagged)
-		var/budget = stabilizer_priority ? available / 2 : max(0, available - desired_mining_power)
+		var/budget = max(0, available - desired_mining_power)
+		if(stabilizer_priority)
+			var/stable_mining = FLOOR(max(available / 2, (available + 30 MEGA) / 3), 1 MEGA)
+			budget = max(0, available - stable_mining)
 		stabilizer_power = min(needed, budget)
 	mining_power = min(desired_mining_power, available - stabilizer_power)
 	add_load(mining_power + stabilizer_power)
@@ -232,7 +242,8 @@
 		portals_pending = rand(1, 3) + round(max(0, mining_power - 15 MEGA) / (30 MEGA))
 		open_nether_portal()
 
-	if(prob(mining_power / (10 MEGA) + emagged * 5))
+	var/megawatts = mining_power / (1 MEGA)
+	if(prob(5 * megawatts / (megawatts + 250) + emagged * 5))
 		var/static/list/events = subtypesof(/datum/bluespace_tap_event)
 		run_event(pick(events))
 
@@ -268,7 +279,6 @@
 			if(length(remote_spawns))
 				spawn_reward(product, pick(remote_spawns))
 
-/// The nuclear disk returns to blob landmarks in this build.
 /obj/machinery/power/bluespace_tap/proc/get_reward_turfs(remote = FALSE)
 	var/list/result = list()
 	if(!remote)
@@ -276,15 +286,9 @@
 			if(!tile.is_blocked_turf(exclude_mobs = TRUE))
 				result += tile
 		return result
-	for(var/turf/landmark in GLOB.blobstart)
-		if(!is_station_level(landmark.z))
-			continue
-		if(!landmark.is_blocked_turf(exclude_mobs = TRUE))
-			result |= landmark
-			continue
-		for(var/turf/neighbor in landmark.AdjacentTurfs(open_only = TRUE))
-			if(!neighbor.is_blocked_turf(exclude_mobs = TRUE))
-				result |= neighbor
+	for(var/turf/tile in GLOB.maintenance_loot_spawns)
+		if(!tile.is_blocked_turf(exclude_mobs = TRUE))
+			result += tile
 	return result
 
 /obj/machinery/power/bluespace_tap/proc/spawn_reward(datum/data/bluespace_tap_product/product, turf/location)

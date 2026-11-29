@@ -167,6 +167,8 @@
 	)
 
 /obj/effect/spawner/lootdrop/maintenance/spawn_loot()
+	if(isturf(loc) && is_station_level(z))
+		GLOB.maintenance_loot_spawns |= loc
 	if(HAS_TRAIT(SSstation, STATION_TRAIT_EMPTY_MAINT))
 		return
 	if(HAS_TRAIT(SSstation, STATION_TRAIT_FILLED_MAINT))

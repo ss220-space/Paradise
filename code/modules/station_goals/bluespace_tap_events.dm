@@ -12,7 +12,7 @@
 
 /datum/bluespace_tap_event/gas/trigger(obj/machinery/power/bluespace_tap/tap)
 	var/datum/gas_mixture/air = new()
-	var/gas_class = rand(1, 6)
+	var/gas_class = rand(1, 7)
 	switch(gas_class)
 		if(1)
 			air.set_nitrogen(250)
@@ -26,6 +26,8 @@
 			air.set_toxins(250)
 		if(6)
 			air.set_agent_b(250)
+		if(7)
+			air.set_hydrogen(250)
 	air.set_temperature(T20C)
 	var/turf/location = get_turf(tap)
 	location.blind_release_air(air)
@@ -39,9 +41,23 @@
 	playsound(tap, 'sound/effects/smoke.ogg', 50, TRUE)
 	return "Сборщик загрязнён. Для возобновления добычи требуется очистка."
 
+#define HARVESTER_RADIATION_ELEMENT /datum/element/radioactive, 7, RAD_EXTREME_INSULATION, 100, 0
+
 /datum/bluespace_tap_event/radiation/trigger(obj/machinery/power/bluespace_tap/tap)
-	radiation_pulse(tap, max_range = 7, threshold = RAD_EXTREME_INSULATION, chance = 100)
-	return "Зафиксирован всплеск радиации класса R-1."
+	if(tap.radiation_timer)
+		deltimer(tap.radiation_timer)
+	else
+		tap.AddElement(HARVESTER_RADIATION_ELEMENT)
+	tap.radiation_timer = addtimer(CALLBACK(tap, TYPE_PROC_REF(/obj/machinery/power/bluespace_tap, stop_radiation)), 2 MINUTES, TIMER_STOPPABLE)
+	tap.add_filter("harvester_rad_glow", 2, list("type" = "outline", "color" = "#39ff1480", "size" = 2))
+	addtimer(CALLBACK(tap, TYPE_PROC_REF(/datum, remove_filter), "harvester_rad_glow"), 3 MINUTES, TIMER_UNIQUE | TIMER_OVERRIDE)
+	return "Зафиксирован всплеск радиации класса R-1. Сборщик будет излучать радиацию около двух минут."
+
+/obj/machinery/power/bluespace_tap/proc/stop_radiation()
+	RemoveElement(HARVESTER_RADIATION_ELEMENT)
+	radiation_timer = null
+
+#undef HARVESTER_RADIATION_ELEMENT
 
 /datum/bluespace_tap_event/electric_arc/trigger(obj/machinery/power/bluespace_tap/tap)
 	var/list/targets = list()
