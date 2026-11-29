@@ -802,9 +802,14 @@
 	bubble.add_drifter(arrived)
 	bubble.try_board(arrived)
 
-/datum/controller/subsystem/overmap/proc/find_bubble(datum/overmap_sector/sector, world_x, world_y)
+/datum/controller/subsystem/overmap/proc/find_bubble(datum/overmap_sector/sector, world_x, world_y, restore_stored = TRUE)
 	for(var/datum/overmap_bubble/bubble as anything in bubbles)
 		if(bubble.sector == sector && bubble.covers(bubble.to_bubble(world_x, world_y), -OVERMAP_BUBBLE_MARGIN))
+			return bubble
+	if(!restore_stored)
+		return null
+	for(var/datum/overmap_bubble/bubble as anything in stored_bubbles)
+		if(bubble.sector == sector && bubble.covers(bubble.to_bubble(world_x, world_y), -OVERMAP_BUBBLE_MARGIN) && bubble.restore_space())
 			return bubble
 
 /datum/controller/subsystem/overmap/proc/create_bubble(datum/overmap_sector/sector, world_x, world_y, speed_x, speed_y)
@@ -874,5 +879,14 @@
 	if(spare_bubble_space && !length(flying_vessels))
 		QDEL_NULL(spare_bubble_space)
 	for(var/datum/overmap_bubble/bubble as anything in bubbles)
-		if(!bubble.static_level && !length(bubble.ships) && !length(bubble.drifters) && world.time > bubble.last_occupied + OVERMAP_BUBBLE_TIMEOUT)
+		if(bubble.storage)
+			bubble.unpack_storage()
+		if(!bubble.static_level && world.time > bubble.last_occupied + OVERMAP_BUBBLE_TIMEOUT)
+			bubble.last_occupied = world.time
+			if(!bubble.has_nearby_ship())
+				bubble.store_space()
+	for(var/datum/overmap_bubble/bubble as anything in stored_bubbles)
+		if(!length(bubble.storage.contents))
 			qdel(bubble)
+		else if(bubble.has_nearby_ship())
+			bubble.restore_space()

@@ -48,6 +48,7 @@ SUBSYSTEM_DEF(overmap)
 	var/list/viewports_by_frame = list()
 	var/list/visual_eyes = list()
 	var/list/datum/overmap_bubble/bubbles = list()
+	var/list/datum/overmap_bubble/stored_bubbles = list()
 	var/list/obj/overmap/entity/flying_vessels = list()
 	var/list/obj/overmap/entity/flight_reservations = list()
 	var/datum/turf_reservation/spare_bubble_space
@@ -159,6 +160,7 @@ SUBSYSTEM_DEF(overmap)
 		"vessels" = length(vessels),
 		"projectiles" = length(sector_projectiles),
 		"bubbles" = length(bubbles),
+		"stored_bubbles" = length(stored_bubbles),
 		"scatter_chunks" = scatter_chunks,
 		"registered_uids" = RUSTLIB_CALL(get_uuid_counter_value),
 		"fog_views" = fog_views,

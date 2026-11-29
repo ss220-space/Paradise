@@ -21,6 +21,8 @@
 	var/solid_chunks_tick = -1
 	var/solid_chunks_revision = -1
 	var/list/atom/movable/drifters = list()
+	var/obj/effect/abstract/bubble_storage/storage
+	var/list/existing_ports
 	var/last_occupied
 	var/static_level = FALSE
 	var/orbital = TRUE
@@ -63,6 +65,9 @@
 	center_x = (bottom_left.x + top_right.x) / 2
 	center_y = (bottom_left.y + top_right.y) / 2
 	bubble_z = bottom_left.z
+	for(var/obj/docking_port/stationary/port as anything in SSshuttle.stationary)
+		if(SSmapping.used_turfs[port.loc] == reservation)
+			LAZYSET(existing_ports, port.UID(), port.loc)
 	for(var/turf/spot as anything in reservation.reserved_turfs)
 		var/area/old_area = spot.loc
 		LISTASSERTLEN(old_area.turfs_to_uncontain_by_zlevel, bubble_z, list())
@@ -84,6 +89,16 @@
 		SSovermap.static_bubbles_by_z[level] += src
 
 /datum/overmap_bubble/Destroy(force)
+	SSovermap.stored_bubbles -= src
+	QDEL_NULL(storage)
+	release_space()
+	if(host?.physical_space == src)
+		host.physical_space = null
+	host = null
+	set_sector(null)
+	return ..()
+
+/datum/overmap_bubble/proc/release_space()
 	SSovermap_visuals.remove(src)
 	SSovermap.bubbles -= src
 	SSovermap.bubbles_by_reservation -= reservation
@@ -95,18 +110,15 @@
 	QDEL_LIST_ASSOC_VAL(scatter_proxies)
 	QDEL_NULL(scatter_fog)
 	terrain_chunks.Cut()
+	radar_chunks.Cut()
 	solid_chunks.Cut()
 	navigation_density_cache = null
+	existing_ports = null
 	for(var/atom/movable/drifter as anything in drifters)
 		remove_drifter(drifter)
 	overmap_release_area(bubble_area)
 	bubble_area = null
 	QDEL_NULL(reservation)
-	if(host?.physical_space == src)
-		host.physical_space = null
-	host = null
-	set_sector(null)
-	return ..()
 
 /datum/overmap_bubble/proc/drift_x()
 	return speed_x * OVERMAP_TILE_SPAN * (world.time - start_time)
@@ -134,6 +146,8 @@
 	return spot[1] >= bounds[1] - margin && spot[1] <= bounds[3] + margin && spot[2] >= bounds[2] - margin && spot[2] <= bounds[4] + margin
 
 /datum/overmap_bubble/proc/turf_at(world_x, world_y)
+	if(!bubble_z)
+		return null
 	var/list/spot = to_bubble(world_x, world_y)
 	if(!covers(spot, 0))
 		return null
@@ -178,8 +192,8 @@
 			continue
 		if((vessel.below_station && vessel.local_space == src) || covers(to_bubble(vessel.get_world_x(), vessel.get_world_y()), vessel.hull_radius))
 			ships[vessel] = TRUE
-	if(length(ships))
-		last_occupied = world.time
+			if(vessel.movable || !istype(vessel, /obj/overmap/entity/virtual_structure))
+				last_occupied = world.time
 	if(static_level && !length(ships))
 		for(var/atom/movable/drifter as anything in drifters)
 			remove_drifter(drifter)
@@ -189,8 +203,6 @@
 			sweep_hull(vessel)
 	for(var/atom/movable/drifter as anything in drifters)
 		try_board(drifter)
-	if(length(drifters))
-		last_occupied = world.time
 
 /datum/overmap_bubble/proc/update_flight_visuals(elapsed)
 	var/list/eyes = SSovermap.visual_eyes
@@ -265,6 +277,7 @@
 /datum/overmap_bubble/proc/add_drifter(atom/movable/drifter)
 	if(drifters[drifter])
 		return
+	last_occupied = world.time
 	drifters[drifter] = TRUE
 	RegisterSignal(drifter, COMSIG_MOVABLE_SPACEMOVE, PROC_REF(on_drifter_spacemove))
 	RegisterSignal(drifter, COMSIG_MOVABLE_MOVED, PROC_REF(on_drifter_moved))

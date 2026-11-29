@@ -1184,6 +1184,7 @@
 #include "code\datums\overmap\physics\collision.dm"
 #include "code\datums\overmap\physics\spatial_index.dm"
 #include "code\datums\overmap\projection\atmosphere.dm"
+#include "code\datums\overmap\projection\bubble_storage.dm"
 #include "code\datums\overmap\projection\encounter.dm"
 #include "code\datums\overmap\projection\hull_proxy.dm"
 #include "code\datums\overmap\projection\local_space.dm"

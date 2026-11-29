@@ -126,7 +126,9 @@
 		qdel(src)
 		return
 	var/list/exit = destination.relay_exit_position()
-	var/datum/overmap_bubble/space = SSovermap.local_space_at(destination.sector, exit[1], exit[2]) || SSovermap.find_bubble(destination.sector, exit[1], exit[2])
+	var/datum/overmap_bubble/space = SSovermap.local_space_at(destination.sector, exit[1], exit[2])
+	if(!space?.turf_at(exit[1], exit[2]))
+		space = SSovermap.find_bubble(destination.sector, exit[1], exit[2])
 	if(!space)
 		space = SSovermap.create_bubble(destination.sector, exit[1], exit[2], 0, 0)
 	var/turf/spot = space?.turf_at(exit[1], exit[2])
