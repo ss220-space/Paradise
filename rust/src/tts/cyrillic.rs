@@ -1,5 +1,5 @@
 //! `latin_to_cyrillic` from our rust_g fork (`src/text.rs`): the same table and the same `translit` 0.5.0 crate,
-//! so the output stays byte-identical to the fork's.
+//! with two table fixes: `ö`/`Ö` gave the other case, and `Ä`/`ä` had a second, dead pair of rows.
 
 use std::sync::LazyLock;
 
@@ -107,16 +107,14 @@ fn table_from_latin() -> CharsMapping {
         ("и", "і"),
         ("а", "ä"),
         ("А", "Ä"),
-        ("Йо", "ö"),
-        ("йо", "Ö"),
+        ("йо", "ö"),
+        ("Йо", "Ö"),
         ("Оэ", "Ø"),
         ("оэ", "ø"),
         ("А", "Æ"),
         ("а", "æ"),
         ("О", "Å"),
         ("о", "å"),
-        ("Аэ", "Ä"),
-        ("аэ", "ä"),
         ("Оо", "Ꝏ"),
         ("оо", "ꝏ"),
         ("Ау", "Ꜽ"),
@@ -132,13 +130,14 @@ fn table_from_latin() -> CharsMapping {
 mod tests {
     use super::*;
 
-    /// Expected values come from running the fork's `src/text.rs` (rust_g fork, `translit` 0.5.0) on each input.
+    /// Expected values come from running the fork's `src/text.rs` (rust_g fork, `translit` 0.5.0) on each input,
+    /// except `ö`/`Ö`, whose case the fork swapped.
     #[test]
     fn output_matches_rust_g_fork() {
         let pinned = [
             (
                 "ѣ Ѣ І і ä Ä ö Ö Ø ø Æ æ Å å Ꝏ ꝏ Ꜽ ꜽ Œ œ №",
-                "е Е И и а А Йо йо Оэ оэ А а О о Оо оо Ау ау Ое ое №",
+                "е Е И и а А йо Йо Оэ оэ А а О о Оо оо Ау ау Ое ое №",
             ),
             (
                 "The quick brown fox jumps over the lazy dog!",
