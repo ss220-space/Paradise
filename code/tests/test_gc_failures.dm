@@ -47,12 +47,8 @@
 		/obj/projectile/energy/sphere,
 		/obj/projectile/energy/sphere/attack,
 		/obj/projectile/energy/sphere/heal,
-		// Nuclear rod fabricators
-		/obj/machinery/nuclear_rod_fabricator,
-		/obj/machinery/nuclear_rod_fabricator/upgraded,
 		// Other objects and datums
 		/obj/structure/energy_net,
-		/datum/component/material_container,
 	)
 	/// How long each object waits in the check queue during this test.
 	var/check_wait = 10 SECONDS
