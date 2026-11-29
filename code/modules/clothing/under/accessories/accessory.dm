@@ -706,7 +706,6 @@
 	icon = 'icons/obj/food/candy.dmi'
 	icon_state = "choco_medal"
 	item_state = "choco_medal"
-	gender = FEMALE
 
 /obj/item/clothing/accessory/medal/choco_medal/get_ru_names()
 	return alist(
