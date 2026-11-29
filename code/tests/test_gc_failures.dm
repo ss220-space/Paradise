@@ -32,9 +32,6 @@
 		/mob/living/simple_animal/hostile/construct/builder/hostile,
 		/mob/living/simple_animal/hostile/guardian/fire,
 		/mob/living/simple_animal/hostile/hellhound/greater,
-		/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner,
-		/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/guidance,
-		/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/hunter,
 		/mob/living/simple_animal/hostile/megafauna/dragon/space_dragon,
 		/mob/living/simple_animal/hostile/morph,
 		/mob/living/simple_animal/hostile/morph/wizard,
@@ -43,15 +40,10 @@
 		/datum/action/cooldown/spell/aoe/knock,
 		/datum/action/cooldown/spell/aoe/magic_missile/lesser,
 		/datum/action/cooldown/spell/list_target/impregnate,
-		// Energy sphere projectiles
-		/obj/projectile/energy/sphere,
-		/obj/projectile/energy/sphere/attack,
-		/obj/projectile/energy/sphere/heal,
 		// Nuclear rod fabricators
 		/obj/machinery/nuclear_rod_fabricator,
 		/obj/machinery/nuclear_rod_fabricator/upgraded,
 		// Other objects and datums
-		/obj/structure/energy_net,
 		/datum/component/material_container,
 	)
 	/// How long each object waits in the check queue during this test.
