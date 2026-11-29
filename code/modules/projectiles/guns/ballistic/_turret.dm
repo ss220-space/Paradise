@@ -46,7 +46,12 @@
 	setDir(dir)
 
 /obj/structure/stationary_machinegun/Destroy()
-	QDEL_NULL(item)
+	// A folded machinegun is deleted through its item, which is then already being deleted.
+	if(!QDELETED(item))
+		qdel(item)
+	item = null
+	// Unbuckling the gunner still needs the gun.
+	unbuckle_all_mobs(force = TRUE)
 	QDEL_NULL(internal_gun)
 	return ..()
 
@@ -138,6 +143,10 @@
 		INSTRUMENTAL = "станковым пулеметом",
 		PREPOSITIONAL = "станковом пулемете",
 	)
+
+/obj/item/stationary_machinegun/Destroy()
+	origin = null
+	return ..()
 
 /obj/item/stationary_machinegun/attack_self(mob/user)
 	plant(user)
