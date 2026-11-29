@@ -461,7 +461,8 @@ SUBSYSTEM_DEF(air)
 			else if(turf.bound_air.lastread < milla_tick)
 				turf.bound_air.copy_from_milla(milla_tile)
 				turf.bound_air.lastread = milla_tick
-				turf.bound_air.readonly = null
+				// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
+				turf.bound_air.readonly?.refresh_from(turf.bound_air)
 				turf.bound_air.dirty = FALSE
 				turf.bound_air.synchronized = FALSE
 
@@ -997,7 +998,8 @@ SUBSYSTEM_DEF(air)
 		get_tile_atmos(T, milla_tile)
 		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
-		air.readonly = null
+		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
+		air.readonly?.refresh_from(air)
 		air.dirty = FALSE
 	if(!air.synchronized)
 		air.synchronized = TRUE
@@ -1047,7 +1049,8 @@ SUBSYSTEM_DEF(air)
 		get_tile_atmos(T, milla_tile)
 		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
-		air.readonly = null
+		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
+		air.readonly?.refresh_from(air)
 		air.dirty = FALSE
 	if(!air.synchronized)
 		air.synchronized = TRUE
