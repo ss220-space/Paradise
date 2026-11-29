@@ -30838,7 +30838,7 @@
 	pixel_x = 30
 	},
 /obj/structure/logistics_pipe/trunk{
-	dir = 4
+	dir = 8
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -31043,9 +31043,6 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/kitchen)
 "gHt" = (
-/obj/structure/logistics_pipe/trunk{
-	dir = 4
-	},
 /obj/machinery/door/firedoor,
 /obj/machinery/door/window/brigdoor{
 	id = "Autolathe";
@@ -31063,6 +31060,9 @@
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "researchdesk1";
 	name = "Research Desk Shutters"
+	},
+/obj/structure/logistics_pipe/trunk{
+	dir = 8
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -114145,15 +114145,15 @@
 /turf/simulated/wall/r_wall,
 /area/station/security/hallway/secure)
 "xIJ" = (
-/obj/structure/logistics_pipe/trunk{
-	dir = 4
-	},
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
 /obj/machinery/r_n_d/protolathe/logistics{
 	pixel_y = 2
+	},
+/obj/structure/logistics_pipe/trunk{
+	dir = 8
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
