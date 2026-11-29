@@ -53,7 +53,6 @@
 		// Other objects and datums
 		/obj/item/gun/projectile/automatic/stationary_gun,
 		/obj/structure/energy_net,
-		/datum/turf_reservation,
 		/datum/component/material_container,
 	)
 	/// How long each object waits in the check queue during this test.
