@@ -53,7 +53,7 @@ GLOBAL_LIST_INIT(electrolyzer_reactions, electrolyzer_reactions_list())
 	id = "h2o_conversion"
 	desc = "Conversion of H2O into H2 and O2."
 	requirements = list(
-		/datum/gas/water_vapor = MINIMUM_MOLE_COUNT
+		/datum/gas/water_vapor = MINIMUM_MOLE_COUNT,
 	)
 	factor = list(
 		/datum/gas/water_vapor = "2 moles of H2O is consumed.",

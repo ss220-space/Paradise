@@ -131,7 +131,7 @@
 		/datum/gas/oxygen,
 		/datum/gas/carbon_dioxide,
 		/datum/gas/nitrous_oxide,
-		/datum/gas/plasma
+		/datum/gas/plasma,
 	)
 
 #undef HIGH_FILTERING_MOLES

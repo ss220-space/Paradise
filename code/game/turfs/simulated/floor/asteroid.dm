@@ -286,3 +286,4 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	baseturf = /turf/simulated/floor/plating/asteroid
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = PLANETOID_DEFAULT_ATMOS
+	initial_gas_mix = null

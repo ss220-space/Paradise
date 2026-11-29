@@ -326,8 +326,6 @@
 
 	. |= REACTING | VOLATILE_REACTION
 
-
-
 /**
  * Freon combustion:
  *
@@ -421,7 +419,7 @@
 	var/oxygen_moles = cached_moles[/datum/gas/oxygen]
 	var/nitrogen_moles = cached_moles[/datum/gas/nitrogen]
 	var/heat_efficiency = min(oxygen_moles * INVERSE(0.5), nitrogen_moles)
-	if((oxygen_moles - heat_efficiency * 0.5 < 0 ) || (nitrogen_moles - heat_efficiency < 0))
+	if((oxygen_moles - heat_efficiency * 0.5 < 0) || (nitrogen_moles - heat_efficiency < 0))
 		return NO_REACTION // Shouldn't produce gas from nothing.
 
 	var/old_heat_capacity = air.heat_capacity()
@@ -618,7 +616,7 @@
 	var/temperature = air.private_temperature
 	var/heat_efficiency = min(temperature / NITRIUM_FORMATION_TEMP_DIVISOR, tritium_moles, nitrogen_moles, bz_moles * INVERSE(0.05))
 
-	if( heat_efficiency <= 0 || (tritium_moles - heat_efficiency < 0 ) || (nitrogen_moles - heat_efficiency < 0) || (bz_moles - heat_efficiency * 0.05 < 0)) //Shouldn't produce gas from nothing.
+	if(heat_efficiency <= 0 || (tritium_moles - heat_efficiency < 0) || (nitrogen_moles - heat_efficiency < 0) || (bz_moles - heat_efficiency * 0.05 < 0)) //Shouldn't produce gas from nothing.
 		return NO_REACTION
 
 	var/old_heat_capacity = air.heat_capacity()
@@ -713,7 +711,7 @@
 	var/heat_factor = equation_first_part + equation_second_part
 
 	var/freon_formed = min(heat_factor * minimal_mole_factor * 0.05, plasma_moles * INVERSE(0.6), carbon_dioxide_moles * INVERSE(0.3), bz_moles * INVERSE(0.1))
-	if(freon_formed <= 0 || (plasma_moles - freon_formed * 0.6 < 0 ) || (carbon_dioxide_moles - freon_formed * 0.3 < 0) || (bz_moles - freon_formed * 0.1 < 0)) //Shouldn't produce gas from nothing.
+	if(freon_formed <= 0 || (plasma_moles - freon_formed * 0.6 < 0) || (carbon_dioxide_moles - freon_formed * 0.3 < 0) || (bz_moles - freon_formed * 0.1 < 0)) //Shouldn't produce gas from nothing.
 		return NO_REACTION
 
 	var/old_heat_capacity = air.heat_capacity()
@@ -813,7 +811,7 @@
 	var/temperature = air.private_temperature
 
 	var/heat_efficiency = min(temperature / HALON_COMBUSTION_TEMPERATURE_SCALE, halon_moles, oxygen_moles * INVERSE(20))
-	if(heat_efficiency <= 0 || (halon_moles - heat_efficiency < 0 ) || (oxygen_moles - heat_efficiency * 20 < 0)) //Shouldn't produce gas from nothing.
+	if(heat_efficiency <= 0 || (halon_moles - heat_efficiency < 0) || (oxygen_moles - heat_efficiency * 20 < 0)) //Shouldn't produce gas from nothing.
 		return
 
 	var/old_heat_capacity = air.heat_capacity()
@@ -857,7 +855,7 @@
 	var/freon_moles = cached_moles[/datum/gas/freon]
 	var/temperature = air.private_temperature
 	var/heat_efficiency = min(temperature * 0.3, freon_moles * INVERSE(2.75), bz_moles * INVERSE(0.25))
-	if(heat_efficiency <= 0 || (freon_moles - heat_efficiency * 2.75 < 0 ) || (bz_moles - heat_efficiency * 0.25 < 0)) //Shouldn't produce gas from nothing.
+	if(heat_efficiency <= 0 || (freon_moles - heat_efficiency * 2.75 < 0) || (bz_moles - heat_efficiency * 0.25 < 0)) //Shouldn't produce gas from nothing.
 		return NO_REACTION
 
 	var/old_heat_capacity = air.heat_capacity()
@@ -899,7 +897,7 @@
 	var/temperature = air.private_temperature
 
 	var/heat_efficiency = min(temperature * ZAUKER_FORMATION_TEMPERATURE_SCALE, hypernoblium_moles * INVERSE(0.01), nitrium_moles * INVERSE(0.5))
-	if(heat_efficiency <= 0 || (hypernoblium_moles - heat_efficiency * 0.01 < 0 ) || (nitrium_moles - heat_efficiency * 0.5 < 0)) //Shouldn't produce gas from nothing.
+	if(heat_efficiency <= 0 || (hypernoblium_moles - heat_efficiency * 0.01 < 0) || (nitrium_moles - heat_efficiency * 0.5 < 0)) //Shouldn't produce gas from nothing.
 		return NO_REACTION
 
 	var/old_heat_capacity = air.heat_capacity()
@@ -982,7 +980,7 @@
 	var/temperature = air.private_temperature
 
 	var/heat_efficiency = min(temperature * 0.005, pluoxium_moles * INVERSE(0.2), hydrogen_moles * INVERSE(2))
-	if(heat_efficiency <= 0 || (pluoxium_moles - heat_efficiency * 0.2 < 0 ) || (hydrogen_moles - heat_efficiency * 2 < 0)) //Shouldn't produce gas from nothing.
+	if(heat_efficiency <= 0 || (pluoxium_moles - heat_efficiency * 0.2 < 0) || (hydrogen_moles - heat_efficiency * 2 < 0)) //Shouldn't produce gas from nothing.
 		return NO_REACTION
 
 	var/old_heat_capacity = air.heat_capacity()

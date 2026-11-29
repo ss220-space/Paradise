@@ -411,7 +411,7 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define FUSION_MAXIMUM_TEMPERATURE 1e8
 
 /// Molar accuracy to round to
-#define MOLAR_ACCURACY  1E-4
+#define MOLAR_ACCURACY	1E-4
 
 /// Helper function for retrieving gas meta info for use in performace critical places
 #define GAS_META /datum/gas_mixture::gas_meta

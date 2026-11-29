@@ -25,7 +25,7 @@
 	inherent_traits = list(
 		TRAIT_HAS_LIPS,
 		TRAIT_PIERCEIMMUNE,
-		TRAIT_COLD_BLOODED
+		TRAIT_COLD_BLOODED,
 	)
 	clothing_flags = HAS_UNDERWEAR | HAS_UNDERSHIRT | HAS_SOCKS
 	bodyflags = HAS_TAIL | HAS_HEAD_ACCESSORY | HAS_BODY_MARKINGS | HAS_HEAD_MARKINGS | HAS_SKIN_COLOR | HAS_ALT_HEADS | TAIL_WAGGING | TAIL_OVERLAPPED
@@ -175,7 +175,7 @@
 		TRAIT_NO_GUNS,
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_HEALS_FROM_ASH_TENDRIL,
-		TRAIT_COLD_BLOODED
+		TRAIT_COLD_BLOODED,
 	)
 
 	has_organ = list(
@@ -221,7 +221,7 @@
 		TRAIT_VIRUSIMMUNE,
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_HEALS_FROM_ASH_TENDRIL,
-		TRAIT_COLD_BLOODED
+		TRAIT_COLD_BLOODED,
 	)
 	brute_mod = 1.15
 	burn_mod = 1.15
@@ -288,6 +288,7 @@ They're basically just lizards with all-around marginally better stats and fire 
 		TRAIT_RESIST_HEAT,	// dragons like fire
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_ASHSTORM_IMMUNE,
+		TRAIT_COLD_BLOODED,
 	)
 	no_equip = list(ITEM_SLOT_FEET) //everyone have to pay for
 	speed_mod = -0.25			//beeing slightly faster

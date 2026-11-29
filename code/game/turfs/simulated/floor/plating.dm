@@ -151,6 +151,7 @@
 /turf/simulated/floor/plating/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/plating/cold
 	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
