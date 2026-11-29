@@ -180,7 +180,7 @@
 			for(var/mob/living/mob in oldT) //check for people leaned on anything
 				if(mob.leaned_object)
 					mob.stop_leaning()
-			oldT.copyTurf(newT)
+			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
 			//copy over air
 			if(issimulatedturf(newT))
 				job.get_turf_air(newT).copy_from(job.get_turf_air(oldT))
@@ -222,7 +222,7 @@
 			touched[old_ceiling] = TRUE
 		/* RESTORE OLD TURF */
 		var/list/ground = landing_ground?[oldT]
-		oldT.ChangeTurf(ground?["type"] || turf_type, keep_icon = FALSE)
+		oldT.ChangeTurf(ground?["type"] || turf_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
 		if(ground)
 			oldT.baseturf = ground["baseturf"]
 			oldT.icon = ground["icon"]

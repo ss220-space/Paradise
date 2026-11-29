@@ -1185,13 +1185,14 @@
 
 //#undef DOCKING_PORT_HIGHLIGHT
 
-/turf/proc/copyTurf(turf/T)
+/// Turns T into a copy of this turf. after_flags are passed to T's ChangeTurf (CHANGETURF_* flags).
+/turf/proc/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
 		var/obj/O
 		if(length(underlays))	//we have underlays, which implies some sort of transparency, so we want to a snapshot of the previous turf as an underlay
 			O = new()
 			O.underlays += T
-		T.ChangeTurf(type, keep_icon = FALSE)
+		T.ChangeTurf(type, keep_icon = FALSE, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays.Cut()
 			T.underlays += O.underlays
