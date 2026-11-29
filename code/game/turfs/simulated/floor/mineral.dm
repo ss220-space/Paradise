@@ -86,6 +86,7 @@
 /turf/simulated/floor/mineral/silver/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/silver/fancy
 	icon_state = "silverfancy"
@@ -133,6 +134,7 @@
 /turf/simulated/floor/mineral/plastitanium/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/plastitanium/broken_states()
 	return list("plastitanium_dam1","plastitanium_dam2","plastitanium_dam3","plastitanium_dam4","plastitanium_dam5")
@@ -143,6 +145,7 @@
 /turf/simulated/floor/mineral/plastitanium/red/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/plastitanium/red/airless
 	initial_gas_mix = AIRLESS_ATMOS
@@ -218,6 +221,7 @@
 /turf/simulated/floor/mineral/bananium/lubed/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 //TRANQUILLITE
 /turf/simulated/floor/mineral/tranquillite
@@ -313,6 +317,7 @@
 /turf/simulated/floor/mineral/abductor/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/abductor/cold
 	initial_gas_mix = ICEMOON_DEFAULT_ATMOS

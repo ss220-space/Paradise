@@ -70,7 +70,7 @@ GLOBAL_LIST_INIT(nonoverlaying_gases, typecache_of_gases_with_no_overlays())
 			out_var += _GAS_OVERLAY[min(TOTAL_VISIBLE_STATES, CEILING(amount / MOLES_GAS_VISIBLE_STEP, 1))];\
 		}\
 	}\
-	while (FALSE)
+	while(FALSE)
 
 /* Fetch the energy transferred when two gas mixtures' temperature equalize.
  *

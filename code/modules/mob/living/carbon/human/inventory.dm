@@ -812,7 +812,7 @@
 	// We have a valid mask but it's pulled down
 	else if(isclothing(wear_mask))
 		var/obj/item/clothing/mask = wear_mask
-		if (mask.up && (mask.visor_flags & MASKINTERNALS) && !(mask.clothing_flags & INTERNALS_ADJUST_EXEMPT) && mask.adjust_visor(src))
+		if(mask.up && (mask.visor_flags & MASKINTERNALS) && !(mask.clothing_flags & INTERNALS_ADJUST_EXEMPT) && mask.adjust_visor(src))
 			return toggle_open_internals(tank, is_external)
 
 	// Use helmet in absence of tube or valid mask.
@@ -821,14 +821,14 @@
 	// We have a valid helmet but its visor is up
 	else if(isclothing(head))
 		var/obj/item/clothing/helmet = head
-		if (helmet.up && (helmet.visor_flags & HEADINTERNALS) && !(helmet.clothing_flags & INTERNALS_ADJUST_EXEMPT) && helmet.adjust_visor(src))
+		if(helmet.up && (helmet.visor_flags & HEADINTERNALS) && !(helmet.clothing_flags & INTERNALS_ADJUST_EXEMPT) && helmet.adjust_visor(src))
 			return toggle_open_internals(tank, is_external)
 
 	// Notify user of missing valid breathing apparatus.
-	if (wear_mask)
+	if(wear_mask)
 		// Invalid mask
 		to_chat(src, span_warning("[wear_mask] can't use [tank]!"))
-	else if (head)
+	else if(head)
 		// Invalid headgear
 		to_chat(src, span_warning("[head] isn't airtight! You need a mask!"))
 	else
@@ -841,12 +841,12 @@
 
 /// Returns the helmet if an air tank compatible helmet is equipped.
 /mob/living/carbon/human/proc/can_breathe_helmet()
-	if (astype(head, /obj/item/clothing)?.clothing_flags & HEADINTERNALS)
+	if(astype(head, /obj/item/clothing)?.clothing_flags & HEADINTERNALS)
 		return head
 
 /// Returns the mask if an air tank compatible mask is equipped.
 /mob/living/carbon/human/proc/can_breathe_mask()
-	if (astype(wear_mask, /obj/item/clothing)?.clothing_flags & MASKINTERNALS)
+	if(astype(wear_mask, /obj/item/clothing)?.clothing_flags & MASKINTERNALS)
 		return wear_mask
 
 /// Returns the object that allows us to breathe internals - tube implant, mask or helmet

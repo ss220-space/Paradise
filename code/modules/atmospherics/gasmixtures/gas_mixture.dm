@@ -102,7 +102,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 /// PV=nRT - related procedures
 ///joules per kelvin
 /datum/gas_mixture/proc/heat_capacity()
-	return values_dot(moles, GAS_META[META_GAS_SPECIFIC_HEAT])
+	return values_dot(moles, GAS_META[META_GAS_SPECIFIC_HEAT]) + innate_heat_capacity
 
 /// Calculate moles
 /// Calculate moles
@@ -265,7 +265,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	removed.moles[gas_id] = amount
 	cached_moles[gas_id] -= amount
 
-	// TODO(antropod): maybe use if (cached_moles[gas_id] < MOLAR_ACCURACY) cached_moles -= gas_id?
+	// TODO(antropod): maybe use if(cached_moles[gas_id] < MOLAR_ACCURACY) cached_moles -= gas_id?
 	garbage_collect()
 	return removed
 
@@ -401,7 +401,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 				continue
 
 			for(var/id, value in reqs)
-				if (id == "MIN_TEMP" || id == "MAX_TEMP")
+				if(id == "MIN_TEMP" || id == "MAX_TEMP")
 					continue
 				if(cached_moles[id] < value)
 					continue reaction_loop
@@ -550,7 +550,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 		// We start at the extrema of the equation, added by a number.
 		// This way we will hopefully always converge on the positive root, while starting at a reasonable number.
 		solution = (-b / (2 * a)) + 200
-		for (var/iteration in 1 to ATMOS_PRESSURE_APPROXIMATION_ITERATIONS)
+		for(var/iteration in 1 to ATMOS_PRESSURE_APPROXIMATION_ITERATIONS)
 			var/diff = (a * POW2(solution) + b * solution + c) / (2 * a * solution + b) // f(sol) / f'(sol)
 			solution -= diff // xn+1 = xn - f(sol) / f'(sol)
 			if(abs(diff) < MOLAR_ACCURACY && (solution > lower_limit) && (solution < upper_limit))

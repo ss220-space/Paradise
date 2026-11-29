@@ -14,7 +14,6 @@
 	light_system = OVERLAY_LIGHT_DIRECTIONAL
 	can_toggle = TRUE
 	actions_types = list(/datum/action/item_action/toggle_helmet_light, /datum/action/item_action/toggle_welding_screen/plasmaman)
-	visor_vars_to_toggle = VISOR_FLASHPROTECT | VISOR_TINT
 	flags_inv = HIDEHEADSETS|HIDEGLASSES|HIDENAME
 	visor_flags = NONE
 	visor_flags_inv = HIDEGLASSES|HIDENAME

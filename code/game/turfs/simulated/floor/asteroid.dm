@@ -238,6 +238,7 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	environment_type = "snow"
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = ICEMOON_DEFAULT_ATMOS
+	initial_gas_mix = null
 	digResult = /obj/item/stack/sheet/mineral/snow
 
 /turf/simulated/floor/plating/asteroid/snow/get_ru_names()

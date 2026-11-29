@@ -496,10 +496,10 @@
  * * is_external - A boolean which indicates if the air tank must be equipped, or stored elsewhere.
  */
 /mob/living/carbon/proc/open_internals(obj/item/tank/target_tank, is_external = FALSE)
-	if (!target_tank)
+	if(!target_tank)
 		return
 	close_all_airtanks()
-	if (is_external)
+	if(is_external)
 		external = target_tank
 	else
 		internal = target_tank
@@ -516,7 +516,7 @@
  * * is_external - A boolean which indicates if the air tank must be equipped, or stored elsewhere.
  */
 /mob/living/carbon/proc/try_open_internals(obj/item/tank/target_tank, is_external = FALSE)
-	if (!can_breathe_internals())
+	if(!can_breathe_internals())
 		return
 	return open_internals(target_tank, is_external)
 
@@ -529,9 +529,9 @@
  */
 /mob/living/carbon/proc/close_internals(is_external = FALSE)
 	var/obj/item/tank/target_tank = is_external ? external : internal
-	if (!target_tank)
+	if(!target_tank)
 		return
-	if (is_external)
+	if(is_external)
 		external = null
 	else
 		internal = null
@@ -547,9 +547,9 @@
 
 /// Quickly/lazily close all airtanks without any returns or notifications.
 /mob/living/carbon/proc/close_all_airtanks()
-	if (external)
+	if(external)
 		close_externals()
-	if (internal)
+	if(internal)
 		close_internals()
 
 /**
@@ -562,7 +562,7 @@
  * * is_external - A boolean which indicates if the air tank must be equipped, or stored elsewhere.
  */
 /mob/living/carbon/proc/toggle_open_internals(obj/item/tank/target_tank, is_external = FALSE)
-	if (!target_tank)
+	if(!target_tank)
 		return
 	if(internal || (is_external && external))
 		to_chat(src, span_notice("You switch your internals to [target_tank]."))
@@ -586,7 +586,7 @@
 
 /// Prepares emergency disconnect from open air tanks and notifies in chat. Usually called after mob suddenly unequips breathing apparatus.
 /mob/living/carbon/proc/cutoff_internals()
-	if (!external && !internal)
+	if(!external && !internal)
 		return
 	to_chat(src, span_notice("Your internals disconnect from [external || internal] and the valve closes."))
 	close_all_airtanks()

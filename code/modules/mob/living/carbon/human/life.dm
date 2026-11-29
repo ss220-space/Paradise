@@ -172,7 +172,7 @@
 		return human_lungs.check_breath(breath, src)
 
 	var/oxy_damage = SUFFOCATION_OXYLOSS + 1
-	if(health >= HEALTH_THRESHOLD_CRIT)
+	if(health <= HEALTH_THRESHOLD_CRIT)
 		oxy_damage *= /*(HAS_TRAIT(src, TRAIT_NOCRITDAMAGE) ? 0 :*/ SUFFOCATION_OXYLOSS_CRIT_MODIFIER/*)*/
 
 	if(oxy_damage > 0)

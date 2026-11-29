@@ -4,6 +4,7 @@
 /turf/simulated/floor/vault/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/wall/vault
 	icon = 'icons/turf/walls.dmi'
@@ -170,6 +171,7 @@
 /turf/simulated/floor/noslip/lavaland
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/lubed
 	name = "slippery floor"
@@ -189,6 +191,7 @@
 /turf/simulated/floor/lubed/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 //Clockwork floor: Slowly heals toxin damage on nearby servants.
 /turf/simulated/floor/clockwork
@@ -259,3 +262,4 @@
 /turf/simulated/floor/clockwork/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null

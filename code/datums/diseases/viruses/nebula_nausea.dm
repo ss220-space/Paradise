@@ -7,9 +7,7 @@
 	cure_text = /datum/reagent/space_cleaner::name
 	cures = list(/datum/reagent/space_cleaner)
 	infectable_mobtypes = list(/mob/living/carbon/human)
-	spread_flags = NON_CONTAGIOUS
 	severity = DISEASE_SEVERITY_MEDIUM
-	max_stages = 5
 
 /datum/disease/virus/nebula_nausea/stage_act()
 	. = ..()

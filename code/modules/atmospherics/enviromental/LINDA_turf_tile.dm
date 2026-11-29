@@ -29,7 +29,7 @@
 	var/list/atmos_overlay_types = src.atmos_overlay_types // Cache for free performance
 
 	if(!air) // 2019-05-14: was not able to get this path to fire in testing. Consider removing/looking at callers -Naksu
-		if (atmos_overlay_types)
+		if(atmos_overlay_types)
 			for(var/overlay in atmos_overlay_types)
 				vis_contents -= overlay
 			src.atmos_overlay_types = null
@@ -44,7 +44,7 @@
 			vis_contents -= overlay
 
 	if(length(new_overlay_types))
-		if (atmos_overlay_types)
+		if(atmos_overlay_types)
 			vis_contents += new_overlay_types - atmos_overlay_types //don't add overlays that already exist
 		else
 			vis_contents += new_overlay_types
@@ -245,7 +245,7 @@
 
 /proc/typecache_of_gases_with_no_overlays()
 	. = list()
-	for (var/gastype in subtypesof(/datum/gas))
+	for(var/gastype in subtypesof(/datum/gas))
 		var/datum/gas/gasvar = gastype
-		if (!initial(gasvar.gas_overlay))
+		if(!initial(gasvar.gas_overlay))
 			.[gastype] = TRUE

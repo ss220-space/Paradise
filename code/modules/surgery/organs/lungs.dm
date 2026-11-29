@@ -484,7 +484,7 @@
 	// Miasma side effects
 	if(prob(0.5 * miasma_pp))
 		for(var/datum/disease as anything in breather.diseases)
-			if (is_type_in_list(disease, GLOB.floor_diseases))
+			if(is_type_in_list(disease, GLOB.floor_diseases))
 				return
 		var/random_disease = pick_weight_classic(GLOB.floor_diseases)
 		var/datum/disease/inflicted_disease = new random_disease
@@ -599,7 +599,7 @@
 	if((trit_pp > tritium_irradiation_moles_min) && SSradiation.can_irradiate_basic(breather))
 		var/lerp_scale = min(tritium_irradiation_moles_max, trit_pp - tritium_irradiation_moles_min) / (tritium_irradiation_moles_max - tritium_irradiation_moles_min)
 		var/chance = LERP(tritium_irradiation_probability_min, tritium_irradiation_probability_max, lerp_scale)
-		if (prob(chance))
+		if(prob(chance))
 			breather.AddComponent(/datum/component/irradiated)
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(trit_pp * 1, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(trit_pp))
@@ -750,9 +750,9 @@
 	/*
 	// Handle chemical euphoria mood event, caused by gases such as N2O or healium.
 	var/new_euphoria = (n2o_euphoria == EUPHORIA_ACTIVE || healium_euphoria == EUPHORIA_ACTIVE)
-	if (!old_euphoria && new_euphoria)
+	if(!old_euphoria && new_euphoria)
 		breather.add_mood_event("chemical_euphoria", /datum/mood_event/chemical_euphoria)
-	else if (old_euphoria && !new_euphoria)
+	else if(old_euphoria && !new_euphoria)
 		breather.clear_mood_event("chemical_euphoria")
 	*/
 	if(has_moles)
@@ -802,7 +802,7 @@
 		. = mole_count
 
 	// in hard crit, suffocation damage is reduced significantly (or to zero if the relevant trait is present)
-	if(suffocator.stat == UNCONSCIOUS)
+	if(suffocator.health <= HEALTH_THRESHOLD_CRIT)
 		oxy_damage_dealt *= /*(HAS_TRAIT(suffocator, TRAIT_NOCRITDAMAGE) ? 0 :*/ SUFFOCATION_OXYLOSS_CRIT_MODIFIER/*)*/
 
 	if(isspaceturf(suffocator.loc))
@@ -943,7 +943,7 @@
 /// Depending on [received_pressure_mult], gives either a bronchocontraction or bronchoconstriction alert to our owner (if we have one), or clears the alert
 /// if [received_pressure_mult] is near 1.
 /obj/item/organ/internal/lungs/proc/update_bronchodilation_alerts()
-	if (!owner)
+	if(!owner)
 		return
 
 	var/initial_value = initial(received_pressure_mult)
@@ -952,9 +952,9 @@
 	var/dilated = (received_pressure_mult > (initial_value + LUNG_CAPACITY_ALERT_BUFFER))
 	var/constricted = (received_pressure_mult < (initial_value - LUNG_CAPACITY_ALERT_BUFFER))
 
-	if (dilated)
+	if(dilated)
 		owner.throw_alert(ALERT_BRONCHODILATION, /atom/movable/screen/alert/bronchodilated)
-	else if (constricted)
+	else if(constricted)
 		owner.throw_alert(ALERT_BRONCHODILATION, /atom/movable/screen/alert/bronchoconstricted)
 	else
 		owner.clear_alert(ALERT_BRONCHODILATION)
@@ -1124,3 +1124,6 @@
 
 
 #undef GAS_TOLERANCE
+#undef BREATH_RELATIONSHIP_INITIAL_GAS
+#undef BREATH_RELATIONSHIP_CONVERT
+#undef BREATH_RELATIONSHIP_MULTIPLIER

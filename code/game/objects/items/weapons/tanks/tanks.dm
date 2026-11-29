@@ -60,7 +60,7 @@
 /obj/item/tank/equipped(mob/living/user, slot, initial)
 	. = ..()
 	// Close open air tank if it was equipped by a mob other than the current user.
-	if (breathing_mob && (user != breathing_mob))
+	if(breathing_mob && (user != breathing_mob))
 		breathing_mob.cutoff_internals()
 
 /// Called by carbons after they connect the tank to their breathing apparatus.

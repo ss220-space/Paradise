@@ -254,7 +254,7 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 		return
 
 	var/mob/living/carbon/carbon_source = source
-	if (carbon_source.can_breathe_internals() && istype(item, /obj/item/tank))
+	if(carbon_source.can_breathe_internals() && istype(item, /obj/item/tank))
 		if(carbon_source.internal != item)
 			return "enable_internals"
 		else

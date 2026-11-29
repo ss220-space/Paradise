@@ -8,6 +8,7 @@
 	icon_state = "desert"
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = PLANETOID_DEFAULT_ATMOS
+	initial_gas_mix = null
 	footstep = FOOTSTEP_SAND
 	barefootstep = FOOTSTEP_SAND
 	clawfootstep = FOOTSTEP_SAND

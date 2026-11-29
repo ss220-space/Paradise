@@ -10,9 +10,7 @@
 	cure_text = /datum/reagent/chlorine::name
 	cures = list(/datum/reagent/chlorine)
 	infectable_mobtypes = list(/mob/living/carbon/human)
-	spread_flags = NON_CONTAGIOUS
 	severity = DISEASE_SEVERITY_MEDIUM
-	max_stages = 5
 	/// The chance of Carp Ella to spawn on cure
 	var/ella_spawn_chance = 10
 	/// Whether the max stage was achieved in disease lifecycle

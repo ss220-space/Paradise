@@ -23,10 +23,12 @@
 /turf/simulated/openspace/lavaland
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/openspace/snow_atmosphere
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = ICEMOON_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/openspace/Initialize(mapload)
 	. = ..()

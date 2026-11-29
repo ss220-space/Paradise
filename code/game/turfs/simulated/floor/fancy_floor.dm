@@ -46,6 +46,7 @@
 /turf/simulated/floor/wood/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/wood/dark
 	icon_state = "dark-wood"
@@ -85,6 +86,7 @@
 /turf/simulated/floor/wood/fancy/oak/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/wood/fancy/birch
 	icon_state = "fancy-wood-birch"
@@ -158,6 +160,7 @@
 /turf/simulated/floor/grass/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/grass/airless
 	name = "grass patch airless"
@@ -187,6 +190,7 @@
 /turf/simulated/floor/carpet/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/carpet/cold
 	initial_gas_mix = ICEMOON_DEFAULT_ATMOS

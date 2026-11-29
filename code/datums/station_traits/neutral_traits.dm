@@ -232,7 +232,6 @@
 
 /datum/station_trait/unnatural_atmosphere
 	name = "Неестественные атмосферные свойства"
-	trait_type = STATION_TRAIT_NEUTRAL
 	weight = 5
 	cost = STATION_TRAIT_COST_LOW
 	show_in_report = TRUE

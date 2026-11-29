@@ -700,12 +700,12 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 /obj/item/clothing/mask/visor_toggling(mob/living/user)
 	. = ..()
 	if(up)
-		permeability_coefficient = initial(permeability_coefficient)
+		permeability_coefficient = 1
 		if(adjusted_flags)
 			slot_flags = adjusted_flags
 	else
-		permeability_coefficient = 1
 		slot_flags = initial(slot_flags)
+		permeability_coefficient = initial(permeability_coefficient)
 
 /**
  * Proc called in lungs.dm to act if wearing a mask with filters, used to reduce the filters durability, return a changed gas mixture depending on the filter status
@@ -1036,8 +1036,6 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	put_on_delay = 50
 	resistance_flags = NONE
 	dog_fashion = null
-	visor_toggle_up_sound = SFX_VISOR_UP
-	visor_toggle_down_sound = SFX_VISOR_DOWN
 	actions_types = list(/datum/action/item_action/adjust_visor)
 	/// List of things added to examine text, like security or medical records.
 	var/examine_extensions = EXAMINE_HUD_NONE

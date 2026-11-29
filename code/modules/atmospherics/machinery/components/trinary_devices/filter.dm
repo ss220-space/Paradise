@@ -139,7 +139,7 @@
 				filtered_out.merge(removing)
 		// Send things to the side output if we can, return them to the input if we can't.
 		// This means that other gases continue to flow to the main output if the side output is blocked.
-		if (side_output_full)
+		if(side_output_full)
 			air1.merge(filtered_out)
 		else
 			air2.merge(filtered_out)
@@ -148,7 +148,7 @@
 
 	// Send things to the main output if we can, return them to the input if we can't.
 	// This lets filtered gases continue to flow to the side output in a manner consistent with the main output behavior.
-	if (main_output_full)
+	if(main_output_full)
 		air1.merge(removed)
 	else
 		air3.merge(removed)

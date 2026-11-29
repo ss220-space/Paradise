@@ -386,10 +386,10 @@
 		if(need_mob_update)
 			updatehealth()
 	// Handle chemical euphoria mood event, caused by N2O.
-	if (n2o_euphoria == EUPHORIA_ACTIVE)
+	if(n2o_euphoria == EUPHORIA_ACTIVE)
 		//add_mood_event("chemical_euphoria", /datum/mood_event/chemical_euphoria)
 		n2o_euphoria = EUPHORIA_ACTIVE
-	else if (n2o_euphoria == EUPHORIA_INACTIVE)
+	else if(n2o_euphoria == EUPHORIA_INACTIVE)
 		n2o_euphoria = EUPHORIA_INACTIVE
 		//clear_mood_event("chemical_euphoria")
 	// Activate mood on first flag, remove on second, do nothing on third.
@@ -561,9 +561,9 @@
 		// Unexpectely lost breathing apparatus and ability to breathe from the internal air tank.
 		cutoff_internals()
 		return
-	if (external)
+	if(external)
 		. = external.remove_air_volume(volume_needed)
-	else if (internal)
+	else if(internal)
 		. = internal.remove_air_volume(volume_needed)
 	else
 		// Return without taking a breath if there is no air tank.

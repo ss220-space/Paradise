@@ -6,6 +6,7 @@
 	baseturf = /turf/simulated/floor/water
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = TEMPERATE_DEFAULT_ATMOS
+	initial_gas_mix = null
 	slowdown = 1
 	//bullet_sizzle = TRUE
 	//bullet_bounce_sound = null //needs a splashing sound one day.

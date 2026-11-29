@@ -7,9 +7,7 @@
 	cure_text = /datum/reagent/consumable/drink/milk::name
 	cures = list(/datum/reagent/consumable/drink/milk)
 	infectable_mobtypes = list(/mob/living/carbon/human)
-	spread_flags = NON_CONTAGIOUS
 	severity = DISEASE_SEVERITY_HARMFUL
-	max_stages = 5
 	/// The chance of burped out tritium to be hot during max stage
 	var/tritium_burp_hot_chance = 10
 

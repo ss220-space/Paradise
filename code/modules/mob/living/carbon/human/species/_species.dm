@@ -1637,7 +1637,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 	// We are not to hot or cold, remove status and moods
 	// Optimization here, we check these things based off the old temperature to avoid unneeded work
 	// We're not perfect about this, because it'd just add more work to the base case, and resistances are rare
-	else if (old_bodytemp > heat_level_1 || old_bodytemp < cold_level_1)
+	else if(old_bodytemp > heat_level_1 || old_bodytemp < cold_level_1)
 		humi.clear_alert(ALERT_TEMPERATURE)
 		humi.remove_movespeed_modifier(/datum/movespeed_modifier/cold)
 		//humi.clear_mood_event("cold")
@@ -1668,7 +1668,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 	// Apply some burn damage to the body
 	if(humi.coretemperature > heat_level_1 && !HAS_TRAIT(humi, TRAIT_RESIST_HEAT))
 		var/firemodifier = humi.fire_stacks / 50
-		if (!humi.on_fire) // We are not on fire, reduce the modifier
+		if(!humi.on_fire) // We are not on fire, reduce the modifier
 			firemodifier = min(firemodifier, 0)
 
 		// this can go below 5 at log 2.5
@@ -1678,7 +1678,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		burn_damage = burn_damage * humi.physiology.heat_mod * humi.dna.species.heatmod * 0.5 * seconds_per_tick
 
 		// 40% for level 3 damage on humans to scream in pain
-		if (humi.stat != UNCONSCIOUS && (prob(burn_damage) * 10) / 4)
+		if(humi.stat != UNCONSCIOUS && (prob(burn_damage) * 10) / 4)
 			INVOKE_ASYNC(humi, TYPE_PROC_REF(/mob, emote), "scream")
 
 		// Apply the damage to all body parts
@@ -1764,6 +1764,6 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		return
 
 	var/antinoblium_moles = environment.moles[/datum/gas/antinoblium]
-	if (antinoblium_moles >= MOLES_GAS_VISIBLE && SPT_PROB(1, antinoblium_moles * seconds_per_tick))
+	if(antinoblium_moles >= MOLES_GAS_VISIBLE && SPT_PROB(1, antinoblium_moles * seconds_per_tick))
 		SSradiation.irradiate(human)
 

@@ -335,6 +335,7 @@
 /turf/simulated/floor/lava/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	baseturf = /turf/simulated/floor/chasm/straight_down/lava_land_surface
 	/// Check for plasma river, subtype of lava, prevents simple fishing
 	var/can_be_fished_on = TRUE
@@ -476,6 +477,7 @@
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/lava/mapping_lava/Initialize(mapload)
 	. = ..()

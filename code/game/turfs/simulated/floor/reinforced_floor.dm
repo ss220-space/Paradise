@@ -106,6 +106,7 @@
 /turf/simulated/floor/engine/cult/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 //air filled floors; used in atmos pressure chambers
 
@@ -209,6 +210,7 @@
 /turf/simulated/floor/engine/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/engine/insulated
 	name = "insulated reinforced floor"

@@ -253,6 +253,7 @@
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 	mineralSpawnChanceList = list(
 		/turf/simulated/mineral/uranium/volcanic = 35, /turf/simulated/mineral/diamond/volcanic = 30, /turf/simulated/mineral/gold/volcanic = 45, /turf/simulated/mineral/titanium/volcanic = 45,
@@ -272,6 +273,7 @@
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 	mineralChance = 14
@@ -293,6 +295,7 @@
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 	mineralSpawnChanceList = list(
 		/turf/simulated/mineral/uranium/volcanic = 3, /turf/simulated/mineral/diamond/volcanic = 1, /turf/simulated/mineral/gold/volcanic = 8, /turf/simulated/mineral/titanium/volcanic = 8,
@@ -367,6 +370,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/iron/volcanic/hard
@@ -413,6 +417,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/uranium/volcanic/hard
@@ -458,6 +463,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/diamond/volcanic/hard
@@ -504,6 +510,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/gold/volcanic/hard
@@ -550,6 +557,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/silver/volcanic/hard
@@ -596,6 +604,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/titanium/volcanic/hard
@@ -642,6 +651,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/plasma/volcanic/hard
@@ -687,6 +697,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/clown/volcanic/hard
@@ -732,6 +743,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/mime/volcanic/hard
@@ -776,6 +788,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/bscrystal/volcanic/hard
@@ -820,6 +833,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/gem/volcanic/hard
@@ -860,6 +874,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/mineral/volcanic/lava_land_surface
 	turf_type = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
@@ -1036,6 +1051,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/gibtonite/volcanic/hard
@@ -1091,6 +1107,7 @@
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	defer_change = 1
 
 /turf/simulated/mineral/magmite/volcanic/hard

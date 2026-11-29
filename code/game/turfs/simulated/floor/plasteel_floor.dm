@@ -16,6 +16,7 @@
 /turf/simulated/floor/plasteel/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/plasteel/pressure_debug
 
@@ -73,6 +74,7 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/plasteel/freezer
 	icon_state = "freezerfloor"
@@ -94,6 +96,7 @@
 /turf/simulated/floor/plasteel/stairs/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/plasteel/grimy
 	icon_state = "grimy"
@@ -101,6 +104,7 @@
 /turf/simulated/floor/plasteel/grimy/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
 	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/plasteel/hight_cap
 	heat_capacity = 1e+006

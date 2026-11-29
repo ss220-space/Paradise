@@ -74,6 +74,7 @@ GLOBAL_LIST_EMPTY(starlight)
 	force_no_gravity = TRUE
 
 	transparent_floor = TURF_FULLTRANSPARENT
+	initial_gas_mix = null
 
 	var/destination_z
 	var/destination_x

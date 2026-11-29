@@ -95,7 +95,6 @@
 	button_icon_state = "rift"
 	background_icon_state = "bg_alien"
 	cooldown_time = 15 SECONDS
-	melee_cooldown_time = 0 SECONDS // Handled by rift
 	/// How far away can you place a rift?
 	var/range = 3
 

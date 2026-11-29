@@ -1,6 +1,6 @@
 /proc/init_sm_gas()
 	var/list/gas_list = list()
-	for (var/sm_gas_path in subtypesof(/datum/sm_gas))
+	for(var/sm_gas_path in subtypesof(/datum/sm_gas))
 		var/datum/sm_gas/sm_gas = new sm_gas_path
 		gas_list[sm_gas.gas_path] = sm_gas
 	return gas_list
@@ -9,7 +9,7 @@
 /// Can only run after init_sm_gas
 /proc/sm_gas_data()
 	var/list/data = list()
-	for (var/gas_path in GLOB.sm_gas_behavior)
+	for(var/gas_path in GLOB.sm_gas_behavior)
 		var/datum/sm_gas/sm_gas = GLOB.sm_gas_behavior[gas_path]
 		var/list/singular_gas_data = list()
 		singular_gas_data["desc"] = sm_gas.desc

@@ -794,7 +794,6 @@
 	icon_state = "sechailer"
 	item_state = "sechailer"
 	armor = list(MELEE = 5, BULLET = 5, LASER = 5, ENERGY = 5, BOMB = 0, BIO = 10, FIRE = 10, ACID = 10)
-	clothing_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS
 	flags_inv = HIDEFACIALHAIR|HIDENAME
 	flags_cover = MASKCOVERSMOUTH | PEPPERPROOF
 	visor_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS

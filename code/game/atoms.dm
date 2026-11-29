@@ -1128,7 +1128,7 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 		return
 
 	var/chemicals_lost = belly.reagents.total_volume * purge_ratio
-	if (vomit.reagents)
+	if(vomit.reagents)
 		vomit.reagents.maximum_volume += chemicals_lost
 	else
 		vomit.create_reagents(chemicals_lost)
