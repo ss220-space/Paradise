@@ -1661,21 +1661,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 /mob/living/carbon/human/forceFed(obj/item/reagent_containers/food/toEat, mob/user, fullness)
 	if(!istype(toEat, /obj/item/reagent_containers/food/pill/patch) && !check_has_mouth())
-		if(!((istype(toEat, /obj/item/reagent_containers/cup/glass) && (ismachineperson(src)))))
-			balloon_alert(user, "у цели нет рта!")
-			return FALSE
+		balloon_alert(user, "у цели нет рта!")
+		return FALSE
 	return ..()
-
-/mob/living/carbon/human/selfDrink(obj/item/reagent_containers/cup/glass/toDrink)
-	if(!check_has_mouth())
-		if(!ismachineperson(src))
-			balloon_alert(src, "у вас нет рта!")
-			return FALSE
-		else
-			to_chat(src, span_notice("Вы заливете часть содержимого [toDrink.declent_ru(GENITIVE)] в свой отсек для жидкостей."))
-	else
-		to_chat(src, span_notice("Вы делаете глоток из [toDrink.declent_ru(GENITIVE)]."))
-	return TRUE
 
 /mob/living/carbon/human/can_track(mob/living/user)
 	if(wear_id)

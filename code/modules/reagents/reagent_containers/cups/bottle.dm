@@ -9,6 +9,7 @@
 	possible_transfer_amounts = list(5, 10, 15, 30)
 	volume = 30
 	can_lid = TRUE
+	assembly_pixel_y = 4
 	materials = list(MAT_GLASS = 1000)
 	custom_price = PAYCHECK_MIN * 0.6
 	fill_icon_thresholds = list(1, 10, 25, 50, 75, 80, 100)

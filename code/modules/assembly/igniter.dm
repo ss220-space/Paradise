@@ -31,7 +31,7 @@
 	sparks.start()
 
 	if(istype(loc, /obj/item/assembly_holder))
-		var/locloc = loc.loc
+		var/atom/locloc = loc.loc
 		if(istype(locloc, /obj/structure/reagent_dispensers/fueltank))
 			var/obj/structure/reagent_dispensers/fueltank/tank = locloc
 			if(tank)
@@ -42,14 +42,12 @@
 			if(bomb?.bombtank)
 				bomb.bombtank.detonate()
 
-		else if(istype(locloc, /obj/item/reagent_containers/cup/beaker))
-			var/obj/item/reagent_containers/cup/beaker/beakerbomb = locloc
-			if(beakerbomb)
-				beakerbomb.heat_beaker()
-
 		else if(istype(locloc, /obj/item/grenade/chem_grenade))
 			var/obj/item/grenade/chem_grenade/CG = locloc
 			CG.prime()
+
+		if(locloc && !QDELETED(src))
+			SEND_SIGNAL(locloc, COMSIG_IGNITER_ACTIVATE, src)
 
 	return TRUE
 
