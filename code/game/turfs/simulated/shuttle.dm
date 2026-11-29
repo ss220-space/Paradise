@@ -97,7 +97,7 @@
 	. = ..()
 	icon_state = "shuttle"
 
-/turf/simulated/wall/shuttle/copyTurf(turf/T)
+/turf/simulated/wall/shuttle/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
 
@@ -124,9 +124,9 @@
 		underlays.Cut()
 		underlays.Add(floor_underlay)
 
-/turf/simulated/wall/shuttle/nosmooth/interior/copyTurf(turf/T)
+/turf/simulated/wall/shuttle/nosmooth/interior/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
-		T.ChangeTurf(type)
+		T.ChangeTurf(type, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays = underlays
 	if(T.icon_state != icon_state)
@@ -184,7 +184,7 @@
 	underlays = O.underlays
 	qdel(O)
 
-/turf/simulated/floor/shuttle/transparent_floor/copyTurf(turf/T)
+/turf/simulated/floor/shuttle/transparent_floor/copyTurf(turf/T, after_flags = NONE)
 	. = ..()
 	T.transform = transform
 
