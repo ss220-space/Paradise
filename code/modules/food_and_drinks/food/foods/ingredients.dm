@@ -165,7 +165,7 @@
 	. = ..()
 
 	// Dough + rolling pin = flat dough
-	if(ATTACK_CHAIN_CANCEL_CHECK(.) || !istype(I, /obj/item/kitchen/rollingpin))
+	if(ATTACK_CHAIN_CANCEL_CHECK(.) || I.tool_behaviour != TOOL_ROLLINGPIN)
 		return .
 
 	if(!isturf(loc))
@@ -273,7 +273,7 @@
 	. = ..()
 
 	// Dough + rolling pin = flat cookie dough // Flat dough + circular cutter = unbaked cookies
-	var/rolling = istype(I, /obj/item/kitchen/rollingpin)
+	var/rolling = I.tool_behaviour == TOOL_ROLLINGPIN
 	if(ATTACK_CHAIN_CANCEL_CHECK(.) || (!rolling && !istype(I, /obj/item/kitchen/cutter)))
 		return .
 

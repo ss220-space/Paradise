@@ -10,6 +10,8 @@
 	var/broken_inhand_icon_state = "broken_beer"
 	/// Directly relates to the `knockdown` duration. Lowered by armor (i.e. helmets).
 	var/bottle_knockdown_duration = BOTTLE_KNOCKDOWN_DEFAULT_DURATION
+	tool_behaviour = TOOL_ROLLINGPIN // Glass bottles can be used as rolling pins when empty
+	toolspeed = 1.3 //it's a little awkward to use, but it's a cylinder alright.
 
 /obj/item/reagent_containers/cup/glass/bottle/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
 	. = ..()
@@ -17,6 +19,13 @@
 	if(isliving(target) && user.a_intent == INTENT_HARM && is_glass)
 		context[SCREENTIP_CONTEXT_RMB] = "Разбить бутылку о цель"
 		return CONTEXTUAL_SCREENTIP_SET
+
+/obj/item/reagent_containers/cup/glass/bottle/on_reagent_change(datum/reagents/holder, ...)
+	. = ..()
+	if(is_glass && !reagents?.total_volume)
+		tool_behaviour = TOOL_ROLLINGPIN // Glass bottles can be used as rolling pins when empty
+	else
+		tool_behaviour = null
 
 /obj/item/reagent_containers/cup/glass/bottle/interact_with_atom_secondary(atom/target, mob/living/user, list/modifiers)
 	if(user.a_intent == INTENT_HARM)
@@ -65,6 +74,39 @@
 		return ..()
 	return FALSE // instead of splashing, hit them with the bottle!
 
+/*
+ * Proc to make the bottle spill some of its contents out in a froth geyser of varying intensity/height
+ * Arguments:
+ * * offset_x = pixel offset by x from where the froth animation will start
+ * * offset_y = pixel offset by y from where the froth animation will start
+ * * intensity = how strong the effect is, both visually and in the amount of reagents lost. comes in three flavours
+*/
+/obj/item/reagent_containers/cup/glass/bottle/proc/make_froth(offset_x, offset_y, intensity)
+	if(!intensity)
+		return
+
+	if(!reagents.total_volume)
+		return
+
+	var/amount_lost = intensity * 5
+	reagents.remove_all(amount_lost)
+
+	visible_message(span_warning("Часть содержимого [declent_ru(GENITIVE)] вырывается наружу!"))
+	var/intensity_state = null
+	switch(intensity)
+		if(1)
+			intensity_state = "low"
+		if(2)
+			intensity_state = "medium"
+		if(3)
+			intensity_state = "high"
+	///The froth fountain that we are sticking onto the bottle
+	var/mutable_appearance/froth = mutable_appearance('icons/obj/drinks/drink_effects.dmi', "froth_bottle_[intensity_state]")
+	froth.pixel_w = offset_x
+	froth.pixel_z = offset_y
+	add_overlay(froth)
+	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, cut_overlay), froth), 2 SECONDS)
+
 /obj/item/reagent_containers/cup/glass/bottle/decompile_act(obj/item/matter_decompiler/C, mob/user)
 	if(!reagents.total_volume)
 		C.stored_comms["glass"] += 3
@@ -75,21 +117,28 @@
 // MARK: Broken Bottle
 /obj/item/broken_bottle
 	name = "broken bottle"
-	desc = "Бутылка с острым побитым дном."
-	icon = 'icons/obj/drinks.dmi'
+	desc = "Стеклянная бутылка с острым побитым дном."
+	icon = 'icons/obj/drinks/drink_effects.dmi'
 	icon_state = "broken_bottle"
 	force = 9
 	throwforce = 5
 	throw_speed = 3
 	throw_range = 5
-	w_class = WEIGHT_CLASS_TINY
-	item_state = "beer"
+	w_class = WEIGHT_CLASS_SMALL
+	item_state = "broken_beer"
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	attack_verb = list("уколол", "полоснул", "поранил")
-	var/icon/broken_outline = icon('icons/obj/drinks.dmi', "broken")
-	sharp = 1
+	sharp = TRUE
 	embed_chance = 10
 	embedded_ignore_throwspeed_threshold = TRUE
+	/// The mask image for mimicking a broken-off bottom of the bottle
+	var/static/icon/broken_outline = icon('icons/obj/drinks/drink_effects.dmi', "broken")
+	/// The mask image for mimicking a broken-off neck of the bottle
+	var/static/icon/flipped_broken_outline = icon('icons/obj/drinks/drink_effects.dmi', "broken-flipped")
+
+/obj/item/broken_bottle/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/caltrop, min_damage = force)
 
 /obj/item/broken_bottle/get_ru_names()
 	return alist(
@@ -108,10 +157,14 @@
 
 /// Mimics the appearance and properties of the passed in bottle.
 /// Takes the broken bottle to mimic, and the thing the bottle was broken agaisnt as args
-/obj/item/broken_bottle/proc/mimic_broken(obj/item/reagent_containers/cup/glass/to_mimic, atom/target)
+/obj/item/broken_bottle/proc/mimic_broken(obj/item/reagent_containers/cup/glass/to_mimic, atom/target, break_top)
 	icon_state = to_mimic.icon_state
-	var/icon/drink_icon = new('icons/obj/drinks.dmi', icon_state)
-	drink_icon.Blend(broken_outline, ICON_OVERLAY, rand(5), 1)
+	var/icon/drink_icon = new(to_mimic.icon, icon_state)
+	if(break_top) //if the bottle breaks its top off instead of the bottom
+		desc = "Стеклянная бутылка с отбитым горлышком."
+		drink_icon.Blend(flipped_broken_outline, ICON_OVERLAY, rand(5), 0)
+	else
+		drink_icon.Blend(broken_outline, ICON_OVERLAY, rand(5), 1)
 	drink_icon.SwapColor(rgb(255, 0, 220, 255), rgb(0, 0, 0, 0))
 	icon = drink_icon
 
@@ -119,14 +172,13 @@
 		force = 0
 		throwforce = 0
 		set_ru_names_suffix(" (разорван[GEND_A_O_Y(to_mimic)])")
-		desc = "Картонная упаковка с разорванным дном. Можно порезаться."
+		desc = "Картонная упаковка с разорванным дном."
 	else
 		if(prob(33))
-			var/obj/item/shard/stab_with = new(to_mimic.drop_location())
-			target.Bumped(stab_with)
+			new /obj/item/shard(to_mimic.drop_location())
 		playsound(src, SFX_SHATTER, 70, TRUE)
+		set_ru_names_suffix(" (разбит[GEND_A_O_Y(to_mimic)])")
 	name = "broken [to_mimic.name]"
-	set_ru_names_suffix(" (разбит[GEND_A_O_Y(to_mimic)])")
 	to_mimic.transfer_fingerprints_to(src)
 
 // MARK: Alcohole Bottles
@@ -438,22 +490,6 @@
 		PREPOSITIONAL = "фернете \"Фернет Бронка\"",
 	)
 
-/obj/item/reagent_containers/cup/glass/bottle/champagne
-	name = "Sparkling Sunny Champagne"
-	desc = "Бутылка чистого обжигающего солнца, готовая поразить ваш мозг."
-	icon_state = "champagnebottle"
-	list_reagents = list(/datum/reagent/consumable/ethanol/champagne = 100)
-
-/obj/item/reagent_containers/cup/glass/bottle/champagne/get_ru_names()
-	return alist(
-		NOMINATIVE = "шампанское \"Сверкающее Солнце\"",
-		GENITIVE = "шампанского \"Сверкающее Солнце\"",
-		DATIVE = "шампанскому \"Сверкающее Солнце\"",
-		ACCUSATIVE = "шампанское \"Сверкающее Солнце\"",
-		INSTRUMENTAL = "шампанским \"Сверкающее Солнце\"",
-		PREPOSITIONAL = "шампанском \"Сверкающее Солнце\"",
-	)
-
 /obj/item/reagent_containers/cup/glass/bottle/aperol
 	name = "Jungle Aperol Aperitivo"
 	desc = "Настоящая засажа для вашей печени."
@@ -582,6 +618,212 @@
 		PREPOSITIONAL = "вине \"Высокомерная Зелёная Крыса\"",
 	)
 
+// MARK: Champagne
+/obj/item/reagent_containers/cup/glass/bottle/champagne
+	name = "Sparkling Sunny Champagne"
+	desc = "Бутылка чистого обжигающего солнца, готовая поразить ваш мозг."
+	icon_state = "champagne_bottle"
+	base_icon_state = "champagne_bottle"
+	initial_reagent_flags = TRANSPARENT
+	list_reagents = list(/datum/reagent/consumable/ethanol/champagne = 100)
+	drink_type = ALCOHOL
+	/// Basic chance of succesful sabrage; increases the chance per 1 force of the attacking sharp item.
+	var/sabrage_success_percentile = 5
+	/// Whether this bottle was a victim of a successful sabrage attempt.
+	var/sabraged = FALSE
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/get_ru_names()
+	return alist(
+		NOMINATIVE = "шампанское \"Сверкающее Солнце\"",
+		GENITIVE = "шампанского \"Сверкающее Солнце\"",
+		DATIVE = "шампанскому \"Сверкающее Солнце\"",
+		ACCUSATIVE = "шампанское \"Сверкающее Солнце\"",
+		INSTRUMENTAL = "шампанским \"Сверкающее Солнце\"",
+		PREPOSITIONAL = "шампанском \"Сверкающее Солнце\"",
+	)
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	if(!is_open_container())
+		if(isnull(held_item) || held_item == src)
+			context[SCREENTIP_CONTEXT_LMB] = "Открыть пробку"
+			return CONTEXTUAL_SCREENTIP_SET
+		if(held_item.get_sharpness())
+			context[SCREENTIP_CONTEXT_LMB] = "Сделать сабраж"
+			return CONTEXTUAL_SCREENTIP_SET
+	return ..()
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/attack_self(mob/user)
+	if(is_open_container())
+		return ..()
+	balloon_alert(user, "откупоривание...")
+	if(do_after(user, 1 SECONDS, src))
+		return pop_cork(user, sabrage = FALSE, froth_severity = pick(0, 1))
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	. = ..()
+	if(. & ITEM_INTERACT_ANY_BLOCKER)
+		return .
+	if(is_open_container())
+		return NONE
+
+	// TODO: заменить на (tool.get_sharpness() != SHARP_EDGED) после порта системы sharpness с ТГ
+	if(!tool.get_sharpness())
+		return NONE
+
+	if(tool != user.get_active_hand()) //no TK allowed
+		to_chat(user, span_userdanger("Такой трюк выше ваших навыков телекинеза!"))
+		return ITEM_INTERACT_BLOCKING
+
+	if(tool.force < 5)
+		balloon_alert(user, "недостаточно тяжело!")
+		return ITEM_INTERACT_BLOCKING
+
+	playsound(user, 'sound/items/unsheath.ogg', 25, TRUE)
+	balloon_alert(user, "подготовка к взмаху...")
+	if(!do_after(user, 2 SECONDS, src)) //takes longer because you are supposed to take the foil off the bottle first
+		return ITEM_INTERACT_BLOCKING
+
+	// calculate success chance. example: captain's sabre - 15 force = 75% chance
+	var/sabrage_chance = (tool.force * sabrage_success_percentile)
+
+	if(prob(sabrage_chance))
+		/// Severity of the resulting froth to pass to make_froth()
+		var/severity_to_pass
+		if(sabrage_chance > 100)
+			severity_to_pass = 0
+		else
+			switch(sabrage_chance) //the less likely we were to succeed, the more of the drink will end up wasted in froth
+				if(1 to 33)
+					severity_to_pass = 3
+				if(34 to 66)
+					severity_to_pass = 2
+				if(67 to 99)
+					severity_to_pass = 1
+		return pop_cork(user, sabrage = TRUE, froth_severity = severity_to_pass) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_BLOCKING
+
+	user.visible_message(
+		span_danger("[user] провалива[PLUR_ET_YUT(user)] сабраж и разруба[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] пополам, обливая себя!"),
+		span_danger("Вы проваливаете трюк и разрубаете [declent_ru(ACCUSATIVE)] пополам, обливая себя!"),
+	)
+	// TODO: раскомментировать после порта системы mood_event с ТГ
+	// user.add_mood_event("sabrage_fail", /datum/mood_event/sabrage_fail)
+	return smash(target = user, break_top = TRUE) ? ITEM_INTERACT_SUCCESS : ITEM_INTERACT_BLOCKING
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/update_icon_state()
+	. = ..()
+	if(is_open_container())
+		if(sabraged)
+			icon_state = "[base_icon_state]_sabrage"
+		else
+			icon_state = "[base_icon_state]_popped"
+	else
+		icon_state = base_icon_state
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/proc/pop_cork(mob/living/user, sabrage, froth_severity)
+	if(!sabrage)
+		user.visible_message(
+			span_danger("[user] ослабля[PLUR_ET_YUT(user)] пробку [declent_ru(GENITIVE)], и она с огромной силой вылетает из бутылки."),
+			span_notice("Вы элегантно ослабляете пробку [declent_ru(GENITIVE)], и она с огромной силой вылетает из бутылки."),
+		)
+	else
+		sabraged = TRUE
+		user.visible_message(
+			span_danger("[user] чисто сруба[PLUR_ET_YUT(user)] пробку [declent_ru(GENITIVE)], отправляя её в полёт с огромной силой."),
+			span_notice("Вы элегантно срубаете пробку [declent_ru(GENITIVE)], отправляя её в полёт с огромной силой."),
+		)
+		// TODO: раскомментировать после порта системы mood_event с ТГ
+		/*
+		for(var/mob/living/carbon/stunt_witness in view(7, user))
+			stunt_witness.clear_mood_event("sabrage_success")
+			if(stunt_witness == user)
+				stunt_witness.add_mood_event("sabrage_success", /datum/mood_event/sabrage_success)
+				continue
+			stunt_witness.add_mood_event("sabrage_witness", /datum/mood_event/sabrage_witness)
+		*/
+
+	add_container_flags(OPENCONTAINER)
+	playsound(src, 'sound/items/champagne_pop.ogg', 70, TRUE)
+	update_appearance()
+	make_froth(offset_x = 0, offset_y = sabraged ? 13 : 15, intensity = froth_severity) //the y offset for sabraged is lower because the bottle's lip is smashed
+	/// Type of cork to fire away
+	var/obj/projectile/bullet/cork_to_fire = sabraged ? /obj/projectile/bullet/champagne_cork/sabrage : /obj/projectile/bullet/champagne_cork
+	/// Our resulting cork projectile
+	var/obj/projectile/bullet/champagne_cork/popped_cork = new cork_to_fire(drop_location())
+	popped_cork.firer = user
+	popped_cork.firer_source_atom = src
+	popped_cork.fire(dir2angle(user.dir) + rand(-30, 30))
+	return TRUE
+
+/obj/item/reagent_containers/cup/glass/bottle/champagne/cursed
+	sabrage_success_percentile = 0 //force of the sharp item used to sabrage will not increase success chance
+
+/obj/projectile/bullet/champagne_cork
+	name = "champagne cork"
+	gender = FEMALE
+	icon = 'icons/obj/drinks/drink_effects.dmi'
+	icon_state = "champagne_cork"
+	hitsound = 'sound/weapons/genhit.ogg'
+	damage = 10
+	impact_effect_type = null
+	ricochets_max = 3
+	ricochet_chance = 70
+	range = 7
+	knockdown = 2 SECONDS
+	var/drop_type = /obj/item/trash/champagne_cork
+	var/dropped = FALSE
+
+/obj/projectile/bullet/champagne_cork/get_ru_names()
+	return alist(
+		NOMINATIVE = "пробка от шампанского",
+		GENITIVE = "пробки от шампанского",
+		DATIVE = "пробке от шампанского",
+		ACCUSATIVE = "пробку от шампанского",
+		INSTRUMENTAL = "пробкой от шампанского",
+		PREPOSITIONAL = "пробке от шампанского",
+	)
+
+// TODO: заменить на AddElement(/datum/element/projectile_drop, drop_type) после порта элемента с ТГ
+/obj/projectile/bullet/champagne_cork/on_hit(atom/target, blocked = 0)
+	. = ..()
+	handle_drop()
+
+/obj/projectile/bullet/champagne_cork/on_range()
+	handle_drop()
+	..()
+
+/obj/projectile/bullet/champagne_cork/proc/handle_drop()
+	if(!dropped && drop_type)
+		new drop_type(loc)
+		dropped = TRUE
+
+/obj/projectile/bullet/champagne_cork/sabrage
+	icon_state = "champagne_cork_sabrage"
+	damage = 12
+	ricochets_max = 2 //bit heavier
+	range = 6
+	drop_type = /obj/item/trash/champagne_cork/sabrage
+
+/obj/item/trash/champagne_cork
+	name = "champagne cork"
+	desc = "Пробка от бутылки шампанского."
+	gender = FEMALE
+	icon = 'icons/obj/drinks/drink_effects.dmi'
+	icon_state = "champagne_cork"
+
+/obj/item/trash/champagne_cork/get_ru_names()
+	return alist(
+		NOMINATIVE = "пробка от шампанского",
+		GENITIVE = "пробки от шампанского",
+		DATIVE = "пробке от шампанского",
+		ACCUSATIVE = "пробку от шампанского",
+		INSTRUMENTAL = "пробкой от шампанского",
+		PREPOSITIONAL = "пробке от шампанского",
+	)
+
+/obj/item/trash/champagne_cork/sabrage
+	desc = "Пробка от бутылки шампанского вместе с чисто срубленным стеклянным горлышком."
+	icon_state = "champagne_cork_sabrage"
+
 // MARK: Juice Packs
 
 /**
@@ -592,6 +834,7 @@
 	item_state = "carton"
 	throwforce = 0
 	is_glass = FALSE
+	tool_behaviour = null
 
 /obj/item/reagent_containers/cup/glass/bottle/juice/orangejuice
 	name = "orange juice"
@@ -679,6 +922,8 @@
 	desc = "Бутылка с зажигательной смесью. Обязательный элемент экипировки любого бунтаря или революционера. Поджигайте и бросайте."
 	icon_state = "vodkabottle"
 	list_reagents = list()
+	heatable = FALSE
+	var/active = FALSE
 	var/static/list/accelerants = list(
 		/datum/reagent/consumable/ethanol,
 		/datum/reagent/fuel,
@@ -689,7 +934,6 @@
 		/datum/reagent/plasma,
 		/datum/reagent/plasma_dust
 	)
-	var/active = FALSE
 
 /obj/item/reagent_containers/cup/glass/bottle/molotov/get_ru_names()
 	return alist(
@@ -701,30 +945,20 @@
 		PREPOSITIONAL = "коктейле Молотова",
 	)
 
-/obj/item/reagent_containers/cup/glass/bottle/molotov/update_desc(updates = ALL)
-	. = ..()
-	desc = initial(desc)
-	if(!is_glass)
-		desc += " Вы не уверены, что сделать это из коробки было самой удачной идеей."
-
 /obj/item/reagent_containers/cup/glass/bottle/molotov/update_icon_state()
 	var/obj/item/reagent_containers/cup/glass/bottle/bottle = locate() in contents
 	if(bottle)
 		icon_state = bottle.icon_state
 
-/obj/item/reagent_containers/cup/glass/bottle/molotov/update_overlays()
-	. = ..()
-	if(active)
-		. += GLOB.fire_overlay
-
 /obj/item/reagent_containers/cup/glass/bottle/molotov/CheckParts(list/parts_list)
-	..()
 	var/obj/item/reagent_containers/cup/glass/bottle/bottle = locate() in contents
-	if(bottle)
-		bottle.reagents.copy_to(src, 100)
-		if(!bottle.is_glass)
-			is_glass = FALSE
-		update_appearance(UPDATE_DESC|UPDATE_ICON)
+	if(!bottle)
+		return ..()
+	icon_state = bottle.icon_state
+	bottle.reagents.copy_to(src, 100)
+	if(!bottle.is_glass)
+		is_glass = FALSE
+	return ..()
 
 /obj/item/reagent_containers/cup/glass/bottle/molotov/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum, do_splash = FALSE)
 	..(hit_atom, throwingdatum, do_splash = FALSE)
@@ -742,28 +976,22 @@
 			target.fire_act()
 		new /obj/effect/hotspot/fake(get_turf(target))
 
-/obj/item/reagent_containers/cup/glass/bottle/molotov/attackby(obj/item/I, mob/user, params)
-	. = ..()
+/obj/item/reagent_containers/cup/glass/bottle/molotov/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(tool.get_temperature() < FIRE_MINIMUM_TEMPERATURE_TO_EXIST || active)
+		return NONE
 
-	if(ATTACK_CHAIN_CANCEL_CHECK(.) || !I.get_temperature())
-		return .
-
-	add_fingerprint(user)
-	if(active)
-		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] уже горит."))
-		return .
-	. |= ATTACK_CHAIN_SUCCESS
 	active = TRUE
 	var/turf/bombturf = get_turf(src)
-	message_admins("[ADMIN_LOOKUP(user)] has primed a [name] for detonation at [ADMIN_COORDJMP(bombturf)].")
 	add_game_logs("has primed a [name] for detonation at [AREACOORD(bombturf)].", user)
+
 	user.visible_message(
 		span_danger("[user] поджигает [declent_ru(ACCUSATIVE)]!"),
 		span_notice("Вы поджигаете [declent_ru(ACCUSATIVE)]."),
 	)
 	add_overlay(GLOB.fire_overlay)
 	if(!is_glass)
-		addtimer(CALLBACK(src, PROC_REF(explode), 5 SECONDS))
+		addtimer(CALLBACK(src, PROC_REF(explode)), 5 SECONDS)
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/cup/glass/bottle/molotov/proc/explode()
 	if(!active)
@@ -784,6 +1012,8 @@
 			return
 		to_chat(user, span_notice("Вы гасите пламя у [declent_ru(GENITIVE)]."))
 		active = FALSE
-		update_icon(UPDATE_OVERLAYS)
+		cut_overlay(GLOB.fire_overlay)
+		return
+	return ..()
 
 #undef BOTTLE_KNOCKDOWN_DEFAULT_DURATION
