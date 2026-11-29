@@ -17,8 +17,6 @@
 	var/datum/aoe_targeting/targeting
 
 /datum/action/cooldown/spell/list_target/PreActivate(atom/caster)
-	if(isnull(targeting.owner))
-		targeting.owner = owner
 	var/list/list_targets = get_list_targets(caster, target_radius)
 	if(!length(list_targets))
 		caster.balloon_alert(caster, "no targets nearby!")
@@ -36,11 +34,9 @@
 
 /// Get a list of living targets in radius of the center to put in the target list.
 /datum/action/cooldown/spell/list_target/proc/get_list_targets(atom/center, target_radius = 7)
+	if(isnull(targeting))
+		targeting = new targeting_type(owner, src)
 	return targeting.get_targets(center, target_radius)
-
-/datum/action/cooldown/spell/list_target/New(Target, original)
-	. = ..()
-	targeting = new targeting_type(owner, src)
 
 /datum/action/cooldown/spell/list_target/Destroy()
 	QDEL_NULL(targeting)
@@ -48,6 +44,6 @@
 
 /datum/action/cooldown/spell/list_target/Remove(mob/living/remove_from)
 	. = ..()
-	// A spell made without a target outlives its mob, so it must not keep the mob.
-	if(targeting)
-		targeting.owner = null
+	// Nothing deletes a spell made without a target, so it must not keep a cycle with its targeting.
+	// The next cast makes a new one for the current owner.
+	QDEL_NULL(targeting)
