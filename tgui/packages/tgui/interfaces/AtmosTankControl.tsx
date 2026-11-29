@@ -49,15 +49,15 @@ export const AtmosTankControl = (props) => {
               )}
 
               {GASES.map((g) =>
-                s[g.tlv] ? (
+                s[g.path] ? (
                   <LabeledList.Item key={g.id} label={g.label}>
                     <ProgressBar
                       color={g.color}
-                      value={s[g.tlv]}
+                      value={s[g.path]}
                       minValue={0}
                       maxValue={100}
                     >
-                      {`${toFixed(s[g.tlv], 2)}%`}
+                      {`${toFixed(s[g.path], 2)}%`}
                     </ProgressBar>
                   </LabeledList.Item>
                 ) : (

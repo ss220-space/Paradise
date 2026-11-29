@@ -67,7 +67,7 @@
 	var/list/modifiers = params2list(params)
 
 	var/ctrl_click = LAZYACCESS(modifiers, CTRL_CLICK)
-	var/list/gas_ids = GLOB.meta_gas_info[META_GAS_ID]
+	var/list/gas_ids = GAS_META[META_GAS_ID]
 	if(LAZYACCESS(modifiers, LEFT_CLICK))
 		var/datum/gas_mixture/air = new()
 		air.set_temperature(temperature)
