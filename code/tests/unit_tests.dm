@@ -36,6 +36,7 @@
 #include "test_reaction_subtype_amount.dm"
 #include "test_reagent_id_typos.dm"
 #include "test_security_levels.dm"
+#include "test_shuttle_dock_air.dm"
 #include "test_spawn_humans.dm"
 #include "test_spritesheets.dm"
 #include "test_sql.dm"
