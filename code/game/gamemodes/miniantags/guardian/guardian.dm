@@ -63,9 +63,11 @@ GLOBAL_LIST_EMPTY(parasites)
 	if(!host)
 		return
 	summoner = host
+	ADD_TRAIT(summoner, TRAIT_CASTABLE_LOC, src.type)
 	host.grant_guardian_actions(src)
 
 /mob/living/simple_animal/hostile/guardian/Destroy()
+	REMOVE_TRAIT(summoner, TRAIT_CASTABLE_LOC, src.type)
 	GLOB.parasites -= src
 	return ..()
 
