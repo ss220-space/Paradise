@@ -134,6 +134,7 @@
 
 		var/shoestep_type = prepared_steps[FOOTSTEP_MOB_SHOE]
 		if(!isnull(shoestep_type) && footstep_sounds[shoestep_type]) // shoestep type can be null
+			play_fov_effect(source, DEFAULT_SIGHT_DISTANCE, "footstep", source.dir)
 			playsound(source.loc, pick(footstep_sounds[shoestep_type][1]),
 				footstep_sounds[shoestep_type][2] * volume,
 				TRUE,
@@ -143,11 +144,13 @@
 		// we are barefoot
 
 		if(source.dna.species.special_step_sounds)
+			play_fov_effect(source, DEFAULT_SIGHT_DISTANCE, "footstep", source.dir)
 			playsound(source.loc, pick(source.dna.species.special_step_sounds), 50, TRUE, falloff_distance = 1, vary = sound_vary)
 		else
 			var/barefoot_type = prepared_steps[FOOTSTEP_MOB_BAREFOOT]
 			var/bare_footstep_sounds = GLOB.barefootstep
 			if(!isnull(barefoot_type) && bare_footstep_sounds[barefoot_type]) // barefoot_type can be null
+				play_fov_effect(source, DEFAULT_SIGHT_DISTANCE, "footstep", source.dir)
 				playsound(source.loc, pick(bare_footstep_sounds[barefoot_type][1]),
 					bare_footstep_sounds[barefoot_type][2] * volume,
 					TRUE,
