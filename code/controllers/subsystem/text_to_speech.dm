@@ -375,11 +375,10 @@ SUBSYSTEM_DEF(tts)
 
 	tts_request_succeeded++
 
-	var/voice = provider.process_response(response)
-	if(!voice)
+	if(!provider.process_response(response, "[filename].ogg"))
+		// Without a file the queued players can never run; a later request for the phrase starts over
+		tts_queue -= filename
 		return
-
-	rustg_file_write(voice, "[filename].ogg", "true")
 
 	if(!CONFIG_GET(flag/tts_cache))
 		addtimer(CALLBACK(src, PROC_REF(cleanup_tts_file), "[filename].ogg"), 30 SECONDS)
@@ -610,7 +609,7 @@ SUBSYSTEM_DEF(tts)
 	. = replacetext(., regex(@"(?<![a-zA-Zа-яёА-ЯЁ])[a-zA-Zа-яёА-ЯЁ]+?(?![a-zA-Zа-яёА-ЯЁ])", "igm"), /proc/tts_word_replacer)
 	for(var/job in tts_job_replacements)
 		. = replacetext(., regex(job, "igm"), tts_job_replacements[job])
-	. = rustg_latin_to_cyrillic(.)
+	. = rustlib_latin_to_cyrillic(.)
 	. = replacetext(., regex(@"-?\d+\.\d+", "g"), /proc/dec_in_words)
 	. = replacetext(., regex(@"-?\d+", "g"), /proc/num_in_words)
 	if(sanitized_messages_caching)
