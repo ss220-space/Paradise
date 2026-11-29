@@ -2601,9 +2601,8 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 ///////////// Station Goals
 
 /datum/supply_packs/misc/station_goal
-	name = "Пустой ящик с задачей смены"
+	name = "HEADER"
 	cost = 10
-	special = TRUE
 	containername = "пустой ящик с задачей смены"
 	container_ru_names = alist(
 		NOMINATIVE = "пустой ящик с задачей смены",

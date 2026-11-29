@@ -3673,7 +3673,13 @@
 		var/picked = tgui_input_list(usr, "Choose goal type", items = type_choices)
 		if(!picked)
 			return
-		var/datum/station_goal/G = new picked()
+		var/datum/station_goal/G
+		for(var/datum/station_goal/project in SSticker.mode.station_projects)
+			if(project.type == picked && !(project in SSticker.mode.station_goals))
+				G = project
+				break
+		if(!G)
+			G = new picked()
 		if(picked == /datum/station_goal)
 			var/newname = tgui_input_text(usr, "Enter goal name:")
 			if(!newname)
@@ -3684,6 +3690,9 @@
 				return
 			G.report_message = description
 		log_and_message_admins("created \"[G.name]\" station goal.")
+		if(!(G in SSticker.mode.station_projects))
+			SSticker.mode.station_projects += G
+			G.prepare_project()
 		SSticker.mode.station_goals += G
 		modify_goals()
 

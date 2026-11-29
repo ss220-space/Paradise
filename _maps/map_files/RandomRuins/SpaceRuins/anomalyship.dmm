@@ -764,7 +764,7 @@
 /turf/simulated/floor/plating,
 /area/ae13/miner)
 "tx" = (
-/obj/effect/spawner/lootdrop/bluespace_tap/organic,
+/obj/effect/spawner/lootdrop/bluespace_tap/organic_rare,
 /turf/simulated/floor/plating/asteroid{
 	icon_state = "asteroidfloor";
 	name = "floor"
@@ -1307,7 +1307,7 @@
 /turf/simulated/floor/holofloor,
 /area/ae13/hall)
 "Fl" = (
-/obj/effect/spawner/lootdrop/bluespace_tap/hat,
+/obj/effect/spawner/lootdrop/bluespace_tap/clothes_uncommon,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "sepia"
