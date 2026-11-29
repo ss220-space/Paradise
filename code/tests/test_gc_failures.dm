@@ -40,15 +40,10 @@
 		/datum/action/cooldown/spell/aoe/knock,
 		/datum/action/cooldown/spell/aoe/magic_missile/lesser,
 		/datum/action/cooldown/spell/list_target/impregnate,
-		// Energy sphere projectiles
-		/obj/projectile/energy/sphere,
-		/obj/projectile/energy/sphere/attack,
-		/obj/projectile/energy/sphere/heal,
 		// Nuclear rod fabricators
 		/obj/machinery/nuclear_rod_fabricator,
 		/obj/machinery/nuclear_rod_fabricator/upgraded,
 		// Other objects and datums
-		/obj/structure/energy_net,
 		/datum/component/material_container,
 	)
 	/// How long each object waits in the check queue during this test.
