@@ -1,7 +1,4 @@
 
-/// Nothing will be filtered.
-#define FILTER_NOTHING -1
-
 /obj/machinery/atmospherics/trinary/filter
 	name = "gas filter"
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/filter.dmi'
@@ -192,11 +189,7 @@
 	data["on"] = on
 	data["rate"] = round(transfer_rate)
 	data["max_rate"] = round(MAX_TRANSFER_RATE)
-	data["filter_types"] = list()
-	var/cached_gas_ids = GLOB.meta_gas_info[META_GAS_ID]
-	for(var/path, id in cached_gas_ids)
-		data["filter_types"] += list(list("gas_id" = id, "enabled" = (path in filter_type)))
-
+	data["filter_types"] = filter_type
 	return data
 
 /obj/machinery/atmospherics/trinary/filter/ui_act(action, list/params)
@@ -210,14 +203,16 @@
 			return TRUE
 
 		if("toggle_filter")
-			if(!gas_id2path(params["val"]))
+			var/value = text2path(params["val"])
+			if(!value)
 				return TRUE
-			filter_type ^= gas_id2path(params["val"])
 			var/change
-			if(gas_id2path(params["val"]) in filter_type)
-				change = "added"
-			else
+			if(value in filter_type)
+				filter_type -= value
 				change = "removed"
+			else
+				filter_type[value] = TRUE
+				change = "added"
 			var/gas_name = GLOB.meta_gas_info[META_GAS_NAME][gas_id2path(params["val"])]
 			usr.investigate_log("[change] [gas_name] from the filter type.", INVESTIGATE_ATMOS)
 			. = TRUE
@@ -249,30 +244,28 @@
 //FROM MAPS
 
 /obj/machinery/atmospherics/trinary/filter/o2
-	filter_type = list(/datum/gas/oxygen)
+	filter_type = list(/datum/gas/oxygen = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/n2o
-	filter_type = list(/datum/gas/nitrous_oxide)
+	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/co2
-	filter_type = list(/datum/gas/carbon_dioxide)
+	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/n2
-	filter_type = list(/datum/gas/nitrogen)
+	filter_type = list(/datum/gas/nitrogen = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/flipped/n2o
-	filter_type = list(/datum/gas/nitrous_oxide)
+	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/flipped/co2
-	filter_type = list(/datum/gas/carbon_dioxide)
+	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/flipped/o2
-	filter_type = list(/datum/gas/oxygen)
+	filter_type = list(/datum/gas/oxygen = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/flipped/n2
-	filter_type = list(/datum/gas/nitrogen)
+	filter_type = list(/datum/gas/nitrogen = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/flipped/none
-	filter_type = FILTER_NOTHING
-
-#undef FILTER_NOTHING
+	filter_type = list()

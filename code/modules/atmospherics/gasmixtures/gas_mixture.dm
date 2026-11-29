@@ -343,7 +343,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	private_temperature = sample.private_temperature
 	for(var/gas_id, value in sample_cached_moles)
 		cached_moles[gas_id] = value
-
+	set_dirty()
 	return TRUE
 
 ///Copies variables from sample, moles multiplicated by partial
@@ -356,6 +356,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	private_temperature = sample.private_temperature
 	for(var/gas_id, amount in sample_cached_moles)
 		cached_moles[gas_id] = amount * partial
+	set_dirty()
 	return TRUE
 
 ///Performs various reactions such as combustion and fabrication
@@ -723,7 +724,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	return remove(amount)
 
 /datum/gas_mixture/proc/clear()
-	values_cut_under(moles, 0, TRUE)
+	moles.Cut()
 	set_dirty()
 
 //Takes the amount of the gas you want to PP as an argument
@@ -854,11 +855,36 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	moles[gas_specie] = amount
 	set_dirty()
 
+/datum/gas_mixture/bound_to_turf/hotspot_expose(temperature, volume)
+	if(temperature > private_temperature)
+		set_dirty()
+		private_hotspot_temperature = max(private_hotspot_temperature, temperature)
+		private_hotspot_volume = max(private_hotspot_volume, (volume / CELL_VOLUME))
+
 /datum/gas_mixture/bound_to_turf/proc/private_unsafe_write()
-	var/list/moles_list = list()
-	var/list/cached_ids = GAS_META[META_GAS_ID]
-	for(var/gas, value in moles)
-		moles_list[cached_ids[gas]] = value
-	moles_list["temperature"] = private_temperature
-	moles_list["turf"] = bound_turf
-	set_tile_atmos(arglist(moles_list))
+	var/list/cached_moles = moles
+	set_tile_atmos(
+		bound_turf,
+		o2 = cached_moles[/datum/gas/oxygen] || 0,
+		co2 = cached_moles[/datum/gas/carbon_dioxide] || 0,
+		n2 = cached_moles[/datum/gas/nitrogen] || 0,
+		plasma = cached_moles[/datum/gas/plasma] || 0,
+		n2o = cached_moles[/datum/gas/nitrous_oxide] || 0,
+		agent_b = cached_moles[/datum/gas/agent_b] || 0,
+		hydrogen = cached_moles[/datum/gas/hydrogen] || 0,
+		water_vapor = cached_moles[/datum/gas/water_vapor] || 0,
+		hypernoblium = cached_moles[/datum/gas/hypernoblium] || 0,
+		nitrium = cached_moles[/datum/gas/nitrium] || 0,
+		tritium = cached_moles[/datum/gas/tritium] || 0,
+		bz = cached_moles[/datum/gas/bz] || 0,
+		pluoxium = cached_moles[/datum/gas/pluoxium] || 0,
+		miasma = cached_moles[/datum/gas/miasma] || 0,
+		freon = cached_moles[/datum/gas/freon] || 0,
+		healium = cached_moles[/datum/gas/healium] || 0,
+		proto_nitrate = cached_moles[/datum/gas/proto_nitrate] || 0,
+		zauker = cached_moles[/datum/gas/zauker] || 0,
+		halon = cached_moles[/datum/gas/halon] || 0,
+		helium = cached_moles[/datum/gas/helium] || 0,
+		antinoblium = cached_moles[/datum/gas/antinoblium] || 0,
+		temperature = private_temperature
+	)

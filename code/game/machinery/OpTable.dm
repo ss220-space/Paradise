@@ -57,7 +57,7 @@
 	if(computer && computer.table == src)
 		computer.table = null
 	computer = null
-	patient = null
+	set_patient(null)
 	QDEL_NULL(air_tank)
 	if(breath_mask?.loc == src)
 		qdel(breath_mask)

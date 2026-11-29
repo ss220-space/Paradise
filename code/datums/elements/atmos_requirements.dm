@@ -58,7 +58,7 @@
 
 	var/turf/simulated/open_turf = target.loc
 	var/datum/gas_mixture/air = open_turf.get_air()
-	if(air)
+	if(isnull(air))
 		if(can_breathe_vacuum)
 			return TRUE
 		if(min_oxy || min_plasma || min_n2 || min_co2)
@@ -80,10 +80,10 @@
 /datum/element/atmos_requirements/proc/get_atmos_req_list(datum/gas_mixture/air)
 	var/open_turf_moles = air.moles
 	var/list/return_gases = list()
-	return_gases["plas"] = open_turf_moles[/datum/gas/plasma] || 0
-	return_gases["oxy"] = (open_turf_moles[/datum/gas/oxygen] + (open_turf_moles[/datum/gas/pluoxium] * PLUOXIUM_PROPORTION)) || 0
-	return_gases["n2"] = open_turf_moles[/datum/gas/nitrogen] || 0
-	return_gases["co2"] = open_turf_moles[/datum/gas/carbon_dioxide] || 0
+	return_gases["plas"] = open_turf_moles[/datum/gas/plasma]
+	return_gases["oxy"] = (open_turf_moles[/datum/gas/oxygen] + (open_turf_moles[/datum/gas/pluoxium] * PLUOXIUM_PROPORTION))
+	return_gases["n2"] = open_turf_moles[/datum/gas/nitrogen]
+	return_gases["co2"] = open_turf_moles[/datum/gas/carbon_dioxide]
 
 	return return_gases
 

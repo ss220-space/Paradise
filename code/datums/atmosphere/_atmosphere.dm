@@ -70,5 +70,5 @@
 		env_args[cached_gas_id[gas_id]] = gas_amount
 	gas_string_builder += "TEMP=[gasmix.private_temperature]"
 	gas_string = gas_string_builder.Join(";")
-
+	env_args["temperature"] = gasmix.private_temperature
 	env_id = create_environment(arglist(env_args))

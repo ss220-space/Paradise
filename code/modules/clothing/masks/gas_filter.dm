@@ -125,6 +125,15 @@
 		/datum/gas/nitrous_oxide,
 	)
 
+/obj/item/gas_filter/vox
+	name = "vox atmospheric gas filter"
+	high_filtering_gases = list(
+		/datum/gas/oxygen,
+		/datum/gas/carbon_dioxide,
+		/datum/gas/nitrous_oxide,
+		/datum/gas/plasma
+	)
+
 #undef HIGH_FILTERING_MOLES
 #undef HIGH_FILTERING_RATIO
 #undef LOW_FILTERING_MOLES

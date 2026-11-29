@@ -203,7 +203,7 @@ export const RADIO_CHANNELS: Channel[] = [
   },
 ] as const;
 
-const GASES = [
+export const GASES = [
   {
     id: 'o2',
     path: '/datum/gas/oxygen',

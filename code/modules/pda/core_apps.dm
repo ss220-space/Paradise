@@ -113,8 +113,8 @@
 		var/datum/gas_mixture/environment = location.get_air()
 
 		var/list/gas_data = environment.moles
-		var/pressure = gas_data[TLV_PRESSURE]
-		var/total_moles = gas_data[TLV_TOTAL_MOLES]
+		var/pressure = environment.return_pressure()
+		var/total_moles = environment.total_moles()
 
 		if(total_moles)
 			var/datum/tlv/tlv
@@ -128,7 +128,7 @@
 			tlv = tlv_list[TLV_PRESSURE]
 			results += list(list("entry" = "Pressure", "units" = "kPa", "val" = "[round(pressure, 0.1)]", "danger" = tlv.get_danger_level(pressure)))
 			tlv = tlv_list[TLV_TEMPERATURE]
-			var/temperature = gas_data[TLV_TEMPERATURE]
+			var/temperature = environment.temperature()
 			results += list(list("entry" = "Temperature", "units" = "C", "val" = "[round(temperature - T0C, 0.1)]", "danger" = tlv.get_danger_level(temperature)))
 
 	if(isnull(results))

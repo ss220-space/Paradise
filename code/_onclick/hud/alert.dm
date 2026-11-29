@@ -1003,7 +1003,6 @@
 /atom/movable/screen/alert/bronchodilated
 	name = "Bronchodilated"
 	desc = "You feel like your lungs are larger than usual! You're taking deeper breaths!"
-	icon_state = "bronchodilated"
 	overlay_icon = 'icons/obj/surgery.dmi'
 	overlay_state = "lungs"
 

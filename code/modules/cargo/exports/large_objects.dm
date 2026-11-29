@@ -33,7 +33,7 @@
 	var/list/gas_base_values = GAS_META[META_BASE_VALUE]
 	for(var/gas_type, amount in canister_mix.moles)
 		var/datum/gas/gas = gas_type
-		if(gas.cargo_flags & GAS_EXPORTABLE)
+		if(!(gas.cargo_flags & GAS_EXPORTABLE))
 			continue
 		worth += ROUND_UP(gas_base_values[gas_type] * amount)
 		if(worth > MAX_GAS_CREDITS)

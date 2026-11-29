@@ -1672,10 +1672,10 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 			firemodifier = min(firemodifier, 0)
 
 		// this can go below 5 at log 2.5
-		var/burn_damage = max(log(2 - firemodifier, (humi.coretemperature - humi.get_body_temp_normal(apply_change=FALSE))) - 5, 0)
+		var/burn_damage = max(log(2 - firemodifier, (humi.coretemperature - humi.get_body_temp_normal(apply_change = FALSE))) - 5, 0)
 
 		// Apply species and physiology modifiers to heat damage
-		burn_damage = burn_damage * humi.physiology.heat_mod * 0.5 * seconds_per_tick
+		burn_damage = burn_damage * humi.physiology.heat_mod * humi.dna.species.heatmod * 0.5 * seconds_per_tick
 
 		// 40% for level 3 damage on humans to scream in pain
 		if (humi.stat != UNCONSCIOUS && (prob(burn_damage) * 10) / 4)
@@ -1695,7 +1695,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 
 	if(humi.coretemperature < cold_damage_limit && !HAS_TRAIT(humi, TRAIT_RESIST_COLD))
 		var/damage_type = is_hulk ? BRUTE : BURN // Why?
-		var/damage_mod = humi.physiology.cold_mod
+		var/damage_mod = humi.physiology.cold_mod * humi.dna.species.coldmod
 		// Can't be a switch due to http://www.byond.com/forum/post/2750423
 		if(humi.coretemperature in 201 to cold_damage_limit)
 			humi.apply_damage(COLD_DAMAGE_LEVEL_1 * damage_mod * seconds_per_tick, damage_type)
@@ -1745,7 +1745,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		if(HAS_TRAIT(human, TRAIT_RESIST_COLD))
 			human.clear_alert(ALERT_PRESSURE)
 		else
-			var/pressure_damage = min(round(1 + (human.seconds_in_low_pressure / 80 SECONDS), 0.05) * BASE_LOW_PRESSURE_DAMAGE, MAX_LOW_PRESSURE_DAMAGE) * seconds_per_tick
+			var/pressure_damage = min(round(1 + (human.seconds_in_low_pressure / 40 SECONDS), 0.05) * BASE_LOW_PRESSURE_DAMAGE, MAX_LOW_PRESSURE_DAMAGE) * seconds_per_tick
 			pressure_damage *= physiology.pressure_mod * physiology.brute_mod
 			human.take_overall_damage(brute = pressure_damage, used_weapon = "Low Pressure")
 			human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/lowpressure, 2)

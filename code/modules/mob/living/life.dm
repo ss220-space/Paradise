@@ -42,7 +42,7 @@
 				readonly_environment = location.get_air()
 
 		if(readonly_environment)
-			handle_environment(readonly_environment)
+			handle_environment(readonly_environment, seconds)
 
 		handle_gravity(seconds, times_fired)
 

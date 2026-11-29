@@ -155,9 +155,10 @@
 	var/list/gasdata = list()
 	var/max_moles = air.total_moles()
 	var/list/datum/reactor_gas_effect/gas_data = GLOB.reactor_coolant_effects
+	var/list/gas_ids = GAS_META[META_GAS_ID]
 	for(var/gas, amount in air.moles)
 		var/list/gas_info = list()
-		gas_info["name"] = gas
+		gas_info["name"] = gas_ids[gas]
 		gas_info["amount"] = amount
 		gas_info["portion"] = round(100 * amount / max_moles, 0.01)
 		gas_info["desc"] = gas_data[gas]?.desc
@@ -168,7 +169,7 @@
 	gas_data = GLOB.reactor_moderator_effects
 	for(var/gas, amount in active.moderator_gas.moles)
 		var/list/gas_info = list()
-		gas_info["name"] = gas
+		gas_info["name"] = gas_ids[gas]
 		gas_info["amount"] = amount
 		gas_info["portion"] = round(100 * amount / max_moles, 0.01)
 		gas_info["desc"] = gas_data[gas]?.desc

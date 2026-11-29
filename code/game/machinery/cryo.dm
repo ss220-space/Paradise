@@ -413,7 +413,7 @@
 	if(next_trans == 17)
 		next_trans = 0
 
-/obj/machinery/atmospherics/unary/cryo_cell/handle_internal_lifeform(mob/lifeform_inside_me, breath_request)
+/obj/machinery/atmospherics/unary/cryo_cell/handle_internal_lifeform(mob/lifeform_inside_me, breath_request, datum/gas_mixture/environment)
 	if(breath_request <= 0)
 		return null
 

@@ -494,8 +494,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	var/list/formatted_gas_percentage = list()
 	var/list/cached_gas_percentage = gas_percentage
 	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
-		var/gas_id = gas_path.id
-		formatted_gas_percentage[gas_id] = cached_gas_percentage[gas_id] || 0
+		formatted_gas_percentage[gas_path] = cached_gas_percentage[gas_path] || 0
 	data["gas_composition"] = formatted_gas_percentage
 	data["gas_temperature"] = absorbed_gasmix.temperature()
 	data["gas_total_moles"] = absorbed_gasmix.total_moles()

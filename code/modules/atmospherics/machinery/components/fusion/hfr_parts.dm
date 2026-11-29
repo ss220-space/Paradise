@@ -222,37 +222,37 @@
 		data["selected"] = connected_core.selected_fuel.id
 	else
 		data["selected"] = ""
-
+	var/list/gas_ids = GAS_META[META_GAS_ID]
 	//Internal Fusion gases
 	var/list/fusion_gasdata = list()
 	if(connected_core.internal_fusion.total_moles())
-		for(var/gas_type in connected_core.internal_fusion.moles)
+		for(var/gas_type, value in connected_core.internal_fusion.moles)
 			var/datum/gas/gas = gas_type
 			fusion_gasdata.Add(list(list(
-				"id"= initial(gas.id),
-				"amount" = round(connected_core.internal_fusion.moles[gas], 0.01),
+				"id"= gas_ids[gas],
+				"amount" = round(value, 0.01),
 			)))
 	else
 		for(var/gas_type in connected_core.internal_fusion.moles)
 			var/datum/gas/gas = gas_type
 			fusion_gasdata.Add(list(list(
-				"id" = initial(gas.id),
+				"id" = gas_ids[gas],
 				"amount" = 0,
 			)))
 	//Moderator gases
 	var/list/moderator_gasdata = list()
 	if(connected_core.moderator_internal.total_moles())
-		for(var/gas_type in connected_core.moderator_internal.moles)
+		for(var/gas_type, value in connected_core.moderator_internal.moles)
 			var/datum/gas/gas = gas_type
 			moderator_gasdata.Add(list(list(
-				"id"= initial(gas.id),
-				"amount" = round(connected_core.moderator_internal.moles[gas], 0.01),
+				"id"= gas_ids[gas],
+				"amount" = round(value, 0.01),
 			)))
 	else
 		for(var/gas_type in connected_core.moderator_internal.moles)
 			var/datum/gas/gas = gas_type
 			moderator_gasdata.Add(list(list(
-				"id"= initial(gas.id),
+				"id"= gas_ids[gas],
 				"amount" = 0,
 			)))
 
@@ -295,11 +295,11 @@
 
 	data["waste_remove"] = connected_core.waste_remove
 	data["filter_types"] = list()
-	var/cached_gas_info = GLOB.meta_gas_info
-	for(var/path in cached_gas_info[META_GAS_ID])
+	var/gas_names = GAS_META[META_GAS_NAME]
+	for(var/path, id in gas_ids)
 		data["filter_types"] += list(list(
-			"gas_id" = cached_gas_info[META_GAS_ID][path],
-			"gas_name" = cached_gas_info[META_GAS_NAME][path],
+			"gas_id" = id,
+			"gas_name" = gas_names[path],
 			"enabled" = (path in connected_core.moderator_scrubbing)
 		))
 

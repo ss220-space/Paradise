@@ -28,7 +28,7 @@
 		var/fill = list()
 		to_return += list(fill)
 		for(var/j in 1 to TOTAL_VISIBLE_STATES)
-			var/obj/effect/overlay/gas/gas = new (initial(gas_type.gas_overlay), log(4, (j + 0.4 * TOTAL_VISIBLE_STATES) / (0.35 * TOTAL_VISIBLE_STATES)) * 255, i)
+			var/obj/effect/overlay/gas/gas = new (gas_type.gas_overlay, log(4, (j + 0.4 * TOTAL_VISIBLE_STATES) / (0.35 * TOTAL_VISIBLE_STATES)) * 255, i)
 			fill += gas
 	return to_return
 
@@ -276,6 +276,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_PURCHASABLE|GAS_DANGEROUS
 	base_value = 0.2
 	primary_color = COLOR_GRAY
+	milla_index = MILLA_INDEX_CARBON_DIOXIDE
 
 /datum/gas/plasma
 	id = GAS_PLASMA
@@ -288,6 +289,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 800
 	base_value = 1.5
 	primary_color = "#ffc0cb"
+	milla_index = MILLA_INDEX_PLASMA
 
 /datum/gas/water_vapor
 	id = GAS_WATER_VAPOR
@@ -301,6 +303,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_PURCHASABLE
 	base_value = 0.5
 	primary_color = "#b0c4de"
+	milla_index = MILLA_INDEX_WATER_VAPOR
 
 /datum/gas/hypernoblium
 	id = GAS_HYPER_NOBLIUM
@@ -314,6 +317,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_EXPORTABLE
 	base_value = 2.5
 	primary_color = COLOR_TEAL
+	milla_index = MILLA_INDEX_HYPER_NOBLIUM
 
 /datum/gas/nitrous_oxide
 	id = GAS_N2O
@@ -327,6 +331,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_PURCHASABLE|GAS_DANGEROUS
 	base_value = 1.5
 	primary_color = "#ffe4c4"
+	milla_index = MILLA_INDEX_NITROUS_OXIDE
 
 /datum/gas/nitrium
 	id = GAS_NITRIUM
@@ -340,6 +345,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 1
 	base_value = 6
 	primary_color = "#a52a2a"
+	milla_index = MILLA_INDEX_NITRIUM
 
 /datum/gas/tritium
 	id = GAS_TRITIUM
@@ -353,6 +359,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 300
 	base_value = 2.5
 	primary_color = "#32cd32"
+	milla_index = MILLA_INDEX_TRITIUM
 
 /datum/gas/bz
 	id = GAS_BZ
@@ -364,6 +371,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_PURCHASABLE|GAS_EXPORTABLE|GAS_DANGEROUS
 	base_value = 1.5
 	primary_color = "#9370db"
+	milla_index = MILLA_INDEX_BZ
 
 /datum/gas/pluoxium
 	id = GAS_PLUOXIUM
@@ -375,6 +383,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_EXPORTABLE
 	base_value = 2.5
 	primary_color = "#7b68ee"
+	milla_index = MILLA_INDEX_PLUOXIUM
 
 /datum/gas/miasma
 	id = GAS_MIASMA
@@ -387,6 +396,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 250
 	base_value = 1
 	primary_color = COLOR_OLIVE
+	milla_index = MILLA_INDEX_MIASMA
 
 /datum/gas/freon
 	id = GAS_FREON
@@ -400,6 +410,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 10
 	base_value = 5
 	primary_color = "#afeeee"
+	milla_index = MILLA_INDEX_FREON
 
 /datum/gas/hydrogen
 	id = GAS_HYDROGEN
@@ -411,6 +422,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 600
 	base_value = 1
 	primary_color = "#ffffff"
+	milla_index = MILLA_INDEX_HYDROGEN
 
 /datum/gas/healium
 	id = GAS_HEALIUM
@@ -423,6 +435,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 300
 	base_value = 5.5
 	primary_color = "#fa8072"
+	milla_index = MILLA_INDEX_HEALIUM
 
 /datum/gas/proto_nitrate
 	id = GAS_PROTO_NITRATE
@@ -435,6 +448,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 200
 	base_value = 2.5
 	primary_color = "#adff2f"
+	milla_index = MILLA_INDEX_PROTO_NITRATE
 
 /datum/gas/zauker
 	id = GAS_ZAUKER
@@ -447,6 +461,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 1
 	base_value = 7
 	primary_color = "#006400"
+	milla_index = MILLA_INDEX_ZAUKER
 
 /datum/gas/halon
 	id = GAS_HALON
@@ -458,6 +473,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	moles_visible = MOLES_GAS_VISIBLE
 	rarity = 300
 	base_value = 4
+	milla_index = MILLA_INDEX_HALON
 
 /datum/gas/helium
 	id = GAS_HELIUM
@@ -469,6 +485,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	cargo_flags = GAS_EXPORTABLE
 	base_value = 3.5
 	primary_color = "#f0f8ff"
+	milla_index = MILLA_INDEX_HELIUM
 
 /datum/gas/antinoblium
 	id = GAS_ANTINOBLIUM
@@ -481,6 +498,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	fusion_power = 20
 	rarity = 1
 	base_value = 10
+	milla_index = MILLA_INDEX_ANTINOBLIUM
 
 /datum/gas/agent_b
 	id = GAS_AGENT_B
@@ -490,6 +508,7 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	rarity = 300
 	primary_color = COLOR_GRAY
 	base_value = 5
+	milla_index = MILLA_INDEX_AGENT_B
 
 /obj/effect/overlay/gas
 	icon = 'icons/effects/atmospherics.dmi'
@@ -503,9 +522,12 @@ GLOBAL_ALIST_INIT(gas_ru_names, alist(
 	// Can't use the traditional loc because we are stored in nullspace, and we can't set plane before init because of the helping that SET_PLANE_EXPLICIT does IN init
 	var/plane_offset = 0
 
-/obj/effect/overlay/gas/Initialize(mapload, state, alph, offset)
+/obj/effect/overlay/gas/New(state, alph, offset)
 	. = ..()
 	icon_state = state
 	alpha = alph
 	plane_offset = offset
+
+/obj/effect/overlay/gas/Initialize(mapload)
+	. = ..()
 	SET_PLANE_W_SCALAR(src, initial(plane), plane_offset)

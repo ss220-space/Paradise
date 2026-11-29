@@ -1048,3 +1048,13 @@
 		AUTOLATHE_CATEGORY_MISC,
 		PROTOLATHE_CATEGORY_EQUIPMENT,
 	)
+
+/datum/design/vox_gas_filter
+	id = "vox_gas_filter"
+	build_type = PROTOLATHE | AUTOLATHE
+	materials = list(MAT_METAL = SMALL_MATERIAL_AMOUNT)
+	build_path = /obj/item/gas_filter/vox
+	category = list(
+		AUTOLATHE_CATEGORY_MISC,
+		PROTOLATHE_CATEGORY_EQUIPMENT,
+	)

@@ -22,7 +22,7 @@
 
 	var/scrubbing = TRUE //FALSE = siphoning, TRUE = scrubbing
 	///The list of gases we are filtering
-	var/list/filter_types = list(/datum/gas/carbon_dioxide)
+	var/list/filter_types = list(/datum/gas/carbon_dioxide = TRUE)
 
 	var/volume_rate = 200
 	var/widenet = FALSE //is this scrubber acting on the 3x3 area around it.
@@ -54,11 +54,11 @@
 
 /obj/machinery/atmospherics/unary/vent_scrubber/on
 	on = TRUE
-	filter_types = list(/datum/gas/carbon_dioxide, /datum/gas/nitrous_oxide, /datum/gas/plasma)
+	filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide= TRUE, /datum/gas/plasma = TRUE)
 
 /obj/machinery/atmospherics/unary/vent_scrubber/on_tox
 	on = TRUE
-	filter_types = list(/datum/gas/carbon_dioxide, /datum/gas/nitrous_oxide)
+	filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide = TRUE)
 
 /obj/machinery/atmospherics/unary/vent_scrubber/Initialize(mapload)
 	. = ..()
@@ -190,11 +190,13 @@
 		scrubbing = !scrubbing
 
 	if("scrub" in params)
-		var/scrub_flag = params["scrub"]
-		if(scrub_flag in filter_types)
-			filter_types -= scrub_flag
+		var/scrub = text2path(params["scrub"])
+		if(!scrub)
+			return TRUE
+		if(scrub in filter_types)
+			filter_types -= scrub
 		else
-			filter_types |= scrub_flag
+			filter_types[scrub] = TRUE
 
 	update_appearance(UPDATE_ICON)
 
@@ -255,9 +257,10 @@
 	var/list/filter_types = scrubber.filter_types
 	var/list/env_cached_moles = environment.moles
 	var/volume_rate = scrubber.volume_rate
+	var/list/mixed_list = filter_types & env_cached_moles
 
 	if(scrubber.scrubbing)
-		if(length(env_cached_moles & filter_types))
+		if(length(mixed_list))
 			///contains all of the gas we're sucking out of the tile, gets put into our parent pipenet
 			var/datum/gas_mixture/filtered_out = new
 			var/list/filtered_out_cached_moles = filtered_out.moles
@@ -267,14 +270,14 @@
 			var/removal_ratio =  min(1, volume_rate / environment.volume)
 
 			var/total_moles_to_remove = 0
-			for(var/gas_id in filter_types & env_cached_moles)
+			for(var/gas_id in mixed_list)
 				total_moles_to_remove += env_cached_moles[gas_id]
 
 			if(total_moles_to_remove == 0)//sometimes this gets non gc'd values
 				environment.garbage_collect()
 				return FALSE
 
-			for(var/gas_id in filter_types & env_cached_moles)
+			for(var/gas_id in mixed_list)
 				filtered_out.add_gas(gas_id)
 				//take this gases portion of removal_ratio of the turfs air, or all of that gas_id if less than or equal to MINIMUM_MOLES_TO_SCRUB
 				var/transferred_moles = max(QUANTIZE(env_cached_moles[gas_id] * removal_ratio * (env_cached_moles[gas_id] / total_moles_to_remove)), min(MINIMUM_MOLES_TO_SCRUB, env_cached_moles[gas_id]))

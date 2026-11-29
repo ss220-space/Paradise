@@ -116,7 +116,9 @@
 		cold_damage_types = string_assoc_list(cold_damage_types)
 
 	breath_out = new(BREATH_VOLUME)
+	register_reactions()
 
+/obj/item/organ/internal/lungs/proc/register_reactions()
 	// Sets up what gases we want to react to, and in what way
 	// always is always processed, while_present is called when the gas is in the breath, and on_loss is called right after a gas is lost
 	// The naming convention goes like this
@@ -659,6 +661,8 @@
 	// If the breath is falsy or "null", we can use the backup empty_breath.
 	if(!breath)
 		var/static/datum/gas_mixture/immutable/empty_breath = new(BREATH_VOLUME)
+		empty_breath.initial_temperature = 0
+		empty_breath.garbage_collect()
 		breath = empty_breath
 
 	// Indicates if there are moles of gas in the breath.
@@ -812,7 +816,7 @@
 	var/breath_temperature = breath.temperature()
 	breath.set_temperature(breather.bodytemperature) // The air you breathe out should match your body temperature
 
-	if((breath_temperature > cold_level_1_threshold) || (breath_temperature < heat_level_1_threshold))
+	if((breath_temperature > cold_level_1_threshold) && (breath_temperature < heat_level_1_threshold))
 		return // safe air that isn't too hot or cold
 
 	if(!HAS_TRAIT(breather, TRAIT_RESIST_COLD)) // COLD DAMAGE
@@ -985,6 +989,9 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
+	breathe_always.Cut()
+	breath_present.Cut()
+	breath_lost.Cut()
 	switch(species_state)
 		if("человек") // from human to vox
 			safe_oxygen_min = 0
@@ -1007,6 +1014,7 @@
 			safe_plasma_max = initial(safe_plasma_max)
 			to_chat(user, span_notice("Вы меняете конфигурацию [declent_ru(GENITIVE)]. Выбранный режим - \"человек\"."))
 			species_state = "человек"
+	register_reactions()
 
 /obj/item/organ/internal/lungs/cybernetic/upgraded
 	name = "upgraded cybernetic lungs"
