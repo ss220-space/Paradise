@@ -43,6 +43,9 @@
 		var/turf/origin = locate(anchor.x - port["x"] + 1, anchor.y - port["y"] + 1, anchor.z)
 		if(!origin || !template.fits_in_map_bounds(origin))
 			throw EXCEPTION("Shuttle template [template_id] does not fit inside the map.")
+		var/list/landing_ground
+		if(istype(active_dock, /obj/docking_port/stationary/overmap/landing))
+			landing_ground = overmap_capture_landing_ground(template.get_affected_turfs(origin))
 		SSshuttle.loading_ship_templates[src] = list(origin.x, origin.y, origin.x + template.width - 1, origin.y + template.height - 1, origin.z)
 		if(!template.load(origin))
 			throw EXCEPTION("Could not load shuttle template [template_id].")
@@ -51,6 +54,7 @@
 			throw EXCEPTION("Shuttle template [template_id] did not create its mobile docking port.")
 		ship.timid = FALSE
 		ship.register()
+		ship.landing_ground = landing_ground
 		SSovermap.area_shuttle_cache_ready = FALSE
 		SSshuttle.loading_ship_templates -= src
 		if(!isnull(dock_id))
@@ -99,6 +103,10 @@
 
 /obj/effect/ship_spawner/mining
 	template_id = "roundstart_mining"
+
+/obj/effect/ship_spawner/explorer_ship
+	template_id = "roundstart_explorer_ship"
+	dock_id = "explorer_ship_home"
 
 /obj/effect/ship_spawner/laborcamp
 	template_id = "roundstart_laborcamp"

@@ -359,17 +359,6 @@
 /obj/item/flag/species/human,
 /turf/simulated/floor/plasteel/grimy,
 /area/centcom/trader_station/sol)
-"aiw" = (
-/obj/machinery/door/poddoor/multi_tile/three_tile_hor{
-	use_power = 0;
-	id_tag = "hangarshuttlebay4"
-	},
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/shuttle/explorer_ship)
 "aiz" = (
 /obj/structure/disposalpipe/segment{
 	dir = 6
@@ -2275,10 +2264,6 @@
 	icon_state = "darkblue"
 	},
 /area/centcom/central_command_areas/zone/three)
-"bBU" = (
-/obj/machinery/computer/shuttle/explorer,
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "bBY" = (
 /obj/machinery/door/airlock/survival_pod{
 	drain_act_protected = 1
@@ -2414,16 +2399,6 @@
 /obj/effect/mapping_helpers/light,
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
-"bFI" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "bFM" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -3103,16 +3078,6 @@
 	icon_state = "whiteblue"
 	},
 /area/centcom/central_command_areas/special_operations)
-"ccR" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "ccX" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -6618,17 +6583,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
-"dXm" = (
-/obj/effect/decal/cleanable/dust,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "dXq" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo3"
@@ -11845,12 +11799,6 @@
 	icon_state = "darkred"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"gHN" = (
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "gHX" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -12010,16 +11958,6 @@
 	icon_state = "darkgreynavyblue"
 	},
 /area/centcom/central_command_areas/special_operations)
-"gMr" = (
-/obj/effect/decal/cleanable/dust,
-/obj/structure/sign/nosmoking_1{
-	pixel_x = -32
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "gMv" = (
 /obj/structure/table/glass,
 /obj/item/paper,
@@ -16092,16 +16030,6 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
-"jcC" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 9
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "jcE" = (
 /obj/structure/holosign/wetsign,
 /turf/simulated/floor/plasteel,
@@ -16362,12 +16290,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/bridge)
-"jiC" = (
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "jiH" = (
 /obj/effect/turf_decal{
 	dir = 4;
@@ -17236,24 +17158,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base/prison)
-"jDb" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/machinery/vending/wallmed{
-	pixel_x = 25
-	},
-/obj/effect/decal/cleanable/dust,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/obj/machinery/portable_atmospherics/canister/oxygen,
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "jDy" = (
 /obj/effect/turf_decal{
 	icon_state = "grass_edge_medium"
@@ -17448,11 +17352,6 @@
 	icon_state = "darkyellowalt"
 	},
 /area/centcom/central_command_areas/supply)
-"jGV" = (
-/obj/structure/shuttle/engine/propulsion,
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "jHk" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444"
@@ -20395,14 +20294,6 @@
 	icon_state = "sepia"
 	},
 /area/centcom/ninja/outpost)
-"lbm" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 8;
-	icon_state = "heater3x3_side"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "lbo" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -21375,14 +21266,6 @@
 /obj/structure/sink/directional/east,
 /turf/simulated/floor/carpet/black,
 /area/centcom/wizard_station)
-"lDv" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 4;
-	icon_state = "heater3x3"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "lDB" = (
 /obj/machinery/embedded_controller/radio/airlock/airlock_controller{
 	frequency = 1331;
@@ -21805,12 +21688,6 @@
 /obj/structure/fans/tiny,
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/special_operations)
-"lRU" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(70)
-	},
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "lSb" = (
 /obj/structure/table/wood,
 /obj/item/tank/internals/nitrogen,
@@ -21892,19 +21769,6 @@
 	},
 /turf/simulated/floor/indestructible/abductor,
 /area/centcom/abductor_ship)
-"lTF" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/light/small,
-/obj/structure/rack,
-/obj/item/weldingtool,
-/obj/item/weldingtool,
-/obj/item/clothing/head/welding/bigbrother,
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "warning"
-	},
-/area/shuttle/explorer_ship)
 "lTX" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -23176,10 +23040,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
-"mzn" = (
-/obj/item/beacon,
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "mzr" = (
 /obj/machinery/conveyor{
 	id = "SFBQMLoad"
@@ -23250,18 +23110,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/centcom/syndicate_base/elite_squad)
-"mBv" = (
-/obj/effect/decal/cleanable/dust,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/obj/structure/reagent_dispensers/fueltank,
-/turf/simulated/floor/plasteel{
-	icon_state = "warning";
-	dir = 9
-	},
-/area/shuttle/explorer_ship)
 "mBH" = (
 /obj/structure/table/wood,
 /obj/effect/landmark/spawner/teleport_scroll,
@@ -23507,13 +23355,6 @@
 	icon_state = "darkyellowcornersalt"
 	},
 /area/centcom/syndicate_base/cargo)
-"mGv" = (
-/obj/item/gps/ruin{
-	gpstag = "NT Pod Ship";
-	pixel_y = -32
-	},
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "mGy" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444";
@@ -25935,16 +25776,6 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/central_command_areas/zone/two)
-"nMI" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "nMT" = (
 /obj/machinery/door/airlock/syndicate/security/glass{
 	id = "SSTprivateroom";
@@ -26811,13 +26642,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/cargo)
-"olv" = (
-/obj/machinery/door/airlock/command/glass{
-	name = "Space Expedition Storage";
-	req_access = list(18,48,70)
-	},
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "olI" = (
 /obj/machinery/computer/operating,
 /turf/simulated/floor/plasteel{
@@ -27370,17 +27194,6 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base)
-"oxp" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "oxr" = (
 /obj/structure/reagent_dispensers/beerkeg/nuke,
 /turf/simulated/floor/plating/asteroid/ancient/airless,
@@ -27434,17 +27247,6 @@
 /obj/structure/chair/plastic,
 /turf/simulated/floor/plating/nitrogen,
 /area/space)
-"oAV" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/obj/structure/dispenser/oxygen,
-/turf/simulated/floor/plasteel{
-	icon_state = "warning";
-	dir = 5
-	},
-/area/shuttle/explorer_ship)
 "oBe" = (
 /obj/structure/table/wood,
 /obj/item/reagent_containers/cup/glass/drinkingglass{
@@ -28125,11 +27927,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
-"oRd" = (
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/shuttle/explorer_ship)
 "oRh" = (
 /obj/machinery/door/airlock/syndicate/cargo/glass{
 	name = "Cargo shuttle control room";
@@ -29071,21 +28868,6 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/centcom/central_command_areas/zone/three)
-"ptj" = (
-/obj/structure/chair/comfy/shuttle/dark{
-	dir = 8;
-	layer = 3.4;
-	pixel_x = 6
-	},
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "ptl" = (
 /obj/machinery/light{
 	dir = 1
@@ -29171,16 +28953,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/elite_squad)
-"puW" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "puZ" = (
 /obj/effect/turf_decal/plaque,
 /turf/simulated/floor/carpet/black,
@@ -29663,14 +29435,6 @@
 "pLN" = (
 /turf/simulated/floor/wood/fancy/cherry,
 /area/centcom/central_command_areas/zone/three)
-"pMb" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 8;
-	icon_state = "heater3x3"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "pMe" = (
 /obj/structure/table,
 /obj/item/storage/firstaid/brute{
@@ -34950,14 +34714,6 @@
 	icon_state = "darkyellow"
 	},
 /area/centcom/central_command_areas/special_operations)
-"stA" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 4;
-	icon_state = "heater3x3_side_inv"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "sub" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -35341,12 +35097,6 @@
 	},
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/special_operations)
-"sFo" = (
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "sFp" = (
 /obj/structure/table/glass,
 /obj/item/toy/figure/dsquad,
@@ -36058,9 +35808,6 @@
 	icon_state = "navybluecornersalt"
 	},
 /area/centcom/central_command_areas/special_operations)
-"sZe" = (
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "sZn" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -36412,22 +36159,6 @@
 	icon_state = "darkyellow"
 	},
 /area/centcom/central_command_areas/special_operations)
-"thT" = (
-/obj/structure/chair/comfy/shuttle/dark{
-	dir = 4;
-	layer = 3.4;
-	pixel_x = -7
-	},
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 6
-	},
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "tid" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo17"
@@ -37333,22 +37064,6 @@
 	icon_state = "darkyellowaltstrip"
 	},
 /area/centcom/syndicate_base/cargo)
-"tEE" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/obj/machinery/cell_charger,
-/obj/structure/table/reinforced,
-/obj/item/stock_parts/cell/high,
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "tER" = (
 /obj/structure/closet/wardrobe/red,
 /obj/structure/window/reinforced,
@@ -38079,12 +37794,6 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/centcom/ussp/secretariat)
-"tUS" = (
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/shuttle/explorer_ship)
 "tVL" = (
 /obj/machinery/computer/card/minor,
 /turf/simulated/floor/plasteel{
@@ -40751,9 +40460,6 @@
 /obj/item/autoimplanter/old,
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
-"vvy" = (
-/turf/simulated/wall/shuttle,
-/area/shuttle/explorer_ship)
 "vvD" = (
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -40935,20 +40641,6 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/syndicate_base)
-"vAT" = (
-/obj/machinery/door_control{
-	desc = "A remote control-switch for the pod doors.";
-	id = "hangarshuttlebay4";
-	name = "Pod Door Control";
-	pixel_x = 26;
-	use_power = 0
-	},
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/shuttle/explorer_ship)
 "vCn" = (
 /obj/effect/gibspawner/xeno,
 /turf/simulated/floor/plating,
@@ -42008,22 +41700,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
-"wic" = (
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/obj/docking_port/mobile{
-	id = "explorer_ship";
-	width = 9;
-	height = 14;
-	dwidth = 4;
-	roundstart_move = "explorer_ship_home";
-	preferred_direction = 4;
-	port_direction = 4
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/shuttle/explorer_ship)
 "wje" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -42543,13 +42219,6 @@
 	icon_state = "freezerfloor"
 	},
 /area/centcom/syndicate_base)
-"wEh" = (
-/obj/structure/window/full/shuttle,
-/obj/structure/grille,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/shuttle/explorer_ship)
 "wEo" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -42573,13 +42242,6 @@
 	icon_state = "freezerfloor"
 	},
 /area/centcom/syndicate_base)
-"wFm" = (
-/obj/structure/chair/comfy/shuttle/dark{
-	dir = 1;
-	layer = 3.4
-	},
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "wFC" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -44425,23 +44087,6 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
-"xMc" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/light/small,
-/obj/machinery/portable_atmospherics/canister/toxins,
-/obj/structure/window/plasmareinforced{
-	dir = 1
-	},
-/obj/machinery/door/window/westright{
-	name = "Mechanic's Desk";
-	req_access = list(70);
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "warning";
-	dir = 9
-	},
-/area/shuttle/explorer_ship)
 "xMz" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -44753,11 +44398,6 @@
 	icon_state = "grimy"
 	},
 /area/centcom/syndicate_base)
-"xWt" = (
-/obj/machinery/door/airlock/external,
-/obj/structure/fans/tiny,
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "xXg" = (
 /obj/machinery/transponder/directional/east,
 /turf/simulated/floor/indestructible{
@@ -44793,16 +44433,6 @@
 	},
 /turf/simulated/floor/mineral/abductor,
 /area/centcom/central_command_areas/zone/three)
-"xYw" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 5
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "xYD" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -71229,9 +70859,9 @@ mVX
 mVX
 mVX
 mVX
-stA
-lDv
-jGV
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -71480,16 +71110,16 @@ mVX
 mVX
 mVX
 mVX
-stA
-lDv
-jGV
 mVX
 mVX
-vvy
-vvy
-vvy
-vvy
-vvy
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -71737,17 +71367,17 @@ mVX
 mVX
 mVX
 mVX
-vvy
-vvy
-vvy
-xWt
-vvy
-vvy
-sFo
-gMr
-xMc
-vvy
-vvy
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -71991,20 +71621,20 @@ mVX
 mVX
 mVX
 mVX
-vvy
-wEh
-vvy
-vvy
-tEE
-thT
-mGv
-vvy
-mBv
-oxp
-puW
-jcC
-bFI
-aiw
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -72248,20 +71878,20 @@ mVX
 mVX
 mVX
 mVX
-wEh
-bBU
-wFm
-lRU
-sZe
-sZe
-mzn
-olv
-oRd
-oRd
-oRd
-oRd
-tUS
-wic
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -72505,20 +72135,20 @@ mVX
 mVX
 mVX
 mVX
-vvy
-wEh
-vvy
-vvy
-jDb
-ptj
-sZe
-vvy
-oAV
-ccR
-dXm
-xYw
-nMI
-vAT
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -72765,17 +72395,17 @@ mVX
 mVX
 mVX
 mVX
-vvy
-vvy
-vvy
-xWt
-vvy
-vvy
-gHN
-jiC
-lTF
-vvy
-vvy
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -73022,16 +72652,16 @@ mVX
 mVX
 mVX
 mVX
-lbm
-pMb
-jGV
 mVX
 mVX
-vvy
-vvy
-vvy
-vvy
-vvy
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX
@@ -73285,9 +72915,9 @@ mVX
 mVX
 mVX
 mVX
-lbm
-pMb
-jGV
+mVX
+mVX
+mVX
 mVX
 mVX
 mVX

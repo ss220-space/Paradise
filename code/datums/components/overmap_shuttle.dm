@@ -541,11 +541,7 @@
 		return
 	programmed_departure = FALSE
 	if(vessel.atmosphere?.surface.bubble_z == new_dock.z)
-		var/list/ground = list()
-		for(var/turf/tile as anything in move_data["new_turfs"])
-			if(tile)
-				ground[tile] = list("area" = tile.loc, "type" = tile.type, "baseturf" = tile.baseturf, "icon" = tile.icon, "state" = tile.icon_state, "dir" = tile.dir, "color" = tile.color)
-		move_data["landing_ground"] = ground
+		move_data["landing_ground"] = overmap_capture_landing_ground(move_data["new_turfs"])
 
 /datum/component/overmap_shuttle/proc/on_physical_shuttle_dock(obj/docking_port/mobile/port, obj/docking_port/stationary/new_dock, obj/docking_port/stationary/overmap/landing/previous_stop)
 	SIGNAL_HANDLER

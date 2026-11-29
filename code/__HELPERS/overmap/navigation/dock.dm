@@ -1,3 +1,10 @@
+/proc/overmap_capture_landing_ground(list/turfs)
+	. = list()
+	for(var/turf/tile as anything in turfs)
+		if(!tile)
+			continue
+		.[tile] = list("area" = tile.loc, "type" = tile.type, "baseturf" = tile.baseturf, "icon" = tile.icon, "state" = tile.icon_state, "dir" = tile.dir, "color" = tile.color)
+
 /proc/overmap_rebuild_landing_zones()
 	var/list/available = list()
 	var/list/pads = list()

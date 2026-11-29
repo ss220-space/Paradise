@@ -30,6 +30,10 @@
 	name = "mining shuttle"
 	suffix = "mining"
 
+/datum/map_template/shuttle/roundstart/explorer_ship
+	name = "Explorer Ship"
+	suffix = "explorer_ship"
+
 /datum/map_template/shuttle/roundstart/laborcamp
 	name = "labor camp shuttle"
 	suffix = "laborcamp"

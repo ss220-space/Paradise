@@ -2476,13 +2476,6 @@
 /obj/item/paper/lazarus/route_note,
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/caves/underground_lake)
-"aFj" = (
-/obj/machinery/landing_beacon{
-	dir = 2;
-	dock_id = "explorer_ship_home"
-	},
-/turf/simulated/floor/planetoid/grass/sandedge/directional/north,
-/area/planetoid/spaceport)
 "aFm" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -27231,14 +27224,6 @@
 /obj/structure/flora/ausbushes/brflowers,
 /turf/simulated/floor/grass,
 /area/planetoid/lazarus/science/xenobiology)
-"gDE" = (
-/obj/structure/lattice/catwalk,
-/obj/machinery/landing_beacon{
-	dir = 2;
-	dock_id = "explorer_ship_home"
-	},
-/turf/simulated/floor/plating,
-/area/planetoid/spaceport/explorer_ship)
 "gDF" = (
 /obj/structure/table/glass,
 /obj/item/folder/white,
@@ -44066,6 +44051,10 @@
 	icon_state = "whitepurple"
 	},
 /area/planetoid/lazarus/science/explab)
+"kLx" = (
+/obj/effect/ship_spawner/explorer_ship,
+/turf/simulated/floor/plating,
+/area/planetoid/spaceport/explorer_ship)
 "kLG" = (
 /obj/structure/vine,
 /turf/simulated/wall/cm/indestructible/jungle,
@@ -64449,6 +64438,13 @@
 /obj/structure/decor/platform/ancient_temple/corner/directional/north,
 /turf/simulated/floor/ancient_temple,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
+"qeh" = (
+/obj/machinery/landing_beacon{
+	dir = 2;
+	dock_id = "explorer_ship_home"
+	},
+/turf/simulated/floor/indestructible/grime_floor,
+/area/planetoid/spaceport/explorer_ship)
 "qen" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
@@ -141903,6 +141899,7 @@ swj
 dtC
 nvM
 eUk
+qeh
 eUk
 eUk
 eUk
@@ -141917,8 +141914,7 @@ eUk
 eUk
 eUk
 eUk
-eUk
-eUk
+qeh
 eUk
 uKh
 cnt
@@ -142157,7 +142153,7 @@ fda
 oHs
 unr
 swj
-aFj
+dtC
 nvM
 eUk
 opY
@@ -142173,7 +142169,7 @@ sHp
 sHp
 opY
 sHp
-gDE
+sHp
 sHp
 sHp
 opY
@@ -143453,7 +143449,7 @@ hsG
 hsG
 hsG
 hsG
-hsG
+kLx
 hsG
 hsG
 hsG
@@ -144727,7 +144723,7 @@ fda
 oHs
 unr
 swj
-aFj
+dtC
 nvM
 eUk
 opY
@@ -144743,7 +144739,7 @@ sHp
 sHp
 opY
 sHp
-gDE
+sHp
 sHp
 sHp
 opY
@@ -144987,7 +144983,7 @@ swj
 mlt
 nvM
 eUk
-eUk
+qeh
 eUk
 eUk
 eUk
@@ -145002,7 +144998,7 @@ eUk
 eUk
 eUk
 eUk
-eUk
+qeh
 eUk
 eUk
 nvM
