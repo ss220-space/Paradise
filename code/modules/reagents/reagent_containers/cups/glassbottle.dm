@@ -809,6 +809,7 @@
 	gender = FEMALE
 	icon = 'icons/obj/drinks/drink_effects.dmi'
 	icon_state = "champagne_cork"
+	resistance_flags = NONE
 
 /obj/item/trash/champagne_cork/get_ru_names()
 	return alist(
