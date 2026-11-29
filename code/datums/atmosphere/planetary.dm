@@ -69,7 +69,7 @@
 	maximum_pressure = ONE_ATMOSPHERE
 
 /datum/atmosphere/planetoid
-	id = ENVIRONMENT_PLANETOID
+	id = PLANETOID_DEFAULT_ATMOS
 
 	base_gases = list(
 		ATMOSPHERE_OXYGEN = MOLES_O2STANDARD,
