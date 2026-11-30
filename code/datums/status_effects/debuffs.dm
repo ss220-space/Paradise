@@ -244,7 +244,6 @@
 	id = "bloodshed"
 	bleed_cap = 7
 	bleed_damage = 25
-	bleed_amount = 3
 
 // MARK: stamina_dot
 /datum/status_effect/stamina_dot

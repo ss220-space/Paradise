@@ -1233,7 +1233,7 @@
 		/obj/item/circular_saw_blade = 1,
 		/obj/item/stack/sheet/sinew = 4,
 		/obj/item/stack/sheet/bone = 4,
-		/obj/item/gem/topaz
+		/obj/item/gem/topaz,
 	)
 	blacklist = list(/obj/item/twohanded/fireaxe/boneaxe/guillotine)
 	category = CAT_PRIMAL

@@ -65,8 +65,6 @@
 	ammo_marking = "\"гибтонитовый стержень\""
 	icon_state = "gibtonite_arrow"
 	item_state = "gibtonite_arrow"
-	force = 10
-	sharp = TRUE
 	projectile_type = /obj/projectile/bullet/reusable/arrow/gibtonite_arrow
 	caliber = CALIBER_GIBTONITE_ARROW
 	var/burning = FALSE

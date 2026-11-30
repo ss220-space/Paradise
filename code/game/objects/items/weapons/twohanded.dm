@@ -174,7 +174,6 @@
 	force_unwielded = 14
 	force_wielded = 36
 	throwforce = 25
-	sharp = TRUE
 	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
 	has_speed_harvest = TRUE
@@ -574,7 +573,7 @@
 		PREPOSITIONAL = "хитиновом копье",
 	)
 
-/obj/item/twohanded/spear/bonespear/magmite_spear //like a mix of a bone spear and bone axe, but more like a bone spear. And better.
+/obj/item/twohanded/spear/bonespear/magmite_spear
 	name = "magmite spear"
 	desc = "Тщательно изготовленное копьё, сделанное из магмита. Оружие само тянет своего владельца вперед, позволяя совершать смертоносный рывок."
 	hitsound = 'sound/effects/wounds/sizzle2.ogg'

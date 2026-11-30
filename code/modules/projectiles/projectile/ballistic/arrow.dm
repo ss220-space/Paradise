@@ -75,7 +75,6 @@
 
 /obj/projectile/bullet/reusable/arrow/gibtonite_arrow
 	name = "gibtonite rod"
-	icon = 'icons/obj/weapons/guns/projectiles.dmi'
 	icon_state = "gibtonite_arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow
 	range = 12
@@ -84,7 +83,6 @@
 	faction_bonus_damage = 200
 	damage_type = BURN
 	flag = BOMB
-	ricochets_max = 0
 	immolate = 3
 	can_hit_turfs = TRUE
 

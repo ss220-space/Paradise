@@ -110,7 +110,7 @@
 				to_chat(user, span_notice("Грубые щупальца обвивают кинетический крушитель, объединяя детали в мега-кинетический крушитель."))
 				qdel(src)
 
-	if(("ashwalker" in user.faction))
+	if("ashwalker" in user.faction)
 		switch(target.type)
 			if(/obj/item/twohanded/fireaxe/boneaxe/guillotine)
 				var/obj/item/twohanded/fireaxe/boneaxe/guillotine/gun = target
