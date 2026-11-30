@@ -1,21 +1,12 @@
 /obj/projectile/magmite_blast
 	name = "magmite blast"
 	icon = null
+	suppressed = TRUE
 	damage = 30
 	damage_type = BURN
 	flag = "fire"
-	range = 5
+	range = 6
 	speed = 1.4
-
-/obj/projectile/magmite_blast/get_ru_names()
-	return alist(
-		NOMINATIVE = "опаляющий выброс",
-		GENITIVE = "опаляющего выброса",
-		DATIVE = "опаляющему выбросу",
-		ACCUSATIVE = "опаляющий выброс",
-		INSTRUMENTAL = "опаляющим выбросом",
-		PREPOSITIONAL = "опаляющем выбросе",
-	)
 
 /obj/projectile/magmite_blast/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	. = ..()

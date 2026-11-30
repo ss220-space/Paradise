@@ -1058,7 +1058,7 @@
 	result = /obj/item/twohanded/spear/bonespear
 	reqs = list(
 		/obj/item/stack/sheet/bone = 4,
-		/obj/item/stack/sheet/sinew = 1,
+		/obj/item/stack/sheet/sinew = 2,
 	)
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
@@ -1069,8 +1069,8 @@
 	time = 7.5 SECONDS
 	reqs = list(
 		/obj/item/twohanded/spear/bonespear = 1, //tier 2 spear
-		/obj/item/stack/sheet/sinew = 3,
-		/obj/item/stack/sheet/animalhide/weaver_chitin = 8,
+		/obj/item/stack/sheet/sinew = 2,
+		/obj/item/stack/sheet/animalhide/weaver_chitin = 3,
 	)
 	blacklist = list(/obj/item/twohanded/spear/bonespear/chitinspear)
 	category = CAT_PRIMAL
@@ -1082,9 +1082,10 @@
 	time = 7.5 SECONDS
 	reqs = list(
 		/obj/item/twohanded/spear/bonespear/chitinspear = 1, //tier 3 spear
-		/obj/item/stack/sheet/sinew = 1,
+		/obj/item/stack/sheet/sinew = 2,
 		/obj/item/kitchen/knife/combat/survival/bone/eel = 1,
 		/obj/item/gem/ruby = 1,
+		/obj/item/stack/sheet/animalhide/weaver_chitin = 6,
 	)
 	blacklist = list(/obj/item/twohanded/spear/bonespear/her_biting_embrace)
 	category = CAT_PRIMAL
@@ -1165,6 +1166,22 @@
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
 
+/datum/crafting_recipe/gibtonite_arrow
+	name = "Gibtonite Rods"
+	result = list(
+		/obj/item/ammo_casing/caseless/arrow/gibtonite_arrow,
+		/obj/item/ammo_casing/caseless/arrow/gibtonite_arrow,
+		/obj/item/ammo_casing/caseless/arrow/gibtonite_arrow,
+	)
+	time = 4 SECONDS
+	reqs = list(
+		/obj/item/stack/rods = 3,
+		/obj/item/twohanded/required/gibtonite = 1,
+		/obj/item/stack/ore/plasma = 6,
+	)
+	category = CAT_PRIMAL
+	subcategory = CAT_WEAPONS
+
 /datum/crafting_recipe/quiver
 	name = "Quiver"
 	result = /obj/item/storage/backpack/quiver
@@ -1202,7 +1219,7 @@
 	time = 50
 	reqs = list(
 		/obj/item/stack/sheet/bone = 6,
-		/obj/item/stack/sheet/sinew = 3,
+		/obj/item/stack/sheet/sinew = 4,
 	)
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
@@ -1214,7 +1231,9 @@
 	reqs = list(
 		/obj/item/twohanded/fireaxe/boneaxe = 1,
 		/obj/item/circular_saw_blade = 1,
-		/obj/item/stack/sheet/sinew = 2,
+		/obj/item/stack/sheet/sinew = 4,
+		/obj/item/stack/sheet/bone = 4,
+		/obj/item/gem/topaz
 	)
 	blacklist = list(/obj/item/twohanded/fireaxe/boneaxe/guillotine)
 	category = CAT_PRIMAL

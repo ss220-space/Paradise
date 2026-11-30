@@ -4,6 +4,7 @@
 	ammo_type = /obj/item/ammo_casing/caseless/arrow
 	range = 10
 	damage = 25
+	flag = MELEE
 	miss_sound = SFX_ARROW_MISS
 	var/faction_bonus_damage = 13
 	var/nemesis_factions = MINING_FACTIONS
@@ -71,3 +72,21 @@
 	icon_state = "arrow_homemade"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow/homemade
 	range = 8
+
+/obj/projectile/bullet/reusable/arrow/gibtonite_arrow
+	name = "gibtonite rod"
+	icon = 'icons/obj/weapons/guns/projectiles.dmi'
+	icon_state = "gibtonite_arrow"
+	ammo_type = /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow
+	range = 12
+	damage = 50
+	armour_penetration = 10
+	faction_bonus_damage = 200
+	damage_type = BURN
+	flag = BOMB
+	ricochets_max = 0
+	immolate = 3
+	can_hit_turfs = TRUE
+
+/obj/projectile/bullet/reusable/arrow/gibtonite_arrow/on_hit(atom/target, blocked, hit_zone)
+	explosion(loc, devastation_range = -1, heavy_impact_range = -1, light_impact_range = 3, flame_range = 3, flash_range = 3, cause = src)

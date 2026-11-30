@@ -129,6 +129,8 @@ GLOBAL_LIST_INIT(gun_module_slot_ru_name, list(
 #define CALIBER_SPEAR "spear"
 /// Used in bows and crossbows
 #define CALIBER_ARROW "arrow"
+/// Used in magmite bow
+#define CALIBER_GIBTONITE_ARROW "gibtonite_arrow"
 /// Used in Specter pistol
 #define CALIBER_SPECTER "specter"
 
