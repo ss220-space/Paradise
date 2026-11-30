@@ -1,42 +1,57 @@
 /*
+Wanderer: while no target is present, Vazz explores the accessible areas of Lavaland. He has no fixed patrol route:
+a new area is selected each time (with a preference for less frequented locations), the entire route is planned
+(vazz_nav_plan), and if rock blocks the way, he carves a passage with his crusher. His GPS signal moves, the ground
+rumbles with a dull vibration, and only then does he appear.
 
-VAZZ
+His territory is restricted: X must not exceed 90, Y must not exceed 195 (beyond these boundaries are the Necropolis,
+Ash Walker settlement, outpost, and penal colony).
+The exception is an initiated fight: Vazz can pursue whoever attacked him beyond these boundaries. He ignores everyone
+else outside his territory and returns to it after combat.
 
-Одинокая фигура в личной броне H.E.C.K. Mk II. Кем он был и чем стал — остаётся неясным.
-Он не рычит и не бросается в бой слепо: говорит редко, действует выверенно.
+Vazz's non-combat activities:
+— Rescue: in normal mode, Vazz detects dead players at any distance (as long as they are within his territory).
+	He travels to their bodies (digging through rock if necessary) and only then teleports them to the station.
+	He does not rescue Ash Walkers (either type).
+— Tunnels: rock is only broken through when there is no other way forward; existing passable routes are neither
+	widened nor duplicated.
+— Feeding: an injured Vazz feeds on nearby ordinary fauna corpses (see VAZZ_FEED_*). He does not seek out or kill
+	living fauna.
 
-Странник: пока цели нет, Vazz ходит по маршруту из нескольких точек вокруг места появления. Его GPS—сигнал движется,
-земля отдаётся глухой дрожью, и только потом появляется он сам. Если контакт потерян, Vazz доходит до последней
-известной позиции цели и возвращается на маршрут. В обычном режиме он не ищет игроков сам; в хардмоде (enraged) иногда
-идёт прямо к ближайшему.
-Пока Vazz бродит, у него есть собственные дела, не связанные с игроками:
-— Крашер по фауне: иногда подходит к обычной фауне Лаваленда (фракция mining, не boss) и добивает её крашером (поза vazz_crusher).
-— Крашер по породе: если маршрут перекрыт разрушаемой породой, пробивает проход штатным способом (дестабилизатор —> attempt_drill).
-— Питание: раненый Vazz доедает трупы обычной фауны и восстанавливает немного здоровья (см. VAZZ_FEED_*).
-Любая эта задача мгновенно обрывается, как только Vazz замечает цель: бой всегда важнее.
+If Vazz ends up on the station, he becomes neutral to everyone and simply wanders nearby.
+Any task is interrupted immediately as soon as Vazz detects a target: combat always takes priority.
 
-Основной цикл: рывок —> бластеры черепа —> крестовой разряд —> выстрел с телепортом.
-После каждой атаки у Vazz есть окно ближнего боя: пока цель рядом, он дерётся, а не запускает следующую атаку.
-Вне очереди:
-— Рывок           — если цель далеко и рывок готов.
-— Выстрел с телепортом — если игрок слишком долго стоит вплотную (Vazz уходит и стреляет).
-— Арена           — ниже 50% здоровья, ОДИН раз и коротко (3 волны). Vazz встаёт перед ареной, на время арены неуязвим.
-					В хардмоде арена полная (8 волн) и повторяется по кулдауну, как раньше.
-					Волны: лучи черепов, веера снарядов и "заградительный огонь" с безопасными полосами.
-— Ближний бой     — обычные удары.
+Crusher: the only ability used by the AI while patrolling, and the effect of the player's "Crusher" action, is a
+destabilizer shot (shared cooldown: 2.5 seconds). His neutrality toward Kidans, body evacuation, arena lightning,
+and combat against multiple players are documented in their respective procedures
+(vazz_can_harm, vazz_death_watch_tick, vazz_arena_thunder_wave, vazz_select_attack_target).
 
-Вторая фаза (после арены): Vazz перестаёт отступать от "прилипших" игроков (выстрел при затяжном ближнем бое не
-вызывается), дольше держит окно ближнего боя, использует рывок как сближение с меньшей дистанции, а выстрел с
-телепортом делает коротким отскоком (2—3 клетки). Порядок основного цикла атак не меняется.
+Main attack sequence: charge -> skull blasters -> cross discharge -> teleport shot.
+After each attack, Vazz has a melee window: as long as the target is nearby, he keeps fighting instead of launching
+the next attack.
 
-Спрайты поз лежат в основном icons/mob/lavaland/vazz.dmi отдельными icon_state (список — перед vazz_pose()).
-Нет нужного состояния в файле — Vazz остаётся в основном спрайте.
+Priority actions outside the sequence:
+— Charge: when the target is far away and the ability is ready.
+— Teleport shot: when a player stays at point-blank range for too long (Vazz retreats and fires).
+— Arena: below 50% health, used ONCE and kept short (3 waves). Vazz takes position in front of the arena and becomes
+	invulnerable for its duration.
+	In hard mode, the arena is full-length (8 waves) and repeats on cooldown, as before.
+	Waves: skull beams, projectile fans, and "barrage fire" with safe lanes.
+— Melee: regular attacks.
 
-Урон от каждого луча наносится ОДИН раз в момент разряда по клеткам, зафиксированным в начале телеграфа.
-Постоянных таймеров урона нет, поэтому повторных попаданий одним лучом быть не может.
+Second phase (after the arena): Vazz no longer retreats from players who stay close (the teleport shot triggered by
+prolonged melee combat is disabled). He maintains his melee window for longer, uses charge to close the distance
+from a shorter range, and performs the teleport shot as a short hop (2–3 tiles). The main attack sequence remains
+unchanged.
 
-Режим enraged (хардмод): на игроков накладывается существующее проклятие /datum/status_effect/bubblegum_curse
-(сбежать от босса нельзя). Это временное решение, пока нет собственного эффекта для Vazz.
+Pose sprites are stored in the main icons/mob/lavaland/vazz.dmi as separate icon_states (the list is provided
+before vazz_pose()). If a required state is missing from the file, Vazz simply keeps his default sprite.
+
+Each beam deals damage ONCE, at the moment of discharge, to the tiles recorded at the beginning of its telegraph.
+There are no repeating damage timers, so the same beam cannot hit a target more than once.
+
+Enraged mode (hard mode): players are affected by the existing /datum/status_effect/bubblegum_curse
+(they cannot escape from the boss). This is a temporary solution until Vazz gets his own status effect.
 
 Difficulty: Insane
 */
@@ -46,103 +61,222 @@ Difficulty: Insane
 #define VAZZ_ATTACK_SHOT 3
 #define VAZZ_ATTACK_BLASTERS 4
 #define VAZZ_ATTACK_ARENA 5
+/// Manual control only: destabilizer shot.
+#define VAZZ_ATTACK_CRUSHER 6
 
-/// Столько попыток ближнего боя подряд — и следующей атакой будет выстрел с телепортом
+/// Number of consecutive melee engagements before the next attack becomes a teleport shot.
 #define VAZZ_MELEE_STREAK_LIMIT 3
-/// Окно ближнего боя после каждой атаки
+/// Melee window after each attack.
 #define VAZZ_MELEE_WINDOW (3 SECONDS)
-/// В пределах скольких клеток цель считается "рядом" для окна ближнего боя
+/// Distance within which a target is considered close enough for the melee window.
 #define VAZZ_MELEE_WINDOW_DISTANCE 2
-/// Отмашка: пока Vazz занят атакой, он бьёт всех, кто стоит вплотную (раз в VAZZ_SWAT_INTERVAL)
+/// Swat: while Vazz is busy attacking, he hits everyone standing at point-blank range (once every VAZZ_SWAT_INTERVAL).
 #define VAZZ_SWAT_DAMAGE 20
 #define VAZZ_SWAT_INTERVAL (1 SECONDS)
-/// TRUE — отмашка работает и во время восстановления после атаки (как в исходной версии).
-/// FALSE — восстановление становится честным окном для удара: игрок, прочитавший замах и подошедший, не получает отмашку.
+/// TRUE — swat remains active during attack recovery (as in the original version).
+/// FALSE — recovery becomes a fair attack window: a player who reads the windup and approaches does not get swatted.
 #define VAZZ_SWAT_DURING_RECOVERY TRUE
 
-// Патруль
+// Patrol
 #define VAZZ_PATROL_TICK (2 SECONDS)
-#define VAZZ_PATROL_POINTS 4
-/// Радиус вокруг места появления, в котором выбираются точки маршрута
-#define VAZZ_PATROL_RADIUS 30
 #define VAZZ_PATROL_PAUSE_MIN (3 SECONDS)
 #define VAZZ_PATROL_PAUSE_MAX (7 SECONDS)
-/// Сколько тиков подряд без движения считается "застрял"
+/// Number of consecutive ticks without movement before Vazz is considered stuck.
 #define VAZZ_PATROL_STUCK_LIMIT 3
-/// Сколько раз подряд Vazz бросает цель, прежде чем маршрут перестраивается
-#define VAZZ_PATROL_GIVEUP_LIMIT 3
 #define VAZZ_PATROL_ARRIVE_DISTANCE 1
-/// Хардмод: шанс, что следующей точкой маршрута станет ближайший игрок, и максимальная дальность такой "охоты"
+/// Hard mode: chance for the next patrol destination to be the nearest player, and the maximum range of this hunt.
 #define VAZZ_PATROL_HUNT_CHANCE 40
 #define VAZZ_PATROL_HUNT_RANGE 45
-/// Дрожь земли при шагах: дальность сообщения и дальность тряски камеры
+/// Ground tremors caused by footsteps: message range and camera shake range.
 #define VAZZ_TREMOR_RANGE 14
 #define VAZZ_TREMOR_CAMERA_RANGE 7
 
-// Задачи патруля (крашер по фауне, питание)
-#define VAZZ_TASK_CRUSH 1
+// Territory is determined by map area types, not by a coordinate rectangle.
+/// How long Vazz remembers who attacked him and can pursue them beyond his territory.
+#define VAZZ_ATTACKER_MEMORY (5 MINUTES)
+
+// Navigation
+/// Number of tiles the path planner processes during a single calculation.
+#define VAZZ_NAV_MAX_NODES 1500
+/// Number of exit-search nodes processed per patrol tick.
+#define VAZZ_ESCAPE_NODES_PER_TICK 1000
+/// During escape mode, the patrol controller resumes searching more frequently without blocking a single server tick.
+#define VAZZ_ESCAPE_TICK (1 SECONDS)
+/// Delay before retrying to find an exit if no connected route is currently available.
+#define VAZZ_ESCAPE_RETRY_DELAY (10 SECONDS)
+/// Maximum duration of an entire escape attempt, including replanning after each destroyed rock.
+#define VAZZ_ESCAPE_SESSION_TIMEOUT (2 MINUTES)
+/// Maximum number of rock tiles Vazz can destroy during a single escape attempt.
+#define VAZZ_ESCAPE_MAX_DIGS 10
+/// Number of complete searches without finding an exit before abandoning a position known to be isolated.
+#define VAZZ_ESCAPE_NO_ROUTE_LIMIT 2
+/// Maximum time allowed for a single escape route.
+#define VAZZ_ESCAPE_GOAL_TIMEOUT (90 SECONDS)
+/// Emergency direct tunneling is enabled if the regular search fails to find a route within this time.
+#define VAZZ_NAV_FALLBACK_DELAY (10 SECONDS)
+/// Emergency tunneling cannot continue indefinitely.
+#define VAZZ_NAV_FALLBACK_TIMEOUT (60 SECONDS)
+/// Maximum number of different rock tiles during a single emergency tunneling attempt.
+#define VAZZ_NAV_FALLBACK_MAX_DIGS 10
+/// Cost of digging through rock relative to moving across an open tile (1): rock is only dug through if detouring costs more.
+#define VAZZ_NAV_DIG_COST 2
+/// Lava retains its increased movement cost.
+#define VAZZ_NAV_LAVA_COST 12
+/// How far ahead Vazz moves in a straight line during a single navigation step.
+#define VAZZ_NAV_LOOKAHEAD 20
+/// Delay before retrying pathfinding after a failure. An active path is not rebuilt until it is lost or blocked.
+#define VAZZ_NAV_REPLAN_TIME (8 SECONDS)
+/// Number of consecutive times a path must get stuck before the destination is considered unreachable.
+#define VAZZ_NAV_STUCK_EVENTS 3
+/// A tile Vazz failed to enter is considered blocked for this duration.
+#define VAZZ_NAV_BLOCK_TIME (2 MINUTES)
+/// An unreachable destination is not selected again for this duration.
+#define VAZZ_NAV_BAD_GOAL_TIME (3 MINUTES)
+/// Maximum time Vazz spends pursuing a single destination.
+#define VAZZ_NAV_GOAL_TIMEOUT (3 MINUTES)
+/// Maximum number of diggable tiles allowed per route: exploration and rescue/return/pursuit.
+#define VAZZ_NAV_MAX_DIGS_EXPLORE 4
+
+#define VAZZ_NAV_MAX_DIGS_RESCUE 20
+/// Result of vazz_nav_plan (nav_plan_status).
+#define VAZZ_PLAN_FOUND 0
+/// Node limit reached: this does NOT prove that the destination is unreachable.
+#define VAZZ_PLAN_LIMIT 1
+/// All reachable tiles have been searched (with digging allowed), but the destination was not found: it is physically unreachable.
+#define VAZZ_PLAN_NO_ROUTE 2
+/// A route exists, but requires more diggable tiles than allowed (does not prove isolation).
+#define VAZZ_PLAN_DIG_LIMIT 3
+/// The computation budget for this tick has been exhausted; the search is deferred until the next tick.
+#define VAZZ_PLAN_DEFERRED 4
+/// Total number of A* nodes that can be processed during one patrol tick (enough for one complete search).
+#define VAZZ_NAV_TICK_BUDGET 1500
+/// Number of consecutive destinations whose reachable areas have been fully searched before Vazz is considered trapped in an isolated area.
+#define VAZZ_NAV_ISOLATED_CONFIRM 2
+/// Limited wait for a trapped Vazz: no search is repeated until the next check.
+#define VAZZ_NAV_ISOLATED_WAIT (60 SECONDS)
+/// A new emergency tunneling attempt cannot start until this cooldown has elapsed after a failed attempt.
+#define VAZZ_NAV_FALLBACK_COOLDOWN (60 SECONDS)
+/// After abandoning an escape attempt from a restricted area, another attempt cannot begin before this delay.
+#define VAZZ_ESCAPE_ABANDON_WAIT (2 MINUTES)
+/// Fauna blocking Vazz's path is considered a valid melee target for this duration (does not initiate hunting).
+#define VAZZ_FAUNA_BLOCK_TIME (20 SECONDS)
+/// Number of consecutive exploration attempts without finding a destination before the planner forgets unreachable destinations and blocked tiles.
+#define VAZZ_EXPLORE_FAIL_LIMIT 3
+
+// Territory exploration
+#define VAZZ_EXPLORE_CELL 10
+#define VAZZ_EXPLORE_RADIUS 28
+#define VAZZ_EXPLORE_MIN_DISTANCE 8
+#define VAZZ_EXPLORE_CANDIDATES 12
+#define VAZZ_EXPLORE_PLAN_ATTEMPTS 2
+/// Number of recently selected areas that cannot be selected again.
+#define VAZZ_EXPLORE_RECENT 6
+
+// Station: Vazz is neutral to everyone and simply wanders nearby.
+#define VAZZ_STATION_WANDER_RADIUS 6
+
+// Patrol tasks (rescuing dead players, feeding). Vazz does not hunt living fauna.
+/// No current task.
+#define VAZZ_TASK_IDLE 0
+#define VAZZ_TASK_RESCUE 1
 #define VAZZ_TASK_FEED 2
 #define VAZZ_TASK_SCAN_INTERVAL (5 SECONDS)
 #define VAZZ_TASK_SCAN_RANGE 7
-/// За это время Vazz должен дойти до цели задачи, иначе бросает её
+/// Maximum time Vazz is allowed to reach a task destination before abandoning the task.
 #define VAZZ_TASK_TIMEOUT (15 SECONDS)
 
-// Крашер
-/// Шанс на каждом сканировании (раз в VAZZ_TASK_SCAN_INTERVAL), что Vazz пойдёт добивать замеченную фауну
-#define VAZZ_CRUSHER_CHANCE 35
-#define VAZZ_CRUSHER_COOLDOWN (25 SECONDS)
+// Crusher: destabilizer shot (shared by AI and player).
+/// Shared shot cooldown (manual mode and AI).
+#define VAZZ_CRUSHER_SHOT_COOLDOWN (2.5 SECONDS)
+/// Windup before the first shot of a patrol task.
 #define VAZZ_CRUSHER_WINDUP (1.2 SECONDS)
-#define VAZZ_CRUSHER_STRIKE_TIME (0.6 SECONDS)
-/// Урон по фауне (не меньше её maxHealth: тяжёлый удар убивает)
-#define VAZZ_CRUSHER_FAUNA_DAMAGE 600
-/// Сколько ударов Vazz тратит на одну породу, прежде чем решит, что её не пробить
-#define VAZZ_CRUSHER_ROCK_ATTEMPTS 3
+/// How long to wait for the shot result (hit/rock disappeared) before considering the attempt unsuccessful.
+#define VAZZ_CRUSHER_RESULT_TIMEOUT (1.5 SECONDS)
+/// Manual control only: damage dealt to already marked ordinary fauna per hit. The standard destabilizer
+/// deals no damage, only marks the target. The AI does not shoot fauna.
+#define VAZZ_CRUSHER_MARKED_DAMAGE 120
+/// Number of failed shots Vazz makes at a single rock before deciding it cannot be broken.
+#define VAZZ_CRUSHER_ROCK_ATTEMPTS 4
+/// Pose used for the destabilizer shot.
+#define VAZZ_POSE_CRUSHER "vazz_crusher_bloody"
 
-// Питание трупами (единственный источник самолечения; пассивной регенерации нет)
-/// Ищет труп, только если здоровье не выше этой доли
+// Charge series (number of individual charges per attack).
+#define VAZZ_CHARGE_SERIES 3
+#define VAZZ_CHARGE_SERIES_WOUNDED 4
+#define VAZZ_CHARGE_SERIES_ENRAGED 4
+#define VAZZ_CHARGE_SERIES_ENRAGED_WOUNDED 5
+
+// Arena lightning
+#define VAZZ_THUNDER_DELAY (1.5 SECONDS)
+#define VAZZ_THUNDER_DAMAGE 20
+#define VAZZ_THUNDER_COUNT 2
+#define VAZZ_THUNDER_COUNT_ENRAGED 4
+#define VAZZ_THUNDER_EXTRA_COUNT 3
+#define VAZZ_THUNDER_EXTRA_COUNT_ENRAGED 5
+
+// Dead player rescue
+#define VAZZ_DEATH_WATCH_TICK (1 SECONDS)
+/// Distance from the body at which Vazz opens a portal (only after actually reaching it).
+#define VAZZ_RESCUE_DISTANCE 1
+/// How long Vazz travels toward a body before abandoning the task.
+#define VAZZ_RESCUE_TIMEOUT (5 MINUTES)
+#define VAZZ_EVAC_DELAY (1.5 SECONDS)
+/// Radius around the beacon within which a free tile is searched for.
+#define VAZZ_EVAC_BEACON_RADIUS 2
+
+// Combat against multiple players
+/// Radius within which a player is considered part of the fight.
+#define VAZZ_COMBAT_RADIUS 14
+#define VAZZ_MARK_DURATION (1.5 SECONDS)
+#define VAZZ_MARK_MESSAGE_COOLDOWN (4 SECONDS)
+/// Recovery time Vazz receives after a directional attack is cancelled.
+#define VAZZ_CANCEL_RECOVERY (0.5 SECONDS)
+
+// Feeding on corpses (the only source of healing; no passive regeneration).
+/// Vazz searches for corpses only when his health is at or below this fraction.
 #define VAZZ_FEED_HEALTH_THRESHOLD 0.9
-/// Доля maxHealth, восстанавливаемая одним трупом
+/// Fraction of maxHealth restored by a single corpse.
 #define VAZZ_FEED_HEAL_FRACTION 0.04
-/// Потолок суммарного лечения за всю жизнь Vazz (доля maxHealth)
+/// Maximum total healing over Vazz's entire lifetime (fraction of maxHealth).
 #define VAZZ_FEED_TOTAL_CAP_FRACTION 0.25
 #define VAZZ_FEED_TIME (4 SECONDS)
 #define VAZZ_FEED_COOLDOWN (60 SECONDS)
-/// Размер клетки "места" для защиты от фарма: в одной клетке лечение не чаще VAZZ_FEED_SITE_COOLDOWN
+/// Size of the feeding "site" grid used to prevent farming: healing at the same site is limited to once every VAZZ_FEED_SITE_COOLDOWN.
 #define VAZZ_FEED_SITE_GRID 12
 #define VAZZ_FEED_SITE_COOLDOWN (5 MINUTES)
 
-// Вторая фаза (после арены)
+// Second phase (after the arena).
 #define VAZZ_PHASE2_MELEE_WINDOW (4.5 SECONDS)
 #define VAZZ_PHASE2_CHARGE_FAR_DISTANCE 4
 #define VAZZ_PHASE2_CHARGE_COOLDOWN (4 SECONDS)
 #define VAZZ_PHASE2_SHOT_BLINK_MIN_DISTANCE 2
 #define VAZZ_PHASE2_SHOT_BLINK_MAX_DISTANCE 3
 
-// Позы (только визуал, на тайминги боя не влияют)
+// Poses (visual only; do not affect combat timings).
 #define VAZZ_POSE_SHOT_HOP (0.4 SECONDS)
 #define VAZZ_POSE_SHOT_FIRE (0.3 SECONDS)
 
-// Крестовой разряд
+// Cross discharge
 #define VAZZ_CROSS_ARM_LENGTH 9
 #define VAZZ_CROSS_WINDUP (1.8 SECONDS)
 #define VAZZ_FOLLOWUP_WINDUP (1.4 SECONDS)
 #define VAZZ_CROSS_RECOVERY (3.0 SECONDS)
 #define VAZZ_CROSS_DAMAGE 40
 
-// Рывок (по мотивам рывка Легионера)
+// Charge (inspired by the Legionnaire's charge).
 #define VAZZ_CHARGE_LENGTH 6
 #define VAZZ_CHARGE_WINDUP (0.9 SECONDS)
 #define VAZZ_CHARGE_FOLLOWUP_WINDUP (0.7 SECONDS)
-/// Сколько деци—секунд на одну клетку рывка
+/// Deciseconds per tile during the charge.
 #define VAZZ_CHARGE_STEP_TIME 0.5
 #define VAZZ_CHARGE_RECOVERY (1.5 SECONDS)
 #define VAZZ_CHARGE_COOLDOWN (6 SECONDS)
-/// С какой дистанции рывок используется как сближение
+/// Distance at which charge is used to close the gap.
 #define VAZZ_CHARGE_FAR_DISTANCE 8
 #define VAZZ_CHARGE_DAMAGE 35
 #define VAZZ_CHARGE_THROW_RANGE 4
 
-// Выстрел с телепортом (по мотивам выстрела Колосса)
+// Teleport shot (inspired by the Colossus's shot).
 #define VAZZ_SHOT_RANGE 10
 #define VAZZ_SHOT_SPREAD 12.5
 #define VAZZ_SHOT_WINDUP (1.4 SECONDS)
@@ -150,7 +284,7 @@ Difficulty: Insane
 #define VAZZ_SHOT_BLINK_MIN_DISTANCE 5
 #define VAZZ_SHOT_BLINK_MAX_DISTANCE 7
 
-// Бластеры черепа
+// Skull blasters
 #define VAZZ_BLASTER_COUNT 3
 #define VAZZ_BLASTER_RANGE 12
 #define VAZZ_BLASTER_MIN_DISTANCE 4
@@ -160,13 +294,13 @@ Difficulty: Insane
 #define VAZZ_BLASTER_RECOVERY (2.0 SECONDS)
 #define VAZZ_BLASTER_DAMAGE 30
 #define VAZZ_SKULL_LEAVE_TIME (0.5 SECONDS)
-/// Во сколько раз уменьшен спрайт Legion для черепа (1 = исходный размер 96x96)
+/// Scale factor for the Legion sprite used as a skull (1 = original 96x96 size).
 #define VAZZ_SKULL_SCALE 0.4
 
-// Арена
+// Arena
 #define VAZZ_ARENA_RADIUS 4
 #define VAZZ_ARENA_WAVES 6
-/// Обычный режим: одна короткая арена (по одной волне каждого типа)
+/// Normal mode: one short arena with one wave of each type.
 #define VAZZ_ARENA_WAVES_SHORT 3
 #define VAZZ_ARENA_SETUP (1.5 SECONDS)
 #define VAZZ_ARENA_WAVE_PERIOD (2.6 SECONDS)
@@ -179,29 +313,29 @@ Difficulty: Insane
 #define VAZZ_ARENA_BOLT_SKULLS 4
 #define VAZZ_ARENA_BOLT_CHARGE (1.2 SECONDS)
 #define VAZZ_BOLT_DAMAGE 15
-/// Заградительный огонь: ряды черепов стреляют вдоль арены, оставляя безопасную полосу без линий
+/// Barrage fire: rows of skulls fire across the arena, leaving safe lanes without beam lines.
 #define VAZZ_ARENA_BARRAGE_CHARGE (1.3 SECONDS)
 #define VAZZ_ARENA_BARRAGE_BURST 2
 #define VAZZ_ARENA_BARRAGE_DELAY (0.5 SECONDS)
 #define VAZZ_ARENA_BARRAGE_RANGE (VAZZ_ARENA_RADIUS * 2)
 #define VAZZ_ARENA_SAFE_WIDTH 3
 #define VAZZ_ARENA_SAFE_WIDTH_ENRAGED 2
-/// Запасной срок жизни барьеров. Обычно они убираются раньше, когда арена заканчивается или Vazz умирает.
+/// Fallback lifetime for barriers. Normally they are removed earlier when the arena ends or Vazz dies.
 #define VAZZ_ARENA_WALL_DURATION (40 SECONDS)
 
-// Общие тайминги лучей
+// Shared beam timings
 #define VAZZ_FIRE_TIME (0.5 SECONDS)
-/// Сколько живёт невидимая точка—источник лучей (больше самой долгой подготовки + разряда)
+/// Lifetime of the invisible beam source (longer than the longest windup + discharge).
 #define VAZZ_ANCHOR_LIFETIME (6 SECONDS)
 
-/// Невидимая точка, из которой рисуются лучи. Фиксирует начало луча, даже если Vazz сдвинется.
+/// Invisible point from which beams are drawn. Keeps the beam's origin fixed even if Vazz moves.
 /obj/effect/vazz_beam_anchor
 	name = "vazz beam anchor"
 	icon = null
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
-/// Череп бластер. Он же является источником луча.
-/// Спрайт — череп мегафауны Legion (96x96). Смещения такие же, как у самого Legion, чтобы череп стоял по центру клетки.
+/// Skull blaster. Also serves as the beam source.
+/// Sprite: Legion megafauna skull (96x96). Uses the same offsets as Legion itself to keep the skull centered on the tile.
 /obj/effect/vazz_beam_anchor/skull
 	name = "череп"
 	icon = 'icons/mob/lavaland/96x96megafauna.dmi'
@@ -210,13 +344,13 @@ Difficulty: Insane
 	pixel_y = -16
 	layer = LARGE_MOB_LAYER
 	alpha = 0
-	/// На сколько градусов довернуть спрайт, чтобы при угле 0 череп смотрел на север.
-	/// 180 — если спрайт по умолчанию смотрит на юг (вниз). Если череп повёрнут не туда, меняем это значение.
+	/// Rotation offset in degrees to make the skull face north at angle 0.
+	/// Use 180 if the sprite faces south by default. If the skull faces the wrong direction, adjust this value.
 	var/sprite_angle_offset = 180
 
 /obj/effect/vazz_beam_anchor/skull/proc/appear(angle)
 	var/matrix/M = new
-	// Исходный спрайт Legion огромный (у самого Legion он ещё и увеличен в 2 раза), поэтому сильно уменьшаем
+	// Legion's original sprite is huge (and Legion itself is scaled up by another 2x), so it is heavily scaled down.
 	M.Scale(VAZZ_SKULL_SCALE, VAZZ_SKULL_SCALE)
 	M.Turn(angle + sprite_angle_offset)
 	transform = M
@@ -225,21 +359,20 @@ Difficulty: Insane
 /obj/effect/vazz_beam_anchor/skull/proc/leave()
 	animate(src, alpha = 0, pixel_y = pixel_y + 16, time = VAZZ_SKULL_LEAVE_TIME)
 
-/// Предупреждение о рывке. Основа — телеграф рывка Легионера, но с нужной длительностью.
+/// Charge warning. Based on the Legionnaire's charge telegraph, but with the required duration.
 /obj/effect/temp_visual/dragon_swoop/legionnaire/vazz
 	duration = VAZZ_CHARGE_WINDUP
 
-/// Барьер арены. Основа — существующий drakewall, пока нет собственного спрайта.
+/// Arena barrier. Based on the existing drakewall.
 /obj/effect/temp_visual/drakewall/vazz
 	name = "барьер"
 	desc = "Барьер из мерцающего света. Пока он стоит, выйти из круга не получится."
 	duration = VAZZ_ARENA_WALL_DURATION
-	// TODO(спрайт): icon и icon_state барьера.
 
-/// Снаряд Vazz. Медленный, чтобы от него можно было увернуться.
+/** Vazz projectile. Slow enough to be dodged. */
 /obj/projectile/vazz_bolt
 	name = "призрачный снаряд"
-	icon_state = "chronobolt" // TODO(спрайт): собственный снаряд
+	icon_state = "chronobolt"
 	damage = VAZZ_BOLT_DAMAGE
 	speed = 3.5
 
@@ -253,34 +386,87 @@ Difficulty: Insane
 		PREPOSITIONAL = "призрачном снаряде",
 	)
 
+/// Visual effect for body evacuation. Purely cosmetic: it is not a portal, and nothing can pass through it.
+/obj/effect/temp_visual/vazz_evac
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "bhole3"
+	duration = 2 SECONDS
+
+/// Vazz's destabilizer: the standard crusher projectile, but with the following modifications:
+/// — Targets are filtered on impact (players, allied and tameable fauna, and all megafauna are passed through).
+/// — The standard destabilizer deals no damage (damage = 0, nodamage: it only applies a mark), so damage to already
+///   marked ordinary fauna is added locally here.
+/// — The owner is notified of the shot's outcome (hit/disappeared), which patrol uses to determine whether the attempt succeeded.
+/obj/projectile/destabilizer/vazz
+	var/mob/living/simple_animal/hostile/megafauna/vazz/vazz_owner
+	var/vazz_shot_id = 0
+	var/vazz_reported = FALSE
+
+/obj/projectile/destabilizer/vazz/Destroy()
+	vazz_report(FALSE)
+	vazz_owner = null
+	return ..()
+
+/obj/projectile/destabilizer/vazz/proc/vazz_report(hit)
+	if(vazz_reported)
+		return
+	vazz_reported = TRUE
+	if(vazz_owner && !QDELETED(vazz_owner))
+		vazz_owner.vazz_crusher_shot_resolved(vazz_shot_id, hit)
+
+/obj/projectile/destabilizer/vazz/on_hit(atom/target, blocked = FALSE)
+	if(isliving(target))
+		var/mob/living/victim = target
+		if(!vazz_owner || QDELETED(vazz_owner) || !vazz_owner.client || !vazz_owner.vazz_valid_prey(victim))
+			forcedodge = 1 // The AI never shoots living targets; players, allies, and megafauna receive neither marks nor damage, and the projectile continues onward.
+			return
+		var/had_mark = victim.has_status_effect(STATUS_EFFECT_CRUSHERMARK)
+		. = ..() // Applies the standard crusher mark.
+		if(had_mark)
+			victim.adjustBruteLoss(VAZZ_CRUSHER_MARKED_DAMAGE)
+		vazz_report(TRUE)
+		return .
+	. = ..()
+	vazz_report(TRUE)
+	return .
+
+/// Vazz's projectile does not harm neutral Kidans: it passes through them without dealing damage.
+/obj/projectile/vazz_bolt/on_hit(atom/target, blocked = FALSE)
+	if(isliving(target))
+		var/mob/living/victim = target
+		var/mob/living/simple_animal/hostile/megafauna/vazz/owner = firer
+		if(istype(owner) && !owner.vazz_can_harm(victim))
+			forcedodge = 1
+			damage = 0
+			nodamage = TRUE
+			return
+	return ..()
+
 /mob/living/simple_animal/hostile/megafauna/vazz
 	name = "Vazz"
 	desc = "Одинокая фигура в личной броне. Кем он был и чем стал — неизвестно."
 	health = 5000
 	maxHealth = 5000
-	icon_state = "vazz"
-	icon_living = "vazz"
+	icon_state = "vazz_bloody"
+	icon_living = "vazz_bloody"
 	icon = 'icons/mob/lavaland/vazz.dmi'
 	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher)
 	loot = list(/obj/structure/closet/crate/necropolis/vazz)
 	enraged_loot = /obj/item/disk/fauna_research/vazz
 	enraged_unique_loot = /obj/item/melee/spellblade/other/random
-	// Мегафауна: обычная фауна (mining) его не трогает, а он не трогает её. Boss — чтобы не путать его с обычной фауной и
-	// не устраивать бои с другой мегафауной (см. vazz_valid_prey). Совпадает с MINING_FACTIONS.
-	faction = list("mining", "boss")
 	light_color = "#A5603A"
 	speak_emote = list("говорит")
 	tts_seed = "Wrathion_Deathwing"
 	speed = 3
 	melee_damage_lower = 28
 	melee_damage_upper = 32
-	// Количество ударов за один цикл ИИ. Раньше был один удар, поэтому в ближнем бою Vazz почти не дрался.
+	// Number of attacks per AI attack cycle. Previously, Vazz only performed one attack, making him barely fight in melee.
 	rapid_melee = 2
 	ranged = TRUE
 	internal_type = /obj/item/gps/internal/vazz
 	del_on_death = TRUE
-	deathmessage = "медленно оседает на землю. Свет в пластинах H.E.C.K. Mk II гаснет."
-	death_sound = SFX_BODYFALL
+	deathmessage = "Падает на землю и растворяется в крови"
+	death_sound = 'sound/voice/kidan/deathgasp1.ogg'
 	footstep_type = FOOTSTEP_MOB_HEAVY
 	achievement_type = /datum/award/achievement/boss/vazz_kill
 	crusher_achievement_type = /datum/award/achievement/boss/vazz_crusher
@@ -291,83 +477,158 @@ Difficulty: Insane
 		/datum/action/innate/megafauna_attack/vazz_shot,
 		/datum/action/innate/megafauna_attack/vazz_blasters,
 		/datum/action/innate/megafauna_attack/vazz_arena,
+		/datum/action/innate/megafauna_attack/vazz_crusher,
 	)
-	/// Порядок атак в основном цикле
-	var/list/attack_sequence = list(VAZZ_ATTACK_CHARGE, VAZZ_ATTACK_BLASTERS, VAZZ_ATTACK_CROSS, VAZZ_ATTACK_SHOT)
-	/// Индекс следующей атаки в attack_sequence
+	// Attack order in the main cycle.
+	var/static/list/attack_sequence = list(VAZZ_ATTACK_CHARGE, VAZZ_ATTACK_BLASTERS, VAZZ_ATTACK_CROSS, VAZZ_ATTACK_SHOT)
+	/// Index of the next attack in attack_sequence.
 	var/combo_step = 1
-	/// Сколько раз подряд Vazz пытался бить в ближнем бою
+	/// Number of consecutive melee attacks Vazz has attempted.
 	var/melee_streak = 0
-	/// До какого момента Vazz занят атакой. Истекает сам, поэтому навсегда зависнуть не может.
+	/// Until when Vazz is busy attacking. Expires automatically, preventing him from getting stuck indefinitely.
 	var/busy_until = 0
-	/// До какого момента длится окно ближнего боя
+	/// Until when the melee window remains active.
 	var/melee_until = 0
-	/// Когда Vazz сможет в следующий раз отмахнуться от стоящих вплотную
+	/// When Vazz can next swat players standing at point-blank range.
 	var/next_swat_at = 0
-	/// Когда рывок снова можно использовать как сближение
+	/// When charge can next be used to close the gap.
 	var/charge_ready_at = 0
-	/// Когда снова можно запустить арену
+	/// When the arena can next be activated.
 	var/arena_ready_at = 0
-	/// До какого момента Vazz неуязвим (щит арены). Истекает сам.
+	/// Until when Vazz is invulnerable (arena shield). Expires automatically.
 	var/arena_shield_until = 0
-	/// Оверлей щита
+	/// Arena shield overlay.
 	var/mutable_appearance/arena_shield_overlay
-	/// Барьеры текущей арены
+	/// Barriers belonging to the current arena.
 	var/list/arena_walls = list()
-	/// До какого момента работает отмашка (см. VAZZ_SWAT_DURING_RECOVERY)
+	/// Until when swat remains active (see VAZZ_SWAT_DURING_RECOVERY).
 	var/swat_until = 0
-	/// Арена уже была: Vazz перешёл во вторую фазу
+	/// The arena has already been used: Vazz has entered phase two.
 	var/phase_two = FALSE
-	/// До какого момента держится поза атаки (см. vazz_pose)
+	/// Until when the attack pose remains active (see vazz_pose).
 	var/pose_until = 0
-	/// Патруль включён
+	/// Patrol is enabled.
 	var/patrol_enabled = TRUE
-	/// Место появления: вокруг него строится маршрут
+	/// Spawn location: patrol routes are built around this point.
 	var/turf/patrol_home
-	/// Точки маршрута
-	var/list/patrol_route = list()
-	var/patrol_index = 0
-	/// Куда Vazz идёт сейчас (точка маршрута, последняя известная позиция цели или игрок в хардмоде)
+	/// Vazz's current destination (route waypoint, last known target position, or player in hard mode).
 	var/turf/patrol_destination
 	var/turf/patrol_last_pos
 	var/patrol_stuck = 0
-	var/patrol_giveups = 0
+	/// Exploration: visited areas (cell key -> last visit time), recently selected areas, and last heading.
+	var/list/explore_visited = list()
+	var/list/explore_recent = list()
+	var/explore_heading = 0
+	/// Navigation: current path (list of turfs, starting from the current position), its destination, replanning time, and stuck events.
+	var/list/nav_path
+	var/turf/nav_goal
+	/// Area Vazz is leaving; null when not in return mode.
+	var/area/nav_escape_origin_area
+	/// State of the incremental escape search. Processes a limited number of tiles per tick.
+	var/nav_escape_search_active = FALSE
+	var/turf/nav_escape_search_start
+	var/list/nav_escape_search_costs
+	var/list/nav_escape_search_parents
+	var/list/nav_escape_search_buckets
+	var/nav_escape_search_current_cost = 0
+	var/nav_escape_retry_at = 0
+	var/nav_plan_status = VAZZ_PLAN_FOUND
+	/// Number of A* nodes already processed during this patrol tick (budget: VAZZ_NAV_TICK_BUDGET).
+	var/nav_plan_nodes_used = 0
+	/// Vazz is considered trapped in an isolated area; no search is repeated until this time.
+	var/nav_isolated_until = 0
+	var/nav_isolated_count = 0
+	/// After a failed emergency tunneling attempt, another attempt cannot start until this time.
+	var/nav_fallback_cooldown_until = 0
+	/// Overall escape budget: does not reset when replanning after each destroyed rock.
+	var/nav_escape_session_started_at = 0
+	var/nav_escape_dig_count = 0
+	var/nav_escape_no_route_count = 0
+	var/nav_escape_abandoned = FALSE
+	var/nav_adjacent_goal = FALSE
+	var/nav_goal_since = 0
+	var/nav_replan_at = 0
+	var/nav_stuck_events = 0
+	/// Start time of emergency direct tunneling and the rock tiles already selected.
+	var/nav_fallback_started_at = 0
+	var/list/nav_fallback_rock_keys = list()
+	var/nav_chasm_stuck = 0
+	/// Chasms and lava are avoided by the planner until this time after getting stuck over them.
+	var/nav_avoid_chasm = 0
+	/// Tiles Vazz failed to enter (tile -> blocked until) and unreachable destinations (key -> blocked until).
+	var/list/nav_blocked = list()
+	var/list/nav_bad_goals = list()
+	var/combat_stuck = 0
+	var/explore_fails = 0
+	/// Ordinary fauna blocking the path: UID -> until when it can be attacked.
+	var/list/fauna_blockers = list()
+	/// Dead players Vazz intends to rescue (normal mode only).
+	var/list/rescue_queue = list()
 	var/patrol_pause_until = 0
-	/// Текущая задача (VAZZ_TASK_*) и её цель. Ссылка живёт недолго: чистится по таймауту и при удалении цели.
-	var/patrol_task = 0
-	var/mob/living/patrol_task_target
-	var/patrol_task_until = 0
+	/// Current task (a VAZZ_TASK_* constant) and its target. vazz_task_clear() resets them to VAZZ_TASK_IDLE when the patrol tick finds the target invalid or the task timed out; Destroy() also nulls the target.
+	var/current_task = VAZZ_TASK_IDLE
+	var/mob/living/current_task_target
+	var/current_task_until = 0
 	var/next_task_scan = 0
-	/// До какого момента Vazz занят крашером или едой (патруль в это время его не двигает)
+	var/next_rescue_body_scan = 0
+	/// Until when Vazz is busy with the crusher or feeding (patrol does not move him during this time).
 	var/task_busy_until = 0
-	var/crusher_ready_at = 0
-	/// Сколько ударов уже ушло в породу (ключ "x:y:z") и какие породы пробить не вышло
+	/// Shared destabilizer shot cooldown (manual mode and AI).
+	var/crusher_shot_ready_at = 0
+	var/crusher_shot_id = 0
+	/// Result of the last shot: null — still in flight, TRUE — hit, FALSE — disappeared without hitting.
+	var/crusher_shot_result
+	/// Number of shots fired at each rock (key "x:y:z") and rocks that could not be broken.
 	var/list/crusher_rock_attempts = list()
 	var/list/crusher_failed_rocks = list()
 	var/feed_ready_at = 0
-	/// Сколько здоровья уже восстановлено питанием
+	/// Amount of health already restored through feeding.
 	var/feed_total = 0
-	/// Защита от фарма: ключ клетки места —> когда там снова можно лечиться
+	/// Anti-farming protection: feeding site tile key -> when it can be used for healing again.
 	var/list/feed_sites = list()
-	/// Редкие сдержанные реплики. TODO: заменить на утверждённые тексты.
+	/// Neutrality toward Kidans: UIDs of Kidans who attacked Vazz first or triggered hard mode.
+	var/list/provoked_kidans = list()
+	/// Everyone who attacked Vazz: UID -> until when he remembers the attacker. Only these targets can be pursued beyond his territory.
+	var/list/attackers = list()
+	/// Combat initiator (the first attacker, until the previous initiator dies or is forgotten).
+	var/mob/living/combat_initiator
+	/// Target rotation: UID -> when this player was last selected for a targeted attack.
+	var/list/last_targeted = list()
+	/// Target marks: UID -> list(mob, overlay), and when the warning was last sent.
+	var/list/target_marks = list()
+	var/list/mark_message_until = list()
+	/// Arena serial number: delayed lightning from a previous arena cannot trigger during a new one.
+	var/arena_serial = 0
+	var/list/thunder_telegraphs = list()
+	/// Nearby living players whose deaths are monitored (a client may move to a ghost after death).
+	wander = FALSE
+	var/list/watched_players = list()
+	/// Whose death has already been announced (to prevent repeating the line).
+	var/gib_quip_uid
+	var/list/gib_lines = list("Again…", "Again, runt…", "Next, runt")
+	/// Bodies whose deaths have already been processed (shared list: multiple Vazz instances must not process the same death twice).
+	var/static/list/handled_deaths = list()
 	var/list/quiet_lines = list(
-		"...Не спеши.",
+		"...Никто не вечен.",
 		"...Всё это я уже видел.",
-		"...Тише.",
+		"...Перед лицом смерти все равны.",
+		"...Как ты думаешь, достаточно ли ты силён, чтобы защитить слабых?",
+		"...Не торопись, здесь нет главного героя, и не всё зависит от нас.",
+		"...Лаваленд, прекрасное место знаешь ли...",
 	)
 
 /obj/item/gps/internal/vazz
 	icon_state = null
 	gpstag = "Vazzek Zrakc Signal"
 	desc = "Вы не можете понять, почему сигнал искажён.."
-	/// Настоящий тег, который изредка проступает сквозь помехи
+	/// The actual tag that occasionally emerges through the interference.
 	var/true_tag = "Vazzek Zrakc Signal"
-	/// Символы помех
+	/// Interference symbols.
 	var/static/list/glitch_glyphs = list("Ѱ", "Ж", "Ψ", "Ξ", "Ω", "Σ", "Ѫ", "Ҩ", "Ʒ", "Ŧ", "Ǯ", "Ϟ", "¤", "§")
 
 /obj/item/gps/internal/vazz/Initialize(mapload)
 	. = ..()
-	// Родитель вписывает тег в name, а name могут увидеть призраки через orbit. И мне лично нужно чтобы на тестах проще искать
+	// The parent adds the tag to name, which ghosts can see through orbit. I also need it to make searching easier during testing.
 	name = "Искажённый сигнал"
 	START_PROCESSING(SSobj, src)
 
@@ -410,17 +671,38 @@ Difficulty: Insane
 	patrol_home = get_turf(src)
 	if(patrol_enabled)
 		addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), VAZZ_PATROL_TICK)
+	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_TICK)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/Destroy()
 	vazz_clear_arena()
 	vazz_shield_off()
-	// Таймеры (guard, patrol, позы) сами обрываются на проверке QDELETED. Здесь только отпускаем ссылки.
+	vazz_clear_marks()
+	// Timers (guard, patrol, death monitoring, lightning, evacuation) are stopped by the QDELETED check.
+	// We only release references here. Lists are cleared rather than nulled: projectiles still in flight may query the target filter.
+	watched_players.Cut()
+	thunder_telegraphs.Cut()
+	target_marks.Cut()
 	patrol_enabled = FALSE
 	patrol_home = null
 	patrol_destination = null
 	patrol_last_pos = null
-	patrol_task_target = null
-	patrol_route = null
+	nav_path = null
+	nav_goal = null
+	nav_escape_search_active = FALSE
+	nav_escape_search_start = null
+	nav_escape_search_costs = null
+	nav_escape_search_parents = null
+	nav_escape_search_buckets = null
+	nav_escape_origin_area = null
+	nav_escape_session_started_at = 0
+	nav_escape_dig_count = 0
+	nav_escape_no_route_count = 0
+	nav_escape_abandoned = FALSE
+	nav_fallback_started_at = 0
+	nav_fallback_rock_keys.Cut()
+	combat_initiator = null
+	current_task_target = null
+	rescue_queue.Cut()
 	crusher_rock_attempts = null
 	crusher_failed_rocks = null
 	feed_sites = null
@@ -429,13 +711,15 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/death(gibbed)
 	vazz_clear_arena()
 	vazz_shield_off()
+	vazz_clear_marks()
+	watched_players.Cut()
 	new /obj/effect/temp_visual/dir_setting/vazz(get_turf(src), dir)
 	return ..()
 
 /obj/effect/temp_visual/dir_setting/vazz
 	icon_state = "cultout"
 
-/// Пока активен щит арены, урон по Vazz не проходит. Лечение и принудительный урон (forced) работают.
+/// While the arena shield is active, damage to Vazz is blocked. Healing and forced damage (forced) still work.
 /mob/living/simple_animal/hostile/megafauna/vazz/adjustHealth(
 	amount = 0,
 	updating_health = TRUE,
@@ -446,14 +730,14 @@ Difficulty: Insane
 	if(!forced && amount > 0 && world.time < arena_shield_until)
 		return FALSE
 	return ..()
-/// Пока активен щит арены, Vazz стоит на месте. Телепорты и рывки (forceMove) это не блокирует.
+/// While the arena shield is active, Vazz remains stationary. Teleports and dashes (forceMove) are not blocked.
 /mob/living/simple_animal/hostile/megafauna/vazz/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	if(world.time < arena_shield_until)
 		return FALSE
 	return ..()
 
 // --------------------------------------------------------------------------
-// Управление игроком
+// Player control
 // --------------------------------------------------------------------------
 
 /datum/action/innate/megafauna_attack/vazz_charge
@@ -491,51 +775,130 @@ Difficulty: Insane
 	chosen_message = span_colossus_alt("Вы замыкаете арену вокруг цели.")
 	chosen_attack_num = 5
 
+/// Destabilizer shot only: no melee strike, no teleport, and no replacement of existing shots.
+/datum/action/innate/megafauna_attack/vazz_crusher
+	name = "Крашер"
+	button_icon = 'icons/mob/actions/actions.dmi'
+	button_icon_state = "sniper_zoom"
+	chosen_message = span_colossus_alt("Вы целитесь из крашера.")
+	chosen_attack_num = 6
+
 // --------------------------------------------------------------------------
-// Ближний бой и выбор атаки
+// Melee combat and attack selection
 // --------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_lose_target()
+	target = null
+	approaching_target = FALSE
+	in_melee = FALSE
+	walk(src, 0)
+	LoseAggro()
 
 /mob/living/simple_animal/hostile/megafauna/vazz/AttackingTarget()
 	if(recovery_time >= world.time)
 		return
-	// Если цель — труп, а рядом есть живые, переключаемся на них
+	var/mob/living/devoured_corpse
 	if(isliving(target))
 		var/mob/living/current_target = target
+		if(!vazz_can_harm(current_target))
+			vazz_lose_target() // neutral Kidan
+			return
 		if(current_target.stat == DEAD)
 			var/mob/living/living_target = vazz_find_living_target()
 			if(living_target)
 				GiveTarget(living_target)
 				return
+			if(!enraged)
+				// Normal mode: bodies are neither handled nor consumed (the standard feeding ends with gibbing).
+				vazz_lose_target()
+				return
+			devoured_corpse = current_target // hard mode: standard devouring
 	melee_streak++
-	return ..()
-/// Выбор цели: пока есть живые, трупы не рассматриваются
+	. = ..()
+	if(devoured_corpse && QDELETED(devoured_corpse))
+		vazz_gib_quip(devoured_corpse)
+
+/**
+ * Standard megafauna devouring of a body (gib).
+ *
+ * Disabled in normal mode: the player remains as a corpse. In hard mode it works as before; if it actually ends in a gib, vazz_gib_quip() plays a short line.
+ *
+ * Arguments:
+ * * L - The mob to devour.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/devour(mob/living/L)
+	if(!enraged || !L)
+		return FALSE
+
+	var/was_alive_object = !QDELETED(L)
+	. = ..()
+	if(was_alive_object && QDELETED(L))
+		vazz_gib_quip(L)
+/// A line spoken on an actual gib, once per death.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_gib_quip(mob/living/gibbed_mob)
+	if(!enraged || !length(gib_lines) || !gibbed_mob)
+		return
+	var/uid = gibbed_mob.UID()
+	if(gib_quip_uid == uid)
+		return
+	gib_quip_uid = uid
+	say(pick(gib_lines))
+
+/**
+ * Picks the target of Vazz's attacks from the candidates found by the hostile AI.
+ *
+ * While living targets exist, corpses are not considered; in normal mode corpses are never targets at all. Targets rejected by vazz_can_harm() are filtered out. During a fight outside the territory the initiator of the fight takes priority over other players nearby.
+ *
+ * Arguments:
+ * * Targets - List of candidate atoms provided by the hostile AI.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/PickTarget(list/Targets)
+	var/list/eligible = list()
 	var/list/living_targets = list()
 	for(var/atom/candidate in Targets)
 		if(isliving(candidate))
 			var/mob/living/L = candidate
-			if(L.stat != DEAD)
+			if(!vazz_can_harm(L))
+				continue
+			if(L.stat == DEAD)
+				if(!enraged)
+					continue
+			else
 				living_targets += L
+		eligible += candidate
+	// Fight outside the territory: the main target is whoever started it, not random players nearby.
+	var/mob/living/initiator = vazz_initiator()
+	if(initiator && (initiator in living_targets) && vazz_excursion())
+		return initiator
 	if(length(living_targets))
 		return ..(living_targets)
-	return ..()
+	return ..(eligible)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/OpenFire(the_target)
 	if(stat == DEAD || world.time < busy_until || world.time < ranged_cooldown)
 		return
 	var/atom/aim_target = the_target || target
-	// Трупы не цель, если рядом есть живые
+	// Corpses are not targets while living ones are nearby.
 	if(!client && isliving(aim_target))
 		var/mob/living/aim_living = aim_target
 		if(aim_living.stat == DEAD)
 			aim_target = vazz_find_living_target() || aim_target
 	var/turf/aim_turf = get_turf(aim_target)
-	// Цель на другом Z—уровне или вне карты — не атакуем
+	// Do not attack a target on another Z level or off the map.
 	if(!aim_turf || aim_turf.z != z)
 		return
-	// Окно ближнего боя: пока цель рядом, Vazz дерётся, а не запускает следующую атаку
+	// Melee window: while the target is close, Vazz fights instead of launching the next attack.
 	if(!client && world.time < melee_until && get_dist(src, aim_turf) <= VAZZ_MELEE_WINDOW_DISTANCE)
 		return
+	// Several players: the one attacked least recently gets the directed attack. Manual control does not replace the target.
+	if(!client)
+		var/atom/selected_target = vazz_select_attack_target(aim_target)
+		if(!selected_target)
+			return
+		aim_target = selected_target
+		aim_turf = get_turf(aim_target)
+		if(!aim_turf || aim_turf.z != z)
+			return
 
 	var/attack_type
 	if(client)
@@ -543,6 +906,8 @@ Difficulty: Insane
 	else
 		attack_type = vazz_choose_attack(aim_turf)
 	melee_streak = 0
+	if(!client)
+		vazz_announce_target(aim_target) // target mark and warning (only when there are several players)
 
 	switch(attack_type)
 		if(VAZZ_ATTACK_CHARGE)
@@ -555,16 +920,22 @@ Difficulty: Insane
 			vazz_blasters_attack(aim_target)
 		if(VAZZ_ATTACK_ARENA)
 			vazz_arena_attack(aim_target)
+		if(VAZZ_ATTACK_CRUSHER)
+			vazz_crusher_attack(aim_target)
 
-/// Выбор следующей атаки для ИИ. Приоритет: арена, выстрел с телепортом (против "прилипших"), рывок (сближение), основной цикл.
-/// Арена в обычном режиме одна: после неё начинается вторая фаза. В хардмоде арена повторяется по кулдауну.
-/// Вторая фаза: Vazz не отступает от "прилипших" игроков и использует рывок как сближение с меньшей дистанции.
-/// Основной цикл (attack_sequence) от этого не меняется.
+/**
+ * Chooses the AI's next attack.
+ *
+ * Priority: the arena, the teleport shot (against players that stay point-blank), the charge (gap closer), then the main sequence. In normal mode there is only one arena, after which the second phase starts; in hard mode the arena repeats on a cooldown. In the second phase Vazz does not retreat from players that stay in melee range and uses the charge from a shorter distance. The main cycle (attack_sequence) is not changed by this.
+ *
+ * Arguments:
+ * * aim_turf - Turf of the target, used for the charge distance check.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_choose_attack(turf/aim_turf)
 	if(vazz_is_wounded() && world.time >= arena_ready_at && (enraged || !phase_two))
 		return VAZZ_ATTACK_ARENA
 	if(!phase_two && melee_streak >= VAZZ_MELEE_STREAK_LIMIT)
-		// Цель слишком долго стоит вплотную — уходим и стреляем, цикл не сдвигаем
+		// The target has stood point-blank for too long: leave and shoot; the cycle does not advance.
 		return VAZZ_ATTACK_SHOT
 	var/charge_distance = phase_two ? VAZZ_PHASE2_CHARGE_FAR_DISTANCE : VAZZ_CHARGE_FAR_DISTANCE
 	if(world.time >= charge_ready_at && get_dist(src, aim_turf) >= charge_distance)
@@ -574,7 +945,7 @@ Difficulty: Insane
 	return next_attack
 
 // --------------------------------------------------------------------------
-// Хардмод (enraged)
+// Hard mode (enraged)
 // --------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/megafauna/vazz/enrage()
@@ -593,25 +964,40 @@ Difficulty: Insane
 			qdel(curse)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/GiveTarget(new_target)
+	// Do not target a neutral Kidan.
+	if(isliving(new_target) && !vazz_can_harm(new_target))
+		return FALSE
 	. = ..()
 	if(. && enraged && isliving(target))
 		vazz_bind(target)
 
-/// Накладывает проклятие, не дающее сбежать. Временно используется существующий эффект Bubblegum.
+/// Ordinary fauna and living Ash Walkers pass the shared-faction check.
+/mob/living/simple_animal/hostile/megafauna/vazz/CanAttack(atom/the_target)
+	if(isliving(the_target))
+		var/mob/living/L = the_target
+		if(!vazz_can_harm(L))
+			return FALSE
+		if(vazz_is_ashwalker(L) && L.stat != DEAD)
+			return TRUE
+		if(vazz_valid_prey(L))
+			return TRUE
+	return ..()
+
+/// Applies a curse that prevents escape. The existing Bubblegum effect is used temporarily.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_bind(mob/living/L)
-	if(!L.client || L.stat == DEAD || L.has_status_effect(/datum/status_effect/bubblegum_curse) || L.has_status_effect(/datum/status_effect/bubblegum_curse/vazz))
+	if(!L.client || L.stat == DEAD || !vazz_can_harm(L) || L.has_status_effect(/datum/status_effect/bubblegum_curse) || L.has_status_effect(/datum/status_effect/bubblegum_curse/vazz))
 		return
 	L.apply_status_effect(/datum/status_effect/bubblegum_curse/vazz, src)
 
 // --------------------------------------------------------------------------
-// Состояние и масштабирование
+// State and scaling
 // --------------------------------------------------------------------------
 
-/// Ниже половины здоровья Vazz действует жёстче
+/// Below half health Vazz acts more harshly.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_wounded()
 	return health <= maxHealth * 0.5
 
-/// Ускоряет подготовку и восстановление: ниже 50% здоровья и в режиме enraged
+/// Speeds up preparation and recovery: below 50% health and in enraged mode.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_time(base_time)
 	var/multiplier = 1
 	if(vazz_is_wounded())
@@ -620,13 +1006,19 @@ Difficulty: Insane
 		multiplier *= 0.85
 	return round(base_time * multiplier)
 
-/// Режим enraged усиливает урон
+/// Enraged mode increases damage.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_damage(base_damage)
 	return round(base_damage * (enraged ? 1.25 : 1))
 
-/// Блокирует новые атаки и ближний бой на время всей атаки (подготовка + восстановление),
-/// после чего открывается окно ближнего боя (во второй фазе оно дольше).
-/// recovery — последняя часть duration, которая является восстановлением (см. VAZZ_SWAT_DURING_RECOVERY).
+/**
+ * Blocks new attacks and melee for the whole duration of an attack (preparation plus recovery).
+ *
+ * Afterwards a melee window opens (longer in the second phase). Also sets the recovery time and stops any walking.
+ *
+ * Arguments:
+ * * duration - Total time Vazz stays busy.
+ * * recovery - The last part of duration that is recovery (see VAZZ_SWAT_DURING_RECOVERY).
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_lock_state(duration, recovery = 0)
 	busy_until = world.time + duration
 	swat_until = busy_until - (VAZZ_SWAT_DURING_RECOVERY ? 0 : recovery)
@@ -634,14 +1026,18 @@ Difficulty: Insane
 	SetRecoveryTime(duration)
 	walk(src, 0)
 
-/// Редкая сдержанная реплика
+/// A rare, restrained line.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_speak(chance)
 	if(length(quiet_lines) && prob(chance))
 		say(pick(quiet_lines))
 
-/// Страж Vazz, срабатывает каждые 0.2 секунды, пока он жив:
-/// 1) не даёт трофеям вроде крыла наблюдателя откладывать его атаки (они двигают ranged_cooldown);
-/// 2) отмахивается от тех, кто стоит вплотную, пока он занят атакой (подробнее — VAZZ_SWAT_DURING_RECOVERY).
+/**
+ * Vazz's guard, repeated every 0.2 seconds while he is alive.
+ *
+ * 1) Keeps trophies (for example the watcher's wing) from delaying his attacks by pushing ranged_cooldown.
+ * 2) Swats those standing right next to him while he is preparing and carrying out an attack (see VAZZ_SWAT_DURING_RECOVERY).
+ * It also drops the target on the station, where Vazz fights no one.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_guard_tick()
 	if(QDELETED(src) || stat == DEAD)
 		return
@@ -650,9 +1046,11 @@ Difficulty: Insane
 		ranged_cooldown = cooldown_cap
 	if(world.time < swat_until && world.time >= next_swat_at)
 		vazz_swat()
+	if(target && vazz_on_station() && (!isliving(target) || !vazz_is_attacker(target)))
+		vazz_lose_target() // on the station Vazz fights no one
 	addtimer(CALLBACK(src, PROC_REF(vazz_guard_tick)), 2)
 
-/// Отмашка: урон всем живым вокруг (диагонали тоже), раз в VAZZ_SWAT_INTERVAL
+/// Swat: damages every living creature around (diagonals too), once per VAZZ_SWAT_INTERVAL.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_swat()
 	var/list/already_hit = list()
 	for(var/mob/living/victim in range(1, src))
@@ -661,12 +1059,12 @@ Difficulty: Insane
 		next_swat_at = world.time + VAZZ_SWAT_INTERVAL
 		playsound(src, 'sound/weapons/rapierhit.ogg', 100, TRUE, -1)
 
-/// Ближайшая живая цель. Трупов Vazz касается в последнюю очередь.
+/// The nearest living target. Corpses are considered last.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_find_living_target()
 	var/mob/living/best_target
 	var/best_dist = INFINITY
 	for(var/mob/living/L in range(aggro_vision_range, src))
-		if(L == src || L.stat == DEAD || length(faction & L.faction))
+		if(L == src || L.stat == DEAD || !vazz_can_harm(L))
 			continue
 		var/target_dist = get_dist(src, L)
 		if(target_dist < best_dist)
@@ -674,7 +1072,7 @@ Difficulty: Insane
 			best_target = L
 	return best_target
 
-/// Щит: на время duration Vazz неуязвим (см. adjustHealth). Снимается сам, даже если атака оборвалась.
+/// Shield: Vazz is invulnerable for the given duration (see adjustHealth). It expires on its own even if the attack is interrupted.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shield_on(duration)
 	arena_shield_until = world.time + duration
 	if(arena_shield_overlay)
@@ -694,7 +1092,7 @@ Difficulty: Insane
 	cut_overlay(arena_shield_overlay)
 	arena_shield_overlay = null
 
-/// Мгновенное перемещение с дымом и остаточным изображением
+/// Instant teleport with smoke and an afterimage.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blink(turf/destination)
 	var/turf/origin = get_turf(src)
 	if(!origin || !destination)
@@ -706,22 +1104,518 @@ Difficulty: Insane
 	playsound(destination, 'sound/weapons/punchmiss.ogg', 40, TRUE, -1)
 
 // --------------------------------------------------------------------------
-// Позы. Все спрайты лежат в основном icons/mob/lavaland/vazz.dmi отдельными icon_state:
-//   vazz_crusher       — крашер (уже есть): удар по фауне и по породе
-//   vazz_feed          — питание: склонился над трупом
-//   vazz_charge_windup — рывок: подготовка
-//   vazz_charge        — сам рывок
-//   vazz_cross         — крестовой разряд
-//   vazz_blasters      — бластеры черепов
-//   vazz_shot_hop      — выстрел: отскок
-//   vazz_shot_aim      — выстрел: показывает веер
-//   vazz_shot_fire     — выстрел: сам выстрел
-//   vazz_shot_reload   — выстрел: перезарядка
-//   vazz_arena         — арена
-// Нет нужного состояния в файле — Vazz остаётся в основном спрайте, ничего не ломается.
+// Neutrality toward Kidans
 // --------------------------------------------------------------------------
 
-/// Показывает позу на duration, затем возвращает основной спрайт (icon_living).
+/// Whether this is a Kidan. The species is determined by the /datum/species/kidan datum (the mob's name, clothing and faction are not used).
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_kidan(mob/living/L)
+	if(!ishuman(L))
+		return FALSE
+	var/mob/living/carbon/human/H = L
+	if(!H.dna)
+		return FALSE
+	return istype(H.dna.species, /datum/species/kidan)
+
+/// A neutral Kidan: one who has not attacked Vazz first and has not activated hard mode. The rule is the same in both modes.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_neutral(mob/living/L)
+	if(!vazz_is_kidan(L))
+		return FALSE
+	return !provoked_kidans[L.UID()]
+
+/**
+ * Checks whether a mob is an Ash Walker of either type.
+ *
+ * Both /datum/species/unathi/ashwalker and its subtype /shaman are enemies of Vazz: they are neither neutral nor allies. The check is needed so that the shared faction does not protect them from the combat system, and so that their bodies are not rescued through the portal.
+ *
+ * Arguments:
+ * * L - Mob to check.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_ashwalker(mob/living/L)
+	if(!ishuman(L))
+		return FALSE
+	var/mob/living/carbon/human/H = L
+	if(!H.dna)
+		return FALSE
+	return istype(H.dna.species, /datum/species/unathi/ashwalker) || istype(H.dna.species, /datum/species/unathi/ashwalker/shaman)
+
+/// Whether Vazz is on the station.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_on_station()
+	return is_station_level(z)
+
+/**
+ * Checks whether a turf lies in an area Vazz may visit on his own.
+ *
+ * Danger areas are allowed. Every other Lavaland outdoors area (including the outpost and the plain unexplored area) is forbidden. The danger check must come first because danger is a subtype of unexplored. Anything that is not an outdoors area is allowed, and so is any turf off the mining level.
+ *
+ * Arguments:
+ * * T - Turf to check.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_area_allowed(turf/T)
+	if(!T)
+		return FALSE
+	if(!is_mining_level(T.z))
+		return TRUE
+	var/area/A = get_area(T)
+	if(!A)
+		return FALSE
+	if(istype(A, /area/lavaland/surface/outdoors/unexplored/danger))
+		return TRUE
+	// All other Lavaland outdoors areas (including the outpost and unexplored) are not patrol goals.
+	if(istype(A, /area/lavaland/surface/outdoors))
+		return FALSE
+	return TRUE
+
+/**
+ * Checks whether a turf may be used by the route that leads Vazz back out of a forbidden area.
+ *
+ * Allowed: allowed areas (danger and non-outdoors), the intermediate unexplored area, and the specific area Vazz is escaping from. Other outdoors areas do not become self-selected goals or a detour route to the outpost.
+ *
+ * Arguments:
+ * * T - Turf to check.
+ * * escape_origin_area - The area Vazz is escaping from.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_area_escape_passable(turf/T, area/escape_origin_area)
+	if(!T)
+		return FALSE
+	if(vazz_area_allowed(T))
+		return TRUE
+	var/area/A = get_area(T)
+	if(!A)
+		return FALSE
+	if(A == escape_origin_area)
+		return TRUE
+	return istype(A, /area/lavaland/surface/outdoors/unexplored)
+
+/// This mob attacked Vazz itself and Vazz still remembers it.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_attacker(mob/living/L)
+	return (attackers[L.UID()] || 0) > world.time
+
+/// The initiator of the fight, if still alive and not forgotten.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_initiator()
+	if(combat_initiator && (QDELETED(combat_initiator) || combat_initiator.stat == DEAD || !vazz_is_attacker(combat_initiator)))
+		combat_initiator = null
+	return combat_initiator
+
+/// A fight outside the territory: Vazz left it himself or the initiator is outside it.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_excursion()
+	if(!vazz_area_allowed(get_turf(src)))
+		return TRUE
+	var/mob/living/initiator = vazz_initiator()
+	return initiator && !vazz_area_allowed(get_turf(initiator))
+
+/**
+ * Checks whether the target may be harmed.
+ *
+ * - On the station Vazz is neutral to everyone (including /mob/living/silicon and robots).
+ * - A neutral Kidan may not be harmed until they attack Vazz themselves (see vazz_note_provoker).
+ * - A shared faction protects allies, except Ash Walkers of both types, ordinary living fauna (vazz_valid_prey) and fauna currently blocking Vazz's path (fauna_blockers).
+ * - Outside the territory only those who attacked Vazz themselves can be harmed: otherwise a player could safely stand beyond the border, and bystanders near the pursued player do not become targets.
+ *
+ * All attacks, target selection, the curse, swats, beams, projectiles and lightning go through this filter.
+ *
+ * Arguments:
+ * * L - Mob to check.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_can_harm(mob/living/L)
+	if(!istype(L) || L == src)
+		return FALSE
+	if(vazz_on_station())
+		return vazz_is_attacker(L)
+	if(vazz_is_neutral(L))
+		return FALSE
+	if(!vazz_is_ashwalker(L) && !vazz_valid_prey(L) && !(fauna_blockers[L.UID()] > world.time) && length(faction & L.faction))
+		return FALSE
+	if(vazz_area_allowed(get_turf(L)) && vazz_area_allowed(get_turf(src)))
+		return TRUE
+	return vazz_is_attacker(L)
+
+/**
+ * Records someone who attacked Vazz.
+ *
+ * A Kidan loses neutrality only if they attacked themselves (including the owner of a projectile). Environmental damage and hits by other players provoke no one. The first attacker becomes the initiator of the fight.
+ *
+ * Arguments:
+ * * attacker - The atom that attacked Vazz; only living mobs are recorded.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_note_provoker(atom/attacker)
+	if(!isliving(attacker))
+		return
+	var/mob/living/L = attacker
+	if(L == src)
+		return
+	var/uid = L.UID()
+	if(vazz_is_kidan(L))
+		provoked_kidans[uid] = TRUE
+	attackers[uid] = world.time + VAZZ_ATTACKER_MEMORY
+	if(length(attackers) > 30)
+		for(var/old_uid in attackers.Copy())
+			if(attackers[old_uid] <= world.time)
+				attackers -= old_uid
+	if(!vazz_initiator())
+		combat_initiator = L
+
+/mob/living/simple_animal/hostile/megafauna/vazz/attackby(obj/item/I, mob/user, ...)
+	if(user && user.a_intent != INTENT_HELP)
+		vazz_note_provoker(user)
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/vazz/bullet_act(obj/projectile/P, ...)
+	if(P)
+		vazz_note_provoker(P.firer)
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/vazz/attack_hand(mob/user, ...)
+	if(user && user.a_intent == INTENT_HARM)
+		vazz_note_provoker(user)
+	return ..()
+
+// --------------------------------------------------------------------------
+// Fighting several players: target selection, marking, cancellation
+// --------------------------------------------------------------------------
+
+/// The target of a directed attack is still valid (the object exists, it is not an ally or a neutral Kidan, and it is on this Z level).
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_target_ok(atom/T)
+	if(QDELETED(T))
+		return FALSE
+	var/turf/T_turf = get_turf(T)
+	if(!T_turf || T_turf.z != z)
+		return FALSE
+	if(isliving(T))
+		var/mob/living/L = T
+		return vazz_can_harm(L)
+	return TRUE
+
+/// Line of sight between turfs: there are no walls or rocks on the way.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_line_clear(turf/from_turf, turf/to_turf)
+	for(var/turf/line_turf as anything in get_line(from_turf, to_turf))
+		if(line_turf == from_turf || line_turf == to_turf)
+			continue
+		if(line_turf.density)
+			return FALSE
+	return TRUE
+
+/// A fight participant: a living valid player within the combat radius on this Z level who can be reached.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_valid_combat_target(mob/living/L)
+	if(QDELETED(L) || L.stat == DEAD || !vazz_can_harm(L))
+		return FALSE
+	var/turf/L_turf = get_turf(L)
+	var/turf/here = get_turf(src)
+	if(!L_turf || !here || L_turf.z != here.z || get_dist(here, L_turf) > VAZZ_COMBAT_RADIUS)
+		return FALSE
+	return vazz_line_clear(here, L_turf)
+
+/// Players taking part in the fight. A player's mere presence does not start a fight: the list is only built when a fight is already under way.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_combat_candidates()
+	var/list/result = list()
+	for(var/mob/living/L in range(VAZZ_COMBAT_RADIUS, src))
+		if(L.client && vazz_valid_combat_target(L))
+			result += L
+	return result
+
+/**
+ * Chooses the target of a directed attack.
+ *
+ * With one participant Vazz works with them; with several he takes the one attacked least recently (the nearest on a tie). The list is recomputed before every attack. During a fight outside the territory the initiator is chosen.
+ *
+ * Arguments:
+ * * current - The current target, used when there are no other participants.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_select_attack_target(atom/current)
+	var/list/candidates = vazz_combat_candidates()
+	if(!length(candidates))
+		return vazz_target_ok(current) ? current : null
+	// Fight outside the territory: directed attacks go to the initiator; Vazz does not pick the other participants.
+	if(vazz_excursion())
+		var/mob/living/initiator = vazz_initiator()
+		if(initiator && (initiator in candidates))
+			last_targeted[initiator.UID()] = world.time
+			return initiator
+	if(length(candidates) == 1 && (current in candidates))
+		return current
+	var/mob/living/best
+	var/best_time = INFINITY
+	var/best_dist = INFINITY
+	for(var/mob/living/L as anything in candidates)
+		var/last_time = last_targeted[L.UID()] || 0
+		var/dist = get_dist(src, L)
+		if(last_time < best_time || (last_time == best_time && dist < best_dist))
+			best = L
+			best_time = last_time
+			best_dist = dist
+	if(best)
+		last_targeted[best.UID()] = world.time
+		if(length(last_targeted) > 30)
+			last_targeted.Cut(1, 11)
+	return best
+
+/// Hands out targets in turn: while there are participants not yet covered, the same one is not picked again.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_distribute_targets(list/targets, count)
+	var/list/result = list()
+	if(!length(targets))
+		return result
+	var/list/pool = list()
+	for(var/i in 1 to count)
+		if(!length(pool))
+			pool = targets.Copy()
+		var/picked = pick(pool)
+		pool -= picked
+		result += picked
+	return result
+
+/**
+ * Shows a short visible mark over the chosen player and warns them.
+ *
+ * Only used when there are several participants (otherwise there is nothing to choose from). The message is sent to a player at most once per VAZZ_MARK_MESSAGE_COOLDOWN.
+ *
+ * Arguments:
+ * * aim_target - The chosen target; non-living atoms are ignored.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_announce_target(atom/aim_target)
+	if(!isliving(aim_target))
+		return
+	var/mob/living/L = aim_target
+	if(QDELETED(L) || L.stat == DEAD || !L.client || length(vazz_combat_candidates()) < 2)
+		return
+	var/uid = L.UID()
+	if(!target_marks[uid])
+		var/mutable_appearance/mark = mutable_appearance('icons/effects/effects.dmi', "at_shield2", ABOVE_MOB_LAYER)
+		L.add_overlay(mark)
+		target_marks[uid] = list(L, mark)
+		addtimer(CALLBACK(src, PROC_REF(vazz_unmark_target), uid), VAZZ_MARK_DURATION)
+	if(world.time >= (mark_message_until[uid] || 0))
+		mark_message_until[uid] = world.time + VAZZ_MARK_MESSAGE_COOLDOWN
+		to_chat(L, span_userdanger("Вазз выбрал вас следующей целью!"))
+		if(length(mark_message_until) > 30)
+			mark_message_until.Cut(1, 11)
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_unmark_target(uid)
+	var/list/entry = target_marks[uid]
+	if(!entry)
+		return
+	target_marks -= uid
+	var/mob/living/L = entry[1]
+	if(!QDELETED(L))
+		L.cut_overlay(entry[2])
+
+/// Removes all marks (attack cancelled, death, deletion).
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_clear_marks()
+	for(var/uid in target_marks.Copy())
+		vazz_unmark_target(uid)
+	target_marks.Cut()
+
+/// The target became invalid: the directed attack is cancelled, the marks are removed, and Vazz is not left busy for nothing.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_cancel_attack(recovery = VAZZ_CANCEL_RECOVERY)
+	vazz_clear_marks()
+	vazz_pose_clear()
+	vazz_lock_state(recovery, recovery)
+
+// --------------------------------------------------------------------------
+// Rescuing dead players. Hook: we watch the living players on this Z level and notice which of them died (after death
+// the body's client may already have moved to a ghost, so the event comes from the watched list, not from the client).
+// Normal mode: Vazz notices a death at any distance (within the territory), reaches the body (digging through rock if
+// necessary) and only then moves it (with its equipment, without reviving) to a station beacon.
+// Vazz does not rescue Ash Walkers of either type, but fights them as usual. Hard mode: bodies stay where they are.
+// --------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_death_watch_tick()
+	if(QDELETED(src) || stat == DEAD)
+		return
+	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_TICK)
+	if(vazz_on_station())
+		watched_players.Cut()
+		return
+	var/turf/here = get_turf(src)
+	if(!here)
+		return
+	// 1. Track the deaths of humans and cyborgs noticed earlier.
+	for(var/mob/living/L in watched_players)
+		if(QDELETED(L) || L.stat != DEAD)
+			continue
+		var/turf/L_turf = get_turf(L)
+		if(!L_turf || L_turf.z != here.z)
+			continue
+		vazz_on_player_death(L)
+	// 2. Remember living players, including cyborgs.
+	var/list/alive = list()
+	for(var/mob/living/L in GLOB.player_list)
+		if(L.stat == DEAD || !vazz_is_rescue_body_type(L))
+			continue
+		var/turf/L_turf = get_turf(L)
+		if(!L_turf || L_turf.z != here.z)
+			continue
+		alive += L
+	watched_players = alive
+	// 3. Periodically discover bodies that already exist.
+	if(!enraged && world.time >= next_rescue_body_scan)
+		next_rescue_body_scan = world.time + VAZZ_TASK_SCAN_INTERVAL
+		for(var/mob/living/L in GLOB.dead_mob_list)
+			if(!vazz_valid_rescue_body(L))
+				continue
+			if(ishuman(L))
+				var/mob/living/carbon/human/H = L
+				if(!vazz_has_crew_identification(H))
+					continue
+			vazz_on_player_death(L)
+
+/// A death was noticed: the body is queued for rescue (normal mode only). Once per body.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_on_player_death(mob/living/H)
+	var/uid = H.UID()
+	if(uid in handled_deaths)
+		return
+	handled_deaths += uid
+	if(length(handled_deaths) > 50)
+		handled_deaths.Cut(1, 11)
+	if(enraged || !vazz_valid_rescue_body(H))
+		return // hard mode: bodies stay where they are; Ash Walkers and bodies outside the territory are not rescued
+	if(!(H in rescue_queue))
+		rescue_queue += H
+	if(length(rescue_queue) > 5)
+		rescue_queue.Cut(1, 2)
+
+/**
+ * Finds a safe free turf near a valid beacon on the station.
+ *
+ * The checks are taken from the jaunter: teleportation is allowed and the beacon stands on a station level. Returns the turf, or null if there is none.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_find_evac_turf()
+	var/turf/origin = get_turf(src)
+	if(!origin || !is_teleport_allowed(origin.z))
+		return null
+	var/list/beacon_turfs = list()
+	for(var/obj/item/beacon/beacon as anything in GLOB.beacons)
+		var/turf/beacon_turf = get_turf(beacon)
+		if(!beacon_turf || !is_station_level(beacon_turf.z) || !is_teleport_allowed(beacon_turf.z))
+			continue
+		beacon_turfs += beacon_turf
+	while(length(beacon_turfs))
+		var/turf/chosen = pick(beacon_turfs)
+		beacon_turfs -= chosen
+		var/list/safe_turfs = list()
+		for(var/turf/candidate in range(VAZZ_EVAC_BEACON_RADIUS, chosen))
+			if(candidate.density || isspaceturf(candidate) || islava(candidate) || ischasm(candidate) || candidate.is_blocked_turf(exclude_mobs = TRUE))
+				continue
+			safe_turfs += candidate
+		if(length(safe_turfs))
+			return pick(safe_turfs)
+	return null
+
+/**
+ * Vazz has reached the body: opens the portal.
+ *
+ * The body is not moved immediately but after VAZZ_EVAC_DELAY, and only if Vazz is still nearby (see vazz_evacuate_body). If no safe destination exists, the rescue task ends and the body stays where it is.
+ *
+ * Arguments:
+ * * H - The body to rescue.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_begin_evacuation(mob/living/H)
+	if(!vazz_valid_rescue_body(H) || get_dist(src, H) > VAZZ_RESCUE_DISTANCE)
+		return
+	var/turf/destination = vazz_find_evac_turf()
+	if(!destination)
+		current_task_until = 0
+		return
+	task_busy_until = world.time + VAZZ_EVAC_DELAY + 10
+	walk(src, 0)
+	face_atom(H)
+	var/turf/origin = get_turf(H)
+	new /obj/effect/temp_visual/vazz_evac(origin)
+	playsound(origin, 'sound/weapons/resonator_blast.ogg', 50, TRUE)
+	addtimer(CALLBACK(src, PROC_REF(vazz_evacuate_body), H, destination), VAZZ_EVAC_DELAY)
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_evacuate_body(mob/living/H, turf/destination)
+	if(QDELETED(src) || stat == DEAD)
+		return
+	task_busy_until = 0
+	rescue_queue -= H
+	if(enraged || !vazz_valid_rescue_body(H) || get_dist(src, H) > VAZZ_RESCUE_DISTANCE + 1)
+		return // the mode changed, the body was destroyed (including by gibbing) or revived, or Vazz is no longer nearby
+	var/turf/origin = get_turf(H)
+	if(!origin || !is_teleport_allowed(origin.z))
+		return
+	if(!destination || destination.density || destination.is_blocked_turf(exclude_mobs = TRUE))
+		destination = vazz_find_evac_turf()
+		if(!destination)
+			return
+	new /obj/effect/temp_visual/vazz_evac(destination)
+	H.forceMove(destination)
+	if(get_turf(H) != destination)
+		return
+	playsound(destination, 'sound/weapons/resonator_blast.ogg', 50, TRUE)
+	say("Возвращайся домой огузок таким слабакам не место тут")
+
+// --------------------------------------------------------------------------
+// Arena lightning (modeled on the staff of storms). Warning -> after VAZZ_THUNDER_DELAY a strike on a cell marked in
+// advance. The point does not follow the player. Damage is dealt once per strike; objects are not harmed and there is
+// no explosion or fire.
+// Schedule: lightning is part of the arena waves. Barrage fire runs without lightning so that the safe lane stays safe.
+// --------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_thunder_wave(list/arena_targets, count, turf/center)
+	if(!center)
+		return
+	var/token = arena_serial
+	var/list/marked = list()
+	var/list/strike_turfs = list()
+	// First, mark the players' positions.
+	for(var/mob/living/victim as anything in vazz_distribute_targets(arena_targets, count))
+		var/turf/target_turf = get_turf(victim)
+		if(!target_turf || (target_turf in marked))
+			continue
+		marked += target_turf
+		strike_turfs += target_turf
+		vazz_announce_target(victim)
+	// Additional random points over the whole arena area.
+	var/extra_count = enraged ? VAZZ_THUNDER_EXTRA_COUNT_ENRAGED : VAZZ_THUNDER_EXTRA_COUNT
+	var/list/candidate_turfs = list()
+	for(var/turf/arena_turf in RANGE_TURFS(VAZZ_ARENA_RADIUS, center))
+		if(islava(arena_turf) || ischasm(arena_turf) || arena_turf.is_blocked_turf(exclude_mobs = TRUE) || (arena_turf in marked))
+			continue
+		candidate_turfs += arena_turf
+	// Pick different cells, without repeating the previous ones.
+	while(extra_count > 0 && length(candidate_turfs))
+		var/turf/random_turf = pick(candidate_turfs)
+		candidate_turfs -= random_turf
+		marked += random_turf
+		strike_turfs += random_turf
+		extra_count--
+	// Telegraph and delayed strike on every marked cell.
+	for(var/turf/strike_turf as anything in strike_turfs)
+		var/obj/effect/temp_visual/thunderbolt_targeting/telegraph = new(strike_turf)
+		thunder_telegraphs += telegraph
+		playsound(strike_turf, 'sound/magic/lightningshock.ogg', 60, TRUE)
+		addtimer(CALLBACK(src, PROC_REF(vazz_thunder_strike), strike_turf, token), VAZZ_THUNDER_DELAY)
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_thunder_strike(turf/strike_turf, token)
+	if(QDELETED(src) || stat == DEAD || token != arena_serial)
+		return // the arena has ended or it is already a different one
+	new /obj/effect/temp_visual/thunderbolt(strike_turf)
+	new /obj/effect/temp_visual/electricity(strike_turf)
+	playsound(strike_turf, 'sound/magic/lightningbolt.ogg', 100, TRUE)
+	var/list/already_hit = list()
+	for(var/mob/living/victim in strike_turf)
+		if(victim.stat == DEAD || (victim in already_hit) || !vazz_can_harm(victim))
+			continue
+		already_hit += victim
+		to_chat(victim, span_userdanger("Вас поразила молния!"))
+		victim.electrocute_act(vazz_damage(VAZZ_THUNDER_DAMAGE), src, flags = SHOCK_NOGLOVES)
+
+// --------------------------------------------------------------------------
+// Poses. All sprites are separate icon_states in the main icons/mob/lavaland/vazz.dmi:
+//   vazz_crusher       — crusher (already exists): a crusher shot
+//   vazz_feed          — feeding: leaning over a corpse
+//   vazz_charge_windup — charge: preparation
+//   vazz_charge        — the charge itself
+//   vazz_cross         — cross discharge
+//   vazz_blasters      — skull blasters
+//   vazz_shot_hop      — shot: the hop
+//   vazz_shot_aim      — shot: showing the fan
+//   vazz_shot_fire     — shot: the shot itself
+//   vazz_shot_reload   — shot: reloading
+//   vazz_arena         — arena
+// If the needed state is missing from the file, Vazz keeps the main sprite and nothing breaks.
+// --------------------------------------------------------------------------
+
+/// Shows a pose for the given duration, then restores the main sprite (icon_living).
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pose(state, duration)
 	var/static/list/known_states
 	if(!known_states)
@@ -737,45 +1631,33 @@ Difficulty: Insane
 		return
 	icon_state = icon_living
 
-/// Сбрасывает позу сразу
+/// Resets the pose immediately.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pose_clear()
 	pose_until = 0
 	if(stat != DEAD)
 		icon_state = icon_living
 
-/// Сбрасывает позу задачи, но не трогает позу боевой атаки, если бой уже начался
+/// Resets the task pose, but leaves the combat attack pose alone once a fight has started.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_task_pose_clear()
 	if(!target && world.time >= busy_until)
 		vazz_pose_clear()
 
 // --------------------------------------------------------------------------
-// Патруль. Пока цели нет, Vazz ходит по маршруту. GPS-сигнал при этом движется (внутренний GPS следует за мобом),
-// земля дрожит, а потом появляется он сам. Идёт бой — патруль молчит и только запоминает, где цель:
-// если контакт потерян, Vazz доходит до этой точки и возвращается на маршрут.
+// Patrol. While there is no target, Vazz explores the allowed areas. His GPS signal keeps moving (the internal GPS
+// follows the mob), the ground shakes, and only then does he appear. During a fight the patrol stays silent and only
+// remembers where the target is: if contact is lost, Vazz walks to that point and resumes exploring.
 // --------------------------------------------------------------------------
 
-/// Точка маршрута вокруг места появления. Проходимая клетка в той же зоне (area), что и место появления,
-/// чтобы Vazz не уходил в посторонние помещения. Над лавой и пропастями ему можно: он летает.
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pick_patrol_turf()
-	var/turf/home = patrol_home
-	if(!home)
-		return null
-	var/area/home_area = get_area(home)
-	for(var/attempt in 1 to 15)
-		var/turf/candidate = locate(clamp(home.x + rand(-VAZZ_PATROL_RADIUS, VAZZ_PATROL_RADIUS), 2, world.maxx - 1), clamp(home.y + rand(-VAZZ_PATROL_RADIUS, VAZZ_PATROL_RADIUS), 2, world.maxy - 1), home.z)
-		if(!candidate || candidate.density || candidate.is_blocked_turf(exclude_mobs = TRUE))
-			continue
-		if(get_area(candidate) != home_area)
-			continue
-		return candidate
-	return null
-
-/// Хардмод: ближайший живой игрок на этом уровне в пределах VAZZ_PATROL_HUNT_RANGE
+/**
+ * Finds the nearest valid player to hunt in hard mode.
+ *
+ * Looks at living players on this level within VAZZ_PATROL_HUNT_RANGE. Only valid targets count: outside the territory only those who attacked Vazz are valid. Returns the turf of that player, or null.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nearest_player_turf()
 	var/turf/best_turf
 	var/best_dist = VAZZ_PATROL_HUNT_RANGE
 	for(var/mob/living/L in GLOB.player_list)
-		if(L.stat == DEAD || length(faction & L.faction))
+		if(L.stat == DEAD || !vazz_can_harm(L))
 			continue
 		var/turf/L_turf = get_turf(L)
 		if(!L_turf || L_turf.z != z)
@@ -786,26 +1668,9 @@ Difficulty: Insane
 			best_turf = L_turf
 	return best_turf
 
-/// Следующая точка: по кругу из VAZZ_PATROL_POINTS точек (маршрут строится при первом вызове).
-/// В хардмоде иногда вместо точки маршрута — ближайший игрок.
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_next_patrol_destination()
-	if(enraged && prob(VAZZ_PATROL_HUNT_CHANCE))
-		var/turf/hunt_turf = vazz_nearest_player_turf()
-		if(hunt_turf)
-			return hunt_turf
-	if(!length(patrol_route))
-		for(var/i in 1 to VAZZ_PATROL_POINTS)
-			var/turf/point = vazz_pick_patrol_turf()
-			if(point)
-				patrol_route += point
-		if(!length(patrol_route))
-			return null
-	patrol_index = (patrol_index % length(patrol_route)) + 1
-	return patrol_route[patrol_index]
-
-/// Тяжёлый шаг: звук, тряска камеры рядом и редкое сообщение подальше
+/// A heavy step: a sound, camera shake nearby and a rare message farther away.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_tremor()
-	playsound(src, 'sound/effects/bang.ogg', 25, TRUE, 12) // TODO(звук): тяжёлые шаги
+	playsound(src, 'sound/effects/meteorimpact.ogg', 25, TRUE, 12)
 	for(var/mob/M in range(VAZZ_TREMOR_RANGE, src))
 		if(!M.client)
 			continue
@@ -815,182 +1680,943 @@ Difficulty: Insane
 			to_chat(M, span_notice("Земля под ногами отдаётся глухой дрожью."))
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_task_clear()
-	patrol_task = 0
-	patrol_task_target = null
-	patrol_task_until = 0
+	current_task = VAZZ_TASK_IDLE
+	current_task_target = null
+	current_task_until = 0
+
+// --------------------------------------------------------------------------
+// Navigation. Vazz used to walk straight to the goal with walk_to and only looked at the cell in the direction of the goal,
+// so he got stuck on any concave obstacle and dug where it gave nothing. Now the whole route is planned
+// (A* search over four directions, so as not to depend on diagonal movement rules), and digging is part of the route:
+// rock is broken only where there is no other way and only on the route itself. A passage that has already been
+// carved becomes an ordinary free cell once the rock is destroyed, so the planner simply walks through it and does not
+// widen or duplicate it: the route will not require neighbouring rock for a "second tile".
+// --------------------------------------------------------------------------
+
+/**
+ * Returns the cost of entering a cell for the planner; 0 means the cell cannot be entered.
+ *
+ * A chasm is always impassable: Vazz does not fly and gets no artificial way to cross it. Lava is expensive (VAZZ_NAV_LAVA_COST) and impassable while nav_avoid_chasm is active. Rock costs VAZZ_NAV_DIG_COST and only counts when digging is allowed, the escape dig budget is not used up and vazz_can_crush_rock() accepts it.
+ *
+ * Arguments:
+ * * T - Cell to evaluate.
+ * * limit_territory - If TRUE, cells in areas not allowed by vazz_area_allowed() are impassable.
+ * * allow_dig - If TRUE, breakable rock may be part of the route.
+ * * escape_origin_area - If set, the area restriction of an escape route (vazz_area_escape_passable()) is used instead of limit_territory.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_cost(turf/T, limit_territory, allow_dig, area/escape_origin_area = null)
+	if(!T || ischasm(T))
+		return 0
+	if(nav_blocked[T] > world.time)
+		return 0
+	if(escape_origin_area)
+		if(!vazz_area_escape_passable(T, escape_origin_area))
+			return 0
+	else if(limit_territory && !vazz_area_allowed(T))
+		return 0
+	if(T.density)
+		if(!allow_dig || (escape_origin_area && nav_escape_dig_count >= VAZZ_ESCAPE_MAX_DIGS) || !vazz_can_crush_rock(T))
+			return 0 // wall, unbreakable or dangerous rock, or a structure
+		return VAZZ_NAV_DIG_COST
+	if(T.is_blocked_turf(exclude_mobs = TRUE))
+		return 0
+	if(islava(T))
+		return (nav_avoid_chasm > world.time) ? 0 : VAZZ_NAV_LAVA_COST
+	return 1
+
+/**
+ * Plans a route to goal with A*.
+ *
+ * Returns the list of cells from the current one (first) to the goal, or null if the goal cannot be reached. Breakable rock enters the route with a large cost, so Vazz prefers a detour when it is not too long. The outcome is stored in nav_plan_status: running out of the node limit (VAZZ_PLAN_LIMIT) does not prove that the goal is unreachable, only a fully searched reachable area (VAZZ_PLAN_NO_ROUTE) does. At most VAZZ_NAV_TICK_BUDGET nodes are processed per patrol tick; further requests are deferred (VAZZ_PLAN_DEFERRED).
+ *
+ * Arguments:
+ * * goal - The turf to reach.
+ * * limit_territory - See vazz_nav_cost().
+ * * allow_dig - Whether the route may go through breakable rock.
+ * * max_digs - Maximum number of rock cells on the route; a route with more is rejected (VAZZ_PLAN_DIG_LIMIT).
+ * * adjacent_goal - If TRUE, reaching a cell next to the goal by a side is enough (used for rescuing a body).
+ * * escape_origin_area - See vazz_nav_cost().
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_plan(turf/goal, limit_territory = TRUE, allow_dig = TRUE, max_digs = 99, adjacent_goal = FALSE, area/escape_origin_area = null)
+	var/turf/start = get_turf(src)
+	if(!start || !goal || start.z != goal.z)
+		nav_plan_status = VAZZ_PLAN_NO_ROUTE
+		return null
+	// At most one full search per tick: the other requests are deferred instead of being run back to back.
+	var/node_limit = min(VAZZ_NAV_MAX_NODES, VAZZ_NAV_TICK_BUDGET - nav_plan_nodes_used)
+	if(node_limit <= 0)
+		nav_plan_status = VAZZ_PLAN_DEFERRED
+		return null
+
+	var/list/g_cost = list()
+	var/list/came_from = list()
+	var/list/closed = list()
+	var/list/buckets = list()
+	var/current_f = abs(start.x - goal.x) + abs(start.y - goal.y)
+	g_cost[start] = 0
+	buckets.len = current_f + 1
+	buckets[current_f + 1] = list(start)
+
+	var/expanded = 0
+	var/found = FALSE
+	var/turf/end_node
+	// The search for a way out of a forbidden area runs in separate portions in vazz_return_to_territory().
+	var/exhausted = FALSE // the queue ran dry: everything reachable has been searched
+
+	while(expanded < node_limit && !found)
+		var/turf/node
+		while(current_f < length(buckets))
+			var/list/bucket = buckets[current_f + 1]
+			if(length(bucket))
+				node = bucket[length(bucket)]
+				bucket.Cut(length(bucket))
+				break
+			current_f++
+		if(!node)
+			exhausted = TRUE
+			break
+		if(closed[node])
+			continue
+
+		closed[node] = TRUE
+		expanded++
+
+		// For a rescue it is enough to reach a cell adjacent by a side.
+		if(node == goal || (adjacent_goal && abs(node.x - goal.x) + abs(node.y - goal.y) <= 1))
+			found = TRUE
+			end_node = node
+			break
+
+		for(var/step_dir in list(NORTH, SOUTH, EAST, WEST))
+			var/turf/next = get_step(node, step_dir)
+			if(!next || closed[next])
+				continue
+
+			var/step_cost = vazz_nav_cost(next, limit_territory, allow_dig, escape_origin_area)
+			if(!step_cost)
+				if(next != goal || next.density || ischasm(next))
+					closed[next] = TRUE // an impassable cell is checked only once
+					continue
+				step_cost = 1
+
+			var/new_g = g_cost[node] + step_cost
+			var/old_g = g_cost[next]
+			if(!isnull(old_g) && old_g <= new_g)
+				continue
+
+			g_cost[next] = new_g
+			came_from[next] = node
+
+			var/f = max(new_g + abs(next.x - goal.x) + abs(next.y - goal.y), current_f)
+			if(length(buckets) < f + 1)
+				buckets.len = f + 1
+
+			var/list/target_bucket = buckets[f + 1]
+			if(!target_bucket)
+				target_bucket = list()
+				buckets[f + 1] = target_bucket
+			target_bucket += next
+
+	nav_plan_nodes_used += expanded
+	if(!found || !end_node)
+		// Only a full search proves unreachability; running out of the node limit does not.
+		nav_plan_status = exhausted ? VAZZ_PLAN_NO_ROUTE : VAZZ_PLAN_LIMIT
+		return null
+
+	var/list/path = list()
+	var/turf/back = end_node
+	var/digs = 0
+
+	while(back)
+		path.Insert(1, back)
+		if(back.density && !ischasm(back))
+			digs++
+		back = came_from[back]
+
+	if(digs > max_digs)
+		nav_plan_status = VAZZ_PLAN_DIG_LIMIT
+		return null
+	nav_plan_status = VAZZ_PLAN_FOUND
+	return path
+
+/// Resets the state of the emergency direct passage when the goal changes or after a successful path search.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_fallback_clear()
+	nav_fallback_started_at = 0
+	nav_fallback_rock_keys.Cut()
+
+/**
+ * A limited direct walk toward the goal when the regular A* found no route.
+ *
+ * After VAZZ_NAV_FALLBACK_DELAY of failed navigation it moves along the Manhattan direction toward the goal and digs only ordinary mineral rock (at most VAZZ_NAV_FALLBACK_MAX_DIGS different cells, VAZZ_NAV_FALLBACK_TIMEOUT in total). It does not cross chasms, lava, buildings or other impassable cells. Returns FALSE when the attempt is over; a failed attempt starts the VAZZ_NAV_FALLBACK_COOLDOWN.
+ *
+ * Arguments:
+ * * here - The turf Vazz currently stands on.
+ * * goal - The turf to reach.
+ * * allow_dig - Whether rock may be dug.
+ * * limit_territory - See vazz_nav_cost().
+ * * adjacent_goal - If TRUE, reaching a cell next to the goal is enough.
+ * * escape_origin_area - See vazz_nav_cost().
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_fallback_walk(turf/here, turf/goal, allow_dig, limit_territory, adjacent_goal, area/escape_origin_area = null)
+	if(!here || !goal || here.z != goal.z)
+		return FALSE
+	var/distance = abs(here.x - goal.x) + abs(here.y - goal.y)
+	if(adjacent_goal && distance <= 1)
+		vazz_nav_fallback_clear()
+		return TRUE
+	if(!nav_fallback_started_at)
+		if(world.time < nav_fallback_cooldown_until)
+			return FALSE // the recent emergency passage did not help: do not start another one, the goal will be dropped
+		nav_fallback_started_at = world.time
+		return TRUE
+	if(world.time - nav_fallback_started_at < VAZZ_NAV_FALLBACK_DELAY)
+		return TRUE
+	if(world.time - nav_fallback_started_at >= VAZZ_NAV_FALLBACK_DELAY + VAZZ_NAV_FALLBACK_TIMEOUT || length(nav_fallback_rock_keys) >= VAZZ_NAV_FALLBACK_MAX_DIGS)
+		nav_fallback_cooldown_until = world.time + VAZZ_NAV_FALLBACK_COOLDOWN
+		vazz_nav_fallback_clear()
+		return FALSE
+
+	var/x_distance = abs(goal.x - here.x)
+	var/y_distance = abs(goal.y - here.y)
+	var/list/step_dirs = list()
+	if(x_distance >= y_distance)
+		if(goal.x > here.x)
+			step_dirs += EAST
+		else if(goal.x < here.x)
+			step_dirs += WEST
+		if(goal.y > here.y)
+			step_dirs += NORTH
+		else if(goal.y < here.y)
+			step_dirs += SOUTH
+	else
+		if(goal.y > here.y)
+			step_dirs += NORTH
+		else if(goal.y < here.y)
+			step_dirs += SOUTH
+		if(goal.x > here.x)
+			step_dirs += EAST
+		else if(goal.x < here.x)
+			step_dirs += WEST
+
+	for(var/step_dir in step_dirs)
+		var/turf/next = get_step(here, step_dir)
+		if(!next || ischasm(next) || islava(next) || !vazz_nav_cost(next, limit_territory, allow_dig, escape_origin_area))
+			continue
+		if(next.density)
+			if(!allow_dig || !vazz_can_crush_rock(next))
+				continue
+			var/rock_key = vazz_rock_key(next)
+			if(!(rock_key in nav_fallback_rock_keys))
+				if(length(nav_fallback_rock_keys) >= VAZZ_NAV_FALLBACK_MAX_DIGS)
+					nav_fallback_cooldown_until = world.time + VAZZ_NAV_FALLBACK_COOLDOWN
+					vazz_nav_fallback_clear()
+					return FALSE
+				nav_fallback_rock_keys += rock_key
+			if(!vazz_crusher_ready())
+				return TRUE
+			INVOKE_ASYNC(src, PROC_REF(vazz_crush_rock), next)
+			return TRUE
+		walk_to(src, next, 0, move_to_delay)
+		return TRUE
+	return FALSE
+
+/**
+ * Makes one navigation step toward goal.
+ *
+ * Returns FALSE if the goal is unreachable (no route, too much digging, repeated getting stuck on one path, or the goal takes too long); the caller then picks another goal. Returns TRUE while Vazz walks, digs or waits for the crusher to reload. A working path is reused until it is lost or blocked on the nearest cells; a new search happens only when the goal changes, the path is lost or blocked, or after digging.
+ *
+ * Arguments:
+ * * here - The turf Vazz currently stands on.
+ * * goal - The turf to reach.
+ * * allow_dig - Whether rock may be dug.
+ * * max_digs - Maximum number of rock cells on the route.
+ * * limit_territory - See vazz_nav_cost().
+ * * adjacent_goal - If TRUE, reaching a cell next to the goal is enough.
+ * * escape_origin_area - If set, Vazz follows an escape route found by vazz_return_to_territory().
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_walk(turf/here, turf/goal, allow_dig, max_digs, limit_territory = TRUE, adjacent_goal = FALSE, area/escape_origin_area = null)
+	if(here == goal)
+		vazz_nav_fallback_clear()
+		return TRUE
+	if(nav_goal != goal || nav_adjacent_goal != adjacent_goal || nav_escape_origin_area != escape_origin_area)
+		nav_goal_since = world.time
+		vazz_nav_fallback_clear()
+	else if(world.time - nav_goal_since > (escape_origin_area ? VAZZ_ESCAPE_GOAL_TIMEOUT : VAZZ_NAV_GOAL_TIMEOUT))
+		return FALSE
+	// Progress: if Vazz moved, good; if not, he is stuck (the cell ahead turned out to be impassable).
+	if(patrol_last_pos && here == patrol_last_pos)
+		patrol_stuck++
+	else
+		patrol_stuck = 0
+		nav_stuck_events = 0
+		if(patrol_last_pos)
+			vazz_tremor()
+	patrol_last_pos = here
+	if(patrol_stuck >= VAZZ_PATROL_STUCK_LIMIT)
+		patrol_stuck = 0
+		nav_stuck_events++
+		vazz_nav_note_stuck(here)
+		nav_path = null
+		nav_replan_at = 0 // the cell is closed: the path can be rebuilt right away
+		if(nav_stuck_events >= VAZZ_NAV_STUCK_EVENTS)
+			nav_stuck_events = 0
+			nav_replan_at = world.time + VAZZ_NAV_REPLAN_TIME
+			if(!nav_fallback_started_at)
+				nav_fallback_started_at = world.time
+			return vazz_nav_fallback_walk(here, goal, allow_dig, limit_territory, adjacent_goal, escape_origin_area)
+	var/path_index = length(nav_path) ? nav_path.Find(here) : 0
+	var/same_goal = (nav_goal == goal && nav_escape_origin_area == escape_origin_area)
+	if(!length(nav_path) && same_goal && world.time < nav_replan_at)
+		// The path was recently not found: the same request is not repeated, the emergency passage works instead.
+		return vazz_nav_fallback_walk(here, goal, allow_dig, limit_territory, adjacent_goal, escape_origin_area)
+	// A working path is reused as long as it is not lost and not blocked on the nearest cells.
+	var/needs_replan = (!same_goal || !path_index)
+	if(!needs_replan && !escape_origin_area)
+		needs_replan = vazz_nav_path_blocked(path_index, limit_territory, allow_dig)
+	if(needs_replan)
+		// The search for a way out stays incremental: a lost path is handed over to vazz_return_to_territory().
+		if(escape_origin_area)
+			return FALSE
+		nav_path = vazz_nav_plan(goal, limit_territory, allow_dig, max_digs, adjacent_goal, null)
+		nav_goal = goal
+		nav_adjacent_goal = adjacent_goal
+		nav_escape_origin_area = null
+		if(nav_plan_status == VAZZ_PLAN_DEFERRED)
+			nav_replan_at = 0
+			return TRUE // tick budget exhausted: search in the next tick
+		nav_replan_at = world.time + VAZZ_NAV_REPLAN_TIME
+		if(!nav_path)
+			if(nav_plan_status == VAZZ_PLAN_NO_ROUTE)
+				return FALSE // everything reachable has been searched: the goal is physically unreachable, an emergency passage is pointless
+			if(!nav_fallback_started_at)
+				nav_fallback_started_at = world.time
+			return vazz_nav_fallback_walk(here, goal, allow_dig, limit_territory, adjacent_goal, escape_origin_area)
+		vazz_nav_fallback_clear()
+		path_index = 1
+	if(!length(nav_path))
+		return vazz_nav_fallback_walk(here, goal, allow_dig, limit_territory, adjacent_goal, escape_origin_area)
+	var/list/remaining = nav_path.Copy(path_index + 1)
+	if(!length(remaining))
+		return TRUE
+	var/turf/first = remaining[1]
+	if(first.density && !ischasm(first))
+		// Rock on the path. A turf is replaced when destroyed, so the cell is fetched again by its coordinates.
+		var/turf/live_first = locate(first.x, first.y, first.z)
+		patrol_last_pos = null
+		patrol_stuck = 0
+		if(!live_first || !live_first.density)
+			nav_path = null
+			nav_replan_at = 0
+			return TRUE
+		if(escape_origin_area && nav_escape_dig_count >= VAZZ_ESCAPE_MAX_DIGS)
+			return FALSE // the digging limit of this escape attempt is used up
+		if(!vazz_crusher_ready())
+			return TRUE // waiting for the reload
+		INVOKE_ASYNC(src, PROC_REF(vazz_crush_rock), live_first)
+		return TRUE
+	for(var/mob/living/L in first)
+		if(fauna_blockers[L.UID()] > world.time)
+			vazz_swat() // fauna in the way: a regular melee swat (only marked fauna passes the vazz_can_harm filter)
+			patrol_last_pos = null
+			return TRUE
+	// Walk in a straight line to the nearest turn or rock (walk_to is reliable on straight segments).
+	var/turf/waypoint = first
+	var/move_dir = get_dir(here, first)
+	var/limit = min(length(remaining), VAZZ_NAV_LOOKAHEAD)
+	for(var/i in 2 to limit)
+		var/turf/candidate = remaining[i]
+		var/turf/previous = remaining[i - 1]
+		if((candidate.density && !ischasm(candidate)) || get_dir(previous, candidate) != move_dir)
+			break
+		waypoint = candidate
+	walk_to(src, waypoint, 0, move_to_delay)
+	return TRUE
+
+/// Whether the working path is blocked on the nearest cells (an obstacle appeared or the cell was closed): a new search is needed then.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_path_blocked(path_index, limit_territory, allow_dig)
+	var/last = min(length(nav_path), path_index + VAZZ_NAV_LOOKAHEAD)
+	for(var/i in path_index + 1 to last)
+		var/turf/step_turf = nav_path[i]
+		if(nav_blocked[step_turf] > world.time)
+			return TRUE
+		if(step_turf.density)
+			if(!allow_dig || !vazz_can_crush_rock(step_turf))
+				return TRUE
+		else if(step_turf.is_blocked_turf(exclude_mobs = TRUE))
+			return TRUE
+	return FALSE
+
+/**
+ * Vazz did not move: the cell in front of him turned out to be impassable.
+ *
+ * If ordinary fauna stands there, it is marked as blocking the path (vazz_can_harm() lets it be swatted for VAZZ_FAUNA_BLOCK_TIME). Otherwise the cell is closed for a while. If it is a chasm or lava and this happens repeatedly, the planner avoids chasms and lava for a while.
+ *
+ * Arguments:
+ * * here - The turf Vazz currently stands on.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_note_stuck(turf/here)
+	var/path_index = length(nav_path) ? nav_path.Find(here) : 0
+	if(!path_index || path_index >= length(nav_path))
+		return
+	var/turf/next = nav_path[path_index + 1]
+	if(next.density && !ischasm(next))
+		return
+	for(var/mob/living/L in next)
+		if(L.stat != DEAD && !L.client && !L.mind && !ismegafauna(L) && vazz_is_plain_fauna(L))
+			fauna_blockers[L.UID()] = world.time + VAZZ_FAUNA_BLOCK_TIME // fauna in the way: hit it instead of going around it or looking for it
+			return
+	nav_blocked[next] = world.time + VAZZ_NAV_BLOCK_TIME
+	if(length(nav_blocked) > 60)
+		nav_blocked.Cut(1, 21)
+	if(ischasm(next) || islava(next))
+		nav_chasm_stuck++
+		if(nav_chasm_stuck >= 2)
+			nav_avoid_chasm = world.time + VAZZ_NAV_BLOCK_TIME
+			nav_chasm_stuck = 0
+
+/**
+ * Fight: Vazz stands still although the target is far away (he ran into rock).
+ *
+ * Clears rock on the way to the target, but only if it is directly in front of him. Outside a fight vazz_nav_walk() does this.
+ *
+ * Arguments:
+ * * here - The turf Vazz currently stands on.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_combat_unstick(turf/here)
+	var/turf/goal = get_turf(target)
+	if(!goal || get_dist(here, goal) <= 2)
+		combat_stuck = 0
+		return
+	if(patrol_last_pos && here == patrol_last_pos)
+		combat_stuck++
+	else
+		combat_stuck = 0
+	patrol_last_pos = here
+	if(combat_stuck < VAZZ_PATROL_STUCK_LIMIT)
+		return
+	combat_stuck = 0
+	if(!vazz_crusher_ready())
+		return
+	var/list/path = vazz_nav_plan(goal, FALSE, TRUE, VAZZ_NAV_MAX_DIGS_RESCUE)
+	if(length(path) < 2)
+		return
+	var/turf/first = path[2]
+	if(first.density && !ischasm(first))
+		INVOKE_ASYNC(src, PROC_REF(vazz_crush_rock), first)
+
+// --------------------------------------------------------------------------
+// Exploring the territory. There is no fixed route: a goal is chosen anew from random cells around, preferring
+// rarely visited locations, with no U-turns and no recently used places. Unreachable goals are discarded for a while.
+// --------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_cell_key(turf/T)
+	return "[round(T.x / VAZZ_EXPLORE_CELL)]:[round(T.y / VAZZ_EXPLORE_CELL)]"
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_mark_visited(turf/T)
+	explore_visited[vazz_cell_key(T)] = world.time
+	if(length(explore_visited) > 300)
+		explore_visited.Cut(1, 51)
+
+/// A new exploration goal among the allowed areas; the path is checked right away.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pick_explore_goal(turf/here)
+	var/list/scored = list()
+	nav_plan_status = VAZZ_PLAN_FOUND
+	for(var/i in 1 to VAZZ_EXPLORE_CANDIDATES)
+		var/turf/candidate = locate(here.x + rand(-VAZZ_EXPLORE_RADIUS, VAZZ_EXPLORE_RADIUS), here.y + rand(-VAZZ_EXPLORE_RADIUS, VAZZ_EXPLORE_RADIUS), here.z)
+		if(!candidate || candidate.density || candidate.is_blocked_turf(exclude_mobs = TRUE) || !vazz_area_allowed(candidate))
+			continue
+		if(ischasm(candidate) || islava(candidate))
+			continue
+		var/dist = get_dist(here, candidate)
+		if(dist < VAZZ_EXPLORE_MIN_DISTANCE)
+			continue
+		var/cell = vazz_cell_key(candidate)
+		if((cell in explore_recent) || nav_bad_goals[vazz_rock_key(candidate)] > world.time)
+			continue
+		var/last_visit = explore_visited[cell]
+		var/novelty = isnull(last_visit) ? 600 : min(600, round((world.time - last_visit) / 10))
+		var/score = novelty - dist / 2 + rand(0, 40)
+		var/delta = abs(get_angle(here, candidate) - explore_heading)
+		if(delta > 180)
+			delta = 360 - delta
+		if(delta > 140)
+			score -= 80 // do not turn back
+		scored[candidate] = score
+	for(var/attempt in 1 to VAZZ_EXPLORE_PLAN_ATTEMPTS)
+		var/turf/best
+		var/best_score = -INFINITY
+		for(var/turf/candidate as anything in scored)
+			if(scored[candidate] > best_score)
+				best = candidate
+				best_score = scored[candidate]
+		if(!best)
+			return null
+		scored -= best
+		var/list/path = vazz_nav_plan(best, TRUE, TRUE, VAZZ_NAV_MAX_DIGS_EXPLORE)
+		if(nav_plan_status == VAZZ_PLAN_DEFERRED)
+			return null // tick budget exhausted: the goal is not at fault, continue in the next tick
+		if(path)
+			nav_isolated_count = 0
+			nav_path = path
+			nav_goal = best
+			nav_goal_since = world.time
+			nav_replan_at = world.time + VAZZ_NAV_REPLAN_TIME
+			explore_heading = get_angle(here, best)
+			explore_recent += vazz_cell_key(best)
+			if(length(explore_recent) > VAZZ_EXPLORE_RECENT)
+				explore_recent.Cut(1, 2)
+			return best
+		nav_bad_goals[vazz_rock_key(best)] = world.time + VAZZ_NAV_BAD_GOAL_TIME
+		if(length(nav_bad_goals) > 60)
+			nav_bad_goals.Cut(1, 21)
+		// Isolation is proven only by a full search of the reachable area. The node limit or the digging limit does not prove it.
+		if(nav_plan_status == VAZZ_PLAN_NO_ROUTE)
+			nav_isolated_count++
+		else
+			nav_isolated_count = 0
+		if(nav_isolated_count >= VAZZ_NAV_ISOLATED_CONFIRM)
+			nav_isolated_count = 0
+			nav_isolated_until = world.time + VAZZ_NAV_ISOLATED_WAIT
+			return null
+	return null
+
+/// The next patrol goal: in hard mode sometimes the nearest valid player, otherwise a new area to explore.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_next_patrol_destination(turf/here)
+	if(enraged && prob(VAZZ_PATROL_HUNT_CHANCE))
+		var/turf/hunt_turf = vazz_nearest_player_turf()
+		if(hunt_turf)
+			return hunt_turf
+	return vazz_pick_explore_goal(here)
+
+/// Releases the state of the incremental search for a way out.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_escape_search_clear()
+	nav_escape_search_active = FALSE
+	nav_escape_search_start = null
+	nav_escape_search_costs = null
+	nav_escape_search_parents = null
+	nav_escape_search_buckets = null
+	nav_escape_search_current_cost = 0
+
+/// The planner forgets unreachable goals, closed cells and the conclusion "cannot cross a chasm": stale memory could otherwise
+/// close every goal at once and Vazz would stand still forever.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_nav_reset_memory()
+	nav_blocked.Cut()
+	nav_bad_goals.Cut()
+	explore_recent.Cut()
+	nav_avoid_chasm = 0
+	nav_chasm_stuck = 0
+	explore_fails = 0
+
+/**
+ * Vazz is in a forbidden area without a fight: searches incrementally for the nearest way out.
+ *
+ * At most VAZZ_ESCAPE_NODES_PER_TICK cells are processed per call, so a full A* over the level never blocks a server tick. The search is a Dijkstra that stops at the first reachable allowed cell; the areas allowed by vazz_area_escape_passable() may be crossed and rock may be dug through. One attempt may dig at most VAZZ_ESCAPE_MAX_DIGS cells. When the dig budget is used up Vazz pauses briefly and continues with a fresh budget (cells already dug stay open). When the session time (VAZZ_ESCAPE_SESSION_TIMEOUT) or the number of "no route" results (VAZZ_ESCAPE_NO_ROUTE_LIMIT) is exhausted, Vazz waits for a limited time and then tries again.
+ *
+ * Arguments:
+ * * here - The turf Vazz currently stands on.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_return_to_territory(turf/here)
+	if(!nav_escape_origin_area)
+		nav_escape_origin_area = get_area(here)
+		nav_escape_session_started_at = world.time
+		nav_escape_dig_count = 0
+		nav_escape_no_route_count = 0
+		nav_escape_abandoned = FALSE
+		vazz_escape_search_clear()
+		patrol_destination = null
+		nav_path = null
+		nav_goal = null
+		patrol_last_pos = null
+		patrol_stuck = 0
+		walk(src, 0)
+	var/area/escape_origin_area = nav_escape_origin_area
+	if(nav_escape_abandoned)
+		if(world.time < nav_escape_retry_at)
+			return
+		// The limited wait is over: one new attempt with a clean budget.
+		nav_escape_abandoned = FALSE
+		nav_escape_session_started_at = world.time
+		nav_escape_dig_count = 0
+		nav_escape_no_route_count = 0
+	if(world.time - nav_escape_session_started_at >= VAZZ_ESCAPE_SESSION_TIMEOUT)
+		nav_escape_abandoned = TRUE
+		nav_escape_retry_at = world.time + VAZZ_ESCAPE_ABANDON_WAIT
+		patrol_destination = null
+		nav_path = null
+		nav_goal = null
+		vazz_escape_search_clear()
+		walk(src, 0)
+		return
+
+	// A way out has already been found: keep following the ready path without periodic full replanning.
+	if(patrol_destination && vazz_area_allowed(patrol_destination))
+		if(!vazz_nav_walk(here, patrol_destination, TRUE, INFINITY, FALSE, FALSE, escape_origin_area))
+			patrol_destination = null
+			nav_path = null
+			nav_goal = null
+			patrol_last_pos = null
+			vazz_escape_search_clear()
+			nav_escape_retry_at = world.time + VAZZ_ESCAPE_TICK
+		return
+
+	if(world.time < nav_escape_retry_at)
+		return
+
+	// Start one search from the current position. Dijkstra stops at the first reachable allowed cell; it does not
+	// iterate over radii and does not run A* for eight goals.
+	if(!nav_escape_search_active || nav_escape_search_start != here)
+		vazz_escape_search_clear()
+		nav_escape_search_active = TRUE
+		nav_escape_search_start = here
+		nav_escape_search_costs = list()
+		nav_escape_search_parents = list()
+		nav_escape_search_buckets = list(list(here)) // bucket 1 (cost 0) is created immediately: indexing an empty list is invalid
+		nav_escape_search_current_cost = 0
+		nav_escape_search_costs[here] = 0
+
+	var/processed = 0
+	var/turf/exit_turf
+	var/search_exhausted = FALSE
+	while(processed < VAZZ_ESCAPE_NODES_PER_TICK)
+		var/turf/node
+		while(nav_escape_search_current_cost < length(nav_escape_search_buckets))
+			var/list/current_bucket = nav_escape_search_buckets[nav_escape_search_current_cost + 1]
+			if(current_bucket && length(current_bucket))
+				node = current_bucket[length(current_bucket)]
+				current_bucket.Cut(length(current_bucket))
+				break
+			nav_escape_search_current_cost++
+		if(!node)
+			search_exhausted = TRUE
+			break
+		// Count every queue entry, even a stale one: the budget strictly limits the work per tick.
+		processed++
+		// A bucket may keep stale entries after a cell's cost has been improved.
+		if(nav_escape_search_costs[node] != nav_escape_search_current_cost)
+			continue
+		// A negative cost marks a closed node and replaces a separate closed list.
+		nav_escape_search_costs[node] = -1
+
+		if(node != nav_escape_search_start && vazz_area_allowed(node))
+			exit_turf = node
+			break
+
+		for(var/step_dir in list(NORTH, SOUTH, EAST, WEST))
+			var/turf/next = get_step(node, step_dir)
+			if(!next)
+				continue
+			var/old_cost = nav_escape_search_costs[next]
+			if(!isnull(old_cost) && old_cost < 0)
+				continue // closed or impassable: already checked
+			var/step_cost = vazz_nav_cost(next, FALSE, TRUE, escape_origin_area)
+			if(!step_cost)
+				nav_escape_search_costs[next] = -1 // an impassable cell is checked only once per search
+				continue
+			var/new_cost = nav_escape_search_current_cost + step_cost
+			if(!isnull(old_cost) && old_cost <= new_cost)
+				continue
+			nav_escape_search_costs[next] = new_cost
+			nav_escape_search_parents[next] = node
+			if(length(nav_escape_search_buckets) < new_cost + 1)
+				nav_escape_search_buckets.len = new_cost + 1
+			var/list/next_bucket = nav_escape_search_buckets[new_cost + 1]
+			if(!next_bucket)
+				next_bucket = list()
+				nav_escape_search_buckets[new_cost + 1] = next_bucket
+			next_bucket += next
+
+	if(exit_turf)
+		// Rebuild the path in linear time: first from the exit to the start, then reverse it.
+		var/list/reversed_path = list()
+		var/turf/back = exit_turf
+		while(back)
+			reversed_path += back
+			back = nav_escape_search_parents[back]
+		var/list/path = list()
+		for(var/i = length(reversed_path), i >= 1, i--)
+			path += reversed_path[i]
+		patrol_destination = exit_turf
+		nav_escape_no_route_count = 0
+		nav_path = path
+		nav_goal = exit_turf
+		nav_escape_origin_area = escape_origin_area
+		nav_adjacent_goal = FALSE
+		nav_goal_since = world.time
+		nav_replan_at = world.time + VAZZ_NAV_REPLAN_TIME
+		vazz_escape_search_clear()
+		if(!vazz_nav_walk(here, patrol_destination, TRUE, INFINITY, FALSE, FALSE, escape_origin_area))
+			patrol_destination = null
+			nav_path = null
+			nav_goal = null
+			nav_escape_retry_at = world.time + VAZZ_ESCAPE_TICK
+		return
+
+	if(search_exhausted)
+		// The map has no reachable exit through the allowed intermediate areas.
+		// Make a few repeated checks with a pause, then stop the useless search.
+		vazz_escape_search_clear()
+		if(nav_escape_dig_count >= VAZZ_ESCAPE_MAX_DIGS)
+			// The dig budget of this attempt is used up: pause briefly, then continue with a fresh budget (dug cells stay open).
+			nav_escape_abandoned = TRUE
+			nav_escape_retry_at = world.time + VAZZ_ESCAPE_RETRY_DELAY
+			return
+		nav_escape_no_route_count++
+		if(nav_escape_no_route_count >= VAZZ_ESCAPE_NO_ROUTE_LIMIT)
+			nav_escape_abandoned = TRUE
+			nav_escape_retry_at = world.time + VAZZ_ESCAPE_ABANDON_WAIT
+			return
+		nav_escape_retry_at = world.time + VAZZ_ESCAPE_RETRY_DELAY
+
+/// On the station Vazz is neutral to everyone: no combat and no patrol, only unhurried wandering nearby.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_station_wander(turf/here)
+	if(world.time < patrol_pause_until)
+		return
+	patrol_pause_until = world.time + rand(VAZZ_PATROL_PAUSE_MIN, VAZZ_PATROL_PAUSE_MAX)
+	for(var/attempt in 1 to 6)
+		var/turf/T = locate(here.x + rand(-VAZZ_STATION_WANDER_RADIUS, VAZZ_STATION_WANDER_RADIUS), here.y + rand(-VAZZ_STATION_WANDER_RADIUS, VAZZ_STATION_WANDER_RADIUS), here.z)
+		if(!T || T.density || isspaceturf(T) || T.is_blocked_turf(exclude_mobs = TRUE))
+			continue
+		walk_to(src, T, 0, move_to_delay)
+		return
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_patrol_tick()
 	if(QDELETED(src) || stat == DEAD)
 		return
-	addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), VAZZ_PATROL_TICK)
-	// Патруль никогда не мешает бою, атакам, арене и телепортам: в любом из этих состояний он просто молчит
+	var/next_patrol_tick = (nav_escape_origin_area && !nav_escape_abandoned) ? VAZZ_ESCAPE_TICK : VAZZ_PATROL_TICK
+	addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), next_patrol_tick)
+	nav_plan_nodes_used = 0
+	// The patrol never interferes with combat, attacks, the arena or teleports: in any of these states it simply stays silent.
 	if(!patrol_enabled || client || world.time < busy_until || world.time < arena_shield_until || world.time < task_busy_until)
-		return
-	if(target)
-		// Идёт бой: запоминаем, где цель. Потеряет её — дойдёт до этой точки и вернётся на маршрут.
-		var/turf/seen_turf = get_turf(target)
-		if(seen_turf)
-			patrol_destination = seen_turf
-		patrol_last_pos = null
-		patrol_stuck = 0
-		vazz_task_clear()
-		return
-	if(world.time < patrol_pause_until)
 		return
 	var/turf/here = get_turf(src)
 	if(!here)
 		return
-
-	// Задача с целью: крашер по фауне или питание
-	if(patrol_task_target && (!vazz_task_target_valid() || world.time > patrol_task_until))
+	if(vazz_on_station() && (!target || !vazz_target_ok(target)))
+		if(target)
+			vazz_lose_target()
+		vazz_station_wander(here)
+		return
+	vazz_mark_visited(here)
+	if(target)
+		if(!vazz_target_ok(target))
+			vazz_lose_target() // the target became invalid (territory border, neutrality); otherwise the patrol would stay silent forever
+			return
+		// A fight is under way: remember where the target is (if that is inside the territory). If he loses it, he walks to that point.
+		var/turf/seen_turf = get_turf(target)
+		if(seen_turf && vazz_area_allowed(seen_turf))
+			patrol_destination = seen_turf
+		nav_path = null
 		vazz_task_clear()
-	if(!patrol_task_target && world.time >= next_task_scan)
+		vazz_combat_unstick(here)
+		return
+	combat_stuck = 0
+	if(world.time < patrol_pause_until || world.time < nav_isolated_until)
+		return
+	// Outside the territory or outside his own area without a fight: return.
+	if(!vazz_area_allowed(here))
+		vazz_return_to_territory(here)
+		return
+	if(nav_escape_origin_area)
+		vazz_escape_search_clear()
+		nav_escape_origin_area = null
+		nav_escape_retry_at = 0
+		nav_escape_session_started_at = 0
+		nav_escape_dig_count = 0
+		nav_escape_no_route_count = 0
+		nav_escape_abandoned = FALSE
+		patrol_destination = null
+		nav_path = null
+		nav_goal = null
+		patrol_last_pos = null
+		patrol_stuck = 0
+
+	// A task with a target: rescuing a dead player or feeding.
+	if(current_task_target && (!vazz_task_target_valid() || world.time > current_task_until))
+		vazz_task_clear()
+	if(!current_task_target && world.time >= next_task_scan)
 		next_task_scan = world.time + VAZZ_TASK_SCAN_INTERVAL
 		vazz_pick_task()
-	if(patrol_task_target)
-		var/turf/task_turf = get_turf(patrol_task_target)
+	if(current_task_target)
+		var/turf/task_turf = get_turf(current_task_target)
 		if(!task_turf)
 			vazz_task_clear()
 			return
-		if(get_dist(here, task_turf) <= 1)
-			var/mob/living/task_mob = patrol_task_target
-			var/finished_task = patrol_task
+		var/rescue_task = (current_task == VAZZ_TASK_RESCUE)
+		// The portal opens only when Vazz has actually reached the body.
+		if(rescue_task ? (abs(here.x - task_turf.x) + abs(here.y - task_turf.y) <= VAZZ_RESCUE_DISTANCE) : get_dist(here, task_turf) <= 1)
+			var/mob/living/task_mob = current_task_target
 			vazz_task_clear()
 			walk(src, 0)
-			if(finished_task == VAZZ_TASK_FEED)
-				INVOKE_ASYNC(src, PROC_REF(vazz_feed), task_mob)
+			if(rescue_task)
+				INVOKE_ASYNC(src, PROC_REF(vazz_begin_evacuation), task_mob)
 			else
-				INVOKE_ASYNC(src, PROC_REF(vazz_crush_fauna), task_mob)
+				INVOKE_ASYNC(src, PROC_REF(vazz_feed), task_mob)
 			return
-		// К цели задачи идём, но породу ради неё не пробиваем: это только для маршрута
-		vazz_patrol_step(here, task_turf, 1, FALSE)
+		if(!vazz_nav_walk(here, task_turf, rescue_task, rescue_task ? VAZZ_NAV_MAX_DIGS_RESCUE : 0, TRUE, rescue_task))
+			nav_bad_goals[vazz_rock_key(task_turf)] = world.time + VAZZ_NAV_BAD_GOAL_TIME // unreachable: do not try again for now
+			vazz_task_clear()
 		return
 
-	// Маршрут
+	// Exploration
 	if(patrol_destination && get_dist(here, patrol_destination) <= VAZZ_PATROL_ARRIVE_DISTANCE)
 		patrol_destination = null
+		nav_path = null
 		patrol_last_pos = null
 		patrol_stuck = 0
-		patrol_giveups = 0
 		patrol_pause_until = world.time + rand(VAZZ_PATROL_PAUSE_MIN, VAZZ_PATROL_PAUSE_MAX)
 		walk(src, 0)
 		vazz_speak(10)
 		return
 	if(!patrol_destination)
-		patrol_destination = vazz_next_patrol_destination()
+		patrol_destination = vazz_next_patrol_destination(here)
 		patrol_last_pos = null
 		patrol_stuck = 0
 		if(!patrol_destination)
+			if(nav_plan_status == VAZZ_PLAN_DEFERRED || world.time < nav_isolated_until)
+				return // the search is deferred to the next tick, or Vazz is waiting after confirmed isolation
+			patrol_pause_until = world.time + VAZZ_PATROL_PAUSE_MAX
+			explore_fails++
+			if(explore_fails >= VAZZ_EXPLORE_FAIL_LIMIT)
+				vazz_nav_reset_memory()
 			return
-	vazz_patrol_step(here, patrol_destination, 0, TRUE)
-
-/// Один шаг патруля к goal. Если Vazz застрял: при allow_dig пробует пробить породу на пути, иначе или если не вышло —
-/// бросает цель (после нескольких неудач подряд маршрут перестраивается).
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_patrol_step(turf/here, turf/goal, min_dist, allow_dig)
-	if(patrol_last_pos && here == patrol_last_pos)
-		patrol_stuck++
-	else
-		patrol_stuck = 0
-		if(patrol_last_pos)
-			vazz_tremor() // сдвинулись с прошлого тика
-	patrol_last_pos = here
-	if(patrol_stuck >= VAZZ_PATROL_STUCK_LIMIT)
-		patrol_stuck = 0
-		if(allow_dig && vazz_clear_path(here, goal))
-			return
-		vazz_patrol_give_up()
-		return
-	walk_to(src, goal, min_dist, move_to_delay)
-
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_patrol_give_up()
-	walk(src, 0)
-	vazz_task_clear()
-	patrol_destination = null
-	patrol_last_pos = null
-	patrol_stuck = 0
-	patrol_giveups++
-	if(patrol_giveups >= VAZZ_PATROL_GIVEUP_LIMIT)
-		// Маршрут негодный: строим новый и немного отдыхаем. Так Vazz не мечется между недостижимыми точками бесконечно.
-		patrol_route = list()
-		patrol_index = 0
-		patrol_giveups = 0
-		patrol_pause_until = world.time + VAZZ_PATROL_PAUSE_MAX * 2
+		explore_fails = 0
+	if(!vazz_nav_walk(here, patrol_destination, TRUE, VAZZ_NAV_MAX_DIGS_EXPLORE))
+		nav_bad_goals[vazz_rock_key(patrol_destination)] = world.time + VAZZ_NAV_BAD_GOAL_TIME
+		patrol_destination = null
+		nav_path = null
 
 // --------------------------------------------------------------------------
-// Крашер: порода на пути
+// Crusher. One ability for everyone: a destabilizer shot. The AI uses it against rock in the way; the player uses the "Crusher"
+// action. It only shoots: no melee strike, no teleport and no replacement of the fan. Common cooldown
+// VAZZ_CRUSHER_SHOT_COOLDOWN. Sounds are tied to events: crusher_shot is an actual shot, crusher_reload plays once
+// when the next shot is ready.
+// --------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_ready()
+	return world.time >= crusher_shot_ready_at
+
+/**
+ * Fires a destabilizer shot toward the target.
+ *
+ * Returns the projectile, or null if the shot is impossible (reloading, no valid turf). The mob is not assigned to hammer_synced, and the crusher signal and trophies are not imitated: Vazz has no crusher item.
+ *
+ * Arguments:
+ * * aim_target - The atom to shoot at.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_fire(atom/aim_target)
+	if(!vazz_crusher_ready())
+		return null
+	var/turf/startloc = get_turf(src)
+	var/turf/dest = get_turf(aim_target)
+	if(!startloc || !dest || dest == startloc || dest.z != z)
+		return null
+	var/obj/projectile/destabilizer/vazz/shot = new(startloc)
+	shot.firer = src
+	shot.vazz_owner = src
+	crusher_shot_id++
+	shot.vazz_shot_id = crusher_shot_id
+	crusher_shot_result = null
+	shot.preparePixelProjectile(dest, src)
+	shot.fire(get_angle(startloc, dest))
+	playsound(src, 'sound/weapons/crusher_shot.ogg', 160, TRUE)
+	crusher_shot_ready_at = world.time + VAZZ_CRUSHER_SHOT_COOLDOWN
+	addtimer(CALLBACK(src, PROC_REF(vazz_crusher_reloaded), crusher_shot_id), VAZZ_CRUSHER_SHOT_COOLDOWN)
+	return shot
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_reloaded(shot_id)
+	if(QDELETED(src) || stat == DEAD || shot_id != crusher_shot_id)
+		return
+	playsound(src, 'sound/weapons/crusher_reload.ogg', 135)
+
+/// A projectile reports its outcome: it hit or vanished. Foreign (stale) reports are ignored.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_shot_resolved(shot_id, hit)
+	if(shot_id != crusher_shot_id || !isnull(crusher_shot_result))
+		return
+	crusher_shot_result = hit ? TRUE : FALSE
+
+/// Manual mode: the "Crusher" action only shoots.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_attack(atom/aim_target)
+	if(!vazz_crusher_ready())
+		to_chat(src, span_warning("Крашер ещё перезаряжается."))
+		return
+	var/turf/aim_turf = get_turf(aim_target)
+	if(!aim_turf || aim_turf == get_turf(src))
+		return
+	face_atom(aim_turf)
+	vazz_pose(VAZZ_POSE_CRUSHER, 5)
+	vazz_crusher_fire(aim_target)
+
+/// If the crusher was interrupted (a target appeared, etc.): clear the busy state and the pose.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_abort()
+	task_busy_until = 0
+	vazz_task_pose_clear()
+
+// --------------------------------------------------------------------------
+// Crusher: rock in the way
 // --------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_rock_key(turf/T)
 	return "[T.x]:[T.y]:[T.z]"
 
-/// Можно ли пробить эту клетку. Только разрушаемая порода (mineral turf) в зоне Vazz, без структур на клетке
-/// (спавнеры, постройки), без газибтонита (он взрывается) и без пород, которые уже не поддались.
+/**
+ * Checks whether a cell can be broken through.
+ *
+ * Only breakable rock (a mineral turf) qualifies, in an area where digging is allowed, without structures on the cell (spawners, buildings), without gibtonite (it explodes) and without rocks that already resisted. Walls, buildings, chasms and everything else do not qualify. The planner (vazz_nav_cost) uses the same check.
+ *
+ * Arguments:
+ * * T - Cell to check.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_can_crush_rock(turf/T)
 	if(!T || !ismineralturf(T) || istype(T, /turf/simulated/mineral/gibtonite))
 		return FALSE
-	if(!patrol_home || get_area(T) != get_area(patrol_home))
+	if(!vazz_area_allowed(T) && vazz_area_allowed(get_turf(src)))
 		return FALSE
-	if(vazz_rock_key(T) in crusher_failed_rocks)
+	if(length(crusher_failed_rocks) && (vazz_rock_key(T) in crusher_failed_rocks))
 		return FALSE
 	for(var/obj/O in T)
-		if(O.density || istype(O, isstructure(O)))
+		if(O.density || isstructure(O))
 			return FALSE
 	return TRUE
 
-/// Пробует найти породу, блокирующую путь к goal, и запускает удар. Возвращает TRUE, если удар запущен.
-/// Смотрим на клетку по прямой; в стороны — только если прямая клетка непроходима.
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_clear_path(turf/here, turf/goal)
-	var/dir_to = get_dir(here, goal)
-	if(!dir_to)
-		return FALSE
-	var/turf/straight = get_step(here, dir_to)
-	if(!straight || !straight.density)
-		return FALSE
-	var/list/candidates = list(straight, get_step(here, turn(dir_to, 45)), get_step(here, turn(dir_to, -45)))
-	for(var/turf/candidate in candidates)
-		if(vazz_can_crush_rock(candidate))
-			INVOKE_ASYNC(src, PROC_REF(vazz_crush_rock), candidate)
-			return TRUE
-	return FALSE
-
-/// Выстрел дестабилизатора в соседнюю породу. Порода разрушается штатно: снаряд сам вызывает attempt_drill().
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_fire_crusher(turf/rock)
-	var/turf/startloc = get_turf(src)
-	if(!startloc || !rock)
-		return
-	var/obj/projectile/destabilizer/shot = new(startloc)
-	shot.firer = src
-	shot.preparePixelProjectile(rock, src)
-	shot.fire(get_angle(startloc, rock))
-
-/// Если крашер прерван (появилась цель): снимаем занятость и позу
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crusher_abort()
-	task_busy_until = 0
-	vazz_task_pose_clear()
-
-/// Удар крашером по породе. Прерывается, как только у Vazz появляется цель. Не больше VAZZ_CRUSHER_ROCK_ATTEMPTS ударов
-/// на одну породу: если она не поддалась, помечается как непроходимая, и Vazz выбирает другой путь.
+/**
+ * A shot at rock.
+ *
+ * An attempt is counted by its outcome: Vazz waits until the projectile hits or vanishes and then checks the cell again by its coordinates (the old turf is replaced after destruction). After VAZZ_CRUSHER_ROCK_ATTEMPTS failures the rock is marked impassable and Vazz chooses another way. If a target appears, an unfired shot is cancelled.
+ *
+ * Arguments:
+ * * rock - The rock turf to break.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crush_rock(turf/rock)
 	if(!vazz_can_crush_rock(rock))
 		return
-	// Турф после разрушения заменяется новым объектом, поэтому запоминаем координаты, а не ссылку
 	var/rock_x = rock.x
 	var/rock_y = rock.y
 	var/rock_z = rock.z
 	var/rock_key = vazz_rock_key(rock)
-	task_busy_until = world.time + VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_STRIKE_TIME + 10
+	task_busy_until = world.time + VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_SHOT_COOLDOWN + VAZZ_CRUSHER_RESULT_TIMEOUT + 10
 	walk(src, 0)
 	face_atom(rock)
 	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] замахивается крашером на каменную породу."))
-	vazz_pose("vazz_crusher", VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_STRIKE_TIME)
+	vazz_pose(VAZZ_POSE_CRUSHER, VAZZ_CRUSHER_WINDUP + 5)
 	SLEEP_CHECK_DEATH(src, VAZZ_CRUSHER_WINDUP)
-	if(target || client)
-		vazz_crusher_abort() // появилась цель: бой важнее
+	var/reload_wait = crusher_shot_ready_at - world.time
+	if(reload_wait > 0)
+		SLEEP_CHECK_DEATH(src, reload_wait)
+	if(target || client || !vazz_can_crush_rock(locate(rock_x, rock_y, rock_z)))
+		vazz_crusher_abort() // a target appeared: combat comes first
 		return
-	vazz_fire_crusher(rock)
-	SLEEP_CHECK_DEATH(src, VAZZ_CRUSHER_STRIKE_TIME)
+	var/obj/projectile/destabilizer/vazz/shot = vazz_crusher_fire(rock)
+	if(!shot)
+		vazz_crusher_abort()
+		return
+	var/waited = 0
+	while(isnull(crusher_shot_result) && waited < VAZZ_CRUSHER_RESULT_TIMEOUT)
+		SLEEP_CHECK_DEATH(src, 1)
+		waited++
+	SLEEP_CHECK_DEATH(src, 1)
 	var/turf/after = locate(rock_x, rock_y, rock_z)
 	if(after && ismineralturf(after))
+		// The rock held (the projectile did not arrive or did not help): the attempt is counted.
 		var/attempts = (crusher_rock_attempts[rock_key] || 0) + 1
 		if(attempts >= VAZZ_CRUSHER_ROCK_ATTEMPTS)
 			crusher_failed_rocks += rock_key
@@ -1001,36 +2627,70 @@ Difficulty: Insane
 			crusher_rock_attempts[rock_key] = attempts
 	else
 		crusher_rock_attempts -= rock_key
+		if(nav_escape_origin_area && !target && nav_escape_dig_count < VAZZ_ESCAPE_MAX_DIGS)
+			nav_escape_dig_count++
+			nav_escape_no_route_count = 0
 	if(length(crusher_rock_attempts) > 40)
 		crusher_rock_attempts.Cut()
+	nav_path = null // turfs are replaced after destruction: the path is rebuilt from the live cells
+	nav_replan_at = 0
 	patrol_last_pos = null
 	patrol_stuck = 0
 	task_busy_until = 0
 	vazz_task_pose_clear()
 
 // --------------------------------------------------------------------------
-// Крашер: обычная фауна Лаваленда
+// Targets of patrol tasks: bodies of dead players (rescue) and corpses of ordinary fauna (feeding).
+// There is no deliberate hunting of living fauna: Vazz does not look for it, mark it or kill it remotely.
 // --------------------------------------------------------------------------
 
-/// Подходящая добыча: живая обычная фауна Лаваленда (фракция mining, но не boss). Исключены игроки и всё с разумом,
-/// другая мегафауна, союзные и прирученные существа (у них фракция другая) и всё, что не стоит на полу.
+/**
+ * Checks whether a mob is ordinary Lavaland fauna.
+ *
+ * Its faction is mining and nothing else: no boss, and any additional faction means allied, tamed or special.
+ *
+ * Arguments:
+ * * L - Mob to check.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_plain_fauna(mob/living/L)
+	if(!("mining" in L.faction) || ("boss" in L.faction))
+		return FALSE
+	for(var/faction_tag in L.faction)
+		if(faction_tag != "mining")
+			return FALSE
+	return TRUE
+
+/**
+ * Checks whether a mob is living ordinary fauna that Vazz may fight.
+ *
+ * Used by the destabilizer projectile and by the target filters (vazz_can_harm, CanAttack), where it overrides the shared-faction protection. Players and anything with a mind, any megafauna, allied or tamed creatures and anything not standing on a floor are excluded.
+ *
+ * Arguments:
+ * * L - Mob to check.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_valid_prey(mob/living/L)
 	if(QDELETED(L) || L == src || L.stat == DEAD || L.client || L.mind)
 		return FALSE
-	if(istype(L, ismegafauna(L)) || ishuman(L))
+	if(ismegafauna(L) || ishuman(L))
 		return FALSE
-	if(!("mining" in L.faction) || ("boss" in L.faction))
+	if(!vazz_is_plain_fauna(L))
 		return FALSE
 	return isturf(L.loc)
 
-/// Подходящий труп для питания: мёртвая обычная фауна по тем же правилам, в месте, где Vazz недавно не лечился.
-/// Тела игроков не подходят намеренно: они нужны для спасения и воскрешения, а питание ими награждало бы убийство игроков.
+/**
+ * Checks whether a mob is a corpse suitable for feeding.
+ *
+ * A dead ordinary fauna creature by the same rules as vazz_valid_prey(), in a place where Vazz has not healed recently. Player bodies are deliberately excluded: they are needed for rescue and revival, and feeding on them would reward killing players.
+ *
+ * Arguments:
+ * * L - Mob to check.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_valid_corpse(mob/living/L)
 	if(QDELETED(L) || L == src || L.stat != DEAD || L.client || L.mind)
 		return FALSE
-	if(istype(L, ismegafauna(L)) || ishuman(L))
+	if(ismegafauna(L) || ishuman(L))
 		return FALSE
-	if(!("mining" in L.faction) || ("boss" in L.faction))
+	if(!vazz_is_plain_fauna(L))
 		return FALSE
 	var/turf/T = get_turf(L)
 	if(!T || !isturf(L.loc))
@@ -1041,17 +2701,75 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_feed_site_key(turf/T)
 	return "[T.z]:[round(T.x / VAZZ_FEED_SITE_GRID)]:[round(T.y / VAZZ_FEED_SITE_GRID)]"
 
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_task_target_valid()
-	if(patrol_task == VAZZ_TASK_FEED)
-		return vazz_valid_corpse(patrol_task_target)
-	return vazz_valid_prey(patrol_task_target)
+/// Mob types that Vazz can track for evacuation.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_rescue_body_type(mob/living/L)
+	if(ishuman(L))
+		return !vazz_is_ashwalker(L)
+	return istype(L, /mob/living/silicon/robot)
 
-/// Ближайшая подходящая цель рядом (труп или живая добыча)
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_find_nearest(find_corpse)
+/**
+ * Checks whether a body can be rescued.
+ *
+ * It must be a dead human or cyborg on this level, inside the allowed territory. Ash Walkers of both types are not rescued: they remain Vazz's enemies, and this does not affect combat.
+ *
+ * Arguments:
+ * * L - Body to check.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_valid_rescue_body(mob/living/L)
+	if(QDELETED(L) || !vazz_is_rescue_body_type(L) || L.stat != DEAD)
+		return FALSE
+	if(ishuman(L) && vazz_is_ashwalker(L))
+		return FALSE
+	var/turf/T = get_turf(L)
+	if(!T || T.z != z)
+		return FALSE
+	return vazz_area_allowed(T)
+
+/**
+ * Checks whether a human counts as crew.
+ *
+ * The human must carry an ID card or a PDA. Used for bodies that already exist (found through GLOB.dead_mob_list).
+ *
+ * Arguments:
+ * * H - Human to check.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_has_crew_identification(mob/living/carbon/human/H)
+	if(!H)
+		return FALSE
+	if(H.get_id_card())
+		return TRUE
+	if(is_pda(H.wear_id))
+		return TRUE
+	return FALSE
+
+/// The nearest suitable body from the rescue queue.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_next_rescue_body()
+	var/mob/living/best
+	var/best_dist = INFINITY
+	for(var/mob/living/L as anything in rescue_queue.Copy())
+		if(!vazz_valid_rescue_body(L))
+			rescue_queue -= L
+			continue
+		var/turf/T = get_turf(L)
+		if(nav_bad_goals[vazz_rock_key(T)] > world.time)
+			continue
+		var/dist = get_dist(src, T)
+		if(dist < best_dist)
+			best_dist = dist
+			best = L
+	return best
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_task_target_valid()
+	if(current_task == VAZZ_TASK_RESCUE)
+		return !enraged && vazz_valid_rescue_body(current_task_target)
+	return vazz_valid_corpse(current_task_target)
+
+/// The nearest suitable fauna corpse nearby.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_find_corpse()
 	var/mob/living/best
 	var/best_dist = VAZZ_TASK_SCAN_RANGE + 1
 	for(var/mob/living/L in range(VAZZ_TASK_SCAN_RANGE, src))
-		if(find_corpse ? !vazz_valid_corpse(L) : !vazz_valid_prey(L))
+		if(!vazz_valid_corpse(L))
 			continue
 		var/dist = get_dist(src, L)
 		if(dist < best_dist)
@@ -1059,48 +2777,27 @@ Difficulty: Insane
 			best = L
 	return best
 
-/// Выбор задачи: сначала питание (если ранен), потом иногда крашер по фауне
+/// Task selection: rescuing a dead player first (normal mode only), then feeding if Vazz is wounded.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pick_task()
-	if(health <= maxHealth * VAZZ_FEED_HEALTH_THRESHOLD && world.time >= feed_ready_at && feed_total < maxHealth * VAZZ_FEED_TOTAL_CAP_FRACTION)
-		var/mob/living/corpse = vazz_find_nearest(TRUE)
-		if(corpse)
-			patrol_task = VAZZ_TASK_FEED
-			patrol_task_target = corpse
-			patrol_task_until = world.time + VAZZ_TASK_TIMEOUT
+	if(!enraged)
+		var/mob/living/body = vazz_next_rescue_body()
+		if(body)
+			current_task = VAZZ_TASK_RESCUE
+			current_task_target = body
+			current_task_until = world.time + VAZZ_RESCUE_TIMEOUT
 			return
-	if(world.time >= crusher_ready_at && prob(VAZZ_CRUSHER_CHANCE))
-		var/mob/living/prey = vazz_find_nearest(FALSE)
-		if(prey)
-			patrol_task = VAZZ_TASK_CRUSH
-			patrol_task_target = prey
-			patrol_task_until = world.time + VAZZ_TASK_TIMEOUT
-
-/// Тяжёлый удар крашером по фауне. Прерывается, если у Vazz появилась цель или добыча ушла/умерла.
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_crush_fauna(mob/living/victim)
-	if(!vazz_valid_prey(victim) || get_dist(src, victim) > 1)
-		return
-	task_busy_until = world.time + VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_STRIKE_TIME + 10
-	walk(src, 0)
-	face_atom(victim)
-	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] поднимает крашер над [victim]."))
-	vazz_pose("vazz_crusher", VAZZ_CRUSHER_WINDUP + VAZZ_CRUSHER_STRIKE_TIME)
-	SLEEP_CHECK_DEATH(src, VAZZ_CRUSHER_WINDUP)
-	if(target || client || !vazz_valid_prey(victim) || get_dist(src, victim) > 2)
-		vazz_crusher_abort()
-		return
-	new /obj/effect/temp_visual/kinetic_blast(get_turf(victim))
-	playsound(victim, 'sound/effects/bang.ogg', 70, TRUE)
-	victim.adjustBruteLoss(max(VAZZ_CRUSHER_FAUNA_DAMAGE, victim.maxHealth))
-	SLEEP_CHECK_DEATH(src, VAZZ_CRUSHER_STRIKE_TIME)
-	crusher_ready_at = world.time + VAZZ_CRUSHER_COOLDOWN
-	task_busy_until = 0
-	vazz_task_pose_clear()
+	if(health <= maxHealth * VAZZ_FEED_HEALTH_THRESHOLD && world.time >= feed_ready_at && feed_total < maxHealth * VAZZ_FEED_TOTAL_CAP_FRACTION)
+		var/mob/living/corpse = vazz_find_corpse()
+		if(corpse)
+			current_task = VAZZ_TASK_FEED
+			current_task_target = corpse
+			current_task_until = world.time + VAZZ_TASK_TIMEOUT
 
 // --------------------------------------------------------------------------
-// Питание трупами. Единственный источник самолечения.
-// Защита от бесконечного лечения: труп съедается целиком (повторно не используется), между кормлениями кулдаун,
-// в одном месте (клетка VAZZ_FEED_SITE_GRID) нельзя лечиться чаще VAZZ_FEED_SITE_COOLDOWN, и есть потолок суммарного
-// лечения за жизнь. Прервать кормление можно уроном: оно сбрасывается, труп не тратится.
+// Feeding on corpses. The only source of self-healing.
+// Protection against endless healing: a corpse is eaten whole (it cannot be used again), there is a cooldown between
+// feedings, healing in one place (a VAZZ_FEED_SITE_GRID cell) is not allowed more often than VAZZ_FEED_SITE_COOLDOWN,
+// and there is a ceiling on the total healing per lifetime. Damage can interrupt feeding: it is reset and the corpse is not spent.
 // --------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_feed(mob/living/corpse)
@@ -1112,7 +2809,7 @@ Difficulty: Insane
 	var/start_health = health
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] склоняется над [corpse]."))
 	vazz_pose("vazz_feed", VAZZ_FEED_TIME)
-	playsound(src, 'sound/weapons/punchmiss.ogg', 40, TRUE, -1) // TODO(звук): поедание
+	playsound(src, 'sound/misc/demon_consume.ogg', 40, TRUE, -1) // TODO(sound): eating
 	SLEEP_CHECK_DEATH(src, VAZZ_FEED_TIME)
 	if(target || client || health < start_health || !vazz_valid_corpse(corpse) || get_dist(src, corpse) > 1)
 		vazz_crusher_abort()
@@ -1132,9 +2829,9 @@ Difficulty: Insane
 	vazz_task_pose_clear()
 
 // --------------------------------------------------------------------------
-// Построение фигур. Все клетки и точки считаются ОДИН раз в начале телеграфа.
-// figures — ассоциативный список: якорь —> список конечных клеток лучей.
-// danger — список клеток, по которым будет нанесён урон.
+// Building figures. All cells and points are computed ONCE at the start of the telegraph.
+// figures is an associative list: anchor -> list of beam end cells.
+// danger is the list of cells that will take damage.
 // --------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_new_anchor(turf/where, lifetime = VAZZ_ANCHOR_LIFETIME, anchor_type = /obj/effect/vazz_beam_anchor)
@@ -1142,8 +2839,18 @@ Difficulty: Insane
 	QDEL_IN(anchor, lifetime)
 	return anchor
 
-/// Крест из четырёх лучей. diagonal = TRUE даёт "X" вместо "+".
-/// Луч останавливается у стены (плотного турфа) и у края карты (get_step вернёт null).
+/**
+ * Adds a cross of four beams from the center.
+ *
+ * A beam stops at a wall (a dense turf) and at the map edge (get_step returns null). With diagonal = TRUE the cross is an "X" instead of a "+".
+ *
+ * Arguments:
+ * * figures - Associative list anchor -> beam end cells; updated.
+ * * danger - List of cells that will take damage; updated.
+ * * center - Turf the beams start from.
+ * * arm_length - Length of every beam in cells.
+ * * diagonal - TRUE for an "X", FALSE for a "+".
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_add_cross(list/figures, list/danger, turf/center, arm_length, diagonal)
 	if(!center)
 		return
@@ -1167,21 +2874,41 @@ Difficulty: Insane
 			ends += arm_end
 	figures[vazz_new_anchor(center)] = ends
 
-/// Клетка на расстоянии range от start под углом beam_angle (как у Legion: 0 — север, по часовой стрелке).
-/// clamp не даёт вылезти за карту.
+/**
+ * Returns the turf at the given distance from start along the given angle.
+ *
+ * The angle is measured like Legion's: 0 is north, clockwise. The offset is normalised so that the length along the major axis is exactly range cells, and clamp keeps the point on the map.
+ *
+ * Arguments:
+ * * start - Turf the line starts from.
+ * * beam_angle - Angle of the line in degrees.
+ * * range - Length along the major axis, in cells.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_turf_at_angle(turf/start, beam_angle, range)
 	var/dir_x = sin(beam_angle)
 	var/dir_y = cos(beam_angle)
-	// Нормируем так, чтобы по большей оси длина была ровно range клеток
+	// Normalise so that the length along the major axis is exactly range cells.
 	var/major = max(abs(dir_x), abs(dir_y))
 	return locate(clamp(round(start.x + dir_x / major * range), 1, world.maxx), clamp(round(start.y + dir_y / major * range), 1, world.maxy), start.z)
 
-/// Дальняя точка луча от start в сторону aim. Угол берётся тем же get_angle(), что и у Legion.
+/// The far end of a beam from start toward aim. The angle is taken with the same get_angle() that Legion uses.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_far_turf(turf/start, turf/aim, range)
 	return vazz_turf_at_angle(start, get_angle(start, aim), range)
 
-/// Прямой луч от start в сторону aim. Клетки луча — через существующий get_line().
-/// Возвращает созданный источник луча или null, если луч упёрся в стену сразу.
+/**
+ * Adds a beam from start toward aim, up to range cells long.
+ *
+ * The beam stops at a wall. Returns the anchor of the beam, or null if the beam would be empty.
+ *
+ * Arguments:
+ * * figures - Associative list anchor -> beam end cells; updated.
+ * * danger - List of cells that will take damage; updated.
+ * * start - Turf the beam starts from.
+ * * aim - Turf the beam points at.
+ * * range - Maximum length of the beam in cells.
+ * * anchor_type - Type of the beam anchor to create.
+ * * anchor_lifetime - How long the anchor lives.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_add_lance(list/figures, list/danger, turf/start, turf/aim, range, anchor_type = /obj/effect/vazz_beam_anchor, anchor_lifetime = VAZZ_ANCHOR_LIFETIME)
 	if(!start || !aim)
 		return
@@ -1202,8 +2929,18 @@ Difficulty: Insane
 	figures[anchor] = list(lance_end)
 	return anchor
 
-/// Подбирает клетку вокруг aim_turf на расстоянии min_dist..max_dist. Путь до цели не должен упираться в стену.
-/// solid_ground = TRUE: клетка не должна быть лавой, пропастью или занята преградой (для самого Vazz).
+/**
+ * Picks a turf around aim_turf at a distance between min_dist and max_dist.
+ *
+ * The way to the target must not run into a wall. With solid_ground = TRUE the cell must also be free of lava, chasms and obstacles.
+ *
+ * Arguments:
+ * * aim_turf - Turf to pick a cell around.
+ * * min_dist - Minimum distance from aim_turf.
+ * * max_dist - Maximum distance from aim_turf.
+ * * solid_ground - If TRUE, only solid ground is acceptable.
+ * * base_angle - If set, the cell is picked to the side (50-110 degrees either way) of this direction.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pick_turf_around(turf/aim_turf, min_dist, max_dist, solid_ground = FALSE)
 	for(var/attempt in 1 to 6)
 		var/pick_angle = rand(0, 359)
@@ -1223,26 +2960,36 @@ Difficulty: Insane
 	return null
 
 // --------------------------------------------------------------------------
-// Отрисовка, урон, снаряды
+// Drawing, damage, projectiles
 // --------------------------------------------------------------------------
 
-/// Рисует лучи для всех фигур. Для телеграфа и для настоящего разряда используются разные beam_type.
+/// Draws beams for all figures. The telegraph and the real discharge use different beam types.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_draw(list/figures, beam_time, beam_type)
 	for(var/obj/effect/vazz_beam_anchor/anchor in figures)
 		for(var/turf/end_turf in figures[anchor])
 			anchor.Beam(end_turf, icon_state = "death_laser", time = beam_time, maxdistance = INFINITY, beam_type = beam_type, layer = ON_EDGED_TURF_LAYER)
 
-/// Наносит урон одной цели. Не бьёт себя, других боссов и существ той же фракции, не добивает мёртвых
-/// и не бьёт одну и ту же цель дважды за один разряд. Возвращает TRUE, если урон нанесён.
+/**
+ * Damages a single target.
+ *
+ * Does not hit himself, the dead, targets already in already_hit, or anything vazz_can_harm() rejects (allies, neutral Kidans, other bosses). Returns TRUE if damage was dealt.
+ *
+ * Arguments:
+ * * victim - The mob to damage.
+ * * damage - Amount of damage.
+ * * damage_type - Type of damage.
+ * * already_hit - List of mobs already hit by this discharge; the victim is added to it.
+ * * hit_message - Message shown to the victim.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_hit(mob/living/victim, damage, damage_type, list/already_hit, hit_message)
-	if(victim == src || victim.stat == DEAD || (victim in already_hit) || length(faction & victim.faction))
+	if(victim == src || victim.stat == DEAD || (victim in already_hit) || !vazz_can_harm(victim))
 		return FALSE
 	already_hit += victim
 	victim.apply_damage(damage, damage_type)
 	to_chat(victim, span_userdanger(hit_message))
 	return TRUE
 
-/// Урон по клеткам danger. Каждая цель получает урон один раз за разряд.
+/// Damage to the danger cells. Every target takes damage once per discharge.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_discharge(list/figures, list/danger, damage, atom/sound_source = src)
 	playsound(get_turf(sound_source), 'sound/effects/basscannon.ogg', 200, TRUE)
 	vazz_draw(figures, VAZZ_FIRE_TIME, /obj/effect/ebeam)
@@ -1251,8 +2998,17 @@ Difficulty: Insane
 		for(var/mob/living/victim in danger_turf)
 			vazz_hit(victim, damage, BURN, already_hit, "Луч обжигает вас.")
 
-/// Телеграф —> ожидание —> разряд. Возвращает TRUE, если Vazz пережил подготовку.
-/// SLEEP_CHECK_DEATH при смерти делает return, и разряд не происходит.
+/**
+ * Telegraph, wait, then discharge.
+ *
+ * Returns TRUE if Vazz survived the preparation. SLEEP_CHECK_DEATH returns early on death, so the discharge does not happen then.
+ *
+ * Arguments:
+ * * figures - Associative list anchor -> beam end cells.
+ * * danger - List of cells that take damage.
+ * * windup - Time between the telegraph and the discharge.
+ * * damage - Damage dealt by the discharge.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_telegraph_and_fire(list/figures, list/danger, windup, damage)
 	vazz_draw(figures, windup, /obj/effect/ebeam/disintegration_telegraph)
 	playsound(loc, 'sound/effects/basscannon.ogg', 200, TRUE)
@@ -1260,12 +3016,12 @@ Difficulty: Insane
 	vazz_discharge(figures, danger, damage)
 	return TRUE
 
-/// Один снаряд. Источником для расчёта смещения служит тот, из кого он вылетает (Vazz или череп).
+/// A single projectile. The offset is calculated from the one it is fired from (Vazz or a skull).
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shoot_projectile(atom/source, turf/aim_turf, angle, damage = VAZZ_BOLT_DAMAGE)
 	var/turf/startloc = get_turf(source)
 	if(!startloc || !aim_turf || startloc == aim_turf)
 		return
-	// Не создаём снаряд, если он сразу упрётся в стену или преграду (иначе его "съест" стена)
+	// Do not create the projectile if it would immediately hit a wall or an obstacle (otherwise the wall would "eat" it).
 	var/turf/first_step = vazz_turf_at_angle(startloc, angle, 1)
 	if(!first_step || first_step.density || startloc.density || startloc.is_blocked_turf(exclude_mobs = TRUE))
 		return
@@ -1276,11 +3032,19 @@ Difficulty: Insane
 	bolt.fire(angle)
 
 // --------------------------------------------------------------------------
-// Рывок (по мотивам рывка Легионера)
+// Charge (inspired by the Legionnaire's charge)
 // --------------------------------------------------------------------------
 
-/// Один рывок: телеграф на 6 клеток, ожидание, быстрое движение по зафиксированному направлению.
-/// Сбивает, отбрасывает и замедляет всех на пути (каждого один раз). Возвращает TRUE, если Vazz жив.
+/**
+ * One charge: a telegraph of VAZZ_CHARGE_LENGTH cells, a wait, then fast movement along the fixed direction.
+ *
+ * Knocks down, throws back and slows everyone in the way (each once). Returns TRUE if Vazz is still alive.
+ *
+ * Arguments:
+ * * aim_turf - Turf that fixes the direction of the charge.
+ * * windup - Time between the telegraph and the start of the charge.
+ * * damage - Damage dealt to each victim.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_charge_once(turf/aim_turf, windup, damage)
 	var/turf/origin = get_turf(src)
 	var/move_dir = get_dir(origin, aim_turf)
@@ -1305,11 +3069,11 @@ Difficulty: Insane
 		if(ismineralturf(step_turf))
 			var/turf/simulated/mineral/mineral = step_turf
 			mineral.attempt_drill()
-			// После бурения клетка могла смениться
+			// The cell may have changed after drilling.
 			step_turf = get_step(get_turf(src), move_dir)
 		if(!step_turf || step_turf.density || ischasm(step_turf) || step_turf.is_blocked_turf(exclude_mobs = TRUE))
 			break
-		// Не выходим за край карты
+		// Do not go beyond the map edge.
 		if(step_turf.x > world.maxx - 2 || step_turf.x < 2 || step_turf.y > world.maxy - 2 || step_turf.y < 2)
 			break
 		forceMove(step_turf)
@@ -1324,28 +3088,65 @@ Difficulty: Insane
 	vazz_pose_clear()
 	return TRUE
 
-/// Рывок. Ниже 50% здоровья или в enraged — два рывка подряд, второй быстрее и заново нацелен.
+/**
+ * Returns how many separate charges the series contains.
+ *
+ * Normal mode: 3 (4 strictly below 50% health). Hard mode: 4 (5 at 50% health and below). The normal-mode boundary is strict ("<"), the hard-mode boundary is vazz_is_wounded() ("<="): at exactly 50% a normal-mode series is still 3 and a hard-mode series is already 5.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_charge_series_length()
+	if(enraged)
+		return vazz_is_wounded() ? VAZZ_CHARGE_SERIES_ENRAGED_WOUNDED : VAZZ_CHARGE_SERIES_ENRAGED
+	return (health < maxHealth * 0.5) ? VAZZ_CHARGE_SERIES_WOUNDED : VAZZ_CHARGE_SERIES
+
+/// A new target for the next charge of the series. Chosen before its telegraph (the direction does not change after the telegraph).
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pick_charge_target(atom/current)
+	var/list/candidates = vazz_combat_candidates()
+	if(length(candidates) >= 2)
+		var/atom/picked = vazz_select_attack_target(current)
+		vazz_announce_target(picked)
+		return picked
+	if(vazz_target_ok(current))
+		return current
+	if(length(candidates))
+		return candidates[1]
+	return null
+
+/**
+ * A series of charges.
+ *
+ * The length of the series is fixed at the start, and the busy time is counted for all charges (each has its own telegraph). If the series is interrupted (the target is lost), the unplayed part does not keep Vazz busy.
+ *
+ * Arguments:
+ * * aim_target - Target of the first charge; the later charges may choose a new target.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_charge_attack(atom/aim_target)
-	var/charge_count = (enraged || vazz_is_wounded()) ? 2 : 1
+	var/charge_count = vazz_charge_series_length()
 	var/windup = vazz_time(VAZZ_CHARGE_WINDUP)
 	var/followup_windup = vazz_time(VAZZ_CHARGE_FOLLOWUP_WINDUP)
-	var/total_time = vazz_time(VAZZ_CHARGE_RECOVERY) + windup + VAZZ_CHARGE_LENGTH * VAZZ_CHARGE_STEP_TIME
-	if(charge_count > 1)
-		total_time += followup_windup + VAZZ_CHARGE_LENGTH * VAZZ_CHARGE_STEP_TIME
-	vazz_lock_state(total_time, vazz_time(VAZZ_CHARGE_RECOVERY))
+	var/recovery = vazz_time(VAZZ_CHARGE_RECOVERY)
+	var/move_time = VAZZ_CHARGE_LENGTH * VAZZ_CHARGE_STEP_TIME
+	var/total_time = recovery + windup + move_time + (charge_count - 1) * (followup_windup + move_time)
+	vazz_lock_state(total_time, recovery)
 	charge_ready_at = world.time + (phase_two ? VAZZ_PHASE2_CHARGE_COOLDOWN : VAZZ_CHARGE_COOLDOWN)
 	for(var/i in 1 to charge_count)
+		if(i > 1 || !vazz_target_ok(aim_target))
+			// The target can change between charges: before the next one's telegraph. A charge that was already shown is not re-aimed.
+			aim_target = vazz_pick_charge_target(aim_target)
+		if(!aim_target)
+			vazz_cancel_attack(recovery)
+			return
 		var/turf/aim_turf = get_turf(aim_target)
 		if(!aim_turf || aim_turf.z != z)
+			vazz_cancel_attack(recovery)
 			return
 		if(!vazz_charge_once(aim_turf, (i == 1) ? windup : followup_windup, vazz_damage(VAZZ_CHARGE_DAMAGE)))
 			return
 
 // --------------------------------------------------------------------------
-// Крестовой разряд "+"
+// Cross discharge "+"
 // --------------------------------------------------------------------------
 
-/// Ниже 50% здоровья или в enraged сразу за ним идёт "X" в новой позиции цели.
+/// Below 50% health or in enraged mode it is immediately followed by an "X" at the target's new position.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_cross_attack(atom/aim_target)
 	var/windup = vazz_time(VAZZ_CROSS_WINDUP)
 	var/follow_up = enraged || vazz_is_wounded()
@@ -1356,7 +3157,7 @@ Difficulty: Insane
 
 	var/list/figures = list()
 	var/list/danger = list()
-	// Центр берётся из текущей позиции цели и больше не меняется — лучи не преследуют игрока
+	// The center is taken from the target's current position and never changes: the beams do not chase the player.
 	vazz_add_cross(figures, danger, get_turf(aim_target), VAZZ_CROSS_ARM_LENGTH, FALSE)
 	if(!length(figures))
 		return
@@ -1367,9 +3168,13 @@ Difficulty: Insane
 	if(!follow_up)
 		return
 
-	// Вторая фигура: диагональный "X" в новой позиции цели, с собственным телеграфом
+	// The second figure: a diagonal "X" at the target's new position, with its own telegraph.
+	if(!vazz_target_ok(aim_target))
+		vazz_cancel_attack(recovery)
+		return
 	var/turf/second_center = get_turf(aim_target)
 	if(!second_center || second_center.z != z)
+		vazz_cancel_attack(recovery)
 		return
 	var/list/second_figures = list()
 	var/list/second_danger = list()
@@ -1380,11 +3185,18 @@ Difficulty: Insane
 	vazz_telegraph_and_fire(second_figures, second_danger, followup_windup, vazz_damage(VAZZ_CROSS_DAMAGE))
 
 // --------------------------------------------------------------------------
-// Выстрел с телепортом (по мотивам выстрела Колосса)
+// Teleport shot (inspired by the Colossus shot)
 // --------------------------------------------------------------------------
 
-/// Один выстрел: показывает края и центр конуса, ждёт, затем стреляет веером из 6 снарядов в сторону цели.
-/// Направление фиксируется в начале подготовки. Возвращает TRUE, если Vazz жив.
+/**
+ * One shot: shows the edges and the center of the cone, waits, then fires a fan of 6 projectiles toward the target.
+ *
+ * The direction is fixed at the start of the preparation. Returns TRUE if Vazz is still alive.
+ *
+ * Arguments:
+ * * aim_turf - Turf the fan is aimed at.
+ * * windup - Time between showing the cone and firing.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shot_fire(turf/aim_turf, windup)
 	var/turf/origin = get_turf(src)
 	var/base_angle = get_angle(origin, aim_turf)
@@ -1398,20 +3210,26 @@ Difficulty: Insane
 	var/list/figures = list()
 	figures[vazz_new_anchor(origin)] = ends
 	face_atom(aim_turf)
-	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] вскидывает руку. Перед ним расходится конус света."))
-	vazz_pose("vazz_shot_aim", windup)
+	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] трансформирует руку. Перед ним расходится конус света."))
+	vazz_pose("vazz_shot_fire_bloody", windup)
 	vazz_draw(figures, windup, /obj/effect/ebeam/disintegration_telegraph)
 	playsound(src, 'sound/magic/clockwork/invoke_general.ogg', 200, TRUE, 2)
 	SLEEP_CHECK_DEATH(src, windup)
 	playsound(src, 'sound/magic/clockwork/invoke_general.ogg', 200, TRUE, 2)
-	vazz_pose("vazz_shot_fire", VAZZ_POSE_SHOT_FIRE)
+	vazz_pose("vazz_shot_fire_bloody", VAZZ_POSE_SHOT_FIRE)
 	var/static/list/shot_angles = list(12.5, 7.5, 2.5, -2.5, -7.5, -12.5)
 	for(var/angle_offset in shot_angles)
 		vazz_shoot_projectile(src, aim_turf, base_angle + angle_offset)
 	return TRUE
 
-/// Телепорт на дистанцию 5—7 клеток от цели (во второй фазе — 2—3) и выстрел. Ниже 50% здоровья или в enraged — два
-/// выстрела подряд. Заодно служит ответом на игрока, который стоит вплотную.
+/**
+ * Teleports to a distance of 5-7 cells from the target (2-3 in the second phase) and shoots.
+ *
+ * Below 50% health or in enraged mode there are two shots in a row. Also serves as the answer to a player who stands point-blank.
+ *
+ * Arguments:
+ * * aim_target - The target to shoot at.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shot_attack(atom/aim_target)
 	var/shot_count = (enraged || vazz_is_wounded()) ? 2 : 1
 	var/windup = vazz_time(VAZZ_SHOT_WINDUP)
@@ -1421,22 +3239,30 @@ Difficulty: Insane
 	vazz_lock_state(shot_count * windup + recovery, recovery)
 	for(var/i in 1 to shot_count)
 		var/turf/aim_turf = get_turf(aim_target)
-		if(!aim_turf || aim_turf.z != z)
+		if(!vazz_target_ok(aim_target) || !aim_turf || aim_turf.z != z)
+			vazz_cancel_attack(recovery)
 			return
 		var/turf/blink_turf = vazz_pick_turf_around(aim_turf, min_blink, max_blink, TRUE)
 		if(blink_turf)
-			vazz_pose("vazz_shot_hop", VAZZ_POSE_SHOT_HOP)
+			vazz_pose("vazz_shot_fire_bloody", VAZZ_POSE_SHOT_HOP)
 			vazz_blink(blink_turf)
 		if(!vazz_shot_fire(aim_turf, windup))
 			return
 	vazz_pose("vazz_shot_reload", recovery)
 
 // --------------------------------------------------------------------------
-// Бластеры—черепа (в духе Gaster Blaster)
+// Skull blasters (in the spirit of the Gaster Blaster)
 // --------------------------------------------------------------------------
 
-/// Один череп: появляется, поворачивается к цели, показывает линию и по завершении подготовки стреляет лучом.
-/// Направление фиксируется в момент появления. Разряд происходит по таймеру и пропускается, если Vazz погиб.
+/**
+ * A skull appears, aims at a turf, shows a telegraph and fires a beam.
+ *
+ * Arguments:
+ * * skull_turf - Turf where the skull appears.
+ * * aim_turf - Turf the skull aims at.
+ * * windup - Time between the telegraph and the beam.
+ * * damage - Damage dealt by the beam.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_skull_blast(turf/skull_turf, turf/aim_turf, windup, damage)
 	var/list/figures = list()
 	var/list/danger = list()
@@ -1453,7 +3279,7 @@ Difficulty: Insane
 	vazz_discharge(figures, danger, damage, skull)
 	skull.leave()
 
-/// Атака бластеров: несколько черепов появляются по очереди вокруг цели, каждый целится в цель на момент своего появления.
+/// The blasters attack: several skulls appear in turn around the target, and each aims at the target as it was when that skull appeared.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blasters_attack(atom/aim_target)
 	var/windup = vazz_time(VAZZ_BLASTER_WINDUP)
 	var/stagger = vazz_time(VAZZ_BLASTER_STAGGER)
@@ -1468,7 +3294,8 @@ Difficulty: Insane
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] сжимает кулак. Из пустоты проступают черепа."))
 	for(var/i in 1 to skull_count)
 		var/turf/aim_turf = get_turf(aim_target)
-		if(!aim_turf || aim_turf.z != z)
+		if(!vazz_target_ok(aim_target) || !aim_turf || aim_turf.z != z)
+			vazz_cancel_attack(recovery)
 			return
 		var/turf/skull_turf = vazz_pick_turf_around(aim_turf, VAZZ_BLASTER_MIN_DISTANCE, VAZZ_BLASTER_MAX_DISTANCE)
 		if(skull_turf)
@@ -1476,28 +3303,40 @@ Difficulty: Insane
 		SLEEP_CHECK_DEATH(src, stagger)
 
 // --------------------------------------------------------------------------
-// Арена (ниже 50% здоровья)
+// Arena (below 50% health)
 // --------------------------------------------------------------------------
 
-/// Убирает барьеры арены. Безопасно вызывать повторно.
+/// Removes the arena barriers. Safe to call repeatedly.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_clear_arena()
 	for(var/obj/effect/temp_visual/drakewall/vazz/wall as anything in arena_walls)
 		if(!QDELETED(wall))
 			qdel(wall)
 	arena_walls = list()
+	// Delayed lightning from the previous arena is cancelled through the arena serial number, and its telegraphs are removed.
+	arena_serial++
+	for(var/obj/effect/temp_visual/thunderbolt_targeting/telegraph as anything in thunder_telegraphs)
+		if(!QDELETED(telegraph))
+			qdel(telegraph)
+	thunder_telegraphs.Cut()
 
-/// Живые цели внутри арены (кроме самого Vazz, других боссов и существ его фракции)
+/// Living targets inside the arena (except Vazz himself, other bosses and creatures of his faction).
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_targets(turf/center)
 	var/list/arena_targets = list()
 	for(var/turf/arena_turf in RANGE_TURFS(VAZZ_ARENA_RADIUS, center))
 		for(var/mob/living/L in arena_turf)
-			if(L == src || L.stat == DEAD || length(faction & L.faction))
+			if(L == src || L.stat == DEAD || !vazz_can_harm(L))
 				continue
 			arena_targets += L
 	return arena_targets
 
-/// Vazz встаёт перед ареной: на клетку сразу за кольцом барьеров, ближайшую к его нынешнему положению.
-/// Если он уже снаружи кольца, остаётся на месте.
+/**
+ * Vazz takes position in front of the arena.
+ *
+ * He stands on the cell just beyond the barrier ring that is closest to his current position. If he is already outside the ring, he stays where he is.
+ *
+ * Arguments:
+ * * center - Center of the arena.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_take_post(turf/center)
 	if(get_dist(src, center) > VAZZ_ARENA_RADIUS + 1)
 		face_atom(center)
@@ -1525,8 +3364,20 @@ Difficulty: Insane
 	if(leave_after)
 		skull.leave()
 
-/// Череп, стреляющий снарядами. Центральная линия показывается заранее, снаряды медленные.
-/// angles — смещения углов веера, shots — сколько залпов подряд (с интервалом shot_delay).
+/**
+ * A skull that fires projectiles.
+ *
+ * The central line is shown in advance and the projectiles are slow.
+ *
+ * Arguments:
+ * * skull_turf - Turf where the skull appears.
+ * * aim_turf - Turf the skull aims at.
+ * * charge - Time between the telegraph and the first volley.
+ * * angles - Angle offsets of the projectiles of one volley.
+ * * shots - Number of volleys in a row.
+ * * shot_delay - Delay between volleys.
+ * * range - Length of the shown line in cells.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_skull_bolts(turf/skull_turf, turf/aim_turf, charge, list/angles, shots = 1, shot_delay = 0, range = VAZZ_BLASTER_RANGE)
 	var/list/figures = list()
 	var/list/danger = list()
@@ -1538,28 +3389,32 @@ Difficulty: Insane
 	for(var/shot in 1 to shots)
 		addtimer(CALLBACK(src, PROC_REF(vazz_skull_shoot), skull, aim_turf, angles, shot == shots), charge + (shot - 1) * shot_delay)
 
-/// Волна лучей: черепа на границе арены целятся в находящихся внутри.
+/// A wave of beams: skulls on the arena boundary aim at those inside.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_blaster_wave(list/skull_spots, list/arena_targets)
 	var/skull_count = VAZZ_ARENA_BLASTERS + (enraged ? 1 : 0)
 	var/windup = vazz_time(VAZZ_ARENA_BLASTER_WINDUP)
-	for(var/i in 1 to skull_count)
-		var/mob/living/victim = pick(arena_targets)
+	for(var/mob/living/victim as anything in vazz_distribute_targets(arena_targets, skull_count))
+		vazz_announce_target(victim)
 		vazz_skull_blast(pick(skull_spots), get_turf(victim), windup, vazz_damage(VAZZ_ARENA_BLASTER_DAMAGE))
 
-/// Волна снарядов: черепа на границе арены стреляют широкими веерами.
+/// A wave of projectiles: skulls on the arena boundary fire wide fans.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_bolt_wave(list/skull_spots, list/arena_targets)
 	var/skull_count = VAZZ_ARENA_BOLT_SKULLS + (enraged ? 1 : 0)
 	var/charge = vazz_time(VAZZ_ARENA_BOLT_CHARGE)
 	var/list/angles = list(-20, -10, 0, 10, 20)
 	if(enraged)
 		angles = list(-30, -20, -10, 0, 10, 20, 30)
-	for(var/i in 1 to skull_count)
-		var/mob/living/victim = pick(arena_targets)
+	for(var/mob/living/victim as anything in vazz_distribute_targets(arena_targets, skull_count))
 		vazz_skull_bolts(pick(skull_spots), get_turf(victim), charge, angles)
 
-/// Заградительный огонь: на одной стороне арены каждый ряд получает череп, кроме полосы безопасных рядов.
-/// Каждый череп показывает линию вдоль своего ряда и выпускает по ней серию снарядов. Нужно стоять в безопасной полосе
-/// (там нет линий): снаряды пролетят мимо. Если не успеть, снаряды попадут.
+/**
+ * Barrage fire.
+ *
+ * On one side of the arena every row gets a skull, except a strip of safe rows. Each skull shows a line along its row and fires a series of projectiles along it. The player has to stand in the safe strip (there are no lines there): the projectiles fly past.
+ *
+ * Arguments:
+ * * center - Center of the arena.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_barrage_wave(turf/center)
 	var/vertical = prob(50)
 	var/forward = prob(50)
@@ -1583,26 +3438,31 @@ Difficulty: Insane
 			continue
 		vazz_skull_bolts(from_turf, to_turf, charge, list(0), VAZZ_ARENA_BARRAGE_BURST, VAZZ_ARENA_BARRAGE_DELAY, VAZZ_ARENA_BARRAGE_RANGE)
 
-/// Арена: Vazz встаёт перед кольцом барьеров вокруг цели, на время арены становится неуязвимым (щит) и пускает волны
-/// по кругу: лучи черепов —> веера снарядов —> заградительный огонь. Барьеры и щит всегда убираются в конце,
-/// при смерти/удалении Vazz, а также по таймеру.
+/**
+ * The arena attack.
+ *
+ * Shield on, barrier ring, skulls on the inner edge, waves of blasters, projectiles and barrage fire (plus lightning). In normal mode there is one short arena, after which the second phase starts; in hard mode the arena is full and repeats on a cooldown.
+ *
+ * Arguments:
+ * * aim_target - The target the arena is built around.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_attack(atom/aim_target)
 	var/turf/center = get_turf(aim_target)
 	if(!center || center.z != z)
 		return
-	// Обычный режим: одна короткая арена — перелом боя. Хардмод: полная арена, повторяется по кулдауну.
+	// Normal mode: one short arena — the turning point of the fight. Hard mode: a full arena that repeats on a cooldown.
 	var/waves = enraged ? VAZZ_ARENA_WAVES + 2 : VAZZ_ARENA_WAVES_SHORT
 	var/wave_period = vazz_time(VAZZ_ARENA_WAVE_PERIOD)
 	var/recovery = vazz_time(VAZZ_ARENA_RECOVERY)
 	var/total_time = VAZZ_ARENA_SETUP + waves * wave_period + recovery
 	vazz_lock_state(total_time, recovery)
-	// После арены начинается вторая фаза (см. vazz_choose_attack)
+	// The second phase starts after the arena (see vazz_choose_attack).
 	var/first_arena = !phase_two
 	phase_two = TRUE
-	vazz_pose("vazz_arena", total_time - recovery)
+	vazz_pose("vazz_arena_bloody", total_time - recovery)
 	arena_ready_at = world.time + (enraged ? VAZZ_ARENA_COOLDOWN_ENRAGED : VAZZ_ARENA_COOLDOWN)
 
-	// Сначала встаём перед ареной (не внутри), потом строим кольцо
+	// First take position in front of the arena (not inside it), then build the ring.
 	vazz_arena_take_post(center)
 	vazz_shield_on(total_time)
 
@@ -1612,7 +3472,7 @@ Difficulty: Insane
 		if(ring_turf.density || ring_turf == get_turf(src))
 			continue
 		arena_walls += new /obj/effect/temp_visual/drakewall/vazz(ring_turf)
-	// Черепа стоят на внутреннем краю арены (не на барьерах), чтобы снаряды не рождались внутри стены
+	// The skulls stand on the inner edge of the arena (not on the barriers) so that projectiles are not born inside a wall.
 	var/list/skull_spots = list()
 	for(var/turf/edge_turf in RANGE_TURFS(VAZZ_ARENA_RADIUS, center) - RANGE_TURFS(VAZZ_ARENA_RADIUS - 1, center))
 		if(edge_turf.density || edge_turf.is_blocked_turf(exclude_mobs = TRUE))
@@ -1622,7 +3482,7 @@ Difficulty: Insane
 		vazz_clear_arena()
 		vazz_shield_off()
 		vazz_pose_clear()
-		vazz_lock_state(0) // арены не будет — не держим Vazz занятым впустую
+		vazz_lock_state(0) // there will be no arena: do not keep Vazz busy for nothing
 		return
 
 	visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] поднимает руку. Свет вокруг смыкается в кольцо, а его самого окутывает щит."))
@@ -1630,17 +3490,20 @@ Difficulty: Insane
 	for(var/mob/M in range(10, center))
 		if(M.client)
 			shake_camera(M, 4, 3)
-	SLEEP_CHECK_DEATH(src, VAZZ_ARENA_SETUP) // время, чтобы понять, что происходит
+	SLEEP_CHECK_DEATH(src, VAZZ_ARENA_SETUP) // time to understand what is going on
 
 	for(var/wave in 1 to waves)
 		var/list/arena_targets = vazz_arena_targets(center)
 		if(!length(arena_targets))
-			break // внутри никого не осталось
+			break // nobody is left inside
 		switch(wave % 3)
 			if(1)
 				vazz_arena_blaster_wave(skull_spots, arena_targets)
+				if(enraged)
+					vazz_arena_thunder_wave(arena_targets, VAZZ_THUNDER_COUNT, center)
 			if(2)
 				vazz_arena_bolt_wave(skull_spots, arena_targets)
+				vazz_arena_thunder_wave(arena_targets, enraged ? VAZZ_THUNDER_COUNT_ENRAGED : VAZZ_THUNDER_COUNT, center)
 			if(0)
 				vazz_arena_barrage_wave(center)
 		SLEEP_CHECK_DEATH(src, wave_period)
@@ -1717,27 +3580,19 @@ Difficulty: Insane
 #undef VAZZ_SWAT_INTERVAL
 #undef VAZZ_SWAT_DURING_RECOVERY
 #undef VAZZ_PATROL_TICK
-#undef VAZZ_PATROL_POINTS
-#undef VAZZ_PATROL_RADIUS
 #undef VAZZ_PATROL_PAUSE_MIN
 #undef VAZZ_PATROL_PAUSE_MAX
 #undef VAZZ_PATROL_STUCK_LIMIT
-#undef VAZZ_PATROL_GIVEUP_LIMIT
 #undef VAZZ_PATROL_ARRIVE_DISTANCE
 #undef VAZZ_PATROL_HUNT_CHANCE
 #undef VAZZ_PATROL_HUNT_RANGE
 #undef VAZZ_TREMOR_RANGE
 #undef VAZZ_TREMOR_CAMERA_RANGE
-#undef VAZZ_TASK_CRUSH
 #undef VAZZ_TASK_FEED
 #undef VAZZ_TASK_SCAN_INTERVAL
 #undef VAZZ_TASK_SCAN_RANGE
 #undef VAZZ_TASK_TIMEOUT
-#undef VAZZ_CRUSHER_CHANCE
-#undef VAZZ_CRUSHER_COOLDOWN
 #undef VAZZ_CRUSHER_WINDUP
-#undef VAZZ_CRUSHER_STRIKE_TIME
-#undef VAZZ_CRUSHER_FAUNA_DAMAGE
 #undef VAZZ_CRUSHER_ROCK_ATTEMPTS
 #undef VAZZ_FEED_HEALTH_THRESHOLD
 #undef VAZZ_FEED_HEAL_FRACTION
@@ -1754,3 +3609,70 @@ Difficulty: Insane
 #undef VAZZ_POSE_SHOT_HOP
 #undef VAZZ_POSE_SHOT_FIRE
 #undef VAZZ_ARENA_WAVES_SHORT
+#undef VAZZ_ATTACK_CRUSHER
+#undef VAZZ_CRUSHER_SHOT_COOLDOWN
+#undef VAZZ_CRUSHER_RESULT_TIMEOUT
+#undef VAZZ_CRUSHER_MARKED_DAMAGE
+#undef VAZZ_POSE_CRUSHER
+#undef VAZZ_CHARGE_SERIES
+#undef VAZZ_CHARGE_SERIES_WOUNDED
+#undef VAZZ_CHARGE_SERIES_ENRAGED
+#undef VAZZ_CHARGE_SERIES_ENRAGED_WOUNDED
+#undef VAZZ_THUNDER_DELAY
+#undef VAZZ_THUNDER_DAMAGE
+#undef VAZZ_THUNDER_COUNT
+#undef VAZZ_THUNDER_COUNT_ENRAGED
+#undef VAZZ_THUNDER_EXTRA_COUNT
+#undef VAZZ_THUNDER_EXTRA_COUNT_ENRAGED
+#undef VAZZ_DEATH_WATCH_TICK
+#undef VAZZ_EVAC_DELAY
+#undef VAZZ_EVAC_BEACON_RADIUS
+#undef VAZZ_COMBAT_RADIUS
+#undef VAZZ_MARK_DURATION
+#undef VAZZ_MARK_MESSAGE_COOLDOWN
+#undef VAZZ_CANCEL_RECOVERY
+#undef VAZZ_ATTACKER_MEMORY
+#undef VAZZ_NAV_MAX_NODES
+#undef VAZZ_ESCAPE_NODES_PER_TICK
+#undef VAZZ_ESCAPE_TICK
+#undef VAZZ_PLAN_FOUND
+#undef VAZZ_PLAN_LIMIT
+#undef VAZZ_PLAN_NO_ROUTE
+#undef VAZZ_PLAN_DIG_LIMIT
+#undef VAZZ_PLAN_DEFERRED
+#undef VAZZ_NAV_TICK_BUDGET
+#undef VAZZ_NAV_ISOLATED_CONFIRM
+#undef VAZZ_NAV_ISOLATED_WAIT
+#undef VAZZ_NAV_FALLBACK_COOLDOWN
+#undef VAZZ_ESCAPE_ABANDON_WAIT
+#undef VAZZ_ESCAPE_RETRY_DELAY
+#undef VAZZ_ESCAPE_SESSION_TIMEOUT
+#undef VAZZ_ESCAPE_MAX_DIGS
+#undef VAZZ_ESCAPE_NO_ROUTE_LIMIT
+#undef VAZZ_ESCAPE_GOAL_TIMEOUT
+#undef VAZZ_NAV_FALLBACK_DELAY
+#undef VAZZ_NAV_FALLBACK_TIMEOUT
+#undef VAZZ_NAV_FALLBACK_MAX_DIGS
+#undef VAZZ_NAV_DIG_COST
+#undef VAZZ_NAV_LAVA_COST
+#undef VAZZ_NAV_LOOKAHEAD
+#undef VAZZ_NAV_REPLAN_TIME
+#undef VAZZ_NAV_STUCK_EVENTS
+#undef VAZZ_NAV_BLOCK_TIME
+#undef VAZZ_NAV_BAD_GOAL_TIME
+#undef VAZZ_NAV_GOAL_TIMEOUT
+#undef VAZZ_NAV_MAX_DIGS_EXPLORE
+#undef VAZZ_NAV_MAX_DIGS_RESCUE
+#undef VAZZ_FAUNA_BLOCK_TIME
+#undef VAZZ_EXPLORE_FAIL_LIMIT
+#undef VAZZ_EXPLORE_CELL
+#undef VAZZ_EXPLORE_RADIUS
+#undef VAZZ_EXPLORE_MIN_DISTANCE
+#undef VAZZ_EXPLORE_CANDIDATES
+#undef VAZZ_EXPLORE_PLAN_ATTEMPTS
+#undef VAZZ_EXPLORE_RECENT
+#undef VAZZ_STATION_WANDER_RADIUS
+#undef VAZZ_TASK_IDLE
+#undef VAZZ_TASK_RESCUE
+#undef VAZZ_RESCUE_DISTANCE
+#undef VAZZ_RESCUE_TIMEOUT

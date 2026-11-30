@@ -11,6 +11,8 @@
 	armour_penetration = 50
 	sharp = TRUE
 	attack_verb = list("полоснул", "уколол", "рубанул")
+	var/faction_bonus_force = 75 // I didn’t like that Spellblade was useless junk against fauna, so this is, in a way, a buff for it.
+	var/nemesis_factions = list("mining", "boss")
 	///enchantment holder, gives it unique on hit effects.
 	var/datum/enchantment/enchant = null
 	///the cooldown and power of enchantments are multiplied by this var when its applied
@@ -19,6 +21,18 @@
 /obj/item/melee/spellblade/other/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES)
+
+/obj/item/melee/spellblade/other/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+	var/nemesis_faction = FALSE
+	if(LAZYLEN(nemesis_factions))
+		for(var/faction in target.faction)
+			if(faction in nemesis_factions)
+				nemesis_faction = TRUE
+				force += faction_bonus_force
+				break
+	. = ..()
+	if(nemesis_faction)
+		force -= faction_bonus_force
 
 /obj/item/melee/spellblade/other/Destroy()
 	QDEL_NULL(enchant)

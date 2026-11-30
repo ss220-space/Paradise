@@ -32,4 +32,4 @@
 
 /obj/structure/closet/crate/necropolis/vazz/crusher/Initialize(mapload)
 	. = ..()
-	new /obj/item/crusher_trophy/vazz_shard(src)
+	new /obj/item/crusher_trophy/unstable_redspace_crystal(src)
