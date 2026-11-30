@@ -1,6 +1,8 @@
-/// Docks a two-turf shuttle from space into space inside the test room and checks what the dock leaves behind:
+/// Docks a two-turf shuttle from space onto `destination_type` inside the test room and checks what the dock leaves behind:
 /// the starlight of every space turf around both places, a lighting object on every shuttle turf and no ripples.
 /datum/unit_test/room_test/shuttle_dock_light
+	/// The turf type the shuttle lands on
+	var/destination_type = /turf/space
 	/// The part of the room turned into space for the test
 	var/list/pocket_turfs
 	/// The type of every pocket turf before the test, in the order of pocket_turfs
@@ -18,7 +20,14 @@
 	var/list/shuttle_turfs = list(locate(bottom_left.x + 1, bottom_left.y + 1, bottom_left.z), locate(bottom_left.x + 1, bottom_left.y + 2, bottom_left.z))
 	var/list/destination_turfs = list(locate(bottom_left.x + 4, bottom_left.y + 1, bottom_left.z), locate(bottom_left.x + 4, bottom_left.y + 2, bottom_left.z))
 	for(var/turf/pocket_turf as anything in pocket_turfs)
-		pocket_turf.ChangeTurf((pocket_turf in shuttle_turfs) ? /turf/simulated/floor/shuttle : /turf/space)
+		if(pocket_turf in shuttle_turfs)
+			pocket_turf.ChangeTurf(/turf/simulated/floor/shuttle)
+		else
+			pocket_turf.ChangeTurf((pocket_turf in destination_turfs) ? destination_type : /turf/space)
+	// The lighting object of each landing turf before the dock
+	var/list/lighting_before = list()
+	for(var/turf/landing_turf as anything in destination_turfs)
+		lighting_before += landing_turf.lighting_object
 
 	var/obj/docking_port/stationary/unit_test/space/old_dock = new(shuttle_turfs[1])
 	var/obj/docking_port/stationary/unit_test/space/new_dock = new(destination_turfs[1])
@@ -46,6 +55,9 @@
 			problems += "the shuttle turf [destination_turf.x],[destination_turf.y] has no lighting object"
 		else if(lighting.affected_turf != destination_turf || !(lighting in destination_turf.vis_contents) || QDELETED(lighting))
 			problems += "the lighting object of the shuttle turf [destination_turf.x],[destination_turf.y] is not bound to it"
+		var/atom/movable/lighting_object/lighting_kept = lighting_before[destination_turfs.Find(destination_turf)]
+		if(!ispath(destination_type, /turf/space) && (!lighting_kept || lighting != lighting_kept))
+			problems += "the shuttle turf [destination_turf.x],[destination_turf.y] did not keep the lighting object it had before the dock"
 	for(var/turf/vacated_turf as anything in shuttle_turfs)
 		if(!isspaceturf(vacated_turf))
 			problems += "the vacated turf [vacated_turf.x],[vacated_turf.y] is [vacated_turf.type], not space"
@@ -97,6 +109,10 @@
 	pocket_turfs = null
 	original_types = null
 	return ..()
+
+/// The same dock onto plating: the destination turfs keep their own lighting objects.
+/datum/unit_test/room_test/shuttle_dock_light/onto_floor
+	destination_type = /turf/simulated/floor/plating
 
 /// Leaves space in the test room behind the shuttle.
 /obj/docking_port/stationary/unit_test/space
