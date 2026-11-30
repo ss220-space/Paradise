@@ -1,4 +1,5 @@
 /// A mob strong enough to crush must not push or crush an object that is already deleted.
+/// Crushing the deleted chair runtimes in take_damage, which fails the run even if the assertion below holds.
 /datum/unit_test/room_test/push_deleted_movable
 
 /datum/unit_test/room_test/push_deleted_movable/Run()

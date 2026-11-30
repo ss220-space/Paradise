@@ -94,7 +94,7 @@
 		/obj/item/clothing/head/helmet/space/changeling,
 	), only_root_path = TRUE)
 
-// Suit hoods and hardsuit helmets stack-trace when built without their suit; apply_outfit still picks them next to one
+// Suit hoods and hardsuit helmets stack-trace when built without their suit
 /datum/action/item_action/chameleon/change/hat/random_look_names()
 	. = list()
 	for(var/look_name in chameleon_list[chameleon_name])
