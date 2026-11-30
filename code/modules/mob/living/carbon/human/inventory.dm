@@ -827,13 +827,13 @@
 	// Notify user of missing valid breathing apparatus.
 	if(wear_mask)
 		// Invalid mask
-		to_chat(src, span_warning("[wear_mask] can't use [tank]!"))
+		to_chat(src, span_warning("[DECLENT_RU_CAP(wear_mask, NOMINATIVE)] не совместима с [tank.declent_ru(INSTRUMENTAL)]!"))
 	else if(head)
 		// Invalid headgear
-		to_chat(src, span_warning("[head] isn't airtight! You need a mask!"))
+		to_chat(src, span_warning("[DECLENT_RU_CAP(head, NOMINATIVE)] не герметична! Вам нужна маска!"))
 	else
 		// Not wearing any breathing apparatus.
-		to_chat(src, span_warning("You need a mask!"))
+		to_chat(src, span_warning("Вам нужна маска!"))
 
 /// Returns TRUE if the tank successfully toggles open/closed. Opens the tank only if a breathing apparatus is found.
 /mob/living/carbon/human/toggle_externals(obj/item/tank)

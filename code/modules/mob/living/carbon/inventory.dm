@@ -565,9 +565,9 @@
 	if(!target_tank)
 		return
 	if(internal || (is_external && external))
-		to_chat(src, span_notice("You switch your internals to [target_tank]."))
+		to_chat(src, span_notice("Вы переключаете подачу воздуха на [target_tank.declent_ru(ACCUSATIVE)]."))
 	else
-		to_chat(src, span_notice("You open [target_tank] valve."))
+		to_chat(src, span_notice("Вы открываете вентиль [target_tank.declent_ru(GENITIVE)]."))
 	return open_internals(target_tank, is_external)
 
 /**
@@ -581,14 +581,15 @@
 /mob/living/carbon/proc/toggle_close_internals(is_external = FALSE)
 	if(!internal && !external)
 		return
-	to_chat(src, span_notice("You close [is_external ? external : internal] valve."))
+	to_chat(src, span_notice("Вы закрываете вентиль [is_external ? external.declent_ru(GENITIVE) : internal.declent_ru(GENITIVE)]."))
 	return close_internals(is_external)
 
 /// Prepares emergency disconnect from open air tanks and notifies in chat. Usually called after mob suddenly unequips breathing apparatus.
 /mob/living/carbon/proc/cutoff_internals()
 	if(!external && !internal)
 		return
-	to_chat(src, span_notice("Your internals disconnect from [external || internal] and the valve closes."))
+	var/obj/item/tank/current_tank = external || internal
+	to_chat(src, span_notice("Подача воздуха отключается от [current_tank.declent_ru(GENITIVE)], и вентиль закрывается."))
 	close_all_airtanks()
 
 /**

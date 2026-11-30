@@ -2212,7 +2212,7 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
  * * min_temp (optional) The minimum body temperature after adjustment
  * * max_temp (optional) The maximum body temperature after adjustment
  */
-/mob/living/carbon/human/proc/adjust_coretemperature(amount, min_temp=0, max_temp=INFINITY)
+/mob/living/carbon/human/proc/adjust_coretemperature(amount, min_temp = 0, max_temp = INFINITY)
 	set_coretemperature(clamp(coretemperature + amount, min_temp, max_temp))
 
 /mob/living/carbon/human/proc/set_coretemperature(value)
@@ -2252,8 +2252,8 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 
 	if(vomit_flags & MOB_VOMIT_MESSAGE)
 		visible_message(
-			span_warning("[src] dry heaves!"),
-			span_userdanger("You try to throw up, but there's nothing in your stomach!"),
+			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] содрога[PLUR_ET_YUT(src)]ся в рвотных позывах!"),
+			span_userdanger("Вы пытаетесь вырвать, но в вашем желудке пусто!"),
 		)
 	if(vomit_flags & MOB_VOMIT_STUN)
 		Stun(stun_base_time * 2)

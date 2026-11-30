@@ -283,7 +283,7 @@
 		breather.throw_alert(ALERT_TOO_MUCH_OXYGEN, /atom/movable/screen/alert/too_much_oxy)
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(o2_pp * 0.5, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(o2_pp))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 
 /// Handles NOT having too much o2. only relevant if safe_oxygen_max has a value
 /obj/item/organ/internal/lungs/proc/safe_oxygen(mob/living/carbon/breather, datum/gas_mixture/breath, old_o2_pp)
@@ -388,7 +388,7 @@
 	breather.apply_damage(clamp(ratio, plas_breath_dam_min, plas_breath_dam_max), plas_damage_type, spread_damage = TRUE)
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(plasma_pp * 0.5, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(plasma_pp))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 
 /// Resets plasma side effects
 /obj/item/organ/internal/lungs/proc/safe_plasma(mob/living/carbon/breather, datum/gas_mixture/breath, old_plasma_pp)
@@ -411,13 +411,13 @@
 		breather.emote("gasp")
 		breather.adjustFireLoss(15)
 		if(prob(freon_pp / 2))
-			to_chat(breather, span_alert("Your throat closes up!"))
+			to_chat(breather, span_alert("Ваше горло сжимается!"))
 			breather.AdjustSilence(6 SECONDS, bound_upper = 6 SECONDS)
 	else
 		breather.adjustFireLoss(freon_pp / 4)
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(freon_pp * 0.5, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(freon_pp))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 
 
 /// Breathing in halon, convert it to a reagent
@@ -435,7 +435,7 @@
 	// Euphoria side-effect.
 	if(healium_pp > gas_stimulation_min)
 		if(prob(15))
-			to_chat(breather, span_alert("Your head starts spinning and your lungs burn!"))
+			to_chat(breather, span_alert("У вас кружится голова, а лёгкие горят!"))
 			healium_euphoria = EUPHORIA_ACTIVE
 			breather.emote("gasp")
 	else
@@ -496,22 +496,22 @@
 			// At lower pp, give out a little warning
 			//breather.clear_mood_event("smell")
 			if(prob(5))
-				to_chat(breather, span_notice("There is an unpleasant smell in the air."))
+				to_chat(breather, span_notice("В воздухе неприятно пахнет."))
 		if(5 to 15)
 			//At somewhat higher pp, warning becomes more obvious
 			if(prob(15))
-				to_chat(breather, span_warning("You smell something horribly decayed inside this room."))
+				to_chat(breather, span_warning("Вы чувствуете ужасный запах гнили в этой комнате."))
 				//breather.add_mood_event("smell", /datum/mood_event/disgust/bad_smell)
 		if(15 to 30)
 			//Small chance to vomit. By now, people have internals on anyway
 			if(prob(5))
-				to_chat(breather, span_warning("The stench of rotting carcasses is unbearable!"))
+				to_chat(breather, span_warning("Вонь разлагающихся трупов невыносима!"))
 				//breather.add_mood_event("smell", /datum/mood_event/disgust/nauseating_stench)
 				breather.vomit(VOMIT_CATEGORY_DEFAULT)
 		if(30 to INFINITY)
 			//Higher chance to vomit. Let the horror start
 			if(prob(15))
-				to_chat(breather, span_warning("The stench of rotting carcasses is unbearable!"))
+				to_chat(breather, span_warning("Вонь разлагающихся трупов невыносима!"))
 				//breather.add_mood_event("smell", /datum/mood_event/disgust/nauseating_stench)
 				breather.vomit(VOMIT_CATEGORY_DEFAULT)
 		//else
@@ -578,7 +578,7 @@
 	if((prob(nitrium_pp) && (nitrium_pp > 15)))
 		// Nitrium side-effect.
 		breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(nitrium_pp * 0.1, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 	// Metabolize to reagents.
 	if(nitrium_pp > 5)
 		var/existing = breather.reagents.get_reagent_amount(/datum/reagent/nitrium_low_metabolization)
@@ -603,7 +603,7 @@
 			breather.AddComponent(/datum/component/irradiated)
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(trit_pp * 1, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(trit_pp))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 
 /// Extremelly radioactive gas with severe toxin damage
 /obj/item/organ/internal/lungs/proc/too_much_antinoblium(mob/living/carbon/breather, datum/gas_mixture/breath, antinoblium_pp, old_antinoblium_pp)
@@ -621,7 +621,7 @@
 
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(antinoblium_pp * 1, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(antinoblium_pp))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 
 /// Really toxic stuff, very much trying to kill you
 /obj/item/organ/internal/lungs/proc/too_much_zauker(mob/living/carbon/breather, datum/gas_mixture/breath, zauker_pp, old_zauker_pp)
@@ -633,8 +633,7 @@
 
 	breather.adjust_organ_loss(INTERNAL_ORGAN_LUNGS, clamp(zauker_pp * 2, MIN_TOXIC_GAS_LUNG_DAMAGE, MAX_TOXIC_GAS_LUNG_DAMAGE))
 	if(prob(zauker_pp))
-		to_chat(breather, span_alert("You feel a burning sensation in your chest"))
-
+		to_chat(breather, span_alert("Вы чувствуете жжение в груди."))
 
 /**
  * This proc tests if the lungs can breathe, if they can breathe a given gas mixture, and throws/clears gas alerts.

@@ -63,7 +63,7 @@
 /obj/item/clothing/mask/breath/examine(mob/user)
 	. = ..()
 	if(adjustable)
-		. += span_notice("Alt-click [src] to adjust it.")
+		. += span_notice("Alt-ЛКМ по [declent_ru(DATIVE)], чтобы поднять/опустить.")
 
 /obj/item/clothing/mask/breath/medical
 	name = "medical mask"

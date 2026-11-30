@@ -31,7 +31,7 @@
 	var/target_mode = ANALYZER_MODE_SURROUNDINGS
 	var/atom/scan_target
 	/// Max scan distance
-	var/ranged_scan_distance = 1
+	var/ranged_scan_distance = 5
 
 /obj/item/analyzer/examine(mob/user)
 	. = ..()

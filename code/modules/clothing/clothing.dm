@@ -240,9 +240,9 @@
 
 	var/message
 	if(up)
-		message = src.alt_toggle_message || "You push [src] out of the way."
+		message = src.alt_toggle_message || "Вы поднимаете [declent_ru(ACCUSATIVE)] в сторону."
 	else
-		message = src.toggle_message || "You push [src] back into place."
+		message = src.toggle_message || "Вы опускаете [declent_ru(ACCUSATIVE)] обратно."
 
 	to_chat(user, span_notice("[message]"))
 

@@ -69,30 +69,30 @@
 	. = ..()
 	if(isnull(held_item))
 		if(breath_mask?.loc == src)
-			context[SCREENTIP_CONTEXT_RMB] = "Take mask"
+			context[SCREENTIP_CONTEXT_RMB] = "Взять маску"
 			. |= CONTEXTUAL_SCREENTIP_SET
 		return
 
 	if(breath_mask && breath_mask != held_item)
 		if(held_item.tool_behaviour == TOOL_SCREWDRIVER)
-			context[SCREENTIP_CONTEXT_LMB] = "Detach mask"
+			context[SCREENTIP_CONTEXT_LMB] = "Отсоединить маску"
 			. |= CONTEXTUAL_SCREENTIP_SET
 	else if(istype(held_item, /obj/item/clothing/mask/breath))
-		context[SCREENTIP_CONTEXT_LMB] = "Attach mask"
+		context[SCREENTIP_CONTEXT_LMB] = "Присоединить маску"
 		. |= CONTEXTUAL_SCREENTIP_SET
 
 	if(air_tank)
 		if(held_item.tool_behaviour == TOOL_WRENCH)
-			context[SCREENTIP_CONTEXT_LMB] = "Detach tank"
+			context[SCREENTIP_CONTEXT_LMB] = "Отсоединить баллон"
 			. |= CONTEXTUAL_SCREENTIP_SET
 	else if(istype(held_item, /obj/item/tank))
 		var/obj/item/tank/as_tank = held_item
 		if(as_tank.tank_holder_icon_state)
-			context[SCREENTIP_CONTEXT_LMB] = "Attach tank"
+			context[SCREENTIP_CONTEXT_LMB] = "Присоединить баллон"
 			. |= CONTEXTUAL_SCREENTIP_SET
 
 	if(held_item.tool_behaviour == TOOL_CROWBAR)
-		context[SCREENTIP_CONTEXT_LMB] = "Deconstruct"
+		context[SCREENTIP_CONTEXT_LMB] = "Разобрать"
 		. |= CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/optable/deconstruct(disassembled)
@@ -184,7 +184,7 @@
 /obj/machinery/optable/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/clothing/mask/breath))
 		if(breath_mask && breath_mask != tool)
-			balloon_alert(user, "mask already attached!")
+			balloon_alert(user, "маска уже присоединена!")
 			return ITEM_INTERACT_BLOCKING
 
 		if(!user.transfer_item_to_loc(tool, src))
@@ -194,7 +194,7 @@
 			breath_mask = tool
 			RegisterSignal(breath_mask, COMSIG_MOVABLE_MOVED, PROC_REF(on_mask_moved))
 
-		balloon_alert(user, "mask attached")
+		balloon_alert(user, "маска присоединена")
 		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
 		update_appearance()
 		return ITEM_INTERACT_SUCCESS
@@ -203,19 +203,19 @@
 		return NONE
 
 	if(air_tank)
-		balloon_alert(user, "tank already attached!")
+		balloon_alert(user, "балон уже присоединён!")
 		return ITEM_INTERACT_BLOCKING
 
 	var/obj/item/tank/as_tank = tool
 	if(!as_tank.tank_holder_icon_state)
-		balloon_alert(user, "does not fit!")
+		balloon_alert(user, "не подходит!")
 		return ITEM_INTERACT_BLOCKING
 
 	if(!user.transfer_item_to_loc(tool, src))
 		return ITEM_INTERACT_BLOCKING
 
 	air_tank = as_tank
-	balloon_alert(user, "tank attached")
+	balloon_alert(user, "балон присоединён")
 	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
 	update_appearance()
 	return ITEM_INTERACT_SUCCESS
@@ -229,7 +229,7 @@
 
 	breath_mask.forceMove(drop_location())
 	tool.play_tool_sound(src, 50)
-	balloon_alert(user, "mask detached")
+	balloon_alert(user, "маска отсоединина")
 	UnregisterSignal(breath_mask, list(COMSIG_MOVABLE_MOVED, COMSIG_ITEM_DROPPED))
 	if(breath_mask.IsReachableBy(user))
 		user.put_in_hands(breath_mask)
@@ -240,12 +240,12 @@
 /obj/machinery/optable/wrench_act(mob/living/user, obj/item/tool)
 	if(!air_tank)
 		return NONE
-	balloon_alert(user, "detaching the tank...")
+	balloon_alert(user, "отсоединяем балон...")
 	if(!tool.use_tool(src, user, 3 SECONDS))
 		return ITEM_INTERACT_BLOCKING
 	air_tank.forceMove(drop_location())
 	tool.play_tool_sound(src, 50)
-	balloon_alert(user, "tank detached")
+	balloon_alert(user, "балон отсоедининён")
 	if(air_tank.IsReachableBy(user))
 		user.put_in_hands(air_tank)
 
@@ -267,31 +267,31 @@
 /obj/machinery/optable/examine(mob/user)
 	. = ..()
 	if(air_tank)
-		. += span_notice("It has \a [air_tank] secured to it with a couple of [EXAMINE_HINT("bolts")].")
+		. += span_notice("К нему [EXAMINE_HINT("болтами")] присоединён [air_tank.declent_ru(NOMINATIVE)].")
 		if(patient)
-			. += span_notice("You can connect [patient]'s internals to \the [air_tank] by dragging \the [src] onto them.")
+			. += span_notice("Вы можете включить подачу газа [patient.declent_ru(GENITIVE)] к [air_tank.declent_ru(DATIVE)], перетащив [declent_ru(ACCUSATIVE)] на него.")
 	else
-		. += span_notice("It has an attachment slot for an air tank underneath.")
+		. += span_notice("Снизу у него есть крепление для газового баллона.")
 	if(breath_mask)
-		. += span_notice("It has \a [breath_mask] attached to its side, the tube secured with a single [EXAMINE_HINT("screw")].")
+		. += span_notice("Сбоку к нему присоединена [breath_mask.declent_ru(NOMINATIVE)], трубка закреплена одним [EXAMINE_HINT("винтом")].")
 		if(breath_mask.loc == src)
-			. += span_notice("You can detach the mask by right-clicking \the [src] with an empty hand.")
+			. += span_notice("Вы можете снять маску, щёлкнув правой кнопкой мыши пустой рукой по [declent_ru(DATIVE)].")
 	else
-		. += span_notice("There's a port for a breathing mask tube on its side.")
+		. += span_notice("Сбоку у него есть разъём для трубки дыхательной маски.")
 
 /obj/machinery/optable/proc/detach_mask(mob/living/user)
 	if(!istype(user) || !IsReachableBy(user))
 		return FALSE
 
 	if(!breath_mask)
-		balloon_alert(user, "no mask attached!")
+		balloon_alert(user, "маска не присоединена!")
 		return TRUE
 
 	if(!user.put_in_hands(breath_mask))
-		balloon_alert(user, "hands busy!")
+		balloon_alert(user, "руки заняты!")
 		return TRUE
 
-	to_chat(user, span_notice("You pull out \the [breath_mask] from \the [src]."))
+	to_chat(user, span_notice("Вы вытаскиваете [breath_mask.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 	update_appearance()
 	return TRUE
 
@@ -317,9 +317,9 @@
 
 	if(isliving(loc))
 		var/mob/living/user = loc
-		to_chat(user, span_warning("[breath_mask]'s tube overextends and it comes out of your hands!"))
+		to_chat(user, span_warning("Трубка [breath_mask.declent_ru(GENITIVE)] натягивается слишком сильно, и [breath_mask.declent_ru(NOMINATIVE)] выскальзывает у вас из рук!"))
 	else
-		visible_message(span_notice("[breath_mask] snaps back into \the [src]."))
+		visible_message(span_notice("[DECLENT_RU_CAP(breath_mask, NOMINATIVE)] со щелчком возвращается в [declent_ru(ACCUSATIVE)]."))
 	snap_mask_back()
 
 /obj/machinery/optable/proc/snap_mask_back()
@@ -346,21 +346,21 @@
 		return
 
 	if(!iscarbon(patient))
-		balloon_alert(user, "no internals connector!")
+		balloon_alert(user, "нет разъёма для подачи газа!")
 		return
 
 	if(!air_tank)
-		balloon_alert(user, "no tank attached!")
+		balloon_alert(user, "баллон не присоединён!")
 		return
 
 	var/mob/living/carbon/carbon_patient = patient
-	var/internals = carbon_patient.can_breathe_internals()
+	var/atom/internals = carbon_patient.can_breathe_internals()
 	if(!internals)
-		balloon_alert(user, "no internals connector!")
+		balloon_alert(user, "нет разъёма для подачи газа!")
 		return
 
-	user.visible_message(span_notice("[user] begins connecting [src]'s [air_tank] to [patient]'s [internals]."), span_notice("You begin connecting [src]'s [air_tank] to [patient]'s [internals]..."), ignored_mobs = patient)
-	to_chat(patient, span_userdanger("[user] begins connecting [src]'s [air_tank] to your [internals]!"))
+	user.visible_message(span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] подключать [air_tank.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)] к [internals.declent_ru(DATIVE)] [patient.declent_ru(GENITIVE)]."), span_notice("Вы начинаете подключать [air_tank.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)] к [internals.declent_ru(DATIVE)] [patient.declent_ru(GENITIVE)]..."), ignored_mobs = patient)
+	to_chat(patient, span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] подключать [air_tank.declent_ru(ACCUSATIVE)] из [src.declent_ru(GENITIVE)] к вашему [internals.declent_ru(DATIVE)]!"))
 
 	if(!do_after(user, 4 SECONDS, patient))
 		return
@@ -369,8 +369,8 @@
 		return
 
 	carbon_patient.open_internals(air_tank, is_external = TRUE)
-	to_chat(user, span_notice("You connect [src]'s [air_tank] to [patient]'s [internals]."))
-	to_chat(patient, span_userdanger("[user] connects [src]'s [air_tank] to your [internals]!"))
+	to_chat(user, span_notice("Вы подключаете [air_tank.declent_ru(ACCUSATIVE)] из [src.declent_ru(GENITIVE)] к [internals.declent_ru(DATIVE)] [patient.declent_ru(GENITIVE)]."))
+	to_chat(patient, span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] подключа[PLUR_ET_YUT(user)] [air_tank.declent_ru(ACCUSATIVE)] из [src.declent_ru(GENITIVE)] к вашему [internals.declent_ru(DATIVE)]!"))
 
 /obj/machinery/optable/process()
 	if(patient && LAZYLEN(injected_reagents))

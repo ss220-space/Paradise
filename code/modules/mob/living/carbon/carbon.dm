@@ -123,10 +123,6 @@
 
 	if(is_mouth_covered()) //make this add a blood/vomit overlay later it'll be hilarious
 		if(message)
-			visible_message(
-				span_danger("[src] throws up all over [p_them()]self!"),
-				span_userdanger("You throw up all over yourself!"),
-			)
 			visible_message(span_danger("[name] блю[PLUR_YOT_YUT(src)] на себя!"), \
 					span_userdanger("Вы блюёте на себя!"))
 			//add_mood_event("vomit", /datum/mood_event/vomitself)

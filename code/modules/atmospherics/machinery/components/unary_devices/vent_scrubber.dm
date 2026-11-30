@@ -27,8 +27,8 @@
 	var/volume_rate = 200
 	var/widenet = FALSE //is this scrubber acting on the 3x3 area around it.
 
-	connect_types = list(1,3) //connects to regular and scrubber pipes
-	var/static/alist/gas_power_costs = alist(
+	connect_types = list(1, 3) //connects to regular and scrubber pipes
+	var/static/list/gas_power_costs = list(
 		/datum/gas/oxygen = SCRUBBER_IDLE_POWER_USAGE,
 		/datum/gas/nitrogen = SCRUBBER_IDLE_POWER_USAGE,
 		/datum/gas/carbon_dioxide = SCRUBBER_IDLE_POWER_USAGE,
@@ -102,6 +102,7 @@
 	var/amount = idle_power_usage
 
 	if(scrubbing)
+		amount += values_dot(gas_power_costs, filter_types)
 		for(var/scrub, usage in gas_power_costs)
 			amount += usage
 	else
@@ -197,6 +198,10 @@
 			filter_types -= scrub
 		else
 			filter_types[scrub] = TRUE
+
+	if("scrub_list" in params)
+		var/scrub = params["scrub_list"]
+		filter_types = scrub
 
 	update_appearance(UPDATE_ICON)
 

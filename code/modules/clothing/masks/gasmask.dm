@@ -74,38 +74,40 @@
 
 /obj/item/clothing/mask/gas/adjust_visor(mob/living/user)
 	if(!isnull(cig))
-		balloon_alert(user, "cig in the way!")
+		balloon_alert(user, "сигарета мешает!")
 		return FALSE
 	return ..()
 
 /obj/item/clothing/mask/gas/examine(mob/user)
 	. = ..()
 	if(cig)
-		. += span_notice("There is a [cig.name] jammed into the filter slot.")
+		. += span_notice("В слоте для фильтров застря[GEND_LA_LO_LI(cig)] [cig.declent_ru(NOMINATIVE)].")
 	if(max_filters > 0 && !cig)
-		. += span_notice("[src] has [max_filters] slot\s for filters.")
+		. += span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] имеет [max_filters] слот[DECL_0_A_OV(max_filters)] для фильтров.")
+	var/filters_count = LAZYLEN(gas_filters)
 	if(LAZYLEN(gas_filters) > 0)
-		. += span_notice("Currently there [LAZYLEN(gas_filters) == 1 ? "is" : "are"] [LAZYLEN(gas_filters)] filter\s with [get_filter_durability()]% durability.")
-		. += span_notice("The filters can be removed by right-clicking with an empty hand on [src].")
+		. += span_notice("Сейчас установлено [filters_count] фильтр[DECL_0_A_OV(filters_count)] с прочностью [get_filter_durability()]%.")
+		. += span_notice("Фильтры можно извлечь, щёлкнув правой кнопкой мыши пустой рукой по [declent_ru(DATIVE)].")
 
 /obj/item/clothing/mask/gas/Exited(atom/movable/gone)
 	. = ..()
-	if(gone == cig)
-		cig = null
-		if(ismob(loc))
-			var/mob/wearer = loc
-			wearer.update_worn_mask()
+	if(gone != cig)
+		return
+	cig = null
+	if(ismob(loc))
+		var/mob/wearer = loc
+		wearer.update_worn_mask()
 
 /obj/item/clothing/mask/gas/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	var/valid_wearer = ismob(loc)
 	var/mob/wearer = loc
 	if(istype(tool, /obj/item/clothing/mask/cigarette))
 		if(max_filters <= 0 || cig)
-			balloon_alert(user, "can't hold that!")
+			balloon_alert(user, "нельзя вставить!")
 			return ..()
 
 		if(has_filter)
-			balloon_alert(user, "filters in the mask!")
+			balloon_alert(user, "уже есть фильтр!")
 			return ..()
 
 		cig = tool

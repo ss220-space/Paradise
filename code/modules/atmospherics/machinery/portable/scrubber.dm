@@ -97,7 +97,8 @@
 	if(!total_moles_to_remove)//no gases to remove
 		return FALSE
 
-	for(var/gas_id, value in cached_moles & scrubbing)
+	for(var/gas_id in cached_moles & scrubbing)
+		var/value = cached_moles[gas_id]
 		var/transferred_moles = max(QUANTIZE(value * removal_ratio * (value / total_moles_to_remove)), min(MOLAR_ACCURACY*1000, value))
 
 		filtered_out.moles[gas_id] += transferred_moles

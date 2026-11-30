@@ -567,7 +567,7 @@
 
 /obj/item/clothing/mask/bandana/adjust_visor(mob/living/user)
 	if(slot_flags & ITEM_SLOT_NECK)
-		to_chat(user, span_warning("You must undo [src] in order to push it into a hat!"))
+		to_chat(user, span_warning("Вам нужно расстегнуть [declent_ru(ACCUSATIVE)], чтобы надеть это на голову!"))
 		return FALSE
 	return ..()
 

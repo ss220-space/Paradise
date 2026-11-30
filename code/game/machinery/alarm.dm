@@ -352,10 +352,13 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
 	switch(mode)
 		if(AALARM_MODE_FILTERING)
+			var/list/scurb_list = list(/datum/gas/carbon_dioxide)
+			if(preset == AALARM_PRESET_VOX)
+				scurb_list += /datum/gas/oxygen
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
 					"power" = TRUE,
-					//"scrub" = SCRUB_CO2|((preset == AALARM_PRESET_VOX)? SCRUB_O2 : NONE),
+					"scrub_list" = scurb_list.Copy(),
 					"scrubbing" = TRUE,
 					"widenet" = FALSE,
 				))
@@ -368,10 +371,11 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 				))
 
 		if(AALARM_MODE_CONTAMINATED)
+			var/list/scurb_all = typecacheof(/datum/gas, TRUE)
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
 					"power" = TRUE,
-					//"scrub" = SCRUB_ALL_GASES,
+					"scrub_list" = scurb_all.Copy(),
 					"scrubbing" = TRUE,
 					"widenet" = TRUE,
 				))
@@ -402,7 +406,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
 					"power" = TRUE,
-					//"scrub" = SCRUB_CO2,
+					"scrub_list" = list(/datum/gas/carbon_dioxide),
 					"scrubbing" = TRUE,
 					"widenet" = FALSE,
 				))

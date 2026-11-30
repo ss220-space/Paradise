@@ -13,7 +13,7 @@
 
 /obj/item/gas_filter
 	name = "atmospheric gas filter"
-	desc = "A piece of filtering cloth to be used with atmospheric gas masks and emergency gas masks."
+	desc = "Кусок фильтрующей ткани, используемый вместе с атмосферными и аварийными газовыми масками."
 	icon = 'icons/obj/clothing/masks.dmi'
 	icon_state = "gas_atmos_filter"
 	w_class = WEIGHT_CLASS_TINY
@@ -52,6 +52,16 @@
 		/datum/gas/zauker,
 	)
 
+/obj/item/gas_filter/get_ru_names()
+	return alist(
+		NOMINATIVE = "атмосферный газовый фильтр",
+		GENITIVE = "атмосферного газового фильтра",
+		DATIVE = "атмосферному газовому фильтру",
+		ACCUSATIVE = "атмосферный газовый фильтр",
+		INSTRUMENTAL = "атмосферным газовым фильтром",
+		PREPOSITIONAL = "атмосферном газовом фильтре",
+	)
+
 /obj/item/gas_filter/Initialize(mapload)
 	if(high_filtering_gases)
 		high_filtering_gases = string_list(high_filtering_gases)
@@ -65,7 +75,7 @@
 
 /obj/item/gas_filter/examine(mob/user)
 	. = ..()
-	. += span_notice("[src] is at <b>[filter_status]%</b> durability.")
+	. += span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] имеет <b>[filter_status]%</b> прочности.")
 
 /**
  * called by the gas mask where the filter is installed, lower the filter_status depending on the breath gas composition and by the strength of the filter
@@ -110,12 +120,22 @@
 
 /obj/item/gas_filter/damaged
 	name = "damaged gas filter"
-	desc = "A piece of filtering cloth to be used with atmospheric gas masks and emergency gas masks, it seems damaged."
+	desc = "Кусок фильтрующей ткани, используемый вместе с атмосферными и аварийными газовыми масками. Выглядит повреждённым."
 	filter_status = 50 //override on initialize
 
 /obj/item/gas_filter/damaged/Initialize(mapload)
 	. = ..()
 	filter_status = rand(35, 65)
+
+/obj/item/gas_filter/damaged/get_ru_names()
+	return alist(
+		NOMINATIVE = "повреждённый газовый фильтр",
+		GENITIVE = "повреждённого газового фильтра",
+		DATIVE = "повреждённому газовому фильтру",
+		ACCUSATIVE = "повреждённый газовый фильтр",
+		INSTRUMENTAL = "повреждённым газовым фильтром",
+		PREPOSITIONAL = "повреждённом газовом фильтре",
+	)
 
 /obj/item/gas_filter/plasmaman
 	name = "plasmaman atmospheric gas filter"
@@ -125,6 +145,16 @@
 		/datum/gas/nitrous_oxide,
 	)
 
+/obj/item/gas_filter/plasmaman/get_ru_names()
+	return alist(
+		NOMINATIVE = "атмосферный газовый фильтр(плазмочеловек)",
+		GENITIVE = "атмосферного газового фильтра(плазмочеловек)",
+		DATIVE = "атмосферному газовому фильтру(плазмочеловек)",
+		ACCUSATIVE = "атмосферный газовый фильтр(плазмочеловек)",
+		INSTRUMENTAL = "атмосферным газовым фильтром(плазмочеловек)",
+		PREPOSITIONAL = "атмосферном газовом фильтре(плазмочеловек)",
+	)
+
 /obj/item/gas_filter/vox
 	name = "vox atmospheric gas filter"
 	high_filtering_gases = list(
@@ -132,6 +162,16 @@
 		/datum/gas/carbon_dioxide,
 		/datum/gas/nitrous_oxide,
 		/datum/gas/plasma,
+	)
+
+/obj/item/gas_filter/vox/get_ru_names()
+	return alist(
+		NOMINATIVE = "атмосферный газовый фильтр(вокс)",
+		GENITIVE = "атмосферного газового фильтра(вокс",
+		DATIVE = "атмосферному газовому фильтру(вокс",
+		ACCUSATIVE = "атмосферный газовый фильтр(вокс",
+		INSTRUMENTAL = "атмосферным газовым фильтром(вокс)",
+		PREPOSITIONAL = "атмосферном газовом фильтре(вокс)",
 	)
 
 #undef HIGH_FILTERING_MOLES

@@ -331,22 +331,22 @@
 				// At lower pp, give out a little warning
 				//clear_mood_event("smell")
 				if(prob(5))
-					to_chat(src, span_notice("There is an unpleasant smell in the air."))
+					to_chat(src, span_notice("В воздухе неприятно пахнет."))
 			if(5 to 20)
 				//At somewhat higher pp, warning becomes more obvious
 				if(prob(15))
-					to_chat(src, span_warning("You smell something horribly decayed inside this room."))
+					to_chat(src, span_warning("Вы чувствуете ужасный запах гнили в этой комнате."))
 					//add_mood_event("smell", /datum/mood_event/disgust/bad_smell)
 			if(15 to 30)
 				//Small chance to vomit. By now, people have internals on anyway
 				if(prob(5))
-					to_chat(src, span_warning("The stench of rotting carcasses is unbearable!"))
+					to_chat(src, span_warning("Вонь разлагающихся трупов невыносима!"))
 					//add_mood_event("smell", /datum/mood_event/disgust/nauseating_stench)
 					vomit(VOMIT_CATEGORY_DEFAULT)
 			if(30 to INFINITY)
 				//Higher chance to vomit. Let the horror start
 				if(prob(25))
-					to_chat(src, span_warning("The stench of rotting carcasses is unbearable!"))
+					to_chat(src, span_warning("Вонь разлагающихся трупов невыносима!"))
 					//add_mood_event("smell", /datum/mood_event/disgust/nauseating_stench)
 					vomit(VOMIT_CATEGORY_DEFAULT)
 			//else
@@ -444,10 +444,10 @@
 		natural_bodytemperature_stabilization(environment, seconds_per_tick)
 
 	else if(!on_fire && areatemp < bodytemperature) // lowers your dead body temperature to room temperature over time
-		adjust_bodytemperature((areatemp - bodytemperature), use_insulation=FALSE, use_steps=TRUE)
+		adjust_bodytemperature((areatemp - bodytemperature), use_insulation = FALSE, use_steps = TRUE)
 
 	if(!on_fire || areatemp > bodytemperature) // If we are not on fire or the area is hotter
-		adjust_bodytemperature((areatemp - bodytemperature), use_insulation=TRUE, use_steps=TRUE)
+		adjust_bodytemperature((areatemp - bodytemperature), use_insulation = TRUE, use_steps = TRUE)
 
 /**
  * Adjust the body temperature of a mob
