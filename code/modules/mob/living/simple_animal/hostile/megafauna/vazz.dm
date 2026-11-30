@@ -1114,7 +1114,7 @@ Difficulty: Insane
 	var/mob/living/carbon/human/H = L
 	if(!H.dna)
 		return FALSE
-	return istype(H.dna.species, /datum/species/kidan)
+	return istype(iskidan(H.dna.species))
 
 /// A neutral Kidan: one who has not attacked Vazz first and has not activated hard mode. The rule is the same in both modes.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_neutral(mob/living/L)
@@ -1136,7 +1136,7 @@ Difficulty: Insane
 	var/mob/living/carbon/human/H = L
 	if(!H.dna)
 		return FALSE
-	return istype(H.dna.species, /datum/species/unathi/ashwalker) || istype(H.dna.species, /datum/species/unathi/ashwalker/shaman)
+	return istype(isashwalker(H.dna.species)) || istype(isashwalkershaman(H.dna.species))
 
 /// Whether Vazz is on the station.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_on_station()
@@ -2705,7 +2705,7 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_rescue_body_type(mob/living/L)
 	if(ishuman(L))
 		return !vazz_is_ashwalker(L)
-	return istype(L, /mob/living/silicon/robot)
+	return istype(isrobot(L))
 
 /**
  * Checks whether a body can be rescued.
