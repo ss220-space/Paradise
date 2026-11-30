@@ -1,0 +1,72 @@
+{
+	"files": [
+		{
+			"path": "AGENTS.md",
+			"description": "Repo-wide rules for ss1984: build and CI checks, PR and changelog rules, DM rules, hard deletes, security, production quirks, what to review."
+		},
+		{
+			"path": "code/tests/AGENTS.md",
+			"description": "Unit test layout, allocate(), no client in tests, refcount() pattern, how CI runs tests.",
+			"scope": [
+				"code/tests/**"
+			]
+		},
+		{
+			"path": "tgui/AGENTS.md",
+			"description": "TGUI toolchain (Bun, Rspack, Biome, tgui-core) and UI rules, including ui_act validation.",
+			"scope": [
+				"tgui/**"
+			]
+		},
+		{
+			"path": "rust/AGENTS.md",
+			"description": "rustlibs crate: targets, tracked binaries built by !build_rust, FFI panic and input rules.",
+			"scope": [
+				"rust/**"
+			]
+		},
+		{
+			"path": "SQL/AGENTS.md",
+			"description": "Schema change checklist (four places plus a migration) and query rules.",
+			"scope": [
+				"SQL/**"
+			]
+		},
+		{
+			"path": ".github/guides/HARDDELETES.md",
+			"description": "How hard deletes happen and how to find and fix them.",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/AUTODOC.md",
+			"description": "Doc comment format for DM (dmdoc).",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/LOCALIZATION.md",
+			"description": "Russian localization rules: typography, text style, genderize/pluralize macros, ru_names.",
+			"scope": [
+				"**/*.dm",
+				"strings/**"
+			]
+		},
+		{
+			"path": ".github/guides/MC_tab.md",
+			"description": "What the MC tab in the status panel shows.",
+			"scope": [
+				"code/controllers/**"
+			]
+		},
+		{
+			"path": ".github/guides/TICK_ORDER.md",
+			"description": "Order of work inside a BYOND tick and how subsystems fit into it.",
+			"scope": [
+				"code/controllers/**"
+			]
+		}
+	]
+}

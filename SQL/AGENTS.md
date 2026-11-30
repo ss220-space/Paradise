@@ -1,0 +1,22 @@
+# SQL
+
+Applies to `SQL/`. The query rules below also hold for DM code anywhere; the root guide repeats the essential ones. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.md); the query rules in [`.github/CONTRIBUTING.md`](../.github/CONTRIBUTING.md#sql) (Russian) still hold.
+
+## Schema changes
+
+The database is MariaDB/MySQL. A schema change touches all of these in one PR:
+
+1. `SQL/updates/<N>-<N+1>.sql`: the migration from the current version `N`. New migrations are `.sql` only; `tools/ci/generate_sql_scripts.py` treats `.py` files as a fixed historical exception.
+2. [`paradise_schema.sql`](paradise_schema.sql): the full schema, so a fresh install matches a migrated one.
+3. `SQL_VERSION` in [`code/__DEFINES/configuration.dm`](../code/__DEFINES/configuration.dm).
+4. `DB_VERSION` in [`config/example/dbconfig.txt`](../config/example/dbconfig.txt) and in [`tools/ci/dbconfig.txt`](../tools/ci/dbconfig.txt). The `sql_version` unit test fails when these differ from `SQL_VERSION`.
+
+CI applies every migration from the start and then the full schema (`.github/workflows/run_unit_tests.yml`).
+
+## Queries in DM
+
+- Values go only as `:name` arguments: `SSdbcore.NewQuery("... WHERE ckey = :ckey", list("ckey" = ckey))`. Table names come from `format_table_name()`. Never interpolate a value into the query text.
+- Name the columns in every `INSERT`.
+- Check the result with `if(!query.warn_execute())`, and `qdel()` the query when done, on every return path.
+- Queries don't name the database, except through the config values the code already uses.
+- A query in a loop or a per-tick proc blocks the server; batch it or move it off the hot path.
