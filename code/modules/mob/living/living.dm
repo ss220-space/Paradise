@@ -314,7 +314,7 @@
 
 /// Called when we want to push an atom/movable
 /mob/living/proc/PushAM(atom/movable/AM, force = move_force)
-	if(now_pushing)
+	if(now_pushing || QDELETED(AM))
 		return
 	if(moving_diagonally) // no pushing during diagonal moves
 		return
@@ -337,6 +337,9 @@
 	if((AM.move_resist * MOVE_FORCE_CRUSH_RATIO) <= force)
 		if(move_crush(AM, move_force, dir_to_target))
 			push_anchored = TRUE
+		if(QDELETED(AM))
+			now_pushing = null
+			return
 
 	// trigger move_crush and/or force_push regardless of if we can push it normally
 	if((AM.move_resist * MOVE_FORCE_FORCEPUSH_RATIO) <= force)

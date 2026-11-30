@@ -34,6 +34,7 @@
 #include "test_orphaned_genturf.dm"
 #include "test_paintings.dm"
 #include "test_portagrav.dm"
+#include "test_push_deleted_movable.dm"
 #include "test_plane_double_transform.dm"
 #include "test_plane_dupe_detector.dm"
 #include "test_radio_broadcast_receivers.dm"
