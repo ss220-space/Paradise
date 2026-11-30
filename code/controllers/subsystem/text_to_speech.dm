@@ -564,12 +564,28 @@ SUBSYSTEM_DEF(tts)
 	output.environment = environment
 	SEND_SOUND(listener, output)
 
-/datum/controller/subsystem/tts/proc/get_local_channel_by_owner(owner)
+/// Returns the sound channel reserved for `owner`'s local speech, reserving one on first use. The channel is freed when `owner` is deleted.
+/datum/controller/subsystem/tts/proc/get_local_channel_by_owner(datum/owner)
 	var/channel = tts_local_channels_by_owner[owner]
-	if(isnull(channel))
-		channel = SSsounds.reserve_sound_channel()
-		tts_local_channels_by_owner[owner] = channel
+	if(!isnull(channel))
+		return channel
+	// A deleted speaker would never send the signal that frees its channel.
+	if(QDELETED(owner))
+		return SSsounds.random_available_channel()
+	channel = SSsounds.reserve_sound_channel()
+	if(!channel)
+		return channel
+	tts_local_channels_by_owner[owner] = channel
+	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_local_channel_owner_deleted))
 	return channel
+
+/// Forgets a deleted speaker and gives its local speech channel back to SSsounds.
+/datum/controller/subsystem/tts/proc/on_local_channel_owner_deleted(datum/owner)
+	SIGNAL_HANDLER
+	var/channel = tts_local_channels_by_owner[owner]
+	tts_local_channels_by_owner -= owner
+	if(channel)
+		SSsounds.free_sound_channel(channel)
 
 /datum/controller/subsystem/tts/proc/cleanup_tts_file(filename)
 	fdel(filename)

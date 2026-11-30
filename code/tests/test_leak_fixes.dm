@@ -25,6 +25,31 @@
 	if(friend in slime.Friends)
 		TEST_FAIL("The slime kept its deleted friend in Friends")
 
+/// Checks that a deleted TTS speaker leaves SStts and gives its local speech channel back to SSsounds, while a live speaker keeps its own.
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel
+
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel/Run()
+	var/mob/living/simple_animal/crab/speaker = allocate(/mob/living/simple_animal/crab)
+	var/mob/living/simple_animal/crab/other = allocate(/mob/living/simple_animal/crab)
+	var/channel = SStts.get_local_channel_by_owner(speaker)
+	var/other_channel = SStts.get_local_channel_by_owner(other)
+	TEST_ASSERT(channel, "SStts reserved no local channel for the speaker")
+	TEST_ASSERT_NOTEQUAL(channel, other_channel, "Two live speakers got the same local channel")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(speaker), channel, "A live speaker did not keep its local channel")
+	TEST_ASSERT(SSsounds.using_channels[num2text(channel)], "The speaker's local channel is not reserved in SSsounds")
+
+	qdel(speaker)
+
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "SStts kept the deleted speaker in tts_local_channels_by_owner")
+	TEST_ASSERT_NULL(SSsounds.using_channels[num2text(channel)], "The deleted speaker's local channel was not given back to SSsounds")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(other), other_channel, "The live speaker lost its local channel")
+	TEST_ASSERT(!(channel in SSsounds.using_channels_by_datum["NO_DATUM"]), "SSsounds still lists the freed channel among the datumless ones")
+
+	// Speech that arrives after the speaker is deleted must not store it again: nothing would free that entry.
+	SStts.get_local_channel_by_owner(speaker)
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "A deleted speaker was stored again in tts_local_channels_by_owner")
+	TEST_ASSERT(SSsounds.using_channels[num2text(other_channel)], "The live speaker's local channel was freed")
+
 /// Checks that the vent clog event lets go of its vents once it is killed.
 /datum/unit_test/room_test/vent_clog_kill_clears_vents
 
