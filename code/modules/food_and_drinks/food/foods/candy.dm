@@ -533,7 +533,7 @@
 /obj/item/reagent_containers/food/snacks/candy/dead_moroz/update_icon_state()
 	if(!unwrapped)
 		icon_state = "choco_dead_moroz_cover"
-	else if(bitecount >= 2)
+	else if(bitecount >= 1)
 		icon_state = "choco_dead_moroz_bite"
 	else
 		icon_state = "choco_dead_moroz"
@@ -553,9 +553,8 @@
 	return ..()
 
 /obj/item/reagent_containers/food/snacks/candy/dead_moroz/On_Consume(mob/living/eater)
-	if(bitecount >= 1)
-		icon_state = "choco_dead_moroz_bite"
-	..()
+	update_icon(UPDATE_ICON_STATE)
+	return ..()
 
 /obj/item/reagent_containers/food/snacks/candy/choco_medal
 	name = "Chocolate medal"
@@ -586,28 +585,26 @@
 		icon_state = "choco_medal"
 
 /obj/item/reagent_containers/food/snacks/candy/choco_medal/attack_self(mob/user)
-	if(!unwrapped)
-		unwrapped = TRUE
-		update_icon(UPDATE_ICON_STATE)
-		item_state = "choco_medal"
-		playsound(user, 'sound/effects/pageturn2.ogg', 50, TRUE)
-
-/obj/item/reagent_containers/food/snacks/candy/choco_medal/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || !unwrapped)
-		return ..()
-
-	if(istype(target, /obj/item/clothing/under))
-		if(bitecount > 0)
-			return
-
-		var/obj/item/clothing/under/uniform = target
-		var/obj/item/clothing/accessory/medal/choco_medal/M = new(get_turf(user))
-		uniform.attach_accessory(M, user, unequip = FALSE)
-		to_chat(user, span_notice("Вы прикрепляете [declent_ru(ACCUSATIVE)] к комбинезону как медаль."))
-		qdel(src)
+	if(unwrapped)
 		return
+	unwrapped = TRUE
+	update_icon(UPDATE_ICON_STATE)
+	playsound(user, 'sound/effects/pageturn2.ogg', 50, TRUE)
 
-	return ..()
+/obj/item/reagent_containers/food/snacks/candy/choco_medal/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(!unwrapped)
+		return NONE
+
+	if(istype(interacting_with, /obj/item/clothing/under))
+		if(bitecount > 0)
+			return NONE
+		var/obj/item/clothing/under/uniform = interacting_with
+		var/obj/item/clothing/accessory/medal/choco_medal/medal = new(get_turf(user))
+		uniform.attach_accessory(medal, user, unequip = FALSE)
+		qdel(src)
+		return ITEM_INTERACT_SUCCESS
+
+	return NONE
 
 /obj/item/reagent_containers/food/snacks/candy/choco_medal/attack(mob/living/M, mob/living/user, def_zone)
 	if(!unwrapped)
@@ -616,6 +613,5 @@
 	return ..()
 
 /obj/item/reagent_containers/food/snacks/candy/choco_medal/On_Consume(mob/living/eater)
-	if(bitecount >= 1)
-		icon_state = "choco_medal_bite"
-	..()
+	update_icon(UPDATE_ICON_STATE)
+	return ..()

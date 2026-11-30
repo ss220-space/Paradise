@@ -722,12 +722,11 @@
 	if(!.)
 		return
 
-	var/obj/item/reagent_containers/food/snacks/candy/choco_medal/C = new(get_turf(.))
-	C.unwrapped = TRUE
-	C.icon_state = "choco_medal"
-	C.item_state = "choco_medal"
+	var/obj/item/reagent_containers/food/snacks/candy/choco_medal/medal = new(get_turf(.))
+	medal.unwrapped = TRUE
+	medal.update_icon(UPDATE_ICON_STATE)
 	if(detacher)
-		detacher.put_in_hands(C)
+		detacher.put_in_hands(medal)
 	qdel(src)
 
 /*
