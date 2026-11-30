@@ -3,7 +3,7 @@
 	name = "pack of banana seeds"
 	desc = "They're seeds that grow into banana trees. When grown, keep away from clown."
 	icon_state = "seed-banana"
-	species = /datum/reagent/consumable/drink/banana
+	species = "banana"
 	plantname = "Banana Tree"
 	product = /obj/item/reagent_containers/food/snacks/grown/banana
 	lifespan = 50
