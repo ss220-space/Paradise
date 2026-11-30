@@ -99,6 +99,10 @@
 /// allows admins with relevant permissions to have their own ooc colour
 /datum/config_entry/flag/allow_admin_ooccolor
 
+/// Forbids sending server log files to clients (Open, Download, Download Folder in Get Server Logs). View in game stays.
+/datum/config_entry/flag/forbid_log_download
+	protection = CONFIG_ENTRY_LOCKED
+
 /// Time it takes for the server to start the game
 /datum/config_entry/number/pregame_timestart
 	default = 240
@@ -912,3 +916,5 @@
 	default = TRUE
 
 /datum/config_entry/flag/grey_assistants
+
+/datum/config_entry/flag/debug_admin_hrefs

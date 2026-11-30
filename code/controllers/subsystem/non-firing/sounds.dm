@@ -117,10 +117,9 @@ SUBSYSTEM_DEF(sounds)
 	var/text_channel = num2text(channel)
 	var/using = using_channels[text_channel]
 	using_channels -= text_channel
-	if(using != DATUMLESS) // datum channel
-		using_channels_by_datum[using] -= channel
-		if(!length(using_channels_by_datum[using]))
-			stop_tracking_datum(using)
+	using_channels_by_datum[using] -= channel
+	if(using != DATUMLESS && !length(using_channels_by_datum[using])) // datum channel
+		stop_tracking_datum(using)
 	free_channel(channel)
 
 /// Frees all the channels a datum is using.

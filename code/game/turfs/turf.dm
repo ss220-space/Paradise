@@ -495,7 +495,8 @@
 /turf/proc/AfterChange(flags, oldType = null)
 	levelupdate()
 	initialize_milla()
-	recalculate_atmos_connectivity()
+	if(!(flags & CHANGETURF_SKIP_ATMOS_CONNECTIVITY))
+		recalculate_atmos_connectivity()
 
 	//update firedoor adjacency
 	var/list/turfs_to_check = get_adjacent_open_turfs(src) | src
@@ -1071,7 +1072,8 @@
 		get_tile_atmos(src, milla_tile)
 		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
-		air.readonly = null
+		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
+		air.readonly?.refresh_from(air)
 		air.dirty = FALSE
 		air.synchronized = FALSE
 	return air.get_readonly()
