@@ -220,13 +220,17 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 		return
 	if(volume < 3)
 		return
-	if(!data["donor"] || ishuman(data["donor"]))
+	var/donor = data["donor"]
+	if(istype(donor, /datum/weakref))
+		var/datum/weakref/donor_ref = donor
+		donor = donor_ref.resolve()
+	if(!donor || ishuman(donor))
 		var/obj/effect/decal/cleanable/blood/blood_prop = locate() in T //find some blood here
 		if(!blood_prop) //first blood!
 			blood_prop = new(T)
 			blood_prop.blood_DNA[data["blood_DNA"]] = data["blood_type"]
 
-	else if(isalien(data["donor"]))
+	else if(isalien(donor))
 		var/obj/effect/decal/cleanable/blood/xeno/blood_prop = locate() in T
 		if(!blood_prop)
 			blood_prop = new(T)

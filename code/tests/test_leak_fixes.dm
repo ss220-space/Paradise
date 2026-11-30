@@ -197,3 +197,42 @@
 			if(!QDELETED(spell))
 				TEST_FAIL("[spell.type] was not deleted with [mob_type]")
 				qdel(spell)
+
+/// Checks that blood drawn from a mob still carries its DNA but does not keep the mob after it is deleted.
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor
+
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/obj/item/reagent_containers/cup/glass/drinkingglass/glass = allocate(/obj/item/reagent_containers/cup/glass/drinkingglass)
+	var/donor_dna = donor.dna.unique_enzymes
+	TEST_ASSERT(donor.transfer_blood_to(glass, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = glass.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The glass holds no blood")
+	TEST_ASSERT_EQUAL(blood.data["blood_DNA"], donor_dna, "The blood does not carry the donor's DNA")
+
+	qdel(donor)
+
+	for(var/key in blood.data)
+		if(blood.data[key] == donor)
+			TEST_FAIL("The blood sample kept its deleted donor in data\[[key]\]")
+
+/// Checks that the code reading a blood sample's donor finds the live donor behind the weakref.
+/datum/unit_test/room_test/blood_sample_donor_readers
+
+/datum/unit_test/room_test/blood_sample_donor_readers/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/obj/item/reagent_containers/syringe/syringe = allocate(/obj/item/reagent_containers/syringe)
+	var/obj/item/bee_briefcase/briefcase = allocate(/obj/item/bee_briefcase)
+	TEST_ASSERT(donor.transfer_blood_to(syringe, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = syringe.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The syringe holds no blood")
+
+	var/turf/floor = run_loc_floor_bottom_left
+	blood.reaction_turf(floor, 5)
+	TEST_ASSERT_NOTNULL(locate(/obj/effect/decal/cleanable/blood) in floor, "Blood from a live human donor left no blood on the floor")
+
+	// The injection empties the syringe.
+	briefcase.attackby(syringe, user)
+	TEST_ASSERT(donor in briefcase.blood_list, "The bee briefcase did not take the blood's donor as a friend")
+	LAZYCLEARLIST(briefcase.blood_list)
