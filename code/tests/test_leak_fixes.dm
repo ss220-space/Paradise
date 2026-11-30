@@ -236,3 +236,25 @@
 	briefcase.attackby(syringe, user)
 	TEST_ASSERT(donor in briefcase.blood_list, "The bee briefcase did not take the blood's donor as a friend")
 	LAZYCLEARLIST(briefcase.blood_list)
+
+/// Checks that a ghost made inside its body, as ghostize() makes it, is not kept in the body's hearing recursive contents or carried by the body into grid cells.
+/datum/unit_test/room_test/ghost_leaves_body_hearing_contents
+
+/datum/unit_test/room_test/ghost_leaves_body_hearing_contents/Run()
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	TEST_ASSERT_EQUAL(ghost.loc, get_turf(body), "The ghost did not move from its body to the body's turf")
+	TEST_ASSERT(HAS_TRAIT(ghost, TRAIT_HEARING_SENSITIVE), "The ghost is not hearing sensitive")
+	if(ghost in LAZYACCESS(body.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE))
+		TEST_FAIL("The body kept its ghost in its hearing recursive contents after the ghost left it")
+	qdel(ghost)
+
+	var/turf/body_turf = get_turf(body)
+	var/turf/far_turf = locate(body_turf.x + SPATIAL_GRID_CELLSIZE, body_turf.y, body_turf.z)
+	if(!far_turf)
+		far_turf = locate(body_turf.x - SPATIAL_GRID_CELLSIZE, body_turf.y, body_turf.z)
+	TEST_ASSERT_NOTNULL(far_turf, "No turf one grid cell away from the body")
+	body.forceMove(far_turf)
+	var/datum/spatial_grid_cell/far_cell = SSspatial_grid.get_cell_of(body)
+	if(ghost in far_cell.hearing_contents)
+		TEST_FAIL("The body carried its deleted ghost into the hearing contents of a new grid cell")
