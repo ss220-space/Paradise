@@ -11,6 +11,7 @@
 		pointer-events: none;
 		user-select: none;
 	}
+
 	&__Page {
 		word-break: break-word;
 		word-wrap: break-word;
@@ -43,6 +44,40 @@
 		td {
 			vertical-align: top;
 			padding: 2px 4px;
+		}
+
+		.paper-text {
+			input,
+			input:disabled {
+				position: relative;
+				display: inline-block;
+				border: none;
+				border-bottom: 1px solid #000000;
+				outline: none;
+				background-color: rgba(0, 0, 0, 0.05) !important;
+				padding: 0 4px;
+				margin-right: 2px;
+				line-height: 17px;
+				overflow: visible;
+			}
+
+			textarea {
+				width: 100% !important;
+				box-sizing: border-box;
+				resize: none !important;
+				border: 1px solid rgba(0, 0, 0, 0.3);
+				background-color: rgba(0, 0, 0, 0.05);
+				outline: none;
+				padding: 4px;
+				line-height: 17px;
+				overflow: hidden;
+			}
+
+			textarea:disabled {
+				border: 1px solid rgba(0, 0, 0, 0.3);
+				background-color: rgba(0, 0, 0, 0.05);
+				padding: 4px;
+			}
 		}
 	}
 }

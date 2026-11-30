@@ -420,6 +420,55 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	// Enable picking paper up by clicking on it with a clipboard, paper bin, or folder
 	if(istype(tool, /obj/item/clipboard) || istype(tool, /obj/item/paper_bin) || istype(tool, /obj/item/folder))
 		tool.item_interaction(user, src)
+		return ITEM_INTERACT_BLOCKING
+
+	if((istype(tool, /obj/item/paper) || istype(tool, /obj/item/photo)) && (tool != src))
+		if(istype(src, /obj/item/paper/contract) || istype(tool, /obj/item/paper/contract))
+			return ITEM_INTERACT_BLOCKING
+
+		if(istype(src, /obj/item/paper/carbon))
+			var/obj/item/paper/carbon/self_carbon = src
+			if(!self_carbon.iscopy && !self_carbon.copied)
+				to_chat(user, span_notice("Take off the carbon copy first."))
+				return ITEM_INTERACT_BLOCKING
+
+		if(istype(tool, /obj/item/paper/carbon))
+			var/obj/item/paper/carbon/carbon_paper = tool
+			if(!carbon_paper.iscopy && !carbon_paper.copied)
+				to_chat(user, span_notice("Take off the carbon copy first."))
+				return ITEM_INTERACT_BLOCKING
+
+		var/obj/item/paper_bundle/bundle = new(drop_location(), FALSE)
+		if(!user.transfer_item_to_loc(tool, bundle, silent = TRUE))
+			qdel(bundle)
+			return ITEM_INTERACT_BLOCKING
+
+		transfer_fingerprints_to(bundle)
+		bundle.add_fingerprint(user)
+
+		if(name != "paper")
+			bundle.name = name
+		else if(tool.name != "paper" && tool.name != "photo")
+			bundle.name = tool.name
+
+		to_chat(user, span_notice("You clip the [tool.name] to [(name == "paper") ? "the paper" : name]."))
+
+		if(loc == user)
+			user.transfer_item_to_loc(src, bundle, silent = TRUE)
+			user.put_in_hands(bundle)
+		else
+			bundle.pixel_x = pixel_x
+			bundle.pixel_y = pixel_y
+			forceMove(bundle)
+
+		bundle.papers += src
+		bundle.papers += tool
+		bundle.amount++
+		if(istype(tool, /obj/item/photo))
+			bundle.photos++
+		bundle.update_appearance(UPDATE_ICON|UPDATE_DESC)
+		SStgui.close_uis(src)
+		SStgui.close_uis(tool)
 		return ITEM_INTERACT_SUCCESS
 
 	// Handle writing items.
