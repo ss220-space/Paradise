@@ -51,3 +51,4 @@ uuid = { version = "1.29", features = ["v4",
     "v7",
     "fast-rng"] }
 memory-stats = { version = "1.2", features = ["always_use_statm"] }
+translit = "0.5.0"

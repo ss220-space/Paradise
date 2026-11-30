@@ -314,7 +314,7 @@
 
 /// Called when we want to push an atom/movable
 /mob/living/proc/PushAM(atom/movable/AM, force = move_force)
-	if(now_pushing)
+	if(now_pushing || QDELETED(AM))
 		return
 	if(moving_diagonally) // no pushing during diagonal moves
 		return

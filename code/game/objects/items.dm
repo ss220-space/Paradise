@@ -42,6 +42,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	var/dye_color
 	/// Whether the item is unaffected by standard dying.
 	var/undyeable = FALSE
+	/// Chameleon items never take this item's look, for items that cannot be built on their own
+	var/chameleon_forbidden = FALSE
 	/// What dye registry should be looked at when dying this item; see washing_machine.dm
 	var/dying_key
 
