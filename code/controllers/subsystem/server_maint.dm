@@ -10,13 +10,19 @@ SUBSYSTEM_DEF(server_maint)
 	var/list/currentrun
 	var/memory
 	var/virtual_memory
+	var/need_cache_clear = TRUE
 
 /datum/controller/subsystem/server_maint/PreInit()
 	world.hub_password = "" //quickly! before the hubbies see us.
 
+/datum/controller/subsystem/server_maint/Recover()
+	need_cache_clear = SSserver_maint.need_cache_clear
+	return ..()
+
 /datum/controller/subsystem/server_maint/Initialize()
-	if(fexists("tmp/"))
+	if(fexists("tmp/") && need_cache_clear)
 		fdel("tmp/")
+		need_cache_clear = FALSE
 
 	if(CONFIG_GET(flag/hub))
 		world.update_hub_visibility(TRUE)
