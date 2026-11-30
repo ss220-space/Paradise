@@ -12,7 +12,7 @@ export STABLE_BYOND_MINOR=1689
 # Beta Byond Minor
 #export BETA_BYOND_MINOR=1648
 # For the RUSTG library. Not actually installed by CI but kept as a reference
-export RUSTG_VERSION=3.3.0-ss220
+export RUSTG_VERSION=7.1.0-ss1984
 
 # Python version for mapmerge and other tools
 export PYTHON_VERSION=3.13.5

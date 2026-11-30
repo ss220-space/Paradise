@@ -1,4 +1,0 @@
-author: "Bizzonium"
-delete-after: True
-changes:
-  - bugfix: "Смешивание шоколадного протеина с молоком больше не вешает сервер. (PR #10144)"
