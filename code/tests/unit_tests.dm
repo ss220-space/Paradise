@@ -56,6 +56,7 @@
 #include "test_tts_silero.dm"
 #include "test_turret_last_target.dm"
 #include "test_uid_pin.dm"
+#include "test_vsz_guard.dm"
 #include "test_washing.dm"
 #endif
 
