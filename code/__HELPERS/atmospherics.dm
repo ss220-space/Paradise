@@ -110,13 +110,13 @@ GLOBAL_LIST_EMPTY(gas_handbook)
 			else
 				factor_info["factor_name"] = factor
 				factor_info["factor_type"] = "misc"
-				if(factor == GAS_REACTION_FACTOR_TEMPERATURE || factor == GAS_REACTION_FACTOR_PRESSURE )
+				if(factor == GAS_REACTION_FACTOR_TEMPERATURE || factor == GAS_REACTION_FACTOR_PRESSURE)
 					factor_info["tooltip"] = "На реакцию влияет [LOWER_TEXT(factor)] места, где происходит реакция."
 				else if(factor == GAS_REACTION_FACTOR_ENERGY)
 					factor_info["tooltip"] = "Энергия, высвобождаемая реакцией. Может приводить или не приводить к линейному изменению температуры в зависимости от множества других факторов."
 				else if(factor == GAS_REACTION_FACTOR_RADIATION)
 					factor_info["tooltip"] = "Эта реакция испускает опасную радиацию — принимайте меры предосторожности."
-				else if (factor == GAS_REACTION_FACTOR_HOT_LOCATION)
+				else if(factor == GAS_REACTION_FACTOR_HOT_LOCATION)
 					factor_info["tooltip"] = "Эта реакция имеет особое поведение при возникновении в определённых местах."
 				else if(factor == GAS_REACTION_FACTOR_HOT_ICE)
 					factor_info["tooltip"] = "Горячий лёд — это затвердевшие стопки плазмы. Поджигание одной из них приведёт к бушующему пожару."
