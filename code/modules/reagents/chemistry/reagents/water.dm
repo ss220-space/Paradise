@@ -221,7 +221,7 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 	if(volume < 3)
 		return
 	var/donor = data["donor"]
-	if(istype(donor, /datum/weakref))
+	if(isweakref(donor))
 		var/datum/weakref/donor_ref = donor
 		donor = donor_ref.resolve()
 	if(!donor || ishuman(donor))
