@@ -42,8 +42,7 @@
 					continue
 				if(file_spam_check())
 					return
-				message_admins(span_adminnotice("[key_name_admin(src)] downloaded folder: [path] ([length(comp_flist)] files)"))
-				log_admin("[key_name(src)] downloaded folder: [path] ([length(comp_flist)] files)")
+				log_and_message_admins("downloaded folder: [path] ([length(comp_flist)] files)")
 				for(var/file in comp_flist)
 					src << ftp(path + file)
 				return
