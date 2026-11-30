@@ -18,6 +18,17 @@
 	stats["gcedlasttick"] = SSgarbage.gcedlasttick
 	stats["failing_types"] = top_failing_types()
 
+	#ifdef LIVE_REFERENCE_HUNT
+	var/list/hunt = list()
+	hunt["max_hunted_types"] = SSgarbage.max_hunted_types
+	hunt["hunted_types"] = length(SSgarbage.hunted_types)
+	var/datum/hunted = SSgarbage.hunted_ref ? locate(SSgarbage.hunted_ref) : null
+	hunt["searching"] = !!SSgarbage.hunted_ref
+	hunt["searched_type"] = hunted ? "[hunted.type]" : null
+	hunt["pending_hunts"] = length(SSgarbage.pending_hunts)
+	hunt["last_hunt_end"] = SSgarbage.last_hunt_end
+	stats["hunt"] = hunt
+	#endif
 
 	return json_encode(stats)
 

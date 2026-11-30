@@ -8,31 +8,47 @@
 #define TOPIC_TEST_MAX_REPLY_BYTES (60 * 1024)
 /// Most failing types a gcstats reply lists.
 #define TOPIC_TEST_TOP_TYPES 50
+/// Lowest value gchunt accepts.
+#define TOPIC_TEST_HUNT_LOWEST 0
+/// Highest value gchunt accepts.
+#define TOPIC_TEST_HUNT_HIGHEST 10
 /// Reply fields of tracy=status.
 #define TOPIC_TEST_TRACY_STATUS_FIELDS list("running", "used", "running_seconds", "stops_in_seconds")
 
-/// Checks the mcstats, gcstats and tracy world topics: their replies, the address and key checks, and the values tracy accepts.
+/// Checks the mcstats, gcstats, gchunt and tracy world topics: their replies, the address and key checks, and the values gchunt and tracy accept.
 /datum/unit_test/world_topic_stats
 	/// Handlers that answer only the local address.
 	var/static/list/localhost_handlers = list(
 		/datum/world_topic_handler/mcstats,
 		/datum/world_topic_handler/gcstats,
 		/datum/world_topic_handler/tracy,
+		#ifdef LIVE_REFERENCE_HUNT
+		/datum/world_topic_handler/gchunt,
+		#endif
 	)
 
 /datum/unit_test/world_topic_stats/Run()
 	var/old_comms_password = CONFIG_GET(string/comms_password)
 	var/list/old_spam_handlers = GLOB.world_topic_spam_prevention_handlers.Copy()
+	#ifdef LIVE_REFERENCE_HUNT
+	var/old_max_hunted_types = SSgarbage.max_hunted_types
+	#endif
 	CONFIG_SET(string/comms_password, TOPIC_TEST_KEY)
 
 	check_localhost_flags()
 	check_mcstats()
 	check_gcstats()
 	check_tracy()
+	#ifdef LIVE_REFERENCE_HUNT
+	check_gchunt()
+	#endif
 	check_admin_log()
 
 	CONFIG_SET(string/comms_password, old_comms_password)
 	GLOB.world_topic_spam_prevention_handlers = old_spam_handlers
+	#ifdef LIVE_REFERENCE_HUNT
+	SSgarbage.max_hunted_types = old_max_hunted_types
+	#endif
 
 /// Calls world/Topic as a request from `addr` would, without the spam lockout of earlier calls in this test.
 /datum/unit_test/world_topic_stats/proc/call_topic(query, addr)
@@ -116,6 +132,13 @@
 		TEST_ASSERT(previous_entry["failures"] >= entry["failures"], "gcstats failing types are not sorted by failures: [json_encode(failing_types)]")
 	for(var/field in list("qdels", "hard_deletes", "hard_delete_time"))
 		TEST_ASSERT(field in top_entry, "gcstats failing type entry has no [field]: [json_encode(top_entry)]")
+	#ifdef LIVE_REFERENCE_HUNT
+	var/list/hunt = stats["hunt"]
+	TEST_ASSERT(islist(hunt), "gcstats reply has no hunt: [raw_reply]")
+	for(var/field in list("max_hunted_types", "hunted_types", "searching", "searched_type", "pending_hunts", "last_hunt_end"))
+		TEST_ASSERT(field in hunt, "gcstats hunt has no [field]: [json_encode(hunt)]")
+	TEST_ASSERT_EQUAL(hunt["max_hunted_types"], SSgarbage.max_hunted_types, "gcstats max_hunted_types")
+	#endif
 	check_refused("gcstats")
 
 /// Checks the tracy status reply and that tracy refuses bad actions and minutes without starting a capture. It never calls the library.
@@ -148,6 +171,25 @@
 	TEST_ASSERT_EQUAL(reply["error"], "a capture already ran in this process; the next one can start after the server restarts", "tracy=start after a capture ran")
 	check_refused("tracy=status")
 
+#ifdef LIVE_REFERENCE_HUNT
+/// Checks that gchunt sets SSgarbage.max_hunted_types to an integer in range and refuses anything else.
+/datum/unit_test/world_topic_stats/proc/check_gchunt()
+	for(var/accepted in list(TOPIC_TEST_HUNT_HIGHEST, TOPIC_TEST_HUNT_LOWEST, TOPIC_TEST_HUNT_HIGHEST))
+		var/list/reply = json_decode(call_topic("gchunt=[accepted]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+		TEST_ASSERT(reply["success"], "gchunt=[accepted] was refused: [json_encode(reply)]")
+		TEST_ASSERT_EQUAL(reply["new_value"], accepted, "gchunt=[accepted] new_value")
+		TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, accepted, "max_hunted_types after gchunt=[accepted]")
+
+	for(var/refused in list("[TOPIC_TEST_HUNT_HIGHEST + 1]", "[TOPIC_TEST_HUNT_LOWEST - 1]", "abc", "", "1.5", "5abc", "1e1", "+5", " 5", "100"))
+		var/list/reply = json_decode(call_topic("gchunt=[url_encode(refused)]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+		TEST_ASSERT(reply["error"], "gchunt=[refused] was accepted: [json_encode(reply)]")
+		TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, TOPIC_TEST_HUNT_HIGHEST, "max_hunted_types after gchunt=[refused]")
+
+	var/list/reply = json_decode(call_topic("gchunt=1&gchunt=2&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT(reply["error"], "gchunt given twice was accepted: [json_encode(reply)]")
+	check_refused("gchunt=1")
+	TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, TOPIC_TEST_HUNT_HIGHEST, "max_hunted_types after refused gchunt calls")
+#endif
 
 /// Fails unless every stats topic call was written to the admin log, and no admin log line has the key.
 /datum/unit_test/world_topic_stats/proc/check_admin_log()
@@ -155,6 +197,10 @@
 		var/expected_line = "World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_LOCAL_ADDR]"
 		TEST_ASSERT(expected_line in GLOB.admin_log, "admin log has no `[expected_line]`")
 		TEST_ASSERT("World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_REMOTE_ADDR]" in GLOB.admin_log, "admin log has no call of [handler_type] from [TOPIC_TEST_REMOTE_ADDR]")
+	#ifdef LIVE_REFERENCE_HUNT
+	var/expected_change = "World topic gchunt from [TOPIC_TEST_LOCAL_ADDR] changed SSgarbage.max_hunted_types from [TOPIC_TEST_HUNT_LOWEST] to [TOPIC_TEST_HUNT_HIGHEST]."
+	TEST_ASSERT(expected_change in GLOB.admin_log, "admin log has no `[expected_change]`")
+	#endif
 	for(var/line in GLOB.admin_log)
 		TEST_ASSERT(!findtext(line, TOPIC_TEST_KEY), "admin log line has the comms key: [line]")
 
@@ -163,4 +209,6 @@
 #undef TOPIC_TEST_KEY
 #undef TOPIC_TEST_MAX_REPLY_BYTES
 #undef TOPIC_TEST_TOP_TYPES
+#undef TOPIC_TEST_HUNT_LOWEST
+#undef TOPIC_TEST_HUNT_HIGHEST
 #undef TOPIC_TEST_TRACY_STATUS_FIELDS
