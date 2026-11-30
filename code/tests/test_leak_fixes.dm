@@ -237,6 +237,23 @@
 	TEST_ASSERT(donor in briefcase.blood_list, "The bee briefcase did not take the blood's donor as a friend")
 	LAZYCLEARLIST(briefcase.blood_list)
 
+/// Checks that a cryopod does not keep its despawned occupant in its recursive contents.
+/datum/unit_test/room_test/cryopod_despawn_forgets_occupant
+
+/datum/unit_test/room_test/cryopod_despawn_forgets_occupant/Run()
+	var/obj/machinery/cryopod/pod = allocate(/obj/machinery/cryopod)
+	pod.control_computer = allocate(/obj/machinery/computer/cryopod)
+	pod.syndicate = TRUE
+	var/mob/living/carbon/human/occupant = allocate(/mob/living/carbon/human)
+	pod.take_occupant(occupant)
+	TEST_ASSERT(occupant in LAZYACCESS(pod.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE), "The pod did not add its occupant to its hearing recursive contents")
+
+	pod.despawn_occupant()
+
+	TEST_ASSERT(QDELETED(occupant), "The pod did not delete its occupant")
+	if(occupant in LAZYACCESS(pod.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE))
+		TEST_FAIL("The pod kept its despawned occupant in its hearing recursive contents")
+
 /// Checks that a ghost made inside its body, as ghostize() makes it, is not kept in the body's hearing recursive contents or carried by the body into grid cells.
 /datum/unit_test/room_test/ghost_leaves_body_hearing_contents
 
