@@ -1,0 +1,166 @@
+/// The only address the stats topics answer.
+#define TOPIC_TEST_LOCAL_ADDR "127.0.0.1"
+/// An address the stats topics refuse.
+#define TOPIC_TEST_REMOTE_ADDR "10.0.0.2"
+/// The comms key set while the test runs.
+#define TOPIC_TEST_KEY "world_topic_stats_test_key"
+/// A topic reply has to fit the 16-bit length field of a BYOND topic reply, with room to spare.
+#define TOPIC_TEST_MAX_REPLY_BYTES (60 * 1024)
+/// Most failing types a gcstats reply lists.
+#define TOPIC_TEST_TOP_TYPES 50
+/// Reply fields of tracy=status.
+#define TOPIC_TEST_TRACY_STATUS_FIELDS list("running", "used", "running_seconds", "stops_in_seconds")
+
+/// Checks the mcstats, gcstats and tracy world topics: their replies, the address and key checks, and the values tracy accepts.
+/datum/unit_test/world_topic_stats
+	/// Handlers that answer only the local address.
+	var/static/list/localhost_handlers = list(
+		/datum/world_topic_handler/mcstats,
+		/datum/world_topic_handler/gcstats,
+		/datum/world_topic_handler/tracy,
+	)
+
+/datum/unit_test/world_topic_stats/Run()
+	var/old_comms_password = CONFIG_GET(string/comms_password)
+	var/list/old_spam_handlers = GLOB.world_topic_spam_prevention_handlers.Copy()
+	CONFIG_SET(string/comms_password, TOPIC_TEST_KEY)
+
+	check_localhost_flags()
+	check_mcstats()
+	check_gcstats()
+	check_tracy()
+	check_admin_log()
+
+	CONFIG_SET(string/comms_password, old_comms_password)
+	GLOB.world_topic_spam_prevention_handlers = old_spam_handlers
+
+/// Calls world/Topic as a request from `addr` would, without the spam lockout of earlier calls in this test.
+/datum/unit_test/world_topic_stats/proc/call_topic(query, addr)
+	GLOB.world_topic_spam_prevention_handlers -= addr
+	return world.Topic(query, addr)
+
+/// Fails unless `query` without the key, with a wrong key, or from another address returns an error.
+/datum/unit_test/world_topic_stats/proc/check_refused(query)
+	var/list/reply = json_decode(call_topic("[query]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_REMOTE_ADDR))
+	TEST_ASSERT_EQUAL(reply["error"], "Address not allowed", "[query] from [TOPIC_TEST_REMOTE_ADDR]")
+	reply = json_decode(call_topic(query, TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT_EQUAL(reply["error"], "Invalid Key", "[query] without the key")
+	reply = json_decode(call_topic("[query]&key=wrong_[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT_EQUAL(reply["error"], "Invalid Key", "[query] with a wrong key")
+
+/// Fails if a handler other than the stats topics requires the local address.
+/datum/unit_test/world_topic_stats/proc/check_localhost_flags()
+	for(var/datum/world_topic_handler/handler_type as anything in subtypesof(/datum/world_topic_handler))
+		var/expected = (handler_type in localhost_handlers)
+		TEST_ASSERT_EQUAL(!!initial(handler_type.requires_localhost), expected, "requires_localhost of [handler_type]")
+		if(expected)
+			TEST_ASSERT(initial(handler_type.requires_commskey), "[handler_type] does not require the comms key")
+
+/// Checks the mcstats reply fields and logs its size.
+/datum/unit_test/world_topic_stats/proc/check_mcstats()
+	var/raw_reply = call_topic("mcstats&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR)
+	TEST_ASSERT(istext(raw_reply), "mcstats returned [raw_reply]")
+	log_world("world_topic_stats: mcstats reply is [length(raw_reply)] bytes")
+	TEST_ASSERT(length(raw_reply) < TOPIC_TEST_MAX_REPLY_BYTES, "mcstats reply is [length(raw_reply)] bytes")
+	var/list/stats = json_decode(raw_reply)
+	for(var/field in list("time_dilation_current", "time_dilation_avg_fast", "time_dilation_avg", "time_dilation_avg_slow", "cpu", "map_cpu", "tick_usage", "time", "tickdrift", "iteration", "subsystems", "last_subsystem", "input_current", "input_slow"))
+		TEST_ASSERT(field in stats, "mcstats reply has no [field]: [raw_reply]")
+	var/list/subsystems = stats["subsystems"]
+	TEST_ASSERT_EQUAL(length(subsystems), length(Master.subsystems), "mcstats subsystem count")
+	for(var/list/entry as anything in subsystems)
+		for(var/field in list("name", "wait", "can_fire", "ss_flags", "state", "metrics"))
+			TEST_ASSERT(field in entry, "mcstats subsystem entry has no [field]: [json_encode(entry)]")
+		var/list/metrics = entry["metrics"]
+		TEST_ASSERT(islist(metrics) && !isnull(metrics["cost"]) && islist(metrics["custom"]), "mcstats metrics of [entry["name"]]: [json_encode(metrics)]")
+	check_refused("mcstats")
+
+/// Checks the gcstats reply fields, with more failing types added for the call than the reply lists, and logs its size.
+/datum/unit_test/world_topic_stats/proc/check_gcstats()
+	var/most_failures = 0
+	for(var/path in SSgarbage.items)
+		var/datum/qdel_item/item = SSgarbage.items[path]
+		most_failures = max(most_failures, item.failures)
+	var/list/fake_types = typesof(/obj/item).Copy(1, TOPIC_TEST_TOP_TYPES + 2)
+	var/list/old_items = list()
+	var/fake_failures = most_failures + length(fake_types)
+	for(var/fake_type in fake_types)
+		old_items[fake_type] = SSgarbage.items[fake_type]
+		var/datum/qdel_item/fake_item = new(fake_type)
+		fake_item.failures = fake_failures
+		fake_item.qdels = fake_failures
+		SSgarbage.items[fake_type] = fake_item
+		fake_failures--
+	var/raw_reply = call_topic("gcstats&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR)
+	for(var/fake_type in fake_types)
+		if(old_items[fake_type])
+			SSgarbage.items[fake_type] = old_items[fake_type]
+		else
+			SSgarbage.items -= fake_type
+
+	TEST_ASSERT(istext(raw_reply), "gcstats returned [raw_reply]")
+	log_world("world_topic_stats: gcstats reply is [length(raw_reply)] bytes")
+	TEST_ASSERT(length(raw_reply) < TOPIC_TEST_MAX_REPLY_BYTES, "gcstats reply is [length(raw_reply)] bytes")
+	var/list/stats = json_decode(raw_reply)
+	for(var/field in list("queues", "totaldels", "totalgcs", "delslasttick", "gcedlasttick", "failing_types"))
+		TEST_ASSERT(field in stats, "gcstats reply has no [field]: [raw_reply]")
+	var/list/queues = stats["queues"]
+	TEST_ASSERT_EQUAL(length(queues), GC_QUEUE_COUNT, "gcstats queue count")
+	var/list/failing_types = stats["failing_types"]
+	TEST_ASSERT_EQUAL(length(failing_types), TOPIC_TEST_TOP_TYPES, "gcstats failing type count")
+	var/list/top_entry = failing_types[1]
+	TEST_ASSERT_EQUAL(top_entry["type"], "[fake_types[1]]", "gcstats top failing type")
+	TEST_ASSERT_EQUAL(top_entry["failures"], most_failures + length(fake_types), "gcstats top failing type failures")
+	for(var/entry_index in 2 to length(failing_types))
+		var/list/previous_entry = failing_types[entry_index - 1]
+		var/list/entry = failing_types[entry_index]
+		TEST_ASSERT(previous_entry["failures"] >= entry["failures"], "gcstats failing types are not sorted by failures: [json_encode(failing_types)]")
+	for(var/field in list("qdels", "hard_deletes", "hard_delete_time"))
+		TEST_ASSERT(field in top_entry, "gcstats failing type entry has no [field]: [json_encode(top_entry)]")
+	check_refused("gcstats")
+
+/// Checks the tracy status reply and that tracy refuses bad actions and minutes without starting a capture. It never calls the library.
+/datum/unit_test/world_topic_stats/proc/check_tracy()
+	TEST_ASSERT(!GLOB.profiler_enabled, "a byond-tracy capture is running before the test")
+	var/raw_reply = call_topic("tracy=status&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR)
+	var/list/status = json_decode(raw_reply)
+	for(var/field in TOPIC_TEST_TRACY_STATUS_FIELDS)
+		TEST_ASSERT(field in status, "tracy=status reply has no [field]: [raw_reply]")
+	TEST_ASSERT_EQUAL(status["running"], FALSE, "tracy=status running")
+	TEST_ASSERT_NULL(status["stops_in_seconds"], "tracy=status stops_in_seconds")
+
+	var/list/reply = json_decode(call_topic("tracy=stop&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT_EQUAL(reply["error"], "no capture is running", "tracy=stop with no capture")
+
+	for(var/refused in list("tracy=go", "tracy=START", "tracy=start&tracy=stop", "tracy=start&minutes=0", "tracy=start&minutes=11", "tracy=start&minutes=abc", "tracy=start&minutes=1.5", "tracy=start&minutes=-1", "tracy=start&minutes=100", "tracy=start&minutes=5&minutes=6"))
+		reply = json_decode(call_topic("[refused]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+		TEST_ASSERT(reply["error"], "[refused] was accepted: [json_encode(reply)]")
+	TEST_ASSERT(!GLOB.profiler_enabled, "a refused tracy call started a capture")
+	TEST_ASSERT(!GLOB.tracy_capture_used, "a refused tracy call marked the capture as used")
+
+	// Both guards answer before the library is called, so these starts never reach it.
+	GLOB.profiler_enabled = TRUE
+	reply = json_decode(call_topic("tracy=start&minutes=1&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	GLOB.profiler_enabled = FALSE
+	TEST_ASSERT_EQUAL(reply["error"], "a capture is already running", "tracy=start while a capture runs")
+	GLOB.tracy_capture_used = TRUE
+	reply = json_decode(call_topic("tracy=start&minutes=1&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	GLOB.tracy_capture_used = FALSE
+	TEST_ASSERT_EQUAL(reply["error"], "a capture already ran in this process; the next one can start after the server restarts", "tracy=start after a capture ran")
+	check_refused("tracy=status")
+
+
+/// Fails unless every stats topic call was written to the admin log, and no admin log line has the key.
+/datum/unit_test/world_topic_stats/proc/check_admin_log()
+	for(var/datum/world_topic_handler/handler_type as anything in localhost_handlers)
+		var/expected_line = "World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_LOCAL_ADDR]"
+		TEST_ASSERT(expected_line in GLOB.admin_log, "admin log has no `[expected_line]`")
+		TEST_ASSERT("World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_REMOTE_ADDR]" in GLOB.admin_log, "admin log has no call of [handler_type] from [TOPIC_TEST_REMOTE_ADDR]")
+	for(var/line in GLOB.admin_log)
+		TEST_ASSERT(!findtext(line, TOPIC_TEST_KEY), "admin log line has the comms key: [line]")
+
+#undef TOPIC_TEST_LOCAL_ADDR
+#undef TOPIC_TEST_REMOTE_ADDR
+#undef TOPIC_TEST_KEY
+#undef TOPIC_TEST_MAX_REPLY_BYTES
+#undef TOPIC_TEST_TOP_TYPES
+#undef TOPIC_TEST_TRACY_STATUS_FIELDS

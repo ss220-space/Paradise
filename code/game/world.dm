@@ -130,7 +130,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 	// If we are here, the handler exists, so it needs to be invoked
 	wth = new wth()
-	return wth.invoke(input)
+	return wth.invoke(input, addr)
 
 /world/Reboot(reason, fast_track = FALSE)
 	//special reboot, do none of the normal stuff

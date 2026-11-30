@@ -30,6 +30,7 @@
 #include "test_hard_delete_client_refs.dm"
 #include "test_http_request_options.dm"
 #include "test_init_sanity.dm"
+#include "test_input_watch.dm"
 #include "test_leak_fixes.dm"
 #include "test_log_folder_download.dm"
 #include "test_map_templates.dm"
@@ -66,6 +67,7 @@
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
 #include "test_washing.dm"
+#include "test_world_topic_stats.dm"
 #endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter

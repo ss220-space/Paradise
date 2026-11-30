@@ -88,6 +88,12 @@
 	if(!.)
 		. = b.qdels - a.qdels
 
+/// Sorts qdel items by failures, most first, then by hard deletes.
+/proc/cmp_qdel_item_failures(datum/qdel_item/a, datum/qdel_item/b)
+	. = b.failures - a.failures
+	if(!.)
+		. = b.hard_deletes - a.hard_deletes
+
 /proc/cmp_generic_stat_item_time(list/a, list/b)
 	. = b[STAT_ENTRY_TIME] - a[STAT_ENTRY_TIME]
 	if(!.)
