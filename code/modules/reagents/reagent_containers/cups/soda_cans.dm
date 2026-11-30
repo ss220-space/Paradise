@@ -503,7 +503,7 @@
 	name = "T-Borg's Tonic Water"
 	desc = "Вкус странный, но, по крайней мере, хинин держит Космическую Малярию на расстоянии."
 	icon_state = "tonic"
-	list_reagents = list(/datum/reagent/consumable/drink/cold = 50)
+	list_reagents = list(/datum/reagent/consumable/drink/cold/tonic = 50)
 
 /obj/item/reagent_containers/cup/soda_cans/tonic/get_ru_names()
 	return alist(
