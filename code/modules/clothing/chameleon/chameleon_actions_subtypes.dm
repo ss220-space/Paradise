@@ -77,6 +77,11 @@
 	chameleon_name = "Mask"
 	chameleon_type = /obj/item/clothing/mask
 
+/datum/action/item_action/chameleon/change/mask/initialize_blacklist()
+	. = ..()
+	// Building Lamarr's mask spawns the Lamarr mob
+	chameleon_blacklist |= typecacheof(/obj/item/clothing/mask/facehugger/lamarr)
+
 // Hat
 /datum/action/item_action/chameleon/change/hat
 	chameleon_name = "Hat"
@@ -88,6 +93,14 @@
 		/obj/item/clothing/head/helmet/changeling,
 		/obj/item/clothing/head/helmet/space/changeling,
 	), only_root_path = TRUE)
+
+// Suit hoods and hardsuit helmets stack-trace when built without their suit; apply_outfit still picks them next to one
+/datum/action/item_action/chameleon/change/hat/random_look_names()
+	. = list()
+	for(var/look_name in chameleon_list[chameleon_name])
+		var/look_type = chameleon_list[chameleon_name][look_name]
+		if(!ispath(look_type, /obj/item/clothing/head/hooded) && !ispath(look_type, /obj/item/clothing/head/helmet/space/hardsuit))
+			. += look_name
 
 // Gloves
 /datum/action/item_action/chameleon/change/gloves

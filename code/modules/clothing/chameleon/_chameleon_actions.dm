@@ -332,9 +332,15 @@
 /datum/action/item_action/chameleon/change/proc/select_look(mob/user)
 	ui_interact(user)
 
+/// Names of the looks `random_look()` may pick from.
+/datum/action/item_action/chameleon/change/proc/random_look_names()
+	return chameleon_list[chameleon_name]
+
 /datum/action/item_action/chameleon/change/proc/random_look()
-	var/picked_name = pick(chameleon_list[chameleon_name])
-	update_look(chameleon_list[chameleon_name][picked_name])
+	var/list/look_names = random_look_names()
+	if(!length(look_names))
+		return
+	update_look(chameleon_list[chameleon_name][pick(look_names)])
 
 /datum/action/item_action/chameleon/change/proc/update_look(obj/item/picked_item)
 	var/obj/item/chameleon_item = target
