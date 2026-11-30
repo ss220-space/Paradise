@@ -9,6 +9,9 @@ GLOBAL_DATUM(test_runner, /datum/test_runner)
 	#warn USE_BYOND_TRACY is enabled
 	prof_init()
 #endif
+	if(fexists("tmp/"))
+		fdel("tmp/")
+
 	// IMPORTANT
 	// If you do any SQL operations inside this proc, they must ***NOT*** be ran async. Otherwise players can join mid query
 	// This is BAD.
