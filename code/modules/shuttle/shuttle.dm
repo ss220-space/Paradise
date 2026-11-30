@@ -180,6 +180,12 @@
 	height = 31
 	width = 17
 
+// Preset for explorer ship docks. Created at runtime by SSmapping.create_explorer_docks() for every accessible z-level
+/obj/docking_port/stationary/explorer_ship
+	width = 9
+	height = 14
+	dwidth = 4
+
 /obj/docking_port/stationary/register()
 	if(!SSshuttle)
 		stack_trace("Docking port [src] could not initialize. SSshuttle doesnt exist!")
@@ -520,12 +526,24 @@
 	var/turf_type = old_dock?.turf_type || /turf/space
 	var/area_type = old_dock?.area_type || /area/space
 
+	if(ispath(turf_type, /turf/simulated/floor/planetoid))
+		area_type = /area/planetoid
+
 	//close and lock the dock's airlocks
 	mobile_port.closePortDoors(old_dock)
 
 	var/area/shuttle/areaInstance = mobile_port.areaInstance
 
 	var/list/old_turfs = mobile_port.return_ordered_turfs(mobile_port.x, mobile_port.y, mobile_port.z, mobile_port.dir, areaInstance)
+	// Fallback: if we'd restore the departure area to space, but the departure z-level
+	// has a ZTRAIT_BASETURF (e.g. planetoid), restore to that instead.
+	if(ispath(turf_type, /turf/space) || turf_type == /turf/baseturf_bottom)
+		for(var/turf/departure_turf as anything in old_turfs)
+			if(istype(departure_turf))
+				var/prioritized_baseturf = check_level_trait(departure_turf.z, ZTRAIT_BASETURF)
+				if(prioritized_baseturf && ispath(prioritized_baseturf, /turf/simulated/floor) && !ispath(prioritized_baseturf, /turf/space))
+					turf_type = prioritized_baseturf
+					break
 	var/list/new_turfs = mobile_port.return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir)
 
 	var/rotation = 0
@@ -567,7 +585,9 @@
 			for(var/mob/living/mob in oldT) //check for people leaned on anything
 				if(mob.leaned_object)
 					mob.stop_leaning()
-			oldT.copyTurf(newT)
+			// The air is copied right below and the connectivity is recalculated once the contents have moved in,
+			// so the new turf neither gathers air from its neighbours nor recalculates its connectivity on change
+			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
 
 			//copy over air
 			if(issimulatedturf(newT))
@@ -606,7 +626,8 @@
 			old_shuttle_ceiling.ChangeTurf(old_shuttle_ceiling.old_turf_type)
 
 		/* RESTORE OLD TURF */
-		oldT.ChangeTurf(turf_type, keep_icon = FALSE)
+		// Connectivity is recalculated right below, also when ChangeTurf has nothing to change
+		oldT.ChangeTurf(turf_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
 		oldT.recalculate_atmos_connectivity()
 
 	areaInstance.moving = transit
@@ -1008,7 +1029,7 @@
 		next_request = world.time + 60 SECONDS	//1 minute cooldown
 		to_chat(usr, span_notice("Your request has been received by Centcom."))
 		log_admin("[key_name(usr)] requested to move the transport ferry to Centcom.")
-		message_admins("<b>FERRY: <font color='#EB4E00'>[key_name_admin(usr)] (<a href='byond://?_src_=holder;secretsfun=moveferry'>Move Ferry</a>)</b> is requesting to move the transport ferry to Centcom.</font>")
+		message_admins("<b>FERRY: <font color='#EB4E00'>[key_name_admin(usr)] (<a href='byond://?_src_=holder;[HrefToken()];secretsfun=moveferry'>Move Ferry</a>)</b> is requesting to move the transport ferry to Centcom.</font>")
 		return TRUE
 
 /obj/machinery/computer/shuttle/ruins_transport_shuttle // this shuttle made for station and listening post of ussp since they have lore connection between eachother, btw the shuttle existed before the change but was deleted for some reason.
@@ -1098,15 +1119,23 @@
 	possible_destinations = "freegolem_lavaland"
 	resistance_flags = INDESTRUCTIBLE
 
+/obj/machinery/computer/shuttle/explorer
+	name = "Explorer Ship Console"
+	desc = "Используется для управления исследовательским кораблём."
+	circuit = /obj/item/circuitboard/explorer_shuttle
+	shuttleId = "explorer_ship"
+	possible_destinations = null // Filled at runtime: one dock per accessible z-level, see SSmapping.create_explorer_docks()
+
 //#undef DOCKING_PORT_HIGHLIGHT
 
-/turf/proc/copyTurf(turf/T)
+/// Turns T into a copy of this turf. after_flags are passed to T's ChangeTurf (CHANGETURF_* flags).
+/turf/proc/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
 		var/obj/O
 		if(length(underlays))	//we have underlays, which implies some sort of transparency, so we want to a snapshot of the previous turf as an underlay
 			O = new()
 			O.underlays += T
-		T.ChangeTurf(type, keep_icon = FALSE)
+		T.ChangeTurf(type, keep_icon = FALSE, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays.Cut()
 			T.underlays += O.underlays

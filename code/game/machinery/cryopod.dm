@@ -364,6 +364,8 @@
 	//Drop all items into the pod.
 	for(var/obj/item/I in occupant)
 		occupant.drop_item_ground(I)
+		if(QDELETED(I))
+			continue
 		I.forceMove(src)
 		handle_contents(I)
 
@@ -373,8 +375,8 @@
 				cloner.records.Remove(R)
 
 	//Delete all items not on the preservation list.
+	occupant.move_to_null_space()
 	var/list/items = contents
-	items -= occupant // Don't delete the occupant
 
 	for(var/obj/item/I in items)
 		if(is_pda(I))
