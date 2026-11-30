@@ -293,7 +293,7 @@ PLAYER_REROUTE_CAP 0
 ## Virtual memory size of the server process, in MiB, at which admins get a warning. Acts once per round. 0 disables
 VSZ_WARN_MB 3500
 ## Virtual memory size, in MiB, at which a non-recallable emergency shuttle is called while the round is in progress. Acts once per round, and only with SHUTDOWN_ON_REBOOT. 0 disables
-VSZ_EVAC_MB 3700
+VSZ_EVAC_MB 3800
 ## Virtual memory size, in MiB, at which the round ends at once through the normal round end and reboot. Acts once per round, and only with SHUTDOWN_ON_REBOOT. 0 disables
 VSZ_END_MB 3900
 

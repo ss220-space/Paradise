@@ -904,7 +904,7 @@
 
 /// Virtual memory size of the server process, in MiB, at which a non-recallable shuttle is called once per round. 0 disables
 /datum/config_entry/number/vsz_evac_mb
-	default = 3700
+	default = 3800
 	min_val = 0
 
 /// Virtual memory size of the server process, in MiB, at which the round ends at once. 0 disables
