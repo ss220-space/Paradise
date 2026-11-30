@@ -18,7 +18,6 @@
 		if(belt && !belt.icon_states[belt_icon])
 			TEST_FAIL("[belt.debug_name()] is missing a sprite for the belt overlay for [item_path]. Expected icon state: '[belt_icon]'")
 
-
 /// Makes sure every cached GAGS icon still has its file in tmp/, which icon_metadata() reads from disk
 /datum/unit_test/greyscale_cached_icon_files
 
