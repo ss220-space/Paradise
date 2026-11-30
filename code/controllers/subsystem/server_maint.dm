@@ -20,9 +20,10 @@ SUBSYSTEM_DEF(server_maint)
 	return ..()
 
 /datum/controller/subsystem/server_maint/Initialize()
-	if(fexists("tmp/") && need_cache_clear)
-		fdel("tmp/")
+	if(need_cache_clear)
 		need_cache_clear = FALSE
+		if(fexists("tmp/"))
+			fdel("tmp/")
 
 	if(CONFIG_GET(flag/hub))
 		world.update_hub_visibility(TRUE)
