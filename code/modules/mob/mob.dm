@@ -1583,3 +1583,17 @@ GAME_VERB(/mob, reset_ui_positions_for_mob, "Reset UI Positions", VERB_CATEGORY_
 /// Returns an updated incapacitated bitflag. If a flag is set it means we're incapacitated in that case
 /mob/proc/build_incapacitated()
 	return NONE
+
+/// Can this mob read
+/mob/proc/can_read(atom/viewed_atom, reading_check_flags = (READING_CHECK_LITERACY|READING_CHECK_LIGHT), silent = FALSE)
+	if((reading_check_flags & READING_CHECK_LITERACY) && !is_literate())
+		if(!silent)
+			to_chat(src, span_warning("Вы пытаетесь прочитать [declent_ru(viewed_atom, ACCUSATIVE)], но не можете понять ни слова."))
+		return FALSE
+
+	if((reading_check_flags & READING_CHECK_LIGHT) && !has_light_nearby() && !has_nightvision())
+		if(!silent)
+			to_chat(src, span_warning("Здесь слишком темно, чтобы читать!"))
+		return FALSE
+
+	return TRUE

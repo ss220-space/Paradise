@@ -296,7 +296,7 @@
 
 /obj/machinery/optable/proc/on_mask_moved(datum/source, atom/oldloc, direction)
 	SIGNAL_HANDLER
-	if(oldloc != src)
+	if(oldloc && oldloc != src)
 		UnregisterSignal(oldloc, COMSIG_MOVABLE_MOVED)
 	if(breath_mask.loc && breath_mask.loc != src)
 		RegisterSignal(breath_mask.loc, COMSIG_MOVABLE_MOVED, PROC_REF(check_mask_range))

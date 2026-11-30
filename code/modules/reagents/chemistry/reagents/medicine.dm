@@ -1188,11 +1188,17 @@
 	var/temperature_effect = 40
 
 /datum/reagent/medicine/teporone/on_mob_life(mob/living/M)
-	var/normal_temperature = M?.get_body_temp_normal(apply_change = FALSE)
-	var/difference = M.bodytemperature - normal_temperature
-	if(abs(difference) > temperature_effect)
-		var/current_effect = difference > 0 ? -temperature_effect : temperature_effect
-		M.adjust_bodytemperature(current_effect * TEMPERATURE_DAMAGE_COEFFICIENT)
+	var/target_temp = M.get_body_temp_normal(apply_change = FALSE)
+	if(M.bodytemperature > target_temp)
+		M.adjust_bodytemperature(-20 * TEMPERATURE_DAMAGE_COEFFICIENT, target_temp)
+	else if(M.bodytemperature < (target_temp + 1))
+		M.adjust_bodytemperature(20 * TEMPERATURE_DAMAGE_COEFFICIENT, 0, target_temp)
+	if(ishuman(M))
+		var/mob/living/carbon/human/affected_human = M
+		if(affected_human.coretemperature > target_temp)
+			affected_human.adjust_coretemperature(-20 * TEMPERATURE_DAMAGE_COEFFICIENT, target_temp)
+		else if(affected_human.coretemperature < (target_temp + 1))
+			affected_human.adjust_coretemperature(20 * TEMPERATURE_DAMAGE_COEFFICIENT, 0, target_temp)
 	return ..()
 
 /datum/reagent/medicine/haloperidol

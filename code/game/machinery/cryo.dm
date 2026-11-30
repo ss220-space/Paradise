@@ -443,6 +443,9 @@
 
 		air_contents.set_temperature(clamp(air_contents.temperature() - heat / air_heat_capacity, TCMB, INFINITY))
 		occupant.adjust_bodytemperature(heat / current_heat_capacity, TCMB)
+		if(ishuman(occupant))
+			var/mob/living/carbon/human/humi = occupant
+			humi.adjust_coretemperature(humi.bodytemperature - humi.coretemperature)
 
 /obj/machinery/atmospherics/unary/cryo_cell/proc/go_out()
 	if(!occupant)

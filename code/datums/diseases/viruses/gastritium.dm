@@ -55,5 +55,5 @@
 		burp.set_temperature(TRITIUM_MINIMUM_BURN_TEMPERATURE)
 		if(affected_mob.stat < UNCONSCIOUS)
 			to_chat(affected_mob, span_warning("Твоё горло ощущается горячим!"))
-	affected_mob.visible_message("burps out green gas.", visible_message_flags = EMOTE_MESSAGE)
+	affected_mob.visible_message("отрыгива[PLUR_ET_YUT(affected_mob)] зелёный газ.", visible_message_flags = EMOTE_MESSAGE)
 	astype(affected_mob.loc, /turf)?.blind_release_air(burp)

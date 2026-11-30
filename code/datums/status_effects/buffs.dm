@@ -382,6 +382,9 @@
 	owner.heal_overall_damage(25, 25, affect_robotic = TRUE)
 	owner.remove_CC()
 	owner.set_bodytemperature(owner.get_body_temp_normal(apply_change = FALSE))
+	if(ishuman(owner))
+		var/mob/living/carbon/human/humi = owner
+		humi.set_coretemperature(humi.get_body_temp_normal())
 	if(!ishuman(owner))
 		return TRUE
 	var/mob/living/carbon/human/H = owner

@@ -690,3 +690,7 @@ GLOBAL_LIST_INIT(ru_species, list(
 #define SUFFOCATION_OXYLOSS 3
 /// Modifier to damage dealt every life tick on suffocation when the suffocator is in crit
 #define SUFFOCATION_OXYLOSS_CRIT_MODIFIER 0.22
+
+/// Checking flags for [/mob/proc/can_read()]
+#define READING_CHECK_LITERACY (1<<0)
+#define READING_CHECK_LIGHT (1<<1)

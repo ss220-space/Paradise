@@ -80,6 +80,9 @@
 /obj/item/tank/proc/toggle_internals(mob/living/carbon/mob_target)
 	return mob_target.toggle_internals(src)
 
+/obj/item/tank/ui_action_click(mob/user)
+	toggle_internals(user)
+
 /obj/item/tank/examine(mob/user, show_contents_info = TRUE)
 	. = ..()
 
@@ -143,6 +146,7 @@
 
 	if(istype(I, /obj/item/assembly_holder) && bomb_assemble(I, user))
 		. |= ATTACK_CHAIN_SUCCESS
+
 
 /obj/item/tank/attack_self(mob/user as mob)
 	if(!(air_contents))

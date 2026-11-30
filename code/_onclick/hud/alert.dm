@@ -1001,12 +1001,12 @@
 	return living_owner.stop_leaning()
 
 /atom/movable/screen/alert/bronchodilated
-	name = "Bronchodilated"
-	desc = "You feel like your lungs are larger than usual! You're taking deeper breaths!"
+	name = "Бронходилатация"
+	desc = "Вы чувствуете, что ваши легкие больше обычного! Вы дышите глубже!"
 	overlay_icon = 'icons/obj/surgery.dmi'
 	overlay_state = "lungs"
 
 /atom/movable/screen/alert/bronchoconstricted
-	name = "Bronchocontracted"
-	desc = "You feel like your lungs are smaller than usual! You might need a higher pressure environment/internals to breathe!"
+	name = "Бронхоспазм"
+	desc = "Вы чувствуете, что ваши легкие меньше обычного! Возможно, вам потребуется среда с более высоким давлением или дыхательный аппарат, чтобы дышать!"
 	overlay_state = "bronchoconstricted"
