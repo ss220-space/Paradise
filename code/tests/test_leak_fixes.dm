@@ -25,6 +25,31 @@
 	if(friend in slime.Friends)
 		TEST_FAIL("The slime kept its deleted friend in Friends")
 
+/// Checks that a deleted TTS speaker leaves SStts and gives its local speech channel back to SSsounds, while a live speaker keeps its own.
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel
+
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel/Run()
+	var/mob/living/simple_animal/crab/speaker = allocate(/mob/living/simple_animal/crab)
+	var/mob/living/simple_animal/crab/other = allocate(/mob/living/simple_animal/crab)
+	var/channel = SStts.get_local_channel_by_owner(speaker)
+	var/other_channel = SStts.get_local_channel_by_owner(other)
+	TEST_ASSERT(channel, "SStts reserved no local channel for the speaker")
+	TEST_ASSERT_NOTEQUAL(channel, other_channel, "Two live speakers got the same local channel")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(speaker), channel, "A live speaker did not keep its local channel")
+	TEST_ASSERT(SSsounds.using_channels[num2text(channel)], "The speaker's local channel is not reserved in SSsounds")
+
+	qdel(speaker)
+
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "SStts kept the deleted speaker in tts_local_channels_by_owner")
+	TEST_ASSERT_NULL(SSsounds.using_channels[num2text(channel)], "The deleted speaker's local channel was not given back to SSsounds")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(other), other_channel, "The live speaker lost its local channel")
+	TEST_ASSERT(!(channel in SSsounds.using_channels_by_datum["NO_DATUM"]), "SSsounds still lists the freed channel among the datumless ones")
+
+	// Speech that arrives after the speaker is deleted must not store it again: nothing would free that entry.
+	SStts.get_local_channel_by_owner(speaker)
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "A deleted speaker was stored again in tts_local_channels_by_owner")
+	TEST_ASSERT(SSsounds.using_channels[num2text(other_channel)], "The live speaker's local channel was freed")
+
 /// Checks that the vent clog event lets go of its vents once it is killed.
 /datum/unit_test/room_test/vent_clog_kill_clears_vents
 
@@ -36,6 +61,20 @@
 	event.kill()
 
 	TEST_ASSERT_EQUAL(length(event.vents), 0, "The vent clog event kept its vents after kill()")
+
+/// Checks that a spawners menu lets go of its ghost once the ghost is deleted.
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost
+
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/spawners_menu/menu = new(ghost)
+	TEST_ASSERT_EQUAL(menu.owner, ghost, "The spawners menu did not take its ghost")
+
+	qdel(ghost)
+
+	TEST_ASSERT_NULL(menu.owner, "The spawners menu kept its deleted ghost in owner")
 
 /// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
 /datum/unit_test/room_test/stationary_machinegun_clears_refs
@@ -58,6 +97,28 @@
 	qdel(item)
 	TEST_ASSERT(QDELETED(folded), "Deleting the folded item did not delete the structure inside it")
 	TEST_ASSERT_NULL(item.origin, "The deleted folded item kept its structure in origin")
+
+/// Checks that a spell deleted without RemoveSpell() leaves its mind's and its mob's spell lists.
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists
+
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	var/datum/action/cooldown/spell/vamp_specialize/mind_spell = new
+	human.mind.AddSpell(mind_spell)
+	// A mind transfer adds the mind's spells again, so the list can hold a spell twice.
+	LAZYADD(human.mind.spell_list, mind_spell)
+	var/datum/action/cooldown/spell/vamp_specialize/mob_spell = new
+	human.AddSpell(mob_spell)
+	TEST_ASSERT(mind_spell in human.mind.spell_list, "The mind did not take the spell")
+	TEST_ASSERT(mob_spell in human.mob_spell_list, "The mob did not take the spell")
+
+	// As vamp_specialize/ui_act does once a subclass is picked.
+	qdel(mind_spell)
+	qdel(mob_spell)
+
+	TEST_ASSERT(!(mind_spell in human.mind.spell_list), "The mind kept the deleted spell in spell_list")
+	TEST_ASSERT(!(mob_spell in human.mob_spell_list), "The mob kept the deleted spell in mob_spell_list")
 
 /// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
 /datum/unit_test/room_test/aoe_spell_targeting_follows_owner
@@ -136,3 +197,42 @@
 			if(!QDELETED(spell))
 				TEST_FAIL("[spell.type] was not deleted with [mob_type]")
 				qdel(spell)
+
+/// Checks that blood drawn from a mob still carries its DNA but does not keep the mob after it is deleted.
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor
+
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/obj/item/reagent_containers/cup/glass/drinkingglass/glass = allocate(/obj/item/reagent_containers/cup/glass/drinkingglass)
+	var/donor_dna = donor.dna.unique_enzymes
+	TEST_ASSERT(donor.transfer_blood_to(glass, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = glass.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The glass holds no blood")
+	TEST_ASSERT_EQUAL(blood.data["blood_DNA"], donor_dna, "The blood does not carry the donor's DNA")
+
+	qdel(donor)
+
+	for(var/key in blood.data)
+		if(blood.data[key] == donor)
+			TEST_FAIL("The blood sample kept its deleted donor in data\[[key]\]")
+
+/// Checks that the code reading a blood sample's donor finds the live donor behind the weakref.
+/datum/unit_test/room_test/blood_sample_donor_readers
+
+/datum/unit_test/room_test/blood_sample_donor_readers/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/obj/item/reagent_containers/syringe/syringe = allocate(/obj/item/reagent_containers/syringe)
+	var/obj/item/bee_briefcase/briefcase = allocate(/obj/item/bee_briefcase)
+	TEST_ASSERT(donor.transfer_blood_to(syringe, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = syringe.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The syringe holds no blood")
+
+	var/turf/floor = run_loc_floor_bottom_left
+	blood.reaction_turf(floor, 5)
+	TEST_ASSERT_NOTNULL(locate(/obj/effect/decal/cleanable/blood) in floor, "Blood from a live human donor left no blood on the floor")
+
+	// The injection empties the syringe.
+	briefcase.attackby(syringe, user)
+	TEST_ASSERT(donor in briefcase.blood_list, "The bee briefcase did not take the blood's donor as a friend")
+	LAZYCLEARLIST(briefcase.blood_list)

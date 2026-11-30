@@ -375,11 +375,10 @@ SUBSYSTEM_DEF(tts)
 
 	tts_request_succeeded++
 
-	var/voice = provider.process_response(response)
-	if(!voice)
+	if(!provider.process_response(response, "[filename].ogg"))
+		// Without a file the queued players can never run; a later request for the phrase starts over
+		tts_queue -= filename
 		return
-
-	rustg_file_write(voice, "[filename].ogg", "true")
 
 	if(!CONFIG_GET(flag/tts_cache))
 		addtimer(CALLBACK(src, PROC_REF(cleanup_tts_file), "[filename].ogg"), 30 SECONDS)
@@ -564,12 +563,28 @@ SUBSYSTEM_DEF(tts)
 	output.environment = environment
 	SEND_SOUND(listener, output)
 
-/datum/controller/subsystem/tts/proc/get_local_channel_by_owner(owner)
+/// Returns the sound channel reserved for `owner`'s local speech, reserving one on first use. The channel is freed when `owner` is deleted.
+/datum/controller/subsystem/tts/proc/get_local_channel_by_owner(datum/owner)
 	var/channel = tts_local_channels_by_owner[owner]
-	if(isnull(channel))
-		channel = SSsounds.reserve_sound_channel()
-		tts_local_channels_by_owner[owner] = channel
+	if(!isnull(channel))
+		return channel
+	// A deleted speaker would never send the signal that frees its channel.
+	if(QDELETED(owner))
+		return SSsounds.random_available_channel()
+	channel = SSsounds.reserve_sound_channel()
+	if(!channel)
+		return channel
+	tts_local_channels_by_owner[owner] = channel
+	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_local_channel_owner_deleted))
 	return channel
+
+/// Forgets a deleted speaker and gives its local speech channel back to SSsounds.
+/datum/controller/subsystem/tts/proc/on_local_channel_owner_deleted(datum/owner)
+	SIGNAL_HANDLER
+	var/channel = tts_local_channels_by_owner[owner]
+	tts_local_channels_by_owner -= owner
+	if(channel)
+		SSsounds.free_sound_channel(channel)
 
 /datum/controller/subsystem/tts/proc/cleanup_tts_file(filename)
 	fdel(filename)
@@ -610,7 +625,7 @@ SUBSYSTEM_DEF(tts)
 	. = replacetext(., regex(@"(?<![a-zA-Zа-яёА-ЯЁ])[a-zA-Zа-яёА-ЯЁ]+?(?![a-zA-Zа-яёА-ЯЁ])", "igm"), /proc/tts_word_replacer)
 	for(var/job in tts_job_replacements)
 		. = replacetext(., regex(job, "igm"), tts_job_replacements[job])
-	. = rustg_latin_to_cyrillic(.)
+	. = rustlib_latin_to_cyrillic(.)
 	. = replacetext(., regex(@"-?\d+\.\d+", "g"), /proc/dec_in_words)
 	. = replacetext(., regex(@"-?\d+", "g"), /proc/num_in_words)
 	if(sanitized_messages_caching)
