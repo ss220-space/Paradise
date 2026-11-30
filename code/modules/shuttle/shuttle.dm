@@ -585,7 +585,9 @@
 			for(var/mob/living/mob in oldT) //check for people leaned on anything
 				if(mob.leaned_object)
 					mob.stop_leaning()
-			oldT.copyTurf(newT)
+			// The air is copied right below and the connectivity is recalculated once the contents have moved in,
+			// so the new turf neither gathers air from its neighbours nor recalculates its connectivity on change
+			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
 
 			//copy over air
 			if(issimulatedturf(newT))
@@ -624,7 +626,8 @@
 			old_shuttle_ceiling.ChangeTurf(old_shuttle_ceiling.old_turf_type)
 
 		/* RESTORE OLD TURF */
-		oldT.ChangeTurf(turf_type, keep_icon = FALSE)
+		// Connectivity is recalculated right below, also when ChangeTurf has nothing to change
+		oldT.ChangeTurf(turf_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
 		oldT.recalculate_atmos_connectivity()
 
 	areaInstance.moving = transit
@@ -1125,13 +1128,14 @@
 
 //#undef DOCKING_PORT_HIGHLIGHT
 
-/turf/proc/copyTurf(turf/T)
+/// Turns T into a copy of this turf. after_flags are passed to T's ChangeTurf (CHANGETURF_* flags).
+/turf/proc/copyTurf(turf/T, after_flags = NONE)
 	if(T.type != type)
 		var/obj/O
 		if(length(underlays))	//we have underlays, which implies some sort of transparency, so we want to a snapshot of the previous turf as an underlay
 			O = new()
 			O.underlays += T
-		T.ChangeTurf(type, keep_icon = FALSE)
+		T.ChangeTurf(type, keep_icon = FALSE, after_flags = after_flags)
 		if(length(underlays))
 			T.underlays.Cut()
 			T.underlays += O.underlays

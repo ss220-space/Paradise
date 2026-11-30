@@ -1151,6 +1151,33 @@ What are the archived variables for?
 
 #undef ADD_GAS_IF_EXISTS
 
+#define SCRUBBABLE(bit, gas_var) ((scrub_flags & bit) && gas_var > MINIMUM_MOLE_COUNT)
+
+/// Whether any gas selected by `scrub_flags` (SCRUB_* bits) is above MINIMUM_MOLE_COUNT. Builds no list.
+/datum/gas_mixture/proc/has_scrubbable_gas(scrub_flags)
+	return SCRUBBABLE(SCRUB_O2, private_oxygen) \
+		|| SCRUBBABLE(SCRUB_N2, private_nitrogen) \
+		|| SCRUBBABLE(SCRUB_CO2, private_carbon_dioxide) \
+		|| SCRUBBABLE(SCRUB_PL, private_toxins) \
+		|| SCRUBBABLE(SCRUB_N2O, private_sleeping_agent) \
+		|| SCRUBBABLE(SCRUB_H2, private_hydrogen) \
+		|| SCRUBBABLE(SCRUB_H2O, private_water_vapor) \
+		|| SCRUBBABLE(SCRUB_TRITIUM, private_tritium) \
+		|| SCRUBBABLE(SCRUB_BZ, private_bz) \
+		|| SCRUBBABLE(SCRUB_PLUOXIUM, private_pluoxium) \
+		|| SCRUBBABLE(SCRUB_MIASMA, private_miasma) \
+		|| SCRUBBABLE(SCRUB_FREON, private_freon) \
+		|| SCRUBBABLE(SCRUB_NITRIUM, private_nitrium) \
+		|| SCRUBBABLE(SCRUB_HEALIUM, private_healium) \
+		|| SCRUBBABLE(SCRUB_PROTO_NITRATE, private_proto_nitrate) \
+		|| SCRUBBABLE(SCRUB_ZAUKER, private_zauker) \
+		|| SCRUBBABLE(SCRUB_HALON, private_halon) \
+		|| SCRUBBABLE(SCRUB_HELIUM, private_helium) \
+		|| SCRUBBABLE(SCRUB_ANTINOBLIUM, private_antinoblium) \
+		|| SCRUBBABLE(SCRUB_HYPERNOBLIUM, private_hypernoblium)
+
+#undef SCRUBBABLE
+
 /// Add a specific amount of moles to specified gas or add a new gas to the mix
 /// amount is added so make it negative to remove
 /datum/gas_mixture/proc/adjust_gas(gas, amount)
@@ -1704,6 +1731,10 @@ What are the archived variables for?
 /datum/gas_mixture/readonly
 
 /datum/gas_mixture/readonly/New(datum/gas_mixture/parent)
+	refresh_from(parent)
+
+/// Copies the parent's values into this readonly mixture. Only the parent's refresh paths may call this.
+/datum/gas_mixture/readonly/proc/refresh_from(datum/gas_mixture/parent)
 	private_oxygen = parent.private_oxygen
 	private_carbon_dioxide = parent.private_carbon_dioxide
 	private_nitrogen = parent.private_nitrogen
