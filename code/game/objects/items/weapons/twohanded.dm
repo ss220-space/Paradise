@@ -257,38 +257,6 @@
 	playsound(user, 'sound/magic/fireball.ogg', 160, TRUE)
 	magmite_blast.fire()
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	. = ..()
-
-	if(!proximity_flag)
-		return
-
-	if(is_airlock(target))
-		var/obj/machinery/door/airlock/A = target
-
-		if(!A.requiresID() || A.allowed(user))
-			return
-
-		if(A.locked)
-			to_chat(user, span_notice("The airlock's bolts prevent it from being forced."))
-			return
-
-		if(A.arePowerSystemsOn())
-			user.visible_message(
-				span_warning("[user] jams [user.p_their()] [name] into the airlock and starts prying it open!"),
-				span_warning("You start forcing the airlock open."),
-				span_warning("You hear a metal screeching sound.")
-			)
-			playsound(A, 'sound/machines/airlock_alien_prying.ogg', 150, TRUE)
-			if(!do_after(user, 2.5 SECONDS, A))
-				return
-		user.visible_message(
-			span_warning("[user] forces the airlock open with [user.p_their()] [name]!"),
-			span_warning("You force open the airlock."),
-			span_warning("You hear a metal screeching sound.")
-		)
-		A.open(TRUE)
-
 /obj/item/twohanded/fireaxe/energized
 	desc = "Someone with a love for fire axes decided to turn this one into a high-powered energy weapon. Seems excessive."
 	force_wielded = 30
