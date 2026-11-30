@@ -32,8 +32,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	mask_master = new
 	mask = new
 	shadow = new
-	var/static/icon/aperture = icon(FOV_ANGLE_ICON, "aperture")
-	mask_master.filters = filter(type = "alpha", icon = aperture, flags = MASK_INVERSE)
+	mask_master.filters = filter(type = "alpha", flags = MASK_INVERSE)
 	on_fov_set(parent, degrees, black_fov)
 
 /datum/component/field_of_view/RegisterWithParent()
@@ -44,7 +43,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	RegisterSignal(parent, COMSIG_ATOM_POST_DIR_CHANGE, PROC_REF(on_turn))
 	RegisterSignal(parent, COMSIG_MOB_SIGHT_CHANGE, PROC_REF(on_sight_change))
 	var/mob/living/owner = parent
-	on_turn(owner, null, owner.dir)
+	on_turn(owner, null, owner.dir || SOUTH)
 	on_login(parent)
 
 /datum/component/field_of_view/UnregisterFromParent()
@@ -206,6 +205,13 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	var/facing = EWCOMPONENT(new_dir) || NSCOMPONENT(new_dir)
 	if(!facing || mask.dir == facing)
 		return
+	var/list/offset = dir2offset(facing)
+	var/front_offset = ICON_SIZE_ALL / 2
+	mask.screen_loc = "CENTER-7:[offset[1] * front_offset],CENTER-7:[offset[2] * front_offset]"
+	var/static/list/apertures[WEST]
+	if(!apertures[facing])
+		apertures[facing] = icon(FOV_ANGLE_ICON, "aperture", facing)
+	animate(mask_master.filters[1], icon = apertures[facing], time = 0, flags = ANIMATION_PARALLEL)
 	mask.dir = facing
 
 /datum/component/field_of_view/proc/resize()
@@ -221,9 +227,9 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	SIGNAL_HANDLER
 	if(!shown)
 		return
-	var/extent = max(view_width + 2 * abs(offset_x), view_height + 2 * abs(offset_y))
+	var/extent = max(view_width + 2 * abs(offset_x), view_height + 2 * abs(offset_y)) + ICON_SIZE_ALL
 	var/scale = max(1, extent / FOV_FRAME_SIZE)
-	var/matrix/placement = matrix().Scale(scale).Translate(-offset_x, -offset_y)
+	var/matrix/placement = matrix(scale, 0, -offset_x, 0, scale, -offset_y)
 	animate(mask, transform = placement, time = duration, flags = animation_flags)
 	animate(mask_master.filters[1], x = -offset_x, y = -offset_y, time = duration, flags = animation_flags)
 	if(meson_sight)
@@ -276,7 +282,9 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 			else if(start)
 				var/mutable_appearance/span = mutable_appearance('icons/effects/alphacolors.dmi', "white")
 				span.color = "#303030"
-				span.transform = matrix().Scale(column - start, 1).Translate(ICON_SIZE_X * ((start + column - 1) / 2 - origin.x), ICON_SIZE_Y * (row - origin.y))
+				var/offset_x = ICON_SIZE_X * ((start + column - 1) / 2 - origin.x)
+				var/offset_y = ICON_SIZE_Y * (row - origin.y)
+				span.transform = matrix(column - start, 0, offset_x, 0, 1, offset_y)
 				spans += span
 				start = null
 	overlays = spans
@@ -302,8 +310,8 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 
 /atom/movable/screen/fov_sprite
 	icon = FOV_ANGLE_ICON
+	dir = NONE
 	clear_with_screen = FALSE
-	screen_loc = "CENTER-7,CENTER-7"
 	appearance_flags = TILE_BOUND
 	plane = FIELD_OF_VISION_BLOCKER_PLANE
 	layer = FLASH_LAYER - 1
