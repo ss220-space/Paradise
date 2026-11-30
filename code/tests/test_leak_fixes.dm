@@ -62,6 +62,20 @@
 
 	TEST_ASSERT_EQUAL(length(event.vents), 0, "The vent clog event kept its vents after kill()")
 
+/// Checks that a spawners menu lets go of its ghost once the ghost is deleted.
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost
+
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/spawners_menu/menu = new(ghost)
+	TEST_ASSERT_EQUAL(menu.owner, ghost, "The spawners menu did not take its ghost")
+
+	qdel(ghost)
+
+	TEST_ASSERT_NULL(menu.owner, "The spawners menu kept its deleted ghost in owner")
+
 /// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
 /datum/unit_test/room_test/stationary_machinegun_clears_refs
 
