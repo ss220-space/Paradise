@@ -2,7 +2,7 @@
  * # Unique Datum Identifiers
  *
  * A replacement for plain \refs. Ensures the reference still points to the exact same datum/client,
- * but doesn't prevent GC like tags do.
+ * but doesn't prevent GC like tags do: the Rust map behind it holds no reference to the datum.
  *
  * An unintended side effect of how UIDs are formatted: locate() ignores the number and attempts
  * to locate the reference. This is considered a feature — backwards compatibility.
@@ -64,7 +64,16 @@ GLOBAL_LIST_EMPTY(uid_log)
 	if(!uid)
 		return
 
-	return RUSTLIB_CALL(get_by_uuid, uid)
+	var/datum/found = RUSTLIB_CALL(get_by_uuid, uid)
+	if(isnull(found))
+		return
+
+	// The map holds no reference: the datum may have been garbage-collected and its reference id given to another one.
+	if(found.unique_datum_id != uid)
+		RUSTLIB_CALL(untick_by_uuid, uid)
+		return
+
+	return found
 
 /**
  * If the list `UID_list` contains a datum UID who's type matches `thing`'s type, returns the UID of that datum in the list. Otherwise returns null.

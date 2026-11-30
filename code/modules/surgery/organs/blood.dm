@@ -205,7 +205,8 @@
 
 	switch(blood_type)
 		if(/datum/reagent/blood)
-			blood_data["donor"] = src
+			// A weakref, so a blood sample does not keep a deleted donor alive.
+			blood_data["donor"] = WEAKREF(src)
 			blood_data["blood_DNA"] = copytext(dna.unique_enzymes,1,0)
 			var/list/temp_chem = list()
 			for(var/datum/reagent/R in reagents.reagent_list)
