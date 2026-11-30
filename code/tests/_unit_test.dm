@@ -293,8 +293,6 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 		/obj/mecha/medical/odysseus/full_load,
 		// Needs the spell that creates it
 		/obj/item/melee/touch_attack/alien/transfer_plasma,
-		// Its pipe cleaner coil has no energy_type, so handle_storages() runtimes; maintenance drones hit the same runtime in rounds
-		/obj/item/robot_module/drone,
 		// Explodes on creation, the explosion lands on the test floor after the test
 		/obj/effect/temp_visual/thunderbolt/fancy,
 		// Explodes on Destroy, the explosion lands on the test floor after the test
@@ -346,8 +344,6 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 //	returnable_list += typesof(/obj/effect/decal/cleanable/fuel_pool)
 	//Invoke async in init, skippppp
 //	returnable_list += typesof(/mob/living/silicon/robot/model)
-	// Drones runtime on their module (see /obj/item/robot_module/drone above).
-	returnable_list += typesof(/mob/living/silicon/robot/drone)
 	// Registers a signal on itself that outlives ChangeTurf and runtimes when the next atom initializes on the test floor
 	returnable_list += typesof(/turf/simulated/floor/beach/water)
 	returnable_list += typesof(/turf/simulated/floor/plasteel/reactor_pool)
