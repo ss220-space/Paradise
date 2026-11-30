@@ -322,3 +322,7 @@ GLOBAL_LIST_EMPTY(starlight)
 /turf/space/get_air()
 	RETURN_TYPE(/datum/gas_mixture)
 	return space_gas
+
+/turf/space/private_unsafe_get_air()
+	RETURN_TYPE(/datum/gas_mixture)
+	return space_gas

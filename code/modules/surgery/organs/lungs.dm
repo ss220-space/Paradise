@@ -990,6 +990,7 @@
 	breathe_always.Cut()
 	breath_present.Cut()
 	breath_lost.Cut()
+	treat_as.Cut()
 	switch(species_state)
 		if("человек") // from human to vox
 			safe_oxygen_min = 0

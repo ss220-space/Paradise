@@ -14,11 +14,6 @@
 		mix.private_temperature = temperature
 	return mix
 
-/turf/simulated/Destroy()
-	QDEL_NULL(active_hotspot)
-	QDEL_NULL(wind_effect)
-	return ..()
-
 /turf/simulated/proc/update_visuals(use_initial_air = FALSE)
 	var/datum/gas_mixture/air
 	if(use_initial_air)
@@ -33,6 +28,7 @@
 			for(var/overlay in atmos_overlay_types)
 				vis_contents -= overlay
 			src.atmos_overlay_types = null
+		SSturfs_visualization.turfs_visualisation -= src
 		return
 
 	var/list/moles = air.moles
@@ -48,6 +44,9 @@
 			vis_contents += new_overlay_types - atmos_overlay_types //don't add overlays that already exist
 		else
 			vis_contents += new_overlay_types
+		SSturfs_visualization.turfs_visualisation |= src
+	else
+		SSturfs_visualization.turfs_visualisation -= src
 
 	UNSETEMPTY(new_overlay_types)
 	src.atmos_overlay_types = new_overlay_types

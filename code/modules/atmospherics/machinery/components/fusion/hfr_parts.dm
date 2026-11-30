@@ -203,9 +203,9 @@
 		data["selectable_fuel"] += list(list(
 			"name" = recipe.name,
 			"id" = recipe.id,
-			"requirements" = recipe.requirements,
-			"fusion_byproducts" = recipe.primary_products,
-			"product_gases" = recipe.secondary_products,
+			"requirements" = gas_list_to_gasid_list(recipe.requirements),
+			"fusion_byproducts" = gas_list_to_gasid_list(recipe.primary_products),
+			"product_gases" = gas_list_to_gasid_list(recipe.secondary_products),
 			"recipe_cooling_multiplier" = recipe.negative_temperature_multiplier,
 			"recipe_heating_multiplier" = recipe.positive_temperature_multiplier,
 			"energy_loss_multiplier" = recipe.energy_concentration_multiplier,

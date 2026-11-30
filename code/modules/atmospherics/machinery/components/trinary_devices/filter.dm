@@ -8,7 +8,7 @@
 	/// Rate of transfer of the gases to the outputs
 	var/transfer_rate = MAX_TRANSFER_RATE
 	/// What gases are we filtering, by typepath
-	var/list/filter_type = list()
+	var/list/filter_type = list(/datum/gas/plasma = TRUE)
 
 /obj/machinery/atmospherics/trinary/filter/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))

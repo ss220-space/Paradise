@@ -33,6 +33,8 @@
 /turf/simulated/Destroy(force)
 	if(is_station_level(z))
 		GLOB.station_turfs -= src
+	QDEL_NULL(active_hotspot)
+	QDEL_NULL(wind_effect)
 	return ..()
 
 /turf/simulated/add_debris_element()

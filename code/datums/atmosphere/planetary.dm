@@ -72,11 +72,11 @@
 	id = PLANETOID_DEFAULT_ATMOS
 
 	base_gases = list(
-		ATMOSPHERE_OXYGEN = MOLES_O2STANDARD,
-		ATMOSPHERE_NITROGEN = MOLES_N2STANDARD,
+		/datum/gas/oxygen = MOLES_O2STANDARD,
+		/datum/gas/nitrogen = MOLES_N2STANDARD,
 	)
 	normal_gases = list(
-		ATMOSPHERE_CARBON_DIOXIDE = 5,
+		/datum/gas/carbon_dioxide = 5,
 	)
 	restricted_gases = list()
 	restricted_chance = 0
