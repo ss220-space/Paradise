@@ -25,6 +25,31 @@
 	if(friend in slime.Friends)
 		TEST_FAIL("The slime kept its deleted friend in Friends")
 
+/// Checks that a deleted TTS speaker leaves SStts and gives its local speech channel back to SSsounds, while a live speaker keeps its own.
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel
+
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel/Run()
+	var/mob/living/simple_animal/crab/speaker = allocate(/mob/living/simple_animal/crab)
+	var/mob/living/simple_animal/crab/other = allocate(/mob/living/simple_animal/crab)
+	var/channel = SStts.get_local_channel_by_owner(speaker)
+	var/other_channel = SStts.get_local_channel_by_owner(other)
+	TEST_ASSERT(channel, "SStts reserved no local channel for the speaker")
+	TEST_ASSERT_NOTEQUAL(channel, other_channel, "Two live speakers got the same local channel")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(speaker), channel, "A live speaker did not keep its local channel")
+	TEST_ASSERT(SSsounds.using_channels[num2text(channel)], "The speaker's local channel is not reserved in SSsounds")
+
+	qdel(speaker)
+
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "SStts kept the deleted speaker in tts_local_channels_by_owner")
+	TEST_ASSERT_NULL(SSsounds.using_channels[num2text(channel)], "The deleted speaker's local channel was not given back to SSsounds")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(other), other_channel, "The live speaker lost its local channel")
+	TEST_ASSERT(!(channel in SSsounds.using_channels_by_datum["NO_DATUM"]), "SSsounds still lists the freed channel among the datumless ones")
+
+	// Speech that arrives after the speaker is deleted must not store it again: nothing would free that entry.
+	SStts.get_local_channel_by_owner(speaker)
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "A deleted speaker was stored again in tts_local_channels_by_owner")
+	TEST_ASSERT(SSsounds.using_channels[num2text(other_channel)], "The live speaker's local channel was freed")
+
 /// Checks that the vent clog event lets go of its vents once it is killed.
 /datum/unit_test/room_test/vent_clog_kill_clears_vents
 
@@ -36,6 +61,20 @@
 	event.kill()
 
 	TEST_ASSERT_EQUAL(length(event.vents), 0, "The vent clog event kept its vents after kill()")
+
+/// Checks that a spawners menu lets go of its ghost once the ghost is deleted.
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost
+
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/spawners_menu/menu = new(ghost)
+	TEST_ASSERT_EQUAL(menu.owner, ghost, "The spawners menu did not take its ghost")
+
+	qdel(ghost)
+
+	TEST_ASSERT_NULL(menu.owner, "The spawners menu kept its deleted ghost in owner")
 
 /// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
 /datum/unit_test/room_test/stationary_machinegun_clears_refs
@@ -58,3 +97,181 @@
 	qdel(item)
 	TEST_ASSERT(QDELETED(folded), "Deleting the folded item did not delete the structure inside it")
 	TEST_ASSERT_NULL(item.origin, "The deleted folded item kept its structure in origin")
+
+/// Checks that a spell deleted without RemoveSpell() leaves its mind's and its mob's spell lists.
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists
+
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	var/datum/action/cooldown/spell/vamp_specialize/mind_spell = new
+	human.mind.AddSpell(mind_spell)
+	// A mind transfer adds the mind's spells again, so the list can hold a spell twice.
+	LAZYADD(human.mind.spell_list, mind_spell)
+	var/datum/action/cooldown/spell/vamp_specialize/mob_spell = new
+	human.AddSpell(mob_spell)
+	TEST_ASSERT(mind_spell in human.mind.spell_list, "The mind did not take the spell")
+	TEST_ASSERT(mob_spell in human.mob_spell_list, "The mob did not take the spell")
+
+	// As vamp_specialize/ui_act does once a subclass is picked.
+	qdel(mind_spell)
+	qdel(mob_spell)
+
+	TEST_ASSERT(!(mind_spell in human.mind.spell_list), "The mind kept the deleted spell in spell_list")
+	TEST_ASSERT(!(mob_spell in human.mob_spell_list), "The mob kept the deleted spell in mob_spell_list")
+
+/// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
+/datum/unit_test/room_test/aoe_spell_targeting_follows_owner
+
+/datum/unit_test/room_test/aoe_spell_targeting_follows_owner/Run()
+	var/mob/living/carbon/human/first = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/second = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/aoe/blind/spell = new
+	TEST_ASSERT_NULL(spell.targeting, "A new aoe spell made its targeting before it was used")
+
+	spell.Grant(first)
+	var/list/targets = spell.get_things_to_cast_on(first)
+	TEST_ASSERT_NOTNULL(spell.targeting, "The aoe spell made no targeting for its cast")
+	TEST_ASSERT_EQUAL(spell.targeting.owner, first, "The aoe spell's targeting does not see its owner")
+	TEST_ASSERT(second in targets, "The aoe spell did not find the mob next to its owner")
+	TEST_ASSERT(!(first in targets), "The aoe spell targeted its own owner")
+
+	var/datum/aoe_targeting/old_targeting = spell.targeting
+	spell.Grant(second)
+	TEST_ASSERT_NULL(spell.targeting, "The aoe spell kept its targeting after it was removed from its first owner")
+	TEST_ASSERT(QDELETED(old_targeting), "The aoe spell's old targeting was not deleted")
+	targets = spell.get_things_to_cast_on(second)
+	TEST_ASSERT_EQUAL(spell.targeting.owner, second, "The aoe spell's targeting did not follow it to the second owner")
+	TEST_ASSERT(first in targets, "The moved aoe spell did not find its first owner")
+	TEST_ASSERT(!(second in targets), "The moved aoe spell targeted its new owner")
+
+	old_targeting = spell.targeting
+	qdel(second)
+	TEST_ASSERT_NULL(spell.owner, "The aoe spell kept its deleted owner")
+	TEST_ASSERT_NULL(spell.targeting, "An ownerless aoe spell kept its targeting")
+	TEST_ASSERT(QDELETED(old_targeting), "The ownerless aoe spell's targeting was not deleted")
+	TEST_ASSERT_NULL(old_targeting.parent, "The deleted targeting kept its spell")
+	qdel(spell)
+
+/// Checks that a list-target spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
+/datum/unit_test/room_test/list_target_spell_targeting_follows_owner
+
+/datum/unit_test/room_test/list_target_spell_targeting_follows_owner/Run()
+	var/mob/living/carbon/human/first = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/second = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/list_target/remotetalk/spell = new
+	TEST_ASSERT_NULL(spell.targeting, "A new list-target spell made its targeting before it was used")
+
+	spell.Grant(first)
+	spell.get_list_targets(first, spell.target_radius)
+	TEST_ASSERT_NOTNULL(spell.targeting, "The list-target spell made no targeting for its cast")
+	TEST_ASSERT_EQUAL(spell.targeting.owner, first, "The list-target spell's targeting does not see its owner")
+
+	var/datum/aoe_targeting/old_targeting = spell.targeting
+	spell.Grant(second)
+	TEST_ASSERT_NULL(spell.targeting, "The list-target spell kept its targeting after it was removed from its first owner")
+	TEST_ASSERT(QDELETED(old_targeting), "The list-target spell's old targeting was not deleted")
+	spell.get_list_targets(second, spell.target_radius)
+	TEST_ASSERT_EQUAL(spell.targeting.owner, second, "The list-target spell's targeting did not follow it to the second owner")
+
+	old_targeting = spell.targeting
+	qdel(second)
+	TEST_ASSERT_NULL(spell.owner, "The list-target spell kept its deleted owner")
+	TEST_ASSERT_NULL(spell.targeting, "An ownerless list-target spell kept its targeting")
+	TEST_ASSERT(QDELETED(old_targeting), "The ownerless list-target spell's targeting was not deleted")
+	TEST_ASSERT_NULL(old_targeting.parent, "The deleted targeting kept its spell")
+	qdel(spell)
+
+/// Checks that the spells a statue and a space dragon give themselves are deleted with them.
+/datum/unit_test/room_test/mob_innate_aoe_spells_are_deleted
+
+/datum/unit_test/room_test/mob_innate_aoe_spells_are_deleted/Run()
+	for(var/mob_type in list(/mob/living/simple_animal/hostile/statue, /mob/living/simple_animal/hostile/megafauna/dragon/space_dragon))
+		var/mob/living/spell_mob = allocate(mob_type)
+		var/list/spells = list()
+		for(var/datum/action/cooldown/spell/spell in spell_mob.actions)
+			spells += spell
+		TEST_ASSERT(length(spells), "[mob_type] did not get its spells")
+		qdel(spell_mob)
+		for(var/datum/action/cooldown/spell/spell as anything in spells)
+			if(!QDELETED(spell))
+				TEST_FAIL("[spell.type] was not deleted with [mob_type]")
+				qdel(spell)
+
+/// Checks that blood drawn from a mob still carries its DNA but does not keep the mob after it is deleted.
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor
+
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/obj/item/reagent_containers/cup/glass/drinkingglass/glass = allocate(/obj/item/reagent_containers/cup/glass/drinkingglass)
+	var/donor_dna = donor.dna.unique_enzymes
+	TEST_ASSERT(donor.transfer_blood_to(glass, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = glass.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The glass holds no blood")
+	TEST_ASSERT_EQUAL(blood.data["blood_DNA"], donor_dna, "The blood does not carry the donor's DNA")
+
+	qdel(donor)
+
+	for(var/key in blood.data)
+		if(blood.data[key] == donor)
+			TEST_FAIL("The blood sample kept its deleted donor in data\[[key]\]")
+
+/// Checks that the code reading a blood sample's donor finds the live donor behind the weakref.
+/datum/unit_test/room_test/blood_sample_donor_readers
+
+/datum/unit_test/room_test/blood_sample_donor_readers/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/obj/item/reagent_containers/syringe/syringe = allocate(/obj/item/reagent_containers/syringe)
+	var/obj/item/bee_briefcase/briefcase = allocate(/obj/item/bee_briefcase)
+	TEST_ASSERT(donor.transfer_blood_to(syringe, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = syringe.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The syringe holds no blood")
+
+	var/turf/floor = run_loc_floor_bottom_left
+	blood.reaction_turf(floor, 5)
+	TEST_ASSERT_NOTNULL(locate(/obj/effect/decal/cleanable/blood) in floor, "Blood from a live human donor left no blood on the floor")
+
+	// The injection empties the syringe.
+	briefcase.attackby(syringe, user)
+	TEST_ASSERT(donor in briefcase.blood_list, "The bee briefcase did not take the blood's donor as a friend")
+	LAZYCLEARLIST(briefcase.blood_list)
+
+/// Checks that a cryopod does not keep its despawned occupant in its recursive contents.
+/datum/unit_test/room_test/cryopod_despawn_forgets_occupant
+
+/datum/unit_test/room_test/cryopod_despawn_forgets_occupant/Run()
+	var/obj/machinery/cryopod/pod = allocate(/obj/machinery/cryopod)
+	pod.control_computer = allocate(/obj/machinery/computer/cryopod)
+	pod.syndicate = TRUE
+	var/mob/living/carbon/human/occupant = allocate(/mob/living/carbon/human)
+	pod.take_occupant(occupant)
+	TEST_ASSERT(occupant in LAZYACCESS(pod.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE), "The pod did not add its occupant to its hearing recursive contents")
+
+	pod.despawn_occupant()
+
+	TEST_ASSERT(QDELETED(occupant), "The pod did not delete its occupant")
+	if(occupant in LAZYACCESS(pod.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE))
+		TEST_FAIL("The pod kept its despawned occupant in its hearing recursive contents")
+
+/// Checks that a ghost made inside its body, as ghostize() makes it, is not kept in the body's hearing recursive contents or carried by the body into grid cells.
+/datum/unit_test/room_test/ghost_leaves_body_hearing_contents
+
+/datum/unit_test/room_test/ghost_leaves_body_hearing_contents/Run()
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	TEST_ASSERT_EQUAL(ghost.loc, get_turf(body), "The ghost did not move from its body to the body's turf")
+	TEST_ASSERT(HAS_TRAIT(ghost, TRAIT_HEARING_SENSITIVE), "The ghost is not hearing sensitive")
+	if(ghost in LAZYACCESS(body.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE))
+		TEST_FAIL("The body kept its ghost in its hearing recursive contents after the ghost left it")
+	qdel(ghost)
+
+	var/turf/body_turf = get_turf(body)
+	var/turf/far_turf = locate(body_turf.x + SPATIAL_GRID_CELLSIZE, body_turf.y, body_turf.z)
+	if(!far_turf)
+		far_turf = locate(body_turf.x - SPATIAL_GRID_CELLSIZE, body_turf.y, body_turf.z)
+	TEST_ASSERT_NOTNULL(far_turf, "No turf one grid cell away from the body")
+	body.forceMove(far_turf)
+	var/datum/spatial_grid_cell/far_cell = SSspatial_grid.get_cell_of(body)
+	if(ghost in far_cell.hearing_contents)
+		TEST_FAIL("The body carried its deleted ghost into the hearing contents of a new grid cell")
