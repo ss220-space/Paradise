@@ -242,13 +242,15 @@
 	return default_deconstruction_crowbar(user, I)
 
 /obj/machinery/kitchen_machine/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
-		return .
+		return FALSE
 	special_grab_attack(grabbed_thing, grabber)
+	return TRUE
 
 /obj/machinery/kitchen_machine/proc/special_grab_attack(atom/movable/grabbed_thing, mob/living/grabber)
 	to_chat(grabber, span_warning("Вы не можете просто взять и поместить [grabbed_thing.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
+	return FALSE
 
 /obj/machinery/kitchen_machine/proc/add_item(obj/item/I, mob/user)
 	if(I.loc == user)

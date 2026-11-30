@@ -799,7 +799,9 @@
  * Return `TRUE` to skip further actions in unarmed attack chain.
  */
 /atom/proc/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	return TRUE
+	SHOULD_CALL_PARENT(TRUE)
+	SEND_SIGNAL(src, COMSIG_ATOM_GRAB_ATTACK, grabber, grabbed_thing)
+	return FALSE
 
 /// This proc applies special effects of a mob hitting something, be it a wall, structure, or window. You can set mob_hurt to false to avoid double dipping through subtypes if returning ..()
 /atom/proc/hit_by_thrown_mob(mob/living/throwned_mob, datum/thrownthing/throwingdatum, damage, mob_hurt = FALSE, self_hurt = FALSE)

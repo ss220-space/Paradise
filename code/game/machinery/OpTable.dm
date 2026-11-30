@@ -105,11 +105,12 @@
 	update_patient()
 
 /obj/machinery/optable/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(!iscarbon(grabbed_thing))
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	take_patient(grabbed_thing, grabber)
+	return TRUE
 
 /obj/machinery/optable/wrench_act(mob/user, obj/item/I)
 	. = TRUE

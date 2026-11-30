@@ -14,13 +14,14 @@
 
 	RegisterSignals(target, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON), PROC_REF(enter_water))
 	RegisterSignal(target, COMSIG_ATOM_EXITED, PROC_REF(out_of_water))
+	RegisterSignal(target, COMSIG_ATOM_GRAB_ATTACK, PROC_REF(on_grab_attack))
 	for(var/atom/movable/movable as anything in target.contents)
 		if(!(movable.flags & INITIALIZED) || movable.invisibility >= INVISIBILITY_OBSERVER) //turfs initialize before movables
 			continue
 		enter_water(target, movable)
 
 /datum/element/watery_tile/Detach(turf/source)
-	UnregisterSignal(source, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, COMSIG_ATOM_EXITED))
+	UnregisterSignal(source, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, COMSIG_ATOM_EXITED, COMSIG_ATOM_GRAB_ATTACK))
 	for(var/atom/movable/movable as anything in source.contents)
 		out_of_water(source, movable)
 	return ..()
@@ -67,6 +68,70 @@
 /datum/element/watery_tile/proc/dip_out(mob/living/source)
 	SIGNAL_HANDLER
 	source.remove_status_effect(/datum/status_effect/watery_tile_wetness)
+
+/datum/element/watery_tile/proc/on_grab_attack(turf/source, mob/living/grabber, atom/movable/grabbed_thing)
+	SIGNAL_HANDLER
+	if(grabber.grab_state < GRAB_NECK || !isliving(grabbed_thing))
+		return grabber.Move_Pulled(source)
+
+	var/mob/living/victim = grabbed_thing
+	if(victim.loc != source)
+		if(victim.Adjacent(source))
+			return grabber.Move_Pulled(source)
+		return FALSE
+
+	if(DOING_INTERACTION_WITH_TARGET(grabber, victim))
+		return TRUE
+
+	INVOKE_ASYNC(src, PROC_REF(dunk_in_water), source, grabber, victim)
+	return TRUE
+
+/datum/element/watery_tile/proc/dunk_in_water(turf/source, mob/living/grabber, mob/living/victim)
+	if(!knockdown_drowning_victim(source, victim, grabber))
+		return
+
+	while(!QDELETED(victim) && !QDELETED(grabber) && victim.stat != DEAD && victim.loc == source)
+		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
+			break
+		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, TRUE))
+			break
+		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
+			break
+		grabber.visible_message(
+			span_danger("[DECLENT_RU_CAP(grabber, NOMINATIVE)] пыта[PLUR_ET_YUT(grabber)]ся утопить [victim.declent_ru(ACCUSATIVE)]."),
+			span_danger("Вы пытаетесь утопить [victim.declent_ru(ACCUSATIVE)]!"),
+			span_danger("Где-то слышны булькающие звуки и всплески воды.")
+		)
+		playsound(victim.loc, 'sound/effects/slosh.ogg', 25, TRUE)
+		if(!do_after(grabber, 2 SECONDS, victim, NONE))
+			grabber.balloon_alert(grabber, "не двигайтесь!")
+			break
+		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
+			break
+		victim.adjustOxyLoss(15)
+		playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
+
+/datum/element/watery_tile/proc/knockdown_drowning_victim(turf/source, mob/living/victim, mob/living/grabber, time_to_knockdown = 2 SECONDS, only_set_resting = FALSE)
+	if(IS_HORIZONTAL(victim))
+		return TRUE
+
+	grabber.visible_message(
+		span_danger("[DECLENT_RU_CAP(grabber, NOMINATIVE)] пыта[PLUR_ET_YUT(grabber)]ся сбить с ног [victim.declent_ru(ACCUSATIVE)]."),
+		span_danger("Вы пытаетесь сбить с ног [victim.declent_ru(ACCUSATIVE)]!")
+	)
+
+	if(!do_after(grabber, time_to_knockdown, victim))
+		return FALSE
+
+	if(QDELETED(victim) || QDELETED(grabber) || victim.loc != source)
+		return FALSE
+
+	if(only_set_resting)
+		victim.set_resting(TRUE, instant = TRUE)
+		return TRUE
+
+	victim.apply_effect(2.5 SECONDS, KNOCKDOWN)
+	return TRUE
 
 ///Added by the watery_tile element. Keep adding wet stacks over time until removed from the watery turf.
 /datum/status_effect/watery_tile_wetness

@@ -494,48 +494,49 @@
 	balloon_alert_to_viewers("субъект отклонен")
 
 /obj/machinery/cryopod/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/target = grabbed_thing
 	if(occupant)
 		to_chat(grabber, span_notice("[src] is in use."))
-		return .
+		return FALSE
 	if(target.stat == DEAD)
 		to_chat(grabber, span_notice("Dead people can not be put into cryo."))
-		return .
+		return FALSE
 	if(target.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[target] will not fit into the [src] because [target.p_they()] [target.p_have()] a slime latched onto [target.p_their()] head."))
-		return .
+		return FALSE
 	if(!check_occupant_allowed(target))
-		return .
+		return FALSE
 
 	var/willing = null //We don't want to allow people to be forced into despawning.
 	time_till_despawn = initial(time_till_despawn)
 	if(target.client)
 		if(tgui_alert(target, "Would you like to enter long-term storage?", "Cryosleep", list("Yes", "No")) == "Yes")
 			if(!target || !grabber || grabber.pulling != target || !grabber.Adjacent(src))
-				return .
+				return FALSE
 			willing = willing_time_divisor
 	else
 		willing = 1
 
 	if(!willing)
-		return .
+		return FALSE
 
 	visible_message("[grabber] starts putting [target.name] into [src].")
 	if(!do_after(grabber, 2 SECONDS, target))
 		to_chat(grabber, span_notice("You stop putting [target] into the cryopod."))
-		return .
+		return FALSE
 
 	if(!target || !grabber || grabber.pulling != target || !grabber.Adjacent(src))
-		return .
+		return FALSE
 
 	if(occupant || target.stat == DEAD || target.has_buckled_mobs())
-		return .
+		return FALSE
 
 	add_fingerprint(grabber)
 	take_occupant(target, willing)
+	return TRUE
 
 /obj/machinery/cryopod/mouse_drop_receive(atom/movable/O, mob/user, params)
 	if(O.loc == user) //no you can't pull things out of your ass

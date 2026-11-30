@@ -886,8 +886,8 @@
 	return FALSE
 
 /turf/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
-	grabber.Move_Pulled(src)
+	. = ..()
+	return grabber.Move_Pulled(src)
 
 /// Generates a space underlay for a turf
 /// This provides proper lighting support alongside just looking nice
