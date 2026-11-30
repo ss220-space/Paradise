@@ -193,6 +193,12 @@
 		to_chat(user, span_notice("Activate the machine first by using a multitool on the interface."))
 		ui.close()
 
+/obj/machinery/hypertorus/interface/proc/gas_list_to_gasid_list(list/gas_list)
+	var/list/gasid_list = list()
+	for(var/datum/gas/gas as anything in gas_list)
+		gasid_list += gas.id
+	return gasid_list
+
 /obj/machinery/hypertorus/interface/ui_static_data()
 	var/data = list()
 	data["base_max_temperature"] = FUSION_MAXIMUM_TEMPERATURE

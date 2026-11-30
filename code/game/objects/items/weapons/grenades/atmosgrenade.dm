@@ -26,7 +26,7 @@
 /obj/item/grenade/gas/knockout
 	name = "knockout grenade"
 	desc = "A grenade that releases pure N2O gas."
-	spawn_contents = GAS_N2
+	spawn_contents = GAS_N2O
 	temp_amount = T20C
 
 /obj/item/grenade/gas/oxygen

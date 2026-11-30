@@ -89,6 +89,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	if(value != clamped)
 		stack_trace("Out-of-bounds value [value] clamped to [clamped].")
 	private_temperature = clamped
+	set_dirty()
 
 /datum/gas_mixture/proc/hotspot_temperature()
 	return private_hotspot_temperature

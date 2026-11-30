@@ -52,7 +52,7 @@
 /obj/machinery/atmospherics/unary/tank/nitrogen
 	name = "Pressure Tank (Nitrogen)"
 	icon_state = MAP_SWITCH("n2_map", "n2")
-	gas_type = /datum/gas/carbon_dioxide
+	gas_type = /datum/gas/nitrogen
 
 /obj/machinery/atmospherics/unary/tank/carbon_dioxide
 	name = "Pressure Tank (Carbon Dioxide)"
