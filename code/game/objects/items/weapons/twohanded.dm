@@ -207,13 +207,7 @@
 	icon_state = "magmite_axe0"
 	base_icon_state = "magmite_axe"
 	hitsound = 'sound/effects/wounds/sizzle2.ogg'
-	force_unwielded = 14
-	force_wielded = 36
-	throwforce = 25
 	damtype = "fire"
-	sharp = TRUE
-	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
-	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
 	resistance_flags = FIRE_PROOF | LAVA_PROOF
 	var/obj/projectile/magmite_blast/magmiteblast = /obj/projectile/magmite_blast
 
