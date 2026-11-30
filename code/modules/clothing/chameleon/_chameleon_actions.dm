@@ -318,7 +318,7 @@
 /datum/action/item_action/chameleon/change/proc/add_chameleon_items(type_to_add)
 	chameleon_typecache |= typecacheof(type_to_add)
 	for(var/obj/item/item_type as anything in chameleon_typecache)
-		if(chameleon_blacklist[item_type] || (item_type::item_flags & ABSTRACT) || !item_type::icon_state)
+		if(chameleon_blacklist[item_type] || (item_type::item_flags & ABSTRACT) || !item_type::icon_state || item_type::chameleon_forbidden)
 			continue
 		var/chameleon_item_name = "[replacetext(item_type::name, "\improper","")]_[item_type::icon_state]"
 		var/item_exist = FALSE
@@ -332,15 +332,9 @@
 /datum/action/item_action/chameleon/change/proc/select_look(mob/user)
 	ui_interact(user)
 
-/// Names of the looks `random_look()` may pick from.
-/datum/action/item_action/chameleon/change/proc/random_look_names()
-	return chameleon_list[chameleon_name]
-
 /datum/action/item_action/chameleon/change/proc/random_look()
-	var/list/look_names = random_look_names()
-	if(!length(look_names))
-		return
-	update_look(chameleon_list[chameleon_name][pick(look_names)])
+	var/picked_name = pick(chameleon_list[chameleon_name])
+	update_look(chameleon_list[chameleon_name][picked_name])
 
 /datum/action/item_action/chameleon/change/proc/update_look(obj/item/picked_item)
 	var/obj/item/chameleon_item = target
