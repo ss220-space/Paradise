@@ -115,7 +115,7 @@
 		return
 
 	if(can_grab_attack(atom, proximity_flag))
-		if(atom.grab_attack(src, pulling))
+		if(!atom.grab_attack(src, pulling))
 			return
 
 		changeNext_move(grab_state > GRAB_PASSIVE ? CLICK_CD_GRABBING : CLICK_CD_PULLING)
