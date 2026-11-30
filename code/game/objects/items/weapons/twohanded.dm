@@ -152,7 +152,6 @@
 	base_icon_state = "bone_axe"
 	force_wielded = 30
 	throwforce = 20
-	sharp = TRUE
 	needs_permit = TRUE
 
 /obj/item/twohanded/fireaxe/boneaxe/get_ru_names()
