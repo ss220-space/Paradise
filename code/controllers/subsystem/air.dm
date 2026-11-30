@@ -172,6 +172,7 @@ SUBSYSTEM_DEF(air)
 	cust["interesting turfs"] = interesting_tile_count
 	cust["hotspots"] = hotspot_count
 	cust["windy turfs"] = windy_tile_count
+	cust["milla tick ms"] = cost_milla_tick
 	.["cost"] = cost_full.last_complete_ms
 	.["custom"] = cust
 
