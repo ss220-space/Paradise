@@ -13,6 +13,7 @@
 /datum/unit_test/vampire_thrall_removal
 
 /datum/unit_test/vampire_thrall_removal/Run()
+	var/huds_before = length(GLOB.all_huds)
 	var/mob/living/carbon/human/master = allocate(/mob/living/carbon/human)
 	var/mob/living/carbon/human/thrall = allocate(/mob/living/carbon/human)
 	master.mind_initialize()
@@ -29,8 +30,10 @@
 	master.mind.som = null
 	if(slaved)
 		slaved.leave_serv_hud(master.mind)
+		QDEL_NULL(slaved.thrallhud)
 		qdel(slaved)
 	SSticker.minds -= list(master.mind, thrall.mind)
+	TEST_ASSERT_EQUAL(length(GLOB.all_huds), huds_before, "HUDs left after the test")
 
 /datum/unit_test/vampire_thrall_removal/proc/check_removal(mob/living/carbon/human/thrall, datum/antagonist/mindslave/thrall/thrall_datum, datum/antagonist/vampire/vampire)
 	TEST_ASSERT(isvampirethrall(thrall), "The thrall did not become a vampire thrall")
