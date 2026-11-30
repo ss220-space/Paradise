@@ -33,7 +33,7 @@
 	if(!center)
 		return FALSE
 
-	for(var/turf/turf as anything in RANGE_TURFS(center, range))
+	for(var/turf/turf as anything in RANGE_TURFS(range, center))
 		if(!is_safe_turf(turf, extended_safety_checks = TRUE))
 			return FALSE
 
