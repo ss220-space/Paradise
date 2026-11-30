@@ -211,9 +211,10 @@
 		COMSIG_MOB_LOGOUT,
 	))
 
-obj/item/paper_bundle/proc/viewer_writing_state_change(mob/living/source)
+/obj/item/paper_bundle/proc/viewer_writing_state_change(mob/living/source)
 	SIGNAL_HANDLER
-	ui_interact(source)
+
+	INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, ui_interact), source)
 
 /obj/item/paper_bundle/ui_data(mob/user)
 	var/list/data = list()
