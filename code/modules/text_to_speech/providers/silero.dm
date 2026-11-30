@@ -31,24 +31,27 @@
 	// var/json_body = json_encode(req_body)
 	// log_debug(json_body)
 
-	SShttp.create_async_request(RUSTG_HTTP_METHOD_POST, api_url, json_encode(req_body), list("content-type" = "application/json"), proc_callback)
+	SShttp.create_async_request(RUSTG_HTTP_METHOD_POST, api_url, json_encode(req_body), list("content-type" = "application/json"), proc_callback, TTS_REQUEST_TIMEOUT_SECONDS)
 
 	return TRUE
 
-/datum/tts_provider/silero/process_response(datum/http_response/response)
-	var/data = json_decode(response.body)
-	// log_debug(response.body)
+/datum/tts_provider/silero/process_response(datum/http_response/response, file_path)
+	// The audio is decoded and written in Rust; only the small meta list comes back
+	var/list/meta = json_decode(rustlib_tts_save_silero(response.body, file_path))
 
-	if(data["timings"]["003_tts_time"] > 3)
-		is_throttled = TRUE
-		throttled_until = world.time + 15 SECONDS
+	// The meta fields are absent when the body did not parse as a Silero response
+	if("requestInQueue" in meta)
+		if(meta["003_tts_time"] > 3)
+			is_throttled = TRUE
+			throttled_until = world.time + 15 SECONDS
 
-	tts_shared_rps = data["lastSecondRequestCount"] || "?"
-	tts_shared_requests_in_queue = data["requestInQueue"] || "?"
+		tts_shared_rps = meta["lastSecondRequestCount"] || "?"
+		tts_shared_requests_in_queue = meta["requestInQueue"] || "?"
 
-	return data["results"][1]["audio"]
-
-	//var/sha1 = data["original_sha1"]
+	if(meta["error"])
+		log_debug("[name] TTS response not saved: [meta["error"]]")
+		return FALSE
+	return TRUE
 
 /datum/tts_provider/silero/pitch_whisper(text)
 	return {"<prosody pitch="x-low">[text]</prosody>"}
