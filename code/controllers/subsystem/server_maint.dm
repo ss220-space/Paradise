@@ -15,9 +15,6 @@ SUBSYSTEM_DEF(server_maint)
 	world.hub_password = "" //quickly! before the hubbies see us.
 
 /datum/controller/subsystem/server_maint/Initialize()
-	if(fexists("tmp/"))
-		fdel("tmp/")
-
 	if(CONFIG_GET(flag/hub))
 		world.update_hub_visibility(TRUE)
 
