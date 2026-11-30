@@ -283,3 +283,4 @@
 #define GAS_REACTION_FACTOR_ENERGY "Энергия"
 #define GAS_REACTION_FACTOR_RADIATION "Радиация"
 #define GAS_REACTION_FACTOR_HOT_ICE "Горячий лёд"
+#define GAS_REACTION_FACTOR_PRESSURE "Давление"

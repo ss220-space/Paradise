@@ -178,28 +178,6 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define SENSOR_SCAN_PRESSURE (1<<0)
 #define SENSOR_SCAN_TEMPERATURE (1<<1)
 
-#define SENSOR_COMPOSITION_OXYGEN (1<<2)    // 4
-#define SENSOR_COMPOSITION_TOXINS (1<<3)    // 8
-#define SENSOR_COMPOSITION_NITROGEN (1<<4)  // 16
-#define SENSOR_COMPOSITION_CO2 (1<<5)       // 32
-#define SENSOR_COMPOSITION_N2O (1<<6)       // 64
-#define SENSOR_COMPOSITION_H2 (1<<7)        // 128
-#define SENSOR_COMPOSITION_H2O (1<<8)       // 256
-#define SENSOR_COMPOSITION_AGENT_B (1<<9)   // 512
-#define SENSOR_COMPOSITION_TRITIUM (1<<10)  // 1024
-#define SENSOR_COMPOSITION_BZ (1<<11)       // 2048
-#define SENSOR_COMPOSITION_PLUOXIUM (1<<12) // 4096
-#define SENSOR_COMPOSITION_MIASMA (1<<13)   // 8192
-#define SENSOR_COMPOSITION_FREON (1<<14)    // 16384
-#define SENSOR_COMPOSITION_NITRIUM (1<<15)  // 32768
-#define SENSOR_COMPOSITION_HEALIUM (1<<16)  // 65536
-#define SENSOR_COMPOSITION_PROTO_NITRATE (1<<17) // 131072
-#define SENSOR_COMPOSITION_ZAUKER (1<<18)   // 262144
-#define SENSOR_COMPOSITION_HALON (1<<19)    // 524288
-#define SENSOR_COMPOSITION_HELIUM (1<<20)   // 1048576
-#define SENSOR_COMPOSITION_ANTINOBLIUM (1<<21) // 2097152
-#define SENSOR_COMPOSITION_HYPERNOBLIUM (1<<22) // 4194304
-
 /// Maximum germ level you can reach by standing still
 #define GERM_LEVEL_AMBIENT 110
 /// Maximum germ level you can reach by running around
@@ -324,30 +302,6 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define TLV_PRESSURE "pressure"
 #define TLV_TEMPERATURE "temperature"
 #define TLV_TOTAL_MOLES "total_moles"
-
-#define SCRUB_O2 (1<<0)
-#define SCRUB_N2 (1<<1)
-#define SCRUB_CO2 (1<<2)
-#define SCRUB_PL (1<<3)
-#define SCRUB_N2O (1<<4)
-#define SCRUB_H2 (1<<5)
-#define SCRUB_H2O (1<<6)
-#define SCRUB_TRITIUM (1<<7)
-#define SCRUB_BZ (1<<8)
-#define SCRUB_PLUOXIUM (1<<9)
-#define SCRUB_MIASMA (1<<10)
-#define SCRUB_FREON (1<<11)
-#define SCRUB_NITRIUM (1<<12)
-#define SCRUB_HEALIUM (1<<13)
-#define SCRUB_PROTO_NITRATE (1<<14)
-#define SCRUB_ZAUKER (1<<15)
-#define SCRUB_HALON (1<<16)
-#define SCRUB_HELIUM (1<<17)
-#define SCRUB_ANTINOBLIUM (1<<18)
-#define SCRUB_HYPERNOBLIUM (1<<19)
-#define SCRUB_AGENT_B (1<<20)
-
-#define SCRUB_ALL_GASES (~0)
 
 // Meta gas list indexes
 ///Gas specific heat per mole

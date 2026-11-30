@@ -51,7 +51,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 
 ///assert_gases(args) - shorthand for calling assert_gas(gas_id) once for each gas type.
 /datum/gas_mixture/proc/assert_gases(...)
-	var/cached_moles = moles
+	var/list/cached_moles = moles
 	for(var/gas_id in args)
 		cached_moles[gas_id] += 0
 
@@ -62,7 +62,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 
 ///add_gases(args) - shorthand for calling add_gas() once for each gas_type.
 /datum/gas_mixture/proc/add_gases(...)
-	var/cached_moles = moles
+	var/list/cached_moles = moles
 	for(var/gas_id in args)
 		cached_moles[gas_id] = 0
 
@@ -191,7 +191,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 /// Add a specific amount of moles to all the gasses present or add a new gas to the mix
 ///gases_moles is an associative list of gas species to their amount to be added
 /datum/gas_mixture/proc/adjust_multiple_gases(list/gases_moles)
-	var/cached_moles = moles
+	var/list/cached_moles = moles
 	for(var/gas_id, value in gases_moles)
 		cached_moles[gas_id] += value
 	garbage_collect()
@@ -210,7 +210,6 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 ///Proportionally removes amount of gas from the gas_mixture.
 ///Returns: gas_mixture with the gases removed
 /datum/gas_mixture/proc/remove(amount)
-
 	var/list/cached_moles = moles
 	var/total_moles = values_sum(cached_moles)
 	amount = min(amount, total_moles) //Can not take more air than tile has!
@@ -738,10 +737,28 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 
 
 /datum/gas_mixture/proc/copy_from_milla(list/milla)
-	var/list/milla_ids = GAS_META[META_GAS_MILLA_INDEX]
 	var/list/cached_milla = moles
-	for(var/type, id in milla_ids)
-		cached_milla[type] = milla[id]
+	cached_milla[/datum/gas/oxygen] = milla[MILLA_INDEX_OXYGEN]
+	cached_milla[/datum/gas/nitrogen] = milla[MILLA_INDEX_NITROGEN]
+	cached_milla[/datum/gas/carbon_dioxide] = milla[MILLA_INDEX_CARBON_DIOXIDE]
+	cached_milla[/datum/gas/plasma] = milla[MILLA_INDEX_PLASMA]
+	cached_milla[/datum/gas/water_vapor] = milla[MILLA_INDEX_WATER_VAPOR]
+	cached_milla[/datum/gas/hypernoblium] = milla[MILLA_INDEX_HYPER_NOBLIUM]
+	cached_milla[/datum/gas/nitrous_oxide] = milla[MILLA_INDEX_NITROUS_OXIDE]
+	cached_milla[/datum/gas/nitrium] = milla[MILLA_INDEX_NITRIUM]
+	cached_milla[/datum/gas/tritium] = milla[MILLA_INDEX_TRITIUM]
+	cached_milla[/datum/gas/bz] = milla[MILLA_INDEX_BZ]
+	cached_milla[/datum/gas/pluoxium] = milla[MILLA_INDEX_PLUOXIUM]
+	cached_milla[/datum/gas/miasma] = milla[MILLA_INDEX_MIASMA]
+	cached_milla[/datum/gas/freon] = milla[MILLA_INDEX_FREON]
+	cached_milla[/datum/gas/hydrogen] = milla[MILLA_INDEX_HYDROGEN]
+	cached_milla[/datum/gas/healium] = milla[MILLA_INDEX_HEALIUM]
+	cached_milla[/datum/gas/proto_nitrate] = milla[MILLA_INDEX_PROTO_NITRATE]
+	cached_milla[/datum/gas/zauker] = milla[MILLA_INDEX_ZAUKER]
+	cached_milla[/datum/gas/halon] = milla[MILLA_INDEX_HALON]
+	cached_milla[/datum/gas/helium] = milla[MILLA_INDEX_HELIUM]
+	cached_milla[/datum/gas/antinoblium] = milla[MILLA_INDEX_ANTINOBLIUM]
+	cached_milla[/datum/gas/agent_b] = milla[MILLA_INDEX_AGENT_B]
 
 	innate_heat_capacity = milla[MILLA_INDEX_INNATE_HEAT_CAPACITY]
 	private_temperature = milla[MILLA_INDEX_TEMPERATURE]
@@ -752,15 +769,18 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 
 /proc/share_many_airs(list/mixtures, atom/root)
 	var/total_volume = 0
-	var/list/total = list()
+	var/alist/total = alist()
 
 	var/must_share = FALSE
 
 	// Collect all the cheap data and check if there's a significant temperature difference.
 	var/temperature = null
+	var/list/alife_mixtures = list()
 	for(var/datum/gas_mixture/gas as anything in mixtures)
 		if(QDELETED(gas))
 			continue
+		alife_mixtures += gas
+
 		total_volume += gas.volume
 
 		if(isnull(temperature))
@@ -771,20 +791,15 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 		for(var/gas_id, gas_value in gas.moles)
 			total[gas_id] += gas_value
 
-
 	if(total_volume == 0)
 		return
-
-	values_cut_under(total, MOLAR_ACCURACY, TRUE)
 
 	if(total_volume < 0 || isnan(total_volume) || !isnum(total_volume))
 		CRASH("A pipenet with [length(mixtures)] connected airs is corrupt and cannot flow safely. Pipenet root is [root] at ([root.x], [root.y], [root.z]).")
 
 	// If we don't have a significant temperature difference, check for a significant gas amount difference.
 	if(!must_share)
-		for(var/datum/gas_mixture/gas as anything in mixtures)
-			if(QDELETED(gas))
-				continue
+		for(var/datum/gas_mixture/gas as anything in alife_mixtures)
 			var/temp_volume = gas.volume
 			for(var/gas_id, gas_value in gas.moles)
 				if(abs(gas_value - total[gas_id] * temp_volume / total_volume) > MINIMUM_MOLE_COUNT)
@@ -796,14 +811,13 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	if(!must_share)
 		// Nothing significant, don't do any more work.
 		return
+	values_cut_under(total, MOLAR_ACCURACY, TRUE)
 
 	// Collect the more expensive data.
 	var/total_thermal_energy = 0
 	var/total_heat_capacity = 0
 	var/list/cached_specific_heat = GAS_META[META_GAS_SPECIFIC_HEAT]
-	for(var/datum/gas_mixture/gas as anything in mixtures)
-		if(QDELETED(gas))
-			continue
+	for(var/datum/gas_mixture/gas as anything in alife_mixtures)
 		var/heat_capacity = values_dot(gas.moles, cached_specific_heat)
 		total_heat_capacity += heat_capacity
 		total_thermal_energy += gas.private_temperature * heat_capacity
@@ -817,10 +831,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 		CRASH("A pipenet with [length(mixtures)] connected airs is corrupt and cannot flow safely. Pipenet root is [root] at ([root.x], [root.y], [root.z]).")
 
 	// Update individual gas_mixtures by volume ratio.
-	for(var/datum/gas_mixture/gas as anything in mixtures)
-		if(QDELETED(gas))
-			continue
-
+	for(var/datum/gas_mixture/gas as anything in alife_mixtures)
 		var/temp_volume = gas.volume
 		var/ratio = temp_volume / total_volume
 		var/list/moles = gas.moles

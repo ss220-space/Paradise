@@ -243,7 +243,7 @@
 	if(!scrubbing)
 		return FALSE
 
-	return length(filter_types & environment.moles)
+	return values_dot(filter_types, environment.moles)
 
 #define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
 /datum/milla_safe/vent_scrubber_process
@@ -257,38 +257,34 @@
 	var/list/filter_types = scrubber.filter_types
 	var/list/env_cached_moles = environment.moles
 	var/volume_rate = scrubber.volume_rate
-	var/list/mixed_list = filter_types & env_cached_moles
 
 	if(scrubber.scrubbing)
-		if(length(mixed_list))
-			///contains all of the gas we're sucking out of the tile, gets put into our parent pipenet
-			var/datum/gas_mixture/filtered_out = new
-			var/list/filtered_out_cached_moles = filtered_out.moles
-			filtered_out.set_temperature(environment.temperature())
+		var/total_moles_to_remove = values_dot(env_cached_moles, filter_types)
 
-			///maximum percentage of the turfs gas we can filter
-			var/removal_ratio =  min(1, volume_rate / environment.volume)
-
-			var/total_moles_to_remove = 0
-			for(var/gas_id in mixed_list)
-				total_moles_to_remove += env_cached_moles[gas_id]
-
-			if(total_moles_to_remove == 0)//sometimes this gets non gc'd values
-				environment.garbage_collect()
-				return FALSE
-
-			for(var/gas_id in mixed_list)
-				filtered_out.add_gas(gas_id)
-				//take this gases portion of removal_ratio of the turfs air, or all of that gas_id if less than or equal to MINIMUM_MOLES_TO_SCRUB
-				var/transferred_moles = max(QUANTIZE(env_cached_moles[gas_id] * removal_ratio * (env_cached_moles[gas_id] / total_moles_to_remove)), min(MINIMUM_MOLES_TO_SCRUB, env_cached_moles[gas_id]))
-
-				filtered_out_cached_moles[gas_id] = transferred_moles
-				env_cached_moles[gas_id] -= transferred_moles
-
+		if(!total_moles_to_remove)//sometimes this gets non gc'd values
 			environment.garbage_collect()
+			return FALSE
 
-			//Remix the resulting gases
-			air_contents.merge(filtered_out)
+		///contains all of the gas we're sucking out of the tile, gets put into our parent pipenet
+		var/datum/gas_mixture/filtered_out = new
+		var/list/filtered_out_cached_moles = filtered_out.moles
+		filtered_out.set_temperature(environment.temperature())
+
+		///maximum percentage of the turfs gas we can filter
+		var/removal_ratio =  min(1, volume_rate / environment.volume)
+
+		for(var/gas_id in env_cached_moles&filter_types)
+			filtered_out.add_gas(gas_id)
+			//take this gases portion of removal_ratio of the turfs air, or all of that gas_id if less than or equal to MINIMUM_MOLES_TO_SCRUB
+			var/transferred_moles = max(QUANTIZE(env_cached_moles[gas_id] * removal_ratio * (env_cached_moles[gas_id] / total_moles_to_remove)), min(MINIMUM_MOLES_TO_SCRUB, env_cached_moles[gas_id]))
+
+			filtered_out_cached_moles[gas_id] = transferred_moles
+			env_cached_moles[gas_id] -= transferred_moles
+
+		environment.garbage_collect()
+
+		//Remix the resulting gases
+		air_contents.merge(filtered_out)
 
 	else //Just siphoning all air
 		if(scrubber.air_contents.return_pressure() >= (50 * ONE_ATMOSPHERE))

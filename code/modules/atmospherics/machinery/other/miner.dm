@@ -53,7 +53,7 @@
 		return FALSE
 
 	var/turf/simulated/simulated_tile = tile
-	if(simulated_tile.atmos_environment == LAVALAND_DEFAULT_ATMOS)
+	if(simulated_tile.atmos_mode != ATMOS_MODE_SEALED)
 		broken_message = span_boldwarning("DEVICE NOT ENCLOSED IN A PRESSURIZED ENVIRONMENT")
 		set_broken(TRUE)
 		return FALSE

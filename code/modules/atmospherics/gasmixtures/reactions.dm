@@ -96,9 +96,9 @@
  */
 /datum/gas_reaction/standard/water_vapor
 	priority_group = PRIORITY_POST_FORMATION
-	name = "Water Vapor Condensation"
+	name = "Конденсация водяного пара"
 	id = "vapor"
-	desc = "Water Vapor condensation that may make things slippery."
+	desc = "Делает поверхности скользкими. Может превращаться в лёд, если достаточно холодно."
 
 /datum/gas_reaction/standard/water_vapor/init_reqs()
 	requirements = list(
@@ -109,7 +109,6 @@
 /datum/gas_reaction/standard/water_vapor/react(datum/gas_mixture/air, datum/holder)
 	. = NO_REACTION
 
-
 /**
  * Dry Heat Sterilization:
  *
@@ -117,9 +116,9 @@
  */
 /datum/gas_reaction/standard/miaster
 	priority_group = PRIORITY_POST_FORMATION
-	name = "Dry Heat Sterilization"
+	name = "Сухая термическая стерилизация "
 	id = "sterilization"
-	desc = "Pathogens cannot survive in a hot environment. Miasma decomposes on high temperature."
+	desc = "Патогены не выживают в горячей среде. Миазмы разлагаются при высокой температуре."
 
 /datum/gas_reaction/standard/miaster/init_reqs()
 	requirements = list(
@@ -158,10 +157,10 @@
  */
 /datum/gas_reaction/standard/plasmafire
 	priority_group = PRIORITY_FIRE
-	name = "Plasma Combustion"
+	name = "Окисление плазмы"
 	id = "plasmafire"
-	desc = "Combustion of Oxygen and Plasma. Produces Carbon Dioxide and Water Vapor, \
-		and potentially even Tritium if the mixture is rich enough in Plasma."
+	desc = "Реакция между кислородом и плазмой. Скорость реакции зависит от температуры газовой смеси. \
+	Может производить либо тритий, либо углекислый газ и водяной пар в зависимости от соотношения топлива и окислителя в смеси."
 
 /datum/gas_reaction/standard/plasmafire/init_reqs()
 	requirements = list(
@@ -225,9 +224,9 @@
  */
 /datum/gas_reaction/standard/h2fire
 	priority_group = PRIORITY_FIRE
-	name = "Hydrogen Combustion"
+	name = "Окисление водорода"
 	id = "h2fire"
-	desc = "Combustion of Hydrogen with Oxygen. May be extremely fast and energetic, if a few conditions are fulfilled."
+	desc = "Реакция между кислородом и водородом. Может быть чрезвычайно быстрым и выделять много тепла при выполнении условий."
 
 /datum/gas_reaction/standard/h2fire/init_reqs()
 	requirements = list(
@@ -279,9 +278,9 @@
  */
 /datum/gas_reaction/standard/tritfire
 	priority_group = PRIORITY_FIRE
-	name = "Tritium Combustion"
+	name = "Окисление трития"
 	id = "tritfire"
-	desc = "Combustion of Tritium with Oxygen. May be extremely fast and energetic, if a few conditions are fulfilled."
+	desc = "Реакция между кислородом и тритием. Может быть чрезвычайно быстрым и выделять много тепла при выполнении условий."
 
 /datum/gas_reaction/standard/tritfire/init_reqs()
 	requirements = list(
@@ -336,7 +335,7 @@
 	priority_group = PRIORITY_FIRE
 	name = "Freon Combustion"
 	id = "freonfire"
-	desc = "Reaction between Oxygen and Freon that consumes a huge amount of energy, cooling the atmosphere significantly. May produce \"hot ice\"."
+	desc = "Реакция между кислородом и фреоном, потребляющая огромное количество энергии и значительно охлаждающая атмосферу. Может производить \"горячий лёд\"."
 
 /datum/gas_reaction/standard/freonfire/init_reqs()
 	requirements = list(
@@ -401,9 +400,9 @@
  */
 /datum/gas_reaction/standard/nitrousformation //formation of n2o, exothermic, requires bz as catalyst
 	priority_group = PRIORITY_FORMATION
-	name = "Nitrous Oxide Formation"
+	name = "Образование закиси азота"
 	id = "nitrousformation"
-	desc = "Production of Nitrous Oxide with BZ as a catalyst."
+	desc = "Образование закиси азота с BZ в качестве катализатора."
 
 /datum/gas_reaction/standard/nitrousformation/init_reqs()
 	requirements = list(
@@ -443,9 +442,9 @@
  */
 /datum/gas_reaction/standard/nitrous_decomp
 	priority_group = PRIORITY_POST_FORMATION
-	name = "Nitrous Oxide Decomposition"
+	name = "Разложение закиси азота"
 	id = "nitrous_decomp"
-	desc = "Decomposition of Nitrous Oxide under high temperature."
+	desc = "Разложение закиси азота при высокой температуре."
 
 /datum/gas_reaction/standard/nitrous_decomp/init_reqs()
 	requirements = list(
@@ -488,9 +487,9 @@
  */
 /datum/gas_reaction/standard/bzformation
 	priority_group = PRIORITY_FORMATION
-	name = "BZ Gas Formation"
+	name = "Образование BZ "
 	id = "bzformation"
-	desc = "Production of BZ using Plasma and Nitrous Oxide."
+	desc = "Образование BZ с использованием плазмы и закиси азота."
 
 /datum/gas_reaction/standard/bzformation/init_reqs()
 	requirements = list(
@@ -548,9 +547,9 @@
  */
 /datum/gas_reaction/standard/pluox_formation
 	priority_group = PRIORITY_FORMATION
-	name = "Pluoxium Formation"
+	name = "Образование плюоксия"
 	id = "pluox_formation"
-	desc = "Alternate Production method for Pluoxium which uses Tritium."
+	desc = "Альтернативный метод производства плюоксия, использующий тритий."
 
 /datum/gas_reaction/standard/pluox_formation/init_reqs()
 	requirements = list(
@@ -596,9 +595,9 @@
  */
 /datum/gas_reaction/standard/nitrium_formation
 	priority_group = PRIORITY_FORMATION
-	name = "Nitrium Formation"
+	name = "Образование нитрия"
 	id = "nitrium_formation"
-	desc = "Production of Nitrium from BZ, Tritium, and Nitrogen."
+	desc = "Образование нитрия из BZ, трития и азота."
 
 /datum/gas_reaction/standard/nitrium_formation/init_reqs()
 	requirements = list(
@@ -643,14 +642,15 @@
  */
 /datum/gas_reaction/standard/nitrium_decomposition
 	priority_group = PRIORITY_POST_FORMATION
-	name = "Nitrous Oxide Decomposition"
+	name = "Разложение нитрия"
 	id = "nitrous_decomp"
-	desc = "Decomposition of Nitrous Oxide under high temperature."
+	desc = "Разложение нитрия при контакте с кислородом при нормальной температуре."
 
 /datum/gas_reaction/standard/nitrium_decomposition/init_reqs()
 	requirements = list(
-		/datum/gas/nitrous_oxide = MINIMUM_MOLE_COUNT * 2,
-		"MIN_TEMP" = N2O_DECOMPOSITION_MIN_TEMPERATURE,
+		/datum/gas/oxygen = MINIMUM_MOLE_COUNT,
+		/datum/gas/nitrium = MINIMUM_MOLE_COUNT,
+		"MAX_TEMP" = NITRIUM_DECOMPOSITION_MAX_TEMP,
 	)
 
 /datum/gas_reaction/standard/nitrium_decomposition/react(datum/gas_mixture/air)
@@ -686,9 +686,9 @@
  */
 /datum/gas_reaction/standard/freonformation
 	priority_group = PRIORITY_FORMATION
-	name = "Freon Formation"
+	name = "Образование фреона"
 	id = "freonformation"
-	desc = "Production of Freon using Plasma, Carbon Dioxide, and BZ under high temperature."
+	desc = "Образование фреона с использованием плазмы, углекислого газа и BZ при высокой температуре."
 
 /datum/gas_reaction/standard/freonformation/init_reqs() //minimum requirements for freon formation
 	requirements = list(
@@ -739,9 +739,9 @@
  */
 /datum/gas_reaction/standard/nobliumformation
 	priority_group = PRIORITY_FORMATION
-	name = "Hyper-Noblium Condensation"
+	name = "Конденсация гипер-ноблия"
 	id = "nobformation"
-	desc = "Production of Hyper-Noblium from Nitrogen and Tritium under very low temperatures. Extremely energetic."
+	desc = "Производство гипер-ноблия из азота и трития при очень низких температурах."
 
 /datum/gas_reaction/standard/nobliumformation/init_reqs()
 	requirements = list(
@@ -792,9 +792,9 @@
  */
 /datum/gas_reaction/standard/halon_o2removal
 	priority_group = PRIORITY_PRE_FORMATION
-	name = "Halon Oxygen Absorption"
+	name = "Поглощение кислорода галоном"
 	id = "halon_o2removal"
-	desc = "Halon interaction with Oxygen that can be used to snuff fires out."
+	desc = "Взаимодействие галона с кислородом, которое можно использовать для тушения пожаров."
 
 /datum/gas_reaction/standard/halon_o2removal/init_reqs()
 	requirements = list(
@@ -837,9 +837,9 @@
  */
 /datum/gas_reaction/standard/healium_formation
 	priority_group = PRIORITY_FORMATION
-	name = "Healium Formation"
+	name = "Образование хилиума"
 	id = "healium_formation"
-	desc = "Production of Healium using BZ and Freon."
+	desc = "Образование хилиума с использованием BZ и фреона."
 
 /datum/gas_reaction/standard/healium_formation/init_reqs()
 	requirements = list(
@@ -878,9 +878,9 @@
  */
 /datum/gas_reaction/standard/zauker_formation
 	priority_group = PRIORITY_FORMATION
-	name = "Zauker Formation"
+	name = "Образование заукера"
 	id = "zauker_formation"
-	desc = "Production of Zauker using Hyper-Noblium and Nitrium under very high temperatures."
+	desc = "Образование заукера с использованием гипер-ноблия и нитрия при очень высоких температурах."
 
 /datum/gas_reaction/standard/zauker_formation/init_reqs()
 	requirements = list(
@@ -921,9 +921,9 @@
  */
 /datum/gas_reaction/standard/zauker_decomp
 	priority_group = PRIORITY_POST_FORMATION
-	name = "Zauker Decomposition"
+	name = "Разложение заукера"
 	id = "zauker_decomp"
-	desc = "Decomposition of Zauker when exposed to Nitrogen."
+	desc = "Разложение заукера при контакте с азотом."
 
 /datum/gas_reaction/standard/zauker_decomp/init_reqs()
 	requirements = list(
@@ -961,9 +961,9 @@
  */
 /datum/gas_reaction/standard/proto_nitrate_formation
 	priority_group = PRIORITY_FORMATION
-	name = "Proto-Nitrate Formation"
+	name = "Образование прото-нитрата"
 	id = "proto_nitrate_formation"
-	desc = "Production of Proto-Nitrate from Pluoxium and Hydrogen under high temperatures."
+	desc = "Образование прото-нитрата из плюоксия и водорода при высоких температурах."
 
 /datum/gas_reaction/standard/proto_nitrate_formation/init_reqs()
 	requirements = list(
@@ -1003,9 +1003,9 @@
  */
 /datum/gas_reaction/standard/proto_nitrate_hydrogen_response
 	priority_group = PRIORITY_PRE_FORMATION
-	name = "Proto-Nitrate Hydrogen Response"
+	name = "Реакция водорода с прото-нитратом"
 	id = "proto_nitrate_hydrogen_response"
-	desc = "Conversion of Hydrogen into Proto-Nitrate."
+	desc = "Превращение водорода в прото-нитрат, под воздействием прото-нитрата."
 
 /datum/gas_reaction/standard/proto_nitrate_hydrogen_response/init_reqs()
 	requirements = list(
@@ -1041,9 +1041,9 @@
  */
 /datum/gas_reaction/standard/proto_nitrate_tritium_response
 	priority_group = PRIORITY_PRE_FORMATION
-	name = "Proto-Nitrate Tritium Response"
+	name = "Реакция трития с прото-нитратом"
 	id = "proto_nitrate_tritium_response"
-	desc = "Conversion of Tritium into Hydrogen that consumes a small amount of Proto-Nitrate."
+	desc = "Превращение трития в водород, потребляющее небольшое количество прото-нитрата."
 
 /datum/gas_reaction/standard/proto_nitrate_tritium_response/init_reqs()
 	requirements = list(
@@ -1094,9 +1094,9 @@
  */
 /datum/gas_reaction/standard/proto_nitrate_bz_response
 	priority_group = PRIORITY_PRE_FORMATION
-	name = "Proto-Nitrate BZ Response"
+	name = "Реакция прото-нитрата с BZ "
 	id = "proto_nitrate_bz_response"
-	desc = "Breakdown of BZ into Nitrogen, Helium, and Plasma by Proto-Nitrate under low temperatures."
+	desc = "Разложение BZ на азот, гелий и плазму под действием прото-нитрата при низких температурах."
 
 /datum/gas_reaction/standard/proto_nitrate_bz_response/init_reqs()
 	requirements = list(
@@ -1146,9 +1146,9 @@
 
 /datum/gas_reaction/standard/antinoblium_replication
 	priority_group = PRIORITY_FORMATION
-	name = "Anti-Noblium Replication"
+	name = "Репликация анти-ноблия"
 	id = "antinoblium_replication"
-	desc = "Anti-Noblium breaks down all gases into more of itself."
+	desc = "Анти-ноблий разлагает все газы в большее количество самого себя."
 
 /datum/gas_reaction/standard/antinoblium_replication/init_reqs()
 	requirements = list(
@@ -1189,9 +1189,9 @@
 
 /datum/gas_reaction/standard/agent_b_conversion
 	priority_group = PRIORITY_PRE_FORMATION
-	name = "Agent B Conversion"
+	name = "Конверсия агента B"
 	id = "agent_b_conversion"
-	desc = "Agent B converts Carbon Dioxide into Oxygen in the presence of Plasma."
+	desc = "Агент B превращает углекислый газ в кислород в присутствии плазмы."
 
 /datum/gas_reaction/standard/agent_b_conversion/init_reqs()
 	requirements = list(

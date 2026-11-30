@@ -18,7 +18,7 @@ GLOBAL_LIST_INIT(electrolyzer_reactions, electrolyzer_reactions_list())
 /datum/gas_reaction/electrolyzer/New()
 	. = ..()
 	factor ||= list()
-	factor["Location"] ||= "Can only happen on tiles with an active Electrolyzer."
+	factor[GAS_REACTION_FACTOR_HOT_LOCATION] ||= "Может происходить только на тайлах с активным электролизёром, либо под ударами мощной электрической дуги."
 
 /**
  * Electrolyzer reaction.
@@ -49,16 +49,16 @@ GLOBAL_LIST_INIT(electrolyzer_reactions, electrolyzer_reactions_list())
 	return TRUE
 
 /datum/gas_reaction/electrolyzer/h2o_conversion
-	name = "H2O Conversion"
+	name = "Разложение H2O"
 	id = "h2o_conversion"
-	desc = "Conversion of H2O into H2 and O2."
+	desc = "Превращение H2O в H2 и O2."
 	requirements = list(
 		/datum/gas/water_vapor = MINIMUM_MOLE_COUNT,
 	)
 	factor = list(
-		/datum/gas/water_vapor = "2 moles of H2O is consumed.",
-		/datum/gas/oxygen = "1 mole of O2 is produced.",
-		/datum/gas/hydrogen = "2 moles of H2 is produced.",
+		/datum/gas/water_vapor = "Потребляется 2 моль H2O.",
+		/datum/gas/oxygen = "Производится 1 моль O2.",
+		/datum/gas/hydrogen = "Производится 2 моль H2.",
 	)
 
 /datum/gas_reaction/electrolyzer/h2o_conversion/react(datum/gas_mixture/air_mixture, working_power, list/electrolyzer_args = list())
@@ -74,16 +74,16 @@ GLOBAL_LIST_INIT(electrolyzer_reactions, electrolyzer_reactions_list())
 		air_mixture.private_temperature = max(air_mixture.private_temperature * old_heat_capacity / new_heat_capacity, TCMB)
 
 /datum/gas_reaction/electrolyzer/nob_conversion
-	name = "Hyper-Noblium Conversion"
+	name = "Конверсия гипер-ноблия"
 	id = "nob_conversion"
-	desc = "Conversion of Hyper-Noblium into Anti-Noblium."
+	desc = "Превращение гипер-ноблия в анти-ноблий."
 	requirements = list(
 		/datum/gas/hypernoblium = MINIMUM_MOLE_COUNT,
 	)
 	factor = list(
-		/datum/gas/hypernoblium = "1 mole of Hyper-Noblium is consumed.",
-		/datum/gas/antinoblium = "1 mole of Anti-Noblium is produced.",
-		"Location" = "Can only happen on tiles that are being struck by Supermatter zaps with a power level above 5 GeV.",
+		/datum/gas/hypernoblium = "Потребляется 1 моль гипер-ноблия.",
+		/datum/gas/antinoblium = "Производится 1 моль анти-ноблия.",
+		GAS_REACTION_FACTOR_HOT_LOCATION = "Может происходить только на тайлах, поражённых молниями суперматерии с уровнем мощности выше 5 ГВт.",
 	)
 
 /datum/gas_reaction/electrolyzer/nob_conversion/reaction_check(datum/gas_mixture/air_mixture, list/electrolyzer_args = list())
@@ -108,18 +108,18 @@ GLOBAL_LIST_INIT(electrolyzer_reactions, electrolyzer_reactions_list())
 		air_mixture.private_temperature = max(air_mixture.private_temperature * old_heat_capacity / new_heat_capacity, TCMB)
 
 /datum/gas_reaction/electrolyzer/halon_generation
-	name = "Halon Generation"
+	name = "Генерация галона"
 	id = "halon_generation"
-	desc = "Production of halon from the electrolysis of BZ."
+	desc = "Производство галона путём электролиза BZ."
 	requirements = list(
 		/datum/gas/bz = MINIMUM_MOLE_COUNT,
 	)
 	factor = list(
-		/datum/gas/bz = "All moles of BZ are consumed.",
-		/datum/gas/oxygen = "0.2 moles of oxygen is produced per mole of BZ consumed.",
-		/datum/gas/halon = "2 moles of Halon is produced per mole of BZ consumed.",
-		"Energy" = "91.2321 kJ of thermal energy is released per mole of BZ consumed.",
-		"Temperature" = "Reaction efficiency is proportional to temperature.",
+		/datum/gas/bz = "Потребляются весь BZ.",
+		/datum/gas/oxygen = "Производится 0.2 моль кислорода на каждый потреблённый моль BZ.",
+		/datum/gas/halon = "Производится 2 моль галона на каждый потреблённый моль BZ.",
+		GAS_REACTION_FACTOR_ENERGY = "На каждый потреблённый моль BZ высвобождается 91.2321 кДж тепловой энергии.",
+		GAS_REACTION_FACTOR_TEMPERATURE = "Эффективность реакции пропорциональна температуре.",
 	)
 
 /datum/gas_reaction/electrolyzer/halon_generation/react(datum/gas_mixture/air_mixture, working_power, list/electrolyzer_args = list())

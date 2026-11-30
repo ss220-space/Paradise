@@ -355,7 +355,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
 					"power" = TRUE,
-					"scrub" = SCRUB_CO2|((preset == AALARM_PRESET_VOX)? SCRUB_O2 : NONE),
+					//"scrub" = SCRUB_CO2|((preset == AALARM_PRESET_VOX)? SCRUB_O2 : NONE),
 					"scrubbing" = TRUE,
 					"widenet" = FALSE,
 				))
@@ -371,7 +371,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
 					"power" = TRUE,
-					"scrub" = SCRUB_ALL_GASES,
+					//"scrub" = SCRUB_ALL_GASES,
 					"scrubbing" = TRUE,
 					"widenet" = TRUE,
 				))
@@ -402,7 +402,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_scrubs)
 				machine.update_params(list(
 					"power" = TRUE,
-					"scrub" = SCRUB_CO2,
+					//"scrub" = SCRUB_CO2,
 					"scrubbing" = TRUE,
 					"widenet" = FALSE,
 				))

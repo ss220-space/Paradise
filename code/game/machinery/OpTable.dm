@@ -52,6 +52,7 @@
 
 	for(var/mob/living/carbon/potential_patient in loc)
 		mark_patient(potential_patient = potential_patient)
+	register_context()
 
 /obj/machinery/optable/Destroy()
 	if(computer && computer.table == src)

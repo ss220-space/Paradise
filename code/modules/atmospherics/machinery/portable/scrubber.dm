@@ -21,20 +21,20 @@
 	var/widenet = FALSE
 	///List of gases that can be scrubbed
 	var/list/scrubbing = list(
-		/datum/gas/plasma,
-		/datum/gas/carbon_dioxide,
-		/datum/gas/nitrous_oxide,
-		/datum/gas/bz,
-		/datum/gas/nitrium,
-		/datum/gas/tritium,
-		/datum/gas/hypernoblium,
-		/datum/gas/water_vapor,
-		/datum/gas/freon,
-		/datum/gas/hydrogen,
-		/datum/gas/healium,
-		/datum/gas/proto_nitrate,
-		/datum/gas/zauker,
-		/datum/gas/halon,
+		/datum/gas/plasma = TRUE,
+		/datum/gas/carbon_dioxide = TRUE,
+		/datum/gas/nitrous_oxide = TRUE,
+		/datum/gas/bz = TRUE,
+		/datum/gas/nitrium = TRUE,
+		/datum/gas/tritium = TRUE,
+		/datum/gas/hypernoblium = TRUE,
+		/datum/gas/water_vapor = TRUE,
+		/datum/gas/freon = TRUE,
+		/datum/gas/hydrogen = TRUE,
+		/datum/gas/healium = TRUE,
+		/datum/gas/proto_nitrate = TRUE,
+		/datum/gas/zauker = TRUE,
+		/datum/gas/halon = TRUE,
 	)
 
 /obj/machinery/portable_atmospherics/scrubber/emp_act(severity)
@@ -92,9 +92,7 @@
 	//maximum percentage of the turfs gas we can filter
 	var/removal_ratio =  min(1, volume_rate / environment.volume)
 
-	var/total_moles_to_remove = 0
-	for(var/gas_id, value in cached_moles & scrubbing)
-		total_moles_to_remove += value
+	var/total_moles_to_remove = values_dot(cached_moles, scrubbing)
 
 	if(!total_moles_to_remove)//no gases to remove
 		return FALSE

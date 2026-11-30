@@ -130,7 +130,7 @@
 
 	// Process if we have a filter set.
 	// If no filter is set, we just try to forward everything to air3 to avoid gas being outright lost.
-	if(filtering)
+	if(filtering && values_dot(removed.moles, filter_type))
 		var/datum/gas_mixture/filtered_out = new
 
 		for(var/gas in removed.moles & filter_type)

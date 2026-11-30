@@ -65,6 +65,73 @@
 	*/
 	register_in[id_tag] = ref
 
+GLOBAL_LIST_EMPTY(reaction_handbook)
+GLOBAL_LIST_EMPTY(gas_handbook)
+
+/// Automatically populates gas_handbook and reaction_handbook. They are formatted lists containing information regarding gases and reactions they participate in.
+/// Structure can be found in TS form at AtmosHandbook.tsx
+/proc/atmos_handbooks_init()
+	if(length(GLOB.reaction_handbook))
+		GLOB.reaction_handbook = list()
+	if(length(GLOB.gas_handbook))
+		GLOB.gas_handbook = list()
+
+	/// Final product is a numbered list, this one is assoc just so we can generate the "reactions" entry easily.
+	var/list/momentary_gas_list = list()
+
+	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
+		var/list/gas_info = list()
+		var/list/meta_information = GLOB.meta_gas_info
+		if(!meta_information[META_GAS_ID])
+			continue
+		gas_info["id"] = meta_information[META_GAS_ID][gas_path]
+		gas_info["name"] = meta_information[META_GAS_NAME][gas_path]
+		gas_info["description"] = meta_information[META_GAS_DESC][gas_path]
+		gas_info["specific_heat"] = meta_information[META_GAS_SPECIFIC_HEAT][gas_path]
+		gas_info["export_value"] = (gas_path::cargo_flags & GAS_EXPORTABLE) ? gas_path::base_value : 0
+		gas_info["reactions"] = list()
+		momentary_gas_list[gas_path] = gas_info
+
+	for(var/datum/gas_reaction/standard/reaction_path as anything in valid_subtypesof(/datum/gas_reaction))
+		var/datum/gas_reaction/reaction = new reaction_path
+		var/list/reaction_info = list()
+		reaction_info["id"] = reaction.id
+		reaction_info["name"] = reaction.name
+		reaction_info["description"] = reaction.desc
+		reaction_info["factors"] = list()
+		for(var/factor in reaction.factor)
+			var/list/factor_info = list()
+			factor_info["desc"] = reaction.factor[factor]
+			if(factor in momentary_gas_list)
+				momentary_gas_list[factor]["reactions"] += list(reaction.id = reaction.name)
+				factor_info["factor_id"] = momentary_gas_list[factor]["id"] //Gas id
+				factor_info["factor_type"] = "gas"
+				factor_info["factor_name"] = momentary_gas_list[factor]["name"] //Common name
+			else
+				factor_info["factor_name"] = factor
+				factor_info["factor_type"] = "misc"
+				if(factor == GAS_REACTION_FACTOR_TEMPERATURE || factor == GAS_REACTION_FACTOR_PRESSURE )
+					factor_info["tooltip"] = "На реакцию влияет [LOWER_TEXT(factor)] места, где происходит реакция."
+				else if(factor == GAS_REACTION_FACTOR_ENERGY)
+					factor_info["tooltip"] = "Энергия, высвобождаемая реакцией. Может приводить или не приводить к линейному изменению температуры в зависимости от множества других факторов."
+				else if(factor == GAS_REACTION_FACTOR_RADIATION)
+					factor_info["tooltip"] = "Эта реакция испускает опасную радиацию — принимайте меры предосторожности."
+				else if (factor == GAS_REACTION_FACTOR_HOT_LOCATION)
+					factor_info["tooltip"] = "Эта реакция имеет особое поведение при возникновении в определённых местах."
+				else if(factor == GAS_REACTION_FACTOR_HOT_ICE)
+					factor_info["tooltip"] = "Горячий лёд — это затвердевшие стопки плазмы. Поджигание одной из них приведёт к бушующему пожару."
+			reaction_info["factors"] += list(factor_info)
+		GLOB.reaction_handbook += list(reaction_info)
+		qdel(reaction)
+
+	for(var/gas_info_index in momentary_gas_list)
+		GLOB.gas_handbook += list(momentary_gas_list[gas_info_index])
+
+/// Returns an assoc list of the gas handbook and the reaction handbook.
+/// For UIs, simply do data += return_atmos_handbooks() to use.
+/proc/return_atmos_handbooks()
+	return list("gasInfo" = GLOB.gas_handbook, "reactionInfo" = GLOB.reaction_handbook, "moneySymbol" = MONEY_SYMBOL, "moneyName" = MONEY_NAME)
+
 /**
  * A simple helper proc that checks if the contents of a list of gases are within acceptable terms.
  *

@@ -11,6 +11,7 @@ export type Gasmix = {
   volume: number;
   pressure: number;
   total_moles: number;
+  heat_capacity: number;
   reactions: ReactionEntry[]; // ID, name, and amount.
   reference: string;
 };
@@ -21,6 +22,7 @@ type GasmixParserProps = {
   temperatureOnClick?: () => void;
   volumeOnClick?: () => void;
   pressureOnClick?: () => void;
+  heatCapacityOnClick?: () => void;
   reactionOnClick?: (reaction_id: string) => void;
   // Whether we need to show the number of the reaction or not
   detailedReactions?: boolean;
@@ -34,17 +36,25 @@ export const GasmixParser = (props: GasmixParserProps) => {
     volumeOnClick,
     pressureOnClick,
     reactionOnClick,
+    heatCapacityOnClick,
     detailedReactions,
     ...rest
   } = props;
 
-  const { gases, temperature, volume, pressure, total_moles, reactions } =
-    gasmix;
+  const {
+    gases,
+    temperature,
+    volume,
+    pressure,
+    total_moles,
+    reactions,
+    heat_capacity,
+  } = gasmix;
 
   if (total_moles <= 0) {
     return (
       <Box nowrap italic mb="10px">
-        No Gas Detected!
+        Газ не обнаружен!
       </Box>
     );
   }
@@ -54,7 +64,7 @@ export const GasmixParser = (props: GasmixParserProps) => {
       <Stack.Item>
         <Stack>
           <Stack.Item width="60%">
-            {gases.map((gas) => (
+            {gases?.map((gas) => (
               <LabeledList.Item
                 label={
                   gasesOnClick ? (
@@ -68,7 +78,7 @@ export const GasmixParser = (props: GasmixParserProps) => {
                 key={gas[1]}
               >
                 {gas[2].toFixed(2) +
-                  ' mol (' +
+                  ' моль (' +
                   ((gas[2] / total_moles) * 100).toFixed(2) +
                   ' %)'}
               </LabeledList.Item>
@@ -79,44 +89,50 @@ export const GasmixParser = (props: GasmixParserProps) => {
               <LabeledList.Item
                 label={
                   temperatureOnClick ? (
-                    <Button
-                      content={'Temperature'}
-                      onClick={() => temperatureOnClick()}
-                    />
+                    <Button onClick={() => temperatureOnClick()}>
+                      Температура
+                    </Button>
                   ) : (
-                    'Temperature'
+                    'Температура'
                   )
                 }
               >
-                {`${total_moles ? temperature.toFixed(2) : '-'} K`}
+                {`${total_moles ? temperature.toFixed(2) : '-'} К`}
               </LabeledList.Item>
               <LabeledList.Item
                 label={
                   volumeOnClick ? (
-                    <Button
-                      content={'Volume'}
-                      onClick={() => volumeOnClick()}
-                    />
+                    <Button onClick={() => volumeOnClick()}>Объём</Button>
                   ) : (
-                    'Volume'
+                    'Объём'
                   )
                 }
               >
-                {`${total_moles ? volume.toFixed(2) : '-'} L`}
+                {`${total_moles ? volume.toFixed(2) : '-'} Л`}
               </LabeledList.Item>
               <LabeledList.Item
                 label={
                   pressureOnClick ? (
-                    <Button
-                      content={'Pressure'}
-                      onClick={() => pressureOnClick()}
-                    />
+                    <Button onClick={() => pressureOnClick()}>Давление</Button>
                   ) : (
-                    'Pressure'
+                    'Давление'
                   )
                 }
               >
-                {`${total_moles ? pressure.toFixed(2) : '-'} kPa`}
+                {`${total_moles ? pressure.toFixed(2) : '-'} кПА`}
+              </LabeledList.Item>
+              <LabeledList.Item
+                label={
+                  heatCapacityOnClick ? (
+                    <Button onClick={() => heatCapacityOnClick()}>
+                      Теплоёмкость
+                    </Button>
+                  ) : (
+                    'Теплоёмкость'
+                  )
+                }
+              >
+                {`${heat_capacity ? heat_capacity.toFixed(2) : '-'} Дж/К`}
               </LabeledList.Item>
             </LabeledList>
           </Stack.Item>
@@ -126,11 +142,11 @@ export const GasmixParser = (props: GasmixParserProps) => {
         <Stack.Item>
           <Stack vertical>
             <Stack.Item align="center" fontSize="1.2rem" color="label">
-              Active Reactions
+              Активные реакции(Не работает на тайлах)
             </Stack.Item>
             {detailedReactions ? (
               <Stack.Item>
-                {reactions.map((reaction) => (
+                {reactions?.map((reaction) => (
                   <Stack.Item key={`${gasmix.reference}-${reaction[0]}`}>
                     {reactionOnClick ? (
                       <Button
@@ -149,7 +165,7 @@ export const GasmixParser = (props: GasmixParserProps) => {
             ) : (
               <Stack.Item>
                 <Stack>
-                  {reactions.map((reaction) => (
+                  {reactions?.map((reaction) => (
                     <Stack.Item key={`${gasmix.reference}-${reaction[0]}`}>
                       {reactionOnClick ? (
                         <Button

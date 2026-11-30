@@ -140,13 +140,13 @@ type GasHandbookProps = {
 };
 
 function GasHandbook(props: GasHandbookProps) {
-  const { act, data } = useBackend<Data>();
+  const { data } = useBackend<Data>();
   const { gasInfo, moneySymbol, moneyName } = data;
   const { setTab } = props;
   const [activeGasId, setActiveGasId] = useAtom(activeGasAtom);
-  const [activeReactionId, setActiveReactionId] = useAtom(activeReactionAtom);
+  const [_, setActiveReactionId] = useAtom(activeReactionAtom);
   const [gasActiveInput, setGasActiveInput] = useState(false);
-  const relevantGas = gasInfo.find((gas) => gas.id === activeGasId);
+  const relevantGas = gasInfo?.find((gas) => gas.id === activeGasId);
 
   const { query, setQuery, results } = useFuzzySearch({
     searchArray: gasInfo,
@@ -163,7 +163,7 @@ function GasHandbook(props: GasHandbookProps) {
           inputText={query}
           onChange={(keyword) => setQuery(keyword)}
           onEnter={(keyword) => {
-            const foundGas = gasInfo.find((gas) =>
+            const foundGas = gasInfo?.find((gas) =>
               gas.name.toLowerCase().startsWith(keyword.toLowerCase()),
             );
             if (foundGas) {
@@ -244,7 +244,7 @@ function GasHandbook(props: GasHandbookProps) {
                     <Section scrollable fill title="Relevant Reactions">
                       <Stack vertical>
                         {Object.entries(relevantGas.reactions)
-                          .sort((a, b) => (a[1] > b[1] ? 1 : -1))
+                          ?.sort((a, b) => (a[1] > b[1] ? 1 : -1))
                           .map(([reaction_id, reaction_name]) => (
                             <Stack.Item key={reaction_id}>
                               <Button
@@ -282,7 +282,7 @@ function GasHandbook(props: GasHandbookProps) {
           <Section scrollable fill>
             <Stack vertical>
               {(query ? results : gasInfo)
-                .sort((a, b) => (a.name > b.name ? 1 : -1))
+                ?.sort((a, b) => (a.name > b.name ? 1 : -1))
                 .map((gas) => (
                   <Stack.Item key={gas.id}>
                     <Button fluid onClick={() => setActiveGasId(gas.id)}>
@@ -327,7 +327,7 @@ function ReactionHandbook(props: ReactionHandbookProps) {
           title="Reaction Lookup"
           onChange={(keyword) => setQuery(keyword)}
           onEnter={(keyword) => {
-            const foundReaction = reactionInfo.find((reaction) =>
+            const foundReaction = reactionInfo?.find((reaction) =>
               reaction.name.toLowerCase().startsWith(keyword.toLowerCase()),
             );
             if (foundReaction) {
@@ -354,7 +354,7 @@ function ReactionHandbook(props: ReactionHandbookProps) {
                 <Stack.Item mb="0.5em" grow>
                   <Section scrollable fill>
                     <LabeledList>
-                      {relevantReaction.factors.map((factor) => (
+                      {relevantReaction?.factors?.map((factor) => (
                         <LabeledList.Item
                           key={`${relevantReaction.id}_${factor.factor_name}`}
                           label={
@@ -409,7 +409,7 @@ function ReactionHandbook(props: ReactionHandbookProps) {
           <Section scrollable fill>
             <Stack vertical>
               {(query ? results : reactionInfo)
-                .sort((a, b) => (a.name > b.name ? 1 : -1))
+                ?.sort((a, b) => (a.name > b.name ? 1 : -1))
                 .map((reaction) => (
                   <Stack.Item key={reaction.id}>
                     <Button
