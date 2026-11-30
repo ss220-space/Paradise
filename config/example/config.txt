@@ -55,6 +55,9 @@ AUTO_DESPAWN_AFK 0
 ## Comment this out to stop admins being able to choose their personal ooccolor
 ALLOW_ADMIN_OOCCOLOR
 
+## Uncomment to forbid sending server log files to admins' computers (Open, Download, Download Folder in Get Server Logs). Viewing logs in game stays allowed.
+#FORBID_LOG_DOWNLOAD
+
 ## If metadata is supported
 ALLOW_METADATA
 

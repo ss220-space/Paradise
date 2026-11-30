@@ -550,9 +550,28 @@
 	QDEL_NULL(skills_select_window)
 	seen_messages = null
 	sound_tokens = null
+	release_client_holders(src)
 	Master.UpdateTickRate()
 	..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	return QDEL_HINT_HARDDEL_NOW
+
+/// Clears the references that the client's own datums keep back to it. BYOND's `del` searches the whole world
+/// for every reference left to a deleted client, and the server stalls for the length of that search.
+/proc/release_client_holders(client/owner)
+	if(owner.prefs?.parent == owner)
+		owner.prefs.parent = null
+	if(owner.tgui_panel?.client == owner)
+		owner.tgui_panel.client = null
+	if(owner.tgui_say?.client == owner)
+		owner.tgui_say.client = null
+	if(owner.view_size?.chief == owner)
+		owner.view_size.chief = null
+	for(var/window_id in owner.tgui_windows)
+		var/datum/tgui_window/window = owner.tgui_windows[window_id]
+		if(window?.client == owner)
+			window.client = null
+		if(window?.subscriber_object == owner)
+			window.subscriber_object = null
 
 #define REDIS_ANNOUNCER_NAME "Смотритель"
 
