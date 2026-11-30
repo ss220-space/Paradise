@@ -13,7 +13,7 @@
 				TEST_ASSERT_EQUAL(mix.has_scrubbable_gas(gas_flag), expected, "[gas_id] at [amount] mol with its own scrub flag")
 				TEST_ASSERT_EQUAL(mix.has_scrubbable_gas(SCRUB_ALL_GASES & ~gas_flag), FALSE, "[gas_id] at [amount] mol without its scrub flag")
 
-/// Checks that the readonly air matches MILLA after MILLA ticks, and that each refresh path updates an existing readonly copy.
+/// Checks that the readonly air matches MILLA after MILLA ticks, that each refresh path updates an existing readonly copy, and that changing a turf's air updates its readonly copy.
 /datum/unit_test/room_test/readonly_air_refresh
 
 /datum/unit_test/room_test/readonly_air_refresh/Run()
@@ -47,6 +47,10 @@
 		check.invoke_async(first)
 		UNTIL(check.done)
 		TEST_ASSERT(isnull(check.error), "[path]: [check.error]")
+	check = new /datum/milla_safe/readonly_air_probe/set_dirty()
+	check.invoke_async(first)
+	UNTIL(check.done)
+	TEST_ASSERT(isnull(check.error), "set_dirty: [check.error]")
 	var/datum/milla_safe_must_sleep/readonly_air_probe/sleeper = new()
 	sleeper.invoke_async(first)
 	UNTIL(sleeper.done)
@@ -108,4 +112,17 @@
 	make_readonly_air_stale(tile)
 	get_turf_air(tile)
 	error = readonly_air_mismatch(tile)
+	done = TRUE
+
+/// Changing a turf's air through a setter updates its readonly copy at once.
+/datum/milla_safe/readonly_air_probe/set_dirty/on_run(turf/tile)
+	var/datum/gas_mixture/bound_to_turf/air = get_turf_air(tile)
+	tile.get_readonly_air()
+	air.readonly.private_oxygen = 12345
+	air.readonly.private_temperature = 1
+	air.set_nitrogen(air.nitrogen() + 1)
+	var/datum/gas_mixture/readonly = air.readonly
+	if(json_encode(readonly.get_interesting()) != json_encode(air.get_interesting()) || readonly.temperature() != air.temperature())
+		error = "[tile.x],[tile.y]: readonly [json_encode(readonly.get_interesting())] at [readonly.temperature()] K, air [json_encode(air.get_interesting())] at [air.temperature()] K"
+	air.set_nitrogen(air.nitrogen() - 1)
 	done = TRUE

@@ -1565,36 +1565,7 @@ What are the archived variables for?
 	dirty = TRUE
 
 	if(!isnull(readonly))
-		readonly.private_oxygen = private_oxygen
-		readonly.private_carbon_dioxide = private_carbon_dioxide
-		readonly.private_nitrogen = private_nitrogen
-		readonly.private_toxins = private_toxins
-		readonly.private_sleeping_agent = private_sleeping_agent
-		readonly.private_agent_b = private_agent_b
-		readonly.private_hydrogen = private_hydrogen
-		readonly.private_water_vapor = private_water_vapor
-		readonly.private_hypernoblium = private_hypernoblium
-		readonly.private_nitrium = private_nitrium
-		readonly.private_tritium = private_tritium
-		readonly.private_bz = private_bz
-		readonly.private_pluoxium = private_pluoxium
-		readonly.private_miasma = private_miasma
-		readonly.private_freon = private_freon
-		readonly.private_healium = private_healium
-		readonly.private_proto_nitrate = private_proto_nitrate
-		readonly.private_zauker = private_zauker
-		readonly.private_halon = private_halon
-		readonly.private_helium = private_helium
-		readonly.private_antinoblium = private_antinoblium
-		readonly.private_temperature = private_temperature
-		readonly.private_hotspot_temperature = private_hotspot_temperature
-		readonly.private_hotspot_volume = private_hotspot_volume
-		readonly.private_fuel_burnt = private_fuel_burnt
-
-		readonly.private_temperature = private_temperature
-		readonly.private_hotspot_temperature = private_hotspot_temperature
-		readonly.private_hotspot_volume = private_hotspot_volume
-		readonly.private_fuel_burnt = private_fuel_burnt
+		readonly.refresh_from(src)
 
 	if(issimulatedturf(bound_turf))
 		var/turf/simulated/S = bound_turf
