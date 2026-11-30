@@ -31,6 +31,3 @@
 
 /// The mindflayer will not be able to activate their abilities, or drain swarms from people.
 #define TRAIT_MINDFLAYER_NULLIFIED "flayer_nullified"
-
-/// Returns TRUE if the atom is a mindflayer (has the mindflayer antagonist datum on their mind).
-#define IS_MINDFLAYER(A) (istype(A) && A.mind && A.mind.has_antag_datum(/datum/antagonist/mindflayer))

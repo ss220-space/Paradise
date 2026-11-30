@@ -51,6 +51,7 @@
 	return FALSE
 
 /datum/action/cooldown/spell/flayer/surveillance_monitor/cast(atom/cast_on)
+	. = ..()
 	var/mob/living/user = owner
 	if(!internal_camera)
 		internal_camera = new /obj/item/camera_bug(user)
@@ -83,8 +84,10 @@
 	category = FLAYER_CATEGORY_INTRUDER
 	cooldown_time = 1 SECONDS
 	base_cost = 40
+	spell_max_level = 1
 
 /datum/action/cooldown/spell/flayer/voice_synthesizer/cast(atom/cast_on)
+	. = ..()
 	var/mob/living/user = owner
 	if(flayer.mimicking)
 		flayer.mimicking = ""
@@ -136,7 +139,7 @@
 	click_to_activate = TRUE
 	unset_after_click = FALSE
 
-/datum/action/cooldown/spell/flayer/skin_suit/Destroy(force, ...)
+/datum/action/cooldown/spell/flayer/skin_suit/Destroy(force)
 	flayer?.remove_ability(/datum/action/cooldown/spell/flayer/voice_synthesizer)
 	return ..()
 
@@ -144,6 +147,7 @@
 	return isliving(target) && target != owner
 
 /datum/action/cooldown/spell/flayer/skin_suit/cast(atom/cast_on)
+	. = ..()
 	var/mob/living/user = owner
 	var/mob/living/target = cast_on
 	if(!istype(target))
@@ -172,6 +176,7 @@
 	var/smoke_effects_spawned = 5
 
 /datum/action/cooldown/spell/flayer/heat_sink/cast(atom/cast_on)
+	. = ..()
 	var/mob/living/user = owner
 	var/datum/effect_system/fluid_spread/smoke/smoke = new()
 	user.smoke_delay = TRUE
@@ -184,40 +189,27 @@
 	smoke_effects_spawned += 2
 
 // Override Key - create a nanite mass to convert cyborgs
-/datum/action/cooldown/spell/flayer/override_key
+/datum/action/cooldown/spell/flayer/weapon/override_key
 	name = "Административный доступ к синтетикам"
 	desc = "Позволяет нам зарядить руку массой нанитов, которая перехватывает законы киборгов."
-	button_icon_state = "magnet"
+	button_icon = 'icons/obj/items.dmi'
+	button_icon_state = "disintegrate"
 	power_type = FLAYER_PURCHASABLE_POWER
 	category = FLAYER_CATEGORY_INTRUDER
 	cooldown_time = 2 SECONDS
 	base_cost = 150
 	stage = 3
-	var/hand_type = /obj/item/melee/swarm_hand
+	spell_max_level = 1
+	weapon_type = /obj/item/melee/swarm_hand
 
-/datum/action/cooldown/spell/flayer/override_key/cast(atom/cast_on)
-	var/mob/living/user = owner
-	if(istype(user.l_hand, hand_type))
-		qdel(user.l_hand)
-		return
-	if(istype(user.r_hand, hand_type))
-		qdel(user.r_hand)
-		return
-
-	var/obj/item/melee/swarm_hand/funny_hand = new hand_type
-	if(!user.put_in_hands(funny_hand))
-		cling.send_swarm_message("Наши руки сейчас заняты.")
-		qdel(funny_hand)
-		return
+/datum/action/cooldown/spell/flayer/weapon/override_key/on_apply()
+	..()
 
 // Swarm hand - item used to convert cyborgs
 /obj/item/melee/swarm_hand
 	name = "Масса нанитов"
 	desc = "Позволяет перехватить управление любым киборгом, переписам ему законы, к которому вы прикоснётесь, после 7-секундной задержки."
-	icon = 'icons/obj/weapons/magical_weapons.dmi'
 	icon_state = "disintegrate"
-	lefthand_file = 'icons/mob/inhands/items_lefthand.dmi'
-	righthand_file = 'icons/mob/inhands/items_righthand.dmi'
 	color = COLOR_BLACK
 	item_flags = ABSTRACT | NOBLUDGEON
 	w_class = WEIGHT_CLASS_HUGE
@@ -238,23 +230,24 @@
 
 	var/mob/living/silicon/robot/borg = target
 	borg.visible_message(
-		span_danger("[user] прикладыва[PLUR_ET_YUT(user)] руки к [borg] и начинает передавать энергию!"),
-		span_userdanger("[user] прикладыва[PLUR_ET_YUT(user)] руки к вам и начинает передавать энергию!")
+		span_danger("[user] прикладыва[PLUR_ET_YUT(user)] [GEND_HIS_HER(user)] руки к [borg] и начинает передавать энергию!"),
+		span_userdanger("[user] прикладыва[PLUR_ET_YUT(user)] [GEND_HIS_HER(user)] руки к вам и начинает передавать энергию!")
 	)
 	if(borg.emagged || !borg.is_emaggable)
 		to_chat(user, span_notice("Ваша попытка перехвата проваливается, даже не начавшись."))
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	if(!do_mob(user, borg, conversion_time, hidden = TRUE))
+	if(!do_after(user, conversion_time, borg))
 		to_chat(user, span_notice("Ваша концентрация нарушена."))
 		qdel(src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	to_chat(user, span_notice("Масса роя исчезает внутри киборга."))
+	to_chat(user, span_notice("Масса роя исчезает внутри киборга. Успех."))
 	INVOKE_ASYNC(src, PROC_REF(emag_borg), borg, user)
 	qdel(src)
 	return ATTACK_CHAIN_BLOCKED_ALL
+
 
 /obj/item/melee/swarm_hand/proc/emag_borg(mob/living/silicon/robot/borg, mob/living/user)
 	if(QDELETED(borg) || QDELETED(user))

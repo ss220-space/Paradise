@@ -2,9 +2,9 @@
 /datum/action/cooldown/spell/flayer/computer_recall
 	name = "Маршрутизатор"
 	desc = "Позволяет нам наложить метку практически на любой компьютер с экраном, чтобы вернуть нас на этот компьютер. Используйте эту способность рядом с другим компьютером. Чтобы проверить текущую активную метку: нажмите ALT-ЛКМ."
+	upgrade_info = "Сократите время зарядки вдвое."
 	cooldown_time = 60 SECONDS
 	button_icon_state = "pd_cablehop"
-	upgrade_info = "Сократите время зарядки вдвое."
 	power_type = FLAYER_PURCHASABLE_POWER
 	category = FLAYER_CATEGORY_INTRUDER
 	stage = 2
@@ -62,6 +62,7 @@
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/computer_recall/cast(atom/cast_on)
+	. = ..()
 	var/mob/living/user = owner
 	if(!istype(user))
 		return FALSE
@@ -135,9 +136,9 @@
 /datum/action/cooldown/spell/flayer/techno_wall
 	name = "Кристаллизованный Брандмауэр"
 	desc = "Позволяет нам создать стену между двумя точками. Стена хрупкая и позволяет пройти только нам самим."
+	upgrade_info = "Улучшение удваивает здоровье стен."
 	cooldown_time = 60 SECONDS
 	button_icon_state = "pd_cablehop"
-	upgrade_info = "Улучшение удваивает здоровье стен."
 	category = FLAYER_CATEGORY_DESTROYER
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 100
@@ -160,6 +161,7 @@
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/techno_wall/cast(atom/cast_on)
+	. = ..()
 	var/turf/target_turf = get_turf(cast_on)
 	var/user_found = FALSE
 	for(var/mob/living/check in target_turf.contents)
@@ -244,10 +246,9 @@
 	our_icon.AddAlphaMask(alpha_mask)
 	icon = our_icon
 	if(health > 100)
-		desc = "Кристаллизованный ICE-9-брандмауэр? Он медленно тает..."
 		color = list(-1,0,0,0, 0,-1,0,0, 0,0,-1,0, 1,1,1,1, 0,0,0,0)
 	else
-		color = list(0.2,0.45,0,0, 0,1,0,0, 0,0,0.2,0, 0,0,0,1, 0,0,0,0)
+		color = list(0.2, 0.45, 0,0, 0,1,0,0, 0,0, 0.2,0, 0, 0,0, 1, 0, 0, 0, 0)
 
 /obj/structure/tech_barrier/Destroy()
 	STOP_PROCESSING(SSobj, src)

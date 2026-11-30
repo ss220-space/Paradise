@@ -92,7 +92,7 @@
 	var/weapon_type
 	var/obj/item/weapon_ref
 
-/datum/action/cooldown/spell/flayer/weapon/Destroy(force, ...)
+/datum/action/cooldown/spell/flayer/weapon/Destroy(force)
 	if(weapon_ref)
 		qdel(weapon_ref)
 	weapon_ref = null
@@ -264,7 +264,7 @@
  * otherwise, returns FALSE
  */
 /datum/antagonist/mindflayer/proc/try_purchase_spell(datum/action/cooldown/spell/flayer/to_add)
-	var/datum/action/cooldown/spell/flayer/existing_spell = has_spell(to_add)
+	var/datum/action/cooldown/spell/flayer/existing_spell = has_spell(to_add.type)
 	if(existing_spell && (existing_spell.spell_level >= existing_spell.spell_max_level))
 		send_swarm_message("Эта функция уже достигла своего максимума.")
 		qdel(to_add)

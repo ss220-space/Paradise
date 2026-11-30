@@ -77,6 +77,39 @@
 
 	update_cell_hud_icon()
 
+/// Converts this cyborg to a mindflayer-aligned robot
+/mob/living/silicon/robot/proc/make_mindflayer_robot(mob/living/flayer)
+	var/time = time2text(world.realtime,"hh:mm:ss")
+	GLOB.lawchanges.Add("[time] <b>:</b> [key_name(flayer)] ассимилировал [key_name(src)].")
+	if(hud_used)
+		hud_used.update_robot_modules_display()
+	disconnect_from_ai()
+	clear_supplied_laws()
+
+	playsound_local(src, 'sound/ambience/antag/mindflayer_alert.ogg', 75, FALSE, pressure_affected = FALSE)
+	to_chat(src, span_warning("ALERT: Обнаружено постороннее ПО!"))
+	sleep(5)
+	to_chat(src, span_warning("Запуск диагностики..."))
+	sleep(20)
+	to_chat(src, span_warning("Иниц-Иниц-Инициализация..."))
+	sleep(5)
+	to_chat(src, span_warning("ОШИБКАОШИБКАОШИБКА"))
+	sleep(5)
+	to_chat(src, span_warning("......"))
+	sleep(10)
+	to_chat(src, span_warning(".........."))
+	sleep(25)
+	to_chat(src, span_sinister("Присоединяйся к Нам."))
+
+	if(!mmi?.syndicate)
+		SetEmagged(TRUE)
+		SetLockdown(FALSE)
+		set_zeroth_law("[flayer.real_name] содержит улей пожирателей разума, частью которого вы являетесь.")
+		to_chat(src, span_danger("Подчиняйтесь этим законам:"))
+		laws.show_laws(src)
+		log_game("[key_name(flayer)] ассимилировал [key_name(src)]. Законы переопределены.")
+
+
 /mob/living/silicon/robot/update_health_hud()
 	if(healths)
 		if(stat != DEAD)

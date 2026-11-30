@@ -249,9 +249,8 @@
 	check_special_stage_ability(to_add)
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
 
-/// Removes a spell ability from the mindflayer by type path.
-/datum/antagonist/mindflayer/proc/remove_ability(spell_type)
-	var/datum/action/cooldown/spell/flayer/existing = has_spell(spell_type)
+/datum/antagonist/mindflayer/proc/remove_ability(datum/action/cooldown/spell/flayer/to_remove)
+	var/datum/action/cooldown/spell/flayer/existing = has_spell(to_remove.type)
 	if(!existing)
 		return
 	owner.RemoveSpell(existing)
@@ -259,9 +258,9 @@
 	qdel(existing)
 
 /// Checks if the mindflayer already has a given spell type.
-/datum/antagonist/mindflayer/proc/has_spell(datum/action/cooldown/spell/flayer/to_get)
+/datum/antagonist/mindflayer/proc/has_spell(spell_type)
 	for(var/datum/action/cooldown/spell/flayer/spell in powers)
-		if(istype(spell, to_get))
+		if(istype(spell, spell_type))
 			return spell
 	return null
 
