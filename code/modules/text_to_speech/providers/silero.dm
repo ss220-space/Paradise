@@ -31,7 +31,7 @@
 	// var/json_body = json_encode(req_body)
 	// log_debug(json_body)
 
-	SShttp.create_async_request(RUSTG_HTTP_METHOD_POST, api_url, json_encode(req_body), list("content-type" = "application/json"), proc_callback)
+	SShttp.create_async_request(RUSTG_HTTP_METHOD_POST, api_url, json_encode(req_body), list("content-type" = "application/json"), proc_callback, TTS_REQUEST_TIMEOUT_SECONDS)
 
 	return TRUE
 

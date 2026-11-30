@@ -501,7 +501,7 @@ SUBSYSTEM_DEF(tts)
 	var/datum/callback/cb = CALLBACK(src, PROC_REF(sound_effect_callback), effect, filename_input, voice)
 	tts_effects_in_flight[voice] = addtimer(CALLBACK(src, PROC_REF(sound_effect_timeout), effect, filename_input, voice), TTS_EFFECTS_REQUEST_TIMEOUT, TIMER_STOPPABLE)
 	try
-		SShttp.create_async_request(RUSTG_HTTP_METHOD_POST, CONFIG_GET(string/tts_effects_url), json_encode(body), list("content-type" = "application/json"), cb)
+		SShttp.create_async_request(RUSTG_HTTP_METHOD_POST, CONFIG_GET(string/tts_effects_url), json_encode(body), list("content-type" = "application/json"), cb, TTS_EFFECTS_REQUEST_TIMEOUT / (1 SECONDS))
 	catch(var/exception/request_exception)
 		if(end_sound_effect_request(voice))
 			sound_effect_failed(effect, filename_input, voice, "request not started: [request_exception.name]")
