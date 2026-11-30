@@ -25,6 +25,7 @@
 #include "test_flick_overlay_client_refs.dm"
 #include "test_get_turf_pixel.dm"
 #include "test_greyscale_config.dm"
+#include "test_hard_delete_client_refs.dm"
 #include "test_http_request_options.dm"
 #include "test_init_sanity.dm"
 #include "test_leak_fixes.dm"
