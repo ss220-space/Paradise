@@ -1,4 +1,0 @@
-author: "dageavtobusnick"
-delete-after: True
-changes:
-  - server: "Память выведена в статус по запросу RV666. (PR #10166)"
