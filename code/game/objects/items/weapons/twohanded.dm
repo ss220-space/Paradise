@@ -230,18 +230,6 @@
 /obj/item/twohanded/fireaxe/boneaxe/guillotine/ComponentInitialize()
 	return
 
-/*obj/item/twohanded/magmite_axe/update_icon_state()
-	icon_state = "[base_icon_state][HAS_TRAIT(src, TRAIT_WIELDED)]"
-
-obj/item/twohanded/magmite_axe/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	. = ..()
-	if(!proximity_flag)
-		return
-	if(HAS_TRAIT(src, TRAIT_WIELDED)) //destroys windows and grilles in one hit
-		if(is_window(target) || istype(target, /obj/structure/grille))
-			var/obj/structure/W = target
-			W.obj_destruction("fireaxe")
-*/
 /obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!HAS_TRAIT(src, TRAIT_WIELDED))
 		balloon_alert(user, "нужен двуручный хват!")
