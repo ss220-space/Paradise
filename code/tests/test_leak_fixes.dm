@@ -98,6 +98,28 @@
 	TEST_ASSERT(QDELETED(folded), "Deleting the folded item did not delete the structure inside it")
 	TEST_ASSERT_NULL(item.origin, "The deleted folded item kept its structure in origin")
 
+/// Checks that a spell deleted without RemoveSpell() leaves its mind's and its mob's spell lists.
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists
+
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	var/datum/action/cooldown/spell/vamp_specialize/mind_spell = new
+	human.mind.AddSpell(mind_spell)
+	// A mind transfer adds the mind's spells again, so the list can hold a spell twice.
+	LAZYADD(human.mind.spell_list, mind_spell)
+	var/datum/action/cooldown/spell/vamp_specialize/mob_spell = new
+	human.AddSpell(mob_spell)
+	TEST_ASSERT(mind_spell in human.mind.spell_list, "The mind did not take the spell")
+	TEST_ASSERT(mob_spell in human.mob_spell_list, "The mob did not take the spell")
+
+	// As vamp_specialize/ui_act does once a subclass is picked.
+	qdel(mind_spell)
+	qdel(mob_spell)
+
+	TEST_ASSERT(!(mind_spell in human.mind.spell_list), "The mind kept the deleted spell in spell_list")
+	TEST_ASSERT(!(mob_spell in human.mob_spell_list), "The mob kept the deleted spell in mob_spell_list")
+
 /// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
 /datum/unit_test/room_test/aoe_spell_targeting_follows_owner
 
