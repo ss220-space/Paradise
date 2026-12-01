@@ -248,7 +248,7 @@
 	if(!scrubbing)
 		return FALSE
 
-	return values_dot(filter_types, environment.moles)
+	return values_dot(filter_types, environment.moles) > MINIMUM_MOLE_COUNT
 
 #define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
 /datum/milla_safe/vent_scrubber_process
@@ -276,9 +276,9 @@
 		filtered_out.set_temperature(environment.temperature())
 
 		///maximum percentage of the turfs gas we can filter
-		var/removal_ratio =  min(1, volume_rate / environment.volume)
+		var/removal_ratio = min(1, volume_rate / environment.volume)
 
-		for(var/gas_id in env_cached_moles&filter_types)
+		for(var/gas_id in env_cached_moles & filter_types)
 			filtered_out.add_gas(gas_id)
 			//take this gases portion of removal_ratio of the turfs air, or all of that gas_id if less than or equal to MINIMUM_MOLES_TO_SCRUB
 			var/transferred_moles = max(QUANTIZE(env_cached_moles[gas_id] * removal_ratio * (env_cached_moles[gas_id] / total_moles_to_remove)), min(MINIMUM_MOLES_TO_SCRUB, env_cached_moles[gas_id]))

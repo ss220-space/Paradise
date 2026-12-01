@@ -228,6 +228,25 @@
 	else
 		G.origin_tech = list2params(origin_tech)
 
+/**
+ * on_plant_in_tray is called when a seed with this trait is placed in a hydroponics tray
+ *
+ * * tray - the hydroponics tray the seed is placed in
+ * * seed - the seed being placed in the tray
+ */
+/datum/plant_gene/trait/proc/on_plant_in_tray(obj/machinery/hydroponics/tray, obj/item/seeds/seed)
+	return
+
+/**
+ * on_unplanted_from_tray is called when a seed with this trait is removed from a hydroponics tray
+ * (this can be done from being harvested, being uprooted, etc.)
+ *
+ * * tray - the hydroponics tray the seed is removed from
+ * * seed - the seed being removed from the tray
+ */
+/datum/plant_gene/trait/proc/on_unplanted_from_tray(obj/machinery/hydroponics/tray, obj/item/seeds/seed)
+	return
+
 /datum/plant_gene/trait/proc/on_consume(obj/item/reagent_containers/food/snacks/grown/G, mob/living/carbon/target)
 	return
 
@@ -622,25 +641,16 @@
 	var/datum/weakref/stinky_seed
 
 /datum/plant_gene/trait/gas_production/on_new_seed(obj/item/seeds/new_seed)
-	RegisterSignal(new_seed, COMSIG_SEED_ON_PLANTED, PROC_REF(set_home_tray))
 	RegisterSignal(new_seed, COMSIG_SEED_ON_GROW, PROC_REF(try_release_gas))
 	RegisterSignal(new_seed, COMSIG_QDELETING, PROC_REF(stop_gas))
 	stinky_seed = WEAKREF(new_seed)
 
 /datum/plant_gene/trait/gas_production/on_removed(obj/item/seeds/old_seed)
-	UnregisterSignal(old_seed, list(COMSIG_QDELETING, COMSIG_SEED_ON_PLANTED, COMSIG_SEED_ON_GROW))
+	UnregisterSignal(old_seed, list(COMSIG_QDELETING, COMSIG_SEED_ON_GROW))
 	stop_gas()
 
-/*
- * Whenever we're planted, set a new home tray.
- *
- * our_seed - the seed growing
- * grown_tray - the tray we were planted in
- */
-/datum/plant_gene/trait/gas_production/proc/set_home_tray(obj/item/seeds/our_seed, obj/machinery/hydroponics/grown_tray)
-	SIGNAL_HANDLER
-
-	home_tray = WEAKREF(grown_tray)
+/datum/plant_gene/trait/gas_production/on_plant_in_tray(obj/machinery/hydroponics/tray, obj/item/seeds/seed)
+	home_tray = WEAKREF(tray)
 
 /*
  * Whenever the plant starts to grow in a tray, check if we can release gas.
@@ -683,5 +693,5 @@
 	var/datum/gas_mixture/stank = new
 
 	stank.set_gas(/datum/gas/miasma, (seed.yield + 6) * 3.5 * MIASMA_CORPSE_MOLES * seconds_per_tick) // this process is only being called about 2/7 as much as corpses so this is 12-32 times a corpses
-	stank.set_temperature() // without this the room would eventually freeze and miasma mining would be easier
+	stank.set_temperature(T20C) // without this the room would eventually freeze and miasma mining would be easier
 	tray_turf.blind_release_air(stank)
