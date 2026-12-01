@@ -71,8 +71,14 @@
 		layer = initial(layer)
 
 /obj/machinery/door/setDir(newdir)
+	var/list/old_locs = width > 1 ? locs.Copy() : null
 	. = ..()
 	update_dir()
+	// Wide doors cover different tiles after turning.
+	if(old_locs)
+		for(var/turf/old_turf as anything in old_locs)
+			old_turf.recalculate_atmos_connectivity()
+		recalculate_atmos_connectivity()
 
 /obj/machinery/door/power_change(forced = FALSE)
 	. = ..()
@@ -134,9 +140,9 @@
 				INVOKE_ASYNC(src, PROC_REF(do_animate), "deny")
 
 /obj/machinery/door/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+	var/list/old_locs = locs.Copy()
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_locs)
 
 	if(width > 1)
 		if(dir in list(EAST, WEST))

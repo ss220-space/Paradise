@@ -23,9 +23,10 @@
 	for(var/turf/location in locs) // used by double wide doors and other nonexistant multitile structures
 		location.recalculate_atmos_connectivity()
 
-/atom/movable/proc/move_update_air(turf/turf)
-	if(istype(turf))
-		turf.recalculate_atmos_connectivity()
+/// Call after a move: old_locs is the turf it left, or for a multi-tile object the list of every turf it covered.
+/atom/movable/proc/move_update_air(old_locs)
+	for(var/turf/old_loc in islist(old_locs) ? old_locs : list(old_locs))
+		old_loc.recalculate_atmos_connectivity()
 	recalculate_atmos_connectivity()
 
 //returns a list of adjacent turfs that can share air with this one.

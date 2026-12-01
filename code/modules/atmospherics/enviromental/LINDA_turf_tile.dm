@@ -210,11 +210,8 @@
 		var/milla_superconductivity = list(0, 0, 0, 0)
 		return list(milla_atmos_airtight, milla_superconductivity)
 
-	var/milla_atmos_airtight = list(
-		!CanAtmosPass(NORTH),
-		!CanAtmosPass(EAST),
-		!CanAtmosPass(SOUTH),
-		!CanAtmosPass(WEST))
+	// The loop below does what CanAtmosPass() does for the objects here, and also skips the ones being deleted.
+	var/milla_atmos_airtight = list(FALSE, FALSE, FALSE, FALSE)
 
 	var/milla_superconductivity = list(
 		OPEN_HEAT_TRANSFER_COEFFICIENT,
@@ -225,6 +222,9 @@
 	for(var/obj/O in src)
 		if(isitem(O))
 			// Items can't block atmos.
+			continue
+		if(QDELING(O))
+			// It's on its way out, so it's not blocking anything.
 			continue
 		if(!O.CanAtmosPass(NORTH))
 			milla_atmos_airtight[INDEX_NORTH] = TRUE
