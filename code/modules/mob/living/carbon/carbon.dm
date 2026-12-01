@@ -283,10 +283,6 @@
 		)
 
 	if(body_position == LYING_DOWN) // /vg/: For hugs. This is how update_icon figgers it out, anyway.  - N3X15
-		if(buckled)
-			balloon_alert(shaker, "цель пристёгнута!")
-			return
-
 		add_attack_logs(shaker, src, "Shaked", ATKLOG_ALL)
 
 		if(ishuman(src))

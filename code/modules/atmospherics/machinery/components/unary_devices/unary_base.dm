@@ -138,3 +138,6 @@
 	tool.play_tool_sound(src, 50)
 	deconstruct(TRUE)
 	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/atmospherics/unary/return_analyzable_air()
+	return air_contents

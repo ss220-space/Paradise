@@ -766,6 +766,10 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 		if("set_threshold")
 			var/env = text2path(params["env"])
+			if(!env)
+				env = params["env"]
+			if(!env)
+				return
 			var/varname = params["var"]
 			var/datum/tlv/tlv = TLV[env]
 			var/newval = tgui_input_number(usr, "Enter [varname] for [env]", "Alarm triggers", tlv.vars[varname], round_value = FALSE)

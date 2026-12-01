@@ -34,9 +34,6 @@
 		return
 	air_contents.set_gas(gastype, (gas_amount * ONE_ATMOSPHERE) * (air_contents.volume) / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
 
-/obj/machinery/atmospherics/unary/tank/return_analyzable_air()
-	return air_contents
-
 /obj/machinery/atmospherics/unary/tank/air
 	name = "Pressure Tank (Air)"
 

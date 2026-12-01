@@ -262,6 +262,9 @@
 			needs_update = 1
 		if(needs_update)
 			update_state()
+		if(myseed)
+			SEND_SIGNAL(myseed, COMSIG_SEED_ON_GROW, src)
+	return
 
 /obj/machinery/hydroponics/proc/nutrimentMutation()
 	if(mutmod == 0)
@@ -852,6 +855,7 @@
 		lastcycle = world.time
 		CALCULATE_SKILL_MOD(user, PLANT_GROWTH_RATE, skill_growth_rate)
 		growth_rate = skill_growth_rate
+		SEND_SIGNAL(I, COMSIG_SEED_ON_PLANTED, src)
 		update_state()
 		return ATTACK_CHAIN_BLOCKED_ALL
 

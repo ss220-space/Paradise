@@ -34,3 +34,5 @@
 /// The amount of damage someone takes when in a low pressure area scales up over time, starting at BASE_LOW_PRESSURE_DAMAGE, up to MAX_LOW_PRESSURE_DAMAGE.
 #define BASE_LOW_PRESSURE_DAMAGE 2
 #define MAX_LOW_PRESSURE_DAMAGE (BASE_LOW_PRESSURE_DAMAGE * 2.5)
+
+#define MIASMA_CORPSE_MOLES 0.02

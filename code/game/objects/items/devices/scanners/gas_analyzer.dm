@@ -113,7 +113,7 @@
 
 /obj/item/analyzer/ui_data(mob/user)
 	var/obj/item/last_scanned_real = last_scanned?.resolve()
-	if(auto_updating && !QDELETED(last_scanned_real) && can_see(user, last_scanned_real, ranged_scan_distance))
+	if(auto_updating && !QDELETED(last_scanned_real) && user.can_see(last_scanned_real, ranged_scan_distance))
 		collect_scan_info(last_scanned_real) // updates last_gasmix_data as long as we're in range
 
 	return list(
@@ -152,13 +152,13 @@
 	return TRUE
 
 /obj/item/analyzer/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
-	if(can_see(user, interacting_with, ranged_scan_distance))
+	if(user.can_see(interacting_with, ranged_scan_distance))
 		interact_with_atom(interacting_with, user, modifiers)
 		return ITEM_INTERACT_SUCCESS
 	return NONE
 
 /obj/item/analyzer/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
-	if(/*!HAS_TRAIT(interacting_with, TRAIT_COMBAT_MODE_SKIP_INTERACTION) &&*/ can_see(user, interacting_with, ranged_scan_distance))
+	if(/*!HAS_TRAIT(interacting_with, TRAIT_COMBAT_MODE_SKIP_INTERACTION) &&*/ user.can_see(interacting_with, ranged_scan_distance))
 		scan_atom(interacting_with.return_analyzable_air() ? interacting_with : get_turf(interacting_with), user)
 		ui_interact(user)
 	return NONE // Non-blocking
@@ -249,7 +249,7 @@
 			var/list/cached_gas_name = GAS_META[META_GAS_NAME]
 			var/list/cached_gas_colors = GAS_META[META_GAS_PRIMARY_COLOR]
 			for(var/id, amount in air.moles)
-				var/gas_concentration = (amount / total_moles) * 100
+				var/gas_concentration = (amount / total_moles)
 				var/concentration_check = gas_concentration > 0.01
 				if(!milla_turf_details && !concentration_check)
 					continue

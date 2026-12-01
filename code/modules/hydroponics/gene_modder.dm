@@ -331,6 +331,7 @@
 	if(istype(target, /datum/plant_gene/core))
 		return
 	seed.genes -= target
+	target.on_removed(seed)
 	if(istype(target, /datum/plant_gene/reagent))
 		seed.reagents_from_genes()
 	repaint_seed()
@@ -363,8 +364,10 @@
 	if(!istype(disk.gene, target.type))
 		return // you can't replace a endurance gene with a weed chance gene, etc
 	seed.genes -= target
+	target.on_removed(seed)
 	var/datum/plant_gene/core/C = disk.gene.Copy()
 	seed.genes += C
+	target.on_new_seed(seed)
 	C.apply_stat(seed)
 	repaint_seed()
 	update_genes()

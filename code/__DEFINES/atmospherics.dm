@@ -399,3 +399,6 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define STOP_REACTIONS (1 << 1)
 /// The gas mixture has the requirements to start a volatile reaction.
 #define VOLATILE_REACTION (1 << 2)
+
+/// Maximum error caused by QUANTIZE when removing gas (roughly, in reality around 2 * MOLAR_ACCURACY less)
+#define MAXIMUM_ERROR_GAS_REMOVAL (MOLAR_ACCURACY * GAS_TYPE_COUNT)

@@ -1576,7 +1576,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		else
 			area_skin_change = (1 - thermal_protection) * area_skin_change
 
-		humi.adjust_bodytemperature(area_skin_change)
+		humi.adjust_bodytemperature(QUANTIZE(area_skin_change) )
 
 	// Core to skin temp transfer, when not on fire
 	if(!humi.on_fire)
@@ -1591,7 +1591,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		else
 			core_skin_change = max(core_skin_change, core_skin_diff)
 
-		humi.adjust_bodytemperature(core_skin_change)
+		humi.adjust_bodytemperature(QUANTIZE(core_skin_change))
 
 /**
  * Used to set alerts and debuffs based on body temperature

@@ -100,6 +100,9 @@
 	if(!drop_loc)
 		return ..()
 
+	if(patient)
+		set_patient(null)
+
 	new /obj/item/stack/sheet/plasteel(drop_loc, 5)
 
 	if(air_tank)
@@ -384,7 +387,7 @@
 	if(!iscarbon(grabbed_thing))
 		return .
 	add_fingerprint(grabber)
-	buckle_mob(grabbed_thing)
+	buckle_mob(grabbed_thing, check_loc = FALSE)
 	mark_patient(potential_patient = grabbed_thing)
 
 /obj/machinery/optable/crowbar_act(mob/living/user, obj/item/tool)
