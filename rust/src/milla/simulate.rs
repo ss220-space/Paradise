@@ -59,12 +59,7 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
         let x = (my_index / MAP_SIZE) as i32;
         let y = (my_index % MAP_SIZE) as i32;
         let my_tile = prev.get_tile(my_index);
-
-        if let AtmosMode::Space = my_tile.mode {
-            let my_new_tile = next.get_tile_mut(my_index);
-            my_new_tile.wind = [0.0, 0.0];
-            continue;
-        }
+        let i_am_space = my_tile.mode == AtmosMode::Space;
 
         for (axis, (dx, dy)) in AXES.iter().enumerate() {
             let my_new_tile = next.get_tile_mut(my_index);
@@ -85,12 +80,20 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
                 continue;
             }
 
-            let my_pressure = my_tile.pressure();
-
-            if let AtmosMode::Space = neighbor.mode {
-                my_new_tile.wind[axis] = WIND_STRENGTH;
+            // Space pulls air out through every open border, whichever side of it the space
+            // tile is on. The wind lives on the border, so a space tile owns the border to its
+            // +X/+Y neighbour and must point it back at itself.
+            let neighbor_is_space = neighbor.mode == AtmosMode::Space;
+            if i_am_space || neighbor_is_space {
+                my_new_tile.wind[axis] = match (i_am_space, neighbor_is_space) {
+                    (true, false) => -WIND_STRENGTH,
+                    (false, true) => WIND_STRENGTH,
+                    _ => 0.0,
+                };
                 continue;
             }
+
+            let my_pressure = my_tile.pressure();
 
             let combined_pressure = my_pressure + neighbor.pressure();
 
@@ -1791,6 +1794,203 @@ pub(crate) fn adjust_hotspot(tile: &mut Tile, thermal_energy_delta: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::milla::tick::tick_z_level;
 
-    // TODO
+    /// Lower-left interior corner of the test room.
+    const OX: i32 = 20;
+    const OY: i32 = 20;
+    /// Interior width and height of the test room.
+    const ROOM: i32 = 10;
+    const SIDES: [char; 4] = ['E', 'W', 'N', 'S'];
+
+    fn air() -> Tile {
+        let mut tile = Tile::new();
+        tile.mode = AtmosMode::Sealed;
+        tile.gases.set_o2(21.83);
+        tile.gases.set_n2(82.12);
+        tile.thermal_energy = T20C * tile.heat_capacity();
+        tile
+    }
+
+    fn wall() -> Tile {
+        let mut tile = Tile::new();
+        tile.mode = AtmosMode::Sealed;
+        tile.airtight_directions = AirtightDirections::NORTH
+            | AirtightDirections::EAST
+            | AirtightDirections::SOUTH
+            | AirtightDirections::WEST;
+        tile
+    }
+
+    /// One Z level in space holding a walled ROOM x ROOM room of air, with the wall tile in the
+    /// middle of `side` replaced by space.
+    struct BreachedRoom {
+        buffers: Buffers,
+        hole: (i32, i32),
+        /// The room tile next to the hole.
+        inner: (i32, i32),
+    }
+
+    impl BreachedRoom {
+        fn new(side: char) -> Self {
+            let buffers = Buffers::new();
+            buffers.init_to(0);
+            let mid = ROOM / 2 - 1;
+            let (hole, inner) = match side {
+                'E' => ((OX + ROOM, OY + mid), (OX + ROOM - 1, OY + mid)),
+                'W' => ((OX - 1, OY + mid), (OX, OY + mid)),
+                'N' => ((OX + mid, OY + ROOM), (OX + mid, OY + ROOM - 1)),
+                'S' => ((OX + mid, OY - 1), (OX + mid, OY)),
+                _ => unreachable!(),
+            };
+            let room = Self {
+                buffers,
+                hole,
+                inner,
+            };
+            {
+                let active = room.buffers.get_active().read().unwrap();
+                let mut level = active.0[0].write().unwrap();
+                for x in OX - 1..=OX + ROOM {
+                    for y in OY - 1..=OY + ROOM {
+                        let inside = x >= OX && x < OX + ROOM && y >= OY && y < OY + ROOM;
+                        let tile = if (x, y) == hole {
+                            Tile::new()
+                        } else if inside {
+                            air()
+                        } else {
+                            wall()
+                        };
+                        level
+                            .get_tile_mut(ZLevel::maybe_get_index(x, y).unwrap())
+                            .copy_from(&tile);
+                    }
+                }
+            }
+            room
+        }
+
+        /// Runs one tick and returns the interesting tiles it reported.
+        fn tick(&self) -> Vec<InterestingTile> {
+            let interesting: Bag<InterestingTile> = Bag::default();
+            {
+                let prev = self.buffers.get_active().read().unwrap();
+                let next = self.buffers.get_inactive().read().unwrap();
+                tick_z_level(&self.buffers, &prev.0[0], &next.0[0], 0, &interesting).unwrap();
+            }
+            self.buffers.flip();
+            interesting.into_iter().collect()
+        }
+
+        /// Total moles left in the room.
+        fn moles(&self) -> f32 {
+            let active = self.buffers.get_active().read().unwrap();
+            let level = active.0[0].read().unwrap();
+            let mut total = 0.0;
+            for x in OX..OX + ROOM {
+                for y in OY..OY + ROOM {
+                    total += level
+                        .get_tile(ZLevel::maybe_get_index(x, y).unwrap())
+                        .gases
+                        .moles();
+                }
+            }
+            total
+        }
+    }
+
+    /// Ticks until the room holds 50 %, 10 % and 1 % of its air, or `limit` ticks pass (then 0).
+    fn vent_ticks(side: char, limit: usize) -> [usize; 3] {
+        let room = BreachedRoom::new(side);
+        let start = room.moles();
+        let mut reached = [0usize; 3];
+        for tick in 1..=limit {
+            room.tick();
+            let left = room.moles() / start;
+            for (slot, level) in [0.5, 0.1, 0.01].iter().enumerate() {
+                if reached[slot] == 0 && left <= *level {
+                    reached[slot] = tick;
+                }
+            }
+            if reached[2] != 0 {
+                break;
+            }
+        }
+        reached
+    }
+
+    #[test]
+    fn breach_vents_at_the_same_speed_on_every_side() {
+        let east = vent_ticks('E', 400);
+        assert!(east[2] != 0, "east breach never vented: {east:?}");
+        for side in SIDES {
+            let ticks = vent_ticks(side, 400);
+            for slot in 0..3 {
+                assert!(
+                    ticks[slot] != 0 && ticks[slot].abs_diff(east[slot]) <= 1,
+                    "{side} breach vents in {ticks:?} ticks, east in {east:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn breach_wind_points_at_the_hole_on_every_side() {
+        for side in SIDES {
+            let room = BreachedRoom::new(side);
+            room.tick();
+            let reported = room.tick();
+            let inner = reported
+                .iter()
+                .find(|t| {
+                    (t.coords.x() as i32 - 1, t.coords.y() as i32 - 1) == room.inner
+                })
+                .unwrap_or_else(|| panic!("{side}: tile next to the hole not reported"));
+            assert!(
+                inner.reasons.contains(ReasonFlags::WIND),
+                "{side}: tile next to the hole has no WIND flag"
+            );
+            let to_hole = (
+                (room.hole.0 - room.inner.0) as f32,
+                (room.hole.1 - room.inner.1) as f32,
+            );
+            let along = inner.wind_x * to_hole.0 + inner.wind_y * to_hole.1;
+            let across = inner.wind_x * to_hole.1 - inner.wind_y * to_hole.0;
+            assert!(
+                along > 1.0 && across.abs() < 0.1 * along,
+                "{side}: wind ({}, {}) does not point at the hole",
+                inner.wind_x,
+                inner.wind_y
+            );
+        }
+    }
+
+    #[test]
+    fn space_border_wind_points_into_space() {
+        let buffers = Buffers::new();
+        buffers.init_to(0);
+        let index = |x: i32, y: i32| ZLevel::maybe_get_index(x, y).unwrap();
+        let active = buffers.get_active().read().unwrap();
+        let inactive = buffers.get_inactive().read().unwrap();
+        {
+            // Everything else on the level is space.
+            let mut prev = active.0[0].write().unwrap();
+            prev.get_tile_mut(index(6, 5)).copy_from(&air());
+            prev.get_tile_mut(index(20, 5)).copy_from(&air());
+            let mut sealed_west = air();
+            sealed_west.airtight_directions = AirtightDirections::WEST;
+            prev.get_tile_mut(index(11, 5)).copy_from(&sealed_west);
+        }
+        let prev = active.0[0].read().unwrap();
+        let mut next = inactive.0[0].write().unwrap();
+        next.copy_from(&prev);
+        find_walls(&mut next);
+        update_wind(&prev, &mut next);
+        let wind = |x: i32, y: i32, axis: usize| next.get_tile(index(x, y)).wind[axis];
+        assert_eq!(wind(4, 5, AXIS_X), 0.0, "space to space");
+        assert_eq!(wind(5, 5, AXIS_X), -WIND_STRENGTH, "space to air at +X");
+        assert_eq!(wind(6, 5, AXIS_X), WIND_STRENGTH, "air to space at +X");
+        assert_eq!(wind(10, 5, AXIS_X), 0.0, "space to air behind a wall");
+        assert_eq!(wind(20, 4, AXIS_Y), -WIND_STRENGTH, "space to air at +Y");
+    }
 }
