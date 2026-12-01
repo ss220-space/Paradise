@@ -2227,12 +2227,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 																"Может ли быть антагонистом", list("Да", "Нет")) == "Да"
 
 				if("tts_seed")
-					var/static/list/explorer_users = list()
-					var/datum/ui_module/tts_seeds_explorer/explorer = explorer_users[user]
-					if(!explorer)
-						explorer = new()
-						explorer_users[user] = explorer
-					explorer.ui_interact(user)
+					open_tts_seeds_explorer(user)
 					return
 
 				if("limbs")

@@ -216,17 +216,30 @@ pub fn icon_cache_clear() {
 
 pub static ICON_ROOT: Lazy<PathBuf> = Lazy::new(|| std::env::current_dir().unwrap());
 
+/// Reads the world directory into `ICON_ROOT`. Call it on the BYOND thread (from a `byond_fn`)
+/// before starting jobs: BYOND changes the process working directory for a moment inside its
+/// own file procs, so a job thread must never be the first to read it.
+pub fn pin_icon_root() {
+    Lazy::force(&ICON_ROOT);
+}
+
+/// Resolves a path given by DM (relative to the world directory) against `ICON_ROOT`, so job
+/// threads never open a path relative to the moving working directory.
+pub fn resolve_path(path: &str) -> PathBuf {
+    ICON_ROOT.join(path)
+}
+
 /// Given a DMI filepath, returns a DMI Icon structure and caches it.
 pub fn filepath_to_dmi(icon_path: &str) -> ByondResult<Arc<Icon>> {
     zone!("filepath_to_dmi");
 
-    let full_path = ICON_ROOT.join(icon_path);
+    let full_path = resolve_path(icon_path);
 
     let cell = ICON_FILES.entry(icon_path.to_owned()).or_default();
 
     cell.get_or_try_init(|| {
         zone!("open_dmi_file");
-        let icon_file = match File::open(icon_path) {
+        let icon_file = match File::open(&full_path) {
             Ok(icon_file) => icon_file,
             Err(err) => {
                 return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
@@ -251,4 +264,19 @@ pub fn filepath_to_dmi(icon_path: &str) -> ByondResult<Arc<Icon>> {
         })?))
     })
     .cloned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Job threads must open DM paths under the world root read once on the BYOND thread, never relative to
+    // the working directory, which BYOND moves for a moment inside its own file procs.
+    #[test]
+    fn resolve_path_is_under_icon_root() {
+        pin_icon_root();
+        let path = resolve_path("icons/x.dmi");
+        assert!(path.is_absolute(), "{} is relative", path.display());
+        assert_eq!(path, ICON_ROOT.join("icons/x.dmi"));
+    }
 }
