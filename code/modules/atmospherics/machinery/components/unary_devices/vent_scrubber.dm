@@ -253,7 +253,11 @@
 	if(!scrubbing)
 		return FALSE
 
-	return values_dot(filter_types, environment.moles)
+	var/list/env_moles = environment.moles
+	for(var/gas_id in filter_types)
+		if(env_moles[gas_id] > MINIMUM_MOLE_COUNT)
+			return TRUE
+	return FALSE
 
 #define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
 /datum/milla_safe/vent_scrubber_process
