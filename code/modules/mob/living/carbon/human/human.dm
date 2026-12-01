@@ -2214,19 +2214,6 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 
 	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
 	if(!wing_organ || wing_organ.body_accessory == body_accessory)
-<<<<<<< Updated upstream
-		if(body_accessory && istype(body_accessory, /datum/body_accessory/wing))
-			var/datum/body_accessory/wing/wings = body_accessory
-			wings.is_open = !wings.is_open
-			update_wing_layer()
-			update_body()
-		return
-
-	if(istype(wing_organ.body_accessory, /datum/body_accessory/wing))
-		body_accessory = wing_organ.body_accessory
-		update_body()
-		update_wing_layer()
-=======
 	if(body_accessory && istype(body_accessory, /datum/body_accessory/wing))
 		wings_open = !wings_open
 		update_wing_layer()
@@ -2243,6 +2230,5 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		return TRUE
 	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
 	return wing_organ && wing_organ.body_accessory == GLOB.body_accessory_by_name["Burnt Off Wings"]
->>>>>>> Stashed changes
 
 

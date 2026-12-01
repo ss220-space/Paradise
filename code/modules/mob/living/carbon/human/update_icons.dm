@@ -947,21 +947,11 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 
 	var/datum/body_accessory/wing/wings = bodypart_wing.body_accessory
 
-<<<<<<< Updated upstream
-	if(!HAS_TRAIT(src, TRAIT_BURNT_WINGS))
-		if(wings.is_open)
-			wings.icon = wings.open_icon
-			wings.pixel_x_offset = -22
-		else
-			wings.icon = initial(wings.icon)
-			wings.pixel_x_offset = initial(wings.pixel_x_offset)
-=======
 	var/wings_icon_file = wings.icon
 	var/pixel_x_offset = wings.pixel_x_offset
 	if(!HAS_TRAIT(src, TRAIT_BURNT_WINGS) && wings_open)
 		wings_icon_file = wings.open_icon
 		pixel_x_offset = -22
->>>>>>> Stashed changes
 
 	var/icon/wings_icon = new /icon(wings_icon_file, wings.icon_state)
 	if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
