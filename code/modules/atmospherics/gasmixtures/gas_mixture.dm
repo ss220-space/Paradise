@@ -738,29 +738,34 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 //Does handle trace gases!
 
 
+/// Writes only the gases MILLA reports, so a tile's usual two or three gases don't add and then cut eighteen zero keys on every read.
+#define COPY_MILLA_GAS(gas_path, index) amount = milla[index]; if(amount) cached_milla[gas_path] = amount
+
 /datum/gas_mixture/proc/copy_from_milla(list/milla)
 	var/list/cached_milla = moles
-	cached_milla[/datum/gas/oxygen] = milla[MILLA_INDEX_OXYGEN]
-	cached_milla[/datum/gas/nitrogen] = milla[MILLA_INDEX_NITROGEN]
-	cached_milla[/datum/gas/carbon_dioxide] = milla[MILLA_INDEX_CARBON_DIOXIDE]
-	cached_milla[/datum/gas/plasma] = milla[MILLA_INDEX_PLASMA]
-	cached_milla[/datum/gas/water_vapor] = milla[MILLA_INDEX_WATER_VAPOR]
-	cached_milla[/datum/gas/hypernoblium] = milla[MILLA_INDEX_HYPER_NOBLIUM]
-	cached_milla[/datum/gas/nitrous_oxide] = milla[MILLA_INDEX_NITROUS_OXIDE]
-	cached_milla[/datum/gas/nitrium] = milla[MILLA_INDEX_NITRIUM]
-	cached_milla[/datum/gas/tritium] = milla[MILLA_INDEX_TRITIUM]
-	cached_milla[/datum/gas/bz] = milla[MILLA_INDEX_BZ]
-	cached_milla[/datum/gas/pluoxium] = milla[MILLA_INDEX_PLUOXIUM]
-	cached_milla[/datum/gas/miasma] = milla[MILLA_INDEX_MIASMA]
-	cached_milla[/datum/gas/freon] = milla[MILLA_INDEX_FREON]
-	cached_milla[/datum/gas/hydrogen] = milla[MILLA_INDEX_HYDROGEN]
-	cached_milla[/datum/gas/healium] = milla[MILLA_INDEX_HEALIUM]
-	cached_milla[/datum/gas/proto_nitrate] = milla[MILLA_INDEX_PROTO_NITRATE]
-	cached_milla[/datum/gas/zauker] = milla[MILLA_INDEX_ZAUKER]
-	cached_milla[/datum/gas/halon] = milla[MILLA_INDEX_HALON]
-	cached_milla[/datum/gas/helium] = milla[MILLA_INDEX_HELIUM]
-	cached_milla[/datum/gas/antinoblium] = milla[MILLA_INDEX_ANTINOBLIUM]
-	cached_milla[/datum/gas/agent_b] = milla[MILLA_INDEX_AGENT_B]
+	cached_milla.Cut()
+	var/amount
+	COPY_MILLA_GAS(/datum/gas/oxygen, MILLA_INDEX_OXYGEN)
+	COPY_MILLA_GAS(/datum/gas/nitrogen, MILLA_INDEX_NITROGEN)
+	COPY_MILLA_GAS(/datum/gas/carbon_dioxide, MILLA_INDEX_CARBON_DIOXIDE)
+	COPY_MILLA_GAS(/datum/gas/plasma, MILLA_INDEX_PLASMA)
+	COPY_MILLA_GAS(/datum/gas/water_vapor, MILLA_INDEX_WATER_VAPOR)
+	COPY_MILLA_GAS(/datum/gas/hypernoblium, MILLA_INDEX_HYPER_NOBLIUM)
+	COPY_MILLA_GAS(/datum/gas/nitrous_oxide, MILLA_INDEX_NITROUS_OXIDE)
+	COPY_MILLA_GAS(/datum/gas/nitrium, MILLA_INDEX_NITRIUM)
+	COPY_MILLA_GAS(/datum/gas/tritium, MILLA_INDEX_TRITIUM)
+	COPY_MILLA_GAS(/datum/gas/bz, MILLA_INDEX_BZ)
+	COPY_MILLA_GAS(/datum/gas/pluoxium, MILLA_INDEX_PLUOXIUM)
+	COPY_MILLA_GAS(/datum/gas/miasma, MILLA_INDEX_MIASMA)
+	COPY_MILLA_GAS(/datum/gas/freon, MILLA_INDEX_FREON)
+	COPY_MILLA_GAS(/datum/gas/hydrogen, MILLA_INDEX_HYDROGEN)
+	COPY_MILLA_GAS(/datum/gas/healium, MILLA_INDEX_HEALIUM)
+	COPY_MILLA_GAS(/datum/gas/proto_nitrate, MILLA_INDEX_PROTO_NITRATE)
+	COPY_MILLA_GAS(/datum/gas/zauker, MILLA_INDEX_ZAUKER)
+	COPY_MILLA_GAS(/datum/gas/halon, MILLA_INDEX_HALON)
+	COPY_MILLA_GAS(/datum/gas/helium, MILLA_INDEX_HELIUM)
+	COPY_MILLA_GAS(/datum/gas/antinoblium, MILLA_INDEX_ANTINOBLIUM)
+	COPY_MILLA_GAS(/datum/gas/agent_b, MILLA_INDEX_AGENT_B)
 
 	innate_heat_capacity = milla[MILLA_INDEX_INNATE_HEAT_CAPACITY]
 	private_temperature = milla[MILLA_INDEX_TEMPERATURE]
@@ -768,6 +773,8 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	private_hotspot_volume = milla[MILLA_INDEX_HOTSPOT_VOLUME]
 	private_fuel_burnt = milla[MILLA_INDEX_FUEL_BURNT]
 	values_cut_under(cached_milla, MOLAR_ACCURACY, TRUE)
+
+#undef COPY_MILLA_GAS
 
 /proc/share_many_airs(list/mixtures, atom/root)
 	var/total_volume = 0

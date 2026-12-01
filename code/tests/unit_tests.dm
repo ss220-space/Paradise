@@ -17,6 +17,7 @@
 #include "test_blob_overmind_lists.dm"
 #include "test_chameleon_random_look.dm"
 #include "test_components.dm"
+#include "test_copy_from_milla.dm"
 #include "test_create_and_destroy.dm"
 #include "test_detect_room.dm"
 #include "test_disposal_suck_air.dm"
