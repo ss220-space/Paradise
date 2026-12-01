@@ -949,7 +949,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 
 	var/wings_icon_file = wings.icon
 	var/pixel_x_offset = wings.pixel_x_offset
-	if(!HAS_TRAIT(src, TRAIT_BURNT_WINGS) && wings_open)
+	if(!has_burnt_wings() && wings_open)
 		wings_icon_file = wings.open_icon
 		pixel_x_offset = -22
 
