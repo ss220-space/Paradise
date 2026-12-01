@@ -259,9 +259,6 @@
 	REMOVE_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))
 	user.balloon_alert(user, "выброс магмита готов")
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/obj_destruction(mob/living/user, damage_flag)
-	REMOVE_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))
-
 /obj/item/twohanded/fireaxe/energized
 	desc = "Someone with a love for fire axes decided to turn this one into a high-powered energy weapon. Seems excessive."
 	force_wielded = 30
