@@ -88,14 +88,14 @@
 
 /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow/attack_hand(mob/user)
 	if(burning)
-		to_chat(user, span_danger("[src] is on fire and might explode!"))
+		to_chat(user, span_danger("[src] горит и может взорваться!"))
 		return
 	return ..()
 
 /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow/proc/handle_fire()
 	if(burning || QDELETED(src))
 		return
-	visible_message(span_warning("[src] catches on fire and starts cooking off! It's gonna blow!"))
+	visible_message(span_warning("[src] загорелся и начал детонировать! Сейчас взорвётся!"))
 	burning = TRUE
 	anchored = TRUE
 	var/datum/effect_system/spark_spread/sparks = new()

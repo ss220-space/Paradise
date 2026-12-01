@@ -534,11 +534,12 @@
 	icon_state = "bone_spear0"
 	name = "bone spear"
 	desc = "Небрежно изготовленное, но смертоносное оружие. Венец современных технологий."
-	force = 11
-	force_unwielded = 11
-	force_wielded = 20					//I have no idea how to balance
-	throwforce = 22
-	armour_penetration = 15				//Enhanced armor piercing
+	force = 9
+	force_unwielded = 9
+	force_wielded = 16
+	throwforce = 40
+	embed_chance = 30
+	armour_penetration = 30		//Enhanced armor piercing
 	icon_prefix = "bone_spear"
 
 /obj/item/twohanded/spear/bonespear/get_ru_names()
@@ -555,11 +556,8 @@
 	icon_state = "chitin_spear0"
 	name = "chitin spear"
 	desc = "Тщательно изготовленное копьё с острым краем, похожее на нагинату, отлично подходит как для рубящих ударов, так и для метания."
-	force = 14
-	force_unwielded = 14
-	force_wielded = 24 // I have no idea about balance too
-	armour_penetration = 20	
-	throwforce = 26
+	throwforce = 45
+	armour_penetration = 40
 	icon_prefix = "chitin_spear"
 
 /obj/item/twohanded/spear/bonespear/chitinspear/get_ru_names()
@@ -576,12 +574,9 @@
 	name = "magmite spear"
 	desc = "Тщательно изготовленное копьё, сделанное из магмита. Оружие само тянет своего владельца вперед, позволяя совершать смертоносный рывок."
 	hitsound = 'sound/effects/wounds/sizzle2.ogg'
-	force = 16
-	force_unwielded = 16
-	force_wielded = 24
-	armour_penetration = 20		
+	throwforce = 50
+	armour_penetration = 50
 	damtype = "fire"
-	throwforce = 45
 	icon_state = "magmite_spear0"
 	icon_prefix = "magmite_spear"
 	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
@@ -618,11 +613,8 @@
 	icon_prefix = "her_biting_embrace"
 	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
-	force = 16
-	force_unwielded = 16
-	force_wielded = 24 // I have no idea about balance too
-	armour_penetration = 20	
-	throwforce = 45
+	throwforce = 60
+	armour_penetration = 50
 
 /obj/item/twohanded/spear/bonespear/her_biting_embrace/get_ru_names()
 	return alist(
