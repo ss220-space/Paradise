@@ -1065,7 +1065,7 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	return adjust_visor(user) ? CLICK_ACTION_SUCCESS : CLICK_ACTION_BLOCKING
 
 /obj/item/clothing/head/helmet/space/can_visor_toggling()
-	return has_visor
+	return has_visor || can_toggle
 
 /obj/item/clothing/suit/space
 	name = "Space suit"
