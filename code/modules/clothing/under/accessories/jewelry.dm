@@ -14,6 +14,7 @@
 		ITEM_SLOT_ACCESSORY_STRING = 'icons/mob/clothing/jewelry.dmi',
 	)
 	var/dragon_power = FALSE //user get additional bonuses for using draconic amber
+	var/can_be_enchanted = FALSE
 	light_on = FALSE
 	light_system = OVERLAY_LIGHT
 
@@ -27,9 +28,14 @@
 /obj/item/clothing/accessory/necklace/gem/attackby(obj/item/I, mob/user, params)
 	. = ..()
 
-	if(ATTACK_CHAIN_CANCEL_CHECK(.) || !istype(I, /obj/item/gem))
-		return .
-
+	if(istype(I, /obj/item/melee/touch_attack/healtouch/shaman))
+		if(can_be_enchanted)
+			AddComponent(/datum/component/anti_magic, MAGIC_RESISTANCE_HOLY)
+			has_antimagic = TRUE
+			can_be_enchanted = FALSE
+			user.say("NWOC EGEVNER")
+			qdel(I)
+			update_appearance(UPDATE_NAME)
 	add_fingerprint(user)
 	var/obj/item/gem/new_gem = I
 	if(!new_gem.insertable)
@@ -142,6 +148,7 @@
 			set_light_on(TRUE)
 		if(/obj/item/gem/amber)
 			dragon_power = TRUE
+			can_be_enchanted = TRUE
 			set_light_range_power_color(range = 3, power = 2, color = "#FFBF00")
 			set_light_on(TRUE)
 
@@ -176,17 +183,6 @@
 	. = ..()
 	if(dragon_power && isliving(user))
 		user.remove_status_effect(STATUS_EFFECT_DRAGON_STRENGTH)
-
-/obj/item/clothing/accessory/necklace/gem/attackby(obj/item/I, mob/user, params)
-	. = ..()
-	if(!istype(I, /obj/item/melee/touch_attack/healtouch/shaman))
-		return ..()
-	if(dragon_power && isliving(user))
-		AddComponent(/datum/component/anti_magic, MAGIC_RESISTANCE_HOLY)
-		has_antimagic = TRUE
-		user.say("NWOC EGEVNER")
-		qdel(I)
-		update_appearance(UPDATE_NAME)
 
 //bracers
 /obj/item/clothing/gloves/jewelry_bracers

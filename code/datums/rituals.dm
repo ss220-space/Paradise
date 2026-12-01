@@ -190,8 +190,9 @@
 	shaman_only = TRUE
 	disaster_prob = 20
 	cooldown_after_cast = 300 SECONDS
-	cast_time = 15 SECONDS
+	cast_time = 5 SECONDS
 	fail_chance = 20
+	extra_invokers = 1
 	fluff_tgui_dye = "Янтарная краска"
 	needed_dye = "Amber Dyes"
 	totem_dye = "amber"
@@ -370,7 +371,7 @@
 	fluff_tgui_dye = "Кровавая краска"
 	needed_dye = "Crimson Dyes"
 	totem_dye = "crimson"
-	extra_invokers = 2
+	extra_invokers = 1
 
 /datum/ritual/ashwalker/curse/del_things(list/used_things)
 	for(var/mob/living/carbon/human/human in used_things)
@@ -624,6 +625,7 @@
 	charges = 1
 	cooldown_after_cast = 120 SECONDS
 	cast_time = 10 SECONDS
+	extra_invokers = 1
 	ritual_should_del_things_on_fail = TRUE
 	fluff_tgui_dye = "Киноварная краска"
 	needed_dye = "Cinnabar Dyes"
@@ -641,8 +643,8 @@
 		return FALSE
 
 	if(!isashwalkershaman(invoker))
-		disaster_prob = 40
-		fail_chance = 40
+		disaster_prob = 25
+		fail_chance = 25
 
 	return TRUE
 
@@ -792,6 +794,7 @@
 	disaster_prob = 100
 	fail_chance = 15
 	cast_time = 6 SECONDS
+	extra_invokers = 1
 	required_things = list(
 		/obj/item/stack/ore/diamond = 10,
 	)
@@ -825,6 +828,9 @@
 	return RITUAL_SUCCESSFUL
 
 /datum/ritual/ashwalker/transmutation/disaster(mob/living/carbon/invoker, list/invokers, list/used_things)
+	var/obj/item/stack/ore/diamond/diamonds = locate() in used_things
+	qdel(diamonds)
+
 	for(var/mob/living/carbon/human/human in SSmobs.clients_by_zlevel[invoker.z])
 		if(!isashwalker(human) || !prob(disaster_prob))
 			continue
@@ -835,8 +841,6 @@
 		human.SetKnockdown(10 SECONDS)
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(get_turf(ritual_object))
-		var/obj/item/stack/ore/diamond/diamonds = locate() in used_things
-		qdel(diamonds)
 		hotspot.temperature = 1000
 		hotspot.recolor()
 		turf.hotspot_expose(700, 50)
@@ -966,7 +970,7 @@
 	cooldown_after_cast = 150 SECONDS
 	shaman_only = TRUE
 	disaster_prob = 35
-	extra_invokers = 1
+	extra_invokers = 2
 	cast_time = 10 SECONDS
 	fluff_tgui_dye = "Мятная краска"
 	needed_dye = "Mint Dyes"
@@ -1052,7 +1056,7 @@
 	charges = 3
 	cooldown_after_cast = 180 SECONDS
 	cast_time = 8 SECONDS
-	extra_invokers = 1
+	extra_invokers = 2
 	fluff_tgui_dye = "Киноварная краска"
 	needed_dye = "Cinnabar Dyes"
 	totem_dye = "cinnabar"
@@ -1114,7 +1118,7 @@
 	charges = 3
 	cooldown_after_cast = 180 SECONDS
 	cast_time = 8 SECONDS
-	extra_invokers = 1
+	extra_invokers = 2
 	fluff_tgui_dye = "Кровавая краска"
 	needed_dye = "Crimson Dyes"
 	totem_dye = "crimson"
