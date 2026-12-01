@@ -36,6 +36,10 @@
 			user.say("NWOC EGEVNER")
 			qdel(I)
 			update_appearance(UPDATE_NAME)
+	
+	if(ATTACK_CHAIN_CANCEL_CHECK(.) || !istype(I, /obj/item/gem))
+		return .
+
 	add_fingerprint(user)
 	var/obj/item/gem/new_gem = I
 	if(!new_gem.insertable)
