@@ -116,9 +116,10 @@
 	if(!(obj_flags & EMAGGED) && ismegafauna(movable))
 		return FALSE
 
-	var/mob/living/carbon/living_target = movable
-	if("ashwalker" in living_target.faction)
-		return FALSE
+	if(ishuman(movable))
+		var/mob/living_target = movable
+		if("ashwalker" in living_target.faction)
+			return FALSE
 	return ..()
 
 /obj/effect/portal/jaunt_tunnel/teleport(atom/movable/movable)
