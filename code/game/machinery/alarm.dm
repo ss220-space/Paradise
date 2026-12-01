@@ -772,6 +772,8 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 				return
 			var/varname = params["var"]
 			var/datum/tlv/tlv = TLV[env]
+			if(!tlv || !(varname in list("min2", "min1", "max1", "max2")))
+				return
 			var/newval = tgui_input_number(usr, "Enter [varname] for [env]", "Alarm triggers", tlv.vars[varname], round_value = FALSE)
 
 			if(isnull(newval) || ..()) // No setting if you walked away
