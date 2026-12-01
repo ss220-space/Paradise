@@ -270,6 +270,8 @@
 	return TRUE
 
 /obj/item/clothing/proc/visor_toggling(mob/user) //handles all the actual toggling of flags
+	if(!can_visor_toggling())
+		return FALSE
 	. = TRUE
 	up = !up
 	clothing_flags ^= visor_flags
@@ -282,6 +284,9 @@
 		tint = up ? tint_up : initial(tint)
 	SEND_SIGNAL(src, COMSIG_CLOTHING_VISOR_TOGGLE, up, user)
 	update_appearance()
+
+/obj/item/clothing/proc/can_visor_toggling()
+	return can_toggle
 
 // Aurora forensics port.
 /obj/item/clothing/wash_tg(clean_types)
@@ -1058,6 +1063,9 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		return NONE
 
 	return adjust_visor(user) ? CLICK_ACTION_SUCCESS : CLICK_ACTION_BLOCKING
+
+/obj/item/clothing/head/helmet/space/can_visor_toggling()
+	return has_visor
 
 /obj/item/clothing/suit/space
 	name = "Space suit"
