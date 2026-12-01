@@ -825,12 +825,12 @@
 
 /obj/item/crusher_trophy/unstable_redspace_crystal/get_ru_names()
 	return alist(
-        NOMINATIVE = "нестабильный редспейс-кристалл",
-        GENITIVE = "нестабильного редспейс-кристалла",
-        DATIVE = "нестабильному редспейс-кристаллу",
-        ACCUSATIVE = "нестабильный редспейс-кристалл",
-        INSTRUMENTAL = "нестабильным редспейс-кристаллом",
-        PREPOSITIONAL = "нестабильном редспейс-кристалле",
+		NOMINATIVE = "нестабильный редспейс-кристалл",
+		GENITIVE = "нестабильного редспейс-кристалла",
+		DATIVE = "нестабильному редспейс-кристаллу",
+		ACCUSATIVE = "нестабильный редспейс-кристалл",
+		INSTRUMENTAL = "нестабильным редспейс-кристаллом",
+		PREPOSITIONAL = "нестабильном редспейс-кристалле",
 	)
 
 /obj/item/crusher_trophy/unstable_redspace_crystal/effect_desc()
