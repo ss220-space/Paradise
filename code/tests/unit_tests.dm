@@ -67,6 +67,7 @@
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
 #include "test_vampire_thrall_removal.dm"
+#include "test_vsz_guard.dm"
 #include "test_washing.dm"
 #endif
 
