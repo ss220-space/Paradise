@@ -95,14 +95,16 @@
 		INVOKE_ASYNC(wisp, TYPE_PROC_REF(/atom/movable, orbit), src, rand(30, 40), rand(0, 1))
 	current_wisps += addwisps
 
-/obj/structure/revenant_lamp/proc/update_level()
+/obj/structure/revenant_lamp/proc/update_level(var/level = 1)
+	if(level <= 1)
+		return
 	var/remove_integrity = max_integrity - obj_integrity
-	max_integrity += integrity_increase
+	max_integrity = initial(max_integrity) + integrity_increase*(level-1)
 	obj_integrity = max_integrity - remove_integrity
-	light_range += light_increase
-	wisp_max += max_wisp_per_level
-	stamina_damage_min++
-	flame_cd -= flame_cd/2
+	light_range = initial(light_range) + light_increase*(level-1)
+	wisp_max = initial(wisp_max) + max_wisp_per_level*(level-1)
+	stamina_damage_min = initial(stamina_damage_min)+(level-1)
+	flame_cd = initial(flame_cd)/((level-1)*2)
 	update_light()
 
 /obj/structure/revenant_lamp/proc/count_bodies()

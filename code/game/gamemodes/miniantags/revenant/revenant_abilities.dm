@@ -631,12 +631,14 @@
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/cast(atom/cast_on)
 	. = ..()
-	spawned_lamps += new /obj/structure/revenant_lamp(owner.loc, owner, src)
+	var/obj/structure/revenant_lamp/lamp = new /obj/structure/revenant_lamp(owner.loc, owner, src)
+	lamp.update_level(spell_level)
+	spawned_lamps += lamp
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/level_spell(bypass_cap)
 	. = ..()
 	for(var/obj/structure/revenant_lamp/lamp as anything in spawned_lamps)
-		lamp.update_level()
+		lamp.update_level(spell_level)
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/Grant(mob/grant_to)
 	. = ..()
