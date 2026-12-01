@@ -229,6 +229,8 @@
 				continue
 			turfs += T
 
+		if(!length(turfs))
+			return
 		var/target_turf = pick(turfs)
 		user_turf.Beam(target_turf, "sendbeam", time = 0.3 SECONDS)
 		user.forceMove(target_turf)
