@@ -230,7 +230,7 @@
 	name = "[get_spell_title()][initial(name)]([cast_amount])"
 
 /datum/action/cooldown/spell/aoe/revenant/create_new_handler()
-	var/datum/spell_handler/revenant/handler = new(cast_amount)
+	var/datum/spell_handler/revenant/handler = new(cast_amount, reveal, stun)
 	return handler
 
 /datum/action/cooldown/spell/aoe/revenant/level_spell(bypass_cap)
@@ -240,8 +240,8 @@
 	reveal = min(reveal + reveal_increase_per_level, max_reveal)
 	cast_amount = min(cast_amount + cast_increase_per_level, max_cast_amount)
 	cooldown_time = min(cooldown_time + cooldown_increase_per_level, max_cooldown)
-	QDEL_NULL(spell_handlers[/datum/spell_handler/revenant])
-	spell_handlers[/datum/spell_handler/revenant] = create_new_handler()
+	QDEL_NULL(custom_handler)
+	custom_handler = create_new_handler()
 
 //Overload Light: Breaks a light that's online and sends out lightning bolts to all nearby people.
 /datum/action/cooldown/spell/aoe/revenant/overload
@@ -708,7 +708,7 @@
 	name = "[get_spell_title()][initial(name)]([cast_amount])"
 
 /datum/action/cooldown/spell/pointed/revenant/create_new_handler()
-	var/datum/spell_handler/revenant/handler = new(cast_amount)
+	var/datum/spell_handler/revenant/handler = new(cast_amount, reveal, stun)
 	return handler
 
 /datum/action/cooldown/spell/pointed/revenant/level_spell(bypass_cap)

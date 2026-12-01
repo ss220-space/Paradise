@@ -177,7 +177,14 @@
 	remove_from_all_data_huds()
 	random_revenant_name()
 	giveSpells()
+	addtimer(CALLBACK(src, PROC_REF(try_add_antag)), 5 SECONDS)
 	mind?.add_antag_datum(/datum/antagonist/revenant)
+
+/mob/living/simple_animal/revenant/proc/try_add_antag()
+	if(!mind)
+		addtimer(CALLBACK(src, PROC_REF(try_add_antag)), 5 SECONDS)
+		return
+	mind.add_antag_datum(/datum/antagonist/revenant)
 
 /mob/living/simple_animal/revenant/proc/random_revenant_name()
 	var/built_name = ""
