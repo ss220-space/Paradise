@@ -254,6 +254,7 @@
 	if(istype(H))
 		H.wings_open = FALSE
 		H.flap_opened_wings = FALSE
+		H.flap_opened_wings = FALSE
 		H.change_head_accessory("Burnt Off Antennae")
 		H.change_body_accessory("Burnt Off Wings", H)
 	return ..()
