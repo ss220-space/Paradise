@@ -96,10 +96,9 @@
 		. |= CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/optable/deconstruct(disassembled)
-	. = ..()
 	var/atom/drop_loc = drop_location()
 	if(!drop_loc)
-		return
+		return ..()
 
 	new /obj/item/stack/sheet/plasteel(drop_loc, 5)
 
@@ -108,13 +107,14 @@
 		air_tank = null
 
 	if(!breath_mask)
-		return
+		return ..()
 	UnregisterSignal(breath_mask, list(COMSIG_MOVABLE_MOVED, COMSIG_ITEM_DROPPED))
 	if(breath_mask.loc == src)
 		breath_mask.forceMove(drop_loc)
 	else if(breath_mask.loc)
 		UnregisterSignal(breath_mask.loc, COMSIG_MOVABLE_MOVED)
 	breath_mask = null
+	return ..()
 
 ///Align the mob with the table when buckled.
 /obj/machinery/optable/post_buckle_mob(mob/living/buckled)

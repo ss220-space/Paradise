@@ -4,8 +4,8 @@ SUBSYSTEM_DEF(turfs_visualization)
 	wait = 0.5 SECONDS
 	ss_flags = SS_BACKGROUND | SS_NO_INIT
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
-	var/list/turfs_visualisation = list()
-	var/list/currentrun
+	var/alist/turfs_visualisation = alist()
+	var/alist/currentrun
 
 /datum/controller/subsystem/turfs_visualization/Recover()
 	turfs_visualisation = SSturfs_visualization.turfs_visualisation
@@ -13,16 +13,15 @@ SUBSYSTEM_DEF(turfs_visualization)
 /datum/controller/subsystem/turfs_visualization/fire(resumed)
 	if(!resumed)
 		src.currentrun = turfs_visualisation.Copy()
-	var/list/currentrun = src.currentrun
+	var/alist/currentrun = src.currentrun
 
 	if(!length(currentrun))
 		return
-
-	for(var/i in length(currentrun) to 1 step -1)
-		var/turf/simulated/tile = currentrun[i]
+	var/alist/used = alist()
+	for(var/turf/simulated/tile as anything in currentrun)
 		tile.update_visuals()
+		used[tile] = TRUE
 		if(MC_TICK_CHECK)
-			currentrun.Cut(i)
+			currentrun -= used
 			return
-
 	currentrun.Cut()

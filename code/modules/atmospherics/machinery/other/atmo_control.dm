@@ -187,7 +187,7 @@
 	data["sensors"] = sensors
 	return data
 
-/obj/machinery/computer/atmos_control/ui_static_data(mob/user)
+/obj/machinery/computer/general_air_control/ui_static_data(mob/user)
 	return return_atmos_handbooks()
 
 /obj/machinery/computer/general_air_control/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)

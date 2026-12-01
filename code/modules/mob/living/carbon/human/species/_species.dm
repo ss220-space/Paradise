@@ -1696,13 +1696,20 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 	if(humi.coretemperature < cold_damage_limit && !HAS_TRAIT(humi, TRAIT_RESIST_COLD))
 		var/damage_type = is_hulk ? BRUTE : BURN // Why?
 		var/damage_mod = humi.physiology.cold_mod * humi.dna.species.coldmod
+		var/damage_level = 0
 		// Can't be a switch due to http://www.byond.com/forum/post/2750423
-		if(humi.coretemperature in 201 to cold_damage_limit)
-			humi.apply_damage(COLD_DAMAGE_LEVEL_1 * damage_mod * seconds_per_tick, damage_type)
-		else if(humi.coretemperature in 120 to 200)
-			humi.apply_damage(COLD_DAMAGE_LEVEL_2 * damage_mod * seconds_per_tick, damage_type)
+		if(humi.coretemperature in cold_level_2 to cold_damage_limit)
+			damage_level = COLD_DAMAGE_LEVEL_1
+		else if(humi.coretemperature in cold_level_3 to cold_level_2)
+			damage_level = COLD_DAMAGE_LEVEL_2
 		else
-			humi.apply_damage(COLD_DAMAGE_LEVEL_3 * damage_mod * seconds_per_tick, damage_type)
+			damage_level = COLD_DAMAGE_LEVEL_3
+		if(!damage_level || !damage_mod)
+			return
+		if(damage_mod > 0)
+			humi.apply_damage(damage_level * damage_mod * seconds_per_tick, damage_type)
+		else
+			humi.heal_damage_type(damage_level * damage_mod * seconds_per_tick, damage_type)
 
 /// Handle the air pressure of the environment
 /datum/species/proc/handle_environment_pressure(mob/living/carbon/human/human, datum/gas_mixture/environment, seconds_per_tick)

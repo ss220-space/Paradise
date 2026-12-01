@@ -50,7 +50,8 @@
 	var/atom/location = target.loc
 	air = astype(location, /obj)?.return_obj_air()
 	if(isnull(air))
-		air = astype(location, /turf)?.get_air()
+		var/turf/tile = get_turf(target)
+		air = tile?.get_air()
 
 	var/can_breathe_vacuum = HAS_TRAIT(target, TRAIT_NO_BREATHLESS_DAMAGE) || HAS_TRAIT(target, TRAIT_NO_BREATH)
 

@@ -35,6 +35,10 @@
 		/datum/gas/proto_nitrate = TRUE,
 		/datum/gas/zauker = TRUE,
 		/datum/gas/halon = TRUE,
+		/datum/gas/helium = TRUE,
+		/datum/gas/antinoblium = TRUE,
+		/datum/gas/miasma = TRUE,
+		/datum/gas/agent_b = TRUE,
 	)
 
 /obj/machinery/portable_atmospherics/scrubber/emp_act(severity)

@@ -250,9 +250,11 @@
 			var/list/cached_gas_colors = GAS_META[META_GAS_PRIMARY_COLOR]
 			for(var/id, amount in air.moles)
 				var/gas_concentration = (amount / total_moles) * 100
-				if(!milla_turf_details && !(gas_concentration > 0.01))
+				var/concentration_check = gas_concentration > 0.01
+				if(!milla_turf_details && !concentration_check)
 					continue
-				var/percentage_text = (gas_concentration > 0.01) ? " ([gas_concentration] %)" : ""
+				gas_concentration *= 100
+				var/percentage_text = (concentration_check) ? " ([gas_concentration] %)" : ""
 				message += span_color("  [cached_gas_name[id]]: [round(amount, 0.01)] моль[percentage_text]", cached_gas_colors[id])
 
 			message += span_notice("Температура: [round(temperature - T0C)] &deg;C ([round(temperature)] K)")

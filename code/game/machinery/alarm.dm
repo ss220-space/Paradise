@@ -667,13 +667,13 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/datum/tlv/selected
 	var/list/thresholds = list()
 
-	for(var/gas_id, name in GLOB.meta_gas_info[META_GAS_NAME])
+	for(var/gas_path, name in GAS_META[META_GAS_NAME])
 		thresholds += list(list("name" = name, "settings" = list()))
-		selected = TLV[gas_id]
-		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "min2", "selected" = selected.min2))
-		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "min1", "selected" = selected.min1))
-		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "max1", "selected" = selected.max1))
-		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_id, "val" = "max2", "selected" = selected.max2))
+		selected = TLV[gas_path]
+		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_path, "val" = "min2", "selected" = selected.min2))
+		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_path, "val" = "min1", "selected" = selected.min1))
+		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_path, "val" = "max1", "selected" = selected.max1))
+		thresholds[length(thresholds)]["settings"] += list(list("env" = gas_path, "val" = "max2", "selected" = selected.max2))
 
 	selected = TLV[TLV_PRESSURE]
 	thresholds += list(list("name" = "Pressure", "settings" = list()))
@@ -765,7 +765,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			return TRUE
 
 		if("set_threshold")
-			var/env = params["env"]
+			var/env = text2path(params["env"])
 			var/varname = params["var"]
 			var/datum/tlv/tlv = TLV[env]
 			var/newval = tgui_input_number(usr, "Enter [varname] for [env]", "Alarm triggers", tlv.vars[varname], round_value = FALSE)

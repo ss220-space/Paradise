@@ -44,7 +44,7 @@
 			vis_contents += new_overlay_types - atmos_overlay_types //don't add overlays that already exist
 		else
 			vis_contents += new_overlay_types
-		SSturfs_visualization.turfs_visualisation |= src
+		SSturfs_visualization.turfs_visualisation[src] = TRUE
 	else
 		SSturfs_visualization.turfs_visualisation -= src
 
@@ -148,6 +148,10 @@
 	// This is one of two places expected to call this otherwise-unsafe method.
 	var/list/connectivity = private_unsafe_recalculate_atmos_connectivity()
 	var/datum/gas_mixture/mix = SSair.parse_gas_string(initial_gas_mix)
+	var/static/list/gas_cache
+	if(!gas_cache)
+		gas_cache = subtypesof(/datum/gas)
+	mix.assert_gases(arglist(gas_cache))
 	var/turf/parent = parent_type
 	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
 		mix.private_temperature = temperature

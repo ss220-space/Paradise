@@ -643,7 +643,7 @@
 /datum/gas_reaction/standard/nitrium_decomposition
 	priority_group = PRIORITY_POST_FORMATION
 	name = "Разложение нитрия"
-	id = "nitrous_decomp"
+	id = "nitrium_decomp"
 	desc = "Разложение нитрия при контакте с кислородом при нормальной температуре."
 
 /datum/gas_reaction/standard/nitrium_decomposition/init_reqs()

@@ -678,7 +678,7 @@
 		// The lungs can breathe anyways. What are you? Some bottom-feeding, scum-sucking algae eater?
 		breather.failed_last_breath = FALSE
 		// Vacuum-adapted lungs regenerate oxyloss even when breathing nothing.
-		if(!(breather.health >= HEALTH_THRESHOLD_CRIT) && breather.oxyloss)
+		if((breather.health >= HEALTH_THRESHOLD_CRIT) && breather.oxyloss)
 			breather.adjustOxyLoss(-5)
 	else
 		// Can't breathe!

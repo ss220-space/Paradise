@@ -204,7 +204,7 @@
 
 		if("toggle_filter")
 			var/value = text2path(params["val"])
-			if(!value)
+			if(!ispath(value))
 				return TRUE
 			var/change
 			if(value in filter_type)
@@ -213,7 +213,7 @@
 			else
 				filter_type[value] = TRUE
 				change = "added"
-			var/gas_name = GLOB.meta_gas_info[META_GAS_NAME][gas_id2path(params["val"])]
+			var/gas_name = GAS_META[META_GAS_NAME][value]
 			usr.investigate_log("[change] [gas_name] from the filter type.", INVESTIGATE_ATMOS)
 			. = TRUE
 

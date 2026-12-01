@@ -190,15 +190,17 @@
 
 	if("scrub" in params)
 		var/scrub = text2path(params["scrub"])
-		if(!scrub)
-			return TRUE
+		if(!ispath(scrub))
+			return
 		if(scrub in filter_types)
 			filter_types -= scrub
 		else
 			filter_types[scrub] = TRUE
 
 	if("scrub_list" in params)
-		var/scrub = params["scrub_list"]
+		var/list/scrub = params["scrub_list"]
+		if(!islist(scrub))
+			return
 		filter_types = scrub
 
 	update_appearance(UPDATE_ICON)
