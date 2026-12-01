@@ -10,13 +10,21 @@ SUBSYSTEM_DEF(server_maint)
 	var/list/currentrun
 	var/memory
 	var/virtual_memory
+	var/need_cache_clear = TRUE
+	var/datum/vsz_guard/vsz_guard = new
 
 /datum/controller/subsystem/server_maint/PreInit()
 	world.hub_password = "" //quickly! before the hubbies see us.
 
+/datum/controller/subsystem/server_maint/Recover()
+	need_cache_clear = SSserver_maint.need_cache_clear
+	vsz_guard = SSserver_maint.vsz_guard
+	return ..()
+
 /datum/controller/subsystem/server_maint/Initialize()
-	if(fexists("tmp/"))
+	if(need_cache_clear && fexists("tmp/"))
 		fdel("tmp/")
+	need_cache_clear = FALSE
 
 	if(CONFIG_GET(flag/hub))
 		world.update_hub_visibility(TRUE)
@@ -43,6 +51,7 @@ SUBSYSTEM_DEF(server_maint)
 
 	memory = rustlib_process_physical_memory()
 	virtual_memory = rustlib_process_virtual_memory()
+	vsz_guard.check(virtual_memory, SSticker.IsRoundInProgress() && CONFIG_GET(flag/shutdown_on_reboot))
 
 	while(length(currentrun))
 		var/client/processing_client = currentrun[length(currentrun)]
@@ -83,3 +92,62 @@ SUBSYSTEM_DEF(server_maint)
 	else
 		world.update_hub_visibility(TRUE)
 #undef PING_BUFFER_TIME
+
+/**
+ * Acts on the virtual memory size (VSZ) of the server process, read in MiB by SSserver_maint.
+ * Each threshold is a config entry in MiB, 0 turns it off, and each acts at most once per round.
+ * Evacuation and round end act only while the round is in progress and only with SHUTDOWN_ON_REBOOT.
+ */
+/datum/vsz_guard
+	var/warned = FALSE
+	var/evacuated = FALSE
+	var/ended = FALSE
+
+/datum/vsz_guard/proc/check(vsz_mb, may_end_round)
+	if(!warned)
+		var/warn_mb = CONFIG_GET(number/vsz_warn_mb)
+		if(warn_mb && vsz_mb >= warn_mb)
+			warned = TRUE
+			warn(vsz_mb, warn_mb)
+	if(!may_end_round)
+		return
+	if(!evacuated)
+		var/evac_mb = CONFIG_GET(number/vsz_evac_mb)
+		if(evac_mb && vsz_mb >= evac_mb)
+			evacuated = TRUE
+			evacuate(vsz_mb, evac_mb)
+	if(!ended)
+		var/end_mb = CONFIG_GET(number/vsz_end_mb)
+		if(end_mb && vsz_mb >= end_mb)
+			ended = TRUE
+			end_round(vsz_mb, end_mb)
+
+/datum/vsz_guard/proc/warn(vsz_mb, threshold_mb)
+	log_game("VSZ guard: virtual memory [vsz_mb] MiB reached the warning threshold of [threshold_mb] MiB.")
+	message_admins(span_danger("Server virtual memory is [vsz_mb] MiB, over the warning threshold of [threshold_mb] MiB. The server crashes near 4000 MiB."))
+
+/datum/vsz_guard/proc/evacuate(vsz_mb, threshold_mb)
+	var/obj/docking_port/mobile/emergency/shuttle = SSshuttle.emergency
+	if(EMERGENCY_IDLE_OR_RECALLED)
+		shuttle.canRecall = FALSE
+		shuttle.request(null, 1, null, " Автоматическая эвакуация экипажа.")
+		log_game("VSZ guard: virtual memory [vsz_mb] MiB reached the evacuation threshold of [threshold_mb] MiB. Non-recallable shuttle called.")
+		message_admins(span_danger("Server virtual memory is [vsz_mb] MiB, over the evacuation threshold of [threshold_mb] MiB. Non-recallable shuttle called."))
+		return
+	if(shuttle?.mode == SHUTTLE_CALL)
+		shuttle.canRecall = FALSE
+		log_game("VSZ guard: virtual memory [vsz_mb] MiB reached the evacuation threshold of [threshold_mb] MiB. The shuttle is already called; recall blocked.")
+		message_admins(span_danger("Server virtual memory is [vsz_mb] MiB, over the evacuation threshold of [threshold_mb] MiB. The shuttle is already called; recall blocked."))
+		return
+	log_game("VSZ guard: virtual memory [vsz_mb] MiB reached the evacuation threshold of [threshold_mb] MiB. Shuttle not called, its mode is [shuttle?.mode || "none"].")
+	message_admins(span_danger("Server virtual memory is [vsz_mb] MiB, over the evacuation threshold of [threshold_mb] MiB. Shuttle not called, its mode is [shuttle?.mode || "none"]."))
+
+/datum/vsz_guard/proc/end_round(vsz_mb, threshold_mb)
+	if(SSticker.force_ending)
+		log_game("VSZ guard: virtual memory [vsz_mb] MiB reached the round end threshold of [threshold_mb] MiB. The round is already ending.")
+		message_admins(span_danger("Server virtual memory is [vsz_mb] MiB, over the round end threshold of [threshold_mb] MiB. The round is already ending."))
+		return
+	log_game("VSZ guard: virtual memory [vsz_mb] MiB reached the round end threshold of [threshold_mb] MiB. Ending the round.")
+	message_admins(span_danger("Server virtual memory is [vsz_mb] MiB, over the round end threshold of [threshold_mb] MiB. Ending the round."))
+	SSticker.mode_result = "server memory limit"
+	SSticker.force_ending = TRUE

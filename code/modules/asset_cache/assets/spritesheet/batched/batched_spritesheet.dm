@@ -205,6 +205,9 @@
 	for(var/size_id in sizes)
 		var/png_name = "[name]_[size_id].png"
 		var/file_directory = "data/spritesheets/[png_name]"
+		// Without the PNG, hash_file panics and hides why iconforge did not write it.
+		if(!fexists(file_directory))
+			CRASH("Spritesheet [png_name] was not written for [name]: [data["error"] || "iconforge returned no error"]")
 		var/file_hash = rustlib_hash_file(RUSTLIB_HASH_MD5, file_directory)
 		SSassets.transport.register_asset(png_name, fcopy_rsc(file_directory), file_hash)
 		if(CONFIG_GET(flag/save_spritesheets))

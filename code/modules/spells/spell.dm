@@ -102,6 +102,18 @@
 	if(spell_handlers[type] != NONE)
 		custom_handler = spell_handlers[type]
 
+/datum/action/cooldown/spell/Destroy()
+	// Some callers delete a spell without RemoveSpell(), so it takes itself out of its owner's spell lists.
+	// A list can hold the spell more than once (a mind transfer adds its spells again), and -= drops one copy.
+	var/mob/spell_owner = owner
+	if(spell_owner)
+		while(src in spell_owner.mob_spell_list)
+			LAZYREMOVE(spell_owner.mob_spell_list, src)
+		var/datum/mind/owner_mind = spell_owner.mind
+		while(owner_mind && (src in owner_mind.spell_list))
+			LAZYREMOVE(owner_mind.spell_list, src)
+	return ..()
+
 /datum/action/cooldown/spell/proc/create_new_handler()
 	RETURN_TYPE(/datum/spell_handler)
 	return NONE
