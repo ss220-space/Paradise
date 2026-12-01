@@ -790,11 +790,11 @@
 /datum/config_entry/flag/live_reference_hunt
 	protection = CONFIG_ENTRY_LOCKED
 
-/// Seconds an object that failed to garbage collect waits in the hard delete queue before it is hard deleted.
+/// Seconds an object that failed to garbage collect waits in the hard delete queue before it is hard deleted. Defaults to GC_DEL_QUEUE.
 /datum/config_entry/number/hard_delete_wait
 	integer = FALSE
 	min_val = 1
-	default = 10
+	default = GC_DEL_QUEUE / (1 SECONDS)
 
 /datum/config_entry/number/error_cooldown // The "cooldown" time for each occurrence of a unique error
 	default = 600
