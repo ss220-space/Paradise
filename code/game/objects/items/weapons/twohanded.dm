@@ -562,12 +562,12 @@
 		PREPOSITIONAL = "костяном копье",
 	)
 
-/obj/item/twohanded/spear/bonespear/chitinspear //like a mix of a bone spear and bone axe, but more like a bone spear. And better.
+/obj/item/twohanded/spear/bonespear/chitinspear
 	icon_state = "chitin_spear0"
 	name = "chitin spear"
 	desc = "Тщательно изготовленное копьё с острым краем, похожее на нагинату, отлично подходит как для рубящих ударов, так и для метания."
-	throwforce = 45
-	armour_penetration = 40
+	throwforce = 50
+	armour_penetration = 50
 	icon_prefix = "chitin_spear"
 
 /obj/item/twohanded/spear/bonespear/chitinspear/get_ru_names()

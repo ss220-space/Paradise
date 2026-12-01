@@ -1058,7 +1058,7 @@
 	result = /obj/item/twohanded/spear/bonespear
 	reqs = list(
 		/obj/item/stack/sheet/bone = 4,
-		/obj/item/stack/sheet/sinew = 2,
+		/obj/item/stack/sheet/sinew = 4,
 	)
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
@@ -1069,8 +1069,10 @@
 	time = 7.5 SECONDS
 	reqs = list(
 		/obj/item/twohanded/spear/bonespear = 1, //tier 2 spear
-		/obj/item/stack/sheet/sinew = 2,
+		/obj/item/stack/sheet/sinew = 4,
+		/obj/item/stack/sheet/bone = 3,
 		/obj/item/stack/sheet/animalhide/weaver_chitin = 3,
+		/obj/item/gem/sapphire = 1,
 	)
 	blacklist = list(/obj/item/twohanded/spear/bonespear/chitinspear)
 	category = CAT_PRIMAL
@@ -1083,9 +1085,10 @@
 	reqs = list(
 		/obj/item/twohanded/spear/bonespear/chitinspear = 1, //tier 3 spear
 		/obj/item/stack/sheet/sinew = 2,
+		/obj/item/stack/sheet/bone = 4,
 		/obj/item/kitchen/knife/combat/survival/bone/eel = 1,
-		/obj/item/gem/ruby = 1,
 		/obj/item/stack/sheet/animalhide/weaver_chitin = 6,
+		/obj/item/gem/ruby = 1,
 	)
 	blacklist = list(/obj/item/twohanded/spear/bonespear/her_biting_embrace)
 	category = CAT_PRIMAL
@@ -1219,7 +1222,7 @@
 	time = 50
 	reqs = list(
 		/obj/item/stack/sheet/bone = 6,
-		/obj/item/stack/sheet/sinew = 4,
+		/obj/item/stack/sheet/sinew = 2,
 	)
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
@@ -1232,7 +1235,7 @@
 		/obj/item/twohanded/fireaxe/boneaxe = 1,
 		/obj/item/circular_saw_blade = 1,
 		/obj/item/stack/sheet/sinew = 4,
-		/obj/item/stack/sheet/bone = 4,
+		/obj/item/stack/sheet/bone = 6,
 		/obj/item/gem/topaz = 1,
 	)
 	blacklist = list(/obj/item/twohanded/fireaxe/boneaxe/guillotine)

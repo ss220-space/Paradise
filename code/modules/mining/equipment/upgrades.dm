@@ -119,8 +119,8 @@
 				user.put_in_hands(newgun)
 				to_chat(user, span_notice("Грубые щупальца обвивают костяной топор, объединяя материалы в магмитовый топор."))
 				qdel(src)
-			if(/obj/item/twohanded/spear/bonespear/her_biting_embrace)
-				var/obj/item/twohanded/spear/bonespear/her_biting_embrace/gun = target
+			if(/obj/item/twohanded/spear/bonespear/chitinspear)
+				var/obj/item/twohanded/spear/bonespear/chitinspear/gun = target
 				qdel(gun)
 				var/obj/item/twohanded/spear/bonespear/magmite_spear/newgun = new(get_turf(user))
 				user.put_in_hands(newgun)
