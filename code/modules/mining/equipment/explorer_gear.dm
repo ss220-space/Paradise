@@ -224,7 +224,6 @@
 
 /obj/item/clothing/suit/space/hostile_environment/mk2/Initialize(mapload)
 	. = ..()
-	AddElement(/datum/element/radiation_protected_clothing)
 	START_PROCESSING(SSobj, src)
 
 /obj/item/clothing/suit/space/hostile_environment/mk2/Destroy()
@@ -280,7 +279,6 @@
 
 /obj/item/clothing/head/helmet/space/hostile_environment/mk2/Initialize(mapload)
 	. = ..()
-	AddElement(/datum/element/radiation_protected_clothing)
 
 /obj/item/clothing/head/helmet/space/hostile_environment/mk2/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents)
 	. = ..()
