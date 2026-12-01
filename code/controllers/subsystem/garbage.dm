@@ -20,6 +20,17 @@ Finally is a verb, "Show qdel() Log", which shows the deletion log that the garb
 Note that for any of these tools to work `TESTING` must be defined.
 By using these methods of finding references, you can make your life far, far easier when dealing with `qdel()` failures.
 */
+#ifdef LIVE_REFERENCE_HUNT
+/// How many types get a live reference search per round by default. 0: off until an admin raises max_hunted_types.
+#define LIVE_HUNT_MAX_TYPES 0
+/// A live search that has not ended by then is treated as dead, and the next one may start.
+#define LIVE_HUNT_TIMEOUT (30 MINUTES)
+/// References a pending failed object has that are not leaks: its hard delete queue entry and the local variable.
+#define PENDING_REFS_WE_EXPECT 2
+/// How many client var checks each type gets per round by default. 0: off until an admin raises max_client_checks.
+#define LIVE_HUNT_MAX_CLIENT_CHECKS 0
+#endif
+
 SUBSYSTEM_DEF(garbage)
 	name = "Garbage"
 	priority = FIRE_PRIORITY_GARBAGE
@@ -49,6 +60,27 @@ SUBSYSTEM_DEF(garbage)
 	//Queue
 	var/list/queues
 
+	#ifdef LIVE_REFERENCE_HUNT
+	/// Types that had a live reference search this round.
+	var/list/hunted_types = list()
+	/// How many types get a live reference search per round. 0 turns the search off. Admins raise it through VV or the gchunt world topic.
+	var/max_hunted_types = LIVE_HUNT_MAX_TYPES
+	/// text_ref() of the failed object being searched for now, or null.
+	var/hunted_ref
+	/// REALTIMEOFDAY when the running search started.
+	var/hunt_started_at = 0
+	/// world.time when the last search ended. Two searches started in one tick would skip each other's datums.
+	var/last_hunt_end = -1
+	/// TRUE if the searched object reached its hard delete during the search. It is queued again when the search ends.
+	var/hunt_held_delete = FALSE
+	/// Types that failed while a search ran, in order, each to the text_ref() of its latest failed object.
+	var/list/pending_hunts = list()
+	/// Types that had a client var check this round, each to how many checks it had.
+	var/list/client_checks = list()
+	/// How many client var checks each type gets per round. 0 turns the check off. Admins change it through VV.
+	var/max_client_checks = LIVE_HUNT_MAX_CLIENT_CHECKS
+	#endif
+
 	#ifdef REFERENCE_TRACKING
 	var/list/reference_find_on_fail = list()
 	#ifdef REFERENCE_TRACKING_DEBUG
@@ -59,6 +91,9 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/PreInit()
 	InitQueues()
+
+/datum/controller/subsystem/garbage/OnConfigLoad()
+	collection_timeout[GC_QUEUE_HARDDELETE] = CONFIG_GET(number/hard_delete_wait) SECONDS
 
 /datum/controller/subsystem/garbage/get_stat_details()
 	var/list/msg = list()
@@ -195,7 +230,8 @@ SUBSYSTEM_DEF(garbage)
 			++totalgcs
 			pass_counts[level]++
 			#ifdef REFERENCE_TRACKING
-			reference_find_on_fail -= text_ref(D) //It's deleted we don't care anymore.
+			if(length(reference_find_on_fail))
+				reference_find_on_fail -= text_ref(D) //It's deleted we don't care anymore.
 			#endif
 			if(MC_TICK_CHECK)
 				return
@@ -222,7 +258,13 @@ SUBSYSTEM_DEF(garbage)
 					INVOKE_ASYNC(D, TYPE_PROC_REF(/datum,find_references), remaining_refs)
 					ref_searching = TRUE
 				#endif
-				reference_find_on_fail -= text_ref(D)
+				if(length(reference_find_on_fail))
+					reference_find_on_fail -= text_ref(D)
+				#ifdef LIVE_REFERENCE_HUNT
+				if(!ref_searching)
+					try_hunt_references(D, remaining_refs)
+				try_client_check(D, GLOB.clients)
+				#endif
 				#endif
 				var/type = D.type
 				var/datum/qdel_item/I = items[type]
@@ -251,6 +293,11 @@ SUBSYSTEM_DEF(garbage)
 					#endif
 					continue
 			if(GC_QUEUE_HARDDELETE)
+				#ifdef LIVE_REFERENCE_HUNT
+				if(hunted_ref && hunted_ref == text_ref(D))
+					hunt_held_delete = TRUE
+					continue
+				#endif
 				HardDelete(D)
 				if(MC_TICK_CHECK)
 					return
@@ -270,6 +317,144 @@ SUBSYSTEM_DEF(garbage)
 		count = 0
 
 #undef REFS_WE_EXPECT
+
+#ifdef LIVE_REFERENCE_HUNT
+/// Starts a reference search for `failed` unless the hunt is off in the config, one is running or its type was searched this round.
+/datum/controller/subsystem/garbage/proc/try_hunt_references(datum/failed, refs_to_find)
+	if(!CONFIG_GET(flag/live_reference_hunt))
+		return
+	if(hunted_types[failed.type] || length(hunted_types) >= max_hunted_types)
+		return
+	if(world.time <= last_hunt_end)
+		pending_hunts[failed.type] = text_ref(failed)
+		return
+	if(hunted_ref)
+		if(REALTIMEOFDAY < hunt_started_at + LIVE_HUNT_TIMEOUT)
+			pending_hunts[failed.type] = text_ref(failed)
+			return
+		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_gc), "## REF SEARCH Live search for [hunted_ref] did not end within [DisplayTimeText(LIVE_HUNT_TIMEOUT)], starting the next one.")
+		if(hunt_held_delete)
+			hunt_held_delete = FALSE
+			var/datum/held = locate(hunted_ref)
+			if(held?.gc_destroyed)
+				Queue(held, GC_QUEUE_HARDDELETE)
+	hunted_types[failed.type] = TRUE
+	pending_hunts -= failed.type
+	hunted_ref = text_ref(failed)
+	hunt_started_at = REALTIMEOFDAY
+	INVOKE_ASYNC(src, PROC_REF(hunt_references), failed, refs_to_find)
+
+/// Logs what still holds `failed` to gc_debug.log, then lets the next search start.
+/datum/controller/subsystem/garbage/proc/hunt_references(datum/failed, refs_to_find)
+	var/search_ref = text_ref(failed)
+	var/started_at = REALTIMEOFDAY
+	failed.references_to_clear = refs_to_find
+	failed._search_references()
+	log_reftracker("Live search for [failed.type] [search_ref] took [DisplayTimeText(REALTIMEOFDAY - started_at)], [failed.references_to_clear] of [refs_to_find] references not found.")
+	last_hunt_end = world.time
+	if(hunted_ref != search_ref)
+		return
+	hunted_ref = null
+	if(hunt_held_delete)
+		hunt_held_delete = FALSE
+		Queue(failed, GC_QUEUE_HARDDELETE)
+	failed = null
+	sleep(world.tick_lag)
+	hunt_next_pending()
+
+/// Starts a search for the oldest type in pending_hunts whose failed object still waits for its hard delete.
+/datum/controller/subsystem/garbage/proc/hunt_next_pending()
+	while(length(pending_hunts) && !hunted_ref)
+		if(world.time <= last_hunt_end)
+			return
+		var/path = pending_hunts[1]
+		var/ref = pending_hunts[path]
+		pending_hunts.Cut(1, 2)
+		var/datum/failed = locate(ref)
+		if(failed?.type != path || !failed.gc_destroyed)
+			continue
+		try_hunt_references(failed, refcount(failed) - PENDING_REFS_WE_EXPECT)
+
+/// Starts a check of the vars of `holders` for `failed` unless the hunt is off in the config or its type had max_client_checks this round. Returns TRUE if it started.
+/datum/controller/subsystem/garbage/proc/try_client_check(datum/failed, list/holders)
+	if(!CONFIG_GET(flag/live_reference_hunt))
+		return FALSE
+	if(client_checks[failed.type] >= max_client_checks)
+		return FALSE
+	client_checks[failed.type]++
+	INVOKE_ASYNC(src, PROC_REF(client_check), failed.type, text_ref(failed), failed.gc_destroyed, holders.Copy())
+	return TRUE
+
+/**
+ * Checks each of `holders` for vars that hold the failed object, then logs the result to gc_debug.log.
+ *
+ * Holds the object only within one holder's scan, so the check adds no reference across ticks.
+ * Stops when the object at `ref` is no longer the one of type `path` queued at `destroyed_at`.
+ * Returns the log lines.
+ */
+/datum/controller/subsystem/garbage/proc/client_check(path, ref, destroyed_at, list/holders)
+	var/list/hits = list()
+	var/checked = 0
+	for(var/holder in holders)
+		if(isnull(holder))
+			continue
+		var/datum/failed = locate(ref)
+		if(failed?.type != path || failed.gc_destroyed != destroyed_at)
+			hits = null
+			break
+		hits += scan_holder(holder, failed)
+		failed = null
+		checked++
+		CHECK_TICK
+	var/list/lines = client_check_lines(path, hits, checked)
+	#ifdef REFERENCE_TRACKING
+	for(var/line in lines)
+		log_gc(line)
+	#endif
+	return lines
+
+/// The gc_debug.log lines of one client check: one per hit, or why there is none. Type paths, var names and counts only.
+/datum/controller/subsystem/garbage/proc/client_check_lines(path, list/hits, checked)
+	if(isnull(hits))
+		return list("## CLIENT CHECK [path] was deleted before the check ended")
+	if(!length(hits))
+		return list("## CLIENT CHECK No client var holds [path], [checked] clients checked")
+	. = list()
+	for(var/list/hit as anything in hits)
+		. += "## CLIENT CHECK Found [path] in [hit[1]] [hit[2]] var ([hit[3]])"
+
+/**
+ * Lists the vars of `holder` that hold `failed`, each as list(holder type, var name, kind).
+ *
+ * Kind is "direct" for the var's value, "list" for a key of a list var, "assoc" for a value of a list var.
+ */
+/datum/controller/subsystem/garbage/proc/scan_holder(datum/holder, datum/failed)
+	/// Built-in list vars that hold no associated values.
+	var/static/list/plain_lists = list("contents", "images", "locs", "overlays", "screen", "underlays", "verbs", "vis_contents", "vis_locs")
+	. = list()
+	var/list/holder_vars = holder.vars
+	for(var/var_name in holder_vars)
+		if(var_name == "vars")
+			continue
+		var/value = holder_vars[var_name]
+		if(value == failed)
+			. += list(list(holder.type, var_name, "direct"))
+			continue
+		if(!islist(value))
+			continue
+		var/list/held = value
+		if(failed in held)
+			. += list(list(holder.type, var_name, "list"))
+		if(var_name in plain_lists)
+			continue
+		try
+			for(var/key in held)
+				if(!isnum(key) && held[key] == failed)
+					. += list(list(holder.type, var_name, "assoc"))
+					break
+		catch
+			continue
+#endif
 
 /datum/controller/subsystem/garbage/proc/Queue(datum/D, level = GC_QUEUE_FILTER)
 	if(isnull(D))
@@ -332,6 +517,7 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/Recover()
 	InitQueues() //We first need to create the queues before recovering data
+	OnConfigLoad()
 	if(istype(SSgarbage.queues))
 		for(var/i in 1 to length(SSgarbage.queues))
 			queues[i] |= SSgarbage.queues[i]
@@ -454,3 +640,10 @@ SUBSYSTEM_DEF(garbage)
 
 	//if(to_delete)
 	//	SSdemo.mark_destroyed(to_delete)
+
+#ifdef LIVE_REFERENCE_HUNT
+#undef LIVE_HUNT_MAX_TYPES
+#undef LIVE_HUNT_TIMEOUT
+#undef PENDING_REFS_WE_EXPECT
+#undef LIVE_HUNT_MAX_CLIENT_CHECKS
+#endif

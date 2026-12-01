@@ -20,6 +20,7 @@
 
 	#ifdef LIVE_REFERENCE_HUNT
 	var/list/hunt = list()
+	hunt["enabled"] = !!CONFIG_GET(flag/live_reference_hunt)
 	hunt["max_hunted_types"] = SSgarbage.max_hunted_types
 	hunt["hunted_types"] = length(SSgarbage.hunted_types)
 	var/datum/hunted = SSgarbage.hunted_ref ? locate(SSgarbage.hunted_ref) : null

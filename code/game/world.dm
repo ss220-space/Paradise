@@ -314,7 +314,12 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 	#ifdef REFERENCE_TRACKING
 	GLOB.gc_log = "[GLOB.log_directory]/gc_debug.log"
+	#if defined(LIVE_REFERENCE_HUNT) && !defined(UNIT_TESTS)
+	if(CONFIG_GET(flag/live_reference_hunt))
+		start_log(GLOB.gc_log)
+	#else
 	start_log(GLOB.gc_log)
+	#endif
 	#endif
 
 	// This log follows a special format and this path should NOT be used for anything else

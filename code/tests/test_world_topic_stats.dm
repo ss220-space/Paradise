@@ -32,6 +32,8 @@
 	var/list/old_spam_handlers = GLOB.world_topic_spam_prevention_handlers.Copy()
 	#ifdef LIVE_REFERENCE_HUNT
 	var/old_max_hunted_types = SSgarbage.max_hunted_types
+	var/old_hunt_enabled = CONFIG_GET(flag/live_reference_hunt)
+	CONFIG_SET(flag/live_reference_hunt, FALSE)
 	#endif
 	CONFIG_SET(string/comms_password, TOPIC_TEST_KEY)
 
@@ -48,6 +50,7 @@
 	GLOB.world_topic_spam_prevention_handlers = old_spam_handlers
 	#ifdef LIVE_REFERENCE_HUNT
 	SSgarbage.max_hunted_types = old_max_hunted_types
+	CONFIG_SET(flag/live_reference_hunt, old_hunt_enabled)
 	#endif
 
 /// Calls world/Topic as a request from `addr` would, without the spam lockout of earlier calls in this test.
@@ -135,8 +138,9 @@
 	#ifdef LIVE_REFERENCE_HUNT
 	var/list/hunt = stats["hunt"]
 	TEST_ASSERT(islist(hunt), "gcstats reply has no hunt: [raw_reply]")
-	for(var/field in list("max_hunted_types", "hunted_types", "searching", "searched_type", "pending_hunts", "last_hunt_end"))
+	for(var/field in list("enabled", "max_hunted_types", "hunted_types", "searching", "searched_type", "pending_hunts", "last_hunt_end"))
 		TEST_ASSERT(field in hunt, "gcstats hunt has no [field]: [json_encode(hunt)]")
+	TEST_ASSERT_EQUAL(hunt["enabled"], FALSE, "gcstats enabled with the hunt off in the config")
 	TEST_ASSERT_EQUAL(hunt["max_hunted_types"], SSgarbage.max_hunted_types, "gcstats max_hunted_types")
 	#endif
 	check_refused("gcstats")
@@ -172,8 +176,17 @@
 	check_refused("tracy=status")
 
 #ifdef LIVE_REFERENCE_HUNT
-/// Checks that gchunt sets SSgarbage.max_hunted_types to an integer in range and refuses anything else.
+/// Checks that gchunt changes nothing with the hunt off in the config; with it on, that it sets SSgarbage.max_hunted_types to an integer in range and refuses anything else.
 /datum/unit_test/world_topic_stats/proc/check_gchunt()
+	var/max_before = SSgarbage.max_hunted_types
+	var/list/off_reply = json_decode(call_topic("gchunt=[TOPIC_TEST_HUNT_HIGHEST]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT_EQUAL(off_reply["error"], "hunt off", "gchunt with the hunt off in the config")
+	TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, max_before, "max_hunted_types after gchunt with the hunt off in the config")
+
+	CONFIG_SET(flag/live_reference_hunt, TRUE)
+	var/list/stats = json_decode(call_topic("gcstats&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	var/list/hunt = stats["hunt"]
+	TEST_ASSERT_EQUAL(hunt["enabled"], TRUE, "gcstats enabled with the hunt on in the config")
 	for(var/accepted in list(TOPIC_TEST_HUNT_HIGHEST, TOPIC_TEST_HUNT_LOWEST, TOPIC_TEST_HUNT_HIGHEST))
 		var/list/reply = json_decode(call_topic("gchunt=[accepted]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
 		TEST_ASSERT(reply["success"], "gchunt=[accepted] was refused: [json_encode(reply)]")
