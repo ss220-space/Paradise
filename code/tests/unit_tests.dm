@@ -46,6 +46,7 @@
 #include "test_reagent_id_typos.dm"
 #include "test_security_levels.dm"
 #include "test_shuttle_dock_air.dm"
+#include "test_shuttle_dock_light.dm"
 #include "test_shuttle_mobile_once.dm"
 #include "test_spawn_humans.dm"
 #include "test_spritesheets.dm"
@@ -65,6 +66,8 @@
 #include "test_turret_last_target.dm"
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
+#include "test_vampire_thrall_removal.dm"
+#include "test_vsz_guard.dm"
 #include "test_washing.dm"
 #endif
 
