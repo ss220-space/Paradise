@@ -16,6 +16,7 @@
 	var/resistance_flags = NONE
 	var/flags_ricochet = NONE
 	var/list/fingerprints
+	/// Touch pairs: station time of the touch as a number, then the full print. See [/proc/add_touch_record]
 	var/list/fingerprints_time
 	var/list/fingerprintshidden
 	var/fingerprintslast = null
@@ -169,6 +170,7 @@
 
 	/// List of fibers that this atom has
 	var/list/suit_fibers
+	/// Touch pairs: station time of the touch as a number, then the fibre text. See [/proc/add_touch_record]
 	var/list/time_of_touch
 
 	var/smooth = NONE
@@ -918,9 +920,7 @@
 
 		// Add the fingerprints
 		fingerprints[full_print] = full_print
-		fingerprints_time += "[station_time_timestamp()] — [full_print]"
-		if(length(fingerprints_time) > 20)
-			fingerprints_time -= fingerprints_time[1]
+		add_touch_record(fingerprints_time, full_print)
 
 		return TRUE
 	else
@@ -951,7 +951,8 @@
 	if(fingerprints)
 		A.fingerprints |= fingerprints.Copy() //detective
 	if(fingerprints_time)
-		A.fingerprints_time |= fingerprints_time.Copy()
+		A.fingerprints_time += fingerprints_time.Copy()
+		trim_touch_records(A.fingerprints_time)
 	if(fingerprintshidden)
 		A.fingerprintshidden |= fingerprintshidden.Copy() //admin
 	A.fingerprintslast = fingerprintslast
