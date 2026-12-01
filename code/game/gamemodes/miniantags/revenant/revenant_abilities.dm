@@ -580,8 +580,8 @@
 	. = ..()
 	max_integrity = max_integrity*spell_level
 	obj_integrity = max_integrity
-	name = original.name
-	desc = original.desc
+	name = original?.name
+	desc = original?.desc
 	spawner = original
 	update_appearance()
 	if(spell_level < 2)
