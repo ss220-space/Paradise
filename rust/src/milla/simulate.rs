@@ -1943,9 +1943,7 @@ mod tests {
             let reported = room.tick();
             let inner = reported
                 .iter()
-                .find(|t| {
-                    (t.coords.x() as i32 - 1, t.coords.y() as i32 - 1) == room.inner
-                })
+                .find(|t| (t.coords.x() as i32 - 1, t.coords.y() as i32 - 1) == room.inner)
                 .unwrap_or_else(|| panic!("{side}: tile next to the hole not reported"));
             assert!(
                 inner.reasons.contains(ReasonFlags::WIND),
