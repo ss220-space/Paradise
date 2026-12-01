@@ -449,7 +449,7 @@ Difficulty: Insane
 	icon_state = "vazz_bloody"
 	icon_living = "vazz_bloody"
 	icon = 'icons/mob/lavaland/vazz.dmi'
-	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher)
+	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher) // на тест не обращайте внимания на текст
 	loot = list(/obj/structure/closet/crate/necropolis/vazz)
 	enraged_loot = /obj/item/disk/fauna_research/vazz
 	enraged_unique_loot = /obj/item/melee/spellblade/other/random
