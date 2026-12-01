@@ -197,18 +197,18 @@ function GasHandbook(props: GasHandbookProps) {
                         content={
                           <Stack vertical>
                             <Stack.Item>
-                              The amount of energy required to raise the
-                              temperature of one mole of gas by one Kelvin.
+                              Количество энергии, необходимое для повышения
+                              температуры одного моля газа на один кельвин.
                             </Stack.Item>
                             <Stack.Item>
-                              In simpler terms: The lower the specific heat of
-                              the gas, the harder it will be to heat it up.
+                              Проще говоря: чем выше удельная теплоёмкость газа,
+                              тем труднее его нагреть.
                             </Stack.Item>
                           </Stack>
                         }
                         position="top"
                       >
-                        Specific Heat:
+                        Теплоёмкость:
                       </Tooltip>
                     </Stack.Item>
                     <Stack.Item
@@ -226,22 +226,22 @@ function GasHandbook(props: GasHandbookProps) {
                         shrink
                       >
                         <Tooltip
-                          content={`The amount of ${moneyName} gained per mol of gas exported.`}
+                          content={`Количество ${moneyName}, получаемое за каждый моль экспортируемого газа.`}
                           position="top"
                         >
-                          Export Value:
+                          Цена при продаже:
                         </Tooltip>
                       </Stack.Item>
                       <Stack.Item
                         color={getExportValueColor(relevantGas.export_value)}
                       >{`${relevantGas.export_value}`}</Stack.Item>
-                      <Stack.Item italic>{`${moneySymbol}/mol`}</Stack.Item>
+                      <Stack.Item italic>{`${moneySymbol}/моль`}</Stack.Item>
                     </Stack>
                   </Stack.Item>
                 )}
                 {Object.entries(relevantGas.reactions).length > 0 && (
                   <Stack.Item mb="0.5em" grow>
-                    <Section scrollable fill title="Relevant Reactions">
+                    <Section scrollable fill title="СПодходящие реакции">
                       <Stack vertical>
                         {Object.entries(relevantGas.reactions)
                           ?.sort((a, b) => (a[1] > b[1] ? 1 : -1))
@@ -273,7 +273,7 @@ function GasHandbook(props: GasHandbookProps) {
                 italic
                 color="label"
               >
-                No Gas Selected
+                Газ не выбран
               </Stack.Item>
             )}
           </Stack>
@@ -324,7 +324,7 @@ function ReactionHandbook(props: ReactionHandbookProps) {
       fill
       title={
         <GasSearchBar
-          title="Reaction Lookup"
+          title="Поиск реакций"
           onChange={(keyword) => setQuery(keyword)}
           onEnter={(keyword) => {
             const foundReaction = reactionInfo?.find((reaction) =>
@@ -400,7 +400,7 @@ function ReactionHandbook(props: ReactionHandbookProps) {
                 italic
                 color="label"
               >
-                No reaction selected
+                Реакция не выбрана
               </Stack.Item>
             )}
           </Stack>
@@ -440,13 +440,13 @@ export function AtmosHandbookContent() {
             selected={tab === HandbookTab.Gases}
             onClick={() => setTab(HandbookTab.Gases)}
           >
-            Gases
+            Газы
           </Tabs.Tab>
           <Tabs.Tab
             selected={tab === HandbookTab.Reactions}
             onClick={() => setTab(HandbookTab.Reactions)}
           >
-            Reactions
+            Реакции
           </Tabs.Tab>
         </Tabs>
       </Stack.Item>

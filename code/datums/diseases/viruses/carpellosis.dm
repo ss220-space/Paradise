@@ -88,7 +88,7 @@
 	affected_mob.face_atom(target)
 	if(affected_mob.Adjacent(target))
 		affected_mob.a_intent = INTENT_HARM
-		target.attack_animal(affected_mob)
+		affected_mob.OnUnarmedAttack(target, TRUE, null)
 	else
 		affected_mob.visible_message("gnashes at [target.name].", visible_message_flags = EMOTE_MESSAGE)
 

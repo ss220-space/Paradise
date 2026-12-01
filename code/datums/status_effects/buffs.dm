@@ -382,12 +382,10 @@
 	owner.heal_overall_damage(25, 25, affect_robotic = TRUE)
 	owner.remove_CC()
 	owner.set_bodytemperature(owner.get_body_temp_normal(apply_change = FALSE))
-	if(ishuman(owner))
-		var/mob/living/carbon/human/humi = owner
-		humi.set_coretemperature(humi.get_body_temp_normal())
 	if(!ishuman(owner))
 		return TRUE
 	var/mob/living/carbon/human/H = owner
+	H.set_coretemperature(H.get_body_temp_normal())
 	if(is_mining_level(H.z) || istype(get_area(H), /area/ruin/space/bubblegum_arena))
 		for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
 			bodypart.stop_internal_bleeding()
@@ -396,6 +394,7 @@
 				bodypart.mend_fracture()
 	else
 		to_chat(owner, span_warning("...Но ядро ослаблено, оно не достаточно близко к остальным легионам некрополя."))
+	return TRUE
 
 /datum/status_effect/regenerative_core/on_remove()
 	owner.unignore_slowdown(TRAIT_STATUS_EFFECT(id))

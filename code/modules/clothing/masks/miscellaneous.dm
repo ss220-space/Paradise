@@ -573,10 +573,8 @@
 
 /obj/item/clothing/mask/bandana/visor_toggling()
 	. = ..()
-	if(up)
-		undyeable = TRUE
-	else
-		undyeable = initial(undyeable)
+	if(.)
+		undyeable = up ? TRUE : initial(undyeable)
 
 /obj/item/clothing/mask/bandana/red
 	name = "red bandana"

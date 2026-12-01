@@ -103,8 +103,6 @@
 
 	if(scrubbing)
 		amount += values_dot(gas_power_costs, filter_types)
-		for(var/scrub, usage in gas_power_costs)
-			amount += usage
 	else
 		amount = active_power_usage
 

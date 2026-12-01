@@ -32,6 +32,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	/// When this gas mixture was last touched by pipeline processing
 	/// I am sorry
 	var/pipeline_cycle = -1
+	var/copy_type = /datum/gas_mixture
 
 /datum/gas_mixture/New(volume)
 	moles = list()
@@ -320,7 +321,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 ///Returns: duplicate gas mixture
 /datum/gas_mixture/proc/copy()
 	var/list/cached_moles = moles
-	var/datum/gas_mixture/copy = new type
+	var/datum/gas_mixture/copy = new copy_type
 	var/list/copy_cached_moles = copy.moles
 
 	copy.private_temperature = private_temperature

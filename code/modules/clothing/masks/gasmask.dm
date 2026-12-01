@@ -375,7 +375,10 @@
 	item_state = "clown_hat"
 	flags_inv = parent_type::flags_inv|HIDEHAIR
 	clothing_flags = MASKINTERNALS
-
+	flags_cover = MASKCOVERSEYES
+	resistance_flags = FLAMMABLE
+	dog_fashion = /datum/dog_fashion/head/clown
+	starting_filter_type = null
 	var/static/list/mask_type = list("Истинная форма" = /obj/item/clothing/mask/gas/clown_hat,
 							"Женственная форма" = /obj/item/clothing/mask/gas/clown_hat/sexy,
 							"Безумная форма" = /obj/item/clothing/mask/gas/clown_hat/joker,
@@ -385,9 +388,6 @@
 							"Безумная форма" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "joker"),
 							"Радужная форма" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "rainbow"))
 
-	flags_cover = MASKCOVERSEYES
-	resistance_flags = FLAMMABLE
-	dog_fashion = /datum/dog_fashion/head/clown
 
 /obj/item/clothing/mask/gas/clown_hat/get_ru_names()
 	return alist(
@@ -508,7 +508,9 @@
 	icon_state = "happymask"
 	item_state = "mime"
 	clothing_flags = MASKINTERNALS
-
+	flags_cover = MASKCOVERSEYES
+	resistance_flags = FLAMMABLE
+	starting_filter_type = null
 	var/static/list/mask_type = list("Счастливая маска" = /obj/item/clothing/mask/gas/mime,
 							"Печальная маска" = /obj/item/clothing/mask/gas/mime/sad,
 							"Злобная маска" = /obj/item/clothing/mask/gas/mime/angry,
@@ -521,9 +523,6 @@
 							"Равнодушная маска" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "cluelessmask"),
 							"Маска Трагика" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "morutopia"),
 							"Сексуальная маска" = image(icon = 'icons/obj/clothing/masks.dmi', icon_state = "sexymime"))
-
-	flags_cover = MASKCOVERSEYES
-	resistance_flags = FLAMMABLE
 
 /obj/item/clothing/mask/gas/mime/get_ru_names()
 	return alist(

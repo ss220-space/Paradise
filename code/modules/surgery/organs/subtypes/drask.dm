@@ -131,9 +131,10 @@
 	)
 
 /obj/item/organ/internal/lungs/drask/handle_breath_temperature(datum/gas_mixture/breath, mob/living/carbon/human/breather) // called by human/life, handles temperatures
+	var/breath_temperature = breath.temperature()
 	. = ..()
 	if(breather.stat == DEAD)
 		return
 
-	if(owner.bodytemperature > cooling_start_temp && breath.temperature() <= cooling_stop_temp)
+	if(owner.bodytemperature > cooling_start_temp && breath_temperature <= cooling_stop_temp)
 		owner.adjust_bodytemperature(-5)

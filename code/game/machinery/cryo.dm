@@ -453,6 +453,9 @@
 	var/turf/drop_loc = get_step(loc, SOUTH)	//this doesn't account for walls or anything, but i don't forsee that being a problem.
 	occupant.forceMove(drop_loc)
 	occupant.set_bodytemperature(occupant.get_body_temp_normal())
+	if(ishuman(occupant))
+		var/mob/living/carbon/human/humi = occupant
+		humi.set_coretemperature(occupant.get_body_temp_normal())
 	occupant = null
 	update_icon(UPDATE_OVERLAYS)
 	// eject trash the occupant dropped

@@ -553,21 +553,22 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		return
 
 	var/datum/gas_mixture/environment = location.get_air()
-	var/list/gas_data = gas_mixture_parser(environment)
+	var/list/gas_data = environment.moles
+	var/temperature = environment.temperature()
 
-	var/total = gas_data[TLV_TOTAL_MOLES] || 1
-	var/GET_PP = R_IDEAL_GAS_EQUATION * gas_data[TLV_TEMPERATURE] / environment.return_volume()
+	var/total = environment.total_moles() || 1
+	var/GET_PP = R_IDEAL_GAS_EQUATION * temperature / environment.return_volume()
 
 	var/list/percentages = list()
 	var/list/danger = list()
 	var/list/danger_levels = list()
 
-	var/environment_pressure = gas_data[TLV_PRESSURE]
+	var/environment_pressure = environment.return_pressure()
 	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
 	var/pressure_danger = pressure_tlv.get_danger_level(environment_pressure)
 	danger_levels += pressure_danger
 
-	for(var/gas_key, moles in gas_data["gases"])
+	for(var/gas_key, moles in gas_data)
 		var/percent = moles / total * 100
 		var/partial_pressure = moles * GET_PP
 		var/datum/tlv/cur_tlv = TLV[gas_key]
@@ -578,7 +579,6 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		danger_levels += danger_level
 
 	var/datum/tlv/temp_tlv = TLV[TLV_TEMPERATURE]
-	var/temperature = gas_data[TLV_TEMPERATURE]
 	var/temperature_danger = temp_tlv.get_danger_level(temperature)
 	danger_levels += temperature_danger
 	danger[TLV_TEMPERATURE] = temperature_danger

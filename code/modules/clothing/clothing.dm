@@ -236,7 +236,7 @@
 	if(!can_use(user))
 		return FALSE
 
-	visor_toggling()
+	visor_toggling(user)
 
 	var/message
 	if(up)
@@ -270,9 +270,6 @@
 	return TRUE
 
 /obj/item/clothing/proc/visor_toggling(mob/user) //handles all the actual toggling of flags
-	if(!can_toggle)
-		return FALSE
-
 	. = TRUE
 	up = !up
 	clothing_flags ^= visor_flags
@@ -706,6 +703,13 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	else
 		slot_flags = initial(slot_flags)
 		permeability_coefficient = initial(permeability_coefficient)
+
+	// now we are trying to reequip our mask to a new slot, hands or just drop it
+	if(!adjusted_flags || !(src in user.get_equipped_items()))
+		return .
+	user.drop_item_ground(src, force = TRUE)	// we are changing slots, force is a must
+	if(!user.equip_to_slot_if_possible(src, slot_flags))
+		user.put_in_hands(src)
 
 /**
  * Proc called in lungs.dm to act if wearing a mask with filters, used to reduce the filters durability, return a changed gas mixture depending on the filter status

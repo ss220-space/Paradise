@@ -10,7 +10,7 @@
 		return FALSE
 
 	life_tick++
-
+	dna.species.handle_body_temperature(src, seconds)
 	voice = GetVoice()
 	tts_seed = GetTTSVoice()
 
@@ -20,7 +20,6 @@
 		// Handles liver failure effects, if we lack a liver
 		handle_liver(seconds)
 		dna.species.handle_life(src)
-		dna.species.handle_body_temperature(src, seconds)
 
 		if(!client)
 			dna.species.handle_npc(src)

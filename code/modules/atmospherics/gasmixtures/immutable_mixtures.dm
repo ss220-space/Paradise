@@ -8,6 +8,7 @@
 /datum/gas_mixture/immutable/New()
 	..()
 	garbage_collect()
+	copy_type = type
 
 /datum/gas_mixture/immutable/garbage_collect()
 	private_temperature = initial_temperature

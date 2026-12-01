@@ -266,7 +266,7 @@
 
 	breathe_gas_volume(breath, /datum/gas/oxygen, /datum/gas/carbon_dioxide)
 	// Heal mob if not in crit.
-	if(breather.stat == CONSCIOUS && breather.getOxyLoss())
+	if(breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
 		breather.heal_damage_type(HUMAN_MAX_OXYLOSS, OXY)
 
 /// Maximum Oxygen effects. "Too much O2!"
@@ -316,7 +316,7 @@
 	// Inhale N2, exhale equivalent amount of CO2. Look ma, sideways breathing!
 	breathe_gas_volume(breath, /datum/gas/nitrogen, /datum/gas/carbon_dioxide)
 	// Heal mob if not in crit.
-	if(breather.stat == CONSCIOUS && breather.getOxyLoss())
+	if(breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
 		breather.heal_damage_type(HUMAN_MAX_OXYLOSS, OXY)
 
 /// Maximum CO2 effects. "Too much CO2!"
@@ -370,7 +370,7 @@
 	// Inhale Plasma, exhale equivalent amount of CO2.
 	breathe_gas_volume(breath, /datum/gas/plasma, /datum/gas/carbon_dioxide)
 	// Heal mob if not in crit.
-	if(breather.stat == CONSCIOUS && breather.getOxyLoss())
+	if(breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
 		breather.heal_damage_type(HUMAN_MAX_OXYLOSS, OXY)
 
 /// Maximum Plasma effects. "Too much Plasma!"
@@ -736,7 +736,7 @@
 	// Finally, we'll run the callbacks that aren't in breath_gases, but WERE in our last breath
 	for(var/gas_id, partial_pressure in last_partial_pressures)
 		// If we still have it, go away
-		if(breath_moles[gas_id])
+		if(partial_pressures[gas_id])
 			continue
 		var/on_loss = breath_lost[gas_id]
 		if(!on_loss)
@@ -765,7 +765,6 @@
 	// Returning FALSE indicates the breath failed.
 	if(!breather.failed_last_breath)
 		return TRUE
-
 
 /// Remove gas from breath. If output_gas is given, transfers the removed gas to the lung's gas_mixture.
 /// Removes 100% of the given gas type unless given a volume argument.

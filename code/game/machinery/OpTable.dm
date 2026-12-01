@@ -39,7 +39,7 @@
 /obj/machinery/optable/Initialize(mapload)
 	. = ..()
 	for(var/direction in GLOB.alldirs)
-		computer = locate(/obj/machinery/computer/operating, get_step(src, dir))
+		computer = locate(/obj/machinery/computer/operating, get_step(src, direction))
 		if(computer)
 			computer.table = src
 			break
@@ -118,7 +118,7 @@
 
 ///Align the mob with the table when buckled.
 /obj/machinery/optable/post_buckle_mob(mob/living/buckled)
-	buckled.add_offsets(type, z_add = 6)
+	buckled.add_offsets(type, w_add = 3, z_add = 4)
 
 ///Disalign the mob with the table when unbuckled.
 /obj/machinery/optable/post_unbuckle_mob(mob/living/buckled)
@@ -384,6 +384,7 @@
 	if(!iscarbon(grabbed_thing))
 		return .
 	add_fingerprint(grabber)
+	buckle_mob(grabbed_thing)
 	mark_patient(potential_patient = grabbed_thing)
 
 /obj/machinery/optable/crowbar_act(mob/living/user, obj/item/tool)
