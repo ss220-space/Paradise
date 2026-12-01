@@ -166,11 +166,11 @@
 	description = "Вы — шаман племени пеплоходцев. Ваше племя поклоняется некрополю. Обеспечьте выживание и лечение подконтрольных вам пеплоходцев. Проводите обряды, направленные на исцеление тела и души, обеспечивайте охотников пропитанием."
 	assignedrole = "Ash Walker Shaman"
 	eggtype = "шамана пеплоходцев"
-	skills_ref_job = JOB_TITLE_DOCTOR
 	discount_skill_category = list(/datum/skill/combat, /datum/skill/medical)
 	skills = alist(
 		/datum/skill/service/botany = SKILL_LEVEL_PROFESSIONAL,
 		/datum/skill/medical/heal = SKILL_LEVEL_BASIC,
+		/datum/skill/medical/surgery = SKILL_LEVEL_BASIC,
 		/datum/skill/general/cooking = SKILL_LEVEL_PROFESSIONAL,
 	)
 

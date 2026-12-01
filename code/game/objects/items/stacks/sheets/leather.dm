@@ -261,7 +261,7 @@ GLOBAL_LIST_INIT(sinew_recipes, list ( \
 		return
 
 	var/platable_armor_with_icon = is_type_in_typecache(target, goliath_platable_armor_with_icon_typecache)
-	if(is_type_in_typecache(target) || platable_armor_with_icon)
+	if(platable_armor_with_icon)
 		var/obj/item/clothing/C = target
 		var/datum/armor/current_armor = C.armor
 		if(current_armor.getRating(MELEE) < 60)

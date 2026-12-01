@@ -201,6 +201,8 @@
 	var/necropolis_announce
 	var/sound/announce_sound = sound('sound/weather/ashstorm/outside/active_end.ogg')
 	necropolis_announce = tgui_input_text(invoker, "Введите сообщение для передачи", "Глас Некрополя", max_length = 100)
+	if(!necropolis_announce)
+		return
 
 	for(var/mob/a in GLOB.player_list)
 		if("ashwalker" in a.faction)
@@ -800,8 +802,13 @@
 	)
 
 /datum/ritual/ashwalker/transmutation/del_things(list/used_things)
-	var/obj/item/stack/ore/diamond/diamonds = locate() in used_things
-	qdel(diamonds)
+	for(var/obj/obj in used_things)
+		if(!isstack(obj))
+			qdel(obj)
+			continue
+
+		var/obj/item/stack/stack = obj
+		stack.use(required_things[stack.type])
 
 	for(var/mob/living/living in used_things)
 		living.gib()
@@ -828,8 +835,13 @@
 	return RITUAL_SUCCESSFUL
 
 /datum/ritual/ashwalker/transmutation/disaster(mob/living/carbon/invoker, list/invokers, list/used_things)
-	var/obj/item/stack/ore/diamond/diamonds = locate() in used_things
-	qdel(diamonds)
+	for(var/obj/obj in used_things)
+		if(!isstack(obj))
+			qdel(obj)
+			continue
+
+		var/obj/item/stack/stack = obj
+		stack.use(required_things[stack.type])
 
 	for(var/mob/living/carbon/human/human in SSmobs.clients_by_zlevel[invoker.z])
 		if(!isashwalker(human) || !prob(disaster_prob))

@@ -934,6 +934,7 @@
 	icon_state = "cartilage_shoulder_pads"
 	item_state = "cartilage_shoulder_pads"
 	body_parts_covered = UPPER_TORSO|ARMS
+	heat_protection = UPPER_TORSO|ARMS
 
 /obj/item/clothing/suit/armor/cartilage/cartilage_pads/get_ru_names()
 	return alist(
@@ -966,6 +967,7 @@
 	icon_state = "cartilage_greaves"
 	item_state = "cartilage_greaves"
 	body_parts_covered = LOWER_TORSO|LEGS
+	heat_protection = LOWER_TORSO|LEGS
 
 /obj/item/clothing/suit/armor/cartilage/cartilage_greaves/get_ru_names()
 	return alist(
