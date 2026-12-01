@@ -2206,7 +2206,6 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 
 
 /mob/living/carbon/human/proc/toggle_wings()
-	var/wings_open = FALSE
 	if(has_burnt_wings())
 		return
 
