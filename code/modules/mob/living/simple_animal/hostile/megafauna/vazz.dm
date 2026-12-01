@@ -449,6 +449,7 @@ Difficulty: Insane
 	icon_state = "vazz_bloody"
 	icon_living = "vazz_bloody"
 	icon = 'icons/mob/lavaland/vazz.dmi'
+	enraged = FALSE
 	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher) // на тест не обращайте внимания на текст
 	loot = list(/obj/structure/closet/crate/necropolis/vazz)
 	enraged_loot = /obj/item/disk/fauna_research/vazz
@@ -701,6 +702,10 @@ Difficulty: Insane
 	nav_fallback_rock_keys.Cut()
 	combat_initiator = null
 	current_task_target = null
+	// Release unfinished rescue claims so another Vazz instance can discover them.
+	for(var/mob/living/H as anything in rescue_queue)
+		if(!QDELETED(H))
+			handled_deaths -= H.UID()
 	rescue_queue.Cut()
 	crusher_rock_attempts = null
 	crusher_failed_rocks = null
@@ -787,11 +792,10 @@ Difficulty: Insane
 // --------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_lose_target()
-	target = null
-	approaching_target = FALSE
-	in_melee = FALSE
+	// The inherited proc unregisters the old target's deletion signal and stops managed chasing.
+	lose_target()
+	// Stop Vazz's separate native walk controller as well.
 	walk(src, 0)
-	LoseAggro()
 
 /mob/living/simple_animal/hostile/megafauna/vazz/AttackingTarget()
 	if(recovery_time >= world.time)
@@ -979,7 +983,8 @@ Difficulty: Insane
 		if(vazz_is_ashwalker(L) && L.stat != DEAD)
 			return TRUE
 		if(vazz_valid_prey(L))
-			return TRUE
+			// Ordinary fauna is only a target while it is actually blocking Vazz's route.
+			return fauna_blockers[L.UID()] > world.time
 	return ..()
 
 /// Applies a curse that prevents escape. The existing Bubblegum effect is used temporarily.
@@ -1045,8 +1050,8 @@ Difficulty: Insane
 		ranged_cooldown = cooldown_cap
 	if(world.time < swat_until && world.time >= next_swat_at)
 		vazz_swat()
-	if(target && vazz_on_station() && (!isliving(target) || !vazz_is_attacker(target)))
-		vazz_lose_target() // on the station Vazz fights no one
+	if(target && vazz_on_station())
+		vazz_lose_target() // Vazz is neutral to everyone on the station
 	addtimer(CALLBACK(src, PROC_REF(vazz_guard_tick)), 2)
 
 /// Swat: damages every living creature around (diagonals too), once per VAZZ_SWAT_INTERVAL.
@@ -1219,7 +1224,7 @@ Difficulty: Insane
 	if(!istype(L) || L == src)
 		return FALSE
 	if(vazz_on_station())
-		return vazz_is_attacker(L)
+		return FALSE // Recorded attackers are not exceptions to station neutrality.
 	if(vazz_is_neutral(L))
 		return FALSE
 	if(!vazz_is_ashwalker(L) && !vazz_valid_prey(L) && !(fauna_blockers[L.UID()] > world.time) && length(faction & L.faction))
@@ -1439,6 +1444,10 @@ Difficulty: Insane
 	for(var/mob/living/L in GLOB.player_list)
 		if(L.stat == DEAD || !vazz_is_rescue_body_type(L))
 			continue
+		// A revived mob starts a new death episode, even if it keeps the same UID.
+		var/uid = L.UID()
+		handled_deaths -= uid
+		rescue_queue -= L
 		var/turf/L_turf = get_turf(L)
 		if(!L_turf || L_turf.z != here.z)
 			continue
@@ -1463,13 +1472,30 @@ Difficulty: Insane
 	var/uid = H.UID()
 	if(uid in handled_deaths)
 		return
-	handled_deaths += uid
-	if(length(handled_deaths) > 50)
-		handled_deaths.Cut(1, 11)
+	vazz_queue_rescue_body(H)
+
+/// Adds a pending rescue claim and releases the claim of an evicted body.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_queue_rescue_body(mob/living/H)
+	if(QDELETED(H) || !vazz_valid_rescue_body(H))
+		return
+	var/uid = H.UID()
+	if(!(uid in handled_deaths))
+		handled_deaths += uid
+		if(length(handled_deaths) > 50)
+			handled_deaths.Cut(1, 11)
 	if(!(H in rescue_queue))
 		rescue_queue += H
-	if(length(rescue_queue) > 5)
-		rescue_queue.Cut(1, 2)
+	if(length(rescue_queue) <= 5)
+		return
+	// Keep the newly added body and the active task; evicted pending deaths can be rediscovered.
+	for(var/index in 1 to length(rescue_queue))
+		var/mob/living/queued_body = rescue_queue[index]
+		if(queued_body == H || queued_body == current_task_target)
+			continue
+		rescue_queue.Cut(index, index + 1)
+		if(!QDELETED(queued_body))
+			handled_deaths -= queued_body.UID()
+		return
 
 /**
  * Finds a safe free turf near a valid beacon on the station.
@@ -1525,15 +1551,14 @@ Difficulty: Insane
 	if(QDELETED(src) || stat == DEAD)
 		return
 	task_busy_until = 0
-	rescue_queue -= H
-	if(enraged || !vazz_valid_rescue_body(H) || get_dist(src, H) > VAZZ_RESCUE_DISTANCE + 1)
-		return // The mode changed, the body was destroyed or revived, or Vazz is no longer nearby.
-	if(target)
-		if(!(H in rescue_queue))
-			rescue_queue += H
-			if(length(rescue_queue) > 5)
-				rescue_queue.Cut(1, 2)
-		return // Combat takes priority; keep the body queued for a later rescue attempt.
+	if(enraged || !vazz_valid_rescue_body(H))
+		rescue_queue -= H
+		if(H && !QDELETED(H))
+			handled_deaths -= H.UID()
+		return // The mode changed or the body no longer needs rescue.
+	if(target || get_dist(src, H) > VAZZ_RESCUE_DISTANCE + 1)
+		vazz_queue_rescue_body(H)
+		return // Combat or distance interrupted the evacuation; keep the body queued.
 	var/turf/origin = get_turf(H)
 	if(!origin || !is_teleport_allowed(origin.z))
 		return
@@ -1545,6 +1570,8 @@ Difficulty: Insane
 	H.forceMove(destination)
 	if(get_turf(H) != destination)
 		return
+	// Only a completed transfer consumes the death claim.
+	rescue_queue -= H
 	playsound(destination, 'sound/weapons/resonator_blast.ogg', 50, TRUE)
 	say("Возвращайся домой огузок таким слабакам не место тут")
 
@@ -2769,6 +2796,8 @@ Difficulty: Insane
 	for(var/mob/living/L as anything in rescue_queue.Copy())
 		if(!vazz_valid_rescue_body(L))
 			rescue_queue -= L
+			if(!QDELETED(L))
+				handled_deaths -= L.UID()
 			continue
 		var/turf/T = get_turf(L)
 		if(nav_bad_goals[vazz_rock_key(T)] > world.time)

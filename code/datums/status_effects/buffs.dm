@@ -1111,13 +1111,14 @@
 
 /datum/status_effect/force_shield/on_apply()
 	. = ..()
-	if(!. || !ishuman(owner))
+	if(!ishuman(owner))
 		return
 	var/mutable_appearance/MA = mutable_appearance('icons/effects/effects.dmi', "shield-cult", ABOVE_MOB_LAYER)
 	var/mob/living/carbon/human/H = owner
 	H.add_overlay(MA)
 	shield = MA
 	H.physiology.stamina_mod *= 0.1
+	H.physiology.stun_mod *= 0.4
 	H.physiology.brute_mod *= 0.5
 	H.physiology.burn_mod *= 0.5
 
@@ -1126,5 +1127,6 @@
 	var/mob/living/carbon/human/H = owner
 	H.cut_overlay(shield)
 	H.physiology.stamina_mod /= 0.1
+	H.physiology.stun_mod /= 0.4
 	H.physiology.brute_mod /= 0.5
 	H.physiology.burn_mod /= 0.5

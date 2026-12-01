@@ -127,7 +127,7 @@
 
 /datum/enchantment/lightning/on_gain(obj/item/melee/spellblade/other/S, mob/living/user)
 	..()
-	RegisterSignal(S, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED), PROC_REF(toggle_traits))
+	RegisterSignals(S, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED), PROC_REF(toggle_traits))
 	if(user)
 		toggle_traits(S, user)
 
@@ -170,7 +170,7 @@
 
 /datum/enchantment/fire/on_gain(obj/item/melee/spellblade/other/S, mob/living/user)
 	..()
-	RegisterSignal(S, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED), PROC_REF(toggle_traits))
+	RegisterSignals(S, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED), PROC_REF(toggle_traits))
 	if(user)
 		toggle_traits(S, user)
 
@@ -178,11 +178,11 @@
 	var/enchant_ID = UID() // so it only removes the traits applied by this specific enchant.
 	if(applied_traits)
 		REMOVE_TRAIT(user, "nonflammable", "[enchant_ID]")
-		REMOVE_TRAIT(user, "resist_heart", "[enchant_ID]")
+		REMOVE_TRAIT(user, "heat_resistance", "[enchant_ID]")
 		applied_traits = FALSE
 	else
-		ADD_TRAIT(user, "resist_heart", "[enchant_ID]")
 		ADD_TRAIT(user, "nonflammable", "[enchant_ID]")
+		ADD_TRAIT(user, "heat_resistance", "[enchant_ID]")
 		applied_traits = TRUE
 
 /datum/enchantment/fire/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
@@ -228,9 +228,11 @@
 			if(T.is_blocked_turf(exclude_mobs = TRUE))
 				continue
 			turfs += T
+		if(!length(turfs))
+			return
 
 		var/target_turf = pick(turfs)
-		user_turf.Beam(target_turf, "sendbeam", time = 0.3 SECONDS)
+		user_turf.Beam(target_turf, "sendbeam", time = 0.5 SECONDS)
 		user.forceMove(target_turf)
 		S.melee_attack_chain(user, target)
 		target.Weaken(power)
