@@ -328,7 +328,8 @@
 	if(!has_organ_for_slot(slot))
 		return
 
-	do_unEquip(I, invdrop = FALSE)
+	if(get_slot_by_item(I))
+		do_unEquip(I, invdrop = FALSE)
 
 	if(I.pulledby)
 		I.pulledby.stop_pulling()
