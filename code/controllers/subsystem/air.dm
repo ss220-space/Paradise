@@ -20,8 +20,16 @@ SUBSYSTEM_DEF(air)
 	ss_flags = SS_BACKGROUND | SS_TICKER
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
-	/// How long we actually wait between ticks. Will round up to the next server tick.
+	/// How long we actually wait between ticks, counted in game time from the start of the previous cycle. Will round up to the next server tick.
 	var/self_wait = 0.15 SECONDS
+	/// How often the pipenet and atmos machinery phases run, in real time. Many process_atmos() procs ignore their seconds argument, so this keeps machines at the same real-time speed however fast the air cycle runs.
+	var/machinery_wait = 0.25 SECONDS
+	/// When the pipenet and atmos machinery phases are next due, in REALTIMEOFDAY.
+	var/next_machinery_run = 0
+	/// Does the current cycle run the pipenet and atmos machinery phases? Decided once at the start of the cycle.
+	var/machinery_this_cycle = TRUE
+	/// Are we inside a cycle, between its start and the spawn of its MILLA tick?
+	var/in_cycle = FALSE
 	/// MC seems to not be good at tracking whether SSair pauses, so track that ourselves.
 	var/was_paused = FALSE
 	/// And that means we also nee a replacement for times_fired.
@@ -29,7 +37,7 @@ SUBSYSTEM_DEF(air)
 
 	/// When did we last finish running a complete tick?
 	var/last_complete_tick = 0
-	/// When did we last start a tick?
+	/// When did we last start a tick? In world.time.
 	var/last_tick_start = 0
 
 	/// How long we took for a full pass through the subsystem. Custom-tracked version of `cost`.
@@ -226,12 +234,18 @@ SUBSYSTEM_DEF(air)
 	// All atmos stuff assumes MILLA is synchronous. Ensure it actually is.
 	var/now = world.timeofday + (world.tick_lag * world.tick_usage) / 100
 	var/elapsed = now - last_complete_tick
-	if(!milla_idle || length(sleepers) || (elapsed >= 0 && elapsed < self_wait))
+	if(!milla_idle || length(sleepers) || (!in_cycle && world.time - last_tick_start < self_wait))
 		return
 
-	if(last_tick_start <= last_complete_tick)
-		last_tick_start = now
+	if(!in_cycle)
+		in_cycle = TRUE
+		last_tick_start = world.time
 		time_slept.record_progress(max(0, elapsed) * 100, TRUE)
+		var/real_now = REALTIMEOFDAY
+		machinery_this_cycle = real_now >= next_machinery_run
+		if(machinery_this_cycle)
+			// Carry the remainder so the average is one pass per machinery_wait; after a stall, at most one pass is owed.
+			next_machinery_run = max(next_machinery_run + machinery_wait, real_now)
 
 		// Run the sleepless callbacks again in case more showed up since on_milla_tick_finished()
 		run_sleepless_callbacks()
@@ -257,9 +271,9 @@ SUBSYSTEM_DEF(air)
 			in_milla_safe_code = FALSE
 			return
 		resumed = 0
-		currentpart = SSAIR_PIPENETS
+		currentpart = machinery_this_cycle ? SSAIR_PIPENETS : SSAIR_INTERESTING_TILES
 
-	if(currentpart == SSAIR_PIPENETS || !resumed)
+	if(machinery_this_cycle && (currentpart == SSAIR_PIPENETS || !resumed))
 		timer = TICK_USAGE_REAL
 
 		process_pipenets(resumed)
@@ -370,6 +384,7 @@ SUBSYSTEM_DEF(air)
 		resumed = 0
 
 	currentpart = SSAIR_DEFERREDPIPENETS
+	in_cycle = FALSE
 	last_complete_tick = world.timeofday + (world.tick_lag * world.tick_usage) / 100
 	cost_full.record_progress(0, TRUE)
 	in_milla_safe_code = FALSE
