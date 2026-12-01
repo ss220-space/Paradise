@@ -364,7 +364,7 @@ GLOBAL_LIST_EMPTY(swarmers)
  * Puts restrains on target and teleports them randomly.
  */
 /mob/living/simple_animal/hostile/swarmer/proc/fail_disperse_teleport(mob/living/target)
-	var/turf/safe_turf = find_safe_turf(z, TRUE, TRUE)
+	var/turf/safe_turf = find_safe_turf(z, TRUE)
 	if(!safe_turf)
 		return
 

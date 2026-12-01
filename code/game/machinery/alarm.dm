@@ -765,9 +765,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			return TRUE
 
 		if("set_threshold")
-			var/env = text2path(params["env"])
-			if(!env)
-				env = params["env"]
+			var/env = text2path(params["env"]) || params["env"]
 			if(!env)
 				return
 			var/varname = params["var"]

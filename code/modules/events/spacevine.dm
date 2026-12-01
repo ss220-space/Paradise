@@ -394,7 +394,7 @@
 	if(!gas_mix.moles[gas_type])
 		return
 
-	var/datum/milla_safe/spacematter_vomit_process/milla = new()
+	var/datum/milla_safe/vine_gas_eater/milla = new()
 	milla.invoke_async(vine, gas_type)
 
 /datum/milla_safe/vine_gas_eater

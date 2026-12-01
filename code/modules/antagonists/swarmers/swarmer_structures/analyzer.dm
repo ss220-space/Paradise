@@ -221,7 +221,7 @@
 
 /// Proc used to get rid of the occupant (teleport it to a safe place)
 /obj/structure/swarmer/organic_analyzer/proc/teleport_to_safe()
-	var/turf/safe_turf = find_safe_turf(z, TRUE, TRUE)
+	var/turf/safe_turf = find_safe_turf(z, TRUE)
 	if(!safe_turf)
 		occupant.forceMove(loc)
 		return

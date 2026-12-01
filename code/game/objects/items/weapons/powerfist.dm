@@ -117,8 +117,9 @@
 	if(!tank)
 		to_chat(user, span_warning("[src] can't operate without a source of gas!"))
 		return
-	var/datum/gas_mixture/gas_used = tank.air_contents.remove(gasperfist * fisto_setting)
-	if(!gas_used || !molar_cmp_equals(gas_used.total_moles(), gasperfist * fisto_setting))
+	var/moles_required = ((gasperfist * fisto_setting) * tank.air_contents.return_volume()) / (R_IDEAL_GAS_EQUATION * tank.air_contents.temperature())
+	var/datum/gas_mixture/gas_used = tank.air_contents.remove(moles_required)
+	if(!gas_used || !molar_cmp_equals(gas_used.total_moles(), moles_required))
 		to_chat(user, span_warning("[src]'s piston-ram lets out a weak hiss, it needs more gas!"))
 		playsound(loc, 'sound/effects/refill.ogg', 50, TRUE)
 		return
