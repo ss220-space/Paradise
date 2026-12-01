@@ -1752,7 +1752,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		if(HAS_TRAIT(human, TRAIT_RESIST_COLD))
 			human.clear_alert(ALERT_PRESSURE)
 		else
-			var/pressure_damage = min(round(1 + (human.seconds_in_low_pressure / 40 SECONDS), 0.05) * BASE_LOW_PRESSURE_DAMAGE, MAX_LOW_PRESSURE_DAMAGE) * seconds_per_tick
+			var/pressure_damage = min(round(1 + (human.seconds_in_low_pressure / 40), 0.05) * BASE_LOW_PRESSURE_DAMAGE, MAX_LOW_PRESSURE_DAMAGE) * seconds_per_tick
 			pressure_damage *= physiology.pressure_mod * physiology.brute_mod
 			human.take_overall_damage(brute = pressure_damage, used_weapon = "Low Pressure")
 			human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/lowpressure, 2)
