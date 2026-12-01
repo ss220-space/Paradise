@@ -2205,23 +2205,26 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	return zombie.claw_attack
 
 
+
+
 /mob/living/carbon/human/proc/toggle_wings()
 	if(has_burnt_wings())
 		return
 
 	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
 	if(!wing_organ)
+		flap_opened_wings = FALSE
 		return
 
 	if(wing_organ.body_accessory != body_accessory)
 		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
 			return
 		body_accessory = wing_organ.body_accessory
-		wings_open = FALSE
 		update_body()
 
 	if(istype(body_accessory, /datum/body_accessory/wing))
 		wings_open = !wings_open
+		flap_opened_wings = FALSE
 		update_wing_layer()
 		update_body()
 
