@@ -855,11 +855,10 @@
 	. = ..()
 	var/mob/living/carbon/human/H = user
 	if(H.body_accessory && istype(H.body_accessory, /datum/body_accessory/wing))
-		var/datum/body_accessory/wing/wings = H.body_accessory
-		if(!wings.is_open)
-			. = "расправляет " + message
-		else
+		if(H.wings_open)
 			. = "складывает " + message
+		else
+			. = "расправляет " + message
 /**
  * Vox
  */
