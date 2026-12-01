@@ -859,7 +859,8 @@
 /datum/emote/living/carbon/human/moth/wings/select_message_type(mob/user, intentional)
 	. = ..()
 	var/mob/living/carbon/human/H = user
-	if(H.body_accessory && istype(H.body_accessory, /datum/body_accessory/wing))
+	var/obj/item/organ/external/wing/wing_organ = H.get_organ(BODY_ZONE_WING)
+	if(wing_organ && istype(wing_organ.body_accessory, /datum/body_accessory/wing))
 		if(H.wings_open)
 			. = "складывает " + message
 		else
