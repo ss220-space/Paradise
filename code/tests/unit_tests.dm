@@ -23,6 +23,7 @@
 #include "test_elements.dm"
 #include "test_emotes.dm"
 #include "test_flick_overlay_client_refs.dm"
+#include "test_gas_analyzer_scan.dm"
 #include "test_get_turf_pixel.dm"
 #include "test_greyscale_config.dm"
 #include "test_hard_delete_client_refs.dm"
