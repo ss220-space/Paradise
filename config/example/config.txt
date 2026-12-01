@@ -55,6 +55,9 @@ AUTO_DESPAWN_AFK 0
 ## Comment this out to stop admins being able to choose their personal ooccolor
 ALLOW_ADMIN_OOCCOLOR
 
+## Uncomment to forbid sending server log files to admins' computers (Open, Download, Download Folder in Get Server Logs). Viewing logs in game stays allowed.
+#FORBID_LOG_DOWNLOAD
+
 ## If metadata is supported
 ALLOW_METADATA
 
@@ -405,6 +408,8 @@ TOPIC_FILTERING_WHITELIST 127.0.0.1
 ## Silero Text-to-speech
 #TTS_TOKEN_SILERO mytoken
 #TTS_URL_SILERO https://example.com
+## Local TTS effects service (tools/tts_effects); the path is this server's --root name. Unset: effects run through ffmpeg in a shell.
+#TTS_EFFECTS_URL http://127.0.0.1:5005/main
 #TTS_ENABLED
 #TTS_CACHE
 

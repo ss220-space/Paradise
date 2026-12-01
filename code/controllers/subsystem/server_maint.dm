@@ -8,13 +8,21 @@ SUBSYSTEM_DEF(server_maint)
 	init_stage = INITSTAGE_EARLY
 	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
 	var/list/currentrun
+	var/memory
+	var/virtual_memory
+	var/need_cache_clear = TRUE
 
 /datum/controller/subsystem/server_maint/PreInit()
 	world.hub_password = "" //quickly! before the hubbies see us.
 
+/datum/controller/subsystem/server_maint/Recover()
+	need_cache_clear = SSserver_maint.need_cache_clear
+	return ..()
+
 /datum/controller/subsystem/server_maint/Initialize()
-	if(fexists("tmp/"))
+	if(need_cache_clear && fexists("tmp/"))
 		fdel("tmp/")
+	need_cache_clear = FALSE
 
 	if(CONFIG_GET(flag/hub))
 		world.update_hub_visibility(TRUE)
@@ -38,6 +46,10 @@ SUBSYSTEM_DEF(server_maint)
 	var/afk_period
 	if(kick_inactive)
 		afk_period = CONFIG_GET(number/afk_period)
+
+	memory = rustlib_process_physical_memory()
+	virtual_memory = rustlib_process_virtual_memory()
+
 	while(length(currentrun))
 		var/client/processing_client = currentrun[length(currentrun)]
 		currentrun.len--

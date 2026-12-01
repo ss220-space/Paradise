@@ -12,6 +12,7 @@ fn iconforge_generate(
     generate_dmi: ByondValue,
     flatten: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let file_path = file_path.get_string()?;
     let spritesheet_name = spritesheet_name.get_string()?;
     let sprites = sprites.get_string()?;
@@ -44,6 +45,7 @@ fn iconforge_generate_async(
     generate_dmi: ByondValue,
     flatten: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let file_path = file_path.get_string()?;
     let spritesheet_name = spritesheet_name.get_string()?;
     let sprites = sprites.get_string()?;
@@ -98,6 +100,7 @@ fn iconforge_cache_valid(
     dmi_hashes: ByondValue,
     sprites: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let input_hash = input_hash.get_string()?;
     let dmi_hashes = dmi_hashes.get_string()?;
     let sprites = sprites.get_string()?;
@@ -116,6 +119,7 @@ fn iconforge_cache_valid_async(
     dmi_hashes: ByondValue,
     sprites: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let input_hash = input_hash.get_string()?;
     let dmi_hashes = dmi_hashes.get_string()?;
     let sprites = sprites.get_string()?;
@@ -137,6 +141,7 @@ fn iconforge_load_gags_config(
     config_json: ByondValue,
     config_icon_path: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let config_path = config_path.get_string()?;
     let config_json = config_json.get_string()?;
     let config_icon_path = config_icon_path.get_string()?;
@@ -156,6 +161,7 @@ fn iconforge_load_gags_config_async(
     config_json: ByondValue,
     config_icon_path: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let config_path = config_path.get_string()?;
     let config_json = config_json.get_string()?;
     let config_icon_path = config_icon_path.get_string()?;
@@ -178,6 +184,7 @@ fn iconforge_gags(
     colors: ByondValue,
     output_dmi_path: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let config_path = config_path.get_string()?;
     let colors = colors.get_string()?;
     let output_dmi_path = output_dmi_path.get_string()?;
@@ -195,6 +202,7 @@ fn iconforge_gags_async(
     colors: ByondValue,
     output_dmi_path: ByondValue,
 ) -> ByondResult<ByondValue> {
+    image_cache::pin_icon_root();
     let config_path = config_path.get_string()?;
     let colors = colors.get_string()?;
     let output_dmi_path = output_dmi_path.get_string()?;

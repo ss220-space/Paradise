@@ -425,7 +425,8 @@
 				var/min_temp = C.min_temp			//Minimum temperature required for the reaction to occur (heat to/above this)
 				var/max_temp = C.max_temp			//Maximum temperature allowed for the reaction to occur (cool to/below this)
 				for(var/B in C.required_reagents)
-					if(!has_reagent(B, C.required_reagents[B]))
+					var/datum/reagent/required_reagent = has_reagent(B, C.required_reagents[B])
+					if(!required_reagent)
 						break
 					if((B == /datum/reagent/blood) && (C.required_blood_group || C.required_blood_species))
 						if(C.required_blood_group)
@@ -435,7 +436,7 @@
 							if(!find_blood_species(C))
 								break
 					total_matching_reagents++
-					multipliers += round(get_reagent_amount(B) / C.required_reagents[B])
+					multipliers += round(required_reagent.volume / C.required_reagents[B])
 				for(var/B in C.required_catalysts)
 					if(has_reagent(B, C.required_catalysts[B]))
 						total_matching_catalysts++
@@ -463,6 +464,8 @@
 					if(!C.last_can_react_check(src))
 						continue
 					var/multiplier = min(multipliers)
+					if(multiplier < 1)
+						continue
 					var/preserved_data = null
 					for(var/B in C.required_reagents)
 						if(!preserved_data)
@@ -472,7 +475,6 @@
 					var/created_volume = C.result_amount*multiplier
 					if(C.result)
 						SSblackbox.record_feedback("tally", "chemical_reaction", C.result_amount * multiplier, C.result)
-						multiplier = max(multiplier, 1) //this shouldnt happen ...
 						add_reagent(C.result, C.result_amount*multiplier)
 						set_data(C.result, preserved_data)
 

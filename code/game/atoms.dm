@@ -16,6 +16,7 @@
 	var/resistance_flags = NONE
 	var/flags_ricochet = NONE
 	var/list/fingerprints
+	/// Touch pairs: station time of the touch as a number, then the full print. See [/proc/add_touch_record]
 	var/list/fingerprints_time
 	var/list/fingerprintshidden
 	var/fingerprintslast = null
@@ -169,6 +170,7 @@
 
 	/// List of fibers that this atom has
 	var/list/suit_fibers
+	/// Touch pairs: station time of the touch as a number, then the fibre text. See [/proc/add_touch_record]
 	var/list/time_of_touch
 
 	var/smooth = NONE
@@ -722,14 +724,26 @@
 	if(reagents)
 		reagents.temperature_reagents(exposed_temperature)
 
-/atom/proc/emag_act(mob/user)
-	SEND_SIGNAL(src, COMSIG_ATOM_EMAG_ACT, user)
+/**
+ * Respond to an emag being used on our atom
+ *
+ * Args:
+ * * mob/user: The mob that used the emag. Nullable.
+ * * obj/item/card/emag/emag_card: The emag that was used. Nullable.
+ *
+ * Returns:
+ * TRUE if the emag had any effect, falsey otherwise.
+ */
+/atom/proc/emag_act(mob/user, obj/item/card/emag/emag_card)
+	SHOULD_CALL_PARENT(TRUE)
+	return (SEND_SIGNAL(src, COMSIG_ATOM_EMAG_ACT, user, emag_card))
 
 /atom/proc/unemag()
 	return
 
-/atom/proc/cmag_act(mob/user)
-	return
+/atom/proc/cmag_act(mob/user, obj/item/card/cmag/cmag_card)
+	SHOULD_CALL_PARENT(TRUE)
+	return (SEND_SIGNAL(src, COMSIG_ATOM_CMAG_ACT, user, cmag_card))
 
 /**
  * Special treatment of [/datum/emote/living/carbon/human/fart].
@@ -906,9 +920,7 @@
 
 		// Add the fingerprints
 		fingerprints[full_print] = full_print
-		fingerprints_time += "[station_time_timestamp()] — [full_print]"
-		if(length(fingerprints_time) > 20)
-			fingerprints_time -= fingerprints_time[1]
+		add_touch_record(fingerprints_time, full_print)
 
 		return TRUE
 	else
@@ -939,7 +951,8 @@
 	if(fingerprints)
 		A.fingerprints |= fingerprints.Copy() //detective
 	if(fingerprints_time)
-		A.fingerprints_time |= fingerprints_time.Copy()
+		A.fingerprints_time += fingerprints_time.Copy()
+		trim_touch_records(A.fingerprints_time)
 	if(fingerprintshidden)
 		A.fingerprintshidden |= fingerprintshidden.Copy() //admin
 	A.fingerprintslast = fingerprintslast
@@ -1770,3 +1783,10 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 
 /atom/proc/get_lootpanel_cache_key()
 	return "[type]"
+
+/atom/proc/get_get_click_overrite_turf(real = TRUE)
+	return
+
+/atom/proc/get_get_click_overrite_params()
+	return
+
