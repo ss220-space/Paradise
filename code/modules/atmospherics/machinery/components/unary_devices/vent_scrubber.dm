@@ -190,7 +190,7 @@
 
 	if("scrub" in params)
 		var/scrub = text2path(params["scrub"])
-		if(!ispath(scrub))
+		if(!ispath(scrub, /datum/gas))
 			return
 		if(scrub in filter_types)
 			filter_types -= scrub
@@ -201,7 +201,12 @@
 		var/list/scrub = params["scrub_list"]
 		if(!islist(scrub))
 			return
-		filter_types = scrub
+		var/list/new_filter_types = list()
+		for(var/gas_id in scrub)
+			var/gas_path = ispath(gas_id) ? gas_id : text2path(gas_id)
+			if(ispath(gas_path, /datum/gas) && scrub[gas_id])
+				new_filter_types[gas_path] = TRUE
+		filter_types = new_filter_types
 
 	update_appearance(UPDATE_ICON)
 

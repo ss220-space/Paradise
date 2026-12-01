@@ -66,6 +66,7 @@
 #include "test_turret_last_target.dm"
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
+#include "test_vent_scrubber_params.dm"
 #include "test_washing.dm"
 #endif
 
