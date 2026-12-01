@@ -2204,9 +2204,6 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		return dna.species.unarmed
 	return zombie.claw_attack
 
-
-
-
 /mob/living/carbon/human/proc/toggle_wings()
 	if(has_burnt_wings())
 		return
