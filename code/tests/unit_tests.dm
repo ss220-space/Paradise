@@ -51,6 +51,7 @@
 #include "test_spawn_humans.dm"
 #include "test_spritesheets.dm"
 #include "test_sql.dm"
+#include "test_stack_zero_amount.dm"
 #include "test_station_traits.dm"
 #include "test_status_effect_ids.dm"
 #include "test_subsystem_base_fire.dm"
