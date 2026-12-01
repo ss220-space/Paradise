@@ -388,7 +388,6 @@ Difficulty: Insane
 
 /// Visual effect for body evacuation. Purely cosmetic: it is not a portal, and nothing can pass through it.
 /obj/effect/temp_visual/vazz_evac
-	icon = 'icons/effects/effects.dmi'
 	icon_state = "bhole3"
 	duration = 2 SECONDS
 
@@ -968,7 +967,7 @@ Difficulty: Insane
 	if(isliving(new_target) && !vazz_can_harm(new_target))
 		return FALSE
 	. = ..()
-	if(. && enraged && isliving(target))
+	if(enraged && target == new_target && isliving(target))
 		vazz_bind(target)
 
 /// Ordinary fauna and living Ash Walkers pass the shared-faction check.
@@ -1114,7 +1113,7 @@ Difficulty: Insane
 	var/mob/living/carbon/human/H = L
 	if(!H.dna)
 		return FALSE
-	return (iskidan(H.dna.species))
+	return iskidan(H)
 
 /// A neutral Kidan: one who has not attacked Vazz first and has not activated hard mode. The rule is the same in both modes.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_neutral(mob/living/L)
@@ -1136,7 +1135,7 @@ Difficulty: Insane
 	var/mob/living/carbon/human/H = L
 	if(!H.dna)
 		return FALSE
-	return (isashwalker(H.dna.species)) || (isashwalkershaman(H.dna.species))
+	return isashwalker(H)
 
 /// Whether Vazz is on the station.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_on_station()
@@ -1459,14 +1458,14 @@ Difficulty: Insane
 
 /// A death was noticed: the body is queued for rescue (normal mode only). Once per body.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_on_player_death(mob/living/H)
+	if(enraged || !vazz_valid_rescue_body(H))
+		return // Hard mode, ineligible bodies, and bodies outside the territory are not rescued.
 	var/uid = H.UID()
 	if(uid in handled_deaths)
 		return
 	handled_deaths += uid
 	if(length(handled_deaths) > 50)
 		handled_deaths.Cut(1, 11)
-	if(enraged || !vazz_valid_rescue_body(H))
-		return // hard mode: bodies stay where they are; Ash Walkers and bodies outside the territory are not rescued
 	if(!(H in rescue_queue))
 		rescue_queue += H
 	if(length(rescue_queue) > 5)
@@ -1528,11 +1527,17 @@ Difficulty: Insane
 	task_busy_until = 0
 	rescue_queue -= H
 	if(enraged || !vazz_valid_rescue_body(H) || get_dist(src, H) > VAZZ_RESCUE_DISTANCE + 1)
-		return // the mode changed, the body was destroyed (including by gibbing) or revived, or Vazz is no longer nearby
+		return // The mode changed, the body was destroyed or revived, or Vazz is no longer nearby.
+	if(target)
+		if(!(H in rescue_queue))
+			rescue_queue += H
+			if(length(rescue_queue) > 5)
+				rescue_queue.Cut(1, 2)
+		return // Combat takes priority; keep the body queued for a later rescue attempt.
 	var/turf/origin = get_turf(H)
 	if(!origin || !is_teleport_allowed(origin.z))
 		return
-	if(!destination || destination.density || destination.is_blocked_turf(exclude_mobs = TRUE))
+	if(!destination || destination.density || isspaceturf(destination) || islava(destination) || ischasm(destination) || destination.is_blocked_turf(exclude_mobs = TRUE))
 		destination = vazz_find_evac_turf()
 		if(!destination)
 			return
@@ -1751,61 +1756,83 @@ Difficulty: Insane
 	var/list/g_cost = list()
 	var/list/came_from = list()
 	var/list/closed = list()
+	var/list/impassable = list()
 	var/list/buckets = list()
+	// A tile reached with a different dig count is a different search state.
+	var/list/state_turfs = list()
+	var/list/state_digs = list()
+	var/start_key = "[start.x]:[start.y]:[start.z]:0"
 	var/current_f = abs(start.x - goal.x) + abs(start.y - goal.y)
-	g_cost[start] = 0
+	g_cost[start_key] = 0
+	state_turfs[start_key] = start
+	state_digs[start_key] = 0
 	buckets.len = current_f + 1
-	buckets[current_f + 1] = list(start)
+	buckets[current_f + 1] = list(start_key)
 
 	var/expanded = 0
 	var/found = FALSE
 	var/turf/end_node
+	var/end_key
+	var/dig_limit_hit = FALSE
 	// The search for a way out of a forbidden area runs in separate portions in vazz_return_to_territory().
 	var/exhausted = FALSE // the queue ran dry: everything reachable has been searched
 
 	while(expanded < node_limit && !found)
-		var/turf/node
+		var/current_key
 		while(current_f < length(buckets))
 			var/list/bucket = buckets[current_f + 1]
 			if(length(bucket))
-				node = bucket[length(bucket)]
+				current_key = bucket[length(bucket)]
 				bucket.Cut(length(bucket))
 				break
 			current_f++
-		if(!node)
+		if(!current_key)
 			exhausted = TRUE
 			break
-		if(closed[node])
+		if(closed[current_key])
 			continue
 
-		closed[node] = TRUE
+		closed[current_key] = TRUE
+		var/turf/node = state_turfs[current_key]
+		var/current_digs = state_digs[current_key]
 		expanded++
 
 		// For a rescue it is enough to reach a cell adjacent by a side.
 		if(node == goal || (adjacent_goal && abs(node.x - goal.x) + abs(node.y - goal.y) <= 1))
 			found = TRUE
 			end_node = node
+			end_key = current_key
 			break
 
 		for(var/step_dir in list(NORTH, SOUTH, EAST, WEST))
 			var/turf/next = get_step(node, step_dir)
-			if(!next || closed[next])
+			if(!next || impassable[next])
 				continue
 
 			var/step_cost = vazz_nav_cost(next, limit_territory, allow_dig, escape_origin_area)
 			if(!step_cost)
 				if(next != goal || next.density || ischasm(next))
-					closed[next] = TRUE // an impassable cell is checked only once
+					impassable[next] = TRUE
 					continue
 				step_cost = 1
 
-			var/new_g = g_cost[node] + step_cost
-			var/old_g = g_cost[next]
+			var/new_digs = current_digs + (next.density && !ischasm(next) ? 1 : 0)
+			if(new_digs > max_digs)
+				dig_limit_hit = TRUE
+				continue
+			var/next_key = "[next.x]:[next.y]:[next.z]:[new_digs]"
+			if(closed[next_key])
+				continue
+
+			var/new_g = g_cost[current_key] + step_cost
+			var/old_g = g_cost[next_key]
 			if(!isnull(old_g) && old_g <= new_g)
 				continue
 
-			g_cost[next] = new_g
-			came_from[next] = node
+			g_cost[next_key] = new_g
+			came_from[next_key] = current_key
+			state_turfs[next_key] = next
+			state_digs[next_key] = new_digs
 
 			var/f = max(new_g + abs(next.x - goal.x) + abs(next.y - goal.y), current_f)
 			if(length(buckets) < f + 1)
@@ -1815,27 +1842,20 @@ Difficulty: Insane
 			if(!target_bucket)
 				target_bucket = list()
 				buckets[f + 1] = target_bucket
-			target_bucket += next
+			target_bucket += next_key
 
 	nav_plan_nodes_used += expanded
 	if(!found || !end_node)
 		// Only a full search proves unreachability; running out of the node limit does not.
-		nav_plan_status = exhausted ? VAZZ_PLAN_NO_ROUTE : VAZZ_PLAN_LIMIT
+		nav_plan_status = exhausted ? (dig_limit_hit ? VAZZ_PLAN_DIG_LIMIT : VAZZ_PLAN_NO_ROUTE) : VAZZ_PLAN_LIMIT
 		return null
 
 	var/list/path = list()
-	var/turf/back = end_node
-	var/digs = 0
+	var/back_key = end_key
+	while(back_key)
+		path.Insert(1, state_turfs[back_key])
+		back_key = came_from[back_key]
 
-	while(back)
-		path.Insert(1, back)
-		if(back.density && !ischasm(back))
-			digs++
-		back = came_from[back]
-
-	if(digs > max_digs)
-		nav_plan_status = VAZZ_PLAN_DIG_LIMIT
-		return null
 	nav_plan_status = VAZZ_PLAN_FOUND
 	return path
 
@@ -2705,7 +2725,7 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_is_rescue_body_type(mob/living/L)
 	if(ishuman(L))
 		return !vazz_is_ashwalker(L)
-	return (isrobot(L))
+	return isrobot(L)
 
 /**
  * Checks whether a body can be rescued.
@@ -3458,7 +3478,6 @@ Difficulty: Insane
 	vazz_lock_state(total_time, recovery)
 	// The second phase starts after the arena (see vazz_choose_attack).
 	var/first_arena = !phase_two
-	phase_two = TRUE
 	vazz_pose("vazz_arena_bloody", total_time - recovery)
 	arena_ready_at = world.time + (enraged ? VAZZ_ARENA_COOLDOWN_ENRAGED : VAZZ_ARENA_COOLDOWN)
 
@@ -3511,6 +3530,7 @@ Difficulty: Insane
 	vazz_clear_arena()
 	vazz_shield_off()
 	vazz_pose_clear()
+	phase_two = TRUE
 	vazz_lock_state(recovery, recovery)
 	if(first_arena)
 		visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] опускает руку. Щит гаснет. Он больше не собирается отступать."))
