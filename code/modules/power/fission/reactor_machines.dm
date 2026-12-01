@@ -293,6 +293,11 @@
 
 	return ..()
 
+/obj/machinery/nuclear_rod_fabricator/Destroy()
+	// The container's callbacks point back at us.
+	materials = null
+	return ..()
+
 /obj/machinery/nuclear_rod_fabricator/crowbar_act(mob/living/user, obj/item/I)
 	if(!panel_open)
 		return
