@@ -613,7 +613,7 @@
 	icon_prefix = "her_biting_embrace"
 	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
-	throwforce = 60
+	throwforce = 50
 	armour_penetration = 50
 
 /obj/item/twohanded/spear/bonespear/her_biting_embrace/get_ru_names()
