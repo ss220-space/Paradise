@@ -2647,7 +2647,7 @@ Difficulty: Insane
 			crusher_rock_attempts[rock_key] = attempts
 	else
 		crusher_rock_attempts -= rock_key
-		if(nav_escape_origin_area && !target && nav_escape_dig_count < VAZZ_ESCAPE_MAX_DIGS)
+		if(nav_escape_origin_area && nav_escape_dig_count < VAZZ_ESCAPE_MAX_DIGS)
 			nav_escape_dig_count++
 			nav_escape_no_route_count = 0
 	if(length(crusher_rock_attempts) > 40)
