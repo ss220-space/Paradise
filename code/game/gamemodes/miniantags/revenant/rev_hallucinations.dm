@@ -72,7 +72,8 @@
 	if(target != original)
 		return FALSE
 	. = ..()
-	SEND_SOUND(target, SFX_REV_HALLUCINATIONS)
+	var/sound/jumpscare = sound(SFX_REV_HALLUCINATIONS)
+	SEND_SOUND(target, jumpscare)
 	if(prob(15))
 		mobtarget.apply_status_effect(/datum/status_effect/cursed_flame, 5 SECONDS, firer)
 	qdel(src)

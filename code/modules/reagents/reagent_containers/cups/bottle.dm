@@ -30,9 +30,9 @@
 		icon_state = "bottle"
 	update_appearance()
 
-/obj/item/reagent_containers/glass/bottle/defile()
+/obj/item/reagent_containers/cup/bottle/defile()
 	. = ..()
-	name = /obj/item/reagent_containers/glass/bottle::name
+	name = /obj/item/reagent_containers/cup/bottle::name
 	ru_names = alist(
 		NOMINATIVE = "бутылка",
 		GENITIVE = "бутылки",
@@ -41,7 +41,7 @@
 		INSTRUMENTAL = "бутылкой",
 		PREPOSITIONAL = "бутылке",
 	)
-	desc = /obj/item/reagent_containers/glass/bottle::desc
+	desc = /obj/item/reagent_containers/cup/bottle::desc
 	update_appearance(UPDATE_NAME|UPDATE_DESC)
 
 /obj/item/reagent_containers/cup/bottle/decompile_act(obj/item/matter_decompiler/C, mob/user)

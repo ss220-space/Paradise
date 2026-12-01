@@ -18,7 +18,7 @@
 
 /obj/effect/cursed_floor/Destroy(force)
 	var/turf/turf_loc = loc
-	turf_loc.slowdown = 0
+	turf_loc.slowdown = initial(turf_loc.slowdown)
 	STOP_PROCESSING(SSprocessing, src)
 	return ..()
 

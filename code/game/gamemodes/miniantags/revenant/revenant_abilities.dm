@@ -452,6 +452,8 @@
 
 	var/mob/living/carbon/victim = pick(potential_victims)
 	possessed_object.throw_at(victim, aoe_radius, 2, user)
+	if(get_dist(possessed_object.loc, victim.loc) > 1)
+		return
 	possessed_object.possessed_item.attack(victim, possessed_object)
 
 /**
@@ -556,7 +558,7 @@
 	mirage = new /obj/structure/revenant_mirage(owner.loc, spell_level, owner)
 
 /datum/action/cooldown/spell/aoe/revenant/mirage/Trigger(mob/clicker, trigger_flags, atom/target)
-	if(trigger_flags & TRIGGER_SECONDARY_ACTION)
+	if(trigger_flags & TRIGGER_SECONDARY_ACTION && mirage)
 		if(spell_level < 3 && !(mirage in range(9, owner)))
 			owner.balloon_alert(owner, "слишком далеко!")
 			return CLICK_ACTION_BLOCKING
@@ -842,7 +844,8 @@
 	if(target != original)
 		return FALSE
 	. = ..()
-	SEND_SOUND(target, SFX_REV_HALLUCINATIONS)
+	var/sound/jumpscare = sound(SFX_REV_HALLUCINATIONS)
+	SEND_SOUND(target, jumpscare)
 	var/mob/living/carbon/human/mobtarget = target
 	mobtarget.apply_status_effect(/datum/status_effect/cursed_flame, jitter, firer)
 	qdel(src)
