@@ -545,6 +545,12 @@
 		if(victim.stat == DEAD)
 			return
 
+		if(victim.check_shields(src, 25))
+			return
+
+		if(check_martial_counter(victim, user))
+			return
+
 		if(prob(25))
 			var/obj/item/embedded/magmite_shard/magmite = new /obj/item/embedded/magmite_shard(victim.loc)
 			victim.embed_item_inside(magmite)
@@ -563,7 +569,7 @@
 	sharp = TRUE
 	hitsound = 'sound/weapons/pierce.ogg'
 
-/obj/item/embedded/shrapnel/get_ru_names()
+/obj/item/embedded/magmite_shard/get_ru_names()
 	return alist(
 		NOMINATIVE = "магмитовый осколок",
 		GENITIVE = "магмитового осколка",

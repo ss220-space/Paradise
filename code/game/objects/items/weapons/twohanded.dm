@@ -208,6 +208,7 @@
 	damtype = "fire"
 	resistance_flags = FIRE_PROOF | LAVA_PROOF
 	var/obj/projectile/magmite_blast/magmiteblast = /obj/projectile/magmite_blast
+	var/cooldown_time = 4 SECONDS
 
 /obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/get_ru_names()
 	return alist(
@@ -219,7 +220,7 @@
 		PREPOSITIONAL = "магмитовом топоре",
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/ComponentInitialize()
+/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/ComponentInitialize()
 	return
 
 /obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
@@ -228,8 +229,9 @@
 		return ITEM_INTERACT_BLOCKING
 	if(interacting_with == user)
 		return ITEM_INTERACT_BLOCKING
+	if(HAS_TRAIT(user, TRAIT_CANT_BLAST))
+		return ITEM_INTERACT_BLOCKING
 	fire_magma_blast(interacting_with, user, modifiers)
-	user.changeNext_move(4 SECONDS)
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
@@ -246,8 +248,16 @@
 	magmite_blast.preparePixelProjectile(target, user, modifiers)
 	magmite_blast.firer = user
 	magmite_blast.firer_source_atom = src
+	ADD_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))
+	addtimer(CALLBACK(src, PROC_REF(reset_blast), user), cooldown_time)
 	playsound(user, 'sound/magic/fireball.ogg', 160, TRUE)
 	magmite_blast.fire()
+
+/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/proc/reset_blast(mob/living/user)
+	if(QDELETED(user))
+		return
+	REMOVE_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))
+	user.balloon_alert(user, "выброс магмита готов")
 
 /obj/item/twohanded/fireaxe/energized
 	desc = "Someone with a love for fire axes decided to turn this one into a high-powered energy weapon. Seems excessive."
