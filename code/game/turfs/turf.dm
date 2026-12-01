@@ -431,7 +431,7 @@
 				vis_contents += lighting_object
 			// Should have a lighting object if we never had one
 			else
-				new /atom/movable/lighting_object(null, src)
+				new /atom/movable/lighting_object(null, src, after_flags & CHANGETURF_DEFER_STARLIGHT)
 		else if(old_lighting_object)
 			qdel(old_lighting_object, force = TRUE)
 
@@ -441,28 +441,29 @@
 		if(lighting_object && !lighting_object.needs_update)
 			lighting_object.update()
 
-	// If we're space, then we're either lit, or not, and impacting our neighbors, or not
-	if(isspaceturf(src))
-		var/turf/space/lit_turf = src
-		// This also counts as a removal, so we need to do a full rebuild
-		if(!ispath(old_type, /turf/space))
-			lit_turf.update_starlight()
-			for(var/turf/space/space_tile in RANGE_TURFS(1, src) - src)
-				space_tile.update_starlight()
-		else if(old_light_range)
-			lit_turf.enable_starlight()
+	if(!(after_flags & CHANGETURF_DEFER_STARLIGHT))
+		// If we're space, then we're either lit, or not, and impacting our neighbors, or not
+		if(isspaceturf(src))
+			var/turf/space/lit_turf = src
+			// This also counts as a removal, so we need to do a full rebuild
+			if(!ispath(old_type, /turf/space))
+				lit_turf.update_starlight()
+				for(var/turf/space/space_tile in RANGE_TURFS(1, src) - src)
+					space_tile.update_starlight()
+			else if(old_light_range)
+				lit_turf.enable_starlight()
 
-	// If we're a cordon we count against a light, but also don't produce any ourselves
-	else if(iscordon(src))
-		// This counts as removing a source of starlight, so we need to update the space tile to inform it
-		if(!ispath(old_type, /turf/space))
+		// If we're a cordon we count against a light, but also don't produce any ourselves
+		else if(iscordon(src))
+			// This counts as removing a source of starlight, so we need to update the space tile to inform it
+			if(!ispath(old_type, /turf/space))
+				for(var/turf/space/space_tile in RANGE_TURFS(1, src))
+					space_tile.update_starlight()
+
+		// If we're not either, but were formerly a space turf, then we want light
+		else if(ispath(old_type, /turf/space))
 			for(var/turf/space/space_tile in RANGE_TURFS(1, src))
-				space_tile.update_starlight()
-
-	// If we're not either, but were formerly a space turf, then we want light
-	else if(ispath(old_type, /turf/space))
-		for(var/turf/space/space_tile in RANGE_TURFS(1, src))
-			space_tile.enable_starlight()
+				space_tile.enable_starlight()
 
 	if(old_opacity != opacity && SSticker)
 		GLOB.cameranet.bareMajorChunkChange(src)
