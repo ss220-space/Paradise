@@ -94,7 +94,8 @@
 
 		var/mob/living/simple_animal/revenant/revenant = player.current
 		var/datum/action/cooldown/spell/aoe/revenant/soul_lamp/lamp_spell = locate() in revenant.mob_spell_list
-		total_lamps += length(lamp_spell.spawned_lamps)
+		if(lamp_spell)
+			total_lamps += length(lamp_spell.spawned_lamps)
 
 	if(total_lamps < lamps_amount)
 		return FALSE

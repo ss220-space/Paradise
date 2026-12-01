@@ -157,7 +157,7 @@
 	. = ..()
 	aoe_radius = spell.aoe_radius
 	if(spell.spell_level < 3)
-		upgraded_radius = get_upgraded_value(aoe_radius, spell.aoe_radius, spell.max_radius)
+		upgraded_radius = get_upgraded_value(aoe_radius, spell.radius_increase_per_level, spell.max_radius)
 		return
 	upgraded_radius = 0
 
