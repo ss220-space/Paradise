@@ -967,6 +967,8 @@
 /datum/milla_safe/initialize_turf/on_run(turf/T)
 	if(!isnull(T))
 		set_tile_atmos(T, atmos_mode = T.atmos_mode, environment_id = SSmapping.environments[T.atmos_environment], innate_heat_capacity = T.heat_capacity, temperature = T.temperature)
+		// This writes straight to MILLA, so anything fetched from it before now may be out of date.
+		SSair.watched_tiles = null
 
 /turf/simulated/proc/update_hotspot(update_interval)
 	// This is a horrible (but fast) way to do this. Don't copy it.

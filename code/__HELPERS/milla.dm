@@ -56,3 +56,12 @@
 	return RUSTLIB_CALL(milla_set_zlevel_frozen, z, bool_frozen)
 
 #define milla_reset(...) RUSTLIB_CALL(milla_reset)
+
+/proc/milla_watch_tile(turf/T)
+	return RUSTLIB_CALL(milla_watch_tile, T)
+
+/proc/milla_unwatch_tile(slot)
+	return RUSTLIB_CALL(milla_unwatch_tile, slot)
+
+/proc/get_watched_atmos_tiles()
+	return RUSTLIB_CALL(milla_get_watched_tiles)

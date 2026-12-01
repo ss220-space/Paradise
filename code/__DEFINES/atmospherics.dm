@@ -269,6 +269,22 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 
 /// The number of values per interesting tile.
 #define MILLA_INTERESTING_TILE_SIZE MILLA_INDEX_NUCLEAR_PARTICLES
+
+// Indexes for watched tiles, from get_watched_atmos_tiles()
+// Must match the order in rust/src/milla/api.rs
+/// The tile's pressure in kPa, worked out like return_pressure(). Negative when MILLA doesn't have the tile.
+#define MILLA_WATCHED_PRESSURE 1
+/// Bitmask of the gases on the tile, see MILLA_WATCHED_GAS_BIT()
+#define MILLA_WATCHED_GASES 2
+
+/// The number of values per watched tile.
+#define MILLA_WATCHED_TILE_SIZE MILLA_WATCHED_GASES
+
+/// The bit of MILLA_WATCHED_GASES for a MILLA index like MILLA_INDEX_OXYGEN.
+/// MILLA sets it when the tile has more than 0.0004 moles of that gas, see WATCHED_GAS_PRESENT_MOLES in rust/src/milla/constants.rs
+#define MILLA_WATCHED_GAS_BIT(milla_index) (1 << ((milla_index) - MILLA_INDEX_OXYGEN))
+/// Every bit of MILLA_WATCHED_GASES
+#define MILLA_WATCHED_ALL_GASES ((1 << GAS_TYPE_COUNT) - 1)
 /// Interesting because it needs a display update.
 #define MILLA_INTERESTING_REASON_DISPLAY (1<<0)
 /// Interesting because it's hot enough to start a fire. Excludes normal-temperature Lavaland tiles without an active fire.

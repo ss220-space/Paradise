@@ -15,6 +15,11 @@ pub(crate) static INTERESTING_TILES: Mutex<Vec<InterestingTile>> = Mutex::new(Ve
 /// Read from and cleared via BYOND call.
 pub(crate) static TRACKED_PRESSURE_TILES: Mutex<Vec<(i16, i16, usize)>> = Mutex::new(Vec::new());
 
+/// The tiles BYOND wants a quick summary of whenever it asks, by slot, as (x, y, z) from 0.
+/// Freed slots are None, and get reused by the next tile watched.
+/// Only touched from BYOND's thread, never by the tick.
+pub(crate) static WATCHED_TILES: Mutex<Vec<Option<(i32, i32, i32)>>> = Mutex::new(Vec::new());
+
 /// How long the last tick took, in milliseconds.
 pub(crate) static TICK_TIME: AtomicUsize = AtomicUsize::new(0);
 

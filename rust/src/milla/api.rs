@@ -7,8 +7,8 @@ use crate::milla::statics::*;
 use crate::milla::tick;
 use meowtonin::ToByond;
 use meowtonin::{
-    byond, byond_fn, call_global, misc::block, strid::lookup_string_id, ByondError, ByondResult,
-    ByondValue, ByondValueType, ByondXYZ, FromByond,
+    byond, byond_fn, call_global, misc::block, strid::lookup_string_id, sys::u4c, ByondError,
+    ByondResult, ByondValue, ByondValueType, ByondXYZ, FromByond,
 };
 use std::env;
 use std::error::Error;
@@ -1068,10 +1068,144 @@ fn internal_get_tracked_pressure_tiles() -> ByondResult<Vec<f32>> {
     Ok(tracked_pressures)
 }
 
+/// BYOND API for watching a tile. Returns the slot its summary will be in, from 1.
+#[byond_fn]
+fn milla_watch_tile(turf: ByondValue) -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let (x, y, z): (i16, i16, i16) = turf
+        .xyz()
+        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "bad coordinates",
+        )))?
+        .into();
+    let slot = internal_watch_tile(x as i32 - 1, y as i32 - 1, z as i32 - 1);
+    (slot as f32 + 1.0).to_byond()
+}
+
+/// Rust version of watching a tile. Returns the slot, from 0.
+pub(crate) fn internal_watch_tile(x: i32, y: i32, z: i32) -> usize {
+    let mut watched_tiles = WATCHED_TILES.lock().unwrap();
+    if let Some(free) = watched_tiles.iter().position(|w| w.is_none()) {
+        watched_tiles[free] = Some((x, y, z));
+        return free;
+    }
+    watched_tiles.push(Some((x, y, z)));
+    watched_tiles.len() - 1
+}
+
+/// BYOND API for no longer watching a tile. Takes the slot milla_watch_tile() gave.
+#[byond_fn]
+fn milla_unwatch_tile(byond_slot: ByondValue) -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let slot = f32::from_byond(byond_slot)?;
+    if slot >= 1.0 {
+        internal_unwatch_tile(slot as usize - 1);
+    }
+    Ok(ByondValue::NULL)
+}
+
+/// Rust version of no longer watching a tile. Takes the slot, from 0.
+pub(crate) fn internal_unwatch_tile(slot: usize) {
+    let mut watched_tiles = WATCHED_TILES.lock().unwrap();
+    if slot < watched_tiles.len() {
+        watched_tiles[slot] = None;
+    }
+}
+
+/// BYOND API for getting the summary of every watched tile.
+/// Each slot gets WATCHED_TILE_SIZE values: the pressure, then a bitmask of which gases are there.
+#[byond_fn]
+fn milla_get_watched_tiles() -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let watched: Vec<ByondValue> = internal_get_watched_tiles()?
+        .iter()
+        .map(|v: &f32| (*v).to_byond())
+        .collect::<Result<_, _>>()?;
+    watched.as_slice().to_byond()
+}
+
+/// Rust version of getting the summary of every watched tile.
+pub(crate) fn internal_get_watched_tiles() -> ByondResult<Vec<f32>> {
+    let buffers = BUFFERS
+        .get()
+        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "BUFFERS not initialized.",
+        )))?;
+    let maybe_active = buffers.get_active().read();
+    if maybe_active.is_err() {
+        return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "MILLA buffers have been poisoned.",
+        )));
+    }
+    let active = maybe_active.unwrap();
+    let watched_tiles = WATCHED_TILES.lock().unwrap();
+
+    let mut summaries: Vec<f32> = Vec::with_capacity(watched_tiles.len() * WATCHED_TILE_SIZE);
+    for watched in watched_tiles.iter() {
+        let (pressure, gases_present) = watched
+            .and_then(|(x, y, z)| {
+                let z_lock = active.0.get(usize::try_from(z).ok()?)?;
+                let index = ZLevel::maybe_get_index(x, y)?;
+                let z_level = z_lock.read().ok()?;
+                Some(summarize_watched_tile(z_level.get_tile(index)))
+            })
+            .unwrap_or(WATCHED_TILE_UNKNOWN);
+        summaries.push(pressure);
+        summaries.push(gases_present as f32);
+    }
+
+    Ok(summaries)
+}
+
+/// The pressure and gas bitmask of one watched tile. Bit N is gas N, in the order of GAS_O2 and on.
+pub(crate) fn summarize_watched_tile(tile: &Tile) -> (f32, u32) {
+    // This is the pressure BYOND works out from milla_get_tile(), not Tile::pressure(), which
+    // treats space and very cold tiles differently. BYOND drops each gas at or under
+    // MOLAR_ACCURACY when it copies a tile's air, so those don't count here either.
+    let mut moles = 0.0;
+    let mut gases_present: u32 = 0;
+    for gas in 0..GAS_COUNT {
+        let amount = tile.gases.values[gas];
+        if amount > MOLAR_ACCURACY {
+            moles += amount;
+        }
+        if amount > WATCHED_GAS_PRESENT_MOLES {
+            gases_present |= 1 << gas;
+        }
+    }
+    (
+        moles * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME,
+        gases_present,
+    )
+}
+
+/// Calls a global proc by a string id looked up on BYOND's thread, or by name when there is no id.
+fn call_global_by_id(id: Option<u4c>, name: &str, args: &[ByondValue]) -> ByondResult<()> {
+    let Some(id) = id else {
+        let _: () = call_global(name, args)?;
+        return Ok(());
+    };
+    let mut result = MaybeUninit::uninit();
+    map_byond_error!(byond().Byond_CallGlobalProcByStrId(
+        id,
+        args.as_ptr().cast(),
+        args.len() as _,
+        result.as_mut_ptr(),
+    ))?;
+    // Dropping it releases BYOND's reference, as call_global() does.
+    drop(ByondValue(unsafe { result.assume_init() }));
+    Ok(())
+}
+
 /// BYOND API for starting an atmos tick.
 #[byond_fn]
 fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
-    thread::spawn(|| -> Result<(), ByondError> {
+    // Looked up here, on BYOND's own thread. Looked up from the tick thread, it's one more wait for
+    // BYOND's thread on top of the call itself. None means the proc name isn't known; the by-name
+    // call then fails the same way, as it did before ids were used.
+    let tick_finished = lookup_string_id("milla_tick_finished");
+    let tick_error = lookup_string_id("milla_tick_error");
+    thread::spawn(move || -> Result<(), ByondError> {
         let now = Instant::now();
         let buffers = BUFFERS.get_or_init(Buffers::new);
         let result = tick::tick(buffers);
@@ -1080,10 +1214,14 @@ fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
             std::sync::atomic::Ordering::Relaxed,
         );
         if result.is_ok() {
-            let _: () = call_global("milla_tick_finished", ByondValue::new_list())?;
+            call_global_by_id(tick_finished, "milla_tick_finished", &[])?;
         } else {
             let err = format!("MILLA tick error:\n----\n{:#?}\n----", result);
-            let _: () = call_global("milla_tick_error", &[ByondValue::new_string(err)])?;
+            call_global_by_id(
+                tick_error,
+                "milla_tick_error",
+                &[ByondValue::new_string(err)],
+            )?;
         }
 
         Ok(())
@@ -1281,5 +1419,181 @@ mod tests {
             assert_eq!(tile.hotspot_temperature, 1.0);
             assert_eq!(tile.hotspot_volume, 0.0);
         }
+    }
+
+    // Every gas gets its own bit in a watched tile's summary, in the order BYOND's MILLA_INDEX_*
+    // puts them, so BYOND can find a gas's bit as 1 << (MILLA_INDEX_<gas> - MILLA_INDEX_OXYGEN).
+    #[test]
+    fn watched_tile_gas_bits() {
+        type Setter = fn(&mut GasSet, f32);
+        // (name, setter, BYOND's MILLA_INDEX_<gas>)
+        let gases: [(&str, Setter, u32); GAS_COUNT] = [
+            ("oxygen", GasSet::set_o2, 2),
+            ("carbon dioxide", GasSet::set_co2, 3),
+            ("nitrogen", GasSet::set_n2, 4),
+            ("plasma", GasSet::set_plasma, 5),
+            ("nitrous oxide", GasSet::set_n2o, 6),
+            ("agent b", GasSet::set_agent_b, 7),
+            ("hydrogen", GasSet::set_hydrogen, 8),
+            ("water vapor", GasSet::set_water_vapor, 9),
+            ("tritium", GasSet::set_tritium, 10),
+            ("bz", GasSet::set_bz, 11),
+            ("pluoxium", GasSet::set_pluoxium, 12),
+            ("miasma", GasSet::set_miasma, 13),
+            ("freon", GasSet::set_freon, 14),
+            ("nitrium", GasSet::set_nitrium, 15),
+            ("healium", GasSet::set_healium, 16),
+            ("proto nitrate", GasSet::set_proto_nitrate, 17),
+            ("zauker", GasSet::set_zauker, 18),
+            ("halon", GasSet::set_halon, 19),
+            ("helium", GasSet::set_helium, 20),
+            ("antinoblium", GasSet::set_antinoblium, 21),
+            ("hypernoblium", GasSet::set_hypernoblium, 22),
+        ];
+        assert_eq!(GAS_COUNT, 21);
+        // BYOND does bit math on 24-bit integers.
+        assert!(GAS_COUNT <= 24);
+
+        let mut all_bits: u32 = 0;
+        for (name, set, byond_index) in gases {
+            let expected = 1u32 << (byond_index - 2);
+
+            let mut tile = Tile::new();
+            set(&mut tile.gases, 1.0);
+            let (_, bits) = summarize_watched_tile(&tile);
+            assert_eq!(bits, expected, "{} has the wrong bit", name);
+
+            // Just under the line is not there, just over it is.
+            set(&mut tile.gases, WATCHED_GAS_PRESENT_MOLES);
+            assert_eq!(summarize_watched_tile(&tile).1, 0, "{} at the line", name);
+            set(&mut tile.gases, WATCHED_GAS_PRESENT_MOLES * 1.01);
+            assert_eq!(summarize_watched_tile(&tile).1, expected, "{} over", name);
+
+            all_bits |= expected;
+        }
+        assert_eq!(all_bits, (1 << GAS_COUNT) - 1);
+        assert_eq!(WATCHED_TILE_UNKNOWN.1, all_bits);
+        assert!(WATCHED_TILE_UNKNOWN.0 < 0.0);
+
+        // Every gas just at the line still adds up to less than BYOND's MINIMUM_MOLE_COUNT, so a
+        // scrubber that sees none of its gases' bits would not have scrubbed.
+        let mut tile = Tile::new();
+        for (_, set, _) in gases {
+            set(&mut tile.gases, WATCHED_GAS_PRESENT_MOLES);
+        }
+        assert_eq!(summarize_watched_tile(&tile).1, 0);
+        assert!(tile.gases.moles() < 0.01 * 0.9);
+    }
+
+    // The pressure is the one BYOND works out from milla_get_tile().
+    #[test]
+    fn watched_tile_pressure() {
+        let mut tile = Tile::new();
+        tile.gases.set_o2(20.0);
+        tile.gases.set_n2(80.0);
+        tile.gases.set_water_vapor(1.0);
+        tile.thermal_energy = tile.heat_capacity() * T20C;
+        let (pressure, bits) = summarize_watched_tile(&tile);
+        let expected = 101.0 * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME;
+        assert!(
+            (pressure - expected).abs() < 0.001,
+            "{} vs {}",
+            pressure,
+            expected
+        );
+        assert_eq!(bits, (1 << GAS_O2) | (1 << GAS_N2) | (1 << GAS_WATER_VAPOR));
+        assert_eq!(summarize_watched_tile(&Tile::new()), (0.0, 0));
+    }
+
+    // Gases BYOND would drop when it copies the tile (at or under MOLAR_ACCURACY) add no pressure.
+    #[test]
+    fn watched_tile_pressure_skips_traces() {
+        let mut tile = Tile::new();
+        tile.gases.set_n2(100.0);
+        tile.gases.set_o2(MOLAR_ACCURACY);
+        tile.gases.set_plasma(MOLAR_ACCURACY * 0.5);
+        tile.thermal_energy = tile.heat_capacity() * 8000.0;
+        let (pressure, _) = summarize_watched_tile(&tile);
+        let expected = 100.0 * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME;
+        assert!(
+            (pressure - expected).abs() < 0.001,
+            "{} vs {}",
+            pressure,
+            expected
+        );
+    }
+
+    // Each slot gives its tile's pressure and gas bits; a tile MILLA doesn't have (no such
+    // z-level, coordinates off the map) and a freed slot give WATCHED_TILE_UNKNOWN.
+    #[test]
+    fn watched_tiles_report_unknown_tiles() {
+        // Not z 0: set_get_loop panics there for lack of BYOND and may poison that level's lock.
+        let z = 5;
+        let buffers = BUFFERS.get_or_init(Buffers::new);
+        buffers.init_to(z);
+        let index = ZLevel::maybe_get_index(4, 7).unwrap();
+        {
+            let active = buffers.get_active().read().unwrap();
+            let mut level = active.0[z as usize].write().unwrap();
+            let tile = level.get_tile_mut(index);
+            tile.gases.set_n2(50.0);
+            tile.thermal_energy = tile.heat_capacity() * T20C;
+        }
+        let known = internal_watch_tile(4, 7, z);
+        let no_level = internal_watch_tile(4, 7, MAX_Z_LEVELS + 1);
+        let off_map = internal_watch_tile(-1, 7, z);
+        let freed = internal_watch_tile(5, 7, z);
+        internal_unwatch_tile(freed);
+        let summaries = internal_get_watched_tiles().unwrap();
+        let slot = |s: usize| {
+            (
+                summaries[s * WATCHED_TILE_SIZE],
+                summaries[s * WATCHED_TILE_SIZE + 1],
+            )
+        };
+        let expected = 50.0 * R_IDEAL_GAS_EQUATION * T20C / TILE_VOLUME;
+        assert!(
+            (slot(known).0 - expected).abs() < 0.01,
+            "{:?} vs {}",
+            slot(known),
+            expected
+        );
+        assert_eq!(slot(known).1, (1 << GAS_N2) as f32);
+        let unknown = (WATCHED_TILE_UNKNOWN.0, WATCHED_TILE_UNKNOWN.1 as f32);
+        assert_eq!(slot(no_level), unknown);
+        assert_eq!(slot(off_map), unknown);
+        // Another test may have taken the freed slot again in the meantime.
+        if WATCHED_TILES
+            .lock()
+            .unwrap()
+            .get(freed)
+            .copied()
+            .flatten()
+            .is_none()
+        {
+            assert_eq!(slot(freed), unknown);
+        }
+        internal_unwatch_tile(known);
+        internal_unwatch_tile(no_level);
+        internal_unwatch_tile(off_map);
+    }
+
+    // Freed slots get reused, and unwatching a slot that isn't there does nothing.
+    #[test]
+    fn watched_tile_slots() {
+        let a = internal_watch_tile(1, 1, 0);
+        let b = internal_watch_tile(2, 2, 0);
+        assert_ne!(a, b);
+        internal_unwatch_tile(a);
+        let c = internal_watch_tile(3, 3, 0);
+        assert_eq!(a, c);
+        internal_unwatch_tile(usize::MAX);
+        {
+            let watched_tiles = WATCHED_TILES.lock().unwrap();
+            assert_eq!(watched_tiles[b], Some((2, 2, 0)));
+            assert_eq!(watched_tiles[c], Some((3, 3, 0)));
+        }
+        internal_unwatch_tile(b);
+        internal_unwatch_tile(c);
     }
 }

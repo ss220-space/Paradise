@@ -255,6 +255,19 @@ pub(crate) const BYOND_WIND_MULTIPLIER: f32 = 0.5;
 /// Prevents weirdness from absolute-zero gas having no pressure at all.
 pub(crate) const MINIMUM_TEMPERATURE_FOR_PRESSURE: f32 = 1.0;
 
+/// How many values a watched tile's summary takes up: the pressure, then a bitmask of the gases.
+pub(crate) const WATCHED_TILE_SIZE: usize = 2;
+
+/// How many moles of a gas a watched tile needs for its bit to be set.
+/// A scrubber scrubs when its gases add up to more than 0.01 moles (MINIMUM_MOLE_COUNT in BYOND).
+/// With every gas at or under this, all GAS_COUNT gases together stay under that, so a scrubber
+/// that sees none of its gases' bits would not have scrubbed anyway.
+pub(crate) const WATCHED_GAS_PRESENT_MOLES: f32 = 0.0004;
+
+/// What a watched tile reports when MILLA doesn't have it: a negative pressure, which BYOND reads
+/// as "unknown, read the air the normal way", and every gas bit set.
+pub(crate) const WATCHED_TILE_UNKNOWN: (f32, u32) = (-1.0, (1 << GAS_COUNT) - 1);
+
 pub(crate) const MINIMUM_MOLE_COUNT: f32 = 0.01;
 pub(crate) const MOLES_GAS_VISIBLE: f32 = 0.25;
 

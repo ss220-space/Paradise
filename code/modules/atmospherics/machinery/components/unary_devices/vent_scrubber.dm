@@ -226,6 +226,12 @@
 	if(!on)
 		return FALSE
 
+	if(scrubbing && !widenet && issimulatedturf(loc))
+		// MILLA already told us which gases are on this tile, so a scrubber with nothing to scrub doesn't have to read its air.
+		var/gases = watched_tile_value(loc, MILLA_WATCHED_GASES)
+		if(!isnull(gases) && !(gases & filter_gas_bits()))
+			return
+
 	scrub(loc)
 	if(widenet)
 		for(var/turf/simulated/tile as anything in adjacent_turfs)
@@ -254,6 +260,20 @@
 		return FALSE
 
 	return values_dot(filter_types, environment.moles) > MINIMUM_MOLE_COUNT
+
+/// The MILLA_WATCHED_GASES bits of the gases we scrub.
+/// With none of them set, those gases add up to no more than 21 * 0.0004 moles, under MINIMUM_MOLE_COUNT, so should_scrub() would say no.
+/obj/machinery/atmospherics/unary/vent_scrubber/proc/filter_gas_bits()
+	. = 0
+	var/list/milla_indexes = GAS_META[META_GAS_MILLA_INDEX]
+	for(var/gas_path in filter_types)
+		if(!filter_types[gas_path])
+			continue
+		var/milla_index = milla_indexes[gas_path]
+		if(!milla_index)
+			// Not a gas MILLA knows, so let the normal check decide.
+			return MILLA_WATCHED_ALL_GASES
+		. |= MILLA_WATCHED_GAS_BIT(milla_index)
 
 #define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
 /datum/milla_safe/vent_scrubber_process
