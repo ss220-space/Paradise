@@ -252,6 +252,7 @@
 /datum/status_effect/burnt_wings/on_creation(mob/living/new_owner, ...)
 	var/mob/living/carbon/human/H = new_owner
 	if(istype(H))
+		H.wings_open = FALSE
 		H.change_head_accessory("Burnt Off Antennae")
 		H.change_body_accessory("Burnt Off Wings", H)
 	return ..()

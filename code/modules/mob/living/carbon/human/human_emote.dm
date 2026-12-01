@@ -776,7 +776,7 @@
 	if(!.)
 		return FALSE
 	var/mob/living/carbon/human/H = user
-	if(H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	if(H.has_burnt_wings())
 		to_chat(user, span_warning("У вас сгорели крылья!"))
 		return FALSE
 	return TRUE

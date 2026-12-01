@@ -1,3 +1,6 @@
+/mob/living/carbon/human
+	var/wings_open = FALSE
+
 /mob/living/carbon/human/Initialize(mapload, datum/species/new_species = /datum/species/human)
 	icon = null // This is now handled by overlays -- we just keep an icon for the sake of the map editor.
 	create_dna()
@@ -2206,11 +2209,12 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 
 
 /mob/living/carbon/human/proc/toggle_wings()
-	if(has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	if(has_burnt_wings())
 		return
 
 	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
 	if(!wing_organ || wing_organ.body_accessory == body_accessory)
+<<<<<<< Updated upstream
 		if(body_accessory && istype(body_accessory, /datum/body_accessory/wing))
 			var/datum/body_accessory/wing/wings = body_accessory
 			wings.is_open = !wings.is_open
@@ -2222,5 +2226,23 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		body_accessory = wing_organ.body_accessory
 		update_body()
 		update_wing_layer()
+=======
+	if(body_accessory && istype(body_accessory, /datum/body_accessory/wing))
+		wings_open = !wings_open
+		update_wing_layer()
+		update_body()
+	return
+
+	if(istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+		body_accessory = wing_organ.body_accessory
+		update_body()
+		update_wing_layer()
+
+/mob/living/carbon/human/proc/has_burnt_wings()
+	if(has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+		return TRUE
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	return wing_organ && wing_organ.body_accessory == GLOB.body_accessory_by_name["Burnt Off Wings"]
+>>>>>>> Stashed changes
 
 
