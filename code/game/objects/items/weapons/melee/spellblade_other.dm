@@ -231,11 +231,14 @@
 		if(!length(turfs))
 			return
 
+		if(!length(turfs))
+			return
 		var/target_turf = pick(turfs)
 		user_turf.Beam(target_turf, "sendbeam", time = 0.5 SECONDS)
 		user.forceMove(target_turf)
 		S.melee_attack_chain(user, target)
-		target.Weaken(power)
+		if(!(HAS_TRAIT(user, TRAIT_PACIFISM) || GLOB.pacifism_after_gt))
+			target.Weaken(power)
 		COOLDOWN_START(src, enchant_cooldown, cooldown)
 
 /datum/enchantment/bluespace/on_apply_to_blade(obj/item/melee/spellblade/other/S)
