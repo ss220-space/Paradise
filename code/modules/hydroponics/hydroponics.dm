@@ -444,9 +444,9 @@
 	for(var/datum/plant_gene/trait/gene in myseed?.genes)
 		gene.on_plant_in_tray(src, myseed)
 	dead = FALSE
-	plant_health = myseed.endurance
 	age = 0
 	harvest = 0
+	plant_health = myseed.endurance
 	lastcycle = world.time
 	plant_hud_set_health()
 	plant_hud_set_status()
@@ -465,6 +465,8 @@
 
 	hardmutate()
 	growth_rate = 1
+	plant_health = myseed.endurance
+	plant_hud_set_health()
 	adjustWeeds(-10) // Reset
 
 	sleep(5) // Wait a while
@@ -476,7 +478,9 @@
 		var/newWeed = pick(/obj/item/seeds/liberty, /obj/item/seeds/angel, /obj/item/seeds/nettle/death, /obj/item/seeds/kudzu)
 		set_seed(new newWeed(src))
 		hardmutate()
+		plant_health = myseed.endurance
 		growth_rate = 1
+		plant_hud_set_health()
 		adjustWeeds(-10) // Reset
 		visible_message(span_warning("The mutated weeds in [src] spawn some [myseed.plantname]!"))
 	else
