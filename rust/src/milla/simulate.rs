@@ -563,7 +563,7 @@ pub(crate) fn check_interesting(
     let mut wind_x: f32 = 0.0;
     let my_next_tile_pressure = my_next_tile.pressure();
     if my_next_tile.wind[AXIS_X] > 0.0 {
-        wind_x += my_next_tile.wind[AXIS_X] * WIND_SPEED_MULTIPLIER;
+        wind_x += my_next_tile.wind[AXIS_X] * BYOND_WIND_MULTIPLIER;
     }
     if let Some(index) = ZLevel::maybe_get_index(x - 1, y) {
         let their_next_tile = next.get_tile(index);
@@ -1936,6 +1936,7 @@ mod tests {
 
     #[test]
     fn breach_wind_points_at_the_hole_on_every_side() {
+        let mut strengths = Vec::new();
         for side in SIDES {
             let room = BreachedRoom::new(side);
             room.tick();
@@ -1961,6 +1962,14 @@ mod tests {
                 "{side}: wind ({}, {}) does not point at the hole",
                 inner.wind_x,
                 inner.wind_y
+            );
+            strengths.push((side, along));
+        }
+        let strongest = strengths.iter().map(|s| s.1).fold(0.0, f32::max);
+        for (side, strength) in &strengths {
+            assert!(
+                *strength > 0.98 * strongest,
+                "{side}: push wind {strength} is weaker than the strongest side's {strongest}: {strengths:?}"
             );
         }
     }
