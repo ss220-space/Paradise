@@ -40,6 +40,7 @@
 #include "test_leak_fixes.dm"
 #include "test_log_folder_download.dm"
 #include "test_map_templates.dm"
+#include "test_milla_watched_tiles.dm"
 #include "test_modsuit.dm"
 #include "test_missing_icons.dm"
 #include "test_optable.dm"
