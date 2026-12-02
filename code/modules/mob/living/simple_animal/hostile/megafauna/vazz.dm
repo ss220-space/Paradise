@@ -463,7 +463,7 @@ Difficulty: Insane
 	// Number of attacks per AI attack cycle. Previously, Vazz only performed one attack, making him barely fight in melee.
 	rapid_melee = 2
 	ranged = TRUE
-	internal_type = /obj/item/gps/internal/vazz
+	var/obj/item/gps/internal/vazz/internal_gps
 	del_on_death = TRUE
 	deathmessage = "Падает на землю и растворяется в крови"
 	death_sound = 'sound/voice/kidan/deathgasp1.ogg'
@@ -664,6 +664,7 @@ Difficulty: Insane
 		for(var/mob/living/simple_animal/hostile/megafauna/vazz/B in GLOB.alive_mob_list)
 			if(B != src)
 				return INITIALIZE_HINT_QDEL // There can be only one
+	internal_gps = new /obj/item/gps/internal/vazz(src)
 	ADD_TRAIT(src, TRAIT_NO_FLOATING_ANIM, INNATE_TRAIT)
 	AddElement(/datum/element/simple_flying)
 	AddComponent(/datum/component/boss_music, 'sound/music/boss/boundless_boss.ogg', COMSIG_HOSTILE_FOUND_TARGET)
@@ -677,6 +678,9 @@ Difficulty: Insane
 	vazz_clear_arena()
 	vazz_shield_off()
 	vazz_clear_marks()
+	if(internal_gps)
+		qdel(internal_gps)
+		internal_gps = null
 	// Timers (guard, patrol, death monitoring, lightning, evacuation) are stopped by the QDELETED check.
 	// We only release references here. Lists are cleared rather than nulled: projectiles still in flight may query the target filter.
 	watched_players.Cut()
