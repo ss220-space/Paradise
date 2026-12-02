@@ -1590,6 +1590,58 @@ mod tests {
         }
     }
 
+    /// The rooms of sealed_map_conserves_every_gas_and_energy at one temperature, 300 K, where the
+    /// pressure solve is the mole solve: after 45 game seconds at every tick length and both knob
+    /// ends, each room holds more than 1 mol of the other's gas (that test's bound before D-036),
+    /// the two rooms hold the same moles per tile to 1 % (mixing alone leaves them at 125 and 33),
+    /// and every gas and the energy are conserved.
+    #[test]
+    fn sealed_rooms_at_one_temperature_mix_as_before() {
+        for (knob, tick) in [
+            (FAST, FLUX_TUNING_TICK_SECONDS),
+            (SLOW, FLUX_TUNING_TICK_SECONDS),
+            (FAST, 0.1),
+            (FAST, 0.25),
+            (SLOW, 0.25),
+        ] {
+            let mut map = Map::new(AirSettings::flux_for(knob, tick));
+            let rich = gas_tile(
+                AtmosMode::Sealed,
+                &[(GAS_O2, 30.0), (GAS_N2, 90.0), (GAS_CO2, 5.0)],
+                300.0,
+            );
+            let poor = gas_tile(
+                AtmosMode::Sealed,
+                &[(GAS_PLASMA, 20.0), (GAS_N2O, 3.0), (GAS_N2, 10.0)],
+                300.0,
+            );
+            map.room(50, 50, 10, 10, &rich);
+            map.room(61, 50, 10, 10, &poor);
+            map.set(60, 54, &poor);
+            let (gases0, energy0) = map.totals();
+            for _ in 0..(45.0 / tick).round() as usize {
+                map.flow();
+            }
+            let (gases, energy) = map.totals();
+            for gas in 0..GAS_COUNT {
+                assert_close(gases[gas], gases0[gas], gases0[gas], "gas");
+            }
+            assert_close(energy, energy0, energy0, "energy");
+            let (a, b) = (map.get(52, 52), map.get(68, 57));
+            assert!(
+                a.gases.plasma() > 1.0
+                    && b.gases.o2() > 1.0
+                    && b.gases.moles() > 0.99 * a.gases.moles()
+                    && a.gases.moles() > 0.99 * b.gases.moles(),
+                "knob {knob}, {tick} s ticks: plasma {} of {} in the west room, oxygen {} of {} in the east one",
+                a.gases.plasma(),
+                a.gases.moles(),
+                b.gases.o2(),
+                b.gases.moles()
+            );
+        }
+    }
+
     /// A venting room: each tick, every gas and the energy that left the tiles is what the flow
     /// phase reports sent into space.
     #[test]
@@ -2770,6 +2822,75 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    /// The room of heat_spreads_at_todays_rate_in_still_air as it was set up before D-036: both
+    /// halves hold the same moles, so the 310 K half is at a 7 % higher pressure than the 290 K one
+    /// and pushes gas into it. Flow phase only, at 0.1, 0.15 and 0.25 s ticks: the pressure gap is
+    /// under 1 % within 0.25 game seconds and only shrinks until then; after that heat moving into
+    /// the cool half, which now holds more gas, keeps it slightly negative (a slow drift back, at
+    /// most 0.13 % at 0.25 s ticks), never below -0.2 % nor above 0.1 %. Every tile stays
+    /// between the two starting temperatures, moles and energy stay exact, and the cool half ends
+    /// with more moles than it started with.
+    #[test]
+    fn equal_moles_warm_half_pushes_gas_into_cool_half() {
+        for tick in [0.1f32, 0.15, 0.25] {
+            let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+            map.room(
+                60,
+                60,
+                10,
+                10,
+                &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], 310.0),
+            );
+            let cool: Vec<(i32, i32)> = map.cells.iter().copied().filter(|c| c.0 >= 65).collect();
+            for &(x, y) in &cool {
+                map.set(
+                    x,
+                    y,
+                    &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], 290.0),
+                );
+            }
+            let warm: Vec<(i32, i32)> = map.cells.iter().copied().filter(|c| c.0 < 65).collect();
+            let gap = |map: &Map| {
+                let (cp, _) = room_state(map, &cool);
+                let (wp, _) = room_state(map, &warm);
+                (wp - cp) / ((wp + cp) / 2.0)
+            };
+            let (_, cool_n0) = room_state(&map, &cool);
+            let (gases0, energy0) = map.totals();
+            let total0: f64 = gases0.iter().sum();
+            let mut last = gap(&map);
+            let mut equal_at = 0.0f64;
+            for n in 1..=(10.0 / tick).round() as usize {
+                map.flow();
+                let now = gap(&map);
+                let cap = if equal_at > 0.0 { 1e-3 } else { last + 1e-3 };
+                assert!(
+                    now >= -2e-3 && now <= cap,
+                    "{tick} s, tick {n}: gap {now} after {last}"
+                );
+                if equal_at == 0.0 && now <= 0.01 {
+                    equal_at = n as f64 * tick as f64;
+                }
+                last = now;
+                for &(x, y) in warm.iter().chain(&cool) {
+                    let t = map.get(x, y).temperature();
+                    assert!(
+                        (290.0 - 1e-3..=310.0 + 1e-3).contains(&t),
+                        "{tick} s, tick {n}: ({x}, {y}) at {t} K"
+                    );
+                }
+                let (gases, energy) = map.totals();
+                assert_close(gases.iter().sum(), total0, total0, "moles");
+                assert_close(energy, energy0, energy0, "energy");
+            }
+            let (_, cool_n) = room_state(&map, &cool);
+            assert!(
+                equal_at > 0.0 && equal_at <= 0.25 + 1e-6 && cool_n > cool_n0,
+                "{tick} s: gap under 1 % at {equal_at} s, cool half {cool_n} mol from {cool_n0}"
+            );
         }
     }
 
