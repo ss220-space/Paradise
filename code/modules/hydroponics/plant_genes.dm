@@ -681,8 +681,8 @@
 	var/obj/item/seeds/seed = stinky_seed?.resolve()
 	var/obj/machinery/hydroponics/tray = home_tray?.resolve()
 
-	// If our weakrefs don't resolve, or if our seed is /somehow/ not in the tray it was planted in, stop processing.
-	if(!seed || !tray || seed.loc != tray)
+	// If our weakrefs don't resolve, if our seed is /somehow/ not in the tray it was planted in, or if the plant died, stop processing.
+	if(!seed || !tray || seed.loc != tray || tray.dead)
 		stop_gas()
 		return
 

@@ -24,7 +24,7 @@
 	bubble_icon = "alien"
 	attack_sound = 'sound/weapons/bladeslice.ogg'
 	atmos_requirements = null
-	unsuitable_atmos_damage = 15
+	unsuitable_atmos_damage = 7.5
 	faction = list("alien")
 	nightvision = 8
 	AI_delay_max = 0.5 SECONDS
