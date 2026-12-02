@@ -795,8 +795,14 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 /datum/storage/proc/on_mousedrop_onto(datum/source, atom/over_object, mob/user)
 	SIGNAL_HANDLER
 
-	if(ismecha(user.loc) || user.incapacitated() || !user.canUseStorage())
+	if(ismecha(user.loc) || user.incapacitated || !user.canUseStorage())
 		return NONE
+
+	if(istype(parent, /obj/item/storage))
+		var/obj/item/storage/storage_parent = parent
+		var/hook_result = storage_parent.on_mouse_drop_dragged(source, over_object, user)
+		if(hook_result & COMPONENT_CANCEL_MOUSEDROP_ONTO)
+			return hook_result
 
 	if(istype(over_object, /atom/movable/screen/inventory/hand))
 		if(parent.loc != user || !user.can_perform_action(parent, FORBID_TELEKINESIS_REACH | ALLOW_RESTING))

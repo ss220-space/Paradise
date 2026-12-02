@@ -392,6 +392,7 @@
 	desc = "В худшем случае она попытается... спариться с вашей головой." //hope we don't get sued over a harmless reference, rite?
 	sterile = 1
 	holder_flags = ALIEN_HOLDER | HUMAN_HOLDER
+	chameleon_forbidden = TRUE
 
 /obj/item/clothing/mask/facehugger/lamarr/get_ru_names()
 	return alist(

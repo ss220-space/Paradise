@@ -103,6 +103,15 @@
 	if(foldable)
 		fold(user)
 
+/**
+ * Hook for storage subtypes that need custom mouse-drop behavior.
+ * Called by [/datum/storage/proc/on_mousedrop_onto] before the generic storage handling.
+ *
+ * Return `COMPONENT_CANCEL_MOUSEDROP_ONTO` to prevent the generic handling from running.
+ */
+/obj/item/storage/proc/on_mouse_drop_dragged(atom/source, atom/over_object, mob/user)
+	return NONE
+
 /obj/item/storage/proc/dump_storage(mob/user, obj/item/storage/target)
 	if(!length(contents) || (HAS_TRAIT(user, TRAIT_RESTRAINED)) || (HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) || src == target)
 		return
@@ -774,6 +783,7 @@ GAME_PROC_SRC(/obj/item/storage, toggle_gathering_mode, usr, "Режим сбо�
 	var/turf/current_turf = get_turf(src)
 	for(var/obj/item/item in contents)
 		remove_from_storage(item, current_turf)
+		item.scatter_atom()
 		CHECK_TICK
 
 /**

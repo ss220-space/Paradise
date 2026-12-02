@@ -21,7 +21,7 @@
 
 /obj/item/sample/proc/copy_evidence(atom/supplied)
 	if(supplied.time_of_touch && length(supplied.time_of_touch))
-		evidence = supplied.time_of_touch.Copy()
+		evidence = touch_records_to_text(supplied.time_of_touch)
 		supplied.suit_fibers.Cut()
 		supplied.time_of_touch.Cut()
 
@@ -123,7 +123,7 @@
 
 /obj/item/sample/print/copy_evidence(atom/supplied)
 	if(supplied.fingerprints_time && length(supplied.fingerprints_time))
-		evidence = supplied.fingerprints_time.Copy()
+		evidence = touch_records_to_text(supplied.fingerprints_time)
 		supplied.fingerprints.Cut()
 		supplied.fingerprints_time.Cut()
 
@@ -143,7 +143,7 @@
 	to_chat(user, span_notice("You transfer [length(S.evidence)] [length(S.evidence) > 1 ? "[evidence_type]s" : "[evidence_type]"] to \the [S]."))
 
 /obj/item/forensics/sample_kit/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!proximity_flag || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(can_take_sample(user, target))
 		take_sample(user, target)

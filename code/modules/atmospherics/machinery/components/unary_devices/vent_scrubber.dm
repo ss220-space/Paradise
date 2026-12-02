@@ -240,16 +240,7 @@
 	if(!scrubbing)
 		return FALSE
 
-	var/list/mixture = environment.get_interesting()
-	var/list/gas_meta = GLOB.gas_meta
-
-	for(var/gas_key, value in mixture)
-		var/list/gas_meta_list = gas_meta[gas_key]
-		if(gas_meta_list[META_GAS_SCRUB_FLAG] & scrub)
-			if(value > MINIMUM_MOLE_COUNT)
-				return TRUE
-
-	return FALSE
+	return environment.has_scrubbable_gas(scrub)
 
 #define SCRUB_GAS_SIMPLE(bit, gas_name) \
 	if(scrub & bit) { \

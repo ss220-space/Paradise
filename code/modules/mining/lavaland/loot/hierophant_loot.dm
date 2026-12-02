@@ -335,7 +335,8 @@
 	if(possessed)
 		if(!slave)
 			to_chat(user, span_hierophant("Всё ещё ищу подходящую душу для вас..."))
-			return
+		return
+	if(slave)
 		if(slave.master != user.ckey)
 			to_chat(slave, span_hierophant("Теперь вы служите [user.real_name]. Вы должны защищать его."))
 			to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
@@ -352,7 +353,7 @@
 	var/list/mob/dead/observer/candidates = SSghost_spawns.poll_candidates("Хотите стать духом талисмана защиты [user.real_name]?", ROLE_PAI, FALSE, 15 SECONDS, source = src)
 	var/mob/dead/observer/theghost = null
 
-	if(QDELETED(slave) || QDELETED(src))
+	if(QDELETED(src))
 		return
 
 	if(length(candidates))
@@ -391,6 +392,7 @@
 
 /obj/item/clothing/accessory/necklace/hierophant_talisman/Initialize(mapload)
 	.=..()
+	ADD_TRAIT(src, TRAIT_CASTABLE_LOC, INNATE_TRAIT)
 	spell_heal = new
 	spell_teleport = new
 	spell_message = new
@@ -420,10 +422,11 @@
 	return ..()
 
 /datum/action/cooldown/spell/hierophant_talisman_heal/cast(atom/cast_on)
-	. = ..()
 	cooldown_time = 0
 	var/mob/living/simple_animal/shade/talisman/user = owner
-	var/mob/living/carbon/human/target = user.master
+	var/mob/living/carbon/human/target = get_mob_by_ckey(user.master)
+	if(!istype(target))
+		return
 	var/update = NONE
 	update |= target.heal_overall_damage(15, 15, updating_health = FALSE, affect_robotic = TRUE)
 	update |= target.heal_damage_type(15, TOX, updating_health = FALSE)
@@ -436,6 +439,7 @@
 		cooldown_time = 20 SECONDS
 		to_chat(user, span_hierophant("Вы защищаете... это существо... Хорошо, мой ученик."))
 	to_chat(target, span_hierophant("Мой талисман защищает вас... Жалкое зрелище..."))
+	. = ..()
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_teleport
 	name = "Малая телепортация Иерофанта"
@@ -453,7 +457,7 @@
 	var/mob/living/simple_animal/shade/talisman/user = owner
 	if(!istype(user))
 		return
-	var/mob/living/carbon/human/master = user.master
+	var/mob/living/carbon/human/master = get_mob_by_ckey(user.master)
 	if(!master)
 		return
 	var/turf/start_turf = get_turf(master)
@@ -474,12 +478,12 @@
 /datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/proc/talisman_teleport_2(turf/T, turf/S, mob/living/carbon/human/master)
 	new /obj/effect/temp_visual/hierophant/telegraph/teleport(T, src)
 	new /obj/effect/temp_visual/hierophant/telegraph/teleport(S, src)
-	animate(src, alpha = 0, time = 2, easing = EASE_OUT) //fade out
+	animate(master, alpha = 0, time = 2, easing = EASE_OUT) //fade out
 	S.visible_message(span_hierophant("[DECLENT_RU_CAP(master, NOMINATIVE)] растворяется!"))
-	addtimer(CALLBACK(src, PROC_REF(talisman_teleport_3), T), 2)
+	addtimer(CALLBACK(src, PROC_REF(talisman_teleport_3), T, master), 2)
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/proc/talisman_teleport_3(turf/T, mob/living/carbon/human/master)
-	animate(src, alpha = 255, time = 2, easing = EASE_IN) //fade IN
+	animate(master, alpha = 255, time = 2, easing = EASE_IN) //fade IN
 	T.visible_message(span_hierophant("[DECLENT_RU_CAP(master, NOMINATIVE)] материализуется!"))
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_message

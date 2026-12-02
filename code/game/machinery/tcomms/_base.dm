@@ -270,14 +270,14 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
 #undef SYNDICATE_RADIO_TYPE
 
 /**
- * Message Broadcast Proc
+ * Collects everything that hears a tcomms message: the hearers around every radio that receives it, plus the permanent radio listeners.
  *
- * This big fat disaster is responsible for sending the message out to all headsets and radios on the station
- * It is absolutely disgusting, but used to take about 20 arguments before I slimmed it down to just one
+ * Each hearer is listed once, in the order it was first found. Radios and hearers are collected as keys of associative lists,
+ * so checking for a repeat does not scan the list collected so far.
  * Arguments:
  * * tcm - The tcomms message datum
  */
-/proc/broadcast_message(datum/tcomms_message/tcm)
+/proc/get_broadcast_receivers(datum/tcomms_message/tcm)
 
 	/* ###### Prepare the radio connection ###### */
 
@@ -290,15 +290,15 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
 		bad_connection = is_bad_connection(tcm.connection.frequency, display_freq)
 		new_connection = SSradio.return_frequency(display_freq)
 
-	var/list/radios = list()
+	var/alist/radios = alist()
 
 	// --- Broadcast only to intercom devices ---
 
 	if(tcm.data == SIGNALTYPE_INTERCOM && !bad_connection)
 
 		for(var/obj/item/radio/intercom/R in GLOB.all_radios["[new_connection.frequency]"])
-			if(R.receive_range(display_freq, tcm.zlevels) > -1)
-				radios += R
+			if(R.can_receive(display_freq, tcm.zlevels))
+				radios[R] = TRUE
 
 	// --- Broadcast only to intercoms and station-bounced radios ---
 
@@ -309,27 +309,46 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
 			if(istype(R, /obj/item/radio/headset))
 				continue
 
-			if(R.receive_range(display_freq, tcm.zlevels) > -1)
-				radios += R
+			if(R.can_receive(display_freq, tcm.zlevels))
+				radios[R] = TRUE
 
 	// --- Broadcast to ALL radio devices ---
 
 	else if(!bad_connection)
 
 		for(var/obj/item/radio/R in GLOB.all_radios["[new_connection.frequency]"])
-			if(R.receive_range(display_freq, tcm.zlevels) > -1)
-				radios += R
+			if(R.can_receive(display_freq, tcm.zlevels))
+				radios[R] = TRUE
 
 	// Add syndie radios for intercepts if its a regular department frequency
 		for(var/antag_freq in SSradio.ANTAG_FREQS)
 			var/datum/radio_frequency/antag_connection = SSradio.return_frequency(antag_freq)
 			for(var/obj/item/radio/R in GLOB.all_radios["[antag_connection.frequency]"])
-				if(R.receive_range(display_freq, tcm.zlevels) > -1)
-					// Only add if it wasnt there already
-					radios |= R
+				if(R.can_receive(display_freq, tcm.zlevels))
+					radios[R] = TRUE
 
-	// Get a list of mobs who can hear from the radios we collected.
-	var/list/receive = get_hearers_in_radio_ranges(radios) | GLOB.permanent_radio_listeners
+	// Get everything that can hear from the radios we collected.
+	var/list/receive = list()
+	for(var/obj/item/radio/radio as anything in radios)
+		for(var/hearer in radio.deliver())
+			receive[hearer] = TRUE
+	for(var/listener in GLOB.permanent_radio_listeners)
+		receive[listener] = TRUE
+
+	return receive
+
+/**
+ * Message Broadcast Proc
+ *
+ * This big fat disaster is responsible for sending the message out to all headsets and radios on the station
+ * It is absolutely disgusting, but used to take about 20 arguments before I slimmed it down to just one
+ * Arguments:
+ * * tcm - The tcomms message datum
+ */
+/proc/broadcast_message(datum/tcomms_message/tcm)
+
+	var/display_freq = tcm.freq
+	var/list/receive = get_broadcast_receivers(tcm)
 
 	/* ###### Organize the receivers into categories for displaying the message ###### */
 
