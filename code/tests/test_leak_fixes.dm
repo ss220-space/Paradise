@@ -275,3 +275,49 @@
 	var/datum/spatial_grid_cell/far_cell = SSspatial_grid.get_cell_of(body)
 	if(ghost in far_cell.hearing_contents)
 		TEST_FAIL("The body carried its deleted ghost into the hearing contents of a new grid cell")
+
+/// Checks that a gas turbine and its compressor drop their links to each other, and a turbine computer drops its compressor, when one of them is deleted.
+/datum/unit_test/room_test/turbine_pair_clears_deleted_refs
+
+/datum/unit_test/room_test/turbine_pair_clears_deleted_refs/Run()
+	var/turf/compressor_turf = run_loc_floor_bottom_left
+	var/turf/turbine_turf = get_step(compressor_turf, NORTH)
+	// A compressor faces south by default, so its turbine stands north of it and faces north.
+	var/obj/machinery/power/compressor/compressor = allocate(/obj/machinery/power/compressor, compressor_turf)
+	var/obj/machinery/computer/turbine_computer/computer = allocate(/obj/machinery/computer/turbine_computer, get_step(compressor_turf, EAST))
+	var/obj/machinery/power/turbine/turbine = allocate(/obj/machinery/power/turbine, turbine_turf)
+	turbine.setDir(NORTH)
+	turbine.locate_machinery()
+	TEST_ASSERT_EQUAL(turbine.compressor, compressor, "The turbine did not link to the compressor")
+	TEST_ASSERT_EQUAL(compressor.turbine, turbine, "The compressor did not link to the turbine")
+
+	qdel(turbine)
+	TEST_ASSERT_NULL(compressor.turbine, "The compressor kept its deleted turbine")
+	TEST_ASSERT_NULL(turbine.compressor, "The deleted turbine kept its compressor")
+	TEST_ASSERT(compressor.stat & BROKEN, "The compressor is not broken without its turbine")
+
+	turbine = allocate(/obj/machinery/power/turbine, turbine_turf)
+	turbine.setDir(NORTH)
+	turbine.locate_machinery()
+	TEST_ASSERT_EQUAL(compressor.turbine, turbine, "The compressor did not link to a new turbine")
+	computer.set_compressor(compressor)
+
+	// The compressor moves to another turbine, as a wrench turn does; the old turbine still points at it.
+	var/obj/machinery/power/turbine/other_turbine = allocate(/obj/machinery/power/turbine, get_step(turbine_turf, EAST))
+	compressor.set_turbine(other_turbine)
+	var/obj/machinery/power/turbine/last_turbine = allocate(/obj/machinery/power/turbine, get_step(get_step(compressor_turf, EAST), EAST))
+	last_turbine.set_compressor(compressor)
+	TEST_ASSERT(!(compressor.stat & BROKEN), "The compressor is broken with a turbine")
+
+	// Deleting a turbine the compressor has left does not unlink the compressor from its new one.
+	qdel(turbine)
+	TEST_ASSERT_EQUAL(compressor.turbine, other_turbine, "Deleting an old turbine unlinked the compressor from its new one")
+	TEST_ASSERT(!(compressor.stat & BROKEN), "Deleting an old turbine broke the compressor")
+	TEST_ASSERT_NULL(turbine.compressor, "The deleted old turbine kept the compressor")
+
+	// A turbine that points at the compressor drops it when it is deleted, even when the compressor points elsewhere.
+	qdel(compressor)
+	TEST_ASSERT_NULL(last_turbine.compressor, "The turbine kept its deleted compressor")
+	TEST_ASSERT(last_turbine.stat & BROKEN, "The turbine is not broken without its compressor")
+	TEST_ASSERT_NULL(computer.compressor, "The turbine computer kept its deleted compressor")
+	TEST_ASSERT_NULL(compressor.turbine, "The deleted compressor kept its turbine")
