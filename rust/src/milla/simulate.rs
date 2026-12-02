@@ -1840,6 +1840,7 @@ pub(crate) fn adjust_hotspot(tile: &mut Tile, thermal_energy_delta: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::milla::flux::AirSettings;
     use crate::milla::tick::tick_z_level;
 
     /// Lower-left interior corner of the test room.
@@ -1872,13 +1873,14 @@ mod tests {
     /// middle of `side` replaced by space.
     struct BreachedRoom {
         buffers: Buffers,
+        settings: AirSettings,
         hole: (i32, i32),
         /// The room tile next to the hole.
         inner: (i32, i32),
     }
 
     impl BreachedRoom {
-        fn new(side: char) -> Self {
+        fn new(side: char, settings: AirSettings) -> Self {
             let buffers = Buffers::new();
             buffers.init_to(0);
             let mid = ROOM / 2 - 1;
@@ -1891,6 +1893,7 @@ mod tests {
             };
             let room = Self {
                 buffers,
+                settings,
                 hole,
                 inner,
             };
@@ -1922,7 +1925,15 @@ mod tests {
             {
                 let prev = self.buffers.get_active().read().unwrap();
                 let next = self.buffers.get_inactive().read().unwrap();
-                tick_z_level(&self.buffers, &prev.0[0], &next.0[0], 0, &interesting).unwrap();
+                tick_z_level(
+                    &self.buffers,
+                    &prev.0[0],
+                    &next.0[0],
+                    0,
+                    &interesting,
+                    &self.settings,
+                )
+                .unwrap();
             }
             self.buffers.flip();
             interesting.into_iter().collect()
@@ -1946,8 +1957,8 @@ mod tests {
     }
 
     /// Ticks until the room holds 50 %, 10 % and 1 % of its air, or `limit` ticks pass (then 0).
-    fn vent_ticks(side: char, limit: usize) -> [usize; 3] {
-        let room = BreachedRoom::new(side);
+    fn vent_ticks(side: char, limit: usize, settings: AirSettings) -> [usize; 3] {
+        let room = BreachedRoom::new(side, settings);
         let start = room.moles();
         let mut reached = [0usize; 3];
         for tick in 1..=limit {
@@ -1965,16 +1976,32 @@ mod tests {
         reached
     }
 
+    /// Both air models, the flux model at its fastest and slowest vent conductance.
+    fn all_models() -> [AirSettings; 3] {
+        [
+            AirSettings::legacy(),
+            AirSettings::flux(FLUX_VENT_CONDUCTANCE_MAX),
+            AirSettings::flux(FLUX_VENT_CONDUCTANCE_MIN),
+        ]
+    }
+
     #[test]
     fn breach_vents_at_the_same_speed_on_every_side() {
-        let east = vent_ticks('E', 400);
+        for settings in all_models() {
+            breach_vents_at_the_same_speed_on_every_side_with(settings);
+        }
+    }
+
+    fn breach_vents_at_the_same_speed_on_every_side_with(settings: AirSettings) {
+        let east = vent_ticks('E', 400, settings);
         assert!(east[2] != 0, "east breach never vented: {east:?}");
         for side in SIDES {
-            let ticks = vent_ticks(side, 400);
+            let ticks = vent_ticks(side, 400, settings);
             for slot in 0..3 {
                 assert!(
                     ticks[slot] != 0 && ticks[slot].abs_diff(east[slot]) <= 1,
-                    "{side} breach vents in {ticks:?} ticks, east in {east:?}"
+                    "{:?}: {side} breach vents in {ticks:?} ticks, east in {east:?}",
+                    settings.model
                 );
             }
         }
@@ -1982,9 +2009,15 @@ mod tests {
 
     #[test]
     fn breach_wind_points_at_the_hole_on_every_side() {
+        for settings in all_models() {
+            breach_wind_points_at_the_hole_on_every_side_with(settings);
+        }
+    }
+
+    fn breach_wind_points_at_the_hole_on_every_side_with(settings: AirSettings) {
         let mut strengths = Vec::new();
         for side in SIDES {
-            let room = BreachedRoom::new(side);
+            let room = BreachedRoom::new(side, settings);
             room.tick();
             let reported = room.tick();
             let inner = reported

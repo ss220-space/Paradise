@@ -9,6 +9,7 @@
 mod api;
 mod constants;
 mod conversion;
+mod flux;
 mod model;
 mod simulate;
 mod statics;

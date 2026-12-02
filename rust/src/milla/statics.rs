@@ -1,6 +1,10 @@
-use crate::milla::{constants::MAX_Z_LEVELS, model::*};
+use crate::milla::{constants::*, model::*};
+use atomic_float::AtomicF32;
 use rayon::{ThreadPool, ThreadPoolBuilder};
-use std::sync::{atomic::AtomicUsize, LazyLock, Mutex, OnceLock};
+use std::sync::{
+    atomic::{AtomicU8, AtomicUsize},
+    LazyLock, Mutex, OnceLock,
+};
 /// The buffers that contain the atmos model.
 /// OnceLock means we only ever set this once, and it's read-only after that.
 /// (The RwLocks inside it are what let us modify the model anyway.)
@@ -22,6 +26,15 @@ pub(crate) static WATCHED_TILES: Mutex<Vec<Option<(i32, i32, i32)>>> = Mutex::ne
 
 /// How long the last tick took, in milliseconds.
 pub(crate) static TICK_TIME: AtomicUsize = AtomicUsize::new(0);
+
+/// Which solver moves the air: AIR_MODEL_FLUX or AIR_MODEL_LEGACY. Read once per tick.
+pub(crate) static AIR_MODEL: AtomicU8 = AtomicU8::new(AIR_MODEL_FLUX);
+
+/// The flux model's vent conductance, the speed knob. Read once per tick.
+pub(crate) static FLUX_VENT_CONDUCTANCE: AtomicF32 = AtomicF32::new(FLUX_VENT_CONDUCTANCE_DEFAULT);
+
+/// How many times a level's flux solve hit the pass cap and fell back to the legacy solver.
+pub(crate) static FLUX_FALLBACKS: AtomicUsize = AtomicUsize::new(0);
 
 pub(crate) static THREAD_POOL: LazyLock<ThreadPool> = LazyLock::new(|| {
     ThreadPoolBuilder::new()

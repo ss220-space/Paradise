@@ -1,6 +1,7 @@
 use crate::logging;
 use crate::milla::constants::*;
 use crate::milla::conversion;
+use crate::milla::flux;
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
@@ -1279,6 +1280,74 @@ pub(crate) fn internal_set_zlevel_frozen(
     let mut z_level = maybe_z_level.unwrap();
     z_level.set_frozen(frozen);
     Ok(())
+}
+
+/// BYOND API for choosing the air model and its speed.
+/// `model`: 1 for the pressure-flux model (the default), 0 for the legacy diffusion solver.
+/// `vent_conductance`: the flux model's tile-to-space conductance per tick, the vent speed knob,
+/// clamped to [FLUX_VENT_CONDUCTANCE_MIN, FLUX_VENT_CONDUCTANCE_MAX]; null keeps the current one.
+/// Takes effect from the next tick.
+#[byond_fn]
+fn milla_set_air_model(
+    byond_model: ByondValue,
+    byond_vent_conductance: ByondValue,
+) -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    internal_set_air_model(
+        f32::from_byond(byond_model)?,
+        conversion::byond_to_option_f32(&byond_vent_conductance)?,
+    )?;
+    Ok(ByondValue::NULL)
+}
+
+/// Rust version of choosing the air model and its speed.
+pub(crate) fn internal_set_air_model(model: f32, vent_conductance: Option<f32>) -> ByondResult<()> {
+    // Only exact 0 and 1: a cast would read NaN as 0 (legacy) and 1.7 as 1.
+    let model = if model == 0.0 {
+        AIR_MODEL_LEGACY
+    } else if model == 1.0 {
+        AIR_MODEL_FLUX
+    } else {
+        return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            format!("Unknown air model {}", model),
+        )));
+    };
+    if let Some(value) = vent_conductance {
+        if !value.is_finite() {
+            return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+                format!("Bad vent conductance {}", value),
+            )));
+        }
+        FLUX_VENT_CONDUCTANCE.store(
+            flux::clamp_vent_conductance(value),
+            std::sync::atomic::Ordering::Relaxed,
+        );
+    }
+    AIR_MODEL.store(model, std::sync::atomic::Ordering::Relaxed);
+    Ok(())
+}
+
+/// BYOND API for reading the air model settings: a list of the model (1 flux, 0 legacy), the vent
+/// conductance in use, and how many times a level's flux solve has fallen back to the legacy
+/// solver since the server started.
+#[byond_fn]
+fn milla_get_air_model() -> ByondResult<ByondValue> {
+    logging::setup_panic_handler();
+    let values: Vec<ByondValue> = internal_get_air_model()
+        .iter()
+        .map(|v: &f32| (*v).to_byond())
+        .collect::<Result<_, _>>()?;
+    values.as_slice().to_byond()
+}
+
+/// Rust version of reading the air model settings.
+pub(crate) fn internal_get_air_model() -> [f32; 3] {
+    let relaxed = std::sync::atomic::Ordering::Relaxed;
+    [
+        AIR_MODEL.load(relaxed) as f32,
+        FLUX_VENT_CONDUCTANCE.load(relaxed),
+        FLUX_FALLBACKS.load(relaxed) as f32,
+    ]
 }
 
 #[byond_fn]

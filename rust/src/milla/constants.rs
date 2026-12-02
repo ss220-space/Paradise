@@ -247,6 +247,46 @@ pub(crate) const MAX_WIND: f32 = f32::INFINITY;
 /// [0.0, f32::INFINITY]
 pub(crate) const TEMPERATURE_FLOW_RATE: f32 = 0.2;
 
+/// Pressure-flux model: conductance between two open neighbouring tiles, per tick. Large, so a room
+/// evens out its pressure within a tick or two, as sound would.
+pub(crate) const FLUX_CONDUCTANCE: f32 = 100.0;
+
+/// Pressure-flux model: the fastest vent conductance (tile to space, per tick). A 10x10 room with a
+/// 1-tile hole reaches 10 % pressure in at most 6 ticks.
+pub(crate) const FLUX_VENT_CONDUCTANCE_MAX: f32 = 125.0;
+
+/// Pressure-flux model: the slowest vent conductance. The same room takes 8-13 ticks, the real-life
+/// band of 1.2-1.9 s at a 150 ms air cycle.
+pub(crate) const FLUX_VENT_CONDUCTANCE_MIN: f32 = 35.0;
+
+/// Pressure-flux model: the vent conductance until BYOND sets one.
+pub(crate) const FLUX_VENT_CONDUCTANCE_DEFAULT: f32 = FLUX_VENT_CONDUCTANCE_MAX;
+
+/// Pressure-flux model: over-relaxation factor of the SOR solve.
+pub(crate) const FLUX_OMEGA: f64 = 1.85;
+
+/// Pressure-flux model: the solve stops when no tile's amount moves by more than this many moles in
+/// a pass, plus FLUX_TOLERANCE_RELATIVE of the tile's amount.
+pub(crate) const FLUX_TOLERANCE: f64 = 1e-3;
+pub(crate) const FLUX_TOLERANCE_RELATIVE: f64 = 1e-6;
+
+/// Pressure-flux model: most SOR passes per tick and level; beyond it the level falls back to the
+/// legacy solver for that tick.
+pub(crate) const FLUX_MAX_PASSES: usize = 400;
+
+/// Pressure-flux model: share of the smaller side's moles two open neighbours swap per tick to mix
+/// their gases, today's diffusion rate.
+pub(crate) const FLUX_MIXING_RATE: f32 = DIFFUSION_SPEED;
+
+/// Pressure-flux model: share of the swapped gases' heat that crosses with them when two open
+/// neighbours mix, so heat spreads in still air at today's rate (legacy weighs the heat that flows
+/// in by TEMPERATURE_FLOW_RATE).
+pub(crate) const FLUX_HEAT_MIXING_RATE: f32 = TEMPERATURE_FLOW_RATE;
+
+/// AIR_MODEL values.
+pub(crate) const AIR_MODEL_LEGACY: u8 = 0;
+pub(crate) const AIR_MODEL_FLUX: u8 = 1;
+
 /// Direct multiplier on strength of wind reported to BYOND.
 /// [0.0, f32::INFINITY]
 pub(crate) const BYOND_WIND_MULTIPLIER: f32 = 0.5;

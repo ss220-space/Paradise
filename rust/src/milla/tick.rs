@@ -1,3 +1,4 @@
+use crate::milla::flux::{self, AirSettings};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
@@ -21,6 +22,7 @@ pub(crate) fn tick(buffers: &Buffers) -> ByondResult<()> {
     let next = buffers.get_inactive().read().unwrap();
 
     let new_interesting_tiles: Bag<InterestingTile> = Bag::default();
+    let settings = AirSettings::current();
 
     let result = THREAD_POOL.install(|| {
         (0..prev.0.len()).into_par_iter().try_for_each(|z| {
@@ -30,6 +32,7 @@ pub(crate) fn tick(buffers: &Buffers) -> ByondResult<()> {
                 &next.0[z],
                 z as i32,
                 &new_interesting_tiles,
+                &settings,
             )
         })
     });
@@ -62,6 +65,7 @@ pub(crate) fn tick_z_level(
     next_atmos_lock: &RwLock<ZLevel>,
     z: i32,
     new_interesting_tiles: &Bag<InterestingTile>,
+    settings: &AirSettings,
 ) -> ByondResult<()> {
     let environments;
     {
@@ -85,8 +89,7 @@ pub(crate) fn tick_z_level(
         if !next.walls_valid() {
             simulate::find_walls(&mut next);
         }
-        simulate::update_wind(&prev, &mut next);
-        simulate::flow_air(&prev, &mut next)?;
+        flux::flow(&prev, &mut next, settings)?;
         let all_space =
             simulate::post_process(&prev, &mut next, &environments, new_interesting_tiles, z)?;
 
@@ -496,6 +499,7 @@ mod tests {
         next_atmos_lock: &RwLock<ZLevel>,
         z: i32,
         new_interesting_tiles: &Bag<InterestingTile>,
+        settings: &AirSettings,
     ) -> ByondResult<()> {
         let environments = buffers
             .environments
@@ -508,8 +512,7 @@ mod tests {
         next.copy_from(&prev);
         if !prev.is_frozen() {
             simulate::find_walls(&mut next);
-            simulate::update_wind(&prev, &mut next);
-            simulate::flow_air(&prev, &mut next)?;
+            flux::flow(&prev, &mut next, settings)?;
             simulate::post_process(&prev, &mut next, &environments, new_interesting_tiles, z)?;
             next.active_pressure_chunks.clear();
         }
@@ -521,7 +524,7 @@ mod tests {
     type Report = Vec<((i16, i16, i16), u16, u32, u32, Tile)>;
 
     /// Ticks every level once, the cut way or the uncut way, and flips the buffers.
-    fn tick_levels(buffers: &Buffers, cut: bool) -> Report {
+    fn tick_levels(buffers: &Buffers, cut: bool, settings: &AirSettings) -> Report {
         let interesting: Bag<InterestingTile> = Bag::default();
         {
             let prev = buffers.get_active().read().unwrap();
@@ -532,7 +535,15 @@ mod tests {
                 } else {
                     tick_z_level_uncut
                 };
-                tick_one(buffers, &prev.0[z], &next.0[z], z as i32, &interesting).unwrap();
+                tick_one(
+                    buffers,
+                    &prev.0[z],
+                    &next.0[z],
+                    z as i32,
+                    &interesting,
+                    settings,
+                )
+                .unwrap();
             }
         }
         buffers.flip();
@@ -853,9 +864,14 @@ mod tests {
 
     /// With the cuts (idle all-space levels skipped, walls reused), every tile of both buffers of
     /// every level and every interesting tile match the uncut tick on every tick, through writes
-    /// to an idle level, airtight changes, a new level, freezing and a reset.
+    /// to an idle level, airtight changes, a new level, freezing and a reset. Under both air models.
     #[test]
     fn cut_ticks_match_uncut_ticks() {
+        cut_ticks_match_uncut_ticks_with(&AirSettings::legacy());
+        cut_ticks_match_uncut_ticks_with(&AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+    }
+
+    fn cut_ticks_match_uncut_ticks_with(settings: &AirSettings) {
         simulate::flow_order::FIXED.set(true);
         let cut = new_model();
         let uncut = new_model();
@@ -877,9 +893,9 @@ mod tests {
                     }
                 }
             }
-            let cut_report = tick_levels(&cut, true);
-            let uncut_report = tick_levels(&uncut, false);
-            let when = format!("tick {t}");
+            let cut_report = tick_levels(&cut, true, settings);
+            let uncut_report = tick_levels(&uncut, false, settings);
+            let when = format!("{:?} tick {t}", settings.model);
             assert_same(&cut, &uncut, &cut_report, &uncut_report, &when);
             if t < 12 {
                 assert!(!uncut_report.is_empty(), "{when}: the fire is not reported");
