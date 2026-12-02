@@ -27,7 +27,7 @@
 	var/egg_layed = FALSE
 	sentience_type = SENTIENCE_OTHER
 	holder_type = /obj/item/holder/headslug
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 /mob/living/simple_animal/hostile/headslug/ComponentInitialize()
 	AddComponent( \

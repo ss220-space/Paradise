@@ -318,7 +318,7 @@
 /datum/action/item_action/chameleon/change/proc/add_chameleon_items(type_to_add)
 	chameleon_typecache |= typecacheof(type_to_add)
 	for(var/obj/item/item_type as anything in chameleon_typecache)
-		if(chameleon_blacklist[item_type] || (item_type::item_flags & ABSTRACT) || !item_type::icon_state)
+		if(chameleon_blacklist[item_type] || (item_type::item_flags & ABSTRACT) || !item_type::icon_state || item_type::chameleon_forbidden)
 			continue
 		var/chameleon_item_name = "[replacetext(item_type::name, "\improper","")]_[item_type::icon_state]"
 		var/item_exist = FALSE

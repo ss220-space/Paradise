@@ -376,6 +376,65 @@
 /datum/spacevine_mutation/virulent_spread/on_search(obj/structure/spacevine/holder)
 	return 1
 
+/datum/spacevine_mutation/gas_eater
+	abstract_type = /datum/spacevine_mutation/gas_eater
+	/// Type of gas consumed by this mutation
+	var/datum/gas/gas_type = null
+
+/datum/spacevine_mutation/gas_eater/process_mutation(obj/structure/spacevine/vine)
+	if(isnull(gas_type))
+		stack_trace("gas_type not set for gas_eater mutation [type]")
+		return
+
+	var/turf/simulated/floor/turf = vine.loc
+	if(!istype(turf))
+		return
+
+	var/datum/gas_mixture/gas_mix = turf.get_air()
+	if(!gas_mix.moles[gas_type])
+		return
+
+	var/datum/milla_safe/vine_gas_eater/milla = new()
+	milla.invoke_async(vine, gas_type)
+
+/datum/milla_safe/vine_gas_eater
+
+/datum/milla_safe/vine_gas_eater/on_run(obj/structure/spacevine/vine, gas_type)
+	var/turf/tile = get_turf(vine)
+	var/datum/gas_mixture/environment = get_turf_air(tile)
+	if(!environment.moles[gas_type])
+		return
+	environment.set_gas(gas_type, max(environment.moles[gas_type] - GAS_MUTATION_REMOVAL_MULTIPLIER * vine.energy, 0))
+	environment.garbage_collect()
+
+/datum/spacevine_mutation/gas_eater/oxy_eater
+	name = "Oxygen consuming"
+	hue = "#28B5B5"
+	severity = 4
+	quality = NEGATIVE
+	gas_type = /datum/gas/oxygen
+
+/datum/spacevine_mutation/gas_eater/nitro_eater
+	name = "Nitrogen consuming"
+	hue = "#FF7B54"
+	severity = 4
+	quality = NEGATIVE
+	gas_type = /datum/gas/nitrogen
+
+/datum/spacevine_mutation/gas_eater/carbondioxide_eater
+	name = "CO2 consuming"
+	hue = "#798777"
+	severity = 2
+	quality = POSITIVE
+	gas_type = /datum/gas/carbon_dioxide
+
+/datum/spacevine_mutation/gas_eater/plasma_eater
+	name = "Plasma consuming"
+	hue = "#9074b6"
+	severity = 4
+	quality = POSITIVE
+	gas_type = /datum/gas/plasma
+
 // Sure, let's encourage crew members to deliberately breed a highly dangerous
 // threat. What could *possibly* go wrong? ;)
 /datum/spacevine_mutation/mineral
