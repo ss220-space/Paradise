@@ -40,6 +40,12 @@ SUBSYSTEM_DEF(air)
 	var/last_complete_tick = 0
 	/// When did we last start a tick? In world.time.
 	var/last_tick_start = 0
+	/// When the last MILLA tick was spawned, in world.time; null before the first.
+	var/last_milla_spawn
+	/// The most game time one MILLA tick may cover. After a pause or a lag spike the air takes one step of this length; MILLA clamps to the same bound.
+	var/milla_max_tick_time = 0.25 SECONDS
+	/// The game time, in seconds, the last spawned MILLA tick covers.
+	var/last_milla_tick_seconds = 0
 
 	/// How long we took for a full pass through the subsystem. Custom-tracked version of `cost`, shown in the SS cost as CY.
 	var/datum/resumable_cost_counter/cost_full = new()
@@ -235,6 +241,7 @@ SUBSYSTEM_DEF(air)
 	atmos_handbooks_init()
 	for(var/obj/machinery/atmospherics/atmos_machine in machinery_to_construct)
 		atmos_machine.initialize_atmos_network()
+	send_milla_config()
 
 	in_milla_safe_code = FALSE
 	return SS_INIT_SUCCESS
@@ -247,6 +254,7 @@ SUBSYSTEM_DEF(air)
 	currentrun = SSair.currentrun
 	currentpart = SSair.currentpart
 	milla_idle = SSair.milla_idle
+	last_milla_spawn = SSair.last_milla_spawn
 	hotspots = SSair.hotspots
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
@@ -395,7 +403,10 @@ SUBSYSTEM_DEF(air)
 	if(currentpart == SSAIR_MILLA_TICK)
 		timer = TICK_USAGE_REAL
 
-		spawn_milla_tick_thread()
+		var/tick_seconds = milla_tick_seconds(world.time)
+		last_milla_spawn = world.time
+		last_milla_tick_seconds = tick_seconds
+		spawn_milla_tick_thread(tick_seconds)
 		milla_tick++
 		milla_idle = FALSE
 
@@ -412,6 +423,16 @@ SUBSYSTEM_DEF(air)
 	cost_full.record_progress(0, TRUE)
 	cost_per_second.add(cost_full.last_complete_ms)
 	in_milla_safe_code = FALSE
+
+/// The game time, in seconds, a MILLA tick spawned at `now` covers: the game time since the last spawn (world.time, D-019), at least one server tick and at most milla_max_tick_time. The first tick covers one self_wait.
+/datum/controller/subsystem/air/proc/milla_tick_seconds(now)
+	if(isnull(last_milla_spawn))
+		return self_wait / (1 SECONDS)
+	return clamp(now - last_milla_spawn, world.tick_lag, milla_max_tick_time) / (1 SECONDS)
+
+/// Sends MILLA the air settings from the config.
+/datum/controller/subsystem/air/proc/send_milla_config()
+	set_milla_vent_conductance(CONFIG_GET(number/milla_vent_conductance))
 
 /datum/controller/subsystem/air/proc/process_pipenets(resumed = 0)
 	if(!resumed)

@@ -1234,8 +1234,16 @@ fn call_global_by_id(id: Option<u4c>, name: &str, args: &[ByondValue]) -> ByondR
 }
 
 /// BYOND API for starting an atmos tick.
+/// `tick_seconds`: the game time this tick covers, in seconds; the flux model's speeds scale with
+/// it. Null, not a number, not finite or not positive runs the tick as one of
+/// FLUX_TUNING_TICK_SECONDS; anything else is clamped to [FLUX_TICK_SECONDS_MIN,
+/// FLUX_TICK_SECONDS_MAX]. Never an error, so a bad value cannot stop the air cycle.
 #[byond_fn]
-fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
+fn milla_spawn_tick_thread(byond_tick_seconds: ByondValue) -> ByondResult<ByondValue> {
+    let tick_seconds = conversion::byond_to_option_f32(&byond_tick_seconds)
+        .ok()
+        .flatten()
+        .unwrap_or(f32::NAN);
     // Looked up here, on BYOND's own thread. Looked up from the tick thread, it's one more wait for
     // BYOND's thread on top of the call itself. None means the proc name isn't known; the by-name
     // call then fails the same way, as it did before ids were used.
@@ -1244,7 +1252,7 @@ fn milla_spawn_tick_thread() -> ByondResult<ByondValue> {
     thread::spawn(move || -> Result<(), ByondError> {
         let now = Instant::now();
         let buffers = BUFFERS.get_or_init(Buffers::new);
-        let result = tick::tick(buffers);
+        let result = tick::tick(buffers, tick_seconds);
         TICK_TIME.store(
             now.elapsed().as_millis() as usize,
             std::sync::atomic::Ordering::Relaxed,
@@ -1306,8 +1314,9 @@ pub(crate) fn internal_set_zlevel_frozen(
 
 /// BYOND API for choosing the air model and its speed.
 /// `model`: 1 for the pressure-flux model (the default), 0 for the legacy diffusion solver.
-/// `vent_conductance`: the flux model's tile-to-space conductance per tick, the vent speed knob,
-/// clamped to [FLUX_VENT_CONDUCTANCE_MIN, FLUX_VENT_CONDUCTANCE_MAX]; null keeps the current one.
+/// `vent_conductance`: the flux model's tile-to-space conductance per game second, the vent speed
+/// knob, clamped to [FLUX_VENT_CONDUCTANCE_MIN, FLUX_VENT_CONDUCTANCE_MAX]; null keeps the current
+/// one.
 /// Takes effect from the next tick.
 #[byond_fn]
 fn milla_set_air_model(
@@ -1350,8 +1359,9 @@ pub(crate) fn internal_set_air_model(model: f32, vent_conductance: Option<f32>) 
 }
 
 /// BYOND API for reading the air model settings: a list of the model (1 flux, 0 legacy), the vent
-/// conductance in use, and how many times a level's flux solve has fallen back to the legacy
-/// solver since the server started.
+/// conductance per game second in use, how many times a level's flux solve has fallen back to the
+/// legacy solver since the server started, and the game time in seconds the last tick covered
+/// (after the clamp).
 #[byond_fn]
 fn milla_get_air_model() -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
@@ -1363,12 +1373,13 @@ fn milla_get_air_model() -> ByondResult<ByondValue> {
 }
 
 /// Rust version of reading the air model settings.
-pub(crate) fn internal_get_air_model() -> [f32; 3] {
+pub(crate) fn internal_get_air_model() -> [f32; 4] {
     let relaxed = std::sync::atomic::Ordering::Relaxed;
     [
         AIR_MODEL.load(relaxed) as f32,
         FLUX_VENT_CONDUCTANCE.load(relaxed),
         FLUX_FALLBACKS.load(relaxed) as f32,
+        TICK_SECONDS.load(relaxed),
     ]
 }
 

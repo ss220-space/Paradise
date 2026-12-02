@@ -6,7 +6,16 @@
 
 #define get_tile_atmos(T, L) RUSTLIB_CALL(milla_get_tile, T, L)
 
-#define spawn_milla_tick_thread(...) RUSTLIB_CALL(milla_spawn_tick_thread)
+/// Starts a MILLA tick that covers `tick_seconds` of game time; the flux air model's speeds scale with it.
+#define spawn_milla_tick_thread(tick_seconds) RUSTLIB_CALL(milla_spawn_tick_thread, tick_seconds)
+
+/// MILLA's air model settings: list(model (1 flux, 0 legacy), vent conductance per game second, flux fallback count, game seconds the last tick covered).
+#define get_milla_air_model(...) RUSTLIB_CALL(milla_get_air_model)
+
+/// Sets the flux air model's vent speed, a conductance from a tile to space per game second. MILLA clamps it to its range. The air model stays as it is.
+/proc/set_milla_vent_conductance(vent_conductance)
+	var/list/settings = get_milla_air_model()
+	return RUSTLIB_CALL(milla_set_air_model, settings[1], vent_conductance)
 
 #define get_milla_tick_time(...) RUSTLIB_CALL(milla_get_tick_time)
 

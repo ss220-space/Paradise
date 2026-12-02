@@ -12,8 +12,10 @@ use thread_priority;
 
 const TARGET_CAPACITY_FACTOR: usize = 2;
 
-/// Runs a single tick of the atmospherics model, multi-threaded by Z level.
-pub(crate) fn tick(buffers: &Buffers) -> ByondResult<()> {
+/// Runs a single tick of the atmospherics model, multi-threaded by Z level. `tick_seconds` is the
+/// game time the tick covers; the flux model's speeds scale with it (clamped, see
+/// `flux::clamp_tick_seconds`).
+pub(crate) fn tick(buffers: &Buffers, tick_seconds: f32) -> ByondResult<()> {
     assert!(thread_priority::ThreadPriority::Min
         .set_for_current()
         .is_ok());
@@ -22,7 +24,11 @@ pub(crate) fn tick(buffers: &Buffers) -> ByondResult<()> {
     let next = buffers.get_inactive().read().unwrap();
 
     let new_interesting_tiles: Bag<InterestingTile> = Bag::default();
-    let settings = AirSettings::current();
+    let settings = AirSettings::current(tick_seconds);
+    TICK_SECONDS.store(
+        flux::clamp_tick_seconds(tick_seconds),
+        std::sync::atomic::Ordering::Relaxed,
+    );
 
     let result = THREAD_POOL.install(|| {
         (0..prev.0.len()).into_par_iter().try_for_each(|z| {

@@ -30,8 +30,11 @@ pub(crate) static TICK_TIME: AtomicUsize = AtomicUsize::new(0);
 /// Which solver moves the air: AIR_MODEL_FLUX or AIR_MODEL_LEGACY. Read once per tick.
 pub(crate) static AIR_MODEL: AtomicU8 = AtomicU8::new(AIR_MODEL_FLUX);
 
-/// The flux model's vent conductance, the speed knob. Read once per tick.
+/// The flux model's vent conductance per game second, the speed knob. Read once per tick.
 pub(crate) static FLUX_VENT_CONDUCTANCE: AtomicF32 = AtomicF32::new(FLUX_VENT_CONDUCTANCE_DEFAULT);
+
+/// The game time the last tick covered, in seconds, after the clamp.
+pub(crate) static TICK_SECONDS: AtomicF32 = AtomicF32::new(FLUX_TUNING_TICK_SECONDS);
 
 /// How many times a level's flux solve hit the pass cap and fell back to the legacy solver.
 pub(crate) static FLUX_FALLBACKS: AtomicUsize = AtomicUsize::new(0);

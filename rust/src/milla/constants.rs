@@ -247,17 +247,34 @@ pub(crate) const MAX_WIND: f32 = f32::INFINITY;
 /// [0.0, f32::INFINITY]
 pub(crate) const TEMPERATURE_FLOW_RATE: f32 = 0.2;
 
-/// Pressure-flux model: conductance between two open neighbouring tiles, per tick. Large, so a room
-/// evens out its pressure within a tick or two, as sound would.
-pub(crate) const FLUX_CONDUCTANCE: f32 = 100.0;
+/// Pressure-flux model: the tick length the per-tick speeds below were tuned at, in seconds. Speeds
+/// are set per game second; a tick of this length runs exactly the tuned per-tick values.
+pub(crate) const FLUX_TUNING_TICK_SECONDS: f32 = 0.15;
 
-/// Pressure-flux model: the fastest vent conductance (tile to space, per tick). A 10x10 room with a
-/// 1-tile hole reaches 10 % pressure in at most 6 ticks.
-pub(crate) const FLUX_VENT_CONDUCTANCE_MAX: f32 = 125.0;
+/// Pressure-flux model: the shortest and longest game time one tick may cover, in seconds. Longer
+/// ticks (lag, a paused subsystem) are cut to the longest, so the air never takes one huge step.
+pub(crate) const FLUX_TICK_SECONDS_MIN: f32 = 0.05;
+pub(crate) const FLUX_TICK_SECONDS_MAX: f32 = 0.25;
 
-/// Pressure-flux model: the slowest vent conductance. The same room takes 8-13 ticks, the real-life
-/// band of 1.2-1.9 s at a 150 ms air cycle.
-pub(crate) const FLUX_VENT_CONDUCTANCE_MIN: f32 = 35.0;
+/// Pressure-flux model: the longest substep of the implicit solve, in seconds. The solve's error
+/// grows with the step (the 10x10 room vents ~22 % slower at 0.25 s steps than at 0.1 s), so a
+/// longer tick is solved in equal substeps; ticks up to this length take one solve. Mixing runs once
+/// per substep too: the swap is explicit, so its share per border (FLUX_MIXING_RATE times the
+/// substep, 0.2 at most) must stay at most 0.25, or a tile with four open borders could give away
+/// more than it holds.
+pub(crate) const FLUX_SUBSTEP_SECONDS_MAX: f32 = FLUX_TUNING_TICK_SECONDS;
+
+/// Pressure-flux model: conductance between two open neighbouring tiles, per game second (100 per
+/// 0.15 s tick). Large, so a room evens out its pressure within a tick or two, as sound would.
+pub(crate) const FLUX_CONDUCTANCE: f32 = 100.0 / FLUX_TUNING_TICK_SECONDS;
+
+/// Pressure-flux model: the fastest vent conductance (tile to space), per game second. A 10x10 room
+/// with a 1-tile hole reaches 10 % pressure in about 0.75 s.
+pub(crate) const FLUX_VENT_CONDUCTANCE_MAX: f32 = 840.0;
+
+/// Pressure-flux model: the slowest vent conductance, per game second. The same room takes about
+/// 1.5 s, inside the real-life band of 1.2-1.9 s.
+pub(crate) const FLUX_VENT_CONDUCTANCE_MIN: f32 = 230.0;
 
 /// Pressure-flux model: the vent conductance until BYOND sets one.
 pub(crate) const FLUX_VENT_CONDUCTANCE_DEFAULT: f32 = FLUX_VENT_CONDUCTANCE_MAX;
@@ -274,9 +291,9 @@ pub(crate) const FLUX_TOLERANCE_RELATIVE: f64 = 1e-6;
 /// legacy solver for that tick.
 pub(crate) const FLUX_MAX_PASSES: usize = 400;
 
-/// Pressure-flux model: share of the smaller side's moles two open neighbours swap per tick to mix
-/// their gases, today's diffusion rate.
-pub(crate) const FLUX_MIXING_RATE: f32 = DIFFUSION_SPEED;
+/// Pressure-flux model: share of the smaller side's moles two open neighbours swap to mix their
+/// gases, per game second: today's diffusion rate per 0.15 s tick.
+pub(crate) const FLUX_MIXING_RATE: f32 = DIFFUSION_SPEED / FLUX_TUNING_TICK_SECONDS;
 
 /// Pressure-flux model: share of the swapped gases' heat that crosses with them when two open
 /// neighbours mix, so heat spreads in still air at today's rate (legacy weighs the heat that flows

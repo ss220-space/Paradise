@@ -19,6 +19,11 @@
 	integer = FALSE
 	min_val = 0
 
+/// How fast a hull breach vents in MILLA's flux air model: the conductance from a tile to space per game second. Read once when SSair starts. MILLA clamps it to 230-840; 840 vents a 10x10 room to 10 % pressure in about 0.75 s, 230 in about 1.5 s.
+/datum/config_entry/number/milla_vent_conductance
+	default = 840
+	integer = FALSE
+
 /datum/config_entry/keyed_list/multiplicative_movespeed
 	key_mode = KEY_MODE_TYPE
 	value_mode = VALUE_MODE_NUM

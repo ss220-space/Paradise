@@ -13,6 +13,11 @@ REVIVAL_CLONING 1
 ## Amount of time (in hundredths of seconds) for which a brain retains the "spark of life" after the person's death (set to -1 for infinite)
 REVIVAL_BRAIN_LIFE -1
 
+### AIR ###
+## How fast a hull breach vents: the conductance from a tile to space per game second, read when the air subsystem starts.
+## Allowed range 230-840 (values outside it are clamped). 840 vents a 10x10 room to 10% pressure in about 0.75 s, 230 in about 1.5 s.
+MILLA_VENT_CONDUCTANCE 840
+
 ### AUTO TOGGLE OOC DURING ROUND ###
 #Uncomment this if you want OOC to be automatically disabled during the round, it will be enabled during the lobby and after the round end results.
 #AUTO_TOGGLE_OOC_DURING_ROUND
