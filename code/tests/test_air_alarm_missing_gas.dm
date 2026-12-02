@@ -22,6 +22,18 @@
 	for(var/gas_key, gas_danger in levels)
 		TEST_ASSERT_EQUAL(gas_danger, ATMOS_ALARM_NONE, "station air should raise no alarm for [gas_key]")
 
+	// The result is a copy of the cached levels: station air read before must not change what a room without oxygen reads.
+	levels = alarm.gas_danger_levels(no_oxygen)
+	TEST_ASSERT_EQUAL(levels[/datum/gas/oxygen], ATMOS_ALARM_DANGER, "after station air, a room of nitrogen should still be in danger for oxygen")
+
+	// A lower limit with a warning level only gives a warning, not danger, for a gas the room has none of.
+	var/datum/tlv/n2o_limit = alarm.TLV[/datum/gas/nitrous_oxide]
+	n2o_limit.min1 = 5
+	n2o_limit.min2 = -1
+	alarm.tlv_changed()
+	levels = alarm.gas_danger_levels(station_air)
+	TEST_ASSERT_EQUAL(levels[/datum/gas/nitrous_oxide], ATMOS_ALARM_WARNING, "a warning-only lower limit should warn for a room without that gas")
+
 	// The UI goes through the same check, and a lower limit set in game counts for a gas the room has none of.
 	var/datum/tlv/plasma_limit = alarm.TLV[/datum/gas/plasma]
 	plasma_limit.min2 = 1

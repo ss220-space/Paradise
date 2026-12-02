@@ -71,9 +71,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/thermostat_state = FALSE
 
 	var/list/TLV = list()
-	/// The gases in `TLV` with a lower limit, which the alarm checks even when the air holds none of them.
+	/// Each gas in `TLV` with a lower limit, mapped to its danger level when the air holds none of it.
 	/// Built by `tlv_changed()`.
-	var/list/gas_minimum_keys
+	var/list/gas_minimum_dangers = list()
 
 	var/report_danger_level = TRUE
 
@@ -595,24 +595,20 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 /obj/machinery/alarm/proc/gas_danger_levels(datum/gas_mixture/environment)
 	var/list/gas_data = environment.moles
 	var/GET_PP = R_IDEAL_GAS_EQUATION * environment.temperature() / environment.return_volume()
-	. = list()
-	var/datum/tlv/gas_limit
+	// Gases the air holds overwrite their entry; the ones it lacks keep the level for no gas.
+	. = gas_minimum_dangers.Copy()
 	for(var/gas_key, moles in gas_data)
-		gas_limit = TLV[gas_key]
+		var/datum/tlv/gas_limit = TLV[gas_key]
 		if(gas_limit)
 			.[gas_key] = gas_limit.get_danger_level(moles * GET_PP)
-	for(var/gas_key in gas_minimum_keys)
-		if(!gas_data[gas_key])
-			gas_limit = TLV[gas_key]
-			.[gas_key] = gas_limit.get_danger_level(0)
 
-/// Call after `TLV` or any of its limits changes: rebuilds `gas_minimum_keys`.
+/// Call after `TLV` or any of its limits changes: rebuilds `gas_minimum_dangers`.
 /obj/machinery/alarm/proc/tlv_changed()
-	gas_minimum_keys = list()
+	gas_minimum_dangers = list()
 	for(var/gas_key, gas_tlv in TLV)
 		var/datum/tlv/gas_limit = gas_tlv
 		if(ispath(gas_key, /datum/gas) && (gas_limit.min1 > 0 || gas_limit.min2 > 0))
-			gas_minimum_keys += gas_key
+			gas_minimum_dangers[gas_key] = gas_limit.get_danger_level(0)
 
 /obj/machinery/alarm/proc/has_rcon_access(mob/user)
 	return user && (isAI(user) || allowed(user) || (obj_flags & EMAGGED) || rcon_setting == RCON_YES)
