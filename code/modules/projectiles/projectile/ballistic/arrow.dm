@@ -3,10 +3,10 @@
 	icon_state = "arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow
 	range = 10
-	damage = 25
+	damage = 30
 	flag = MELEE
 	miss_sound = SFX_ARROW_MISS
-	var/faction_bonus_damage = 13
+	var/faction_bonus_damage = 15
 	var/nemesis_factions = MINING_FACTIONS
 	var/nemesis_faction = FALSE
 
@@ -46,9 +46,9 @@
 	icon_state = "bone_arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow/bone_tipped
 	range = 12
-	damage = 45
-	armour_penetration = -10
-	faction_bonus_damage = 23
+	damage = 32
+	armour_penetration = 20
+	faction_bonus_damage = 38
 
 /obj/projectile/bullet/reusable/arrow/jagged //alternative arrow, made from fishing
 	name = "jagged-tipped arrow"
@@ -56,7 +56,7 @@
 	ammo_type = /obj/item/ammo_casing/caseless/arrow/jagged
 	range = 12
 	damage = 50
-	armour_penetration = -30
+	armour_penetration = -20
 	faction_bonus_damage = 60
 
 /obj/projectile/bullet/reusable/arrow/modern
@@ -78,8 +78,7 @@
 	icon_state = "gibtonite_arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow
 	range = 12
-	damage = 50
-	armour_penetration = 10
+	damage = 70
 	faction_bonus_damage = 200
 	damage_type = BURN
 	flag = BOMB
