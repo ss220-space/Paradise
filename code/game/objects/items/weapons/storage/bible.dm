@@ -155,7 +155,7 @@
 	add_attack_logs(user, target, "Hit with [src]")
 
 	if(iscarbon(user))
-		target.LAssailant = user
+		target.LAssailant = WEAKREF(user)
 	else
 		target.LAssailant = null
 
@@ -279,6 +279,6 @@
 	if(!HAS_MIND_TRAIT(user, TRAIT_HOLY) || !ishuman(user))
 		return FALSE
 	var/mob/living/carbon/human/H = user
-	if(!src || !H.is_type_in_hands(src) || H.incapacitated())
+	if(!src || !H.is_type_in_hands(src) || H.incapacitated)
 		return FALSE
 	return TRUE

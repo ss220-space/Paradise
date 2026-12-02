@@ -2,6 +2,7 @@
 
 	init_datum_subtypes(/datum/wryn_building, GLOB.wryn_structures, null, "name")
 	init_datum_subtypes(/datum/zombie_class, GLOB.zombie_classes, null, "name")
+	init_datum_subtypes(/datum/chem_property, GLOB.chemical_properties_list, null, "name")
 
 	init_datum_subtypes(/datum/robot_skin, GLOB.robot_skins, null, "type")
 
@@ -65,22 +66,22 @@
 		GLOB.pai_software_by_key[software_instance.id] = software_instance
 
 	// Setup loadout gear
-	for(var/datum/gear/gear_type as anything in subtypesof(/datum/gear))
+	for(var/datum/gear/gear_type as anything in valid_subtypesof(/datum/gear))
 		if(gear_type == gear_type.path)
-			continue
-
-		if(gear_type == gear_type.subtype_path)
 			continue
 
 		if(!gear_type.index_name)
 			stack_trace("Loadout - Missing index name: [gear_type]")
 			continue
+
 		if(!gear_type.cost)
 			stack_trace("Loadout - Missing cost: [gear_type]")
 			continue
+
 		if(!gear_type.path)
 			stack_trace("Loadout - Missing path definition: [gear_type]")
 			continue
+
 		gear_type = new gear_type
 		var/obj/gear_item = gear_type.path
 		var/list/gear_tweaks = list()
@@ -264,7 +265,7 @@
 /proc/init_datum_subtypes(prototype, list/output_list, list/excluded_types, association_variable)
 	if(!istype(output_list))
 		output_list = list()
-	for(var/subtype_path in subtypesof(prototype) - excluded_types)
+	for(var/subtype_path in valid_subtypesof(prototype) - excluded_types)
 		var/datum/new_datum = new subtype_path()
 		if(istype(new_datum))
 			var/association_value
@@ -424,7 +425,7 @@
 		EQUIPMENT("Soap", /obj/item/soap/nanotrasen, 400),
 		EQUIPMENT("Space Cash", /obj/item/stack/spacecash/magic_linked, 2500),
 		EQUIPMENT("Whiskey", /obj/item/reagent_containers/cup/glass/bottle/whiskey, 500),
-		EQUIPMENT("HRD-MDE Project Box", /obj/item/storage/box/hardmode_box, 2500),
+		EQUIPMENT("HRD-MDE Medal Box", /obj/item/storage/lockbox/medal/hardmode_box, 300),
 	)
 	prize_list["Extra"] = list(
 		EQUIPMENT("Extra ID", /obj/item/card/id/golem, 250),

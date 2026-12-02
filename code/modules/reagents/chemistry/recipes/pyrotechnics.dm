@@ -172,18 +172,17 @@
 /datum/chemical_reaction/blackpowder_explosion/on_reaction(datum/reagents/holder, created_volume)
 	var/location = get_turf(holder.my_atom)
 	do_sparks(2, TRUE, location)
-	addtimer(CALLBACK(src, PROC_REF(blackpowder_detonate), holder, created_volume), rand(5, 15))
+	addtimer(CALLBACK(src, PROC_REF(blackpowder_detonate),holder.my_atom, location, created_volume), randfloat(0.5 SECONDS, 1.5 SECONDS))
 
-/datum/chemical_reaction/blackpowder_explosion/proc/blackpowder_detonate(datum/reagents/holder, created_volume)
-	var/turf/T = get_turf(holder.my_atom)
+/datum/chemical_reaction/blackpowder_explosion/proc/blackpowder_detonate(atom/holder_atom, turf/location, created_volume)
 	var/ex_severe = round(created_volume / 100)
 	var/ex_heavy = round(created_volume / 42)
 	var/ex_light = round(created_volume / 20)
 	var/ex_flash = round(created_volume / 8)
-	explosion(T, devastation_range = ex_severe, heavy_impact_range = ex_heavy, light_impact_range = ex_light, flash_range = ex_flash, adminlog = TRUE, cause = src)
+	explosion(location, devastation_range = ex_severe, heavy_impact_range = ex_heavy, light_impact_range = ex_light, flash_range = ex_flash, adminlog = TRUE, cause = src)
 	// If this black powder is in a decal, remove the decal, because it just exploded
-	if(istype(holder.my_atom, /obj/effect/decal/cleanable/dirt/blackpowder))
-		qdel(holder.my_atom)
+	if(istype(holder_atom, /obj/effect/decal/cleanable/dirt/blackpowder))
+		qdel(holder_atom)
 
 /datum/chemical_reaction/flash_powder
 	name = "Flash powder"
@@ -249,6 +248,33 @@
 	required_reagents = list(/datum/reagent/fuel = 1, /datum/reagent/consumable/sugar = 1, /datum/reagent/consumable/ethanol = 1)
 	result_amount = 3
 	mix_message = "The mixture congeals into a sticky gel."
+
+/datum/chemical_reaction/chemfire
+	name = "Napalm fire"
+	id = "napalm_fire"
+	result = /datum/reagent/napalm
+	required_reagents = list(/datum/reagent/aluminum = 1, /datum/reagent/toxin/phoron = 1, /datum/reagent/acid = 1)
+	result_amount = 1
+	mix_sound = null
+
+/datum/chemical_reaction/chemfire/on_reaction(datum/reagents/holder, created_volume)
+	. = ..()
+	holder.trigger_volatiles = TRUE
+	return
+
+/datum/chemical_reaction/custom/sticky
+	name = "Sticky-Napalm"
+	id = "stickynapalm"
+	result = /datum/reagent/napalm/sticky
+	required_reagents = list(/datum/reagent/napalm = 1, /datum/reagent/fuel = 1)
+	result_amount = 2
+
+/datum/chemical_reaction/custom/high_damage
+	name = "High-Combustion Napalm Fuel"
+	id = "highdamagenapalm"
+	result = /datum/reagent/napalm/high_damage
+	required_reagents = list(/datum/reagent/napalm = 1, /datum/reagent/clf3 = 1)
+	result_amount = 2
 
 /datum/chemical_reaction/smoke_powder
 	name = "smoke_powder"

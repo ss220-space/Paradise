@@ -74,7 +74,7 @@
 	return "plural"
 
 /obj/item/clothing/glasses/click_alt(mob/living/carbon/human/user)
-	if(!istype(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!istype(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	over_mask = !over_mask
@@ -83,7 +83,7 @@
 	balloon_alert(user, "ношение [over_mask ? "поверх маски" : "под маской"]")
 
 /obj/item/clothing/glasses/attackby(obj/item/I, mob/living/carbon/human/user, params)
-	if(!ishuman(user) || user.incapacitated())
+	if(!ishuman(user) || user.incapacitated)
 		return ..()
 
 	if(istype(I, /obj/item/clothing/glasses/regular))
@@ -344,14 +344,13 @@
 /obj/item/clothing/glasses/sunglasses/lasers/equipped(mob/user, slot, initial = FALSE) //grant them laser eyes upon equipping it.
 	. = ..()
 	if(slot == ITEM_SLOT_EYES)
-		ADD_TRAIT(user, TRAIT_LASEREYES, UNIQUE_TRAIT_SOURCE(src))
-		user.update_mutations()
+		user.AddSpell(new /datum/action/cooldown/spell/pointed/projectile/lasereyes)
+	else
+		user.RemoveSpell(/datum/action/cooldown/spell/pointed/projectile/lasereyes)
 
 /obj/item/clothing/glasses/sunglasses/lasers/dropped(mob/living/user, slot, silent = FALSE)
 	. = ..()
-	if(slot == ITEM_SLOT_EYES)
-		REMOVE_TRAIT(user, TRAIT_LASEREYES, UNIQUE_TRAIT_SOURCE(src))
-		user.update_mutations()
+	user.RemoveSpell(/datum/action/cooldown/spell/pointed/projectile/lasereyes)
 
 /obj/item/clothing/glasses/sunglasses/blindfold
 	name = "blindfold"
@@ -1179,7 +1178,7 @@
 	toggle_veil(user)
 
 /obj/item/clothing/glasses/proc/toggle_veil(mob/living/carbon/human/user)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return FALSE
 	. = TRUE
 	up = !up

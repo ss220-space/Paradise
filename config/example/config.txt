@@ -55,6 +55,9 @@ AUTO_DESPAWN_AFK 0
 ## Comment this out to stop admins being able to choose their personal ooccolor
 ALLOW_ADMIN_OOCCOLOR
 
+## Uncomment to forbid sending server log files to admins' computers (Open, Download, Download Folder in Get Server Logs). Viewing logs in game stays allowed.
+#FORBID_LOG_DOWNLOAD
+
 ## If metadata is supported
 ALLOW_METADATA
 
@@ -290,6 +293,13 @@ PLAYER_REROUTE_CAP 0
 ## Gets overriden by KILL_ON_SHUTDOWN
 #SHUTDOWN_SHELL_COMMAND taskkill /f /im dreamdaemon.exe
 
+## Virtual memory size of the server process, in MiB, at which admins get a warning. Acts once per round. 0 disables
+VSZ_WARN_MB 3500
+## Virtual memory size, in MiB, at which a non-recallable emergency shuttle is called while the round is in progress. Acts once per round, and only with SHUTDOWN_ON_REBOOT. 0 disables
+VSZ_EVAC_MB 3800
+## Virtual memory size, in MiB, at which the round ends at once through the normal round end and reboot. Acts once per round, and only with SHUTDOWN_ON_REBOOT. 0 disables
+VSZ_END_MB 3900
+
 ## Uncomment this to disable karma and unlock all karma purchases for players by default
 #DISABLE_KARMA
 
@@ -405,6 +415,8 @@ TOPIC_FILTERING_WHITELIST 127.0.0.1
 ## Silero Text-to-speech
 #TTS_TOKEN_SILERO mytoken
 #TTS_URL_SILERO https://example.com
+## Local TTS effects service (tools/tts_effects); the path is this server's --root name. Unset: effects run through ffmpeg in a shell.
+#TTS_EFFECTS_URL http://127.0.0.1:5005/main
 #TTS_ENABLED
 #TTS_CACHE
 

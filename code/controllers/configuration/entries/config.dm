@@ -99,6 +99,10 @@
 /// allows admins with relevant permissions to have their own ooc colour
 /datum/config_entry/flag/allow_admin_ooccolor
 
+/// Forbids sending server log files to clients (Open, Download, Download Folder in Get Server Logs). View in game stays.
+/datum/config_entry/flag/forbid_log_download
+	protection = CONFIG_ENTRY_LOCKED
+
 /// Time it takes for the server to start the game
 /datum/config_entry/number/pregame_timestart
 	default = 240
@@ -756,6 +760,10 @@
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/shutdown_shell_command/ValidateAndSet(str_val)
+	if(config?.loaded)
+		if(str_val != GLOB.shutdown_shell_command && (str_val || GLOB.shutdown_shell_command))
+			log_config("[name] changed in the config file; the new value applies only after a server restart.")
+		return TRUE
 	. = ..()
 	if(.)
 		GLOB.shutdown_shell_command = config_entry_value
@@ -893,6 +901,21 @@
 	if(.)
 		config_entry_value *= 10 //documented as seconds in config.txt
 
+/// Virtual memory size of the server process, in MiB, at which admins are warned once per round. 0 disables
+/datum/config_entry/number/vsz_warn_mb
+	default = 3500
+	min_val = 0
+
+/// Virtual memory size of the server process, in MiB, at which a non-recallable shuttle is called once per round. 0 disables
+/datum/config_entry/number/vsz_evac_mb
+	default = 3800
+	min_val = 0
+
+/// Virtual memory size of the server process, in MiB, at which the round ends at once. 0 disables
+/datum/config_entry/number/vsz_end_mb
+	default = 3900
+	min_val = 0
+
 /// Pop requirement for the server to be removed from the hub
 /datum/config_entry/number/max_hub_pop
 	min_val = 0
@@ -908,3 +931,5 @@
 	default = TRUE
 
 /datum/config_entry/flag/grey_assistants
+
+/datum/config_entry/flag/debug_admin_hrefs

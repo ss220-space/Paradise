@@ -25,6 +25,8 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 	drink_icon = "glass_clear"
 	drink_name = "Стакан воды"
 	drink_desc = "Обычный стакан обычной воды."
+	chemfiresupp = TRUE
+	intensitymod = -3
 	var/water_temperature = COLD_WATER_TEMPERATURE	// As reagents don't have a temperature value, we'll just use 10 celsius.
 
 /// How many wet stacks you get per units of water when it's applied by touch.
@@ -218,13 +220,17 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 		return
 	if(volume < 3)
 		return
-	if(!data["donor"] || ishuman(data["donor"]))
+	var/donor = data["donor"]
+	if(isweakref(donor))
+		var/datum/weakref/donor_ref = donor
+		donor = donor_ref.resolve()
+	if(!donor || ishuman(donor))
 		var/obj/effect/decal/cleanable/blood/blood_prop = locate() in T //find some blood here
 		if(!blood_prop) //first blood!
 			blood_prop = new(T)
 			blood_prop.blood_DNA[data["blood_DNA"]] = data["blood_type"]
 
-	else if(isalien(data["donor"]))
+	else if(isalien(donor))
 		var/obj/effect/decal/cleanable/blood/xeno/blood_prop = locate() in T
 		if(!blood_prop)
 			blood_prop = new(T)

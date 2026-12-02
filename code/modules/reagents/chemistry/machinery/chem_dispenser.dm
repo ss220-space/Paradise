@@ -37,7 +37,7 @@
 		/datum/reagent/saltpetre, /datum/reagent/ammonia,
 		/datum/reagent/diethylamine, /datum/reagent/fuel,
 	)
-	var/list/hacked_reagents = list(/datum/reagent/toxin)
+	var/list/hacked_reagents = list(/datum/reagent/toxin, /datum/reagent/toxin/phoron)
 	var/is_drink = FALSE
 	var/base_skill = /datum/skill/medical/chemistry
 	var/dispence_skill_name = CHEMISTRY_DISPENSE_RAND_SIZE
@@ -403,7 +403,7 @@
 		/datum/reagent/consumable/drink/milk/soymilk, /datum/reagent/consumable/drink/cold/space_up,
 		/datum/reagent/consumable/drink/cold/spacemountainwind, /datum/reagent/consumable/sugar,
 		/datum/reagent/consumable/drink/tea, /datum/reagent/consumable/drink/tomatojuice,
-		/datum/reagent/consumable/drink/cold, /datum/reagent/water,
+		/datum/reagent/consumable/drink/cold/tonic, /datum/reagent/water,
 		/datum/reagent/consumable/drink/watermelonjuice,
 	)
 	upgrade_reagents = list(
@@ -899,11 +899,12 @@
 	is_drink = TRUE
 	dispensable_reagents = list(
 		/datum/reagent/water, /datum/reagent/consumable/drink/cold/ice,
+		/datum/reagent/consumable/drink/milk,
 		/datum/reagent/consumable/drink/milk/soymilk, /datum/reagent/consumable/drink/coffee,
 		/datum/reagent/consumable/drink/tea, /datum/reagent/consumable/hot_coco,
 		/datum/reagent/consumable/drink/cold/space_cola, /datum/reagent/consumable/drink/cold/spacemountainwind,
 		/datum/reagent/consumable/drink/cold/dr_gibb, /datum/reagent/consumable/drink/cold/space_up,
-		/datum/reagent/consumable/drink/cold, /datum/reagent/consumable/drink/cold/sodawater,
+		/datum/reagent/consumable/drink/cold/tonic, /datum/reagent/consumable/drink/cold/sodawater,
 		/datum/reagent/consumable/drink/cold/lemon_lime, /datum/reagent/consumable/drink/grapejuice,
 		/datum/reagent/consumable/sugar, /datum/reagent/consumable/drink/orangejuice,
 		/datum/reagent/consumable/drink/lemonjuice, /datum/reagent/consumable/drink/limejuice,
@@ -976,3 +977,4 @@
 
 #undef UPDATE_TYPE_HACK
 #undef UPDATE_TYPE_COMPONENTS
+

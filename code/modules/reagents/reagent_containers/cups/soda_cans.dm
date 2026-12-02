@@ -57,7 +57,7 @@
 /obj/item/reagent_containers/cup/soda_cans/CtrlClick(mob/living/user)
 	if(!can_shake || !ishuman(user))
 		return ..()
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		balloon_alert(user, "невозможно в данный момент!")
 		return ..()
 	var/mob/living/carbon/human/H = user
@@ -503,7 +503,7 @@
 	name = "T-Borg's Tonic Water"
 	desc = "Вкус странный, но, по крайней мере, хинин держит Космическую Малярию на расстоянии."
 	icon_state = "tonic"
-	list_reagents = list(/datum/reagent/consumable/drink/cold = 50)
+	list_reagents = list(/datum/reagent/consumable/drink/cold/tonic = 50)
 
 /obj/item/reagent_containers/cup/soda_cans/tonic/get_ru_names()
 	return alist(
