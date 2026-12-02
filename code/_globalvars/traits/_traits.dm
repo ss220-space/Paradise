@@ -348,6 +348,9 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 	/obj/item/gun = list(
 		"TRAIT_GUN_BURST_FIRING" = TRAIT_GUN_BURST_FIRING,
 	),
+	/obj/item/reagent_containers = list(
+		"TRAIT_CAN_MIX_REAGENTS" = TRAIT_CAN_MIX_REAGENTS,
+	),
 	// MARK: Station traits
 	/datum/controller/subsystem/processing/station = list(
 		"STATION_TRAIT_ACCUMULATOR_RIFLE_ARMORY" = STATION_TRAIT_ACCUMULATOR_RIFLE_ARMORY,
