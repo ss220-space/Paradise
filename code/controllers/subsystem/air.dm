@@ -300,6 +300,8 @@ SUBSYSTEM_DEF(air)
 	var/timer = TICK_USAGE_REAL
 
 	if(currentpart == SSAIR_DEFERREDPIPENETS || !resumed)
+		// A fresh cycle starts here even if the last one was cut off in a later stage, so a pause in this stage resumes here.
+		currentpart = SSAIR_DEFERREDPIPENETS
 		timer = TICK_USAGE_REAL
 
 		build_pipenets(resumed)
@@ -583,8 +585,10 @@ SUBSYSTEM_DEF(air)
 			var/turf/simulated/simulated_turf = turf
 			if(istype(simulated_turf))
 				if(isnull(simulated_turf.active_hotspot))
-					// Wasn't an active hotspot before, add it.
-					hotspots += simulated_turf
+					// Wasn't an active hotspot before, add it if something burnt here.
+					// MILLA also reports tiles that are only hot, and update_hotspot() would drop those again without making a hotspot.
+					if(fuel_burnt >= 0.001)
+						hotspots += simulated_turf
 				else
 					var/obj/effect/hotspot/active_hotspot = simulated_turf.active_hotspot
 					active_hotspot.temperature = temperature

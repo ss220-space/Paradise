@@ -8,6 +8,9 @@
 		if(isitem(object))
 			// Items can't block atmos.
 			continue
+		if(QDELING(object))
+			// It's on its way out, so it's not blocking anything.
+			continue
 		if(!object.CanAtmosPass(direction))
 			return FALSE
 

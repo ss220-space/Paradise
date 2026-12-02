@@ -732,6 +732,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		return UI_CLOSE
 
 	. = shorted ? UI_DISABLED : UI_INTERACTIVE
+	// With remote control off, only users at the alarm, silicons and admins may change it; an atmos console only shows it.
+	if(rcon_setting == RCON_NO && !Adjacent(user) && !issilicon(user) && !user.can_admin_interact())
+		. = UI_DISABLED
 
 	return min(..(), .)
 

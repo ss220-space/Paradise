@@ -210,7 +210,7 @@
 		var/milla_superconductivity = list(0, 0, 0, 0)
 		return list(milla_atmos_airtight, milla_superconductivity)
 
-	// The loop below does what CanAtmosPass() does for the objects here, and also skips the ones being deleted.
+	// The loop below does what CanAtmosPass() does for the objects here; both skip the ones being deleted.
 	var/milla_atmos_airtight = list(FALSE, FALSE, FALSE, FALSE)
 
 	var/milla_superconductivity = list(

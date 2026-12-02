@@ -16,6 +16,7 @@
 #include "test_air_blocker_seals.dm"
 #include "test_air_effect_rate.dm"
 #include "test_air_machinery_rate.dm"
+#include "test_air_upstream_fixes.dm"
 #include "test_announcements.dm"
 #include "test_asset_smart_cache.dm"
 #include "test_atmos_requirements_damage.dm"
