@@ -89,7 +89,7 @@
 	P.add_raw_text("Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]\n")
 	P.add_raw_text("Уровень повреждений: [span_color("[scan_data["damageLevels"]["oxy"]]", "#0080ff")] - [span_color("[scan_data["damageLevels"]["tox"]]", "green")] - [span_color("[scan_data["damageLevels"]["burn"]]", "#FF8000")] - [span_color("[scan_data["damageLevels"]["brute"]]", "red")]\n")
 	P.add_raw_text("Температура тела: [scan_data["bodyTemperatureC"]] °C ([scan_data["bodyTemperatureF"]] °F)\n")
-  P.add_raw_text("Внутренняя температура тела: [scan_data["coreTemperatureC"]] °C ([scan_data["coreTemperatureF"]] °F)\n")
+	P.add_raw_text("Внутренняя температура тела: [scan_data["coreTemperatureC"]] °C ([scan_data["coreTemperatureF"]] °F)\n")
 	var/pulse_color = (scan_data["pulse_status"] == PULSE_NORM ? "#0080ff" : "red")
 	var/pulse_text = "[scan_data["pulse"]] уд/мин."
 	P.add_raw_text("Пульс: [span_color(pulse_text, pulse_color)]\n")
