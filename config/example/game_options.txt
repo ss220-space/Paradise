@@ -18,6 +18,17 @@ REVIVAL_BRAIN_LIFE -1
 ## Allowed range 230-840 (values outside it are clamped). 840 vents a 10x10 room to 10% pressure in about 0.75 s, 230 in about 1.5 s.
 MILLA_VENT_CONDUCTANCE 840
 
+## Wind push. Force F = AIR_PUSH_FORCE_SCALE * sqrt(wind * gas amount in atmospheres); grip R = mass * gravity * grip (walking, lying, no-slip shoes, magboots).
+## The outcome follows r = F / R: from AIR_PUSH_R_SOUND mobs hear the wind, from AIR_PUSH_R_STAGGER they stagger a step,
+## from AIR_PUSH_R_SLIP they slip and fall, from AIR_PUSH_R_THROW they are thrown. Read at the start of each air cycle.
+AIR_PUSH_FORCE_SCALE 447
+AIR_PUSH_R_SOUND 0.5
+AIR_PUSH_R_STAGGER 1
+AIR_PUSH_R_SLIP 2
+AIR_PUSH_R_THROW 5
+## The most wind throws per air cycle; the rest slip instead.
+AIR_PUSH_THROW_CAP 15
+
 ### AUTO TOGGLE OOC DURING ROUND ###
 #Uncomment this if you want OOC to be automatically disabled during the round, it will be enabled during the lobby and after the round end results.
 #AUTO_TOGGLE_OOC_DURING_ROUND

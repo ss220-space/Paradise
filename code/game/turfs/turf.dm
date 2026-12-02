@@ -1047,20 +1047,6 @@
 		wind_effect = current_wind
 
 	current_wind.dir = wind_direction(wind_x, wind_y)
-
-	// This is a horrible (but fast) way to do this. Don't copy it.
-	// It's only used here because we know we're in safe code and this method is called a ton.
-	var/datum/gas_mixture/air
-	if(isnull(bound_air) || bound_air.lastread < SSair.milla_tick)
-		air = get_air()
-	else
-		air = bound_air
-
-	var/wind_x_cached = wind_x
-	var/wind_y_cached = wind_y
-
-	var/wind = MAGNITUDE(wind_x_cached, wind_y_cached)
-	var/wind_strength = wind * air.total_moles() / MOLES_CELLSTANDARD
 	current_wind.alpha = min(255, 5 + wind_strength * 25)
 	return TRUE
 

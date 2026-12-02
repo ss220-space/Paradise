@@ -20,6 +20,8 @@
 	var/wind_x = null
 	/// Wind's Y component
 	var/wind_y = null
+	/// Wind times the gas amount in standard tiles (|flow| * moles / MOLES_CELLSTANDARD), from the same MILLA record as wind_x and wind_y
+	var/wind_strength = 0
 	/// Wind effect
 	var/obj/effect/wind/wind_effect = null
 

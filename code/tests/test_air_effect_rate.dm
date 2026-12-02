@@ -63,7 +63,7 @@
 	if(counting)
 		slips++
 
-/turf/simulated/floor/plating/air_effect_counter/high_pressure_movements(flow_x, flow_y)
+/turf/simulated/floor/plating/air_effect_counter/high_pressure_movements(flow_x, flow_y, wind_strength)
 	if(counting)
 		wind_pushes++
 

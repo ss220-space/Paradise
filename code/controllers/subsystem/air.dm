@@ -144,6 +144,16 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
+	// Wind push settings, copied from the config at the start of each air cycle.
+	var/air_push_force_scale = AIR_PUSH_FORCE_SCALE_DEFAULT
+	var/air_push_r_sound = AIR_PUSH_R_SOUND_DEFAULT
+	var/air_push_r_stagger = AIR_PUSH_R_STAGGER_DEFAULT
+	var/air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
+	var/air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
+	var/air_push_throw_cap = AIR_PUSH_THROW_CAP_DEFAULT
+	/// Wind throws made in this air cycle; reset when the cycle's interesting-tiles stage starts, not when a paused stage resumes.
+	var/air_push_throws_this_cycle = 0
+
 #ifdef UNIT_TESTS
 	/// Interesting-tile entries that unit tests add to every cycle's list from MILLA, in its flat layout.
 	var/list/test_interesting_tiles = list()
@@ -499,6 +509,8 @@ SUBSYSTEM_DEF(air)
 
 /datum/controller/subsystem/air/proc/process_interesting_tiles(resumed = 0)
 	if(!resumed)
+		load_air_push_config()
+		air_push_throws_this_cycle = 0
 		// Fetch the list of interesting tiles from MILLA.
 		src.currentrun = get_interesting_atmos_tiles()
 #ifdef UNIT_TESTS
@@ -604,6 +616,8 @@ SUBSYSTEM_DEF(air)
 		if(reasons & MILLA_INTERESTING_REASON_WIND)
 			var/x_flow = currentrun[offset + MILLA_INDEX_AIRFLOW_X]
 			var/y_flow = currentrun[offset + MILLA_INDEX_AIRFLOW_Y]
+			// The gas amount comes with the record, so neither the push nor the wind effect reads the tile's air again.
+			var/wind_strength = MAGNITUDE(x_flow, y_flow) * MILLA_RECORD_TOTAL_MOLES(currentrun, offset) / MOLES_CELLSTANDARD
 
 			var/turf/simulated/simulated_turf = turf
 			if(istype(simulated_turf))
@@ -613,7 +627,8 @@ SUBSYSTEM_DEF(air)
 				simulated_turf.wind_tick = milla_tick
 				simulated_turf.wind_x = x_flow
 				simulated_turf.wind_y = y_flow
-			turf.high_pressure_movements(x_flow, y_flow)
+				simulated_turf.wind_strength = wind_strength
+			turf.high_pressure_movements(x_flow, y_flow, wind_strength)
 
 		currentrun.len -= MILLA_INTERESTING_TILE_SIZE
 		if(MC_TICK_CHECK)
@@ -646,6 +661,21 @@ SUBSYSTEM_DEF(air)
 			return
 
 	hotspots = new_hotspots
+
+/// Copies the wind push settings from the config, so the push does not look them up per atom.
+/datum/controller/subsystem/air/proc/load_air_push_config()
+	air_push_force_scale = CONFIG_GET(number/air_push_force_scale)
+	air_push_r_sound = CONFIG_GET(number/air_push_r_sound)
+	air_push_r_stagger = CONFIG_GET(number/air_push_r_stagger)
+	air_push_r_slip = CONFIG_GET(number/air_push_r_slip)
+	air_push_r_throw = CONFIG_GET(number/air_push_r_throw)
+	air_push_throw_cap = CONFIG_GET(number/air_push_throw_cap)
+
+#ifdef UNIT_TESTS
+/// Whether SSair is in a stage that reads windy tiles' air for the wind (interesting tiles or windy tiles); the stage defines are undefined outside this file.
+/datum/controller/subsystem/air/proc/in_wind_stage()
+	return state == SS_RUNNING && (currentpart == SSAIR_INTERESTING_TILES || currentpart == SSAIR_WINDY_TILES)
+#endif
 
 /datum/controller/subsystem/air/proc/process_windy_tiles(resumed = 0)
 	if(!resumed)

@@ -24,6 +24,41 @@
 	default = 840
 	integer = FALSE
 
+/// Wind push force scale: F = scale * sqrt(|flow| * moles / MOLES_CELLSTANDARD). Read by SSair at the start of each air cycle.
+/datum/config_entry/number/air_push_force_scale
+	default = AIR_PUSH_FORCE_SCALE_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r = F / R at which a mob hears the wind.
+/datum/config_entry/number/air_push_r_sound
+	default = AIR_PUSH_R_SOUND_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable staggers one step.
+/datum/config_entry/number/air_push_r_stagger
+	default = AIR_PUSH_R_STAGGER_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable slips.
+/datum/config_entry/number/air_push_r_slip
+	default = AIR_PUSH_R_SLIP_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable is thrown.
+/datum/config_entry/number/air_push_r_throw
+	default = AIR_PUSH_R_THROW_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the most wind throws per air cycle; the rest slip instead.
+/datum/config_entry/number/air_push_throw_cap
+	default = AIR_PUSH_THROW_CAP_DEFAULT
+	min_val = 0
+
 /datum/config_entry/keyed_list/multiplicative_movespeed
 	key_mode = KEY_MODE_TYPE
 	value_mode = VALUE_MODE_NUM

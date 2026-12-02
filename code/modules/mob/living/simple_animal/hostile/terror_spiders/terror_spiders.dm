@@ -435,7 +435,3 @@ GLOBAL_LIST_EMPTY(ts_spiderling_list)
 	. = ..()
 	if(istype(mover, /obj/projectile/terrorspider))
 		return TRUE
-
-/mob/living/simple_animal/hostile/poison/terror_spider/experience_pressure_difference(pressure_difference, direction)
-	if(!HAS_TRAIT(src, TRAIT_NEGATES_GRAVITY))
-		return ..()

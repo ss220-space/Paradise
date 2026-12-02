@@ -656,7 +656,7 @@
 		store_hitscan_collision(point_cache)
 	return TRUE
 
-/obj/projectile/experience_pressure_difference()
+/obj/projectile/experience_pressure_difference(force, direction, gravity)
 	return // Immune to gas flow.
 
 /obj/projectile/forceMove(atom/target)

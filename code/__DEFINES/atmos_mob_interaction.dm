@@ -38,4 +38,43 @@
 /// Wind pushes the same movable at most once per this much game time (4 air cycles of 250 ms before the cycle got shorter).
 #define AIR_PUSH_COOLDOWN (1 SECONDS)
 
+// Wind push by force against grip: F = scale * sqrt(|flow| * moles / MOLES_CELLSTANDARD), R = mass * gravity * grip, outcome by r = F / R.
+// The scale, the r thresholds and the throw cap are config entries; these are their code defaults.
+/// 1000 / sqrt(5): a standing mob in normal gravity is moved at the same wind as before the square root.
+#define AIR_PUSH_FORCE_SCALE_DEFAULT 447
+/// At this r a mob hears the wind.
+#define AIR_PUSH_R_SOUND_DEFAULT 0.5
+/// At this r a movable staggers: one step, at most once per AIR_PUSH_COOLDOWN.
+#define AIR_PUSH_R_STAGGER_DEFAULT 1
+/// At this r a movable slips: one step at most once per half AIR_PUSH_COOLDOWN, a standing mob without no-slip falls.
+#define AIR_PUSH_R_SLIP_DEFAULT 2
+/// At this r a movable is thrown along the wind.
+#define AIR_PUSH_R_THROW_DEFAULT 5
+/// Wind throws per air cycle; above it a throw becomes a slip.
+#define AIR_PUSH_THROW_CAP_DEFAULT 15
+/// Gravity never counts as less than this, so an atom in no gravity still has some grip.
+#define AIR_PUSH_MIN_GRAVITY 0.05
+/// Grip factors of a living mob, multiplied together.
+#define AIR_PUSH_GRIP_WALKING 1.5
+#define AIR_PUSH_GRIP_LYING 3
+#define AIR_PUSH_GRIP_NO_SLIP 2
+/// Magboots and innate gravity negation; gravity then counts as at least 1.
+#define AIR_PUSH_GRIP_NEGATES_GRAVITY 10
+
+/// Outcomes of a wind push.
+#define AIR_PUSH_NONE 0
+#define AIR_PUSH_STAGGER 1
+#define AIR_PUSH_SLIP 2
+#define AIR_PUSH_THROW 3
+
+/// Total moles in a MILLA interesting-tile record at `offset`, summed in the order copy_from_milla() fills a mixture, so it matches total_moles().
+#define MILLA_RECORD_TOTAL_MOLES(record, offset) (\
+	record[(offset) + MILLA_INDEX_OXYGEN] + record[(offset) + MILLA_INDEX_NITROGEN] + record[(offset) + MILLA_INDEX_CARBON_DIOXIDE] \
+	+ record[(offset) + MILLA_INDEX_PLASMA] + record[(offset) + MILLA_INDEX_WATER_VAPOR] + record[(offset) + MILLA_INDEX_HYPER_NOBLIUM] \
+	+ record[(offset) + MILLA_INDEX_NITROUS_OXIDE] + record[(offset) + MILLA_INDEX_NITRIUM] + record[(offset) + MILLA_INDEX_TRITIUM] \
+	+ record[(offset) + MILLA_INDEX_BZ] + record[(offset) + MILLA_INDEX_PLUOXIUM] + record[(offset) + MILLA_INDEX_MIASMA] \
+	+ record[(offset) + MILLA_INDEX_FREON] + record[(offset) + MILLA_INDEX_HYDROGEN] + record[(offset) + MILLA_INDEX_HEALIUM] \
+	+ record[(offset) + MILLA_INDEX_PROTO_NITRATE] + record[(offset) + MILLA_INDEX_ZAUKER] + record[(offset) + MILLA_INDEX_HALON] \
+	+ record[(offset) + MILLA_INDEX_HELIUM] + record[(offset) + MILLA_INDEX_ANTINOBLIUM] + record[(offset) + MILLA_INDEX_AGENT_B])
+
 #define MIASMA_CORPSE_MOLES 0.02

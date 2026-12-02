@@ -1025,11 +1025,37 @@ GAME_VERB_SRC(/mob/living, Examine_OOC, view(), "Мета-инфа (OOC)", VERB_
 	else
 		return pick("trails_1", "trails_2")
 
-/mob/living/experience_pressure_difference(flow_x, flow_y, pressure_resistance_prob_delta = 0)
+/mob/living/experience_pressure_difference(force, direction, gravity)
+	// Buckled to anything: held as before. Gust protection: immune.
+	if(buckled || move_resist == INFINITY || HAS_TRAIT(src, TRAIT_GUSTPROTECTION))
+		return AIR_PUSH_NONE
+
+	var/mass = max(move_resist, 1)
+	// What we pull is skipped by the wind, so its mass holds us back instead.
+	if(pulling && pulling.move_resist != INFINITY)
+		mass += max(pulling.move_resist, 1)
+
+	var/my_gravity = (movement_type & (FLYING | FLOATING)) ? 0 : gravity_state
+	var/grip = 1
+	// Magboots also give no-slip; their grip already covers it.
+	if(mob_negates_gravity())
+		grip *= AIR_PUSH_GRIP_NEGATES_GRAVITY
+		my_gravity = max(my_gravity, 1)
+	else if(air_push_has_no_slip())
+		grip *= AIR_PUSH_GRIP_NO_SLIP
+	if(body_position == LYING_DOWN)
+		grip *= AIR_PUSH_GRIP_LYING
+	if(m_intent == MOVE_INTENT_WALK)
+		grip *= AIR_PUSH_GRIP_WALKING
+
+	var/r = force / (mass * max(my_gravity, AIR_PUSH_MIN_GRAVITY) * grip)
+	if(r >= SSair.air_push_r_sound)
+		air_push_sound()
+	return apply_air_push(r, direction)
+
+/// The wind is strong enough to hear.
+/mob/living/proc/air_push_sound()
 	playsound(src, 'sound/effects/space_wind.ogg', 50, TRUE)
-	if(buckled || mob_negates_gravity())
-		return FALSE
-	return ..()
 
 /*//////////////////////
 	START RESIST PROCS

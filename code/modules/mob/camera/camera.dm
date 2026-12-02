@@ -15,7 +15,7 @@
 	. = ..()
 	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
 
-/mob/camera/experience_pressure_difference(flow_x, flow_y)
+/mob/camera/experience_pressure_difference(force, direction, gravity)
 	return // Immune to gas flow.
 
 /mob/camera/forceMove(atom/destination)

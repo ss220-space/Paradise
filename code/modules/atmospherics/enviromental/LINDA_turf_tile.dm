@@ -51,7 +51,16 @@
 	UNSETEMPTY(new_overlay_types)
 	src.atmos_overlay_types = new_overlay_types
 
-/turf/proc/high_pressure_movements(flow_x, flow_y)
+/// Pushes what lies on this windy tile. `wind_strength` is |flow| * moles / MOLES_CELLSTANDARD from MILLA's record for this tile.
+/turf/proc/high_pressure_movements(flow_x, flow_y, wind_strength)
+	var/direction = wind_direction(flow_x, flow_y)
+	if(direction == 0)
+		return
+	// One force per tile; each atom divides it by its own grip.
+	var/force = SSair.air_push_force_scale * sqrt(max(wind_strength, 0))
+	// Objects use the tile's gravity, looked up once and only if one is here; living mobs keep their own.
+	var/gravity
+	var/gravity_known = FALSE
 	for(var/atom/movable/M in src)
 		if(QDELETED(M))
 			continue
@@ -62,7 +71,11 @@
 		if(M.pulledby)
 			continue
 
-		M.experience_pressure_difference(flow_x, flow_y)
+		if(!gravity_known && !ismob(M))
+			gravity = has_gravity(src)
+			gravity_known = TRUE
+
+		M.experience_pressure_difference(force, direction, gravity)
 
 /proc/wind_direction(flow_x, flow_y)
 	var/direction = 0
@@ -77,43 +90,64 @@
 
 	return direction
 
-/atom/movable/proc/experience_pressure_difference(flow_x, flow_y)
+/// The wind on this atom's tile pushes with `force` towards `direction`; `gravity` is the tile's gravity for non-mob atoms.
+/atom/movable/proc/experience_pressure_difference(force, direction, gravity)
 	if(move_resist == INFINITY)
-		return
+		return AIR_PUSH_NONE
 
-	var/force_needed = max(move_resist, 1)
+	var/resistance = max(move_resist, 1) * max(gravity, AIR_PUSH_MIN_GRAVITY)
 	if(anchored)
-		force_needed *= MOVE_FORCE_FORCEPUSH_RATIO
+		resistance *= MOVE_FORCE_FORCEPUSH_RATIO
 	else
-		force_needed *= MOVE_FORCE_PUSH_RATIO
+		resistance *= MOVE_FORCE_PUSH_RATIO
 
-	var/turf/my_turf = get_turf(src)
-	var/datum/gas_mixture/my_air = my_turf.get_air()
+	return apply_air_push(force / resistance, direction)
 
-	var/air = my_air.total_moles() / MOLES_CELLSTANDARD
-	var/wind = MAGNITUDE(flow_x, flow_y)
-	var/force = wind * air * (MOVE_FORCE_DEFAULT / 5)
+/// Applies the outcome of a wind push with force ratio `r` = F / R. Returns the AIR_PUSH_* outcome.
+/// Rates are in game time: a stagger at most once per AIR_PUSH_COOLDOWN, a slip or throw at most once per half of it.
+/atom/movable/proc/apply_air_push(r, direction)
+	if(r < SSair.air_push_r_stagger)
+		return AIR_PUSH_NONE
+	var/since_last = world.time - last_high_pressure_movement_time
+	// A movable carrying a buckled mob (chair, wheelchair, roller bed) keeps the old push: a step at most once per AIR_PUSH_COOLDOWN.
+	if(r < SSair.air_push_r_slip || has_buckled_mobs())
+		if(since_last < AIR_PUSH_COOLDOWN)
+			return AIR_PUSH_NONE
+		last_high_pressure_movement_time = world.time
+		air_push(direction, r - 1)
+		return AIR_PUSH_STAGGER
 
-	if(force < force_needed)
-		return
-
-	var/direction = wind_direction(flow_x, flow_y)
-	if(direction == 0)
-		return
-
-	// Game time, not air cycles: a shorter air cycle must not push more often.
-	if(world.time < last_high_pressure_movement_time + AIR_PUSH_COOLDOWN)
-		return
+	if(since_last < AIR_PUSH_COOLDOWN / 2 || throwing)
+		return AIR_PUSH_NONE
 	last_high_pressure_movement_time = world.time
+	if(r >= SSair.air_push_r_throw && SSair.air_push_throws_this_cycle < SSair.air_push_throw_cap)
+		SSair.air_push_throws_this_cycle++
+		air_throw(direction, r)
+		return AIR_PUSH_THROW
+	air_slip(direction, r)
+	return AIR_PUSH_SLIP
 
-	air_push(direction, (force - force_needed) / force_needed)
-
+/// Stagger: one step with the wind. `strength` is r - 1.
 /atom/movable/proc/air_push(direction, strength)
 	step(src, direction)
 
+/// Slip: one step with the wind.
+/atom/movable/proc/air_slip(direction, r)
+	air_push(direction, r - 1)
+
+/// Throw along the wind, farther and faster as r grows.
+/atom/movable/proc/air_throw(direction, r)
+	var/range = clamp(round(r, 1), 2, 7)
+	var/speed = clamp(round(r / 4, 1), 1, 4)
+	throw_at(get_ranged_target_turf(src, direction, range), range, speed)
+
 /mob/living/air_push(direction, strength)
 	apply_status_effect(STATUS_EFFECT_UNBALANCED)
-	apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, 1 SECONDS, REVERSE_DIR(direction), min(10, strength * 5))
+	apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, 1 SECONDS, REVERSE_DIR(direction), min(10, strength * 10))
+
+	// A player holding a movement key is slowed, not stepped.
+	if(air_push_move_key_held())
+		return
 
 	if(!pulling)
 		return ..()
@@ -124,6 +158,26 @@
 	// We were just pulling it, so we can skip all the other stuff in start_pulling and just re-establish the pull.
 	pulling = was_pulling
 	was_pulling.pulledby = src
+
+/// Whether the player is pressing a movement key right now.
+/mob/living/proc/air_push_move_key_held()
+	return client?.intended_direction
+
+/mob/living/air_slip(direction, r)
+	// A standing mob without no-slip shoes falls and lets go, like slipping on a wet floor.
+	if(body_position != LYING_DOWN && !air_push_has_no_slip())
+		stop_pulling()
+		Knockdown(clamp(r / 2, 1, 2) SECONDS)
+	// The fall does not stop the slide.
+	step(src, direction)
+
+/mob/living/air_throw(direction, r)
+	stop_pulling()
+	Knockdown(2 SECONDS)
+	return ..()
+
+/mob/living/proc/air_push_has_no_slip()
+	return HAS_TRAIT(src, TRAIT_NO_SLIP_WATER) || HAS_TRAIT(src, TRAIT_NO_SLIP_ICE) || HAS_TRAIT(src, TRAIT_NO_SLIP_ALL)
 
 /obj/effect/wind
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT

@@ -8,10 +8,6 @@
 
 	return FALSE
 
-/mob/living/silicon/robot/experience_pressure_difference(flow_x, flow_y)
-	if(!HAS_TRAIT(src, TRAIT_NEGATES_GRAVITY))
-		return ..()
-
 /mob/living/silicon/robot/on_movement_type_flag_enabled(datum/source, flag, old_movement_type)
 	. = ..()
 	if(movement_type & (FLYING|FLOATING) && !(old_movement_type & (FLYING|FLOATING)))

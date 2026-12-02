@@ -187,7 +187,7 @@ GAME_VERB_DESC(/mob/living/silicon/robot/syndicate/saboteur, set_mail_tag, "По
 
 	..()
 
-/mob/living/silicon/robot/syndicate/air_push(direction, strength)
+/mob/living/silicon/robot/syndicate/experience_pressure_difference(force, direction, gravity)
 	// Syndicate borgs ignore airflow, because they're bloody expensive.
 	// This should probably be revisited later, as part of a broader move_resist/move_force/pull_force rework.
 	return
