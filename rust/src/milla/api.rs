@@ -6,6 +6,7 @@ use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
 use crate::milla::tick;
+use crate::milla::vertical;
 use meowtonin::ToByond;
 use meowtonin::{
     byond, byond_fn, call_global, misc::block, strid::lookup_string_id, sys::u4c, ByondError,
@@ -274,12 +275,11 @@ fn milla_load_turfs(
         let property: ByondValue = turf.read_var_unsafe(&property_ref)?;
         let data = property.read_list()?;
 
-        if data.len() != 32 {
+        if data.len() != 32 && data.len() != 34 {
             return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
                 format!(
-                    "data property has the wrong length: {} vs {}",
-                    data.len(),
-                    35
+                    "data property has the wrong length: {} vs 32 or 34",
+                    data.len()
                 ),
             )));
         }
@@ -345,6 +345,17 @@ fn milla_load_turfs(
             conversion::bounded_byond_to_option_f32(&data[30], 0.0, 1.0)?,
             conversion::bounded_byond_to_option_f32(&data[31], 0.0, 1.0)?,
         )?;
+        if data.len() == 34 {
+            // open up, open down - data[32-33]
+            vertical::internal_set_tile_vertical(
+                initialized_buffers()?,
+                x as i32 - 1,
+                y as i32 - 1,
+                z as i32 - 1,
+                conversion::byond_to_option_f32(&data[32])?,
+                conversion::byond_to_option_f32(&data[33])?,
+            )?;
+        }
     }
     Ok(ByondValue::NULL)
 }
@@ -437,6 +448,7 @@ fn milla_set_tile(
 
 /// BYOND API for setting the directions a tile is airtight in.
 /// Like set_tile, just with a smaller set of fields.
+/// open_up and open_down come last and may be left out, which leaves them as they are.
 #[byond_fn]
 fn milla_set_tile_airtight(
     turf: ByondValue,
@@ -444,6 +456,8 @@ fn milla_set_tile_airtight(
     airtight_east: ByondValue,
     airtight_south: ByondValue,
     airtight_west: ByondValue,
+    open_up: ByondValue,
+    open_down: ByondValue,
 ) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     let (x, y, z): (i16, i16, i16) = turf
@@ -489,6 +503,14 @@ fn milla_set_tile_airtight(
         None, // innate_heat_capacity
         None, // hotspot_temperature
         None, // hotspot_volume
+    )?;
+    vertical::internal_set_tile_vertical(
+        initialized_buffers()?,
+        x as i32 - 1,
+        y as i32 - 1,
+        z as i32 - 1,
+        conversion::byond_to_option_f32(&open_up)?,
+        conversion::byond_to_option_f32(&open_down)?,
     )?;
     Ok(ByondValue::NULL)
 }

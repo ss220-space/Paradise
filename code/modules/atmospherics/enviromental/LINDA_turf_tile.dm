@@ -180,7 +180,7 @@
 		cached_moles[/datum/gas/hypernoblium],
 		mix.private_temperature
 	)
-	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) +  air + connectivity[2]
+	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) +  air + connectivity[2] + connectivity[3]
 
 /turf/simulated/Initialize_Atmos(milla_tick)
 	..()
@@ -199,16 +199,27 @@
 	// This is one of two places expected to call this otherwise-unsafe method.
 	var/list/connectivity = T.private_unsafe_recalculate_atmos_connectivity()
 
-	set_tile_airtight(T, connectivity[1])
+	var/list/airtight = connectivity[1]
+	var/list/vertical = connectivity[3]
+	RUSTLIB_CALL(milla_set_tile_airtight, T, airtight[1], airtight[2], airtight[3], airtight[4], vertical[1], vertical[2])
 	reset_superconductivity(T)
 	reduce_superconductivity(T, connectivity[2])
 
 /// This method is unsafe to use because it only updates milla_* properties, but does not write them to MILLA. Use recalculate_atmos_connectivity() instead.
+/// Returns list(airtight N/E/S/W, superconductivity N/E/S/W, open up/down).
 /turf/proc/private_unsafe_recalculate_atmos_connectivity()
 	if(blocks_air)
 		var/milla_atmos_airtight = list(TRUE, TRUE, TRUE, TRUE)
 		var/milla_superconductivity = list(0, 0, 0, 0)
-		return list(milla_atmos_airtight, milla_superconductivity)
+		return list(milla_atmos_airtight, milla_superconductivity, list(FALSE, FALSE))
+
+	// Open to the turf above or below as tgstation's can_atmos_pass decides it: air leaves us that way, enters the other
+	// turf that way, and neither blocks air. Objects never block vertical air.
+	var/turf/above = GET_TURF_ABOVE(src)
+	var/turf/below = GET_TURF_BELOW(src)
+	var/list/milla_vertical = list(
+		!!(above && !above.blocks_air && zAirOut(UP, above) && above.zAirIn(UP, src)),
+		!!(below && !below.blocks_air && zAirOut(DOWN, below) && below.zAirIn(DOWN, src)))
 
 	// The loop below does what CanAtmosPass() does for the objects here; both skip the ones being deleted.
 	var/milla_atmos_airtight = list(FALSE, FALSE, FALSE, FALSE)
@@ -239,7 +250,7 @@
 		milla_superconductivity[INDEX_SOUTH] = min(milla_superconductivity[INDEX_SOUTH], O.get_superconductivity(SOUTH))
 		milla_superconductivity[INDEX_WEST] = min(milla_superconductivity[INDEX_WEST], O.get_superconductivity(WEST))
 
-	return list(milla_atmos_airtight, milla_superconductivity)
+	return list(milla_atmos_airtight, milla_superconductivity, milla_vertical)
 
 #undef INDEX_NORTH
 #undef INDEX_EAST

@@ -686,6 +686,9 @@ SUBSYSTEM_DEF(mapping)
 	multiz_levels[z_level] = new /list(LARGEST_Z_LEVEL_INDEX)
 	multiz_levels[z_level][Z_LEVEL_UP] = !!z_above
 	multiz_levels[z_level][Z_LEVEL_DOWN] = !!z_below
+	// MILLA keeps its own copy of the levels directly above and below, by level number. A turf in a reservation can
+	// find its turf above or below elsewhere (GET_TURF_ABOVE, GET_TURF_BELOW); MILLA's links don't follow that.
+	RUSTLIB_CALL(milla_set_zlevel_links, z_level, z_above ? z_level + 1 : 0, z_below ? z_level - 1 : 0)
 
 /// Takes a z level datum, and tells the mapping subsystem to manage it
 /// Also handles things like plane offset generation, and other things that happen on a z level to z level basis

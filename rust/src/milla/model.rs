@@ -308,6 +308,11 @@ bitflags! {
         const EAST = 1 << 1;
         const SOUTH = 1 << 2;
         const WEST = 1 << 3;
+        /// Unlike the four sides, set means open: air may pass to the tile directly above, as
+        /// DM decides it. A tile never told stays closed. The solver does not read it yet.
+        const OPEN_UP = 1 << 4;
+        /// Set means open to the tile directly below. The solver does not read it yet.
+        const OPEN_DOWN = 1 << 5;
     }
 }
 

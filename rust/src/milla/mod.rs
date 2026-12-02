@@ -14,3 +14,4 @@ mod model;
 mod simulate;
 mod statics;
 mod tick;
+mod vertical;

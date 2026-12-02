@@ -728,6 +728,11 @@
 
 /turf/proc/multiz_turf_new(turf/T, dir)
 	SEND_SIGNAL(src, COMSIG_TURF_MULTIZ_NEW, T, dir)
+	// The new turf above or below may open or close our vertical air link. This also covers the turf it replaced:
+	// a turf is only destroyed by ChangeTurf, whose new turf calls this right after. Before SSair starts, its
+	// setup_turfs reads every turf anyway.
+	if(SSair.initialized)
+		recalculate_atmos_connectivity()
 
 ///Called each time the target falls down a z level possibly making their trajectory come to a halt. see __DEFINES/movement.dm.
 /turf/proc/zImpact(atom/movable/falling, levels = 1, turf/prev_turf, flags = NONE)
