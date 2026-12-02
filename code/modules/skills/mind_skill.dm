@@ -194,7 +194,8 @@
 	var/is_antag = HAS_TRAIT(src, TRAIT_HAS_ANTAG_SKILLS)
 	refresh_skills(ref_job)
 	var/job_free_skill_points = current_job?.base_free_skill_point || DEFAULT_FREE_POINTS
-	free_skill_points = job_free_skill_points + (is_antag ? BASIC_ANTAG_SKILL_POINTS_BONUS : 0)
+	GET_SURVIVAL_SERIES(current, survival_series)
+	free_skill_points = job_free_skill_points + (is_antag ? BASIC_ANTAG_SKILL_POINTS_BONUS : 0) + get_survival_skill_points(survival_series)
 	actual_free_skill_points = ACTUAL_FREE_SKILL_POINTS_NOT_SET
 	if(!current_job)
 		return
