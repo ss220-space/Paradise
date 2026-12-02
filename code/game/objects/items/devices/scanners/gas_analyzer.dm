@@ -132,7 +132,7 @@
 
 /// Checks if we can use the analyzer at all
 /obj/item/analyzer/proc/can_use(mob/user)
-	if(!user.can_read(src, READING_CHECK_LITERACY))
+	if(!user.can_read(src))
 		return FALSE
 	return TRUE
 
