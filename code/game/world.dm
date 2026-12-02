@@ -130,7 +130,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 	// If we are here, the handler exists, so it needs to be invoked
 	wth = new wth()
-	return wth.invoke(input)
+	return wth.invoke(input, addr)
 
 /world/Reboot(reason, fast_track = FALSE)
 	//special reboot, do none of the normal stuff
@@ -314,7 +314,12 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 	#ifdef REFERENCE_TRACKING
 	GLOB.gc_log = "[GLOB.log_directory]/gc_debug.log"
+	#if defined(LIVE_REFERENCE_HUNT) && !defined(UNIT_TESTS)
+	if(CONFIG_GET(flag/live_reference_hunt))
+		start_log(GLOB.gc_log)
+	#else
 	start_log(GLOB.gc_log)
+	#endif
 	#endif
 
 	// This log follows a special format and this path should NOT be used for anything else
