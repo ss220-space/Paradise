@@ -104,14 +104,6 @@
 
 /datum/action/item_action/set_internals
 	name = "Переключить баллон"
-	default_button_position = SCRN_OBJ_INSERT_FIRST
-
-/datum/action/item_action/select_color
-	name = "Выбрать цвет"
-
-/datum/action/item_action/set_internals/is_action_active(atom/movable/screen/movable/action_button/current_button)
-	var/mob/living/carbon/carbon_owner = owner
-	return istype(carbon_owner) && target == carbon_owner.internal
 
 /datum/action/item_action/sving_medal
 	name = "Щегольнуть медалью"
@@ -254,6 +246,12 @@
 
 /datum/action/item_action/laugh_track
 	name = "Проиграть смех"
+
+/datum/action/item_action/adjust
+
+/datum/action/item_action/adjust/New(Target)
+	..()
+	name = "Поднять/Опустить [target]"
 
 /datum/action/item_action/pontificate
 	name = "Крутить усы"

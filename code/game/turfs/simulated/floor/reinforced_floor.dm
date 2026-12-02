@@ -105,94 +105,42 @@
 
 /turf/simulated/floor/engine/cult/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 //air filled floors; used in atmos pressure chambers
 
 /turf/simulated/floor/engine/n20
 	name = "N2O floor"
-	initial_gas_mix = ATMOS_TANK_N2O
+	sleeping_agent = 6000
+	oxygen = 0
+	nitrogen = 0
 
 /turf/simulated/floor/engine/co2
 	name = "CO2 floor"
-	initial_gas_mix = ATMOS_TANK_CO2
+	carbon_dioxide = 50000
+	oxygen = 0
+	nitrogen = 0
 
 /turf/simulated/floor/engine/plasma
 	name = "plasma floor"
-	initial_gas_mix = ATMOS_TANK_PLASMA
+	toxins = 70000
+	oxygen = 0
+	nitrogen = 0
 
 /turf/simulated/floor/engine/o2
 	name = "O2 floor"
-	initial_gas_mix = ATMOS_TANK_O2
+	oxygen = 100000
+	nitrogen = 0
 
 /turf/simulated/floor/engine/n2
 	name = "N2 floor"
-	initial_gas_mix = ATMOS_TANK_N2
-
-/turf/simulated/floor/engine/bz
-	name = "BZ floor"
-	initial_gas_mix = ATMOS_TANK_BZ
-
-/turf/simulated/floor/engine/freon
-	name = "Freon floor"
-	initial_gas_mix = ATMOS_TANK_FREON
-
-/turf/simulated/floor/engine/halon
-	name = "Halon floor"
-	initial_gas_mix = ATMOS_TANK_HALON
-
-/turf/simulated/floor/engine/healium
-	name = "Healium floor"
-	initial_gas_mix = ATMOS_TANK_HEALIUM
-
-/turf/simulated/floor/engine/h2
-	name = "H2 floor"
-	initial_gas_mix = ATMOS_TANK_H2
-
-/turf/simulated/floor/engine/hypernoblium
-	name = "Hyper-Noblium floor"
-	initial_gas_mix = ATMOS_TANK_HYPERNOBLIUM
-
-/turf/simulated/floor/engine/miasma
-	name = "Miasma floor"
-	initial_gas_mix = ATMOS_TANK_MIASMA
-
-/turf/simulated/floor/engine/nitrium
-	name = "Nitrium floor"
-	initial_gas_mix = ATMOS_TANK_NITRIUM
-
-/turf/simulated/floor/engine/pluoxium
-	name = "Pluoxium floor"
-	initial_gas_mix = ATMOS_TANK_PLUOXIUM
-
-/turf/simulated/floor/engine/proto_nitrate
-	name = "Proto-Nitrate floor"
-	initial_gas_mix = ATMOS_TANK_PROTO_NITRATE
-
-/turf/simulated/floor/engine/tritium
-	name = "Tritium floor"
-	initial_gas_mix = ATMOS_TANK_TRITIUM
-
-/turf/simulated/floor/engine/h2o
-	name = "H2O floor"
-	initial_gas_mix = ATMOS_TANK_H2O
-
-/turf/simulated/floor/engine/zauker
-	name = "Zauker floor"
-	initial_gas_mix = ATMOS_TANK_ZAUKER
-
-/turf/simulated/floor/engine/helium
-	name = "Helium floor"
-	initial_gas_mix = ATMOS_TANK_HELIUM
-
-/turf/simulated/floor/engine/antinoblium
-	name = "Anti-Noblium floor"
-	initial_gas_mix = ATMOS_TANK_ANTINOBLIUM
+	nitrogen = 100000
+	oxygen = 0
 
 /turf/simulated/floor/engine/air
 	name = "air floor"
-	initial_gas_mix = ATMOS_TANK_AIRMIX
+	oxygen = 2644
+	nitrogen = 10580
 
 /turf/simulated/floor/engine/singularity_pull(atom/singularity, current_size)
 	..()
@@ -205,12 +153,13 @@
 
 /turf/simulated/floor/engine/vacuum
 	name = "vacuum floor"
-	initial_gas_mix = AIRLESS_ATMOS
+	oxygen = 0
+	nitrogen = 0
+	temperature = TCMB
 
 /turf/simulated/floor/engine/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 /turf/simulated/floor/engine/insulated
 	name = "insulated reinforced floor"
@@ -219,4 +168,5 @@
 
 /turf/simulated/floor/engine/insulated/vacuum
 	name = "insulated vacuum floor"
-	initial_gas_mix = AIRLESS_ATMOS
+	oxygen = 0
+	nitrogen = 0

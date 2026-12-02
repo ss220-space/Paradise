@@ -11,7 +11,7 @@
 	sight = SEE_TURFS|SEE_MOBS|SEE_OBJS
 	gold_core_spawnable = NO_SPAWN
 	/// Ability which lets carp teleport around
-	var/datum/action/cooldown/mob_cooldown/lesser_carp_rift/teleport
+	var/datum/action/innate/lesser_carp_rift/teleport
 
 /mob/living/simple_animal/hostile/carp/rift_carp/Initialize(mapload)
 	. = ..()

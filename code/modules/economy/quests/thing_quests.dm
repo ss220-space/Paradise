@@ -159,7 +159,7 @@
 		/obj/item/organ/internal/lungs/slime = 350,
 		/obj/item/organ/internal/liver/grey = 350,
 		/obj/item/organ/internal/heart/slime = 350,
-		/obj/item/organ/internal/lungs/lavaland = 350,
+		/obj/item/organ/internal/lungs/unathi/ash_walker = 350,
 		/obj/item/organ/internal/eyes/unathi/ash_walker = 350,
 
 	)

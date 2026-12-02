@@ -344,8 +344,8 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 			to_chat(H, span_notice("Вы ощущаете устойчивость к инфекциям, передающимся воздушно-капельным путём."))
 			var/obj/item/organ/internal/lungs/L = H.get_int_organ(/obj/item/organ/internal/lungs)
 			if(L)
-				L.plas_breath_dam_min = 0
-				L.plas_breath_dam_max = 0
+				L.tox_breath_dam_min = 0
+				L.tox_breath_dam_max = 0
 			ADD_TRAIT(H, TRAIT_VIRUSIMMUNE, name)
 		if(VAULT_NOBREATH)
 			to_chat(H, span_notice("Вы чувствуете, что ваши лёгкие работают лучше."))

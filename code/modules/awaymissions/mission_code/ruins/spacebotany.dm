@@ -45,7 +45,7 @@
 
 /mob/living/simple_animal/hostile/killertomato/spacebotany
 	name = "Unsatable Tomato"
-	atmos_requirements = null
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	maxHealth = 120
 	health = 120
 	melee_damage_lower = 0

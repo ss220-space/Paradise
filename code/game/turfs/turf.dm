@@ -5,7 +5,7 @@
 	luminosity = 1
 	light_height = LIGHTING_HEIGHT_FLOOR
 	vis_flags = VIS_INHERIT_ID	// Important for interaction with and visualization of openspace.
-	layer = MAP_EDITOR_TURF_LAYER
+
 	/// Turf bitflags, see code/__DEFINES/flags.dm
 	var/turf_flags = NONE
 
@@ -22,14 +22,15 @@
 
 	/// Set if the turf should appear on a different layer while in-game and map editing, otherwise use normal layer.
 	var/real_layer = TURF_LAYER
+	layer = MAP_EDITOR_TURF_LAYER
 
-	/**
-	 * used for mapping and for breathing while in walls (because that's a thing that needs to be accounted for...)
-	 * string parsed by /datum/gas/proc/copy_from_turf
-	 * approximation of MOLES_O2STANDARD and MOLES_N2STANDARD pending byond allowing constant expressions to be embedded in constant strings
-	 * If someone will place 0 of some gas there, SHIT WILL BREAK. Do not do that.
-	**/
-	var/initial_gas_mix = OPENTURF_DEFAULT_ATMOS
+	///Properties for open tiles (/floor)
+	/// All the gas vars, on the turf, are meant to be utilized for initializing a gas datum and setting its first gas values; the turf vars are never further modified at runtime; it is never directly used for calculations by the atmospherics system.
+	var/oxygen = 0
+	var/carbon_dioxide = 0
+	var/nitrogen = 0
+	var/toxins = 0
+	var/sleeping_agent = 0
 
 	var/heat_capacity = 1
 
@@ -171,7 +172,6 @@
 	if(!changing_turf)
 		stack_trace("Incorrect turf deletion")
 	changing_turf = FALSE
-	SSturfs_visualization.turfs_visualisation -= src
 
 	if(GET_LOWEST_STACK_OFFSET(z))
 		var/turf/T = GET_TURF_ABOVE(src)
@@ -977,7 +977,7 @@
 	var/milla_tick = SSair.milla_tick
 	if(QDELETED(current_hotspot))
 		if(isnull(bound_air) || bound_air.lastread < milla_tick)
-			air = get_air()
+			air = get_readonly_air()
 		else
 			air = bound_air
 
@@ -994,7 +994,7 @@
 	if(current_hotspot.data_tick != milla_tick)
 		if(!air)
 			if(isnull(bound_air) || bound_air.lastread < milla_tick)
-				air = get_air()
+				air = get_readonly_air()
 			else
 				air = bound_air
 			fuel_burnt = air.fuel_burnt()
@@ -1004,7 +1004,7 @@
 		else
 			current_hotspot.temperature = air.temperature()
 			current_hotspot.volume = CELL_VOLUME
-		current_hotspot.coldfire_possible = !!air.moles[/datum/gas/freon]
+		current_hotspot.coldfire_possible = !!air.freon()
 	else
 		fuel_burnt = current_hotspot.fuel_burnt
 
@@ -1044,7 +1044,7 @@
 	// It's only used here because we know we're in safe code and this method is called a ton.
 	var/datum/gas_mixture/air
 	if(isnull(bound_air) || bound_air.lastread < SSair.milla_tick)
-		air = get_air()
+		air = get_readonly_air()
 	else
 		air = bound_air
 
@@ -1064,18 +1064,20 @@
 	return bound_air
 
 /// Gets a read-only version of this tile's air. Do not use if you intend to modify the air later, implement /datum/milla_safe instead.
-/turf/proc/get_air()
+/turf/proc/get_readonly_air()
 	RETURN_TYPE(/datum/gas_mixture)
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = private_unsafe_get_air()
 	if(air.lastread < SSair.milla_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(src, milla_tile)
-		air.lastread = SSair.milla_tick
 		air.copy_from_milla(milla_tile)
+		air.lastread = SSair.milla_tick
+		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
+		air.readonly?.refresh_from(air)
 		air.dirty = FALSE
 		air.synchronized = FALSE
-	return air
+	return air.get_readonly()
 
 /// Blindly releases air to this tile. Do not use if you care what the tile previously held, implement /datum/milla_safe instead.
 /turf/proc/blind_release_air(datum/gas_mixture/air)
@@ -1098,7 +1100,7 @@
 	get_turf_air(T).copy_from(air)
 
 /turf/return_analyzable_air()
-	return get_air()
+	return get_readonly_air()
 
 /obj/effect/abstract/pressure_overlay
 	name = null

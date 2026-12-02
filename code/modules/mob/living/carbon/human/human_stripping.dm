@@ -254,7 +254,7 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 		return
 
 	var/mob/living/carbon/carbon_source = source
-	if(carbon_source.can_breathe_internals() && istype(item, /obj/item/tank))
+	if(carbon_source.has_airtight_items() && istype(item, /obj/item/tank))
 		if(carbon_source.internal != item)
 			return "enable_internals"
 		else
@@ -271,7 +271,7 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 
 	var/enabling = carbon_source.internal != item
 
-	if(enabling && !carbon_source.can_breathe_internals())
+	if(enabling && !carbon_source.has_airtight_items())
 		return
 
 	carbon_source.visible_message(
@@ -282,14 +282,15 @@ GLOBAL_LIST_INIT(strippable_human_items, create_strippable_list(list(
 	if(!do_after(user, INTERNALS_TOGGLE_DELAY, carbon_source, max_interact_count = 1))
 		return
 
-	if(enabling && !carbon_source.can_breathe_internals())
+	if(enabling && !carbon_source.has_airtight_items())
 		return
 
 	if(carbon_source.internal == item)
-		carbon_source.close_internals()
+		carbon_source.internal = null
 	else if(!QDELETED(item))
-		if(!carbon_source.try_open_internals(item))
-			return
+		carbon_source.internal = item
+
+	carbon_source.update_action_buttons_icon()
 
 	carbon_source.visible_message(
 		span_danger("[user] [isnull(carbon_source.internal) ? "closes": "opens"] the valve on [source]'s [item.name]."),

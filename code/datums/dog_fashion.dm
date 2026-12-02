@@ -207,7 +207,7 @@
 /datum/dog_fashion/back/hardsuit/apply(mob/living/simple_animal/pet/dog/doggo)
 	..()
 	ADD_TRAIT(doggo, TRAIT_NO_BREATH, CORGI_HARDSUIT_TRAIT)
-	doggo.atmos_requirements = null
+	doggo.atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	var/datum/component/animal_temperature/temp = doggo.GetComponent(/datum/component/animal_temperature)
 	temp?.minbodytemp = 0
 

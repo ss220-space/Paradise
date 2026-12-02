@@ -353,11 +353,11 @@
 	if(!smoke.distcheck || get_dist(turf, smoke) < smoke.blast) // Otherwise we'll get silliness like people using Nanofrost to kill people through walls with cold air
 		env.set_temperature(env.temperature())
 
-	if(env.moles[/datum/gas/plasma])
-		var/mole_count = env.moles[/datum/gas/plasma]
-		env.adjust_gas(/datum/gas/nitrogen, mole_count)
-		env.adjust_gas(/datum/gas/plasma, -mole_count)
-		env.garbage_collect()
+	var/toxins = env.toxins()
+
+	if(toxins)
+		env.set_nitrogen(env.nitrogen() + toxins)
+		env.set_toxins(0)
 
 	for(var/obj/effect/hotspot/fake/fire in turf)
 		qdel(fire)

@@ -210,24 +210,21 @@
 	return TRUE
 
 // Random safe location finder
-/proc/find_safe_turf(zlevel_or_levels, extended_safety_checks = FALSE, dense_atoms = FALSE) as /turf
-	RETURN_TYPE(/turf)
-	var/list/zlevels
-	if(islist(zlevel_or_levels))
-		zlevels = zlevel_or_levels
-	else if(zlevel_or_levels)
-		zlevels = list(zlevel_or_levels)
-	else
-		zlevels = levels_by_trait(STATION_LEVEL)
-	for(var/cycle in 1 to 1000)
+/proc/find_safe_turf(zlevel, list/zlevels)
+	if(!zlevels)
+		if(zlevel)
+			zlevels = list(zlevel)
+		else
+			zlevels = levels_by_trait(STATION_LEVEL)
+	var/cycles = 1000
+	for(var/cycle in 1 to cycles)
 		// DRUNK DIALLING WOOOOOOOOO
 		var/x = rand(1, world.maxx)
 		var/y = rand(1, world.maxy)
 		var/z = pick(zlevels)
-		var/keep_trying_no_teleport = (cycle < 300) //if the area is mostly NOTELEPORT (centcom) we gotta give up on this fantasy at some point.
 		var/turf/random_location = locate(x, y, z)
 
-		if(is_safe_turf(random_location, extended_safety_checks, dense_atoms, keep_trying_no_teleport))
+		if(random_location.is_safe())
 			return random_location
 
 /**
@@ -261,16 +258,12 @@
 		return
 
 	var/static/list/gases_to_check = list(
-		/datum/gas/oxygen = list(/obj/item/organ/internal/lungs::safe_oxygen_min, 100),
-		/datum/gas/nitrogen,
-		/datum/gas/carbon_dioxide = list(0, /obj/item/organ/internal/lungs::safe_co2_max)
+		TLV_O2 = list(/obj/item/organ/internal/lungs::safe_oxygen_min, 100),
+		TLV_N2,
+		TLV_CO2 = list(0, /obj/item/organ/internal/lungs::safe_co2_max)
 	)
 
-	var/list/cached_moles = floor_gas_mixture.moles
-	for(var/gas_id, value in GLOB.meta_gas_info[META_GAS_DANGER])
-		if(value && cached_moles[gas_id] >= 0.05)
-			return FALSE
-	if(!floor_gas_mixture.check_gases(gases_to_check))
+	if(!check_gases(floor_gas_mixture.get_interesting(), gases_to_check))
 		return FALSE
 
 	// Aim for goldilocks temperatures and pressure
@@ -281,8 +274,8 @@
 		return
 
 	if(extended_safety_checks)
-		if(islava(floor_turf) || ischasm(floor_turf)) //chasms aren't /floor, and so are pre-filtered
-			var/turf/simulated/floor/lava_turf = floor_turf // Cyberboss: okay, this makes no sense and I don't understand the above comment, but I'm too lazy to check history to see what it's supposed to do right now
+		if(islava(floor_turf)) //chasms aren't /floor, and so are pre-filtered
+			var/turf/simulated/floor/lava/lava_turf = floor_turf // Cyberboss: okay, this makes no sense and I don't understand the above comment, but I'm too lazy to check history to see what it's supposed to do right now
 			if(!lava_turf.is_safe())
 				return
 

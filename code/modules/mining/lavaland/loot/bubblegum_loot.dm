@@ -503,7 +503,7 @@
 	icon = 'icons/mob/mob.dmi'
 	icon_state = "ghost"
 	gender = NEUTER
-	atmos_requirements = null
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	faction = list()
 	weather_immunities = list(TRAIT_ASHSTORM_IMMUNE, TRAIT_SNOWSTORM_IMMUNE)
 	nightvision = 8

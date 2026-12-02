@@ -48,7 +48,7 @@
 				to_chat(H, span_userdanger("Вы чувствуете, как ваш разум расслабляется, а мысли уплывают!"))
 				H.AdjustConfused(16 SECONDS, bound_lower = 0, bound_upper = 200 SECONDS)
 			if(prob(10))
-				H.vomit(lost_nutrition = 20)
+				H.vomit(20)
 			if(prob(3))
 				to_chat(H, span_warning("<i>[pick("Ваш желудок тихо урчит...", "Ваш желудок сводит судорогой, мышцы становятся вялыми и безжизненными.", "Вы бы съели мелок")]</i>"))
 				H.overeatduration = max(H.overeatduration - 100, 0)

@@ -37,12 +37,6 @@
 		PREPOSITIONAL = "лёгких слаймолюда",
 	)
 
-/obj/item/organ/internal/lungs/slime/check_breath(datum/gas_mixture/breath, mob/living/carbon/human/breather_slime)
-	. = ..()
-	if(breath?.moles[/datum/gas/plasma])
-		var/plasma_pp = breath.get_breath_partial_pressure(breath.moles[/datum/gas/plasma])
-		breather_slime.AdjustBlood(0.2 * plasma_pp) // 10/s when breathing literally nothing but plasma, which will suffocate you.
-
 /obj/item/organ/internal/brain/slime
 	species_type = /datum/species/slime
 	name = "slime core"

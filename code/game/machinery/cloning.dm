@@ -223,7 +223,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 /obj/machinery/clonepod/return_obj_air()
 	//non-reactive air
 	var/datum/gas_mixture/GM = new
-	GM.set_gas(/datum/gas/nitrogen, MOLES_O2STANDARD + MOLES_N2STANDARD)
+	GM.set_nitrogen(MOLES_O2STANDARD + MOLES_N2STANDARD)
 	GM.set_temperature(T20C)
 	return GM
 

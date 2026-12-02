@@ -343,7 +343,10 @@
 /turf/simulated/floor/holofloor/burn_mix_floor
 	name = "Burn-Mix Floor"
 	icon_state = "engine"
-	initial_gas_mix = BURNMIX_ATMOS
+	nitrogen = 0
+	oxygen = 2500
+	temperature = 370
+	toxins = 5000
 
 /obj/structure/table/holotable/has_prints()
 	return FALSE

@@ -147,8 +147,6 @@
 	var/timeofdeath = 0 // Living
 
 	var/bodytemperature = BODYTEMP_NORMAL	//98.7 F
-	/// Our body temperatue as of the last process, prevents pointless work when handling alerts
-	var/old_bodytemperature = 0
 	var/nutrition = NUTRITION_LEVEL_FED // Carbon
 	/// Current nutrition level of mob (look at /datum/nutrition_level for more info),
 	/// default level would get overriden as soon as the nutrition of mob updated, just to be safe
@@ -174,8 +172,6 @@
 	var/obj/item/back = null
 	/// Human
 	var/obj/item/tank/internal = null
-	/// "External" air tank. Never set this manually. Not required to stay directly equipped on the mob (i.e. could be a machine or MOD suit module).
-	var/obj/item/tank/external = null
 	/// Carbon
 	var/obj/item/storage/s_active = null
 	/// Carbon

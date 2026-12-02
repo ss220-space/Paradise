@@ -25,11 +25,11 @@
 				to_chat(human, span_danger("Вы чувствуете слабость!"))
 				create_effect = TRUE
 			if(prob(30))
-				human.vomit(stun_base_time = 0.1 SECONDS)
+				human.vomit(stun = 0.1 SECONDS)
 				create_effect = TRUE
 		if(4)
 			if(prob(7))
-				human.vomit(stun_base_time = 2 SECONDS)
+				human.vomit(stun = 2 SECONDS)
 				create_effect = TRUE
 			if(prob(15))
 				human.AdjustLoseBreath(5 SECONDS)

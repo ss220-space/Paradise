@@ -7,8 +7,7 @@
 	icon = 'icons/turf/ground_map.dmi'
 	icon_state = "desert"
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = PLANETOID_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_PLANETOID
 	footstep = FOOTSTEP_SAND
 	barefootstep = FOOTSTEP_SAND
 	clawfootstep = FOOTSTEP_SAND

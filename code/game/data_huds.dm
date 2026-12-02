@@ -90,7 +90,11 @@
 /// Whether the carbon mob is currently in crit.
 // Even though "crit" does not realistically happen for non-humans..
 /mob/living/carbon/proc/is_in_crit()
-	return !!(locate(/datum/disease/critical) in diseases)
+	for(var/thing in diseases)
+		var/datum/disease/D = thing
+		if(istype(D, /datum/disease/critical))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/is_in_crit()
 	if(..())

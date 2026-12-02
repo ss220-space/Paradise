@@ -16,7 +16,7 @@
 	maxbodytemp,
 	cold_damage,
 	heat_damage,
-	show_alert,
+	show_alert
 )
 	if(!isanimal(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -64,10 +64,28 @@
 		src.show_alert = show_alert
 
 /datum/component/animal_temperature/RegisterWithParent()
+	RegisterSignal(parent, COMSIG_ANIMAL_HANDLE_ENVIRONMENT, PROC_REF(handle_environment))
 	RegisterSignal(parent, COMSIG_LIVING_LIFE, PROC_REF(check_temperature))
 
 /datum/component/animal_temperature/UnregisterFromParent()
-	UnregisterSignal(parent, list(COMSIG_LIVING_LIFE))
+	UnregisterSignal(parent, list(COMSIG_ANIMAL_HANDLE_ENVIRONMENT, COMSIG_LIVING_LIFE))
+
+/datum/component/animal_temperature/proc/handle_environment(datum/source, datum/gas_mixture/environment)
+	SIGNAL_HANDLER
+
+	var/mob/living/simple_animal/animal = source
+
+	INVOKE_ASYNC(src, PROC_REF(regulate_temperature), animal, environment)
+
+/datum/component/animal_temperature/proc/regulate_temperature(mob/living/simple_animal/animal, datum/gas_mixture/environment)
+	var/areatemp = animal.get_temperature(environment)
+
+	if(abs(areatemp - animal.bodytemperature) > 5)
+		var/diff = areatemp - animal.bodytemperature
+		diff = diff / 5
+		animal.adjust_bodytemperature(diff)
+
+	return
 
 /datum/component/animal_temperature/proc/check_temperature(mob/living/simple_animal/animal, deltatime, times_fired)
 	SIGNAL_HANDLER
@@ -76,7 +94,7 @@
 		animal.adjustHealth(cold_damage)
 
 		if(show_alert)
-			animal.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, get_severity(animal))
+			animal.throw_alert("temp", /atom/movable/screen/alert/cold, get_severity(animal))
 
 		return TRUE
 
@@ -84,11 +102,11 @@
 		animal.adjustHealth(heat_damage)
 
 		if(show_alert)
-			animal.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, get_severity(animal))
+			animal.throw_alert("temp", /atom/movable/screen/alert/hot, get_severity(animal))
 
 		return TRUE
 
-	animal.clear_alert(ALERT_TEMPERATURE)
+	animal.clear_alert("temp")
 	return FALSE
 
 /datum/component/animal_temperature/proc/get_severity(mob/living/simple_animal/animal)

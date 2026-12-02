@@ -16,8 +16,8 @@
 	if(total_moles < MOLE_PENALTY_THRESHOLD * sm.absorption_ratio)
 		return FALSE
 	var/cached_gas_percentage = sm.gas_percentage
-	for(var/gas in list(/datum/gas/antinoblium, /datum/gas/hypernoblium))
-		var/percent = cached_gas_percentage[gas]
+	for(var/gas_id in list(TLV_ANTINOBLIUM, TLV_HYPERNOBLIUM))
+		var/percent = cached_gas_percentage[gas_id]
 		if(!percent || percent < 0.4)
 			return FALSE
 	return TRUE

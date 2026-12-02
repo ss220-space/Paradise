@@ -152,7 +152,7 @@
 	if(isobj(user.loc))
 		// Can't fly if you're in a box/mech/whatever.
 		return FALSE
-	var/datum/gas_mixture/current = user_turf.get_air()
+	var/datum/gas_mixture/current = user_turf.get_readonly_air()
 	if(current && (current.return_pressure() >= ONE_ATMOSPHERE * 0.85)) //as long as there's reasonable pressure and no gravity, flight is possible
 		return TRUE
 
@@ -253,9 +253,6 @@
 	var/mob/living/carbon/human/H = new_owner
 	if(istype(H))
 		H.wings_open = FALSE
-		H.flap_opened_wings = FALSE
-		H.flap_opened_wings = FALSE
-		H.flap_opened_wings = FALSE
 		H.change_head_accessory("Burnt Off Antennae")
 		H.change_body_accessory("Burnt Off Wings", H)
 	return ..()

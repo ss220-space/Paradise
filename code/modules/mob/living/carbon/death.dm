@@ -46,7 +46,6 @@
 #undef APPLY_DAMAGE
 
 /mob/living/carbon/death(gibbed)
-	breathing_loop.stop() //This would've happened eventually but it's nice to make it stop immediatelly in this case
 	// Only execute the below if we successfully died
 	. = ..(gibbed)
 	if(!.)

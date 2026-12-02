@@ -23,7 +23,7 @@
 	if(isspaceturf(T))
 		qdel(src)
 		return
-	var/datum/gas_mixture/gas = T.get_air()
+	var/datum/gas_mixture/gas = T.get_readonly_air()
 	var/turf_hotness = gas.temperature()
 
 	if(turf_hotness > T0C && prob(10 * (turf_hotness - T0C))) //Cloud disappears if it's too warm
@@ -44,7 +44,7 @@
 	if(locate(/obj/effect/snow, T))
 		return
 
-	var/datum/gas_mixture/gas = T.get_air()
+	var/datum/gas_mixture/gas = T.get_readonly_air()
 	if(prob(75 + gas.temperature() - T0C)) //Colder turf = more chance of snow
 		return
 
@@ -85,7 +85,7 @@
 	if(isspaceturf(T))
 		qdel(src)
 		return
-	var/datum/gas_mixture/gas = T.get_air()
+	var/datum/gas_mixture/gas = T.get_readonly_air()
 	if(gas.temperature() <= T0C)
 		return
 	if(prob(10 + gas.temperature() - T0C))

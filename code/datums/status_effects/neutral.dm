@@ -309,7 +309,9 @@
 	var/temp_effect
 
 /datum/status_effect/temperature_stabilize/tick(seconds_between_ticks)
-	var/normal_temperature = owner?.get_body_temp_normal(apply_change = FALSE)
+	var/normal_temperature = owner?.dna?.species.body_temperature
+	if(!normal_temperature)
+		normal_temperature = BODYTEMP_NORMAL
 	var/difference = owner.bodytemperature - normal_temperature
 	if(abs(difference) > temp_effect)
 		var/current_effect = difference > 0 ? -temp_effect : temp_effect

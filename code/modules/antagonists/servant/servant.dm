@@ -41,15 +41,14 @@
 /datum/antagonist/servant/proc/heal()
 	if(!in_owner)
 		return
-	var/mob/living/current_mob = owner.current
-	current_mob.heal_overall_damage(5, 5)
-	current_mob.adjustOxyLoss(-5)
-	current_mob.adjustToxLoss(-5)
-	current_mob.adjustBrainLoss(-5)
-	current_mob.AdjustBlood(10)
-	current_mob.set_bodytemperature(current_mob.get_body_temp_normal())
-	if(current_mob.health == 100)
-		current_mob.heal_overall_damage(0, 0, internal = TRUE)
+	owner.current.heal_overall_damage(5, 5)
+	owner.current.adjustOxyLoss(-5)
+	owner.current.adjustToxLoss(-5)
+	owner.current.adjustBrainLoss(-5)
+	owner.current.AdjustBlood(10)
+	owner.current.adjustBodyTemp(BODYTEMP_NORMAL)
+	if(owner.current.health == 100)
+		owner.current.heal_overall_damage(0, 0, internal = TRUE)
 
 /datum/antagonist/servant/proc/check_range()
 	SIGNAL_HANDLER

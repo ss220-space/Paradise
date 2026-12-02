@@ -356,7 +356,7 @@
 
 /obj/structure/falsewall/plasma/proc/burnbabyburn(user)
 	playsound(src, 'sound/items/welder.ogg', 100, TRUE)
-	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 400, PLASMA_HEAT_TEMP))
+	atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 400)
 	new /obj/structure/girder/displaced(loc)
 	qdel(src)
 

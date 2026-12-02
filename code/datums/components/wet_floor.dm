@@ -126,7 +126,7 @@
 	var/turf/simulated/T = parent
 	var/diff = world.time - last_process
 	var/decrease = 0
-	var/datum/gas_mixture/air = T.get_air()
+	var/datum/gas_mixture/air = T.get_readonly_air()
 	var/t = air ? air.temperature() : T.temperature
 	switch(t)
 		if(-INFINITY to T0C)

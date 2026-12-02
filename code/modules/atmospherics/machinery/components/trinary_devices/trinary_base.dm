@@ -206,6 +206,3 @@
 		to_release.merge(air2.remove(shared_loss))
 		to_release.merge(air3.remove(shared_loss))
 		T.blind_release_air(to_release)
-
-/obj/machinery/atmospherics/trinary/return_analyzable_air()
-	return list(air1, air2, air3)

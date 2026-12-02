@@ -194,9 +194,3 @@
 	if(stat == DEAD)
 		. += span_deadsay("При ближайшем рассмотрении, [GEND_HE_SHE(user)] выгляд[PLUR_IT_YAT(user)] мёртв[GEND_YM_OI_YM_YMI(user)].")
 		return
-
-/mob/living/basic/get_body_temp_heat_damage_limit()
-	return maximum_survivable_temperature
-
-/mob/living/basic/get_body_temp_cold_damage_limit()
-	return minimum_survivable_temperature

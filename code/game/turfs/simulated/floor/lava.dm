@@ -334,8 +334,7 @@
 
 /turf/simulated/floor/lava/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 	baseturf = /turf/simulated/floor/chasm/straight_down/lava_land_surface
 	/// Check for plasma river, subtype of lava, prevents simple fishing
 	var/can_be_fished_on = TRUE
@@ -469,15 +468,14 @@
 
 // It's not the liquid itself. It's the atmos over it. Don't wanna spend resources on simulating over snow and lava.
 /turf/simulated/floor/lava/lava_land_surface/plasma/cold
-	atmos_environment = ICEMOON_DEFAULT_ATMOS
+	atmos_environment = ENVIRONMENT_COLD
 
 /turf/simulated/floor/lava/mapping_lava
 	name = "Adaptive lava / chasm / plasma"
 	icon_state = "mappinglava"
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 /turf/simulated/floor/lava/mapping_lava/Initialize(mapload)
 	. = ..()

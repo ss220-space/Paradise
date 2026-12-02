@@ -47,7 +47,7 @@
 
 /datum/hallucination/fire/Destroy()
 	hallucinator.clear_alert("fire", clear_override = TRUE)
-	hallucinator.clear_alert(ALERT_TEMPERATURE, clear_override = TRUE)
+	hallucinator.clear_alert("temp", clear_override = TRUE)
 	if(fire_overlay)
 		hallucinator.client?.images -= fire_overlay
 		fire_overlay = null
@@ -95,12 +95,12 @@
 
 /datum/hallucination/fire/proc/update_temp()
 	if(stage <= 0)
-		hallucinator.clear_alert(ALERT_TEMPERATURE, clear_override = TRUE)
+		hallucinator.clear_alert("temp", clear_override = TRUE)
 		if(!active)
 			qdel(src)
 	else
-		hallucinator.clear_alert(ALERT_TEMPERATURE, clear_override = TRUE)
-		hallucinator.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, stage, override = TRUE)
+		hallucinator.clear_alert("temp", clear_override = TRUE)
+		hallucinator.throw_alert("temp", /atom/movable/screen/alert/hot, stage, override = TRUE)
 
 /datum/hallucination/fire/proc/clear_fire()
 	if(!active)

@@ -51,22 +51,6 @@
 	if(client && eye.use_static)
 		client.images -= active_static_images
 
-/// Puts a camera into this chunk's list for a z level and takes it out of the lists of the chunk's other z levels.
-/datum/camerachunk/proc/add_camera(obj/machinery/camera/camera, z_level)
-	var/z_key = "[z_level]"
-	for(var/other_key in cameras)
-		if(other_key != z_key)
-			cameras[other_key] -= camera
-	// You can't have the same camera in the list twice.
-	cameras[z_key] |= camera
-	LAZYOR(camera.camera_chunks, src)
-
-/// Takes a camera out of this chunk on every z level.
-/datum/camerachunk/proc/remove_camera(obj/machinery/camera/camera)
-	for(var/z_key in cameras)
-		cameras[z_key] -= camera
-	LAZYREMOVE(camera.camera_chunks, src)
-
 // Updates the chunk, makes sure that it doesn't update too much. If the chunk isn't being watched it will
 // instead be flagged to update the next time an AI Eye moves near it.
 
@@ -176,7 +160,6 @@
 			if(!camera)
 				continue
 
-			LAZYOR(camera.camera_chunks, src)
 			if(!camera.can_use())
 				continue
 

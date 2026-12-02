@@ -102,11 +102,11 @@
 
 /datum/milla_safe/shuttle_dock_air_setup/on_run(list/room_turfs, list/shuttle_turfs)
 	var/datum/gas_mixture/room_air = new()
-	room_air.set_gas(/datum/gas/nitrogen, 100)
+	room_air.set_nitrogen(100)
 	room_air.set_temperature(T20C)
 	var/datum/gas_mixture/shuttle_air = new()
-	shuttle_air.set_gas(/datum/gas/nitrogen, 50)
-	shuttle_air.set_gas(/datum/gas/plasma, 20)
+	shuttle_air.set_nitrogen(50)
+	shuttle_air.set_toxins(20)
 	shuttle_air.set_temperature(350)
 	for(var/turf/simulated/room_turf as anything in room_turfs)
 		set_turf_air(room_turf, (room_turf in shuttle_turfs) ? shuttle_air : room_air)
@@ -136,7 +136,7 @@
 	try
 		var/turf/lower_shuttle_turf = shuttle_turfs[1]
 		var/turf/room_neighbour = get_step(lower_shuttle_turf, WEST)
-		if(get_turf_air(lower_shuttle_turf).moles[/datum/gas/oxygen] >= 0.1 || get_turf_air(room_neighbour).moles[/datum/gas/oxygen] >= 0.1)
+		if(get_turf_air(lower_shuttle_turf).oxygen() >= 0.1 || get_turf_air(room_neighbour).oxygen() >= 0.1)
 			room_not_ready = TRUE
 			done = TRUE
 			return
@@ -149,10 +149,10 @@
 			air_after += list(read_air(destination_turf))
 			destination_airtight += read_airtight(destination_turf)
 		for(var/turf/vacated_turf as anything in shuttle_turfs)
-			vacated_oxygen += get_turf_air(vacated_turf).moles[/datum/gas/oxygen]
+			vacated_oxygen += get_turf_air(vacated_turf).oxygen()
 			var/list/neighbours = list()
 			for(var/turf/neighbour as anything in vacated_turf.GetAtmosAdjacentTurfs())
-				neighbours += "[neighbour.x],[neighbour.y] [neighbour.type]: [get_turf_air(neighbour).moles[/datum/gas/oxygen]]"
+				neighbours += "[neighbour.x],[neighbour.y] [neighbour.type]: [get_turf_air(neighbour).oxygen()]"
 			vacated_neighbours += jointext(neighbours, "; ")
 			vacated_airtight += read_airtight(vacated_turf)
 		// Other ChangeTurf callers don't pass the dock's flags and must still recalculate the connectivity
@@ -167,7 +167,7 @@
 
 /datum/milla_safe_must_sleep/shuttle_dock_air_probe/proc/read_air(turf/tile)
 	var/datum/gas_mixture/air = get_turf_air(tile)
-	return list(air.moles[/datum/gas/oxygen], air.moles[/datum/gas/nitrogen], air.moles[/datum/gas/plasma], air.moles[/datum/gas/carbon_dioxide], air.temperature())
+	return list(air.oxygen(), air.nitrogen(), air.toxins(), air.carbon_dioxide(), air.temperature())
 
 /datum/milla_safe_must_sleep/shuttle_dock_air_probe/proc/read_airtight(turf/tile)
 	var/list/milla_tile = new/list(MILLA_TILE_SIZE)

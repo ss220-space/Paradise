@@ -10,13 +10,7 @@
 	russian_wiki_name = "Зомби"
 	has_skill_bonus = FALSE
 	var/list/old_languages = list() // someone make this better to prevent langs changing if species changes while zombie somehow
-	var/static/list/zombie_traits = list(
-		TRAIT_LANGUAGE_LOCKED,
-		TRAIT_ABSTRACT_HANDS,
-		TRAIT_NO_BREATH,
-		TRAIT_TOXIMMUNE,
-		TRAIT_COLD_BLOODED,
-	)
+	var/static/list/zombie_traits = list(TRAIT_LANGUAGE_LOCKED, TRAIT_ABSTRACT_HANDS, TRAIT_NO_BREATH)
 	var/datum/unarmed_attack/claws/claw_attack
 	var/chosen_disease
 	var/datum/zombie_class/class

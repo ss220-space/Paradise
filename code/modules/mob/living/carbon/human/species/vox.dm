@@ -20,6 +20,8 @@
 
 	bonefragility = 1.2 //20% more chance to break bones. Fragile bird bones.
 
+	breathid = "n2"
+
 	eyes = "vox_eyes_s"
 
 	inherent_traits = list(

@@ -99,36 +99,31 @@
 	template = "pda_atmos_scan"
 	category = "Utilities"
 	update = PDA_APP_UPDATE_SLOW
-	var/static/list/human_tlv
-
-/datum/data/pda/app/atmos_scanner/New()
-	. = ..()
-	if(!human_tlv)
-		human_tlv = calculate_tlv()
 
 /datum/data/pda/app/atmos_scanner/update_ui(mob/user as mob, list/data)
 	var/list/results = list()
 	var/turf/location = get_turf(user.loc)
 	if(!isnull(location))
-		var/datum/gas_mixture/environment = location.get_air()
+		var/datum/gas_mixture/environment = location.get_readonly_air()
 
-		var/list/gas_data = environment.moles
-		var/pressure = environment.return_pressure()
-		var/total_moles = environment.total_moles()
+		var/list/gas_data = gas_mixture_parser_faster(environment)
+		var/pressure = gas_data[TLV_PRESSURE]
+		var/total_moles = gas_data[TLV_TOTAL_MOLES]
 
 		if(total_moles)
 			var/datum/tlv/tlv
-			var/list/tlv_list = human_tlv
-			for(var/gas, name in GAS_META[META_GAS_NAME])
-				tlv = tlv_list[gas]
-				var/gas_value = gas_data[gas]
+			var/list/tlv_list = GLOB.human_tlv
+			for(var/gas_id, meta_list in GLOB.gas_meta)
+				var/list/gas_meta_list = meta_list
+				tlv = tlv_list[gas_id] || tlv_list[TLV_OTHER]
+				var/gas_value = gas_data[gas_id]
 				var/gas_level = gas_value / total_moles
-				results += list(list("entry" = name, "units" = "%", "val" = "[round(gas_level * 100, 0.1)]", "danger" = tlv.get_danger_level(gas_value)))
+				results += list(list("entry" = gas_meta_list[META_GAS_NAME], "units" = "%", "val" = "[round(gas_level * 100, 0.1)]", "danger" = tlv.get_danger_level(gas_value)))
 
 			tlv = tlv_list[TLV_PRESSURE]
 			results += list(list("entry" = "Pressure", "units" = "kPa", "val" = "[round(pressure, 0.1)]", "danger" = tlv.get_danger_level(pressure)))
 			tlv = tlv_list[TLV_TEMPERATURE]
-			var/temperature = environment.temperature()
+			var/temperature = gas_data[TLV_TEMPERATURE]
 			results += list(list("entry" = "Temperature", "units" = "C", "val" = "[round(temperature - T0C, 0.1)]", "danger" = tlv.get_danger_level(temperature)))
 
 	if(isnull(results))

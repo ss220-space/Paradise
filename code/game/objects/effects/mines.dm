@@ -90,20 +90,18 @@
 /obj/effect/mine/gas
 	name = "oxygen mine"
 	var/gas_amount = 360
-	var/gas_type = GAS_O2
-	var/gas_temperature = T20C
+	var/gas_type = LINDA_SPAWN_OXYGEN
 
 /obj/effect/mine/gas/mineEffect(mob/living/victim)
-	atmos_spawn_air(ATMOS_GAS_SPAWN(gas_type, gas_amount, gas_temperature))
+	atmos_spawn_air(gas_type, gas_amount)
 
 /obj/effect/mine/gas/plasma
 	name = "plasma mine"
-	gas_type = GAS_PLASMA
-	gas_temperature = PLASMA_HEAT_TEMP
+	gas_type = LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS
 
 /obj/effect/mine/gas/n2o
 	name = "N2O mine"
-	gas_type = GAS_N2O
+	gas_type = LINDA_SPAWN_N2O
 
 /obj/effect/mine/sound
 	name = "honkblaster 1000"

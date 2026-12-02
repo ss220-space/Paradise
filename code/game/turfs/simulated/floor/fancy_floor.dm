@@ -10,7 +10,9 @@
 	return list("wood-broken", "wood-broken2", "wood-broken3", "wood-broken4", "wood-broken5", "wood-broken6", "wood-broken7")
 
 /turf/simulated/floor/wood/airless
-	initial_gas_mix = AIRLESS_ATMOS
+	oxygen = 0
+	nitrogen = 0
+	temperature = TCMB
 
 /turf/simulated/floor/wood/screwdriver_act(mob/user, obj/item/I)
 	. = TRUE
@@ -41,12 +43,11 @@
 	return make_plating(make_tile, user)
 
 /turf/simulated/floor/wood/cold
-	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
+	atmos_environment = ENVIRONMENT_COLD
 
 /turf/simulated/floor/wood/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 /turf/simulated/floor/wood/dark
 	icon_state = "dark-wood"
@@ -71,7 +72,7 @@
 	floor_tile = /obj/item/stack/tile/wood/cherry
 
 /turf/simulated/floor/wood/cherry/cold
-	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
+	atmos_environment = ENVIRONMENT_COLD
 
 /turf/simulated/floor/wood/cherry/broken_states()
 	return list("wood-cherry-broken", "wood-cherry-broken2", "wood-cherry-broken3", "wood-cherry-broken4", "wood-cherry-broken5", "wood-cherry-broken6", "wood-cherry-broken7")
@@ -85,8 +86,7 @@
 
 /turf/simulated/floor/wood/fancy/oak/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 /turf/simulated/floor/wood/fancy/birch
 	icon_state = "fancy-wood-birch"
@@ -96,7 +96,9 @@
 	return list("fancy-wood-birch-broken", "fancy-wood-birch-broken2", "fancy-wood-birch-broken3", "fancy-wood-birch-broken4", "fancy-wood-birch-broken5", "fancy-wood-birch-broken6", "fancy-wood-birch-broken7")
 
 /turf/simulated/floor/wood/fancy/birch/airless
-	initial_gas_mix = AIRLESS_ATMOS
+	oxygen = 0
+	nitrogen = 0
+	temperature = TCMB
 
 /turf/simulated/floor/wood/fancy/cherry
 	icon_state = "fancy-wood-cherry"
@@ -159,12 +161,12 @@
 
 /turf/simulated/floor/grass/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 /turf/simulated/floor/grass/airless
 	name = "grass patch airless"
-	initial_gas_mix = AIRLESS_ATMOS
+	oxygen = 0
+	nitrogen = 0
 
 /turf/simulated/floor/grass/jungle
 	icon_state = "jungle_grass1"
@@ -185,15 +187,16 @@
 	clawfootstep = FOOTSTEP_CARPET_BAREFOOT
 
 /turf/simulated/floor/carpet/airless
-	initial_gas_mix = AIRLESS_ATMOS
+	oxygen = 0
+	nitrogen = 0
+	temperature = TCMB
 
 /turf/simulated/floor/carpet/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = LAVALAND_DEFAULT_ATMOS
-	initial_gas_mix = null
+	atmos_environment = ENVIRONMENT_LAVALAND
 
 /turf/simulated/floor/carpet/cold
-	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
+	atmos_environment = ENVIRONMENT_COLD
 
 /turf/simulated/floor/carpet/Initialize(mapload)
 	. = ..()

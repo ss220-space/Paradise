@@ -219,8 +219,8 @@
 	//TODO: DEFERRED Consider checking to make sure tank pressure is high enough before doing this...
 	//Transfer 5% of current tank air contents to turf
 	var/datum/gas_mixture/air_transfer = ptank.air_contents.remove_ratio(release_amount)
-	if(air_transfer.moles[/datum/gas/plasma])
-		air_transfer.set_gas(/datum/gas/plasma, air_transfer.moles[/datum/gas/plasma] * 5)
+	if(air_transfer.toxins())
+		air_transfer.set_toxins(air_transfer.toxins() * 5)
 	target.blind_release_air(air_transfer)
 	target.hotspot_expose((ptank.air_contents.temperature() * 2) + PLASMA_MINIMUM_BURN_TEMPERATURE, min(CELL_VOLUME, CELL_VOLUME * air_transfer.total_moles()))
 

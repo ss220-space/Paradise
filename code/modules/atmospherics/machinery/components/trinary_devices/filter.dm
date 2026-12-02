@@ -1,14 +1,17 @@
 
+/// Nothing will be filtered.
+#define FILTER_NOTHING -1
+
 /obj/machinery/atmospherics/trinary/filter
 	name = "gas filter"
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/filter.dmi'
 	icon_state = "map"
 	can_unwrench = TRUE
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH
-	/// Rate of transfer of the gases to the outputs
-	var/transfer_rate = MAX_TRANSFER_RATE
-	/// What gases are we filtering, by typepath
-	var/list/filter_type = list(/datum/gas/plasma = TRUE)
+	/// The amount of pressure the filter wants to operate at.
+	var/target_pressure = ONE_ATMOSPHERE
+	/// The type of gas we want to filter. Valid values that go here are from the `FILTER` defines at the top of the file.
+	var/filter_type = TLV_PL
 
 /obj/machinery/atmospherics/trinary/filter/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))
@@ -25,21 +28,17 @@
 	return ..()
 
 /obj/machinery/atmospherics/trinary/filter/click_alt(mob/living/user)
-	set_max(user)
+	set_max()
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/trinary/filter/ai_click_alt(mob/living/silicon/ai/user)
-	set_max(user)
+/obj/machinery/atmospherics/trinary/filter/ai_click_alt()
+	set_max()
 	return ..()
 
-/obj/machinery/atmospherics/trinary/filter/proc/set_max(mob/living/user)
-	if(transfer_rate == MAX_TRANSFER_RATE)
-		return CLICK_ACTION_BLOCKING
-
-	transfer_rate = MAX_TRANSFER_RATE
-	investigate_log("was set to [transfer_rate] L/s by [key_name(user)]", INVESTIGATE_ATMOS)
-	balloon_alert(user, "volume output set to [transfer_rate] L/s")
-	return CLICK_ACTION_SUCCESS
+/obj/machinery/atmospherics/trinary/filter/proc/set_max()
+	if(powered())
+		target_pressure = MAX_OUTPUT_PRESSURE
+		update_icon()
 
 /obj/machinery/atmospherics/trinary/filter/Destroy()
 	if(SSradio)
@@ -88,69 +87,66 @@
 		return
 	update_icon()
 
+#define FILTER_GAS(tag, gas) \
+	if(tag) { \
+		filtered_out.set_##gas(removed.gas()); \
+		removed.set_##gas(0) \
+	}
+
 /obj/machinery/atmospherics/trinary/filter/process_atmos(seconds)
-	..()
-	if(!on || !(node1 && node2 && node3) || (stat & (NOPOWER|BROKEN)))
-		return
+	if(!on)
+		return FALSE
 
-	//Early return
-	var/datum/gas_mixture/air1 = src.air1
-	if(!air1 || air1.temperature() <= 0)
-		return
+	var/output_starting_pressure = air3.return_pressure()
 
-	var/datum/gas_mixture/air2 = src.air2
-	var/datum/gas_mixture/air3 = src.air3
+	if(output_starting_pressure >= target_pressure || air2.return_pressure() >= target_pressure)
+		//No need to mix if target is already full!
+		return TRUE
 
-	var/transfer_ratio = transfer_rate / air1.volume
+	//Calculate necessary moles to transfer using PV=nRT
 
-	if(transfer_ratio <= 0)
-		return
+	var/pressure_delta = target_pressure - output_starting_pressure
+	var/transfer_moles
 
-	// Attempt to transfer the gas.
+	if(air1.temperature() > 0)
+		transfer_moles = pressure_delta * air3.volume / (air1.temperature() * R_IDEAL_GAS_EQUATION)
 
-	// If the main output is full, we try to send filtered output to the side port (air2).
-	// If the side output is full, we try to send the non-filtered gases to the main output port (air3).
-	// Any gas that can't be moved due to its destination being too full is sent back to the input (air1).
+	//Actually transfer the gas
 
-	var/side_output_full = air2.return_pressure() >= MAX_OUTPUT_PRESSURE
-	var/main_output_full = air3.return_pressure() >= MAX_OUTPUT_PRESSURE
+	if(transfer_moles > 0)
+		var/datum/gas_mixture/removed = air1.remove(transfer_moles)
 
-	// If both output ports are full, there's nothing we can do. Don't bother removing anything from the input.
-	if(side_output_full && main_output_full)
-		return
-
-	var/datum/gas_mixture/removed = air1.remove_ratio(transfer_ratio)
-
-	if(!removed || !removed.total_moles())
-		return
-
-	var/filtering = TRUE
-	if(!length(filter_type))
-		filtering = FALSE
-
-	// Process if we have a filter set.
-	// If no filter is set, we just try to forward everything to air3 to avoid gas being outright lost.
-	if(filtering && values_dot(removed.moles, filter_type))
+		if(!removed)
+			return
 		var/datum/gas_mixture/filtered_out = new
+		filtered_out.set_temperature(removed.temperature())
 
-		for(var/gas in removed.moles & filter_type)
-			var/datum/gas_mixture/removing = removed.remove_specific_ratio(gas, 1)
-			if(removing)
-				filtered_out.merge(removing)
-		// Send things to the side output if we can, return them to the input if we can't.
-		// This means that other gases continue to flow to the main output if the side output is blocked.
-		if(side_output_full)
-			air1.merge(filtered_out)
-		else
-			air2.merge(filtered_out)
-		// Make sure we don't send any now-empty gas entries to the main output
-		removed.garbage_collect()
+		switch(filter_type)
+			FILTER_GAS(TLV_PL, toxins)
+			FILTER_GAS(TLV_AGENT_B, agent_b)
+			FILTER_GAS(TLV_O2, oxygen)
+			FILTER_GAS(TLV_N2, nitrogen)
+			FILTER_GAS(TLV_CO2, carbon_dioxide)
+			FILTER_GAS(TLV_N2O, sleeping_agent)
+			FILTER_GAS(TLV_H2, hydrogen)
+			FILTER_GAS(TLV_H2O, water_vapor)
+			FILTER_GAS(TLV_TRITIUM, tritium)
+			FILTER_GAS(TLV_BZ, bz)
+			FILTER_GAS(TLV_PLUOXIUM, pluoxium)
+			FILTER_GAS(TLV_MIASMA, miasma)
+			FILTER_GAS(TLV_FREON, freon)
+			FILTER_GAS(TLV_NITRIUM, nitrium)
+			FILTER_GAS(TLV_HEALIUM, healium)
+			FILTER_GAS(TLV_PROTO_NITRATE, proto_nitrate)
+			FILTER_GAS(TLV_ZAUKER, zauker)
+			FILTER_GAS(TLV_HALON, halon)
+			FILTER_GAS(TLV_HELIUM, helium)
+			FILTER_GAS(TLV_ANTINOBLIUM, antinoblium)
+			FILTER_GAS(TLV_HYPERNOBLIUM, hypernoblium)
+			else
+				filtered_out = null
 
-	// Send things to the main output if we can, return them to the input if we can't.
-	// This lets filtered gases continue to flow to the side output in a manner consistent with the main output behavior.
-	if(main_output_full)
-		air1.merge(removed)
-	else
+		air2.merge(filtered_out)
 		air3.merge(removed)
 
 	if(!QDELETED(parent1))
@@ -163,6 +159,8 @@
 		parent3.update = TRUE
 
 	return TRUE
+
+#undef FILTER_GAS
 
 /obj/machinery/atmospherics/trinary/filter/attack_ghost(mob/user)
 	ui_interact(user)
@@ -185,11 +183,14 @@
 		ui.open()
 
 /obj/machinery/atmospherics/trinary/filter/ui_data(mob/user)
-	var/list/data = list()
-	data["on"] = on
-	data["rate"] = round(transfer_rate)
-	data["max_rate"] = round(MAX_TRANSFER_RATE)
-	data["filter_types"] = filter_type
+	var/list/data = list(
+		"on" = on,
+		"pressure" = round(target_pressure),
+		"max_pressure" = round(MAX_OUTPUT_PRESSURE),
+		"filter_type" = filter_type
+	)
+	data["filter_type_list"] = list()
+
 	return data
 
 /obj/machinery/atmospherics/trinary/filter/ui_act(action, list/params)
@@ -202,35 +203,24 @@
 			investigate_log("was turned [on ? "on" : "off"] by [key_name_log(usr)]", INVESTIGATE_ATMOS)
 			return TRUE
 
-		if("toggle_filter")
-			var/value = text2path(params["val"])
-			if(!ispath(value))
-				return TRUE
-			var/change
-			if(value in filter_type)
-				filter_type -= value
-				change = "removed"
-			else
-				filter_type[value] = TRUE
-				change = "added"
-			var/gas_name = GAS_META[META_GAS_NAME][value]
-			usr.investigate_log("[change] [gas_name] from the filter type.", INVESTIGATE_ATMOS)
+		if("set_filter")
+			filter_type = params["filter"]
+			investigate_log("was set to filter [filter_type] by [key_name_log(usr)]", INVESTIGATE_ATMOS)
+			return TRUE
+
+		if("max_pressure")
+			target_pressure = MAX_OUTPUT_PRESSURE
 			. = TRUE
 
-		if("rate")
-			var/rate = params["rate"]
-			if(rate == "max")
-				rate = MAX_TRANSFER_RATE
-				. = TRUE
-			else if(rate == "min")
-				rate = 0
-				. = TRUE
-			else if(text2num(rate) != null)
-				rate = text2num(rate)
-				. = TRUE
-			if(.)
-				transfer_rate = clamp(rate, 0, MAX_TRANSFER_RATE)
-				investigate_log("was set to [transfer_rate] L/s by [key_name(usr)]", INVESTIGATE_ATMOS)
+		if("min_pressure")
+			target_pressure = 0
+			. = TRUE
+
+		if("custom_pressure")
+			target_pressure = clamp(text2num(params["pressure"]), 0, MAX_OUTPUT_PRESSURE)
+			. = TRUE
+	if(.)
+		investigate_log("was set to [target_pressure] kPa by [key_name_log(usr)]", INVESTIGATE_ATMOS)
 
 /obj/machinery/atmospherics/trinary/filter/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -244,28 +234,30 @@
 //FROM MAPS
 
 /obj/machinery/atmospherics/trinary/filter/o2
-	filter_type = list(/datum/gas/oxygen = TRUE)
+	filter_type = TLV_O2
 
 /obj/machinery/atmospherics/trinary/filter/n2o
-	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
+	filter_type = TLV_N2O
 
 /obj/machinery/atmospherics/trinary/filter/co2
-	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
+	filter_type = TLV_CO2
 
 /obj/machinery/atmospherics/trinary/filter/n2
-	filter_type = list(/datum/gas/nitrogen = TRUE)
+	filter_type = TLV_N2
 
 /obj/machinery/atmospherics/trinary/filter/flipped/n2o
-	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
+	filter_type = TLV_N2O
 
 /obj/machinery/atmospherics/trinary/filter/flipped/co2
-	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
+	filter_type = TLV_CO2
 
 /obj/machinery/atmospherics/trinary/filter/flipped/o2
-	filter_type = list(/datum/gas/oxygen = TRUE)
+	filter_type = TLV_O2
 
 /obj/machinery/atmospherics/trinary/filter/flipped/n2
-	filter_type = list(/datum/gas/nitrogen = TRUE)
+	filter_type = TLV_N2
 
 /obj/machinery/atmospherics/trinary/filter/flipped/none
-	filter_type = list()
+	filter_type = FILTER_NOTHING
+
+#undef FILTER_NOTHING

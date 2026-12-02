@@ -4,22 +4,50 @@
 		blind_set_air(get_initial_air())
 
 /turf/simulated/proc/get_initial_air()
-	if(blocks_air)
-		return new /datum/gas_mixture()
-	var/datum/gas_mixture/mix = SSair.parse_gas_string(initial_gas_mix, /datum/gas_mixture)
+	var/datum/gas_mixture/air = new()
+	if(!blocks_air)
+		air.set_oxygen(oxygen)
+		air.set_carbon_dioxide(carbon_dioxide)
+		air.set_nitrogen(nitrogen)
+		air.set_toxins(toxins)
+		air.set_sleeping_agent(sleeping_agent)
+		air.set_temperature(temperature)
+		return air
+	air.set_oxygen(0)
+	air.set_carbon_dioxide(0)
+	air.set_nitrogen(0)
+	air.set_toxins(0)
+	air.set_sleeping_agent(0)
+	air.set_agent_b(0)
+	air.set_hydrogen(0)
+	air.set_water_vapor(0)
+	air.set_tritium(0)
+	air.set_bz(0)
+	air.set_pluoxium(0)
+	air.set_miasma(0)
+	air.set_freon(0)
+	air.set_nitrium(0)
+	air.set_healium(0)
+	air.set_proto_nitrate(0)
+	air.set_zauker(0)
+	air.set_halon(0)
+	air.set_helium(0)
+	air.set_antinoblium(0)
+	air.set_hypernoblium(0)
+	air.set_temperature(0)
+	return air
 
-	//acounts for changes in temperature
-	var/turf/parent = parent_type
-	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
-		mix.private_temperature = temperature
-	return mix
+/turf/simulated/Destroy()
+	QDEL_NULL(active_hotspot)
+	QDEL_NULL(wind_effect)
+	return ..()
 
 /turf/simulated/proc/update_visuals(use_initial_air = FALSE)
 	var/datum/gas_mixture/air
 	if(use_initial_air)
 		air = get_initial_air()
 	else
-		air = get_air()
+		air = get_readonly_air()
 
 	var/list/atmos_overlay_types = src.atmos_overlay_types // Cache for free performance
 
@@ -27,13 +55,10 @@
 		if(atmos_overlay_types)
 			for(var/overlay in atmos_overlay_types)
 				vis_contents -= overlay
-			src.atmos_overlay_types = null
-		SSturfs_visualization.turfs_visualisation -= src
+			atmos_overlay_types = null
 		return
 
-	var/list/moles = air.moles
-	var/list/new_overlay_types
-	GAS_OVERLAYS(moles, new_overlay_types, src)
+	var/list/new_overlay_types = air.return_visuals(z)
 
 	if(atmos_overlay_types)
 		for(var/overlay in atmos_overlay_types - new_overlay_types) //doesn't remove overlays that would only be added
@@ -44,12 +69,10 @@
 			vis_contents += new_overlay_types - atmos_overlay_types //don't add overlays that already exist
 		else
 			vis_contents += new_overlay_types
-		SSturfs_visualization.turfs_visualisation[src] = TRUE
-	else
-		SSturfs_visualization.turfs_visualisation -= src
 
 	UNSETEMPTY(new_overlay_types)
 	src.atmos_overlay_types = new_overlay_types
+
 
 /turf/proc/high_pressure_movements(flow_x, flow_y)
 	for(var/atom/movable/M in src)
@@ -88,7 +111,7 @@
 		force_needed *= MOVE_FORCE_PUSH_RATIO
 
 	var/turf/my_turf = get_turf(src)
-	var/datum/gas_mixture/my_air = my_turf.get_air()
+	var/datum/gas_mixture/my_air = my_turf.get_readonly_air()
 
 	var/air = my_air.total_moles() / MOLES_CELLSTANDARD
 	var/wind = MAGNITUDE(flow_x, flow_y)
@@ -147,38 +170,29 @@
 /turf/proc/Initialize_Atmos(milla_tick)
 	// This is one of two places expected to call this otherwise-unsafe method.
 	var/list/connectivity = private_unsafe_recalculate_atmos_connectivity()
-	var/datum/gas_mixture/mix = SSair.parse_gas_string(initial_gas_mix)
-	var/static/list/gas_cache
-	if(!gas_cache)
-		gas_cache = subtypesof(/datum/gas)
-	mix.assert_gases(arglist(gas_cache))
-	var/turf/parent = parent_type
-	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
-		mix.private_temperature = temperature
-	var/list/cached_moles = mix.moles
 	var/list/air = list(
-		cached_moles[/datum/gas/oxygen],
-		cached_moles[/datum/gas/carbon_dioxide],
-		cached_moles[/datum/gas/nitrogen],
-		cached_moles[/datum/gas/plasma],
-		cached_moles[/datum/gas/nitrous_oxide],
-		cached_moles[/datum/gas/agent_b],
-		cached_moles[/datum/gas/hydrogen],
-		cached_moles[/datum/gas/water_vapor],
-		cached_moles[/datum/gas/tritium],
-		cached_moles[/datum/gas/bz],
-		cached_moles[/datum/gas/pluoxium],
-		cached_moles[/datum/gas/miasma],
-		cached_moles[/datum/gas/freon],
-		cached_moles[/datum/gas/nitrium],
-		cached_moles[/datum/gas/healium],
-		cached_moles[/datum/gas/proto_nitrate],
-		cached_moles[/datum/gas/zauker],
-		cached_moles[/datum/gas/halon],
-		cached_moles[/datum/gas/helium],
-		cached_moles[/datum/gas/antinoblium],
-		cached_moles[/datum/gas/hypernoblium],
-		mix.private_temperature
+		oxygen,
+		carbon_dioxide,
+		nitrogen,
+		toxins,
+		sleeping_agent,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		temperature
 	)
 	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) +  air + connectivity[2]
 
@@ -245,10 +259,3 @@
 #undef INDEX_EAST
 #undef INDEX_SOUTH
 #undef INDEX_WEST
-
-/proc/typecache_of_gases_with_no_overlays()
-	. = list()
-	for(var/gastype in subtypesof(/datum/gas))
-		var/datum/gas/gasvar = gastype
-		if(!initial(gasvar.gas_overlay))
-			.[gastype] = TRUE

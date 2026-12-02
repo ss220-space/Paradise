@@ -630,7 +630,7 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Переключить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/glasses/hud/security/sunglasses/tacticool/attack_self(mob/user)
-	adjust_visor(user)
+	weldingvisortoggle(user)
 
 /obj/item/clothing/glasses/hud/security/sunglasses/read_only
 	examine_extensions = EXAMINE_HUD_SECURITY_READ

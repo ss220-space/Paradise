@@ -83,18 +83,19 @@
 		positive_temperature_multiplier = selected_fuel.positive_temperature_multiplier
 		negative_temperature_multiplier = selected_fuel.negative_temperature_multiplier
 
-		for(var/gas_id in selected_fuel.requirements | selected_fuel.primary_products)
-			var/amount = internal_fusion.moles[gas_id]
-			fuel_list[gas_id] = amount
-			scaled_fuel_list[gas_id] = max((amount - FUSION_MOLE_THRESHOLD) / scale_factor, 0)
+		var/list/interesting_gas = internal_fusion.get_interesting()
+		for(var/gas_tlv in selected_fuel.requirements | selected_fuel.primary_products)
+			var/amount = interesting_gas[gas_tlv] || 0
+			fuel_list[gas_tlv] = amount
+			scaled_fuel_list[gas_tlv] = max((amount - FUSION_MOLE_THRESHOLD) / scale_factor, 0)
 
 	/// Store the moderators gases quantities
 	var/list/moderator_list = list()
 	/// Scaled down moles of gases, no less than 0
 	var/list/scaled_moderator_list = list()
-	for(var/gas_id, amount in moderator_internal.moles)
-		moderator_list[gas_id] = amount
-		scaled_moderator_list[gas_id] = max((amount - FUSION_MOLE_THRESHOLD) / scale_factor, 0)
+	for(var/gas_tlv, amount in moderator_internal.get_interesting())
+		moderator_list[gas_tlv] = amount
+		scaled_moderator_list[gas_tlv] = max((amount - FUSION_MOLE_THRESHOLD) / scale_factor, 0)
 
 	/*
 	 *FUSION MAIN PROCESS
@@ -103,9 +104,12 @@
 	//The size of the phase space hypertorus
 	var/toroidal_size = (2 * PI) + TORADIANS(arctan((volume - TOROID_VOLUME_BREAKEVEN) / TOROID_VOLUME_BREAKEVEN))
 	//Calculation of the gas power, only for theoretical instability calculations
-	var/list/cached_fusion_power = GAS_META[META_GAS_FUSION_POWER]
-	var/gas_power = values_dot(cached_fusion_power, internal_fusion.moles)
-	gas_power += 0.75 * values_dot(cached_fusion_power, moderator_internal.moles)
+	var/gas_power = 0
+	var/list/gas_meta = GLOB.gas_meta
+	for(var/gas_tlv, amount in internal_fusion.get_interesting())
+		gas_power += (gas_meta[gas_tlv][META_GAS_FUSION_POWER] * amount)
+	for(var/gas_tlv, amount in moderator_internal.get_interesting())
+		gas_power += (gas_meta[gas_tlv][META_GAS_FUSION_POWER] * amount * 0.75)
 
 	var/gas_power_instability = gas_power * INSTABILITY_GAS_POWER_FACTOR
 	instability = MODULUS(POW2(gas_power_instability), toroidal_size) + (current_damper * 0.01) - iron_content * 0.05
@@ -121,37 +125,37 @@
 	 */
 	///Those are the scaled gases that gets consumed and adjust energy
 	// Gases that increase the amount of energy
-	var/energy_modifiers = scaled_moderator_list[/datum/gas/nitrogen] * 0.35 + \
-								scaled_moderator_list[/datum/gas/carbon_dioxide] * 0.55 + \
-								scaled_moderator_list[/datum/gas/nitrous_oxide] * 0.95 + \
-								scaled_moderator_list[/datum/gas/zauker] * 1.55 + \
-								scaled_moderator_list[/datum/gas/antinoblium] * 20
+	var/energy_modifiers = scaled_moderator_list[TLV_N2] * 0.35 + \
+								scaled_moderator_list[TLV_CO2] * 0.55 + \
+								scaled_moderator_list[TLV_N2O] * 0.95 + \
+								scaled_moderator_list[TLV_ZAUKER] * 1.55 + \
+								scaled_moderator_list[TLV_ANTINOBLIUM] * 20
 	// Gases that decrease the amount of energy
-	energy_modifiers -= scaled_moderator_list[/datum/gas/hypernoblium] * 10 + \
-								scaled_moderator_list[/datum/gas/water_vapor] * 0.75 + \
-								scaled_moderator_list[/datum/gas/nitrium] * 0.15 + \
-								scaled_moderator_list[/datum/gas/healium] * 0.45 + \
-								scaled_moderator_list[/datum/gas/freon] * 1.15
+	energy_modifiers -= scaled_moderator_list[TLV_HYPERNOBLIUM] * 10 + \
+								scaled_moderator_list[TLV_H2O] * 0.75 + \
+								scaled_moderator_list[TLV_NITRIUM] * 0.15 + \
+								scaled_moderator_list[TLV_HEALIUM] * 0.45 + \
+								scaled_moderator_list[TLV_FREON] * 1.15
 	///Between 0.25 and 100, this value is used to modify the behaviour of the internal energy and the core temperature based on the gases present in the mix
-	var/power_modifier = scaled_moderator_list[/datum/gas/oxygen] * 0.55 + \
-								scaled_moderator_list[/datum/gas/carbon_dioxide] * 0.95 + \
-								scaled_moderator_list[/datum/gas/nitrium] * 1.45 + \
-								scaled_moderator_list[/datum/gas/zauker] * 5.55 + \
-								scaled_moderator_list[/datum/gas/plasma] * 0.05 - \
-								scaled_moderator_list[/datum/gas/nitrous_oxide] * 0.05 - \
-								scaled_moderator_list[/datum/gas/freon] * 0.75
+	var/power_modifier = scaled_moderator_list[TLV_O2] * 0.55 + \
+								scaled_moderator_list[TLV_CO2] * 0.95 + \
+								scaled_moderator_list[TLV_NITRIUM] * 1.45 + \
+								scaled_moderator_list[TLV_ZAUKER] * 5.55 + \
+								scaled_moderator_list[TLV_PL] * 0.05 - \
+								scaled_moderator_list[TLV_N2O] * 0.05 - \
+								scaled_moderator_list[TLV_FREON] * 0.75
 	///Minimum 0.25, this value is used to modify the behaviour of the energy emission based on the gases present in the mix
-	var/heat_modifier = scaled_moderator_list[/datum/gas/plasma] * 1.25 - \
-								scaled_moderator_list[/datum/gas/nitrogen] * 0.75 - \
-								scaled_moderator_list[/datum/gas/nitrous_oxide] * 1.45 - \
-								scaled_moderator_list[/datum/gas/freon] * 0.95
+	var/heat_modifier = scaled_moderator_list[TLV_PL] * 1.25 - \
+								scaled_moderator_list[TLV_N2] * 0.75 - \
+								scaled_moderator_list[TLV_N2O] * 1.45 - \
+								scaled_moderator_list[TLV_FREON] * 0.95
 	///Between 0.005 and 1000, this value modify the radiation emission of the reaction, higher values increase the emission
-	var/radiation_modifier = scaled_moderator_list[/datum/gas/freon] * 1.15 - \
-									scaled_moderator_list[/datum/gas/nitrogen] * 0.45 - \
-									scaled_moderator_list[/datum/gas/plasma] * 0.95 + \
-									scaled_moderator_list[/datum/gas/bz] * 1.9 + \
-									scaled_moderator_list[/datum/gas/proto_nitrate] * 0.1 + \
-									scaled_moderator_list[/datum/gas/antinoblium] * 10
+	var/radiation_modifier = scaled_moderator_list[TLV_FREON] * 1.15 - \
+									scaled_moderator_list[TLV_N2] * 0.45 - \
+									scaled_moderator_list[TLV_PL] * 0.95 + \
+									scaled_moderator_list[TLV_BZ] * 1.9 + \
+									scaled_moderator_list[TLV_PROTO_NITRATE] * 0.1 + \
+									scaled_moderator_list[TLV_ANTINOBLIUM] * 10
 
 	if(selected_fuel)
 		// These should probably be static coefficients read from a table rather than things that depend on the current recipe
@@ -246,10 +250,10 @@
 	var/fuel_consumption = consumption_amount * 0.85 * selected_fuel.fuel_consumption_multiplier
 	var/scaled_production = production_amount * selected_fuel.gas_production_multiplier
 
-	for(var/gas_id in fuel.requirements)
-		internal_fusion.adjust_gas(gas_id, -min(fuel_list[gas_id], fuel_consumption))
-	for(var/gas_id in fuel.primary_products)
-		internal_fusion.adjust_gas(gas_id, fuel_consumption * 0.5)
+	for(var/gas_tlv in fuel.requirements)
+		internal_fusion.adjust_gas(gas_tlv, -min(fuel_list[gas_tlv], fuel_consumption))
+	for(var/gas_tlv in fuel.primary_products)
+		internal_fusion.adjust_gas(gas_tlv, fuel_consumption * 0.5)
 
 	// Each recipe provides a tier list of six output gases.
 	// Which gases are produced depend on what the fusion level is.
@@ -261,7 +265,7 @@
 		if(2)
 			moderator_internal.adjust_gas(tier[1], scaled_production * 1.65)
 			moderator_internal.adjust_gas(tier[2], scaled_production)
-			if(moderator_list[/datum/gas/plasma] > 50)
+			if(moderator_list[TLV_PL] > 50)
 				moderator_internal.adjust_gas(tier[3], scaled_production * 1.15)
 		if(3)
 			moderator_internal.adjust_gas(tier[2], scaled_production * 0.5)
@@ -269,7 +273,7 @@
 		if(4)
 			moderator_internal.adjust_gas(tier[3], scaled_production * 1.65)
 			moderator_internal.adjust_gas(tier[4], scaled_production * 1.25)
-			if(moderator_list[/datum/gas/plasma] > 50)
+			if(moderator_list[TLV_PL] > 50)
 				moderator_internal.adjust_gas(tier[5], scaled_production * 1.15)
 		if(5)
 			moderator_internal.adjust_gas(tier[4], scaled_production * 0.65)
@@ -289,82 +293,81 @@
 /obj/machinery/atmospherics/unary/hypertorus/core/proc/moderator_common_process(seconds_per_tick, scaled_production, datum/gas_mixture/internal_output, moderator_list, dirty_production_rate, heat_output, radiation_modifier)
 	switch(power_level)
 		if(1)
-			if(moderator_list[/datum/gas/plasma] > 100)
-				internal_output.adjust_gas(/datum/gas/nitrous_oxide, scaled_production * 0.5)
-				moderator_internal.adjust_gas(/datum/gas/plasma, min(moderator_internal.moles[/datum/gas/plasma], scaled_production * 0.85))
-			if(moderator_list[/datum/gas/bz] > 150)
-				internal_output.adjust_gas(/datum/gas/halon, scaled_production * 0.55)
-				moderator_internal.adjust_gas(/datum/gas/bz, min(moderator_internal.moles[/datum/gas/bz], scaled_production * 0.95))
+			if(moderator_list[TLV_PL] > 100)
+				internal_output.adjust_gas(TLV_N2O, scaled_production * 0.5)
+				moderator_internal.adjust_gas(TLV_PL, min(moderator_internal.toxins(), scaled_production * 0.85))
+			if(moderator_list[TLV_BZ] > 150)
+				internal_output.adjust_gas(TLV_HALON, scaled_production * 0.55)
+				moderator_internal.adjust_gas(TLV_BZ, min(moderator_internal.bz(), scaled_production * 0.95))
 		if(2)
-			if(moderator_list[/datum/gas/plasma] > 50)
-				internal_output.adjust_gas(/datum/gas/bz, scaled_production * 1.8)
-				moderator_internal.adjust_gas(/datum/gas/plasma, min(moderator_internal.moles[/datum/gas/plasma], scaled_production * 1.75))
-			if(moderator_list[/datum/gas/proto_nitrate] > 20)
+			if(moderator_list[TLV_PL] > 50)
+				internal_output.adjust_gas(TLV_BZ, scaled_production * 1.8)
+				moderator_internal.adjust_gas(TLV_PL, min(moderator_internal.toxins(), scaled_production * 1.75))
+			if(moderator_list[TLV_PROTO_NITRATE] > 20)
 				radiation *= 1.55
 				heat_output *= 1.025
-				internal_output.adjust_gas(/datum/gas/nitrium, scaled_production * 1.05)
-				moderator_internal.adjust_gas(/datum/gas/proto_nitrate, min(moderator_internal.moles[/datum/gas/proto_nitrate], scaled_production * 1.35))
+				internal_output.adjust_gas(TLV_NITRIUM, scaled_production * 1.05)
+				moderator_internal.adjust_gas(TLV_PROTO_NITRATE, min(moderator_internal.proto_nitrate(), scaled_production * 1.35))
 		if(3, 4)
-			if(moderator_list[/datum/gas/plasma] > 10)
-				var/list/new_gases = list(/datum/gas/freon = scaled_production * 0.15, /datum/gas/nitrium = scaled_production * 1.05)
+			if(moderator_list[TLV_PL] > 10)
+				var/list/new_gases = list(TLV_FREON = scaled_production * 0.15, TLV_NITRIUM = scaled_production * 1.05)
 				internal_output.adjust_multiple_gases(new_gases)
-				moderator_internal.adjust_gas(/datum/gas/plasma, min(moderator_internal.moles[/datum/gas/plasma], scaled_production * 0.45))
-			if(moderator_list[/datum/gas/freon] > 50)
+				moderator_internal.adjust_gas(TLV_PL, min(moderator_internal.toxins(), scaled_production * 0.45))
+			if(moderator_list[TLV_FREON] > 50)
 				heat_output *= 0.9
 				radiation *= 0.8
-			if(moderator_list[/datum/gas/proto_nitrate]> 15)
-				var/list/new_gases = list(/datum/gas/nitrium = scaled_production * 1.25, /datum/gas/halon = scaled_production * 1.15)
+			if(moderator_list[TLV_PROTO_NITRATE]> 15)
+				var/list/new_gases = list(TLV_NITRIUM = scaled_production * 1.25, TLV_HALON = scaled_production * 1.15)
 				internal_output.adjust_multiple_gases(new_gases)
-				moderator_internal.adjust_gas(/datum/gas/proto_nitrate, min(moderator_internal.moles[/datum/gas/proto_nitrate], scaled_production * 1.55))
+				moderator_internal.adjust_gas(TLV_PROTO_NITRATE, min(moderator_internal.proto_nitrate(), scaled_production * 1.55))
 				radiation *= 1.95
 				heat_output *= 1.25
-			if(moderator_list[/datum/gas/bz] > 100)
-				var/list/new_gases = list(/datum/gas/healium = scaled_production * 1.5, /datum/gas/proto_nitrate = scaled_production * 1.5)
+			if(moderator_list[TLV_BZ] > 100)
+				var/list/new_gases = list(TLV_HEALIUM = scaled_production * 1.5, TLV_PROTO_NITRATE = scaled_production * 1.5)
 				internal_output.adjust_multiple_gases(new_gases)
 				visible_hallucination_pulse(src, HALLUCINATION_HFR(heat_output), 100 SECONDS * power_level * seconds_per_tick)
 
 		if(5)
-			if(moderator_list[/datum/gas/plasma] > 15)
-				internal_output.adjust_gas(/datum/gas/freon, scaled_production *0.25)
-				moderator_internal.adjust_gas(/datum/gas/plasma,min(moderator_internal.moles[/datum/gas/plasma], scaled_production * 1.45))
-			if(moderator_list[/datum/gas/freon] > 500)
+			if(moderator_list[TLV_PL] > 15)
+				internal_output.adjust_gas(TLV_FREON, scaled_production *0.25)
+				moderator_internal.adjust_gas(TLV_PL, min(moderator_internal.toxins(), scaled_production * 1.45))
+			if(moderator_list[TLV_FREON] > 500)
 				heat_output *= 0.5
 				radiation *= 0.2
-			if(moderator_list[/datum/gas/proto_nitrate] > 50)
-				var/list/new_gases = list(/datum/gas/nitrium = scaled_production * 1.95, /datum/gas/pluoxium = scaled_production)
+			if(moderator_list[TLV_PROTO_NITRATE] > 50)
+				var/list/new_gases = list(TLV_NITRIUM = scaled_production * 1.95, TLV_PLUOXIUM = scaled_production)
 				internal_output.adjust_multiple_gases(new_gases)
-				moderator_internal.adjust_gas(/datum/gas/proto_nitrate, min(moderator_internal.moles[/datum/gas/proto_nitrate], scaled_production * 1.35))
+				moderator_internal.adjust_gas(TLV_PROTO_NITRATE, min(moderator_internal.proto_nitrate(), scaled_production * 1.35))
 				radiation *= 1.95
 				heat_output *= 1.25
-			if(moderator_list[/datum/gas/bz] > 100)
-				var/list/new_gases = list(/datum/gas/healium = scaled_production, /datum/gas/freon = scaled_production * 1.15)
+			if(moderator_list[TLV_BZ] > 100)
+				var/list/new_gases = list(TLV_HEALIUM = scaled_production, TLV_FREON = scaled_production * 1.15)
 				internal_output.adjust_multiple_gases(new_gases)
 				visible_hallucination_pulse(src, HALLUCINATION_HFR(heat_output), 100 SECONDS * power_level * seconds_per_tick)
-			if(moderator_list[/datum/gas/healium] > 100)
+			if(moderator_list[TLV_HEALIUM] > 100)
 				if(critical_threshold_proximity > 400)
-					critical_threshold_proximity = max(critical_threshold_proximity - (moderator_list[/datum/gas/healium] / 100 * seconds_per_tick ), 0)
-					moderator_internal.adjust_gas(/datum/gas/healium, -min(moderator_internal.moles[/datum/gas/healium], scaled_production * 20))
-			if(moderator_internal.temperature() < 1e7 || (moderator_list[/datum/gas/plasma] > 100 && moderator_list[/datum/gas/bz] > 50))
-				internal_output.adjust_gas(/datum/gas/antinoblium, dirty_production_rate * 0.9 / 0.065 * seconds_per_tick)
+					critical_threshold_proximity = max(critical_threshold_proximity - (moderator_list[TLV_HEALIUM] / 100 * seconds_per_tick ), 0)
+					moderator_internal.adjust_gas(TLV_HEALIUM, -min(moderator_internal.healium(), scaled_production * 20))
+			if(moderator_internal.temperature() < 1e7 || (moderator_list[TLV_PL] > 100 && moderator_list[TLV_BZ] > 50))
+				internal_output.adjust_gas(TLV_ANTINOBLIUM, dirty_production_rate * 0.9 / 0.065 * seconds_per_tick)
 		if(6)
-			internal_output.assert_gases(/datum/gas/antinoblium)
-			if(moderator_list[/datum/gas/plasma] > 30)
-				internal_output.adjust_gas(/datum/gas/bz, scaled_production * 1.15)
-				moderator_internal.adjust_gas(/datum/gas/plasma, -min(moderator_internal.moles[/datum/gas/plasma], scaled_production * 1.45))
-			if(moderator_list[/datum/gas/proto_nitrate])
-				var/list/new_gases = list(/datum/gas/zauker = scaled_production * 5.35, /datum/gas/nitrium = scaled_production * 2.15)
+			if(moderator_list[TLV_PL] > 30)
+				internal_output.adjust_gas(TLV_BZ, scaled_production * 1.15)
+				moderator_internal.adjust_gas(TLV_PL, -min(moderator_internal.toxins(), scaled_production * 1.45))
+			if(moderator_list[TLV_PROTO_NITRATE])
+				var/list/new_gases = list(TLV_ZAUKER = scaled_production * 5.35, TLV_NITRIUM = scaled_production * 2.15)
 				internal_output.adjust_multiple_gases(new_gases)
-				moderator_internal.adjust_gas(/datum/gas/proto_nitrate, -min(moderator_internal.moles[/datum/gas/proto_nitrate], scaled_production * 3.35))
+				moderator_internal.adjust_gas(TLV_PROTO_NITRATE, -min(moderator_internal.proto_nitrate(), scaled_production * 3.35))
 				radiation *= 2
 				heat_output *= 2.25
-			if(moderator_list[/datum/gas/bz])
+			if(moderator_list[TLV_BZ])
 				visible_hallucination_pulse(src, HALLUCINATION_HFR(heat_output), 100 SECONDS * power_level * seconds_per_tick)
-				internal_output.adjust_gas(/datum/gas/antinoblium, clamp(dirty_production_rate / 0.045, 0, 10) * seconds_per_tick)
-			if(moderator_list[/datum/gas/healium] > 100)
+				internal_output.adjust_gas(TLV_ANTINOBLIUM, clamp(dirty_production_rate / 0.045, 0, 10) * seconds_per_tick)
+			if(moderator_list[TLV_HEALIUM] > 100)
 				if(critical_threshold_proximity > 400)
-					critical_threshold_proximity = max(critical_threshold_proximity - (moderator_list[/datum/gas/healium] / 100 * seconds_per_tick ), 0)
-					moderator_internal.adjust_gas(/datum/gas/healium, -min(moderator_internal.moles[/datum/gas/healium], scaled_production * 20))
-			internal_fusion.adjust_gas(/datum/gas/antinoblium, dirty_production_rate * 0.01 / 0.095 * seconds_per_tick)
+					critical_threshold_proximity = max(critical_threshold_proximity - (moderator_list[TLV_HEALIUM] / 100 * seconds_per_tick ), 0)
+					moderator_internal.adjust_gas(TLV_HEALIUM, -min(moderator_internal.healium(), scaled_production * 20))
+			internal_fusion.adjust_gas(TLV_ANTINOBLIUM, dirty_production_rate * 0.01 / 0.095 * seconds_per_tick)
 
 	//Modifies the internal_fusion temperature with the amount of heat output
 	var/temperature_modifier = selected_fuel.temperature_change_multiplier
@@ -392,12 +395,12 @@
 	check_lightning_arcs(moderator_list)
 
 	// Oxygen burns away iron content rapidly
-	if(moderator_list[/datum/gas/oxygen] > 150)
+	if(moderator_list[TLV_O2] > 150)
 		if(iron_content > 0)
 			var/max_iron_removable = IRON_OXYGEN_HEAL_PER_SECOND
 			var/iron_removed = min(max_iron_removable * seconds_per_tick, iron_content)
 			iron_content -= iron_removed
-			moderator_internal.adjust_gas(/datum/gas/oxygen, -iron_removed * OXYGEN_MOLES_CONSUMED_PER_IRON_HEAL)
+			moderator_internal.adjust_gas(TLV_O2, -iron_removed * OXYGEN_MOLES_CONSUMED_PER_IRON_HEAL)
 
 	check_gravity_pulse(seconds_per_tick)
 
@@ -461,7 +464,7 @@
 	// New nuclear particle emission sytem.
 	if(power_level < 4)
 		return
-	if(moderator_list[/datum/gas/bz] < (150 / power_level))
+	if(moderator_list[TLV_BZ] < (150 / power_level))
 		return
 	var/obj/machinery/hypertorus/corner/picked_corner = pick(corners)
 	INVOKE_ASYNC(picked_corner.loc, TYPE_PROC_REF(/atom, fire_nuclear_particle), REVERSE_DIR(picked_corner.dir))
@@ -469,7 +472,7 @@
 /obj/machinery/atmospherics/unary/hypertorus/core/proc/check_lightning_arcs(moderator_list)
 	if(power_level < 4)
 		return
-	if(moderator_list[/datum/gas/antinoblium] <= 50 && critical_threshold_proximity <= 500)
+	if(moderator_list[TLV_ANTINOBLIUM] <= 50 && critical_threshold_proximity <= 500)
 		return
 	var/zap_number = power_level - 2
 
@@ -507,19 +510,20 @@
 	if(!waste_remove)
 		return
 	var/filtering_amount = moderator_scrubbing.len
-	for(var/gas in moderator_internal.moles & moderator_scrubbing)
-		var/datum/gas_mixture/removed = moderator_internal.remove_specific(gas, (moderator_filtering_rate / filtering_amount) * seconds_per_tick)
+	var/list/scrub_list = moderator_internal.get_interesting() & moderator_scrubbing
+	for(var/gas_tlv in scrub_list)
+		var/datum/gas_mixture/removed = moderator_internal.remove_specific(gas_tlv, (moderator_filtering_rate / filtering_amount) * seconds_per_tick)
 		if(removed)
 			linked_output.air_contents.merge(removed)
 
 	if(selected_fuel)
 		var/datum/gas_mixture/internal_remove
-		for(var/gas_id in selected_fuel.primary_products)
-			if(internal_fusion.moles[gas_id] > 0)
-				internal_remove = internal_fusion.remove_specific(gas_id, internal_fusion.moles[gas_id] * (1 - (1 - 0.25) ** seconds_per_tick))
+		var/list/interesting_gasses = internal_fusion.get_interesting()
+		for(var/gas_tlv in selected_fuel.primary_products)
+			var/amount = interesting_gasses[gas_tlv]
+			if(amount > 0)
+				internal_remove = internal_fusion.remove_specific(gas_tlv, amount * (1 - (1 - 0.25) ** seconds_per_tick))
 				linked_output.air_contents.merge(internal_remove)
-	internal_fusion.garbage_collect()
-	moderator_internal.garbage_collect()
 
 /obj/machinery/atmospherics/unary/hypertorus/core/proc/process_internal_cooling(seconds_per_tick)
 	if(moderator_internal.total_moles() > 0 && internal_fusion.total_moles() > 0)

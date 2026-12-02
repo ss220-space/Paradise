@@ -269,15 +269,15 @@
 		QDEL_NULL(hotspot)
 
 	var/datum/gas_mixture/env = get_turf_air(turf)
-	var/list/gases = env.moles
-	if(gases[/datum/gas/plasma])
-		var/scrub_amt = min(30, gases[/datum/gas/plasma]) //Absorb some plasma
-		env.adjust_gas(/datum/gas/plasma, -scrub_amt)
+
+	if(env.toxins())
+		var/scrub_amt = min(30, env.toxins()) //Absorb some plasma
+		env.set_toxins(env.toxins() - scrub_amt)
 		foam.absorbed_plasma += scrub_amt
 
 	if(env.temperature() > T20C)
 		env.set_temperature(max(env.temperature() / 2, T20C))
-	env.garbage_collect()
+
 	turf.recalculate_atmos_connectivity()
 
 /obj/effect/particle_effect/fluid/foam/firefighting/make_result()
@@ -446,12 +446,6 @@
 	alpha = 120
 	max_integrity = 10
 	pass_flags_self = PASSGLASS
-	var/static/list/ignored_gases = typecacheof(list(
-		/datum/gas/nitrogen,
-		/datum/gas/oxygen,
-		/datum/gas/pluoxium,
-		/datum/gas/halon,
-	))
 
 /obj/structure/foamedmetal/resin/get_ru_names()
 	return alist(
@@ -473,7 +467,7 @@
 	location.temperature = T20C
 	if(!location.blocks_air)
 		var/datum/milla_safe/atmos_resin_chill/milla = new()
-		milla.invoke_async(location, src)
+		milla.invoke_async(location)
 
 	for(var/obj/machinery/atmospherics/unary/comp in location)
 		if(!comp.welded)
@@ -488,19 +482,17 @@
 
 /datum/milla_safe/atmos_resin_chill
 
-/datum/milla_safe/atmos_resin_chill/on_run(turf/turf, obj/structure/foamedmetal/resin/resin)
+/datum/milla_safe/atmos_resin_chill/on_run(turf/turf)
 	var/datum/gas_mixture/env = get_turf_air(turf)
 	env.set_temperature(T20C)
 
 	for(var/obj/effect/hotspot/fake/fire in turf)
 		qdel(fire)
 
-	env.set_temperature(T20C)
-	var/list/cached_moles = env.moles
-	for(var/gas_id in cached_moles)
-		if(!(resin.ignored_gases[gas_id]))
-			cached_moles[gas_id] = 0
-	env.garbage_collect()
+	env.set_toxins(0)
+	env.set_agent_b(0)
+	env.carbon_dioxide(0)
+	env.sleeping_agent(0)
 
 /obj/effect/spawner/foam_starter
 	var/datum/effect_system/fluid_spread/foam/foam_type = /datum/effect_system/fluid_spread/foam
@@ -520,16 +512,14 @@
 /// reagent_type can accept a list of reagents, optionally as a key-value pair with values overriding reagent_volume if not null
 /proc/do_foam(range = 1, atom/holder = null, turf/location = null, datum/reagent/reagent_type = null, reagent_volume = 10, datum/reagents/carry = null, amount = null, log = FALSE, datum/effect_system/fluid_spread/foam/foam_type = /datum/effect_system/fluid_spread/foam, result_type = null, stop_reactions = FALSE, reagent_scale = FOAM_REAGENT_SCALE)
 	if(carry || isnull(reagent_type))
-		var/datum/effect_system/fluid_spread/foam/foam = new foam_type()
-		foam.set_up(range = range, amount = amount, holder = holder || location, location = location, carry = carry, result_type = result_type, stop_reactions = stop_reactions/*, reagent_scale = reagent_scale*/)
+		var/datum/effect_system/fluid_spread/foam/foam = new foam_type(location, range, amount, holder || location, carry, result_type, stop_reactions, reagent_scale)
 		foam.start(log = log)
 		return
 
 	if(ispath(reagent_type, /datum/reagent))
 		var/datum/reagents/foam_reagents = new /datum/reagents(reagent_volume)
 		foam_reagents.add_reagent(reagent_type, reagent_volume)
-		var/datum/effect_system/fluid_spread/foam/foam = new foam_type()
-		foam.set_up(range = range, amount = amount, holder = holder || location, location = location, carry = foam_reagents, result_type = result_type, stop_reactions = stop_reactions/*, reagent_scale = reagent_scale*/)
+		var/datum/effect_system/fluid_spread/foam/foam = new foam_type(location, range, amount, holder || location, foam_reagents, result_type, stop_reactions, reagent_scale)
 		foam.start(log = log)
 		return
 
@@ -546,8 +536,7 @@
 	for(var/chem_type in reagent_list)
 		foam_reagents.add_reagent(chem_type, reagent_list[chem_type] || reagent_volume)
 
-	var/datum/effect_system/fluid_spread/foam/foam = new foam_type()
-	foam.set_up(range = range, amount = amount, holder = holder || location, location = location, carry = foam_reagents, result_type = result_type, stop_reactions = stop_reactions/*, reagent_scale = reagent_scale*/)
+	var/datum/effect_system/fluid_spread/foam/foam = new foam_type(location, range, amount, holder || location, foam_reagents, result_type, stop_reactions, reagent_scale)
 	foam.start(log = log)
 
 

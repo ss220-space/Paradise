@@ -403,7 +403,7 @@
 	visible_message(span_danger("[src] vents heated plasma!"))
 	var/turf/simulated/turf = get_turf(src)
 	if(istype(turf))
-		turf.atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 15, T20C))
+		turf.atmos_spawn_air(LINDA_SPAWN_TOXINS, 15, T20C)
 
 // MARK: Emitter cannon
 /obj/item/gun/energy/emittercannon

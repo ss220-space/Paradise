@@ -131,7 +131,7 @@
 /obj/tear_in_reality/proc/deranged(mob/living/carbon/carbon)
 	if(!carbon || carbon.stat == DEAD)
 		return
-	carbon.vomit(vomit_flags = VOMIT_CATEGORY_BLOOD, lost_nutrition = 0, distance = 3)
+	carbon.vomit(mode = VOMIT_BLOOD, lost_nutrition = 0, distance = 3)
 	carbon.spew_organ(3, 2)
 	carbon.investigate_log("has died from using telekinesis on a tear in reality.", INVESTIGATE_DEATHS)
 	carbon.death()

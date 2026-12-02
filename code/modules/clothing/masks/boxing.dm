@@ -5,8 +5,8 @@
 	item_state = "balaclava"
 	can_toggle = TRUE
 	flags_inv = HIDENAME|HIDEFACIALHAIR|HIDEHEADHAIR
-	adjusted_flags = ITEM_SLOT_HEAD
-	visor_flags_inv = HIDENAME|HIDEFACIALHAIR
+	adjusted_slot_flags = ITEM_SLOT_HEAD
+	adjusted_flags_inv = HIDENAME|HIDEFACIALHAIR
 	actions_types = list(/datum/action/item_action/adjust)
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/mask.dmi',
@@ -31,7 +31,7 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/balaclava/attack_self(mob/user)
-	adjust_visor(user)
+	adjustmask(user)
 
 /obj/item/clothing/mask/luchador
 	name = "Luchador Mask"

@@ -203,7 +203,7 @@ Pipelines + Other Objects -> Pipe network
 		return .
 
 	var/datum/gas_mixture/int_air = return_obj_air()
-	var/datum/gas_mixture/env_air = our_turf.get_air()
+	var/datum/gas_mixture/env_air = our_turf.get_readonly_air()
 
 	var/unsafe_wrenching = FALSE
 	var/internal_air = int_air ? int_air.return_pressure() : 0
@@ -255,7 +255,7 @@ Pipelines + Other Objects -> Pipe network
 	if(!pressures)
 		var/datum/gas_mixture/int_air = return_obj_air()
 		var/turf/T = get_turf(src)
-		var/datum/gas_mixture/env_air = T.get_air()
+		var/datum/gas_mixture/env_air = T.get_readonly_air()
 		pressures = int_air.return_pressure() - env_air.return_pressure()
 
 	var/fuck_you_dir = get_dir(src, user)

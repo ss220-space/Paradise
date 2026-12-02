@@ -117,7 +117,7 @@
 	transform = Mx
 
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_air()
+	var/datum/gas_mixture/environment = location.get_readonly_air()
 	var/modifier = 0
 	var/pressure = environment?.return_pressure()
 	switch(pressure)

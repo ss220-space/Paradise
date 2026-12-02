@@ -21,7 +21,7 @@
 	burn_mod = 1.5
 	oxy_mod = 2
 	exotic_blood = /datum/reagent/medicine/cryoxadone
-	bodytemp_normal = 273
+	body_temperature = 273
 	toolspeedmod = 0.2 //20% slower
 	surgeryspeedmod = 0.2
 	bonefragility = 0.8

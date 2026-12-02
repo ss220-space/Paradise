@@ -217,7 +217,7 @@
 		cooling in order to get more power out.
 	*/
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_air()
+	var/datum/gas_mixture/environment = location.get_readonly_air()
 	if(environment)
 		var/ratio = min(environment.return_pressure()/ONE_ATMOSPHERE, 1)
 		var/ambient = environment.temperature() - T20C
@@ -247,7 +247,7 @@
 /obj/machinery/power/port_gen/pacman/handleInactive()
 	var/cooling_temperature = 20
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment = location.get_air()
+	var/datum/gas_mixture/environment = location.get_readonly_air()
 	if(environment)
 		var/ratio = min(environment.return_pressure()/ONE_ATMOSPHERE, 1)
 		var/ambient = environment.temperature() - T20C

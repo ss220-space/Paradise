@@ -276,9 +276,8 @@
 	cabin_air = new
 	cabin_air.set_temperature(T20C)
 	cabin_air.volume = 200
-	var/pressure_to_moles = cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature())
-	cabin_air.set_gas(/datum/gas/oxygen, O2STANDARD * pressure_to_moles)
-	cabin_air.set_gas(/datum/gas/nitrogen, N2STANDARD * pressure_to_moles)
+	cabin_air.set_oxygen(O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	cabin_air.set_nitrogen(N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
 	return cabin_air
 
 /obj/mecha/proc/add_radio()

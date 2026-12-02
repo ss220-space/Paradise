@@ -262,9 +262,6 @@
 			needs_update = 1
 		if(needs_update)
 			update_state()
-		if(myseed)
-			SEND_SIGNAL(myseed, COMSIG_SEED_ON_GROW, src)
-	return
 
 /obj/machinery/hydroponics/proc/nutrimentMutation()
 	if(mutmod == 0)
@@ -296,7 +293,7 @@
 		else
 			set_light_on(FALSE)
 
-	update_appearance()
+	update_icon()
 
 /obj/machinery/hydroponics/update_overlays()
 	. = ..()
@@ -391,28 +388,33 @@
 		QDEL_NULL(myseed)
 	else
 		oldPlantName = "empty tray"
-	var/new_type
 	switch(rand(1,18))		// randomly pick predominative weed
 		if(16 to 18)
-			new_type = /obj/item/seeds/reishi
+			myseed = new /obj/item/seeds/reishi(src)
 		if(14 to 15)
-			new_type = /obj/item/seeds/nettle
+			myseed = new /obj/item/seeds/nettle(src)
 		if(12 to 13)
-			new_type = /obj/item/seeds/harebell
+			myseed = new /obj/item/seeds/harebell(src)
 		if(10 to 11)
-			new_type = /obj/item/seeds/amanita
+			myseed = new /obj/item/seeds/amanita(src)
 		if(8 to 9)
-			new_type = /obj/item/seeds/chanter
+			myseed = new /obj/item/seeds/chanter(src)
 		if(6 to 7)
-			new_type = /obj/item/seeds/tower
+			myseed = new /obj/item/seeds/tower(src)
 		if(4 to 5)
-			new_type = /obj/item/seeds/plump
+			myseed = new /obj/item/seeds/plump(src)
 		else
-			new_type = /obj/item/seeds/starthistle
-	set_seed(new new_type(src))
+			myseed = new /obj/item/seeds/starthistle(src)
+	age = 0
+	plant_health = myseed.endurance
+	lastcycle = world.time
 	growth_rate = 1
+	harvest = 0
 	adjustWeeds(-10) // Reset
 	adjustPests(-10) // Reset
+	update_state()
+	plant_hud_set_health()
+	plant_hud_set_status()
 	visible_message(span_warning("The [oldPlantName] is overtaken by some [myseed.plantname]!"))
 
 /obj/machinery/hydroponics/proc/make_grow()
@@ -430,28 +432,6 @@
 /obj/machinery/hydroponics/proc/hardmutate()
 	mutate(4, 10, 2, 4, 50, 4, 10, 3)
 
-///Sets a new value for the myseed variable, which is the seed of the plant that's growing inside the tray.
-/obj/machinery/hydroponics/proc/set_seed(obj/item/seeds/new_seed, delete_old_seed = TRUE)
-	var/obj/item/seeds/old_seed = myseed
-	myseed = new_seed
-	for(var/datum/plant_gene/trait/gene in old_seed?.genes)
-		gene.on_unplanted_from_tray(src, old_seed)
-	if(old_seed && delete_old_seed)
-		qdel(old_seed)
-	if(myseed && myseed.loc != src)
-		myseed.forceMove(src)
-	SEND_SIGNAL(src, COMSIG_HYDROTRAY_SET_SEED, new_seed)
-	for(var/datum/plant_gene/trait/gene in myseed?.genes)
-		gene.on_plant_in_tray(src, myseed)
-	dead = FALSE
-	age = 0
-	harvest = 0
-	plant_health = myseed.endurance
-	lastcycle = world.time
-	plant_hud_set_health()
-	plant_hud_set_status()
-	update_state()
-
 /obj/machinery/hydroponics/proc/mutatespecie() // Mutagent produced a new plant!
 	if(!myseed || dead)
 		return
@@ -461,12 +441,17 @@
 		return
 
 	var/mutantseed = pick(myseed.mutatelist)
-	set_seed(new mutantseed(src))
+	QDEL_NULL(myseed)
+	myseed = new mutantseed
 
 	hardmutate()
-	growth_rate = 1
+	age = 0
 	plant_health = myseed.endurance
+	lastcycle = world.time
+	growth_rate = 1
+	harvest = 0
 	plant_hud_set_health()
+	plant_hud_set_status()
 	adjustWeeds(-10) // Reset
 
 	sleep(5) // Wait a while
@@ -475,13 +460,22 @@
 
 /obj/machinery/hydroponics/proc/mutateweed() // If the weeds gets the mutagent instead. Mind you, this pretty much destroys the old plant
 	if(weedlevel > 5)
+		QDEL_NULL(myseed)
 		var/newWeed = pick(/obj/item/seeds/liberty, /obj/item/seeds/angel, /obj/item/seeds/nettle/death, /obj/item/seeds/kudzu)
-		set_seed(new newWeed(src))
+		myseed = new newWeed
+		dead = 0
 		hardmutate()
+		age = 0
 		plant_health = myseed.endurance
+		lastcycle = world.time
 		growth_rate = 1
+		harvest = 0
 		plant_hud_set_health()
+		plant_hud_set_status()
 		adjustWeeds(-10) // Reset
+
+		sleep(5) // Wait a while
+		update_state()
 		visible_message(span_warning("The mutated weeds in [src] spawn some [myseed.plantname]!"))
 	else
 		to_chat(usr, span_warning("The few weeds in [src] seem to react, but only for a moment..."))
@@ -849,10 +843,16 @@
 		if(istype(I, /obj/item/seeds/kudzu))
 			investigate_log("had Kudzu [span_warning("planted")] in it by [key_name_log(user)]", INVESTIGATE_BOTANY)
 		to_chat(user, span_notice("You have planted [I] into [src]."))
-		set_seed(I, delete_old_seed = FALSE)
+		dead = FALSE
+		myseed = I
+		age = 1
+		plant_health = myseed.endurance
+		plant_hud_set_health()
+		plant_hud_set_status()
+		lastcycle = world.time
 		CALCULATE_SKILL_MOD(user, PLANT_GROWTH_RATE, skill_growth_rate)
 		growth_rate = skill_growth_rate
-		SEND_SIGNAL(I, COMSIG_SEED_ON_PLANTED, src)
+		update_state()
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/plant_analyzer))

@@ -222,10 +222,7 @@
 	icon_state = "sterile"
 	item_state = "sterile"
 	w_class = WEIGHT_CLASS_TINY
-	flags_inv = HIDENAME
 	flags_cover = MASKCOVERSMOUTH
-	flags_inv = HIDENAME
-	visor_flags_cover = MASKCOVERSMOUTH
 	gas_transfer_coefficient = 0.90
 	permeability_coefficient = 0.01
 	can_toggle = TRUE
@@ -264,7 +261,7 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/surgical/attack_self(mob/user)
-	adjust_visor(user)
+	adjustmask(user)
 
 /obj/item/clothing/mask/fakemoustache
 	name = "completely real moustache"
@@ -533,11 +530,9 @@
 	desc = "A colorful bandana."
 	icon_state = "bandbotany"
 	w_class = WEIGHT_CLASS_TINY
-	flags_cover = MASKCOVERSMOUTH
 	flags_inv = HIDENAME|HIDEFACIALHAIR
-	visor_flags_inv = HIDENAME|HIDEFACIALHAIR
-	visor_flags_cover = MASKCOVERSMOUTH
-	adjusted_flags = ITEM_SLOT_HEAD
+	adjusted_slot_flags = ITEM_SLOT_HEAD
+	adjusted_flags_inv = HIDENAME|HIDEFACIALHAIR
 	can_toggle = TRUE
 	actions_types = list(/datum/action/item_action/adjust)
 	sprite_sheets = list(
@@ -563,15 +558,9 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/bandana/attack_self(mob/user)
-	adjust_visor(user)
+	adjustmask(user)
 
-/obj/item/clothing/mask/bandana/adjust_visor(mob/living/user)
-	if(slot_flags & ITEM_SLOT_NECK)
-		to_chat(user, span_warning("Вам нужно расстегнуть [declent_ru(ACCUSATIVE)], чтобы надеть это на голову!"))
-		return FALSE
-	return ..()
-
-/obj/item/clothing/mask/bandana/visor_toggling()
+/obj/item/clothing/mask/bandana/adjustmask(mob/living/user)
 	. = ..()
 	if(.)
 		undyeable = up ? TRUE : initial(undyeable)
@@ -643,7 +632,7 @@
 	)
 	lefthand_file = 'icons/goonstation/mob/inhands/clothing_lefthand.dmi'
 	righthand_file = 'icons/goonstation/mob/inhands/clothing_righthand.dmi'
-	clothing_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS | HIDEHEADHAIR
+	clothing_flags = BLOCK_GAS_SMOKE_EFFECT | AIRTIGHT | HIDEHEADHAIR
 	flags_cover = MASKCOVERSMOUTH
 
 /obj/item/clothing/mask/cursedclown
@@ -658,7 +647,7 @@
 	)
 	lefthand_file = 'icons/goonstation/mob/inhands/clothing_lefthand.dmi'
 	righthand_file = 'icons/goonstation/mob/inhands/clothing_righthand.dmi'
-	clothing_flags = MASKINTERNALS
+	clothing_flags = AIRTIGHT
 	flags_cover = MASKCOVERSMOUTH
 
 /obj/item/clothing/mask/cursedclown/Initialize(mapload)
@@ -739,7 +728,7 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Поднять/Опустить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/mask/secscarf/attack_self(mob/user)
-	adjust_visor(user)
+	adjustmask(user)
 
 /obj/item/clothing/head/paper_bag
 	name = "paper bag"

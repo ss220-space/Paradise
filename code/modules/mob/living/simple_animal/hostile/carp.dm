@@ -28,7 +28,7 @@
 	tts_seed = "Peon"
 
 	//Space carp aren't affected by atmos.
-	atmos_requirements = null
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	faction = list("carp")
 	pressure_resistance = 200
 	gold_core_spawnable = HOSTILE_SPAWN
@@ -282,26 +282,5 @@
 	icon_living = "koi5"
 	icon_dead = "koi5-dead"
 	randomize_icon = FALSE
-
-/// Carp-parasite from carpellosis disease
-/mob/living/simple_animal/hostile/carp/ella
-	name = "Элла"
-	real_name = "Элла"
-	desc = "Оно вышло из кого-то."
-	gold_core_spawnable = NO_SPAWN
-
-/mob/living/simple_animal/hostile/carp/ella/get_ru_names()
-	return alist(
-		NOMINATIVE = "космический кои",
-		GENITIVE = "космического кои",
-		DATIVE = "космическому кои",
-		ACCUSATIVE = "космического кои",
-		INSTRUMENTAL = "космическим кои",
-		PREPOSITIONAL = "космическом кои",
-	)
-
-/mob/living/simple_animal/hostile/carp/ella/Initialize(mapload)
-	. = ..()
-	death() // It comes into the world dead when the disease is cured
 
 #undef REGENERATION_DELAY

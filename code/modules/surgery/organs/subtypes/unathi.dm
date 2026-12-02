@@ -135,6 +135,24 @@
 		PREPOSITIONAL = "хвосте унатха",
 	)
 
+/obj/item/organ/internal/lungs/unathi/ash_walker
+	name = "ash walker lungs"
+	desc = "Парный орган, отвечающий за газообмен между внешней средой и кровотоком организма гуманоида. Эти принадлежали пеплоходцу."
+	safe_oxygen_min = 8 // can breathe on lavaland
+	safe_co2_max = 30
+	safe_toxins_max = 1
+	BZ_trip_balls_min = 3
+
+/obj/item/organ/internal/lungs/unathi/ash_walker/get_ru_names()
+	return alist(
+		NOMINATIVE = "лёгкие пеплоходца",
+		GENITIVE = "лёгких пеплоходца",
+		DATIVE = "лёгким пеплоходца",
+		ACCUSATIVE = "лёгкие пеплоходца",
+		INSTRUMENTAL = "лёгкими пеплоходца",
+		PREPOSITIONAL = "лёгких пеплоходца",
+	)
+
 /obj/item/organ/internal/eyes/unathi/ash_walker
 	name = "ash walker eyes"
 	desc = "Парный орган, отвечающий за зрение — восприятие света и его трансформацию в видимое изображение. Эти принадлежали пеплоходцу."

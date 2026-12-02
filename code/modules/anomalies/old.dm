@@ -322,11 +322,7 @@
 		ticks = 0
 	var/turf/simulated/turf = get_turf(src)
 	if(istype(turf))
-		var/datum/gas_mixture/mix = new
-		mix.set_gas(/datum/gas/plasma, 5)
-		mix.set_gas(/datum/gas/oxygen, 5)
-		mix.set_temperature(PLASMA_HEAT_TEMP)
-		turf.blind_release_air(mix)
+		turf.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS | LINDA_SPAWN_OXYGEN, 5)
 
 /obj/effect/old_anomaly/atmospheric/detonate()
 	if(produces_slime)
@@ -335,11 +331,7 @@
 /obj/effect/old_anomaly/atmospheric/proc/makepyroslime()
 	var/turf/simulated/turf = get_turf(src)
 	if(istype(turf))
-		var/datum/gas_mixture/mix = new
-		mix.set_gas(/datum/gas/plasma, 500)
-		mix.set_gas(/datum/gas/oxygen, 500)
-		mix.set_temperature(PLASMA_HEAT_TEMP)
-		turf.blind_release_air(mix) //Make it hot and burny for the new slime
+		turf.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS | LINDA_SPAWN_OXYGEN, 500) //Make it hot and burny for the new slime
 	var/new_colour = pick("red", "orange")
 	var/mob/living/simple_animal/slime/random/slime = new(turf, new_colour)
 	slime.rabid = TRUE

@@ -84,7 +84,7 @@
 /// Used for external suit or helmet to stop pressure damage
 #define STOPSPRESSUREDAMAGE (1<<1)
 /// Used for masks and helmets to allow internals usage
-#define MASKINTERNALS (1<<2)
+#define AIRTIGHT (1<<2)
 /// Blocks the effect that chemical clouds would have on a mob, mask and helmets ONLY!
 #define BLOCK_GAS_SMOKE_EFFECT (1<<3)
 /// Prevents pepper spray effects, mask and helmets ONLY!
@@ -97,10 +97,6 @@
 #define STACKABLE_HELMET_EXEMPT (1<<7)
 /// Usable as casting clothes by wizards (matters for suits, glasses and headwear)
 #define CASTING_CLOTHES (1<<8)
-/// Headgear/helmet allows internals
-#define HEADINTERNALS (1<<9)
-/// Prevents masks from getting adjusted from enabling internals
-#define INTERNALS_ADJUST_EXEMPT (1<<10)
 
 /// Flags for the pod_flags var on /obj/structure/closet/supplypod
 #define FIRST_SOUNDS (1<<0) // If it shouldn't play sounds the first time it lands, used for reverse mode

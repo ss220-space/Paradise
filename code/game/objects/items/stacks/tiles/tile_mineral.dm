@@ -10,7 +10,7 @@
 
 /obj/item/stack/tile/mineral/plasma/welder_act(mob/user, obj/item/I)
 	if(I.use_tool(src, user, volume = I.tool_volume))
-		atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 5, PLASMA_HEAT_TEMP))
+		atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 5)
 		user.visible_message(span_warning("[user.name] sets the plasma tiles on fire!"), \
 							span_warning("You set the plasma tiles on fire!"))
 		add_attack_logs(user, src, "Ignited [amount], using [I]", ATKLOG_FEW)

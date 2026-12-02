@@ -842,6 +842,7 @@
 	var/external_emp_damage = 1
 	var/low_pressure_hazard = HAZARD_LOW_PRESSURE
 	var/low_pressure_warning = WARNING_LOW_PRESSURE
+	var/coldmod = 1
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/get_ru_names()
 	return alist(
@@ -860,6 +861,7 @@
 		target.health += given_health
 		target.dna.species.hazard_low_pressure = low_pressure_hazard
 		target.dna.species.warning_low_pressure = low_pressure_warning
+		target.dna.species.coldmod = coldmod
 	target.robotic_limb_repair_time = repair_time
 	target.emp_damage_multiplier_external = external_emp_damage
 	target.emp_damage_multiplier_internal = internal_emp_damage
@@ -873,6 +875,7 @@
 		target.maxHealth -= given_health
 		target.dna.species.hazard_low_pressure = initial(target.dna.species.hazard_low_pressure)
 		target.dna.species.warning_low_pressure = initial(target.dna.species.warning_low_pressure)
+		target.dna.species.coldmod = initial(target.dna.species.coldmod)
 	target.robotic_limb_repair_time = initial(target.robotic_limb_repair_time)
 	target.emp_damage_multiplier_external = initial(target.emp_damage_multiplier_external)
 	target.emp_damage_multiplier_internal = initial(target.emp_damage_multiplier_internal)
@@ -897,6 +900,7 @@
 	human.maxHealth -= given_health
 	human.dna.species.hazard_low_pressure = initial(human.dna.species.hazard_low_pressure)
 	human.dna.species.warning_low_pressure = initial(human.dna.species.warning_low_pressure)
+	human.dna.species.coldmod = initial(human.dna.species.coldmod)
 	human.remove_traits(traits_added, UNIQUE_TRAIT_SOURCE(src))
 	damage = 1
 
@@ -914,6 +918,7 @@
 	human.health += given_health
 	human.dna.species.hazard_low_pressure = low_pressure_hazard
 	human.dna.species.warning_low_pressure = low_pressure_warning
+	human.dna.species.coldmod = coldmod
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/reinforced
 	name = "Reinforced exoframe"
@@ -940,10 +945,11 @@
 	desc = "Несущая опора, выполняющая роль \"скелета\" в конструкции гуманоидных роботов. Промышленная модель, созданная специально для работ в открытом космосе."
 	id = "EXO_INDUSTRIAL"
 	icon_state = "exoframe_industrial"
-	traits_added = list(TRAIT_SHOCKIMMUNE, TRAIT_RESIST_COLD)
+	traits_added = list(TRAIT_SHOCKIMMUNE)
 	strength_gain = 4
 	low_pressure_hazard = 1
 	low_pressure_warning = -300
+	coldmod = -1
 	external_emp_damage = 1.5
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/industrial/get_ru_names()

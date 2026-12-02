@@ -146,7 +146,7 @@
 			if(target != user)
 				chat_message_to_target = "В ваш рот насильно запихивают [item.declent_ru(ACCUSATIVE)]!"
 			if(target.nutrition >= NUTRITION_LEVEL_FULL)
-				target.vomit(lost_nutrition = nutritional_value + 20)
+				target.vomit(nutritional_value + 20)
 				target.adjustStaminaLoss(15)
 
 	if(target != user)

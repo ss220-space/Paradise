@@ -53,16 +53,6 @@
 	/// Covered hide flags (hideflags that can be seen, BUT can't be interacted with)
 	var/covered_slots = NONE
 
-	/// This is used to determine if the mob failed a breath. If they did fail a breath, they will attempt to breathe each tick, otherwise just once per 4 ticks.
-	var/failed_last_breath = FALSE
-	/// Sound loop for breathing when using internals
-	var/datum/looping_sound/breathing/breathing_loop
-
-	/// Protection (insulation) from the heat, Value 0-1 corresponding to the percentage of protection
-	var/heat_protection = 0 // No heat protection
-	/// Protection (insulation) from the cold, Value 0-1 corresponding to the percentage of protection
-	var/cold_protection = 0 // No cold protection
-
 /mob/living/carbon/vv_edit_var(var_name, var_value)
 	switch(var_name)
 		if(NAMEOF(src, handcuffed))

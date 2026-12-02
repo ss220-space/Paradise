@@ -12,10 +12,10 @@
 
 	RegisterSignal(target, COMSIG_ITEM_EQUIPPED, PROC_REF(on_equipped))
 	RegisterSignal(target, COMSIG_ITEM_POST_UNEQUIP, PROC_REF(on_post_unequip))
-	RegisterSignal(target, COMSIG_CLOTHING_VISOR_TOGGLE, PROC_REF(on_update_state))
+	RegisterSignal(target, COMSIG_MASKFILTER_UPDATE_STATE, PROC_REF(on_update_state))
 
 /datum/element/tts_modifier/Detach(datum/target)
-	UnregisterSignal(target, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_POST_UNEQUIP, COMSIG_CLOTHING_VISOR_TOGGLE))
+	UnregisterSignal(target, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_POST_UNEQUIP, COMSIG_MASKFILTER_UPDATE_STATE))
 	return ..()
 
 /datum/element/tts_modifier/proc/on_equipped(obj/item/source, mob/living/carbon/user, slot)
@@ -27,7 +27,7 @@
 	SIGNAL_HANDLER
 	remove_tts_filter(source, user)
 
-/datum/element/tts_modifier/proc/on_update_state(obj/item/source, up, mob/living/carbon/user)
+/datum/element/tts_modifier/proc/on_update_state(obj/item/source, mob/living/carbon/user)
 	SIGNAL_HANDLER
 	update_tts_filter(source, user)
 
@@ -36,7 +36,7 @@
 		return
 
 	var/active = (user.wear_mask == source)
-
+	
 	if(active && istype(source, /obj/item/clothing/mask))
 		var/obj/item/clothing/mask/mask_item = source
 		if(mask_item.up)

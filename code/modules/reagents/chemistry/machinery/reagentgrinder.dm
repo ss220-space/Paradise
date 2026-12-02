@@ -18,7 +18,6 @@
 
 			//Sheets
 			/obj/item/stack/sheet/mineral/plasma = list(/datum/reagent/plasma_dust = 20),
-			/obj/item/stack/sheet/hot_ice = list(/datum/reagent/toxin/hot_ice = 20),
 			/obj/item/stack/sheet/metal = list(/datum/reagent/iron = 20),
 			/obj/item/stack/rods = list(/datum/reagent/iron = 10),
 			/obj/item/stack/sheet/plasteel = list(/datum/reagent/iron = 20, /datum/reagent/plasma_dust = 20),

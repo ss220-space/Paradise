@@ -50,16 +50,9 @@ GLOBAL_LIST_INIT(hfr_fuels_list, hfr_fuels_create_list())
 	fuel_consumption_multiplier = 3.3
 	gas_production_multiplier = 1.4
 	temperature_change_multiplier = 0.6
-	requirements = list(/datum/gas/plasma, /datum/gas/oxygen)
-	primary_products = list(/datum/gas/carbon_dioxide, /datum/gas/water_vapor)
-	secondary_products = list(
-		/datum/gas/carbon_dioxide,
-		/datum/gas/water_vapor,
-		/datum/gas/plasma,
-		/datum/gas/nitrous_oxide,
-		/datum/gas/pluoxium,
-		/datum/gas/halon,
-	)
+	requirements = list(TLV_PL, TLV_O2)
+	primary_products = list(TLV_CO2, TLV_H2O)
+	secondary_products = list(TLV_CO2, TLV_H2O, TLV_FREON, TLV_N2O, TLV_PLUOXIUM, TLV_HALON)
 	meltdown_flags = HYPERTORUS_FLAG_BASE_EXPLOSION | HYPERTORUS_FLAG_MINIMUM_SPREAD
 
 /datum/hfr_fuel/hydrogen_oxy_fuel
@@ -71,16 +64,9 @@ GLOBAL_LIST_INIT(hfr_fuels_list, hfr_fuels_create_list())
 	fuel_consumption_multiplier = 1.1
 	gas_production_multiplier = 0.9
 	temperature_change_multiplier = 0.75
-	requirements = list(/datum/gas/hydrogen, /datum/gas/oxygen)
-	primary_products = list(/datum/gas/helium, /datum/gas/nitrogen)
-	secondary_products = list(
-		/datum/gas/helium,
-		/datum/gas/plasma,
-		/datum/gas/oxygen,
-		/datum/gas/nitrogen,
-		/datum/gas/bz,
-		/datum/gas/hypernoblium,
-	)
+	requirements = list(TLV_H2, TLV_O2)
+	primary_products = list(TLV_HELIUM, TLV_N2)
+	secondary_products = list(TLV_HELIUM, TLV_PL, TLV_O2, TLV_N2, TLV_BZ, TLV_HYPERNOBLIUM)
 	meltdown_flags = HYPERTORUS_FLAG_BASE_EXPLOSION | HYPERTORUS_FLAG_EMP | HYPERTORUS_FLAG_MEDIUM_SPREAD
 
 /datum/hfr_fuel/tritium_oxy_fuel
@@ -92,32 +78,18 @@ GLOBAL_LIST_INIT(hfr_fuels_list, hfr_fuels_create_list())
 	fuel_consumption_multiplier = 1.2
 	gas_production_multiplier = 0.8
 	temperature_change_multiplier = 0.8
-	requirements = list(/datum/gas/tritium, /datum/gas/oxygen)
-	primary_products = list(/datum/gas/helium, /datum/gas/pluoxium)
-	secondary_products = list(
-		/datum/gas/helium,
-		/datum/gas/plasma,
-		/datum/gas/oxygen,
-		/datum/gas/nitrogen,
-		/datum/gas/bz,
-		/datum/gas/hypernoblium,
-	)
+	requirements = list(TLV_TRITIUM, TLV_O2)
+	primary_products = list(TLV_HELIUM, TLV_PLUOXIUM)
+	secondary_products = list(TLV_HELIUM, TLV_PL, TLV_O2, TLV_N2, TLV_BZ, TLV_HYPERNOBLIUM)
 	meltdown_flags = HYPERTORUS_FLAG_BASE_EXPLOSION | HYPERTORUS_FLAG_RADIATION_PULSE | HYPERTORUS_FLAG_MEDIUM_SPREAD
 
 /datum/hfr_fuel/hydrogen_tritium_fuel
 	id = "h2_t2_fuel"
 	name = "Hydrogen + Tritium fuel"
 	temperature_change_multiplier = 0.85
-	requirements = list(/datum/gas/hydrogen, /datum/gas/tritium)
-	primary_products = list(/datum/gas/helium)
-	secondary_products = list(
-		/datum/gas/helium,
-		/datum/gas/plasma,
-		/datum/gas/oxygen,
-		/datum/gas/nitrogen,
-		/datum/gas/bz,
-		/datum/gas/hypernoblium,
-	)
+	requirements = list(TLV_H2, TLV_TRITIUM)
+	primary_products = list(TLV_HELIUM)
+	secondary_products = list(TLV_HELIUM, TLV_PL, TLV_O2, TLV_N2, TLV_BZ, TLV_HYPERNOBLIUM)
 	meltdown_flags = HYPERTORUS_FLAG_MEDIUM_EXPLOSION | HYPERTORUS_FLAG_RADIATION_PULSE | HYPERTORUS_FLAG_EMP | HYPERTORUS_FLAG_MEDIUM_SPREAD
 
 /datum/hfr_fuel/hypernob_hydrogen_fuel
@@ -129,16 +101,9 @@ GLOBAL_LIST_INIT(hfr_fuels_list, hfr_fuels_create_list())
 	fuel_consumption_multiplier = 0.55
 	gas_production_multiplier = 1.4
 	temperature_change_multiplier = 0.9
-	requirements = list(/datum/gas/hypernoblium, /datum/gas/hydrogen)
-	primary_products = list(/datum/gas/antinoblium)
-	secondary_products = list(
-		/datum/gas/antinoblium,
-		/datum/gas/helium,
-		/datum/gas/proto_nitrate,
-		/datum/gas/zauker,
-		/datum/gas/healium,
-		/datum/gas/miasma,
-	)
+	requirements = list(TLV_HYPERNOBLIUM, TLV_H2)
+	primary_products = list(TLV_ANTINOBLIUM)
+	secondary_products = list(TLV_ANTINOBLIUM, TLV_HELIUM, TLV_PROTO_NITRATE, TLV_ZAUKER, TLV_HEALIUM, TLV_MIASMA)
 	meltdown_flags = HYPERTORUS_FLAG_DEVASTATING_EXPLOSION | HYPERTORUS_FLAG_RADIATION_PULSE | HYPERTORUS_FLAG_EMP | HYPERTORUS_FLAG_BIG_SPREAD
 
 /datum/hfr_fuel/hypernob_trit_fuel
@@ -150,16 +115,9 @@ GLOBAL_LIST_INIT(hfr_fuels_list, hfr_fuels_create_list())
 	fuel_consumption_multiplier = 0.45
 	gas_production_multiplier = 1.7
 	temperature_change_multiplier = 0.95
-	requirements = list(/datum/gas/hypernoblium, /datum/gas/tritium)
-	primary_products = list(/datum/gas/antinoblium)
-	secondary_products = list(
-		/datum/gas/antinoblium,
-		/datum/gas/helium,
-		/datum/gas/proto_nitrate,
-		/datum/gas/zauker,
-		/datum/gas/healium,
-		/datum/gas/miasma,
-	)
+	requirements = list(TLV_HYPERNOBLIUM, TLV_TRITIUM)
+	primary_products = list(TLV_ANTINOBLIUM)
+	secondary_products = list(TLV_ANTINOBLIUM, TLV_HELIUM, TLV_PROTO_NITRATE, TLV_ZAUKER, TLV_HEALIUM, TLV_MIASMA)
 	meltdown_flags = HYPERTORUS_FLAG_DEVASTATING_EXPLOSION | HYPERTORUS_FLAG_RADIATION_PULSE | HYPERTORUS_FLAG_EMP | HYPERTORUS_FLAG_BIG_SPREAD
 
 /datum/hfr_fuel/hypernob_antinob_fuel
@@ -170,14 +128,7 @@ GLOBAL_LIST_INIT(hfr_fuels_list, hfr_fuels_create_list())
 	energy_concentration_multiplier = 2
 	fuel_consumption_multiplier = 0.01
 	gas_production_multiplier = 3
-	requirements = list(/datum/gas/hypernoblium, /datum/gas/antinoblium)
-	primary_products = list(/datum/gas/helium)
-	secondary_products = list(
-		/datum/gas/plasma,
-		/datum/gas/oxygen,
-		/datum/gas/nitrogen,
-		/datum/gas/proto_nitrate,
-		/datum/gas/nitrium,
-		/datum/gas/miasma,
-	)
+	requirements = list(TLV_HYPERNOBLIUM, TLV_ANTINOBLIUM)
+	primary_products = list(TLV_HELIUM)
+	secondary_products = list(TLV_PL, TLV_O2, TLV_N2, TLV_PROTO_NITRATE, TLV_NITRIUM, TLV_MIASMA)
 	meltdown_flags = HYPERTORUS_FLAG_DEVASTATING_EXPLOSION | HYPERTORUS_FLAG_RADIATION_PULSE | HYPERTORUS_FLAG_EMP | HYPERTORUS_FLAG_MASSIVE_SPREAD | HYPERTORUS_FLAG_CRITICAL_MELTDOWN

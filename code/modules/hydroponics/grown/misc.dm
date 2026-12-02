@@ -13,7 +13,6 @@
 	growthstages = 3
 	growing_icon = 'icons/obj/hydroponics/growing_flowers.dmi'
 	genes = list(/datum/plant_gene/trait/plant_type/weed_hardy)
-	mutatelist = list(/obj/item/seeds/starthistle/corpse_flower)
 
 /obj/item/seeds/starthistle/harvest(mob/user)
 	var/obj/machinery/hydroponics/parent = loc
@@ -26,28 +25,6 @@
 			harvestseeds.forceMove(output_loc)
 
 	parent.update_tray()
-
-// Corpse flower
-/obj/item/seeds/starthistle/corpse_flower
-	name = "corpse flower seed pack"
-	desc = "Вид растения, испускающий ужасный запах. В тяжёлых атмосферных условиях запах перестаёт вырабатываться."
-	icon_state = "seed-corpse-flower"
-	species = "corpse-flower"
-	plantname = "Трупный цветок"
-	production = 2
-	genes = list(/datum/plant_gene/trait/gas_production)
-	mutatelist = list()
-	reagents_add = list(/datum/reagent/formaldehyde = 0.1, /datum/reagent/fluorine = 0.1)
-
-/obj/item/seeds/starthistle/corpse_flower/get_ru_names()
-	return alist(
-		NOMINATIVE = "пакет семян трупного цветка",
-		GENITIVE = "пакета семян трупного цветка",
-		DATIVE = "пакету семян трупного цветка",
-		ACCUSATIVE = "пакет семян трупного цветка",
-		INSTRUMENTAL = "пакетом семян трупного цветка",
-		PREPOSITIONAL = "пакете семян трупного цветка",
-	)
 
 // Cabbage
 /obj/item/seeds/cabbage

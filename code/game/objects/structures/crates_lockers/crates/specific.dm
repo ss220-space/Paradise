@@ -49,10 +49,16 @@
 	var/datum/gas_mixture/gas = ..()
 	if(!gas)
 		var/turf/location = get_turf(src)
-		gas = location.get_air()
-	var/datum/gas_mixture/newgas = gas.copy()
+		gas = location.get_readonly_air()
+	var/datum/gas_mixture/newgas = new/datum/gas_mixture()
+	newgas.set_oxygen(gas.oxygen())
+	newgas.set_carbon_dioxide(gas.carbon_dioxide())
+	newgas.set_nitrogen(gas.nitrogen())
+	newgas.set_toxins(gas.toxins())
+	newgas.volume = gas.volume
+	newgas.set_temperature(gas.temperature())
 	if(newgas.temperature() <= target_temp)
-		return newgas
+		return
 
 	if((newgas.temperature() - cooling_power) > target_temp)
 		newgas.set_temperature(newgas.temperature() - cooling_power)

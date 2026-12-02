@@ -17,12 +17,6 @@
 	var/integrity = 3
 	var/volume = 70
 	var/fillable = TRUE
-	/// Icon state when in a tank holder or a surgical table. Null makes it incompatible with tank holder.
-	var/tank_holder_icon_state = "holder_generic"
-	/// Progress bar showing how much volume is in the tank when equipped.
-	var/datum/progressbar/volume_bar
-	/// Mob that is currently breathing from the tank.
-	var/mob/living/carbon/breathing_mob = null
 
 /obj/item/tank/Initialize(mapload)
 	. = ..()
@@ -39,49 +33,49 @@
 	QDEL_NULL(air_contents)
 
 	STOP_PROCESSING(SSobj, src)
-	breathing_mob = null
-	QDEL_NULL(volume_bar)
 	return ..()
 
 /obj/item/tank/proc/populate_gas()
 	return
 
-/obj/item/tank/dropped(mob/living/user, silent)
-	. = ..()
-	// Close open air tank if its current user got sent to the shadowrealm.
-	if(QDELETED(breathing_mob))
-		breathing_mob = null
-		return
-	// Close open air tank if it got dropped by its current user.
-	if(loc != breathing_mob)
-		breathing_mob.cutoff_internals()
-
-/// Closes the tank if given to another mob while open.
-/obj/item/tank/equipped(mob/living/user, slot, initial)
-	. = ..()
-	// Close open air tank if it was equipped by a mob other than the current user.
-	if(breathing_mob && (user != breathing_mob))
-		breathing_mob.cutoff_internals()
-
-/// Called by carbons after they connect the tank to their breathing apparatus.
-/obj/item/tank/proc/after_internals_opened(mob/living/carbon/carbon_target)
-	breathing_mob = carbon_target
-	playsound(loc, 'sound/items/internals/internals_on.ogg', 15, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
-	var/pressure_on_open = air_contents.return_pressure() //we start off "full" when we toggle, and count down from there.
-	volume_bar = new(carbon_target, pressure_on_open, src, pressure_on_open)
-
-/// Called by carbons after they disconnect the tank from their breathing apparatus.
-/obj/item/tank/proc/after_internals_closed(mob/living/carbon/carbon_target)
-	breathing_mob = null
-	playsound(loc, 'sound/items/internals/internals_off.ogg', 15, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
-	QDEL_NULL(volume_bar)
-
-/// Attempts to toggle the mob's internals on or off using this tank. Returns TRUE if successful.
-/obj/item/tank/proc/toggle_internals(mob/living/carbon/mob_target)
-	return mob_target.toggle_internals(src)
-
-/obj/item/tank/ui_action_click(mob/user)
+/obj/item/tank/ui_action_click(mob/user, datum/action/action, leftclick)
 	toggle_internals(user)
+
+/obj/item/tank/proc/toggle_internals(mob/living/carbon/user, silent = FALSE)
+	if(!iscarbon(user))
+		return
+
+	if(user.internal == src)
+		user.internal = null
+		user.update_action_buttons_icon()
+		return
+
+	// Breathing tubes can always use internals, if they have one, skip ahead and turn internals on/off
+	if(!user.get_organ_slot(INTERNAL_ORGAN_BREATHING_TUBE))
+		var/internals_allowed = FALSE
+		if(isclothing(user.wear_mask))
+			var/obj/item/clothing/cloth = user.wear_mask
+			if(cloth.clothing_flags & AIRTIGHT)
+				internals_allowed = TRUE
+
+			// If the mask is equipped but pushed down
+			var/obj/item/clothing/mask/our_mask = user.wear_mask
+			if(!internals_allowed && istype(our_mask) && our_mask.up && (initial(our_mask.clothing_flags) & AIRTIGHT))
+				our_mask.adjustmask(user) // Adjust it back
+				internals_allowed = TRUE
+
+		if(!internals_allowed && isclothing(user.head))
+			var/obj/item/clothing/our_helmet = user.head
+			if(our_helmet.clothing_flags & AIRTIGHT)
+				internals_allowed = TRUE
+
+		if(!internals_allowed)
+			if(!silent)
+				balloon_alert(user, "не к чему полключать!")
+			return
+
+	user.internal = src
+	user.update_action_buttons_icon()
 
 /obj/item/tank/examine(mob/user, show_contents_info = TRUE)
 	. = ..()
@@ -146,7 +140,6 @@
 
 	if(istype(I, /obj/item/assembly_holder) && bomb_assemble(I, user))
 		. |= ATTACK_CHAIN_SUCCESS
-
 
 /obj/item/tank/attack_self(mob/user as mob)
 	if(!(air_contents))

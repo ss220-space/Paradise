@@ -398,7 +398,7 @@
 
 	var/obj/item/thing = organ_to_dissect.remove(target)
 	qdel(thing)
-	target.vomit(lost_nutrition = 50, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
+	target.vomit(50, VOMIT_BLOOD, 0 SECONDS)
 	if(target.has_pain())
 		target.emote("scream")
 
@@ -1351,8 +1351,8 @@
 	interior_air = new
 	interior_air.set_temperature(T20C)
 	interior_air.volume = 200
-	interior_air.set_gas(/datum/gas/oxygen, O2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
-	interior_air.set_gas(/datum/gas/nitrogen, N2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
+	interior_air.set_oxygen(O2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
+	interior_air.set_nitrogen(N2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
 
 /obj/structure/closet/coffin/vampire/proc/update_trophies(datum/antagonist/vampire/vampire)
 	heal_brute += vampire.get_trophies(INTERNAL_ORGAN_HEART)						// 150 MAX
@@ -1492,7 +1492,7 @@
 
 		human_vampire.cure_radiation()
 
-		human_vampire.set_bodytemperature(human_vampire.get_body_temp_normal(apply_change = FALSE))
+		human_vampire.set_bodytemperature(human_vampire.dna ? human_vampire.dna.species.body_temperature : BODYTEMP_NORMAL)
 		human_vampire.surgeries.Cut()
 		human_vampire.SetDisgust(0)
 		human_vampire.SetSlowed(0)
@@ -1723,7 +1723,7 @@
 	universal_speak = TRUE	// and speak to anyone too
 	mob_size = MOB_SIZE_LARGE
 	nightvision = 8	// full night vision
-	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)	// we need oxygen only
+	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)	// we need oxygen only
 	AI_delay_max = 0 SECONDS
 	var/dead_for_sure = FALSE	// we need this to prevent death() proc to invoke nultiple times
 	var/datum/antagonist/vampire/vampire
@@ -1923,7 +1923,7 @@
 	melee_damage_upper = 20
 	environment_smash = ENVIRONMENT_SMASH_WALLS
 	obj_damage = 50
-	atmos_requirements = null	// ultimate form, no need in oxy
+	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)	// ultimate form, no need in oxy
 	/// How many cycles will be skipped between blood cost apply.
 	var/life_cycles_skip = 2
 	var/life_cycles_current = 0

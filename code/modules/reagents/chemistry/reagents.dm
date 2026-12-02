@@ -414,12 +414,3 @@
 			reagent_strings += "[capitalize_names ? capitalize(reagent.name) : reagent.name][names_only ? null : ", [reagent.volume]"]"
 
 	return reagent_strings.Join(join_text)
-
-/// Should return a associative list where keys are taste descriptions and values are strength ratios
-/datum/reagent/proc/get_taste_description(mob/living/taster)
-	return list("[taste_description]" = 1)
-	/*
-	if(isnull(taster) || !HAS_TRAIT(taster, TRAIT_DETECTIVES_TASTE))
-		return list("[taste_description]" = 1)
-	return list("[LOWER_TEXT(name)]" = 1)
-	*/

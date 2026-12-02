@@ -335,8 +335,7 @@
 			germ_level += germs_amount
 
 	if(germ_level >= INFECTION_LEVEL_ONE)
-		var/body_temperature = owner.get_body_temp_normal()
-		var/fever_temperature = (owner.dna.species.heat_level_1 - body_temperature - 5) * min(germ_level / INFECTION_LEVEL_TWO, 1) + body_temperature
+		var/fever_temperature = (owner.dna.species.heat_level_1 - owner.dna.species.body_temperature - 5) * min(germ_level / INFECTION_LEVEL_TWO, 1) + owner.dna.species.body_temperature
 		owner.adjust_bodytemperature(between(0, (fever_temperature - T20C) / BODYTEMP_COLD_DIVISOR + 1, fever_temperature - owner.bodytemperature))
 
 	if(germ_level >= INFECTION_LEVEL_TWO)

@@ -81,16 +81,130 @@
 
 	return adjacent_turfs
 
+/atom/movable/proc/atmos_spawn_air(flag, amount, temp_amount = null) //because a lot of people loves to copy paste awful code lets just make a easy proc to spawn your plasma fires
+	var/turf/simulated/turf = get_turf(src)
 
-/atom/proc/atmos_spawn_air(text) //because a lot of people loves to copy paste awful code lets just make an easy proc to spawn your plasma fires
-	var/turf/simulated/local_turf = get_turf(src)
-	if(!istype(local_turf))
-		return
-	local_turf.atmos_spawn_air(text)
-
-/turf/simulated/atmos_spawn_air(text)
-	if(!text)
+	if(!istype(turf))
 		return
 
-	var/datum/gas_mixture/turf_mixture = SSair.parse_gas_string(text, /datum/gas_mixture)
-	blind_release_air(turf_mixture)
+	turf.atmos_spawn_air(flag, amount, temp_amount)
+
+/turf/simulated/proc/atmos_spawn_air(flag, amount, temp_amount = null)
+	if(!flag || !amount || blocks_air)
+		return
+
+	var/datum/gas_mixture/gas = new()
+
+	if(!isnull(temp_amount))
+		gas.set_temperature(temp_amount)
+
+	if(flag & LINDA_SPAWN_HEAT)
+		gas.set_temperature(gas.temperature() + 1000)
+
+	if(flag & LINDA_SPAWN_TOXINS)
+		gas.set_toxins(gas.toxins() + amount)
+
+	if(flag & LINDA_SPAWN_OXYGEN)
+		gas.set_oxygen(gas.oxygen() + amount)
+
+	if(flag & LINDA_SPAWN_CO2)
+		gas.set_carbon_dioxide(gas.carbon_dioxide() + amount)
+
+	if(flag & LINDA_SPAWN_NITROGEN)
+		gas.set_nitrogen(gas.nitrogen() + amount)
+
+	if(flag & LINDA_SPAWN_N2O)
+		gas.set_sleeping_agent(gas.sleeping_agent() + amount)
+
+	if(flag & LINDA_SPAWN_AGENT_B)
+		gas.set_agent_b(gas.agent_b() + amount)
+
+	if(flag & LINDA_SPAWN_AIR)
+		gas.set_oxygen(gas.oxygen() + MOLES_O2STANDARD * amount)
+		gas.set_nitrogen(gas.nitrogen() + MOLES_N2STANDARD * amount)
+
+	if(flag & LINDA_SPAWN_HYDROGEN)
+		gas.set_hydrogen(gas.hydrogen() + amount)
+
+	if(flag & LINDA_SPAWN_WATER_VAPOR)
+		gas.set_water_vapor(gas.water_vapor() + amount)
+
+	if(flag & LINDA_SPAWN_TRITIUM)
+		gas.set_tritium(gas.tritium() + amount)
+
+	if(flag & LINDA_SPAWN_BZ)
+		gas.set_bz(gas.bz() + amount)
+
+	if(flag & LINDA_SPAWN_PLUOXIUM)
+		gas.set_pluoxium(gas.pluoxium() + amount)
+
+	if(flag & LINDA_SPAWN_MIASMA)
+		gas.set_miasma(gas.miasma() + amount)
+
+	if(flag & LINDA_SPAWN_FREON)
+		gas.set_freon(gas.freon() + amount)
+
+	if(flag & LINDA_SPAWN_NITRIUM)
+		gas.set_nitrium(gas.nitrium() + amount)
+
+	if(flag & LINDA_SPAWN_HEALIUM)
+		gas.set_healium(gas.healium() + amount)
+
+	if(flag & LINDA_SPAWN_PROTO_NITRATE)
+		gas.set_proto_nitrate(gas.proto_nitrate() + amount)
+
+	if(flag & LINDA_SPAWN_ZAUKER)
+		gas.set_zauker(gas.zauker() + amount)
+
+	if(flag & LINDA_SPAWN_HALON)
+		gas.set_halon(gas.halon() + amount)
+
+	if(flag & LINDA_SPAWN_HELIUM)
+		gas.set_helium(gas.helium() + amount)
+
+	if(flag & LINDA_SPAWN_ANTINOBLIUM)
+		gas.set_antinoblium(gas.antinoblium() + amount)
+
+	if(flag & LINDA_SPAWN_HYPER_NOBLIUM)
+		gas.set_hypernoblium(gas.hypernoblium() + amount)
+
+	if(flag & LINDA_SPAWN_TRITIUM)
+		gas.set_tritium(gas.tritium() + amount)
+
+	if(flag & LINDA_SPAWN_BZ)
+		gas.set_bz(gas.bz() + amount)
+
+	if(flag & LINDA_SPAWN_PLUOXIUM)
+		gas.set_pluoxium(gas.pluoxium() + amount)
+
+	if(flag & LINDA_SPAWN_MIASMA)
+		gas.set_miasma(gas.miasma() + amount)
+
+	if(flag & LINDA_SPAWN_FREON)
+		gas.set_freon(gas.freon() + amount)
+
+	if(flag & LINDA_SPAWN_NITRIUM)
+		gas.set_nitrium(gas.nitrium() + amount)
+
+	if(flag & LINDA_SPAWN_HEALIUM)
+		gas.set_healium(gas.healium() + amount)
+
+	if(flag & LINDA_SPAWN_PROTO_NITRATE)
+		gas.set_proto_nitrate(gas.proto_nitrate() + amount)
+
+	if(flag & LINDA_SPAWN_ZAUKER)
+		gas.set_zauker(gas.zauker() + amount)
+
+	if(flag & LINDA_SPAWN_HALON)
+		gas.set_halon(gas.halon() + amount)
+
+	if(flag & LINDA_SPAWN_HELIUM)
+		gas.set_helium(gas.helium() + amount)
+
+	if(flag & LINDA_SPAWN_ANTINOBLIUM)
+		gas.set_antinoblium(gas.antinoblium() + amount)
+
+	if(flag & LINDA_SPAWN_HYPER_NOBLIUM)
+		gas.set_hypernoblium(gas.hypernoblium() + amount)
+
+	blind_release_air(gas)

@@ -102,7 +102,7 @@ GLOBAL_LIST_INIT(diseases, subtypesof(/datum/disease))
  * * TRUE - if process finished the work properlly
  * * FALSE - if disease was deleted
  */
-/datum/disease/proc/stage_act(seconds_per_tick)
+/datum/disease/proc/stage_act()
 	if(!affected_mob)
 		return FALSE
 

@@ -372,24 +372,12 @@
 		if(!do_after(user, 1.5 SECONDS, M))
 			return
 		M.visible_message(span_notice("[DECLENT_RU_CAP(M, NOMINATIVE)] выглядит умиротворённым после контакта с букетом!"))
-		tame(M, user)
+		M.add_atom_colour("#11c42f", FIXED_COLOUR_PRIORITY)
+		M.drop_loot()
+		M.loot = list()
+		M.faction = user.faction
+		summons |= M
 	..()
-
-/// Makes `animal` friendly to `user` and adds it to the summons until it is deleted.
-/obj/item/eflowers/proc/tame(mob/living/simple_animal/animal, mob/user)
-	animal.add_atom_colour("#11c42f", FIXED_COLOUR_PRIORITY)
-	animal.drop_loot()
-	animal.loot = list()
-	animal.faction = user.faction
-	if(animal in summons)
-		return
-	summons += animal
-	RegisterSignal(animal, COMSIG_QDELETING, PROC_REF(on_summon_deleted))
-
-/// Drops a deleted tamed mob from the summons.
-/obj/item/eflowers/proc/on_summon_deleted(mob/living/simple_animal/source)
-	SIGNAL_HANDLER
-	summons -= source
 
 //Runite Scimitar. Some weird runescape reference
 /obj/item/rune_scimmy

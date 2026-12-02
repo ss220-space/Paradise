@@ -25,7 +25,6 @@
 	inherent_traits = list(
 		TRAIT_HAS_LIPS,
 		TRAIT_PIERCEIMMUNE,
-		TRAIT_COLD_BLOODED,
 	)
 	clothing_flags = HAS_UNDERWEAR | HAS_UNDERSHIRT | HAS_SOCKS
 	bodyflags = HAS_TAIL | HAS_HEAD_ACCESSORY | HAS_BODY_MARKINGS | HAS_HEAD_MARKINGS | HAS_SKIN_COLOR | HAS_ALT_HEADS | TAIL_WAGGING | TAIL_OVERLAPPED
@@ -175,12 +174,11 @@
 		TRAIT_NO_GUNS,
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_HEALS_FROM_ASH_TENDRIL,
-		TRAIT_COLD_BLOODED,
 	)
 
 	has_organ = list(
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/heart/unathi,
-		INTERNAL_ORGAN_LUNGS = /obj/item/organ/internal/lungs/lavaland,
+		INTERNAL_ORGAN_LUNGS = /obj/item/organ/internal/lungs/unathi/ash_walker,
 		INTERNAL_ORGAN_LIVER = /obj/item/organ/internal/liver/unathi,
 		INTERNAL_ORGAN_KIDNEYS = /obj/item/organ/internal/kidneys/unathi,
 		INTERNAL_ORGAN_BRAIN = /obj/item/organ/internal/brain/unathi,
@@ -221,7 +219,6 @@
 		TRAIT_VIRUSIMMUNE,
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_HEALS_FROM_ASH_TENDRIL,
-		TRAIT_COLD_BLOODED,
 	)
 	brute_mod = 1.15
 	burn_mod = 1.15
@@ -234,7 +231,7 @@
 
 	has_organ = list(
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/heart/unathi,
-		INTERNAL_ORGAN_LUNGS = /obj/item/organ/internal/lungs/lavaland,
+		INTERNAL_ORGAN_LUNGS = /obj/item/organ/internal/lungs/unathi/ash_walker,
 		INTERNAL_ORGAN_LIVER = /obj/item/organ/internal/liver/unathi,
 		INTERNAL_ORGAN_KIDNEYS = /obj/item/organ/internal/kidneys/unathi,
 		INTERNAL_ORGAN_BRAIN = /obj/item/organ/internal/brain/unathi,
@@ -288,13 +285,12 @@ They're basically just lizards with all-around marginally better stats and fire 
 		TRAIT_RESIST_HEAT,	// dragons like fire
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_ASHSTORM_IMMUNE,
-		TRAIT_COLD_BLOODED,
 	)
 	no_equip = list(ITEM_SLOT_FEET) //everyone have to pay for
 	speed_mod = -0.25			//beeing slightly faster
 	has_organ = list(
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/heart/unathi,
-		INTERNAL_ORGAN_LUNGS = /obj/item/organ/internal/lungs/lavaland,
+		INTERNAL_ORGAN_LUNGS = /obj/item/organ/internal/lungs/unathi/ash_walker,
 		INTERNAL_ORGAN_LIVER = /obj/item/organ/internal/liver/unathi,
 		INTERNAL_ORGAN_KIDNEYS = /obj/item/organ/internal/kidneys/unathi,
 		INTERNAL_ORGAN_BRAIN = /obj/item/organ/internal/brain/unathi,

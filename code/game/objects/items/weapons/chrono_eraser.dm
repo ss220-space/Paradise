@@ -133,8 +133,8 @@
 	//we always have nominal air and temperature
 	RETURN_TYPE(/datum/gas_mixture)
 	var/datum/gas_mixture/gas_mixture = new
-	gas_mixture.set_gas(/datum/gas/oxygen, MOLES_O2STANDARD)
-	gas_mixture.set_gas(/datum/gas/nitrogen, MOLES_N2STANDARD)
+	gas_mixture.set_oxygen(MOLES_O2STANDARD)
+	gas_mixture.set_nitrogen(MOLES_N2STANDARD)
 	gas_mixture.set_temperature(T20C)
 	return gas_mixture
 

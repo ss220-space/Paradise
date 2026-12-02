@@ -157,7 +157,7 @@
 /// Tests if the value is in the given range.
 #define IS_IN_BOUNDS(val, lower, upper) ((val) >= (lower) && (val) <= (upper))
 
-#define POW2(x) ((x) ** 2)
+#define POW2(x) ((x) * (x))
 
 #define POW3(x) ((x) * (x) * (x))
 

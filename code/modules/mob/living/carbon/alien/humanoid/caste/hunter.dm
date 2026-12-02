@@ -32,7 +32,7 @@
 
 /mob/living/carbon/alien/humanoid/hunter/handle_environment()
 	if(m_intent == MOVE_INTENT_RUN || resting)
-		return ..()
+		..()
 	else
 		adjust_alien_plasma(-invisibility_cost)
 

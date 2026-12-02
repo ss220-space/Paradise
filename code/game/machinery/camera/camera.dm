@@ -22,8 +22,6 @@
 	var/invuln = null
 	var/obj/item/camera_assembly/assembly = null
 	var/list/computers_watched_by = list()
-	/// The camera chunks that hold this camera in their cameras lists. Lazy
-	var/list/datum/camerachunk/camera_chunks
 
 	//OTHER
 

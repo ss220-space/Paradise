@@ -123,12 +123,8 @@
 	if(!visualsOnly)
 		apply_fingerprints(H)
 		if(internals_slot)
-			if(internals_slot & ITEM_SLOT_HANDS)
-				var/obj/item/tank/internals/internals = H.is_holding_item_of_type(/obj/item/tank/internals)
-				if(internals)
-					H.open_internals(internals)
-			else
-				H.open_internals(H.get_item_by_slot(internals_slot))
+			H.internal = H.get_item_by_slot(internals_slot)
+			H.update_action_buttons_icon()
 
 	if(implants)
 		for(var/path in implants)	// Implantation is required here, bcs below we have a ToggleHelmet() hardsuit proc that is based on the isertmindshielded() proc.

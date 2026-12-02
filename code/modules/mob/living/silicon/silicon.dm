@@ -96,7 +96,6 @@
 	diag_hud_set_status()
 	diag_hud_set_health()
 
-	ADD_TRAIT(src, TRAIT_ANOSMIA, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_WET_IMMUNITY, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_FENCE_CLIMBER, INNATE_TRAIT)
 

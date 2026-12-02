@@ -1238,7 +1238,7 @@
 		if(prob(pukeprob))
 			carbon.AdjustConfused(9 SECONDS)
 			carbon.AdjustStuttering(3 SECONDS)
-			carbon.vomit(vomit_flags = VOMIT_CATEGORY_DEFAULT & ~MOB_VOMIT_MESSAGE, lost_nutrition = 15)
+			carbon.vomit(15, message = FALSE)
 		carbon.Dizzy(15 SECONDS)
 	if(strength >= DISGUST_LEVEL_DISGUSTED)
 		if(prob(25))
