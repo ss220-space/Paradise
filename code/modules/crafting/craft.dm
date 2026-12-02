@@ -360,10 +360,10 @@ GLOBAL_LIST_EMPTY(crafting_ru_names)
 	for(var/rec in GLOB.crafting_recipes)
 		var/datum/crafting_recipe/recipe = rec
 
-		if(!R.always_availible && !(recipe.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
+		if(!recipe.always_availible && !(recipe.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
 			continue
 
-		if((R.category != category) || (recipe.subcategory != subcategory))
+		if((recipe.category != category) || (recipe.subcategory != subcategory))
 			continue
 		. += list(build_recipe_data(user, recipe, surroundings))
 
@@ -442,7 +442,7 @@ GLOBAL_LIST_EMPTY(crafting_ru_names)
 	var/list/available = surroundings["other"]
 
 	for(var/req_path in recipe.reqs)
-		var/missing_amount = recipe.reqs[req_path] - get_crafting_available_amount(req_path, R.blacklist, available)
+		var/missing_amount = recipe.reqs[req_path] - get_crafting_available_amount(req_path, recipe.blacklist, available)
 		if(missing_amount > 0)
 			. += "[get_crafting_ru_name(req_path)] x[missing_amount]"
 
