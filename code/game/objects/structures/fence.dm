@@ -354,3 +354,4 @@
 #undef NO_HOLE
 #undef MEDIUM_HOLE
 #undef LARGE_HOLE
+#undef HOLE_REPAIR
