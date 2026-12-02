@@ -250,7 +250,7 @@
 		SStgui.update_uis(src)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
-	if(!is_drink && istype(I, /obj/item/reagent_containers) && !HAS_TRAIT(I, TRAIT_CAN_MIX_REAGENTS))
+	if(!is_drink && is_reagent_container(I) && !HAS_TRAIT(I, TRAIT_CAN_MIX_REAGENTS))
 		balloon_alert(user, "неподходящая ёмкость!")
 		return ..()
 
