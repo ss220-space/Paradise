@@ -105,8 +105,8 @@
 	icon = 'icons/obj/species_organs/plasmaman.dmi'
 	item_state = "plasmaman_lungs"
 	safe_oxygen_min = 0 //We don't breath this
-	safe_toxins_min = 16 //We breathe THIS!
-	safe_toxins_max = 0
+	safe_plasma_min = 16 //We breathe THIS!
+	safe_plasma_max = 0
 
 /obj/item/organ/internal/lungs/plasmaman/get_ru_names()
 	return alist(

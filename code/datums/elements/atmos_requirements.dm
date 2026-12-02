@@ -1,77 +1,103 @@
-	///Atmos effect - Yes, you can make creatures that require plasma or co2 to survive. N2O is a trace gas and handled separately, hence why it isn't here. It'd be hard to add it. Hard and me don't mix (Yes, yes make all the dick jokes you want with that.) - Errorage
-	///Leaving something at 0 means it's off - has no maximum.
-
-	///This damage is taken when atmos doesn't fit all the requirements above.
-
 /**
  * ## atmos requirements element!
  *
  * bespoke element that deals damage to the attached mob when the atmos requirements aren't satisfied
  */
-
 /datum/element/atmos_requirements
-	element_flags = ELEMENT_BESPOKE|ELEMENT_DETACH_ON_HOST_DESTROY
+	element_flags = ELEMENT_BESPOKE
 	argument_hash_start_idx = 2
-	/// An assoc list of "what atmos does this mob require to survive in"
+	argument_hash_end_idx = 3
+	/// An assoc list of "what atmos does this mob require to survive in".
 	var/list/atmos_requirements
 	/// How much (brute) damage we take from being in unsuitable atmos.
 	var/unsuitable_atmos_damage
 
-/datum/element/atmos_requirements/Attach(datum/target, list/atmos_requirements, unsuitable_atmos_damage)
+/datum/element/atmos_requirements/Attach(datum/target, list/atmos_requirements, unsuitable_atmos_damage = 5, mapload = FALSE)
 	. = ..()
 	if(!isliving(target))
 		return ELEMENT_INCOMPATIBLE
-
+	if(!atmos_requirements)
+		CRASH("[type] added to [target] without any requirements specified.")
+	var/list/short = atmos_requirements
+	if(!short["min_oxy"] && !short["max_oxy"] && !short["min_plas"] && !short["max_plas"] && !short["min_co2"] && !short["max_co2"] && !short["min_n2"] && !short["max_n2"])
+		CRASH("[type] added to [target] with all requirements set to 0.")
 	src.atmos_requirements = atmos_requirements
 	src.unsuitable_atmos_damage = unsuitable_atmos_damage
-	RegisterSignal(target, COMSIG_LIVING_HANDLE_BREATHING, PROC_REF(on_life))
+	RegisterSignal(target, COMSIG_LIVING_HANDLE_BREATHING, PROC_REF(on_non_stasis_life))
+
+	if(!mapload)
+		return
+	check_safe_environment(target)
 
 /datum/element/atmos_requirements/Detach(datum/target)
 	. = ..()
 	UnregisterSignal(target, COMSIG_LIVING_HANDLE_BREATHING)
 
-/datum/element/atmos_requirements/proc/on_life(mob/living/target, datum/gas_mixture/environment)
+///signal called by the living mob's life() while non stasis
+/datum/element/atmos_requirements/proc/on_non_stasis_life(mob/living/target, seconds_per_tick = SSMOBS_DT)
 	SIGNAL_HANDLER
-
-	if(!environment)
+	if(is_breathable_atmos(target))
+		target.clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
 		return
+	target.adjustBruteLoss(unsuitable_atmos_damage * seconds_per_tick)
+	target.throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
 
-	var/atmos_suitable = TRUE
+/datum/element/atmos_requirements/proc/is_breathable_atmos(mob/living/target)
+	if(target.pulledby && target.pulledby.grab_state >= GRAB_KILL && atmos_requirements["min_oxy"])
+		return FALSE
 
-	var/tox = environment.toxins()
-	var/oxy = environment.oxygen()
-	var/n2 = environment.nitrogen()
-	var/co2 = environment.carbon_dioxide()
+	var/datum/gas_mixture/air
+	var/atom/location = target.loc
+	air = astype(location, /obj)?.return_obj_air()
+	if(isnull(air))
+		var/turf/tile = get_turf(target)
+		air = tile?.get_air()
 
-	if(atmos_requirements["min_oxy"] && oxy < atmos_requirements["min_oxy"])
-		atmos_suitable = FALSE
-		target.throw_alert("not_enough_oxy", /atom/movable/screen/alert/not_enough_oxy)
-	else if(atmos_requirements["max_oxy"] && oxy > atmos_requirements["max_oxy"])
-		atmos_suitable = FALSE
-		target.throw_alert("too_much_oxy", /atom/movable/screen/alert/too_much_oxy)
-	else
-		target.clear_alert("not_enough_oxy")
-		target.clear_alert("too_much_oxy")
+	var/can_breathe_vacuum = HAS_TRAIT(target, TRAIT_NO_BREATHLESS_DAMAGE) || HAS_TRAIT(target, TRAIT_NO_BREATH)
 
-	if(atmos_requirements["min_tox"] && tox < atmos_requirements["min_tox"])
-		atmos_suitable = FALSE
-		target.throw_alert("not_enough_tox", /atom/movable/screen/alert/not_enough_tox)
-	else if(atmos_requirements["max_tox"] && tox > atmos_requirements["max_tox"])
-		atmos_suitable = FALSE
-		target.throw_alert("too_much_tox", /atom/movable/screen/alert/too_much_tox)
-	else
-		target.clear_alert("too_much_tox")
-		target.clear_alert("not_enough_tox")
+	var/min_oxy = can_breathe_vacuum ? 0 : atmos_requirements["min_oxy"]
+	var/min_plasma = can_breathe_vacuum ? 0 : atmos_requirements["min_plas"]
+	var/min_n2 = can_breathe_vacuum ? 0 : atmos_requirements["min_n2"]
+	var/min_co2 = can_breathe_vacuum ? 0 : atmos_requirements["min_co2"]
 
-	if(atmos_requirements["min_n2"] && n2 < atmos_requirements["min_n2"])
-		atmos_suitable = FALSE
-	else if(atmos_requirements["max_n2"] && n2 > atmos_requirements["max_n2"])
-		atmos_suitable = FALSE
+	if(isnull(air))
+		if(can_breathe_vacuum)
+			return TRUE
+		if(min_oxy || min_plasma || min_n2 || min_co2)
+			return FALSE
+		return TRUE
 
-	if(atmos_requirements["min_co2"] && co2 < atmos_requirements["min_co2"])
-		atmos_suitable = FALSE
-	else if(atmos_requirements["max_co2"] && co2 > atmos_requirements["max_co2"])
-		atmos_suitable = FALSE
+	var/list/gases = get_atmos_req_list(air)
 
-	if(!atmos_suitable)
-		target.adjustBruteLoss(unsuitable_atmos_damage)
+	if(!ISINRANGE(gases["oxy"], min_oxy, (atmos_requirements["max_oxy"] || INFINITY)))
+		return FALSE
+	if(!ISINRANGE(gases["plas"], min_plasma, (atmos_requirements["max_plas"] || INFINITY)))
+		return FALSE
+	if(!ISINRANGE(gases["n2"], min_n2, (atmos_requirements["max_n2"] || INFINITY)))
+		return FALSE
+	if(!ISINRANGE(gases["co2"], min_co2, (atmos_requirements["max_co2"] || INFINITY)))
+		return FALSE
+	return TRUE
+
+/datum/element/atmos_requirements/proc/get_atmos_req_list(datum/gas_mixture/air)
+	var/open_turf_moles = air.moles
+	var/list/return_gases = list()
+	return_gases["plas"] = open_turf_moles[/datum/gas/plasma]
+	return_gases["oxy"] = (open_turf_moles[/datum/gas/oxygen] + (open_turf_moles[/datum/gas/pluoxium] * PLUOXIUM_PROPORTION))
+	return_gases["n2"] = open_turf_moles[/datum/gas/nitrogen]
+	return_gases["co2"] = open_turf_moles[/datum/gas/carbon_dioxide]
+
+	return return_gases
+
+///Ensures that maploaded mobs are in a safe environment. Unit test stuff.
+/datum/element/atmos_requirements/proc/check_safe_environment(mob/living/living_mob)
+	if(living_mob.stat == DEAD || is_breathable_atmos(living_mob))
+		return
+	var/turf/simulated/open_turf = living_mob.loc
+	var/list/gases
+	var/string_text = "No Air"
+	var/datum/gas_mixture/air = open_turf.get_air()
+	if(air)
+		gases = get_atmos_req_list(air)
+		string_text = "O2: [gases["oxy"]] - Plasma: [gases["plas"]] - N2: [gases["n2"]] - CO2: [gases["co2"]]"
+	stack_trace("[living_mob] loaded on a turf with unsafe atmos at \[[open_turf.x], [open_turf.y], [open_turf.z]\] (area : [open_turf.loc]). Turf gases: [string_text]. Check the mob atmos requirements again.")

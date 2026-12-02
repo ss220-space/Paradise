@@ -41728,7 +41728,7 @@
 	dir = 4;
 	name = "Фильтр Токсинов (Плазма).";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -57520,7 +57520,7 @@
 	dir = 4;
 	name = "Фильтр Оксида Азота (NO2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -71456,7 +71456,7 @@
 	dir = 8;
 	name = "Фильтр Кислорода (O2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
@@ -75349,7 +75349,7 @@
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Азота (N2)";
 	on = 1;
-	target_pressure = 4500;
+	transfer_rate = 200;
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -77563,7 +77563,7 @@
 	dir = 4;
 	name = "Фильтр Углекислого Газа (СO2).";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
