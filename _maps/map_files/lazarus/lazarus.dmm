@@ -7751,7 +7751,7 @@
 /obj/item/folder/blue{
 	layer = 3.1
 	},
-/obj/item/reagent_containers/cup/beaker/waterbottle{
+/obj/item/reagent_containers/cup/glass/waterbottle{
 	pixel_x = -8
 	},
 /obj/structure/table/wood,
@@ -7960,7 +7960,7 @@
 /area/planetoid/lazarus/nexus)
 "bTW" = (
 /obj/structure/table/wood/fancy/royalblack,
-/obj/item/reagent_containers/cup/beaker/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/security/courtroom)
 "bUa" = (
@@ -39654,7 +39654,7 @@
 /obj/effect/mapping_helpers/table_flip{
 	dir = 8
 	},
-/obj/item/reagent_containers/cup/beaker/waterbottle/empty,
+/obj/item/reagent_containers/cup/glass/waterbottle/empty,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -81163,7 +81163,7 @@
 /obj/item/folder/red{
 	layer = 3.1
 	},
-/obj/item/reagent_containers/cup/beaker/waterbottle{
+/obj/item/reagent_containers/cup/glass/waterbottle{
 	pixel_x = 8
 	},
 /obj/item/book/manual/security_space_law,

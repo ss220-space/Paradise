@@ -813,12 +813,8 @@
 	if(user == src)
 		if(time_to_eat > 0 && !do_after(user, time_to_eat, timed_action_flags = (DA_IGNORE_LYING|DA_IGNORE_SPACE_DRIFT|DA_IGNORE_SLOWDOWNS), max_interact_count = 1))
 			return FALSE
-		if(istype(toEat, /obj/item/reagent_containers/cup/glass))
-			if(!selfDrink(toEat))
-				return FALSE
-		else
-			if(!selfFeed(toEat, fullness))
-				return FALSE
+		if(!selfFeed(toEat, fullness))
+			return FALSE
 		if(toEat.log_eating)
 			var/this_bite = bitesize_override ? bitesize_override : toEat.bitesize
 			add_game_logs("Ate [toEat](bite volume: [this_bite*toEat.transfer_efficiency]) containing [toEat.reagents.log_list()]", src)
@@ -851,20 +847,17 @@
 			return FALSE
 	return TRUE
 
-/mob/living/carbon/proc/selfDrink(obj/item/reagent_containers/cup/glass/toDrink, mob/user)
-	return TRUE
-
 /mob/living/carbon/proc/forceFed(obj/item/reagent_containers/food/toEat, mob/user, fullness)
-	if(!ispill(toEat) && fullness <= (600 * (1 + overeatduration / 1000)))
-		visible_message(span_warning("[user] не мо[PLUR_JET_GUT(user)]ся заставить [src] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
+	if(!ispill(toEat) && fullness > (600 * (1 + overeatduration / 1000)))
+		visible_message(span_warning("[user] не мо[PLUR_JET_GUT(user)] заставить [declent_ru(ACCUSATIVE)] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
 		return FALSE
 
 	if(!toEat.instant_application)
-		visible_message(span_warning("[user] пыта[PLUR_ET_YUT(user)]ся заставить [src] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
+		visible_message(span_warning("[user] пыта[PLUR_ET_YUT(user)]ся заставить [declent_ru(ACCUSATIVE)] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
 		if(!do_after(user, 3 SECONDS, src, NONE))
 			return FALSE
 
-	visible_message(span_warning("[user] заставля[PLUR_ET_YUT(user)] [src] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
+	visible_message(span_warning("[user] заставля[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] [toEat.apply_method]ть [toEat.declent_ru(ACCUSATIVE)]!"))
 	return TRUE
 
 /*TO DO - If/when stomach organs are introduced, override this at the human level sending the item to the stomach

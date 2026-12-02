@@ -216,6 +216,9 @@
 /// Sent from /obj/item/assembly/on_detach(): (atom/holder)
 #define COMSIG_ASSEMBLY_DETACHED "assembly_detached"
 
+/// Sent from /obj/item/assembly/igniter/activate() to holder.loc: (obj/item/assembly/igniter/igniter)
+#define COMSIG_IGNITER_ACTIVATE "igniter_activate"
+
 /*
  * The following two signals are separate from the above two because buttons don't set the holder of the inserted assembly.
  * This causes subtle behavioral differences that future handlers for these signals may need to account for,

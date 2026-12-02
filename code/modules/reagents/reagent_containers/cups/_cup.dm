@@ -1,12 +1,13 @@
 // MARK: Base Cup
 /obj/item/reagent_containers/cup
-	name = " "
 	abstract_type = /obj/item/reagent_containers/cup
+	name = " "
 	amount_per_transfer_from_this = 10
 	possible_transfer_amounts = list(5, 10, 15, 20, 25, 30, 50)
 	volume = 50
-	container_type = OPENCONTAINER
+	initial_reagent_flags = OPENCONTAINER | DUNKABLE
 	resistance_flags = ACID_PROOF
+	reagent_container_liquid_sound = SFX_DEFAULT_LIQUID_SLOSH
 
 	/// Like Edible's food type, what kind of drink is this?
 	var/drink_type = NONE
@@ -24,6 +25,14 @@
 	var/can_lid = FALSE
 	/// Does this container have a lid on right now?
 	var/has_lid = FALSE
+	/// Assembly attached to our lid
+	var/obj/item/assembly_holder/lid_assembly = null
+	/// Power cell attached to the side of the container
+	var/obj/item/stock_parts/cell/attached_cell = null
+	/// Have we added wiring to the cell?
+	var/cell_wired = FALSE
+	/// Visual y-offset for the assembly on our lid
+	var/assembly_pixel_y = 0
 	/// The last time we have checked for taste.
 	COOLDOWN_DECLARE(last_check_time)
 
@@ -34,17 +43,49 @@
 	register_context()
 	register_item_context()
 
+	var/static/list/loc_connections = list(
+		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
+	)
+	AddElement(/datum/element/connect_loc, loc_connections)
+
+/obj/item/reagent_containers/cup/Destroy(force)
+	QDEL_NULL(lid_assembly)
+	QDEL_NULL(attached_cell)
+	return ..()
+
 /obj/item/reagent_containers/cup/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
 
+	if(cell_wired && held_item?.tool_behaviour == TOOL_WIRECUTTER)
+		context[SCREENTIP_CONTEXT_LMB] = "Перерезать провода"
+		return CONTEXTUAL_SCREENTIP_SET
+
 	if(isnull(held_item) || held_item == src)
 		if(can_lid)
-			context[SCREENTIP_CONTEXT_CTRL_SHIFT_LMB] = "[has_lid ? "Снять" : "Надеть"] крышку"
+			if(attached_cell)
+				context[SCREENTIP_CONTEXT_ALT_LMB] = "Отсоединить батарею"
+			else if(lid_assembly)
+				context[SCREENTIP_CONTEXT_ALT_LMB] = "Отсоединить заготовку"
+			else
+				context[SCREENTIP_CONTEXT_ALT_LMB] = "[has_lid ? "Снять" : "Надеть"] крышку"
 			. = CONTEXTUAL_SCREENTIP_SET
 		if(has_variable_transfer_amount)
-			context[SCREENTIP_CONTEXT_ALT_LMB] = "Перемещать больше"
-			context[SCREENTIP_CONTEXT_ALT_RMB] = "Перемещать меньше"
+			context[SCREENTIP_CONTEXT_LMB] = "Перемещать больше"
+			context[SCREENTIP_CONTEXT_RMB] = "Перемещать меньше"
 			. = CONTEXTUAL_SCREENTIP_SET
+		return
+
+	if(!can_lid)
+		return
+	if(has_lid && isnull(lid_assembly) && istype(held_item, /obj/item/assembly_holder))
+		context[SCREENTIP_CONTEXT_LMB] = "Прикрепить заготовку"
+		return CONTEXTUAL_SCREENTIP_SET
+	if(isnull(attached_cell) && !isnull(lid_assembly) && iscell(held_item))
+		context[SCREENTIP_CONTEXT_LMB] = "Прикрепить батарею"
+		return CONTEXTUAL_SCREENTIP_SET
+	if(attached_cell && !cell_wired && iscoil(held_item))
+		context[SCREENTIP_CONTEXT_LMB] = "Подключить провода"
+		return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/reagent_containers/cup/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
 	. = ..()
@@ -73,9 +114,9 @@
 	. = ..()
 	if(can_lid)
 		if(has_lid)
-			. += span_notice("Закрыто крышкой. Используйте [EXAMINE_HINT("CTRL+SHIFT+ЛКМ")], чтобы снять её.")
+			. += span_notice("Закрыто крышкой[lid_assembly ? " с прикреплённой заготовкой" : ""]. Используйте [EXAMINE_HINT("ALT+ЛКМ")], чтобы [attached_cell ? "отсоединить батарею" : (lid_assembly ? "отсоединить заготовку" : "снять крышку")].")
 		else
-			. += span_notice("Может быть закрыто крышкой. Используйте [EXAMINE_HINT("CTRL+SHIFT+ЛКМ")], чтобы надеть её.")
+			. += span_notice("Может быть закрыто крышкой. Используйте [EXAMINE_HINT("ALT+ЛКМ")], чтобы надеть её.")
 
 // TODO: заменить после порта `edible` компонента с ТГ
 /obj/item/reagent_containers/cup/proc/checkLiked(fraction, mob/eater)
@@ -164,9 +205,6 @@
 
 	return ITEM_INTERACT_SUCCESS
 
-/obj/item/reagent_containers/cup/attack_self(mob/user)
-	interact_with_atom(user, user, null)
-
 /obj/item/reagent_containers/cup/interact_with_atom(atom/target, mob/living/user, list/modifiers)
 	. = ..()
 
@@ -199,10 +237,96 @@
 
 	return NONE
 
+/obj/item/reagent_containers/cup/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/assembly_holder))
+		if(!can_lid)
+			balloon_alert(user, "несовместимо!")
+			return ITEM_INTERACT_BLOCKING
+		if(!has_lid)
+			balloon_alert(user, "сначала наденьте крышку!")
+			return ITEM_INTERACT_BLOCKING
+		if(lid_assembly)
+			balloon_alert(user, "заготовка уже прикреплена!")
+			return ITEM_INTERACT_BLOCKING
+		if(attach_assembly(tool, user))
+			playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+			return ITEM_INTERACT_SUCCESS
+		return ITEM_INTERACT_BLOCKING
+
+	if(lid_assembly && iscell(tool))
+		if(attached_cell)
+			balloon_alert(user, "батарея уже прикреплена!")
+			return ITEM_INTERACT_BLOCKING
+
+		if(isnull(locate(/obj/item/assembly/igniter) in lid_assembly))
+			balloon_alert(user, "отсутствует поджигатель!")
+			return ITEM_INTERACT_BLOCKING
+
+		if(!user.drop_transfer_item_to_loc(tool, src))
+			return ITEM_INTERACT_BLOCKING
+
+		balloon_alert(user, "батарея прикреплена")
+		add_fingerprint(user)
+		add_attack_logs(user, src, "attached [tool.name] to [src]")
+		attached_cell = tool
+		attached_cell.pixel_x = 0
+		attached_cell.pixel_y = 0
+		attached_cell.pixel_z = -4
+		update_appearance()
+		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+		return ITEM_INTERACT_SUCCESS
+
+	if(attached_cell && iscoil(tool))
+		if(cell_wired)
+			balloon_alert(user, "провода уже подключены!")
+			return ITEM_INTERACT_BLOCKING
+
+		var/obj/item/stack/cable_coil/cable = tool
+		if(!cable.use(5))
+			balloon_alert(user, "недостаточно кабеля!")
+			return ITEM_INTERACT_BLOCKING
+
+		balloon_alert(user, "провода подключены")
+		add_fingerprint(user)
+		cell_wired = TRUE
+		update_appearance()
+		add_attack_logs(user, src, "wired [attached_cell] to [lid_assembly] on [src]")
+		return ITEM_INTERACT_SUCCESS
+
+	if(!is_open_container())
+		return NONE
+
+	if(istype(tool, /obj/item/reagent_containers/food/snacks/egg)) //breaking eggs
+		if(reagents.holder_full())
+			balloon_alert(user, "нет места!")
+			return ITEM_INTERACT_BLOCKING
+		to_chat(user, span_notice("Вы разбиваете [tool.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
+		tool.reagents.trans_to(src, tool.reagents.total_volume)
+		qdel(tool)
+		return ITEM_INTERACT_SUCCESS
+
+	return NONE
+
 /obj/item/reagent_containers/cup/update_overlays()
 	. = ..()
 	if(has_lid)
 		. += mutable_appearance(icon, "[icon_state]_lid")
+	if(lid_assembly)
+		var/mutable_appearance/assembly_overlay = new(lid_assembly)
+		assembly_overlay.plane = FLOAT_PLANE
+		assembly_overlay.layer = FLOAT_LAYER
+		assembly_overlay.pixel_x = 0
+		assembly_overlay.pixel_y = 0
+		. += assembly_overlay
+	if(attached_cell)
+		var/mutable_appearance/cell_overlay = new(attached_cell)
+		cell_overlay.plane = FLOAT_PLANE
+		cell_overlay.layer = FLOAT_LAYER
+		cell_overlay.pixel_x = 0
+		cell_overlay.pixel_y = 0
+		. += cell_overlay
+		if(cell_wired)
+			. += mutable_appearance('icons/obj/engines_and_power/power.dmi', "grown_wires")
 
 // For player convinience, assume that the lids are rubber and can be pierced with a syringe
 /obj/item/reagent_containers/cup/is_refillable()
@@ -214,18 +338,136 @@
 /obj/item/reagent_containers/cup/is_dunkable()
 	return ..() && !has_lid
 
-/obj/item/reagent_containers/cup/CtrlShiftClick(mob/user)
+/obj/item/reagent_containers/cup/attack_self(mob/user)
+	if(lid_assembly)
+		lid_assembly.attack_self(user)
+		update_appearance()
+		return TRUE
+	return ..()
+
+/obj/item/reagent_containers/cup/click_alt(mob/user)
 	if(!can_lid)
 		return NONE
+
+	if(cell_wired)
+		balloon_alert(user, "сначала перережьте провода!")
+		return CLICK_ACTION_BLOCKING
+
+	if(attached_cell)
+		var/obj/item/stock_parts/cell/our_cell = attached_cell
+		// Exited() automatically clears it
+		our_cell.forceMove(drop_location())
+		user.put_in_hands(our_cell)
+		balloon_alert(user, "батарея отсоединена")
+		update_appearance()
+		return CLICK_ACTION_SUCCESS
+
+	if(lid_assembly)
+		var/obj/item/our_assembly = lid_assembly
+		our_assembly.forceMove(drop_location())
+		user.put_in_hands(our_assembly)
+		balloon_alert(user, "заготовка отсоединена")
+		update_appearance()
+		return CLICK_ACTION_SUCCESS
 
 	has_lid = !has_lid
 	update_appearance()
 	balloon_alert(user, "крышка [has_lid ? "надета" : "снята"]")
 	if(has_lid)
-		container_type &= ~OPENCONTAINER
+		add_container_flags(SEALED_CONTAINER)
 	else
-		container_type |= OPENCONTAINER
+		reset_container_flags()
 	return CLICK_ACTION_SUCCESS
+
+/obj/item/reagent_containers/cup/wirecutter_act(mob/living/user, obj/item/tool)
+	if(user.a_intent == INTENT_HARM || !cell_wired)
+		return NONE
+
+	new /obj/item/stack/cable_coil(drop_location(), 5)
+	cell_wired = FALSE
+	update_appearance()
+	balloon_alert(user, "провода перерезаны")
+	tool.play_tool_sound(src, 50)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/proc/attach_assembly(obj/item/assembly_holder/assembly, mob/user)
+	if(!assembly.secured)
+		balloon_alert(user, "заготовка не закреплена!")
+		return FALSE
+
+	if(!user.drop_transfer_item_to_loc(assembly, src))
+		return FALSE
+
+	balloon_alert(user, "заготовка прикреплена")
+	add_fingerprint(user)
+	lid_assembly = assembly
+	lid_assembly.master = src
+	lid_assembly.pixel_x = 0
+	lid_assembly.pixel_y = 0
+	lid_assembly.pixel_z = assembly_pixel_y
+	// lid_assembly.on_attach()
+	RegisterSignal(src, COMSIG_IGNITER_ACTIVATE, PROC_REF(on_igniter_activate))
+	add_attack_logs(user, src, "attached [assembly] to [src]")
+	update_appearance()
+	return TRUE
+
+/obj/item/reagent_containers/cup/HasProximity(atom/movable/AM)
+	if(lid_assembly)
+		lid_assembly.HasProximity(AM)
+
+/obj/item/reagent_containers/cup/proc/on_entered(datum/source, atom/movable/arrived, atom/old_loc, list/atom/old_locs)
+	SIGNAL_HANDLER
+	if(lid_assembly)
+		lid_assembly.assembly_crossed(arrived, old_loc)
+
+/obj/item/reagent_containers/cup/on_found(mob/finder) //for mousetraps
+	if(lid_assembly)
+		lid_assembly.on_found(finder)
+
+/obj/item/reagent_containers/cup/hear_talk(mob/living/M, list/message_pieces)
+	. = ..()
+	if(lid_assembly)
+		lid_assembly.hear_talk(M, message_pieces)
+
+/obj/item/reagent_containers/cup/hear_message(mob/living/M, msg)
+	if(lid_assembly)
+		lid_assembly.hear_message(M, msg)
+
+/obj/item/reagent_containers/cup/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone == lid_assembly)
+		lid_assembly.master = null
+		lid_assembly.pixel_z = initial(lid_assembly.pixel_z)
+		lid_assembly = null
+		UnregisterSignal(src, COMSIG_IGNITER_ACTIVATE)
+		update_appearance()
+	else if(gone == attached_cell)
+		attached_cell.pixel_z = initial(attached_cell.pixel_z)
+		attached_cell = null
+		cell_wired = FALSE
+		update_appearance()
+
+/obj/item/reagent_containers/cup/proc/on_igniter_activate(datum/source, obj/item/assembly/igniter/igniter)
+	SIGNAL_HANDLER
+	// We've got an attached cell wired up, so we'll try to spend all of its current first
+	if(attached_cell && cell_wired)
+		// var/power_spent = attached_cell.use(attached_cell.charge)
+		attached_cell.use(attached_cell.charge)
+		// Power cell was rigged
+		if(QDELETED(src))
+			return
+
+/** TODO: разкомментить когда кто-то портирует spark_act с TG
+		// We'll be nerfing plasma and welding fuel as they're very easy to get and make for boring bombs
+		if(power_spent > 0 && (reagents.spark_act(power_spent, SPARK_ACT_ENCLOSED | SPARK_ACT_WEAKEN_COMMON) & SPARK_ACT_DESTRUCTIVE))
+			qdel(src)
+			return
+ */
+
+	// Igniters heat, condensers chill
+	var/igniter_temp = igniter.get_temperature()
+	if(igniter_temp > 0)
+		reagents.temperature_reagents(igniter_temp)
 
 // MARK: Beaker
 /obj/item/reagent_containers/cup/beaker
@@ -236,10 +478,11 @@
 	belt_icon = "beaker"
 	materials = list(MAT_GLASS=500)
 	custom_price = PAYCHECK_MIN / 5
-	can_lid = TRUE
 	fill_icon_thresholds = list(1, 10, 25, 50, 75, 80, 100)
-	var/obj/item/assembly_holder/assembly = null
-	var/can_assembly = TRUE
+	pickup_sound = 'sound/items/handling/beaker_pickup.ogg'
+	drop_sound = 'sound/items/handling/beaker_place.ogg'
+	can_lid = TRUE
+	assembly_pixel_y = 4
 
 /obj/item/reagent_containers/cup/beaker/get_ru_names()
 	return alist(
@@ -253,81 +496,13 @@
 
 /obj/item/reagent_containers/cup/beaker/Initialize(mapload)
 	. = ..()
-	var/static/list/loc_connections = list(
-		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
-	)
-	AddElement(/datum/element/connect_loc, loc_connections)
-
-/obj/item/reagent_containers/cup/beaker/examine(mob/user)
-	. = ..()
-	if(assembly)
-		. += span_notice("К нему прикреплен[GEND_A_O_Y(assembly)] [assembly]. Открутите [GEND_HIS_HER(assembly)] чем-нибудь, чтобы отсоединить.")
+	update_appearance()
 
 /obj/item/reagent_containers/cup/beaker/update_overlays()
 	. = ..()
 
 	if(has_lid && blocks_emissive == EMISSIVE_BLOCK_NONE)
-		. += emissive_blocker(icon, "lid_[initial(icon_state)]", src)
-
-	if(assembly)
-		. += "assembly"
-
-GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "Отсоединить", VERB_CATEGORY_HIDDEN)
-	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
-		return
-	if(assembly)
-		balloon_alert(usr, "заготовка отсоединена")
-		assembly.forceMove_turf()
-		usr.put_in_hands(assembly, ignore_anim = FALSE)
-		assembly = null
-		update_icon(UPDATE_OVERLAYS)
-	else
-		balloon_alert(usr, "нечего отсоединять!")
-
-/obj/item/reagent_containers/cup/beaker/proc/heat_beaker()
-	if(reagents)
-		reagents.temperature_reagents(4000)
-
-/obj/item/reagent_containers/cup/beaker/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/assembly_holder))
-		add_fingerprint(user)
-		if(!can_assembly)
-			balloon_alert(user, "несовместимо!")
-			return ATTACK_CHAIN_PROCEED
-		if(assembly)
-			balloon_alert(user, "заготовка уже прикреплена!")
-			return ATTACK_CHAIN_PROCEED
-		if(!user.drop_transfer_item_to_loc(I, src))
-			return ..()
-		balloon_alert(user, "заготовка прикреплена")
-		assembly = I
-		update_icon(UPDATE_OVERLAYS)
-		return ATTACK_CHAIN_BLOCKED_ALL
-
-	return ..()
-
-/obj/item/reagent_containers/cup/beaker/HasProximity(atom/movable/AM)
-	if(assembly)
-		assembly.HasProximity(AM)
-
-/obj/item/reagent_containers/cup/beaker/proc/on_entered(datum/source, atom/movable/arrived, atom/old_loc, list/atom/old_locs)
-	SIGNAL_HANDLER
-
-	if(assembly)
-		assembly.assembly_crossed(arrived, old_loc)
-
-/obj/item/reagent_containers/cup/beaker/on_found(mob/finder) //for mousetraps
-	if(assembly)
-		assembly.on_found(finder)
-
-/obj/item/reagent_containers/cup/beaker/hear_talk(mob/living/M, list/message_pieces)
-	. = ..()
-	if(assembly)
-		assembly.hear_talk(M, message_pieces)
-
-/obj/item/reagent_containers/cup/beaker/hear_message(mob/living/M, msg)
-	if(assembly)
-		assembly.hear_message(M, msg)
+		. += emissive_blocker(icon, "[icon_state]_lid", src)
 
 /obj/item/reagent_containers/cup/beaker/large
 	name = "large beaker"
@@ -338,6 +513,7 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 	custom_price = PAYCHECK_MIN / 2
 	volume = 100
 	possible_transfer_amounts = list(5, 10, 15, 25, 30, 50, 100)
+	assembly_pixel_y = 8
 
 /obj/item/reagent_containers/cup/beaker/large/get_ru_names()
 	return alist(
@@ -358,7 +534,6 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 	materials = list(MAT_GLASS = 250)
 	volume = 25
 	possible_transfer_amounts = list(5, 10, 15, 25)
-	can_assembly = 0
 
 /obj/item/reagent_containers/cup/beaker/vial/get_ru_names()
 	return alist(
@@ -370,11 +545,17 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 		PREPOSITIONAL = "пробирке",
 	)
 
+/obj/item/reagent_containers/cup/beaker/vial/attach_assembly(obj/item/assembly_holder/assembly, mob/user)
+	balloon_alert(user, "крышка слишком мала!")
+	return FALSE
+
 /obj/item/reagent_containers/cup/beaker/plastic_baggie
 	icon_state = "baggie"
-	can_assembly = 0
 	can_lid = FALSE
 	volume = 25
+	pickup_sound = null
+	drop_sound = null
+	reagent_container_liquid_sound = null
 
 /obj/item/reagent_containers/cup/beaker/plastic_baggie/drugs
 	name = "baggie"
@@ -415,6 +596,7 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 	icon_state = "beakernoreact"
 	materials = list(MAT_METAL=3000)
 	origin_tech = "materials=2;engineering=3;plasmatech=3"
+	initial_reagent_flags = OPENCONTAINER | NO_REACT
 	can_lid = FALSE
 
 /obj/item/reagent_containers/cup/beaker/noreact/get_ru_names()
@@ -466,58 +648,15 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 /obj/item/reagent_containers/cup/beaker/laughter
 	list_reagents = list(/datum/reagent/consumable/laughter = 50)
 
-// MARK: Water bottle
-/obj/item/reagent_containers/cup/beaker/waterbottle
-	name = "bottle of water"
-	desc = "Бутылка воды, наполненная на старом земном заводе по разливу воды."
-	gender = FEMALE
-	icon = 'icons/obj/drinks.dmi'
-	icon_state = "smallbottle"
-	item_state = "bottle"
-	list_reagents = list(/datum/reagent/water = 49.5, /datum/reagent/fluorine = 0.5) //see desc, don't think about it too hard
-	materials = list(MAT_GLASS = 0)
-
-/obj/item/reagent_containers/cup/beaker/waterbottle/get_ru_names()
-	return alist(
-		NOMINATIVE = "бутылка воды",
-		GENITIVE = "бутылки воды",
-		DATIVE = "бутылке воды",
-		ACCUSATIVE = "бутылку воды",
-		INSTRUMENTAL = "бутылкой воды",
-		PREPOSITIONAL = "бутылке воды",
-	)
-
-/obj/item/reagent_containers/cup/beaker/waterbottle/empty
-	list_reagents = list()
-
-/obj/item/reagent_containers/cup/beaker/waterbottle/large
-	desc = "Свежая бутылка воды коммерческого размера."
-	icon_state = "largebottle"
-	materials = list(MAT_GLASS = 0)
-	list_reagents = list(/datum/reagent/water = 100)
-	volume = 100
-	amount_per_transfer_from_this = 20
-
-/obj/item/reagent_containers/cup/beaker/waterbottle/large/get_ru_names()
-	return alist(
-		NOMINATIVE = "большая бутылка воды",
-		GENITIVE = "большой бутылки воды",
-		DATIVE = "большой бутылке воды",
-		ACCUSATIVE = "большую бутылку воды",
-		INSTRUMENTAL = "большой бутылкой воды",
-		PREPOSITIONAL = "большой бутылке воды",
-	)
-
-/obj/item/reagent_containers/cup/beaker/waterbottle/large/empty
-	list_reagents = list()
-
 // MARK: Bucket
 /obj/item/reagent_containers/cup/bucket
 	name = "bucket"
-	desc = "Металлическое ведро. Можете налить туда что-то или надеть себе на голову, никто не запрещает."
+	desc = "Ёмкость для удобной транспортировки жидкостей. Крышка не предусмотрена."
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "bucket"
 	item_state = "bucket"
+	fill_icon_state = "bucket"
+	fill_icon_thresholds = list(50, 90)
 	materials = list(MAT_METAL = 200)
 	w_class = WEIGHT_CLASS_NORMAL
 	amount_per_transfer_from_this = 20
@@ -545,67 +684,80 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 		color = "#0085E5"
 	update_icon(UPDATE_OVERLAYS) //in case bucket's color has been changed in editor or by some deriving buckets
 
-/obj/item/reagent_containers/cup/bucket/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/toy/crayon/spraycan))
+/obj/item/reagent_containers/cup/bucket/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/toy/crayon/spraycan))
 		add_fingerprint(user)
-		var/obj/item/toy/crayon/spraycan/can = I
+		var/obj/item/toy/crayon/spraycan/can = tool
 		if(!paintable)
 			balloon_alert(user, "нельзя покрасить!")
-			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
+			return ITEM_INTERACT_BLOCKING
 		if(can.capped)
 			balloon_alert(user, "закрыто крышкой!")
-			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
+			return ITEM_INTERACT_BLOCKING
 		balloon_alert(user, "перекрашено!")
 		playsound(user.loc, 'sound/effects/spray.ogg', 20, TRUE)
 		color = can.colour
 		update_icon(UPDATE_OVERLAYS)
-		return ATTACK_CHAIN_PROCEED_SUCCESS|ATTACK_CHAIN_NO_AFTERATTACK
+		return ITEM_INTERACT_SUCCESS
 
-	if(istype(I, /obj/item/mop))
+	if(istype(tool, /obj/item/mop))
 		if(reagents.total_volume < 1)
-			user.balloon_alert(user, "empty!")
-			return ATTACK_CHAIN_PROCEED
-		reagents.trans_to(I, 5)
-		user.balloon_alert(user, "doused [I]")
+			balloon_alert(user, "пусто!")
+			return ITEM_INTERACT_BLOCKING
+		reagents.trans_to(tool, 5)
+		balloon_alert(user, "швабра смочена")
 		playsound(src, 'sound/effects/slosh.ogg', 25, TRUE)
-		return ATTACK_CHAIN_PROCEED_SUCCESS
+		return ITEM_INTERACT_SUCCESS
 
-	if(isprox(I))
-		if(!user.drop_transfer_item_to_loc(I, src))
+	if(isprox(tool))
+		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ..()
 		add_fingerprint(user)
-		balloon_alert(user, "прикреплено")
-		to_chat(user, span_notice("Вы прикрепили [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
+		to_chat(user, span_notice("Вы прикрепили [tool.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
 		var/obj/item/bot_assembly/bucket_sensor/bucket_sensor = new(drop_location())
 		transfer_fingerprints_to(bucket_sensor)
-		I.transfer_fingerprints_to(bucket_sensor)
+		tool.transfer_fingerprints_to(bucket_sensor)
 		bucket_sensor.add_fingerprint(user)
 		if(loc == user)
 			user.temporarily_remove_item_from_inventory(src, force = TRUE)
 			user.put_in_hands(bucket_sensor)
-		qdel(I)
+		qdel(tool)
 		qdel(src)
-		return ATTACK_CHAIN_BLOCKED_ALL
+		return ITEM_INTERACT_SUCCESS
 
 	return ..()
 
 /obj/item/reagent_containers/cup/bucket/update_overlays()
-	. = ..()
+	. = list()
 	if(color)
-		var/mutable_appearance/bucket_mask = mutable_appearance(icon='icons/obj/janitor.dmi', icon_state = "bucket_mask")
-		var/list/bucket_overlays = .
-		bucket_overlays.Insert(1, bucket_mask)
+		var/mutable_appearance/bucket_mask = mutable_appearance(icon = 'icons/obj/janitor.dmi', icon_state = "bucket_mask")
+		. += bucket_mask
 
-		var/mutable_appearance/bucket_hand = mutable_appearance(icon='icons/obj/janitor.dmi', icon_state = "bucket_hand", appearance_flags = RESET_COLOR)
+		var/mutable_appearance/bucket_hand = mutable_appearance(icon = 'icons/obj/janitor.dmi', icon_state = "bucket_hand", appearance_flags = RESET_COLOR)
 		. += bucket_hand
+	. += ..() // we add reagent overlays in the end so they won't be hidden by mask and hand
 
 /obj/item/reagent_containers/cup/bucket/equipped(mob/user, slot, initial)
 	. = ..()
+	if(slot & ITEM_SLOT_HEAD)
+		if(reagents.total_volume)
+			to_chat(user, span_userdanger("Вы надеваете [declent_ru(ACCUSATIVE)] себе на голову и его содержимое выливается прямо на вас!"))
+			reagents.reaction(user, REAGENT_TOUCH)
+			reagents.clear_reagents()
+		update_container_flags(NONE)
 
-	if(slot == ITEM_SLOT_HEAD && reagents.total_volume)
-		to_chat(user, span_userdanger("Вы надеваете [declent_ru(ACCUSATIVE)] себе на голову и его содержимое выливается прямо на вас!"))
-		reagents.reaction(user, REAGENT_TOUCH)
-		reagents.clear_reagents()
+/obj/item/reagent_containers/cup/bucket/dropped(mob/user, slot, silent = FALSE)
+	. = ..()
+	reset_container_flags()
+
+/obj/item/reagent_containers/cup/bucket/equip_to_best_slot(mob/user, force = FALSE, drop_on_fail = FALSE, qdel_on_fail = FALSE, silent = FALSE)
+	if(reagents.total_volume) // If there is water in a bucket, don't quick equip it to the head
+		var/old_slot_flags = slot_flags
+		slot_flags = NONE
+		. = ..()
+		slot_flags = old_slot_flags
+		return
+	return ..()
 
 /obj/item/reagent_containers/cup/bucket/wooden
 	name = "wooden bucket"
@@ -626,11 +778,6 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 		INSTRUMENTAL = "деревянным ведром",
 		PREPOSITIONAL = "деревянном ведре",
 	)
-
-/obj/item/reagent_containers/cup/bucket/wooden/update_overlays()
-	. = list()
-	if(has_lid)
-		. += mutable_appearance(icon, "[icon_state]_lid")
 
 /obj/item/reagent_containers/cup/bucket/wooden/shit
 	name = "shit bucket"
