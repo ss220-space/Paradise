@@ -38,3 +38,14 @@
 	var/still_processing = (gene in SSobj.processing)
 	STOP_PROCESSING(SSobj, gene)
 	TEST_ASSERT(!still_processing, "a dead corpse flower keeps producing gas")
+
+/// The kudzu gas-eater callback does nothing for a vine deleted before MILLA runs it.
+/// Guards the deleted-vine check in `/datum/milla_safe/vine_gas_eater/on_run()`.
+/datum/unit_test/vine_gas_eater_deleted_vine
+
+/datum/unit_test/vine_gas_eater_deleted_vine/Run()
+	var/obj/structure/spacevine/vine = allocate(/obj/structure/spacevine)
+	qdel(vine)
+	var/datum/milla_safe/vine_gas_eater/eater = new()
+	// Called directly: a deleted vine returns before any air is read, so no MILLA-safe context is needed.
+	eater.on_run(vine, /datum/gas/oxygen)
