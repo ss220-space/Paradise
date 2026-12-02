@@ -140,7 +140,7 @@
 
 /obj/item/organ/internal/heart/gland/slime/activate()
 	to_chat(owner, span_warning("Вас тошнит!"))
-	owner.vomit(20)
+	owner.vomit(lost_nutrition = 20)
 
 	var/mob/living/simple_animal/slime/Slime = new(get_turf(owner), "grey")
 	Slime.add_friend(owner, 0)
@@ -329,7 +329,7 @@
 	origin_tech = "materials=4;biotech=4;plasmatech=6;abductor=3"
 	uses = -1
 	mind_control_duration = 800
-	var/gas_flag = LINDA_SPAWN_TOXINS
+	var/gas = GAS_PLASMA
 	var/gas_amount = 5
 
 /obj/item/organ/internal/heart/gland/toxic_gas/activate()
@@ -343,9 +343,9 @@
 	owner.visible_message(span_danger("[capitalize(owner.name)] отрыгива[PLUR_ET_YUT(owner)] облако неизвестного газа!"))
 	var/turf/simulated/turf = get_turf(owner)
 	if(istype(turf))
-		turf.atmos_spawn_air(gas_flag, gas_amount, T20C)
+		turf.atmos_spawn_air(ATMOS_GAS_SPAWN(gas, gas_amount, T20C))
 	owner.vomit()
 
 /obj/item/organ/internal/heart/gland/toxic_gas/bz
-	gas_flag = LINDA_SPAWN_BZ
+	gas = GAS_BZ
 	gas_amount = 50

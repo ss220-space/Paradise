@@ -110,7 +110,7 @@
 	faction = list("syndicate")
 	unique_pet = TRUE
 	gold_core_spawnable = NO_SPAWN
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	tts_seed = "Barney"
 	melee_damage_lower = 10
 	melee_damage_upper = 20
@@ -147,7 +147,7 @@
 	faction = list("nanotrasen")
 	unique_pet = TRUE
 	gold_core_spawnable = NO_SPAWN
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	melee_damage_lower = 10
 	melee_damage_upper = 20
 

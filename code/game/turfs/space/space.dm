@@ -74,13 +74,19 @@ GLOBAL_LIST_EMPTY(starlight)
 	force_no_gravity = TRUE
 
 	transparent_floor = TURF_FULLTRANSPARENT
+	initial_gas_mix = null
 
 	var/destination_z
 	var/destination_x
 	var/destination_y
+	var/static/datum/gas_mixture/immutable/space/space_gas = new
 
 	//when this be added to vis_contents of something it be associated with something on clicking,
 	//important for visualisation of turf in openspace and interraction with openspace that show you turf.
+
+/turf/space/Initialize(mapload)
+	. = ..()
+	bound_air = space_gas
 
 /turf/space/basic
 	icon_state = MAP_SWITCH("space", "space_basic_map")
@@ -312,3 +318,11 @@ GLOBAL_LIST_EMPTY(starlight)
 
 /turf/space/zAirOut()
 	return TRUE
+
+/turf/space/get_air()
+	RETURN_TYPE(/datum/gas_mixture)
+	return space_gas
+
+/turf/space/private_unsafe_get_air()
+	RETURN_TYPE(/datum/gas_mixture)
+	return space_gas
