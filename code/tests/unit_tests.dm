@@ -22,6 +22,7 @@
 #include "test_detect_room.dm"
 #include "test_disposal_suck_air.dm"
 #include "test_dropdel_item_drop.dm"
+#include "test_eflowers_summons.dm"
 #include "test_elements.dm"
 #include "test_emotes.dm"
 #include "test_flick_overlay_client_refs.dm"
