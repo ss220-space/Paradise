@@ -424,6 +424,35 @@ impl Tile {
         }
         self.fuel_burnt = other.fuel_burnt;
     }
+
+    /// Whether this tile matches `other` bit for bit on every field `copy_from` copies,
+    /// including the moles and heat capacity its gases report: some writers zero the gas values
+    /// without marking the cached totals dirty, and `copy_from` carries such a stale cache over.
+    pub(crate) fn same_copied_fields(&self, other: &Tile) -> bool {
+        let same = |a: f32, b: f32| a.to_bits() == b.to_bits();
+        let (sa, sb) = (&self.superconductivity, &other.superconductivity);
+        self.gases
+            .values
+            .iter()
+            .zip(other.gases.values.iter())
+            .all(|(&a, &b)| same(a, b))
+            && same(self.thermal_energy, other.thermal_energy)
+            && same(self.wind[0], other.wind[0])
+            && same(self.wind[1], other.wind[1])
+            && self.airtight_directions == other.airtight_directions
+            && self.mode == other.mode
+            && self.wall == other.wall
+            && same(sa.north, sb.north)
+            && same(sa.east, sb.east)
+            && same(sa.south, sb.south)
+            && same(sa.west, sb.west)
+            && same(self.innate_heat_capacity, other.innate_heat_capacity)
+            && same(self.hotspot_temperature, other.hotspot_temperature)
+            && same(self.hotspot_volume, other.hotspot_volume)
+            && same(self.fuel_burnt, other.fuel_burnt)
+            && same(self.gases.moles(), other.gases.moles())
+            && same(self.gases.heat_capacity(), other.gases.heat_capacity())
+    }
 }
 
 /// Converts a tile into BYOND values.
@@ -536,6 +565,46 @@ impl TryFrom<&InterestingTile> for Vec<ByondValue> {
     }
 }
 
+/// The side of a square chunk of tiles that the partial copy works in.
+pub(crate) const COPY_CHUNK_SIZE: usize = 16;
+/// Chunks along each side of a level; the last row and column of chunks are one tile short.
+pub(crate) const COPY_CHUNKS_PER_SIDE: usize = MAP_SIZE.div_ceil(COPY_CHUNK_SIZE);
+const COPY_CHUNK_WORDS: usize = (COPY_CHUNKS_PER_SIDE * COPY_CHUNKS_PER_SIDE).div_ceil(64);
+
+/// A fixed-size set of a level's copy chunks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ChunkSet([u64; COPY_CHUNK_WORDS]);
+
+impl ChunkSet {
+    /// The chunk that holds the tile at `index`.
+    pub(crate) fn chunk_of(index: usize) -> usize {
+        let x = index / MAP_SIZE;
+        let y = index % MAP_SIZE;
+        (x / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + y / COPY_CHUNK_SIZE
+    }
+    pub(crate) fn contains(&self, chunk: usize) -> bool {
+        self.0[chunk / 64] & (1 << (chunk % 64)) != 0
+    }
+    pub(crate) fn insert(&mut self, chunk: usize) {
+        self.0[chunk / 64] |= 1 << (chunk % 64);
+    }
+    pub(crate) fn union(&self, other: &ChunkSet) -> ChunkSet {
+        let mut words = self.0;
+        for (word, other_word) in words.iter_mut().zip(other.0.iter()) {
+            *word |= other_word;
+        }
+        ChunkSet(words)
+    }
+    #[cfg(test)]
+    pub(crate) fn len(&self) -> usize {
+        self.0.iter().map(|word| word.count_ones() as usize).sum()
+    }
+    /// The chunks in the set, in increasing order.
+    pub(crate) fn iter(&self) -> impl Iterator<Item = usize> + '_ {
+        (0..COPY_CHUNKS_PER_SIDE * COPY_CHUNKS_PER_SIDE).filter(|&chunk| self.contains(chunk))
+    }
+}
+
 /// A single Z level in the atmos model.
 pub(crate) struct ZLevel {
     tiles: Box<[Tile; MAP_SIZE * MAP_SIZE]>,
@@ -547,6 +616,21 @@ pub(crate) struct ZLevel {
     /// The level is all space and not frozen, and a tick leaves it as it is. Only a tick sets it;
     /// any write clears it.
     settled: bool,
+    /// Chunks where the tick that computed this level left a tile different from the level it
+    /// read. Set in `simulate::post_process`.
+    changed_chunks: ChunkSet,
+    /// Chunks written since the tick that computed this level, by BYOND or any other writer that
+    /// marks them.
+    written_chunks: ChunkSet,
+    /// `changed_chunks` and `written_chunks` hold every tile where this level may differ from the
+    /// other buffer's copy of it. False for a new level until a tick computes it, and after any
+    /// write that does not mark its chunk.
+    chunks_known: bool,
+    /// One more than the `generation` of the level the last tick computed this one from. A level
+    /// newer than the `prev` it is about to be computed from was computed from that `prev`
+    /// already, with no flip since (another level's tick failed), so its chunks do not say where
+    /// it differs from `prev`.
+    generation: u64,
 }
 
 /// Write access to one tile for writes from BYOND. Changing the tile's airtight directions or
@@ -592,6 +676,10 @@ impl ZLevel {
             frozen: false,
             walls_valid: false,
             settled: false,
+            changed_chunks: ChunkSet::default(),
+            written_chunks: ChunkSet::default(),
+            chunks_known: false,
+            generation: 0,
         }
     }
 
@@ -612,10 +700,12 @@ impl ZLevel {
         Some(&self.tiles[ZLevel::maybe_get_index(x, y)?])
     }
 
-    /// Mutable access to a tile for anything that may change any of its fields.
+    /// Mutable access to a tile for anything that may change any of its fields. Outside a tick,
+    /// the next tick on this level copies it whole.
     pub(crate) fn get_tile_mut(&mut self, index: usize) -> &mut Tile {
         self.walls_valid = false;
         self.settled = false;
+        self.chunks_known = false;
         &mut self.tiles[index]
     }
 
@@ -623,6 +713,7 @@ impl ZLevel {
     /// changes the tile's airtight directions or mode.
     pub(crate) fn write_tile(&mut self, index: usize) -> TileWrite<'_> {
         self.settled = false;
+        self.written_chunks.insert(ChunkSet::chunk_of(index));
         let tile = &mut self.tiles[index];
         TileWrite {
             airtight_directions: tile.airtight_directions,
@@ -661,6 +752,7 @@ impl ZLevel {
         // Ref: https://doc.rust-lang.org/nomicon/borrow-splitting.html
         self.walls_valid = false;
         self.settled = false;
+        self.chunks_known = false;
         let ptr = self.tiles.as_mut_ptr();
         unsafe {
             assert!(index1 != index2);
@@ -676,10 +768,76 @@ impl ZLevel {
         for i in 0..self.tiles.len() {
             self.tiles[i].copy_from(&other.tiles[i]);
         }
+        self.copy_level_fields_from(other);
+    }
+
+    /// The chunks a tick must copy from `prev` into this level so that every tile matches, or
+    /// None when they are not known and the whole level must be copied. This level is the other
+    /// buffer's copy of `prev`, so it differs from `prev` only where `prev`'s last tick changed
+    /// it, where `prev` was written since, and where this level was written since its own tick.
+    pub(crate) fn chunks_to_copy_from(&self, prev: &ZLevel) -> Option<ChunkSet> {
+        if !self.chunks_known || !prev.chunks_known || self.generation > prev.generation {
+            return None;
+        }
+        Some(
+            prev.changed_chunks
+                .union(&prev.written_chunks)
+                .union(&self.written_chunks),
+        )
+    }
+
+    /// Copies the tiles of the given chunks from `other`, and everything else `copy_from` copies
+    /// for the whole level.
+    pub(crate) fn copy_chunks_from(&mut self, other: &ZLevel, chunks: &ChunkSet) {
+        for chunk in chunks.iter() {
+            let x0 = (chunk / COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
+            let y0 = (chunk % COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
+            let y1 = (y0 + COPY_CHUNK_SIZE).min(MAP_SIZE);
+            for x in x0..(x0 + COPY_CHUNK_SIZE).min(MAP_SIZE) {
+                let row = x * MAP_SIZE;
+                for i in row + y0..row + y1 {
+                    self.tiles[i].copy_from(&other.tiles[i]);
+                }
+            }
+        }
+        self.copy_level_fields_from(other);
+    }
+
+    fn copy_level_fields_from(&mut self, other: &ZLevel) {
         self.active_pressure_chunks = other.active_pressure_chunks.clone();
         self.frozen = other.frozen;
         self.walls_valid = other.walls_valid;
         self.settled = other.settled;
+    }
+
+    /// Starts a tick's record of the chunks it changes in this level. Until the tick finishes,
+    /// the record is incomplete: a tick that fails part way leaves the chunks unknown.
+    pub(crate) fn start_change_record(&mut self) {
+        self.changed_chunks = ChunkSet::default();
+        self.chunks_known = false;
+    }
+
+    /// Marks the chunk of the tile at `index` as changed by this tick when the tile no longer
+    /// matches `prev_tile`, the tile the tick read. Call after the tick's last write to the tile.
+    pub(crate) fn record_change(&mut self, index: usize, prev_tile: &Tile) {
+        let chunk = ChunkSet::chunk_of(index);
+        if !self.changed_chunks.contains(chunk) && !self.tiles[index].same_copied_fields(prev_tile)
+        {
+            self.changed_chunks.insert(chunk);
+        }
+    }
+
+    /// Ends a tick that computed this level: what the tick changed is recorded, so the chunks
+    /// are known again, and no write has happened since.
+    pub(crate) fn finish_change_record(&mut self, prev: &ZLevel) {
+        self.written_chunks = ChunkSet::default();
+        self.chunks_known = true;
+        self.mark_computed_from(prev);
+    }
+
+    /// Records that this level now holds a tick of `prev`.
+    pub(crate) fn mark_computed_from(&mut self, prev: &ZLevel) {
+        self.generation = prev.generation + 1;
     }
 }
 

@@ -85,11 +85,21 @@ pub(crate) fn tick_z_level(
     // either since (a write clears the flag). `next` was already a level that a tick leaves as it
     // is, so `prev` came out the same, and this tick would copy it back unchanged.
     if prev.is_settled() && next.is_settled() {
+        next.mark_computed_from(&prev);
         return Ok(());
     }
 
-    // Initialize the new frame as a copy of the old one.
-    next.copy_from(&prev);
+    // Initialize the new frame as a copy of the old one: only the chunks that may differ when
+    // they are known, the whole level otherwise.
+    match next.chunks_to_copy_from(&prev) {
+        Some(chunks) => {
+            next.copy_chunks_from(&prev, &chunks);
+            #[cfg(test)]
+            assert_copy_matches(&prev, &next);
+        }
+        None => next.copy_from(&prev),
+    }
+    next.start_change_record();
 
     if !prev.is_frozen() {
         if !next.walls_valid() {
@@ -108,8 +118,66 @@ pub(crate) fn tick_z_level(
         next.active_pressure_chunks.clear();
         next.mark_ticked(all_space);
     }
+    next.finish_change_record(&prev);
 
     Ok(())
+}
+
+/// After a partial copy, every tile of `next` matches `prev` bit for bit on what
+/// `Tile::copy_from` copies, and its gases report the same moles and heat capacity. Written
+/// field by field, apart from `Tile::same_copied_fields`, so that a field missing there shows.
+#[cfg(test)]
+fn assert_copy_matches(prev: &ZLevel, next: &ZLevel) {
+    use crate::milla::constants::MAP_SIZE;
+    let same = |a: f32, b: f32| a.to_bits() == b.to_bits();
+    for index in 0..MAP_SIZE * MAP_SIZE {
+        let (p, n) = (prev.get_tile(index), next.get_tile(index));
+        let (sp, sn) = (p.superconductivity, n.superconductivity);
+        let differs = [
+            (
+                "airtight_directions",
+                p.airtight_directions != n.airtight_directions,
+            ),
+            ("mode", p.mode != n.mode),
+            ("wall", p.wall != n.wall),
+            (
+                "gases",
+                (0..p.gases.values.len()).any(|i| !same(p.gases.values[i], n.gases.values[i])),
+            ),
+            ("moles", !same(p.gases.moles(), n.gases.moles())),
+            (
+                "heat capacity",
+                !same(p.gases.heat_capacity(), n.gases.heat_capacity()),
+            ),
+            ("thermal_energy", !same(p.thermal_energy, n.thermal_energy)),
+            ("wind x", !same(p.wind[0], n.wind[0])),
+            ("wind y", !same(p.wind[1], n.wind[1])),
+            (
+                "superconductivity",
+                !same(sp.north, sn.north)
+                    || !same(sp.east, sn.east)
+                    || !same(sp.south, sn.south)
+                    || !same(sp.west, sn.west),
+            ),
+            (
+                "innate_heat_capacity",
+                !same(p.innate_heat_capacity, n.innate_heat_capacity),
+            ),
+            (
+                "hotspot",
+                !same(p.hotspot_temperature, n.hotspot_temperature)
+                    || !same(p.hotspot_volume, n.hotspot_volume),
+            ),
+            ("fuel_burnt", !same(p.fuel_burnt, n.fuel_burnt)),
+        ];
+        if let Some((field, _)) = differs.iter().find(|(_, d)| *d) {
+            panic!(
+                "partial copy left ({}, {}) different from prev in {field}",
+                index / MAP_SIZE,
+                index % MAP_SIZE
+            );
+        }
+    }
 }
 
 // Yay, tests!
@@ -122,6 +190,7 @@ mod tests {
         summarize_watched_tile,
     };
     use crate::milla::constants::*;
+    use crate::milla::vertical::internal_set_tile_vertical;
 
     fn set_with_defaults<F>(legend: F) -> impl Fn(char) -> Tile
     where
@@ -938,5 +1007,471 @@ mod tests {
             walls_reused >= 45,
             "station walls reused {walls_reused} times"
         );
+    }
+
+    /// What the next tick on level `z` copies: the chunks, or None for the whole level.
+    fn copy_plan(buffers: &Buffers, z: usize) -> Option<ChunkSet> {
+        let prev = buffers.get_active().read().unwrap();
+        let next = buffers.get_inactive().read().unwrap();
+        let prev_level = prev.0[z].read().unwrap();
+        let next_level = next.0[z].read().unwrap();
+        let plan = next_level.chunks_to_copy_from(&prev_level);
+        plan
+    }
+
+    /// Whether the next tick skips level `z` as settled.
+    fn skips(buffers: &Buffers, z: usize) -> bool {
+        let prev = buffers.get_active().read().unwrap();
+        let next = buffers.get_inactive().read().unwrap();
+        let skip = prev.0[z].read().unwrap().is_settled() && next.0[z].read().unwrap().is_settled();
+        skip
+    }
+
+    fn tile_at(buffers: &Buffers, active: bool, (x, y, z): (i32, i32, i32)) -> Tile {
+        let model = if active {
+            buffers.get_active()
+        } else {
+            buffers.get_inactive()
+        };
+        let model = model.read().unwrap();
+        let level = model.0[z as usize].read().unwrap();
+        let tile = level
+            .get_tile(ZLevel::maybe_get_index(x, y).unwrap())
+            .clone();
+        tile
+    }
+
+    /// Ticks the chunk-copy model and the full-copy model once and checks they match.
+    fn tick_both(cut: &Buffers, uncut: &Buffers, settings: &AirSettings, when: &str) {
+        let cut_report = tick_levels(cut, true, settings);
+        let uncut_report = tick_levels(uncut, false, settings);
+        assert_same(cut, uncut, &cut_report, &uncut_report, when);
+    }
+
+    /// Station on z0 (from `new_model`), all space on z1, a frozen station on z2 and a station
+    /// on z3 that is breached later.
+    fn four_level_model() -> Buffers {
+        let buffers = new_model();
+        buffers.init_to(3);
+        build_station(&buffers, 2);
+        internal_set_zlevel_frozen(&buffers, 2, true).unwrap();
+        build_station(&buffers, 3);
+        buffers
+    }
+
+    fn four_level_writes(buffers: &Buffers, t: usize) {
+        let n2 = [(GAS_N2, 82.12 + t as f32)];
+        set_tile(buffers, (25, 25, 0), None, None, None, &n2, None);
+        if t % 7 == 3 {
+            // Writes to the frozen station.
+            let plasma = [(GAS_PLASMA, t as f32)];
+            set_tile(buffers, (24, 24, 2), None, None, None, &plasma, Some(500.0));
+        }
+        match t {
+            // Breach the east wall at x = 30 and the north wall at y = 30; the air vents out
+            // across the chunk edge at 32.
+            10 => set_tile(
+                buffers,
+                (30, 25, 3),
+                Some(OPEN),
+                Some(SPACE),
+                None,
+                &[],
+                None,
+            ),
+            12 => set_tile(
+                buffers,
+                (25, 30, 3),
+                Some(OPEN),
+                Some(SPACE),
+                None,
+                &[],
+                None,
+            ),
+            14 => internal_create_hotspot(buffers, 27, 27, 3, 2000.0, 1.0).unwrap(),
+            40 => internal_set_zlevel_frozen(buffers, 2, false).unwrap(),
+            50 => set_tile(
+                buffers,
+                (30, 25, 3),
+                Some(SOLID),
+                Some(SEALED),
+                None,
+                &[],
+                None,
+            ),
+            _ => {}
+        }
+    }
+
+    /// E1: the chunk copy gives what the full copy gives, bit for bit, on every tile of both
+    /// buffers and every interesting tile, over 64 ticks with BYOND writes before each: a station
+    /// with a fire, an idle all-space level, a station frozen and written to until tick 40, and a
+    /// station breached to space with a hotspot. Under both air models.
+    #[test]
+    fn chunk_copy_matches_full_copy() {
+        chunk_copy_matches_full_copy_with(&AirSettings::legacy());
+        chunk_copy_matches_full_copy_with(&AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
+    }
+
+    fn chunk_copy_matches_full_copy_with(settings: &AirSettings) {
+        simulate::flow_order::FIXED.set(true);
+        let cut = four_level_model();
+        let uncut = four_level_model();
+        let mut partial = [0usize; 4];
+        let mut largest = [0usize; 4];
+        for t in 0..64 {
+            four_level_writes(&cut, t);
+            four_level_writes(&uncut, t);
+            for (z, count) in partial.iter_mut().enumerate() {
+                if let Some(chunks) = copy_plan(&cut, z) {
+                    if !skips(&cut, z) {
+                        *count += 1;
+                        largest[z] = largest[z].max(chunks.len());
+                    }
+                }
+            }
+            tick_both(
+                &cut,
+                &uncut,
+                settings,
+                &format!("{:?} tick {t}", settings.model),
+            );
+        }
+        // Every level but the skipped all-space one copied chunks on all ticks after its first
+        // two, and the copies were partial.
+        for z in [0, 2, 3] {
+            assert_eq!(partial[z], 62, "z{z} partial copies");
+            assert!(largest[z] < 64, "z{z} copied up to {} chunks", largest[z]);
+        }
+    }
+
+    /// E3: each writer between ticks reaches the next tick. BYOND's writers keep the copy
+    /// partial; the raw mutable accessors make the next tick copy the whole level.
+    #[test]
+    fn writes_between_ticks_reach_the_chunk_copy() {
+        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let o2 = [(GAS_O2, 10.0)];
+        type Writer = Box<dyn Fn(&Buffers)>;
+        let writers: Vec<(&str, Option<(i32, i32, i32)>, bool, Writer)> = vec![
+            (
+                "set_tile gas on space",
+                Some((200, 200, 0)),
+                true,
+                Box::new(move |b| set_tile(b, (200, 200, 0), None, None, None, &o2, None)),
+            ),
+            (
+                "set_tile sealed air",
+                Some((200, 201, 0)),
+                true,
+                Box::new(move |b| {
+                    let at = (200, 201, 0);
+                    set_tile(b, at, Some(OPEN), Some(SEALED), None, &o2, Some(T20C))
+                }),
+            ),
+            (
+                "set_tile airtight",
+                Some((25, 26, 0)),
+                true,
+                Box::new(|b| set_tile(b, (25, 26, 0), Some(SOLID), None, None, &[], None)),
+            ),
+            (
+                "set_zlevel_frozen",
+                None,
+                true,
+                Box::new(|b| internal_set_zlevel_frozen(b, 0, true).unwrap()),
+            ),
+            (
+                "create_hotspot",
+                Some((200, 202, 0)),
+                true,
+                Box::new(|b| internal_create_hotspot(b, 200, 202, 0, 1000.0, 0.5).unwrap()),
+            ),
+            (
+                "reduce_superconductivity",
+                Some((200, 203, 0)),
+                true,
+                Box::new(|b| {
+                    let r = Some(0.1);
+                    internal_reduce_superconductivity(b, 200, 203, 0, r, r, r, r).unwrap()
+                }),
+            ),
+            (
+                "reset_superconductivity",
+                Some((210, 210, 0)),
+                true,
+                Box::new(|b| internal_reset_superconductivity(b, 210, 210, 0).unwrap()),
+            ),
+            (
+                "set_tile_vertical",
+                Some((200, 204, 0)),
+                true,
+                Box::new(|b| {
+                    internal_set_tile_vertical(b, 200, 204, 0, Some(1.0), Some(1.0)).unwrap()
+                }),
+            ),
+            (
+                "get_tile_mut",
+                Some((200, 205, 0)),
+                false,
+                Box::new(|b| {
+                    let active = b.get_active().read().unwrap();
+                    let mut level = active.0[0].write().unwrap();
+                    let index = ZLevel::maybe_get_index(200, 205).unwrap();
+                    level.get_tile_mut(index).gases.set_o2(10.0);
+                }),
+            ),
+            (
+                "get_pair_mut",
+                Some((200, 206, 0)),
+                false,
+                Box::new(|b| {
+                    let active = b.get_active().read().unwrap();
+                    let mut level = active.0[0].write().unwrap();
+                    let i = ZLevel::maybe_get_index(200, 206).unwrap();
+                    let j = ZLevel::maybe_get_index(201, 206).unwrap();
+                    let (a, c) = level.get_pair_mut(i, j);
+                    a.thermal_energy = 5.0;
+                    c.thermal_energy = 5.0;
+                }),
+            ),
+            (
+                "write_tile on the inactive buffer",
+                None,
+                true,
+                Box::new(|b| {
+                    let inactive = b.get_inactive().read().unwrap();
+                    let mut level = inactive.0[0].write().unwrap();
+                    let index = ZLevel::maybe_get_index(200, 207).unwrap();
+                    level.write_tile(index).gases.set_o2(10.0);
+                }),
+            ),
+        ];
+        simulate::flow_order::FIXED.set(true);
+        for (name, at, stays_partial, write) in &writers {
+            let setup = || {
+                let buffers = new_model();
+                let r = Some(0.1);
+                internal_reduce_superconductivity(&buffers, 210, 210, 0, r, r, r, r).unwrap();
+                buffers
+            };
+            let (cut, uncut) = (setup(), setup());
+            for t in 0..3 {
+                tick_both(&cut, &uncut, &settings, &format!("{name}: warm-up {t}"));
+            }
+            write(&cut);
+            write(&uncut);
+            if let Some(at) = at {
+                let (written, other) = (tile_at(&cut, true, *at), tile_at(&cut, false, *at));
+                assert!(
+                    tile_diff(&written, &other).is_some(),
+                    "{name}: wrote nothing"
+                );
+            }
+            assert_eq!(
+                copy_plan(&cut, 0).is_some(),
+                *stays_partial,
+                "{name}: partial copy"
+            );
+            for t in 0..4 {
+                tick_both(&cut, &uncut, &settings, &format!("{name}: tick {t}"));
+            }
+        }
+    }
+
+    /// E4: writes and the air they let loose at chunk edges (x or y = 15, 16, 239, 240, 254),
+    /// including tiles such as (16, 15) and (240, 239) whose row a width of 256 would get wrong.
+    #[test]
+    fn chunk_edges_reach_the_chunk_copy() {
+        simulate::flow_order::FIXED.set(true);
+        for settings in [
+            AirSettings::legacy(),
+            AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT),
+        ] {
+            let (cut, uncut) = (new_model(), new_model());
+            for t in 0..3 {
+                tick_both(&cut, &uncut, &settings, &format!("warm-up {t}"));
+            }
+            let edges = [15, 16, 239, 240, 254];
+            for x in edges {
+                for y in edges {
+                    for b in [&cut, &uncut] {
+                        let air = [(GAS_O2, 50.0 + x as f32), (GAS_N2, y as f32)];
+                        let at = (x, y, 1);
+                        set_tile(b, at, Some(OPEN), Some(SEALED), None, &air, Some(T20C));
+                    }
+                }
+            }
+            assert!(copy_plan(&cut, 1).is_some(), "partial copy");
+            for t in 0..8 {
+                let when = format!("{:?} edge tick {t}", settings.model);
+                tick_both(&cut, &uncut, &settings, &when);
+            }
+        }
+    }
+
+    /// A write is copied, and then it and the changes it caused leave the copy set once the air
+    /// is still again.
+    #[test]
+    fn copy_set_forgets_old_writes() {
+        simulate::flow_order::FIXED.set(true);
+        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let buffers = new_model();
+        for _ in 0..4 {
+            tick_levels(&buffers, true, &settings);
+        }
+        let chunk = ChunkSet::chunk_of(ZLevel::maybe_get_index(200, 200).unwrap());
+        let o2 = [(GAS_O2, 10.0)];
+        set_tile(&buffers, (200, 200, 0), None, None, None, &o2, None);
+        assert!(copy_plan(&buffers, 0).unwrap().contains(chunk), "write");
+        tick_levels(&buffers, true, &settings);
+        // Space lost the gas: the tick changed the chunk, and the other buffer still has the
+        // written tile.
+        assert!(copy_plan(&buffers, 0).unwrap().contains(chunk), "change");
+        tick_levels(&buffers, true, &settings);
+        assert!(
+            !copy_plan(&buffers, 0).unwrap().contains(chunk),
+            "write kept"
+        );
+        tick_levels(&buffers, true, &settings);
+        assert!(
+            !copy_plan(&buffers, 0).unwrap().contains(chunk),
+            "change kept"
+        );
+    }
+
+    /// A tick that fails part way leaves its level unknown, so the next tick copies it whole:
+    /// here the failed tick moved the station's air after two frozen ticks that changed nothing.
+    #[test]
+    fn failed_tick_copies_whole() {
+        simulate::flow_order::FIXED.set(true);
+        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let buffers = new_model();
+        for _ in 0..3 {
+            tick_levels(&buffers, true, &settings);
+        }
+        internal_set_zlevel_frozen(&buffers, 0, true).unwrap();
+        for _ in 0..3 {
+            tick_levels(&buffers, true, &settings);
+        }
+        internal_set_zlevel_frozen(&buffers, 0, false).unwrap();
+        let index = ZLevel::maybe_get_index(200, 200).unwrap();
+        let set_mode = |mode: AtmosMode| {
+            let active = buffers.get_active().read().unwrap();
+            let mut level = active.0[0].write().unwrap();
+            level.write_tile(index).mode = mode;
+        };
+        // An environment that does not exist fails the tick in post_process, after flow.
+        set_mode(AtmosMode::ExposedTo { environment_id: 5 });
+        {
+            let prev = buffers.get_active().read().unwrap();
+            let next = buffers.get_inactive().read().unwrap();
+            let interesting: Bag<InterestingTile> = Bag::default();
+            let result = tick_z_level(&buffers, &prev.0[0], &next.0[0], 0, &interesting, &settings);
+            assert!(result.is_err(), "the tick did not fail");
+        }
+        set_mode(AtmosMode::Space);
+        assert!(
+            copy_plan(&buffers, 0).is_none(),
+            "partial copy after a failed tick"
+        );
+        tick_levels(&buffers, true, &settings);
+    }
+
+    /// A new level, and every level after a reset, is copied whole until a tick has computed both
+    /// of its buffers.
+    #[test]
+    fn new_levels_copy_whole() {
+        let settings = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+        let buffers = new_model();
+        for round in 0..2 {
+            assert!(
+                copy_plan(&buffers, 0).is_none(),
+                "round {round}: first tick"
+            );
+            tick_levels(&buffers, true, &settings);
+            assert!(
+                copy_plan(&buffers, 0).is_none(),
+                "round {round}: second tick"
+            );
+            tick_levels(&buffers, true, &settings);
+            assert!(
+                copy_plan(&buffers, 0).is_some(),
+                "round {round}: third tick"
+            );
+            buffers.clear_and_free_z_levels();
+            buffers.init_to(0);
+            build_station(&buffers, 0);
+        }
+    }
+
+    /// A level whose tick finished while another level's failed (so `tick()` skipped the flip)
+    /// is copied whole when the tick is run again: a write at x = 15 lets gas into the quiet
+    /// sealed tile at x = 16, in the next chunk, which no record of the next tick names.
+    #[test]
+    fn failed_sibling_level_copies_whole() {
+        simulate::flow_order::FIXED.set(true);
+        for settings in [
+            AirSettings::legacy(),
+            AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT),
+        ] {
+            let (cut, uncut) = (new_model(), new_model());
+            for b in [&cut, &uncut] {
+                for x in 14..=17 {
+                    set_tile(
+                        b,
+                        (x, 100, 0),
+                        Some(OPEN),
+                        Some(SEALED),
+                        None,
+                        &[],
+                        Some(T20C),
+                    );
+                }
+            }
+            for t in 0..5 {
+                tick_both(&cut, &uncut, &settings, &format!("warm-up {t}"));
+            }
+            let set_mode = |b: &Buffers, mode: AtmosMode| {
+                let active = b.get_active().read().unwrap();
+                let mut level = active.0[1].write().unwrap();
+                let index = ZLevel::maybe_get_index(200, 200).unwrap();
+                level.write_tile(index).mode = mode;
+            };
+            for b in [&cut, &uncut] {
+                set_tile(
+                    b,
+                    (15, 100, 0),
+                    None,
+                    None,
+                    None,
+                    &[(GAS_N2, 1000.0)],
+                    Some(T20C),
+                );
+                set_mode(b, AtmosMode::ExposedTo { environment_id: 5 });
+            }
+            for (b, is_cut) in [(&cut, true), (&uncut, false)] {
+                let prev = b.get_active().read().unwrap();
+                let next = b.get_inactive().read().unwrap();
+                let interesting: Bag<InterestingTile> = Bag::default();
+                let one = if is_cut {
+                    tick_z_level
+                } else {
+                    tick_z_level_uncut
+                };
+                one(b, &prev.0[0], &next.0[0], 0, &interesting, &settings).unwrap();
+                assert!(one(b, &prev.0[1], &next.0[1], 1, &interesting, &settings).is_err());
+            }
+            for b in [&cut, &uncut] {
+                set_mode(b, AtmosMode::Space);
+            }
+            for t in 0..3 {
+                tick_both(
+                    &cut,
+                    &uncut,
+                    &settings,
+                    &format!("{:?} retry {t}", settings.model),
+                );
+            }
+        }
     }
 }

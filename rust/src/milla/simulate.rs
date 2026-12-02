@@ -405,6 +405,9 @@ pub(crate) fn post_process(
 
         if let AtmosMode::Space = my_tile.mode {
             // Space doesn't superconduct, has no reactions, doesn't need to be sanitized, and is never interesting. (Take that, astrophysicists and astronomers!)
+            // This was the tile's last write this tick: superconduction from earlier tiles
+            // skips space, and later tiles only write their east and north neighbours.
+            next.record_change(my_index, my_tile);
             continue;
         }
         all_space = false;
@@ -447,6 +450,9 @@ pub(crate) fn post_process(
         }
 
         check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)?;
+        // Superconduction only writes the east and north neighbours, which come later in this
+        // loop, so nothing writes this tile again this tick.
+        next.record_change(my_index, my_tile);
     }
     Ok(all_space)
 }
