@@ -16,6 +16,7 @@
 #include "test_air_blocker_seals.dm"
 #include "test_air_effect_rate.dm"
 #include "test_air_machinery_rate.dm"
+#include "test_air_push_cooldown.dm"
 #include "test_air_upstream_fixes.dm"
 #include "test_air_vertical_links.dm"
 #include "test_air_windy_count.dm"

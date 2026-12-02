@@ -35,4 +35,7 @@
 #define BASE_LOW_PRESSURE_DAMAGE 2
 #define MAX_LOW_PRESSURE_DAMAGE (BASE_LOW_PRESSURE_DAMAGE * 2.5)
 
+/// Wind pushes the same movable at most once per this much game time (4 air cycles of 250 ms before the cycle got shorter).
+#define AIR_PUSH_COOLDOWN (1 SECONDS)
+
 #define MIASMA_CORPSE_MOLES 0.02

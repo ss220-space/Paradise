@@ -101,9 +101,10 @@
 	if(direction == 0)
 		return
 
-	if(last_high_pressure_movement_time >= SSair.milla_tick - 3)
+	// Game time, not air cycles: a shorter air cycle must not push more often.
+	if(world.time < last_high_pressure_movement_time + AIR_PUSH_COOLDOWN)
 		return
-	last_high_pressure_movement_time = SSair.milla_tick
+	last_high_pressure_movement_time = world.time
 
 	air_push(direction, (force - force_needed) / force_needed)
 
