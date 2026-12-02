@@ -65,7 +65,7 @@
 
 		if(iscarbon(victim))
 			var/mob/living/carbon/c_victim = victim
-			c_victim.vomit(50, VOMIT_BLOOD, 0 SECONDS)
+			c_victim.vomit(lost_nutrition = 50, vomit_flags = VOMIT_CATEGORY_DEFAULT | MOB_VOMIT_BLOOD, stun_base_time = 0 SECONDS)
 
 		if(prob(10 + vampire.get_trophies(INTERNAL_ORGAN_LIVER) * 3))
 			new /obj/effect/temp_visual/cult/sparks(get_turf(victim))
