@@ -5,8 +5,8 @@
 
 /datum/unit_test/room_test/air_alarm_missing_gas/Run()
 	var/obj/machinery/alarm/alarm = allocate(/obj/machinery/alarm)
-	alarm.TLV = calculate_tlv()
-	alarm.tlv_changed()
+	// The alarm's own Initialize sets its limits through apply_preset(), which must fill the list of minimum gases.
+	TEST_ASSERT(length(alarm.TLV), "no TLV after Initialize")
 
 	var/datum/gas_mixture/no_oxygen = new()
 	no_oxygen.set_gas(/datum/gas/nitrogen, MOLES_CELLSTANDARD)

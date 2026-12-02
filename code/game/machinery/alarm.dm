@@ -72,7 +72,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 	var/list/TLV = list()
 	/// The gases in `TLV` with a lower limit, which the alarm checks even when the air holds none of them.
-	/// Null until `gas_danger_levels()` builds it; `tlv_changed()` clears it.
+	/// Built by `tlv_changed()`.
 	var/list/gas_minimum_keys
 
 	var/report_danger_level = TRUE
@@ -601,20 +601,18 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		gas_limit = TLV[gas_key]
 		if(gas_limit)
 			.[gas_key] = gas_limit.get_danger_level(moles * GET_PP)
-	if(isnull(gas_minimum_keys))
-		gas_minimum_keys = list()
-		for(var/gas_key, gas_tlv in TLV)
-			gas_limit = gas_tlv
-			if(ispath(gas_key, /datum/gas) && (gas_limit.min1 > 0 || gas_limit.min2 > 0))
-				gas_minimum_keys += gas_key
 	for(var/gas_key in gas_minimum_keys)
 		if(!gas_data[gas_key])
 			gas_limit = TLV[gas_key]
 			.[gas_key] = gas_limit.get_danger_level(0)
 
-/// Call after `TLV` or any of its limits changes.
+/// Call after `TLV` or any of its limits changes: rebuilds `gas_minimum_keys`.
 /obj/machinery/alarm/proc/tlv_changed()
-	gas_minimum_keys = null
+	gas_minimum_keys = list()
+	for(var/gas_key, gas_tlv in TLV)
+		var/datum/tlv/gas_limit = gas_tlv
+		if(ispath(gas_key, /datum/gas) && (gas_limit.min1 > 0 || gas_limit.min2 > 0))
+			gas_minimum_keys += gas_key
 
 /obj/machinery/alarm/proc/has_rcon_access(mob/user)
 	return user && (isAI(user) || allowed(user) || (obj_flags & EMAGGED) || rcon_setting == RCON_YES)
