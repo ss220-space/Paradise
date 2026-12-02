@@ -18,6 +18,7 @@
 #include "test_air_machinery_rate.dm"
 #include "test_air_upstream_fixes.dm"
 #include "test_air_vertical_links.dm"
+#include "test_air_windy_count.dm"
 #include "test_announcements.dm"
 #include "test_asset_smart_cache.dm"
 #include "test_atmos_requirements_damage.dm"

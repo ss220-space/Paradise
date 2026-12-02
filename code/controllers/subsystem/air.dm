@@ -630,6 +630,7 @@ SUBSYSTEM_DEF(air)
 	if(!resumed)
 		src.currentrun = windy_tiles
 		new_windy_tiles = list()
+		windy_tile_count = length(windy_tiles)
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
