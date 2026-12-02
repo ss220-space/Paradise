@@ -23,7 +23,7 @@
 	attack_sound = 'sound/items/bikehorn.ogg'
 	obj_damage = 0
 	environment_smash = 0
-	unsuitable_atmos_damage = 10
+	unsuitable_atmos_damage = 5
 	footstep_type = FOOTSTEP_MOB_SHOE
 
 /mob/living/simple_animal/hostile/retaliate/clown/get_ru_names()

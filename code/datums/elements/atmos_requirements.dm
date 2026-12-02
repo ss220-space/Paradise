@@ -9,10 +9,10 @@
 	argument_hash_end_idx = 3
 	/// An assoc list of "what atmos does this mob require to survive in".
 	var/list/atmos_requirements
-	/// How much (brute) damage we take from being in unsuitable atmos.
+	/// How much brute damage per second we take from being in unsuitable atmos.
 	var/unsuitable_atmos_damage
 
-/datum/element/atmos_requirements/Attach(datum/target, list/atmos_requirements, unsuitable_atmos_damage = 5, mapload = FALSE)
+/datum/element/atmos_requirements/Attach(datum/target, list/atmos_requirements, unsuitable_atmos_damage = 2.5, mapload = FALSE)
 	. = ..()
 	if(!isliving(target))
 		return ELEMENT_INCOMPATIBLE
@@ -39,8 +39,7 @@
 	if(is_breathable_atmos(target))
 		target.clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
 		return
-	// The damage is per SSmobs cycle, as the mobs' values were set before Life() passed seconds_per_tick.
-	target.adjustBruteLoss(unsuitable_atmos_damage * seconds_per_tick / SSMOBS_DT)
+	target.adjustBruteLoss(unsuitable_atmos_damage * seconds_per_tick)
 	target.throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
 
 /datum/element/atmos_requirements/proc/is_breathable_atmos(mob/living/target)
