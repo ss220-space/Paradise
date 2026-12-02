@@ -1,3 +1,12 @@
+/proc/molar_cmp_less_than(a, b, epsilon = MAXIMUM_ERROR_GAS_REMOVAL)
+	return (a < (b + epsilon))
+
+/proc/molar_cmp_greater_than(a, b, epsilon = MAXIMUM_ERROR_GAS_REMOVAL)
+	return ((a + epsilon) > b)
+
+/proc/molar_cmp_equals(a, b, epsilon = MAXIMUM_ERROR_GAS_REMOVAL)
+	return (((a + epsilon) > b) && ((a - epsilon) < b))
+
 /** A simple rudimentary gasmix to information list converter. Can be used for UIs.
  * Args:
  * * gasmix: [/datum/gas_mixture]
@@ -21,121 +30,39 @@
 // TODO: Port gas_mixture_parser from TG
 /proc/gas_mixture_parser(datum/gas_mixture/gasmix, name)
 	. = list(
-		TLV_O2 = null,
-		TLV_CO2 = null,
-		TLV_N2 = null,
-		TLV_PL = null,
-		TLV_N2O = null,
-		TLV_AGENT_B = null,
-		TLV_H2 = null,
-		TLV_H2O = null,
-		TLV_TRITIUM = null,
-		TLV_BZ = null,
-		TLV_PLUOXIUM = null,
-		TLV_MIASMA = null,
-		TLV_FREON = null,
-		TLV_NITRIUM = null,
-		TLV_HEALIUM = null,
-		TLV_PROTO_NITRATE = null,
-		TLV_ZAUKER = null,
-		TLV_HALON = null,
-		TLV_HELIUM = null,
-		TLV_ANTINOBLIUM = null,
-		TLV_HYPERNOBLIUM = null,
+		"gases" = list(),
+		"reactions" = list(),
 		"name" = format_text(name),
 		TLV_TOTAL_MOLES = null,
 		TLV_TEMPERATURE = null,
 		"volume" = null,
 		TLV_PRESSURE = null,
-		"heat_capacity" = null,
-		"thermal_energy" = null,
+		"reference" = null,
 	)
 	if(!gasmix)
 		return
 
-	.[TLV_O2] = gasmix.oxygen()
-	.[TLV_CO2] = gasmix.carbon_dioxide()
-	.[TLV_N2] = gasmix.nitrogen()
-	.[TLV_PL] = gasmix.toxins()
-	.[TLV_N2O] = gasmix.sleeping_agent()
-	.[TLV_AGENT_B] = gasmix.agent_b()
-	.[TLV_H2] = gasmix.hydrogen()
-	.[TLV_H2O] = gasmix.water_vapor()
-	.[TLV_TRITIUM] = gasmix.tritium()
-	.[TLV_BZ] = gasmix.bz()
-	.[TLV_PLUOXIUM] = gasmix.pluoxium()
-	.[TLV_MIASMA] = gasmix.miasma()
-	.[TLV_FREON] = gasmix.freon()
-	.[TLV_NITRIUM] = gasmix.nitrium()
-	.[TLV_HEALIUM] = gasmix.healium()
-	.[TLV_PROTO_NITRATE] = gasmix.proto_nitrate()
-	.[TLV_ZAUKER] = gasmix.zauker()
-	.[TLV_HALON] = gasmix.halon()
-	.[TLV_HELIUM] = gasmix.helium()
-	.[TLV_ANTINOBLIUM] = gasmix.antinoblium()
-	.[TLV_HYPERNOBLIUM] = gasmix.hypernoblium()
-	.[TLV_OTHER] = gasmix.total_trace_moles()
+	if(!gasmix)
+		return
+	var/list/cached_gas_id = GAS_META[META_GAS_ID]
+	var/list/cached_gas_name = GAS_META[META_GAS_NAME]
+	for(var/gas_path, amount in gasmix.moles)
+		.["gases"] += list(list(
+			cached_gas_id[gas_path],
+			cached_gas_name[gas_path],
+			amount,
+		))
+	for(var/datum/gas_reaction/standard/reaction_result as anything in gasmix.reaction_results)
+		.["reactions"] += list(list(
+			initial(reaction_result.id),
+			initial(reaction_result.name),
+			gasmix.reaction_results[reaction_result],
+		))
 	.[TLV_TOTAL_MOLES] = gasmix.total_moles()
 	.[TLV_TEMPERATURE] = gasmix.temperature()
 	.["volume"] = gasmix.volume
 	.[TLV_PRESSURE] = gasmix.return_pressure()
-	.["heat_capacity"] = display_joules(gasmix.heat_capacity())
-	.["thermal_energy"] = display_joules(gasmix.thermal_energy())
-
-
-/proc/gas_mixture_parser_faster(datum/gas_mixture/gasmix)
-	. = list(
-		TLV_O2 = null,
-		TLV_CO2 = null,
-		TLV_N2 = null,
-		TLV_PL = null,
-		TLV_N2O = null,
-		TLV_AGENT_B = null,
-		TLV_H2 = null,
-		TLV_H2O = null,
-		TLV_TRITIUM = null,
-		TLV_BZ = null,
-		TLV_PLUOXIUM = null,
-		TLV_MIASMA = null,
-		TLV_FREON = null,
-		TLV_NITRIUM = null,
-		TLV_HEALIUM = null,
-		TLV_PROTO_NITRATE = null,
-		TLV_ZAUKER = null,
-		TLV_HALON = null,
-		TLV_HELIUM = null,
-		TLV_ANTINOBLIUM = null,
-		TLV_HYPERNOBLIUM = null,
-		TLV_TOTAL_MOLES = null,
-		TLV_TEMPERATURE = null,
-		TLV_PRESSURE = null,
-	)
-
-	.[TLV_O2] = gasmix.oxygen()
-	.[TLV_CO2] = gasmix.carbon_dioxide()
-	.[TLV_N2] = gasmix.nitrogen()
-	.[TLV_PL] = gasmix.toxins()
-	.[TLV_N2O] = gasmix.sleeping_agent()
-	.[TLV_AGENT_B] = gasmix.agent_b()
-	.[TLV_H2] = gasmix.hydrogen()
-	.[TLV_H2O] = gasmix.water_vapor()
-	.[TLV_TRITIUM] = gasmix.tritium()
-	.[TLV_BZ] = gasmix.bz()
-	.[TLV_PLUOXIUM] = gasmix.pluoxium()
-	.[TLV_MIASMA] = gasmix.miasma()
-	.[TLV_FREON] = gasmix.freon()
-	.[TLV_NITRIUM] = gasmix.nitrium()
-	.[TLV_HEALIUM] = gasmix.healium()
-	.[TLV_PROTO_NITRATE] = gasmix.proto_nitrate()
-	.[TLV_ZAUKER] = gasmix.zauker()
-	.[TLV_HALON] = gasmix.halon()
-	.[TLV_HELIUM] = gasmix.helium()
-	.[TLV_ANTINOBLIUM] = gasmix.antinoblium()
-	.[TLV_HYPERNOBLIUM] = gasmix.hypernoblium()
-	.[TLV_OTHER] = gasmix.total_trace_moles()
-	.[TLV_TOTAL_MOLES] = gasmix.total_moles()
-	.[TLV_TEMPERATURE] = gasmix.temperature()
-	.[TLV_PRESSURE] = gasmix.return_pressure()
+	.["reference"] = gasmix.UID()
 
 /proc/register_id(id_tag, atom/object, list/register_in)
 	var/datum/weakref/ref = WEAKREF(object)
@@ -146,6 +73,73 @@
 		CRASH("Object of type [object.type] with id ([id_tag]) already exist in register list")
 	*/
 	register_in[id_tag] = ref
+
+GLOBAL_LIST_EMPTY(reaction_handbook)
+GLOBAL_LIST_EMPTY(gas_handbook)
+
+/// Automatically populates gas_handbook and reaction_handbook. They are formatted lists containing information regarding gases and reactions they participate in.
+/// Structure can be found in TS form at AtmosHandbook.tsx
+/proc/atmos_handbooks_init()
+	if(length(GLOB.reaction_handbook))
+		GLOB.reaction_handbook = list()
+	if(length(GLOB.gas_handbook))
+		GLOB.gas_handbook = list()
+
+	/// Final product is a numbered list, this one is assoc just so we can generate the "reactions" entry easily.
+	var/list/momentary_gas_list = list()
+
+	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
+		var/list/gas_info = list()
+		var/list/meta_information = GLOB.meta_gas_info
+		if(!meta_information[META_GAS_ID])
+			continue
+		gas_info["id"] = meta_information[META_GAS_ID][gas_path]
+		gas_info["name"] = meta_information[META_GAS_NAME][gas_path]
+		gas_info["description"] = meta_information[META_GAS_DESC][gas_path]
+		gas_info["specific_heat"] = meta_information[META_GAS_SPECIFIC_HEAT][gas_path]
+		gas_info["export_value"] = (gas_path::cargo_flags & GAS_EXPORTABLE) ? gas_path::base_value : 0
+		gas_info["reactions"] = list()
+		momentary_gas_list[gas_path] = gas_info
+
+	for(var/datum/gas_reaction/standard/reaction_path as anything in valid_subtypesof(/datum/gas_reaction))
+		var/datum/gas_reaction/reaction = new reaction_path
+		var/list/reaction_info = list()
+		reaction_info["id"] = reaction.id
+		reaction_info["name"] = reaction.name
+		reaction_info["description"] = reaction.desc
+		reaction_info["factors"] = list()
+		for(var/factor in reaction.factor)
+			var/list/factor_info = list()
+			factor_info["desc"] = reaction.factor[factor]
+			if(factor in momentary_gas_list)
+				momentary_gas_list[factor]["reactions"] += list(reaction.id = reaction.name)
+				factor_info["factor_id"] = momentary_gas_list[factor]["id"] //Gas id
+				factor_info["factor_type"] = "gas"
+				factor_info["factor_name"] = momentary_gas_list[factor]["name"] //Common name
+			else
+				factor_info["factor_name"] = factor
+				factor_info["factor_type"] = "misc"
+				if(factor == GAS_REACTION_FACTOR_TEMPERATURE || factor == GAS_REACTION_FACTOR_PRESSURE)
+					factor_info["tooltip"] = "На реакцию влияет [LOWER_TEXT(factor)] места, где происходит реакция."
+				else if(factor == GAS_REACTION_FACTOR_ENERGY)
+					factor_info["tooltip"] = "Энергия, высвобождаемая реакцией. Может приводить или не приводить к линейному изменению температуры в зависимости от множества других факторов."
+				else if(factor == GAS_REACTION_FACTOR_RADIATION)
+					factor_info["tooltip"] = "Эта реакция испускает опасную радиацию — принимайте меры предосторожности."
+				else if(factor == GAS_REACTION_FACTOR_HOT_LOCATION)
+					factor_info["tooltip"] = "Эта реакция имеет особое поведение при возникновении в определённых местах."
+				else if(factor == GAS_REACTION_FACTOR_HOT_ICE)
+					factor_info["tooltip"] = "Горячий лёд — это затвердевшие стопки плазмы. Поджигание одной из них приведёт к бушующему пожару."
+			reaction_info["factors"] += list(factor_info)
+		GLOB.reaction_handbook += list(reaction_info)
+		qdel(reaction)
+
+	for(var/gas_info_index in momentary_gas_list)
+		GLOB.gas_handbook += list(momentary_gas_list[gas_info_index])
+
+/// Returns an assoc list of the gas handbook and the reaction handbook.
+/// For UIs, simply do data += return_atmos_handbooks() to use.
+/proc/return_atmos_handbooks()
+	return list("gasInfo" = GLOB.gas_handbook, "reactionInfo" = GLOB.reaction_handbook, "moneySymbol" = MONEY_SYMBOL, "moneyName" = MONEY_NAME)
 
 /**
  * A simple helper proc that checks if the contents of a list of gases are within acceptable terms.
@@ -162,8 +156,7 @@
 	SHOULD_BE_PURE(TRUE)
 
 	var/list/gases_to_check = acceptable_gas_bounds.Copy() // thank you spaceman
-	for(var/id in gases)
-		var/gas_moles = gases[id]
+	for(var/id, gas_moles in gases)
 		if(!(id in gases_to_check))
 			if(gas_moles > extraneous_gas_limit)
 				return FALSE
@@ -173,8 +166,8 @@
 			return FALSE
 		gases_to_check -= id
 	///Check that gases absent from the turf have a lower boundary of zero or none at all, otherwise return FALSE
-	for(var/id in gases_to_check)
-		var/list/boundaries = gases_to_check[id]
+	for(var/id, value in gases_to_check)
+		var/list/boundaries = value
 		if(boundaries && boundaries[1] > 0)
 			return FALSE
 	return TRUE
