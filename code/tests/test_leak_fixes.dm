@@ -301,6 +301,8 @@
 	turbine.locate_machinery()
 	TEST_ASSERT_EQUAL(compressor.turbine, turbine, "The compressor did not link to a new turbine")
 	computer.set_compressor(compressor)
+	computer.set_throttle(0.5)
+	TEST_ASSERT_EQUAL(compressor.throttle, 0.5, "The turbine computer did not set its compressor's throttle")
 
 	// The compressor moves to another turbine, as a wrench turn does; the old turbine still points at it.
 	var/obj/machinery/power/turbine/other_turbine = allocate(/obj/machinery/power/turbine, get_step(turbine_turf, EAST))
@@ -320,4 +322,6 @@
 	TEST_ASSERT_NULL(last_turbine.compressor, "The turbine kept its deleted compressor")
 	TEST_ASSERT(last_turbine.stat & BROKEN, "The turbine is not broken without its compressor")
 	TEST_ASSERT_NULL(computer.compressor, "The turbine computer kept its deleted compressor")
+	// A throttle drag that reaches the computer after its compressor is gone does nothing, without a runtime.
+	computer.set_throttle(0.2)
 	TEST_ASSERT_NULL(compressor.turbine, "The deleted compressor kept its turbine")

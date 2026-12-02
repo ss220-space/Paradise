@@ -776,7 +776,12 @@
 			. = TRUE
 
 		if("set_throttle")
-			compressor.throttle = text2num(params["throttle"]) / 100
+			set_throttle(text2num(params["throttle"]) / 100)
+
+/// Sets the linked compressor's throttle; does nothing once the compressor is gone, as a drag on the knob can arrive after it.
+/obj/machinery/computer/turbine_computer/proc/set_throttle(new_throttle)
+	if(compressor)
+		compressor.throttle = new_throttle
 
 /obj/machinery/computer/turbine_computer/process()
 	src.updateDialog()
