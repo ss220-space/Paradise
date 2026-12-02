@@ -68,7 +68,6 @@ Pipelines + Other Objects -> Pipe network
 
 /obj/machinery/atmospherics/Destroy()
 	SSair.atmos_machinery -= src
-	SSair.pipenets_to_build -= src
 	for(var/mob/living/mob in contents) //ventcrawling is serious business
 		mob.stop_ventcrawling()
 	QDEL_NULL(pipe_vision_img) //we have to qdel it, or it might keep a ref somewhere else
@@ -169,13 +168,9 @@ Pipelines + Other Objects -> Pipe network
 /obj/machinery/atmospherics/proc/replacePipenet()
 	return
 
-/obj/machinery/atmospherics/proc/build_network(remove_deferral = FALSE)
+/obj/machinery/atmospherics/proc/build_network()
 	// Called to build a network from this node
-	if(remove_deferral)
-		SSair.pipenets_to_build -= src
-
-/obj/machinery/atmospherics/proc/defer_build_network()
-	SSair.pipenets_to_build += src
+	return
 
 /obj/machinery/atmospherics/proc/disconnect(obj/machinery/atmospherics/reference)
 	return
@@ -183,6 +178,7 @@ Pipelines + Other Objects -> Pipe network
 /obj/machinery/atmospherics/proc/nullifyPipenet(datum/pipeline/P)
 	if(P)
 		P.other_atmosmch -= src
+		P.reconcile_machinery -= src
 
 /obj/machinery/atmospherics/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE

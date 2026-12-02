@@ -1,12 +1,11 @@
-#define SSAIR_DEFERREDPIPENETS 1
-#define SSAIR_PIPENETS 2
-#define SSAIR_ATMOSMACHINERY 3
-#define SSAIR_INTERESTING_TILES 4
-#define SSAIR_HOTSPOTS 5
-#define SSAIR_WINDY_TILES 6
-#define SSAIR_BOUND_MIXTURES 7
-#define SSAIR_PRESSURE_OVERLAY 8
-#define SSAIR_MILLA_TICK 9
+#define SSAIR_PIPENETS 1
+#define SSAIR_ATMOSMACHINERY 2
+#define SSAIR_INTERESTING_TILES 3
+#define SSAIR_HOTSPOTS 4
+#define SSAIR_WINDY_TILES 5
+#define SSAIR_BOUND_MIXTURES 6
+#define SSAIR_PRESSURE_OVERLAY 7
+#define SSAIR_MILLA_TICK 8
 
 SUBSYSTEM_DEF(air)
 	name = "Atmospherics"
@@ -60,8 +59,6 @@ SUBSYSTEM_DEF(air)
 	var/datum/resumable_cost_counter/cost_windy_tiles = new()
 	/// The cost of a pass through pipenets, shown in SS Info's C block as PN.
 	var/datum/resumable_cost_counter/cost_pipenets = new()
-	/// The cost of a pass through building pipenets, shown in SS Info's C block as DPN.
-	var/datum/resumable_cost_counter/cost_pipenets_to_build = new()
 	/// The cost of a pass through atmos machinery, shown in SS Info's C block as AM.
 	var/datum/resumable_cost_counter/cost_atmos_machinery = new()
 	/// The cost of a pass through loading pressure tiles, shown in SS Info's C block as PT.
@@ -81,8 +78,6 @@ SUBSYSTEM_DEF(air)
 	var/hotspot_count = 0
 	/// The length of the most recent windy tiles list, shown in SS Info as WT.
 	var/windy_tile_count = 0
-	/// The set of pipenets that need to be built. Length shown in SS Info as PTB.
-	var/list/pipenets_to_build = list()
 	/// The set of active pipenets. Length shown in SS Info as PN.
 	var/list/pipenets = list()
 	/// The set of active atmos machinery. Length shown in SS Info as AM.
@@ -113,7 +108,7 @@ SUBSYSTEM_DEF(air)
 	var/list/currentrun = list()
 
 	/// Which step we're currently on, used to let us resume if our time budget elapses.
-	var/currentpart = SSAIR_DEFERREDPIPENETS
+	var/currentpart = SSAIR_PIPENETS
 
 	/// Is MILLA currently idle? TRUE if the MILLA tick has finished, meaning data is fresh and changes can be made. FALSE if MILLA is currently running a tick, meaning data is from last tick and changes cannot be made.
 	var/milla_idle = TRUE
@@ -209,7 +204,6 @@ SUBSYSTEM_DEF(air)
 	msg += "HS:[cost_hotspots.to_string()]|"
 	msg += "WT:[cost_windy_tiles.to_string()]|"
 	msg += "PN:[cost_pipenets.to_string()]|"
-	msg += "PTB:[cost_pipenets_to_build.to_string()]|"
 	msg += "AM:[cost_atmos_machinery.to_string()]|"
 	msg += "PT:[cost_pressure_tiles.to_string()]"
 	msg += "} "
@@ -246,7 +240,6 @@ SUBSYSTEM_DEF(air)
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/air/Recover()
-	pipenets_to_build = SSair.pipenets_to_build
 	pipenets = SSair.pipenets
 	atmos_machinery = SSair.atmos_machinery
 	machinery_to_construct = SSair.machinery_to_construct
@@ -299,19 +292,8 @@ SUBSYSTEM_DEF(air)
 
 	var/timer = TICK_USAGE_REAL
 
-	if(currentpart == SSAIR_DEFERREDPIPENETS || !resumed)
-		// A fresh cycle starts here even if the last one was cut off in a later stage, so a pause in this stage resumes here.
-		currentpart = SSAIR_DEFERREDPIPENETS
-		timer = TICK_USAGE_REAL
-
-		build_pipenets(resumed)
-
-		cost_pipenets_to_build.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), state != SS_PAUSED && state != SS_PAUSING)
-		cost_full.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), FALSE)
-		if(state == SS_PAUSED || state == SS_PAUSING)
-			in_milla_safe_code = FALSE
-			return
-		resumed = 0
+	if(currentpart == SSAIR_PIPENETS || !resumed)
+		// A fresh fire, or a cycle not yet past its first stage, starts at the first stage this cycle runs
 		currentpart = machinery_this_cycle ? SSAIR_PIPENETS : SSAIR_INTERESTING_TILES
 
 	if(machinery_this_cycle && (currentpart == SSAIR_PIPENETS || !resumed))
@@ -424,27 +406,12 @@ SUBSYSTEM_DEF(air)
 			return
 		resumed = 0
 
-	currentpart = SSAIR_DEFERREDPIPENETS
+	currentpart = SSAIR_PIPENETS
 	in_cycle = FALSE
 	last_complete_tick = world.timeofday + (world.tick_lag * world.tick_usage) / 100
 	cost_full.record_progress(0, TRUE)
 	cost_per_second.add(cost_full.last_complete_ms)
 	in_milla_safe_code = FALSE
-
-/datum/controller/subsystem/air/proc/build_pipenets(resumed = 0)
-	if(!resumed)
-		src.currentrun = pipenets_to_build.Copy()
-	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/obj/machinery/atmospherics/atmos_machine = currentrun[length(currentrun)]
-		currentrun.len--
-		if(atmos_machine)
-			atmos_machine.build_network(remove_deferral = TRUE)
-		else
-			pipenets_to_build.Remove(atmos_machine)
-		if(MC_TICK_CHECK)
-			return
 
 /datum/controller/subsystem/air/proc/process_pipenets(resumed = 0)
 	if(!resumed)
@@ -853,7 +820,7 @@ SUBSYSTEM_DEF(air)
 		CHECK_TICK
 
 	for(var/obj/machinery/atmospherics/AM as anything in atmos_machines)
-		AM.build_network(remove_deferral = TRUE)
+		AM.build_network()
 		CHECK_TICK
 
 /datum/controller/subsystem/air/proc/bind_turf(turf/tile, list/milla_tile = null)
@@ -1113,7 +1080,6 @@ SUBSYSTEM_DEF(air)
 	var/datum/gas_mixture/turf_air = get_turf_air(T)
 	turf_air.copy_from(air)
 
-#undef SSAIR_DEFERREDPIPENETS
 #undef SSAIR_PIPENETS
 #undef SSAIR_ATMOSMACHINERY
 #undef SSAIR_INTERESTING_TILES

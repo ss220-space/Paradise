@@ -54,7 +54,7 @@
 	RefreshParts()
 	update_icon()
 
-/obj/machinery/atmospherics/unary/thermomachine/build_network(remove_deferral)
+/obj/machinery/atmospherics/unary/thermomachine/build_network()
 	var/datum/pipeline/pipenet = node?.returnPipenet()
 	if(pipenet)
 		setPipenet(pipenet)

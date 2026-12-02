@@ -4,32 +4,34 @@
 /datum/unit_test/air_fresh_cycle_first_stage
 
 /datum/unit_test/air_fresh_cycle_first_stage/Run()
-	// SSAIR_DEFERREDPIPENETS and SSAIR_BOUND_MIXTURES; the defines are undefined outside air.dm.
+	// SSAIR_PIPENETS and SSAIR_BOUND_MIXTURES; the defines are undefined outside air.dm.
 	var/first_stage = 1
-	var/stale_stage = 7
+	var/stale_stage = 6
 	var/deadline = world.time + 30 SECONDS
 	UNTIL((!SSair.in_cycle && SSair.currentpart == first_stage) || world.time > deadline)
 	TEST_ASSERT(!SSair.in_cycle && SSair.currentpart == first_stage, "SSair was not between cycles within 30 s")
 
 	// Stands in for a cycle cut off in a later stage (like by an MC restart): the next fire is fresh, not resumed.
+	// The pipenet stage runs only in a machinery cycle, so the next cycle is made one.
 	var/datum/air_stage_probe/probe = new()
 	SSair.currentpart = stale_stage
-	SSair.pipenets_to_build += probe
+	SSair.next_machinery_run = 0
+	SSair.pipenets += probe
 	UNTIL(!isnull(probe.seen_part) || world.time > deadline)
-	SSair.pipenets_to_build -= probe
+	SSair.pipenets -= probe
 	if(!SSair.in_cycle && SSair.currentpart == stale_stage)
 		SSair.currentpart = first_stage
 
-	TEST_ASSERT(!isnull(probe.seen_part), "SSair did not build deferred pipenets within 30 s")
+	TEST_ASSERT(!isnull(probe.seen_part), "SSair did not process pipenets within 30 s")
 	TEST_ASSERT_EQUAL(probe.seen_part, first_stage, "a fresh SSair cycle ran its first stage while it still remembered a later one")
 
-/// Sits in SSair.pipenets_to_build and records the stage SSair thinks it is in when it builds this.
+/// Sits in SSair.pipenets and records the stage SSair thinks it is in when it processes this.
 /datum/air_stage_probe
 	var/seen_part
 
-/datum/air_stage_probe/proc/build_network(remove_deferral = FALSE)
+/datum/air_stage_probe/process()
 	seen_part = SSair.currentpart
-	SSair.pipenets_to_build -= src
+	SSair.pipenets -= src
 
 /// A hot tile joins SSair.hotspots only when fuel burnt there.
 /datum/unit_test/room_test/air_hotspot_needs_fuel
