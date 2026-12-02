@@ -1,15 +1,27 @@
 //! The pressure-flux air model.
 //!
 //! Per tick and level:
-//! 1. Solve one scalar, the total moles per tile, implicitly: `(1 + sum c) n_i - sum c n_j = n_old_i`,
-//!    with conductance `c` = FLUX_CONDUCTANCE between open neighbours and the vent conductance
-//!    (the speed knob) towards space, both per game second times the game time the tick covers, by red-black SOR over the tiles that need it, to convergence.
+//! 1. Solve one scalar, the pressure per tile `p_i = n_i * T_i` (moles times the tile's temperature,
+//!    read at the start of the tick and held; every tile has the same volume), implicitly. A border
+//!    moves `g_ij * (p_i - p_j)` moles, with the mole conductance `g_ij = c / ((T_i + T_j) / 2)`
+//!    (`border_conductance`): `c` = FLUX_CONDUCTANCE between open neighbours and the vent
+//!    conductance (the speed knob) towards space, both per game second times the game time the
+//!    tick covers. The gas that crosses carries the temperature of the side it flows from
+//!    (`upwind_temperature`, `T_up`), so each cell's pressure balances as
+//!    `p_i + sum g_ij T_up (p_i - p_j) = p_old_i`, a symmetric system. A border with a side
+//!    without gas has `g_ij T_up = c`: the gas that crosses it is the other side's. At uniform
+//!    temperature it is the mole solve `(1 + sum c) n_i - sum c n_j = n_old_i` times T; at mixed
+//!    temperatures gas flows from high to low pressure, so a hot room pushes air into a cold one.
+//!    Red-black SOR over the tiles that need it, to convergence.
 //! 2. Mix the gases between open neighbours at today's diffusion rate, as an exchange of equal
 //!    moles, so composition and heat spread in still air and total moles stay as solved. A tick
 //!    solved in substeps mixes once per substep.
-//! 3. Move every gas and its heat along the fluxes `c * (n_i - n_j)` the solve implies. Flow only
-//!    goes from a higher to a lower `n`, so tiles taken in order of `n` form a DAG: one pass in that
-//!    order moves gas exactly, many tile volumes per tick, conserving every gas and the energy.
+//! 3. Move every gas and its heat along the fluxes the solve implies: each tile passes on the share
+//!    of its gas that carries the pressure the solve sends on, at the temperature the gas has once
+//!    everything flowing in has arrived. Flow only goes from a higher to a lower `p`, so tiles
+//!    taken in order of `p` form a DAG: one pass in that order moves gas exactly, many tile volumes
+//!    per tick, conserving every gas and the energy. The gas that moves carries its source tile's
+//!    temperature.
 //!
 //! When the solve does not converge within the pass cap, the level falls back to the legacy solver
 //! for that tick, and the fallback is counted.
@@ -187,18 +199,27 @@ struct Scratch {
     flags: Vec<u8>,
     /// Moles at the start of the tick, as the tile holds them (f32, so f64 adds nothing).
     n_old: Vec<f32>,
-    /// The solve's moles; slot TILES is always 0.
-    n: Vec<f64>,
-    /// The moles each substep's solve starts from: `n_old`, then the last substep's `n`.
+    /// The temperature each cell or exposed tile is held at for the tick (`held_temperature`).
+    temperature: Vec<f64>,
+    /// The solve's pressures, moles times the held temperature; slot TILES is always 0.
+    p: Vec<f64>,
+    /// The pressures each substep's solve starts from: the start of the tick's, then the last
+    /// substep's.
     rhs: Vec<f64>,
-    /// With more than one substep, the sum of every substep's `n`: the fluxes of the whole tick are
+    /// With more than one substep, the sum of every substep's `p`: the fluxes of the whole tick are
     /// the per-substep conductances times its differences. Empty until a tick has substeps.
     potential: Vec<f64>,
     /// For each cell, its open neighbours that are not space, in DIRECTIONS order, and slot TILES
-    /// for the others, so a relaxation step reads four amounts without branching.
+    /// for the others, so a relaxation step reads four pressures without branching.
     neighbours: Vec<[u16; 4]>,
+    /// For each cell or exposed tile, the solve's conductance of each border, in DIRECTIONS order:
+    /// `border_conductance` times `upwind_temperature` (`c` when a side has no gas); 0 for a
+    /// closed border. The transfer moves pressure along the same conductances.
+    conductance: Vec<[f64; 4]>,
     /// For each cell, 1 / (1 + the sum of its border conductances).
     inv_diagonal: Vec<f64>,
+    /// For each cell, how far its pressure may be off and still count as solved.
+    tolerance: Vec<f64>,
     /// Pressures after this tick's move of map column x (slot 0) and x + 1 (slot 1), for the wind.
     pressure: [Vec<f32>; 2],
     /// The cells being solved, by colour ((x + y) % 2).
@@ -221,11 +242,14 @@ impl Scratch {
             open: vec![0; TILES],
             flags: vec![0; TILES],
             n_old: vec![0.0; TILES],
-            n: vec![0.0; TILES + 1],
+            temperature: vec![0.0; TILES],
+            p: vec![0.0; TILES + 1],
             rhs: vec![0.0; TILES],
             potential: Vec::new(),
             neighbours: vec![[NO_NEIGHBOUR; 4]; TILES],
+            conductance: vec![[0.0; 4]; TILES],
             inv_diagonal: vec![0.0; TILES],
+            tolerance: vec![0.0; TILES],
             pressure: [vec![0.0; MAP_SIZE], vec![0.0; MAP_SIZE]],
             solve: [Vec::new(), Vec::new()],
             order: Vec::new(),
@@ -261,11 +285,14 @@ impl Scratch {
             + vec(self.open.capacity(), 1)
             + vec(self.flags.capacity(), 1)
             + vec(self.n_old.capacity(), size_of_val(&0.0f32))
-            + vec(self.n.capacity(), size_of_val(&0.0f64))
+            + vec(self.temperature.capacity(), size_of_val(&0.0f64))
+            + vec(self.p.capacity(), size_of_val(&0.0f64))
             + vec(self.rhs.capacity(), size_of_val(&0.0f64))
             + vec(self.potential.capacity(), size_of_val(&0.0f64))
             + vec(self.neighbours.capacity(), size_of_val(&[0u16; 4]))
+            + vec(self.conductance.capacity(), size_of_val(&[0.0f64; 4]))
             + vec(self.inv_diagonal.capacity(), size_of_val(&0.0f64))
+            + vec(self.tolerance.capacity(), size_of_val(&0.0f64))
             + vec(self.pressure[0].capacity() + self.pressure[1].capacity(), 4)
             + vec(self.solve[0].capacity() + self.solve[1].capacity(), 4)
             + vec(self.order.capacity(), 4)
@@ -275,7 +302,7 @@ impl Scratch {
     }
 }
 
-/// The `neighbours` slot of a border with no amount to read: slot TILES of `n`, always 0.
+/// The `neighbours` slot of a border with no pressure to read: slot TILES of `p`, always 0.
 const NO_NEIGHBOUR: u16 = TILES as u16;
 const _: () = assert!(TILES < u16::MAX as usize);
 
@@ -297,9 +324,53 @@ fn neighbour(index: usize, dir: usize) -> Option<usize> {
     }
 }
 
+/// How far a tile's moles may be off and still count as solved.
 #[inline]
 fn tolerance(n_old: f64) -> f64 {
     FLUX_TOLERANCE + FLUX_TOLERANCE_RELATIVE * n_old
+}
+
+/// The conductance of one open border, in moles per unit of pressure: `c`, the border's
+/// conductance in moles per mole of difference (FLUX_CONDUCTANCE, or the vent conductance towards
+/// space), over the mean of the two sides' held temperatures. The same both ways, and exactly
+/// `c / T` when both sides are at T, so the pressure solve is the mole solve at uniform
+/// temperature. A border to space passes the tile's own temperature for both sides: its flux is
+/// `c` times the tile's moles, as in the mole solve. Every border of the solve with gas on both
+/// sides takes its conductance from here; one with an empty side is `c` in pressure.
+#[inline]
+fn border_conductance(c: f64, t_i: f64, t_j: f64) -> f64 {
+    2.0 * c / (t_i + t_j)
+}
+
+/// The temperature the gas crossing a border carries in the solve: the one of the side with the
+/// higher pressure at the start of the tick (the side it flows from), the hotter one on a tie. The
+/// same both ways, so the solve's border conductance is too.
+#[inline]
+fn upwind_temperature(p_i: f64, t_i: f64, p_j: f64, t_j: f64) -> f64 {
+    if p_i > p_j {
+        t_i
+    } else if p_j > p_i {
+        t_j
+    } else {
+        t_i.max(t_j)
+    }
+}
+
+/// The temperature a tile with gas is held at for the tick, None when it has none: its own, at
+/// least MINIMUM_TEMPERATURE_FOR_PRESSURE (the floor `Tile::pressure` uses, so a tile whose gas
+/// has no positive temperature still has a pressure). A temperature that is not a number stays one,
+/// for the caller to leave the tile alone.
+#[inline]
+fn held_temperature(tile: &Tile, moles: f32) -> Option<f32> {
+    if moles <= 0.0 {
+        return None;
+    }
+    let temperature = tile.temperature();
+    Some(if temperature < MINIMUM_TEMPERATURE_FOR_PRESSURE {
+        MINIMUM_TEMPERATURE_FOR_PRESSURE
+    } else {
+        temperature
+    })
 }
 
 fn flow_flux(
@@ -312,7 +383,11 @@ fn flow_flux(
     let k = settings.conductance;
     let ks = settings.vent_conductance;
 
-    // 1. What each tile is, its walls and its moles.
+    // 1. What each tile is, its walls, its moles and the temperature it is held at. A tile without
+    // gas is held at the mole-weighted temperature of the level's gas (the gas that flows in is
+    // most likely at about that), which on a level at one temperature is exactly that one.
+    let (mut weighted, mut gas_moles) = (0.0f64, 0.0f64);
+    let (mut coldest, mut hottest) = (f32::INFINITY, f32::NEG_INFINITY);
     for i in 0..TILES {
         let tile = prev.get_tile(i);
         let wall = next.get_tile(i).wall;
@@ -323,33 +398,68 @@ fn flow_flux(
             AtmosMode::ExposedTo { .. } => (EXPOSED, tile.gases.moles()),
             _ => (CELL, tile.gases.moles()),
         };
-        if moles.is_finite() && moles >= 0.0 && tile.thermal_energy.is_finite() {
+        let temperature = if kind == SPACE {
+            None
+        } else {
+            held_temperature(tile, moles)
+        };
+        if moles.is_finite()
+            && moles >= 0.0
+            && tile.thermal_energy.is_finite()
+            && temperature.is_none_or(|t| t.is_finite())
+        {
             s.kind[i] = kind;
             s.n_old[i] = moles;
+            // 0 marks a tile without gas until the level's temperature is known.
+            s.temperature[i] = temperature.unwrap_or(0.0) as f64;
+            if let Some(t) = temperature {
+                weighted += moles as f64 * t as f64;
+                gas_moles += moles as f64;
+                coldest = coldest.min(t);
+                hottest = hottest.max(t);
+            }
         } else {
             // Left alone this tick; sanitize() repairs it after.
             s.kind[i] = BLOCKED;
             s.n_old[i] = 0.0;
+            s.temperature[i] = 0.0;
         }
     }
+    let level_temperature = if coldest == hottest {
+        coldest as f64
+    } else if gas_moles > 0.0 && (weighted / gas_moles).is_finite() {
+        weighted / gas_moles
+    } else {
+        T20C as f64
+    };
     for i in 0..TILES {
-        s.n[i] = s.n_old[i] as f64;
-        s.rhs[i] = s.n[i];
+        if s.temperature[i] == 0.0 {
+            s.temperature[i] = level_temperature;
+        }
+        s.p[i] = s.n_old[i] as f64 * s.temperature[i];
+        s.rhs[i] = s.p[i];
     }
     s.solve[0].clear();
     s.solve[1].clear();
 
-    // 2. Open borders, and the cells whose amount would change by more than the tolerance.
+    // 2. Open borders and their conductances, and the cells whose moles would change by more than
+    // the tolerance. The solve balances each cell's pressure: what leaves takes the cell's
+    // temperature with it, what comes in brings its source's, so a border's conductance for the
+    // pressure is its mole conductance times the temperature of the side it flows from
+    // (`upwind_temperature`), the same both ways.
     for i in 0..TILES {
         let kind = s.kind[i];
         if kind != CELL && kind != EXPOSED {
             s.open[i] = 0;
             continue;
         }
+        let t_i = s.temperature[i];
+        let mut coldest = t_i;
         let mut open = 0u8;
         let mut num = 0.0f64;
         let mut den = 1.0f64;
         let mut neighbours = [NO_NEIGHBOUR; 4];
+        let mut conductance = [0.0f64; 4];
         for dir in 0..DIRECTIONS.len() {
             let Some(j) = neighbour(i, dir) else {
                 continue;
@@ -364,25 +474,41 @@ fn flow_flux(
                 continue;
             }
             open |= 1 << dir;
-            if s.kind[j] != SPACE {
+            let g = if s.kind[j] == SPACE {
+                border_conductance(ks, t_i, t_i) * t_i
+            } else {
                 neighbours[dir] = j as u16;
-            }
-            let c = if s.kind[j] == SPACE { ks } else { k };
-            den += c;
-            num += c * (s.n_old[j] as f64 - s.n_old[i] as f64);
+                let t_j = s.temperature[j];
+                coldest = coldest.min(t_j);
+                if s.n_old[i] <= 0.0 || s.n_old[j] <= 0.0 {
+                    // A side without gas has no temperature of its own: the gas that crosses is
+                    // the other side's, at its temperature on both sides, so the border is `c`,
+                    // as in the mole solve, whatever the empty side is held at.
+                    k
+                } else {
+                    border_conductance(k, t_i, t_j) * upwind_temperature(s.p[i], t_i, s.p[j], t_j)
+                }
+            };
+            conductance[dir] = g;
+            den += g;
+            num += g * (s.p[j] - s.p[i]);
         }
         s.open[i] = open;
         s.neighbours[i] = neighbours;
+        s.conductance[i] = conductance;
         s.inv_diagonal[i] = 1.0 / den;
-        if kind == CELL && (num / den).abs() > tolerance(s.n_old[i] as f64) {
+        // The tolerance in pressure: moles times the coldest temperature they can come at.
+        s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
+        // One Jacobi step's change.
+        if kind == CELL && (num / den).abs() > s.tolerance[i] {
             s.flags[i] |= IN_SOLVE;
             s.solve[(i / MAP_SIZE + i % MAP_SIZE) % 2].push(i as u32);
         }
     }
 
-    // 3. Red-black SOR on the cells that need it. A cell joins once a neighbour's amount moved by
-    // more than the tolerance, so a cell left out would never change by more than that. A long
-    // tick is solved in substeps, each from the last one's amounts.
+    // 3. Red-black SOR on the pressures of the cells that need it. A cell joins once a neighbour's
+    // pressure moved by more than the tolerance, so a cell left out would never change by more
+    // than that. A long tick is solved in substeps, each from the last one's pressures.
     let substeps = settings.substeps.max(1);
     if substeps > 1 {
         s.potential.resize(TILES, 0.0);
@@ -393,7 +519,7 @@ fn flow_flux(
             for colour in 0..2 {
                 for at in 0..s.solve[colour].len() {
                     let i = s.solve[colour][at] as usize;
-                    s.rhs[i] = s.n[i];
+                    s.rhs[i] = s.p[i];
                 }
             }
         }
@@ -421,16 +547,17 @@ fn flow_flux(
                     let i = this[at] as usize;
                     at += 1;
                     let nb = s.neighbours[i];
-                    let sum = s.n[nb[0] as usize]
-                        + s.n[nb[1] as usize]
-                        + s.n[nb[2] as usize]
-                        + s.n[nb[3] as usize];
-                    let target = (s.rhs[i] + k * sum) * s.inv_diagonal[i];
+                    let g = &s.conductance[i];
+                    let sum = g[0] * s.p[nb[0] as usize]
+                        + g[1] * s.p[nb[1] as usize]
+                        + g[2] * s.p[nb[2] as usize]
+                        + g[3] * s.p[nb[3] as usize];
+                    let target = (s.rhs[i] + sum) * s.inv_diagonal[i];
                     let open = s.open[i];
-                    let old = s.n[i];
+                    let old = s.p[i];
                     let new = (old + FLUX_OMEGA * (target - old)).max(0.0);
-                    s.n[i] = new;
-                    let tol = tolerance(s.n_old[i] as f64);
+                    s.p[i] = new;
+                    let tol = s.tolerance[i];
                     if (new - old).abs() > tol {
                         moved = true;
                     }
@@ -454,7 +581,7 @@ fn flow_flux(
         }
         if substeps > 1 {
             for i in 0..TILES {
-                s.potential[i] += s.n[i];
+                s.potential[i] += s.p[i];
             }
         }
     }
@@ -524,7 +651,7 @@ fn flow_flux(
         s.mixed.clear();
     }
 
-    // 5. Transfer along the fluxes, from the highest amount down.
+    // 5. Transfer along the fluxes, from the highest pressure down.
     s.order.clear();
     for colour in 0..2 {
         for at in 0..s.solve[colour].len() {
@@ -545,9 +672,10 @@ fn flow_flux(
             }
         }
     }
-    // The fluxes of the whole tick follow the potential: the amount itself with one substep, the
-    // sum of the substeps' amounts with more. Either way they run from high to low potential only.
-    let potential = if substeps > 1 { &s.potential } else { &s.n };
+    // The fluxes of the whole tick follow the potential: the pressure itself with one substep, the
+    // sum of the substeps' pressures with more. Either way they run from high to low potential
+    // only, in pressure: each border's conductance times its potential difference.
+    let potential = if substeps > 1 { &s.potential } else { &s.p };
     s.order.sort_unstable_by(|a, b| {
         potential[*b as usize]
             .total_cmp(&potential[*a as usize])
@@ -566,10 +694,13 @@ fn flow_flux(
                 // Neither side was solved: no flux.
                 continue;
             }
+            // The pressure the solve moves across the border. The moles that carry it are
+            // whatever the source holds at its temperature now, so the flux is kept in pressure.
+            let g = s.conductance[i][dir];
             flux[dir] = if s.kind[j] == SPACE {
-                ks * potential[i]
+                g * potential[i]
             } else if potential[i] > potential[j] {
-                k * (potential[i] - potential[j])
+                g * (potential[i] - potential[j])
             } else {
                 0.0
             };
@@ -579,9 +710,23 @@ fn flow_flux(
             continue;
         }
         if s.kind[i] == EXPOSED {
+            // An environment's gas is at its own temperature, held for the tick: moles.
+            for value in flux.iter_mut() {
+                *value /= s.temperature[i];
+            }
             emit_environment(prev, next, i, &flux, &s.kind);
         } else {
-            let phi = (out / (s.n[i] + out)).clamp(0.0, 1.0);
+            // Everything that flows in has arrived, so the tile is at the temperature it keeps.
+            // It keeps the solved pressure and passes on the pressure it sends, both at that
+            // temperature, so the share it passes on is the pressures' ratio. Gas at another
+            // temperature than the solve held the tile at (hot gas filling an empty tile) then
+            // moves the pressure the solve balanced, not more.
+            let tile = next.get_tile(i);
+            let keep = match held_temperature(tile, tile.gases.moles()) {
+                Some(t) if t.is_finite() => s.p[i],
+                _ => 0.0,
+            };
+            let phi = (out / (keep + out)).clamp(0.0, 1.0);
             pass_on(next, i, &flux, out, phi, &s.kind, &mut stats);
         }
     }
@@ -1415,15 +1560,33 @@ mod tests {
             assert_close(energy, energy0, energy0, "energy");
             // Heat and gases spread through the door: each room has moved at least 2 % of the gap
             // towards the other's temperature (heat moves at today's rate,
-            // heat_spreads_at_todays_rate_in_still_air) and holds the other's gas.
+            // heat_spreads_at_todays_rate_in_still_air) and holds the other's gas, at least 1 % of
+            // its moles. (Before D-036 this was 1 mol, 0.8 % of the hot room's start; at equal
+            // pressure the hot room holds fewer moles.)
             let (a, b) = (map.get(52, 52), map.get(68, 57));
+            println!(
+                "SEALED\tknob {knob}\t{tick} s\thot room {:.1} K {:.2} mol, plasma {:.3}\tcold room {:.1} K {:.2} mol, oxygen {:.3}",
+                a.temperature(),
+                a.gases.moles(),
+                a.gases.plasma(),
+                b.temperature(),
+                b.gases.moles(),
+                b.gases.o2()
+            );
             assert!(
                 a.temperature() < 600.0 - 9.0 && b.temperature() > 150.0 + 9.0,
                 "knob {knob}, {tick} s ticks: temperatures {} and {}",
                 a.temperature(),
                 b.temperature()
             );
-            assert!(a.gases.plasma() > 1.0 && b.gases.o2() > 1.0);
+            assert!(
+                a.gases.plasma() > 0.01 * a.gases.moles() && b.gases.o2() > 0.01 * b.gases.moles(),
+                "knob {knob}, {tick} s ticks: plasma {} of {} in the hot room, oxygen {} of {} in the cold one",
+                a.gases.plasma(),
+                a.gases.moles(),
+                b.gases.o2(),
+                b.gases.moles()
+            );
         }
     }
 
@@ -1572,8 +1735,634 @@ mod tests {
         }
     }
 
+    /// Two sealed 10x10 rooms with the same nitrogen on every tile, the west one at 300 K and the
+    /// east one at 900 K, joined by a door tile at 600 K. Returns the map and the two rooms' tiles.
+    fn hot_cold_pair(settings: AirSettings) -> (Map, Vec<(i32, i32)>, Vec<(i32, i32)>) {
+        let mut map = Map::new(settings);
+        map.room(
+            50,
+            50,
+            10,
+            10,
+            &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], 300.0),
+        );
+        let cold = std::mem::take(&mut map.cells);
+        map.room(
+            61,
+            50,
+            10,
+            10,
+            &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], 900.0),
+        );
+        let hot = std::mem::take(&mut map.cells);
+        map.set(
+            60,
+            54,
+            &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], 600.0),
+        );
+        (map, cold, hot)
+    }
+
+    /// The mean pressure and the total moles of `cells`.
+    fn room_state(map: &Map, cells: &[(i32, i32)]) -> (f64, f64) {
+        let pressure: f64 = cells
+            .iter()
+            .map(|c| map.get(c.0, c.1).pressure() as f64)
+            .sum::<f64>()
+            / cells.len() as f64;
+        let moles: f64 = map.moles_of(cells).iter().map(|&n| n as f64).sum();
+        (pressure, moles)
+    }
+
+    /// D-036: the solve equalises pressure, so a hot room pushes air into a cold one. In the hot/cold
+    /// pair, flow phase only: the rooms' mean pressures come within 2 % of each other, the hot room
+    /// ends with fewer moles than the cold one, and the game time that takes is the same at 0.1,
+    /// 0.15 and 0.25 s ticks within D-026's 11 %. The knob sets only the conductance towards space,
+    /// so both of its ends give the same time here. On the way the pressure gap only shrinks (no
+    /// overshoot past the tolerance), and no tile goes negative, non-finite or above the starting
+    /// total. Legacy still moves the air too.
+    #[test]
+    fn hot_room_pushes_air_into_cold_room() {
+        println!("HOTCOLD\tknob\ttick_s\ttick\tcold_p\thot_p\tcold_n\thot_n\tgap");
+        let mut times = Vec::new();
+        for knob in [FAST, SLOW] {
+            for tick in [0.1f32, 0.15, 0.25] {
+                let (map, cold, hot) = hot_cold_pair(AirSettings::flux_for(knob, tick));
+                let (_, cold_n0) = room_state(&map, &cold);
+                let (_, hot_n0) = room_state(&map, &hot);
+                let (gases0, _) = map.totals();
+                let total0: f64 = gases0.iter().sum();
+                let gap = |map: &Map| {
+                    let (cp, _) = room_state(map, &cold);
+                    let (hp, _) = room_state(map, &hot);
+                    (hp - cp) / ((hp + cp) / 2.0)
+                };
+                let mut last = gap(&map);
+                let mut equal_at = 0.0f64;
+                for n in 1..=(60.0 / tick).round() as usize {
+                    map.flow();
+                    let now = gap(&map);
+                    let (cp, cn) = room_state(&map, &cold);
+                    let (hp, hn) = room_state(&map, &hot);
+                    if n <= 20 || n % 20 == 0 {
+                        println!(
+                            "HOTCOLD\t{knob}\t{tick}\t{n}\t{cp:.3}\t{hp:.3}\t{cn:.1}\t{hn:.1}\t{now:.5}"
+                        );
+                    }
+                    // The gap shrinks every tick and never turns over by more than the tolerance.
+                    assert!(
+                        now >= -1e-3 && now <= last + 1e-3,
+                        "knob {knob}, {tick} s, tick {n}: gap {now} after {last}"
+                    );
+                    if equal_at == 0.0 && now <= 0.02 {
+                        // Interpolated on the log of the gap, as vent_seconds does.
+                        let part = (last / 0.02).ln() / (last / now.max(1e-9)).ln();
+                        equal_at = (n as f64 - 1.0 + part) * tick as f64;
+                    }
+                    last = now;
+                    let (gases, _) = map.totals();
+                    for &(x, y) in cold.iter().chain(&hot) {
+                        let moles = map.get(x, y).gases.moles() as f64;
+                        assert!(moles <= total0, "({x}, {y}) holds {moles} of {total0}");
+                    }
+                    assert_close(gases.iter().sum(), total0, total0, "moles");
+                }
+                let (_, cold_n) = room_state(&map, &cold);
+                let (_, hot_n) = room_state(&map, &hot);
+                assert!(
+                    equal_at > 0.0 && cold_n > 1.2 * cold_n0 && hot_n < 0.8 * hot_n0,
+                    "knob {knob}, {tick} s: equal at {equal_at} s, cold {cold_n}, hot {hot_n}"
+                );
+                println!("HOTCOLDEQUAL\t{knob}\t{tick}\t{equal_at:.3} s");
+                times.push(equal_at);
+            }
+        }
+        let min = times.iter().cloned().fold(f64::INFINITY, f64::min);
+        let max = times.iter().cloned().fold(0.0, f64::max);
+        assert!((max - min) / min <= 0.11, "equal-pressure times {times:?}");
+        assert_eq!(times[..3], times[3..], "the knob changed a sealed pair");
+
+        // Legacy, unchanged: the hot room still loses gas to the cold one.
+        let (map, cold, hot) = hot_cold_pair(AirSettings::legacy());
+        let (_, hot_n0) = room_state(&map, &hot);
+        for _ in 0..120 {
+            map.flow();
+        }
+        let (_, cold_n) = room_state(&map, &cold);
+        let (_, hot_n) = room_state(&map, &hot);
+        println!("HOTCOLDLEGACY\t120 ticks\tcold_n {cold_n:.1}\thot_n {hot_n:.1}");
+        assert!(
+            hot_n < 0.9 * hot_n0 && cold_n > hot_n,
+            "legacy: {cold_n} {hot_n}"
+        );
+    }
+
+    /// At one temperature the pressure solve is the mole solve, which never read the temperature:
+    /// a venting room and hall at T20C lose exactly the same moles on every tile, tick by tick, as
+    /// the same maps at twice T20C (a power of two, so every product and quotient of the solve
+    /// scales without rounding), at one substep and at two. At 500 K the rounding differs, so SOR
+    /// stops at other passes: the room's moles then agree within 1e-4 and each tile's within ten
+    /// times the solve's tolerance (the largest gap is printed).
+    #[test]
+    fn uniform_temperature_solves_moles_as_before() {
+        for scenario in ["room10", "hall30"] {
+            for tick in [0.15f32, 0.25] {
+                let settings = AirSettings::flux_for(FAST, tick);
+                let (warm, _) = vent_map(scenario, settings);
+                let at = |temperature: f32| {
+                    let (map, _) = vent_map(scenario, settings);
+                    for &(x, y) in &map.cells {
+                        let mut tile = map.get(x, y);
+                        tile.thermal_energy = temperature * tile.heat_capacity();
+                        map.set(x, y, &tile);
+                    }
+                    map
+                };
+                let (double, hot) = (at(2.0 * T20C), at(500.0));
+                let mut widest = 0.0f32;
+                for n in 1..=12 {
+                    warm.flow();
+                    double.flow();
+                    hot.flow();
+                    for &(x, y) in &warm.cells {
+                        let a = warm.get(x, y).gases.values;
+                        assert_eq!(
+                            a,
+                            double.get(x, y).gases.values,
+                            "{scenario} {tick} s tick {n} ({x}, {y}) at 2 T20C"
+                        );
+                        let (a, b) = (warm.get(x, y).gases.moles(), hot.get(x, y).gases.moles());
+                        widest = widest.max((a - b).abs());
+                        assert!(
+                            ((a - b).abs() as f64) <= 10.0 * tolerance(a as f64),
+                            "{scenario} {tick} s tick {n} ({x}, {y}): {a} at T20C, {b} at 500 K"
+                        );
+                    }
+                    let room = |map: &Map| {
+                        map.moles_of(&map.cells)
+                            .iter()
+                            .map(|&v| v as f64)
+                            .sum::<f64>()
+                    };
+                    assert_close(
+                        room(&hot),
+                        room(&warm),
+                        room(&warm),
+                        &format!("{scenario} {tick} s tick {n} room at 500 K"),
+                    );
+                }
+                println!("UNIFORM\t{scenario}\t{tick} s\twidest tile gap at 500 K {widest:.5} mol");
+            }
+        }
+    }
+
+    /// A sealed map with mixed temperatures, flow phase only: a cold room, a hot one, a fire-hot
+    /// one with plasma and oxygen and an empty one, joined by doors. Over 200 ticks at 0.1 and
+    /// 0.25 s every gas and the thermal energy stay as they were, nothing goes negative or
+    /// non-finite (`totals` checks each tile), and the solve converges every tick (no fallback to
+    /// legacy, which would conserve too).
+    #[test]
+    fn mixed_temperature_map_conserves_every_gas_and_energy() {
+        for tick in [0.1f32, 0.25] {
+            let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+            map.room(
+                20,
+                20,
+                6,
+                6,
+                &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 90.0), (GAS_O2, 20.0)], 150.0),
+            );
+            map.room(
+                27,
+                20,
+                6,
+                6,
+                &gas_tile(AtmosMode::Sealed, &[(GAS_CO2, 60.0), (GAS_N2, 40.0)], 900.0),
+            );
+            map.room(
+                20,
+                27,
+                6,
+                6,
+                &gas_tile(
+                    AtmosMode::Sealed,
+                    &[(GAS_PLASMA, 30.0), (GAS_O2, 70.0)],
+                    2500.0,
+                ),
+            );
+            map.room(27, 27, 6, 6, &vacuum());
+            for (x, y) in [(26, 22), (22, 26), (30, 26), (26, 29)] {
+                map.set(x, y, &vacuum());
+            }
+            let (gases0, energy0) = map.totals();
+            for n in 0..200 {
+                let stats = map.flow();
+                assert!(!stats.fell_back, "{tick} s tick {n}: {stats:?}");
+                let (gases, energy) = map.totals();
+                for gas in 0..GAS_COUNT {
+                    assert_close(
+                        gases[gas],
+                        gases0[gas],
+                        gases0[gas],
+                        &format!("{tick} s tick {n} gas {gas}"),
+                    );
+                }
+                assert_close(
+                    energy,
+                    energy0,
+                    energy0,
+                    &format!("{tick} s tick {n} energy"),
+                );
+            }
+            // The empty room filled.
+            assert!(
+                map.get(30, 30).gases.moles() > 10.0,
+                "{tick} s: {:?}",
+                map.get(30, 30)
+            );
+        }
+    }
+
+    /// A hot room opening into an empty dead end (review-s09c finding 1). A 5x5 room of nitrogen,
+    /// 100 mol a tile, at 1000 K or 2500 K, its door into an empty 10x1 corridor, and a sealed
+    /// 40x40 room elsewhere on the level, either at the hot room's temperature or colder (293.15 K
+    /// and 150 K), at 0.1 and 0.25 s ticks, flow phase only. Along the line from the room's edge
+    /// tile through the door to the dead end, after tick 1: the moles do not rise downstream by
+    /// more than ten times the solve's tolerance, and no corridor tile holds more than the edge
+    /// tile. Over the next 30 ticks no border's pressure difference turns over by more than 0.5 %
+    /// of the room's starting pressure and the edge to dead end difference never grows by more
+    /// than that (no ping-pong; 9ddbaae92a's own profile at 0.25 s wiggles by 0.2 % on tick 2).
+    /// Tick 1 is the 9ddbaae92a mole solve's: within 1e-4 mol (float rounding) on the hot level,
+    /// and within 0.1 mol on the colder ones (the corridor's gas comes from the hot room whatever
+    /// the level's other gas is at; the solve stops at a tighter tolerance there, set by the colder
+    /// temperature the empty tiles are held at).
+    #[test]
+    fn hot_room_fills_an_empty_dead_end_without_pile_up() {
+        // 9ddbaae92a, tick 1, moles from the edge tile (24, 22) to the dead end (35, 22).
+        let base: [(f32, [f32; 12]); 2] = [
+            (
+                0.1,
+                [
+                    75.61733, 67.9517, 61.3067, 55.585735, 50.70067, 46.56672, 43.14009, 40.3552,
+                    38.176792, 36.576595, 35.496555, 34.99175,
+                ],
+            ),
+            (
+                0.25,
+                [
+                    71.400856, 69.64015, 67.898155, 66.22602, 64.654785, 63.218845, 61.940887,
+                    60.859234, 59.95502, 59.29959, 58.787746, 58.60439,
+                ],
+            ),
+        ];
+        let line: Vec<(i32, i32)> = (24..=35).map(|x| (x, 22)).collect();
+        println!("DEADEND\ttick_s\thot\tlevel\ttick 1 moles, edge to dead end");
+        for (tick, base) in base {
+            for (hot, level) in [
+                (1000.0f32, 1000.0f32),
+                (1000.0, T20C),
+                (2500.0, 2500.0),
+                (2500.0, 150.0),
+            ] {
+                let what = format!("{tick} s, {hot} K room, {level} K level");
+                let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+                map.room(
+                    20,
+                    20,
+                    5,
+                    5,
+                    &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], hot),
+                );
+                map.room(26, 22, 10, 1, &vacuum());
+                map.set(25, 22, &vacuum());
+                map.room(
+                    60,
+                    60,
+                    40,
+                    40,
+                    &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], level),
+                );
+                let tolerance_p = 0.005 * map.get(24, 22).pressure() as f64;
+                let pressures = |map: &Map| -> Vec<f64> {
+                    line.iter()
+                        .map(|c| map.get(c.0, c.1).pressure() as f64)
+                        .collect()
+                };
+
+                let stats = map.flow();
+                assert!(!stats.fell_back, "{what}: {stats:?}");
+                let n = map.moles_of(&line);
+                println!("DEADEND\t{tick}\t{hot}\t{level}\t{n:?}");
+                for x in 1..n.len() {
+                    assert!(
+                        n[x] as f64 <= n[x - 1] as f64 + 10.0 * tolerance(n[x - 1] as f64),
+                        "{what}: tick 1 moles rise downstream at x {}: {n:?}",
+                        24 + x
+                    );
+                    assert!(
+                        n[x] <= n[0],
+                        "{what}: tick 1 x {} holds more than the room's edge: {n:?}",
+                        24 + x
+                    );
+                }
+                for x in 0..n.len() {
+                    let within = if hot == level { 1e-4 } else { 0.1 };
+                    assert!(
+                        ((n[x] - base[x]).abs() as f64) <= within,
+                        "{what}: tick 1 at x {}: {} mol, 9ddbaae92a {} mol",
+                        24 + x,
+                        n[x],
+                        base[x]
+                    );
+                }
+
+                let p = pressures(&map);
+                let mut gap = p[0] - p[p.len() - 1];
+                for t in 2..=31 {
+                    let stats = map.flow();
+                    assert!(!stats.fell_back, "{what} tick {t}: {stats:?}");
+                    let p = pressures(&map);
+                    for x in 1..p.len() {
+                        assert!(
+                            p[x] <= p[x - 1] + tolerance_p,
+                            "{what} tick {t}: pressure rises downstream at x {}: {p:?}",
+                            24 + x
+                        );
+                    }
+                    let now = p[0] - p[p.len() - 1];
+                    assert!(
+                        now <= gap + tolerance_p,
+                        "{what} tick {t}: edge to dead end gap {now} after {gap}"
+                    );
+                    gap = now;
+                }
+            }
+        }
+    }
+
+    /// The solve's pressure balance counts the gas that crosses a border at the temperature of the
+    /// side it flows from (`upwind_temperature`). Two walled-in nitrogen tiles, one at 900 K and
+    /// one at 300 K, with mixing off: the tick then moves exactly the moles the balance implies,
+    /// `g dp0 (a + a^2 + ...)` over the substeps with `a = 1 / (1 + 2 g T_up)`, `T_up` the
+    /// temperature of the side with the higher pressure, and the pressures meet without turning
+    /// over. Once with the hot tile at the higher pressure (equal moles) and once with the cold one
+    /// (four times the moles), at 0.1, 0.15 and 0.25 s ticks.
+    #[test]
+    fn solve_counts_crossing_gas_at_its_source_temperature() {
+        println!("UPWIND\tcold_n\ttick_s\tmoved\texpected\tgap_after/gap0\texpected");
+        for cold_moles in [100.0f32, 400.0] {
+            for tick in [0.1f32, 0.15, 0.25] {
+                let mut settings = AirSettings::flux_for(FAST, tick);
+                settings.mixing_share = 0.0;
+                let mut map = Map::new(settings);
+                map.room(
+                    50,
+                    50,
+                    2,
+                    1,
+                    &gas_tile(AtmosMode::Sealed, &[(GAS_N2, cold_moles)], 300.0),
+                );
+                map.set(
+                    51,
+                    50,
+                    &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], 900.0),
+                );
+                let state = |map: &Map, x: i32| {
+                    let tile = map.get(x, 50);
+                    let moles = tile.gases.moles() as f64;
+                    (moles, moles * tile.temperature() as f64)
+                };
+                let ((cold_n0, cold_p0), (hot_n0, hot_p0)) = (state(&map, 50), state(&map, 51));
+                // The side with the higher pressure sends.
+                let (high, low, t_up, high_n0) = if hot_p0 > cold_p0 {
+                    (51, 50, 900.0f64, hot_n0)
+                } else {
+                    (50, 51, 300.0f64, cold_n0)
+                };
+                let gap0 = (hot_p0 - cold_p0).abs();
+                let g = border_conductance(settings.conductance, 300.0, 900.0);
+                let a = 1.0 / (1.0 + 2.0 * g * t_up);
+                let expected = g
+                    * gap0
+                    * (1..=settings.substeps)
+                        .map(|s| a.powi(s as i32))
+                        .sum::<f64>();
+
+                let stats = map.flow();
+                assert!(!stats.fell_back, "{cold_moles} mol, {tick} s: {stats:?}");
+                let (high_n, high_p) = state(&map, high);
+                let (_, low_p) = state(&map, low);
+                let moved = high_n0 - high_n;
+                let gap = (high_p - low_p) / gap0;
+                assert!(
+                    (moved - expected).abs() <= 0.01 * expected,
+                    "{cold_moles} mol, {tick} s: moved {moved} mol, the balance implies {expected}"
+                );
+                // The pressures the tick leaves are the solved ones: the gap shrinks by `a` per
+                // substep and does not turn over. The solve's tolerance, amplified by
+                // `2 g T_up`, leaves about 0.1 % of the start gap.
+                let gap_expected = a.powi(settings.substeps as i32);
+                println!(
+                    "UPWIND\t{cold_moles}\t{tick}\t{moved:.4}\t{expected:.4}\t{gap:.5}\t{gap_expected:.5}"
+                );
+                assert!(
+                    (gap - gap_expected).abs() <= 0.01,
+                    "{cold_moles} mol, {tick} s: pressure gap {gap} of the start after one tick, the balance implies {gap_expected}"
+                );
+            }
+        }
+    }
+
+    /// The solve's tolerance holds in moles at a hot/cold border: a cell's pressure may be off by
+    /// its mole tolerance times the coldest temperature next to it, the coldest the moles can come
+    /// at. A walled-in nitrogen tile at 150 K beside one at 2500 K, mixing off, one 0.1 s tick,
+    /// the cold tile at the higher pressure (100 mol beside 1, 1000 beside 10, 2000 beside 100):
+    /// each tile ends within ten times its mole tolerance of the balance's closed form
+    /// `g dp0 / (1 + 2 g T_up)` (four times at most today; with the tolerance taken from the hotter
+    /// side's temperature the cold tile is off by fifteen to forty-four times).
+    #[test]
+    fn hot_cold_border_solves_to_the_mole_tolerance() {
+        for (n_cold, n_hot) in [(100.0f32, 1.0f32), (1000.0, 10.0), (2000.0, 100.0)] {
+            let mut settings = AirSettings::flux_for(FAST, 0.1);
+            settings.mixing_share = 0.0;
+            assert_eq!(settings.substeps, 1);
+            let mut map = Map::new(settings);
+            map.room(
+                50,
+                50,
+                2,
+                1,
+                &gas_tile(AtmosMode::Sealed, &[(GAS_N2, n_cold)], 150.0),
+            );
+            map.set(
+                51,
+                50,
+                &gas_tile(AtmosMode::Sealed, &[(GAS_N2, n_hot)], 2500.0),
+            );
+            let state = |map: &Map, x: i32| {
+                let tile = map.get(x, 50);
+                let moles = tile.gases.moles() as f64;
+                (moles, moles * tile.temperature() as f64)
+            };
+            let ((cold_n0, cold_p0), (hot_n0, hot_p0)) = (state(&map, 50), state(&map, 51));
+            let t_up = if hot_p0 > cold_p0 { 2500.0 } else { 150.0 };
+            let g = border_conductance(settings.conductance, 150.0, 2500.0);
+            // Moles from the hot tile to the cold one; negative the other way.
+            let moved = g * (hot_p0 - cold_p0) / (1.0 + 2.0 * g * t_up);
+
+            let stats = map.flow();
+            assert!(!stats.fell_back, "{n_cold}/{n_hot} mol: {stats:?}");
+            let (cold_n, hot_n) = (state(&map, 50).0, state(&map, 51).0);
+            for (what, n, expected, n0) in [
+                ("cold", cold_n, cold_n0 + moved, cold_n0),
+                ("hot", hot_n, hot_n0 - moved, hot_n0),
+            ] {
+                assert!(
+                    (n - expected).abs() <= 10.0 * tolerance(n0),
+                    "{n_cold}/{n_hot} mol: the {what} tile holds {n} mol, the balance {expected}"
+                );
+            }
+        }
+    }
+
+    /// A tile with gas but no positive or no finite temperature goes through the solve without
+    /// harm: one at 0 K and one at -50 K inside a room of air (sinks), and one at 0 K and one at
+    /// -100 K each next to two empty tiles (sources) are held at MINIMUM_TEMPERATURE_FOR_PRESSURE,
+    /// so the sinks take air in and the sources pass gas on; one with NaN energy and one whose
+    /// finite energy over a tiny heat capacity is an infinite temperature are left alone. Over 30
+    /// ticks at 0.1 and 0.25 s: the solve converges every tick, no tile goes negative or
+    /// non-finite, every gas stays as it was, and the two left alone are unchanged. With the cold
+    /// tiles at 0 K the energy stays as it was too. With negative energy it is only never lost:
+    /// a tile that passes gas on keeps at least 0 J (`pass_on`, as in 9ddbaae92a), so the total
+    /// may rise by at most the negative energy there was.
+    #[test]
+    fn tile_without_a_positive_temperature_goes_through_the_solve() {
+        for (tick, sink_temperature, source_temperature) in [
+            (0.1f32, 0.0f32, 0.0f32),
+            (0.25, 0.0, 0.0),
+            (0.1, -50.0, -100.0),
+            (0.25, -50.0, -100.0),
+        ] {
+            let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+            map.room(20, 20, 8, 5, &air());
+            let at_temperature = |mut tile: Tile, temperature: f32| {
+                tile.thermal_energy = temperature * tile.heat_capacity();
+                tile
+            };
+            let (zero_sink, negative_sink) = ((22, 22), (25, 22));
+            map.set(zero_sink.0, zero_sink.1, &at_temperature(air(), 0.0));
+            map.set(
+                negative_sink.0,
+                negative_sink.1,
+                &at_temperature(air(), sink_temperature),
+            );
+            let mut nan = air();
+            nan.thermal_energy = f32::NAN;
+            map.set(23, 24, &nan);
+            let mut infinite = gas_tile(AtmosMode::Sealed, &[(GAS_N2, 1e-30)], 0.0);
+            infinite.thermal_energy = 1e10;
+            assert!(infinite.temperature().is_infinite() && infinite.thermal_energy.is_finite());
+            map.set(26, 24, &infinite);
+            let left_alone = [((23, 24), nan), ((26, 24), infinite)];
+            let (zero_source, negative_source) = ((20, 30), (20, 33));
+            for ((x, y), temperature) in
+                [(zero_source, 0.0f32), (negative_source, source_temperature)]
+            {
+                map.room(x, y, 3, 1, &vacuum());
+                map.set(
+                    x,
+                    y,
+                    &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], temperature),
+                );
+            }
+            let moles = |map: &Map, at: (i32, i32)| map.get(at.0, at.1).gases.moles();
+            let start: Vec<f32> = [zero_sink, negative_sink, zero_source, negative_source]
+                .iter()
+                .map(|&at| moles(&map, at))
+                .collect();
+            // Every gas and the energy over the tiles that take part; the energy may be negative.
+            let totals = |map: &Map, tick_n: usize| {
+                let mut gases = [0.0f64; GAS_COUNT];
+                let (mut energy, mut scale) = (0.0f64, 0.0f64);
+                for &(x, y) in &map.cells {
+                    let tile = map.get(x, y);
+                    if left_alone.iter().any(|(at, _)| *at == (x, y)) {
+                        continue;
+                    }
+                    for gas in 0..GAS_COUNT {
+                        let v = tile.gases.values[gas];
+                        assert!(
+                            v.is_finite() && v >= 0.0,
+                            "{tick} s tick {tick_n} ({x}, {y}): gas {gas} = {v}"
+                        );
+                        gases[gas] += v as f64;
+                    }
+                    assert!(
+                        tile.thermal_energy.is_finite(),
+                        "{tick} s tick {tick_n} ({x}, {y}): {tile:?}"
+                    );
+                    energy += tile.thermal_energy as f64;
+                    scale += tile.thermal_energy.abs() as f64;
+                }
+                (gases, energy, scale)
+            };
+            let (gases0, energy0, scale0) = totals(&map, 0);
+            // The negative energy on the map at the start, as a positive number.
+            let negative0 = (scale0 - energy0) / 2.0;
+            for n in 1..=30 {
+                let stats = map.flow();
+                assert!(!stats.fell_back, "{tick} s tick {n}: {stats:?}");
+                let (gases, energy, _) = totals(&map, n);
+                for gas in 0..GAS_COUNT {
+                    assert_close(
+                        gases[gas],
+                        gases0[gas],
+                        gases0[gas],
+                        &format!("{tick} s tick {n} gas {gas}"),
+                    );
+                }
+                let what = format!("{sink_temperature} K {tick} s tick {n} energy");
+                if negative0 > 0.0 {
+                    assert!(
+                        energy >= energy0 - 1e-4 * scale0
+                            && energy <= energy0 + negative0 + 1e-4 * scale0,
+                        "{what}: {energy}, started at {energy0} with {negative0} below 0"
+                    );
+                } else {
+                    assert_close(energy, energy0, scale0, &what);
+                }
+                for ((x, y), tile) in &left_alone {
+                    let now = map.get(*x, *y);
+                    assert!(
+                        now.gases.values == tile.gases.values
+                            && now.thermal_energy.to_bits() == tile.thermal_energy.to_bits(),
+                        "{tick} s tick {n} ({x}, {y}) changed: {now:?}"
+                    );
+                }
+                if n == 1 {
+                    let now: Vec<f32> = [zero_sink, negative_sink, zero_source, negative_source]
+                        .iter()
+                        .map(|&at| moles(&map, at))
+                        .collect();
+                    println!(
+                        "FLOOR\t{sink_temperature} K\t{tick} s\tafter tick 1: {start:?} -> {now:?} mol"
+                    );
+                    assert!(
+                        now[0] > start[0] + 1.0 && now[1] > start[1] + 1.0,
+                        "{tick} s: the sinks took in no air: {start:?} -> {now:?}"
+                    );
+                    assert!(
+                        now[2] < start[2] - 1.0 && now[3] < start[3] - 1.0,
+                        "{tick} s: the sources passed on no gas: {start:?} -> {now:?}"
+                    );
+                }
+            }
+        }
+    }
+
     /// Still air under both models: a hot sealed tile cools, a hot no-decay tile does not, a
-    /// uniform room on fire burns the same, and an exposed tile feeds its room with its own air.
+    /// uniform room on fire burns the same, and an exposed tile feeds its room with its own air,
+    /// never above the environment's moles on the way.
     #[test]
     fn modes_and_reactions_match_legacy_in_still_air() {
         let build = |settings: AirSettings| {
@@ -1619,25 +2408,46 @@ mod tests {
         );
         assert!(flux.get(32, 12).fuel_burnt > 0.0, "the fire did not burn");
 
-        // Exposed to an environment of nitrogen: a vacuum room fills with it.
-        let mut map = Map::new(AirSettings::flux(FAST));
-        let environment = gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], T20C);
-        let id = map.buffers.create_environment(environment);
-        map.room(10, 10, 4, 4, &vacuum());
-        let mut exposed = vacuum();
-        exposed.mode = AtmosMode::ExposedTo { environment_id: id };
-        map.set(14, 12, &exposed);
-        for _ in 0..40 {
-            map.tick();
-        }
-        for &(x, y) in &map.cells {
-            let tile = map.get(x, y);
-            assert!(
-                (tile.gases.n2() - 100.0).abs() < 1.0,
-                "({x}, {y}) {}",
-                tile.gases.n2()
+        // Exposed to an environment of nitrogen: a vacuum room fills with it. A hot environment
+        // checks that its flux is turned into moles at its own temperature.
+        for environment_temperature in [T20C, 1000.0] {
+            let mut map = Map::new(AirSettings::flux(FAST));
+            let environment = gas_tile(
+                AtmosMode::Sealed,
+                &[(GAS_N2, 100.0)],
+                environment_temperature,
             );
-            assert!((tile.temperature() - T20C).abs() < 1.0);
+            let id = map.buffers.create_environment(environment);
+            map.room(10, 10, 4, 4, &vacuum());
+            let mut exposed = vacuum();
+            exposed.mode = AtmosMode::ExposedTo { environment_id: id };
+            map.set(14, 12, &exposed);
+            for n in 0..40 {
+                map.tick();
+                // The environment sends moles, not its pressure: no tile it feeds holds more than it.
+                for &(x, y) in &map.cells {
+                    let moles = map.get(x, y).gases.moles();
+                    assert!(
+                        moles <= 101.0,
+                        "{environment_temperature} K, tick {n} ({x}, {y}): {moles} mol"
+                    );
+                }
+            }
+            for &(x, y) in &map.cells {
+                let tile = map.get(x, y);
+                assert!(
+                    (tile.gases.n2() - 100.0).abs() < 1.0,
+                    "{environment_temperature} K ({x}, {y}) {}",
+                    tile.gases.n2()
+                );
+                // Sealed tiles lose a little heat each tick, so a hot room ends just under its source.
+                assert!(
+                    (tile.temperature() - environment_temperature).abs()
+                        < (0.01 * environment_temperature).max(1.0),
+                    "{environment_temperature} K ({x}, {y}): {} K",
+                    tile.temperature()
+                );
+            }
         }
     }
 
@@ -1893,10 +2703,11 @@ mod tests {
     }
 
     /// Heat crosses between two still rooms at today's rate: a 10x10 room, its west half warmer than
-    /// its east half at the same moles (so no bulk flow), flow phase only. Each tick the cold half's
-    /// temperature rise (summed over its tiles) is within 10 % of legacy's, and the flux model keeps
-    /// the energy exact. The energy each half gains is printed too: legacy's includes gas its
-    /// pressure-bias wind pushes across, which the flux model does not move between equal moles.
+    /// its east half at the same pressure (so no bulk flow; the cold half holds more moles), flow
+    /// phase only. Each tick the cold half's temperature rise (summed over its tiles) is within
+    /// 10 % of legacy's, and the flux model keeps the energy exact. The energy each half gains is
+    /// printed too. (Before D-036 the halves held the same moles: the flux model then moved no gas,
+    /// but now a 7 % pressure gap is a wind.)
     #[test]
     fn heat_spreads_at_todays_rate_in_still_air() {
         println!("HEAT\tcase\tmodel\ttick\tcold_rise_K\tcold_energy_gain\thot_energy_loss");
@@ -1919,7 +2730,8 @@ mod tests {
                 let cold: Vec<(i32, i32)> =
                     map.cells.iter().copied().filter(|c| c.0 >= 65).collect();
                 for &(x, y) in &cold {
-                    map.set(x, y, &gas_tile(AtmosMode::Sealed, &[(GAS_N2, 100.0)], cool));
+                    let moles = 100.0 * warm / cool;
+                    map.set(x, y, &gas_tile(AtmosMode::Sealed, &[(GAS_N2, moles)], cool));
                 }
                 let hot: Vec<(i32, i32)> = map.cells.iter().copied().filter(|c| c.0 < 65).collect();
                 let energy = |cells: &[(i32, i32)]| -> f64 {
