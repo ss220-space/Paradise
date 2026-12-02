@@ -141,8 +141,6 @@
 ///from base of /datum/element/after_attack/Detach(): (proc_ref)
 #define COMSIG_ITEM_UNREGISTER_AFTERATTACK "unregister_item_afterattack"
 
-#define COMSIG_MASKFILTER_UPDATE_STATE "ttsfilter_update_state"
-
 /// Sent after addind a camera to the cameranet datum (/datum/cameranet/proc/addCamera(obj/machinery/camera/c))
 #define COMSIG_CAMERANET_CAMERA_ADDED "cameranet_camera_added"
 
@@ -163,4 +161,12 @@
 
 /// fired on the source datum whenever an event is added for it in the event logger: (/datum/event_logger_track/track, list/event_data)
 #define COMSIG_EVLOG_EVENT_ADDED "evlog_event_added"
+
+// Gas mixture signals(don't work with tile atmos)
+/// From /datum/gas_mixture/proc/merge: ()
+#define COMSIG_GASMIX_MERGED "comsig_gasmix_merged"
+/// From /datum/gas_mixture/proc/remove: ()
+#define COMSIG_GASMIX_REMOVED "comsig_gasmix_removed"
+/// From /datum/gas_mixture/proc/react: ()
+#define COMSIG_GASMIX_REACTED "comsig_gasmix_reacted"
 

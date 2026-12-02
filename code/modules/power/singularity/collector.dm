@@ -55,7 +55,7 @@ GLOBAL_LIST_EMPTY(rad_collectors)
 		last_drain_efficiency = 0
 		return ..()
 
-	var/available_plasma = loaded_tank.air_contents.toxins()
+	var/available_plasma = loaded_tank.air_contents.moles[/datum/gas/plasma]
 	if(!available_plasma)
 		investigate_log(span_red("out of fuel."), INVESTIGATE_ENGINE)
 		playsound(src, 'sound/machines/ding.ogg', 50, TRUE)
@@ -67,7 +67,7 @@ GLOBAL_LIST_EMPTY(rad_collectors)
 	// supply this tick, so output stays full while fuelled and tapers off as the tank runs dry.
 	var/wanted_drain = powerproduction_drain * drain_ratio * seconds_per_tick
 	var/gas_drained = min(wanted_drain, available_plasma)
-	loaded_tank.air_contents.set_toxins(available_plasma - gas_drained)
+	loaded_tank.air_contents.set_gas(/datum/gas/plasma, available_plasma - gas_drained)
 	last_drain_efficiency = wanted_drain ? gas_drained / wanted_drain : 0
 
 	return ..()
@@ -86,7 +86,7 @@ GLOBAL_LIST_EMPTY(rad_collectors)
 		"You turn the [name] [active ? "on" : "off"]."
 	)
 	add_fingerprint(user)
-	investigate_log("turned [active ? span_green("on") : span_red("off")] by [key_name_log(user)]. [loaded_tank ? "Fuel: [round(loaded_tank.air_contents.toxins() / RAD_COLLECTOR_FUEL_PERCENT_DIVISOR)]%" : span_red("It is empty")].", INVESTIGATE_ENGINE)
+	investigate_log("turned [active ? span_green("on") : span_red("off")] by [key_name_log(user)]. [loaded_tank ? "Fuel: [round(loaded_tank.air_contents.moles[/datum/gas/plasma] / RAD_COLLECTOR_FUEL_PERCENT_DIVISOR)]%" : span_red("It is empty")].", INVESTIGATE_ENGINE)
 
 /obj/machinery/power/energy_accumulator/rad_collector/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(user.a_intent == INTENT_HARM)
