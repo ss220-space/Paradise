@@ -151,3 +151,9 @@
 		var/mob/living/carbon/human/human = target
 		human.apply_status_effect(/datum/status_effect/cursed_flame, 5 SECONDS, null)
 	return ..()
+
+/mob/living/simple_animal/hostile/wisp/update_icon_state()
+	if(orbiting)
+		icon_state = "wisp_orbit"
+		return
+	icon_state = "wisp"
