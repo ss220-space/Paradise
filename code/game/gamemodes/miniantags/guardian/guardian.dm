@@ -20,7 +20,7 @@ GLOBAL_LIST_EMPTY(parasites)
 	stop_automated_movement = 1
 	universal_speak = TRUE
 	attack_sound = 'sound/weapons/punch1.ogg'
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	attacktext = "бьёт"
 	maxHealth = INFINITY //The spirit itself is invincible
 	health = INFINITY

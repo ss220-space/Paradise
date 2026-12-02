@@ -515,6 +515,7 @@
 #define STATION_TRAIT_UPGRADED_ARMORY "station_trait_upgraded_armory"
 #define STATION_TRAIT_GREEN_ENERGY "station_trait_green_energy"
 #define STATION_TRAIT_OUTDATED_HARDSUITS "station_trait_outdated_hardsuits"
+#define STATION_TRAIT_UNNATURAL_ATMOSPHERE "station_trait_unnatural_atmosphere"
 
 // MARK: Radiation
 /// Marks that this object is irradiated

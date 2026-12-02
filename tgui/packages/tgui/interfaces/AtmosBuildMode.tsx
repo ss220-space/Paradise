@@ -46,13 +46,13 @@ export const AtmosBuildMode = (_props: unknown) => {
             {GASES.map((gas) => (
               <LabeledList.Item key={gas.id} label={`${gas.name}(%)`}>
                 <RestrictedInput
-                  value={gas_ratios[gas.tlv] || 0}
+                  value={gas_ratios[gas.id] || 0}
                   width="80px"
                   minValue={0}
                   maxValue={1}
                   onChange={(value) =>
                     act('set_gas_ratio', {
-                      gas_id: gas.tlv,
+                      gas_id: gas.id,
                       ratio: value,
                     })
                   }
