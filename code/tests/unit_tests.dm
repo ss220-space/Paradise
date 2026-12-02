@@ -47,6 +47,7 @@
 #include "test_push_deleted_movable.dm"
 #include "test_plane_double_transform.dm"
 #include "test_plane_dupe_detector.dm"
+#include "test_plant_gas_genes.dm"
 #include "test_radio_broadcast_receivers.dm"
 #include "test_reaction_subtype_amount.dm"
 #include "test_reagent_id_typos.dm"
