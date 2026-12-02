@@ -548,7 +548,11 @@
 /obj/item/clothing/accessory/medal/plasma/proc/burn_up()
 	var/turf/simulated/T = get_turf(src)
 	if(istype(T))
-		T.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS | LINDA_SPAWN_OXYGEN, 10) //Technically twice as much plasma as it should spawn but a little more never hurt anyone.
+		var/datum/gas_mixture/mix = new
+		mix.set_gas(/datum/gas/plasma, 10)
+		mix.set_gas(/datum/gas/oxygen, 10)
+		mix.set_temperature(PLASMA_HEAT_TEMP)
+		T.blind_release_air(mix) //Technically twice as much plasma as it should spawn but a little more never hurt anyone.
 	visible_message(span_warning("[src] bursts into flame!"))
 	qdel(src)
 
@@ -751,7 +755,7 @@
 	var/obj/item/card/id/id = I.GetID()
 	if(id)
 		add_fingerprint(user)
-		if(!(ACCESS_SEC_DOORS in id.access) && !emagged)
+		if(!(ACCESS_SEC_DOORS in id.access) && !(obj_flags & EMAGGED))
 			to_chat(user, span_warning("The [name] rejects your insufficient access rights."))
 			return ATTACK_CHAIN_PROCEED
 		to_chat(user, span_notice("You imprint your ID details onto the badge."))
@@ -769,16 +773,16 @@
 	. = ..()
 	desc = "[stored_name ? "This glowing blue badge marks [stored_name] as THE LAW." : "[initial(desc)]"]"
 
-/obj/item/clothing/accessory/holobadge/emag_act(mob/user)
-	if(emagged)
+/obj/item/clothing/accessory/holobadge/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
 		if(user)
 			to_chat(user, span_warning("[src] is already cracked."))
-		return
-
-	emagged = TRUE
+		return FALSE
+	obj_flags |= EMAGGED
 	if(user)
 		to_chat(user, span_warning("You swipe the card and crack the holobadge security checks."))
-	return ..()
+	return TRUE
 
 ///////////
 //SCARVES//

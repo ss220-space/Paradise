@@ -12,6 +12,23 @@
 /datum/plant_gene/proc/Copy()
 	return new type
 
+/*
+ * on_new_seed is called when seed genes are initialized on the /obj/seed.
+ *
+ * new_seed - the seed being created
+ */
+/datum/plant_gene/proc/on_new_seed(obj/item/seeds/new_seed)
+	return // Not implemented
+
+/*
+ * on_removed is called when the gene is removed from a seed.
+ * Also called when a seed is qdel'd (and all the genes are removed and deleted).
+ *
+ * old_seed - our seed, before being removed
+ */
+/datum/plant_gene/proc/on_removed(obj/item/seeds/old_seed)
+	return // Not implemented
+
 /datum/plant_gene/proc/apply_vars(obj/item/seeds/S) // currently used for fire resist, can prob. be further refactored
 	return
 
@@ -210,6 +227,25 @@
 		G.origin_tech = list2params(tech)
 	else
 		G.origin_tech = list2params(origin_tech)
+
+/**
+ * on_plant_in_tray is called when a seed with this trait is placed in a hydroponics tray
+ *
+ * * tray - the hydroponics tray the seed is placed in
+ * * seed - the seed being placed in the tray
+ */
+/datum/plant_gene/trait/proc/on_plant_in_tray(obj/machinery/hydroponics/tray, obj/item/seeds/seed)
+	return
+
+/**
+ * on_unplanted_from_tray is called when a seed with this trait is removed from a hydroponics tray
+ * (this can be done from being harvested, being uprooted, etc.)
+ *
+ * * tray - the hydroponics tray the seed is removed from
+ * * seed - the seed being removed from the tray
+ */
+/datum/plant_gene/trait/proc/on_unplanted_from_tray(obj/machinery/hydroponics/tray, obj/item/seeds/seed)
+	return
 
 /datum/plant_gene/trait/proc/on_consume(obj/item/reagent_containers/food/snacks/grown/G, mob/living/carbon/target)
 	return
@@ -594,3 +630,68 @@
 	to_chat(user, span_warning("[our_plant] rapidly turns into ash!"))
 	new /obj/effect/decal/cleanable/ash(our_plant.drop_location())
 	qdel(our_plant)
+
+/// Corpseflower's miasma production.
+/// Can be generalized in the future to spawn any gas, but I don't think that's necessarily a good idea.
+/datum/plant_gene/trait/gas_production
+	name = "Производство миазм"
+	/// The location of our tray, if we have one.
+	var/datum/weakref/home_tray
+	/// The seed emitting gas.
+	var/datum/weakref/stinky_seed
+
+/datum/plant_gene/trait/gas_production/on_new_seed(obj/item/seeds/new_seed)
+	RegisterSignal(new_seed, COMSIG_SEED_ON_GROW, PROC_REF(try_release_gas))
+	RegisterSignal(new_seed, COMSIG_QDELETING, PROC_REF(stop_gas))
+	stinky_seed = WEAKREF(new_seed)
+
+/datum/plant_gene/trait/gas_production/on_removed(obj/item/seeds/old_seed)
+	UnregisterSignal(old_seed, list(COMSIG_QDELETING, COMSIG_SEED_ON_GROW))
+	stop_gas()
+
+/datum/plant_gene/trait/gas_production/on_plant_in_tray(obj/machinery/hydroponics/tray, obj/item/seeds/seed)
+	home_tray = WEAKREF(tray)
+
+/*
+ * Whenever the plant starts to grow in a tray, check if we can release gas.
+ *
+ * our_seed - the seed growing
+ * grown_tray - the tray, we're currently growing within
+ */
+/datum/plant_gene/trait/gas_production/proc/try_release_gas(obj/item/seeds/our_seed, obj/machinery/hydroponics/grown_tray)
+	SIGNAL_HANDLER
+
+	if(grown_tray.age < our_seed.maturation) // Start a little before it blooms
+		return
+
+	START_PROCESSING(SSobj, src)
+
+/*
+ * Stop the seed from releasing gas.
+ */
+/datum/plant_gene/trait/gas_production/proc/stop_gas(datum/source)
+	SIGNAL_HANDLER
+
+	STOP_PROCESSING(SSobj, src)
+
+/*
+ * If the conditions are acceptable and the potency is high enough, release miasma into the air.
+ */
+/datum/plant_gene/trait/gas_production/process(seconds_per_tick)
+	var/obj/item/seeds/seed = stinky_seed?.resolve()
+	var/obj/machinery/hydroponics/tray = home_tray?.resolve()
+
+	// If our weakrefs don't resolve, or if our seed is /somehow/ not in the tray it was planted in, stop processing.
+	if(!seed || !tray || seed.loc != tray)
+		stop_gas()
+		return
+
+	var/turf/simulated/tray_turf = get_turf(tray)
+	if(abs(ONE_ATMOSPHERE - tray_turf.get_air().return_pressure()) > (seed.potency / 10 + 10)) // clouds can begin showing at around 50-60 potency in standard atmos
+		return
+
+	var/datum/gas_mixture/stank = new
+
+	stank.set_gas(/datum/gas/miasma, (seed.yield + 6) * 3.5 * MIASMA_CORPSE_MOLES * seconds_per_tick) // this process is only being called about 2/7 as much as corpses so this is 12-32 times a corpses
+	stank.set_temperature(T20C) // without this the room would eventually freeze and miasma mining would be easier
+	tray_turf.blind_release_air(stank)

@@ -24,6 +24,8 @@
 	var/list/computers_watched_by = list()
 	/// Camera watchers list
 	var/list/datum/weakref/watchers = list()
+	/// The camera chunks that hold this camera in their cameras lists. Lazy
+	var/list/datum/camerachunk/camera_chunks
 
 	//OTHER
 
