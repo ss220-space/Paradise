@@ -8,6 +8,7 @@
 #define NO_HOLE 0 //section is intact
 #define MEDIUM_HOLE 1 //medium hole in the section - can climb through
 #define LARGE_HOLE 2 //large hole in the section - can walk through
+#define HOLE_REPAIR (hole_size * 2)
 
 /obj/structure/fence
 	name = "fence"
@@ -99,9 +100,6 @@
 			return TRUE
 	return FALSE
 
-/obj/structure/fence/proc/get_repair_cost()
-	return hole_size * 2
-
 /obj/structure/fence/proc/update_cut_status()
 	if(!cuttable)
 		return
@@ -171,14 +169,13 @@
 		if(hole_size == NO_HOLE)
 			to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] полностью цел!"))
 			return ATTACK_CHAIN_PROCEED
-		var/repair_cost = get_repair_cost()
 		var/obj/item/stack/rods/rods = I
-		if(rods.get_amount() < repair_cost)
-			to_chat(user, span_warning("Вам нужно [repair_cost] стерж[DECL_EN_NYA_NEJ(repair_cost)], чтобы починить этот забор!"))
+		if(rods.get_amount() < HOLE_REPAIR)
+			to_chat(user, span_warning("Вам нужно [HOLE_REPAIR] стерж[DECL_EN_NYA_NEJ(HOLE_REPAIR)], чтобы починить этот забор!"))
 			return ATTACK_CHAIN_PROCEED
 		rods.play_tool_sound(src)
 		to_chat(user, span_notice("Вы начинаете чинить забор..."))
-		if(!do_after(user, 3 SECONDS * rods.toolspeed, src, category = DA_CAT_TOOL) || hole_size == NO_HOLE || !rods.use(repair_cost))
+		if(!do_after(user, 3 SECONDS * rods.toolspeed, src, category = DA_CAT_TOOL) || hole_size == NO_HOLE || !rods.use(HOLE_REPAIR))
 			return ATTACK_CHAIN_PROCEED
 		to_chat(user, span_notice("Вы починили забор."))
 		hole_size = NO_HOLE
@@ -308,18 +305,6 @@
 /obj/structure/fence/meshfence/set_smoothed_icon_state(new_junction)
 	icon_state = "[base_icon_state][new_junction]"
 
-/obj/structure/fence/meshfence/Destroy()
-	. = ..()
-	var/turf/our_turf = get_turf(src)
-	if(!our_turf)
-		return
-
-	for(var/direction in GLOB.cardinal)
-		var/turf/check_turf = get_step(our_turf, direction)
-		for(var/obj/structure/fence/F in check_turf)
-			if(istype(F, /obj/structure/fence/meshfence) || istype(F, /obj/structure/fence/door/mesh))
-				QUEUE_SMOOTH(F)
-
 /// Slim fence - electric_fence_alt.dmi
 /obj/structure/fence/meshfence/slim
 	icon = 'icons/obj/electric_fence_alt.dmi'
@@ -333,7 +318,6 @@
 /obj/structure/fence/door/mesh
 	desc = "Прочная сетчатая дверь между двумя металлическими столбами. Дешёвый способ отделить зоны, сохраняя обзор."
 	icon = 'icons/obj/electric_fence_alt_door.dmi'
-	base_icon_state = "door_closed"
 	smoothing_groups = SMOOTH_GROUP_MESH_FENCE
 
 /obj/structure/fence/door/mesh/Initialize(mapload)
