@@ -64,7 +64,6 @@
 	icon_state = "arrow_modern"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow/modern
 	range = 15
-	damage = 30
 	armour_penetration = 10
 
 /obj/projectile/bullet/reusable/arrow/homemade
