@@ -39,7 +39,8 @@
 	if(is_breathable_atmos(target))
 		target.clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
 		return
-	target.adjustBruteLoss(unsuitable_atmos_damage * seconds_per_tick)
+	// The damage is per SSmobs cycle, as the mobs' values were set before Life() passed seconds_per_tick.
+	target.adjustBruteLoss(unsuitable_atmos_damage * seconds_per_tick / SSMOBS_DT)
 	target.throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
 
 /datum/element/atmos_requirements/proc/is_breathable_atmos(mob/living/target)
