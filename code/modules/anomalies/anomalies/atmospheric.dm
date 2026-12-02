@@ -30,21 +30,21 @@
 		mob.adjust_bodytemperature(-100)
 		mob.apply_status_effect(/datum/status_effect/freon)
 		if(ishuman(mob))
-			mob.reagents.add_reagent("frostoil", 5)
+			mob.reagents.add_reagent(/datum/reagent/consumable/frostoil, 5)
 
 	var/turf/simulated/turf = get_turf(src)
 	if(istype(turf))
-		var/datum/gas_mixture/old_air = turf.get_readonly_air()
+		var/datum/gas_mixture/old_air = turf.get_air()
 		var/datum/gas_mixture/air = new()
 		air.set_temperature(1000)
-		air.set_toxins(old_air.toxins() + collapse_gas_amount * 5/7)
-		air.set_oxygen(old_air.oxygen() + collapse_gas_amount * 2/7)
+		air.set_gas(/datum/gas/plasma, old_air.moles[/datum/gas/plasma] + collapse_gas_amount * 5 / 7)
+		air.set_gas(/datum/gas/oxygen, old_air.moles[/datum/gas/oxygen] + collapse_gas_amount * 2 / 7)
 		turf.blind_release_air(air)
 
-	for(var/i = 1 to rand(collapse_slimes_low, collapse_slimes_high))
+	for(var/i in 1 to rand(collapse_slimes_low, collapse_slimes_high))
 		INVOKE_ASYNC(src, PROC_REF(make_slime))
 
-	. = ..()
+	return ..()
 
 /datum/milla_safe/anomaly_set_temp
 

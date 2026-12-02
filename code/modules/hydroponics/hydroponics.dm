@@ -127,7 +127,7 @@
 	return CLICK_ACTION_SUCCESS
 
 /obj/machinery/hydroponics/proc/toggle_lid(mob/living/user)
-	if(!wrenchable || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!wrenchable || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	lid_closed = !lid_closed
@@ -262,6 +262,9 @@
 			needs_update = 1
 		if(needs_update)
 			update_state()
+		if(myseed)
+			SEND_SIGNAL(myseed, COMSIG_SEED_ON_GROW, src)
+	return
 
 /obj/machinery/hydroponics/proc/nutrimentMutation()
 	if(mutmod == 0)
@@ -293,7 +296,7 @@
 		else
 			set_light_on(FALSE)
 
-	update_icon()
+	update_appearance()
 
 /obj/machinery/hydroponics/update_overlays()
 	. = ..()
@@ -388,33 +391,28 @@
 		QDEL_NULL(myseed)
 	else
 		oldPlantName = "empty tray"
+	var/new_type
 	switch(rand(1,18))		// randomly pick predominative weed
 		if(16 to 18)
-			myseed = new /obj/item/seeds/reishi(src)
+			new_type = /obj/item/seeds/reishi
 		if(14 to 15)
-			myseed = new /obj/item/seeds/nettle(src)
+			new_type = /obj/item/seeds/nettle
 		if(12 to 13)
-			myseed = new /obj/item/seeds/harebell(src)
+			new_type = /obj/item/seeds/harebell
 		if(10 to 11)
-			myseed = new /obj/item/seeds/amanita(src)
+			new_type = /obj/item/seeds/amanita
 		if(8 to 9)
-			myseed = new /obj/item/seeds/chanter(src)
+			new_type = /obj/item/seeds/chanter
 		if(6 to 7)
-			myseed = new /obj/item/seeds/tower(src)
+			new_type = /obj/item/seeds/tower
 		if(4 to 5)
-			myseed = new /obj/item/seeds/plump(src)
+			new_type = /obj/item/seeds/plump
 		else
-			myseed = new /obj/item/seeds/starthistle(src)
-	age = 0
-	plant_health = myseed.endurance
-	lastcycle = world.time
+			new_type = /obj/item/seeds/starthistle
+	set_seed(new new_type(src))
 	growth_rate = 1
-	harvest = 0
 	adjustWeeds(-10) // Reset
 	adjustPests(-10) // Reset
-	update_state()
-	plant_hud_set_health()
-	plant_hud_set_status()
 	visible_message(span_warning("The [oldPlantName] is overtaken by some [myseed.plantname]!"))
 
 /obj/machinery/hydroponics/proc/make_grow()
@@ -432,6 +430,28 @@
 /obj/machinery/hydroponics/proc/hardmutate()
 	mutate(4, 10, 2, 4, 50, 4, 10, 3)
 
+///Sets a new value for the myseed variable, which is the seed of the plant that's growing inside the tray.
+/obj/machinery/hydroponics/proc/set_seed(obj/item/seeds/new_seed, delete_old_seed = TRUE)
+	var/obj/item/seeds/old_seed = myseed
+	myseed = new_seed
+	for(var/datum/plant_gene/trait/gene in old_seed?.genes)
+		gene.on_unplanted_from_tray(src, old_seed)
+	if(old_seed && delete_old_seed)
+		qdel(old_seed)
+	if(myseed && myseed.loc != src)
+		myseed.forceMove(src)
+	SEND_SIGNAL(src, COMSIG_HYDROTRAY_SET_SEED, new_seed)
+	for(var/datum/plant_gene/trait/gene in myseed?.genes)
+		gene.on_plant_in_tray(src, myseed)
+	dead = FALSE
+	age = 0
+	harvest = 0
+	plant_health = myseed.endurance
+	lastcycle = world.time
+	plant_hud_set_health()
+	plant_hud_set_status()
+	update_state()
+
 /obj/machinery/hydroponics/proc/mutatespecie() // Mutagent produced a new plant!
 	if(!myseed || dead)
 		return
@@ -441,17 +461,12 @@
 		return
 
 	var/mutantseed = pick(myseed.mutatelist)
-	QDEL_NULL(myseed)
-	myseed = new mutantseed
+	set_seed(new mutantseed(src))
 
 	hardmutate()
-	age = 0
-	plant_health = myseed.endurance
-	lastcycle = world.time
 	growth_rate = 1
-	harvest = 0
+	plant_health = myseed.endurance
 	plant_hud_set_health()
-	plant_hud_set_status()
 	adjustWeeds(-10) // Reset
 
 	sleep(5) // Wait a while
@@ -460,22 +475,13 @@
 
 /obj/machinery/hydroponics/proc/mutateweed() // If the weeds gets the mutagent instead. Mind you, this pretty much destroys the old plant
 	if(weedlevel > 5)
-		QDEL_NULL(myseed)
 		var/newWeed = pick(/obj/item/seeds/liberty, /obj/item/seeds/angel, /obj/item/seeds/nettle/death, /obj/item/seeds/kudzu)
-		myseed = new newWeed
-		dead = 0
+		set_seed(new newWeed(src))
 		hardmutate()
-		age = 0
 		plant_health = myseed.endurance
-		lastcycle = world.time
 		growth_rate = 1
-		harvest = 0
 		plant_hud_set_health()
-		plant_hud_set_status()
 		adjustWeeds(-10) // Reset
-
-		sleep(5) // Wait a while
-		update_state()
 		visible_message(span_warning("The mutated weeds in [src] spawn some [myseed.plantname]!"))
 	else
 		to_chat(usr, span_warning("The few weeds in [src] seem to react, but only for a moment..."))
@@ -506,7 +512,7 @@
 		myseed.on_chem_reaction(S) //In case seeds have some special interactions with special chems, currently only used by vines
 
 	// Requires 5 mutagen to possibly change species.// Poor man's mutagen.
-	if(S.has_reagent("mutagen", 5) || S.has_reagent("radium", 10) || S.has_reagent("uranium", 10))
+	if(S.has_reagent(/datum/reagent/mutagen, 5) || S.has_reagent(/datum/reagent/radium, 10) || S.has_reagent(/datum/reagent/uranium, 10))
 		switch(rand(100))
 			if(91 to 100)
 				adjustHealth(-10)
@@ -527,216 +533,216 @@
 				to_chat(user, span_notice("Nothing happens..."))
 
 	// 2 or 1 units is enough to change the yield and other stats.// Can change the yield and other stats, but requires more than mutagen
-	else if(S.has_reagent("mutagen", 2) || S.has_reagent("radium", 5) || S.has_reagent("uranium", 5))
+	else if(S.has_reagent(/datum/reagent/mutagen, 2) || S.has_reagent(/datum/reagent/radium, 5) || S.has_reagent(/datum/reagent/uranium, 5))
 		hardmutate()
-	else if(S.has_reagent("mutagen", 1) || S.has_reagent("radium", 2) || S.has_reagent("uranium", 2))
+	else if(S.has_reagent(/datum/reagent/mutagen, 1) || S.has_reagent(/datum/reagent/radium, 2) || S.has_reagent(/datum/reagent/uranium, 2))
 		mutate()
 
 	// After handling the mutating, we now handle the damage from adding crude radioactives...
-	if(S.has_reagent("uranium", 1))
-		adjustHealth(-round(S.get_reagent_amount("uranium") * 1))
-		adjustToxic(round(S.get_reagent_amount("uranium") * 2))
-	if(S.has_reagent("radium", 1))
-		adjustHealth(-round(S.get_reagent_amount("radium") * 1))
-		adjustToxic(round(S.get_reagent_amount("radium") * 3)) // Radium is harsher (OOC: also easier to produce)
+	if(S.has_reagent(/datum/reagent/uranium, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/uranium) * 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/uranium) * 2))
+	if(S.has_reagent(/datum/reagent/radium, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/radium) * 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/radium) * 3)) // Radium is harsher (OOC: also easier to produce)
 
 	// Nutriments
-	if(S.has_reagent("eznutriment", 1))
+	if(S.has_reagent(/datum/reagent/plantnutriment/eznutriment, 1))
 		yieldmod = 1
 		mutmod = 1
-		adjustNutri(round(S.get_reagent_amount("eznutriment") * 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/plantnutriment/eznutriment) * 1))
 
-	if(S.has_reagent("left4zednutriment", 1))
+	if(S.has_reagent(/datum/reagent/plantnutriment/left4zednutriment, 1))
 		yieldmod = 0
 		mutmod = 2
-		adjustNutri(round(S.get_reagent_amount("left4zednutriment") * 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/plantnutriment/left4zednutriment) * 1))
 
-	if(S.has_reagent("robustharvestnutriment", 1))
+	if(S.has_reagent(/datum/reagent/plantnutriment/robustharvestnutriment, 1))
 		yieldmod = 1.3
 		mutmod = 0
-		adjustNutri(round(S.get_reagent_amount("robustharvestnutriment") * 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/plantnutriment/robustharvestnutriment) * 1))
 
 	// FEED ME
-	if(S.has_reagent("blood", 1))
+	if(S.has_reagent(/datum/reagent/blood, 1))
 		if(S.has_blood_species("Diona"))
 			yieldmod = 1.5
 			mutmod = 1.5
-			adjustNutri(round(S.get_reagent_amount("blood") * 1.5))
+			adjustNutri(round(S.get_reagent_amount(/datum/reagent/blood) * 1.5))
 		else
 			adjustPests(rand(2,4))
-			adjustNutri(round(S.get_reagent_amount("blood") * 1))
+			adjustNutri(round(S.get_reagent_amount(/datum/reagent/blood) * 1))
 
 	//Fish Water is both an excellent fertilizer and waters
-	if(S.has_reagent("fishwater", 1))
-		adjustNutri(round(S.get_reagent_amount("fishwater") * 0.75))
-		adjustWater(round(S.get_reagent_amount("fishwater") * 1))
+	if(S.has_reagent(/datum/reagent/fishwater, 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/fishwater) * 0.75))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/fishwater) * 1))
 
 	// Ambrosia Gaia produces earthsblood.
-	if(S.has_reagent("earthsblood"))
-		self_sufficiency_progress += S.get_reagent_amount("earthsblood")
+	if(S.has_reagent(/datum/reagent/medicine/earthsblood))
+		self_sufficiency_progress += S.get_reagent_amount(/datum/reagent/medicine/earthsblood)
 		if(self_sufficiency_progress >= self_sufficiency_req)
 			become_self_sufficient()
 		else if(!self_sustaining)
 			to_chat(user, span_notice("[src] warms as it might on a spring day under a genuine Sun."))
 
 	// Antitoxin binds shit pretty well. So the tox goes significantly down
-	if(S.has_reagent("charcoal", 1))
-		adjustToxic(-round(S.get_reagent_amount("charcoal") * 2))
+	if(S.has_reagent(/datum/reagent/medicine/charcoal, 1))
+		adjustToxic(-round(S.get_reagent_amount(/datum/reagent/medicine/charcoal) * 2))
 
 	// BRO, YOU JUST WENT ON FULL STUPID.
-	if(S.has_reagent("toxin", 1))
-		adjustToxic(round(S.get_reagent_amount("toxin") * 2))
+	if(S.has_reagent(/datum/reagent/toxin, 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/toxin) * 2))
 
 	// Milk is good for humans, but bad for plants. The sugars canot be used by plants, and the milk fat fucks up growth. Not shrooms though. I can't deal with this now...
-	if(S.has_reagent("milk", 1))
-		adjustNutri(round(S.get_reagent_amount("milk") * 0.1))
-		adjustWater(round(S.get_reagent_amount("milk") * 0.9))
+	if(S.has_reagent(/datum/reagent/consumable/drink/milk, 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/drink/milk) * 0.1))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/consumable/drink/milk) * 0.9))
 
 	// Beer is a chemical composition of alcohol and various other things. It's a shitty nutrient but hey, it's still one. Also alcohol is bad, mmmkay?
-	if(S.has_reagent("beer", 1))
-		adjustHealth(-round(S.get_reagent_amount("beer") * 0.05))
-		adjustNutri(round(S.get_reagent_amount("beer") * 0.25))
-		adjustWater(round(S.get_reagent_amount("beer") * 0.7))
+	if(S.has_reagent(/datum/reagent/consumable/ethanol/beer, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/consumable/ethanol/beer) * 0.05))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/ethanol/beer) * 0.25))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/consumable/ethanol/beer) * 0.7))
 
 	// You're an idiot for thinking that one of the most corrosive and deadly gasses would be beneficial
-	if(S.has_reagent("fluorine", 1))
-		adjustHealth(-round(S.get_reagent_amount("fluorine") * 2))
-		adjustToxic(round(S.get_reagent_amount("fluorine") * 2.5))
-		adjustWater(-round(S.get_reagent_amount("fluorine") * 0.5))
+	if(S.has_reagent(/datum/reagent/fluorine, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/fluorine) * 2))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/fluorine) * 2.5))
+		adjustWater(-round(S.get_reagent_amount(/datum/reagent/fluorine) * 0.5))
 		adjustWeeds(-rand(1,4))
 
 	// You're an idiot for thinking that one of the most corrosive and deadly gasses would be beneficial
-	if(S.has_reagent("chlorine", 1))
-		adjustHealth(-round(S.get_reagent_amount("chlorine") * 1))
-		adjustToxic(round(S.get_reagent_amount("chlorine") * 1.5))
-		adjustWater(-round(S.get_reagent_amount("chlorine") * 0.5))
+	if(S.has_reagent(/datum/reagent/chlorine, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/chlorine) * 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/chlorine) * 1.5))
+		adjustWater(-round(S.get_reagent_amount(/datum/reagent/chlorine) * 0.5))
 		adjustWeeds(-rand(1,3))
 
 	// White Phosphorous + water -> phosphoric acid. That's not a good thing really.
 	// Phosphoric salts are beneficial though. And even if the plant suffers, in the long run the tray gets some nutrients. The benefit isn't worth that much.
-	if(S.has_reagent("phosphorus", 1))
-		adjustHealth(-round(S.get_reagent_amount("phosphorus") * 0.75))
-		adjustNutri(round(S.get_reagent_amount("phosphorus") * 0.1))
-		adjustWater(-round(S.get_reagent_amount("phosphorus") * 0.5))
+	if(S.has_reagent(/datum/reagent/phosphorus, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/phosphorus) * 0.75))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/phosphorus) * 0.1))
+		adjustWater(-round(S.get_reagent_amount(/datum/reagent/phosphorus) * 0.5))
 		adjustWeeds(-rand(1,2))
 
 	// Plants should not have sugar, they can't use it and it prevents them getting water/ nutients, it is good for mold though...
-	if(S.has_reagent("sugar", 1))
+	if(S.has_reagent(/datum/reagent/consumable/sugar, 1))
 		adjustWeeds(rand(1,2))
 		adjustPests(rand(1,2))
-		adjustNutri(round(S.get_reagent_amount("sugar") * 0.1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/sugar) * 0.1))
 
 	// It is water!
-	if(S.has_reagent("water", 1))
-		adjustWater(round(S.get_reagent_amount("water") * 1))
+	if(S.has_reagent(/datum/reagent/water, 1))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/water) * 1))
 
 	// Holy water. Mostly the same as water, it also heals the plant a little with the power of the spirits~
-	if(S.has_reagent("holywater", 1))
-		adjustWater(round(S.get_reagent_amount("holywater") * 1))
-		adjustHealth(round(S.get_reagent_amount("holywater") * 0.1))
+	if(S.has_reagent(/datum/reagent/holywater, 1))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/holywater) * 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/holywater) * 0.1))
 
 	// A variety of nutrients are dissolved in club soda, without sugar.
 	// These nutrients include carbon, oxygen, hydrogen, phosphorous, potassium, sulfur and sodium, all of which are needed for healthy plant growth.
-	if(S.has_reagent("sodawater", 1))
-		adjustWater(round(S.get_reagent_amount("sodawater") * 1))
-		adjustHealth(round(S.get_reagent_amount("sodawater") * 0.1))
-		adjustNutri(round(S.get_reagent_amount("sodawater") * 0.1))
+	if(S.has_reagent(/datum/reagent/consumable/drink/cold/sodawater, 1))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/consumable/drink/cold/sodawater) * 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/consumable/drink/cold/sodawater) * 0.1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/drink/cold/sodawater) * 0.1))
 
 	// Man, you guys are daft
-	if(S.has_reagent("sacid", 1))
-		adjustHealth(-round(S.get_reagent_amount("sacid") * 1))
-		adjustToxic(round(S.get_reagent_amount("sacid") * 1.5))
+	if(S.has_reagent(/datum/reagent/acid, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/acid) * 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/acid) * 1.5))
 		adjustWeeds(-rand(1,2))
 
 	// SERIOUSLY
-	if(S.has_reagent("facid", 1))
-		adjustHealth(-round(S.get_reagent_amount("facid") * 2))
-		adjustToxic(round(S.get_reagent_amount("facid") * 3))
+	if(S.has_reagent(/datum/reagent/acid/facid, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/acid/facid) * 2))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/acid/facid) * 3))
 		adjustWeeds(-rand(1,4))
 
 	// Glyphosate is just as bad
-	if(S.has_reagent("glyphosate", 1))
-		adjustHealth(-round(S.get_reagent_amount("glyphosate") * 5))
-		adjustToxic(round(S.get_reagent_amount("glyphosate") * 6))
+	if(S.has_reagent(/datum/reagent/glyphosate, 1))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/glyphosate) * 5))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/glyphosate) * 6))
 		adjustWeeds(-rand(4,8))
 
 	// why, just why
-	if(S.has_reagent("napalm", 1))
+	if(S.has_reagent(/datum/reagent/napalm, 1))
 		if(!(myseed.resistance_flags & FIRE_PROOF))
-			adjustHealth(-round(S.get_reagent_amount("napalm") * 6))
-			adjustToxic(round(S.get_reagent_amount("napalm") * 7))
+			adjustHealth(-round(S.get_reagent_amount(/datum/reagent/napalm) * 6))
+			adjustToxic(round(S.get_reagent_amount(/datum/reagent/napalm) * 7))
 		adjustWeeds(-rand(5, 9)) //At least give them a small reward if they bother
 
 	//Weed Spray
-	if(S.has_reagent("atrazine", 1))
-		adjustToxic(round(S.get_reagent_amount("atrazine") * 0.5))
+	if(S.has_reagent(/datum/reagent/glyphosate/atrazine, 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/glyphosate/atrazine) * 0.5))
 		//old toxicity was 4, each spray is default 10 (minimal of 5) so 5 and 2.5 are the new ammounts
 		adjustWeeds(-rand(1,2))
 
 	//Pest Spray
-	if(S.has_reagent("pestkiller", 1))
-		adjustToxic(round(S.get_reagent_amount("pestkiller") * 0.5))
+	if(S.has_reagent(/datum/reagent/pestkiller, 1))
+		adjustToxic(round(S.get_reagent_amount(/datum/reagent/pestkiller) * 0.5))
 		adjustPests(-rand(1,2))
 
 	// Healing
-	if(S.has_reagent("cryoxadone", 1))
-		adjustHealth(round(S.get_reagent_amount("cryoxadone") * 3))
-		adjustToxic(-round(S.get_reagent_amount("cryoxadone") * 3))
+	if(S.has_reagent(/datum/reagent/medicine/cryoxadone, 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/medicine/cryoxadone) * 3))
+		adjustToxic(-round(S.get_reagent_amount(/datum/reagent/medicine/cryoxadone) * 3))
 
 	// Ammonia is bad ass.
-	if(S.has_reagent("ammonia", 1))
-		adjustHealth(round(S.get_reagent_amount("ammonia") * 0.5))
-		adjustNutri(round(S.get_reagent_amount("ammonia") * 1))
+	if(S.has_reagent(/datum/reagent/ammonia, 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/ammonia) * 0.5))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/ammonia) * 1))
 		if(myseed)
-			myseed.adjust_yield(round(S.get_reagent_amount("ammonia") * 0.01))
+			myseed.adjust_yield(round(S.get_reagent_amount(/datum/reagent/ammonia) * 0.01))
 
 	// Saltpetre is used for gardening IRL, to simplify highly, it speeds up growth and strengthens plants
-	if(S.has_reagent("saltpetre", 1))
-		var/salt = S.get_reagent_amount("saltpetre")
+	if(S.has_reagent(/datum/reagent/saltpetre, 1))
+		var/salt = S.get_reagent_amount(/datum/reagent/saltpetre)
 		adjustHealth(round(salt * 0.25))
 		if(myseed)
 			myseed.adjust_production(-round(salt/100)-prob(salt%100))
 			myseed.adjust_potency(round(salt*0.50))
 	// Ash is also used IRL in gardening, as a fertilizer enhancer and weed killer
-	if(S.has_reagent("ash", 1))
-		adjustHealth(round(S.get_reagent_amount("ash") * 0.25))
-		adjustNutri(round(S.get_reagent_amount("ash") * 0.5))
+	if(S.has_reagent(/datum/reagent/ash, 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/ash) * 0.25))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/ash) * 0.5))
 		adjustWeeds(-1)
 
 	// This is more bad ass, and pests get hurt by the corrosive nature of it, not the plant.
-	if(S.has_reagent("diethylamine", 1))
-		adjustHealth(round(S.get_reagent_amount("diethylamine") * 1))
-		adjustNutri(round(S.get_reagent_amount("diethylamine") * 2))
+	if(S.has_reagent(/datum/reagent/diethylamine, 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/diethylamine) * 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/diethylamine) * 2))
 		if(myseed)
-			myseed.adjust_yield(round(S.get_reagent_amount("diethylamine") * 0.02))
+			myseed.adjust_yield(round(S.get_reagent_amount(/datum/reagent/diethylamine) * 0.02))
 		adjustPests(-rand(1,2))
 
 	// Compost, effectively
-	if(S.has_reagent("nutriment", 1))
-		adjustHealth(round(S.get_reagent_amount("nutriment") * 0.5))
-		adjustNutri(round(S.get_reagent_amount("nutriment") * 1))
+	if(S.has_reagent(/datum/reagent/consumable/nutriment, 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/consumable/nutriment) * 0.5))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/nutriment) * 1))
 
-	if(S.has_reagent("plantmatter", 1))
-		adjustHealth(round(S.get_reagent_amount("plantmatter") * 0.5))
-		adjustNutri(round(S.get_reagent_amount("plantmatter") * 1))
+	if(S.has_reagent(/datum/reagent/consumable/nutriment/plantmatter, 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter) * 0.5))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/nutriment/plantmatter) * 1))
 
 	// Compost for EVERYTHING
-	if(S.has_reagent("virusfood", 1))
-		adjustNutri(round(S.get_reagent_amount("virusfood") * 0.5))
-		adjustHealth(-round(S.get_reagent_amount("virusfood") * 0.5))
+	if(S.has_reagent(/datum/reagent/consumable/virus_food, 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/consumable/virus_food) * 0.5))
+		adjustHealth(-round(S.get_reagent_amount(/datum/reagent/consumable/virus_food) * 0.5))
 
 	// FEED ME SEYMOUR
-	if(S.has_reagent("strange_reagent", 1))
+	if(S.has_reagent(/datum/reagent/medicine/strange_reagent, 1))
 		spawnplant()
 
 	// The best stuff there is. For testing/debugging.
-	if(S.has_reagent("adminordrazine", 1))
-		adjustWater(round(S.get_reagent_amount("adminordrazine") * 1))
-		adjustHealth(round(S.get_reagent_amount("adminordrazine") * 1))
-		adjustNutri(round(S.get_reagent_amount("adminordrazine") * 1))
+	if(S.has_reagent(/datum/reagent/medicine/adminordrazine, 1))
+		adjustWater(round(S.get_reagent_amount(/datum/reagent/medicine/adminordrazine) * 1))
+		adjustHealth(round(S.get_reagent_amount(/datum/reagent/medicine/adminordrazine) * 1))
+		adjustNutri(round(S.get_reagent_amount(/datum/reagent/medicine/adminordrazine) * 1))
 		adjustPests(-rand(1,5))
 		adjustWeeds(-rand(1,5))
-	if(S.has_reagent("adminordrazine", 5))
+	if(S.has_reagent(/datum/reagent/medicine/adminordrazine, 5))
 		switch(rand(100))
 			if(66  to 100)
 				mutatespecie()
@@ -843,16 +849,10 @@
 		if(istype(I, /obj/item/seeds/kudzu))
 			investigate_log("had Kudzu [span_warning("planted")] in it by [key_name_log(user)]", INVESTIGATE_BOTANY)
 		to_chat(user, span_notice("You have planted [I] into [src]."))
-		dead = FALSE
-		myseed = I
-		age = 1
-		plant_health = myseed.endurance
-		plant_hud_set_health()
-		plant_hud_set_status()
-		lastcycle = world.time
+		set_seed(I, delete_old_seed = FALSE)
 		CALCULATE_SKILL_MOD(user, PLANT_GROWTH_RATE, skill_growth_rate)
 		growth_rate = skill_growth_rate
-		update_state()
+		SEND_SIGNAL(I, COMSIG_SEED_ON_PLANTED, src)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	if(istype(I, /obj/item/plant_analyzer))
@@ -1003,6 +1003,9 @@
 		add_fingerprint(user)
 		CALCULATE_SKILL_MOD(user, HYDROPONIC_HARVEST_MOD, harvest_skill_mod)
 		if(do_after(user, 2 SECONDS * harvest_skill_mod, src, max_interact_count = 1))
+			if(!harvest)
+				to_chat(user, span_warning("Растения больше нет в [declent_ru(PREPOSITIONAL)]!"))
+				return
 			myseed.harvest(user)
 	else if(dead)
 		add_fingerprint(user)

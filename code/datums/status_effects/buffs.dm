@@ -315,7 +315,7 @@
 		else
 			owner.visible_message(span_notice("Душа [owner] поглощается посохом, освобождая предыдущую змею от её обязанностей."))
 			var/mob/living/simple_animal/hostile/retaliate/poison/snake/healSnake = new(owner.loc)
-			var/list/chems = list("bicaridine", "perfluorodecalin", "kelotane")
+			var/list/chems = list(/datum/reagent/medicine/bicaridine, /datum/reagent/medicine/perfluorodecalin, /datum/reagent/medicine/kelotane)
 			healSnake.poison_type = pick(chems)
 			healSnake.name = "Asclepius's Snake"
 			healSnake.real_name = "Asclepius's Snake"
@@ -381,19 +381,19 @@
 
 	owner.heal_overall_damage(25, 25, affect_robotic = TRUE)
 	owner.remove_CC()
-	if(ishuman(owner))
-		var/mob/living/carbon/human/H = owner
-		H.set_bodytemperature(H.dna ? H.dna.species.body_temperature : BODYTEMP_NORMAL)
-		if(is_mining_level(H.z) || istype(get_area(H), /area/ruin/space/bubblegum_arena))
-			for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
-				bodypart.stop_internal_bleeding()
-				bodypart.stop_arterial_bleeding()
-				if(bodypart.has_fracture() && bodypart.fracture.can_mend_by_aura_heal)
-					bodypart.mend_fracture()
-		else
-			to_chat(owner, span_warning("...Но ядро ослаблено, оно не достаточно близко к остальным легионам некрополя."))
+	owner.set_bodytemperature(owner.get_body_temp_normal(apply_change = FALSE))
+	if(!ishuman(owner))
+		return TRUE
+	var/mob/living/carbon/human/H = owner
+	H.set_coretemperature(H.get_body_temp_normal())
+	if(is_mining_level(H.z) || istype(get_area(H), /area/ruin/space/bubblegum_arena))
+		for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
+			bodypart.stop_internal_bleeding()
+			bodypart.stop_arterial_bleeding()
+			if(bodypart.has_fracture() && bodypart.fracture.can_mend_by_aura_heal)
+				bodypart.mend_fracture()
 	else
-		owner.set_bodytemperature(BODYTEMP_NORMAL)
+		to_chat(owner, span_warning("...Но ядро ослаблено, оно не достаточно близко к остальным легионам некрополя."))
 	return TRUE
 
 /datum/status_effect/regenerative_core/on_remove()
@@ -433,7 +433,7 @@
 /datum/status_effect/fleshmend/proc/apply_new_fleshmend()
 	tolerance += 1
 	active_instances += instance_duration
-	freezing = (owner.bodytemperature + 50 <= owner.dna.species.body_temperature)
+	freezing = (owner.bodytemperature + 50 <= owner.get_body_temp_normal())
 
 	if(freezing || tolerance > 1)
 		owner.balloon_alert(owner, "эффективность регенерации снижена")
@@ -591,7 +591,7 @@
 	owner.reagents.remove_all_type(/datum/reagent/consumable/ethanol, 5)
 	for(var/datum/reagent/reagent in owner.reagents.reagent_list)
 		if(!reagent.harmless)
-			owner.reagents.remove_reagent(reagent.id, 2)
+			owner.reagents.remove_reagent(reagent.type, 2)
 
 /datum/status_effect/terror/regeneration
 	id = "terror_regen"

@@ -238,7 +238,7 @@
 		INVOKE_ASYNC(src, PROC_REF(merge), arrived)
 
 /obj/item/stack/click_alt(mob/user)
-	if(!istype(user) || user.incapacitated())
+	if(!istype(user) || user.incapacitated)
 		to_chat(user, span_warning("You can't do that right now!"))
 		return NONE
 
@@ -249,7 +249,7 @@
 	var/min = 0
 	var/max = get_amount()
 	var/stackmaterial = tgui_input_number(user, "How many sheets do you wish to take out of this stack? (Max: [max])", "Stack Split", max_value = max, min_value = min)
-	if(isnull(stackmaterial))
+	if(!stackmaterial)
 		return CLICK_ACTION_BLOCKING
 
 	if(!Adjacent(user, 1))
@@ -365,11 +365,14 @@
 	return material
 
 /obj/item/stack/proc/change_stack(mob/user, amount)
+	if(amount < 1)
+		return
+
 	var/obj/item/stack/material = new type(user, amount, FALSE)
 	. = material
 	use(amount)
 	material.copy_evidences(src)
-	if(!user.put_in_hands(material, merge_stacks = FALSE))
+	if(!user.put_in_hands(material, merge_stacks = FALSE) && !QDELETED(material))
 		material.forceMove(user.drop_location())
 	add_fingerprint(user)
 	material.add_fingerprint(user)

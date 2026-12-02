@@ -202,8 +202,8 @@
 	))
 	air_contents = new
 	air_contents.volume = 1000 // kpa
-	air_contents.set_oxygen(MOLES_O2STANDARD * 0.6)
-	air_contents.set_nitrogen(MOLES_N2STANDARD * 0.6)
+	air_contents.set_gas(/datum/gas/oxygen, MOLES_O2STANDARD * 0.6)
+	air_contents.set_gas(/datum/gas/nitrogen, MOLES_N2STANDARD * 0.6)
 	air_contents.set_temperature(T20C)
 	GLOB.poi_list |= src
 	if(primary_engine)
@@ -674,7 +674,7 @@
 	var/gas_curve_intensity = 1.6 // Affects the rate of decay. higher = reactivity builds easier. (B) component
 	var/power_component = max((final_power / (5 MEGA WATTS)), 0.01) // (X) Component
 	var/h2_amount =  clamp(gas_offset + gas_curve_intensity * log(power_component), 0, 30)
-	temp_gas.set_hydrogen(clamp(h2_amount * reactivity_multiplier, 0.2, 100))
+	temp_gas.set_gas(/datum/gas/hydrogen, clamp(h2_amount * reactivity_multiplier, 0.2, 100))
 	temp_gas.set_temperature(air_contents.temperature())
 	air_contents.merge(temp_gas)
 	var/radiation_multiplier = reactivity_multiplier * gas_radiation_mod
@@ -782,7 +782,7 @@
 		var/turf/location = get_turf(src)
 		if(location)
 			var/datum/gas_mixture/leak = new
-			leak.set_water_vapor(current_pressure / 100)
+			leak.set_gas(/datum/gas/water_vapor, current_pressure / 100)
 			leak.set_temperature(air_contents.temperature())
 			location.blind_release_air(leak)
 
@@ -1014,6 +1014,7 @@
 	playsound(src, 'sound/machines/alarm.ogg', 100, FALSE, 5)
 	if(SSticker && SSticker.mode)
 		SSticker.mode.explosion_in_progress = TRUE
+	explosion(get_turf(src), 80, 100, 120, 0, ignorecap = TRUE)
 	sleep(10 SECONDS)
 	SSblackbox.record_feedback("tally", "fission_overload", 1, "detonation successful")
 	active_meltdown = FALSE
@@ -1157,8 +1158,8 @@
 		mole_multiplier = max((offset + curve_intensity * log(gas_component)), 0)
 
 	var/list/coolants = GLOB.reactor_coolant_effects
-	for(var/gas_id, moles in air_contents.get_interesting())
-		var/datum/reactor_gas_effect/coolant/effect = coolants[gas_id]
+	for(var/gas, moles in air_contents.moles)
+		var/datum/reactor_gas_effect/coolant/effect = coolants[gas]
 		if(!effect)
 			continue
 
@@ -1175,8 +1176,8 @@
 		return
 
 	var/list/moderators = GLOB.reactor_moderator_effects
-	for(var/gas_id, moles in moderator_gas.get_interesting())
-		var/datum/reactor_gas_effect/moderator/effect = moderators[gas_id]
+	for(var/gas, moles in moderator_gas.moles)
+		var/datum/reactor_gas_effect/moderator/effect = moderators[gas]
 		if(!effect)
 			continue
 
@@ -1188,7 +1189,7 @@
 		gas_fuel_power *= gas_power_mod * 5
 
 		if(operating_power >= 20 && prob(30))
-			air_contents.set_sleeping_agent(air_contents.sleeping_agent() + gas_fuel_moles / 50)
+			air_contents.set_gas(/datum/gas/nitrous_oxide, air_contents.moles[/datum/gas/nitrous_oxide] + gas_fuel_moles / 50)
 
 	moderator_gas.clear()
 
@@ -1362,6 +1363,10 @@
 		/area/station/ai/satellite/chamber,
 		/area/station/hallway/primary/starboard,
 		/area/shuttle,
+		/area/planetoid/caves,
+		/area/planetoid/lazarus/security/lobby,
+		/area/planetoid/lazarus/abandoned_building/temple_inner,
+		/area/planetoid/lazarus/maintenance,
 	)
 	end_message = span_notice_alt("Пепел перестаёт падать.")
 	radiation_treshhold = RAD_HEAVY_INSULATION

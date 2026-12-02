@@ -97,7 +97,7 @@
 	stop_automated_movement = TRUE
 	speed = 5
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	var/static/list/borer_names = list(
 		"Первичный", "Вторичный", "Третичный", "Четвертичный", "Пятеричный", "Шестеричный",
@@ -322,7 +322,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 
 		if(!stat && host.stat != DEAD)
 
-			if(host.reagents.has_reagent("sugar"))
+			if(host.reagents.has_reagent(/datum/reagent/consumable/sugar))
 
 				if(!docile)
 
@@ -392,7 +392,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 	content += "<table>"
 
 	for(var/datum/reagent/reagent as anything in subtypesof(/datum/reagent))
-		if(!LAZYIN(GLOB.borer_reagents, reagent.id) || !reagent.name)
+		if(!LAZYIN(GLOB.borer_reagents, reagent) || !reagent.name)
 			continue
 
 		content += "<tr><td><a class='chem-select' href='byond://?_src_=[UID()];src=[UID()];borer_use_chem=[reagent]'>[reagent.name] ([initial(reagent.chemuse)])</a><p>[reagent.chemdesc ? initial(reagent.chemdesc) : initial(reagent.description)]</p></td></tr>"
@@ -430,7 +430,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 			return
 
 		to_chat(src, span_userdanger("Вы впрыскиваете [reagent.name] из своих резервуаров в кровь [host]."))
-		host.reagents.add_reagent(reagent.id, reagent.quantity)
+		host.reagents.add_reagent(reagent.type, reagent.quantity)
 		chemicals -= reagent.chemuse
 		add_attack_logs(src, host, "injected [reagent.name]")
 

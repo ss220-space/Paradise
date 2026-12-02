@@ -33,6 +33,7 @@
 		TRAIT_NO_GERMS,
 		TRAIT_NO_DECAY,	// computers that don't decay? What a lie!
 		TRAIT_NO_NUTRITION_EFFECTS,
+		TRAIT_TOXIMMUNE,
 	)
 	clothing_flags = HAS_UNDERWEAR | HAS_UNDERSHIRT | HAS_SOCKS
 	bodyflags = HAS_SKIN_COLOR | HAS_HEAD_MARKINGS | HAS_HEAD_ACCESSORY | ALL_RPARTS
@@ -169,7 +170,7 @@
 		return
 	if(!robohead.is_monitor) //If they've got a prosthetic head and it isn't a monitor, they've no screen to adjust. Instead, let them change the colour of their optics!
 		var/optic_colour = tgui_input_color(H, "Выберите цвет оптики", H.m_colours["head"])
-		if(H.incapacitated(IGNORE_RESTRAINTS|IGNORE_GRAB))
+		if(INCAPACITATED_IGNORING(H, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB))
 			to_chat(H, span_warning("Ваша попытка сменить отображаемый цвет была прервана."))
 			return
 		if(!isnull(optic_colour))
@@ -199,7 +200,7 @@
 			return
 		var/new_color = tgui_input_color(usr, "Выберите цвет", "Цвет монитора", head_organ.hair_colour)
 
-		if(H.incapacitated(IGNORE_RESTRAINTS|IGNORE_GRAB))
+		if(INCAPACITATED_IGNORING(H, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB))
 			to_chat(H, span_warning("Ваша попытка сменить изображения на дисплее была прервана."))
 			return
 

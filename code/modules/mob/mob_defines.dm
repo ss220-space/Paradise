@@ -71,6 +71,19 @@
 	/// Whether a mob is alive or dead. TODO: Move this to living - Nodrak
 	var/stat = CONSCIOUS
 
+	/**
+	 * Whether and how a mob is incapacitated
+	 *
+	 * Normally being restrained, agressively grabbed, or in stasis counts as incapacitated
+	 * unless there is a flag being used to check if it's ignored
+	 *
+	 * * bitflags: (see code/__DEFINES/status_effects.dm)
+	 * * INCAPABLE_RESTRAINTS - if our mob is in a restraint (handcuffs)
+	 * * INCAPABLE_GRAB - if our mob is being agressively grabbed
+	 *
+	**/
+	VAR_FINAL/incapacitated = NONE
+
 	/// The zone this mob is currently targeting
 	var/zone_selected = BODY_ZONE_CHEST
 
@@ -134,6 +147,8 @@
 	var/timeofdeath = 0 // Living
 
 	var/bodytemperature = BODYTEMP_NORMAL	//98.7 F
+	/// Our body temperatue as of the last process, prevents pointless work when handling alerts
+	var/old_bodytemperature = 0
 	var/nutrition = NUTRITION_LEVEL_FED // Carbon
 	/// Current nutrition level of mob (look at /datum/nutrition_level for more info),
 	/// default level would get overriden as soon as the nutrition of mob updated, just to be safe
@@ -159,6 +174,8 @@
 	var/obj/item/back = null
 	/// Human
 	var/obj/item/tank/internal = null
+	/// "External" air tank. Never set this manually. Not required to stay directly equipped on the mob (i.e. could be a machine or MOD suit module).
+	var/obj/item/tank/external = null
 	/// Carbon
 	var/obj/item/storage/s_active = null
 	/// Carbon
@@ -216,8 +233,8 @@
 	/// Override for sound_environments. If this is set the user will always hear a specific type of reverb (Instead of the area defined reverb)
 	var/sound_environment_override = SOUND_ENVIRONMENT_NONE
 
-	/// The last mob/living/carbon to push/drag/grab this mob (mostly used by slimes friend recognition)
-	var/mob/living/carbon/LAssailant = null
+	/// Weak reference to the last mob/living/carbon to push/drag/grab this mob (mostly used by slimes friend recognition)
+	var/datum/weakref/LAssailant = null
 
 	/// Construct spells and mime spells. Spells that do not transfer from one mob to another and can not be lost in mindswap.
 	var/list/mob_spell_list
@@ -354,4 +371,4 @@
 
 	///Cursor icon used when holding shift over things
 	var/examine_cursor_icon = 'icons/effects/mouse_pointers/examine_pointer.dmi'
-
+	var/scope_pointer_icon

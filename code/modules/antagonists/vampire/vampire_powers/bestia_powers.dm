@@ -398,7 +398,7 @@
 
 	var/obj/item/thing = organ_to_dissect.remove(target)
 	qdel(thing)
-	target.vomit(50, VOMIT_BLOOD, 0 SECONDS)
+	target.vomit(lost_nutrition = 50, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 	if(target.has_pain())
 		target.emote("scream")
 
@@ -1162,7 +1162,7 @@
 
 /datum/action/cooldown/spell/anabiosis/can_cast_spell(feedback)
 	var/mob/living/carbon/human/user = owner
-	if(user.incapacitated())
+	if(user.incapacitated)
 		if(feedback)
 			user.balloon_alert(user, "нельзя использовать сейчас!")
 		return FALSE
@@ -1351,8 +1351,8 @@
 	interior_air = new
 	interior_air.set_temperature(T20C)
 	interior_air.volume = 200
-	interior_air.set_oxygen(O2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
-	interior_air.set_nitrogen(N2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
+	interior_air.set_gas(/datum/gas/oxygen, O2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
+	interior_air.set_gas(/datum/gas/nitrogen, N2STANDARD * interior_air.volume / (R_IDEAL_GAS_EQUATION * interior_air.temperature()))
 
 /obj/structure/closet/coffin/vampire/proc/update_trophies(datum/antagonist/vampire/vampire)
 	heal_brute += vampire.get_trophies(INTERNAL_ORGAN_HEART)						// 150 MAX
@@ -1415,10 +1415,10 @@
 	for(var/datum/reagent/reagent in human_vampire.reagents.reagent_list)
 		if(istype(reagent, /datum/reagent/medicine/spaceacillin) || istype(reagent, /datum/reagent/medicine/mutadone))
 			continue
-		human_vampire.reagents.remove_reagent(reagent.id, amount_reagents_cleansed)
+		human_vampire.reagents.remove_reagent(reagent.type, amount_reagents_cleansed)
 
-	human_vampire.reagents.add_reagent("spaceacillin", 1)	// FOR
-	human_vampire.reagents.add_reagent("mutadone", 1)		// FREE!
+	human_vampire.reagents.add_reagent(/datum/reagent/medicine/spaceacillin, 1)	// FOR
+	human_vampire.reagents.add_reagent(/datum/reagent/medicine/mutadone, 1)		// FREE!
 
 	// cures heart attack, heart failure and shock
 	human_vampire.set_heartattack(FALSE)
@@ -1492,7 +1492,7 @@
 
 		human_vampire.cure_radiation()
 
-		human_vampire.set_bodytemperature(human_vampire.dna ? human_vampire.dna.species.body_temperature : BODYTEMP_NORMAL)
+		human_vampire.set_bodytemperature(human_vampire.get_body_temp_normal(apply_change = FALSE))
 		human_vampire.surgeries.Cut()
 		human_vampire.SetDisgust(0)
 		human_vampire.SetSlowed(0)
@@ -1723,7 +1723,7 @@
 	universal_speak = TRUE	// and speak to anyone too
 	mob_size = MOB_SIZE_LARGE
 	nightvision = 8	// full night vision
-	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)	// we need oxygen only
+	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)	// we need oxygen only
 	AI_delay_max = 0 SECONDS
 	var/dead_for_sure = FALSE	// we need this to prevent death() proc to invoke nultiple times
 	var/datum/antagonist/vampire/vampire
@@ -1890,12 +1890,15 @@
 			who = human_vampire
 		who.heal_ordered_damage(t_kidneys, list(BRUTE, BURN, TOX, OXY, CLONE))	// 10 life-leech on MAX
 
+	for(var/datum/disease/virus/virus in human_vampire.diseases)
+		virus.Contract(target, BLOOD|BITES, need_protection_check = TRUE)
+
 	var/t_livers = vampire.get_trophies(INTERNAL_ORGAN_LIVER)
 	if(t_livers && human_vampire && l_target.mind && l_target.ckey)
 		var/blood_amt = round(t_livers / 2)
 		vampire.adjust_blood(l_target, blood_amt)	// +5 vampire blood max
 		l_target.AdjustBlood(-blood_amt)	// -5 blood MAX
-		human_vampire.set_nutrition(min(NUTRITION_LEVEL_WELL_FED, human_vampire.nutrition + 5))
+		human_vampire.set_nutrition(min(NUTRITION_LEVEL_WELL_FED, human_vampire.nutrition + 15))
 
 /**
  * Mr. Vampire in the hound form.
@@ -1920,7 +1923,7 @@
 	melee_damage_upper = 20
 	environment_smash = ENVIRONMENT_SMASH_WALLS
 	obj_damage = 50
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)	// ultimate form, no need in oxy
+	atmos_requirements = null	// ultimate form, no need in oxy
 	/// How many cycles will be skipped between blood cost apply.
 	var/life_cycles_skip = 2
 	var/life_cycles_current = 0
@@ -2058,11 +2061,13 @@
 		heal_ordered_damage(t_kidneys, list(BRUTE, BURN, TOX, OXY, CLONE))	// 10 life-leech on MAX
 
 	var/t_livers = vampire.get_trophies(INTERNAL_ORGAN_LIVER)
+	for(var/datum/disease/virus/virus in human_vampire.diseases)
+		virus.Contract(target, BLOOD|BITES, need_protection_check = TRUE)
 	if(t_livers && human_vampire && l_target.mind && l_target.ckey)
 		var/blood_amt = round(t_livers / 2)
 		vampire.adjust_blood(l_target, blood_amt)	// +5 vampire blood max
 		l_target.AdjustBlood(-blood_amt)	// -5 blood MAX
-		human_vampire.set_nutrition(min(NUTRITION_LEVEL_WELL_FED, human_vampire.nutrition + 5))
+		human_vampire.set_nutrition(min(NUTRITION_LEVEL_WELL_FED, human_vampire.nutrition + 15))
 
 /mob/living/simple_animal/hostile/vampire/bats_summoned/attackby(obj/item/I, mob/living/user, params)
 	. = ..()

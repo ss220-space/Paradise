@@ -205,7 +205,7 @@
 	desc = "A device which causes kinetic accelerators to permanently gain damage against creature types killed with it."
 	id = "bountymod"
 	materials = list(MAT_METAL = 4000, MAT_SILVER = 4000, MAT_GOLD = 4000, MAT_BLUESPACE = 4000)
-	reagents_list = list("blood" = 40)
+	reagents_list = list(/datum/reagent/blood = 40)
 	build_path = /obj/item/borg/upgrade/modkit/bounty
 	category = list("Mining")
 
@@ -305,9 +305,9 @@
 	desc = "Очаровательный букет, делающий носителя дружелюбным в глазах фауны. Сожмите букет, чтобы призвать приручённых существ. Не призывает мегафауну. <b>Для приручения мегафауны требуется 35 контактов.</b>"
 	icon = 'icons/obj/lavaland/artefacts.dmi'
 	icon_state = "eflower"
-	var/next_summon = 0
 	var/list/summons = list()
 	attack_verb = list("коснулся", "погладил", "провёл")
+	COOLDOWN_DECLARE(eflowers_summon)
 
 /obj/item/eflowers/get_ru_names()
 	return alist(
@@ -324,17 +324,22 @@
 /obj/item/eflowers/attack_self(mob/user)
 	var/turf/T = get_turf(user)
 	var/area/A = get_area(user)
-	if(next_summon > world.time)
+	if(!COOLDOWN_FINISHED(src, eflowers_summon))
 		to_chat(user, span_warning("Вы пока не можете этого сделать!"))
 		return
 	if(is_station_level(T.z) && !A.outdoors)
 		to_chat(user, span_warning("Кажется, призывать фауну в помещении — плохая идея."))
 		return
 	user.visible_message(span_warning("[user] протягивает букет, призывая союзников!"))
-	for(var/mob/m in summons)
-		m.forceMove(T)
+
+	for(var/mob/mob_to_summon as anything in summons.Copy())
+		if(QDELETED(mob_to_summon))
+			summons -= mob_to_summon
+			continue
+		mob_to_summon.forceMove(T)
+
 	playsound(T, 'sound/effects/splat.ogg', 80, 5, -1)
-	next_summon = world.time + COOLDOWN_SUMMON
+	COOLDOWN_START(src, eflowers_summon, COOLDOWN_SUMMON)
 
 #undef COOLDOWN_SUMMON
 
@@ -367,12 +372,24 @@
 		if(!do_after(user, 1.5 SECONDS, M))
 			return
 		M.visible_message(span_notice("[DECLENT_RU_CAP(M, NOMINATIVE)] выглядит умиротворённым после контакта с букетом!"))
-		M.add_atom_colour("#11c42f", FIXED_COLOUR_PRIORITY)
-		M.drop_loot()
-		M.loot = list()
-		M.faction = user.faction
-		summons |= M
+		tame(M, user)
 	..()
+
+/// Makes `animal` friendly to `user` and adds it to the summons until it is deleted.
+/obj/item/eflowers/proc/tame(mob/living/simple_animal/animal, mob/user)
+	animal.add_atom_colour("#11c42f", FIXED_COLOUR_PRIORITY)
+	animal.drop_loot()
+	animal.loot = list()
+	animal.faction = user.faction
+	if(animal in summons)
+		return
+	summons += animal
+	RegisterSignal(animal, COMSIG_QDELETING, PROC_REF(on_summon_deleted))
+
+/// Drops a deleted tamed mob from the summons.
+/obj/item/eflowers/proc/on_summon_deleted(mob/living/simple_animal/source)
+	SIGNAL_HANDLER
+	summons -= source
 
 //Runite Scimitar. Some weird runescape reference
 /obj/item/rune_scimmy

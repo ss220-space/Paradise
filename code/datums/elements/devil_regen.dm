@@ -158,7 +158,7 @@
 	for(var/datum/reagent/reagent as anything in human.reagents?.reagent_list)
 		if(reagent.devil_regen_ignored)
 			continue
-		human.reagents.remove_reagent(reagent, min(reagent.volume, regen_amount))
+		human.reagents.remove_reagent(reagent.type, min(reagent.volume, regen_amount))
 
 	if(ishuman(human))
 		var/mob/living/carbon/human/mob = human
@@ -189,7 +189,7 @@
 /datum/element/devil_regeneration/proc/apply_cure(mob/living/carbon/human, datum/antagonist/devil/devil)
 	human.CureAllDiseases(FALSE)
 	human.surgeries.Cut()
-	human.set_bodytemperature(human.dna ? human.dna.species.body_temperature : BODYTEMP_NORMAL)
+	human.set_bodytemperature(human.get_body_temp_normal(apply_change = FALSE))
 	human.CureBlind()
 	human.CureNearsighted()
 	human.CureMute()

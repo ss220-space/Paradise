@@ -263,7 +263,7 @@
 	if(!iscarbon(vampire))
 		target.LAssailant = null
 	else
-		target.LAssailant = vampire
+		target.LAssailant = WEAKREF(vampire)
 
 	var/is_target_grabbed = FALSE
 	if(target.pulledby == vampire && vampire.grab_state > GRAB_PASSIVE)
@@ -302,9 +302,9 @@
 					span_danger("Вы вонзаете клыки в шею [target] и начинаете высасывать [GEND_HIS_HER(target)] кровь."), \
 					span_italics("Вы слышите тихий звук прокола и влажные хлюпающие звуки."))
 				bite_animation(target, vampire_dir)
-				for(var/datum/disease/virus/virus as anything in vampire.diseases)
+				for(var/datum/disease/virus/virus in vampire.diseases)
 					virus.Contract(target, BLOOD|BITES)
-				for(var/datum/disease/virus/virus as anything in target.diseases)
+				for(var/datum/disease/virus/virus in target.diseases)
 					virus.Contract(vampire, BLOOD)
 				time_per_action = suck_rate_final
 				continue
@@ -780,10 +780,9 @@
 	user.faction -= ROLE_VAMPIRE
 	return user
 
-/datum/antagonist/mindslave/thrall/detach_from_owner()
-	var/datum/antagonist/vampire/datum = master?.has_antag_datum(/datum/antagonist/vampire)
-	if(datum)
-		datum.thralls -= WEAKREF(src)
+/datum/antagonist/mindslave/thrall/Destroy(force)
+	var/datum/antagonist/vampire/vampire = istype(master) ? master.has_antag_datum(/datum/antagonist/vampire) : null
+	vampire?.thralls -= weak_reference
 	return ..()
 
 #undef FORMAT_BLOODUSABLE_TEXT

@@ -250,8 +250,8 @@
 		ExtinguishMob()
 		return FALSE
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/gas = location?.get_readonly_air() // Check if we're standing in an oxygenless environment
-	if(!gas || gas.oxygen() < 1)
+	var/datum/gas_mixture/gas = location?.get_air() // Check if we're standing in an oxygenless environment
+	if(!gas || gas.moles[/datum/gas/oxygen] < 1)
 		ExtinguishMob() //If there's no oxygen in the tile we're on, put out the fire
 		return FALSE
 	location.hotspot_expose(700, 10)
@@ -368,7 +368,10 @@
 			to_chat(grabber, span_warning("Вы не хотите навредить [name]!"))
 		return FALSE
 
-	return grippedby(grabber)
+	var/result = grippedby(grabber)
+	update_incapacitated()
+
+	return result
 
 /// Proc to upgrade a simple pull into a more aggressive grab.
 /mob/living/proc/grippedby(mob/living/grabber, grab_state_override)

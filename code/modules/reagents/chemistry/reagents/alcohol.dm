@@ -13,6 +13,10 @@
 	var/dizzy_adj = 6 SECONDS
 	var/alcohol_perc = 1 //percentage of ethanol in a beverage 0.0 - 1.0
 	taste_description = "жидкого огня"
+	chemfiresupp = TRUE
+	burncolor = "#6897f7"
+	burncolormod = 2
+	properties = list(PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 
 /datum/reagent/consumable/ethanol/New()
 	addict_supertype = /datum/reagent/consumable/ethanol
@@ -274,7 +278,7 @@
 /datum/reagent/consumable/ethanol/thirteenloko/on_mob_life(mob/living/M)
 	M.AdjustDrowsy(-14 SECONDS)
 	M.AdjustSleeping(-4 SECONDS)
-	if(M.bodytemperature > BODYTEMP_NORMAL)
+	if(M.bodytemperature > M.get_body_temp_normal())
 		M.adjust_bodytemperature(-(5 * TEMPERATURE_DAMAGE_COEFFICIENT))
 	M.Jitter(10 SECONDS)
 	return ..()
@@ -511,7 +515,7 @@
 	taste_description = "огня"
 
 /datum/reagent/consumable/ethanol/toxins_special/on_mob_life(mob/living/M)
-	if(M.bodytemperature < (BODYTEMP_NORMAL + 20))
+	if(M.bodytemperature < (M.get_body_temp_normal() + 20))
 		M.adjust_bodytemperature(15 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -663,7 +667,7 @@
 	taste_description = "неправильности жизненного пути"
 
 /datum/reagent/consumable/ethanol/antifreeze/on_mob_life(mob/living/M)
-	if(M.bodytemperature < (BODYTEMP_NORMAL + 20))
+	if(M.bodytemperature < (M.get_body_temp_normal() + 20))
 		M.adjust_bodytemperature(20 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -760,7 +764,7 @@
 	taste_description = "приятно согревающего алкоголя"
 
 /datum/reagent/consumable/ethanol/sbiten/on_mob_life(mob/living/M)
-	if(M.bodytemperature < (BODYTEMP_NORMAL + 50))
+	if(M.bodytemperature < (M.get_body_temp_normal() + 50))
 		M.adjust_bodytemperature(50 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -810,7 +814,7 @@
 	taste_description = "холодного пива"
 
 /datum/reagent/consumable/ethanol/iced_beer/on_mob_life(mob/living/M)
-	if(M.bodytemperature > (BODYTEMP_NORMAL - 40))
+	if(M.bodytemperature > (M.get_body_temp_normal() - 40))
 		M.adjust_bodytemperature(-(20 * TEMPERATURE_DAMAGE_COEFFICIENT))
 	return ..()
 
@@ -1045,7 +1049,7 @@
 		M.AdjustStunned(-2 SECONDS)
 		M.AdjustWeakened(-2 SECONDS)
 	if(prob(8))
-		M.reagents.add_reagent("methamphetamine",1.2)
+		M.reagents.add_reagent(/datum/reagent/methamphetamine, 1.2)
 		var/sonic_message = pick("НАДО! ЕЩЁ! БЫСТРЕЕ!!!", "БЫСТРЕЕ, БЫСТРЕЕ, ЕЩЁ БЫСТРЕЕ!!!", "ДА, ДЕТКА!!!", "БОДРИТ!!!", "ПОШЁЛ, ПОШЁЛ!!!", "На старт... МАРШ!!!", "ПОНЕСЛАСЬ!!!")
 		if(prob(50))
 			M.say("[sonic_message]")
@@ -1113,10 +1117,10 @@
 
 /datum/reagent/consumable/ethanol/dragons_breath/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	if(M.reagents.has_reagent("milk"))
+	if(M.reagents.has_reagent(/datum/reagent/consumable/drink/milk))
 		to_chat(M, span_notice("Молоко останавливает горение. Фух."))
-		M.reagents.del_reagent("milk")
-		M.reagents.del_reagent("dragonsbreath")
+		M.reagents.del_reagent(/datum/reagent/consumable/drink/milk)
+		M.reagents.del_reagent(/datum/reagent/consumable/ethanol/dragons_breath)
 		return
 	if(prob(8))
 		to_chat(M, span_userdanger("Господи! ГОСПОДИ БЛЯДЬ!!!"))
@@ -1947,10 +1951,7 @@
 	var/temperature_effect = 40
 
 /datum/reagent/consumable/ethanol/mulled_wine/on_mob_life(mob/living/M)
-	var/normal_temperature = M?.dna?.species.body_temperature
-
-	if(!normal_temperature)
-		normal_temperature = BODYTEMP_NORMAL
+	var/normal_temperature = M?.get_body_temp_normal()
 
 	var/difference = M.bodytemperature - normal_temperature
 
@@ -2400,6 +2401,6 @@
 			M.SetDruggy(0)
 			M.set_resting(FALSE, instant = TRUE)
 			M.get_up(instant = TRUE)
-			var/restart_amount = clamp(M.reagents.get_reagent_amount("restart")-0.4, 0, 330)
-			M.reagents.remove_reagent("restart",restart_amount)
+			var/restart_amount = clamp(M.reagents.get_reagent_amount(/datum/reagent/consumable/ethanol/synthanol/restart)-0.4, 0, 330)
+			M.reagents.remove_reagent(/datum/reagent/consumable/ethanol/synthanol/restart,restart_amount)
 	return ..() | update_flags

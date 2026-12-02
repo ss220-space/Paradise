@@ -23,7 +23,7 @@
 	speed = 8
 	projectiletype = /obj/projectile/beam/immolator/weak/hitscan
 	projectilesound = 'sound/weapons/laser3.ogg'
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	faction = list("malf_drone")
 	deathmessage = "suddenly breaks apart."
 	del_on_death = 1
@@ -184,9 +184,12 @@
 	. = ..()
 	update_icon()
 
-/mob/living/simple_animal/bot/ed209/combat_drone/emag_act(mob/user)
+/mob/living/simple_animal/bot/ed209/combat_drone/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
+	if(!.)
+		return .
 	update_icon()
+	return TRUE
 
 /mob/living/simple_animal/bot/ed209/combat_drone/start_cuffing(mob/living/carbon/C)
 	shootAt(C)

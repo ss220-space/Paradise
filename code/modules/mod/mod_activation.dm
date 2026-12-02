@@ -18,7 +18,7 @@
 		return
 	var/part_reference = display_names[pick]
 	var/obj/item/part = locateUID(part_reference)
-	if(!istype(part) || user.incapacitated())
+	if(!istype(part) || user.incapacitated)
 		return
 	if(activating)
 		balloon_alert(user, "выключите костюм!")
@@ -275,8 +275,8 @@
 	if(wearer)
 		wearer.update_clothing(part.slot_flags | slot_flags)
 		wearer.refresh_obscured()
-		if((part.clothing_flags & AIRTIGHT) && !wearer.has_airtight_items())
-			wearer.internal = null
+		if((part.clothing_flags & (MASKINTERNALS|HEADINTERNALS)) && wearer.invalid_internals())
+			wearer.cutoff_internals()
 	SEND_SIGNAL(src, COMSIG_MOD_PART_SEALED, part_datum)
 	if(is_sealed)
 		if(!active)

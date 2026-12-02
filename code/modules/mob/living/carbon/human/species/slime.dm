@@ -40,6 +40,7 @@ GLOBAL_LIST_EMPTY(slime_actions)
 		TRAIT_NO_SCAN,
 		TRAIT_WATERBREATH,
 		TRAIT_NO_DNA,
+		TRAIT_TOXINLOVER,
 	)
 	clothing_flags = HAS_UNDERWEAR | HAS_UNDERSHIRT | HAS_SOCKS
 	bodyflags = HAS_SKIN_COLOR | NO_EYES | HAS_HAIR
@@ -47,7 +48,7 @@ GLOBAL_LIST_EMPTY(slime_actions)
 
 	flesh_color = "#5fe8b1"
 	blood_color = BLOOD_COLOR_SLIMEPERSON
-	exotic_blood = "slimejelly"
+	exotic_blood = /datum/reagent/slimejelly
 
 	butt_sprite = "slime"
 

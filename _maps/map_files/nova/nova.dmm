@@ -500,7 +500,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "aem" = (
 /obj/machinery/alarm/directional/south,
 /turf/simulated/floor/plasteel{
@@ -824,7 +824,7 @@
 	dir = 5;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "ahs" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
@@ -1335,21 +1335,6 @@
 "aln" = (
 /turf/simulated/wall/r_wall,
 /area/station/security/processing)
-"alp" = (
-/obj/machinery/atmospherics/trinary/filter/n2{
-	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
-	dir = 1;
-	name = "Фильтр Азота (N2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "alx" = (
 /obj/structure/window/reinforced{
 	color = "red";
@@ -5058,7 +5043,7 @@
 	dir = 6;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "aPZ" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -5694,7 +5679,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "aVz" = (
 /obj/structure/sign/directions/engineering{
 	pixel_y = 8
@@ -7238,6 +7223,16 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/station/security/interrogation)
+"bkK" = (
+/obj/machinery/atmospherics/trinary/filter/o2{
+	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Кислорода (O2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/station/maintenance/atmospherics)
 "bkZ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -7736,7 +7731,7 @@
 	dir = 1;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "boX" = (
 /obj/structure/railing{
 	dir = 6
@@ -12941,6 +12936,23 @@
 "chi" = (
 /turf/simulated/wall,
 /area/station/cargo/lobby)
+"chl" = (
+/obj/machinery/atmospherics/trinary/filter{
+	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
+	name = "Фильтр Токсинов (Плазма)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "chq" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -16760,7 +16772,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "cOc" = (
 /obj/structure/chair{
 	dir = 1
@@ -17670,6 +17682,16 @@
 	icon_state = "blue"
 	},
 /area/hydroponics)
+"cXa" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/trinary/filter/co2{
+	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Углекислого Газа (СO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/atmospherics)
 "cXg" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -20060,6 +20082,20 @@
 	icon_state = "arrival"
 	},
 /area/station/hallway/secondary/entry)
+"dsS" = (
+/obj/machinery/atmospherics/trinary/filter/n2o{
+	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
+	name = "Фильтр Оксида Азота (NO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "dsV" = (
 /obj/machinery/door/airlock{
 	id_tag = "toilet7";
@@ -20800,7 +20836,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "dBv" = (
 /obj/machinery/camera{
 	c_tag = "Service Hallway West";
@@ -21763,7 +21799,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "dKZ" = (
 /obj/machinery/disposal,
 /obj/effect/turf_decal/delivery/hollow,
@@ -23265,16 +23301,6 @@
 "eaw" = (
 /turf/simulated/floor/wood,
 /area/station/command/office/blueshield)
-"eaK" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
-	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Кислорода (O2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plating,
-/area/station/maintenance/atmospherics)
 "eaM" = (
 /obj/machinery/recharge_station,
 /obj/effect/turf_decal/delivery/red/hollow,
@@ -26662,7 +26688,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "eEp" = (
 /obj/machinery/vending/cart,
 /turf/simulated/floor/wood,
@@ -26820,7 +26846,7 @@
 	dir = 6;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "eGf" = (
 /obj/machinery/atmospherics/unary/vent_pump/on,
 /turf/simulated/floor/carpet/black,
@@ -27999,7 +28025,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "eRL" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -30986,7 +31012,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "frv" = (
 /obj/item/clothing/gloves/color/fyellow,
 /obj/structure/rack,
@@ -31402,20 +31428,6 @@
 /obj/machinery/space_heater,
 /turf/simulated/floor/plating,
 /area/station/maintenance/ai)
-"fvy" = (
-/obj/machinery/atmospherics/trinary/filter/n2o{
-	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
-	name = "Фильтр Оксида Азота (NO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "fvE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -32616,7 +32628,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "fGS" = (
 /obj/structure/dispenser,
 /obj/effect/turf_decal/delivery/hollow,
@@ -35122,7 +35134,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "gdC" = (
 /obj/structure/cable,
 /obj/structure/table/reinforced,
@@ -35703,18 +35715,6 @@
 	icon_state = "blue"
 	},
 /area/station/maintenance/medroom)
-"gjp" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2{
-	desc = "Отфильтровывает азот из трубы и отправляет их в камеру хранения";
-	name = "Фильтр Азота (N2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "yellowfull"
-	},
-/area/station/maintenance/atmospherics)
 "gjv" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/stripes/line{
@@ -38907,7 +38907,7 @@
 	dir = 8;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "gKx" = (
 /turf/simulated/wall/r_wall,
 /area/station/security/prison/perma)
@@ -44212,7 +44212,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "hGy" = (
 /obj/effect/turf_decal/number/number_2{
 	dir = 1;
@@ -44648,7 +44648,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "hKk" = (
 /obj/machinery/door/airlock{
 	name = "Unisex Restrooms"
@@ -45432,7 +45432,7 @@
 /area/station/commons/locker)
 "hQz" = (
 /turf/simulated/wall,
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "hQF" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -45519,7 +45519,7 @@
 	dir = 5;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "hRi" = (
 /obj/structure/table/wood,
 /obj/item/paper_bin,
@@ -46125,7 +46125,7 @@
 	dir = 10;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "hWI" = (
 /obj/machinery/camera{
 	c_tag = "Brig Reception";
@@ -46259,7 +46259,7 @@
 	specialfunctions = 4
 	},
 /obj/structure/sign/poster/contraband/random{
-	pixel_y = -32
+	pixel_y = 32
 	},
 /obj/structure/toilet/directional/west,
 /obj/machinery/light/small{
@@ -48070,7 +48070,7 @@
 	dir = 1;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "ioP" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -48116,21 +48116,6 @@
 	icon_state = "tranquillite"
 	},
 /area/station/service/kitchen)
-"ipc" = (
-/obj/structure/safe/floor,
-/obj/item/seeds/wheat/meat,
-/obj/item/gun/energy/floragun{
-	ammo_type = list(/obj/item/ammo_casing/energy/flora/beta,/obj/item/ammo_casing/energy/flora/gamma);
-	can_charge = 1;
-	cell_type = /obj/item/stock_parts/cell/degraded;
-	current_skin = "oldflora";
-	desc = "Старый ботанический инструмент, испускающий контролируемое излучение, вызывающее мутации в клетках растений, не имеет самозарядки. Чтобы перезарядить это оружие, используйте устройство для подзарядки оружия.";
-	emagged = 1;
-	name = "old floral somatoray";
-	selfcharge = 0
-	},
-/turf/simulated/floor/grass,
-/area/station/maintenance/garden)
 "iph" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -50277,7 +50262,7 @@
 	dir = 6;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "iGV" = (
 /obj/structure/chair/stool/bar{
 	dir = 8
@@ -52596,7 +52581,7 @@
 	dir = 4;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "jay" = (
 /obj/structure/stairs{
 	dir = 1;
@@ -54054,7 +54039,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "jnJ" = (
 /obj/structure/table/glass,
 /obj/machinery/light_switch/directional/north,
@@ -56404,7 +56389,7 @@
 	dir = 4;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "jKc" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -57258,7 +57243,7 @@
 	name = "Genetics Privacy Shutters"
 	},
 /turf/simulated/floor/plating,
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "jQO" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -57528,7 +57513,7 @@
 	dir = 5;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "jTz" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/portable_atmospherics/canister/oxygen,
@@ -57898,7 +57883,7 @@
 	dir = 10;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "jWD" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -59796,7 +59781,7 @@
 	dir = 9;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "kng" = (
 /turf/simulated/wall,
 /area/station/maintenance/detectives_office)
@@ -60735,7 +60720,7 @@
 	dir = 4;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "kwo" = (
 /obj/effect/spawner/random_spawners/girder_50,
 /turf/simulated/floor/plating,
@@ -61355,7 +61340,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "kCx" = (
 /obj/structure/mirror{
 	icon_state = "mirror_broke";
@@ -62158,7 +62143,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "kIr" = (
 /obj/effect/turf_decal/stripes/corner,
 /obj/effect/turf_decal/stripes/red/corner,
@@ -63173,7 +63158,7 @@
 	dir = 1;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "kRf" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -66168,7 +66153,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "lqS" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -68998,7 +68983,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "lTg" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -69265,7 +69250,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "lVE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -70993,7 +70978,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "mlH" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dust,
@@ -72105,21 +72090,6 @@
 "muK" = (
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
-"muN" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
-	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
-	dir = 1;
-	name = "Фильтр Кислорода (O2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "mvd" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/directional/south,
@@ -72693,7 +72663,7 @@
 	dir = 8;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "mzV" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/effect/landmark/spawner/late/cryo,
@@ -72875,7 +72845,7 @@
 	dir = 9;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "mBw" = (
 /obj/structure/closet,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -73714,6 +73684,21 @@
 	icon_state = "darkpurple"
 	},
 /area/station/medical/virology/lab)
+"mIK" = (
+/obj/machinery/atmospherics/trinary/filter/o2{
+	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
+	dir = 1;
+	name = "Фильтр Кислорода (O2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "mIL" = (
 /obj/machinery/light{
 	dir = 4
@@ -74620,23 +74605,6 @@
 	dir = 1
 	},
 /area/station/cargo/lobby)
-"mRl" = (
-/obj/machinery/atmospherics/trinary/filter{
-	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
-	name = "Фильтр Токсинов (Плазма)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "mRm" = (
 /obj/machinery/power/apc/directional/south,
 /obj/structure/cable,
@@ -75291,6 +75259,18 @@
 /obj/effect/landmark/start/civilian,
 /turf/simulated/floor/carpet/purple,
 /area/station/service/bar/atrium)
+"mWZ" = (
+/obj/machinery/atmospherics/trinary/filter/flipped/n2{
+	desc = "Отфильтровывает азот из трубы и отправляет их в камеру хранения";
+	name = "Фильтр Азота (N2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "yellowfull"
+	},
+/area/station/maintenance/atmospherics)
 "mXb" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
@@ -78297,7 +78277,7 @@
 	dir = 5;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "nvt" = (
 /mob/living/simple_animal/slime/random,
 /turf/simulated/floor/plating,
@@ -79614,6 +79594,21 @@
 	icon_state = "floorgrime"
 	},
 /area/station/maintenance/fpmaint)
+"nFN" = (
+/obj/machinery/atmospherics/trinary/filter/n2{
+	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
+	dir = 1;
+	name = "Фильтр Азота (N2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "nFU" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
@@ -80394,7 +80389,7 @@
 	dir = 1;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "nMa" = (
 /obj/structure/disposalpipe/junction/reversed{
 	dir = 2
@@ -80797,7 +80792,7 @@
 	dir = 9;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "nOS" = (
 /obj/structure/disposalpipe/segment{
 	dir = 10
@@ -81408,7 +81403,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "nVu" = (
 /obj/machinery/autolathe,
 /obj/machinery/door/window/brigdoor{
@@ -82151,7 +82146,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "ocs" = (
 /obj/machinery/door/airlock/security/glass{
 	name = "Brig Customs";
@@ -83037,6 +83032,23 @@
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
+"okM" = (
+/obj/machinery/atmospherics/trinary/filter/co2{
+	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Углекислого Газа (СO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/engineering/atmos)
 "okO" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -83633,7 +83645,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "opC" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -84119,7 +84131,7 @@
 	dir = 6;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "otH" = (
 /obj/structure/cable,
 /obj/effect/spawner/window/reinforced,
@@ -84937,7 +84949,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "oBY" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -84959,7 +84971,7 @@
 	dir = 10;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "oCk" = (
 /obj/structure/table/wood,
 /obj/item/clothing/mask/cigarette/rollie{
@@ -90832,7 +90844,7 @@
 "pCU" = (
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "pCZ" = (
 /obj/structure/safe/floor,
 /obj/item/clothing/accessory/holster,
@@ -90996,7 +91008,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "pEg" = (
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/wood/dark,
@@ -95987,6 +95999,16 @@
 	icon_state = "red"
 	},
 /area/station/security/courtroom)
+"qwg" = (
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/effect/landmark/spawner/airdrop,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/hallway/primary/central/north)
 "qwh" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -99038,7 +99060,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "qWs" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -99460,16 +99482,6 @@
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/plating,
 /area/station/maintenance/xenozoo)
-"qZO" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/trinary/filter/co2{
-	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Углекислого Газа (СO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/atmospherics)
 "qZT" = (
 /obj/structure/closet/masks,
 /obj/machinery/newscaster/directional/north,
@@ -100023,7 +100035,7 @@
 	dir = 10;
 	icon_state = "whitepurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "rez" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
@@ -101059,10 +101071,7 @@
 /turf/simulated/floor/plating,
 /area/station/hallway/primary/command/east)
 "rnW" = (
-/mob/living/simple_animal/hostile/retaliate/goat{
-	name = "Pete";
-	real_name = "Pete"
-	},
+/mob/living/simple_animal/hostile/retaliate/goat/piti,
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
 	},
@@ -101239,7 +101248,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "rpN" = (
 /obj/machinery/portable_atmospherics/canister/air{
 	anchored = 1
@@ -102939,9 +102948,7 @@
 /obj/effect/landmark/start/hangover,
 /obj/structure/sink/directional/west,
 /obj/structure/curtain/open/shower,
-/obj/machinery/shower/directional/north{
-	layer = 3.21
-	},
+/obj/machinery/shower/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluecorner"
 	},
@@ -103717,7 +103724,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "rKJ" = (
 /obj/machinery/light{
 	dir = 4
@@ -110673,23 +110680,6 @@
 	icon_state = "whitegreen"
 	},
 /area/station/medical/virology/lab)
-"sSB" = (
-/obj/machinery/atmospherics/trinary/filter/co2{
-	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Углекислого Газа (СO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/station/engineering/atmos)
 "sSF" = (
 /turf/simulated/wall/r_wall,
 /area/station/command/office/rd)
@@ -112132,7 +112122,7 @@
 	dir = 1;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "tfu" = (
 /obj/structure/extinguisher_cabinet/directional/north,
 /obj/structure/reagent_dispensers/fueltank,
@@ -114367,7 +114357,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "tAC" = (
 /obj/machinery/light{
 	dir = 1
@@ -115228,9 +115218,9 @@
 /area/station/maintenance/fpmaint)
 "tHz" = (
 /obj/structure/table/reinforced,
-/obj/item/storage/bible,
 /obj/item/reagent_containers/cup/glass/bottle/holywater,
 /obj/effect/decal/cleanable/cobweb,
+/obj/item/storage/bible/copy,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "darkred"
@@ -115596,7 +115586,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "tLs" = (
 /turf/simulated/wall,
 /area/station/hallway/primary/starboard/south)
@@ -116858,7 +116848,7 @@
 	dir = 9;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "tWc" = (
 /obj/machinery/washing_machine,
 /obj/machinery/camera{
@@ -118861,7 +118851,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "upl" = (
 /obj/effect/landmark/start/roboticist,
 /turf/simulated/floor/plasteel{
@@ -119747,6 +119737,12 @@
 	icon_state = "brown"
 	},
 /area/station/cargo/office)
+"uwJ" = (
+/obj/structure/safe/floor,
+/obj/item/seeds/wheat/meat,
+/obj/item/gun/energy/floragun/old,
+/turf/simulated/floor/grass,
+/area/station/maintenance/garden)
 "uwK" = (
 /obj/effect/turf_decal/siding/red{
 	dir = 1
@@ -124899,7 +124895,7 @@
 	dir = 8;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "vpD" = (
 /obj/machinery/light{
 	dir = 1;
@@ -125059,7 +125055,7 @@
 	dir = 8;
 	icon_state = "darkpurple"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "vqN" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -130798,7 +130794,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "woI" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
@@ -133794,7 +133790,7 @@
 	dir = 1;
 	icon_state = "whitehall"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "wPm" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/kitchen_machine/oven,
@@ -136184,7 +136180,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "xjS" = (
 /obj/structure/chair{
 	dir = 1
@@ -140102,9 +140098,9 @@
 /area/station/service/clown)
 "xNX" = (
 /obj/structure/closet/cabinet,
-/obj/item/storage/bible,
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/effect/decal/cleanable/dust,
+/obj/item/storage/bible/copy,
 /turf/simulated/floor/carpet/green,
 /area/station/maintenance/library)
 "xOb" = (
@@ -141738,7 +141734,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "ycL" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/structure/table/wood,
@@ -142213,7 +142209,7 @@
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
-/area/station/science/genetics)
+/area/station/medical/genetics)
 "ygz" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/flasher{
@@ -174001,7 +173997,7 @@ khV
 xLD
 opf
 eqR
-opf
+qwg
 wBb
 vkG
 abu
@@ -188163,15 +188159,15 @@ lAv
 fzD
 qma
 qlV
-sSB
+okM
 mnu
 wix
 mnu
-mRl
+chl
 xYl
 dFj
 nyv
-fvy
+dsS
 nzq
 lVH
 vif
@@ -191761,11 +191757,11 @@ sLJ
 hMB
 wUX
 hMB
-muN
+mIK
 iTO
 uAc
 iTO
-alp
+nFN
 iTO
 iTO
 txx
@@ -240119,11 +240115,11 @@ xyP
 psQ
 sZZ
 vrA
-eaK
+bkK
 vHF
 bsv
-gjp
-qZO
+mWZ
+cXa
 ekK
 lLc
 xep
@@ -245503,7 +245499,7 @@ fhQ
 mLc
 qFq
 uGB
-ipc
+uwJ
 hKu
 fBM
 okT

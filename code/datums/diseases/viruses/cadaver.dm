@@ -3,7 +3,7 @@
 	form = "Заболевание"
 	agent = "Трупные микробы"
 	desc = "Ужасная болезнь, вызванная разлагающимися трупами."
-	cures = list("calomel")
+	cures = list(/datum/reagent/medicine/calomel)
 	cure_prob = 6
 	stage_prob = 0.8
 	spread_flags = BLOOD
@@ -21,13 +21,13 @@
 	switch(stage)
 		if(2)
 			if(prob(2))
-				H.vomit(stun = 0.1 SECONDS)
+				H.vomit(stun_base_time = 0.1 SECONDS)
 			if(prob(7))
 				H.adjust_bodytemperature(30, max_temp = H.dna.species.heat_level_1 + 10)
 				to_chat(H, span_warning("Вам жарко!"))
 		if(3, 4)
 			if(prob(3))
-				H.vomit(stun = 0.1 SECONDS)
+				H.vomit(stun_base_time = 0.1 SECONDS)
 			if(prob(7))
 				H.adjust_bodytemperature(30, max_temp = H.dna.species.heat_level_1 + 30)
 				to_chat(H, span_warning("Вам очень жарко!"))
