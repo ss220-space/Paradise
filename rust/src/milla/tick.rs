@@ -96,8 +96,14 @@ pub(crate) fn tick_z_level(
             simulate::find_walls(&mut next);
         }
         flux::flow(&prev, &mut next, settings)?;
-        let all_space =
-            simulate::post_process(&prev, &mut next, &environments, new_interesting_tiles, z)?;
+        let all_space = simulate::post_process(
+            &prev,
+            &mut next,
+            &environments,
+            new_interesting_tiles,
+            z,
+            settings.reaction_scale,
+        )?;
 
         next.active_pressure_chunks.clear();
         next.mark_ticked(all_space);
@@ -519,7 +525,14 @@ mod tests {
         if !prev.is_frozen() {
             simulate::find_walls(&mut next);
             flux::flow(&prev, &mut next, settings)?;
-            simulate::post_process(&prev, &mut next, &environments, new_interesting_tiles, z)?;
+            simulate::post_process(
+                &prev,
+                &mut next,
+                &environments,
+                new_interesting_tiles,
+                z,
+                settings.reaction_scale,
+            )?;
             next.active_pressure_chunks.clear();
         }
         Ok(())

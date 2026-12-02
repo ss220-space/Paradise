@@ -380,6 +380,9 @@ fn calculate_flow_coefficients(wind: f32) -> (f32, f32) {
 /// * Sanitization
 /// * Looking for interesting tiles.
 ///
+/// `reaction_scale` is the tick's length over REACTION_REFERENCE_TICK_SECONDS: the tile modes,
+/// superconduction and reactions scale their per-tick amounts by it (see `reaction_scale`).
+///
 /// Returns whether every tile was space.
 pub(crate) fn post_process(
     prev: &ZLevel,
@@ -387,6 +390,7 @@ pub(crate) fn post_process(
     environments: &Box<[Tile]>,
     new_interesting_tiles: &Bag<InterestingTile>,
     z: i32,
+    reaction_scale: f32,
 ) -> ByondResult<bool> {
     let mut all_space = true;
     for my_index in 0..MAP_SIZE * MAP_SIZE {
@@ -396,7 +400,7 @@ pub(crate) fn post_process(
 
         {
             let my_next_tile = next.get_tile_mut(my_index);
-            apply_tile_mode(my_next_tile, environments)?;
+            apply_tile_mode(my_next_tile, environments, reaction_scale)?;
         }
 
         if let AtmosMode::Space = my_tile.mode {
@@ -414,7 +418,7 @@ pub(crate) fn post_process(
             let (my_next_tile, their_next_tile) = next.get_pair_mut(my_index, their_index);
 
             if their_next_tile.mode != AtmosMode::Space {
-                superconduct(my_next_tile, their_next_tile, dx > 0, false);
+                superconduct(my_next_tile, their_next_tile, dx > 0, false, reaction_scale);
             }
         }
 
@@ -431,9 +435,9 @@ pub(crate) fn post_process(
             if my_next_tile.gases.hypernoblium() < REACTION_OPPRESSION_THRESHOLD
                 || my_next_tile.temperature() <= REACTION_OPPRESSION_MIN_TEMP
             {
-                react(my_next_tile, false);
+                react(my_next_tile, false, reaction_scale);
                 if my_next_tile.hotspot_volume > 0.0 {
-                    react(my_next_tile, true);
+                    react(my_next_tile, true, reaction_scale);
                 }
                 do_turf_effects(my_next_tile);
             }
@@ -653,8 +657,43 @@ pub(crate) fn check_interesting(
     Ok(())
 }
 
-/// Perform chemical reactions on the tile.
-pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
+/// D-033: the factor that scales one per-tick amount to a tick shorter than
+/// REACTION_REFERENCE_TICK_SECONDS. `share` is the largest share of any stock the unscaled amount
+/// would take, `x` the tick's length over the reference. The scaled amount takes
+/// `1 - (1 - share)^x` of the stock, so 1/x short ticks leave a stock taken at a fixed share where
+/// one reference tick leaves it; a small share scales linearly (a fixed amount per tick), a whole
+/// share not at all (a rule that empties its stock in one tick). Exactly 1 at `x >= 1`, so a
+/// reference tick runs today's arithmetic bit for bit.
+pub(crate) fn reaction_scale(share: f32, x: f32) -> f32 {
+    if !(x < 1.0) {
+        return 1.0;
+    }
+    if !(share > REACTION_SCALE_LINEAR_SHARE) {
+        // Also a NaN share.
+        return x;
+    }
+    if share >= 1.0 {
+        return 1.0;
+    }
+    // In f64: in f32, `1 - (1 - share)^x` keeps only a few digits of a small share.
+    let share = share as f64;
+    ((1.0 - (1.0 - share).powf(x as f64)) / share) as f32
+}
+
+/// The share of `stock` that `used` takes; all of it when the stock is empty.
+fn share(used: f32, stock: f32) -> f32 {
+    if stock > 0.0 {
+        used / stock
+    } else {
+        1.0
+    }
+}
+
+/// Perform chemical reactions on the tile. Each reaction's amount is computed for a tick of
+/// REACTION_REFERENCE_TICK_SECONDS and scaled by `reaction_scale(share, x)` before it changes the
+/// gases and the heat; `fuel_burnt`, the radiation, nuclear-particle and hallucination outputs and
+/// every threshold on an amount read the unscaled amount, so they stay in per-reference-tick units.
+pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool, x: f32) {
     let fraction: f32;
     let hotspot_boost: f32;
     let mut cached_heat_capacity: f32;
@@ -686,20 +725,27 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             * (my_next_tile.gases.co2() * 0.75)
                 .min(my_next_tile.gases.plasma() * 0.25)
                 .min(my_next_tile.gases.agent_b() * 0.05);
+        // Plasma is not consumed.
+        let co2_scaled = co2_converted
+            * reaction_scale(
+                share(co2_converted, my_next_tile.gases.co2())
+                    .max(share(co2_converted * 0.05, my_next_tile.gases.agent_b())),
+                x,
+            );
 
         my_next_tile
             .gases
-            .set_co2(my_next_tile.gases.co2() - co2_converted);
+            .set_co2(my_next_tile.gases.co2() - co2_scaled);
         my_next_tile
             .gases
-            .set_o2(my_next_tile.gases.o2() + co2_converted);
+            .set_o2(my_next_tile.gases.o2() + co2_scaled);
         my_next_tile
             .gases
-            .set_agent_b(my_next_tile.gases.agent_b() - co2_converted * 0.05);
+            .set_agent_b(my_next_tile.gases.agent_b() - co2_scaled * 0.05);
         // Recalculate heat capacity.
         cached_heat_capacity = fraction * my_next_tile.heat_capacity();
         // Add in the new thermal energy.
-        thermal_energy += AGENT_B_CONVERSION_ENERGY * co2_converted;
+        thermal_energy += AGENT_B_CONVERSION_ENERGY * co2_scaled;
         // Recalculate temperature for any subsequent reactions.
         cached_temperature = thermal_energy / cached_heat_capacity;
         my_next_tile.fuel_burnt += co2_converted;
@@ -715,6 +761,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             (cached_temperature / NITRIUM_DECOMPOSITION_TEMP_DIVISOR).min(nitrium);
 
         if heat_efficiency > 0.0 && nitrium - heat_efficiency >= 0.0 {
+            let heat_efficiency =
+                heat_efficiency * reaction_scale(share(heat_efficiency, nitrium), x);
             let old_heat_capacity = cached_heat_capacity;
 
             my_next_tile.gases.set_nitrium(nitrium - heat_efficiency);
@@ -751,14 +799,19 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(oxygen / 20.0);
 
         if heat_efficiency > 0.0 {
-            my_next_tile.gases.set_halon(halon - heat_efficiency);
-            my_next_tile.gases.set_o2(oxygen - heat_efficiency * 20.0);
+            let scaled = heat_efficiency
+                * reaction_scale(
+                    share(heat_efficiency, halon).max(share(heat_efficiency * 20.0, oxygen)),
+                    x,
+                );
+            my_next_tile.gases.set_halon(halon - scaled);
+            my_next_tile.gases.set_o2(oxygen - scaled * 20.0);
             my_next_tile
                 .gases
-                .set_pluoxium(my_next_tile.gases.pluoxium() + heat_efficiency * 2.5);
+                .set_pluoxium(my_next_tile.gases.pluoxium() + scaled * 2.5);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
-            let energy_used = HALON_COMBUSTION_ENERGY * heat_efficiency;
+            let energy_used = HALON_COMBUSTION_ENERGY * scaled;
             thermal_energy = (thermal_energy - energy_used).max(0.0);
             cached_temperature = thermal_energy / cached_heat_capacity;
 
@@ -780,6 +833,9 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(proto_nitrate);
 
         if produced_amount > 0.0 {
+            // Proto-nitrate grows; only hydrogen is consumed.
+            let produced_amount =
+                produced_amount * reaction_scale(share(produced_amount, hydrogen), x);
             my_next_tile.gases.set_hydrogen(hydrogen - produced_amount);
             my_next_tile
                 .gases
@@ -807,19 +863,25 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(proto_nitrate / 0.01);
 
         if produced_amount > 0.0 {
+            let scaled = produced_amount
+                * reaction_scale(
+                    share(produced_amount * 0.01, proto_nitrate)
+                        .max(share(produced_amount, tritium)),
+                    x,
+                );
             my_next_tile
                 .gases
-                .set_proto_nitrate(proto_nitrate - produced_amount * 0.01);
-            my_next_tile.gases.set_tritium(tritium - produced_amount);
+                .set_proto_nitrate(proto_nitrate - scaled * 0.01);
+            my_next_tile.gases.set_tritium(tritium - scaled);
             my_next_tile
                 .gases
-                .set_hydrogen(my_next_tile.gases.hydrogen() + produced_amount);
+                .set_hydrogen(my_next_tile.gases.hydrogen() + scaled);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
-            let energy_released = PN_TRITIUM_CONVERSION_ENERGY * produced_amount;
-            thermal_energy += energy_released;
+            thermal_energy += PN_TRITIUM_CONVERSION_ENERGY * scaled;
             cached_temperature = thermal_energy / cached_heat_capacity;
 
+            let energy_released = PN_TRITIUM_CONVERSION_ENERGY * produced_amount;
             if energy_released > PN_TRITIUM_CONVERSION_RAD_RELEASE_THRESHOLD {
                 my_next_tile.updates |= ReasonFlags::RADIATION_PULSE;
                 cached_radiation =
@@ -843,22 +905,24 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(proto_nitrate);
 
         if consumed_amount > 0.0 {
-            my_next_tile.gases.set_bz(bz - consumed_amount);
+            // Proto-nitrate is not consumed.
+            let scaled = consumed_amount * reaction_scale(share(consumed_amount, bz), x);
+            my_next_tile.gases.set_bz(bz - scaled);
             my_next_tile
                 .gases
-                .set_n2(my_next_tile.gases.n2() + consumed_amount * 0.4);
+                .set_n2(my_next_tile.gases.n2() + scaled * 0.4);
             my_next_tile
                 .gases
-                .set_helium(my_next_tile.gases.helium() + consumed_amount * 1.6);
+                .set_helium(my_next_tile.gases.helium() + scaled * 1.6);
             my_next_tile
                 .gases
-                .set_plasma(my_next_tile.gases.plasma() + consumed_amount * 0.8);
+                .set_plasma(my_next_tile.gases.plasma() + scaled * 0.8);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
-            let energy_released = PN_BZASE_ENERGY * consumed_amount;
-            thermal_energy += energy_released;
+            thermal_energy += PN_BZASE_ENERGY * scaled;
             cached_temperature = thermal_energy / cached_heat_capacity;
 
+            let energy_released = PN_BZASE_ENERGY * consumed_amount;
             if energy_released > PN_BZASE_RAD_RELEASE_THRESHOLD {
                 my_next_tile.updates |= ReasonFlags::RADIATION_PULSE;
                 my_next_tile.updates |= ReasonFlags::HALLUCINATION;
@@ -940,6 +1004,14 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(plasma_limit);
 
         if bz_formed > 0.0 {
+            let bz_formed = bz_formed
+                * reaction_scale(
+                    share(bz_formed * 0.4, n2o).max(share(
+                        0.8 * bz_formed * (1.0 - n2o_decomposed_factor),
+                        plasma,
+                    )),
+                    x,
+                );
             let old_heat_capacity = cached_heat_capacity;
 
             if n2o_decomposed_factor > 0.0 {
@@ -991,6 +1063,13 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(tritium / 0.01);
 
         if produced_amount > 0.0 {
+            let produced_amount = produced_amount
+                * reaction_scale(
+                    share(produced_amount, co2)
+                        .max(share(produced_amount * 0.5, oxygen))
+                        .max(share(produced_amount * 0.01, tritium)),
+                    x,
+                );
             let old_heat_capacity = cached_heat_capacity;
 
             my_next_tile.gases.set_co2(co2 - produced_amount);
@@ -1037,6 +1116,13 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             && nitrogen - heat_efficiency >= 0.0
             && bz - heat_efficiency * 0.05 >= 0.0
         {
+            let heat_efficiency = heat_efficiency
+                * reaction_scale(
+                    share(heat_efficiency, tritium)
+                        .max(share(heat_efficiency, nitrogen))
+                        .max(share(heat_efficiency * 0.05, bz)),
+                    x,
+                );
             let old_heat_capacity = cached_heat_capacity;
 
             my_next_tile.gases.set_tritium(tritium - heat_efficiency);
@@ -1084,6 +1170,13 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             && co2 - freon_formed * 0.3 >= 0.0
             && bz - freon_formed * 0.1 >= 0.0
         {
+            let freon_formed = freon_formed
+                * reaction_scale(
+                    share(freon_formed * 0.6, plasma)
+                        .max(share(freon_formed * 0.3, co2))
+                        .max(share(freon_formed * 0.1, bz)),
+                    x,
+                );
             let old_heat_capacity = cached_heat_capacity;
 
             my_next_tile.gases.set_plasma(plasma - freon_formed * 0.6);
@@ -1125,6 +1218,12 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(nitrogen / 10.0);
 
         if nob_formed > 0.0 {
+            let nob_formed = nob_formed
+                * reaction_scale(
+                    share(5.0 * nob_formed * reduction_factor, tritium)
+                        .max(share(10.0 * nob_formed, nitrogen)),
+                    x,
+                );
             my_next_tile
                 .gases
                 .set_tritium(tritium - 5.0 * nob_formed * reduction_factor);
@@ -1152,6 +1251,11 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         let heat_efficiency = (cached_temperature * 0.3).min(freon / 2.75).min(bz / 0.25);
 
         if heat_efficiency > 0.0 {
+            let heat_efficiency = heat_efficiency
+                * reaction_scale(
+                    share(heat_efficiency * 2.75, freon).max(share(heat_efficiency * 0.25, bz)),
+                    x,
+                );
             my_next_tile.gases.set_freon(freon - heat_efficiency * 2.75);
             my_next_tile.gases.set_bz(bz - heat_efficiency * 0.25);
             my_next_tile
@@ -1179,6 +1283,12 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(nitrium / 0.5);
 
         if heat_efficiency > 0.0 {
+            let heat_efficiency = heat_efficiency
+                * reaction_scale(
+                    share(heat_efficiency * 0.01, hypernoblium)
+                        .max(share(heat_efficiency * 0.5, nitrium)),
+                    x,
+                );
             my_next_tile
                 .gases
                 .set_hypernoblium(hypernoblium - heat_efficiency * 0.01);
@@ -1210,6 +1320,12 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(hydrogen / 2.0);
 
         if heat_efficiency > 0.0 {
+            let heat_efficiency = heat_efficiency
+                * reaction_scale(
+                    share(heat_efficiency * 2.0, hydrogen)
+                        .max(share(heat_efficiency * 0.2, pluoxium)),
+                    x,
+                );
             my_next_tile
                 .gases
                 .set_hydrogen(hydrogen - heat_efficiency * 2.0);
@@ -1252,6 +1368,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
                 .gases
                 .set_antinoblium(antinoblium + reaction_rate);
         } else if reaction_rate > 0.0 && total_not_antinoblium > 0.0 {
+            let reaction_rate =
+                reaction_rate * reaction_scale(share(reaction_rate, total_not_antinoblium), x);
             for i in 0..GAS_COUNT {
                 if i != GAS_ANTINOBLIUM {
                     let reduction =
@@ -1293,6 +1411,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             );
 
             if cleaned_air > 0.0 {
+                let cleaned_air = cleaned_air * reaction_scale(share(cleaned_air, miasma), x);
                 my_next_tile.gases.set_miasma(miasma - cleaned_air);
                 my_next_tile
                     .gases
@@ -1313,21 +1432,21 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         .max(0.0)
         .min(1.0);
         let nitrous_decomposed = reaction_percent * fraction * my_next_tile.gases.n2o();
+        let scaled = nitrous_decomposed
+            * reaction_scale(share(nitrous_decomposed, my_next_tile.gases.n2o()), x);
 
         my_next_tile
             .gases
-            .set_n2o(my_next_tile.gases.n2o() - nitrous_decomposed);
+            .set_n2o(my_next_tile.gases.n2o() - scaled);
+        my_next_tile.gases.set_n2(my_next_tile.gases.n2() + scaled);
         my_next_tile
             .gases
-            .set_n2(my_next_tile.gases.n2() + nitrous_decomposed);
-        my_next_tile
-            .gases
-            .set_o2(my_next_tile.gases.o2() + nitrous_decomposed / 2.0);
+            .set_o2(my_next_tile.gases.o2() + scaled / 2.0);
 
         // Recalculate heat capacity.
         cached_heat_capacity = fraction * my_next_tile.heat_capacity();
         // Add in the new thermal energy.
-        thermal_energy += NITROUS_BREAKDOWN_ENERGY * nitrous_decomposed;
+        thermal_energy += NITROUS_BREAKDOWN_ENERGY * scaled;
         // Recalculate temperature for any subsequent reactions.
         cached_temperature = thermal_energy / cached_heat_capacity;
 
@@ -1342,14 +1461,16 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         let burned_fuel = ZAUKER_DECOMPOSITION_MAX_RATE.min(nitrogen).min(zauker);
 
         if burned_fuel > 0.0 {
-            my_next_tile.gases.set_zauker(zauker - burned_fuel);
+            // Nitrogen grows; only zauker is consumed.
+            let scaled = burned_fuel * reaction_scale(share(burned_fuel, zauker), x);
+            my_next_tile.gases.set_zauker(zauker - scaled);
             my_next_tile
                 .gases
-                .set_o2(my_next_tile.gases.o2() + burned_fuel * 0.3);
-            my_next_tile.gases.set_n2(nitrogen + burned_fuel * 0.7);
+                .set_o2(my_next_tile.gases.o2() + scaled * 0.3);
+            my_next_tile.gases.set_n2(nitrogen + scaled * 0.7);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
-            let energy_released = ZAUKER_DECOMPOSITION_ENERGY * burned_fuel;
+            let energy_released = ZAUKER_DECOMPOSITION_ENERGY * scaled;
             thermal_energy += energy_released;
             cached_temperature = thermal_energy / cached_heat_capacity;
             my_next_tile.fuel_burnt += burned_fuel;
@@ -1371,18 +1492,23 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
                 .min(oxygen * 2.0);
 
         if tritium_burnt > 0.0 {
-            my_next_tile.gases.set_tritium(tritium - tritium_burnt);
-            my_next_tile.gases.set_o2(oxygen - tritium_burnt * 0.5);
+            let scaled = tritium_burnt
+                * reaction_scale(
+                    share(tritium_burnt, tritium).max(share(tritium_burnt * 0.5, oxygen)),
+                    x,
+                );
+            my_next_tile.gases.set_tritium(tritium - scaled);
+            my_next_tile.gases.set_o2(oxygen - scaled * 0.5);
             my_next_tile
                 .gases
-                .set_water_vapor(my_next_tile.gases.water_vapor() + tritium_burnt);
+                .set_water_vapor(my_next_tile.gases.water_vapor() + scaled);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
-            let energy_released = FIRE_TRITIUM_ENERGY_RELEASED * tritium_burnt;
-            thermal_energy += energy_released;
+            thermal_energy += FIRE_TRITIUM_ENERGY_RELEASED * scaled;
             cached_temperature = thermal_energy / cached_heat_capacity;
             my_next_tile.fuel_burnt += tritium_burnt;
 
+            let energy_released = FIRE_TRITIUM_ENERGY_RELEASED * tritium_burnt;
             if tritium_burnt > TRITIUM_RADIATION_MINIMUM_MOLES
                 && energy_released > TRITIUM_RADIATION_RELEASE_THRESHOLD
             {
@@ -1432,29 +1558,34 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             // Restrict based on available oxygen.
             plasma_burnt = burnable_oxygen / PLASMA_BURN_OXYGEN_PER_PLASMA;
         }
+        let scaled = plasma_burnt
+            * reaction_scale(
+                share(plasma_burnt, plasma).max(share(plasma_burnt * oxygen_burn_ratio, oxygen)),
+                x,
+            );
 
-        my_next_tile.gases.set_plasma(plasma - plasma_burnt);
+        my_next_tile.gases.set_plasma(plasma - scaled);
         my_next_tile
             .gases
-            .set_o2(oxygen - (plasma_burnt * oxygen_burn_ratio));
+            .set_o2(oxygen - (scaled * oxygen_burn_ratio));
 
         if is_super_saturated {
             my_next_tile
                 .gases
-                .set_tritium(my_next_tile.gases.tritium() + plasma_burnt);
+                .set_tritium(my_next_tile.gases.tritium() + scaled);
         } else {
             my_next_tile
                 .gases
-                .set_co2(my_next_tile.gases.co2() + plasma_burnt * 0.75);
+                .set_co2(my_next_tile.gases.co2() + scaled * 0.75);
             my_next_tile
                 .gases
-                .set_water_vapor(my_next_tile.gases.water_vapor() + plasma_burnt * 0.25);
+                .set_water_vapor(my_next_tile.gases.water_vapor() + scaled * 0.25);
         }
 
         // Recalculate heat capacity.
         cached_heat_capacity = fraction * my_next_tile.heat_capacity();
         // THEN we can add in the new thermal energy.
-        thermal_energy += PLASMA_BURN_ENERGY * plasma_burnt;
+        thermal_energy += PLASMA_BURN_ENERGY * scaled;
 
         // (or we would, but this is the last reaction)
         cached_temperature = thermal_energy / cached_heat_capacity;
@@ -1484,25 +1615,36 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             // Boost up to the minimum.
             hydrogen_burnt = PLASMA_BURN_MIN_MOLES.min(burnable_hydrogen);
         }
+        // D-033: never more than the tile holds. The hotspot pass's boost asks for up to 1.4 times
+        // the tile's hydrogen.
+        hydrogen_burnt = hydrogen_burnt.min(burnable_hydrogen);
         if hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN > fraction * my_next_tile.gases.o2() {
             // Restrict based on available oxygen.
             hydrogen_burnt = fraction * my_next_tile.gases.o2() / HYDROGEN_BURN_OXYGEN_PER_HYDROGEN;
         }
+        let scaled = hydrogen_burnt
+            * reaction_scale(
+                share(hydrogen_burnt, burnable_hydrogen).max(share(
+                    hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN,
+                    my_next_tile.gases.o2(),
+                )),
+                x,
+            );
 
         my_next_tile
             .gases
-            .set_hydrogen(my_next_tile.gases.hydrogen() - hydrogen_burnt);
+            .set_hydrogen(my_next_tile.gases.hydrogen() - scaled);
         my_next_tile
             .gases
-            .set_o2(my_next_tile.gases.o2() - hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN);
+            .set_o2(my_next_tile.gases.o2() - scaled * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN);
         my_next_tile
             .gases
-            .set_water_vapor(my_next_tile.gases.water_vapor() + hydrogen_burnt);
+            .set_water_vapor(my_next_tile.gases.water_vapor() + scaled);
 
         // Recalculate heat capacity.
         cached_heat_capacity = fraction * my_next_tile.heat_capacity();
         // THEN we can add in the new thermal energy.
-        thermal_energy += HYDROGEN_BURN_ENERGY * hydrogen_burnt;
+        thermal_energy += HYDROGEN_BURN_ENERGY * scaled;
         // Recalculate temperature for any subsequent reactions.
         // (or we would, but this is the last reaction)
         cached_temperature = thermal_energy / cached_heat_capacity;
@@ -1538,18 +1680,26 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         freon_burnt = freon_burnt.min(freon).min(oxygen / oxygen_burn_ratio);
 
         if freon_burnt > 0.0 {
+            let scaled = freon_burnt
+                * reaction_scale(
+                    share(freon_burnt, my_next_tile.gases.freon()).max(share(
+                        freon_burnt * oxygen_burn_ratio,
+                        my_next_tile.gases.o2(),
+                    )),
+                    x,
+                );
             my_next_tile
                 .gases
-                .set_freon(my_next_tile.gases.freon() - freon_burnt);
+                .set_freon(my_next_tile.gases.freon() - scaled);
             my_next_tile
                 .gases
-                .set_o2(my_next_tile.gases.o2() - freon_burnt * oxygen_burn_ratio);
+                .set_o2(my_next_tile.gases.o2() - scaled * oxygen_burn_ratio);
             my_next_tile
                 .gases
-                .set_co2(my_next_tile.gases.co2() + freon_burnt);
+                .set_co2(my_next_tile.gases.co2() + scaled);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
-            let energy_consumed = FIRE_FREON_ENERGY_CONSUMED * freon_burnt;
+            let energy_consumed = FIRE_FREON_ENERGY_CONSUMED * scaled;
 
             let old_temp = cached_temperature;
             let new_temp = ((old_temp * cached_heat_capacity - energy_consumed)
@@ -1621,10 +1771,12 @@ pub(crate) fn do_turf_effects(my_next_tile: &mut Tile) {
     }
 }
 
-/// Apply effects caused by the tile's atmos mode.
+/// Apply effects caused by the tile's atmos mode. `x` is the tick's length over
+/// REACTION_REFERENCE_TICK_SECONDS: sealed-tile cooling scales by it, the resets do not.
 pub(crate) fn apply_tile_mode(
     my_next_tile: &mut Tile,
     environments: &Box<[Tile]>,
+    x: f32,
 ) -> ByondResult<()> {
     match my_next_tile.mode {
         AtmosMode::Space => {
@@ -1654,7 +1806,8 @@ pub(crate) fn apply_tile_mode(
                 let cooling = (SPACE_COOLING_FLAT
                     + SPACE_COOLING_TEMPERATURE_RATIO * my_next_tile.temperature())
                 .min(excess_thermal_energy);
-                my_next_tile.thermal_energy -= cooling;
+                my_next_tile.thermal_energy -=
+                    cooling * reaction_scale(share(cooling, excess_thermal_energy), x);
             }
         }
         AtmosMode::NoDecay => {} // No special interactions
@@ -1662,8 +1815,16 @@ pub(crate) fn apply_tile_mode(
     Ok(())
 }
 
-// Performs superconduction between two superconductivity-connected tiles.
-pub(crate) fn superconduct(my_tile: &mut Tile, their_tile: &mut Tile, is_east: bool, force: bool) {
+// Performs superconduction between two superconductivity-connected tiles. `x` is the tick's length
+// over REACTION_REFERENCE_TICK_SECONDS: the heat moved (both halves) scales by it, with the transfer
+// coefficient as the share of the temperature gap one reference tick closes.
+pub(crate) fn superconduct(
+    my_tile: &mut Tile,
+    their_tile: &mut Tile,
+    is_east: bool,
+    force: bool,
+    x: f32,
+) {
     // Superconduction is scaled to the smaller directional superconductivity setting of the two
     // tiles.
     let mut transfer_coefficient: f32;
@@ -1710,7 +1871,8 @@ pub(crate) fn superconduct(my_tile: &mut Tile, their_tile: &mut Tile, is_east: b
         * (my_temperature - their_temperature)
         * my_heat_capacity
         * their_heat_capacity
-        / (my_heat_capacity + their_heat_capacity);
+        / (my_heat_capacity + their_heat_capacity)
+        * reaction_scale(transfer_coefficient, x);
 
     let partial_conduction = conduction / 2.0;
 

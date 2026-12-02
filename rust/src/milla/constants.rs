@@ -256,6 +256,16 @@ pub(crate) const FLUX_TUNING_TICK_SECONDS: f32 = 0.15;
 pub(crate) const FLUX_TICK_SECONDS_MIN: f32 = 0.05;
 pub(crate) const FLUX_TICK_SECONDS_MAX: f32 = 0.25;
 
+/// The tick length MILLA's per-tick rules besides air flow (reactions, hotspot growth, wall heat
+/// conduction, sealed-tile cooling) were written for, in seconds: a tick this long runs each rule's
+/// amount as it is, a shorter one scales it down to keep the amount per game second
+/// (`simulate::reaction_scale`, D-033). Not FLUX_TUNING_TICK_SECONDS.
+pub(crate) const REACTION_REFERENCE_TICK_SECONDS: f32 = 0.25;
+
+/// Below this share of a stock, a per-tick amount scales linearly with the tick length: the exact
+/// scale differs from it by less than a millionth of itself.
+pub(crate) const REACTION_SCALE_LINEAR_SHARE: f32 = 1e-6;
+
 /// Pressure-flux model: the longest substep of the implicit solve, in seconds. The solve's error
 /// grows with the step (the 10x10 room vents ~22 % slower at 0.25 s steps than at 0.1 s), so a
 /// longer tick is solved in equal substeps; ticks up to this length take one solve. Mixing runs once

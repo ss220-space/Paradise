@@ -47,6 +47,10 @@ pub(crate) struct AirSettings {
     pub(crate) mixing_share: f32,
     /// Most SOR passes before the level falls back to the legacy solver for the tick.
     pub(crate) max_passes: usize,
+    /// The tick's length over REACTION_REFERENCE_TICK_SECONDS, in (0, 1]: what the per-tick rules
+    /// after the flow (reactions, wall conduction, sealed-tile cooling) scale their amounts by,
+    /// under both models.
+    pub(crate) reaction_scale: f32,
 }
 
 impl AirSettings {
@@ -71,6 +75,7 @@ impl AirSettings {
             vent_conductance: clamp_vent_conductance(vent_conductance) as f64 * substep,
             mixing_share: FLUX_MIXING_RATE * substep as f32,
             max_passes: FLUX_MAX_PASSES,
+            reaction_scale: dt / REACTION_REFERENCE_TICK_SECONDS,
         }
     }
 
@@ -931,8 +936,15 @@ mod tests {
                 stats = flow(&prev, &mut next, &self.settings).unwrap();
                 ms = start.elapsed().as_secs_f64() * 1000.0;
                 let envs: Box<[Tile]> = Vec::new().into_boxed_slice();
-                let all_space =
-                    simulate::post_process(&prev, &mut next, &envs, &interesting, 0).unwrap();
+                let all_space = simulate::post_process(
+                    &prev,
+                    &mut next,
+                    &envs,
+                    &interesting,
+                    0,
+                    self.settings.reaction_scale,
+                )
+                .unwrap();
                 next.active_pressure_chunks.clear();
                 next.mark_ticked(all_space);
             }
@@ -1208,6 +1220,18 @@ mod tests {
                 settings.conductance,
                 FLUX_CONDUCTANCE as f64 * substep,
                 "{tick}"
+            );
+            assert_eq!(
+                settings.reaction_scale,
+                clamp_tick_seconds(tick) / REACTION_REFERENCE_TICK_SECONDS,
+                "{tick}"
+            );
+        }
+        for bad in [f32::NAN, 0.0, -1.0] {
+            assert_eq!(
+                AirSettings::flux_for(FAST, bad).reaction_scale,
+                tuning / REACTION_REFERENCE_TICK_SECONDS,
+                "{bad}"
             );
         }
         assert_eq!(AirSettings::flux_for(FAST, 0.15).substeps, 1);
@@ -2058,4 +2082,855 @@ mod tests {
             );
         }
     }
+
+    /// The tick lengths the D-033 tests compare: 4, 6.7 and 10 cycles per second.
+    const REACTION_TICKS: [f32; 3] = [0.25, 0.15, 0.1];
+
+    /// A map of `tick` s ticks holding each tile alone in a walled 1x1 room, three tiles apart.
+    fn reaction_map(tick: f32, tiles: &[Tile]) -> Map {
+        let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+        for (i, tile) in tiles.iter().enumerate() {
+            map.room(10 + 3 * i as i32, 10, 1, 1, tile);
+        }
+        map
+    }
+
+    /// The tile of `reaction_map`'s room `i`.
+    fn reaction_tile(map: &Map, i: usize) -> Tile {
+        map.get(10 + 3 * i as i32, 10)
+    }
+
+    /// Runs `seconds` of game time in ticks of `tick` s.
+    fn run_seconds(map: &Map, tick: f32, seconds: f32) {
+        for _ in 0..(seconds / tick).round() as usize {
+            map.tick();
+        }
+    }
+
+    fn assert_rel(a: f64, b: f64, tolerance: f64, what: &str) {
+        assert!(
+            (a - b).abs() <= tolerance * b.abs(),
+            "{what}: {a} vs {b} (tolerance {tolerance})"
+        );
+    }
+
+    /// `simulate::reaction_scale`: exactly 1 at a reference tick whatever the share, x for a share
+    /// that is tiny, zero, negative or NaN, 1 for a whole share or more (no NaN past 1), and the
+    /// compounded share in between.
+    #[test]
+    fn reaction_scale_ends() {
+        use simulate::reaction_scale;
+        for share in [0.0f32, 1e-9, 0.02, 0.3, 0.999, 1.0, 1.4, -0.5, f32::NAN] {
+            assert_eq!(
+                reaction_scale(share, 1.0).to_bits(),
+                1.0f32.to_bits(),
+                "{share}"
+            );
+        }
+        for x in [0.2f32, 0.4, 0.6] {
+            for share in [0.0f32, 1e-9, -0.5, f32::NAN] {
+                assert_eq!(reaction_scale(share, x), x, "{share} {x}");
+            }
+            for share in [1.0f32, 1.4, 1e9] {
+                assert_eq!(reaction_scale(share, x), 1.0, "{share} {x}");
+            }
+            for share in [1e-5f32, 0.02, 0.2, 0.5, 0.9] {
+                let s = reaction_scale(share, x) as f64;
+                let exact = (1.0 - (1.0 - share as f64).powf(x as f64)) / share as f64;
+                assert_rel(s, exact, 1e-6, "scale");
+                assert!(s >= x as f64 && s <= 1.0, "{share} {x}: {s}");
+            }
+        }
+    }
+
+    /// T1: each fire and the N2O breakdown burns the same per game second at 0.25, 0.15 and 0.1 s
+    /// ticks. Each row holds its rate per tick fixed (efficiency at its cap, a large inert buffer),
+    /// so the share compounds exactly: the fuel left and the heat gained after 1.5 s agree within
+    /// `tolerance`. Unscaled, the fuel burnt grows 1/x with the tick rate.
+    #[test]
+    fn burns_hold_per_game_second() {
+        let nd = AtmosMode::NoDecay;
+        let rows: [(&str, usize, Tile, f64); 5] = [
+            (
+                "plasma",
+                GAS_PLASMA,
+                gas_tile(
+                    nd,
+                    &[(GAS_PLASMA, 10.0), (GAS_O2, 100.0), (GAS_N2, 500.0)],
+                    2000.0,
+                ),
+                1e-3,
+            ),
+            (
+                "tritium",
+                GAS_TRITIUM,
+                gas_tile(
+                    nd,
+                    &[(GAS_TRITIUM, 2.0), (GAS_O2, 100.0), (GAS_N2, 500.0)],
+                    500.0,
+                ),
+                1e-3,
+            ),
+            (
+                "freon",
+                GAS_FREON,
+                gas_tile(
+                    nd,
+                    &[(GAS_FREON, 1.0), (GAS_O2, 20.0), (GAS_N2, 5000.0)],
+                    50.0,
+                ),
+                2e-3,
+            ),
+            (
+                "n2o",
+                GAS_N2O,
+                gas_tile(nd, &[(GAS_N2O, 10.0), (GAS_N2, 2000.0)], 1500.0),
+                5e-3,
+            ),
+            (
+                "hydrogen",
+                GAS_HYDROGEN,
+                gas_tile(
+                    nd,
+                    &[(GAS_HYDROGEN, 10.0), (GAS_O2, 100.0), (GAS_N2, 500.0)],
+                    3000.0,
+                ),
+                1e-3,
+            ),
+        ];
+        let tiles: Vec<Tile> = rows.iter().map(|r| r.2.clone()).collect();
+        let mut results: Vec<Vec<(f64, f64)>> = Vec::new();
+        for tick in REACTION_TICKS {
+            let map = reaction_map(tick, &tiles);
+            run_seconds(&map, tick, 1.5);
+            results.push(
+                rows.iter()
+                    .enumerate()
+                    .map(|(i, row)| {
+                        let tile = reaction_tile(&map, i);
+                        (
+                            tile.gases.values[row.1] as f64,
+                            (tile.thermal_energy - row.2.thermal_energy) as f64,
+                        )
+                    })
+                    .collect(),
+            );
+        }
+        for (i, row) in rows.iter().enumerate() {
+            let (fuel0, heat0) = results[0][i];
+            println!(
+                "T1\t{}\t{:?}",
+                row.0,
+                results.iter().map(|r| r[i]).collect::<Vec<_>>()
+            );
+            assert!(
+                fuel0 < 0.95 * row.2.gases.values[row.1] as f64,
+                "{} did not burn",
+                row.0
+            );
+            for (t, result) in results.iter().enumerate().skip(1) {
+                let what = format!("{} at {} s", row.0, REACTION_TICKS[t]);
+                assert_rel(result[i].0, fuel0, row.3, &format!("{what}: fuel left"));
+                assert_rel(result[i].1, heat0, row.3, &format!("{what}: heat"));
+            }
+        }
+    }
+
+    /// T2: a plasma hotspot grows at the same speed per game second. The hotspot gains heat at a
+    /// share of its own per tick, so the growth compounds; within 10 % after 1.5 s (unscaled it
+    /// grows about 1.1^15 vs 1.1^6 at 0.1 s ticks).
+    #[test]
+    fn hotspot_grows_per_game_second() {
+        let mut tile = gas_tile(
+            AtmosMode::NoDecay,
+            &[(GAS_PLASMA, 2.0), (GAS_O2, 70.0), (GAS_N2, 300.0)],
+            400.0,
+        );
+        tile.hotspot_volume = 0.05;
+        tile.hotspot_temperature = PLASMA_BURN_OPTIMAL_TEMP;
+        let mut results = Vec::new();
+        for tick in REACTION_TICKS {
+            let map = reaction_map(tick, std::slice::from_ref(&tile));
+            run_seconds(&map, tick, 1.5);
+            let end = reaction_tile(&map, 0);
+            println!(
+                "T2\t{tick}\tvolume {}\tplasma {}\ttemperature {}",
+                end.hotspot_volume,
+                end.gases.plasma(),
+                end.temperature()
+            );
+            results.push((
+                end.hotspot_volume as f64,
+                (tile.gases.plasma() - end.gases.plasma()) as f64,
+            ));
+        }
+        assert!(results[0].0 > 0.06, "the hotspot did not grow: {results:?}");
+        for (t, result) in results.iter().enumerate().skip(1) {
+            let what = format!("{} s", REACTION_TICKS[t]);
+            assert_rel(result.0, results[0].0, 0.1, &format!("{what}: volume"));
+            assert_rel(
+                result.1,
+                results[0].1,
+                0.1,
+                &format!("{what}: plasma burnt"),
+            );
+        }
+    }
+
+    /// T3 and the hydrogen cap (D-033): a hydrogen fire in a hotspot whose boost asks for 1.4 times
+    /// the tile's hydrogen burns at most what the tile holds, at every tick length: hydrogen plus
+    /// water stays as it was (an overburn makes water from hydrogen that `sanitize` then zeroes
+    /// from below 0), nothing is NaN, and the burn did happen (`sanitize` would restore a NaN
+    /// tile to the last tick's hydrogen). The nitrogen keeps the burnt tile cool enough that no
+    /// water condenses.
+    #[test]
+    fn hydrogen_hotspot_burns_at_most_the_tile() {
+        let mut tile = gas_tile(
+            AtmosMode::NoDecay,
+            &[(GAS_HYDROGEN, 10.0), (GAS_O2, 200.0), (GAS_N2, 2000.0)],
+            900.0,
+        );
+        tile.hotspot_volume = 0.3;
+        tile.hotspot_temperature = 3000.0;
+        for tick in REACTION_TICKS {
+            let map = reaction_map(tick, std::slice::from_ref(&tile));
+            for n in 0..5 {
+                map.tick();
+                let end = reaction_tile(&map, 0);
+                map.totals();
+                let atoms = end.gases.hydrogen() + end.gases.water_vapor();
+                assert!(
+                    (atoms - 10.0).abs() < 1e-4,
+                    "{tick} s tick {n}: hydrogen {} + water {} != 10",
+                    end.gases.hydrogen(),
+                    end.gases.water_vapor()
+                );
+                if n == 0 {
+                    assert!(
+                        end.gases.hydrogen() < 9.0 && end.fuel_burnt > 1.0,
+                        "{tick} s: no burn, hydrogen {} fuel {}",
+                        end.gases.hydrogen(),
+                        end.fuel_burnt
+                    );
+                }
+            }
+        }
+    }
+
+    /// T4: reactions that make a fixed amount per tick make the same amount per game second, with
+    /// stocks large enough to stay far from running out: product made in 1.5 s within 1 %
+    /// (unscaled: 1.67 and 2.5 times as much).
+    #[test]
+    fn zero_order_reactions_hold_per_game_second() {
+        let nd = AtmosMode::NoDecay;
+        let rows: [(&str, usize, Tile); 8] = [
+            (
+                "pluoxium",
+                GAS_PLUOXIUM,
+                gas_tile(
+                    nd,
+                    &[(GAS_CO2, 1000.0), (GAS_O2, 1000.0), (GAS_TRITIUM, 100.0)],
+                    200.0,
+                ),
+            ),
+            (
+                "pn_hydrogen",
+                GAS_PROTO_NITRATE,
+                gas_tile(
+                    nd,
+                    &[(GAS_HYDROGEN, 1000.0), (GAS_PROTO_NITRATE, 100.0)],
+                    300.0,
+                ),
+            ),
+            (
+                "zauker_decomposition",
+                GAS_O2,
+                gas_tile(nd, &[(GAS_ZAUKER, 5000.0), (GAS_N2, 1000.0)], 300.0),
+            ),
+            (
+                "miasma",
+                GAS_O2,
+                gas_tile(nd, &[(GAS_MIASMA, 5000.0), (GAS_N2, 1000.0)], 500.0),
+            ),
+            (
+                "nitrium_decomposition",
+                GAS_HYDROGEN,
+                gas_tile(nd, &[(GAS_NITRIUM, 1000.0), (GAS_N2, 1000.0)], 300.0),
+            ),
+            (
+                "agent_b",
+                GAS_O2,
+                gas_tile(
+                    nd,
+                    &[(GAS_CO2, 1000.0), (GAS_PLASMA, 1.0), (GAS_AGENT_B, 1000.0)],
+                    1000.0,
+                ),
+            ),
+            (
+                "halon",
+                GAS_PLUOXIUM,
+                gas_tile(
+                    nd,
+                    &[(GAS_HALON, 1000.0), (GAS_O2, 2000.0), (GAS_N2, 1000.0)],
+                    400.0,
+                ),
+            ),
+            (
+                "bz_formation",
+                GAS_BZ,
+                gas_tile(nd, &[(GAS_N2O, 1000.0), (GAS_PLASMA, 100.0)], 300.0),
+            ),
+        ];
+        let tiles: Vec<Tile> = rows.iter().map(|r| r.2.clone()).collect();
+        let mut made: Vec<Vec<f64>> = Vec::new();
+        for tick in REACTION_TICKS {
+            let map = reaction_map(tick, &tiles);
+            run_seconds(&map, tick, 1.5);
+            made.push(
+                rows.iter()
+                    .enumerate()
+                    .map(|(i, row)| {
+                        (reaction_tile(&map, i).gases.values[row.1] - row.2.gases.values[row.1])
+                            as f64
+                    })
+                    .collect(),
+            );
+        }
+        for (i, row) in rows.iter().enumerate() {
+            println!(
+                "T4\t{}\t{:?}",
+                row.0,
+                made.iter().map(|m| m[i]).collect::<Vec<_>>()
+            );
+            assert!(made[0][i] > 0.0, "{}: nothing made", row.0);
+            for (t, m) in made.iter().enumerate().skip(1) {
+                let what = format!("{} at {} s", row.0, REACTION_TICKS[t]);
+                assert_rel(m[i], made[0][i], 0.01, &what);
+            }
+        }
+    }
+
+    /// T5: a hot sealed tile loses the same heat per game second: energy lost in 3 s within 1 %
+    /// (the loss is a fixed amount per tick, so unscaled it is 1/x as much).
+    #[test]
+    fn sealed_tile_cools_per_game_second() {
+        let tile = gas_tile(AtmosMode::Sealed, &[(GAS_O2, 50.0)], 1000.0);
+        let mut lost = Vec::new();
+        for tick in REACTION_TICKS {
+            let map = reaction_map(tick, std::slice::from_ref(&tile));
+            run_seconds(&map, tick, 3.0);
+            lost.push((tile.thermal_energy - reaction_tile(&map, 0).thermal_energy) as f64);
+        }
+        println!("T5\t{lost:?}");
+        assert!(lost[0] > 1000.0, "no cooling: {lost:?}");
+        for (t, l) in lost.iter().enumerate().skip(1) {
+            assert_rel(*l, lost[0], 0.01, &format!("{} s", REACTION_TICKS[t]));
+        }
+    }
+
+    /// T6: heat crosses a conducting wall at the same rate per game second, below T20C (the raw
+    /// coefficient), hot (capped at 0.4) and hot enough that half of it goes through the hotspot
+    /// path: the temperature gap after 1.5 s within 2 %.
+    #[test]
+    fn wall_conduction_holds_per_game_second() {
+        for (name, west, east, conductivity) in WALL_CASES {
+            let mut gaps = Vec::new();
+            for tick in REACTION_TICKS {
+                let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+                wall_pair(&mut map, 10, 10, west, east, conductivity);
+                run_seconds(&map, tick, 1.5);
+                let (a, b) = (map.get(10, 10), map.get(11, 10));
+                gaps.push((a.temperature() - b.temperature()) as f64);
+            }
+            println!("T6\t{name}\t{gaps:?}");
+            assert!(
+                gaps[0] > 0.0 && gaps[0] < 0.97 * (west - east) as f64,
+                "{name}: {gaps:?}"
+            );
+            for (t, gap) in gaps.iter().enumerate().skip(1) {
+                assert_rel(
+                    *gap,
+                    gaps[0],
+                    0.02,
+                    &format!("{name} at {} s", REACTION_TICKS[t]),
+                );
+            }
+        }
+    }
+
+    /// T8: what MILLA hands DM stays in per-0.25 s units. One tick from the same state at 0.1 s and
+    /// 0.25 s gives the same fuel_burnt, radiation, nuclear particles and hallucination strength,
+    /// and the same DISPLAY, CREATE_RESIN and RADIATION_PULSE reasons, although the 0.1 s tick
+    /// moves less than half the gas.
+    #[test]
+    fn dm_outputs_keep_todays_size() {
+        let nd = AtmosMode::NoDecay;
+        let tiles = [
+            // Burns 0.2 mol per 0.25 s: DISPLAY at 0.1 mol either way.
+            gas_tile(nd, &[(GAS_PLASMA, 10.0), (GAS_O2, 100.0)], 2000.0),
+            // Halon just over the resin threshold.
+            gas_tile(nd, &[(GAS_HALON, 10.0), (GAS_O2, 100.0)], 400.0),
+            // Proto-nitrate and tritium: a radiation pulse.
+            gas_tile(
+                nd,
+                &[(GAS_TRITIUM, 100.0), (GAS_PROTO_NITRATE, 10.0)],
+                300.0,
+            ),
+            // Proto-nitrate and BZ: radiation, particles, hallucination.
+            gas_tile(nd, &[(GAS_BZ, 100.0), (GAS_PROTO_NITRATE, 100.0)], 270.0),
+        ];
+        let expected = [
+            ReasonFlags::DISPLAY,
+            ReasonFlags::CREATE_RESIN,
+            ReasonFlags::RADIATION_PULSE,
+            ReasonFlags::RADIATION_PULSE
+                | ReasonFlags::HALLUCINATION
+                | ReasonFlags::NUCLEAR_PARTICLES,
+        ];
+        let fuel = [GAS_PLASMA, GAS_HALON, GAS_TRITIUM, GAS_BZ];
+        let mut outputs = Vec::new();
+        for tick in [0.25f32, 0.1] {
+            let map = reaction_map(tick, &tiles);
+            let interesting = map.tick();
+            let mut row = Vec::new();
+            for i in 0..tiles.len() {
+                let tile = reaction_tile(&map, i);
+                let place = (10 + 3 * i as i16 + 1, 11, 1);
+                let reasons = interesting
+                    .iter()
+                    .find(|t| {
+                        let coords: (i16, i16, i16) = t.coords.clone().into();
+                        coords == place
+                    })
+                    .map(|t| t.reasons)
+                    .unwrap_or(ReasonFlags::empty());
+                assert!(
+                    reasons.contains(expected[i]),
+                    "{tick} s tile {i}: reasons {reasons:?}"
+                );
+                let used = tiles[i].gases.values[fuel[i]] - tile.gases.values[fuel[i]];
+                row.push((
+                    [
+                        tile.fuel_burnt,
+                        tile.radiation_energy,
+                        tile.nuclear_particles,
+                        tile.hallucination_strength,
+                    ],
+                    used,
+                ));
+            }
+            outputs.push(row);
+        }
+        for i in 0..tiles.len() {
+            println!("T8\t{i}\t{:?}\t{:?}", outputs[0][i], outputs[1][i]);
+            assert!(outputs[1][i].1 > 0.0 && outputs[1][i].1 < 0.5 * outputs[0][i].1);
+            for k in 0..4 {
+                let (a, b) = (outputs[1][i].0[k] as f64, outputs[0][i].0[k] as f64);
+                assert!(
+                    (a - b).abs() <= 1e-6 * b.abs(),
+                    "tile {i} output {k}: {a} vs {b}"
+                );
+            }
+        }
+        assert!(outputs[0][0].0[0] > 0.1 && outputs[0][2].0[1] > 0.0 && outputs[0][3].0[2] > 0.0);
+    }
+
+    /// T9: a sealed room on fire at 0.1 s ticks loses and makes gas exactly as the plasma burnt says,
+    /// and gains exactly its energy: every tick, plasma lost = CO2 made / 0.75 = water made / 0.25,
+    /// O2 lost = 0.4 per plasma, energy gained = PLASMA_BURN_ENERGY per plasma, nothing negative
+    /// or NaN.
+    #[test]
+    fn sealed_fire_conserves_at_short_ticks() {
+        let mut map = Map::new(AirSettings::flux_for(FAST, 0.1));
+        let fire = gas_tile(
+            AtmosMode::NoDecay,
+            &[(GAS_PLASMA, 10.0), (GAS_O2, 100.0), (GAS_N2, 100.0)],
+            1700.0,
+        );
+        map.room(30, 30, 5, 5, &fire);
+        map.set(
+            32,
+            32,
+            &gas_tile(
+                AtmosMode::NoDecay,
+                &[(GAS_PLASMA, 30.0), (GAS_O2, 200.0), (GAS_N2, 100.0)],
+                2500.0,
+            ),
+        );
+        let (gases0, energy0) = map.totals();
+        for n in 0..30 {
+            map.tick();
+            let (gases, energy) = map.totals();
+            let burnt = gases0[GAS_PLASMA] - gases[GAS_PLASMA];
+            let scale = gases0[GAS_PLASMA];
+            let what = format!("tick {n}");
+            assert!(burnt > 0.0, "{what}: no burn");
+            assert_close(gases[GAS_CO2], 0.75 * burnt, scale, &format!("{what}: CO2"));
+            assert_close(
+                gases[GAS_WATER_VAPOR],
+                0.25 * burnt,
+                scale,
+                &format!("{what}: water"),
+            );
+            assert_close(
+                gases0[GAS_O2] - gases[GAS_O2],
+                0.4 * burnt,
+                scale,
+                &format!("{what}: O2"),
+            );
+            assert_close(
+                gases[GAS_N2],
+                gases0[GAS_N2],
+                gases0[GAS_N2],
+                &format!("{what}: N2"),
+            );
+            assert_close(
+                energy - energy0,
+                PLASMA_BURN_ENERGY as f64 * burnt,
+                energy0,
+                &format!("{what}: energy"),
+            );
+        }
+    }
+
+    /// The reaction scenarios T7 runs: one 1x1 room each, every scaled rule firing in at least
+    /// one. The hydrogen fire in a hotspot that asks for more than the tile holds is left out: it
+    /// is the one change at 0.25 s ticks (D-033).
+    fn reaction_scenarios() -> Vec<(&'static str, Tile)> {
+        let nd = AtmosMode::NoDecay;
+        let mut plasma_hotspot = gas_tile(
+            nd,
+            &[(GAS_PLASMA, 2.0), (GAS_O2, 70.0), (GAS_N2, 300.0)],
+            400.0,
+        );
+        plasma_hotspot.hotspot_volume = 0.05;
+        plasma_hotspot.hotspot_temperature = PLASMA_BURN_OPTIMAL_TEMP;
+        vec![
+            (
+                "plasma",
+                gas_tile(nd, &[(GAS_PLASMA, 10.0), (GAS_O2, 100.0)], 1000.0),
+            ),
+            ("plasma_hotspot", plasma_hotspot),
+            (
+                "plasma_supersaturated",
+                gas_tile(nd, &[(GAS_PLASMA, 0.5), (GAS_O2, 100.0)], 1500.0),
+            ),
+            (
+                "tritium",
+                gas_tile(nd, &[(GAS_TRITIUM, 1.5), (GAS_O2, 100.0)], 500.0),
+            ),
+            (
+                "freon",
+                gas_tile(nd, &[(GAS_FREON, 1.0), (GAS_O2, 20.0)], 50.0),
+            ),
+            (
+                "hydrogen",
+                gas_tile(nd, &[(GAS_HYDROGEN, 10.0), (GAS_O2, 100.0)], 1000.0),
+            ),
+            (
+                "n2o_breakdown",
+                gas_tile(nd, &[(GAS_N2O, 10.0), (GAS_N2, 50.0)], 1500.0),
+            ),
+            (
+                "agent_b",
+                gas_tile(
+                    nd,
+                    &[(GAS_AGENT_B, 10.0), (GAS_CO2, 50.0), (GAS_PLASMA, 5.0)],
+                    1000.0,
+                ),
+            ),
+            (
+                "nitrium_decomposition",
+                gas_tile(nd, &[(GAS_NITRIUM, 10.0), (GAS_N2, 50.0)], 300.0),
+            ),
+            (
+                "halon",
+                gas_tile(nd, &[(GAS_HALON, 10.0), (GAS_O2, 50.0)], 400.0),
+            ),
+            (
+                "pn_hydrogen",
+                gas_tile(
+                    nd,
+                    &[(GAS_HYDROGEN, 200.0), (GAS_PROTO_NITRATE, 10.0)],
+                    300.0,
+                ),
+            ),
+            (
+                "pn_tritium",
+                gas_tile(
+                    nd,
+                    &[(GAS_TRITIUM, 100.0), (GAS_PROTO_NITRATE, 10.0)],
+                    300.0,
+                ),
+            ),
+            (
+                "pn_bz",
+                gas_tile(nd, &[(GAS_BZ, 100.0), (GAS_PROTO_NITRATE, 100.0)], 270.0),
+            ),
+            (
+                "n2o_formation",
+                gas_tile(nd, &[(GAS_O2, 20.0), (GAS_N2, 40.0), (GAS_BZ, 10.0)], 220.0),
+            ),
+            (
+                "bz_formation",
+                gas_tile(nd, &[(GAS_N2O, 20.0), (GAS_PLASMA, 20.0)], 300.0),
+            ),
+            (
+                "pluoxium",
+                gas_tile(
+                    nd,
+                    &[(GAS_CO2, 20.0), (GAS_O2, 20.0), (GAS_TRITIUM, 1.0)],
+                    200.0,
+                ),
+            ),
+            (
+                "nitrium_formation",
+                gas_tile(
+                    nd,
+                    &[(GAS_TRITIUM, 30.0), (GAS_N2, 20.0), (GAS_BZ, 10.0)],
+                    2000.0,
+                ),
+            ),
+            (
+                "freon_formation",
+                gas_tile(
+                    nd,
+                    &[(GAS_PLASMA, 10.0), (GAS_CO2, 10.0), (GAS_BZ, 10.0)],
+                    800.0,
+                ),
+            ),
+            (
+                "noblium",
+                gas_tile(nd, &[(GAS_N2, 20.0), (GAS_TRITIUM, 10.0)], 10.0),
+            ),
+            (
+                "healium",
+                gas_tile(nd, &[(GAS_BZ, 10.0), (GAS_FREON, 10.0)], 100.0),
+            ),
+            (
+                "zauker_formation",
+                gas_tile(
+                    nd,
+                    &[(GAS_HYPER_NOBLIUM, 1.0), (GAS_NITRIUM, 10.0)],
+                    60000.0,
+                ),
+            ),
+            (
+                "pn_formation",
+                gas_tile(nd, &[(GAS_PLUOXIUM, 10.0), (GAS_HYDROGEN, 10.0)], 6000.0),
+            ),
+            (
+                "antinoblium",
+                gas_tile(nd, &[(GAS_ANTINOBLIUM, 5.0), (GAS_N2, 100.0)], 300.0),
+            ),
+            (
+                "miasma",
+                gas_tile(nd, &[(GAS_MIASMA, 50.0), (GAS_N2, 50.0)], 500.0),
+            ),
+            (
+                "zauker_decomposition",
+                gas_tile(nd, &[(GAS_ZAUKER, 50.0), (GAS_N2, 50.0)], 300.0),
+            ),
+            (
+                "sealed_cooling",
+                gas_tile(AtmosMode::Sealed, &[(GAS_O2, 50.0)], 1000.0),
+            ),
+        ]
+    }
+
+    /// Two tiles side by side with a wall between them that conducts heat; the west one airtight
+    /// to the east. `west` and `east` are their temperatures, `conductivity` both tiles' value.
+    fn wall_pair(map: &mut Map, x0: i32, y0: i32, west: f32, east: f32, conductivity: f32) {
+        let mut a = gas_tile(AtmosMode::NoDecay, &[(GAS_N2, 100.0)], west);
+        let mut b = gas_tile(AtmosMode::NoDecay, &[(GAS_N2, 100.0)], east);
+        for tile in [&mut a, &mut b] {
+            tile.superconductivity.east = conductivity;
+            tile.superconductivity.west = conductivity;
+        }
+        a.airtight_directions = AirtightDirections::EAST;
+        map.room(x0, y0, 2, 1, &a);
+        map.set(x0 + 1, y0, &b);
+    }
+
+    /// The wall-conduction cases: below T20C (raw coefficient), hot (coefficient capped at 0.4),
+    /// and hot enough for the hotspot half.
+    const WALL_CASES: [(&str, f32, f32, f32); 3] = [
+        ("cold", 200.0, 100.0, 0.01),
+        ("hot", 1000.0, 300.0, 0.4),
+        ("hotspot_half", 2000.0, 300.0, 0.4),
+    ];
+
+    /// FNV-1a over a tile's state that the reactions write (not `updates`: the hot-ice roll is
+    /// random).
+    fn fold_tile(mut hash: u64, tile: &Tile) -> u64 {
+        let mut words: Vec<u32> = tile.gases.values.iter().map(|v| v.to_bits()).collect();
+        for v in [
+            tile.thermal_energy,
+            tile.fuel_burnt,
+            tile.radiation_energy,
+            tile.nuclear_particles,
+            tile.hallucination_strength,
+            tile.hotspot_temperature,
+            tile.hotspot_volume,
+        ] {
+            words.push(v.to_bits());
+        }
+        for word in words {
+            for byte in word.to_le_bytes() {
+                hash ^= byte as u64;
+                hash = hash.wrapping_mul(0x100000001b3);
+            }
+        }
+        hash
+    }
+
+    /// Runs every reaction scenario and wall case for 8 ticks of `tick` s and returns each one's
+    /// digest of the tile states after every tick.
+    fn reaction_digests(tick: f32) -> Vec<(String, u64)> {
+        let scenarios = reaction_scenarios();
+        let mut map = Map::new(AirSettings::flux_for(FAST, tick));
+        let mut places: Vec<(String, Vec<(i32, i32)>)> = Vec::new();
+        for (i, (name, tile)) in scenarios.iter().enumerate() {
+            let x = 10 + 3 * i as i32;
+            map.room(x, 10, 1, 1, tile);
+            places.push((name.to_string(), vec![(x, 10)]));
+        }
+        for (i, &(name, west, east, conductivity)) in WALL_CASES.iter().enumerate() {
+            let x = 10 + 4 * i as i32;
+            wall_pair(&mut map, x, 20, west, east, conductivity);
+            places.push((format!("wall_{name}"), vec![(x, 20), (x + 1, 20)]));
+        }
+        let mut digests: Vec<u64> = vec![0xcbf29ce484222325; places.len()];
+        for _ in 0..8 {
+            map.tick();
+            for (digest, (_, cells)) in digests.iter_mut().zip(&places) {
+                for &(x, y) in cells {
+                    *digest = fold_tile(*digest, &map.get(x, y));
+                }
+            }
+        }
+        places
+            .into_iter()
+            .map(|(name, _)| name)
+            .zip(digests)
+            .collect()
+    }
+
+    /// T7 (D-033): at 0.25 s ticks every scaled rule does today's arithmetic bit for bit. The
+    /// digests were taken from the same scenarios on the code before the scaling (`ad9f6da11f`).
+    #[test]
+    fn quarter_second_tick_is_todays_reaction() {
+        let digests = reaction_digests(0.25);
+        let mut wrong = Vec::new();
+        for (name, digest) in &digests {
+            println!("T7DIGEST\t{name}\t{digest:#018x}");
+            match TODAYS_REACTION_DIGESTS.iter().find(|(n, _)| n == name) {
+                Some(&(_, expected)) if expected == *digest => {}
+                _ => wrong.push(name.clone()),
+            }
+        }
+        assert_eq!(digests.len(), TODAYS_REACTION_DIGESTS.len());
+        assert!(wrong.is_empty(), "changed at 0.25 s ticks: {wrong:?}");
+    }
+
+    /// T10 (D-033): one tick of each reaction scenario at 0.1 s moves every gas, and the heat, by
+    /// `reaction_scale(f, 0.4)` of what a 0.25 s tick moves, f being the largest share of a gas the
+    /// 0.25 s tick uses up; unscaled, both ticks would move the same. Healium and proto-nitrate
+    /// formation get T7's reactants in bulk here (T7's use one up whole, where the scale is 1
+    /// either way), and an oxygen-lean plasma fire checks that the oxygen share counts. N2O
+    /// formation is a one-tick rule and is not scaled.
+    #[test]
+    fn every_reaction_scales_in_one_tick() {
+        let nd = AtmosMode::NoDecay;
+        let mut scenarios: Vec<(&str, Tile)> = reaction_scenarios()
+            .into_iter()
+            .filter(|(name, _)| !matches!(*name, "n2o_formation" | "healium" | "pn_formation"))
+            .collect();
+        scenarios.extend([
+            (
+                "healium",
+                gas_tile(nd, &[(GAS_BZ, 1000.0), (GAS_FREON, 1000.0)], 100.0),
+            ),
+            (
+                "pn_formation",
+                gas_tile(nd, &[(GAS_PLUOXIUM, 300.0), (GAS_HYDROGEN, 1000.0)], 6000.0),
+            ),
+            (
+                "plasma_oxygen_lean",
+                gas_tile(nd, &[(GAS_PLASMA, 1000.0), (GAS_O2, 10.0)], 1700.0),
+            ),
+        ]);
+        for (name, tile) in scenarios {
+            let start = reaction_tile(&reaction_map(0.25, std::slice::from_ref(&tile)), 0);
+            let one_tick = |tick: f32| {
+                let map = reaction_map(tick, std::slice::from_ref(&tile));
+                map.tick();
+                reaction_tile(&map, 0)
+            };
+            let (full, short) = (one_tick(0.25), one_tick(0.1));
+            let mut share = 0.0f64;
+            let mut ratios = Vec::new();
+            for g in 0..start.gases.values.len() {
+                let s0 = start.gases.values[g] as f64;
+                let d25 = full.gases.values[g] as f64 - s0;
+                let d10 = short.gases.values[g] as f64 - s0;
+                if d25 < 0.0 && s0 > 0.0 {
+                    share = share.max(-d25 / s0);
+                }
+                if d25.abs() > 1e-4 {
+                    ratios.push(d10 / d25);
+                }
+            }
+            let e0 = start.thermal_energy as f64;
+            let heat_moved = full.thermal_energy as f64 - e0;
+            if heat_moved.abs() > 1e-4 * e0.abs() {
+                ratios.push((short.thermal_energy as f64 - e0) / heat_moved);
+            }
+            let expected = simulate::reaction_scale(share as f32, 0.4) as f64;
+            assert!(
+                expected < 0.9,
+                "{name}: a whole reactant used up (share {share})"
+            );
+            assert!(!ratios.is_empty(), "{name}: nothing reacted");
+            for ratio in ratios {
+                assert!(
+                    (ratio - expected).abs() <= 0.015,
+                    "{name}: moved {ratio} of a 0.25 s tick, expected {expected} (share {share})"
+                );
+            }
+        }
+    }
+
+    /// The T7 digests of `reaction_digests(0.25)` on `ad9f6da11f`, before the scaling.
+    const TODAYS_REACTION_DIGESTS: &[(&str, u64)] = &[
+        ("plasma", 0x4a48e13932d14f77),
+        ("plasma_hotspot", 0xc745f4153048864c),
+        ("plasma_supersaturated", 0xc095ed4163d971d4),
+        ("tritium", 0xd661bb5c697d024a),
+        ("freon", 0x214fcd1623879fdb),
+        ("hydrogen", 0x0799cee12762768b),
+        ("n2o_breakdown", 0xcccb53f4798c2f75),
+        ("agent_b", 0x57dbe68b5850bf42),
+        ("nitrium_decomposition", 0x0aa839be711f3026),
+        ("halon", 0xc861b1ad6194a6e2),
+        ("pn_hydrogen", 0xe6d82e29806c8abd),
+        ("pn_tritium", 0x94fd2debda9e0803),
+        ("pn_bz", 0x2a4dce43f9c1b73e),
+        ("n2o_formation", 0xa1509f5ea01f8925),
+        ("bz_formation", 0x03f6df2d02e77a45),
+        ("pluoxium", 0xd3e4fae1f1c64c0d),
+        ("nitrium_formation", 0x225451f5b8aee5d8),
+        ("freon_formation", 0xefd86e43694121e8),
+        ("noblium", 0x413a76c2e56ae525),
+        ("healium", 0x1ea804ca65276575),
+        ("zauker_formation", 0x41d3d97f7011c21d),
+        ("pn_formation", 0xd5f5372d1d9ff865),
+        ("antinoblium", 0xe5e4753fcf0c8f16),
+        ("miasma", 0xbd1a17e63aa738ce),
+        ("zauker_decomposition", 0x5b177e53bbcefd5d),
+        ("sealed_cooling", 0xfcd4e365bd887100),
+        ("wall_cold", 0xd607598bed16bb92),
+        ("wall_hot", 0xf4176cc84f3042e5),
+        ("wall_hotspot_half", 0x454a38b7b7501daa),
+    ];
 }
