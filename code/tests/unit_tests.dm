@@ -69,6 +69,7 @@
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
 #include "test_washing.dm"
+#include "test_wind_histogram.dm"
 #include "test_world_topic_stats.dm"
 #endif
 

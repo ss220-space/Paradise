@@ -15,13 +15,14 @@
 /// Reply fields of tracy=status.
 #define TOPIC_TEST_TRACY_STATUS_FIELDS list("running", "used", "running_seconds", "stops_in_seconds")
 
-/// Checks the mcstats, gcstats, gchunt and tracy world topics: their replies, the address and key checks, and the values gchunt and tracy accept.
+/// Checks the mcstats, gcstats, gchunt, tracy and windstats world topics: their replies, the address and key checks, and the values gchunt and tracy accept.
 /datum/unit_test/world_topic_stats
 	/// Handlers that answer only the local address.
 	var/static/list/localhost_handlers = list(
 		/datum/world_topic_handler/mcstats,
 		/datum/world_topic_handler/gcstats,
 		/datum/world_topic_handler/tracy,
+		/datum/world_topic_handler/windstats,
 		#ifdef LIVE_REFERENCE_HUNT
 		/datum/world_topic_handler/gchunt,
 		#endif
@@ -41,6 +42,7 @@
 	check_mcstats()
 	check_gcstats()
 	check_tracy()
+	check_windstats()
 	#ifdef LIVE_REFERENCE_HUNT
 	check_gchunt()
 	#endif
@@ -174,6 +176,20 @@
 	GLOB.tracy_capture_used = FALSE
 	TEST_ASSERT_EQUAL(reply["error"], "a capture already ran in this process; the next one can start after the server restarts", "tracy=start after a capture ran")
 	check_refused("tracy=status")
+
+/// Checks that windstats returns the subsystem's histogram so far, and logs its size.
+/datum/unit_test/world_topic_stats/proc/check_windstats()
+	var/raw_reply = call_topic("windstats&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR)
+	TEST_ASSERT(istext(raw_reply), "windstats returned [raw_reply]")
+	log_world("world_topic_stats: windstats reply is [length(raw_reply)] bytes")
+	TEST_ASSERT(length(raw_reply) < TOPIC_TEST_MAX_REPLY_BYTES, "windstats reply is [length(raw_reply)] bytes")
+	var/list/stats = json_decode(raw_reply)
+	for(var/field in list("reason", "samples", "samples_skipped", "samples_cut", "cost_budget_ms", "windy_total", "windy_max", "windy_counts_since_last", "tiles_read", "tiles_stale_air", "tiles_by_dir", "cost_ms_avg", "cost_ms_max", "bin_edges", "flow", "flow_x_air"))
+		TEST_ASSERT(field in stats, "windstats reply has no [field]: [raw_reply]")
+	TEST_ASSERT_EQUAL(stats["reason"], "topic", "windstats reason")
+	TEST_ASSERT_EQUAL(stats["samples"], SSwind_histogram.histogram.samples, "windstats samples")
+	TEST_ASSERT_EQUAL(length(stats["flow"]), length(GLOB.windhist_dir_labels), "windstats |flow| histograms")
+	check_refused("windstats")
 
 #ifdef LIVE_REFERENCE_HUNT
 /// Checks that gchunt changes nothing with the hunt off in the config; with it on, that it sets SSgarbage.max_hunted_types to an integer in range and refuses anything else.
