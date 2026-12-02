@@ -77,7 +77,7 @@ SUBSYSTEM_DEF(garbage)
 	var/list/pending_hunts = list()
 	/// Types that had a client var check this round, each to how many checks it had.
 	var/list/client_checks = list()
-	/// How many client var checks each type gets per round. 0 turns the check off. Admins change it through VV.
+	/// How many client var checks each type gets per round. 0 turns the check off. Admins raise it through VV or the gchunt world topic's clientchecks parameter.
 	var/max_client_checks = LIVE_HUNT_MAX_CLIENT_CHECKS
 	#endif
 

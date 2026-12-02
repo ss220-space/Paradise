@@ -12,6 +12,10 @@
 #define TOPIC_TEST_HUNT_LOWEST 0
 /// Highest value gchunt accepts.
 #define TOPIC_TEST_HUNT_HIGHEST 10
+/// Lowest value gchunt's clientchecks parameter accepts.
+#define TOPIC_TEST_CLIENT_CHECKS_LOWEST 0
+/// Highest value gchunt's clientchecks parameter accepts.
+#define TOPIC_TEST_CLIENT_CHECKS_HIGHEST 10
 /// Reply fields of tracy=status.
 #define TOPIC_TEST_TRACY_STATUS_FIELDS list("running", "used", "running_seconds", "stops_in_seconds")
 
@@ -33,6 +37,7 @@
 	var/list/old_spam_handlers = GLOB.world_topic_spam_prevention_handlers.Copy()
 	#ifdef LIVE_REFERENCE_HUNT
 	var/old_max_hunted_types = SSgarbage.max_hunted_types
+	var/old_max_client_checks = SSgarbage.max_client_checks
 	var/old_hunt_enabled = CONFIG_GET(flag/live_reference_hunt)
 	CONFIG_SET(flag/live_reference_hunt, FALSE)
 	#endif
@@ -52,6 +57,7 @@
 	GLOB.world_topic_spam_prevention_handlers = old_spam_handlers
 	#ifdef LIVE_REFERENCE_HUNT
 	SSgarbage.max_hunted_types = old_max_hunted_types
+	SSgarbage.max_client_checks = old_max_client_checks
 	CONFIG_SET(flag/live_reference_hunt, old_hunt_enabled)
 	#endif
 
@@ -218,6 +224,39 @@
 	TEST_ASSERT(reply["error"], "gchunt given twice was accepted: [json_encode(reply)]")
 	check_refused("gchunt=1")
 	TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, TOPIC_TEST_HUNT_HIGHEST, "max_hunted_types after refused gchunt calls")
+	check_gchunt_client_checks()
+
+/// Checks the optional clientchecks parameter of gchunt: it sets SSgarbage.max_client_checks to an integer in range, and a refused value changes neither limit.
+/datum/unit_test/world_topic_stats/proc/check_gchunt_client_checks()
+	var/client_checks_before = SSgarbage.max_client_checks
+	var/list/plain_reply = json_decode(call_topic("gchunt=[TOPIC_TEST_HUNT_HIGHEST]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT(plain_reply["success"], "gchunt without clientchecks was refused: [json_encode(plain_reply)]")
+	TEST_ASSERT(!("new_client_checks" in plain_reply), "gchunt without clientchecks replied new_client_checks")
+	TEST_ASSERT_EQUAL(SSgarbage.max_client_checks, client_checks_before, "max_client_checks after gchunt without clientchecks")
+
+	for(var/accepted in list(TOPIC_TEST_CLIENT_CHECKS_HIGHEST, TOPIC_TEST_CLIENT_CHECKS_LOWEST, TOPIC_TEST_CLIENT_CHECKS_HIGHEST))
+		var/list/reply = json_decode(call_topic("gchunt=[TOPIC_TEST_HUNT_LOWEST]&clientchecks=[accepted]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+		TEST_ASSERT(reply["success"], "clientchecks=[accepted] was refused: [json_encode(reply)]")
+		TEST_ASSERT_EQUAL(reply["new_client_checks"], accepted, "clientchecks=[accepted] new_client_checks")
+		TEST_ASSERT_EQUAL(SSgarbage.max_client_checks, accepted, "max_client_checks after clientchecks=[accepted]")
+	var/list/stats = json_decode(call_topic("gcstats&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	var/list/hunt = stats["hunt"]
+	TEST_ASSERT_EQUAL(hunt["max_client_checks"], TOPIC_TEST_CLIENT_CHECKS_HIGHEST, "gcstats max_client_checks")
+
+	for(var/refused in list("[TOPIC_TEST_CLIENT_CHECKS_HIGHEST + 1]", "[TOPIC_TEST_CLIENT_CHECKS_LOWEST - 1]", "abc", "", "1.5", "+5", " 5", "100"))
+		var/list/reply = json_decode(call_topic("gchunt=[TOPIC_TEST_HUNT_HIGHEST]&clientchecks=[url_encode(refused)]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+		TEST_ASSERT(reply["error"], "clientchecks=[refused] was accepted: [json_encode(reply)]")
+		TEST_ASSERT_EQUAL(SSgarbage.max_client_checks, TOPIC_TEST_CLIENT_CHECKS_HIGHEST, "max_client_checks after clientchecks=[refused]")
+		TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, TOPIC_TEST_HUNT_LOWEST, "max_hunted_types after clientchecks=[refused]")
+	var/list/twice_reply = json_decode(call_topic("gchunt=[TOPIC_TEST_HUNT_HIGHEST]&clientchecks=1&clientchecks=2&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT(twice_reply["error"], "clientchecks given twice was accepted: [json_encode(twice_reply)]")
+	TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, TOPIC_TEST_HUNT_LOWEST, "max_hunted_types after clientchecks given twice")
+	TEST_ASSERT_EQUAL(SSgarbage.max_client_checks, TOPIC_TEST_CLIENT_CHECKS_HIGHEST, "max_client_checks after clientchecks given twice")
+
+	var/list/bad_types_reply = json_decode(call_topic("gchunt=[TOPIC_TEST_HUNT_HIGHEST + 1]&clientchecks=[TOPIC_TEST_CLIENT_CHECKS_LOWEST]&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	TEST_ASSERT(bad_types_reply["error"], "a refused gchunt with a valid clientchecks was accepted: [json_encode(bad_types_reply)]")
+	TEST_ASSERT_EQUAL(SSgarbage.max_hunted_types, TOPIC_TEST_HUNT_LOWEST, "max_hunted_types after a refused gchunt with a valid clientchecks")
+	TEST_ASSERT_EQUAL(SSgarbage.max_client_checks, TOPIC_TEST_CLIENT_CHECKS_HIGHEST, "max_client_checks after a refused gchunt with a valid clientchecks")
 #endif
 
 /// Fails unless every stats topic call was written to the admin log, and no admin log line has the key.
@@ -229,6 +268,8 @@
 	#ifdef LIVE_REFERENCE_HUNT
 	var/expected_change = "World topic gchunt from [TOPIC_TEST_LOCAL_ADDR] changed SSgarbage.max_hunted_types from [TOPIC_TEST_HUNT_LOWEST] to [TOPIC_TEST_HUNT_HIGHEST]."
 	TEST_ASSERT(expected_change in GLOB.admin_log, "admin log has no `[expected_change]`")
+	var/expected_client_change = "World topic gchunt from [TOPIC_TEST_LOCAL_ADDR] changed SSgarbage.max_client_checks from [TOPIC_TEST_CLIENT_CHECKS_LOWEST] to [TOPIC_TEST_CLIENT_CHECKS_HIGHEST]."
+	TEST_ASSERT(expected_client_change in GLOB.admin_log, "admin log has no `[expected_client_change]`")
 	#endif
 	for(var/line in GLOB.admin_log)
 		TEST_ASSERT(!findtext(line, TOPIC_TEST_KEY), "admin log line has the comms key: [line]")
@@ -240,4 +281,6 @@
 #undef TOPIC_TEST_TOP_TYPES
 #undef TOPIC_TEST_HUNT_LOWEST
 #undef TOPIC_TEST_HUNT_HIGHEST
+#undef TOPIC_TEST_CLIENT_CHECKS_LOWEST
+#undef TOPIC_TEST_CLIENT_CHECKS_HIGHEST
 #undef TOPIC_TEST_TRACY_STATUS_FIELDS
