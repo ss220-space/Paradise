@@ -12,6 +12,7 @@
 #ifdef UNIT_TESTS
 #include "test_achievements.dm"
 #include "test_admin_verb_unique_names.dm"
+#include "test_air_alarm_missing_gas.dm"
 #include "test_announcements.dm"
 #include "test_asset_smart_cache.dm"
 #include "test_blob_overmind_lists.dm"
