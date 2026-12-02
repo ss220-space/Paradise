@@ -25,11 +25,11 @@
 	/// No message on putting items in
 	var/silent = FALSE
 	/// List of objects which this item can store (if set, it can't store anything else)
-	var/list/can_hold = null
+	var/list/can_hold = list()
 	/// List of objects that can be stored, regardless of w_class
 	var/list/w_class_override = list()
 	/// List of objects which this item can't store (in effect only if can_hold isn't set)
-	var/list/cant_hold = null
+	var/list/cant_hold = list()
 	/// Max size of objects that this object can store (in effect only if can_hold isn't set)
 	var/max_w_class = WEIGHT_CLASS_SMALL
 	/// Min size of objects that this object can store (in effect only if can_hold isn't set)
@@ -71,7 +71,18 @@
 	if(w_class_override)
 		w_class_override = string_list(w_class_override)
 
-	create_storage(storage_slots, max_w_class, max_combined_w_class, can_hold, cant_hold, storage_type, use_sound, drop_sound)
+	create_storage(storage_slots, max_w_class, max_combined_w_class, can_hold, cant_hold, storage_type, use_sound, drop_sound, exception_hold = w_class_override)
+	atom_storage.silent = silent
+	atom_storage.numerical_stacking = display_contents_with_number
+	atom_storage.allow_quick_empty = allow_quick_empty
+	atom_storage.allow_quick_gather = allow_quick_gather
+	atom_storage.collection_mode = pickup_all_on_tile ? COLLECT_EVERYTHING : COLLECT_ONE
+
+	// Legacy item-level lists are still read by can_be_inserted() and its callers
+	if(length(can_hold))
+		can_hold = string_assoc_list(typecacheof(can_hold))
+	if(length(cant_hold))
+		cant_hold = string_assoc_list(typecacheof(cant_hold))
 
 	populate_contents()
 
@@ -84,6 +95,13 @@
 		O.mouse_opacity = initial(O.mouse_opacity)
 
 	. = ..()
+
+/obj/item/storage/attack_self(mob/user)
+	. = ..()
+	if(allow_quick_empty && user.is_in_active_hand(src))
+		return
+	if(foldable)
+		fold(user)
 
 /obj/item/storage/proc/dump_storage(mob/user, obj/item/storage/target)
 	if(!length(contents) || (HAS_TRAIT(user, TRAIT_RESTRAINED)) || (HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) || src == target)

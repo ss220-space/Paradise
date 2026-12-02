@@ -24,10 +24,18 @@
 	var/l_hacking = FALSE
 	var/open = FALSE
 
+/obj/item/storage/secure/Initialize(mapload)
+	. = ..()
+	sync_storage_lock()
+
 /obj/item/storage/secure/examine(mob/user)
 	. = ..()
 	if(in_range(user, src))
 		. += span_notice("The service panel is [open ? "open" : "closed"].")
+
+/// The storage datum enforces the lock, so it has to follow the locked variable
+/obj/item/storage/secure/proc/sync_storage_lock()
+	atom_storage?.set_locked(locked ? STORAGE_FULLY_LOCKED : STORAGE_NOT_LOCKED)
 
 /obj/item/storage/secure/update_overlays()
 	. = ..()
@@ -97,6 +105,7 @@
 	add_attack_logs(user, src, "emagged")
 	emagged = TRUE
 	locked = FALSE
+	sync_storage_lock()
 	playsound(loc, SFX_SPARKS, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	flick_overlay_view(mutable_appearance(icon, icon_sparking), 1 SECONDS)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_icon)), 1 SECONDS)
@@ -163,6 +172,7 @@
 	switch(action)
 		if("close")
 			locked = TRUE
+			sync_storage_lock()
 			code = null
 			update_icon(UPDATE_OVERLAYS)
 			close(usr)
@@ -175,6 +185,7 @@
 						to_chat(usr, "<span class = 'notice'>The code was set successfully.</span>")
 					else if((code == l_code) && l_set)
 						locked = FALSE
+						sync_storage_lock()
 						code = null
 						update_icon(UPDATE_OVERLAYS)
 					else

@@ -139,9 +139,9 @@
 	set_parent(parent)
 	set_real_location(parent)
 
-	src.max_slots = max_slots
-	src.max_specific_storage = max_specific_storage
-	src.max_total_storage = max_total_storage
+	src.max_slots = max_slots || src.max_slots
+	src.max_specific_storage = max_specific_storage || src.max_specific_storage
+	src.max_total_storage = max_total_storage || src.max_total_storage
 	src.rustle_sound = rustle_sound
 	src.remove_rustle_sound = remove_rustle_sound
 
@@ -309,7 +309,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  */
 /datum/storage/proc/set_holdable(list/can_hold_list, list/cant_hold_list, list/exception_hold_list)
 	can_hold = null
-	if (!isnull(can_hold_list))
+	if (length(can_hold_list))
 		if(!islist(can_hold_list))
 			can_hold_list = list(can_hold_list)
 
@@ -319,7 +319,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		can_hold = GLOB.cached_storage_typecaches[unique_key]
 
 	cant_hold = null
-	if (!isnull(cant_hold_list))
+	if (length(cant_hold_list))
 		if(!islist(cant_hold_list))
 			cant_hold_list = list(cant_hold_list)
 
@@ -329,7 +329,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		cant_hold = GLOB.cached_storage_typecaches[unique_key]
 
 	exception_hold = null
-	if (!isnull(exception_hold_list))
+	if (length(exception_hold_list))
 		if(!islist(exception_hold_list))
 			exception_hold_list = list(exception_hold_list)
 
@@ -425,7 +425,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			user.balloon_alert(user, "no room!") //TODO vakons storage_datum: localization
 		return FALSE
 
-	var/can_hold_it = isnull(can_hold) || is_type_in_typecache(to_insert, can_hold) || is_type_in_typecache(to_insert, exception_hold)
+	var/can_hold_it = !length(can_hold) || is_type_in_typecache(to_insert, can_hold) || is_type_in_typecache(to_insert, exception_hold)
 	var/cant_hold_it = is_type_in_typecache(to_insert, cant_hold)
 	var/trait_says_no = HAS_TRAIT(to_insert, TRAIT_NO_STORAGE_INSERT)
 	if(!can_hold_it || cant_hold_it || trait_says_no)
@@ -499,6 +499,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		to_insert.forceMove(real_location)
 	if(get(real_location, /mob) != user)
 		to_insert.do_pickup_animation(real_location, user)
+	SEND_SIGNAL(parent, COMSIG_ITEM_INSERTED_INTO_STORAGE)
 	if (messages)
 		item_insertion_feedback(user, to_insert, override)
 	parent.update_appearance()
@@ -585,7 +586,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	for(var/mob/viewing in oviewers(user))
 		if(in_range(user, viewing) || (thing?.w_class >= WEIGHT_CLASS_NORMAL))
-			viewing.visible_message(span_notice("[user] puts [thing] [insert_preposition]to [parent]."), span_notice("You put [thing] [insert_preposition]to [parent]."))
+			viewing.show_message(span_notice("[user] puts [thing] [insert_preposition]to [parent]."))
 
 /**
  * Attempts to remove an item from the storage
@@ -623,6 +624,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		refresh_views()
 		parent.update_appearance()
 
+	SEND_SIGNAL(parent, COMSIG_ITEM_REMOVED_FROM_STORAGE)
 	SEND_SIGNAL(parent, COMSIG_ATOM_REMOVED_ITEM, thing, remove_to_loc, silent)
 	SEND_SIGNAL(src, COMSIG_STORAGE_REMOVED_ITEM, thing, remove_to_loc, silent)
 	return TRUE
@@ -1106,15 +1108,15 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(to_hide.active_storage == src)
 		to_hide.active_storage = null
 
+	if(LAZYLEN(is_using))
+		is_using -= to_hide
+
 	if(!LAZYLEN(is_using) && ismovable(real_location))
 		var/atom/movable/movable_loc = real_location
 		movable_loc.lose_active_storage(src)
 
 	if (!LAZYLEN(storage_interfaces) || isnull(storage_interfaces[to_hide]))
 		return TRUE
-
-	if(LAZYLEN(is_using))
-		is_using -= to_hide
 
 	if(to_hide.client)
 		to_hide.client.screen -= storage_interfaces[to_hide].list_ui_elements()

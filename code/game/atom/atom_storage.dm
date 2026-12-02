@@ -3,7 +3,7 @@
 	var/datum/storage/atom_storage
 
 /// A quick and easy way to create a storage datum for an atom
-/atom/proc/create_storage(max_slots, max_specific_storage, max_total_storage, list/canhold, list/canthold, storage_type = /datum/storage, rustle_sound, remove_rustle_sound)
+/atom/proc/create_storage(max_slots, max_specific_storage, max_total_storage, list/canhold, list/canthold, storage_type = /datum/storage, rustle_sound, remove_rustle_sound, list/exception_hold)
 	RETURN_TYPE(/datum/storage)
 
 	if(atom_storage)
@@ -11,8 +11,8 @@
 
 	atom_storage = new storage_type(src, max_slots, max_specific_storage, max_total_storage, rustle_sound, remove_rustle_sound)
 
-	if(canhold || canthold)
-		atom_storage.set_holdable(canhold, canthold)
+	if(canhold || canthold || exception_hold)
+		atom_storage.set_holdable(canhold, canthold, exception_hold)
 
 	return atom_storage
 
