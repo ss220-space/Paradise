@@ -1,26 +1,26 @@
-/// The air cycle runs faster than the atmos machinery phase: machines keep one pass per `SSair.machinery_wait` of real time
-/// and the same `seconds` per call, because many process_atmos() procs ignore `seconds`.
+/// The air cycle runs faster than the atmos machinery phase: machines keep one pass per `SSair.machinery_wait` of game time
+/// and the same `seconds` per call, because most process_atmos() procs ignore `seconds`.
 /datum/unit_test/air_machinery_rate
 
 /datum/unit_test/air_machinery_rate/Run()
 	var/datum/air_machinery_rate_counter/counter = new()
 	SSair.atmos_machinery += counter
-	var/start_real = REALTIMEOFDAY
+	var/start_time = world.time
 	var/start_milla = SSair.milla_tick
-	UNTIL(REALTIMEOFDAY - start_real >= 8 SECONDS)
+	UNTIL(world.time - start_time >= 8 SECONDS)
 	SSair.atmos_machinery -= counter
-	var/elapsed_s = (REALTIMEOFDAY - start_real) / 10
+	var/elapsed_s = (world.time - start_time) / 10
 
 	var/machinery_rate = counter.calls / elapsed_s
 	var/expected_rate = 10 / SSair.machinery_wait
 	// Running machines every cycle would be about 1.7x; dropping the carry between runs gives about 0.84x.
 	TEST_ASSERT(machinery_rate >= expected_rate * 0.9 && machinery_rate <= expected_rate * 1.1, \
-		"atmos machinery ran [round(machinery_rate, 0.01)] times per real second, expected about [expected_rate]")
+		"atmos machinery ran [round(machinery_rate, 0.01)] times per game second, expected about [expected_rate]")
 	TEST_ASSERT_EQUAL(counter.last_seconds, SSair.wait * 0.1, "process_atmos() got a different seconds argument")
 
 	var/cycle_rate = (SSair.milla_tick - start_milla) / elapsed_s
 	TEST_ASSERT(cycle_rate > machinery_rate, \
-		"the air cycle ran [round(cycle_rate, 0.01)] times per real second, not faster than atmos machinery at [round(machinery_rate, 0.01)]")
+		"the air cycle ran [round(cycle_rate, 0.01)] times per game second, not faster than atmos machinery at [round(machinery_rate, 0.01)]")
 
 /// Stands in for an atmos machine in SSair.atmos_machinery and counts the calls it gets.
 /datum/air_machinery_rate_counter

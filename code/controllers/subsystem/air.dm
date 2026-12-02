@@ -22,12 +22,14 @@ SUBSYSTEM_DEF(air)
 
 	/// How long we actually wait between ticks, counted in game time from the start of the previous cycle. Will round up to the next server tick.
 	var/self_wait = 0.15 SECONDS
-	/// How often the pipenet and atmos machinery phases run, in real time. Many process_atmos() procs ignore their seconds argument, so this keeps machines at the same real-time speed however fast the air cycle runs.
+	/// How often the pipenet and atmos machinery phases run, in game time. Most process_atmos() procs ignore their seconds argument, so this keeps machines at the same speed per game second however fast the air cycle runs.
 	var/machinery_wait = 0.25 SECONDS
-	/// When the pipenet and atmos machinery phases are next due, in REALTIMEOFDAY.
+	/// When the pipenet and atmos machinery phases are next due, in world.time.
 	var/next_machinery_run = 0
-	/// Does the current cycle run the pipenet and atmos machinery phases? Decided once at the start of the cycle.
+	/// Does the current cycle run the pipenet and atmos machinery phases, the per-tile effects and the hotspot phase? Decided once at the start of the cycle.
 	var/machinery_this_cycle = TRUE
+	/// How many cycles have run machinery, one per machinery_wait of game time. Hotspot timers count in these.
+	var/machinery_tick = 0
 	/// Are we inside a cycle, between its start and the spawn of its MILLA tick?
 	var/in_cycle = FALSE
 	/// MC seems to not be good at tracking whether SSair pauses, so track that ourselves.
@@ -40,8 +42,10 @@ SUBSYSTEM_DEF(air)
 	/// When did we last start a tick? In world.time.
 	var/last_tick_start = 0
 
-	/// How long we took for a full pass through the subsystem. Custom-tracked version of `cost`.
+	/// How long we took for a full pass through the subsystem. Custom-tracked version of `cost`, shown in the SS cost as CY.
 	var/datum/resumable_cost_counter/cost_full = new()
+	/// DM cost in ms per game second (per real second while the server keeps up), summed over one machinery_wait window. Exported by get_metrics() and shown first in the SS cost.
+	var/datum/windowed_cost_counter/cost_per_second = new()
 	/// How long we spent sleeping while waiting for MILLA to finish the last tick, shown in SS Info's C block as ZZZ.
 	var/datum/resumable_cost_counter/time_slept = new()
 	/// The cost of a pass through bound gas mixtures, shown in SS Info's C block as BM.
@@ -139,6 +143,11 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
+#ifdef UNIT_TESTS
+	/// Interesting-tile entries that unit tests add to every cycle's list from MILLA, in its flat layout.
+	var/list/test_interesting_tiles = list()
+#endif
+
 /// A cost counter for resumable, repeating processes.
 /datum/resumable_cost_counter
 	var/last_complete_ms = 0
@@ -159,8 +168,36 @@ SUBSYSTEM_DEF(air)
 		return "[round(ongoing_ms, 1)]+"
 	return "[round(last_complete_ms, 1)]"
 
+/// A cost counter that sums costs over a window of game time and reports them per game second.
+/datum/windowed_cost_counter
+	/// Cost added since the current window opened, in ms.
+	var/window_ms = 0
+	/// Game time the current window opened at; null until the first mark().
+	var/window_start = null
+	/// A window closes at the first mark() at least this long after it opened, in deciseconds.
+	var/min_window = 1 SECONDS
+	/// Cost of the last closed window, in ms per game second.
+	var/ms_per_second = 0
+
+/datum/windowed_cost_counter/proc/add(cost_ms)
+	window_ms += cost_ms
+
+/// Call at the start of each cycle with world.time. Closes the window once it has lasted min_window, dividing by the game time it actually spanned.
+/datum/windowed_cost_counter/proc/mark(now)
+	if(isnull(window_start))
+		window_start = now
+		window_ms = 0
+		return
+	var/window_length = now - window_start
+	if(window_length < min_window)
+		return
+	ms_per_second = window_ms * (1 SECONDS / window_length)
+	window_ms = 0
+	window_start = now
+
+/// Callers append "ms", so this reads as "<ms per game second>ms/s, CY <ms of the last cycle>ms".
 /datum/controller/subsystem/air/get_cost()
-	return cost_full.to_string()
+	return "[round(cost_per_second.ms_per_second, 1)]ms/s, CY [cost_full.to_string()]"
 
 /datum/controller/subsystem/air/get_stat_details()
 	var/list/msg = list()
@@ -191,7 +228,7 @@ SUBSYSTEM_DEF(air)
 	cust["hotspots"] = hotspot_count
 	cust["windy turfs"] = windy_tile_count
 	cust["milla tick ms"] = cost_milla_tick
-	.["cost"] = cost_full.last_complete_ms
+	.["cost"] = cost_per_second.ms_per_second
 	.["custom"] = cust
 
 /datum/controller/subsystem/air/Initialize()
@@ -241,11 +278,13 @@ SUBSYSTEM_DEF(air)
 		in_cycle = TRUE
 		last_tick_start = world.time
 		time_slept.record_progress(max(0, elapsed) * 100, TRUE)
-		var/real_now = REALTIMEOFDAY
-		machinery_this_cycle = real_now >= next_machinery_run
+		var/game_now = world.time
+		cost_per_second.mark(game_now)
+		machinery_this_cycle = game_now >= next_machinery_run
 		if(machinery_this_cycle)
 			// Carry the remainder so the average is one pass per machinery_wait; after a stall, at most one pass is owed.
-			next_machinery_run = max(next_machinery_run + machinery_wait, real_now)
+			next_machinery_run = max(next_machinery_run + machinery_wait, game_now)
+			machinery_tick++
 
 		// Run the sleepless callbacks again in case more showed up since on_milla_tick_finished()
 		run_sleepless_callbacks()
@@ -315,7 +354,7 @@ SUBSYSTEM_DEF(air)
 			in_milla_safe_code = FALSE
 			return
 		resumed = 0
-		currentpart = SSAIR_HOTSPOTS
+		currentpart = machinery_this_cycle ? SSAIR_HOTSPOTS : SSAIR_WINDY_TILES
 
 	if(currentpart == SSAIR_HOTSPOTS)
 		timer = TICK_USAGE_REAL
@@ -387,6 +426,7 @@ SUBSYSTEM_DEF(air)
 	in_cycle = FALSE
 	last_complete_tick = world.timeofday + (world.tick_lag * world.tick_usage) / 100
 	cost_full.record_progress(0, TRUE)
+	cost_per_second.add(cost_full.last_complete_ms)
 	in_milla_safe_code = FALSE
 
 /datum/controller/subsystem/air/proc/build_pipenets(resumed = 0)
@@ -471,7 +511,12 @@ SUBSYSTEM_DEF(air)
 	if(!resumed)
 		// Fetch the list of interesting tiles from MILLA.
 		src.currentrun = get_interesting_atmos_tiles()
+#ifdef UNIT_TESTS
+		src.currentrun += test_interesting_tiles
+#endif
 		interesting_tile_count = length(src.currentrun) / MILLA_INTERESTING_TILE_SIZE
+	// Air spread, wind and display updates follow the cycle; the other per-tile effects keep the machinery timer's rate per game second.
+	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND)
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
@@ -484,7 +529,7 @@ SUBSYSTEM_DEF(air)
 				return
 			continue
 
-		var/reasons = currentrun[offset + MILLA_INDEX_INTERESTING_REASONS]
+		var/reasons = currentrun[offset + MILLA_INDEX_INTERESTING_REASONS] & kept_reasons
 
 		// Bind the MILLA tile we got, if needed.
 		if(reasons & MILLA_INTERESTING_REASON_DISPLAY)

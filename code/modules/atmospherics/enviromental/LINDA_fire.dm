@@ -31,7 +31,7 @@
 
 	var/volume = 125
 	var/temperature = FIRE_MINIMUM_TEMPERATURE_TO_EXIST
-	/// The last tick this hotspot should be alive for.
+	/// The last SSair.machinery_tick this hotspot should be alive for.
 	var/death_timer = 0
 	/// How much fuel did we burn this tick?
 	var/fuel_burnt = 0

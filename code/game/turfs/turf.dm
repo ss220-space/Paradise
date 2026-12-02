@@ -1012,7 +1012,7 @@
 
 	if(fuel_burnt < 0.001)
 		// If it's old, delete it.
-		if(current_hotspot.death_timer < milla_tick)
+		if(current_hotspot.death_timer < SSair.machinery_tick)
 			QDEL_NULL(active_hotspot)
 			return FALSE
 		else
@@ -1020,7 +1020,8 @@
 
 	current_hotspot.perform_exposure()
 
-	current_hotspot.death_timer = SSair.milla_tick + 4
+	// Counted in machinery windows, so a burnt-out hotspot lingers the same game time however fast the air cycle runs.
+	current_hotspot.death_timer = SSair.machinery_tick + 4
 
 	if(current_hotspot.update_tick == 0)
 		current_hotspot.update_visuals(current_hotspot.fuel_burnt)

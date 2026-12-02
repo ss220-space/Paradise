@@ -21,6 +21,8 @@
 			TEST_FAIL("SS[SS.name] has invalid metrics data! No 'sleep_count' found in [json_encode(data)]")
 			continue
 
-	var/list/air_custom = SSair.get_metrics()["custom"]
+	var/list/air_metrics = SSair.get_metrics()
+	TEST_ASSERT_EQUAL(air_metrics["cost"], SSair.cost_per_second.ms_per_second, "SSair metrics report another cost than DM ms per game second")
+	var/list/air_custom = air_metrics["custom"]
 	TEST_ASSERT(isnum(air_custom["milla tick ms"]), "SSair metrics lack the MILLA tick time")
 	TEST_ASSERT_EQUAL(air_custom["milla tick ms"], SSair.cost_milla_tick, "SSair metrics report another value as the MILLA tick time")
