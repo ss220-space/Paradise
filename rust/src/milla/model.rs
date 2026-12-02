@@ -4,7 +4,7 @@ use bitflags::bitflags;
 use meowtonin::ToByond;
 use meowtonin::{misc::locate_xyz, ByondError, ByondResult, ByondValue, ByondXYZ};
 use std::collections::HashSet;
-use std::ops::Add;
+use std::ops::{Add, Deref, DerefMut};
 use std::sync::{atomic::AtomicBool, atomic::Ordering::Relaxed, RwLock};
 
 /// Represents a collection of gases, with amounts in moles.
@@ -535,7 +535,44 @@ impl TryFrom<&InterestingTile> for Vec<ByondValue> {
 pub(crate) struct ZLevel {
     tiles: Box<[Tile; MAP_SIZE * MAP_SIZE]>,
     pub(crate) active_pressure_chunks: HashSet<(u8, u8)>,
-    pub(crate) frozen: bool,
+    frozen: bool,
+    /// Every tile's `wall` matches the `airtight_directions` of it and its neighbours, as
+    /// `simulate::find_walls` would set it.
+    walls_valid: bool,
+    /// The level is all space and not frozen, and a tick leaves it as it is. Only a tick sets it;
+    /// any write clears it.
+    settled: bool,
+}
+
+/// Write access to one tile for writes from BYOND. Changing the tile's airtight directions or
+/// mode marks the level's walls as stale when the access ends.
+pub(crate) struct TileWrite<'a> {
+    tile: &'a mut Tile,
+    walls_valid: &'a mut bool,
+    airtight_directions: AirtightDirections,
+    mode: AtmosMode,
+}
+
+impl Deref for TileWrite<'_> {
+    type Target = Tile;
+    fn deref(&self) -> &Tile {
+        self.tile
+    }
+}
+
+impl DerefMut for TileWrite<'_> {
+    fn deref_mut(&mut self) -> &mut Tile {
+        self.tile
+    }
+}
+
+impl Drop for TileWrite<'_> {
+    fn drop(&mut self) {
+        if self.tile.airtight_directions != self.airtight_directions || self.tile.mode != self.mode
+        {
+            *self.walls_valid = false;
+        }
+    }
 }
 
 impl ZLevel {
@@ -548,6 +585,8 @@ impl ZLevel {
             tiles: unbuilt.into_boxed_slice().try_into().unwrap(),
             active_pressure_chunks: HashSet::new(),
             frozen: false,
+            walls_valid: false,
+            settled: false,
         }
     }
 
@@ -568,13 +607,55 @@ impl ZLevel {
         Some(&self.tiles[ZLevel::maybe_get_index(x, y)?])
     }
 
+    /// Mutable access to a tile for anything that may change any of its fields.
     pub(crate) fn get_tile_mut(&mut self, index: usize) -> &mut Tile {
+        self.walls_valid = false;
+        self.settled = false;
         &mut self.tiles[index]
+    }
+
+    /// Mutable access to a tile for writes from BYOND. Keeps the walls valid unless the write
+    /// changes the tile's airtight directions or mode.
+    pub(crate) fn write_tile(&mut self, index: usize) -> TileWrite<'_> {
+        self.settled = false;
+        let tile = &mut self.tiles[index];
+        TileWrite {
+            airtight_directions: tile.airtight_directions,
+            mode: tile.mode,
+            tile,
+            walls_valid: &mut self.walls_valid,
+        }
+    }
+
+    pub(crate) fn is_frozen(&self) -> bool {
+        self.frozen
+    }
+
+    pub(crate) fn set_frozen(&mut self, frozen: bool) {
+        self.settled = false;
+        self.frozen = frozen;
+    }
+
+    pub(crate) fn walls_valid(&self) -> bool {
+        self.walls_valid
+    }
+
+    pub(crate) fn is_settled(&self) -> bool {
+        self.settled
+    }
+
+    /// Records a finished tick that computed this level: `find_walls` ran or the walls were
+    /// already valid, and `all_space` says whether every tile is space.
+    pub(crate) fn mark_ticked(&mut self, all_space: bool) {
+        self.walls_valid = true;
+        self.settled = all_space && !self.frozen;
     }
 
     pub(crate) fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile) {
         // Split borrow to get two mutable tiles at the same time.
         // Ref: https://doc.rust-lang.org/nomicon/borrow-splitting.html
+        self.walls_valid = false;
+        self.settled = false;
         let ptr = self.tiles.as_mut_ptr();
         unsafe {
             assert!(index1 != index2);
@@ -592,6 +673,8 @@ impl ZLevel {
         }
         self.active_pressure_chunks = other.active_pressure_chunks.clone();
         self.frozen = other.frozen;
+        self.walls_valid = other.walls_valid;
+        self.settled = other.settled;
     }
 }
 

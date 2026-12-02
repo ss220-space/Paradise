@@ -114,8 +114,50 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
     }
 }
 
+/// Tiles still changing after a flow pass. Later passes visit them in the set's order, which is
+/// random per set.
+#[cfg(not(test))]
+type ActiveTiles = HashSet<usize>;
+#[cfg(test)]
+type ActiveTiles = HashSet<usize, flow_order::State>;
+
+/// Lets a test fix the order flow passes visit tiles in, so two runs can be compared bit for bit.
+#[cfg(test)]
+pub(crate) mod flow_order {
+    use std::cell::Cell;
+    use std::hash::{BuildHasher, DefaultHasher, RandomState};
+
+    thread_local! {
+        /// Sets made on this thread hash with fixed keys instead of random ones.
+        pub(crate) static FIXED: Cell<bool> = const { Cell::new(false) };
+    }
+
+    #[derive(Clone)]
+    pub(crate) struct State(Option<RandomState>);
+
+    impl Default for State {
+        fn default() -> Self {
+            State(if FIXED.get() {
+                None
+            } else {
+                Some(RandomState::new())
+            })
+        }
+    }
+
+    impl BuildHasher for State {
+        type Hasher = DefaultHasher;
+        fn build_hasher(&self) -> DefaultHasher {
+            match &self.0 {
+                Some(random) => random.build_hasher(),
+                None => DefaultHasher::new(),
+            }
+        }
+    }
+}
+
 pub(crate) struct AirflowOutcome {
-    active_tiles: HashSet<usize>,
+    active_tiles: ActiveTiles,
     max_gas_delta: f32,
     max_thermal_energy_delta: f32,
 }
@@ -123,7 +165,7 @@ pub(crate) struct AirflowOutcome {
 impl AirflowOutcome {
     fn new() -> Self {
         AirflowOutcome {
-            active_tiles: HashSet::with_capacity(1024),
+            active_tiles: ActiveTiles::with_capacity_and_hasher(1024, Default::default()),
             max_gas_delta: 0.0,
             max_thermal_energy_delta: 0.0,
         }
@@ -337,13 +379,16 @@ fn calculate_flow_coefficients(wind: f32) -> (f32, f32) {
 /// * Hotspot cleanup
 /// * Sanitization
 /// * Looking for interesting tiles.
+///
+/// Returns whether every tile was space.
 pub(crate) fn post_process(
     prev: &ZLevel,
     next: &mut ZLevel,
     environments: &Box<[Tile]>,
     new_interesting_tiles: &Bag<InterestingTile>,
     z: i32,
-) -> ByondResult<()> {
+) -> ByondResult<bool> {
+    let mut all_space = true;
     for my_index in 0..MAP_SIZE * MAP_SIZE {
         let x = (my_index / MAP_SIZE) as i32;
         let y = (my_index % MAP_SIZE) as i32;
@@ -358,6 +403,7 @@ pub(crate) fn post_process(
             // Space doesn't superconduct, has no reactions, doesn't need to be sanitized, and is never interesting. (Take that, astrophysicists and astronomers!)
             continue;
         }
+        all_space = false;
 
         for (dx, dy) in AXES {
             let their_index = match ZLevel::maybe_get_index(x + dx, y + dy) {
@@ -398,7 +444,7 @@ pub(crate) fn post_process(
 
         check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)?;
     }
-    Ok(())
+    Ok(all_space)
 }
 
 pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {

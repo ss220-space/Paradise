@@ -41,6 +41,15 @@ pub(crate) fn internal_initialize(z: i32) -> ByondResult<ByondValue> {
     Ok(ByondValue::NULL)
 }
 
+/// The model, once milla_initialize has made it.
+fn initialized_buffers() -> ByondResult<&'static Buffers> {
+    BUFFERS
+        .get()
+        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
+            "BUFFERS not initialized.",
+        )))
+}
+
 /// BYOND API for defining an environment that a tile can be exposed to.
 #[byond_fn]
 fn milla_create_environment(
@@ -275,6 +284,7 @@ fn milla_load_turfs(
         }
 
         internal_set_tile(
+            initialized_buffers()?,
             x as i32 - 1,
             y as i32 - 1,
             z as i32 - 1,
@@ -317,8 +327,14 @@ fn milla_load_turfs(
             Some(0.0),
         )?;
 
-        internal_reset_superconductivity(x as i32 - 1, y as i32 - 1, z as i32 - 1)?;
+        internal_reset_superconductivity(
+            initialized_buffers()?,
+            x as i32 - 1,
+            y as i32 - 1,
+            z as i32 - 1,
+        )?;
         internal_reduce_superconductivity(
+            initialized_buffers()?,
             x as i32 - 1,
             y as i32 - 1,
             z as i32 - 1,
@@ -376,6 +392,7 @@ fn milla_set_tile(
         )))?
         .into();
     internal_set_tile(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -435,6 +452,7 @@ fn milla_set_tile_airtight(
         )))?
         .into();
     internal_set_tile(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -477,6 +495,7 @@ fn milla_set_tile_airtight(
 /// Rust version of setting the atmos details of a tile.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn internal_set_tile(
+    buffers: &Buffers,
     x: i32,
     y: i32,
     z: i32,
@@ -513,11 +532,6 @@ pub(crate) fn internal_set_tile(
     hotspot_temperature: Option<f32>,
     hotspot_volume: Option<f32>,
 ) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -526,8 +540,8 @@ pub(crate) fn internal_set_tile(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -775,6 +789,7 @@ fn milla_reduce_superconductivity(
     let rust_south = conversion::bounded_byond_to_option_f32(&south, 0.0, 1.0)?;
     let rust_west = conversion::bounded_byond_to_option_f32(&west, 0.0, 1.0)?;
     internal_reduce_superconductivity(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -790,6 +805,7 @@ fn milla_reduce_superconductivity(
 /// We never increase superconductivity, only reduce it, because it represents how much heat flow has
 /// been restricted by the tiles and objects on them.
 pub(crate) fn internal_reduce_superconductivity(
+    buffers: &Buffers,
     x: i32,
     y: i32,
     z: i32,
@@ -798,11 +814,6 @@ pub(crate) fn internal_reduce_superconductivity(
     south: Option<f32>,
     west: Option<f32>,
 ) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -811,8 +822,8 @@ pub(crate) fn internal_reduce_superconductivity(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -847,17 +858,22 @@ fn milla_reset_superconductivity(turf: ByondValue) -> ByondResult<ByondValue> {
             "bad coordinates",
         )))?
         .into();
-    internal_reset_superconductivity(x as i32 - 1, y as i32 - 1, z as i32 - 1)?;
+    internal_reset_superconductivity(
+        initialized_buffers()?,
+        x as i32 - 1,
+        y as i32 - 1,
+        z as i32 - 1,
+    )?;
     Ok(ByondValue::NULL)
 }
 
 /// Rust version of resetting the superconductivity of a tile.
-pub(crate) fn internal_reset_superconductivity(x: i32, y: i32, z: i32) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
+pub(crate) fn internal_reset_superconductivity(
+    buffers: &Buffers,
+    x: i32,
+    y: i32,
+    z: i32,
+) -> ByondResult<()> {
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -866,8 +882,8 @@ pub(crate) fn internal_reset_superconductivity(x: i32, y: i32, z: i32) -> ByondR
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -911,6 +927,7 @@ fn milla_create_hotspot(
     )?;
 
     internal_create_hotspot(
+        initialized_buffers()?,
         x as i32 - 1,
         y as i32 - 1,
         z as i32 - 1,
@@ -922,17 +939,13 @@ fn milla_create_hotspot(
 
 /// Rust version of a heat source creating a hotspot.
 pub(crate) fn internal_create_hotspot(
+    buffers: &Buffers,
     x: i32,
     y: i32,
     z: i32,
     temperature: f32,
     volume: f32,
 ) -> ByondResult<()> {
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -941,8 +954,8 @@ pub(crate) fn internal_create_hotspot(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    let tile =
-        z_level.get_tile_mut(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
+    let mut tile =
+        z_level.write_tile(ZLevel::maybe_get_index(x, y).ok_or(ByondError::Boxed(Box::<
             dyn Error + Send + Sync,
         >::from(
             format!(
@@ -965,7 +978,7 @@ pub(crate) fn internal_create_hotspot(
 
     let excess_thermal_energy = (temperature - tile.temperature()) * tile.heat_capacity() * volume;
     if excess_thermal_energy > 0.0 {
-        simulate::adjust_hotspot(tile, excess_thermal_energy);
+        simulate::adjust_hotspot(&mut tile, excess_thermal_energy);
     }
 
     Ok(())
@@ -1246,11 +1259,16 @@ fn milla_set_zlevel_frozen(
 ) -> ByondResult<ByondValue> {
     let z = f32::from_byond(byond_z)? as i32 - 1;
     let frozen = byond_frozen.is_true();
-    let buffers = BUFFERS
-        .get()
-        .ok_or(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
-            "BUFFERS not initialized.",
-        )))?;
+    internal_set_zlevel_frozen(initialized_buffers()?, z, frozen)?;
+    Ok(ByondValue::NULL)
+}
+
+/// Rust version of freezing or unfreezing a Z level.
+pub(crate) fn internal_set_zlevel_frozen(
+    buffers: &Buffers,
+    z: i32,
+    frozen: bool,
+) -> ByondResult<()> {
     let active = buffers.get_active().read().unwrap();
     let maybe_z_level = active.0[z as usize].try_write();
     if maybe_z_level.is_err() {
@@ -1259,8 +1277,8 @@ fn milla_set_zlevel_frozen(
         )));
     }
     let mut z_level = maybe_z_level.unwrap();
-    z_level.frozen = frozen;
-    Ok(ByondValue::NULL)
+    z_level.set_frozen(frozen);
+    Ok(())
 }
 
 #[byond_fn]
@@ -1296,6 +1314,7 @@ mod tests {
 
         // Set some arbitrary data.
         internal_set_tile(
+            BUFFERS.get().unwrap(),
             1,
             2,
             test_z,
@@ -1359,6 +1378,7 @@ mod tests {
 
         // Set a different set of arbitrary data.
         internal_set_tile(
+            BUFFERS.get().unwrap(),
             1,
             1,
             test_z,
