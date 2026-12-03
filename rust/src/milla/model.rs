@@ -453,6 +453,19 @@ impl Tile {
             && same(self.gases.moles(), other.gases.moles())
             && same(self.gases.heat_capacity(), other.gases.heat_capacity())
     }
+
+    /// Whether this tile matches `other` bit for bit on every field, the per-buffer ones that
+    /// `copy_from` leaves alone included, with the moles and heat capacity its gases report. Two
+    /// such tiles read the same in every way; only whether their gases' cached totals are
+    /// computed yet may differ, and a read computes them to the same bits.
+    pub(crate) fn same_bits(&self, other: &Tile) -> bool {
+        let same = |a: f32, b: f32| a.to_bits() == b.to_bits();
+        self.same_copied_fields(other)
+            && same(self.radiation_energy, other.radiation_energy)
+            && same(self.hallucination_strength, other.hallucination_strength)
+            && same(self.nuclear_particles, other.nuclear_particles)
+            && self.updates == other.updates
+    }
 }
 
 /// Converts a tile into BYOND values.
@@ -605,9 +618,560 @@ impl ChunkSet {
     }
 }
 
-/// A single Z level in the atmos model.
+/// Tile slots in one chunk: `COPY_CHUNK_SIZE` rows (x) of `COPY_CHUNK_SIZE` tiles (y). Chunks in
+/// the last row and column of the level have slots past the map edge, which nothing reads.
+pub(crate) const CHUNK_TILES: usize = COPY_CHUNK_SIZE * COPY_CHUNK_SIZE;
+/// Chunks in a level.
+pub(crate) const CHUNKS: usize = COPY_CHUNKS_PER_SIDE * COPY_CHUNKS_PER_SIDE;
+
+/// The chunk and the slot in it that hold the tile at `index`.
+#[inline]
+fn chunk_slot(index: usize) -> (usize, usize) {
+    let x = index / MAP_SIZE;
+    let y = index % MAP_SIZE;
+    (
+        (x / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + y / COPY_CHUNK_SIZE,
+        (x % COPY_CHUNK_SIZE) * COPY_CHUNK_SIZE + y % COPY_CHUNK_SIZE,
+    )
+}
+
+/// The edge class of the tile at (x, y): bit 0 when it is on the last column of the map (the
+/// highest x), bit 1 on the last row (the highest y). `simulate::find_walls` gives these tiles a
+/// wall towards the edge, so a uniform chunk keeps one tile per class.
+#[inline]
+pub(crate) fn edge_class(x: usize, y: usize) -> usize {
+    (x == MAP_SIZE - 1) as usize | ((y == MAP_SIZE - 1) as usize) << 1
+}
+
+/// The map coordinates of a slot of a chunk, which may lie past the map edge.
+#[inline]
+fn slot_coords(chunk: usize, slot: usize) -> (usize, usize) {
+    (
+        (chunk / COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE + slot / COPY_CHUNK_SIZE,
+        (chunk % COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE + slot % COPY_CHUNK_SIZE,
+    )
+}
+
+/// The edge classes that tiles of `chunk` have: 0 always, the others only on the map's last row
+/// and column of chunks.
+pub(crate) fn chunk_classes(chunk: usize) -> impl Iterator<Item = usize> {
+    let last_x = chunk / COPY_CHUNKS_PER_SIDE == COPY_CHUNKS_PER_SIDE - 1;
+    let last_y = chunk % COPY_CHUNKS_PER_SIDE == COPY_CHUNKS_PER_SIDE - 1;
+    (0..4).filter(move |class| (class & 1 == 0 || last_x) && (class & 2 == 0 || last_y))
+}
+
+/// The slots of a chunk that are on the map, with their tile's edge class.
+fn map_slots(chunk: usize) -> impl Iterator<Item = (usize, usize)> {
+    (0..CHUNK_TILES).filter_map(move |slot| {
+        let (x, y) = slot_coords(chunk, slot);
+        (x < MAP_SIZE && y < MAP_SIZE).then(|| (slot, edge_class(x, y)))
+    })
+}
+
+/// How a chunk holds its tiles.
+#[derive(Clone)]
+enum Chunk {
+    /// Every tile equals the level's palette tile for its edge class: index `edge_class` of the
+    /// array.
+    Uniform([u16; 4]),
+    /// Each tile on its own, by slot.
+    Owned(Box<[Tile; CHUNK_TILES]>),
+}
+
+/// One run of up to COPY_CHUNK_SIZE tiles of one map row (x) inside one chunk, for loops that walk
+/// the level in index order without looking every tile up.
+#[derive(Clone, Copy)]
+pub(crate) enum RowRun<'a> {
+    /// The run's tiles, by y offset from the start of the chunk.
+    Tiles(&'a [Tile]),
+    /// A uniform chunk: `tile` everywhere, `last` at y offset COPY_CHUNK_SIZE - 2, which is the
+    /// last row of the map in the last column of chunks (the same tile elsewhere).
+    Same { tile: &'a Tile, last: &'a Tile },
+}
+
+impl<'a> RowRun<'a> {
+    /// The tile at y offset `dy` from the start of the chunk.
+    #[inline]
+    pub(crate) fn get(&self, dy: usize) -> &'a Tile {
+        match *self {
+            RowRun::Tiles(tiles) => &tiles[dy],
+            RowRun::Same { tile, last } => {
+                if dy == COPY_CHUNK_SIZE - 2 {
+                    last
+                } else {
+                    tile
+                }
+            }
+        }
+    }
+}
+
+const _: () = assert!(MAP_SIZE % COPY_CHUNK_SIZE == COPY_CHUNK_SIZE - 1);
+
+/// Tiles in a level.
+pub(crate) const TILES: usize = MAP_SIZE * MAP_SIZE;
+
+/// D-032: a sparse level turns dense when more than this many of its chunks own their tiles after
+/// a tick's collapse. Busy levels (a station, Lavaland) pass it; ruin, empty and transit levels
+/// stay well under it.
+pub(crate) const DENSE_ABOVE: usize = 96;
+/// A dense level turns sparse when fewer than this many of its chunks would own their tiles as a
+/// sparse level. Below DENSE_ABOVE, so a level near either count does not switch every tick.
+pub(crate) const SPARSE_BELOW: usize = 80;
+/// A dense level checks whether to turn sparse once every this many of its ticks: the check reads
+/// its space chunks.
+pub(crate) const SPARSE_CHECK_TICKS: u32 = 32;
+
+/// How a level stores its tiles.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum StoreKind {
+    /// One array of every tile, by index, as the store before chunks.
+    Dense,
+    /// Chunks; uniform ones share palette tiles.
+    Sparse,
+}
+
+/// The store a level of `kind` should switch to, given `kept`: the chunks that own their tiles
+/// (sparse) or would own them as a sparse level (dense).
+pub(crate) fn store_for(kind: StoreKind, kept: usize) -> StoreKind {
+    match kind {
+        StoreKind::Sparse if kept > DENSE_ABOVE => StoreKind::Dense,
+        StoreKind::Dense if kept < SPARSE_BELOW => StoreKind::Sparse,
+        _ => kind,
+    }
+}
+
+/// Test only: the store new levels get and keep, None for the normal choice. A scratch patch can
+/// set it to run the whole suite on one store.
+#[cfg(test)]
+const TEST_STORE: Option<StoreKind> = None;
+
+/// For each edge class of `chunk`, the first slot of that class, when every tile of the chunk is
+/// space and equal to the others of its class: the chunk could be uniform. Classes the chunk does
+/// not have point at its first interior slot. `tile` reads a slot.
+fn collapsible_slots<'a>(chunk: usize, tile: impl Fn(usize) -> &'a Tile) -> Option<[usize; 4]> {
+    // Modes first: a chunk with any station tile fails here, cheaply.
+    if map_slots(chunk).any(|(slot, _)| tile(slot).mode != AtmosMode::Space) {
+        return None;
+    }
+    let mut first: [Option<usize>; 4] = [None; 4];
+    for (slot, class) in map_slots(chunk) {
+        match first[class] {
+            None => first[class] = Some(slot),
+            Some(other) => {
+                if !tile(slot).same_bits(tile(other)) {
+                    return None;
+                }
+            }
+        }
+    }
+    // Every chunk has interior tiles, class 0; a class it lacks points at that tile.
+    Some(first.map(|slot| slot.unwrap_or(first[0].unwrap())))
+}
+
+/// The index in a dense level of a chunk's slot, which must be on the map.
+#[inline]
+fn slot_index(chunk: usize, slot: usize) -> usize {
+    let (x, y) = slot_coords(chunk, slot);
+    x * MAP_SIZE + y
+}
+
+/// A sparse level's tiles: COPY_CHUNK_SIZE x COPY_CHUNK_SIZE chunks. A chunk whose tiles are all
+/// the same holds one shared tile per edge class (`palette`); the first write that makes one tile
+/// differ gives the chunk its own tiles.
+pub(crate) struct Sparse {
+    chunks: Vec<Chunk>,
+    /// The tiles uniform chunks point to. Entries no chunk uses are dropped by `compact_palette`.
+    palette: Vec<Tile>,
+    /// Owned chunks written since the last `collapse_touched`, which may have become uniform.
+    touched: ChunkSet,
+}
+
+impl Sparse {
+    fn new() -> Self {
+        Sparse {
+            chunks: vec![Chunk::Uniform([0; 4]); CHUNKS],
+            palette: vec![Tile::new()],
+            touched: ChunkSet::default(),
+        }
+    }
+
+    /// The same tiles, bit for bit with the per-buffer fields, from a dense level. Chunks of space
+    /// that are equal per edge class become uniform.
+    fn from_dense(mut tiles: Box<[Tile; TILES]>) -> Self {
+        let mut sparse = Sparse {
+            chunks: Vec::with_capacity(CHUNKS),
+            palette: Vec::new(),
+            touched: ChunkSet::default(),
+        };
+        for chunk in 0..CHUNKS {
+            if let Some(first) = collapsible_slots(chunk, |slot| &tiles[slot_index(chunk, slot)]) {
+                let ids = first.map(|slot| sparse.intern(tiles[slot_index(chunk, slot)].clone()));
+                sparse.chunks.push(Chunk::Uniform(ids));
+                continue;
+            }
+            // Built on the heap: MILLA's workers have small stacks. Slots past the map edge are
+            // never read.
+            let mut owned: Vec<Tile> = Vec::with_capacity(CHUNK_TILES);
+            for slot in 0..CHUNK_TILES {
+                let (x, y) = slot_coords(chunk, slot);
+                owned.push(if x < MAP_SIZE && y < MAP_SIZE {
+                    std::mem::replace(&mut tiles[x * MAP_SIZE + y], Tile::new())
+                } else {
+                    Tile::new()
+                });
+            }
+            sparse
+                .chunks
+                .push(Chunk::Owned(owned.into_boxed_slice().try_into().unwrap()));
+        }
+        sparse
+    }
+
+    /// The same tiles, bit for bit with the per-buffer fields, as one dense array.
+    fn into_dense(mut self) -> Box<[Tile; TILES]> {
+        let mut tiles: Vec<Tile> = Vec::with_capacity(TILES);
+        for index in 0..TILES {
+            let (chunk, slot) = chunk_slot(index);
+            tiles.push(match &mut self.chunks[chunk] {
+                Chunk::Owned(owned) => std::mem::replace(&mut owned[slot], Tile::new()),
+                Chunk::Uniform(ids) => self.palette
+                    [ids[edge_class(index / MAP_SIZE, index % MAP_SIZE)] as usize]
+                    .clone(),
+            });
+        }
+        tiles.into_boxed_slice().try_into().unwrap()
+    }
+
+    #[inline]
+    fn get_tile(&self, index: usize) -> &Tile {
+        let (chunk, slot) = chunk_slot(index);
+        match &self.chunks[chunk] {
+            Chunk::Owned(tiles) => &tiles[slot],
+            Chunk::Uniform(ids) => {
+                &self.palette[ids[edge_class(index / MAP_SIZE, index % MAP_SIZE)] as usize]
+            }
+        }
+    }
+
+    #[inline]
+    fn row_run(&self, x: usize, chunk_y: usize) -> RowRun<'_> {
+        let chunk = (x / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + chunk_y;
+        match &self.chunks[chunk] {
+            Chunk::Owned(tiles) => {
+                let start = (x % COPY_CHUNK_SIZE) * COPY_CHUNK_SIZE;
+                RowRun::Tiles(&tiles[start..start + COPY_CHUNK_SIZE])
+            }
+            Chunk::Uniform(ids) => {
+                let class = edge_class(x, 0);
+                RowRun::Same {
+                    tile: &self.palette[ids[class] as usize],
+                    last: &self.palette
+                        [ids[class | (chunk_y + 1 == COPY_CHUNKS_PER_SIDE) as usize * 2] as usize],
+                }
+            }
+        }
+    }
+
+    /// The tiles of a chunk, given their own storage first if the chunk is uniform. Marks the chunk
+    /// as touched.
+    fn owned_chunk(&mut self, chunk: usize) -> &mut [Tile; CHUNK_TILES] {
+        self.touched.insert(chunk);
+        if let Chunk::Uniform(ids) = self.chunks[chunk] {
+            // Built on the heap: MILLA's workers have small stacks.
+            let mut tiles: Vec<Tile> = Vec::with_capacity(CHUNK_TILES);
+            for slot in 0..CHUNK_TILES {
+                let (x, y) = slot_coords(chunk, slot);
+                tiles.push(self.palette[ids[edge_class(x, y)] as usize].clone());
+            }
+            self.chunks[chunk] = Chunk::Owned(tiles.into_boxed_slice().try_into().unwrap());
+        }
+        match &mut self.chunks[chunk] {
+            Chunk::Owned(tiles) => tiles,
+            Chunk::Uniform(_) => unreachable!(),
+        }
+    }
+
+    fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile) {
+        assert!(index1 != index2);
+        let (chunk1, slot1) = chunk_slot(index1);
+        let (chunk2, slot2) = chunk_slot(index2);
+        self.owned_chunk(chunk1);
+        self.owned_chunk(chunk2);
+        // Split borrows without unsafe code: two slots of one chunk, or slots of two chunks.
+        if chunk1 == chunk2 {
+            let Chunk::Owned(tiles) = &mut self.chunks[chunk1] else {
+                unreachable!()
+            };
+            let [tile1, tile2] = tiles.get_disjoint_mut([slot1, slot2]).unwrap();
+            return (tile1, tile2);
+        }
+        let [Chunk::Owned(tiles1), Chunk::Owned(tiles2)] =
+            self.chunks.get_disjoint_mut([chunk1, chunk2]).unwrap()
+        else {
+            unreachable!()
+        };
+        (&mut tiles1[slot1], &mut tiles2[slot2])
+    }
+
+    /// Copies one chunk's tiles from `other` with `Tile::copy_from`, which leaves this buffer's
+    /// own per-buffer fields alone. Two uniform chunks stay uniform.
+    fn copy_chunk_from(&mut self, other: &Sparse, chunk: usize) {
+        match (&self.chunks[chunk], &other.chunks[chunk]) {
+            (Chunk::Uniform(mine), Chunk::Uniform(theirs)) => {
+                let (mine, theirs) = (*mine, *theirs);
+                let mut ids = mine;
+                for class in 0..4 {
+                    // Interior chunks point every class at one tile: merge it once.
+                    if let Some(done) =
+                        (0..class).find(|&c| mine[c] == mine[class] && theirs[c] == theirs[class])
+                    {
+                        ids[class] = ids[done];
+                        continue;
+                    }
+                    let mut tile = self.palette[mine[class] as usize].clone();
+                    tile.copy_from(&other.palette[theirs[class] as usize]);
+                    ids[class] = self.intern(tile);
+                }
+                self.chunks[chunk] = Chunk::Uniform(ids);
+            }
+            (_, Chunk::Owned(theirs)) => {
+                let mine = self.owned_chunk(chunk);
+                for slot in 0..CHUNK_TILES {
+                    mine[slot].copy_from(&theirs[slot]);
+                }
+            }
+            (Chunk::Owned(_), Chunk::Uniform(theirs)) => {
+                let theirs = *theirs;
+                let mine = self.owned_chunk(chunk);
+                for (slot, class) in map_slots(chunk) {
+                    mine[slot].copy_from(&other.palette[theirs[class] as usize]);
+                }
+            }
+        }
+    }
+
+    /// The palette index of a tile equal to `tile`, added if there is none.
+    fn intern(&mut self, tile: Tile) -> u16 {
+        if let Some(id) = self.palette.iter().position(|known| known.same_bits(&tile)) {
+            return id as u16;
+        }
+        self.palette.push(tile);
+        u16::try_from(self.palette.len() - 1).expect("MILLA chunk palette overflow")
+    }
+
+    /// Makes `chunk` uniform if all its tiles are space and equal per edge class.
+    fn try_collapse(&mut self, chunk: usize) -> bool {
+        let Chunk::Owned(tiles) = &self.chunks[chunk] else {
+            return false;
+        };
+        let Some(first) = collapsible_slots(chunk, |slot| &tiles[slot]) else {
+            return false;
+        };
+        let Chunk::Owned(tiles) =
+            std::mem::replace(&mut self.chunks[chunk], Chunk::Uniform([0; 4]))
+        else {
+            unreachable!()
+        };
+        let ids = first.map(|slot| self.intern(tiles[slot].clone()));
+        self.chunks[chunk] = Chunk::Uniform(ids);
+        true
+    }
+
+    /// Drops palette tiles no chunk uses, once they are more than half of it.
+    fn compact_palette(&mut self) {
+        let mut used = vec![false; self.palette.len()];
+        for chunk in &self.chunks {
+            if let Chunk::Uniform(ids) = chunk {
+                for &id in ids {
+                    used[id as usize] = true;
+                }
+            }
+        }
+        let live = used.iter().filter(|&&u| u).count();
+        if self.palette.len() <= 2 * live + 16 {
+            return;
+        }
+        let mut remap = vec![0u16; self.palette.len()];
+        let mut palette = Vec::with_capacity(live);
+        for (id, tile) in std::mem::take(&mut self.palette).into_iter().enumerate() {
+            if used[id] {
+                remap[id] = palette.len() as u16;
+                palette.push(tile);
+            }
+        }
+        self.palette = palette;
+        for chunk in self.chunks.iter_mut() {
+            if let Chunk::Uniform(ids) = chunk {
+                *ids = ids.map(|id| remap[id as usize]);
+            }
+        }
+    }
+
+    fn owned_count(&self) -> usize {
+        self.chunks
+            .iter()
+            .filter(|chunk| matches!(chunk, Chunk::Owned(_)))
+            .count()
+    }
+}
+
+/// How a level holds its tiles.
+enum Store {
+    /// Every tile in one array, by index: the tick's loops index it directly.
+    Dense(Box<[Tile; TILES]>),
+    /// Chunks, uniform ones sharing tiles.
+    Sparse(Sparse),
+}
+
+/// A dense level's chunks that would own their tiles as a sparse level, counted up to `limit`.
+fn dense_kept_chunks(tiles: &[Tile; TILES], limit: usize) -> usize {
+    let mut kept = 0;
+    let mut space = Vec::with_capacity(CHUNKS);
+    // Modes first: a station chunk fails on its first station tile.
+    for chunk in 0..CHUNKS {
+        if map_slots(chunk).any(|(slot, _)| tiles[slot_index(chunk, slot)].mode != AtmosMode::Space)
+        {
+            kept += 1;
+            if kept >= limit {
+                return kept;
+            }
+        } else {
+            space.push(chunk);
+        }
+    }
+    for chunk in space {
+        if collapsible_slots(chunk, |slot| &tiles[slot_index(chunk, slot)]).is_none() {
+            kept += 1;
+            if kept >= limit {
+                return kept;
+            }
+        }
+    }
+    kept
+}
+
+/// Tile access for the tick's hot loops. They are written against it so that they compile once
+/// for a dense level, as plain indexing into its array (`DenseRef`, `DenseMut`), and once for any
+/// level (`ZLevel`, which looks each tile up in its store).
+pub(crate) trait LevelTiles {
+    /// True when the tiles are one dense array: loops that walk a sparse level chunk by chunk walk
+    /// this one by index, as the store before chunks did.
+    const DENSE: bool;
+    fn get_tile(&self, index: usize) -> &Tile;
+    /// The tiles of row `x` that lie in chunk column `chunk_y`.
+    fn row_run(&self, x: usize, chunk_y: usize) -> RowRun<'_>;
+}
+
+/// Mutable tile access for the tick's hot loops; see `LevelTiles`.
+pub(crate) trait LevelTilesMut: LevelTiles {
+    fn get_tile_mut(&mut self, index: usize) -> &mut Tile;
+    fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile);
+    /// See `ZLevel::record_change`.
+    fn record_change(&mut self, index: usize, prev_tile: &Tile);
+}
+
+/// The run of `tiles`, a dense level's array, for row `x` in chunk column `chunk_y`.
+#[inline]
+fn dense_row_run(tiles: &[Tile; TILES], x: usize, chunk_y: usize) -> RowRun<'_> {
+    let start = x * MAP_SIZE + chunk_y * COPY_CHUNK_SIZE;
+    let end = x * MAP_SIZE + ((chunk_y + 1) * COPY_CHUNK_SIZE).min(MAP_SIZE);
+    RowRun::Tiles(&tiles[start..end])
+}
+
+/// Read access to a dense level's tiles.
+pub(crate) struct DenseRef<'a> {
+    tiles: &'a [Tile; TILES],
+}
+
+impl LevelTiles for DenseRef<'_> {
+    const DENSE: bool = true;
+    #[inline]
+    fn get_tile(&self, index: usize) -> &Tile {
+        &self.tiles[index]
+    }
+    #[inline]
+    fn row_run(&self, x: usize, chunk_y: usize) -> RowRun<'_> {
+        dense_row_run(self.tiles, x, chunk_y)
+    }
+}
+
+/// Write access to a dense level's tiles for a tick, which has marked the level's tiles as
+/// changing already.
+pub(crate) struct DenseMut<'a> {
+    tiles: &'a mut [Tile; TILES],
+    changed_chunks: &'a mut ChunkSet,
+}
+
+impl LevelTiles for DenseMut<'_> {
+    const DENSE: bool = true;
+    #[inline]
+    fn get_tile(&self, index: usize) -> &Tile {
+        &self.tiles[index]
+    }
+    #[inline]
+    fn row_run(&self, x: usize, chunk_y: usize) -> RowRun<'_> {
+        dense_row_run(self.tiles, x, chunk_y)
+    }
+}
+
+impl LevelTilesMut for DenseMut<'_> {
+    #[inline]
+    fn get_tile_mut(&mut self, index: usize) -> &mut Tile {
+        &mut self.tiles[index]
+    }
+    #[inline]
+    fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile) {
+        // Split borrow without unsafe code; panics if the indices are equal.
+        let [tile1, tile2] = self.tiles.get_disjoint_mut([index1, index2]).unwrap();
+        (tile1, tile2)
+    }
+    #[inline]
+    fn record_change(&mut self, index: usize, prev_tile: &Tile) {
+        let chunk = ChunkSet::chunk_of(index);
+        if !self.changed_chunks.contains(chunk) && !self.tiles[index].same_copied_fields(prev_tile)
+        {
+            self.changed_chunks.insert(chunk);
+        }
+    }
+}
+
+impl LevelTiles for ZLevel {
+    const DENSE: bool = false;
+    #[inline]
+    fn get_tile(&self, index: usize) -> &Tile {
+        ZLevel::get_tile(self, index)
+    }
+    #[inline]
+    fn row_run(&self, x: usize, chunk_y: usize) -> RowRun<'_> {
+        ZLevel::row_run(self, x, chunk_y)
+    }
+}
+
+impl LevelTilesMut for ZLevel {
+    #[inline]
+    fn get_tile_mut(&mut self, index: usize) -> &mut Tile {
+        ZLevel::get_tile_mut(self, index)
+    }
+    #[inline]
+    fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile) {
+        ZLevel::get_pair_mut(self, index1, index2)
+    }
+    #[inline]
+    fn record_change(&mut self, index: usize, prev_tile: &Tile) {
+        ZLevel::record_change(self, index, prev_tile)
+    }
+}
+
+/// A single Z level in the atmos model. Its tiles are dense or sparse (`Store`), whichever the
+/// level's layout suits (D-032); a switch keeps every tile bit for bit.
 pub(crate) struct ZLevel {
-    tiles: Box<[Tile; MAP_SIZE * MAP_SIZE]>,
+    store: Store,
+    /// Ticks left until a dense level next checks whether to turn sparse.
+    sparse_check_in: u32,
+    /// Test only: the store this level keeps, never switching.
+    #[cfg(test)]
+    pinned: Option<StoreKind>,
     pub(crate) active_pressure_chunks: HashSet<(u8, u8)>,
     frozen: bool,
     /// Every tile's `wall` matches the `airtight_directions` of it and its neighbours, as
@@ -635,43 +1199,88 @@ pub(crate) struct ZLevel {
 
 /// Write access to one tile for writes from BYOND. Changing the tile's airtight directions or
 /// mode marks the level's walls as stale when the access ends.
-pub(crate) struct TileWrite<'a> {
-    tile: &'a mut Tile,
-    walls_valid: &'a mut bool,
-    airtight_directions: AirtightDirections,
-    mode: AtmosMode,
+pub(crate) enum TileWrite<'a> {
+    /// A dense level's tile, written in place.
+    Direct {
+        tile: &'a mut Tile,
+        walls_valid: &'a mut bool,
+        airtight_directions: AirtightDirections,
+        mode: AtmosMode,
+    },
+    /// A sparse level's tile: the write lands on a copy, which goes back into the level when the
+    /// access ends; a write that leaves the tile as it was does not give a uniform chunk its own
+    /// tiles.
+    Staged {
+        sparse: &'a mut Sparse,
+        walls_valid: &'a mut bool,
+        index: usize,
+        tile: Tile,
+    },
 }
 
 impl Deref for TileWrite<'_> {
     type Target = Tile;
     fn deref(&self) -> &Tile {
-        self.tile
+        match self {
+            TileWrite::Direct { tile, .. } => tile,
+            TileWrite::Staged { tile, .. } => tile,
+        }
     }
 }
 
 impl DerefMut for TileWrite<'_> {
     fn deref_mut(&mut self) -> &mut Tile {
-        self.tile
+        match self {
+            TileWrite::Direct { tile, .. } => tile,
+            TileWrite::Staged { tile, .. } => tile,
+        }
     }
 }
 
 impl Drop for TileWrite<'_> {
     fn drop(&mut self) {
-        if self.tile.airtight_directions != self.airtight_directions || self.tile.mode != self.mode
-        {
-            *self.walls_valid = false;
+        match self {
+            TileWrite::Direct {
+                tile,
+                walls_valid,
+                airtight_directions,
+                mode,
+            } => {
+                if tile.airtight_directions != *airtight_directions || tile.mode != *mode {
+                    **walls_valid = false;
+                }
+            }
+            TileWrite::Staged {
+                sparse,
+                walls_valid,
+                index,
+                tile,
+            } => {
+                let (chunk, slot) = chunk_slot(*index);
+                let old = sparse.get_tile(*index);
+                if tile.airtight_directions != old.airtight_directions || tile.mode != old.mode {
+                    **walls_valid = false;
+                }
+                if matches!(sparse.chunks[chunk], Chunk::Uniform(_)) && old.same_bits(tile) {
+                    return;
+                }
+                sparse.owned_chunk(chunk)[slot] = std::mem::replace(tile, Tile::new());
+            }
         }
     }
 }
 
 impl ZLevel {
     pub(crate) fn new() -> Self {
-        let mut unbuilt: Vec<Tile> = Vec::with_capacity(MAP_SIZE * MAP_SIZE);
-        for _ in 0..MAP_SIZE * MAP_SIZE {
-            unbuilt.push(Tile::new());
+        #[cfg(test)]
+        if let Some(kind) = TEST_STORE {
+            return ZLevel::new_pinned(kind);
         }
         ZLevel {
-            tiles: unbuilt.into_boxed_slice().try_into().unwrap(),
+            store: Store::Sparse(Sparse::new()),
+            sparse_check_in: SPARSE_CHECK_TICKS,
+            #[cfg(test)]
+            pinned: None,
             active_pressure_chunks: HashSet::new(),
             frozen: false,
             walls_valid: false,
@@ -683,6 +1292,109 @@ impl ZLevel {
         }
     }
 
+    /// Test only: a new level that keeps the given store and never switches.
+    #[cfg(test)]
+    pub(crate) fn new_pinned(kind: StoreKind) -> Self {
+        let mut level = ZLevel {
+            store: Store::Sparse(Sparse::new()),
+            sparse_check_in: SPARSE_CHECK_TICKS,
+            pinned: None,
+            active_pressure_chunks: HashSet::new(),
+            frozen: false,
+            walls_valid: false,
+            settled: false,
+            changed_chunks: ChunkSet::default(),
+            written_chunks: ChunkSet::default(),
+            chunks_known: false,
+            generation: 0,
+        };
+        level.convert_to(kind);
+        level.pinned = Some(kind);
+        level
+    }
+
+    /// Test only: a level that keeps every tile in one array, as the store before chunks did.
+    #[cfg(test)]
+    pub(crate) fn new_dense() -> Self {
+        ZLevel::new_pinned(StoreKind::Dense)
+    }
+
+    /// Test only: whether the level may switch stores.
+    #[cfg(test)]
+    pub(crate) fn set_pinned(&mut self, pinned: bool) {
+        self.pinned = pinned.then(|| self.store_kind());
+    }
+
+    #[cfg(test)]
+    fn is_pinned(&self) -> bool {
+        self.pinned.is_some()
+    }
+
+    #[cfg(not(test))]
+    #[inline]
+    fn is_pinned(&self) -> bool {
+        false
+    }
+
+    pub(crate) fn store_kind(&self) -> StoreKind {
+        match self.store {
+            Store::Dense(_) => StoreKind::Dense,
+            Store::Sparse(_) => StoreKind::Sparse,
+        }
+    }
+
+    /// Moves the tiles into the given store, bit for bit with the per-buffer fields. Nothing else
+    /// about the level changes: its flags and chunk records hold for the same tiles. The old
+    /// store's memory is freed.
+    pub(crate) fn convert_to(&mut self, kind: StoreKind) {
+        if self.store_kind() == kind {
+            return;
+        }
+        let old = std::mem::replace(&mut self.store, Store::Sparse(Sparse::new()));
+        self.store = match old {
+            Store::Dense(tiles) => Store::Sparse(Sparse::from_dense(tiles)),
+            Store::Sparse(sparse) => Store::Dense(sparse.into_dense()),
+        };
+        self.sparse_check_in = SPARSE_CHECK_TICKS;
+    }
+
+    /// Before a copy from `other`: takes `other`'s store, so the copy and the tick that follows
+    /// run on one store for both buffers. A pinned level keeps its own.
+    fn follow_store(&mut self, other: &ZLevel) {
+        if !self.is_pinned() {
+            self.convert_to(other.store_kind());
+        }
+    }
+
+    /// After a tick computed this level and collapsed what it could: switches the store when the
+    /// level's chunks call for it (`store_for`). A dense level checks every SPARSE_CHECK_TICKS
+    /// calls; the other buffer follows at its next tick (`follow_store`).
+    pub(crate) fn choose_store(&mut self) {
+        if self.is_pinned() {
+            return;
+        }
+        match &self.store {
+            Store::Sparse(_) => self.apply_store_choice(),
+            Store::Dense(_) => {
+                self.sparse_check_in = self.sparse_check_in.saturating_sub(1);
+                if self.sparse_check_in == 0 {
+                    self.sparse_check_in = SPARSE_CHECK_TICKS;
+                    self.apply_store_choice();
+                }
+            }
+        }
+    }
+
+    /// Switches the store now if `store_for` says so.
+    pub(crate) fn apply_store_choice(&mut self) {
+        let kind = self.store_kind();
+        let kept = match &self.store {
+            Store::Sparse(sparse) => sparse.owned_count(),
+            Store::Dense(tiles) => dense_kept_chunks(tiles, SPARSE_BELOW),
+        };
+        self.convert_to(store_for(kind, kept));
+    }
+
     pub(crate) fn maybe_get_index(x: i32, y: i32) -> Option<usize> {
         if x < 0 || x >= MAP_SIZE as i32 || y < 0 || y >= MAP_SIZE as i32 {
             None
@@ -691,22 +1403,106 @@ impl ZLevel {
         }
     }
 
+    #[inline]
     pub(crate) fn get_tile(&self, index: usize) -> &Tile {
-        &self.tiles[index]
+        match &self.store {
+            Store::Dense(tiles) => &tiles[index],
+            Store::Sparse(sparse) => sparse.get_tile(index),
+        }
+    }
+
+    /// The tiles of row `x` that lie in chunk column `chunk_y`.
+    #[inline]
+    pub(crate) fn row_run(&self, x: usize, chunk_y: usize) -> RowRun<'_> {
+        match &self.store {
+            Store::Dense(tiles) => dense_row_run(tiles, x, chunk_y),
+            Store::Sparse(sparse) => sparse.row_run(x, chunk_y),
+        }
+    }
+
+    pub(crate) fn is_dense(&self) -> bool {
+        matches!(self.store, Store::Dense(_))
+    }
+
+    /// A dense level's tiles for the tick's loops, None for a sparse level.
+    pub(crate) fn dense(&self) -> Option<DenseRef<'_>> {
+        match &self.store {
+            Store::Dense(tiles) => Some(DenseRef { tiles }),
+            Store::Sparse(_) => None,
+        }
+    }
+
+    /// A dense level's tiles for the tick's loops to write, None for a sparse level. Marks the
+    /// tiles as changing, as every mutable access does.
+    pub(crate) fn dense_mut(&mut self) -> Option<DenseMut<'_>> {
+        if !self.is_dense() {
+            return None;
+        }
+        self.mark_tiles_changing();
+        match &mut self.store {
+            Store::Dense(tiles) => Some(DenseMut {
+                tiles,
+                changed_chunks: &mut self.changed_chunks,
+            }),
+            Store::Sparse(_) => None,
+        }
+    }
+
+    /// A sparse level's uniform chunk's tile for each edge class; None when the chunk owns its
+    /// tiles or the level is dense.
+    pub(crate) fn uniform_tiles(&self, chunk: usize) -> Option<[&Tile; 4]> {
+        match &self.store {
+            Store::Sparse(sparse) => match &sparse.chunks[chunk] {
+                Chunk::Owned(_) => None,
+                Chunk::Uniform(ids) => Some(ids.map(|id| &sparse.palette[id as usize])),
+            },
+            Store::Dense(_) => None,
+        }
+    }
+
+    /// Whether every tile of the chunk is space.
+    pub(crate) fn chunk_is_space(&self, chunk: usize) -> bool {
+        match self.uniform_tiles(chunk) {
+            Some(tiles) => chunk_classes(chunk).all(|class| tiles[class].mode == AtmosMode::Space),
+            None => map_slots(chunk)
+                .all(|(slot, _)| self.get_tile(slot_index(chunk, slot)).mode == AtmosMode::Space),
+        }
+    }
+
+    /// Gives a sparse level's uniform chunk new tiles, one per edge class.
+    pub(crate) fn set_uniform_tiles(&mut self, chunk: usize, tiles: [Tile; 4]) {
+        let Store::Sparse(sparse) = &mut self.store else {
+            unreachable!("set_uniform_tiles on a dense level")
+        };
+        debug_assert!(matches!(sparse.chunks[chunk], Chunk::Uniform(_)));
+        let ids = tiles.map(|tile| sparse.intern(tile));
+        sparse.chunks[chunk] = Chunk::Uniform(ids);
     }
 
     #[allow(dead_code)]
     pub(crate) fn maybe_get_tile(&self, x: i32, y: i32) -> Option<&Tile> {
-        Some(&self.tiles[ZLevel::maybe_get_index(x, y)?])
+        Some(self.get_tile(ZLevel::maybe_get_index(x, y)?))
+    }
+
+    /// Records that the level's tiles may change, as every mutable access does.
+    pub(crate) fn mark_tiles_changing(&mut self) {
+        self.walls_valid = false;
+        self.settled = false;
+        self.chunks_known = false;
     }
 
     /// Mutable access to a tile for anything that may change any of its fields. Outside a tick,
     /// the next tick on this level copies it whole.
+    #[inline]
     pub(crate) fn get_tile_mut(&mut self, index: usize) -> &mut Tile {
-        self.walls_valid = false;
-        self.settled = false;
-        self.chunks_known = false;
-        &mut self.tiles[index]
+        self.mark_tiles_changing();
+        match &mut self.store {
+            Store::Dense(tiles) => &mut tiles[index],
+            Store::Sparse(sparse) => {
+                let (chunk, slot) = chunk_slot(index);
+                &mut sparse.owned_chunk(chunk)[slot]
+            }
+        }
     }
 
     /// Mutable access to a tile for writes from BYOND. Keeps the walls valid unless the write
@@ -714,12 +1510,22 @@ impl ZLevel {
     pub(crate) fn write_tile(&mut self, index: usize) -> TileWrite<'_> {
         self.settled = false;
         self.written_chunks.insert(ChunkSet::chunk_of(index));
-        let tile = &mut self.tiles[index];
-        TileWrite {
-            airtight_directions: tile.airtight_directions,
-            mode: tile.mode,
-            tile,
-            walls_valid: &mut self.walls_valid,
+        match &mut self.store {
+            Store::Dense(tiles) => {
+                let tile = &mut tiles[index];
+                TileWrite::Direct {
+                    airtight_directions: tile.airtight_directions,
+                    mode: tile.mode,
+                    tile,
+                    walls_valid: &mut self.walls_valid,
+                }
+            }
+            Store::Sparse(sparse) => TileWrite::Staged {
+                tile: sparse.get_tile(index).clone(),
+                sparse,
+                walls_valid: &mut self.walls_valid,
+                index,
+            },
         }
     }
 
@@ -748,27 +1554,93 @@ impl ZLevel {
     }
 
     pub(crate) fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile) {
-        // Split borrow to get two mutable tiles at the same time.
-        // Ref: https://doc.rust-lang.org/nomicon/borrow-splitting.html
-        self.walls_valid = false;
-        self.settled = false;
-        self.chunks_known = false;
-        let ptr = self.tiles.as_mut_ptr();
-        unsafe {
-            assert!(index1 != index2);
-
-            (
-                ptr.add(index1).as_mut().unwrap(),
-                ptr.add(index2).as_mut().unwrap(),
-            )
+        assert!(index1 != index2);
+        self.mark_tiles_changing();
+        match &mut self.store {
+            Store::Dense(tiles) => {
+                // Split borrow without unsafe code.
+                let [tile1, tile2] = tiles.get_disjoint_mut([index1, index2]).unwrap();
+                (tile1, tile2)
+            }
+            Store::Sparse(sparse) => sparse.get_pair_mut(index1, index2),
         }
     }
 
     pub(crate) fn copy_from(&mut self, other: &ZLevel) {
-        for i in 0..self.tiles.len() {
-            self.tiles[i].copy_from(&other.tiles[i]);
+        self.follow_store(other);
+        match (&mut self.store, &other.store) {
+            (Store::Dense(mine), Store::Dense(theirs)) => {
+                for i in 0..mine.len() {
+                    mine[i].copy_from(&theirs[i]);
+                }
+            }
+            _ => {
+                for chunk in 0..CHUNKS {
+                    self.copy_chunk_from(other, chunk);
+                }
+            }
         }
         self.copy_level_fields_from(other);
+    }
+
+    /// Copies one chunk's tiles from `other` with `Tile::copy_from`, which leaves this buffer's
+    /// own per-buffer fields alone. Handles every pair of stores; two sparse levels' uniform
+    /// chunks stay uniform.
+    fn copy_chunk_from(&mut self, other: &ZLevel, chunk: usize) {
+        match (&mut self.store, &other.store) {
+            (Store::Sparse(mine), Store::Sparse(theirs)) => mine.copy_chunk_from(theirs, chunk),
+            (Store::Dense(mine), _) => {
+                for (slot, _) in map_slots(chunk) {
+                    let index = slot_index(chunk, slot);
+                    mine[index].copy_from(other.get_tile(index));
+                }
+            }
+            (Store::Sparse(mine), Store::Dense(theirs)) => {
+                let owned = mine.owned_chunk(chunk);
+                for (slot, _) in map_slots(chunk) {
+                    owned[slot].copy_from(&theirs[slot_index(chunk, slot)]);
+                }
+            }
+        }
+    }
+
+    /// Turns every chunk of a sparse level written since the last call whose tiles are all space
+    /// and equal per edge class back into a uniform chunk. Chunks with other tiles stay owned: the
+    /// next tick writes every one of their tiles again.
+    pub(crate) fn collapse_touched(&mut self) {
+        let Store::Sparse(sparse) = &mut self.store else {
+            return;
+        };
+        let touched = std::mem::take(&mut sparse.touched);
+        for chunk in touched.iter() {
+            sparse.try_collapse(chunk);
+        }
+        sparse.compact_palette();
+    }
+
+    /// Chunks that own their tiles, and tiles in the palette: what the level holds. A dense level
+    /// counts as every chunk owned.
+    #[allow(dead_code)]
+    pub(crate) fn storage_counts(&self) -> (usize, usize) {
+        match &self.store {
+            Store::Sparse(sparse) => (sparse.owned_count(), sparse.palette.len()),
+            Store::Dense(_) => (CHUNKS, 0),
+        }
+    }
+
+    /// Collapses the touched chunks of chunk column `chunk_y` of a sparse level, for a loader that
+    /// has written every row of it.
+    pub(crate) fn collapse_chunk_column(&mut self, chunk_y: usize) {
+        let Store::Sparse(sparse) = &mut self.store else {
+            return;
+        };
+        for chunk_x in 0..COPY_CHUNKS_PER_SIDE {
+            let chunk = chunk_x * COPY_CHUNKS_PER_SIDE + chunk_y;
+            if sparse.touched.contains(chunk) {
+                sparse.try_collapse(chunk);
+            }
+        }
+        sparse.compact_palette();
     }
 
     /// The chunks a tick must copy from `prev` into this level so that every tile matches, or
@@ -789,14 +1661,24 @@ impl ZLevel {
     /// Copies the tiles of the given chunks from `other`, and everything else `copy_from` copies
     /// for the whole level.
     pub(crate) fn copy_chunks_from(&mut self, other: &ZLevel, chunks: &ChunkSet) {
-        for chunk in chunks.iter() {
-            let x0 = (chunk / COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
-            let y0 = (chunk % COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
-            let y1 = (y0 + COPY_CHUNK_SIZE).min(MAP_SIZE);
-            for x in x0..(x0 + COPY_CHUNK_SIZE).min(MAP_SIZE) {
-                let row = x * MAP_SIZE;
-                for i in row + y0..row + y1 {
-                    self.tiles[i].copy_from(&other.tiles[i]);
+        self.follow_store(other);
+        match (&mut self.store, &other.store) {
+            (Store::Dense(mine), Store::Dense(theirs)) => {
+                for chunk in chunks.iter() {
+                    let x0 = (chunk / COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
+                    let y0 = (chunk % COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
+                    let y1 = (y0 + COPY_CHUNK_SIZE).min(MAP_SIZE);
+                    for x in x0..(x0 + COPY_CHUNK_SIZE).min(MAP_SIZE) {
+                        let row = x * MAP_SIZE;
+                        for i in row + y0..row + y1 {
+                            mine[i].copy_from(&theirs[i]);
+                        }
+                    }
+                }
+            }
+            _ => {
+                for chunk in chunks.iter() {
+                    self.copy_chunk_from(other, chunk);
                 }
             }
         }
@@ -821,10 +1703,38 @@ impl ZLevel {
     /// matches `prev_tile`, the tile the tick read. Call after the tick's last write to the tile.
     pub(crate) fn record_change(&mut self, index: usize, prev_tile: &Tile) {
         let chunk = ChunkSet::chunk_of(index);
-        if !self.changed_chunks.contains(chunk) && !self.tiles[index].same_copied_fields(prev_tile)
+        if !self.changed_chunks.contains(chunk)
+            && !self.get_tile(index).same_copied_fields(prev_tile)
         {
             self.changed_chunks.insert(chunk);
         }
+    }
+
+    /// `record_change` for every tile of a chunk at once.
+    pub(crate) fn record_chunk_change(&mut self, chunk: usize, prev: &ZLevel) {
+        if self.changed_chunks.contains(chunk) {
+            return;
+        }
+        let changed = match (self.uniform_tiles(chunk), prev.uniform_tiles(chunk)) {
+            (Some(mine), Some(theirs)) => {
+                chunk_classes(chunk).any(|class| !mine[class].same_copied_fields(theirs[class]))
+            }
+            _ => map_slots(chunk).any(|(slot, _)| {
+                let index = slot_index(chunk, slot);
+                !self
+                    .get_tile(index)
+                    .same_copied_fields(prev.get_tile(index))
+            }),
+        };
+        if changed {
+            self.changed_chunks.insert(chunk);
+        }
+    }
+
+    /// Test only: the chunks the tick that computed this level recorded as changed.
+    #[cfg(test)]
+    pub(crate) fn changed_chunks(&self) -> ChunkSet {
+        self.changed_chunks
     }
 
     /// Ends a tick that computed this level: what the tick changed is recorded, so the chunks
@@ -890,6 +1800,17 @@ impl Buffers {
         let mut b_levels = self.buffer_b.write().unwrap();
         while z >= b_levels.0.len() as i32 {
             b_levels.0.push(RwLock::new(ZLevel::new()));
+        }
+    }
+
+    /// Test only: `init_to` with levels that keep every chunk owned, like the dense store.
+    #[cfg(test)]
+    pub(crate) fn init_dense_to(&self, z: i32) {
+        for buffer in [&self.buffer_a, &self.buffer_b] {
+            let mut levels = buffer.write().unwrap();
+            while z >= levels.0.len() as i32 {
+                levels.0.push(RwLock::new(ZLevel::new_dense()));
+            }
         }
     }
 

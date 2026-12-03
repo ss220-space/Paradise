@@ -246,6 +246,42 @@ impl ByondValueExt for ByondValue {
     }
 }
 
+/// Turns the space chunks of a chunk column that `milla_load_turfs` has written back into one
+/// tile each, so loading a level never holds more than one chunk column of written space.
+fn collapse_loaded_column(z: i32, chunk_y: usize) -> ByondResult<()> {
+    let active = initialized_buffers()?.get_active().read().unwrap();
+    if let Some(Ok(mut level)) = active.0.get(z as usize).map(|level| level.try_write()) {
+        level.collapse_chunk_column(chunk_y);
+    }
+    Ok(())
+}
+
+/// The chunk column `milla_load_turfs` is loading. BYOND's block() walks x first, so once the
+/// loader leaves a chunk column, its chunks are written and the space ones can go back to one
+/// tile.
+#[derive(Default)]
+pub(crate) struct LoadColumns(Option<(i32, usize)>);
+
+impl LoadColumns {
+    /// The loader reached the turf at BYOND's (1-based) `y` and `z`. Returns the level and chunk
+    /// column it left, if it left one.
+    pub(crate) fn enter(&mut self, y: i16, z: i16) -> Option<(i32, usize)> {
+        let here = (
+            z as i32 - 1,
+            (y as usize).saturating_sub(1) / COPY_CHUNK_SIZE,
+        );
+        if self.0 == Some(here) {
+            return None;
+        }
+        self.0.replace(here)
+    }
+
+    /// The level and chunk column the loader ended in.
+    pub(crate) fn finish(self) -> Option<(i32, usize)> {
+        self.0
+    }
+}
+
 /// BYOND API for loading a block of turfs into MILLA with their default air.
 #[byond_fn]
 fn milla_load_turfs(
@@ -254,6 +290,7 @@ fn milla_load_turfs(
     high_corner: ByondValue,
 ) -> ByondResult<ByondValue> {
     let property_ref = data_property.get_string()?;
+    let mut columns = LoadColumns::default();
     for turf in block(
         low_corner
             .xyz()
@@ -272,6 +309,9 @@ fn milla_load_turfs(
                 "bad coordinates",
             )))?
             .into();
+        if let Some((z, chunk_y)) = columns.enter(y, z) {
+            collapse_loaded_column(z, chunk_y)?;
+        }
         let property: ByondValue = turf.read_var_unsafe(&property_ref)?;
         let data = property.read_list()?;
 
@@ -356,6 +396,9 @@ fn milla_load_turfs(
                 conversion::byond_to_option_f32(&data[33])?,
             )?;
         }
+    }
+    if let Some((z, chunk_y)) = columns.finish() {
+        collapse_loaded_column(z, chunk_y)?;
     }
     Ok(ByondValue::NULL)
 }

@@ -161,8 +161,20 @@ pub(crate) fn flow(
             Ok(FlowStats::default())
         }
         AirModel::Flux => {
-            let stats =
-                SCRATCH.with(|scratch| flow_flux(prev, next, settings, &mut scratch.borrow_mut()));
+            // Once per level: a dense level's loops index its array directly.
+            let stats = SCRATCH.with(|scratch| {
+                let s = &mut scratch.borrow_mut();
+                if prev.is_dense() && next.is_dense() {
+                    flow_flux(
+                        &prev.dense().unwrap(),
+                        &mut next.dense_mut().unwrap(),
+                        settings,
+                        s,
+                    )
+                } else {
+                    flow_flux(prev, next, settings, s)
+                }
+            });
             if stats.fell_back {
                 FLUX_FALLBACKS.fetch_add(1, Relaxed);
                 simulate::update_wind(prev, next);
@@ -373,9 +385,9 @@ fn held_temperature(tile: &Tile, moles: f32) -> Option<f32> {
     })
 }
 
-fn flow_flux(
-    prev: &ZLevel,
-    next: &mut ZLevel,
+fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
+    prev: &P,
+    next: &mut N,
     settings: &AirSettings,
     s: &mut Scratch,
 ) -> FlowStats {
@@ -386,45 +398,27 @@ fn flow_flux(
     // 1. What each tile is, its walls, its moles and the temperature it is held at. A tile without
     // gas is held at the mole-weighted temperature of the level's gas (the gas that flows in is
     // most likely at about that), which on a level at one temperature is exactly that one.
-    let (mut weighted, mut gas_moles) = (0.0f64, 0.0f64);
-    let (mut coldest, mut hottest) = (f32::INFINITY, f32::NEG_INFINITY);
-    for i in 0..TILES {
-        let tile = prev.get_tile(i);
-        let wall = next.get_tile(i).wall;
-        s.walls[i] = wall[AXIS_X] as u8 | (wall[AXIS_Y] as u8) << 1;
-        s.flags[i] = 0;
-        let (kind, moles) = match tile.mode {
-            AtmosMode::Space => (SPACE, 0.0),
-            AtmosMode::ExposedTo { .. } => (EXPOSED, tile.gases.moles()),
-            _ => (CELL, tile.gases.moles()),
-        };
-        let temperature = if kind == SPACE {
-            None
-        } else {
-            held_temperature(tile, moles)
-        };
-        if moles.is_finite()
-            && moles >= 0.0
-            && tile.thermal_energy.is_finite()
-            && temperature.is_none_or(|t| t.is_finite())
-        {
-            s.kind[i] = kind;
-            s.n_old[i] = moles;
-            // 0 marks a tile without gas until the level's temperature is known.
-            s.temperature[i] = temperature.unwrap_or(0.0) as f64;
-            if let Some(t) = temperature {
-                weighted += moles as f64 * t as f64;
-                gas_moles += moles as f64;
-                coldest = coldest.min(t);
-                hottest = hottest.max(t);
+    // The level's sums: gas moles times temperature, gas moles, the coldest and hottest gas.
+    let mut sums = (0.0f64, 0.0f64, f32::INFINITY, f32::NEG_INFINITY);
+    if N::DENSE {
+        for i in 0..TILES {
+            scan_tile(s, i, prev.get_tile(i), next.get_tile(i).wall, &mut sums);
+        }
+    } else {
+        // In index order (the level's sums depend on it), one chunk's run of each row at a time,
+        // so a uniform chunk's tile is not looked up per tile.
+        for x in 0..MAP_SIZE {
+            for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+                let (prev_run, next_run) = (prev.row_run(x, chunk_y), next.row_run(x, chunk_y));
+                let y0 = chunk_y * COPY_CHUNK_SIZE;
+                for dy in 0..COPY_CHUNK_SIZE.min(MAP_SIZE - y0) {
+                    let i = x * MAP_SIZE + y0 + dy;
+                    scan_tile(s, i, prev_run.get(dy), next_run.get(dy).wall, &mut sums);
+                }
             }
-        } else {
-            // Left alone this tick; sanitize() repairs it after.
-            s.kind[i] = BLOCKED;
-            s.n_old[i] = 0.0;
-            s.temperature[i] = 0.0;
         }
     }
+    let (weighted, gas_moles, coldest, hottest) = sums;
     let level_temperature = if coldest == hottest {
         coldest as f64
     } else if gas_moles > 0.0 && (weighted / gas_moles).is_finite() {
@@ -745,47 +739,26 @@ fn flow_flux(
                 s.pressure[1][y] = wind_pressure(next, &s.kind, (x + 1) * MAP_SIZE + y);
             }
         }
-        for y in 0..MAP_SIZE {
-            let i = x * MAP_SIZE + y;
-            let last = prev.get_tile(i).wind;
-            let mut wind = [0.0f32; 2];
-            for (axis, dir) in [(AXIS_X, 0usize), (AXIS_Y, 3usize)] {
-                let Some(j) = neighbour(i, dir) else {
-                    continue;
-                };
-                if s.walls[i] & (1 << axis) != 0 {
-                    continue;
-                }
-                let (space_i, space_j) = (s.kind[i] == SPACE, s.kind[j] == SPACE);
-                if space_i || space_j {
-                    wind[axis] = match (space_i, space_j) {
-                        (true, false) => -WIND_STRENGTH,
-                        (false, true) => WIND_STRENGTH,
-                        _ => 0.0,
-                    };
-                    continue;
-                }
-                if s.kind[i] == BLOCKED || s.kind[j] == BLOCKED {
-                    continue;
-                }
-                let my_pressure = s.pressure[0][y];
-                let their_pressure = if axis == AXIS_X {
-                    s.pressure[1][y]
-                } else {
-                    s.pressure[0][y + 1]
-                };
-                let combined = my_pressure + their_pressure;
-                if !(combined > 0.0) {
-                    continue;
-                }
-                let bias = 2.0 * (my_pressure / combined) - 1.0;
-                let eased = last[axis] + WIND_ACCELERATION * (bias * WIND_STRENGTH - last[axis]);
-                if eased.is_finite() {
-                    wind[axis] = eased.clamp(-MAX_WIND, MAX_WIND);
+        if N::DENSE {
+            for y in 0..MAP_SIZE {
+                let i = x * MAP_SIZE + y;
+                let wind = tile_wind(s, i, y, prev.get_tile(i).wind);
+                if next.get_tile(i).wind != wind {
+                    next.get_tile_mut(i).wind = wind;
                 }
             }
-            if next.get_tile(i).wind != wind {
-                next.get_tile_mut(i).wind = wind;
+        } else {
+            for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+                let prev_run = prev.row_run(x, chunk_y);
+                let y0 = chunk_y * COPY_CHUNK_SIZE;
+                for dy in 0..COPY_CHUNK_SIZE.min(MAP_SIZE - y0) {
+                    let y = y0 + dy;
+                    let i = x * MAP_SIZE + y;
+                    let wind = tile_wind(s, i, y, prev_run.get(dy).wind);
+                    if next.get_tile(i).wind != wind {
+                        next.get_tile_mut(i).wind = wind;
+                    }
+                }
             }
         }
     }
@@ -793,10 +766,99 @@ fn flow_flux(
     stats
 }
 
+/// Step 1 of `flow_flux` for tile `i`: its kind, walls, moles and held temperature into the
+/// scratch, and its gas into the level's `sums` (moles times temperature, moles, coldest,
+/// hottest).
+#[inline(always)]
+fn scan_tile(
+    s: &mut Scratch,
+    i: usize,
+    tile: &Tile,
+    wall: [bool; AXES.len()],
+    sums: &mut (f64, f64, f32, f32),
+) {
+    s.walls[i] = wall[AXIS_X] as u8 | (wall[AXIS_Y] as u8) << 1;
+    s.flags[i] = 0;
+    let (kind, moles) = match tile.mode {
+        AtmosMode::Space => (SPACE, 0.0),
+        AtmosMode::ExposedTo { .. } => (EXPOSED, tile.gases.moles()),
+        _ => (CELL, tile.gases.moles()),
+    };
+    let temperature = if kind == SPACE {
+        None
+    } else {
+        held_temperature(tile, moles)
+    };
+    if moles.is_finite()
+        && moles >= 0.0
+        && tile.thermal_energy.is_finite()
+        && temperature.is_none_or(|t| t.is_finite())
+    {
+        s.kind[i] = kind;
+        s.n_old[i] = moles;
+        // 0 marks a tile without gas until the level's temperature is known.
+        s.temperature[i] = temperature.unwrap_or(0.0) as f64;
+        if let Some(t) = temperature {
+            sums.0 += moles as f64 * t as f64;
+            sums.1 += moles as f64;
+            sums.2 = sums.2.min(t);
+            sums.3 = sums.3.max(t);
+        }
+    } else {
+        // Left alone this tick; sanitize() repairs it after.
+        s.kind[i] = BLOCKED;
+        s.n_old[i] = 0.0;
+        s.temperature[i] = 0.0;
+    }
+}
+
+/// Step 6 of `flow_flux` for tile `i` in map row y: its new wind, from the pressures in `s` and
+/// `last`, its wind at the start of the tick.
+#[inline(always)]
+fn tile_wind(s: &Scratch, i: usize, y: usize, last: [f32; 2]) -> [f32; 2] {
+    let mut wind = [0.0f32; 2];
+    for (axis, dir) in [(AXIS_X, 0usize), (AXIS_Y, 3usize)] {
+        let Some(j) = neighbour(i, dir) else {
+            continue;
+        };
+        if s.walls[i] & (1 << axis) != 0 {
+            continue;
+        }
+        let (space_i, space_j) = (s.kind[i] == SPACE, s.kind[j] == SPACE);
+        if space_i || space_j {
+            wind[axis] = match (space_i, space_j) {
+                (true, false) => -WIND_STRENGTH,
+                (false, true) => WIND_STRENGTH,
+                _ => 0.0,
+            };
+            continue;
+        }
+        if s.kind[i] == BLOCKED || s.kind[j] == BLOCKED {
+            continue;
+        }
+        let my_pressure = s.pressure[0][y];
+        let their_pressure = if axis == AXIS_X {
+            s.pressure[1][y]
+        } else {
+            s.pressure[0][y + 1]
+        };
+        let combined = my_pressure + their_pressure;
+        if !(combined > 0.0) {
+            continue;
+        }
+        let bias = 2.0 * (my_pressure / combined) - 1.0;
+        let eased = last[axis] + WIND_ACCELERATION * (bias * WIND_STRENGTH - last[axis]);
+        if eased.is_finite() {
+            wind[axis] = eased.clamp(-MAX_WIND, MAX_WIND);
+        }
+    }
+    wind
+}
+
 /// A tile's pressure for the wind, read from `next` after the move; 0 where the wind does not
 /// read it (space, blocked).
 #[inline]
-fn wind_pressure(next: &ZLevel, kind: &[u8], i: usize) -> f32 {
+fn wind_pressure<N: LevelTiles>(next: &N, kind: &[u8], i: usize) -> f32 {
     match kind[i] {
         CELL | EXPOSED => next.get_tile(i).pressure(),
         _ => 0.0,
@@ -805,9 +867,9 @@ fn wind_pressure(next: &ZLevel, kind: &[u8], i: usize) -> f32 {
 
 /// Swaps an equal number of moles between tiles `i` and `j`, from their start-of-tick contents in
 /// `prev`; only the sides that are cells take the change.
-fn mix(
-    prev: &ZLevel,
-    next: &mut ZLevel,
+fn mix<P: LevelTiles, N: LevelTilesMut>(
+    prev: &P,
+    next: &mut N,
     i: usize,
     j: usize,
     write_i: bool,
@@ -867,8 +929,8 @@ fn mix_delta(a: &Tile, b: &Tile, share: f32) -> Option<([f32; GAS_COUNT], f32)> 
 
 /// Cell `i` keeps `1 - phi` of what it holds (its own air plus what flowed in) and passes the rest
 /// on along its outflows, with the gas's share of the heat. Air into space or an environment is gone.
-fn pass_on(
-    next: &mut ZLevel,
+fn pass_on<N: LevelTilesMut>(
+    next: &mut N,
     i: usize,
     flux: &[f64; 4],
     out: f64,
@@ -919,7 +981,13 @@ fn pass_on(
 
 /// Exposed tile `i` is a fixed environment: it sends its own air, at its own temperature, along its
 /// outflows and is never depleted.
-fn emit_environment(prev: &ZLevel, next: &mut ZLevel, i: usize, flux: &[f64; 4], kind: &[u8]) {
+fn emit_environment<P: LevelTiles, N: LevelTilesMut>(
+    prev: &P,
+    next: &mut N,
+    i: usize,
+    flux: &[f64; 4],
+    kind: &[u8],
+) {
     let environment = prev.get_tile(i);
     let moles = environment.gases.moles() as f64;
     if moles <= 0.0 {

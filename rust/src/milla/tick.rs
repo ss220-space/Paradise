@@ -86,6 +86,8 @@ pub(crate) fn tick_z_level(
     // is, so `prev` came out the same, and this tick would copy it back unchanged.
     if prev.is_settled() && next.is_settled() {
         next.mark_computed_from(&prev);
+        // A level that became all space and settled while dense still turns sparse.
+        next.choose_store();
         return Ok(());
     }
 
@@ -118,6 +120,10 @@ pub(crate) fn tick_z_level(
         next.active_pressure_chunks.clear();
         next.mark_ticked(all_space);
     }
+    // Space chunks the tick left uniform go back to one tile each; then the level takes the store
+    // its chunks call for (D-032). The copy at the other buffer's next tick makes it follow.
+    next.collapse_touched();
+    next.choose_store();
     next.finish_change_record(&prev);
 
     Ok(())

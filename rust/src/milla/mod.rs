@@ -7,6 +7,8 @@
 //! It stores its own model of the air distribution, and BYOND will call in to view and make
 //! adjustments, as well as to trigger atmos ticks.
 mod api;
+#[cfg(test)]
+mod chunk_tests;
 mod constants;
 mod conversion;
 mod flux;

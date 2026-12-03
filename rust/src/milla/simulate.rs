@@ -9,65 +9,67 @@ use std::error::Error;
 use std::f32::consts::E;
 
 pub(crate) fn find_walls(next: &mut ZLevel) {
+    if next.is_dense() {
+        find_walls_in(&mut next.dense_mut().unwrap());
+    } else {
+        next.mark_tiles_changing();
+        find_walls_in(next);
+    }
+}
+
+fn find_walls_in<N: LevelTilesMut>(next: &mut N) {
     for my_index in 0..MAP_SIZE * MAP_SIZE {
         let x = (my_index / MAP_SIZE) as i32;
         let y = (my_index % MAP_SIZE) as i32;
 
         for (axis, (dx, dy)) in AXES.iter().enumerate() {
-            let their_index = match ZLevel::maybe_get_index(x + dx, y + dy) {
-                Some(index) => index,
-                None => {
-                    // Edge of the map, acts like a wall.
-                    let my_tile = next.get_tile_mut(my_index);
-                    my_tile.wall[axis] = true;
-                    continue;
+            let wall = match ZLevel::maybe_get_index(x + dx, y + dy) {
+                // Edge of the map, acts like a wall.
+                None => true,
+                Some(their_index) => {
+                    let my_tile = next.get_tile(my_index);
+                    let their_tile = next.get_tile(their_index);
+                    // Something's blocking airflow.
+                    (*dx > 0
+                        && (my_tile
+                            .airtight_directions
+                            .contains(AirtightDirections::EAST)
+                            || their_tile
+                                .airtight_directions
+                                .contains(AirtightDirections::WEST)))
+                        || (*dy > 0
+                            && (my_tile
+                                .airtight_directions
+                                .contains(AirtightDirections::NORTH)
+                                || their_tile
+                                    .airtight_directions
+                                    .contains(AirtightDirections::SOUTH)))
                 }
             };
-
-            let (my_tile, their_tile) = next.get_pair_mut(my_index, their_index);
-            if *dx > 0
-                && (my_tile
-                    .airtight_directions
-                    .contains(AirtightDirections::EAST)
-                    || their_tile
-                        .airtight_directions
-                        .contains(AirtightDirections::WEST))
-            {
-                // Something's blocking airflow.
-                my_tile.wall[axis] = true;
-                continue;
-            } else if *dy > 0
-                && (my_tile
-                    .airtight_directions
-                    .contains(AirtightDirections::NORTH)
-                    || their_tile
-                        .airtight_directions
-                        .contains(AirtightDirections::SOUTH))
-            {
-                // Something's blocking airflow.
-                my_tile.wall[axis] = true;
-                continue;
+            // Written only when it changes, so a uniform chunk keeps its one tile.
+            if next.get_tile(my_index).wall[axis] != wall {
+                next.get_tile_mut(my_index).wall[axis] = wall;
             }
-            my_tile.wall[axis] = false;
         }
     }
 }
 
 /// Calculate the new wind at each boundary.
 pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
+    next.mark_tiles_changing();
     for my_index in 0..MAP_SIZE * MAP_SIZE {
         let x = (my_index / MAP_SIZE) as i32;
         let y = (my_index % MAP_SIZE) as i32;
         let my_tile = prev.get_tile(my_index);
         let i_am_space = my_tile.mode == AtmosMode::Space;
+        let my_new_tile = next.get_tile(my_index);
+        let mut wind = my_new_tile.wind;
 
         for (axis, (dx, dy)) in AXES.iter().enumerate() {
-            let my_new_tile = next.get_tile_mut(my_index);
-
             let neighbor_index = match ZLevel::maybe_get_index(x + dx, y + dy) {
                 Some(index) => index,
                 None => {
-                    my_new_tile.wind[axis] = 0.0;
+                    wind[axis] = 0.0;
                     continue;
                 }
             };
@@ -76,7 +78,7 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
 
             // No wind across walls.
             if my_new_tile.wall[axis] {
-                my_new_tile.wind[axis] = 0.0;
+                wind[axis] = 0.0;
                 continue;
             }
 
@@ -85,7 +87,7 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
             // +X/+Y neighbour and must point it back at itself.
             let neighbor_is_space = neighbor.mode == AtmosMode::Space;
             if i_am_space || neighbor_is_space {
-                my_new_tile.wind[axis] = match (i_am_space, neighbor_is_space) {
+                wind[axis] = match (i_am_space, neighbor_is_space) {
                     (true, false) => -WIND_STRENGTH,
                     (false, true) => WIND_STRENGTH,
                     _ => 0.0,
@@ -99,7 +101,7 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
 
             // If there's no air, there's no wind.
             if combined_pressure <= 0.0 {
-                my_new_tile.wind[axis] = 0.0;
+                wind[axis] = 0.0;
                 continue;
             }
 
@@ -107,9 +109,13 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
             let pressure_bias = 2.0 * (my_pressure / combined_pressure) - 1.0;
 
             // New wind mixes the pressure bias with the old wind
-            my_new_tile.wind[axis] = (my_tile.wind[axis]
+            wind[axis] = (my_tile.wind[axis]
                 + WIND_ACCELERATION * (pressure_bias * WIND_STRENGTH - my_tile.wind[axis]))
                 .clamp(-MAX_WIND, MAX_WIND);
+        }
+        // Written only when it changes, so a uniform chunk keeps its one tile.
+        if wind.map(f32::to_bits) != my_new_tile.wind.map(f32::to_bits) {
+            next.get_tile_mut(my_index).wind = wind;
         }
     }
 }
@@ -392,6 +398,74 @@ pub(crate) fn post_process(
     z: i32,
     reaction_scale: f32,
 ) -> ByondResult<bool> {
+    if prev.is_dense() && next.is_dense() {
+        return post_process_dense(
+            &prev.dense().unwrap(),
+            &mut next.dense_mut().unwrap(),
+            environments,
+            new_interesting_tiles,
+            z,
+            reaction_scale,
+        );
+    }
+    let mut all_space = true;
+    next.mark_tiles_changing();
+    let space_chunks = post_process_space_chunks(prev, next, environments, reaction_scale)?;
+    // In index order, which superconduction depends on, one chunk's run of each row at a time.
+    for row in 0..MAP_SIZE {
+        for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+            if space_chunks.contains((row / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + chunk_y) {
+                continue;
+            }
+            let prev_run = prev.row_run(row, chunk_y);
+            let y0 = chunk_y * COPY_CHUNK_SIZE;
+            for dy in 0..COPY_CHUNK_SIZE.min(MAP_SIZE - y0) {
+                let my_index = row * MAP_SIZE + y0 + dy;
+                let x = row as i32;
+                let y = (y0 + dy) as i32;
+                let my_tile = prev_run.get(dy);
+
+                // Space that is already empty stays as it is: no write, so a uniform chunk keeps
+                // its one tile.
+                if my_tile.mode != AtmosMode::Space || !space_is_empty(next.get_tile(my_index)) {
+                    let my_next_tile = next.get_tile_mut(my_index);
+                    apply_tile_mode(my_next_tile, environments, reaction_scale)?;
+                }
+
+                if let AtmosMode::Space = my_tile.mode {
+                    // Space doesn't superconduct, has no reactions, doesn't need to be sanitized, and is never interesting. (Take that, astrophysicists and astronomers!)
+                    // This was the tile's last write this tick: superconduction from earlier tiles
+                    // skips space, and later tiles only write their east and north neighbours.
+                    next.record_change(my_index, my_tile);
+                    continue;
+                }
+                all_space = false;
+                post_process_cell(
+                    x,
+                    y,
+                    z,
+                    my_index,
+                    my_tile,
+                    next,
+                    new_interesting_tiles,
+                    reaction_scale,
+                )?;
+            }
+        }
+    }
+    Ok(all_space)
+}
+
+/// `post_process` for a dense level: every tile in index order, as the store before chunks ran
+/// it.
+fn post_process_dense(
+    prev: &DenseRef,
+    next: &mut DenseMut,
+    environments: &Box<[Tile]>,
+    new_interesting_tiles: &Bag<InterestingTile>,
+    z: i32,
+    reaction_scale: f32,
+) -> ByondResult<bool> {
     let mut all_space = true;
     for my_index in 0..MAP_SIZE * MAP_SIZE {
         let x = (my_index / MAP_SIZE) as i32;
@@ -411,50 +485,126 @@ pub(crate) fn post_process(
             continue;
         }
         all_space = false;
+        post_process_cell(
+            x,
+            y,
+            z,
+            my_index,
+            my_tile,
+            next,
+            new_interesting_tiles,
+            reaction_scale,
+        )?;
+    }
+    Ok(all_space)
+}
 
-        for (dx, dy) in AXES {
-            let their_index = match ZLevel::maybe_get_index(x + dx, y + dy) {
-                Some(index) => index,
-                None => continue,
-            };
+/// `post_process` for one tile that is not space, after its mode is applied: superconduction
+/// with its east and north neighbours, the tick's resets, reactions, sanitizing, the
+/// interesting-tile check and the change record.
+#[allow(clippy::too_many_arguments)]
+#[inline(always)]
+fn post_process_cell<N: LevelTilesMut>(
+    x: i32,
+    y: i32,
+    z: i32,
+    my_index: usize,
+    my_tile: &Tile,
+    next: &mut N,
+    new_interesting_tiles: &Bag<InterestingTile>,
+    reaction_scale: f32,
+) -> ByondResult<()> {
+    for (dx, dy) in AXES {
+        let their_index = match ZLevel::maybe_get_index(x + dx, y + dy) {
+            Some(index) => index,
+            None => continue,
+        };
 
+        if N::DENSE {
             let (my_next_tile, their_next_tile) = next.get_pair_mut(my_index, their_index);
-
             if their_next_tile.mode != AtmosMode::Space {
                 superconduct(my_next_tile, their_next_tile, dx > 0, false, reaction_scale);
             }
+        } else if next.get_tile(their_index).mode != AtmosMode::Space {
+            // Read first: a pair access would give a uniform space chunk its own tiles.
+            let (my_next_tile, their_next_tile) = next.get_pair_mut(my_index, their_index);
+            superconduct(my_next_tile, their_next_tile, dx > 0, false, reaction_scale);
         }
-
-        {
-            let my_next_tile = next.get_tile_mut(my_index);
-            // New tick, reset the fuel tracker.
-            my_next_tile.fuel_burnt = 0.0;
-
-            my_next_tile.radiation_energy = 0.0;
-            my_next_tile.hallucination_strength = 0.0;
-            my_next_tile.updates = ReasonFlags::NONE;
-            my_next_tile.nuclear_particles = 0.0;
-
-            if my_next_tile.gases.hypernoblium() < REACTION_OPPRESSION_THRESHOLD
-                || my_next_tile.temperature() <= REACTION_OPPRESSION_MIN_TEMP
-            {
-                react(my_next_tile, false, reaction_scale);
-                if my_next_tile.hotspot_volume > 0.0 {
-                    react(my_next_tile, true, reaction_scale);
-                }
-                do_turf_effects(my_next_tile);
-            }
-
-            // Sanitize the tile, to avoid negative/NaN/infinity spread.
-            sanitize(my_next_tile, my_tile);
-        }
-
-        check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)?;
-        // Superconduction only writes the east and north neighbours, which come later in this
-        // loop, so nothing writes this tile again this tick.
-        next.record_change(my_index, my_tile);
     }
-    Ok(all_space)
+
+    {
+        let my_next_tile = next.get_tile_mut(my_index);
+        // New tick, reset the fuel tracker.
+        my_next_tile.fuel_burnt = 0.0;
+
+        my_next_tile.radiation_energy = 0.0;
+        my_next_tile.hallucination_strength = 0.0;
+        my_next_tile.updates = ReasonFlags::NONE;
+        my_next_tile.nuclear_particles = 0.0;
+
+        if my_next_tile.gases.hypernoblium() < REACTION_OPPRESSION_THRESHOLD
+            || my_next_tile.temperature() <= REACTION_OPPRESSION_MIN_TEMP
+        {
+            react(my_next_tile, false, reaction_scale);
+            if my_next_tile.hotspot_volume > 0.0 {
+                react(my_next_tile, true, reaction_scale);
+            }
+            do_turf_effects(my_next_tile);
+        }
+
+        // Sanitize the tile, to avoid negative/NaN/infinity spread.
+        sanitize(my_next_tile, my_tile);
+    }
+
+    check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)?;
+    // Superconduction only writes the east and north neighbours, which come later in this
+    // loop, so nothing writes this tile again this tick.
+    next.record_change(my_index, my_tile);
+    Ok(())
+}
+
+/// Whether `apply_tile_mode` would leave this tile as it is: space with no gas and no thermal
+/// energy, its gases reporting zero moles and heat capacity, all bit for bit.
+#[inline]
+fn space_is_empty(tile: &Tile) -> bool {
+    tile.mode == AtmosMode::Space
+        && tile.gases.values.iter().all(|value| value.to_bits() == 0)
+        && tile.thermal_energy.to_bits() == 0
+        && tile.gases.moles().to_bits() == 0
+        && tile.gases.heat_capacity().to_bits() == 0
+}
+
+/// Runs `post_process` for the uniform chunks of `next` whose tiles are space in both levels: one
+/// `apply_tile_mode` per edge class instead of one per tile. Space takes no superconduction, no
+/// reactions and is never interesting, and nothing else writes it. Returns those chunks, for
+/// `post_process` to skip.
+fn post_process_space_chunks(
+    prev: &ZLevel,
+    next: &mut ZLevel,
+    environments: &Box<[Tile]>,
+    reaction_scale: f32,
+) -> ByondResult<ChunkSet> {
+    let mut done = ChunkSet::default();
+    for chunk in 0..COPY_CHUNKS_PER_SIDE * COPY_CHUNKS_PER_SIDE {
+        let Some(tiles) = next.uniform_tiles(chunk) else {
+            continue;
+        };
+        if tiles.iter().any(|tile| tile.mode != AtmosMode::Space) || !prev.chunk_is_space(chunk) {
+            continue;
+        }
+        if tiles.iter().any(|tile| !space_is_empty(tile)) {
+            let mut tiles = tiles.map(|tile| tile.clone());
+            for tile in tiles.iter_mut() {
+                if !space_is_empty(tile) {
+                    apply_tile_mode(tile, environments, reaction_scale)?;
+                }
+            }
+            next.set_uniform_tiles(chunk, tiles);
+        }
+        next.record_chunk_change(chunk, prev);
+        done.insert(chunk);
+    }
+    Ok(done)
 }
 
 pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {
@@ -504,11 +654,11 @@ pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {
 
 #[allow(clippy::if_same_then_else)]
 /// Checks a tile to see if it's "interesting" and should be sent to BYOND.
-pub(crate) fn check_interesting(
+pub(crate) fn check_interesting<N: LevelTilesMut>(
     x: i32,
     y: i32,
     z: i32,
-    next: &mut ZLevel,
+    next: &mut N,
     my_tile: &Tile,
     my_index: usize,
     new_interesting_tiles: &Bag<InterestingTile>,
