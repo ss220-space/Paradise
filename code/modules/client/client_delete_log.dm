@@ -8,7 +8,15 @@
 /// Called at the end of `/client/Del`, after `Destroy`, right before the engine's reference search.
 /client/proc/log_delete(server_deleted)
 	var/session = connection_realtime ? round((world.realtime - connection_realtime) / 10) : -1
-	log_game("CLIENT DEL: [ckey] path=[server_deleted ? "qdel" : "disconnect"] session=[session]s refs=[refcount(src)] tick_usage=[round(TICK_USAGE)] holders=[delete_holders_text()]")
+	var/refs = refcount(src)
+	log_game("CLIENT DEL: [ckey] path=[server_deleted ? "qdel" : "disconnect"] session=[session]s refs=[refs] tick_usage=[round(TICK_USAGE)] holders=[delete_holders_text()]")
+	#ifdef LIVE_REFERENCE_HUNT
+	// A runtime in the scan must not cost the stall line below.
+	try
+		try_holder_scan(refs)
+	catch(var/exception/error)
+		log_game("CLIENT DEL SCAN: [ckey] runtime=[error] at [error.file]:[error.line]")
+	#endif
 	rustg_time_reset("client_delete_[ckey]")
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_client_delete_stall), ckey)
 
