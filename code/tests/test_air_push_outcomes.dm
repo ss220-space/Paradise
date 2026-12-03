@@ -293,6 +293,5 @@
 		if(SSair.air_push_throws_this_cycle != SSair.air_push_throw_cap)
 			reset_mid_cycle++
 	var/end = TICK_USAGE + 5
-	var/spins = 0
 	while(TICK_USAGE < end)
-		spins++
+		continue
