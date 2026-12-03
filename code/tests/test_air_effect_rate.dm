@@ -111,6 +111,47 @@
 	TEST_ASSERT_EQUAL(timer_offset, 4, "a burning hotspot's death timer is not 4 machinery windows ahead")
 	TEST_ASSERT_EQUAL(lingering_updates, 5, "a hotspot without fuel lingered another number of machinery windows")
 
+/// Halon resin reported on a cycle without machinery still spawns: MILLA keeps the flag for one tick only.
+/datum/unit_test/room_test/air_resin_on_skipped_cycle
+
+/datum/unit_test/room_test/air_resin_on_skipped_cycle/Run()
+	var/turf/simulated/tile = run_loc_floor_bottom_left
+	TEST_ASSERT(istype(tile), "the test tile is not simulated")
+	var/list/entry = new /list(MILLA_INTERESTING_TILE_SIZE)
+	entry[MILLA_INDEX_TURF] = tile
+	entry[MILLA_INDEX_INTERESTING_REASONS] = MILLA_INTERESTING_REASON_CREATE_RESIN
+	entry[MILLA_INDEX_TEMPERATURE] = T20C
+	entry[MILLA_INDEX_AIRFLOW_X] = 0
+	entry[MILLA_INDEX_AIRFLOW_Y] = 0
+
+	// Every cycle from now on skips machinery.
+	var/saved_next_run = SSair.next_machinery_run
+	SSair.next_machinery_run = world.time + 10 MINUTES
+	// A machinery cycle already under way would apply every reason; wait it out.
+	var/deadline = world.time + 10 SECONDS
+	UNTIL(!SSair.machinery_this_cycle || world.time > deadline)
+	var/start_machinery = SSair.machinery_tick
+	var/start_milla = SSair.milla_tick
+	SSair.test_interesting_tiles += entry
+	deadline = world.time + 10 SECONDS
+	UNTIL(has_resin(tile) || (SSair.milla_tick - start_milla >= 10) || world.time > deadline)
+	SSair.test_interesting_tiles.Cut()
+	var/found = has_resin(tile)
+	var/cycles = SSair.milla_tick - start_milla
+	var/machinery_runs = SSair.machinery_tick - start_machinery
+	SSair.next_machinery_run = saved_next_run
+	for(var/turf/nearby in range(3, tile))
+		for(var/obj/effect/particle_effect/fluid/foam/foam in nearby)
+			qdel(foam)
+		for(var/obj/structure/foamedmetal/resin in nearby)
+			qdel(resin)
+
+	TEST_ASSERT_EQUAL(machinery_runs, 0, "a machinery pass ran while the test held them off")
+	TEST_ASSERT(found, "no halon resin after [cycles] air cycles without machinery")
+
+/datum/unit_test/room_test/air_resin_on_skipped_cycle/proc/has_resin(turf/tile)
+	return (locate(/obj/effect/particle_effect/fluid/foam) in tile) || (locate(/obj/structure/foamedmetal/resin) in tile)
+
 /// The SSair cost metric is the cost summed over a window of at least one game second, divided by the game time the window spanned.
 /datum/unit_test/air_cost_per_second
 

@@ -518,7 +518,8 @@ SUBSYSTEM_DEF(air)
 #endif
 		interesting_tile_count = length(src.currentrun) / MILLA_INTERESTING_TILE_SIZE
 	// Air spread, wind and display updates follow the cycle; the other per-tile effects keep the machinery timer's rate per game second.
-	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND)
+	// Halon resin is the exception: MILLA keeps its flag for one tick only, and resin spawns only where no foam is yet.
+	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND | MILLA_INTERESTING_REASON_CREATE_RESIN)
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
