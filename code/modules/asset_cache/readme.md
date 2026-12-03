@@ -8,7 +8,7 @@ There are two frameworks for using this system:
 
 ### Asset datum:
 
-Make a datum in asset_list_items.dm with your browser assets for your thing.
+Make a datum in a file under `assets/` (for example `assets/asset_tgui.dm`) with your browser assets for your thing.
 
 Checkout asset_list.dm for the helper subclasses
 
