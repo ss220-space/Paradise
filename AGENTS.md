@@ -16,6 +16,19 @@ Guide for AI agents and AI reviewers (Qodo, Greptile) working in this repository
 - Unit tests: see [`code/tests/AGENTS.md`](code/tests/AGENTS.md).
 - Compile flags (`CIBUILDING`, `UNIT_TESTS`, `MAP_TESTS`, `LOCAL_UNIT_TESTS`, `TESTING`, `REFERENCE_TRACKING`) are described in [`code/_compile_options.dm`](code/_compile_options.dm).
 
+## Documentation lookup
+
+- BYOND built-in procs, vars and syntax: query Context7 `/websites/byond_ref` before relying on memory. `/websites/byond_guide` explains concepts, but its examples use the old relative-path style that CI rejects. The BYOND version is in `_build_dependencies.sh`; the reference has no per-version index, so check version-specific behaviour and fixes in the [516 release notes](https://www.byond.com/docs/notes/516.html).
+- Other libraries (tgui-core, Biome, Bun, Rspack, Rust crates): Context7, for the version in `package.json`, `bun.lock` or `rust/Cargo.lock`.
+- Code in this repo: read the code.
+
+## Agent setup
+
+- `AGENTS.md` files hold the rules for every agent. Codex reads them directly; each `CLAUDE.md` only imports its `AGENTS.md`, so edit `AGENTS.md`.
+- Context7 MCP is set up for Claude Code in [`.mcp.json`](.mcp.json) and for Codex in [`.codex/config.toml`](.codex/config.toml) (Codex loads it once you trust the project). It works without a key on lower rate limits. A personal key never goes in the repo: in Claude Code add a keyed `context7` server with `claude mcp add --scope local` (a user-scope server of the same name is shadowed by `.mcp.json`); in Codex, in `~/.codex/config.toml`.
+- Shared skills live in `.agents/skills/<name>/SKILL.md`, where Codex reads them; `.claude/skills/<name>` is a symlink to each for Claude Code, so a new skill needs both. On Windows, git checks out symlinks only with `git config core.symlinks true` and Developer Mode on; without them `.claude/skills/<name>` is a text file holding the target path, and Claude Code doesn't see the skill: ask it to read `.agents/skills/<name>/SKILL.md` instead.
+- Skills: `dm-checks` (CI's checks locally), `paradise-pr` (PR title, body and changelog), `dm-unit-test` (write and run a unit test).
+
 ## Pull requests and commits
 
 - PR title and body are in Russian. Fill the sections of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md): «Что этот ПР делает» (include how the change was tested), «Почему это хорошо для игры», «Демонстрация изменений», «Список изменений».
@@ -27,7 +40,7 @@ Guide for AI agents and AI reviewers (Qodo, Greptile) working in this repository
 
 ## DM code
 
-Guides: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) (Russian), [`.github/guides/STYLE.md`](.github/guides/STYLE.md), [`.github/guides/AUTODOC.md`](.github/guides/AUTODOC.md), [`.github/guides/LOCALIZATION.md`](.github/guides/LOCALIZATION.md). Where a guide and a linter disagree, the linter wins.
+Guides: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) (Russian), [`.github/guides/STYLE.md`](.github/guides/STYLE.md), [`.github/guides/AUTODOC.md`](.github/guides/AUTODOC.md), [`.github/guides/LOCALIZATION.md`](.github/guides/LOCALIZATION.md), [`.github/guides/OPTIMIZATION.md`](.github/guides/OPTIMIZATION.md) (Russian). Where a guide and a linter disagree, the linter wins.
 
 Enforced by CI ([`tools/ci/check_grep2.py`](tools/ci/check_grep2.py) and DreamChecker); write them right, and reviewers need not comment on them:
 - Tabs for indentation; no spaces for alignment after tabs.
@@ -42,6 +55,13 @@ Not enforced by CI; reviewers should flag these:
 - `istype(src, /type)` in a proc of that type; operator spacing; snake_case type paths.
 - `///` doc comments on new procs and vars (see AUTODOC). Comments say what the code does, not why a change was made or what it used to do.
 - Per-tick cost: work in `process()`, `Life()` or signal handlers that run often must not allocate lists or strings it can avoid, or scan `world`. `ui_data()` runs on every UI update; heavy, static lists go in `ui_static_data()`.
+- Hot loops (see OPTIMIZATION): `as anything` when the list's contents are known, but not over `view()`, `range()` and similar built-ins; `for(var/key, value in list)` instead of a second `list[key]` lookup; loop-invariant results and globals cached in locals; `list[key]` instead of `key in list` for membership; `values_sum()` and the other `values_*` procs on numeric associative lists.
+
+## Maps and smoothing
+
+- After the maps load, `SSicon_smooth` smooths every turf with `smooth` set and every such atom directly on a turf, precompiled maps included ([`code/controllers/subsystem/icon_smooth.dm`](code/controllers/subsystem/icon_smooth.dm)).
+- To show another state on an atom that smooths by default, set that `icon_state` and turn smoothing off (`smooth = NONE`).
+- Don't add a subtype that one map uses once: varedit it in the map editor and test it there.
 
 ## Hard deletes and leaks
 

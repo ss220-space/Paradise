@@ -67,6 +67,13 @@
 			"scope": [
 				"code/controllers/**"
 			]
+		},
+		{
+			"path": ".github/guides/OPTIMIZATION.md",
+			"description": "DM performance techniques for hot paths: as anything, caching, key-value loops, values_* procs, associative lookups.",
+			"scope": [
+				"**/*.dm"
+			]
 		}
 	]
 }
