@@ -19,4 +19,4 @@ CI applies every migration from the start and then the full schema (`.github/wor
 - Name the columns in every `INSERT`.
 - Check the result with `if(!query.warn_execute())`, and `qdel()` the query when done, on every return path.
 - Queries don't name the database, except through the config values the code already uses.
-- A query in a loop or a per-tick proc blocks the server; batch it or move it off the hot path.
+- `warn_execute()` runs the query async by default: the calling proc sleeps until it finishes, the server doesn't. `async = FALSE` blocks the whole server until the query returns; use it only where the caller must not sleep, with a comment saying why. Many queries in a loop are still slow; batch them.

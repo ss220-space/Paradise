@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for AI agents and AI reviewers (CodeRabbit, Greptile) working in this repository. People are welcome to read it too. The full rules live in the linked guides; this file holds what is easy to miss, plus the rules a reviewer must apply. Folders with their own rules have their own `AGENTS.md`: [`code/tests/`](code/tests/AGENTS.md), [`tgui/`](tgui/AGENTS.md), [`rust/`](rust/AGENTS.md), [`SQL/`](SQL/AGENTS.md).
+Guide for AI agents and AI reviewers (Qodo, Greptile) working in this repository. People are welcome to read it too. The full rules live in the linked guides; this file holds what is easy to miss, plus the rules a reviewer must apply. Folders with their own rules have their own `AGENTS.md`: [`code/tests/`](code/tests/AGENTS.md), [`tgui/`](tgui/AGENTS.md), [`rust/`](rust/AGENTS.md), [`SQL/`](SQL/AGENTS.md).
 
 ## The project
 
@@ -12,7 +12,7 @@ Guide for AI agents and AI reviewers (CodeRabbit, Greptile) working in this repo
 ## Build and checks
 
 - Build with `BUILD.cmd` (Windows) or `tools/build/build.sh` (Linux), or Ctrl+Shift+B in VS Code. Building from the Dream Maker IDE is unsupported (`code/_compile_options.dm` raises `#warn`). The build also builds TGUI.
-- CI runs [`.github/workflows/run_linters.yml`](.github/workflows/run_linters.yml): the `tools/ci/*.py` linters, DreamChecker ([`SpacemanDMM.toml`](SpacemanDMM.toml)), the OpenDream compiler, map, icon, changelog, JSON and TGUI checks. Run the Python linters locally before pushing: `pip install -r tools/requirements.txt`, then each `python tools/ci/<name>.py` line from that workflow, from the repo root. PRs have failed CI because a linter such as `check_istype_macros.py` was never run locally.
+- CI runs [`.github/workflows/run_linters.yml`](.github/workflows/run_linters.yml): the `tools/ci/*.py` linters, DreamChecker ([`SpacemanDMM.toml`](SpacemanDMM.toml)), the OpenDream compiler, map, icon, changelog, JSON and TGUI checks. Run the Python linters locally before pushing: `pip install -r tools/requirements.txt`, then each `python tools/ci/<name>.py` line from that workflow, from the repo root, with `.` in place of `${GITHUB_WORKSPACE}`. PRs have failed CI because a linter such as `check_istype_macros.py` was never run locally.
 - Unit tests: see [`code/tests/AGENTS.md`](code/tests/AGENTS.md).
 - Compile flags (`CIBUILDING`, `UNIT_TESTS`, `MAP_TESTS`, `LOCAL_UNIT_TESTS`, `TESTING`, `REFERENCE_TRACKING`) are described in [`code/_compile_options.dm`](code/_compile_options.dm).
 
@@ -41,7 +41,7 @@ Not enforced by CI; reviewers should flag these:
 - `typecacheof()` (it includes subtypes) for type lookups in hot paths, instead of chains of `istype()`.
 - `istype(src, /type)` in a proc of that type; operator spacing; snake_case type paths.
 - `///` doc comments on new procs and vars (see AUTODOC). Comments say what the code does, not why a change was made or what it used to do.
-- Per-tick cost: work in `process()`, `Life()` or signal handlers that run often must not allocate lists or strings it can avoid, or scan `world`.
+- Per-tick cost: work in `process()`, `Life()` or signal handlers that run often must not allocate lists or strings it can avoid, or scan `world`. `ui_data()` runs on every UI update; heavy, static lists go in `ui_static_data()`.
 
 ## Hard deletes and leaks
 
@@ -58,9 +58,15 @@ Guide: [`.github/guides/HARDDELETES.md`](.github/guides/HARDDELETES.md).
 - Text from players is HTML-encoded when it is read. `tgui_input_text()` encodes by default (`encode = TRUE`), and `encode = FALSE` is for admin-only inputs. BYOND's native `input()` doesn't encode, so pass its result through `sanitize()` or `html_encode()`. Never decode `&#34;` or `&#39;` back to quotes in an input proc: if a display shows them, decode in that display.
 - The tgui chat panel inserts messages as HTML, so unencoded text in `to_chat()` runs as markup in every viewer's client, admins included. A `browse()` window behaves the same way.
 - No value that a player or an admin can influence reaches `shell()` or `world.shelleo()`. URLs go through `shell_url_scrub()`; other arguments must be fixed strings or config values.
+- The UI is not a security boundary. Every `ui_act()` calls `..()` first and stops if it returns `TRUE`, then checks the user's access and validates each `params` value (type, range, that a referenced object exists and is in reach): any client script can send any action.
 - Destructive admin actions (deletes, bans, permission changes, proc calls, SDQL) confirm with BYOND's native `alert()` before acting, not `tgui_alert()`: a script in the client can answer a tgui dialog.
 - SQL values go only as `:name` arguments to `SSdbcore.NewQuery(sql, list(...))`; table names come from `format_table_name()`. Never put a value into the query string. Check `query.warn_execute()` and `qdel()` the query on every return path (more in [`SQL/AGENTS.md`](SQL/AGENTS.md)).
 - The `rustlibs` binaries (`librustlibs*.so`, `rustlibs*.dll`) change only in the Rust Builder's commit (see [`rust/AGENTS.md`](rust/AGENTS.md)). `rust_g.dll` and `dreamchecker.exe` change in ordinary PRs, and [`.github/CODEOWNERS`](.github/CODEOWNERS) requires a security check for them.
+
+## CI and workflows
+
+- The repo is public and takes PRs from forks. In `.github/workflows/`, never interpolate PR titles, bodies, branch names or comment text into a `run:` script (pass them through `env:`), never check out fork code in a `pull_request_target` or `issue_comment` job that has secrets, and check `author_association` on comment triggers. The default branch is `master220`, not `master`.
+- A new linter in `tools/ci/` needs a step in `run_linters.yml`, runs from the repo root, names the file and line in each error and exits non-zero on failure.
 
 ## Logging
 
@@ -74,4 +80,4 @@ Guide: [`.github/guides/HARDDELETES.md`](.github/guides/HARDDELETES.md).
 
 - Write review comments in Russian.
 - Priorities: correctness, hard deletes and leaks, security (above), per-tick cost, missing tests for fixed bugs. Skip anything CI already checks. Don't ask for a title prefix.
-- Don't review `.dmm` map content; flag a renamed map type without an UpdatePaths script. Maps, icons, sounds, binaries and `html/changelogs/` are excluded from AI review.
+- Don't review `.dmm` map content; flag a renamed map type without an UpdatePaths script. Don't comment on `.dmi` or sound files, tracked binaries or `html/changelogs/`.

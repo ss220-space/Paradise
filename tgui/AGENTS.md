@@ -12,7 +12,5 @@ Applies to `tgui/`. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.
 ## Rules
 
 - Bundles in `tgui/public/` are build output and are ignored by git, except the few tracked `*.html` and `*.min.*` files there. Never commit a `*.bundle.js` or `*.bundle.css`.
-- The UI is not a security boundary. Every `ui_act()` on the DM side calls `..()` first and stops if it returns `TRUE`, then checks the user's access and validates each `params` value (type, range, that a referenced object exists and is in reach), since any client script can send any action.
 - Text sent to a UI through `ui_data()` is shown escaped by React. Don't build HTML from player text in TypeScript; if a display shows `&#39;`, decode it there, not in the DM input.
-- The chat panel inserts server messages as HTML (`packages/tgui-panel/chat/renderer.tsx`). Encoding happens on the DM side; see the Security section of the root guide.
-- `ui_data()` runs on every UI update; keep heavy, static lists in `ui_static_data()`.
+- The chat panel inserts server messages as HTML (`packages/tgui-panel/chat/renderer.tsx`). Encoding happens on the DM side. The DM-side rules (`ui_act()` validation, `ui_static_data()`) are in the root guide, so they apply to `.dm` files.

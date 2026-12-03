@@ -13,7 +13,7 @@
 		},
 		{
 			"path": "tgui/AGENTS.md",
-			"description": "TGUI toolchain (Bun, Rspack, Biome, tgui-core) and UI rules, including ui_act validation.",
+			"description": "TGUI toolchain (Bun, Rspack, Biome, tgui-core) and UI rules for TypeScript; the DM-side ui_act rules are in the root AGENTS.md.",
 			"scope": [
 				"tgui/**"
 			]
