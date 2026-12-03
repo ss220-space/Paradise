@@ -10,6 +10,10 @@ list caches keyed by mob or client must be pruned); security (unencoded player t
 to_chat() or browse(), player or admin values reaching shell(), SQL values outside :name
 arguments, destructive admin actions without a native alert()); per-tick cost in process(),
 Life() and frequent signal handlers.
+If the change touches security checks, SQL, shell(), admin tools, or per-tick code, or you found
+a high-severity issue, end the review with one line in Russian suggesting the `greptile`
+label for a second review by Greptile. Never write Greptile's @-handle: a mention starts a paid
+review.
 Don't report what CI linters already check (tools/ci/check_grep2.py, DreamChecker, Biome lint):
 indentation, `if(` spacing, PROC_REF, to_chat() targets. Don't comment on formatting either.
 Don't comment on .dmm, .dmi or sound files, tracked binaries, lockfiles, html/changelogs/,

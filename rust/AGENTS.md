@@ -1,6 +1,6 @@
 # Rust (`rustlibs`)
 
-Applies to `rust/`. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.md). Parts of [`README.MD`](README.MD) in this folder are out of date (the module list and the `byond-516` feature flag, which `Cargo.toml` doesn't declare); trust `Cargo.toml` and this file.
+Applies to `rust/`. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.md). How to build is in [`README.MD`](README.MD).
 
 ## What it is
 

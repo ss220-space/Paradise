@@ -33,6 +33,20 @@
 			]
 		},
 		{
+			"path": ".github/CONTRIBUTING.md",
+			"description": "Contributor guide (Russian): DM conventions with examples, PR process, SQL and Rust workflow. Where it and AGENTS.md disagree, AGENTS.md and the CI linters win.",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/STYLE.md",
+			"description": "DM style guide with examples (spacing, paths, defines, multi-line code).",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
 			"path": ".github/guides/HARDDELETES.md",
 			"description": "How hard deletes happen and how to find and fix them.",
 			"scope": [

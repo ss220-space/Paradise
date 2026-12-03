@@ -1,13 +1,13 @@
 # TGUI
 
-Applies to `tgui/`. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.md). Parts of [`README.md`](README.md) in this folder describe an older toolchain; where it disagrees with this file, trust this file and `package.json`.
+Applies to `tgui/`. The repo-wide rules are in the root [`AGENTS.md`](../AGENTS.md). Commands and project layout are in [`README.md`](README.md).
 
 ## Toolchain
 
 - Bun (package manager and test runner), Rspack (bundler, [`rspack.config.ts`](rspack.config.ts)), Biome ([`../biome.json`](../biome.json); CI runs `biome lint` only, so apply formatting yourself with `bun run tgui:fix`), TypeScript, React.
 - Components come from `tgui-core`; its storybook is at <https://tgstation.github.io/tgui-core/>. Use those components before writing new ones.
 - UIs live in [`packages/tgui/interfaces/`](packages/tgui/interfaces/); the chat panel is in `packages/tgui-panel/`, the say box in `packages/tgui-say/`.
-- Commands, from the repo root: `tools/build/build.sh tgui` (build), `tools/build/build.sh tgui-dev` (dev server), `tools/build/build.sh tgui-lint tgui-test` (what CI runs: Biome lint, `tsc`, `bun test`). Windows wrappers are in `bin/` (`tgui-build.cmd`, `tgui-dev.cmd`).
+- Before pushing: `tools/build/build.sh tgui-lint tgui-test` (what CI runs); other commands are in the README.
 
 ## Rules
 

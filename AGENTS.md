@@ -75,6 +75,8 @@ Guide: [`.github/guides/HARDDELETES.md`](.github/guides/HARDDELETES.md).
 
 ## Security
 
+A hole found in code already on `master220` is reported through GitHub private vulnerability reporting ([`.github/SECURITY.md`](.github/SECURITY.md)), not in a public issue. Problems in a PR's own changes are reviewed in the PR as usual.
+
 - Text from players is HTML-encoded when it is read. `tgui_input_text()` encodes by default (`encode = TRUE`), and `encode = FALSE` is for admin-only inputs. BYOND's native `input()` doesn't encode, so pass its result through `sanitize()` or `html_encode()`. Never decode `&#34;` or `&#39;` back to quotes in an input proc: if a display shows them, decode in that display.
 - The tgui chat panel inserts messages as HTML, so unencoded text in `to_chat()` runs as markup in every viewer's client, admins included. A `browse()` window behaves the same way.
 - No value that a player or an admin can influence reaches `shell()` or `world.shelleo()`. URLs go through `shell_url_scrub()`; other arguments must be fixed strings or config values.
