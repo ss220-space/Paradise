@@ -49958,8 +49958,6 @@
 	pixel_x = -4;
 	pixel_y = 4
 	},
-/obj/item/ammo_box/inc46x30mm,
-/obj/item/ammo_box/inc46x30mm,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -64887,14 +64885,27 @@
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
 "qkU" = (
+/obj/machinery/door/poddoor/shutters{
+	id_tag = "roboticsshutters";
+	name = "Mech Bay Shutters";
+	dir = 2
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "researchlockdown";
+	layer = 2.6;
+	name = "Research Emergency Lockdown"
+	},
 /obj/machinery/door_control{
 	id = "roboticsshutters";
 	name = "Mech Bay Door Control";
-	pixel_y = 24;
-	req_access = list(29)
+	pixel_y = -8;
+	req_access = list(29);
+	pixel_x = -32
 	},
-/turf/simulated/floor/planetoid/desert/desert,
-/area/planetoid/lakes/east)
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/science/robotics/chargebay)
 "qkY" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -144037,7 +144048,7 @@ cXg
 tGf
 pjq
 eNC
-qkU
+vdn
 vdn
 vdn
 fQt
@@ -144293,7 +144304,7 @@ uqL
 hfM
 qTn
 onh
-lTD
+qkU
 vFC
 vdn
 vdn

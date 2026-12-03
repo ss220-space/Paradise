@@ -171,6 +171,23 @@
 	// Register signal near inlet to suck things in
 	register_inturf()
 
+/obj/machinery/power/compressor/Destroy()
+	set_turbine(null)
+	return ..()
+
+/// Links the compressor to a turbine, or unlinks it with null. The link drops itself when the turbine is deleted.
+/obj/machinery/power/compressor/proc/set_turbine(obj/machinery/power/turbine/new_turbine)
+	if(turbine)
+		UnregisterSignal(turbine, COMSIG_QDELETING)
+	turbine = new_turbine
+	if(turbine)
+		RegisterSignal(turbine, COMSIG_QDELETING, PROC_REF(on_turbine_deleted))
+
+/obj/machinery/power/compressor/proc/on_turbine_deleted(datum/source)
+	SIGNAL_HANDLER
+	set_turbine(null)
+	check_broken()
+
 /obj/machinery/power/compressor/proc/register_inturf()
 	RegisterSignal(inturf, COMSIG_ATOM_ENTERED, PROC_REF(enter_inlet_turf))
 	RegisterSignal(inturf, COMSIG_ATOM_EXIT, PROC_REF(leave_inlet_turf))
@@ -185,7 +202,7 @@
 	if(turbine)
 		return
 
-	turbine = locate() in get_step(src, get_dir(inturf, src))
+	set_turbine(locate(/obj/machinery/power/turbine) in get_step(src, get_dir(inturf, src)))
 
 	if(turbine)
 		turbine.locate_machinery()
@@ -215,7 +232,7 @@
 	if(!.)
 		return .
 
-	turbine = null
+	set_turbine(null)
 	UnregisterSignal(old_inturf, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXIT))
 	inturf = get_step(src, dir)
 	register_inturf()
@@ -506,11 +523,28 @@
 
 	productivity = new_productivity / 6
 
+/obj/machinery/power/turbine/Destroy()
+	set_compressor(null)
+	return ..()
+
+/// Links the turbine to a compressor, or unlinks it with null. The link drops itself when the compressor is deleted.
+/obj/machinery/power/turbine/proc/set_compressor(obj/machinery/power/compressor/new_compressor)
+	if(compressor)
+		UnregisterSignal(compressor, COMSIG_QDELETING)
+	compressor = new_compressor
+	if(compressor)
+		RegisterSignal(compressor, COMSIG_QDELETING, PROC_REF(on_compressor_deleted))
+
+/obj/machinery/power/turbine/proc/on_compressor_deleted(datum/source)
+	SIGNAL_HANDLER
+	set_compressor(null)
+	stat |= BROKEN
+
 /obj/machinery/power/turbine/locate_machinery()
 	if(compressor)
 		return
 
-	compressor = locate() in get_step(src, ((dir & 5) << 1) | ((dir & 10) >> 1))
+	set_compressor(locate(/obj/machinery/power/compressor) in get_step(src, ((dir & 5) << 1) | ((dir & 10) >> 1)))
 
 	if(compressor)
 		compressor.locate_machinery()
@@ -583,7 +617,7 @@
 	if(!.)
 		return .
 
-	compressor = null
+	set_compressor(null)
 	outturf = get_step(src, dir)
 	locate_machinery()
 	if(compressor)
@@ -656,9 +690,24 @@
 	. = ..()
 	locate_machinery()
 
+/obj/machinery/computer/turbine_computer/Destroy()
+	set_compressor(null)
+	return ..()
+
+/obj/machinery/computer/turbine_computer/proc/set_compressor(obj/machinery/power/compressor/new_compressor)
+	if(compressor)
+		UnregisterSignal(compressor, COMSIG_QDELETING)
+	compressor = new_compressor
+	if(compressor)
+		RegisterSignal(compressor, COMSIG_QDELETING, PROC_REF(on_compressor_deleted))
+
+/obj/machinery/computer/turbine_computer/proc/on_compressor_deleted(datum/source)
+	SIGNAL_HANDLER
+	set_compressor(null)
+
 /obj/machinery/computer/turbine_computer/proc/disconnect()
 	//this disconnects the computer from the turbine, good for resets.
-	compressor = null
+	set_compressor(null)
 
 /obj/machinery/computer/turbine_computer/attack_hand(mob/user)
 	. = ..()
@@ -669,7 +718,10 @@
 	if(!I.multitool_check_buffer(user))
 		return
 	var/obj/item/multitool/tool = I
-	compressor = tool.buffer
+	if(!istype(tool.buffer, /obj/machinery/power/compressor) || QDELETED(tool.buffer))
+		to_chat(user, span_warning("[I]'s buffer holds no turbine compressor."))
+		return
+	set_compressor(tool.buffer)
 	to_chat(user, span_notice("You link [src] to the turbine compressor in [I]'s buffer."))
 
 /obj/machinery/computer/turbine_computer/ui_state(mob/user)
@@ -721,7 +773,12 @@
 			. = TRUE
 
 		if("set_throttle")
-			compressor.throttle = text2num(params["throttle"]) / 100
+			set_throttle(text2num(params["throttle"]) / 100)
+
+/// Sets the linked compressor's throttle; does nothing once the compressor is gone, as a drag on the knob can arrive after it.
+/obj/machinery/computer/turbine_computer/proc/set_throttle(new_throttle)
+	if(compressor)
+		compressor.throttle = new_throttle
 
 /obj/machinery/computer/turbine_computer/process()
 	src.updateDialog()

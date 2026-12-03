@@ -2004,7 +2004,6 @@
 #include "code\game\objects\structures\lattice.dm"
 #include "code\game\objects\structures\laz_sign.dm"
 #include "code\game\objects\structures\loom.dm"
-#include "code\game\objects\structures\meshfence.dm"
 #include "code\game\objects\structures\mineral_doors.dm"
 #include "code\game\objects\structures\mirror.dm"
 #include "code\game\objects\structures\misc.dm"
