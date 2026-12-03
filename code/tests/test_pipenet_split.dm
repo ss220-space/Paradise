@@ -1,6 +1,6 @@
 // Breaking a pipe splits off only the pieces it cut off, at once, instead of rebuilding the whole pipenet later.
 // These tests guard /datum/pipeline/proc/remove_pipe(), split_off_pieces(), make_piece(), machine_side_left()
-// and the reconcile_machinery list. None of them sleep, so SSair never runs in the middle of a check.
+// the reconcile_machinery list and what reconcile_air() joins. None of them sleep, so SSair never runs in the middle of a check.
 
 /// Moles of oxygen put into a pipenet before a break
 #define PIPESPLIT_TEST_MOLES 100
@@ -70,6 +70,13 @@
 			volume += M.volume
 		if(abs(L.air.volume - volume) > 0.001)
 			return "a pipenet's volume is [L.air.volume], its pipes add up to [volume]"
+		for(var/obj/machinery/atmospherics/machine as anything in L.other_atmosmch)
+			if(istype(machine, /obj/machinery/atmospherics/pipe))
+				return "[machine] at [machine.x],[machine.y] is a pipe in a pipenet's other machinery"
+		if(null in L.other_airs)
+			return "a pipenet's other airs hold a null"
+		if(L.air in L.other_airs)
+			return "a pipenet's other airs hold its own air"
 		var/list/reached = list(L.members[1])
 		for(var/i = 1; i <= length(reached); i++)
 			var/obj/machinery/atmospherics/pipe/current = reached[i]
@@ -465,6 +472,96 @@
 	qdel(valve)
 	TEST_ASSERT(!QDELETED(joined) && valve_pipe.parent == joined, "taking the valve apart cost the merged pipes their pipenet")
 	TEST_ASSERT(!(valve in joined.reconcile_machinery), "the merged pipenet still lists the valve that was taken apart")
+
+/// reconcile_air() joins the airs of open valves, the open sides of a switching valve and a connected canister, through each type's add_reconcile_air().
+/datum/unit_test/room_test/pipenet_split/reconcile
+
+/datum/unit_test/room_test/pipenet_split/reconcile/Run()
+	return
+
+/datum/unit_test/room_test/pipenet_split/reconcile/proc/fill(list/datum/gas_mixture/airs, list/moles)
+	for(var/i in 1 to length(airs))
+		var/datum/gas_mixture/air = airs[i]
+		air.set_gas(/datum/gas/oxygen, moles[i])
+		air.set_temperature(T20C)
+
+/datum/unit_test/room_test/pipenet_split/reconcile/proc/o2(datum/pipeline/P)
+	return P.air.get_gas(/datum/gas/oxygen)
+
+/datum/unit_test/room_test/pipenet_split/reconcile/valve
+
+/datum/unit_test/room_test/pipenet_split/reconcile/valve/Run()
+	var/obj/machinery/atmospherics/pipe/top_pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 3)
+	var/obj/machinery/atmospherics/binary/valve/valve = place(/obj/machinery/atmospherics/binary/valve, 2, 2, SOUTH)
+	var/obj/machinery/atmospherics/pipe/bottom_pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 1)
+	link_placed()
+	build_placed()
+	var/datum/pipeline/top = net(top_pipe)
+	var/datum/pipeline/bottom = net(bottom_pipe)
+	TEST_ASSERT(top && bottom && top != bottom, "the valve doesn't separate two pipenets")
+	fill(list(top.air, bottom.air, valve.air1, valve.air2), list(100, 0, 0, 0))
+	bottom.reconcile_air()
+	TEST_ASSERT_EQUAL(o2(top), 100, "closed valve: the top lost gas")
+	valve.open = TRUE
+	bottom.reconcile_air()
+	TEST_ASSERT(o2(bottom) > 1, "open valve: the bottom got [o2(bottom)] mol")
+	TEST_ASSERT(o2(top) < 99, "open valve: the top kept [o2(top)] mol")
+
+/datum/unit_test/room_test/pipenet_split/reconcile/tvalve
+
+/datum/unit_test/room_test/pipenet_split/reconcile/tvalve/Run()
+	// Faces south: side 1 north, side 2 west, side 3 south
+	var/obj/machinery/atmospherics/trinary/tvalve/tvalve = place(/obj/machinery/atmospherics/trinary/tvalve, 3, 3)
+	var/obj/machinery/atmospherics/pipe/north_pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 4)
+	var/obj/machinery/atmospherics/pipe/west_pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 3, EAST)
+	var/obj/machinery/atmospherics/pipe/south_pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 2)
+	link_placed()
+	build_placed()
+	var/datum/pipeline/north = net(north_pipe)
+	var/datum/pipeline/west = net(west_pipe)
+	var/datum/pipeline/south = net(south_pipe)
+	TEST_ASSERT(north && tvalve.parent1 == north && tvalve.parent2 == west && tvalve.parent3 == south, "the switching valve isn't on its three pipenets")
+	var/list/airs = list(north.air, west.air, south.air, tvalve.air1, tvalve.air2, tvalve.air3)
+
+	tvalve.state = 0
+	fill(airs, list(100, 0, 0, 0, 0, 0))
+	north.reconcile_air()
+	TEST_ASSERT(o2(south) > 1, "straight, from north: south got [o2(south)] mol")
+	TEST_ASSERT_EQUAL(o2(west), 0, "straight, from north: west got gas")
+
+	fill(airs, list(0, 100, 0, 0, 0, 0))
+	west.reconcile_air()
+	TEST_ASSERT_EQUAL(o2(north), 0, "straight, from the closed west side: north got gas")
+	TEST_ASSERT_EQUAL(o2(south), 0, "straight, from the closed west side: south got gas")
+
+	tvalve.state = 1
+	fill(airs, list(100, 0, 0, 0, 0, 0))
+	north.reconcile_air()
+	TEST_ASSERT(o2(west) > 1, "side, from north: west got [o2(west)] mol")
+	TEST_ASSERT_EQUAL(o2(south), 0, "side, from north: south got gas")
+
+	fill(airs, list(0, 0, 100, 0, 0, 0))
+	south.reconcile_air()
+	TEST_ASSERT_EQUAL(o2(north), 0, "side, from the closed south side: north got gas")
+	TEST_ASSERT_EQUAL(o2(west), 0, "side, from the closed south side: west got gas")
+
+/datum/unit_test/room_test/pipenet_split/reconcile/connector
+
+/datum/unit_test/room_test/pipenet_split/reconcile/connector/Run()
+	var/obj/machinery/atmospherics/unary/portables_connector/connector = place(/obj/machinery/atmospherics/unary/portables_connector, 2, 2, SOUTH)
+	var/obj/machinery/atmospherics/pipe/pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 1)
+	link_placed()
+	build_placed()
+	var/datum/pipeline/line = net(pipe)
+	TEST_ASSERT(line && connector.parent == line, "the connector isn't on the pipe's pipenet")
+	var/obj/machinery/portable_atmospherics/canister/canister = allocate(/obj/machinery/portable_atmospherics/canister, locate(run_loc_floor_bottom_left.x + 4, run_loc_floor_bottom_left.y + 1, run_loc_floor_bottom_left.z))
+	fill(list(line.air, connector.air_contents, canister.air_contents), list(0, 0, 100))
+	line.reconcile_air()
+	TEST_ASSERT_EQUAL(o2(line), 0, "no canister: the pipenet got gas")
+	connector.connected_device = canister
+	line.reconcile_air()
+	connector.connected_device = null
+	TEST_ASSERT(o2(line) > 1, "connected canister: the pipenet got [o2(line)] mol")
 
 #undef PIPESPLIT_TEST_MOLES
 #undef PIPESPLIT_TEST_MOLE_ERROR

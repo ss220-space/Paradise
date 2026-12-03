@@ -315,11 +315,13 @@ fn milla_load_turfs(
         let property: ByondValue = turf.read_var_unsafe(&property_ref)?;
         let data = property.read_list()?;
 
-        if data.len() != 32 && data.len() != 34 {
+        if data.len() != LOADED_TILE_DATA_LEN && data.len() != LOADED_TILE_DATA_LEN_VERTICAL {
             return Err(ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(
                 format!(
-                    "data property has the wrong length: {} vs 32 or 34",
-                    data.len()
+                    "data property has the wrong length: {} vs {} or {}",
+                    data.len(),
+                    LOADED_TILE_DATA_LEN,
+                    LOADED_TILE_DATA_LEN_VERTICAL
                 ),
             )));
         }
@@ -385,7 +387,7 @@ fn milla_load_turfs(
             conversion::bounded_byond_to_option_f32(&data[30], 0.0, 1.0)?,
             conversion::bounded_byond_to_option_f32(&data[31], 0.0, 1.0)?,
         )?;
-        if data.len() == 34 {
+        if data.len() == LOADED_TILE_DATA_LEN_VERTICAL {
             // open up, open down - data[32-33]
             vertical::internal_set_tile_vertical(
                 initialized_buffers()?,

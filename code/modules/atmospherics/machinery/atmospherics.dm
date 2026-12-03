@@ -29,6 +29,8 @@ Pipelines + Other Objects -> Pipe network
 	var/welded = FALSE
 	/// The bitflag that's being checked on ventcrawling. Default is to allow ventcrawling and seeing pipes.
 	var/vent_movement = VENTCRAWL_ALLOWED|VENTCRAWL_CAN_SEE
+	/// Whether it joins pipenets or other airs into the air its pipenets share (valves, connectors): its pipenets list it in `reconcile_machinery` and call `add_reconcile_air()`.
+	var/reconciles_air = FALSE
 
 	// Vars below this point are all pipe related
 	// I know not all subtypes are pipes, but this helps
@@ -179,6 +181,17 @@ Pipelines + Other Objects -> Pipe network
 	if(P)
 		P.other_atmosmch -= src
 		P.reconcile_machinery -= src
+
+/**
+ * For a machine with `reconciles_air`: adds what it joins to a pipenet's `reconcile_air()`.
+ *
+ * Arguments:
+ * * origin - the pipenet whose `reconcile_air()` runs
+ * * pipelines - the pipenets sharing their air, to add the ones it opens onto
+ * * gas_mixtures - the airs being shared, to add the ones it holds
+ */
+/obj/machinery/atmospherics/proc/add_reconcile_air(datum/pipeline/origin, list/datum/pipeline/pipelines, list/datum/gas_mixture/gas_mixtures)
+	return
 
 /obj/machinery/atmospherics/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE

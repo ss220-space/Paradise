@@ -75,10 +75,11 @@
 	. = ..()
 	update_dir()
 	// Wide doors cover different tiles after turning.
-	if(old_locs)
-		for(var/turf/old_turf as anything in old_locs)
-			old_turf.recalculate_atmos_connectivity()
-		recalculate_atmos_connectivity()
+	if(!old_locs)
+		return
+	for(var/turf/old_turf as anything in old_locs)
+		old_turf.recalculate_atmos_connectivity()
+	recalculate_atmos_connectivity()
 
 /obj/machinery/door/power_change(forced = FALSE)
 	. = ..()

@@ -13,9 +13,7 @@
 #define get_milla_air_model(...) RUSTLIB_CALL(milla_get_air_model)
 
 /// Sets the flux air model's vent speed, a conductance from a tile to space per game second. MILLA clamps it to its range. The air model stays as it is.
-/proc/set_milla_vent_conductance(vent_conductance)
-	var/list/settings = get_milla_air_model()
-	return RUSTLIB_CALL(milla_set_air_model, settings[1], vent_conductance)
+#define set_milla_vent_conductance(vent_conductance) RUSTLIB_CALL(milla_set_air_model, get_milla_air_model()[1], vent_conductance)
 
 #define get_milla_tick_time(...) RUSTLIB_CALL(milla_get_tick_time)
 
@@ -66,11 +64,8 @@
 
 #define milla_reset(...) RUSTLIB_CALL(milla_reset)
 
-/proc/milla_watch_tile(turf/T)
-	return RUSTLIB_CALL(milla_watch_tile, T)
+#define milla_watch_tile(T) RUSTLIB_CALL(milla_watch_tile, T)
 
-/proc/milla_unwatch_tile(slot)
-	return RUSTLIB_CALL(milla_unwatch_tile, slot)
+#define milla_unwatch_tile(slot) RUSTLIB_CALL(milla_unwatch_tile, slot)
 
-/proc/get_watched_atmos_tiles()
-	return RUSTLIB_CALL(milla_get_watched_tiles)
+#define get_watched_atmos_tiles(...) RUSTLIB_CALL(milla_get_watched_tiles)

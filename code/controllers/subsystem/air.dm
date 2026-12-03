@@ -101,7 +101,30 @@ SUBSYSTEM_DEF(air)
 
 	var/list/atmos_gen
 
-	/// The pressure and gases of every watched tile, straight from MILLA. Only set while atmos machinery is processing.
+	/**
+	 * The pressure and gases of every watched tile, straight from MILLA. Only set while atmos machinery is processing.
+	 *
+	 * Watched tiles let DM code check a tile's air without reading it. Reading a tile with get_air() copies all of its
+	 * gases out of MILLA, one call per tile. Instead, MILLA keeps a list of watched tiles and returns a short summary
+	 * of every one of them in a single call: MILLA_WATCHED_TILE_SIZE numbers per tile, at the MILLA_WATCHED_* indexes.
+	 * Today that is the pressure and a bitmask of the gases present (MILLA_WATCHED_GAS_BIT()).
+	 *
+	 * How to use it, as /obj/machinery/atmospherics/unary/proc/watched_tile_value() does for vents and scrubbers:
+	 * 1. Call watch_tile(T) once and keep the offset it returns. Call unwatch_tile(offset) when you stop caring
+	 *    about the tile: in Destroy(), and before watching another tile when you move.
+	 * 2. Read `watched_tiles[offset + MILLA_WATCHED_PRESSURE]` and the like, only while this list is set.
+	 *
+	 * What the summary can't tell you, so fall back to a normal read:
+	 * - The list is null outside SSAIR_ATMOSMACHINERY, and becomes null again on any watch_tile() or unwatch_tile(),
+	 *   because MILLA reuses freed slots. A tile watched now shows up in the next fetch.
+	 * - A pressure below 0 means MILLA doesn't have the tile. Its gas bitmask then has every bit set.
+	 * - The summary is MILLA's air from the end of its last tick. If DM code already read or changed the tile this tick
+	 *   (`T.bound_air.lastread >= milla_tick`), the DM copy is newer and the summary is out of date.
+	 * - Space turfs keep their own air and are never in MILLA.
+	 *
+	 * To add a value: add it to summarize_watched_tile() and WATCHED_TILE_SIZE in rust/src/milla,
+	 * then a MILLA_WATCHED_* index and MILLA_WATCHED_TILE_SIZE in code/__DEFINES/atmospherics.dm, in the same order.
+	 */
 	var/list/watched_tiles
 
 	/// A list of atmos machinery to set up in Initialize.

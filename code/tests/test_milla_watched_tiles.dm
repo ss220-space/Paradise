@@ -1,5 +1,5 @@
 // Idle vents and scrubbers skip reading their tile's air when MILLA's watched-tile summary shows they would do nothing.
-// These tests guard watched_tile_value(), the vent and scrubber skips, filter_gas_bits() and the slot bookkeeping,
+// These tests guard watched_tile_value(), the vent and scrubber skips, update_filter_gas_bits() and the slot bookkeeping,
 // and check the summary against a real MILLA tile.
 
 /// Must match VENT_MIN_PRESSURE_DELTA - VENT_WATCHED_PRESSURE_MARGIN in vent_pump.dm, which undefines both.
@@ -46,7 +46,7 @@
 	watched[offset + MILLA_WATCHED_GASES] = gases
 	return watched
 
-/// filter_gas_bits() gives each of the 21 MILLA gases the bit MILLA uses for it, and every bit for a gas MILLA doesn't know.
+/// update_filter_gas_bits() gives each of the 21 MILLA gases the bit MILLA uses for it, and every bit for a gas MILLA doesn't know.
 /datum/unit_test/milla_watched_filter_gas_bits
 
 /datum/unit_test/milla_watched_filter_gas_bits/Run()
@@ -61,29 +61,42 @@
 	for(var/gas_path in gas_bits)
 		scrubber.filter_types = list()
 		scrubber.filter_types[gas_path] = TRUE
-		var/bits = scrubber.filter_gas_bits()
+		var/bits = scrubber.update_filter_gas_bits()
 		if(bits != 2 ** gas_bits[gas_path])
 			TEST_FAIL("[gas_path] gives bits [bits], MILLA uses [2 ** gas_bits[gas_path]]")
 		all_bits |= bits
 
 	scrubber.filter_types = list(/datum/gas/hypernoblium = TRUE)
-	TEST_ASSERT_EQUAL(scrubber.filter_gas_bits(), 1048576, "hyper-noblium is not the top bit, 1 << 20")
+	TEST_ASSERT_EQUAL(scrubber.update_filter_gas_bits(), 1048576, "hyper-noblium is not the top bit, 1 << 20")
 
 	scrubber.filter_types = list()
 	for(var/gas_path in gas_bits)
 		scrubber.filter_types[gas_path] = TRUE
-	TEST_ASSERT_EQUAL(scrubber.filter_gas_bits(), 2 ** 21 - 1, "scrubbing every gas does not give every bit")
+	TEST_ASSERT_EQUAL(scrubber.update_filter_gas_bits(), 2 ** 21 - 1, "scrubbing every gas does not give every bit")
 	TEST_ASSERT_EQUAL(all_bits, 2 ** 21 - 1, "two gases share a bit")
 
-	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/plasma = FALSE)
-	TEST_ASSERT_EQUAL(scrubber.filter_gas_bits(), 2, "a gas set to FALSE still gives its bit")
-
 	scrubber.filter_types = list()
-	TEST_ASSERT_EQUAL(scrubber.filter_gas_bits(), 0, "scrubbing nothing gives bits")
+	TEST_ASSERT_EQUAL(scrubber.update_filter_gas_bits(), 0, "scrubbing nothing gives bits")
 
 	// /datum/gas itself has no MILLA index.
 	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas = TRUE)
-	TEST_ASSERT_EQUAL(scrubber.filter_gas_bits(), 2 ** 21 - 1, "a gas MILLA doesn't know does not give every bit")
+	TEST_ASSERT_EQUAL(scrubber.update_filter_gas_bits(), 2 ** 21 - 1, "a gas MILLA doesn't know does not give every bit")
+
+	// filter_gas_bits follows every change to filter_types.
+	var/obj/machinery/atmospherics/unary/vent_scrubber/fresh = allocate(/obj/machinery/atmospherics/unary/vent_scrubber)
+	var/co2_bit = 2 ** gas_bits[/datum/gas/carbon_dioxide]
+	var/plasma_bit = 2 ** gas_bits[/datum/gas/plasma]
+	TEST_ASSERT_EQUAL(fresh.filter_gas_bits, co2_bit, "a new scrubber does not have the bit of the carbon dioxide it scrubs")
+	// update_params() does nothing on an unpowered or broken vent.
+	fresh.stat &= ~(NOPOWER|BROKEN)
+	fresh.update_params(list("scrub" = "[/datum/gas/plasma]"))
+	TEST_ASSERT_EQUAL(fresh.filter_gas_bits, co2_bit | plasma_bit, "turning plasma on did not add its bit")
+	fresh.update_params(list("scrub" = "[/datum/gas/carbon_dioxide]"))
+	TEST_ASSERT_EQUAL(fresh.filter_gas_bits, plasma_bit, "turning carbon dioxide off did not drop its bit")
+	fresh.update_params(list("scrub_list" = list("[/datum/gas/oxygen]" = TRUE)))
+	TEST_ASSERT_EQUAL(fresh.filter_gas_bits, 2 ** gas_bits[/datum/gas/oxygen], "a scrub_list did not set the bits")
+	fresh.vv_edit_var(NAMEOF(fresh, filter_types), list(/datum/gas/carbon_dioxide = TRUE))
+	TEST_ASSERT_EQUAL(fresh.filter_gas_bits, co2_bit, "editing filter_types in VV did not set the bits")
 
 /// watched_tile_value(), the vent and scrubber skips and the slot bookkeeping, on a hand-built SSair.watched_tiles.
 /// Nothing here sleeps, so SSair can't run in between; Destroy() puts back what the test changed.
@@ -252,6 +265,7 @@
 	scrubber.widenet = FALSE
 	scrubber.scrubbing = TRUE
 	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE)
+	scrubber.update_filter_gas_bits()
 	scrubber.watched_tile_value(T, MILLA_WATCHED_GASES)
 	var/offset = scrubber.watched_offset
 	// O2 and N2 only, the room's own air.
@@ -265,9 +279,11 @@
 	TEST_ASSERT(scrubber_reads(scrubber, T, offset, MILLA_WATCHED_ALL_GASES, -1), "a scrubber on a tile MILLA doesn't have skipped")
 
 	scrubber.filter_types = list(/datum/gas/hypernoblium = TRUE)
+	scrubber.update_filter_gas_bits()
 	TEST_ASSERT(scrubber_reads(scrubber, T, offset, 2 ** 20), "a hyper-noblium scrubber skipped with hyper-noblium on the tile")
 	TEST_ASSERT(!scrubber_reads(scrubber, T, offset, 2 ** 20 - 1), "a hyper-noblium scrubber read the air with every other gas")
 	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE)
+	scrubber.update_filter_gas_bits()
 
 	scrubber.widenet = TRUE
 	TEST_ASSERT(scrubber_reads(scrubber, T, offset, no_co2), "a widenet scrubber skipped")
@@ -278,8 +294,10 @@
 	scrubber.scrubbing = TRUE
 
 	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas = TRUE)
+	scrubber.update_filter_gas_bits()
 	TEST_ASSERT(scrubber_reads(scrubber, T, offset, no_co2), "a scrubber filtering a gas MILLA doesn't know skipped")
 	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE)
+	scrubber.update_filter_gas_bits()
 
 /// Runs one scrubber cycle with the given watched gases; TRUE when it took the normal path.
 /datum/unit_test/room_test/milla_watched_tile_skips/proc/scrubber_reads(obj/machinery/atmospherics/unary/vent_scrubber/scrubber, turf/T, offset, gases, pressure = 100)

@@ -270,7 +270,7 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 /// The number of values per interesting tile.
 #define MILLA_INTERESTING_TILE_SIZE MILLA_INDEX_NUCLEAR_PARTICLES
 
-// Indexes for watched tiles, from get_watched_atmos_tiles()
+// Indexes for watched tiles, from get_watched_atmos_tiles(). How watched tiles work: SSair.watched_tiles
 // Must match the order in rust/src/milla/api.rs
 /// The tile's pressure in kPa, worked out like return_pressure(). Negative when MILLA doesn't have the tile.
 #define MILLA_WATCHED_PRESSURE 1

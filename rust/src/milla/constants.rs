@@ -335,6 +335,13 @@ pub(crate) const WATCHED_GAS_PRESENT_MOLES: f32 = 0.0004;
 /// as "unknown, read the air the normal way", and every gas bit set.
 pub(crate) const WATCHED_TILE_UNKNOWN: (f32, u32) = (-1.0, (1 << GAS_COUNT) - 1);
 
+/// Length of a turf's milla_data list that milla_load_turfs() reads: airtight sides (4), atmos mode
+/// and environment (2), gases (GAS_COUNT), temperature (1), superconductivity (4).
+pub(crate) const LOADED_TILE_DATA_LEN: usize = 4 + 2 + GAS_COUNT + 1 + 4;
+
+/// The same list with the vertical links (open up, open down) at the end.
+pub(crate) const LOADED_TILE_DATA_LEN_VERTICAL: usize = LOADED_TILE_DATA_LEN + 2;
+
 pub(crate) const MINIMUM_MOLE_COUNT: f32 = 0.01;
 pub(crate) const MOLES_GAS_VISIBLE: f32 = 0.25;
 

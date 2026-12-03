@@ -73,9 +73,10 @@
 
 /datum/milla_safe/turf_cool/on_run(turf/location, delta, divisor, min_temperature = TCMB)
 	var/datum/gas_mixture/air = get_turf_air(location)
+	var/current_temperature = air.temperature()
 	// The floor only stops the cooling; a tile already colder than the floor keeps its temperature.
-	var/floor = min(min_temperature, air.temperature())
-	air.set_temperature(max(min(air.temperature() - delta * divisor, air.temperature() / divisor), floor))
+	var/floor = min(min_temperature, current_temperature)
+	air.set_temperature(max(min(current_temperature - delta * divisor, current_temperature / divisor), floor))
 	air.react()
 
 /turf/simulated/proc/MakeSlippery(wet_setting = TURF_WET_WATER, min_wet_time = 0, wet_time_to_add = 0, max_wet_time = MAXIMUM_WET_TIME, permanent = FALSE, should_display_overlay = TRUE)

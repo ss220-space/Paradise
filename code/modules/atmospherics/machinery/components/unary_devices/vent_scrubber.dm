@@ -23,6 +23,8 @@
 	var/scrubbing = TRUE //FALSE = siphoning, TRUE = scrubbing
 	///The list of gases we are filtering
 	var/list/filter_types = list(/datum/gas/carbon_dioxide = TRUE)
+	/// The MILLA_WATCHED_GASES bits of filter_types. Every bit until update_filter_gas_bits() first runs, so nothing gets skipped.
+	var/filter_gas_bits = MILLA_WATCHED_ALL_GASES
 
 	var/volume_rate = 200
 	var/widenet = FALSE //is this scrubber acting on the 3x3 area around it.
@@ -64,6 +66,12 @@
 	. = ..()
 	icon = null
 	asign_new_area(get_area(src))
+	update_filter_gas_bits()
+
+/obj/machinery/atmospherics/unary/vent_scrubber/vv_edit_var(var_name, var_value)
+	. = ..()
+	if(var_name == NAMEOF(src, filter_types))
+		update_filter_gas_bits()
 
 /obj/machinery/atmospherics/unary/vent_scrubber/atmos_init()
 	..()
@@ -196,6 +204,7 @@
 			filter_types -= scrub
 		else
 			filter_types[scrub] = TRUE
+		update_filter_gas_bits()
 
 	if("scrub_list" in params)
 		var/list/scrub = params["scrub_list"]
@@ -207,6 +216,7 @@
 			if(ispath(gas_path, /datum/gas) && scrub[gas_id])
 				new_filter_types[gas_path] = TRUE
 		filter_types = new_filter_types
+		update_filter_gas_bits()
 
 	update_appearance(UPDATE_ICON)
 
@@ -229,7 +239,7 @@
 	if(scrubbing && !widenet && issimulatedturf(loc))
 		// MILLA already told us which gases are on this tile, so a scrubber with nothing to scrub doesn't have to read its air.
 		var/gases = watched_tile_value(loc, MILLA_WATCHED_GASES)
-		if(!isnull(gases) && !(gases & filter_gas_bits()))
+		if(!isnull(gases) && !(gases & filter_gas_bits))
 			return
 
 	scrub(loc)
@@ -261,19 +271,20 @@
 
 	return values_dot(filter_types, environment.moles) > MINIMUM_MOLE_COUNT
 
-/// The MILLA_WATCHED_GASES bits of the gases we scrub.
-/// With none of them set, those gases add up to no more than 21 * 0.0004 moles, under MINIMUM_MOLE_COUNT, so should_scrub() would say no.
-/obj/machinery/atmospherics/unary/vent_scrubber/proc/filter_gas_bits()
-	. = 0
+/// Works out filter_gas_bits again. Call it after every change to filter_types.
+/// With none of the bits set, those gases add up to no more than 21 * 0.0004 moles, under MINIMUM_MOLE_COUNT, so should_scrub() would say no.
+/obj/machinery/atmospherics/unary/vent_scrubber/proc/update_filter_gas_bits()
+	var/bits = 0
 	var/list/milla_indexes = GAS_META[META_GAS_MILLA_INDEX]
 	for(var/gas_path in filter_types)
-		if(!filter_types[gas_path])
-			continue
 		var/milla_index = milla_indexes[gas_path]
 		if(!milla_index)
 			// Not a gas MILLA knows, so let the normal check decide.
-			return MILLA_WATCHED_ALL_GASES
-		. |= MILLA_WATCHED_GAS_BIT(milla_index)
+			bits = MILLA_WATCHED_ALL_GASES
+			break
+		bits |= MILLA_WATCHED_GAS_BIT(milla_index)
+	filter_gas_bits = bits
+	return bits
 
 #define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
 /datum/milla_safe/vent_scrubber_process

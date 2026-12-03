@@ -61,6 +61,24 @@
 /// Magboots and innate gravity negation; gravity then counts as at least 1.
 #define AIR_PUSH_GRIP_NEGATES_GRAVITY 10
 
+/// A wind throw goes r tiles, rounded, within these bounds.
+#define AIR_PUSH_THROW_RANGE_MIN 2
+#define AIR_PUSH_THROW_RANGE_MAX 7
+/// A wind throw's speed is r / AIR_PUSH_THROW_SPEED_DIVISOR, rounded, from 1 to AIR_PUSH_THROW_SPEED_MAX.
+#define AIR_PUSH_THROW_SPEED_DIVISOR 4
+#define AIR_PUSH_THROW_SPEED_MAX 4
+/// A wind throw knocks a living mob down for this long.
+#define AIR_PUSH_THROW_KNOCKDOWN (2 SECONDS)
+/// A slip knocks a standing mob down for r * AIR_PUSH_SLIP_KNOCKDOWN_PER_R, within these bounds.
+#define AIR_PUSH_SLIP_KNOCKDOWN_PER_R (0.5 SECONDS)
+#define AIR_PUSH_SLIP_KNOCKDOWN_MIN (1 SECONDS)
+#define AIR_PUSH_SLIP_KNOCKDOWN_MAX (2 SECONDS)
+/// Every push slows a living mob against the wind for this long,
+#define AIR_PUSH_SLOW_DURATION (1 SECONDS)
+/// by (r - 1) * AIR_PUSH_SLOW_PER_STRENGTH, up to AIR_PUSH_SLOW_MAX.
+#define AIR_PUSH_SLOW_PER_STRENGTH 10
+#define AIR_PUSH_SLOW_MAX 10
+
 /// Outcomes of a wind push.
 #define AIR_PUSH_NONE 0
 #define AIR_PUSH_STAGGER 1

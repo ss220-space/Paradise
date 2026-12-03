@@ -91,7 +91,7 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 
 /datum/pipeline/proc/addMachineryMember(obj/machinery/atmospherics/A)
 	other_atmosmch |= A
-	if(istype(A, /obj/machinery/atmospherics/binary/valve) || istype(A, /obj/machinery/atmospherics/trinary/tvalve) || istype(A, /obj/machinery/atmospherics/unary/portables_connector))
+	if(A.reconciles_air)
 		reconcile_machinery |= A
 	var/datum/gas_mixture/G = A.returnPipenetAir(src)
 	other_airs |= G
@@ -146,9 +146,9 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 		qdel(src)
 		return
 	var/list/joined = list()
-	for(var/obj/machinery/atmospherics/pipe/P in gone.pipeline_expansion())
-		if(P.parent == src)
-			joined |= P
+	for(var/obj/machinery/atmospherics/pipe/neighbour in gone.pipeline_expansion())
+		if(neighbour.parent == src)
+			joined |= neighbour
 	// With one pipe or less next to it nothing can be cut off
 	if(length(joined) > 1)
 		split_off_pieces(joined)
@@ -167,22 +167,22 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 	var/list/found = list()
 	/// The walk each walk got joined into, or itself
 	var/list/joined_into = list()
-	for(var/i in 1 to walks)
-		found_by[starts[i]] = i
-		to_visit += list(list(starts[i]))
-		found += list(list(starts[i]))
-		joined_into += i
+	for(var/walk in 1 to walks)
+		found_by[starts[walk]] = walk
+		to_visit += list(list(starts[walk]))
+		found += list(list(starts[walk]))
+		joined_into += walk
 	/// The walks that ran out of pipes
 	var/list/cut_off = list()
 	var/going = walks
 	while(going > 1)
-		for(var/i in 1 to walks)
-			if(joined_into[i] != i)
+		for(var/walk in 1 to walks)
+			if(joined_into[walk] != walk)
 				continue
-			var/list/visit = to_visit[i]
+			var/list/visit = to_visit[walk]
 			if(!length(visit))
 				continue
-			var/list/mine = found[i]
+			var/list/mine = found[walk]
 			var/obj/machinery/atmospherics/pipe/current = visit[length(visit)]
 			visit.len--
 			for(var/obj/machinery/atmospherics/pipe/next in current.pipeline_expansion())
@@ -190,16 +190,16 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 					continue
 				var/other = found_by[next]
 				if(!other)
-					found_by[next] = i
+					found_by[next] = walk
 					visit += next
 					mine += next
 					continue
 				while(joined_into[other] != other)
 					other = joined_into[other]
-				if(other == i)
+				if(other == walk)
 					continue
 				// Met another walk, so it's all one piece
-				joined_into[other] = i
+				joined_into[other] = walk
 				mine += found[other]
 				var/list/other_visit = to_visit[other]
 				if(length(other_visit))
@@ -209,25 +209,27 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 					// That walk had already run out, a link only one side lists led back to it
 					cut_off -= other
 			if(!length(visit))
-				cut_off += i
+				cut_off += walk
 				going--
 			if(going <= 1)
 				break
-	for(var/walk in cut_off)
-		make_piece(found[walk])
+	for(var/cut_walk in cut_off)
+		make_piece(found[cut_walk])
 
 /// Gives some of our pipes a pipenet of their own, with their share of the gas and the machines on them
 /datum/pipeline/proc/make_piece(list/pipes)
 	var/datum/pipeline/piece = new()
 	piece.alert_pressure = alert_pressure
 	var/piece_volume = 0
-	for(var/obj/machinery/atmospherics/pipe/P as anything in pipes)
-		P.parent = piece
-		piece_volume += P.volume
-		for(var/obj/machinery/atmospherics/A in P.pipeline_expansion())
-			if(!istype(A, /obj/machinery/atmospherics/pipe))
-				A.setPipenet(piece, P)
-				piece.addMachineryMember(A)
+	for(var/obj/machinery/atmospherics/pipe/pipe as anything in pipes)
+		pipe.parent = piece
+		piece_volume += pipe.volume
+		// A pipe's pipeline_expansion() lists its node vars: atmospherics machinery, or null for an empty node
+		for(var/obj/machinery/atmospherics/machine as anything in pipe.pipeline_expansion())
+			if(!machine || istype(machine, /obj/machinery/atmospherics/pipe))
+				continue
+			machine.setPipenet(piece, pipe)
+			piece.addMachineryMember(machine)
 	piece.members = pipes
 	members -= pipes
 	piece.air = new
@@ -235,28 +237,28 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 	if(air.volume > 0)
 		piece.air.merge(air.remove_ratio(piece_volume / air.volume))
 	air.volume -= piece_volume
-	for(var/obj/machinery/atmospherics/A as anything in piece.other_atmosmch)
-		if(!has_machine(A))
-			other_atmosmch -= A
-			reconcile_machinery -= A
+	for(var/obj/machinery/atmospherics/machine as anything in piece.other_atmosmch)
+		if(!has_machine(machine))
+			other_atmosmch -= machine
+			reconcile_machinery -= machine
 	// A machine can have more than one air here, so list them again the way building a pipenet does
 	other_airs.Cut()
-	for(var/obj/machinery/atmospherics/A as anything in other_atmosmch)
-		other_airs |= A.returnPipenetAir(src)
+	for(var/obj/machinery/atmospherics/machine as anything in other_atmosmch)
+		other_airs |= machine.returnPipenetAir(src)
 
 /// One of a machine's sides moved off this pipenet. It stays on it if another of its sides is still here.
-/datum/pipeline/proc/machine_side_left(obj/machinery/atmospherics/A, datum/gas_mixture/side_air)
+/datum/pipeline/proc/machine_side_left(obj/machinery/atmospherics/machine, datum/gas_mixture/side_air)
 	update = TRUE
 	other_airs -= side_air
-	if(has_machine(A))
-		other_airs |= A.returnPipenetAir(src)
+	if(has_machine(machine))
+		other_airs |= machine.returnPipenetAir(src)
 	else
-		other_atmosmch -= A
-		reconcile_machinery -= A
+		other_atmosmch -= machine
+		reconcile_machinery -= machine
 
 /// If any side of this machine is on us
-/datum/pipeline/proc/has_machine(obj/machinery/atmospherics/A)
-	return (src in A.return_pipenets())
+/datum/pipeline/proc/has_machine(obj/machinery/atmospherics/machine)
+	return (src in machine.return_pipenets())
 
 /obj/machinery/atmospherics/proc/addMember(obj/machinery/atmospherics/A)
 	var/datum/pipeline/P = returnPipenet(A)
@@ -361,34 +363,10 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 		gas_mixtures += pipeline.air
 		gas_mixtures += pipeline.other_airs
 
-		for(var/atom/atm as anything in pipeline.reconcile_machinery)
-			if(QDELETED(atm))
+		for(var/obj/machinery/atmospherics/machine as anything in pipeline.reconcile_machinery)
+			if(QDELETED(machine))
 				continue
-
-			if(istype(atm, /obj/machinery/atmospherics/binary/valve))
-				var/obj/machinery/atmospherics/binary/valve/valve = atm
-				if(valve.open)
-					pipelines |= valve.parent1
-					pipelines |= valve.parent2
-				continue
-
-			if(istype(atm, /obj/machinery/atmospherics/unary/portables_connector))
-				var/obj/machinery/atmospherics/unary/portables_connector/connector = atm
-				if(connector.connected_device)
-					gas_mixtures += connector.portableConnectorReturnAir()
-				continue
-
-			if(istype(atm, /obj/machinery/atmospherics/trinary/tvalve))
-				var/obj/machinery/atmospherics/trinary/tvalve/triple_valve = atm
-				if(!triple_valve.state)
-					if(src != triple_valve.parent2) // otherwise dc'd side connects to both other sides!
-						pipelines |= triple_valve.parent1
-						pipelines |= triple_valve.parent3
-				else
-					if(src != triple_valve.parent3)
-						pipelines |= triple_valve.parent1
-						pipelines |= triple_valve.parent2
-
+			machine.add_reconcile_air(src, pipelines, gas_mixtures)
 
 	if(length(members))
 		share_many_airs(gas_mixtures, members[1])

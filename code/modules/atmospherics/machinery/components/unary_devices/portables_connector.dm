@@ -8,6 +8,7 @@
 	can_unwrench = TRUE
 	layer = GAS_PIPE_VISIBLE_LAYER + GAS_FILTER_OFFSET
 	layer_offset = GAS_FILTER_OFFSET
+	reconciles_air = TRUE
 
 	var/obj/machinery/portable_atmospherics/connected_device
 
@@ -43,6 +44,10 @@
 
 /obj/machinery/atmospherics/unary/portables_connector/portableConnectorReturnAir()
 	return connected_device.portableConnectorReturnAir()
+
+/obj/machinery/atmospherics/unary/portables_connector/add_reconcile_air(datum/pipeline/origin, list/datum/pipeline/pipelines, list/datum/gas_mixture/gas_mixtures)
+	if(connected_device)
+		gas_mixtures += portableConnectorReturnAir()
 
 /obj/proc/portableConnectorReturnAir()
 	return

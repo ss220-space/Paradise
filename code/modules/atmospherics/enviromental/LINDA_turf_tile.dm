@@ -54,7 +54,7 @@
 /// Pushes what lies on this windy tile. `wind_strength` is |flow| * moles / MOLES_CELLSTANDARD from MILLA's record for this tile.
 /turf/proc/high_pressure_movements(flow_x, flow_y, wind_strength)
 	var/direction = wind_direction(flow_x, flow_y)
-	if(direction == 0)
+	if(direction == NONE)
 		return
 	// One force per tile; each atom divides it by its own grip.
 	var/force = SSair.air_push_force_scale * sqrt(max(wind_strength, 0))
@@ -78,7 +78,7 @@
 		M.experience_pressure_difference(force, direction, gravity)
 
 /proc/wind_direction(flow_x, flow_y)
-	var/direction = 0
+	var/direction = NONE
 	if(flow_x > 0.5)
 		direction |= EAST
 	if(flow_x < -0.5)
@@ -137,13 +137,13 @@
 
 /// Throw along the wind, farther and faster as r grows.
 /atom/movable/proc/air_throw(direction, r)
-	var/range = clamp(round(r, 1), 2, 7)
-	var/speed = clamp(round(r / 4, 1), 1, 4)
+	var/range = clamp(round(r, 1), AIR_PUSH_THROW_RANGE_MIN, AIR_PUSH_THROW_RANGE_MAX)
+	var/speed = clamp(round(r / AIR_PUSH_THROW_SPEED_DIVISOR, 1), 1, AIR_PUSH_THROW_SPEED_MAX)
 	throw_at(get_ranged_target_turf(src, direction, range), range, speed)
 
 /mob/living/air_push(direction, strength)
 	apply_status_effect(STATUS_EFFECT_UNBALANCED)
-	apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, 1 SECONDS, REVERSE_DIR(direction), min(10, strength * 10))
+	apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, AIR_PUSH_SLOW_DURATION, REVERSE_DIR(direction), min(AIR_PUSH_SLOW_MAX, strength * AIR_PUSH_SLOW_PER_STRENGTH))
 
 	// A player holding a movement key is slowed, not stepped.
 	if(air_push_move_key_held())
@@ -167,13 +167,13 @@
 	// A standing mob without no-slip shoes falls and lets go, like slipping on a wet floor.
 	if(body_position != LYING_DOWN && !air_push_has_no_slip())
 		stop_pulling()
-		Knockdown(clamp(r / 2, 1, 2) SECONDS)
+		Knockdown(clamp(r * AIR_PUSH_SLIP_KNOCKDOWN_PER_R, AIR_PUSH_SLIP_KNOCKDOWN_MIN, AIR_PUSH_SLIP_KNOCKDOWN_MAX))
 	// The fall does not stop the slide.
 	step(src, direction)
 
 /mob/living/air_throw(direction, r)
 	stop_pulling()
-	Knockdown(2 SECONDS)
+	Knockdown(AIR_PUSH_THROW_KNOCKDOWN)
 	return ..()
 
 /mob/living/proc/air_push_has_no_slip()
