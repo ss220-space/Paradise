@@ -31,8 +31,8 @@ use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::{AIR_MODEL, FLUX_FALLBACKS, FLUX_VENT_CONDUCTANCE};
 use meowtonin::ByondResult;
-use std::cell::RefCell;
 use std::sync::atomic::Ordering::Relaxed;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// Which solver moves the air.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -162,8 +162,8 @@ pub(crate) fn flow(
         }
         AirModel::Flux => {
             // Once per level: a dense level's loops index its array directly.
-            let stats = SCRATCH.with(|scratch| {
-                let s = &mut scratch.borrow_mut();
+            let stats = SCRATCHES.with(1, |scratches| {
+                let s = &mut scratches[0];
                 if prev.is_dense() && next.is_dense() {
                     flow_flux(
                         &prev.dense().unwrap(),
@@ -201,7 +201,8 @@ const SPREAD: u8 = 4;
 /// The tile has a mixing change waiting in `Scratch::mix_gases` and `Scratch::mix_energy`.
 const MIXED: u8 = 8;
 
-/// Per-thread working memory, on the heap: MILLA's workers have small stacks.
+/// A solve's working memory, on the heap: MILLA's workers have small stacks. Taken from
+/// `SCRATCHES` for one solve; every solve rewrites what it reads before reading it.
 struct Scratch {
     kind: Vec<u8>,
     /// `wall` of each tile, AXIS_X in bit 0 and AXIS_Y in bit 1.
@@ -291,6 +292,68 @@ impl Scratch {
         }
         self.mix_energy[i] += sign * energy;
     }
+
+    /// Frees the buffers only a tick with substeps uses (`potential`, `mix_gases`, `mix_energy`,
+    /// about half the scratch), and forgets the mixing a panic may have left waiting. A tick with
+    /// substeps makes them again, zeroed.
+    fn free_substep_buffers(&mut self) {
+        self.potential = Vec::new();
+        self.mix_gases = Vec::new();
+        self.mix_energy = Vec::new();
+        self.mixed.clear();
+    }
+}
+
+/// The scratches no solve is using, shared by MILLA's workers: a level's solve takes one, a
+/// group's joint solve one per member, and both give them back after, so the list never holds more
+/// than the most solves that ran at once. The lock is held only to take or give back.
+struct ScratchPool(Mutex<Vec<Scratch>>);
+
+static SCRATCHES: ScratchPool = ScratchPool::new();
+
+impl ScratchPool {
+    const fn new() -> Self {
+        ScratchPool(Mutex::new(Vec::new()))
+    }
+
+    /// The free list. A panic while it was locked cannot leave it half changed, so a poisoned lock
+    /// is used as it is.
+    fn free(&self) -> MutexGuard<'_, Vec<Scratch>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Runs `f` with `count` scratches, from the list or made new, and gives them back after,
+    /// also when `f` panics.
+    fn with<R>(&self, count: usize, f: impl FnOnce(&mut [Scratch]) -> R) -> R {
+        let taken = {
+            let mut free = self.free();
+            let from = free.len().saturating_sub(count);
+            free.split_off(from)
+        };
+        let mut taken = Taken {
+            pool: self,
+            scratches: taken,
+        };
+        while taken.scratches.len() < count {
+            taken.scratches.push(Scratch::new());
+        }
+        f(&mut taken.scratches)
+    }
+}
+
+/// Scratches out of a `ScratchPool`, given back when dropped.
+struct Taken<'a> {
+    pool: &'a ScratchPool,
+    scratches: Vec<Scratch>,
+}
+
+impl Drop for Taken<'_> {
+    fn drop(&mut self) {
+        for s in &mut self.scratches {
+            s.free_substep_buffers();
+        }
+        self.pool.free().append(&mut self.scratches);
+    }
 }
 
 impl Scratch {
@@ -326,10 +389,6 @@ impl Scratch {
 /// The `neighbours` slot of a border with no pressure to read: slot TILES of `p`, always 0.
 const NO_NEIGHBOUR: u16 = TILES as u16;
 const _: () = assert!(TILES < u16::MAX as usize);
-
-thread_local! {
-    static SCRATCH: RefCell<Scratch> = RefCell::new(Scratch::new());
-}
 
 /// The neighbour of `index` in direction `dir` (DIRECTIONS order), if it is on the map.
 #[inline]
@@ -1034,12 +1093,6 @@ pub(crate) struct GroupLink {
 const OPEN_ABOVE: u8 = 1 << 4;
 const OPEN_BELOW: u8 = 1 << 5;
 
-thread_local! {
-    /// One scratch per member for a group's joint solve; it grows to the largest group the thread
-    /// has run.
-    static GROUP_SCRATCH: RefCell<Vec<Scratch>> = const { RefCell::new(Vec::new()) };
-}
-
 /// Moves the air of a group of linked levels for one tick: `prevs` and `nexts` are its members,
 /// as `flow` takes one level, `links` which member lies above which, and `parity` each member's
 /// place in its chain mod 2. Under the flux model, a tile open up under a tile open down at the
@@ -1069,12 +1122,8 @@ pub(crate) fn flow_group(
         }
         return Ok(stats);
     }
-    let stats = GROUP_SCRATCH.with(|scratch| {
-        let scratches = &mut scratch.borrow_mut();
-        while scratches.len() < prevs.len() {
-            scratches.push(Scratch::new());
-        }
-        let scratches = &mut scratches[..prevs.len()];
+    // One scratch per member.
+    let stats = SCRATCHES.with(prevs.len(), |scratches| {
         // Every `next` is dense (checked above), so none of these is None.
         let mut dense_nexts: Vec<DenseMut> = nexts
             .iter_mut()
@@ -1886,6 +1935,8 @@ mod tests {
     use crate::milla::api::{internal_get_air_model, internal_set_air_model};
     use crate::milla::tick::tick_z_level;
     use scc::Bag;
+    use std::panic::AssertUnwindSafe;
+    use std::sync::Barrier;
     use std::time::Instant;
 
     const FAST: f32 = FLUX_VENT_CONDUCTANCE_MAX;
@@ -3947,9 +3998,137 @@ mod tests {
             );
             println!(
                 "SCRATCH\t{name}\theap_bytes\t{}",
-                SCRATCH.with(|scratch| scratch.borrow().heap_bytes())
+                SCRATCHES
+                    .free()
+                    .iter()
+                    .map(Scratch::heap_bytes)
+                    .max()
+                    .unwrap_or(0)
             );
         }
+    }
+
+    /// A level with a breached room of air and a sealed room of hot plasma, `shift` tiles along.
+    fn scratch_map(settings: AirSettings, shift: i32) -> Map {
+        let mut map = Map::new(settings);
+        map.room(20 + shift, 20, 40, 25, &air());
+        map.set(20 + shift - 1, 30, &Tile::new());
+        let hot = gas_tile(AtmosMode::Sealed, &[(GAS_PLASMA, 80.0)], 600.0);
+        map.room(80, 20 + shift, 15, 15, &hot);
+        map
+    }
+
+    /// `map`'s next level after a flux flow with `s`, as text: Debug prints each f32 exactly.
+    fn flow_with(map: &Map, s: &mut Scratch) -> String {
+        let prev_m = map.buffers.get_active().read().unwrap();
+        let next_m = map.buffers.get_inactive().read().unwrap();
+        let prev = prev_m.0[0].read().unwrap();
+        let mut next = next_m.0[0].write().unwrap();
+        next.copy_from(&prev);
+        if !next.walls_valid() {
+            simulate::find_walls(&mut next);
+        }
+        let stats = flow_flux(&*prev, &mut *next, &map.settings, s);
+        let tiles: Vec<&Tile> = (0..TILES).map(|i| next.get_tile(i)).collect();
+        format!("{stats:?}{tiles:?}")
+    }
+
+    #[test]
+    fn a_pooled_scratch_carries_nothing_between_solves() {
+        let settings = AirSettings::flux_for(FAST, 0.25);
+        assert!(settings.substeps > 1);
+        // A new map each time: `next` keeps what the last flow left outside the chunks it copies.
+        let expected = flow_with(&scratch_map(settings, 0), &mut Scratch::new());
+        assert!(flow_with(&scratch_map(settings, 0), &mut Scratch::new()) == expected);
+        let pool = ScratchPool::new();
+        pool.with(1, |scratches| {
+            // What another level's substepped solve and one that fell back leave, then what a
+            // group member or a panic could: something else in every buffer.
+            let s = &mut scratches[0];
+            flow_with(&scratch_map(settings, 7), s);
+            let mut capped = settings;
+            capped.max_passes = 1;
+            flow_with(&scratch_map(capped, 3), s);
+            s.kind.fill(EXPOSED);
+            s.walls.fill(3);
+            s.open.fill(u8::MAX);
+            s.flags.fill(u8::MAX);
+            s.n_old.fill(7.0);
+            s.temperature.fill(123.0);
+            s.p[..TILES].fill(9.0);
+            s.rhs.fill(5.0);
+            s.potential = vec![1.0; TILES];
+            s.neighbours.fill([0; 4]);
+            s.conductance.fill([1.0; 4]);
+            s.inv_diagonal.fill(2.0);
+            s.tolerance.fill(1e9);
+            s.pressure[0].fill(4.0);
+            s.pressure[1].fill(4.0);
+            s.solve[0].push(5);
+            s.solve[1].push(6);
+            s.order.push(7);
+            s.mix_gases = vec![[1.0; GAS_COUNT]; TILES];
+            s.mix_energy = vec![1.0; TILES];
+            s.mixed.push(index(30, 30) as u32);
+            s.join.push((1, 1));
+            s.group_order.push(3);
+        });
+        {
+            let free = pool.free();
+            assert_eq!(free.len(), 1);
+            let s = &free[0];
+            assert_eq!(
+                s.potential.capacity() + s.mix_gases.capacity() + s.mix_energy.capacity(),
+                0
+            );
+        }
+        // One substep first: it runs the mixing apply loop over `mixed` without rebuilding
+        // `mix_gases`, so an index left in `mixed` would read the freed buffer.
+        let single = AirSettings::flux(FAST);
+        assert_eq!(single.substeps, 1);
+        let expected_single = flow_with(&scratch_map(single, 0), &mut Scratch::new());
+        let level = scratch_map(single, 0);
+        assert!(pool.with(1, |scratches| flow_with(&level, &mut scratches[0])) == expected_single);
+        for _ in 0..2 {
+            let level = scratch_map(settings, 0);
+            assert!(pool.with(1, |scratches| flow_with(&level, &mut scratches[0])) == expected);
+        }
+    }
+
+    #[test]
+    fn scratch_pool_gives_back_after_a_panic_and_through_a_poisoned_lock() {
+        let pool = ScratchPool::new();
+        let solve =
+            std::panic::catch_unwind(AssertUnwindSafe(|| pool.with(2, |_| panic!("solve"))));
+        assert!(solve.is_err());
+        assert_eq!(pool.free().len(), 2);
+        let held = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            let _free = pool.0.lock();
+            panic!("held");
+        }));
+        assert!(held.is_err() && pool.0.is_poisoned());
+        pool.with(3, |scratches| assert_eq!(scratches.len(), 3));
+        assert_eq!(pool.free().len(), 3);
+    }
+
+    #[test]
+    fn scratch_pool_holds_no_more_than_ran_at_once() {
+        let pool = ScratchPool::new();
+        pool.with(2, |_| pool.with(1, |_| ()));
+        assert_eq!(pool.free().len(), 3);
+        for _ in 0..5 {
+            pool.with(2, |_| ());
+            pool.with(1, |_| ());
+        }
+        assert_eq!(pool.free().len(), 3);
+        // Four at once, each waiting inside its solve for the others: the lock is not held there.
+        let barrier = Barrier::new(4);
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| pool.with(1, |_| barrier.wait()));
+            }
+        });
+        assert_eq!(pool.free().len(), 4);
     }
 
     /// The tick lengths the D-033 tests compare: 4, 6.7 and 10 cycles per second.
