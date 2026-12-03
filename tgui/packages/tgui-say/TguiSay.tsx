@@ -95,13 +95,15 @@ export const TguiSay = () => {
   };
 
   function handleButtonClick(event: React.MouseEvent<HTMLButtonElement>): void {
-    setupDrag();
+    const offsetReady = setupDrag();
     isDragging.current = true;
     setTimeout(() => {
       // So the button doesn't jump around accidentally
-      if (isDragging.current) {
-        dragStartHandler(event.nativeEvent);
-      }
+      offsetReady.then(() => {
+        if (isDragging.current) {
+          dragStartHandler(event.nativeEvent);
+        }
+      });
     }, 50);
   }
 
