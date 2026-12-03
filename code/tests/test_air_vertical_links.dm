@@ -319,9 +319,9 @@
 			continue
 		for(var/turf/simulated/T in block(locate(1, 1, z), locate(world.maxx, world.maxy, z)))
 			// Airless floors (solar arrays, test chambers) are open to space by design.
-			if(T.blocks_air || T.initial_gas_mix == AIRLESS_ATMOS || istype(get_area(T), /area/space))
+			if(T.blocks_air || T.initial_gas_mix == AIRLESS_ATMOS || isspacearea(get_area(T)))
 				continue
-			if(istype(GET_TURF_ABOVE(T), /turf/space))
+			if(isspaceturf(GET_TURF_ABOVE(T)))
 				candidates += T
 	if(!length(candidates))
 		log_world("air_station_floors_have_a_roof: no station floor under space, or no linked station level")
