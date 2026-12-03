@@ -22,6 +22,7 @@ Add `[IDB IGNORE]` or `[MDB IGNORE]` to switch off IconDiffBot2 or MapDiffBot2, 
 Copy `.github/PULL_REQUEST_TEMPLATE.md` and write under each heading, above its comments:
 
 - «Что этот ПР делает»: for a bug fix, the report link or the steps to reproduce.
+- «Почему именно так»: name at least one alternative you considered and why you dropped it, or say there was none for a trivial change; reviewers judge the approach from this.
 - «Демонстрация изменений»: screenshots or video inside the `<details>` block when sprites, maps or UI change; otherwise say none are needed.
 - «Список изменений»: check each tag against `tools/pull_request_hooks/changelogConfig.js`.
 

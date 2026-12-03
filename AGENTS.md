@@ -31,7 +31,7 @@ Guide for AI agents and AI reviewers (Qodo, Greptile) working in this repository
 
 ## Pull requests and commits
 
-- PR title and body are in Russian. Fill the sections of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md): «Что этот ПР делает» (include how the change was tested), «Почему это хорошо для игры», «Демонстрация изменений», «Список изменений».
+- PR title and body are in Russian. Fill the sections of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md): «Что этот ПР делает» (include how the change was tested), «Цель и почему это хорошо для игры» (the goal, the direction, and the larger work it belongs to), «Почему именно так» (the chosen approach, the alternatives considered and why they were dropped, the trade-offs), «Демонстрация изменений», «Список изменений».
 - A `Type:` prefix in the title (`Fix:`, `Perf:`, `Refactor:`, `Code:`, `Chore:`, `Admin:`) is common among maintainers but not required.
 - The `:cl:` … `/:cl:` block feeds the in-game changelog. Each line is `tag: text`, with a tag from [`tools/pull_request_hooks/changelogConfig.js`](tools/pull_request_hooks/changelogConfig.js); unknown tags are dropped silently. Delete the block when players won't notice the change. Never edit `html/changelogs/` by hand: a bot writes it after merge.
 - Commit messages are in English.
@@ -53,7 +53,8 @@ Not enforced by CI; reviewers should flag these:
 - `UID()` instead of `\ref`; early returns instead of deep nesting; named defines instead of magic numbers and strings.
 - `typecacheof()` (it includes subtypes) for type lookups in hot paths, instead of chains of `istype()`.
 - `istype(src, /type)` in a proc of that type; operator spacing; snake_case type paths.
-- `///` doc comments on new procs and vars (see AUTODOC). Comments say what the code does, not why a change was made or what it used to do.
+- `///` doc comments on new procs and vars (see AUTODOC): what a var holds; what a proc takes, returns and changes.
+- Other comments explain only a reason the code can't show: a constraint, a workaround, an ordering, a BYOND quirk. No comments that restate what the code does (they go stale and mislead), and none about what the code used to do or what a PR changed.
 - Per-tick cost: work in `process()`, `Life()` or signal handlers that run often must not allocate lists or strings it can avoid, or scan `world`. `ui_data()` runs on every UI update; heavy, static lists go in `ui_static_data()`.
 - Hot loops (see OPTIMIZATION): `as anything` when the list's contents are known, but not over `view()`, `range()` and similar built-ins; `for(var/key, value in list)` instead of a second `list[key]` lookup; loop-invariant results and globals cached in locals; `list[key]` instead of `key in list` for membership; `values_sum()` and the other `values_*` procs on numeric associative lists.
 
