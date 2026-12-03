@@ -376,22 +376,22 @@
 		restock(installed_refill)
 
 /obj/machinery/vending/update_icon(updates = ALL)
-	if(skip_non_primary_icon_updates && !(stat & (NOPOWER|BROKEN)))
+	if(skip_non_primary_icon_updates && !is_operational)
 		return ..(NONE)
 	return ..()
 
 /obj/machinery/vending/update_overlays()
 	. = ..()
 
-	if((stat & NOPOWER) || force_no_power_icon_state)
-		if(broken_overlay && (stat & BROKEN))
+	if((machine_stat & NOPOWER) || force_no_power_icon_state)
+		if(broken_overlay && (machine_stat & BROKEN))
 			. += broken_overlay
 
 		if(panel_overlay && panel_open)
 			. += panel_overlay
 		return
 
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		if(broken_overlay)
 			. += broken_overlay
 		if(broken_lightmask_overlay)
@@ -441,7 +441,7 @@
 
 /obj/machinery/vending/power_change(forced = FALSE)
 	. = ..()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		set_light(light_range_on, light_power_on, l_on = TRUE)
@@ -483,7 +483,7 @@
 	if(flickering)
 		return FALSE
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return FALSE
 
 	flickering = TRUE
@@ -745,7 +745,7 @@
 
 	if(istype(I, refill_canister))
 		add_fingerprint(user)
-		if(stat & (BROKEN|NOPOWER))
+		if(!is_operational)
 			balloon_alert(user, "автомат не работает!")
 			return ATTACK_CHAIN_PROCEED
 		if(!panel_open)
@@ -985,7 +985,7 @@
 	return attack_hand(user)
 
 /obj/machinery/vending/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(tilted)
@@ -1328,7 +1328,7 @@
 */
 
 /obj/machinery/vending/process()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(!active)
@@ -1347,7 +1347,7 @@
 		throw_item()
 
 /obj/machinery/vending/proc/speak(message)
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 	if(!message)
 		return
@@ -1355,10 +1355,9 @@
 	atom_say(message, use_tts = FALSE)
 
 /obj/machinery/vending/obj_break(damage_flag)
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return
-
-	stat |= BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 	update_icon(UPDATE_OVERLAYS)
 
 	if(vandal_secure)

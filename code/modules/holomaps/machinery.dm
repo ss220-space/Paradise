@@ -56,7 +56,7 @@
 	floor_markings.pixel_w = -src.pixel_x
 	floor_markings.pixel_z = -src.pixel_y
 	add_overlay(floor_markings)
-	..()
+	. = ..()
 	component_parts = list()
 	component_parts += new /obj/item/circuitboard/machine/station_map(null)
 	component_parts += new /obj/item/stock_parts/scanning_module(null)
@@ -67,9 +67,8 @@
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 
-	return INITIALIZE_HINT_LATELOAD
 
-/obj/machinery/station_map/LateInitialize()
+/obj/machinery/station_map/post_machine_initialize()
 	. = ..()
 	if(SSholomaps.initialized)
 		setup_holomap()
@@ -101,7 +100,7 @@
 
 /// Tries to open the map for the given mob. Returns FALSE if it doesn't meet the criteria, TRUE if the map successfully opened with no runtimes.
 /obj/machinery/station_map/proc/open_map(mob/user)
-	if(!anchored || (stat & (NOPOWER | BROKEN)) || !user?.client || panel_open || user.hud_used.holomap.used_station_map)
+	if(!anchored || !is_operational || !user?.client || panel_open || user.hud_used.holomap.used_station_map)
 		return FALSE
 
 	if(!holomap_datum)
@@ -161,7 +160,7 @@
 	attack_hand(user)
 
 /obj/machinery/station_map/process()
-	if((stat & (NOPOWER | BROKEN)) || !anchored)
+	if(!is_operational || !anchored)
 		close_map()
 
 /obj/machinery/station_map/proc/check_position(mob/moved_mob)
@@ -203,13 +202,14 @@
 	. = ..()
 	update_icon()
 
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light(HOLOMAP_LIGHT_OFF)
 	else
 		set_light(HOLOMAP_LOW_LIGHT)
 
 /obj/machinery/station_map/proc/set_broken()
-	stat |= BROKEN
+
+	set_machine_stat(machine_stat | BROKEN)
 	update_icon()
 
 /obj/machinery/station_map/update_icon()
@@ -218,11 +218,11 @@
 		return //Not yet.
 
 	cut_overlays()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		icon_state = "station_map_broken"
 	else if(panel_open)
 		icon_state = "station_map_opened"
-	else if((stat & NOPOWER) || !anchored)
+	else if((machine_stat & NOPOWER) || !anchored)
 		icon_state = "station_map_off"
 	else
 		icon_state = initial(icon_state)

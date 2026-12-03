@@ -33,7 +33,7 @@
 /obj/machinery/bodyscanner/power_change(forced = FALSE)
 	if(!..())
 		return
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(!is_operational)
 		set_light(2)
 	else
 		set_light_on(FALSE)
@@ -172,7 +172,7 @@
 	if(..())
 		return TRUE
 
-	if(stat & (NOPOWER|BROKEN))
+	if(is_operational)
 		return
 
 	if(occupant == user)
@@ -390,7 +390,7 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 /obj/machinery/bodyscanner/ui_act(action, params)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE

@@ -65,10 +65,10 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 	qdel(src)
 
 /obj/machinery/gravity_generator/proc/set_broken()
-	stat |= BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/gravity_generator/proc/set_fix()
-	stat &= ~BROKEN
+	set_machine_stat(machine_stat & ~BROKEN)
 
 /*
  * MARK: Part Generator
@@ -101,7 +101,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 
 /obj/machinery/gravity_generator/part/set_broken()
 	..()
-	if(main_part && !(main_part.stat & BROKEN))
+	if(main_part && !(main_part.machine_stat & BROKEN))
 		main_part.set_broken()
 
 /obj/machinery/gravity_generator/part/proc/on_update_icon(obj/machinery/gravity_generator/source, updates, updated)
@@ -181,7 +181,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 /obj/machinery/gravity_generator/main/set_broken()
 	. = ..()
 	for(var/obj/machinery/gravity_generator/internal_part as anything in generator_parts)
-		if(!(internal_part.stat & BROKEN))
+		if(!(internal_part.machine_stat & BROKEN))
 			internal_part.set_broken()
 	center_part.cut_overlays()
 	charge_count = 0
@@ -193,7 +193,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 /obj/machinery/gravity_generator/main/set_fix()
 	. = ..()
 	for(var/obj/machinery/gravity_generator/internal_part as anything in generator_parts)
-		if(internal_part.stat & BROKEN)
+		if(internal_part.machine_stat & BROKEN)
 			internal_part.set_fix()
 	broken_state = FALSE
 	update_icon(UPDATE_ICON_STATE)
@@ -203,7 +203,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 
 /obj/machinery/gravity_generator/main/examine(mob/user)
 	. = ..()
-	if(!(stat & BROKEN))
+	if(!(machine_stat & BROKEN))
 		return
 	switch(broken_state)
 		if(GRAV_NEEDS_SCREWDRIVER)
@@ -216,7 +216,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 			. += span_notice("Новую обшивку теперь остается только <b>прикрутить</b> на место.")
 
 /obj/machinery/gravity_generator/main/attackby(obj/item/I, mob/user, params)
-	if(user.a_intent == INTENT_HARM || !(stat & BROKEN) || broken_state != GRAV_NEEDS_PLASTEEL || !istype(I, /obj/item/stack/sheet/plasteel))
+	if(user.a_intent == INTENT_HARM || !(machine_stat & BROKEN) || broken_state != GRAV_NEEDS_PLASTEEL || !istype(I, /obj/item/stack/sheet/plasteel))
 		return ..()
 
 	add_fingerprint(user)
@@ -286,7 +286,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 	data["charge_count"] = charge_count
 	data["charging_state"] = charging_state
 	data["on"] = on
-	data["operational"] = (stat & BROKEN) ? FALSE : TRUE
+	data["operational"] = is_operational
 
 	return data
 
@@ -307,18 +307,18 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 /obj/machinery/gravity_generator/main/power_change(forced = FALSE)
 	. = ..()
 	if(SSticker.current_state == GAME_STATE_PLAYING)
-		investigate_log("has [stat & NOPOWER ? "lost" : "regained"] power.", INVESTIGATE_GRAVITY)
+		investigate_log("has [machine_stat & NOPOWER ? "lost" : "regained"] power.", INVESTIGATE_GRAVITY)
 	set_power()
 
 /obj/machinery/gravity_generator/main/get_status()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return "fix[min(broken_state, 3)]"
 	return on || charging_state != GRAV_POWER_IDLE ? "on" : "off"
 
 // Set the charging state based on power/breaker.
 /obj/machinery/gravity_generator/main/proc/set_power()
 	var/new_state = FALSE
-	if(stat & (NOPOWER|BROKEN) || !breaker)
+	if(!is_operational || !breaker)
 		new_state = FALSE
 	else if(breaker)
 		new_state = TRUE
@@ -366,7 +366,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 
 // Charge/Discharge and turn on/off gravity when you reach 0/100 percent.
 /obj/machinery/gravity_generator/main/process()
-	if((stat & BROKEN) || charging_state == GRAV_POWER_IDLE)
+	if(!is_operational || charging_state == GRAV_POWER_IDLE)
 		return
 	if(charging_state == GRAV_POWER_UP && charge_count >= 100)
 		enable()

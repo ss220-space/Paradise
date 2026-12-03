@@ -99,7 +99,7 @@
 	return ..()
 
 /obj/machinery/computer/sat_control/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(..())

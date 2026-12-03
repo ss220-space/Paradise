@@ -405,7 +405,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 		if(..(user))
 			return
 
-		if(stat & (NOPOWER|BROKEN))
+		if(!is_operational)
 			return
 
 		ui_interact(user)
@@ -509,7 +509,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 		return FALSE // don't update uis
 	if(irradiating) // Make sure that it isn't already irradiating someone...
 		return FALSE // don't update uis
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	add_fingerprint(usr)

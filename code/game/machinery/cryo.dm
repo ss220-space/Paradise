@@ -44,7 +44,7 @@
 
 /obj/machinery/atmospherics/unary/cryo_cell/power_change(forced = FALSE)
 	..()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		set_light(1.5, 1, LIGHT_COLOR_CYAN)
@@ -272,7 +272,7 @@
 /obj/machinery/atmospherics/unary/cryo_cell/ui_act(action, params)
 	if(..() || usr == occupant)
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE

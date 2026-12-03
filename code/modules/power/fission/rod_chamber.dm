@@ -64,10 +64,9 @@
 	component_parts += new /obj/item/stack/cable_coil(src, 5)
 	RefreshParts()
 	update_icon(UPDATE_OVERLAYS)
-	return INITIALIZE_HINT_LATELOAD
 
 // Needs to be late so it does not initialize before the reactor or the other neighbors are ready
-/obj/machinery/atmospherics/reactor_chamber/LateInitialize()
+/obj/machinery/atmospherics/reactor_chamber/post_machine_initialize()
 	. = ..()
 	find_link()
 	update_icon(UPDATE_OVERLAYS)
@@ -487,7 +486,7 @@
 	lockout = TRUE
 	addtimer(CALLBACK(src, PROC_REF(finish_raise_anim)), 0.7 SECONDS)
 	update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
-	density = TRUE
+	set_density(TRUE)
 	operational = FALSE
 	enriching = FALSE
 	requirements_met = FALSE
@@ -517,7 +516,7 @@
 	lockout = FALSE
 
 /obj/machinery/atmospherics/reactor_chamber/proc/lower(playsound = TRUE)
-	density = FALSE
+	set_density(FALSE)
 	layer = BELOW_OBJ_LAYER
 	if(playsound)
 		playsound(loc, 'sound/items/deconstruct.ogg', 50, TRUE)

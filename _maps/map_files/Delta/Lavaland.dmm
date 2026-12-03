@@ -625,7 +625,7 @@
 /turf/simulated/floor/bluegrid,
 /area/mine/maintenance)
 "cm" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
 	},
@@ -7849,7 +7849,7 @@
 /turf/simulated/floor/plasteel,
 /area/mine/laborcamp)
 "TF" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/mine/eva)

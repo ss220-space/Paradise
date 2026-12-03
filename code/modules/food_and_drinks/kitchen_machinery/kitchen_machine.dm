@@ -350,7 +350,7 @@
 ************************************/
 
 /obj/machinery/kitchen_machine/proc/cook(mob/user)
-	if(use_power != NO_POWER_USE && stat & (NOPOWER|BROKEN))
+	if(use_power != NO_POWER_USE && !is_operational)
 		return
 	CALCULATE_SKILL_MOD(user, COOKING_SPEED_MOD, cooking_skill_mod)
 	start()
@@ -470,7 +470,7 @@
 		if(use_power == NO_POWER_USE)
 			sleep(10)
 			continue
-		if(stat & (NOPOWER|BROKEN))
+		if(!is_operational)
 			return 0
 		use_power(500)
 		sleep(10)

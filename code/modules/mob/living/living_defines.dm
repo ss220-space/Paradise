@@ -223,3 +223,5 @@
 
 	/// List of changes to body temperature, used by desease symtoms like fever
 	var/list/body_temp_changes
+
+	var/ventcrawl_layer = PIPING_LAYER_DEFAULT

@@ -40822,7 +40822,7 @@
 /area/centcom/syndicate_base/infiltrators)
 "sBt" = (
 /obj/machinery/iv_drip,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/centcom/vox_station)
 "sBu" = (

@@ -85,7 +85,7 @@
 			min_weed_rate = 0
 
 /obj/machinery/plantgenes/update_icon_state()
-	if((stat & (BROKEN|NOPOWER)))
+	if(!is_operational)
 		icon_state = "dnamod-off"
 	else
 		icon_state = "dnamod"

@@ -570,3 +570,13 @@ GAME_VERB_SRC(/obj/item/pipe, flip, view(1), "Перевернуть трубу"
 	return ..()
 
 #undef CIRC_RIGHT
+
+/obj/item/pipe/proc/set_piping_layer(new_layer = PIPING_LAYER_DEFAULT)
+	var/obj/machinery/atmospherics/fakeA = pipe_type
+
+	if(initial(fakeA.pipe_flags) & PIPING_ALL_LAYER)
+		new_layer = PIPING_LAYER_DEFAULT
+	piping_layer = new_layer
+
+	PIPING_LAYER_SHIFT(src, piping_layer)
+	layer = initial(layer) + ((piping_layer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_LCHANGE)

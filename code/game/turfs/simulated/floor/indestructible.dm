@@ -1,5 +1,5 @@
 /turf/simulated/floor/indestructible
-	explosion_vertical_block = 50
+	explosion_vertical_block = INFINITY
 
 /turf/simulated/floor/indestructible/ex_act(severity, target)
 	return
@@ -340,7 +340,7 @@
 	icon_state = "desert7"
 	density = TRUE
 	opacity = TRUE
-	explosion_block = 2
+	explosive_resistance = 2
 
 /obj/effect/beach_water_overlay
 	name = "Water overlay that you shouldn't see"

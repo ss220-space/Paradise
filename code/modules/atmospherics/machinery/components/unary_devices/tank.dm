@@ -1,6 +1,6 @@
 /obj/machinery/atmospherics/unary/tank
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/tank.dmi'
-	icon_state = MAP_SWITCH("air_map", "air")
+	icon_state = MAP_SWITCH("air", "air_map")
 	layer = GAS_PIPE_VISIBLE_LAYER
 	name = "pressure tank"
 	desc = "A large vessel containing pressurized gas."
@@ -43,37 +43,37 @@
 
 /obj/machinery/atmospherics/unary/tank/oxygen
 	name = "Pressure Tank (Oxygen)"
-	icon_state = MAP_SWITCH("o2_map", "o2")
+	icon_state = MAP_SWITCH("o2", "o2_map")
 	gas_type = /datum/gas/oxygen
 
 /obj/machinery/atmospherics/unary/tank/nitrogen
 	name = "Pressure Tank (Nitrogen)"
-	icon_state = MAP_SWITCH("n2_map", "n2")
+	icon_state = MAP_SWITCH("n2", "n2_map")
 	gas_type = /datum/gas/nitrogen
 
 /obj/machinery/atmospherics/unary/tank/carbon_dioxide
 	name = "Pressure Tank (Carbon Dioxide)"
-	icon_state = MAP_SWITCH("co2_map", "co2")
+	icon_state = MAP_SWITCH("co2", "co2_map")
 	gas_type = /datum/gas/carbon_dioxide
 
 /obj/machinery/atmospherics/unary/tank/toxins
 	name = "Pressure Tank (Toxins)"
-	icon_state = MAP_SWITCH("toxins_map", "toxins")
+	icon_state = MAP_SWITCH("toxins", "toxins_map")
 	gas_type = /datum/gas/plasma
 
 /obj/machinery/atmospherics/unary/tank/nitrous_oxide
 	name = "Pressure Tank (Nitrous Oxide)"
-	icon_state = MAP_SWITCH("n2o_map", "n2o")
+	icon_state = MAP_SWITCH("n2o", "n2o_map")
 	gas_type = /datum/gas/nitrous_oxide
 
 /obj/machinery/atmospherics/unary/tank/oxygen_agent_b
 	name = "Unidentified Gas Tank"
 	desc = "A large vessel containing an unknown pressurized gas."
 	icon_state = "agent_b_map"
-	icon_state = MAP_SWITCH("agent_b_map", "agent_b")
+	icon_state = MAP_SWITCH("agent_b", "agent_b_map")
 	gas_type = /datum/gas/agent_b
 	gas_amount = 50
 
 /obj/machinery/atmospherics/unary/tank/air/ninja
 	desc = "Despite looking like CO2 vessel this one definetly contains breathable air. It's even written on it. By something sharp..."
-	icon_state = MAP_SWITCH("co2_map", "co2")
+	icon_state = MAP_SWITCH("co2", "co2_map")

@@ -187,7 +187,6 @@
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_SURVIVAL_TITANIUM_WALLS + SMOOTH_GROUP_AIRLOCK + SMOOTH_GROUP_WINDOW_FULLTILE
 	explosion_block = 3
-	level = 3
 	glass_type = /obj/item/stack/sheet/titaniumglass
 	glass_amount = 2
 
@@ -428,7 +427,7 @@
 /obj/structure/fans/tiny
 	name = "tiny fan"
 	desc = "Небольшой вентилятор, создающий постоянный поток воздуха."
-	layer = TURF_LAYER+0.1
+	layer = ABOVE_NORMAL_TURF_LAYER
 	density = FALSE
 	icon_state = "fan_tiny"
 	buildstackamount = 2

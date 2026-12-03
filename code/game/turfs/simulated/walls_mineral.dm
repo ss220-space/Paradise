@@ -18,7 +18,7 @@
 	icon = 'icons/turf/walls/gold_wall.dmi'
 	icon_state = "gold"
 	sheet_type = /obj/item/stack/sheet/mineral/gold
-	explosion_block = 0 //gold is a soft metal you dingus.
+	explosive_resistance = 0 //gold is a soft metal you dingus.
 	base_icon_state = "gold_wall"
 	canSmoothWith = SMOOTH_GROUP_GOLD_WALLS
 	smoothing_groups = SMOOTH_GROUP_GOLD_WALLS
@@ -41,7 +41,7 @@
 	icon = 'icons/turf/walls/diamond_wall.dmi'
 	icon_state = "diamond"
 	sheet_type = /obj/item/stack/sheet/mineral/diamond
-	explosion_block = 3
+	explosive_resistance = 3
 	base_icon_state = "diamond_wall"
 	canSmoothWith = SMOOTH_GROUP_DIAMOND_WALLS
 	smoothing_groups = SMOOTH_GROUP_DIAMOND_WALLS
@@ -64,7 +64,7 @@
 	icon = 'icons/turf/walls/sandstone_wall.dmi'
 	icon_state = "sandstone"
 	sheet_type = /obj/item/stack/sheet/mineral/sandstone
-	explosion_block = 0
+	explosive_resistance = 0
 	base_icon_state = "sandstone_wall"
 	canSmoothWith = SMOOTH_GROUP_SANDSTONE_WALLS
 	smoothing_groups = SMOOTH_GROUP_SANDSTONE_WALLS
@@ -196,7 +196,7 @@
 	smooth = SMOOTH_BITMASK
 	sheet_type = /obj/item/stack/sheet/wood
 	hardness = 70
-	explosion_block = 0
+	explosive_resistance = 0
 
 /turf/simulated/wall/mineral/wood/add_debris_element()
 	generate_debris_handler(DEBRIS_WOOD, -40, 5)
@@ -237,7 +237,7 @@
 	base_icon_state = "abductor_wall"
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	sheet_type = /obj/item/stack/sheet/mineral/abductor
-	explosion_block = 3
+	explosive_resistance = 3
 	canSmoothWith = SMOOTH_GROUP_ABDUCTOR_WALLS
 	smoothing_groups = SMOOTH_GROUP_ABDUCTOR_WALLS
 
@@ -264,7 +264,7 @@
 	icon = 'icons/turf/walls/shuttle/shuttle_wall.dmi'
 	icon_state = "shuttle-0"
 	base_icon_state = "shuttle"
-	explosion_block = 3
+	explosive_resistance = 3
 	flags_ricochet = RICOCHET_SHINY | RICOCHET_HARD | RICOCHET_BALLISTIC | RICOCHET_SPECIAL
 	sheet_type = /obj/item/stack/sheet/mineral/titanium
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
@@ -362,7 +362,7 @@
 	icon = 'icons/turf/walls/plastitanium_wall.dmi'
 	icon_state = "plastitanium_wall-0"
 	base_icon_state = "plastitanium_wall"
-	explosion_block = 4
+	explosive_resistance = 4
 	sheet_type = /obj/item/stack/sheet/mineral/plastitanium
 	smooth = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	smoothing_groups = SMOOTH_GROUP_PLASTITANIUM_WALLS

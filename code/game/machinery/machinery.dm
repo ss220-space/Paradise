@@ -98,7 +98,7 @@
 	interaction_flags_atom = INTERACT_ATOM_ATTACK_HAND | INTERACT_ATOM_UI_INTERACT
 	blocks_emissive = EMISSIVE_BLOCK_GENERIC
 
-	var/stat = 0
+	var/machine_stat = 0
 	var/use_power = IDLE_POWER_USE
 		//0 = dont run the auto
 		//1 = run auto, use idle
@@ -124,6 +124,10 @@
 	var/processing_flags = START_PROCESSING_ON_INIT
 	/// What subsystem this machine will use, which is generally SSmachines or SSfastprocess. By default all machinery use SSmachines. This fires a machine's process() roughly every 2 seconds.
 	var/subsystem_type = /datum/controller/subsystem/machines
+	/// Is this machine currently in the atmos machinery queue?
+	var/atmos_processing = FALSE
+	/// A combination of factors such as having power, not being broken and so on. Boolean.
+	var/is_operational = TRUE
 
 /obj/machinery/Initialize(mapload)
 	if(!armor)
@@ -140,6 +144,22 @@
 		begin_processing()
 
 	power_change()
+	return INITIALIZE_HINT_LATELOAD
+
+/obj/machinery/LateInitialize()
+	SHOULD_NOT_OVERRIDE(TRUE)
+	post_machine_initialize()
+
+/**
+ * Called in LateInitialize meant to be the machine replacement to it
+ * This sets up power for the machine and requires parent be called,
+ * ensuring power works on all machines unless exempted with NO_POWER_USE.
+ * This is the proc to override if you want to do anything in LateInitialize.
+ */
+/obj/machinery/proc/post_machine_initialize()
+	PROTECTED_PROC(TRUE)
+	SHOULD_CALL_PARENT(TRUE)
+	return
 
 /obj/machinery/Destroy()
 	if(myArea)
@@ -242,17 +262,55 @@
 	SHOULD_NOT_SLEEP(TRUE)
 	return PROCESS_KILL
 
+///Called when we want to change the value of the machine_stat variable. Holds bitflags.
+/obj/machinery/proc/set_machine_stat(new_value)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(new_value == machine_stat)
+		return
+	. = machine_stat
+	machine_stat = new_value
+	on_set_machine_stat(.)
+
+///Called when the value of `machine_stat` changes, so we can react to it.
+/obj/machinery/proc/on_set_machine_stat(old_value)
+	PROTECTED_PROC(TRUE)
+
+	//From off to on.
+	if((old_value & (NOPOWER|BROKEN|MAINT)) && !(machine_stat & (NOPOWER|BROKEN|MAINT)))
+		set_is_operational(TRUE)
+		return
+	//From on to off.
+	if(machine_stat & (NOPOWER|BROKEN|MAINT))
+		set_is_operational(FALSE)
+
+///Called when we want to change the value of the `is_operational` variable. Boolean.
+/obj/machinery/proc/set_is_operational(new_value)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(new_value == is_operational)
+		return
+	. = is_operational
+	is_operational = new_value
+	on_set_is_operational(.)
+
+///Called when the value of `is_operational` changes, so we can react to it.
+/obj/machinery/proc/on_set_is_operational(old_value)
+	PROTECTED_PROC(TRUE)
+
+	return
+
 /obj/machinery/emp_act(severity)
-	var/protection = SEND_SIGNAL(src, COMSIG_ATOM_PRE_EMP_ACT, severity)
-	if(!(protection & EMP_PROTECT_SELF) && use_power && !stat)
-		use_power(7500/severity)
-		. = TRUE
-	return ..(severity, protection)
+	. = ..()
+	if(!use_power || machine_stat || (. & EMP_PROTECT_SELF))
+		return
+	use_power(7.5 KILO JOULES / severity)
+	new /obj/effect/temp_visual/emp(loc)
 
 /obj/machinery/default_welder_repair(mob/user, obj/item/I)
 	. = ..()
 	if(.)
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 
 //sets the use_power var and then forces an area power update
 /obj/machinery/proc/update_use_power(new_use_power)
@@ -274,14 +332,9 @@
 		return 1
 	return 0
 
-/obj/machinery/proc/operable(additional_flags = 0)
-	return !inoperable(additional_flags)
-
-/obj/machinery/proc/inoperable(additional_flags = 0)
-	return (stat & (NOPOWER|BROKEN|additional_flags))
 
 /obj/machinery/ui_status(mob/user, datum/ui_state/state)
-	if(!interact_offline && (stat & (NOPOWER|BROKEN)))
+	if(!interact_offline && !is_operational)
 		return UI_CLOSE
 
 	return ..()
@@ -333,16 +386,13 @@
 			add_fingerprint(user)
 		return FALSE
 
-	if(!interact_offline && stat & (NOPOWER|BROKEN|MAINT))
+	if(!interact_offline && !is_operational)
 		return TRUE
 
 	if(has_prints())
 		add_fingerprint(user)
 
 	return ..()
-
-/obj/machinery/proc/is_operational()
-	return !(stat & (NOPOWER|BROKEN|MAINT))
 
 /obj/machinery/CheckParts(list/parts_list)
 	..()
@@ -373,7 +423,7 @@
 
 /obj/machinery/obj_break(damage_flag)
 	if(!(obj_flags & NODECONSTRUCT))
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/proc/default_deconstruction_crowbar(mob/user, obj/item/I, ignore_panel = 0)
 	add_fingerprint(user)
@@ -440,7 +490,7 @@
 
 	if(istype(item, /obj/item/stack/nanopaste))
 		var/obj/item/stack/nanopaste/nanopaste = item
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			to_chat(user, span_notice("[src] is too damaged to be fixed with nanopaste!"))
 			return ATTACK_CHAIN_PROCEED
 		if(obj_integrity == max_integrity)
@@ -521,7 +571,7 @@
 
 /obj/machinery/examine(mob/user)
 	. = ..()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		. += span_notice("It looks broken and non-functional.")
 	if(!(resistance_flags & INDESTRUCTIBLE))
 		if(resistance_flags & ON_FIRE)
@@ -601,7 +651,7 @@
 	return FALSE
 
 /obj/machinery/proc/shock(mob/living/user, prb)
-	if(!istype(user) || inoperable())
+	if(!istype(user) || !is_operational)
 		return FALSE
 	CALCULATE_SKILL_MOD(user, ELECTRICITY_NEGATIVE_CHANCE_MOD, prob_mod)
 	if(!prob(prb * prob_mod))
@@ -686,6 +736,7 @@
 	var/old_value = panel_open
 	panel_open = new_value
 	on_set_panel_open(old_value)
+	update_appearance()
 
 ///Called when the value of `panel_open` changes, so we can react to it.
 /obj/machinery/proc/on_set_panel_open(old_value)

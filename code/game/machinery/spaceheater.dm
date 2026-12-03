@@ -58,12 +58,11 @@
 		. += span_notice("The charge meter reads [cell ? round(cell.percent(),1) : 0]%.")
 
 /obj/machinery/space_heater/emp_act(severity)
-	if(stat & (BROKEN|NOPOWER))
-		..(severity)
-		return
+	if(!is_operational)
+		return ..(severity)
 	if(cell)
 		cell.emp_act(severity)
-	..(severity)
+	return ..(severity)
 
 /obj/machinery/space_heater/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)

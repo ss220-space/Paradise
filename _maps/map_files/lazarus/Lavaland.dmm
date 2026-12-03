@@ -2344,7 +2344,7 @@
 /area/ruin/unpowered/safe_cave)
 "nS" = (
 /obj/item/beacon,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/baseturf_helper/lava_land/surface,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -3401,7 +3401,7 @@
 /area/mine/lobby)
 "uG" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/dark,
 /area/mine/cafeteria)
 "uH" = (
@@ -6837,7 +6837,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkfull"
 	},

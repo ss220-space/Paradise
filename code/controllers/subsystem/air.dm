@@ -1,4 +1,3 @@
-#define SSAIR_DEFERREDPIPENETS 1
 #define SSAIR_PIPENETS 2
 #define SSAIR_ATMOSMACHINERY 3
 #define SSAIR_INTERESTING_TILES 4
@@ -69,10 +68,11 @@ SUBSYSTEM_DEF(air)
 	var/hotspot_count = 0
 	/// The length of the most recent windy tiles list, shown in SS Info as WT.
 	var/windy_tile_count = 0
-	/// The set of pipenets that need to be built. Length shown in SS Info as PTB.
-	var/list/pipenets_to_build = list()
+	var/list/rebuild_queue = list()
+	/// Subservient to rebuild queue
+	var/list/expansion_queue = list()
 	/// The set of active pipenets. Length shown in SS Info as PN.
-	var/list/pipenets = list()
+	var/list/networks = list()
 	/// The set of active atmos machinery. Length shown in SS Info as AM.
 	var/list/atmos_machinery = list()
 	/// The set of tiles that are currently on fire.
@@ -98,7 +98,7 @@ SUBSYSTEM_DEF(air)
 	var/list/currentrun = list()
 
 	/// Which step we're currently on, used to let us resume if our time budget elapses.
-	var/currentpart = SSAIR_DEFERREDPIPENETS
+	var/currentpart = SSAIR_PIPENETS
 
 	/// Is MILLA currently idle? TRUE if the MILLA tick has finished, meaning data is fresh and changes can be made. FALSE if MILLA is currently running a tick, meaning data is from last tick and changes cannot be made.
 	var/milla_idle = TRUE
@@ -169,7 +169,7 @@ SUBSYSTEM_DEF(air)
 	msg += "IT:[interesting_tile_count]|"
 	msg += "HS:[hotspot_count]|"
 	msg += "WT:[windy_tile_count]|"
-	msg += "PN:[length(pipenets)]|"
+	msg += "PN:[length(networks)]|"
 	msg += "AM:[length(atmos_machinery)]|"
 	return msg.Join("")
 
@@ -191,15 +191,14 @@ SUBSYSTEM_DEF(air)
 	setup_atmos_machinery(SSmachines.get_by_type(/obj/machinery/atmospherics))
 	setup_pipenets(SSmachines.get_by_type(/obj/machinery/atmospherics))
 	atmos_handbooks_init()
-	for(var/obj/machinery/atmospherics/atmos_machine in machinery_to_construct)
-		atmos_machine.initialize_atmos_network()
 
 	in_milla_safe_code = FALSE
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/air/Recover()
-	pipenets_to_build = SSair.pipenets_to_build
-	pipenets = SSair.pipenets
+	networks = SSair.networks
+	rebuild_queue = SSair.rebuild_queue
+	expansion_queue = SSair.expansion_queue
 	atmos_machinery = SSair.atmos_machinery
 	machinery_to_construct = SSair.machinery_to_construct
 	icon_manager = SSair.icon_manager
@@ -243,18 +242,18 @@ SUBSYSTEM_DEF(air)
 
 	var/timer = TICK_USAGE_REAL
 
-	if(currentpart == SSAIR_DEFERREDPIPENETS || !resumed)
+	// Every time we fire, we want to make sure pipenets are rebuilt. The game state could have changed between each fire() proc call
+	// and anything missing a pipenet can lead to unintended behaviour at worse and various runtimes at best.
+	if(length(rebuild_queue) || length(expansion_queue))
 		timer = TICK_USAGE_REAL
-
-		build_pipenets(resumed)
-
+		process_rebuilds()
+		//This does mean that the apperent rebuild costs fluctuate very quickly, this is just the cost of having them always process, no matter what
 		cost_pipenets_to_build.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), state != SS_PAUSED && state != SS_PAUSING)
 		cost_full.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), FALSE)
 		if(state == SS_PAUSED || state == SS_PAUSING)
 			in_milla_safe_code = FALSE
 			return
 		resumed = 0
-		currentpart = SSAIR_PIPENETS
 
 	if(currentpart == SSAIR_PIPENETS || !resumed)
 		timer = TICK_USAGE_REAL
@@ -361,29 +360,83 @@ SUBSYSTEM_DEF(air)
 			return
 		resumed = 0
 
-	currentpart = SSAIR_DEFERREDPIPENETS
 	last_complete_tick = world.timeofday + (world.tick_lag * world.tick_usage) / 100
 	cost_full.record_progress(0, TRUE)
 	in_milla_safe_code = FALSE
 
-/datum/controller/subsystem/air/proc/build_pipenets(resumed = 0)
-	if(!resumed)
-		src.currentrun = pipenets_to_build.Copy()
-	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/obj/machinery/atmospherics/atmos_machine = currentrun[length(currentrun)]
-		currentrun.len--
-		if(atmos_machine)
-			atmos_machine.build_network(remove_deferral = TRUE)
-		else
-			pipenets_to_build.Remove(atmos_machine)
+/datum/controller/subsystem/air/proc/process_rebuilds()
+	//Yes this does mean rebuilding pipenets can freeze up the subsystem forever, but if we're in that situation something else is very wrong
+	var/list/currentrun = rebuild_queue
+	while(currentrun.len || length(expansion_queue))
+		while(currentrun.len && !length(expansion_queue)) //If we found anything, process that first
+			var/obj/machinery/atmospherics/remake = currentrun[currentrun.len]
+			currentrun.len--
+			if(!remake)
+				continue
+			remake.rebuild_pipes()
+			if(MC_TICK_CHECK)
+				return
+
+		var/list/queue = expansion_queue
+		while(queue.len)
+			var/list/pack = queue[queue.len]
+			//We operate directly with the pipeline like this because we can trust any rebuilds to remake it properly
+			var/datum/pipeline/linepipe = pack[SSAIR_REBUILD_PIPELINE]
+			var/list/border = pack[SSAIR_REBUILD_QUEUE]
+			expand_pipeline(linepipe, border)
+			if(length(border)) //expand_pipeline failed a tick check before finishing, resume it next fire
+				return
+
+			linepipe.building = FALSE
+			queue.len--
+			// machinery was claimed by another pipeline before we could expand somehow, check if it has no pipes or machines left we can just delete it
+			if(!length(linepipe.members) && !length(linepipe.other_atmos_machines))
+				qdel(linepipe)
+			if(MC_TICK_CHECK)
+				return
+
+///Rebuilds a pipeline by expanding outwards, while yielding when sane
+/datum/controller/subsystem/air/proc/expand_pipeline(datum/pipeline/net, list/border)
+	while(border.len)
+		var/obj/machinery/atmospherics/borderline = border[border.len]
+		border.len--
+
+		var/list/result = borderline.pipeline_expansion(net)
+		if(!length(result))
+			continue
+		for(var/obj/machinery/atmospherics/considered_device in result)
+			if(!istype(considered_device, /obj/machinery/atmospherics/pipe))
+				considered_device.set_pipenet(net, borderline)
+				net.add_machinery_member(considered_device)
+				continue
+			var/obj/machinery/atmospherics/pipe/item = considered_device
+			if(net.members.Find(item))
+				continue
+			if(item.parent)
+				var/static/pipenetwarnings = 10
+				if(pipenetwarnings > 0)
+					//log_mapping("build_pipeline(): [item.type] added to a pipenet while still having one. (pipes leading to the same spot stacking in one turf) around [AREACOORD(item)].")
+					pipenetwarnings--
+					if(pipenetwarnings == 0)
+						//log_mapping("build_pipeline(): further messages about pipenets will be suppressed")
+
+			net.members += item
+			border += item
+
+			net.air.volume += item.volume
+			net.alert_pressure = min(net.alert_pressure, item.alert_pressure)
+			item.replace_pipenet(item.parent, net)
+
+			if(item.air_temporary)
+				net.air.merge(item.air_temporary)
+				item.air_temporary = null
+
 		if(MC_TICK_CHECK)
 			return
 
 /datum/controller/subsystem/air/proc/process_pipenets(resumed = 0)
 	if(!resumed)
-		src.currentrun = pipenets.Copy()
+		src.currentrun = networks.Copy()
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
@@ -392,7 +445,7 @@ SUBSYSTEM_DEF(air)
 		if(thing)
 			thing.process()
 		else
-			pipenets.Remove(thing)
+			networks.Remove(thing)
 		if(MC_TICK_CHECK)
 			return
 
@@ -769,19 +822,29 @@ SUBSYSTEM_DEF(air)
 // the machine init wrapper does
 /datum/controller/subsystem/air/proc/_setup_pipenets(list/pipes)
 	var/count = 0
-	for(var/obj/machinery/atmospherics/machine in pipes)
-		machine.build_network()
+	for(var/obj/machinery/atmospherics/AM in pipes)
+		var/datum/pipeline/build_target = AM.get_rebuild_target()
+		while(build_target)
+			build_target.build_pipeline_blocking(AM)
+			build_target = AM.get_rebuild_target()
 		count++
+		CHECK_TICK
 	return count
 
 
 /datum/controller/subsystem/air/proc/setup_template_machinery(list/atmos_machines)
-	for(var/obj/machinery/atmospherics/AM as anything in atmos_machines)
+	var/obj/machinery/atmospherics/AM
+	for(var/A in 1 to atmos_machines.len)
+		AM = atmos_machines[A]
 		AM.atmos_init()
 		CHECK_TICK
 
-	for(var/obj/machinery/atmospherics/AM as anything in atmos_machines)
-		AM.build_network(remove_deferral = TRUE)
+	for(var/A in 1 to atmos_machines.len)
+		AM = atmos_machines[A]
+		var/datum/pipeline/build_target = AM.get_rebuild_target()
+		while(build_target)
+			build_target.build_pipeline_blocking(AM)
+			build_target = AM.get_rebuild_target()
 		CHECK_TICK
 
 /datum/controller/subsystem/air/proc/bind_turf(turf/tile, list/milla_tile = null)
@@ -903,6 +966,56 @@ SUBSYSTEM_DEF(air)
 		return gas_string
 	var/datum/atmosphere/mix = atmos_gen[gas_string]
 	return mix.gas_string
+
+/**
+ * Adds a given machine to the processing system for SSAIR_ATMOSMACHINERY processing.
+ *
+ * Arguments:
+ * * machine - The machine to start processing. Can be any /obj/machinery.
+ */
+/datum/controller/subsystem/air/proc/start_processing_machine(obj/machinery/machine)
+	if(machine.atmos_processing)
+		return
+	if(QDELETED(machine))
+		stack_trace("We tried to add a garbage collecting machine to SSair. Don't")
+		return
+	machine.atmos_processing = TRUE
+	atmos_machinery += machine
+
+/**
+ * Removes a given machine to the processing system for SSAIR_ATMOSMACHINERY processing.
+ *
+ * Arguments:
+ * * machine - The machine to stop processing.
+ */
+/datum/controller/subsystem/air/proc/stop_processing_machine(obj/machinery/machine)
+	if(!machine.atmos_processing)
+		return
+	machine.atmos_processing = FALSE
+	atmos_machinery -= machine
+
+	// If we're currently processing atmos machines, there's a chance this machine is in
+	// the currentrun list, which is a cache of atmos_machinery. Remove it from that list
+	// as well to prevent processing qdeleted objects in the cache.
+	if(currentpart == SSAIR_ATMOSMACHINERY)
+		currentrun -= machine
+
+/datum/controller/subsystem/air/proc/add_to_rebuild_queue(obj/machinery/atmospherics/atmos_machine)
+	if(istype(atmos_machine, /obj/machinery/atmospherics) && !atmos_machine.rebuilding)
+		rebuild_queue += atmos_machine
+		atmos_machine.rebuilding = TRUE
+
+/datum/controller/subsystem/air/proc/add_to_expansion(datum/pipeline/line, starting_point)
+	var/list/new_packet = new(SSAIR_REBUILD_QUEUE)
+	new_packet[SSAIR_REBUILD_PIPELINE] = line
+	new_packet[SSAIR_REBUILD_QUEUE] = list(starting_point)
+	expansion_queue += list(new_packet)
+
+/datum/controller/subsystem/air/proc/remove_from_expansion(datum/pipeline/line)
+	for(var/list/packet in expansion_queue)
+		if(packet[SSAIR_REBUILD_PIPELINE] == line)
+			expansion_queue -= packet
+			return
 
 /proc/milla_tick_finished()
 	// Any proc that wants MILLA to be synchronous should not sleep.
@@ -1030,7 +1143,6 @@ SUBSYSTEM_DEF(air)
 	var/datum/gas_mixture/turf_air = get_turf_air(T)
 	turf_air.copy_from(air)
 
-#undef SSAIR_DEFERREDPIPENETS
 #undef SSAIR_PIPENETS
 #undef SSAIR_ATMOSMACHINERY
 #undef SSAIR_INTERESTING_TILES

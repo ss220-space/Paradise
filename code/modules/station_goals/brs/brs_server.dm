@@ -148,10 +148,10 @@
 /obj/machinery/brs_server/update_icon_state()
 	var/prefix = initial(icon_state)
 
-	if(stat & (BROKEN))
+	if(machine_stat & (BROKEN))
 		icon_state = "[prefix]-broken"
 		return
-	if(stat & (NOPOWER))
+	if(machine_stat & (NOPOWER))
 		icon_state = prefix
 		return
 	if(obj_flags & EMAGGED)
@@ -166,10 +166,10 @@
 		. += image(icon, "[initial(icon_state)]-panel")
 
 /obj/machinery/brs_server/proc/create_light()
-	if(stat & (BROKEN))
+	if(machine_stat & (BROKEN))
 		set_light_on(FALSE)
 		return
-	if(stat & (NOPOWER))
+	if(machine_stat & (NOPOWER))
 		set_light_on(FALSE)
 		return
 	if(obj_flags & EMAGGED)
@@ -240,12 +240,12 @@
 	return TRUE
 
 /obj/machinery/brs_server/emp_act(severity)
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(is_operational)
 		flick_active()
 	return ..()
 
 /obj/machinery/brs_server/proc/flick_active()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	var/prefix = initial(icon_state)
 	if(obj_flags & EMAGGED)
@@ -265,7 +265,7 @@
 
 	add_fingerprint(user)
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	ui_interact(user)
@@ -300,7 +300,7 @@
 
 	uidata["scanners"] = list()
 	for(var/obj/machinery/power/brs_stationary_scanner/scanner in GLOB.bluespace_rifts_scanner_list)
-		if(scanner.stat & (BROKEN|NOPOWER))
+		if(!scanner.is_operational)
 			continue
 		if(!scanner.cable_powered)
 			continue
@@ -312,7 +312,7 @@
 			"switching" = scanner.switching,
 		))
 	for(var/obj/machinery/brs_portable_scanner/scanner in GLOB.bluespace_rifts_scanner_list)
-		if(scanner.stat & (BROKEN|NOPOWER))
+		if(!scanner.is_operational)
 			continue
 		uidata["scanners"] += list(list(
 			"scannerName" = scanner.name,
@@ -323,7 +323,7 @@
 
 	uidata["servers"] = list()
 	for(var/obj/machinery/brs_server/server in GLOB.bluespace_rifts_server_list)
-		if(server.stat & (BROKEN|NOPOWER))
+		if(!server.is_operational)
 			continue
 
 		var/list/server_probe_points = list()
@@ -345,7 +345,7 @@
 	if(..())
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	switch(action)

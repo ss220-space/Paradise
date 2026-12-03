@@ -44,9 +44,9 @@
 	return ..()
 
 /obj/machinery/computer/process()
-	if(stat & (NOPOWER|BROKEN))
-		return FALSE
-	return TRUE
+	if(is_operational)
+		return TRUE
+	return FALSE
 
 /obj/machinery/computer/extinguish_light(force = FALSE)
 	if(light_on)
@@ -66,7 +66,7 @@
 	if(flickering)
 		return FALSE
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return FALSE
 
 	flickering = TRUE
@@ -98,14 +98,14 @@
 	. = ..()
 	underlays.Cut()
 
-	if((stat & NOPOWER) || force_no_power_icon_state)
+	if((machine_stat & NOPOWER) || force_no_power_icon_state)
 		if(icon_keyboard && abductor)
 			. += "alien_key_off"
 		else if(icon_keyboard)
 			. += "[icon_keyboard]_off"
 		return
 
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		. += "[icon_state]_broken"
 	else
 		if(icon_screen)
@@ -122,7 +122,7 @@
 
 /obj/machinery/computer/power_change(forced = FALSE)
 	. = ..() //we don't check parent return due to this also being contigent on the BROKEN stat flag
-	if((stat & (BROKEN|NOPOWER)))
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		// Get the average color of the computer screen so it can be used as a tinted glow
@@ -137,7 +137,7 @@
 /obj/machinery/computer/play_attack_sound(damage_amount, damage_type = BRUTE, damage_flag = 0)
 	switch(damage_type)
 		if(BRUTE)
-			if(stat & BROKEN)
+			if(machine_stat & BROKEN)
 				playsound(src.loc, 'sound/effects/hit_on_shattered_glass.ogg', 70, TRUE)
 			else
 				playsound(src.loc, 'sound/effects/glasshit.ogg', 75, TRUE)
@@ -146,9 +146,9 @@
 
 /obj/machinery/computer/obj_break(damage_flag)
 	if(circuit && !(obj_flags & NODECONSTRUCT)) //no circuit, no breaking
-		if(!(stat & BROKEN))
+		if(!(machine_stat & BROKEN))
 			playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
-			stat |= BROKEN
+			set_machine_stat(machine_stat | BROKEN)
 			update_icon()
 			set_light_on(FALSE)
 
@@ -166,7 +166,7 @@
 	on_deconstruction()
 	if(!(obj_flags & NODECONSTRUCT))
 		if(circuit) //no circuit, no computer frame
-			if(stat & BROKEN)
+			if(machine_stat & BROKEN)
 				if(user)
 					to_chat(user, span_notice("Из рамки дисплея выпадает разбитое стекло."))
 				else
@@ -187,7 +187,7 @@
 
 /obj/machinery/computer/proc/set_broken()
 	if(!(resistance_flags & INDESTRUCTIBLE))
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 		update_icon()
 
 /obj/machinery/computer/proc/decode(text)

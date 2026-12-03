@@ -1438,7 +1438,7 @@
 /turf/simulated/floor/greengrid,
 /area/awaymission/research)
 "eB" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/greengrid,
 /area/awaymission/research)
 "eC" = (

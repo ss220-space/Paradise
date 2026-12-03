@@ -58,7 +58,7 @@
 	data["drone_progress"] = null
 	if(dronefab)
 		data["drone_fab"] = TRUE
-		data["fab_power"] = dronefab.stat & NOPOWER ? FALSE : TRUE
+		data["fab_power"] = dronefab.machine_stat & NOPOWER ? FALSE : TRUE
 		data["drone_prod"] = dronefab.produce_drones
 		data["drone_progress"] = dronefab.drone_progress
 	data["selected_area"] = drone_call_area
@@ -137,7 +137,7 @@
 		return
 
 	for(var/obj/machinery/drone_fabricator/fabricator in get_area(src))
-		if(fabricator.stat & NOPOWER)
+		if(!fabricator.is_operational)
 			continue
 
 		dronefab = fabricator

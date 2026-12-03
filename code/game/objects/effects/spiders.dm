@@ -37,6 +37,8 @@
 
 /obj/structure/spider/stickyweb
 	icon_state = "stickyweb1"
+	layer = ABOVE_OPEN_TURF_LAYER
+	plane = FLOOR_PLANE
 
 /obj/structure/spider/stickyweb/Initialize(mapload)
 	. = ..()

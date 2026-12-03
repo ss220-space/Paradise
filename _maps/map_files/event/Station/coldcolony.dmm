@@ -231,7 +231,7 @@
 	dir = 9
 	},
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/qm)
 "adI" = (
@@ -1010,7 +1010,7 @@
 /area/coldcolony/malta/maintenance/casino)
 "arB" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -1412,7 +1412,7 @@
 /area/coldcolony/malta/hallway/service/south)
 "azn" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/medical/cmo)
 "azt" = (
@@ -2086,7 +2086,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitebluecorner"
@@ -2501,7 +2501,7 @@
 /area/coldcolony/malta/maintenance/servicegen)
 "aVk" = (
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/captain/bedroom)
 "aVm" = (
@@ -2542,7 +2542,7 @@
 	},
 /area/coldcolony/malta/security/medbay)
 "aVN" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3473,7 +3473,7 @@
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -4585,7 +4585,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/coldcolony/malta/bridge/meeting_room)
 "bMy" = (
@@ -5078,7 +5078,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -5286,7 +5286,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "bXX" = (
@@ -5868,7 +5868,7 @@
 /area/coldcolony/malta/engineering/engine)
 "clc" = (
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -6699,7 +6699,7 @@
 	dir = 5
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -7608,7 +7608,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -7891,7 +7891,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8693,7 +8693,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/bridge/checkpoint)
 "dor" = (
@@ -9251,7 +9251,7 @@
 	dir = 6
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkred"
@@ -9901,7 +9901,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/coldcolony/malta/bridge/vip)
 "dQf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10067,7 +10067,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/navigate_destination/theatre,
 /turf/simulated/floor/carpet/orange,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
@@ -10263,7 +10263,7 @@
 /area/coldcolony/malta/security/evidence)
 "dXS" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/hallway)
 "dXU" = (
@@ -10386,7 +10386,7 @@
 	dir = 10
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -11280,7 +11280,7 @@
 	},
 /area/coldcolony/malta/security/securearmory)
 "euO" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -11409,7 +11409,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet/green,
 /area/coldcolony/malta/civilian/mrchangs)
 "eyK" = (
@@ -12251,14 +12251,14 @@
 "ePH" = (
 /obj/structure/cable,
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
 /area/coldcolony/malta/security/medbay)
 "ePL" = (
 /obj/item/radio/intercom/directional/south,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -12482,7 +12482,7 @@
 	dir = 5
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/miningeva)
 "eSY" = (
@@ -12581,7 +12581,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/office)
 "eVc" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/hallway)
 "eVG" = (
@@ -13338,7 +13338,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bar)
 "fnc" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet/royalblue,
 /area/coldcolony/malta/bridge/vip)
 "fnN" = (
@@ -13416,7 +13416,7 @@
 /obj/effect/turf_decal/delivery,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/research/robotics)
 "fqQ" = (
@@ -13673,7 +13673,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/cargo_escape/port/west)
 "fwb" = (
@@ -14342,7 +14342,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "arrival"
 	},
@@ -14820,7 +14820,7 @@
 	},
 /area/coldcolony/malta/security/brigstaff)
 "fTs" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable/layer3,
@@ -15530,7 +15530,7 @@
 	},
 /area/coldcolony/malta/bridge/meeting_room)
 "gjZ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -15751,7 +15751,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -16033,7 +16033,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -17365,7 +17365,7 @@
 /area/coldcolony/ruin/sm_division)
 "gQj" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/hallway)
 "gQn" = (
@@ -17476,7 +17476,7 @@
 	},
 /area/coldcolony/ruin/abandoned_banya)
 "gTh" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/captain)
 "gTl" = (
@@ -17607,7 +17607,7 @@
 /area/ruin/unpowered/coldcolony_outside)
 "gWl" = (
 /obj/effect/turf_decal/delivery,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -18148,7 +18148,7 @@
 	},
 /area/coldcolony/malta/engineering/engine)
 "hgn" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellowfull"
 	},
@@ -18403,7 +18403,7 @@
 /area/coldcolony/malta/turret_protected/ai)
 "hmb" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkred"
@@ -18527,7 +18527,7 @@
 	},
 /area/coldcolony/malta/outer/roadblock)
 "hoD" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -18688,7 +18688,7 @@
 "hsd" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "cafeteria"
 	},
@@ -19642,7 +19642,7 @@
 /area/coldcolony/malta/resid_serv/crew_quarters/sleep)
 "hLv" = (
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -20412,7 +20412,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
 	},
@@ -21189,7 +21189,7 @@
 	},
 /obj/machinery/light_switch/directional/south,
 /obj/machinery/light,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -22002,7 +22002,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/north)
 "iKD" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkblue"
@@ -22891,7 +22891,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/engineering/monitor)
 "jfv" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/medical/morgue)
 "jfA" = (
@@ -23168,7 +23168,7 @@
 	},
 /area/coldcolony/ruin/sm_lab)
 "jlt" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -23415,7 +23415,7 @@
 	},
 /area/coldcolony/malta/quartermaster/miningeva)
 "joH" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
@@ -24202,7 +24202,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/cabin1)
 "jFP" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light{
 	color = "orange"
 	},
@@ -24813,7 +24813,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "red"
@@ -26387,7 +26387,7 @@
 	network = list("SS13","Security")
 	},
 /obj/machinery/light_switch/directional/south,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkred"
@@ -26492,7 +26492,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/central)
 "kBp" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -27397,7 +27397,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellowcorners"
@@ -28637,7 +28637,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/sleep)
 "lzw" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkred"
@@ -28729,7 +28729,7 @@
 	},
 /area/coldcolony/malta/hallway/service/south)
 "lCc" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/hop)
 "lCf" = (
@@ -29950,7 +29950,7 @@
 /area/coldcolony/malta/hallway/service/central)
 "lYr" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/security/detectives_office)
 "lYu" = (
@@ -30342,7 +30342,7 @@
 	},
 /area/ruin/unpowered)
 "mgC" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -30956,7 +30956,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -31333,7 +31333,7 @@
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "greenfull"
@@ -32529,7 +32529,7 @@
 	},
 /area/coldcolony/malta/security/permabrig)
 "nah" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -33184,7 +33184,7 @@
 /area/ruin/unpowered/coldcolony_outside)
 "nmK" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/sleeper)
 "nmN" = (
@@ -34885,7 +34885,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood{
 	icon_state = "wood-broken6"
 	},
@@ -36336,7 +36336,7 @@
 	dir = 10
 	},
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/oak,
 /area/coldcolony/malta/civilian/vacantoffice)
 "oBZ" = (
@@ -38584,7 +38584,7 @@
 /area/coldcolony/malta/hallway/service/central)
 "ptX" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -38920,7 +38920,7 @@
 /area/coldcolony/ruin/sm_maintenance)
 "pBs" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -39275,7 +39275,7 @@
 	dir = 5
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -40300,7 +40300,7 @@
 /area/coldcolony/malta/bridge/nuke_storage)
 "qjm" = (
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -40380,7 +40380,7 @@
 /turf/simulated/wall/rust,
 /area/coldcolony/malta/escape_toilet)
 "qlN" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -40880,7 +40880,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -41528,7 +41528,7 @@
 	},
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "arrival"
 	},
@@ -42913,7 +42913,7 @@
 "rhO" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/chemistry)
 "rhR" = (
@@ -43780,7 +43780,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/ore_production)
 "rzA" = (
@@ -44396,7 +44396,7 @@
 /area/coldcolony/malta/quartermaster/storage)
 "rME" = (
 /obj/effect/baseturf_helper/asteroid,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/oak,
 /area/coldcolony/malta/bridge/blueshield)
 "rMF" = (
@@ -44448,7 +44448,7 @@
 "rNL" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -44842,7 +44842,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkbrown"
@@ -46542,7 +46542,7 @@
 /obj/machinery/status_display{
 	pixel_y = 32
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkpurple"
@@ -46764,7 +46764,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/resid_serv/bar/atrium)
 "sMu" = (
@@ -47019,7 +47019,7 @@
 /area/coldcolony/malta/quartermaster/sorting)
 "sRh" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "brown"
@@ -48449,7 +48449,7 @@
 "tuu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/start/intern,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -50698,7 +50698,7 @@
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -51052,7 +51052,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/medbay)
 "utl" = (
@@ -52654,7 +52654,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "vaD" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 0;
 	icon_state = "red"
@@ -53460,7 +53460,7 @@
 	},
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -53879,7 +53879,7 @@
 /area/coldcolony/malta/bridge/vip)
 "vxe" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet/royalblack,
 /area/coldcolony/malta/bridge)
 "vxh" = (
@@ -54227,7 +54227,7 @@
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/hallway/cargo_escape/entrance)
 "vGl" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -54748,7 +54748,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -56648,7 +56648,7 @@
 /area/coldcolony/malta/bridge/vip)
 "wIH" = (
 /obj/effect/mapping_helpers/turfs/damage,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/cmostore)
 "wIJ" = (
@@ -57683,7 +57683,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/security/prison/cell_block/A)
 "xdH" = (
@@ -59886,7 +59886,7 @@
 	},
 /area/coldcolony/malta/engineering/atmos)
 "xYB" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/resid_serv/kitchen)
 "xYE" = (
@@ -60426,7 +60426,7 @@
 	},
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

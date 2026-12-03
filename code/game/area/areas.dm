@@ -5,7 +5,6 @@
  */
 /area
 	abstract_type = /area
-	level = null
 	name = "Space"
 	icon = 'icons/area/areas.dmi'
 	icon_state = "unknown"
@@ -283,7 +282,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		return
 	air_doors_activated = TRUE
 	for(var/obj/machinery/door/firedoor/firedoor as anything in firedoors)
-		if(!firedoor.is_operational())
+		if(!firedoor.is_operational)
 			continue
 		firedoor.activate_alarm()
 		if(firedoor.welded)
@@ -298,7 +297,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		return
 	air_doors_activated = FALSE
 	for(var/obj/machinery/door/firedoor/firedoor as anything in firedoors)
-		if(!firedoor.is_operational())
+		if(!firedoor.is_operational)
 			continue
 		firedoor.deactivate_alarm()
 		if(firedoor.welded)
@@ -473,7 +472,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		return
 	firedoors_last_closed_on = world.time
 	for(var/obj/machinery/door/firedoor/firedoor as anything in firedoors)
-		if(!firedoor.is_operational())
+		if(!firedoor.is_operational)
 			continue
 		var/valid = TRUE
 		if(opening)	//don't open if adjacent area is on fire

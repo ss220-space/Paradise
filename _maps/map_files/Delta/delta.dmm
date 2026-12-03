@@ -694,7 +694,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -1946,7 +1946,7 @@
 	},
 /area/station/hallway/secondary/entry/commercial)
 "avf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
 	},
@@ -4034,7 +4034,7 @@
 /area/station/legal/courtroom)
 "aTg" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -4611,7 +4611,7 @@
 "aZJ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -5228,7 +5228,7 @@
 	c_tag = "Chapel Backroom";
 	dir = 8
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
@@ -5357,7 +5357,7 @@
 	},
 /area/station/maintenance/asmaint4)
 "bhu" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -7126,7 +7126,7 @@
 "bCw" = (
 /obj/structure/cable,
 /obj/effect/landmark/start/chemist,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -8014,7 +8014,7 @@
 	},
 /area/station/service/theatre)
 "bMf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8057,7 +8057,7 @@
 	},
 /area/station/commons/fitness)
 "bMQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -8948,7 +8948,7 @@
 	},
 /area/janitor)
 "bWg" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "purplefull"
 	},
@@ -9555,7 +9555,7 @@
 /area/station/medical/virology/lab)
 "cdb" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -10098,7 +10098,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -10473,7 +10473,7 @@
 	},
 /area/station/hallway/primary/central/south)
 "cne" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10915,7 +10915,7 @@
 	},
 /area/station/hallway/primary/central/east)
 "crM" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/ntrep)
 "crP" = (
@@ -11270,7 +11270,7 @@
 	c_tag = "Chapel South";
 	dir = 1
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/sign/poster/official/religious{
 	pixel_y = -32
 	},
@@ -11459,7 +11459,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/command/eva)
 "cyN" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
 	},
@@ -11701,7 +11701,7 @@
 	},
 /area/station/security/warden)
 "cBb" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
 	},
@@ -12439,7 +12439,7 @@
 	},
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -13971,7 +13971,7 @@
 /area/station/maintenance/starboard)
 "dcB" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
@@ -14118,7 +14118,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/commons/serviceyard)
 "dew" = (
@@ -14357,7 +14357,7 @@
 	},
 /area/station/engineering/mechanic_workshop/hangar)
 "dir" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -14504,7 +14504,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -14898,7 +14898,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/mixing_atmos)
 "dox" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /mob/living/simple_animal/crab/billy,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -15256,7 +15256,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
@@ -15409,7 +15409,7 @@
 	},
 /area/station/hallway/secondary/entry/lounge)
 "duE" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
 	},
@@ -17383,7 +17383,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
@@ -17468,7 +17468,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/secure)
 "dTS" = (
@@ -17852,7 +17852,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
@@ -18048,7 +18048,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "dZa" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -18172,7 +18172,7 @@
 /area/station/command/eva)
 "dZX" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -18322,7 +18322,7 @@
 /area/station/command/bridge)
 "ebo" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/turf_decal/delivery/hollow,
@@ -18604,7 +18604,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -18902,7 +18902,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "egx" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -19974,7 +19974,7 @@
 /turf/simulated/floor/wood,
 /area/station/commons/vacant_office)
 "esW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/wood,
 /area/station/security/detectives_office)
@@ -20480,7 +20480,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/visible/cyan,
 /turf/simulated/floor/engine,
 /area/station/engineering/engine/reactor)
@@ -21256,7 +21256,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -21455,7 +21455,7 @@
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "eHW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
@@ -21739,7 +21739,7 @@
 	dir = 5
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 4
 	},
@@ -22185,7 +22185,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box/white,
 /obj/structure/disposalpipe/segment{
 	dir = 5
@@ -22578,7 +22578,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/start/engineer,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -22988,7 +22988,7 @@
 /area/station/engineering/storage/tech)
 "eYO" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
@@ -23169,7 +23169,7 @@
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
@@ -23345,7 +23345,7 @@
 	},
 /area/station/ai/satellite/interior)
 "fcv" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/medical/psych)
 "fcw" = (
@@ -24967,7 +24967,7 @@
 	},
 /area/station/engineering/mechanic_workshop/hangar)
 "ftx" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -25250,7 +25250,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -25277,7 +25277,7 @@
 	},
 /area/station/service/kitchen)
 "fwy" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"
 	},
@@ -26913,7 +26913,7 @@
 	},
 /area/station/engineering/mechanic_workshop)
 "fPj" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -31094,7 +31094,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/lobby)
 "gIG" = (
@@ -32130,7 +32130,7 @@
 /area/station/maintenance/asmaint2)
 "gVP" = (
 /obj/effect/turf_decal/box,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel,
@@ -32627,7 +32627,7 @@
 "hct" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -33082,7 +33082,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
@@ -33297,7 +33297,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -33542,7 +33542,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/alarm/directional/west,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
@@ -35148,7 +35148,7 @@
 /turf/simulated/floor/carpet,
 /area/station/hallway/secondary/entry/lounge)
 "hAI" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -35943,7 +35943,7 @@
 /turf/simulated/floor/wood/fancy/cherry,
 /area/station/legal/office/law)
 "hKs" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -36820,7 +36820,7 @@
 "hUv" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/science/xenobiology)
 "hUx" = (
@@ -37249,7 +37249,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/research)
 "hYP" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet,
 /area/station/command/meeting_room)
 "hYU" = (
@@ -37425,7 +37425,7 @@
 /obj/effect/turf_decal/siding/brown{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -37632,7 +37632,7 @@
 	codes_txt = "patrol;next_patrol=A22";
 	location = "A21"
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/structure/disposalpipe/segment{
@@ -38015,7 +38015,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "igF" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -38256,7 +38256,7 @@
 	},
 /area/station/medical/virology)
 "ijf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkblue"
@@ -39808,7 +39808,7 @@
 /turf/simulated/floor/carpet/red,
 /area/station/service/bar/atrium)
 "iBc" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
@@ -40890,7 +40890,7 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -41472,7 +41472,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/main)
 "iTq" = (
@@ -42000,7 +42000,7 @@
 /area/station/maintenance/asmaint3)
 "iYl" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
@@ -42415,7 +42415,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/supermatter/room)
 "jcg" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/mechanic_workshop/expedition)
 "jck" = (
@@ -42808,7 +42808,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -43186,7 +43186,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/library)
 "jlT" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"
@@ -43685,7 +43685,7 @@
 /area/station/science/toxins/mixing)
 "jru" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
 	},
@@ -44202,7 +44202,7 @@
 /turf/simulated/floor/plating/airless,
 /area/station/engineering/engine)
 "jwU" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitepurple"
@@ -44262,7 +44262,7 @@
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -44643,7 +44643,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -45485,7 +45485,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/range)
 "jME" = (
@@ -45894,7 +45894,7 @@
 	},
 /area/station/command/office/blueshield)
 "jRj" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable/layer3,
@@ -46140,7 +46140,7 @@
 /area/station/engineering/break_room)
 "jTu" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -46470,7 +46470,7 @@
 /area/station/science/sm_chamber)
 "jXD" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -47769,7 +47769,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "kjH" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -48214,7 +48214,7 @@
 	},
 /area/station/command/bridge)
 "kon" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/mechanic_workshop)
 "kot" = (
@@ -48872,7 +48872,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "ktY" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -49294,7 +49294,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/effect/landmark/lightsout,
@@ -49333,7 +49333,7 @@
 "kAo" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -49977,7 +49977,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/power/apc/directional/south,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -50045,7 +50045,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/starboard)
 "kGS" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/miningdock)
@@ -50338,7 +50338,7 @@
 /turf/simulated/floor/carpet/cyan,
 /area/station/command/office/cmo)
 "kJW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/fitness)
 "kKa" = (
@@ -51285,7 +51285,7 @@
 	},
 /area/station/cargo/office)
 "kUv" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "redcorner"
@@ -51934,7 +51934,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/commons/fitness)
@@ -52077,7 +52077,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/captain)
 "lcz" = (
@@ -52718,7 +52718,7 @@
 /turf/simulated/wall,
 /area/station/engineering/mechanic_workshop)
 "ljY" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -53004,7 +53004,7 @@
 /area/station/engineering/engine)
 "lme" = (
 /obj/effect/landmark/start/clown,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -53193,7 +53193,7 @@
 /area/station/cargo/miningdock)
 "lnr" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
@@ -53431,7 +53431,7 @@
 /area/station/maintenance/asmaint)
 "lqO" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -53691,7 +53691,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/lightsout,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/effect/turf_decal/delivery/hollow,
@@ -53762,7 +53762,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -54205,7 +54205,7 @@
 "lzy" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/plasteel{
@@ -54849,7 +54849,7 @@
 	codes_txt = "patrol;next_patrol=A26";
 	location = "A25"
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/structure/disposalpipe/segment{
@@ -54885,7 +54885,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/reception)
 "lGE" = (
@@ -57291,7 +57291,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -58296,7 +58296,7 @@
 	},
 /area/station/security/customs)
 "mpr" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
@@ -59334,7 +59334,7 @@
 	},
 /area/station/science/explab)
 "mzD" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
@@ -60282,7 +60282,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/alarm/directional/east,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkblue"
@@ -61053,7 +61053,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/station/command/office/captain/bedroom)
 "mTy" = (
@@ -62503,7 +62503,7 @@
 	},
 /area/station/security/processing)
 "nki" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -62833,7 +62833,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/start/geneticist,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -62944,7 +62944,7 @@
 	},
 /area/station/science/xenobiology)
 "nox" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -62990,7 +62990,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -63874,7 +63874,7 @@
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -64089,7 +64089,7 @@
 /area/station/engineering/storage)
 "nCF" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -64592,7 +64592,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/secure)
 "nHR" = (
@@ -64679,7 +64679,7 @@
 	},
 /area/station/hallway/secondary/entry)
 "nIX" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -64838,7 +64838,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/station/legal/office/magistrate)
@@ -65588,7 +65588,7 @@
 	},
 /area/station/cargo/miningdock)
 "nSJ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable/layer3,
@@ -65603,7 +65603,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -66043,7 +66043,7 @@
 /area/station/engineering/engine/reactor)
 "nYd" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
@@ -66372,7 +66372,7 @@
 	},
 /area/station/engineering/mechanic_workshop/hangar)
 "obS" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -66799,7 +66799,7 @@
 /area/station/maintenance/bar)
 "ofQ" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -67915,7 +67915,7 @@
 "ors" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
@@ -67937,7 +67937,7 @@
 /area/station/service/bar)
 "orx" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
@@ -68144,7 +68144,7 @@
 /area/station/command/bridge)
 "otU" = (
 /obj/effect/landmark/start/mime,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -68179,7 +68179,7 @@
 /area/station/service/theatre)
 "ouf" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -68204,7 +68204,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -68896,7 +68896,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/command/teleporter)
 "oCV" = (
@@ -69989,7 +69989,7 @@
 	},
 /area/station/security/brig)
 "oOC" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
 	},
@@ -72028,7 +72028,7 @@
 /area/station/medical/surgery/north)
 "pkk" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/effect/landmark/start/coroner,
@@ -72983,7 +72983,7 @@
 	},
 /area/station/hallway/primary/central/nw)
 "ptt" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -73256,7 +73256,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -73950,7 +73950,7 @@
 	},
 /area/station/medical/genetics)
 "pDG" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -75119,7 +75119,7 @@
 	},
 /area/station/cargo/storage)
 "pPF" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -76098,7 +76098,7 @@
 	},
 /area/station/hallway/primary/central/west)
 "pZe" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -77119,7 +77119,7 @@
 /area/station/service/library)
 "qis" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -77858,7 +77858,7 @@
 /turf/simulated/floor/engine,
 /area/station/security/hallway/execution)
 "qpn" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -78097,7 +78097,7 @@
 	},
 /area/station/science/explab)
 "qrf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -78601,7 +78601,7 @@
 /area/station/cargo/miningdock)
 "qxp" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
@@ -78859,7 +78859,7 @@
 "qAH" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -79370,7 +79370,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -79934,7 +79934,7 @@
 "qLt" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -81627,7 +81627,7 @@
 	dir = 4
 	},
 /obj/item/beacon,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -82196,7 +82196,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /mob/living/simple_animal/pet/dog/corgi/borgi,
 /turf/simulated/floor/plasteel{
@@ -83088,7 +83088,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/explab)
 "rsz" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/station/legal/office/law)
 "rsD" = (
@@ -83556,7 +83556,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/hallway/perma)
 "rzd" = (
@@ -84135,7 +84135,7 @@
 	},
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
@@ -84211,7 +84211,7 @@
 	},
 /area/station/command/gateway)
 "rGj" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -85272,7 +85272,7 @@
 /area/station/hallway/secondary/entry/additional)
 "rOF" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurple"
@@ -85481,7 +85481,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -85766,7 +85766,7 @@
 	},
 /area/station/maintenance/tourist)
 "rSI" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -85948,7 +85948,7 @@
 /area/station/science/rnd)
 "rUc" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/effect/turf_decal/delivery/hollow,
@@ -86755,7 +86755,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -86825,7 +86825,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "purplefull"
@@ -87297,7 +87297,7 @@
 	},
 /area/station/maintenance/asmaint)
 "sfj" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -87821,7 +87821,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -87867,7 +87867,7 @@
 /area/station/security/hallway/armory)
 "skp" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
@@ -88035,7 +88035,7 @@
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/start/warden,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -88080,7 +88080,7 @@
 	},
 /area/station/engineering/storage/tech)
 "smS" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/dark,
 /area/station/engineering/engine/reactor)
 "sne" = (
@@ -89730,7 +89730,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/science/storage)
@@ -90008,7 +90008,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "sHp" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitepurplefull"
@@ -90372,7 +90372,7 @@
 	},
 /area/station/medical/morgue)
 "sLw" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -90449,7 +90449,7 @@
 	},
 /area/station/security/range)
 "sMn" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -91715,7 +91715,7 @@
 /area/station/hallway/secondary/entry/commercial)
 "tae" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/landmark/lightsout,
 /turf/simulated/floor/plasteel{
@@ -91805,7 +91805,7 @@
 	},
 /area/station/maintenance/electrical)
 "taH" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -92030,7 +92030,7 @@
 	},
 /area/station/engineering/break_room)
 "tdD" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
@@ -92203,7 +92203,7 @@
 /turf/simulated/floor/wood,
 /area/station/maintenance/bar)
 "tfa" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/structure/cable/layer3,
@@ -93256,7 +93256,7 @@
 /area/space)
 "tqv" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -94169,7 +94169,7 @@
 	},
 /area/station/maintenance/asmaint4)
 "tzx" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -94661,7 +94661,7 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/box,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -94821,7 +94821,7 @@
 	},
 /area/station/cargo/office)
 "tGl" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
@@ -95172,7 +95172,7 @@
 /area/station/science/storage)
 "tJW" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -98109,7 +98109,7 @@
 /obj/structure/logistics_pipe/segment{
 	dir = 1
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
 	},
@@ -99518,7 +99518,7 @@
 	},
 /area/station/security/medical)
 "uGW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -99674,7 +99674,7 @@
 /area/station/hallway/primary/fore)
 "uIr" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/effect/turf_decal/delivery/hollow,
@@ -100187,7 +100187,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry)
@@ -100317,7 +100317,7 @@
 	},
 /area/station/medical/sleeper)
 "uQu" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -100333,7 +100333,7 @@
 /area/hydroponics)
 "uQv" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -101059,7 +101059,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "uYP" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
@@ -101610,7 +101610,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/commercial)
 "veK" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -102186,7 +102186,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/tourist)
 "vkT" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -103013,7 +103013,7 @@
 /area/station/ai/satellite/chamber)
 "vtf" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -103882,7 +103882,7 @@
 /turf/simulated/wall,
 /area/station/service/theatre)
 "vEW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -105368,7 +105368,7 @@
 /turf/simulated/floor/engine/vacuum,
 /area/station/engineering/atmos/mixing_atmos)
 "vUQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -106166,7 +106166,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/start/hangover,
 /obj/structure/logistics_pipe/segment{
 	dir = 1
@@ -106175,7 +106175,7 @@
 /area/station/science/robotics/chargebay)
 "wdF" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -107017,7 +107017,7 @@
 /area/station/command/vip)
 "wmk" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -107393,7 +107393,7 @@
 	},
 /area/station/solars/starboard/fore)
 "wqK" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/science/explab)
@@ -107424,7 +107424,7 @@
 "wqP" = (
 /obj/structure/cable,
 /obj/structure/window/reinforced,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
 	},
@@ -108234,7 +108234,7 @@
 "wyc" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/wood,
 /area/station/service/library)
@@ -109167,7 +109167,7 @@
 	},
 /area/station/command/office/captain/bedroom)
 "wIK" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
@@ -110215,7 +110215,7 @@
 /area/station/hallway/primary/central/nw)
 "wUk" = (
 /obj/machinery/atmospherics/pipe/simple/visible,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/start/doctor,
 /obj/structure/logistics_pipe/segment{
 	dir = 4
@@ -110726,7 +110726,7 @@
 /area/station/hallway/secondary/entry)
 "wYY" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /mob/living/simple_animal/parrot/Poly,
 /turf/simulated/floor/plasteel{
@@ -110918,7 +110918,7 @@
 /turf/simulated/floor/engine,
 /area/station/engineering/supermatter/room)
 "xaL" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold4w/visible/yellow,
 /turf/simulated/floor/engine,
 /area/station/engineering/engine/reactor)
@@ -111109,7 +111109,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/security/brig)
 "xcx" = (
@@ -111168,7 +111168,7 @@
 /area/station/security/warden)
 "xcQ" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -111316,7 +111316,7 @@
 	},
 /area/station/service/theatre)
 "xew" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/green/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -111371,7 +111371,7 @@
 /area/station/science/xenobiology)
 "xfH" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
@@ -111699,7 +111699,7 @@
 /area/station/engineering/atmos/mixing_atmos)
 "xiF" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/junction{
 	dir = 1
 	},
@@ -111752,7 +111752,7 @@
 /turf/simulated/floor/plating,
 /area/station/medical/virology)
 "xiZ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/landmark/lightsout,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/navbeacon{
@@ -112322,7 +112322,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/command/vault)
 "xpi" = (
@@ -113131,7 +113131,7 @@
 	},
 /area/station/commons/locker)
 "xym" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -113749,7 +113749,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "xEA" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -114834,7 +114834,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/sorting)
 "xPU" = (
@@ -115824,7 +115824,7 @@
 /area/station/commons/toilet/locker_toilet)
 "yab" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/structure/disposalpipe/junction/reversed,
@@ -116669,7 +116669,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "yjx" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
 	},
@@ -116828,7 +116828,7 @@
 	},
 /area/station/security/prison/perma)
 "ylq" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/plasteel{

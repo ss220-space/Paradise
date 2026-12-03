@@ -21,7 +21,7 @@
 	density = TRUE
 	blocks_air = TRUE
 	init_air = FALSE
-	explosion_block = 1
+	explosive_resistance = 1
 	explosion_vertical_block = 1
 
 	flags_ricochet = RICOCHET_BALLISTIC | RICOCHET_SPECIAL
@@ -58,7 +58,7 @@
 /turf/simulated/wall/Initialize(mapload)
 	. = ..()
 	if(smooth & SMOOTH_DIAGONAL_CORNERS && fixed_underlay) //Set underlays for the diagonal walls.
-		var/mutable_appearance/underlay_appearance = mutable_appearance(layer = TURF_LAYER, offset_spokesman = src, plane = FLOOR_PLANE)
+		var/mutable_appearance/underlay_appearance = mutable_appearance(layer = LOW_FLOOR_LAYER, offset_spokesman = src, plane = FLOOR_PLANE)
 		if(fixed_underlay["space"])
 			generate_space_underlay(underlay_appearance, src)
 		else
@@ -581,11 +581,6 @@
 /turf/simulated/wall/ratvar_act()
 	if(prob(20))
 		ChangeTurf(/turf/simulated/wall/clockwork)
-
-/turf/simulated/wall/acid_act(acidpwr, acid_volume)
-	if(explosion_block >= 2)
-		acidpwr = min(acidpwr, 50) //we reduce the power so strong walls never get melted.
-	. = ..()
 
 /turf/simulated/wall/acid_melt()
 	dismantle_wall(1)

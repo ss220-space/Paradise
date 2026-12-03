@@ -66,7 +66,7 @@
 
 /obj/machinery/sleeper/power_change(forced = FALSE)
 	..() //we don't check parent return here because we also care about BROKEN
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(is_operational)
 		set_light(2, l_on = TRUE)
 	else
 		set_light_on(FALSE)
@@ -151,7 +151,7 @@
 	ui_interact(user)
 
 /obj/machinery/sleeper/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(..())
@@ -282,7 +282,7 @@
 	if(panel_open)
 		balloon_alert(usr, "техпанель открыта!")
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE
@@ -412,12 +412,11 @@
 /obj/machinery/sleeper/emp_act(severity)
 	if(filtering)
 		toggle_filter()
-	if(stat & (BROKEN|NOPOWER))
-		..(severity)
-		return
+	if(!is_operational)
+		return ..(severity)
 	if(occupant)
 		go_out()
-	..(severity)
+	return ..(severity)
 
 /obj/machinery/sleeper/narsie_act()
 	go_out()

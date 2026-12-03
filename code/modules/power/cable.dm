@@ -14,7 +14,6 @@ GLOBAL_LIST_INIT(wire_node_generating_types, typecacheof(list(
 /obj/structure/cable
 	name = "power cable"
 	desc = "A flexible superconducting cable for heavy-duty power transfer"
-	level = 1
 	anchored = TRUE
 	on_blueprints = TRUE
 	icon = 'icons/obj/engines_and_power/power_cond/layer_cable.dmi'
@@ -68,7 +67,7 @@ GLOBAL_LIST_INIT(wire_node_generating_types, typecacheof(list(
 	. = ..()
 	connect_cable()
 	LAZYADD(GLOB.cable_list, src) //add it to the global cable list
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 /obj/structure/cable/LateInitialize()
 	check_nodeness()

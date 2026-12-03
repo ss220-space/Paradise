@@ -104,7 +104,7 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	var/nuking = 0
 	var/obj/machinery/doomsday_device/doomsday_device
 
-	var/obj/machinery/hologram/holopad/holo = null
+	var/obj/machinery/holopad/holo = null
 	var/mob/camera/aiEye/eyeobj
 	var/sprint = 10
 	var/cooldown = 0
@@ -610,7 +610,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, announcement, "Звуковое оп
 			popup.open(FALSE)
 	//Carn: holopad requests
 	if(href_list["jumptoholopad"])
-		var/obj/machinery/hologram/holopad/H = locateUID(href_list["jumptoholopad"])
+		var/obj/machinery/holopad/H = locateUID(href_list["jumptoholopad"])
 		if(stat == CONSCIOUS)
 			if(H)
 				H.attack_ai(src) //may as well recycle
@@ -1201,7 +1201,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, control_integrated_radio, "Наст�
 	malfhacking = 0
 	clear_alert("hackingapc")
 
-	if(!istype(apc) || QDELETED(apc) || apc.stat & BROKEN)
+	if(!istype(apc) || QDELETED(apc) || !apc.is_operational)
 		to_chat(src, span_danger("Hack aborted. The designated APC no longer exists on the power network."))
 		playsound(get_turf(src), 'sound/machines/buzz-two.ogg', 50, TRUE)
 	else if(apc.aidisabled)

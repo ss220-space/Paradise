@@ -20,7 +20,6 @@
 	barefootstep = FOOTSTEP_LAVA
 	clawfootstep = FOOTSTEP_LAVA
 	heavyfootstep = FOOTSTEP_LAVA
-	real_layer = PLATING_LAYER
 	/// How much fire damage we deal to living mobs stepping on us
 	var/lava_damage = 20
 	/// How many firestacks we add to living mobs stepping on us
@@ -39,6 +38,8 @@
 	var/mask_state = "lava-255"
 	/// Whether the immerse element has been added yet or not
 	var/immerse_added = FALSE
+	/// the temperature that this turf will attempt to heat/cool gasses too in a heat exchanger, in kelvin
+	var/lava_temperature = 5000
 
 /turf/simulated/floor/lava/get_ru_names()
 	return alist(
@@ -138,10 +139,16 @@
 	return
 
 /turf/simulated/floor/lava/acid_act(acidpwr, acid_volume)
-	return
+	return FALSE
 
 /turf/simulated/floor/lava/rcd_act(mob/user, obj/item/rcd/our_rcd, rcd_mode)
 	return
+
+/turf/simulated/floor/lava/GetHeatCapacity()
+	. = 700000
+
+/turf/simulated/floor/lava/GetTemperature()
+	. = lava_temperature
 
 /turf/simulated/floor/lava/airless
 	temperature = TCMB
@@ -411,6 +418,7 @@
 	light_range = 3
 	light_color = LIGHT_COLOR_PINK
 	lava_damage = 2
+	lava_temperature = 100
 	/// How much fire and toxic damage we deal to human mobs stepping on us
 	var/human_tox_fire_damage = 15
 

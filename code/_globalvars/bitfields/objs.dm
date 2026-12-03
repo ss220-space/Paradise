@@ -81,3 +81,10 @@ DEFINE_BITFIELD(obj_flags, list(
 	"CMAGGED" = CMAGGED,
 	"NO_EMAG" = NO_EMAG,
 ))
+
+DEFINE_BITFIELD(machine_stat, list(
+	"BROKEN" = BROKEN,
+	"EMPED" = EMPED,
+	"MAINT" = MAINT,
+	"NOPOWER" = NOPOWER,
+))

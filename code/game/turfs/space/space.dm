@@ -275,7 +275,7 @@ GLOBAL_LIST_EMPTY(starlight)
 		user.forceMove(T)
 
 /turf/space/acid_act(acidpwr, acid_volume)
-	return 0
+	return FALSE
 
 /turf/space/rcd_construct_act(mob/user, obj/item/rcd/our_rcd, rcd_mode)
 	. = ..()
@@ -326,3 +326,6 @@ GLOBAL_LIST_EMPTY(starlight)
 /turf/space/private_unsafe_get_air()
 	RETURN_TYPE(/datum/gas_mixture)
 	return space_gas
+
+/turf/space/levelupdate()
+	return

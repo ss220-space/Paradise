@@ -30,7 +30,7 @@
 	return ..()
 
 /obj/machinery/power/port_gen/proc/IsBroken()
-	return (stat & (BROKEN|EMPED))
+	return (machine_stat & (BROKEN|EMPED))
 
 /obj/machinery/power/port_gen/proc/HasFuel() //Placeholder for fuel check.
 	return 1
@@ -78,25 +78,28 @@
 /obj/machinery/power/port_gen/emp_act(severity)
 	. = ..()
 	var/duration = 6000 //ten minutes
+	var/new_machine_stat = NONE
 	switch(severity)
 		if(EMP_HEAVY)
-			stat &= BROKEN
+			new_machine_stat |= BROKEN
 			if(prob(75))
 				explode()
 		if(EMP_LIGHT)
 			if(prob(25))
-				stat &= BROKEN
+				new_machine_stat |= BROKEN
 			if(prob(10))
 				explode()
 		if(3)
 			if(prob(10))
-				stat &= BROKEN
+				new_machine_stat |= BROKEN
+				set_machine_stat(machine_stat | BROKEN)
 			duration = 300
 
-	stat |= EMPED
+	new_machine_stat |= EMPED
+	set_machine_stat(machine_stat | new_machine_stat)
 	if(duration)
 		spawn(duration)
-			stat &= ~EMPED
+			set_machine_stat(machine_stat & ~EMPED)
 
 /obj/machinery/power/port_gen/proc/explode()
 	explosion(loc, devastation_range = -1, heavy_impact_range = 3, light_impact_range = 5, flash_range = -1, cause = src)

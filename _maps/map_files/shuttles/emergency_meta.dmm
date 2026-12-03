@@ -309,7 +309,7 @@
 	},
 /area/shuttle/escape)
 "aX" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/status_display{
 	dir = 4;
 	layer = 4;

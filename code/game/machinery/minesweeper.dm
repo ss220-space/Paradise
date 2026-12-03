@@ -103,7 +103,7 @@
 	SStgui.update_uis(src)
 
 /obj/machinery/arcade/minesweeper/proc/speak(message)
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 	if(!message)
 		return
@@ -136,14 +136,14 @@
 
 /obj/machinery/arcade/minesweeper/power_change(forced = FALSE)
 	. = ..()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		SStgui.close_uis(src)
 	if(.)
 		update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/arcade/minesweeper/update_overlays()
 	. = ..()
-	if(!(stat & BROKEN) && !(stat & NOPOWER))
+	if(is_operational)
 		. += "minesweeper_screen"
 
 /obj/machinery/arcade/minesweeper/ui_interact(mob/user, datum/tgui/ui = null)
@@ -160,7 +160,7 @@
 
 /obj/machinery/arcade/minesweeper/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(ignore_touches || !ui.user.Adjacent(src) || stat & BROKEN || stat & NOPOWER)
+	if(ignore_touches || !ui.user.Adjacent(src) || !is_operational)
 		return
 	switch(action)
 		if("Square")

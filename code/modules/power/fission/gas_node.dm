@@ -49,10 +49,9 @@
 	initialize_directions = dir
 	RefreshParts()
 	update_icon()
-	return INITIALIZE_HINT_LATELOAD
 
 // Needs lateload to prevent reactor not being initialized yet and thus not able to set the link.
-/obj/machinery/atmospherics/unary/reactor_gas_node/LateInitialize()
+/obj/machinery/atmospherics/unary/reactor_gas_node/post_machine_initialize()
 	. = ..()
 	form_link(TRUE)
 
@@ -65,7 +64,7 @@
 	return linked_reactor.air_contents
 
 /obj/machinery/atmospherics/unary/reactor_gas_node/process_atmos()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	if(!linked_reactor)

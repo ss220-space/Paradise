@@ -75,7 +75,7 @@
 		WRENCH_UNANCHOR_MESSAGE
 
 /obj/machinery/jukebox/update_icon_state()
-	if(stat & (BROKEN))
+	if(machine_stat & (BROKEN))
 		icon_state = "[base_icon_state]_broken"
 	else
 		icon_state = "[base_icon_state][music_player.active_song_sound ? "-active" : null]"
@@ -84,7 +84,7 @@
 	. = ..()
 	underlays.Cut()
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	if(music_player.active_song_sound)
 		underlays += emissive_appearance(icon, "[icon_state]_lightmask", src)
@@ -106,7 +106,7 @@
 	ui_interact(user)
 
 /obj/machinery/jukebox/item_interaction(mob/living/user, obj/item/used, list/modifiers)
-	if(!is_operational())
+	if(!is_operational)
 		return NONE
 
 	if(is_cash(used))
@@ -243,9 +243,9 @@
 	return TRUE
 
 /obj/machinery/jukebox/obj_break()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return
-	stat |= BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 	idle_power_usage = 0
 	active_power_usage = 0
 	stop_music()

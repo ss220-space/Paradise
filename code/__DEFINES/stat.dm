@@ -6,7 +6,6 @@
 // bitflags for machine stat variable
 #define BROKEN (1<<0)
 #define NOPOWER (1<<1)
-#define POWEROFF (1<<2) // tbd
 #define MAINT (1<<3) // under maintaince
 #define EMPED (1<<4) // temporary broken by EMP pulse
 
