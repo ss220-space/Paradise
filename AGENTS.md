@@ -18,7 +18,8 @@ Guide for AI agents and AI reviewers (Qodo, Greptile) working in this repository
 
 ## Documentation lookup
 
-- BYOND built-in procs, vars and syntax: query Context7 `/websites/byond_ref` before relying on memory. `/websites/byond_guide` explains concepts, but its examples use the old relative-path style that CI rejects. The BYOND version is in `_build_dependencies.sh`; the reference has no per-version index, so check version-specific behaviour and fixes in the [516 release notes](https://www.byond.com/docs/notes/516.html).
+- BYOND built-in procs, vars and syntax: query Context7 `/websites/byond_ref` before relying on memory. `/websites/byond_guide` explains concepts, but its examples use the old relative-path style that CI rejects. The BYOND version is in `_build_dependencies.sh`.
+- Version-specific behaviour and fixes: the [release notes](https://www.byond.com/docs/notes/) ([516](https://www.byond.com/docs/notes/516.html) for the current version); the DM reference has no per-version index. Before working around odd engine behaviour, search the [BYOND Bug Reports forum](https://www.byond.com/forum/5) for a known bug and, if it is resolved, the build that fixes it: a fix newer than the build in `_build_dependencies.sh` doesn't help yet.
 - Other libraries (tgui-core, Biome, Bun, Rspack, Rust crates): Context7, for the version in `package.json`, `bun.lock` or `rust/Cargo.lock`.
 - Code in this repo: read the code.
 
