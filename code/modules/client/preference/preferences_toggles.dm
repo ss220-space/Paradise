@@ -694,7 +694,7 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 	preftoggle_bitflag = PREFTOGGLE_3_WINE_COMPAT_MODE
 	preftoggle_toggle = PREFTOGGLE_TOGGLE3
 	preftoggle_category = PREFTOGGLE_CATEGORY_GENERAL
-	enable_message = "Режим совместимости включён - лобби и escape menu больше *не должны* мерцать."
+	enable_message = "Режим совместимости включён — лобби и escape menu больше *не должны* мерцать."
 	disable_message = "Режим совместимости выключен."
 	blackbox_message = "Toggle wine_compat_mode"
 
