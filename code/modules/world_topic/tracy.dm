@@ -4,6 +4,8 @@
 #define TRACY_TOPIC_MAX_MINUTES 10
 /// Minutes a capture runs when the start call names none.
 #define TRACY_TOPIC_DEFAULT_MINUTES 5
+/// How long after a failed stop the stop is tried again.
+#define TRACY_TOPIC_STOP_RETRY (1 MINUTES)
 
 /// The timer that stops a capture started through the tracy world topic.
 GLOBAL_VAR(tracy_topic_stop_timer)
@@ -100,14 +102,19 @@ GLOBAL_VAR_INIT(tracy_capture_used, FALSE)
 	deltimer(GLOB.tracy_topic_stop_timer)
 	GLOB.tracy_topic_stop_timer = null
 	GLOB.tracy_topic_stop_at = null
-	var/seconds = GLOB.tracy_topic_started_at ? round((REALTIMEOFDAY - GLOB.tracy_topic_started_at) / (1 SECONDS)) : null
+	var/started_at = GLOB.tracy_topic_started_at
+	var/seconds = started_at ? round((REALTIMEOFDAY - started_at) / (1 SECONDS)) : null
 	GLOB.tracy_topic_started_at = null
 	if(!GLOB.profiler_enabled)
 		return null
 	try
 		prof_stop()
 	catch(var/exception/stop_exception)
-		var/failure = "[stopped_by] could not stop the byond-tracy capture: [stop_exception]"
+		// The capture still runs: try again later, so a timed capture never runs until the disk fills.
+		GLOB.tracy_topic_started_at = started_at
+		GLOB.tracy_topic_stop_at = REALTIMEOFDAY + TRACY_TOPIC_STOP_RETRY
+		GLOB.tracy_topic_stop_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(tracy_topic_auto_stop)), TRACY_TOPIC_STOP_RETRY, TIMER_CLIENT_TIME | TIMER_STOPPABLE)
+		var/failure = "[stopped_by] could not stop the byond-tracy capture: [stop_exception]; retrying in [DisplayTimeText(TRACY_TOPIC_STOP_RETRY)]"
 		message_admins(failure)
 		log_admin(failure)
 		return "[stop_exception]"
@@ -130,3 +137,4 @@ GLOBAL_VAR_INIT(tracy_capture_used, FALSE)
 #undef TRACY_TOPIC_MIN_MINUTES
 #undef TRACY_TOPIC_MAX_MINUTES
 #undef TRACY_TOPIC_DEFAULT_MINUTES
+#undef TRACY_TOPIC_STOP_RETRY

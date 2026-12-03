@@ -153,7 +153,7 @@
 	#endif
 	check_refused("gcstats")
 
-/// Checks the tracy status reply and that tracy refuses bad actions and minutes without starting a capture. It never calls the library.
+/// Checks the tracy status reply, that tracy refuses bad actions and minutes without starting a capture, and that a failed stop is tried again. It never starts a capture.
 /datum/unit_test/world_topic_stats/proc/check_tracy()
 	TEST_ASSERT(!GLOB.profiler_enabled, "a byond-tracy capture is running before the test")
 	var/raw_reply = call_topic("tracy=status&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR)
@@ -181,7 +181,32 @@
 	reply = json_decode(call_topic("tracy=start&minutes=1&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
 	GLOB.tracy_capture_used = FALSE
 	TEST_ASSERT_EQUAL(reply["error"], "a capture already ran in this process; the next one can start after the server restarts", "tracy=start after a capture ran")
+
 	check_refused("tracy=status")
+
+	// The test runs without the profiler library, so the stop fails: the capture keeps its start and gets a new stop timer.
+	GLOB.profiler_enabled = TRUE
+	var/started_at = REALTIMEOFDAY
+	GLOB.tracy_topic_started_at = started_at
+	var/before_stop = REALTIMEOFDAY
+	var/failure = tracy_topic_stop("world_topic_stats test")
+	var/retry_timer = GLOB.tracy_topic_stop_timer
+	var/datum/timedevent/retry_event = SStimer.timer_id_dict[retry_timer]
+	var/retry_wait = retry_event?.wait
+	var/retry_real_time = retry_event && (retry_event.flags & TIMER_CLIENT_TIME)
+	var/retry_at = GLOB.tracy_topic_stop_at
+	var/kept_started_at = GLOB.tracy_topic_started_at
+	deltimer(retry_timer)
+	GLOB.tracy_topic_stop_timer = null
+	GLOB.tracy_topic_stop_at = null
+	GLOB.tracy_topic_started_at = null
+	GLOB.profiler_enabled = FALSE
+	TEST_ASSERT(failure, "tracy_topic_stop reported success without the profiler library")
+	TEST_ASSERT(retry_timer, "a failed tracy stop set no retry timer")
+	TEST_ASSERT(retry_at >= before_stop + 1 MINUTES, "a failed tracy stop set its retry time [retry_at - before_stop] ds ahead")
+	TEST_ASSERT_EQUAL(retry_wait, 1 MINUTES, "a failed tracy stop retries after the wrong wait")
+	TEST_ASSERT(retry_real_time, "a failed tracy stop retries on game time, which stalls while the server lags")
+	TEST_ASSERT_EQUAL(kept_started_at, started_at, "a failed tracy stop lost the capture start")
 
 /// Checks that windstats returns the subsystem's histogram so far, and logs its size.
 /datum/unit_test/world_topic_stats/proc/check_windstats()
