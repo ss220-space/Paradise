@@ -250,8 +250,8 @@
 		ExtinguishMob()
 		return FALSE
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/gas = location?.get_readonly_air() // Check if we're standing in an oxygenless environment
-	if(!gas || gas.oxygen() < 1)
+	var/datum/gas_mixture/gas = location?.get_air() // Check if we're standing in an oxygenless environment
+	if(!gas || gas.moles[/datum/gas/oxygen] < 1)
 		ExtinguishMob() //If there's no oxygen in the tile we're on, put out the fire
 		return FALSE
 	location.hotspot_expose(700, 10)
