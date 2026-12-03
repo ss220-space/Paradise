@@ -9,6 +9,7 @@
 	item_state = "classic_baton"
 	slot_flags = ITEM_SLOT_BELT
 	force = 12
+	kinetic_force = 192
 	/// Whether this baton is active or not.
 	var/active = TRUE
 	/// Default wait time until can stun again.
@@ -212,7 +213,7 @@
 		if(ishuman(target) && prob(force_say_chance))
 			var/mob/living/carbon/human/human_target = target
 			human_target.force_say(GLOB.hit_appends)
-		target.apply_damage(stamina_damage, STAMINA)
+		target.apply_stamina_hit(stamina_damage, user?.zone_selected)
 		if(!trait_check)
 			target.Knockdown((isnull(stun_override) ? knockdown_time : stun_override))
 		additional_effects_non_cyborg(target, user)
@@ -253,7 +254,7 @@
 			human_user.force_say(GLOB.hit_appends)
 		if(!trait_check)
 			user.Knockdown(clumsy_knockdown_time)
-		user.apply_damage(stamina_damage, STAMINA)
+		user.apply_stamina_hit(stamina_damage, BODY_ZONE_HEAD)
 		additional_effects_non_cyborg(user, user) // user is the target here
 		if(on_stun_sound)
 			playsound(get_turf(src), on_stun_sound, on_stun_volume, TRUE, -1)

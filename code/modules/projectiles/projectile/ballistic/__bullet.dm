@@ -3,6 +3,7 @@
 	name = "bullet"
 	gender = FEMALE
 	damage = 50
+	kinetic_force = 50
 	hitsound = SFX_BULLET
 	hitsound_wall = SFX_RICOCHET
 	impact_effect_type = /obj/effect/temp_visual/impact_effect
@@ -24,7 +25,7 @@
 	damage = damage / 2
 	stamina = stamina / 2
 
-/obj/projectile/bullet/on_hit(atom/target, blocked = 0)
+/obj/projectile/bullet/on_hit(atom/target, blocked = 0, hit_zone)
 	. = ..()
 	if(!.)
 		return

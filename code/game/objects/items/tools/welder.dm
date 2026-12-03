@@ -14,6 +14,7 @@
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
 	force = 3
+	kinetic_force = 42
 	throwforce = 5
 	throw_speed = 3
 	throw_range = 5

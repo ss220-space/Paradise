@@ -124,8 +124,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	var/siemens_coefficient = 1
 	/// How much clothing is slowing you down. Negative values speeds you up
 	var/slowdown = 0
-	/// percentage of armour effectiveness to remove
 	var/armour_penetration = 0
+	var/kinetic_reference_force
 	/// amount by which block_chance decreases
 	var/shields_penetration = 0
 	/// Allows you to override the attack animation with an attack effect
@@ -1513,6 +1513,14 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	if(colored_belt_appearance)
 		return mutable_appearance(colored_belt_appearance, icon_state_to_use)
 	return mutable_appearance('icons/obj/clothing/belt_overlays.dmi', icon_state_to_use)
+
+/obj/item/proc/get_impact_force(attack_force)
+	if(isnull(kinetic_force))
+		return attack_force
+	var/reference_force = initial(force) || kinetic_reference_force
+	if(!reference_force)
+		return kinetic_force
+	return kinetic_force * attack_force / reference_force
 
 /// Returns the sharpness of src. If you want to get the sharpness of an item use this.
 /obj/item/proc/get_sharpness()

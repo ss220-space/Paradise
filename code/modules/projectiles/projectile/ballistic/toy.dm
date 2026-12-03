@@ -3,6 +3,7 @@
 	name = "foam dart"
 	desc = "Надеюсь, ты в защитных очках."
 	damage = 0 // It's a damn toy.
+	kinetic_force = 0
 	hitsound = 'sound/weapons/tap.ogg'
 	hitsound_wall = 'sound/weapons/tap.ogg'
 	damage_type = OXY
@@ -37,6 +38,7 @@
 		pen.loc = newdart_FD
 		pen = null
 	newdart.BB.damage = damage
+	newdart.BB.kinetic_force = kinetic_force
 	newdart.BB.nodamage = nodamage
 	newdart.BB.damage_type = damage_type
 	newdart.update_icon()
@@ -46,6 +48,8 @@
 	return ..()
 
 /obj/projectile/bullet/reusable/foam_dart/riot
+	armour_penetration = -100
+	kinetic_force = 560
 	name = "riot foam dart"
 	icon_state = "foamdart_riot"
 	ammo_type = /obj/item/ammo_casing/caseless/foam_dart/riot
@@ -79,6 +83,8 @@
 	)
 
 /obj/projectile/bullet/reusable/foam_dart/sniper/riot
+	armour_penetration = -100
+	kinetic_force = 2110
 	name = "riot sniper foam dart"
 	icon_state = "foamdartsniper_riot"
 	ammo_type = /obj/item/ammo_casing/caseless/foam_dart/sniper/riot
@@ -99,6 +105,7 @@
 /obj/projectile/bullet/cap
 	name = "cap"
 	damage = 0
+	kinetic_force = 0
 	nodamage = TRUE
 
 /obj/projectile/bullet/cap/fire()

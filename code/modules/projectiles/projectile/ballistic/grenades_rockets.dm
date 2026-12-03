@@ -13,6 +13,7 @@
 	speed = 0.8 //rockets need to be slower than bullets
 	var/anti_armour_damage = 200
 	armour_penetration = 100
+	kinetic_force = 80
 	dismemberment = 100
 	ricochets_max = 0
 
@@ -51,6 +52,7 @@
 	icon_state = "84mm-he"
 	icon = 'icons/obj/weapons/ammo.dmi'
 	damage = 30
+	kinetic_force = 30
 	speed = 0.8
 	ricochets_max = 0
 
@@ -64,6 +66,7 @@
 	desc = "USE A WEEL GUN"
 	icon_state= "bolter"
 	damage = 60
+	kinetic_force = 60
 	ricochets_max = 0
 
 /obj/projectile/bullet/a40mm/get_ru_names()
@@ -88,6 +91,7 @@
 	icon_state = "70mm-he"
 	icon = 'icons/obj/weapons/ammo.dmi'
 	damage = 25
+	kinetic_force = 25
 	speed = 0.9
 	ricochets_max = 0
 
@@ -107,6 +111,7 @@
 
 // MARK: Bombarda grenade
 /obj/projectile/grenade/improvised
+	kinetic_force = 10
 	icon = 'icons/obj/weapons/bombarda.dmi'
 	icon_state = null
 	hitsound = SFX_BULLET
@@ -146,10 +151,12 @@
 	damage = 5
 	stamina = 15
 	armour_penetration = -30
+	kinetic_force = 5
 
 /obj/projectile/grenade/a40mm/secgl/solid
 	icon_state = "secgl_projectile_solid"
 	damage = 20
+	kinetic_force = 20
 	tile_dropoff = 1
 	stamina = 120
 	tile_dropoff_s = 5

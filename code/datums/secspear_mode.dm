@@ -4,7 +4,7 @@
 	var/damage_type = BRUTE
 	var/damage
 	var/damage_weided
-	var/armour_penetration
+	var/armour_penetration = 0
 	/// How much power does it cost to hit someone.
 	var/power_cost = 550
 	var/hit_sound = SFX_ENERGY_SWORD_SWING
@@ -48,7 +48,6 @@
 	next_mode = /datum/secspear_mode/stunner
 	damage = 7
 	damage_weided = 10
-	armour_penetration = 0
 	power_cost = 0
 	afterswing_slowdown = 0
 	slowdown_duration = 0

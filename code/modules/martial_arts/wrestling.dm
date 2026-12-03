@@ -27,7 +27,7 @@
 	D.visible_message(span_danger("[A] suplexes [D]!"), \
 								span_userdanger("[A] suplexes [D]!"))
 	D.forceMove(A.loc)
-	var/armor_block = D.run_armor_check(null, MELEE)
+	var/armor_block = D.get_melee_block(null)
 	D.apply_damage(30, BRUTE, null, armor_block)
 	objective_damage(A, D, 30, BRUTE)
 	D.apply_effect(12 SECONDS, KNOCKDOWN, armor_block)
@@ -53,8 +53,7 @@
 	D.visible_message(span_danger("[A] holds [D] down!"), \
 								span_userdanger("[A] holds [D] down!"))
 	var/obj/item/organ/external/affecting = D.get_organ(ran_zone(A.zone_selected))
-	var/armor_block = D.run_armor_check(affecting, MELEE)
-	D.apply_damage(10, STAMINA, affecting, armor_block)
+	D.apply_stamina_hit(10, affecting)
 	return TRUE
 
 /datum/martial_art/wrestling/give_explaination(user = usr)

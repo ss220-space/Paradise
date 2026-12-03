@@ -333,15 +333,26 @@
 				if(L.mind == objective.target)
 					objective.take_damage(damage, damage_type)
 
-	var/were_affects_applied = apply_effect_on_hit(L, blocked, def_zone)
+	var/were_affects_applied = apply_effect_on_hit(L, blocked, hit_zone || def_zone)
 
 	if(!log_override && firer && original)
 		add_attack_logs(firer, L, "Shot [organ_hit_text][blocked ? " blocking [blocked]%" : null]. [fire_log_text]")
 
 	return were_affects_applied
 
+/obj/projectile/proc/check_hit_armor(mob/living/target, hit_zone)
+	var/impact_force = kinetic_force
+	if(!isnull(impact_force) && initial(damage) > 0)
+		impact_force *= damage / initial(damage)
+	var/primary_type = (nodamage || !damage) && stamina && flag == BULLET ? STAMINA : damage_type
+	return target.resolve_attack_armor(damage, primary_type, hit_zone, flag, armour_penetration, impact_force)
+
 /obj/projectile/proc/apply_effect_on_hit(mob/living/target, blocked = 0, hit_zone)
-	return target.apply_effects(blocked, stun, weaken, paralyze, slur, stutter, eyeblur, drowsy, stamina, jitter, knockdown, confused)
+	var/effect_stamina = stamina
+	if(stamina && flag == BULLET && blocked < 100)
+		target.apply_stamina_hit(stamina, hit_zone)
+		effect_stamina = 0
+	return target.apply_effects(blocked, stun, weaken, paralyze, slur, stutter, eyeblur, drowsy, effect_stamina, jitter, knockdown, confused)
 
 /**
  * Checks whether the place we want to splatter blood is blocked (i.e. by windows).

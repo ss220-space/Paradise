@@ -50,6 +50,7 @@
 	throwforce = 1
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	attack_verb = list("атаковал", "полоснул", "уколол", "поранил", "порезал")
+	kinetic_force = 12
 
 /obj/item/sord/suicide_act(mob/user)
 	user.visible_message(span_suicide("[user] пыта[PLUR_ET_YUT(user)]ся насадить себя на [declent_ru(ACCUSATIVE)]! Выглядит как попытка суицида, если бы не было так жалко."), span_suicide("Вы пытаетесь насадить себя на [declent_ru(ACCUSATIVE)], но это БЕСПОЛЕЗНО..."))
@@ -73,6 +74,7 @@
 	attack_verb = list("атаковал", "полоснул", "уколол", "поранил", "порезал")
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 50)
 	resistance_flags = FIRE_PROOF
+	kinetic_force = 640
 
 /obj/item/melee/claymore/add_parry_component()
 	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES)
@@ -115,6 +117,7 @@
 	attack_verb = list("атаковал", "полоснул", "уколол", "поранил", "порезал")
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 50)
 	resistance_flags = FIRE_PROOF
+	kinetic_force = 240
 
 /obj/item/melee/katana/add_parry_component()
 	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES)
@@ -177,6 +180,7 @@
 	force = 20
 	throwforce = 15
 	attack_verb = list("уколол", "тыкнул")
+	kinetic_force = 240
 
 /obj/item/wirerod
 	name = "Wired rod"
@@ -185,6 +189,7 @@
 	item_state = "rods"
 	flags = CONDUCT
 	force = 9
+	kinetic_force = 144
 	throwforce = 10
 	materials = list(MAT_METAL=1150, MAT_GLASS=75)
 	attack_verb = list("ударил", "огрел")
@@ -239,6 +244,7 @@
 	sharp = 1
 	materials = list(MAT_METAL=500, MAT_GLASS=500)
 	resistance_flags = FIRE_PROOF
+	kinetic_force = 16
 
 /obj/item/melee/baseball_bat
 	name = "baseball bat"
@@ -253,6 +259,7 @@
 	w_class = WEIGHT_CLASS_HUGE
 	pickup_sound = 'sound/items/handling/pickup/wooden_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/wooden_drop.ogg'
+	kinetic_force = 200
 	var/next_throw_time = 0
 	var/homerun_ready = 0
 	var/homerun_able = 0
@@ -508,6 +515,7 @@
 	slot_flags = ITEM_SLOT_BELT
 	force = 3
 	throwforce = 3
+	kinetic_force = 48
 	var/stamina_damage = 22
 
 /obj/item/melee/nutcracker/get_ru_names()
@@ -539,6 +547,6 @@
 		if(check_martial_counter(human_victim, user))
 			return
 
-		human_victim.apply_damage(stamina_damage, STAMINA, blocked = victim.getarmor(user.zone_selected, MELEE))
+		human_victim.apply_stamina_hit(stamina_damage, user.zone_selected)
 		if(prob(30))
 			human_victim.Knockdown(3 SECONDS)

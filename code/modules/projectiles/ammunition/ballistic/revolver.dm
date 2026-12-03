@@ -3,7 +3,7 @@
 	ammo_marking = ".357 Magnum"
 	materials = list(MAT_METAL = 3750)
 	caliber = CALIBER_DOT_357
-	projectile_type = /obj/projectile/bullet
+	projectile_type = /obj/projectile/bullet/a357
 	muzzle_flash_strength = MUZZLE_FLASH_STRENGTH_NORMAL
 	muzzle_flash_range = MUZZLE_FLASH_RANGE_STRONG
 
@@ -37,7 +37,7 @@
 	ammo_marking = "7.62x38 мм"
 	materials = list(MAT_METAL = 4000)
 	caliber = CALIBER_7_DOT_62X38MM
-	projectile_type = /obj/projectile/bullet
+	projectile_type = /obj/projectile/bullet/n762
 	muzzle_flash_strength = MUZZLE_FLASH_STRENGTH_NORMAL
 	muzzle_flash_range = MUZZLE_FLASH_RANGE_STRONG
 
