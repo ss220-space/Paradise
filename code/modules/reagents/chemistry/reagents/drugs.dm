@@ -1242,11 +1242,13 @@
 	addiction_chance = 3
 	addiction_threshold = 20 //High chance so higher threshold
 	shock_reduction = 40 // Slight shock reduction to assist with damage / disablers
-	process_flags = ORGANIC | SYNTHETIC
+	process_flags = ORGANIC
 	/// Keeps track of how many chemicals we are delaying the changeling by.
 	var/changeling_chemical_tracker = 0
 
 /datum/reagent/mephedrone/on_mob_add(mob/living/carbon/user)
+	if(!(user.dna && (user.dna.species.reagent_tag & process_flags)))
+		return
 	. = ..()
 	user.add_movespeed_modifier(/datum/movespeed_modifier/reagent/mephedrone)
 	ADD_TRAIT(user, TRAIT_NOKNOCKDOWNSLOWDOWN, id)
@@ -1275,6 +1277,8 @@
 	changeling_chemical_tracker += 1
 
 /datum/reagent/mephedrone/on_mob_delete(mob/living/carbon/user)
+	if(!(user.dna && (user.dna.species.reagent_tag & process_flags)))
+		return
 	. = ..()
 	user.remove_movespeed_modifier(/datum/movespeed_modifier/reagent/mephedrone)
 	REMOVE_TRAIT(user, TRAIT_NOKNOCKDOWNSLOWDOWN, id)
