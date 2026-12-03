@@ -546,10 +546,10 @@
 	desc = "Небрежно изготовленное, но смертоносное оружие. Венец современных технологий."
 	force = 9
 	force_unwielded = 9
-	force_wielded = 16
+	force_wielded = 20
 	throwforce = 40
 	embed_chance = 30
-	armour_penetration = 30		//Enhanced armor piercing
+	armour_penetration = 15		//Enhanced armor piercing
 	icon_prefix = "bone_spear"
 
 /obj/item/twohanded/spear/bonespear/get_ru_names()
@@ -567,7 +567,7 @@
 	name = "chitin spear"
 	desc = "Тщательно изготовленное копьё с острым краем, похожее на нагинату, отлично подходит как для рубящих ударов, так и для метания."
 	throwforce = 50
-	armour_penetration = 50
+	armour_penetration = 30
 	icon_prefix = "chitin_spear"
 
 /obj/item/twohanded/spear/bonespear/chitinspear/get_ru_names()
@@ -585,7 +585,7 @@
 	desc = "Тщательно изготовленное копьё, сделанное из магмита. Оружие само тянет своего владельца вперед, позволяя совершать смертоносный рывок."
 	hitsound = 'sound/effects/wounds/sizzle2.ogg'
 	throwforce = 50
-	armour_penetration = 50
+	armour_penetration = 30
 	damtype = "fire"
 	icon_state = "magmite_spear0"
 	icon_prefix = "magmite_spear"
@@ -624,7 +624,7 @@
 	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
 	throwforce = 50
-	armour_penetration = 50
+	armour_penetration = 30
 
 /obj/item/twohanded/spear/bonespear/her_biting_embrace/get_ru_names()
 	return alist(
