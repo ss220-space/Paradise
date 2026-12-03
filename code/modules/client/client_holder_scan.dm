@@ -9,6 +9,8 @@
 #define HOLDER_SCAN_SLICE_BUDGET 200000
 /// Lists longer than this are checked with the native `in` (keys only) instead of being walked.
 #define HOLDER_SCAN_BIG_LIST 5000
+/// Entries the native `in` checks in the time the walk reads one (about 1.5 ns against 550 ns on the box); a big list costs its length divided by this.
+#define HOLDER_SCAN_IN_ENTRIES_PER_READ 300
 /// References a deleted client keeps at the log_delete call after the holder fixes; a delete with more runs a slice.
 #define HOLDER_SCAN_MIN_REFS 7
 /// Holder and big-list paths written to the log line at most.
@@ -60,7 +62,8 @@
 	if(!list_length)
 		return
 	if(list_length > big_list)
-		if(++checked > budget)
+		checked += CEILING(list_length / HOLDER_SCAN_IN_ENTRIES_PER_READ, 1)
+		if(checked > budget)
 			budget_hit = TRUE
 			return
 		big_lists += path
@@ -167,6 +170,8 @@
 	while(cursor <= length(unit_vars))
 		var/datum/root = unit_roots[cursor]
 		var/var_name = unit_vars[cursor]
+		var/unread_before = length(scan.unread)
+		var/big_lists_before = length(scan.big_lists)
 		var/scanned
 		try
 			var/value = root ? root.vars[var_name] : global.vars[var_name]
@@ -183,6 +188,10 @@
 		if(cursor == first_unit)
 			too_big += unit_paths[cursor]
 			cursor++
+		else
+			// The next slice scans this unit again from its start. Its hits stay: that slice looks for another client.
+			scan.unread.Cut(unread_before + 1)
+			scan.big_lists.Cut(big_lists_before + 1)
 		break
 	return scan
 
@@ -224,6 +233,7 @@
 
 #undef HOLDER_SCAN_SLICE_BUDGET
 #undef HOLDER_SCAN_BIG_LIST
+#undef HOLDER_SCAN_IN_ENTRIES_PER_READ
 #undef HOLDER_SCAN_MIN_REFS
 #undef HOLDER_SCAN_MAX_LOGGED
 #endif

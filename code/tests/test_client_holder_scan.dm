@@ -17,6 +17,11 @@
 /datum/holder_scan_test_big_root
 	var/list/many
 
+/// A root of two vars; the budget cuts a slice in the second.
+/datum/holder_scan_test_partial_root
+	var/list/first
+	var/list/second
+
 /// A root that holds BYOND's built-in lists, whose values cannot be read by key.
 /datum/holder_scan_test_special_root
 	var/list/special
@@ -81,6 +86,40 @@
 	for(var/path in expected)
 		TEST_ASSERT(path in sliced_found, "sliced holder scan missed [path]; found: [jointext(sliced_found, ",")]")
 
+	// The budget stops a slice in its second unit. Each slice runs for another client: the hit stays in its slice, and the big and unread lists of the cut unit are left to the next slice.
+	var/datum/target_next = new
+	var/obj/item/cut_holder = new(null)
+	new /obj/item(cut_holder)
+	new /obj/item(cut_holder)
+	var/datum/holder_scan_test_partial_root/partial_root = new
+	partial_root.first = list(list(1, 2, 3, 4, 5, 6, 7, 8), cut_holder.contents)
+	partial_root.second = list(target, list(1, 2, 3, 4, 5, 6, 7, 8), cut_holder.contents, 1, 2, 3, target_next)
+	var/datum/holder_scan_plan/partial_plan = new
+	partial_plan.unit_roots = list(partial_root, partial_root)
+	partial_plan.unit_vars = list("first", "second")
+	partial_plan.unit_paths = list("PARTIAL.first", "PARTIAL.second")
+	var/datum/holder_scan/partial_slice = partial_plan.run_slice(target, 15, 4, 7)
+	TEST_ASSERT_EQUAL(partial_plan.cursor, 2, "the budget did not stop the slice in its second unit (checked [partial_slice.checked])")
+	TEST_ASSERT_EQUAL(jointext(partial_slice.found, ","), "PARTIAL.second\[1\]", "a slice lost its client's hit in a unit the next slice scans again")
+	TEST_ASSERT_EQUAL(jointext(partial_slice.big_lists, ","), "PARTIAL.first\[1\]", "big lists of a slice cut in its second unit")
+	TEST_ASSERT_EQUAL(jointext(partial_slice.unread, ","), "PARTIAL.first\[2\]", "unread lists of a slice cut in its second unit")
+	var/datum/holder_scan/partial_rescan = partial_plan.run_slice(target_next, 100, 4, 7)
+	TEST_ASSERT_EQUAL(jointext(partial_rescan.found, ","), "PARTIAL.second\[7\]", "the slice that scans the unit again")
+	TEST_ASSERT_EQUAL(jointext(partial_rescan.big_lists, ","), "PARTIAL.second\[2\]", "big lists of the slice that scans the unit again")
+	TEST_ASSERT_EQUAL(jointext(partial_rescan.unread, ","), "PARTIAL.second\[3\]", "unread lists of the slice that scans the unit again")
+	qdel(cut_holder)
+
+	// A unit too big for a whole slice is never scanned again, so it keeps what it recorded.
+	var/datum/holder_scan_test_partial_root/too_big_root = new
+	too_big_root.first = list(list(1, 2, 3, 4, 5, 6), 1, 2, 3, 4)
+	var/datum/holder_scan_plan/too_big_plan = new
+	too_big_plan.unit_roots = list(too_big_root)
+	too_big_plan.unit_vars = list("first")
+	too_big_plan.unit_paths = list("TOO_BIG.first")
+	var/datum/holder_scan/too_big_slice = too_big_plan.run_slice(target, 5, 4, 5)
+	TEST_ASSERT_EQUAL(jointext(too_big_plan.too_big, ","), "TOO_BIG.first", "holder scan too big vars")
+	TEST_ASSERT_EQUAL(jointext(too_big_slice.big_lists, ","), "TOO_BIG.first\[1\]", "a too big unit lost its big lists")
+
 	// A var larger than a whole slice is reported and skipped, and the scan goes on to the next root.
 	var/datum/holder_scan_test_big_root/big_root = new
 	big_root.many = list(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
@@ -104,6 +143,21 @@
 	big_scan.check_value(list(1, target), "BIGLIST", 0)
 	TEST_ASSERT(big_scan.budget_hit, "holder scan checked a big list past its budget")
 	TEST_ASSERT_EQUAL(length(big_scan.found), 0, "holder scan found in a big list past its budget")
+	// A big list costs one entry per 300 it holds, rounded up: 2401 cost 9 and fit a budget of 10, 2701 cost 10 and do not.
+	var/list/fits = list()
+	fits.len = 2401
+	fits[2401] = target
+	var/datum/holder_scan/fits_scan = new(target, 10, 4, 5)
+	fits_scan.check_value(fits, "FITS", 0)
+	TEST_ASSERT_EQUAL(jointext(fits_scan.found, ","), "FITS\[in\]", "holder scan of a big list within its budget")
+	TEST_ASSERT_EQUAL(fits_scan.checked, 10, "entries charged for a big list of 2401")
+	var/list/too_long = list()
+	too_long.len = 2701
+	too_long[2701] = target
+	var/datum/holder_scan/too_long_scan = new(target, 10, 4, 5)
+	too_long_scan.check_value(too_long, "TOO_LONG", 0)
+	TEST_ASSERT(too_long_scan.budget_hit, "holder scan checked a big list that costs more than its budget")
+	TEST_ASSERT_EQUAL(length(too_long_scan.found), 0, "holder scan found in a big list that costs more than its budget")
 
 	// Built-in lists: their keys are checked, their values are skipped, and the scan goes on.
 	var/obj/item/special_holder = new(null)
