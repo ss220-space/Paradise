@@ -951,3 +951,48 @@ fn hot_upper_room_fills_a_cold_corridor() {
         );
     }
 }
+
+// The middle tile of a three-level shaft mixes through six borders, four on its level and one up
+// and one down, all from the same start-of-substep air. N2 there among O2 tiles of the same
+// pressure and temperature must not leave faster than it is there: each gas and the energy are
+// conserved over a tick, and the N2 did spread. 0.150015 s still runs one substep, with a share a
+// little past 0.2; 0.25 s runs two smaller ones.
+#[test]
+fn shaft_middle_mixes_through_six_borders_without_making_gas() {
+    let nd = AtmosMode::NoDecay;
+    let o2 = gas_tile(nd, &[(GAS_O2, 100.0)], T20C);
+    let n2 = gas_tile(nd, &[(GAS_N2, 100.0)], T20C);
+    let margin = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, 0.150015);
+    assert!(margin.substeps == 1 && margin.mixing_share > 0.2);
+    for tick in [0.15f32, 0.150015, 0.25] {
+        let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_DEFAULT, tick);
+        let mut stack = Stack::new(3, settings);
+        stack.link(0);
+        stack.link(1);
+        for z in 0..3 {
+            stack.room((10, 10), (3, 3), z, &o2);
+        }
+        stack.set(11, 11, 1, &n2);
+        stack.open(11, 11, 0);
+        stack.open(11, 11, 1);
+        let (gases0, energy0) = stack.totals();
+        stack.tick();
+        let (gases, energy) = stack.totals();
+        for gas in 0..GAS_COUNT {
+            let drift = (gases[gas] - gases0[gas]).abs() / gases0[gas].max(1.0);
+            assert!(
+                drift <= 1e-5,
+                "{tick} s: gas {gas} {} -> {} ({drift:e})",
+                gases0[gas],
+                gases[gas]
+            );
+        }
+        let drift = (energy - energy0).abs() / energy0;
+        assert!(drift <= 1e-5, "{tick} s: energy drifted {drift:e}");
+        let n2_left = stack.get(11, 11, 1).gases.values[GAS_N2];
+        assert!(
+            n2_left < 50.0,
+            "{tick} s: {n2_left} N2 still in the middle tile"
+        );
+    }
+}

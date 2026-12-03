@@ -995,6 +995,51 @@ fn mix_delta(a: &Tile, b: &Tile, share: f32) -> Option<([f32; GAS_COUNT], f32)> 
     Some((delta, energy))
 }
 
+/// A tile with more mixing borders than this gives each a smaller share, and no border's share
+/// exceeds `1 / MIXING_BORDERS_FULL`, so that all of a tile's borders together, each reading the
+/// same air, never move more of a gas than the tile holds. Only a tile open up and down as well as
+/// on all four sides has more (D-045).
+const MIXING_BORDERS_FULL: u8 = 5;
+
+/// Whether two tiles with an open border between them mix: not into space, and not between two
+/// environments.
+fn mixes(kind_a: u8, kind_b: u8) -> bool {
+    kind_a != SPACE && kind_b != SPACE && !(kind_a == EXPOSED && kind_b == EXPOSED)
+}
+
+/// The borders a group member's tile `i` mixes through, counted only when it has a vertical one
+/// (`vertical[i]` of them); a tile without one has at most four, below `MIXING_BORDERS_FULL`, and
+/// counts as 0.
+fn mixing_borders(s: &Scratch, vertical: &[u8], i: usize) -> u8 {
+    let mut n = vertical[i];
+    if n == 0 {
+        return 0;
+    }
+    for dir in 0..DIRECTIONS.len() {
+        if s.open[i] & (1 << dir) == 0 {
+            continue;
+        }
+        if let Some(j) = neighbour(i, dir) {
+            if mixes(s.kind[i], s.kind[j]) {
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
+/// The share a border mixes with when its ends mix through `n_a` and `n_b` borders.
+fn border_share(share: f32, n_a: u8, n_b: u8) -> f32 {
+    // A tick a little past 0.15 s still runs as one substep, with a share a little past 0.2.
+    let share = share.min(1.0 / MIXING_BORDERS_FULL as f32);
+    let n = n_a.max(n_b);
+    if n <= MIXING_BORDERS_FULL {
+        share
+    } else {
+        share * MIXING_BORDERS_FULL as f32 / n as f32
+    }
+}
+
 /// Cell `i` keeps `1 - phi` of what it holds (its own air plus what flowed in) and passes the rest
 /// on along its outflows, with the gas's share of the heat. Air into space or an environment is gone.
 fn pass_on<N: LevelTilesMut>(
@@ -1596,6 +1641,17 @@ fn flow_group_flux<P: LevelTiles>(
             s.mix_energy.resize(TILES, 0.0);
         }
     }
+    // Each member's mixing pairs up and down per tile, for `border_share`.
+    let mut vertical_borders: Vec<Vec<u8>> = (0..members).map(|_| vec![0u8; TILES]).collect();
+    for (l, link) in links.iter().enumerate() {
+        for &(i, _) in &borders[l] {
+            let i = i as usize;
+            if mixes(ss[link.lower].kind[i], ss[link.upper].kind[i]) {
+                vertical_borders[link.lower][i] += 1;
+                vertical_borders[link.upper][i] += 1;
+            }
+        }
+    }
     for substep in 0..substeps {
         for m in 0..members {
             let (prev, next, s) = (prevs[m], &mut nexts[m], &mut ss[m]);
@@ -1613,20 +1669,18 @@ fn flow_group_flux<P: LevelTiles>(
                     if kind_j == SPACE || (kind_i == EXPOSED && kind_j == EXPOSED) {
                         continue;
                     }
+                    let vertical = &vertical_borders[m];
+                    let share = border_share(
+                        settings.mixing_share,
+                        mixing_borders(s, vertical, i),
+                        mixing_borders(s, vertical, j),
+                    );
                     if substep == 0 {
-                        mix(
-                            prev,
-                            next,
-                            i,
-                            j,
-                            kind_i == CELL,
-                            kind_j == CELL,
-                            settings.mixing_share,
-                        );
+                        mix(prev, next, i, j, kind_i == CELL, kind_j == CELL, share);
                         continue;
                     }
                     let Some((delta, energy)) =
-                        mix_delta(next.get_tile(i), next.get_tile(j), settings.mixing_share)
+                        mix_delta(next.get_tile(i), next.get_tile(j), share)
                     else {
                         continue;
                     };
@@ -1647,18 +1701,15 @@ fn flow_group_flux<P: LevelTiles>(
                 if kind_a == SPACE || kind_b == SPACE || (kind_a == EXPOSED && kind_b == EXPOSED) {
                     continue;
                 }
+                let share = border_share(
+                    settings.mixing_share,
+                    mixing_borders(&ss[a], &vertical_borders[a], i),
+                    mixing_borders(&ss[b], &vertical_borders[b], i),
+                );
                 let found = if substep == 0 {
-                    mix_delta(
-                        prevs[a].get_tile(i),
-                        prevs[b].get_tile(i),
-                        settings.mixing_share,
-                    )
+                    mix_delta(prevs[a].get_tile(i), prevs[b].get_tile(i), share)
                 } else {
-                    mix_delta(
-                        nexts[a].get_tile(i),
-                        nexts[b].get_tile(i),
-                        settings.mixing_share,
-                    )
+                    mix_delta(nexts[a].get_tile(i), nexts[b].get_tile(i), share)
                 };
                 let Some((delta, energy)) = found else {
                     continue;
@@ -4981,4 +5032,44 @@ mod tests {
         ("wall_hot", 0xf4176cc84f3042e5),
         ("wall_hotspot_half", 0x454a38b7b7501daa),
     ];
+    #[test]
+    fn border_share_cuts_only_past_five_borders() {
+        assert_eq!(border_share(0.2, 5, 4), 0.2);
+        assert_eq!(border_share(0.2, 0, 5), 0.2);
+        assert_eq!(border_share(0.1, 0, 0), 0.1);
+        assert!((border_share(0.2, 6, 5) - 0.2 * 5.0 / 6.0).abs() < 1e-7);
+        assert!((border_share(0.2, 4, 6) - 0.2 * 5.0 / 6.0).abs() < 1e-7);
+        assert_eq!(border_share(0.20002, 1, 1), 0.2);
+    }
+
+    #[test]
+    fn mixing_borders_count_what_mixing_mixes() {
+        let mut s = Scratch::new();
+        let mut vertical = vec![0u8; TILES];
+        let i = index(30, 30);
+        let around: Vec<usize> = (0..DIRECTIONS.len())
+            .map(|dir| neighbour(i, dir).unwrap())
+            .collect();
+        s.kind[i] = CELL;
+        for &j in &around {
+            s.kind[j] = CELL;
+        }
+        s.open[i] = 0b1111 | OPEN_ABOVE | OPEN_BELOW;
+        assert_eq!(
+            mixing_borders(&s, &vertical, i),
+            0,
+            "no vertical border, not counted"
+        );
+        vertical[i] = 2;
+        assert_eq!(mixing_borders(&s, &vertical, i), 6);
+        s.kind[around[0]] = SPACE;
+        assert_eq!(mixing_borders(&s, &vertical, i), 5, "a border into space");
+        s.open[i] &= !(1 << 1);
+        assert_eq!(mixing_borders(&s, &vertical, i), 4, "a closed border");
+        s.kind[i] = EXPOSED;
+        s.kind[around[2]] = EXPOSED;
+        assert_eq!(mixing_borders(&s, &vertical, i), 3, "two environments");
+        assert!(mixes(CELL, CELL) && mixes(CELL, EXPOSED) && mixes(EXPOSED, CELL));
+        assert!(!mixes(CELL, SPACE) && !mixes(SPACE, CELL) && !mixes(EXPOSED, EXPOSED));
+    }
 }
