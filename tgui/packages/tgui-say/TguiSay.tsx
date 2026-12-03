@@ -95,6 +95,7 @@ export const TguiSay = () => {
   };
 
   function handleButtonClick(event: React.MouseEvent<HTMLButtonElement>): void {
+    setupDrag();
     isDragging.current = true;
     setTimeout(() => {
       // So the button doesn't jump around accidentally
@@ -283,6 +284,7 @@ export const TguiSay = () => {
     setButtonContent(channelIterator.current.current());
 
     windowOpen(channelIterator.current.current(), scale.current);
+    setupDrag();
 
     innerRef.current?.focus();
   };
@@ -320,9 +322,6 @@ export const TguiSay = () => {
     (lightMode && 'lightMode') ||
     (currentPrefix.current && RADIO_PREFIXES[currentPrefix.current]) ||
     channelIterator.current.current();
-  useEffect(() => {
-    setupDrag();
-  });
   return (
     <>
       <div
