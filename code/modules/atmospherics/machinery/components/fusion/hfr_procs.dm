@@ -227,9 +227,9 @@
 		return FALSE
 	if(!internal_fusion.total_moles())
 		return FALSE
-	var/list/gas_list = internal_fusion.get_interesting()
 	for(var/gas_type in selected_fuel.requirements)
-		if(!gas_list[gas_type] || gas_list[gas_type] < FUSION_MOLE_THRESHOLD)
+		internal_fusion.assert_gas(gas_type)
+		if(internal_fusion.moles[gas_type] < FUSION_MOLE_THRESHOLD)
 			return FALSE
 	return TRUE
 
@@ -248,9 +248,8 @@
 ///Checks if the gases in the input are the ones needed by the recipe
 /obj/machinery/atmospherics/unary/hypertorus/core/proc/check_gas_requirements()
 	var/datum/gas_mixture/contents = linked_input.air_contents
-	var/list/gas_list = contents.get_interesting()
 	for(var/gas_type in selected_fuel.requirements)
-		if(!gas_list[gas_type])
+		if(!contents.moles[gas_type])
 			return FALSE
 	return TRUE
 
