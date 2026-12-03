@@ -327,12 +327,9 @@
 /obj/structure/fence/door/mesh/Destroy()
 	var/turf/our_turf = get_turf(src)
 	. = ..()
-	if(our_turf)
-		for(var/direction in GLOB.cardinal)
-			var/turf/check_turf = get_step(our_turf, direction)
-			for(var/obj/structure/fence/F in check_turf)
-				if(istype(F, /obj/structure/fence/meshfence) || istype(F, /obj/structure/fence/door/mesh))
-					QUEUE_SMOOTH(F)
+	if(!our_turf)
+		return
+	QUEUE_SMOOTH_NEIGHBORS(our_turf)
 
 /obj/structure/fence/door/mesh/toggle(mob/user)
 	flick(open ? "door_closing" : "door_opening", src)
