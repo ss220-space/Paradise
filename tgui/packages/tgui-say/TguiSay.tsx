@@ -97,6 +97,14 @@ export const TguiSay = () => {
   function handleButtonClick(event: React.MouseEvent<HTMLButtonElement>): void {
     const offsetReady = setupDrag();
     isDragging.current = true;
+    // A release off the button never reaches handleButtonRelease; cancel the pending drag start anyway.
+    document.addEventListener(
+      'mouseup',
+      () => {
+        isDragging.current = false;
+      },
+      { once: true },
+    );
     setTimeout(() => {
       // So the button doesn't jump around accidentally
       offsetReady.then(() => {
