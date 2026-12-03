@@ -238,6 +238,11 @@ SUBSYSTEM_DEF(air)
 	cust["hotspots"] = hotspot_count
 	cust["windy turfs"] = windy_tile_count
 	cust["milla tick ms"] = cost_milla_tick
+	// Read from MILLA's atomics, so no wait on a running tick. Vent times on live are judged from these.
+	var/list/air_model = get_milla_air_model()
+	cust["milla vent conductance"] = air_model[2]
+	cust["milla flux fallbacks"] = air_model[3]
+	cust["milla tick game s"] = air_model[4]
 	.["cost"] = cost_per_second.ms_per_second
 	.["custom"] = cust
 
