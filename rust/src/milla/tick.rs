@@ -2,12 +2,13 @@ use crate::milla::flux::{self, AirSettings};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
+use crate::milla::vertical::{self, LevelLinks};
 use meowtonin::ByondError;
 use meowtonin::ByondResult;
 use rayon::prelude::*;
 use scc::Bag;
 use std::error::Error;
-use std::sync::RwLock;
+use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 use thread_priority;
 
 const TARGET_CAPACITY_FACTOR: usize = 2;
@@ -16,6 +17,17 @@ const TARGET_CAPACITY_FACTOR: usize = 2;
 /// game time the tick covers; the flux model's speeds scale with it (clamped, see
 /// `flux::clamp_tick_seconds`).
 pub(crate) fn tick(buffers: &Buffers, tick_seconds: f32) -> ByondResult<()> {
+    let links = vertical::LEVEL_LINKS.read().unwrap().clone();
+    tick_with_links(buffers, tick_seconds, &links)
+}
+
+/// `tick` with the level links given: levels linked from both ends are solved together
+/// (`vertical::level_groups`), every other level on its own as before.
+pub(crate) fn tick_with_links(
+    buffers: &Buffers,
+    tick_seconds: f32,
+    links: &[LevelLinks],
+) -> ByondResult<()> {
     assert!(thread_priority::ThreadPriority::Min
         .set_for_current()
         .is_ok());
@@ -30,13 +42,14 @@ pub(crate) fn tick(buffers: &Buffers, tick_seconds: f32) -> ByondResult<()> {
         std::sync::atomic::Ordering::Relaxed,
     );
 
+    let groups = vertical::level_groups(links, prev.0.len());
     let result = THREAD_POOL.install(|| {
-        (0..prev.0.len()).into_par_iter().try_for_each(|z| {
-            tick_z_level(
+        groups.par_iter().try_for_each(|group| {
+            tick_level_group(
                 buffers,
-                &prev.0[z],
-                &next.0[z],
-                z as i32,
+                &prev.0,
+                &next.0,
+                group,
                 &new_interesting_tiles,
                 &settings,
             )
@@ -125,6 +138,139 @@ pub(crate) fn tick_z_level(
     next.collapse_touched();
     next.choose_store();
     next.finish_change_record(&prev);
+
+    Ok(())
+}
+
+/// Runs a single tick of one group of `vertical::level_groups`: a level on its own as before
+/// (`tick_z_level`), linked levels together (`tick_group`).
+pub(crate) fn tick_level_group(
+    buffers: &Buffers,
+    prev_levels: &[RwLock<ZLevel>],
+    next_levels: &[RwLock<ZLevel>],
+    group: &[usize],
+    new_interesting_tiles: &Bag<InterestingTile>,
+    settings: &AirSettings,
+) -> ByondResult<()> {
+    match group[..] {
+        [z] => tick_z_level(
+            buffers,
+            &prev_levels[z],
+            &next_levels[z],
+            z as i32,
+            new_interesting_tiles,
+            settings,
+        ),
+        _ => tick_group(
+            buffers,
+            prev_levels,
+            next_levels,
+            group,
+            new_interesting_tiles,
+            settings,
+        ),
+    }
+}
+
+/// Runs a single tick of a group of linked levels, `group` bottom to top (`vertical::level_groups`):
+/// each level as `tick_z_level` does, with one flow phase for all of them, so air crosses between
+/// them in the same solve and is reported by each level's `post_process` in this tick. The levels
+/// stay dense (D-041). A frozen level takes no part, and the levels on either side of it are not
+/// linked through it.
+pub(crate) fn tick_group(
+    buffers: &Buffers,
+    prev_levels: &[RwLock<ZLevel>],
+    next_levels: &[RwLock<ZLevel>],
+    group: &[usize],
+    new_interesting_tiles: &Bag<InterestingTile>,
+    settings: &AirSettings,
+) -> ByondResult<()> {
+    let environments;
+    {
+        let global_environments = buffers.environments.read().unwrap();
+        environments = global_environments.clone().into_boxed_slice();
+    }
+    // A group's levels are distinct and no other task of the tick holds them.
+    let prevs: Vec<RwLockReadGuard<ZLevel>> = group
+        .iter()
+        .map(|&z| prev_levels[z].read().unwrap())
+        .collect();
+    let mut nexts: Vec<RwLockWriteGuard<ZLevel>> = group
+        .iter()
+        .map(|&z| next_levels[z].write().unwrap())
+        .collect();
+
+    // Every level settled: as `tick_z_level`'s skip. One that is not keeps them all ticking, since
+    // its air may cross into the others.
+    if (0..group.len()).all(|m| prevs[m].is_settled() && nexts[m].is_settled()) {
+        for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
+            next.mark_computed_from(prev);
+            next.keep_dense();
+        }
+        return Ok(());
+    }
+
+    for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
+        match next.chunks_to_copy_from(prev) {
+            Some(chunks) => {
+                next.copy_chunks_from(prev, &chunks);
+                #[cfg(test)]
+                assert_copy_matches(prev, next);
+            }
+            None => next.copy_from(prev),
+        }
+        // A level that was sparse until it was linked turns dense here; its `prev` stays sparse
+        // until the next tick's copy, and the joint solve reads it as it is (it needs only the
+        // `next`s dense), so the level is joined on this tick too.
+        next.keep_dense();
+        next.start_change_record();
+    }
+
+    // The levels that take part, and the links between neighbours in the chain that both do.
+    let live: Vec<usize> = (0..group.len())
+        .filter(|&m| !prevs[m].is_frozen())
+        .collect();
+    let mut links = Vec::new();
+    for (at, pair) in live.windows(2).enumerate() {
+        if pair[1] == pair[0] + 1 {
+            links.push(flux::GroupLink {
+                lower: at,
+                upper: at + 1,
+            });
+        }
+    }
+    let parity: Vec<usize> = live.iter().map(|&m| m % 2).collect();
+    let mut live_nexts: Vec<&mut ZLevel> = Vec::with_capacity(live.len());
+    for (m, next) in nexts.iter_mut().enumerate() {
+        if live.contains(&m) {
+            if !next.walls_valid() {
+                simulate::find_walls(next);
+            }
+            live_nexts.push(next);
+        }
+    }
+    let live_prevs: Vec<&ZLevel> = live.iter().map(|&m| &*prevs[m]).collect();
+    flux::flow_group(&live_prevs, &mut live_nexts, &links, &parity, settings)?;
+    for (at, &m) in live.iter().enumerate() {
+        let next = &mut *live_nexts[at];
+        let all_space = simulate::post_process(
+            live_prevs[at],
+            next,
+            &environments,
+            new_interesting_tiles,
+            group[m] as i32,
+            settings.reaction_scale,
+        )?;
+        next.active_pressure_chunks.clear();
+        next.mark_ticked(all_space);
+    }
+    drop(live_nexts);
+
+    for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
+        next.collapse_touched();
+        next.keep_dense();
+        next.finish_change_record(prev);
+    }
 
     Ok(())
 }

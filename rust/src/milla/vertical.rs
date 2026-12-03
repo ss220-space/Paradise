@@ -1,6 +1,7 @@
 //! What MILLA knows about air between z-levels: which tiles are open up and down, and which level
-//! lies above and below which. DM computes both; MILLA only stores them. The solver does not read
-//! them yet.
+//! lies above and below which. DM computes both; MILLA stores them, and each tick solves the
+//! levels linked from both ends as one group (`level_groups`, `flux::flow_group`): a tile open up
+//! under a tile open down at the same x and y is one more border of the flux solve.
 use crate::logging;
 use crate::milla::constants::MAX_Z_LEVELS;
 use crate::milla::conversion;
@@ -21,6 +22,50 @@ pub(crate) struct LevelLinks {
 /// kept by milla_reset: the links describe the map, not the air. A reader inside a tick should
 /// copy what it needs once instead of holding the lock.
 pub(crate) static LEVEL_LINKS: RwLock<Vec<LevelLinks>> = RwLock::new(Vec::new());
+
+/// The levels one tick solves together: each chain of levels linked from both ends, bottom to top,
+/// and every other level of the `levels` on its own. A link counts only when the level it names
+/// is one of `levels`, is not the level itself, and names the level back; levels whose links form
+/// a loop are each on their own. Every level is in exactly one group.
+pub(crate) fn level_groups(links: &[LevelLinks], levels: usize) -> Vec<Vec<usize>> {
+    let link = |z: usize| links.get(z).copied().unwrap_or_default();
+    let above = |z: usize| {
+        link(z)
+            .above
+            .filter(|&up| up < levels && up != z && link(up).below == Some(z))
+    };
+    let has_below = |z: usize| {
+        link(z)
+            .below
+            .is_some_and(|down| down < levels && down != z && link(down).above == Some(z))
+    };
+    let mut grouped = vec![false; levels];
+    let mut groups = Vec::new();
+    for bottom in 0..levels {
+        if has_below(bottom) {
+            continue;
+        }
+        let mut chain = vec![bottom];
+        grouped[bottom] = true;
+        let mut top = bottom;
+        while let Some(up) = above(top) {
+            if grouped[up] {
+                break;
+            }
+            grouped[up] = true;
+            chain.push(up);
+            top = up;
+        }
+        groups.push(chain);
+    }
+    // What is left has a level below it at every step down: a loop of links.
+    for (z, &done) in grouped.iter().enumerate() {
+        if !done {
+            groups.push(vec![z]);
+        }
+    }
+    groups
+}
 
 fn boxed_error(message: String) -> ByondError {
     ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(message))
@@ -52,7 +97,11 @@ fn milla_set_zlevel_links(
 ) -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
     let z = f32::from_byond(byond_z)? as i32 - 1;
-    internal_set_zlevel_links(z, byond_to_level(&byond_above)?, byond_to_level(&byond_below)?)?;
+    internal_set_zlevel_links(
+        z,
+        byond_to_level(&byond_above)?,
+        byond_to_level(&byond_below)?,
+    )?;
     Ok(ByondValue::NULL)
 }
 
@@ -140,11 +189,13 @@ mod tests {
     use super::*;
     use crate::milla::api::internal_set_tile;
     use crate::milla::constants::*;
+    use crate::milla::flux::AirSettings;
     use crate::milla::simulate;
-    use crate::milla::tick::tick_z_level;
+    use crate::milla::tick::tick_level_group;
     use scc::Bag;
 
-    const VERTICAL: AirtightDirections = AirtightDirections::OPEN_UP.union(AirtightDirections::OPEN_DOWN);
+    const VERTICAL: AirtightDirections =
+        AirtightDirections::OPEN_UP.union(AirtightDirections::OPEN_DOWN);
 
     /// Sets the four sides and the mode of a tile and its gases as (index, moles).
     fn set_tile(
@@ -160,9 +211,42 @@ mod tests {
             g[i] = Some(v);
         }
         internal_set_tile(
-            buffers, x, y, z, airtight, airtight, airtight, airtight, mode, None, g[0], g[1],
-            g[2], g[3], g[4], g[5], g[6], g[7], g[8], g[9], g[10], g[11], g[12], g[13], g[14],
-            g[15], g[16], g[17], g[18], g[19], g[20], temperature, None, None, None, None,
+            buffers,
+            x,
+            y,
+            z,
+            airtight,
+            airtight,
+            airtight,
+            airtight,
+            mode,
+            None,
+            g[0],
+            g[1],
+            g[2],
+            g[3],
+            g[4],
+            g[5],
+            g[6],
+            g[7],
+            g[8],
+            g[9],
+            g[10],
+            g[11],
+            g[12],
+            g[13],
+            g[14],
+            g[15],
+            g[16],
+            g[17],
+            g[18],
+            g[19],
+            g[20],
+            temperature,
+            None,
+            None,
+            None,
+            None,
         )
         .unwrap();
     }
@@ -181,10 +265,16 @@ mod tests {
         let buffers = Buffers::new();
         buffers.init_to(1);
         let at = (3, 4, 1);
-        assert_eq!(vertical_bits(&buffers, 3, 4, 1) & VERTICAL, AirtightDirections::empty());
+        assert_eq!(
+            vertical_bits(&buffers, 3, 4, 1) & VERTICAL,
+            AirtightDirections::empty()
+        );
 
         internal_set_tile_vertical(&buffers, 3, 4, 1, Some(1.0), Some(0.0)).unwrap();
-        assert_eq!(vertical_bits(&buffers, 3, 4, 1), AirtightDirections::OPEN_UP);
+        assert_eq!(
+            vertical_bits(&buffers, 3, 4, 1),
+            AirtightDirections::OPEN_UP
+        );
 
         set_tile(&buffers, at, Some(1.0), None, &[], None);
         let all_sides = AirtightDirections::NORTH
@@ -206,9 +296,14 @@ mod tests {
 
         internal_set_tile_vertical(&buffers, 3, 4, 1, Some(0.0), None).unwrap();
         set_tile(&buffers, at, Some(0.0), None, &[], None);
-        assert_eq!(vertical_bits(&buffers, 3, 4, 1), AirtightDirections::OPEN_DOWN);
+        assert_eq!(
+            vertical_bits(&buffers, 3, 4, 1),
+            AirtightDirections::OPEN_DOWN
+        );
 
-        assert!(internal_set_tile_vertical(&buffers, MAP_SIZE as i32, 0, 1, Some(1.0), None).is_err());
+        assert!(
+            internal_set_tile_vertical(&buffers, MAP_SIZE as i32, 0, 1, Some(1.0), None).is_err()
+        );
         assert!(internal_set_tile_vertical(&buffers, 0, 0, 5, Some(1.0), None).is_err());
     }
 
@@ -232,10 +327,16 @@ mod tests {
                 below: Some(11)
             }
         );
-        assert_eq!(internal_get_zlevel_links(13).unwrap(), LevelLinks::default());
+        assert_eq!(
+            internal_get_zlevel_links(13).unwrap(),
+            LevelLinks::default()
+        );
 
         internal_set_zlevel_links(11, None, None).unwrap();
-        assert_eq!(internal_get_zlevel_links(11).unwrap(), LevelLinks::default());
+        assert_eq!(
+            internal_get_zlevel_links(11).unwrap(),
+            LevelLinks::default()
+        );
 
         assert!(internal_set_zlevel_links(-1, None, None).is_err());
         assert!(internal_set_zlevel_links(MAX_Z_LEVELS, None, None).is_err());
@@ -263,18 +364,31 @@ mod tests {
         // The breach: a hole in the east wall to space.
         set_tile(buffers, (20, 15, 0), Some(0.0), Some(0.0), &[], None);
         for x in 40..44 {
-            set_tile(buffers, (x, 40, 1), Some(0.0), Some(1.0), &[(GAS_N2, 50.0)], Some(T20C));
+            set_tile(
+                buffers,
+                (x, 40, 1),
+                Some(0.0),
+                Some(1.0),
+                &[(GAS_N2, 50.0)],
+                Some(T20C),
+            );
         }
     }
 
-    /// Ticks both levels once and flips; returns what was reported, sorted by place.
-    fn tick_once(buffers: &Buffers) -> Vec<((i16, i16, i16), u16, u32, u32)> {
+    /// Ticks both levels once in the groups `links` makes, as `tick` does, and flips; returns
+    /// what was reported, sorted by place.
+    fn tick_once(
+        buffers: &Buffers,
+        settings: &AirSettings,
+        links: &[LevelLinks],
+    ) -> Vec<((i16, i16, i16), u16, u32, u32)> {
         let interesting: Bag<InterestingTile> = Bag::default();
         {
             let prev = buffers.get_active().read().unwrap();
             let next = buffers.get_inactive().read().unwrap();
-            for z in 0..prev.0.len() {
-                tick_z_level(buffers, &prev.0[z], &next.0[z], z as i32, &interesting).unwrap();
+            for group in level_groups(links, prev.0.len()) {
+                tick_level_group(buffers, &prev.0, &next.0, &group, &interesting, settings)
+                    .unwrap();
             }
         }
         buffers.flip();
@@ -337,11 +451,27 @@ mod tests {
         None
     }
 
-    // Setting the vertical bits on every 7th row of a model, and flipping them on and off between
-    // ticks, leaves every tile's air, heat, wind and interesting state bit for bit as in a model
-    // without them: the solver ignores the bits.
+    // On levels that are not linked from both ends, setting the vertical bits on every 7th row of
+    // a model, and flipping them on and off between ticks, leaves every tile's air, heat, wind
+    // and interesting state bit for bit as in a model without them: the bits open nothing. With
+    // no links, and with a link only level 0 gives. Under both air models.
     #[test]
-    fn vertical_bits_do_not_change_air() {
+    fn unlinked_levels_ignore_bits() {
+        let one_sided = [
+            LevelLinks {
+                above: Some(1),
+                below: None,
+            },
+            LevelLinks::default(),
+        ];
+        for links in [&[][..], &one_sided[..]] {
+            unlinked_levels_ignore_bits_with(&AirSettings::legacy(), links);
+            let flux = AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT);
+            unlinked_levels_ignore_bits_with(&flux, links);
+        }
+    }
+
+    fn unlinked_levels_ignore_bits_with(settings: &AirSettings, links: &[LevelLinks]) {
         simulate::flow_order::FIXED.set(true);
         let plain = Buffers::new();
         let marked = Buffers::new();
@@ -360,8 +490,8 @@ mod tests {
                     }
                 }
             }
-            let plain_report = tick_once(&plain);
-            let marked_report = tick_once(&marked);
+            let plain_report = tick_once(&plain, settings, &[]);
+            let marked_report = tick_once(&marked, settings, links);
             let when = format!("tick {t}");
             assert_eq!(plain_report, marked_report, "{when}: interesting tiles");
             reported += plain_report.len();
@@ -388,11 +518,17 @@ mod tests {
             }
         }
         // The model did move air: the fire and the breach were reported.
-        assert!(reported > 40, "only {reported} interesting tiles over the run");
+        assert!(
+            reported > 40,
+            "only {reported} interesting tiles over the run"
+        );
         // And the bits were really there on the last tick.
         let active = marked.get_active().read().unwrap();
         let level = active.0[0].read().unwrap();
         let index = ZLevel::maybe_get_index(0, 0).unwrap();
-        assert!(level.get_tile(index).airtight_directions.intersects(VERTICAL));
+        assert!(level
+            .get_tile(index)
+            .airtight_directions
+            .intersects(VERTICAL));
     }
 }

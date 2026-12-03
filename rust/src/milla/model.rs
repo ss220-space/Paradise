@@ -1385,6 +1385,14 @@ impl ZLevel {
         }
     }
 
+    /// In place of `choose_store` for a level linked to another one (D-041): the level turns dense
+    /// and stays so, whatever its chunks call for, since the joint solve runs on dense levels only.
+    pub(crate) fn keep_dense(&mut self) {
+        if !self.is_pinned() {
+            self.convert_to(StoreKind::Dense);
+        }
+    }
+
     /// Switches the store now if `store_for` says so.
     pub(crate) fn apply_store_choice(&mut self) {
         let kind = self.store_kind();

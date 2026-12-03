@@ -244,6 +244,11 @@ struct Scratch {
     mix_energy: Vec<f32>,
     /// The cells with a change in `mix_gases` and `mix_energy`.
     mixed: Vec<u32>,
+    /// A group's joint solve only: the vertical partners (member, index) this member's cells pulled
+    /// into the solve during the current colour.
+    join: Vec<(u32, u32)>,
+    /// A group's joint solve only, on its first member: the transfer order over every member.
+    group_order: Vec<u64>,
 }
 
 impl Scratch {
@@ -268,6 +273,8 @@ impl Scratch {
             mix_gases: Vec::new(),
             mix_energy: Vec::new(),
             mixed: Vec::new(),
+            join: Vec::new(),
+            group_order: Vec::new(),
         }
     }
 
@@ -311,6 +318,8 @@ impl Scratch {
             + vec(self.mix_gases.capacity(), size_of_val(&[0.0f32; GAS_COUNT]))
             + vec(self.mix_energy.capacity(), 4)
             + vec(self.mixed.capacity(), 4)
+            + vec(self.join.capacity(), 8)
+            + vec(self.group_order.capacity(), 8)
     }
 }
 
@@ -1004,6 +1013,865 @@ fn emit_environment<P: LevelTiles, N: LevelTilesMut>(
         }
         let share = flux[dir] / moles;
         let tile = next.get_tile_mut(j);
+        for gas in 0..GAS_COUNT {
+            tile.gases.values[gas] += (environment.gases.values[gas] as f64 * share) as f32;
+        }
+        tile.gases.set_dirty();
+        tile.thermal_energy += (gas_heat * share) as f32;
+    }
+}
+
+/// A link inside a group of levels solved together: member `upper` lies directly above member
+/// `lower` (indices into the group's members).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct GroupLink {
+    pub(crate) lower: usize,
+    pub(crate) upper: usize,
+}
+
+/// `Scratch::open` bits of the two vertical borders, after the four of DIRECTIONS: the tile above
+/// (the member the cell's level is `lower` of) and the tile below.
+const OPEN_ABOVE: u8 = 1 << 4;
+const OPEN_BELOW: u8 = 1 << 5;
+
+thread_local! {
+    /// One scratch per member for a group's joint solve; it grows to the largest group the thread
+    /// has run.
+    static GROUP_SCRATCH: RefCell<Vec<Scratch>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Moves the air of a group of linked levels for one tick: `prevs` and `nexts` are its members,
+/// as `flow` takes one level, `links` which member lies above which, and `parity` each member's
+/// place in its chain mod 2. Under the flux model, a tile open up under a tile open down at the
+/// same x and y is one more border of one joint solve, with the same conductance, mixing and
+/// transfer as a border on a level; `nexts` are dense (D-041), and `prevs` too but on the tick a
+/// level turns dense. Without such a pair, or under the legacy model, each member runs `flow` on
+/// its own, as an unlinked level does. When the joint solve hits its pass cap, every member falls back to legacy
+/// for the tick, and nothing crosses between them.
+pub(crate) fn flow_group(
+    prevs: &[&ZLevel],
+    nexts: &mut [&mut ZLevel],
+    links: &[GroupLink],
+    parity: &[usize],
+    settings: &AirSettings,
+) -> ByondResult<FlowStats> {
+    let joint = settings.model == AirModel::Flux && nexts.iter().all(|next| next.is_dense());
+    let pairs = if joint {
+        open_pairs(prevs, links)
+    } else {
+        Vec::new()
+    };
+    if pairs.iter().all(Vec::is_empty) {
+        let mut stats = FlowStats::default();
+        for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
+            let one = flow(prev, next, settings)?;
+            stats.add(&one);
+        }
+        return Ok(stats);
+    }
+    let stats = GROUP_SCRATCH.with(|scratch| {
+        let scratches = &mut scratch.borrow_mut();
+        while scratches.len() < prevs.len() {
+            scratches.push(Scratch::new());
+        }
+        let scratches = &mut scratches[..prevs.len()];
+        // Every `next` is dense (checked above), so none of these is None.
+        let mut dense_nexts: Vec<DenseMut> = nexts
+            .iter_mut()
+            .filter_map(|next| next.dense_mut())
+            .collect();
+        let dense_prevs: Vec<DenseRef> = prevs.iter().filter_map(|prev| prev.dense()).collect();
+        if dense_prevs.len() == prevs.len() {
+            let dense_prevs: Vec<&DenseRef> = dense_prevs.iter().collect();
+            flow_group_flux(
+                &dense_prevs,
+                &mut dense_nexts,
+                links,
+                &pairs,
+                parity,
+                settings,
+                scratches,
+            )
+        } else {
+            flow_group_flux(
+                prevs,
+                &mut dense_nexts,
+                links,
+                &pairs,
+                parity,
+                settings,
+                scratches,
+            )
+        }
+    });
+    if stats.fell_back {
+        FLUX_FALLBACKS.fetch_add(1, Relaxed);
+        for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
+            simulate::update_wind(prev, next);
+            simulate::flow_air(prev, next)?;
+        }
+    }
+    Ok(stats)
+}
+
+impl FlowStats {
+    /// Adds what another level's flow did.
+    fn add(&mut self, other: &FlowStats) {
+        self.passes += other.passes;
+        self.solved_tiles += other.solved_tiles;
+        self.fell_back |= other.fell_back;
+        for gas in 0..GAS_COUNT {
+            self.vented[gas] += other.vented[gas];
+        }
+        self.vented_energy += other.vented_energy;
+    }
+}
+
+/// For each link, the tiles open between its two levels, in index order: the lower tile open up
+/// and the upper tile open down. A bit on one side only leaves the pair closed, as a one-sided
+/// airtight side does on a level.
+fn open_pairs(prevs: &[&ZLevel], links: &[GroupLink]) -> Vec<Vec<u32>> {
+    links
+        .iter()
+        .map(|link| {
+            let (lower, upper) = (prevs[link.lower], prevs[link.upper]);
+            (0..TILES)
+                .filter(|&i| {
+                    lower
+                        .get_tile(i)
+                        .airtight_directions
+                        .contains(AirtightDirections::OPEN_UP)
+                        && upper
+                            .get_tile(i)
+                            .airtight_directions
+                            .contains(AirtightDirections::OPEN_DOWN)
+                })
+                .map(|i| i as u32)
+                .collect()
+        })
+        .collect()
+}
+
+/// The conductance of each vertical border of a link, in the pair's index order: (index, g).
+type Borders = Vec<(u32, f64)>;
+
+/// A member's vertical border on `side` (0 above, 1 below) at tile `i`, whose `open` bits say
+/// whether it has one: the member on the other side and the border's conductance.
+#[inline]
+fn vertical_border(
+    borders: &[Borders],
+    link_of: &[[Option<usize>; 2]],
+    links: &[GroupLink],
+    m: usize,
+    side: usize,
+    i: usize,
+    open: u8,
+) -> Option<(usize, f64)> {
+    if open & [OPEN_ABOVE, OPEN_BELOW][side] == 0 {
+        return None;
+    }
+    let l = link_of[m][side]?;
+    let table = &borders[l];
+    let at = table.binary_search_by_key(&(i as u32), |b| b.0).ok()?;
+    let partner = if side == 0 {
+        links[l].upper
+    } else {
+        links[l].lower
+    };
+    Some((partner, table[at].1))
+}
+
+/// The scratch of member `m` to write, and the others to read.
+#[inline]
+fn split_member(scratches: &mut [Scratch], m: usize) -> (&mut Scratch, Others<'_>) {
+    let (before, rest) = scratches.split_at_mut(m);
+    let (this, after) = rest.split_first_mut().unwrap();
+    (this, Others { m, before, after })
+}
+
+/// Every scratch of a group but one.
+struct Others<'a> {
+    m: usize,
+    before: &'a [Scratch],
+    after: &'a [Scratch],
+}
+
+impl Others<'_> {
+    #[inline]
+    fn get(&self, q: usize) -> &Scratch {
+        if q < self.m {
+            &self.before[q]
+        } else {
+            &self.after[q - self.m - 1]
+        }
+    }
+}
+
+/// The solve's colour of tile `i` on a member of the given parity: neighbours on a level and the two
+/// tiles of a vertical pair have different colours.
+#[inline]
+fn colour_of(i: usize, parity: usize) -> usize {
+    (i / MAP_SIZE + i % MAP_SIZE + parity) % 2
+}
+
+/// Steps 1 and 2 of `flow_flux` for one member of a group, on a dense `next`, with the cells sorted
+/// into colours by `parity` as well.
+fn prepare_member<P: LevelTiles>(
+    prev: &P,
+    next: &DenseMut,
+    settings: &AirSettings,
+    s: &mut Scratch,
+    parity: usize,
+) {
+    let k = settings.conductance;
+    let ks = settings.vent_conductance;
+    let mut sums = (0.0f64, 0.0f64, f32::INFINITY, f32::NEG_INFINITY);
+    for i in 0..TILES {
+        scan_tile(s, i, prev.get_tile(i), next.get_tile(i).wall, &mut sums);
+    }
+    let (weighted, gas_moles, coldest, hottest) = sums;
+    let level_temperature = if coldest == hottest {
+        coldest as f64
+    } else if gas_moles > 0.0 && (weighted / gas_moles).is_finite() {
+        weighted / gas_moles
+    } else {
+        T20C as f64
+    };
+    for i in 0..TILES {
+        if s.temperature[i] == 0.0 {
+            s.temperature[i] = level_temperature;
+        }
+        s.p[i] = s.n_old[i] as f64 * s.temperature[i];
+        s.rhs[i] = s.p[i];
+    }
+    s.solve[0].clear();
+    s.solve[1].clear();
+
+    for i in 0..TILES {
+        let kind = s.kind[i];
+        if kind != CELL && kind != EXPOSED {
+            s.open[i] = 0;
+            continue;
+        }
+        let t_i = s.temperature[i];
+        let mut coldest = t_i;
+        let mut open = 0u8;
+        let mut num = 0.0f64;
+        let mut den = 1.0f64;
+        let mut neighbours = [NO_NEIGHBOUR; 4];
+        let mut conductance = [0.0f64; 4];
+        for dir in 0..DIRECTIONS.len() {
+            let Some(j) = neighbour(i, dir) else {
+                continue;
+            };
+            let axis_bit = 1u8 << DIRECTION_AXIS[dir];
+            let closed = if dir == 0 || dir == 3 {
+                s.walls[i] & axis_bit != 0
+            } else {
+                s.walls[j] & axis_bit != 0
+            };
+            if closed || s.kind[j] == BLOCKED {
+                continue;
+            }
+            open |= 1 << dir;
+            let g = if s.kind[j] == SPACE {
+                border_conductance(ks, t_i, t_i) * t_i
+            } else {
+                neighbours[dir] = j as u16;
+                let t_j = s.temperature[j];
+                coldest = coldest.min(t_j);
+                if s.n_old[i] <= 0.0 || s.n_old[j] <= 0.0 {
+                    k
+                } else {
+                    border_conductance(k, t_i, t_j) * upwind_temperature(s.p[i], t_i, s.p[j], t_j)
+                }
+            };
+            conductance[dir] = g;
+            den += g;
+            num += g * (s.p[j] - s.p[i]);
+        }
+        s.open[i] = open;
+        s.neighbours[i] = neighbours;
+        s.conductance[i] = conductance;
+        s.inv_diagonal[i] = 1.0 / den;
+        s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
+        if kind == CELL && (num / den).abs() > s.tolerance[i] {
+            s.flags[i] |= IN_SOLVE;
+            s.solve[colour_of(i, parity)].push(i as u32);
+        }
+    }
+}
+
+/// The conductance of the vertical border between tile `i` of scratches `a` and `b`, None when
+/// it carries nothing: a side is blocked, or neither side is a cell (two environments, an
+/// environment and space, or space on both sides). Borders on a level are taken the same way.
+#[inline]
+fn vertical_conductance(a: &Scratch, b: &Scratch, i: usize, settings: &AirSettings) -> Option<f64> {
+    let (ka, kb) = (a.kind[i], b.kind[i]);
+    if ka == BLOCKED || kb == BLOCKED || (ka != CELL && kb != CELL) {
+        return None;
+    }
+    let (ta, tb) = (a.temperature[i], b.temperature[i]);
+    Some(if ka == SPACE {
+        border_conductance(settings.vent_conductance, tb, tb) * tb
+    } else if kb == SPACE {
+        border_conductance(settings.vent_conductance, ta, ta) * ta
+    } else if a.n_old[i] <= 0.0 || b.n_old[i] <= 0.0 {
+        settings.conductance
+    } else {
+        border_conductance(settings.conductance, ta, tb)
+            * upwind_temperature(a.p[i], ta, b.p[i], tb)
+    })
+}
+
+/// `flow_flux` for a group of levels with dense `nexts`, with the vertical borders of `pairs` (one list per
+/// link) in the solve, the mixing and the transfer. Each step runs as in `flow_flux`; where they
+/// differ, the comments say how.
+fn flow_group_flux<P: LevelTiles>(
+    prevs: &[&P],
+    nexts: &mut [DenseMut],
+    links: &[GroupLink],
+    pairs: &[Vec<u32>],
+    parity: &[usize],
+    settings: &AirSettings,
+    ss: &mut [Scratch],
+) -> FlowStats {
+    let mut stats = FlowStats::default();
+    let members = prevs.len();
+
+    // 1 and 2 on each member's own borders.
+    for m in 0..members {
+        prepare_member(prevs[m], &nexts[m], settings, &mut ss[m], parity[m]);
+        ss[m].join.clear();
+    }
+
+    // 2, vertical borders: the link each member is the lower (slot 0) and upper (slot 1) level
+    // of, and each open border's conductance, the same from both sides.
+    let mut link_of = vec![[None; 2]; members];
+    let mut borders: Vec<Borders> = Vec::with_capacity(links.len());
+    for (l, link) in links.iter().enumerate() {
+        link_of[link.lower][0] = Some(l);
+        link_of[link.upper][1] = Some(l);
+        let (a, b) = (&ss[link.lower], &ss[link.upper]);
+        borders.push(
+            pairs[l]
+                .iter()
+                .filter_map(|&i| vertical_conductance(a, b, i as usize, settings).map(|g| (i, g)))
+                .collect(),
+        );
+    }
+    for (l, link) in links.iter().enumerate() {
+        for (m, bit) in [(link.lower, OPEN_ABOVE), (link.upper, OPEN_BELOW)] {
+            let s = &mut ss[m];
+            for &(i, g) in &borders[l] {
+                let i = i as usize;
+                if s.kind[i] == CELL || s.kind[i] == EXPOSED {
+                    s.open[i] |= bit;
+                    s.inv_diagonal[i] = 1.0 / (1.0 / s.inv_diagonal[i] + g);
+                }
+            }
+        }
+    }
+    // The cells with a vertical border: their tolerance and whether they start in the solve, as
+    // step 2 decides them, with the vertical borders counted.
+    for (l, link) in links.iter().enumerate() {
+        for m in [link.lower, link.upper] {
+            for at in 0..borders[l].len() {
+                let i = borders[l][at].0 as usize;
+                let (s, others) = split_member(ss, m);
+                if s.kind[i] != CELL && s.kind[i] != EXPOSED {
+                    continue;
+                }
+                let mut coldest = s.temperature[i];
+                let mut num = 0.0f64;
+                for dir in 0..DIRECTIONS.len() {
+                    let g = s.conductance[i][dir];
+                    num += g * (s.p[s.neighbours[i][dir] as usize] - s.p[i]);
+                    if s.neighbours[i][dir] != NO_NEIGHBOUR {
+                        coldest = coldest.min(s.temperature[s.neighbours[i][dir] as usize]);
+                    }
+                }
+                for side in 0..2 {
+                    if let Some((q, g)) =
+                        vertical_border(&borders, &link_of, links, m, side, i, s.open[i])
+                    {
+                        let other = others.get(q);
+                        num += g * (other.p[i] - s.p[i]);
+                        if other.kind[i] != SPACE {
+                            coldest = coldest.min(other.temperature[i]);
+                        }
+                    }
+                }
+                s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
+                if s.kind[i] == CELL
+                    && s.flags[i] & IN_SOLVE == 0
+                    && (num * s.inv_diagonal[i]).abs() > s.tolerance[i]
+                {
+                    s.flags[i] |= IN_SOLVE;
+                    s.solve[colour_of(i, parity[m])].push(i as u32);
+                }
+            }
+        }
+    }
+
+    // 3. Red-black SOR over every member: each colour on every member, then the other colour.
+    // A cell's vertical partner is read from the other member's pressures as they stand, and a
+    // partner the cell pulls into the solve joins after the colour, in its own colour list.
+    let substeps = settings.substeps.max(1);
+    for s in ss.iter_mut() {
+        if substeps > 1 {
+            s.potential.resize(TILES, 0.0);
+            s.potential.fill(0.0);
+        }
+    }
+    for substep in 0..substeps {
+        if substep > 0 {
+            for s in ss.iter_mut() {
+                for colour in 0..2 {
+                    for at in 0..s.solve[colour].len() {
+                        let i = s.solve[colour][at] as usize;
+                        s.rhs[i] = s.p[i];
+                    }
+                }
+            }
+        }
+        let mut converged = ss
+            .iter()
+            .all(|s| s.solve[0].is_empty() && s.solve[1].is_empty());
+        let mut substep_passes = 0;
+        while !converged {
+            if substep_passes >= settings.max_passes {
+                stats.solved_tiles = ss.iter().map(|s| s.solve[0].len() + s.solve[1].len()).sum();
+                stats.fell_back = true;
+                return stats;
+            }
+            stats.passes += 1;
+            substep_passes += 1;
+            let mut moved = false;
+            for colour in 0..2 {
+                for m in 0..members {
+                    let (s, others) = split_member(ss, m);
+                    let (this, other) = if colour == 0 {
+                        let (a, b) = s.solve.split_at_mut(1);
+                        (&mut a[0], &mut b[0])
+                    } else {
+                        let (a, b) = s.solve.split_at_mut(1);
+                        (&mut b[0], &mut a[0])
+                    };
+                    let mut at = 0;
+                    while at < this.len() {
+                        let i = this[at] as usize;
+                        at += 1;
+                        let nb = s.neighbours[i];
+                        let g = &s.conductance[i];
+                        let mut sum = g[0] * s.p[nb[0] as usize]
+                            + g[1] * s.p[nb[1] as usize]
+                            + g[2] * s.p[nb[2] as usize]
+                            + g[3] * s.p[nb[3] as usize];
+                        let open = s.open[i];
+                        if open & (OPEN_ABOVE | OPEN_BELOW) != 0 {
+                            for side in 0..2 {
+                                if let Some((q, g)) =
+                                    vertical_border(&borders, &link_of, links, m, side, i, open)
+                                {
+                                    sum += g * others.get(q).p[i];
+                                }
+                            }
+                        }
+                        let target = (s.rhs[i] + sum) * s.inv_diagonal[i];
+                        let old = s.p[i];
+                        let new = (old + FLUX_OMEGA * (target - old)).max(0.0);
+                        s.p[i] = new;
+                        let tol = s.tolerance[i];
+                        if (new - old).abs() > tol {
+                            moved = true;
+                        }
+                        if s.flags[i] & SPREAD == 0 && (new - s.rhs[i]).abs() > tol {
+                            s.flags[i] |= SPREAD;
+                            for dir in 0..DIRECTIONS.len() {
+                                if open & (1 << dir) == 0 {
+                                    continue;
+                                }
+                                let j = neighbour(i, dir).unwrap();
+                                if s.kind[j] == CELL && s.flags[j] & IN_SOLVE == 0 {
+                                    s.flags[j] |= IN_SOLVE;
+                                    other.push(j as u32);
+                                    moved = true;
+                                }
+                            }
+                            for side in 0..2 {
+                                if let Some((q, _)) =
+                                    vertical_border(&borders, &link_of, links, m, side, i, open)
+                                {
+                                    let partner = others.get(q);
+                                    if partner.kind[i] == CELL && partner.flags[i] & IN_SOLVE == 0 {
+                                        s.join.push((q as u32, i as u32));
+                                        moved = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for m in 0..members {
+                    let join = std::mem::take(&mut ss[m].join);
+                    for &(q, i) in &join {
+                        let (q, i) = (q as usize, i as usize);
+                        let partner = &mut ss[q];
+                        if partner.flags[i] & IN_SOLVE == 0 {
+                            partner.flags[i] |= IN_SOLVE;
+                            partner.solve[colour_of(i, parity[q])].push(i as u32);
+                        }
+                    }
+                    ss[m].join = join;
+                    ss[m].join.clear();
+                }
+            }
+            converged = !moved;
+        }
+        if substeps > 1 {
+            for s in ss.iter_mut() {
+                for i in 0..TILES {
+                    s.potential[i] += s.p[i];
+                }
+            }
+        }
+    }
+    stats.solved_tiles = ss.iter().map(|s| s.solve[0].len() + s.solve[1].len()).sum();
+
+    // 4. Mixing, per substep: each member's own borders, then each vertical pair once, from its
+    // lower tile; a later substep's changes of every member are summed before any is applied.
+    for s in ss.iter_mut() {
+        if substeps > 1 && s.mix_gases.is_empty() {
+            s.mix_gases.resize(TILES, [0.0; GAS_COUNT]);
+            s.mix_energy.resize(TILES, 0.0);
+        }
+    }
+    for substep in 0..substeps {
+        for m in 0..members {
+            let (prev, next, s) = (prevs[m], &mut nexts[m], &mut ss[m]);
+            for i in 0..TILES {
+                let kind_i = s.kind[i];
+                if kind_i != CELL && kind_i != EXPOSED {
+                    continue;
+                }
+                for dir in [0usize, 3] {
+                    if s.open[i] & (1 << dir) == 0 {
+                        continue;
+                    }
+                    let j = neighbour(i, dir).unwrap();
+                    let kind_j = s.kind[j];
+                    if kind_j == SPACE || (kind_i == EXPOSED && kind_j == EXPOSED) {
+                        continue;
+                    }
+                    if substep == 0 {
+                        mix(
+                            prev,
+                            next,
+                            i,
+                            j,
+                            kind_i == CELL,
+                            kind_j == CELL,
+                            settings.mixing_share,
+                        );
+                        continue;
+                    }
+                    let Some((delta, energy)) =
+                        mix_delta(next.get_tile(i), next.get_tile(j), settings.mixing_share)
+                    else {
+                        continue;
+                    };
+                    if kind_i == CELL {
+                        s.add_mix(i, &delta, energy, 1.0);
+                    }
+                    if kind_j == CELL {
+                        s.add_mix(j, &delta, energy, -1.0);
+                    }
+                }
+            }
+        }
+        for (l, link) in links.iter().enumerate() {
+            let (a, b) = (link.lower, link.upper);
+            for &(i, _) in &borders[l] {
+                let i = i as usize;
+                let (kind_a, kind_b) = (ss[a].kind[i], ss[b].kind[i]);
+                if kind_a == SPACE || kind_b == SPACE || (kind_a == EXPOSED && kind_b == EXPOSED) {
+                    continue;
+                }
+                let found = if substep == 0 {
+                    mix_delta(
+                        prevs[a].get_tile(i),
+                        prevs[b].get_tile(i),
+                        settings.mixing_share,
+                    )
+                } else {
+                    mix_delta(
+                        nexts[a].get_tile(i),
+                        nexts[b].get_tile(i),
+                        settings.mixing_share,
+                    )
+                };
+                let Some((delta, energy)) = found else {
+                    continue;
+                };
+                for (m, kind, sign) in [(a, kind_a, 1.0f32), (b, kind_b, -1.0f32)] {
+                    if kind != CELL {
+                        continue;
+                    }
+                    if substep == 0 {
+                        let tile = nexts[m].get_tile_mut(i);
+                        for gas in 0..GAS_COUNT {
+                            tile.gases.values[gas] += sign * delta[gas];
+                        }
+                        tile.gases.set_dirty();
+                        tile.thermal_energy += sign * energy;
+                    } else {
+                        ss[m].add_mix(i, &delta, energy, sign);
+                    }
+                }
+            }
+        }
+        for m in 0..members {
+            let (next, s) = (&mut nexts[m], &mut ss[m]);
+            for at in 0..s.mixed.len() {
+                let i = s.mixed[at] as usize;
+                s.flags[i] &= !MIXED;
+                let tile = next.get_tile_mut(i);
+                for gas in 0..GAS_COUNT {
+                    tile.gases.values[gas] += s.mix_gases[i][gas];
+                }
+                tile.gases.set_dirty();
+                tile.thermal_energy += s.mix_energy[i];
+                s.mix_gases[i] = [0.0; GAS_COUNT];
+                s.mix_energy[i] = 0.0;
+            }
+            s.mixed.clear();
+        }
+    }
+
+    // 5. Transfer, from the highest potential down over every member's tiles: (member, index)
+    // packed as member << 32 | index.
+    let mut order = std::mem::take(&mut ss[0].group_order);
+    order.clear();
+    let pack = |m: usize, i: usize| ((m as u64) << 32) | i as u64;
+    for m in 0..members {
+        for colour in 0..2 {
+            for at in 0..ss[m].solve[colour].len() {
+                let i = ss[m].solve[colour][at] as usize;
+                if ss[m].flags[i] & LISTED == 0 {
+                    ss[m].flags[i] |= LISTED;
+                    order.push(pack(m, i));
+                }
+                for dir in 0..DIRECTIONS.len() {
+                    if ss[m].open[i] & (1 << dir) == 0 {
+                        continue;
+                    }
+                    let j = neighbour(i, dir).unwrap();
+                    if ss[m].kind[j] != SPACE && ss[m].flags[j] & LISTED == 0 {
+                        ss[m].flags[j] |= LISTED;
+                        order.push(pack(m, j));
+                    }
+                }
+                for side in 0..2 {
+                    if let Some((q, _)) =
+                        vertical_border(&borders, &link_of, links, m, side, i, ss[m].open[i])
+                    {
+                        if ss[q].kind[i] != SPACE && ss[q].flags[i] & LISTED == 0 {
+                            ss[q].flags[i] |= LISTED;
+                            order.push(pack(q, i));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let potential = |m: usize, i: usize| {
+        if substeps > 1 {
+            ss[m].potential[i]
+        } else {
+            ss[m].p[i]
+        }
+    };
+    let unpack = |key: u64| ((key >> 32) as usize, (key & 0xffff_ffff) as usize);
+    order.sort_unstable_by(|a, b| {
+        let ((ma, ia), (mb, ib)) = (unpack(*a), unpack(*b));
+        potential(mb, ib)
+            .total_cmp(&potential(ma, ia))
+            .then(a.cmp(b))
+    });
+    for &key in &order {
+        let (m, i) = unpack(key);
+        let s = &ss[m];
+        let mut flux = [0.0f64; 6];
+        // Where each border leads: (member, index, kind).
+        let mut targets = [(m, i, BLOCKED); 6];
+        let mut out = 0.0f64;
+        let p_i = potential(m, i);
+        for dir in 0..DIRECTIONS.len() {
+            if s.open[i] & (1 << dir) == 0 {
+                continue;
+            }
+            let j = neighbour(i, dir).unwrap();
+            targets[dir] = (m, j, s.kind[j]);
+            if s.flags[i] & IN_SOLVE == 0 && s.flags[j] & IN_SOLVE == 0 {
+                continue;
+            }
+            let g = s.conductance[i][dir];
+            flux[dir] = if s.kind[j] == SPACE {
+                g * p_i
+            } else if p_i > potential(m, j) {
+                g * (p_i - potential(m, j))
+            } else {
+                0.0
+            };
+            out += flux[dir];
+        }
+        for side in 0..2 {
+            let Some((q, g)) = vertical_border(&borders, &link_of, links, m, side, i, s.open[i])
+            else {
+                continue;
+            };
+            let partner = &ss[q];
+            let slot = DIRECTIONS.len() + side;
+            targets[slot] = (q, i, partner.kind[i]);
+            if s.flags[i] & IN_SOLVE == 0 && partner.flags[i] & IN_SOLVE == 0 {
+                continue;
+            }
+            flux[slot] = if partner.kind[i] == SPACE {
+                g * p_i
+            } else if p_i > potential(q, i) {
+                g * (p_i - potential(q, i))
+            } else {
+                0.0
+            };
+            out += flux[slot];
+        }
+        if out <= 0.0 {
+            continue;
+        }
+        if s.kind[i] == EXPOSED {
+            for value in flux.iter_mut() {
+                *value /= s.temperature[i];
+            }
+            emit_environment_group(prevs[m], nexts, i, &flux, &targets);
+        } else {
+            let tile = nexts[m].get_tile(i);
+            let keep = match held_temperature(tile, tile.gases.moles()) {
+                Some(t) if t.is_finite() => s.p[i],
+                _ => 0.0,
+            };
+            let phi = (out / (keep + out)).clamp(0.0, 1.0);
+            pass_on_group(nexts, m, i, &flux, out, phi, &targets, &mut stats);
+        }
+    }
+    ss[0].group_order = order;
+
+    // 6. Wind for BYOND on each member, horizontal only: as `flow_flux` on a dense level.
+    for m in 0..members {
+        let (prev, next, s) = (prevs[m], &mut nexts[m], &mut ss[m]);
+        for y in 0..MAP_SIZE {
+            s.pressure[1][y] = wind_pressure(next, &s.kind, y);
+        }
+        for x in 0..MAP_SIZE {
+            s.pressure.swap(0, 1);
+            if x + 1 < MAP_SIZE {
+                for y in 0..MAP_SIZE {
+                    s.pressure[1][y] = wind_pressure(next, &s.kind, (x + 1) * MAP_SIZE + y);
+                }
+            }
+            for y in 0..MAP_SIZE {
+                let i = x * MAP_SIZE + y;
+                let wind = tile_wind(s, i, y, prev.get_tile(i).wind);
+                if next.get_tile(i).wind != wind {
+                    next.get_tile_mut(i).wind = wind;
+                }
+            }
+        }
+    }
+
+    stats
+}
+
+/// `pass_on` for a member of a group: tile `i` of member `m` keeps `1 - phi` of what it holds and
+/// passes the rest along its outflows, which lead to `targets` (member, index, kind) in the slots
+/// of `flux`, its four sides and then the tiles above and below.
+#[allow(clippy::too_many_arguments)]
+fn pass_on_group(
+    nexts: &mut [DenseMut],
+    m: usize,
+    i: usize,
+    flux: &[f64; 6],
+    out: f64,
+    phi: f64,
+    targets: &[(usize, usize, u8); 6],
+    stats: &mut FlowStats,
+) {
+    let (gases, gas_heat_capacity, temperature) = {
+        let tile = nexts[m].get_tile(i);
+        (
+            tile.gases.values,
+            tile.gases.heat_capacity(),
+            tile.temperature(),
+        )
+    };
+    let gas_heat = (temperature * gas_heat_capacity) as f64;
+    for slot in 0..flux.len() {
+        if flux[slot] <= 0.0 {
+            continue;
+        }
+        let share = phi * flux[slot] / out;
+        let (q, j, kind) = targets[slot];
+        match kind {
+            CELL => {
+                let tile = nexts[q].get_tile_mut(j);
+                for gas in 0..GAS_COUNT {
+                    tile.gases.values[gas] += (gases[gas] as f64 * share) as f32;
+                }
+                tile.gases.set_dirty();
+                tile.thermal_energy += (gas_heat * share) as f32;
+            }
+            SPACE => {
+                for gas in 0..GAS_COUNT {
+                    stats.vented[gas] += (gases[gas] as f64 * share) as f32 as f64;
+                }
+                stats.vented_energy += (gas_heat * share) as f32 as f64;
+            }
+            _ => {}
+        }
+    }
+    let tile = nexts[m].get_tile_mut(i);
+    for gas in 0..GAS_COUNT {
+        tile.gases.values[gas] = (gases[gas] as f64 * (1.0 - phi)) as f32;
+    }
+    tile.gases.set_dirty();
+    tile.thermal_energy = (tile.thermal_energy as f64 - gas_heat * phi).max(0.0) as f32;
+}
+
+/// `emit_environment` for a member of a group: exposed tile `i` of `prev` sends its own air along
+/// its outflows to the cells among `targets`.
+fn emit_environment_group<P: LevelTiles>(
+    prev: &P,
+    nexts: &mut [DenseMut],
+    i: usize,
+    flux: &[f64; 6],
+    targets: &[(usize, usize, u8); 6],
+) {
+    let environment = prev.get_tile(i);
+    let moles = environment.gases.moles() as f64;
+    if moles <= 0.0 {
+        return;
+    }
+    let gas_heat = (environment.temperature() * environment.gases.heat_capacity()) as f64;
+    for slot in 0..flux.len() {
+        if flux[slot] <= 0.0 {
+            continue;
+        }
+        let (q, j, kind) = targets[slot];
+        if kind != CELL {
+            continue;
+        }
+        let share = flux[slot] / moles;
+        let tile = nexts[q].get_tile_mut(j);
         for gas in 0..GAS_COUNT {
             tile.gases.values[gas] += (environment.gases.values[gas] as f64 * share) as f32;
         }

@@ -12,6 +12,8 @@ mod chunk_tests;
 mod constants;
 mod conversion;
 mod flux;
+#[cfg(test)]
+mod group_tests;
 mod model;
 mod simulate;
 mod statics;

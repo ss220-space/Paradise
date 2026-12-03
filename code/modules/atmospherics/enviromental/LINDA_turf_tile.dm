@@ -260,6 +260,15 @@
 	reset_superconductivity(T)
 	reduce_superconductivity(T, connectivity[2])
 
+/// The turf above (UP) or below (DOWN) that MILLA could join with this one, or null. MILLA joins only the tiles at the
+/// same x and y on linked levels; a reservation's turf above or below can be elsewhere on its level, and is left out
+/// so the open bits never claim a pair MILLA would not open.
+/turf/proc/milla_vertical_turf(dir)
+	var/turf/other = dir == UP ? GET_TURF_ABOVE(src) : GET_TURF_BELOW(src)
+	if(other && other != get_step(src, dir))
+		return null
+	return other
+
 /// This method is unsafe to use because it only updates milla_* properties, but does not write them to MILLA. Use recalculate_atmos_connectivity() instead.
 /// Returns list(airtight N/E/S/W, superconductivity N/E/S/W, open up/down).
 /turf/proc/private_unsafe_recalculate_atmos_connectivity()
@@ -270,8 +279,8 @@
 
 	// Open to the turf above or below as tgstation's can_atmos_pass decides it: air leaves us that way, enters the other
 	// turf that way, and neither blocks air. Objects never block vertical air.
-	var/turf/above = GET_TURF_ABOVE(src)
-	var/turf/below = GET_TURF_BELOW(src)
+	var/turf/above = milla_vertical_turf(UP)
+	var/turf/below = milla_vertical_turf(DOWN)
 	var/list/milla_vertical = list(
 		!!(above && !above.blocks_air && zAirOut(UP, above) && above.zAirIn(UP, src)),
 		!!(below && !below.blocks_air && zAirOut(DOWN, below) && below.zAirIn(DOWN, src)))
