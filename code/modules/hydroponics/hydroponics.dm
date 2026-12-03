@@ -262,7 +262,7 @@
 			needs_update = 1
 		if(needs_update)
 			update_state()
-		if(myseed)
+		if(myseed && !dead)
 			SEND_SIGNAL(myseed, COMSIG_SEED_ON_GROW, src)
 	return
 
