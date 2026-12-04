@@ -337,7 +337,3 @@
 /// This is a proc that is called when the ability is purchased and first added to the flayer
 /datum/action/cooldown/spell/flayer/proc/spell_purchased()
 	return
-
-
-
-

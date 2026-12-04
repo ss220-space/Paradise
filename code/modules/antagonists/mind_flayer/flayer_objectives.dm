@@ -57,7 +57,7 @@
 	for(var/datum/mind/M in owners)
 		if(!M.current)
 			continue
-		to_chat(M.current, "<BR>[span_userdanger("Мы предполагаем, что целевая консоль скомпрометирована. Обнаружена новая уязвимость.")]")
+		to_chat(M.current, "<br>[span_userdanger("Мы предполагаем, что целевая консоль скомпрометирована. Обнаружена новая уязвимость.")]")
 		SEND_SOUND(M.current, sound('sound/ambience/misc/alarm4.ogg'))
 
 	target_console = null
@@ -167,7 +167,7 @@
 		if(!flayer_datum)
 			continue
 
-		to_chat(M.current, "<BR>[span_warning("*gzzt* Аутентификация прошла успешно! Добро пожаловать, [M.current.name]. Спасибо за- за- за-...")]")
+		to_chat(M.current, "<br>[span_warning("*gzzt* Аутентификация прошла успешно! Добро пожаловать, [M.current.name]. Спасибо за- за- за-...")]")
 
 		flayer_datum.add_objective(flayer_datum.roll_flayer_objective())
 		completed = TRUE
