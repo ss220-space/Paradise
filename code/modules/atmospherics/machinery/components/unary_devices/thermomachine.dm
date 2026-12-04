@@ -151,7 +151,9 @@
 	if(temperature_delta > 1)
 		var/new_active_consumption = (temperature_delta * 25) * min(log(10, air_contents.temperature()) - 1, 1)
 		active_power_usage = new_active_consumption + idle_power_usage
-		parent.update = TRUE
+		// Facing nothing, it has no pipenet and heats only its own air
+		if(parent)
+			parent.update = TRUE
 	else
 		active_power_usage = idle_power_usage
 
@@ -176,7 +178,17 @@
 	var/selected = tgui_input_list(user, "Select a direction for the connector.", "Connector Direction", choices)
 	if(!selected)
 		return
-	dir = choices[selected]
+	turn_connector(choices[selected])
+
+/// Points the connector at `new_dir` and moves the machine from the pipe it faced onto the pipe there, if any
+/obj/machinery/atmospherics/unary/thermomachine/proc/turn_connector(new_dir)
+	if(new_dir != dir)
+		// Leave the old pipe and its pipenet first: otherwise the old line keeps sharing gas with us and the new pipe gets no pipenet
+		if(node)
+			node.disconnect(src)
+		node = null
+		nullifyPipenet(parent)
+	dir = new_dir
 	var/node_connect = dir
 	initialize_directions = dir
 	for(var/obj/machinery/atmospherics/target in get_step(src,node_connect))

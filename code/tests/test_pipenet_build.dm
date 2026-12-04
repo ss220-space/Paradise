@@ -284,3 +284,160 @@
 		TEST_FAIL("the connector isn't in its new pipenet's reconcile_machinery")
 	if(abs(pipe_moles() - moles_before) > 0.01)
 		TEST_FAIL("rebuilding the pump's side changed the moles on the pipes' pipenets from [moles_before] to [pipe_moles()]")
+
+/// A thermomachine or reactor gas node at the end of a joined line is turned with its panel open, the way its wrench_act() does it.
+/// Afterwards it is only on the pipenet of the pipe it now faces, the old line no longer lists it or its air, the old pipe no longer
+/// points at it, and each line keeps its own gas. The subtypes set the machine and what it is turned toward.
+/datum/unit_test/room_test/pipenet_build/machine_turn
+	/// The machine turned; null for this base type, which has nothing to run
+	var/machine_type
+	/// "lone": a pipe with nothing on it; "line": a line with its own pipenet; "none": an empty tile;
+	/// "same": the direction it already faces, on a line of a single pipe; "from_none": it faces an empty tile and is turned toward a lone pipe
+	var/target
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/Run()
+	if(!machine_type)
+		return
+	if(target == "from_none")
+		run_from_nothing()
+		return
+	var/is_same = (target == "same")
+	if(!is_same)
+		map_place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 1)
+	var/obj/machinery/atmospherics/pipe/simple/old_pipe = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 2)
+	var/obj/machinery/atmospherics/unary/machine = map_place(machine_type, 2, 3, SOUTH)
+	var/obj/machinery/atmospherics/pipe/simple/new_pipe
+	var/obj/machinery/atmospherics/pipe/simple/new_line_end
+	switch(target)
+		if("lone")
+			new_pipe = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 3, EAST)
+		if("line")
+			new_pipe = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 3, EAST)
+			new_line_end = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 4, 3, EAST)
+	link_and_build()
+	var/datum/pipeline/old_line = old_pipe.parent
+	if(!(old_line && machine.parent == old_line))
+		TEST_FAIL("[machine_type] isn't on its line's pipenet before the turn")
+		return
+	old_line.air.set_gas(/datum/gas/oxygen, 100)
+	old_line.air.set_temperature(T20C)
+	machine.air_contents.set_gas(/datum/gas/oxygen, 10)
+	machine.air_contents.set_temperature(T20C)
+	var/datum/pipeline/new_line = new_line_end?.parent
+	if(new_line)
+		new_line.air.set_gas(/datum/gas/oxygen, 40)
+		new_line.air.set_temperature(T20C)
+
+	var/runtimes_before = GLOB.total_runtimes
+	var/new_dir = is_same ? SOUTH : EAST
+	if(istype(machine, /obj/machinery/atmospherics/unary/thermomachine))
+		var/obj/machinery/atmospherics/unary/thermomachine/thermo = machine
+		thermo.turn_connector(new_dir)
+	else
+		var/obj/machinery/atmospherics/unary/reactor_gas_node/gas_node = machine
+		gas_node.turn_connector(new_dir)
+	note("turning [machine] toward [target]", runtimes_before)
+
+	var/what = "[machine_type] turned toward [target]"
+	check_all(what)
+	if(abs(machine.air_contents.total_moles() - 10) > 0.01)
+		TEST_FAIL("[what]: the machine's own gas went from 10 to [machine.air_contents.total_moles()] mol")
+	if(QDELETED(old_pipe))
+		TEST_FAIL("[what]: the pipe it faced before was deleted")
+		return
+	if(is_same)
+		// Picking the direction it already faces keeps it on its pipe
+		if(!(machine.node == old_pipe && machine.parent == old_pipe.parent))
+			TEST_FAIL("[what]: it isn't on its pipe and that pipe's pipenet any more")
+		return
+	if(machine in old_pipe.pipeline_expansion())
+		TEST_FAIL("[what]: the pipe it faced before still points at it")
+	if(machine in old_line.other_atmosmch)
+		TEST_FAIL("[what]: the old line's pipenet still lists it in its machines")
+	if(machine in old_line.reconcile_machinery)
+		TEST_FAIL("[what]: the old line's pipenet still lists it in its reconcile_machinery")
+	if(machine.air_contents in old_line.other_airs)
+		TEST_FAIL("[what]: the old line's pipenet still shares its air")
+	if(abs(old_pipe.parent.air.total_moles() - 100) > 0.01)
+		TEST_FAIL("[what]: the old line's gas went from 100 to [old_pipe.parent.air.total_moles()] mol")
+	if(!new_pipe)
+		if(machine.node || machine.parent)
+			TEST_FAIL("[what]: facing an empty tile it still has node [machine.node] and pipenet [machine.parent]")
+		else if(istype(machine, /obj/machinery/atmospherics/unary/thermomachine))
+			// With no pipenet it still heats its own air, without a runtime
+			var/obj/machinery/atmospherics/unary/thermomachine/thermo = machine
+			thermo.on = TRUE
+			thermo.cooling = FALSE
+			thermo.target_temperature = T20C + 100
+			var/runtimes_before_heat = GLOB.total_runtimes
+			thermo.process_atmos(1)
+			note("heating [thermo] with no pipenet", runtimes_before_heat)
+			check_all("[what], then heating")
+			if(thermo.air_contents.temperature() <= T20C)
+				TEST_FAIL("[what]: heating with no pipenet left its air at [thermo.air_contents.temperature()] K")
+		return
+	if(!(machine.node == new_pipe && new_pipe.parent && machine.parent == new_pipe.parent))
+		TEST_FAIL("[what]: it isn't on the pipe it faces and that pipe's pipenet")
+	if(new_line && abs(new_line_end.parent.air.total_moles() - 40) > 0.01)
+		TEST_FAIL("[what]: the new line's gas went from 40 to [new_line_end.parent.air.total_moles()] mol")
+
+/// The machine faces an empty tile, so it has no node or pipenet, and is turned toward a lone pipe: it joins that pipe's pipenet.
+/datum/unit_test/room_test/pipenet_build/machine_turn/proc/run_from_nothing()
+	var/obj/machinery/atmospherics/unary/machine = map_place(machine_type, 2, 3, SOUTH)
+	var/obj/machinery/atmospherics/pipe/simple/new_pipe = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 3, EAST)
+	link_and_build()
+	var/what = "[machine_type] facing nothing turned toward a pipe"
+	if(machine.node || machine.parent)
+		TEST_FAIL("[what]: it has node [machine.node] and pipenet [machine.parent] before the turn")
+		return
+	var/runtimes_before = GLOB.total_runtimes
+	if(istype(machine, /obj/machinery/atmospherics/unary/thermomachine))
+		var/obj/machinery/atmospherics/unary/thermomachine/thermo = machine
+		thermo.turn_connector(EAST)
+	else
+		var/obj/machinery/atmospherics/unary/reactor_gas_node/gas_node = machine
+		gas_node.turn_connector(EAST)
+	note("turning [machine] from nothing", runtimes_before)
+	check_all(what)
+	if(!(machine.node == new_pipe && new_pipe.parent && machine.parent == new_pipe.parent))
+		TEST_FAIL("[what]: it isn't on the pipe it faces and that pipe's pipenet")
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/thermo_from_nothing
+	machine_type = /obj/machinery/atmospherics/unary/thermomachine
+	target = "from_none"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_from_nothing
+	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
+	target = "from_none"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/thermo_to_lone_pipe
+	machine_type = /obj/machinery/atmospherics/unary/thermomachine
+	target = "lone"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/thermo_to_line
+	machine_type = /obj/machinery/atmospherics/unary/thermomachine
+	target = "line"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/thermo_to_nothing
+	machine_type = /obj/machinery/atmospherics/unary/thermomachine
+	target = "none"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/thermo_same_dir
+	machine_type = /obj/machinery/atmospherics/unary/thermomachine
+	target = "same"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_to_lone_pipe
+	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
+	target = "lone"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_to_line
+	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
+	target = "line"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_to_nothing
+	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
+	target = "none"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_same_dir
+	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
+	target = "same"
