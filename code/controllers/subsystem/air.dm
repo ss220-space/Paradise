@@ -20,7 +20,7 @@ SUBSYSTEM_DEF(air)
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
 	/// How long we actually wait between ticks, counted in game time from the start of the previous cycle. Will round up to the next server tick.
-	var/self_wait = 0.15 SECONDS
+	var/self_wait = 0.1 SECONDS
 	/// How often the pipenet and atmos machinery phases run, in game time. Most process_atmos() procs ignore their seconds argument, so this keeps machines at the same speed per game second however fast the air cycle runs.
 	var/machinery_wait = 0.25 SECONDS
 	/// When the pipenet and atmos machinery phases are next due, in world.time.

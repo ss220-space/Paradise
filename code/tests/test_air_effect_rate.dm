@@ -39,7 +39,7 @@
 	counter.ChangeTurf(original_type)
 
 	var/expected_rate = 10 / SSair.machinery_wait
-	// Running them every cycle would follow the cycle rate, about 1.7x.
+	// Running them every cycle would follow the cycle rate, about 2.5x.
 	if(slip_rate < expected_rate * 0.9 || slip_rate > expected_rate * 1.1)
 		TEST_FAIL("condensation ran [round(slip_rate, 0.01)] times per game second, expected about [expected_rate]")
 	if(hotspot_rate < expected_rate * 0.9 || hotspot_rate > expected_rate * 1.1)
@@ -49,6 +49,9 @@
 		TEST_FAIL("wind pushed [wind_pushes] times in [cycles] air cycles, expected one per cycle")
 	if(cycle_rate <= expected_rate * 1.1)
 		TEST_FAIL("the air cycle ran [round(cycle_rate, 0.01)] times per game second, not faster than the effects at [expected_rate]")
+	// SSair targets 10 cycles per game second (self_wait 0.1 s), which an idle test map keeps up with.
+	if(cycle_rate < 8)
+		TEST_FAIL("the air cycle ran [round(cycle_rate, 0.01)] times per game second, below the target of 10")
 	if(!(SSair.cost_per_second.ms_per_second > 0))
 		TEST_FAIL("SSair cost per second stayed [SSair.cost_per_second.ms_per_second] after [round(elapsed_s, 0.1)] s of cycles")
 
