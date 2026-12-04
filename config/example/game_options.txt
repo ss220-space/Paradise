@@ -16,7 +16,7 @@ REVIVAL_BRAIN_LIFE -1
 ### AIR ###
 ## How fast a hull breach vents: the conductance from a tile to space per game second, read when the air subsystem starts.
 ## Allowed range 230-840 (values outside it are clamped). 840 vents a 10x10 room to 10% pressure in about 0.75 s, 230 in about 1.5 s.
-MILLA_VENT_CONDUCTANCE 840
+MILLA_VENT_CONDUCTANCE 230
 
 ## Wind push. Force F = AIR_PUSH_FORCE_SCALE * sqrt(wind * gas amount in atmospheres); grip R = mass * gravity * grip (walking, lying, no-slip shoes, magboots).
 ## The outcome follows r = F / R: from AIR_PUSH_R_SOUND mobs hear the wind, from AIR_PUSH_R_STAGGER they stagger a step,
