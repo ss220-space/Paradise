@@ -43,6 +43,18 @@
 		ability_list = get_spells_of_type(FLAYER_PURCHASABLE_POWER)
 		ability_list += get_passives_of_type(FLAYER_PURCHASABLE_POWER)
 
+/datum/antagonist/mindflayer/can_be_owned(datum/mind/new_owner)
+	. = ..()
+	if(!.)
+		return FALSE
+
+	var/datum/mind/check = new_owner || owner
+	if(!check?.current || !ismachineperson(check.current))
+		log_admin("Failed to make mindflayer antagonist, owner is not an IPC!")
+		return FALSE
+
+	return TRUE
+
 /datum/antagonist/mindflayer/add_owner_to_gamemode()
 	SSticker.mode.mindflayers += owner
 

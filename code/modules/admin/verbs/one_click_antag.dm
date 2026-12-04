@@ -391,7 +391,7 @@ ADMIN_VERB(one_click_antag, R_SERVER|R_EVENT, "Create Antagonist", "Auto-create 
 	message_admins("[key_name_admin(owner)] tried making [antnum] mindflayers with One-Click-Antag")
 
 	for(var/mob/living/carbon/human/applicant in GLOB.player_list)
-		if(CandCheck(ROLE_MIND_FLAYER, applicant))
+		if(CandCheck(ROLE_MIND_FLAYER, applicant) && ismachineperson(applicant))
 			candidates += applicant
 
 	if(length(candidates))
