@@ -261,6 +261,13 @@ GLOBAL_DATUM(necropolis_gate, /obj/structure/necropolis_gate/legion_gate)
 	var/open = FALSE
 	var/static/mutable_appearance/top_overlay
 
+/obj/structure/necropolis_arch/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/seethrough, get_seethrough_map())
+
+/obj/structure/necropolis_arch/proc/get_seethrough_map()
+	return SEE_THROUGH_MAP_DEFAULT_TWO_TALL
+
 /obj/structure/necropolis_arch/get_ru_names()
 	return alist(
 		NOMINATIVE = "арка Некрополя",
