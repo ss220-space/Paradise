@@ -322,8 +322,15 @@ pub(crate) const BYOND_WIND_MULTIPLIER: f32 = 0.5;
 /// Prevents weirdness from absolute-zero gas having no pressure at all.
 pub(crate) const MINIMUM_TEMPERATURE_FOR_PRESSURE: f32 = 1.0;
 
-/// How many values a watched tile's summary takes up: the pressure, then a bitmask of the gases.
-pub(crate) const WATCHED_TILE_SIZE: usize = 2;
+/// How many values a watched tile's summary takes up: the pressure, a bitmask of the gases, then
+/// the moles of the gases in WATCHED_SCRUB_GASES.
+pub(crate) const WATCHED_TILE_SIZE: usize = 3;
+
+/// The gases whose moles a watched tile's summary adds up: what a mapped scrubber filters
+/// (`vent_scrubber/on` in BYOND). A scrubber filtering only some of them can't find more than this
+/// sum, so it skips reading the tile while the sum is under MINIMUM_MOLE_COUNT by more than a
+/// rounding error (SCRUBBER_WATCHED_MOLES_LIMIT in BYOND).
+pub(crate) const WATCHED_SCRUB_GASES: [usize; 3] = [GAS_CO2, GAS_PLASMA, GAS_N2O];
 
 /// How many moles of a gas a watched tile needs for its bit to be set.
 /// A scrubber scrubs when its gases add up to more than 0.01 moles (MINIMUM_MOLE_COUNT in BYOND).
@@ -332,8 +339,8 @@ pub(crate) const WATCHED_TILE_SIZE: usize = 2;
 pub(crate) const WATCHED_GAS_PRESENT_MOLES: f32 = 0.0004;
 
 /// What a watched tile reports when MILLA doesn't have it: a negative pressure, which BYOND reads
-/// as "unknown, read the air the normal way", and every gas bit set.
-pub(crate) const WATCHED_TILE_UNKNOWN: (f32, u32) = (-1.0, (1 << GAS_COUNT) - 1);
+/// as "unknown, read the air the normal way", every gas bit set, and the largest scrubbed moles.
+pub(crate) const WATCHED_TILE_UNKNOWN: (f32, u32, f32) = (-1.0, (1 << GAS_COUNT) - 1, f32::MAX);
 
 /// Length of a turf's milla_data list that milla_load_turfs() reads: airtight sides (4), atmos mode
 /// and environment (2), gases (GAS_COUNT), temperature (1), superconductivity (4).

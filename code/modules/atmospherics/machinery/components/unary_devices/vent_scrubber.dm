@@ -1,4 +1,7 @@
 #define SCRUBBER_IDLE_POWER_USAGE 10
+/// The most MILLA_WATCHED_SCRUB_MOLES can be for a scrubber to skip reading its tile. MILLA and values_dot() may add the gases
+/// in another order, so a sum a rounding error under MINIMUM_MOLE_COUNT could still be over it in should_scrub().
+#define SCRUBBER_WATCHED_MOLES_LIMIT (MINIMUM_MOLE_COUNT * 0.9999)
 
 /obj/machinery/atmospherics/unary/vent_scrubber
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_scrubber.dmi'
@@ -25,6 +28,8 @@
 	var/list/filter_types = list(/datum/gas/carbon_dioxide = TRUE)
 	/// The MILLA_WATCHED_GASES bits of filter_types. Every bit until update_filter_gas_bits() first runs, so nothing gets skipped.
 	var/filter_gas_bits = MILLA_WATCHED_ALL_GASES
+	/// TRUE when filter_types holds only MILLA_WATCHED_SCRUB_GAS_BITS gases, each weighted at most 1, so MILLA_WATCHED_SCRUB_MOLES caps what should_scrub() can find.
+	var/filter_in_scrub_moles = FALSE
 
 	var/volume_rate = 200
 	var/widenet = FALSE //is this scrubber acting on the 3x3 area around it.
@@ -239,8 +244,12 @@
 	if(scrubbing && !widenet && issimulatedturf(loc))
 		// MILLA already told us which gases are on this tile, so a scrubber with nothing to scrub doesn't have to read its air.
 		var/gases = watched_tile_value(loc, MILLA_WATCHED_GASES)
-		if(!isnull(gases) && !(gases & filter_gas_bits))
-			return
+		if(!isnull(gases))
+			if(!(gases & filter_gas_bits))
+				return
+			// Our gases add up to no more than MILLA's sum of them, so should_scrub() would say no.
+			if(filter_in_scrub_moles && SSair.watched_tiles[watched_offset + MILLA_WATCHED_SCRUB_MOLES] <= SCRUBBER_WATCHED_MOLES_LIMIT)
+				return
 
 	scrub(loc)
 	if(widenet)
@@ -271,19 +280,24 @@
 
 	return values_dot(filter_types, environment.moles) > MINIMUM_MOLE_COUNT
 
-/// Works out filter_gas_bits again. Call it after every change to filter_types.
+/// Works out filter_gas_bits and filter_in_scrub_moles again. Call it after every change to filter_types.
 /// With none of the bits set, those gases add up to no more than 21 * 0.0004 moles, under MINIMUM_MOLE_COUNT, so should_scrub() would say no.
 /obj/machinery/atmospherics/unary/vent_scrubber/proc/update_filter_gas_bits()
 	var/bits = 0
+	var/in_scrub_moles = TRUE
 	var/list/milla_indexes = GAS_META[META_GAS_MILLA_INDEX]
-	for(var/gas_path in filter_types)
+	for(var/gas_path, weight in filter_types)
 		var/milla_index = milla_indexes[gas_path]
 		if(!milla_index)
 			// Not a gas MILLA knows, so let the normal check decide.
 			bits = MILLA_WATCHED_ALL_GASES
 			break
 		bits |= MILLA_WATCHED_GAS_BIT(milla_index)
+		// values_dot() multiplies each gas by its weight, and only a weight of at most 1 keeps the sum under MILLA's.
+		if(!isnum(weight) || weight > 1)
+			in_scrub_moles = FALSE
 	filter_gas_bits = bits
+	filter_in_scrub_moles = in_scrub_moles && !(bits & ~MILLA_WATCHED_SCRUB_GAS_BITS)
 	return bits
 
 #define MINIMUM_MOLES_TO_SCRUB (MOLAR_ACCURACY * 100)
@@ -380,3 +394,4 @@
 		)
 
 #undef SCRUBBER_IDLE_POWER_USAGE
+#undef SCRUBBER_WATCHED_MOLES_LIMIT

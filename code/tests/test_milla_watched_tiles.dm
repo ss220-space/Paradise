@@ -10,6 +10,10 @@
 #define TEST_WATCHED_GAS_PRESENT_MOLES 0.0004
 /// A pressure no tile in these tests has, put in every slot of a hand-built list but ours.
 #define TEST_OTHER_SLOT_VALUE 12345
+/// Must match SCRUBBER_WATCHED_MOLES_LIMIT in vent_scrubber.dm, which undefines it.
+#define TEST_SCRUB_MOLES_LIMIT (MINIMUM_MOLE_COUNT * 0.9999)
+/// Scrubbed moles that never let a scrubber skip, for hand-built lists that test something else.
+#define TEST_MANY_SCRUB_MOLES 1000
 
 /// Each gas's bit in MILLA_WATCHED_GASES, written out from GAS_O2..GAS_HYPER_NOBLIUM in rust/src/milla/constants.rs.
 /proc/milla_watched_test_gas_bits()
@@ -38,12 +42,13 @@
 	)
 
 /// A stand-in for SSair.watched_tiles with our slot at `offset` and another slot after it.
-/proc/milla_watched_test_list(offset, pressure, gases)
+/proc/milla_watched_test_list(offset, pressure, gases, scrub_moles = TEST_MANY_SCRUB_MOLES)
 	var/list/watched = new /list(offset + MILLA_WATCHED_TILE_SIZE * 2)
 	for(var/i in 1 to length(watched))
 		watched[i] = TEST_OTHER_SLOT_VALUE
 	watched[offset + MILLA_WATCHED_PRESSURE] = pressure
 	watched[offset + MILLA_WATCHED_GASES] = gases
+	watched[offset + MILLA_WATCHED_SCRUB_MOLES] = scrub_moles
 	return watched
 
 /// update_filter_gas_bits() gives each of the 21 MILLA gases the bit MILLA uses for it, and every bit for a gas MILLA doesn't know.
@@ -98,6 +103,53 @@
 	fresh.vv_edit_var(NAMEOF(fresh, filter_types), list(/datum/gas/carbon_dioxide = TRUE))
 	TEST_ASSERT_EQUAL(fresh.filter_gas_bits, co2_bit, "editing filter_types in VV did not set the bits")
 
+/// filter_in_scrub_moles is TRUE only for filters of carbon dioxide, nitrous oxide and plasma, each weighted at most 1.
+/datum/unit_test/milla_watched_filter_in_scrub_moles
+
+/datum/unit_test/milla_watched_filter_in_scrub_moles/Run()
+	var/list/gas_bits = milla_watched_test_gas_bits()
+	TEST_ASSERT_EQUAL(MILLA_WATCHED_SCRUB_GAS_BITS, 2 ** gas_bits[/datum/gas/carbon_dioxide] | 2 ** gas_bits[/datum/gas/plasma] | 2 ** gas_bits[/datum/gas/nitrous_oxide], "MILLA_WATCHED_SCRUB_GAS_BITS is not carbon dioxide, plasma and nitrous oxide")
+	TEST_ASSERT(!(/obj/machinery/atmospherics/unary/vent_scrubber::filter_in_scrub_moles), "a scrubber skips on the sum before its filter is checked")
+
+	var/obj/machinery/atmospherics/unary/vent_scrubber/mapped = allocate(/obj/machinery/atmospherics/unary/vent_scrubber/on)
+	TEST_ASSERT(mapped.filter_in_scrub_moles, "the mapped scrubber's filter is not covered by the sum")
+	var/obj/machinery/atmospherics/unary/vent_scrubber/tox = allocate(/obj/machinery/atmospherics/unary/vent_scrubber/on_tox)
+	TEST_ASSERT(tox.filter_in_scrub_moles, "the on_tox scrubber's filter is not covered by the sum")
+
+	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber = allocate(/obj/machinery/atmospherics/unary/vent_scrubber)
+	TEST_ASSERT(scrubber.filter_in_scrub_moles, "a carbon dioxide scrubber is not covered by the sum")
+	for(var/gas_path in gas_bits)
+		scrubber.filter_types = list()
+		scrubber.filter_types[gas_path] = TRUE
+		scrubber.update_filter_gas_bits()
+		var/expected = (gas_path == /datum/gas/carbon_dioxide || gas_path == /datum/gas/plasma || gas_path == /datum/gas/nitrous_oxide)
+		if(scrubber.filter_in_scrub_moles != expected)
+			TEST_FAIL("filtering only [gas_path] gives filter_in_scrub_moles [scrubber.filter_in_scrub_moles]")
+
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/oxygen = TRUE)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(!scrubber.filter_in_scrub_moles, "carbon dioxide and oxygen are covered by the sum")
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas = TRUE)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(!scrubber.filter_in_scrub_moles, "a gas MILLA doesn't know is covered by the sum")
+
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = 0.5, /datum/gas/plasma = 1)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(scrubber.filter_in_scrub_moles, "weights of 0.5 and 1 are not covered by the sum")
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/plasma = 2)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(!scrubber.filter_in_scrub_moles, "a weight of 2 is covered by the sum")
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = "yes")
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(!scrubber.filter_in_scrub_moles, "a weight that is not a number is covered by the sum")
+
+	// update_params() does nothing on an unpowered or broken vent.
+	scrubber.stat &= ~(NOPOWER|BROKEN)
+	scrubber.update_params(list("scrub_list" = list("[/datum/gas/oxygen]" = TRUE)))
+	TEST_ASSERT(!scrubber.filter_in_scrub_moles, "an oxygen scrub_list is covered by the sum")
+	scrubber.update_params(list("scrub_list" = list("[/datum/gas/nitrous_oxide]" = TRUE)))
+	TEST_ASSERT(scrubber.filter_in_scrub_moles, "a nitrous oxide scrub_list is not covered by the sum")
+
 /// watched_tile_value(), the vent and scrubber skips and the slot bookkeeping, on a hand-built SSair.watched_tiles.
 /// Nothing here sleeps, so SSair can't run in between; Destroy() puts back what the test changed.
 /datum/unit_test/room_test/milla_watched_tile_skips
@@ -112,6 +164,7 @@
 	check_tile_value()
 	check_vent_skip()
 	check_scrubber_skip()
+	check_scrubber_moles_skip()
 	check_unwatch_on_destroy()
 
 /datum/unit_test/room_test/milla_watched_tile_skips/Destroy()
@@ -299,10 +352,53 @@
 	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE)
 	scrubber.update_filter_gas_bits()
 
+/// The skip on MILLA_WATCHED_SCRUB_MOLES: a trace of every gas of the mapped filter, each with its bit set, skips the read;
+/// over the limit, or with a filter the sum doesn't cover, the scrubber reads as before.
+/datum/unit_test/room_test/milla_watched_tile_skips/proc/check_scrubber_moles_skip()
+	var/turf/T = run_loc_floor_bottom_left
+	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber = allocate(/obj/machinery/atmospherics/unary/vent_scrubber/on, T)
+	hook_up(scrubber)
+	scrubber.welded = FALSE
+	scrubber.watched_tile_value(T, MILLA_WATCHED_GASES)
+	var/offset = scrubber.watched_offset
+	var/list/gas_bits = milla_watched_test_gas_bits()
+	// The room's oxygen and nitrogen, and over 0.0004 moles each of carbon dioxide, nitrous oxide and plasma.
+	var/traces = 2 ** gas_bits[/datum/gas/oxygen] | 2 ** gas_bits[/datum/gas/nitrogen] | MILLA_WATCHED_SCRUB_GAS_BITS
+	// 0.003 moles of each.
+	var/trace_moles = 0.009
+
+	TEST_ASSERT(!scrubber_reads(scrubber, T, offset, traces, scrub_moles = trace_moles), "a mapped scrubber with traces of its gases read the air")
+	TEST_ASSERT(!scrubber_reads(scrubber, T, offset, traces, scrub_moles = TEST_SCRUB_MOLES_LIMIT), "a mapped scrubber at the limit read the air")
+	TEST_ASSERT(!scrubber_reads(scrubber, T, offset, traces, scrub_moles = 0), "a mapped scrubber with none of the sum read the air")
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, scrub_moles = MINIMUM_MOLE_COUNT), "a mapped scrubber at MINIMUM_MOLE_COUNT skipped, inside the rounding margin")
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, scrub_moles = 0.02), "a mapped scrubber with 0.02 moles of its gases skipped")
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, pressure = -1, scrub_moles = 0), "a mapped scrubber on a tile MILLA doesn't have skipped")
+
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(!scrubber_reads(scrubber, T, offset, traces, scrub_moles = trace_moles), "a carbon dioxide scrubber with traces read the air")
+
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/oxygen = TRUE)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, scrub_moles = trace_moles), "a scrubber filtering oxygen skipped on the sum")
+
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = 2)
+	scrubber.update_filter_gas_bits()
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, scrub_moles = trace_moles), "a scrubber weighing carbon dioxide twice skipped on the sum")
+
+	scrubber.filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide = TRUE, /datum/gas/plasma = TRUE)
+	scrubber.update_filter_gas_bits()
+	scrubber.widenet = TRUE
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, scrub_moles = trace_moles), "a widenet scrubber skipped on the sum")
+	scrubber.widenet = FALSE
+	scrubber.scrubbing = FALSE
+	TEST_ASSERT(scrubber_reads(scrubber, T, offset, traces, scrub_moles = trace_moles), "a siphoning scrubber skipped on the sum")
+	scrubber.scrubbing = TRUE
+
 /// Runs one scrubber cycle with the given watched gases; TRUE when it took the normal path.
-/datum/unit_test/room_test/milla_watched_tile_skips/proc/scrubber_reads(obj/machinery/atmospherics/unary/vent_scrubber/scrubber, turf/T, offset, gases, pressure = 100)
+/datum/unit_test/room_test/milla_watched_tile_skips/proc/scrubber_reads(obj/machinery/atmospherics/unary/vent_scrubber/scrubber, turf/T, offset, gases, pressure = 100, scrub_moles = TEST_MANY_SCRUB_MOLES)
 	mark_unread(T)
-	SSair.watched_tiles = milla_watched_test_list(offset, pressure, gases)
+	SSair.watched_tiles = milla_watched_test_list(offset, pressure, gases, scrub_moles)
 	scrubber.process_atmos(SSair.wait * 0.1)
 	. = took_normal_path(T, scrubber, /datum/milla_safe/vent_scrubber_process)
 	SSair.watched_tiles = null
@@ -323,9 +419,23 @@
 	TEST_ASSERT(real[offset + MILLA_WATCHED_PRESSURE] < 0, "the slot is still watched after Destroy(): [real[offset + MILLA_WATCHED_PRESSURE]] kPa")
 	TEST_ASSERT_EQUAL(real[offset + MILLA_WATCHED_GASES], MILLA_WATCHED_ALL_GASES, "a freed slot does not report every gas")
 
-/// After real MILLA ticks, a watched tile's pressure and gas bits agree with what get_air() reads from MILLA,
+/// After real MILLA ticks, a watched tile's pressure, gas bits and scrubbed moles agree with what get_air() reads from MILLA,
 /// so a skip never hides work a normal read would do.
 /datum/unit_test/room_test/milla_watched_tiles_match_air
+	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber
+	var/datum/pipeline/fake_pipenet
+	var/list/saved_watched_tiles
+	var/saved_watched = FALSE
+
+/datum/unit_test/room_test/milla_watched_tiles_match_air/Destroy()
+	if(saved_watched)
+		SSair.watched_tiles = saved_watched_tiles
+	if(scrubber)
+		scrubber.node = null
+		scrubber.parent = null
+		scrubber = null
+	QDEL_NULL(fake_pipenet)
+	return ..()
 
 /datum/unit_test/room_test/milla_watched_tiles_match_air/Run()
 	var/turf/T = run_loc_floor_bottom_left
@@ -338,6 +448,10 @@
 	var/obj/machinery/atmospherics/unary/vent_pump/vent = allocate(/obj/machinery/atmospherics/unary/vent_pump, T)
 	vent.watched_tile_value(T, MILLA_WATCHED_PRESSURE)
 	TEST_ASSERT(!isnull(vent.watched_offset), "the vent did not watch its tile")
+	// Same for this one until it is hooked up below, after the read.
+	scrubber = allocate(/obj/machinery/atmospherics/unary/vent_scrubber/on, T)
+	scrubber.watched_tile_value(T, MILLA_WATCHED_GASES)
+	TEST_ASSERT(!isnull(scrubber.watched_offset), "the scrubber did not watch its tile")
 
 	var/datum/milla_safe/milla_watched_tiles_write/writer = new()
 	writer.invoke_async(T)
@@ -371,6 +485,40 @@
 			TEST_FAIL("[gas_path]: [moles] mol would be scrubbed, but the watched bit is clear")
 	TEST_ASSERT(reader.watched_gases & 2 ** gas_bits[/datum/gas/nitrous_oxide], "the written N2O has no bit")
 	TEST_ASSERT(reader.watched_gases & 2 ** gas_bits[/datum/gas/carbon_dioxide], "the written CO2 has no bit")
+	TEST_ASSERT(reader.watched_gases & 2 ** gas_bits[/datum/gas/plasma], "the written plasma has no bit")
+
+	// Added up in MILLA's order, the gases get_air() gives make the same float as MILLA's sum.
+	var/list/moles = air.moles
+	var/scrubbed = (moles[/datum/gas/carbon_dioxide] || 0) + (moles[/datum/gas/plasma] || 0)
+	scrubbed += moles[/datum/gas/nitrous_oxide] || 0
+	if(reader.watched_scrub_moles != scrubbed)
+		TEST_FAIL("watched scrubbed moles [num2text(reader.watched_scrub_moles, 12)], get_air() has [num2text(scrubbed, 12)]")
+	TEST_ASSERT(reader.watched_scrub_moles > MINIMUM_MOLE_COUNT, "the written gases add up to [reader.watched_scrub_moles] moles")
+
+	// With that much of its gases on the tile, the mapped scrubber still reads the air and scrubs it.
+	TEST_ASSERT(scrubber.filter_in_scrub_moles, "the mapped scrubber's filter is not covered by the sum")
+	TEST_ASSERT(scrubber.should_scrub(air), "the mapped scrubber would not scrub [reader.watched_scrub_moles] moles")
+	saved_watched_tiles = SSair.watched_tiles
+	saved_watched = TRUE
+	fake_pipenet = new()
+	scrubber.node = scrubber
+	scrubber.parent = fake_pipenet
+	scrubber.on = TRUE
+	scrubber.welded = FALSE
+	scrubber.stat &= ~(NOPOWER|BROKEN)
+	T.get_air()
+	T.bound_air.lastread = SSair.milla_tick - 1
+	SSair.watched_tiles = reader.watched
+	scrubber.process_atmos(SSair.wait * 0.1)
+	SSair.watched_tiles = saved_watched_tiles
+	// With MILLA busy, the scrub waits in this list; with MILLA idle it ran at once and moved gas into the scrubber.
+	var/scrubbed_now = scrubber.air_contents.total_moles() > 0
+	for(var/datum/milla_safe/vent_scrubber_process/callback in SSair.waiting_for_sync)
+		var/list/callback_args = callback.run_args
+		if(length(callback_args) && callback_args[1] == scrubber)
+			SSair.waiting_for_sync -= callback
+			scrubbed_now = TRUE
+	TEST_ASSERT(scrubbed_now, "the mapped scrubber did not scrub [reader.watched_scrub_moles] moles of its gases")
 
 /datum/milla_safe/milla_watched_tiles_write
 	var/done = FALSE
@@ -379,6 +527,7 @@
 	var/datum/gas_mixture/air = get_turf_air(T)
 	air.set_gas(/datum/gas/nitrous_oxide, 30)
 	air.set_gas(/datum/gas/carbon_dioxide, 5)
+	air.set_gas(/datum/gas/plasma, 0.7)
 	// Counted in the pressure but under the bit's line.
 	air.set_gas(/datum/gas/bz, 0.0003)
 	done = TRUE
@@ -387,18 +536,100 @@
 	var/done = FALSE
 	var/watched_pressure
 	var/watched_gases
+	var/watched_scrub_moles
+	var/list/watched
 	var/datum/gas_mixture/air
 
 /datum/milla_safe/milla_watched_tiles_read/on_run(turf/T, offset)
 	// MILLA is idle here, so both reads see the same tick.
-	var/list/watched = get_watched_atmos_tiles()
+	watched = get_watched_atmos_tiles()
 	watched_pressure = watched[offset + MILLA_WATCHED_PRESSURE]
 	watched_gases = watched[offset + MILLA_WATCHED_GASES]
+	watched_scrub_moles = watched[offset + MILLA_WATCHED_SCRUB_MOLES]
 	// What get_air() does when the tile wasn't read this tick, on a fresh mixture so no earlier copy leaks in.
 	var/list/milla_tile = new /list(MILLA_TILE_SIZE)
 	get_tile_atmos(T, milla_tile)
 	air = new()
 	air.copy_from_milla(milla_tile)
+	done = TRUE
+
+/// A trace of every gas the mapped scrubber filters, written to a real MILLA room: each gas has its watched bit,
+/// so only the summed moles let the scrubber skip, and it skips without reading the tile.
+/datum/unit_test/room_test/milla_watched_trace_skips_scrubber
+	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber
+	var/datum/pipeline/fake_pipenet
+	var/list/saved_watched_tiles
+	var/saved_watched = FALSE
+
+/datum/unit_test/room_test/milla_watched_trace_skips_scrubber/Destroy()
+	if(saved_watched)
+		SSair.watched_tiles = saved_watched_tiles
+	if(scrubber)
+		scrubber.node = null
+		scrubber.parent = null
+		scrubber = null
+	QDEL_NULL(fake_pipenet)
+	return ..()
+
+/datum/unit_test/room_test/milla_watched_trace_skips_scrubber/Run()
+	var/turf/T = run_loc_floor_bottom_left
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(!length(SSair.sleepable_waiting_for_sync) || world.time > deadline)
+	TEST_ASSERT(!length(SSair.sleepable_waiting_for_sync), "the test room's atmos setup did not run")
+
+	scrubber = allocate(/obj/machinery/atmospherics/unary/vent_scrubber/on, T)
+	scrubber.watched_tile_value(T, MILLA_WATCHED_GASES)
+	TEST_ASSERT(!isnull(scrubber.watched_offset), "the scrubber did not watch its tile")
+
+	// The same trace on every floor of the room, so MILLA has nowhere to spread it.
+	var/datum/milla_safe/milla_watched_trace_write/writer = new()
+	writer.invoke_async(block(run_loc_floor_bottom_left, run_loc_floor_top_right))
+	UNTIL(writer.done || world.time > deadline)
+	TEST_ASSERT(writer.done, "the trace write did not run")
+
+	var/start_tick = SSair.milla_tick
+	UNTIL(SSair.milla_tick >= start_tick + 2 || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= start_tick + 2, "MILLA did not tick")
+
+	var/datum/milla_safe/milla_watched_tiles_read/reader = new()
+	reader.invoke_async(T, scrubber.watched_offset)
+	UNTIL(reader.done || world.time > deadline)
+	TEST_ASSERT(reader.done, "the read did not run")
+
+	TEST_ASSERT_EQUAL(reader.watched_gases & MILLA_WATCHED_SCRUB_GAS_BITS, MILLA_WATCHED_SCRUB_GAS_BITS, "the trace did not set every scrubbed gas's bit, so the bitmask skip would hide the sum")
+	TEST_ASSERT(reader.watched_scrub_moles > 0 && reader.watched_scrub_moles <= TEST_SCRUB_MOLES_LIMIT, "the trace adds up to [num2text(reader.watched_scrub_moles, 12)] moles")
+	TEST_ASSERT(!scrubber.should_scrub(reader.air), "the mapped scrubber would scrub the trace: [num2text(reader.watched_scrub_moles, 12)] moles")
+
+	saved_watched_tiles = SSair.watched_tiles
+	saved_watched = TRUE
+	fake_pipenet = new()
+	scrubber.node = scrubber
+	scrubber.parent = fake_pipenet
+	scrubber.on = TRUE
+	scrubber.welded = FALSE
+	scrubber.stat &= ~(NOPOWER|BROKEN)
+	T.get_air()
+	T.bound_air.lastread = SSair.milla_tick - 1
+	SSair.watched_tiles = reader.watched
+	scrubber.process_atmos(SSair.wait * 0.1)
+	SSair.watched_tiles = saved_watched_tiles
+	TEST_ASSERT(T.bound_air.lastread < SSair.milla_tick, "the scrubber read its tile")
+	for(var/datum/milla_safe/vent_scrubber_process/callback in SSair.waiting_for_sync)
+		var/list/callback_args = callback.run_args
+		if(length(callback_args) && callback_args[1] == scrubber)
+			SSair.waiting_for_sync -= callback
+			TEST_FAIL("the scrubber queued a scrub of the trace")
+	TEST_ASSERT(!scrubber.air_contents.total_moles(), "the scrubber took gas from the trace")
+
+/datum/milla_safe/milla_watched_trace_write
+	var/done = FALSE
+
+/datum/milla_safe/milla_watched_trace_write/on_run(list/turfs)
+	for(var/turf/simulated/T in turfs)
+		var/datum/gas_mixture/air = get_turf_air(T)
+		air.set_gas(/datum/gas/carbon_dioxide, 0.003)
+		air.set_gas(/datum/gas/plasma, 0.003)
+		air.set_gas(/datum/gas/nitrous_oxide, 0.003)
 	done = TRUE
 
 /// SSair fetches the watched tiles for its machinery pass and drops them after it, so nothing skips on an old list.
@@ -462,3 +693,5 @@
 #undef TEST_VENT_PRESSURE_MARGIN
 #undef TEST_WATCHED_GAS_PRESENT_MOLES
 #undef TEST_OTHER_SLOT_VALUE
+#undef TEST_SCRUB_MOLES_LIMIT
+#undef TEST_MANY_SCRUB_MOLES

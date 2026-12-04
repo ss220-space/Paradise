@@ -1194,7 +1194,8 @@ pub(crate) fn internal_unwatch_tile(slot: usize) {
 }
 
 /// BYOND API for getting the summary of every watched tile.
-/// Each slot gets WATCHED_TILE_SIZE values: the pressure, then a bitmask of which gases are there.
+/// Each slot gets WATCHED_TILE_SIZE values: the pressure, a bitmask of which gases are there, then
+/// the moles of the gases in WATCHED_SCRUB_GASES.
 #[byond_fn]
 fn milla_get_watched_tiles() -> ByondResult<ByondValue> {
     logging::setup_panic_handler();
@@ -1223,7 +1224,7 @@ pub(crate) fn internal_get_watched_tiles() -> ByondResult<Vec<f32>> {
 
     let mut summaries: Vec<f32> = Vec::with_capacity(watched_tiles.len() * WATCHED_TILE_SIZE);
     for watched in watched_tiles.iter() {
-        let (pressure, gases_present) = watched
+        let (pressure, gases_present, scrub_moles) = watched
             .and_then(|(x, y, z)| {
                 let z_lock = active.0.get(usize::try_from(z).ok()?)?;
                 let index = ZLevel::maybe_get_index(x, y)?;
@@ -1233,13 +1234,15 @@ pub(crate) fn internal_get_watched_tiles() -> ByondResult<Vec<f32>> {
             .unwrap_or(WATCHED_TILE_UNKNOWN);
         summaries.push(pressure);
         summaries.push(gases_present as f32);
+        summaries.push(scrub_moles);
     }
 
     Ok(summaries)
 }
 
-/// The pressure and gas bitmask of one watched tile. Bit N is gas N, in the order of GAS_O2 and on.
-pub(crate) fn summarize_watched_tile(tile: &Tile) -> (f32, u32) {
+/// The pressure, gas bitmask and scrubbed moles of one watched tile. Bit N is gas N, in the order
+/// of GAS_O2 and on. The scrubbed moles add up the WATCHED_SCRUB_GASES that BYOND would keep.
+pub(crate) fn summarize_watched_tile(tile: &Tile) -> (f32, u32, f32) {
     // This is the pressure BYOND works out from milla_get_tile(), not Tile::pressure(), which
     // treats space and very cold tiles differently. BYOND drops each gas at or under
     // MOLAR_ACCURACY when it copies a tile's air, so those don't count here either.
@@ -1254,9 +1257,17 @@ pub(crate) fn summarize_watched_tile(tile: &Tile) -> (f32, u32) {
             gases_present |= 1 << gas;
         }
     }
+    let mut scrub_moles = 0.0;
+    for gas in WATCHED_SCRUB_GASES {
+        let amount = tile.gases.values[gas];
+        if amount > MOLAR_ACCURACY {
+            scrub_moles += amount;
+        }
+    }
     (
         moles * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME,
         gases_present,
+        scrub_moles,
     )
 }
 
@@ -1627,7 +1638,7 @@ mod tests {
 
             let mut tile = Tile::new();
             set(&mut tile.gases, 1.0);
-            let (_, bits) = summarize_watched_tile(&tile);
+            let (_, bits, _) = summarize_watched_tile(&tile);
             assert_eq!(bits, expected, "{} has the wrong bit", name);
 
             // Just under the line is not there, just over it is.
@@ -1641,6 +1652,8 @@ mod tests {
         assert_eq!(all_bits, (1 << GAS_COUNT) - 1);
         assert_eq!(WATCHED_TILE_UNKNOWN.1, all_bits);
         assert!(WATCHED_TILE_UNKNOWN.0 < 0.0);
+        // Never at or under MINIMUM_MOLE_COUNT, so no scrubber skips on a tile MILLA doesn't have.
+        assert_eq!(WATCHED_TILE_UNKNOWN.2, f32::MAX);
 
         // Every gas just at the line still adds up to less than BYOND's MINIMUM_MOLE_COUNT, so a
         // scrubber that sees none of its gases' bits would not have scrubbed.
@@ -1660,7 +1673,7 @@ mod tests {
         tile.gases.set_n2(80.0);
         tile.gases.set_water_vapor(1.0);
         tile.thermal_energy = tile.heat_capacity() * T20C;
-        let (pressure, bits) = summarize_watched_tile(&tile);
+        let (pressure, bits, _) = summarize_watched_tile(&tile);
         let expected = 101.0 * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME;
         assert!(
             (pressure - expected).abs() < 0.001,
@@ -1669,7 +1682,7 @@ mod tests {
             expected
         );
         assert_eq!(bits, (1 << GAS_O2) | (1 << GAS_N2) | (1 << GAS_WATER_VAPOR));
-        assert_eq!(summarize_watched_tile(&Tile::new()), (0.0, 0));
+        assert_eq!(summarize_watched_tile(&Tile::new()), (0.0, 0, 0.0));
     }
 
     // Gases BYOND would drop when it copies the tile (at or under MOLAR_ACCURACY) add no pressure.
@@ -1680,7 +1693,7 @@ mod tests {
         tile.gases.set_o2(MOLAR_ACCURACY);
         tile.gases.set_plasma(MOLAR_ACCURACY * 0.5);
         tile.thermal_energy = tile.heat_capacity() * 8000.0;
-        let (pressure, _) = summarize_watched_tile(&tile);
+        let (pressure, _, _) = summarize_watched_tile(&tile);
         let expected = 100.0 * R_IDEAL_GAS_EQUATION * tile.temperature() / TILE_VOLUME;
         assert!(
             (pressure - expected).abs() < 0.001,
@@ -1688,6 +1701,70 @@ mod tests {
             pressure,
             expected
         );
+    }
+
+    // The scrubbed moles are the f32 sum of CO2, plasma and N2O that BYOND keeps when it copies the
+    // tile (each over MOLAR_ACCURACY), and no other gas adds to them.
+    #[test]
+    fn watched_tile_scrub_moles() {
+        type Setter = fn(&mut GasSet, f32);
+        let scrubbed: [(&str, Setter); 3] = [
+            ("carbon dioxide", GasSet::set_co2),
+            ("plasma", GasSet::set_plasma),
+            ("nitrous oxide", GasSet::set_n2o),
+        ];
+        // BYOND's vent_scrubber/on filter, as gas indexes.
+        assert_eq!(WATCHED_SCRUB_GASES, [GAS_CO2, GAS_PLASMA, GAS_N2O]);
+
+        // Every other gas counts for nothing.
+        let mut tile = Tile::new();
+        for gas in 0..GAS_COUNT {
+            if !WATCHED_SCRUB_GASES.contains(&gas) {
+                tile.gases.values[gas] = 1.0;
+            }
+        }
+        tile.gases.set_dirty();
+        assert_eq!(summarize_watched_tile(&tile).2, 0.0);
+
+        for (name, set) in scrubbed {
+            let mut tile = Tile::new();
+            set(&mut tile.gases, 0.005);
+            assert_eq!(summarize_watched_tile(&tile).2, 0.005, "{} alone", name);
+            // What BYOND drops when it copies the tile is not counted; just over it is.
+            set(&mut tile.gases, MOLAR_ACCURACY);
+            assert_eq!(
+                summarize_watched_tile(&tile).2,
+                0.0,
+                "{} at MOLAR_ACCURACY",
+                name
+            );
+            set(&mut tile.gases, MOLAR_ACCURACY * 1.01);
+            assert_eq!(
+                summarize_watched_tile(&tile).2,
+                MOLAR_ACCURACY * 1.01,
+                "{} over MOLAR_ACCURACY",
+                name
+            );
+        }
+
+        // Traces of all three, between the gas bit's line and MINIMUM_MOLE_COUNT, bit for bit.
+        let (co2, plasma, n2o) = (0.0031f32, 0.0047f32, 0.0019f32);
+        let mut tile = Tile::new();
+        tile.gases.set_o2(20.0);
+        tile.gases.set_n2(80.0);
+        tile.gases.set_co2(co2);
+        tile.gases.set_plasma(plasma);
+        tile.gases.set_n2o(n2o);
+        tile.gases.set_bz(MOLAR_ACCURACY * 0.5);
+        let (_, bits, scrub_moles) = summarize_watched_tile(&tile);
+        assert_eq!(scrub_moles.to_bits(), (co2 + plasma + n2o).to_bits());
+        assert!(
+            scrub_moles > 0.0096 && scrub_moles < 0.0098,
+            "{}",
+            scrub_moles
+        );
+        let scrub_bits = (1 << GAS_CO2) | (1 << GAS_PLASMA) | (1 << GAS_N2O);
+        assert_eq!(bits & scrub_bits, scrub_bits);
     }
 
     // Each slot gives its tile's pressure and gas bits; a tile MILLA doesn't have (no such
@@ -1704,6 +1781,9 @@ mod tests {
             let mut level = active.0[z as usize].write().unwrap();
             let tile = level.get_tile_mut(index);
             tile.gases.set_n2(50.0);
+            tile.gases.set_co2(0.003);
+            tile.gases.set_plasma(0.002);
+            tile.gases.set_n2o(0.004);
             tile.thermal_energy = tile.heat_capacity() * T20C;
         }
         let known = internal_watch_tile(4, 7, z);
@@ -1716,17 +1796,30 @@ mod tests {
             (
                 summaries[s * WATCHED_TILE_SIZE],
                 summaries[s * WATCHED_TILE_SIZE + 1],
+                summaries[s * WATCHED_TILE_SIZE + 2],
             )
         };
-        let expected = 50.0 * R_IDEAL_GAS_EQUATION * T20C / TILE_VOLUME;
+        let expected = 50.009 * R_IDEAL_GAS_EQUATION * T20C / TILE_VOLUME;
         assert!(
             (slot(known).0 - expected).abs() < 0.01,
             "{:?} vs {}",
             slot(known),
             expected
         );
-        assert_eq!(slot(known).1, (1 << GAS_N2) as f32);
-        let unknown = (WATCHED_TILE_UNKNOWN.0, WATCHED_TILE_UNKNOWN.1 as f32);
+        assert_eq!(
+            slot(known).1,
+            ((1 << GAS_N2) | (1 << GAS_CO2) | (1 << GAS_PLASMA) | (1 << GAS_N2O)) as f32
+        );
+        // The third value of the slot, as BYOND reads it at MILLA_WATCHED_SCRUB_MOLES.
+        assert_eq!(
+            slot(known).2.to_bits(),
+            (0.003f32 + 0.002 + 0.004).to_bits()
+        );
+        let unknown = (
+            WATCHED_TILE_UNKNOWN.0,
+            WATCHED_TILE_UNKNOWN.1 as f32,
+            WATCHED_TILE_UNKNOWN.2,
+        );
         assert_eq!(slot(no_level), unknown);
         assert_eq!(slot(off_map), unknown);
         // Another test may have taken the freed slot again in the meantime.

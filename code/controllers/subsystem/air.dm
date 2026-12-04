@@ -107,7 +107,8 @@ SUBSYSTEM_DEF(air)
 	 * Watched tiles let DM code check a tile's air without reading it. Reading a tile with get_air() copies all of its
 	 * gases out of MILLA, one call per tile. Instead, MILLA keeps a list of watched tiles and returns a short summary
 	 * of every one of them in a single call: MILLA_WATCHED_TILE_SIZE numbers per tile, at the MILLA_WATCHED_* indexes.
-	 * Today that is the pressure and a bitmask of the gases present (MILLA_WATCHED_GAS_BIT()).
+	 * Today that is the pressure, a bitmask of the gases present (MILLA_WATCHED_GAS_BIT()) and the summed moles of
+	 * the gases a mapped scrubber filters (MILLA_WATCHED_SCRUB_MOLES).
 	 *
 	 * How to use it, as /obj/machinery/atmospherics/unary/proc/watched_tile_value() does for vents and scrubbers:
 	 * 1. Call watch_tile(T) once and keep the offset it returns. Call unwatch_tile(offset) when you stop caring
@@ -117,7 +118,8 @@ SUBSYSTEM_DEF(air)
 	 * What the summary can't tell you, so fall back to a normal read:
 	 * - The list is null outside SSAIR_ATMOSMACHINERY, and becomes null again on any watch_tile() or unwatch_tile(),
 	 *   because MILLA reuses freed slots. A tile watched now shows up in the next fetch.
-	 * - A pressure below 0 means MILLA doesn't have the tile. Its gas bitmask then has every bit set.
+	 * - A pressure below 0 means MILLA doesn't have the tile. Its gas bitmask then has every bit set, and its
+	 *   scrubbed moles are the largest number MILLA can send.
 	 * - The summary is MILLA's air from the end of its last tick. If DM code already read or changed the tile this tick
 	 *   (`T.bound_air.lastread >= milla_tick`), the DM copy is newer and the summary is out of date.
 	 * - Space turfs keep their own air and are never in MILLA.
