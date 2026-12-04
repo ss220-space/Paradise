@@ -13,6 +13,10 @@
 /code/tests/ @Bizzonium
 /tools/ci/ @Bizzonium
 _build_dependencies.sh @Bizzonium
+# AI review rules: a PR must not loosen its own review unnoticed
+AGENTS.md @Bizzonium
+/.pr_agent.toml @Bizzonium
+/.greptile/ @Bizzonium
 
 # Server Stuff
 /SQL/ @Bizzonium
