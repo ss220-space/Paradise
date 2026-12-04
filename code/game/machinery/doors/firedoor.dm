@@ -278,6 +278,15 @@
 	. = ..()
 	latetoggle()
 
+/obj/machinery/door/firedoor/CanAtmosPass(direction)
+	// Holds air from the moment it is solid, half a second before close() ends.
+	if(density && operating == DOOR_CLOSING)
+		return FALSE
+	return ..()
+
+/obj/machinery/door/firedoor/closing_turned_solid()
+	recalculate_atmos_connectivity()
+
 /obj/machinery/door/firedoor/autoclose()
 	if(active_alarm)
 		. = ..()
@@ -353,7 +362,7 @@
 
 /obj/machinery/door/firedoor/border_only/CanAtmosPass(direction)
 	if(direction == dir)
-		return operating || !density
+		return ..()
 	return TRUE
 
 /obj/machinery/door/firedoor/border_only/get_superconductivity(direction)

@@ -448,6 +448,7 @@
 	layer = closingLayer
 	sleep(0.5 SECONDS)
 	set_density(TRUE)
+	closing_turned_solid()
 	sleep(0.5 SECONDS)
 	update_icon()
 	if(visible && !glass)
@@ -460,6 +461,10 @@
 	else
 		crush()
 	return TRUE
+
+/// Called by close() halfway through, once the door is dense but still DOOR_CLOSING.
+/obj/machinery/door/proc/closing_turned_solid()
+	return
 
 /obj/machinery/door/proc/CheckForMobs()
 	if(locate(/mob/living) in get_turf(src))
