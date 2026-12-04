@@ -39,7 +39,7 @@
 	counter.ChangeTurf(original_type)
 
 	var/expected_rate = 10 / SSair.machinery_wait
-	// Running them every cycle would follow the cycle rate, about 2.5x.
+	// Running them every cycle would follow the cycle rate, machinery_wait / self_wait times as often.
 	if(slip_rate < expected_rate * 0.9 || slip_rate > expected_rate * 1.1)
 		TEST_FAIL("condensation ran [round(slip_rate, 0.01)] times per game second, expected about [expected_rate]")
 	if(hotspot_rate < expected_rate * 0.9 || hotspot_rate > expected_rate * 1.1)

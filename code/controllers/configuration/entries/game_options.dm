@@ -24,7 +24,7 @@
 	default = 230
 	integer = FALSE
 
-/// Wind push force scale: F = scale * sqrt(|flow| * moles / MOLES_CELLSTANDARD). Read by SSair at the start of each air cycle.
+/// Wind push force scale: F = scale * q, q = |flow|^2 * MOLES_CELLSTANDARD / moles the dynamic pressure of the wind MILLA reports. Read by SSair at the start of each air cycle.
 /datum/config_entry/number/air_push_force_scale
 	default = AIR_PUSH_FORCE_SCALE_DEFAULT
 	integer = FALSE
@@ -54,7 +54,7 @@
 	integer = FALSE
 	min_val = 0
 
-/// Wind push: the most wind throws per air cycle; the rest slip instead.
+/// Wind push: the most wind throws per game second on the whole server; the rest slip instead.
 /datum/config_entry/number/air_push_throw_cap
 	default = AIR_PUSH_THROW_CAP_DEFAULT
 	min_val = 0

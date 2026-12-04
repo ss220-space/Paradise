@@ -139,6 +139,7 @@ pub(crate) fn tick_z_level(
             new_interesting_tiles,
             z,
             settings.reaction_scale,
+            settings.model,
             plan.as_ref(),
             &mut marks,
         )?;
@@ -290,6 +291,7 @@ pub(crate) fn tick_group(
             new_interesting_tiles,
             group[m] as i32,
             settings.reaction_scale,
+            settings.model,
             plan.as_ref(),
             &mut marks,
         )?;
@@ -924,6 +926,7 @@ mod tests {
                 new_interesting_tiles,
                 z,
                 settings.reaction_scale,
+                settings.model,
             )?;
             next.active_pressure_chunks.clear();
         }

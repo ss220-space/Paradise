@@ -1,4 +1,4 @@
-// Wind push outcomes past the basic r tiers: loose seats with a rider, flying, pulled mass, the real slip and throw, the tile pass, the config and the per-cycle throw cap.
+// Wind push outcomes past the basic r tiers: loose seats with a rider, flying, pulled mass, the real slip and throw, the tile pass, the config and the throw budget.
 
 /// A loose chair, roller bed or wheelchair with a buckled mob keeps the old push: at most a stagger, at most once per AIR_PUSH_COOLDOWN, never a slip or a throw.
 /datum/unit_test/room_test/air_push_force/buckled_loose
@@ -20,13 +20,13 @@
 	expect(rider.buckled, seat, "the rider of [name]")
 	seat.last_high_pressure_movement_time = world.time - AIR_PUSH_COOLDOWN / 2
 	expect(seat.experience_pressure_difference(3000, EAST, 1), AIR_PUSH_NONE, "[name] with a rider at F = 3000 half a cooldown after a push")
-	// Without the rider the same wind does more. A cap of 0 turns the throw into a slip, so nothing flies across the test room.
+	// Without the rider the same wind does more. An empty throw budget turns the throw into a slip, so nothing flies across the test room.
 	seat.unbuckle_mob(rider, force = TRUE)
-	var/old_cap = SSair.air_push_throw_cap
-	SSair.air_push_throw_cap = 0
+	var/old_budget = SSair.air_push_throw_budget
+	SSair.air_push_throw_budget = 0
 	seat.last_high_pressure_movement_time = -INFINITY
 	expect(seat.experience_pressure_difference(9003, EAST, 1), AIR_PUSH_SLIP, "[name] without a rider at F = 9003")
-	SSair.air_push_throw_cap = old_cap
+	SSair.air_push_throw_budget = old_budget
 
 /// Flying, pulled mass, a thrown mob, the wind sound, and the real slip of mobs and objects.
 /datum/unit_test/room_test/air_push_force/outcomes
@@ -48,10 +48,10 @@
 	puller.start_pulling(closet)
 	TEST_ASSERT_EQUAL(puller.pulling, closet, "the probe could not pull the closet")
 	TEST_ASSERT(closet.move_resist >= 500, "the closet is too light for the pulled-mass case: [closet.move_resist]")
-	expect(push(puller, 1500), AIR_PUSH_NONE, "a human pulling a closet at F = 1500")
+	expect(push(puller, 700), AIR_PUSH_NONE, "a human pulling a closet at F = 700")
 	var/old_resist = closet.move_resist
 	closet.move_resist = INFINITY
-	expect(push(puller, 1500), AIR_PUSH_STAGGER, "a human pulling an unmovable closet at F = 1500")
+	expect(push(puller, 700), AIR_PUSH_STAGGER, "a human pulling an unmovable closet at F = 700")
 	closet.move_resist = old_resist
 	puller.stop_pulling()
 
@@ -61,12 +61,13 @@
 	expect(push(airborne, 9003), AIR_PUSH_NONE, "a human already thrown at F = 9003")
 	airborne.throwing = null
 
-	// The wind is heard from r = 0.5.
+	// The wind is heard from r = 0.25; the sound's cooldown is cleared so only the threshold can hold the second one back.
 	var/mob/living/carbon/human/air_push_probe/listener = make_probe()
-	push(listener, 600)
-	expect(listener.sounds, 1, "wind sounds at r = 0.6")
-	push(listener, 400)
-	expect(listener.sounds, 1, "wind sounds after r = 0.4")
+	push(listener, 300)
+	expect(listener.sounds, 1, "wind sounds at r = 0.3")
+	listener.next_air_push_sound = 0
+	push(listener, 200)
+	expect(listener.sounds, 1, "wind sounds after r = 0.2")
 
 	// A standing human who slips falls, lets go and slides one tile.
 	var/mob/living/carbon/human/air_push_probe/slipper = make_probe()
@@ -121,17 +122,18 @@
 /datum/unit_test/room_test/air_push_force/real_throw
 
 /datum/unit_test/room_test/air_push_force/real_throw/run_cases()
-	check_throw(9, 7, 2)
-	check_throw(5.6, 6, 1)
+	check_throw(12.5, 7, 3)
 	check_throw(20, 7, 4)
-	// The lower clamps need r under 2, so the thresholds go down for one case.
+	// A human who can't be knocked down still lets go when thrown.
+	check_throw(12.5, 7, 3, can_fall = FALSE)
+	// The range and speed below the default throw line need lower thresholds.
 	SSair.air_push_r_slip = 1
 	SSair.air_push_r_throw = 1
+	check_throw(9, 7, 2)
+	check_throw(5.6, 6, 1)
 	check_throw(1.2, 2, 1)
 	SSair.air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
 	SSair.air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
-	// A human who can't be knocked down still lets go when thrown.
-	check_throw(9, 7, 2, can_fall = FALSE)
 
 /datum/unit_test/room_test/air_push_force/real_throw/proc/check_throw(r, range, speed, can_fall = TRUE)
 	var/name = "r = [r][can_fall ? "" : " that can't be knocked down"]"
@@ -150,7 +152,7 @@
 	expect(!!thrown.IsKnockdown(), can_fall, "a human thrown at [name] is knocked down")
 	expect(thrown.pulling, null, "what a human thrown at [name] pulls")
 
-/// The tile pass: one force per tile with a square root, the tile's gravity for objects looked up once and only when an object is there, no push without a direction.
+/// The tile pass: one force per tile, linear in the dynamic pressure, the tile's gravity for objects looked up once and only when an object is there, no push without a direction.
 /datum/unit_test/room_test/air_push_force/tile
 
 /datum/unit_test/room_test/air_push_force/tile/run_cases()
@@ -161,8 +163,8 @@
 	var/obj/item/paper/air_push_counter/second = allocate(/obj/item/paper/air_push_counter, tile)
 	first.last_high_pressure_movement_time = -INFINITY
 	second.last_high_pressure_movement_time = -INFINITY
-	// r = 1.5 in gravity: wind strength x = (1.5 * move_resist / scale) ** 2.
-	var/strength = (1.5 * first.move_resist / AIR_PUSH_FORCE_SCALE_DEFAULT) ** 2
+	// r = 1.5 in gravity: dynamic pressure q = 1.5 * move_resist / scale.
+	var/strength = 1.5 * first.move_resist / AIR_PUSH_FORCE_SCALE_DEFAULT
 	tile.gravity_calls = 0
 	tile.high_pressure_movements(1, 0, strength)
 	expect(first.last_outcome, AIR_PUSH_STAGGER, "the first paper in gravity at r = 1.5")
@@ -229,7 +231,7 @@
 		if(abs(seen[index] - new_values[entry]) > 0.0001)
 			TEST_FAIL("[entry] is [new_values[entry]] in the config but [seen[index]] in SSair")
 
-/// The throw cap counts per air cycle: it is reset when a cycle's interesting-tiles stage starts, not when the stage resumes in a later fire.
+/// The throw budget is refilled when a cycle's interesting-tiles stage starts, not when the stage resumes in a later fire.
 /datum/unit_test/room_test/air_push_cycle_cap
 
 /datum/unit_test/room_test/air_push_cycle_cap/Run()
@@ -249,15 +251,15 @@
 		entry[MILLA_INDEX_AIRFLOW_Y] = 0
 		flat += entry
 	var/list/old_entries = SSair.test_interesting_tiles
-	var/old_throws = SSair.air_push_throws_this_cycle
+	var/old_budget = SSair.air_push_throw_budget
 	SSair.test_interesting_tiles = old_entries + flat
 	UNTIL(counter.cycles >= 3 || world.time > deadline)
 	SSair.test_interesting_tiles = old_entries
-	SSair.air_push_throws_this_cycle = old_throws
+	SSair.air_push_throw_budget = old_budget
 	var/cycles = counter.cycles
 	var/resumed_calls = counter.resumed_calls
-	var/reset_mid_cycle = counter.reset_mid_cycle
-	var/kept_at_start = counter.kept_at_start
+	var/refilled_mid_cycle = counter.refilled_mid_cycle
+	var/empty_at_start = counter.empty_at_start
 	SSair.windy_tiles -= counter
 	SSair.new_windy_tiles?.Remove(counter)
 	QDEL_NULL(counter.wind_effect)
@@ -265,33 +267,70 @@
 
 	TEST_ASSERT(cycles >= 3, "SSair ran [cycles] cycles with the test entries in 60 s, expected 3")
 	TEST_ASSERT(resumed_calls > 0, "the interesting-tiles stage never resumed in a later fire, so nothing was checked")
-	TEST_ASSERT_EQUAL(reset_mid_cycle, 0, "times the throw count was reset while a cycle's interesting-tiles stage resumed")
-	TEST_ASSERT_EQUAL(kept_at_start, 0, "times the throw count was not reset when a new cycle started")
+	TEST_ASSERT_EQUAL(refilled_mid_cycle, 0, "times the throw budget was refilled while a cycle's interesting-tiles stage resumed")
+	TEST_ASSERT_EQUAL(empty_at_start, 0, "times the throw budget was not refilled when a new cycle started")
 
-/// Fills the throw count when a cycle reaches it, checks the count on every later visit, and takes 5 % of a tick per visit.
+/// Empties the throw budget when a cycle reaches it, checks it on every later visit, and takes 5 % of a tick per visit.
 /turf/simulated/floor/plating/air_push_cycle_counter
 	var/cycle = null
 	/// The game time of the cycle's first visit; a resumed fire runs in a later server tick.
 	var/first_visit_time = 0
 	var/cycles = 0
 	var/resumed_calls = 0
-	var/reset_mid_cycle = 0
-	var/kept_at_start = 0
+	var/refilled_mid_cycle = 0
+	var/empty_at_start = 0
 
 /turf/simulated/floor/plating/air_push_cycle_counter/high_pressure_movements(flow_x, flow_y, wind_strength)
 	if(SSair.milla_tick != cycle)
-		if(!isnull(cycle) && SSair.air_push_throws_this_cycle != 0)
-			kept_at_start++
+		if(!isnull(cycle) && SSair.air_push_throw_budget <= 0)
+			empty_at_start++
 		cycle = SSair.milla_tick
 		cycles++
 		first_visit_time = world.time
-		// As if the wind had thrown up to the cap early in this cycle.
-		SSair.air_push_throws_this_cycle = SSair.air_push_throw_cap
+		// As if the wind had thrown all it may early in this cycle.
+		SSair.air_push_throw_budget = 0
 	else
 		if(world.time != first_visit_time)
 			resumed_calls++
-		if(SSair.air_push_throws_this_cycle != SSair.air_push_throw_cap)
-			reset_mid_cycle++
+		if(SSair.air_push_throw_budget != 0)
+			refilled_mid_cycle++
 	var/end = TICK_USAGE + 5
 	while(TICK_USAGE < end)
 		continue
+
+/// The throw budget follows game time, not air cycles: the same game time gives the same throws at any cycle length, and a long pause gives at most AIR_PUSH_THROW_CARRY worth.
+/datum/unit_test/air_push_throw_rate
+
+/datum/unit_test/air_push_throw_rate/Run()
+	var/old_cap = SSair.air_push_throw_cap
+	var/old_budget = SSair.air_push_throw_budget
+	var/old_refill = SSair.air_push_throw_refill_time
+	SSair.air_push_throw_cap = 100
+	var/list/granted_by_cycle = list()
+	// 0.1, 0.15 and 0.25 s cycles over the same 3 game seconds; each cycle throws all it may.
+	for(var/cycle_ds in list(1, 1.5, 2.5))
+		SSair.air_push_throw_budget = 0
+		SSair.air_push_throw_refill_time = 0
+		var/granted = 0
+		for(var/cycle_index in 1 to round(30 / cycle_ds))
+			SSair.refill_air_push_throws(cycle_index * cycle_ds)
+			while(SSair.air_push_throw_budget >= 1)
+				SSair.air_push_throw_budget--
+				granted++
+		granted_by_cycle += granted
+	// After a 10 s pause one cycle gets 0.25 s worth, not 10 s worth.
+	SSair.air_push_throw_budget = 0
+	SSair.air_push_throw_refill_time = 0
+	SSair.refill_air_push_throws(10 SECONDS)
+	var/after_pause = SSair.air_push_throw_budget
+	SSair.air_push_throw_cap = old_cap
+	SSair.air_push_throw_budget = old_budget
+	SSair.air_push_throw_refill_time = old_refill
+
+	var/index = 0
+	for(var/cycle_ds in list(1, 1.5, 2.5))
+		index++
+		if(abs(granted_by_cycle[index] - 300) > 1)
+			TEST_FAIL("[cycle_ds] ds cycles threw [granted_by_cycle[index]] times in 3 game seconds at 100 per second, expected 300")
+	if(abs(after_pause - 25) > 0.001)
+		TEST_FAIL("the throw budget after a 10 s pause is [after_pause], expected 25 (0.25 s at 100 per second)")

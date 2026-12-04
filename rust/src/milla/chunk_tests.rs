@@ -874,6 +874,7 @@ fn post_process_reads_prev_for_space_chunks() {
             &bag,
             0,
             pair.settings.reaction_scale,
+            pair.settings.model,
         )
         .unwrap();
         results.push((all_space, interesting(bag)));

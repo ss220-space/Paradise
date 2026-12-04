@@ -1,4 +1,5 @@
 use crate::milla::constants::*;
+use crate::milla::flux::AirModel;
 use crate::milla::model::*;
 use core::f32;
 use meowtonin::{ByondError, ByondResult, ByondXYZ};
@@ -109,9 +110,13 @@ pub(crate) fn update_wind(prev: &ZLevel, next: &mut ZLevel) {
             // A bias from [-1.0, 1.0] representing how much air is flowing
             let pressure_bias = 2.0 * (my_pressure / combined_pressure) - 1.0;
 
-            // New wind mixes the pressure bias with the old wind
-            wind[axis] = (my_tile.wind[axis]
-                + WIND_ACCELERATION * (pressure_bias * WIND_STRENGTH - my_tile.wind[axis]))
+            // New wind mixes the pressure bias with the old wind. The old wind may be a flux
+            // tick's (moles per second, `flux::tile_wind`), far outside this model's range, on a
+            // tick that falls back or after a switch of the model: `flow_air` would move gas by
+            // 1.5^|wind|. Legacy's own wind never leaves +/-WIND_STRENGTH (each tick eases it
+            // towards at most that), so the clamp changes nothing for it.
+            let last = my_tile.wind[axis].clamp(-WIND_STRENGTH, WIND_STRENGTH);
+            wind[axis] = (last + WIND_ACCELERATION * (pressure_bias * WIND_STRENGTH - last))
                 .clamp(-MAX_WIND, MAX_WIND);
         }
         // Written only when it changes, so a uniform chunk keeps its one tile.
@@ -399,6 +404,7 @@ pub(crate) fn post_process(
     new_interesting_tiles: &Bag<InterestingTile>,
     z: i32,
     reaction_scale: f32,
+    model: AirModel,
 ) -> ByondResult<bool> {
     post_process_with(
         prev,
@@ -407,6 +413,7 @@ pub(crate) fn post_process(
         new_interesting_tiles,
         z,
         reaction_scale,
+        model,
         None,
         &mut PostMarks::default(),
     )
@@ -524,6 +531,7 @@ pub(crate) fn post_process_with(
     new_interesting_tiles: &Bag<InterestingTile>,
     z: i32,
     reaction_scale: f32,
+    model: AirModel,
     plan: Option<&SkipPlan>,
     marks: &mut PostMarks,
 ) -> ByondResult<bool> {
@@ -548,6 +556,7 @@ pub(crate) fn post_process_with(
                 new_interesting_tiles,
                 z,
                 reaction_scale,
+                model,
                 plan,
                 marks,
                 &mut pokes,
@@ -570,6 +579,7 @@ pub(crate) fn post_process_with(
                 new_interesting_tiles,
                 z,
                 reaction_scale,
+                model,
                 plan,
                 marks,
                 &mut pokes,
@@ -595,6 +605,7 @@ fn post_process_runs<P: LevelTiles, N: LevelTilesMut>(
     new_interesting_tiles: &Bag<InterestingTile>,
     z: i32,
     reaction_scale: f32,
+    model: AirModel,
     plan: Option<&SkipPlan>,
     marks: &mut PostMarks,
     pokes: &mut Pokes,
@@ -663,6 +674,7 @@ fn post_process_runs<P: LevelTiles, N: LevelTilesMut>(
                     next,
                     new_interesting_tiles,
                     reaction_scale,
+                    model,
                     marks,
                     pokes,
                 )?;
@@ -733,6 +745,7 @@ fn post_process_cell<N: LevelTilesMut>(
     next: &mut N,
     new_interesting_tiles: &Bag<InterestingTile>,
     reaction_scale: f32,
+    model: AirModel,
     marks: &mut PostMarks,
     pokes: &mut Pokes,
 ) -> ByondResult<()> {
@@ -802,7 +815,16 @@ fn post_process_cell<N: LevelTilesMut>(
         }
     }
 
-    if check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)? {
+    if check_interesting(
+        x,
+        y,
+        z,
+        next,
+        my_tile,
+        my_index,
+        new_interesting_tiles,
+        model,
+    )? {
         marks.interesting.insert(chunk);
     }
     // Superconduction only writes the east and north neighbours, which come later in this
@@ -902,7 +924,8 @@ pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {
 
 #[allow(clippy::if_same_then_else)]
 /// Checks a tile to see if it's "interesting" and should be sent to BYOND. Returns whether it
-/// was.
+/// was. `model` picks the wind report (`legacy_wind_report`, `flux_wind_report`).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn check_interesting<N: LevelTilesMut>(
     x: i32,
     y: i32,
@@ -911,6 +934,7 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
     my_tile: &Tile,
     my_index: usize,
     new_interesting_tiles: &Bag<InterestingTile>,
+    model: AirModel,
 ) -> ByondResult<bool> {
     let mut reasons: ReasonFlags = ReasonFlags::empty();
     {
@@ -1015,34 +1039,22 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
         }
     }
     let my_next_tile = next.get_tile(my_index);
-    let mut wind_x: f32 = 0.0;
-    let my_next_tile_pressure = my_next_tile.pressure();
-    if my_next_tile.wind[AXIS_X] > 0.0 {
-        wind_x += my_next_tile.wind[AXIS_X] * BYOND_WIND_MULTIPLIER;
-    }
-    if let Some(index) = ZLevel::maybe_get_index(x - 1, y) {
-        let their_next_tile = next.get_tile(index);
-        if their_next_tile.wind[AXIS_X] < 0.0 {
-            // This is negative, but that's good, because we want it to fight against the wind
-            // towards +X.
-            wind_x += their_next_tile.wind[AXIS_X] * BYOND_WIND_MULTIPLIER;
-        }
-    }
-    wind_x *= my_next_tile_pressure;
-    let mut wind_y: f32 = 0.0;
-    if my_next_tile.wind[AXIS_Y] > 0.0 {
-        wind_y += my_next_tile.wind[AXIS_Y] * BYOND_WIND_MULTIPLIER;
-    }
-    if let Some(index) = ZLevel::maybe_get_index(x, y - 1) {
-        let their_next_tile = next.get_tile(index);
-        if their_next_tile.wind[AXIS_Y] < 0.0 {
-            // This is negative, but that's good, because we want it to fight against the wind
-            // towards +Y.
-            wind_y += their_next_tile.wind[AXIS_Y] * BYOND_WIND_MULTIPLIER;
-        }
-    }
-    wind_y *= my_next_tile_pressure;
-    if wind_x * wind_x + wind_y * wind_y > 1.0 {
+    // The wind on the tile's +X and +Y borders, and on the borders its -X and -Y neighbours own.
+    let their_wind = |dx: i32, dy: i32, axis: usize| {
+        ZLevel::maybe_get_index(x + dx, y + dy).map_or(0.0, |index| next.get_tile(index).wind[axis])
+    };
+    let borders = [
+        [my_next_tile.wind[AXIS_X], their_wind(-1, 0, AXIS_X)],
+        [my_next_tile.wind[AXIS_Y], their_wind(0, -1, AXIS_Y)],
+    ];
+    // A fallback tick (`flux::flow`) leaves legacy's wind under the flux model. Read as a flow it
+    // is at most WIND_STRENGTH / MOLES_CELLSTANDARD tiles of air per second, so the tick reports
+    // WIND only on a nearly empty tile (under about 2.6e-3 moles).
+    let (wind_x, wind_y, windy) = match model {
+        AirModel::Legacy => legacy_wind_report(borders, my_next_tile.pressure()),
+        AirModel::Flux => flux_wind_report(borders, my_next_tile),
+    };
+    if windy {
         // Pressure flowing out of this tile might move stuff.
         reasons |= ReasonFlags::WIND;
     }
@@ -1060,6 +1072,47 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
     }
 
     Ok(!reasons.is_empty())
+}
+
+/// The outgoing wind on one axis from a tile's `borders` on it (`check_interesting`), each scaled
+/// by `scale` first: its own + border's wind when it blows away from the tile, plus its -
+/// neighbour's when that blows away from the tile (negative), so wind out on both sides cancels.
+#[inline(always)]
+fn outgoing([mine, theirs]: [f32; 2], scale: f32) -> f32 {
+    let mut wind: f32 = 0.0;
+    if mine > 0.0 {
+        wind += mine * scale;
+    }
+    if theirs < 0.0 {
+        // This is negative, but that's good, because we want it to fight against the wind
+        // towards +X or +Y.
+        wind += theirs * scale;
+    }
+    wind
+}
+
+/// The legacy model's wind report: the outgoing wind times BYOND_WIND_MULTIPLIER times the tile's
+/// pressure on each axis, WIND when its length is over 1.
+#[inline(always)]
+fn legacy_wind_report(borders: [[f32; 2]; 2], pressure: f32) -> (f32, f32, bool) {
+    let wind_x = outgoing(borders[AXIS_X], BYOND_WIND_MULTIPLIER) * pressure;
+    let wind_y = outgoing(borders[AXIS_Y], BYOND_WIND_MULTIPLIER) * pressure;
+    (wind_x, wind_y, wind_x * wind_x + wind_y * wind_y > 1.0)
+}
+
+/// The flux model's wind report: the tile's outgoing flow on each axis in tiles of standard air
+/// per second (the moles per second over MOLES_CELLSTANDARD; at standard density, the air's speed
+/// in tiles per second), WIND when its dynamic pressure, |flow|^2 * MOLES_CELLSTANDARD / moles, is
+/// at least WIND_REPORT_Q.
+#[inline(always)]
+fn flux_wind_report(borders: [[f32; 2]; 2], tile: &Tile) -> (f32, f32, bool) {
+    let flow_x = outgoing(borders[AXIS_X], 1.0) / MOLES_CELLSTANDARD;
+    let flow_y = outgoing(borders[AXIS_Y], 1.0) / MOLES_CELLSTANDARD;
+    let flow_squared = flow_x * flow_x + flow_y * flow_y;
+    let windy = flow_squared > 0.0
+        && flow_squared * MOLES_CELLSTANDARD
+            >= WIND_REPORT_Q * tile.gases.moles().max(WIND_REPORT_MOLES_MIN);
+    (flow_x, flow_y, windy)
 }
 
 /// D-033: the factor that scales one per-tick amount to a tick shorter than
@@ -2645,5 +2698,92 @@ mod tests {
         assert_eq!(wind(6, 5, AXIS_X), WIND_STRENGTH, "air to space at +X");
         assert_eq!(wind(10, 5, AXIS_X), 0.0, "space to air behind a wall");
         assert_eq!(wind(20, 4, AXIS_Y), -WIND_STRENGTH, "space to air at +Y");
+    }
+
+    /// 18b: under the flux model a space border's wind is the moles vented across it per game
+    /// second, pointing into space. (6, 5) and (20, 5) vent on all four sides, (11, 5) on all but
+    /// its sealed west side; the borders' winds times the tick's length add up to the vented moles.
+    #[test]
+    fn flux_space_border_wind_is_the_vented_flow() {
+        let dt = 0.15f32;
+        let buffers = Buffers::new();
+        buffers.init_to(0);
+        let index = |x: i32, y: i32| ZLevel::maybe_get_index(x, y).unwrap();
+        let active = buffers.get_active().read().unwrap();
+        let inactive = buffers.get_inactive().read().unwrap();
+        {
+            let mut prev = active.0[0].write().unwrap();
+            prev.get_tile_mut(index(6, 5)).copy_from(&air());
+            prev.get_tile_mut(index(20, 5)).copy_from(&air());
+            let mut sealed_west = air();
+            sealed_west.airtight_directions = AirtightDirections::WEST;
+            prev.get_tile_mut(index(11, 5)).copy_from(&sealed_west);
+        }
+        let prev = active.0[0].read().unwrap();
+        let mut next = inactive.0[0].write().unwrap();
+        next.copy_from(&prev);
+        find_walls(&mut next);
+        let settings = AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MIN, dt);
+        let stats = crate::milla::flux::flow(&prev, &mut next, &settings).unwrap();
+        let wind = |x: i32, y: i32, axis: usize| next.get_tile(index(x, y)).wind[axis];
+        assert_eq!(wind(4, 5, AXIS_X), 0.0, "space to space");
+        assert_eq!(wind(10, 5, AXIS_X), 0.0, "space to air behind a wall");
+        let mut out = 0.0f64;
+        for (x, y, west) in [(6, 5, true), (20, 5, true), (11, 5, false)] {
+            let mut sides = vec![
+                wind(x, y, AXIS_X),
+                wind(x, y, AXIS_Y),
+                -wind(x, y - 1, AXIS_Y),
+            ];
+            if west {
+                sides.push(-wind(x - 1, y, AXIS_X));
+            }
+            for side in sides {
+                assert!(
+                    side > 0.0,
+                    "({x}, {y}): a side's wind {side} does not point out"
+                );
+                out += side as f64 * dt as f64;
+            }
+        }
+        let vented: f64 = stats.vented.iter().sum();
+        assert!(
+            (out - vented).abs() <= 1e-4 * vented,
+            "the winds carried {out}, {vented} vented"
+        );
+    }
+
+    /// 18b: a nearly empty tile reports WIND only above the moles floor's dynamic pressure. An
+    /// outgoing flow of 0.02 tiles of standard air per second gives flow^2 * MOLES_CELLSTANDARD of
+    /// about 0.042: under WIND_REPORT_Q * WIND_REPORT_MOLES_MIN (0.24), but over WIND_REPORT_Q times
+    /// the tile's own 1e-5 moles (0.0024), so without the floor a vented room's last trickle is
+    /// WIND. A flow 10 times stronger (about 4.2, over the floor's 0.24) is WIND, and so is a full
+    /// tile at 20 tiles per second (q about 400).
+    #[test]
+    fn flux_wind_report_floors_the_moles() {
+        let mut trickle = Tile::new();
+        trickle.mode = AtmosMode::Sealed;
+        trickle.gases.set_o2(1e-5);
+        let flow = 0.02 * MOLES_CELLSTANDARD;
+        let (wind_x, wind_y, windy) = flux_wind_report([[flow, 0.0], [0.0, 0.0]], &trickle);
+        assert!(
+            (wind_x - 0.02).abs() < 1e-6 && wind_y == 0.0,
+            "({wind_x}, {wind_y})"
+        );
+        assert!(!windy, "a 1e-5 mole tile at 0.02 tiles per second is WIND");
+        let (_, _, windy) = flux_wind_report([[0.0, 0.0], [0.0, -flow]], &trickle);
+        assert!(
+            !windy,
+            "a 1e-5 mole tile at 0.02 tiles per second towards -Y is WIND"
+        );
+        let (_, _, windy) = flux_wind_report([[10.0 * flow, 0.0], [0.0, 0.0]], &trickle);
+        assert!(
+            windy,
+            "a 1e-5 mole tile at 0.2 tiles per second is not WIND"
+        );
+        let full = air();
+        let strong = 20.0 * MOLES_CELLSTANDARD;
+        let (_, _, windy) = flux_wind_report([[strong, 0.0], [0.0, 0.0]], &full);
+        assert!(windy, "a full tile at 20 tiles per second is not WIND");
     }
 }

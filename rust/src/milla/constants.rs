@@ -314,9 +314,22 @@ pub(crate) const FLUX_HEAT_MIXING_RATE: f32 = TEMPERATURE_FLOW_RATE;
 pub(crate) const AIR_MODEL_LEGACY: u8 = 0;
 pub(crate) const AIR_MODEL_FLUX: u8 = 1;
 
-/// Direct multiplier on strength of wind reported to BYOND.
+/// Direct multiplier on strength of wind reported to BYOND (legacy model).
 /// [0.0, f32::INFINITY]
 pub(crate) const BYOND_WIND_MULTIPLIER: f32 = 0.5;
+
+/// The moles in a tile of standard air (101.325 kPa at 20 degrees C), as DM's MOLES_CELLSTANDARD.
+pub(crate) const MOLES_CELLSTANDARD: f32 =
+    ONE_ATMOSPHERE * TILE_VOLUME / (T20C * R_IDEAL_GAS_EQUATION);
+
+/// Flux model: the dynamic pressure from which a tile's outgoing flow is reported as WIND,
+/// q = |flow|^2 * MOLES_CELLSTANDARD / moles, with the flow in tiles of standard air per second.
+/// The q at which a zero-gravity human is thrown at the 18a tuning (D-051).
+pub(crate) const WIND_REPORT_Q: f32 = 240.0;
+
+/// Flux model: the fewest moles the WIND report divides by, so a tile the flow emptied has a
+/// finite dynamic pressure. DM's push uses the same floor.
+pub(crate) const WIND_REPORT_MOLES_MIN: f32 = 1e-3;
 
 /// The smallest temperature allowed for the purpose of caluclating pressure.
 /// Prevents weirdness from absolute-zero gas having no pressure at all.

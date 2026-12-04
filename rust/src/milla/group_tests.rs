@@ -996,3 +996,78 @@ fn shaft_middle_mixes_through_six_borders_without_making_gas() {
         );
     }
 }
+
+/// 18b: a linked pair's joint solve records the wind of the horizontal borders as a level does.
+/// A room on the lower level vents through its east wall; the room above drains down through one
+/// open pair. On the upper level the tiles beside the pair blow towards it from both sides, and on
+/// the lower level the tile beside the hole blows into it.
+#[test]
+fn linked_levels_report_horizontal_wind() {
+    let mut stack = Stack::new(
+        2,
+        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MIN, FLUX_TUNING_TICK_SECONDS),
+    );
+    stack.link(0);
+    stack.room((10, 10), (10, 10), 0, &air());
+    stack.room((10, 10), (10, 10), 1, &air());
+    stack.set(20, 15, 0, &Tile::new());
+    stack.open(14, 15, 0);
+    for tick in 1..=8 {
+        stack.tick();
+        for z in 0..2 {
+            stack.with_level(z, |level| assert!(level.is_dense(), "tick {tick} z{z}"));
+        }
+        // The drop in pressure reaches the pair first.
+        if tick < 3 {
+            continue;
+        }
+        let wind = |x: i32, y: i32, z: usize| stack.get(x, y, z).wind;
+        assert!(
+            wind(13, 15, 1)[AXIS_X] > 0.0,
+            "tick {tick}: west of the pair"
+        );
+        assert!(
+            wind(14, 15, 1)[AXIS_X] < 0.0,
+            "tick {tick}: east of the pair"
+        );
+        assert!(
+            wind(14, 15, 1)[AXIS_Y] < 0.0,
+            "tick {tick}: north of the pair"
+        );
+        assert!(
+            wind(19, 15, 0)[AXIS_X] > 0.0,
+            "tick {tick}: beside the hole"
+        );
+    }
+}
+
+/// 18b: an environment in a linked pair's joint solve records the wind it blows, as on a level. A
+/// vacuum room on the lower level, linked to a vacuum room above through one open pair, with an
+/// exposed tile of air at its west wall: the environment blows into the cell east of it, so its +X
+/// border has a wind into the room.
+#[test]
+fn linked_levels_report_environment_wind() {
+    let mut stack = Stack::new(
+        2,
+        AirSettings::flux_for(FLUX_VENT_CONDUCTANCE_MIN, FLUX_TUNING_TICK_SECONDS),
+    );
+    stack.link(0);
+    stack.room((10, 10), (10, 10), 0, &vacuum());
+    stack.room((10, 10), (10, 10), 1, &vacuum());
+    stack.open(14, 15, 0);
+    let id = stack.buffers.create_environment(air());
+    let mut exposed = air();
+    exposed.mode = AtmosMode::ExposedTo { environment_id: id };
+    stack.set(10, 15, 0, &exposed);
+    for tick in 1..=3 {
+        stack.tick();
+        for z in 0..2 {
+            stack.with_level(z, |level| assert!(level.is_dense(), "tick {tick} z{z}"));
+        }
+        let wind = stack.get(10, 15, 0).wind;
+        assert!(
+            wind[AXIS_X] > 0.0,
+            "tick {tick}: the environment's wind into the room is {wind:?}"
+        );
+    }
+}

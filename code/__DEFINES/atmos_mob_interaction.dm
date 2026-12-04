@@ -38,28 +38,37 @@
 /// Wind pushes the same movable at most once per this much game time (4 air cycles of 250 ms before the cycle got shorter).
 #define AIR_PUSH_COOLDOWN (1 SECONDS)
 
-// Wind push by force against grip: F = scale * sqrt(|flow| * moles / MOLES_CELLSTANDARD), R = mass * gravity * grip, outcome by r = F / R.
-// The scale, the r thresholds and the throw cap are config entries; these are their code defaults.
-/// 1000 / sqrt(5): a standing mob in normal gravity is moved at the same wind as before the square root.
-#define AIR_PUSH_FORCE_SCALE_DEFAULT 447
+// Wind push by force against grip: F = scale * q, with q = |flow|^2 * MOLES_CELLSTANDARD / moles the dynamic pressure of MILLA's
+// reported flow (in tiles of standard air per second), R = mass * gravity * grip, outcome by r = F / R.
+// The scale, the r thresholds and the throw cap are config entries; these are their code defaults, measured on a 1-tile
+// breach at the default vent speed (230): a standing human is thrown next to the hole, slips 2-3 tiles away, staggers further out.
+#define AIR_PUSH_FORCE_SCALE_DEFAULT 2.5
 /// At this r a mob hears the wind.
-#define AIR_PUSH_R_SOUND_DEFAULT 0.5
+#define AIR_PUSH_R_SOUND_DEFAULT 0.25
 /// At this r a movable staggers: one step, at most once per AIR_PUSH_COOLDOWN.
-#define AIR_PUSH_R_STAGGER_DEFAULT 1
+#define AIR_PUSH_R_STAGGER_DEFAULT 0.5
 /// At this r a movable slips: one step at most once per half AIR_PUSH_COOLDOWN, a standing mob without no-slip falls.
 #define AIR_PUSH_R_SLIP_DEFAULT 2
 /// At this r a movable is thrown along the wind.
-#define AIR_PUSH_R_THROW_DEFAULT 5
-/// Wind throws per air cycle; above it a throw becomes a slip.
-#define AIR_PUSH_THROW_CAP_DEFAULT 15
+#define AIR_PUSH_R_THROW_DEFAULT 12
+/// Wind throws per game second on the whole server; above it a throw becomes a slip.
+#define AIR_PUSH_THROW_CAP_DEFAULT 100
+/// The unused throw budget carries over up to this many seconds' worth, so one air cycle never spends more than that.
+#define AIR_PUSH_THROW_CARRY (0.25 SECONDS)
+/// A mob hears the wind on itself at most once per this much game time.
+#define AIR_PUSH_SOUND_COOLDOWN (2 SECONDS)
+/// A mob gets a chat line about a slip or a throw at most once per this much game time.
+#define AIR_PUSH_CHAT_COOLDOWN (3 SECONDS)
+/// The moles a wind record's dynamic pressure divides by at the least, as MILLA's WIND_REPORT_MOLES_MIN.
+#define AIR_PUSH_MOLES_MIN 0.001
 /// Gravity never counts as less than this, so an atom in no gravity still has some grip.
 #define AIR_PUSH_MIN_GRAVITY 0.05
 /// Grip factors of a living mob, multiplied together.
 #define AIR_PUSH_GRIP_WALKING 1.5
 #define AIR_PUSH_GRIP_LYING 3
 #define AIR_PUSH_GRIP_NO_SLIP 2
-/// Magboots and innate gravity negation; gravity then counts as at least 1.
-#define AIR_PUSH_GRIP_NEGATES_GRAVITY 10
+/// Magboots and innate gravity negation; gravity then counts as at least 1. They hold next to a 1-tile breach in a room at 1 atm at the default vent speed.
+#define AIR_PUSH_GRIP_NEGATES_GRAVITY 300
 
 /// A wind throw goes r tiles, rounded, within these bounds.
 #define AIR_PUSH_THROW_RANGE_MIN 2

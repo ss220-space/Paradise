@@ -63,6 +63,9 @@ pub(crate) struct AirSettings {
     /// after the flow (reactions, wall conduction, sealed-tile cooling) scale their amounts by,
     /// under both models.
     pub(crate) reaction_scale: f32,
+    /// The game time the tick covers, in seconds (`clamp_tick_seconds`): the flux model's wind is
+    /// the moles each border moved this tick per game second.
+    pub(crate) tick_seconds: f32,
 }
 
 impl AirSettings {
@@ -88,6 +91,7 @@ impl AirSettings {
             mixing_share: FLUX_MIXING_RATE * substep as f32,
             max_passes: FLUX_MAX_PASSES,
             reaction_scale: dt / REACTION_REFERENCE_TICK_SECONDS,
+            tick_seconds: dt,
         }
     }
 
@@ -226,6 +230,21 @@ fn run_at(x: usize, chunk_y: usize) -> std::ops::Range<usize> {
 
 #[cfg(test)]
 thread_local! {
+    /// Test only: step 6 of the flux flows on this thread writes no wind (`wind_moves_no_gas`).
+    pub(crate) static NO_WIND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether step 6 writes the wind: always, but in a test that turns it off (`NO_WIND`).
+#[inline(always)]
+fn writes_wind() -> bool {
+    #[cfg(test)]
+    return !NO_WIND.get();
+    #[cfg(not(test))]
+    true
+}
+
+#[cfg(test)]
+thread_local! {
     /// Test only: the chunks the last sparse `flow_flux` on this thread filled as empty space.
     pub(crate) static EMPTY_SPACE_FILLED: std::cell::Cell<ChunkSet> =
         std::cell::Cell::new(ChunkSet::default());
@@ -277,8 +296,12 @@ struct Scratch {
     inv_diagonal: Vec<f64>,
     /// For each cell, how far its pressure may be off and still count as solved.
     tolerance: Vec<f64>,
-    /// Pressures after this tick's move of map column x (slot 0) and x + 1 (slot 1), for the wind.
-    pressure: [Vec<f32>; 2],
+    /// The moles each tile's +X and +Y border moved in this tick's transfer, signed (positive
+    /// towards +X or +Y): the wind (`tile_wind`). Zero outside a tick's steps 5 and 6.
+    edge: Vec<[f32; 2]>,
+    /// `edge` may hold a value: set from step 5 until step 6 has cleared what it wrote, so a
+    /// panic in between leaves the next tick a whole clear to do.
+    edge_dirty: bool,
     /// The cells being solved, by colour ((x + y) % 2).
     solve: [Vec<u32>; 2],
     /// Every tile with a flux on one of its borders, in transfer order.
@@ -312,7 +335,8 @@ impl Scratch {
             conductance: vec![[0.0; 4]; TILES],
             inv_diagonal: vec![0.0; TILES],
             tolerance: vec![0.0; TILES],
-            pressure: [vec![0.0; MAP_SIZE], vec![0.0; MAP_SIZE]],
+            edge: vec![[0.0; 2]; TILES],
+            edge_dirty: false,
             solve: [Vec::new(), Vec::new()],
             order: Vec::new(),
             mix_gases: Vec::new(),
@@ -335,6 +359,27 @@ impl Scratch {
             gases[gas] += sign * delta[gas];
         }
         self.mix_energy[i] += sign * energy;
+    }
+
+    /// Before step 5's transfer: `edge` is all zero, cleared whole only after a tick that did not
+    /// get to clear what it wrote.
+    fn start_edges(&mut self) {
+        if self.edge_dirty {
+            self.edge.fill([0.0; 2]);
+        }
+        self.edge_dirty = true;
+    }
+
+    /// After step 6, for each tile in the transfer order: clears the borders its transfer can have
+    /// written, its own and those of its -X and -Y neighbours (`record_edge`).
+    #[inline]
+    fn clear_edges_of(&mut self, i: usize) {
+        self.edge[i] = [0.0; 2];
+        for dir in [1usize, 2] {
+            if let Some(j) = neighbour(i, dir) {
+                self.edge[j] = [0.0; 2];
+            }
+        }
     }
 
     /// Frees the buffers only a tick with substeps uses (`potential`, `mix_gases`, `mix_energy`,
@@ -419,7 +464,7 @@ impl Scratch {
             + vec(self.conductance.capacity(), size_of_val(&[0.0f64; 4]))
             + vec(self.inv_diagonal.capacity(), size_of_val(&0.0f64))
             + vec(self.tolerance.capacity(), size_of_val(&0.0f64))
-            + vec(self.pressure[0].capacity() + self.pressure[1].capacity(), 4)
+            + vec(self.edge.capacity(), size_of_val(&[0.0f32; 2]))
             + vec(self.solve[0].capacity() + self.solve[1].capacity(), 4)
             + vec(self.order.capacity(), 4)
             + vec(self.mix_gases.capacity(), size_of_val(&[0.0f32; GAS_COUNT]))
@@ -755,7 +800,9 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
         s.mixed.clear();
     }
 
-    // 5. Transfer along the fluxes, from the highest pressure down.
+    // 5. Transfer along the fluxes, from the highest pressure down, recording the moles each border
+    // moves for the wind.
+    s.start_edges();
     s.order.clear();
     for colour in 0..2 {
         for at in 0..s.solve[colour].len() {
@@ -818,7 +865,7 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
             for value in flux.iter_mut() {
                 *value /= s.temperature[i];
             }
-            emit_environment(prev, next, i, &flux, &s.kind);
+            emit_environment(prev, next, i, &flux, &s.kind, &mut s.edge);
         } else {
             // Everything that flows in has arrived, so the tile is at the temperature it keeps.
             // It keeps the solved pressure and passes on the pressure it sends, both at that
@@ -826,39 +873,45 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
             // temperature than the solve held the tile at (hot gas filling an empty tile) then
             // moves the pressure the solve balanced, not more.
             let tile = next.get_tile(i);
-            let keep = match held_temperature(tile, tile.gases.moles()) {
+            let moles = tile.gases.moles();
+            let keep = match held_temperature(tile, moles) {
                 Some(t) if t.is_finite() => s.p[i],
                 _ => 0.0,
             };
             let phi = (out / (keep + out)).clamp(0.0, 1.0);
-            pass_on(next, i, &flux, out, phi, &s.kind, &mut stats);
+            pass_on(
+                next,
+                i,
+                moles,
+                &flux,
+                out,
+                phi,
+                &s.kind,
+                &mut stats,
+                &mut s.edge,
+            );
         }
     }
 
-    // 6. Wind for BYOND, today's formula (simulate::update_wind): +/-WIND_STRENGTH towards space
-    // across open space borders, none across walls, elsewhere eased from the last tick's wind
-    // towards the pressure bias. The pressures are the ones this tick's move left in `next`, each
-    // tile's computed once: column x + 1 is filled while column x is walked.
+    // 6. Wind for BYOND: the moles each border moved in step 5, per game second (`tile_wind`). It
+    // has no memory, so where nothing moved it is exactly 0: across walls, in still air, and once
+    // a flow stops. Mixing moves the same moles both ways and is not counted.
     // In an empty space chunk only the tiles next to another chunk can get wind: the chunk's last
-    // row (+x) and the last tile of each of its row runs (+y). Every other tile and its +x and +y
-    // neighbours are space, so its wind is none, as its tile in `next` holds already
-    // (`empty_space_chunks`), also once a write to the chunk's edge has given it its own tiles.
-    fill_wind_pressure(s, next, empty_space, 0);
-    for x in 0..MAP_SIZE {
-        s.pressure.swap(0, 1);
-        if x + 1 < MAP_SIZE {
-            fill_wind_pressure(s, next, empty_space, x + 1);
-        }
-        if N::DENSE {
-            for y in 0..MAP_SIZE {
-                let i = x * MAP_SIZE + y;
-                let wind = tile_wind(s, i, y, prev.get_tile(i).wind);
-                if next.get_tile(i).wind != wind {
-                    mark(next, i, MarkSite::WindDense);
-                    next.get_tile_mut(i).wind = wind;
-                }
+    // row (+x) and the last tile of each of its row runs (+y), whose border a tile of the next
+    // chunk vents across. Every other tile and its +x and +y neighbours are space, so its wind is
+    // none, as its tile in `next` holds already (`empty_space_chunks`), also once a write to the
+    // chunk's edge has given it its own tiles.
+    let (dt, write) = (settings.tick_seconds, writes_wind());
+    if N::DENSE {
+        for i in 0..TILES {
+            let wind = tile_wind(s.edge[i], dt);
+            if write && next.get_tile(i).wind != wind {
+                mark(next, i, MarkSite::WindDense);
+                next.get_tile_mut(i).wind = wind;
             }
-        } else {
+        }
+    } else {
+        for x in 0..MAP_SIZE {
             let chunk_edge = x % COPY_CHUNK_SIZE == COPY_CHUNK_SIZE - 1;
             for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
                 let run = run_at(x, chunk_y);
@@ -867,12 +920,9 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
                 } else {
                     run.start
                 };
-                let prev_run = prev.row_run(x, chunk_y);
                 for i in first..run.end {
-                    let dy = i - run.start;
-                    let y = i - x * MAP_SIZE;
-                    let wind = tile_wind(s, i, y, prev_run.get(dy).wind);
-                    if next.get_tile(i).wind != wind {
+                    let wind = tile_wind(s.edge[i], dt);
+                    if write && next.get_tile(i).wind != wind {
                         mark(next, i, MarkSite::WindSparse);
                         next.get_tile_mut(i).wind = wind;
                     }
@@ -880,6 +930,11 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
             }
         }
     }
+    for at in 0..s.order.len() {
+        let i = s.order[at] as usize;
+        s.clear_edges_of(i);
+    }
+    s.edge_dirty = false;
 
     stats
 }
@@ -1009,79 +1064,23 @@ fn scan_tile(
     }
 }
 
-/// Step 6 of `flow_flux` for tile `i` in map row y: its new wind, from the pressures in `s` and
-/// `last`, its wind at the start of the tick.
+/// Step 6 of `flow_flux` for a tile whose +X and +Y borders moved `edge` moles this tick of `dt`
+/// game seconds: its wind, in moles per game second.
 #[inline(always)]
-fn tile_wind(s: &Scratch, i: usize, y: usize, last: [f32; 2]) -> [f32; 2] {
-    let mut wind = [0.0f32; 2];
-    for (axis, dir) in [(AXIS_X, 0usize), (AXIS_Y, 3usize)] {
-        let Some(j) = neighbour(i, dir) else {
-            continue;
-        };
-        if s.walls[i] & (1 << axis) != 0 {
-            continue;
-        }
-        let (space_i, space_j) = (s.kind[i] == SPACE, s.kind[j] == SPACE);
-        if space_i || space_j {
-            wind[axis] = match (space_i, space_j) {
-                (true, false) => -WIND_STRENGTH,
-                (false, true) => WIND_STRENGTH,
-                _ => 0.0,
-            };
-            continue;
-        }
-        if s.kind[i] == BLOCKED || s.kind[j] == BLOCKED {
-            continue;
-        }
-        let my_pressure = s.pressure[0][y];
-        let their_pressure = if axis == AXIS_X {
-            s.pressure[1][y]
-        } else {
-            s.pressure[0][y + 1]
-        };
-        let combined = my_pressure + their_pressure;
-        if !(combined > 0.0) {
-            continue;
-        }
-        let bias = 2.0 * (my_pressure / combined) - 1.0;
-        let eased = last[axis] + WIND_ACCELERATION * (bias * WIND_STRENGTH - last[axis]);
-        if eased.is_finite() {
-            wind[axis] = eased.clamp(-MAX_WIND, MAX_WIND);
-        }
-    }
-    wind
+fn tile_wind(edge: [f32; 2], dt: f32) -> [f32; 2] {
+    [edge[0] / dt, edge[1] / dt]
 }
 
-/// Map column x's pressures for the wind (`wind_pressure`) into `s.pressure[1]`; 0 in an empty
-/// space chunk, as for any space tile.
+/// Adds `moles` crossing from tile `i` towards DIRECTIONS[dir], into tile `j`, to the border's
+/// signed record in `edge` (`Scratch::edge`): each tile owns its +X and +Y border, so a move
+/// towards -X or -Y is written on `j`'s.
 #[inline(always)]
-fn fill_wind_pressure<N: LevelTiles>(s: &mut Scratch, next: &N, empty_space: &ChunkSet, x: usize) {
-    if N::DENSE {
-        for y in 0..MAP_SIZE {
-            s.pressure[1][y] = wind_pressure(next, &s.kind, x * MAP_SIZE + y);
-        }
-        return;
-    }
-    for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
-        let run = run_at(x, chunk_y);
-        let ys = run.start - x * MAP_SIZE..run.end - x * MAP_SIZE;
-        if empty_space.contains(chunk_at(x, chunk_y)) {
-            s.pressure[1][ys].fill(0.0);
-        } else {
-            for y in ys {
-                s.pressure[1][y] = wind_pressure(next, &s.kind, x * MAP_SIZE + y);
-            }
-        }
-    }
-}
-
-/// A tile's pressure for the wind, read from `next` after the move; 0 where the wind does not
-/// read it (space, blocked).
-#[inline]
-fn wind_pressure<N: LevelTiles>(next: &N, kind: &[u8], i: usize) -> f32 {
-    match kind[i] {
-        CELL | EXPOSED => next.get_tile(i).pressure(),
-        _ => 0.0,
+fn record_edge(edge: &mut [[f32; 2]], i: usize, dir: usize, j: usize, moles: f32) {
+    match dir {
+        0 => edge[i][AXIS_X] += moles,
+        1 => edge[j][AXIS_X] -= moles,
+        2 => edge[j][AXIS_Y] -= moles,
+        _ => edge[i][AXIS_Y] += moles,
     }
 }
 
@@ -1196,15 +1195,21 @@ fn border_share(share: f32, n_a: u8, n_b: u8) -> f32 {
 
 /// Cell `i` keeps `1 - phi` of what it holds (its own air plus what flowed in) and passes the rest
 /// on along its outflows, with the gas's share of the heat. Air into space or an environment is gone.
+/// The moles each border moves go into `edge` (`record_edge`). `moles` is the tile's total, which
+/// the caller has just read from the same, unchanged tile.
+#[allow(clippy::too_many_arguments)]
 fn pass_on<N: LevelTilesMut>(
     next: &mut N,
     i: usize,
+    moles: f32,
     flux: &[f64; 4],
     out: f64,
     phi: f64,
     kind: &[u8],
     stats: &mut FlowStats,
+    edge: &mut [[f32; 2]],
 ) {
+    let moles = moles as f64;
     let (gases, gas_heat_capacity, temperature) = {
         let tile = next.get_tile(i);
         (
@@ -1220,6 +1225,7 @@ fn pass_on<N: LevelTilesMut>(
         }
         let share = phi * flux[dir] / out;
         let j = neighbour(i, dir).unwrap();
+        record_edge(edge, i, dir, j, (moles * share) as f32);
         match kind[j] {
             CELL => {
                 mark(next, j, MarkSite::PassOnTarget);
@@ -1249,13 +1255,14 @@ fn pass_on<N: LevelTilesMut>(
 }
 
 /// Exposed tile `i` is a fixed environment: it sends its own air, at its own temperature, along its
-/// outflows and is never depleted.
+/// outflows and is never depleted. The moles it sends into each cell go into `edge`.
 fn emit_environment<P: LevelTiles, N: LevelTilesMut>(
     prev: &P,
     next: &mut N,
     i: usize,
     flux: &[f64; 4],
     kind: &[u8],
+    edge: &mut [[f32; 2]],
 ) {
     let environment = prev.get_tile(i);
     let moles = environment.gases.moles() as f64;
@@ -1272,6 +1279,7 @@ fn emit_environment<P: LevelTiles, N: LevelTilesMut>(
             continue;
         }
         let share = flux[dir] / moles;
+        record_edge(edge, i, dir, j, flux[dir] as f32);
         mark(next, j, MarkSite::EmitTarget);
         let tile = next.get_tile_mut(j);
         for gas in 0..GAS_COUNT {
@@ -1909,7 +1917,11 @@ fn flow_group_flux<P: LevelTiles>(
     }
 
     // 5. Transfer, from the highest potential down over every member's tiles: (member, index)
-    // packed as member << 32 | index.
+    // packed as member << 32 | index. Each member's horizontal borders record the moles they move
+    // for its wind, as on a level.
+    for s in ss.iter_mut() {
+        s.start_edges();
+    }
     let mut order = std::mem::take(&mut ss[0].group_order);
     order.clear();
     let pack = |m: usize, i: usize| ((m as u64) << 32) | i as u64;
@@ -1944,7 +1956,7 @@ fn flow_group_flux<P: LevelTiles>(
             }
         }
     }
-    let potential = |m: usize, i: usize| {
+    let potential = |ss: &[Scratch], m: usize, i: usize| {
         if substeps > 1 {
             ss[m].potential[i]
         } else {
@@ -1954,8 +1966,8 @@ fn flow_group_flux<P: LevelTiles>(
     let unpack = |key: u64| ((key >> 32) as usize, (key & 0xffff_ffff) as usize);
     order.sort_unstable_by(|a, b| {
         let ((ma, ia), (mb, ib)) = (unpack(*a), unpack(*b));
-        potential(mb, ib)
-            .total_cmp(&potential(ma, ia))
+        potential(ss, mb, ib)
+            .total_cmp(&potential(ss, ma, ia))
             .then(a.cmp(b))
     });
     for &key in &order {
@@ -1965,7 +1977,7 @@ fn flow_group_flux<P: LevelTiles>(
         // Where each border leads: (member, index, kind).
         let mut targets = [(m, i, BLOCKED); 6];
         let mut out = 0.0f64;
-        let p_i = potential(m, i);
+        let p_i = potential(ss, m, i);
         for dir in 0..DIRECTIONS.len() {
             if s.open[i] & (1 << dir) == 0 {
                 continue;
@@ -1978,8 +1990,8 @@ fn flow_group_flux<P: LevelTiles>(
             let g = s.conductance[i][dir];
             flux[dir] = if s.kind[j] == SPACE {
                 g * p_i
-            } else if p_i > potential(m, j) {
-                g * (p_i - potential(m, j))
+            } else if p_i > potential(ss, m, j) {
+                g * (p_i - potential(ss, m, j))
             } else {
                 0.0
             };
@@ -1998,8 +2010,8 @@ fn flow_group_flux<P: LevelTiles>(
             }
             flux[slot] = if partner.kind[i] == SPACE {
                 g * p_i
-            } else if p_i > potential(q, i) {
-                g * (p_i - potential(q, i))
+            } else if p_i > potential(ss, q, i) {
+                g * (p_i - potential(ss, q, i))
             } else {
                 0.0
             };
@@ -2012,60 +2024,75 @@ fn flow_group_flux<P: LevelTiles>(
             for value in flux.iter_mut() {
                 *value /= s.temperature[i];
             }
-            emit_environment_group(prevs[m], nexts, i, &flux, &targets);
+            emit_environment_group(prevs[m], nexts, i, &flux, &targets, &mut ss[m].edge);
         } else {
             let tile = nexts[m].get_tile(i);
-            let keep = match held_temperature(tile, tile.gases.moles()) {
+            let moles = tile.gases.moles();
+            let keep = match held_temperature(tile, moles) {
                 Some(t) if t.is_finite() => s.p[i],
                 _ => 0.0,
             };
             let phi = (out / (keep + out)).clamp(0.0, 1.0);
-            pass_on_group(nexts, m, i, &flux, out, phi, &targets, &mut stats);
+            pass_on_group(
+                nexts,
+                m,
+                i,
+                moles,
+                &flux,
+                out,
+                phi,
+                &targets,
+                &mut stats,
+                &mut ss[m].edge,
+            );
         }
+    }
+
+    // 6. Wind for BYOND on each member, as `flow_flux` on a dense level. Only the horizontal
+    // borders have a wind: a tile that drains through a vertical border only (a hole in the
+    // floor) has none, and the tiles flowing towards it show the wind.
+    let (dt, write) = (settings.tick_seconds, writes_wind());
+    for m in 0..members {
+        let (next, s) = (&mut nexts[m], &ss[m]);
+        for i in 0..TILES {
+            let wind = tile_wind(s.edge[i], dt);
+            if write && next.get_tile(i).wind != wind {
+                mark(next, i, MarkSite::GroupWind);
+                next.get_tile_mut(i).wind = wind;
+            }
+        }
+    }
+    for &key in &order {
+        let (m, i) = unpack(key);
+        ss[m].clear_edges_of(i);
+    }
+    for s in ss.iter_mut() {
+        s.edge_dirty = false;
     }
     ss[0].group_order = order;
-
-    // 6. Wind for BYOND on each member, horizontal only: as `flow_flux` on a dense level.
-    for m in 0..members {
-        let (prev, next, s) = (prevs[m], &mut nexts[m], &mut ss[m]);
-        for y in 0..MAP_SIZE {
-            s.pressure[1][y] = wind_pressure(next, &s.kind, y);
-        }
-        for x in 0..MAP_SIZE {
-            s.pressure.swap(0, 1);
-            if x + 1 < MAP_SIZE {
-                for y in 0..MAP_SIZE {
-                    s.pressure[1][y] = wind_pressure(next, &s.kind, (x + 1) * MAP_SIZE + y);
-                }
-            }
-            for y in 0..MAP_SIZE {
-                let i = x * MAP_SIZE + y;
-                let wind = tile_wind(s, i, y, prev.get_tile(i).wind);
-                if next.get_tile(i).wind != wind {
-                    mark(next, i, MarkSite::GroupWind);
-                    next.get_tile_mut(i).wind = wind;
-                }
-            }
-        }
-    }
 
     stats
 }
 
 /// `pass_on` for a member of a group: tile `i` of member `m` keeps `1 - phi` of what it holds and
 /// passes the rest along its outflows, which lead to `targets` (member, index, kind) in the slots
-/// of `flux`, its four sides and then the tiles above and below.
+/// of `flux`, its four sides and then the tiles above and below. The moles each of its four sides
+/// moves go into `edge`, member `m`'s `Scratch::edge`. `moles` is the tile's total, which the
+/// caller has just read from the same, unchanged tile.
 #[allow(clippy::too_many_arguments)]
 fn pass_on_group(
     nexts: &mut [DenseMut],
     m: usize,
     i: usize,
+    moles: f32,
     flux: &[f64; 6],
     out: f64,
     phi: f64,
     targets: &[(usize, usize, u8); 6],
     stats: &mut FlowStats,
+    edge: &mut [[f32; 2]],
 ) {
+    let moles = moles as f64;
     let (gases, gas_heat_capacity, temperature) = {
         let tile = nexts[m].get_tile(i);
         (
@@ -2081,6 +2108,9 @@ fn pass_on_group(
         }
         let share = phi * flux[slot] / out;
         let (q, j, kind) = targets[slot];
+        if slot < DIRECTIONS.len() {
+            record_edge(edge, i, slot, j, (moles * share) as f32);
+        }
         match kind {
             CELL => {
                 mark(&mut nexts[q], j, MarkSite::GroupPassOnTarget);
@@ -2110,13 +2140,15 @@ fn pass_on_group(
 }
 
 /// `emit_environment` for a member of a group: exposed tile `i` of `prev` sends its own air along
-/// its outflows to the cells among `targets`.
+/// its outflows to the cells among `targets`, and the moles it sends through its four sides into
+/// `edge`, its member's `Scratch::edge`.
 fn emit_environment_group<P: LevelTiles>(
     prev: &P,
     nexts: &mut [DenseMut],
     i: usize,
     flux: &[f64; 6],
     targets: &[(usize, usize, u8); 6],
+    edge: &mut [[f32; 2]],
 ) {
     let environment = prev.get_tile(i);
     let moles = environment.gases.moles() as f64;
@@ -2133,6 +2165,9 @@ fn emit_environment_group<P: LevelTiles>(
             continue;
         }
         let share = flux[slot] / moles;
+        if slot < DIRECTIONS.len() {
+            record_edge(edge, i, slot, j, flux[slot] as f32);
+        }
         mark(&mut nexts[q], j, MarkSite::GroupEmitTarget);
         let tile = nexts[q].get_tile_mut(j);
         for gas in 0..GAS_COUNT {
@@ -2289,6 +2324,7 @@ mod tests {
                     &interesting,
                     0,
                     self.settings.reaction_scale,
+                    self.settings.model,
                 )
                 .unwrap();
                 next.active_pressure_chunks.clear();
@@ -3827,131 +3863,438 @@ mod tests {
         internal_set_air_model(1.0, Some(FLUX_VENT_CONDUCTANCE_DEFAULT)).unwrap();
     }
 
-    /// The wind DM reads is today's (simulate::update_wind) on the pressures the move left: every
-    /// border's wind is the last tick's eased towards the pressure bias, +/-WIND_STRENGTH at space
-    /// borders, 0 across walls; inside a venting room it points down the gradient, at the hole.
+    /// The moles of a tile, f64.
+    fn moles_at(map: &Map, x: i32, y: i32) -> f64 {
+        map.get(x, y).gases.moles() as f64
+    }
+
+    /// 18b: the wind is the flow. Over one flow phase each tile's change in moles is what the winds
+    /// on its four borders, times the tick's length, carried in (mixing swaps equal moles), and the
+    /// border to the hole carries the moles `FlowStats::vented` counts. Rooms with the hole east
+    /// and west, so the borders written for a move towards -X are checked too; one and two
+    /// substeps.
     #[test]
-    fn wind_follows_todays_formula() {
-        for settings in [AirSettings::flux(FAST), AirSettings::flux(SLOW)] {
-            let (map, hole) = vent_map("room10", settings);
-            let region = |f: &mut dyn FnMut(i32, i32)| {
-                for x in 97..113 {
-                    for y in 97..113 {
-                        f(x, y);
-                    }
-                }
-            };
-            let (mut walls_seen, mut interior_seen) = (0, 0);
-            for tick in 1..=8 {
-                let mut last = std::collections::HashMap::new();
-                region(&mut |x, y| {
-                    last.insert((x, y), map.get(x, y).wind);
-                });
-                map.flow();
-                region(&mut |x, y| {
-                    let tile = map.get(x, y);
-                    for (axis, (dx, dy)) in AXES.iter().enumerate() {
-                        let other = map.get(x + dx, y + dy);
-                        let space = (
-                            tile.mode == AtmosMode::Space,
-                            other.mode == AtmosMode::Space,
-                        );
-                        let expected = if tile.wall[axis] {
-                            walls_seen += 1;
-                            0.0
-                        } else if space.0 || space.1 {
-                            match space {
-                                (true, false) => -WIND_STRENGTH,
-                                (false, true) => WIND_STRENGTH,
-                                _ => 0.0,
-                            }
-                        } else {
-                            let (mine, theirs) = (tile.pressure(), other.pressure());
-                            if mine + theirs <= 0.0 {
-                                0.0
-                            } else {
-                                let bias = 2.0 * (mine / (mine + theirs)) - 1.0;
-                                let last = last[&(x, y)][axis];
-                                last + WIND_ACCELERATION * (bias * WIND_STRENGTH - last)
-                            }
-                        };
-                        let got = tile.wind[axis];
-                        assert!(
-                            (got - expected).abs() <= 1e-5 * expected.abs().max(1.0),
-                            "tick {tick} ({x}, {y}) axis {axis}: wind {got}, today's formula {expected}"
-                        );
-                    }
-                });
-                // Near the hole, along its row, the air runs east, at the hole, and not at full
-                // strength. (Far from it the gradient is within the solve's tolerance.)
-                for x in hole.0 - 5..hole.0 - 1 {
-                    let wind = map.get(x, hole.1).wind[AXIS_X];
-                    assert!(
-                        wind > 0.0 && wind < WIND_STRENGTH,
-                        "tick {tick} ({x}, {}): wind {wind}",
-                        hole.1
-                    );
-                    interior_seen += 1;
-                }
+    fn wind_is_the_flow_per_second() {
+        for (scenario, vent, dt, west) in [
+            ("room10", FAST, 0.15f32, false),
+            ("hall30", SLOW, 0.1, true),
+            ("room10", SLOW, 0.25, true),
+            ("corr100", FAST, 0.2, false),
+        ] {
+            let settings = AirSettings::flux_for(vent, dt);
+            let (map, mut hole) = vent_map(scenario, settings);
+            if west {
+                map.set(hole.0, hole.1, &wall());
+                hole = (99, hole.1);
+                map.set(hole.0, hole.1, &Tile::new());
             }
-            assert!(walls_seen > 0 && interior_seen > 0);
+            let inner = if west {
+                (100, hole.1)
+            } else {
+                (hole.0 - 1, hole.1)
+            };
+            let (x0, x1) = (98, map.cells.iter().map(|c| c.0).max().unwrap() + 2);
+            let (y0, y1) = (98, map.cells.iter().map(|c| c.1).max().unwrap() + 2);
+            for tick in 1..=6 {
+                let mut before = std::collections::HashMap::new();
+                for x in x0..=x1 {
+                    for y in y0..=y1 {
+                        before.insert((x, y), moles_at(&map, x, y));
+                    }
+                }
+                let stats = map.flow();
+                let wind = |x: i32, y: i32, axis: usize| map.get(x, y).wind[axis] as f64;
+                for x in x0 + 1..x1 {
+                    for y in y0 + 1..y1 {
+                        if map.get(x, y).mode == AtmosMode::Space {
+                            continue;
+                        }
+                        let came = (wind(x - 1, y, AXIS_X) - wind(x, y, AXIS_X)
+                            + wind(x, y - 1, AXIS_Y)
+                            - wind(x, y, AXIS_Y))
+                            * dt as f64;
+                        let changed = moles_at(&map, x, y) - before[&(x, y)];
+                        assert!(
+                            (changed - came).abs() <= 2e-3 + 1e-4 * changed.abs(),
+                            "{scenario} {dt} s tick {tick} ({x}, {y}): moles changed by {changed}, the winds brought {came}"
+                        );
+                    }
+                }
+                let vented: f64 = stats.vented.iter().sum();
+                let out = if west {
+                    -wind(hole.0, hole.1, AXIS_X)
+                } else {
+                    wind(inner.0, inner.1, AXIS_X)
+                } * dt as f64;
+                assert!(
+                    vented > 0.0 && (out - vented).abs() <= 1e-4 * vented,
+                    "{scenario} {dt} s tick {tick}: the hole's wind carried {out}, {vented} vented"
+                );
+            }
         }
     }
 
-    /// The tiles DM is told are WIND-interesting, and how hard they push, stay in today's range
-    /// while a room vents: over the vent, the largest push away from the hole (the tile next to the
-    /// hole has the space border's full wind) is at most what legacy reaches over its own first 300
-    /// ticks, and no tick flags more than an eighth of the room (before step 9a's wind fix every
-    /// tile was flagged). Prints both models' first 10 ticks and the maxima with `--nocapture`.
+    /// 18b: the wind is per game second. On a tick of one substep the hole's border carries the
+    /// vent conductance per game second times the moles the tile beside it keeps (the implicit
+    /// solve's flux), at any tick length; and the hole's wind after 1.2 game seconds is within
+    /// 10 % at 0.1, 0.15 and 0.2 s ticks (two substeps).
     #[test]
-    fn wind_interesting_tiles_stay_in_todays_range() {
-        println!(
-            "WINDCMP\tscenario\tmodel\ttick\twind_tiles\tmax_interior_push\tpush_next_to_hole"
+    fn wind_is_per_game_second() {
+        let mut at = Vec::new();
+        for dt in [0.1f32, 0.15, 0.2] {
+            let (map, hole) = vent_map("room10", AirSettings::flux_for(SLOW, dt));
+            let ticks = (1.2 / dt).round() as usize;
+            let mut wind = 0.0;
+            for tick in 1..=ticks {
+                map.flow();
+                wind = map.get(hole.0 - 1, hole.1).wind[AXIS_X];
+                if dt <= FLUX_SUBSTEP_SECONDS_MAX {
+                    let kept = map.get(hole.0 - 1, hole.1).gases.moles();
+                    let rate = wind / kept;
+                    assert!(
+                        (rate - SLOW).abs() <= 1e-3 * SLOW,
+                        "{dt} s tick {tick}: the hole's wind is {rate} times the moles kept"
+                    );
+                }
+            }
+            println!("WINDSEC\t{dt}\t{wind}");
+            at.push(wind);
+        }
+        let (low, high) = (
+            at.iter().cloned().fold(f32::MAX, f32::min),
+            at.iter().cloned().fold(0.0, f32::max),
         );
-        for scenario in ["room10", "hall30"] {
-            let mut maxima = Vec::new();
-            for (name, settings, ticks) in [
-                ("legacy", AirSettings::legacy(), 300),
-                ("flux-fast", AirSettings::flux(FAST), 100),
-                ("flux-slow", AirSettings::flux(SLOW), 200),
-            ] {
-                let (map, hole) = vent_map(scenario, settings);
-                let room_tiles = map.cells.len();
-                let (mut most, mut hardest) = (0, 0.0f32);
-                for tick in 1..=ticks {
-                    let tiles = map.tick();
-                    let (mut count, mut interior, mut at_hole) = (0, 0.0f32, 0.0f32);
-                    for t in tiles
-                        .iter()
-                        .filter(|t| t.reasons.contains(ReasonFlags::WIND))
-                    {
-                        count += 1;
-                        let push = (t.wind_x * t.wind_x + t.wind_y * t.wind_y).sqrt();
-                        let at = (t.coords.x() as i32 - 1, t.coords.y() as i32 - 1);
-                        if at == (hole.0 - 1, hole.1) {
-                            at_hole = push;
-                        } else if at != hole {
-                            interior = interior.max(push);
-                        }
+        assert!(
+            low > 0.0 && high <= 1.1 * low,
+            "hole wind after 1.2 s: {at:?}"
+        );
+    }
+
+    /// 18b: still air has no wind, exactly 0, so 27h's chunks can go quiet. A sealed room of still
+    /// air beside a room that vents through a hole in its west wall (the hole's own border carries
+    /// the wind there) has none on any tile, tick after tick. Once the hole is walled, the border
+    /// has none on the next tick. The vented room keeps a little wind for a long time: the vent
+    /// leaves it a checkerboard of temperatures, and its gas keeps moving while the heat mixes.
+    #[test]
+    fn still_air_has_no_wind() {
+        for dt in [0.15f32, 0.25] {
+            let mut map = Map::new(AirSettings::flux_for(SLOW, dt));
+            map.room(100, 100, 10, 10, &air());
+            map.room(130, 100, 10, 10, &air());
+            let hole = (99, 104);
+            map.set(hole.0, hole.1, &Tile::new());
+            let still_room = |map: &Map| {
+                let active = map.buffers.get_active().read().unwrap();
+                let level = active.0[0].read().unwrap();
+                let mut windy = 0;
+                for x in 129..=140 {
+                    for y in 99..=110 {
+                        let i = ZLevel::maybe_get_index(x, y).unwrap();
+                        windy += (level.get_tile(i).wind != [0.0, 0.0]) as usize;
                     }
-                    if tick <= 10 {
-                        println!(
-                            "WINDCMP\t{scenario}\t{name}\t{tick}\t{count}\t{interior:.3}\t{at_hole:.3}"
+                }
+                windy
+            };
+            for tick in 0..5 {
+                map.tick();
+                assert_eq!(still_room(&map), 0, "{dt} s tick {tick}");
+            }
+            let vent = map.get(hole.0, hole.1).wind[AXIS_X];
+            assert!(vent < 0.0, "{dt} s");
+            map.set(hole.0, hole.1, &wall());
+            map.tick();
+            assert_eq!(map.get(hole.0, hole.1).wind, [0.0, 0.0], "{dt} s");
+            let mut peak = 0.0f32;
+            for tick in 0..200 {
+                map.tick();
+                assert_eq!(still_room(&map), 0, "{dt} s tick {tick} after the wall");
+                let active = map.buffers.get_active().read().unwrap();
+                let level = active.0[0].read().unwrap();
+                peak = (0..TILES)
+                    .map(|i| level.get_tile(i).wind)
+                    .fold(0.0, |m, w| m.max(w[0].abs()).max(w[1].abs()));
+            }
+            println!("STILL\t{dt}\tvent {vent}\tafter 200 ticks {peak}");
+        }
+    }
+
+    /// 18b: the legacy model keeps today's wind, report and WIND flag. Its wind is eased from the
+    /// start-of-tick pressures and wind, +/-WIND_STRENGTH at space borders, 0 across walls, bit
+    /// for bit; each tile reports 0.5 times its outgoing wind times its pressure, WIND above 1.
+    /// A flux tick that falls back to legacy with a flux wind of thousands on its tiles keeps every
+    /// gas finite and the moles where they were (legacy eases from the wind clamped to its range).
+    #[test]
+    fn legacy_wind_unchanged() {
+        simulate::flow_order::FIXED.set(true);
+        let (map, _) = vent_map("room10", AirSettings::legacy());
+        let region = |f: &mut dyn FnMut(i32, i32)| {
+            for x in 97..113 {
+                for y in 97..113 {
+                    f(x, y);
+                }
+            }
+        };
+        for tick in 1..=8 {
+            let mut start = std::collections::HashMap::new();
+            region(&mut |x, y| {
+                start.insert((x, y), map.get(x, y));
+            });
+            map.flow();
+            region(&mut |x, y| {
+                let tile = map.get(x, y);
+                let me = &start[&(x, y)];
+                for (axis, (dx, dy)) in AXES.iter().enumerate() {
+                    let Some(other) = start.get(&(x + dx, y + dy)) else {
+                        continue;
+                    };
+                    let space = (me.mode == AtmosMode::Space, other.mode == AtmosMode::Space);
+                    let expected = if tile.wall[axis] {
+                        0.0
+                    } else if space.0 || space.1 {
+                        match space {
+                            (true, false) => -WIND_STRENGTH,
+                            (false, true) => WIND_STRENGTH,
+                            _ => 0.0,
+                        }
+                    } else {
+                        let (mine, theirs) = (me.pressure(), other.pressure());
+                        if mine + theirs <= 0.0 {
+                            0.0
+                        } else {
+                            let bias = 2.0 * (mine / (mine + theirs)) - 1.0;
+                            let last = me.wind[axis];
+                            (last + WIND_ACCELERATION * (bias * WIND_STRENGTH - last))
+                                .clamp(-MAX_WIND, MAX_WIND)
+                        }
+                    };
+                    assert_eq!(
+                        tile.wind[axis].to_bits(),
+                        expected.to_bits(),
+                        "tick {tick} ({x}, {y}) axis {axis}: wind {}, today's {expected}",
+                        tile.wind[axis]
+                    );
+                }
+            });
+        }
+        // The report, on full ticks.
+        let (map, _) = vent_map("hall30", AirSettings::legacy());
+        let mut flagged = 0;
+        for tick in 1..=20 {
+            let reported = map.tick();
+            for x in 98..133 {
+                for y in 98..133 {
+                    let tile = map.get(x, y);
+                    if tile.mode == AtmosMode::Space {
+                        continue;
+                    }
+                    let out = |mine: f32, theirs: f32| {
+                        let mut w: f32 = 0.0;
+                        if mine > 0.0 {
+                            w += mine * BYOND_WIND_MULTIPLIER;
+                        }
+                        if theirs < 0.0 {
+                            w += theirs * BYOND_WIND_MULTIPLIER;
+                        }
+                        w
+                    };
+                    let p = tile.pressure();
+                    let wx = out(tile.wind[AXIS_X], map.get(x - 1, y).wind[AXIS_X]) * p;
+                    let wy = out(tile.wind[AXIS_Y], map.get(x, y - 1).wind[AXIS_Y]) * p;
+                    let windy = wx * wx + wy * wy > 1.0;
+                    let at = reported
+                        .iter()
+                        .find(|t| (t.coords.x() as i32 - 1, t.coords.y() as i32 - 1) == (x, y));
+                    match at {
+                        Some(t) => {
+                            assert_eq!(
+                                (t.wind_x.to_bits(), t.wind_y.to_bits()),
+                                (wx.to_bits(), wy.to_bits()),
+                                "tick {tick} ({x}, {y})"
+                            );
+                            assert_eq!(
+                                t.reasons.contains(ReasonFlags::WIND),
+                                windy,
+                                "tick {tick} ({x}, {y})"
+                            );
+                        }
+                        None => assert!(!windy, "tick {tick} ({x}, {y}) not reported"),
+                    }
+                    flagged += windy as usize;
+                }
+            }
+        }
+        assert!(flagged > 0);
+        // A fallback with a flux wind on every tile: half a sealed room at twice the pressure.
+        let capped = AirSettings {
+            max_passes: 2,
+            ..AirSettings::flux(FAST)
+        };
+        let mut map = Map::new(capped);
+        map.room(100, 100, 20, 20, &air());
+        let mut dense = air();
+        for gas in 0..GAS_COUNT {
+            dense.gases.values[gas] *= 2.0;
+        }
+        dense.gases.set_dirty();
+        dense.thermal_energy *= 2.0;
+        for x in 100..110 {
+            for y in 100..120 {
+                map.set(x, y, &dense);
+            }
+        }
+        for x in 99..=120 {
+            for y in 99..=120 {
+                let mut tile = map.get(x, y);
+                tile.wind = if (x + y) % 2 == 0 {
+                    [1e4, -1e4]
+                } else {
+                    [-1e4, 1e4]
+                };
+                map.set(x, y, &tile);
+            }
+        }
+        // The same room with legacy's own top wind: a fallback eases from that, bit for bit.
+        let mut twin = Map::new(capped);
+        twin.room(100, 100, 20, 20, &air());
+        for x in 99..=120 {
+            for y in 99..=120 {
+                let mut tile = map.get(x, y);
+                tile.wind = tile.wind.map(|w| w.signum() * WIND_STRENGTH);
+                twin.set(x, y, &tile);
+            }
+        }
+        let (gases, _) = map.totals();
+        for tick in 0..3 {
+            let stats = map.flow();
+            assert!(stats.fell_back, "tick {tick}: {stats:?}");
+            assert!(twin.flow().fell_back, "tick {tick}");
+            for x in 99..=120 {
+                for y in 99..=120 {
+                    let (tile, theirs) = (map.get(x, y), twin.get(x, y));
+                    for gas in 0..GAS_COUNT {
+                        let value = tile.gases.values[gas];
+                        assert!(
+                            value.is_finite(),
+                            "tick {tick} ({x}, {y}) gas {gas}: {value}"
+                        );
+                        assert_eq!(value.to_bits(), theirs.gases.values[gas].to_bits());
+                    }
+                    assert!(tile.thermal_energy.is_finite(), "tick {tick} ({x}, {y})");
+                    assert_eq!(
+                        tile.thermal_energy.to_bits(),
+                        theirs.thermal_energy.to_bits()
+                    );
+                    assert_eq!(tile.wind.map(f32::to_bits), theirs.wind.map(f32::to_bits));
+                }
+            }
+            // Legacy's relaxation is not exact at its top wind; the twin shows it is legacy's own.
+            let (now, _) = map.totals();
+            let drift: Vec<f64> = (0..GAS_COUNT)
+                .map(|gas| (now[gas] - gases[gas]) / gases[gas].max(1.0))
+                .collect();
+            println!("FALLBACKDRIFT\t{tick}\t{drift:?}");
+        }
+        simulate::flow_order::FIXED.set(false);
+    }
+
+    /// 18b: the wind is output only. Full ticks of three venting rooms at three tick lengths, with
+    /// the wind written and without (`NO_WIND`): every tile's gases and thermal energy match bit
+    /// for bit, though the reports and 27h's skip differ.
+    #[test]
+    fn wind_moves_no_gas() {
+        struct Off;
+        impl Drop for Off {
+            fn drop(&mut self) {
+                NO_WIND.set(false);
+            }
+        }
+        for scenario in ["room10", "hall30", "corr100"] {
+            for dt in [0.1f32, 0.15, 0.25] {
+                let settings = AirSettings::flux_for(SLOW, dt);
+                let (with, hole) = vent_map(scenario, settings);
+                let (without, _) = vent_map(scenario, settings);
+                for tick in 0..60 {
+                    with.tick();
+                    {
+                        let _off = Off;
+                        NO_WIND.set(true);
+                        without.tick();
+                    }
+                    let a = with.buffers.get_active().read().unwrap();
+                    let b = without.buffers.get_active().read().unwrap();
+                    let (a, b) = (a.0[0].read().unwrap(), b.0[0].read().unwrap());
+                    for i in 0..TILES {
+                        let (ta, tb) = (a.get_tile(i), b.get_tile(i));
+                        assert!(
+                            ta.gases.values.map(f32::to_bits) == tb.gases.values.map(f32::to_bits)
+                                && ta.thermal_energy.to_bits() == tb.thermal_energy.to_bits(),
+                            "{scenario} {dt} s tick {tick} tile {i}"
                         );
                     }
-                    most = most.max(count);
-                    hardest = hardest.max(interior);
+                    if tick == 5 {
+                        let inner = index(hole.0 - 1, hole.1);
+                        assert!(a.get_tile(inner).wind != [0.0, 0.0]);
+                        assert!(b.get_tile(inner).wind == [0.0, 0.0]);
+                    }
                 }
-                println!("WINDMAX\t{scenario}\t{name}\t{ticks} ticks\t{most}\t{hardest:.3}");
-                maxima.push((name, most, hardest, room_tiles));
             }
-            let (_, legacy_most, legacy_hardest, _) = maxima[0];
-            for &(name, most, hardest, room_tiles) in &maxima[1..] {
-                assert!(
-                    most <= legacy_most && most <= room_tiles / 8 && hardest <= legacy_hardest,
-                    "{scenario} {name}: {most} WIND tiles of {room_tiles}, push {hardest}; legacy {legacy_most}, {legacy_hardest}"
-                );
+        }
+    }
+
+    /// 18b: the WIND flag. A 30x30 hall venting at 230 per second through one tile, 8 game seconds
+    /// at 0.1, 0.15 and 0.2 s ticks: each tile reports its outgoing flow in tiles of standard air
+    /// per second and is WIND exactly when its dynamic pressure, flow^2 * MOLES_CELLSTANDARD /
+    /// moles, is at least WIND_REPORT_Q; no tick flags more tiles than 18a measured (42) plus
+    /// 10 %. Prints the peak per tick length with `--nocapture`.
+    #[test]
+    fn wind_report_is_the_dynamic_pressure() {
+        for dt in [0.1f32, 0.15, 0.2] {
+            let (map, _) = vent_map("hall30", AirSettings::flux_for(SLOW, dt));
+            let mut most = 0;
+            for tick in 1..=(8.0 / dt).round() as usize {
+                let reported = map.tick();
+                let mut count = 0;
+                for x in 99..=131 {
+                    for y in 99..=131 {
+                        let tile = map.get(x, y);
+                        if tile.mode == AtmosMode::Space {
+                            continue;
+                        }
+                        let out = |mine: f32, theirs: f32| mine.max(0.0) + theirs.min(0.0);
+                        let fx = out(tile.wind[AXIS_X], map.get(x - 1, y).wind[AXIS_X])
+                            / MOLES_CELLSTANDARD;
+                        let fy = out(tile.wind[AXIS_Y], map.get(x, y - 1).wind[AXIS_Y])
+                            / MOLES_CELLSTANDARD;
+                        let q = (fx * fx + fy * fy) * MOLES_CELLSTANDARD
+                            / tile.gases.moles().max(WIND_REPORT_MOLES_MIN);
+                        let windy = q >= WIND_REPORT_Q;
+                        let at = reported
+                            .iter()
+                            .find(|t| (t.coords.x() as i32 - 1, t.coords.y() as i32 - 1) == (x, y));
+                        let flagged = at.is_some_and(|t| t.reasons.contains(ReasonFlags::WIND));
+                        // Within float error of the floor either way is right.
+                        if (q - WIND_REPORT_Q).abs() > 1e-3 * WIND_REPORT_Q {
+                            assert_eq!(flagged, windy, "{dt} s tick {tick} ({x}, {y}): q {q}");
+                        }
+                        if let Some(t) = at.filter(|_| flagged) {
+                            assert!(
+                                (t.wind_x - fx).abs() <= 1e-5 * fx.abs().max(1.0)
+                                    && (t.wind_y - fy).abs() <= 1e-5 * fy.abs().max(1.0),
+                                "{dt} s tick {tick} ({x}, {y}): reported ({}, {}), flow ({fx}, {fy})",
+                                t.wind_x,
+                                t.wind_y
+                            );
+                        }
+                        count += flagged as usize;
+                    }
+                }
+                most = most.max(count);
             }
+            println!("WINDQ\t{dt}\tpeak {most}");
+            assert!(
+                most > 0 && most <= 46,
+                "{dt} s: {most} WIND tiles at the peak"
+            );
         }
     }
 
@@ -4277,8 +4620,9 @@ mod tests {
             s.conductance.fill([1.0; 4]);
             s.inv_diagonal.fill(2.0);
             s.tolerance.fill(1e9);
-            s.pressure[0].fill(4.0);
-            s.pressure[1].fill(4.0);
+            // A panic between the transfer and the wind leaves recorded borders.
+            s.edge.fill([4.0; 2]);
+            s.edge_dirty = true;
             s.solve[0].push(5);
             s.solve[1].push(6);
             s.order.push(7);

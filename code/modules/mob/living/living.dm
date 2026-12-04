@@ -1050,12 +1050,36 @@ GAME_VERB_SRC(/mob/living, Examine_OOC, view(), "Мета-инфа (OOC)", VERB_
 
 	var/r = force / (mass * max(my_gravity, AIR_PUSH_MIN_GRAVITY) * grip)
 	if(r >= SSair.air_push_r_sound)
-		air_push_sound()
-	return apply_air_push(r, direction)
+		air_push_hear(r)
+	// A slip knocks down a mob that was standing before it, as air_slip() decides.
+	var/was_standing = body_position != LYING_DOWN
+	. = apply_air_push(r, direction)
+	if(. == AIR_PUSH_THROW)
+		air_push_chat(span_danger("[declent_ru(NOMINATIVE)] уносит потоком воздуха!"), span_userdanger("Вас затягивает потоком воздуха!"))
+	else if(. == AIR_PUSH_SLIP)
+		air_push_chat(null, span_userdanger((was_standing && !air_push_has_no_slip()) ? "Поток воздуха сбивает вас с ног!" : "Поток воздуха тащит вас!"))
 
-/// The wind is strong enough to hear.
-/mob/living/proc/air_push_sound()
-	playsound(src, 'sound/effects/space_wind.ogg', 50, TRUE)
+/// The wind on us is strong enough to hear: the sound at most once per AIR_PUSH_SOUND_COOLDOWN, louder as `r` grows.
+/mob/living/proc/air_push_hear(r)
+	if(world.time < next_air_push_sound)
+		return
+	next_air_push_sound = world.time + AIR_PUSH_SOUND_COOLDOWN
+	air_push_sound(clamp(30 + 10 * r, 30, 80))
+
+/// Plays the wind to this mob alone at `volume`.
+/mob/living/proc/air_push_sound(volume)
+	playsound_local(get_turf(src), 'sound/effects/space_wind.ogg', volume, TRUE)
+
+/// Tells us, and shows those around when `seen` is set, that the wind slipped or threw us; at most once per AIR_PUSH_CHAT_COOLDOWN. Returns TRUE when shown.
+/mob/living/proc/air_push_chat(seen, self)
+	if(world.time < next_air_push_chat)
+		return FALSE
+	next_air_push_chat = world.time + AIR_PUSH_CHAT_COOLDOWN
+	if(seen)
+		visible_message(seen, self)
+	else
+		to_chat(src, self)
+	return TRUE
 
 /*//////////////////////
 	START RESIST PROCS

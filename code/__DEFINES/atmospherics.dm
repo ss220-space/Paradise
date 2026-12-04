@@ -294,8 +294,11 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define MILLA_INTERESTING_REASON_DISPLAY (1<<0)
 /// Interesting because it's hot enough to start a fire. Excludes normal-temperature Lavaland tiles without an active fire.
 #define MILLA_INTERESTING_REASON_HOT (1<<1)
-/// Interesting because it has wind that can push stuff around.
+/// Interesting because it has wind that can push stuff around. In the flux air model: the dynamic pressure of the reported flow is at least MILLA_WIND_REPORT_Q.
 #define MILLA_INTERESTING_REASON_WIND (1<<2)
+/// The dynamic pressure (|flow|^2 * MOLES_CELLSTANDARD / moles) from which MILLA's flux model reports a tile as windy.
+/// Must match WIND_REPORT_Q in rust/src/milla/constants.rs
+#define MILLA_WIND_REPORT_Q 240
 /// Interesting because it has water vapor condensation
 #define MILLA_INTERESTING_REASON_CONDENSATION (1<<3)
 /// Interesting because it has radiation pulse

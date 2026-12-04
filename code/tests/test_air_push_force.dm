@@ -4,8 +4,11 @@
 /mob/living/carbon/human/air_push_probe
 	var/acts = FALSE
 	var/move_key_held = FALSE
-	/// Times the wind was loud enough to hear.
+	/// Times the wind was heard, and the volume of the last one.
 	var/sounds = 0
+	var/last_volume
+	/// Chat lines about the wind that were shown.
+	var/chats = 0
 	/// The target, range and speed of the last throw_at call; the probe is not actually thrown.
 	var/list/thrown
 
@@ -24,8 +27,14 @@
 /mob/living/carbon/human/air_push_probe/air_push_move_key_held()
 	return move_key_held
 
-/mob/living/carbon/human/air_push_probe/air_push_sound()
+/mob/living/carbon/human/air_push_probe/air_push_sound(volume)
 	sounds++
+	last_volume = volume
+
+/mob/living/carbon/human/air_push_probe/air_push_chat(seen, self)
+	. = ..()
+	if(.)
+		chats++
 
 /mob/living/carbon/human/air_push_probe/throw_at(atom/target, range, speed, mob/thrower, spin = TRUE, diagonals_first = FALSE, datum/callback/callback, force = INFINITY, dodgeable = TRUE, block_movement = TRUE)
 	thrown = list(target, range, speed)
@@ -52,7 +61,7 @@
 
 /datum/unit_test/room_test/air_push_force/Run()
 	var/old_cap = SSair.air_push_throw_cap
-	var/old_throws = SSair.air_push_throws_this_cycle
+	var/old_budget = SSair.air_push_throw_budget
 	// The defaults, whatever the box config says.
 	var/list/old_settings = list(SSair.air_push_force_scale, SSair.air_push_r_sound, SSair.air_push_r_stagger, SSair.air_push_r_slip, SSair.air_push_r_throw)
 	SSair.air_push_force_scale = AIR_PUSH_FORCE_SCALE_DEFAULT
@@ -61,12 +70,13 @@
 	SSair.air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
 	SSair.air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
 	SSair.air_push_throw_cap = AIR_PUSH_THROW_CAP_DEFAULT
-	SSair.air_push_throws_this_cycle = 0
+	// Nothing below sleeps, so SSair does not refill it in between.
+	SSair.air_push_throw_budget = 1000
 
 	run_cases()
 
 	SSair.air_push_throw_cap = old_cap
-	SSair.air_push_throws_this_cycle = old_throws
+	SSair.air_push_throw_budget = old_budget
 	SSair.air_push_force_scale = old_settings[1]
 	SSair.air_push_r_sound = old_settings[2]
 	SSair.air_push_r_stagger = old_settings[3]
@@ -82,14 +92,12 @@
 	var/mob/living/carbon/human/air_push_probe/no_slip = make_probe()
 	ADD_TRAIT(no_slip, TRAIT_NO_SLIP_WATER, "air_push_test")
 
-	// Today's threshold: |flow| * air * 200 >= 1000. Just above it a standing human staggers, just below nothing happens.
-	expect(push(standing, AIR_PUSH_FORCE_SCALE_DEFAULT * sqrt(5.01)), AIR_PUSH_STAGGER, "a standing human at today's push threshold")
-	expect(push(standing, AIR_PUSH_FORCE_SCALE_DEFAULT * sqrt(4.9)), AIR_PUSH_NONE, "a standing human below today's push threshold")
-	// The force grows with the square root: 4x today's threshold is still a stagger, not a fall.
-	expect(push(standing, AIR_PUSH_FORCE_SCALE_DEFAULT * sqrt(19.9)), AIR_PUSH_STAGGER, "a standing human at 4x today's threshold")
+	// A standing human (R = 1000) staggers from r = 0.5: just above it a stagger, just below nothing.
+	expect(push(standing, 501), AIR_PUSH_STAGGER, "a standing human just above the stagger line")
+	expect(push(standing, 499), AIR_PUSH_NONE, "a standing human just below the stagger line")
 
 	// Grip: walking, lying and no-slip shoes each hold where standing staggers, and give way at their own factor.
-	var/force = 1200
+	var/force = 600
 	expect(push(standing, force), AIR_PUSH_STAGGER, "a standing human at [force]")
 	expect(push(walking, force), AIR_PUSH_NONE, "a walking human at [force]")
 	expect(push(lying, force), AIR_PUSH_NONE, "a lying human at [force]")
@@ -100,19 +108,22 @@
 
 	// Slip and throw by r for a standing human (R = 1000).
 	expect(push(standing, 2500), AIR_PUSH_SLIP, "a standing human at r = 2.5")
-	expect(push(standing, 9003), AIR_PUSH_THROW, "a standing human at a full-pressure breach")
+	expect(push(standing, 11900), AIR_PUSH_SLIP, "a standing human just below the throw line")
+	// Next to a fresh 1-tile breach at vent speed 230, measured in a 30x30 hall: q = 38728.
+	expect(push(standing, 2.5 * 38728), AIR_PUSH_THROW, "a standing human next to a fresh breach")
 
-	// Magboots: grip 10, not immunity. They hold at a full-pressure breach (F = 9003) and give way at 150 kPa (F = 13330).
+	// Magboots: grip 300, not immunity. Next to a breach the flow is the vent speed, 230 tiles of air per second, so q = 230^2 * pressure in atm:
+	// they hold at 1 atm (F = 132250, r 0.44) and give way at 150 kPa (F = 198375, r 0.66).
 	var/mob/living/carbon/human/air_push_probe/booted = make_probe()
 	var/obj/item/clothing/shoes/magboots/boots = allocate(/obj/item/clothing/shoes/magboots)
 	TEST_ASSERT(booted.equip_to_slot_if_possible(boots, ITEM_SLOT_FEET), "the probe could not wear magboots")
 	boots.toggle_magpulse(booted, silent = TRUE)
 	TEST_ASSERT(booted.mob_negates_gravity(), "magboots on did not negate gravity on the test floor")
-	expect(push(booted, 9003), AIR_PUSH_NONE, "magboots at a full-pressure breach")
-	expect(push(booted, 13330), AIR_PUSH_STAGGER, "magboots at 150 kPa next to a breach")
+	expect(push(booted, 132250), AIR_PUSH_NONE, "magboots at a full-pressure breach")
+	expect(push(booted, 198375), AIR_PUSH_STAGGER, "magboots at 150 kPa next to a breach")
 	// With no gravity they still count gravity as 1.
 	booted.gravity_state = 0
-	expect(push(booted, 9003), AIR_PUSH_NONE, "magboots at a full-pressure breach in no gravity")
+	expect(push(booted, 132250), AIR_PUSH_NONE, "magboots at a full-pressure breach in no gravity")
 
 	// No gravity: the same wind that makes a human slip throws them.
 	var/mob/living/carbon/human/air_push_probe/floating = make_probe()
@@ -132,15 +143,15 @@
 	expect(push(seated, 100000), AIR_PUSH_NONE, "a human buckled to an anchored chair")
 	chair.unbuckle_mob(seated, force = TRUE)
 
-	// The throw cap: the last throw of the air cycle, then a slip.
+	// The throw budget: the last throw it allows, then a slip.
 	var/mob/living/carbon/human/air_push_probe/first = make_probe()
 	var/mob/living/carbon/human/air_push_probe/second = make_probe()
-	SSair.air_push_throws_this_cycle = SSair.air_push_throw_cap - 1
-	expect(push(first, 9003), AIR_PUSH_THROW, "the last throw under the cap")
-	expect(SSair.air_push_throws_this_cycle, SSair.air_push_throw_cap, "the throw was not counted")
-	expect(push(second, 9003), AIR_PUSH_SLIP, "a throw over the cap")
-	expect(SSair.air_push_throws_this_cycle, SSair.air_push_throw_cap, "a capped throw was counted")
-	SSair.air_push_throws_this_cycle = 0
+	SSair.air_push_throw_budget = 1.5
+	expect(push(first, 96820), AIR_PUSH_THROW, "the last throw the budget allows")
+	expect(SSair.air_push_throw_budget, 0.5, "the throw was not taken from the budget")
+	expect(push(second, 96820), AIR_PUSH_SLIP, "a throw over the budget")
+	expect(SSair.air_push_throw_budget, 0.5, "a capped throw was taken from the budget")
+	SSair.air_push_throw_budget = 1000
 
 	// A player holding a movement key staggers in place: slowed, not stepped.
 	var/mob/living/carbon/human/air_push_probe/holding = make_probe()
@@ -167,7 +178,7 @@
 	var/mob/living/carbon/human/puller = allocate(/mob/living/carbon/human, run_loc_floor_bottom_left)
 	puller.move_resist = INFINITY
 	pulled.pulledby = puller
-	// x = 405 is a full-pressure breach tile.
+	// q = 405: a few tiles from a fresh breach.
 	run_loc_floor_bottom_left.high_pressure_movements(2, 0, 405)
 	pulled.pulledby = null
 	TEST_ASSERT_EQUAL(loose.pushes, 1, "a loose paper on a windy tile")
@@ -187,13 +198,15 @@
 	var/list/entry = new /list(MILLA_INTERESTING_TILE_SIZE)
 	entry[MILLA_INDEX_TURF] = counter
 	entry[MILLA_INDEX_INTERESTING_REASONS] = MILLA_INTERESTING_REASON_WIND
-	entry[MILLA_INDEX_AIRFLOW_X] = 0.3
-	entry[MILLA_INDEX_AIRFLOW_Y] = 0.4
+	// |flow| = 50 tiles of air per second: alpha lands between its bounds.
+	entry[MILLA_INDEX_AIRFLOW_X] = 30
+	entry[MILLA_INDEX_AIRFLOW_Y] = 40
 	var/moles = 0
 	for(var/index in MILLA_INDEX_OXYGEN to MILLA_INDEX_HYPER_NOBLIUM)
 		entry[index] = index
 		moles += index
-	var/expected = 0.5 * moles / MOLES_CELLSTANDARD
+	var/expected = 50 * 50 * MOLES_CELLSTANDARD / moles
+	var/expected_alpha = clamp(5 + 25 * sqrt(expected / MILLA_WIND_REPORT_Q), 30, 255)
 	counter.get_air_calls = 0
 	SSair.test_interesting_tiles += entry
 	UNTIL((!isnull(counter.seen_strength) && !isnull(counter.wind_effect)) || world.time > deadline)
@@ -208,11 +221,13 @@
 
 	TEST_ASSERT_NOTNULL(seen, "SSair did not push on the windy test tile within 60 s")
 	TEST_ASSERT_NOTNULL(alpha, "SSair did not make a wind effect on the windy test tile within 60 s")
-	if(abs(seen - expected) >= 0.0001)
+	if(abs(seen - expected) >= 0.001)
 		TEST_FAIL("the push got wind strength [seen], expected [expected] from the record's 21 gas slots")
+	if(expected_alpha <= 30 || expected_alpha >= 255)
+		TEST_FAIL("the case's alpha [expected_alpha] sits on a bound, so it checks nothing")
 	// Alpha is stored as a whole number.
-	if(abs(alpha - min(255, 5 + expected * 25)) >= 1)
-		TEST_FAIL("the wind effect's alpha is [alpha], expected [min(255, 5 + expected * 25)]")
+	if(abs(alpha - expected_alpha) >= 1)
+		TEST_FAIL("the wind effect's alpha is [alpha], expected [expected_alpha]")
 	if(get_air_calls != 0)
 		TEST_FAIL("the windy tile read its air [get_air_calls] times")
 

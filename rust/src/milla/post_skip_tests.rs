@@ -403,31 +403,33 @@ fn written_chunk_runs() {
     }
 }
 
-/// A tile with `n2`'s air and the wind of a breach on `axis`, blowing back towards -x or -y.
-fn wind_back(axis: usize) -> Tile {
-    let mut tile = n2();
-    tile.wind[axis] = -WIND_STRENGTH;
-    tile
+/// Dense nitrogen, as the environment and the air of `wind_from_a_neighbour_chunk`: enough that a
+/// vacuum tile beside it fills fast enough for a WIND report from the environment's tile.
+fn dense_n2() -> Tile {
+    gas_tile(AtmosMode::NoDecay, &[(GAS_N2, 2000.0)], 270.0)
 }
 
 /// `check_interesting` reads the wind of the tile west (`axis` X) or south (`axis` Y) of a tile:
 /// the wind on the border between the two. A pair of tiles open to each other across a chunk
-/// border, the same still air on both sides, quiet and skipped; on tick 10 a wind blowing back
-/// over that border is written into the first tile. The wind moves no air, so the second tile's
-/// chunk is neither written nor flowed, but its tile is now interesting: the chunk runs because
-/// its neighbour chunk was written.
+/// border, the second exposed to an environment of `dense_n2` and the first holding the same air,
+/// quiet and skipped; on tick 10 the first tile is emptied. The environment blows into it, which
+/// writes only the first tile (an environment is never depleted), so the second tile's chunk is
+/// neither written nor flowed, but its tile is now interesting through the first tile's wind: the
+/// chunk runs because its neighbour chunk was written.
 fn wind_from_a_neighbour_chunk(axis: usize) {
     let (first, second) = if axis == AXIS_X {
         ((47, 80), (48, 80))
     } else {
         ((80, 47), (80, 48))
     };
+    let mut source = dense_n2();
+    source.mode = AtmosMode::ExposedTo { environment_id: 0 };
     for store in STORES {
-        let mut twin = Twin::new(1, Some(store));
-        twin.each(|m| pocket(m, 0, &[(first, n2()), (second, n2())]));
+        let mut twin = Twin::with_environments(1, Some(store), &[dense_n2()]);
+        twin.each(|m| pocket(m, 0, &[(first, dense_n2()), (second, source.clone())]));
         for t in 0..20 {
             if t == 10 {
-                twin.each(|m| m.set(first.0, first.1, 0, &wind_back(axis)));
+                twin.each(|m| m.set(first.0, first.1, 0, &vacuum()));
             }
             twin.tick(0.15);
             if t == 9 {

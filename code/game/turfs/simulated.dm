@@ -16,12 +16,14 @@
 	var/fuel_burnt = 0
 	/// When do we last remember having wind?
 	var/wind_tick = null
-	/// Wind's X component
+	/// Wind's X component: MILLA's reported flow, in tiles of standard air per second under the flux air model
 	var/wind_x = null
 	/// Wind's Y component
 	var/wind_y = null
-	/// Wind times the gas amount in standard tiles (|flow| * moles / MOLES_CELLSTANDARD), from the same MILLA record as wind_x and wind_y
+	/// The wind's dynamic pressure q = |flow|^2 * MOLES_CELLSTANDARD / moles, from the same MILLA record as wind_x and wind_y
 	var/wind_strength = 0
+	/// world.time from which wind_hole_sound() may play again
+	var/next_wind_hole_sound = 0
 	/// Wind effect
 	var/obj/effect/wind/wind_effect = null
 

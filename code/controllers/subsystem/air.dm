@@ -184,9 +184,12 @@ SUBSYSTEM_DEF(air)
 	var/air_push_r_stagger = AIR_PUSH_R_STAGGER_DEFAULT
 	var/air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
 	var/air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
+	/// Wind throws per game second.
 	var/air_push_throw_cap = AIR_PUSH_THROW_CAP_DEFAULT
-	/// Wind throws made in this air cycle; reset when the cycle's interesting-tiles stage starts, not when a paused stage resumes.
-	var/air_push_throws_this_cycle = 0
+	/// Wind throws still allowed; refilled at air_push_throw_cap per game second when a cycle's interesting-tiles stage starts, not when a paused stage resumes.
+	var/air_push_throw_budget = 0
+	/// The world.time of the last refill of air_push_throw_budget.
+	var/air_push_throw_refill_time = 0
 
 #ifdef UNIT_TESTS
 	/// Interesting-tile entries that unit tests add to every cycle's list from MILLA, in its flat layout.
@@ -604,7 +607,7 @@ SUBSYSTEM_DEF(air)
 /datum/controller/subsystem/air/proc/process_interesting_tiles(resumed = 0)
 	if(!resumed)
 		load_air_push_config()
-		air_push_throws_this_cycle = 0
+		refill_air_push_throws(world.time)
 		// Fetch the list of interesting tiles from MILLA.
 		src.currentrun = get_interesting_atmos_tiles()
 #ifdef UNIT_TESTS
@@ -712,7 +715,7 @@ SUBSYSTEM_DEF(air)
 			var/x_flow = currentrun[offset + MILLA_INDEX_AIRFLOW_X]
 			var/y_flow = currentrun[offset + MILLA_INDEX_AIRFLOW_Y]
 			// The gas amount comes with the record, so neither the push nor the wind effect reads the tile's air again.
-			var/wind_strength = MAGNITUDE(x_flow, y_flow) * MILLA_RECORD_TOTAL_MOLES(currentrun, offset) / MOLES_CELLSTANDARD
+			var/wind_strength = (x_flow * x_flow + y_flow * y_flow) * MOLES_CELLSTANDARD / max(MILLA_RECORD_TOTAL_MOLES(currentrun, offset), AIR_PUSH_MOLES_MIN)
 
 			var/turf/simulated/simulated_turf = turf
 			if(istype(simulated_turf))
@@ -756,6 +759,11 @@ SUBSYSTEM_DEF(air)
 			return
 
 	hotspots = new_hotspots
+
+/// Adds the wind throws allowed since the last refill at `now`, air_push_throw_cap per game second, keeping at most AIR_PUSH_THROW_CARRY worth.
+/datum/controller/subsystem/air/proc/refill_air_push_throws(now)
+	air_push_throw_budget = min(air_push_throw_budget + air_push_throw_cap * (now - air_push_throw_refill_time) / (1 SECONDS), air_push_throw_cap * AIR_PUSH_THROW_CARRY / (1 SECONDS))
+	air_push_throw_refill_time = now
 
 /// Copies the wind push settings from the config, so the push does not look them up per atom.
 /datum/controller/subsystem/air/proc/load_air_push_config()

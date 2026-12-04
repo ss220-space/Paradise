@@ -1047,7 +1047,8 @@
 		wind_effect = current_wind
 
 	current_wind.dir = wind_direction(wind_x, wind_y)
-	current_wind.alpha = min(255, 5 + wind_strength * 25)
+	// Faint where MILLA starts reporting wind, full next to a fresh hull breach.
+	current_wind.alpha = clamp(5 + 25 * sqrt(max(wind_strength, 0) / MILLA_WIND_REPORT_Q), 30, 255)
 	return TRUE
 
 /// Do not call this directly. Use get_readonly_air or implement /datum/milla_safe.

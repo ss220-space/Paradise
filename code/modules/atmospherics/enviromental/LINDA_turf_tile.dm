@@ -51,13 +51,16 @@
 	UNSETEMPTY(new_overlay_types)
 	src.atmos_overlay_types = new_overlay_types
 
-/// Pushes what lies on this windy tile. `wind_strength` is |flow| * moles / MOLES_CELLSTANDARD from MILLA's record for this tile.
+/// Pushes what lies on this windy tile. `wind_strength` is the dynamic pressure q = |flow|^2 * MOLES_CELLSTANDARD / moles from MILLA's record for this tile.
 /turf/proc/high_pressure_movements(flow_x, flow_y, wind_strength)
 	var/direction = wind_direction(flow_x, flow_y)
 	if(direction == NONE)
 		return
 	// One force per tile; each atom divides it by its own grip.
-	var/force = SSair.air_push_force_scale * sqrt(max(wind_strength, 0))
+	var/force = SSair.air_push_force_scale * max(wind_strength, 0)
+	// Strong enough to knock a standing human over: people nearby hear the hole.
+	if(force >= SSair.air_push_r_slip * MOVE_RESIST_DEFAULT)
+		wind_hole_sound()
 	// Objects use the tile's gravity, looked up once and only if one is here; living mobs keep their own.
 	var/gravity
 	var/gravity_known = FALSE
@@ -76,6 +79,23 @@
 			gravity_known = TRUE
 
 		M.experience_pressure_difference(force, direction, gravity)
+
+/// Plays the wind at this tile when it borders space, at most once per AIR_PUSH_SOUND_COOLDOWN.
+/turf/proc/wind_hole_sound()
+	return
+
+/turf/simulated/wind_hole_sound()
+	if(world.time < next_wind_hole_sound)
+		return
+	// Also when no space is next to it, so a tile far from the hole does not look again every cycle.
+	next_wind_hole_sound = world.time + AIR_PUSH_SOUND_COOLDOWN
+	for(var/direction in GLOB.cardinal)
+		if(isspaceturf(get_step(src, direction)))
+			play_wind_hole_sound()
+			return
+
+/turf/simulated/proc/play_wind_hole_sound()
+	playsound(src, 'sound/effects/space_wind.ogg', 60, TRUE)
 
 /proc/wind_direction(flow_x, flow_y)
 	var/direction = NONE
@@ -120,8 +140,8 @@
 	if(since_last < AIR_PUSH_COOLDOWN / 2 || throwing)
 		return AIR_PUSH_NONE
 	last_high_pressure_movement_time = world.time
-	if(r >= SSair.air_push_r_throw && SSair.air_push_throws_this_cycle < SSair.air_push_throw_cap)
-		SSair.air_push_throws_this_cycle++
+	if(r >= SSair.air_push_r_throw && SSair.air_push_throw_budget >= 1)
+		SSair.air_push_throw_budget--
 		air_throw(direction, r)
 		return AIR_PUSH_THROW
 	air_slip(direction, r)
