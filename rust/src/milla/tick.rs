@@ -1,4 +1,4 @@
-use crate::milla::flux::{self, AirSettings};
+use crate::milla::flux::{self, AirModel, AirSettings};
 use crate::milla::model::*;
 use crate::milla::simulate;
 use crate::milla::statics::*;
@@ -7,6 +7,7 @@ use meowtonin::ByondError;
 use meowtonin::ByondResult;
 use rayon::prelude::*;
 use scc::Bag;
+use std::cell::Cell;
 use std::error::Error;
 use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 use thread_priority;
@@ -99,6 +100,7 @@ pub(crate) fn tick_z_level(
     // is, so `prev` came out the same, and this tick would copy it back unchanged.
     if prev.is_settled() && next.is_settled() {
         next.mark_computed_from(&prev);
+        next.post_record.valid = false;
         // A level that became all space and settled while dense still turns sparse.
         next.choose_store();
         return Ok(());
@@ -106,7 +108,8 @@ pub(crate) fn tick_z_level(
 
     // Initialize the new frame as a copy of the old one: only the chunks that may differ when
     // they are known, the whole level otherwise.
-    match next.chunks_to_copy_from(&prev) {
+    let copied = next.chunks_to_copy_from(&prev);
+    match copied {
         Some(chunks) => {
             next.copy_chunks_from(&prev, &chunks);
             #[cfg(test)]
@@ -115,20 +118,31 @@ pub(crate) fn tick_z_level(
         None => next.copy_from(&prev),
     }
     next.start_change_record();
+    // This buffer's own record, from the tick before last; a tick that stops part way leaves
+    // none.
+    let own_record = std::mem::take(&mut next.post_record);
 
     if !prev.is_frozen() {
+        next.start_flow_marks();
         if !next.walls_valid() {
             simulate::find_walls(&mut next);
         }
-        flux::flow(&prev, &mut next, settings)?;
-        let all_space = simulate::post_process(
+        let stats = flux::flow(&prev, &mut next, settings)?;
+        let all_flowed = settings.model == AirModel::Legacy || stats.fell_back;
+        let flowed = flow_touched(&prev, &next, all_flowed);
+        let plan = plan_post(&prev, &own_record, copied.as_ref(), &flowed, settings);
+        let mut marks = simulate::PostMarks::default();
+        let all_space = simulate::post_process_with(
             &prev,
             &mut next,
             &environments,
             new_interesting_tiles,
             z,
             settings.reaction_scale,
+            plan.as_ref(),
+            &mut marks,
         )?;
+        record_post(&mut next, &flowed, plan.as_ref(), &marks, settings);
 
         next.active_pressure_chunks.clear();
         next.mark_ticked(all_space);
@@ -205,13 +219,19 @@ pub(crate) fn tick_group(
     if (0..group.len()).all(|m| prevs[m].is_settled() && nexts[m].is_settled()) {
         for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
             next.mark_computed_from(prev);
+            next.post_record.valid = false;
             next.keep_dense();
         }
         return Ok(());
     }
 
+    // Taken out of the thread's slot and put back at the end, so that a group ticked on this
+    // thread while this one waits gets a buffer of its own.
+    let mut members = GROUP_MEMBERS.take();
+    members.clear();
     for (prev, next) in prevs.iter().zip(nexts.iter_mut()) {
-        match next.chunks_to_copy_from(prev) {
+        let copied = next.chunks_to_copy_from(prev);
+        match copied {
             Some(chunks) => {
                 next.copy_chunks_from(prev, &chunks);
                 #[cfg(test)]
@@ -224,6 +244,8 @@ pub(crate) fn tick_group(
         // `next`s dense), so the level is joined on this tick too.
         next.keep_dense();
         next.start_change_record();
+        // This buffer's own record, from the tick before last (see `tick_z_level`).
+        members.push((copied, std::mem::take(&mut next.post_record)));
     }
 
     // The levels that take part, and the links between neighbours in the chain that both do.
@@ -243,6 +265,7 @@ pub(crate) fn tick_group(
     let mut live_nexts: Vec<&mut ZLevel> = Vec::with_capacity(live.len());
     for (m, next) in nexts.iter_mut().enumerate() {
         if live.contains(&m) {
+            next.start_flow_marks();
             if !next.walls_valid() {
                 simulate::find_walls(next);
             }
@@ -250,17 +273,27 @@ pub(crate) fn tick_group(
         }
     }
     let live_prevs: Vec<&ZLevel> = live.iter().map(|&m| &*prevs[m]).collect();
-    flux::flow_group(&live_prevs, &mut live_nexts, &links, &parity, settings)?;
+    let stats = flux::flow_group(&live_prevs, &mut live_nexts, &links, &parity, settings)?;
+    let all_flowed = settings.model == AirModel::Legacy || stats.fell_back;
     for (at, &m) in live.iter().enumerate() {
         let next = &mut *live_nexts[at];
-        let all_space = simulate::post_process(
-            live_prevs[at],
+        let prev = live_prevs[at];
+        // The joint flow wrote each member through its own tiles, so the marks are per member.
+        let flowed = flow_touched(prev, next, all_flowed);
+        let (copied, own_record) = &members[m];
+        let plan = plan_post(prev, own_record, copied.as_ref(), &flowed, settings);
+        let mut marks = simulate::PostMarks::default();
+        let all_space = simulate::post_process_with(
+            prev,
             next,
             &environments,
             new_interesting_tiles,
             group[m] as i32,
             settings.reaction_scale,
+            plan.as_ref(),
+            &mut marks,
         )?;
+        record_post(next, &flowed, plan.as_ref(), &marks, settings);
         next.active_pressure_chunks.clear();
         next.mark_ticked(all_space);
     }
@@ -271,8 +304,146 @@ pub(crate) fn tick_group(
         next.keep_dense();
         next.finish_change_record(prev);
     }
+    GROUP_MEMBERS.set(members);
 
     Ok(())
+}
+
+thread_local! {
+    /// `tick_group`'s per-member state, by member: the chunks its copy took (None after a whole
+    /// copy) and its buffer's own `PostRecord` from the tick before last. Kept per thread, so a
+    /// tick allocates it only for a group larger than any this thread ticked before (or after a
+    /// tick that failed part way, which drops it).
+    static GROUP_MEMBERS: Cell<Vec<(Option<ChunkSet>, PostRecord)>> =
+        const { Cell::new(Vec::new()) };
+}
+
+/// The chunks where the flow phase (`find_walls` and the flow) left a tile different from `prev`
+/// on a copied field: the chunks it marked whose tiles differ, or every chunk when the legacy
+/// model or a fallback moved the air (`all_flowed`), which mark nothing.
+fn flow_touched(prev: &ZLevel, next: &ZLevel, all_flowed: bool) -> ChunkSet {
+    if all_flowed {
+        return ChunkSet::all();
+    }
+    #[cfg(test)]
+    if MARKS_ASSERT.get() {
+        assert_marks_cover(prev, next);
+    }
+    let mut flowed = ChunkSet::default();
+    for chunk in next.flow_marks().iter() {
+        if next.chunk_differs(prev, chunk) {
+            flowed.insert(chunk);
+        }
+    }
+    flowed
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test only: this thread's ticks skip nothing in `post_process`, as before 27h.
+    pub(crate) static NO_SKIP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Test only: this thread's ticks check `assert_marks_cover` after every flow; off, a missing
+    /// mark shows only in what the tick computes.
+    pub(crate) static MARKS_ASSERT: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// The skip set of this tick's `post_process` (see `simulate::SkipPlan`), None when it is empty.
+/// `own_record` is `next`'s record from the tick before last, `copied` the chunks this tick
+/// copied (`prev`'s changed and written chunks and `next`'s written ones; None after a whole copy,
+/// when nothing is known), `flowed` the chunks the flow phase changed.
+fn plan_post(
+    prev: &ZLevel,
+    own_record: &PostRecord,
+    copied: Option<&ChunkSet>,
+    flowed: &ChunkSet,
+    settings: &AirSettings,
+) -> Option<simulate::SkipPlan> {
+    #[cfg(test)]
+    if NO_SKIP.get() {
+        return None;
+    }
+    let last = &prev.post_record;
+    let copied = copied?;
+    if !last.valid || last.scale != settings.reaction_scale.to_bits() {
+        return None;
+    }
+    let blocked = last.quiet.complement().union(flowed).union(copied);
+    let n = COPY_CHUNKS_PER_SIDE;
+    let mut skip = ChunkSet::default();
+    for chunk in 0..CHUNKS {
+        let (cx, cy) = (chunk / n, chunk % n);
+        if blocked.contains(chunk)
+            || (cx > 0 && blocked.contains(chunk - n))
+            || (cx + 1 < n && blocked.contains(chunk + n))
+            || (cy > 0 && blocked.contains(chunk - 1))
+            || (cy + 1 < n && blocked.contains(chunk + 1))
+        {
+            continue;
+        }
+        skip.insert(chunk);
+    }
+    if skip.is_empty() {
+        return None;
+    }
+    let own_quiet = if own_record.valid {
+        own_record.quiet
+    } else {
+        ChunkSet::default()
+    };
+    Some(simulate::SkipPlan {
+        zero: skip.intersection(&own_quiet.complement()),
+        nonspace: skip.intersection(&last.nonspace),
+        skip,
+    })
+}
+
+/// Records what this tick's `post_process` left for the next tick's skip set (`PostRecord`).
+fn record_post(
+    next: &mut ZLevel,
+    flowed: &ChunkSet,
+    plan: Option<&simulate::SkipPlan>,
+    marks: &simulate::PostMarks,
+    settings: &AirSettings,
+) {
+    let busy = next
+        .changed_chunks()
+        .union(flowed)
+        .union(&marks.conducted)
+        .union(&marks.interesting)
+        .union(&marks.left_set);
+    let carried = plan.map_or(ChunkSet::default(), |plan| plan.nonspace);
+    next.post_record = PostRecord {
+        valid: true,
+        quiet: busy.complement(),
+        nonspace: marks.nonspace.union(&carried),
+        scale: settings.reaction_scale.to_bits(),
+    };
+    #[cfg(test)]
+    {
+        next.skipped_tiles += marks.skipped_tiles;
+        next.skipped_chunks = marks.skipped;
+    }
+}
+
+/// After the flow phase, every tile that differs from `prev` on a copied field is in a chunk it
+/// marked: a write site without `LevelTilesMut::touch` fails every test that ticks.
+#[cfg(test)]
+fn assert_marks_cover(prev: &ZLevel, next: &ZLevel) {
+    use crate::milla::constants::MAP_SIZE;
+    let marks = next.flow_marks();
+    for index in 0..MAP_SIZE * MAP_SIZE {
+        if !next
+            .get_tile(index)
+            .same_copied_fields(prev.get_tile(index))
+        {
+            assert!(
+                marks.contains(ChunkSet::chunk_of(index)),
+                "the flow changed ({}, {}) without marking its chunk",
+                index / MAP_SIZE,
+                index % MAP_SIZE
+            );
+        }
+    }
 }
 
 /// After a partial copy, every tile of `next` matches `prev` bit for bit on what
@@ -817,6 +988,9 @@ mod tests {
         if !same(a.gases.moles(), b.gases.moles()) {
             return Some("moles");
         }
+        if !same(a.gases.heat_capacity(), b.gases.heat_capacity()) {
+            return Some("heat_capacity");
+        }
         if !same(a.thermal_energy, b.thermal_energy) {
             return Some("thermal_energy");
         }
@@ -1032,7 +1206,41 @@ mod tests {
         buffers.create_environment(environment);
         buffers.init_to(2);
         build_station(&buffers, 0);
+        build_quiet_room(&buffers, 0);
         buffers
+    }
+
+    /// A walled room of still nitrogen that neither cools nor heats, at (100..=140, 100..=140):
+    /// once settled, `post_process` skips its chunks (27h).
+    fn build_quiet_room(buffers: &Buffers, z: i32) {
+        const NO_DECAY: f32 = 3.0;
+        for x in 99..=141 {
+            for y in 99..=141 {
+                if x == 99 || x == 141 || y == 99 || y == 141 {
+                    set_tile(
+                        buffers,
+                        (x, y, z),
+                        Some(SOLID),
+                        Some(SEALED),
+                        None,
+                        &[],
+                        None,
+                    );
+                } else {
+                    let n2 = [(GAS_N2, 100.0)];
+                    let at = (x, y, z);
+                    set_tile(
+                        buffers,
+                        at,
+                        Some(OPEN),
+                        Some(NO_DECAY),
+                        None,
+                        &n2,
+                        Some(270.0),
+                    );
+                }
+            }
+        }
     }
 
     /// Writes to one model before tick `t`, the same for the cut and the uncut one.
@@ -1097,6 +1305,7 @@ mod tests {
                 buffers.clear_and_free_z_levels();
                 buffers.init_to(1);
                 build_station(buffers, 0);
+                build_quiet_room(buffers, 0);
             }
             _ => {}
         }
@@ -1117,6 +1326,7 @@ mod tests {
         let uncut = new_model();
         let mut skipped = [0usize; 4];
         let mut walls_reused = 0;
+        let mut quiet_room_skipped = 0;
         for t in 0..56 {
             write_before_tick(&cut, t);
             write_before_tick(&uncut, t);
@@ -1137,6 +1347,16 @@ mod tests {
             let uncut_report = tick_levels(&uncut, false, settings);
             let when = format!("{:?} tick {t}", settings.model);
             assert_same(&cut, &uncut, &cut_report, &uncut_report, &when);
+            {
+                let active = cut.get_active().read().unwrap();
+                let station = active.0[0].read().unwrap();
+                if station
+                    .skipped_chunks
+                    .contains(ChunkSet::chunk_of(120 * MAP_SIZE + 120))
+                {
+                    quiet_room_skipped += 1;
+                }
+            }
             if t < 12 {
                 assert!(!uncut_report.is_empty(), "{when}: the fire is not reported");
             }
@@ -1159,6 +1379,16 @@ mod tests {
             walls_reused >= 45,
             "station walls reused {walls_reused} times"
         );
+        // The quiet room's middle chunk was skipped on most ticks, under the flux model only:
+        // the legacy model marks every chunk as flowed.
+        if settings.model == AirModel::Flux {
+            assert!(
+                quiet_room_skipped >= 30,
+                "quiet room skipped {quiet_room_skipped} times"
+            );
+        } else {
+            assert_eq!(quiet_room_skipped, 0);
+        }
     }
 
     /// What the next tick on level `z` copies: the chunks, or None for the whole level.

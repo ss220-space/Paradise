@@ -616,6 +616,41 @@ impl ChunkSet {
     pub(crate) fn iter(&self) -> impl Iterator<Item = usize> + '_ {
         (0..COPY_CHUNKS_PER_SIDE * COPY_CHUNKS_PER_SIDE).filter(|&chunk| self.contains(chunk))
     }
+    /// Every chunk of a level.
+    pub(crate) fn all() -> ChunkSet {
+        ChunkSet([u64::MAX; COPY_CHUNK_WORDS])
+    }
+    /// The chunks of a level that are not in the set.
+    pub(crate) fn complement(&self) -> ChunkSet {
+        ChunkSet(self.0.map(|word| !word))
+    }
+    pub(crate) fn intersection(&self, other: &ChunkSet) -> ChunkSet {
+        let mut words = self.0;
+        for (word, other_word) in words.iter_mut().zip(other.0.iter()) {
+            *word &= other_word;
+        }
+        ChunkSet(words)
+    }
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.iter().all(|&word| word == 0)
+    }
+}
+
+// `ChunkSet::all` and `complement` use whole words.
+const _: () = assert!(COPY_CHUNKS_PER_SIDE * COPY_CHUNKS_PER_SIDE == COPY_CHUNK_WORDS * 64);
+
+/// What the `post_process` of the tick that computed a level left, for a later tick's skip set
+/// (`simulate::SkipPlan`): the chunks where it provably did nothing (no copied field changed by
+/// the flow or by it, every per-buffer field of a tile that is not space 0, no fuel burnt, no
+/// interesting tile, no superconduction that changed a bit), the chunks holding a tile that is not
+/// space, and the tick's reaction scale. Only a tick that ran `post_process` makes it valid; a
+/// store switch, a settled or a frozen tick leaves it invalid.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct PostRecord {
+    pub(crate) valid: bool,
+    pub(crate) quiet: ChunkSet,
+    pub(crate) nonspace: ChunkSet,
+    pub(crate) scale: u32,
 }
 
 /// Tile slots in one chunk: `COPY_CHUNK_SIZE` rows (x) of `COPY_CHUNK_SIZE` tiles (y). Chunks in
@@ -1069,6 +1104,65 @@ pub(crate) trait LevelTilesMut: LevelTiles {
     fn get_pair_mut(&mut self, index1: usize, index2: usize) -> (&mut Tile, &mut Tile);
     /// See `ZLevel::record_change`.
     fn record_change(&mut self, index: usize, prev_tile: &Tile);
+    /// Marks the chunk of the tile at `index` as written by the flow phase (`ZLevel::flow_marks`).
+    /// Every write of `simulate::find_walls` and `flux::flow` calls it, through `mark`.
+    fn touch(&mut self, index: usize);
+}
+
+/// The write sites of the flow phase that mark a chunk (`LevelTilesMut::touch`), one per call of
+/// `mark`. A test turns one of them off (`DROPPED_MARK`) to show that a test needs it; each has
+/// a scenario in `post_skip_tests` in which it alone writes a chunk.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MarkSite {
+    /// `simulate::find_walls`: a wall bit.
+    FindWalls,
+    /// `flux::flow_flux`, a later substep's mixing, summed per cell.
+    MixApply,
+    /// `flux::flow_flux`, the wind of a dense level.
+    WindDense,
+    /// `flux::flow_flux`, the wind of a sparse level.
+    WindSparse,
+    /// `flux::mix`, the first tile (west or south) of a border.
+    MixFirst,
+    /// `flux::mix`, the second tile (east or north) of a border.
+    MixSecond,
+    /// `flux::pass_on`, a cell that air flows into.
+    PassOnTarget,
+    /// `flux::pass_on`, the cell that passes air on.
+    PassOnSource,
+    /// `flux::emit_environment`, a cell an environment's air flows into.
+    EmitTarget,
+    /// `flux::flow_group_flux`, the first substep's mixing across a vertical border.
+    GroupVerticalMix,
+    /// `flux::flow_group_flux`, a later substep's mixing, summed per cell.
+    GroupMixApply,
+    /// `flux::flow_group_flux`, a member's wind.
+    GroupWind,
+    /// `flux::pass_on_group`, a cell that air flows into, on any member.
+    GroupPassOnTarget,
+    /// `flux::pass_on_group`, the cell that passes air on.
+    GroupPassOnSource,
+    /// `flux::emit_environment_group`, a cell an environment's air flows into, on any member.
+    GroupEmitTarget,
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test only: the write site whose `mark` marks nothing on this thread.
+    pub(crate) static DROPPED_MARK: std::cell::Cell<Option<MarkSite>> =
+        const { std::cell::Cell::new(None) };
+}
+
+/// Marks the chunk of the tile at `index`, written at `site` (`LevelTilesMut::touch`).
+#[inline(always)]
+pub(crate) fn mark<L: LevelTilesMut>(level: &mut L, index: usize, site: MarkSite) {
+    #[cfg(test)]
+    if DROPPED_MARK.get() == Some(site) {
+        return;
+    }
+    #[cfg(not(test))]
+    let _ = site;
+    level.touch(index);
 }
 
 /// The run of `tiles`, a dense level's array, for row `x` in chunk column `chunk_y`.
@@ -1101,6 +1195,7 @@ impl LevelTiles for DenseRef<'_> {
 pub(crate) struct DenseMut<'a> {
     tiles: &'a mut [Tile; TILES],
     changed_chunks: &'a mut ChunkSet,
+    flow_marks: &'a mut ChunkSet,
 }
 
 impl LevelTiles for DenseMut<'_> {
@@ -1134,6 +1229,10 @@ impl LevelTilesMut for DenseMut<'_> {
             self.changed_chunks.insert(chunk);
         }
     }
+    #[inline]
+    fn touch(&mut self, index: usize) {
+        self.flow_marks.insert(ChunkSet::chunk_of(index));
+    }
 }
 
 impl LevelTiles for ZLevel {
@@ -1160,6 +1259,10 @@ impl LevelTilesMut for ZLevel {
     #[inline]
     fn record_change(&mut self, index: usize, prev_tile: &Tile) {
         ZLevel::record_change(self, index, prev_tile)
+    }
+    #[inline]
+    fn touch(&mut self, index: usize) {
+        self.flow_marks.insert(ChunkSet::chunk_of(index));
     }
 }
 
@@ -1195,6 +1298,16 @@ pub(crate) struct ZLevel {
     /// already, with no flip since (another level's tick failed), so its chunks do not say where
     /// it differs from `prev`.
     generation: u64,
+    /// What the `post_process` of the tick that computed this level left (`PostRecord`).
+    pub(crate) post_record: PostRecord,
+    /// Chunks the running tick's `find_walls` and flow wrote, from `start_flow_marks`.
+    flow_marks: ChunkSet,
+    /// Test only: tiles `post_process` skipped on this level, over every tick.
+    #[cfg(test)]
+    pub(crate) skipped_tiles: usize,
+    /// Test only: the chunks where the last tick's `post_process` skipped a tile.
+    #[cfg(test)]
+    pub(crate) skipped_chunks: ChunkSet,
 }
 
 /// Write access to one tile for writes from BYOND. Changing the tile's airtight directions or
@@ -1289,6 +1402,12 @@ impl ZLevel {
             written_chunks: ChunkSet::default(),
             chunks_known: false,
             generation: 0,
+            post_record: PostRecord::default(),
+            flow_marks: ChunkSet::default(),
+            #[cfg(test)]
+            skipped_tiles: 0,
+            #[cfg(test)]
+            skipped_chunks: ChunkSet::default(),
         }
     }
 
@@ -1307,6 +1426,10 @@ impl ZLevel {
             written_chunks: ChunkSet::default(),
             chunks_known: false,
             generation: 0,
+            post_record: PostRecord::default(),
+            flow_marks: ChunkSet::default(),
+            skipped_tiles: 0,
+            skipped_chunks: ChunkSet::default(),
         };
         level.convert_to(kind);
         level.pinned = Some(kind);
@@ -1356,6 +1479,7 @@ impl ZLevel {
             Store::Sparse(sparse) => Store::Dense(sparse.into_dense()),
         };
         self.sparse_check_in = SPARSE_CHECK_TICKS;
+        self.post_record.valid = false;
     }
 
     /// Before a copy from `other`: takes `other`'s store, so the copy and the tick that follows
@@ -1451,6 +1575,7 @@ impl ZLevel {
             Store::Dense(tiles) => Some(DenseMut {
                 tiles,
                 changed_chunks: &mut self.changed_chunks,
+                flow_marks: &mut self.flow_marks,
             }),
             Store::Sparse(_) => None,
         }
@@ -1720,10 +1845,14 @@ impl ZLevel {
 
     /// `record_change` for every tile of a chunk at once.
     pub(crate) fn record_chunk_change(&mut self, chunk: usize, prev: &ZLevel) {
-        if self.changed_chunks.contains(chunk) {
-            return;
+        if !self.changed_chunks.contains(chunk) && self.chunk_differs(prev, chunk) {
+            self.changed_chunks.insert(chunk);
         }
-        let changed = match (self.uniform_tiles(chunk), prev.uniform_tiles(chunk)) {
+    }
+
+    /// Whether a tile of `chunk` differs from `prev` on a field `Tile::copy_from` copies.
+    pub(crate) fn chunk_differs(&self, prev: &ZLevel, chunk: usize) -> bool {
+        match (self.uniform_tiles(chunk), prev.uniform_tiles(chunk)) {
             (Some(mine), Some(theirs)) => {
                 chunk_classes(chunk).any(|class| !mine[class].same_copied_fields(theirs[class]))
             }
@@ -1733,16 +1862,22 @@ impl ZLevel {
                     .get_tile(index)
                     .same_copied_fields(prev.get_tile(index))
             }),
-        };
-        if changed {
-            self.changed_chunks.insert(chunk);
         }
     }
 
-    /// Test only: the chunks the tick that computed this level recorded as changed.
-    #[cfg(test)]
+    /// The chunks the tick that computed this level recorded as changed.
     pub(crate) fn changed_chunks(&self) -> ChunkSet {
         self.changed_chunks
+    }
+
+    /// Starts the running tick's record of the chunks its `find_walls` and flow write.
+    pub(crate) fn start_flow_marks(&mut self) {
+        self.flow_marks = ChunkSet::default();
+    }
+
+    /// The chunks the running tick's `find_walls` and flow wrote since `start_flow_marks`.
+    pub(crate) fn flow_marks(&self) -> ChunkSet {
+        self.flow_marks
     }
 
     /// Ends a tick that computed this level: what the tick changed is recorded, so the chunks

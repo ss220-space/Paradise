@@ -48,6 +48,7 @@ fn find_walls_in<N: LevelTilesMut>(next: &mut N) {
             };
             // Written only when it changes, so a uniform chunk keeps its one tile.
             if next.get_tile(my_index).wall[axis] != wall {
+                mark(next, my_index, MarkSite::FindWalls);
                 next.get_tile_mut(my_index).wall[axis] = wall;
             }
         }
@@ -389,7 +390,8 @@ fn calculate_flow_coefficients(wind: f32) -> (f32, f32) {
 /// `reaction_scale` is the tick's length over REACTION_REFERENCE_TICK_SECONDS: the tile modes,
 /// superconduction and reactions scale their per-tick amounts by it (see `reaction_scale`).
 ///
-/// Returns whether every tile was space.
+/// Returns whether every tile was space. Test only: the ticks call `post_process_with`.
+#[cfg(test)]
 pub(crate) fn post_process(
     prev: &ZLevel,
     next: &mut ZLevel,
@@ -398,36 +400,246 @@ pub(crate) fn post_process(
     z: i32,
     reaction_scale: f32,
 ) -> ByondResult<bool> {
-    if prev.is_dense() && next.is_dense() {
-        return post_process_dense(
-            &prev.dense().unwrap(),
-            &mut next.dense_mut().unwrap(),
-            environments,
-            new_interesting_tiles,
-            z,
-            reaction_scale,
-        );
+    post_process_with(
+        prev,
+        next,
+        environments,
+        new_interesting_tiles,
+        z,
+        reaction_scale,
+        None,
+        &mut PostMarks::default(),
+    )
+}
+
+/// The chunks a tick's `post_process` skips (27h), from the `PostRecord`s of both buffers and
+/// what the flow changed (`tick::plan_post`). A chunk is in `skip` when it and its four neighbour
+/// chunks were quiet in the last tick's `post_process` (`PostRecord::quiet`), neither the flow
+/// nor a write changed them since, and the reaction scale is the same: every input its tiles
+/// read is then what it was in the last tick, where `post_process` changed nothing, so it would
+/// change nothing now. Superconduction from a tile that runs can still change a tile of such a
+/// chunk this tick; that tile, and the tile to its south, then run as usual (`Pokes`).
+pub(crate) struct SkipPlan {
+    pub(crate) skip: ChunkSet,
+    /// Chunks of `skip` where this buffer may still hold per-buffer fields from an older tick:
+    /// its tiles that are not space get them zeroed, as their `post_process_cell` would.
+    pub(crate) zero: ChunkSet,
+    /// Chunks of `skip` holding a tile that is not space, from the last tick's record.
+    pub(crate) nonspace: ChunkSet,
+}
+
+/// What a `post_process` did per chunk, for the level's `PostRecord`.
+#[derive(Default)]
+pub(crate) struct PostMarks {
+    /// Superconduction changed a bit of a tile in the chunk.
+    pub(crate) conducted: ChunkSet,
+    /// A tile of the chunk was reported as interesting.
+    pub(crate) interesting: ChunkSet,
+    /// A tile of the chunk that is not space was left with fuel burnt or a per-buffer field set.
+    pub(crate) left_set: ChunkSet,
+    /// A tile of the chunk that ran is not space.
+    pub(crate) nonspace: ChunkSet,
+    /// Test only: a tile of the chunk was skipped.
+    #[cfg(test)]
+    pub(crate) skipped: ChunkSet,
+    #[cfg(test)]
+    pub(crate) skipped_tiles: usize,
+}
+
+const POKED_WORDS: usize = (MAP_SIZE * MAP_SIZE).div_ceil(64);
+
+thread_local! {
+    /// The bits of `Pokes::tiles`, kept per thread so that a tick allocates them once.
+    static POKED: std::cell::RefCell<Vec<u64>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The tiles whose heat superconduction changed so far in this `post_process`, by tile index,
+/// and their chunks.
+struct Pokes<'a> {
+    tiles: &'a mut [u64],
+    chunks: ChunkSet,
+}
+
+impl Pokes<'_> {
+    #[inline]
+    fn poke(&mut self, index: usize) {
+        self.tiles[index / 64] |= 1 << (index % 64);
+        self.chunks.insert(ChunkSet::chunk_of(index));
     }
+    #[inline]
+    fn is_poked(&self, index: usize) -> bool {
+        self.tiles[index / 64] & (1 << (index % 64)) != 0
+    }
+    /// Whether the tile at `index` (map y `y`) of a skipped chunk must run: superconduction
+    /// changed it, or changed its north neighbour, which it conducts into. Its east neighbour
+    /// cannot have changed yet: only it and the tile south of that one, which runs later, write
+    /// there.
+    #[inline]
+    fn must_run(&self, index: usize, y: usize) -> bool {
+        self.is_poked(index) || (y + 1 < MAP_SIZE && self.is_poked(index + 1))
+    }
+    /// Whether a run of chunk `chunk` (chunk column `chunk_y`) may hold a tile that must run.
+    #[inline]
+    fn may_run(&self, chunk: usize, chunk_y: usize) -> bool {
+        self.chunks.contains(chunk)
+            || (chunk_y + 1 < COPY_CHUNKS_PER_SIDE && self.chunks.contains(chunk + 1))
+    }
+}
+
+/// Whether a tile holds a per-buffer field that is not zero: what `post_process_cell` resets.
+#[inline]
+fn has_per_buffer_fields(tile: &Tile) -> bool {
+    tile.radiation_energy.to_bits() != 0
+        || tile.hallucination_strength.to_bits() != 0
+        || tile.nuclear_particles.to_bits() != 0
+        || tile.updates != ReasonFlags::NONE
+}
+
+/// Zeroes the per-buffer fields of the tiles of `chunk` that are not space, as their
+/// `post_process_cell` does first; writes only the tiles that need it.
+fn zero_per_buffer_fields<N: LevelTilesMut>(next: &mut N, chunk: usize) {
+    let x0 = (chunk / COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
+    let y0 = (chunk % COPY_CHUNKS_PER_SIDE) * COPY_CHUNK_SIZE;
+    for x in x0..(x0 + COPY_CHUNK_SIZE).min(MAP_SIZE) {
+        for y in y0..(y0 + COPY_CHUNK_SIZE).min(MAP_SIZE) {
+            let index = x * MAP_SIZE + y;
+            let tile = next.get_tile(index);
+            if tile.mode != AtmosMode::Space && has_per_buffer_fields(tile) {
+                let tile = next.get_tile_mut(index);
+                tile.radiation_energy = 0.0;
+                tile.hallucination_strength = 0.0;
+                tile.updates = ReasonFlags::NONE;
+                tile.nuclear_particles = 0.0;
+            }
+        }
+    }
+}
+
+/// `post_process`, skipping what `plan` allows, and recording in `marks` what it did.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn post_process_with(
+    prev: &ZLevel,
+    next: &mut ZLevel,
+    environments: &Box<[Tile]>,
+    new_interesting_tiles: &Bag<InterestingTile>,
+    z: i32,
+    reaction_scale: f32,
+    plan: Option<&SkipPlan>,
+    marks: &mut PostMarks,
+) -> ByondResult<bool> {
+    POKED.with_borrow_mut(|tiles| {
+        tiles.clear();
+        tiles.resize(POKED_WORDS, 0);
+        let mut pokes = Pokes {
+            tiles,
+            chunks: ChunkSet::default(),
+        };
+        let mut all_space = if prev.is_dense() && next.is_dense() {
+            let mut next = next.dense_mut().unwrap();
+            if let Some(plan) = plan {
+                for chunk in plan.zero.iter() {
+                    zero_per_buffer_fields(&mut next, chunk);
+                }
+            }
+            post_process_runs(
+                &prev.dense().unwrap(),
+                &mut next,
+                environments,
+                new_interesting_tiles,
+                z,
+                reaction_scale,
+                plan,
+                marks,
+                &mut pokes,
+                &ChunkSet::default(),
+            )?
+        } else {
+            next.mark_tiles_changing();
+            if let Some(plan) = plan {
+                for chunk in plan.zero.iter() {
+                    if next.uniform_tiles(chunk).is_none() {
+                        zero_per_buffer_fields(next, chunk);
+                    }
+                }
+            }
+            let space_chunks = post_process_space_chunks(prev, next, environments, reaction_scale)?;
+            post_process_runs(
+                prev,
+                next,
+                environments,
+                new_interesting_tiles,
+                z,
+                reaction_scale,
+                plan,
+                marks,
+                &mut pokes,
+                &space_chunks,
+            )?
+        };
+        // A skipped chunk keeps its tiles' modes: no write reached it since the last tick.
+        if plan.is_some_and(|plan| !plan.nonspace.is_empty()) {
+            all_space = false;
+        }
+        Ok(all_space)
+    })
+}
+
+/// The tiles of `post_process` in index order, which superconduction depends on, one chunk's run
+/// of each row at a time: a dense level's array as one, a sparse level's chunks without the
+/// uniform space ones in `space_chunks`, which `post_process_space_chunks` did.
+#[allow(clippy::too_many_arguments)]
+fn post_process_runs<P: LevelTiles, N: LevelTilesMut>(
+    prev: &P,
+    next: &mut N,
+    environments: &Box<[Tile]>,
+    new_interesting_tiles: &Bag<InterestingTile>,
+    z: i32,
+    reaction_scale: f32,
+    plan: Option<&SkipPlan>,
+    marks: &mut PostMarks,
+    pokes: &mut Pokes,
+    space_chunks: &ChunkSet,
+) -> ByondResult<bool> {
     let mut all_space = true;
-    next.mark_tiles_changing();
-    let space_chunks = post_process_space_chunks(prev, next, environments, reaction_scale)?;
-    // In index order, which superconduction depends on, one chunk's run of each row at a time.
     for row in 0..MAP_SIZE {
         for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
-            if space_chunks.contains((row / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + chunk_y) {
+            let chunk = (row / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + chunk_y;
+            if space_chunks.contains(chunk) {
+                continue;
+            }
+            let y0 = chunk_y * COPY_CHUNK_SIZE;
+            let len = COPY_CHUNK_SIZE.min(MAP_SIZE - y0);
+            let skippable = plan.is_some_and(|plan| plan.skip.contains(chunk));
+            if skippable && !pokes.may_run(chunk, chunk_y) {
+                #[cfg(test)]
+                {
+                    marks.skipped.insert(chunk);
+                    marks.skipped_tiles += len;
+                }
                 continue;
             }
             let prev_run = prev.row_run(row, chunk_y);
-            let y0 = chunk_y * COPY_CHUNK_SIZE;
-            for dy in 0..COPY_CHUNK_SIZE.min(MAP_SIZE - y0) {
+            let mut nonspace = false;
+            for dy in 0..len {
                 let my_index = row * MAP_SIZE + y0 + dy;
+                if skippable && !pokes.must_run(my_index, y0 + dy) {
+                    #[cfg(test)]
+                    {
+                        marks.skipped.insert(chunk);
+                        marks.skipped_tiles += 1;
+                    }
+                    continue;
+                }
                 let x = row as i32;
                 let y = (y0 + dy) as i32;
                 let my_tile = prev_run.get(dy);
 
                 // Space that is already empty stays as it is: no write, so a uniform chunk keeps
                 // its one tile.
-                if my_tile.mode != AtmosMode::Space || !space_is_empty(next.get_tile(my_index)) {
+                if N::DENSE
+                    || my_tile.mode != AtmosMode::Space
+                    || !space_is_empty(next.get_tile(my_index))
+                {
                     let my_next_tile = next.get_tile_mut(my_index);
                     apply_tile_mode(my_next_tile, environments, reaction_scale)?;
                 }
@@ -440,63 +652,70 @@ pub(crate) fn post_process(
                     continue;
                 }
                 all_space = false;
+                nonspace = true;
                 post_process_cell(
                     x,
                     y,
                     z,
                     my_index,
+                    chunk,
                     my_tile,
                     next,
                     new_interesting_tiles,
                     reaction_scale,
+                    marks,
+                    pokes,
                 )?;
+            }
+            if nonspace {
+                marks.nonspace.insert(chunk);
             }
         }
     }
     Ok(all_space)
 }
 
-/// `post_process` for a dense level: every tile in index order, as the store before chunks ran
-/// it.
-fn post_process_dense(
-    prev: &DenseRef,
-    next: &mut DenseMut,
-    environments: &Box<[Tile]>,
-    new_interesting_tiles: &Bag<InterestingTile>,
-    z: i32,
+/// The bits superconduction changes in a tile.
+#[inline]
+fn heat_bits(tile: &Tile) -> [u32; 3] {
+    [
+        tile.thermal_energy.to_bits(),
+        tile.hotspot_temperature.to_bits(),
+        tile.hotspot_volume.to_bits(),
+    ]
+}
+
+/// `superconduct` from the tile at `my_index` into its east or north neighbour, recording a
+/// change of either tile in `marks` and of the neighbour in `pokes`.
+#[allow(clippy::too_many_arguments)]
+#[inline(always)]
+fn conduct(
+    my_next_tile: &mut Tile,
+    their_next_tile: &mut Tile,
+    my_index: usize,
+    their_index: usize,
+    is_east: bool,
     reaction_scale: f32,
-) -> ByondResult<bool> {
-    let mut all_space = true;
-    for my_index in 0..MAP_SIZE * MAP_SIZE {
-        let x = (my_index / MAP_SIZE) as i32;
-        let y = (my_index % MAP_SIZE) as i32;
-        let my_tile = prev.get_tile(my_index);
-
-        {
-            let my_next_tile = next.get_tile_mut(my_index);
-            apply_tile_mode(my_next_tile, environments, reaction_scale)?;
-        }
-
-        if let AtmosMode::Space = my_tile.mode {
-            // Space doesn't superconduct, has no reactions, doesn't need to be sanitized, and is never interesting. (Take that, astrophysicists and astronomers!)
-            // This was the tile's last write this tick: superconduction from earlier tiles
-            // skips space, and later tiles only write their east and north neighbours.
-            next.record_change(my_index, my_tile);
-            continue;
-        }
-        all_space = false;
-        post_process_cell(
-            x,
-            y,
-            z,
-            my_index,
-            my_tile,
-            next,
-            new_interesting_tiles,
-            reaction_scale,
-        )?;
+    marks: &mut PostMarks,
+    pokes: &mut Pokes,
+) {
+    let mine = heat_bits(my_next_tile);
+    let theirs = heat_bits(their_next_tile);
+    superconduct(
+        my_next_tile,
+        their_next_tile,
+        is_east,
+        false,
+        reaction_scale,
+    );
+    let their_change = heat_bits(their_next_tile) != theirs;
+    if their_change || heat_bits(my_next_tile) != mine {
+        marks.conducted.insert(ChunkSet::chunk_of(my_index));
+        marks.conducted.insert(ChunkSet::chunk_of(their_index));
     }
-    Ok(all_space)
+    if their_change {
+        pokes.poke(their_index);
+    }
 }
 
 /// `post_process` for one tile that is not space, after its mode is applied: superconduction
@@ -509,10 +728,13 @@ fn post_process_cell<N: LevelTilesMut>(
     y: i32,
     z: i32,
     my_index: usize,
+    chunk: usize,
     my_tile: &Tile,
     next: &mut N,
     new_interesting_tiles: &Bag<InterestingTile>,
     reaction_scale: f32,
+    marks: &mut PostMarks,
+    pokes: &mut Pokes,
 ) -> ByondResult<()> {
     for (dx, dy) in AXES {
         let their_index = match ZLevel::maybe_get_index(x + dx, y + dy) {
@@ -523,12 +745,30 @@ fn post_process_cell<N: LevelTilesMut>(
         if N::DENSE {
             let (my_next_tile, their_next_tile) = next.get_pair_mut(my_index, their_index);
             if their_next_tile.mode != AtmosMode::Space {
-                superconduct(my_next_tile, their_next_tile, dx > 0, false, reaction_scale);
+                conduct(
+                    my_next_tile,
+                    their_next_tile,
+                    my_index,
+                    their_index,
+                    dx > 0,
+                    reaction_scale,
+                    marks,
+                    pokes,
+                );
             }
         } else if next.get_tile(their_index).mode != AtmosMode::Space {
             // Read first: a pair access would give a uniform space chunk its own tiles.
             let (my_next_tile, their_next_tile) = next.get_pair_mut(my_index, their_index);
-            superconduct(my_next_tile, their_next_tile, dx > 0, false, reaction_scale);
+            conduct(
+                my_next_tile,
+                their_next_tile,
+                my_index,
+                their_index,
+                dx > 0,
+                reaction_scale,
+                marks,
+                pokes,
+            );
         }
     }
 
@@ -554,9 +794,17 @@ fn post_process_cell<N: LevelTilesMut>(
 
         // Sanitize the tile, to avoid negative/NaN/infinity spread.
         sanitize(my_next_tile, my_tile);
+
+        // A burn (the only place `react` draws a random number) or a per-buffer field keeps the
+        // chunk out of the next tick's skip set.
+        if my_next_tile.fuel_burnt.to_bits() != 0 || has_per_buffer_fields(my_next_tile) {
+            marks.left_set.insert(chunk);
+        }
     }
 
-    check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)?;
+    if check_interesting(x, y, z, next, my_tile, my_index, new_interesting_tiles)? {
+        marks.interesting.insert(chunk);
+    }
     // Superconduction only writes the east and north neighbours, which come later in this
     // loop, so nothing writes this tile again this tick.
     next.record_change(my_index, my_tile);
@@ -653,7 +901,8 @@ pub(crate) fn sanitize(my_next_tile: &mut Tile, my_tile: &Tile) -> bool {
 }
 
 #[allow(clippy::if_same_then_else)]
-/// Checks a tile to see if it's "interesting" and should be sent to BYOND.
+/// Checks a tile to see if it's "interesting" and should be sent to BYOND. Returns whether it
+/// was.
 pub(crate) fn check_interesting<N: LevelTilesMut>(
     x: i32,
     y: i32,
@@ -662,7 +911,7 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
     my_tile: &Tile,
     my_index: usize,
     new_interesting_tiles: &Bag<InterestingTile>,
-) -> ByondResult<()> {
+) -> ByondResult<bool> {
     let mut reasons: ReasonFlags = ReasonFlags::empty();
     {
         let my_next_tile = next.get_tile_mut(my_index);
@@ -810,7 +1059,7 @@ pub(crate) fn check_interesting<N: LevelTilesMut>(
         });
     }
 
-    Ok(())
+    Ok(!reasons.is_empty())
 }
 
 /// D-033: the factor that scales one per-tick amount to a tick shorter than

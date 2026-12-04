@@ -742,6 +742,7 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
         for at in 0..s.mixed.len() {
             let i = s.mixed[at] as usize;
             s.flags[i] &= !MIXED;
+            mark(next, i, MarkSite::MixApply);
             let tile = next.get_tile_mut(i);
             for gas in 0..GAS_COUNT {
                 tile.gases.values[gas] += s.mix_gases[i][gas];
@@ -853,6 +854,7 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
                 let i = x * MAP_SIZE + y;
                 let wind = tile_wind(s, i, y, prev.get_tile(i).wind);
                 if next.get_tile(i).wind != wind {
+                    mark(next, i, MarkSite::WindDense);
                     next.get_tile_mut(i).wind = wind;
                 }
             }
@@ -871,6 +873,7 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
                     let y = i - x * MAP_SIZE;
                     let wind = tile_wind(s, i, y, prev_run.get(dy).wind);
                     if next.get_tile(i).wind != wind {
+                        mark(next, i, MarkSite::WindSparse);
                         next.get_tile_mut(i).wind = wind;
                     }
                 }
@@ -1097,6 +1100,7 @@ fn mix<P: LevelTiles, N: LevelTilesMut>(
         return;
     };
     if write_i {
+        mark(next, i, MarkSite::MixFirst);
         let tile = next.get_tile_mut(i);
         for gas in 0..GAS_COUNT {
             tile.gases.values[gas] += delta[gas];
@@ -1105,6 +1109,7 @@ fn mix<P: LevelTiles, N: LevelTilesMut>(
         tile.thermal_energy += energy;
     }
     if write_j {
+        mark(next, j, MarkSite::MixSecond);
         let tile = next.get_tile_mut(j);
         for gas in 0..GAS_COUNT {
             tile.gases.values[gas] -= delta[gas];
@@ -1217,6 +1222,7 @@ fn pass_on<N: LevelTilesMut>(
         let j = neighbour(i, dir).unwrap();
         match kind[j] {
             CELL => {
+                mark(next, j, MarkSite::PassOnTarget);
                 let tile = next.get_tile_mut(j);
                 for gas in 0..GAS_COUNT {
                     tile.gases.values[gas] += (gases[gas] as f64 * share) as f32;
@@ -1233,6 +1239,7 @@ fn pass_on<N: LevelTilesMut>(
             _ => {}
         }
     }
+    mark(next, i, MarkSite::PassOnSource);
     let tile = next.get_tile_mut(i);
     for gas in 0..GAS_COUNT {
         tile.gases.values[gas] = (gases[gas] as f64 * (1.0 - phi)) as f32;
@@ -1265,6 +1272,7 @@ fn emit_environment<P: LevelTiles, N: LevelTilesMut>(
             continue;
         }
         let share = flux[dir] / moles;
+        mark(next, j, MarkSite::EmitTarget);
         let tile = next.get_tile_mut(j);
         for gas in 0..GAS_COUNT {
             tile.gases.values[gas] += (environment.gases.values[gas] as f64 * share) as f32;
@@ -1868,6 +1876,7 @@ fn flow_group_flux<P: LevelTiles>(
                         continue;
                     }
                     if substep == 0 {
+                        mark(&mut nexts[m], i, MarkSite::GroupVerticalMix);
                         let tile = nexts[m].get_tile_mut(i);
                         for gas in 0..GAS_COUNT {
                             tile.gases.values[gas] += sign * delta[gas];
@@ -1885,6 +1894,7 @@ fn flow_group_flux<P: LevelTiles>(
             for at in 0..s.mixed.len() {
                 let i = s.mixed[at] as usize;
                 s.flags[i] &= !MIXED;
+                mark(next, i, MarkSite::GroupMixApply);
                 let tile = next.get_tile_mut(i);
                 for gas in 0..GAS_COUNT {
                     tile.gases.values[gas] += s.mix_gases[i][gas];
@@ -2032,6 +2042,7 @@ fn flow_group_flux<P: LevelTiles>(
                 let i = x * MAP_SIZE + y;
                 let wind = tile_wind(s, i, y, prev.get_tile(i).wind);
                 if next.get_tile(i).wind != wind {
+                    mark(next, i, MarkSite::GroupWind);
                     next.get_tile_mut(i).wind = wind;
                 }
             }
@@ -2072,6 +2083,7 @@ fn pass_on_group(
         let (q, j, kind) = targets[slot];
         match kind {
             CELL => {
+                mark(&mut nexts[q], j, MarkSite::GroupPassOnTarget);
                 let tile = nexts[q].get_tile_mut(j);
                 for gas in 0..GAS_COUNT {
                     tile.gases.values[gas] += (gases[gas] as f64 * share) as f32;
@@ -2088,6 +2100,7 @@ fn pass_on_group(
             _ => {}
         }
     }
+    mark(&mut nexts[m], i, MarkSite::GroupPassOnSource);
     let tile = nexts[m].get_tile_mut(i);
     for gas in 0..GAS_COUNT {
         tile.gases.values[gas] = (gases[gas] as f64 * (1.0 - phi)) as f32;
@@ -2120,6 +2133,7 @@ fn emit_environment_group<P: LevelTiles>(
             continue;
         }
         let share = flux[slot] / moles;
+        mark(&mut nexts[q], j, MarkSite::GroupEmitTarget);
         let tile = nexts[q].get_tile_mut(j);
         for gas in 0..GAS_COUNT {
             tile.gases.values[gas] += (environment.gases.values[gas] as f64 * share) as f32;

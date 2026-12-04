@@ -15,6 +15,8 @@ mod flux;
 #[cfg(test)]
 mod group_tests;
 mod model;
+#[cfg(test)]
+mod post_skip_tests;
 mod simulate;
 mod statics;
 mod tick;
