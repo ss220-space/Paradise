@@ -89,6 +89,8 @@
 	var/turf/end_turf = get_turf(marked_computer)
 	if(end_turf.z != start_turf.z)
 		flayer.send_swarm_message("Соединение между [target.declent_ru(INSTRUMENTAL)] и [marked_computer.declent_ru(INSTRUMENTAL)] слишком нестабильно!")
+		skip_next_cooldown = TRUE
+		return FALSE
 
 	user.visible_message(
 		span_danger("[user] дематериализу[PLUR_ET_YUT(user)]ся и прыга[PLUR_ET_YUT(user)] сквозь экран [target.declent_ru(GENITIVE)]!"),
@@ -99,20 +101,25 @@
 	var/matrix/previous = user.transform
 	var/matrix/shrank = user.transform.Scale(0.25)
 	var/direction = get_dir(user, target)
-	var/list/direction_signs = list(0, 0)
+	var/list/direction_signs = list((direction & EAST) ? 1 : ((direction & WEST) ? -1 : 0), (direction & NORTH) ? 1 : ((direction & SOUTH) ? -1 : 0))
 	animate(user, 0.5 SECONDS, 0, transform = shrank, pixel_x = 32 * direction_signs[1], pixel_y = 32 * direction_signs[2], dir = direction, easing = BACK_EASING|EASE_IN) //Blue skadoo, we can too!
 	user.Immobilize(0.5 SECONDS)
-	sleep(0.5 SECONDS)
-	target.Beam(marked_computer, icon_state = "rped_upgrade", icon = 'icons/effects/effects.dmi', time = 3 SECONDS, maxdistance = INFINITY)
-	playsound(start_turf, 'sound/items/pshoom.ogg', 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+	addtimer(CALLBACK(src, PROC_REF(finish_recall), user, target, marked_computer, previous, start_turf, end_turf), 0.5 SECONDS)
+	return TRUE
 
+/datum/action/cooldown/spell/flayer/computer_recall/proc/finish_recall(mob/living/user, obj/target, obj/destination, matrix/previous, turf/start_turf, turf/end_turf)
+	if(QDELETED(user) || QDELETED(target) || QDELETED(destination) || !end_turf)
+		return
+	target.Beam(destination, icon_state = "rped_upgrade", icon = 'icons/effects/effects.dmi', time = 3 SECONDS, maxdistance = INFINITY)
+	if(start_turf)
+		playsound(start_turf, 'sound/items/pshoom.ogg', 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	playsound(end_turf, 'sound/items/pshoom.ogg', 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	user.forceMove(end_turf)
 	user.pixel_x = 0
 	user.pixel_y = 0
 	user.set_body_position(STANDING_UP)
 	animate(user, 0.5 SECONDS, 0, transform = previous)
-	user.visible_message(span_warning("[user] внезапно пролеза[PLUR_ET_YUT(user)] сквозь монитор [marked_computer.declent_ru(GENITIVE)]!"))
+	user.visible_message(span_warning("[user] внезапно пролеза[PLUR_ET_YUT(user)] сквозь монитор [destination.declent_ru(GENITIVE)]!"))
 	marked_computer = null
 	unset_click_ability(user, FALSE)
 
@@ -122,11 +129,6 @@
 	if(spell_level >= FLAYER_POWER_LEVEL_TWO)
 		cooldown_time = max(cooldown_time / 2, 1 SECONDS)
 	return TRUE
-
-/datum/action/cooldown/spell/flayer/computer_recall/on_apply()
-	..()
-	if(spell_level >= FLAYER_POWER_LEVEL_TWO)
-		cooldown_time = max(cooldown_time - 30 SECONDS, 1 SECONDS)
 
 /datum/action/cooldown/spell/flayer/computer_recall/Trigger(mob/clicker, trigger_flags, atom/target)
 	if(trigger_flags & TRIGGER_SECONDARY_ACTION)
@@ -151,7 +153,7 @@
 	category = FLAYER_CATEGORY_DESTROYER
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 100
-	current_cost = 100
+	static_upgrade_increase = 100
 	spell_max_level = 2
 	click_to_activate = TRUE
 	unset_after_click = FALSE
@@ -193,23 +195,20 @@
 
 		flayer.send_swarm_message(span_notice("Мы возводим кристаллизованный брандмауэр вокруг себя!"))
 		start_turf = null
-		cooldown_time = initial(cooldown_time)
 		return
 
 	if(start_turf && target_turf == start_turf)
 		flayer.send_swarm_message(span_notice("Вы убираете пометку с тайла."))
 		start_turf = null
-		cooldown_time = initial(cooldown_time)
 		return
 
 	if(!start_turf)
 		start_turf = target_turf
-		cooldown_time = 0
+		should_go_on_cooldown = FALSE
 		flayer.send_swarm_message(span_notice("Выберите вторую точку для создания стены."))
 		return
-		should_go_on_cooldown = FALSE
 
-	var/wall_count
+	var/wall_count = 0
 	for(var/turf/T as anything in get_line(target_turf, start_turf))
 		if(max_walls <= wall_count)
 			break
@@ -217,7 +216,6 @@
 		wall_count++
 
 	start_turf = null
-	cooldown_time = initial(cooldown_time)
 
 	unset_click_ability(owner)
 
@@ -230,8 +228,6 @@
 	density = TRUE
 	anchored = TRUE
 	alpha = 200
-	/// Armor ratings for upgraded (level 2) barriers.
-	var/list/upgraded_armor = list(MELEE = 50, BULLET = 50, LASER = 50, ENERGY = 50, BOMB = 50, RAD = 50, FIRE = 50, ACID = 50)
 
 /obj/structure/tech_barrier/get_ru_names()
 	return alist(

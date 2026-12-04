@@ -233,6 +233,10 @@
 /// Reflection of projectiles like carp
 #define TRAIT_DEFLECTS_PROJECTILES "deflects_projectiles"
 
+#define TRAIT_EMP_RESIST "emp_resist"
+#define TRAIT_EMP_IMMUNE "emp_immune"
+#define TRAIT_IPC_JOINTS_SEALED "ipc_joints_sealed"
+
 // MARK: item traits
 #define TRAIT_CMAGGED "cmagged"
 /// Trait to toggle Inugami Gloves built-in defibrillator mode

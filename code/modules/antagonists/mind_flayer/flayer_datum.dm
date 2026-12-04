@@ -72,6 +72,10 @@
 /datum/antagonist/mindflayer/Destroy(force)
 	harvesting = null
 	LAZYCLEARLIST(drained_humans)
+	// Passives only keep their effects while the datum exists, so clean them up here.
+	for(var/datum/mindflayer_passive/passive in powers.Copy())
+		powers -= passive
+		qdel(passive)
 	var/mob/living/user = owner?.current
 	if(user && !QDELETED(user))
 		var/datum/hud/hud = user.hud_used
@@ -241,6 +245,8 @@
 		return
 	to_add.flayer = src
 	to_add.spell_level = 1
+	// The price of the next upgrade: base cost plus one static increase per level already owned.
+	to_add.current_cost = to_add.base_cost + to_add.static_upgrade_increase
 	owner.AddSpell(to_add)
 	powers += to_add
 	to_add.spell_purchased()
@@ -265,7 +271,7 @@
 /// Checks if a mindflayer has a given passive already
 /datum/antagonist/mindflayer/proc/has_passive(datum/mindflayer_passive/to_get)
 	for(var/datum/mindflayer_passive/passive in powers)
-		if(passive.name == to_get.name)
+		if(passive.type == to_get.type)
 			return passive
 	return null
 
@@ -275,14 +281,35 @@
 		return
 	var/datum/mindflayer_passive/existing = has_passive(to_add)
 	if(existing)
+		if(!existing.owner || QDELETED(existing.owner))
+			qdel(to_add)
+			return FALSE
+		existing.on_apply()
+		qdel(to_add)
+		return TRUE
+
+	if(!owner.current)
+		qdel(to_add)
 		return FALSE
 
 	to_add.flayer = src
 	to_add.owner = owner.current
+	to_add.level = 0
 	powers += to_add
+	to_add.on_apply()
+	if(to_add.should_process)
+		START_PROCESSING(SSobj, to_add)
 	check_special_stage_ability(to_add)
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
 	return TRUE
+
+/// Removes a passive ability from the mindflayer, cleaning up its effects
+/datum/antagonist/mindflayer/proc/remove_passive(datum/mindflayer_passive/to_remove)
+	var/datum/mindflayer_passive/existing = has_passive(to_remove)
+	if(!existing)
+		return
+	powers -= existing
+	qdel(existing)
 
 /// Checks if we are eligible to get a special ability for reaching the third stage in a given subclass
 /datum/antagonist/mindflayer/proc/check_special_stage_ability(datum/action/cooldown/spell/flayer/adding_spell)

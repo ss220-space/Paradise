@@ -6,7 +6,7 @@
 	button_icon_state = "swarmprod"
 	spell_max_level = 3
 	base_cost = 50
-	current_cost = 50
+	static_upgrade_increase = 50
 	power_type = FLAYER_INNATE_POWER
 	weapon_type = /obj/item/melee/baton/security/flayerprod
 
@@ -19,7 +19,7 @@
 			return
 		prod = weapon_ref
 	var/obj/item/stock_parts/cell/flayerprod/cell = prod.cell
-	cell.chargerate = cell.chargerate + 200 * spell_level
+	cell.chargerate = initial(cell.chargerate) + 200 * spell_level
 
 /datum/action/cooldown/spell/flayer/weapon/laser
 	name = "Интегрированное лазерное оружие"
@@ -53,7 +53,7 @@
 	stage = 2
 	spell_max_level = 3
 	base_cost = 75
-	current_cost = 75
+	static_upgrade_increase = 75
 	cooldown_time = 25 SECONDS
 	click_to_activate = TRUE
 
@@ -106,7 +106,7 @@
 	button_icon = 'icons/obj/weapons/projectile.dmi'
 	button_icon_state = "shell_cannon"
 	base_cost = 50
-	current_cost = 50
+	static_upgrade_increase = 50
 	spell_max_level = 3
 	category = FLAYER_CATEGORY_DESTROYER
 	power_type = FLAYER_PURCHASABLE_POWER
@@ -124,7 +124,8 @@
 
 	if(spell_level >= 3)
 		var/obj/item/ammo_box/magazine/internal/shot/flayer/internal_magazine = cannon.magazine
-		internal_magazine.max_ammo = initial(internal_magazine.max_ammo) + 1
+		if(internal_magazine)
+			internal_magazine.max_ammo = initial(internal_magazine.max_ammo) + 1
 
 /obj/item/gun/projectile/revolver/doublebarrel/flayer
 	name = "integrated shrapnel cannon"
@@ -166,10 +167,12 @@
 // The cannon forges its ammunition by itself - the player cannot load or unload it by hand.
 /obj/item/gun/projectile/revolver/doublebarrel/flayer/attackby(obj/item/item, mob/user, params)
 	if(isammocasing(item) || isammobox(item))
+		user?.balloon_alert(user, "нельзя заряжать вручную!")
 		return ATTACK_CHAIN_BLOCKED_ALL
 	return ..()
 
 /obj/item/gun/projectile/revolver/doublebarrel/flayer/unload_act(mob/user)
+	user?.balloon_alert(user, "нельзя разряжать вручную!")
 	return
 
 // Spent casings are absorbed by the nanite mass instead of being ejected.
@@ -177,6 +180,9 @@
 	var/obj/item/ammo_casing/spent_casing = chambered
 	chambered = null
 	if(!QDELETED(spent_casing))
+		// The round may still be referenced by the internal magazine; drop it so it cannot be chambered again.
+		if(magazine)
+			magazine.stored_ammo -= spent_casing
 		qdel(spent_casing)
 	if(empty_chamber)
 		chamber_round()

@@ -30,7 +30,6 @@
 		return FALSE
 	spell_level++
 	current_cost += static_upgrade_increase
-	name = "[get_spell_title()][initial(name)]"
 	build_all_button_icons(UPDATE_BUTTON_NAME)
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "upgraded", spell_level))
 	return TRUE
@@ -44,7 +43,6 @@
 		current_cost -= static_upgrade_increase
 	if(current_cost < base_cost)
 		current_cost = base_cost
-	name = "[get_spell_title()][initial(name)]"
 	build_all_button_icons(UPDATE_BUTTON_NAME)
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "degraded", spell_level))
 	return TRUE
@@ -54,36 +52,6 @@
 		flayer.powers -= src
 	flayer = null
 	return ..()
-
-/datum/mindflayer_passive
-	/// Reference to the mindflayer antag datum that owns this passive
-	var/datum/antagonist/mindflayer/flayer
-	/// Current level of the passive
-	var/level = 1
-	/// Max level of the passive
-	var/max_level = 1
-	/// Determines whether the power is always given to the mindflayer or if it must be purchased.
-	var/power_type = FLAYER_UNOBTAINABLE_POWER
-	/// The initial cost of purchasing the passive.
-	var/base_cost = 0
-	/// Should this passive's cost increase by a static amount every purchase? 0 means it will stay the base cost for every upgrade.
-	var/static_upgrade_increase = 0
-	/// The current price to upgrade the passive
-	var/current_cost = 0
-	/// The class that this passive is for or FLAYER_CATEGORY_GENERAL to make it unrelated to a specific tree
-	var/category = FLAYER_CATEGORY_GENERAL
-	/// The current `stage` that we are on for our powers. Currently only hides powers of a higher stage.
-	var/stage = 1
-	/// A brief description of what the passive's upgrades do
-	var/upgrade_info = "This passive needs upgrade info!"
-	/// If the passive checks for a nullification implant/effect, set to FALSE to make it usable despite nullification
-	var/checks_nullification = TRUE
-	/// The name of the passive
-	var/name = "Mindflayer Passive"
-	/// The description of the passive
-	var/desc = "A mindflayer passive."
-	/// Owner mob
-	var/mob/owner
 
 /datum/action/cooldown/spell/flayer/weapon
 	name = "Manifest Weapon"
@@ -209,7 +177,7 @@
 			if(passive.category == category)
 				powers += list(list(
 					"name" = passive.name,
-					"desc" = passive.desc,
+					"desc" = passive.purchase_text,
 					"max_level" = passive.max_level,
 					"cost" = passive.base_cost,
 					"stage" = passive.stage,
@@ -239,7 +207,7 @@
 			"max_level" = passive.max_level,
 			"cost" = passive.current_cost,
 			"upgrade_text" = passive.upgrade_info,
-			"desc" = passive.desc,
+			"desc" = passive.purchase_text,
 			"ability_path" = passive.type
 		))
 
@@ -275,6 +243,10 @@
 		qdel(to_add)
 		return FALSE
 
+	// The price must be known before the affordability check:
+	// first purchase costs base_cost, an upgrade costs the existing spell's current cost.
+	to_add.current_cost = existing_spell ? existing_spell.current_cost : to_add.base_cost
+
 	if(to_add.current_cost > get_swarms())
 		send_swarm_message("Нам нужно ещё [to_add.current_cost - get_swarms()] единиц роя для этого...")
 		qdel(to_add)
@@ -297,7 +269,6 @@
 	if(category_stage[to_add.category] == to_add.stage)
 		category_stage[to_add.category] += 1
 
-	to_add.current_cost = to_add.base_cost
 	adjust_swarms(-to_add.current_cost)
 	add_ability(to_add)
 	return TRUE
@@ -312,20 +283,24 @@
 	if(existing_passive)
 		if(existing_passive.level >= to_add.max_level)
 			send_swarm_message("Эта функция уже достигла своего максимума.")
+			qdel(to_add)
 			return FALSE
 		to_add.current_cost = existing_passive.current_cost
 
 	if(to_add.current_cost > get_swarms())
 		send_swarm_message("Нам нужно ещё [to_add.current_cost - get_swarms()] единиц роя для этого...")
+		qdel(to_add)
 		return FALSE
 
 	if(category_stage[to_add.category] < to_add.stage)
 		send_swarm_message("Нам не хватает всех необходимых знаний для этого.")
+		qdel(to_add)
 		return FALSE
 
 	if(to_add.stage == FLAYER_CAPSTONE_STAGE)
 		if(!can_pick_capstone && !existing_passive)
 			send_swarm_message("Мы уже отказались от этого знания.")
+			qdel(to_add)
 			return FALSE
 		can_pick_capstone = FALSE
 		send_swarm_message("Мы эволюционируем до высшего существа.")
@@ -333,7 +308,9 @@
 		category_stage[to_add.category] += 1
 
 	adjust_swarms(-to_add.current_cost)
-	add_passive(to_add)
+	if(!add_passive(to_add))
+		adjust_swarms(to_add.current_cost) // Refund if the passive could not be applied
+		return FALSE
 	return TRUE
 /*
  * Mindflayer code relies on on_purchase to grant powers and passives.
@@ -349,7 +326,7 @@
 		var/datum/action/cooldown/spell/flayer/to_add = new path(user)
 		return flayer.try_purchase_spell(to_add)
 
-	var/datum/mindflayer_passive/to_add = new path(user) //If its not a spell, it's a passive
+	var/datum/mindflayer_passive/to_add = new path() //If its not a spell, it's a passive; owner is assigned in add_passive()
 	return flayer.try_purchase_passive(to_add)
 
 /// This is the proc that handles spell upgrades, override this to have upgrades change duration/strength etc
