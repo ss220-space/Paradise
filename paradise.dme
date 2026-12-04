@@ -2373,6 +2373,7 @@
 #include "code\modules\antagonists\malf_ai\malf_ai_datum.dm"
 #include "code\modules\antagonists\malf_ai\Malf_Modules.dm"
 #include "code\modules\antagonists\mind_flayer\flayer_datum.dm"
+#include "code\modules\antagonists\mind_flayer\flayer_objectives.dm"
 #include "code\modules\antagonists\mind_flayer\flayer_power.dm"
 #include "code\modules\antagonists\mind_flayer\mindflayer_gamemode.dm"
 #include "code\modules\antagonists\mind_flayer\powers\flayer_buffs.dm"

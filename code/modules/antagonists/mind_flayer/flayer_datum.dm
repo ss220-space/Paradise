@@ -8,7 +8,7 @@
 	wiki_page_name = "Mindflayer"
 	russian_wiki_name = "Пожиратель разума"
 	antag_menu_name = "Пожиратель разума"
-	give_objectives = FALSE
+	give_objectives = TRUE
 
 	/// The current amount of swarms the mind flayer has access to purchase with.
 	var/usable_swarms = 0
@@ -233,6 +233,35 @@
 		var/datum/action/cooldown/spell/flayer/spell = new power_path()
 		add_ability(spell)
 	owner.current.faction += list("flayer")
+/datum/antagonist/mindflayer/give_objectives()
+	if(!owner?.current)
+		return
+
+	add_objective(/datum/objective/swarms)
+
+	if(ismachineperson(owner.current) && prob(25))
+		add_objective(/datum/objective/flayer_download)
+
+	forge_flayer_objectives(3)
+
+	add_objective(/datum/objective/escape)
+
+/datum/antagonist/mindflayer/proc/forge_flayer_objectives(amount)
+	var/list/remaining = get_flayer_objective_pool().Copy()
+	for(var/i in 1 to min(amount, length(remaining)))
+		add_objective(pick_n_take(remaining))
+
+/datum/antagonist/mindflayer/proc/get_flayer_objective_pool()
+	var/static/list/flayer_objective_pool = list(
+		/datum/objective/maroon,
+		/datum/objective/debrain,
+		/datum/objective/protect,
+		/datum/objective/steal,
+	)
+	return flayer_objective_pool
+
+/datum/antagonist/mindflayer/proc/roll_flayer_objective()
+	return pick(get_flayer_objective_pool())
 
 /// Adds a spell ability to the mindflayer and registers it with the mind's spell list.
 /datum/antagonist/mindflayer/proc/add_ability(datum/action/cooldown/spell/flayer/to_add)
