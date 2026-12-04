@@ -93,15 +93,13 @@
 	var/obj/item/weapon_ref
 
 /datum/action/cooldown/spell/flayer/weapon/Destroy(force)
-	if(weapon_ref)
-		qdel(weapon_ref)
-	weapon_ref = null
+	QDEL_NULL(weapon_ref)
 	return ..()
 
 /datum/action/cooldown/spell/flayer/weapon/proc/create_new_weapon()
-	if(!isnull(weapon_ref))
+	if(!QDELETED(weapon_ref))
 		return
-	weapon_ref = new weapon_type(src)
+	weapon_ref = new weapon_type(null)
 	weapon_ref.flags |= ABSTRACT
 	ADD_TRAIT(weapon_ref, TRAIT_NODROP, INNATE_TRAIT)
 
@@ -114,24 +112,23 @@
 		retract(user)
 		return TRUE
 
-	if(weapon_ref && !QDELETED(weapon_ref))
-		qdel(weapon_ref)
+	// The weapon is a persistent object: while retracted it stays in nullspace
+	// and keeps recharging, so its charge/ammo must never be thrown away here.
+	if(QDELETED(weapon_ref))
 		weapon_ref = null
 
-	if(isnull(weapon_ref))
+	if(!weapon_ref)
 		create_new_weapon()
-	if(isnull(weapon_ref))
+	if(!weapon_ref)
 		return FALSE
 
 	if(HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || (!user.get_organ("r_hand") && !user.get_organ("l_hand")))
 		flayer.send_swarm_message("Мы не можем достать [weapon_ref.declent_ru(ACCUSATIVE)] в этой руке...")
-		qdel(weapon_ref)
-		weapon_ref = null
 		return FALSE
 
-	if(!user.put_in_hands(weapon_ref))
-		qdel(weapon_ref)
-		weapon_ref = null
+	if(!user.put_in_hands(weapon_ref) || (user.l_hand != weapon_ref && user.r_hand != weapon_ref))
+		//put_in_hands drops the item on the floor if it fails - hide it in nullspace again
+		weapon_ref.move_to_null_space()
 		return FALSE
 
 	RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(dropkey), override = TRUE)
@@ -141,17 +138,25 @@
 	SIGNAL_HANDLER
 	if(weapon_ref && (host.l_hand == weapon_ref || host.r_hand == weapon_ref))
 		retract(host)
-	return COMPONENT_CANCEL_DROP
+		return COMPONENT_CANCEL_DROP
+	return NONE
 
 /datum/action/cooldown/spell/flayer/weapon/proc/retract(mob/user)
 	SIGNAL_HANDLER
-	if(!user || !weapon_ref || QDELETED(weapon_ref))
+	if(!user)
 		return
 
 	UnregisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
+
+	if(QDELETED(weapon_ref))
+		weapon_ref = null
+		user.update_held_items()
+		return
+
 	user.drop_item_ground(weapon_ref, force = TRUE, silent = TRUE)
-	qdel(weapon_ref)
-	weapon_ref = null
+	// Keep the weapon object alive in nullspace: its cell/ammo keeps recharging
+	// and is not reset to full on the next manifestation.
+	weapon_ref.move_to_null_space()
 	user.update_held_items()
 
 

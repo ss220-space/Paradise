@@ -9,7 +9,6 @@
 	current_cost = 50
 	power_type = FLAYER_INNATE_POWER
 	weapon_type = /obj/item/melee/baton/security/flayerprod
-	cooldown_time = 1 SECONDS
 
 /datum/action/cooldown/spell/flayer/weapon/swarmprod/on_apply()
 	..()
@@ -34,13 +33,14 @@
 	base_cost = 75
 	spell_max_level = 3
 
-/datum/action/cooldown/spell/flayer/weapon/on_apply()
+/datum/action/cooldown/spell/flayer/weapon/laser/on_apply()
 	..()
-	if(!weapon_ref)
+	if(QDELETED(weapon_ref))
 		create_new_weapon()
-
+	if(!istype(weapon_ref, /obj/item/gun/energy/laser/mounted))
+		return
 	var/obj/item/gun/energy/laser/mounted/laser = weapon_ref
-	laser.charge_delay = initial(laser.charge_delay) - 1 * spell_level
+	laser.charge_delay = max(initial(laser.charge_delay) - spell_level, 0)
 
 /datum/action/cooldown/spell/flayer/grapple
 	name = "Встроенный механизм захвата"
@@ -108,7 +108,23 @@
 	base_cost = 50
 	current_cost = 50
 	spell_max_level = 3
+	category = FLAYER_CATEGORY_DESTROYER
+	power_type = FLAYER_PURCHASABLE_POWER
 	weapon_type = /obj/item/gun/projectile/revolver/doublebarrel/flayer
+
+/datum/action/cooldown/spell/flayer/weapon/shotgun/on_apply()
+	..()
+	if(QDELETED(weapon_ref))
+		create_new_weapon()
+	if(!istype(weapon_ref, /obj/item/gun/projectile/revolver/doublebarrel/flayer))
+		return
+
+	var/obj/item/gun/projectile/revolver/doublebarrel/flayer/cannon = weapon_ref
+	cannon.reload_time = max(initial(cannon.reload_time) - 10 SECONDS * (spell_level - 1), 5 SECONDS)
+
+	if(spell_level >= 3)
+		var/obj/item/ammo_box/magazine/internal/shot/flayer/internal_magazine = cannon.magazine
+		internal_magazine.max_ammo = initial(internal_magazine.max_ammo) + 1
 
 /obj/item/gun/projectile/revolver/doublebarrel/flayer
 	name = "integrated shrapnel cannon"
@@ -119,3 +135,48 @@
 	mag_type = /obj/item/ammo_box/magazine/internal/shot/flayer
 	w_class = WEIGHT_CLASS_BULKY
 	flags = ABSTRACT
+	var/reload_time = 30 SECONDS
+	COOLDOWN_DECLARE(recharge_time)
+
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/Initialize(mapload)
+	. = ..()
+	START_PROCESSING(SSobj, src)
+
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/Destroy()
+	. = ..()
+	STOP_PROCESSING(SSobj, src)
+
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/process()
+	if(QDELETED(chambered))
+		var/obj/item/ammo_casing/casing = magazine.get_round()
+		chambered = casing
+
+	if(!COOLDOWN_FINISHED(src, recharge_time))
+		return
+	if(magazine.ammo_count() >= magazine.max_ammo)
+		return
+	magazine.stored_ammo += new magazine.ammo_type
+	COOLDOWN_START(src, recharge_time, reload_time)
+
+	// We do this twice if somehow someone managed to unload their chambered bullet, and it needs reinserting
+	if(QDELETED(chambered))
+		var/obj/item/ammo_casing/casing = magazine.get_round()
+		chambered = casing
+
+// The cannon forges its ammunition by itself - the player cannot load or unload it by hand.
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/attackby(obj/item/item, mob/user, params)
+	if(isammocasing(item) || isammobox(item))
+		return ATTACK_CHAIN_BLOCKED_ALL
+	return ..()
+
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/unload_act(mob/user)
+	return
+
+// Spent casings are absorbed by the nanite mass instead of being ejected.
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/handle_chamber(eject_casing = TRUE, empty_chamber = TRUE)
+	var/obj/item/ammo_casing/spent_casing = chambered
+	chambered = null
+	if(!QDELETED(spent_casing))
+		qdel(spent_casing)
+	if(empty_chamber)
+		chamber_round()
