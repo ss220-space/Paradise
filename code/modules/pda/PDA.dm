@@ -535,6 +535,7 @@ GAME_VERB_SRC(/obj/item/pda, verb_remove_pen, usr, "Извлечь ручку", 
 	for(var/atom/A in src)
 		A.emp_act(severity)
 
+/// Resolves an optional app ringtone, honoring the station-wide PDA glitch.
 /obj/item/pda/proc/get_ringtone_sound(sound_file)
 	if(HAS_TRAIT(SSstation, STATION_TRAIT_PDA_GLITCHED))
 		return SFX_GLITCHED_PDA_RINGTONE

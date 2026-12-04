@@ -1,8 +1,10 @@
+/// Returns the round's shared InCrew Plus plan.
 /proc/get_increw_plus_subscription()
 	var/plan_name = INCREW_PLUS_NAME
 	var/plan_type = /datum/economy_process/subscription/increw_plus
 	return GLOB.all_subscriptions[SUBSCRIPTION_KEY(plan_name, plan_type)]
 
+/// Station-operated plan that enables group chats and outgoing calls in InCrew.
 /datum/economy_process/subscription/increw_plus
 	subscription_name = INCREW_PLUS_NAME
 	description = "Групповые чаты и исходящие звонки InCrew. Первый платёж списывается при подключении."

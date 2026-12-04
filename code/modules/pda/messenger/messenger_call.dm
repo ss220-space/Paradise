@@ -1,5 +1,6 @@
 GLOBAL_LIST_EMPTY(increw_call_frequencies)
 
+/// Chooses an unreserved public frequency for a new InCrew call.
 /proc/get_increw_call_frequency()
 	var/list/reserved = list(ATMOS_TANKS_FREQ, ATMOS_DISTRO_FREQ, BOT_BEACON_FREQ, BOT_FREQ, AIRLOCK_FREQ, IMPL_FREQ, RSD_FREQ)
 	for(var/channel, channel_frequency in SSradio.radiochannels)
@@ -11,15 +12,27 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 			available += frequency
 	return length(available) ? pick(available) : null
 
+/**
+ * An InCrew voice call on a temporary public radio frequency.
+ *
+ * The call owns its participants and holds the frequency until it is destroyed.
+ */
 /datum/increw_call
+	/// Conversation this call was started from.
 	var/datum/messenger_chat/chat
+	/// Profile that started the call, while it remains a participant.
 	var/datum/messenger_account/initiator
+	/// Display name captured when the call started.
 	var/caller_name
 	/// Profile -> call member.
 	var/list/members = list()
+	/// Reserved radio frequency for this call.
 	var/frequency
+	/// Whether enough participants have accepted to start voice transmission.
 	var/active = FALSE
+	/// Deadline for accepting this call.
 	var/ring_until
+	/// Timer for the next ringing and availability check.
 	var/ring_timer
 
 /datum/increw_call/New(datum/messenger_chat/chat, datum/messenger_account/initiator, frequency)
@@ -45,6 +58,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	initiator = null
 	return ..()
 
+/// Attaches a profile and its PDA to the call.
 /datum/increw_call/proc/add_member(datum/messenger_account/profile, datum/data/pda/app/increw/device, accepted = FALSE)
 	var/datum/increw_call_member/member = new(src, profile, device, accepted)
 	members[profile] = member
@@ -53,6 +67,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	if(!accepted)
 		member.notify_invite()
 
+/// Disconnects a profile and ends the call when it lacks enough participants.
 /datum/increw_call/proc/remove_member(datum/messenger_account/profile, check_quorum = TRUE)
 	var/datum/increw_call_member/member = members[profile]
 	if(!member)
@@ -68,6 +83,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 		initiator = null
 	return TRUE
 
+/// Counts accepted participants whose PDA and user are still available.
 /datum/increw_call/proc/count_connected()
 	var/count = 0
 	for(var/profile, value in members)
@@ -76,6 +92,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 			count++
 	return count
 
+/// Answers an invitation and starts voice transmission when the call has quorum.
 /datum/increw_call/proc/accept(datum/increw_call_member/member)
 	if(member.accepted || world.time >= ring_until)
 		return FALSE
@@ -93,6 +110,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 				participant.connect_radio()
 	return TRUE
 
+/// Declines a private call or silences this participant's group invitation.
 /datum/increw_call/proc/decline(datum/increw_call_member/member)
 	if(member.accepted || member.quiet || world.time >= ring_until)
 		return FALSE
@@ -105,6 +123,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	member.device.refresh_alert(profile)
 	return TRUE
 
+/// Rings pending invitations and drops expired or unavailable participants.
 /datum/increw_call/proc/ring()
 	ring_timer = null
 	for(var/datum/messenger_account/profile, value in members)
@@ -119,6 +138,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 			member.play_tone('sound/machines/twobeep.ogg')
 	ring_timer = addtimer(CALLBACK(src, PROC_REF(ring)), INCREW_CALL_RING_INTERVAL, TIMER_STOPPABLE)
 
+/// Builds the call state from the participant's perspective for TGUI.
 /datum/increw_call/proc/get_ui_data(datum/increw_call_member/member)
 	var/connected = member.accepted && active
 	var/state = "incoming"
@@ -137,13 +157,21 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 		"quiet" = member.quiet,
 	)
 
+/// Links a participant's account, PDA, and player to an InCrew call.
 /datum/increw_call_member
+	/// Call that owns this participant.
 	var/datum/increw_call/call_session
+	/// InCrew account represented by this participant.
 	var/datum/messenger_account/profile
+	/// PDA app handling this participant's call controls.
 	var/datum/data/pda/app/increw/device
+	/// Character holding the PDA when they joined the call.
 	var/mob/living/user
+	/// Radio created when this participant connects to the voice call.
 	var/obj/item/radio/increw/radio
+	/// Whether the participant has answered the call.
 	var/accepted = FALSE
+	/// Whether this participant has silenced the incoming ring.
 	var/quiet = FALSE
 
 /datum/increw_call_member/New(datum/increw_call/call_session, datum/messenger_account/profile, datum/data/pda/app/increw/device, accepted)
@@ -158,26 +186,31 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	if(device.pda)
 		UnregisterSignal(device.pda, COMSIG_MOVABLE_HEAR)
 	QDEL_NULL(radio)
-	device.call_member = null
-	profile.active_call = null
+	if(device.call_member == src)
+		device.call_member = null
+	if(profile.active_call == call_session)
+		profile.active_call = null
 	if(!QDELETED(device.pda))
-		device.refresh_alert(device.get_profile(device.pda.loc))
+		device.refresh_alert(device.login_profile?.resolve())
 	call_session = null
 	profile = null
 	device = null
 	user = null
 	return ..()
 
+/// Checks that this participant still holds the PDA with the same active profile.
 /datum/increw_call_member/proc/is_available()
 	var/obj/item/pda/pda = device?.pda
 	return !QDELETED(pda) && user?.client && user.stat != DEAD && device.is_signed_in_as(profile, user)
 
+/// Displays the incoming call invitation and updates the PDA notification overlay.
 /datum/increw_call_member/proc/notify_invite()
 	var/chat_name = html_encode(call_session.chat.get_display_name(profile))
 	var/caller_name = html_encode(call_session.caller_name)
-	to_chat(user, span_notice("InCrew: [caller_name] вызывает вас в «[chat_name]». Откройте InCrew, чтобы ответить."))
+	to_chat(user, span_notice("InCrew: [caller_name] вызывает вас в \"[chat_name]\". Откройте InCrew, чтобы ответить."))
 	device.refresh_alert(profile)
 
+/// Plays a call tone to the holder or around the PDA, respecting silent mode.
 /datum/increw_call_member/proc/play_tone(sound_file, audible_nearby = FALSE)
 	if(!is_available() || device.pda.silent)
 		return
@@ -193,6 +226,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 		return
 	user.playsound_local(get_turf(user), sound_file, 45, FALSE, pressure_affected = FALSE)
 
+/// Creates the participant's radio and connects it to speech heard by the PDA.
 /datum/increw_call_member/proc/connect_radio()
 	radio = new(device.pda, src, call_session.frequency)
 	RegisterSignal(device.pda, COMSIG_MOVABLE_HEAR, PROC_REF(relay_speech))
@@ -204,11 +238,13 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	if(speaker == user)
 		radio?.talk_into(user, message_pieces, null)
 
+/// Temporary radio held inside the PDA for a connected InCrew participant.
 /obj/item/radio/increw
 	name = "InCrew radio"
 	freqlock = TRUE
 	canhear_range = 0
 	instant = TRUE
+	/// The participant allowed to transmit and receive through this radio.
 	var/datum/increw_call_member/call_member
 
 /obj/item/radio/increw/Initialize(mapload, datum/increw_call_member/call_member, frequency)

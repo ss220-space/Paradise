@@ -167,6 +167,7 @@ GLOBAL_DATUM(CC_account, /datum/money_account)
 	QDEL_NULL(payment_process)
 	return ..()
 
+/// Returns this account's InCrew profile, creating it on first use.
 /datum/money_account/proc/get_messenger_profile()
 	if(!messenger_profile)
 		messenger_profile = new(src)

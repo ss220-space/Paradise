@@ -115,7 +115,6 @@ dmdoc/
 
 # AI assistants
 .claude/
-/AGENTS.md
 
 # dotenv
 .env

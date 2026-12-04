@@ -11,6 +11,17 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	"Аркада" = 'sound/items/PDA/mario_1up.ogg',
 ))
 
+/// Checks whether any operational telecomms core reaches the device's z-level.
+/proc/increw_has_coverage(atom/device)
+	var/turf/position = get_turf(device)
+	if(!position)
+		return FALSE
+	for(var/obj/machinery/tcomms/core/core in GLOB.tcomms_machines)
+		if(core.zlevel_reachable(position.z))
+			return TRUE
+	return FALSE
+
+/// PDA client for the account-based InCrew messaging service.
 /datum/data/pda/app/increw
 	name = "InCrew"
 	icon = "comments"
@@ -19,18 +30,24 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 
 	/// Chat open on this PDA.
 	var/datum/weakref/selected_chat_ref
+	/// Exclusive ID for the currently selected history page.
 	var/history_before
+	/// Most recent contact picker result for this PDA.
 	var/list/contact_search
+	/// Whether the public group catalogue is being viewed.
 	var/show_public_groups = FALSE
+	/// Call participant currently attached to this PDA.
 	var/datum/increw_call_member/call_member
+	/// Signed-in profile, retained on the PDA after the ID is removed.
 	var/datum/weakref/login_profile
+	/// Prevents automatic sign-in after the user explicitly logs out.
 	var/login_paused = FALSE
+	/// Latest composer request ID and whether the message was sent.
+	var/list/message_result
 	/// Stored on this PDA's InCrew app.
 	var/call_ringtone = INCREW_DEFAULT_CALL_RINGTONE
 
 /datum/data/pda/app/increw/Destroy()
-	if(call_member)
-		call_member.call_session.remove_member(call_member.profile)
 	clear_login()
 	return ..()
 
@@ -38,6 +55,7 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	open_chat(null)
 	return ..()
 
+/// Resolves or signs in the profile when the PDA is held by the given character.
 /datum/data/pda/app/increw/proc/get_profile(mob/user, manual_login = FALSE)
 	if(!isliving(user) || pda.loc != user)
 		return null
@@ -71,8 +89,11 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 /datum/data/pda/app/increw/proc/clear_login()
 	login_profile = null
 	login_paused = FALSE
+	if(call_member)
+		call_member.call_session.remove_member(call_member.profile)
 	open_chat(null)
 
+/// Checks whether an existing call participant can still use this PDA.
 /datum/data/pda/app/increw/proc/is_signed_in_as(datum/messenger_account/profile, mob/user)
 	if(pda.loc != user || login_profile?.resolve() != profile)
 		return FALSE
@@ -81,8 +102,9 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 
 /datum/data/pda/app/increw/update_ui(mob/user, list/data)
 	var/datum/messenger_account/profile = get_profile(user)
+	var/can_sync = profile && find_pda_server(require_power = TRUE) && increw_has_coverage(pda)
 	if(pda.loc == user)
-		refresh_alert(profile)
+		refresh_alert(profile, can_sync)
 	data["can_login"] = !!profile
 	var/obj/item/card/id/card = pda.id
 	data["can_sign_in"] = login_paused && pda.loc == user && card?.loc == pda && card.associated_account_number && card.registered_name
@@ -90,18 +112,15 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	data["public_groups"] = null
 	data["call"] = null
 	data["contact_search"] = null
+	data["can_sync"] = can_sync
 	if(!profile)
 		data["owner_messenger_account"] = null
 		data["chats"] = null
 		data["blocked_contacts"] = null
 		return
 
-	var/list/chats = list()
-	for(var/datum/messenger_chat/chat as anything in profile.chats)
-		if(chat.is_visible_to(profile))
-			chats += list(chat.get_summary(profile))
-
-	data["owner_messenger_account"] = profile.get_ui_data()
+	var/list/photo_assets = list()
+	data["owner_messenger_account"] = profile.get_ui_data(photo_assets)
 	data["ringtone"] = call_ringtone
 	data["ringtone_options"] = assoc_to_keys(GLOB.increw_call_ringtones)
 	var/datum/economy_process/subscription/increw_plus/plan = get_increw_plus_subscription()
@@ -112,8 +131,8 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 		"cost" = plan?.cost || INCREW_PLUS_COST,
 		"minutes" = (plan?.interval || INCREW_PLUS_INTERVAL) / (1 MINUTES),
 	)
-	data["chats"] = chats
 	data["contact_search"] = contact_search
+	data["message_result"] = message_result
 	var/list/blocked_contacts = list()
 	for(var/account_id, account_name in profile.blocked_accounts)
 		blocked_contacts += list(list("id" = account_id, "name" = account_name))
@@ -123,15 +142,28 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	if(call_member?.profile == profile && call_member.user == user && call_member.is_available())
 		data["call"] = call_member.call_session.get_ui_data(call_member)
 
-	if(show_public_groups && has_plus)
-		var/list/public_groups = list()
-		for(var/datum/messenger_chat/chat as anything in GLOB.increw_public_groups)
-			public_groups += list(chat.get_summary(profile, include_preview = FALSE))
-		data["public_groups"] = public_groups
+	var/list/chats = list()
+	data["chats"] = chats
+	if(can_sync)
+		for(var/datum/messenger_chat/chat as anything in profile.chats)
+			if(chat.is_visible_to(profile))
+				chats += list(chat.get_summary(profile, photo_assets))
 
-	var/datum/messenger_chat/selected_chat = selected_chat_ref?.resolve()
-	if(selected_chat?.is_visible_to(profile))
-		data["active_chat"] = selected_chat.get_details(profile, history_before)
+		if(show_public_groups && has_plus)
+			var/list/public_groups = list()
+			for(var/datum/messenger_chat/chat as anything in GLOB.increw_public_groups)
+				public_groups += list(chat.get_summary(profile, photo_assets, include_preview = FALSE))
+			data["public_groups"] = public_groups
+
+		var/datum/messenger_chat/selected_chat = selected_chat_ref?.resolve()
+		if(selected_chat?.is_visible_to(profile))
+			if(history_before && history_before <= selected_chat.oldest_message_id())
+				history_before = null
+			data["active_chat"] = selected_chat.get_details(profile, history_before, photo_assets)
+
+	var/client/client = user.client
+	if(client && length(photo_assets) && SSassets.transport.send_assets(client, photo_assets))
+		client.browse_queue_flush()
 
 /datum/data/pda/app/increw/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
@@ -164,11 +196,8 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 				return FALSE
 			return plan.sub(profile.owner)
 		if("sign_out")
+			clear_login()
 			login_paused = TRUE
-			login_profile = null
-			open_chat(null)
-			if(call_member?.profile == profile && call_member.user == ui.user)
-				call_member.call_session.remove_member(profile)
 			refresh_alert(null)
 			return TRUE
 		if("accept_call", "decline_call", "leave_call", "toggle_call_mic")
@@ -219,6 +248,9 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 		if("create_group_chat")
 			if(!profile.has_increw_plus())
 				return FALSE
+			if(!COOLDOWN_FINISHED(profile, group_cooldown))
+				to_chat(ui.user, span_warning("InCrew: подождите перед созданием следующей группы."))
+				return FALSE
 			var/name = params["name"]
 			var/description = params["description"]
 			var/public = params["isPublic"]
@@ -230,6 +262,14 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 			name = trim(name, 81)
 			if(!name)
 				return FALSE
+			var/owned_groups = 0
+			for(var/datum/messenger_chat/group as anything in profile.chats)
+				if(group.owner == profile)
+					owned_groups++
+			if(owned_groups >= INCREW_MAX_OWNED_GROUPS)
+				to_chat(ui.user, span_warning("InCrew: достигнут лимит созданных групп ([INCREW_MAX_OWNED_GROUPS]). Удалите одну из своих групп, чтобы создать новую."))
+				return FALSE
+			COOLDOWN_START(profile, group_cooldown, INCREW_GROUP_COOLDOWN)
 			var/datum/messenger_chat/chat = new(name, trim(description, 301), profile)
 			chat.add_member(profile)
 			add_initial_members(chat, profile, members)
@@ -250,8 +290,8 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 			return open_chat(chat)
 		if("older_messages")
 			var/before = params["before"]
-			var/current_before = history_before || length(chat.messages) + 1
-			if(selected_chat_ref?.resolve() != chat || !isnum(before) || before != round(before) || before <= 1 || before >= current_before)
+			var/current_before = history_before || chat.last_message_id + 1
+			if(selected_chat_ref?.resolve() != chat || !isnum(before) || before != round(before) || before <= chat.oldest_message_id() || before >= current_before)
 				return FALSE
 			history_before = before
 			return TRUE
@@ -261,22 +301,20 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 			history_before = null
 			return TRUE
 		if("read_chat")
-			if(selected_chat_ref?.resolve() != chat || history_before || !profile.unread_chats?[chat] || params["messageId"] != length(chat.messages))
+			if(selected_chat_ref?.resolve() != chat || history_before || !profile.unread_chats?[chat] || params["messageId"] != chat.last_message_id)
+				return FALSE
+			if(!find_pda_server(require_power = TRUE) || !increw_has_coverage(pda))
 				return FALSE
 			LAZYREMOVE(profile.unread_chats, chat)
 			refresh_alert(profile)
 			return TRUE
 		if("send_message")
-			var/message = params["message"]
-			if(!istext(message))
-				return FALSE
-			message = trim(message, MAX_MESSAGE_LEN + 1)
-			if(!message)
-				return FALSE
-			if(!chat.add_message(message, profile))
-				return FALSE
-			log_pda("(InCrew) [profile.owner.owner_name] sent \"[html_encode(message)]\" in [html_encode(chat.get_display_name(profile))]", ui.user)
-			return TRUE
+			var/sent = send_message(profile, chat, ui.user, params["message"])
+			var/request_id = params["requestId"]
+			if(istext(request_id) && length(request_id) <= 64)
+				message_result = list("id" = request_id, "sent" = sent)
+				return TRUE
+			return sent
 		if("delete_chat")
 			if(!chat.is_group || chat.owner == profile)
 				qdel(chat)
@@ -307,6 +345,57 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 				return TRUE
 	return FALSE
 
+/datum/data/pda/app/increw/proc/send_message(datum/messenger_account/profile, datum/messenger_chat/chat, mob/user, message)
+	if(!istext(message))
+		return FALSE
+	message = trim(message, MAX_MESSAGE_LEN + 1)
+	if(!message)
+		return FALSE
+	if(!COOLDOWN_FINISHED(profile, message_cooldown))
+		to_chat(user, span_warning("InCrew: подождите перед отправкой следующего сообщения."))
+		return FALSE
+
+	var/obj/machinery/message_server/server = find_pda_server(require_power = TRUE)
+	if(!server || !increw_has_coverage(pda))
+		to_chat(user, span_warning("InCrew: нет связи с сервером сообщений."))
+		return FALSE
+	if(!chat.add_message(message, profile))
+		return FALSE
+
+	COOLDOWN_START(profile, message_cooldown, profile.has_increw_plus() ? INCREW_PLUS_MESSAGE_COOLDOWN : INCREW_MESSAGE_COOLDOWN)
+	var/datum/messenger_account/partner = chat.is_group ? null : chat.get_private_partner(profile)
+	var/recipient_name = chat.is_group ? "Группа InCrew: [chat.name]" : partner?.owner.owner_name
+	var/encoded_message = html_encode(message)
+	server.send_pda_message(html_encode(recipient_name), html_encode(profile.owner.owner_name), encoded_message)
+	log_pda("(InCrew) [profile.owner.owner_name] sent \"[encoded_message]\" in [html_encode(chat.get_display_name(profile))]", user)
+	notify_message_recipients(profile, chat, encoded_message)
+	return TRUE
+
+/datum/data/pda/app/increw/proc/notify_message_recipients(datum/messenger_account/sender, datum/messenger_chat/chat, encoded_message)
+	var/list/recipients_by_number = list()
+	for(var/datum/messenger_account/recipient as anything in chat.members)
+		if(recipient == sender || recipient.blocks(sender.owner) || (chat.is_group && !recipient.has_increw_plus()))
+			continue
+		recipients_by_number["[recipient.owner.account_number]"] = recipient
+		recipient.mark_unread(chat)
+	if(!length(recipients_by_number))
+		return
+
+	var/title = "InCrew · [html_encode(sender.owner.owner_name)]"
+	if(chat.is_group)
+		title = "InCrew · [html_encode(chat.name)] · [html_encode(sender.owner.owner_name)]"
+	var/notice = "[span_bold(title)]<br>[encoded_message]"
+	for(var/obj/item/pda/target_pda as anything in GLOB.PDAs)
+		if(!isliving(target_pda.loc))
+			continue
+		var/obj/item/card/id/card = target_pda.id
+		if(card?.loc == target_pda && !recipients_by_number["[card.associated_account_number]"])
+			continue
+		var/datum/data/pda/app/increw/device = target_pda.find_program(/datum/data/pda/app/increw)
+		var/datum/messenger_account/recipient = device?.get_profile(target_pda.loc)
+		if(recipient && recipients_by_number["[recipient.owner.account_number]"] == recipient && increw_has_coverage(target_pda))
+			device.notify(notice)
+
 /datum/data/pda/app/increw/proc/join_public_group(datum/messenger_account/profile, chat_id)
 	if(!profile.has_increw_plus())
 		return FALSE
@@ -323,6 +412,7 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	selected_chat_ref = WEAKREF(chat)
 	history_before = null
 	contact_search = null
+	message_result = null
 	show_public_groups = FALSE
 	return TRUE
 
@@ -378,16 +468,21 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 		return null
 	return locateUID(uid)
 
-/datum/data/pda/app/increw/proc/refresh_alert(datum/messenger_account/profile)
+/// Updates the PDA notification overlay for unread messages and incoming calls.
+/datum/data/pda/app/increw/proc/refresh_alert(datum/messenger_account/profile, can_sync = null)
 	if(QDELETED(pda))
 		return
-	if(length(profile?.unread_chats) || (call_member && call_member.profile == profile && !call_member.accepted && !call_member.quiet))
+	var/has_unread = length(profile?.unread_chats)
+	if(has_unread && isnull(can_sync))
+		can_sync = find_pda_server(require_power = TRUE) && increw_has_coverage(pda)
+	if((has_unread && can_sync) || (call_member && call_member.profile == profile && call_member.is_available() && !call_member.accepted && !call_member.quiet))
 		if(!(src in pda.notifying_programs))
 			pda.notifying_programs += src
 			pda.update_icon(UPDATE_OVERLAYS)
 	else
 		unnotify()
 
+/// Resolves the selected call ringtone using the PDA's sound settings.
 /datum/data/pda/app/increw/proc/get_call_ringtone_sound()
 	var/sound_file = GLOB.increw_call_ringtones[call_ringtone] || GLOB.increw_call_ringtones[INCREW_DEFAULT_CALL_RINGTONE]
 	return pda.get_ringtone_sound(sound_file)
@@ -397,7 +492,9 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 		return FALSE
 	if(!profile.has_increw_plus())
 		return FALSE
-	if(profile.active_call || chat.active_call)
+	if(call_member && !call_member.is_available())
+		call_member.call_session.remove_member(call_member.profile)
+	if(call_member || profile.active_call || chat.active_call)
 		to_chat(user, span_warning("InCrew: линия занята."))
 		return FALSE
 	if(!COOLDOWN_FINISHED(profile, call_cooldown))
