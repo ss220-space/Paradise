@@ -84,7 +84,7 @@
 #define AIR_PUSH_SLIP_KNOCKDOWN_PER_R (0.5 SECONDS)
 #define AIR_PUSH_SLIP_KNOCKDOWN_MIN (1 SECONDS)
 #define AIR_PUSH_SLIP_KNOCKDOWN_MAX (2 SECONDS)
-/// Every push slows a living mob against the wind for this long,
+/// A push with r over 1 slows a living mob against the wind for this long,
 #define AIR_PUSH_SLOW_DURATION (1 SECONDS)
 /// by (r - 1) * AIR_PUSH_SLOW_PER_STRENGTH, up to AIR_PUSH_SLOW_MAX.
 #define AIR_PUSH_SLOW_PER_STRENGTH 10

@@ -33,7 +33,7 @@
 	)
 	/// Stores the path of the gas for mapped canisters
 	var/datum/gas/gas_type
-	/// What the overlays were last drawn from, other than the window
+	/// What the overlays were last drawn from, other than the window, as overlay_state() gives it
 	var/drawn_overlay_state
 	/// The gas visuals the window was last drawn with
 	var/list/drawn_visuals
@@ -78,31 +78,35 @@
 	if(connected_port)
 		. += mutable_appearance(canister_overlay_file, "can-connector")
 
-	var/pressure_light = pressure_light_state()
-	drawn_overlay_state = overlay_state(pressure_light)
+	var/light_level = pressure_light_level()
+	drawn_overlay_state = overlay_state(light_level)
+	var/static/list/pressure_lights = list("can-0", "can-1", "can-2", "can-3")
+	var/pressure_light = pressure_lights[light_level + 1]
 
 	. += mutable_appearance(canister_overlay_file, pressure_light)
 	underlays += emissive_appearance(canister_overlay_file, pressure_light, src)
 	update_window()
 
-/// The icon state of the pressure light for the air inside
-/obj/machinery/portable_atmospherics/canister/proc/pressure_light_state()
-	switch(air_contents.return_pressure())
-		if((40 * ONE_ATMOSPHERE) to INFINITY)
-			return "can-3"
-		if((10 * ONE_ATMOSPHERE) to (40 * ONE_ATMOSPHERE))
-			return "can-2"
-		if((5 * ONE_ATMOSPHERE) to (10 * ONE_ATMOSPHERE))
-			return "can-1"
-		if(0 to (5 * ONE_ATMOSPHERE))
-			return "can-0"
+/// The level of the pressure light for the air inside, 0 to 3
+/obj/machinery/portable_atmospherics/canister/proc/pressure_light_level()
+	var/pressure = air_contents.return_pressure()
+	if(pressure >= 40 * ONE_ATMOSPHERE)
+		return 3
+	if(pressure >= 10 * ONE_ATMOSPHERE)
+		return 2
+	if(pressure >= 5 * ONE_ATMOSPHERE)
+		return 1
+	return 0
 
-/// Everything the overlays are drawn from, other than the window
-/obj/machinery/portable_atmospherics/canister/proc/overlay_state(pressure_light)
-	return "[valve_open]|[stat & BROKEN]|[!!holding]|[!!connected_port]|[pressure_light]"
+/// overlay_state() packs the pressure light level above the four flag bits
+#define CANISTER_LIGHT_LEVEL_WEIGHT 16
+
+/// Everything the overlays are drawn from, other than the window, as one number, so a pass compares it without building a string
+/obj/machinery/portable_atmospherics/canister/proc/overlay_state(light_level)
+	return (valve_open ? 1 : 0) + ((stat & BROKEN) ? 2 : 0) + (holding ? 4 : 0) + (connected_port ? 8 : 0) + light_level * CANISTER_LIGHT_LEVEL_WEIGHT
 
 /obj/machinery/portable_atmospherics/canister/connected_air_changed()
-	if(overlay_state(pressure_light_state()) != drawn_overlay_state)
+	if(overlay_state(pressure_light_level()) != drawn_overlay_state)
 		update_icon(UPDATE_OVERLAYS)
 		return
 	var/turf/tile = get_turf(src)
@@ -598,3 +602,5 @@
 /obj/machinery/portable_atmospherics/canister/mech_melee_attack(obj/mecha/mech, obj/item/mecha_parts/mecha_equipment/selected_module = null)
 	. = ..()
 	add_attack_logs(mech.occupant, src, "Melee attacked while in [mech]", ATKLOG_MOST)
+
+#undef CANISTER_LIGHT_LEVEL_WEIGHT

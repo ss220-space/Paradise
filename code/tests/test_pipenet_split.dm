@@ -586,7 +586,8 @@
 	fill(list(line.air, connector.air_contents, canister.air_contents), list(0, 0, 100))
 	line.reconcile_air()
 	connector.process_atmos()
-	TEST_ASSERT_EQUAL(canister.drawn_overlay_state, canister.overlay_state("can-0"), "the canister doesn't show its connector and the lowest pressure light")
+	TEST_ASSERT_EQUAL(canister.drawn_overlay_state, canister.overlay_state(0), "the canister doesn't show its connector and the lowest pressure light")
+	TEST_ASSERT(shows_overlay(canister, "can-0"), "the canister doesn't draw the can-0 light at 1 atm")
 	var/start_redraws = redraws
 
 	connector.process_atmos()
@@ -600,7 +601,8 @@
 	line.reconcile_air()
 	connector.process_atmos()
 	TEST_ASSERT_EQUAL(redraws, start_redraws + 1, "the canister wasn't redrawn once after a share moved its pressure light")
-	TEST_ASSERT_EQUAL(canister.drawn_overlay_state, canister.overlay_state("can-3"), "the canister doesn't show the highest pressure light after the share")
+	TEST_ASSERT_EQUAL(canister.drawn_overlay_state, canister.overlay_state(3), "the canister doesn't show the highest pressure light after the share")
+	TEST_ASSERT(shows_overlay(canister, "can-3") && !shows_overlay(canister, "can-0"), "the canister doesn't draw only the can-3 light after the share")
 
 	canister.air_contents.adjust_gas(/datum/gas/plasma, 5)
 	connector.process_atmos()
@@ -618,6 +620,13 @@
 	canister.update_greyscale()
 	connector.process_atmos()
 	TEST_ASSERT_EQUAL(redraws, start_redraws + 4, "the canister wasn't redrawn after a recolor")
+
+/// Whether one of the atom's drawn overlays has this icon state
+/datum/unit_test/room_test/pipenet_split/reconcile/canister_redraw/proc/shows_overlay(atom/thing, state)
+	for(var/mutable_appearance/overlay as anything in thing.overlays)
+		if(overlay.icon_state == state)
+			return TRUE
+	return FALSE
 
 /// A meter is redrawn only when its icon state or color would change
 /datum/unit_test/room_test/pipenet_split/reconcile/meter_redraw
@@ -638,6 +647,7 @@
 	meter.process_atmos()
 	var/list/display = meter.display_state()
 	TEST_ASSERT(meter.icon_state == display[1] && meter.greyscale_colors == display[2], "the meter shows [meter.icon_state] [meter.greyscale_colors], not [display[1]] [display[2]]")
+	TEST_ASSERT(meter.icon_state == "meter1_3" && meter.greyscale_colors == COLOR_VIBRANT_LIME, "the meter shows [meter.icon_state] [meter.greyscale_colors] at 1 atm and 20 C, not meter1_3 [COLOR_VIBRANT_LIME]")
 	var/start_redraws = redraws
 
 	meter.process_atmos()
@@ -650,13 +660,19 @@
 	line.air.set_gas(/datum/gas/oxygen, one_atmosphere_moles * 10)
 	meter.process_atmos()
 	TEST_ASSERT_EQUAL(redraws, start_redraws + 1, "the meter wasn't redrawn once when the pressure step changed")
-	TEST_ASSERT_EQUAL(meter.icon_state, meter.display_state()[1], "the meter shows the old pressure step")
+	TEST_ASSERT_EQUAL(meter.icon_state, "meter2_2", "the meter shows the wrong pressure step at 10 atm")
 
 	line.air.set_temperature(HEAT_WARNING_3 + 100)
 	line.air.set_gas(/datum/gas/oxygen, one_atmosphere_moles * 10 * T20C / (HEAT_WARNING_3 + 100))
 	meter.process_atmos()
 	TEST_ASSERT_EQUAL(redraws, start_redraws + 2, "the meter wasn't redrawn when only its color changed")
 	TEST_ASSERT_EQUAL(meter.greyscale_colors, COLOR_RED, "the meter doesn't show a hot pipe")
+
+	var/warm = (HEAT_WARNING_2 + HEAT_WARNING_3) / 2
+	line.air.set_temperature(warm)
+	line.air.set_gas(/datum/gas/oxygen, one_atmosphere_moles * 10 * T20C / warm)
+	meter.process_atmos()
+	TEST_ASSERT_EQUAL(meter.greyscale_colors, COLOR_ORANGE, "the meter doesn't show a pipe between the second and third heat warnings")
 
 	meter.stat |= NOPOWER
 	meter.process_atmos()

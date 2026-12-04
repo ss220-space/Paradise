@@ -94,6 +94,7 @@
 			play_wind_hole_sound()
 			return
 
+/// Plays the wind sound of a hole into space on this tile.
 /turf/simulated/proc/play_wind_hole_sound()
 	playsound(src, 'sound/effects/space_wind.ogg', 60, TRUE)
 
@@ -147,7 +148,7 @@
 	air_slip(direction, r)
 	return AIR_PUSH_SLIP
 
-/// Stagger: one step with the wind. `strength` is r - 1.
+/// Stagger: one step with the wind. `strength` is r - 1, below 0 for a stagger under r = 1.
 /atom/movable/proc/air_push(direction, strength)
 	step(src, direction)
 
@@ -164,7 +165,9 @@
 
 /mob/living/air_push(direction, strength)
 	apply_status_effect(STATUS_EFFECT_UNBALANCED)
-	apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, AIR_PUSH_SLOW_DURATION, REVERSE_DIR(direction), min(AIR_PUSH_SLOW_MAX, strength * AIR_PUSH_SLOW_PER_STRENGTH))
+	// A negative slowdown would speed the mob up against the wind.
+	if(strength > 0)
+		apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, AIR_PUSH_SLOW_DURATION, REVERSE_DIR(direction), min(AIR_PUSH_SLOW_MAX, strength * AIR_PUSH_SLOW_PER_STRENGTH))
 
 	// A player holding a movement key is slowed, not stepped.
 	if(air_push_move_key_held())
@@ -197,6 +200,7 @@
 	Knockdown(AIR_PUSH_THROW_KNOCKDOWN)
 	return ..()
 
+/// Whether the mob's shoes or traits keep it from falling when the wind makes it slip.
 /mob/living/proc/air_push_has_no_slip()
 	return HAS_TRAIT(src, TRAIT_NO_SLIP_WATER) || HAS_TRAIT(src, TRAIT_NO_SLIP_ICE) || HAS_TRAIT(src, TRAIT_NO_SLIP_ALL)
 

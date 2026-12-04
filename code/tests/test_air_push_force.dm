@@ -169,6 +169,13 @@
 	expect(push(holding, 1500), AIR_PUSH_STAGGER, "a player not holding a movement key")
 	expect(get_turf(holding), get_step(start, EAST), "a player not holding a movement key was not stepped")
 
+	// Under r = 1 a stagger does not slow, and never speeds the mob up against the wind.
+	var/mob/living/carbon/human/air_push_probe/light = make_probe()
+	light.acts = TRUE
+	expect(push(light, 600), AIR_PUSH_STAGGER, "a human at r = 0.6")
+	var/datum/status_effect/incapacitating/directional_slow/light_slow = light.has_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW)
+	expect(light_slow?.slowdown_value, null, "the slow of a stagger at r = 0.6")
+
 /// The wind skips a pulled atom, as before, and pushes the same atom when nobody pulls it.
 /datum/unit_test/room_test/air_push_pulled_skip
 
