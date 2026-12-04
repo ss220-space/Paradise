@@ -169,10 +169,12 @@ pub(crate) fn flow(
                         &prev.dense().unwrap(),
                         &mut next.dense_mut().unwrap(),
                         settings,
+                        &ChunkSet::default(),
                         s,
                     )
                 } else {
-                    flow_flux(prev, next, settings, s)
+                    let space = empty_space_chunks(prev, next);
+                    flow_flux(prev, next, settings, &space, s)
                 }
             });
             if stats.fell_back {
@@ -186,6 +188,48 @@ pub(crate) fn flow(
 }
 
 const TILES: usize = MAP_SIZE * MAP_SIZE;
+
+/// The chunks of a sparse level that `flow_flux` fills its scratch for without reading their
+/// tiles: uniform in both levels, every tile of `prev` space with a finite thermal energy (so it
+/// scans as SPACE, not BLOCKED) and every tile of `next` without wind. Such a chunk has no gas and
+/// no open border, and only its tiles next to another chunk can get wind. Read before the flow
+/// writes anything.
+fn empty_space_chunks(prev: &ZLevel, next: &ZLevel) -> ChunkSet {
+    let mut set = ChunkSet::default();
+    for chunk in 0..CHUNKS {
+        let (Some(old), Some(new)) = (prev.uniform_tiles(chunk), next.uniform_tiles(chunk)) else {
+            continue;
+        };
+        if chunk_classes(chunk).all(|class| {
+            old[class].mode == AtmosMode::Space
+                && old[class].thermal_energy.is_finite()
+                && new[class].wind == [0.0, 0.0]
+        }) {
+            set.insert(chunk);
+        }
+    }
+    set
+}
+
+/// The chunk that holds row x's tiles in chunk column `chunk_y`.
+#[inline]
+fn chunk_at(x: usize, chunk_y: usize) -> usize {
+    (x / COPY_CHUNK_SIZE) * COPY_CHUNKS_PER_SIDE + chunk_y
+}
+
+/// The tile indices of row x in chunk column `chunk_y`.
+#[inline]
+fn run_at(x: usize, chunk_y: usize) -> std::ops::Range<usize> {
+    let y0 = chunk_y * COPY_CHUNK_SIZE;
+    x * MAP_SIZE + y0..x * MAP_SIZE + (y0 + COPY_CHUNK_SIZE).min(MAP_SIZE)
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test only: the chunks the last sparse `flow_flux` on this thread filled as empty space.
+    pub(crate) static EMPTY_SPACE_FILLED: std::cell::Cell<ChunkSet> =
+        std::cell::Cell::new(ChunkSet::default());
+}
 
 /// Tile kinds in the solve.
 const BLOCKED: u8 = 0;
@@ -457,6 +501,7 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
     prev: &P,
     next: &mut N,
     settings: &AirSettings,
+    empty_space: &ChunkSet,
     s: &mut Scratch,
 ) -> FlowStats {
     let mut stats = FlowStats::default();
@@ -474,17 +519,37 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
         }
     } else {
         // In index order (the level's sums depend on it), one chunk's run of each row at a time,
-        // so a uniform chunk's tile is not looked up per tile.
+        // so a uniform chunk's tile is not looked up per tile. A run of an empty space chunk is
+        // what `scan_tile` makes of space, filled: space adds nothing to the sums.
+        #[cfg(test)]
+        let mut filled = ChunkSet::default();
         for x in 0..MAP_SIZE {
             for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
-                let (prev_run, next_run) = (prev.row_run(x, chunk_y), next.row_run(x, chunk_y));
-                let y0 = chunk_y * COPY_CHUNK_SIZE;
-                for dy in 0..COPY_CHUNK_SIZE.min(MAP_SIZE - y0) {
-                    let i = x * MAP_SIZE + y0 + dy;
+                let next_run = next.row_run(x, chunk_y);
+                if let (true, RowRun::Same { tile, last }) =
+                    (empty_space.contains(chunk_at(x, chunk_y)), next_run)
+                {
+                    let run = run_at(x, chunk_y);
+                    s.kind[run.clone()].fill(SPACE);
+                    s.walls[run.clone()].fill(wall_bits(tile.wall));
+                    // The tile `RowRun::get` gives `last` for: the map's last row in the last
+                    // column of chunks.
+                    s.walls[run.start + COPY_CHUNK_SIZE - 2] = wall_bits(last.wall);
+                    s.flags[run.clone()].fill(0);
+                    s.n_old[run.clone()].fill(0.0);
+                    s.temperature[run].fill(0.0);
+                    #[cfg(test)]
+                    filled.insert(chunk_at(x, chunk_y));
+                    continue;
+                }
+                let prev_run = prev.row_run(x, chunk_y);
+                for (dy, i) in run_at(x, chunk_y).enumerate() {
                     scan_tile(s, i, prev_run.get(dy), next_run.get(dy).wall, &mut sums);
                 }
             }
         }
+        #[cfg(test)]
+        EMPTY_SPACE_FILLED.set(filled);
     }
     let (weighted, gas_moles, coldest, hottest) = sums;
     let level_temperature = if coldest == hottest {
@@ -494,12 +559,27 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
     } else {
         T20C as f64
     };
-    for i in 0..TILES {
-        if s.temperature[i] == 0.0 {
-            s.temperature[i] = level_temperature;
+    if N::DENSE {
+        for i in 0..TILES {
+            hold_pressure(s, i, level_temperature);
         }
-        s.p[i] = s.n_old[i] as f64 * s.temperature[i];
-        s.rhs[i] = s.p[i];
+    } else {
+        // What `hold_pressure` gives a space tile: no moles at the level's temperature.
+        let space_pressure = 0.0f32 as f64 * level_temperature;
+        for x in 0..MAP_SIZE {
+            for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+                let run = run_at(x, chunk_y);
+                if empty_space.contains(chunk_at(x, chunk_y)) {
+                    s.temperature[run.clone()].fill(level_temperature);
+                    s.p[run.clone()].fill(space_pressure);
+                    s.rhs[run].fill(space_pressure);
+                } else {
+                    for i in run {
+                        hold_pressure(s, i, level_temperature);
+                    }
+                }
+            }
+        }
     }
     s.solve[0].clear();
     s.solve[1].clear();
@@ -509,62 +589,23 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
     // temperature with it, what comes in brings its source's, so a border's conductance for the
     // pressure is its mole conductance times the temperature of the side it flows from
     // (`upwind_temperature`), the same both ways.
-    for i in 0..TILES {
-        let kind = s.kind[i];
-        if kind != CELL && kind != EXPOSED {
-            s.open[i] = 0;
-            continue;
+    if N::DENSE {
+        for i in 0..TILES {
+            border_tile(s, i, k, ks);
         }
-        let t_i = s.temperature[i];
-        let mut coldest = t_i;
-        let mut open = 0u8;
-        let mut num = 0.0f64;
-        let mut den = 1.0f64;
-        let mut neighbours = [NO_NEIGHBOUR; 4];
-        let mut conductance = [0.0f64; 4];
-        for dir in 0..DIRECTIONS.len() {
-            let Some(j) = neighbour(i, dir) else {
-                continue;
-            };
-            let axis_bit = 1u8 << DIRECTION_AXIS[dir];
-            let closed = if dir == 0 || dir == 3 {
-                s.walls[i] & axis_bit != 0
-            } else {
-                s.walls[j] & axis_bit != 0
-            };
-            if closed || s.kind[j] == BLOCKED {
-                continue;
-            }
-            open |= 1 << dir;
-            let g = if s.kind[j] == SPACE {
-                border_conductance(ks, t_i, t_i) * t_i
-            } else {
-                neighbours[dir] = j as u16;
-                let t_j = s.temperature[j];
-                coldest = coldest.min(t_j);
-                if s.n_old[i] <= 0.0 || s.n_old[j] <= 0.0 {
-                    // A side without gas has no temperature of its own: the gas that crosses is
-                    // the other side's, at its temperature on both sides, so the border is `c`,
-                    // as in the mole solve, whatever the empty side is held at.
-                    k
+    } else {
+        for x in 0..MAP_SIZE {
+            for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+                let run = run_at(x, chunk_y);
+                if empty_space.contains(chunk_at(x, chunk_y)) {
+                    // What `border_tile` does for space.
+                    s.open[run].fill(0);
                 } else {
-                    border_conductance(k, t_i, t_j) * upwind_temperature(s.p[i], t_i, s.p[j], t_j)
+                    for i in run {
+                        border_tile(s, i, k, ks);
+                    }
                 }
-            };
-            conductance[dir] = g;
-            den += g;
-            num += g * (s.p[j] - s.p[i]);
-        }
-        s.open[i] = open;
-        s.neighbours[i] = neighbours;
-        s.conductance[i] = conductance;
-        s.inv_diagonal[i] = 1.0 / den;
-        // The tolerance in pressure: moles times the coldest temperature they can come at.
-        s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
-        // One Jacobi step's change.
-        if kind == CELL && (num / den).abs() > s.tolerance[i] {
-            s.flags[i] |= IN_SOLVE;
-            s.solve[(i / MAP_SIZE + i % MAP_SIZE) % 2].push(i as u32);
+            }
         }
     }
 
@@ -797,15 +838,15 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
     // across open space borders, none across walls, elsewhere eased from the last tick's wind
     // towards the pressure bias. The pressures are the ones this tick's move left in `next`, each
     // tile's computed once: column x + 1 is filled while column x is walked.
-    for y in 0..MAP_SIZE {
-        s.pressure[1][y] = wind_pressure(next, &s.kind, y);
-    }
+    // In an empty space chunk only the tiles next to another chunk can get wind: the chunk's last
+    // row (+x) and the last tile of each of its row runs (+y). Every other tile and its +x and +y
+    // neighbours are space, so its wind is none, as its tile in `next` holds already
+    // (`empty_space_chunks`), also once a write to the chunk's edge has given it its own tiles.
+    fill_wind_pressure(s, next, empty_space, 0);
     for x in 0..MAP_SIZE {
         s.pressure.swap(0, 1);
         if x + 1 < MAP_SIZE {
-            for y in 0..MAP_SIZE {
-                s.pressure[1][y] = wind_pressure(next, &s.kind, (x + 1) * MAP_SIZE + y);
-            }
+            fill_wind_pressure(s, next, empty_space, x + 1);
         }
         if N::DENSE {
             for y in 0..MAP_SIZE {
@@ -816,12 +857,18 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
                 }
             }
         } else {
+            let chunk_edge = x % COPY_CHUNK_SIZE == COPY_CHUNK_SIZE - 1;
             for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+                let run = run_at(x, chunk_y);
+                let first = if !chunk_edge && empty_space.contains(chunk_at(x, chunk_y)) {
+                    run.end - 1
+                } else {
+                    run.start
+                };
                 let prev_run = prev.row_run(x, chunk_y);
-                let y0 = chunk_y * COPY_CHUNK_SIZE;
-                for dy in 0..COPY_CHUNK_SIZE.min(MAP_SIZE - y0) {
-                    let y = y0 + dy;
-                    let i = x * MAP_SIZE + y;
+                for i in first..run.end {
+                    let dy = i - run.start;
+                    let y = i - x * MAP_SIZE;
                     let wind = tile_wind(s, i, y, prev_run.get(dy).wind);
                     if next.get_tile(i).wind != wind {
                         next.get_tile_mut(i).wind = wind;
@@ -832,6 +879,85 @@ fn flow_flux<P: LevelTiles, N: LevelTilesMut>(
     }
 
     stats
+}
+
+/// Step 2 of `flow_flux` for tile `i`: its open borders, their conductances and, for a cell
+/// whose pressure is off by more than its tolerance, its place in the solve.
+#[inline(always)]
+fn border_tile(s: &mut Scratch, i: usize, k: f64, ks: f64) {
+    let kind = s.kind[i];
+    if kind != CELL && kind != EXPOSED {
+        s.open[i] = 0;
+        return;
+    }
+    let t_i = s.temperature[i];
+    let mut coldest = t_i;
+    let mut open = 0u8;
+    let mut num = 0.0f64;
+    let mut den = 1.0f64;
+    let mut neighbours = [NO_NEIGHBOUR; 4];
+    let mut conductance = [0.0f64; 4];
+    for dir in 0..DIRECTIONS.len() {
+        let Some(j) = neighbour(i, dir) else {
+            continue;
+        };
+        let axis_bit = 1u8 << DIRECTION_AXIS[dir];
+        let closed = if dir == 0 || dir == 3 {
+            s.walls[i] & axis_bit != 0
+        } else {
+            s.walls[j] & axis_bit != 0
+        };
+        if closed || s.kind[j] == BLOCKED {
+            continue;
+        }
+        open |= 1 << dir;
+        let g = if s.kind[j] == SPACE {
+            border_conductance(ks, t_i, t_i) * t_i
+        } else {
+            neighbours[dir] = j as u16;
+            let t_j = s.temperature[j];
+            coldest = coldest.min(t_j);
+            if s.n_old[i] <= 0.0 || s.n_old[j] <= 0.0 {
+                // A side without gas has no temperature of its own: the gas that crosses is
+                // the other side's, at its temperature on both sides, so the border is `c`,
+                // as in the mole solve, whatever the empty side is held at.
+                k
+            } else {
+                border_conductance(k, t_i, t_j) * upwind_temperature(s.p[i], t_i, s.p[j], t_j)
+            }
+        };
+        conductance[dir] = g;
+        den += g;
+        num += g * (s.p[j] - s.p[i]);
+    }
+    s.open[i] = open;
+    s.neighbours[i] = neighbours;
+    s.conductance[i] = conductance;
+    s.inv_diagonal[i] = 1.0 / den;
+    // The tolerance in pressure: moles times the coldest temperature they can come at.
+    s.tolerance[i] = tolerance(s.n_old[i] as f64) * coldest;
+    // One Jacobi step's change.
+    if kind == CELL && (num / den).abs() > s.tolerance[i] {
+        s.flags[i] |= IN_SOLVE;
+        s.solve[(i / MAP_SIZE + i % MAP_SIZE) % 2].push(i as u32);
+    }
+}
+
+/// Step 1 of `flow_flux` for tile `i`, once the level's temperature is known: a tile without gas
+/// is held at it, and the solve starts from the tile's pressure.
+#[inline(always)]
+fn hold_pressure(s: &mut Scratch, i: usize, level_temperature: f64) {
+    if s.temperature[i] == 0.0 {
+        s.temperature[i] = level_temperature;
+    }
+    s.p[i] = s.n_old[i] as f64 * s.temperature[i];
+    s.rhs[i] = s.p[i];
+}
+
+/// A tile's `wall` as `Scratch::walls` holds it.
+#[inline(always)]
+fn wall_bits(wall: [bool; AXES.len()]) -> u8 {
+    wall[AXIS_X] as u8 | (wall[AXIS_Y] as u8) << 1
 }
 
 /// Step 1 of `flow_flux` for tile `i`: its kind, walls, moles and held temperature into the
@@ -921,6 +1047,29 @@ fn tile_wind(s: &Scratch, i: usize, y: usize, last: [f32; 2]) -> [f32; 2] {
         }
     }
     wind
+}
+
+/// Map column x's pressures for the wind (`wind_pressure`) into `s.pressure[1]`; 0 in an empty
+/// space chunk, as for any space tile.
+#[inline(always)]
+fn fill_wind_pressure<N: LevelTiles>(s: &mut Scratch, next: &N, empty_space: &ChunkSet, x: usize) {
+    if N::DENSE {
+        for y in 0..MAP_SIZE {
+            s.pressure[1][y] = wind_pressure(next, &s.kind, x * MAP_SIZE + y);
+        }
+        return;
+    }
+    for chunk_y in 0..COPY_CHUNKS_PER_SIDE {
+        let run = run_at(x, chunk_y);
+        let ys = run.start - x * MAP_SIZE..run.end - x * MAP_SIZE;
+        if empty_space.contains(chunk_at(x, chunk_y)) {
+            s.pressure[1][ys].fill(0.0);
+        } else {
+            for y in ys {
+                s.pressure[1][y] = wind_pressure(next, &s.kind, x * MAP_SIZE + y);
+            }
+        }
+    }
 }
 
 /// A tile's pressure for the wind, read from `next` after the move; 0 where the wind does not
@@ -4079,7 +4228,8 @@ mod tests {
         if !next.walls_valid() {
             simulate::find_walls(&mut next);
         }
-        let stats = flow_flux(&*prev, &mut *next, &map.settings, s);
+        let space = empty_space_chunks(&prev, &next);
+        let stats = flow_flux(&*prev, &mut *next, &map.settings, &space, s);
         let tiles: Vec<&Tile> = (0..TILES).map(|i| next.get_tile(i)).collect();
         format!("{stats:?}{tiles:?}")
     }
@@ -4144,6 +4294,28 @@ mod tests {
             let level = scratch_map(settings, 0);
             assert!(pool.with(1, |scratches| flow_with(&level, &mut scratches[0])) == expected);
         }
+    }
+
+    /// A pooled scratch's flags, pressures and walls do not survive on the space tiles of
+    /// empty space chunks, which stage 1 fills without `scan_tile`: stage 2 reads a space
+    /// neighbour's pressure and walls, the transfer its IN_SOLVE.
+    #[test]
+    fn empty_space_chunks_leave_nothing_stale() {
+        let space_state = |s: &Scratch| -> Vec<(usize, u8, u8, u64)> {
+            (0..TILES)
+                .filter(|&i| s.kind[i] == SPACE)
+                .map(|i| (i, s.flags[i], s.walls[i], s.p[i].to_bits()))
+                .collect()
+        };
+        let settings = AirSettings::flux(FAST);
+        let mut fresh = Scratch::new();
+        let expected = flow_with(&scratch_map(settings, 0), &mut fresh);
+        let mut s = Scratch::new();
+        s.flags.fill(u8::MAX);
+        s.walls.fill(3);
+        s.p[..TILES].fill(9.0);
+        assert!(flow_with(&scratch_map(settings, 0), &mut s) == expected);
+        assert!(space_state(&s) == space_state(&fresh));
     }
 
     #[test]
