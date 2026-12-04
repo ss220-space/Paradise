@@ -108,9 +108,19 @@
 		"antinoblium" = list(/datum/gas_reaction/standard/antinoblium_replication, 300, list(/datum/gas/antinoblium = 5, /datum/gas/nitrogen = 100)),
 		"miasma" = list(/datum/gas_reaction/standard/miaster, 500, list(/datum/gas/miasma = 50, /datum/gas/nitrogen = 50)),
 		"zauker_decomposition" = list(/datum/gas_reaction/standard/zauker_decomp, 300, list(/datum/gas/zauker = 50, /datum/gas/nitrogen = 50)),
+		// BZ slows noblium formation's tritium use and divides the energy it releases.
+		"noblium_bz" = list(/datum/gas_reaction/standard/nobliumformation, 10, list(/datum/gas/nitrogen = 20, /datum/gas/tritium = 10, /datum/gas/bz = 5)),
+		// Tritium and BZ equal beside 20 times the nitrogen: the rate cap limits noblium formation just under the BZ-scaled tritium cap.
+		"noblium_bz_tritium_lean" = list(/datum/gas_reaction/standard/nobliumformation, 10, list(/datum/gas/nitrogen = 200, /datum/gas/tritium = 10, /datum/gas/bz = 10)),
+		// Tritium under 1 % of the rate cap, the CO2 and twice the oxygen, so the tritium cap limits pluoxium formation.
+		"pluoxium_tritium_lean" = list(/datum/gas_reaction/standard/pluox_formation, 200, list(/datum/gas/carbon_dioxide = 20, /datum/gas/oxygen = 20, /datum/gas/tritium = 0.02)),
+		// Oxygen under 20x the halon and the temperature term, so the oxygen cap limits halon.
+		"halon_oxygen_lean" = list(/datum/gas_reaction/standard/halon_o2removal, 2000, list(/datum/gas/halon = 10, /datum/gas/oxygen = 5)),
+		// The BZ cap (20x the BZ, and BZ is at least 5) only limits nitrium formation above about 300,000 K, with more than 100 moles each of tritium and nitrogen.
+		"nitrium_formation_bz_lean" = list(/datum/gas_reaction/standard/nitrium_formation, 400000, list(/datum/gas/tritium = 200, /datum/gas/nitrogen = 200, /datum/gas/bz = 5)),
 	)
 
-/// What the test measured on 2d9426c800, from its print mode: "scenario calls" = list(gas = moles, ..., "temperature" = kelvin).
+/// What the test measured on 2d9426c800 (the rows of the scenarios added after it on eb1612d233, with the same reaction code), from its print mode: "scenario calls" = list(gas = moles, ..., "temperature" = kelvin).
 /datum/unit_test/gas_reaction_table/proc/pinned_rows()
 	return list(
 		"plasma 1" = list(/datum/gas/oxygen = 99.960495, /datum/gas/carbon_dioxide = 0.0740374029, /datum/gas/plasma = 9.90129948, /datum/gas/water_vapor = 0.0246791337, "temperature" = 1078.75549),
@@ -167,6 +177,16 @@
 		"miasma 10" = list(/datum/gas/oxygen = 50, /datum/gas/nitrogen = 50, /datum/gas/miasma = 0, "temperature" = 500.100006),
 		"zauker_decomposition 1" = list(/datum/gas/oxygen = 6, /datum/gas/nitrogen = 64, /datum/gas/zauker = 30, "temperature" = 467.159668),
 		"zauker_decomposition 10" = list(/datum/gas/oxygen = 15, /datum/gas/nitrogen = 85, /datum/gas/zauker = 0, "temperature" = 2786.5),
+		"noblium_bz 1" = list(/datum/gas/nitrogen = 17, /datum/gas/hypernoblium = 0.299999982, /datum/gas/tritium = 9, /datum/gas/bz = 5, "temperature" = 1067.25647),
+		"noblium_bz 10" = list(/datum/gas/nitrogen = 17, /datum/gas/hypernoblium = 0.299999982, /datum/gas/tritium = 9, /datum/gas/bz = 5, "temperature" = 1067.25647),
+		"noblium_bz_tritium_lean 1" = list(/datum/gas/nitrogen = 179, /datum/gas/hypernoblium = 2.0999999, /datum/gas/tritium = 4.75, /datum/gas/bz = 10, "temperature" = 528.558105),
+		"noblium_bz_tritium_lean 10" = list(/datum/gas/nitrogen = 179, /datum/gas/hypernoblium = 2.0999999, /datum/gas/tritium = 4.75, /datum/gas/bz = 10, "temperature" = 528.558105),
+		"pluoxium_tritium_lean 1" = list(/datum/gas/oxygen = 19, /datum/gas/carbon_dioxide = 18, /datum/gas/tritium = 0, /datum/gas/pluoxium = 2, /datum/gas/hydrogen = 0.0199999996, "temperature" = 185.633606),
+		"pluoxium_tritium_lean 10" = list(/datum/gas/oxygen = 19, /datum/gas/carbon_dioxide = 18, /datum/gas/tritium = 0, /datum/gas/pluoxium = 2, /datum/gas/hydrogen = 0.0199999996, "temperature" = 185.633606),
+		"halon_oxygen_lean 1" = list(/datum/gas/oxygen = 0, /datum/gas/pluoxium = 0.625, /datum/gas/halon = 9.75, "temperature" = 2106.40576),
+		"halon_oxygen_lean 10" = list(/datum/gas/oxygen = 0, /datum/gas/pluoxium = 0.625, /datum/gas/halon = 9.75, "temperature" = 2106.40576),
+		"nitrium_formation_bz_lean 1" = list(/datum/gas/nitrogen = 100, /datum/gas/nitrium = 100, /datum/gas/tritium = 100, /datum/gas/bz = 0, "temperature" = 607500.062),
+		"nitrium_formation_bz_lean 10" = list(/datum/gas/nitrogen = 100, /datum/gas/nitrium = 100, /datum/gas/tritium = 100, /datum/gas/bz = 0, "temperature" = 607500.062),
 	)
 
 #undef GAS_REACTION_TABLE_TOLERANCE

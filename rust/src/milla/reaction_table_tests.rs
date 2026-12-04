@@ -322,6 +322,51 @@ fn scenarios() -> Vec<(&'static str, Tile)> {
                 60000.0,
             ),
         ),
+        // BZ slows noblium formation's tritium use and divides the energy it releases.
+        (
+            "noblium_bz",
+            gas_tile(
+                nd,
+                &[(GAS_N2, 20.0), (GAS_TRITIUM, 10.0), (GAS_BZ, 5.0)],
+                10.0,
+            ),
+        ),
+        // Tritium and BZ equal beside 20 times the nitrogen: the rate cap limits noblium formation
+        // just under the BZ-scaled tritium cap, and the tritium share, halved by BZ, sets the
+        // tick's reaction scale.
+        (
+            "noblium_bz_tritium_lean",
+            gas_tile(
+                nd,
+                &[(GAS_N2, 200.0), (GAS_TRITIUM, 10.0), (GAS_BZ, 10.0)],
+                10.0,
+            ),
+        ),
+        // Tritium under 1 % of the rate cap, the CO2 and twice the oxygen, so the tritium cap limits
+        // pluoxium formation.
+        (
+            "pluoxium_tritium_lean",
+            gas_tile(
+                nd,
+                &[(GAS_CO2, 20.0), (GAS_O2, 20.0), (GAS_TRITIUM, 0.02)],
+                200.0,
+            ),
+        ),
+        // Oxygen under 20x the halon and the temperature term, so the oxygen cap limits halon.
+        (
+            "halon_oxygen_lean",
+            gas_tile(nd, &[(GAS_HALON, 10.0), (GAS_O2, 5.0)], 2000.0),
+        ),
+        // The BZ cap (20x the BZ, and BZ is at least 5) only limits nitrium formation above about
+        // 300,000 K, with more than 100 moles each of tritium and nitrogen.
+        (
+            "nitrium_formation_bz_lean",
+            gas_tile(
+                nd,
+                &[(GAS_TRITIUM, 200.0), (GAS_N2, 200.0), (GAS_BZ, 5.0)],
+                400000.0,
+            ),
+        ),
     ]
 }
 
@@ -417,7 +462,8 @@ fn every_reaction_matches_its_pinned_table() {
     );
 }
 
-/// What `every_reaction_matches_its_pinned_table` measured on `2d9426c800`, from its own print.
+/// What `every_reaction_matches_its_pinned_table` measured on `2d9426c800` (the rows of the scenarios
+/// added after it on `eb1612d233`, with the same reaction code), from its own print.
 #[rustfmt::skip]
 const PINNED: &[Row] = &[
     ("plasma", 0.1, &[("o2", 99.80476), ("co2", 0.3660538), ("plasma", 9.511928), ("water_vapor", 0.12201793), ("temperature", 1396.2518)]),
@@ -453,6 +499,11 @@ const PINNED: &[Row] = &[
     ("zauker_decomposition_bulk", 0.1, &[("o2", 24.318855), ("n2", 106.744), ("zauker", 418.9371), ("temperature", 354.0205)]),
     ("bz_formation_plasma_rich", 0.1, &[("o2", 0.017015278), ("n2", 0.034030557), ("plasma", 71.90967), ("n2o", 11.920813), ("bz", 0.11289047), ("temperature", 302.115)]),
     ("zauker_formation_lean", 0.1, &[("nitrium", 0.2), ("zauker", 0.10000001), ("hyper_noblium", 0.0), ("temperature", 11324.323)]),
+    ("noblium_bz", 0.1, &[("n2", 18.741207), ("tritium", 9.580402), ("bz", 5.0), ("hyper_noblium", 0.12587926), ("temperature", 619.55896)]),
+    ("noblium_bz_tritium_lean", 0.1, &[("n2", 189.6987), ("tritium", 7.424675), ("bz", 10.0), ("hyper_noblium", 1.03013), ("temperature", 343.19434)]),
+    ("pluoxium_tritium_lean", 0.1, &[("o2", 19.0), ("co2", 18.0), ("hydrogen", 0.02), ("tritium", 0.0), ("pluoxium", 2.0), ("temperature", 185.6336)]),
+    ("halon_oxygen_lean", 0.1, &[("o2", 0.0), ("pluoxium", 0.625), ("halon", 9.75), ("temperature", 2106.4058)]),
+    ("nitrium_formation_bz_lean", 0.1, &[("n2", 100.0), ("tritium", 100.0), ("bz", 0.0), ("nitrium", 100.0), ("temperature", 607500.06)]),
     ("plasma", 0.25, &[("o2", 99.81308), ("co2", 0.3504749), ("plasma", 9.5327), ("water_vapor", 0.11682496), ("temperature", 1379.0308)]),
     ("plasma_hotspot", 0.25, &[("o2", 69.96234), ("co2", 0.07063488), ("n2", 300.0), ("plasma", 1.90582), ("water_vapor", 0.02354496), ("temperature", 402.39966)]),
     ("plasma_supersaturated", 0.25, &[("o2", 99.97326), ("plasma", 0.46447703), ("water_vapor", 0.018856209), ("tritium", 0.016666772), ("temperature", 1581.0461)]),
@@ -486,4 +537,9 @@ const PINNED: &[Row] = &[
     ("zauker_decomposition_bulk", 0.25, &[("o2", 24.0), ("n2", 106.0), ("zauker", 420.0), ("temperature", 353.18716)]),
     ("bz_formation_plasma_rich", 0.25, &[("o2", 0.017014764), ("n2", 0.03402953), ("plasma", 71.90962), ("n2o", 11.92078), ("bz", 0.11297749), ("temperature", 302.1156)]),
     ("zauker_formation_lean", 0.25, &[("nitrium", 0.2), ("zauker", 0.10000001), ("hyper_noblium", 0.0), ("temperature", 11324.323)]),
+    ("noblium_bz", 0.25, &[("n2", 17.0), ("tritium", 9.0), ("bz", 5.0), ("hyper_noblium", 0.29999998), ("temperature", 1067.2565)]),
+    ("noblium_bz_tritium_lean", 0.25, &[("n2", 179.0), ("tritium", 4.75), ("bz", 10.0), ("hyper_noblium", 2.1), ("temperature", 528.5581)]),
+    ("pluoxium_tritium_lean", 0.25, &[("o2", 19.0), ("co2", 18.0), ("hydrogen", 0.02), ("tritium", 0.0), ("pluoxium", 2.0), ("temperature", 185.6336)]),
+    ("halon_oxygen_lean", 0.25, &[("o2", 0.0), ("pluoxium", 0.625), ("halon", 9.75), ("temperature", 2106.4058)]),
+    ("nitrium_formation_bz_lean", 0.25, &[("n2", 100.0), ("tritium", 100.0), ("bz", 0.0), ("nitrium", 100.0), ("temperature", 607500.06)]),
 ];
