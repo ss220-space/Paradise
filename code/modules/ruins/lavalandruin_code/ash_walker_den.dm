@@ -104,9 +104,13 @@
 	mob_name = "an ash walker"
 	icon = 'icons/mob/lavaland/lavaland_monsters.dmi'
 	icon_state = "ashwalker_egg"
+	allow_species_pick = TRUE
+	pickable_species = list(SPECIES_ASHWALKER_BASIC)
 	mob_species = /datum/species/unathi/ashwalker
 	outfit = /datum/outfit/ashwalker
 	mob_gender = MALE
+	allow_prefs_prompt = TRUE
+	allow_name_pick = TRUE
 	roundstart = FALSE
 	death = FALSE
 	anchored = FALSE
@@ -146,9 +150,8 @@
 	)
 
 /obj/effect/mob_spawn/human/ash_walker/special(mob/living/carbon/human/new_spawn)
-	new_spawn.rename_character(new_spawn.real_name, new_spawn.dna.species.get_random_name(new_spawn.gender))
 	new_spawn.faction += "ashwalker"
-
+	return ..()
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
 	. = ..()
 	var/area/A = get_area(src)
@@ -162,6 +165,7 @@
 	icon_state = "shaman_egg"
 	mob_name = "an ash walker shaman"
 	mob_species = /datum/species/unathi/ashwalker/shaman
+	pickable_species = list(SPECIES_ASHWALKER_SHAMAN)
 	outfit = /datum/outfit/ashwalker/shaman //might be OP, but the flavour is there
 	description = "Вы — шаман племени пеплоходцев. Ваше племя поклоняется некрополю. Обеспечьте выживание и лечение подконтрольных вам пеплоходцев. Проводите обряды, направленные на исцеление тела и души, обеспечивайте охотников пропитанием."
 	assignedrole = "Ash Walker Shaman"
