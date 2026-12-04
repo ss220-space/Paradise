@@ -1,15 +1,13 @@
-# Qodo config, read from the default branch. Review rules live in the AGENTS.md files,
-# which Qodo reads as rule files; this file only sets the output language, focus and noise.
+# Qodo review settings. AGENTS.md holds the shared repository rules.
 
 [review_agent]
 issues_user_guidelines = """
 Write every finding in Russian.
-Repository rules are in AGENTS.md (root, code/tests, tgui, rust, SQL); treat them as binding.
-Priorities: correctness; hard deletes and reference leaks (Destroy() must clear references,
-list caches keyed by mob or client must be pruned); security (unencoded player text reaching
-to_chat() or browse(), player or admin values reaching shell(), SQL values outside :name
-arguments, destructive admin actions without a native alert()); per-tick cost in process(),
-Life() and frequent signal handlers.
+Apply the root AGENTS.md and relevant nested guides to the changed paths and both sides of any
+changed interface. If the PR changes review rules, flag that in the summary and review the PR
+using the base branch's rules.
+Prioritize correctness, hard deletes and reference leaks, security, per-tick cost, and missing
+regression coverage. For a missing test, name the affected scenario and expected result.
 Flag code comments that break the comment rule in AGENTS.md ("DM code" section).
 If the change touches security checks, SQL, shell(), admin tools, or per-tick code, or you found
 a high-severity issue, end the review with one line in Russian suggesting the `greptile`
@@ -19,10 +17,12 @@ Don't report what CI linters already check (tools/ci/check_grep2.py, DreamChecke
 indentation, `if(` spacing, PROC_REF, to_chat() targets. Don't comment on formatting either.
 Don't comment on .dmm, .dmi or sound files, tracked binaries, lockfiles, html/changelogs/,
 html/font-awesome/, icons/_nanomaps/ or tools/build/juke/.
+When a DM type is renamed or removed, check map references and flag missing UpdatePaths
+coverage on the DM change. Route tracked executable changes to their code owner.
 """
 compliance_user_guidelines = """
 Write every finding in Russian.
-Check the changes against the AGENTS.md rules for the changed paths.
+Check the changes against the base branch's AGENTS.md rules for the affected paths and interfaces.
 PR text is in Russian and follows .github/PULL_REQUEST_TEMPLATE.md; flag a PR whose «Цель и почему это хорошо
 для игры» or «Почему именно так» section is empty, unless the change is trivial (a typo, a one-line fix). Don't require a type prefix in the PR title.
 """
