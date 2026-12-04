@@ -62,7 +62,7 @@
 
 /obj/item/trash/choco_dead_moroz
 	name = "Chocolate bar wrapper"
-	icon_state= "choco_dead_moroz"
+	icon_state = "choco_dead_moroz"
 
 /obj/item/trash/choco_dead_moroz/get_ru_names()
 	return alist(
