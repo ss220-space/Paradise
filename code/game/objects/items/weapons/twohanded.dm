@@ -208,7 +208,7 @@
 	damtype = "fire"
 	resistance_flags = FIRE_PROOF | LAVA_PROOF
 	var/obj/projectile/magmite_blast/magmiteblast = /obj/projectile/magmite_blast
-	var/cooldown_time = 4 SECONDS
+	var/cooldown_time = 6 SECONDS
 
 /obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/get_ru_names()
 	return alist(

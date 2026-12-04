@@ -775,7 +775,11 @@
 	taste_description = span_warning_alt("ОГНЯ")
 
 /datum/reagent/liquid_magmite/on_mob_life(mob/living/M)
+	if(prob(10))
+		M.adjust_fire_stacks(6)
+		M.IgniteMob()
+		M.emote("scream")
+
 	M.adjust_bodytemperature(25)
-	M.adjust_fire_stacks(0.5)
-	M.IgniteMob()
+	
 	return ..()
