@@ -76,6 +76,8 @@
 				if(ishuman(target) && target.reagents.can_metabolize(target, reagent))
 					reagent.on_mob_add(target)
 				target.reagents.reagent_list += reagent
+				// A new reagent type can start a reaction the holder had stopped checking for.
+				target.reagents.reactions_idle = FALSE
 
 			reagent.volume = new_volume
 			log_and_message_admins("[ui.user] has added [new_volume]u of [reagent] to [target]!")

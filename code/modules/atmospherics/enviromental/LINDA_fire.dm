@@ -75,8 +75,13 @@
 	var/d = (x - (x1 + x2) * 0.5) / ((x2 - x1) / 3)
 	return NUM_E ** -(d * d)
 
+/// The flame size icon_state update_visuals() picks for this much fuel burnt: 1, 2 or 3.
+#define HOTSPOT_FLAME_SIZE(fuel_burnt) ((fuel_burnt) > 1 ? 3 : ((fuel_burnt) > 0.1 ? 2 : 1))
+
 /obj/effect/hotspot/proc/update_visuals(fuel_burnt)
-	if(last_temperature == temperature && last_fuel_burnt == fuel_burnt)
+	// Redraws only for a temperature change of 1 % or more (at least 10 K) or another flame size; a fire's colour moves in steps.
+	// last_temperature is 0 until the first draw.
+	if(last_temperature && abs(temperature - last_temperature) < max(10, temperature * 0.01) && HOTSPOT_FLAME_SIZE(fuel_burnt) == HOTSPOT_FLAME_SIZE(last_fuel_burnt))
 		return
 	var/cached_temperature = temperature
 	last_temperature = temperature
@@ -170,6 +175,7 @@
 	else
 		icon_state = "1"
 
+#undef HOTSPOT_FLAME_SIZE
 
 /obj/effect/hotspot/proc/perform_exposure()
 	if(temperature < FREON_MAXIMUM_BURN_TEMPERATURE && coldfire_possible)

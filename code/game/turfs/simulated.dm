@@ -8,6 +8,10 @@
 
 	/// The active hotspot on this turf. The fact this is done through a literal object is painful
 	var/obj/effect/hotspot/active_hotspot
+	/// The SSair.effect_clock of the last HOT effects this tile took; null before the first.
+	var/air_effect_time
+	/// The SSair.effect_clock of this tile's last hotspot update; null before the first.
+	var/hotspot_effect_time
 
 	/// Current gas overlays.
 	var/list/atmos_overlay_types = null

@@ -376,6 +376,11 @@
 
 	var/old_blueprint_data = blueprint_data
 
+	// A burning tile rebuilt mid-window keeps its place in SSair's fire effect pace, so it takes no second pass in that window.
+	var/turf/simulated/old_simulated = src
+	var/old_air_effect_time = istype(old_simulated) ? old_simulated.air_effect_time : null
+	var/old_hotspot_effect_time = istype(old_simulated) ? old_simulated.hotspot_effect_time : null
+
 	BeforeChange()
 
 	var/old_baseturf = baseturf
@@ -413,6 +418,11 @@
 		new_turf.AfterChange(after_flags, oldType = old_type)
 
 	new_turf.blueprint_data = old_blueprint_data
+
+	var/turf/simulated/new_simulated = new_turf
+	if(istype(new_simulated))
+		new_simulated.air_effect_time = old_air_effect_time
+		new_simulated.hotspot_effect_time = old_hotspot_effect_time
 
 	lighting_corner_NE = old_lighting_corner_NE
 	lighting_corner_SE = old_lighting_corner_SE
@@ -1023,13 +1033,20 @@
 		else
 			return TRUE
 
-	current_hotspot.perform_exposure()
+	// In SSair's hotspot stage these run later, while the MILLA tick runs (SSair.process_deferred_effects()).
+	if(SSair.deferring_effects)
+		SSair.deferred_exposures += current_hotspot
+	else
+		current_hotspot.perform_exposure()
 
 	// Counted in machinery windows, so a burnt-out hotspot lingers the same game time however fast the air cycle runs.
 	current_hotspot.death_timer = SSair.machinery_tick + 4
 
 	if(current_hotspot.update_tick == 0)
-		current_hotspot.update_visuals(current_hotspot.fuel_burnt)
+		if(SSair.deferring_effects)
+			SSair.deferred_visuals += current_hotspot
+		else
+			current_hotspot.update_visuals(current_hotspot.fuel_burnt)
 		current_hotspot.update_interval = update_interval
 	current_hotspot.update_tick = (current_hotspot.update_tick + 1) % update_interval
 	return TRUE
