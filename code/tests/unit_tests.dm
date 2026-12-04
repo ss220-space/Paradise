@@ -12,8 +12,10 @@
 #ifdef UNIT_TESTS
 #include "test_achievements.dm"
 #include "test_admin_verb_unique_names.dm"
+#include "test_air_alarm_missing_gas.dm"
 #include "test_announcements.dm"
 #include "test_asset_smart_cache.dm"
+#include "test_atmos_requirements_damage.dm"
 #include "test_blob_overmind_lists.dm"
 #include "test_camera_chunk_leftovers.dm"
 #include "test_chameleon_random_look.dm"
@@ -45,6 +47,7 @@
 #include "test_push_deleted_movable.dm"
 #include "test_plane_double_transform.dm"
 #include "test_plane_dupe_detector.dm"
+#include "test_plant_gas_genes.dm"
 #include "test_radio_broadcast_receivers.dm"
 #include "test_reaction_subtype_amount.dm"
 #include "test_reagent_id_typos.dm"

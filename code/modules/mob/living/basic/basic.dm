@@ -96,9 +96,9 @@
 		"min_n2" = 0,
 		"max_n2" = 0
 	)
-	/// This damage is taken when atmos doesn't fit all the requirements above.
+	/// Brute damage per second taken while the atmos doesn't fit all the requirements above.
 	/// Set to 0 to avoid adding the atmos_requirements element.
-	var/unsuitable_atmos_damage = 5
+	var/unsuitable_atmos_damage = 2.5
 	/// Set to FALSE to avoid getting damage from temparature
 	var/affects_by_temperature = TRUE
 	/// Minimal body temperature without receiving damage
