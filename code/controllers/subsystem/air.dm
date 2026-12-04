@@ -84,6 +84,10 @@ SUBSYSTEM_DEF(air)
 	/// The set of tiles that are still experiencing wind after this tick.
 	var/list/new_windy_tiles
 
+	var/list/gas_reactions = list()
+
+	var/list/atmos_gen
+
 	/// A list of atmos machinery to set up in Initialize.
 	var/list/machinery_to_construct = list()
 
@@ -120,6 +124,9 @@ SUBSYSTEM_DEF(air)
 
 	/// What alpha to use for the pressure overlay. Applies to everyone using the overlay.
 	var/pressure_overlay_alpha = 50
+
+	/// List of gas string -> canonical gas mixture
+	var/list/strings_to_mix = list()
 
 /// A cost counter for resumable, repeating processes.
 /datum/resumable_cost_counter
@@ -178,12 +185,12 @@ SUBSYSTEM_DEF(air)
 
 /datum/controller/subsystem/air/Initialize()
 	in_milla_safe_code = TRUE
-
-	setup_overlays() // Assign icons and such for gas-turf-overlays
 	icon_manager = new() // Sets up icon manager for pipes
+	gas_reactions = init_gas_reactions()
 	setup_turfs()
 	setup_atmos_machinery(SSmachines.get_by_type(/obj/machinery/atmospherics))
 	setup_pipenets(SSmachines.get_by_type(/obj/machinery/atmospherics))
+	atmos_handbooks_init()
 	for(var/obj/machinery/atmospherics/atmos_machine in machinery_to_construct)
 		atmos_machine.initialize_atmos_network()
 
@@ -200,6 +207,8 @@ SUBSYSTEM_DEF(air)
 	currentpart = SSair.currentpart
 	milla_idle = SSair.milla_idle
 	hotspots = SSair.hotspots
+	gas_reactions = SSair.gas_reactions
+	atmos_gen = SSair.atmos_gen
 
 /datum/controller/subsystem/air/pause()
 	was_paused = TRUE
@@ -462,8 +471,6 @@ SUBSYSTEM_DEF(air)
 			else if(turf.bound_air.lastread < milla_tick)
 				turf.bound_air.copy_from_milla(milla_tile)
 				turf.bound_air.lastread = milla_tick
-				// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
-				turf.bound_air.readonly?.refresh_from(turf.bound_air)
 				turf.bound_air.dirty = FALSE
 				turf.bound_air.synchronized = FALSE
 
@@ -474,8 +481,8 @@ SUBSYSTEM_DEF(air)
 		if(reasons & MILLA_INTERESTING_REASON_CONDENSATION)
 			var/turf/simulated/simulated_turf = turf
 			var/temperature = currentrun[offset + MILLA_INDEX_TEMPERATURE]
-			if(temperature < T100C && istype(simulated_turf))
-				simulated_turf.MakeSlippery(temperature > T0C ? TURF_WET_WATER : TURF_WET_ICE, 7.9 SECONDS, randfloat(7.9 SECONDS, 8.2 SECONDS))
+			if(temperature < WATER_VAPOR_CONDENSATION_POINT && istype(simulated_turf))
+				simulated_turf.MakeSlippery(temperature > WATER_VAPOR_DEPOSITION_POINT ? TURF_WET_WATER : TURF_WET_ICE, 7.9 SECONDS, randfloat(7.9 SECONDS, 8.2 SECONDS))
 				simulated_turf.wash_tg(CLEAN_WASH | CLEAN_RAD, TRUE)
 
 		if(reasons & MILLA_INTERESTING_REASON_CREATE_HOT_ICE)
@@ -777,98 +784,6 @@ SUBSYSTEM_DEF(air)
 		AM.build_network(remove_deferral = TRUE)
 		CHECK_TICK
 
-/obj/effect/overlay/turf
-	icon = 'icons/effects/tile_effects.dmi'
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	layer = FLY_LAYER
-	appearance_flags = TILE_BOUND | RESET_TRANSFORM | RESET_COLOR
-
-/obj/effect/overlay/turf/plasma
-	icon_state = "plasma"
-
-/obj/effect/overlay/turf/sleeping_agent
-	icon_state = "sleeping_agent"
-
-/obj/effect/overlay/turf/water_vapor
-	icon_state = "water_vapor"
-
-/obj/effect/overlay/turf/freon
-	icon_state = "freon"
-
-/obj/effect/overlay/turf/nitrium
-	icon_state = "nitrium"
-
-/obj/effect/overlay/turf/tritium
-	icon_state = "tritium"
-
-/obj/effect/overlay/turf/miasma
-	icon_state = "miasma"
-
-/obj/effect/overlay/turf/healium
-	icon_state = "healium"
-
-/obj/effect/overlay/turf/proto_nitrate
-	icon_state = "proto_nitrate"
-
-/obj/effect/overlay/turf/zauker
-	icon_state = "zauker"
-
-/obj/effect/overlay/turf/halon
-	icon_state = "halon"
-
-/obj/effect/overlay/turf/antinoblium
-	icon_state = "antinoblium"
-
-/datum/controller/subsystem/air/proc/setup_overlays()
-	for(var/i in 0 to SSmapping.max_plane_offset)
-		var/obj/effect/overlay/turf/plasma/plasma = new
-		SET_PLANE_W_SCALAR(plasma, plasma.plane, i)
-		GLOB.plmaster["[i]"] += plasma
-
-		var/obj/effect/overlay/turf/sleeping_agent/sleeping_agent = new
-		SET_PLANE_W_SCALAR(sleeping_agent, sleeping_agent.plane, i)
-		GLOB.slmaster["[i]"] += sleeping_agent
-
-		var/obj/effect/overlay/turf/water_vapor/water_vapor = new
-		SET_PLANE_W_SCALAR(water_vapor, water_vapor.plane, i)
-		GLOB.wvmaster["[i]"] += water_vapor
-
-		var/obj/effect/overlay/turf/freon/freon = new
-		SET_PLANE_W_SCALAR(freon, freon.plane, i)
-		GLOB.frmaster["[i]"] += freon
-
-		var/obj/effect/overlay/turf/nitrium/nitrium = new
-		SET_PLANE_W_SCALAR(nitrium, nitrium.plane, i)
-		GLOB.nitmaster["[i]"] += nitrium
-
-		var/obj/effect/overlay/turf/tritium/tritium = new
-		SET_PLANE_W_SCALAR(tritium, tritium.plane, i)
-		GLOB.trmaster["[i]"] += tritium
-
-		var/obj/effect/overlay/turf/miasma/miasma = new
-		SET_PLANE_W_SCALAR(miasma, miasma.plane, i)
-		GLOB.mimaster["[i]"] += miasma
-
-		var/obj/effect/overlay/turf/healium/healium = new
-		SET_PLANE_W_SCALAR(healium, healium.plane, i)
-		GLOB.hemaster["[i]"] += healium
-
-		var/obj/effect/overlay/turf/proto_nitrate/proto_nitrate = new
-		SET_PLANE_W_SCALAR(proto_nitrate, proto_nitrate.plane, i)
-		GLOB.pnmaster["[i]"] += proto_nitrate
-
-		var/obj/effect/overlay/turf/zauker/zauker = new
-		SET_PLANE_W_SCALAR(zauker, zauker.plane, i)
-		GLOB.zamaster["[i]"] += zauker
-
-		var/obj/effect/overlay/turf/halon/halon = new
-		SET_PLANE_W_SCALAR(halon, halon.plane, i)
-		GLOB.hamaster["[i]"] += halon
-
-		var/obj/effect/overlay/turf/antinoblium/antinoblium = new
-		SET_PLANE_W_SCALAR(antinoblium, antinoblium.plane, i)
-		GLOB.antmaster["[i]"] += antinoblium
-
 /datum/controller/subsystem/air/proc/bind_turf(turf/tile, list/milla_tile = null)
 	var/datum/gas_mixture/bound_to_turf/turf_air = new()
 	tile.bound_air = turf_air
@@ -878,10 +793,8 @@ SUBSYSTEM_DEF(air)
 		get_tile_atmos(tile, milla_tile)
 	turf_air.copy_from_milla(milla_tile)
 	turf_air.lastread = src.milla_tick
-	turf_air.readonly = null
 	turf_air.dirty = FALSE
 	turf_air.synchronized = FALSE
-
 
 /// Similar to addtimer, but triggers once MILLA enters synchronous mode.
 /datum/controller/subsystem/air/proc/synchronize(datum/milla_safe/callback)
@@ -942,6 +855,55 @@ SUBSYSTEM_DEF(air)
 /datum/controller/subsystem/air/proc/has_sleeper(datum/milla_safe_must_sleep/sleeper)
 	return sleeper in sleepers
 
+/datum/controller/subsystem/air/proc/generate_atmos()
+	atmos_gen = list()
+	var/list/environments = list()
+	for(var/datum/atmosphere/atmostype as anything in subtypesof(/datum/atmosphere))
+		var/datum/atmosphere/atmosphere = new atmostype()
+		atmos_gen[atmosphere.id] = atmosphere
+		environments[atmosphere.id] = atmosphere.env_id
+
+	SSmapping.environments = environments
+
+/// Takes a gas string, returns the matching mutable gas_mixture
+/datum/controller/subsystem/air/proc/parse_gas_string(gas_string, gastype = /datum/gas_mixture)
+	var/datum/gas_mixture/cached = strings_to_mix["[gas_string]-[gastype]"]
+
+	if(cached)
+		if(istype(cached, /datum/gas_mixture/immutable))
+			return cached
+		return cached.copy()
+
+	var/datum/gas_mixture/canonical_mix = new gastype()
+	// We set here so any future key changes don't fuck us
+	strings_to_mix["[gas_string]-[gastype]"] = canonical_mix
+	gas_string = preprocess_gas_string(gas_string)
+
+	var/list/gas = params2list(gas_string)
+	if(gas["TEMP"])
+		canonical_mix.set_temperature(text2num(gas["TEMP"]))
+		gas -= "TEMP"
+	else // if we do not have a temp in the new gas mix lets assume room temp.
+		canonical_mix.set_temperature(T20C)
+	var/list/cached_moles = canonical_mix.moles
+	for(var/id in gas)
+		var/path = id
+		if(!ispath(path))
+			path = gas_id2path(path) //a lot of these strings can't have embedded expressions (especially for mappers), so support for IDs needs to stick around
+		cached_moles[path] = text2num(gas[id])
+
+	if(istype(canonical_mix, /datum/gas_mixture/immutable))
+		return canonical_mix
+	return canonical_mix.copy()
+
+/datum/controller/subsystem/air/proc/preprocess_gas_string(gas_string)
+	if(!atmos_gen)
+		generate_atmos()
+	if(!atmos_gen[gas_string])
+		return gas_string
+	var/datum/atmosphere/mix = atmos_gen[gas_string]
+	return mix.gas_string
+
 /proc/milla_tick_finished()
 	// Any proc that wants MILLA to be synchronous should not sleep.
 	SHOULD_NOT_SLEEP(TRUE)
@@ -994,13 +956,13 @@ SUBSYSTEM_DEF(air)
 	soft_assert_safe()
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = T.private_unsafe_get_air()
+	if(T.atmos_mode == ATMOS_MODE_SPACE)
+		return air
 	if(air.lastread < SSair.milla_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(T, milla_tile)
 		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
-		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
-		air.readonly?.refresh_from(air)
 		air.dirty = FALSE
 	if(!air.synchronized)
 		air.synchronized = TRUE
@@ -1045,13 +1007,13 @@ SUBSYSTEM_DEF(air)
 	soft_assert_safe()
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = T.private_unsafe_get_air()
+	if(T.atmos_mode == ATMOS_MODE_SPACE)
+		return air
 	if(air.lastread < SSair.milla_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(T, milla_tile)
 		air.copy_from_milla(milla_tile)
 		air.lastread = SSair.milla_tick
-		// Refresh the readonly copy in place instead of allocating a new one each MILLA tick.
-		air.readonly?.refresh_from(air)
 		air.dirty = FALSE
 	if(!air.synchronized)
 		air.synchronized = TRUE
