@@ -17,6 +17,8 @@ mod group_tests;
 mod model;
 #[cfg(test)]
 mod post_skip_tests;
+#[cfg(test)]
+mod reaction_table_tests;
 mod simulate;
 mod statics;
 mod tick;
