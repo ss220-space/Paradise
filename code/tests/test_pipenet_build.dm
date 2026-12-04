@@ -1,0 +1,286 @@
+// Pipes and machines put down mid-round join the pipenets around them through on_construction(), the way a wrench or an RPD does.
+// The side they connect to may have no pipenet yet: a machine's open side, or a pipe that was laid on its own.
+// A runtime in a step ends only the proc it happens in, as on a live server; the test counts them and fails at its end.
+
+/// Shared helpers; the tests are its subtypes. test_runner.dm runs every subtype of /datum/unit_test, this one too.
+/datum/unit_test/room_test/pipenet_build
+	/// Everything this test put down, in order
+	var/list/obj/machinery/atmospherics/placed = list()
+	/// Runtimes caught in the steps, as text
+	var/list/runtimes = list()
+
+/datum/unit_test/room_test/pipenet_build/Run()
+	return
+
+/datum/unit_test/room_test/pipenet_build/proc/turf_at(dx, dy)
+	return locate(run_loc_floor_bottom_left.x + dx, run_loc_floor_bottom_left.y + dy, run_loc_floor_bottom_left.z)
+
+/// The directions a machine of this type connects to when facing `new_dir`
+/datum/unit_test/room_test/pipenet_build/proc/connect_dirs(type, new_dir)
+	if(ispath(type, /obj/machinery/atmospherics/pipe/simple) || ispath(type, /obj/machinery/atmospherics/binary))
+		return new_dir | turn(new_dir, 180)
+	return new_dir
+
+/// Puts a machine down without linking it, for a map-like start that link_and_build() then links
+/datum/unit_test/room_test/pipenet_build/proc/map_place(type, dx, dy, new_dir = NORTH)
+	var/obj/machinery/atmospherics/A = allocate(type, turf_at(dx, dy))
+	A.dir = new_dir
+	A.initialize_directions = connect_dirs(type, new_dir)
+	placed += A
+	return A
+
+/// Links everything put down so far and builds its pipenets, the way a map or template load does
+/datum/unit_test/room_test/pipenet_build/proc/link_and_build()
+	for(var/obj/machinery/atmospherics/A as anything in placed)
+		A.atmos_init()
+	for(var/obj/machinery/atmospherics/A as anything in placed)
+		A.build_network()
+
+/// Puts a machine down mid-round, the way wrenching a pipe item does
+/datum/unit_test/room_test/pipenet_build/proc/construct(type, dx, dy, new_dir = NORTH)
+	var/obj/machinery/atmospherics/A = allocate(type, turf_at(dx, dy))
+	placed += A
+	var/runtimes_before = GLOB.total_runtimes
+	A.on_construction(new_dir, connect_dirs(type, new_dir))
+	settle()
+	note("placing [A] at [dx],[dy]", runtimes_before)
+	return A
+
+/// Takes a machine away mid-round, the way unwrenching it does
+/datum/unit_test/room_test/pipenet_build/proc/remove(obj/machinery/atmospherics/A)
+	var/where = "[A.x - run_loc_floor_bottom_left.x],[A.y - run_loc_floor_bottom_left.y]"
+	var/runtimes_before = GLOB.total_runtimes
+	qdel(A)
+	settle()
+	note("removing [A] at [where]", runtimes_before)
+
+/// Logs a step: its runtimes, what's wrong with the network after it, and the moles on our pipes' pipenets
+/datum/unit_test/room_test/pipenet_build/proc/note(what, runtimes_before)
+	var/new_runtimes = GLOB.total_runtimes - runtimes_before
+	if(new_runtimes)
+		runtimes += "[what]: [new_runtimes] runtime(s)"
+	var/problem = check_network()
+	log_world("[type] after [what]: runtimes +[new_runtimes], network: [problem || "ok"], moles on its pipes' pipenets: [pipe_moles()]")
+
+/// Moles in the pipenets our pipes point at, each counted once
+/datum/unit_test/room_test/pipenet_build/proc/pipe_moles()
+	var/list/datum/pipeline/nets = list()
+	for(var/obj/machinery/atmospherics/pipe/P in placed)
+		if(!QDELETED(P) && P.parent)
+			nets |= P.parent
+	. = 0
+	for(var/datum/pipeline/L as anything in nets)
+		. += L.air.total_moles()
+
+/// Builds what SSair would build before its next pipenet run. Only a base with SSair.pipenets_to_build (a deferred build stage) has any.
+/datum/unit_test/room_test/pipenet_build/proc/settle()
+	if(!("pipenets_to_build" in SSair.vars))
+		return
+	var/list/to_build = SSair.vars["pipenets_to_build"]
+	for(var/obj/machinery/atmospherics/A as anything in to_build.Copy())
+		to_build -= A
+		if(!QDELETED(A))
+			A.build_network()
+
+/// Returns null when every pipe put down is in one live pipenet that lists it once and holds its volume, and every side of every machine
+/// put down that has something on it is in a live pipenet that lists the machine and that side's air, the same one as the pipe on that side;
+/// otherwise what's wrong
+/datum/unit_test/room_test/pipenet_build/proc/check_network()
+	var/list/datum/pipeline/seen = list()
+	for(var/obj/machinery/atmospherics/A as anything in placed)
+		if(QDELETED(A))
+			continue
+		var/where = "[A] at [A.x - run_loc_floor_bottom_left.x],[A.y - run_loc_floor_bottom_left.y]"
+		if(istype(A, /obj/machinery/atmospherics/pipe))
+			var/obj/machinery/atmospherics/pipe/P = A
+			if(!P.parent || QDELETED(P.parent))
+				return "[where] has no pipenet"
+			var/count = 0
+			for(var/obj/machinery/atmospherics/pipe/M as anything in P.parent.members)
+				if(M == P)
+					count++
+			if(count != 1)
+				return "[where] is listed [count] times in its pipenet"
+			seen |= P.parent
+			continue
+		for(var/obj/machinery/atmospherics/node as anything in A.pipeline_expansion())
+			if(!node)
+				continue
+			var/datum/pipeline/side = A.returnPipenet(node)
+			if(!side || QDELETED(side))
+				return "[where] has no pipenet on its side to [node]"
+			if(!(A in side.other_atmosmch))
+				return "[where] isn't in the machines of its pipenet on its side to [node]"
+			if(!(A.returnPipenetAir(side) in side.other_airs))
+				return "[where]'s air on its side to [node] isn't in that pipenet's airs"
+			if(istype(node, /obj/machinery/atmospherics/pipe))
+				var/obj/machinery/atmospherics/pipe/node_pipe = node
+				if(node_pipe.parent != side)
+					return "[where] is on another pipenet than the pipe on its side to [node]"
+			seen |= side
+	for(var/datum/pipeline/L as anything in seen)
+		if(!(L in SSair.pipenets))
+			return "a pipenet is missing from SSair.pipenets"
+		var/volume = 0
+		for(var/obj/machinery/atmospherics/pipe/M as anything in L.members)
+			if(M.parent != L)
+				return "[M] is in a pipenet's members but points at another"
+			volume += M.volume
+		if(abs(L.air.volume - volume) > 0.001)
+			return "a pipenet's volume is [L.air.volume], its pipes add up to [volume]"
+		if(null in L.other_airs)
+			return "a pipenet's airs hold a null"
+		for(var/obj/machinery/atmospherics/M as anything in L.other_atmosmch)
+			if(QDELETED(M))
+				continue
+			var/on_it = FALSE
+			for(var/obj/machinery/atmospherics/node as anything in M.pipeline_expansion())
+				if(node && M.returnPipenet(node) == L)
+					on_it = TRUE
+					break
+			if(!on_it)
+				return "[M] is in a pipenet's machines but on none of its sides"
+	// No pipe of ours is also listed by a pipenet it doesn't point at
+	for(var/datum/pipeline/L as anything in SSair.pipenets)
+		for(var/obj/machinery/atmospherics/pipe/M as anything in L.members)
+			if((M in placed) && M.parent != L)
+				return "[M] is listed by a pipenet it isn't on"
+	return null
+
+/// Asserts the steps ran without a runtime and left a consistent network
+/datum/unit_test/room_test/pipenet_build/proc/check_all(what)
+	if(length(runtimes))
+		TEST_FAIL("[what]: [jointext(runtimes, "; ")]")
+	var/problem = check_network()
+	if(problem)
+		TEST_FAIL("[what]: [problem]")
+
+/// A pipe wrenched onto the open side of a pump, then another past it: they and that side of the pump become one pipenet
+/datum/unit_test/room_test/pipenet_build/pump_open_side
+
+/datum/unit_test/room_test/pipenet_build/pump_open_side/Run()
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 1)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 2)
+	var/obj/machinery/atmospherics/binary/pump/pump = map_place(/obj/machinery/atmospherics/binary/pump, 2, 3, NORTH)
+	link_and_build()
+	var/obj/machinery/atmospherics/pipe/simple/first = construct(/obj/machinery/atmospherics/pipe/simple/visible, 2, 4)
+	var/obj/machinery/atmospherics/pipe/simple/second = construct(/obj/machinery/atmospherics/pipe/simple/visible, 2, 5)
+	check_all("pipes on a pump's open side")
+	if(!(first.parent && first.parent == second.parent && pump.parent2 == first.parent))
+		TEST_FAIL("the new pipes and the pump's side aren't one pipenet")
+
+/// A pipe wrenched onto a connector that had nothing on it joins it into a pipenet
+/datum/unit_test/room_test/pipenet_build/connector_open_side
+
+/datum/unit_test/room_test/pipenet_build/connector_open_side/Run()
+	var/obj/machinery/atmospherics/unary/portables_connector/connector = map_place(/obj/machinery/atmospherics/unary/portables_connector, 4, 1, NORTH)
+	link_and_build()
+	var/obj/machinery/atmospherics/pipe/simple/pipe = construct(/obj/machinery/atmospherics/pipe/simple/visible, 4, 2)
+	check_all("a pipe on a connector")
+	if(!(pipe.parent && connector.parent == pipe.parent))
+		TEST_FAIL("the connector isn't on the new pipe's pipenet")
+
+/// A pipe wrenched down on its own, then one next to it: one pipenet of both
+/datum/unit_test/room_test/pipenet_build/next_to_lone_pipe
+
+/datum/unit_test/room_test/pipenet_build/next_to_lone_pipe/Run()
+	var/obj/machinery/atmospherics/pipe/simple/lone = construct(/obj/machinery/atmospherics/pipe/simple/visible, 6, 1)
+	var/obj/machinery/atmospherics/pipe/simple/next = construct(/obj/machinery/atmospherics/pipe/simple/visible, 6, 2)
+	check_all("a pipe next to a lone pipe")
+	if(!(lone.parent && lone.parent == next.parent))
+		TEST_FAIL("the two pipes aren't one pipenet")
+
+/// A pipe wrenched down between a line that has a pipenet (north) and a lone pipe (south): one pipenet of all of them
+/datum/unit_test/room_test/pipenet_build/between_line_and_lone_pipe
+
+/datum/unit_test/room_test/pipenet_build/between_line_and_lone_pipe/Run()
+	var/obj/machinery/atmospherics/pipe/simple/line_low = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 8, 3)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 8, 4)
+	link_and_build()
+	var/obj/machinery/atmospherics/pipe/simple/lone = construct(/obj/machinery/atmospherics/pipe/simple/visible, 8, 1)
+	var/obj/machinery/atmospherics/pipe/simple/middle = construct(/obj/machinery/atmospherics/pipe/simple/visible, 8, 2)
+	check_all("a pipe between a line and a lone pipe")
+	if(!(lone.parent && lone.parent == middle.parent && middle.parent == line_low.parent))
+		TEST_FAIL("the line and the two new pipes aren't one pipenet")
+
+/// The pipe next to a pump is unwrenched and a new one wrenched in its place: the pump's side is back on the line's pipenet
+/datum/unit_test/room_test/pipenet_build/replace_next_to_pump
+
+/datum/unit_test/room_test/pipenet_build/replace_next_to_pump/Run()
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 10, 1)
+	var/obj/machinery/atmospherics/binary/pump/pump = map_place(/obj/machinery/atmospherics/binary/pump, 10, 2, NORTH)
+	var/obj/machinery/atmospherics/pipe/simple/old = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 10, 3)
+	var/obj/machinery/atmospherics/pipe/simple/far = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 10, 4)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 10, 5)
+	link_and_build()
+	remove(old)
+	var/obj/machinery/atmospherics/pipe/simple/replaced = construct(/obj/machinery/atmospherics/pipe/simple/visible, 10, 3)
+	check_all("a pipe put back next to a pump")
+	if(!(replaced.parent && replaced.parent == far.parent && pump.parent2 == far.parent))
+		TEST_FAIL("the new pipe, the line and the pump's side aren't one pipenet")
+
+/// A lone pipe joined to a line, then a pipe taken off the far end of the line, then a pipe put on the lone pipe's free side:
+/// one pipenet, no runtime, and the line's gas still on its pipes
+/datum/unit_test/room_test/pipenet_build/lone_pipe_after_removal
+
+/datum/unit_test/room_test/pipenet_build/lone_pipe_after_removal/Run()
+	var/obj/machinery/atmospherics/pipe/simple/line_low = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 12, 3)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 12, 4)
+	var/obj/machinery/atmospherics/pipe/simple/line_end = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 12, 5)
+	link_and_build()
+	line_low.parent.air.set_gas(/datum/gas/oxygen, 100)
+	line_low.parent.air.set_temperature(T20C)
+	var/obj/machinery/atmospherics/pipe/simple/lone = construct(/obj/machinery/atmospherics/pipe/simple/visible, 12, 1)
+	construct(/obj/machinery/atmospherics/pipe/simple/visible, 12, 2)
+	remove(line_end)
+	var/moles_before = pipe_moles()
+	var/obj/machinery/atmospherics/pipe/simple/last = construct(/obj/machinery/atmospherics/pipe/simple/visible, 12, 0)
+	check_all("a pipe on a lone pipe joined to a line")
+	if(!(last.parent && last.parent == lone.parent && lone.parent == line_low.parent))
+		TEST_FAIL("the line and the new pipes aren't one pipenet")
+	if(abs(pipe_moles() - moles_before) > 0.01)
+		TEST_FAIL("the last pipe changed the moles on the pipes' pipenets from [moles_before] to [pipe_moles()]")
+
+/// The same with the pump on the other end of the replaced pipe, so the new pipe handles the pump before the line
+/datum/unit_test/room_test/pipenet_build/replace_next_to_pump_north
+
+/datum/unit_test/room_test/pipenet_build/replace_next_to_pump_north/Run()
+	var/obj/machinery/atmospherics/pipe/simple/far = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 1, 1)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 1, 2)
+	var/obj/machinery/atmospherics/pipe/simple/old = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 1, 3)
+	var/obj/machinery/atmospherics/binary/pump/pump = map_place(/obj/machinery/atmospherics/binary/pump, 1, 4, NORTH)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 1, 5)
+	link_and_build()
+	remove(old)
+	var/obj/machinery/atmospherics/pipe/simple/replaced = construct(/obj/machinery/atmospherics/pipe/simple/visible, 1, 3)
+	check_all("a pipe put back next to a pump, pump north of it")
+	if(!(replaced.parent && replaced.parent == far.parent && pump.parent1 == far.parent))
+		TEST_FAIL("the new pipe, the line and the pump's side aren't one pipenet")
+
+/// A pump side left with no pipenet while its pipe has one, as earlier runtimes left them on a running server.
+/// The pipe on its other side is removed, so the pump builds a pipenet on the broken side, into the line's pipes:
+/// the line's pipenet joins it whole, with its gas and its connector.
+/datum/unit_test/room_test/pipenet_build/rebuild_into_live_pipenet
+
+/datum/unit_test/room_test/pipenet_build/rebuild_into_live_pipenet/Run()
+	var/obj/machinery/atmospherics/pipe/simple/other_side = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 1)
+	var/obj/machinery/atmospherics/binary/pump/pump = map_place(/obj/machinery/atmospherics/binary/pump, 3, 2, NORTH)
+	var/obj/machinery/atmospherics/pipe/simple/line_low = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 3)
+	map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 4)
+	var/obj/machinery/atmospherics/unary/portables_connector/connector = map_place(/obj/machinery/atmospherics/unary/portables_connector, 3, 5, SOUTH)
+	link_and_build()
+	var/datum/pipeline/line = line_low.parent
+	line.air.set_gas(/datum/gas/oxygen, 100)
+	line.air.set_temperature(T20C)
+	pump.nullifyPipenet(line)
+	var/moles_before = pipe_moles()
+	remove(other_side)
+	check_all("a pump rebuilding its broken side into a live pipenet")
+	if(!QDELETED(line))
+		TEST_FAIL("the line's old pipenet is still there")
+	if(!(line_low.parent && pump.parent2 == line_low.parent && connector.parent == line_low.parent))
+		TEST_FAIL("the line, the pump's side and the connector aren't one pipenet")
+	else if(!(connector in line_low.parent.reconcile_machinery))
+		TEST_FAIL("the connector isn't in its new pipenet's reconcile_machinery")
+	if(abs(pipe_moles() - moles_before) > 0.01)
+		TEST_FAIL("rebuilding the pump's side changed the moles on the pipes' pipenets from [moles_before] to [pipe_moles()]")

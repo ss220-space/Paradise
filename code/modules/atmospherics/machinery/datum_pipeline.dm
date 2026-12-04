@@ -65,6 +65,13 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 				for(var/obj/machinery/atmospherics/P as anything in result)
 					if(istype(P, /obj/machinery/atmospherics/pipe))
 						var/obj/machinery/atmospherics/pipe/item = P
+						var/datum/pipeline/other = item.parent
+						if(other && other != src && !QDELETED(other) && !(item in pipeline_members))
+							// Taking its pipes over one by one would leave its gas behind in a pipenet with no pipes, so it joins whole
+							for(var/obj/machinery/atmospherics/pipe/joined as anything in other.members)
+								volume += joined.volume
+								alert_pressure = min(alert_pressure, joined.alert_pressure)
+							merge(other)
 						if(!(item in pipeline_members))
 
 							if(item.parent)
@@ -103,16 +110,44 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 		P.parent = src
 		var/list/adjacent = P.pipeline_expansion()
 		for(var/obj/machinery/atmospherics/pipe/I in adjacent)
-			if(I.parent == src)
+			// A pipe with no pipenet yet is taken in below
+			if(I.parent == src || !I.parent)
 				continue
 			var/datum/pipeline/E = I.parent
 			merge(E)
 		if(!members.Find(P))
 			members += P
 			air.volume += P.volume
+		take_in_unowned(P)
 	else
 		A.setPipenet(src, N)
 		addMachineryMember(A)
+
+/// Takes in what's joined to `start` and has no pipenet yet: a pipe laid on its own and the pipes past it,
+/// and a machine side that had nothing on it before
+/datum/pipeline/proc/take_in_unowned(obj/machinery/atmospherics/pipe/start)
+	var/list/to_visit = list(start)
+	while(length(to_visit))
+		var/obj/machinery/atmospherics/pipe/current = to_visit[length(to_visit)]
+		to_visit.len--
+		for(var/obj/machinery/atmospherics/next as anything in current.pipeline_expansion())
+			if(!next)
+				continue
+			if(istype(next, /obj/machinery/atmospherics/pipe))
+				var/obj/machinery/atmospherics/pipe/item = next
+				if(item.parent)
+					continue
+				item.parent = src
+				members += item
+				air.volume += item.volume
+				alert_pressure = min(alert_pressure, item.alert_pressure)
+				if(item.air_temporary)
+					air.merge(item.air_temporary)
+					item.air_temporary = null
+				to_visit += item
+			else if(!next.returnPipenet(current) && (current in next.pipeline_expansion()))
+				next.setPipenet(src, current)
+				addMachineryMember(next)
 
 /datum/pipeline/proc/merge(datum/pipeline/E)
 	air.volume += E.air.volume
@@ -260,12 +295,20 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 /datum/pipeline/proc/has_machine(obj/machinery/atmospherics/machine)
 	return (src in machine.return_pipenets())
 
+/// Adds A, just put down next to us, to our pipenet on that side.
+/// A side that had nothing on it (a machine's open side, a pipe laid on its own) has no pipenet yet: then it joins the pipenet A
+/// already has from another neighbour, or that pipenet takes us in later (take_in_unowned()), or A's build_network() builds one with us in it.
 /obj/machinery/atmospherics/proc/addMember(obj/machinery/atmospherics/A)
 	var/datum/pipeline/P = returnPipenet(A)
-	P.addMember(A, src)
+	if(P)
+		P.addMember(A, src)
+		return
+	// A neighbour handled before us may have already put A on a pipenet; take_in_unowned() ran before our node pointed at A
+	var/datum/pipeline/joined = A.returnPipenet(src)
+	joined?.addMember(src, A)
 
 /obj/machinery/atmospherics/pipe/addMember(obj/machinery/atmospherics/A)
-	parent.addMember(A, src)
+	parent?.addMember(A, src)
 
 /datum/pipeline/proc/temporarily_store_air()
 	//Update individual gas_mixtures by volume ratio
