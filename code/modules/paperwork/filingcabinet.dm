@@ -105,7 +105,7 @@
 		// Take the object out
 		if("remove_object")
 			var/obj/item/content = locateUID(params["ref"])
-			if(istype(content) && in_range(src, user))
+			if(istype(content) && (content.loc == src) && in_range(src, user))
 				user.put_in_hands(content)
 				icon_state = "[initial(icon_state)]_open"
 				addtimer(VARSET_CALLBACK(src, icon_state, initial(icon_state)), 0.5 SECONDS)

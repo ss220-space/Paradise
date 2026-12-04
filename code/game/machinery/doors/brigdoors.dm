@@ -83,17 +83,19 @@
 	for(var/obj/machinery/computer/prisoner/C in GLOB.prisoncomputer_list)
 		var/obj/item/paper/P = new /obj/item/paper(C.loc)
 		P.name = "[id] log - [occupant] [station_time_timestamp()]"
-		P.add_raw_text("<center>**[id] - Brig record**</center>\n\n---\n\n")
-		P.add_raw_text({"<center>[station_name()] - Security Department</center>\n)
-						<center><small><b>Admission data:</b></small></center><br>
-						<small><b>Log generated at:</b>		[station_time_timestamp()]<br>
-						<b>Detainee:</b>		[occupant]<br>
-						<b>Duration:</b>		[seconds_to_time(timetoset / 10)]<br>
-						<b>Charge(s):</b>	[crimes]<br>
-						<b>Arresting Officer:</b>		[usr.name]<br><hr><br>
-						<small>This log file was generated automatically upon activation of a cell timer.</small>"}
+		P.add_raw_text(
+			"<center>**[id] - Brig record**</center>\n\n---\n\n \
+			<center>[station_name()] - Security Department</center>\n \
+			<center><small><b>Admission data:</b></small></center><br> \
+			<small><b>Log generated at:</b>		[station_time_timestamp()]<br> \
+			<b>Detainee:</b>		[occupant]<br> \
+			<b>Duration:</b>		[seconds_to_time(timetoset / 10)]<br> \
+			<b>Charge(s):</b>	[crimes]<br> \
+			<b>Arresting Officer:</b>		[usr.name]<br><hr><br> \
+			<small>This log file was generated automatically upon activation of a cell timer.</small>"
 		)
 		playsound(C.loc, 'sound/goonstation/machines/printer_dotmatrix.ogg', 50, TRUE)
+		P.update_appearance(UPDATE_ICON_STATE)
 		GLOB.cell_logs += P
 
 	var/datum/data/record/G = find_record("name", occupant, GLOB.data_core.general)

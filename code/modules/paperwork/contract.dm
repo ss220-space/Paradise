@@ -54,10 +54,6 @@
 	var/datum/antagonist/devil/devilinfo
 	var/datum/mind/owner
 	icon_state = "evil_contract"
-	var/close_button
-	var/static/soulless_text = "Бездушные существа не могут видеть условия данного договора.<br>\
-	Данный контракт гарантирует, что обещанное в нём благо будет получено подписавшим его существом."
-	var/html_content = ""
 
 /obj/item/paper/contract/infernal/Initialize(mapload, mob/living/nTarget, datum/mind/nOwner, datum/devil_contract/contract)
 	. = ..()
@@ -66,7 +62,6 @@
 	target = nTarget
 	src.contract = contract
 	name = "адский контракт [contract.contract_subject]"
-	close_button = "<a href='byond://?src=[UID()];close_contract=1' class='close-button'>✖</a>"
 	ru_names = alist(
 		NOMINATIVE = "адский контракт [contract.contract_subject]",
 		GENITIVE = "адского контракта [contract.contract_subject]",
@@ -91,83 +86,85 @@
 		human.adjust_fire_stacks(20)
 		human.IgniteMob()
 		return FIRELOSS
-	else
-		..()
+	return ..()
 
 /obj/item/paper/contract/infernal/update_text()
-	var/datum/asset/simple/namespaced/contracts/contracts_asset = get_asset_datum(/datum/asset/simple/namespaced/contracts)
-	default_raw_text = close_button
-	html_content +="\
-	<link rel='stylesheet' type='text/css' href='[contracts_asset.get_url_mappings()["contract_styles.css"]]'>\
-	<div class='contract-container'>\
-	<div class='contract-title'>Контракт [contract.contract_subject]</div>\
-	<br><br>\
-	<div class='contract-text'>\
-		Я, <span id='target-name'>[target]</span>, будучи в здравом уме, добровольно отдаю свою душу в адские глубины через агента \
-		<span id='devil-name'>[devilinfo.info.truename]</span>[contract.contract_subject_text]. \
-		Я осознаю, что после моей смерти моя душа попадёт в адские глубины, а моё тело не может быть воскрешено, клонировано \
-		или иным образом возвращено к жизни. \
-		Я также понимаю, что это предотвратит использование моего мозга в НКИ.\
-	</div>\
-	<br><br>Подписано, "
-	if(signed)
-		html_content += "<div class='contract-signature'>\
-					<span id='signature'>[target ? target.name : "Анонимно"]</span>\
-					</div>"
-	else
-		html_content += "<a href='byond://?src=[UID()];sign_contract=1' class='sign-button'>Подписать кровью</a>"
-	html_content +=	"</div>"
 	clear_paper()
-	add_raw_text("Контракт [contract.contract_subject]\n\nПодписано: [signed ? target?.name : "Не подписано"]")
+	add_raw_text("<h3>Контракт [contract.contract_subject]</h3>\nЯ, [target], добровольно отдаю свою душу через агента [devilinfo?.info?.truename][contract.contract_subject_text].\n\n**Подписано:** [signed ? (target ? target.name : "Анонимно") : "*Не подписано*"]")
+
+/obj/item/paper/contract/infernal/ui_assets(mob/user)
+	return list(
+		get_asset_datum(/datum/asset/simple/namespaced/contracts),
+	)
 
 /obj/item/paper/contract/infernal/ui_interact(mob/user, datum/tgui/ui)
-	var/datum/asset/simple/namespaced/contracts/contracts_asset = get_asset_datum(/datum/asset/simple/namespaced/contracts)
-	contracts_asset.send(user)
-	var/datum/browser/popup = new(user, "Paper[UID()]", name, 400, 500)
-	popup.set_window_options("can_minimize=0;auto_format=0;titlebar=0;can_resize=0;")
-	popup.set_content((user.mind?.hasSoul) ? html_content : (close_button + soulless_text))
-	popup.open()
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "InfernalContract", name)
+		ui.open()
+		if(!signed && owner?.current)
+			balloon_alert(owner.current, "контракт не подписан!")
+
+/obj/item/paper/contract/infernal/ui_close(mob/user)
+	. = ..()
 	if(!signed && owner?.current)
 		balloon_alert(owner.current, "контракт не подписан!")
 
-/obj/item/paper/contract/infernal/Topic(href, href_list)
-	if(href_list["sign_contract"])
-		if(tgui_alert(usr, "Вы действительно хотите подписать контракт?", "Подтверждение", list("Да", "Нет")) != "Да")
-			close_window(usr, "Paper[UID()]")
-			balloon_alert(owner.current, "контракт не подписан!")
-			return
-		if(do_after(usr, 1 SECONDS, src, DA_IGNORE_LYING) && usr.mind == target \
-		&& usr.mind.hasSoul && usr.mind.soulOwner != owner && attempt_signature(usr, TRUE))
-			usr.visible_message(
-				span_danger("[usr.declent_ru(NOMINATIVE)] разреза[PLUR_ET_YUT(usr)] запястье [declent_ru(INSTRUMENTAL)] и вывод[PLUR_IT_YAT(usr)] своё имя кровью."),
+/obj/item/paper/contract/infernal/ui_data(mob/user)
+	var/list/data = list()
+	data["has_soul"] = data["has_soul"] = !!user.mind?.hasSoul
+	data["subject"] = contract?.contract_subject
+	data["subject_text"] = contract?.contract_subject_text
+	data["target_name"] = "[target]"
+	data["devil_name"] = devilinfo?.info?.truename
+	data["signed"] = signed
+	return data
+
+/obj/item/paper/contract/infernal/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	if(action == "sign")
+		if(tgui_alert(user, "Вы действительно хотите подписать контракт?", "Подтверждение", list("Да", "Нет")) != "Да")
+			if(owner?.current)
+				balloon_alert(owner.current, "контракт не подписан!")
+			return TRUE
+
+		if(do_after(user, 1 SECONDS, src, DA_IGNORE_LYING) && user.mind == target \
+		&& user.mind.hasSoul && user.mind.soulOwner != owner && attempt_signature(user, TRUE))
+			user.visible_message(
+				span_danger("[user.declent_ru(NOMINATIVE)] разреза[PLUR_ET_YUT(user)] запястье [declent_ru(INSTRUMENTAL)] и вывод[PLUR_IT_YAT(user)] своё имя кровью."),
 				span_danger("Вы разрезаете запястье и выводите своё имя кровью."),
 			)
-			balloon_alert(owner.current, "контракт подписан!")
-			if(ishuman(usr))
-				var/mob/living/carbon/human/human = usr
+			if(owner?.current)
+				balloon_alert(owner.current, "контракт подписан!")
+			if(ishuman(user))
+				var/mob/living/carbon/human/human = user
 				human.AdjustBlood(-100)
-			close_window(usr, "Paper[UID()]")
-			return
-	if(href_list["close_contract"])
-		close_window(usr, "Paper[UID()]")
-		balloon_alert(owner.current, "контракт не подписан!")
-		return
-	. = ..()
+			SStgui.update_uis(src)
+		return TRUE
 
-/obj/item/paper/contract/infernal/attackby(obj/item/I, mob/user, params)
+/obj/item/paper/contract/infernal/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	var/writing_stats = tool.get_writing_implement_details()
+	if(writing_stats)
+		if(writing_stats["interaction_mode"] == MODE_STAMPING)
+			balloon_alert(user, "печать сразу исчезает")
+			return ITEM_INTERACT_BLOCKING
+		if(writing_stats["interaction_mode"] == MODE_WRITING)
+			ui_interact(user)
+			return ITEM_INTERACT_SUCCESS
 
-	if(istype(I, /obj/item/stamp))
-		balloon_alert(user, "печать сразу исчезает")
-		return ATTACK_CHAIN_PROCEED
-
-	if(I.get_temperature())
+	if(tool.get_temperature())
 		user.visible_message(
-			("[user.declent_ru(NOMINATIVE)] поднос[PLUR_IT_YAT(user)] [I.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)], но [I.declent_ru(NOMINATIVE)] не загорается!"),
+			"[user.declent_ru(NOMINATIVE)] поднос[PLUR_IT_YAT(user)] [tool.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)], но [tool.declent_ru(NOMINATIVE)] не загорается!",
 			span_danger("[declent_ru(NOMINATIVE)] не загорается!"),
 		)
-		return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
+		return ITEM_INTERACT_BLOCKING
 
-	return ..()
+	ui_interact(user)
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/paper/contract/infernal/add_stamp(stamp_class, stamp_x, stamp_y, rotation, stamp_icon_state, stamp_icon)
 	return FALSE

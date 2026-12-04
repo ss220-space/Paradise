@@ -394,7 +394,14 @@ GAME_VERB_SRC(/obj/machinery/computer/id_upgrader/ussp, set_name, oview(1), "В�
 
 /obj/item/paper/gorky17/report
 	name = "Доклад Центральному Комитету СССП"
-	default_raw_text = "<center>\[logo:ussplogo.png\]</center><hr>\n\n<font face=\"Verdana\" color=black><br><center><b>Доклад Центральному Комитету СССП</b></center><br>Я <b><span class=\"paper_field\"></span></b>, в звании <b><span class=\"paper_field\"></span></b> и должности <b><span class=\"paper_field\"></span></b>, докладываю: <span class=\"paper_field\"></span> <br><br><br><font size = \"1\"> Подпись: <span class=\"paper_field\"></span></font><br><font size = \"1\"> Дата: <span class=\"paper_field\"></span></font><br><hr><font size = \"1\">*Данный факс, обязательно должен подтверждаться печатью ответственного лица. В случае наличия опечаток и отсутствия подписей или печатей, факс считается скомпрометированным.<br>*Нарушение субординации и уставных отношений повлечет наказание.</font></font>"
+	default_raw_text = "<center>\[logo:ussplogo.png\]</center><hr>\n \
+	<center><h3>Доклад Центральному Комитету СССП</h3></center>\n\n \
+	Я, **\[____________________________________\]**, в звании **\[____________________________________\]** и должности **\[____________________________________\]**, докладываю:\n\n \
+	\[___________________________________________________\]\n\n \
+	<small>Подпись: \[____________________________________\]</small>\n \
+	<small>Дата: \[____________________________________\]</small>\n<hr>\n \
+	<small>*Данный факс обязательно должен подтверждаться печатью ответственного лица. В случае наличия опечаток и отсутствия подписей или печатей, факс считается скомпрометированным.*\n \
+	*Нарушение субординации и уставных отношений повлечет наказание.*</small>"
 
 ////// CURSED TALISMAN
 /obj/item/paper/poisonedtalisman

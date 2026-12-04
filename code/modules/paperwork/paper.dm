@@ -610,7 +610,9 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 	var/list/writing_info = get_viewer_writing_implement_details(source)
 	if(writing_info)
-		if(!LAZYACCESS(writers, source.UID()))
+		// In case player have writing tools in both hands and switching hands
+		var/list/existing_info = LAZYACCESS(writers, source.UID())
+		if(!existing_info || !(existing_info ~= writing_info))
 			add_writer(source, writing_info)
 
 	else
@@ -959,6 +961,26 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	var/paper_contents = ""
 	for(var/datum/paper_input/line as anything in raw_text_inputs)
 		paper_contents += line.raw_text + "/"
+
+	if(LAZYLEN(raw_field_input_data))
+		var/static/regex/field_regex = new(@"\[_+\]", "g")
+		var/list/field_values = list()
+		for(var/datum/paper_field/field as anything in raw_field_input_data)
+			field_values["[field.field_index]"] = field.field_data?.raw_text
+
+		var/current_index = 0
+		var/search_pos = 1
+		while(field_regex.Find(paper_contents, search_pos))
+			var/val = field_values["[current_index]"]
+			if(!isnull(val))
+				var/before = copytext(paper_contents, 1, field_regex.index)
+				var/after = copytext(paper_contents, field_regex.next)
+				paper_contents = "[before][val][after]"
+				search_pos = length(before) + length(val) + 1
+			else
+				search_pos = field_regex.next
+			current_index++
+
 	return paper_contents
 
 /obj/item/paper/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
