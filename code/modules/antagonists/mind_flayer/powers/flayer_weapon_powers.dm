@@ -22,9 +22,6 @@
 	var/obj/item/stock_parts/cell/flayerprod/cell = prod.cell
 	cell.chargerate = cell.chargerate + 200 * spell_level
 
-/datum/action/cooldown/spell/flayer/weapon/swarmprod/cast(atom/cast_on)
-	return ..()
-
 /datum/action/cooldown/spell/flayer/weapon/laser
 	name = "Интегрированное лазерное оружие"
 	desc = "Позволяет нам расплавить нашу руку, заменив ее стволом лазерного оружия."
@@ -93,3 +90,32 @@
 	playsound(owner, 'sound/weapons/batonextend.ogg', 25, TRUE)
 	return TRUE
 
+/datum/action/cooldown/spell/flayer/weapon/access_tuner
+	name = "Встроенный настройщик доступа"
+	desc = "Позволяет нам дистанционно взломать любую дверь"
+	button_icon = 'icons/obj/device.dmi'
+	button_icon_state = "hacktool"
+	spell_max_level = 1
+	category = FLAYER_CATEGORY_INTRUDER
+	weapon_type = /obj/item/door_remote/omni/access_tuner/flayer
+
+/datum/action/cooldown/spell/flayer/weapon/shotgun
+	name = "Интегрированная шрапнельная пушка"
+	desc = "Позволяет нам расплавить нашу руку, заменив ее самодельной пушкой, которая выпускает по 3 осколка шрапнели за раз."
+	upgrade_info = "При улучшении сокращает время, необходимое нам для переработки металлолома в патроны, а последний уровень увеличивает магазин на 1."
+	button_icon = 'icons/obj/weapons/projectile.dmi'
+	button_icon_state = "shell_cannon"
+	base_cost = 50
+	current_cost = 50
+	spell_max_level = 3
+	weapon_type = /obj/item/gun/projectile/revolver/doublebarrel/flayer
+
+/obj/item/gun/projectile/revolver/doublebarrel/flayer
+	name = "integrated shrapnel cannon"
+	desc = "Позволяет метать осколки на высоких скоростях. Невозможно зарядить обычными ружейными патронами."
+	icon_state = "shell_cannon"
+	righthand_file = 'icons/mob/inhands/implants_righthand.dmi'
+	lefthand_file = 'icons/mob/inhands/implants_lefthand.dmi'
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/flayer
+	w_class = WEIGHT_CLASS_BULKY
+	flags = ABSTRACT

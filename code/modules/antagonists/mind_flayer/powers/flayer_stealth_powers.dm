@@ -4,7 +4,6 @@
 	desc = "Позволяет нам взламывать камеры компьютеров. Щелкните правой кнопкой мыши на способность, чтобы получить доступ ко всем взломанным камерам."
 	power_type = FLAYER_PURCHASABLE_POWER
 	category = FLAYER_CATEGORY_INTRUDER
-	cooldown_time = 1 SECONDS
 	button_icon = 'icons/obj/device.dmi'
 	button_icon_state = "camera_bug"
 	base_cost = 50
@@ -31,30 +30,27 @@
 		if(!internal_camera)
 			internal_camera = new /obj/item/camera_bug(clicker)
 			internal_camera.integrated_console.network = list("camera_bug[internal_camera.UID()]")
+
+		var/list/network_list = list("camera_bug[internal_camera.UID()]")
+		for(var/obj/item/wall_bug/computer_bug/bug in active_bugs)
+			if(bug && !QDELETED(bug))
+				network_list += "camera_bug[bug.UID()]"
+		internal_camera.integrated_console.network = network_list
+
 		internal_camera.ui_interact(clicker)
 		return CLICK_ACTION_SUCCESS
 	return ..()
-
-/datum/action/cooldown/spell/flayer/surveillance_monitor/is_valid_target(atom/target)
-	. = ..()
-	if(. & SPELL_CANCEL_CAST)
-		return TRUE
-	if(!istype(target, /obj/machinery/computer))
-		flayer.send_swarm_message("Это не компьютер.")
-		unset_click_ability(owner)
-		return TRUE
-	if(!in_range(owner, target))
-		unset_click_ability(owner)
-		return TRUE
-	if(.)
-		. &= ~SPELL_CANCEL_CAST
-	return FALSE
 
 /datum/action/cooldown/spell/flayer/surveillance_monitor/cast(atom/cast_on)
 	. = ..()
 	var/mob/living/user = owner
 	if(!internal_camera)
 		internal_camera = new /obj/item/camera_bug(user)
+
+	if(!istype(cast_on, /obj/machinery/computer))
+		flayer.send_swarm_message("Это не компьютер.")
+		unset_click_ability(user)
+		return FALSE
 
 	if(length(active_bugs) >= maximum_hacked_computers)
 		var/to_destroy = tgui_input_list(user, "Выберите активную камеру, которую нужно уничтожить.", "Достигнут максимальный лимит камер.", active_bugs)
@@ -69,6 +65,7 @@
 	nanobot.link_to_camera(internal_camera)
 	active_bugs += nanobot
 	flayer.send_swarm_message("Блок наблюдения [internal_camera.connections] развёрнут.")
+	unset_click_ability(user)
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/surveillance_monitor/on_apply()
@@ -186,7 +183,7 @@
 /datum/action/cooldown/spell/flayer/heat_sink/on_apply()
 	..()
 	cooldown_time = max(cooldown_time - 5 SECONDS, 1 SECONDS)
-	smoke_effects_spawned += 2
+	smoke_effects_spawned += 4
 
 // Override Key - create a nanite mass to convert cyborgs
 /datum/action/cooldown/spell/flayer/weapon/override_key

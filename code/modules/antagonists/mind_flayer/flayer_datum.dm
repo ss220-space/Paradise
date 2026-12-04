@@ -132,14 +132,14 @@
 		send_swarm_message("В этом мозге нет искры, которая питает нас.")
 		return FALSE
 
-	if(brain.get_effective_damage() >= brain.max_damage || (H.stat == DEAD && !H.has_status_effect(STATUS_EFFECT_RECENTLY_SUCCUMBED)))
+	if(H.stat == DEAD && !H.has_status_effect(STATUS_EFFECT_RECENTLY_SUCCUMBED))
 		send_swarm_message("Мы не обнаруживаем в этом мозге нейронной активности, которую можно поглотить.")
 		return FALSE
 
 	var/unique_drain_id = H.UID()
 	if(isnull(drained_humans[unique_drain_id]))
 		drained_humans[unique_drain_id] = 0
-	else if(drained_humans[unique_drain_id] > BRAIN_DRAIN_LIMIT)
+	else if(drained_humans[unique_drain_id] >= BRAIN_DRAIN_LIMIT)
 		if(!has_notified)
 			has_notified = TRUE
 			send_swarm_message("Вы высосали большую часть жизненной силы из мозга [H]!")
@@ -176,7 +176,7 @@
 
 	while(do_after(user, DRAIN_TIME, H, NONE, interaction_key = DOAFTER_SOURCE_MINDFLAYER_HARVEST, max_interact_count = 1, show_progress = FALSE))
 		var/check_harvest = check_valid_harvest(H)
-		if(!check_harvest)
+		if(!check_harvest || check_harvest == DRAIN_BUT_NO_SWARMS)
 			break
 		user.face_atom(H)
 		H.Beam(user, icon_state = "drain_life", icon = 'icons/effects/effects.dmi', time = DRAIN_TIME, beam_color = COLOR_ASSEMBLY_PURPLE)
@@ -191,12 +191,10 @@
 			adjust_swarms(damage_to_deal)
 			drained_humans[unique_drain_id] += damage_to_deal
 
-		drained_brain.max_damage = max(1, drained_brain.max_damage - 0.25)
-		drained_brain.temporary_damage += 0.25
-
 	send_swarm_message("Наша связь обрывается.")
-	harvesting = null
-	has_notified = FALSE
+	if(!QDELETED(src))
+		harvesting = null
+		has_notified = FALSE
 
 /datum/antagonist/mindflayer/proc/handle_mindflayer()
 	var/mob/living/user = owner?.current
@@ -293,16 +291,16 @@
 
 	switch(adding_spell.category)
 		if(FLAYER_CATEGORY_DESTROYER)
-			// if(has_spell(/datum/spell/flayer/techno_wall))
-			// 	return
-			// add_ability(new /datum/spell/flayer/techno_wall)
-			send_swarm_message("We gain the ability to bring our internal firewalls into a crystalized form in the physical world")
+			if(has_spell(/datum/action/cooldown/spell/flayer/techno_wall))
+				return
+			add_ability(new /datum/action/cooldown/spell/flayer/techno_wall)
+			send_swarm_message("Мы обретаем способность воплощать наши системы защиты в кристаллизованной форме в физическом мире.")
 
 		if(FLAYER_CATEGORY_INTRUDER)
-			// if(has_spell(/datum/spell/flayer/self/weapon/access_tuner))
-			// 	return
-			// add_ability(new /datum/spell/flayer/self/weapon/access_tuner)
-			send_swarm_message("We gain the ability to manipulate airlocks from a distance.")
+			if(has_spell(/datum/action/cooldown/spell/flayer/weapon/access_tuner))
+				return
+			add_ability(new /datum/action/cooldown/spell/flayer/weapon/access_tuner)
+			send_swarm_message("Мы получаем возможность управлять шлюзами на расстоянии.")
 
 /// Returns a list of all flayer action typepaths of the given power_type.
 /datum/antagonist/mindflayer/proc/get_spells_of_type(spell_type)

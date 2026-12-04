@@ -1141,9 +1141,8 @@
 	flayer.adjustBruteLoss(-heal_amount)
 	flayer.adjustFireLoss(-heal_amount)
 	flayer.updatehealth()
-	// if(flayer.has_status_effect(STATUS_EFFECT_TERMINATOR_FORM))
-		// Massive healing when in terminator mode
-		// flayer.adjustStaminaLoss(-60)
+	if(flayer.has_status_effect(STATUS_EFFECT_TERMINATOR_FORM))
+		flayer.adjustStaminaLoss(-60)
 
 // Quicksilver Form
 /atom/movable/screen/alert/status_effect/quicksilver_form
@@ -1213,11 +1212,13 @@
 	..()
 
 /datum/status_effect/overclock/on_apply()
-	owner.next_move_modifier -= 0.3 // Same attack speed buff as mephedrone
+	owner.next_move_modifier -= 0.5
+	owner.add_movespeed_modifier(/datum/movespeed_modifier/status_effect/overclock)
 	return TRUE
 
 /datum/status_effect/overclock/on_remove()
-	owner.next_move_modifier += 0.3
+	owner.remove_movespeed_modifier(/datum/movespeed_modifier/status_effect/overclock)
+	owner.next_move_modifier += 0.5
 
 /datum/status_effect/overclock/tick()
 	owner.bodytemperature += heat_per_tick * ((stacks >= danger_stack_amount) ? 2 : 1) // After 20 seconds the heat penalty doubles
@@ -1248,6 +1249,7 @@
 /datum/status_effect/terminator_form/on_apply()
 	owner.status_flags |= TERMINATOR_FORM
 	ADD_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
+	ADD_TRAIT(owner, TRAIT_UNCONSCIOUS_IMMUNE, UNIQUE_TRAIT_SOURCE(src))
 	var/mutable_appearance/overlay = mutable_appearance('icons/mob/clothing/eyes.dmi', "terminator", ABOVE_MOB_LAYER)
 	owner.add_overlay(overlay)
 	eye = overlay
@@ -1256,4 +1258,5 @@
 /datum/status_effect/terminator_form/on_remove()
 	owner.status_flags &= ~TERMINATOR_FORM
 	REMOVE_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
+	REMOVE_TRAIT(owner, TRAIT_UNCONSCIOUS_IMMUNE, UNIQUE_TRAIT_SOURCE(src))
 	owner.cut_overlay(eye)

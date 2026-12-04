@@ -18,7 +18,7 @@
 	. = ..()
 	var/mob/living/user = owner
 	to_chat(owner, span_notice("Мы начинаем быстро исцеляться."))
-	user.apply_status_effect(STATUS_EFFECT_FLAYER_REJUV, extra_healing, heal_duration)
+	user.apply_status_effect(STATUS_EFFECT_FLAYER_REJUV, heal_duration, extra_healing)
 
 /datum/action/cooldown/spell/flayer/rejuv/level_spell(bypass_cap = FALSE)
 	if(!..(bypass_cap))

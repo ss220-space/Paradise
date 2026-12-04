@@ -1,7 +1,7 @@
 //Basically shadow anchor, but the entry and exit point must be computers.
 /datum/action/cooldown/spell/flayer/computer_recall
 	name = "Маршрутизатор"
-	desc = "Позволяет нам наложить метку практически на любой компьютер с экраном, чтобы вернуть нас на этот компьютер. Используйте эту способность рядом с другим компьютером. Чтобы проверить текущую активную метку: нажмите ALT-ЛКМ."
+	desc = "Позволяет нам наложить метку практически на любой компьютер с экраном, чтобы вернуть нас на этот компьютер. Используйте эту способность рядом с другим компьютером. Чтобы проверить текущую активную метку: нажмите ПКМ."
 	upgrade_info = "Сократите время зарядки вдвое."
 	cooldown_time = 60 SECONDS
 	button_icon_state = "pd_cablehop"
@@ -99,7 +99,7 @@
 	var/matrix/previous = user.transform
 	var/matrix/shrank = user.transform.Scale(0.25)
 	var/direction = get_dir(user, target)
-	var/list/direction_signs = list(0, 0) // get_signs_from_direction не существует; анимация без пиксельного смещения
+	var/list/direction_signs = list(0, 0)
 	animate(user, 0.5 SECONDS, 0, transform = shrank, pixel_x = 32 * direction_signs[1], pixel_y = 32 * direction_signs[2], dir = direction, easing = BACK_EASING|EASE_IN) //Blue skadoo, we can too!
 	user.Immobilize(0.5 SECONDS)
 	sleep(0.5 SECONDS)
@@ -108,7 +108,7 @@
 
 	playsound(end_turf, 'sound/items/pshoom.ogg', 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	user.forceMove(end_turf)
-	user.pixel_x = 0 //Snap back to the center, then animate the un-shrinking
+	user.pixel_x = 0
 	user.pixel_y = 0
 	user.set_body_position(STANDING_UP)
 	animate(user, 0.5 SECONDS, 0, transform = previous)
@@ -127,6 +127,15 @@
 	..()
 	if(spell_level >= FLAYER_POWER_LEVEL_TWO)
 		cooldown_time = max(cooldown_time - 30 SECONDS, 1 SECONDS)
+
+/datum/action/cooldown/spell/flayer/computer_recall/Trigger(mob/clicker, trigger_flags, atom/target)
+	if(trigger_flags & TRIGGER_SECONDARY_ACTION)
+		if(marked_computer && !QDELETED(marked_computer))
+			flayer.send_swarm_message("Активная метка: [marked_computer.name] ([get_area_name(marked_computer)])")
+		else
+			flayer.send_swarm_message("Метка не установлена.")
+		return CLICK_ACTION_SUCCESS
+	return ..()
 
 /*
  * Ok so this is slightly a stretch, but it hinders enemy mobility while not hindering the flayer

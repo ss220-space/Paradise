@@ -181,6 +181,8 @@
 #define TRAIT_GUSTPROTECTION "gustprotection"
 /// This mob can strip other mobs.
 #define TRAIT_CAN_STRIP "can_strip"
+/// Immunity to loss of consciousness (UNCONSCIOUS stat). Applied by the Terminator form effect.
+#define TRAIT_UNCONSCIOUS_IMMUNE "unconscious_immune"
 
 /// Unlinks gliding from movement speed, meaning that there will be a delay between movements rather than a single move movement between tiles
 #define TRAIT_NO_GLIDE "no_glide"
