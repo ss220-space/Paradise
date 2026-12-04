@@ -168,7 +168,7 @@ GLOBAL_VAR_INIT(pipenetwarnings, 10)
 	update = TRUE
 	qdel(E)
 
-/// Takes a pipe that's going away out of this pipenet, instead of throwing the whole pipenet away and building it again.
+/// Takes a pipe that's going away out of this pipenet and splits off the pieces it cut off, so the rest keeps its pipenet.
 /// Returns the pipe's share of the gas, for the caller to release. Machines joined to it leave when it lets go of them.
 /datum/pipeline/proc/remove_pipe(obj/machinery/atmospherics/pipe/gone)
 	members -= gone

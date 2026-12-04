@@ -86,12 +86,12 @@ SUBSYSTEM_DEF(air)
 	var/windy_tile_count = 0
 	/// How many times an air alarm tripped from its watched tile on a machinery cycle, shown in SS Info as AT. See check_alarm_pressures().
 	var/alarm_pressure_trips = 0
-	/// The trip table alarms_to_trip() walks, one entry per air alarm with a watched tile, kept by update_alarm_trip_table().
-	/// Three lists in step, so the walk reads no alarm vars: the alarm,
+	/// The trip table alarms_to_trip() walks, kept by update_alarm_trip_table(): three lists in step, one entry per air alarm with a watched tile, so the walk reads an alarm only when its tile's pressure is under the minimum.
+	/// The trip table's alarms.
 	var/list/alarm_trip_alarms = list()
-	/// the index of its tile's pressure in `watched_tiles`,
+	/// The trip table's index of each alarm's tile pressure in `watched_tiles`.
 	var/list/alarm_trip_pressure_indexes = list()
-	/// and its pressure hazard minimum, `TLV[TLV_PRESSURE].min2`.
+	/// The trip table's pressure hazard minimum of each alarm, `TLV[TLV_PRESSURE].min2`, or -1 for an alarm with no pressure limit, which never trips.
 	var/list/alarm_trip_minimums = list()
 	/// The set of active pipenets. Length shown in SS Info as PN.
 	var/list/pipenets = list()
@@ -228,6 +228,7 @@ SUBSYSTEM_DEF(air)
 	/// Cost of the last closed window, in ms per game second.
 	var/ms_per_second = 0
 
+/// Adds `cost_ms` to the current window.
 /datum/windowed_cost_counter/proc/add(cost_ms)
 	window_ms += cost_ms
 

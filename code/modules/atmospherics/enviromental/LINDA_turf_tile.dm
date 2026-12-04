@@ -129,7 +129,7 @@
 	if(r < SSair.air_push_r_stagger)
 		return AIR_PUSH_NONE
 	var/since_last = world.time - last_high_pressure_movement_time
-	// A movable carrying a buckled mob (chair, wheelchair, roller bed) keeps the old push: a step at most once per AIR_PUSH_COOLDOWN.
+	// A movable carrying a buckled mob (chair, wheelchair, roller bed) only staggers, at most once per AIR_PUSH_COOLDOWN.
 	if(r < SSair.air_push_r_slip || has_buckled_mobs())
 		if(since_last < AIR_PUSH_COOLDOWN)
 			return AIR_PUSH_NONE

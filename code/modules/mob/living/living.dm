@@ -1026,7 +1026,7 @@ GAME_VERB_SRC(/mob/living, Examine_OOC, view(), "Мета-инфа (OOC)", VERB_
 		return pick("trails_1", "trails_2")
 
 /mob/living/experience_pressure_difference(force, direction, gravity)
-	// Buckled to anything: held as before. Gust protection: immune.
+	// Buckled mobs are held by what they are buckled to. Gust protection: immune.
 	if(buckled || move_resist == INFINITY || HAS_TRAIT(src, TRAIT_GUSTPROTECTION))
 		return AIR_PUSH_NONE
 
