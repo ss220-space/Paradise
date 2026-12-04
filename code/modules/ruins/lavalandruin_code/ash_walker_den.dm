@@ -152,6 +152,7 @@
 /obj/effect/mob_spawn/human/ash_walker/special(mob/living/carbon/human/new_spawn)
 	new_spawn.faction += "ashwalker"
 	return ..()
+
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
 	. = ..()
 	var/area/A = get_area(src)
