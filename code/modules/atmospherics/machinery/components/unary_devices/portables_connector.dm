@@ -34,7 +34,7 @@
 
 	if(parent)
 		parent.update = TRUE
-		connected_device.update_icon(UPDATE_OVERLAYS)
+		connected_device.connected_air_changed()
 
 /obj/machinery/atmospherics/unary/portables_connector/wrench_act(mob/living/user, obj/item/I)
 	if(connected_device)

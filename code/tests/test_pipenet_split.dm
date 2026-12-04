@@ -475,6 +475,8 @@
 
 /// reconcile_air() joins the airs of open valves, the open sides of a switching valve and a connected canister, through each type's add_reconcile_air().
 /datum/unit_test/room_test/pipenet_split/reconcile
+	/// Redraws seen by count_redraw()
+	var/redraws = 0
 
 /datum/unit_test/room_test/pipenet_split/reconcile/Run()
 	return
@@ -562,6 +564,103 @@
 	line.reconcile_air()
 	connector.connected_device = null
 	TEST_ASSERT(o2(line) > 1, "connected canister: the pipenet got [o2(line)] mol")
+
+/// Counts the redraws of what a test watches
+/datum/unit_test/room_test/pipenet_split/reconcile/proc/count_redraw(datum/source)
+	SIGNAL_HANDLER
+	redraws++
+
+/// A connected canister is redrawn only when its pressure light or window would change
+/datum/unit_test/room_test/pipenet_split/reconcile/canister_redraw
+
+/datum/unit_test/room_test/pipenet_split/reconcile/canister_redraw/Run()
+	var/obj/machinery/atmospherics/unary/portables_connector/connector = place(/obj/machinery/atmospherics/unary/portables_connector, 2, 2, SOUTH)
+	var/obj/machinery/atmospherics/pipe/pipe = place(/obj/machinery/atmospherics/pipe/simple/visible, 2, 1)
+	link_placed()
+	build_placed()
+	var/datum/pipeline/line = net(pipe)
+	TEST_ASSERT_NOTNULL(line, "the pipe has no pipenet")
+	var/obj/machinery/portable_atmospherics/canister/canister = allocate(/obj/machinery/portable_atmospherics/canister, get_turf(connector))
+	TEST_ASSERT(canister.connected_port == connector, "the canister didn't connect")
+	RegisterSignal(canister, COMSIG_ATOM_UPDATE_OVERLAYS, PROC_REF(count_redraw))
+	fill(list(line.air, connector.air_contents, canister.air_contents), list(0, 0, 100))
+	line.reconcile_air()
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(canister.drawn_overlay_state, canister.overlay_state("can-0"), "the canister doesn't show its connector and the lowest pressure light")
+	var/start_redraws = redraws
+
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws, "the canister was redrawn with nothing changed")
+
+	canister.air_contents.adjust_gas(/datum/gas/oxygen, 10)
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws, "the canister was redrawn without its pressure light changing")
+
+	line.air.set_gas(/datum/gas/oxygen, 3000)
+	line.reconcile_air()
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 1, "the canister wasn't redrawn once after a share moved its pressure light")
+	TEST_ASSERT_EQUAL(canister.drawn_overlay_state, canister.overlay_state("can-3"), "the canister doesn't show the highest pressure light after the share")
+
+	canister.air_contents.adjust_gas(/datum/gas/plasma, 5)
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 2, "the canister wasn't redrawn when plasma became visible in its window")
+	TEST_ASSERT_EQUAL(length(canister.drawn_visuals), 1, "the canister's window doesn't show the plasma")
+
+	canister.air_contents.set_gas(/datum/gas/plasma, 5.4)
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 3, "the canister wasn't redrawn when the plasma in its window got denser")
+
+	canister.air_contents.set_gas(/datum/gas/plasma, 5.45)
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 3, "the canister was redrawn with the plasma in its window at the same density")
+
+	canister.update_greyscale()
+	connector.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 4, "the canister wasn't redrawn after a recolor")
+
+/// A meter is redrawn only when its icon state or color would change
+/datum/unit_test/room_test/pipenet_split/reconcile/meter_redraw
+
+/datum/unit_test/room_test/pipenet_split/reconcile/meter_redraw/Run()
+	var/list/pipes = place_line(2, 1, 2)
+	link_placed()
+	build_placed()
+	var/obj/machinery/atmospherics/pipe/pipe = pipes[1]
+	var/datum/pipeline/line = net(pipe)
+	TEST_ASSERT_NOTNULL(line, "the pipes have no pipenet")
+	var/obj/machinery/atmospherics/meter/meter = allocate(/obj/machinery/atmospherics/meter, get_turf(pipe))
+	TEST_ASSERT(meter.target == pipe, "the meter isn't on the pipe")
+	RegisterSignal(meter, COMSIG_ATOM_UPDATE_ICON_STATE, PROC_REF(count_redraw))
+	meter.stat = NONE
+	var/one_atmosphere_moles = ONE_ATMOSPHERE * line.air.volume / (R_IDEAL_GAS_EQUATION * T20C)
+	fill(list(line.air), list(one_atmosphere_moles))
+	meter.process_atmos()
+	var/list/display = meter.display_state()
+	TEST_ASSERT(meter.icon_state == display[1] && meter.greyscale_colors == display[2], "the meter shows [meter.icon_state] [meter.greyscale_colors], not [display[1]] [display[2]]")
+	var/start_redraws = redraws
+
+	meter.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws, "the meter was redrawn with nothing changed")
+
+	line.air.adjust_gas(/datum/gas/oxygen, one_atmosphere_moles * 0.01)
+	meter.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws, "the meter was redrawn without its display changing")
+
+	line.air.set_gas(/datum/gas/oxygen, one_atmosphere_moles * 10)
+	meter.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 1, "the meter wasn't redrawn once when the pressure step changed")
+	TEST_ASSERT_EQUAL(meter.icon_state, meter.display_state()[1], "the meter shows the old pressure step")
+
+	line.air.set_temperature(HEAT_WARNING_3 + 100)
+	line.air.set_gas(/datum/gas/oxygen, one_atmosphere_moles * 10 * T20C / (HEAT_WARNING_3 + 100))
+	meter.process_atmos()
+	TEST_ASSERT_EQUAL(redraws, start_redraws + 2, "the meter wasn't redrawn when only its color changed")
+	TEST_ASSERT_EQUAL(meter.greyscale_colors, COLOR_RED, "the meter doesn't show a hot pipe")
+
+	meter.stat |= NOPOWER
+	meter.process_atmos()
+	TEST_ASSERT_EQUAL(meter.icon_state, "meter", "an unpowered meter still shows a reading")
 
 #undef PIPESPLIT_TEST_MOLES
 #undef PIPESPLIT_TEST_MOLE_ERROR

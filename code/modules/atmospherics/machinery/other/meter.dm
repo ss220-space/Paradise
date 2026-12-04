@@ -36,34 +36,33 @@
 		GLOB.sensors_by_tag -= id
 	return ..()
 
-/obj/machinery/atmospherics/meter/update_icon_state()
+/// The icon state and greyscale colors the meter shows now. Null colors keep the current ones.
+/obj/machinery/atmospherics/meter/proc/display_state()
 	if(!target)
-		icon_state = "meter"
-		return
+		return list("meter", null)
 
 	if(stat & (BROKEN|NOPOWER))
-		icon_state = "meter"
-		return
+		return list("meter", null)
 
 	var/datum/gas_mixture/environment = target.return_obj_air()
 	if(!environment)
-		icon_state = "meter0"
-		return
+		return list("meter0", null)
 
+	var/new_icon_state
 	var/env_pressure = environment.return_pressure()
 	if(env_pressure <= 0.15 * ONE_ATMOSPHERE)
-		icon_state = "meter0"
+		new_icon_state = "meter0"
 	else if(env_pressure <= 1.8 * ONE_ATMOSPHERE)
 		var/val = round(env_pressure / (ONE_ATMOSPHERE * 0.3) + 0.5)
-		icon_state = "meter1_[val]"
+		new_icon_state = "meter1_[val]"
 	else if(env_pressure <= 30*ONE_ATMOSPHERE)
 		var/val = round(env_pressure/(ONE_ATMOSPHERE*5)-0.35) + 1
-		icon_state = "meter2_[val]"
+		new_icon_state = "meter2_[val]"
 	else if(env_pressure <= 59*ONE_ATMOSPHERE)
 		var/val = round(env_pressure / (ONE_ATMOSPHERE*5) - 6) + 1
-		icon_state = "meter3_[val]"
+		new_icon_state = "meter3_[val]"
 	else
-		icon_state = "meter4"
+		new_icon_state = "meter4"
 
 	var/env_temperature = environment.temperature()
 	var/new_colors
@@ -86,10 +85,18 @@
 			else
 				new_colors = COLOR_VIOLET
 
-	set_greyscale_colors(colors = new_colors)
+	return list(new_icon_state, new_colors)
+
+/obj/machinery/atmospherics/meter/update_icon_state()
+	var/list/display = display_state()
+	icon_state = display[1]
+	if(display[2])
+		set_greyscale_colors(colors = display[2])
 
 /obj/machinery/atmospherics/meter/process_atmos()
-	update_appearance(UPDATE_ICON_STATE)
+	var/list/display = display_state()
+	if(display[1] != icon_state || (display[2] && display[2] != greyscale_colors))
+		update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/atmospherics/meter/get_data()
 	var/datum/gas_mixture/environment = target.return_obj_air()

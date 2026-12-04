@@ -33,6 +33,10 @@
 	)
 	/// Stores the path of the gas for mapped canisters
 	var/datum/gas/gas_type
+	/// What the overlays were last drawn from, other than the window
+	var/drawn_overlay_state
+	/// The gas visuals the window was last drawn with
+	var/list/drawn_visuals
 
 /obj/machinery/portable_atmospherics/canister/Initialize(mapload)
 	if(!alpha_filter)
@@ -74,23 +78,47 @@
 	if(connected_port)
 		. += mutable_appearance(canister_overlay_file, "can-connector")
 
-	var/pressure_light
-	switch(air_contents.return_pressure())
-		if((40 * ONE_ATMOSPHERE) to INFINITY)
-			pressure_light = "can-3"
-		if((10 * ONE_ATMOSPHERE) to (40 * ONE_ATMOSPHERE))
-			pressure_light = "can-2"
-		if((5 * ONE_ATMOSPHERE) to (10 * ONE_ATMOSPHERE))
-			pressure_light = "can-1"
-		if(0 to (5 * ONE_ATMOSPHERE))
-			pressure_light = "can-0"
+	var/pressure_light = pressure_light_state()
+	drawn_overlay_state = overlay_state(pressure_light)
 
 	. += mutable_appearance(canister_overlay_file, pressure_light)
 	underlays += emissive_appearance(canister_overlay_file, pressure_light, src)
 	update_window()
 
+/// The icon state of the pressure light for the air inside
+/obj/machinery/portable_atmospherics/canister/proc/pressure_light_state()
+	switch(air_contents.return_pressure())
+		if((40 * ONE_ATMOSPHERE) to INFINITY)
+			return "can-3"
+		if((10 * ONE_ATMOSPHERE) to (40 * ONE_ATMOSPHERE))
+			return "can-2"
+		if((5 * ONE_ATMOSPHERE) to (10 * ONE_ATMOSPHERE))
+			return "can-1"
+		if(0 to (5 * ONE_ATMOSPHERE))
+			return "can-0"
+
+/// Everything the overlays are drawn from, other than the window
+/obj/machinery/portable_atmospherics/canister/proc/overlay_state(pressure_light)
+	return "[valve_open]|[stat & BROKEN]|[!!holding]|[!!connected_port]|[pressure_light]"
+
+/obj/machinery/portable_atmospherics/canister/connected_air_changed()
+	if(overlay_state(pressure_light_state()) != drawn_overlay_state)
+		update_icon(UPDATE_OVERLAYS)
+		return
+	var/turf/tile = get_turf(src)
+	var/list/visuals = tile ? air_contents.return_visuals(tile) : null
+	if(length(visuals) != length(drawn_visuals))
+		update_icon(UPDATE_OVERLAYS)
+		return
+	for(var/i in 1 to length(visuals))
+		if(visuals[i] != drawn_visuals[i])
+			update_icon(UPDATE_OVERLAYS)
+			return
+
 /obj/machinery/portable_atmospherics/canister/update_greyscale()
 	. = ..()
+	// A new icon needs a new emissive blocker, which only an overlay redraw makes
+	drawn_overlay_state = null
 	update_window()
 
 /obj/machinery/portable_atmospherics/canister/proc/update_window()
@@ -105,9 +133,11 @@
 	var/turf/tile = get_turf(src)
 
 	if(!tile)
+		drawn_visuals = null
 		return
 
-	for(var/visual in air_contents.return_visuals(tile))
+	drawn_visuals = air_contents.return_visuals(tile)
+	for(var/visual in drawn_visuals)
 		var/image/new_visual = image(visual, layer = FLOAT_PLANE)
 		new_visual.filters = alpha_filter
 		window_overlays += new_visual
