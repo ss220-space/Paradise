@@ -118,20 +118,30 @@
 	expect(loose.experience_pressure_difference(loose.move_resist * 3, EAST, 1), AIR_PUSH_SLIP, "a paper at r = 3")
 	expect(get_turf(loose), get_step(run_loc_floor_bottom_left, EAST), "the tile of a paper that slipped")
 
-/// The real throw of a mob: range and speed clamped from r, throw_at called with them, a knock-down and a dropped pull.
+/// The real throw of a mob: range from how far r is over the throw line, speed from r, throw_at called with them, a knock-down and a dropped pull.
 /datum/unit_test/room_test/air_push_force/real_throw
 
 /datum/unit_test/room_test/air_push_force/real_throw/run_cases()
-	check_throw(12.5, 7, 3)
-	check_throw(20, 7, 4)
+	// Just over the throw line (12) a throw is short; it reaches the full 7 tiles at 3 times the line.
+	check_throw(12.5, 2, 3)
+	check_throw(20, 4, 4)
+	check_throw(30, 6, 4)
+	check_throw(40, 7, 4)
 	// A human who can't be knocked down still lets go when thrown.
-	check_throw(12.5, 7, 3, can_fall = FALSE)
-	// The range and speed below the default throw line need lower thresholds.
+	check_throw(12.5, 2, 3, can_fall = FALSE)
+	// The range follows the configured line, and the speed below the default line needs lower thresholds.
 	SSair.air_push_r_slip = 1
 	SSair.air_push_r_throw = 1
+	check_throw(1.3, 3, 1)
+	check_throw(2.1, 5, 1)
 	check_throw(9, 7, 2)
-	check_throw(5.6, 6, 1)
-	check_throw(1.2, 2, 1)
+	// A configured line of 0 must not divide by zero; the range stays within 2 to 7 tiles.
+	SSair.air_push_r_stagger = 0
+	SSair.air_push_r_slip = 0
+	SSair.air_push_r_throw = 0
+	check_throw(0.0004, 4, 1)
+	check_throw(1, 7, 1)
+	SSair.air_push_r_stagger = AIR_PUSH_R_STAGGER_DEFAULT
 	SSair.air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
 	SSair.air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
 

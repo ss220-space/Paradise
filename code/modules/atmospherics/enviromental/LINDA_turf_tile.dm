@@ -155,9 +155,10 @@
 /atom/movable/proc/air_slip(direction, r)
 	air_push(direction, r - 1)
 
-/// Throw along the wind, farther and faster as r grows.
+/// Throw along the wind, farther and faster as r grows: a push just over the throw line goes a short way.
 /atom/movable/proc/air_throw(direction, r)
-	var/range = clamp(round(r, 1), AIR_PUSH_THROW_RANGE_MIN, AIR_PUSH_THROW_RANGE_MAX)
+	var/over_line = (r - SSair.air_push_r_throw) / max(SSair.air_push_r_throw * (AIR_PUSH_THROW_RANGE_FULL - 1), 0.001)
+	var/range = clamp(round(AIR_PUSH_THROW_RANGE_MIN + (AIR_PUSH_THROW_RANGE_MAX - AIR_PUSH_THROW_RANGE_MIN) * over_line, 1), AIR_PUSH_THROW_RANGE_MIN, AIR_PUSH_THROW_RANGE_MAX)
 	var/speed = clamp(round(r / AIR_PUSH_THROW_SPEED_DIVISOR, 1), 1, AIR_PUSH_THROW_SPEED_MAX)
 	throw_at(get_ranged_target_turf(src, direction, range), range, speed)
 

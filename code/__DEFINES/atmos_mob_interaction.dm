@@ -70,9 +70,11 @@
 /// Magboots and innate gravity negation; gravity then counts as at least 1. They hold next to a 1-tile breach in a room at 1 atm at the default vent speed.
 #define AIR_PUSH_GRIP_NEGATES_GRAVITY 300
 
-/// A wind throw goes r tiles, rounded, within these bounds.
+/// A wind throw goes AIR_PUSH_THROW_RANGE_MIN tiles at the throw line and grows linearly to AIR_PUSH_THROW_RANGE_MAX
+/// at AIR_PUSH_THROW_RANGE_FULL times the line, rounded.
 #define AIR_PUSH_THROW_RANGE_MIN 2
 #define AIR_PUSH_THROW_RANGE_MAX 7
+#define AIR_PUSH_THROW_RANGE_FULL 3
 /// A wind throw's speed is r / AIR_PUSH_THROW_SPEED_DIVISOR, rounded, from 1 to AIR_PUSH_THROW_SPEED_MAX.
 #define AIR_PUSH_THROW_SPEED_DIVISOR 4
 #define AIR_PUSH_THROW_SPEED_MAX 4
