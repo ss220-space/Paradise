@@ -786,6 +786,16 @@
 /datum/config_entry/number/hard_deletes_overrun_limit
 	min_val = 0
 
+/// Turns on the live reference hunt and its client var check, if the build has LIVE_REFERENCE_HUNT. Searches still start only after an admin (VV) or the gchunt world topic raises SSgarbage.max_hunted_types or max_client_checks.
+/datum/config_entry/flag/live_reference_hunt
+	protection = CONFIG_ENTRY_LOCKED
+
+/// Seconds an object that failed to garbage collect waits in the hard delete queue before it is hard deleted. Defaults to GC_DEL_QUEUE.
+/datum/config_entry/number/hard_delete_wait
+	integer = FALSE
+	min_val = 1
+	default = GC_DEL_QUEUE / (1 SECONDS)
+
 /datum/config_entry/number/error_cooldown // The "cooldown" time for each occurrence of a unique error
 	default = 600
 	integer = FALSE
