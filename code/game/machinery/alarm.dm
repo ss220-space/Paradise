@@ -45,6 +45,10 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	frequency = ATMOS_VENTSCRUB
 	/// Which MILLA tick were we initialized at?
 	var/init_tick
+	/// The tile MILLA is watching for us, so SSair can trip us on its machinery cycles, see watched_pressure_trips()
+	var/turf/watched_turf
+	/// Where that tile's values start in SSair.watched_tiles, minus one
+	var/watched_offset
 	var/alarm_id = null
 	//var/skipprocess = 0 //Experimenting
 	var/alarm_frequency = ATMOS_FIRE_FREQ
@@ -191,6 +195,12 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	GLOB.air_alarm_repository.update_cache(src)
 	QDEL_NULL(wires)
 	alarm_area = null
+	// MILLA reuses freed slots
+	if(!isnull(watched_offset))
+		SSair.unwatch_tile(watched_offset)
+		watched_offset = null
+	watched_turf = null
+	SSair.update_alarm_trip_table(src)
 	return ..()
 
 /obj/machinery/alarm/proc/first_run()
@@ -205,6 +215,8 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	if(!istype(location))
 		return 0
 
+	watch_own_tile()
+
 	if(thermostat_state)
 		var/datum/milla_safe/airalarm_heat_cool/milla = new()
 		milla.invoke_async(src)
@@ -216,11 +228,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/environment_pressure = environment.return_pressure()
 	var/environment_temperature = environment.temperature()
 	var/pressure_dangerlevel = cur_tlv.get_danger_level(environment_pressure)
+	// SSair checks the same between our runs, see watched_pressure_trips()
 	if(environment_pressure < cur_tlv.min2 && mode == AALARM_MODE_FILTERING)
-		mode = AALARM_MODE_OFF
-		apply_mode()
-		var/area/area = location.loc
-		area.firealert(src)
+		pressure_hazard()
 
 	if(mode == AALARM_MODE_REFILL && environment_pressure >= cur_tlv.min1)
 		mode = AALARM_MODE_FILTERING
@@ -246,6 +256,55 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	if(mode == AALARM_MODE_CYCLE && environment_pressure < cur_tlv.min2 * 0.05)
 		mode = AALARM_MODE_REFILL
 		apply_mode()
+
+/// Our tile's pressure fell under the hazard minimum while filtering: stop the vents and scrubbers and close the area's firelocks.
+/// Called by process() and, through INVOKE_ASYNC, by SSair when watched_pressure_trips() says so.
+/obj/machinery/alarm/proc/pressure_hazard()
+	mode = AALARM_MODE_OFF
+	apply_mode()
+	var/area/area = get_area(src)
+	area.firealert(src)
+
+/// Has MILLA watch our tile, for watched_pressure_trips(). Called from process(), never from SSair's machinery pass:
+/// watch_tile() and unwatch_tile() drop the list SSair fetched for it.
+/obj/machinery/alarm/proc/watch_own_tile()
+	if(loc == watched_turf)
+		return
+	// First run, or we got moved (shuttles, z-level moves)
+	if(!isnull(watched_offset))
+		SSair.unwatch_tile(watched_offset)
+		watched_offset = null
+	watched_turf = null
+	// Space keeps its own air, it isn't in MILLA.
+	if(issimulatedturf(loc))
+		watched_turf = loc
+		watched_offset = SSair.watch_tile(loc)
+	SSair.update_alarm_trip_table(src)
+
+/// TRUE when MILLA's summary of our tile shows the pressure hazard process() trips on, with the same mode, power and
+/// wiring rules. SSair asks on every machinery cycle, right after it fetched `watched_tiles` (never null here), so this
+/// neither sleeps nor reads air.
+/obj/machinery/alarm/proc/watched_pressure_trips(list/watched_tiles)
+	if(mode != AALARM_MODE_FILTERING || isnull(watched_offset))
+		return FALSE
+	var/pressure = watched_tiles[watched_offset + MILLA_WATCHED_PRESSURE]
+	// Negative when MILLA doesn't have the tile
+	if(pressure < 0)
+		return FALSE
+	var/datum/tlv/pressure_tlv = TLV[TLV_PRESSURE]
+	if(pressure >= pressure_tlv.min2)
+		return FALSE
+	if((stat & (NOPOWER|BROKEN)) || shorted || buildstage != AIR_ALARM_WIRED || init_tick == SSair.milla_tick)
+		return FALSE
+	// Moved since process() last watched our tile
+	if(loc != watched_turf || !issimulatedturf(loc))
+		return FALSE
+	// Something already read or changed the tile's air this tick, so the summary is out of date.
+	var/turf/location = loc
+	var/datum/gas_mixture/bound_to_turf/air = location.bound_air
+	if(air && air.lastread >= SSair.milla_tick)
+		return FALSE
+	return TRUE
 
 /datum/milla_safe/airalarm_heat_cool
 
@@ -602,8 +661,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		if(gas_limit)
 			.[gas_key] = gas_limit.get_danger_level(moles * GET_PP)
 
-/// Call after `TLV` or any of its limits changes: rebuilds `gas_minimum_dangers`.
+/// Call after `TLV` or any of its limits changes: rebuilds `gas_minimum_dangers` and our pressure minimum in SSair's trip table.
 /obj/machinery/alarm/proc/tlv_changed()
+	SSair.update_alarm_trip_table(src)
 	gas_minimum_dangers = list()
 	for(var/gas_key, gas_tlv in TLV)
 		var/datum/tlv/gas_limit = gas_tlv

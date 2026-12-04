@@ -13,6 +13,7 @@
 #include "test_achievements.dm"
 #include "test_admin_verb_unique_names.dm"
 #include "test_air_alarm_missing_gas.dm"
+#include "test_air_alarm_pressure_trip.dm"
 #include "test_air_blocker_seals.dm"
 #include "test_air_effect_rate.dm"
 #include "test_air_machinery_order.dm"

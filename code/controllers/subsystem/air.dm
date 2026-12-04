@@ -84,6 +84,15 @@ SUBSYSTEM_DEF(air)
 	var/hotspot_count = 0
 	/// The length of the most recent windy tiles list, shown in SS Info as WT.
 	var/windy_tile_count = 0
+	/// How many times an air alarm tripped from its watched tile on a machinery cycle, shown in SS Info as AT. See check_alarm_pressures().
+	var/alarm_pressure_trips = 0
+	/// The trip table alarms_to_trip() walks, one entry per air alarm with a watched tile, kept by update_alarm_trip_table().
+	/// Three lists in step, so the walk reads no alarm vars: the alarm,
+	var/list/alarm_trip_alarms = list()
+	/// the index of its tile's pressure in `watched_tiles`,
+	var/list/alarm_trip_pressure_indexes = list()
+	/// and its pressure hazard minimum, `TLV[TLV_PRESSURE].min2`.
+	var/list/alarm_trip_minimums = list()
 	/// The set of active pipenets. Length shown in SS Info as PN.
 	var/list/pipenets = list()
 	/// The set of active atmos machinery. Length shown in SS Info as AM.
@@ -254,6 +263,7 @@ SUBSYSTEM_DEF(air)
 	msg += "WT:[windy_tile_count]|"
 	msg += "PN:[length(pipenets)]|"
 	msg += "AM:[length(atmos_machinery)]|"
+	msg += "AT:[alarm_pressure_trips]|"
 	return msg.Join("")
 
 /datum/controller/subsystem/air/get_metrics()
@@ -298,6 +308,9 @@ SUBSYSTEM_DEF(air)
 	hotspots = SSair.hotspots
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
+	alarm_trip_alarms = SSair.alarm_trip_alarms
+	alarm_trip_pressure_indexes = SSair.alarm_trip_pressure_indexes
+	alarm_trip_minimums = SSair.alarm_trip_minimums
 
 /datum/controller/subsystem/air/pause()
 	was_paused = TRUE
@@ -364,6 +377,9 @@ SUBSYSTEM_DEF(air)
 		watched_tiles = get_watched_atmos_tiles()
 		if(!islist(watched_tiles))
 			watched_tiles = null
+		// Once per machinery cycle: a resumed stage fetched again, but its alarms were checked on the first try.
+		if(!resumed && watched_tiles)
+			check_alarm_pressures(watched_tiles)
 		process_atmos_machinery(resumed)
 		watched_tiles = null
 
@@ -488,6 +504,47 @@ SUBSYSTEM_DEF(air)
 			pipenets.Remove(thing)
 		if(MC_TICK_CHECK)
 			return
+
+/// Trips each air alarm whose watched tile is under its pressure hazard minimum, as its own process() would on SSmachines
+/// up to 2 seconds later. Runs before the machines, so no watch_tile() has dropped the list yet.
+/datum/controller/subsystem/air/proc/check_alarm_pressures(list/watched)
+	for(var/obj/machinery/alarm/alarm as anything in alarms_to_trip(watched, alarm_trip_alarms, alarm_trip_pressure_indexes, alarm_trip_minimums))
+		alarm_pressure_trips++
+		// apply_mode() and firealert() send signals and start the firelocks, which may sleep.
+		INVOKE_ASYNC(alarm, TYPE_PROC_REF(/obj/machinery/alarm, pressure_hazard))
+
+/// The alarms in a trip table (see `alarm_trip_alarms`) that watched_pressure_trips() says to trip on `watched`, or null
+/// for none. Runs every machinery cycle over every watched alarm, so the common case (pressure fine) is rejected from
+/// the table's lists alone, without reading the alarm. The proc still checks everything with the live limits: these
+/// checks only skip alarms it would refuse.
+/datum/controller/subsystem/air/proc/alarms_to_trip(list/watched, list/alarms, list/pressure_indexes, list/minimums)
+	for(var/i in 1 to length(alarms))
+		var/pressure = watched[pressure_indexes[i]]
+		if(pressure < 0 || pressure >= minimums[i])
+			continue
+		var/obj/machinery/alarm/alarm = alarms[i]
+		if(alarm.mode == AALARM_MODE_FILTERING && alarm.watched_pressure_trips(watched))
+			LAZYADD(., alarm)
+
+/// Puts `alarm` in the trip table with its current watched tile and pressure minimum, or takes it out when it watches
+/// no tile. Call after the alarm's `watched_offset` or `TLV` changes, and from its Destroy().
+/datum/controller/subsystem/air/proc/update_alarm_trip_table(obj/machinery/alarm/alarm)
+	var/position = alarm_trip_alarms.Find(alarm)
+	if(isnull(alarm.watched_offset))
+		if(position)
+			alarm_trip_alarms.Cut(position, position + 1)
+			alarm_trip_pressure_indexes.Cut(position, position + 1)
+			alarm_trip_minimums.Cut(position, position + 1)
+		return
+	if(!position)
+		alarm_trip_alarms += alarm
+		alarm_trip_pressure_indexes += 0
+		alarm_trip_minimums += 0
+		position = length(alarm_trip_alarms)
+	alarm_trip_pressure_indexes[position] = alarm.watched_offset + MILLA_WATCHED_PRESSURE
+	var/datum/tlv/pressure_tlv = alarm.TLV[TLV_PRESSURE]
+	// -1 never trips
+	alarm_trip_minimums[position] = pressure_tlv ? pressure_tlv.min2 : -1
 
 /datum/controller/subsystem/air/proc/process_atmos_machinery(resumed = 0)
 	var/seconds = wait * 0.1
