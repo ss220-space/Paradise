@@ -15,6 +15,7 @@
 #include "test_air_alarm_missing_gas.dm"
 #include "test_air_blocker_seals.dm"
 #include "test_air_effect_rate.dm"
+#include "test_air_machinery_order.dm"
 #include "test_air_machinery_rate.dm"
 #include "test_air_push_cooldown.dm"
 #include "test_air_push_force.dm"

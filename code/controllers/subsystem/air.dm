@@ -497,13 +497,20 @@ SUBSYSTEM_DEF(air)
 	var/list/currentrun = src.currentrun
 	//var/list/supermatters = list()
 
-	while(length(currentrun))
-		var/obj/machinery/atmospherics/atmos_machine = currentrun[length(currentrun)]
-		currentrun.len--
+	// Runs from the last machine to the first and checks the tick every 8 machines.
+	// A pause drops the machines already run, so a resumed run starts at the next one.
+	for(var/i = length(currentrun); i > 0; i--)
+		var/obj/machinery/atmospherics/atmos_machine = currentrun[i]
 
 		if(!atmos_machine || (atmos_machine.process_atmos(seconds) == PROCESS_KILL))
 			atmos_machinery.Remove(atmos_machine)
 
+		if(!(i & 7) && MC_TICK_CHECK)
+			currentrun.len = i - 1
+			return
+	if(length(currentrun))
+		// Later stages reuse currentrun.
+		currentrun.len = 0
 		if(MC_TICK_CHECK)
 			return
 	//TODO refactor with two lists
