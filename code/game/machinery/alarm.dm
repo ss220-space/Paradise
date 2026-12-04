@@ -299,7 +299,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	// Moved since process() last watched our tile
 	if(loc != watched_turf || !issimulatedturf(loc))
 		return FALSE
-	// Something already read or changed the tile's air this tick, so the summary is out of date.
+	// Something already read or changed the tile's air since the last MILLA tick finished, so the summary is out of date.
 	var/turf/location = loc
 	var/datum/gas_mixture/bound_to_turf/air = location.bound_air
 	if(air && air.lastread >= SSair.milla_tick)

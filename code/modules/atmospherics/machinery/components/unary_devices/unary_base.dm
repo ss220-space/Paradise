@@ -42,7 +42,7 @@
 		watched_turf = T
 		watched_offset = SSair.watch_tile(T)
 		return null
-	// Something already read or changed this tile's air this tick, so a normal read would give its copy and not MILLA's.
+	// Something already read or changed this tile's air since the last MILLA tick finished, so a normal read would give its copy and not MILLA's.
 	var/datum/gas_mixture/bound_to_turf/air = T.bound_air
 	if(air && air.lastread >= SSair.milla_tick)
 		return null

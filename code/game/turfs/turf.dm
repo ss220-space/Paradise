@@ -1063,10 +1063,13 @@
 	RETURN_TYPE(/datum/gas_mixture)
 	// This is one of two intended places to call this otherwise-unsafe proc.
 	var/datum/gas_mixture/bound_to_turf/air = private_unsafe_get_air()
-	if(air.lastread < SSair.milla_tick)
+	// milla_tick counts spawned ticks, so while one runs, MILLA may still serve the air from before it. Such a read is stamped
+	// half a tick back: further reads during the tick reuse it, and the first read after the tick fetches its result.
+	var/read_tick = SSair.milla_idle ? SSair.milla_tick : SSair.milla_tick - 0.5
+	if(air.lastread < read_tick)
 		var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(src, milla_tile)
-		air.lastread = SSair.milla_tick
+		air.lastread = read_tick
 		air.copy_from_milla(milla_tile)
 		air.dirty = FALSE
 		air.synchronized = FALSE

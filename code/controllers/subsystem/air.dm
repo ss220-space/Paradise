@@ -130,7 +130,8 @@ SUBSYSTEM_DEF(air)
 	 * - A pressure below 0 means MILLA doesn't have the tile. Its gas bitmask then has every bit set, and its
 	 *   scrubbed moles are the largest number MILLA can send.
 	 * - The summary is MILLA's air from the end of its last tick. If DM code already read or changed the tile this tick
-	 *   (`T.bound_air.lastread >= milla_tick`), the DM copy is newer and the summary is out of date.
+	 *   (`T.bound_air.lastread >= milla_tick`), the DM copy is newer and the summary is out of date. A read made while
+	 *   the tick ran is stamped `milla_tick - 0.5`: it holds the air from before the tick, so it doesn't count.
 	 * - Space turfs keep their own air and are never in MILLA.
 	 *
 	 * To add a value: add it to summarize_watched_tile() and WATCHED_TILE_SIZE in rust/src/milla,
@@ -986,7 +987,8 @@ SUBSYSTEM_DEF(air)
 		milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(tile, milla_tile)
 	turf_air.copy_from_milla(milla_tile)
-	turf_air.lastread = src.milla_tick
+	// A bind while a MILLA tick runs holds air from before the tick, so it is stamped half a tick back, as in /turf/proc/get_air().
+	turf_air.lastread = milla_idle ? milla_tick : milla_tick - 0.5
 	turf_air.dirty = FALSE
 	turf_air.synchronized = FALSE
 

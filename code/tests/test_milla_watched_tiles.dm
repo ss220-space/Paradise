@@ -194,7 +194,8 @@
 
 /// TRUE when the machine read its tile or queued MILLA work for it, the way it did before watched tiles.
 /datum/unit_test/room_test/milla_watched_tile_skips/proc/took_normal_path(turf/T, obj/machine, callback_type)
-	if(T.bound_air.lastread >= SSair.milla_tick)
+	// mark_unread() left milla_tick - 1; a read stamps milla_tick, or milla_tick - 0.5 while MILLA is busy.
+	if(T.bound_air.lastread > SSair.milla_tick - 1)
 		. = TRUE
 	// With MILLA busy, a callback waits in this list; with MILLA idle it ran at once and read the tile.
 	for(var/datum/milla_safe/callback as anything in SSair.waiting_for_sync)
@@ -613,7 +614,8 @@
 	SSair.watched_tiles = reader.watched
 	scrubber.process_atmos(SSair.wait * 0.1)
 	SSair.watched_tiles = saved_watched_tiles
-	TEST_ASSERT(T.bound_air.lastread < SSair.milla_tick, "the scrubber read its tile")
+	// A read while MILLA is busy stamps milla_tick - 0.5, so any change from the value set above is a read.
+	TEST_ASSERT(T.bound_air.lastread == SSair.milla_tick - 1, "the scrubber read its tile")
 	for(var/datum/milla_safe/vent_scrubber_process/callback in SSair.waiting_for_sync)
 		var/list/callback_args = callback.run_args
 		if(length(callback_args) && callback_args[1] == scrubber)
