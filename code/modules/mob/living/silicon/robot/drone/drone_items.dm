@@ -36,12 +36,15 @@
 		/obj/item/stack/tile/light,
 		/obj/item/stack/ore/bluespace_crystal,
 		/obj/item/stack/sheet/plasteel,
+		/obj/item/stack/sheet/plasmaglass,
+		/obj/item/stack/sheet/plasmarglass,
 		/obj/item/stack/tile/wood,
 	)
 
 	//Item currently being held.
 	var/obj/item/gripped_item = null
-	var/selection_revision = 0
+	/// Whether this gripper can craft recipes from held sheets.
+	var/can_craft_sheets = TRUE
 
 /obj/item/gripper/get_ru_names()
 	return alist(
@@ -56,6 +59,7 @@
 /obj/item/gripper/medical
 	name = "medical gripper"
 	desc = "Захватывающий инструмент, используемый для удержания органов и помощи пациентам после завершения операции."
+	can_craft_sheets = FALSE
 	can_hold = list(
 		/obj/item/organ,
 		/obj/item/reagent_containers/iv_bag,
@@ -108,6 +112,7 @@
 /obj/item/gripper/service
 	name = "Card gripper"
 	desc = "Захватывающий инструмент, используемый для изъятия ID-карт, для уплаты налогов, и пробуждения пьяных членов экипажа."
+	can_craft_sheets = FALSE
 	can_hold = list(
 		/obj/item/card,
 		/obj/item/camera_film,
@@ -136,6 +141,7 @@
 /obj/item/gripper/cogscarab
 	name = "ancient gripper"
 	desc = "Латунный захватывающий инструмент для поддержки коллег."
+	can_craft_sheets = FALSE
 	icon_state = "clock_gripper"
 
 /obj/item/gripper/cogscarab/get_ru_names()
@@ -161,6 +167,7 @@
 /obj/item/gripper/universal
 	name = "Universal gripper"
 	desc = "Универсальный захватывающий инструмент, используемый для выполнения сверх секретных заданий клана паука."
+	can_craft_sheets = FALSE
 	icon_state = "diskgripper"
 	can_hold = list(
 		/obj/item/firealarm_electronics,
@@ -222,6 +229,7 @@
 /obj/item/gripper/nuclear
 	name = "Nuclear gripper"
 	desc = "Создан для всех ваших ядерных нужд."
+	can_craft_sheets = FALSE
 	icon_state = "diskgripper"
 	can_hold = list(/obj/item/disk/nuclear)
 
@@ -235,26 +243,15 @@
 		PREPOSITIONAL = "ядерном захвате",
 	)
 
-/obj/item/gripper/proc/can_craft_with_sheet(obj/item/stack/material)
-	if(type != /obj/item/gripper)
+/obj/item/gripper/proc/can_use_recipes(mob/user, obj/item/stack/material)
+	if(!can_craft_sheets || !material.can_craft_in_gripper)
 		return FALSE
-	return istype(material, /obj/item/stack/sheet/plasteel) \
-		|| istype(material, /obj/item/stack/sheet/plasmaglass) \
-		|| istype(material, /obj/item/stack/sheet/plasmarglass)
-
-/obj/item/gripper/proc/can_use_recipes(mob/user, obj/item/stack/material, selection_revision)
-	if(!isrobot(user) || QDELETED(src))
+	if(!isrobot(user) || QDELETED(src) || QDELETED(material))
 		return FALSE
 	var/mob/living/silicon/robot/robot = user
-	if(QDELETED(material))
+	if(gripped_item != material || loc != robot)
 		return FALSE
-	if(!can_craft_with_sheet(material) || gripped_item != material || loc != robot)
-		return FALSE
-	if(robot.module_active != src)
-		return FALSE
-	if(!isnull(selection_revision) && selection_revision != src.selection_revision)
-		return FALSE
-	return TRUE
+	return robot.module_active == src
 
 /obj/item/stack/sheet/ui_host(mob/user)
 	var/obj/item/gripper/gripper = loc
@@ -264,11 +261,6 @@
 
 /obj/item/gripper/Initialize(mapload)
 	. = ..()
-	if(type == /obj/item/gripper)
-		can_hold = can_hold + list(
-			/obj/item/stack/sheet/plasmaglass,
-			/obj/item/stack/sheet/plasmarglass,
-		)
 	can_hold = typecacheof(can_hold)
 
 /obj/item/gripper/attack_self(mob/user)
