@@ -2274,13 +2274,11 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
 			return
 		body_accessory = wing_organ.body_accessory
-		wings_open = FALSE
 		update_body()
 
 	if(istype(body_accessory, /datum/body_accessory/wing))
 		wings_open = !wings_open
 		update_wing_layer()
-		update_body()
 
 /mob/living/carbon/human/proc/has_burnt_wings()
 	if(has_status_effect(STATUS_EFFECT_BURNT_WINGS))

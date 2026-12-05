@@ -808,10 +808,12 @@
 	if(. && ishuman(user))
 		var/mob/living/carbon/human/H = user
 		H.toggle_wings()
-		addtimer(CALLBACK(src, PROC_REF(finish_flap), H), wing_time)
+		addtimer(CALLBACK(src, PROC_REF(finish_flap), H, H.wings_open), wing_time)
 
-/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/H)
+/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/H, expected_open)
 	if(QDELETED(H) || H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+		return
+	if(H.wings_open != expected_open)
 		return
 	H.toggle_wings()
 
