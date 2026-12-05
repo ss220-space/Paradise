@@ -63,6 +63,7 @@
 #include "test_shuttle_dock_air.dm"
 #include "test_shuttle_dock_light.dm"
 #include "test_shuttle_mobile_once.dm"
+#include "test_signal_alias_strings.dm"
 #include "test_spawn_humans.dm"
 #include "test_spritesheets.dm"
 #include "test_sql.dm"
