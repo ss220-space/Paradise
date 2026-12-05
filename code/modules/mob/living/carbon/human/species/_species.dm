@@ -57,7 +57,7 @@
 	var/heat_level_2 = 400 //! Heat damage level 2 above this point.
 	var/heat_level_3 = 460 //! Heat damage level 3 above this point; used for body temperature
 
-	var/body_temperature = BODYTEMP_NORMAL //!non-IS_SYNTHETIC species will try to stabilize at this temperature. (also affects temperature processing)
+	var/bodytemp_normal = BODYTEMP_NORMAL //!non-IS_SYNTHETIC species will try to stabilize at this temperature. (also affects temperature processing)
 	var/reagent_tag //Used for metabolizing reagents.
 
 	var/digestion_ratio = 1 //!How quickly the species digests/absorbs reagents.
@@ -137,8 +137,6 @@
 	/// Bitflags of all the disabilities blacklisted for this species in character creation screen
 	var/blacklisted_disabilities = DISABILITY_FLAG_WINGDINGS
 
-	var/breathid = "o2"
-
 	var/clothing_flags = 0 //! Underwear and socks.
 	var/exotic_blood
 	var/skinned_type
@@ -152,7 +150,7 @@
 	var/flesh_color = "#d1aa2e" //Gold.
 	var/single_gib_type = /obj/effect/decal/cleanable/blood/gibs
 	var/remains_type = /obj/effect/decal/remains/human //What sort of remains is left behind when the species dusts
-	var/base_color      //Used when setting species.
+	var/base_color	  //Used when setting species.
 	var/list/inherent_factions
 
 	//Used in icon caching.
@@ -412,11 +410,6 @@
 	target.recalculate_limbs_status()
 	// also we need to recheck for no scan trait, if the brain was changed
 	target.on_no_scan()
-
-/datum/species/proc/breathe(mob/living/carbon/human/user)
-	if(HAS_TRAIT(user, TRAIT_NO_BREATH))
-		return TRUE
-	return FALSE
 
 /datum/species/proc/on_species_gain(mob/living/carbon/human/target) //Handles anything not already covered by basic species assignment.
 	SHOULD_CALL_PARENT(TRUE)
@@ -1430,7 +1423,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		to_chat(source, span_danger("Вы чувствуете слабость в мышцах."))
 
 	if(time_since_irradiated > RAD_MOB_VOMIT && SPT_PROB(RAD_MOB_VOMIT_PROB, seconds_per_tick))
-		source.vomit(VOMIT_BLOOD, lost_nutrition = 10)
+		source.vomit(vomit_flags = VOMIT_CATEGORY_BLOOD, lost_nutrition = 10)
 
 	if(time_since_irradiated > RAD_MOB_MUTATE && SPT_PROB(RAD_MOB_MUTATE_PROB, seconds_per_tick))
 		to_chat(source, span_danger("Вы мутируете!"))
@@ -1462,3 +1455,334 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		return
 	harddel_deets_dumped = TRUE
 	return "Gained / Owned: [properly_gained ? "Yes" : "No"]"
+
+/**
+ * Returns what type of gas this species breathes
+ */
+/datum/species/proc/get_breath_type()
+	var/obj/item/organ/internal/lungs/mutantlungs = has_organ[INTERNAL_ORGAN_LUNGS]
+	if(isnull(mutantlungs))
+		return null
+
+	if(mutantlungs::safe_plasma_min > 0)
+		return GAS_PLASMA
+
+	if(mutantlungs::safe_oxygen_min > 0)
+		return GAS_O2
+
+	if(mutantlungs::safe_nitro_min > 0)
+		return GAS_N2
+
+	stack_trace("Unsupported breath type for species with [mutantlungs]")
+	return null
+
+//////////////////////////
+// ENVIRONMENT HANDLERS //
+//////////////////////////
+
+/**
+ * Environment handler for species
+ *
+ * vars:
+ * * environment (required) The environment gas mix
+ * * humi (required)(type: /mob/living/carbon/human) The mob we will target
+ */
+/datum/species/proc/handle_environment(mob/living/carbon/human/humi, datum/gas_mixture/environment, seconds_per_tick)
+	handle_environment_pressure(humi, environment, seconds_per_tick)
+	handle_gas_interaction(humi, environment, seconds_per_tick)
+
+/**
+ * Body temperature handler for species
+ *
+ * These procs manage body temp, bamage, and alerts
+ * Some of these will still fire when not alive to balance body temp to the room temp.
+ * vars:
+ * * humi (required)(type: /mob/living/carbon/human) The mob we will target
+ */
+/datum/species/proc/handle_body_temperature(mob/living/carbon/human/humi, seconds_per_tick)
+	// When in a cryo unit we suspend all natural body regulation
+	if(istype(humi.loc, /obj/machinery/atmospherics/unary/cryo_cell))
+		return
+	// Handle temperature/pressure differences between body and environment
+	var/datum/gas_mixture/readonly_environment = astype(humi.loc, /obj)?.return_obj_air()
+
+	if(isnull(readonly_environment))
+		var/turf/location = get_turf(humi)
+		if(!isnull(location))
+			readonly_environment = location.get_air()
+	// Only stabilise core temp when alive and not in statis
+	if(humi.stat != DEAD && !HAS_TRAIT(humi, TRAIT_STASIS) && !HAS_TRAIT(humi, TRAIT_COLD_BLOODED))
+		body_temperature_core(humi, seconds_per_tick)
+
+	// Dead bodies cool down to the room no matter what they wear, like other carbons do.
+	// Without this the core of an insulated corpse never loses heat, the skin just gets it back from the core every tick.
+	else if(humi.stat == DEAD && !humi.on_fire)
+		var/area_temp = humi.get_temperature(readonly_environment)
+		if(area_temp < humi.bodytemperature)
+			humi.adjust_bodytemperature(area_temp - humi.bodytemperature, use_insulation = FALSE, use_steps = TRUE)
+		if(area_temp < humi.coretemperature)
+			humi.adjust_coretemperature(max((area_temp - humi.coretemperature) / BODYTEMP_COLD_DIVISOR, BODYTEMP_COOLING_MAX), area_temp)
+
+	// These do run in statis
+	body_temperature_skin(humi, readonly_environment, seconds_per_tick)
+	body_temperature_alerts(humi, seconds_per_tick)
+
+	// Do not cause more damage in statis
+	if(!HAS_TRAIT(humi, TRAIT_STASIS))
+		body_temperature_damage(humi, seconds_per_tick)
+
+/**
+ * Used to stabilize the core temperature back to normal on living mobs
+ *
+ * The metabolisim heats up the core of the mob trying to keep it at the normal body temp
+ * vars:
+ * * humi (required) The mob we will stabilize
+ */
+/datum/species/proc/body_temperature_core(mob/living/carbon/human/humi, seconds_per_tick)
+	var/natural_change = get_temp_change_amount(humi.get_body_temp_normal() - humi.coretemperature, BODYTEMP_CORE_CHANGE_RATE * seconds_per_tick)
+	humi.adjust_coretemperature(humi.metabolism_efficiency * natural_change)
+
+/**
+ * Used to normalize the skin temperature on living mobs
+ *
+ * The core temp effects the skin, then the enviroment effects the skin, then we refect that back to the core.
+ * This happens even when dead so bodies revert to room temp over time.
+ * vars:
+ * * humi (required) The mob we will targeting
+ * - seconds_per_tick: The amount of time that is considered as elapsing
+ * - times_fired: The number of times SSmobs has fired
+ */
+/datum/species/proc/body_temperature_skin(mob/living/carbon/human/humi, datum/gas_mixture/readonly_environment, seconds_per_tick)
+
+	// change the core based on the skin temp
+	var/skin_core_diff = humi.bodytemperature - humi.coretemperature
+	// change rate of slightly below area to skin change rate and still having a solid curve
+	var/skin_core_change = get_temp_change_amount(skin_core_diff, BODYTEMP_SKIN_CORE_CHANGE_RATE * seconds_per_tick)
+
+	humi.adjust_coretemperature(skin_core_change)
+
+	// get the enviroment details of where the mob is standing
+	var/datum/gas_mixture/environment = readonly_environment
+	if(!environment) // if there is no environment (nullspace) drop out here.
+		return
+
+	// Get the temperature of the environment for area
+	var/area_temp = humi.get_temperature(environment)
+
+	// Get the insulation value based on the area's temp
+	var/thermal_protection = humi.get_insulation_protection(area_temp)
+
+	// Changes to the skin temperature based on the area
+	var/area_skin_diff = area_temp - humi.bodytemperature
+	if(!humi.on_fire || area_skin_diff > 0)
+		// change rate near full speed as area temp has large impact on the surface
+		var/area_skin_change = get_temp_change_amount(area_skin_diff, BODYTEMP_AREA_SKIN_CHANGE_RATE * seconds_per_tick)
+
+		// We need to apply the thermal protection of the clothing when applying area to surface change
+		// If the core bodytemp goes over the normal body temp you are overheating and becom sweaty
+		// This will cause the insulation value of any clothing to reduced in effect (70% normal rating)
+		// we add 10 degree over normal body temp before triggering as thick insulation raises body temp
+		if(humi.get_body_temp_normal(apply_change = FALSE) + 10 < humi.coretemperature)
+			// we are overheating and sweaty insulation is not as good reducing thermal protection
+			area_skin_change = (1 - (thermal_protection * 0.7)) * area_skin_change
+		else
+			area_skin_change = (1 - thermal_protection) * area_skin_change
+
+		humi.adjust_bodytemperature(QUANTIZE(area_skin_change) )
+
+	// Core to skin temp transfer, when not on fire
+	if(!humi.on_fire)
+		// Get the changes to the skin from the core temp
+		var/core_skin_diff = humi.coretemperature - humi.bodytemperature
+		// change rate to reflect temp back to the skin at a slightly higher rate than skin to core
+		var/core_skin_change = (1 + thermal_protection) * get_temp_change_amount(core_skin_diff, BODYTEMP_CORE_SKIN_CHANGE_RATE * seconds_per_tick)
+
+		// We do not want to over shoot after using protection
+		if(core_skin_diff > 0)
+			core_skin_change = min(core_skin_change, core_skin_diff)
+		else
+			core_skin_change = max(core_skin_change, core_skin_diff)
+
+		humi.adjust_bodytemperature(QUANTIZE(core_skin_change))
+
+/**
+ * Used to set alerts and debuffs based on body temperature
+ * vars:
+ * * humi (required) The mob we will targeting
+ */
+/datum/species/proc/body_temperature_alerts(mob/living/carbon/human/humi)
+	var/old_bodytemp = humi.old_bodytemperature
+	var/bodytemp = humi.bodytemperature
+	// Body temperature is too hot, and we do not have resist traits
+	if(bodytemp > heat_level_1 && !HAS_TRAIT(humi, TRAIT_RESIST_HEAT))
+		// Clear cold mood and apply hot mood
+		//humi.clear_mood_event("cold")
+		//humi.add_mood_event("hot", /datum/mood_event/hot)
+
+		//Remove any slowdown from the cold.
+		humi.remove_movespeed_modifier(/datum/movespeed_modifier/cold)
+		// display alerts based on how hot it is
+		// Can't be a switch due to http://www.byond.com/forum/post/2750423
+		if(bodytemp in heat_level_1 to heat_level_2)
+			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 1)
+		else if(bodytemp in heat_level_2 to heat_level_3)
+			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 2)
+		else
+			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 3)
+
+	// Body temperature is too cold, and we do not have resist traits
+	else if(bodytemp < cold_level_1 && !HAS_TRAIT(humi, TRAIT_RESIST_COLD))
+		// clear any hot moods and apply cold mood
+		//humi.clear_mood_event("hot")
+		//humi.add_mood_event("cold", /datum/mood_event/cold)
+		// Apply cold slow down
+		humi.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/cold, multiplicative_slowdown = ((cold_level_1 - humi.bodytemperature) / COLD_SLOWDOWN_FACTOR))
+		// Display alerts based how cold it is
+		// Can't be a switch due to http://www.byond.com/forum/post/2750423
+		if(bodytemp in cold_level_2 to cold_level_1)
+			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 1)
+		else if(bodytemp in cold_level_3 to cold_level_2)
+			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 2)
+		else
+			humi.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 3)
+
+	// We are not to hot or cold, remove status and moods
+	// Optimization here, we check these things based off the old temperature to avoid unneeded work
+	// We're not perfect about this, because it'd just add more work to the base case, and resistances are rare
+	else if(old_bodytemp > heat_level_1 || old_bodytemp < cold_level_1)
+		humi.clear_alert(ALERT_TEMPERATURE)
+		humi.remove_movespeed_modifier(/datum/movespeed_modifier/cold)
+		//humi.clear_mood_event("cold")
+		//humi.clear_mood_event("hot")
+
+	// Store the old bodytemp for future checking
+	humi.old_bodytemperature = bodytemp
+
+/**
+ * Used to apply wounds and damage based on core/body temp
+ * vars:
+ * * humi (required) The mob we will targeting
+ */
+/datum/species/proc/body_temperature_damage(mob/living/carbon/human/humi, seconds_per_tick)
+
+	//If the body temp is above the wound limit start adding exposure stacks
+	if(humi.bodytemperature > BODYTEMP_HEAT_WOUND_LIMIT)
+		humi.heat_exposure_stacks = min(humi.heat_exposure_stacks + (0.5 * seconds_per_tick), 40)
+	else //When below the wound limit, reduce the exposure stacks fast.
+		humi.heat_exposure_stacks = max(humi.heat_exposure_stacks - (2 * seconds_per_tick), 0)
+
+	//when exposure stacks are greater then 10 + rand20 try to apply wounds and reset stacks
+	if(humi.heat_exposure_stacks > (10 + rand(0, 20)))
+		//apply_burn_wounds(humi, seconds_per_tick)
+		humi.heat_exposure_stacks = 0
+
+	// Body temperature is too hot, and we do not have resist traits
+	// Apply some burn damage to the body
+	if(humi.coretemperature > heat_level_1 && !HAS_TRAIT(humi, TRAIT_RESIST_HEAT))
+		var/firemodifier = humi.fire_stacks / 50
+		if(!humi.on_fire) // We are not on fire, reduce the modifier
+			firemodifier = min(firemodifier, 0)
+
+		// this can go below 5 at log 2.5
+		var/burn_damage = max(log(2 - firemodifier, (humi.coretemperature - humi.get_body_temp_normal(apply_change = FALSE))) - 5, 0)
+
+		// Apply species and physiology modifiers to heat damage
+		burn_damage = burn_damage * humi.physiology.heat_mod * humi.dna.species.heatmod * 0.5 * seconds_per_tick
+
+		// 40% for level 3 damage on humans to scream in pain
+		if(humi.stat != UNCONSCIOUS && (prob(burn_damage) * 10) / 4)
+			INVOKE_ASYNC(humi, TYPE_PROC_REF(/mob, emote), "scream")
+
+		// Apply the damage to all body parts
+		humi.apply_damage(burn_damage, BURN, spread_damage = TRUE)
+
+	// For cold damage, we cap at the threshold if you're dead
+	if(humi.getFireLoss() >= abs(HEALTH_THRESHOLD_DEAD) && humi.stat == DEAD)
+		return
+
+	// Apply some burn / brute damage to the body (Dependent if the person is hulk or not)
+	var/is_hulk = HAS_TRAIT(humi, TRAIT_HULK)
+
+	var/cold_damage_limit = cold_level_1 + (is_hulk ? BODYTEMP_HULK_COLD_DAMAGE_LIMIT_MODIFIER : 0)
+
+	if(humi.coretemperature < cold_damage_limit && !HAS_TRAIT(humi, TRAIT_RESIST_COLD))
+		var/damage_type = is_hulk ? BRUTE : BURN // Why?
+		var/damage_mod = humi.physiology.cold_mod * humi.dna.species.coldmod
+		var/damage_level = 0
+		// Can't be a switch due to http://www.byond.com/forum/post/2750423
+		if(humi.coretemperature in cold_level_2 to cold_damage_limit)
+			damage_level = COLD_DAMAGE_LEVEL_1
+		else if(humi.coretemperature in cold_level_3 to cold_level_2)
+			damage_level = COLD_DAMAGE_LEVEL_2
+		else
+			damage_level = COLD_DAMAGE_LEVEL_3
+		if(!damage_level || !damage_mod)
+			return
+		if(damage_mod > 0)
+			humi.apply_damage(damage_level * damage_mod * seconds_per_tick, damage_type)
+		else
+			humi.heal_damage_type(damage_level * damage_mod * seconds_per_tick, damage_type)
+
+/// Handle the air pressure of the environment
+/datum/species/proc/handle_environment_pressure(mob/living/carbon/human/human, datum/gas_mixture/environment, seconds_per_tick)
+	var/pressure = environment.return_pressure()
+	var/adjusted_pressure = human.calculate_affecting_pressure(pressure)
+	var/datum/physiology/physiology = human.physiology
+
+	// Set alerts and apply damage based on the amount of pressure
+	if(adjusted_pressure >= hazard_high_pressure)
+	// Very high pressure, show an alert and take damage
+		if(HAS_TRAIT(human, TRAIT_RESIST_HEAT))
+			human.clear_alert(ALERT_PRESSURE)
+		else
+			var/pressure_damage = min(((adjusted_pressure / hazard_high_pressure) - 1) * PRESSURE_DAMAGE_COEFFICIENT, MAX_HIGH_PRESSURE_DAMAGE) * seconds_per_tick
+			pressure_damage *= physiology.pressure_mod * physiology.brute_mod
+			human.take_overall_damage(brute = pressure_damage, used_weapon = "High Pressure")
+			human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/highpressure, 2)
+
+	else if(adjusted_pressure >= warning_high_pressure)
+		// High pressure, show an alert
+		human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/highpressure, 1)
+
+	else if(adjusted_pressure >= warning_low_pressure)
+		// No pressure issues here clear pressure alerts
+		human.clear_alert(ALERT_PRESSURE)
+		human.seconds_in_low_pressure = 0
+
+	else if(adjusted_pressure >= hazard_low_pressure)
+		// Low pressure here, show an alert
+		// We have low pressure resit trait, clear alerts
+		if(HAS_TRAIT(human, TRAIT_RESIST_COLD))
+			human.clear_alert(ALERT_PRESSURE)
+		else
+			human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/lowpressure, 1)
+		human.seconds_in_low_pressure = 0
+
+	else
+		// Very low pressure, show an alert and take damage
+		// We have low pressure resit trait, clear alerts
+		if(HAS_TRAIT(human, TRAIT_RESIST_COLD))
+			human.clear_alert(ALERT_PRESSURE)
+		else
+			var/pressure_damage = min(round(1 + (human.seconds_in_low_pressure / 40 SECONDS), 0.05) * BASE_LOW_PRESSURE_DAMAGE, MAX_LOW_PRESSURE_DAMAGE) * seconds_per_tick
+			pressure_damage *= physiology.pressure_mod * physiology.brute_mod
+			human.take_overall_damage(brute = pressure_damage, used_weapon = "Low Pressure")
+			human.throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/lowpressure, 2)
+		human.seconds_in_low_pressure += seconds_per_tick
+
+/**
+ *	Handles exposure to the skin of various gases.
+ */
+/datum/species/proc/handle_gas_interaction(mob/living/carbon/human/human, datum/gas_mixture/environment, seconds_per_tick)
+	/// Some non-clothing items may end up in these slots, e.g. flowers worn on the head, so we should consider clothing_flags as potentially nonexistant as a var.
+	/// Otherwise we will get a very spammy runtime.
+	var/suit_flags = astype(human?.wear_suit, /obj/item/clothing)?.clothing_flags
+	var/head_flags = astype(human?.head, /obj/item/clothing)?.clothing_flags
+
+	if((suit_flags & STOPSPRESSUREDAMAGE) && (head_flags & STOPSPRESSUREDAMAGE))
+		return
+
+	var/antinoblium_moles = environment.moles[/datum/gas/antinoblium]
+	if(antinoblium_moles >= MOLES_GAS_VISIBLE && SPT_PROB(1, antinoblium_moles * seconds_per_tick))
+		SSradiation.irradiate(human)
+

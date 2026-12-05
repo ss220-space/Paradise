@@ -29,10 +29,11 @@
 /obj/structure/transit_tube_pod/Initialize(mapload)
 	. = ..()
 	// Give auto tubes time to align before trying to start moving
-	spawn(5)
+	addtimer(CALLBACK(src, PROC_REF(post_initialize)), 0.5 SECONDS)
 
-	air_contents.set_oxygen(MOLES_O2STANDARD * 2)
-	air_contents.set_nitrogen(MOLES_N2STANDARD)
+/obj/structure/transit_tube_pod/proc/post_initialize()
+	air_contents.set_gas(/datum/gas/oxygen, MOLES_O2STANDARD * 2)
+	air_contents.set_gas(/datum/gas/nitrogen, MOLES_N2STANDARD)
 	air_contents.set_temperature(T20C)
 
 	for(var/obj/structure/transit_tube/tube in loc)

@@ -26,23 +26,23 @@
 			//Heart Attack, if applicable
 			handle_heartattack()
 			//Breathing, if applicable
-			handle_breathing(times_fired)
+			handle_breathing(seconds)
+			if(isnull(loc)) // Mice can die and become items from breathing
+				return
 
 		if(QDELETED(src)) // diseases can qdel the mob via transformations
 			return
 
 		// Handle temperature/pressure differences between body and environment
-		var/datum/gas_mixture/readonly_environment = null
-		if(isobj(loc))
-			var/obj/object = loc
-			readonly_environment = object.return_obj_air()
+		var/datum/gas_mixture/readonly_environment = astype(loc, /obj)?.return_obj_air()
 
 		if(isnull(readonly_environment))
 			var/turf/location = get_turf(src)
 			if(!isnull(location))
-				readonly_environment = location.get_readonly_air()
+				readonly_environment = location.get_air()
 
-		handle_environment(readonly_environment)
+		if(readonly_environment)
+			handle_environment(readonly_environment, seconds)
 
 		handle_gravity(seconds, times_fired)
 
@@ -87,16 +87,36 @@
 	if(stat != DEAD)
 		return TRUE
 
-/mob/living/proc/handle_breathing(times_fired)
-	return
+/mob/living/proc/handle_breathing(seconds_per_tick)
+	SEND_SIGNAL(src, COMSIG_LIVING_HANDLE_BREATHING, seconds_per_tick)
+
+/// This divisor controls how fast body temperature changes to match the environment
+#define BODYTEMP_DIVISOR 16
+
+// Base mob environment handler for body temperature
+/mob/living/proc/handle_environment(datum/gas_mixture/environment, seconds_per_tick)
+	var/loc_temp = get_temperature(environment)
+	var/temp_delta = loc_temp - bodytemperature
+
+	if(ismovable(loc))
+		var/atom/movable/occupied_space = loc
+		temp_delta *= (1 - occupied_space.contents_thermal_insulation)
+
+	if(temp_delta < 0) // it is cold here
+		if(!on_fire) // do not reduce body temp when on fire
+			adjust_bodytemperature(max(max(temp_delta / get_temp_devisor(), BODYTEMP_COOLING_MAX) * seconds_per_tick, temp_delta))
+	else // this is a hot place
+		adjust_bodytemperature(min(min(temp_delta / get_temp_devisor(), BODYTEMP_HEATING_MAX) * seconds_per_tick, temp_delta))
+
+/mob/living/proc/get_temp_devisor()
+	return BODYTEMP_DIVISOR
+
+#undef BODYTEMP_DIVISOR
 
 /mob/living/proc/handle_heartattack()
 	return
-/mob/living/proc/handle_chemicals_in_body()
-	return
 
-/mob/living/proc/handle_environment(datum/gas_mixture/environment)
-	SEND_SIGNAL(src, COMSIG_LIVING_HANDLE_BREATHING, environment)
+/mob/living/proc/handle_chemicals_in_body()
 	return
 
 //this updates all special effects: mainly stamina
