@@ -33,6 +33,7 @@
 #include "test_gas_analyzer_scan.dm"
 #include "test_gas_reaction_results.dm"
 #include "test_get_turf_pixel.dm"
+#include "test_global_protect.dm"
 #include "test_greyscale_config.dm"
 #include "test_hard_delete_client_refs.dm"
 #include "test_http_request_options.dm"
