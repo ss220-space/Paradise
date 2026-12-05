@@ -1,0 +1,5 @@
+# Project config for Codex, loaded once the project is trusted.
+# Context7 serves the BYOND reference and library docs; see "Documentation lookup" in AGENTS.md.
+# Without a key it runs on lower rate limits. Put a personal key in ~/.codex/config.toml, not here.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"

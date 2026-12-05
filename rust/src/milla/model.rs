@@ -26,39 +26,39 @@ impl GasSet {
             dirty: true.into(),
         }
     }
-    pub(crate) fn oxygen(&self) -> f32 {
-        self.values[GAS_OXYGEN]
+    pub(crate) fn o2(&self) -> f32 {
+        self.values[GAS_O2]
     }
-    pub(crate) fn set_oxygen(&mut self, value: f32) {
-        self.values[GAS_OXYGEN] = value;
+    pub(crate) fn set_o2(&mut self, value: f32) {
+        self.values[GAS_O2] = value;
         self.dirty.store(true, Relaxed);
     }
-    pub(crate) fn carbon_dioxide(&self) -> f32 {
-        self.values[GAS_CARBON_DIOXIDE]
+    pub(crate) fn co2(&self) -> f32 {
+        self.values[GAS_CO2]
     }
-    pub(crate) fn set_carbon_dioxide(&mut self, value: f32) {
-        self.values[GAS_CARBON_DIOXIDE] = value;
+    pub(crate) fn set_co2(&mut self, value: f32) {
+        self.values[GAS_CO2] = value;
         self.dirty.store(true, Relaxed);
     }
-    pub(crate) fn nitrogen(&self) -> f32 {
-        self.values[GAS_NITROGEN]
+    pub(crate) fn n2(&self) -> f32 {
+        self.values[GAS_N2]
     }
-    pub(crate) fn set_nitrogen(&mut self, value: f32) {
-        self.values[GAS_NITROGEN] = value;
+    pub(crate) fn set_n2(&mut self, value: f32) {
+        self.values[GAS_N2] = value;
         self.dirty.store(true, Relaxed);
     }
-    pub(crate) fn toxins(&self) -> f32 {
-        self.values[GAS_TOXINS]
+    pub(crate) fn plasma(&self) -> f32 {
+        self.values[GAS_PLASMA]
     }
-    pub(crate) fn set_toxins(&mut self, value: f32) {
-        self.values[GAS_TOXINS] = value;
+    pub(crate) fn set_plasma(&mut self, value: f32) {
+        self.values[GAS_PLASMA] = value;
         self.dirty.store(true, Relaxed);
     }
-    pub(crate) fn sleeping_agent(&self) -> f32 {
-        self.values[GAS_SLEEPING_AGENT]
+    pub(crate) fn n2o(&self) -> f32 {
+        self.values[GAS_N2O]
     }
-    pub(crate) fn set_sleeping_agent(&mut self, value: f32) {
-        self.values[GAS_SLEEPING_AGENT] = value;
+    pub(crate) fn set_n2o(&mut self, value: f32) {
+        self.values[GAS_N2O] = value;
         self.dirty.store(true, Relaxed);
     }
     pub(crate) fn agent_b(&self) -> f32 {
@@ -435,11 +435,11 @@ impl TryFrom<&Tile> for Vec<ByondValue> {
         }
         Ok(vec![
             value.airtight_directions.bits().to_byond()?,
-            value.gases.oxygen().to_byond()?,
-            value.gases.carbon_dioxide().to_byond()?,
-            value.gases.nitrogen().to_byond()?,
-            value.gases.toxins().to_byond()?,
-            value.gases.sleeping_agent().to_byond()?,
+            value.gases.o2().to_byond()?,
+            value.gases.co2().to_byond()?,
+            value.gases.n2().to_byond()?,
+            value.gases.plasma().to_byond()?,
+            value.gases.n2o().to_byond()?,
             value.gases.agent_b().to_byond()?,
             value.gases.hydrogen().to_byond()?,
             value.gases.water_vapor().to_byond()?,

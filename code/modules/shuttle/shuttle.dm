@@ -567,6 +567,9 @@
 	//move or squish anything in the way ship at destination
 	mobile_port.shuttle_smash(old_turfs, new_turfs, new_dock.dir)
 
+	// Turfs around the ones that turned from space or into space: their starlight is updated once, after the loop
+	var/list/starlight_turfs = list()
+
 	// begin transition
 	for(var/i in 1 to length(old_turfs))
 		/* CHECKING */
@@ -581,13 +584,18 @@
 
 		/* TAKEOFF */
 		var/should_transit = !mobile_port.is_turf_blacklisted_for_transit(oldT)
+		// copyTurf changes the destination turf only when the types differ
+		var/turf_changed = should_transit && newT.type != oldT.type
 		if(should_transit) // Only move over stuff if the transfer actually happened
 			for(var/mob/living/mob in oldT) //check for people leaned on anything
 				if(mob.leaned_object)
 					mob.stop_leaning()
 			// The air is copied right below and the connectivity is recalculated once the contents have moved in,
 			// so the new turf neither gathers air from its neighbours nor recalculates its connectivity on change
-			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
+			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY | CHANGETURF_DEFER_STARLIGHT)
+			if(turf_changed)
+				for(var/turf/near_turf as anything in RANGE_TURFS(1, newT))
+					starlight_turfs[near_turf] = TRUE
 
 			//copy over air
 			if(issimulatedturf(newT))
@@ -612,7 +620,9 @@
 
 		// Always do this stuff as it ensures that the destination turfs still behave properly with the rest of the shuttle transit
 		/* UPDATE ATMOS & LIGHT */
-		newT.lighting_build_overlay()
+		// ChangeTurf has given a changed turf its lighting object; a turf it left alone can still lack one
+		if(!turf_changed || !newT.lighting_object)
+			newT.lighting_build_overlay()
 		newT.recalculate_atmos_connectivity()
 
 		if(!should_transit)
@@ -627,8 +637,15 @@
 
 		/* RESTORE OLD TURF */
 		// Connectivity is recalculated right below, also when ChangeTurf has nothing to change
-		oldT.ChangeTurf(turf_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
+		oldT.ChangeTurf(turf_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY | CHANGETURF_DEFER_STARLIGHT)
 		oldT.recalculate_atmos_connectivity()
+		if(isspaceturf(oldT))
+			for(var/turf/near_turf as anything in RANGE_TURFS(1, oldT))
+				starlight_turfs[near_turf] = TRUE
+
+	// The listed turfs that are space now: lit next to anything that is not space, dark otherwise
+	for(var/turf/space/space_tile in starlight_turfs)
+		space_tile.update_starlight()
 
 	areaInstance.moving = transit
 	for(var/A1 in new_turfs)

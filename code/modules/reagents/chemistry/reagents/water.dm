@@ -119,6 +119,17 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 	M.wash_tg(clean_types)
 
+/datum/reagent/space_cleaner/on_mob_life(mob/living/carbon/affected_mob)
+	var/update_flags = STATUS_UPDATE_NONE
+	if(affected_mob.adjustToxLoss(0.5 * REM, updating_health = FALSE))
+		. = STATUS_UPDATE_ALL
+
+	if(HAS_TRAIT(affected_mob, TRAIT_TOXINLOVER) || prob(5))
+		for(var/obj/item/organ/organ as anything in affected_mob.internal_organs)
+			if(organ.parent_organ_zone == BODY_ZONE_CHEST || organ.parent_organ_zone == BODY_ZONE_PRECISE_MOUTH)
+				organ.wash_tg(clean_types|CLEAN_RAD)
+	return ..() | update_flags
+
 /datum/reagent/blood
 	data = list("donor"=null,"diseases"=null,"blood_DNA"=null,"blood_type"=null,"blood_species"=null,"blood_colour"=BLOOD_COLOR_RED,"resistances"=null,"trace_chem"=null,"mind"=null,"ckey"=null,"gender"=null,"real_name"=null,"cloneable"=null,"factions"=null, "dna" = null)
 	name = "Кровь"
@@ -418,11 +429,12 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 			vamp.bloodusable = max(vamp.bloodusable - 3,0)
 			var/vomit_stun = 8 SECONDS
 			if(vamp.bloodusable)
-				V.vomit(0, VOMIT_BLOOD, vomit_stun)
-				V.adjustBruteLoss(3)
+				V.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = vomit_stun)
+				if(!vomit_stun)
+					V.adjustBruteLoss(3)
 			else
 				holder.remove_reagent(type, volume)
-				V.vomit(0, stun = vomit_stun)
+				V.vomit(lost_nutrition = 0, stun_base_time = vomit_stun)
 				return
 		else
 			if(!vamp.bloodtotal)
