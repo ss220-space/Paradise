@@ -2,7 +2,6 @@
 	name = "clutter"
 	desc = "Someone should clean that up."
 	gender = PLURAL
-	layer = TURF_LAYER
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "shards"
 
@@ -24,7 +23,6 @@
 	name = "dirt"
 	desc = "Someone should clean that up."
 	gender = PLURAL
-	layer = TURF_LAYER
 	icon = 'icons/effects/dirt.dmi'
 	icon_state = "dirt"
 	base_icon_state = "dirt"
@@ -41,7 +39,6 @@
 	name = "dust"
 	desc = "It's a little dusty. Someone should clean that up."
 	gender = PLURAL
-	layer = TURF_LAYER
 	icon = 'icons/effects/dirt.dmi'
 	icon_state = "dust"
 	mouse_opacity = FALSE
@@ -56,7 +53,6 @@
 	name = "flour"
 	desc = "It's still good. Four second rule!"
 	gender = PLURAL
-	layer = TURF_LAYER
 	icon_state = "flour"
 
 /obj/effect/decal/cleanable/flour/foam
@@ -73,7 +69,6 @@
 	desc = "Jeez. I hope that's not for lunch."
 	icon_state = "greenglow"
 	gender = PLURAL
-	layer = TURF_LAYER
 	light_power = 3
 	light_range = 2
 	light_color = LIGHT_COLOR_GREEN
@@ -140,7 +135,6 @@
 	name = "vomit"
 	desc = "Gosh, how unpleasant."
 	gender = PLURAL
-	layer = TURF_LAYER
 	icon = 'icons/effects/blood.dmi'
 	icon_state = "vomit_1"
 	random_icon_states = list("vomit_1", "vomit_2", "vomit_3", "vomit_4")
@@ -177,14 +171,12 @@
 /obj/effect/decal/cleanable/tomato_smudge
 	name = "tomato smudge"
 	desc = "It's red."
-	layer = TURF_LAYER
 	icon = 'icons/effects/tomatodecal.dmi'
 	icon_state = "tomato_floor1"
 	random_icon_states = list("tomato_floor1", "tomato_floor2", "tomato_floor3")
 
 /obj/effect/decal/cleanable/plant_smudge
 	name = "plant smudge"
-	layer = TURF_LAYER
 	icon = 'icons/effects/tomatodecal.dmi'
 	icon_state = "smashed_plant"
 	random_icon_states = list("smashed_plant")
@@ -192,7 +184,6 @@
 /obj/effect/decal/cleanable/egg_smudge
 	name = "smashed egg"
 	desc = "Seems like this one won't hatch."
-	layer = TURF_LAYER
 	icon = 'icons/effects/tomatodecal.dmi'
 	icon_state = "smashed_egg1"
 	random_icon_states = list("smashed_egg1", "smashed_egg2", "smashed_egg3")
@@ -200,7 +191,6 @@
 /obj/effect/decal/cleanable/pie_smudge //honk
 	name = "smashed pie"
 	desc = "It's pie cream from a cream pie."
-	layer = TURF_LAYER
 	icon = 'icons/effects/tomatodecal.dmi'
 	icon_state = "smashed_pie"
 	random_icon_states = list("smashed_pie")
@@ -208,7 +198,6 @@
 /obj/effect/decal/cleanable/fungus
 	name = "space fungus"
 	desc = "A fungal growth. Looks pretty nasty."
-	layer = TURF_LAYER
 	plane = GAME_PLANE
 	icon_state = "flour"
 	color = "#D5820B"

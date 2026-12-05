@@ -171,7 +171,6 @@
 	// Register signal near inlet to suck things in
 	register_inturf()
 
-
 /obj/machinery/power/compressor/Destroy()
 	set_turbine(null)
 	return ..()
@@ -195,9 +194,9 @@
 
 /obj/machinery/power/compressor/proc/check_broken()
 	if(turbine && bearing_damage < BEARING_DAMAGE_MAX)
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 	else
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/power/compressor/locate_machinery()
 	if(turbine)
@@ -364,7 +363,7 @@
 
 	compressor.check_broken()
 	// If the compressor cannot function only lose kinetic energy to friction and damage the bearings if over temp
-	if(compressor.stat & BROKEN || compressor.panel_open || !compressor.starter)
+	if(!compressor.is_operational || compressor.panel_open || !compressor.starter)
 		// Update values that show up on the UI
 		compressor.compression_ratio = 0
 		compressor.pre_burn_temp = 0
@@ -549,9 +548,9 @@
 
 	if(compressor)
 		compressor.locate_machinery()
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 	else
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/power/turbine/process()
 	var/datum/milla_safe/turbine_process/milla = new()
@@ -562,9 +561,10 @@
 /datum/milla_safe/turbine_process/on_run(obj/machinery/power/turbine/turbine)
 	var/obj/machinery/power/compressor/compressor = turbine.compressor
 	if(!turbine.compressor)
-		turbine.stat = BROKEN
+		turbine.set_machine_stat(turbine.machine_stat | BROKEN)
 
-	if((turbine.stat & BROKEN) || turbine.panel_open || !compressor.starter)
+
+	if(!turbine.is_operational || turbine.panel_open || !compressor.starter)
 		turbine.lastgen = 0
 		return
 
@@ -622,10 +622,10 @@
 	locate_machinery()
 	if(compressor)
 		to_chat(user, span_notice("The compressor is connected."))
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 	else
 		to_chat(user, span_warning("The compressor is not connected."))
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/power/turbine/crowbar_act(mob/living/user, obj/item/I)
 	return default_deconstruction_crowbar(user, I)
@@ -648,9 +648,9 @@
 /obj/machinery/power/turbine/ui_data(mob/user)
 	var/list/data = list()
 	data["compressor"] = !isnull(compressor)
-	data["compressor_broken"] = (compressor?.stat & BROKEN)
+	data["compressor_broken"] = (compressor?.machine_stat & BROKEN)
 	data["turbine"] = !isnull(compressor?.turbine)
-	data["turbine_broken"] = (compressor?.turbine?.stat & BROKEN)
+	data["turbine_broken"] = (compressor?.turbine?.machine_stat & BROKEN)
 	data["throttle"] = (compressor?.throttle * 100)
 
 	if(compressor?.turbine)
@@ -686,11 +686,8 @@
 
 // COMPUTER NEEDS A SERIOUS REWRITE.
 
-/obj/machinery/computer/turbine_computer/Initialize(mapload)
-	..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/turbine_computer/LateInitialize()
+/obj/machinery/computer/turbine_computer/post_machine_initialize()
+	. = ..()
 	locate_machinery()
 
 /obj/machinery/computer/turbine_computer/Destroy()
@@ -740,9 +737,9 @@
 /obj/machinery/computer/turbine_computer/ui_data(mob/user)
 	var/list/data = list()
 	data["compressor"] = !isnull(compressor)
-	data["compressor_broken"] = (compressor?.stat & BROKEN)
+	data["compressor_broken"] = (compressor?.machine_stat & BROKEN)
 	data["turbine"] = !isnull(compressor?.turbine)
-	data["turbine_broken"] = (compressor?.turbine?.stat & BROKEN)
+	data["turbine_broken"] = (compressor?.turbine?.machine_stat & BROKEN)
 	data["throttle"] = (compressor?.throttle * 100)
 
 	if(compressor?.turbine)

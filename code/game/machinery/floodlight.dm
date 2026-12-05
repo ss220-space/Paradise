@@ -206,7 +206,7 @@
 		update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/floodlight/colony/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armour_penetration = 0)
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return
 	return ..()
 
@@ -215,14 +215,14 @@
 
 /obj/machinery/floodlight/colony/examine(mob/user)
 	. = ..()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		if(metal_added)
 			. += span_notice("Нужно приварить добавленные листы металла.")
 		else
 			. += span_notice("Нужно добавить 5 листов металла и приварить их.")
 
 /obj/machinery/floodlight/colony/update_icon_state()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		icon_state = "flood_s_dmg"
 	else if(on)
 		icon_state = "flood_s_on"
@@ -235,7 +235,7 @@
 
 	add_fingerprint(user)
 
-	if(!(stat & BROKEN))
+	if(!(machine_stat & BROKEN))
 		to_chat(user, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] не нуждается в ремонте."))
 		return ITEM_INTERACT_BLOCKING
 
@@ -258,7 +258,7 @@
 	return TRUE
 
 /obj/machinery/floodlight/colony/welder_act(mob/living/user, obj/item/I)
-	if(!(stat & BROKEN))
+	if(!(machine_stat & BROKEN))
 		to_chat(user, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] не нуждается в ремонте."))
 		return TRUE
 	if(!metal_added)
@@ -271,7 +271,7 @@
 	if(I.use_tool(src, user, 4 SECONDS * construction_mod, volume = I.tool_volume))
 		WELDER_REPAIR_SUCCESS_MESSAGE
 		metal_added = FALSE
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 		on = TRUE
 		set_light(l_on = TRUE)
 		update_integrity(max_integrity)
@@ -291,7 +291,7 @@
 		obj_break(BOMB)
 
 /obj/machinery/floodlight/colony/obj_break(damage_flag)
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return
 	..()
 	playsound(src, 'sound/effects/hit_on_shattered_glass.ogg', 70, TRUE)

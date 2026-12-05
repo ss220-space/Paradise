@@ -20,11 +20,11 @@
 	RefreshParts()
 
 /obj/machinery/prize_counter/update_icon_state()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		icon_state = "prize_counter-broken"
 	else if(panel_open)
 		icon_state = "prize_counter-open"
-	else if(stat & NOPOWER)
+	else if(machine_stat & NOPOWER)
 		icon_state = "prize_counter-off"
 	else
 		icon_state = "prize_counter-on"
@@ -78,7 +78,7 @@
 /obj/machinery/prize_counter/interact(mob/user)
 	user.set_machine(src)
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	var/dat = {"

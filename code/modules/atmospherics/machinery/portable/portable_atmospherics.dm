@@ -22,16 +22,15 @@
 
 /obj/machinery/portable_atmospherics/Initialize(mapload)
 	. = ..()
-	SSair.atmos_machinery += src
+	SSair.start_processing_machine(src)
 	init_internal_atmos()
-
 	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
-
+		return
 	check_for_port()
 
 // Late init this otherwise it shares with the port and it tries to div temperature by 0
-/obj/machinery/portable_atmospherics/LateInitialize()
+/obj/machinery/portable_atmospherics/post_machine_initialize()
+	. = ..()
 	check_for_port()
 
 /obj/machinery/portable_atmospherics/proc/init_internal_atmos()
@@ -56,7 +55,7 @@
 		return
 
 /obj/machinery/portable_atmospherics/Destroy()
-	SSair.atmos_machinery -= src
+	SSair.stop_processing_machine(src)
 	disconnect()
 	QDEL_NULL(air_contents)
 	QDEL_NULL(holding)

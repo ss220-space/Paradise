@@ -9,7 +9,6 @@
 	max_integrity = 200
 	on_blueprints = TRUE
 	layer = LOGISTICS_PIPE_LAYER
-	level = 1
 	damage_deflection = 10
 	set_dir_on_move = FALSE
 	armor = list(MELEE = 25, BULLET = 10, LASER = 10, ENERGY = 100, BOMB = 0, BIO = 100, FIRE = 90, ACID = 30)
@@ -47,7 +46,7 @@
 	else if(ISDIAGONALDIR(dir))
 		dpdir = dir
 	update_appearance(UPDATE_ICON_STATE)
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 	connect_to_network()
 	try_link_interface()
 

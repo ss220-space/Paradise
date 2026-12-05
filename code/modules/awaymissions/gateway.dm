@@ -48,14 +48,14 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 
 	update_icon(UPDATE_ICON_STATE)
 	wait = world.time + CONFIG_GET(number/gateway_delay) + GATE_LOCK_DURATION
-	return INITIALIZE_HINT_LATELOAD
 
 /obj/machinery/gateway/centerstation/Destroy()
 	if(GLOB.the_gateway == src)
 		GLOB.the_gateway = null
 	return ..()
 
-/obj/machinery/gateway/centerstation/LateInitialize()
+/obj/machinery/gateway/centerstation/post_machine_initialize()
+	. = ..()
 	awaygate = locate(/obj/machinery/gateway/centeraway) in SSmachines.get_by_type(/obj/machinery/gateway)
 
 /obj/machinery/gateway/centerstation/update_density_from_dir()
@@ -65,7 +65,7 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 	icon_state = active ? "oncenter" : "offcenter"
 
 /obj/machinery/gateway/centerstation/process(seconds_per_tick)
-	if(stat & (NOPOWER))
+	if(!is_operational)
 		if(active)
 			toggleoff()
 		return

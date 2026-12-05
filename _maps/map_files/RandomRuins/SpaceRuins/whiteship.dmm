@@ -1162,7 +1162,7 @@
 /area/shuttle/abandoned)
 "yE" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /mob/living/simple_animal/hostile/zombie/whiteship/fast{
 	bruteloss = 50;
 	health = 20

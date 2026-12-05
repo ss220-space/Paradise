@@ -182,7 +182,7 @@
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "acz" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -1835,7 +1835,7 @@
 /area/planetoid/lazarus/medical/psych)
 "awJ" = (
 /obj/effect/landmark/start/clown,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -3686,7 +3686,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
@@ -4726,7 +4726,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
 /area/planetoid/jungle/east)
 "biN" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/siding/wood,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -7347,7 +7347,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/abandoned_building/barracks)
 "bNa" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -7610,7 +7610,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/toilet/locker_toilet)
 "bQf" = (
@@ -7923,7 +7923,7 @@
 /area/planetoid/lazarus/security/prison/perma)
 "bTl" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
@@ -7996,7 +7996,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
@@ -8131,7 +8131,7 @@
 	},
 /area/planetoid/lazarus/medical/storage)
 "bWa" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/command/office/captain/bedroom)
 "bWc" = (
@@ -8273,7 +8273,7 @@
 	},
 /area/planetoid/lazarus/science/break_room)
 "bXQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -9304,7 +9304,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/north,
 /area/planetoid/jungle/colony)
 "ciW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
@@ -9358,7 +9358,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lakes/west)
 "cjk" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "cjr" = (
@@ -9853,7 +9853,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/jungle/orbital_strike)
 "cpG" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/effect/turf_decal/delivery/hollow,
@@ -11918,7 +11918,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "cQB" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "bcircuit"
@@ -13741,7 +13741,7 @@
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/commons/dorms)
 "dlQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/dorms)
@@ -14316,7 +14316,7 @@
 	},
 /area/planetoid/lazarus/security/medical)
 "dtq" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel,
 /area/planetoid/spaceport/escape_shuttle)
 "dtu" = (
@@ -15506,7 +15506,7 @@
 /turf/simulated/floor/wood/fancy/cherry,
 /area/planetoid/lazarus/commons/serviceyard)
 "dHT" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -16076,7 +16076,7 @@
 	dir = 1
 	},
 /obj/effect/landmark/start/doctor,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -16682,7 +16682,7 @@
 /turf/simulated/floor/carpet/orange,
 /area/planetoid/lazarus/commons/cabin/two)
 "dYr" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -21006,7 +21006,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/door/window/eastright{
 	dir = 1;
 	name = "Morgue";
@@ -21291,7 +21291,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
 "ffe" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
@@ -21615,7 +21615,7 @@
 /turf/simulated/floor/carpet/blue,
 /area/planetoid/lazarus/command/bridge)
 "fkd" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
@@ -22119,7 +22119,7 @@
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "fqu" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel{
@@ -22672,7 +22672,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
 "fxm" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/cable,
 /obj/item/beacon,
@@ -23044,7 +23044,7 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_green,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 5
@@ -23870,7 +23870,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
@@ -23886,7 +23886,7 @@
 /area/planetoid/lazarus/security/prison/perma)
 "fNv" = (
 /obj/effect/turf_decal/delivery/blue/hollow,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
 	},
@@ -25873,7 +25873,7 @@
 	},
 /area/planetoid/escape/security)
 "gnQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/engineering/storage/secure)
 "gnU" = (
@@ -26496,7 +26496,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 6
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -26873,7 +26873,7 @@
 	},
 /area/planetoid/lazarus/security/range)
 "gAh" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -27030,7 +27030,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/commons/cabin/two)
 "gBJ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -28732,7 +28732,7 @@
 	},
 /area/planetoid/jungle/colony_roads)
 "ham" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -30151,7 +30151,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
 "hrh" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -32800,7 +32800,7 @@
 /turf/simulated/floor/planetoid/grass/dirtcorner/directional/north,
 /area/planetoid/jungle/colony)
 "hWW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/service/library)
@@ -33640,7 +33640,7 @@
 /area/planetoid/lazarus/command/office/ntrep)
 "ijI" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -34535,7 +34535,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/spaceport)
 "ixk" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -36039,7 +36039,7 @@
 	},
 /area/planetoid/lazarus/commons/dorms)
 "iQN" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
 	},
@@ -36171,7 +36171,7 @@
 	},
 /area/planetoid/lazarus/hydroponics)
 "iSu" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -36218,7 +36218,7 @@
 /turf/simulated/floor/wood/cherry,
 /area/planetoid/lazarus/legal/office/law)
 "iSZ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/siding/brown/corner{
 	dir = 4
@@ -38174,7 +38174,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 1
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -39719,7 +39719,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/jungle/orbital_strike)
 "jMF" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -39863,7 +39863,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -40313,7 +40313,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/jungle/orbital_strike)
 "jVB" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -41611,7 +41611,7 @@
 	},
 /area/planetoid/lazarus/engineering/break_room)
 "kmg" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -42810,7 +42810,7 @@
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -43108,7 +43108,7 @@
 "kCw" = (
 /obj/effect/landmark/start/quartermaster,
 /obj/effect/turf_decal/box,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8;
 	initialize_directions = 11
@@ -43617,7 +43617,7 @@
 /area/planetoid/lazarus/cargo/lobby)
 "kIf" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
@@ -44955,7 +44955,7 @@
 /area/planetoid/lazarus/service/library)
 "kZX" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "bcircuit"
@@ -46923,7 +46923,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/disposal)
 "lzh" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 8
 	},
@@ -47079,7 +47079,7 @@
 	},
 /area/planetoid/lazarus/engineering/mechanic_workshop/hangar)
 "lBk" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurplefull"
@@ -47692,7 +47692,7 @@
 	},
 /area/planetoid/lazarus/security/storage)
 "lJH" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
@@ -48059,7 +48059,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/command/meeting_room)
 "lOF" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box/white,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -49454,7 +49454,7 @@
 /turf/simulated/floor/planetoid/desert/beachcorner/directional/south,
 /area/planetoid/lakes/west)
 "mix" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
@@ -49663,7 +49663,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -51414,7 +51414,7 @@
 	},
 /area/planetoid/lazarus/nexus)
 "mIb" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -51757,7 +51757,7 @@
 /turf/simulated/floor/planetoid/dirt,
 /area/planetoid/jungle/north)
 "mMQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/command/office/captain)
@@ -52033,7 +52033,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -52233,7 +52233,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "mUf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -52354,7 +52354,7 @@
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -52600,7 +52600,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -53515,7 +53515,7 @@
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/west,
 /area/planetoid/lakes/east)
 "nlV" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -54306,7 +54306,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -54590,7 +54590,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/south,
 /area/planetoid/jungle/east)
 "nAs" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel{
@@ -56014,7 +56014,7 @@
 /area/planetoid/lazarus/cargo/office)
 "nVM" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -56382,7 +56382,7 @@
 	dir = 6
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -57846,7 +57846,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light{
 	color = "orange"
 	},
@@ -57890,7 +57890,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/security/prison/perma)
 "ouZ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
@@ -58087,7 +58087,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/south,
 /area/planetoid/lakes/containers_street)
 "oxQ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -58208,7 +58208,7 @@
 "ozl" = (
 /obj/effect/landmark/lightsout,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/commons/dorms)
 "ozm" = (
@@ -58752,7 +58752,7 @@
 /turf/simulated/floor/planetoid/grass/scorched1,
 /area/planetoid/jungle/orbital_strike)
 "oGO" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -59059,7 +59059,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -59168,7 +59168,7 @@
 /area/planetoid/lazarus/science/hallway/main)
 "oMH" = (
 /obj/effect/landmark/start/hangover,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
@@ -60818,7 +60818,7 @@
 /area/planetoid/lazarus/science/security)
 "piT" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "bcircuit"
@@ -61664,7 +61664,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -62279,7 +62279,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/medical/psych)
 "pBC" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -62694,7 +62694,7 @@
 	},
 /area/planetoid/lazarus/commons/serviceyard)
 "pHf" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -63315,7 +63315,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/security/detectives_office)
@@ -63707,7 +63707,7 @@
 /turf/simulated/floor/wood/cherry,
 /area/planetoid/lazarus/legal/office/law)
 "pWm" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
@@ -64715,7 +64715,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/north,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "qiz" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
@@ -65019,7 +65019,7 @@
 /area/planetoid/lazarus/engineering/atmos)
 "qlM" = (
 /obj/machinery/light,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkpurple"
@@ -65303,7 +65303,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/west,
 /area/planetoid/jungle/colony)
 "qoO" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -67644,7 +67644,7 @@
 	dir = 5
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/wood/cherry,
 /area/planetoid/lazarus/legal/office/law)
@@ -68955,7 +68955,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -72950,7 +72950,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -73776,7 +73776,7 @@
 /area/planetoid/lazarus/security/prison/perma)
 "suU" = (
 /obj/effect/landmark/start/doctor,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -74177,7 +74177,7 @@
 	},
 /area/planetoid/lazarus/engineering/atmos)
 "szZ" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/processing)
@@ -76263,7 +76263,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/hallway/reception)
@@ -76668,7 +76668,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/atmos)
 "tfk" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
@@ -77986,7 +77986,7 @@
 /area/planetoid/lazarus/commons/dorms)
 "twA" = (
 /obj/effect/turf_decal/siding/wood,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/wood{
 	icon_state = "fancy-wood-cherry"
@@ -77994,7 +77994,7 @@
 /area/planetoid/lazarus/command/office/hos)
 "twP" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/indestructible{
 	icon_state = "wood"
 	},
@@ -78896,7 +78896,7 @@
 /turf/simulated/floor/planetoid/desert/beachedge/directional/south,
 /area/planetoid/lakes/east)
 "tJk" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/cable,
 /obj/item/beacon,
@@ -79519,7 +79519,7 @@
 	},
 /area/planetoid/lazarus/medical/surgery/north)
 "tQP" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/library/game_zone)
@@ -79638,7 +79638,7 @@
 /turf/simulated/wall,
 /area/planetoid/lazarus/hydroponics)
 "tSI" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -80745,7 +80745,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkyellow"
 	},
@@ -80901,7 +80901,7 @@
 /area/planetoid/lakes/beach)
 "uiT" = (
 /obj/machinery/nuclearbomb,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
@@ -81368,7 +81368,7 @@
 	},
 /area/planetoid/lazarus/science/chem_lab)
 "uoY" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -81437,7 +81437,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
 "upD" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/box,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -81913,7 +81913,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/wood/birch,
 /area/planetoid/lazarus/security/courtroom)
@@ -82046,7 +82046,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
 "uwF" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/visible/cyan,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -82158,7 +82158,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -82244,7 +82244,7 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
@@ -82482,7 +82482,7 @@
 "uBJ" = (
 /obj/item/beacon,
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -83327,7 +83327,7 @@
 	},
 /area/planetoid/lazarus/legal/office/magistrate)
 "uMr" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -84482,7 +84482,7 @@
 /area/planetoid/lazarus/command/office/blueshield)
 "vag" = (
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -86039,7 +86039,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lakes/central)
 "vvi" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/service/kitchen)
 "vvB" = (
@@ -86318,7 +86318,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "vAz" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -86853,7 +86853,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "vGX" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
@@ -87540,7 +87540,7 @@
 /area/planetoid/lakes/central)
 "vPA" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -88639,7 +88639,7 @@
 /turf/simulated/floor/carpet/green,
 /area/planetoid/lazarus/service/library/game_zone)
 "weq" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
@@ -88683,7 +88683,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -91156,7 +91156,7 @@
 	},
 /area/planetoid/lazarus/service/chapel/morgue)
 "wLs" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /obj/effect/landmark/start/intern,
 /obj/structure/disposalpipe/segment,
@@ -91241,7 +91241,7 @@
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/service/library)
 "wLW" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/siding/thinplating{
 	dir = 8
@@ -91807,7 +91807,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/jungle/orbital_strike)
 "wRn" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
@@ -91949,7 +91949,7 @@
 /area/planetoid/lazarus/science/hallway/arrivals)
 "wTh" = (
 /obj/effect/landmark/start/mime,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -92734,7 +92734,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -93642,7 +93642,7 @@
 	},
 /area/planetoid/lazarus/security/range)
 "xnc" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/service/chapel)
 "xnh" = (
@@ -93785,7 +93785,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -95262,7 +95262,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -97275,7 +97275,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
 "yhp" = (
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 8

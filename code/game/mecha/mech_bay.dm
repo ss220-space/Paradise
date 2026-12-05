@@ -110,7 +110,7 @@
 		return TRUE
 
 /obj/machinery/mech_bay_recharge_port/process()
-	if(stat & NOPOWER || !recharge_console)
+	if(!is_operational || !recharge_console)
 		return
 	if(!recharging_mecha)
 		update_recharging_mecha()
@@ -136,7 +136,7 @@
 	var/obj/machinery/mech_bay_recharge_port/recharge_port
 
 /obj/machinery/computer/mech_bay_power_console/update_overlays()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		icon_screen = "recharge_comp" // off
 	else
 		var/obj/item/stock_parts/cell/cell = recharge_port?.recharging_mecha?.cell
@@ -144,7 +144,7 @@
 			icon_screen = "recharge_comp" // don't have a reachable cell to charge or fully charged
 		else
 			icon_screen = "recharge_comp_on" // now we working!
-	. = ..()
+	return ..()
 
 /obj/machinery/computer/mech_bay_power_console/proc/reconnect()
 	if(recharge_port)

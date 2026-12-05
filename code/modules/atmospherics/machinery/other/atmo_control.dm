@@ -17,7 +17,7 @@
 /obj/machinery/atmospherics/air_sensor/Initialize(mapload)
 	. = ..()
 	GLOB.gas_sensors += src
-	SSair.atmos_machinery += src
+	SSair.start_processing_machine(src)
 	if(output_gasses)
 		output_gasses = string_assoc_list(output_gasses)
 	if(id_tag)
@@ -25,7 +25,7 @@
 
 /obj/machinery/atmospherics/air_sensor/Destroy()
 	GLOB.gas_sensors -= src
-	SSair.atmos_machinery -= src
+	SSair.stop_processing_machine(src)
 	if(id_tag && weak_reference == GLOB.sensors_by_tag[id_tag])
 		GLOB.sensors_by_tag -= id_tag
 	return ..()
@@ -131,13 +131,12 @@
 	var/list/sensors_objects = list()
 
 /obj/machinery/computer/general_air_control/Initialize(mapload)
-	..()
+	. = ..()
 	if(!sensors)
 		sensors = list()
 	initial_linkage()
-	return INITIALIZE_HINT_LATELOAD
 
-/obj/machinery/computer/general_air_control/LateInitialize()
+/obj/machinery/computer/general_air_control/post_machine_initialize()
 	initial_linkage()
 	return ..()
 

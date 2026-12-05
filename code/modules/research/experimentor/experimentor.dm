@@ -72,9 +72,8 @@
 			if(ispath(item_path, /obj/item/reagent_containers/food))
 				valid_items[item_path] += rand(1, 4)
 		RefreshParts()
-	return INITIALIZE_HINT_LATELOAD
 
-/obj/machinery/r_n_d/experimentor/LateInitialize()
+/obj/machinery/r_n_d/experimentor/post_machine_initialize()
 	. = ..()
 	console_connect()
 	// GLOB.mob_living_list gets populated in /mob/Initialize()

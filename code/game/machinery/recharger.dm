@@ -133,7 +133,7 @@
 		update_icon()
 
 /obj/machinery/recharger/process()
-	if(stat & (NOPOWER|BROKEN) || !anchored || panel_open)
+	if(!is_operational || !anchored || panel_open)
 		return
 	if(!charging)
 		return
@@ -143,7 +143,7 @@
 		update_icon()
 
 /obj/machinery/recharger/emp_act(severity)
-	if(stat & (NOPOWER|BROKEN) || !anchored)
+	if(!is_operational || !anchored)
 		..(severity)
 		return
 
@@ -168,7 +168,7 @@
 	if(panel_open)
 		icon_state = "[base_icon_state]open"
 		return
-	if(stat & (NOPOWER|BROKEN) || !anchored)
+	if(!is_operational || !anchored)
 		icon_state = "[base_icon_state]off"
 		return
 	if(charging)
@@ -183,7 +183,7 @@
 	. = ..()
 	underlays.Cut()
 
-	if((stat & NOPOWER) || panel_open)
+	if(!is_operational || panel_open)
 		return
 
 	underlays += emissive_appearance(icon, "[icon_state]_lightmask", src)
@@ -218,16 +218,18 @@
 		. += span_warning("You're too far away to examine [src]'s contents and display!")
 		return
 
+	if(!charging)
+		return
+	. += span_notice("\The [src] contains:")
+	. += span_notice("- \A [charging].")
+	if(!is_operational)
+		return
+	var/obj/item/stock_parts/cell/C = charging.get_cell()
+	. += span_notice("The status display reads:")
+	if(using_power)
+		. += span_notice("- Recharging <b>[round(((C.chargerate * recharge_coeff)/C.maxcharge)*100)]%</b> cell charge per cycle.")
 	if(charging)
-		. += span_notice("\The [src] contains:")
-		. += span_notice("- \A [charging].")
-		if(!(stat & (NOPOWER|BROKEN)))
-			var/obj/item/stock_parts/cell/C = charging.get_cell()
-			. += span_notice("The status display reads:")
-			if(using_power)
-				. += span_notice("- Recharging <b>[round(((C.chargerate * recharge_coeff)/C.maxcharge)*100)]%</b> cell charge per cycle.")
-			if(charging)
-				. += span_notice("- \The [charging]'s cell is at <b>[C.percent()]%</b>.")
+		. += span_notice("- \The [charging]'s cell is at <b>[C.percent()]%</b>.")
 
 // Atlantis: No need for that copy-pasta code, just use var to store icon_states instead.
 /obj/machinery/recharger/wallcharger

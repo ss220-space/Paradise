@@ -75,9 +75,9 @@
 		return ATTACK_CHAIN_PROCEED
 	return ..()
 
-/obj/machinery/driver_button/attack_hand(mob/user as mob)
+/obj/machinery/driver_button/attack_hand(mob/user)
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	if(active)
 		return
@@ -163,7 +163,7 @@
 		return attack_hand(user)
 
 /obj/machinery/ignition_switch/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	if(active)
 		return

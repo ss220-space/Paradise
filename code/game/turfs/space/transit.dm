@@ -3,6 +3,7 @@
 	icon_state = "black_arrow"
 	baseturf = /turf/space/transit
 	turf_flags = NOJAUNT
+	explosive_resistance = INFINITY
 
 /turf/space/transit/north
 	dir = NORTH

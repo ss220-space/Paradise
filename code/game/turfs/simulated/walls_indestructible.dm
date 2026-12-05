@@ -1,6 +1,6 @@
 /turf/simulated/wall/indestructible
 	desc = "Effectively impervious to conventional methods of destruction."
-	explosion_block = 50
+	explosive_resistance = 50
 	explosion_vertical_block = 50
 	icon = 'icons/turf/walls.dmi'
 	icon_state = "riveted"
@@ -52,7 +52,7 @@
 	return
 
 /turf/simulated/wall/indestructible/acid_act(acidpwr, acid_volume, acid_id)
-	return
+	return FALSE
 
 /turf/simulated/wall/indestructible/try_decon(obj/item/I, mob/user, params)
 	return
@@ -249,7 +249,7 @@
 	icon = 'icons/turf/walls/sandstone_wall_n.dmi'
 	icon_state = "sandstone_n"
 	base_icon_state = "sandstone_n"
-	smooth = SMOOTH_BITMASK 	
+	smooth = SMOOTH_BITMASK
 	canSmoothWith = SMOOTH_GROUP_SANDSTONE_WALL_N
 	smoothing_groups = SMOOTH_GROUP_SANDSTONE_WALL_N
 

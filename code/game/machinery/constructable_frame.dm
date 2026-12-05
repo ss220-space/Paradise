@@ -808,7 +808,7 @@ to destroy them and players will be able to make replacements.
 
 /obj/item/circuitboard/holopad
 	board_name = "AI Holopad"
-	build_path = /obj/machinery/hologram/holopad
+	build_path = /obj/machinery/holopad
 	board_type = "machine"
 	origin_tech = "programming=1"
 	req_components = list(

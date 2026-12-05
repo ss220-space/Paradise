@@ -55,7 +55,7 @@
 	if(dirty)
 		. +=  "grbloody"
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(!occupant)
@@ -87,7 +87,7 @@
 	go_out()
 
 /obj/machinery/gibber/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(operating)

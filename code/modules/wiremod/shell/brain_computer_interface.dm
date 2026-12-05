@@ -367,11 +367,11 @@
 /obj/machinery/bci_implanter/update_overlays()
 	. = ..()
 
-	if((stat & MAINT) || panel_open)
+	if((machine_stat & MAINT) || panel_open)
 		. += "maint"
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(busy || locked)
@@ -579,9 +579,9 @@ GAME_VERB_SRC(/obj/machinery/bci_implanter, eject, oview(1), "Извлечь ц�
 	icon_state = base_icon_state
 
 /obj/machinery/bci_implanter/proc/start_process()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
-	if((stat & MAINT) || panel_open)
+	if(panel_open)
 		return
 	if(!occupant || busy)
 		return

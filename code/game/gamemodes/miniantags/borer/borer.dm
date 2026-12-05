@@ -483,7 +483,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 		return
 
 	if(!hiding)
-		layer = TURF_LAYER+0.2
+		layer = ABOVE_NORMAL_TURF_LAYER
 		to_chat(src, span_notice("Вы прячетесь."))
 		hiding = TRUE
 		return

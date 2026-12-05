@@ -97,16 +97,16 @@
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/power/treadmill/proc/get_power_output()
-	if(speed && !stat && anchored && powernet)
+	if(speed && is_operational && anchored && powernet)
 		return power_gen * speed / MAX_SPEED
 	return FALSE
 
 /obj/machinery/power/treadmill/emp_act(severity)
 	..()
-	if(!(stat & BROKEN))
-		stat |= BROKEN
+	if(!(machine_stat & BROKEN))
+		set_machine_stat(machine_stat | BROKEN)
 		spawn(100)
-			stat &= ~BROKEN
+			set_machine_stat(machine_stat & ~BROKEN)
 
 /obj/machinery/power/treadmill/wrench_act(mob/user, obj/item/I)
 	. = TRUE
@@ -158,7 +158,7 @@
 			break
 
 /obj/machinery/treadmill_monitor/process()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	if(treadmill && on)
 		var/output = treadmill.get_power_output()
@@ -181,10 +181,10 @@
 
 /obj/machinery/treadmill_monitor/update_overlays()
 	. = ..()
-	if(stat & NOPOWER || !total_joules || !on)
+	if(machine_stat & NOPOWER || !total_joules || !on)
 		line1 = ""
 		line2 = ""
-	else if(stat & BROKEN)
+	else if(machine_stat & BROKEN)
 		. += image('icons/obj/status_display.dmi', icon_state = "ai_bsod")
 		line1 = "A@#$A"
 		line2 = "729%!"
@@ -193,7 +193,7 @@
 			line1 = "-W/S-"
 			line2 = "-TIX-"
 		else
-			if(!treadmill || treadmill.stat)
+			if(!treadmill || !treadmill.is_operational)
 				line1 = "???"
 			else
 				line1 = "[add_zero(num2text(round(treadmill.get_power_output())), 4)]"
@@ -223,12 +223,12 @@
 
 /obj/machinery/treadmill_monitor/emp_act(severity)
 	..()
-	if(!(stat & BROKEN))
-		stat |= BROKEN
+	if(!(machine_stat & BROKEN))
+		set_machine_stat(machine_stat | BROKEN)
 		update_icon(UPDATE_OVERLAYS)
 		addtimer(CALLBACK(src, PROC_REF(delayed_turnon)), 10 SECONDS, TIMER_DELETE_ME)
 
 /obj/machinery/treadmill_monitor/proc/delayed_turnon()
-	stat &= ~BROKEN
+	set_machine_stat(machine_stat & ~BROKEN)
 	update_icon(UPDATE_OVERLAYS)
 

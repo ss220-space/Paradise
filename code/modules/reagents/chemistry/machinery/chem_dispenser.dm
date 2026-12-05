@@ -98,7 +98,7 @@
 
 /obj/machinery/chem_dispenser/process()
 	if(recharge_counter >= 4)
-		if(!is_operational())
+		if(!is_operational)
 			return
 		var/usedpower = cell.give(recharge_amount)
 		if(usedpower)
@@ -173,7 +173,7 @@
 /obj/machinery/chem_dispenser/ui_act(actions, params)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE
@@ -183,7 +183,7 @@
 			amount = clamp(round(text2num(params["amount"]), 1), 0, 100) //Round to nearest 1 and clamp to 0 - 100
 
 		if("dispense")
-			if(!is_operational() || QDELETED(cell))
+			if(QDELETED(cell))
 				return
 
 			var/reagent_type = text2path(params["reagent"])
@@ -324,12 +324,12 @@
 	return attack_hand(user)
 
 /obj/machinery/chem_dispenser/attack_ghost(mob/user)
-	if(stat & BROKEN)
+	if(!is_operational)
 		return
 	ui_interact(user)
 
 /obj/machinery/chem_dispenser/attack_hand(mob/user)
-	if(stat & BROKEN)
+	if(!is_operational)
 		return
 
 	if(..())

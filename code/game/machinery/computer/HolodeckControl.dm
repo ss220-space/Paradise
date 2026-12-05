@@ -328,6 +328,7 @@
 	name = "\proper space"
 	icon = 'icons/turf/space.dmi'
 	icon_state = "0"
+	layer = SPACE_LAYER
 	plane = PLANE_SPACE
 
 /turf/simulated/floor/holofloor/space/Initialize(mapload)
@@ -582,8 +583,8 @@
 	to_chat(user, "The device is a solid button, there's nothing you can do with it!")
 	return ATTACK_CHAIN_BLOCKED
 
-/obj/machinery/readybutton/attack_hand(mob/user as mob)
-	if(user.stat || stat & (BROKEN))
+/obj/machinery/readybutton/attack_hand(mob/user)
+	if(user.stat || !is_operational)
 		to_chat(user, "This device is not functioning.")
 		return
 

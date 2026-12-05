@@ -232,7 +232,7 @@
 		spawn(round(proj_data.time) * 10) // in seconds
 			if(!telepad)
 				return
-			if(telepad.stat & NOPOWER)
+			if(!telepad.is_operational)
 				return
 			teleporting = 0
 			teleport_cooldown = world.time + (power * 2)

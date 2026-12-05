@@ -52,10 +52,8 @@
 	if(!shop_items)
 		generate_roboshop()
 
-	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/roboquest/LateInitialize()
+/obj/machinery/computer/roboquest/post_machine_initialize()
+	. = ..()
 	var/mapping_pad = locate(/obj/machinery/roboquest_pad) in get_area(src)
 	if(!mapping_pad)
 		return

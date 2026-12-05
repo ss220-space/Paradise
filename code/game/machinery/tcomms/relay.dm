@@ -46,8 +46,6 @@
 	else
 		visible_message(span_warning("Ошибка: в секторе уже имеется работающее реле телекоммуникаций. Процесс активации отменён во избежание возможных помех."))
 	update_icon(UPDATE_ICON_STATE)
-	if(mapload && autolink_id)
-		return INITIALIZE_HINT_LATELOAD
 
 /**
  * Descrutor for the relay.
@@ -63,8 +61,10 @@
  *
  * Calls parent, then adds links to the cores. This is a LateInitialize because the core MUST be initialized first
  */
-/obj/machinery/tcomms/relay/LateInitialize()
+/obj/machinery/tcomms/relay/post_machine_initialize()
 	. = ..()
+	if(!autolink_id)
+		return
 	for(var/obj/machinery/tcomms/core/C in GLOB.tcomms_machines)
 		if(C.network_id == autolink_id)
 			AddLink(C)
@@ -100,7 +100,7 @@
 			continue
 		// If another relay is active, return FALSE
 		if(R.active)
-			if(R.stat & NOPOWER)	// If another relay has no power but is supposed to be on, we shut it down so we can continue.
+			if(!R.is_operational)	// If another relay has no power but is supposed to be on, we shut it down so we can continue.
 				R.active = FALSE	// Since only one active relay is allowed per z level, give priority to the one that's actually working.
 				R.update_icon(UPDATE_ICON_STATE)
 			else

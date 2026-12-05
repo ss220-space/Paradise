@@ -33,11 +33,12 @@
 /obj/effect/temp_visual/cult/turf
 	name = "unholy glow"
 	icon_state = "wallglow"
-	layer = TURF_LAYER + 0.07
+	layer = ABOVE_NORMAL_TURF_LAYER
 
 /obj/effect/temp_visual/cult/turf/open/floor
 	icon_state = "floorglow"
 	duration = 5
+	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
 
 /obj/effect/temp_visual/cult/portal

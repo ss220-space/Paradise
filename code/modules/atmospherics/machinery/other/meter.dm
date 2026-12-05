@@ -24,13 +24,13 @@
 		/obj/item/circuit_component/atmos_meter,
 	))
 
-	SSair.atmos_machinery += src
+	SSair.start_processing_machine(src)
 	target = locate(/obj/machinery/atmospherics/pipe) in loc
 	if(id)
 		register_id(id, src, GLOB.sensors_by_tag)
 
 /obj/machinery/atmospherics/meter/Destroy()
-	SSair.atmos_machinery -= src
+	SSair.stop_processing_machine(src)
 	target = null
 	if(id && weak_reference == GLOB.sensors_by_tag[id])
 		GLOB.sensors_by_tag -= id

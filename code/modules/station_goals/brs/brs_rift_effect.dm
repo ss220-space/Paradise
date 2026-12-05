@@ -6,7 +6,6 @@
 	appearance_flags = LONG_GLIDE
 	layer = MASSIVE_OBJ_LAYER
 	invisibility = INVISIBILITY_ANOMALY
-	level = 1 // t-ray scaners show only things with level = 1
 	luminosity = 1
 	alpha = 180
 	var/size
@@ -61,6 +60,7 @@
 
 	// assign a name
 	name = "Блюспейс разлом [pick(GLOB.greek_letters)] [pick(GLOB.greek_letters)] \Roman[rand(1,10)]"
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 /obj/effect/abstract/bluespace_rift/Destroy()
 	GLOB.poi_list.Remove(src)

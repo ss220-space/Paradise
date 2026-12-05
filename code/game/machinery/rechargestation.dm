@@ -62,7 +62,7 @@
 		recharge_speed_nutrition *= multiplier
 
 /obj/machinery/recharge_station/process()
-	if(!is_operational())
+	if(!is_operational)
 		return
 
 	if(!occupant)
@@ -99,7 +99,7 @@
 
 /obj/machinery/recharge_station/Bumped(atom/movable/moving_atom)
 	. = ..()
-	if(!is_operational())
+	if(!is_operational)
 		return
 
 	if(occupant)
@@ -128,7 +128,7 @@
 		icon_state = "borgcharger0"
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		icon_state = "borgcharger2"
 		return
 
@@ -270,7 +270,7 @@ GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылез
 	if(!user || !istype(user))
 		return
 
-	if(!is_operational())
+	if(!is_operational)
 		return
 
 	if(user.stat != CONSCIOUS)

@@ -23,9 +23,8 @@
 	response_disarm = "pushes their hand through"
 	response_harm = "punches their fist through"
 	deathmessage = "fizzles out into faint sparks, leaving only a slight trail of smoke..."
-	level = 1
 	plane = FLOOR_PLANE // I hate this
-	layer = ABOVE_PLATING_LAYER
+	layer = WIRE_LAYER
 
 	maxHealth = 50
 	health = 50
@@ -170,6 +169,7 @@
 	give_spells()
 	whisper_action.button_icon_state = "pulse_whisper"
 	whisper_action.background_icon_state = "bg_pulsedemon"
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 /mob/living/simple_animal/demon/pulse_demon/proc/deleted_handler(our_demon, force)
 	SIGNAL_HANDLER
@@ -345,7 +345,7 @@
 
 // can enter an apc at all?
 /mob/living/simple_animal/demon/pulse_demon/proc/is_valid_apc(obj/machinery/power/apc/A)
-	return istype(A) && !(A.stat & BROKEN) && !A.shorted
+	return istype(A) && !(A.machine_stat & BROKEN) && !A.shorted
 
 /mob/living/simple_animal/demon/pulse_demon/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	var/obj/machinery/power/new_power = locate(/obj/machinery/power) in newloc
@@ -607,8 +607,8 @@
 		R.talk_into(src, message_pieces, message_mode, verb)
 		name = real_name
 		return TRUE
-	else if(istype(loc, /obj/machinery/hologram/holopad))
-		var/obj/machinery/hologram/holopad/H = loc
+	else if(istype(loc, /obj/machinery/holopad))
+		var/obj/machinery/holopad/H = loc
 		name = "[H]"
 		for(var/mob/M in get_hearers_in_view(7, H))
 			M.hear_say(message_pieces, verb, FALSE, src)

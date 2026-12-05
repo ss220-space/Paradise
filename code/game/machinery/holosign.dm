@@ -11,7 +11,7 @@
 	var/on_icon = "sign_on"
 
 /obj/machinery/holosign/proc/toggle()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	lit = !lit
 	update_icon(UPDATE_ICON_STATE)
@@ -22,7 +22,7 @@
 /obj/machinery/holosign/power_change(forced = FALSE)
 	if(!..())
 		return
-	if(stat & NOPOWER)
+	if(!is_operational)
 		lit = FALSE
 	update_icon(UPDATE_ICON_STATE)
 
@@ -53,7 +53,7 @@
 
 /obj/machinery/holosign_switch/attack_hand(mob/user as mob)
 	src.add_fingerprint(usr)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	add_fingerprint(user)
 

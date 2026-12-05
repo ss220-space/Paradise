@@ -50,7 +50,7 @@
 
 /obj/machinery/computer/operating/attack_ai(mob/user)
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	ui_interact(user)
 
@@ -58,7 +58,7 @@
 	if(..(user))
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	add_fingerprint(user)
@@ -162,7 +162,7 @@
 /obj/machinery/computer/operating/ui_act(action, params)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if((usr.contents.Find(src) || (in_range(src, usr) && isturf(src.loc))) || (issilicon(usr)))

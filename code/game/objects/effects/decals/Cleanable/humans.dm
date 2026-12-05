@@ -206,7 +206,6 @@
 	icon_state = "nothing"
 	desc = "Ваши инстинкты подсказывают, что не стоит идти этим путём."
 	gender = PLURAL
-	layer = TURF_LAYER
 	random_icon_states = null
 	blood_DNA = list()
 	var/list/existing_dirs = list()
@@ -253,7 +252,8 @@
 /obj/effect/decal/cleanable/blood/gibs
 	name = "gibs"
 	desc = "Кто-то или что-то явно было разорвано на части."
-	layer = TURF_LAYER
+	plane = GAME_PLANE
+	layer = ABOVE_WINDOW_LAYER
 	icon_state = "gib2"
 	random_icon_states = list("gib1", "gib2", "gib3", "gib4", "gib5", "gib6")
 	no_clear = TRUE

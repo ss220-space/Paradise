@@ -520,7 +520,7 @@ GAME_VERB_SRC(/obj/machinery/crematorium, cremate_verb, oview(1), "Кремир�
 	if(user.incapacitated || !isAI(user) && HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		balloon_alert(user, "нет энергии!")
 		return
 

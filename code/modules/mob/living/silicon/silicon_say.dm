@@ -63,7 +63,7 @@
 /mob/living/silicon/ai/proc/holopad_talk(list/message_pieces, verb)
 	add_say_logs(src, multilingual_to_message(message_pieces), language = "HPAD")
 
-	var/obj/machinery/hologram/holopad/T = current
+	var/obj/machinery/holopad/T = current
 	if(istype(T) && T.masters[src])
 		var/obj/effect/overlay/holo_pad_hologram/H = T.masters[src]
 		var/message_clean = combine_message(message_pieces, src)
@@ -90,7 +90,7 @@
 	if(!message)
 		return
 
-	var/obj/machinery/hologram/holopad/T = current
+	var/obj/machinery/holopad/T = current
 	if(istype(T) && T.masters[src])
 		var/rendered = span_gamesay("[span_name(name)] [span_message(message)]")
 		to_chat(src, span_gamesay("<i>Holopad action relayed, [span_name(real_name)] [span_message(message)]</i>"))
@@ -105,7 +105,7 @@
 	return TRUE
 
 /mob/living/silicon/ai/emote(emote_key, type_override = null, message = null, intentional = FALSE, force_silence = FALSE, ignore_cooldowns = FALSE)
-	var/obj/machinery/hologram/holopad/T = current
+	var/obj/machinery/holopad/T = current
 	if(istype(T) && T.masters[src])//Is the AI using a holopad?
 		holopad_emote(message)
 	else //Emote normally, then.

@@ -22,7 +22,7 @@
 	)
 
 /obj/machinery/drone_fabricator/update_icon_state()
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		icon_state = "drone_fab_nopower"
 		return
 
@@ -42,7 +42,7 @@
 	if(SSticker.current_state < GAME_STATE_PLAYING)
 		return
 
-	if((stat & NOPOWER) || !produce_drones)
+	if(!is_operational || !produce_drones)
 		return
 
 	if(drone_progress >= 100)
@@ -72,7 +72,7 @@
 
 /obj/machinery/drone_fabricator/proc/create_drone(client/player)
 
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 
 	if(!produce_drones || !CONFIG_GET(flag/allow_drone_spawn) || count_drones() >= CONFIG_GET(number/max_maint_drones))
@@ -154,7 +154,7 @@ GAME_VERB_DESC(/mob/dead, join_as_drone, "Стать дроном", "If there is
 		return
 
 	for(var/obj/machinery/drone_fabricator/DF in SSmachines.get_by_type(/obj/machinery/drone_fabricator))
-		if(DF.stat & NOPOWER || !DF.produce_drones)
+		if(!DF.is_operational || !DF.produce_drones)
 			continue
 
 		if(DF.count_drones() >= CONFIG_GET(number/max_maint_drones))

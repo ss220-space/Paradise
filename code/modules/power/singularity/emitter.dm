@@ -209,9 +209,10 @@
 		step(src, get_dir(user, src))
 
 /obj/machinery/power/emitter/process(seconds_per_tick)
-	var/power_usage = active_power_usage * seconds_per_tick
-	if(stat & (BROKEN))
+	if(is_operational)
 		return
+
+	var/power_usage = active_power_usage * seconds_per_tick
 
 	if(!welded || (!powernet && power_usage))
 		active = FALSE

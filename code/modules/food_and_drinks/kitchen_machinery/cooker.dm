@@ -132,7 +132,7 @@
 		exchange_parts(user, I)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return ..()
 
 	add_fingerprint(user)

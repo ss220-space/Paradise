@@ -784,10 +784,16 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 
 	// Collect all the cheap data and check if there's a significant temperature difference.
 	var/temperature = null
+	var/static/process_id = 0
+	process_id = WRAP_UID(process_id + 1)
 	var/list/alife_mixtures = list()
 	for(var/datum/gas_mixture/gas as anything in mixtures)
 		if(QDELETED(gas))
 			continue
+		if(gas.pipeline_cycle == process_id)
+			continue
+
+		gas.pipeline_cycle = process_id
 		alife_mixtures += gas
 
 		total_volume += gas.volume

@@ -1147,3 +1147,15 @@ so that different stomachs can handle things in different ways VB*/
 		if(!(covered & slot))
 			// /obj/item/wash() already updates our clothing slot
 			. = worn.wash_tg(clean_types) || .
+
+
+/**
+ * This proc is used to determine whether or not the mob can handle touching an acid affected object.
+ */
+/mob/living/carbon/proc/can_touch_acid(atom/acided_atom, acid_power, acid_volume)
+	// So people can take their own clothes off
+	if((acided_atom == src) || (acided_atom.loc == src))
+		return TRUE
+	if((acid_power * acid_volume) < ACID_LEVEL_HANDBURN)
+		return TRUE
+	return FALSE

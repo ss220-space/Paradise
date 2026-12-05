@@ -31,7 +31,7 @@
 	pipename = initial(pipe_type.name)
 	AddElement(/datum/element/simple_rotation, post_rotation_proccall = PROC_REF(post_rotation))
 	update_appearance(UPDATE_ICON_STATE)
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 	if(!is_pipe())
 		set_density(TRUE)
@@ -207,14 +207,16 @@
 
 /obj/structure/disposalconstruct/set_anchored(anchorvalue)
 	. = ..()
-	if(isnull(.) || !is_pipe())
-		return .
-	if(anchored)
-		level = 1
-		layer = initial(pipe_type.layer)	// Extra layer handling
-	else
-		level = 2
-		layer = initial(layer)
+	if(isnull(.))
+		return
+	set_density(anchorvalue ? initial(pipe_type.density) : FALSE)
+
+/obj/structure/disposalconstruct/update_icon()
+	. = ..()
+	if(!is_pipe())
+		return
+
+	layer = anchored ? initial(pipe_type.layer) : initial(layer)
 
 /// Checks whether we represent a pipe, depending on path in pipe_type variable
 /obj/structure/disposalconstruct/proc/is_pipe()

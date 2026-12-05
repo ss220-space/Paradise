@@ -131,7 +131,7 @@
 	if(!ismachinery(holder))
 		return FALSE
 	var/obj/machinery/my_holder = holder
-	return my_holder.inoperable()
+	return !my_holder.is_operational
 
 /datum/multitool_menu/proc/interact(mob/user, obj/item/multitool/multitool)
 	if(!menu_id)

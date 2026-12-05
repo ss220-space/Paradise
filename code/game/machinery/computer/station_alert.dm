@@ -20,12 +20,12 @@
 
 /obj/machinery/computer/station_alert/attack_ai(mob/user)
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	ui_interact(user)
 
 /obj/machinery/computer/station_alert/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(..())
@@ -61,7 +61,7 @@
 		return
 	if(alarmsource.z != z)
 		return
-	if(stat & (BROKEN))
+	if(!is_operational)
 		return
 	update_icon()
 
@@ -70,7 +70,7 @@
 		return
 	if(origin.z != z)
 		return
-	if(stat & (BROKEN))
+	if(!is_operational)
 		return
 	update_icon()
 

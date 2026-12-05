@@ -221,7 +221,7 @@
 		trunk = null
 	return ..()
 
-/obj/machinery/customat/LateInitialize()
+/obj/machinery/customat/post_machine_initialize()
 	. = ..()
 	set_up_components()
 	RefreshParts()
@@ -236,15 +236,15 @@
 
 	underlays.Cut()
 
-	if((stat & NOPOWER) || force_no_power_icon_state || !COOLDOWN_FINISHED(src, emp_cooldown))
-		if(broken_overlay && (stat & BROKEN))
+	if((machine_stat & NOPOWER) || force_no_power_icon_state || !COOLDOWN_FINISHED(src, emp_cooldown))
+		if(broken_overlay && (machine_stat & BROKEN))
 			. += broken_overlay
 
 		if(panel_overlay && panel_open)
 			. += panel_overlay
 		return
 
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		if(broken_overlay)
 			. += broken_overlay
 		if(broken_lightmask_overlay)
@@ -277,7 +277,7 @@
 
 /obj/machinery/customat/power_change(forced = FALSE)
 	. = ..()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		set_light(light_range_on, light_power_on, l_on = TRUE)
@@ -312,7 +312,7 @@
 	if(flickering)
 		return FALSE
 
-	if((stat & (BROKEN|NOPOWER)) || !COOLDOWN_FINISHED(src, emp_cooldown))
+	if(!is_operational || !COOLDOWN_FINISHED(src, emp_cooldown))
 		return FALSE
 
 	flickering = TRUE
@@ -516,7 +516,7 @@
 	return attack_hand(user)
 
 /obj/machinery/customat/attack_hand(mob/user)
-	if((stat & (BROKEN|NOPOWER)) || !COOLDOWN_FINISHED(src, emp_cooldown))
+	if(!is_operational || !COOLDOWN_FINISHED(src, emp_cooldown))
 		return
 
 	if(..())
@@ -722,7 +722,7 @@
 	return TRUE
 
 /obj/machinery/customat/process()
-	if((stat & (BROKEN|NOPOWER)) || !COOLDOWN_FINISHED(src, emp_cooldown))
+	if(!is_operational || !COOLDOWN_FINISHED(src, emp_cooldown))
 		return
 
 	if(!active)
@@ -735,7 +735,7 @@
 		COOLDOWN_START(src, slogan_cooldown, slogan_delay)
 
 /obj/machinery/customat/proc/speak(message)
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 
 	if(!message)
@@ -744,10 +744,10 @@
 	atom_say(message)
 
 /obj/machinery/customat/obj_break(damage_flag)
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return
 
-	stat |= BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/customat/click_alt(atom/movable/A)

@@ -272,7 +272,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	deconstruct_type = /obj/machinery/light_construct/floor
 	brightness_range = 6
 	nightshift_light_range = 6
-	layer = ABOVE_OPEN_TURF_LAYER
+	layer = BELOW_CATWALK_LAYER
 	plane = FLOOR_PLANE
 
 /obj/machinery/light/built

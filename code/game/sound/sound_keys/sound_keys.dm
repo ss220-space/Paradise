@@ -838,7 +838,7 @@
 		'sound/items/handling/helmet/visor_up1.ogg',
 		'sound/items/handling/helmet/visor_up2.ogg',
 	)
-	
+
 /datum/sound_effect/bullet_miss_alt
 	key = SFX_BULLET_MISS_ALT
 	file_paths = list(
@@ -846,3 +846,7 @@
 		'sound/weapons/bulletflyby2.ogg',
 		'sound/weapons/bulletflyby3.ogg',
 	)
+
+/datum/sound_effect/sear
+	key = SFX_SEAR
+	file_paths = list('sound/items/weapons/sear.ogg')

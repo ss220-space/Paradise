@@ -3,6 +3,7 @@
 	icon = 'icons/obj/device.dmi'
 	icon_state = "liquid_dispenser"
 	layer = 3
+	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
 	anchored = TRUE
 	armor = list(melee = 50, bullet = 20, laser = 20, energy = 20, bomb = 0, bio = 0, fire = 50, acid = 30)
@@ -20,12 +21,12 @@
 
 /obj/machinery/ai_slipper/power_change()
 	..() //we don't check return here because we also care about the BROKEN flag
-	if(stat & NOPOWER)
+	if(!is_operational)
 		disabled = TRUE
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/ai_slipper/attackby(obj/item/I, mob/user, params)
-	if(stat & (NOPOWER|BROKEN) || user.a_intent == INTENT_HARM)
+	if(!is_operational || user.a_intent == INTENT_HARM)
 		return ..()
 
 	if(issilicon(user))
@@ -49,13 +50,13 @@
 			attack_hand(user)
 
 /obj/machinery/ai_slipper/proc/ToggleOn()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	disabled = !disabled
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/ai_slipper/proc/Activate(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 	if(!uses)
 		to_chat(user, span_warning("[src] is empty!"))
@@ -80,7 +81,7 @@
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/ai_slipper/update_icon_state()
-	if((stat & (NOPOWER|BROKEN)) || disabled || cooldown_on || !uses)
+	if(!is_operational || disabled || cooldown_on || !uses)
 		icon_state = "liquid_dispenser"
 	else
 		icon_state = "liquid_dispenser_on"
@@ -92,7 +93,7 @@
 	return attack_hand(user)
 
 /obj/machinery/ai_slipper/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(get_dist(src, user) > 1 && (!issilicon(user) && !user.can_admin_interact()))

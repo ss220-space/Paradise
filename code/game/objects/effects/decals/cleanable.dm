@@ -1,6 +1,7 @@
 /obj/effect/decal/cleanable
 	abstract_type = /obj/effect/decal/cleanable
-	layer = CLEANABLES_LAYER
+	plane = GAME_PLANE
+	layer = CLEANABLE_FLOOR_OBJECT_LAYER
 	flags = UNPAINTABLE
 	/// The type of cleaning required to clean the decal. See __DEFINES/cleaning.dm for the options
 	var/clean_type = CLEAN_TYPE_LIGHT_DECAL

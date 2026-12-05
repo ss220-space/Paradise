@@ -184,7 +184,7 @@
 	return ..()
 
 /obj/machinery/smartfridge/process()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	if(seconds_electrified > 0)
 		seconds_electrified--
@@ -201,7 +201,7 @@
 
 /obj/machinery/smartfridge/power_change()
 	. = ..()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		set_light(light_range_on, light_power_on, l_on = TRUE)
@@ -214,11 +214,11 @@
 	var/status_state = status_overlay || icon_state
 	if(panel_open)
 		. += "[status_state]_panel"
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		. += "[status_state]_off"
 		if(icon_addon)
 			. += "[icon_addon]"
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			. += "[broken_overlay]"
 		return
 	if(visible_contents)
@@ -252,7 +252,7 @@
 
 /obj/machinery/smartfridge/broken/Initialize(mapload)
 	. = ..()
-	stat = BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 	update_icon(UPDATE_OVERLAYS)
 
 // Interactions
@@ -295,7 +295,7 @@
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		balloon_alert(user, "не работает!")
 		return ATTACK_CHAIN_PROCEED
 
@@ -338,7 +338,7 @@
 	return attack_hand(user)
 
 /obj/machinery/smartfridge/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		balloon_alert(user, "не работает!")
 		return
 	wires.Interact(user)
@@ -351,7 +351,7 @@
 		return
 	if(!istype(over_object, /obj/item/storage/pill_bottle)) //Only pill bottles, please
 		return
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		balloon_alert(user, "не работает!")
 		return
 
@@ -602,12 +602,12 @@
 	if(panel_open)
 		. += "[base_icon_state]_panel"
 
-	if(stat & NOPOWER)
-		if(stat & BROKEN)
+	if(machine_stat & NOPOWER)
+		if(machine_stat & BROKEN)
 			. += "[base_icon_state]_broken"
 		return
 
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		. += "[base_icon_state]_broken"
 		underlays += emissive_appearance(icon, "[base_icon_state]_broken_lightmask", src)
 	else
@@ -867,8 +867,8 @@
 	underlays.Cut()
 	if(panel_open)
 		. += "[base_icon_state]_panel"
-	if(stat & (BROKEN|NOPOWER))
-		if(stat & BROKEN)
+	if(machine_stat & (BROKEN|NOPOWER))
+		if(machine_stat & BROKEN)
 			. += "[icon_state]_broken"
 		return
 	. += "[base_icon_state]"
@@ -1049,9 +1049,9 @@
 		return
 
 	if(powered() && anchored)
-		stat &= ~NOPOWER
+		set_machine_stat(machine_stat & ~NOPOWER)
 	else
-		stat |= NOPOWER
+		set_machine_stat(machine_stat | NOPOWER)
 		toggle_drying(forceoff =TRUE)
 	update_icon(UPDATE_OVERLAYS)
 
