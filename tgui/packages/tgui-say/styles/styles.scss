@@ -7,20 +7,7 @@
 	overflow: hidden;
 }
 
-@keyframes shine {
-	0% {
-		transform: rotate(0deg);
-	}
-	50% {
-		transform: rotate(270deg);
-	}
-	100% {
-		transform: rotate(360deg);
-	}
-}
-
 .shine {
-	animation: shine 15s linear infinite;
 	position: absolute;
 	inset: 0;
 	background-size: 150% 150%;
