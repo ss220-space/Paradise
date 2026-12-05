@@ -9,10 +9,10 @@
 	argument_hash_end_idx = 3
 	/// An assoc list of "what atmos does this mob require to survive in".
 	var/list/atmos_requirements
-	/// How much (brute) damage we take from being in unsuitable atmos.
+	/// How much brute damage per second we take from being in unsuitable atmos.
 	var/unsuitable_atmos_damage
 
-/datum/element/atmos_requirements/Attach(datum/target, list/atmos_requirements, unsuitable_atmos_damage = 5, mapload = FALSE)
+/datum/element/atmos_requirements/Attach(datum/target, list/atmos_requirements, unsuitable_atmos_damage = 2.5, mapload = FALSE)
 	. = ..()
 	if(!isliving(target))
 		return ELEMENT_INCOMPATIBLE
