@@ -2261,3 +2261,27 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		Knockdown(stun_base_time * 2)
 
 	return TRUE
+
+/mob/living/carbon/human/proc/toggle_wings()
+	if(has_burnt_wings())
+		return
+
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	if(!wing_organ)
+		return
+
+	if(wing_organ.body_accessory != body_accessory)
+		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+			return
+		body_accessory = wing_organ.body_accessory
+		update_body()
+
+	if(istype(body_accessory, /datum/body_accessory/wing))
+		wings_open = !wings_open
+		update_wing_layer()
+
+/mob/living/carbon/human/proc/has_burnt_wings()
+	if(has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+		return TRUE
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	return wing_organ && wing_organ.body_accessory == GLOB.body_accessory_by_name["Burnt Off Wings"]

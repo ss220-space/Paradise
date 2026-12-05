@@ -172,12 +172,14 @@
 
 /datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/H)
 	SIGNAL_HANDLER
-	if(H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	var/datum/status_effect/burnt_wings/effect = locate() in H.status_effects
+	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
 /datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/H)
 	SIGNAL_HANDLER
-	if(H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	var/datum/status_effect/burnt_wings/effect = locate() in H.status_effects
+	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
 /datum/action/innate/cocoon
@@ -245,19 +247,43 @@
 		H.heal_overall_damage(COCON_HEAL_AMOUNT, COCON_HEAL_AMOUNT)
 	return ..()
 
+
 /datum/status_effect/burnt_wings
 	id = "burnt_wings"
 	alert_type = null
+	var/old_body_accessory
+	var/old_head_accessory
+	var/restoring = FALSE
 
 /datum/status_effect/burnt_wings/on_creation(mob/living/new_owner, ...)
+	. = ..()
 	var/mob/living/carbon/human/H = new_owner
-	if(istype(H))
-		H.change_head_accessory("Burnt Off Antennae")
-		H.change_body_accessory("Burnt Off Wings", H)
-	return ..()
+	if(!istype(H))
+		return
+	var/datum/body_accessory/current = H.body_accessory
+	if(current && current != GLOB.body_accessory_by_name["Burnt Off Wings"])
+		old_body_accessory = current.name
+	var/obj/item/organ/external/head/head_organ = H.get_organ(BODY_ZONE_HEAD)
+	old_head_accessory = head_organ?.ha_style
+	H.wings_open = FALSE
+	H.change_head_accessory("Burnt Off Antennae")
+	H.change_body_accessory("Burnt Off Wings", H)
 
 /datum/status_effect/burnt_wings/on_remove()
-	owner.UpdateAppearance()
+	var/mob/living/carbon/human/H = owner
+	if(istype(H))
+		restoring = TRUE
+		if(old_body_accessory)
+			H.change_body_accessory(old_body_accessory, H)
+			var/obj/item/organ/external/wing/wing_organ = H.get_organ(BODY_ZONE_WING)
+			if(wing_organ)
+				wing_organ.body_accessory = GLOB.body_accessory_by_name[old_body_accessory]
+		if(old_head_accessory && SSaccessories.head_accessory_list[old_head_accessory])
+			H.change_head_accessory(old_head_accessory)
+		H.wings_open = FALSE
+		H.update_body()
+		H.update_wing_layer()
+	restoring = FALSE
 	return ..()
 
 /datum/species/moth/get_emote_pitch(mob/living/carbon/human/H, tolerance)
