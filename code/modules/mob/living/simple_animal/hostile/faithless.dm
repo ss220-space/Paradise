@@ -20,6 +20,7 @@
 	emote_taunt = list("воет")
 	taunt_chance = 25
 	footstep_type = FOOTSTEP_MOB_SHOE
+	butcher_results = list(/obj/item/stack/ore/titanium = 2)
 
 	atmos_requirements = null
 
