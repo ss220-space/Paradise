@@ -460,12 +460,10 @@ Difficulty: Insane
 /// so no separate icon is needed. It lives exactly as long as the warning it belongs to.
 /obj/effect/temp_visual/vazz_bolt_path
 	name = "траектория снаряда"
-	icon = 'icons/effects/effects.dmi'
 	icon_state = "at_shield2"
 	layer = ON_EDGED_TURF_LAYER
 	duration = 5 SECONDS // fallback only; the real lifetime is passed in
 	randomdir = FALSE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	/// The generated strip, shared by all lines.
 	var/static/icon/line_icon
 
@@ -552,13 +550,11 @@ Difficulty: Insane
 /// It is the Hierophant's "squares" sprite, full-tile and tinted bright red, dimmer than the hound itself.
 /obj/effect/temp_visual/vazz_hound_segment
 	name = "Зараженный рой преследователей"
-	icon = 'icons/effects/effects.dmi'
 	icon_state = "hierophant_squares_indefinite"
 	color = VAZZ_HOUND_COLOR
 	layer = BELOW_MOB_LAYER
 	duration = VAZZ_HOUND_TAIL_TIME
 	randomdir = FALSE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 /obj/effect/temp_visual/vazz_hound_segment/Initialize(mapload)
 	. = ..()
@@ -572,13 +568,11 @@ Difficulty: Insane
 /obj/effect/temp_visual/vazz_hound_strike
 	name = "Зараженный рой преследователей"
 	desc = "Уйдите с пути!"
-	icon = 'icons/effects/effects.dmi'
 	icon_state = "hierophant_blast_indefinite"
 	color = VAZZ_HOUND_COLOR
 	layer = BELOW_MOB_LAYER
 	duration = VAZZ_HOUND_LUNGE_TIME
 	randomdir = FALSE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 /obj/effect/temp_visual/vazz_hound_strike/Initialize(mapload)
 	. = ..()
@@ -602,7 +596,6 @@ Difficulty: Insane
 /obj/effect/temp_visual/vazz_hound
 	name = "Зараженный рой преследователей"
 	desc = "Напоминающий искаженную версию атаки Иерофанта."
-	icon = 'icons/effects/effects.dmi'
 	icon_state = "hierophant_blast_indefinite"
 	color = VAZZ_HOUND_COLOR
 	light_range = VAZZ_HOUND_LIGHT_RANGE
@@ -611,7 +604,6 @@ Difficulty: Insane
 	layer = BELOW_MOB_LAYER
 	duration = VAZZ_HOUND_DURATION
 	randomdir = FALSE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/mob/living/simple_animal/hostile/megafauna/vazz/hound_owner
 	/// The one target of this tentacle.
 	var/mob/living/hound_target
