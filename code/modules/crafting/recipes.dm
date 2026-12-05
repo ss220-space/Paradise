@@ -29,6 +29,9 @@
 	/// If TRUE, alerts admins when this recipe is crafted
 	var/alert_admins_on_craft = FALSE
 
+/datum/crafting_recipe/proc/get_result_path()
+	return islist(result) ? result[1] : result
+
 /datum/crafting_recipe/IED
 	name = "IED"
 	result = /obj/item/grenade/iedcasing
