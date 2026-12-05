@@ -352,9 +352,19 @@ SUBSYSTEM_DEF(air)
 	return ..()
 
 /datum/controller/subsystem/air/Shutdown()
-	while(!milla_idle)
-		sleep(1)
+	stop_milla()
 	return ..()
+
+/// Stops atmos and waits for the running MILLA tick to call back. BYOND unloads rustlibs when the world stops or reboots,
+/// and a MILLA thread still in its tick then crashes the server. Gives up after `give_up_after` of real time.
+/datum/controller/subsystem/air/proc/stop_milla(give_up_after = 10 SECONDS)
+	can_fire = FALSE
+	var/give_up_at = REALTIMEOFDAY + give_up_after
+	// SS_NO_FIRE means MILLA crashed: milla_tick_error() never sets milla_idle, and that tick is already over.
+	while(!milla_idle && !(ss_flags & SS_NO_FIRE) && REALTIMEOFDAY < give_up_at)
+		stoplag()
+	// The tick thread still has to get back out of milla_tick_finished().
+	stoplag()
 
 /datum/controller/subsystem/air/fire(resumed = 0)
 	// The effects a cycle put off past its MILLA spawn need no MILLA access, so they run while the tick does. The next cycle waits for them.

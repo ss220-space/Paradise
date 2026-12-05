@@ -143,6 +143,9 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 			log_and_message_admins("has requested an immediate world restart via client side debugging tools")
 			to_chat(world, span_boldannounceooc("Rebooting world immediately due to host request"))
 
+		// No Master.Shutdown() on this path, so SSair can't wait for its MILLA tick there.
+		SSair?.stop_milla()
+
 		// Now handle a reboot
 		if(config && CONFIG_GET(flag/shutdown_on_reboot))
 			if(CONFIG_GET(flag/kill_on_shutdown))
@@ -358,6 +361,8 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	var/debug_server = world.GetConfig("env", "AUXTOOLS_DEBUG_DLL")
 	if(debug_server)
 		CALL_EXT(debug_server, "auxtools_shutdown")()
+	// Lets MILLA's thread finish its tick before BYOND unloads rustlibs.
+	SSair?.stop_milla()
 	prof_stop()
 
 /world/proc/update_hub_visibility(new_visibility)
