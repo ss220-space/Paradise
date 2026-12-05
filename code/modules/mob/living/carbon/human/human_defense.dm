@@ -54,8 +54,8 @@ emp_act
 				return -1
 			return FALSE
 
-	if(mind?.martial_art?.can_deflect) //Some martial arts users can deflect projectiles!
-		if(body_position != LYING_DOWN && !HAS_TRAIT(src, TRAIT_HULK) && mind.martial_art.try_deflect(src)) //But only if they're not lying down, and hulks can't do it
+	if(mind?.martial_art?.can_deflect || HAS_TRAIT(src, TRAIT_DEFLECTS_PROJECTILES)) //Some martial arts users can deflect projectiles!
+		if(body_position != LYING_DOWN && !HAS_TRAIT(src, TRAIT_HULK) && (HAS_TRAIT(src, TRAIT_DEFLECTS_PROJECTILES) || mind.martial_art.try_deflect(src))) //But only if they're not lying down, and hulks can't do it
 			add_attack_logs(P.firer, src, "hit by [P.type] but got deflected by martial arts '[mind.martial_art]'")
 			if(HAS_TRAIT(src, TRAIT_PACIFISM) || !P.is_reflectable(REFLECTABILITY_PHYSICAL)) //if it cannot be reflected, it hits the floor. This is the exception to the rule
 				// Pacifists can deflect projectiles, but not reflect them.
@@ -72,6 +72,7 @@ emp_act
 				return -1
 			else
 				return FALSE
+
 
 	var/obj/item/organ/external/organ = get_organ(check_zone(def_zone))
 	if(isnull(organ))

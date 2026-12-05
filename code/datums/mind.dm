@@ -36,6 +36,7 @@
 #define OBJ_TYPE_THIEF_PET "thief pet"
 #define OBJ_TYPE_THIEF_STRUCTURE "thief structure"
 #define OBJ_TYPE_DOWNLOAD "download"
+#define OBJ_TYPE_FLAYER_DOWNLOAD "flayer download"
 #define OBJ_TYPE_NUCLEAR "nuclear"
 #define OBJ_TYPE_CAPTURE "capture"
 #define OBJ_TYPE_BLOOD "blood"
@@ -760,6 +761,14 @@
 		. += "<b>NO</b>|<a href='byond://?src=[UID()];[HrefToken()];zombie=zombie'>zombie</a>|<a href='byond://?src=[UID()];[HrefToken()];zombie=zombievirus'>infect</a>"
 	. += _memory_edit_role_enabled(ROLE_ZOMBIE)
 
+/datum/mind/proc/memory_edit_mindflayer()
+	. = _memory_edit_header("mindflayer")
+	if(has_antag_datum(/datum/antagonist/mindflayer))
+		. += "<b><font color='red'>MINDFLAYER</font></b>|<a href='byond://?src=[UID()];mindflayer=clear'>no</a>"
+	else
+		. += "<a href='byond://?src=[UID()];[HrefToken()];mindflayer=mindflayer'>mindflayer</a>|<b>NO</b>"
+	. += _memory_edit_role_enabled(ROLE_MIND_FLAYER)
+
 /datum/mind/proc/edit_memory()
 	if(!SSticker || !SSticker.mode)
 		tgui_alert(usr, "Not before round-start!", "Alert")
@@ -814,6 +823,8 @@
 		sections["vox raider"] = memory_edit_vox_raider()
 		/** Zombies **/
 		sections["zombie"] = memory_edit_zombie(H)
+		/** MINDFLAYER **/
+		sections["mindflayer"] = memory_edit_mindflayer()
 
 	if(isAI(current))
 		sections["malf_ai"] = memory_edit_malf_ai()
@@ -1012,11 +1023,13 @@
 					def_value = OBJ_TYPE_CYBORG_HIJACK
 				if("supermatter_cascade")
 					def_value = OBJ_TYPE_SUPERMATTER_CASCADE
+				if("flayer_download")
+					def_value = OBJ_TYPE_FLAYER_DOWNLOAD
 
 		var/list/objective_types = list(
 			OBJ_TYPE_ASSASSINATE, OBJ_TYPE_SUPERMATTER_CASCADE, OBJ_TYPE_PREVENT_FROM_ESCAPE, OBJ_TYPE_PAIN_HUNTER, OBJ_TYPE_STEAL_BRAIN, OBJ_TYPE_PROTECT, OBJ_TYPE_ESCAPE, OBJ_TYPE_SURVIVE,
 			OBJ_TYPE_STEAL, OBJ_TYPE_THIEF_HARD, OBJ_TYPE_THIEF_MEDIUM, OBJ_TYPE_THIEF_COLLECT, OBJ_TYPE_THIEF_PET, OBJ_TYPE_THIEF_STRUCTURE,
-			OBJ_TYPE_DOWNLOAD, OBJ_TYPE_NUCLEAR, OBJ_TYPE_CAPTURE, OBJ_TYPE_BLOOD, OBJ_TYPE_ABSORB,
+			OBJ_TYPE_DOWNLOAD, OBJ_TYPE_FLAYER_DOWNLOAD, OBJ_TYPE_NUCLEAR, OBJ_TYPE_CAPTURE, OBJ_TYPE_BLOOD, OBJ_TYPE_ABSORB,
 			OBJ_TYPE_DESTROY, OBJ_TYPE_IDENTITY_THEFT, OBJ_TYPE_HIJACK, OBJ_TYPE_KILL_ALL_HUMANS,
 			// Цели для ниндзя //
 			OBJ_TYPE_GET_MONEY, OBJ_TYPE_FIND_AND_SCAN, OBJ_TYPE_SET_UP,
@@ -1303,6 +1316,10 @@
 						return
 				money_objective.owner = src
 				money_objective.new_cash(input_sum, accounts_procent)
+
+			if(OBJ_TYPE_FLAYER_DOWNLOAD)
+				new_objective = new /datum/objective/flayer_download
+				new_objective.owner = src
 
 			if(OBJ_TYPE_DOWNLOAD, OBJ_TYPE_CAPTURE, OBJ_TYPE_ABSORB, OBJ_TYPE_BLOOD)
 				var/def_num
@@ -2014,6 +2031,22 @@
 				message_admins("[key_name_admin(usr)] has removed the zombie virus from [key_name(current)].")
 				log_admin("[key_name(usr)] has removed the zombie virus from [key_name(current)].")
 				current.create_log(MISC_LOG, "[key_name(current)] had their zombie virus admin-removed by [key_name_admin(usr)]")
+
+	else if(href_list["mindflayer"])
+		switch(href_list["mindflayer"])
+			if("clear")
+				if(!has_antag_datum(/datum/antagonist/mindflayer))
+					return
+				remove_antag_datum(/datum/antagonist/mindflayer)
+				message_admins("[key_name_admin(usr)] has de-mindflayer'ed [key_name(current)].")
+				log_admin("[key_name(usr)] has de-mindflayer'ed [key_name(current)].")
+			if("mindflayer")
+				if(has_antag_datum(/datum/antagonist/mindflayer))
+					return
+				make_mindflayer()
+				message_admins("[key_name_admin(usr)] has mindflayer'ed [key_name(current)].")
+				log_admin("[key_name(usr)] has mindflayer'ed [key_name(current)].")
+
 
 	else if(href_list["devil"])
 		switch(href_list["devil"])
@@ -2997,6 +3030,10 @@
 	if(!isvampire(src))
 		add_antag_datum(/datum/antagonist/vampire/free_vampire)
 
+/datum/mind/proc/make_mindflayer()
+	if(!has_antag_datum(/datum/antagonist/mindflayer))
+		add_antag_datum(/datum/antagonist/mindflayer)
+
 /datum/mind/proc/make_Wizard()
 	if(!(src in SSticker.mode.wizards))
 		SSticker.mode.wizards += src
@@ -3355,6 +3392,7 @@
 #undef OBJ_TYPE_THIEF_PET
 #undef OBJ_TYPE_THIEF_STRUCTURE
 #undef OBJ_TYPE_DOWNLOAD
+#undef OBJ_TYPE_FLAYER_DOWNLOAD
 #undef OBJ_TYPE_NUCLEAR
 #undef OBJ_TYPE_CAPTURE
 #undef OBJ_TYPE_BLOOD

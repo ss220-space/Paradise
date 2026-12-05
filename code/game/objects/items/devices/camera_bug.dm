@@ -12,6 +12,8 @@
 	origin_tech = "syndicate=1;engineering=3"
 	/// Integrated camera console to serve UI data
 	var/obj/machinery/computer/security/camera_bug/integrated_console
+	/// Counter for how many wall_bugs are linked to this camera bug
+	var/connections = 0
 
 /obj/item/camera_bug/get_ru_names()
 	return alist(
@@ -132,3 +134,47 @@
 
 /obj/machinery/computer/camera_advanced/portable/ui_host()
 	return parent_item ? parent_item : src
+
+/// Portable camera view for wall bugs
+/obj/machinery/camera/portable/camera_bug
+
+/// Sticky wall-mounted camera bug
+/obj/item/wall_bug
+	name = "small camera"
+	desc = "A camera with a sticky backside."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "wall_bug"
+	w_class = WEIGHT_CLASS_TINY
+	var/obj/machinery/camera/portable/camera_bug/camera
+	var/index = "REPORT THIS TO CODERS"
+	/// What name shows up on the camera bug list
+	var/camera_tag = "Hidden Camera"
+	/// If it sticks to whatever you throw at it
+	var/is_sticky = TRUE
+
+/obj/item/wall_bug/proc/link_to_camera(obj/item/camera_bug/the_bug)
+	if(!istype(the_bug))
+		return
+	if(camera) // we can't link twice
+		return
+	the_bug.connections++
+	index = the_bug.connections
+	camera = new /obj/machinery/camera/portable/camera_bug(src)
+	camera.network = list("camera_bug[the_bug.UID()]")
+	camera.c_tag = "[camera_tag] [index]"
+
+/// Created by a mind flayer ability — a nanobot-style wall bug
+/obj/item/wall_bug/computer_bug
+	name = "nanobot"
+	desc = "A small droplet of a shimmering metallic slurry."
+	camera_tag = "Surveillance Unit"
+	is_sticky = FALSE
+	/// Reference to the creator's antag datum
+	var/datum/antagonist/mindflayer/flayer
+
+/obj/item/wall_bug/computer_bug/Destroy()
+	flayer = null
+	return ..()
+
+/obj/item/wall_bug/computer_bug/link_to_camera(obj/item/camera_bug/the_bug)
+	..()

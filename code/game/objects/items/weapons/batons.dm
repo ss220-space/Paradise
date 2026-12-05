@@ -712,3 +712,37 @@
 	do_teleport(target, target_turf, 15)
 	user.investigate_log("[key_name_log(user)] teleprodded [key_name_log(target)] from [COORD(target_turf)] to [COORD(target)].", INVESTIGATE_TELEPORTATION)
 
+/obj/item/melee/baton/security/flayerprod
+	name = "swarmprod"
+	desc = "Механическая масса, которой можно кого-то оглушить."
+	icon_state = "swarmprod"
+	base_icon_state = "swarmprod"
+	item_state = "swarmprod"
+	w_class = WEIGHT_CLASS_BULKY
+	flags = ABSTRACT
+	active = TRUE
+	cell = /obj/item/stock_parts/cell/flayerprod
+	var/radio_disable_time = 8 SECONDS
+
+/obj/item/melee/baton/security/flayerprod/get_ru_names()
+	return alist(
+		NOMINATIVE = "свармпрод",
+		GENITIVE = "свармпрода",
+		DATIVE = "свармпроду",
+		ACCUSATIVE = "свармпрод",
+		INSTRUMENTAL = "свармпродом",
+		PREPOSITIONAL = "свармпроде",
+	)
+
+/obj/item/melee/baton/security/flayerprod/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+
+/obj/item/melee/baton/security/flayerprod/update_icon_state()
+	return
+
+/obj/item/melee/baton/security/flayerprod/screwdriver_act(mob/living/user, obj/item/I)
+	return
+
+/obj/item/melee/baton/security/flayerprod/attack_self(mob/user)
+	return

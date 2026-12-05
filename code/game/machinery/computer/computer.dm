@@ -20,6 +20,7 @@
 	var/flickering = FALSE
 	/// Are we forcing the icon to be represented in a no-power state?
 	var/force_no_power_icon_state = FALSE
+	var/obj/effect/temp_visual/computer_download/active_download_effect
 
 /obj/machinery/computer/Initialize(mapload, obj/structure/computerframe/frame)
 	. = ..()
@@ -36,6 +37,9 @@
 	update_icon()
 
 /obj/machinery/computer/Destroy()
+	if(active_download_effect)
+		QDEL_NULL(active_download_effect)
+
 	if(istype(frame))
 		qdel(frame)
 
@@ -164,6 +168,8 @@
 
 /obj/machinery/computer/deconstruct(disassembled = TRUE, mob/user)
 	on_deconstruction()
+	if(active_download_effect)
+		QDEL_NULL(active_download_effect)
 	if(!(obj_flags & NODECONSTRUCT))
 		if(circuit) //no circuit, no computer frame
 			if(stat & BROKEN)
@@ -201,6 +207,61 @@
 /obj/machinery/computer/attack_hand(mob/user)
 	/* Observers can view computers, but not actually use them via Topic*/
 	if(isobserver(user)) return 0
+	return ..()
+
+/obj/machinery/computer/attackby(obj/item/I, mob/user, params)
+	if(!istype(I, /obj/item/apc_powercord) || !ishuman(user))
+		return ..()
+
+	var/mob/living/carbon/human/H = user
+	var/datum/antagonist/mindflayer/flayer_datum = H.mind?.has_antag_datum(/datum/antagonist/mindflayer)
+
+	if(flayer_datum)
+		for(var/datum/objective/flayer_download/download_objective in H.mind.get_all_objectives())
+			if(download_objective.target_console != src)
+				continue
+
+			to_chat(user, span_boldnotice("Вы вставляете силовой кабель в порт данных консоли и начинаете передачу..."))
+			active_download_effect = new /obj/effect/temp_visual/computer_download(get_turf(src), src)
+
+			if(do_after(user, 18 SECONDS, target = src))
+				download_objective.complete_objective()
+			else
+				to_chat(user, span_warning("Кабель выдернут, передача прервана."))
+
+			QDEL_NULL(active_download_effect)
+			return ATTACK_CHAIN_BLOCKED_ALL
+	to_chat(user, span_boldnotice("Вы вставляете силовой кабель в порт данных консоли в надежде найти что-нибудь интересное."))
+	if(do_after(user, 18 SECONDS, target = src))
+		to_chat(user, span_notice("На экране мелькает сообщение: $0ШБК$!А41.%%!!(%$^^__+ @#Ш0E4"))
+	else
+		to_chat(user, span_warning("Кабель выдернут, передача прервана."))
+
+	return ATTACK_CHAIN_BLOCKED_ALL
+
+/obj/effect/temp_visual/computer_download
+	name = "downloading data"
+	icon = 'icons/obj/machines/computer.dmi'
+	icon_state = "computer"
+	alpha = 160
+	color = COLOR_BLUE_LIGHT
+	layer = OBJ_LAYER - 0.1
+	randomdir = FALSE
+	duration = 18 SECONDS
+	var/obj/machinery/computer/target_computer
+
+/obj/effect/temp_visual/computer_download/Initialize(mapload, obj/machinery/computer/computer)
+	if(computer)
+		target_computer = computer
+		setDir(target_computer.dir)
+		pixel_x = target_computer.pixel_x
+		pixel_y = target_computer.pixel_y
+	. = ..()
+
+/obj/effect/temp_visual/computer_download/Destroy()
+	if(target_computer)
+		target_computer.active_download_effect = null
+		target_computer = null
 	return ..()
 
 /obj/machinery/computer/screwdriver_act(mob/user, obj/item/I)
