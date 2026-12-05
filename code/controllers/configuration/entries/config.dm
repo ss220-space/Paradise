@@ -20,7 +20,7 @@
 /datum/config_entry/flag/twitch_censor
 
 /datum/config_entry/str_list/topic_filtering_whitelist
-	protection = CONFIG_ENTRY_LOCKED
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/flag/dont_del_newmob
 

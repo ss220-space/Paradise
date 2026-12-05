@@ -1,4 +1,4 @@
-/// Config entries holding keys, webhook tokens or contact data can't be read or changed through VV,
+/// Config entries holding keys, webhook tokens, contact data or the topic whitelist can't be read or changed through VV,
 /// and the localhost admin switch can't be changed. No `usr` here, as for an admin without R_PERMISSIONS.
 /datum/unit_test/config_secrets_hidden
 
@@ -11,6 +11,8 @@
 		/datum/config_entry/str_list/discord_mentor_webhook_urls,
 		/datum/config_entry/str_list/discord_admin_webhook_urls,
 		/datum/config_entry/str_list/discord_requests_webhook_urls,
+		// Hidden as well as locked: the VV list window edits a list without asking its owner.
+		/datum/config_entry/str_list/topic_filtering_whitelist,
 	)
 	for(var/entry_type in hidden_types)
 		var/datum/config_entry/entry = config.entries_by_type[entry_type]
@@ -22,7 +24,6 @@
 	var/static/list/locked_types = list(
 		/datum/config_entry/flag/disable_localhost_admin,
 		/datum/config_entry/string/ipintel_domain,
-		/datum/config_entry/str_list/topic_filtering_whitelist,
 		/datum/config_entry/string/discord_admin_role_id,
 	)
 	for(var/entry_type in locked_types)
