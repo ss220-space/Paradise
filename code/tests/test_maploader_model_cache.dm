@@ -1,9 +1,19 @@
 /// Checks that the map loader's model cache is empty once no map load runs, and that it is kept while
 /// another load still runs. Init loads every map, so a kept cache holds a list per model for the whole round.
 /datum/unit_test/maploader_model_cache
+	/// The loader's running-load count before the test, put back in `Destroy()` because a failed assert returns early.
+	var/saved_loads_running = 0
+
+/datum/unit_test/maploader_model_cache/Destroy()
+	var/datum/dmm_suite/loader = GLOB.maploader
+	loader.loads_running = saved_loads_running
+	if(!saved_loads_running)
+		loader.modelCache.Cut()
+	return ..()
 
 /datum/unit_test/maploader_model_cache/Run()
 	var/datum/dmm_suite/loader = GLOB.maploader
+	saved_loads_running = loader.loads_running
 	TEST_ASSERT_EQUAL(loader.loads_running, 0, "a map load is still counted as running after init")
 	TEST_ASSERT_EQUAL(length(loader.modelCache), 0, "the model cache keeps the init maps' models")
 
