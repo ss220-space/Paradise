@@ -5,6 +5,7 @@
 	stun = 2 SECONDS
 	armour_penetration = 30
 	icon_state = "magspear"
+	kinetic_force = 200
 
 /obj/projectile/bullet/spike/on_hit(atom/target, blocked = 0)
 	if((blocked != 100) && ishuman(target))

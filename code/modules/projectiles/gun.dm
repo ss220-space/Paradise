@@ -324,6 +324,12 @@
 
 	invalidate_gun_modification_asset()
 
+/obj/item/gun/get_impact_force(attack_force)
+	var/obj/item/gun_module/under/bayonet/bayonet = attachments_by_slot[ATTACHMENT_SLOT_UNDER]
+	if(istype(bayonet))
+		return bayonet.get_impact_force(attack_force)
+	return ..()
+
 /obj/item/gun/proc/add_attachment_overlay(obj/item/gun_module/module)
 	var/image/overlay = module.create_overlay()
 	if(!overlay)

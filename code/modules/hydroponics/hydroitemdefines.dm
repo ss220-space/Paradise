@@ -129,6 +129,7 @@
 	sharp = 1
 	embed_chance = 70
 	embedded_ignore_throwspeed_threshold = TRUE
+	kinetic_force = 120
 
 /obj/item/hatchet/ComponentInitialize()
 	. = ..()
@@ -180,6 +181,7 @@
 	sharp = 1
 	embed_chance = 15
 	embedded_ignore_throwspeed_threshold = TRUE
+	kinetic_force = 130
 	var/extend = 1
 	var/swiping = FALSE
 
@@ -265,8 +267,6 @@
 	volume = 80
 	hitsound = 'sound/weapons/jug_empty_impact.ogg'
 	mob_throw_hit_sound = 'sound/weapons/jug_empty_impact.ogg'
-	force = 0.2
-	throwforce = 0.2
 	fill_icon_thresholds = list(1, 25, 40, 55, 70, 85, 100)
 
 /obj/item/reagent_containers/cup/bottle/nutrient/get_ru_names()

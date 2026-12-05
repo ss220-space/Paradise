@@ -679,7 +679,7 @@
 			return FALSE
 
 		var/obj/item/organ/external/affecting = target.get_organ(ran_zone(user.zone_selected))
-		var/armor_block = target.run_armor_check(affecting, MELEE)
+		var/armor_block = target.get_melee_block(affecting, damage_type)
 
 		// Contract diseases
 

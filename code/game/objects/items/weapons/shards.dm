@@ -7,6 +7,7 @@
 	icon_state = "large"
 	w_class = WEIGHT_CLASS_TINY
 	force = 5
+	kinetic_force = 40
 	throwforce = 10
 	item_state = "shard-glass"
 	materials = list(MAT_GLASS = MINERAL_MATERIAL_AMOUNT)

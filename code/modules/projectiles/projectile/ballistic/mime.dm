@@ -1,5 +1,6 @@
 /obj/projectile/bullet/mime
 	damage = 0
+	kinetic_force = 0
 	stun = 2 SECONDS
 	weaken = 2 SECONDS
 	stamina = 45
