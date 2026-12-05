@@ -759,7 +759,7 @@
 
 	if(locate(/obj/item/reagent_containers/spray/mitocholide) in robot.module.modules)
 		if(user)
-			to_chat(user, "[span_danger("UPGRADE ERROR: ")]" + "[span_notice("this unit already has a mitocholide spray installed!")]")
+			to_chat(user, "[span_danger("ОШИБКА УСТАНОВКИ УЛУЧШЕНИЯ ")]" + "[span_notice("в этом юните уже установлен распылитель митоколида!")]")
 		return FALSE
 
 	robot.module.add_module(new /obj/item/reagent_containers/spray/mitocholide(robot.module))
