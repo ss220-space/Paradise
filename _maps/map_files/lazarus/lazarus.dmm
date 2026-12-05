@@ -41728,7 +41728,7 @@
 	dir = 4;
 	name = "Фильтр Токсинов (Плазма).";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -49958,8 +49958,6 @@
 	pixel_x = -4;
 	pixel_y = 4
 	},
-/obj/item/ammo_box/inc46x30mm,
-/obj/item/ammo_box/inc46x30mm,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -57520,7 +57518,7 @@
 	dir = 4;
 	name = "Фильтр Оксида Азота (NO2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -64887,14 +64885,27 @@
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
 "qkU" = (
+/obj/machinery/door/poddoor/shutters{
+	id_tag = "roboticsshutters";
+	name = "Mech Bay Shutters";
+	dir = 2
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "researchlockdown";
+	layer = 2.6;
+	name = "Research Emergency Lockdown"
+	},
 /obj/machinery/door_control{
 	id = "roboticsshutters";
 	name = "Mech Bay Door Control";
-	pixel_y = 24;
-	req_access = list(29)
+	pixel_y = -8;
+	req_access = list(29);
+	pixel_x = -32
 	},
-/turf/simulated/floor/planetoid/desert/desert,
-/area/planetoid/lakes/east)
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/science/robotics/chargebay)
 "qkY" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -71456,7 +71467,7 @@
 	dir = 8;
 	name = "Фильтр Кислорода (O2)";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
@@ -75349,7 +75360,7 @@
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Азота (N2)";
 	on = 1;
-	target_pressure = 4500;
+	transfer_rate = 200;
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -77563,7 +77574,7 @@
 	dir = 4;
 	name = "Фильтр Углекислого Газа (СO2).";
 	on = 1;
-	target_pressure = 4500
+	transfer_rate = 200
 	},
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -144037,7 +144048,7 @@ cXg
 tGf
 pjq
 eNC
-qkU
+vdn
 vdn
 vdn
 fQt
@@ -144293,7 +144304,7 @@ uqL
 hfM
 qTn
 onh
-lTD
+qkU
 vFC
 vdn
 vdn

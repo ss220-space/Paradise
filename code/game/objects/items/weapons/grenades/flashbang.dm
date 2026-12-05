@@ -89,8 +89,8 @@
 
 		//Atmosphere affects sound
 		var/pressure_factor = 1
-		var/datum/gas_mixture/hearer_env = source_turf.get_readonly_air()
-		var/datum/gas_mixture/source_env = target.get_readonly_air()
+		var/datum/gas_mixture/hearer_env = source_turf.get_air()
+		var/datum/gas_mixture/source_env = target.get_air()
 
 		if(hearer_env && source_env)
 			var/pressure = min(hearer_env.return_pressure(), source_env.return_pressure())
