@@ -56,6 +56,7 @@
 
 /obj/item/reagent_containers/Initialize(mapload)
 	. = ..()
+	add_mixing_trait()
 	if(!reagents) // Some subtypes create their own reagents
 		create_reagents(volume, temperature_min, temperature_max)
 	if(spawned_disease)
@@ -81,6 +82,9 @@
 /obj/item/reagent_containers/proc/add_initial_reagents()
 	if(list_reagents)
 		reagents.add_reagent_list(list_reagents)
+
+/obj/item/reagent_containers/proc/add_mixing_trait()
+	ADD_TRAIT(src, TRAIT_CAN_MIX_REAGENTS, INNATE_TRAIT)
 
 /obj/item/reagent_containers/attack_self(mob/user)
 	attack(user, user, null, user.zone_selected)
