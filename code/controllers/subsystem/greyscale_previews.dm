@@ -9,6 +9,7 @@ SUBSYSTEM_DEF(greyscale_previews)
 	init_stage = INITSTAGE_EARLY
 	dependencies = list(
 		/datum/controller/subsystem/processing/greyscale,
+		/datum/controller/subsystem/server_maint,
 	)
 
 /datum/controller/subsystem/greyscale_previews/Initialize()

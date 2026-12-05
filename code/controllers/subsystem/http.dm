@@ -31,6 +31,8 @@ SUBSYSTEM_DEF(http)
 		if(req.is_complete())
 			// If so, take it out the processing list
 			active_async_requests -= req
+			// Here too: the callback holds its arguments, and a paused or finished run is kept until the next pass.
+			cached_current_run[index] = null
 			var/datum/http_response/res = req.into_response()
 
 			// If the request has a callback, invoke it.Async of course to avoid choking the SS
@@ -70,9 +72,9 @@ SUBSYSTEM_DEF(http)
  * Generates an async request, and adds it to the subsystem's processing list
  * These should be used as they do not lock the entire DD process up as they execute inside their own thread pool inside RUSTG
  */
-/datum/controller/subsystem/http/proc/create_async_request(method, url, body = "", list/headers, datum/callback/proc_callback)
+/datum/controller/subsystem/http/proc/create_async_request(method, url, body = "", list/headers, datum/callback/proc_callback, timeout_seconds = HTTP_REQUEST_TIMEOUT_SECONDS)
 	var/datum/http_request/req = new()
-	req.prepare(method, url, body, headers)
+	req.prepare(method, url, body, headers, _timeout_seconds = timeout_seconds)
 	if(proc_callback)
 		req.cb = proc_callback
 

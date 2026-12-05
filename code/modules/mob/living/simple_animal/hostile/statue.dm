@@ -25,7 +25,7 @@
 	attacktext = "терзает"
 	attack_sound = 'sound/hallucinations/growl1.ogg'
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	faction = list("statue")
 	move_to_delay = 0 // Very fast
@@ -54,12 +54,9 @@
 	. = ..()
 	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
 	// Give spells
-	var/datum/action/cooldown/spell/aoe/flicker_lights/flick = new
-	flick.Grant(src)
-	var/datum/action/cooldown/spell/aoe/blind/blind = new
-	blind.Grant(src)
-	var/datum/action/cooldown/spell/nightvision/nightvision = new()
-	nightvision.Grant(src)
+	AddSpell(new /datum/action/cooldown/spell/aoe/flicker_lights)
+	AddSpell(new /datum/action/cooldown/spell/aoe/blind)
+	AddSpell(new /datum/action/cooldown/spell/nightvision)
 
 	// Set creator
 	if(creator)
