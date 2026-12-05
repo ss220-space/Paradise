@@ -28,16 +28,27 @@
 #undef SWARM_GOAL_LOWER_BOUND
 #undef SWARM_GOAL_UPPER_BOUND
 
+#define FLAYER_DOWNLOAD_MIN_CONSOLES 3
+#define FLAYER_DOWNLOAD_MAX_CONSOLES 5
+
 /datum/objective/flayer_download
 	name = "Download Files"
 	antag_menu_name = "Загрузить данные"
 	needs_target = FALSE
+	/// The console the flayer has to upload from right now.
 	var/obj/machinery/computer/target_console = null
+	/// Human-readable area name of target_console.
 	var/target_console_room = null
+	/// How many consoles the flayer has already uploaded from.
+	var/scanned_consoles = 0
+	/// Consoles already used by this objective, so every upload is a fresh one.
+	var/list/used_consoles = list()
 
 /datum/objective/flayer_download/New(text, datum/team/team_to_join)
-	. = ..()
-	find_target()
+	. = ..(text, team_to_join)
+	// The goal is stored in target_amount; it has to be reached before the objective is done.
+	target_amount = rand(FLAYER_DOWNLOAD_MIN_CONSOLES, FLAYER_DOWNLOAD_MAX_CONSOLES)
+	find_target(used_consoles)
 	update_explanation_text()
 
 /datum/objective/flayer_download/Destroy(force)
@@ -60,8 +71,12 @@
 		to_chat(M.current, "<br>[span_userdanger("Мы предполагаем, что целевая консоль скомпрометирована. Обнаружена новая уязвимость.")]")
 		SEND_SOUND(M.current, sound('sound/ambience/misc/alarm4.ogg'))
 
+	var/obj/machinery/computer/destroyed_console = target_console
 	target_console = null
-	find_target()
+	target_console_room = null
+	find_target(used_consoles + list(destroyed_console))
+	if(!target_console)
+		find_target(list(destroyed_console))
 	if(!target_console)
 		for(var/datum/mind/M in owners)
 			M.remove_objective(src, TRUE)
@@ -101,6 +116,8 @@
 		for(var/obj/machinery/computer/comp in computers_of_type)
 			if(QDELETED(comp))
 				continue
+			if(target_blacklist && (comp in target_blacklist))
+				continue
 			var/turf/comp_turf = get_turf(comp)
 			if(!comp_turf || !is_station_level(comp_turf.z))
 				continue
@@ -116,10 +133,13 @@
 		target_console_room = "неизвестное место"
 
 /datum/objective/flayer_download/update_explanation_text()
-	if(!target_console)
-		explanation_text = "Получите зарядный имплант и найдите подходящую консоль, чтобы загрузить следующую цель."
+	if(completed)
+		explanation_text = "Данные загружены со всех [target_amount] нужных консолей. Задача выполнена."
 		return
-	explanation_text = "Используйте свой зарядный имплант на консоли \"[target_console.name]\" ([target_console_room]), чтобы загрузить следующую цель."
+	if(!target_console)
+		explanation_text = "Получите зарядный имплант и найдите подходящую консоль, чтобы загрузить данные. Прогресс: [scanned_consoles]/[target_amount]."
+		return
+	explanation_text = "Используйте свой зарядный имплант на консоли \"[target_console.name]\" ([target_console_room]), чтобы загрузить данные. Прогресс: [scanned_consoles]/[target_amount]."
 
 /datum/objective/flayer_download/on_add_objective(datum/mind/new_owner)
 	. = ..()
@@ -158,6 +178,25 @@
 			implant.insert(H)
 
 /datum/objective/flayer_download/proc/complete_objective()
+	if(completed)
+		return
+	if(target_console && !QDELETED(target_console))
+		UnregisterSignal(target_console, COMSIG_QDELETING)
+	if(target_console)
+		used_consoles |= target_console
+	target_console = null
+	target_console_room = null
+
+	scanned_consoles++
+	var/finished = scanned_consoles >= target_amount
+	if(finished)
+		completed = TRUE
+	else
+		find_target(used_consoles)
+		if(!target_console)
+			find_target()
+	update_explanation_text()
+
 	var/list/owners = get_owners()
 	for(var/datum/mind/M in owners)
 		if(!M.current)
@@ -168,10 +207,8 @@
 			continue
 
 		to_chat(M.current, "<br>[span_warning("*gzzt* Аутентификация прошла успешно! Добро пожаловать, [M.current.name]. Спасибо за- за- за-...")]")
-
-		flayer_datum.add_objective(flayer_datum.roll_flayer_objective())
-		completed = TRUE
-		M.remove_objective(src, TRUE)
+		if(finished)
+			to_chat(M.current, span_notice("Все необходимые данные загружены. Наша задача выполнена."))
 
 		SEND_SOUND(M.current, sound('sound/ambience/misc/alarm4.ogg'))
 		var/list/messages = M.prepare_announce_objectives(FALSE)
@@ -179,3 +216,6 @@
 
 /datum/objective/flayer_download/check_completion()
 	return completed
+
+#undef FLAYER_DOWNLOAD_MIN_CONSOLES
+#undef FLAYER_DOWNLOAD_MAX_CONSOLES

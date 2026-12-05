@@ -19,7 +19,7 @@
 	/// Stage required to unlock this power (1-4)
 	var/stage = 1
 	/// Text shown in the shop UI for upgrade descriptions
-	var/upgrade_info = "TODO add upgrade info"
+	var/upgrade_info = ""
 	/// Whether this power checks for nullification implant
 	var/checks_nullification = TRUE
 
@@ -149,65 +149,116 @@
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_act(action, list/params, datum/tgui/ui)
 	var/mob/user = ui.user
-	if(user.stat)
-		return
+	if(!flayer || !user || user.stat)
+		return FALSE
 
 	switch(action)
 		if("purchase")
+			if(!length(params) || !params["ability_path"])
+				return FALSE
 			var/path = text2path(params["ability_path"])
+			if(!ispath(path))
+				return FALSE
+			if(!(path in flayer.ability_list) && !flayer.has_power_type(path))
+				return FALSE
 			on_purchase(user, path)
-			update_static_data(ui.user)
+			return TRUE
+
+	return FALSE
+
+/// Builds the shop catalog once so UI updates never instantiate ability datums.
+/datum/antagonist/mindflayer/proc/build_ability_catalog()
+	ability_catalog = list()
+	for(var/path in ability_list)
+		var/list/entry = get_ability_metadata(path)
+		if(!entry)
+			continue
+		var/category = entry["category"]
+		if(!ability_catalog[category])
+			ability_catalog[category] = list()
+		ability_catalog[category] += list(entry)
+	return ability_catalog
+
+/// Returns the static shop metadata for a single ability typepath.
+/datum/antagonist/mindflayer/proc/get_ability_metadata(path)
+	if(ispath(path, /datum/action/cooldown/spell/flayer))
+		var/datum/action/cooldown/spell/flayer/spell = new path()
+		. = list(
+			"name" = spell.name,
+			"desc" = spell.desc,
+			"upgrade_info" = spell.upgrade_info,
+			"max_level" = spell.spell_max_level,
+			"cost" = spell.base_cost,
+			"upgrade_increase" = spell.static_upgrade_increase,
+			"stage" = spell.stage,
+			"category" = spell.category,
+			"kind" = "spell",
+			"ability_path" = spell.type,
+		)
+		qdel(spell)
+		return .
+
+	var/datum/mindflayer_passive/passive = new path()
+	. = list(
+		"name" = passive.name,
+		"desc" = passive.purchase_text,
+		"upgrade_info" = passive.upgrade_info,
+		"max_level" = passive.max_level,
+		"cost" = passive.base_cost,
+		"upgrade_increase" = passive.static_upgrade_increase,
+		"stage" = passive.stage,
+		"category" = passive.category,
+		"kind" = "passive",
+		"ability_path" = passive.type,
+	)
+	qdel(passive)
+	return .
 
 /datum/antagonist/mindflayer/proc/get_powers_of_category(category)
-	var/list/powers = list()
-	for(var/path in src.ability_list)
-		if(ispath(path, /datum/action/cooldown/spell/flayer))
-			var/datum/action/cooldown/spell/flayer/spell = path
-			if(spell.category == category)
-				powers += list(list(
-					"name" = spell.name,
-					"desc" = spell.desc,
-					"max_level" = spell.spell_max_level,
-					"cost" = spell.base_cost,
-					"stage" = spell.stage,
-					"ability_path" = spell.type
-				))
-		else
-			var/datum/mindflayer_passive/passive = path
-			if(passive.category == category)
-				powers += list(list(
-					"name" = passive.name,
-					"desc" = passive.purchase_text,
-					"max_level" = passive.max_level,
-					"cost" = passive.base_cost,
-					"stage" = passive.stage,
-					"ability_path" = passive.type
-				))
-
-	return powers
+	if(!ability_catalog)
+		build_ability_catalog()
+	return ability_catalog[category] || list()
 
 /datum/antagonist/mindflayer/proc/build_ability_tabs()
 	var/list/ability_tabs = list()
 	for(var/category in category_stage)
 		ability_tabs += list(list(
 			"category_name" = category,
-			"category_stage" = category_stage[category],
 			"abilities" = get_powers_of_category(category)
 			))
 	return ability_tabs
 
+/// Current unlock stage of every category, sent with the dynamic data so purchases only require a partial update.
+/datum/antagonist/mindflayer/proc/get_category_stages()
+	var/list/stages = list()
+	for(var/category in category_stage)
+		stages += list(list(
+			"category_name" = category,
+			"category_stage" = category_stage[category],
+		))
+	return stages
+
 /datum/action/cooldown/spell/flayer/augment_menu/ui_data(mob/user)
 	var/list/data = list()
 	var/list/known_abilities = list()
+	if(!flayer)
+		return data
 	data["usable_swarms"] = flayer.usable_swarms
+	data["can_pick_capstone"] = flayer.can_pick_capstone
+	data["category_stages"] = flayer.get_category_stages()
 	for(var/datum/mindflayer_passive/passive in flayer.powers)
 		known_abilities += list(list(
 			"name" = passive.name,
+			"desc" = passive.purchase_text,
+			"upgrade_info" = passive.upgrade_info,
 			"current_level" = passive.level,
 			"max_level" = passive.max_level,
 			"cost" = passive.current_cost,
-			"upgrade_text" = passive.upgrade_info,
-			"desc" = passive.purchase_text,
+			"upgrade_increase" = passive.static_upgrade_increase,
+			"stage" = passive.stage,
+			"category" = passive.category,
+			"kind" = "passive",
+			"is_maxed" = passive.level >= passive.max_level,
 			"ability_path" = passive.type
 		))
 
@@ -216,11 +267,16 @@
 			continue
 		known_abilities += list(list(
 			"name" = spell.name,
+			"desc" = spell.desc,
+			"upgrade_info" = spell.upgrade_info,
 			"current_level" = spell.spell_level,
 			"max_level" = spell.spell_max_level,
 			"cost" = spell.current_cost,
-			"upgrade_text" = spell.upgrade_info,
-			"desc" = spell.desc,
+			"upgrade_increase" = spell.static_upgrade_increase,
+			"stage" = spell.stage,
+			"category" = spell.category,
+			"kind" = "spell",
+			"is_maxed" = spell.spell_level >= spell.spell_max_level,
 			"ability_path" = spell.type
 		))
 	data["known_abilities"] = known_abilities
@@ -228,7 +284,8 @@
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_static_data(mob/user)
 	var/list/static_data = list()
-	static_data["ability_tabs"] = flayer.build_ability_tabs()
+	if(flayer)
+		static_data["ability_tabs"] = flayer.build_ability_tabs()
 	return static_data
 
 /*

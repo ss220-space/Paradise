@@ -19,11 +19,11 @@
 	/// The current `stage` that we are on for our powers. Currently only hides powers of a higher stage.
 	var/stage = 1
 	/// A brief description of what the passive's upgrades do
-	var/upgrade_info = "This passive needs upgrade info!"
+	var/upgrade_info = ""
 	///The text shown to the player character when bought
 	var/gain_text = "Someone forgot to add this text"
 	///The text we want to show the player in the shop
-	var/purchase_text = "Oopsie daisies! No purchase text on this ability!"
+	var/purchase_text = ""
 	///The text shown to the player character on upgrade
 	var/upgrade_text = "Uh oh someone forgot to add upgrade text!"
 	/// If the passive checks for a nullification implant/effect, set to FALSE to make it usable despite nullification
@@ -100,7 +100,7 @@
 /datum/mindflayer_passive/fluid_feet
 	name = "Плавные ноги"
 	purchase_text = "Сделайте свои шаги бесшумными, а затем усовершенствуйте навык, чтобы практически исключить риск поскользнуться."
-	upgrade_text = "Ваши стопы становятся ещё более податливыми, словно растекаясь по полу; при этом вы ощущаете странную устойчивость."
+	upgrade_text = "Ваши стопы становятся ещё более податливыми, словно растекаясь по полу. Вы ощущаете странную устойчивость."
 	gain_text = "Ваши конечности начинают медленно плавиться, сливаясь с полом."
 	upgrade_info = "Станьте практически неуязвимыми для поскальзывания."
 	power_type = FLAYER_PURCHASABLE_POWER
@@ -137,7 +137,7 @@
 /datum/mindflayer_passive/emp_resist
 	name = "Внутренняя клетка Фарадея"
 	purchase_text = "Повышает сопротивляемость воздействию ЭМИ."
-	upgrade_text = "Клетка Фарадея с максимальной эффективностью."
+	upgrade_text = "Клетка Фарадея функционирует с максимальной эффективностью."
 	upgrade_info = "Станьте полностью невосприимчивы к электромагнитным импульсам."
 	gain_text = "Клетка Фарадея функционирует."
 	power_type = FLAYER_PURCHASABLE_POWER
@@ -196,6 +196,7 @@
 	purchase_text = "Медленно восстанавливайте повреждения, нанесенные вашим органам."
 	gain_text = "Применение восстановительных роев к внутренним компонентам."
 	upgrade_text = "Наш ремонт ускоряется."
+	upgrade_info = "Улучшение ускоряет восстановление повреждений внутренних органов."
 	power_type = FLAYER_PURCHASABLE_POWER
 	should_process = TRUE
 	base_cost = 40

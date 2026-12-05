@@ -20,6 +20,9 @@
 	var/list/powers = list()
 	/// A list of all powers and passives mindflayers can buy.
 	var/list/ability_list = list()
+	/// Cached shop metadata for ability_list, split by category.
+	/// Built once per datum; reading typepaths through typed vars would instantiate them on every UI update.
+	var/list/ability_catalog = null
 	/// List for keeping track of who has already been drained.
 	var/list/drained_humans = list()
 	/// How fast the flayer's touch drains.
@@ -42,6 +45,7 @@
 	if(!length(ability_list))
 		ability_list = get_spells_of_type(FLAYER_PURCHASABLE_POWER)
 		ability_list += get_passives_of_type(FLAYER_PURCHASABLE_POWER)
+	build_ability_catalog()
 
 /datum/antagonist/mindflayer/can_be_owned(datum/mind/new_owner)
 	. = ..()
@@ -84,7 +88,13 @@
 /datum/antagonist/mindflayer/Destroy(force)
 	harvesting = null
 	LAZYCLEARLIST(drained_humans)
-	// Passives only keep their effects while the datum exists, so clean them up here.
+	var/datum/mind/flayer_mind = owner
+	for(var/datum/action/cooldown/spell/flayer/spell in powers.Copy())
+		powers -= spell
+		if(flayer_mind)
+			flayer_mind.RemoveSpell(spell)
+		else
+			qdel(spell)
 	for(var/datum/mindflayer_passive/passive in powers.Copy())
 		powers -= passive
 		qdel(passive)
@@ -245,35 +255,16 @@
 		var/datum/action/cooldown/spell/flayer/spell = new power_path()
 		add_ability(spell)
 	owner.current.faction += list("flayer")
+
 /datum/antagonist/mindflayer/give_objectives()
 	if(!owner?.current)
-		return
-
 	add_objective(/datum/objective/swarms)
-
-	if(ismachineperson(owner.current) && prob(25))
-		add_objective(/datum/objective/flayer_download)
-
-	forge_flayer_objectives(3)
+	add_objective(/datum/objective/flayer_download)
+	forge_single_objective()
+	forge_single_objective()
+	forge_single_objective()
 
 	add_objective(/datum/objective/escape)
-
-/datum/antagonist/mindflayer/proc/forge_flayer_objectives(amount)
-	var/list/remaining = get_flayer_objective_pool().Copy()
-	for(var/i in 1 to min(amount, length(remaining)))
-		add_objective(pick_n_take(remaining))
-
-/datum/antagonist/mindflayer/proc/get_flayer_objective_pool()
-	var/static/list/flayer_objective_pool = list(
-		/datum/objective/maroon,
-		/datum/objective/debrain,
-		/datum/objective/protect,
-		/datum/objective/steal,
-	)
-	return flayer_objective_pool
-
-/datum/antagonist/mindflayer/proc/roll_flayer_objective()
-	return pick(get_flayer_objective_pool())
 
 /// Adds a spell ability to the mindflayer and registers it with the mind's spell list.
 /datum/antagonist/mindflayer/proc/add_ability(datum/action/cooldown/spell/flayer/to_add)
@@ -314,6 +305,13 @@
 	for(var/datum/mindflayer_passive/passive in powers)
 		if(passive.type == to_get.type)
 			return passive
+	return null
+
+/// Checks if a mindflayer owns a power (spell or passive) of the given exact typepath.
+/datum/antagonist/mindflayer/proc/has_power_type(power_type)
+	for(var/datum/power in powers)
+		if(power.type == power_type)
+			return power
 	return null
 
 /// Adds a passive ability to the mindflayer

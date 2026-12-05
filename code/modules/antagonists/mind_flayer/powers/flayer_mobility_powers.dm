@@ -92,6 +92,8 @@
 		skip_next_cooldown = TRUE
 		return FALSE
 
+	if(!do_after(user, 2 SECONDS, target, max_interact_count = 1))
+		return
 	user.visible_message(
 		span_danger("[user] дематериализу[PLUR_ET_YUT(user)]ся и прыга[PLUR_ET_YUT(user)] сквозь экран [target.declent_ru(GENITIVE)]!"),
 		span_warning("Вы дематериализуетесь и прыгаете в [target.declent_ru(ACCUSATIVE)]!")
