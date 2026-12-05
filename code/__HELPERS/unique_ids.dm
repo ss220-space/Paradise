@@ -4,8 +4,8 @@
  * A replacement for plain \refs. Ensures the reference still points to the exact same datum/client,
  * but doesn't prevent GC like tags do: the Rust map behind it holds no reference to the datum.
  *
- * An unintended side effect of how UIDs are formatted: locate() ignores the number and attempts
- * to locate the reference. This is considered a feature — backwards compatibility.
+ * A UID is a base64 key into a Rust slotmap, not a \ref: locate() can't resolve it (it does a tag
+ * lookup and returns null). Always resolve UIDs with locateUID().
  *
  * Before:
  * ```
