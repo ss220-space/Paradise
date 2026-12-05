@@ -130,9 +130,8 @@
 					continue
 				var/datum/datum = thing
 				if(unique)
-					new_value = pre_processing
-					for(var/edited_var in varsvars)
-						new_value = replacetext(new_value,"\[[edited_var]]","[datum.vars[edited_var]]")
+					// The names were checked against the target only; another instance or subtype may hide them.
+					new_value = vv_fill_vars(datum, pre_processing, varsvars)
 
 				if(datum.vv_edit_var(variable, new_value) != FALSE)
 					accepted++
