@@ -20,3 +20,8 @@
 		'sound/weapons/bows/arrow_remove1.ogg',
 		'sound/weapons/bows/arrow_remove2.ogg',
 	) //all these sounds are too good to be true
+
+/obj/item/ammo_box/magazine/internal/bow/magmite
+	name = "magmite bow internal magazine"
+	ammo_type = /obj/item/ammo_casing/caseless/arrow/gibtonite_arrow
+	caliber = CALIBER_GIBTONITE_ARROW
