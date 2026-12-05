@@ -90,6 +90,7 @@
 #include "test_washing.dm"
 #include "test_wind_histogram.dm"
 #include "test_world_topic_stats.dm"
+#include "test_world_topic_vv.dm"
 #endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter

@@ -78,6 +78,9 @@
 /// Fails if a handler other than the stats topics requires the local address.
 /datum/unit_test/world_topic_stats/proc/check_localhost_flags()
 	for(var/datum/world_topic_handler/handler_type as anything in subtypesof(/datum/world_topic_handler))
+		// vv has its own key instead of the comms key; test_world_topic_vv.dm checks it.
+		if(handler_type == /datum/world_topic_handler/vv)
+			continue
 		var/expected = (handler_type in localhost_handlers)
 		TEST_ASSERT_EQUAL(!!initial(handler_type.requires_localhost), expected, "requires_localhost of [handler_type]")
 		if(expected)

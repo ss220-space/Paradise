@@ -411,6 +411,14 @@
 
 /datum/config_entry/string/comms_password
 
+/// Key of the localhost-only `vv` world topic, sent as its `key=` parameter. With no key the topic refuses every call.
+/datum/config_entry/string/topic_vv_key
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+
+/// Lets the localhost-only `vv` world topic set vars; without it the topic only reads them.
+/datum/config_entry/flag/topic_vv_set
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+
 /datum/config_entry/number/default_laws //Controls what laws the AI spawns with.
 	min_val = 0
 	max_val = 4

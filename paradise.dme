@@ -4799,6 +4799,7 @@
 #include "code\modules\world_topic\players.dm"
 #include "code\modules\world_topic\status.dm"
 #include "code\modules\world_topic\tracy.dm"
+#include "code\modules\world_topic\vv.dm"
 #include "code\modules\world_topic\windstats.dm"
 #include "code\tests\unit_tests.dm"
 #include "interface\interface.dm"

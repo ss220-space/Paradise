@@ -239,6 +239,13 @@ GHOST_INTERACTION
 ## Password used for authorizing external tools via world/Topic.
 #COMMS_PASSWORD
 
+## Key of the vv world topic, which reads one var of an object from the server's own shell (127.0.0.1 only).
+## Leave it unset to turn the topic off. Use a key different from COMMS_PASSWORD: the topic refuses the comms key.
+#TOPIC_VV_KEY
+
+## Uncomment to let the vv world topic also set vars (numbers and text only). Every set is told to admins.
+#TOPIC_VV_SET
+
 ## Expected round length in minutes
 EXPECTED_ROUND_LENGTH 120
 
