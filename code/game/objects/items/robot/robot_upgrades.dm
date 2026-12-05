@@ -769,7 +769,7 @@
 	if(!..() || !robot.module)
 		return FALSE
 
-	for(var/obj/item/reagent_containers/spray/mitocholide/spray in robot.module.modules)
+	for(var/obj/item/reagent_containers/spray/mitocholide/spray in robot.module.modules.Copy())
 		if(spray in list(robot.module_state_1, robot.module_state_2, robot.module_state_3))
 			robot.uneq_module(spray)
 		qdel(spray)
