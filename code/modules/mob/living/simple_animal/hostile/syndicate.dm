@@ -18,7 +18,7 @@
 	melee_damage_upper = 10
 	attacktext = "бьёт"
 	attack_sound = 'sound/weapons/punch1.ogg'
-	unsuitable_atmos_damage = 15
+	unsuitable_atmos_damage = 7.5
 	faction = list("syndicate")
 	check_friendly_fire = 1
 	loot = list(/obj/effect/mob_spawn/human/corpse/syndicatesoldier)
