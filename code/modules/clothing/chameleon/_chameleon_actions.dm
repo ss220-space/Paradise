@@ -370,10 +370,10 @@
 		var/list/worn_configs = fake_item.greyscale_config_worn
 		if(worn_configs)
 			for(var/slot in worn_configs)
-				item_target.onmob_sheets[slot] = SSgreyscale.get_colored_icon_by_type(
+				item_target.set_onmob_sheet(slot, SSgreyscale.get_colored_icon_by_type(
 				worn_configs[slot],
 				fake_item.greyscale_colors,
-			)
+			))
 		var/list/species_configs = fake_item.greyscale_config_worn_species
 		if(species_configs)
 			for(var/slot in species_configs)

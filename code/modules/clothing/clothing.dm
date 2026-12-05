@@ -29,6 +29,25 @@
 	/// Whether clothing is currently adjusted.
 	var/up = FALSE
 
+	var/visor_flags = NONE
+	/// Same as visor_flags, but for flags_inv
+	var/visor_flags_inv = NONE
+	/// Same as visor_flags_inv, but for flags_inv_transparent
+	var/visor_flags_inv_transparent = NONE
+	/// Same as visor_flags_inv_transparent, but for flags_cover
+	var/visor_flags_cover = NONE
+	/// What to toggle when toggled with visor_toggling()
+	var/visor_vars_to_toggle = VISOR_FLASHPROTECT|VISOR_TINT|VISOR_VISIONFLAGS|VISOR_DARKNESSVIEW|VISOR_INVISVIEW|VISOR_FULL_HUD
+	/// Sound this item makes when its visor is flipped down
+	var/visor_toggle_down_sound = null
+	/// Sound this item makes when its visor is flipped up
+	var/visor_toggle_up_sound = null
+	/// Chat message when the visor is toggled down.
+	var/toggle_message
+	/// Chat message when the visor is toggled up.
+	var/alt_toggle_message
+
+
 	var/can_toggle = FALSE
 	var/toggle_on_message
 	var/toggle_off_message
@@ -212,22 +231,47 @@
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 	return ..()
 
-/obj/item/clothing/proc/weldingvisortoggle(mob/user) //proc to toggle welding visors on helmets, masks, goggles, etc.
-	if(user && !can_use(user))
+/// Proc that adjusts the clothing item, used by things like breathing masks, welding helmets, welding goggles etc.
+/obj/item/clothing/proc/adjust_visor(mob/living/user)
+	if(!can_use(user))
 		return FALSE
 
-	if(visor_toggling(user))
-		update_equipped_item(update_speedmods = FALSE)
-		if(user)
-			to_chat(user, span_notice("Вы [up ? "поднимаете на лоб" : "опускаете на глаза"] [declent_ru(ACCUSATIVE)]."))
-		return TRUE
+	visor_toggling(user)
 
-	return FALSE
+	var/message
+	if(up)
+		message = src.alt_toggle_message || "Вы поднимаете [declent_ru(ACCUSATIVE)] в сторону."
+	else
+		message = src.toggle_message || "Вы опускаете [declent_ru(ACCUSATIVE)] обратно."
+
+	to_chat(user, span_notice("[message]"))
+
+	//play sounds when toggling the visor up or down (if there is any)
+	if(visor_toggle_up_sound && up)
+		playsound(src, visor_toggle_up_sound, 20, TRUE, -1)
+	if(visor_toggle_down_sound && !up)
+		playsound(src, visor_toggle_down_sound, 20, TRUE, -1)
+
+	update_item_action_buttons()
+
+	if(user.is_in_hands(src))
+		user.update_held_items()
+		return TRUE
+	user.update_clothing(slot_flags)
+	if(!iscarbon(user))
+		return TRUE
+	var/mob/living/carbon/carbon_user = user
+	if(visor_flags_inv)
+		carbon_user.refresh_obscured()
+	if(visor_vars_to_toggle & VISOR_TINT)
+		carbon_user.update_tint()
+	if((visor_flags & (MASKINTERNALS|HEADINTERNALS)) && carbon_user.invalid_internals())
+		carbon_user.cutoff_internals()
+	return TRUE
 
 /obj/item/clothing/proc/visor_toggling(mob/user) //handles all the actual toggling of flags
-	if(!can_toggle)
+	if(!can_visor_toggling())
 		return FALSE
-
 	. = TRUE
 	up = !up
 	clothing_flags ^= visor_flags
@@ -238,7 +282,11 @@
 		flash_protect ^= initial(flash_protect)
 	if(visor_vars_to_toggle & VISOR_TINT)
 		tint = up ? tint_up : initial(tint)
+	SEND_SIGNAL(src, COMSIG_CLOTHING_VISOR_TOGGLE, up, user)
 	update_appearance()
+
+/obj/item/clothing/proc/can_visor_toggling()
+	return can_toggle
 
 // Aurora forensics port.
 /obj/item/clothing/wash_tg(clean_types)
@@ -639,10 +687,6 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	body_parts_covered = HEAD
 	slot_flags = ITEM_SLOT_MASK
 	put_on_delay = 40
-	var/adjusted_slot_flags = NONE
-	var/adjusted_flags_inv = NONE
-	var/adjusted_flags_inv_transparent = NONE
-
 	sprite_sheets = list(
 		SPECIES_MONKEY = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_FARWA = 'icons/mob/clothing/species/monkey/mask.dmi',
@@ -650,80 +694,35 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		SPECIES_NEARA = 'icons/mob/clothing/species/monkey/mask.dmi',
 		SPECIES_STOK = 'icons/mob/clothing/species/monkey/mask.dmi',
 	)
+	var/adjusted_flags = null
+	/// Did we install a filtering cloth?
+	var/has_filter = FALSE
 
-/// Proc that moves gas/breath masks out of the way
-/obj/item/clothing/mask/proc/adjustmask(mob/living/carbon/human/user)
-	if(!can_toggle || !ishuman(user) || user.incapacitated)
-		return FALSE
-
-	. = TRUE
-
-	up = !up
-	update_icon(UPDATE_ICON_STATE)
-
+//Proc that moves gas/breath masks out of the way, disabling them and allowing pill/food consumption
+/obj/item/clothing/mask/visor_toggling(mob/living/user)
+	. = ..()
 	if(up)
-		gas_transfer_coefficient = 1
 		permeability_coefficient = 1
-		if(adjusted_slot_flags)
-			slot_flags = adjusted_slot_flags
-		if(adjusted_flags_inv)
-			flags_inv ^= adjusted_flags_inv
-		if(adjusted_flags_inv_transparent)
-			flags_inv_transparent ^= adjusted_flags_inv_transparent
-		//Mask won't cover the mouth any more since it's been pushed out of the way. Allows for CPRing with adjusted masks.
-		if(flags_cover & MASKCOVERSMOUTH)
-			flags_cover &= ~MASKCOVERSMOUTH
-		//If the mask was airtight, it won't be anymore since you just pushed it off your face.
-		if(clothing_flags & AIRTIGHT)
-			clothing_flags &= ~AIRTIGHT
-
+		if(adjusted_flags)
+			slot_flags = adjusted_flags
 	else
-		gas_transfer_coefficient = initial(gas_transfer_coefficient)
-		permeability_coefficient = initial(permeability_coefficient)
 		slot_flags = initial(slot_flags)
-		if(adjusted_flags_inv)
-			flags_inv ^= adjusted_flags_inv
-		if(adjusted_flags_inv_transparent)
-			flags_inv_transparent ^= adjusted_flags_inv_transparent
-		if(clothing_flags != initial(clothing_flags))
-			//If the mask is airtight and thus, one that you'd be able to run internals from yet can't because it was adjusted, make it airtight again.
-			if(initial(clothing_flags) & AIRTIGHT)
-				clothing_flags |= AIRTIGHT
-		if(flags_cover != initial(flags_cover))
-			//If the mask covers the mouth when it's down and can be adjusted yet lost that trait when it was adjusted, make it cover the mouth again.
-			if(initial(flags_cover) & MASKCOVERSMOUTH)
-				flags_cover |= MASKCOVERSMOUTH
-
-	// special head and mask slots post handling
-	if(user.wear_mask == src || user.head == src)
-		user.wear_mask_update(src, toggle_off = up)
-		for(var/datum/action/action as anything in actions)
-			action.UpdateButtonIcon()
-	else
-		update_equipped_item()
+		permeability_coefficient = initial(permeability_coefficient)
 
 	// now we are trying to reequip our mask to a new slot, hands or just drop it
-	if(!adjusted_slot_flags || !(src in user.get_equipped_items()))
+	if(!adjusted_flags || !(src in user.get_equipped_items()))
 		return .
 	user.drop_item_ground(src, force = TRUE)	// we are changing slots, force is a must
 	if(!user.equip_to_slot_if_possible(src, slot_flags))
 		user.put_in_hands(src)
 
-/obj/item/clothing/mask/proc/force_adjust_mask()
-	up = TRUE
-	update_icon(UPDATE_ICON_STATE)
-	gas_transfer_coefficient = 1
-	permeability_coefficient = 1
-	if(adjusted_slot_flags)
-		slot_flags = adjusted_slot_flags
-	if(adjusted_flags_inv)
-		flags_inv ^= adjusted_flags_inv
-	if(adjusted_flags_inv_transparent)
-		flags_inv_transparent ^= adjusted_flags_inv_transparent
-	if(flags_cover & MASKCOVERSMOUTH)
-		flags_cover &= ~MASKCOVERSMOUTH
-	if(clothing_flags & AIRTIGHT)
-		clothing_flags &= ~AIRTIGHT
+/**
+ * Proc called in lungs.dm to act if wearing a mask with filters, used to reduce the filters durability, return a changed gas mixture depending on the filter status
+ * Arguments:
+ * * breath - the gas mixture of the breather
+ */
+/obj/item/clothing/mask/proc/consume_filter(datum/gas_mixture/breath)
+	return breath
 
 // Changes the speech verb when wearing a mask if a value is returned
 /obj/item/clothing/mask/proc/change_speech_verb()
@@ -1028,9 +1027,13 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	name = "Space helmet"
 	icon_state = "space"
 	desc = "A special helmet designed for work in a hazardous, low-pressure environment."
-	clothing_flags = STOPSPRESSUREDAMAGE|THICKMATERIAL|STACKABLE_HELMET_EXEMPT|PEPPERPROOF
-	flags_cover = HEADCOVERSEYES|HEADCOVERSMOUTH
+	clothing_flags = STOPSPRESSUREDAMAGE|THICKMATERIAL|STACKABLE_HELMET_EXEMPT|PEPPERPROOF|HEADINTERNALS
+	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH | PEPPERPROOF
 	flags_inv = parent_type::flags_inv|HIDEHAIR|HIDENAME|HIDEMASK
+	visor_flags = STOPSPRESSUREDAMAGE | THICKMATERIAL | HEADINTERNALS
+	visor_flags_inv = HIDEMASK | HIDEGLASSES | HIDENAME
+	visor_flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH | PEPPERPROOF
+	visor_vars_to_toggle = VISOR_FLASHPROTECT | VISOR_TINT
 	item_state = "s_helmet"
 	permeability_coefficient = 0.01
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 100, FIRE = 80, ACID = 70)
@@ -1042,8 +1045,27 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 	put_on_delay = 50
 	resistance_flags = NONE
 	dog_fashion = null
+	actions_types = list(/datum/action/item_action/adjust_visor)
 	/// List of things added to examine text, like security or medical records.
 	var/examine_extensions = EXAMINE_HUD_NONE
+	/// Whether the helmet has a visor you can flip up
+	var/has_visor = FALSE
+
+/obj/item/clothing/head/helmet/space/attack_self(mob/living/user)
+	. = ..()
+	if(. || !has_visor)
+		return
+
+	return adjust_visor(user)
+
+/obj/item/clothing/head/helmet/space/click_alt(mob/user)
+	if(!has_visor)
+		return NONE
+
+	return adjust_visor(user) ? CLICK_ACTION_SUCCESS : CLICK_ACTION_BLOCKING
+
+/obj/item/clothing/head/helmet/space/can_visor_toggling()
+	return has_visor || can_toggle
 
 /obj/item/clothing/suit/space
 	name = "Space suit"

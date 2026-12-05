@@ -911,6 +911,21 @@
 	if(.)
 		config_entry_value *= 10 //documented as seconds in config.txt
 
+/// Virtual memory size of the server process, in MiB, at which admins are warned once per round. 0 disables
+/datum/config_entry/number/vsz_warn_mb
+	default = 3500
+	min_val = 0
+
+/// Virtual memory size of the server process, in MiB, at which a non-recallable shuttle is called once per round. 0 disables
+/datum/config_entry/number/vsz_evac_mb
+	default = 3800
+	min_val = 0
+
+/// Virtual memory size of the server process, in MiB, at which the round ends at once. 0 disables
+/datum/config_entry/number/vsz_end_mb
+	default = 3900
+	min_val = 0
+
 /// Pop requirement for the server to be removed from the hub
 /datum/config_entry/number/max_hub_pop
 	min_val = 0
