@@ -25,9 +25,6 @@ SUBSYSTEM_DEF(sounds)
 	/// higher reserve position - decremented and incremented to reserve sound channels, anything above this is reserved. The channel at this index is the highest unreserved channel.
 	var/channel_reserve_high
 
-	/// All valid sound files in the sound directory
-	var/list/all_sounds
-
 	/* Sound caching */
 	/// k:v list of file_path : length
 	VAR_PRIVATE/list/sound_lengths
@@ -61,28 +58,8 @@ SUBSYSTEM_DEF(sounds)
 		"mp3" = TRUE
 	)
 
-	// Currently set to private as I would prefer you use byond_sound_formats but you can unprivate it if you have a valid use!
-	// Put more common extensions first to speed this up a bit (So only ogg and mp3 lol.)
-	/// Similar to byond_sound_formats, a list of sound formats that work in byond.
-	VAR_PRIVATE/static/list/byond_sound_extensions = list(
-		".ogg",
-		".mp3",
-		".mid",
-		".midi",
-		".mod",
-		".it",
-		".s3m",
-		".xm",
-		".oxm",
-		".wav",
-		//".raw", See byond_sound_formats
-		".wma",
-		".aiff"
-	)
-
 /datum/controller/subsystem/sounds/Initialize()
 	setup_available_channels()
-	find_all_available_sounds()
 	init_sound_keys()
 
 	if(!(RUSTLIB))
@@ -108,19 +85,14 @@ SUBSYSTEM_DEF(sounds)
 	channel_random_low = 1
 	channel_reserve_high = length(channel_list)
 
-/datum/controller/subsystem/sounds/proc/find_all_available_sounds()
-	all_sounds = list()
-	all_sounds = pathwalk("sound/", byond_sound_extensions)
-
 /// Removes a channel from using list.
 /datum/controller/subsystem/sounds/proc/free_sound_channel(channel)
 	var/text_channel = num2text(channel)
 	var/using = using_channels[text_channel]
 	using_channels -= text_channel
-	if(using != DATUMLESS) // datum channel
-		using_channels_by_datum[using] -= channel
-		if(!length(using_channels_by_datum[using]))
-			stop_tracking_datum(using)
+	using_channels_by_datum[using] -= channel
+	if(using != DATUMLESS && !length(using_channels_by_datum[using])) // datum channel
+		stop_tracking_datum(using)
 	free_channel(channel)
 
 /// Frees all the channels a datum is using.

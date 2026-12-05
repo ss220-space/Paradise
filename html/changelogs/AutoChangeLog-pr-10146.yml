@@ -1,0 +1,4 @@
+author: "Dimempers"
+delete-after: True
+changes:
+  - add: "Добавлены 3 новых постера по мотивам Deadlock. (PR #10146)"

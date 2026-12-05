@@ -13,7 +13,7 @@ pub(crate) static INTERESTING_TILES: Mutex<Vec<InterestingTile>> = Mutex::new(Ve
 /// The current set of tiles BYOND wants the pressure of.
 /// Written to via BYOND call.
 /// Read from and cleared via BYOND call.
-pub(crate) static TRACKED_PRESSURE_TILES: Mutex<Vec<(i32, i32, usize)>> = Mutex::new(Vec::new());
+pub(crate) static TRACKED_PRESSURE_TILES: Mutex<Vec<(i16, i16, usize)>> = Mutex::new(Vec::new());
 
 /// How long the last tick took, in milliseconds.
 pub(crate) static TICK_TIME: AtomicUsize = AtomicUsize::new(0);

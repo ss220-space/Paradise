@@ -65,6 +65,7 @@ GLOBAL_DATUM_INIT(_preloader, /datum/dmm_suite/preloader, new())
 	var/watch = start_watch()
 	log_debug("[measureOnly ? "Measuring" : "Loading"] map: [fname]")
 
+	loads_running++
 	try
 		LM.index = 1
 		while(dmmRegex.Find(map_data, LM.index))
@@ -162,9 +163,11 @@ GLOBAL_DATUM_INIT(_preloader, /datum/dmm_suite/preloader, new())
 			CHECK_TICK
 	catch(var/exception/e)
 		GLOB._preloader.reset()
+		end_load()
 		throw e
 
 	GLOB._preloader.reset()
+	end_load()
 	log_debug("Loaded map in [stop_watch(watch)]s.")
 	qdel(LM)
 
@@ -523,3 +526,9 @@ GLOBAL_DATUM_INIT(_preloader, /datum/dmm_suite/preloader, new())
 	name = "Turf Passthrough"
 	icon_state = "noop" // now turf passthrought won't mess with other structures like lattice or plates in space on ruin maps in map editor. it was too much annoyng before the change. noop icon added in areas.dmi as well
 	init_air = FALSE
+
+/// Ends one `load_map()`. Nothing reads the model cache between loads, so it is emptied once the last running load ends.
+/datum/dmm_suite/proc/end_load()
+	loads_running--
+	if(!loads_running)
+		modelCache.Cut()

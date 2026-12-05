@@ -22,8 +22,8 @@
 		return
 
 	var/datum/gas_mixture/fire = new()
-	fire.set_toxins(10)
-	fire.set_oxygen(4)
+	fire.set_gas(/datum/gas/plasma, 10)
+	fire.set_gas(/datum/gas/oxygen, 4)
 	fire.set_temperature(500)
 	T.blind_release_air(fire)
 
