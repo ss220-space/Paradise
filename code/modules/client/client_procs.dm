@@ -38,13 +38,10 @@
 
 	// src should always be a UID; if it isn't, warn instead of failing entirely
 	if(href_list["src"])
-		hsrc = locateUID(href_list["src"])
-		// Only a \ref ("[0x...]") falls back to locate(); a stale UID would otherwise reach a tag lookup
-		if(!hsrc && findtext(href_list["src"], "\[0x", 1, 4))
-			hsrc = locate(href_list["src"])
-			if(hsrc)
-				var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
-				stack_trace("Got \\ref-based src in topic from [src] for [hsrc_info], should be UID: [href]")
+		hsrc = locate_topic_src(href_list["src"])
+		if(hsrc && findtext(href_list["src"], "\[0x", 1, 4))
+			var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
+			stack_trace("Got \\ref-based src in topic from [src] for [hsrc_info], should be UID: [href]")
 
 	// asset_cache
 	var/asset_cache_job

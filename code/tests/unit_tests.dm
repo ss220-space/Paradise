@@ -79,6 +79,7 @@
 #include "test_tgui_panel_vv.dm"
 #include "test_timer_sanity.dm"
 #include "test_topic_log_masks_key.dm"
+#include "test_topic_src_resolution.dm"
 #include "test_touch_records.dm"
 #include "test_tts_seeds_explorer_refs.dm"
 #include "test_tts_silero.dm"
