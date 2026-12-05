@@ -34,6 +34,8 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 	var/refid = UID_of(thing)
 	// Lists are linked by their address, never by \ref: [/proc/locate_vv_href] refuses a list \ref.
 	var/link_ref = islist ? list_address : refid
+	// An edit replaces a list var with a copy, so the window of a list with an address is named after the address.
+	var/window_id = (islist && list_address) ? "list[md5(list_address)]" : refid
 	var/icon/sprite
 	var/hash
 
@@ -164,7 +166,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 				var filter_text = document.getElementById('filter');
 				filter_text.focus();
 				filter_text.select();
-				var lastsearch = getCookie("[refid][cookieoffset]search");
+				var lastsearch = getCookie("[window_id][cookieoffset]search");
 				if(lastsearch) {
 					filter_text.value = lastsearch;
 					updateSearch();
@@ -218,7 +220,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 				}
 
 				last_filter = filter;
-				document.cookie="[refid][cookieoffset]search="+encodeURIComponent(filter);
+				document.cookie="[window_id][cookieoffset]search="+encodeURIComponent(filter);
 
 			}
 
@@ -357,7 +359,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 	if(ui_scale && window_scaling)
 		size_string = "size=[475 * window_scaling]x[650 * window_scaling]"
 
-	src << browse(html, "window=variables[refid];[size_string]")
+	src << browse(html, "window=variables[window_id];[size_string]")
 
 /client/proc/vv_update_display(datum/thing, span, content)
 	src << output("[span]:[content]", "variables[UID_of(thing)].browser:replace_span")
