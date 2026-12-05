@@ -18,6 +18,44 @@ import { prependDefines } from './lib/tgs';
 
 export const TGS_MODE = process.env.CBT_BUILD_MODE === 'TGS';
 
+/**
+ * Fails when a running DreamDaemon holds a build output (Windows locks open
+ * files), the same check DreamMaker() makes on the files it writes.
+ */
+function assertOutputNotLocked(name: string): void {
+  try {
+    fs.closeSync(fs.openSync(name, 'r+'));
+  } catch (err: unknown) {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? err.code : undefined;
+    if (code === 'EBUSY') {
+      Juke.logger.error(`File '${name}' is locked by the DreamDaemon process.`);
+      Juke.logger.error('Stop the currently running server and try again.');
+      throw new Juke.ExitCode(1);
+    }
+  }
+}
+
+/**
+ * Puts a finished build output in place with a single rename, so a server
+ * that starts during a build reads either the old file or the new one,
+ * never a missing or half-written one.
+ */
+function replaceBuildOutput(from: string, to: string): void {
+  try {
+    fs.renameSync(from, to);
+  } catch (err: unknown) {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? err.code : undefined;
+    if (code === 'EBUSY' || code === 'EPERM' || code === 'EACCES') {
+      Juke.logger.error(`File '${to}' is in use by another process.`);
+      Juke.logger.error('Stop the currently running server and try again.');
+      throw new Juke.ExitCode(1);
+    }
+    throw err;
+  }
+}
+
 export const DME_NAME = 'paradise';
 
 Juke.chdir('../..', import.meta.url);
@@ -222,12 +260,26 @@ export const DmTarget = new Juke.Target({
     return [`${DME_NAME}.dmb`, `${DME_NAME}.rsc`];
   },
   executes: async ({ get }) => {
-    await DreamMaker(`${DME_NAME}.dme`, {
-      defines: ['CBT', ...get(DefineParameter)],
-      warningsAsErrors: get(WarningParameter).includes('error'),
-      ignoreWarningCodes: get(NoWarningParameter),
-      namedDmVersion: get(DmVersionParameter),
-    });
+    // DreamDaemon looks for the .rsc under the .dmb's own base name, so the
+    // pair is compiled under a temporary name and both files are renamed.
+    const buildName = `${DME_NAME}.build`;
+    // Fail before a long compile, not after it, when a server holds the outputs.
+    assertOutputNotLocked(`${DME_NAME}.dmb`);
+    assertOutputNotLocked(`${DME_NAME}.rsc`);
+    Juke.rm(`${buildName}.*`);
+    fs.copyFileSync(`${DME_NAME}.dme`, `${buildName}.dme`);
+    try {
+      await DreamMaker(`${buildName}.dme`, {
+        defines: ['CBT', ...get(DefineParameter)],
+        warningsAsErrors: get(WarningParameter).includes('error'),
+        ignoreWarningCodes: get(NoWarningParameter),
+        namedDmVersion: get(DmVersionParameter),
+      });
+    } finally {
+      Juke.rm(`${buildName}.dme`);
+    }
+    replaceBuildOutput(`${buildName}.rsc`, `${DME_NAME}.rsc`);
+    replaceBuildOutput(`${buildName}.dmb`, `${DME_NAME}.dmb`);
   },
 });
 
@@ -362,7 +414,17 @@ export const TguiTarget = new Juke.Target({
     'tgui/public/tgui-say.bundle.css',
     'tgui/public/tgui-say.bundle.js',
   ],
-  executes: () => bun('./tgui', 'tgui:build'),
+  executes: async () => {
+    // rspack overwrites bundles in place, and a server starting mid-build
+    // would hash an empty file into the asset cache.
+    const stagingDir = 'tgui/public/.build';
+    Juke.rm(stagingDir, { recursive: true });
+    await bun('./tgui', 'tgui:build', '--outputPath', 'public/.build');
+    for (const name of fs.readdirSync(stagingDir)) {
+      replaceBuildOutput(`${stagingDir}/${name}`, `tgui/public/${name}`);
+    }
+    Juke.rm(stagingDir, { recursive: true });
+  },
 });
 
 export const TguiTscTarget = new Juke.Target({
@@ -428,6 +490,7 @@ export const TguiCleanTarget = new Juke.Target({
   executes: async () => {
     Juke.rm('node_modules', { recursive: true });
     Juke.rm('tgui/public/.tmp', { recursive: true });
+    Juke.rm('tgui/public/.build', { recursive: true });
     Juke.rm('tgui/public/*.map');
     Juke.rm('tgui/public/*.{chunk,bundle,hot-update}.*');
     Juke.rm('tgui/packages/tgfont/dist', { recursive: true });
