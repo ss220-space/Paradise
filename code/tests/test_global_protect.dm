@@ -1,3 +1,5 @@
+// GLOBAL_PROTECT expands to nothing in TESTING builds.
+#ifndef TESTING
 /// Globals passed to GLOBAL_PROTECT can't be read or edited through VV.
 /datum/unit_test/global_protect
 
@@ -15,3 +17,4 @@
 	TEST_ASSERT_EQUAL(edited_command, old_command, "A refused edit changed shutdown_shell_command")
 
 	TEST_ASSERT(GLOB.can_vv_get("master_mode"), "An unprotected global can't be read through VV")
+#endif
