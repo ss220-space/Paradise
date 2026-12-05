@@ -776,10 +776,6 @@
 	desc = "Автоматический дробовик, собранный Вазеком вокруг осколка павшего Колосса. Грубая, но рабочая сборка. \
 			В обычном режиме принимает картечь 12-го калибра; в режиме Колосса питается металлом и пласталью. \
 			Режим переключается особым действием оружия."
-	gender = MALE
-	icon = 'icons/obj/weapons/projectile.dmi'
-	lefthand_file = 'icons/mob/inhands/guns_lefthand.dmi'
-	righthand_file = 'icons/mob/inhands/guns_righthand.dmi'
 	icon_state = "colossus_shotgun"
 	item_state = "colossus_shotgun"
 	/// FALSE = Mode 1 (conventional 12g from the internal shot tube), TRUE = Mode 2 (metal / plasteel charges).
@@ -793,9 +789,7 @@
 	/// Charges generated per consumed plasteel sheet.
 	var/charges_per_plasteel = 2
 	var/semicd = FALSE
-	mag_type = /obj/item/ammo_box/magazine/internal/shot
 	fire_sound = 'sound/weapons/gunshots/1shotgun_auto.ogg'
-	weapon_weight = WEAPON_HEAVY
 	recoil = GUN_RECOIL_HIGH
 	accuracy = GUN_ACCURACY_SHOTGUN
 	fire_delay = 4
