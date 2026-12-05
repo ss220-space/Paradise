@@ -239,8 +239,6 @@ pub(crate) const WIND_ACCELERATION: f32 = 0.05;
 /// [0.0, f32::INFINITY]
 pub(crate) const WIND_SPEED: f32 = 0.5;
 
-pub(crate) const WIND_SPEED_MULTIPLIER: f32 = WIND_SPEED * BYOND_WIND_MULTIPLIER;
-
 /// A hard cap on how strong wind can become.
 /// [0.0, f32::INFINITY]
 pub(crate) const MAX_WIND: f32 = f32::INFINITY;
@@ -249,13 +247,120 @@ pub(crate) const MAX_WIND: f32 = f32::INFINITY;
 /// [0.0, f32::INFINITY]
 pub(crate) const TEMPERATURE_FLOW_RATE: f32 = 0.2;
 
-/// Direct multiplier on strength of wind reported to BYOND.
+/// Pressure-flux model: the tick length the per-tick speeds below were tuned at, in seconds. Speeds
+/// are set per game second; a tick of this length runs exactly the tuned per-tick values.
+pub(crate) const FLUX_TUNING_TICK_SECONDS: f32 = 0.15;
+
+/// Pressure-flux model: the shortest and longest game time one tick may cover, in seconds. Longer
+/// ticks (lag, a paused subsystem) are cut to the longest, so the air never takes one huge step.
+pub(crate) const FLUX_TICK_SECONDS_MIN: f32 = 0.05;
+pub(crate) const FLUX_TICK_SECONDS_MAX: f32 = 0.25;
+
+/// The tick length MILLA's per-tick rules besides air flow (reactions, hotspot growth, wall heat
+/// conduction, sealed-tile cooling) were written for, in seconds: a tick this long runs each rule's
+/// amount as it is, a shorter one scales it down to keep the amount per game second
+/// (`simulate::reaction_scale`, D-033). Not FLUX_TUNING_TICK_SECONDS.
+pub(crate) const REACTION_REFERENCE_TICK_SECONDS: f32 = 0.25;
+
+/// Below this share of a stock, a per-tick amount scales linearly with the tick length: the exact
+/// scale differs from it by less than a millionth of itself.
+pub(crate) const REACTION_SCALE_LINEAR_SHARE: f32 = 1e-6;
+
+/// Pressure-flux model: the longest substep of the implicit solve, in seconds. The solve's error
+/// grows with the step (the 10x10 room vents ~22 % slower at 0.25 s steps than at 0.1 s), so a
+/// longer tick is solved in equal substeps; ticks up to this length take one solve. Mixing runs once
+/// per substep too: the swap is explicit, so its share per border (FLUX_MIXING_RATE times the
+/// substep, 0.2 at most) must stay at most 0.25, or a tile with four open borders could give away
+/// more than it holds.
+pub(crate) const FLUX_SUBSTEP_SECONDS_MAX: f32 = FLUX_TUNING_TICK_SECONDS;
+
+/// Pressure-flux model: conductance between two open neighbouring tiles, per game second (100 per
+/// 0.15 s tick). Large, so a room evens out its pressure within a tick or two, as sound would.
+pub(crate) const FLUX_CONDUCTANCE: f32 = 100.0 / FLUX_TUNING_TICK_SECONDS;
+
+/// Pressure-flux model: the fastest vent conductance (tile to space), per game second. A 10x10 room
+/// with a 1-tile hole reaches 10 % pressure in about 0.75 s.
+pub(crate) const FLUX_VENT_CONDUCTANCE_MAX: f32 = 840.0;
+
+/// Pressure-flux model: the slowest vent conductance, per game second. The same room takes about
+/// 1.5 s, inside the real-life band of 1.2-1.9 s.
+pub(crate) const FLUX_VENT_CONDUCTANCE_MIN: f32 = 230.0;
+
+/// Pressure-flux model: the vent conductance until BYOND sets one.
+pub(crate) const FLUX_VENT_CONDUCTANCE_DEFAULT: f32 = FLUX_VENT_CONDUCTANCE_MAX;
+
+/// Pressure-flux model: over-relaxation factor of the SOR solve.
+pub(crate) const FLUX_OMEGA: f64 = 1.85;
+
+/// Pressure-flux model: the solve stops when no tile's amount moves by more than this many moles in
+/// a pass, plus FLUX_TOLERANCE_RELATIVE of the tile's amount.
+pub(crate) const FLUX_TOLERANCE: f64 = 1e-3;
+pub(crate) const FLUX_TOLERANCE_RELATIVE: f64 = 1e-6;
+
+/// Pressure-flux model: most SOR passes per tick and level; beyond it the level falls back to the
+/// legacy solver for that tick.
+pub(crate) const FLUX_MAX_PASSES: usize = 400;
+
+/// Pressure-flux model: share of the smaller side's moles two open neighbours swap to mix their
+/// gases, per game second: today's diffusion rate per 0.15 s tick.
+pub(crate) const FLUX_MIXING_RATE: f32 = DIFFUSION_SPEED / FLUX_TUNING_TICK_SECONDS;
+
+/// Pressure-flux model: share of the swapped gases' heat that crosses with them when two open
+/// neighbours mix, so heat spreads in still air at today's rate (legacy weighs the heat that flows
+/// in by TEMPERATURE_FLOW_RATE).
+pub(crate) const FLUX_HEAT_MIXING_RATE: f32 = TEMPERATURE_FLOW_RATE;
+
+/// AIR_MODEL values.
+pub(crate) const AIR_MODEL_LEGACY: u8 = 0;
+pub(crate) const AIR_MODEL_FLUX: u8 = 1;
+
+/// Direct multiplier on strength of wind reported to BYOND (legacy model).
 /// [0.0, f32::INFINITY]
 pub(crate) const BYOND_WIND_MULTIPLIER: f32 = 0.5;
+
+/// The moles in a tile of standard air (101.325 kPa at 20 degrees C), as DM's MOLES_CELLSTANDARD.
+pub(crate) const MOLES_CELLSTANDARD: f32 =
+    ONE_ATMOSPHERE * TILE_VOLUME / (T20C * R_IDEAL_GAS_EQUATION);
+
+/// Flux model: the dynamic pressure from which a tile's outgoing flow is reported as WIND,
+/// q = |flow|^2 * MOLES_CELLSTANDARD / moles, with the flow in tiles of standard air per second.
+/// The q at which a zero-gravity human is thrown at the 18a tuning (D-051).
+pub(crate) const WIND_REPORT_Q: f32 = 240.0;
+
+/// Flux model: the fewest moles the WIND report divides by, so a tile the flow emptied has a
+/// finite dynamic pressure. DM's push uses the same floor.
+pub(crate) const WIND_REPORT_MOLES_MIN: f32 = 1e-3;
 
 /// The smallest temperature allowed for the purpose of caluclating pressure.
 /// Prevents weirdness from absolute-zero gas having no pressure at all.
 pub(crate) const MINIMUM_TEMPERATURE_FOR_PRESSURE: f32 = 1.0;
+
+/// How many values a watched tile's summary takes up: the pressure, a bitmask of the gases, then
+/// the moles of the gases in WATCHED_SCRUB_GASES.
+pub(crate) const WATCHED_TILE_SIZE: usize = 3;
+
+/// The gases whose moles a watched tile's summary adds up: what a mapped scrubber filters
+/// (`vent_scrubber/on` in BYOND). A scrubber filtering only some of them can't find more than this
+/// sum, so it skips reading the tile while the sum is under MINIMUM_MOLE_COUNT by more than a
+/// rounding error (SCRUBBER_WATCHED_MOLES_LIMIT in BYOND).
+pub(crate) const WATCHED_SCRUB_GASES: [usize; 3] = [GAS_CO2, GAS_PLASMA, GAS_N2O];
+
+/// How many moles of a gas a watched tile needs for its bit to be set.
+/// A scrubber scrubs when its gases add up to more than 0.01 moles (MINIMUM_MOLE_COUNT in BYOND).
+/// With every gas at or under this, all GAS_COUNT gases together stay under that, so a scrubber
+/// that sees none of its gases' bits would not have scrubbed anyway.
+pub(crate) const WATCHED_GAS_PRESENT_MOLES: f32 = 0.0004;
+
+/// What a watched tile reports when MILLA doesn't have it: a negative pressure, which BYOND reads
+/// as "unknown, read the air the normal way", every gas bit set, and the largest scrubbed moles.
+pub(crate) const WATCHED_TILE_UNKNOWN: (f32, u32, f32) = (-1.0, (1 << GAS_COUNT) - 1, f32::MAX);
+
+/// Length of a turf's milla_data list that milla_load_turfs() reads: airtight sides (4), atmos mode
+/// and environment (2), gases (GAS_COUNT), temperature (1), superconductivity (4).
+pub(crate) const LOADED_TILE_DATA_LEN: usize = 4 + 2 + GAS_COUNT + 1 + 4;
+
+/// The same list with the vertical links (open up, open down) at the end.
+pub(crate) const LOADED_TILE_DATA_LEN_VERTICAL: usize = LOADED_TILE_DATA_LEN + 2;
 
 pub(crate) const MINIMUM_MOLE_COUNT: f32 = 0.01;
 pub(crate) const MOLES_GAS_VISIBLE: f32 = 0.25;

@@ -38,7 +38,7 @@ GLOBAL_DATUM_INIT(space_manager, /datum/zlev_manager, new())
 	// Then, we take care of unmanaged z levels
 	// They get the default linkage of SELFLOOPING
 	for(var/i = k, i <= world.maxz, i++)
-		milla_init_z(k)
+		milla_init_z(i)
 		z_list["[i]"] = new /datum/space_level(i)
 	initialized = 1
 

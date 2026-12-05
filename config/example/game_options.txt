@@ -13,6 +13,26 @@ REVIVAL_CLONING 1
 ## Amount of time (in hundredths of seconds) for which a brain retains the "spark of life" after the person's death (set to -1 for infinite)
 REVIVAL_BRAIN_LIFE -1
 
+### AIR ###
+## How fast a hull breach vents: the conductance from a tile to space per game second, read when the air subsystem starts.
+## Allowed range 230-840 (values outside it are clamped). 840 vents a 10x10 room to 10% pressure in about 0.75 s, 230 in about 1.5 s.
+MILLA_VENT_CONDUCTANCE 230
+
+## Wind push. Force F = AIR_PUSH_FORCE_SCALE * q, where q = flow^2 * standard tile moles / tile moles is the dynamic pressure of
+## the wind MILLA reports (flow in tiles of standard air per second); grip R = mass * gravity * grip (walking, lying, no-slip shoes, magboots).
+## The outcome follows r = F / R: from AIR_PUSH_R_SOUND mobs hear the wind, from AIR_PUSH_R_STAGGER they stagger a step,
+## from AIR_PUSH_R_SLIP they slip and fall, from AIR_PUSH_R_THROW they are thrown. Read at the start of each air cycle.
+## A throw goes 2 tiles at AIR_PUSH_R_THROW and grows to 7 tiles at three times it.
+## Tuned for the flux air model at MILLA_VENT_CONDUCTANCE 230: next to a fresh 1-tile breach a standing human is thrown,
+## 2-3 tiles away slips, a few tiles further staggers. The legacy model's wind is not tuned for this.
+AIR_PUSH_FORCE_SCALE 2.5
+AIR_PUSH_R_SOUND 0.25
+AIR_PUSH_R_STAGGER 0.5
+AIR_PUSH_R_SLIP 2
+AIR_PUSH_R_THROW 12
+## The most wind throws per game second on the whole server; the rest slip instead.
+AIR_PUSH_THROW_CAP 100
+
 ### AUTO TOGGLE OOC DURING ROUND ###
 #Uncomment this if you want OOC to be automatically disabled during the round, it will be enabled during the lobby and after the round end results.
 #AUTO_TOGGLE_OOC_DURING_ROUND

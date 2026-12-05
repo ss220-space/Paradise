@@ -36,29 +36,20 @@
 	. = ..()
 	if(node)
 		node.disconnect(src)
-		node.defer_build_network()
 		node = null
 	if(above)
 		above.disconnect(src)
-		above.defer_build_network()
 		above = null
 	if(below)
 		below.disconnect(src)
-		below.defer_build_network()
 		below = null
 
 /obj/machinery/atmospherics/pipe/multiz/disconnect(obj/machinery/atmospherics/reference)
 	if(reference == node)
-		if(istype(node, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
 		node = null
 	if(reference == above)
-		if(istype(above, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
 		above = null
 	if(reference == below)
-		if(istype(below, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
 		below = null
 
 	check_nodes_exist()

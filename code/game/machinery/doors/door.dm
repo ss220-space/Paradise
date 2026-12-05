@@ -71,8 +71,15 @@
 		layer = initial(layer)
 
 /obj/machinery/door/setDir(newdir)
+	var/list/old_locs = width > 1 ? locs.Copy() : null
 	. = ..()
 	update_dir()
+	// Wide doors cover different tiles after turning.
+	if(!old_locs)
+		return
+	for(var/turf/old_turf as anything in old_locs)
+		old_turf.recalculate_atmos_connectivity()
+	recalculate_atmos_connectivity()
 
 /obj/machinery/door/power_change(forced = FALSE)
 	. = ..()
@@ -134,9 +141,9 @@
 				INVOKE_ASYNC(src, PROC_REF(do_animate), "deny")
 
 /obj/machinery/door/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+	var/list/old_locs = locs.Copy()
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_locs)
 
 	if(width > 1)
 		if(dir in list(EAST, WEST))
@@ -441,6 +448,7 @@
 	layer = closingLayer
 	sleep(0.5 SECONDS)
 	set_density(TRUE)
+	closing_turned_solid()
 	sleep(0.5 SECONDS)
 	update_icon()
 	if(visible && !glass)
@@ -453,6 +461,10 @@
 	else
 		crush()
 	return TRUE
+
+/// Called by close() halfway through, once the door is dense but still DOOR_CLOSING.
+/obj/machinery/door/proc/closing_turned_solid()
+	return
 
 /obj/machinery/door/proc/CheckForMobs()
 	if(locate(/mob/living) in get_turf(src))

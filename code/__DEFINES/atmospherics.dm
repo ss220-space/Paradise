@@ -269,12 +269,36 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 
 /// The number of values per interesting tile.
 #define MILLA_INTERESTING_TILE_SIZE MILLA_INDEX_NUCLEAR_PARTICLES
+
+// Indexes for watched tiles, from get_watched_atmos_tiles(). How watched tiles work: SSair.watched_tiles
+// Must match the order in rust/src/milla/api.rs
+/// The tile's pressure in kPa, worked out like return_pressure(). Negative when MILLA doesn't have the tile.
+#define MILLA_WATCHED_PRESSURE 1
+/// Bitmask of the gases on the tile, see MILLA_WATCHED_GAS_BIT()
+#define MILLA_WATCHED_GASES 2
+/// The moles of the MILLA_WATCHED_SCRUB_GAS_BITS gases on the tile, each counted only above MOLAR_ACCURACY as get_air() keeps them.
+#define MILLA_WATCHED_SCRUB_MOLES 3
+
+/// The number of values per watched tile.
+#define MILLA_WATCHED_TILE_SIZE MILLA_WATCHED_SCRUB_MOLES
+
+/// The bit of MILLA_WATCHED_GASES for a MILLA index like MILLA_INDEX_OXYGEN.
+/// MILLA sets it when the tile has more than 0.0004 moles of that gas, see WATCHED_GAS_PRESENT_MOLES in rust/src/milla/constants.rs
+#define MILLA_WATCHED_GAS_BIT(milla_index) (1 << ((milla_index) - MILLA_INDEX_OXYGEN))
+/// Every bit of MILLA_WATCHED_GASES
+#define MILLA_WATCHED_ALL_GASES ((1 << GAS_TYPE_COUNT) - 1)
+/// The gases MILLA_WATCHED_SCRUB_MOLES adds up, the filter of a mapped /obj/machinery/atmospherics/unary/vent_scrubber/on.
+/// Must match WATCHED_SCRUB_GASES in rust/src/milla/constants.rs
+#define MILLA_WATCHED_SCRUB_GAS_BITS (MILLA_WATCHED_GAS_BIT(MILLA_INDEX_CARBON_DIOXIDE) | MILLA_WATCHED_GAS_BIT(MILLA_INDEX_PLASMA) | MILLA_WATCHED_GAS_BIT(MILLA_INDEX_NITROUS_OXIDE))
 /// Interesting because it needs a display update.
 #define MILLA_INTERESTING_REASON_DISPLAY (1<<0)
 /// Interesting because it's hot enough to start a fire. Excludes normal-temperature Lavaland tiles without an active fire.
 #define MILLA_INTERESTING_REASON_HOT (1<<1)
-/// Interesting because it has wind that can push stuff around.
+/// Interesting because it has wind that can push stuff around. In the flux air model: the dynamic pressure of the reported flow is at least MILLA_WIND_REPORT_Q.
 #define MILLA_INTERESTING_REASON_WIND (1<<2)
+/// The dynamic pressure (|flow|^2 * MOLES_CELLSTANDARD / moles) from which MILLA's flux model reports a tile as windy.
+/// Must match WIND_REPORT_Q in rust/src/milla/constants.rs
+#define MILLA_WIND_REPORT_Q 240
 /// Interesting because it has water vapor condensation
 #define MILLA_INTERESTING_REASON_CONDENSATION (1<<3)
 /// Interesting because it has radiation pulse

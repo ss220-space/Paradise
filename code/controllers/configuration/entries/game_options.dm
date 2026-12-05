@@ -19,6 +19,46 @@
 	integer = FALSE
 	min_val = 0
 
+/// How fast a hull breach vents in MILLA's flux air model: the conductance from a tile to space per game second. Read once when SSair starts. MILLA clamps it to 230-840; 840 vents a 10x10 room to 10 % pressure in about 0.75 s, 230 in about 1.5 s.
+/datum/config_entry/number/milla_vent_conductance
+	default = 230
+	integer = FALSE
+
+/// Wind push force scale: F = scale * q, q = |flow|^2 * MOLES_CELLSTANDARD / moles the dynamic pressure of the wind MILLA reports. Read by SSair at the start of each air cycle.
+/datum/config_entry/number/air_push_force_scale
+	default = AIR_PUSH_FORCE_SCALE_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r = F / R at which a mob hears the wind.
+/datum/config_entry/number/air_push_r_sound
+	default = AIR_PUSH_R_SOUND_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable staggers one step.
+/datum/config_entry/number/air_push_r_stagger
+	default = AIR_PUSH_R_STAGGER_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable slips.
+/datum/config_entry/number/air_push_r_slip
+	default = AIR_PUSH_R_SLIP_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the force ratio r at which a movable is thrown.
+/datum/config_entry/number/air_push_r_throw
+	default = AIR_PUSH_R_THROW_DEFAULT
+	integer = FALSE
+	min_val = 0
+
+/// Wind push: the most wind throws per game second on the whole server; the rest slip instead.
+/datum/config_entry/number/air_push_throw_cap
+	default = AIR_PUSH_THROW_CAP_DEFAULT
+	min_val = 0
+
 /datum/config_entry/keyed_list/multiplicative_movespeed
 	key_mode = KEY_MODE_TYPE
 	value_mode = VALUE_MODE_NUM
