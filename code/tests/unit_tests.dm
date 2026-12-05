@@ -87,6 +87,7 @@
 #include "test_vent_scrubber_params.dm"
 #include "test_vent_scrubber_threshold.dm"
 #include "test_vsz_guard.dm"
+#include "test_vv_list_address.dm"
 #include "test_vv_protect_datum.dm"
 #include "test_vv_readable_vars.dm"
 #include "test_washing.dm"
