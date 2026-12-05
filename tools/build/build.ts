@@ -11,12 +11,55 @@ import fs from 'node:fs';
 import Bun from 'bun';
 import Juke from './juke/index.js';
 import { bun } from './lib/bun';
-import { DreamDaemon, DreamMaker, NamedVersionFile } from './lib/byond';
+import {
+  DreamDaemon,
+  DreamMaker,
+  getDmIdentity,
+  NamedVersionFile,
+} from './lib/byond';
 import { downloadFile } from './lib/download';
 import { formatDeps } from './lib/helpers';
 import { prependDefines } from './lib/tgs';
 
 export const TGS_MODE = process.env.CBT_BUILD_MODE === 'TGS';
+
+/**
+ * Fails when a running DreamDaemon holds a build output (Windows locks open
+ * files), the same check DreamMaker() makes on the files it writes.
+ */
+function assertOutputNotLocked(name: string): void {
+  try {
+    fs.closeSync(fs.openSync(name, 'r+'));
+  } catch (err: unknown) {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? err.code : undefined;
+    if (code === 'EBUSY') {
+      Juke.logger.error(`File '${name}' is locked by the DreamDaemon process.`);
+      Juke.logger.error('Stop the currently running server and try again.');
+      throw new Juke.ExitCode(1);
+    }
+  }
+}
+
+/**
+ * Puts a finished build output in place with a single rename, so a server
+ * that starts during a build reads either the old file or the new one,
+ * never a missing or half-written one.
+ */
+function replaceBuildOutput(from: string, to: string): void {
+  try {
+    fs.renameSync(from, to);
+  } catch (err: unknown) {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? err.code : undefined;
+    if (code === 'EBUSY' || code === 'EPERM' || code === 'EACCES') {
+      Juke.logger.error(`File '${to}' is in use by another process.`);
+      Juke.logger.error('Stop the currently running server and try again.');
+      throw new Juke.ExitCode(1);
+    }
+    throw err;
+  }
+}
 
 export const DME_NAME = 'paradise';
 
@@ -46,17 +89,33 @@ const cutter_path = getCutterPath();
 
 const define_params_file = 'data/last_define_params.json'
 
-// Have compilation defines changed since last build?
-async function defineParametersChanged(defines: string[]): Promise<boolean> {
-  const defines_string = JSON.stringify(defines);
+/**
+ * The CLI defines and the compiler of a DM build. The compiler is not a juke
+ * input, so a BYOND upgrade with no code change would otherwise skip the build.
+ */
+async function buildParameters(
+  defines: string[],
+  namedDmVersion: string | null,
+): Promise<string> {
+  return JSON.stringify({ defines, dm: await getDmIdentity(namedDmVersion) });
+}
+
+// Have the build parameters changed since the last successful build?
+async function buildParametersChanged(params: string): Promise<boolean> {
   const params_file = Bun.file(define_params_file);
-  if(!await params_file.exists()) {
-    await params_file.write(defines_string);
+  if (!await params_file.exists()) {
     return true;
   }
-  const last_params = await params_file.text();
-  await params_file.write(defines_string);
-  return last_params !== defines_string;
+  return await params_file.text() !== params;
+}
+
+/**
+ * Records the parameters of a build whose outputs are in place. Called only after
+ * a successful build: a failed compile keeps the old outputs, and a marker
+ * written earlier would let the next run with the same parameters skip as up to date.
+ */
+async function saveBuildParameters(params: string): Promise<void> {
+  await Bun.file(define_params_file).write(params);
 }
 
 export const DefineParameter = new Juke.Parameter({
@@ -215,19 +274,43 @@ export const DmTarget = new Juke.Target({
     NamedVersionFile,
   ],
   outputs: async ({ get }) => {
-    if (get(DmVersionParameter) || await defineParametersChanged(get(DefineParameter))) {
-      // Always rebuild when a dm version is provided or CLI defines have changed from last run
+    let params: string;
+    try {
+      params = await buildParameters(get(DefineParameter), get(DmVersionParameter));
+    } catch {
+      // An unknown --dm-version throws here; executes() reports it as a target failure.
+      return [];
+    }
+    if (await buildParametersChanged(params)) {
       return [];
     }
     return [`${DME_NAME}.dmb`, `${DME_NAME}.rsc`];
   },
   executes: async ({ get }) => {
-    await DreamMaker(`${DME_NAME}.dme`, {
-      defines: ['CBT', ...get(DefineParameter)],
-      warningsAsErrors: get(WarningParameter).includes('error'),
-      ignoreWarningCodes: get(NoWarningParameter),
-      namedDmVersion: get(DmVersionParameter),
-    });
+    // DreamDaemon looks for the .rsc under the .dmb's own base name, so the
+    // pair is compiled under a temporary name and both files are renamed.
+    const buildName = `${DME_NAME}.build`;
+    const params = await buildParameters(get(DefineParameter), get(DmVersionParameter));
+    // Fail before a long compile, not after it, when a server holds the outputs.
+    assertOutputNotLocked(`${DME_NAME}.dmb`);
+    assertOutputNotLocked(`${DME_NAME}.rsc`);
+    Juke.rm(`${buildName}.*`);
+    fs.copyFileSync(`${DME_NAME}.dme`, `${buildName}.dme`);
+    try {
+      await DreamMaker(`${buildName}.dme`, {
+        defines: ['CBT', ...get(DefineParameter)],
+        warningsAsErrors: get(WarningParameter).includes('error'),
+        ignoreWarningCodes: get(NoWarningParameter),
+        namedDmVersion: get(DmVersionParameter),
+      });
+    } finally {
+      Juke.rm(`${buildName}.dme`);
+    }
+    // Once an output changes, a failed rename or save must not leave the old marker looking current.
+    Juke.rm(define_params_file);
+    replaceBuildOutput(`${buildName}.rsc`, `${DME_NAME}.rsc`);
+    replaceBuildOutput(`${buildName}.dmb`, `${DME_NAME}.dmb`);
+    await saveBuildParameters(params);
   },
 });
 
@@ -362,7 +445,17 @@ export const TguiTarget = new Juke.Target({
     'tgui/public/tgui-say.bundle.css',
     'tgui/public/tgui-say.bundle.js',
   ],
-  executes: () => bun('./tgui', 'tgui:build'),
+  executes: async () => {
+    // rspack overwrites bundles in place, and a server starting mid-build
+    // would hash an empty file into the asset cache.
+    const stagingDir = 'tgui/public/.build';
+    Juke.rm(stagingDir, { recursive: true });
+    await bun('./tgui', 'tgui:build', '--outputPath', 'public/.build');
+    for (const name of fs.readdirSync(stagingDir)) {
+      replaceBuildOutput(`${stagingDir}/${name}`, `tgui/public/${name}`);
+    }
+    Juke.rm(stagingDir, { recursive: true });
+  },
 });
 
 export const TguiTscTarget = new Juke.Target({
@@ -428,6 +521,7 @@ export const TguiCleanTarget = new Juke.Target({
   executes: async () => {
     Juke.rm('node_modules', { recursive: true });
     Juke.rm('tgui/public/.tmp', { recursive: true });
+    Juke.rm('tgui/public/.build', { recursive: true });
     Juke.rm('tgui/public/*.map');
     Juke.rm('tgui/public/*.{chunk,bundle,hot-update}.*');
     Juke.rm('tgui/packages/tgfont/dist', { recursive: true });
