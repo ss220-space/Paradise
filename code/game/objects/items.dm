@@ -612,6 +612,12 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 
 	return TRUE
 
+
+/// Called when a mob is manually attempting to unequip the item
+/// Returning FALSE will prevent the unequip from happening
+/obj/item/proc/can_mob_unequip(mob/user)
+	return TRUE
+
 /**
  * If we want to stop manual unequipping of item by hands, but only for user himself (almost NODROP)
  */
@@ -792,7 +798,7 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
  * * S - The [/obj/item/storage] that `src` is being inserted into.
  * * user - The mob trying to insert the item.
  */
-/obj/item/proc/can_enter_storage(obj/item/storage/S, mob/user)
+/obj/item/proc/can_enter_storage(obj/storage_item, mob/user)
 	return TRUE
 
 /**
