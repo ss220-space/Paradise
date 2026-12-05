@@ -688,6 +688,24 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 		user.tgui_say?.load()
 		user.fix_title_screen()
 
+/datum/preference_toggle/wine_compat_mode
+	name = "Режим совместимости (Linux Wine/Proton)"
+	description = "Убирает мерцание лобби и escape menu на Linux/Wine ценой сокрытия карты под ними."
+	preftoggle_bitflag = PREFTOGGLE_3_WINE_COMPAT_MODE
+	preftoggle_toggle = PREFTOGGLE_TOGGLE3
+	preftoggle_category = PREFTOGGLE_CATEGORY_GENERAL
+	enable_message = "Режим совместимости включён — лобби и escape menu больше *не должны* мерцать."
+	disable_message = "Режим совместимости выключен."
+	blackbox_message = "Toggle wine_compat_mode"
+
+/datum/preference_toggle/wine_compat_mode/set_toggles(client/user)
+	. = ..()
+	if(!istype(user))
+		return
+	ASYNC
+		user.escape_menu?.apply_wine_compat_mode()
+		user.fix_title_screen()
+
 /datum/preference_toggle/pain_blurb
 	name = "Переключить вывод боли на экран"
 	description = "Переключает перенос сообщений о боли из чата на основной экран."
