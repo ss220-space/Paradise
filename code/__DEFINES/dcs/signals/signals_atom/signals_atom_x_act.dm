@@ -65,8 +65,8 @@
 // Successful actions against an atom.
 ///Called from /atom/proc/tool_act (atom)
 #define COMSIG_TOOL_ATOM_ACTED_PRIMARY(tooltype) "tool_atom_acted_[tooltype]"
-///Called from /atom/proc/tool_act (atom)
-#define COMSIG_TOOL_ATOM_ACTED_SECONDARY(tooltype) "tool_atom_acted_[tooltype]"
+///Called from /atom/proc/tool_act (atom). The same signal as the primary one, as in tgstation: a listener hears both primary and secondary acts.
+#define COMSIG_TOOL_ATOM_ACTED_SECONDARY(tooltype) COMSIG_TOOL_ATOM_ACTED_PRIMARY(tooltype)
 
 /// Sent from [atom/proc/ranged_item_interaction], when this atom is left-clicked on by a mob with an item while not adjacent
 #define COMSIG_ATOM_RANGED_ITEM_INTERACTION "atom_ranged_item_interaction"

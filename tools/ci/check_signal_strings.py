@@ -12,7 +12,16 @@ RED = "\033[0;31m"
 GREEN = "\033[0;32m"
 NC = "\033[0m"
 
-SIGNAL_DEFINE_RE = re.compile(r'^\s*#define\s+(COMSIG_\w+)\s+"([^"]*)"')
+SIGNAL_DEFINE_RE = re.compile(r'^\s*#define\s+(COMSIG_\w+)(?:\(([^)]*)\))?\s+"([^"]*)"')
+
+
+def normalize_signal(signal: str, params: str | None) -> str:
+    """Replace each `[param]` in a macro's string with its position, so `"a_[x]"` and `"a_[y]"` compare equal."""
+    if not params:
+        return signal
+    for index, param in enumerate(name.strip() for name in params.split(",")):
+        signal = signal.replace(f"[{param}]", f"[${index + 1}]")
+    return signal
 
 
 def print_error(message: str, filename: str, line_number: int):
@@ -23,7 +32,7 @@ def print_error(message: str, filename: str, line_number: int):
 
 
 def collect_signal_defines(root: str):
-    """Return {signal string: [(name, file, line), ...]} for every COMSIG_ define with a string value."""
+    """Return {signal string: [(name, file, line), ...]} for every COMSIG_ define or macro with a string value."""
     defines = {}
     for path in sorted(glob.glob(os.path.join(root, "code", "**", "*.dm"), recursive=True)):
         with open(path, encoding="utf-8-sig", errors="replace") as file:
@@ -31,8 +40,8 @@ def collect_signal_defines(root: str):
                 match = SIGNAL_DEFINE_RE.match(line)
                 if not match:
                     continue
-                name, signal = match.groups()
-                defines.setdefault(signal, []).append((name, os.path.relpath(path, root), line_number))
+                name, params, signal = match.groups()
+                defines.setdefault(normalize_signal(signal, params), []).append((name, os.path.relpath(path, root), line_number))
     return defines
 
 

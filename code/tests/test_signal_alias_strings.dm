@@ -7,6 +7,7 @@
 	. = ..()
 	RegisterSignal(target, signal, PROC_REF(on_signal))
 
+/// Adds one to `count` each time the signal reaches `source`.
 /datum/signal_alias_counter/proc/on_signal(datum/source)
 	SIGNAL_HANDLER
 	count++
