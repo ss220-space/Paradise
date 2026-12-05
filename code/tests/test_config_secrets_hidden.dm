@@ -1,0 +1,45 @@
+/// Config entries holding keys, webhook tokens or contact data can't be read or changed through VV,
+/// and the localhost admin switch can't be changed. No `usr` here, as for an admin without R_PERMISSIONS.
+/datum/unit_test/config_secrets_hidden
+
+/datum/unit_test/config_secrets_hidden/Run()
+	var/static/list/hidden_types = list(
+		/datum/config_entry/string/comms_password,
+		/datum/config_entry/string/ipintel_email,
+		/datum/config_entry/string/centcom_ban_db_url,
+		/datum/config_entry/str_list/discord_main_webhook_urls,
+		/datum/config_entry/str_list/discord_mentor_webhook_urls,
+		/datum/config_entry/str_list/discord_admin_webhook_urls,
+		/datum/config_entry/str_list/discord_requests_webhook_urls,
+	)
+	for(var/entry_type in hidden_types)
+		var/datum/config_entry/entry = config.entries_by_type[entry_type]
+		TEST_ASSERT(entry, "No config entry [entry_type]")
+		TEST_ASSERT(!entry.can_vv_get(NAMEOF(entry, config_entry_value)), "[entry_type] value can be read through VV")
+		TEST_ASSERT(!entry.can_vv_get(NAMEOF(entry, default)), "[entry_type] default can be read through VV")
+		check_locked(entry)
+
+	var/static/list/locked_types = list(
+		/datum/config_entry/flag/disable_localhost_admin,
+		/datum/config_entry/string/ipintel_domain,
+		/datum/config_entry/str_list/topic_filtering_whitelist,
+		/datum/config_entry/string/discord_admin_role_id,
+	)
+	for(var/entry_type in locked_types)
+		var/datum/config_entry/entry = config.entries_by_type[entry_type]
+		TEST_ASSERT(entry, "No config entry [entry_type]")
+		check_locked(entry)
+
+/// Fails if a VV edit of the entry's value is allowed or changes it. The value is put back before the asserts, which return on failure.
+/datum/unit_test/config_secrets_hidden/proc/check_locked(datum/config_entry/entry)
+	var/old_value = entry.config_entry_value
+	var/list/old_list = islist(old_value) ? old_value : null
+	var/list/old_list_copy = old_list?.Copy()
+	var/edit_allowed = entry.vv_edit_var(NAMEOF(entry, config_entry_value), "config_secrets_test")
+	var/changed = entry.config_entry_value != old_value || (old_list && old_list ~! old_list_copy)
+	if(old_list)
+		old_list.Cut()
+		old_list += old_list_copy
+	entry.config_entry_value = old_value
+	TEST_ASSERT(!edit_allowed, "[entry.type] value can be changed through VV")
+	TEST_ASSERT(!changed, "[entry.type] value changed on a refused VV edit")
