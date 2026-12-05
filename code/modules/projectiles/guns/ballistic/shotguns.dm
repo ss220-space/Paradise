@@ -872,7 +872,7 @@
 			balloon_alert(user, "сначала переключите режим")
 			return ITEM_INTERACT_BLOCKING
 		return ..() // Mode 1: everything else behaves exactly like the base weapon.
-	if(istype(tool, /obj/item/ammo_box) || istype(tool, /obj/item/ammo_casing)) // magazines, boxes, loose shells
+	if(istype(tool, isammobox(tool)) || istype(tool, isammocasing(tool))) // magazines, boxes, loose shells
 		balloon_alert(user, "режим колосса не принимает патроны")
 		return ITEM_INTERACT_BLOCKING
 	if(!is_sheet)
@@ -906,7 +906,7 @@
 	var/mob/living/user = gun_user
 	if(!user || !object || QDELETED(object) || object == src)
 		return
-	if(istype(object, /atom/movable/screen))
+	if(istype(object, is_screen_atom(object)))
 		return
 	var/list/modifiers = params2list(params)
 	if(modifiers[SHIFT_CLICK] || modifiers[MIDDLE_CLICK] || modifiers[RIGHT_CLICK] || modifiers[ALT_CLICK] || modifiers[CTRL_CLICK])
