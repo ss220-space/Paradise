@@ -356,6 +356,12 @@
 		calculate_params()
 	return ..()
 
+/atom/movable/screen/fullscreen/cursor_catcher/scope/get_get_click_overrite_turf(real = TRUE)
+	return real? crosshair_turf : given_turf
+
+/atom/movable/screen/fullscreen/cursor_catcher/scope/get_get_click_overrite_params()
+	return params2list(mouse_params)
+
 /atom/movable/screen/fullscreen/cursor_catcher/scope/calculate_params()
 	var/list/modifiers = params2list(mouse_params)
 	var/icon_x = text2num(LAZYACCESS(modifiers, VIS_X))
@@ -383,7 +389,7 @@
 		ny /= n
 	given_x = range_modifier * nx * ax
 	given_y = range_modifier * ny * ay
-	given_turf = locate(owner.x + floor(given_x / ICON_SIZE_X), owner.y + floor(given_y / ICON_SIZE_Y), owner.z)
+	given_turf = locate(owner.x + round(given_x / ICON_SIZE_X, 1), owner.y + round(given_y / ICON_SIZE_Y, 1), owner.z)
 	crosshair_turf = locate(owner.x + floor((icon_x - half_x + given_x) / ICON_SIZE_X), owner.y + floor((icon_y - half_y + given_y) / ICON_SIZE_Y), owner.z)
 
 /datum/action/zoom
