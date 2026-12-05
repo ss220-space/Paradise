@@ -20,6 +20,13 @@ GLOBAL_PROTECT(VVpixelmovement)
 		if(source.can_vv_get(var_name))
 			. += var_name
 
+/// Returns `text` with each `\[name]` part named in `var_names` replaced by that var of `source`, when `source` lets VV read it; other parts stay as written.
+/proc/vv_fill_vars(datum/source, text, list/var_names)
+	. = text
+	for(var/var_name in var_names)
+		if(source.can_vv_get(var_name))
+			. = replacetext(., "\[[var_name]]", "[source.vars[var_name]]")
+
 /**
  * Do they want you to include subtypes?
  *
