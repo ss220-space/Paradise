@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="../../"><link rel="stylesheet" href="dmdoc.css"><title>code/tests/AGENTS.md - SS1984</title></head><body><header><a href="index.html">SS1984</a> - <a href="index.html#modules">Modules</a> - <a href="index.html#types">Types</a></header><main><h1>Unit tests <aside>code/tests/AGENTS.md</aside> <a href="https://github.com/ss220-space/Paradise/blob/2fc8851415a70b612e18c0648c0db2e63469eef4/code/tests/AGENTS.md"><img src="git.png" width="16" height="16" title="code/tests/AGENTS.md"></a></h1><table class="summary" cellspacing="0"><tr><td colspan="2"><p>Applies to <code>code/tests/</code>. The repo-wide rules are in the root <a href="../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<h2 id="layout">Layout</h2>
+<ul>
+<li>One topic per file, <code>code/tests/test_&lt;name&gt;.dm</code>, flat in this folder. A file may hold several related tests.</li>
+<li>Add <code>#include &quot;test_&lt;name&gt;.dm&quot;</code> to <a href="unit_tests.dm"><code>unit_tests.dm</code></a> inside <code>#ifdef UNIT_TESTS</code>, keeping the list roughly alphabetical. CI (<code>tools/ci/unticked_files.py</code>) fails a test file that isn't included.</li>
+<li>A test is <code>/datum/unit_test/&lt;name&gt;/Run()</code>. Assert with the macros from <a href="_unit_test.dm"><code>_unit_test.dm</code></a>: <code>TEST_ASSERT</code>, <code>TEST_ASSERT_EQUAL</code>, <code>TEST_ASSERT_NULL</code>, <code>TEST_FAIL</code> and the rest.</li>
+</ul>
+<h2 id="writing-a-test">Writing a test</h2>
+<ul>
+<li>Create atoms with <code>allocate(type, ...)</code>: it places them in the test area and deletes them when the test ends. It refuses to run after the create-and-destroy test (<code>TEST_CREATE_AND_DESTROY</code> priority).</li>
+<li>Leave no state behind: delete what you made with <code>new</code> yourself, restore any global, config or subsystem value you changed, and don't depend on another test's leftovers.</li>
+<li>Unit tests can't create a <code>/client</code>, and there is no mock client. To test code that holds client references, use stand-in datums with the same vars; see <a href="test_hard_delete_client_refs.dm"><code>test_hard_delete_client_refs.dm</code></a>.</li>
+<li>To prove no reference is left, compare <code>refcount(thing)</code> against a baseline taken before the code under test runs (same file).</li>
+<li>A bug fix should come with a test that fails without the fix.</li>
+</ul>
+<h2 id="running">Running</h2>
+<ul>
+<li>CI builds with <code>-DUNIT_TESTS -DCIBUILDING</code> (<code>.github/workflows/setup_build_artifact_unit_tests.yml</code>), loads the <code>test_tiny</code> map, starts MariaDB with every migration, and runs the server (<code>.github/workflows/run_unit_tests.yml</code>, <code>tools/ci/run_server.sh</code>). The run passes when <code>data/clean_run.lk</code> exists.</li>
+<li>Locally: uncomment <code>LOCAL_UNIT_TESTS</code> in <code>code/_compile_options.dm</code>, build and start the server; results go to <code>data/test_run-[DATE].log</code>. Never commit <code>LOCAL_UNIT_TESTS</code> uncommented. The <code>tools/build/build.sh dm-test</code> target (<code>bin/test.cmd</code>) doesn't work today: it doesn't define <code>UNIT_TESTS</code> and looks for <code>data/logs/ci/clean_run.lk</code>, not <code>data/clean_run.lk</code>.</li>
+<li>Map tests are a separate build with <code>-DMAP_TESTS</code>.</li>
+</ul></td></tr></table></main><footer>paradise.dme <a href="https://github.com/ss220-space/Paradise/tree/2fc8851415a70b612e18c0648c0db2e63469eef4">2fc8851</a> (master220) — <a href="https://github.com/SpaceManiac/SpacemanDMM/blob/master/crates/dmdoc/README.md">dmdoc 1.11.0</a></footer></body></html>
