@@ -89,6 +89,14 @@
 /// DB ID for the amount of achievements unlocked by the player.
 #define ACHIEVEMENTS_SCORE "Achievements Score"
 
+/// DB ID for the current survival series of the player.
+#define SURVIVAL_SERIES_SCORE "Survival Series"
+/// DB IDs for survival series milestones.
+#define SURVIVAL_MEDAL_5 "Survival Series 5"
+#define SURVIVAL_MEDAL_10 "Survival Series 10"
+#define SURVIVAL_MEDAL_25 "Survival Series 25"
+#define SURVIVAL_MEDAL_50 "Survival Series 50"
+
 /// preferences for the sound played when unlocking an achievement
 #define CHEEVO_SOUND_TADA "Tada Fanfare"
 #define CHEEVO_SOUND_JINGLE "Beeps Jingle"
@@ -106,3 +114,4 @@
 #define ACHIEVEMENT_CATEGORY_MAFIA "Мафия"
 #define ACHIEVEMENT_CATEGORY_SCORES "Статистика"
 #define ACHIEVEMENT_CATEGORY_DONATIONS "Пожертвования"
+#define ACHIEVEMENT_CATEGORY_SURVIVAL "Выживание"
