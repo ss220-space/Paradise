@@ -26,82 +26,27 @@ This project uses React. Take your time to read the guide:
 
 - [React guide](https://react.dev/learn)
 
-If you were already familiar with an older, Ractive-based tgui, and want
-to translate concepts between old and new tgui, read this
-[interface conversion guide](docs/converting-old-tgui-interfaces.md).
+Components come from [tgui-core](https://tgstation.github.io/tgui-core/); check its storybook before writing a new one.
 
 ## Pre-requisites
 
-You will need these programs to start developing in tgui:
-
-- [Node v20](https://nodejs.org/en/download/)
-- [Yarn v1.19+](https://yarnpkg.com/en/docs/install) (optional)
-- [Git Bash](https://git-scm.com/downloads)
-  or [MSys2](https://www.msys2.org/) (optional)
-
-**DO NOT install Chocolatey if Node installer asks you to!**
+- [Git Bash](https://git-scm.com/downloads) or another POSIX shell on Windows (optional; `bin/*.cmd` wrappers work from `cmd`).
+- Nothing else: the build script uses `bun` from `PATH`, or installs the version pinned in `_build_dependencies.sh`, then installs the packages from `bun.lock`.
 
 ## Usage
 
-**For Git Bash, MSys2, WSL, Linux or macOS users:**
+Run these from the repo root. On Windows, `bin/tgui-build.cmd` and `bin/tgui-dev.cmd` wrap the first two.
 
-Change your directory to `tgui`.
+- `tools/build/build.sh tgui` — build the bundles into `tgui/public/` (Rspack).
+- `tools/build/build.sh tgui-dev` — start the development server, which rebuilds on change and hot-reloads open tgui windows. Pass `--reload` to reload the windows once and exit.
+- `tools/build/build.sh tgui-lint tgui-test` — what CI runs: Biome lint, `tsc` and `bun test`.
+- `bun run tgui:fix` (repo root) — apply Biome formatting and fixes, including unsafe ones (`--unsafe`): review the diff. CI doesn't check formatting.
+- `tools/build/build.sh tgui-analyze` — open the bundle size analyzer.
+- `tools/build/build.sh tgui-clean` — remove `node_modules`, build output and caches.
 
-Run `bin/tgui --install-git-hooks` to install merge drivers which will
-assist you in conflict resolution when rebasing your branches. Only has
-to be done once.
+A full game build (`tools/build/build.sh`, `BUILD.cmd`) builds tgui too.
 
-Run `bin/tgui` with any of the options listed below.
-
-**For Windows CMD or PowerShell users:**
-
-If you haven't opened the console already, you can do that by holding
-Shift and right clicking on the `tgui` folder, then pressing
-either `Open command window here` or `Open PowerShell window here`.
-
-Run `.\bin\tgui.bat` with any of the options listed below.
-
-> If using PowerShell, you will receive errors if trying to run
-> `.\bin\tgui.ps1`, because default Windows policy does not allow direct
-> execution of PS1 scripts. Run `.\bin\tgui.bat` instead.
-
-**Available commands:**
-
-- `bin/tgui` - Build the project in production mode.
-- `bin/tgui --dev` - Launch a development server.
-  - tgui development server provides you with incremental compilation,
-    hot module replacement and logging facilities in all running instances
-    of tgui. In short, this means that you will instantly see changes in the
-    game as you code it. Very useful, highly recommended.
-  - In order to use it, you should start the game server first, connect to it
-    and wait until the world has been properly loaded and you are no longer
-    in the lobby. Start tgui dev server, and once it has finished building,
-    press F5 on any tgui window. You'll know that it's hooked correctly if
-    you see a green bug icon in titlebar and data gets dumped to the console.
-- `bin/tgui --dev --reload` - Reload byond cache once.
-- `bin/tgui --dev --debug` - Run server with debug logging enabled.
-- `bin/tgui --dev --no-hot` - Disable hot module replacement (helps when
-  doing development on IE8).
-- `bin/tgui --lint` - Show problems with the code.
-- `bin/tgui --fix` - Auto-fix problems with the code.
-- `bin/tgui --test` - Run tests.
-- `bin/tgui --analyze` - Run a bundle analyzer.
-- `bin/tgui --clean` - Clean up project repo.
-- `bin/tgui --tgui-polyfill` - Build polyfills. You need to run it when updating any of the static (numbered) polyfills.
-- `bin/tgui [webpack options]` - Build the project with custom webpack
-  options.
-
-**For everyone else:**
-
-You can double-click these batch files to achieve the same thing:
-
-- `bin\tgui.bat` - Build the project in production mode.
-- `bin\tgui-dev-server.bat` - Launch a development server.
-
-> Remember to always run a full build before submitting a PR. It creates
-> a compressed javascript bundle which is then referenced from DM code.
-> We prefer to keep it version controlled, so that people could build the
-> game just by using Dream Maker.
+> The bundles in `tgui/public/` are build output and are ignored by git. Never commit a `*.bundle.js` or `*.bundle.css`.
 
 ## Troubleshooting
 
@@ -121,15 +66,9 @@ variable, with a full path to BYOND cache.
 BYOND_CACHE="E:/Libraries/Documents/BYOND/cache"
 ```
 
-**Webpack errors out with some cryptic messages!**
+**The build errors out with cryptic messages after a dependency update**
 
-> Example: `No template for dependency: PureExpressionDependency`
-> Webpack stores its cache on disk since tgui 4.3, and it is very sensitive
-> to build configuration. So if you update webpack, or share the same cache
-> directory between development and production build, it will start
-> hallucinating.
-
-To fix this kind of problem, run `bin/tgui --clean` and try again.
+Run `tools/build/build.sh tgui-clean` and build again.
 
 ## Browser Developer Tools
 
@@ -143,8 +82,7 @@ When developing with `tgui-dev-server`, you will have access to certain
 development only features.
 
 **Debug Logs.**
-When running server via `bin/tgui --dev --debug`, server will print debug
-logs and time spent on rendering. Use this information to optimize your
+The development server prints debug logs and time spent on rendering. Use this information to optimize your
 code, and try to keep re-renders below 16ms.
 
 **Kitchen Sink.**
@@ -158,9 +96,9 @@ together, and can reveal certain layout bugs which are not normally visible.
 
 ## Project Structure
 
-- `/packages` - Each folder here represents a self-contained Node module.
+- `/packages` - Each folder here is a self-contained package (Bun workspace): `tgui` (interfaces), `tgui-panel` (chat and stat panel), `tgui-say` (say box), `tgui-dev-server`, `tgfont` (icon font) and others.
 - `/packages/common` - Helper functions
-- `/packages/tgui/index.ts` - Application entry point.
+- `/packages/tgui/index.tsx` - Application entry point.
 - `/packages/tgui/components` - Basic UI building blocks.
 - `/packages/tgui/interfaces` - Actual in-game interfaces.
   Interface takes data via the `state` prop and outputs an html-like stucture,
@@ -168,17 +106,11 @@ together, and can reveal certain layout bugs which are not normally visible.
 - `/packages/tgui/layouts` - Root level UI components, that affect the final
   look and feel of the browser window. They usually hold various window
   elements, like the titlebar and resize handlers, and control the UI theme.
-- `/packages/tgui/routes.ts` - This is where tgui decides which interface to
+- `/packages/tgui/routes.tsx` - This is where tgui decides which interface to
   pull and render.
-- `/packages/tgui/layout/index.ts` - A root-level component, holding the
-  window elements, like the titlebar, buttons, resize handlers. Calls
-  `routes.ts` to decide which component to render.
 - `/packages/tgui/styles/main.scss` - CSS entry point.
 - `/packages/tgui/styles/functions.scss` - Useful SASS functions.
   Stuff like `lighten`, `darken`, `luminance` are defined here.
-- `/packages/tgui/styles/atomic` - Atomic CSS classes.
-  These are very simple, tiny, reusable CSS classes which you can use and
-  combine to change appearance of your elements. Keep them small.
 - `/packages/tgui/styles/components` - CSS classes which are used
   in UI components. These stylesheets closely follow the
   [BEM](https://en.bem.info/methodology/) methodology.
@@ -186,7 +118,7 @@ together, and can reveal certain layout bugs which are not normally visible.
   Add stylesheets here if you really need a fine control over your UI styles.
 - `/packages/tgui/styles/layouts` - Layout-related styles.
 - `/packages/tgui/styles/themes` - Contains all the various themes you can
-  use in tgui. Each theme must be registered in `webpack.config.js` file.
+  use in tgui.
 
 ## Component Reference
 

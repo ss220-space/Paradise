@@ -122,3 +122,9 @@
 	var/cached_body_min_x_offset = 0
 	/// Rightmost offset of our overlays
 	var/cached_body_min_y_offset = 0
+
+	var/coretemperature = BODYTEMP_NORMAL
+	/// Tracks how long in seconds we've been in a low pressure environment
+	VAR_FINAL/seconds_in_low_pressure = 0
+	/// Exposure to damaging heat levels increases stacks, stacks clean over time when temperatures are lower. Stack is consumed to add a wound.
+	var/heat_exposure_stacks = 0

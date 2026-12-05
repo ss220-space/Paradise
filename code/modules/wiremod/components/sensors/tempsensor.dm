@@ -28,7 +28,7 @@
 		result.set_output(null)
 		return
 	//Get environment info
-	var/datum/gas_mixture/environment = location.get_readonly_air()
+	var/datum/gas_mixture/environment = location.get_air()
 	var/total_moles = environment.total_moles()
 	if(total_moles)
 		//If there's atmos, return temperature

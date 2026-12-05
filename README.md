@@ -2,7 +2,7 @@
 # <p align="center"> Добро пожаловать в репозиторий проекта SS1984!</p>
 
 <p align="center">
-	<a href="https://github.com/ss220-space/Paradise/actions?query=workflow%3ACI"><img src="https://github.com/ss220-space/Paradise/workflows/CI/badge.svg" alt="CI"></a>
+	<a href="https://github.com/ss220-space/Paradise/actions/workflows/ci_suite.yml"><img src="https://github.com/ss220-space/Paradise/actions/workflows/ci_suite.yml/badge.svg" alt="CI Suite"></a>
 	<a href="https://github.com/ss220-space/Paradise/actions?query=workflow%3A%22Render+Nanomaps%22"><img src="https://github.com/ss220-space/Paradise/workflows/Render%20Nanomaps/badge.svg" alt="Render Nanomaps"></a>
 </p>
 
