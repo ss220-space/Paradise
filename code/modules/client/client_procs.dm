@@ -244,6 +244,8 @@
 	var/tdata = TopicData //save this for later use
 	TopicData = null //Prevent calls to client.Topic from connect
 
+	log_connect()
+
 	stat_panel = new(src, "statbrowser")
 	stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
 	emote_panel = new(src, "statemotes")
@@ -502,6 +504,7 @@
 //////////////
 
 /client/Del()
+	var/server_deleted = !!gc_destroyed
 	if(!gc_destroyed)
 		gc_destroyed = world.time
 		if(!QDELING(src))
@@ -511,6 +514,10 @@
 		// Get off my back
 		SEND_SIGNAL(src, COMSIG_QDELETING, TRUE)
 		Destroy() //Clean up signals and timers.
+	try
+		log_delete(server_deleted)
+	catch(var/exception/error)
+		stack_trace("Client delete log failed: [error]")
 	return ..()
 
 /client/Destroy()
