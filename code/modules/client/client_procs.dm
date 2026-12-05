@@ -39,8 +39,8 @@
 	// src should always be a UID; if it isn't, warn instead of failing entirely
 	if(href_list["src"])
 		hsrc = locateUID(href_list["src"])
-		// If there's a ]_ in the src, it's a UID, so don't try to locate it
-		if(!hsrc && !findtext(href_list["src"], "]_"))
+		// Only a \ref ("[0x...]") falls back to locate(); a stale UID would otherwise reach a tag lookup
+		if(!hsrc && findtext(href_list["src"], "\[0x", 1, 4))
 			hsrc = locate(href_list["src"])
 			if(hsrc)
 				var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
