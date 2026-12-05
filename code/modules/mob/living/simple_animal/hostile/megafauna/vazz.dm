@@ -26,9 +26,13 @@ destabilizer shot (shared cooldown: 2.5 seconds). His neutrality toward Kidans, 
 and combat against multiple players are documented in their respective procedures
 (vazz_can_harm, vazz_death_watch_tick, vazz_arena_thunder_wave, vazz_select_attack_target).
 
-Main attack sequence: charge -> skull blasters -> cross discharge -> teleport shot.
+Main attack sequence: charge -> skull blasters -> hounds -> cross discharge -> teleport shot.
 After each attack, Vazz has a melee window: as long as the target is nearby, he keeps fighting instead of launching
 the next attack.
+
+Hounds: Vazz summons crawling tentacles (normal mode 2, hard mode 4) on the ground ahead of the players. Every tentacle is
+assigned its own target (vazz_distribute_targets) and keeps it for its whole life. They crawl in short steps along a winding
+path, re-aim only periodically with limited turning, lunge once when they reach their target and vanish. See vazz_hounds_attack.
 
 Priority actions outside the sequence:
 — Charge: when the target is far away and the ability is ready.
@@ -66,6 +70,8 @@ Difficulty: Insane
 #define VAZZ_ATTACK_ARENA 5
 /// Manual control only: destabilizer shot.
 #define VAZZ_ATTACK_CRUSHER 6
+/// Tentacle hounds (also part of the main sequence).
+#define VAZZ_ATTACK_HOUNDS 7
 
 /// Number of consecutive melee engagements before the next attack becomes a teleport shot.
 #define VAZZ_MELEE_STREAK_LIMIT 3
@@ -318,6 +324,54 @@ Difficulty: Insane
 /// Scale factor for the Legion sprite used as a skull (1 = original 96x96 size).
 #define VAZZ_SKULL_SCALE 0.4
 
+// Hounds (inspired by the Hierophant's chasers): crawling tentacles, one assigned target each.
+#define VAZZ_HOUNDS_COUNT 2
+#define VAZZ_HOUNDS_COUNT_ENRAGED 4
+/// Time between the start of the attack and the first tentacles appearing.
+#define VAZZ_HOUNDS_WINDUP (0.9 SECONDS)
+/// Hard mode: delay between the two staggered pairs of tentacles.
+#define VAZZ_HOUNDS_STAGGER (0.8 SECONDS)
+#define VAZZ_HOUNDS_RECOVERY (1.5 SECONDS)
+#define VAZZ_HOUND_DAMAGE 25
+/// Time a freshly appeared tentacle lies still (the visual warning) before it starts to crawl. Deliberately not scaled by vazz_time().
+#define VAZZ_HOUND_EMERGE_TIME (0.8 SECONDS)
+/// Spawn point: this many tiles ahead of the target (further for every later pair) and this many tiles to the side.
+#define VAZZ_HOUND_SPAWN_DISTANCE 4
+#define VAZZ_HOUND_SPAWN_SIDE 2
+#define VAZZ_HOUND_PAIR_SPACING 2
+/// A tentacle never appears closer to its target than this.
+#define VAZZ_HOUND_MIN_SPAWN_DISTANCE 3
+/// Deciseconds per step (scaled by vazz_time(), but never below the minimum, so the tentacles stay dodgeable).
+#define VAZZ_HOUND_STEP_TIME 4
+#define VAZZ_HOUND_MIN_STEP_TIME 3
+/// Lifetime and movement range limits.
+#define VAZZ_HOUND_MAX_STEPS 18
+#define VAZZ_HOUND_MAX_RANGE 16
+/// Steps between two re-aims, and the largest turn (degrees) a single re-aim can make: the turning is deliberately imperfect.
+#define VAZZ_HOUND_RECALC_STEPS 3
+#define VAZZ_HOUND_TURN_RATE 50
+/// Winding: the path swings by up to this many degrees around the heading; the phase advances by WIND_SPEED degrees per step.
+#define VAZZ_HOUND_WIND_AMPLITUDE 55
+#define VAZZ_HOUND_WIND_SPEED 70
+/// Loop protection: steps without getting closer before the tentacle stops winding and heads straight for a few steps; after too many such stalls it gives up.
+#define VAZZ_HOUND_STALL_STEPS 6
+#define VAZZ_HOUND_FOCUS_STEPS 3
+#define VAZZ_HOUND_MAX_STALLS 3
+/// Number of consecutive steps with no free cell at all before the tentacle gives up.
+#define VAZZ_HOUND_MAX_BLOCKED 3
+/// The lunge: a visible wind-up, after which the target is hit only if it is still within one tile. A tentacle lunges at most this many times.
+#define VAZZ_HOUND_LUNGE_TIME (0.5 SECONDS)
+#define VAZZ_HOUND_MAX_LUNGES 2
+/// Visual: how long the body segments left behind stay visible.
+#define VAZZ_HOUND_TAIL_TIME (1.6 SECONDS)
+/// Hierophant-style visuals: full-tile, bright and glowing, so a hound is easy to see and to dodge. VAZZ_BLOOD_COLOR is far
+/// too dark for this: multiplied with the bright magenta sprite it leaves an almost black tile.
+#define VAZZ_HOUND_COLOR "#ff3030"
+#define VAZZ_HOUND_LIGHT_RANGE 2
+#define VAZZ_HOUND_LIGHT_POWER 2
+/// Fallback lifetime of the tentacle object: emerging, all steps at the slowest speed, all lunges and a reserve.
+#define VAZZ_HOUND_DURATION (VAZZ_HOUND_EMERGE_TIME + VAZZ_HOUND_MAX_STEPS * VAZZ_HOUND_STEP_TIME + VAZZ_HOUND_MAX_LUNGES * VAZZ_HOUND_LUNGE_TIME + 2 SECONDS)
+
 // Arena
 #define VAZZ_ARENA_RADIUS 4
 /// Total number of waves in one arena. The waves rotate blasters -> projectile fan (+ lightning) -> barrage, so both
@@ -362,6 +416,14 @@ Difficulty: Insane
 /// Lifetime of the invisible beam source (longer than the longest windup + discharge).
 #define VAZZ_ANCHOR_LIFETIME (6 SECONDS)
 
+// Projectile warnings: one thin continuous line along the exact trajectory of every projectile (lasers keep their wide beams).
+/// Width of the line in pixels (the soft outer band) and of its brighter core. Both must be even so that they stay centred.
+#define VAZZ_BOLT_PATH_WIDTH 10
+#define VAZZ_BOLT_PATH_CORE_WIDTH 4
+/// Colours of the outer band and of the core (#rrggbbaa).
+#define VAZZ_BOLT_PATH_COLOR "#ff2a2a55"
+#define VAZZ_BOLT_PATH_CORE_COLOR "#ff6060aa"
+
 /// Invisible point from which beams are drawn. Keeps the beam's origin fixed even if Vazz moves.
 /obj/effect/vazz_beam_anchor
 	name = "vazz beam anchor"
@@ -392,6 +454,53 @@ Difficulty: Insane
 
 /obj/effect/vazz_beam_anchor/skull/proc/leave()
 	animate(src, alpha = 0, pixel_y = pixel_y + 16, time = VAZZ_SKULL_LEAVE_TIME)
+
+/// The warning line of one projectile (see vazz_draw_bolt_paths): a single translucent red strip, stretched and rotated along
+/// the trajectory. The strip sprite is drawn once in code from an existing effect state (the shape is erased and replaced),
+/// so no separate icon is needed. It lives exactly as long as the warning it belongs to.
+/obj/effect/temp_visual/vazz_bolt_path
+	name = "траектория снаряда"
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "at_shield2"
+	layer = ON_EDGED_TURF_LAYER
+	duration = 5 SECONDS // fallback only; the real lifetime is passed in
+	randomdir = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	/// The generated strip, shared by all lines.
+	var/static/icon/line_icon
+
+/obj/effect/temp_visual/vazz_bolt_path/Initialize(mapload, new_duration, path_angle = 0, path_length = 1)
+	if(new_duration)
+		duration = new_duration
+	. = ..()
+	if(!line_icon)
+		line_icon = path_build_icon()
+	icon = line_icon
+	// The strip is one cell long and points north. Stretch it to the full length, turn it, then move its middle halfway
+	// along the trajectory, so that one end stays at the turf the projectiles are fired from.
+	var/half_length = path_length * world.icon_size / 2
+	var/matrix/line = new
+	line.Scale(1, path_length)
+	line.Turn(path_angle)
+	line.Translate(sin(path_angle) * half_length, cos(path_angle) * half_length)
+	transform = line
+	// Do not rely on the parent's timer alone: the line must disappear exactly when the warning ends.
+	if(new_duration)
+		addtimer(CALLBACK(src, PROC_REF(path_expire)), new_duration)
+
+/// Draws the strip: everything is erased first, then a soft outer band and a brighter core are painted in the middle.
+/obj/effect/temp_visual/vazz_bolt_path/proc/path_build_icon()
+	var/icon/strip = icon('icons/effects/effects.dmi', "at_shield2")
+	strip.DrawBox(null, 1, 1, world.icon_size, world.icon_size)
+	var/outer_start = world.icon_size / 2 + 1 - VAZZ_BOLT_PATH_WIDTH / 2
+	strip.DrawBox(VAZZ_BOLT_PATH_COLOR, outer_start, 1, outer_start + VAZZ_BOLT_PATH_WIDTH - 1, world.icon_size)
+	var/core_start = world.icon_size / 2 + 1 - VAZZ_BOLT_PATH_CORE_WIDTH / 2
+	strip.DrawBox(VAZZ_BOLT_PATH_CORE_COLOR, core_start, 1, core_start + VAZZ_BOLT_PATH_CORE_WIDTH - 1, world.icon_size)
+	return strip
+
+/obj/effect/temp_visual/vazz_bolt_path/proc/path_expire()
+	if(!QDELETED(src))
+		qdel(src)
 
 /// Charge warning. Based on the Legionnaire's charge telegraph, but with the required duration.
 /// The sprite is 96x96 and is placed on every cell of the charge path, so it is scaled down per instance (the shared
@@ -438,6 +547,306 @@ Difficulty: Insane
 /obj/effect/temp_visual/vazz_evac
 	icon_state = "bhole3"
 	duration = 2 SECONDS
+
+/// Body segment left behind by a hound: a fading trail that makes the winding path readable. Purely visual (it deals no damage).
+/// It is the Hierophant's "squares" sprite, full-tile and tinted bright red, dimmer than the hound itself.
+/obj/effect/temp_visual/vazz_hound_segment
+	name = "Зараженный рой преследователей"
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "hierophant_squares_indefinite"
+	color = VAZZ_HOUND_COLOR
+	layer = BELOW_MOB_LAYER
+	duration = VAZZ_HOUND_TAIL_TIME
+	randomdir = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/obj/effect/temp_visual/vazz_hound_segment/Initialize(mapload)
+	. = ..()
+	var/matrix/end_matrix = new
+	end_matrix.Scale(0.7, 0.7)
+	alpha = 150
+	animate(src, alpha = 0, transform = end_matrix, time = VAZZ_HOUND_TAIL_TIME)
+
+/// The danger zone of a lunge: one full-tile marker on every cell around the hound (the 3x3 area), shown for the whole lunge.
+/// A target standing on any of them when the lunge ends is hit; this is exactly the get_dist() <= 1 check of the hit.
+/obj/effect/temp_visual/vazz_hound_strike
+	name = "Зараженный рой преследователей"
+	desc = "Уйдите с пути!"
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "hierophant_blast_indefinite"
+	color = VAZZ_HOUND_COLOR
+	layer = BELOW_MOB_LAYER
+	duration = VAZZ_HOUND_LUNGE_TIME
+	randomdir = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/obj/effect/temp_visual/vazz_hound_strike/Initialize(mapload)
+	. = ..()
+	alpha = 200
+
+/**
+ * A crawling tentacle summoned by Vazz (see vazz_hounds_attack).
+ *
+ * Behavioural reference: the Hierophant's chaser (it steps, periodically re-reads its target's position and re-aims), but
+ * it is guided rather than a tile-by-tile chase:
+ * - it keeps a heading and can only turn by VAZZ_HOUND_TURN_RATE degrees per re-aim (every VAZZ_HOUND_RECALC_STEPS steps);
+ * - between re-aims the path swings around the heading (a sine wobble), which gives the snake-like windings;
+ * - it keeps the single target it was created with for its whole life and never reassigns it;
+ * - it deals damage once, through a lunge with a visible wind-up (a red 3x3 danger zone around it), and then disappears.
+ *   A target that steps out of the zone during the lunge is missed (at most VAZZ_HOUND_MAX_LUNGES lunges per tentacle);
+ * - it vanishes when it expires, leaves its range, is blocked for good, circles without progress, loses a valid target,
+ *   the arena shield goes up, or Vazz dies. Vazz also removes every hound himself (vazz_clear_hounds).
+ * Visuals follow the Hierophant: the bright full-tile blast sprite, tinted red, with a glow, instead of a small dim marker.
+ * The hound is not rotated: like the Hierophant's blasts it stays aligned to the tile grid.
+ */
+/obj/effect/temp_visual/vazz_hound
+	name = "Зараженный рой преследователей"
+	desc = "Напоминающий искаженную версию атаки Иерофанта."
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "hierophant_blast_indefinite"
+	color = VAZZ_HOUND_COLOR
+	light_range = VAZZ_HOUND_LIGHT_RANGE
+	light_power = VAZZ_HOUND_LIGHT_POWER
+	light_color = VAZZ_HOUND_COLOR
+	layer = BELOW_MOB_LAYER
+	duration = VAZZ_HOUND_DURATION
+	randomdir = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	var/mob/living/simple_animal/hostile/megafauna/vazz/hound_owner
+	/// The one target of this tentacle.
+	var/mob/living/hound_target
+	var/hound_damage = VAZZ_HOUND_DAMAGE
+	/// Deciseconds between two steps.
+	var/step_time = VAZZ_HOUND_STEP_TIME
+	var/turf/spawn_turf
+	/// Direction of travel in degrees (0 = north, clockwise).
+	var/heading = 0
+	var/wind_phase = 0
+	var/steps_taken = 0
+	/// Closest distance to the target so far, steps since it last improved and number of stalls so far.
+	var/best_dist = INFINITY
+	var/stall_steps = 0
+	var/stalls = 0
+	/// Steps left in which the tentacle heads straight for the target (loop protection).
+	var/focus_steps = 0
+	var/blocked_steps = 0
+	var/lunges_missed = 0
+	var/lunging = FALSE
+	/// The tentacle is already disappearing: no more ticks.
+	var/retiring = FALSE
+	var/list/recent_turfs = list()
+
+/obj/effect/temp_visual/vazz_hound/Initialize(mapload, mob/living/simple_animal/hostile/megafauna/vazz/new_owner, mob/living/new_target, new_step_time, new_damage)
+	. = ..()
+	if(QDELETED(new_owner) || QDELETED(new_target))
+		return INITIALIZE_HINT_QDEL
+	hound_owner = new_owner
+	hound_target = new_target
+	if(new_step_time)
+		step_time = new_step_time
+	if(new_damage)
+		hound_damage = new_damage
+	spawn_turf = get_turf(src)
+	hound_owner.active_hounds += src
+	wind_phase = rand(0, 359)
+	var/turf/prey_turf = get_turf(hound_target)
+	if(spawn_turf && prey_turf)
+		heading = get_angle(spawn_turf, prey_turf)
+	// The warning: the tentacle rises out of the ground and lies still for VAZZ_HOUND_EMERGE_TIME.
+	alpha = 40
+	transform = hound_matrix(0.3)
+	animate(src, alpha = 255, transform = hound_matrix(1), time = VAZZ_HOUND_EMERGE_TIME)
+	new /obj/effect/temp_visual/small_smoke/halfsecond(spawn_turf)
+	playsound(src, 'sound/misc/demon_attack1.ogg', 40, TRUE, -1)
+	addtimer(CALLBACK(src, PROC_REF(hound_tick)), VAZZ_HOUND_EMERGE_TIME)
+
+/obj/effect/temp_visual/vazz_hound/Destroy()
+	if(hound_owner)
+		hound_owner.active_hounds -= src
+	hound_owner = null
+	hound_target = null
+	spawn_turf = null
+	recent_turfs.Cut()
+	return ..()
+
+/// Only scales: the sprites are tile-aligned squares, a rotated square would spill over the neighbouring cells as a diamond.
+/obj/effect/temp_visual/vazz_hound/proc/hound_matrix(scale)
+	var/matrix/result = new
+	result.Scale(scale, scale)
+	return result
+
+/// The tentacle may keep hunting: Vazz is alive, the arena shield is down, and the target is still a valid, living target on this level.
+/obj/effect/temp_visual/vazz_hound/proc/hound_valid()
+	if(QDELETED(hound_owner) || hound_owner.stat == DEAD || world.time < hound_owner.arena_shield_until)
+		return FALSE
+	if(QDELETED(hound_target) || hound_target.stat == DEAD || !hound_owner.vazz_target_ok(hound_target))
+		return FALSE
+	var/turf/here = get_turf(src)
+	var/turf/prey_turf = get_turf(hound_target)
+	return here && prey_turf && here.z == prey_turf.z
+
+/// Fades the tentacle out and removes it. Safe to call repeatedly.
+/obj/effect/temp_visual/vazz_hound/proc/hound_vanish()
+	if(retiring)
+		return
+	retiring = TRUE
+	animate(src, alpha = 0, time = 3)
+	addtimer(CALLBACK(src, PROC_REF(hound_remove)), 3)
+
+/obj/effect/temp_visual/vazz_hound/proc/hound_remove()
+	if(!QDELETED(src))
+		qdel(src)
+
+/// A cell the tentacle can crawl onto: open ground without lava, chasms or obstacles (mobs do not block it).
+/obj/effect/temp_visual/vazz_hound/proc/hound_can_enter(turf/destination, turf/origin)
+	if(!destination || destination.density || islava(destination) || ischasm(destination) || destination.is_blocked_turf(exclude_mobs = TRUE))
+		return FALSE
+	// No squeezing diagonally between two solid corners.
+	var/step_x = destination.x - origin.x
+	var/step_y = destination.y - origin.y
+	if(step_x && step_y)
+		var/turf/corner_a = locate(origin.x + step_x, origin.y, origin.z)
+		var/turf/corner_b = locate(origin.x, origin.y + step_y, origin.z)
+		if(corner_a && corner_b && corner_a.density && corner_b.density)
+			return FALSE
+	return TRUE
+
+/// The neighbouring cell lying in the given direction (degrees, 0 = north, clockwise); one of the eight directions.
+/obj/effect/temp_visual/vazz_hound/proc/hound_turf_at_angle(turf/origin, angle)
+	var/sine = sin(angle)
+	var/cosine = cos(angle)
+	var/step_x = 0
+	var/step_y = 0
+	if(abs(sine) > 0.38)
+		step_x = (sine > 0) ? 1 : -1
+	if(abs(cosine) > 0.38)
+		step_y = (cosine > 0) ? 1 : -1
+	return locate(origin.x + step_x, origin.y + step_y, origin.z)
+
+/// One tick: lunge if the target is within reach, otherwise take one winding step. Every path ends in another timer or in hound_vanish().
+/obj/effect/temp_visual/vazz_hound/proc/hound_tick()
+	if(QDELETED(src) || retiring || lunging)
+		return
+	var/turf/here = get_turf(src)
+	if(!here || !hound_valid() || steps_taken >= VAZZ_HOUND_MAX_STEPS || get_dist(here, spawn_turf) > VAZZ_HOUND_MAX_RANGE)
+		hound_vanish()
+		return
+	var/turf/prey_turf = get_turf(hound_target)
+	var/prey_dist = get_dist(here, prey_turf)
+	if(prey_dist <= 1)
+		hound_lunge(here, prey_turf)
+		return
+	hound_step(here, prey_turf, prey_dist)
+	if(retiring)
+		return
+	addtimer(CALLBACK(src, PROC_REF(hound_tick)), step_time)
+
+/// One step of the hunt: periodic imperfect re-aim, winding, then the first free cell among the candidate directions.
+/obj/effect/temp_visual/vazz_hound/proc/hound_step(turf/here, turf/prey_turf, prey_dist)
+	steps_taken++
+	// Re-aim: only every few steps, and never by more than the turn rate (unless the loop protection has kicked in).
+	if(focus_steps > 0 || (steps_taken % VAZZ_HOUND_RECALC_STEPS) == 1)
+		var/delta = get_angle(here, prey_turf) - heading
+		while(delta > 180)
+			delta -= 360
+		while(delta < -180)
+			delta += 360
+		var/turn_limit = (focus_steps > 0) ? 180 : VAZZ_HOUND_TURN_RATE
+		heading += clamp(delta, -turn_limit, turn_limit)
+		while(heading >= 360)
+			heading -= 360
+		while(heading < 0)
+			heading += 360
+	// Winding: the swing shrinks near the target, so the tentacle does not circle around it.
+	var/wobble = 0
+	if(focus_steps > 0)
+		focus_steps--
+	else
+		wind_phase += VAZZ_HOUND_WIND_SPEED
+		wobble = sin(wind_phase) * VAZZ_HOUND_WIND_AMPLITUDE * clamp(prey_dist / 6, 0.25, 1)
+	var/step_angle = heading + wobble
+	// Loop protection.
+	if(prey_dist < best_dist)
+		best_dist = prey_dist
+		stall_steps = 0
+	else
+		stall_steps++
+		if(stall_steps >= VAZZ_HOUND_STALL_STEPS)
+			stall_steps = 0
+			stalls++
+			focus_steps = VAZZ_HOUND_FOCUS_STEPS
+			if(stalls > VAZZ_HOUND_MAX_STALLS)
+				hound_vanish()
+				return
+	// The wanted direction first, then gentle and sharp detours. Cells visited a moment ago are only used as a last resort.
+	var/turf/chosen
+	var/turf/fallback
+	for(var/offset in list(0, 45, -45, 90, -90))
+		var/turf/candidate = hound_turf_at_angle(here, step_angle + offset)
+		if(!hound_can_enter(candidate, here))
+			continue
+		if(!fallback)
+			fallback = candidate
+		if(!(candidate in recent_turfs))
+			chosen = candidate
+			break
+	if(!chosen)
+		chosen = fallback
+	if(!chosen)
+		blocked_steps++
+		if(blocked_steps >= VAZZ_HOUND_MAX_BLOCKED)
+			hound_vanish()
+		return
+	blocked_steps = 0
+	new /obj/effect/temp_visual/vazz_hound_segment(here)
+	var/old_x = here.x
+	var/old_y = here.y
+	forceMove(chosen)
+	recent_turfs += chosen
+	if(length(recent_turfs) > 4)
+		recent_turfs.Cut(1, 2)
+	// Glide from the previous cell instead of jumping.
+	pixel_x = (old_x - chosen.x) * world.icon_size
+	pixel_y = (old_y - chosen.y) * world.icon_size
+	animate(src, pixel_x = 0, pixel_y = 0, transform = hound_matrix(1), time = step_time)
+
+/// The target is within one tile: rear up (the warning), then strike.
+/obj/effect/temp_visual/vazz_hound/proc/hound_lunge(turf/here, turf/prey_turf)
+	lunging = TRUE
+	var/lunge_x = clamp(prey_turf.x - here.x, -1, 1)
+	var/lunge_y = clamp(prey_turf.y - here.y, -1, 1)
+	// The danger zone: every cell the lunge can reach, i.e. the 3x3 area around the hound.
+	for(var/turf/strike_turf in RANGE_TURFS(1, here))
+		if(strike_turf == here || strike_turf.density)
+			continue
+		new /obj/effect/temp_visual/vazz_hound_strike(strike_turf)
+	animate(src, pixel_x = lunge_x * 12, pixel_y = lunge_y * 12, transform = hound_matrix(1.2), time = VAZZ_HOUND_LUNGE_TIME)
+	playsound(src, 'sound/weapons/punchmiss.ogg', 50, TRUE, -1)
+	addtimer(CALLBACK(src, PROC_REF(hound_lunge_resolve)), VAZZ_HOUND_LUNGE_TIME)
+
+/// End of the lunge: a hit if the target is still within one tile, otherwise a miss (the tentacle recovers and keeps hunting a limited number of times).
+/obj/effect/temp_visual/vazz_hound/proc/hound_lunge_resolve()
+	if(QDELETED(src) || retiring)
+		return
+	lunging = FALSE
+	var/turf/here = get_turf(src)
+	if(!here || !hound_valid())
+		hound_vanish()
+		return
+	if(get_dist(here, get_turf(hound_target)) <= 1)
+		// A single hit; the tentacle is gone afterwards, so the same player is never hit twice by it.
+		var/list/already_hit = list()
+		if(hound_owner.vazz_hit(hound_target, hound_damage, BRUTE, already_hit, "Щупальце [hound_owner.declent_ru(GENITIVE)] впивается в вас!"))
+			playsound(here, 'sound/weapons/rapierhit.ogg', 80, TRUE, -1)
+			new /obj/effect/temp_visual/small_smoke/halfsecond(here)
+		hound_vanish()
+		return
+	lunges_missed++
+	if(lunges_missed >= VAZZ_HOUND_MAX_LUNGES)
+		hound_vanish()
+		return
+	animate(src, pixel_x = 0, pixel_y = 0, transform = hound_matrix(1), time = 2)
+	addtimer(CALLBACK(src, PROC_REF(hound_tick)), step_time)
 
 /// Vazz's destabilizer: the standard crusher projectile, but with the following modifications:
 /// — Targets are filtered on impact (players, allied and tameable fauna, and all megafauna are passed through).
@@ -526,9 +935,10 @@ Difficulty: Insane
 		/datum/action/innate/megafauna_attack/vazz_blasters,
 		/datum/action/innate/megafauna_attack/vazz_arena,
 		/datum/action/innate/megafauna_attack/vazz_crusher,
+		/datum/action/innate/megafauna_attack/vazz_hounds,
 	)
 	// Attack order in the main cycle.
-	var/static/list/attack_sequence = list(VAZZ_ATTACK_CHARGE, VAZZ_ATTACK_BLASTERS, VAZZ_ATTACK_CROSS, VAZZ_ATTACK_SHOT)
+	var/static/list/attack_sequence = list(VAZZ_ATTACK_CHARGE, VAZZ_ATTACK_BLASTERS, VAZZ_ATTACK_HOUNDS, VAZZ_ATTACK_CROSS, VAZZ_ATTACK_SHOT)
 	/// Index of the next attack in attack_sequence.
 	var/combo_step = 1
 	/// Number of consecutive melee attacks Vazz has attempted.
@@ -547,6 +957,8 @@ Difficulty: Insane
 	var/arena_shield_until = 0
 	/// Arena shield overlay.
 	var/mutable_appearance/arena_shield_overlay
+	/// Tentacle hounds currently alive (see vazz_hounds_attack). Removed on death and deletion.
+	var/list/active_hounds = list()
 	/// Barriers belonging to the current arena.
 	var/list/arena_walls = list()
 	/// Living players who were inside the arena when its preparation ended. Only they can trigger the escape retaliation.
@@ -735,6 +1147,7 @@ Difficulty: Insane
 
 /mob/living/simple_animal/hostile/megafauna/vazz/Destroy()
 	vazz_clear_arena()
+	vazz_clear_hounds()
 	vazz_shield_off()
 	vazz_clear_marks()
 	if(internal_gps)
@@ -777,6 +1190,7 @@ Difficulty: Insane
 
 /mob/living/simple_animal/hostile/megafauna/vazz/death(gibbed)
 	vazz_clear_arena()
+	vazz_clear_hounds()
 	vazz_shield_off()
 	vazz_clear_marks()
 	watched_players.Cut()
@@ -849,6 +1263,14 @@ Difficulty: Insane
 	button_icon_state = "sniper_zoom"
 	chosen_message = span_colossus_alt("Вы целитесь из крашера.")
 	chosen_attack_num = 6
+
+/// Tentacle hounds. Added after the crusher so that the existing action numbers stay unchanged.
+/datum/action/innate/megafauna_attack/vazz_hounds
+	name = "Гончие"
+	button_icon = 'icons/mob/actions/actions.dmi'
+	button_icon_state = "sniper_zoom"
+	chosen_message = span_colossus_alt("Вы призываете зараженный рой гончих.")
+	chosen_attack_num = 7
 
 // --------------------------------------------------------------------------
 // Melee combat and attack selection
@@ -988,6 +1410,8 @@ Difficulty: Insane
 			vazz_arena_attack(aim_target)
 		if(VAZZ_ATTACK_CRUSHER)
 			vazz_crusher_attack(aim_target)
+		if(VAZZ_ATTACK_HOUNDS)
+			vazz_hounds_attack(aim_target)
 
 /**
  * Chooses the AI's next attack.
@@ -3094,6 +3518,38 @@ Difficulty: Insane
 			anchor.Beam(end_turf, icon_state = "death_laser", time = beam_time, maxdistance = INFINITY, beam_type = beam_type, layer = ON_EDGED_TURF_LAYER)
 
 /**
+ * Draws the warning of a projectile attack: one thin continuous line per projectile, instead of a wide laser beam.
+ *
+ * Every line lies on the exact path the projectile will fly along: the angle is base_angle + the projectile's offset, the same value that is passed to vazz_shoot_projectile(), and the length is measured with the same normalisation as vazz_turf_at_angle() (range cells along the major axis). A line stops in front of a wall, where the projectile would stop as well. Lasers do not use this: they keep vazz_draw().
+ *
+ * Arguments:
+ * * start - Turf the projectiles are fired from.
+ * * base_angle - Angle of the central line (0 is north, clockwise), as given to get_angle().
+ * * angles - Angle offsets of the projectiles, one line each.
+ * * range - Length of every line along its major axis, in cells.
+ * * duration - How long the warning stays (the windup).
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_draw_bolt_paths(turf/start, base_angle, list/angles, range, duration)
+	if(!start)
+		return
+	for(var/angle_offset in angles)
+		var/path_angle = base_angle + angle_offset
+		var/dir_x = sin(path_angle)
+		var/dir_y = cos(path_angle)
+		var/major = max(abs(dir_x), abs(dir_y))
+		// The last free cell along the major axis.
+		var/last_step = 0
+		for(var/i in 1 to range)
+			var/turf/step_turf = locate(round(start.x + dir_x / major * i), round(start.y + dir_y / major * i), start.z)
+			if(!step_turf || step_turf.density)
+				break
+			last_step = i
+		if(!last_step)
+			continue
+		// One cell along the major axis is 1 / major cells along the line itself.
+		new /obj/effect/temp_visual/vazz_bolt_path(start, duration, path_angle, last_step / major)
+
+/**
  * Damages a single target.
  *
  * Does not hit himself, the dead, targets already in already_hit, or anything vazz_can_harm() rejects (allies, neutral Kidans, other bosses). Returns TRUE if damage was dealt.
@@ -3357,7 +3813,7 @@ Difficulty: Insane
 // --------------------------------------------------------------------------
 
 /**
- * One shot: shows the edges and the center of the cone, waits, then fires a fan of 6 projectiles toward the target.
+ * One shot: shows the trajectory of each of the 6 projectiles, waits, then fires them in a fan toward the target.
  *
  * The direction is fixed at the start of the preparation. Returns TRUE if Vazz is still alive.
  *
@@ -3368,24 +3824,16 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shot_fire(turf/aim_turf, windup)
 	var/turf/origin = get_turf(src)
 	var/base_angle = get_angle(origin, aim_turf)
-	var/list/ends = list()
-	for(var/edge_angle in list(base_angle - VAZZ_SHOT_SPREAD, base_angle, base_angle + VAZZ_SHOT_SPREAD))
-		var/turf/end_turf = vazz_turf_at_angle(origin, edge_angle, VAZZ_SHOT_RANGE)
-		if(end_turf)
-			ends += end_turf
-	if(!length(ends))
-		return TRUE
-	var/list/figures = list()
-	figures[vazz_new_anchor(origin)] = ends
+	// The same offsets are used for the warning and for the projectiles below.
+	var/static/list/shot_angles = list(12.5, 7.5, 2.5, -2.5, -7.5, -12.5)
 	face_atom(aim_turf)
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] трансформирует руку. Перед ним расходится конус света."))
 	vazz_pose("vazz_shot_fire_bloody", windup)
-	vazz_draw(figures, windup, /obj/effect/ebeam/disintegration_telegraph)
+	vazz_draw_bolt_paths(origin, base_angle, shot_angles, VAZZ_SHOT_RANGE, windup)
 	playsound(src, 'sound/magic/clockwork/invoke_general.ogg', 200, TRUE, 2)
 	SLEEP_CHECK_DEATH(src, windup)
 	playsound(src, 'sound/magic/clockwork/invoke_general.ogg', 200, TRUE, 2)
 	vazz_pose("vazz_shot_fire_bloody", VAZZ_POSE_SHOT_FIRE)
-	var/static/list/shot_angles = list(12.5, 7.5, 2.5, -2.5, -7.5, -12.5)
 	for(var/angle_offset in shot_angles)
 		vazz_shoot_projectile(src, aim_turf, base_angle + angle_offset)
 	return TRUE
@@ -3523,6 +3971,147 @@ Difficulty: Insane
 		SLEEP_CHECK_DEATH(src, stagger)
 
 // --------------------------------------------------------------------------
+// Hounds: crawling tentacles (inspired by the Hierophant's chasers, see /obj/effect/temp_visual/vazz_hound)
+// --------------------------------------------------------------------------
+
+/// Removes every living hound. Safe to call repeatedly (death, deletion).
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_clear_hounds()
+	for(var/obj/effect/temp_visual/vazz_hound/hound as anything in active_hounds.Copy())
+		if(!QDELETED(hound))
+			qdel(hound)
+	active_hounds.Cut()
+
+/**
+ * Gives every tentacle its own target.
+ *
+ * The pool is the fight participants (vazz_combat_candidates) plus the target the attack was aimed at; during a fight outside the territory only that target is used, like for the other directed attacks. vazz_distribute_targets() hands the targets out in turn, so the tentacles are spread as evenly as possible: one player gets all of them, two players share them, and so on. The aimed target (the one the rotation chose) is always covered. Returns an empty list if there is nobody to hunt.
+ *
+ * Arguments:
+ * * aim_target - The target of this attack (non-living atoms are ignored).
+ * * count - Number of tentacles.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_hounds_assign_targets(atom/aim_target, count)
+	var/list/pool = list()
+	for(var/mob/living/candidate as anything in vazz_combat_candidates())
+		if(candidate.stat != DEAD && vazz_target_ok(candidate))
+			pool += candidate
+	var/mob/living/aim_living
+	if(isliving(aim_target))
+		var/mob/living/aim_mob = aim_target
+		if(aim_mob.stat != DEAD && vazz_target_ok(aim_mob))
+			aim_living = aim_mob
+			if(vazz_excursion())
+				pool = list(aim_living)
+			else if(!(aim_living in pool))
+				pool += aim_living
+	if(!length(pool))
+		return list()
+	var/list/assigned = vazz_distribute_targets(pool, count)
+	if(aim_living && length(assigned) && !(aim_living in assigned))
+		assigned[1] = aim_living
+	return assigned
+
+/**
+ * A spawn cell for one tentacle: ahead of the player, to one side of the line of their facing.
+ *
+ * Tries the wanted distance and side offset first and then shrinks them step by step, so a tentacle still appears in a narrow space. A cell must be free ground, in line of sight of the target and at least VAZZ_HOUND_MIN_SPAWN_DISTANCE away, so a tentacle never appears on the player. If nothing fits ahead, the cells behind the player are tried as a last resort. Returns null if there is no usable cell.
+ *
+ * Arguments:
+ * * victim - The assigned target.
+ * * side - 1 for the left side of the facing direction, -1 for the right.
+ * * pair_index - 0 for the first pair, 1 for the second (it appears further ahead).
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_hound_spawn_turf(mob/living/victim, side, pair_index)
+	var/turf/victim_turf = get_turf(victim)
+	if(!victim_turf)
+		return null
+	var/face = victim.dir || dir
+	var/forward_x = (face & EAST) ? 1 : ((face & WEST) ? -1 : 0)
+	var/forward_y = (face & NORTH) ? 1 : ((face & SOUTH) ? -1 : 0)
+	// The left-hand normal of the facing direction.
+	var/side_x = -forward_y * side
+	var/side_y = forward_x * side
+	var/base_distance = VAZZ_HOUND_SPAWN_DISTANCE + pair_index * VAZZ_HOUND_PAIR_SPACING
+	for(var/direction in list(1, -1))
+		for(var/distance_shrink in 0 to base_distance - VAZZ_HOUND_MIN_SPAWN_DISTANCE)
+			var/distance = base_distance - distance_shrink
+			for(var/side_shrink in 0 to VAZZ_HOUND_SPAWN_SIDE - 1)
+				var/offset = VAZZ_HOUND_SPAWN_SIDE - side_shrink
+				var/turf/candidate = locate(victim_turf.x + forward_x * distance * direction + side_x * offset, victim_turf.y + forward_y * distance * direction + side_y * offset, victim_turf.z)
+				if(!candidate || candidate.density || islava(candidate) || ischasm(candidate) || candidate.is_blocked_turf(exclude_mobs = TRUE))
+					continue
+				if(get_dist(candidate, victim_turf) < VAZZ_HOUND_MIN_SPAWN_DISTANCE || !vazz_line_clear(candidate, victim_turf))
+					continue
+				return candidate
+	return null
+
+/**
+ * The hounds attack: Vazz summons crawling tentacles that hunt the players.
+ *
+ * Normal mode summons VAZZ_HOUNDS_COUNT tentacles, hard mode VAZZ_HOUNDS_COUNT_ENRAGED (two staggered pairs). Every tentacle gets its own target through vazz_hounds_assign_targets() and keeps it. The targets are marked at the start (when there are several players), and the tentacles appear VAZZ_HOUNDS_WINDUP later ahead of the player's facing at that moment, in pairs on opposite sides of it, and lie still for VAZZ_HOUND_EMERGE_TIME before they start to crawl.
+ *
+ * Vazz is busy only for the summoning (windup, the stagger between the pairs and the recovery); the tentacles live on their own and are bound to the lifetime and range limits of /obj/effect/temp_visual/vazz_hound. The lock is a plain timestamp (vazz_lock_state), so it expires even if something goes wrong. If no tentacle can appear, the attack is cancelled the same way as the other directed attacks.
+ *
+ * Arguments:
+ * * aim_target - The target this attack was aimed at.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_hounds_attack(atom/aim_target)
+	var/hound_count = enraged ? VAZZ_HOUNDS_COUNT_ENRAGED : VAZZ_HOUNDS_COUNT
+	var/windup = vazz_time(VAZZ_HOUNDS_WINDUP)
+	var/stagger = vazz_time(VAZZ_HOUNDS_STAGGER)
+	var/recovery = vazz_time(VAZZ_HOUNDS_RECOVERY)
+	var/step_time = max(VAZZ_HOUND_MIN_STEP_TIME, vazz_time(VAZZ_HOUND_STEP_TIME))
+	var/damage = vazz_damage(VAZZ_HOUND_DAMAGE)
+	var/list/assigned = vazz_hounds_assign_targets(aim_target, hound_count)
+	if(!length(assigned))
+		vazz_cancel_attack(recovery)
+		return
+	// Plans: (target, side, pair index). The n-th tentacle of one target takes alternating sides, so a target's pair closes in from both sides.
+	var/list/plans = list()
+	var/list/count_per_target = list()
+	var/list/first_side = list()
+	var/last_pair = 0
+	for(var/mob/living/victim as anything in assigned)
+		var/uid = victim.UID()
+		if(isnull(first_side[uid]))
+			first_side[uid] = prob(50) ? 1 : -1
+		var/index = count_per_target[uid] || 0
+		count_per_target[uid] = index + 1
+		var/pair_index = round(index / 2)
+		last_pair = max(last_pair, pair_index)
+		plans += list(list(victim, (index % 2) ? -first_side[uid] : first_side[uid], pair_index))
+	var/summon_time = windup + stagger * last_pair
+	vazz_lock_state(summon_time + recovery, recovery)
+	vazz_pose("vazz_blasters", summon_time)
+	playsound(src, 'sound/misc/demon_attack1.ogg', 150, TRUE)
+	visible_message(span_warning("Земля вокруг [declent_ru(GENITIVE)] шевелится. Из-под неё тянется зараженный рой преследователей!"))
+	var/list/announced = list()
+	for(var/mob/living/victim as anything in assigned)
+		if(victim in announced)
+			continue
+		announced += victim
+		vazz_announce_target(victim)
+	SLEEP_CHECK_DEATH(src, windup)
+	var/summoned = 0
+	for(var/wave in 0 to last_pair)
+		if(wave > 0)
+			SLEEP_CHECK_DEATH(src, stagger)
+		for(var/list/plan as anything in plans)
+			if(plan[3] != wave)
+				continue
+			var/mob/living/victim = plan[1]
+			// The target may have become invalid during the windup; it is not replaced (assignments are not shuffled mid-attack).
+			if(QDELETED(victim) || victim.stat == DEAD || !vazz_target_ok(victim))
+				continue
+			var/turf/spawn_turf = vazz_hound_spawn_turf(victim, plan[2], wave)
+			if(!spawn_turf)
+				continue
+			new /obj/effect/temp_visual/vazz_hound(spawn_turf, src, victim, step_time, damage)
+			summoned++
+	if(!summoned)
+		vazz_cancel_attack(recovery)
+
+// --------------------------------------------------------------------------
 // Arena (below 50% health)
 // --------------------------------------------------------------------------
 
@@ -3592,7 +4181,7 @@ Difficulty: Insane
 /**
  * A skull that fires projectiles.
  *
- * The central line is shown in advance and the projectiles are slow.
+ * The trajectory of every projectile of the volley is shown in advance (a thin line each, not a wide laser beam) and the projectiles are slow.
  *
  * Arguments:
  * * skull_turf - Turf where the skull appears.
@@ -3610,7 +4199,7 @@ Difficulty: Insane
 	if(!skull)
 		return
 	skull.appear(get_angle(skull_turf, aim_turf))
-	vazz_draw(figures, charge, /obj/effect/ebeam/disintegration_telegraph)
+	vazz_draw_bolt_paths(skull_turf, get_angle(skull_turf, aim_turf), angles, range, charge)
 	for(var/shot in 1 to shots)
 		addtimer(CALLBACK(src, PROC_REF(vazz_skull_shoot), skull, aim_turf, angles, shot == shots), charge + (shot - 1) * shot_delay)
 
@@ -3977,6 +4566,13 @@ Difficulty: Insane
 #undef VAZZ_ARENA_WALL_DURATION
 #undef VAZZ_FIRE_TIME
 #undef VAZZ_ANCHOR_LIFETIME
+#undef VAZZ_HOUND_COLOR
+#undef VAZZ_HOUND_LIGHT_RANGE
+#undef VAZZ_HOUND_LIGHT_POWER
+#undef VAZZ_BOLT_PATH_WIDTH
+#undef VAZZ_BOLT_PATH_CORE_WIDTH
+#undef VAZZ_BOLT_PATH_COLOR
+#undef VAZZ_BOLT_PATH_CORE_COLOR
 #undef VAZZ_SWAT_DAMAGE
 #undef VAZZ_SWAT_INTERVAL
 #undef VAZZ_SWAT_DURING_RECOVERY

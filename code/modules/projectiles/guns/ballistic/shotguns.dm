@@ -807,7 +807,8 @@
 /obj/item/gun/projectile/shotgun/automatic/colossus/add_deep_lore()
 	AddElement(/datum/element/examine_lore, \
 		lore = "Дробовик \"Колосс\" не сходил ни с одного конвейера. Оружие собрано Вазеком из обломка павшего Колосса \
-		и того, что нашлось под рукой, самодельных креплений и чужого терпения.<br>\
+		и того, что нашлось под рукой, самодельных креплений и чужого терпения. \
+		Eдинственные аккуратное в этой сборке это вырезанная птичка и надпись... не забывай своих друзей. <br>\
 		<br>\
 		В обычном режиме это всё тот же дробовик: картечь 12-го калибра, тяжёлая отдача. \
 		Корпус при этом выцветает и бледнеет, словно металл ждёт совсем другой пищи.<br>\
@@ -900,7 +901,9 @@
 	var/mob/living/user = gun_user
 	if(!user || !object || QDELETED(object) || object == src)
 		return
-	if(istype(object, is_screen_atom(object)))
+	if(!static_gun && !user.is_in_active_hand(src))
+		return
+	if(is_screen_atom(object))
 		return
 	var/list/modifiers = params2list(params)
 	if(modifiers[SHIFT_CLICK] || modifiers[MIDDLE_CLICK] || modifiers[RIGHT_CLICK] || modifiers[ALT_CLICK] || modifiers[CTRL_CLICK])
@@ -912,10 +915,6 @@
 	if(HAS_TRAIT(src, TRAIT_GIVE_READY))
 		return
 	if(object.IsReachableBy(user, reach) && start_attack_chain_check(user, object)) // Dealt with by attack code
-		return
-	if(!isgun(user.get_active_hand()) && !static_gun)
-		return
-	if(!user.is_in_active_hand(src) && user.a_intent != INTENT_HARM && !static_gun)
 		return
 	if(!HAS_TRAIT(user, TRAIT_BADASS) && weapon_weight == WEAPON_HEAVY && (user.get_inactive_hand() || !user.has_inactive_hand() || (user.pulling && user.pull_hand != PULL_WITHOUT_HANDS)))
 		balloon_alert(user, "нужны обе руки!")
