@@ -4426,6 +4426,8 @@
 #include "code\modules\sprite_editing\workspace.dm"
 #include "code\modules\station_goals\bfl.dm"
 #include "code\modules\station_goals\bluespace_tap.dm"
+#include "code\modules\station_goals\bluespace_tap_events.dm"
+#include "code\modules\station_goals\bluespace_tap_loot.dm"
 #include "code\modules\station_goals\brs.dm"
 #include "code\modules\station_goals\bsa.dm"
 #include "code\modules\station_goals\dna_vault.dm"

@@ -1,173 +1,131 @@
 import {
-  Box,
   Button,
-  Collapsible,
   LabeledList,
   NoticeBox,
+  NumberInput,
   Section,
-  Slider,
-  Stack,
 } from 'tgui-core/components';
 import { formatPower } from 'tgui-core/format';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 type BluespaceTapData = {
-  desiredLevel: number;
-  inputLevel: number;
+  desiredPower: number;
+  miningPower: number;
+  stabilizerPower: number;
+  availablePower: number;
   points: number;
   totalPoints: number;
-  powerUse: number;
-  availablePower: number;
-  maxLevel: number;
+  autoShutdown: boolean;
+  stabilizers: boolean;
+  stabilizerPriority: boolean;
   emagged: boolean;
-  safeLevels: number;
-  nextLevelPower: number;
-  product: Product[];
+  dirty: boolean;
+  portaling: boolean;
+  product: { key: number; name: string; price: number }[];
 };
 
-type Product = {
-  key: string;
-  name: string;
-  price: number;
-};
+const megawatt = 1_000_000;
 
-export const BluespaceTap = (props: unknown) => {
+export const BluespaceTap = () => {
   const { act, data } = useBackend<BluespaceTapData>();
-  const product = data.product || [];
-  const {
-    desiredLevel,
-    inputLevel,
-    points,
-    totalPoints,
-    powerUse,
-    availablePower,
-    maxLevel,
-    emagged,
-    safeLevels,
-    nextLevelPower,
-  } = data;
-  const barColor = (desiredLevel > inputLevel && 'bad') || 'good';
+  const { desiredPower, miningPower, stabilizerPower, emagged } = data;
+
   return (
-    <Window width={650} height={450}>
+    <Window width={590} height={470} title="Блюспейс-сборщик">
       <Window.Content scrollable>
-        <Stack fill vertical>
-          {!!emagged && <NoticeBox danger>Safety Protocols disabled</NoticeBox>}
-          {!!(inputLevel > safeLevels) && (
-            <NoticeBox danger>High Power, Instability likely</NoticeBox>
-          )}
-          <Collapsible title="Input Management">
-            <Section fill title="Input">
-              <LabeledList>
-                <LabeledList.Item label="Input Level">
-                  {inputLevel}
-                </LabeledList.Item>
-                <LabeledList.Item label="Desired Level">
-                  <Stack inline width="100%">
-                    <Stack.Item>
-                      <Button
-                        icon="fast-backward"
-                        disabled={desiredLevel === 0}
-                        tooltip="Set to 0"
-                        onClick={() => act('set', { set_level: 0 })}
-                      />
-                      <Button
-                        icon="step-backward"
-                        tooltip="Decrease to actual input level"
-                        disabled={desiredLevel === 0}
-                        onClick={() => act('set', { set_level: inputLevel })}
-                      />
-                      <Button
-                        icon="backward"
-                        disabled={desiredLevel === 0}
-                        tooltip="Decrease one step"
-                        onClick={() => act('decrease')}
-                      />
-                    </Stack.Item>
-                    <Stack.Item grow={1} mx={1}>
-                      <Slider
-                        value={desiredLevel}
-                        fillValue={inputLevel}
-                        minValue={0}
-                        color={barColor}
-                        maxValue={maxLevel}
-                        stepPixelSize={20}
-                        step={1}
-                        onChange={(e, value) =>
-                          act('set', {
-                            set_level: value,
-                          })
-                        }
-                      />
-                    </Stack.Item>
-                    <Stack.Item>
-                      <Button
-                        icon="forward"
-                        disabled={desiredLevel === maxLevel}
-                        tooltip="Increase one step"
-                        tooltipPosition="left"
-                        onClick={() => act('increase')}
-                      />
-                      <Button
-                        icon="fast-forward"
-                        disabled={desiredLevel === maxLevel}
-                        tooltip="Set to max"
-                        tooltipPosition="left"
-                        onClick={() => act('set', { set_level: maxLevel })}
-                      />
-                    </Stack.Item>
-                  </Stack>
-                </LabeledList.Item>
-                <LabeledList.Item label="Current Power Use">
-                  {formatPower(powerUse)}
-                </LabeledList.Item>
-                <LabeledList.Item label="Power for next level">
-                  {formatPower(nextLevelPower)}
-                </LabeledList.Item>
-                <LabeledList.Item label="Surplus Power">
-                  {formatPower(availablePower)}
-                </LabeledList.Item>
-              </LabeledList>
-            </Section>
-          </Collapsible>
-          <Section fill title="Output">
-            <Stack>
-              <Stack.Item>
-                <Box>
-                  <LabeledList>
-                    <LabeledList.Item label="Available Points">
-                      {points}
-                    </LabeledList.Item>
-                    <LabeledList.Item label="Total Points">
-                      {totalPoints}
-                    </LabeledList.Item>
-                  </LabeledList>
-                </Box>
-              </Stack.Item>
-              <Stack.Item align="end">
-                <Box>
-                  <LabeledList>
-                    {product.map((singleProduct) => (
-                      <LabeledList.Item
-                        key={singleProduct.key}
-                        label={singleProduct.name}
-                      >
-                        <Button
-                          disabled={singleProduct.price >= points}
-                          onClick={() =>
-                            act('vend', { target: singleProduct.key })
-                          }
-                        >
-                          {singleProduct.price}
-                        </Button>
-                      </LabeledList.Item>
-                    ))}
-                  </LabeledList>
-                </Box>
-              </Stack.Item>
-            </Stack>
-          </Section>
-        </Stack>
+        {!!data.portaling && (
+          <NoticeBox danger>Открыты враждебные порталы.</NoticeBox>
+        )}
+        {!!emagged && (
+          <NoticeBox danger>
+            Защита отключена. Сборщик использует всю доступную мощность.
+          </NoticeBox>
+        )}
+        {!!data.dirty && (
+          <NoticeBox>Добыча приостановлена. Вымойте сборщик.</NoticeBox>
+        )}
+        <Section title="Питание">
+          <LabeledList>
+            <LabeledList.Item label="Заданная мощность">
+              <NumberInput
+                width="8em"
+                value={desiredPower / megawatt}
+                unit=" МВт"
+                minValue={0}
+                maxValue={Number.MAX_SAFE_INTEGER / megawatt}
+                step={desiredPower >= megawatt ? 1 : 0.05}
+                disabled={!!emagged}
+                onChange={(value) =>
+                  act('set', {
+                    power: Math.round(value * megawatt),
+                  })
+                }
+              />
+              <Button
+                ml={1}
+                disabled={!!emagged || !desiredPower}
+                onClick={() => act('set', { power: 0 })}
+              >
+                Остановить
+              </Button>
+            </LabeledList.Item>
+            <LabeledList.Item label="Добыча">
+              {formatPower(miningPower)}
+            </LabeledList.Item>
+            <LabeledList.Item label="Стабилизаторы">
+              {formatPower(stabilizerPower)}
+            </LabeledList.Item>
+            <LabeledList.Item label="Резерв сети">
+              {formatPower(data.availablePower)}
+            </LabeledList.Item>
+          </LabeledList>
+          <Button.Checkbox
+            mt={1}
+            checked={!!data.autoShutdown && !emagged}
+            disabled={!!emagged}
+            onClick={() => act('auto_shutdown')}
+          >
+            Автоотключение
+          </Button.Checkbox>
+          <Button.Checkbox
+            checked={!!data.stabilizers && !emagged}
+            disabled={!!emagged}
+            onClick={() => act('stabilizers')}
+          >
+            Стабилизаторы
+          </Button.Checkbox>
+          <Button.Checkbox
+            checked={
+              !!data.stabilizerPriority && !!data.stabilizers && !emagged
+            }
+            disabled={!!emagged || !data.stabilizers}
+            onClick={() => act('stabilizer_priority')}
+          >
+            Приоритет стабилизаторов
+          </Button.Checkbox>
+        </Section>
+        <Section title="Добыча">
+          <LabeledList>
+            <LabeledList.Item label="Доступно очков">
+              {Math.floor(data.points)}
+            </LabeledList.Item>
+            <LabeledList.Item label="Добыто за смену">
+              {Math.floor(data.totalPoints)}
+            </LabeledList.Item>
+            {data.product.map((product) => (
+              <LabeledList.Item key={product.key} label={product.name}>
+                <Button
+                  icon="cart-shopping"
+                  disabled={data.points < product.price}
+                  onClick={() => act('vend', { target: product.key })}
+                >
+                  {product.price}
+                </Button>
+              </LabeledList.Item>
+            ))}
+          </LabeledList>
+        </Section>
       </Window.Content>
     </Window>
   );
