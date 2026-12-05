@@ -4,7 +4,7 @@
 /datum/unit_test/gas_reaction_results_lazy
 
 /datum/unit_test/gas_reaction_results_lazy/Run()
-	var/datum/gas_mixture/air = new(CELL_VOLUME)
+	var/datum/gas_mixture/air = allocate(/datum/gas_mixture, CELL_VOLUME)
 	air.set_gas(/datum/gas/oxygen, 21)
 	air.set_gas(/datum/gas/nitrogen, 78)
 	TEST_ASSERT_NULL(air.reaction_results, "a new gas mixture already holds a reaction_results list")
@@ -17,4 +17,10 @@
 	TEST_ASSERT_EQUAL(length(parsed["reactions"]), 1, "the parser drops a recorded reaction")
 	var/list/row = parsed["reactions"][1]
 	TEST_ASSERT_EQUAL(row[3], 5, "the parser reports the wrong amount for a recorded reaction")
-	qdel(air)
+
+	var/datum/gas_mixture/hot = allocate(/datum/gas_mixture, CELL_VOLUME)
+	hot.set_gas(/datum/gas/miasma, 10)
+	hot.set_temperature(MIASTER_STERILIZATION_TEMP + 100)
+	hot.react()
+	TEST_ASSERT_NOTNULL(hot.reaction_results, "react() ran a reaction without making the reaction_results list")
+	TEST_ASSERT(hot.reaction_results[/datum/gas_reaction/standard/miaster] > 0, "react() did not record the sterilization reaction")
