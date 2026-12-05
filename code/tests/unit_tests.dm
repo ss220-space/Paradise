@@ -38,6 +38,7 @@
 #include "test_blob_overmind_lists.dm"
 #include "test_camera_chunk_leftovers.dm"
 #include "test_chameleon_random_look.dm"
+#include "test_client_holder_callbacks.dm"
 #include "test_components.dm"
 #include "test_copy_from_milla.dm"
 #include "test_create_and_destroy.dm"
@@ -82,6 +83,7 @@
 #include "test_reactions_idle.dm"
 #include "test_reactions_idle_volatiles.dm"
 #include "test_reagent_id_typos.dm"
+#include "test_research_shared_designs.dm"
 #include "test_security_levels.dm"
 #include "test_shuttle_dock_air.dm"
 #include "test_shuttle_dock_light.dm"
@@ -112,6 +114,7 @@
 #include "test_vent_scrubber_params.dm"
 #include "test_vent_scrubber_threshold.dm"
 #include "test_vsz_guard.dm"
+#include "test_vv_protect_datum.dm"
 #include "test_washing.dm"
 #endif
 
