@@ -84,17 +84,22 @@ const cutter_path = getCutterPath();
 
 const define_params_file = 'data/last_define_params.json'
 
-// Have compilation defines changed since last build?
+// Have compilation defines changed since the last successful build?
 async function defineParametersChanged(defines: string[]): Promise<boolean> {
-  const defines_string = JSON.stringify(defines);
   const params_file = Bun.file(define_params_file);
-  if(!await params_file.exists()) {
-    await params_file.write(defines_string);
+  if (!await params_file.exists()) {
     return true;
   }
-  const last_params = await params_file.text();
-  await params_file.write(defines_string);
-  return last_params !== defines_string;
+  return await params_file.text() !== JSON.stringify(defines);
+}
+
+/**
+ * Records the defines of a build whose outputs are in place. Called only after
+ * a successful build: a failed compile keeps the old outputs, and a marker
+ * written earlier would let the next run with the same defines skip as up to date.
+ */
+async function saveDefineParameters(defines: string[]): Promise<void> {
+  await Bun.file(define_params_file).write(JSON.stringify(defines));
 }
 
 export const DefineParameter = new Juke.Parameter({
@@ -254,7 +259,7 @@ export const DmTarget = new Juke.Target({
   ],
   outputs: async ({ get }) => {
     if (get(DmVersionParameter) || await defineParametersChanged(get(DefineParameter))) {
-      // Always rebuild when a dm version is provided or CLI defines have changed from last run
+      // Always rebuild when a dm version is provided or CLI defines differ from the last successful build
       return [];
     }
     return [`${DME_NAME}.dmb`, `${DME_NAME}.rsc`];
@@ -278,8 +283,11 @@ export const DmTarget = new Juke.Target({
     } finally {
       Juke.rm(`${buildName}.dme`);
     }
+    // Once an output changes, a failed rename or save must not leave the old marker looking current.
+    Juke.rm(define_params_file);
     replaceBuildOutput(`${buildName}.rsc`, `${DME_NAME}.rsc`);
     replaceBuildOutput(`${buildName}.dmb`, `${DME_NAME}.dmb`);
+    await saveDefineParameters(get(DefineParameter));
   },
 });
 
