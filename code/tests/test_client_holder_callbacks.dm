@@ -38,12 +38,17 @@
 	var/list/saved_requests
 	/// SShttp's logging switch before the test.
 	var/saved_logging
+	/// SShttp's current run before the test, which a pass paused by the MC resumes from.
+	var/list/saved_run
+	/// SShttp's index into `saved_run` before the test.
+	var/saved_index
 
 /datum/unit_test/http_finished_request_dropped/Destroy()
 	if(saved_requests)
 		SShttp.active_async_requests = saved_requests
 		SShttp.logging_enabled = saved_logging
-		SShttp.current_run = null
+		SShttp.current_run = saved_run
+		SShttp.current_index = saved_index
 	return ..()
 
 /// SShttp must not keep a finished request in its current run, whose callback holds its arguments,
@@ -59,6 +64,8 @@
 
 	saved_requests = SShttp.active_async_requests
 	saved_logging = SShttp.logging_enabled
+	saved_run = SShttp.current_run
+	saved_index = SShttp.current_index
 	SShttp.logging_enabled = FALSE
 	SShttp.active_async_requests = list(request, other_request)
 	SShttp.fire(FALSE)
