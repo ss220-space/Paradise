@@ -213,7 +213,7 @@
 	origin_tech = "materials=4;programming=2;biotech=3;combat=2"
 	aug_message = "Job indicator icons pop up in your vision. That is not a certified surgeon..."
 	HUDType = MINE_HUD
-  
+
 /obj/item/organ/internal/cyberimp/eyes/hud/hydroponic
 	name = "Hydroponic HUD implant"
 	desc = "These cybernetic eye implants will display a botanical HUD over everything you see."
