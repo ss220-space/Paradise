@@ -274,7 +274,7 @@
 		return
 	return ..()
 
-///The container is hermetically sealed along all standard paths of movement; therefore, an extraneous reagent can only enter by passing through these paths.
+/// Sealed for every standard transfer path, so a foreign reagent can only appear here by bypassing them.
 /obj/item/reagent_containers/spray/mitocholide/on_reagent_change()
 	for(var/datum/reagent/reagent as anything in reagents.reagent_list.Copy())
 		if(reagent.type != /datum/reagent/medicine/mitocholide)
