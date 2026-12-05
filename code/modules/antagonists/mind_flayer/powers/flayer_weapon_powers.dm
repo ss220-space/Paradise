@@ -159,6 +159,7 @@
 	tether.fire()
 	INVOKE_ASYNC(tether, TYPE_PROC_REF(/obj/projectile/tether, make_chain))
 	playsound(owner, 'sound/weapons/batonextend.ogg', 25, TRUE)
+	unset_click_ability(owner)
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/weapon/access_tuner

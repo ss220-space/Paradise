@@ -11,7 +11,6 @@
 	spell_max_level = 4
 	upgrade_info = "Увеличивает количество камер, которые вы можете взломать, на 6."
 	click_to_activate = TRUE
-	unset_after_click = TRUE
 	/// An internal camera bug
 	var/obj/item/camera_bug/internal_camera
 	/// How many computers can we have hacked at most?

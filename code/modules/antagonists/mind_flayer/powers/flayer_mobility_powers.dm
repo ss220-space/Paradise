@@ -12,7 +12,6 @@
 	current_cost = 125
 	static_upgrade_increase = 25
 	click_to_activate = TRUE
-	unset_after_click = TRUE
 	spell_max_level = 2
 	/// The console we currently have a mark on
 	var/obj/marked_computer
