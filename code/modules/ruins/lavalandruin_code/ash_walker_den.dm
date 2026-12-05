@@ -105,7 +105,7 @@
 	icon = 'icons/mob/lavaland/lavaland_monsters.dmi'
 	icon_state = "ashwalker_egg"
 	allow_species_pick = TRUE
-	pickable_species = list(SPECIES_ASHWALKER_BASIC)
+	pickable_species = list(SPECIES_UNATHI)
 	mob_species = /datum/species/unathi/ashwalker
 	outfit = /datum/outfit/ashwalker
 	mob_gender = MALE
@@ -150,8 +150,13 @@
 	)
 
 /obj/effect/mob_spawn/human/ash_walker/special(mob/living/carbon/human/new_spawn)
+	new_spawn.set_species(/datum/species/unathi/ashwalker)
 	new_spawn.faction += "ashwalker"
-	return ..()
+	new_spawn.s_tone = 0
+	new_spawn.skin_colour = "#000000"
+	new_spawn.gender = "male"
+	new_spawn.regenerate_icons()
+	new_spawn.remove_language(LANGUAGE_CLOWN, LANGUAGE_GUTTER, LANGUAGE_NEO_RUSSIAN, LANGUAGE_TRADER)
 
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
 	. = ..()
@@ -166,7 +171,7 @@
 	icon_state = "shaman_egg"
 	mob_name = "an ash walker shaman"
 	mob_species = /datum/species/unathi/ashwalker/shaman
-	pickable_species = list(SPECIES_ASHWALKER_SHAMAN)
+	pickable_species = list(SPECIES_UNATHI)
 	outfit = /datum/outfit/ashwalker/shaman //might be OP, but the flavour is there
 	description = "Вы — шаман племени пеплоходцев. Ваше племя поклоняется некрополю. Обеспечьте выживание и лечение подконтрольных вам пеплоходцев. Проводите обряды, направленные на исцеление тела и души, обеспечивайте охотников пропитанием."
 	assignedrole = "Ash Walker Shaman"
@@ -188,6 +193,15 @@
 		INSTRUMENTAL = "яйцом шамана пеплоходцев",
 		PREPOSITIONAL = "яйце шамана пеплоходцев",
 	)
+
+/obj/effect/mob_spawn/human/ash_walker/shaman/special(mob/living/carbon/human/new_spawn)
+	new_spawn.set_species(/datum/species/unathi/ashwalker/shaman)
+	new_spawn.faction += "ashwalker"
+	new_spawn.s_tone = 0
+	new_spawn.skin_colour = "#000000"
+	new_spawn.gender = "male"
+	new_spawn.regenerate_icons()
+	new_spawn.remove_language(LANGUAGE_CLOWN, LANGUAGE_GUTTER, LANGUAGE_NEO_RUSSIAN, LANGUAGE_TRADER)
 
 /datum/outfit/ashwalker
 	name ="Ashwalker"
