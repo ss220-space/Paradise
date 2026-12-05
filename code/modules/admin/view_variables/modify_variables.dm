@@ -11,7 +11,14 @@ GLOBAL_PROTECT(VVpixelmovement)
 	if(source && findtext(new_var, "\["))
 		var/process_vars = tgui_alert(usr, "\[] detected in string, process as variables?", "Process Variables?", list("Yes", "No"))
 		if(process_vars == "Yes")
-			. = string2listofvars(new_var, source)
+			. = vv_readable_vars(source, new_var)
+
+/// Returns the names in `text`'s `\[name]` parts that are vars of `source` and that `source` lets VV read, so an edit never copies a hidden value into a readable var.
+/proc/vv_readable_vars(datum/source, text)
+	. = list()
+	for(var/var_name in string2listofvars(text, source))
+		if(source.can_vv_get(var_name))
+			. += var_name
 
 /**
  * Do they want you to include subtypes?
