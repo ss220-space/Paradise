@@ -21,6 +21,7 @@
 #include "test_chameleon_random_look.dm"
 #include "test_client_holder_callbacks.dm"
 #include "test_components.dm"
+#include "test_config_secrets_hidden.dm"
 #include "test_copy_from_milla.dm"
 #include "test_create_and_destroy.dm"
 #include "test_detect_room.dm"
@@ -33,6 +34,7 @@
 #include "test_gas_analyzer_scan.dm"
 #include "test_gas_reaction_results.dm"
 #include "test_get_turf_pixel.dm"
+#include "test_global_protect.dm"
 #include "test_greyscale_config.dm"
 #include "test_hard_delete_client_refs.dm"
 #include "test_http_request_options.dm"
@@ -86,6 +88,7 @@
 #include "test_vent_scrubber_threshold.dm"
 #include "test_vsz_guard.dm"
 #include "test_vv_protect_datum.dm"
+#include "test_vv_readable_vars.dm"
 #include "test_washing.dm"
 #endif
 
