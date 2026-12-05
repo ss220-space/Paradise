@@ -31,6 +31,8 @@ SUBSYSTEM_DEF(http)
 		if(req.is_complete())
 			// If so, take it out the processing list
 			active_async_requests -= req
+			// Here too: the callback holds its arguments, and a paused or finished run is kept until the next pass.
+			cached_current_run[index] = null
 			var/datum/http_response/res = req.into_response()
 
 			// If the request has a callback, invoke it.Async of course to avoid choking the SS

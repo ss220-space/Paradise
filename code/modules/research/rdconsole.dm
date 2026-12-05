@@ -628,7 +628,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				PREPOSITIONAL = "защищённом кейсе ([real_item_ru_name])"
 			)
 			lockbox.origin_tech = real_item.origin_tech
-			lockbox.req_access = being_built.access_requirement
+			var/list/design_access = being_built.access_requirement
+			lockbox.req_access = design_access?.Copy()
 			lockbox.w_class = real_item.w_class > lockbox.w_class ? real_item.w_class : lockbox.w_class
 			var/list/lockbox_access
 			for(var/access_id in lockbox.req_access)
