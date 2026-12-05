@@ -227,7 +227,7 @@
 			if(do_after(user, 18 SECONDS, target = src))
 				download_objective.complete_objective()
 			else
-				to_chat(user, span_warning("Ваш кабель выброшен, передача прервана."))
+				to_chat(user, span_warning("Кабель выдернут, передача прервана."))
 
 			QDEL_NULL(active_download_effect)
 			return ATTACK_CHAIN_BLOCKED_ALL
@@ -235,7 +235,7 @@
 	if(do_after(user, 18 SECONDS, target = src))
 		to_chat(user, span_notice("На экране мелькает сообщение: $0ШБК$!А41.%%!!(%$^^__+ @#Ш0E4"))
 	else
-		to_chat(user, span_warning("Ваш кабель выброшен, передача прервана."))
+		to_chat(user, span_warning("Кабель выдернут, передача прервана."))
 
 	return ATTACK_CHAIN_BLOCKED_ALL
 

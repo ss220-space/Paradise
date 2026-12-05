@@ -53,81 +53,6 @@
 	flayer = null
 	return ..()
 
-/datum/action/cooldown/spell/flayer/weapon
-	name = "Manifest Weapon"
-	desc = "Create a weapon from nanite mass."
-	power_type = FLAYER_UNOBTAINABLE_POWER
-	var/weapon_type
-	var/obj/item/weapon_ref
-
-/datum/action/cooldown/spell/flayer/weapon/Destroy(force)
-	QDEL_NULL(weapon_ref)
-	return ..()
-
-/datum/action/cooldown/spell/flayer/weapon/proc/create_new_weapon()
-	if(!QDELETED(weapon_ref))
-		return
-	weapon_ref = new weapon_type(null)
-	weapon_ref.flags |= ABSTRACT
-	ADD_TRAIT(weapon_ref, TRAIT_NODROP, INNATE_TRAIT)
-
-/datum/action/cooldown/spell/flayer/weapon/cast(atom/cast_on)
-	var/mob/living/user = owner
-	if(!user)
-		return FALSE
-
-	if(weapon_ref && (user.l_hand == weapon_ref || user.r_hand == weapon_ref))
-		retract(user)
-		return TRUE
-
-	// The weapon is a persistent object: while retracted it stays in nullspace
-	// and keeps recharging, so its charge/ammo must never be thrown away here.
-	if(QDELETED(weapon_ref))
-		weapon_ref = null
-
-	if(!weapon_ref)
-		create_new_weapon()
-	if(!weapon_ref)
-		return FALSE
-
-	if(HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || (!user.get_organ("r_hand") && !user.get_organ("l_hand")))
-		flayer.send_swarm_message("Мы не можем достать [weapon_ref.declent_ru(ACCUSATIVE)] в этой руке...")
-		return FALSE
-
-	if(!user.put_in_hands(weapon_ref) || (user.l_hand != weapon_ref && user.r_hand != weapon_ref))
-		//put_in_hands drops the item on the floor if it fails - hide it in nullspace again
-		weapon_ref.move_to_null_space()
-		return FALSE
-
-	RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(dropkey), override = TRUE)
-	return TRUE
-
-/datum/action/cooldown/spell/flayer/weapon/proc/dropkey(mob/living/host)
-	SIGNAL_HANDLER
-	if(weapon_ref && (host.l_hand == weapon_ref || host.r_hand == weapon_ref))
-		retract(host)
-		return COMPONENT_CANCEL_DROP
-	return NONE
-
-/datum/action/cooldown/spell/flayer/weapon/proc/retract(mob/user)
-	SIGNAL_HANDLER
-	if(!user)
-		return
-
-	UnregisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
-
-	if(QDELETED(weapon_ref))
-		weapon_ref = null
-		user.update_held_items()
-		return
-
-	user.drop_item_ground(weapon_ref, force = TRUE, silent = TRUE)
-	// Keep the weapon object alive in nullspace: its cell/ammo keeps recharging
-	// and is not reset to full on the next manifestation.
-	weapon_ref.move_to_null_space()
-	user.update_held_items()
-
-
 /datum/action/cooldown/spell/flayer/augment_menu
 	name = "Протоколы улучшения"
 	desc = "Выберите, как мы усовершенствуем себя."
@@ -138,6 +63,7 @@
 	return GLOB.always_state
 
 /datum/action/cooldown/spell/flayer/augment_menu/cast(mob/user)
+	..()
 	ui_interact(user)
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_interact(mob/user, datum/tgui/ui)

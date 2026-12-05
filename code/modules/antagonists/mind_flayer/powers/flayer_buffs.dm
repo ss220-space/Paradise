@@ -2,7 +2,7 @@
 /datum/action/cooldown/spell/flayer/rejuv
 	name = "Быстрая перезагрузка"
 	desc = "Исцелите себя и снимите все оглушающие эффекты."
-	upgrade_info = "Увеличьте объём исцеления."
+	upgrade_info = "Увеличьте объём и длительность исцеления."
 	power_type = FLAYER_INNATE_POWER
 	button_icon_state = "quick_reboot"
 	spell_max_level = 4
@@ -99,7 +99,7 @@
 /datum/action/cooldown/spell/flayer/terminator_form
 	name = "Форма T.E.R.M.I.N.A.T.O.R."
 	desc = "На короткое время мы становимся неуязвимыми к смерти. Однако это нас не исцелит, и мы умрем по истечении срока действия, если будем сильно повреждены. Использование \"Быстрой перезагрузки\" в этой форме будет восстанавливать много выносливости."
-	upgrade_info = "Улучшение снижает время перезарядки на 1 минуту."
+	upgrade_info = "Снижение времеми перезарядки на 1 минуту."
 	power_type = FLAYER_PURCHASABLE_POWER
 	cooldown_time = 5 MINUTES
 	category = FLAYER_CATEGORY_DESTROYER

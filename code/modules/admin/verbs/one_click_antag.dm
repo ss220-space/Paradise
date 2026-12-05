@@ -383,7 +383,7 @@ ADMIN_VERB(one_click_antag, R_SERVER|R_EVENT, "Create Antagonist", "Auto-create 
 	var/list/mob/living/carbon/human/candidates = list()
 	var/mob/living/carbon/human/H = null
 
-	var/antnum = tgui_input_number(owner, "How many mindflayers you want to create? Enter 0 to cancel", "Amount:", 0)
+	var/antnum = tgui_input_number(owner, "Сколько Пожирателей Разума создать? Введите 0 для отмены", "Количество:", 0)
 	if(!antnum || antnum <= 0)
 		return
 

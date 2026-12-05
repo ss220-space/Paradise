@@ -139,7 +139,7 @@
 	if(!target_console)
 		explanation_text = "Получите зарядный имплант и найдите подходящую консоль, чтобы загрузить данные. Прогресс: [scanned_consoles]/[target_amount]."
 		return
-	explanation_text = "Используйте свой зарядный имплант на консоли \"[target_console.name]\" ([target_console_room]), чтобы загрузить данные. Прогресс: [scanned_consoles]/[target_amount]."
+	explanation_text = "Используйте свой зарядный имплант на \"[DECLENT_RU_CAP(target_console, PREPOSITIONAL)]\" ([target_console_room]), чтобы загрузить данные. Прогресс: [scanned_consoles]/[target_amount]."
 
 /datum/objective/flayer_download/on_add_objective(datum/mind/new_owner)
 	. = ..()

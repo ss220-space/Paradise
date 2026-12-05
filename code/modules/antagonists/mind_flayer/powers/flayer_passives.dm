@@ -71,8 +71,8 @@
 	name = "Бронированная Обшивка"
 	purchase_text = "Увеличивает нашу естественную броню."
 	upgrade_text = "Рой добавляет новые слои бронированных нанитов, ещё сильнее укрепляя обшивку."
-	upgrade_info = "Дополнительно увеличивает базовую броню на 10."
-	gain_text = "Вы чувствуете, как рой укрепляет ваш корпус."
+	upgrade_info = "Дополнительно увеличивает базовую броню на 10%"
+	gain_text = "Вы чувствуете, как Рой укрепляет ваш корпус."
 	power_type = FLAYER_PURCHASABLE_POWER
 	max_level = 3
 	/// Armor of the owner before this passive was applied, so it can be restored later
@@ -112,11 +112,11 @@
 		if(FLAYER_POWER_LEVEL_ONE)
 			ADD_TRAIT(owner, TRAIT_SILENT_FOOTSTEPS, UNIQUE_TRAIT_SOURCE(src))
 		if(FLAYER_POWER_LEVEL_TWO)
-			ADD_TRAIT(owner, TRAIT_NO_SLIP_ALL, UNIQUE_TRAIT_SOURCE(src))
+			ADD_TRAIT(owner, TRAIT_NO_SLIP_ICE, UNIQUE_TRAIT_SOURCE(src))
 
 /datum/mindflayer_passive/fluid_feet/on_remove()
 	REMOVE_TRAIT(owner, TRAIT_SILENT_FOOTSTEPS, UNIQUE_TRAIT_SOURCE(src))
-	REMOVE_TRAIT(owner, TRAIT_NO_SLIP_ALL, UNIQUE_TRAIT_SOURCE(src))
+	REMOVE_TRAIT(owner, TRAIT_NO_SLIP_ICE, UNIQUE_TRAIT_SOURCE(src))
 
 /datum/mindflayer_passive/badass
 	name = "Задиристость"
@@ -138,7 +138,7 @@
 	name = "Внутренняя клетка Фарадея"
 	purchase_text = "Повышает сопротивляемость воздействию ЭМИ."
 	upgrade_text = "Клетка Фарадея функционирует с максимальной эффективностью."
-	upgrade_info = "Станьте полностью невосприимчивы к электромагнитным импульсам."
+	upgrade_info = "Иммунитет к электромагнитным импульсам."
 	gain_text = "Клетка Фарадея функционирует."
 	power_type = FLAYER_PURCHASABLE_POWER
 	max_level = 2
@@ -159,7 +159,7 @@
 
 /datum/mindflayer_passive/shock_resist
 	name = "Изолированное шасси"
-	purchase_text = "Станьте невосприимчивыми к поражению электрическим током.."
+	purchase_text = "Станьте невосприимчивыми к поражению электрическим током."
 	gain_text = "Внешний слой нашего корпуса становится немного толще."
 	power_type = FLAYER_PURCHASABLE_POWER
 
@@ -173,7 +173,7 @@
 /datum/mindflayer_passive/regen
 	name = "Размножающиеся наниты"
 	purchase_text = "Получите пассивный восстанавливающий эффект."
-	upgrade_info = "Восстанавливает дополнительно 1 единицу урона каждый тик."
+	upgrade_info = "Увеличивает количество пассивного лечения."
 	upgrade_text = "Наш ремонт ускоряется."
 	gain_text = "Перенаправление ресурсов на ремонт шасси."
 	power_type = FLAYER_PURCHASABLE_POWER
@@ -194,9 +194,9 @@
 /datum/mindflayer_passive/fix_components
 	name = "Внутреннее применение наномашин"
 	purchase_text = "Медленно восстанавливайте повреждения, нанесенные вашим органам."
-	gain_text = "Применение восстановительных роев к внутренним компонентам."
+	gain_text = "Применение восстановительных Роев к внутренним компонентам."
 	upgrade_text = "Наш ремонт ускоряется."
-	upgrade_info = "Улучшение ускоряет восстановление повреждений внутренних органов."
+	upgrade_info = "Ускоряет восстановление повреждений внутренних органов."
 	power_type = FLAYER_PURCHASABLE_POWER
 	should_process = TRUE
 	base_cost = 40
@@ -247,10 +247,10 @@
 
 /datum/mindflayer_passive/drain_speed
 	name = "Эффективность поглощения Роя"
-	purchase_text = "Добавляет множитель к количеству роев, поглощаемых за секунду."
+	purchase_text = "Добавляет множитель к количеству Роев, поглощаемых за секунду."
 	gain_text = "Наши ментальные сифоны становятся сильнее."
 	upgrade_text = "Скорость передачи энергии увеличилась на 100%"
-	upgrade_info = "Дальнейшее увеличение скорости выкачивания роя."
+	upgrade_info = "Дальнейшее увеличение скорости выкачивания Роя."
 	power_type = FLAYER_PURCHASABLE_POWER
 	max_level = 3
 	base_cost = 50
@@ -265,7 +265,7 @@
 
 /datum/mindflayer_passive/improved_joints
 	name = "Усиленные соединения"
-	purchase_text = "Предотвращает отпадание ваших конечностей из-за повреждений."
+	purchase_text = "Предотвращает потерю ваших конечностей из-за повреждений."
 	gain_text = "Искусственная скелетная структура усилена."
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 50
@@ -308,8 +308,8 @@
 
 /datum/mindflayer_passive/ultimate_drain
 	name = "Идеальный симбиоз"
-	purchase_text = "Увеличивает количество поглощения единиц Роя в секунду в десять раз."
-	gain_text = "Это тело служит нам хорошо."
+	purchase_text = "Увеличивает количество поглощения единиц Роя в секунду в десять раз!"
+	gain_text = "Это тело служит нам очень хорошо!"
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 400
 	stage = FLAYER_CAPSTONE_STAGE
@@ -329,7 +329,7 @@
 	purchase_text = "Позволяет нам наносить больше урона ударами без оружия."
 	gain_text = "Усиленные поршни приводов."
 	upgrade_text = "Увеличение длины плеча рычага."
-	upgrade_info = "Улучшения позволяют нам наносить ещё больше урона кулаками."
+	upgrade_info = "Еще большее повышение урона кулаками."
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 75
 	max_level = 3
@@ -357,9 +357,9 @@
 
 /datum/mindflayer_passive/radio_jammer
 	name = "Деструктивное вмешательство"
-	purchase_text = "Позволяет нам переключать сигнал радиопомех ближнего действия."
+	purchase_text = "Мы генерируем вокруг себя сигнал радиопомех ближнего действия."
 	gain_text = "Возможен локальный перебой в работе средств связи."
-	upgrade_info = "Улучшения увеличивают дальность действия нашего сигнала помех. Достигнув пика мощности, мы становимся невидимыми для синтетиков."
+	upgrade_info = "Увеличивают дальность действия нашего сигнала помех. Достигнув пика мощности, мы становимся невидимыми для камер ИИ."
 	upgrade_text = "Наш сигнал становится всё сильнее."
 	power_type = FLAYER_PURCHASABLE_POWER
 	base_cost = 80

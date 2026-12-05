@@ -2,7 +2,7 @@
 /datum/action/cooldown/spell/flayer/computer_recall
 	name = "Маршрутизатор"
 	desc = "Позволяет нам наложить метку практически на любой компьютер с экраном, чтобы вернуть нас на этот компьютер. Используйте эту способность рядом с другим компьютером. Чтобы проверить текущую активную метку: нажмите ПКМ."
-	upgrade_info = "Сократите время зарядки вдвое."
+	upgrade_info = "Сокращение времени перезарядки вдвое."
 	cooldown_time = 60 SECONDS
 	button_icon_state = "pd_cablehop"
 	power_type = FLAYER_PURCHASABLE_POWER
@@ -12,7 +12,7 @@
 	current_cost = 125
 	static_upgrade_increase = 25
 	click_to_activate = TRUE
-	unset_after_click = FALSE
+	unset_after_click = TRUE
 	spell_max_level = 2
 	/// The console we currently have a mark on
 	var/obj/marked_computer
@@ -78,7 +78,7 @@
 		user.balloon_alert(user, "отмечено")
 		flayer.send_swarm_message("Вы незаметно касаетесь [target.declent_ru(ACCUSATIVE)] и помечаете его как свой домашний компьютер.")
 		skip_next_cooldown = TRUE
-		unset_click_ability(user, FALSE)
+		unset_click_ability(user)
 		return
 
 	if(SEND_SIGNAL(user, COMSIG_MOVABLE_TELEPORTING, get_turf(user)) & COMPONENT_BLOCK_TELEPORT)
@@ -123,7 +123,7 @@
 	animate(user, 0.5 SECONDS, 0, transform = previous)
 	user.visible_message(span_warning("[user] внезапно пролеза[PLUR_ET_YUT(user)] сквозь монитор [destination.declent_ru(GENITIVE)]!"))
 	marked_computer = null
-	unset_click_ability(user, FALSE)
+	unset_click_ability(user)
 
 /datum/action/cooldown/spell/flayer/computer_recall/level_spell(bypass_cap = FALSE)
 	if(!..(bypass_cap))
@@ -149,7 +149,7 @@
 /datum/action/cooldown/spell/flayer/techno_wall
 	name = "Кристаллизованный Брандмауэр"
 	desc = "Позволяет нам создать стену между двумя точками. Стена хрупкая и позволяет пройти только нам самим."
-	upgrade_info = "Улучшение удваивает здоровье стен."
+	upgrade_info = "Удваивает здоровье стен."
 	cooldown_time = 60 SECONDS
 	button_icon_state = "pd_cablehop"
 	category = FLAYER_CATEGORY_DESTROYER

@@ -1105,7 +1105,7 @@
 // Rejuv
 /atom/movable/screen/alert/status_effect/flayer_rejuv
 	name = "Регенерация"
-	desc = "Вы регенерируете."
+	desc = "Рой восстанавливает ваши повреждения."
 	icon_state = "drunk2"
 
 /datum/status_effect/flayer_rejuv
@@ -1195,7 +1195,7 @@
 #define COMBUSTION_TEMPERATURE 500
 
 /atom/movable/screen/alert/status_effect/overclock
-	name = "Разогнанный"
+	name = "Разгон"
 	desc = "Вы чувствуете прилив энергии и жар."
 	icon_state = "high"
 
@@ -1235,7 +1235,7 @@
 
 // Terminator form
 /atom/movable/screen/alert/status_effect/terminator_form
-	name = "Форма терминатора"
+	name = "T.E.R.M.I.N.A.T.O.R."
 	desc = "Ваш организм способен на короткое время выйти за пределы своих возможностей."
 	icon_state = "high"
 

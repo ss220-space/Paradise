@@ -9,7 +9,7 @@
 	base_cost = 50
 	static_upgrade_increase = 15
 	spell_max_level = 4
-	upgrade_info = "Улучшение увеличивает количество камер, которые вы можете взломать, на 6."
+	upgrade_info = "Увеличивает количество камер, которые вы можете взломать, на 6."
 	click_to_activate = TRUE
 	unset_after_click = TRUE
 	/// An internal camera bug
@@ -169,7 +169,7 @@
 	base_cost = 75
 	stage = 3
 	spell_max_level = 3
-	upgrade_info = "Увеличение количества пара уменьшение перезарядки на 5 секунд."
+	upgrade_info = "Увеличение количества дыма и уменьшение перезарядки на 5 секунд."
 	var/smoke_effects_spawned = 5
 
 /datum/action/cooldown/spell/flayer/heat_sink/cast(atom/cast_on)
@@ -198,9 +198,6 @@
 	stage = 3
 	spell_max_level = 1
 	weapon_type = /obj/item/melee/swarm_hand
-
-/datum/action/cooldown/spell/flayer/weapon/override_key/on_apply()
-	..()
 
 // Swarm hand - item used to convert cyborgs
 /obj/item/melee/swarm_hand

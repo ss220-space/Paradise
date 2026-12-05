@@ -8,7 +8,6 @@
 	wiki_page_name = "Mindflayer"
 	russian_wiki_name = "Пожиратель разума"
 	antag_menu_name = "Пожиратель разума"
-	give_objectives = TRUE
 
 	/// The current amount of swarms the mind flayer has access to purchase with.
 	var/usable_swarms = 0
@@ -83,7 +82,6 @@
 	messages.Add(span_userdanger("Вы чувствуете, как внутри вашего корпуса что-то шевелится... Вы <b>Пожиратель Разума!</b>"))
 	messages.Add("Поглощайте интеллект, целясь в голову пустой рукой с намерением <b>Вредить (4)</b>, чтобы усиливать свой рой!")
 	return messages
-
 
 /datum/antagonist/mindflayer/Destroy(force)
 	harvesting = null
@@ -246,7 +244,6 @@
 		static_inventory -= flayer_swarm_display
 		QDEL_NULL(flayer_swarm_display)
 
-
 /// Called when the mob becomes a mindflayer. Grants innate abilities.
 /datum/antagonist/mindflayer/on_gain()
 	. = ..()
@@ -258,6 +255,7 @@
 
 /datum/antagonist/mindflayer/give_objectives()
 	if(!owner?.current)
+		return
 	add_objective(/datum/objective/swarms)
 	add_objective(/datum/objective/flayer_download)
 	forge_single_objective()

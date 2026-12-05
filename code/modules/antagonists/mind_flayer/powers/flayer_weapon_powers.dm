@@ -1,3 +1,75 @@
+/datum/action/cooldown/spell/flayer/weapon
+	name = "Manifest Weapon"
+	desc = "Create a weapon from nanite mass."
+	var/weapon_type
+	var/obj/item/weapon_ref
+
+/datum/action/cooldown/spell/flayer/weapon/Destroy(force)
+	QDEL_NULL(weapon_ref)
+	return ..()
+
+/datum/action/cooldown/spell/flayer/weapon/proc/create_new_weapon()
+	if(!QDELETED(weapon_ref))
+		return
+	weapon_ref = new weapon_type(null)
+	weapon_ref.flags |= ABSTRACT
+	ADD_TRAIT(weapon_ref, TRAIT_NODROP, INNATE_TRAIT)
+
+/datum/action/cooldown/spell/flayer/weapon/cast(atom/cast_on)
+	..()
+	var/mob/living/user = owner
+	if(!user)
+		return FALSE
+
+
+	if(weapon_ref && (user.l_hand == weapon_ref || user.r_hand == weapon_ref))
+		retract(user)
+		return TRUE
+
+	if(QDELETED(weapon_ref))
+		weapon_ref = null
+
+	if(!weapon_ref)
+		create_new_weapon()
+	if(!weapon_ref)
+		return FALSE
+
+	if(HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || (!user.get_organ("r_hand") && !user.get_organ("l_hand")))
+		flayer.send_swarm_message("Мы не можем достать [weapon_ref.declent_ru(ACCUSATIVE)] в этой руке...")
+		return FALSE
+
+	if(!user.put_in_hands(weapon_ref) || (user.l_hand != weapon_ref && user.r_hand != weapon_ref))
+		weapon_ref.move_to_null_space()
+		return FALSE
+
+	RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(dropkey), override = TRUE)
+	return TRUE
+
+/datum/action/cooldown/spell/flayer/weapon/proc/dropkey(mob/living/host)
+	SIGNAL_HANDLER
+	if(weapon_ref && (host.l_hand == weapon_ref || host.r_hand == weapon_ref))
+		retract(host)
+		return COMPONENT_CANCEL_DROP
+	return NONE
+
+/datum/action/cooldown/spell/flayer/weapon/proc/retract(mob/user)
+	SIGNAL_HANDLER
+	if(!user)
+		return
+
+	UnregisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
+
+	if(QDELETED(weapon_ref))
+		weapon_ref = null
+		user.update_held_items()
+		return
+
+	user.drop_item_ground(weapon_ref, force = TRUE, silent = TRUE)
+	// Keep the weapon object alive in nullspace: its cell/ammo keeps recharging
+	// and is not reset to full on the next manifestation.
+	weapon_ref.move_to_null_space()
+	user.update_held_items()
+
 // Swarmprod - shape arm into sparking nanites (melee baton).
 /datum/action/cooldown/spell/flayer/weapon/swarmprod
 	name = "Свармпрод"
@@ -24,7 +96,7 @@
 /datum/action/cooldown/spell/flayer/weapon/laser
 	name = "Интегрированное лазерное оружие"
 	desc = "Позволяет нам расплавить нашу руку, заменив ее стволом лазерного оружия."
-	upgrade_info = "При улучшении внутренний элемент питания заряжается быстрее."
+	upgrade_info = "Внутренний элемент питания заряжается быстрее."
 	button_icon = 'icons/obj/items_cyborg.dmi'
 	button_icon_state = "laser"
 	power_type = FLAYER_PURCHASABLE_POWER
@@ -45,7 +117,7 @@
 /datum/action/cooldown/spell/flayer/grapple
 	name = "Встроенный механизм захвата"
 	desc = "Позволяет нам отстреливать руку, прикрепленную тросом. Мы перетянем себя туда, куда она попадет."
-	upgrade_info = "Сократить время между выстрелами на 10 секунд."
+	upgrade_info = "Сокращает время между выстрелами на 10 секунд."
 	button_icon = 'icons/obj/clothing/modsuit/mod_modules.dmi'
 	button_icon_state = "flayer_claw"
 	category = FLAYER_CATEGORY_DESTROYER
@@ -62,7 +134,6 @@
 	cooldown_time = 25 SECONDS - 10 SECONDS * spell_level
 
 /obj/projectile/tether/flayer
-	icon = 'icons/obj/clothing/modsuit/mod_modules.dmi'
 	icon_state = "flayer_tether"
 	range = 15
 
@@ -102,7 +173,7 @@
 /datum/action/cooldown/spell/flayer/weapon/shotgun
 	name = "Интегрированная шрапнельная пушка"
 	desc = "Позволяет нам расплавить нашу руку, заменив ее самодельной пушкой, которая выпускает по 3 осколка шрапнели за раз."
-	upgrade_info = "При улучшении сокращает время, необходимое нам для переработки металлолома в патроны, а последний уровень увеличивает магазин на 1."
+	upgrade_info = "Сокращает время, необходимое для перезарядки. Последний уровень увеличивает магазин на 1."
 	button_icon = 'icons/obj/weapons/projectile.dmi'
 	button_icon_state = "shell_cannon"
 	base_cost = 50
@@ -129,15 +200,24 @@
 
 /obj/item/gun/projectile/revolver/doublebarrel/flayer
 	name = "integrated shrapnel cannon"
-	desc = "Позволяет метать осколки на высоких скоростях. Невозможно зарядить обычными ружейными патронами."
+	desc = "Позволяет метать осколки на высоких скоростях. Невозможно зарядить вручную."
 	icon_state = "shell_cannon"
 	righthand_file = 'icons/mob/inhands/implants_righthand.dmi'
 	lefthand_file = 'icons/mob/inhands/implants_lefthand.dmi'
 	mag_type = /obj/item/ammo_box/magazine/internal/shot/flayer
-	w_class = WEIGHT_CLASS_BULKY
 	flags = ABSTRACT
 	var/reload_time = 30 SECONDS
 	COOLDOWN_DECLARE(recharge_time)
+
+/obj/item/gun/projectile/revolver/doublebarrel/flayer/get_ru_names()
+	return alist(
+		NOMINATIVE = "интегрированная шрапнельная пушка",
+		GENITIVE = "интегрированной шрапнельной пушки",
+		DATIVE = "интегрированной шрапнельной пушке",
+		ACCUSATIVE = "интегрированную шрапнельную пушку",
+		INSTRUMENTAL = "интегрированной шрапнельной пушкой",
+		PREPOSITIONAL = "интегрированной шрапнельной пушке",
+	)
 
 /obj/item/gun/projectile/revolver/doublebarrel/flayer/Initialize(mapload)
 	. = ..()

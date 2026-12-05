@@ -104,7 +104,7 @@
 	if(!mmi?.syndicate)
 		SetEmagged(TRUE)
 		SetLockdown(FALSE)
-		set_zeroth_law("[flayer.real_name] содержит улей пожирателей разума, частью которого вы являетесь.")
+		set_zeroth_law("[flayer.real_name] содержит Рой Пожирателей Разума, частью которого вы являетесь. Исполняйте [GEND_HIS_HER(flayer)] приказы и указания.")
 		to_chat(src, span_danger("Подчиняйтесь этим законам:"))
 		laws.show_laws(src)
 		log_game("[key_name(flayer)] ассимилировал [key_name(src)]. Законы переопределены.")
