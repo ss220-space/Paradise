@@ -44,7 +44,7 @@ Edit the shared rules in `AGENTS.md`. The `CLAUDE.md` files import them. See [ag
 - A `Type:` prefix in the title (`Fix:`, `Perf:`, `Refactor:`, `Code:`, `Chore:`, `Admin:`) is common among maintainers but not required.
 - The `:cl:` … `/:cl:` block feeds the in-game changelog. Each line is `tag: text`, with a tag from [`tools/pull_request_hooks/changelogConfig.js`](tools/pull_request_hooks/changelogConfig.js); unknown tags are dropped silently. Delete the block when players won't notice the change. Never edit `html/changelogs/` by hand: a bot writes it after merge.
 - Commit messages are in English.
-- When renaming or removing a type used on maps, update the affected maps and include `tools/UpdatePaths/Scripts/<PR number>_<name>.txt` for existing maps that still use the old path. The linter checks the extension and first character of existing script names. Verify the script and the affected map references separately. [UpdatePaths guide](tools/UpdatePaths/readme.md)
+- When renaming or removing a type used on maps, update the affected maps and include `tools/UpdatePaths/Scripts/<PR number>_<name>.txt`. Check the base branch for map references. Maps in other branches and forks can still use the old path after this PR updates its maps. The linter checks the extension and first character of existing script names. Verify the script and the affected map references separately. [UpdatePaths guide](tools/UpdatePaths/readme.md)
 - Run Map Merge on changed maps: the pre-commit hook from [`tools/hooks/`](tools/hooks/README.md) does it.
 
 ## DM code
@@ -87,7 +87,7 @@ Guide: [`.github/guides/HARDDELETES.md`](.github/guides/HARDDELETES.md).
 
 A hole found in code already on `master220` is reported through GitHub private vulnerability reporting ([`.github/SECURITY.md`](.github/SECURITY.md)), not in a public issue. Problems in a PR's own changes are reviewed in the PR as usual.
 
-- Encode player text at input. `tgui_input_text()` encodes by default, and `encode = FALSE` is for admin-only inputs. Pass player text from BYOND's native `input()` through `sanitize()` or `html_encode()`. If a text field shows entities, decode them in the display and render the result as plain text.
+- Encode player text at input. `tgui_input_text()` encodes by default, and `encode = FALSE` is for admin-only inputs. Pass player text from BYOND's native `input()` through `sanitize()` or `html_encode()`. Never decode `&#34;` or `&#39;` in an input proc. If a text field shows entities, decode them in the display and render the result as plain text.
 - The tgui chat panel inserts messages as HTML, so unencoded text in `to_chat()` runs as markup in every viewer's client, admins included. A `browse()` window behaves the same way.
 - No value that a player or an admin can influence reaches `shell()` or `world.shelleo()`. URLs go through `shell_url_scrub()`; other arguments must be fixed strings or config values.
 - The UI is not a security boundary. Every `ui_act()` calls `..()` first and stops if it returns `TRUE`, then checks the user's access and validates each `params` value (type, range, that a referenced object exists and is in reach): any client script can send any action.

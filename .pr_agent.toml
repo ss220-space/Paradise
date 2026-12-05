@@ -1,4 +1,4 @@
-# Qodo review settings. AGENTS.md holds the shared repository rules.
+# Qodo reads these settings from the default branch. AGENTS.md holds the shared repository rules.
 
 [review_agent]
 issues_user_guidelines = """
