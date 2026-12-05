@@ -76,6 +76,16 @@ GLOBAL_LIST_EMPTY(uid_log)
 	return found
 
 /**
+ * Resolves the `src` of a Topic link: a UID, or a legacy \ref ("[0x...]").
+ *
+ * Any other string resolves to null: locate() on it would do a tag lookup and hand the link to the datum with that tag.
+ */
+/proc/locate_topic_src(src_text)
+	if(findtext(src_text, "\[0x", 1, 4))
+		return locate(src_text)
+	return locateUID(src_text)
+
+/**
  * If the list `UID_list` contains a datum UID who's type matches `thing`'s type, returns the UID of that datum in the list. Otherwise returns null.
  */
 /proc/is_type_in_UID_list(datum/thing, list/UID_list)
