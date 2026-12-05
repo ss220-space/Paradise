@@ -11,7 +11,12 @@ import fs from 'node:fs';
 import Bun from 'bun';
 import Juke from './juke/index.js';
 import { bun } from './lib/bun';
-import { DreamDaemon, DreamMaker, NamedVersionFile } from './lib/byond';
+import {
+  DreamDaemon,
+  DreamMaker,
+  getDmIdentity,
+  NamedVersionFile,
+} from './lib/byond';
 import { downloadFile } from './lib/download';
 import { formatDeps } from './lib/helpers';
 import { prependDefines } from './lib/tgs';
@@ -84,22 +89,33 @@ const cutter_path = getCutterPath();
 
 const define_params_file = 'data/last_define_params.json'
 
-// Have compilation defines changed since the last successful build?
-async function defineParametersChanged(defines: string[]): Promise<boolean> {
+/**
+ * The CLI defines and the compiler of a DM build. The compiler is not a juke
+ * input, so a BYOND upgrade with no code change would otherwise skip the build.
+ */
+async function buildParameters(
+  defines: string[],
+  namedDmVersion: string | null,
+): Promise<string> {
+  return JSON.stringify({ defines, dm: await getDmIdentity(namedDmVersion) });
+}
+
+// Have the build parameters changed since the last successful build?
+async function buildParametersChanged(params: string): Promise<boolean> {
   const params_file = Bun.file(define_params_file);
   if (!await params_file.exists()) {
     return true;
   }
-  return await params_file.text() !== JSON.stringify(defines);
+  return await params_file.text() !== params;
 }
 
 /**
- * Records the defines of a build whose outputs are in place. Called only after
+ * Records the parameters of a build whose outputs are in place. Called only after
  * a successful build: a failed compile keeps the old outputs, and a marker
- * written earlier would let the next run with the same defines skip as up to date.
+ * written earlier would let the next run with the same parameters skip as up to date.
  */
-async function saveDefineParameters(defines: string[]): Promise<void> {
-  await Bun.file(define_params_file).write(JSON.stringify(defines));
+async function saveBuildParameters(params: string): Promise<void> {
+  await Bun.file(define_params_file).write(params);
 }
 
 export const DefineParameter = new Juke.Parameter({
@@ -258,8 +274,14 @@ export const DmTarget = new Juke.Target({
     NamedVersionFile,
   ],
   outputs: async ({ get }) => {
-    if (get(DmVersionParameter) || await defineParametersChanged(get(DefineParameter))) {
-      // Always rebuild when a dm version is provided or CLI defines differ from the last successful build
+    let params: string;
+    try {
+      params = await buildParameters(get(DefineParameter), get(DmVersionParameter));
+    } catch {
+      // An unknown --dm-version throws here; executes() reports it as a target failure.
+      return [];
+    }
+    if (await buildParametersChanged(params)) {
       return [];
     }
     return [`${DME_NAME}.dmb`, `${DME_NAME}.rsc`];
@@ -268,6 +290,7 @@ export const DmTarget = new Juke.Target({
     // DreamDaemon looks for the .rsc under the .dmb's own base name, so the
     // pair is compiled under a temporary name and both files are renamed.
     const buildName = `${DME_NAME}.build`;
+    const params = await buildParameters(get(DefineParameter), get(DmVersionParameter));
     // Fail before a long compile, not after it, when a server holds the outputs.
     assertOutputNotLocked(`${DME_NAME}.dmb`);
     assertOutputNotLocked(`${DME_NAME}.rsc`);
@@ -287,7 +310,7 @@ export const DmTarget = new Juke.Target({
     Juke.rm(define_params_file);
     replaceBuildOutput(`${buildName}.rsc`, `${DME_NAME}.rsc`);
     replaceBuildOutput(`${buildName}.dmb`, `${DME_NAME}.dmb`);
-    await saveDefineParameters(get(DefineParameter));
+    await saveBuildParameters(params);
   },
 });
 
