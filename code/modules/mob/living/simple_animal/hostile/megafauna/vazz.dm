@@ -33,10 +33,13 @@ the next attack.
 Priority actions outside the sequence:
 — Charge: when the target is far away and the ability is ready.
 — Teleport shot: when a player stays at point-blank range for too long (Vazz retreats and fires).
-— Arena: below 50% health, used ONCE and kept short (3 waves). Vazz takes position in front of the arena and becomes
+— Arena: below 50% health, used ONCE (12 waves). Vazz takes position in front of the arena and becomes
 	invulnerable for its duration.
-	In hard mode, the arena is full-length (8 waves) and repeats on cooldown, as before.
+	In hard mode, the arena is 15 waves long and repeats, but never sooner than VAZZ_ARENA_DOWNTIME after the previous
+	arena has completely finished.
 	Waves: skull beams, projectile fans, and "barrage fire" with safe lanes.
+	A player who was inside the arena and leaves it alive during the encounter triggers a one-time retaliation
+	(vazz_arena_escape_enrage).
 — Melee: regular attacks.
 
 Second phase (after the arena): Vazz no longer retreats from players who stay close (the teleport shot triggered by
@@ -76,6 +79,9 @@ Difficulty: Insane
 /// TRUE — swat remains active during attack recovery (as in the original version).
 /// FALSE — recovery becomes a fair attack window: a player who reads the windup and approaches does not get swatted.
 #define VAZZ_SWAT_DURING_RECOVERY TRUE
+/// Punish window at the end of a complete charge series: Vazz stands still, does not swat and does not attack.
+/// It is deliberately not scaled by vazz_time(): it must stay about 3 seconds in every mode.
+#define VAZZ_CHARGE_PUNISH_WINDOW (3 SECONDS)
 
 // Patrol
 #define VAZZ_PATROL_TICK (2 SECONDS)
@@ -232,7 +238,7 @@ Difficulty: Insane
 /// Recovery time Vazz receives after a directional attack is cancelled.
 #define VAZZ_CANCEL_RECOVERY (0.5 SECONDS)
 
-// Feeding on corpses (the only source of healing; no passive regeneration).
+// Feeding on corpses (the only regular source of healing; no passive regeneration. The one-time arena-escape retaliation also heals a little).
 /// Vazz searches for corpses only when his health is at or below this fraction.
 #define VAZZ_FEED_HEALTH_THRESHOLD 0.9
 /// Fraction of maxHealth restored by a single corpse.
@@ -275,6 +281,17 @@ Difficulty: Insane
 #define VAZZ_CHARGE_FAR_DISTANCE 8
 #define VAZZ_CHARGE_DAMAGE 35
 #define VAZZ_CHARGE_THROW_RANGE 4
+/// Scale of the charge warning sprite (the 96x96 Legionnaire marker is drawn on every cell of the path, so it is halved).
+#define VAZZ_CHARGE_TELEGRAPH_SCALE 0.5
+/// Blood spike ring shown during the punish window (purely visual: it deals no damage and does not stun).
+#define VAZZ_SPIKE_RING_RADIUS 2
+#define VAZZ_SPIKE_RING_COUNT 12
+/// Delay between neighbouring spikes of the ring, in deciseconds (the ring erupts in a sweep rather than all at once).
+#define VAZZ_SPIKE_RING_STEP 0.4
+/// The ring erupts again at this interval for the whole punish window, so the state stays visible.
+#define VAZZ_SPIKE_RING_PULSE (1 SECONDS)
+/// Tint of the spikes (the shared sprite is white and is meant to be recoloured).
+#define VAZZ_BLOOD_COLOR "#9a1f1f"
 
 // Teleport shot (inspired by the Colossus's shot).
 #define VAZZ_SHOT_RANGE 10
@@ -291,6 +308,10 @@ Difficulty: Insane
 #define VAZZ_BLASTER_MAX_DISTANCE 7
 #define VAZZ_BLASTER_WINDUP (1.4 SECONDS)
 #define VAZZ_BLASTER_STAGGER (0.4 SECONDS)
+/// Distance between neighbouring skull lanes. Beams are one cell wide, so two cells between lanes are always safe.
+#define VAZZ_BLASTER_LANE_SPACING 3
+/// Length of the cell line a lane is aimed along (only the direction matters; the beam range is VAZZ_BLASTER_RANGE).
+#define VAZZ_BLASTER_LANE_AIM 4
 #define VAZZ_BLASTER_RECOVERY (2.0 SECONDS)
 #define VAZZ_BLASTER_DAMAGE 30
 #define VAZZ_SKULL_LEAVE_TIME (0.5 SECONDS)
@@ -299,14 +320,17 @@ Difficulty: Insane
 
 // Arena
 #define VAZZ_ARENA_RADIUS 4
-#define VAZZ_ARENA_WAVES 6
-/// Normal mode: one short arena with one wave of each type.
-#define VAZZ_ARENA_WAVES_SHORT 3
+/// Total number of waves in one arena. The waves rotate blasters -> projectile fan (+ lightning) -> barrage, so both
+/// totals are multiples of 3 and the arena always ends on a barrage wave.
+#define VAZZ_ARENA_WAVES_NORMAL 12
+/// Hard mode: exactly 3 waves more than normal mode.
+#define VAZZ_ARENA_WAVES_ENRAGED (VAZZ_ARENA_WAVES_NORMAL + 3)
 #define VAZZ_ARENA_SETUP (1.5 SECONDS)
 #define VAZZ_ARENA_WAVE_PERIOD (2.6 SECONDS)
 #define VAZZ_ARENA_RECOVERY (3.0 SECONDS)
-#define VAZZ_ARENA_COOLDOWN (40 SECONDS)
-#define VAZZ_ARENA_COOLDOWN_ENRAGED (28 SECONDS)
+/// Guaranteed quiet time AFTER an arena has completely finished (setup, waves and recovery). The next arena becomes
+/// available at: arena start + total_time + VAZZ_ARENA_DOWNTIME. Deliberately not scaled by vazz_time().
+#define VAZZ_ARENA_DOWNTIME (30 SECONDS)
 #define VAZZ_ARENA_BLASTERS 4
 #define VAZZ_ARENA_BLASTER_WINDUP (1.5 SECONDS)
 #define VAZZ_ARENA_BLASTER_DAMAGE 25
@@ -320,8 +344,18 @@ Difficulty: Insane
 #define VAZZ_ARENA_BARRAGE_RANGE (VAZZ_ARENA_RADIUS * 2)
 #define VAZZ_ARENA_SAFE_WIDTH 3
 #define VAZZ_ARENA_SAFE_WIDTH_ENRAGED 2
+/// How often the participants are checked for an escape while the arena waits for the next wave.
+#define VAZZ_ARENA_ESCAPE_TICK (0.5 SECONDS)
+/// Escape retaliation (see vazz_arena_escape_enrage): rage display before the attack, heal, lanes and fan skulls.
+#define VAZZ_ARENA_ESCAPE_DELAY (1 SECONDS)
+#define VAZZ_ARENA_ESCAPE_HEAL_FRACTION 0.04
+#define VAZZ_ARENA_ESCAPE_LANES 4
+#define VAZZ_ARENA_ESCAPE_FAN_SKULLS 3
+#define VAZZ_ESCAPE_LIGHT_RANGE 10
 /// Fallback lifetime for barriers. Normally they are removed earlier when the arena ends or Vazz dies.
-#define VAZZ_ARENA_WALL_DURATION (40 SECONDS)
+/// It must outlast the longest possible arena: setup + all waves at their unscaled period + recovery (manual control
+/// is not sped up by vazz_time()), plus a reserve for the escape retaliation, which pauses the waves.
+#define VAZZ_ARENA_WALL_DURATION (VAZZ_ARENA_SETUP + VAZZ_ARENA_WAVES_ENRAGED * VAZZ_ARENA_WAVE_PERIOD + VAZZ_ARENA_RECOVERY + 12 SECONDS)
 
 // Shared beam timings
 #define VAZZ_FIRE_TIME (0.5 SECONDS)
@@ -360,8 +394,21 @@ Difficulty: Insane
 	animate(src, alpha = 0, pixel_y = pixel_y + 16, time = VAZZ_SKULL_LEAVE_TIME)
 
 /// Charge warning. Based on the Legionnaire's charge telegraph, but with the required duration.
+/// The sprite is 96x96 and is placed on every cell of the charge path, so it is scaled down per instance (the shared
+/// Legionnaire effect is not touched). The scale is applied around the sprite's centre, so it stays centred on its cell.
 /obj/effect/temp_visual/dragon_swoop/legionnaire/vazz
 	duration = VAZZ_CHARGE_WINDUP
+
+/obj/effect/temp_visual/dragon_swoop/legionnaire/vazz/Initialize(mapload)
+	. = ..()
+	var/matrix/scaled = new
+	scaled.Scale(VAZZ_CHARGE_TELEGRAPH_SCALE, VAZZ_CHARGE_TELEGRAPH_SCALE)
+	transform = scaled
+
+/// Blood spike of the charge punish window. A Vazz-specific subtype of the shared vampire spike: the shared effect is
+/// not modified. It only recolours the white sprite; it deals no damage and does not stun.
+/obj/effect/temp_visual/blood_spike/vazz
+	color = VAZZ_BLOOD_COLOR
 
 /// Arena barrier. Based on the existing drakewall.
 /obj/effect/temp_visual/drakewall/vazz
@@ -375,6 +422,7 @@ Difficulty: Insane
 	icon_state = "chronobolt"
 	damage = VAZZ_BOLT_DAMAGE
 	speed = 3.5
+	var/obj/item/gun/fired_from
 
 /obj/projectile/vazz_bolt/get_ru_names()
 	return alist(
@@ -453,7 +501,7 @@ Difficulty: Insane
 	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher) // на тест не обращайте внимания на текст
 	loot = list(/obj/structure/closet/crate/necropolis/vazz)
 	enraged_loot = /obj/item/disk/fauna_research/vazz
-	enraged_unique_loot = /obj/item/melee/spellblade/other/random
+	enraged_unique_loot = list(/obj/item/melee/spellblade/other/random, /obj/item/gun/projectile/shotgun/automatic/colossus)
 	light_color = "#A5603A"
 	speak_emote = list("говорит")
 	tts_seed = "Wrathion_Deathwing"
@@ -501,8 +549,19 @@ Difficulty: Insane
 	var/mutable_appearance/arena_shield_overlay
 	/// Barriers belonging to the current arena.
 	var/list/arena_walls = list()
+	/// Living players who were inside the arena when its preparation ended. Only they can trigger the escape retaliation.
+	var/list/arena_participants = list()
+	/// The escape retaliation has already happened in this arena.
+	var/arena_escape_used = FALSE
+	/// A retaliation rage is in effect (temporary colour, light and speed); the saved speed is restored afterwards.
+	var/escape_rage_active = FALSE
+	var/escape_saved_move_delay = 0
 	/// Until when swat remains active (see VAZZ_SWAT_DURING_RECOVERY).
 	var/swat_until = 0
+	/// Until when swat is suppressed regardless of swat_until (the punish window after a complete charge series).
+	var/swat_suppressed_until = 0
+	/// Until when Vazz stands still after a complete charge series (see vazz_charge_punish_window).
+	var/charge_punish_until = 0
 	/// The arena has already been used: Vazz has entered phase two.
 	var/phase_two = FALSE
 	/// Until when the attack pose remains active (see vazz_pose).
@@ -738,9 +797,9 @@ Difficulty: Insane
 	if(!forced && amount > 0 && world.time < arena_shield_until)
 		return FALSE
 	return ..()
-/// While the arena shield is active, Vazz remains stationary. Teleports and dashes (forceMove) are not blocked.
+/// While the arena shield is active or the charge punish window lasts, Vazz remains stationary. Teleports and dashes (forceMove) are not blocked.
 /mob/living/simple_animal/hostile/megafauna/vazz/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	if(world.time < arena_shield_until)
+	if(world.time < arena_shield_until || world.time < charge_punish_until)
 		return FALSE
 	return ..()
 
@@ -1060,6 +1119,9 @@ Difficulty: Insane
 
 /// Swat: damages every living creature around (diagonals too), once per VAZZ_SWAT_INTERVAL.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_swat()
+	// The punish window after a complete charge series is a safe window to hit Vazz (other attacks keep swatting).
+	if(world.time < swat_suppressed_until)
+		return
 	var/list/already_hit = list()
 	for(var/mob/living/victim in range(1, src))
 		vazz_hit(victim, vazz_damage(VAZZ_SWAT_DAMAGE), BRUTE, already_hit, "[DECLENT_RU_CAP(src, NOMINATIVE)] отмахивается от вас.")
@@ -1090,8 +1152,13 @@ Difficulty: Insane
 	addtimer(CALLBACK(src, PROC_REF(vazz_shield_expire)), duration + 1 SECONDS)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shield_expire()
+	if(QDELETED(src))
+		return
 	if(world.time >= arena_shield_until)
 		vazz_shield_off()
+	else if(arena_shield_overlay)
+		// The shield was extended (see vazz_arena_extend): check again when the new time runs out.
+		addtimer(CALLBACK(src, PROC_REF(vazz_shield_expire)), arena_shield_until - world.time + 1 SECONDS)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_shield_off()
 	arena_shield_until = 0
@@ -1614,6 +1681,10 @@ Difficulty: Insane
 		marked += random_turf
 		strike_turfs += random_turf
 		extra_count--
+	// Forget telegraphs that have already disappeared: the arena is long, and the list would only keep growing.
+	for(var/obj/effect/temp_visual/thunderbolt_targeting/old_telegraph as anything in thunder_telegraphs.Copy())
+		if(QDELETED(old_telegraph))
+			thunder_telegraphs -= old_telegraph
 	// Telegraph and delayed strike on every marked cell.
 	for(var/turf/strike_turf as anything in strike_turfs)
 		var/obj/effect/temp_visual/thunderbolt_targeting/telegraph = new(strike_turf)
@@ -2847,7 +2918,7 @@ Difficulty: Insane
 			current_task_until = world.time + VAZZ_TASK_TIMEOUT
 
 // --------------------------------------------------------------------------
-// Feeding on corpses. The only source of self-healing.
+// Feeding on corpses. The only regular source of self-healing (see also vazz_arena_escape_enrage).
 // Protection against endless healing: a corpse is eaten whole (it cannot be used again), there is a cooldown between
 // feedings, healing in one place (a VAZZ_FEED_SITE_GRID cell) is not allowed more often than VAZZ_FEED_SITE_COOLDOWN,
 // and there is a ceiling on the total healing per lifetime. Damage can interrupt feeding: it is reset and the corpse is not spent.
@@ -3168,6 +3239,7 @@ Difficulty: Insane
  * A series of charges.
  *
  * The length of the series is fixed at the start, and the busy time is counted for all charges (each has its own telegraph). If the series is interrupted (the target is lost), the unplayed part does not keep Vazz busy.
+ * After the FINAL charge of a complete series (and only then) Vazz stands still for VAZZ_CHARGE_PUNISH_WINDOW (see vazz_charge_punish_window).
  *
  * Arguments:
  * * aim_target - Target of the first charge; the later charges may choose a new target.
@@ -3194,6 +3266,49 @@ Difficulty: Insane
 			return
 		if(!vazz_charge_once(aim_turf, (i == 1) ? windup : followup_windup, vazz_damage(VAZZ_CHARGE_DAMAGE)))
 			return
+	// The whole series has been played: a single punish window, not one per charge.
+	vazz_charge_punish_window()
+
+/**
+ * The ending of a complete charge series: Vazz stops, a ring of blood spikes erupts around him, and for
+ * VAZZ_CHARGE_PUNISH_WINDOW he can be hit safely.
+ *
+ * The attack lock is extended with vazz_lock_state() (no new attacks, no melee, no walking: see also Move()), and swat
+ * is suppressed through swat_suppressed_until, so VAZZ_SWAT_DURING_RECOVERY keeps working for every other attack.
+ * Vazz is NOT shielded and stays vulnerable. The spikes are only a visual: they deal no damage and do not stun.
+ * Everything here expires by itself through world.time comparisons, so nothing can stay stuck.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_charge_punish_window()
+	var/window = VAZZ_CHARGE_PUNISH_WINDOW
+	vazz_lock_state(window, window)
+	charge_punish_until = busy_until
+	swat_suppressed_until = busy_until
+	vazz_pose_clear()
+	visible_message(span_warning("Земля вокруг [declent_ru(GENITIVE)] вспухает кровавыми шипами. [DECLENT_RU_CAP(src, NOMINATIVE)] замирает, переводя дух."))
+	var/window_end = busy_until
+	while(world.time < window_end)
+		vazz_blood_spike_ring()
+		SLEEP_CHECK_DEATH(src, min(VAZZ_SPIKE_RING_PULSE, window_end - world.time))
+
+/// One eruption of the spike ring around Vazz. The spikes rise one after another around the circle.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blood_spike_ring()
+	var/turf/center = get_turf(src)
+	if(!center)
+		return
+	playsound(center, 'sound/misc/demon_attack1.ogg', 60, TRUE)
+	var/list/used = list()
+	for(var/i in 0 to VAZZ_SPIKE_RING_COUNT - 1)
+		var/spike_angle = i * 360 / VAZZ_SPIKE_RING_COUNT
+		var/turf/spike_turf = locate(round(center.x + sin(spike_angle) * VAZZ_SPIKE_RING_RADIUS), round(center.y + cos(spike_angle) * VAZZ_SPIKE_RING_RADIUS), center.z)
+		if(!spike_turf || (spike_turf in used))
+			continue
+		used += spike_turf
+		addtimer(CALLBACK(src, PROC_REF(vazz_blood_spike), spike_turf), round(i * VAZZ_SPIKE_RING_STEP))
+
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blood_spike(turf/spike_turf)
+	if(QDELETED(src) || stat == DEAD || !spike_turf)
+		return
+	new /obj/effect/temp_visual/blood_spike/vazz(spike_turf)
 
 // --------------------------------------------------------------------------
 // Cross discharge "+"
@@ -3332,7 +3447,54 @@ Difficulty: Insane
 	vazz_discharge(figures, danger, damage, skull)
 	skull.leave()
 
-/// The blasters attack: several skulls appear in turn around the target, and each aims at the target as it was when that skull appeared.
+/**
+ * Builds the formation of the blasters attack: parallel skull lanes.
+ *
+ * The skulls stand in a row behind the target, VAZZ_BLASTER_LANE_SPACING cells apart, and every skull fires straight ahead along the same axis, so the beams never cross. One lane passes through the target's cell (the target has to move), and the two cells between neighbouring lanes are always safe. The row is perpendicular to the firing direction; the direction with the most usable lanes is chosen (random on a tie), and the sweep runs from one end of the row to the other (which end is random).
+ *
+ * Returns a list of (skull turf, aim turf) pairs in firing order. Lanes whose skull would stand in rock or whose first cell is blocked are left out; the list is empty if no lane is usable.
+ *
+ * Arguments:
+ * * center - Turf the formation is built around (the target's position when the attack starts).
+ * * lane_count - Number of lanes.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blaster_lanes(turf/center, lane_count)
+	var/static/list/fire_dirs = list(NORTH, SOUTH, EAST, WEST)
+	var/depth = rand(VAZZ_BLASTER_MIN_DISTANCE, VAZZ_BLASTER_MAX_DISTANCE)
+	var/mirror = prob(50) ? -1 : 1
+	// Lanes are numbered so that lane 0 passes through the target.
+	var/first_lane = -round((lane_count - 1) / 2)
+	var/start_index = rand(1, length(fire_dirs))
+	var/list/best_lanes = list()
+	for(var/dir_step in 0 to length(fire_dirs) - 1)
+		var/fire_dir = fire_dirs[((start_index + dir_step - 1) % length(fire_dirs)) + 1]
+		var/fire_dx = (fire_dir & EAST) ? 1 : ((fire_dir & WEST) ? -1 : 0)
+		var/fire_dy = (fire_dir & NORTH) ? 1 : ((fire_dir & SOUTH) ? -1 : 0)
+		var/row_dx = -fire_dy * mirror
+		var/row_dy = fire_dx * mirror
+		var/list/lanes = list()
+		for(var/lane_index in 0 to lane_count - 1)
+			var/lane_offset = (first_lane + lane_index) * VAZZ_BLASTER_LANE_SPACING
+			var/turf/skull_turf = locate(center.x - fire_dx * depth + row_dx * lane_offset, center.y - fire_dy * depth + row_dy * lane_offset, center.z)
+			if(!skull_turf || skull_turf.density)
+				continue
+			var/turf/aim_turf = locate(skull_turf.x + fire_dx * VAZZ_BLASTER_LANE_AIM, skull_turf.y + fire_dy * VAZZ_BLASTER_LANE_AIM, center.z)
+			var/turf/first_step = get_step(skull_turf, fire_dir)
+			if(!aim_turf || !first_step || first_step.density)
+				continue
+			lanes += list(list(skull_turf, aim_turf))
+		if(length(lanes) > length(best_lanes))
+			best_lanes = lanes
+	return best_lanes
+
+/**
+ * The blasters attack: a row of skulls appears behind the target and fires parallel beams one after another (a sweep).
+ *
+ * The formation is fixed once, from the target's position when the attack starts (see vazz_blaster_lanes), and every telegraph is shown for the full windup, so nothing homes in on the player: the player has to step into a gap between the lanes. If the target is lost, the skulls that have already appeared still fire, and the rest of the attack is cancelled.
+ *
+ * Arguments:
+ * * aim_target - The target the formation is built around.
+ */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_blasters_attack(atom/aim_target)
 	var/windup = vazz_time(VAZZ_BLASTER_WINDUP)
 	var/stagger = vazz_time(VAZZ_BLASTER_STAGGER)
@@ -3345,14 +3507,19 @@ Difficulty: Insane
 	vazz_lock_state(windup + stagger * skull_count + recovery, recovery)
 	vazz_pose("vazz_blasters", windup + stagger * skull_count)
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] сжимает кулак. Из пустоты проступают черепа."))
-	for(var/i in 1 to skull_count)
-		var/turf/aim_turf = get_turf(aim_target)
-		if(!vazz_target_ok(aim_target) || !aim_turf || aim_turf.z != z)
+	var/turf/center = get_turf(aim_target)
+	if(!vazz_target_ok(aim_target) || !center || center.z != z)
+		vazz_cancel_attack(recovery)
+		return
+	var/list/lanes = vazz_blaster_lanes(center, skull_count)
+	if(!length(lanes))
+		vazz_cancel_attack(recovery)
+		return
+	for(var/list/lane as anything in lanes)
+		if(!vazz_target_ok(aim_target))
 			vazz_cancel_attack(recovery)
 			return
-		var/turf/skull_turf = vazz_pick_turf_around(aim_turf, VAZZ_BLASTER_MIN_DISTANCE, VAZZ_BLASTER_MAX_DISTANCE)
-		if(skull_turf)
-			vazz_skull_blast(skull_turf, aim_turf, windup, vazz_damage(VAZZ_BLASTER_DAMAGE))
+		vazz_skull_blast(lane[1], lane[2], windup, vazz_damage(VAZZ_BLASTER_DAMAGE))
 		SLEEP_CHECK_DEATH(src, stagger)
 
 // --------------------------------------------------------------------------
@@ -3365,6 +3532,11 @@ Difficulty: Insane
 		if(!QDELETED(wall))
 			qdel(wall)
 	arena_walls = list()
+	// Escape tracking belongs to a single arena. The rage is ended here as well, so it cannot outlive the arena or Vazz
+	// (this proc runs on arena end, on death, on deletion and before every new arena).
+	arena_participants.Cut()
+	arena_escape_used = FALSE
+	vazz_escape_rage_end()
 	// Delayed lightning from the previous arena is cancelled through the arena serial number, and its telegraphs are removed.
 	arena_serial++
 	for(var/obj/effect/temp_visual/thunderbolt_targeting/telegraph as anything in thunder_telegraphs)
@@ -3491,10 +3663,162 @@ Difficulty: Insane
 			continue
 		vazz_skull_bolts(from_turf, to_turf, charge, list(0), VAZZ_ARENA_BARRAGE_BURST, VAZZ_ARENA_BARRAGE_DELAY, VAZZ_ARENA_BARRAGE_RANGE)
 
+// --------------------------------------------------------------------------
+// Arena escape. Players who were inside the arena once its preparation ended are remembered. If one of them is later
+// found outside the barrier (or on another Z level) alive, Vazz retaliates once per arena, in the spirit of the dragon's
+// arena_escape_enrage. Deaths and deletions are not escapes. The barriers are not touched: escaping stays possible.
+// --------------------------------------------------------------------------
+
+/// Living players inside the barrier. Taken once, right after the arena preparation is over.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_snapshot(turf/center)
+	var/list/result = list()
+	for(var/mob/living/L as anything in vazz_arena_targets(center))
+		if(L.client)
+			result += L
+	return result
+
+/// The first participant who is alive and has left the arena (outside the barrier ring or on another Z level), or null.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_find_escapee(turf/center)
+	for(var/mob/living/participant as anything in arena_participants)
+		// A dead or deleted participant has not escaped.
+		if(QDELETED(participant) || participant.stat == DEAD)
+			continue
+		var/turf/participant_turf = get_turf(participant)
+		if(!participant_turf)
+			continue
+		if(participant_turf.z != center.z || get_dist(participant_turf, center) > VAZZ_ARENA_RADIUS + 1)
+			return participant
+	return null
+
+/**
+ * Looks for an escape and, if there is one, runs the retaliation (once per arena).
+ *
+ * Returns TRUE if the retaliation ran. The caller must check that Vazz is still alive afterwards.
+ *
+ * Arguments:
+ * * center - Center of the arena.
+ * * token - arena_serial of the arena this check belongs to.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_escape_check(turf/center, token)
+	if(arena_escape_used || !length(arena_participants) || token != arena_serial)
+		return FALSE
+	var/mob/living/escapee = vazz_arena_find_escapee(center)
+	if(!escapee)
+		return FALSE
+	vazz_arena_escape_enrage(center, escapee, token)
+	return TRUE
+
+/**
+ * Waits for the given time in short steps and watches for an escape.
+ *
+ * If the retaliation ran, the rest of the wait is dropped (it has already taken far longer than the wave period). Returns FALSE if Vazz died or was deleted.
+ *
+ * Arguments:
+ * * duration - Time to wait.
+ * * center - Center of the arena.
+ * * token - arena_serial of the arena this wait belongs to.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_wait(duration, turf/center, token)
+	var/wait_end = world.time + duration
+	while(world.time < wait_end)
+		sleep(min(VAZZ_ARENA_ESCAPE_TICK, wait_end - world.time))
+		if(QDELETED(src) || stat == DEAD)
+			return FALSE
+		if(vazz_arena_escape_check(center, token))
+			return !(QDELETED(src) || stat == DEAD)
+	return TRUE
+
+/// The retaliation pauses the waves, so the lock, the shield and the next-arena time move later by the same amount.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_extend(duration)
+	vazz_lock_state(max(busy_until - world.time, 0) + duration, vazz_time(VAZZ_ARENA_RECOVERY))
+	if(world.time < arena_shield_until)
+		arena_shield_until += duration
+	arena_ready_at += duration
+
+/// Temporary rage of the retaliation: a red glow, more light and faster movement. Always ended by vazz_escape_rage_end().
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_escape_rage_start()
+	if(escape_rage_active)
+		return
+	escape_rage_active = TRUE
+	escape_saved_move_delay = move_to_delay
+	move_to_delay = max(1, move_to_delay / 2)
+	add_atom_colour(rgb(255, 60, 40), TEMPORARY_COLOUR_PRIORITY)
+	set_light(VAZZ_ESCAPE_LIGHT_RANGE, 2)
+
+/// Restores everything vazz_escape_rage_start() changed. Safe to call repeatedly.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_escape_rage_end()
+	if(!escape_rage_active)
+		return
+	escape_rage_active = FALSE
+	move_to_delay = escape_saved_move_delay
+	remove_atom_colour(TEMPORARY_COLOUR_PRIORITY)
+	set_light(initial(light_range), initial(light_power))
+
+/**
+ * Drake-style retaliation against a player who escaped the arena.
+ *
+ * Runs at most once per arena, and only for a participant who left alive. The waves pause while it lasts: Vazz flares up, heals a little and moves faster; after a short delay skull lanes (the blasters formation) and then skull fans are fired at the escapee's position. The temporary rage is restored at the end. It deliberately never calls enrage(): hard mode is not entered.
+ *
+ * The sequence takes a known time, so the lock, the shield and the next-arena time are shifted by it up front (vazz_arena_extend); everything is guarded by the arena serial number and by death checks, and all delayed skull shots resolve before this proc returns.
+ *
+ * Arguments:
+ * * center - Center of the arena.
+ * * escapee - The participant who escaped.
+ * * token - arena_serial of the arena this retaliation belongs to.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_escape_enrage(turf/center, mob/living/escapee, token)
+	if(QDELETED(src) || stat == DEAD || arena_escape_used || token != arena_serial)
+		return
+	arena_escape_used = TRUE
+	var/windup = vazz_time(VAZZ_BLASTER_WINDUP)
+	var/stagger = vazz_time(VAZZ_BLASTER_STAGGER)
+	var/fan_charge = vazz_time(VAZZ_ARENA_BOLT_CHARGE)
+	var/duration = VAZZ_ARENA_ESCAPE_DELAY + (VAZZ_ARENA_ESCAPE_LANES - 1) * stagger + windup + VAZZ_FIRE_TIME + fan_charge + 7
+	vazz_arena_extend(duration)
+	vazz_pose("vazz_arena_bloody", duration)
+	visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] вспыхивает багровым светом, пока его раны затягиваются!"))
+	say("Далеко собрался?!")
+	playsound(src, 'sound/misc/demon_attack1.ogg', 200, TRUE)
+	for(var/mob/M in range(10, center))
+		if(M.client)
+			shake_camera(M, 4, 3)
+	if(!QDELETED(escapee))
+		to_chat(escapee, span_userdanger("Вы покинули арену. Вазз в ярости!"))
+	var/heal = min(round(maxHealth * VAZZ_ARENA_ESCAPE_HEAL_FRACTION), maxHealth - health)
+	if(heal > 0)
+		adjustHealth(-heal)
+	vazz_escape_rage_start()
+	SLEEP_CHECK_DEATH(src, VAZZ_ARENA_ESCAPE_DELAY)
+
+	// First part: lanes of skull beams over the escapee's position (the formation is fixed now and shown for the whole windup).
+	var/turf/aim_turf = get_turf(escapee)
+	if(token == arena_serial && !QDELETED(escapee) && escapee.stat != DEAD && aim_turf && aim_turf.z == z)
+		var/list/lanes = vazz_blaster_lanes(aim_turf, VAZZ_ARENA_ESCAPE_LANES)
+		for(var/list/lane as anything in lanes)
+			vazz_skull_blast(lane[1], lane[2], windup, vazz_damage(VAZZ_BLASTER_DAMAGE))
+			SLEEP_CHECK_DEATH(src, stagger)
+		if(length(lanes))
+			// Let the last beam fire before the fans start.
+			SLEEP_CHECK_DEATH(src, max(windup - stagger, 0) + VAZZ_FIRE_TIME)
+
+		// Second part: skulls around the escapee fire wide fans of slow projectiles.
+		aim_turf = get_turf(escapee)
+		if(token == arena_serial && !QDELETED(escapee) && escapee.stat != DEAD && aim_turf && aim_turf.z == z)
+			var/list/angles = list(-20, -10, 0, 10, 20)
+			if(enraged)
+				angles = list(-30, -20, -10, 0, 10, 20, 30)
+			for(var/i in 1 to VAZZ_ARENA_ESCAPE_FAN_SKULLS)
+				var/turf/skull_turf = vazz_pick_turf_around(aim_turf, VAZZ_BLASTER_MIN_DISTANCE, VAZZ_BLASTER_MAX_DISTANCE)
+				if(skull_turf)
+					vazz_skull_bolts(skull_turf, aim_turf, fan_charge, angles)
+			// The volleys are fired by timers: wait until they are gone before the rage ends and the waves resume.
+			SLEEP_CHECK_DEATH(src, fan_charge + 2)
+	vazz_escape_rage_end()
+
 /**
  * The arena attack.
  *
- * Shield on, barrier ring, skulls on the inner edge, waves of blasters, projectiles and barrage fire (plus lightning). In normal mode there is one short arena, after which the second phase starts; in hard mode the arena is full and repeats on a cooldown.
+ * Shield on, barrier ring, skulls on the inner edge, waves of blasters, projectiles and barrage fire (plus lightning): 12 waves in normal mode, 15 in hard mode. In normal mode there is one arena, after which the second phase starts; in hard mode the arena repeats, with VAZZ_ARENA_DOWNTIME after each one has finished. A participant who leaves the arena alive triggers a one-time retaliation (vazz_arena_escape_enrage).
  *
  * Arguments:
  * * aim_target - The target the arena is built around.
@@ -3503,8 +3827,8 @@ Difficulty: Insane
 	var/turf/center = get_turf(aim_target)
 	if(!center || center.z != z)
 		return
-	// Normal mode: one short arena — the turning point of the fight. Hard mode: a full arena that repeats on a cooldown.
-	var/waves = enraged ? VAZZ_ARENA_WAVES + 2 : VAZZ_ARENA_WAVES_SHORT
+	// Normal mode: one arena (12 waves) — the turning point of the fight. Hard mode: 15 waves, repeating with a guaranteed downtime.
+	var/waves = enraged ? VAZZ_ARENA_WAVES_ENRAGED : VAZZ_ARENA_WAVES_NORMAL
 	var/wave_period = vazz_time(VAZZ_ARENA_WAVE_PERIOD)
 	var/recovery = vazz_time(VAZZ_ARENA_RECOVERY)
 	var/total_time = VAZZ_ARENA_SETUP + waves * wave_period + recovery
@@ -3512,7 +3836,10 @@ Difficulty: Insane
 	// The second phase starts after the arena (see vazz_choose_attack).
 	var/first_arena = !phase_two
 	vazz_pose("vazz_arena_bloody", total_time - recovery)
-	arena_ready_at = world.time + (enraged ? VAZZ_ARENA_COOLDOWN_ENRAGED : VAZZ_ARENA_COOLDOWN)
+	// The cooldown starts with the arena, so it already contains the whole encounter (setup, waves and recovery,
+	// total_time): the next arena is available VAZZ_ARENA_DOWNTIME after the arena has finished. The downtime is not scaled by vazz_time().
+	// The escape retaliation moves this time later by the length of its pause (see vazz_arena_extend).
+	arena_ready_at = world.time + total_time + VAZZ_ARENA_DOWNTIME
 
 	// First take position in front of the arena (not inside it), then build the ring.
 	vazz_arena_take_post(center)
@@ -3520,6 +3847,8 @@ Difficulty: Insane
 
 	var/list/ring_turfs = RANGE_TURFS(VAZZ_ARENA_RADIUS + 1, center) - RANGE_TURFS(VAZZ_ARENA_RADIUS, center)
 	vazz_clear_arena()
+	// Captured after vazz_clear_arena(), which starts a new serial number: marks everything that belongs to THIS arena.
+	var/token = arena_serial
 	for(var/turf/ring_turf in ring_turfs)
 		if(ring_turf.density || ring_turf == get_turf(src))
 			continue
@@ -3535,6 +3864,7 @@ Difficulty: Insane
 		vazz_shield_off()
 		vazz_pose_clear()
 		vazz_lock_state(0) // there will be no arena: do not keep Vazz busy for nothing
+		arena_ready_at = world.time + VAZZ_ARENA_DOWNTIME // no arena happened: retry later, but do not retry every tick
 		return
 
 	visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] поднимает руку. Свет вокруг смыкается в кольцо, а его самого окутывает щит."))
@@ -3544,7 +3874,14 @@ Difficulty: Insane
 			shake_camera(M, 4, 3)
 	SLEEP_CHECK_DEATH(src, VAZZ_ARENA_SETUP) // time to understand what is going on
 
+	// Whoever is inside once the preparation is over is a participant: only they can trigger the escape retaliation.
+	arena_participants = vazz_arena_snapshot(center)
+
 	for(var/wave in 1 to waves)
+		// An escape right at the wave boundary must be noticed before the "nobody is left inside" check below.
+		vazz_arena_escape_check(center, token)
+		if(QDELETED(src) || stat == DEAD)
+			return
 		var/list/arena_targets = vazz_arena_targets(center)
 		if(!length(arena_targets))
 			break // nobody is left inside
@@ -3558,8 +3895,13 @@ Difficulty: Insane
 				vazz_arena_thunder_wave(arena_targets, enraged ? VAZZ_THUNDER_COUNT_ENRAGED : VAZZ_THUNDER_COUNT, center)
 			if(0)
 				vazz_arena_barrage_wave(center)
-		SLEEP_CHECK_DEATH(src, wave_period)
+		// Wait for the next wave, watching for an escape (the retaliation may pause the waves).
+		if(!vazz_arena_wait(wave_period, center, token))
+			return
 
+	vazz_arena_escape_check(center, token)
+	if(QDELETED(src) || stat == DEAD)
+		return
 	vazz_clear_arena()
 	vazz_shield_off()
 	vazz_pose_clear()
@@ -3608,12 +3950,18 @@ Difficulty: Insane
 #undef VAZZ_SKULL_LEAVE_TIME
 #undef VAZZ_SKULL_SCALE
 #undef VAZZ_ARENA_RADIUS
-#undef VAZZ_ARENA_WAVES
+#undef VAZZ_ARENA_WAVES_NORMAL
+#undef VAZZ_ARENA_WAVES_ENRAGED
+#undef VAZZ_ARENA_DOWNTIME
+#undef VAZZ_ARENA_ESCAPE_TICK
+#undef VAZZ_ARENA_ESCAPE_DELAY
+#undef VAZZ_ARENA_ESCAPE_HEAL_FRACTION
+#undef VAZZ_ARENA_ESCAPE_LANES
+#undef VAZZ_ARENA_ESCAPE_FAN_SKULLS
+#undef VAZZ_ESCAPE_LIGHT_RANGE
 #undef VAZZ_ARENA_SETUP
 #undef VAZZ_ARENA_WAVE_PERIOD
 #undef VAZZ_ARENA_RECOVERY
-#undef VAZZ_ARENA_COOLDOWN
-#undef VAZZ_ARENA_COOLDOWN_ENRAGED
 #undef VAZZ_ARENA_BLASTERS
 #undef VAZZ_ARENA_BLASTER_WINDUP
 #undef VAZZ_ARENA_BLASTER_DAMAGE
@@ -3632,6 +3980,15 @@ Difficulty: Insane
 #undef VAZZ_SWAT_DAMAGE
 #undef VAZZ_SWAT_INTERVAL
 #undef VAZZ_SWAT_DURING_RECOVERY
+#undef VAZZ_CHARGE_PUNISH_WINDOW
+#undef VAZZ_CHARGE_TELEGRAPH_SCALE
+#undef VAZZ_SPIKE_RING_RADIUS
+#undef VAZZ_SPIKE_RING_COUNT
+#undef VAZZ_SPIKE_RING_STEP
+#undef VAZZ_SPIKE_RING_PULSE
+#undef VAZZ_BLOOD_COLOR
+#undef VAZZ_BLASTER_LANE_SPACING
+#undef VAZZ_BLASTER_LANE_AIM
 #undef VAZZ_PATROL_TICK
 #undef VAZZ_PATROL_PAUSE_MIN
 #undef VAZZ_PATROL_PAUSE_MAX
@@ -3661,7 +4018,6 @@ Difficulty: Insane
 #undef VAZZ_PHASE2_SHOT_BLINK_MAX_DISTANCE
 #undef VAZZ_POSE_SHOT_HOP
 #undef VAZZ_POSE_SHOT_FIRE
-#undef VAZZ_ARENA_WAVES_SHORT
 #undef VAZZ_ATTACK_CRUSHER
 #undef VAZZ_CRUSHER_SHOT_COOLDOWN
 #undef VAZZ_CRUSHER_RESULT_TIMEOUT
