@@ -51,6 +51,11 @@
 /obj/structure/lavaland/ash_walker/deconstruct(disassembled)
 	var/core_to_drop = pick(subtypesof(/obj/item/assembly/signaler/core))
 	new core_to_drop (get_step(loc, pick(GLOB.alldirs)))
+	var/sound/tendril_destroyed = sound('sound/effects/tendril_destroyed.ogg')
+	for(var/mob/a in GLOB.player_list)
+		if("ashwalker" in a.faction)
+			to_chat(a, span_userdanger("Вы чувствуете как утрачиваете связь с Некрополем. Что-то ужасное случилось в Логове!"))
+			a.playsound_local(a, null, 100, FALSE, 0, FALSE, pressure_affected = FALSE, sound_to_use = tendril_destroyed)
 	new	/obj/effect/collapse(loc)
 	return ..()
 
@@ -99,9 +104,13 @@
 	mob_name = "an ash walker"
 	icon = 'icons/mob/lavaland/lavaland_monsters.dmi'
 	icon_state = "ashwalker_egg"
+	allow_species_pick = TRUE
+	pickable_species = list(SPECIES_UNATHI)
 	mob_species = /datum/species/unathi/ashwalker
 	outfit = /datum/outfit/ashwalker
 	mob_gender = MALE
+	allow_prefs_prompt = TRUE
+	allow_name_pick = TRUE
 	roundstart = FALSE
 	death = FALSE
 	anchored = FALSE
@@ -125,6 +134,8 @@
 		/datum/skill/combat/fists = SKILL_LEVEL_ADVANCED,
 		/datum/skill/combat/melee = SKILL_LEVEL_ADVANCED,
 		/datum/skill/combat/bows = SKILL_LEVEL_BASIC,
+		/datum/skill/service/mining = SKILL_LEVEL_BASIC,
+		/datum/skill/medical/heal = SKILL_LEVEL_BEGINNER,
 	)
 	var/eggtype = "пеплоходца"
 
@@ -139,8 +150,13 @@
 	)
 
 /obj/effect/mob_spawn/human/ash_walker/special(mob/living/carbon/human/new_spawn)
-	new_spawn.rename_character(new_spawn.real_name, new_spawn.dna.species.get_random_name(new_spawn.gender))
+	new_spawn.set_species(/datum/species/unathi/ashwalker)
 	new_spawn.faction += "ashwalker"
+	new_spawn.s_tone = 0
+	new_spawn.skin_colour = "#000000"
+	new_spawn.gender = "male"
+	new_spawn.regenerate_icons()
+	new_spawn.remove_language(LANGUAGE_CLOWN, LANGUAGE_GUTTER, LANGUAGE_NEO_RUSSIAN, LANGUAGE_TRADER)
 
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
 	. = ..()
@@ -155,12 +171,18 @@
 	icon_state = "shaman_egg"
 	mob_name = "an ash walker shaman"
 	mob_species = /datum/species/unathi/ashwalker/shaman
+	pickable_species = list(SPECIES_UNATHI)
 	outfit = /datum/outfit/ashwalker/shaman //might be OP, but the flavour is there
 	description = "Вы — шаман племени пеплоходцев. Ваше племя поклоняется некрополю. Обеспечьте выживание и лечение подконтрольных вам пеплоходцев. Проводите обряды, направленные на исцеление тела и души, обеспечивайте охотников пропитанием."
 	assignedrole = "Ash Walker Shaman"
 	eggtype = "шамана пеплоходцев"
-	skills_ref_job = JOB_TITLE_DOCTOR
 	discount_skill_category = list(/datum/skill/combat, /datum/skill/medical)
+	skills = alist(
+		/datum/skill/service/botany = SKILL_LEVEL_PROFESSIONAL,
+		/datum/skill/medical/heal = SKILL_LEVEL_BASIC,
+		/datum/skill/medical/surgery = SKILL_LEVEL_BASIC,
+		/datum/skill/general/cooking = SKILL_LEVEL_PROFESSIONAL,
+	)
 
 /obj/effect/mob_spawn/human/ash_walker/shaman/get_ru_names()
 	return alist(
@@ -171,6 +193,15 @@
 		INSTRUMENTAL = "яйцом шамана пеплоходцев",
 		PREPOSITIONAL = "яйце шамана пеплоходцев",
 	)
+
+/obj/effect/mob_spawn/human/ash_walker/shaman/special(mob/living/carbon/human/new_spawn)
+	new_spawn.set_species(/datum/species/unathi/ashwalker/shaman)
+	new_spawn.faction += "ashwalker"
+	new_spawn.s_tone = 0
+	new_spawn.skin_colour = "#000000"
+	new_spawn.gender = "male"
+	new_spawn.regenerate_icons()
+	new_spawn.remove_language(LANGUAGE_CLOWN, LANGUAGE_GUTTER, LANGUAGE_NEO_RUSSIAN, LANGUAGE_TRADER)
 
 /datum/outfit/ashwalker
 	name ="Ashwalker"
