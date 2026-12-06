@@ -39,7 +39,7 @@ Run these from the repo root. On Windows, `bin/tgui-build.cmd` and `bin/tgui-dev
 
 - `tools/build/build.sh tgui` — build the bundles into `tgui/public/` (Rspack).
 - `tools/build/build.sh tgui-dev` — start the development server, which rebuilds on change and hot-reloads open tgui windows. Pass `--reload` to reload the windows once and exit.
-- `tools/build/build.sh tgui-lint tgui-test` — what CI runs: Biome lint, `tsc` and `bun test`.
+- `tools/build/build.sh --ci lint tgui-test` — what CI runs: Biome lint, `tsc` and `bun test`.
 - `bun run tgui:fix` (repo root) — apply Biome formatting and fixes, including unsafe ones (`--unsafe`): review the diff. CI doesn't check formatting.
 - `tools/build/build.sh tgui-analyze` — open the bundle size analyzer.
 - `tools/build/build.sh tgui-clean` — remove `node_modules`, build output and caches.

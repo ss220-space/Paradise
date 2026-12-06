@@ -690,10 +690,7 @@ mod tests {
     // or a parallel job reaches it first) must be created again, not skipped.
     #[test]
     fn ensure_dir_exists_recreates_removed_dir() {
-        let dir = std::env::temp_dir().join(format!(
-            "iconforge-ensure-dir-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("iconforge-ensure-dir-{}", std::process::id()));
         let error = Arc::new(Mutex::new(Vec::new()));
         ensure_dir_exists(dir.clone(), &error);
         assert!(dir.is_dir());

@@ -28,4 +28,4 @@ Copy `.github/PULL_REQUEST_TEMPLATE.md` and write under each heading, above its 
 
 ## After opening
 
-Qodo reviews every PR. Greptile reviews only when the PR has the `greptile` label or someone comments `@greptileai`; add the label when Qodo suggests it or the change touches security, SQL or per-tick code. Check each finding against the code before changing anything, and reply in the thread with what was done.
+The `greptile` label can start an external review, as can a direct mention of the bot. Surface Qodo's suggestion or recommend the second review when the change touches security, SQL or per-tick code. Apply the label or post the mention only if the user requested that review. Check each finding against the code before making changes.
