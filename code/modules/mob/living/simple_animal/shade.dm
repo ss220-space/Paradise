@@ -83,10 +83,15 @@
 	tts_seed = "Alextraza_echo"
 	nightvision = 8
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
+	/// Ckey of the master. Kept for logs and messages.
 	var/master
+	/// Body of the master. Nulled by COMSIG_QDELETING when the body is deleted.
 	var/mob/living/carbon/human/master_mob
+	/// Healing spell owned by the spirit.
 	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
+	/// Teleportation spell owned by the spirit.
 	var/datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/spell_teleport
+	/// Telepathy spell owned by the spirit.
 	var/datum/action/cooldown/spell/pointed/hierophant_talisman_message/spell_message
 
 /mob/living/simple_animal/shade/talisman/Initialize(mapload)
@@ -107,6 +112,7 @@
 		master_mob = null
 	return ..()
 
+/// Binds the spirit to a new master body. Unregisters the old body and subscribes to its deletion
 /mob/living/simple_animal/shade/talisman/proc/set_master(mob/living/new_master)
 	if(master_mob)
 		UnregisterSignal(master_mob, COMSIG_QDELETING)
@@ -116,15 +122,18 @@
 	if(master_mob)
 		RegisterSignal(master_mob, COMSIG_QDELETING, PROC_REF(clear_master_mob))
 
+/// Signal handler: forgets the master body once it is deleted.
 /mob/living/simple_animal/shade/talisman/proc/clear_master_mob(datum/source)
 	SIGNAL_HANDLER
 	master_mob = null
 
+/// Grants the talisman spells to the spirit. Called once a player possesses it, so the buttons land on their hud.
 /mob/living/simple_animal/shade/talisman/proc/grant_talisman_spells()
 	AddSpell(spell_heal)
 	AddSpell(spell_teleport)
 	AddSpell(spell_message)
 
+/// Returns TRUE if the talisman item is currently worn on the master.
 /mob/living/simple_animal/shade/talisman/proc/talisman_worn_by_master()
 	if(!master_mob)
 		return FALSE
