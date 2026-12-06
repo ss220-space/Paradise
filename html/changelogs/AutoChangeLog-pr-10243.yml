@@ -1,0 +1,4 @@
+author: "KefirTT"
+delete-after: True
+changes:
+  - config: "Количество необходимых готовых людей для выпадения мага стало 30 (PR #10243)"
