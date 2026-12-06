@@ -68,6 +68,9 @@
 	var/choice = show_radial_menu(user, src, options)
 	if(!choice)
 		return
+	if(user.l_hand != src && user.r_hand != src)
+		to_chat(user, span_warning("Вы должны держать меч в руке!"))
+		return
 	add_enchantment(options_to_type[choice], user)
 
 /obj/item/melee/spellblade/other/proc/add_enchantment(new_enchant, mob/living/user, intentional = TRUE)
