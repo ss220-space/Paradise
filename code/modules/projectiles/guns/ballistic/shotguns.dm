@@ -867,7 +867,7 @@
 			balloon_alert(user, "сначала переключите режим")
 			return ITEM_INTERACT_BLOCKING
 		return ..() // Mode 1: everything else behaves exactly like the base weapon.
-	if(istype(tool, isammobox(tool)) || istype(tool, isammocasing(tool))) // magazines, boxes, loose shells
+	if(isammobox(tool) || isammocasing(tool)) // magazines, boxes, loose shells
 		balloon_alert(user, "режим колосса не принимает патроны")
 		return ITEM_INTERACT_BLOCKING
 	if(!is_sheet)
