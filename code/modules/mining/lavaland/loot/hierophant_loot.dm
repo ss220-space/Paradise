@@ -333,12 +333,15 @@
 		to_chat(user, span_hierophant("Всё ещё ищу подходящую душу для вас..."))
 		return
 	if(slave)
-		if(slave.master != user.ckey)
-			if(slave.master_mob && !QDELETED(slave.master_mob))
-				to_chat(slave.master_mob, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
+		if(slave.master_mob != user)
+			if(slave.master != user.ckey)
+				if(slave.master_mob && !QDELETED(slave.master_mob))
+					to_chat(slave.master_mob, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
+				to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
+				log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
+			else
+				to_chat(user, span_hierophant("Талисман снова чувствует вас... Он будет оберегать это тело."))
 			to_chat(slave, span_hierophant("Теперь вы служите [user.real_name]. Вы должны защищать его."))
-			to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
-			log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
 			slave.set_master(user)
 		else
 			to_chat(user, span_hierophant("Этот талисман уже ваш! ЧЕГО ЕЩЁ ВЫ ХОТИТЕ!?"))
