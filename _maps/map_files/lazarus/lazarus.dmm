@@ -2349,10 +2349,10 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+/obj/structure/cable/layer1,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/structure/cable/layer1,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "aDV" = (
@@ -13515,6 +13515,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -14852,13 +14853,10 @@
 	},
 /area/planetoid/lazarus/nexus)
 "dyh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
+/obj/machinery/atmospherics/binary/valve{
+	dir = 4;
+	name = "Output to Waste"
 	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/structure/cable/layer1,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "dyq" = (
@@ -16709,10 +16707,11 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/east,
 /area/planetoid/caves/west_eng_cave)
 "dYE" = (
-/obj/machinery/atmospherics/binary/valve{
-	dir = 4;
-	name = "Output to Waste";
-	on = 1
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/visible/red{
+	dir = 4
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -28060,6 +28059,14 @@
 	icon_state = "darkredaltstrip"
 	},
 /area/planetoid/lazarus/science/research/lobby)
+"gQi" = (
+/obj/machinery/power/smes/full,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "gQj" = (
 /obj/effect/decal/snow/sand/edge{
 	dir = 4;
@@ -34273,6 +34280,12 @@
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/north,
 /area/planetoid/caves/west_eng_cave)
+"itc" = (
+/obj/machinery/power/smes/full,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "itv" = (
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_4,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -55244,6 +55257,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkyellow"
@@ -55618,7 +55632,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -63855,6 +63868,12 @@
 	},
 /obj/machinery/door/firedoor,
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/command/office/qm)
 "pXA" = (
@@ -69973,9 +69992,6 @@
 	},
 /area/planetoid/lazarus/engineering/atmos/control)
 "rzk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
 /obj/machinery/power/terminal{
 	dir = 4
 	},
@@ -71577,7 +71593,7 @@
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/red{
-	dir = 9
+	dir = 4
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -89319,7 +89335,9 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/caves/underground_lake)
 "wnS" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
@@ -94173,6 +94191,9 @@
 	dir = 4
 	},
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/visible/red{
+	dir = 9
+	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "xuk" = (
@@ -96952,8 +96973,7 @@
 "yez" = (
 /obj/machinery/atmospherics/binary/valve{
 	dir = 4;
-	name = "Output to Scrubbers";
-	on = 1
+	name = "Output to Scrubbers"
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -109048,7 +109068,7 @@ fIN
 bkS
 doz
 atv
-dYE
+atv
 bUZ
 ewd
 hiK
@@ -109305,7 +109325,7 @@ fIN
 cnx
 piy
 lgA
-atv
+dyh
 gMI
 ull
 jzV
@@ -110073,7 +110093,7 @@ gMI
 gMI
 gMI
 jLr
-dyh
+nPm
 aDC
 nPm
 rTo
@@ -110333,7 +110353,7 @@ kcs
 rzk
 wnS
 lIe
-gUd
+dYE
 gUd
 dZd
 mHM
@@ -110588,8 +110608,8 @@ qRA
 gMI
 gMI
 xlt
-xlt
-xlt
+gQi
+itc
 xud
 lAu
 gMI
