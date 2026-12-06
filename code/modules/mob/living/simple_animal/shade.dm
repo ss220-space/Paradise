@@ -82,6 +82,7 @@
 	faction = list("neutral")
 	tts_seed = "Alextraza_echo"
 	nightvision = 8
+	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 	var/master
 	var/mob/living/carbon/human/master_mob
 	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
@@ -123,3 +124,11 @@
 	AddSpell(spell_heal)
 	AddSpell(spell_teleport)
 	AddSpell(spell_message)
+
+/mob/living/simple_animal/shade/talisman/proc/talisman_worn_by_master()
+	if(!master_mob)
+		return FALSE
+	var/obj/item/clothing/accessory/necklace/hierophant_talisman/talisman = loc
+	if(!istype(talisman))
+		return FALSE
+	return talisman.has_suit && talisman.has_suit.loc == master_mob

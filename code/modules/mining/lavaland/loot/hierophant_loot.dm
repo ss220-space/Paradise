@@ -426,6 +426,10 @@
 		to_chat(user, span_hierophant("Ваш хозяин больше не существует..."))
 		cooldown_time = 5 SECONDS
 		return
+	if(!user.talisman_worn_by_master())
+		to_chat(user, span_hierophant("Талисман не надет на хозяина... Я не могу до него дотянуться."))
+		cooldown_time = 5 SECONDS
+		return
 	var/update = NONE
 	update |= target.heal_overall_damage(15, 15, updating_health = FALSE, affect_robotic = TRUE)
 	update |= target.heal_damage_type(15, TOX, updating_health = FALSE)
@@ -459,6 +463,10 @@
 	var/mob/living/carbon/human/master = user.master_mob
 	if(!master)
 		to_chat(user, span_hierophant("Ваш хозяин больше не существует..."))
+		cooldown_time = 5 SECONDS
+		return
+	if(!user.talisman_worn_by_master())
+		to_chat(user, span_hierophant("Талисман не надет на хозяина... Переместить его тело не выйдет."))
 		cooldown_time = 5 SECONDS
 		return
 	var/turf/start_turf = get_turf(master)
