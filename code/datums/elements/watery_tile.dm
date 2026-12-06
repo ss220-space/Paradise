@@ -108,6 +108,8 @@
 			break
 		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 			break
+		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, TRUE))
+			break
 		victim.adjustOxyLoss(15)
 		playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
 
