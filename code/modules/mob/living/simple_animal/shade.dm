@@ -81,6 +81,7 @@
 /mob/living/simple_animal/shade/talisman
 	faction = list("neutral")
 	tts_seed = "Alextraza_echo"
+	nightvision = 8
 	var/master
 	var/mob/living/carbon/human/master_mob
 	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
