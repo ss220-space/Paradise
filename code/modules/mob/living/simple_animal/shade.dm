@@ -81,14 +81,44 @@
 /mob/living/simple_animal/shade/talisman
 	faction = list("neutral")
 	tts_seed = "Alextraza_echo"
-	// Ckey check for master of talisman
 	var/master
-
-/mob/living/simple_animal/shade/talisman/Initialize(mapload)
-	.=..()
-	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
+	var/mob/living/carbon/human/master_mob
+	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
+	var/datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/spell_teleport
+	var/datum/action/cooldown/spell/pointed/hierophant_talisman_message/spell_message
 
 /mob/living/simple_animal/shade/talisman/Initialize(mapload)
 	. = ..()
+	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
 	var/datum/atom_hud/medsensor = GLOB.huds[DATA_HUD_MEDICAL_ADVANCED]
 	medsensor.show_to(src)
+	spell_heal = new
+	spell_teleport = new
+	spell_message = new
+
+/mob/living/simple_animal/shade/talisman/Destroy()
+	QDEL_NULL(spell_heal)
+	QDEL_NULL(spell_teleport)
+	QDEL_NULL(spell_message)
+	if(master_mob)
+		UnregisterSignal(master_mob, COMSIG_QDELETING)
+		master_mob = null
+	return ..()
+
+/mob/living/simple_animal/shade/talisman/proc/set_master(mob/living/new_master)
+	if(master_mob)
+		UnregisterSignal(master_mob, COMSIG_QDELETING)
+	var/mob/living/carbon/human/human_master = new_master
+	master_mob = ishuman(human_master) ? human_master : null
+	master = new_master?.ckey
+	if(master_mob)
+		RegisterSignal(master_mob, COMSIG_QDELETING, PROC_REF(clear_master_mob))
+
+/mob/living/simple_animal/shade/talisman/proc/clear_master_mob(datum/source)
+	SIGNAL_HANDLER
+	master_mob = null
+
+/mob/living/simple_animal/shade/talisman/proc/grant_talisman_spells()
+	AddSpell(spell_heal)
+	AddSpell(spell_teleport)
+	AddSpell(spell_message)
