@@ -49,17 +49,15 @@ struct SpritesheetEntry {
     position: u32,
 }
 
-static CREATED_DIRS: Lazy<DashSet<PathBuf>> = Lazy::new(DashSet::new);
-
+// No memo of created directories: a parallel job could skip the directory before it exists, and
+// DM may delete it between runs. `create_dir_all` returns early when it is already there.
 fn ensure_dir_exists(path: PathBuf, error: &Arc<Mutex<Vec<String>>>) {
-    if CREATED_DIRS.insert(path.clone()) {
-        if let Err(err) = std::fs::create_dir_all(&path) {
-            error.lock().unwrap().push(format!(
-                "Failed to create directory '{}': {}",
-                path.display(),
-                err
-            ));
-        }
+    if let Err(err) = std::fs::create_dir_all(&path) {
+        error.lock().unwrap().push(format!(
+            "Failed to create directory '{}': {}",
+            path.display(),
+            err
+        ));
     }
 }
 
@@ -119,7 +117,8 @@ pub fn generate_spritesheet(
                 Ok(_) => {
                     if hash_icons && !dmi_hashes.contains_key(&icon.icon_file) {
                         zone!("hash_dmi");
-                        match file_hash("xxh64_fixed", &icon.icon_file) {
+                        let dmi_path = image_cache::resolve_path(&icon.icon_file);
+                        match file_hash("xxh64_fixed", &dmi_path.to_string_lossy()) {
                             Ok(hash) => {
                                 zone!("insert_dmi_hash");
                                 dmi_hashes.insert(icon.icon_file.clone(), hash);
@@ -641,7 +640,8 @@ pub fn cache_valid(input_hash: &str, dmi_hashes_in: &str, sprites_in: &str) -> B
             match dmi_hashes.get(&dmi_path) {
                 Some(hash) => {
                     zone!("hash_dmi");
-                    match file_hash("xxh64_fixed", &dmi_path) {
+                    let full_path = image_cache::resolve_path(&dmi_path);
+                    match file_hash("xxh64_fixed", &full_path.to_string_lossy()) {
                         Ok(new_hash) => {
                             zone!("check_match");
                             if new_hash != *hash {
@@ -680,4 +680,25 @@ pub fn cache_valid(input_hash: &str, dmi_hashes_in: &str, sprites_in: &str) -> B
         fail_reason: String::from(""),
     })
     .map_err(ByondError::boxed)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A directory removed after it was first created (DM deletes `data/spritesheets` between runs,
+    // or a parallel job reaches it first) must be created again, not skipped.
+    #[test]
+    fn ensure_dir_exists_recreates_removed_dir() {
+        let dir = std::env::temp_dir().join(format!("iconforge-ensure-dir-{}", std::process::id()));
+        let error = Arc::new(Mutex::new(Vec::new()));
+        ensure_dir_exists(dir.clone(), &error);
+        assert!(dir.is_dir());
+        std::fs::remove_dir(&dir).unwrap();
+        ensure_dir_exists(dir.clone(), &error);
+        let exists = dir.is_dir();
+        let _ = std::fs::remove_dir(&dir);
+        assert!(exists, "directory was not created again");
+        assert!(error.lock().unwrap().is_empty());
+    }
 }

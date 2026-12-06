@@ -56,7 +56,7 @@ type VolumePump = {
 type Scrubber = {
   scrubbing: BooleanLike;
   widenet: BooleanLike;
-  filter: number;
+  filter: string[];
 } & AtmosMachine;
 
 type VentPump = {
@@ -561,11 +561,11 @@ const ScrubbersView = (props: Scrubber) => {
             return (
               <Button
                 key={item.id}
-                selected={filter & item.scrubFlag}
+                selected={item.path in filter}
                 onClick={() =>
                   act('command', {
                     cmd: 'scrub',
-                    val: item.scrubFlag,
+                    val: item.path,
                     uid: uid,
                   })
                 }

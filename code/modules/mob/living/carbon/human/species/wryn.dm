@@ -25,7 +25,7 @@
 	heat_level_2 = 310 //Default 400
 	heat_level_3 = 317 //Default 1000
 
-	body_temperature = 286
+	bodytemp_normal = 286
 
 	has_organ = list(
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/heart/wryn,

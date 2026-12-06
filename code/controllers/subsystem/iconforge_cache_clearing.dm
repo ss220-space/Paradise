@@ -4,7 +4,7 @@ SUBSYSTEM_DEF(iconforge_cache_clearing)
 	runlevels = RUNLEVEL_LOBBY|RUNLEVELS_DEFAULT
 	wait = 30 MINUTES
 
-/datum/controller/subsystem/fire(resumed)
+/datum/controller/subsystem/iconforge_cache_clearing/fire(resumed)
 	if(SSasset_loading.assets_generating)
 		wait = 1 MINUTES
 		return

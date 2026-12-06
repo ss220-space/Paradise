@@ -38,13 +38,10 @@
 
 	// src should always be a UID; if it isn't, warn instead of failing entirely
 	if(href_list["src"])
-		hsrc = locateUID(href_list["src"])
-		// If there's a ]_ in the src, it's a UID, so don't try to locate it
-		if(!hsrc && !findtext(href_list["src"], "]_"))
-			hsrc = locate(href_list["src"])
-			if(hsrc)
-				var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
-				stack_trace("Got \\ref-based src in topic from [src] for [hsrc_info], should be UID: [href]")
+		hsrc = locate_topic_src(href_list["src"])
+		if(hsrc && findtext(href_list["src"], "\[0x", 1, 4))
+			var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
+			stack_trace("Got \\ref-based src in topic from [src] for [hsrc_info], should be UID: [href]")
 
 	// asset_cache
 	var/asset_cache_job
@@ -550,9 +547,28 @@
 	QDEL_NULL(skills_select_window)
 	seen_messages = null
 	sound_tokens = null
+	release_client_holders(src)
 	Master.UpdateTickRate()
 	..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	return QDEL_HINT_HARDDEL_NOW
+
+/// Clears the references that the client's own datums keep back to it. BYOND's `del` searches the whole world
+/// for every reference left to a deleted client, and the server stalls for the length of that search.
+/proc/release_client_holders(client/owner)
+	if(owner.prefs?.parent == owner)
+		owner.prefs.parent = null
+	if(owner.tgui_panel?.client == owner)
+		owner.tgui_panel.client = null
+	if(owner.tgui_say?.client == owner)
+		owner.tgui_say.client = null
+	if(owner.view_size?.chief == owner)
+		owner.view_size.chief = null
+	for(var/window_id in owner.tgui_windows)
+		var/datum/tgui_window/window = owner.tgui_windows[window_id]
+		if(window?.client == owner)
+			window.client = null
+		if(window?.subscriber_object == owner)
+			window.subscriber_object = null
 
 #define REDIS_ANNOUNCER_NAME "Смотритель"
 
@@ -1108,7 +1124,7 @@
 
 		//Precache the client with all other assets slowly, so as to not block other browse() calls
 		if(CONFIG_GET(flag/asset_simple_preload))
-			addtimer(CALLBACK(SSassets.transport, TYPE_PROC_REF(/datum/asset_transport, send_assets_slow), src, SSassets.transport.preload), 5 SECONDS)
+			queue_asset_preload(src, 5 SECONDS)
 
 		#if(PRELOAD_RSC == 0)
 		addtimer(CALLBACK(src, TYPE_PROC_REF(/client, preload_vox)), 1 MINUTES)
@@ -1121,6 +1137,26 @@
 		Export("##action=load_rsc", file)
 		stoplag()
 #endif
+
+/**
+ * Queues the slow send of the transport's preload assets to a client.
+ *
+ * The client must be the timer's callback object, so `/datum/Destroy` removes the timer when the client
+ * goes. A timer holding the client as an argument keeps a client that left referenced until it fires,
+ * and BYOND's `del` of a referenced client stalls the server while it searches for the reference.
+ *
+ * Arguments:
+ * * target - the client to send the assets to
+ * * delay - how long to wait before sending
+ *
+ * Returns the timer id.
+ */
+/proc/queue_asset_preload(client/target, delay)
+	return addtimer(CALLBACK(target, TYPE_PROC_REF(/client, send_preload_assets)), delay, TIMER_STOPPABLE)
+
+/// Sends the transport's preload assets to this client slowly.
+/client/proc/send_preload_assets()
+	SSassets.transport.send_assets_slow(src, SSassets.transport.preload)
 
 //For debugging purposes
 /client/proc/list_all_languages()
