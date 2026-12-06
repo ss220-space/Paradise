@@ -13,7 +13,7 @@ GLOBAL_VAR(tracy_topic_stop_timer)
 GLOBAL_VAR(tracy_topic_started_at)
 /// REALTIMEOFDAY when the running capture stops by itself.
 GLOBAL_VAR(tracy_topic_stop_at)
-/// TRUE once the tracy world topic started a capture in this process. The library cannot start a second one until the process restarts.
+/// TRUE once a capture started in this process, from the tracy world topic, the admin verb or world/New(). The library cannot start a second one until the process restarts.
 GLOBAL_VAR_INIT(tracy_capture_used, FALSE)
 
 /**
@@ -65,8 +65,7 @@ GLOBAL_VAR_INIT(tracy_capture_used, FALSE)
 		log_admin(failure)
 		return json_encode(list("error" = "[PROF] init: [result]"))
 
-	GLOB.profiler_enabled = TRUE
-	GLOB.tracy_capture_used = TRUE
+	prof_mark_started()
 	GLOB.tracy_topic_started_at = REALTIMEOFDAY
 	GLOB.tracy_topic_stop_at = GLOB.tracy_topic_started_at + minutes MINUTES
 	// Real time, so the capture stops on time while the server lags.

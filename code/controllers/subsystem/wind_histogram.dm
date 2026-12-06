@@ -21,6 +21,7 @@ GLOBAL_LIST_INIT(windhist_dir_labels, list("none", "N", "NE", "E", "SE", "S", "S
 /// Direction index by `dir + 1`, for the dirs wind_direction() returns (0..10).
 GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 
+/// Returns the WINDHIST_EDGE_COUNT bin edges in ascending order, log spaced from 10 ** WINDHIST_MIN_EXP to 10 ** WINDHIST_MAX_EXP, WINDHIST_BINS_PER_DECADE per decade.
 /proc/windhist_make_edges()
 	var/list/edges = new /list(WINDHIST_EDGE_COUNT)
 	for(var/i in 1 to WINDHIST_EDGE_COUNT)
@@ -50,7 +51,7 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 /datum/wind_histogram
 	/// Where flush() appends its JSON line.
 	var/output_path
-	/// The most windy tiles read in one sample; the rest are skipped by a fixed stride.
+	/// The most windy tiles read in one sample; the rest are skipped by a fixed stride from a random start.
 	var/tile_cap = 40
 	/// A sample stops reading once it has used this many ms; it always reads at least one tile.
 	var/cost_budget_ms = 0.5
@@ -128,6 +129,12 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 
 	var/to_read = min(total, tile_cap)
 	var/stride = total / to_read
+	// A random start in [0, stride), so a list that stays the same is not read on the same subset every sample.
+	var/phase = rand() * stride
+	// rand() may return 1, which would shift a list under the cap off its first tile.
+	if(phase >= stride)
+		phase = 0
+	var/last_index = total - 1
 	var/list/flow_hist = src.flow_hist
 	var/list/force_hist = src.force_hist
 	var/budget_ms = cost_budget_ms
@@ -135,7 +142,8 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 		if(i && TICK_DELTA_TO_MS(TICK_USAGE_REAL - start) >= budget_ms)
 			samples_cut++
 			break
-		var/turf/simulated/tile = tiles[floor(i * stride) + 1]
+		// The min() keeps float rounding from stepping past the last tile.
+		var/turf/simulated/tile = tiles[min(floor(phase + i * stride), last_index) + 1]
 		tiles_read++
 		if(!istype(tile))
 			tiles_not_simulated++
@@ -167,6 +175,12 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 
 	record_cost(start)
 
+/**
+ * Adds the cost of one sample to cost_ms_total and cost_ms_max.
+ *
+ * Arguments:
+ * * start - the TICK_USAGE_REAL value taken when the sample began, not a time in ms
+ */
 /datum/wind_histogram/proc/record_cost(start)
 	var/cost = TICK_DELTA_TO_MS(TICK_USAGE_REAL - start)
 	cost_ms_total += cost

@@ -358,9 +358,8 @@ SUBSYSTEM_DEF(garbage)
 	if(hunt_held_delete)
 		hunt_held_delete = FALSE
 		Queue(failed, GC_QUEUE_HARDDELETE)
-	failed = null
-	sleep(world.tick_lag)
-	hunt_next_pending()
+	// On a later tick: hunt_next_pending() starts nothing in the tick a search ended.
+	addtimer(CALLBACK(src, PROC_REF(hunt_next_pending)), world.tick_lag)
 
 /// Starts a search for the oldest type in pending_hunts whose failed object still waits for its hard delete.
 /datum/controller/subsystem/garbage/proc/hunt_next_pending()

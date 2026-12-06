@@ -210,6 +210,42 @@
 	TEST_ASSERT_EQUAL(retry_wait, 1 MINUTES, "a failed tracy stop retries after the wrong wait")
 	TEST_ASSERT(retry_real_time, "a failed tracy stop retries on game time, which stalls while the server lags")
 	TEST_ASSERT_EQUAL(kept_started_at, started_at, "a failed tracy stop lost the capture start")
+	check_tracy_verb_bookkeeping()
+
+/// Checks the bookkeeping prof_init() and prof_stop() do once the library call succeeds: after prof_mark_started() and prof_mark_stopped(), tracy=start is refused and the topic's stop timer is gone. The library calls themselves need the library, so the test never makes them.
+/datum/unit_test/world_topic_stats/proc/check_tracy_verb_bookkeeping()
+	prof_mark_started()
+	var/used_after_start = GLOB.tracy_capture_used
+	var/running_after_start = GLOB.profiler_enabled
+	GLOB.tracy_topic_started_at = REALTIMEOFDAY
+	GLOB.tracy_topic_stop_at = GLOB.tracy_topic_started_at + 5 MINUTES
+	var/stop_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(tracy_topic_auto_stop)), 5 MINUTES, TIMER_CLIENT_TIME | TIMER_STOPPABLE)
+	GLOB.tracy_topic_stop_timer = stop_timer
+	prof_mark_stopped()
+	var/timer_ref_left = GLOB.tracy_topic_stop_timer
+	var/started_at_left = GLOB.tracy_topic_started_at
+	var/list/status = tracy_topic_status()
+	var/timer_left = !!SStimer.timer_id_dict[stop_timer]
+	var/list/reply
+	// Without the mark, tracy=start would call the library.
+	if(GLOB.tracy_capture_used)
+		reply = json_decode(call_topic("tracy=start&minutes=1&key=[TOPIC_TEST_KEY]", TOPIC_TEST_LOCAL_ADDR))
+	deltimer(stop_timer)
+	GLOB.tracy_topic_stop_timer = null
+	GLOB.tracy_topic_stop_at = null
+	GLOB.tracy_topic_started_at = null
+	GLOB.tracy_capture_used = FALSE
+	GLOB.profiler_enabled = FALSE
+
+	TEST_ASSERT(running_after_start, "prof_mark_started() did not mark the capture as running")
+	TEST_ASSERT(used_after_start, "prof_mark_started() did not mark the capture as used, so tracy=start would call the library again")
+	TEST_ASSERT_EQUAL(status["running"], FALSE, "tracy=status running after prof_mark_stopped()")
+	TEST_ASSERT_NULL(status["stops_in_seconds"], "tracy=status stops_in_seconds after prof_mark_stopped()")
+	TEST_ASSERT_NULL(status["running_seconds"], "tracy=status running_seconds after prof_mark_stopped()")
+	TEST_ASSERT(!timer_left, "prof_mark_stopped() left the topic's stop timer")
+	TEST_ASSERT_NULL(timer_ref_left, "prof_mark_stopped() kept tracy_topic_stop_timer")
+	TEST_ASSERT_NULL(started_at_left, "prof_mark_stopped() kept tracy_topic_started_at")
+	TEST_ASSERT_EQUAL(reply?["error"], "a capture already ran in this process; the next one can start after the server restarts", "tracy=start after the verbs started and stopped a capture")
 
 /// Checks that windstats returns the subsystem's histogram so far, and logs its size.
 /datum/unit_test/world_topic_stats/proc/check_windstats()

@@ -201,6 +201,105 @@
 	TEST_ASSERT_NULL(started_ref_on, "a live search started while the previous one had just ended")
 	TEST_ASSERT_EQUAL(pending_on, text_ref(target), "with the hunt on in the config, the type was not queued for the next search")
 
+/// A failed object whose live search ends at once, so a test can run a whole search.
+/datum/live_hunt_search_target
+	/// world.time when its search ran, or null.
+	var/searched_at
+	/// TRUE if it reaches its hard delete while its search runs.
+	var/reaches_hard_delete = FALSE
+	/// A failed object of another type that fails while this search runs.
+	var/datum/fails_meanwhile
+
+/datum/live_hunt_search_target/_search_references()
+	searched_at = world.time
+	if(reaches_hard_delete)
+		// What HandleQueue() does when the searched object reaches the hard delete queue.
+		SSgarbage.hunt_held_delete = TRUE
+	if(fails_meanwhile)
+		SSgarbage.try_hunt_references(fails_meanwhile, 1)
+	references_to_clear = 0
+
+/// A second failed type, which waits in pending_hunts while the first one's search runs.
+/datum/live_hunt_search_target/pending
+
+/// Checks a search whose object reached its hard delete while a second type waited: the object goes back to the hard delete queue once, and the second search starts on a later tick.
+/datum/unit_test/live_hunt_held_delete
+	/// Most ticks to wait for the pending search.
+	var/max_wait_ticks = 10
+
+/datum/unit_test/live_hunt_held_delete/Run()
+	TEST_ASSERT_NULL(SSgarbage.hunted_ref, "a live search is running before the test")
+	TEST_ASSERT_EQUAL(length(SSgarbage.pending_hunts), 0, "searches are pending before the test")
+	var/old_hunt_enabled = CONFIG_GET(flag/live_reference_hunt)
+	var/old_max_hunted_types = SSgarbage.max_hunted_types
+	var/old_last_hunt_end = SSgarbage.last_hunt_end
+	var/old_can_fire = SSgarbage.can_fire
+	var/list/old_hunted_types = SSgarbage.hunted_types.Copy()
+	var/list/old_pending_hunts = SSgarbage.pending_hunts.Copy()
+	var/datum/live_hunt_search_target/held = new
+	var/datum/live_hunt_search_target/pending/waiting = new
+	held.reaches_hard_delete = TRUE
+	held.fails_meanwhile = waiting
+	waiting.gc_destroyed = world.time
+
+	// No real failed object may take the search while the hunt is on.
+	SSgarbage.can_fire = FALSE
+	CONFIG_SET(flag/live_reference_hunt, TRUE)
+	SSgarbage.max_hunted_types = length(SSgarbage.hunted_types) + 2
+	SSgarbage.last_hunt_end = -1
+	SSgarbage.try_hunt_references(held, 1)
+	var/ended_at = world.time
+	var/held_flag_after = SSgarbage.hunt_held_delete
+	var/hunted_ref_after = SSgarbage.hunted_ref
+	var/pending_after = SSgarbage.pending_hunts[waiting.type]
+	var/started_in_call = !isnull(waiting.searched_at)
+	var/held_queued = take_from_hard_delete_queue(held)
+	for(var/i in 1 to max_wait_ticks)
+		if(!isnull(waiting.searched_at))
+			break
+		sleep(world.tick_lag)
+	// The pending search's end sets its own hunt_next_pending() timer; let it fire before the state is restored.
+	if(!isnull(waiting.searched_at))
+		for(var/i in 1 to 3)
+			sleep(world.tick_lag)
+	var/held_queued_later = take_from_hard_delete_queue(held)
+	var/held_searched_at = held.searched_at
+	var/waiting_searched_at = waiting.searched_at
+
+	CONFIG_SET(flag/live_reference_hunt, old_hunt_enabled)
+	SSgarbage.max_hunted_types = old_max_hunted_types
+	SSgarbage.last_hunt_end = old_last_hunt_end
+	SSgarbage.hunted_types = old_hunted_types
+	SSgarbage.pending_hunts = old_pending_hunts
+	SSgarbage.hunted_ref = null
+	SSgarbage.hunt_held_delete = FALSE
+	SSgarbage.can_fire = old_can_fire
+	held.fails_meanwhile = null
+	held.gc_destroyed = null
+	waiting.gc_destroyed = null
+	qdel(held)
+	qdel(waiting)
+
+	TEST_ASSERT_NOTNULL(held_searched_at, "the first search did not run")
+	TEST_ASSERT_EQUAL(held_queued, 1, "times the held object went back to the hard delete queue when its search ended")
+	TEST_ASSERT_EQUAL(held_queued_later, 0, "the held object went back to the hard delete queue again after its search ended")
+	TEST_ASSERT_NOT(held_flag_after, "the held flag stayed on after the search ended")
+	TEST_ASSERT_NULL(hunted_ref_after, "the ended search still counts as running")
+	TEST_ASSERT_EQUAL(pending_after, text_ref(waiting), "the second type was not pending when the first search ended")
+	TEST_ASSERT_NOT(started_in_call, "the pending search started in the call where the first one ended")
+	TEST_ASSERT_NOTNULL(waiting_searched_at, "the pending search did not start within [max_wait_ticks] ticks")
+	TEST_ASSERT(waiting_searched_at > ended_at, "the pending search started in the tick the first one ended")
+
+/// Removes every entry for `thing` from SSgarbage's hard delete queue and returns how many there were.
+/datum/unit_test/live_hunt_held_delete/proc/take_from_hard_delete_queue(datum/thing)
+	. = 0
+	var/list/queue = SSgarbage.queues[GC_QUEUE_HARDDELETE]
+	for(var/i in length(queue) to 1 step -1)
+		var/list/entry = queue[i]
+		if(entry[GC_QUEUE_ITEM_REF] == thing)
+			queue.Cut(i, i + 1)
+			.++
+
 #undef CLIENT_CHECK_TEST_HOLDERS
 #undef CLIENT_CHECK_TEST_SCREEN
 #undef CLIENT_CHECK_TEST_IMAGES

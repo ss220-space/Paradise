@@ -144,7 +144,7 @@
 	TEST_ASSERT_EQUAL(histogram.tiles_read, 5, "a skipped sample reads no tiles")
 	qdel(histogram)
 
-/// A sample reads at most tile_cap tiles, spread by a fixed stride over the whole list.
+/// A sample reads at most tile_cap tiles, spread by a fixed stride from a random start over the whole list.
 /datum/unit_test/room_test/wind_histogram/cap
 
 /datum/unit_test/room_test/wind_histogram/cap/Run()
@@ -166,19 +166,51 @@
 	TEST_ASSERT_EQUAL(length(histogram.windy_counts), 1, "one count per sample")
 	TEST_ASSERT_EQUAL(histogram.windy_counts[1], 1000, "the sample's count")
 
-	// Every other entry is null: a stride of 2 reads only the tiles.
+	// Every other entry is null: a stride of 2 reads either only the tiles or only the nulls, whatever the start.
 	var/list/alternating = list()
 	for(var/i in 1 to 10)
 		alternating += list(i % 2 ? tile : null)
 	histogram.tile_cap = 5
 	histogram.sample(alternating, tick, FALSE)
 	TEST_ASSERT_EQUAL(histogram.tiles_read, 105, "the strided sample reads tile_cap tiles")
-	TEST_ASSERT_EQUAL(histogram.tiles_not_simulated, 0, "the stride skips every other entry")
+	TEST_ASSERT(histogram.tiles_not_simulated == 0 || histogram.tiles_not_simulated == 5, "the stride read [histogram.tiles_not_simulated] of 5 nulls, not every other entry")
+	var/not_simulated_before = histogram.tiles_not_simulated
 	histogram.tile_cap = 300
 	histogram.sample(alternating, tick, FALSE)
 	TEST_ASSERT_EQUAL(histogram.tiles_read, 115, "a list under the cap is read whole")
-	TEST_ASSERT_EQUAL(histogram.tiles_not_simulated, 5, "the whole list includes the nulls")
+	TEST_ASSERT_EQUAL(histogram.tiles_not_simulated - not_simulated_before, 5, "the whole list includes the nulls")
 	TEST_ASSERT_EQUAL(histogram.samples_cut, 0, "no sample is cut without a budget")
+	qdel(histogram)
+
+/// Repeated samples of a list that stays the same read every entry, not the same subset each time.
+/datum/unit_test/room_test/wind_histogram/coverage
+
+/datum/unit_test/room_test/wind_histogram/coverage/Run()
+	TEST_ASSERT(take_turfs(1), "no simulated turf in the test room")
+	var/tick = SSair.milla_tick
+	var/turf/simulated/tile = wind_turfs[1]
+	set_wind(tile, tick, 3, 0)
+
+	var/datum/wind_histogram/fixed_air/histogram = new(null)
+	histogram.cost_budget_ms = INFINITY
+	histogram.tile_cap = 40
+	// Odd entries are the tile, even ones null; a stride of 2 reads one of the two in each sample, each with odds 1/2.
+	var/list/alternating = list()
+	for(var/i in 1 to 80)
+		alternating += list(i % 2 ? tile : null)
+	var/sample_count = 100
+	var/null_samples = 0
+	for(var/i in 1 to sample_count)
+		var/not_simulated_before = histogram.tiles_not_simulated
+		histogram.sample(alternating, tick, FALSE)
+		var/nulls_read = histogram.tiles_not_simulated - not_simulated_before
+		TEST_ASSERT(nulls_read == 0 || nulls_read == 40, "sample [i] read [nulls_read] of 40 nulls, not every other entry")
+		if(nulls_read)
+			null_samples++
+	TEST_ASSERT_EQUAL(histogram.tiles_read, sample_count * 40, "every sample reads tile_cap tiles")
+	// With a random start, all 100 samples land on one parity with odds of 2 ** -99.
+	TEST_ASSERT(null_samples > 0, "[sample_count] samples never read the even entries")
+	TEST_ASSERT(null_samples < sample_count, "[sample_count] samples never read the odd entries")
 	qdel(histogram)
 
 /// A sample stops once it has used cost_budget_ms, after reading at least one tile.

@@ -64,7 +64,7 @@ ADMIN_VERB(profiler_stop, R_HOST, "Tracy Profiler Stop", "Stop the tracy profile
 	var/init = PROF_CALL(PROF, "init")()
 	if("0" != init)
 		CRASH("[PROF] init error: [init]")
-	GLOB.profiler_enabled = TRUE
+	prof_mark_started()
 
 /**
  * Stops Tracy
@@ -76,4 +76,17 @@ ADMIN_VERB(profiler_stop, R_HOST, "Tracy Profiler Stop", "Stop the tracy profile
 	var/destroy = PROF_CALL(PROF, "destroy")()
 	if("0" != destroy)
 		CRASH("[PROF] destroy error: [destroy]")
+	prof_mark_stopped()
+
+/// Records that the library started a capture. The library cannot start a second one in this process, so this also sets `GLOB.tracy_capture_used`.
+/proc/prof_mark_started()
+	GLOB.profiler_enabled = TRUE
+	GLOB.tracy_capture_used = TRUE
+
+/// Records that the library stopped the capture, and drops the tracy world topic's stop timer and times, whoever started the capture.
+/proc/prof_mark_stopped()
 	GLOB.profiler_enabled = FALSE
+	deltimer(GLOB.tracy_topic_stop_timer)
+	GLOB.tracy_topic_stop_timer = null
+	GLOB.tracy_topic_started_at = null
+	GLOB.tracy_topic_stop_at = null
