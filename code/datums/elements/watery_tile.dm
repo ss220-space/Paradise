@@ -93,7 +93,7 @@
 	while(!QDELETED(victim) && !QDELETED(grabber) && victim.stat != DEAD && victim.loc == source)
 		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
 			break
-		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, TRUE))
+		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
 		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 			break
@@ -108,12 +108,12 @@
 			break
 		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 			break
-		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, TRUE))
+		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
 		victim.adjustOxyLoss(15)
 		playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
 
-/datum/element/watery_tile/proc/knockdown_drowning_victim(turf/source, mob/living/victim, mob/living/grabber, time_to_knockdown = 2 SECONDS, only_set_resting = FALSE)
+/datum/element/watery_tile/proc/knockdown_drowning_victim(turf/source, mob/living/victim, mob/living/grabber, time_to_knockdown = 2 SECONDS, knockdown_time = 2.5 SECONDS)
 	if(IS_HORIZONTAL(victim))
 		return TRUE
 
@@ -128,11 +128,10 @@
 	if(QDELETED(victim) || QDELETED(grabber) || victim.loc != source)
 		return FALSE
 
-	if(only_set_resting)
-		victim.set_resting(TRUE, instant = TRUE)
-		return TRUE
+	victim.apply_effect(knockdown_time, KNOCKDOWN)
+	victim.set_resting(TRUE, instant = TRUE)
+	return TRUE
 
-	victim.apply_effect(2.5 SECONDS, KNOCKDOWN)
 	return TRUE
 
 ///Added by the watery_tile element. Keep adding wet stacks over time until removed from the watery turf.
