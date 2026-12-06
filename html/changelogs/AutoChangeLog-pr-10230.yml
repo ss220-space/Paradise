@@ -1,0 +1,4 @@
+author: "Bizzonium"
+delete-after: True
+changes:
+  - admin: "Защищённые админские датумы больше нельзя править через VV без R_PERMISSIONS. (PR #10230)"
