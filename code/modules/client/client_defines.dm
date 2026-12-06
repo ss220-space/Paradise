@@ -305,6 +305,7 @@
 	/// If this client has been fully initialized or not
 	var/fully_created = FALSE
 
+	/// TRUE while SStitle shows the title screen to this client
 	var/title_screen_shown = FALSE
 
 	var/datum/admin_verb_panel/admin_verb_panel

@@ -32,6 +32,7 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 	var/datum/tgui_window/window
 	/// If we've already notified the user that their BYOND version is not cool with transparent browsers
 	var/version_warned
+	/// TRUE between the browser's "opened" and "closed" messages; a page reload resets it
 	var/menu_open = FALSE
 
 /datum/escape_menu/New(client/client)
@@ -195,6 +196,7 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 /datum/escape_menu/proc/send_update(list/data)
 	window.send_message("state", data)
 
+/// Applies the client's Wine/Proton compatibility mode to the current escape menu state
 /datum/escape_menu/proc/apply_wine_compat_mode()
 	if(!client)
 		return
@@ -202,6 +204,12 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 
 /datum/escape_menu/proc/on_message(type, payload, href_list)
 	if(type == "ready")
+		// A page reloaded while open starts closed, but the skin element and menu_open keep their old state
+		if(menu_open)
+			winset(client, SKIN_ESCAPE_MENU, "is-visible=false")
+			menu_open = FALSE
+			STOP_PROCESSING(SSescape_menu, src)
+			apply_wine_compat_mode()
 		send_init()
 		return TRUE
 
