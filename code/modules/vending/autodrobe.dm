@@ -65,6 +65,7 @@
 				/obj/item/clothing/neck/cloak/toggle/owlwings = 10,
 				/obj/item/clothing/neck/cloak/toggle/owlwings/griffinwings = 10,
 				/obj/item/clothing/glasses/goldblue = 10,
+				/obj/item/clothing/accessory/tinselscarf = 10,
 			),
 		),
 		list(
@@ -89,6 +90,8 @@
 				/obj/item/clothing/mask/bandana = 10,
 				/obj/item/clothing/mask/bandana/black = 10,
 				/obj/item/clothing/mask/gas/ghostface = 10,
+				/obj/item/clothing/mask/rabbit_mask = 10,
+				/obj/item/clothing/mask/fox_mask = 10,
 			),
 		),
 		list(

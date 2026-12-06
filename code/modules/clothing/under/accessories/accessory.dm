@@ -886,6 +886,25 @@
 	desc = "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks."
 	icon_state = "stripedbluescarf"
 
+/obj/item/clothing/accessory/tinselscarf
+	name = "tinsel scarf"
+	desc = "Мишура. Не шарф, но очень старается. Надевается исключительно на шею — и только там соглашается хоть как-то держаться."
+	icon_state = "tinselscarf"
+
+/obj/item/clothing/accessory/tinselscarf/get_ru_names()
+	return alist(
+		NOMINATIVE = "мишура",
+		GENITIVE = "мишуры",
+		DATIVE = "мишуре",
+		ACCUSATIVE = "мишуру",
+		INSTRUMENTAL = "мишурой",
+		PREPOSITIONAL = "мишуре",
+	)
+
+/obj/item/clothing/accessory/tinselscarf/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/spraycan_paintable)
+
 //Necklaces
 /obj/item/clothing/accessory/necklace
 	name = "necklace"

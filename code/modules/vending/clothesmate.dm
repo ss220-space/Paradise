@@ -62,6 +62,7 @@
 				/obj/item/clothing/accessory/stripedredscarf = 1,
 				/obj/item/clothing/accessory/stripedbluescarf = 1,
 				/obj/item/clothing/accessory/stripedgreenscarf = 1,
+				/obj/item/clothing/accessory/tinselscarf = 1,
 				/obj/item/clothing/accessory/waistcoat = 1,
 				/obj/item/clothing/neck/poncho = 1,
 				/obj/item/clothing/neck/mantle = 2,
@@ -75,6 +76,7 @@
 				/obj/item/clothing/gloves/fingerless = 2,
 				/obj/item/clothing/glasses/goldblue = 3,
 				/obj/item/clothing/accessory/wristwatch = 2,
+
 			),
 		),
 		list(
