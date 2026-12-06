@@ -1,4 +1,0 @@
-author: "KefirTT"
-delete-after: True
-changes:
-  - bugfix: "Исправлен спрайт банана в лотке (PR #10171)"

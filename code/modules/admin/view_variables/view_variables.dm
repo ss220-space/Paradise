@@ -7,7 +7,11 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 	VERB_ARG_TYPED(thing, VERB_ARG_TYPE_DATUM, VERB_ARG_SOURCE_WORLD, /datum)
 	user.debug_variables(thing)
 
-/client/proc/debug_variables(datum/thing)
+/**
+ * Opens a VV window on `thing`.
+ * * list_address - the VV list address of `thing` when it's a list (see [/proc/vv_locate_list]); without it the list is shown read-only
+ */
+/client/proc/debug_variables(datum/thing, list_address)
 	var/static/cookieoffset = rand(1, 9999) //to force cookies to reset after the round.
 
 	if(!check_rights(R_ADMIN|R_VIEWRUNTIMES)) //This is usr because admins can call the proc on other clients, even if they're not admins, to show them VVs.
@@ -28,6 +32,10 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 
 	var/title = ""
 	var/refid = UID_of(thing)
+	// Lists are linked by their address, never by \ref: [/proc/locate_vv_href] refuses a list \ref.
+	var/link_ref = islist ? list_address : refid
+	// An edit replaces a list var with a copy, so the window of a list with an address is named after the address.
+	var/window_id = (islist && list_address) ? "list[md5(list_address)]" : refid
 	var/icon/sprite
 	var/hash
 
@@ -88,20 +96,22 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 		deleted_line = VV_MSG_DELETED
 
 	var/list/dropdownoptions
-	if(islist)
-		if(!isalist)
+	if(islist && !link_ref)
+		dropdownoptions = list()
+	else if(islist)
+		if(!isalist && vv_list_address_is_var(link_ref))
 			dropdownoptions = list(
-				"Add Item" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_LIST_ADD),
-				"Remove Nulls" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_LIST_ERASE_NULLS),
-				"Remove Dupes" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_LIST_ERASE_DUPES),
-				"Set len" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_LIST_SET_LENGTH),
-				"Shuffle" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_LIST_SHUFFLE),
-				"Show VV To Player" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_EXPOSE),
+				"Add Item" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_LIST_ADD),
+				"Remove Nulls" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_LIST_ERASE_NULLS),
+				"Remove Dupes" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_LIST_ERASE_DUPES),
+				"Set len" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_LIST_SET_LENGTH),
+				"Shuffle" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_LIST_SHUFFLE),
+				"Show VV To Player" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_EXPOSE),
 				"---"
 			)
 		else
 			dropdownoptions = list(
-				"Show VV To Player" = VV_HREF_TARGETREF_INTERNAL(refid, VV_HK_EXPOSE),
+				"Show VV To Player" = VV_HREF_TARGETREF_INTERNAL(link_ref, VV_HK_EXPOSE),
 				"---"
 			)
 		for(var/i in 1 to length(dropdownoptions))
@@ -123,8 +133,10 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 	var/list/variable_html = list()
 	if(isalist)
 		var/alist/alist_value = thing
+		var/position = 0
 		for(var/key, value in alist_value)
-			variable_html += debug_variable(key, value, 0, alist_value)
+			position++
+			variable_html += debug_variable(key, value, 0, alist_value, value_address = VV_LIST_ADDRESS_STEP(link_ref, "[VV_LIST_STEP_ASSOC][position]"), key_address = VV_LIST_ADDRESS_STEP(link_ref, "[position]"))
 	else if(islist)
 		var/list/list_value = thing
 		for(var/i in 1 to length(list_value))
@@ -132,7 +144,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 			var/value
 			if(IS_NORMAL_LIST(list_value) && IS_VALID_ASSOC_KEY(key))
 				value = list_value[key]
-			variable_html += debug_variable(i, value, 0, list_value)
+			variable_html += debug_variable(i, value, 0, list_value, owner_address = link_ref)
 	else
 		names = sort_list(names)
 		for(var/varname in names)
@@ -154,7 +166,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 				var filter_text = document.getElementById('filter');
 				filter_text.focus();
 				filter_text.select();
-				var lastsearch = getCookie("[refid][cookieoffset]search");
+				var lastsearch = getCookie("[window_id][cookieoffset]search");
 				if(lastsearch) {
 					filter_text.value = lastsearch;
 					updateSearch();
@@ -208,7 +220,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 				}
 
 				last_filter = filter;
-				document.cookie="[refid][cookieoffset]search="+encodeURIComponent(filter);
+				document.cookie="[window_id][cookieoffset]search="+encodeURIComponent(filter);
 
 			}
 
@@ -299,7 +311,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 					</td>
 					<td width='50%'>
 						<div align='center'>
-							<a id='refresh_link' href='byond://?_src_=vars;[HrefToken()];datumrefresh=[refid]'>Refresh</a>
+							<a id='refresh_link' href='byond://?_src_=vars;[HrefToken()];datumrefresh=[link_ref]'>Refresh</a>
 							<div class="dropdown-content">
 								<input type="text" placeholder="Select Action" id="vvDropdownInput" onkeyup="filterDropdown()" onselect="filterDropdown()" onfocus="filterDropdown()" onblur="delayHide()">
 								<div id="vvDropdownDiv" class="dropdown-options">
@@ -347,7 +359,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(debug_variables, R_ADMIN|R_VIEWRUNTIMES, "View Vari
 	if(ui_scale && window_scaling)
 		size_string = "size=[475 * window_scaling]x[650 * window_scaling]"
 
-	src << browse(html, "window=variables[refid];[size_string]")
+	src << browse(html, "window=variables[window_id];[size_string]")
 
 /client/proc/vv_update_display(datum/thing, span, content)
 	src << output("[span]:[content]", "variables[UID_of(thing)].browser:replace_span")

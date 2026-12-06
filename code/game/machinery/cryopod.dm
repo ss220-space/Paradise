@@ -364,6 +364,8 @@
 	//Drop all items into the pod.
 	for(var/obj/item/I in occupant)
 		occupant.drop_item_ground(I)
+		if(QDELETED(I))
+			continue
 		I.forceMove(src)
 		handle_contents(I)
 

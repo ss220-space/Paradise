@@ -394,7 +394,7 @@
 			var/stun_time = (max(5 / efficiency, (1 / occupant.bodytemperature) * 2000/efficiency)) STATUS_EFFECT_CONSTANT
 			occupant.Sleeping(stun_time)
 			occupant.Paralyse(stun_time)
-			if(air_contents.oxygen() > 2)
+			if(air_contents.get_gas(/datum/gas/oxygen) > 2)
 				if(occupant.getOxyLoss())
 					occupant.adjustOxyLoss(-6)
 			else
@@ -414,6 +414,18 @@
 	if(next_trans == 17)
 		next_trans = 0
 
+/obj/machinery/atmospherics/unary/cryo_cell/handle_internal_lifeform(mob/lifeform_inside_me, breath_request, datum/gas_mixture/environment)
+	if(breath_request <= 0)
+		return null
+
+	//return breathable air
+	var/datum/gas_mixture/air1 = air_contents
+	var/breath_percentage = breath_request / air1.volume
+	. = air1.remove(air1.total_moles() * breath_percentage)
+
+	//update molar changes throughout the pipenet
+	parent?.update = 1
+
 /obj/machinery/atmospherics/unary/cryo_cell/proc/heat_gas_contents()
 	if(!occupant)
 		return
@@ -432,13 +444,19 @@
 
 		air_contents.set_temperature(clamp(air_contents.temperature() - heat / air_heat_capacity, TCMB, INFINITY))
 		occupant.adjust_bodytemperature(heat / current_heat_capacity, TCMB)
+		if(ishuman(occupant))
+			var/mob/living/carbon/human/humi = occupant
+			humi.adjust_coretemperature(humi.bodytemperature - humi.coretemperature)
 
 /obj/machinery/atmospherics/unary/cryo_cell/proc/go_out()
 	if(!occupant)
 		return
 	var/turf/drop_loc = get_step(loc, SOUTH)	//this doesn't account for walls or anything, but i don't forsee that being a problem.
 	occupant.forceMove(drop_loc)
-	occupant.set_bodytemperature(occupant.dna ? occupant.dna.species.body_temperature : BODYTEMP_NORMAL)
+	occupant.set_bodytemperature(occupant.get_body_temp_normal())
+	if(ishuman(occupant))
+		var/mob/living/carbon/human/humi = occupant
+		humi.set_coretemperature(occupant.get_body_temp_normal())
 	occupant = null
 	update_icon(UPDATE_OVERLAYS)
 	// eject trash the occupant dropped
