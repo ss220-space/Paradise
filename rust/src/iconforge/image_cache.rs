@@ -8,6 +8,7 @@ use image::RgbaImage;
 use once_cell::sync::Lazy;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, PoisonError};
 use std::{hash::BuildHasherDefault, io::Cursor, path::PathBuf, sync::Arc};
 use tracy_full::zone;
 use twox_hash::XxHash64;
@@ -203,6 +204,66 @@ type FoundStates = HashMap<String, Option<Arc<IconState>>>;
 static DMI_STATES: Lazy<StateMap> =
     Lazy::new(|| DashMap::with_hasher(BuildHasherDefault::<XxHash64>::default()));
 
+/// One lock per DMI path, held while that DMI is decoded and its states are stored in `DMI_STATES`, so threads
+/// that miss states of the same DMI at once wait for one decode instead of each decoding it.
+static DMI_DECODING: Lazy<DashMap<String, Arc<Mutex<()>>, BuildHasherDefault<XxHash64>>> =
+    Lazy::new(|| DashMap::with_hasher(BuildHasherDefault::<XxHash64>::default()));
+
+/// Switches inside the decode path, so tests can line threads up in a race instead of hoping for one.
+#[cfg(test)]
+mod hooks {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::time::{Duration, Instant};
+
+    /// Calls of `cut_states`, counted before it takes the DMI's lock.
+    pub static ARRIVALS: AtomicUsize = AtomicUsize::new(0);
+    pub static DECODES_STARTED: AtomicUsize = AtomicUsize::new(0);
+    /// When not 0, a decode waits until this many `cut_states` calls have arrived.
+    pub static HOLD_FOR_ARRIVALS: AtomicUsize = AtomicUsize::new(0);
+    /// When not 0, a decode waits until this many decodes have started.
+    pub static HOLD_FOR_DECODES: AtomicUsize = AtomicUsize::new(0);
+    /// Decodes that waited and saw their condition met before `HOLD_LIMIT`.
+    pub static HOLDS_MET: AtomicUsize = AtomicUsize::new(0);
+    pub static PANIC_IN_DECODE: AtomicBool = AtomicBool::new(false);
+    /// A hold gives up after this, so a mutant that blocks the other thread fails the test instead of hanging it.
+    const HOLD_LIMIT: Duration = Duration::from_secs(5);
+
+    pub fn reset() {
+        for counter in [
+            &ARRIVALS,
+            &DECODES_STARTED,
+            &HOLD_FOR_ARRIVALS,
+            &HOLD_FOR_DECODES,
+            &HOLDS_MET,
+        ] {
+            counter.store(0, Ordering::SeqCst);
+        }
+        PANIC_IN_DECODE.store(false, Ordering::SeqCst);
+    }
+
+    pub fn on_decode() {
+        DECODES_STARTED.fetch_add(1, Ordering::SeqCst);
+        if PANIC_IN_DECODE.load(Ordering::SeqCst) {
+            panic!("test decode panic");
+        }
+        let arrivals = HOLD_FOR_ARRIVALS.load(Ordering::SeqCst);
+        let decodes = HOLD_FOR_DECODES.load(Ordering::SeqCst);
+        if arrivals == 0 && decodes == 0 {
+            return;
+        }
+        let deadline = Instant::now() + HOLD_LIMIT;
+        while ARRIVALS.load(Ordering::SeqCst) < arrivals
+            || DECODES_STARTED.load(Ordering::SeqCst) < decodes
+        {
+            if Instant::now() > deadline {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        HOLDS_MET.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
 #[cfg(test)]
 static DECODES_BY_PATH: Lazy<DashMap<String, usize>> = Lazy::new(DashMap::new);
 #[cfg(test)]
@@ -216,6 +277,7 @@ static LAST_BAND_CAPACITY: AtomicUsize = AtomicUsize::new(0);
 pub fn icon_cache_clear() {
     let _guard = CacheGuard::new();
     DMI_STATES.clear();
+    DMI_DECODING.clear();
 }
 
 pub static ICON_ROOT: Lazy<PathBuf> = Lazy::new(|| std::env::current_dir().unwrap());
@@ -412,6 +474,7 @@ fn decode_states(icon_path: &str, wanted: &HashSet<&str>) -> ByondResult<FoundSt
     #[cfg(test)]
     {
         *DECODES_BY_PATH.entry(icon_path.to_owned()).or_default() += 1;
+        hooks::on_decode();
     }
     let meta =
         Icon::load_meta(Cursor::new(&bytes[..])).map_err(|err| parse_error(icon_path, err))?;
@@ -447,20 +510,45 @@ fn decode_states(icon_path: &str, wanted: &HashSet<&str>) -> ByondResult<FoundSt
     Ok(found)
 }
 
-/// Fills `DMI_STATES` with the `wanted` states of one DMI (a state the DMI lacks as `None`) by decoding it once.
+/// Fills `DMI_STATES` with the `wanted` states of one DMI (a state the DMI lacks as `None`), decoding the DMI
+/// at most once: a thread that finds the DMI being decoded waits, then decodes only the states still missing.
 /// Returns what the cache holds for each wanted state.
 fn cut_states(icon_path: &str, wanted: &HashSet<&str>) -> ByondResult<FoundStates> {
     zone!("cut_states");
-    let mut found = decode_states(icon_path, wanted)?;
+    #[cfg(test)]
+    hooks::ARRIVALS.fetch_add(1, Ordering::SeqCst);
+    // Cloned out of the map, so no shard of it stays locked while this thread waits for the DMI.
+    let lock = DMI_DECODING
+        .entry(icon_path.to_owned())
+        .or_default()
+        .value()
+        .clone();
+    // The lock guards no data, so a decode that panicked left nothing half-done behind it.
+    let _decoding = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut found = FoundStates::with_capacity(wanted.len());
+    let mut missing = HashSet::with_capacity(wanted.len());
     for name in wanted {
-        found.entry((*name).to_owned()).or_insert(None);
+        match DMI_STATES.get(&(icon_path.to_owned(), (*name).to_owned())) {
+            Some(cached) => {
+                found.insert((*name).to_owned(), cached.value().clone());
+            }
+            None => {
+                missing.insert(*name);
+            }
+        }
     }
-    // Another thread may have cut the same state meanwhile: keep the one already cached.
-    for (name, state) in found.iter_mut() {
+    if missing.is_empty() {
+        return Ok(found);
+    }
+    let mut decoded = decode_states(icon_path, &missing)?;
+    for name in missing {
+        let state = decoded.remove(name).flatten();
+        // `icon_cache_clear` drops the DMI's lock too, so a thread that took the new one may have cut the same
+        // state meanwhile: keep the one already cached.
         let cached = DMI_STATES
-            .entry((icon_path.to_owned(), name.clone()))
-            .or_insert_with(|| state.clone());
-        *state = cached.value().clone();
+            .entry((icon_path.to_owned(), name.to_owned()))
+            .or_insert(state);
+        found.insert(name.to_owned(), cached.value().clone());
     }
     Ok(found)
 }
@@ -499,7 +587,6 @@ mod tests {
     use image::Rgba;
     use std::fs::File;
     use std::io::BufReader;
-    use std::sync::Mutex;
 
     // Job threads must open DM paths under the world root read once on the BYOND thread, never relative to
     // the working directory, which BYOND moves for a moment inside its own file procs.
@@ -519,6 +606,7 @@ mod tests {
         let lock = CACHE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         icon_cache_clear();
         image_cache_clear();
+        hooks::reset();
         lock
     }
 
@@ -640,7 +728,7 @@ mod tests {
         assert_eq!(decodes(&path), 1);
     }
 
-    // A batch names two states of one DMI (and one it lacks): the DMI is decoded once for all of them.
+    // No whole DMI is kept, so only the batch's preload stops each sprite from decoding its DMI again.
     #[test]
     fn second_state_in_one_batch_does_not_decode_again() {
         let _lock = fresh_caches();
@@ -687,11 +775,16 @@ mod tests {
         cache_transformed_images(&icon, data);
         assert!(image_cache_contains(&icon));
         assert!(DMI_STATES.contains_key(&(path.clone(), String::from("a"))));
+        assert!(DMI_DECODING.contains_key(&path));
 
         icon_cache_clear();
         image_cache_clear();
         assert!(!image_cache_contains(&icon));
         assert!(!DMI_STATES.contains_key(&(path.clone(), String::from("a"))));
+        assert!(
+            DMI_DECODING.is_empty(),
+            "the per-DMI locks outlive the cleanup"
+        );
         get_dmi_state(&path, "a").unwrap().unwrap();
         assert_eq!(decodes(&path), 2);
         let _ = std::fs::remove_dir_all(&dir);
@@ -732,8 +825,7 @@ mod tests {
         write_states(test, states)
     }
 
-    // Cropping while decoding gives the tiles dmi's Icon::load gives, for states spanning bands, several dirs and
-    // frames, and a duplicate name.
+    // The crop stands in for Icon::load on these DMIs: a tile cut from the wrong place changes the sprites players see.
     #[test]
     fn crop_cuts_the_same_tiles_as_icon_load() {
         let _lock = fresh_caches();
@@ -875,7 +967,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    // An interlaced DMI is not read row by row: Icon::load decodes it, with the same states as base.
+    // Adam7 delivers rows out of order, so bands can't be cut from them: Icon::load decodes the DMI instead.
     // The fixture is a 64x64 Adam7-interlaced 8-bit RGBA sheet of 4 states (`SHEET_STATES`).
     #[test]
     fn interlaced_dmi_falls_back_to_icon_load() {
@@ -890,7 +982,7 @@ mod tests {
         assert_eq!(fallbacks(path), SHEET_STATES.len());
     }
 
-    // A 16-bit DMI also goes to Icon::load, which refuses 16-bit grey+alpha: an error, as in base.
+    // The crop takes only 8-bit output, so a 16-bit grey+alpha DMI goes to Icon::load, which returns an error for it.
     #[test]
     fn sixteen_bit_dmi_falls_back_to_icon_load() {
         let _lock = fresh_caches();
@@ -954,7 +1046,8 @@ mod tests {
         let (dir, path) = mixed_sheet("corrupt");
         let bytes = std::fs::read(&path).unwrap();
         let mut flipped = bytes.clone();
-        // A byte the review traced: without `finish()`, flipping it decodes Ok with wrong pixels.
+        // Without `finish()`, flipping this byte decodes Ok with wrong pixels: only the checksums after the last row
+        // catch it.
         flipped[idat_data_start(&bytes) + 43] ^= 1;
         for (what, damaged) in [
             ("the last 4 bytes cut", bytes[..bytes.len() - 4].to_vec()),
@@ -1014,6 +1107,129 @@ mod tests {
         assert_eq!(decodes(&path), 1, "cached states were decoded again");
         assert_eq!(red_of(&get_dmi_state(&path, "b").unwrap().unwrap()), 20);
         assert_eq!(decodes(&path), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Runs `job` on its own thread and returns its result, failing the test when it doesn't finish in time or
+    /// panics (a DMI lock left held or poisoned).
+    fn within<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
+        let (send, receive) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = send.send(job());
+        });
+        receive
+            .recv_timeout(std::time::Duration::from_secs(20))
+            .expect("the job panicked or waited on a DMI lock that was never released")
+    }
+
+    /// The red value `get_dmi_state` gives for a state, on its own thread.
+    fn red_on_thread(path: &str, state: &'static str) -> std::thread::JoinHandle<Option<u8>> {
+        let path = path.to_owned();
+        std::thread::spawn(move || {
+            get_dmi_state(&path, state)
+                .ok()
+                .flatten()
+                .map(|state| red_of(&state))
+        })
+    }
+
+    fn wait_for_decodes(count: usize) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while hooks::DECODES_STARTED.load(Ordering::SeqCst) < count {
+            assert!(std::time::Instant::now() < deadline, "no decode started");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+
+    // Jobs of one batch run on several threads and often share a DMI; each decode of it costs the whole PNG's
+    // inflate and a band of pixels.
+    #[test]
+    fn concurrent_misses_of_one_dmi_decode_it_once() {
+        let _lock = fresh_caches();
+        let (dir, path) = write_dmi("samedmi", &[("a", 10), ("b", 20)]);
+        hooks::HOLD_FOR_ARRIVALS.store(2, Ordering::SeqCst);
+        let first = red_on_thread(&path, "a");
+        let second = red_on_thread(&path, "a");
+        assert_eq!(first.join().unwrap(), Some(10));
+        assert_eq!(second.join().unwrap(), Some(10));
+        assert_eq!(decodes(&path), 1, "both threads decoded the DMI");
+        assert_eq!(
+            hooks::HOLDS_MET.load(Ordering::SeqCst),
+            1,
+            "the two requests did not overlap"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // A waiter that decoded a state already cached would copy its band only to drop it at insert. "a" lies in
+    // the first band, "f29" in the last.
+    #[test]
+    fn waiter_decodes_only_states_still_missing() {
+        let _lock = fresh_caches();
+        let (dir, path) = mixed_sheet("stillmissing");
+        hooks::HOLD_FOR_ARRIVALS.store(2, Ordering::SeqCst);
+        let first = red_on_thread(&path, "a");
+        wait_for_decodes(1);
+        let both = path.clone();
+        let second = std::thread::spawn(move || {
+            cache_dmi_states(&both, &HashSet::from(["a", "f29"])).is_ok()
+        });
+        assert_eq!(first.join().unwrap(), Some(0));
+        assert!(second.join().unwrap());
+        assert_eq!(hooks::HOLDS_MET.load(Ordering::SeqCst), 2);
+        assert_eq!(decodes(&path), 2);
+        assert_eq!(
+            LAST_KEPT_BANDS.load(Ordering::SeqCst),
+            1,
+            "the waiter decoded \"a\" again"
+        );
+        assert_eq!(red_of(&get_dmi_state(&path, "f29").unwrap().unwrap()), 29);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // The lock is per DMI: a batch that needs many DMIs decodes them on all its threads at once.
+    #[test]
+    fn different_dmis_decode_at_once() {
+        let _lock = fresh_caches();
+        let (dir_a, path_a) = write_dmi("parallel_a", &[("a", 10)]);
+        let (dir_b, path_b) = write_dmi("parallel_b", &[("a", 20)]);
+        hooks::HOLD_FOR_DECODES.store(2, Ordering::SeqCst);
+        let first = red_on_thread(&path_a, "a");
+        let second = red_on_thread(&path_b, "a");
+        assert_eq!(first.join().unwrap(), Some(10));
+        assert_eq!(second.join().unwrap(), Some(20));
+        assert_eq!(
+            hooks::HOLDS_MET.load(Ordering::SeqCst),
+            2,
+            "one decode waited for the other"
+        );
+        let _ = std::fs::remove_dir_all(&dir_a);
+        let _ = std::fs::remove_dir_all(&dir_b);
+    }
+
+    // A decode that panics (dmi's Icon::load does on some PNGs) or fails must not leave its DMI locked: the
+    // next request decodes it again.
+    #[test]
+    fn failed_decode_releases_its_dmi() {
+        let _lock = fresh_caches();
+        let (dir, path) = write_dmi("release", &[("a", 10)]);
+        hooks::PANIC_IN_DECODE.store(true, Ordering::SeqCst);
+        assert!(
+            red_on_thread(&path, "a").join().is_err(),
+            "the decode did not panic"
+        );
+        hooks::PANIC_IN_DECODE.store(false, Ordering::SeqCst);
+        let bytes = std::fs::read(&path).unwrap();
+        std::fs::write(&path, &bytes[..bytes.len() - 4]).unwrap();
+        let cut = path.clone();
+        assert!(within(move || get_dmi_state(&cut, "a").is_err()));
+        std::fs::write(&path, &bytes).unwrap();
+        let whole = path.clone();
+        assert_eq!(
+            within(move || red_on_thread(&whole, "a").join().unwrap()),
+            Some(10)
+        );
+        assert_eq!(decodes(&path), 3);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
