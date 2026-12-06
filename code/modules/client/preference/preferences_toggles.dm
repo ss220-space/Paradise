@@ -702,9 +702,9 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 	. = ..()
 	if(!istype(user))
 		return
-	ASYNC
-		user.escape_menu?.apply_wine_compat_mode()
-		user.fix_title_screen()
+
+	user.escape_menu?.apply_wine_compat_mode()
+	user.fix_title_screen()
 
 /datum/preference_toggle/pain_blurb
 	name = "Переключить вывод боли на экран"
