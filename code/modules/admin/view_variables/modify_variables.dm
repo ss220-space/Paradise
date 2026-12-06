@@ -20,6 +20,13 @@ GLOBAL_PROTECT(VVpixelmovement)
 		if(source.can_vv_get(var_name))
 			. += var_name
 
+/// Returns `text` with each `\[name]` part named in `var_names` replaced by that var of `source`, when `source` lets VV read it; other parts stay as written.
+/proc/vv_fill_vars(datum/source, text, list/var_names)
+	. = text
+	for(var/var_name in var_names)
+		if(source.can_vv_get(var_name))
+			. = replacetext(., "\[[var_name]]", "[source.vars[var_name]]")
+
 /**
  * Do they want you to include subtypes?
  *
@@ -92,9 +99,14 @@ GLOBAL_PROTECT(VVpixelmovement)
 	return var_value
 
 /client/proc/mod_list_add(list/target_list, atom/target_object, original_name, objectvar)
+	var/list/source_list = target_list
+	var/has_owner = !isnull(target_object)
+	var/source_is_var = has_owner && target_object.vars[objectvar] == target_list
 	var/list/value_info = vv_get_value(restricted_classes = list(VV_RESTORE_DEFAULT))
 	var/class = value_info["class"]
 	if(!class)
+		return
+	if(has_owner && vv_list_var_replaced(target_object, objectvar, null))
 		return
 	var/var_value = value_info["value"]
 
@@ -103,21 +115,29 @@ GLOBAL_PROTECT(VVpixelmovement)
 		for(var/var_name in variable_names)
 			var_value = replacetext(var_value,"\[[var_name]]","[target_object.vars[var_name]]")
 
-	if(target_object)
+	var/add_assoc = FALSE
+	var/assoc_value
+	switch(tgui_alert(usr, "Would you like to associate a value with the list entry?", null, list("Yes", "No")))
+		if("Yes")
+			add_assoc = TRUE
+			assoc_value = mod_list_add_ass(target_object) //hehe
+
+	// Copied after the prompts, so that changes made to the list meanwhile are kept.
+	if(has_owner)
+		if(vv_list_var_replaced(target_object, objectvar, source_is_var ? source_list : null))
+			return
 		target_list = target_list.Copy()
 
 	target_list += list(var_value)
-
-	switch(tgui_alert(usr, "Would you like to associate a value with the list entry?", null, list("Yes", "No")))
-		if("Yes")
-			target_list[var_value] = mod_list_add_ass(target_object) //hehe
+	if(add_assoc)
+		target_list[var_value] = assoc_value
 	if(target_object)
 		if(!target_object.vv_edit_var(objectvar, target_list))
 			to_chat(src, "Your edit was rejected by the object.")
 			return
 	log_world("### ListVarEdit by [src]: [(target_object ? target_object.type : "/list")] [objectvar]: ADDED=[var_value]")
-	log_admin("[key_name(src)] modified [original_name]'s [objectvar]: ADDED=[var_value]")
-	message_admins("[key_name_admin(src)] modified [original_name]'s [objectvar]: ADDED=[var_value]")
+	log_admin("[key_name(src)] modified [original_name]'s [objectvar]: ADDED=[html_encode("[var_value]")]")
+	message_admins("[key_name_admin(src)] modified [original_name]'s [objectvar]: ADDED=[html_encode("[var_value]")]")
 
 /client/proc/mod_list(list/target_list, atom/target_atom, original_name, objectvar, index, autodetect_class = FALSE)
 	if(!check_rights(R_VAREDIT))
@@ -128,6 +148,10 @@ GLOBAL_PROTECT(VVpixelmovement)
 	if(isalist(target_list))
 		to_chat(src, "alists are currently unsupported", confidential = TRUE)
 		return
+	var/list/source_list = target_list
+	var/has_owner = !isnull(target_atom)
+	var/source_is_var = has_owner && target_atom.vars[objectvar] == target_list
+	var/items_comparable = !has_owner || vv_var_reads_same_list(target_atom, objectvar)
 
 	if(length(target_list) > 1000)
 		var/confirm = tgui_alert(usr, "The list you're trying to edit is very long, continuing may crash the server.", "Warning", list("Continue", "Abort"))
@@ -136,8 +160,10 @@ GLOBAL_PROTECT(VVpixelmovement)
 
 	var/is_normal_list = IS_NORMAL_LIST(target_list)
 	var/list/names = list()
+	var/list/shown_keys = new /list(length(target_list))
 	for(var/pos in 1 to length(target_list))
 		var/key = target_list[pos]
+		shown_keys[pos] = key
 		var/value
 		if(is_normal_list && !isnum(key))
 			value = target_list[key]
@@ -148,6 +174,8 @@ GLOBAL_PROTECT(VVpixelmovement)
 		var/variable = tgui_input_list(usr, "Which var?", "Var", names + "(ADD VAR)" + "(CLEAR NULLS)" + "(CLEAR DUPES)" + "(SHUFFLE)")
 
 		if(variable == null)
+			return
+		if(has_owner && vv_list_var_replaced(target_atom, objectvar, source_is_var ? source_list : null))
 			return
 
 		if(variable == "(ADD VAR)")
@@ -166,7 +194,8 @@ GLOBAL_PROTECT(VVpixelmovement)
 			return
 
 		if(variable == "(CLEAR DUPES)")
-			target_list = unique_list(target_list)
+			target_list = target_list.Copy()
+			unique_list_in_place(target_list)
 			if(!target_atom.vv_edit_var(objectvar, target_list))
 				to_chat(src, "Your edit was rejected by the object.", confidential = TRUE)
 				return
@@ -188,8 +217,9 @@ GLOBAL_PROTECT(VVpixelmovement)
 		index = names[variable]
 
 	var/assoc_key
-	if(index == null)
+	if(index == null || index < 1 || index > length(target_list) || index > length(shown_keys))
 		return
+	var/index_key = shown_keys[index]
 	var/assoc = 0
 	var/prompt = tgui_alert(usr, "Do you want to edit the key or its assigned value?", "Associated List", list("Key", "Assigned Value", "Cancel"))
 	if(prompt == "Cancel")
@@ -199,18 +229,11 @@ GLOBAL_PROTECT(VVpixelmovement)
 		assoc_key = target_list[index]
 	var/default
 	var/variable
-	var/old_assoc_value // EXPERIMENTAL - Keep old associated value while modifying key, if any
 	if(is_normal_list)
 		if(assoc)
 			variable = target_list[assoc_key]
 		else
 			variable = target_list[index]
-			/* --- EXPERIMENTAL --- */
-			if(IS_VALID_ASSOC_KEY(variable))
-				var/found = target_list[variable]
-				if(!isnull(found))
-					old_assoc_value = found
-			/* --- EXPERIMENTAL --- */
 
 	default = vv_get_class(objectvar, variable)
 
@@ -235,35 +258,46 @@ GLOBAL_PROTECT(VVpixelmovement)
 
 	var/original_var = variable
 
-	if(target_atom)
-		target_list = target_list.Copy()
 	var/class
 	if(autodetect_class)
 		if(default == VV_TEXT)
 			default = VV_MESSAGE
 		class = default
-	var/list/value_info = vv_get_value(default_class = default, current_value = original_var, restricted_classes = list(VV_RESTORE_DEFAULT), extra_classes = list(VV_LIST, "DELETE FROM LIST"))
+	var/list/value_info = vv_get_value(default_class = default, current_value = original_var, restricted_classes = list(VV_RESTORE_DEFAULT), extra_classes = has_owner ? list("DELETE FROM LIST") : list(VV_LIST, "DELETE FROM LIST"))
 	class = value_info["class"]
 	if(!class)
 		return
 	var/new_var = value_info["value"]
+
+	// Copied after the prompts, so that changes made to the list meanwhile are kept.
+	if(has_owner)
+		if(vv_list_var_replaced(target_atom, objectvar, source_is_var ? source_list : null))
+			return
+		if(index > length(target_list) || (items_comparable && target_list[index] != index_key))
+			to_chat(src, "The list changed while you were editing it: open it again.", confidential = TRUE)
+			return
+		target_list = target_list.Copy()
 
 	if(class == VV_MESSAGE)
 		class = VV_TEXT
 
 	switch(class) //Spits a runtime error if you try to modify an entry in the contents list. Dunno how to fix it, yet.
 		if(VV_LIST)
+			// The owner's vv_edit_var takes the whole var: an edited nested list would replace the list that holds it.
+			if(has_owner)
+				to_chat(src, "A nested list can't be edited here.", confidential = TRUE)
+				return
 			mod_list(variable, target_atom, original_name, objectvar)
 
 		if("DELETE FROM LIST")
 			target_list.Cut(index, index + 1)
 			if(target_atom)
-				if(target_atom.vv_edit_var(objectvar, target_list))
+				if(!target_atom.vv_edit_var(objectvar, target_list))
 					to_chat(src, "Your edit was rejected by the object.", confidential = TRUE)
 					return
-			log_world("### ListVarEdit by [src]: [target_atom.type] [objectvar]: REMOVED=[html_encode("[original_var]")]")
-			log_admin("[key_name(src)] modified [original_name]'s [objectvar]: REMOVED=[original_var]")
-			message_admins("[key_name_admin(src)] modified [original_name]'s [objectvar]: REMOVED=[original_var]")
+			log_world("### ListVarEdit by [src]: [(target_atom ? target_atom.type : "/list")] [objectvar]: REMOVED=[html_encode("[original_var]")]")
+			log_admin("[key_name(src)] modified [original_name]'s [objectvar]: REMOVED=[html_encode("[original_var]")]")
+			message_admins("[key_name_admin(src)] modified [original_name]'s [objectvar]: REMOVED=[html_encode("[original_var]")]")
 			return
 
 		if(VV_TEXT)
@@ -275,16 +309,18 @@ GLOBAL_PROTECT(VVpixelmovement)
 		if(assoc)
 			target_list[assoc_key] = new_var
 		else
+			// Keeps the edited key's associated value, read now so that a value changed during the prompts isn't undone.
+			var/old_assoc_value = IS_VALID_ASSOC_KEY(index_key) ? target_list[index_key] : null
 			target_list[index] = new_var
 			if(!isnull(old_assoc_value) && IS_VALID_ASSOC_KEY(new_var))
 				target_list[new_var] = old_assoc_value
 	if(target_atom)
-		if(target_atom.vv_edit_var(objectvar, target_list) == FALSE)
+		if(!target_atom.vv_edit_var(objectvar, target_list))
 			to_chat(src, "Your edit was rejected by the object.", confidential = TRUE)
 			return
 	log_world("### ListVarEdit by [src]: [(target_atom ? target_atom.type : "/list")] [objectvar]: [original_var]=[new_var]")
-	log_admin("[key_name(src)] modified [original_name]'s [objectvar]: [original_var]=[new_var]")
-	message_admins("[key_name_admin(src)] modified [original_name]'s varlist [objectvar]: [original_var]=[new_var]")
+	log_admin("[key_name(src)] modified [original_name]'s [objectvar]: [html_encode("[original_var]")]=[html_encode("[new_var]")]")
+	message_admins("[key_name_admin(src)] modified [original_name]'s varlist [objectvar]: [html_encode("[original_var]")]=[html_encode("[new_var]")]")
 
 /proc/vv_varname_lockcheck(param_var_name)
 	if(param_var_name in GLOB.VVlocked)
@@ -379,6 +415,11 @@ GLOBAL_PROTECT(VVpixelmovement)
 
 	switch(class)
 		if(VV_LIST)
+			if(QDELETED(target_atom))
+				to_chat(src, "The object was deleted while you were editing it.", confidential = TRUE)
+				return
+			// Read again: mod_list compares the var with the list it edits, and the var may have changed during the prompts.
+			var_value = target_atom.vars[variable]
 			if(!islist(var_value))
 				mod_list(list(), target_atom, original_name, variable)
 
@@ -400,6 +441,6 @@ GLOBAL_PROTECT(VVpixelmovement)
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_VAR_EDIT, args)
 	log_world("### VarEdit by [key_name(src)]: [target_atom.type] [variable]=[var_value] => [var_new]")
 	log_admin("[key_name(src)] modified [original_name]'s [variable] from [html_encode("[var_value]")] to [html_encode("[var_new]")]")
-	var/msg = "[key_name_admin(src)] modified [original_name]'s [variable] from [var_value] to [var_new]"
+	var/msg = "[key_name_admin(src)] modified [original_name]'s [variable] from [html_encode("[var_value]")] to [html_encode("[var_new]")]"
 	message_admins(msg)
 	return TRUE
