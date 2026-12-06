@@ -98,6 +98,8 @@ GLOBAL_DATUM_INIT(multispin_words, /regex, regex("like a record baby|как пл
 	var/message = tgui_input_text(owner, "Отправить резонирующее сообщение всем ближайшим големам.", "Резонанс")
 	if(QDELETED(src) || QDELETED(owner) || !message)
 		return
+	if(!trim(message))
+		return
 	owner.say(".~ [message]")
 
 /obj/item/organ/internal/vocal_cords/adamantine/handle_speech(list/message_pieces)
