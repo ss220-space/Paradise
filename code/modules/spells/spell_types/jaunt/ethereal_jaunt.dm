@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/jaunt/ethereal_jaunt
-	name = "Ethereal Jaunt"
-	desc = "This spell turns your form ethereal, temporarily making you invisible and able to pass through walls."
+	name = "Эфирный скачок"
+	desc = "Это заклинание делает вашу форму эфирной, ненадолго делая вас невидимым и позволяя проходить сквозь стены."
 	button_icon_state = "jaunt"
 	sound = 'sound/magic/ethereal_enter.ogg'
 

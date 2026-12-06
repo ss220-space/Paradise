@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/conjure_item/infinity_guns
-	name = "Lesser Summon Guns"
-	desc = "Why reload when you have infinite guns? Summons an unending stream of bolt action rifles. Requires both hands free to use."
+	name = "Малый призыв оружия"
+	desc = "Зачем перезаряжаться, если оружие бесконечно? Призывает непрерывный поток винтовок. Для использования нужны свободные руки."
 	cooldown_time = 60 SECONDS
 	cooldown_reduction_per_rank = 11.8 SECONDS //Gun wizard
 	delete_old = FALSE

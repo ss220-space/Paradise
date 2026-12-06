@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/pointed/mindswap
-	name = "Mind Transfer"
-	desc = "This spell allows the user to switch bodies with a target."
+	name = "Перемещение разума"
+	desc = "Это заклинание позволяет поменяться телами с целью."
 
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 60 SECONDS

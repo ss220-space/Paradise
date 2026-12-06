@@ -1,7 +1,7 @@
 /datum/action/cooldown/spell/charged/beam/tesla
-	name = "Tesla Blast"
-	desc = "Charge up a tesla arc and release it at random nearby targets! \
-		You can move freely while it charges. The arc jumps between targets and can knock them down."
+	name = "Разряд Теслы"
+	desc = "Накопите дугу Теслы и выпустите её по случайным целям поблизости! \
+		Вы можете свободно двигаться, пока она заряжается. Дуга перескакивает между целями и может сбить их с ног."
 	button_icon_state = "lightning"
 	sound = 'sound/magic/lightningshock.ogg'
 

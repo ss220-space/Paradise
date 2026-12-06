@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/pointed/goliath_tentacles
-	name = "Summon Tentacles"
-	desc = "Summons a goliath tentacle attack on clicked tile"
+	name = "Призыв щупалец"
+	desc = "Призывает атаку щупальцами голиафа на выбранном тайле."
 	school = SCHOOL_LAVALAND
 	cooldown_time = 15 SECONDS
 	invocation = "SOGESE DE RAGET'RE!"

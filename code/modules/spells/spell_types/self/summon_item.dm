@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/summon_item
-	name = "Instant Summons"
-	desc = "This spell can be used to recall a previously marked item to your hand from anywhere in the universe."
+	name = "Мгновенный вызов"
+	desc = "Это заклинание возвращает ранее отмеченный предмет в вашу руку из любой точки вселенной."
 	school = SCHOOL_PSYCHIC
 	cooldown_time = 10 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
@@ -31,8 +31,8 @@
 			if(HAS_TRAIT(item, TRAIT_NODROP))
 				message += "This feels very redundant, but you go through with it anyway.<br>"
 			marked_item =		item
-			message += "You mark [item] for recall.</span>"
-			name = "Recall [item]"
+			message += "Вы отмечаете [item] для вызова.</span>"
+			name = "Вызов [item]"
 			break
 
 		if(!marked_item)
@@ -43,12 +43,12 @@
 
 	else if(marked_item && (marked_item in hand_items)) //unlinking item to the spell
 		message = span_notice("You remove the mark on [marked_item] to use elsewhere.")
-		name = "Instant Summons"
+		name = "Мгновенный вызов"
 		marked_item =		null
 
 	else if(marked_item && !marked_item.loc) //the item was destroyed at some point
 		message = span_warning("You sense your marked item has been destroyed!")
-		name = "Instant Summons"
+		name = "Мгновенный вызов"
 		marked_item = null
 
 	else	//Getting previously marked item

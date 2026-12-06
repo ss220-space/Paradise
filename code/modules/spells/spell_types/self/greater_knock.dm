@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/greater_knock
-	name = "Greater Knock"
-	desc = "On first cast, will remove access restrictions on all airlocks on the station, and announce this spell's use to the station. On any further cast, will open all doors in sight. Cannot be refunded once bought!"
+	name = "Великое открывание"
+	desc = "При первом применении снимает ограничения доступа со всех шлюзов станции и объявляет об использовании заклинания. При последующих применениях открывает все двери в поле зрения. После покупки вернуть очки нельзя!"
 	button_icon_state = "greater_knock"
 	cooldown_time = 20 SECONDS
 	invocation = "MAIOR OXIN FIERA"

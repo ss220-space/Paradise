@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/lichdom
-	name = "Bind Soul"
-	desc = "A dark necromantic pact that can forever bind your soul to an item of your choosing. So long as both your body and the item remain intact and on the same plane you can revive from death, though the time between reincarnations grows steadily with use."
+	name = "Привязка души"
+	desc = "Тёмный некромантский пакт, навсегда привязывающий вашу душу к выбранному предмету. Пока ваше тело и предмет целы и находятся в одном мире, вы можете возрождаться после смерти, хотя время между перерождениями постепенно растёт."
 	school = SCHOOL_NECROMANCY
 	cooldown_time = 1 SECONDS
 	check_flags = NONE

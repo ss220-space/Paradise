@@ -1,9 +1,9 @@
 // This could probably be an aoe spell but it's a little cursed, so I'm not touching it
 /datum/action/cooldown/spell/aoe/spacetime_dist
-	name = "Spacetime Distortion"
-	desc = "Entangle the strings of space-time in an area around you, \
-		randomizing the layout and making proper movement impossible. The strings vibrate... \
-		Upgrading the spell increases range, it does not lower cooldown."
+	name = "Искажение пространства-времени"
+	desc = "Запутайте нити пространства-времени вокруг себя, \
+		случайно меняя планировку и делая нормальное передвижение невозможным. Нити вибрируют... \
+		Улучшение заклинания увеличивает радиус, но не снижает перезарядку."
 	sound = 'sound/magic/strings.ogg'
 	button_icon_state = "spacetime"
 	school = SCHOOL_TRANSMUTATION

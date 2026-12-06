@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/touch/cluwne
-	name = "Curse of the Cluwne"
-	desc = "Turns the target into a fat and cursed monstrosity of a clown."
+	name = "Проклятие клувня"
+	desc = "Превращает цель в толстую проклятую карикатуру клоуна."
 	hand_path = /obj/item/melee/touch_attack/cluwne
 	invocation = "NWOLC EGNEVER"
 	school = SCHOOL_TRANSMUTATION

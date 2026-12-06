@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/teleport/radius_turf/blink
-	name = "Blink"
-	desc = "This spell randomly teleports you a short distance."
+	name = "Мерцание"
+	desc = "Это заклинание случайным образом телепортирует вас на небольшое расстояние."
 	button_icon_state = "blink"
 	sound = 'sound/magic/blink.ogg'
 	cooldown_time = 2 SECONDS

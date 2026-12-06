@@ -2,11 +2,11 @@
 
 //Standard loadouts, which are meant to be suggestions for beginners. Should always be worth exactly 10 spell points, and only contain standard wizard spells/items.
 /datum/spellbook_entry/loadout/mutant
-	name = "Offense Focus : Mutant"
-	desc = "A spellset focused around the Mutate spell as its main source of damage, which provides stun protection, laser eyes, and strong punches. <br> \
-		Ethereal Jaunt and Blink provide escape and mobility, while Magic Missile and Disintegrate can be used together for dangerous or key targets. <br> \
-		As this set lacks any form of healing or resurrection, healing items should be acquired from the station, and you should be careful to avoid being hurt in the first place. <br><br> \
-		</i>Provides Mutate, Ethereal Jaunt, Blink, Magic Missile, and Disintegrate.<i>"
+	name = "Атакующий уклон: мутант"
+	desc = "Набор заклинаний, построенный вокруг \"Мутации\" как основного источника урона: она даёт защиту от оглушения, лазерное зрение и сильные удары. <br> \
+		\"Эфирный скачок\" и \"Мерцание\" обеспечивают побег и мобильность, а \"Магическая стрела\" и \"Дезинтеграция\" вместе подходят для опасных или ключевых целей. <br> \
+		Поскольку в наборе нет ни лечения, ни воскрешения, лечебные предметы стоит искать на станции, а также стараться не получить урон вовсе. <br><br> \
+		</i>Даёт \"Мутацию\", \"Эфирный скачок\", \"Мерцание\", \"Магическую стрелу\" и \"Дезинтеграцию\".<i>"
 	spells_path = list(
 		/datum/action/cooldown/spell/mutate,
 		/datum/action/cooldown/spell/jaunt/ethereal_jaunt,
@@ -16,11 +16,11 @@
 	)
 
 /datum/spellbook_entry/loadout/lich
-	name = "Defense Focus : Lich"
-	desc = "This spellset uses the Bind Soul spell to safeguard your life as a lich and allow for more dangerous offensive spells to be used. <br> \
-		Ethereal Jaunt provides escape, Fireball and Rod Form are your offensive spells, and Disable Tech and Greater Forcewall provides utility in disabling sec equipment or blocking their path. <br> \
-		Care should be taken in hiding the item you choose as your phylactery after using Bind Soul, as you cannot revive if it destroyed or too far from your body! <br><br> \
-		</i>Provides Bind Soul, Ethereal Jaunt,  Fireball, Rod Form, Disable Tech, and Greater Forcewall.<i>"
+	name = "Защитный уклон: лич"
+	desc = "Этот набор использует заклинание \"Привязка души\", чтобы обезопасить вашу жизнь в качестве лича и позволить применять более опасные атакующие заклинания. <br> \
+		\"Эфирный скачок\" обеспечивает побег, \"Огненный шар\" и \"Форма стержня\" — ваши атакующие заклинания, а \"Отключение техники\" и \"Великая силовая стена\" дают возможность отключать снаряжение СБ или преграждать им путь. <br> \
+		После использования \"Привязки души\" позаботьтесь о том, чтобы спрятать предмет, выбранный вашим филактерием: вы не сможете воскреснуть, если он уничтожен или находится слишком далеко от вашего тела! <br><br> \
+		</i>Даёт \"Привязку души\", \"Эфирный скачок\", \"Огненный шар\", \"Форму стержня\", \"Отключение техники\" и \"Великую силовую стену\".<i>"
 	spells_path = list(
 		/datum/action/cooldown/spell/lichdom,
 		/datum/action/cooldown/spell/jaunt/ethereal_jaunt,
@@ -32,11 +32,11 @@
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/loadout/wands
-	name = "Utility Focus : Wands"
-	desc = "This set contain a Belt of Wands, providing offensive, defensive, and utility wands. Wands have limited charges, but can be partially recharged with the Charge spell included. <br> \
-		Ethereal Jaunt and Blink provide escape and mobility, while Disintegrate and Repulse can be used to annihilate or push away anyone that gets too close to you. <br> \
-		Do not lose any of your wands to the station's crew, as they are extremely deadly even in their hands. Remember that the Revive wand can be used on yourself for a full heal! <br><br> \
-		</i>Provides a Belt of Wands, Charge, Ethereal Jaunt, Blink, Repulse, and Disintegrate.<i>"
+	name = "Универсальный уклон: жезлы"
+	desc = "Этот набор содержит пояс с жезлами: атакующими, защитными и вспомогательными. У жезлов ограниченное число зарядов, но их можно частично восполнить входящим в набор заклинанием \"Заряд\". <br> \
+		\"Эфирный скачок\" и \"Мерцание\" обеспечивают побег и мобильность, а \"Дезинтеграция\" и \"Отталкивание\" позволяют уничтожать или отбрасывать любого, кто подберётся слишком близко. <br> \
+		Не позволяйте экипажу станции завладеть вашими жезлами: даже в их руках они смертельно опасны. Помните, что жезл воскрешения можно применить на себе для полного исцеления! <br><br> \
+		</i>Даёт пояс с жезлами, \"Заряд\", \"Эфирный скачок\", \"Мерцание\", \"Отталкивание\" и \"Дезинтеграцию\".<i>"
 	items_path = list(/obj/item/storage/belt/wands/full)
 	spells_path = list(
 		/datum/action/cooldown/spell/charge,
@@ -48,9 +48,9 @@
 
 //Unique loadouts, which are more gimmicky. Should contain some unique spell or item that separates it from just buying standard wiz spells, and be balanced around a 10 spell point cost.
 /datum/spellbook_entry/loadout/mimewiz
-	name = "Silencio"
+	name = "Силенцио"
 	desc = "...<br><br> \
-		</i>Provides Finger Gun and Invisible Greater Wall manuals, Mime Robes, a Cane and Duct Tape, Ethereal Jaunt, Blink, Teleport, Mime Malaise, Knock, and Stop Time.<i>"
+		</i>Даёт руководства \"Пальцы-пистолеты\" и \"Великая Невидимая стена\", одеяние мима, трость и клейкую ленту, \"Эфирный скачок\", \"Мерцание\", \"Телепортацию\", \"Мимский недуг\", \"Открывание\" и \"Остановку времени\".<i>"
 	items_path = list(
 		/obj/item/spellbook/oneuse/mime/fingergun,
 		/obj/item/spellbook/oneuse/mime/greaterwall,
@@ -70,7 +70,7 @@
 		/datum/action/cooldown/spell/conjure/timestop,
 		/datum/action/cooldown/spell/mime,
 	)
-	category = "Unique"
+	category = "Уникальные"
 	destroy_spellbook = TRUE
 
 /datum/spellbook_entry/loadout/mimewiz/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
@@ -79,11 +79,11 @@
 	..()
 
 /datum/spellbook_entry/loadout/gunreaper
-	name = "Gunslinging Reaper"
-	desc = "Cloned over and over, the souls aboard this station yearn for a deserved rest.<br> \
-		Bring them to the afterlife, one trigger pull at a time. <br> \
-		You will likely need to scavenge additional ammo or weapons aboard the station. <br><br>\
-		</i>Provides a .357 Revolver, 4 speedloaders of ammo, Ethereal Jaunt, Blink, Summon Item, No Clothes, and Bind Soul, with a unique outfit.<i>"
+	name = "Жнец с револьвером"
+	desc = "Клонированные снова и снова, души на этой станции жаждут заслуженного покоя.<br> \
+		Отправьте их в загробную жизнь — по одному нажатию курка за раз. <br> \
+		Вам, вероятно, придётся искать на станции дополнительные патроны или оружие. <br><br>\
+		</i>Даёт револьвер .357, 4 спидлоадера с патронами, \"Эфирный скачок\", \"Мерцание\", \"Призыв предмета\", \"Не требует мантии\" и \"Привязку души\", а также уникальный костюм.<i>"
 	items_path = list(
 		/obj/item/gun/projectile/revolver,
 		/obj/item/ammo_box/speedloader/a357,
@@ -99,7 +99,7 @@
 		/datum/action/cooldown/spell/no_clothes,
 		/datum/action/cooldown/spell/lichdom/gunslinger,
 	)
-	category = "Unique"
+	category = "Уникальные"
 	destroy_spellbook = TRUE
 	is_ragin_restricted = TRUE
 

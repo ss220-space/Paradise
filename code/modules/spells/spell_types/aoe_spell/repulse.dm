@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/aoe/repulse
-	name = "Repulse"
-	desc = "This spell throws everything around the user away."
+	name = "Отталкивание"
+	desc = "Это заклинание отбрасывает всё вокруг заклинателя."
 	cooldown_time = 40 SECONDS
 	cooldown_reduction_per_rank = 6.25 SECONDS
 	invocation = "GITTAH WEIGH"

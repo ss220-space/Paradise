@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/aoe/knock
-	name = "Knock"
-	desc = "This spell opens nearby doors and does not require wizard garb."
+	name = "Открывание"
+	desc = "Это заклинание открывает ближайшие двери и не требует мантии мага."
 
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 2 SECONDS //20 deciseconds reduction per rank

@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/charge
-	name = "Charge"
-	desc = "This spell can be used to recharge a variety of things in your hands, from magical artifacts to electrical components. A creative wizard can even use it to grant magical power to a fellow magic user."
+	name = "Заряд"
+	desc = "Это заклинание может заряжать самые разные предметы в ваших руках — от магических артефактов до электронных компонентов. Изобретательный маг может даже наделить магической силой другого волшебника."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 1 MINUTES
 	cooldown_reduction_per_rank = 5 SECONDS

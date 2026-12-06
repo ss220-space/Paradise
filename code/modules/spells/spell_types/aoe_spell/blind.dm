@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/aoe/blind
-	name = "Blind"
-	desc = "This spell temporarily blinds people near you and does not require wizard garb."
+	name = "Ослепление"
+	desc = "Это заклинание ненадолго ослепляет людей рядом с вами и не требует мантии мага."
 	school = SCHOOL_TRANSMUTATION
 	button_icon_state = "blind"
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC

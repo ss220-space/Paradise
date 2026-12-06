@@ -1,7 +1,7 @@
 //basic touch ability that heals basic damage types accessed by the ashwalker shaman
 /datum/action/cooldown/spell/touch/healtouch
 	name = "Целебное касание"
-	desc = "Это заклинание заряжает вашу руку целительной энергиец, позволяя вам лечить некоторые повреждения."
+	desc = "Это заклинание заряжает вашу руку целительной энергией, позволяя вам залечивать некоторые повреждения."
 	hand_path = /obj/item/melee/touch_attack/healtouch
 	cooldown_time = 20 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC

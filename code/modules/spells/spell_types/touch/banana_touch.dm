@@ -1,8 +1,8 @@
 /datum/action/cooldown/spell/touch/banana_touch
-	name = "Banana Touch"
-	desc = "A spell popular at wizard birthday parties, this spell will put on a clown costume on the target, \
-		stun them with a loud HONK, and mutate them to make them more entertaining! \
-		Warning : Effects are permanent on non-wizards."
+	name = "Банановое касание"
+	desc = "Заклинание, популярное на днях рождения магов: оно надевает на цель клоунский костюм, \
+		оглушает её громким ГУДКОМ и мутирует, делая забавнее! \
+		Внимание: на не-магах эффект остаётся навсегда."
 	hand_path = /obj/item/melee/touch_attack/banana_touch
 	school = SCHOOL_TRANSMUTATION
 	sound = 'sound/items/AirHorn.ogg'

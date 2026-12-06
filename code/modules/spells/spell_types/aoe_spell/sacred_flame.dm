@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/aoe/sacred_flame
-	name = "Sacred Flame"
-	desc = "Makes everyone around you more flammable, and lights yourself on fire."
+	name = "Священное пламя"
+	desc = "Делает всех вокруг вас более легковоспламеняющимися и поджигает вас самого."
 	cooldown_time = 6 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 	invocation = "FI'RAN DADISKO"

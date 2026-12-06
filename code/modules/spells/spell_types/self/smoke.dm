@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/smoke
-	name = "Smoke"
-	desc = "This spell spawns a cloud of choking smoke at your location and does not require wizard garb."
+	name = "Дым"
+	desc = "Это заклинание создаёт облако удушающего дыма на вашем месте и не требует мантии мага."
 	school = SCHOOL_CONJURATION
 	cooldown_time = 12 SECONDS
 	cooldown_reduction_per_rank = 2.5 SECONDS

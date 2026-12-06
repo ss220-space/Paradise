@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/pointed/horsemask
-	name = "Curse of the Horseman"
-	desc = "This spell triggers a curse on a target, causing them to wield an unremovable horse head mask. They will speak like a horse! Any masks they are wearing will be disintegrated. This spell does not require robes."
+	name = "Проклятие всадника"
+	desc = "Это заклинание насылает на цель проклятие, заставляя носить неснимаемую маску лошади. Цель начинает говорить как лошадь! Все маски, которые она носит, распадаются. Заклинание не требует мантии."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 15 SECONDS
 	cooldown_reduction_per_rank = 3 SECONDS //30 deciseconds reduction per rank

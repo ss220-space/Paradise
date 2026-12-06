@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/touch/flesh_to_stone
-	name = "Flesh to Stone"
-	desc = "This spell charges your hand with the power to turn victims into inert statues for a long period of time."
+	name = "Окаменение"
+	desc = "Это заклинание наполняет вашу руку силой, обращающей жертв в неподвижные статуи надолго."
 	hand_path = /obj/item/melee/touch_attack/flesh_to_stone
 	invocation = "STAUN EI!!"
 	sound = 'sound/magic/fleshtostone.ogg'

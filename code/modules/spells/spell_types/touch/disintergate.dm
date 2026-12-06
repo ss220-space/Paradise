@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/touch/disintegrate
-	name = "Disintegrate"
-	desc = "This spell charges your hand with vile energy that can be used to violently explode victims."
+	name = "Дезинтеграция"
+	desc = "Это заклинание наполняет вашу руку мерзкой энергией, способной с ужасающей силой разорвать жертву на части."
 	hand_path = /obj/item/melee/touch_attack/disintegrate
 	invocation = "EI NATH!!"
 	sound = 'sound/magic/disintegrate.ogg'
