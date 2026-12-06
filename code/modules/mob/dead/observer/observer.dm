@@ -412,6 +412,7 @@ GAME_VERB(/mob/dead/observer, open_hud_panel, "HUD призраков", VERB_CAT
 
 /mob/dead/observer/proc/toggle_all_huds_on(mob/user)
 	show_me_the_hud(THOUGHTS_HUD)
+	show_me_the_hud(DATA_HUD_DIAGNOSTIC)
 	show_me_the_hud(DATA_HUD_DIAGNOSTIC_ADVANCED)
 	show_me_the_hud(DATA_HUD_SECURITY_ADVANCED)
 	show_me_the_hud(DATA_HUD_MEDICAL_ADVANCED)
@@ -426,6 +427,7 @@ GAME_VERB(/mob/dead/observer, open_hud_panel, "HUD призраков", VERB_CAT
  */
 /mob/dead/observer/proc/toggle_all_huds_off()
 	remove_the_hud(THOUGHTS_HUD)
+	remove_the_hud(DATA_HUD_DIAGNOSTIC)
 	remove_the_hud(DATA_HUD_DIAGNOSTIC_ADVANCED)
 	remove_the_hud(DATA_HUD_SECURITY_ADVANCED)
 	remove_the_hud(DATA_HUD_MEDICAL_ADVANCED)
