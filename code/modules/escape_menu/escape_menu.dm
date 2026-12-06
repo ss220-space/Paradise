@@ -196,6 +196,10 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 /datum/escape_menu/proc/send_update(list/data)
 	window.send_message("state", data)
 
+/// Hides the escape menu's skin element on the client
+/datum/escape_menu/proc/hide_window()
+	winset(client, SKIN_ESCAPE_MENU, "is-visible=false")
+
 /// Applies the client's Wine/Proton compatibility mode to the current escape menu state
 /datum/escape_menu/proc/apply_wine_compat_mode()
 	if(!client)
@@ -206,7 +210,7 @@ GAME_VERB_HIDDEN(/client, reset_held_keys_verb, "Reset Held Keys")
 	if(type == "ready")
 		// A page reloaded while open starts closed, but the skin element and menu_open keep their old state
 		if(menu_open)
-			winset(client, SKIN_ESCAPE_MENU, "is-visible=false")
+			hide_window()
 			menu_open = FALSE
 			STOP_PROCESSING(SSescape_menu, src)
 			apply_wine_compat_mode()
