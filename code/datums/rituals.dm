@@ -205,7 +205,7 @@
 		return
 
 	for(var/mob/a in GLOB.player_list)
-		if("ashwalker" in a.faction)
+		if(HAS_MIND_TRAIT(a, TRAIT_ASH_WALKER))
 			to_chat(a, span_fontsize4(span_green("Порыв ветра доносит до вас искажённый магией голос...")))
 			to_chat(a, span_fontsize2(span_green(necropolis_announce)))
 			a.playsound_local(a, null, 100, FALSE, 0, FALSE, pressure_affected = FALSE, sound_to_use = announce_sound)

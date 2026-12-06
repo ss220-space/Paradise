@@ -53,7 +53,7 @@
 	new core_to_drop (get_step(loc, pick(GLOB.alldirs)))
 	var/sound/tendril_destroyed = sound('sound/effects/tendril_destroyed.ogg')
 	for(var/mob/a in GLOB.player_list)
-		if("ashwalker" in a.faction)
+		if(HAS_MIND_TRAIT(a, TRAIT_ASH_WALKER))
 			to_chat(a, span_userdanger("Вы чувствуете как утрачиваете связь с Некрополем. Что-то ужасное случилось в Логове!"))
 			a.playsound_local(a, null, 100, FALSE, 0, FALSE, pressure_affected = FALSE, sound_to_use = tendril_destroyed)
 	new	/obj/effect/collapse(loc)
@@ -111,6 +111,7 @@
 	mob_gender = MALE
 	allow_prefs_prompt = TRUE
 	allow_name_pick = TRUE
+	allow_tts_pick = FALSE
 	roundstart = FALSE
 	death = FALSE
 	anchored = FALSE
@@ -152,6 +153,7 @@
 /obj/effect/mob_spawn/human/ash_walker/special(mob/living/carbon/human/new_spawn)
 	new_spawn.set_species(/datum/species/unathi/ashwalker)
 	new_spawn.faction += "ashwalker"
+	ADD_TRAIT(new_spawn.mind, TRAIT_ASH_WALKER, UNIQUE_TRAIT_SOURCE(new_spawn.mind))
 	new_spawn.s_tone = 0
 	new_spawn.skin_colour = "#000000"
 	new_spawn.gender = "male"
@@ -196,6 +198,7 @@
 
 /obj/effect/mob_spawn/human/ash_walker/shaman/special(mob/living/carbon/human/new_spawn)
 	new_spawn.set_species(/datum/species/unathi/ashwalker/shaman)
+	ADD_TRAIT(new_spawn.mind, TRAIT_ASH_WALKER, UNIQUE_TRAIT_SOURCE(new_spawn.mind))
 	new_spawn.faction += "ashwalker"
 	new_spawn.s_tone = 0
 	new_spawn.skin_colour = "#000000"

@@ -118,7 +118,7 @@
 
 	if(ishuman(movable))
 		var/mob/living_target = movable
-		if("ashwalker" in living_target.faction)
+		if(HAS_MIND_TRAIT(living_target, TRAIT_ASH_WALKER))
 			return FALSE
 	return ..()
 

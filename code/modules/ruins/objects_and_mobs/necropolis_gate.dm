@@ -166,7 +166,7 @@
 
 /obj/structure/necropolis_gate/ashwalker/attack_hand(mob/user)
 	if(locked)
-		if("ashwalker" in user.faction)
+		if(HAS_MIND_TRAIT(user, TRAIT_ASH_WALKER))
 			locked = FALSE
 	return ..()
 
@@ -197,7 +197,7 @@ GLOBAL_DATUM(necropolis_gate, /obj/structure/necropolis_gate/legion_gate)
 		var/safety = tgui_alert(user, "Каждая клеточка тела кричит, что это плохая идея...", "Постучать?", list("Решиться", "Отступить"))
 		if(!safety || safety == "Отступить" || !in_range(src, user) || !src || open || changing_openness || user.incapacitated)
 			return
-		if("ashwalker" in user.faction)
+		if(HAS_MIND_TRAIT(user, TRAIT_ASH_WALKER))
 			user.visible_message(span_boldannounceic("Ваша рука опускается под влиянием незримой силы..."))
 			return
 		user.visible_message(
