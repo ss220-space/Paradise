@@ -172,13 +172,13 @@
 
 /datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/H)
 	SIGNAL_HANDLER
-	var/datum/status_effect/burnt_wings/effect = locate() in H.status_effects
+	var/datum/status_effect/burnt_wings/effect = H.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
 /datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/H)
 	SIGNAL_HANDLER
-	var/datum/status_effect/burnt_wings/effect = locate() in H.status_effects
+	var/datum/status_effect/burnt_wings/effect = H.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
