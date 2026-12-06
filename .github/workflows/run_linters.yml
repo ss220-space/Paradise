@@ -118,6 +118,10 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/check_istype_macros.py
 
+      - name: Check Signal Strings
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/check_signal_strings.py
+
       - name: Run DreamChecker
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         shell: bash

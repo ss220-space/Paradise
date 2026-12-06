@@ -60,6 +60,20 @@
 	name = "Snack bowl"
 	icon_state	= "snack_bowl"
 
+/obj/item/trash/choco_dead_moroz
+	name = "Chocolate bar wrapper"
+	icon_state = "choco_dead_moroz"
+
+/obj/item/trash/choco_dead_moroz/get_ru_names()
+	return alist(
+		NOMINATIVE = "обёртка от шоколадки",
+		GENITIVE = "обёртки от шоколадки",
+		DATIVE = "обёртке от шоколадки",
+		ACCUSATIVE = "обёртку от шоколадки",
+		INSTRUMENTAL = "обёрткой от шоколадки",
+		PREPOSITIONAL = "обёртке от шоколадки",
+	)
+
 /obj/item/trash/fried_vox
 	name = "Kentucky Fried Vox"
 	icon_state = "fried_vox_empty"
