@@ -1,4 +1,0 @@
-author: "Bizzonium"
-delete-after: True
-changes:
-  - admin: "Секретные записи конфига (ключ world topic, вебхуки Discord, контакты) больше нельзя прочитать или изменить через VV. (PR #10231)"
