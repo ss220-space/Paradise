@@ -405,3 +405,43 @@
 	LAZYADD(allocated, mmi)
 
 	TEST_ASSERT_EQUAL(ipc.mind, mind, "create_cyborg_mmi() moved the IPC's mind out of its body")
+
+/// Checks that an IPC turned into a cyborg by wabbajack gets a positronic MMI with its name and its mind in the cyborg, and that the cyborg's own MMI is not left inside it.
+/datum/unit_test/room_test/wabbajack_robot_gives_ipc_positronic_mmi
+
+/datum/unit_test/room_test/wabbajack_robot_gives_ipc_positronic_mmi/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.real_name = "Wabbajack Test IPC"
+	ipc.dna.real_name = ipc.real_name
+	ipc.mind_initialize()
+	var/datum/mind/mind = ipc.mind
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = wabbajack(ipc, "РОБОТ")
+	TEST_ASSERT(isrobot(borg), "wabbajack() with the robot outcome made [borg?.type] instead of a cyborg")
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT(istype(mmi, /obj/item/mmi/robotic_brain/positronic), "The IPC's cyborg got [mmi?.type] instead of a positronic MMI")
+	TEST_ASSERT(!QDELETED(mmi.brainmob), "The IPC's MMI has no live brainmob")
+	TEST_ASSERT_EQUAL(mmi.brainmob.real_name, "Wabbajack Test IPC", "The IPC's MMI brainmob did not take the IPC's name")
+	TEST_ASSERT_EQUAL(borg.mind, mind, "The IPC's mind did not move to the cyborg")
+	var/mmi_count = 0
+	for(var/obj/item/mmi/held_mmi in borg)
+		mmi_count++
+	TEST_ASSERT_EQUAL(mmi_count, 1, "The cyborg kept the MMI it was created with beside the IPC's one")
+
+/// Checks that each syndicate cyborg type, the ninja one included, holds only the MMI it uses after spawning.
+/datum/unit_test/room_test/syndicate_cyborgs_spawn_with_one_mmi
+
+/datum/unit_test/room_test/syndicate_cyborgs_spawn_with_one_mmi/Run()
+	var/list/failed_types = list()
+	for(var/borg_type in typesof(/mob/living/silicon/robot/syndicate))
+		var/mob/living/silicon/robot/borg = allocate(borg_type)
+		var/mmi_count = 0
+		for(var/obj/item/mmi/held_mmi in borg)
+			mmi_count++
+		if(mmi_count != 1)
+			failed_types += "[borg_type] ([mmi_count])"
+	TEST_ASSERT(!length(failed_types), "Syndicate cyborgs spawned with spare MMIs: [jointext(failed_types, ", ")]")
