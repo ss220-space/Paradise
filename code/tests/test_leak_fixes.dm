@@ -325,3 +325,291 @@
 	// A throttle drag that reaches the computer after its compressor is gone does nothing, without a runtime.
 	computer.set_throttle(0.2)
 	TEST_ASSERT_NULL(compressor.turbine, "The deleted compressor kept its turbine")
+
+/// Checks that an IPC made a cyborg by Robotize() gets a live positronic MMI with its name, and that no posibrain organ is created and deleted on the way.
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi
+
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.real_name = "Robotize Test IPC"
+	ipc.dna.real_name = ipc.real_name
+	ipc.mind_initialize()
+	ipc.mind.assigned_role = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	ipc.mind.martial_art = null
+	var/obj/item/organ/internal/brain/own_brain = ipc.get_int_organ(/obj/item/organ/internal/brain)
+	var/posibrain_qdels = posibrain_qdel_count()
+
+	var/mob/living/silicon/robot/borg = ipc.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	// The borg drops its MMI when deleted, so both go.
+	LAZYADD(allocated, list(borg, mmi))
+
+	// Robotize() deletes the IPC's body, and its own posibrain organ with it.
+	var/expected_qdels = posibrain_qdels + (QDELETED(own_brain) ? 1 : 0)
+	TEST_ASSERT_EQUAL(posibrain_qdel_count(), expected_qdels, "Robotize() created and deleted a posibrain organ for the IPC's MMI")
+	TEST_ASSERT(istype(mmi, /obj/item/mmi/robotic_brain/positronic), "The IPC's cyborg got [mmi?.type] instead of a positronic MMI")
+	TEST_ASSERT(!QDELETED(mmi), "The IPC's cyborg holds a deleted MMI")
+	TEST_ASSERT(!QDELETED(mmi.brainmob), "The IPC's MMI has no live brainmob")
+	TEST_ASSERT_EQUAL(mmi.brainmob.real_name, "Robotize Test IPC", "The IPC's MMI brainmob did not take the IPC's name")
+	var/obj/item/mmi/robotic_brain/positronic/posibrain = mmi
+	TEST_ASSERT(!posibrain.silenced, "The IPC's positronic MMI starts with its speaker off")
+
+/// Returns how many posibrain organs have been deleted this round.
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi/proc/posibrain_qdel_count()
+	var/datum/qdel_item/trash = SSgarbage.items[/obj/item/organ/internal/brain/mmi_holder/posibrain]
+	return trash?.qdels || 0
+
+/// Checks that a human of another species made a cyborg by Robotize() still gets a plain MMI.
+/datum/unit_test/room_test/robotize_keeps_plain_mmi_for_other_species
+
+/datum/unit_test/room_test/robotize_keeps_plain_mmi_for_other_species/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	human.mind.assigned_role = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	human.mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = human.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT_EQUAL(mmi.type, /obj/item/mmi, "A human's cyborg did not get a plain MMI")
+
+/// Checks that a human whose alt title is the English cyborg title gets a robotic brain from Robotize().
+/datum/unit_test/room_test/robotize_cyborg_title_gives_robotic_brain
+
+/datum/unit_test/room_test/robotize_cyborg_title_gives_robotic_brain/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	human.mind.assigned_role = JOB_TITLE_CYBORG
+	human.mind.role_alt_title = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	human.mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = human.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT_EQUAL(mmi.type, /obj/item/mmi/robotic_brain, "A human with the cyborg alt title did not get a robotic brain")
+
+/// Checks that create_cyborg_mmi() leaves the human's mind in its body: wabbajack calls it before it moves the mind to the cyborg.
+/datum/unit_test/room_test/cyborg_mmi_leaves_mind_in_body
+
+/datum/unit_test/room_test/cyborg_mmi_leaves_mind_in_body/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.mind_initialize()
+	var/datum/mind/mind = ipc.mind
+
+	var/obj/item/mmi/mmi = ipc.create_cyborg_mmi(run_loc_floor_bottom_left)
+	LAZYADD(allocated, mmi)
+
+	TEST_ASSERT_EQUAL(ipc.mind, mind, "create_cyborg_mmi() moved the IPC's mind out of its body")
+
+/// Checks that an IPC turned into a cyborg by wabbajack gets a positronic MMI with its name and its mind in the cyborg, and that the cyborg's own MMI is not left inside it.
+/datum/unit_test/room_test/wabbajack_robot_gives_ipc_positronic_mmi
+
+/datum/unit_test/room_test/wabbajack_robot_gives_ipc_positronic_mmi/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.real_name = "Wabbajack Test IPC"
+	ipc.dna.real_name = ipc.real_name
+	ipc.mind_initialize()
+	var/datum/mind/mind = ipc.mind
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = wabbajack(ipc, "РОБОТ")
+	TEST_ASSERT(isrobot(borg), "wabbajack() with the robot outcome made [borg?.type] instead of a cyborg")
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT(istype(mmi, /obj/item/mmi/robotic_brain/positronic), "The IPC's cyborg got [mmi?.type] instead of a positronic MMI")
+	TEST_ASSERT(!QDELETED(mmi.brainmob), "The IPC's MMI has no live brainmob")
+	TEST_ASSERT_EQUAL(mmi.brainmob.real_name, "Wabbajack Test IPC", "The IPC's MMI brainmob did not take the IPC's name")
+	TEST_ASSERT_EQUAL(borg.mind, mind, "The IPC's mind did not move to the cyborg")
+	var/mmi_count = 0
+	for(var/obj/item/mmi/held_mmi in borg)
+		mmi_count++
+	TEST_ASSERT_EQUAL(mmi_count, 1, "The cyborg kept the MMI it was created with beside the IPC's one")
+
+/// Checks that each syndicate cyborg type, the ninja one included, holds only the MMI it uses after spawning.
+/datum/unit_test/room_test/syndicate_cyborgs_spawn_with_one_mmi
+
+/datum/unit_test/room_test/syndicate_cyborgs_spawn_with_one_mmi/Run()
+	var/list/failed_types = list()
+	for(var/borg_type in typesof(/mob/living/silicon/robot/syndicate))
+		var/mob/living/silicon/robot/borg = allocate(borg_type)
+		var/mmi_count = 0
+		for(var/obj/item/mmi/held_mmi in borg)
+			mmi_count++
+		if(mmi_count != 1)
+			failed_types += "[borg_type] ([mmi_count])"
+	TEST_ASSERT(!length(failed_types), "Syndicate cyborgs spawned with spare MMIs: [jointext(failed_types, ", ")]")
+
+/// Stands in for a `/client` holding the player panel's selection; unit tests cannot create a client.
+/datum/vuap_admin_standin
+	/// Same var as `/client`, read and written by the player panel helpers.
+	var/datum/weakref/vuap_selected_mob_ref
+	/// Same var as `/client`: the ckey the player panel looks the player up by.
+	var/selectedPlayerCkey
+	/// Same var as `/client`: the admin holder whose `Topic()` the panel's actions call.
+	var/datum/vuap_holder_standin/holder
+
+/// Checks that the player panel's selection resolves to a live ghost without holding it, and forgets it once it is deleted.
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost
+
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/baseline = refcount(ghost)
+
+	vuap_select_mob(admin, ghost)
+	var/ghost_refs = refcount(ghost)
+	var/mob/selected = vuap_selected_mob(admin)
+	qdel(ghost)
+	var/mob/selected_after_delete = vuap_selected_mob(admin)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(ghost_refs, baseline, "The player panel selection kept a hard reference to the ghost")
+	TEST_ASSERT_EQUAL(selected, ghost, "The player panel selection did not resolve to the live ghost")
+	TEST_ASSERT_NULL(selected_after_delete, "The player panel selection still resolves to the deleted ghost")
+
+/// Checks that the player panel data falls back to its defaults when nothing is selected.
+/datum/unit_test/vuap_panel_data_without_selection
+
+/datum/unit_test/vuap_panel_data_without_selection/Run()
+	var/mob/living/carbon/human/viewer = allocate(/mob/living/carbon/human)
+	var/datum/vuap_personal/panel = new
+	var/list/data = panel.ui_data(viewer)
+	qdel(panel)
+	TEST_ASSERT_NOTNULL(data, "The player panel data was not built")
+	TEST_ASSERT_EQUAL(data["characterName"], "NO_CHARACTER", "The player panel data without a selection lost its defaults")
+
+/// Stands in for an admin's `/datum/admins`; records the panel's `Topic()` call instead of acting on it.
+/datum/vuap_holder_standin
+	/// Same var as `/datum/admins`, read by `RawHrefToken()`.
+	var/href_token = "vuap_test_token"
+	/// The `href_list` of the last `Topic()` call.
+	var/list/last_href_list
+
+/datum/vuap_holder_standin/Topic(href, list/href_list)
+	last_href_list = href_list
+
+/// Stands in for the admin's mob, as `usr` and as the panel's tgui user.
+/datum/vuap_user_standin
+	/// Same var as `/mob`: the admin's client.
+	var/datum/vuap_admin_standin/client
+
+/// Stands in for the player panel's `/datum/tgui`; counts the data updates it is asked to send.
+/datum/vuap_tgui_standin
+	/// Same var as `/datum/tgui`, checked by `/datum/ui_act()`.
+	var/status = UI_INTERACTIVE
+	/// Same var as `/datum/tgui`: the viewer.
+	var/datum/vuap_user_standin/user
+	/// How many times `send_update()` was called.
+	var/updates_sent = 0
+
+/datum/vuap_tgui_standin/proc/send_update()
+	updates_sent++
+
+/// Checks that the player panel acts on the player found by ckey once the selected ghost is deleted, and that Refresh sends data when no player is found.
+/datum/unit_test/room_test/vuap_panel_acts_after_ghost_deleted
+
+/datum/unit_test/room_test/vuap_panel_acts_after_ghost_deleted/Run()
+	var/player_ckey = "vuappaneltestplayer"
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/datum/vuap_holder_standin/holder = new
+	admin.holder = holder
+	var/datum/vuap_user_standin/admin_mob = new
+	admin_mob.client = admin
+	var/datum/vuap_tgui_standin/ui = new
+	ui.user = admin_mob
+	var/datum/vuap_personal/panel = new
+
+	// The panel was opened on the ghost; the player went back to the body, which deleted the ghost.
+	vuap_select_mob(admin, ghost)
+	qdel(ghost)
+	body.ckey = player_ckey
+	admin.selectedPlayerCkey = player_ckey
+	var/body_uid = body.UID()
+	// The panel's actions and RawHrefToken() read the admin through usr.
+	var/old_usr = usr
+	usr = admin_mob
+	panel.ui_act("smite", list(), ui)
+	var/smite_target = LAZYACCESS(holder.last_href_list, "Smite")
+	holder.last_href_list = null
+	panel.ui_act("logs", list(), ui)
+	var/logs_target = LAZYACCESS(holder.last_href_list, "open_logging_view")
+	usr = old_usr
+	body.ckey = null
+
+	// Neither the ckey nor the deleted selection finds anyone.
+	admin.selectedPlayerCkey = null
+	usr = admin_mob
+	panel.ui_act("refresh", list(), ui)
+	usr = old_usr
+	var/updates_sent = ui.updates_sent
+
+	// The GC queue keeps deleted datums until their check, so links between them would fail each other's check.
+	ui.user = null
+	admin_mob.client = null
+	admin.holder = null
+	qdel(panel)
+	qdel(ui)
+	qdel(admin_mob)
+	qdel(holder)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the player found by ckey")
+	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the player found by ckey")
+	TEST_ASSERT_EQUAL(updates_sent, 1, "Refresh in the player panel sent no data when no player was found")
+
+/// Checks that Smite and Logs in the player panel act on the live mob the panel was opened on, not on the mob its player has moved to.
+/datum/unit_test/room_test/vuap_panel_acts_on_live_selected_mob
+
+/datum/unit_test/room_test/vuap_panel_acts_on_live_selected_mob/Run()
+	var/player_ckey = "vuappanelliveplayer"
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	ghost.ckey = player_ckey
+	var/datum/vuap_admin_standin/admin = new
+	var/datum/vuap_holder_standin/holder = new
+	admin.holder = holder
+	var/datum/vuap_user_standin/admin_mob = new
+	admin_mob.client = admin
+	var/datum/vuap_tgui_standin/ui = new
+	ui.user = admin_mob
+	var/datum/vuap_personal/panel = new
+
+	// The panel was opened on the body; its player has ghosted since.
+	vuap_select_mob(admin, body)
+	admin.selectedPlayerCkey = player_ckey
+	var/body_uid = body.UID()
+	// The panel's actions and RawHrefToken() read the admin through usr.
+	var/old_usr = usr
+	usr = admin_mob
+	panel.ui_act("smite", list(), ui)
+	var/smite_target = LAZYACCESS(holder.last_href_list, "Smite")
+	holder.last_href_list = null
+	panel.ui_act("logs", list(), ui)
+	var/logs_target = LAZYACCESS(holder.last_href_list, "open_logging_view")
+	usr = old_usr
+
+	ghost.ckey = null
+	// The GC queue keeps deleted datums until their check, so links between them would fail each other's check.
+	ui.user = null
+	admin_mob.client = null
+	admin.holder = null
+	qdel(panel)
+	qdel(ui)
+	qdel(admin_mob)
+	qdel(holder)
+	qdel(admin)
+	qdel(ghost)
+
+	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the live mob it was opened on")
+	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the live mob it was opened on")

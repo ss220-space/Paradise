@@ -28,6 +28,7 @@
 #include "test_disposal_suck_air.dm"
 #include "test_donations_vv_edit.dm"
 #include "test_dropdel_item_drop.dm"
+#include "test_duplicate_object.dm"
 #include "test_eflowers_summons.dm"
 #include "test_elements.dm"
 #include "test_emotes.dm"

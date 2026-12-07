@@ -163,7 +163,14 @@
 		to_chat(user, span_notice("You unlock and upend the MMI, spilling the brain onto the floor."))
 		dropbrain(get_turf(user))
 
-/obj/item/mmi/proc/transfer_identity(mob/living/carbon/human/H)//Same deal as the regular brain proc. Used for human-->robot people.
+/**
+ * Gives this MMI a brainmob with the identity of `H`. Used for human-->robot people.
+ *
+ * Arguments:
+ * * H: the human whose name and DNA the brainmob takes.
+ * * transfer_mind: whether `H`'s mind moves into the brainmob, for MMIs that take one. The plain MMI never takes it.
+ */
+/obj/item/mmi/proc/transfer_identity(mob/living/carbon/human/H, transfer_mind = TRUE)
 	brainmob = new(src)
 	brainmob.name = H.real_name
 	brainmob.real_name = H.real_name
@@ -181,6 +188,30 @@
 	held_brain.name = "[brainmob.name]’s [initial(held_brain.name)]"
 	brainmob.update_sight()
 	update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
+
+/**
+ * Makes the MMI for a cyborg built from this human and gives it their identity, but not their mind or key.
+ *
+ * Machine species get a positronic brain whatever `mmi_type` says: a plain MMI would build their posibrain organ,
+ * which deletes itself when it has no owner and would stay in the MMI as a deleted `held_brain`.
+ * Its speaker starts on, so the player can still talk once the cyborg is destroyed.
+ *
+ * Arguments:
+ * * new_loc: where the MMI is created.
+ * * mmi_type: the MMI type for every other species.
+ *
+ * Returns the new MMI.
+ */
+/mob/living/carbon/human/proc/create_cyborg_mmi(atom/new_loc, mmi_type = /obj/item/mmi)
+	var/obj/item/mmi/new_mmi
+	if(ismachineperson(src))
+		var/obj/item/mmi/robotic_brain/positronic/posibrain = new(new_loc)
+		posibrain.silenced = FALSE
+		new_mmi = posibrain
+	else
+		new_mmi = new mmi_type(new_loc)
+	new_mmi.transfer_identity(src, FALSE)
+	return new_mmi
 
 //I made this proc as a way to have a brainmob be transferred to any created brain, and to solve the
 //problem i was having with alien/nonalien brain drops.
