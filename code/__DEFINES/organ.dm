@@ -1,5 +1,11 @@
 // Internal organs
 
+#define FIELD_RHYTHM_SINUS 1
+#define FIELD_RHYTHM_ECTOPY 2
+#define FIELD_RHYTHM_FIBRILLATION 3
+#define FIELD_RHYTHM_PEA 4
+#define FIELD_RHYTHM_ASYSTOLE 5
+
 #define INTERNAL_ORGAN_HEART "heart"
 #define INTERNAL_ORGAN_LUNGS "lungs"
 #define INTERNAL_ORGAN_LIVER "liver"

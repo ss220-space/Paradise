@@ -36,6 +36,8 @@
 	return A.attack_hand(src)
 
 /mob/living/carbon/human/beforeAdjacentClick(atom/A, list/modifiers)
+	if(get_active_hand() && !ismecha(loc) && uses_field_trauma())
+		working_hand_pain(notify = TRUE)
 	if(prob(get_bones_symptom_prob() * 3))
 		var/obj/item/organ/external/active_hand = get_organ(hand ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
 		if(!active_hand.has_fracture())

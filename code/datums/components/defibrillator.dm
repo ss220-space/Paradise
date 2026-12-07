@@ -217,6 +217,12 @@
 		defib_ref.atom_say("Грудь пациента закрыта. Операция отменена.", FALSE)
 		return DEFIB_NO_SHOCK
 
+	if(target.uses_field_trauma())
+		var/refusal = target.field_defib_refusal()
+		if(refusal)
+			defib_ref.atom_say(refusal, FALSE)
+			return DEFIB_NO_SHOCK
+
 	// --- CARDIAC ARREST PATH ---
 	if(target.undergoing_cardiac_arrest())
 		var/obj/item/organ/internal/heart/heart = target.get_organ_slot(INTERNAL_ORGAN_HEART)

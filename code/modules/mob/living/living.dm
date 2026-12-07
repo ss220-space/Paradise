@@ -873,6 +873,16 @@
 	uncuff()
 
 /mob/living/carbon/human/rejuvenate(remove_disease = TRUE)
+	clear_field_symptoms()
+	reset_field_respiration()
+	adrenaline_reserve = initial(adrenaline_reserve)
+	cardiac_debt = 0
+	metabolic_acid_load = 0
+	burn_shock = 0
+	perfusion_unconscious = FALSE
+	low_delivery_seconds = 0
+	recovery_seconds = 0
+	last_compression = -1 MINUTES
 	. = ..()
 	set_heartattack(FALSE)
 	decaylevel = 0
@@ -2133,11 +2143,17 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 	// if you use the verb you better mean it
 	do_succumb(!whispered)
 
+/mob/living/proc/can_succumb()
+	return health < HEALTH_THRESHOLD_CRIT
+
+/mob/living/carbon/human/can_succumb()
+	return uses_field_trauma() ? needs_field_resuscitation() : ..()
+
 /mob/living/proc/do_succumb(cancel_on_no_words)
 	if(stat == DEAD)
 		to_chat(src, span_notice("Слишком поздно, вы уже мертвы!"))
 		return
-	if(health >= HEALTH_THRESHOLD_CRIT)
+	if(!can_succumb())
 		to_chat(src, span_warning("Вы не можете сдаться смерти! Эта жизнь продолжается!"))
 		return
 
@@ -2151,7 +2167,7 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 	if(stat == DEAD)
 		return
 
-	if(health >= HEALTH_THRESHOLD_CRIT)
+	if(!can_succumb())
 		to_chat(src, span_warning("Вы не можете сдаться смерти! Эта жизнь продолжается!"))
 		return
 

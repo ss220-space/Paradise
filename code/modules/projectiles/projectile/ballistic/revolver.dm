@@ -1,4 +1,5 @@
 /obj/projectile/bullet/a357
+	causes_puncture = TRUE
 	armour_penetration = 20
 	kinetic_force = 860
 
@@ -22,6 +23,7 @@
 	)
 
 /obj/projectile/bullet/hp38
+	causes_puncture = TRUE
 	damage = 35
 	armour_penetration = -50
 	kinetic_force = 35
@@ -61,6 +63,7 @@
 	log_override = TRUE
 
 /obj/projectile/bullet/n762
+	causes_puncture = TRUE
 	armour_penetration = 25
 	kinetic_force = 600
 
@@ -78,6 +81,7 @@
 			target_living.flash_eyes(affect_silicon = TRUE)
 
 /obj/projectile/bullet/midbullet3/pea
+	causes_puncture = FALSE
 	name = "pea bullet"
 	icon_state = "pea"
 	damage = 25

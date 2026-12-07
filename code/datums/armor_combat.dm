@@ -1,6 +1,8 @@
 /datum/armor_hit
 	var/damage
 	var/blocked = 0
+	/// True when the kinetic hit reached the target through or past its armor.
+	var/penetrated = FALSE
 
 /datum/armor_hit/proc/remaining_damage()
 	return damage * (1 - blocked / 100)
@@ -24,6 +26,7 @@
 			return hit
 		var/rating = getarmor(def_zone, attack_flag)
 		if(penetrates_armor(rating, armour_penetration))
+			hit.penetrated = TRUE
 			if(rating > 0)
 				to_chat(src, span_userdanger("Ваша броня пробита!"))
 			return hit

@@ -9,6 +9,9 @@ import { COLORS } from '../constants';
 import { Window } from '../layouts';
 
 const getStatText = (cm: CrewMember, critThreshold: number) => {
+  if (cm.fieldStatus) {
+    return cm.fieldStatus;
+  }
   if (cm.dead) {
     return 'Мёртв';
   }
@@ -26,6 +29,9 @@ const getStatText = (cm: CrewMember, critThreshold: number) => {
 const getStatColor = (cm: CrewMember, critThreshold: number) => {
   if (cm.dead) {
     return 'red';
+  }
+  if (cm.fieldBand !== undefined) {
+    return ['green', 'green', 'yellow', 'orange', 'red'][cm.fieldBand];
   }
   if (parseInt(cm.health, 10) <= critThreshold) {
     // Critical
@@ -74,6 +80,10 @@ type CrewMember = {
   health: string;
   stat: string;
   dead: boolean;
+  fieldStatus?: string;
+  fieldBand?: number;
+  pulse?: string;
+  respiration?: number;
 };
 
 export const CrewMonitor = (props: unknown) => {
@@ -217,7 +227,11 @@ const CrewMonitorTable = ({ crewData }: CrewMonitorTableProps) => {
                 <Box inline color={getStatColor(cm, data.critThreshold)}>
                   {getStatText(cm, data.critThreshold)}
                 </Box>
-                {cm.sensor_type >= 2 ? (
+                {cm.fieldStatus ? (
+                  <Box inline ml={1}>
+                    Пульс {cm.pulse} уд/мин · Дыхание {cm.respiration}/мин
+                  </Box>
+                ) : cm.sensor_type >= 2 ? (
                   <Box inline ml={1}>
                     {'('}
                     <Box inline color={COLORS.damageType.oxy}>
@@ -323,7 +337,7 @@ const CrewMonitorMapView = (_properties) => {
       if (cm.dead) {
         return 'red';
       }
-      if (parseInt(cm.health, 10) <= critThreshold) {
+      if (cm.fieldBand !== undefined ? cm.fieldBand >= 2 : parseInt(cm.health, 10) <= critThreshold) {
         // Critical
         return 'orange';
       }

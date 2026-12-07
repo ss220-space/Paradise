@@ -1,5 +1,6 @@
 // MARK: 7.62x51mm - 'L6 SAW'
 /obj/projectile/bullet/saw
+	causes_puncture = TRUE
 	damage = 45
 	armour_penetration = 35
 	kinetic_force = 940
@@ -49,6 +50,7 @@
 
 // MARK: .50 - Syndicate SR
 /obj/projectile/bullet/sniper
+	causes_puncture = TRUE
 	//speed = 0.75
 	//range = 100
 	damage = 100
@@ -84,6 +86,9 @@
 	damage = 85
 	ricochets_max = 0
 
+/obj/projectile/bullet/sniper/explosive/roll_lodging()
+	return FALSE
+
 /obj/projectile/bullet/sniper/explosive/on_hit(atom/target, blocked = 0, hit_zone)
 	if((blocked != 100) && (!ismob(target, /mob/living) && breakthings))
 		explosion(target, devastation_range = -1, heavy_impact_range = 1, light_impact_range = 3, flash_range = 5, cause = "[type] fired by [key_name(firer)]")
@@ -114,6 +119,9 @@
 	breakthings = FALSE
 	ricochet_chance = 0
 	kinetic_force = 1600
+
+/obj/projectile/bullet/sniper/penetrator/roll_lodging()
+	return FALSE
 
 /obj/projectile/bullet/sniper/penetrator/Initialize(mapload)
 	. = ..()

@@ -201,13 +201,16 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 			if(!data || !(data["blood_type"] in get_safe_blood(C.dna.blood_type)) || !(data["blood_species"] == C.dna.species.blood_species))
 				C.reagents.add_reagent(/datum/reagent/toxin, volume * 0.5)
 			else
-				C.blood_volume = min(C.blood_volume + round(volume, 0.1), BLOOD_VOLUME_NORMAL)
+				C.receive_blood_volume(volume, data["dilution_fraction"])
 
 /datum/reagent/blood/on_new(list/data)
 	if(istype(data))
 		SetViruses(src, data)
 
-/datum/reagent/blood/on_merge(list/mix_data)
+/datum/reagent/blood/on_merge(list/mix_data, amount)
+	if(data && volume > 0 && (data["dilution_fraction"] || mix_data?["dilution_fraction"]))
+		data = data.Copy()
+		data["dilution_fraction"] = ((volume - amount) * data["dilution_fraction"] + amount * mix_data?["dilution_fraction"]) / volume
 	merge_diseases_data(mix_data)
 
 	if(!data || !mix_data)

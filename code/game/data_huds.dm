@@ -97,6 +97,8 @@
 		return TRUE
 	if(undergoing_cardiac_arrest())
 		return TRUE
+	if(uses_field_trauma() && field_condition_band() >= 3)
+		return TRUE
 	return FALSE
 
 /// Whether a virus worthy displaying on the HUD is present.
@@ -138,6 +140,13 @@
 /proc/RoundHealth(mob/living/M)
 	if(M.stat == DEAD || HAS_TRAIT(M, TRAIT_FAKEDEATH) || HAS_TRAIT(M, TRAIT_I_WANT_BRAINS))
 		return "health-100-dead" //what's our health? it doesn't matter, we're dead, or faking
+	if(ishuman(M))
+		var/mob/living/carbon/human/H = M
+		if(H.uses_field_trauma())
+			if(H.undergoing_cardiac_arrest())
+				return "health-100-dead"
+			var/static/list/bands = list("health100", "health80", "health50", "health20", "health0")
+			return bands[H.field_condition_band() + 1]
 
 	var/maxi_health = M.maxHealth
 	if(iscarbon(M) && M.health < 0)
@@ -237,6 +246,15 @@
 		return
 
 	var/mob/living/simple_animal/borer/B = has_brain_worms()
+	if(ishuman(src))
+		var/mob/living/carbon/human/H = src
+		if(H.uses_field_trauma() && !HAS_TRAIT(src, TRAIT_FAKEDEATH))
+			if(H.field_brain_dead())
+				set_hud_image_state(STATUS_HUD, STATUS_HUD_DEAD)
+				return
+			if(stat == DEAD || H.undergoing_cardiac_arrest())
+				set_hud_image_state(STATUS_HUD, STATUS_HUD_FLATLINE)
+				return
 	// To the right of health bar
 	if(stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH))
 		var/can_reenter = ghost_can_reenter() && !suiciding && mind
@@ -292,6 +310,14 @@
 /mob/living/carbon/human/proc/update_hud_set()
 	sec_hud_set_ID()
 	med_hud_insurance_set_overlay()
+
+/mob/living/carbon/human/get_desc_for_medical_status(icon_state)
+	if(uses_field_trauma())
+		if(icon_state == STATUS_HUD_FLATLINE)
+			return "Самостоятельное кровообращение отсутствует. Начните СЛР и проверьте ритм."
+		if(icon_state == STATUS_HUD_DEAD)
+			return "Необратимая потеря функции мозга."
+	return ..()
 
 /mob/living/proc/get_desc_for_medical_status(icon_state)
 	var/static/list/icon_states = list(

@@ -1468,6 +1468,11 @@
 		qdel(src)
 		return
 
+	var/mob/living/carbon/human/human = owner
+	var/circulating_toxins = ishuman(human) && human.uses_field_trauma()
+	if(circulating_toxins && (HAS_TRAIT(human, TRAIT_STASIS) || !human.effective_blood_flow()))
+		return
+
 	puke_counter++
 	if(puke_counter < 25)
 		return
@@ -1475,7 +1480,7 @@
 	var/mob/living/carbon/carbon = owner
 	puke_counter = initial(puke_counter)
 
-	if(!carbon.vomit())
+	if(!carbon.vomit() || circulating_toxins)
 		return
 
 	carbon.adjustToxLoss(-3)

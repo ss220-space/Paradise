@@ -386,7 +386,7 @@
 	mymob.healths = new /atom/movable/screen/healths(null, src)
 	infodisplay += mymob.healths
 
-	mymob.healthdoll = new(null, src)
+	mymob.healthdoll = new /atom/movable/screen/healthdoll/pain(null, src)
 	infodisplay += mymob.healthdoll
 
 	mymob.pullin = new /atom/movable/screen/pull(null, src)

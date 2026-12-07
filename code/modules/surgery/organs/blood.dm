@@ -15,9 +15,9 @@
 	var/suppress_amount = calculated_bleeding
 	if(calculated_bleeding > amount)
 		suppress_amount = amount
-		balloon_alert(user, "кровотечение перевязано")
-	else
 		balloon_alert(user, "кровотечение ослаблено")
+	else
+		balloon_alert(user, "кровотечение перевязано")
 	bleedsuppress += suppress_amount
 	addtimer(CALLBACK(src, PROC_REF(resume_bleeding), target, suppress_amount), duration)
 
@@ -78,7 +78,7 @@
 		return .
 	blood_reagent.reaction_turf(loc, amt * EXOTIC_BLEED_MULTIPLIER, dna.species.blood_color)
 
-/mob/living/carbon/proc/bleed_internal(amt)
+/mob/living/carbon/proc/bleed_internal(amt, chest_source = TRUE)
 	if(!blood_volume)
 		return FALSE
 
@@ -86,12 +86,12 @@
 
 	AdjustBlood(-amt)
 
-	if(prob(10 * amt)) // +5% chance per internal bleeding site that we'll cough up blood on a given tick.
+	if(chest_source && prob(10 * amt)) // +5% chance per internal bleeding site that we'll cough up blood on a given tick.
 		custom_emote(EMOTE_AUDIBLE, "кашля%(ет, ют)% кровью!")
 		add_splatter_floor(loc, small_drip = TRUE)
 		return .
 
-/mob/living/carbon/human/bleed_internal(amt)
+/mob/living/carbon/human/bleed_internal(amt, chest_source = TRUE)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
 		return FALSE
 	amt *= physiology.bleed_mod
@@ -119,7 +119,34 @@
 	if(bleed_mode_affect)
 		amount *= physiology.bleed_mod
 
-	return ..(amount)
+	var/previous_volume = blood_volume
+	var/field_trauma = uses_field_trauma()
+	if(field_trauma)
+		amount += blood_volume_remainder
+	. = ..(amount)
+	if(. && field_trauma)
+		blood_volume_remainder = blood_volume > 0 ? amount - (blood_volume - previous_volume) : 0
+	if(dilution_volume && blood_volume < previous_volume)
+		dilution_volume *= blood_volume / previous_volume
+
+/mob/living/carbon/human/setBlood(amount)
+	var/previous_volume = blood_volume
+	. = ..()
+	if(.)
+		blood_volume_remainder = 0
+	if(dilution_volume && blood_volume < previous_volume)
+		dilution_volume *= blood_volume / previous_volume
+
+/// Volume-limited infusion. The donor fraction follows blood through bags and syringes.
+/mob/living/carbon/proc/receive_blood_volume(amount, dilution_fraction = 0)
+	var/accepted = min(round(amount, 0.1), BLOOD_VOLUME_NORMAL - blood_volume)
+	return accepted > 0 && setBlood(blood_volume + accepted)
+
+/mob/living/carbon/human/receive_blood_volume(amount, dilution_fraction = 0)
+	var/previous_volume = blood_volume
+	. = ..()
+	if(. && uses_field_trauma())
+		dilution_volume += max(0, blood_volume - previous_volume) * clamp(dilution_fraction, 0, 1)
 
 /mob/living/proc/setBlood(amount)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
@@ -137,6 +164,7 @@
 	setBlood(initial(blood_volume))
 
 /mob/living/carbon/human/restore_blood()
+	dilution_volume = 0
 	setBlood(BLOOD_VOLUME_NORMAL)
 	bleed_rate = 0
 
@@ -158,9 +186,9 @@
 	if(!blood_type)
 		return 0
 
-	AdjustBlood(-amount)
-
 	var/list/blood_data = get_blood_data(blood_type)
+	if(!AdjustBlood(-amount))
+		return 0
 
 	if(iscarbon(AM))
 		var/mob/living/carbon/C = AM
@@ -173,7 +201,7 @@
 					C.reagents.add_reagent(/datum/reagent/toxin, amount * 0.5)
 					return 1
 
-			C.setBlood(min(C.blood_volume + round(amount, 0.1), BLOOD_VOLUME_NORMAL))
+			C.receive_blood_volume(amount, blood_data?["dilution_fraction"])
 			return 1
 
 	AM.reagents.add_reagent(blood_type, amount, blood_data, bodytemperature)
@@ -205,6 +233,8 @@
 
 	switch(blood_type)
 		if(/datum/reagent/blood)
+			if(dilution_volume && blood_volume > 0)
+				blood_data["dilution_fraction"] = clamp(dilution_volume / blood_volume, 0, 1)
 			// A weakref, so a blood sample does not keep a deleted donor alive.
 			blood_data["donor"] = WEAKREF(src)
 			blood_data["blood_DNA"] = copytext(dna.unique_enzymes,1,0)

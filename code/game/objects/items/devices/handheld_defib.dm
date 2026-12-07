@@ -82,7 +82,13 @@
 		balloon_alert(user, "всё ещё заряжается!")
 		return .
 
-	if((H.health <= HEALTH_THRESHOLD_CRIT) || (H.undergoing_cardiac_arrest()))
+	var/field_trauma = H.uses_field_trauma()
+	if(field_trauma)
+		var/refusal = H.field_defib_refusal()
+		if(refusal)
+			to_chat(user, span_notice("[src]: [refusal]"))
+			return .
+	if(field_trauma || H.health <= HEALTH_THRESHOLD_CRIT || H.undergoing_cardiac_arrest())
 		. |= ATTACK_CHAIN_SUCCESS
 		H.balloon_alert_to_viewers("провод[PLUR_IT_YAT(user)] дефибрилляцию...", ignored_mobs = user)
 		add_attack_logs(user, H, "defibrillated with [src]")
@@ -93,7 +99,7 @@
 			if(H.stat != DEAD)
 				H.set_heartattack(FALSE)
 				var/total_damage = H.getBruteLoss() + H.getFireLoss() + H.getToxLoss()
-				if(H.health <= HEALTH_THRESHOLD_CRIT)
+				if(!field_trauma && H.health <= HEALTH_THRESHOLD_CRIT)
 					if(total_damage >= 90)
 						balloon_alert(user, "цель слишком ранена!")   /// not h.balloon_alert so that they don't overlap each other
 					if((prob(66)) || (is_advanced))

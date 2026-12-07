@@ -636,14 +636,26 @@
 	return TRUE
 
 /datum/reagents/proc/update_total()
-	total_volume = 0
+	var/mixture_volume = 0
 	for(var/A in reagent_list)
 		var/datum/reagent/R = A
 		if(R.volume < 0.1)
 			del_reagent(R.type)
 		else
-			total_volume += R.volume
+			mixture_volume += R.volume
+	// Removing traces can recalculate the holder recursively.
+	total_volume = mixture_volume
 	return FALSE
+
+/// A full bloodstream can still form endogenous waste. Only occupied overflow is retained.
+/datum/reagents/bloodstream
+	var/occupied_overflow = 0
+
+/datum/reagents/bloodstream/update_total()
+	. = ..()
+	var/normal_capacity = maximum_volume - occupied_overflow
+	occupied_overflow = max(0, total_volume - normal_capacity)
+	maximum_volume = normal_capacity + occupied_overflow
 
 /datum/reagents/proc/clear_reagents()
 	for(var/A in reagent_list)
@@ -743,7 +755,7 @@
 		var/amt = list_reagents[r_id]
 		add_reagent(r_id, amt, data)
 
-/datum/reagents/proc/add_reagent(reagent_type, amount, list/data=null, reagtemp = T20C, no_react = FALSE)
+/datum/reagents/proc/add_reagent(reagent_type, amount, list/data=null, reagtemp = T20C, no_react = FALSE, endogenous = FALSE)
 	if(!ispath(reagent_type))
 		stack_trace("invalid reagent passed to add reagent [reagent_type]")
 		return FALSE
@@ -753,7 +765,7 @@
 		return TRUE
 
 	update_total()
-	if(total_volume + amount > maximum_volume)
+	if(total_volume + amount > maximum_volume && !(endogenous && istype(src, /datum/reagents/bloodstream) && reagent_type == /datum/reagent/toxic_metabolites))
 		amount = (maximum_volume - total_volume) // Doesnt fit in. Make it disappear. Shouldnt happen. Will happen.
 	if(amount <= 0)
 		return FALSE
@@ -771,7 +783,7 @@
 		update_total()
 		if(my_atom)
 			my_atom.on_reagent_change()
-		cached_reagent.on_merge(data)
+		cached_reagent.on_merge(data, amount)
 		if(!no_react)
 			temperature_react()
 			handle_reactions()
@@ -990,6 +1002,10 @@
 // Max vol is maximum volume of holder
 /atom/proc/create_reagents(max_vol, temperature_minimum, temperature_maximum)
 	reagents = new /datum/reagents(max_vol, temperature_minimum, temperature_maximum)
+	reagents.my_atom = src
+
+/mob/living/carbon/human/create_reagents(max_vol, temperature_minimum, temperature_maximum)
+	reagents = new /datum/reagents/bloodstream(max_vol, temperature_minimum, temperature_maximum)
 	reagents.my_atom = src
 
 /proc/get_random_reagent_type()	// Returns a random reagent ID minus blacklisted reagents

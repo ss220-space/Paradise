@@ -1,3 +1,18 @@
+/// Common circulating products of toxic exposure. The original poisons keep their own effects.
+/datum/reagent/toxic_metabolites
+	name = "Токсичные метаболиты"
+	id = "toxic_metabolites"
+	description = "Продукты токсического воздействия. Накапливаются в крови и выводятся при работающих печени и почках."
+	reagent_state = LIQUID
+	color = "#976889"
+	can_synth = FALSE
+
+/datum/reagent/toxic_metabolites/on_mob_life(mob/living/M)
+	if(ishuman(M))
+		// Human physiology handles clearance, including conversion on a species change.
+		return STATUS_UPDATE_NONE
+	return ..()
+
 /datum/reagent/toxin
 	name = "Токсин"
 	id = "toxin"

@@ -5,10 +5,19 @@
 		if(health <= HEALTH_THRESHOLD_DEAD && check_death_method())
 			death()
 			return
-		if(HAS_TRAIT(src, TRAIT_KNOCKEDOUT) || (check_death_method() && getOxyLoss() > 50) || (health <= HEALTH_THRESHOLD_CRIT && check_death_method() && !dna?.species.ignore_critical_condition))
+		if(should_lose_consciousness())
 			set_stat(UNCONSCIOUS)
 		else
 			set_stat(CONSCIOUS)
+	return ..()
+
+/mob/living/carbon/proc/should_lose_consciousness()
+	return HAS_TRAIT(src, TRAIT_KNOCKEDOUT) || (check_death_method() && (getOxyLoss() > 50 || (health <= HEALTH_THRESHOLD_CRIT && !dna?.species.ignore_critical_condition)))
+
+/mob/living/carbon/human/should_lose_consciousness()
+	if(uses_field_trauma())
+		var/obj/item/organ/internal/brain/brain = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+		return HAS_TRAIT(src, TRAIT_KNOCKEDOUT) || perfusion_unconscious || pain_blackout > 0 || brain?.concussion_blackout > 0 || getBrainLoss() >= 100
 	return ..()
 
 /mob/living/carbon/update_stamina()

@@ -103,7 +103,10 @@
 /mob/living/carbon/bullet_act(obj/projectile/proj, def_zone)
 	var/datum/armor_hit/hit = proj.check_hit_armor(src, def_zone)
 	if(!proj.nodamage && !QDELETED(src))
-		apply_damage(hit.damage, proj.damage_type, def_zone, hit.blocked)
+		var/obj/projectile/wound_source
+		if(proj.causes_puncture && hit.penetrated && proj.damage_type == BRUTE)
+			wound_source = proj
+		apply_damage(hit.damage, proj.damage_type, def_zone, hit.blocked, used_weapon = wound_source)
 		var/final_damage = hit.remaining_damage()
 		if(proj.damage_type == BRUTE && final_damage > DAMAGE_TO_SPRAY_BLOOD)
 			spray_blood(get_dir(proj.starting, src), min(rand(1, max(1, floor(final_damage / 10))), 5), final_damage)

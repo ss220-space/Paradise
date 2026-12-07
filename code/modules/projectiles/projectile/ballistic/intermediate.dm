@@ -1,5 +1,6 @@
 // MARK: 5.56x45mm
 /obj/projectile/bullet/heavybullet
+	causes_puncture = TRUE
 	damage = 36
 	kinetic_force = 744
 	armour_penetration = 66
@@ -27,6 +28,7 @@
 
 // MARK: 5.45x39mm - Fusty
 /obj/projectile/bullet/f545
+	causes_puncture = TRUE
 	name = "Fusty FMJ 5.45 bullet"
 	damage = 20
 	stamina = 6

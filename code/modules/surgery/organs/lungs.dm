@@ -326,6 +326,12 @@
 			return BREATH_LOST
 		return
 
+	if(ishuman(breather))
+		var/mob/living/carbon/human/human = breather
+		if(human.uses_field_trauma())
+			human.throw_alert(ALERT_TOO_MUCH_CO2, /atom/movable/screen/alert/too_much_co2)
+			return
+
 	// If it's the first breath with too much CO2 in it, lets start a counter, then have them pass out after 12s or so.
 	if(old_co2_pp < safe_co2_max)
 		breather.co2overloadtime = world.time
@@ -713,6 +719,9 @@
 		if(partial_pressures[convert_into] <= 0)
 			partial_pressures -= convert_into // No negative values jeremy
 
+	if(breather.uses_field_trauma() && (has_moles || !breather.AmountLoseBreath()))
+		sample_field_gases(breather, partial_pressures[/datum/gas/oxygen], partial_pressures[/datum/gas/nitrogen], partial_pressures[/datum/gas/plasma], partial_pressures[/datum/gas/carbon_dioxide])
+
 	// First, we breathe the stuff that always wants to be processed
 	// This is typically things like o2, stuff the mob needs to live
 	// Ensures the gas will always be instanciated, so people can interact with it safely
@@ -805,7 +814,7 @@
 	if(isspaceturf(suffocator.loc))
 		oxy_damage_dealt *= 2
 
-	if(oxy_damage_dealt > 0)
+	if(oxy_damage_dealt > 0 && !suffocator.uses_field_trauma())
 		suffocator.apply_damage(oxy_damage_dealt, OXY)
 	return .
 
@@ -909,6 +918,8 @@
 	QDEL_IN(holder, breath_particle.lifespan)
 
 /obj/item/organ/internal/lungs/on_life()
+	if(owner?.uses_field_trauma() && !owner.field_respiratory_rate())
+		return
 	if(germ_level > INFECTION_LEVEL_ONE)
 		if(prob(5))
 			owner.emote("cough")		//respitory tract infection
@@ -920,6 +931,33 @@
 		if(prob(4))
 			owner.custom_emote(EMOTE_VISIBLE, "задыха%(ет,ют)%ся!")
 			owner.AdjustLoseBreath(10 SECONDS)
+
+/// Sample the gas supplied by a chamber or by assisted ventilation outside the normal breath callback.
+/obj/item/organ/internal/lungs/proc/sample_field_atmosphere(mob/living/carbon/human/H, datum/gas_mixture/gas, assisted = FALSE)
+	var/pressure_per_mole = gas?.volume > 0 ? received_pressure_mult * R_IDEAL_GAS_EQUATION * gas.temperature() / gas.volume : 0
+	if(!pressure_per_mole)
+		sample_field_gases(H, 0, 0, 0, 0, assisted)
+		return
+	sample_field_gases(H, (gas.moles[/datum/gas/oxygen] + PLUOXIUM_PROPORTION * gas.moles[/datum/gas/pluoxium]) * pressure_per_mole, gas.moles[/datum/gas/nitrogen] * pressure_per_mole, gas.moles[/datum/gas/plasma] * pressure_per_mole, gas.moles[/datum/gas/carbon_dioxide] * pressure_per_mole, assisted)
+
+/// Use the requirements of the installed lungs, including transplanted and reconfigured lungs.
+/obj/item/organ/internal/lungs/proc/sample_field_gases(mob/living/carbon/human/H, oxygen_pp, nitrogen_pp, toxins_pp, co2_pp, assisted = FALSE)
+	var/available = 1
+	if(safe_oxygen_min)
+		available = min(available, oxygen_pp / safe_oxygen_min)
+	if(safe_nitro_min)
+		available = min(available, nitrogen_pp / safe_nitro_min)
+	if(safe_plasma_min)
+		available = min(available, toxins_pp / safe_plasma_min)
+	available = clamp(available, 0, 1)
+	var/co2_excess = safe_co2_max ? clamp(co2_pp / safe_co2_max - 0.5, 0, 1) : 0
+	if(assisted)
+		H.last_assisted_breath = world.time
+		H.assisted_breath_gas = available
+		H.assisted_co2_excess = co2_excess
+	else
+		H.inspired_breathable_gas = available
+		H.inspired_co2_excess = co2_excess
 
 /obj/item/organ/internal/lungs/prepare_eat()
 	var/obj/S = ..()

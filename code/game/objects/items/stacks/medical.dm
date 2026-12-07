@@ -9,6 +9,8 @@
 	throw_speed = 3
 	resistance_flags = FLAMMABLE
 	max_integrity = 40
+	/// Wound-specific intervention for ordinary humans.
+	var/field_care
 	var/heal_brute = 0
 	var/heal_burn = 0
 	var/self_delay = 2 SECONDS
@@ -20,7 +22,7 @@
 	var/use_flags = DA_IGNORE_USER_LOC_CHANGE | DA_IGNORE_LYING
 	merge_type = null // do not merge if not defined in subtype
 
-/obj/item/stack/medical/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+/obj/item/stack/medical/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE, obj/item/organ/external/treatment_part)
 	. = ATTACK_CHAIN_PROCEED
 
 	if(!iscarbon(target) && !isanimal(target))
@@ -33,7 +35,7 @@
 
 	if(ishuman(target))
 		var/mob/living/carbon/human/human_target = target
-		var/selected_zone = get_priority_targeting(target, user, def_zone)
+		var/selected_zone = treatment_part?.limb_zone || get_priority_targeting(target, user, def_zone)
 		var/obj/item/organ/external/affecting = human_target.get_organ(selected_zone)
 
 		if(isgolem(human_target))
@@ -52,6 +54,18 @@
 			target.balloon_alert(user, "часть тела неорганическая!")
 			return .
 
+		var/datum/selected_wound
+		var/field_treatment = field_care && human_target.uses_field_trauma()
+		if(field_treatment)
+			if(field_care == "emergency")
+				selected_wound = affecting
+			else
+				selected_wound = choose_field_wound(user, affecting)
+			if(!selected_wound)
+				target.balloon_alert(user, "нет выбранной раны!")
+				return .
+			if(QDELETED(src) || !user.Adjacent(target) || !user.Adjacent(src) || user.incapacitated || affecting.owner != target)
+				return .
 		CALCULATE_SKILL_MOD(user, HEAL_DURATION_MOD, skill_duration_mod)
 		if(human_target == user && !unique_handling)
 			user.visible_message(
@@ -82,6 +96,11 @@
 			target.balloon_alert(user, "применение на [GLOB.body_zone[affecting.limb_zone][PREPOSITIONAL]] цели...")
 
 			if(use_duration && !do_after(user, use_duration * skill_duration_mod, human_target))
+				return .
+		if(QDELETED(affecting) || affecting.owner != target || affecting.is_robotic() || human_target.covered_with_thick_material(selected_zone))
+			return .
+		if(field_treatment)
+			if(QDELETED(src) || !human_target.uses_field_trauma() || affecting.open != ORGAN_CLOSED || !finish_field_care(user, human_target, affecting, selected_wound))
 				return .
 		return .|ATTACK_CHAIN_SUCCESS
 
@@ -122,9 +141,84 @@
 
 	return .|ATTACK_CHAIN_SUCCESS
 
-/obj/item/stack/medical/proc/human_heal(mob/living/carbon/human/target, mob/user)
-	var/selected_zone = get_priority_targeting(target, user)
-	var/obj/item/organ/external/affecting = target.get_organ(selected_zone)
+/obj/item/stack/medical/proc/can_treat_field_wound(obj/item/organ/external/part, datum/choice)
+	if(part.is_robotic() || part.open != ORGAN_CLOSED || !choice || QDELETED(choice))
+		return FALSE
+	if(choice == part)
+		if(field_care == "suture")
+			return part.bleeding_amount > 0
+		return field_care != "burn" && stop_bleeding && part.bleeding_amount > 0 && !part.bleedsuppress
+	var/datum/field_wound/wound = choice
+	if(!(wound in part.field_wounds))
+		return FALSE
+	if(field_care == "suture")
+		return wound.open_rate && !wound.closed && (wound.grade > 1 || wound.bleeding())
+	if(wound.covered || wound.closed)
+		return FALSE
+	if(istype(wound, /datum/field_wound/burn))
+		return field_care == "burn" || field_care == "both"
+	return field_care != "burn" && (wound.open_rate || heal_brute)
+
+/obj/item/stack/medical/proc/field_care_options(obj/item/organ/external/part)
+	var/list/options = list()
+	if(can_treat_field_wound(part, part))
+		options[part.has_arterial_bleeding() ? "Повреждённый крупный сосуд" : "Наружное кровотечение"] = part
+	for(var/i in 1 to length(part.field_wounds))
+		var/datum/field_wound/wound = part.field_wounds[i]
+		if(can_treat_field_wound(part, wound))
+			options["[i]. [wound.describe(part)]"] = wound
+	return options
+
+/obj/item/stack/medical/proc/choose_field_wound(mob/living/user, obj/item/organ/external/part)
+	var/list/options = field_care_options(part)
+	if(!length(options))
+		return null
+	if(length(options) == 1 || !user.client)
+		return options[options[1]]
+	var/choice = tgui_input_list(user, "Какую травму обработать?", part.declent_ru_base(NOMINATIVE), options)
+	return options[choice]
+
+/obj/item/stack/medical/proc/finish_field_care(mob/living/user, mob/living/carbon/human/patient, obj/item/organ/external/part, datum/choice)
+	if(field_care == "emergency")
+		var/list/sources = list()
+		for(var/obj/item/organ/external/limb as anything in patient.bodyparts)
+			if(limb.open == ORGAN_CLOSED && !limb.is_robotic() && limb.surface_bleeding() > limb.bleedsuppress)
+				sources += limb
+		if(!length(sources) || !use(1))
+			return FALSE
+		for(var/obj/item/organ/external/limb as anything in sources)
+			limb.suppress_bloodloss(user, patient, bleedsuppress, stop_bleeding)
+			for(var/datum/field_wound/wound as anything in limb.field_wounds)
+				if(wound.bleeding())
+					wound.covered = TRUE
+	else
+		if(!can_treat_field_wound(part, choice))
+			return FALSE
+		if(choice == part && field_care == "suture" && part.has_arterial_bleeding() && !part.tourniquet && !part.bleedsuppress && !part.has_assisted_pressure() && patient.left_hand_bleed_suppress_lib != part && patient.right_hand_bleed_suppress_lib != part)
+			patient.balloon_alert(user, "сначала прижмите или перевяжите рану!")
+			return FALSE
+		if(!use(1))
+			return FALSE
+		if(choice == part)
+			if(field_care == "suture")
+				part.bleeding_amount = 0
+				part.bleedsuppress = 0
+			else
+				part.suppress_bloodloss(user, patient, bleedsuppress, stop_bleeding)
+		else
+			var/datum/field_wound/wound = choice
+			if(field_care == "suture")
+				wound.closed = TRUE
+			else
+				wound.covered = TRUE
+	patient.balloon_alert(user, field_care == "suture" ? "наложены швы" : "повязка наложена")
+	playsound(user, field_care == "burn" ? 'sound/items/ointment_spreading.ogg' : 'sound/items/bandage.ogg', 30, TRUE)
+	patient.UpdateDamageIcon()
+	return TRUE
+
+/obj/item/stack/medical/proc/human_heal(mob/living/carbon/human/target, mob/user, obj/item/organ/external/affecting)
+	if(!affecting)
+		affecting = target.get_organ(get_priority_targeting(target, user))
 
 	target.balloon_alert(user, "применено")
 	CALCULATE_SKILL_MOD(user, HEAL_AMOUNT_MOD, skill_amount_mod)
@@ -143,7 +237,7 @@
 	if(LAZYLEN(affecting.children))
 		achildlist = affecting.children.Copy()
 	var/parenthealed = FALSE
-	while(rembrute + remburn > 0) // Don't bother if there's not enough leftover heal
+	while(!target.uses_field_trauma() && rembrute + remburn > 0) // Don't bother if there's not enough leftover heal
 		var/obj/item/organ/external/organ
 		if(LAZYLEN(achildlist))
 			organ = pick_n_take(achildlist) // Pick a random children and then remove it from the list
@@ -198,6 +292,13 @@
 
 	var/mob/living/carbon/human/human_target = target
 	var/obj/item/organ/external/target_bodypart = target.get_organ(user.zone_selected)
+	if(field_care && human_target.uses_field_trauma())
+		if(length(target_bodypart?.field_wounds) || target_bodypart?.bleeding_amount || field_care == "emergency")
+			return
+		for(var/obj/item/organ/external/part as anything in human_target.bodyparts)
+			if(!part.is_robotic() && length(field_care_options(part)))
+				return part.limb_zone
+		return
 	var/accept = call(src, filter_proc)(arglist(list(current = target_bodypart, max = null)))
 	if(accept) //selected zone are accepted, no auto priority
 		return
@@ -259,6 +360,7 @@
 // MARK: Bruise Packs
 
 /obj/item/stack/medical/bruise_pack
+	field_care = "dress"
 	name = "roll of gauze"
 	singular_name = "gauze length"
 	desc = "Отрезок марли, скатанный в аккуратный рулон с фиксаторами на конце. \
@@ -307,14 +409,14 @@
 	icon_state = "gauze_[amount >= 5 ? 3 : (amount >= 3 ? 2 : 1)]"
 
 /obj/item/stack/medical/bruise_pack/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	. = ..()
-	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !ishuman(target))
-		return .
-	if(!get_amount())
-		target.balloon_alert(user, "недостаточно!")
+	if(!ishuman(target))
+		return ..()
+	var/obj/item/organ/external/affecting = target.get_organ(get_priority_targeting(target, user, def_zone))
+	. = ..(target, user, params, def_zone, skip_attack_anim, affecting)
+	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || QDELETED(affecting))
 		return ATTACK_CHAIN_PROCEED
-	var/selected_zone = get_priority_targeting(target, user, def_zone)
-	var/obj/item/organ/external/affecting = target.get_organ(selected_zone)
+	if(target.uses_field_trauma())
+		return .
 	if(affecting.open != ORGAN_CLOSED)
 		target.balloon_alert(user, "неэффективно для такой раны!")
 		. &= ~ATTACK_CHAIN_SUCCESS
@@ -327,9 +429,9 @@
 	if(stop_bleeding && affecting.bleeding_amount > affecting.bleedsuppress)	//so you can't stack bleed suppression
 		affecting.suppress_bloodloss(user, target, bleedsuppress, stop_bleeding)
 		var/obj/item/organ/external/addition_affecting = target.get_affecting_limb_bodypart(affecting)
-		if(addition_affecting)
+		if(addition_affecting && !target.uses_field_trauma())
 			addition_affecting.suppress_bloodloss(user, target, bleedsuppress, stop_bleeding)
-	human_heal(target, user)
+	human_heal(target, user, affecting)
 	target.UpdateDamageIcon()
 	update_icon()
 
@@ -359,6 +461,7 @@
 	icon_state = "gauze_imp_[amount >= 5 ? 3 : (amount >= 3 ? 2 : 1)]"
 
 /obj/item/stack/medical/bruise_pack/military
+	field_care = "emergency"
 	name = "military emergency bandage"
 	singular_name = "emergency bandage"
 	desc = "Специальный комплект для быстрой остановки кровотечения по всему телу. \
@@ -393,6 +496,9 @@
 /obj/item/stack/medical/bruise_pack/military/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ..()
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !ishuman(target))
+		return .
+	var/mob/living/carbon/human/patient = target
+	if(patient.uses_field_trauma())
 		return .
 	var/list/all_zones = list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM,
 		BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND,
@@ -482,6 +588,7 @@
 // MARK: Ointment
 
 /obj/item/stack/medical/ointment
+	field_care = "burn"
 	name = "ointment"
 	desc = "Тюбик медицинской мази, предназначенной для местного применения при лечении ожогов различного характера. \
 			Обладает антисептическим, обезболивающим и охлаждающим действием."
@@ -512,16 +619,14 @@
 	energy_type = /datum/robot_energy_storage/medical/syndicate
 
 /obj/item/stack/medical/ointment/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	. = ..()
-	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !ishuman(target))
-		return .
-
-	if(!get_amount())
-		target.balloon_alert(user, "недостаточно!")
+	if(!ishuman(target))
+		return ..()
+	var/obj/item/organ/external/affecting = target.get_organ(get_priority_targeting(target, user, def_zone))
+	. = ..(target, user, params, def_zone, skip_attack_anim, affecting)
+	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || QDELETED(affecting))
 		return ATTACK_CHAIN_PROCEED
-
-	var/selected_zone = get_priority_targeting(target, user, def_zone)
-	var/obj/item/organ/external/affecting = target.get_organ(selected_zone)
+	if(target.uses_field_trauma())
+		return .
 	if(affecting.open != ORGAN_CLOSED)
 		target.balloon_alert(user, "неэффективно для такой раны!")
 		. &= ~ATTACK_CHAIN_SUCCESS
@@ -534,7 +639,7 @@
 	playsound(user, 'sound/items/ointment_spreading.ogg', 30, TRUE)
 
 	affecting.germ_level = 0
-	human_heal(target, user)
+	human_heal(target, user, affecting)
 	target.UpdateDamageIcon()
 	update_icon()
 
@@ -604,6 +709,7 @@
 // MARK: Synthflesh kit
 
 /obj/item/stack/medical/bruise_pack/synthflesh_kit
+	field_care = "both"
 	name = "synthflesh trauma kit"
 	singular_name = "synthflesh trauma kit"
 	desc = "Набор первой помощи, предназначенный для заживления \
@@ -747,12 +853,12 @@
 	var/selected_zone = get_priority_targeting(target, user, def_zone)
 	var/obj/item/organ/external/affecting = target.get_organ(selected_zone)
 
-	if(!affecting.has_fracture())
+	if(!affecting?.has_fracture())
 		target.balloon_alert(user, "нечего фиксировать!")
 		. &= ~ATTACK_CHAIN_SUCCESS
 		return .
 
-	. = ..()
+	. = ..(target, user, params, def_zone, skip_attack_anim, affecting)
 
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.))
 		return .
@@ -761,6 +867,11 @@
 		target.balloon_alert(user, "недостаточно!")
 		return ATTACK_CHAIN_PROCEED
 
+	if(QDELETED(affecting) || affecting.owner != target || !affecting.has_fracture())
+		return ATTACK_CHAIN_PROCEED
+	if(!affecting.fracture.can_splint)
+		target.balloon_alert(user, "сначала вправьте перелом!")
+		return ATTACK_CHAIN_PROCEED
 	if(!(affecting.limb_zone in available_splint_zones))
 		target.balloon_alert(user, "не является конечностью!")
 		. &= ~ATTACK_CHAIN_SUCCESS
@@ -768,7 +879,7 @@
 
 	if(affecting.is_splinted())
 		target.balloon_alert(user, "здесь уже есть шина!")
-		if(tgui_alert(user, "Вы хотите снять шину с [affecting.declent_ru(GENITIVE)] [target.declent_ru(GENITIVE)]?", "Снятие шины", list("Да", "Нет")) != "Да" || !target.Adjacent(user))
+		if(tgui_alert(user, "Вы хотите снять шину с [affecting.declent_ru(GENITIVE)] [target.declent_ru(GENITIVE)]?", "Снятие шины", list("Да", "Нет")) != "Да" || !target.Adjacent(user) || affecting.owner != target)
 			return ATTACK_CHAIN_BLOCKED_ALL
 		affecting.remove_splint()
 		target.balloon_alert(user, "шина снята")
@@ -831,6 +942,7 @@
 // MARK: Suture
 
 /obj/item/stack/medical/suture
+	field_care = "suture"
 	name = "suture kit"
 	singular_name = "suture thread"
 	desc = "Набор с хирургической иглой и специальной нитью для сшивания ран \
@@ -872,20 +984,21 @@
 		. &= ~ATTACK_CHAIN_SUCCESS
 		return .
 
+	if(target.uses_field_trauma())
+		return ..(target, user, params, def_zone, skip_attack_anim, affecting)
+
 	if(affecting.bleeding_amount <= 0)
 		target.balloon_alert(user, "нечего зашивать!")
 		. &= ~ATTACK_CHAIN_SUCCESS
 		return .
 
-	. = ..()
+	. = ..(target, user, params, def_zone, skip_attack_anim, affecting)
 
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.))
 		return .
 
-	if(!get_amount())
-		target.balloon_alert(user, "недостаточно!")
+	if(QDELETED(affecting) || affecting.owner != target || !affecting.bleeding_amount || !get_amount())
 		return ATTACK_CHAIN_PROCEED
-
 	if(affecting.open != ORGAN_CLOSED)
 		target.balloon_alert(user, "неэффективно для такой раны!")
 		. &= ~ATTACK_CHAIN_SUCCESS
@@ -900,7 +1013,7 @@
 		CALCULATE_SKILL_MOD(user, HEAL_AMOUNT_MOD, skill_amount_mod)
 		affecting.heal_bleeding(user, target, bleeding_heal * skill_amount_mod, damage)
 		var/obj/item/organ/external/addition_affecting = target.get_affecting_limb_bodypart(affecting)
-		if(addition_affecting)
+		if(addition_affecting && !target.uses_field_trauma())
 			addition_affecting.heal_bleeding(user, target, bleeding_heal * skill_amount_mod, 0)
 		target.updatehealth("[name] heal")
 	target.balloon_alert(user, "рана зашита")

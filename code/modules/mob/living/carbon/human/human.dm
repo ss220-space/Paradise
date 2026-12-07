@@ -533,7 +533,7 @@
 		if(href_list["embedded_object"])
 			var/obj/item/organ/external/bodypart = locateUID(href_list["embedded_limb"])
 
-			if(QDELETED(bodypart) || !LAZYLEN(bodypart.embedded_objects))
+			if(QDELETED(bodypart) || bodypart.owner != src || !LAZYLEN(bodypart.embedded_objects))
 				return
 
 			var/obj/item/thing = locateUID(href_list["embedded_object"])
@@ -548,7 +548,7 @@
 			)
 
 			if(do_after(usr, time_taken, src))
-				if(QDELETED(thing) || QDELETED(bodypart) || thing.loc != bodypart || !LAZYIN(bodypart.embedded_objects, thing))
+				if(QDELETED(thing) || QDELETED(bodypart) || bodypart.owner != src || thing.loc != bodypart || !LAZYIN(bodypart.embedded_objects, thing))
 					return
 				bodypart.remove_embedded_object(thing)
 				apply_damage(thing.embedded_unsafe_removal_pain_multiplier * thing.w_class, def_zone = bodypart)	//It hurts to rip it out, get surgery you dingus.
@@ -572,7 +572,7 @@
 
 		if(href_list["open_fracture_limb"])
 			var/obj/item/organ/external/bodypart = locateUID(href_list["open_fracture_limb"])
-			if(QDELETED(bodypart) || !bodypart.has_fracture() || bodypart.fracture != FRACTURE_TYPE_OPEN)
+			if(QDELETED(bodypart) || bodypart.owner != src || bodypart.fracture != FRACTURE_TYPE_OPEN)
 				return
 			GET_SKILL_LEVEL(usr, /datum/skill/medical/heal, heal_skill_level)
 			if(heal_skill_level < SKILL_LEVEL_BEGINNER)
@@ -584,16 +584,20 @@
 				reattach_chance = min(100, reattach_chance * 2)
 			if(!do_after(usr, 10 SECONDS, src, max_interact_count = 1))
 				return
-			if(QDELETED(bodypart) || !bodypart.has_fracture() || bodypart.fracture != FRACTURE_TYPE_OPEN)
+			if(QDELETED(bodypart) || bodypart.owner != src || bodypart.fracture != FRACTURE_TYPE_OPEN)
 				return
 			bodypart.owner.emote("scream")
 			if(prob(reattach_chance)) //success
 				bodypart.fracture = FRACTURE_TYPE_CLOSED
+				bodypart.broken_description = bodypart.fracture.description
+				bodypart.fracture_recovery = 0
 				balloon_alert(usr, "кость вправлена")
 				return
 			bodypart.owner.custom_pain("Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)] горит огнем!")
 			bodypart.external_receive_damage(brute = bodypart.fracture.reattach_fail_damage)
-			bodypart.bleeding_amount = min(bodypart.bleeding_amount, bodypart.max_bleeding_amount)
+			if(!bodypart.has_arterial_bleeding())
+				bodypart.bleeding_amount = min(bodypart.bleeding_amount + 1, bodypart.max_bleeding_amount)
+				add_bleeding_bodypart(bodypart)
 			return
 
 	if(href_list["criminal"])
@@ -1010,7 +1014,7 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 		balloon_alert(usr, "обнаружение пульса...")
 
 	sleep(10) // so balloon_alerts won't overlap each other
-	if(src.pulse)
+	if(uses_field_trauma() ? handle_pulse(0) : pulse)
 		balloon_alert(usr, "пульс есть, измерение...")
 	else
 		balloon_alert(usr, "пульса нет!")//it is REALLY UNLIKELY that a dead person would check his
@@ -1526,6 +1530,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		ratvar.soul_devoured++
 	return ..()
 
+/mob/living/carbon/human/proc/cpr_airway_accessible()
+	return check_has_mouth() && !(head?.flags_cover & HEADCOVERSMOUTH) && (!(wear_mask?.flags_cover & MASKCOVERSMOUTH) || wear_mask.up)
+
 /mob/living/carbon/human/proc/do_cpr(mob/living/carbon/human/target_human)
 	GET_SKILL_LEVEL(src, /datum/skill/medical/heal, heal_skill_level)
 	if(heal_skill_level < SKILL_LEVEL_BASIC)
@@ -1536,17 +1543,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
 		balloon_alert(src, "цель мертва!")
 		return
-	if(!check_has_mouth())
-		balloon_alert(src, "у вас нет рта!")
-		return
-	if(!target_human.check_has_mouth())
-		balloon_alert(src, "у цели нет рта!")
-		return
-	if((head && (head.flags_cover & HEADCOVERSMOUTH)) || (wear_mask && (wear_mask.flags_cover & MASKCOVERSMOUTH) && !wear_mask.up))
-		balloon_alert(src, "ваш рот заблокирован!")
-		return
-	if((target_human.head && (target_human.head.flags_cover & HEADCOVERSMOUTH)) || (target_human.wear_mask && (target_human.wear_mask.flags_cover & MASKCOVERSMOUTH) && !target_human.wear_mask.up))
-		balloon_alert(src, "рот цели заблокирован!")
+	var/field_trauma = target_human.uses_field_trauma()
+	if(!field_trauma && (!cpr_airway_accessible() || !target_human.cpr_airway_accessible()))
+		balloon_alert(src, "дыхательные пути недоступны!")
 		return
 	if(target_human.receiving_cpr) // To prevent spam stacking
 		balloon_alert(src, "на цели уже применяют слр!")
@@ -1559,30 +1558,38 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	target_human.receiving_cpr = TRUE
 	var/cpr_power = max(0, heal_skill_level - SKILL_LEVEL_ADVANCED)
 	var/cpr_logged = FALSE
-	while(!QDELETED(target_human) && !QDELETED(src) && target_human.health <= HEALTH_THRESHOLD_CRIT)
+	while(!QDELETED(target_human) && !QDELETED(src) && target_human.needs_field_resuscitation())
 		if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
 			break
 		if(!do_after(src, 4 SECONDS, target_human, NONE))
 			balloon_alert(src, "не двигайтесь во время слр!")
 			break
-		if(QDELETED(target_human) || QDELETED(src) || target_human.health > HEALTH_THRESHOLD_CRIT)
+		if(QDELETED(target_human) || QDELETED(src) || !target_human.needs_field_resuscitation())
 			break
 		if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
 			break
-		target_human.heal_damage_type(15 + cpr_power * 5, OXY)
-		target_human.SetLoseBreath(0)
-		var/paralysis_reduction = (2 + cpr_power) SECONDS
-		target_human.AdjustParalysis(-paralysis_reduction)
+		target_human.last_compression = world.time
+		var/obj/item/organ/internal/lungs/lungs = target_human.get_organ_slot(INTERNAL_ORGAN_LUNGS)
+		if(!field_trauma || (lungs && !lungs.is_dead() && cpr_airway_accessible() && target_human.cpr_airway_accessible()))
+			if(field_trauma)
+				var/turf/location = get_turf(src)
+				lungs.sample_field_atmosphere(target_human, location?.get_air(), assisted = TRUE)
+			else
+				target_human.heal_damage_type(15 + cpr_power * 5, OXY)
+				target_human.SetLoseBreath(0)
+			to_chat(target_human, span_notice("Вы чувствуете движение воздуха в лёгких."))
+		if(!field_trauma)
+			var/paralysis_reduction = (2 + cpr_power) SECONDS
+			target_human.AdjustParalysis(-paralysis_reduction)
+			target_human.try_cpr_status_cure(heal_skill_level)
 		visible_message(
 			span_danger("[src] успешно провод[PLUR_IT_YAT(src)] СЛР на [target_human.declent_ru(PREPOSITIONAL)]."),
 			ignored_mobs = src
 		)
 		target_human.balloon_alert(src, "слр проведена")
-		to_chat(target_human, span_notice("Вы чувствуете поток свежего воздуха, идущего в ваши лёгкие."))
 		if(!cpr_logged)
 			add_attack_logs(src, target_human, "CPRed", ATKLOG_ALL)
 			cpr_logged = TRUE
-		target_human.try_cpr_status_cure(heal_skill_level)
 	if(!QDELETED(target_human))
 		target_human.receiving_cpr = FALSE
 	return TRUE
@@ -1613,6 +1620,8 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	return FALSE
 
 /mob/living/carbon/human/InCritical()
+	if(uses_field_trauma())
+		return stat == UNCONSCIOUS && needs_field_resuscitation()
 	return (health <= HEALTH_THRESHOLD_CRIT && stat == UNCONSCIOUS)
 
 /mob/living/carbon/human/IsAdvancedToolUser()
@@ -2015,10 +2024,13 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 				continue
 			modifier += bodypart.fracture.workspeed_mod
 
+	var/field_profile = uses_field_trauma()
+	var/selected_modifier = field_profile ? /datum/actionspeed_modifier/fractures/surgery : /datum/actionspeed_modifier/fractures
+	remove_actionspeed_modifier(field_profile ? /datum/actionspeed_modifier/fractures : /datum/actionspeed_modifier/fractures/surgery)
 	if(modifier)
-		add_or_update_variable_actionspeed_modifier(/datum/actionspeed_modifier/fractures, multiplicative_slowdown = modifier)
+		add_or_update_variable_actionspeed_modifier(selected_modifier, multiplicative_slowdown = modifier)
 	else
-		remove_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+		remove_actionspeed_modifier(selected_modifier)
 
 /mob/living/carbon/human/proc/update_fractures_fall()
 	var/static/list/possible_limbs = list(

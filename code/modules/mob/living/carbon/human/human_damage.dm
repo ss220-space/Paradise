@@ -10,7 +10,8 @@
 		total_brute += bodypart.brute_dam //calculates health based on organ brute and burn
 		total_burn += bodypart.burn_dam
 
-	set_health(round(maxHealth - getOxyLoss() - getToxLoss() - getCloneLoss() - total_burn - total_brute, DAMAGE_PRECISION))
+	var/toxic_damage = uses_field_trauma() ? 0 : getToxLoss()
+	set_health(round(maxHealth - getOxyLoss() - toxic_damage - getCloneLoss() - total_burn - total_brute, DAMAGE_PRECISION))
 	update_stat("updatehealth([reason])", should_log)
 	update_stamina()
 
@@ -27,7 +28,7 @@
 		remove_movespeed_modifier(/datum/movespeed_modifier/damage_slowdown_flying)
 		return
 
-	var/health_deficiency = max((maxHealth - health), staminaloss) - shock_reduction()
+	var/health_deficiency = (uses_field_trauma() ? staminaloss : max(maxHealth - health, staminaloss)) - shock_reduction()
 	if(health_deficiency >= 40)
 		add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/damage_slowdown, multiplicative_slowdown = health_deficiency / 75)
 		add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/damage_slowdown_flying, multiplicative_slowdown = health_deficiency / 25)
@@ -56,7 +57,8 @@
 		if(sponge)
 			sponge.damage = clamp(round(sponge.damage + amount, DAMAGE_PRECISION), 0, 120)
 			if(sponge.damage >= 120 && stat != DEAD)
-				visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
+				if(!uses_field_trauma())
+					visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
 				death()
 	if(updating_health)
 		update_stat("adjustBrainLoss")
@@ -71,7 +73,8 @@
 		if(sponge)
 			sponge.damage = clamp(round(amount, DAMAGE_PRECISION), 0, 120)
 			if(sponge.damage >= 120 && stat != DEAD)
-				visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
+				if(!uses_field_trauma())
+					visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
 				death()
 	if(updating_health)
 		update_stat("setBrainLoss")
@@ -267,6 +270,25 @@
 		return STATUS_UPDATE_NONE
 	return ..()
 
+/mob/living/carbon/human/getToxLoss()
+	// Old callers (detox drugs, vomiting and objectives) read the actual circulating dose.
+	return ..() + reagents?.get_reagent_amount(/datum/reagent/toxic_metabolites)
+
+/mob/living/carbon/human/store_tox_loss(amount)
+	if(!reagents)
+		return ..()
+	var/present = reagents.get_reagent_amount(/datum/reagent/toxic_metabolites)
+	if(!uses_field_trauma())
+		..(amount)
+		if(present)
+			reagents.del_reagent(/datum/reagent/toxic_metabolites)
+		return
+	toxloss = 0
+	if(amount > present)
+		reagents.add_reagent(/datum/reagent/toxic_metabolites, amount - present, reagtemp = bodytemperature, no_react = TRUE, endogenous = TRUE)
+	else if(amount < present)
+		reagents.remove_reagent(/datum/reagent/toxic_metabolites, present - amount, safety = TRUE)
+
 /mob/living/carbon/human/adjustToxLoss(
 	amount = 0,
 	updating_health = TRUE,
@@ -331,7 +353,7 @@
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		if(!affect_robotic && bodypart.is_robotic())
 			continue
-		if(bodypart.brute_dam + bodypart.burn_dam < bodypart.max_damage)
+		if((uses_field_trauma() && !bodypart.is_robotic()) || bodypart.brute_dam + bodypart.burn_dam < bodypart.max_damage)
 			parts += bodypart
 	return parts
 

@@ -160,6 +160,8 @@
 	AddComponent(/datum/component/surgery_initiator/limb, forced_surgery = application_surgery)
 
 /obj/item/organ/external/Destroy()
+	clear_field_wounds()
+	clear_assisted_pressure()
 	if(parent)
 		LAZYREMOVE(parent.children, src)
 		parent = null
@@ -220,7 +222,12 @@
 
 	owner.bodyparts_by_name[limb_zone] = src
 	owner.bodyparts |= src
-	if(bleeding_amount > 0 || has_internal_bleeding() || LAZYLEN(embedded_objects) || open)
+	if(field_wounds_initialized)
+		if(owner.uses_field_trauma())
+			owner.using_field_wounds = TRUE
+		else
+			export_field_wounds()
+	if(surface_bleeding() > 0 || has_internal_bleeding() || LAZYLEN(embedded_objects) || open)
 		owner.bleeding_bodyparts |= src
 
 	for(var/atom/movable/thing in src)
@@ -237,6 +244,8 @@
 
 	var/mob/living/carbon/human/organ_owner = owner	// we need to have a reference since its nullified in parent proc
 
+	COOLDOWN_RESET(src, recent_pain_load)
+	clear_assisted_pressure()
 	remove_splint(silent = TRUE)
 	remove_all_embedded_objects()
 	remove_tourniquet()
@@ -314,10 +323,20 @@
 	forced = FALSE,
 	updating_health = TRUE,
 	silent = FALSE,
+	transferred = FALSE,
+	direct_impact = FALSE,
 )
 	if(owner && HAS_TRAIT(owner, TRAIT_GODMODE))
 		return FALSE
 
+	var/field_trauma = !is_robotic() && owner?.uses_field_trauma()
+	var/localized_hit = field_trauma && direct_impact && !transferred
+	var/obj/projectile/solid_projectile = isprojectile(used_weapon) ? used_weapon : null
+	var/localized_blunt = localized_hit && !sharp && !solid_projectile?.causes_puncture
+	if(field_trauma)
+		import_field_wounds()
+	else if(field_wounds_initialized)
+		export_field_wounds()
 	var/basic_brute = brute
 	var/brute_was = brute_dam
 	var/burn_was = burn_dam
@@ -339,11 +358,11 @@
 			burn *= owner.get_incoming_damage_modifier(burn, BURN, limb_zone, sharp, used_weapon)
 
 		// High brute damage or sharp objects may damage internal organs; distributed damage doesn't inflict it
-		var/pass_internal_organ_damage = brute_dam >= max_damage
+		var/pass_internal_organ_damage = field_trauma ? (brute > 0 && has_deep_field_wound()) : brute_dam >= max_damage
 		pass_internal_organ_damage = pass_internal_organ_damage || (prob(LIMB_DMG_PROB) && ((sharp && brute >= LIMB_SHARP_THRESH_INT_DMG) || brute >= LIMB_THRESH_INT_DMG))
 		pass_internal_organ_damage = pass_internal_organ_damage || (has_fracture() && fracture.pass_internal_organ_damage)
 		pass_internal_organ_damage = pass_internal_organ_damage && LAZYLEN(internal_organs)
-		if(pass_internal_organ_damage)
+		if(pass_internal_organ_damage && !localized_blunt && !(localized_hit && limb_zone == BODY_ZONE_HEAD && solid_projectile?.causes_puncture))
 			var/obj/item/organ/internal/internal_organ = pick(internal_organs)
 			// Pass full damage if an internal organ is dead
 			var/internal_damage = min(internal_organ.max_damage - internal_organ.damage, brute * 0.5)
@@ -360,7 +379,8 @@
 	var/original_burn = burn
 
 	if(!silent && brute && has_fracture() && owner?.has_pain() && prob(40))
-		INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")	// Getting hit on broken hand hurts
+		if(!field_trauma)
+			INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
 	else if(brute && prob((brute + burn) * 4))
 		remove_splint(splint_break = TRUE, silent = silent)	// Taking damage to splinted limbs removes the splints
 
@@ -372,14 +392,30 @@
 	else
 		add_autopsy_data(null, brute + burn)
 
-	if(!forced && owner)
+	if(!forced && owner && !localized_blunt)
 		// See if internal bleeding/fracture has place; distributed damage doesn't inflict it
 		try_internal_bleeding(brute, silent)
-		try_arterial_bleeding(brute, sharp, silent)
-		try_fracture(brute, silent)
+		try_arterial_bleeding(brute, sharp || (field_trauma && solid_projectile?.causes_puncture), silent)
+		var/bone_load = brute
+		if(field_trauma)
+			if(sharp && !solid_projectile)
+				bone_load *= 0.6
+			if(has_fracture() && !is_splinted())
+				bone_load *= 1.4
+		try_fracture(bone_load, silent)
 
 	// Need to update health, but need a reference in case the below checks cuts off a limb.
 	var/mob/living/carbon/organ_owner = owner
+
+	if(field_trauma)
+		var/catastrophic = max(brute, burn) >= max_damage || (has_deep_field_wound() && max(brute, burn) >= max_damage * 0.5)
+		record_field_wound(brute, burn, !transferred && sharp, transferred ? null : solid_projectile, silent, localized_hit, forced)
+		if(!forced && brute > 0 && catastrophic && !cannot_amputate && (dismember_at_max_damage || (sharp && prob(brute / 2))))
+			droplimb(clean = FALSE, disintegrate = burn > brute ? DROPLIMB_BURN : DROPLIMB_SHARP, silent = silent)
+			return TRUE
+		if(updating_health)
+			organ_owner.updatehealth("field wound")
+		return update_state()
 
 	var/remaining_health = max_damage - (brute_dam + burn_dam)
 	// Make sure we don't exceed the maximum damage a limb can take before dismembering
@@ -439,7 +475,7 @@
 				// And pass the pain around
 				var/obj/item/organ/external/picked_part = pick(possible_points)
 				// If the damage was reduced before, don't reduce it again
-				picked_part.external_receive_damage(brute, burn, blocked, sharp, used_weapon, forbidden_limbs, TRUE, FALSE, silent)
+				picked_part.external_receive_damage(brute, burn, blocked, sharp, used_weapon, forbidden_limbs, TRUE, FALSE, silent, transferred = TRUE)
 
 			// We've ensured all damage to the mob is retained, now let's drop it, if necessary
 			var/limb_dropped = FALSE
@@ -455,12 +491,13 @@
 					limb_dropped = TRUE
 				if(!limb_dropped && original_burn && prob(original_burn / 2))
 					droplimb(clean = FALSE, disintegrate = DROPLIMB_BURN, silent = silent)
-	if(burn >= MIN_BURN_DAMAGE_FOR_STOP_BLEEDING)
+	if(!field_trauma && burn >= MIN_BURN_DAMAGE_FOR_STOP_BLEEDING)
 		if(bleeding_amount > 0 && !has_arterial_bleeding()) //can not stop arterial bleeding
 			var/bleeding_heal = min(bleeding_amount, burn * BURN_DAMAGE_STOP_BLEEDING_MOD)
 			bleeding_amount = round(bleeding_amount - bleeding_heal, BLEEDING_PRECISION)
 
-	calculate_take_bleeding(brute, burn, basic_brute, sharp, remaining_health)
+	if(!field_trauma)
+		calculate_take_bleeding(brute, burn, basic_brute, sharp, remaining_health)
 
 	if(updating_health && (QDELETED(src) || loc != organ_owner || brute_dam != brute_was || burn_dam != burn_was))
 		organ_owner?.updatehealth("limb receive damage")
@@ -500,6 +537,17 @@
 	var/brute_was = brute_dam
 	var/burn_was = burn_dam
 
+	if(!is_robotic() && owner?.uses_field_trauma())
+		import_field_wounds()
+		advance_field_wounds(brute_heal = max(0, brute), burn_heal = max(0, burn))
+		if(internal)
+			mend_fracture()
+			stop_internal_bleeding()
+		if(updating_health)
+			owner.updatehealth("field wound healing")
+		return update_state()
+	if(field_wounds_initialized)
+		export_field_wounds()
 	if(brute > 0 && bleeding_amount > 0)
 		var/bleeding_heal = brute * HEAL_DAMAGE_TO_BLEEDING_MOD
 		bleeding_amount -= round(bleeding_heal, BLEEDING_PRECISION)
@@ -507,7 +555,7 @@
 		var/min_brute_from_bleeding = bleeding_amount * MIN_DAMAGE_FROM_BLEEDING_MOD
 		if(brute_dam - brute < min_brute_from_bleeding)
 			// can not full heal bleeding bodypart
-			brute = brute_dam - min_brute_from_bleeding
+			brute = max(0, brute_dam - min_brute_from_bleeding)
 
 	brute_dam = max(round(brute_dam - brute, DAMAGE_PRECISION), 0)
 	burn_dam  = max(round(burn_dam - burn, DAMAGE_PRECISION), 0)
@@ -581,6 +629,9 @@
 This function completely restores a damaged organ to perfect condition.
 */
 /obj/item/organ/external/rejuvenate()
+	clear_field_wounds()
+	fracture_recovery = 0
+	internal_clot_progress = 0
 	damage_state = "00"
 	surgeryize()
 	heal_status_wounds(ALL)
@@ -708,7 +759,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 	if(inflicted_damage < LIMB_BONE_CRACK_MIN_DMG)
 		return FALSE //too low damage - no fracture
 
-	if(brute_dam + burn_dam + inflicted_damage <= min_broken_damage)
+	var/structural_load = field_impact_load(inflicted_damage)
+	if(structural_load <= min_broken_damage)
 		return FALSE //bodypart is not damaged enough - no fracture
 
 	if(!prob(inflicted_damage * owner.dna.species.bonefragility * owner.physiology.bone_fragility))
@@ -730,11 +782,13 @@ Note that amputating the affected organ does in fact remove the infection from t
 /obj/item/organ/external/proc/try_internal_bleeding(inflicted_damage, silent = FALSE)
 	if(inflicted_damage <= LIMB_INT_BLEEDING_MIN_DMG)
 		return FALSE
-	if(brute_dam + burn_dam + inflicted_damage <= min_internal_bleeding_damage)
+	if(field_impact_load(inflicted_damage) <= min_internal_bleeding_damage)
 		return FALSE
 	if(!prob(inflicted_damage))
 		return FALSE
 	if(internal_bleeding(silent))
+		if(owner.uses_field_trauma())
+			internal_bleed_severity = clamp(inflicted_damage / 25, 1, 3)
 		add_attack_logs(owner, null, "Suffered internal bleeding to [src](Damage: [inflicted_damage], Organ HP: [max_damage - (brute_dam + burn_dam) ])")
 		return TRUE
 	return FALSE
@@ -743,10 +797,13 @@ Note that amputating the affected organ does in fact remove the infection from t
 	if(inflicted_damage <= LIMB_ARTERIAL_BLEEDING_MIN_DMG)
 		return FALSE
 
-	if(brute_dam + burn_dam + inflicted_damage <= min_arterial_bleeding_damage)
+	if(field_impact_load(inflicted_damage) <= min_arterial_bleeding_damage)
 		return FALSE
 
-	if(!prob(inflicted_damage * LIMB_ARTERIAL_BLEEDING_CHANCE_MOD))
+	var/chance = inflicted_damage * LIMB_ARTERIAL_BLEEDING_CHANCE_MOD
+	if(!sharp && owner?.uses_field_trauma())
+		chance *= 0.25
+	if(!prob(chance))
 		return FALSE
 
 	if(arterial_bleeding(silent))
@@ -825,13 +882,19 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	if(!QDELETED(src) && parent)
 		LAZYREMOVE(parent.children, src)
-		if(!nodamage)
+		if(!nodamage && victim?.uses_field_trauma() && !is_robotic() && !parent.is_robotic())
+			// The detached limb keeps its own wounds. A traumatic amputation creates a new source on the stump.
+			if(!clean)
+				parent.import_field_wounds()
+				parent.record_field_wound(18, 0, TRUE, silent = silent)
+				parent.arterial_bleeding(silent)
+		else if(!nodamage)
 			var/total_brute = brute_dam
 			var/total_burn = burn_dam
 			for(var/obj/item/organ/external/childpart as anything in children) //Factor in the children's brute and burn into how much will transfer
 				total_brute += childpart.brute_dam
 				total_burn += childpart.burn_dam
-			parent.external_receive_damage(total_brute, total_burn, forced = TRUE, updating_health = FALSE, silent = silent) //Transfer the full damage to the parent, bypass limb damage reduction.
+			parent.external_receive_damage(total_brute, total_burn, forced = TRUE, updating_health = FALSE, silent = silent, transferred = TRUE) //Transfer the full damage to the parent, bypass limb damage reduction.
 		parent = null
 		setDir(SOUTH)
 
@@ -843,8 +906,9 @@ Note that amputating the affected organ does in fact remove the infection from t
 		if(DROPLIMB_SHARP)
 			if(!QDELETED(src))
 				compile_icon()
-				brute_dam = 0
-				burn_dam = 0  //Reset the damage on the limb; the damage should have transferred to the parent; we don't want extra damage being re-applied when then limb is re-attached
+				if(!field_wounds_initialized)
+					brute_dam = 0
+					burn_dam = 0  //Reset the damage on the limb; the damage should have transferred to the parent; we don't want extra damage being re-applied when then limb is re-attached
 
 			if(!clean && !QDELETED(dropped_part))	// we need to separate this in case [remove()] returned smth else but our src
 				dropped_part.add_mob_blood(victim)
@@ -952,15 +1016,17 @@ Note that amputating the affected organ does in fact remove the infection from t
 				if(childpart.limb_zone == BODY_ZONE_PRECISE_GROIN)
 					for(var/obj/item/organ/external/groinpart as anything in childpart.children)
 						groinpart.compile_icon()
-						groinpart.brute_dam = 0
-						groinpart.burn_dam = 0
+						if(!groinpart.field_wounds_initialized)
+							groinpart.brute_dam = 0
+							groinpart.burn_dam = 0
 						var/atom/movable/groin_thing = groinpart.remove(organ_owner, special)
 						if(!QDELETED(groin_thing))
 							groin_thing.forceMove(drop_loc)
 					continue
 				childpart.compile_icon()
-				childpart.brute_dam = 0
-				childpart.burn_dam = 0
+				if(!childpart.field_wounds_initialized)
+					childpart.brute_dam = 0
+					childpart.burn_dam = 0
 				var/atom/movable/thing = childpart.remove(organ_owner, special)
 				if(!QDELETED(thing))
 					thing.forceMove(drop_loc)
@@ -1021,9 +1087,12 @@ Note that amputating the affected organ does in fact remove the infection from t
 	if(has_internal_bleeding() || cannot_internal_bleed)
 		return FALSE
 
+	internal_clot_progress = 0
+	internal_bleed_severity = 1
 	status |= ORGAN_INT_BLEED
 	owner.add_bleeding_bodypart(src)
-	INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
+	if(!silent && !owner.uses_field_trauma())
+		INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
 
 	if(owner && !silent)
 		owner.custom_pain("Вы чувствуете, как что-то разорвалось внутри [GEND_YOURS(src)] [declent_ru(GENITIVE)]!")
@@ -1057,7 +1126,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	bleeding_amount = LIMB_ARTERIAL_BLEEDING_SIZE
 	owner.add_bleeding_bodypart(src)
-	INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
+	if(!silent && !owner.uses_field_trauma())
+		INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
 
 	if(owner && !silent)
 		owner.custom_pain("Из ваш[GEND_HIS_HER(src)] [declent_ru(GENITIVE)] хлещет кровь!")
@@ -1070,7 +1140,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	return bleeding_amount > max_bleeding_amount
 
 /obj/item/organ/external/proc/has_heavy_bleeding()
-	return bleeding_amount > 0.5 * max_bleeding_amount
+	return surface_bleeding() > 0.5 * max_bleeding_amount
 
 /obj/item/organ/external/proc/stop_arterial_bleeding()
 	if(owner && HAS_TRAIT(owner, TRAIT_NO_BLOOD))
@@ -1087,6 +1157,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 /obj/item/organ/external/proc/stop_bleeding()
 	bleeding_amount = 0
+	for(var/datum/field_wound/wound as anything in field_wounds)
+		wound.clotted = TRUE
 
 /obj/item/organ/external/proc/fracture(silent = FALSE, datum/fracture_type/new_fracture = FRACTURE_TYPE_CLOSED)
 	if(!CONFIG_GET(flag/bones_can_break))
@@ -1108,9 +1180,13 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 		playsound(owner, SFX_BONEBREAK, 150, TRUE)
 
-		if(owner.has_pain())
+		if(owner.has_pain() && !owner.uses_field_trauma())
 			INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
 
+	fracture_recovery = 0
+	if(new_fracture.is_open)
+		remove_splint(silent = TRUE)
+		owner?.add_bleeding_bodypart(src)
 	fracture = new_fracture
 	status |= ORGAN_BROKEN
 	broken_description = fracture.description
@@ -1191,6 +1267,9 @@ Note that amputating the affected organ does in fact remove the infection from t
 /obj/item/organ/external/robotize(make_tough = FALSE, company, convert_all = TRUE)
 	. = ..()
 
+	clear_field_wounds()
+	fracture_recovery = 0
+	internal_clot_progress = 0
 	status &= ~ORGAN_INT_BLEED
 	status &= ~ORGAN_SPLINTED
 	status &= ~ORGAN_DEAD
@@ -1285,6 +1364,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 	return FALSE
 
 /obj/item/organ/external/proc/is_usable()
+	if(wound_prevents_use())
+		return FALSE
 	if((is_robotic() && get_damage() >= max_damage) && !tough) //robot limbs just become inoperable at max damage
 		return FALSE
 	if(owner && HAS_TRAIT(owner, TRAIT_I_WANT_BRAINS))

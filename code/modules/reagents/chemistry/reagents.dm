@@ -214,7 +214,7 @@
 	return
 
 // Called when two reagents of the same are mixing.
-/datum/reagent/proc/on_merge(data)
+/datum/reagent/proc/on_merge(data, amount)
 	return
 
 // Called in on_merge() proc if reagent can carry diseases
@@ -370,8 +370,6 @@
 		return
 
 	REMOVE_TRAIT(M, TRAIT_FAKEDEATH, id)
-	if(M.healthdoll)
-		M.healthdoll.cached_healthdoll_overlays.Cut()
 	M.updatehealth("fakedeath reagent end")
 
 /datum/reagent/proc/taste_amplification(mob/living/user)

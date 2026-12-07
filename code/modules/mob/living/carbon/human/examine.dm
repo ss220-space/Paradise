@@ -218,6 +218,25 @@
 					msg += span_deadsay(" [GEND_HIS_HER_CAP(src)] душа покинула тело")
 		msg += span_deadsay("...\n")
 
+	if(!appears_dead && uses_field_trauma() && !HAS_TRAIT(src, TRAIT_NO_BREATH) && user.Adjacent(src))
+		var/rate = field_respiratory_rate()
+		if(!rate && undergoing_cardiac_arrest())
+			msg += span_deadsay("Выглядит безжизненно. Самостоятельного дыхания не видно.\n")
+		else if(!rate)
+			msg += span_warning("Самостоятельного дыхания не видно.\n")
+		else if(field_airway_patency() < 0.7)
+			msg += span_warning("Воздух со свистом проходит через обожжённые дыхательные пути.\n")
+		else if(rate > 20 && field_breath_depth() < 0.75)
+			msg += span_warning("Дыхание частое и поверхностное, грудная клетка едва поднимается.\n")
+		else if(field_breath_depth() < 0.75)
+			msg += span_warning("Грудная клетка приподнимается лишь немного, дыхание поверхностное.\n")
+		else if(rate > 20)
+			msg += span_warning("Грудная клетка быстро поднимается и опускается.\n")
+		else if(rate > 0 && rate <= 8)
+			msg += span_warning("Между вдохами заметны длинные паузы.\n")
+		else if(field_saturation() < 0.7)
+			msg += span_warning("Заметно, как [GEND_HE_SHE(src)] судорожно хвата[PLUR_ET_YUT(src)] воздух.\n")
+
 	if(!get_int_organ(/obj/item/organ/internal/brain))
 		msg += span_warning("Кажется, у н[GEND_HIS_HER(src)] отсутствует мозг...\n")
 
@@ -346,12 +365,12 @@
 		msg += span_warning("<a href='byond://?src=[UID()];open_fracture_limb=[bodypart.UID()]' class='warning'>Из [GEND_HIS_HER(src)] [bodypart.declent_ru_base(GENITIVE)] торчит кость!</a>\n")
 
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-		if(!bodypart.bleeding_amount)
+		if(!bodypart.surface_bleeding())
 			if(bodypart.bleedsuppress)
 				msg += span_warning("У н[GEND_HIS_HER(src)] [bodypart.declent_ru_base(NOMINATIVE)] перевязан[GEND_A_O_Y(src)] чем-то.\n")
 			continue
 
-		var/suppressed = bodypart.bleeding_amount <= bodypart.bleedsuppress
+		var/suppressed = bodypart.surface_bleeding() <= bodypart.bleedsuppress
 		if(suppressed)
 			msg += span_warning("[capitalize(GEND_HIS_HER(src))] [bodypart.declent_ru_base(NOMINATIVE)] перевязан[GEND_A_O_Y(bodypart)] чем-то окровавленным.\n")
 		else if(bodypart.has_arterial_bleeding())
@@ -412,13 +431,13 @@
 	if(reagents.has_reagent(/datum/reagent/teslium))
 		msg += span_warning("[GEND_HE_SHE_CAP(src)] излуча[PLUR_ET_YUT(src)] мягкое голубое свечение!\n")
 
-	if(!appears_dead)
+	if(!appears_dead && !(uses_field_trauma() && undergoing_cardiac_arrest()))
 		if(stat == UNCONSCIOUS)
 			msg += "[GEND_HE_SHE_CAP(src)] не реагиру[PLUR_ET_YUT(src)] на происходящее вокруг и, кажется, сп[PLUR_IT_YAT(src)].\n"
 		if(stat == CONSCIOUS)
 			if(getBrainLoss() >= 60)
 				msg += "На [GEND_HIS_HER(src)] лице застыло глупое выражение.\n"
-			if(health < HEALTH_THRESHOLD_CRIT && health > HEALTH_THRESHOLD_DEAD)
+			if(uses_field_trauma() ? presyncope_stage >= 2 : (health < HEALTH_THRESHOLD_CRIT && health > HEALTH_THRESHOLD_DEAD))
 				msg += "[GEND_HE_SHE_CAP(src)] почти без сознания.\n"
 
 		if(get_int_organ(/obj/item/organ/internal/brain))

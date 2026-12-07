@@ -78,6 +78,9 @@
 	//new /obj/effect/decal/remains/human(loc)
 	return TRUE
 
+/mob/living/carbon/human/should_deathgasp()
+	return ..() && !(uses_field_trauma() && field_arrest_visible)
+
 /mob/living/carbon/human/death(gibbed)
 
 	// Only execute the below if we successfully died
@@ -85,7 +88,10 @@
 	if(!.)
 		return FALSE
 
-	set_heartattack(FALSE)
+	for(var/obj/item/organ/external/part as anything in bleeding_bodyparts)
+		part.clear_assisted_pressure()
+	clear_field_symptoms()
+	set_heartattack(uses_field_trauma())
 	SSmobs.cubemonkeys -= src
 	if(dna.species)
 		//Handle species-specific deaths.
@@ -96,9 +102,9 @@
 
 /mob/living/carbon/human/update_revive(updating = TRUE, force = FALSE, defib_revive = FALSE)
 	. = ..()
+	if(. && uses_field_trauma())
+		set_heartattack(FALSE)
 	if(. && healthdoll)
-		// We're alive again, so re-build the entire healthdoll
-		healthdoll.cached_healthdoll_overlays.Cut()
 		update_health_hud()
 		update_stamina_hud()
 	// Update healthdoll

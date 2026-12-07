@@ -6,6 +6,10 @@
 	slot = INTERNAL_ORGAN_HEART
 	origin_tech = "biotech=5"
 	var/beating = TRUE
+	/// Electrical rhythm is retained with the organ. Beating denotes mechanical contractions.
+	var/field_rhythm = FIELD_RHYTHM_SINUS
+	var/arrest_seconds = 0
+	var/resuscitation_seconds = 0
 	dead_icon = "heart-off"
 	var/icon_base = "heart"
 	var/item_base = "heart"
@@ -60,15 +64,33 @@
 	if(!owner)
 		Stop()
 
-/obj/item/organ/internal/heart/proc/Stop()
+/obj/item/organ/internal/heart/proc/Stop(rhythm = FIELD_RHYTHM_ASYSTOLE)
+	if(beating)
+		arrest_seconds = 0
+	if(beating || field_rhythm != rhythm)
+		resuscitation_seconds = 0
+	field_rhythm = rhythm
 	beating = FALSE
 	update_icon()
+	if(owner?.get_organ_slot(INTERNAL_ORGAN_HEART) == src && owner.uses_field_trauma())
+		owner.sync_field_arrest()
 	return TRUE
 
 /obj/item/organ/internal/heart/proc/Restart()
+	field_rhythm = FIELD_RHYTHM_SINUS
+	arrest_seconds = 0
+	resuscitation_seconds = 0
 	beating = TRUE
 	update_icon()
+	if(owner?.get_organ_slot(INTERNAL_ORGAN_HEART) == src && owner.uses_field_trauma())
+		owner.sync_field_arrest()
 	return TRUE
+
+/obj/item/organ/internal/heart/rejuvenate()
+	. = ..()
+	field_rhythm = beating ? FIELD_RHYTHM_SINUS : FIELD_RHYTHM_ASYSTOLE
+	arrest_seconds = 0
+	resuscitation_seconds = 0
 
 /obj/item/organ/internal/heart/prepare_eat()
 	var/obj/S = ..()

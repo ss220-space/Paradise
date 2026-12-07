@@ -53,11 +53,12 @@
 		return
 
 	//Passive toxin healing
-	if(!is_traumatized())
+	var/field_profile = owner.uses_field_trauma()
+	if(!field_profile && !is_traumatized())
 		owner.adjustToxLoss(toxin_healing * PROCESS_ACCURACY)
 
 	//High toxins levels are dangerous
-	if(owner.getToxLoss() >= 60 && !owner.reagents.has_reagent(/datum/reagent/medicine/charcoal))
+	if(!field_profile && owner.getToxLoss() >= 60 && !owner.reagents.has_reagent(/datum/reagent/medicine/charcoal))
 		//Healthy liver suffers on its own
 		if(damage < min_broken_damage)
 			internal_receive_damage(0.2 * PROCESS_ACCURACY)

@@ -10,6 +10,8 @@
 
 	if(!forced && HAS_TRAIT(src, TRAIT_FRACTURE_FALL) && has_gravity())
 		fracture_fall_check()
+	if(!forced && isturf(old_loc) && isturf(loc) && uses_field_trauma())
+		update_field_gait(taking_step = TRUE)
 
 /mob/living/carbon/human/get_movespeed_modifiers()
 	var/list/considering = ..()
@@ -288,11 +290,8 @@
 	if(!fall_chance || !prob(fall_chance))
 		return
 
-	for(var/zone in fractured_limbs)
-		var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
-		if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
-			continue
-		bodypart.external_receive_damage(brute = bodypart.fracture)
+	for(var/obj/item/organ/external/bodypart as anything in fractured_limbs)
+		bodypart.external_receive_damage(brute = bodypart.fracture.fall_damage)
 
 	Knockdown(3 SECONDS)
 

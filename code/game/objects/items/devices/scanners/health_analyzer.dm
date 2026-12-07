@@ -82,12 +82,15 @@
 	P.header += "<hr>"
 
 	if(scan_data["status"] == 2)
-		P.header += "Состояние: [span_color("<b>Смерть</b>", "red")]<br>"
+		P.header += "Состояние: [span_color(scan_data["fieldStatus"] || "Смерть", "red")]<br>"
+	else if(scan_data["fieldStatus"])
+		P.header += "Состояние: [scan_data["fieldStatus"]]<br>"
 	else
 		P.header += "Состояние: [scan_data["status"] > 1 ? "[span_color("<b>Смерть</b>", "red")]" : scan_data["health"] > 0 ? "[scan_data["health"]]%" : "[span_color("<b>[scan_data["health"]]%</b>", "red")]"]<br>"
 
-	P.header += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]<br>"
-	P.header += "Уровень повреждений: [span_color("[scan_data["damageLevels"]["oxy"]]", "#0080ff")] - [span_color("[scan_data["damageLevels"]["tox"]]", "green")] - [span_color("[scan_data["damageLevels"]["burn"]]", "#FF8000")] - [span_color("[scan_data["damageLevels"]["brute"]]", "red")]<br>"
+	if(!scan_data["fieldStatus"])
+		P.header += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]<br>"
+		P.header += "Уровень повреждений: [span_color("[scan_data["damageLevels"]["oxy"]]", "#0080ff")] - [span_color("[scan_data["damageLevels"]["tox"]]", "green")] - [span_color("[scan_data["damageLevels"]["burn"]]", "#FF8000")] - [span_color("[scan_data["damageLevels"]["brute"]]", "red")]<br>"
 	P.header += "Температура тела: [scan_data["bodyTemperatureC"]] &deg;C ([scan_data["bodyTemperatureF"]] &deg;F)<br>"
 	P.header += "Внутренняя температура тела: [scan_data["coreTemperatureC"]] &deg;C ([scan_data["coreTemperatureF"]] &deg;F)<br>"
 	var/pulse_color = (scan_data["pulse_status"] == PULSE_NORM ? "#0080ff" : "red")
@@ -149,6 +152,19 @@
 		for(var/damage in scan_data["damageLocalization"])
 			P.header += "&emsp;[span_notice(capitalize(damage["name"]))]: [span_color("[damage["burn"]]", "#FF8000")] - [span_color("[damage["brute"]]", "red")]<br>"
 
+	if(!isnull(scan_data["flowPressure"]))
+		P.header += "Перфузионное давление: [scan_data["flowPressure"]]% нормы.<br>"
+		if(!isnull(scan_data["ventilation"]))
+			P.header += "Вентиляция: [scan_data["ventilation"]]% нормы. Насыщение крови кислородом: [isnull(scan_data["saturation"]) ? "нет сигнала" : "[scan_data["saturation"]]%"].<br>"
+		if(!isnull(scan_data["respiratoryRate"]))
+			P.header += "Самостоятельное дыхание: [scan_data["respiratoryRate"]] в мин.<br>"
+		if(scan_data["ecg"])
+			P.header += "ЭКГ: [scan_data["ecg"]].<br>"
+		if(scan_data["metabolism"])
+			P.header += "Газообмен и обмен веществ: [scan_data["metabolism"]].<br>"
+		P.header += "Доставка кислорода: [scan_data["oxygenDelivery"]]% нормы.<br>"
+	for(var/finding in scan_data["traumaFindings"])
+		P.header += "[finding]<br>"
 	if(scan_data["bleedingList"])
 		for(var/bleeding in scan_data["bleedingList"])
 			P.header += span_color("[bleeding].<br>", "red")
@@ -356,6 +372,37 @@
 	return data
 
 // Scan data to TGUI
+/mob/living/carbon/human/proc/field_scan_vitals(advanced)
+	var/masked = HAS_TRAIT(src, TRAIT_FAKEDEATH)
+	var/pressure = masked ? 0 : round(100 * field_perfusion_pressure())
+	var/list/vitals = list(
+		"flowPressure" = pressure,
+		"ventilation" = masked ? 0 : round(100 * field_ventilation()),
+		"respiratoryRate" = masked ? 0 : field_respiratory_rate(),
+		"saturation" = pressure ? round(100 * field_saturation()) : null,
+		"oxygenDelivery" = masked ? 0 : round(100 * oxygen_delivery()),
+	)
+	if(advanced)
+		var/rate = field_electrical_rate(reading = TRUE)
+		vitals["ecg"] = "[field_rhythm_description()][rate ? ", [rate] комплексов/мин" : ""]"
+		if(pressure)
+			var/list/findings = list()
+			var/metabolites = reagents.get_reagent_amount(/datum/reagent/toxic_metabolites)
+			if(metabolites >= 5)
+				findings += "токсичные метаболиты в крови ([round(metabolites, 0.1)] ед.)"
+			if(retained_co2 < -0.15)
+				findings += "CO₂ снижен"
+			else if(retained_co2 > 0.35)
+				findings += "CO₂ повышен"
+			if(metabolic_acid_load > 0.25)
+				findings += metabolic_acid_load > 0.65 ? "выраженный метаболический ацидоз" : "метаболический ацидоз"
+			if(field_organ_function(INTERNAL_ORGAN_KIDNEYS) < 0.35)
+				findings += "почечная недостаточность"
+			if(field_clotting_capacity() < 0.35)
+				findings += "печёночная недостаточность"
+			vitals["metabolism"] = length(findings) ? findings.Join(", ") : "в пределах нормы"
+	return vitals
+
 /proc/medical_scan_results(mob/living/M, mode = 1, advanced = FALSE, mob/user)
 	var/mob/living/carbon/human/H = M
 	var/list/data = list()
@@ -364,28 +411,36 @@
 		data["status"] = 2
 	else
 		data["status"] = H.stat
-	data["health"] = H.health
 	data["pulse_status"] = H.pulse
 	data["pulse"] = H.get_pulse(GETPULSE_TOOL)
+	if(H.uses_field_trauma())
+		data["fieldStatus"] = H.field_condition_text()
+		data["pulse_status"] = H.handle_pulse(0)
+		var/list/vitals = H.field_scan_vitals(advanced)
+		for(var/key in vitals)
+			data[key] = vitals[key]
+		data["traumaFindings"] = H.field_trauma_report()
 
 	if(H.timeofdeath)
 		data["timeofdeath"] = "[station_time_timestamp("hh:mm:ss", H.timeofdeath)]"
 		var/tdelta = round(world.time - H.timeofdeath)
-		if(tdelta < DEFIB_TIME_LIMIT && !DNR)
+		if(tdelta < DEFIB_TIME_LIMIT && !DNR && !H.uses_field_trauma())
 			data["timetodefib"] = "[DisplayTimeText(tdelta)]"
 			data["timetodefibText"] = "Дефибриляция возможна!"
 		else
 			data["timetodefib"] = "[DisplayTimeText(tdelta)]"
 
-	var/oxyDamage = "[H.getOxyLoss()]"
-	if(HAS_TRAIT(H, TRAIT_FAKEDEATH))
-		oxyDamage = "[max(rand(1,40), H.getOxyLoss(), (300 - (H.getToxLoss() + H.getFireLoss() + H.getBruteLoss())))]"
-	data["damageLevels"] = list(
-		oxy =  oxyDamage,
-		tox = "[H.getToxLoss()]",
-		burn = "[H.getFireLoss()]",
-		brute = "[H.getBruteLoss()]",
-	)
+	if(!data["fieldStatus"])
+		data["health"] = H.health
+		var/oxyDamage = "[H.getOxyLoss()]"
+		if(HAS_TRAIT(H, TRAIT_FAKEDEATH))
+			oxyDamage = "[max(rand(1,40), H.getOxyLoss(), (300 - (H.getToxLoss() + H.getFireLoss() + H.getBruteLoss())))]"
+		data["damageLevels"] = list(
+			oxy =  oxyDamage,
+			tox = "[H.getToxLoss()]",
+			burn = "[H.getFireLoss()]",
+			brute = "[H.getBruteLoss()]",
+		)
 
 	data["bodyTemperatureC"] = "[H.bodytemperature-T0C]"
 	data["bodyTemperatureF"] = "[H.bodytemperature*1.8-459.67]"
@@ -418,16 +473,17 @@
 			blood_species = "[blood_species]"
 		)
 
-	var/list/damaged = H.get_damaged_organs(1,1)
-	var/list/damageLocalization = list()
-	if(length(damaged) > 0)
-		for(var/obj/item/organ/external/org as anything in damaged)
-			damageLocalization += list(list(
-				name = "[org.name]",
-				burn = "[org.burn_dam]",
-				brute = "[org.brute_dam]"
-			))
-		data["damageLocalization"] = damageLocalization
+	if(!data["fieldStatus"])
+		var/list/damaged = H.get_damaged_organs(1,1)
+		var/list/damageLocalization = list()
+		if(length(damaged) > 0)
+			for(var/obj/item/organ/external/org as anything in damaged)
+				damageLocalization += list(list(
+					name = "[org.name]",
+					burn = "[org.burn_dam]",
+					brute = "[org.brute_dam]"
+				))
+			data["damageLocalization"] = damageLocalization
 
 	if(advanced)
 		if(H.reagents)
@@ -514,7 +570,7 @@
 				fractureList += "[limb]"
 		if(bodypart.has_infected_wound())
 			infectedList += "[limb]"
-		if(bodypart.bleeding_amount > 0)
+		if(bodypart.surface_bleeding() > 0)
 			var/bleeding = ""
 			if(bodypart.has_arterial_bleeding())
 				bleeding += "Артериальное кровотечение"
@@ -523,7 +579,7 @@
 			else
 				bleeding += "Кровотечение"
 			bleeding += "  в [limb]"
-			if(bodypart.bleeding_amount <= bodypart.bleedsuppress)
+			if(bodypart.surface_bleeding() <= bodypart.bleedsuppress)
 				bleeding += " – остановлено"
 
 			bleedingList += bleeding
@@ -585,7 +641,9 @@
 	var/BR = H.getBruteLoss() > 50	?	"<b>[H.getBruteLoss()]</b>"	: H.getBruteLoss()
 	var/DNR = !H.ghost_can_reenter()
 	if(H.stat == DEAD)
-		if(DNR)
+		if(H.uses_field_trauma())
+			scan_data += "Состояние: [span_danger(H.field_condition_text())]"
+		else if(DNR)
 			scan_data += "Состояние: [span_danger("Смерть<b>\[НР\]</b>")]"
 		else
 			scan_data += "Состояние: [span_danger("Смерть")]"
@@ -593,22 +651,25 @@
 		if(HAS_TRAIT(H, TRAIT_FAKEDEATH))
 			OX = fake_oxy > 50			?	"<b>[fake_oxy]</b>"			: fake_oxy
 			scan_data += "Состояние: [span_danger("Смерть")]"
+		else if(H.uses_field_trauma())
+			scan_data += "Состояние: [H.field_condition_text()]"
 		else
 			scan_data += "Состояние: [H.stat > 1 ? span_danger("Смерть") : (H.health > 0 ? "[H.health]%" : span_danger("[H.health]%"))]"
 
-	scan_data += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]"
-	scan_data += "Уровень повреждений: [span_color("[OX]", "#0080ff")] - [span_color("[TX]", "green")] - [span_color("[BU]", "#FF8000")] - [span_color("[BR]", "red")]"
+	if(!H.uses_field_trauma())
+		scan_data += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]"
+		scan_data += "Уровень повреждений: [span_color("[OX]", "#0080ff")] - [span_color("[TX]", "green")] - [span_color("[BU]", "#FF8000")] - [span_color("[BR]", "red")]"
 	scan_data += "Температура тела: [H.bodytemperature-T0C] &deg;C ([H.bodytemperature*1.8-459.67] &deg;F)"
 	scan_data += "Внутренняя температура тела: [H.coretemperature - T0C] &deg;C ([H.coretemperature * 1.8 - 459.67] &deg;F)"
 	if(H.timeofdeath && (H.stat == DEAD || HAS_TRAIT(H, TRAIT_FAKEDEATH)))
 		scan_data += "Время смерти: [station_time_timestamp("hh:mm:ss", H.timeofdeath)]"
 		var/tdelta = round(world.time - H.timeofdeath)
-		if(tdelta < DEFIB_TIME_LIMIT && !DNR)
+		if(tdelta < DEFIB_TIME_LIMIT && !DNR && !H.uses_field_trauma())
 			scan_data += span_danger("&emsp;Субъект умер [DisplayTimeText(tdelta)] назад")
 			scan_data += span_danger("&emsp;Дефибриляция возможна!")
 		else
 			scan_data += span_danger("&emsp;Субъект умер [DisplayTimeText(tdelta)] назад")
-	if(mode == 1)
+	if(mode == 1 && !H.uses_field_trauma())
 		var/list/damaged = H.get_damaged_organs(1,1)
 		scan_data += "Локализация повреждений, [span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]:"
 		if(length(damaged) > 0)
@@ -691,14 +752,14 @@
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
 		if(!bodypart)
 			continue
-		if(bodypart.bleeding_amount > 0)
+		if(bodypart.surface_bleeding() > 0)
 			var/bleed_stat = ""
 			if(bodypart.has_arterial_bleeding())
 				bleed_stat += "артериальное "
 			else if(bodypart.has_heavy_bleeding())
 				bleed_stat += "обильное "
 
-			if(bodypart.bleeding_amount <= bodypart.bleedsuppress)
+			if(bodypart.surface_bleeding() <= bodypart.bleedsuppress)
 				bleed_stat += "остановленное "
 
 			scan_data += span_warning("Обнаружено [bleed_stat]кровотечение в [bodypart.declent_ru(PREPOSITIONAL)].")
@@ -752,6 +813,16 @@
 		else
 			scan_data += "Уровень крови: [blood_percent] %, [H.blood_volume] u, тип: [blood_type][blood_species_text]."
 
+	if(H.uses_field_trauma())
+		var/list/vitals = H.field_scan_vitals(advanced)
+		var/saturation = isnull(vitals["saturation"]) ? "нет сигнала" : "[vitals["saturation"]]%"
+		scan_data += "Самостоятельное дыхание: [vitals["respiratoryRate"]] в мин. Вентиляция: [vitals["ventilation"]]% нормы. Насыщение крови кислородом: [saturation]."
+		scan_data += "Перфузионное давление: [vitals["flowPressure"]]% нормы. Доставка кислорода: [vitals["oxygenDelivery"]]% нормы."
+		if(vitals["ecg"])
+			scan_data += "ЭКГ: [vitals["ecg"]]."
+		if(vitals["metabolism"])
+			scan_data += "Газообмен и обмен веществ: [vitals["metabolism"]]."
+		scan_data += H.field_trauma_report()
 	var/pulse_color = (H.pulse == PULSE_NORM ? "#0080ff" : "red")
 	var/pulse_text = "[H.get_pulse(GETPULSE_TOOL)] уд/мин."
 	scan_data += "Пульс: [span_color(pulse_text, pulse_color)]"

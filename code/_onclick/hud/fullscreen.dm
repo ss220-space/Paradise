@@ -136,6 +136,10 @@
 	icon_state = "oxydamageoverlay"
 	layer = UI_DAMAGE_LAYER
 
+/// Turn the radial oxygen mask white while preserving its transparent center.
+/atom/movable/screen/fullscreen/oxy/hypoperfusion
+	color = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, 1,1,1,0)
+
 /atom/movable/screen/fullscreen/crit
 	icon_state = "passage"
 	layer = CRIT_LAYER

@@ -158,7 +158,10 @@ emp_act
 
 /mob/living/carbon/human/check_projectile_dismemberment(obj/projectile/P, def_zone)
 	var/obj/item/organ/external/affecting = get_organ(check_zone(def_zone))
-	if(affecting && !affecting.cannot_amputate && affecting.get_damage() >= (affecting.max_damage - P.dismemberment))
+	if(!affecting || affecting.cannot_amputate)
+		return
+	var/sever = uses_field_trauma() && !affecting.is_robotic() ? (affecting.has_deep_field_wound() && P.damage + P.dismemberment >= affecting.max_damage) : affecting.get_damage() >= affecting.max_damage - P.dismemberment
+	if(sever)
 		var/damtype = DROPLIMB_SHARP
 		if(!P.dismember_limbs)
 			switch(P.damage_type)
@@ -534,7 +537,7 @@ emp_act
 		return .
 
 	var/weapon_sharp = item.sharp
-	if(weapon_sharp && prob(getarmor(user.zone_selected, MELEE)))
+	if(weapon_sharp && (uses_field_trauma() ? !hit.penetrated && item.damtype == BRUTE : prob(getarmor(user.zone_selected, MELEE))))
 		weapon_sharp = FALSE
 
 	// this can destroy some species (damn nucleo-bombers), so from now on we cannot count on its existance
@@ -697,10 +700,13 @@ emp_act
 		dna.species.spec_attack_hand(H, src)
 
 /mob/living/carbon/human/click_alt(mob/user)
-	if(user != src)
+	if(!ishuman(user) || (user != src && !user.Adjacent(src)))
 		return NONE
-
-	dna.species.try_self_supress_bleeding(user)
+	if(user != src)
+		var/obj/item/organ/external/part = get_organ(user.zone_selected)
+		if(stat == DEAD || !uses_field_trauma() || !part?.surface_bleeding())
+			return NONE
+	dna.species.try_suppress_bleeding(user, src)
 	return CLICK_ACTION_SUCCESS
 
 

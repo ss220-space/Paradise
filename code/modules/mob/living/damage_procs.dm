@@ -42,7 +42,7 @@
 			if(isexternalorgan(def_zone))
 				var/obj/item/organ/external/bodypart = def_zone
 				var/brute_was = bodypart.brute_dam
-				if(bodypart.external_receive_damage(damage, 0, blocked, sharp, used_weapon, forced = forced, updating_health = FALSE, silent = silent) && update_damage_icon)
+				if(bodypart.external_receive_damage(damage, 0, blocked, sharp, used_weapon, forced = forced, updating_health = FALSE, silent = silent, direct_impact = TRUE) && update_damage_icon)
 					UpdateDamageIcon()
 				if(QDELETED(bodypart) || bodypart.loc != src || bodypart.brute_dam != brute_was)
 					. |= STATUS_UPDATE_HEALTH
@@ -491,6 +491,10 @@
 /mob/living/proc/getToxLoss()
 	return toxloss
 
+/// Changes the backing store after the caller has applied damage resistance and precision.
+/mob/living/proc/store_tox_loss(amount)
+	toxloss = amount
+
 /**
  * Applies toxic damage to this mob.
  *
@@ -512,7 +516,7 @@
 )
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		var/old_toxloss = getToxLoss()
-		toxloss = 0
+		store_tox_loss(0)
 		if(old_toxloss != 0)
 			updatehealth("adjustToxLoss")
 		return STATUS_UPDATE_NONE
@@ -535,7 +539,7 @@
 		if(amount <= 0)
 			return STATUS_UPDATE_NONE
 	var/old_toxloss = getToxLoss()
-	toxloss = max(round(toxloss + amount, DAMAGE_PRECISION), 0)
+	store_tox_loss(max(round(old_toxloss + amount, DAMAGE_PRECISION), 0))
 	if(old_toxloss == getToxLoss())
 		updating_health = FALSE
 		. = STATUS_UPDATE_NONE
@@ -556,12 +560,12 @@
 /mob/living/proc/setToxLoss(amount, updating_health = TRUE)
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		var/old_toxloss = getToxLoss()
-		toxloss = 0
+		store_tox_loss(0)
 		if(old_toxloss != 0)
 			updatehealth("setToxLoss")
 		return STATUS_UPDATE_NONE
 	var/old_toxloss = getToxLoss()
-	toxloss = max(round(amount, DAMAGE_PRECISION), 0)
+	store_tox_loss(max(round(amount, DAMAGE_PRECISION), 0))
 	if(old_toxloss == getToxLoss())
 		updating_health = FALSE
 		. = STATUS_UPDATE_NONE

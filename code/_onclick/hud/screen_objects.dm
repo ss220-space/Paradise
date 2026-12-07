@@ -772,6 +772,17 @@
 	name = "health"
 	icon_state = "health0"
 	screen_loc = ui_health
+	var/field_skull = FALSE
+
+/atom/movable/screen/healths/proc/show_field_skull(show)
+	if(field_skull == show)
+		return
+	field_skull = show
+	var/static/mutable_appearance/skull = mutable_appearance('icons/mob/hud.dmi', STATUS_HUD_DEAD)
+	if(show)
+		add_overlay(skull)
+	else
+		cut_overlay(skull)
 
 /atom/movable/screen/stamina_bar
 	name = "stamina"
@@ -836,6 +847,10 @@
 
 /atom/movable/screen/healthdoll/living
 	var/filtered = FALSE //so we don't repeatedly create the mask of the mob every update
+
+/atom/movable/screen/healthdoll/pain
+	name = "Карта боли"
+	desc = "Цвет показывает силу боли. Капли крови отмечают наружное кровотечение. Нажмите, чтобы осмотреть себя."
 
 /atom/movable/screen/component_button
 	mouse_over_pointer = MOUSE_HAND_POINTER

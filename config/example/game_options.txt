@@ -3,6 +3,9 @@
 ## 0 means bones can't break, 1 means they can
 BONES_CAN_BREAK 1
 
+## Use injury-based circulation and field treatment for the standard human profile.
+FIELD_TRAUMA 1
+
 ### REVIVAL ###
 ## Whether pod plants work or not
 REVIVAL_POD_PLANTS 1

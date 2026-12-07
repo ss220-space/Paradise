@@ -214,6 +214,9 @@
 
 	. |= ATTACK_CHAIN_SUCCESS
 
+	if(target.uses_field_trauma())
+		to_chat(user, target.field_auscultation())
+		return .
 	var/obj/item/organ/internal/heart = target.get_int_organ(/obj/item/organ/internal/heart)
 	var/obj/item/organ/internal/lungs = target.get_int_organ(/obj/item/organ/internal/lungs)
 	var/msg = ""

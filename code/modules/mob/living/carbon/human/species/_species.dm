@@ -547,7 +547,8 @@
 /datum/species/proc/help(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
 	if(attacker_style && attacker_style.help_act(user, target) == TRUE)//adminfu only...
 		return TRUE
-	if(target.health >= HEALTH_THRESHOLD_CRIT && !HAS_TRAIT(target, TRAIT_FAKEDEATH) || user == target)
+	var/needs_cpr = target.uses_field_trauma() ? target.needs_field_resuscitation() : target.health < HEALTH_THRESHOLD_CRIT
+	if((!needs_cpr && !HAS_TRAIT(target, TRAIT_FAKEDEATH)) || user == target)
 		target.help_shake_act(user)
 		return TRUE
 	else
@@ -568,11 +569,11 @@
 		target.grabbedby(user)
 		return TRUE
 
-/datum/species/proc/try_self_supress_bleeding(mob/living/carbon/human/user)
-	if(HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+/datum/species/proc/try_suppress_bleeding(mob/living/carbon/human/user, mob/living/carbon/human/patient = user)
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
-	if(user.get_active_hand())
+	if(user.get_active_hand() || (user.hand == ACTIVE_HAND_LEFT ? user.left_hand_bleed_suppress_lib : user.right_hand_bleed_suppress_lib))
 		user.balloon_alert(user, "рука занята!")
 		return FALSE
 
@@ -581,10 +582,16 @@
 		user.balloon_alert(user, "рука не работает!")
 		return FALSE
 
-	var/obj/item/organ/external/target_limb = user.get_organ(user.zone_selected)
-	if(target_limb.bleeding_amount <= 0)
+	var/obj/item/organ/external/target_limb = patient.get_organ(user.zone_selected)
+	if(!target_limb?.surface_bleeding())
 		user.balloon_alert(user, "кровотечения нет!")
 		return
+
+	if(user != patient)
+		if(target_limb.has_assisted_pressure())
+			user.balloon_alert(user, "рану уже прижимают!")
+			return
+		target_limb.assistant_applying_pressure = WEAKREF(user)
 
 	user.balloon_alert_to_viewers("зажима[PLUR_ET_YUT(user)] рану на [target_limb.declent_ru_base(PREPOSITIONAL)]", "зажатие раны на [target_limb.declent_ru_base(PREPOSITIONAL)]");
 

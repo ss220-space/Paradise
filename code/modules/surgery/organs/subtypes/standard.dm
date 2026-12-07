@@ -102,7 +102,7 @@
 	. = ..()
 	user.update_fractures_workspeed()
 
-/obj/item/organ/external/arm/fracture(silent = FALSE, fracture_type = FRACTURE_TYPE_CLOSED)
+/obj/item/organ/external/arm/fracture(silent = FALSE, datum/fracture_type/new_fracture = FRACTURE_TYPE_CLOSED)
 	. = ..()
 	if(!. || !owner)
 		return .
@@ -194,7 +194,7 @@
 	user.update_fractures_slowdown()
 	user.update_fractures_fall()
 
-/obj/item/organ/external/leg/fracture(silent = FALSE, fracture_type = FRACTURE_TYPE_CLOSED)
+/obj/item/organ/external/leg/fracture(silent = FALSE, datum/fracture_type/new_fracture = FRACTURE_TYPE_CLOSED)
 	. = ..()
 	if(!. || !owner)
 		return .
@@ -298,16 +298,17 @@
 	owner.update_fractures_fall()
 
 /obj/item/organ/external/foot/remove(mob/living/carbon/human/user, special = ORGAN_MANIPULATION_DEFAULT, ignore_children = FALSE)
+	var/was_usable = is_usable()
 	. = ..()
 	user.set_num_legs(user.num_legs - 1)
-	if(is_usable())
+	if(was_usable)
 		user.set_usable_legs(user.usable_legs - 1, special)
 	user.update_fractures_slowdown()
 	user.update_fractures_fall()
 	if(special == ORGAN_MANIPULATION_DEFAULT)
 		user.drop_item_ground(user.shoes, force = TRUE)
 
-/obj/item/organ/external/foot/fracture(silent = FALSE, fracture_type = FRACTURE_TYPE_CLOSED)
+/obj/item/organ/external/foot/fracture(silent = FALSE, datum/fracture_type/new_fracture = FRACTURE_TYPE_CLOSED)
 	. = ..()
 	if(!. || !owner)
 		return .
@@ -437,7 +438,7 @@
 	. = ..()
 	user.update_fractures_workspeed()
 
-/obj/item/organ/external/hand/fracture(silent = FALSE, fracture_type = FRACTURE_TYPE_CLOSED)
+/obj/item/organ/external/hand/fracture(silent = FALSE, datum/fracture_type/new_fracture = FRACTURE_TYPE_CLOSED)
 	. = ..()
 	if(!. || !owner)
 		return .
@@ -469,9 +470,10 @@
 		owner.set_usable_hands(owner.usable_hands + 1, special, limb_zone)
 
 /obj/item/organ/external/hand/remove(mob/living/carbon/human/user, special = ORGAN_MANIPULATION_DEFAULT, ignore_children = FALSE)
+	var/was_usable = is_usable()
 	. = ..()
 	user.set_num_hands(user.num_hands - 1)
-	if(is_usable())
+	if(was_usable)
 		user.set_usable_hands(user.usable_hands - 1, special, limb_zone)
 	if(special == ORGAN_MANIPULATION_DEFAULT)
 		user.drop_item_ground(user.gloves, force = TRUE)
@@ -628,6 +630,8 @@
 	forced = FALSE,
 	updating_health = TRUE,
 	silent = FALSE,
+	transferred = FALSE,
+	direct_impact = FALSE,
 )
 	. = ..()
 	if(brute_dam + burn_dam > 50)

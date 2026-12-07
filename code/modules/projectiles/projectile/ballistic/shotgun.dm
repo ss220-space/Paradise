@@ -1,5 +1,6 @@
 // MARK: Slugs
 /obj/projectile/bullet/slug
+	causes_puncture = TRUE
 	armour_penetration = 10
 	damage = 36
 	kinetic_force = 1110
@@ -192,6 +193,7 @@
 
 // MARK: Pellets
 /obj/projectile/bullet/pellet
+	causes_puncture = TRUE
 	name = "pellet"
 	damage = 14
 	tile_dropoff = 0.75
@@ -243,6 +245,7 @@
 	)
 
 /obj/projectile/bullet/pellet/rubber
+	causes_puncture = FALSE
 	name = "rubber pellet"
 	armour_penetration = -20
 	kinetic_force = 3
@@ -263,6 +266,7 @@
 	)
 
 /obj/projectile/bullet/pellet/weak
+	causes_puncture = FALSE
 	tile_dropoff = 0.55		//Come on it does 6 damage don't be like that.
 	damage = 8
 
@@ -275,6 +279,7 @@
 	..()
 
 /obj/projectile/bullet/pellet/overload
+	causes_puncture = FALSE
 	damage = 3
 
 /obj/projectile/bullet/pellet/overload/Initialize(mapload)
@@ -282,6 +287,7 @@
 	return ..()
 
 /obj/projectile/bullet/pellet/assassination
+	causes_puncture = FALSE
 	damage = 12
 	tile_dropoff = 1	// slightly less damage and greater damage falloff compared to normal buckshot
 

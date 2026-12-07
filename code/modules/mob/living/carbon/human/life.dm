@@ -21,6 +21,9 @@
 		handle_liver(seconds)
 		dna.species.handle_life(src)
 
+		// Analgesia and recent exertion can change without a new injury.
+		if(client && healthdoll)
+			update_health_hud()
 		if(!client)
 			dna.species.handle_npc(src)
 
@@ -161,8 +164,20 @@
 					emote("drool")
 
 /mob/living/carbon/human/breathe()
-	if(!HAS_TRAIT(src, TRAIT_NO_BREATH))
-		return ..()
+	if(uses_field_trauma() && !field_respiratory_rate())
+		if(isobj(loc))
+			var/obj/enclosure = loc
+			enclosure.handle_internal_lifeform(src, 0)
+		return
+	if(HAS_TRAIT(src, TRAIT_NO_BREATH))
+		return
+	if(istype(loc, /obj/machinery/atmospherics/unary/cryo_cell) && uses_field_trauma())
+		var/obj/machinery/atmospherics/unary/cryo_cell/cell = loc
+		var/obj/item/organ/internal/lungs/lungs = get_organ_slot(INTERNAL_ORGAN_LUNGS)
+		if(istype(lungs))
+			lungs.sample_field_atmosphere(src, cell.air_contents)
+		return
+	return ..()
 
 /mob/living/carbon/human/check_breath(datum/gas_mixture/breath)
 	var/obj/item/organ/internal/lungs/human_lungs = get_organ_slot(INTERNAL_ORGAN_LUNGS)
@@ -174,7 +189,7 @@
 	if(health <= HEALTH_THRESHOLD_CRIT)
 		oxy_damage *= /*(HAS_TRAIT(src, TRAIT_NOCRITDAMAGE) ? 0 :*/ SUFFOCATION_OXYLOSS_CRIT_MODIFIER/*)*/
 
-	if(oxy_damage > 0)
+	if(oxy_damage > 0 && !uses_field_trauma())
 		apply_damage(oxy_damage, OXY)
 
 	failed_last_breath = TRUE
@@ -487,6 +502,11 @@
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		return 0
 
+	if(uses_field_trauma())
+		if(getBrainLoss() >= 120)
+			death()
+		return
+
 	var/guaranteed_death_threshold = health + (getOxyLoss() * 0.5) - (getFireLoss() * 0.67) - (getBruteLoss() * 0.67)
 
 	if(getBrainLoss() >= 120 || (guaranteed_death_threshold) <= -500)
@@ -553,8 +573,6 @@
 						to_chat(src, span_userdanger("Вы чувствуете [pick("себя ужасно", "себя отвратительно", "себя, как дерьмо", "боль", "онемение", "холод", "покалывание", "себя кошмарно")]!"))
 						Knockdown(6 SECONDS)
 
-#define BODYPART_PAIN_REDUCTION 5
-
 /mob/living/carbon/human/update_health_hud()
 	if(!client)
 		return
@@ -570,8 +588,16 @@
 			shock_reduction = shock_reduction()
 
 		if(healths)
-			var/health_amount = get_perceived_trauma(shock_reduction)
-			if(..(health_amount)) //not dead
+			var/field_profile = uses_field_trauma()
+			var/health_amount = field_profile ? maxHealth * (1 - field_condition_band() * 0.25) : get_perceived_trauma(shock_reduction)
+			var/living_hud = ..(health_amount)
+			var/atom/movable/screen/healths/indicator = healths
+			if(istype(indicator))
+				indicator.show_field_skull(field_profile && !HAS_TRAIT(src, TRAIT_FAKEDEATH) && field_brain_dead())
+				indicator.name = field_profile ? field_condition_text() : initial(indicator.name)
+			if(field_profile && (undergoing_cardiac_arrest() || HAS_TRAIT(src, TRAIT_FAKEDEATH)))
+				healths.icon_state = "health7"
+			if(living_hud)
 				switch(hal_screwyhud)
 					if(SCREWYHUD_CRIT)
 						healths.icon_state = "health6"
@@ -581,60 +607,46 @@
 						healths.icon_state = "health0"
 
 		if(healthdoll)
-			if(stat == DEAD)
-				healthdoll.icon_state = "healthdoll_DEAD"
-				healthdoll.cut_overlays()
-				var/obj/item/organ/external/tail/bodypart_tail = get_organ(BODY_ZONE_TAIL)
-				if(bodypart_tail?.dna?.species?.tail)
-					healthdoll.add_overlay("[bodypart_tail.dna.species.tail]_DEAD")
-			else
-				var/list/new_overlays = list()
-				var/list/cached_overlays = healthdoll.cached_healthdoll_overlays
-				// Use the dead health doll as the base, since we have proper "healthy" overlays now
-				healthdoll.icon_state = "healthdoll_DEAD"
-				for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-					var/damage = bodypart.burn_dam + bodypart.brute_dam
-					damage -= shock_reduction / BODYPART_PAIN_REDUCTION
-					var/comparison = (bodypart.max_damage/5)
-					var/icon_num = 0
-					if(damage > 0)
-						icon_num = 1
-					if(damage > (comparison))
-						icon_num = 2
-					if(damage > (comparison*2))
-						icon_num = 3
-					if(damage > (comparison*3))
-						icon_num = 4
-					if(damage > (comparison*4))
-						icon_num = 5
-					var/exists_bleeding = bodypart.bleeding_amount > 0 && bodypart.bleeding_amount > bodypart.bleedsuppress
-					if(istype(bodypart, /obj/item/organ/external/tail) && bodypart.dna?.species.tail)
-						new_overlays += "[bodypart.dna.species.tail][icon_num]"
-						if(exists_bleeding)
-							new_overlays += "[bodypart.dna.species.tail]_b"
+			update_pain_doll(shock_reduction)
 
-					if(istype(bodypart, /obj/item/organ/external/wing) && bodypart.dna?.species.tail)
-						new_overlays += "[bodypart.dna.species.wing][icon_num]"
-
-					else
-						new_overlays += "[bodypart.limb_zone][icon_num]"
-						if(exists_bleeding)
-							new_overlays += "[bodypart.limb_zone]_b"
-
-				healthdoll.add_overlay(new_overlays - cached_overlays)
-				healthdoll.cut_overlay(cached_overlays - new_overlays)
-				healthdoll.cached_healthdoll_overlays = new_overlays
-
-		if(health <= HEALTH_THRESHOLD_CRIT && get_perceived_trauma(shock_reduction) < 0)
+		if(uses_field_trauma() ? can_succumb() : (health <= HEALTH_THRESHOLD_CRIT && get_perceived_trauma(shock_reduction) < 0))
 			throw_alert("succumb", /atom/movable/screen/alert/succumb)
 		else
 			clear_alert("succumb")
 
-#undef BODYPART_PAIN_REDUCTION
+/mob/living/carbon/human/proc/update_pain_doll(reduction = shock_reduction())
+	var/list/new_overlays = list()
+	healthdoll.icon_state = "healthdoll_DEAD"
+	if(stat == DEAD)
+		var/obj/item/organ/external/tail/tail = get_organ(BODY_ZONE_TAIL)
+		if(tail?.dna?.species?.tail)
+			new_overlays += "[tail.dna.species.tail]_DEAD"
+	else
+		var/sensitivity = (stat == CONSCIOUS && !HAS_TRAIT(src, TRAIT_NO_PAIN_HUD)) ? pain_sensitivity(reduction) : 0
+		var/field_profile = uses_field_trauma()
+		for(var/obj/item/organ/external/part as anything in bodyparts)
+			var/zone = part.limb_zone
+			if(istype(part, /obj/item/organ/external/tail) && part.dna?.species?.tail)
+				zone = part.dna.species.tail
+			else if(istype(part, /obj/item/organ/external/wing) && part.dna?.species?.wing)
+				zone = part.dna.species.wing
+			new_overlays += "[zone][part.pain_doll_level(sensitivity, field_profile)]"
+			if(!HAS_TRAIT(src, TRAIT_NO_BLOOD) && SSblood.external_bleed_rate(part, field_profile, part.has_assisted_pressure()) > 0)
+				new_overlays += "[zone]_b"
+
+	var/list/cached = healthdoll.cached_healthdoll_overlays
+	healthdoll.cut_overlay(cached - new_overlays)
+	healthdoll.add_overlay(new_overlays - cached)
+	healthdoll.cached_healthdoll_overlays = new_overlays
 
 /mob/living/carbon/human/proc/handle_embedded_objects()
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		for(var/obj/item/thing in bodypart.embedded_objects)
+			if(istype(thing, /obj/item/embedded/lodged_bullet))
+				if(!HAS_TRAIT(src, TRAIT_STASIS))
+					var/obj/item/embedded/lodged_bullet/bullet = thing
+					bullet.irritate(src, bodypart)
+				continue
 			if(prob(thing.embedded_pain_chance))
 				apply_damage(thing.w_class * thing.embedded_pain_multiplier, def_zone = bodypart)
 				to_chat(src, span_userdanger("[DECLENT_RU_CAP(thing, NOMINATIVE)] в ваш[GEND_EM_EI_EM_IH(bodypart)] [GLOB.body_zone[bodypart.limb_zone][PREPOSITIONAL]] причиняет боль!"))
@@ -648,6 +660,21 @@
 				)
 
 /mob/living/carbon/human/proc/handle_pulse(times_fired)
+	if(uses_field_trauma())
+		var/rate = field_heart_rate(reading = TRUE)
+		var/strength = field_pulse_strength()
+		if(!rate || strength < 0.07)
+			return PULSE_NONE
+		if(strength < 0.35)
+			return PULSE_THREADY
+		switch(rate)
+			if(1 to 59)
+				return PULSE_SLOW
+			if(60 to 90)
+				return PULSE_NORM
+			if(91 to 120)
+				return PULSE_FAST
+		return PULSE_2FAST
 	if(times_fired % 5 == 1)
 		return pulse	//update pulse every 5 life ticks (~1 tick/sec, depending on server load)
 
@@ -734,6 +761,10 @@
 			H.fakevomit()
 
 /mob/living/carbon/human/proc/handle_heartbeat()
+	if(uses_field_trauma())
+		if(!field_beat_timer)
+			play_field_heartbeat()
+		return
 	var/client/C = src.client
 	if(C && C.prefs.sound & SOUND_HEARTBEAT) //disable heartbeat by pref
 		var/obj/item/organ/internal/heart/H = get_int_organ(/obj/item/organ/internal/heart)
@@ -788,7 +819,7 @@
 /mob/living/carbon/human/proc/undergoing_cardiac_arrest()
 	if(!can_heartattack())
 		return FALSE
-	var/obj/item/organ/internal/heart/heart = get_int_organ(/obj/item/organ/internal/heart)
+	var/obj/item/organ/internal/heart/heart = get_organ_slot(INTERNAL_ORGAN_HEART)
 	if(istype(heart))
 		if(heart.is_dead())
 			return TRUE
@@ -800,14 +831,32 @@
 	if(!can_heartattack())
 		return FALSE
 
-	var/obj/item/organ/internal/heart/heart = get_int_organ(/obj/item/organ/internal/heart)
+	var/obj/item/organ/internal/heart/heart = get_organ_slot(INTERNAL_ORGAN_HEART)
 	if(!istype(heart))
 		return FALSE
 
-	heart.beating = !status
+	if(uses_field_trauma())
+		if(status)
+			pulse = PULSE_NONE
+			if(!heart.beating && stat != DEAD)
+				return TRUE
+			return heart.Stop(stat == DEAD ? FIELD_RHYTHM_ASYSTOLE : FIELD_RHYTHM_FIBRILLATION)
+		if(heart.is_dead() || stat == DEAD || blood_volume <= BLOOD_VOLUME_SURVIVE)
+			return FALSE
+		if(!heart.beating)
+			cardiac_debt = 0
+			heart.Restart()
+		pulse = handle_pulse(0)
+		return TRUE
+	if(status)
+		heart.Stop()
+	else
+		heart.Restart()
 	return TRUE
 
 /mob/living/carbon/human/handle_heartattack()
+	if(uses_field_trauma())
+		return // SSblood accounts for the loss of effective flow.
 	if(!can_heartattack() || !undergoing_cardiac_arrest() || reagents.has_reagent(/datum/reagent/medicine/corazone))
 		return
 	if(getOxyLoss())

@@ -65,16 +65,48 @@ SUBSYSTEM_DEF(blood)
 			return
 
 /datum/controller/subsystem/blood/proc/process_human(mob/living/carbon/human/target)
+	var/field_trauma = target.uses_field_trauma()
+	// Convert once, also for bodies that changed species before their first wound tick.
+	if(target.reagents && (field_trauma ? target.toxloss : target.reagents.has_reagent(/datum/reagent/toxic_metabolites)))
+		target.store_tox_loss(target.getToxLoss())
+		target.updatehealth("toxin physiology changed")
+	if(!field_trauma && target.using_field_wounds)
+		for(var/obj/item/organ/external/part as anything in target.bodyparts)
+			part.export_field_wounds()
+		target.using_field_wounds = FALSE
+		target.field_arrest_visible = FALSE
+		target.reset_field_respiration()
+		target.metabolic_acid_load = 0
+		target.burn_shock = 0
+		var/obj/item/organ/internal/heart/heart = target.get_organ_slot(INTERNAL_ORGAN_HEART)
+		if(heart)
+			heart.field_rhythm = heart.beating ? FIELD_RHYTHM_SINUS : FIELD_RHYTHM_ASYSTOLE
+			heart.arrest_seconds = 0
+			heart.resuscitation_seconds = 0
+	if(!field_trauma && (target.presyncope_stage || target.last_weightbearing_step >= 0 || target.low_delivery_seconds || target.perfusion_unconscious || target.systemic_pain || target.pain_sensitization || target.pain_blackout || target.pain_faint_recovery || target.cardiac_debt))
+		target.clear_field_symptoms()
+		target.perfusion_unconscious = FALSE
+		target.low_delivery_seconds = 0
+		target.recovery_seconds = 0
+		target.cardiac_debt = 0
+		target.update_stat("physiology changed")
 	if(HAS_TRAIT(target, TRAIT_NO_BLOOD))
 		return // not process humans without blood
 
-	restore_blood_volume(target)
+	if(field_trauma && (target.stat == DEAD || HAS_TRAIT(target, TRAIT_STASIS)))
+		return
+	if(!field_trauma || (target.blood_volume > BLOOD_VOLUME_SURVIVE && !target.undergoing_cardiac_arrest()))
+		restore_blood_volume(target)
 
 	if(HAS_TRAIT(target, TRAIT_GODMODE))
 		return // admin abuse
 
-	apply_current_blood_level_effect(target)
-	process_bleeding(target)
+	if(field_trauma)
+		process_bleeding(target, field_trauma = TRUE)
+		target.process_field_trauma(wait / (1 SECONDS))
+	else
+		apply_current_blood_level_effect(target)
+		process_bleeding(target)
 
 /datum/controller/subsystem/blood/proc/restore_blood_volume(mob/living/carbon/human/target)
 	if(target.stat == DEAD)
@@ -82,7 +114,9 @@ SUBSYSTEM_DEF(blood)
 	if(HAS_TRAIT(target, TRAIT_NO_BLOOD_RESTORE))
 		return // specific trait for disable restore blood
 	if(target.blood_volume >= BLOOD_VOLUME_NORMAL)
-		return // already max blood in body
+		if(target.dilution_volume > 0)
+			target.dilution_volume = max(0, target.dilution_volume - BLOOD_REGENERATION * calculate_reagents_regen_mod(target))
+		return
 	var/regen_mod = calculate_reagents_regen_mod(target)
 	target.AdjustBlood(BLOOD_REGENERATION * regen_mod)
 
@@ -143,7 +177,7 @@ SUBSYSTEM_DEF(blood)
 		if(-INFINITY to 1)
 			target.death()
 
-/datum/controller/subsystem/blood/proc/process_bleeding(mob/living/carbon/human/target, seconds)
+/datum/controller/subsystem/blood/proc/process_bleeding(mob/living/carbon/human/target, field_trauma = FALSE)
 	if(target.stat == DEAD)
 		return // dead bodies do not pump blood, so they neither bleed nor cough it up.
 
@@ -152,6 +186,9 @@ SUBSYSTEM_DEF(blood)
 
 	var/current_bleed = 0
 	var/internal_bleeding_rate = 0
+	var/chest_bleeding_rate = 0
+	var/head_bleeding_rate = 0
+	var/abdominal_bleeding_rate = 0
 	var/has_arterial_bleed = FALSE
 	// calculate total bleeding from bodyparts
 	var/list/bleeding_bodyparts_cache = target.bleeding_bodyparts
@@ -164,39 +201,34 @@ SUBSYSTEM_DEF(blood)
 			continue
 
 		if(bodypart.has_internal_bleeding())
-			internal_bleeding_rate += BODYPART_INTERNAL_BLEEDING
+			var/severity = field_trauma ? bodypart.internal_bleed_severity : 1
+			var/source_rate = BODYPART_INTERNAL_BLEEDING * severity * (1 + (severity - 1) * 0.4)
+			if(bodypart.limb_zone == BODY_ZONE_CHEST)
+				chest_bleeding_rate += source_rate
+			else if(bodypart.limb_zone == BODY_ZONE_HEAD)
+				head_bleeding_rate += source_rate
+			else if(bodypart.limb_zone == BODY_ZONE_PRECISE_GROIN)
+				abdominal_bleeding_rate += source_rate
+			internal_bleeding_rate += source_rate
 
-		if(bodypart.has_fracture() && bodypart.fracture == FRACTURE_TYPE_OPEN && !bodypart.is_splinted())
-			current_bleed += BODYPART_OPEN_FRACTURE_BLEEDING
-
-		if(bodypart.has_arterial_bleeding() && target.left_hand_bleed_suppress_lib != bodypart && target.right_hand_bleed_suppress_lib != bodypart)
+		var/assisted_pressure = bodypart.has_assisted_pressure()
+		if(bodypart.has_arterial_bleeding() && !assisted_pressure && target.left_hand_bleed_suppress_lib != bodypart && target.right_hand_bleed_suppress_lib != bodypart)
 			has_arterial_bleed = TRUE
 
 		if(bodypart.bleeding_amount > 0)
-			bodypart.bleeding_amount = max(0, bodypart.bleeding_amount - BLEEDING_DECREASE)
+			if(!field_trauma || !bodypart.has_arterial_bleeding())
+				var/clot_rate = BLEEDING_DECREASE
+				if(field_trauma)
+					clot_rate *= bodypart.bleedsuppress > 0 ? 3 : 0.2
+				bodypart.bleeding_amount = max(0, bodypart.bleeding_amount - clot_rate)
 			if(bodypart.bleedsuppress > bodypart.bleeding_amount)
 				bodypart.bleedsuppress = bodypart.bleeding_amount
 
-		var/bodypart_bleeding = max(bodypart.bleeding_amount - bodypart.bleedsuppress, 0)
-		bodypart_bleeding = bodypart_bleeding * BLEEDING_MODIFIER * bodypart.bleeding_mod
-
-		// suppress bleeding by hands
-		if(target.left_hand_bleed_suppress_lib == bodypart)
-			bodypart_bleeding = max(0, bodypart_bleeding - MAX_SUPPRESS_BLEEDING_BY_HAND)
-
-		if(target.right_hand_bleed_suppress_lib == bodypart)
-			bodypart_bleeding = max(0, bodypart_bleeding - MAX_SUPPRESS_BLEEDING_BY_HAND)
-
-		current_bleed += bodypart_bleeding
+		var/surface_loss = field_trauma ? bodypart.surface_bleeding() : bodypart.bleeding_amount
+		current_bleed += external_bleed_rate(bodypart, field_trauma, assisted_pressure, surface_loss)
 		var/embedded_length = length(bodypart.embedded_objects)
 
-		if(embedded_length && bodypart.bleedsuppress > 0)
-			current_bleed += EMBEDDED_ITEM_BLEEDING * embedded_length
-
-		if(bodypart.open)
-			current_bleed += OPEN_BODYPART_BLEEDING
-
-		if(bodypart.bleeding_amount <= 0 && !bodypart.has_internal_bleeding() && !embedded_length && !bodypart.open)
+		if(surface_loss <= 0 && !bodypart.has_internal_bleeding() && !embedded_length && !bodypart.open && bodypart.fracture != FRACTURE_TYPE_OPEN)
 			target.bleeding_bodyparts -= bodypart
 
 	// calculate bleed rate with regenretion and current bleed
@@ -214,17 +246,58 @@ SUBSYSTEM_DEF(blood)
 	var/speed_by_bodytemperature = get_bloodloss_speed_mod_by_temperature(target)
 	var/total_bleed_mod = reagents_bleed_mod * speed_by_volume * speed_by_bodytemperature
 
+	if(field_trauma)
+		var/rhythm = clamp(target.field_heart_rate() / 76, 0, 1.85)
+		total_bleed_mod *= 0.35 + 0.65 * target.effective_blood_flow() * rhythm
+
 	// apply internal bleeding
 	if(internal_bleeding_rate)
-		target.bleed_internal(internal_bleeding_rate * total_bleed_mod)
+		var/volume_before_loss = target.blood_volume
+		target.bleed_internal(internal_bleeding_rate * total_bleed_mod, !field_trauma)
+		if(field_trauma)
+			var/lost_per_rate = max(0, volume_before_loss - target.blood_volume) / internal_bleeding_rate
+			if(chest_bleeding_rate)
+				var/obj/item/organ/external/chest/chest = target.get_organ(BODY_ZONE_CHEST)
+				if(istype(chest))
+					chest.pleural_blood += lost_per_rate * chest_bleeding_rate
+			if(head_bleeding_rate)
+				var/obj/item/organ/internal/brain/brain = target.get_organ_slot(INTERNAL_ORGAN_BRAIN)
+				if(brain)
+					brain.intracranial_blood += lost_per_rate * head_bleeding_rate
+			if(abdominal_bleeding_rate)
+				var/obj/item/organ/external/abdomen = target.get_organ(BODY_ZONE_PRECISE_GROIN)
+				abdomen?.damage_field_organ(INTERNAL_ORGAN_LIVER, lost_per_rate * abdominal_bleeding_rate * 0.12)
+				abdomen?.damage_field_organ(INTERNAL_ORGAN_KIDNEYS, lost_per_rate * abdominal_bleeding_rate * 0.10)
 
 	// apply bleeding
 	if(current_bleed)
 		target.bleed(current_bleed * total_bleed_mod)
 
 	// make bloodsplatter for arterial bleeding
-	if(has_arterial_bleed)
+	if(has_arterial_bleed && (!field_trauma || !target.undergoing_cardiac_arrest()))
 		create_arterial_bleeding_splatter(target)
+
+/// External sources visible to the patient. Internal hemorrhage is diagnosed separately.
+/datum/controller/subsystem/blood/proc/external_bleed_rate(obj/item/organ/external/part, field_trauma, assisted_pressure, surface_loss)
+	var/mob/living/carbon/human/owner = part.owner
+	if(!owner || part.tourniquet || part.is_robotic())
+		return 0
+	if(isnull(surface_loss))
+		surface_loss = field_trauma ? part.surface_bleeding() : part.bleeding_amount
+	var/rate = (surface_loss - min(part.bleeding_amount, part.bleedsuppress)) * BLEEDING_MODIFIER * part.bleeding_mod
+	if(assisted_pressure || owner.left_hand_bleed_suppress_lib == part)
+		rate = max(0, rate - MAX_SUPPRESS_BLEEDING_BY_HAND)
+	if(owner.right_hand_bleed_suppress_lib == part)
+		rate = max(0, rate - MAX_SUPPRESS_BLEEDING_BY_HAND)
+	if(part.has_fracture() && part.fracture == FRACTURE_TYPE_OPEN && !part.is_splinted())
+		rate += BODYPART_OPEN_FRACTURE_BLEEDING
+	if(part.bleedsuppress > 0)
+		for(var/obj/item/embedded as anything in part.embedded_objects)
+			if(!field_trauma || !istype(embedded, /obj/item/embedded/lodged_bullet))
+				rate += EMBEDDED_ITEM_BLEEDING
+	if(part.open)
+		rate += OPEN_BODYPART_BLEEDING
+	return rate
 
 /datum/controller/subsystem/blood/proc/calculate_reagents_bleed_mod(mob/living/carbon/human/target)
 	// calculate addition bleeding from reagents

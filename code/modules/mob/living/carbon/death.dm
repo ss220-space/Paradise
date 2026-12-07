@@ -19,6 +19,10 @@
 /mob/living/carbon/proc/process_toxin_damage_on_death(mob/living/carbon/target)
 	if(!target)
 		return
+	if(ishuman(target))
+		var/mob/living/carbon/human/patient = target
+		if(patient.uses_field_trauma())
+			return // Circulating toxins already damaged this patient's organs during life.
 
 	var/internal_damage = target.getToxLoss()*TOXIN_TO_INTERNAL_DAMAGE_MULTIPLIER // getting toxin damage, converting into internal organ damage
 	if(internal_damage < 10) // don't wanna be bothering with random 1-2 toxin dmg

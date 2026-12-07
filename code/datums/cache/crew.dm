@@ -59,8 +59,9 @@ GLOBAL_DATUM_INIT(crew_repository, /datum/repository/crew, new())
 		crewmemberData["is_security"] = (crewmemberData["rank"] in security_jobs_list)
 		crewmemberData["is_shaft_miner"] = (crewmemberData["rank"] in mining_jobs_list)
 
+		var/field_profile = H.uses_field_trauma()
 		if(C.sensor_mode >= SUIT_SENSOR_BINARY)
-			crewmemberData["dead"] = H.stat == DEAD
+			crewmemberData["dead"] = H.stat == DEAD || (field_profile && (H.undergoing_cardiac_arrest() || HAS_TRAIT(H, TRAIT_FAKEDEATH)))
 
 		if(C.sensor_mode >= SUIT_SENSOR_VITAL)
 			crewmemberData["stat"] = H.stat
@@ -69,6 +70,11 @@ GLOBAL_DATUM_INIT(crew_repository, /datum/repository/crew, new())
 			crewmemberData["tox"] = round(H.getToxLoss(), 1)
 			crewmemberData["fire"] = round(H.getFireLoss(), 1)
 			crewmemberData["brute"] = round(H.getBruteLoss(), 1)
+			if(field_profile)
+				crewmemberData["fieldStatus"] = H.field_condition_text()
+				crewmemberData["fieldBand"] = H.field_condition_band()
+				crewmemberData["pulse"] = H.get_pulse(GETPULSE_TOOL)
+				crewmemberData["respiration"] = HAS_TRAIT(H, TRAIT_FAKEDEATH) ? 0 : H.field_respiratory_rate()
 
 		if(C.sensor_mode >= SUIT_SENSOR_TRACKING)
 			var/area/A = get_area(H)

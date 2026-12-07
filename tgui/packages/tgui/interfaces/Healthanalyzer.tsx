@@ -50,7 +50,8 @@ type HealthanalyzerData = {
 
 type ScanData = {
   status: string | number;
-  damageLevels: DamageLevels;
+  fieldStatus?: string;
+  damageLevels?: DamageLevels;
   health: number;
   DRN: BooleanLike;
   timeofdeath: string;
@@ -60,6 +61,14 @@ type ScanData = {
   coreTemperatureF: number;
   pulse: number;
   pulse_status: number;
+  flowPressure?: number;
+  ventilation?: number;
+  respiratoryRate?: number;
+  ecg?: string;
+  metabolism?: string;
+  saturation?: number | null;
+  oxygenDelivery?: number;
+  traumaFindings?: string[];
   bloodData: BloodData;
   genes: number;
   timetodefib: number;
@@ -205,76 +214,80 @@ export const Healthanalyzer = (props: unknown) => {
               <Box>
                 <TopButtons />
 
-                <Section title="Повреждения">
-                  <LabeledList>
-                    <LabeledList.Item label="Тип повреждений">
-                      <Box>
-                        <span style={{ color: '#0080ff' }}>Удушье</span> /{' '}
-                        <span style={{ color: 'green' }}>Отравление</span> /{' '}
-                        <span style={{ color: '#FF8000' }}>Терм.</span> /{' '}
-                        <span style={{ color: 'red' }}>Мех.</span>
-                      </Box>
-                    </LabeledList.Item>
-                    <LabeledList.Item label="Степень повреждений">
-                      <Box>
-                        {scan_data.damageLevels.oxy > 0 ? (
-                          <span
-                            style={{ color: '#0080ff', fontWeight: 'bold' }}
-                          >
-                            {scan_data.damageLevels.oxy}
-                          </span>
-                        ) : (
-                          <span style={{ color: '#0080ff' }}>
-                            {scan_data.damageLevels.oxy}
-                          </span>
-                        )}{' '}
-                        -{' '}
-                        {scan_data.damageLevels.tox > 0 ? (
-                          <span style={{ color: 'green', fontWeight: 'bold' }}>
-                            {scan_data.damageLevels.tox}
-                          </span>
-                        ) : (
-                          <span style={{ color: 'green' }}>
-                            {scan_data.damageLevels.tox}
-                          </span>
-                        )}{' '}
-                        -{' '}
-                        {scan_data.damageLevels.burn > 0 ? (
-                          <span
-                            style={{ color: '#FF8000', fontWeight: 'bold' }}
-                          >
-                            {scan_data.damageLevels.burn}
-                          </span>
-                        ) : (
-                          <span style={{ color: '#FF8000' }}>
-                            {scan_data.damageLevels.burn}
-                          </span>
-                        )}{' '}
-                        -{' '}
-                        {scan_data.damageLevels.brute > 0 ? (
-                          <span style={{ color: 'red', fontWeight: 'bold' }}>
-                            {scan_data.damageLevels.brute}
-                          </span>
-                        ) : (
-                          <span style={{ color: 'red' }}>
-                            {scan_data.damageLevels.brute}
-                          </span>
-                        )}
-                      </Box>
-                    </LabeledList.Item>
-                  </LabeledList>
-                </Section>
+                {scan_data.damageLevels && (
+                  <Section title="Повреждения">
+                    <LabeledList>
+                      <LabeledList.Item label="Тип повреждений">
+                        <Box>
+                          <span style={{ color: '#0080ff' }}>Удушье</span> /{' '}
+                          <span style={{ color: 'green' }}>Отравление</span> /{' '}
+                          <span style={{ color: '#FF8000' }}>Терм.</span> /{' '}
+                          <span style={{ color: 'red' }}>Мех.</span>
+                        </Box>
+                      </LabeledList.Item>
+                      <LabeledList.Item label="Степень повреждений">
+                        <Box>
+                          {scan_data.damageLevels.oxy > 0 ? (
+                            <span
+                              style={{ color: '#0080ff', fontWeight: 'bold' }}
+                            >
+                              {scan_data.damageLevels.oxy}
+                            </span>
+                          ) : (
+                            <span style={{ color: '#0080ff' }}>
+                              {scan_data.damageLevels.oxy}
+                            </span>
+                          )}{' '}
+                          -{' '}
+                          {scan_data.damageLevels.tox > 0 ? (
+                            <span style={{ color: 'green', fontWeight: 'bold' }}>
+                              {scan_data.damageLevels.tox}
+                            </span>
+                          ) : (
+                            <span style={{ color: 'green' }}>
+                              {scan_data.damageLevels.tox}
+                            </span>
+                          )}{' '}
+                          -{' '}
+                          {scan_data.damageLevels.burn > 0 ? (
+                            <span
+                              style={{ color: '#FF8000', fontWeight: 'bold' }}
+                            >
+                              {scan_data.damageLevels.burn}
+                            </span>
+                          ) : (
+                            <span style={{ color: '#FF8000' }}>
+                              {scan_data.damageLevels.burn}
+                            </span>
+                          )}{' '}
+                          -{' '}
+                          {scan_data.damageLevels.brute > 0 ? (
+                            <span style={{ color: 'red', fontWeight: 'bold' }}>
+                              {scan_data.damageLevels.brute}
+                            </span>
+                          ) : (
+                            <span style={{ color: 'red' }}>
+                              {scan_data.damageLevels.brute}
+                            </span>
+                          )}
+                        </Box>
+                      </LabeledList.Item>
+                    </LabeledList>
+                  </Section>
+                )}
 
                 <Section title="Состояние">
                   <LabeledList>
                     <LabeledList.Item label="Статус">
                       {scan_data.status === 2 ? (
                         <Box color="red" bold>
-                          Смерть{' '}
+                          {scan_data.fieldStatus || 'Смерть'}{' '}
                           {!!scan_data.DRN && (
                             <span style={{ fontWeight: 'bold' }}>[НР]</span>
                           )}
                         </Box>
+                      ) : scan_data.fieldStatus ? (
+                        <Box>{scan_data.fieldStatus}</Box>
                       ) : scan_data.health > 0 ? (
                         <Box>{scan_data.health}% </Box>
                       ) : (
@@ -320,6 +333,48 @@ export const Healthanalyzer = (props: unknown) => {
                       </LabeledList.Item>
                     )}
 
+                    {scan_data.flowPressure != null && (
+                      <LabeledList.Item label="Перфузионное давление">
+                        {scan_data.flowPressure}% нормы
+                      </LabeledList.Item>
+                    )}
+                    {scan_data.ventilation != null && (
+                      <>
+                        {scan_data.respiratoryRate != null && (
+                          <LabeledList.Item label="Самостоятельное дыхание">
+                            {scan_data.respiratoryRate} в мин
+                          </LabeledList.Item>
+                        )}
+                        <LabeledList.Item label="Вентиляция">
+                          {scan_data.ventilation}% нормы
+                        </LabeledList.Item>
+                        <LabeledList.Item label="Насыщение крови кислородом">
+                          {scan_data.saturation != null
+                            ? `${scan_data.saturation}%`
+                            : 'нет сигнала'}
+                        </LabeledList.Item>
+                      </>
+                    )}
+                    {scan_data.oxygenDelivery != null && (
+                      <LabeledList.Item label="Доставка кислорода">
+                        {scan_data.oxygenDelivery}% нормы
+                      </LabeledList.Item>
+                    )}
+                    {!!scan_data.traumaFindings?.length && (
+                      <LabeledList.Item label="Травмы">
+                        {scan_data.traumaFindings.map((finding) => (
+                          <Box key={finding}>{finding}</Box>
+                        ))}
+                      </LabeledList.Item>
+                    )}
+                    {scan_data.ecg && (
+                      <LabeledList.Item label="ЭКГ">{scan_data.ecg}</LabeledList.Item>
+                    )}
+                    {scan_data.metabolism && (
+                      <LabeledList.Item label="Газообмен и обмен веществ">
+                        {scan_data.metabolism}
+                      </LabeledList.Item>
+                    )}
                     <LabeledList.Item label="Пульс">
                       <span
                         style={{

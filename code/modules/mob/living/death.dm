@@ -47,6 +47,9 @@
 // Returns true if mob transitioned from live to dead
 // Do a check with `can_die` beforehand if you need to do any
 // handling before `stat` is set
+/mob/living/proc/should_deathgasp()
+	return deathgasp_on_death
+
 /mob/living/death(gibbed)
 	SEND_SIGNAL(src, COMSIG_LIVING_EARLY_DEATH, gibbed)
 
@@ -64,7 +67,7 @@
 
 	add_attack_logs(src, src, "died[gibbed ? " (Gibbed)": ""]" + gib_pref)
 
-	if(!gibbed && deathgasp_on_death)
+	if(!gibbed && should_deathgasp())
 		INVOKE_ASYNC(src, PROC_REF(emote), "deathgasp")
 
 	if(HAS_TRAIT(src, TRAIT_SECDEATH))

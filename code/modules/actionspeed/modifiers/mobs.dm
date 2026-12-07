@@ -15,3 +15,6 @@
 
 /datum/actionspeed_modifier/fractures
 	variable = TRUE
+
+/datum/actionspeed_modifier/fractures/surgery
+	category = DA_CAT_SURGERY

@@ -12,22 +12,17 @@
 	return TRUE
 
 /mob/living/carbon/has_pain()
-	. = ..()
-	if(!.)
-		return FALSE
+	return ..() && pain_sensitivity() > 0
 
+/mob/living/carbon/proc/pain_sensitivity(reduction = shock_reduction())
 	if(HAS_TRAIT(src, TRAIT_NO_PAIN))
-		return FALSE
-
-	if(shock_reduction() >= MIN_SHOCK_REDUCTION)
-		return FALSE
-
-	return TRUE
+		return 0
+	return clamp(1 - reduction / MIN_SHOCK_REDUCTION, 0, 1)
 
 // partname is the name of a body part
 // amount is a num from 1 to 100
-/mob/living/carbon/proc/pain(partname, amount)
-	if(!client?.prefs || reagents.has_reagent(/datum/reagent/medicine/sal_acid))
+/mob/living/carbon/proc/pain(partname, amount, analgesia_applied = FALSE)
+	if(!client?.prefs || (!analgesia_applied && reagents.has_reagent(/datum/reagent/medicine/sal_acid)))
 		return
 
 	if(!has_pain())
@@ -80,26 +75,28 @@
 /mob/living/carbon/human/proc/handle_pain()
 	// not when sleeping
 
-	if(!has_pain())
+	if(stat != CONSCIOUS)
 		return
 
 	var/maxdam = 0
+	var/sensitivity = pain_sensitivity()
+	if(!sensitivity)
+		return
+	var/field_profile = uses_field_trauma()
 	var/obj/item/organ/external/damaged_organ = null
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		if((bodypart.status & (ORGAN_DEAD|ORGAN_ROBOT)) || bodypart.hidden_pain)
 			continue
 
-		var/dam = bodypart.get_damage()
+		var/dam = field_profile ? round(bodypart.wound_pain() * sensitivity) : bodypart.get_damage()
 		// make the choice of the organ depend on damage,
 		// but also sometimes use one of the less damaged ones
 		if(dam > maxdam && (maxdam == 0 || prob(70)))
 			damaged_organ = bodypart
 			maxdam = dam
 
-		if(!damaged_organ)
-			continue
-
-		pain(damaged_organ.declent_ru_base(PREPOSITIONAL), maxdam)
+	if(damaged_organ)
+		pain(damaged_organ.declent_ru_base(PREPOSITIONAL), maxdam, analgesia_applied = field_profile)
 
 	// Damage to internal organs hurts a lot.
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)

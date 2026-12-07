@@ -192,7 +192,7 @@
 			continue
 		if(ishuman(player)) //hostages allowed on the shuttle, check for restraints
 			var/mob/living/carbon/human/H = player
-			if(!H.check_death_method() && H.health <= HEALTH_THRESHOLD_DEAD) //new crit users who are in hard crit are considered dead
+			if(H.counts_as_dead())
 				continue
 			if(H.handcuffed) //cuffs
 				continue

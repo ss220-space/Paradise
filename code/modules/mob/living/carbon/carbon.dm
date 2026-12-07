@@ -155,13 +155,15 @@
 	var/max_nutriment_vomit_dist = 0
 	if(lost_nutrition)
 		max_nutriment_vomit_dist = floor((nutrition - VOMIT_SAFE_NUTRITION) / lost_nutrition)
+	var/mob/living/carbon/human/human = src
+	var/clears_toxins = !ishuman(src) || !human.uses_field_trauma()
 
 	for(var/i in 1 to distance)
 		if(max_nutriment_vomit_dist >= i)
 			location.add_vomit_floor(src, vomit_type, vomit_flags, purge_ratio)
 			adjust_nutrition(-lost_nutrition)
 
-			if(stun)
+			if(stun && clears_toxins)
 				adjustToxLoss(-3)
 
 		if(blood)
@@ -385,8 +387,8 @@
 				else
 					part_statuses += "сломан[GEND_A_O_Y(bodypart)]"
 
-		if(bodypart.bleeding_amount > 0)
-			var/suppressed = bodypart.bleeding_amount <= bodypart.bleedsuppress
+		if(bodypart.surface_bleeding() > 0)
+			var/suppressed = bodypart.surface_bleeding() <= bodypart.bleedsuppress
 			if(suppressed)
 				part_statuses += "перевязан[GEND_A_O_Y(bodypart)] чем-то окровавленным"
 			else if(bodypart.has_arterial_bleeding())

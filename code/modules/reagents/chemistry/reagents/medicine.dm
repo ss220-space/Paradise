@@ -220,9 +220,9 @@
 		if(organ.germ_level < INFECTION_LEVEL_ONE)
 			organ.germ_level = 0	//cure instantly
 		else if(organ.germ_level < INFECTION_LEVEL_TWO)
-			organ.germ_level = max(M.germ_level - 25, 0)	//at germ_level == 500, this should cure the infection in 34 seconds
+			organ.germ_level = max(organ.germ_level - 25, 0)	//at germ_level == 500, this should cure the infection in 34 seconds
 		else
-			organ.germ_level = max(M.germ_level - 10, 0)	// at germ_level == 1000, this will cure the infection in 1 minutes, 14 seconds
+			organ.germ_level = max(organ.germ_level - 10, 0)	// at germ_level == 1000, this will cure the infection in 1 minutes, 14 seconds
 
 	organs_list.Cut()
 	M.germ_level = max(M.germ_level - 20, 0) // Reduces the mobs germ level, too
@@ -382,7 +382,10 @@
 		var/mob/living/carbon/human/H = M
 		//do not restore blood on things with no blood by nature.
 		if(!HAS_TRAIT(H, TRAIT_NO_BLOOD) && !HAS_TRAIT(H, TRAIT_NO_BLOOD_RESTORE) && H.blood_volume < BLOOD_VOLUME_NORMAL)
-			H.AdjustBlood(1)
+			if(H.uses_field_trauma())
+				H.receive_blood_volume(4, dilution_fraction = 1)
+			else
+				H.AdjustBlood(1)
 
 	return ..() | update_flags
 
@@ -453,7 +456,7 @@
 	update_flags |= M.adjustToxLoss(-0.75, FALSE)
 	if(prob(50))
 		for(var/datum/reagent/R in M.reagents.reagent_list)
-			if(R != src)
+			if(R != src && R.type != /datum/reagent/toxic_metabolites) // Already removed by adjustToxLoss.
 				M.reagents.remove_reagent(R.type, 1)
 	return ..() | update_flags
 
@@ -473,7 +476,7 @@
 		to_chat(M, span_warning("Ваша кожа покрывается кровавыми волдырями."))
 	if(prob(50))
 		for(var/datum/reagent/R in M.reagents.reagent_list)
-			if(R != src)
+			if(R != src && R.type != /datum/reagent/toxic_metabolites)
 				M.reagents.remove_reagent(R.type, 1)
 	return ..() | update_flags
 
@@ -1664,10 +1667,10 @@
 /datum/reagent/medicine/adrenaline
 	name = "Адреналин"
 	id = "adrenaline"
-	description = "Мощное обезболивающее."
+	description = "Гормон стресса. При сильной боли организм выделяет его из ограниченного запаса. Временно притупляет боль и учащает сердцебиение."
 	color = "#C8A5DC"
 	metabolization_rate = 0.8 * REAGENTS_METABOLISM
-	overdose_threshold = 3.1
+	overdose_threshold = 5.1
 	shock_reduction = 100
 	can_synth = FALSE
 	tags = REAGENT_TAG_ANTI_STUN

@@ -1,5 +1,6 @@
 // MARK: 9mm
 /obj/projectile/bullet/weakbullet3
+	causes_puncture = TRUE
 	damage = 23
 	ricochet_chance = 10
 	kinetic_force = 390
@@ -17,6 +18,7 @@
 	kinetic_force = 270
 
 /obj/projectile/bullet/armourpiercing
+	causes_puncture = TRUE
 	damage = 18
 	armour_penetration = 41
 	kinetic_force = 390
@@ -31,6 +33,7 @@
 
 // MARK: 10mm
 /obj/projectile/bullet/midbullet3
+	causes_puncture = TRUE
 	damage = 33
 	ricochet_chance = 10
 	kinetic_force = 450
@@ -84,12 +87,14 @@
 
 // MARK: .45
 /obj/projectile/bullet/midbullet
+	causes_puncture = TRUE
 	damage = 23
 	stamina = 33 //four rounds from the c20r knocks people down
 	armour_penetration = 30
 	kinetic_force = 690
 
 /obj/projectile/bullet/midbullet_AC2S
+	causes_puncture = TRUE
 	damage = 23
 	stamina = 40 //three rounds from the AC 2 Special knocks people down
 	armour_penetration = 45
@@ -103,6 +108,7 @@
 
 // MARK: .45 N&R
 /obj/projectile/bullet/weakbullet4/c45nr
+	causes_puncture = TRUE
 	name = "45 N&R"
 	damage = 15
 	kinetic_force = 15
@@ -111,6 +117,7 @@
 
 // MARK: .45 Colt
 /obj/projectile/bullet/c45colt
+	causes_puncture = TRUE
 	damage = 26
 	armour_penetration = 32
 	kinetic_force = 530
@@ -134,6 +141,7 @@
 
 //MARK: 12.7x55
 /obj/projectile/bullet/c12_dot_7X55
+	causes_puncture = TRUE
 	damage = 75
 	ricochet_chance = 33
 	speed = 1
@@ -143,6 +151,7 @@
 
 // MARK: .50AE
 /obj/projectile/bullet/desert_eagle
+	causes_puncture = TRUE
 	stamina = 33
 	ricochet_chance = 10
 	kinetic_force = 1420
@@ -150,6 +159,7 @@
 
 // MARK: 7.62x25mm
 /obj/projectile/bullet/ftt762
+	causes_puncture = TRUE
 	name = "Fusty FMJ 7.62x25mm TT bullet"
 	damage = 9
 	stamina = 1
