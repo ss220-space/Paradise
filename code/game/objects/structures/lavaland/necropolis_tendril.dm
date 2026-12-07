@@ -95,6 +95,14 @@ GLOBAL_LIST_EMPTY(tendrils)
 	QDEL_NULL(emitted_light)
 	return ..()
 
+/obj/structure/spawner/lavaland/mouse_drop_receive(mob/living/dropped, mob/living/user, params)
+	if(!istype(dropped, /mob/living/simple_animal/hostile/asteroid/gutlunch) || dropped.stat != DEAD)
+		return ..()
+	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] затягивает [dropped.declent_ru(ACCUSATIVE)] внутрь себя."))
+	playsound(src, 'sound/effects/splat.ogg', 50, TRUE)
+	qdel(dropped)
+	return TRUE
+
 /obj/structure/spawner/lavaland/proc/give_awards()
 	var/last_tendril = TRUE
 	if(length(GLOB.tendrils) > 1)

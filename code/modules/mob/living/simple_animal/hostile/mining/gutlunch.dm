@@ -1,4 +1,15 @@
 //Gutlunches, passive mods that devour blood and gibs
+/// Step delay of a ridden gutlunch on Lavaland, in deciseconds. An ash walker runs a tile in 2 (run delay 1 from the config, plus 1.5 for carbon humans, minus 0.5 for the ash walker's species speed on the mining z-level), so 2.5 keeps the ride at about 80% of an ash walker's speed.
+#define GUTLUNCH_RIDE_STEP_DELAY 2.5
+/// Step delay of a ridden gutlunch walking through lava, in deciseconds. Lava slows the ride down a lot: half speed.
+#define GUTLUNCH_RIDE_LAVA_STEP_DELAY 5
+/// Step delay of a ridden gutlunch off Lavaland, in deciseconds. The same as the gutlunch's own [move_to_delay][/mob/living/simple_animal/var/move_to_delay]: away from the ash wastes it just ambles, it does not carry anyone anywhere fast.
+#define GUTLUNCH_RIDE_OFF_LAVALAND_DELAY 15
+/// How fast a ridden gutlunch drags its rider's temperature back to normal. Half the standard rate, so the ride warms the rider up in a dozen seconds instead of instantly.
+#define GUTLUNCH_RIDE_WARMUP_RATE (BODYTEMP_STANDARD_CHANGE_RATE * 0.5)
+/// Offset source for the extra height a rider gets from sitting on top of the gutlunch.
+#define GUTLUNCH_RIDER_HEIGHT_SOURCE "gutlunch_rider_height"
+
 /mob/living/simple_animal/hostile/asteroid/gutlunch
 	name = "gutlunch"
 	desc = "Падальщик, питающийся сырым мясом. Часто встречается рядом с пеплоходцами. Производит густое питательное молоко."
@@ -29,9 +40,8 @@
 	stat_exclusive = TRUE
 	robust_searching = TRUE
 	search_objects = 3 //Ancient simplemob AI shitcode. This makes them ignore all other mobs.
-	del_on_death = TRUE
-	loot = list(/obj/effect/decal/cleanable/blood/gibs)
-	deathmessage = "превращается в месиво."
+	del_on_death = FALSE // Corpses stay behind, so the necropolis tendrils have something to swallow.
+	deathmessage = "заваливается на бок."
 
 	animal_species = /mob/living/simple_animal/hostile/asteroid/gutlunch
 	childtype = list(/mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch = 100)
@@ -74,6 +84,95 @@
 	if(HAS_TRAIT(src, TRAIT_UDDER_FULL))
 		add_overlay("gl_full")
 
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/relaymove(mob/living/user, direction)
+	if(!LAZYLEN(buckled_mobs) || !(user in buckled_mobs))
+		return ..()
+	if(user.stat != CONSCIOUS || HAS_TRAIT(user, TRAIT_INCAPACITATED))
+		return FALSE
+	return relaydrive(user, direction)
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/post_unbuckle_mob(mob/living/target)
+	. = ..()
+	target.remove_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, animate = FALSE)
+
+/datum/component/riding/creature/gutlunch
+	can_be_driven = TRUE
+	vehicle_move_delay = GUTLUNCH_RIDE_STEP_DELAY
+	/// Step delay of a ridden gutlunch on Lavaland, in deciseconds. A var on top of the define, so the speed can be tuned on a running server with VV instead of a recompile.
+	var/lavaland_step_delay = GUTLUNCH_RIDE_STEP_DELAY
+	/// Same, for wading through lava.
+	var/lava_step_delay = GUTLUNCH_RIDE_LAVA_STEP_DELAY
+	/// Same, off Lavaland, where the gutlunch only ambles.
+	var/off_lavaland_step_delay = GUTLUNCH_RIDE_OFF_LAVALAND_DELAY
+
+/datum/component/riding/creature/gutlunch/Initialize(mob/living/riding_mob, force = FALSE, ride_check_flags = NONE, potion_boost = FALSE)
+	if(!istype(parent, /mob/living/simple_animal/hostile/asteroid/gutlunch) || !iscarbon(riding_mob))
+		return COMPONENT_INCOMPATIBLE
+	return ..()
+
+/datum/component/riding/creature/gutlunch/post_vehicle_mob_buckle(atom/movable/ridden, atom/movable/rider)
+	. = ..()
+	ridden.remove_filter("immerse_mask")
+	rider.remove_filter("immerse_mask")
+	var/mob/living/living_rider = rider
+	living_rider.add_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, y_add = living_rider.get_mob_buckling_height(ridden), animate = FALSE)
+	RegisterSignal(rider, COMSIG_LIVING_LIFE, PROC_REF(warm_up_rider))
+	ridden.visible_message(
+		span_notice("[rider] взгроможда[PLUR_ET_YUT(rider)]ся на [ridden.declent_ru(ACCUSATIVE)]."),
+		span_notice("Вы взгромождаетесь на [ridden.declent_ru(ACCUSATIVE)]."),
+	)
+	to_chat(rider, span_notice("Вы чувствуете, как от [ridden.declent_ru(GENITIVE)] под вами разливается приятное тепло."))
+
+/datum/component/riding/creature/gutlunch/handle_unbuckle(mob/living/rider)
+	UnregisterSignal(rider, COMSIG_LIVING_LIFE)
+	return ..()
+
+/datum/component/riding/creature/gutlunch/Destroy(force)
+	var/atom/movable/movable_parent = parent
+	if(movable_parent.has_buckled_mobs())
+		for(var/mob/living/rider as anything in movable_parent.buckled_mobs)
+			UnregisterSignal(rider, COMSIG_LIVING_LIFE)
+	return ..()
+
+// Pixel offsets and layer put the rider on the gutlunch's back instead of on top of its sprite.
+/datum/component/riding/creature/gutlunch/get_offsets(pass_index)
+	return list(
+		TEXT_NORTH = list(0, 8),
+		TEXT_SOUTH = list(0, 5),
+		TEXT_EAST = list(-4, 6),
+		TEXT_WEST = list(4, 6),
+	)
+
+// The base creature component already pauses the gutlunch's AI while it is ridden (TRAIT_AI_PAUSED plus
+// stop_automated_movement), so the only thing that decides where the gutlunch goes is the rider.
+/datum/component/riding/creature/gutlunch/driver_move(atom/movable/movable_parent, mob/living/user, direction)
+	vehicle_move_delay = get_step_delay(movable_parent)
+	return ..()
+
+/datum/component/riding/creature/gutlunch/proc/get_step_delay(atom/movable/movable_parent)
+	if(!is_on_lavaland(movable_parent))
+		return off_lavaland_step_delay
+	if(islava(movable_parent.loc))
+		return lava_step_delay
+	return lavaland_step_delay
+
+/datum/component/riding/creature/gutlunch/proc/is_on_lavaland(atom/movable/movable_parent)
+	return is_mining_level(movable_parent.z) || istype(get_area(movable_parent), /area/ruin/space/bubblegum_arena)
+
+/datum/component/riding/creature/gutlunch/proc/warm_up_rider(mob/living/rider, seconds_per_tick)
+	SIGNAL_HANDLER
+
+	if(rider.stat == DEAD) // Corpses cool down to the ambient temperature, no need to fight that.
+		return
+
+	var/normal_temp = rider.get_body_temp_normal()
+	var/rate = GUTLUNCH_RIDE_WARMUP_RATE * seconds_per_tick
+	rider.adjust_bodytemperature(get_temp_change_amount(normal_temp - rider.bodytemperature, rate))
+	if(!ishuman(rider) || !HAS_TRAIT(rider, TRAIT_COLD_BLOODED))
+		return
+	var/mob/living/carbon/human/human_rider = rider
+	human_rider.adjust_coretemperature(get_temp_change_amount(normal_temp - human_rider.coretemperature, rate))
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/ListTargetsLazy(check_z)//override to include wanted_objects as valid targets
 	. = ..()
@@ -154,6 +253,7 @@
 	. = ..()
 	add_atom_colour(pick("#E39FBB", "#D97D64", "#CF8C4A"), FIXED_COLOUR_PRIORITY)
 	update_transform(0.85)
+	AddElement(/datum/element/ridable, /datum/component/riding/creature/gutlunch)
 
 //Lady gutlunch. They make the babby.
 /mob/living/simple_animal/hostile/asteroid/gutlunch/guthen
@@ -212,3 +312,10 @@
 	L.setDir(dir)
 	visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] вырастает в [L.declent_ru(ACCUSATIVE)]."))
 	qdel(src)
+
+
+#undef GUTLUNCH_RIDE_STEP_DELAY
+#undef GUTLUNCH_RIDE_LAVA_STEP_DELAY
+#undef GUTLUNCH_RIDE_OFF_LAVALAND_DELAY
+#undef GUTLUNCH_RIDE_WARMUP_RATE
+#undef GUTLUNCH_RIDER_HEIGHT_SOURCE
