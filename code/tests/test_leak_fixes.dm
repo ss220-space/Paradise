@@ -445,3 +445,171 @@
 		if(mmi_count != 1)
 			failed_types += "[borg_type] ([mmi_count])"
 	TEST_ASSERT(!length(failed_types), "Syndicate cyborgs spawned with spare MMIs: [jointext(failed_types, ", ")]")
+
+/// Stands in for a `/client` holding the player panel's selection; unit tests cannot create a client.
+/datum/vuap_admin_standin
+	/// Same var as `/client`, read and written by the player panel helpers.
+	var/datum/weakref/vuap_selected_mob_ref
+	/// Same var as `/client`: the ckey the player panel looks the player up by.
+	var/selectedPlayerCkey
+	/// Same var as `/client`: the admin holder whose `Topic()` the panel's actions call.
+	var/datum/vuap_holder_standin/holder
+
+/// Checks that the player panel's selection resolves to a live ghost without holding it, and forgets it once it is deleted.
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost
+
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/baseline = refcount(ghost)
+
+	vuap_select_mob(admin, ghost)
+	var/ghost_refs = refcount(ghost)
+	var/mob/selected = vuap_selected_mob(admin)
+	qdel(ghost)
+	var/mob/selected_after_delete = vuap_selected_mob(admin)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(ghost_refs, baseline, "The player panel selection kept a hard reference to the ghost")
+	TEST_ASSERT_EQUAL(selected, ghost, "The player panel selection did not resolve to the live ghost")
+	TEST_ASSERT_NULL(selected_after_delete, "The player panel selection still resolves to the deleted ghost")
+
+/// Checks that the player panel data falls back to its defaults when nothing is selected.
+/datum/unit_test/vuap_panel_data_without_selection
+
+/datum/unit_test/vuap_panel_data_without_selection/Run()
+	var/mob/living/carbon/human/viewer = allocate(/mob/living/carbon/human)
+	var/datum/vuap_personal/panel = new
+	var/list/data = panel.ui_data(viewer)
+	qdel(panel)
+	TEST_ASSERT_NOTNULL(data, "The player panel data was not built")
+	TEST_ASSERT_EQUAL(data["characterName"], "NO_CHARACTER", "The player panel data without a selection lost its defaults")
+
+/// Stands in for an admin's `/datum/admins`; records the panel's `Topic()` call instead of acting on it.
+/datum/vuap_holder_standin
+	/// Same var as `/datum/admins`, read by `RawHrefToken()`.
+	var/href_token = "vuap_test_token"
+	/// The `href_list` of the last `Topic()` call.
+	var/list/last_href_list
+
+/datum/vuap_holder_standin/Topic(href, list/href_list)
+	last_href_list = href_list
+
+/// Stands in for the admin's mob, as `usr` and as the panel's tgui user.
+/datum/vuap_user_standin
+	/// Same var as `/mob`: the admin's client.
+	var/datum/vuap_admin_standin/client
+
+/// Stands in for the player panel's `/datum/tgui`; counts the data updates it is asked to send.
+/datum/vuap_tgui_standin
+	/// Same var as `/datum/tgui`, checked by `/datum/ui_act()`.
+	var/status = UI_INTERACTIVE
+	/// Same var as `/datum/tgui`: the viewer.
+	var/datum/vuap_user_standin/user
+	/// How many times `send_update()` was called.
+	var/updates_sent = 0
+
+/datum/vuap_tgui_standin/proc/send_update()
+	updates_sent++
+
+/// Checks that the player panel acts on the player found by ckey once the selected ghost is deleted, and that Refresh sends data when no player is found.
+/datum/unit_test/room_test/vuap_panel_acts_after_ghost_deleted
+
+/datum/unit_test/room_test/vuap_panel_acts_after_ghost_deleted/Run()
+	var/player_ckey = "vuappaneltestplayer"
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/datum/vuap_holder_standin/holder = new
+	admin.holder = holder
+	var/datum/vuap_user_standin/admin_mob = new
+	admin_mob.client = admin
+	var/datum/vuap_tgui_standin/ui = new
+	ui.user = admin_mob
+	var/datum/vuap_personal/panel = new
+
+	// The panel was opened on the ghost; the player went back to the body, which deleted the ghost.
+	vuap_select_mob(admin, ghost)
+	qdel(ghost)
+	body.ckey = player_ckey
+	admin.selectedPlayerCkey = player_ckey
+	var/body_uid = body.UID()
+	// The panel's actions and RawHrefToken() read the admin through usr.
+	var/old_usr = usr
+	usr = admin_mob
+	panel.ui_act("smite", list(), ui)
+	var/smite_target = LAZYACCESS(holder.last_href_list, "Smite")
+	holder.last_href_list = null
+	panel.ui_act("logs", list(), ui)
+	var/logs_target = LAZYACCESS(holder.last_href_list, "open_logging_view")
+	usr = old_usr
+	body.ckey = null
+
+	// Neither the ckey nor the deleted selection finds anyone.
+	admin.selectedPlayerCkey = null
+	usr = admin_mob
+	panel.ui_act("refresh", list(), ui)
+	usr = old_usr
+	var/updates_sent = ui.updates_sent
+
+	// The GC queue keeps deleted datums until their check, so links between them would fail each other's check.
+	ui.user = null
+	admin_mob.client = null
+	admin.holder = null
+	qdel(panel)
+	qdel(ui)
+	qdel(admin_mob)
+	qdel(holder)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the player found by ckey")
+	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the player found by ckey")
+	TEST_ASSERT_EQUAL(updates_sent, 1, "Refresh in the player panel sent no data when no player was found")
+
+/// Checks that Smite and Logs in the player panel act on the live mob the panel was opened on, not on the mob its player has moved to.
+/datum/unit_test/room_test/vuap_panel_acts_on_live_selected_mob
+
+/datum/unit_test/room_test/vuap_panel_acts_on_live_selected_mob/Run()
+	var/player_ckey = "vuappanelliveplayer"
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	ghost.ckey = player_ckey
+	var/datum/vuap_admin_standin/admin = new
+	var/datum/vuap_holder_standin/holder = new
+	admin.holder = holder
+	var/datum/vuap_user_standin/admin_mob = new
+	admin_mob.client = admin
+	var/datum/vuap_tgui_standin/ui = new
+	ui.user = admin_mob
+	var/datum/vuap_personal/panel = new
+
+	// The panel was opened on the body; its player has ghosted since.
+	vuap_select_mob(admin, body)
+	admin.selectedPlayerCkey = player_ckey
+	var/body_uid = body.UID()
+	// The panel's actions and RawHrefToken() read the admin through usr.
+	var/old_usr = usr
+	usr = admin_mob
+	panel.ui_act("smite", list(), ui)
+	var/smite_target = LAZYACCESS(holder.last_href_list, "Smite")
+	holder.last_href_list = null
+	panel.ui_act("logs", list(), ui)
+	var/logs_target = LAZYACCESS(holder.last_href_list, "open_logging_view")
+	usr = old_usr
+
+	ghost.ckey = null
+	// The GC queue keeps deleted datums until their check, so links between them would fail each other's check.
+	ui.user = null
+	admin_mob.client = null
+	admin.holder = null
+	qdel(panel)
+	qdel(ui)
+	qdel(admin_mob)
+	qdel(holder)
+	qdel(admin)
+	qdel(ghost)
+
+	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the live mob it was opened on")
+	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the live mob it was opened on")
