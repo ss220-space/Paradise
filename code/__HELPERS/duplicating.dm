@@ -13,7 +13,7 @@
 
 	if(perfectcopy)
 		if(O)
-			// The nested source lists of `_status_traits` hold only strings, so a shallow copy would still share them.
+			// The nested source lists of `_status_traits` hold only strings, so a shallow copy would still share them; the traits are added after this loop.
 			var/static/list/forbidden_vars = list("type","loc","locs","vars", "parent","parent_type", "verbs","ckey","key","power_supply","contents","reagents","stat","x","y","z","group", "_listen_lookup", "_datum_components", "unique_datum_id", "_status_traits")
 
 			for(var/V in original.vars - forbidden_vars)
@@ -30,6 +30,12 @@
 					continue // this would reference the original's object, that will break when it is used or deleted.
 				else
 					O.vars[V] = original_value
+			// Merged into the traits the copy's own Initialize gave it, each source list a new one. No trait signals are sent: their handlers act on a live owner (a wielder, a listener) that the copy doesn't have.
+			for(var/trait, sources in original._status_traits)
+				LAZYINITLIST(O._status_traits)
+				var/list/original_sources = sources
+				var/list/own_sources = O._status_traits[trait]
+				O._status_traits[trait] = own_sources ? own_sources | original_sources : original_sources.Copy()
 	if(istype(O))
 		O.update_icon()
 	return O
