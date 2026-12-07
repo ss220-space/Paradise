@@ -14,7 +14,7 @@
 	click_to_activate = TRUE
 	spell_max_level = 2
 	/// The console we currently have a mark on
-	var/obj/marked_computer
+	var/datum/weakref/marked_computer
 	/// If TRUE, the next StartCooldown() call will be suppressed (used when marking or on failed teleport)
 	var/skip_next_cooldown = FALSE
 	/// The typecache of things we are allowed to teleport to and from
@@ -56,7 +56,10 @@
 
 /datum/action/cooldown/spell/flayer/computer_recall/unset_click_ability(mob/on_who, refund_cooldown)
 	. = ..()
-	if(!marked_computer || refund_cooldown)
+	var/obj/mc = null
+	if(marked_computer)
+		mc = marked_computer.resolve()
+	if(!mc || refund_cooldown)
 		return
 	return TRUE
 
@@ -72,10 +75,25 @@
 		skip_next_cooldown = TRUE
 		return
 
+	// Если старая метка ведёт на удалённую машинерию — сбрасываем её, чтобы можно было пометить новую
+	var/obj/mc = null
+	if(marked_computer)
+		mc = marked_computer.resolve()
+	if(!mc)
+		marked_computer = null
+
 	if(!marked_computer)
-		marked_computer = target
+		marked_computer = WEAKREF(target)
 		user.balloon_alert(user, "отмечено")
 		flayer.send_swarm_message("Вы незаметно касаетесь [target.declent_ru(ACCUSATIVE)] и помечаете его как свой домашний компьютер.")
+		skip_next_cooldown = TRUE
+		unset_click_ability(user)
+		return
+
+	mc = marked_computer.resolve()
+	if(!mc || QDELETED(mc))
+		flayer.send_swarm_message("Ваша метка больше не ведёт ни к чему. Отметьте машинерию заново.")
+		marked_computer = null
 		skip_next_cooldown = TRUE
 		unset_click_ability(user)
 		return
@@ -85,9 +103,9 @@
 		return FALSE
 
 	var/turf/start_turf = get_turf(target)
-	var/turf/end_turf = get_turf(marked_computer)
+	var/turf/end_turf = get_turf(mc)
 	if(end_turf.z != start_turf.z)
-		flayer.send_swarm_message("Соединение между [target.declent_ru(INSTRUMENTAL)] и [marked_computer.declent_ru(INSTRUMENTAL)] слишком нестабильно!")
+		flayer.send_swarm_message("Соединение между [target.declent_ru(INSTRUMENTAL)] и [mc.declent_ru(INSTRUMENTAL)] слишком нестабильно!")
 		skip_next_cooldown = TRUE
 		return FALSE
 
@@ -103,13 +121,16 @@
 	var/matrix/shrank = user.transform.Scale(0.25)
 	var/direction = get_dir(user, target)
 	var/list/direction_signs = list((direction & EAST) ? 1 : ((direction & WEST) ? -1 : 0), (direction & NORTH) ? 1 : ((direction & SOUTH) ? -1 : 0))
-	animate(user, 0.5 SECONDS, 0, transform = shrank, pixel_x = 32 * direction_signs[1], pixel_y = 32 * direction_signs[2], dir = direction, easing = BACK_EASING|EASE_IN) //Blue skadoo, we can too!
+	animate(user, 0.5 SECONDS, 0, transform = shrank, pixel_x = 32 * direction_signs[1], pixel_y = 32 * direction_signs[2], dir = direction, easing = BACK_EASING|EASE_IN)
 	user.Immobilize(0.5 SECONDS)
-	addtimer(CALLBACK(src, PROC_REF(finish_recall), user, target, marked_computer, previous, start_turf, end_turf), 0.5 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(finish_recall), user, target, WEAKREF(mc), previous, start_turf, end_turf), 0.5 SECONDS)
 	return TRUE
 
-/datum/action/cooldown/spell/flayer/computer_recall/proc/finish_recall(mob/living/user, obj/target, obj/destination, matrix/previous, turf/start_turf, turf/end_turf)
-	if(QDELETED(user) || QDELETED(target) || QDELETED(destination) || !end_turf)
+/datum/action/cooldown/spell/flayer/computer_recall/proc/finish_recall(mob/living/user, obj/target, datum/weakref/destination_ref, matrix/previous, turf/start_turf, turf/end_turf)
+	var/obj/destination = null
+	if(destination_ref)
+		destination = destination_ref.resolve()
+	if(QDELETED(user) || QDELETED(target) || !destination || QDELETED(destination) || !end_turf)
 		return
 	target.Beam(destination, icon_state = "rped_upgrade", icon = 'icons/effects/effects.dmi', time = 3 SECONDS, maxdistance = INFINITY)
 	if(start_turf)
@@ -133,8 +154,11 @@
 
 /datum/action/cooldown/spell/flayer/computer_recall/Trigger(mob/clicker, trigger_flags, atom/target)
 	if(trigger_flags & TRIGGER_SECONDARY_ACTION)
-		if(marked_computer && !QDELETED(marked_computer))
-			flayer.send_swarm_message("Активная метка: [marked_computer.name] ([get_area_name(marked_computer)])")
+		var/obj/mc = null
+		if(marked_computer)
+			mc = marked_computer.resolve()
+		if(mc && !QDELETED(mc))
+			flayer.send_swarm_message("Активная метка: [mc.name] ([get_area_name(mc)])")
 		else
 			flayer.send_swarm_message("Метка не установлена.")
 		return CLICK_ACTION_SUCCESS

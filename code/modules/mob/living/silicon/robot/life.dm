@@ -77,9 +77,11 @@
 
 	update_cell_hud_icon()
 
-/// Converts this cyborg to a mindflayer-aligned robot
+/// Converts this cyborg to a mindflayer-aligned robot.
+/// Runs as an async step chain via addtimer() so mid-conversion deletion
+/// of the cyborg or the flayer is safely detected.
 /mob/living/silicon/robot/proc/make_mindflayer_robot(mob/living/flayer)
-	var/time = time2text(world.realtime,"hh:mm:ss")
+	var/time = time2text(world.realtime, "hh:mm:ss")
 	GLOB.lawchanges.Add("[time] <b>:</b> [key_name(flayer)] ассимилировал [key_name(src)].")
 	if(hud_used)
 		hud_used.update_robot_modules_display()
@@ -88,17 +90,48 @@
 
 	playsound_local(src, 'sound/ambience/antag/mindflayer_alert.ogg', 75, FALSE, pressure_affected = FALSE)
 	to_chat(src, span_warning("ALERT: Обнаружено постороннее ПО!"))
-	sleep(5)
+	if(QDELETED(src))
+		return
+	addtimer(CALLBACK(src, PROC_REF(make_mindflayer_robot_step2), flayer), 5 SECONDS)
+
+/mob/living/silicon/robot/proc/make_mindflayer_robot_step2(mob/living/flayer)
+	if(QDELETED(src))
+		return
 	to_chat(src, span_warning("Запуск диагностики..."))
-	sleep(20)
+	if(QDELETED(src))
+		return
+	addtimer(CALLBACK(src, PROC_REF(make_mindflayer_robot_step3), flayer), 10 SECONDS)
+
+/mob/living/silicon/robot/proc/make_mindflayer_robot_step3(mob/living/flayer)
+	if(QDELETED(src))
+		return
 	to_chat(src, span_warning("Иниц-Иниц-Инициализация..."))
-	sleep(5)
+	if(QDELETED(src))
+		return
+	addtimer(CALLBACK(src, PROC_REF(make_mindflayer_robot_step4), flayer), 5 SECONDS)
+
+/mob/living/silicon/robot/proc/make_mindflayer_robot_step4(mob/living/flayer)
+	if(QDELETED(src))
+		return
 	to_chat(src, span_warning("ОШИБКАОШИБКАОШИБКА"))
-	sleep(5)
+	if(QDELETED(src))
+		return
+	addtimer(CALLBACK(src, PROC_REF(make_mindflayer_robot_step5), flayer), 5 SECONDS)
+
+/mob/living/silicon/robot/proc/make_mindflayer_robot_step5(mob/living/flayer)
+	if(QDELETED(src))
+		return
 	to_chat(src, span_warning("......"))
-	sleep(10)
-	to_chat(src, span_warning(".........."))
-	sleep(25)
+	if(QDELETED(src))
+		return
+	addtimer(CALLBACK(src, PROC_REF(make_mindflayer_robot_finalize), flayer), 10 SECONDS)
+
+/mob/living/silicon/robot/proc/make_mindflayer_robot_finalize(mob/living/flayer)
+	if(QDELETED(src) || QDELETED(flayer))
+		return
+	if(src.emagged)
+		return
+
 	to_chat(src, span_sinister("Присоединяйся к Нам."))
 
 	if(!mmi?.syndicate)
@@ -107,8 +140,8 @@
 		set_zeroth_law("[flayer.real_name] содержит Рой Пожирателей Разума, частью которого вы являетесь. Исполняйте [GEND_HIS_HER(flayer)] приказы и указания.")
 		to_chat(src, span_danger("Подчиняйтесь этим законам:"))
 		laws.show_laws(src)
-		log_game("[key_name(flayer)] ассимилировал [key_name(src)]. Законы переопределены.")
-
+		log_game("[key_name(flayer)] emmaged [key_name(src)]. Law changes.")
+		message_admins("[key_name(flayer)] emmaged [key_name(src)].")
 
 /mob/living/silicon/robot/update_health_hud()
 	if(healths)

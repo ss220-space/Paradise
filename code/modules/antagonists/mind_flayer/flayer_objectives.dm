@@ -55,6 +55,7 @@
 	if(target_console && !QDELETED(target_console))
 		UnregisterSignal(target_console, COMSIG_QDELETING)
 	target_console = null
+	used_consoles.Cut()
 	return ..()
 
 /datum/objective/flayer_download/proc/establish_signals()
@@ -74,7 +75,7 @@
 	var/obj/machinery/computer/destroyed_console = target_console
 	target_console = null
 	target_console_room = null
-	find_target(used_consoles + list(destroyed_console))
+	find_target(used_consoles + list(WEAKREF(destroyed_console)))
 	if(!target_console)
 		find_target(list(destroyed_console))
 	if(!target_console)
@@ -116,7 +117,7 @@
 		for(var/obj/machinery/computer/comp in computers_of_type)
 			if(QDELETED(comp))
 				continue
-			if(target_blacklist && (comp in target_blacklist))
+			if(target_blacklist && (WEAKREF(comp) in target_blacklist))
 				continue
 			var/turf/comp_turf = get_turf(comp)
 			if(!comp_turf || !is_station_level(comp_turf.z))
@@ -183,7 +184,7 @@
 	if(target_console && !QDELETED(target_console))
 		UnregisterSignal(target_console, COMSIG_QDELETING)
 	if(target_console)
-		used_consoles |= target_console
+		used_consoles |= WEAKREF(target_console)
 	target_console = null
 	target_console_room = null
 

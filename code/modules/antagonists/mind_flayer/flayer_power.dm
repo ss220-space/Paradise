@@ -31,7 +31,7 @@
 	spell_level++
 	current_cost += static_upgrade_increase
 	build_all_button_icons(UPDATE_BUTTON_NAME)
-	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "upgraded", spell_level))
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, "[name] upgraded [spell_level]")
 	return TRUE
 
 /// Override delevel_spell to only decrease level and cost.
@@ -44,7 +44,7 @@
 	if(current_cost < base_cost)
 		current_cost = base_cost
 	build_all_button_icons(UPDATE_BUTTON_NAME)
-	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "degraded", spell_level))
+	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, "[name] degraded [spell_level]")
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/Destroy(force)
@@ -70,12 +70,13 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AugmentMenu", name)
-		ui.set_autoupdate(FALSE)
 		ui.open()
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_act(action, list/params, datum/tgui/ui)
+	if(..())
+		return TRUE
 	var/mob/user = ui.user
-	if(!flayer || !user || user.stat)
+	if(!flayer || !user || user.stat || user != flayer.owner?.current || QDELETED(user))
 		return FALSE
 
 	switch(action)

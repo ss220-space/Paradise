@@ -764,7 +764,7 @@
 /datum/mind/proc/memory_edit_mindflayer()
 	. = _memory_edit_header("mindflayer")
 	if(has_antag_datum(/datum/antagonist/mindflayer))
-		. += "<b><font color='red'>MINDFLAYER</font></b>|<a href='byond://?src=[UID()];mindflayer=clear'>no</a>"
+		. += "<b><font color='red'>MINDFLAYER</font></b>|<a href='byond://?src=[UID()];[HrefToken()];mindflayer=clear'>no</a>"
 	else
 		. += "<a href='byond://?src=[UID()];[HrefToken()];mindflayer=mindflayer'>mindflayer</a>|<b>NO</b>"
 	. += _memory_edit_role_enabled(ROLE_MIND_FLAYER)

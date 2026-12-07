@@ -1108,6 +1108,8 @@
 	desc = "Рой восстанавливает ваши повреждения."
 	icon_state = "drunk2"
 
+#define TERMINATOR_STAMINA_RESTORE_PER_TICK -60 // Constant stamina regeneration in Terminator mode
+
 /datum/status_effect/flayer_rejuv
 	id = "rejuvination"
 	duration = 5 SECONDS
@@ -1142,7 +1144,9 @@
 	flayer.adjustFireLoss(-heal_amount)
 	flayer.updatehealth()
 	if(flayer.has_status_effect(STATUS_EFFECT_TERMINATOR_FORM))
-		flayer.adjustStaminaLoss(-60)
+		flayer.adjustStaminaLoss(TERMINATOR_STAMINA_RESTORE_PER_TICK)
+
+#undef TERMINATOR_STAMINA_RESTORE_PER_TICK
 
 // Quicksilver Form
 /atom/movable/screen/alert/status_effect/quicksilver_form
@@ -1169,10 +1173,10 @@
 
 /datum/status_effect/quicksilver_form/on_apply()
 	var/obj/item/item_one = owner.get_active_hand()
-	if(item_one)
+	if(item_one && !HAS_TRAIT(item_one, TRAIT_NODROP))
 		item_one.equip_to_best_slot(owner)
 	var/obj/item/item_two = owner.get_inactive_hand()
-	if(item_two)
+	if(item_two && !HAS_TRAIT(item_two, TRAIT_NODROP))
 		// Equip to best slot only works for the item in the active hand. As such, if we detect an item, we swap, equip, then swap back
 		owner.swap_hand()
 		item_two.equip_to_best_slot(owner)
@@ -1181,7 +1185,7 @@
 		ADD_TRAIT(owner, TRAIT_DEFLECTS_PROJECTILES, UNIQUE_TRAIT_SOURCE(src))
 	ADD_TRAIT(owner, TRAIT_HANDS_BLOCKED, "[id]")
 	temporary_flag_storage = owner.pass_flags
-	owner.pass_flags |= (PASSTABLE | PASSGRILLE | PASSMOB | PASSFENCE | PASSDOOR)
+	owner.pass_flags |= (PASSTABLE | PASSGLASS | PASSGRILLE | PASSMOB | PASSFENCE | PASSDOOR)
 	owner.add_atom_colour(COLOR_SILVER, TEMPORARY_COLOUR_PRIORITY)
 	return TRUE
 

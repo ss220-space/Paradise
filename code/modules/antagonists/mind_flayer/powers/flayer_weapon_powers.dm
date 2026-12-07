@@ -131,7 +131,7 @@
 
 /datum/action/cooldown/spell/flayer/grapple/on_apply()
 	..()
-	cooldown_time = 25 SECONDS - 10 SECONDS * spell_level
+	cooldown_time = max(25 SECONDS - 10 SECONDS * (spell_level - 1), 5 SECONDS)
 
 /obj/projectile/tether/flayer
 	icon_state = "flayer_tether"

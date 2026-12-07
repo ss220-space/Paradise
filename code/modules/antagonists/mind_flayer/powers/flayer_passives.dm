@@ -57,7 +57,7 @@
 	level++
 	current_cost += static_upgrade_increase
 	if(level != 1) // Purchasing a passive also calls this proc
-		SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(name, "upgraded", level))
+		SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, "[name] upgraded [level]")
 	return TRUE
 
 /datum/mindflayer_passive/proc/on_remove()
@@ -113,10 +113,14 @@
 			ADD_TRAIT(owner, TRAIT_SILENT_FOOTSTEPS, UNIQUE_TRAIT_SOURCE(src))
 		if(FLAYER_POWER_LEVEL_TWO)
 			ADD_TRAIT(owner, TRAIT_NO_SLIP_ICE, UNIQUE_TRAIT_SOURCE(src))
+			ADD_TRAIT(owner, TRAIT_NO_SLIP_WATER, UNIQUE_TRAIT_SOURCE(src))
+			ADD_TRAIT(owner, TRAIT_NO_SLIP_SLIDE, UNIQUE_TRAIT_SOURCE(src))
 
 /datum/mindflayer_passive/fluid_feet/on_remove()
 	REMOVE_TRAIT(owner, TRAIT_SILENT_FOOTSTEPS, UNIQUE_TRAIT_SOURCE(src))
 	REMOVE_TRAIT(owner, TRAIT_NO_SLIP_ICE, UNIQUE_TRAIT_SOURCE(src))
+	REMOVE_TRAIT(owner, TRAIT_NO_SLIP_WATER, UNIQUE_TRAIT_SOURCE(src))
+	REMOVE_TRAIT(owner, TRAIT_NO_SLIP_SLIDE, UNIQUE_TRAIT_SOURCE(src))
 
 /datum/mindflayer_passive/badass
 	name = "Задиристость"

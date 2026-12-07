@@ -66,7 +66,7 @@ emp_act
 				visible_message(span_danger("[src] отбива[PLUR_ET_YUT(src)] [P.declent_ru(ACCUSATIVE)] в сторону!"), \
 								span_userdanger("Вы отбиваете [P.declent_ru(ACCUSATIVE)] в сторону!"))
 				playsound(src, SFX_BULLET_MISS_ALT, 75, TRUE)
-			if(mind.martial_art.reroute_deflection)
+			if(mind.martial_art && mind.martial_art.reroute_deflection)
 				P.firer = src
 				P.set_angle(rand(0, 360))
 				return -1

@@ -751,11 +751,13 @@
 	. = ..()
 	disable_radio(target)
 
-/obj/item/melee/baton/security/flayerprod/proc/disable_radio(mob/living/target)
-	for(var/obj/item/radio/radio in target.contents)
-		radio.radio_enable_timer = addtimer(CALLBACK(src, PROC_REF(enable_radio), radio), radio_disable_time, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_STOPPABLE | TIMER_DELETE_ME)
+/obj/item/melee/baton/security/flayerprod/proc/disable_radio(mob/living/L)
+	for(var/obj/item/radio/radio in L.contents)
+		addtimer(CALLBACK(src, PROC_REF(enable_radio), radio), radio_disable_time, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_STOPPABLE | TIMER_DELETE_ME)
 		radio.set_on(FALSE)
-		target.visible_message(span_warning("[DECLENT_RU_CAP(radio, NOMINATIVE)] жужжит и отключается!"))
+		L.visible_message(
+			span_warning("[DECLENT_RU_CAP(radio, NOMINATIVE)] жужжит и отключается!"),
+		)
 
 /obj/item/melee/baton/security/flayerprod/proc/enable_radio(obj/item/radio/R)
 	if(QDELETED(R))
