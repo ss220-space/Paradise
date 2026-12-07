@@ -165,8 +165,6 @@
 		TEXT_WEST = list(4, 6),
 	)
 
-// The base creature component already pauses the gutlunch's AI while it is ridden (TRAIT_AI_PAUSED plus
-// stop_automated_movement), so the only thing that decides where the gutlunch goes is the rider.
 /datum/component/riding/creature/gutlunch/driver_move(atom/movable/movable_parent, mob/living/user, direction)
 	vehicle_move_delay = get_step_delay(movable_parent)
 	return ..()
