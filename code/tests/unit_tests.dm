@@ -16,6 +16,7 @@
 #include "test_announcements.dm"
 #include "test_asset_smart_cache.dm"
 #include "test_atmos_requirements_damage.dm"
+#include "test_barsign_ai_click.dm"
 #include "test_blob_overmind_lists.dm"
 #include "test_camera_chunk_leftovers.dm"
 #include "test_chameleon_random_look.dm"
