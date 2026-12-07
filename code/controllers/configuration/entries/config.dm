@@ -415,7 +415,7 @@
 /datum/config_entry/string/topic_vv_key
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
-/// Lets the localhost-only `vv` world topic set vars; without it the topic only reads them.
+/// Lets the localhost-only `vv` world topic set subsystem vars; without it the topic only reads them.
 /datum/config_entry/flag/topic_vv_set
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 

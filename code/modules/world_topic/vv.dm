@@ -8,13 +8,20 @@
 #define TOPIC_VV_MAX_VAR 64
 /// The one error every key problem gets, so a missing key and a wrong key look the same.
 #define TOPIC_VV_BAD_KEY "Invalid Key"
+#ifdef UNIT_TESTS
+/// The only types [/datum/world_topic_handler/vv] sets vars on; the unit tests also set their own target type.
+#define TOPIC_VV_SET_ALLOWED_TYPES list(/datum/controller/subsystem, /datum/world_topic_vv_test_target)
+#else
+/// The only types [/datum/world_topic_handler/vv] sets vars on.
+#define TOPIC_VV_SET_ALLOWED_TYPES list(/datum/controller/subsystem)
+#endif
 
 /**
  * Reads, or with the TOPIC_VV_SET config flag sets, one var of one object, for perf work from the server's own shell.
  *
  * `vv=get&target=<t>&var=<name>&key=<k>` and `vv=set&target=<t>&var=<name>&value=<v>&type=num|text|null&key=<k>`.
  * `<t>` is `GLOB`, `Master`, `SS<id>` (the subsystem's global name: `SS` and the last part of its type path, as SUBSYSTEM_DEF names it),
- * or the UID of a datum that already has one. GLOB is read-only. `<k>` is the TOPIC_VV_KEY config value; the comms key never passes.
+ * or the UID of a datum that already has one. Only subsystems are set; GLOB, Master and UID targets are read-only. `<k>` is the TOPIC_VV_KEY config value; the comms key never passes.
  * Values are serialized here, never through the VV window's procs, which mint UIDs and show the admin href token.
  */
 /datum/world_topic_handler/vv
@@ -35,6 +42,8 @@
 		/datum/tgui_panel,
 		/datum/tgs_api,
 	))
+	/// The only types whose vars are set. Every other target is read-only.
+	var/static/list/set_allowed_types = typecacheof(TOPIC_VV_SET_ALLOWED_TYPES)
 	/// Types whose vars are read but never set.
 	var/static/list/set_denied_types = typecacheof(list(
 		/atom,
@@ -142,6 +151,9 @@
 		"lighter" = TRUE,
 		"lastuser" = TRUE,
 		"who_started_last_poll" = TRUE,
+		"response_user" = TRUE,
+		"host" = TRUE,
+		"chosen_admin_name" = TRUE,
 	)
 	/// Var names never set on any target. Values are TRUE.
 	var/static/list/set_denied_vars = list(
@@ -160,6 +172,9 @@
 		"queued_time" = TRUE,
 		"queue_next" = TRUE,
 		"queue_prev" = TRUE,
+		"ss_flags" = TRUE,
+		"wait" = TRUE,
+		"runlevels" = TRUE,
 	)
 
 /datum/world_topic_handler/vv/CanProcCall(procname)
@@ -216,7 +231,7 @@
 
 /// Writes `input`'s value into `target`'s `var_name` through the target's own VV setter, if every set rule allows it. Returns the JSON reply.
 /datum/world_topic_handler/vv/proc/set_var(datum/target, target_label, var_name, list/old_shown, list/input)
-	if(is_type_in_typecache(target, set_denied_types) || set_denied_vars[var_name])
+	if(!is_type_in_typecache(target, set_allowed_types) || is_type_in_typecache(target, set_denied_types) || set_denied_vars[var_name])
 		return refuse("set of [target_label].[var_name] denied", "denied")
 	if(istype(target, /datum/controller/subsystem) && set_denied_subsystem_vars[var_name])
 		return refuse("set of [target_label].[var_name] denied", "denied")
@@ -366,3 +381,4 @@
 #undef TOPIC_VV_MAX_TARGET
 #undef TOPIC_VV_MAX_VAR
 #undef TOPIC_VV_BAD_KEY
+#undef TOPIC_VV_SET_ALLOWED_TYPES

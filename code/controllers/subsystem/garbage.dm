@@ -69,10 +69,10 @@ SUBSYSTEM_DEF(garbage)
 	var/hunted_ref
 	/// REALTIMEOFDAY when the running search started.
 	var/hunt_started_at = 0
+	/// Whether the running search's object was already counted in fail_counts as a hard delete failure.
+	var/hunt_failure_counted = FALSE
 	/// world.time when the last search ended. Two searches started in one tick would skip each other's datums.
 	var/last_hunt_end = -1
-	/// TRUE if the searched object reached its hard delete during the search. It is queued again when the search ends.
-	var/hunt_held_delete = FALSE
 	/// Types that failed while a search ran, in order, each to the text_ref() of its latest failed object.
 	var/list/pending_hunts = list()
 	/// Types that had a client var check this round, each to how many checks it had.
@@ -295,8 +295,16 @@ SUBSYSTEM_DEF(garbage)
 			if(GC_QUEUE_HARDDELETE)
 				#ifdef LIVE_REFERENCE_HUNT
 				if(hunted_ref && hunted_ref == text_ref(D))
-					hunt_held_delete = TRUE
-					continue
+					// Kept in the queue: a search that dies without ending never hands the object back, and only this queue deletes it.
+					if(REALTIMEOFDAY < hunt_started_at + LIVE_HUNT_TIMEOUT)
+						// One failure per object: a search re-queues it every hard_delete_wait for up to LIVE_HUNT_TIMEOUT.
+						if(hunt_failure_counted)
+							fail_counts[level]--
+						hunt_failure_counted = TRUE
+						Queue(D, GC_QUEUE_HARDDELETE)
+						continue
+					INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_gc), "## REF SEARCH Live search for [hunted_ref] did not end within [DisplayTimeText(LIVE_HUNT_TIMEOUT)], hard deleting its object.")
+					hunted_ref = null
 				#endif
 				HardDelete(D)
 				if(MC_TICK_CHECK)
@@ -333,31 +341,29 @@ SUBSYSTEM_DEF(garbage)
 			pending_hunts[failed.type] = text_ref(failed)
 			return
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_gc), "## REF SEARCH Live search for [hunted_ref] did not end within [DisplayTimeText(LIVE_HUNT_TIMEOUT)], starting the next one.")
-		if(hunt_held_delete)
-			hunt_held_delete = FALSE
-			var/datum/held = locate(hunted_ref)
-			if(held?.gc_destroyed)
-				Queue(held, GC_QUEUE_HARDDELETE)
 	hunted_types[failed.type] = TRUE
 	pending_hunts -= failed.type
 	hunted_ref = text_ref(failed)
 	hunt_started_at = REALTIMEOFDAY
+	hunt_failure_counted = FALSE
 	INVOKE_ASYNC(src, PROC_REF(hunt_references), failed, refs_to_find)
 
 /// Logs what still holds `failed` to gc_debug.log, then lets the next search start.
 /datum/controller/subsystem/garbage/proc/hunt_references(datum/failed, refs_to_find)
 	var/search_ref = text_ref(failed)
+	var/failed_type = failed.type
 	var/started_at = REALTIMEOFDAY
 	failed.references_to_clear = refs_to_find
 	failed._search_references()
-	log_reftracker("Live search for [failed.type] [search_ref] took [DisplayTimeText(REALTIMEOFDAY - started_at)], [failed.references_to_clear] of [refs_to_find] references not found.")
+	// Past the timeout the hard delete queue deletes the object, which ends its search and nulls `failed` here.
+	if(isnull(failed))
+		log_reftracker("Live search for [failed_type] [search_ref] ended after [DisplayTimeText(REALTIMEOFDAY - started_at)]: its object was hard deleted first.")
+	else
+		log_reftracker("Live search for [failed_type] [search_ref] took [DisplayTimeText(REALTIMEOFDAY - started_at)], [failed.references_to_clear] of [refs_to_find] references not found.")
 	last_hunt_end = world.time
-	if(hunted_ref != search_ref)
+	if(hunted_ref && hunted_ref != search_ref)
 		return
 	hunted_ref = null
-	if(hunt_held_delete)
-		hunt_held_delete = FALSE
-		Queue(failed, GC_QUEUE_HARDDELETE)
 	// On a later tick: hunt_next_pending() starts nothing in the tick a search ended.
 	addtimer(CALLBACK(src, PROC_REF(hunt_next_pending)), world.tick_lag)
 
@@ -395,6 +401,8 @@ SUBSYSTEM_DEF(garbage)
 	var/list/hits = list()
 	var/checked = 0
 	for(var/holder in holders)
+		// Before the scan, so a check started or resumed over the tick budget scans nothing in that tick.
+		CHECK_TICK
 		if(isnull(holder))
 			continue
 		var/datum/failed = locate(ref)
@@ -404,7 +412,6 @@ SUBSYSTEM_DEF(garbage)
 		hits += scan_holder(holder, failed)
 		failed = null
 		checked++
-		CHECK_TICK
 	var/list/lines = client_check_lines(path, hits, checked)
 	#ifdef REFERENCE_TRACKING
 	for(var/line in lines)
@@ -417,7 +424,7 @@ SUBSYSTEM_DEF(garbage)
 	if(isnull(hits))
 		return list("## CLIENT CHECK [path] was deleted before the check ended")
 	if(!length(hits))
-		return list("## CLIENT CHECK No client var holds [path], [checked] clients checked")
+		return list("## CLIENT CHECK No client var holds [path], [checked] clients checked (as a var's value, a list var's key, its assoc value or a key of a list in its assoc value)")
 	. = list()
 	for(var/list/hit as anything in hits)
 		. += "## CLIENT CHECK Found [path] in [hit[1]] [hit[2]] var ([hit[3]])"
@@ -425,7 +432,8 @@ SUBSYSTEM_DEF(garbage)
 /**
  * Lists the vars of `holder` that hold `failed`, each as list(holder type, var name, kind).
  *
- * Kind is "direct" for the var's value, "list" for a key of a list var, "assoc" for a value of a list var.
+ * Kind is "direct" for the var's value, "list" for a key of a list var, "assoc" for a value of a list var,
+ * "nested" for a key of a list that is a value of a list var. Lists deeper than that are not looked at.
  */
 /datum/controller/subsystem/garbage/proc/scan_holder(datum/holder, datum/failed)
 	/// Built-in list vars that hold no associated values.
@@ -448,8 +456,15 @@ SUBSYSTEM_DEF(garbage)
 			continue
 		try
 			for(var/key in held)
-				if(!isnum(key) && held[key] == failed)
+				// held[number] reads by position and can runtime.
+				if(isnum(key))
+					continue
+				var/assoc = held[key]
+				if(assoc == failed)
 					. += list(list(holder.type, var_name, "assoc"))
+					break
+				if(islist(assoc) && (failed in assoc))
+					. += list(list(holder.type, var_name, "nested"))
 					break
 		catch
 			continue

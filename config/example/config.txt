@@ -243,7 +243,7 @@ GHOST_INTERACTION
 ## Leave it unset to turn the topic off. Use a key different from COMMS_PASSWORD: the topic refuses the comms key.
 #TOPIC_VV_KEY
 
-## Uncomment to let the vv world topic also set vars (numbers and text only). Every set is told to admins.
+## Uncomment to let the vv world topic also set vars of subsystems (numbers and text only). Every set is told to admins.
 #TOPIC_VV_SET
 
 ## Expected round length in minutes

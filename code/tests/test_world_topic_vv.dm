@@ -12,6 +12,8 @@
 #define VV_TEST_MAX_REPLY_TEXT 2048
 /// Longest text, in characters, a vv log line carries.
 #define VV_TEST_MAX_LOG_TEXT 256
+/// The ckey the identity read test gives a ticket response.
+#define VV_TEST_CKEY "vvtestckey"
 
 /// A datum for the vv topic tests to read and set. Its vars carry the names the topic must refuse, so each refusal is checked by name alone.
 /datum/world_topic_vv_test_target
@@ -53,6 +55,9 @@
 	var/de_admins = 1
 	var/admin_mutes_assoc = 1
 	var/discord_manager = 1
+	var/response_user = 1
+	var/host = 1
+	var/chosen_admin_name = 1
 	/// Names refused for set on any target.
 	var/loc = 1
 	var/x = 1
@@ -95,6 +100,11 @@
 /datum/world_topic_vv_test_target/Destroy(force)
 	QDEL_NULL(datum_var)
 	return ..()
+
+/// A datum of a type the vv topic reads but never sets.
+/datum/world_topic_vv_test_unlisted
+	/// A number the tests read and try to set.
+	var/number_var = 5
 
 /// The datum held by [/datum/world_topic_vv_test_target/var/datum_var].
 /datum/world_topic_vv_test_target/inner
@@ -344,8 +354,6 @@
 		TEST_ASSERT_EQUAL(reply["error"], "denied", "a set of SSticker.[var_name]: [json_encode(reply)]")
 	reply = vv_set("Master", "sleep_delta", "[Master.sleep_delta]", "num")
 	TEST_ASSERT_EQUAL(reply["error"], "denied", "a set of Master.sleep_delta: [json_encode(reply)]")
-	reply = vv_set("SSgarbage", "wait", "[SSgarbage.wait]", "num")
-	TEST_ASSERT(!reply["error"], "a set of SSgarbage.wait was refused: [json_encode(reply)]")
 
 	var/obj/item/pen/pen = allocate(/obj/item/pen)
 	var/pen_uid = pen.UID()
@@ -385,6 +393,62 @@
 		TEST_ASSERT(read_denied_types[denied_type], "[denied_type] is not denied for read")
 	for(var/denied_type in list(/atom, /datum/controller/master, /datum/controller/subsystem/admin_verbs, /datum/admin_verb, /datum/tgs_api, /datum/controller/subsystem/ticker, /datum/controller/global_vars))
 		TEST_ASSERT(set_denied_types[denied_type], "[denied_type] is not denied for set")
+
+/// Checks that the subsystem vars the MC schedules by are refused for set, and that another subsystem var is set.
+/datum/unit_test/world_topic_vv/subsystem_set
+
+/datum/unit_test/world_topic_vv/subsystem_set/run_checks()
+	var/old_datum_flags = SSgarbage.datum_flags
+	var/old_highest_del_ms = SSgarbage.highest_del_ms
+	var/list/old_values = list()
+	var/list/replies = list()
+	// Each set writes the value the var already holds, so a set let through by mistake changes nothing.
+	for(var/var_name in list("ss_flags", "wait", "runlevels"))
+		old_values[var_name] = SSgarbage.vars[var_name]
+		replies[var_name] = vv_set("SSgarbage", var_name, "[SSgarbage.vars[var_name]]", "num")
+	var/list/inert_reply = vv_set("SSgarbage", "highest_del_ms", "[SSgarbage.highest_del_ms]", "num")
+	SSgarbage.datum_flags = old_datum_flags
+	// The set went through text, which keeps 6 significant digits.
+	SSgarbage.highest_del_ms = old_highest_del_ms
+
+	for(var/var_name in replies)
+		var/list/reply = replies[var_name]
+		TEST_ASSERT_EQUAL(reply["error"], "denied", "a set of SSgarbage.[var_name]: [json_encode(reply)]")
+		TEST_ASSERT_EQUAL(SSgarbage.vars[var_name], old_values[var_name], "SSgarbage.[var_name] after a refused set")
+	TEST_ASSERT(!inert_reply["error"], "a set of SSgarbage.highest_del_ms was refused: [json_encode(inert_reply)]")
+
+/// Checks that vars holding a player's ckey under names the secret-name pattern can't match are refused for read, and their value reaches no reply or log.
+/datum/unit_test/world_topic_vv/identity_read
+
+/datum/unit_test/world_topic_vv/identity_read/run_checks()
+	var/list/reply
+	for(var/var_name in list("response_user", "host", "chosen_admin_name"))
+		reply = vv_get(test_uid, var_name)
+		TEST_ASSERT_EQUAL(reply["error"], "denied", "a get of [var_name]: [json_encode(reply)]")
+
+	var/datum/ticket_response/response = new("vv test", VV_TEST_CKEY)
+	reply = vv_get(response.UID(), "response_user")
+	qdel(response)
+	TEST_ASSERT_EQUAL(reply["error"], "denied", "a get of a ticket response's response_user: [json_encode(reply)]")
+	for(var/raw_reply in raw_replies)
+		TEST_ASSERT(!findtext(raw_reply, VV_TEST_CKEY), "a reply has the ticket response's ckey: [raw_reply]")
+	for(var/line in GLOB.admin_log)
+		TEST_ASSERT(!findtext(line, VV_TEST_CKEY), "admin log line has the ticket response's ckey: [line]")
+
+/// Checks that a set is refused on any target other than a subsystem, and that such a target is still read.
+/datum/unit_test/world_topic_vv/set_scope
+
+/datum/unit_test/world_topic_vv/set_scope/run_checks()
+	var/datum/world_topic_vv_test_unlisted/unlisted = new()
+	var/unlisted_uid = unlisted.UID()
+	var/list/get_reply = vv_get(unlisted_uid, "number_var")
+	var/list/set_reply = vv_set(unlisted_uid, "number_var", "6", "num")
+	var/number_after = unlisted.number_var
+	qdel(unlisted)
+
+	TEST_ASSERT_EQUAL(get_reply["value"], 5, "a get on a type the topic never sets: [json_encode(get_reply)]")
+	TEST_ASSERT_EQUAL(set_reply["error"], "denied", "a set on a type the topic never sets: [json_encode(set_reply)]")
+	TEST_ASSERT_EQUAL(number_after, 5, "number_var after a refused set on a type the topic never sets")
 
 /// Checks that gets and sets are written to the admin log with their values, text encoded and cut, and that no reply or log line has a key.
 /datum/unit_test/world_topic_vv/log
@@ -435,3 +499,4 @@
 #undef VV_TEST_MAX_REPLY_BYTES
 #undef VV_TEST_MAX_REPLY_TEXT
 #undef VV_TEST_MAX_LOG_TEXT
+#undef VV_TEST_CKEY
