@@ -1228,7 +1228,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	if(result_announcement)
 		for(var/obj/machinery/dance_arcade/machine as anything in GLOB.dance_arcade_machines)
 			if(!QDELETED(machine) && (machine.active_profile_name in scores_map))
-				machine.audible_message(span_boldnotice("[capitalize(machine.declent_ru(NOMINATIVE))]: [result_announcement]"))
+				machine.audible_message(span_boldnotice("[DECLENT_RU_CAP(machine, NOMINATIVE)]: [result_announcement]"))
 
 /obj/machinery/dance_arcade/proc/update_player_leaderboard(player_name, track_id, new_score)
 	var/list/player_record = GLOB.dance_arcade_registered_players[player_name]
