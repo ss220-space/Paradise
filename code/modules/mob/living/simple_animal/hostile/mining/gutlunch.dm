@@ -112,10 +112,10 @@
 
 /datum/component/riding/creature/gutlunch/post_vehicle_mob_buckle(atom/movable/ridden, atom/movable/rider)
 	. = ..()
-	// TRAIT_AI_PAUSED does not pull a running AI out of GLOB.simple_animals[AI_ON], so drop the target and the path. Not lose_target(): it ends with LoseAggro(), which sets stop_automated_movement back to FALSE and lets the beast  wander off under its rider.
 	var/mob/living/simple_animal/hostile/ridden_gutlunch = ridden
 	ridden_gutlunch.GiveTarget(null)
 	GLOB.move_manager.stop_looping(ridden_gutlunch)
+	REMOVE_TRAIT(ridden_gutlunch, TRAIT_AI_PAUSED, UNIQUE_TRAIT_SOURCE(src))
 	var/mob/living/living_rider = rider
 	living_rider.add_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, y_add = living_rider.get_mob_buckling_height(ridden), animate = FALSE)
 	RegisterSignal(rider, COMSIG_LIVING_LIFE, PROC_REF(warm_up_rider))
@@ -141,7 +141,12 @@
 		return
 	return ..()
 
-/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/toggle_ai(togglestatus)
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/consider_wakeup()
+	if(LAZYLEN(buckled_mobs))
+		return
+	return ..()
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/handle_automated_movement()
 	if(LAZYLEN(buckled_mobs))
 		return
 	return ..()
