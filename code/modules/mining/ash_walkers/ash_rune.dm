@@ -41,6 +41,9 @@
 		our_landmark.activate()
 	for(var/obj/effect/rune_fluff_marks/runes in orange(3, src))
 		runes.activate()
+	for(var/mob/a in GLOB.player_list)
+		if(HAS_MIND_TRAIT(a, TRAIT_ASH_WALKER))
+			a.playsound_local(a, 'sound/music/ash_ritual.ogg', 200, FALSE, channel = CHANNEL_JUKEBOX, pressure_affected = FALSE, use_reverb = FALSE)
 	activate_rune()
 	qdel(I)
 	return ATTACK_CHAIN_PROCEED

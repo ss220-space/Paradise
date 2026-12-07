@@ -100,6 +100,9 @@
 			if(islist(success_sounds) && length(success_sounds))
 				chosen_sound = pick(success_sounds)
 			playsound(ritual_object.loc, chosen_sound, 50, TRUE)
+			for(var/mob/a in GLOB.player_list)
+				if(HAS_MIND_TRAIT(a, TRAIT_ASH_WALKER  && prob (10)))
+					a.playsound_local(a, 'sound/music/ash_ritual.ogg', 200, FALSE, channel = CHANNEL_JUKEBOX, pressure_affected = FALSE, use_reverb = FALSE)
 		if(RITUAL_FAILED)
 			var/chosen_sound = fail_sounds
 			if(islist(fail_sounds) && length(fail_sounds))
@@ -260,8 +263,6 @@
 
 /datum/ritual/ashwalker/transformation/disaster(mob/living/carbon/invoker, list/invokers, list/used_things)
 	invoker.adjustBrainLoss(15)
-	invoker.SetKnockdown(5 SECONDS)
-
 	var/mob/living/carbon/human/human = locate() in used_things
 
 	if(QDELETED(human))
@@ -779,7 +780,7 @@
 		if(!isturf(human.loc))
 			continue
 
-		human.SetKnockdown(10 SECONDS)
+		human.IgniteMob()
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(turf)
 		hotspot.temperature = 1000
@@ -850,7 +851,7 @@
 		if(!isturf(human.loc))
 			continue
 
-		human.SetKnockdown(10 SECONDS)
+		human.IgniteMob()
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(get_turf(ritual_object))
 		hotspot.temperature = 1000
@@ -966,12 +967,12 @@
 		if(!isturf(human.loc))
 			continue
 
-		human.SetKnockdown(10 SECONDS)
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(turf)
 		hotspot.temperature = 1000
 		hotspot.recolor()
 		turf.hotspot_expose(700, 50)
+		human.IgniteMob()
 
 	return
 
@@ -1114,7 +1115,7 @@
 		if(!isturf(human.loc))
 			continue
 
-		human.SetKnockdown(10 SECONDS)
+		human.IgniteMob()
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(turf)
 		hotspot.temperature = 1000
