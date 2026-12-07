@@ -291,8 +291,8 @@
 	var/need_mob_update = FALSE
 	var/damage_above_threshold = -(min(target.health, HEALTH_THRESHOLD_DEAD) - HEALTH_THRESHOLD_DEAD)
 	var/heal_amount = damage_above_threshold + 5
-	need_mob_update |= target.adjustOxyLoss(heal_amount, updating_health = FALSE)
-	need_mob_update |= target.adjustToxLoss(heal_amount, updating_health = FALSE, forced = TRUE)
+	need_mob_update |= target.adjustOxyLoss(-heal_amount, updating_health = FALSE)
+	need_mob_update |= target.adjustToxLoss(-heal_amount, updating_health = FALSE, forced = TRUE)
 	if(need_mob_update)
 		target.updatehealth()
 
