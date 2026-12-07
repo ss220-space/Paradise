@@ -325,3 +325,40 @@
 	// A throttle drag that reaches the computer after its compressor is gone does nothing, without a runtime.
 	computer.set_throttle(0.2)
 	TEST_ASSERT_NULL(compressor.turbine, "The deleted compressor kept its turbine")
+
+/// Stands in for a `/client` holding the player panel's selection; unit tests cannot create a client.
+/datum/vuap_admin_standin
+	/// Same var as `/client`, read and written by the player panel helpers.
+	var/datum/weakref/vuap_selected_mob_ref
+
+/// Checks that the player panel's selection resolves to a live ghost without holding it, and forgets it once it is deleted.
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost
+
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/baseline = refcount(ghost)
+
+	vuap_select_mob(admin, ghost)
+	var/ghost_refs = refcount(ghost)
+	var/mob/selected = vuap_selected_mob(admin)
+	qdel(ghost)
+	var/mob/selected_after_delete = vuap_selected_mob(admin)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(ghost_refs, baseline, "The player panel selection kept a hard reference to the ghost")
+	TEST_ASSERT_EQUAL(selected, ghost, "The player panel selection did not resolve to the live ghost")
+	TEST_ASSERT_NULL(selected_after_delete, "The player panel selection still resolves to the deleted ghost")
+
+/// Checks that the player panel data falls back to its defaults when nothing is selected.
+/datum/unit_test/vuap_panel_data_without_selection
+
+/datum/unit_test/vuap_panel_data_without_selection/Run()
+	var/mob/living/carbon/human/viewer = allocate(/mob/living/carbon/human)
+	var/datum/vuap_personal/panel = new
+	var/list/data = panel.ui_data(viewer)
+	qdel(panel)
+	TEST_ASSERT_NOTNULL(data, "The player panel data was not built")
+	TEST_ASSERT_EQUAL(data["characterName"], "NO_CHARACTER", "The player panel data without a selection lost its defaults")
