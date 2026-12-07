@@ -1,0 +1,4 @@
+author: "broodjeh-lang"
+delete-after: True
+changes:
+  - bugfix: "Голосовые связки адамантиновых големов снова работают. (PR #10251)"
