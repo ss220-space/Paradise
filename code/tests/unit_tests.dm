@@ -31,6 +31,7 @@
 #include "test_eflowers_summons.dm"
 #include "test_elements.dm"
 #include "test_emotes.dm"
+#include "test_escape_menu_reload.dm"
 #include "test_flick_overlay_client_refs.dm"
 #include "test_gas_analyzer_scan.dm"
 #include "test_gas_reaction_results.dm"
