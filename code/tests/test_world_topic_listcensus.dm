@@ -1,5 +1,19 @@
 /// The file a census writes.
 #define LISTCENSUS_TEST_FILE "data/list_census.json"
+/// The result file of the tests that set their own.
+#define LISTCENSUS_TEST_OWN_FILE "data/list_census_test.json"
+/// A regular file that the write-error test uses as a folder.
+#define LISTCENSUS_TEST_BLOCKER_FILE "data/list_census_test_blocker"
+/// Added to a result path for the file a census writes first.
+#define LISTCENSUS_TEST_PARTIAL_SUFFIX ".partial"
+/// A complete earlier result the tests expect to survive.
+#define LISTCENSUS_TEST_OLD_RESULT "{\"state\":\"done\",\"owners\":{}}"
+/// The stop reason of a census stopped by the end of the round.
+#define LISTCENSUS_TEST_ROUND_END_STOP "round ended"
+/// How often a running census recomputes its top owners.
+#define LISTCENSUS_TEST_TOP_REFRESH (30 SECONDS)
+/// Owner keys in the top owner refresh tests.
+#define LISTCENSUS_TEST_REFRESH_KEYS 100
 /// Overrun slices in a row after which a census stops itself.
 #define LISTCENSUS_TEST_MAX_OVERRUN_TICKS 20
 /// How long a census may run.
@@ -141,6 +155,72 @@
 		qdel(to_delete)
 		to_delete = null
 
+/// A census that counts its offers to the top owner lists.
+/datum/list_census/test_usage/count_offers
+	/// Times offer_top() ran.
+	var/offers = 0
+
+/datum/list_census/test_usage/count_offers/offer_top(list/top, key, value, shared)
+	offers++
+	..()
+
+/// Fills the counters of `census` with [LISTCENSUS_TEST_REFRESH_KEYS] owner keys and makes its top owner refresh due.
+/proc/list_census_test_refresh_due(datum/list_census/census)
+	for(var/index in 1 to LISTCENSUS_TEST_REFRESH_KEYS)
+		census.lists_by_key["unit|test[index]"] = index
+		census.elements_by_key["unit|test[index]"] = index
+	census.top_at -= LISTCENSUS_TEST_TOP_REFRESH + 1 SECONDS
+
+/// A census whose result write fails after its first batch.
+/datum/list_census/test_usage/write_fails
+
+/datum/list_census/test_usage/write_fails/write_batch(list/batch, written, path, last = FALSE)
+	..()
+	throw EXCEPTION("list_census_write_failure")
+
+/// A census that sees the round as ended whenever it checks its limits; the ticker state is put back before anything can run.
+/datum/list_census/test_usage/round_end
+
+/datum/list_census/test_usage/round_end/check_limits()
+	var/old_state = SSticker.current_state
+	SSticker.current_state = GAME_STATE_FINISHED
+	..()
+	SSticker.current_state = old_state
+
+/// A census whose partial result file is deleted after its last batch, before the move.
+/datum/list_census/test_usage/partial_lost
+
+/datum/list_census/test_usage/partial_lost/write_batch(list/batch, written, path, last = FALSE)
+	. = ..()
+	if(last)
+		fdel(path)
+
+/// A census that records whether it reached the move of its result.
+/datum/list_census/test_usage/records_move
+	/// Whether move_result() ran.
+	var/moved = FALSE
+
+/datum/list_census/test_usage/records_move/move_result(partial)
+	moved = TRUE
+	..()
+
+/// A census whose closing append fails: its partial file is replaced by a folder of the same name first.
+/datum/list_census/test_usage/records_move/append_fails
+
+/datum/list_census/test_usage/records_move/append_fails/write_batch(list/batch, written, path, last = FALSE)
+	if(last)
+		fdel(path)
+		rustg_file_write("blocker", "[path]/blocker")
+	return ..()
+
+/// A census whose copy over the result fails: the result path is a folder by the time it moves its partial file.
+/datum/list_census/test_usage/copy_fails
+
+/datum/list_census/test_usage/copy_fails/move_result(partial)
+	fdel(result_path)
+	rustg_file_write("blocker", "[result_path]/blocker")
+	..()
+
 /// Returns a chain of `levels` lists, each holding the next.
 /proc/list_census_test_chain(levels)
 	var/list/top = list()
@@ -163,6 +243,7 @@
 	first.plain = list(1, 2, 3)
 	first.nested = list(list(1), list(2, 3), 4)
 	first.assoc = list("a" = list(1, 2, 3), "b" = 5)
+	first.assoc[list(1)] = list(2, 3)
 	first.shared = shared_list
 	second.shared = shared_list
 	first.deep = list_census_test_chain(LISTCENSUS_TEST_MAX_DEPTH + 3)
@@ -179,7 +260,9 @@
 	census.finish()
 	var/list/status = census.status()
 	var/file_text = file2text(LISTCENSUS_TEST_FILE)
+	var/partial_left = fexists("[LISTCENSUS_TEST_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]")
 	fdel(LISTCENSUS_TEST_FILE)
+	fdel("[LISTCENSUS_TEST_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]")
 	if(old_file)
 		rustg_file_write(old_file, LISTCENSUS_TEST_FILE)
 	QDEL_NULL(first)
@@ -193,7 +276,8 @@
 	TEST_ASSERT_EQUAL(lists["[holder]|nested"], 1, "lists under nested")
 	TEST_ASSERT_EQUAL(lists["[holder]|nested\[]"], 2, "lists one level inside nested")
 	TEST_ASSERT_EQUAL(elements["[holder]|nested\[]"], 3, "elements one level inside nested")
-	TEST_ASSERT_EQUAL(lists["[holder]|assoc\[]"], 1, "lists as assoc values inside assoc")
+	TEST_ASSERT_EQUAL(lists["[holder]|assoc\[]"], 3, "lists inside assoc: an assoc value, and a list key with its list value")
+	TEST_ASSERT_EQUAL(elements["[holder]|assoc\[]"], 6, "elements inside assoc")
 	TEST_ASSERT_EQUAL(lists["[holder]|shared"], 1, "a list two holders hold is counted once")
 	TEST_ASSERT_EQUAL(shared["[holder]|shared"], 1, "the second ref to a shared list")
 	TEST_ASSERT_NULL(lists[atom_shared_key], "lists under a var that only holds a list counted before")
@@ -243,6 +327,7 @@
 	for(var/key in owners)
 		TEST_ASSERT(key_pattern.Find(key), "owner key with more than a type path and var names: [key]")
 	TEST_ASSERT(!findtext(file_text, "\[0x"), "the file holds a ref")
+	TEST_ASSERT(!partial_left, "finish() left the partial file")
 
 /// Checks a walk that sleeps while a root is deleted and a list is replaced: no runtime, the deleted root skipped, the shared list counted once, and no ref left to a walked root or list once the census ends.
 /datum/unit_test/list_census_world_changes
@@ -496,6 +581,177 @@
 	TEST_ASSERT_EQUAL(failing.state, "failed", "state after fail_with()")
 	TEST_ASSERT_EQUAL(failing.phase, "atoms", "phase after fail_with(): the one it failed in")
 
+/// Checks that a stop at the end of a slice skips the top owner refresh due then.
+/datum/unit_test/list_census_stop_skips_refresh
+
+/datum/unit_test/list_census_stop_skips_refresh/Run()
+	var/datum/list_census/test_usage/count_offers/census = new
+	census.always_yield = TRUE
+	census.stop_at_pause = TRUE
+	list_census_test_refresh_due(census)
+	census.check_tick()
+	census.free_state()
+	TEST_ASSERT_EQUAL(census.offers, 0, "offers to the top owners after a stop at the end of a slice")
+
+/// Checks that a stop during the walk ends a running top owner refresh at its next yield, and that the final refresh while writing still runs to the end.
+/datum/unit_test/list_census_stop_ends_refresh
+
+/datum/unit_test/list_census_stop_ends_refresh/Run()
+	var/datum/list_census/test_usage/count_offers/census = new
+	census.always_yield = TRUE
+	census.stop_at_pause = TRUE
+	census.phase = "atoms"
+	list_census_test_refresh_due(census)
+	census.refresh_top()
+	var/offers_walking = census.offers
+	census.offers = 0
+	census.phase = "writing"
+	census.refresh_top()
+	census.free_state()
+	TEST_ASSERT_EQUAL(offers_walking, 2, "offers to the top owners after a stop in the walk: the first key's two")
+	TEST_ASSERT_EQUAL(census.offers, 2 * LISTCENSUS_TEST_REFRESH_KEYS, "offers in the final refresh of a stopped census")
+
+/// Checks that a census whose result write fails leaves the previous result as it was.
+/datum/unit_test/list_census_write_failure
+
+/datum/unit_test/list_census_write_failure/Run()
+	var/partial = "[LISTCENSUS_TEST_OWN_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]"
+	rustg_file_write(LISTCENSUS_TEST_OLD_RESULT, LISTCENSUS_TEST_OWN_FILE)
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	var/datum/list_census/test_usage/write_fails/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list(holder))
+	try
+		census.finish()
+	catch(var/exception/error)
+		census.fail_with(error)
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	fdel(partial)
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(census.state, "failed", "state after a failed write")
+	TEST_ASSERT_EQUAL(file_text, LISTCENSUS_TEST_OLD_RESULT, "the previous result after a failed write")
+
+/// Checks that a census whose partial file is gone before the move fails and leaves the previous result as it was.
+/datum/unit_test/list_census_partial_lost
+
+/datum/unit_test/list_census_partial_lost/Run()
+	rustg_file_write(LISTCENSUS_TEST_OLD_RESULT, LISTCENSUS_TEST_OWN_FILE)
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	var/datum/list_census/test_usage/partial_lost/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list(holder))
+	try
+		census.finish()
+	catch(var/exception/error)
+		census.fail_with(error)
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(census.state, "failed", "state after the partial file was lost")
+	TEST_ASSERT_EQUAL(file_text, LISTCENSUS_TEST_OLD_RESULT, "the previous result after the partial file was lost")
+
+/// Checks that a census whose header write fails stops before it moves anything over the result: rust_g returns write errors as text instead of throwing.
+/datum/unit_test/list_census_write_error
+
+/datum/unit_test/list_census_write_error/Run()
+	// A regular file used as a folder makes every write under it fail.
+	rustg_file_write("blocker", LISTCENSUS_TEST_BLOCKER_FILE)
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	var/datum/list_census/test_usage/records_move/census = new
+	census.result_path = "[LISTCENSUS_TEST_BLOCKER_FILE]/result.json"
+	census.walk_roots(list(holder))
+	try
+		census.finish()
+	catch(var/exception/error)
+		census.fail_with(error)
+	fdel(LISTCENSUS_TEST_BLOCKER_FILE)
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(census.state, "failed", "state after failed writes")
+	TEST_ASSERT(!census.moved, "the census moved its partial result after its writes failed")
+
+/// Checks that a census whose closing append fails keeps the previous result and never moves its partial file.
+/datum/unit_test/list_census_append_error
+
+/datum/unit_test/list_census_append_error/Run()
+	var/partial = "[LISTCENSUS_TEST_OWN_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]"
+	rustg_file_write(LISTCENSUS_TEST_OLD_RESULT, LISTCENSUS_TEST_OWN_FILE)
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	var/datum/list_census/test_usage/records_move/append_fails/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list(holder))
+	try
+		census.finish()
+	catch(var/exception/error)
+		census.fail_with(error)
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	fdel("[partial]/")
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(census.state, "failed", "state after a failed append")
+	TEST_ASSERT(!census.moved, "the census moved its partial result after an append failed")
+	TEST_ASSERT_EQUAL(file_text, LISTCENSUS_TEST_OLD_RESULT, "the previous result after a failed append")
+
+/// Checks that a census whose copy over the result fails ends as failed and keeps its partial file.
+/datum/unit_test/list_census_copy_error
+
+/datum/unit_test/list_census_copy_error/Run()
+	var/partial = "[LISTCENSUS_TEST_OWN_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]"
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	var/datum/list_census/test_usage/copy_fails/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list(holder))
+	try
+		census.finish()
+	catch(var/exception/error)
+		census.fail_with(error)
+	var/partial_left = fexists(partial)
+	fdel("[LISTCENSUS_TEST_OWN_FILE]/")
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	fdel(partial)
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(census.state, "failed", "state after a failed copy")
+	TEST_ASSERT(partial_left, "a census whose copy failed deleted its partial file")
+
+/// Checks that a census stops when the round ends and writes what it counted so far, replacing the previous result.
+/datum/unit_test/list_census_round_end
+
+/datum/unit_test/list_census_round_end/Run()
+	var/partial = "[LISTCENSUS_TEST_OWN_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]"
+	rustg_file_write(LISTCENSUS_TEST_OLD_RESULT, LISTCENSUS_TEST_OWN_FILE)
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	holder.nested = list(list(2), list(3))
+	var/datum/list_census/test_usage/full = new
+	full.walk_roots(list(holder))
+	full.free_state()
+	var/datum/list_census/test_usage/round_end/census = new
+	census.always_yield = TRUE
+	census.free_chunk = LISTCENSUS_TEST_BITMAP_SLOTS
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list(holder))
+	// Left over from an earlier census; the header write must replace it, not append to it.
+	rustg_file_write("junk", partial)
+	census.finish()
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	var/partial_left = fexists(partial)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	fdel(partial)
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(census.stop_reason, LISTCENSUS_TEST_ROUND_END_STOP, "stop reason of a census at the end of the round")
+	TEST_ASSERT_EQUAL(census.state, "stopped", "state of a census stopped by the end of the round")
+	TEST_ASSERT(census.lists_counted < full.lists_counted, "a census stopped at its first sleep still counted [census.lists_counted] of [full.lists_counted] lists")
+	TEST_ASSERT(!partial_left, "a census stopped by the end of the round left the partial file")
+	TEST_ASSERT_EQUAL(copytext(file_text, 1, 2), "{", "start of the result written over a leftover partial file")
+	var/list/result = json_decode(file_text)
+	TEST_ASSERT_EQUAL(result["stop_reason"], LISTCENSUS_TEST_ROUND_END_STOP, "stop_reason in the file")
+	TEST_ASSERT_EQUAL(result["lists"], census.lists_counted, "lists in the file")
+
 /// Checks the listcensus world topic: address and key checks, refused values, one census at a time, a stop with none running, and a started census stopped by the topic.
 /datum/unit_test/world_topic_listcensus
 	/// The census `listcensus=start` made in this test, which the cleanup stops and waits for.
@@ -520,6 +776,7 @@
 	started = null
 	GLOB.list_census = old_census
 	fdel(LISTCENSUS_TEST_FILE)
+	fdel("[LISTCENSUS_TEST_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]")
 	if(old_file)
 		rustg_file_write(old_file, LISTCENSUS_TEST_FILE)
 	CONFIG_SET(string/comms_password, old_comms_password)
@@ -570,11 +827,26 @@
 	TEST_ASSERT_EQUAL(reply["error"], "the census is writing its result", "listcensus=stop while the result is written")
 	GLOB.list_census = null
 
+	// Nothing sleeps between the two state changes, so the ticker never sees the round as ended.
+	var/old_state = SSticker.current_state
+	SSticker.current_state = GAME_STATE_FINISHED
+	reply = call_topic("listcensus=start&key=[LISTCENSUS_TEST_KEY]")
+	SSticker.current_state = old_state
+	started = GLOB.list_census
+	TEST_ASSERT_EQUAL(reply["error"], "the round has ended", "listcensus=start after the end of the round")
+	TEST_ASSERT_NULL(GLOB.list_census, "a census started after the end of the round")
+
+	var/partial = "[LISTCENSUS_TEST_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]"
+	rustg_file_write(LISTCENSUS_TEST_OLD_RESULT, LISTCENSUS_TEST_FILE)
+	rustg_file_write("{", partial)
 	reply = call_topic("listcensus=start&key=[LISTCENSUS_TEST_KEY]")
 	var/datum/list_census/census = GLOB.list_census
 	started = census
+	var/kept_result = fexists(LISTCENSUS_TEST_FILE) ? file2text(LISTCENSUS_TEST_FILE) : null
 	TEST_ASSERT(reply["success"], "listcensus=start was refused: [json_encode(reply)]")
 	TEST_ASSERT(census, "listcensus=start made no census")
+	TEST_ASSERT_EQUAL(kept_result, LISTCENSUS_TEST_OLD_RESULT, "the previous result after listcensus=start")
+	TEST_ASSERT(!fexists(partial), "listcensus=start kept the partial file of an earlier census")
 	census.free_chunk = LISTCENSUS_TEST_BITMAP_SLOTS
 	reply = call_topic("listcensus=status&key=[LISTCENSUS_TEST_KEY]")
 	TEST_ASSERT_EQUAL(reply["state"], "running", "listcensus=status after start")
@@ -605,6 +877,12 @@
 		TEST_ASSERT(!findtext(line, LISTCENSUS_TEST_KEY), "admin log line has the comms key: [line]")
 
 #undef LISTCENSUS_TEST_FILE
+#undef LISTCENSUS_TEST_OWN_FILE
+#undef LISTCENSUS_TEST_PARTIAL_SUFFIX
+#undef LISTCENSUS_TEST_OLD_RESULT
+#undef LISTCENSUS_TEST_ROUND_END_STOP
+#undef LISTCENSUS_TEST_TOP_REFRESH
+#undef LISTCENSUS_TEST_REFRESH_KEYS
 #undef LISTCENSUS_TEST_MAX_OVERRUN_TICKS
 #undef LISTCENSUS_TEST_MAX_DURATION
 #undef LISTCENSUS_TEST_MAX_DEPTH
@@ -626,3 +904,4 @@
 #undef LISTCENSUS_TEST_CHECK_EVERY
 #undef LISTCENSUS_TEST_TOPIC_STOP
 #undef LISTCENSUS_TEST_FREE_CHUNK
+#undef LISTCENSUS_TEST_BLOCKER_FILE

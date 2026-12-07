@@ -2,7 +2,7 @@
 /datum/wind_histogram/fixed_air
 	var/fixed_air = 2
 
-/datum/wind_histogram/fixed_air/tile_air(turf/simulated/tile, milla_tick)
+/datum/wind_histogram/fixed_air/tile_air(turf/simulated/tile)
 	return fixed_air
 
 /// Bin edges are log spaced and each edge opens its own bin.
@@ -239,7 +239,7 @@
 	TEST_ASSERT_EQUAL(histogram.samples_cut, 1, "an uncut sample is not counted")
 	qdel(histogram)
 
-/// The air amount comes from the tile's cached air only while that cache is from the last MILLA tick or the current one.
+/// The air amount comes from the tile's cached air only while that cache is no older than the tile's wind.
 /datum/unit_test/room_test/wind_histogram/air
 
 /datum/unit_test/room_test/wind_histogram/air/Run()
@@ -249,14 +249,23 @@
 	var/datum/gas_mixture/bound_to_turf/air = tile.private_unsafe_get_air()
 	var/old_lastread = air.lastread
 	var/datum/wind_histogram/histogram = new(null)
-	air.lastread = tick - 2
-	var/stale_air = histogram.tile_air(tile, tick)
+	set_wind(tile, tick, 3, 0)
 	air.lastread = tick - 1
-	var/fresh_air = histogram.tile_air(tile, tick)
+	var/older_air = histogram.tile_air(tile)
+	air.lastread = tick
+	var/same_air = histogram.tile_air(tile)
+	air.lastread = tick + 1
+	var/newer_air = histogram.tile_air(tile)
+	set_wind(tile, tick - 1, 3, 0)
+	air.lastread = tick - 1
+	var/between_cycles_air = histogram.tile_air(tile)
 	air.lastread = old_lastread
 	qdel(histogram)
-	TEST_ASSERT_NULL(stale_air, "air older than the last MILLA tick is not used")
-	TEST_ASSERT_EQUAL(fresh_air, air.total_moles() / MOLES_CELLSTANDARD, "air from the last MILLA tick")
+	var/expected = air.total_moles() / MOLES_CELLSTANDARD
+	TEST_ASSERT_NULL(older_air, "air older than the tile's wind is used")
+	TEST_ASSERT_EQUAL(same_air, expected, "air from the tick of the tile's wind")
+	TEST_ASSERT_EQUAL(newer_air, expected, "air newer than the tile's wind")
+	TEST_ASSERT_EQUAL(between_cycles_air, expected, "air and wind both from the last MILLA tick")
 
 /// flush() appends one JSON line with the totals, and starts a new list of windy counts.
 /datum/unit_test/wind_histogram_file
@@ -303,6 +312,8 @@
 	fdel(path)
 	var/datum/wind_histogram/scratch = new(path)
 	var/old_next_flush = SSwind_histogram.next_flush
+	var/old_round_end_written = SSwind_histogram.round_end_written
+	SSwind_histogram.round_end_written = FALSE
 	var/list/old_currentrun = SSair.currentrun
 	var/list/old_windy_tiles = SSair.windy_tiles
 	SSwind_histogram.histogram = scratch
@@ -325,10 +336,13 @@
 	var/flushes_playing = scratch.flushes
 	SSwind_histogram.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
 	var/flushes_round_end = scratch.flushes
+	SSwind_histogram.on_game_state_changed(SSticker, GAME_STATE_FINISHED)
+	var/flushes_second_round_end = scratch.flushes
 	SSwind_histogram.Shutdown()
 	var/flushes_shutdown = scratch.flushes
 	SSwind_histogram.histogram = histogram
 	SSwind_histogram.next_flush = old_next_flush
+	SSwind_histogram.round_end_written = old_round_end_written
 	var/text = file2text(path)
 	fdel(path)
 	qdel(scratch)
@@ -340,6 +354,7 @@
 	TEST_ASSERT(next_flush_after > world.time, "the flush did not move next_flush forward")
 	TEST_ASSERT_EQUAL(flushes_playing, 1, "a state other than finished flushed")
 	TEST_ASSERT_EQUAL(flushes_round_end, 2, "the round end did not flush")
+	TEST_ASSERT_EQUAL(flushes_second_round_end, 2, "the second finished state of one round end flushed again")
 	TEST_ASSERT_EQUAL(flushes_shutdown, 3, "Shutdown() did not flush")
 	var/list/reasons = list()
 	for(var/line in splittext(trim(text), "\n"))

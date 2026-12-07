@@ -1,5 +1,7 @@
 /// The file a finished, stopped or time-limited census writes, under the server's folder.
 #define LIST_CENSUS_FILE "data/list_census.json"
+/// Added to the result path for the file the census writes first; it replaces the result only once complete, so a census that fails or is cut off by a reboot leaves the previous result as it was.
+#define LIST_CENSUS_PARTIAL_SUFFIX ".partial"
 /// A census stops itself after running this long, keeping what it counted so far.
 #define LIST_CENSUS_MAX_DURATION (90 MINUTES)
 /// Minutes the start announcement tells players to expect lag for: the stop at [LIST_CENSUS_MAX_DURATION].
@@ -30,6 +32,8 @@
 #define LIST_CENSUS_FREE_CHUNK 1024
 /// The stop reason of a census stopped by `listcensus=stop`.
 #define LIST_CENSUS_TOPIC_STOP "stopped by topic"
+/// The stop reason of a census stopped by the end of the round.
+#define LIST_CENSUS_ROUND_END_STOP "round ended"
 /// Why per-owner list counts are lower bounds, in the status reply and the result file.
 #define LIST_CENSUS_LOWER_BOUND_NOTE "Per-owner list counts are lower bounds: BYOND gives a new list the id of a freed one at once, so a list made during the walk under an id already counted is booked as a shared ref of its owner, not as a list."
 /// When the result file's summary was taken; the slices of writing and freeing come after it, so status can show higher slice figures.
@@ -55,7 +59,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
  * Lists inside a list, as elements or assoc values, count under `<key>[]` per level, down to [LIST_CENSUS_MAX_DEPTH].
  * Each list counts once, at the first key that reaches it; later refs to it count as shared. The walk works in slices
  * of at most [LIST_CENSUS_SLICE_USAGE] percent of a tick, only while the tick is under [LIST_CENSUS_TICK_BUDGET], and stops
- * itself after [LIST_CENSUS_MAX_DURATION] or [LIST_CENSUS_MAX_OVERRUN_TICKS] overrun slices in a row. It holds no ref to anything it counted while it sleeps, other than the lists and datum it
+ * itself after [LIST_CENSUS_MAX_DURATION], [LIST_CENSUS_MAX_OVERRUN_TICKS] overrun slices in a row or at the end of the round. It holds no ref to anything it counted while it sleeps, other than the lists and datum it
  * is reading at that moment.
  */
 /datum/list_census
@@ -69,6 +73,8 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	var/failure
 	/// REALTIMEOFDAY when the census started.
 	var/started_at
+	/// The file the result goes to.
+	var/result_path = LIST_CENSUS_FILE
 	/// REALTIMEOFDAY when the census ended.
 	var/finished_at
 	/// The type byte of a plain list in a `\ref`, as hex text; lists with another one count in [var/other_refs].
@@ -248,18 +254,18 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		if(index > length(target))
 			return
 		var/item = target[index]
-		var/list/inner
 		if(islist(item))
-			inner = item
-		else if(!isnull(item) && !isnum(item))
-			var/value = target[item]
-			if(islist(value))
-				inner = value
-		if(inner)
 			inner_key ||= "[key]\[]"
-			visit_list(inner, inner_key, depth + 1)
+			visit_list(item, inner_key, depth + 1)
 			if(stop_reason)
 				return
+		if(!isnull(item) && !isnum(item))
+			var/value = target[item]
+			if(islist(value))
+				inner_key ||= "[key]\[]"
+				visit_list(value, inner_key, depth + 1)
+				if(stop_reason)
+					return
 		if(LIST_CENSUS_STEP && stop_reason)
 			return
 
@@ -287,7 +293,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 /datum/list_census/proc/tick_busy()
 	return tick_usage() > LIST_CENSUS_TICK_BUDGET
 
-/// Yields if the slice is used up, then refreshes the top owners when they are due. Returns TRUE if it yielded or the census is stopping, so the walk ends there.
+/// Yields if the slice is used up, then refreshes the top owners when they are due and the census is not stopping. Returns TRUE if it yielded or the census is stopping, so the walk ends there.
 /datum/list_census/proc/check_tick()
 	unchecked = 0
 	if(stop_reason)
@@ -295,7 +301,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	if(!over_budget())
 		return FALSE
 	end_slice()
-	if(REALTIMEOFDAY - top_at >= LIST_CENSUS_TOP_REFRESH)
+	if(!stop_reason && REALTIMEOFDAY - top_at >= LIST_CENSUS_TOP_REFRESH)
 		refresh_top()
 	return TRUE
 
@@ -328,13 +334,15 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	if(before_master())
 		sleep(0)
 
-/// Stops the census when it ran too long or overran too many ticks in a row. Past the time limit, a census already writing or freeing keeps its stop reason and only stops waiting for quiet ticks.
+/// Stops the census when it ran too long, overran too many ticks in a row or the round ended. Past the time limit, a census already writing or freeing keeps its stop reason and only stops waiting for quiet ticks.
 /datum/list_census/proc/check_limits()
 	if(REALTIMEOFDAY - started_at > LIST_CENSUS_MAX_DURATION)
 		time_limit_phase ||= phase
 		stop("ran [LIST_CENSUS_MAX_DURATION / (1 MINUTES)] minutes")
 	else if(consecutive_overruns >= LIST_CENSUS_MAX_OVERRUN_TICKS)
 		stop("[LIST_CENSUS_MAX_OVERRUN_TICKS] overrun ticks in a row")
+	else if(SSticker?.current_state == GAME_STATE_FINISHED)
+		stop(LIST_CENSUS_ROUND_END_STOP)
 
 /// Ends the walk at its next step; what it counted so far is kept and written. Does nothing once the census ended, or once the result is being written or the state freed.
 /datum/list_census/proc/stop(reason)
@@ -342,7 +350,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		return
 	stop_reason ||= reason
 
-/// Recomputes the top owner keys by list and element count, yielding as the walk does.
+/// Recomputes the top owner keys by list and element count, yielding as the walk does. A stop during the walk ends it at its next yield, keeping the previous top owners; the final refresh while writing runs to the end.
 /datum/list_census/proc/refresh_top()
 	top_at = REALTIMEOFDAY
 	var/list/new_by_lists = list()
@@ -356,6 +364,8 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		offer_top(new_by_elements, key, elements_by_key[key], shared)
 		if(over_budget())
 			end_slice()
+			if(stop_reason && phase != LIST_CENSUS_WRITING)
+				return
 	top_by_lists = new_by_lists
 	top_by_elements = new_by_elements
 
@@ -385,7 +395,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	phase = LIST_CENSUS_DONE
 	state = stop_reason ? LIST_CENSUS_STOPPED : LIST_CENSUS_DONE
 	finished_at = REALTIMEOFDAY
-	var/message = "List census [state][stop_reason ? " ([stop_reason])" : ""]: [lists_counted] lists in [(finished_at - started_at) / 10] s, written to [LIST_CENSUS_FILE]."
+	var/message = "List census [state][stop_reason ? " ([stop_reason])" : ""]: [lists_counted] lists in [(finished_at - started_at) / 10] s, written to [result_path]."
 	log_admin(message)
 	message_admins(message)
 
@@ -425,7 +435,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	elements_by_key = null
 	shared_by_key = null
 
-/// Writes the summary and every owner key as `"key":[lists, elements, shared]` to [LIST_CENSUS_FILE], yielding between batches.
+/// Writes the summary and every owner key as `"key":[lists, elements, shared]` to a partial file, yielding between batches, then moves it over [var/result_path].
 /datum/list_census/proc/write_result()
 	var/list/summary = status()
 	summary -= list("top_by_lists", "top_by_elements", "top_age_seconds")
@@ -433,25 +443,42 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	summary["max_depth"] = LIST_CENSUS_MAX_DEPTH
 	summary["summary_moment"] = LIST_CENSUS_SUMMARY_MOMENT
 	var/header = json_encode(summary)
-	rustg_file_write(copytext(header, 1, length(header)) + ",\"owners\":{", LIST_CENSUS_FILE)
+	var/partial = "[result_path][LIST_CENSUS_PARTIAL_SUFFIX]"
+	write_part(copytext(header, 1, length(header)) + ",\"owners\":{", partial, append = FALSE)
 	var/list/batch = list()
 	var/written = 0
 	for(var/index in 1 to length(lists_by_key))
 		var/key = lists_by_key[index]
 		batch += "[json_encode(key)]:[json_encode(list(lists_by_key[key], elements_by_key[key], shared_by_key[key] || 0))]"
-		written = write_batch(batch, written)
+		written = write_batch(batch, written, partial)
 	for(var/index in 1 to length(shared_by_key))
 		var/key = shared_by_key[index]
 		if(lists_by_key[key])
 			continue
 		batch += "[json_encode(key)]:[json_encode(list(0, 0, shared_by_key[key]))]"
-		written = write_batch(batch, written)
-	write_batch(batch, written, TRUE)
+		written = write_batch(batch, written, partial)
+	write_batch(batch, written, partial, TRUE)
+	move_result(partial)
 
-/// Appends `batch` to the result file once it holds [LIST_CENSUS_KEYS_PER_WRITE] entries, and empties it; with `last`, appends what is left and closes the file's JSON. Returns how many entries the file holds now.
-/datum/list_census/proc/write_batch(list/batch, written, last = FALSE)
+/// Writes `text` to the file at `path`, appending unless `append` is FALSE. Throws if rust_g reports an error: it returns the error text, or an empty string on success.
+/datum/list_census/proc/write_part(text, path, append = TRUE)
+	var/error = append ? rustg_file_append(text, path) : rustg_file_write(text, path)
+	if(length(error))
+		throw EXCEPTION("list census could not write [path]: [error]")
+
+/// Replaces [var/result_path] with the complete result at `partial`. Throws if `partial` is gone or the copy fails, leaving `partial` in place.
+/datum/list_census/proc/move_result(partial)
+	// A failed fcopy can leave the destination empty, so nothing touches the result until the partial file exists.
+	if(!fexists(partial))
+		throw EXCEPTION("list census lost [partial]")
+	if(!fcopy(partial, result_path))
+		throw EXCEPTION("list census could not copy [partial] to [result_path]")
+	fdel(partial)
+
+/// Appends `batch` to the file at `path` once it holds [LIST_CENSUS_KEYS_PER_WRITE] entries, and empties it; with `last`, appends what is left and closes the file's JSON. Returns how many entries the file holds now.
+/datum/list_census/proc/write_batch(list/batch, written, path, last = FALSE)
 	if(last)
-		rustg_file_append((written && length(batch) ? "," : "") + jointext(batch, ",") + "}}", LIST_CENSUS_FILE)
+		write_part((written && length(batch) ? "," : "") + jointext(batch, ",") + "}}", path)
 		. = written + length(batch)
 		batch.Cut()
 		if(over_budget())
@@ -459,7 +486,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		return
 	if(length(batch) < LIST_CENSUS_KEYS_PER_WRITE)
 		return written
-	rustg_file_append((written ? "," : "") + jointext(batch, ","), LIST_CENSUS_FILE)
+	write_part((written ? "," : "") + jointext(batch, ","), path)
 	. = written + length(batch)
 	batch.Cut()
 	if(over_budget())
@@ -491,7 +518,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	reply["top_by_lists"] = top_by_lists.Copy()
 	reply["top_by_elements"] = top_by_elements.Copy()
 	reply["top_age_seconds"] = ((finished_at || REALTIMEOFDAY) - top_at) / 10
-	reply["file"] = (state == LIST_CENSUS_DONE || state == LIST_CENSUS_STOPPED) ? LIST_CENSUS_FILE : null
+	reply["file"] = (state == LIST_CENSUS_DONE || state == LIST_CENSUS_STOPPED) ? result_path : null
 	return reply
 
 /// Starts, stops or reports the list census: `listcensus=start` begins one in the background, `listcensus=stop` ends a running one at its next yield, `listcensus=status` returns its state and top owners.
@@ -510,11 +537,13 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 			return json_encode(GLOB.list_census ? GLOB.list_census.status() : list("state" = "none"))
 	return json_encode(list("error" = "listcensus takes start, stop or status"))
 
-/// Starts a census unless one is running, after deleting the previous result file.
+/// Starts a census unless one is running or the round has ended. The previous result stays until the new one replaces it; a partial file a failed census left is deleted.
 /datum/world_topic_handler/listcensus/proc/start_census()
 	if(GLOB.list_census?.state == LIST_CENSUS_RUNNING)
 		return list("error" = "a census is already running")
-	fdel(LIST_CENSUS_FILE)
+	if(SSticker?.current_state == GAME_STATE_FINISHED)
+		return list("error" = "the round has ended")
+	fdel("[LIST_CENSUS_FILE][LIST_CENSUS_PARTIAL_SUFFIX]")
 	var/datum/list_census/census = new
 	GLOB.list_census = census
 	var/message = "World topic listcensus from [source_addr] started a list census."
@@ -539,6 +568,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	return list("success" = TRUE, "file" = LIST_CENSUS_FILE)
 
 #undef LIST_CENSUS_FILE
+#undef LIST_CENSUS_PARTIAL_SUFFIX
 #undef LIST_CENSUS_MAX_DURATION
 #undef LIST_CENSUS_ANNOUNCED_MINUTES
 #undef LIST_CENSUS_MAX_OVERRUN_TICKS
@@ -554,6 +584,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 #undef LIST_CENSUS_CHECK_EVERY
 #undef LIST_CENSUS_FREE_CHUNK
 #undef LIST_CENSUS_TOPIC_STOP
+#undef LIST_CENSUS_ROUND_END_STOP
 #undef LIST_CENSUS_LOWER_BOUND_NOTE
 #undef LIST_CENSUS_SUMMARY_MOMENT
 #undef LIST_CENSUS_STEP

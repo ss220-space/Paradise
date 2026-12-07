@@ -1,11 +1,8 @@
-// Temporary measurement for the live test merge: samples SSair's windy tiles every few seconds and writes
-// histograms of wind strength to the round's log folder. Reads only; it never changes air, wind or push.
-// Counts and aggregates only, no per-player data.
-
 /// Lowest bin edge is 10 ** WINDHIST_MIN_EXP.
 #define WINDHIST_MIN_EXP -3
 /// Highest bin edge is 10 ** WINDHIST_MAX_EXP; values at or above it go to the overflow bin.
 #define WINDHIST_MAX_EXP 5
+/// Bins per factor of 10 between the lowest and the highest edge.
 #define WINDHIST_BINS_PER_DECADE 4
 /// Number of regular bin edges, from 10 ** WINDHIST_MIN_EXP to 10 ** WINDHIST_MAX_EXP.
 #define WINDHIST_EDGE_COUNT ((WINDHIST_MAX_EXP - WINDHIST_MIN_EXP) * WINDHIST_BINS_PER_DECADE + 1)
@@ -85,12 +82,14 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 	var/tiles_with_mob = 0
 	/// Read tiles with an unanchored object on them.
 	var/tiles_with_loose_obj = 0
-	/// Sum and max of the per-sample cost in ms.
+	/// Sum of the per-sample cost in ms.
 	var/cost_ms_total = 0
+	/// The most one sample cost, in ms.
 	var/cost_ms_max = 0
 	/// Lines written.
 	var/flushes = 0
 
+/// Makes empty histograms; flush() appends to `output_path`, or does nothing when it is null.
 /datum/wind_histogram/New(output_path)
 	src.output_path = output_path
 	flow_hist = new /list(WINDHIST_DIR_COUNT * WINDHIST_BIN_COUNT)
@@ -103,11 +102,12 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 		tiles_by_dir[i] = 0
 	windy_counts = list()
 
-/// Returns the tile's air amount (total moles / MOLES_CELLSTANDARD) from its cached air, or null when that cache is older than the last MILLA tick.
+/// Returns the tile's air amount (total moles / MOLES_CELLSTANDARD) from its cached air, or null when that cache is older than the tile's wind.
 /// Reads the cache only, so it never calls into MILLA; SSair refreshes it for every windy tile each wind stage.
-/datum/wind_histogram/proc/tile_air(turf/simulated/tile, milla_tick)
+/datum/wind_histogram/proc/tile_air(turf/simulated/tile)
 	var/datum/gas_mixture/bound_to_turf/air = tile.bound_air
-	if(isnull(air) || air.lastread < milla_tick - 1)
+	// Air newer than the wind is kept: any get_air() caller, a mob on the tile for one, moves lastread past wind_tick.
+	if(isnull(air) || air.lastread < tile.wind_tick)
 		return null
 	return air.total_moles() / MOLES_CELLSTANDARD
 
@@ -160,7 +160,7 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 		tiles_by_dir[dir_index]++
 		flow_hist[offset + windhist_bin(flow)]++
 
-		var/air = tile_air(tile, milla_tick)
+		var/air = tile_air(tile)
 		if(isnull(air))
 			tiles_stale_air++
 		else
@@ -236,6 +236,10 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 	flushes++
 	windy_counts.Cut()
 
+/**
+ * Samples SSair's windy tiles every few seconds and writes histograms of wind strength to the round's log folder.
+ * Reads only; it never changes air, wind or push. Counts and aggregates only, no per-player data.
+ */
 SUBSYSTEM_DEF(wind_histogram)
 	name = "Wind Histogram"
 	ss_flags = SS_BACKGROUND
@@ -243,8 +247,12 @@ SUBSYSTEM_DEF(wind_histogram)
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 	/// How often the totals are written, so a crash loses little.
 	var/flush_interval = 2 MINUTES
+	/// world.time of the next interval flush.
 	var/next_flush = 0
+	/// The round's histogram.
 	var/datum/wind_histogram/histogram
+	/// Set once the round end is flushed: the ticker reports the finished state twice per round.
+	var/round_end_written = FALSE
 
 /datum/controller/subsystem/wind_histogram/Initialize()
 	histogram = new("[GLOB.log_directory]/wind_histogram.jsonl")
@@ -259,10 +267,13 @@ SUBSYSTEM_DEF(wind_histogram)
 		next_flush = world.time + flush_interval
 		histogram.flush("interval")
 
+/// Flushes the histogram once when the round ends.
 /datum/controller/subsystem/wind_histogram/proc/on_game_state_changed(datum/source, new_state)
 	SIGNAL_HANDLER
-	if(new_state == GAME_STATE_FINISHED)
-		histogram?.flush("round_end")
+	if(new_state != GAME_STATE_FINISHED || round_end_written)
+		return
+	round_end_written = TRUE
+	histogram?.flush("round_end")
 
 /datum/controller/subsystem/wind_histogram/Shutdown()
 	histogram?.flush("shutdown")
