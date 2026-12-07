@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/touch/flesh_to_stone
 	name = "Плоть в камень"
+	english_name = "Flesh to Stone"
 	desc = "Это заклинание наполняет вашу руку силой, обращающей жертв в неподвижные статуи надолго."
 	hand_path = /obj/item/melee/touch_attack/flesh_to_stone
 	invocation = "STAUN EI!!"

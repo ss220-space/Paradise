@@ -11,6 +11,7 @@
 
 /datum/action/cooldown/spell/emplosion/disable_tech
 	name = "Отключение технологий"
+	english_name = "Disable Tech"
 	desc = "Это заклинание отключает всё оружие, камеры и большую часть техники в радиусе действия."
 	cooldown_time = 40 SECONDS
 	cooldown_reduction_per_rank = 0.5 SECONDS

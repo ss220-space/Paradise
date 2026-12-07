@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/pointed/goliath_tentacles
 	name = "Призыв щупалец"
+	english_name = "Summon Tentacles"
 	desc = "Призывает атаку щупальцами голиафа на выбранном тайле."
 	school = SCHOOL_LAVALAND
 	cooldown_time = 15 SECONDS

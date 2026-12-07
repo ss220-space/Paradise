@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/no_clothes
 	name = "Без одежды"
+	english_name = "No Clothes"
 	desc = "Это постоянно активное заклинание позволяет вам колдовать без мантии."
 	button_icon_state = "no_clothes"
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC

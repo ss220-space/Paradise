@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/pointed/projectile/watchers_look
 	name = "Взгляд наблюдателя"
+	english_name = "Watcher's Look"
 	desc = "Выстреливает одним из лучей наблюдателя. Чтобы сменить режим, нажмите правой кнопкой мыши по значку."
 	invocation = "ONI DRAKT'CEHOR!"
 	invocation_type = INVOCATION_SHOUT

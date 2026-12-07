@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/mutate
 	name = "Мутация"
-	desc = "Это заклинание на короткое время превращает вас в громилу и даёт лазерное зрение."
+	english_name = "Mutate"
+	desc = "Это заклинание на короткое время превращает вас в халка и даёт способность стрелять лазером из глаз."
 
 	school = "transmutation"
 	cooldown_time = 40 SECONDS

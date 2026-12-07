@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/aoe/repulse
 	name = "Отталкивание"
+	english_name = "Repulse"
 	desc = "Это заклинание отбрасывает всё вокруг заклинателя."
 	cooldown_time = 40 SECONDS
 	cooldown_reduction_per_rank = 6.25 SECONDS

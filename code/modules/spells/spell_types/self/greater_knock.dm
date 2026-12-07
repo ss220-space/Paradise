@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/greater_knock
 	name = "Великий стук"
+	english_name = "Greater Knock"
 	desc = "При первом применении снимает ограничения доступа со всех шлюзов станции и объявляет об использовании заклинания. При последующих применениях открывает все двери в поле зрения. После покупки вернуть очки нельзя!"
 	button_icon_state = "greater_knock"
 	cooldown_time = 20 SECONDS

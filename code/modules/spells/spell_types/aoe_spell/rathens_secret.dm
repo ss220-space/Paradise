@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/aoe/rathens_secret
 	name = "Секрет Ратена"
+	english_name = "Rathen's Secret"
 	desc = "Призывает мощную ударную волну вокруг вас, вырывающую аппендикс у врагов и иногда отрывающую им конечности."
 	cooldown_time = 50 SECONDS
 	cooldown_reduction_per_rank = 7.5 SECONDS

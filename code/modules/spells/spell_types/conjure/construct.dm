@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/conjure/construct
 	name = "Создатель"
+	english_name = "Artificer"
 	desc = "Это заклинание создаёт конструкта, которым могут управлять тени."
 
 	cooldown_time = 60 SECONDS

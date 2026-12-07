@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/forcewall
 	name = "Силовой барьер"
+	english_name = "Force Wall"
 	desc = "Это заклинание создаёт небольшую неразрушимую стену, сквозь которую можете пройти только вы. Не требует мантии мага. Держится 30 секунд."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 10 SECONDS
@@ -17,6 +18,7 @@
 
 /datum/action/cooldown/spell/forcewall/greater
 	name = "Великий силовой барьер"
+	english_name = "Greater Force Wall"
 	desc = "Создаёт более крупный магический барьер, сквозь который можете пройти только вы, но требует мантии мага. Держится 30 секунд."
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_WIZARD_GARB
 	invocation = "TARCOL GRANDI ZHERI"

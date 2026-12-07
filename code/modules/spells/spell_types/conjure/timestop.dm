@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/conjure/timestop
 	name = "Остановка времени"
+	english_name = "Stop Time"
 	desc = "Это заклинание останавливает время для всех, кроме вас, позволяя свободно двигаться, пока враги и даже снаряды заморожены."
 	cooldown_time = 50 SECONDS
 	cooldown_reduction_per_rank = 10 SECONDS

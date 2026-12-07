@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/charged/beam/tesla
 	name = "Удар молнии"
+	english_name = "Tesla Blast"
 	desc = "Накопите дугу Теслы и выпустите её по случайным целям поблизости! \
 		Вы можете свободно двигаться, пока она заряжается. Дуга перескакивает между целями и может сбить их с ног."
 	button_icon_state = "lightning"

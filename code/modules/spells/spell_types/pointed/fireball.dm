@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/pointed/projectile/fireball
 	name = "Огненный шар"
+	english_name = "Fireball"
 	desc = "Это заклинание запускает в цель огненный шар и не требует мантии мага."
 	cooldown_time = 6 SECONDS
 	cooldown_reduction_per_rank = 1 SECONDS

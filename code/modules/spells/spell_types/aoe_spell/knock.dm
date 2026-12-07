@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/aoe/knock
 	name = "Стук"
+	english_name = "Knock"
 	desc = "Это заклинание открывает ближайшие двери и не требует мантии мага."
 
 	school = SCHOOL_TRANSMUTATION

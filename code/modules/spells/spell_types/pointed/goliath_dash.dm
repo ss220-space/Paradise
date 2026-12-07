@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/pointed/goliath_dash
 	name = "Рывок голиафа"
+	english_name = "Goliath Dash"
 	desc = "Совершает рывок с последующей атакой щупальцами голиафа."
 	school = SCHOOL_LAVALAND
 	cooldown_time = 20 SECONDS

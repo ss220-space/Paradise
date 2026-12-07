@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/pointed/mindswap
 	name = "Подмена сознания"
+	english_name = "Mind Transfer"
 	desc = "Это заклинание позволяет поменяться телами с целью."
 
 	school = SCHOOL_TRANSMUTATION

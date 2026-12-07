@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/charge
 	name = "Заряд"
+	english_name = "Charge"
 	desc = "Это заклинание может заряжать самые разные предметы в ваших руках — от магических артефактов до электронных компонентов. Изобретательный маг может даже наделить магической силой другого волшебника."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 1 MINUTES

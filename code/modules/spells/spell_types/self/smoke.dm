@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/smoke
 	name = "Дым"
+	english_name = "Smoke"
 	desc = "Это заклинание создаёт облако удушающего дыма на вашем месте и не требует мантии мага."
 	school = SCHOOL_CONJURATION
 	cooldown_time = 12 SECONDS

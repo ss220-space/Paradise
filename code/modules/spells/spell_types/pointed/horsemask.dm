@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/pointed/horsemask
 	name = "Проклятие лошадиноголового"
+	english_name = "Curse of the Horseman"
 	desc = "Это заклинание насылает на цель проклятие, заставляя носить неснимаемую маску лошади. Цель начинает говорить как лошадь! Все маски, которые она носит, распадаются. Заклинание не требует мантии."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 15 SECONDS

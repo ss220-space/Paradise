@@ -1,6 +1,7 @@
 // This could probably be an aoe spell but it's a little cursed, so I'm not touching it
 /datum/action/cooldown/spell/aoe/spacetime_dist
 	name = "Искажение пространства-времени"
+	english_name = "Spacetime Distortion"
 	desc = "Запутайте нити пространства-времени вокруг себя, \
 		случайно меняя планировку и делая нормальное передвижение невозможным. Нити вибрируют... \
 		Улучшение заклинания увеличивает радиус, но не снижает перезарядку."

@@ -1,5 +1,6 @@
 /datum/action/cooldown/spell/teleport/radius_turf/blink
 	name = "Прыжок"
+	english_name = "Blink"
 	desc = "Это заклинание случайным образом телепортирует вас на небольшое расстояние."
 	button_icon_state = "blink"
 	sound = 'sound/magic/blink.ogg'
