@@ -32,10 +32,9 @@
 /obj/machinery/dance_pad/Initialize(mapload)
 	. = ..()
 	component_parts = list()
-	component_parts += new /obj/item/circuitboard/dance_pad(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
+	component_parts += new /obj/item/circuitboard/machine/dance_pad(null)
+	component_parts += new /obj/item/stock_parts/manipulator(null)
+	component_parts += new /obj/item/stock_parts/manipulator(null)
 	RefreshParts()
 
 /obj/machinery/dance_pad/Destroy()
@@ -164,7 +163,10 @@
 
 /obj/machinery/dance_pad/proc/on_dancer_qdeleting()
 	SIGNAL_HANDLER
-	release_dancer(step_off_pad = FALSE)
+	if(linked_arcade_machine?.session_running)
+		linked_arcade_machine.stop_current_session(interrupted = TRUE)
+	else
+		release_dancer(step_off_pad = FALSE)
 /obj/machinery/dance_pad/proc/on_dancer_moved()
 	SIGNAL_HANDLER
 	if(!current_dancer || get_turf(current_dancer) == get_turf(src))

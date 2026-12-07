@@ -8,8 +8,8 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/direction_key = "up"
 
-/obj/effect/dance_receptor/New(loc, receptor_direction, offset_x = 0, offset_y = 0, custom_scale = DANCE_UI_SCALE)
-	..()
+/obj/effect/dance_receptor/Initialize(mapload, receptor_direction, offset_x = 0, offset_y = 0, custom_scale = DANCE_UI_SCALE)
+	. = ..()
 	direction_key = receptor_direction
 	icon_state = "receptor_[direction_key]"
 	transform = matrix() * custom_scale
@@ -58,8 +58,8 @@
 	var/is_opponent_note = FALSE
 	var/hold_end_time = 0
 
-/obj/effect/dance_falling_note/New(loc, note_direction, spawn_pixel_y, hit_timestamp, offset_x = 0, custom_scale = DANCE_UI_SCALE, custom_pitch = 1.0, custom_hold = 0)
-	..()
+/obj/effect/dance_falling_note/Initialize(mapload, note_direction, spawn_pixel_y, hit_timestamp, offset_x = 0, custom_scale = DANCE_UI_SCALE, custom_pitch = 1.0, custom_hold = 0)
+	. = ..()
 	direction_key = note_direction
 	icon_state = "note_[direction_key]"
 	pixel_y = spawn_pixel_y
@@ -98,8 +98,8 @@
 	pixel_y = 96
 	base_pixel_y = 96
 
-/obj/effect/dance_rating_popup/New(loc, offset_x = 0, offset_y = 0)
-	..()
+/obj/effect/dance_rating_popup/Initialize(mapload, offset_x = 0, offset_y = 0)
+	. = ..()
 	pixel_x = -32 + offset_x
 	base_pixel_y = 96 + offset_y
 	pixel_y = base_pixel_y
@@ -132,7 +132,10 @@
 		var/list/parts = splittext(entry, ":")
 		if(length(parts) < 2)
 			continue
-		var/hit_delay = (text2num(parts[1]) / 100) - note_travel_time
+		var/raw_hit_ms = text2num(parts[1])
+		if(isnull(raw_hit_ms))
+			continue
+		var/hit_delay = max(0, (raw_hit_ms / 100) - note_travel_time)
 		var/hold_ms = length(parts) >= 4 ? text2num(parts[4]) : 0
 		var/hold_deciseconds = hold_ms > 0 ? (hold_ms / 100) : 0
 		var/direction_key = null
@@ -164,7 +167,7 @@
 					note_pitch = 1.888
 				if("Cn5")
 					note_pitch = 2.0
-		if(hit_delay >= 0 && direction_key)
+		if(direction_key)
 			note_sequence += list(list(
 				"delay" = hit_delay,
 				"dir" = direction_key,

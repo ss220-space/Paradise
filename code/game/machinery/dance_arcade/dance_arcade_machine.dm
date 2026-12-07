@@ -190,6 +190,9 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	if(!panel_open)
 		to_chat(user, span_warning("Сначала откройте техническую панель автомата отвёрткой."))
 		return
+	if(session_running)
+		to_chat(user, span_warning("Нельзя переподключать танцевальную платформу во время активного сеанса!"))
+		return
 
 	var/obj/machinery/dance_pad/buffered_pad = tool.buffer
 	if(!istype(buffered_pad))
@@ -280,13 +283,13 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		return resolved_name
 
 	if(active_operator_mob && !QDELETED(active_operator_mob))
-		var/near_machine = get_dist(src, active_operator_mob) <= 3
-		var/near_pad = linked_pad && get_dist(linked_pad, active_operator_mob) <= 3
+		var/near_machine = get_dist(src, active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
+		var/near_pad = linked_pad && get_dist(linked_pad, active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
 		if(near_machine || near_pad)
 			var/still_valid = resolve_registered_player(active_operator_mob)
 			if(still_valid)
 				active_profile_name = still_valid
-				return still_valid
+				return (user == active_operator_mob) ? still_valid : null
 
 	active_profile_name = null
 	active_operator_mob = null
@@ -299,8 +302,8 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 			continue
 		if(!machine.active_profile_name || !machine.active_operator_mob || QDELETED(machine.active_operator_mob))
 			continue
-		var/near_machine = get_dist(machine, machine.active_operator_mob) <= 3
-		var/near_pad = machine.linked_pad && get_dist(machine.linked_pad, machine.active_operator_mob) <= 3
+		var/near_machine = get_dist(machine, machine.active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
+		var/near_pad = machine.linked_pad && get_dist(machine.linked_pad, machine.active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
 		if(!near_machine && !near_pad)
 			machine.active_profile_name = null
 			machine.active_operator_mob = null
@@ -588,6 +591,8 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		if("stop_game")
 			if(!session_running)
 				return FALSE
+			if(usr != linked_pad?.current_dancer && usr != active_operator_mob)
+				return FALSE
 			stop_current_session(interrupted = TRUE)
 			return TRUE
 
@@ -645,7 +650,9 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		var/mob/living/dancer = entry["mob"]
 		if(QDELETED(machine) || QDELETED(dancer) || QDELETED(machine.linked_pad))
 			continue
-		if(machine.session_running)
+		if(machine.session_running || (machine.stat & (NOPOWER|BROKEN)))
+			continue
+		if((machine.linked_pad.stat & (NOPOWER|BROKEN)) || machine.linked_pad.panel_open)
 			continue
 		party_pads += machine.linked_pad
 		launch_plan += list(list(
@@ -671,7 +678,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	if(QDELETED(linked_pad) || linked_pad.stat & (NOPOWER|BROKEN) || linked_pad.panel_open)
 		to_chat(dancer, span_warning("К автомату не привязана исправная танцевальная платформа."))
 		return
-	if(QDELETED(dancer) || get_dist(linked_pad, dancer) > 3)
+	if(QDELETED(dancer) || get_dist(linked_pad, dancer) > DANCE_MAX_LINK_DISTANCE)
 		to_chat(dancer, span_warning("Подойдите ближе к танцевальной платформе для старта."))
 		return
 
@@ -836,7 +843,6 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		if(!listener.client)
 			continue
 		var/is_my_dancer = (listener == linked_pad?.current_dancer)
-		// Если игрок танцует на ДРУГОМ автомате, не мешаем ему фоновым звуком нашего автомата
 		if(!is_my_dancer && istype(listener.buckled, /obj/machinery/dance_pad))
 			continue
 
@@ -1113,6 +1119,8 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	var/target_voice_vol = is_ducked ? 1 : music_volume
 	var/is_extreme = (selected_track.difficulty_label == "Экстрим")
 	var/turf/T = get_turf(src)
+	var/ch_player = base_audio_channel + 1
+	var/ch_opp = base_audio_channel + 2
 
 	for(var/mob/listener as anything in active_listeners)
 		if(!listener?.client)
@@ -1120,7 +1128,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		var/rel_x = (T && listener != linked_pad?.current_dancer) ? (T.x - listener.x) : 0
 		var/rel_y = (T && listener != linked_pad?.current_dancer) ? (T.y - listener.y) : 0
 		if(selected_track.player_voice_file)
-			var/sound/player_sound = sound(null, channel = 78)
+			var/sound/player_sound = sound(null, channel = ch_player)
 			player_sound.volume = target_voice_vol
 			player_sound.x = rel_x
 			player_sound.y = rel_y
@@ -1128,7 +1136,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 			player_sound.status = SOUND_UPDATE
 			SEND_SOUND(listener, player_sound)
 		if(selected_track.opponent_voice_file && is_extreme)
-			var/sound/opponent_sound = sound(null, channel = 79)
+			var/sound/opponent_sound = sound(null, channel = ch_opp)
 			opponent_sound.volume = target_voice_vol
 			opponent_sound.x = rel_x
 			opponent_sound.y = rel_y
@@ -1239,10 +1247,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	if(new_score > track_scores[track_id])
 		track_scores[track_id] = new_score
 
-	var/total = 0
-	for(var/key in track_scores)
-		total += track_scores[key]
-	player_record["total_score"] = total
+	player_record["total_score"] = values_sum(track_scores)
 
 /obj/machinery/dance_arcade/proc/stop_current_session(interrupted = FALSE)
 	session_running = FALSE
