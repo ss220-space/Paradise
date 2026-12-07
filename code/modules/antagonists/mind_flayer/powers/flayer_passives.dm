@@ -49,6 +49,7 @@
 	if(flayer)
 		flayer.powers -= src
 	flayer = null
+	owner = null
 
 ///This is where most passive's effects get applied
 /datum/mindflayer_passive/proc/on_apply()
