@@ -1,5 +1,5 @@
 /datum/action/cooldown/spell/touch/cluwne
-	name = "Проклятие клувня"
+	name = "Проклятие клувни"
 	desc = "Превращает цель в толстую проклятую карикатуру клоуна."
 	hand_path = /obj/item/melee/touch_attack/cluwne
 	invocation = "NWOLC EGNEVER"

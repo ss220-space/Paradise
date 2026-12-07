@@ -1,5 +1,5 @@
 /datum/action/cooldown/spell/aoe/blind
-	name = "Ослепление"
+	name = "Слепота"
 	desc = "Это заклинание ненадолго ослепляет людей рядом с вами и не требует мантии мага."
 	school = SCHOOL_TRANSMUTATION
 	button_icon_state = "blind"

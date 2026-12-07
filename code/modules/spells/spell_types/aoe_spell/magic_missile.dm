@@ -1,5 +1,5 @@
 /datum/action/cooldown/spell/aoe/magic_missile
-	name = "Магическая стрела"
+	name = "Магические снаряды"
 	desc = "Это заклинание выпускает несколько медленных магических снарядов по ближайшим целям."
 	button_icon_state = "magicm"
 	sound = 'sound/magic/magic_missile.ogg'

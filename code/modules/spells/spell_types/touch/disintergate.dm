@@ -1,5 +1,5 @@
 /datum/action/cooldown/spell/touch/disintegrate
-	name = "Дезинтеграция"
+	name = "Дезинтегрирование"
 	desc = "Это заклинание наполняет вашу руку мерзкой энергией, способной с ужасающей силой разорвать жертву на части."
 	hand_path = /obj/item/melee/touch_attack/disintegrate
 	invocation = "EI NATH!!"

@@ -85,17 +85,17 @@
 
 // --- Offensive ---
 /datum/spellbook_entry/blind
-	name = "Ослепление"
+	name = "Слепота"
 	spell_type = /datum/action/cooldown/spell/aoe/blind
 	cost = 1
 
 /datum/spellbook_entry/lightningbolt
-	name = "Разряд Теслы"
+	name = "Удар молнии"
 	spell_type = /datum/action/cooldown/spell/charged/beam/tesla
 	cost = 1
 
 /datum/spellbook_entry/cluwne
-	name = "Проклятие клувня"
+	name = "Проклятие клувни"
 	spell_type = /datum/action/cooldown/spell/touch/cluwne
 
 /datum/spellbook_entry/banana_touch
@@ -104,16 +104,16 @@
 	cost = 1
 
 /datum/spellbook_entry/mime_malaise
-	name = "Мимский недуг"
+	name = "Мимическое недомогание"
 	spell_type = /datum/action/cooldown/spell/touch/mime_malaise
 	cost = 1
 
 /datum/spellbook_entry/horseman
-	name = "Проклятие всадника"
+	name = "Проклятие лошадиноголового"
 	spell_type = /datum/action/cooldown/spell/pointed/horsemask
 
 /datum/spellbook_entry/disintegrate
-	name = "Дезинтеграция"
+	name = "Дезинтегрирование"
 	spell_type = /datum/action/cooldown/spell/touch/disintegrate
 
 /datum/spellbook_entry/fireball
@@ -121,7 +121,7 @@
 	spell_type = /datum/action/cooldown/spell/pointed/projectile/fireball
 
 /datum/spellbook_entry/fleshtostone
-	name = "Окаменение"
+	name = "Плоть в камень"
 	spell_type = /datum/action/cooldown/spell/touch/flesh_to_stone
 
 /datum/spellbook_entry/mutate
@@ -129,11 +129,11 @@
 	spell_type = /datum/action/cooldown/spell/mutate
 
 /datum/spellbook_entry/rod_form
-	name = "Форма стержня"
+	name = "Форма прута"
 	spell_type = /datum/action/cooldown/spell/rod_form
 
 /datum/spellbook_entry/infinite_guns
-	name = "Малый призыв оружия"
+	name = "Слабый призыв оружия"
 	spell_type = /datum/action/cooldown/spell/conjure_item/infinity_guns
 
 /datum/spellbook_entry/goliath_tentacles
@@ -158,19 +158,19 @@
 
 // --- Defensive ---
 /datum/spellbook_entry/disabletech
-	name = "Отключение техники"
+	name = "Отключение технологий"
 	spell_type = /datum/action/cooldown/spell/emplosion/disable_tech
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/forcewall
-	name = "Силовая стена"
+	name = "Силовой барьер"
 	spell_type = /datum/action/cooldown/spell/forcewall
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/greaterforcewall
-	name = "Великая силовая стена"
+	name = "Великий силовой барьер"
 	spell_type = /datum/action/cooldown/spell/forcewall/greater
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
@@ -193,13 +193,13 @@
 	cost = 1
 
 /datum/spellbook_entry/lichdom
-	name = "Привязка души"
+	name = "Связь души"
 	spell_type = /datum/action/cooldown/spell/lichdom
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/magicm
-	name = "Магическая стрела"
+	name = "Магические снаряды"
 	spell_type = /datum/action/cooldown/spell/aoe/magic_missile
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
@@ -226,24 +226,24 @@
 
 // --- Mobility ---
 /datum/spellbook_entry/knock
-	name = "Открывание"
+	name = "Стук"
 	spell_type = /datum/action/cooldown/spell/aoe/knock
 	category = SPELLBOOK_CATEGORY_MOBILITY
 	cost = 1
 
 /datum/spellbook_entry/greaterknock
-	name = "Великое открывание"
+	name = "Великий стук"
 	spell_type = /datum/action/cooldown/spell/greater_knock
 	category = SPELLBOOK_CATEGORY_MOBILITY
 	refundable = 0 //global effect on cast
 
 /datum/spellbook_entry/blink
-	name = "Перенос"
+	name = "Прыжок"
 	spell_type = /datum/action/cooldown/spell/teleport/radius_turf/blink
 	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/jaunt
-	name = "Эфирный скачок"
+	name = "Эфирный прыжок"
 	spell_type = /datum/action/cooldown/spell/jaunt/ethereal_jaunt
 	category = SPELLBOOK_CATEGORY_MOBILITY
 
@@ -254,7 +254,7 @@
 	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/mindswap
-	name = "Перемещение разума"
+	name = "Подмена сознания"
 	spell_type = /datum/action/cooldown/spell/pointed/mindswap
 	category = SPELLBOOK_CATEGORY_MOBILITY
 
@@ -282,13 +282,13 @@
 	cost = 1
 
 /datum/spellbook_entry/summonitem
-	name = "Призыв предмета"
+	name = "Мгновенные призывы"
 	spell_type = /datum/action/cooldown/spell/summon_item
 	category = SPELLBOOK_CATEGORY_ASSISTANCE
 	cost = 1
 
 /datum/spellbook_entry/noclothes
-	name = "Не требует мантии"
+	name = "Без одежды"
 	spell_type = /datum/action/cooldown/spell/no_clothes
 	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
@@ -350,7 +350,7 @@
 	return TRUE
 
 /datum/spellbook_entry/summon/magic
-	name = "Призыв магии"
+	name = "Призыв заклинаний"
 	desc = "Поделитесь чудесами магии с экипажем и одновременно покажите, почему им нельзя её доверять."
 	is_ragin_restricted = TRUE
 
@@ -449,35 +449,35 @@
 	cost = 1
 
 /datum/spellbook_entry/item/blind_spell_book
-	name = "Книга заклинаний \"Ослепление\""
-	desc = "Обучает заклинанию \"Ослепление\"."
+	name = "Книга заклинаний \"Слепота\""
+	desc = "Обучает заклинанию \"Слепота\"."
 	item_path = /obj/item/spellbook/oneuse/blind
 	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/mindswap_spell_book
-	name = "Книга заклинаний \"Перемещение разума\""
-	desc = "Обучает заклинанию \"Перемещение разума\"."
+	name = "Книга заклинаний \"Подмена сознания\""
+	desc = "Обучает заклинанию \"Подмена сознания\"."
 	item_path = /obj/item/spellbook/oneuse/mindswap
 	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 
 /datum/spellbook_entry/item/forcewall_spell_book
-	name = "Книга заклинаний \"Силовая стена\""
-	desc = "Обучает заклинанию \"Силовая стена\"."
+	name = "Книга заклинаний \"Силовой барьер\""
+	desc = "Обучает заклинанию \"Силовой барьер\"."
 	item_path = /obj/item/spellbook/oneuse/forcewall
 	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/knock_spell_book
-	name = "Книга заклинаний \"Открывание\""
-	desc = "Обучает заклинанию \"Открывание\"."
+	name = "Книга заклинаний \"Стук\""
+	desc = "Обучает заклинанию \"Стук\"."
 	item_path = /obj/item/spellbook/oneuse/knock
 	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/horsemask_spell_book
-	name = "Книга заклинаний \"Проклятие всадника\""
-	desc = "Обучает заклинанию \"Проклятие всадника\"."
+	name = "Книга заклинаний \"Проклятие лошадиноголового\""
+	desc = "Обучает заклинанию \"Проклятие лошадиноголового\"."
 	item_path = /obj/item/spellbook/oneuse/horsemask
 	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 
@@ -489,8 +489,8 @@
 	cost = 1
 
 /datum/spellbook_entry/item/summonitem_spell_book
-	name = "Книга заклинаний \"Мгновенный вызов\""
-	desc = "Обучает заклинанию \"Мгновенный вызов\"."
+	name = "Книга заклинаний \"Мгновенные призывы\""
+	desc = "Обучает заклинанию \"Мгновенные призывы\"."
 	item_path = /obj/item/spellbook/oneuse/summonitem
 	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
@@ -1042,7 +1042,7 @@
 /obj/item/spellbook/oneuse/blind
 	spell_type = /datum/action/cooldown/spell/aoe/blind
 	spellname = "blind"
-	spellname_ru = "Ослепления"
+	spellname_ru = "Слепоты"
 	icon_state = "bookblind"
 	item_state = "bookblind"
 	desc = "Как ни посмотри, эта книга остаётся размытой в ваших глазах."
@@ -1057,7 +1057,7 @@
 /obj/item/spellbook/oneuse/mindswap
 	spell_type = /datum/action/cooldown/spell/pointed/mindswap
 	spellname = "mindswap"
-	spellname_ru = "Перемещения разума"
+	spellname_ru = "Подмены сознания"
 	icon_state = "bookmindswap"
 	item_state = "bookmindswap"
 	desc = "Обложка этой книги выглядит нетронутой, хотя её страницы выглядят изношенными и истрёпанными."
@@ -1080,13 +1080,13 @@
 		if("smoke")
 			spellname_ru = "Дыма"
 		if("blind")
-			spellname_ru = "Ослепления"
+			spellname_ru = "Слепоты"
 		if("forcewall")
-			spellname_ru = "Силовой стены"
+			spellname_ru = "Силового барьера"
 		if("knock")
-			spellname_ru = "Открывания"
+			spellname_ru = "Стука"
 		if("horses")
-			spellname_ru = "Проклятия всадника"
+			spellname_ru = "Проклятия лошадиноголового"
 		if("charge")
 			spellname_ru = "Заряда"
 
@@ -1118,7 +1118,7 @@
 /obj/item/spellbook/oneuse/forcewall
 	spell_type = /datum/action/cooldown/spell/forcewall
 	spellname = "forcewall"
-	spellname_ru = "Силовой стены"
+	spellname_ru = "Силового барьера"
 	icon_state = "bookforcewall"
 	item_state = "bookforcewall"
 	desc = "На обложке этой книги всё кричит о любви к мимам."
@@ -1133,7 +1133,7 @@
 /obj/item/spellbook/oneuse/knock
 	spell_type = /datum/action/cooldown/spell/aoe/knock
 	spellname = "knock"
-	spellname_ru = "Открывания"
+	spellname_ru = "Стука"
 	icon_state = "bookknock"
 	item_state = "bookknock"
 	desc = "Эту книгу тяжело держать закрытой."
@@ -1146,7 +1146,7 @@
 /obj/item/spellbook/oneuse/horsemask
 	spell_type = /datum/action/cooldown/spell/pointed/horsemask
 	spellname = "horses"
-	spellname_ru = "Проклятия всадника"
+	spellname_ru = "Проклятия лошадиноголового"
 	icon_state = "bookhorses"
 	item_state = "bookhorses"
 	desc = "В этой книге больше лошадиных сил, чем во всех челноках в обозримой вселенной."
@@ -1182,7 +1182,7 @@
 /obj/item/spellbook/oneuse/summonitem
 	spell_type = /datum/action/cooldown/spell/summon_item
 	spellname = "instant summons"
-	spellname_ru = "Мгновенного вызова"
+	spellname_ru = "Мгновенных призывов"
 	icon_state = "booksummons"
 	item_state = "booksummons"
 	desc = "Эта книга яркая и броская, её очень трудно не заметить."
@@ -1195,7 +1195,7 @@
 /obj/item/spellbook/oneuse/fake_gib
 	spell_type = /datum/action/cooldown/spell/touch/fake_disintegrate
 	spellname = "disintegrate"
-	spellname_ru = "Дезинтеграции"
+	spellname_ru = "Дезинтегрирования"
 	icon_state = "bookfireball"
 	item_state = "bookfireball"
 	desc = "При прикосновении к этой книге у вас складывается чувство, будто она способна разорвать что угодно на мелкие кусочки."
@@ -1211,7 +1211,7 @@
 /obj/item/spellbook/oneuse/goliath_dash
 	spell_type = /datum/action/cooldown/spell/pointed/goliath_dash
 	spellname = "goliath dash"
-	spellname_ru = "Рывка Голиафа"
+	spellname_ru = "Рывка голиафа"
 	icon_state = "bookgoliathdash"
 	item_state = "bookgoliathdash"
 	desc = "Эта книга достаточно горяча, а щупальца, что лезут из неё, извиваются и держат ваши руки."

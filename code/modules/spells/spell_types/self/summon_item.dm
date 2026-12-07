@@ -1,5 +1,5 @@
 /datum/action/cooldown/spell/summon_item
-	name = "Мгновенный вызов"
+	name = "Мгновенные призывы"
 	desc = "Это заклинание возвращает ранее отмеченный предмет в вашу руку из любой точки вселенной."
 	school = SCHOOL_PSYCHIC
 	cooldown_time = 10 SECONDS
@@ -43,12 +43,12 @@
 
 	else if(marked_item && (marked_item in hand_items)) //unlinking item to the spell
 		message = span_notice("You remove the mark on [marked_item] to use elsewhere.")
-		name = "Мгновенный вызов"
+		name = "Мгновенные призывы"
 		marked_item =		null
 
 	else if(marked_item && !marked_item.loc) //the item was destroyed at some point
 		message = span_warning("You sense your marked item has been destroyed!")
-		name = "Мгновенный вызов"
+		name = "Мгновенные призывы"
 		marked_item = null
 
 	else	//Getting previously marked item
