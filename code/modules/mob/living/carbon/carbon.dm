@@ -148,15 +148,16 @@
 	if(!location)
 		return FALSE
 
+	var/mob/living/carbon/human/human = src
+	var/clears_toxins = !ishuman(src) || !human.uses_field_trauma()
 	if(!blood)
 		adjust_nutrition(-lost_nutrition)
-		need_mob_update += adjustToxLoss(-3, updating_health = FALSE)
+		if(clears_toxins)
+			need_mob_update += adjustToxLoss(-3, updating_health = FALSE)
 
 	var/max_nutriment_vomit_dist = 0
 	if(lost_nutrition)
 		max_nutriment_vomit_dist = floor((nutrition - VOMIT_SAFE_NUTRITION) / lost_nutrition)
-	var/mob/living/carbon/human/human = src
-	var/clears_toxins = !ishuman(src) || !human.uses_field_trauma()
 
 	for(var/i in 1 to distance)
 		if(max_nutriment_vomit_dist >= i)

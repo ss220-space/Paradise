@@ -1144,7 +1144,7 @@
 	patient.setToxLoss(30)
 	patient.reagents.metabolize(patient)
 	TEST_ASSERT_EQUAL(patient.getToxLoss(), 30, "The normal chemical loop must not consume or regenerate field metabolites twice")
-	patient.vomit(distance = 1, message = FALSE)
+	patient.vomit(vomit_flags = VOMIT_CATEGORY_DEFAULT & ~MOB_VOMIT_MESSAGE, distance = 1)
 	TEST_ASSERT_EQUAL(patient.getToxLoss(), 30, "Vomiting does not purge a substance already circulating in the blood")
 	var/obj/item/organ/internal/liver/liver = patient.get_organ_slot(INTERNAL_ORGAN_LIVER)
 	var/obj/item/organ/internal/kidneys = patient.get_organ_slot(INTERNAL_ORGAN_KIDNEYS)
