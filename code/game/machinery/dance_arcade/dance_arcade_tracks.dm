@@ -4,7 +4,6 @@
 	name = "dance receptor"
 	icon = 'icons/obj/machines/dance_arcade.dmi'
 	layer = ABOVE_ALL_MOB_LAYER
-	invisibility = 0
 	pixel_y = 46
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/direction_key = "up"
@@ -50,7 +49,6 @@
 	name = "dance note"
 	icon = 'icons/obj/machines/dance_arcade.dmi'
 	layer = ABOVE_ALL_MOB_LAYER + 0.1
-	invisibility = 0
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/direction_key = "up"
 	var/target_hit_time = 0
@@ -92,11 +90,10 @@
 /obj/effect/dance_rating_popup
 	name = "dance rating"
 	layer = ABOVE_ALL_MOB_LAYER + 0.2
-	invisibility = 0
+
 	alpha = 0
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	maptext_width = 96
-	maptext_height = 32
 	pixel_x = -32
 	pixel_y = 96
 	base_pixel_y = 96
@@ -176,41 +173,30 @@
 			))
 
 /datum/dance_track/tutorial_easy
-	track_id = "tutorial_easy"
-	track_name = "Tutorial"
-	difficulty_label = "Легкий"
-	note_travel_time = 1.6 SECONDS
-	music_file = 'sound/dance_arcade/tutorial.ogg'
 	player_voice_file = 'sound/dance_arcade/tutorial_voices_player.ogg'
 	opponent_voice_file = 'sound/dance_arcade/tutorial_voices_opponent.ogg'
 	raw_chart_data = "14400:L:Cn4,15600:R:Bn4,16800:L:Cn4,18000:R:Bn4,24000:U:Gn4,25200:D:Dn4,26400:U:Gn4,27600:D:Dn4,33600:L:Cn4,34800:U:Gn4,36000:D:Dn4,37200:R:Bn4,43200:D:Dn4,43800:D:Dn4,44400:U:Gn4,45600:D:Dn4,46200:D:Dn4,46800:R:Bn4,50400:D:Dn4,50700:U:Gn4,51000:R:Bn4,51300:U:Gn4,52200:R:Bn4,52800:R:Bn4,53400:D:Dn4,54000:L:Cn4,54600:D:Dn4,55200:U:Gn4,55800:R:Bn4,56400:L:Cn4,57000:U:Gn4,57600:D:Dn4:1088"
 
 /datum/dance_track/tutorial_normal
 	track_id = "tutorial_normal"
-	track_name = "Tutorial"
 	difficulty_label = "Средний"
 	note_travel_time = 1.2 SECONDS
-	music_file = 'sound/dance_arcade/tutorial.ogg'
 	player_voice_file = 'sound/dance_arcade/tutorial_voices_player.ogg'
 	opponent_voice_file = 'sound/dance_arcade/tutorial_voices_opponent.ogg'
 	raw_chart_data = "14400:L:Cn4,15600:R:Bn4,16800:L:Cn4,18000:R:Bn4,24000:U:Gn4,25200:D:Dn4,26400:U:Gn4,27600:D:Dn4,33600:L:Cn4,34800:U:Gn4,36000:D:Dn4,37200:R:Bn4,43200:D:Dn4,43800:D:Dn4,44400:U:Gn4,45600:D:Dn4,46200:D:Dn4,46800:R:Bn4,50400:D:Dn4,50700:U:Gn4,51000:R:Bn4,51300:U:Gn4,52200:R:Bn4,52800:R:Bn4,53400:D:Dn4,54000:L:Cn4,54600:D:Dn4,55200:U:Gn4,55800:R:Bn4,56400:L:Cn4,57000:U:Gn4,57600:D:Dn4:1088"
 
 /datum/dance_track/tutorial_hard
 	track_id = "tutorial_hard"
-	track_name = "Tutorial"
 	difficulty_label = "Сложный"
 	note_travel_time = 1.0 SECONDS
-	music_file = 'sound/dance_arcade/tutorial.ogg'
 	player_voice_file = 'sound/dance_arcade/tutorial_voices_player.ogg'
 	opponent_voice_file = 'sound/dance_arcade/tutorial_voices_opponent.ogg'
 	raw_chart_data = "14400:L:Cn4,15600:R:Bn4,16800:L:Cn4,18000:R:Bn4,24000:U:Gn4,25200:D:Dn4,26400:U:Gn4,27600:D:Dn4,33600:L:Cn4,34800:U:Gn4,36000:D:Dn4,37200:R:Bn4,43200:D:Dn4,43800:D:Dn4,44400:U:Gn4,45600:D:Dn4,46200:D:Dn4,46800:R:Bn4,50400:D:Dn4,50700:U:Gn4,51000:R:Bn4,51300:U:Gn4,52200:R:Bn4,52800:R:Bn4,53400:D:Dn4,54000:L:Cn4,54600:D:Dn4,55200:U:Gn4,55800:R:Bn4,56400:L:Cn4,57000:U:Gn4,57600:D:Dn4:1088,62400:L:Cn4,62550:D:Dn4,62700:U:Gn4,62850:R:Bn4,63000:U:Gn4,63150:D:Dn4,63300:L:Cn4,63450:D:Dn4,63600:U:Gn4,63750:R:Bn4,63900:U:Gn4,64050:R:Bn4,64200:U:Gn4,64350:R:Bn4,64500:D:Dn4,64650:L:Cn4"
 
 /datum/dance_track/tutorial_extreme
 	track_id = "tutorial_extreme"
-	track_name = "Tutorial"
 	difficulty_label = "Экстрим"
 	note_travel_time = 1.0 SECONDS
-	music_file = 'sound/dance_arcade/tutorial.ogg'
 	player_voice_file = 'sound/dance_arcade/tutorial_voices_player.ogg'
 	opponent_voice_file = 'sound/dance_arcade/tutorial_voices_opponent.ogg'
 	raw_chart_data = "9600:L:Cn4,10800:R:Bn4,12000:L:Cn4,13200:R:Bn4,14400:L:Cn4,15600:R:Bn4,16800:L:Cn4,18000:R:Bn4,19200:U:Gn4,20400:D:Dn4,21600:U:Gn4,22800:D:Dn4,24000:U:Gn4,25200:D:Dn4,26400:U:Gn4,27600:D:Dn4,28800:L:Cn4,30000:U:Gn4,31200:D:Dn4,32400:R:Bn4,33600:L:Cn4,34800:U:Gn4,36000:D:Dn4,37200:R:Bn4,38400:D:Dn4,39000:D:Dn4,39600:U:Gn4,40800:D:Dn4,41400:D:Dn4,42000:R:Bn4,43200:D:Dn4,43800:D:Dn4,44400:U:Gn4,45600:D:Dn4,46200:D:Dn4,46800:R:Bn4,48000:D:Dn4,48300:U:Gn4,48600:R:Bn4,48900:U:Gn4,49800:R:Bn4,50400:D:Dn4,50700:U:Gn4,51000:R:Bn4,51300:U:Gn4,52200:R:Bn4,52800:R:Bn4,53400:D:Dn4,54000:L:Cn4,54600:D:Dn4,55200:U:Gn4,55800:R:Bn4,56400:L:Cn4,57000:U:Gn4,57600:D:Dn4:1088,62400:L:Cn4,62550:D:Dn4,62700:U:Gn4,62850:R:Bn4,63000:U:Gn4,63150:D:Dn4,63300:L:Cn4,63450:D:Dn4,63600:U:Gn4,63750:R:Bn4,63900:U:Gn4,64050:R:Bn4,64200:U:Gn4,64350:R:Bn4,64500:D:Dn4,64650:L:Cn4"
@@ -218,7 +204,6 @@
 /datum/dance_track/bopeebo_easy
 	track_id = "bopeebo_easy"
 	track_name = "Bopeebo"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.5 SECONDS
 	music_file = 'sound/dance_arcade/bopeebo.ogg'
 	player_voice_file = 'sound/dance_arcade/bopeebo_voices_player.ogg'
@@ -258,7 +243,6 @@
 /datum/dance_track/fresh_easy
 	track_id = "fresh_easy"
 	track_name = "Fresh"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/fresh.ogg'
 	player_voice_file = 'sound/dance_arcade/fresh_voices_player.ogg'
@@ -298,7 +282,6 @@
 /datum/dance_track/dadbattle_easy
 	track_id = "dadbattle_easy"
 	track_name = "Dadbattle"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.35 SECONDS
 	music_file = 'sound/dance_arcade/dadbattle.ogg'
 	player_voice_file = 'sound/dance_arcade/dadbattle_voices_player.ogg'
@@ -338,7 +321,6 @@
 /datum/dance_track/spookeez_easy
 	track_id = "spookeez_easy"
 	track_name = "Spookeez"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/spookeez.ogg'
 	player_voice_file = 'sound/dance_arcade/spookeez_voices_player.ogg'
@@ -378,7 +360,6 @@
 /datum/dance_track/south_easy
 	track_id = "south_easy"
 	track_name = "South"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.35 SECONDS
 	music_file = 'sound/dance_arcade/south.ogg'
 	player_voice_file = 'sound/dance_arcade/south_voices_player.ogg'
@@ -418,7 +399,6 @@
 /datum/dance_track/monster_easy
 	track_id = "monster_easy"
 	track_name = "Monster"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/monster.ogg'
 	player_voice_file = 'sound/dance_arcade/monster_voices_player.ogg'
@@ -458,7 +438,6 @@
 /datum/dance_track/pico_easy
 	track_id = "pico_easy"
 	track_name = "Pico"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/pico.ogg'
 	player_voice_file = 'sound/dance_arcade/pico_voices_player.ogg'
@@ -498,7 +477,6 @@
 /datum/dance_track/philly_nice_easy
 	track_id = "philly_nice_easy"
 	track_name = "Philly Nice"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/philly_nice.ogg'
 	player_voice_file = 'sound/dance_arcade/philly_nice_voices_player.ogg'
@@ -538,7 +516,6 @@
 /datum/dance_track/blammed_easy
 	track_id = "blammed_easy"
 	track_name = "Blammed"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/blammed.ogg'
 	player_voice_file = 'sound/dance_arcade/blammed_voices_player.ogg'
@@ -578,7 +555,6 @@
 /datum/dance_track/satin_panties_easy
 	track_id = "satin_panties_easy"
 	track_name = "Satin Panties"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/satin_panties.ogg'
 	player_voice_file = 'sound/dance_arcade/satin_panties_voices_player.ogg'
@@ -618,7 +594,6 @@
 /datum/dance_track/high_easy
 	track_id = "high_easy"
 	track_name = "High"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/high.ogg'
 	player_voice_file = 'sound/dance_arcade/high_voices_player.ogg'
@@ -658,7 +633,6 @@
 /datum/dance_track/milf_easy
 	track_id = "milf_easy"
 	track_name = "M.I.L.F"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/milf.ogg'
 	player_voice_file = 'sound/dance_arcade/milf_voices_player.ogg'
@@ -698,7 +672,6 @@
 /datum/dance_track/cocoa_easy
 	track_id = "cocoa_easy"
 	track_name = "Cocoa"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.5 SECONDS
 	music_file = 'sound/dance_arcade/cocoa.ogg'
 	player_voice_file = 'sound/dance_arcade/cocoa_voices_player.ogg'
@@ -738,7 +711,6 @@
 /datum/dance_track/eggnog_easy
 	track_id = "eggnog_easy"
 	track_name = "Eggnog"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/eggnog.ogg'
 	player_voice_file = 'sound/dance_arcade/eggnog_voices_player.ogg'
@@ -778,7 +750,6 @@
 /datum/dance_track/winter_horrorland_easy
 	track_id = "winter_horrorland_easy"
 	track_name = "Winter Horrorland"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.45 SECONDS
 	music_file = 'sound/dance_arcade/winter_horrorland.ogg'
 	player_voice_file = 'sound/dance_arcade/winter_horrorland_voices_player.ogg'
@@ -818,7 +789,6 @@
 /datum/dance_track/senpai_easy
 	track_id = "senpai_easy"
 	track_name = "Senpai"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.4 SECONDS
 	music_file = 'sound/dance_arcade/senpai.ogg'
 	player_voice_file = 'sound/dance_arcade/senpai_voices_player.ogg'
@@ -858,7 +828,6 @@
 /datum/dance_track/roses_easy
 	track_id = "roses_easy"
 	track_name = "Roses"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.3 SECONDS
 	music_file = 'sound/dance_arcade/roses.ogg'
 	player_voice_file = 'sound/dance_arcade/roses_voices_player.ogg'
@@ -898,7 +867,6 @@
 /datum/dance_track/thorns_easy
 	track_id = "thorns_easy"
 	track_name = "Thorns"
-	difficulty_label = "Легкий"
 	note_travel_time = 1.2 SECONDS
 	music_file = 'sound/dance_arcade/thorns.ogg'
 	player_voice_file = 'sound/dance_arcade/thorns_voices_player.ogg'
@@ -938,7 +906,6 @@
 /datum/dance_track/ugh_easy
 	track_id = "ugh_easy"
 	track_name = "Ugh"
-	difficulty_label = "Легкий"
 	note_travel_time = 1 SECONDS
 	music_file = 'sound/dance_arcade/ugh.ogg'
 	player_voice_file = 'sound/dance_arcade/ugh_voices_player.ogg'
@@ -978,7 +945,6 @@
 /datum/dance_track/guns_easy
 	track_id = "guns_easy"
 	track_name = "Guns"
-	difficulty_label = "Легкий"
 	note_travel_time = 1 SECONDS
 	music_file = 'sound/dance_arcade/guns.ogg'
 	player_voice_file = 'sound/dance_arcade/guns_voices_player.ogg'
@@ -1018,7 +984,6 @@
 /datum/dance_track/stress_easy
 	track_id = "stress_easy"
 	track_name = "Stress"
-	difficulty_label = "Легкий"
 	note_travel_time = 0.95 SECONDS
 	music_file = 'sound/dance_arcade/stress.ogg'
 	player_voice_file = 'sound/dance_arcade/stress_voices_player.ogg'

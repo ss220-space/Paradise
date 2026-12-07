@@ -177,7 +177,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 /obj/machinery/dance_arcade/proc/unregister_dance_pad(obj/machinery/dance_pad/pad)
 	if(linked_pad == pad)
 		linked_pad = null
-		pad?.update_icon_state()
+		pad?.update_icon(UPDATE_ICON_STATE)
 		if(session_running)
 			stop_current_session(interrupted = TRUE)
 
@@ -201,20 +201,20 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	if(buffered_pad == linked_pad)
 		unregister_dance_pad(buffered_pad)
 		buffered_pad.linked_arcade_machine = null
-		buffered_pad.update_icon_state()
+		buffered_pad.update_icon(UPDATE_ICON_STATE)
 		to_chat(user, span_notice("Вы отключили танцевальную платформу от автомата."))
 		return
 
 	if(linked_pad)
 		var/obj/machinery/dance_pad/old_pad = linked_pad
 		old_pad.linked_arcade_machine = null
-		old_pad.update_icon_state()
+		old_pad.update_icon(UPDATE_ICON_STATE)
 	if(buffered_pad.linked_arcade_machine)
 		buffered_pad.unlink_from_arcade()
 
 	buffered_pad.linked_arcade_machine = src
 	linked_pad = buffered_pad
-	linked_pad.update_icon_state()
+	linked_pad.update_icon(UPDATE_ICON_STATE)
 	to_chat(user, span_notice("Вы привязали танцевальную платформу к автомату."))
 
 /obj/machinery/dance_arcade/attackby(obj/item/weapon, mob/living/user, params)
@@ -361,7 +361,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 /obj/machinery/dance_arcade/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "DanceArcade", capitalize(declent_ru(NOMINATIVE)))
+		ui = new(user, src, "DanceArcade", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/machinery/dance_arcade/ui_data(mob/user)
@@ -685,7 +685,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	current_party_id = party_id
 	session_running = TRUE
 	use_power = ACTIVE_POWER_USE
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 	active_sessions.Cut()
 
 	linked_pad.bind_dancer(dancer)
@@ -733,7 +733,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	scheduled_timers += finish_timer_id
 
 	var/mode_label = party_id ? "Матч в пати" : "Одиночный заезд"
-	audible_message(span_notice("[capitalize(declent_ru(NOMINATIVE))] запускает уровень «[selected_track.track_name]» ([mode_label])!"))
+	audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] запускает уровень «[selected_track.track_name]» ([mode_label])!"))
 
 	active_sessions[linked_pad]["voice_muted"] = FALSE
 	next_note_index = 1
@@ -943,7 +943,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		var/loser_name = session_data["player_name"] || (dancer ? dancer.name : "Игрок")
 		if(dancer && sfx_volume > 0)
 			SEND_SOUND(dancer, sound('sound/machines/buzz-sigh.ogg', repeat = FALSE, wait = FALSE, volume = sfx_volume, channel = 75))
-		audible_message(span_warning("[capitalize(declent_ru(NOMINATIVE))]: [loser_name] сбивается с ритма и проваливает уровень!"))
+		audible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)]: [loser_name] сбивается с ритма и проваливает уровень!"))
 		handle_emag_miss(pad, failed_song = TRUE)
 		stop_current_session(interrupted = TRUE)
 
@@ -1188,7 +1188,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		if(obj_flags & EMAGGED)
 			tickets_won = round(tickets_won * 2.5)
 		new /obj/item/stack/tickets(get_turf(src), tickets_won)
-		audible_message(span_notice("[capitalize(declent_ru(NOMINATIVE))] выдает [tickets_won] призовых билетиков!"))
+		audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] выдает [tickets_won] призовых билетиков!"))
 
 	playsound(src, 'sound/machines/chime.ogg', 40, TRUE)
 	stop_current_session(interrupted = FALSE)
@@ -1196,7 +1196,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	if(completed_party_id && GLOB.dance_arcade_parties[completed_party_id] && finished_player_name)
 		report_party_player_result(completed_party_id, finished_player_name, finished_score)
 	else if(finished_player_name)
-		audible_message(span_notice("[capitalize(declent_ru(NOMINATIVE))]: [finished_player_name] завершает уровень «[selected_track.track_name]» со счетом [finished_score] очков!"))
+		audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)]: [finished_player_name] завершает уровень «[selected_track.track_name]» со счетом [finished_score] очков!"))
 
 /obj/machinery/dance_arcade/proc/report_party_player_result(party_id, player_name, score)
 	var/list/party = GLOB.dance_arcade_parties[party_id]
@@ -1308,7 +1308,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	active_sessions.Cut()
 	current_party_id = null
 	use_power = IDLE_POWER_USE
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 	update_all_arcade_uis()
 
 	if(interrupted && interrupted_party_id && GLOB.dance_arcade_parties[interrupted_party_id])
@@ -1325,7 +1325,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		to_chat(user, span_warning("Нельзя открыть техническую панель во время работы автомата!"))
 		return TRUE
 	if(default_deconstruction_screwdriver(user, "arcade_open", "arcade_idle", tool))
-		update_icon_state()
+		update_icon(UPDATE_ICON_STATE)
 		return TRUE
 	return ..()
 
@@ -1338,16 +1338,16 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 /obj/machinery/dance_arcade/power_change(forced = FALSE)
 	. = ..()
 	if(session_running && (stat & (NOPOWER | BROKEN)))
-		audible_message(span_warning("[capitalize(declent_ru(NOMINATIVE))] с треском гаснет, прерывая танцевальную сессию!"))
+		audible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] с треском гаснет, прерывая танцевальную сессию!"))
 		stop_current_session(interrupted = TRUE)
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/dance_arcade/obj_break(damage_flag)
 	. = ..()
 	if(session_running)
-		audible_message(span_warning("[capitalize(declent_ru(NOMINATIVE))] искрит и выходит из строя!"))
+		audible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] искрит и выходит из строя!"))
 		stop_current_session(interrupted = TRUE)
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/dance_arcade/ex_act(severity, target)
 	if(session_running)
@@ -1370,8 +1370,8 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		return
 	obj_flags |= EMAGGED
 	do_sparks(3, TRUE, src)
-	update_icon_state()
-	linked_pad?.update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
+	linked_pad?.update_icon(UPDATE_ICON_STATE)
 	if(user)
 		to_chat(user, span_warning("Вы закоротили предохранители приводов в [declent_ru(PREPOSITIONAL)]. Теперь промахи будут стоить игроку конечностей!"))
 	return TRUE

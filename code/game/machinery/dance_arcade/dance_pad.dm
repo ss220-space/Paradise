@@ -5,7 +5,6 @@
 	desc = "Сенсорная напольная платформа с подсветкой стрелок для танцевального игрового автомата."
 	icon = 'icons/obj/machines/dance_arcade.dmi'
 	icon_state = "pad_idle"
-	density = FALSE
 	anchored = TRUE
 	can_buckle = TRUE
 	buckle_lying = 0
@@ -51,7 +50,7 @@
 			linked_arcade_machine.stop_current_session(interrupted = TRUE)
 		else if(current_dancer)
 			release_dancer(step_off_pad = FALSE)
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/dance_pad/obj_break(damage_flag)
 	. = ..()
@@ -59,7 +58,7 @@
 		linked_arcade_machine.stop_current_session(interrupted = TRUE)
 	else if(current_dancer)
 		release_dancer(step_off_pad = FALSE)
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/dance_pad/ex_act(severity, target)
 	if(linked_arcade_machine?.session_running)
@@ -73,7 +72,7 @@
 		var/obj/machinery/dance_arcade/machine = linked_arcade_machine
 		linked_arcade_machine = null
 		machine.unregister_dance_pad(src)
-		update_icon_state()
+		update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/dance_pad/multitool_act(mob/living/user, obj/item/multitool/tool)
 	. = TRUE
@@ -91,7 +90,7 @@
 		return TRUE
 	if(default_deconstruction_screwdriver(user, "pad_open", "pad_idle", tool))
 		update_icon_state()
-		return TRUE
+		return update_icon(UPDATE_ICON_STATE)
 	return ..()
 
 /obj/machinery/dance_pad/crowbar_act(mob/living/user, obj/item/tool)
@@ -121,7 +120,7 @@
 	if(stat & (NOPOWER|BROKEN) || panel_open)
 		return
 	active_pad_dir = direction_key
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 	if(pad_flash_timer_id)
 		deltimer(pad_flash_timer_id)
 	pad_flash_timer_id = addtimer(CALLBACK(src, PROC_REF(reset_pad_flash)), 0.18 SECONDS, TIMER_STOPPABLE)
@@ -129,7 +128,7 @@
 /obj/machinery/dance_pad/proc/reset_pad_flash()
 	pad_flash_timer_id = null
 	active_pad_dir = null
-	update_icon_state()
+	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/dance_pad/proc/face_arcade_machine()
 	if(!current_dancer)
