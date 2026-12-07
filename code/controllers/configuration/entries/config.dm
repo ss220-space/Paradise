@@ -944,3 +944,5 @@
 /datum/config_entry/flag/grey_assistants
 
 /datum/config_entry/flag/debug_admin_hrefs
+
+/datum/config_entry/flag/force_wine_compat_mode
