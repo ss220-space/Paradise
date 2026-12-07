@@ -227,7 +227,9 @@ Difficulty: Insane
 #define VAZZ_THUNDER_EXTRA_COUNT_ENRAGED 5
 
 // Dead player rescue
+/// Deaths are checked quickly during combat; idle monitoring runs less often.
 #define VAZZ_DEATH_WATCH_TICK (1 SECONDS)
+#define VAZZ_DEATH_WATCH_IDLE_TICK (5 SECONDS)
 /// Distance from the body at which Vazz opens a portal (only after actually reaching it).
 #define VAZZ_RESCUE_DISTANCE 1
 /// How long Vazz travels toward a body before abandoning the task.
@@ -899,7 +901,7 @@ Difficulty: Insane
 	icon_living = "vazz_bloody"
 	icon = 'icons/mob/lavaland/vazz.dmi'
 	enraged = FALSE
-	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher) // на тест не обращайте внимания на текст
+	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher)
 	loot = list(/obj/structure/closet/crate/necropolis/vazz)
 	enraged_loot = /obj/item/disk/fauna_research/vazz
 	enraged_unique_loot = list(/obj/item/melee/spellblade/other/random, /obj/item/gun/projectile/shotgun/automatic/colossus)
@@ -909,8 +911,7 @@ Difficulty: Insane
 	speed = 3
 	melee_damage_lower = 28
 	melee_damage_upper = 32
-	// Number of attacks per AI attack cycle. Previously, Vazz only performed one attack, making him barely fight in melee.
-	rapid_melee = 2
+	rapid_melee = 2 // Number of attacks per AI attack cycle. Previously, Vazz only performed one attack, making him barely fight in melee.
 	ranged = TRUE
 	var/obj/item/gps/internal/vazz/internal_gps
 	del_on_death = TRUE
@@ -1025,12 +1026,12 @@ Difficulty: Insane
 	var/explore_fails = 0
 	/// Ordinary fauna blocking the path: UID -> until when it can be attacked.
 	var/list/fauna_blockers = list()
-	/// Dead players Vazz intends to rescue (normal mode only).
+	/// Dead players Vazz intends to rescue (normal mode only): UID -> weak reference.
 	var/list/rescue_queue = list()
 	var/patrol_pause_until = 0
-	/// Current task (a VAZZ_TASK_* constant) and its target. vazz_task_clear() resets them to VAZZ_TASK_IDLE when the patrol tick finds the target invalid or the task timed out; Destroy() also nulls the target.
+	/// Current task (a VAZZ_TASK_* constant) and its weakly referenced target. vazz_task_clear() resets them to VAZZ_TASK_IDLE when the patrol tick finds the target invalid or the task timed out; Destroy() also nulls the target.
 	var/current_task = VAZZ_TASK_IDLE
-	var/mob/living/current_task_target
+	var/datum/weakref/current_task_target
 	var/current_task_until = 0
 	var/next_task_scan = 0
 	var/next_rescue_body_scan = 0
@@ -1063,7 +1064,7 @@ Difficulty: Insane
 	/// Arena serial number: delayed lightning from a previous arena cannot trigger during a new one.
 	var/arena_serial = 0
 	var/list/thunder_telegraphs = list()
-	/// Nearby living players whose deaths are monitored (a client may move to a ghost after death).
+	/// Living player mobs whose deaths are monitored (UID -> weak reference; a client may move to a ghost after death).
 	wander = FALSE
 	var/list/watched_players = list()
 	/// Whose death has already been announced (to prevent repeating the line).
@@ -1091,7 +1092,7 @@ Difficulty: Insane
 
 /obj/item/gps/internal/vazz/Initialize(mapload)
 	. = ..()
-	// The parent adds the tag to name, which ghosts can see through orbit. I also need it to make searching easier during testing.
+	// The parent adds the tag to name, which ghosts can see through orbit.
 	name = "Искажённый сигнал"
 	START_PROCESSING(SSobj, src)
 
@@ -1135,7 +1136,7 @@ Difficulty: Insane
 	patrol_home = get_turf(src)
 	if(patrol_enabled)
 		addtimer(CALLBACK(src, PROC_REF(vazz_patrol_tick)), VAZZ_PATROL_TICK)
-	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_TICK)
+	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_IDLE_TICK)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/Destroy()
 	vazz_clear_arena()
@@ -1171,9 +1172,8 @@ Difficulty: Insane
 	combat_initiator = null
 	current_task_target = null
 	// Release unfinished rescue claims so another Vazz instance can discover them.
-	for(var/mob/living/H as anything in rescue_queue)
-		if(!QDELETED(H))
-			handled_deaths -= H.UID()
+	for(var/uid in rescue_queue)
+		handled_deaths -= uid
 	rescue_queue.Cut()
 	crusher_rock_attempts = null
 	crusher_failed_rocks = null
@@ -1911,36 +1911,50 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_death_watch_tick()
 	if(QDELETED(src) || stat == DEAD)
 		return
-	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_TICK)
+	var/turf/here = get_turf(src)
+	if(!here)
+		addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_IDLE_TICK)
+		return
+	// Only poll every second during combat on a mining level. Other situations use a slower tick.
+	var/watch_interval = (is_mining_level(here.z) && target) ? VAZZ_DEATH_WATCH_TICK : VAZZ_DEATH_WATCH_IDLE_TICK
+	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), watch_interval)
+	// Prune deleted queued bodies even while combat prevents the patrol task selector from running.
+	for(var/uid in rescue_queue.Copy())
+		var/datum/weakref/body_ref = rescue_queue[uid]
+		if(!body_ref || !body_ref.resolve())
+			rescue_queue -= uid
+			handled_deaths -= uid
 	if(vazz_on_station())
 		watched_players.Cut()
 		return
-	var/turf/here = get_turf(src)
-	if(!here)
-		return
-	// 1. Track the deaths of humans and cyborgs noticed earlier.
-	for(var/mob/living/L in watched_players)
-		if(QDELETED(L) || L.stat != DEAD)
+	// 1. Track the deaths of players noticed earlier. A client may already have moved to a ghost.
+	for(var/uid in watched_players.Copy())
+		var/datum/weakref/player_ref = watched_players[uid]
+		var/mob/living/L = player_ref ? player_ref.resolve() : null
+		if(!L)
+			watched_players -= uid
 			continue
 		var/turf/L_turf = get_turf(L)
 		if(!L_turf || L_turf.z != here.z)
+			watched_players -= uid
 			continue
-		vazz_on_player_death(L)
-	// 2. Remember living players, including cyborgs.
-	var/list/alive = list()
-	for(var/mob/living/L in GLOB.player_list)
+		if(L.stat == DEAD)
+			vazz_on_player_death(L)
+			watched_players -= uid
+	// 2. Remember living players on this Z level, including cyborgs. SSmobs keeps this list updated on client/Z changes.
+	for(var/mob/living/L as anything in SSmobs.clients_by_zlevel[here.z])
 		if(L.stat == DEAD || !vazz_is_rescue_body_type(L))
+			continue
+		var/turf/L_turf = get_turf(L)
+		if(!L_turf || L_turf.z != here.z)
 			continue
 		// A revived mob starts a new death episode, even if it keeps the same UID.
 		var/uid = L.UID()
+		if(!(uid in watched_players))
+			watched_players[uid] = WEAKREF(L)
 		handled_deaths -= uid
-		rescue_queue -= L
-		var/turf/L_turf = get_turf(L)
-		if(!L_turf || L_turf.z != here.z)
-			continue
-		alive += L
-	watched_players = alive
-	// 3. Periodically discover bodies that already exist.
+		rescue_queue -= uid
+	// 3. Periodically discover bodies that already exist. Keep this slower global scan unchanged.
 	if(!enraged && world.time >= next_rescue_body_scan)
 		next_rescue_body_scan = world.time + VAZZ_TASK_SCAN_INTERVAL
 		for(var/mob/living/L in GLOB.dead_mob_list)
@@ -1970,18 +1984,29 @@ Difficulty: Insane
 		handled_deaths += uid
 		if(length(handled_deaths) > 50)
 			handled_deaths.Cut(1, 11)
-	if(!(H in rescue_queue))
-		rescue_queue += H
+	// Remove stale weak references before applying the queue limit.
+	for(var/queued_uid in rescue_queue.Copy())
+		var/datum/weakref/queued_ref = rescue_queue[queued_uid]
+		if(!queued_ref || !queued_ref.resolve())
+			rescue_queue -= queued_uid
+			handled_deaths -= queued_uid
+	if(!(uid in rescue_queue))
+		rescue_queue[uid] = WEAKREF(H)
 	if(length(rescue_queue) <= 5)
 		return
 	// Keep the newly added body and the active task; evicted pending deaths can be rediscovered.
-	for(var/index in 1 to length(rescue_queue))
-		var/mob/living/queued_body = rescue_queue[index]
-		if(queued_body == H || queued_body == current_task_target)
+	var/mob/living/active_task = vazz_resolve_task_target()
+	for(var/queued_uid in rescue_queue.Copy())
+		var/datum/weakref/queued_ref = rescue_queue[queued_uid]
+		var/mob/living/queued_body = queued_ref ? queued_ref.resolve() : null
+		if(!queued_body)
+			rescue_queue -= queued_uid
+			handled_deaths -= queued_uid
 			continue
-		rescue_queue.Cut(index, index + 1)
-		if(!QDELETED(queued_body))
-			handled_deaths -= queued_body.UID()
+		if(queued_uid == uid || queued_body == active_task)
+			continue
+		rescue_queue -= queued_uid
+		handled_deaths -= queued_uid
 		return
 
 /**
@@ -2017,10 +2042,14 @@ Difficulty: Insane
  * The body is not moved immediately but after VAZZ_EVAC_DELAY, and only if Vazz is still nearby (see vazz_evacuate_body). If no safe destination exists, the rescue task ends and the body stays where it is.
  *
  * Arguments:
- * * H - The body to rescue.
+ * * body_ref - Weak reference to the body to rescue.
+ * * body_uid - The UID used to release the pending rescue claim if the body is deleted before this proc runs.
  */
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_begin_evacuation(mob/living/H)
-	if(!vazz_valid_rescue_body(H) || get_dist(src, H) > VAZZ_RESCUE_DISTANCE)
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_begin_evacuation(datum/weakref/body_ref, body_uid)
+	var/mob/living/H = body_ref ? body_ref.resolve() : null
+	if(!H || !vazz_valid_rescue_body(H) || get_dist(src, H) > VAZZ_RESCUE_DISTANCE)
+		rescue_queue -= body_uid
+		handled_deaths -= body_uid
 		return
 	var/turf/destination = vazz_find_evac_turf()
 	if(!destination)
@@ -2032,16 +2061,20 @@ Difficulty: Insane
 	var/turf/origin = get_turf(H)
 	new /obj/effect/temp_visual/vazz_evac(origin)
 	playsound(origin, 'sound/weapons/resonator_blast.ogg', 50, TRUE)
-	addtimer(CALLBACK(src, PROC_REF(vazz_evacuate_body), H, destination), VAZZ_EVAC_DELAY)
+	addtimer(CALLBACK(src, PROC_REF(vazz_evacuate_body), body_ref, body_uid, destination), VAZZ_EVAC_DELAY)
 
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_evacuate_body(mob/living/H, turf/destination)
-	if(QDELETED(src) || stat == DEAD)
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_evacuate_body(datum/weakref/body_ref, body_uid, turf/destination)
+	if(QDELETED(src))
 		return
 	task_busy_until = 0
-	if(enraged || !vazz_valid_rescue_body(H))
-		rescue_queue -= H
-		if(H && !QDELETED(H))
-			handled_deaths -= H.UID()
+	if(stat == DEAD)
+		rescue_queue -= body_uid
+		handled_deaths -= body_uid
+		return
+	var/mob/living/H = body_ref ? body_ref.resolve() : null
+	if(enraged || !H || !vazz_valid_rescue_body(H))
+		rescue_queue -= body_uid
+		handled_deaths -= body_uid
 		return // The mode changed or the body no longer needs rescue.
 	if(target || get_dist(src, H) > VAZZ_RESCUE_DISTANCE + 1)
 		vazz_queue_rescue_body(H)
@@ -2058,7 +2091,7 @@ Difficulty: Insane
 	if(get_turf(H) != destination)
 		return
 	// Only a completed transfer consumes the death claim.
-	rescue_queue -= H
+	rescue_queue -= body_uid
 	playsound(destination, 'sound/weapons/resonator_blast.ogg', 50, TRUE)
 	say("Возвращайся домой огузок таким слабакам не место тут")
 
@@ -2206,6 +2239,12 @@ Difficulty: Insane
 	current_task = VAZZ_TASK_IDLE
 	current_task_target = null
 	current_task_until = 0
+
+/// Resolves the current task target without retaining the mob after it is deleted.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_resolve_task_target()
+	if(!current_task_target)
+		return null
+	return current_task_target.resolve()
 
 // --------------------------------------------------------------------------
 // Navigation. Vazz used to walk straight to the goal with walk_to and only looked at the cell in the direction of the goal,
@@ -2969,26 +3008,28 @@ Difficulty: Insane
 		patrol_stuck = 0
 
 	// A task with a target: rescuing a dead player or feeding.
-	if(current_task_target && (!vazz_task_target_valid() || world.time > current_task_until))
+	var/mob/living/task_mob = vazz_resolve_task_target()
+	if(current_task_target && (!task_mob || !vazz_task_target_valid() || world.time > current_task_until))
 		vazz_task_clear()
-	if(!current_task_target && world.time >= next_task_scan)
+		task_mob = null
+	if(!task_mob && world.time >= next_task_scan)
 		next_task_scan = world.time + VAZZ_TASK_SCAN_INTERVAL
 		vazz_pick_task()
-	if(current_task_target)
-		var/turf/task_turf = get_turf(current_task_target)
+		task_mob = vazz_resolve_task_target()
+	if(task_mob)
+		var/turf/task_turf = get_turf(task_mob)
 		if(!task_turf)
 			vazz_task_clear()
 			return
 		var/rescue_task = (current_task == VAZZ_TASK_RESCUE)
 		// The portal opens only when Vazz has actually reached the body.
 		if(rescue_task ? (abs(here.x - task_turf.x) + abs(here.y - task_turf.y) <= VAZZ_RESCUE_DISTANCE) : get_dist(here, task_turf) <= 1)
-			var/mob/living/task_mob = current_task_target
 			vazz_task_clear()
 			walk(src, 0)
 			if(rescue_task)
-				INVOKE_ASYNC(src, PROC_REF(vazz_begin_evacuation), task_mob)
+				INVOKE_ASYNC(src, PROC_REF(vazz_begin_evacuation), WEAKREF(task_mob), task_mob.UID())
 			else
-				INVOKE_ASYNC(src, PROC_REF(vazz_feed), task_mob)
+				INVOKE_ASYNC(src, PROC_REF(vazz_feed), WEAKREF(task_mob))
 			return
 		if(!vazz_nav_walk(here, task_turf, rescue_task, rescue_task ? VAZZ_NAV_MAX_DIGS_RESCUE : 0, TRUE, rescue_task))
 			nav_bad_goals[vazz_rock_key(task_turf)] = world.time + VAZZ_NAV_BAD_GOAL_TIME // unreachable: do not try again for now
@@ -3284,11 +3325,12 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_next_rescue_body()
 	var/mob/living/best
 	var/best_dist = INFINITY
-	for(var/mob/living/L as anything in rescue_queue.Copy())
-		if(!vazz_valid_rescue_body(L))
-			rescue_queue -= L
-			if(!QDELETED(L))
-				handled_deaths -= L.UID()
+	for(var/uid in rescue_queue.Copy())
+		var/datum/weakref/body_ref = rescue_queue[uid]
+		var/mob/living/L = body_ref ? body_ref.resolve() : null
+		if(!L || !vazz_valid_rescue_body(L))
+			rescue_queue -= uid
+			handled_deaths -= uid
 			continue
 		var/turf/T = get_turf(L)
 		if(nav_bad_goals[vazz_rock_key(T)] > world.time)
@@ -3300,9 +3342,12 @@ Difficulty: Insane
 	return best
 
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_task_target_valid()
+	var/mob/living/task_target = vazz_resolve_task_target()
+	if(!task_target)
+		return FALSE
 	if(current_task == VAZZ_TASK_RESCUE)
-		return !enraged && vazz_valid_rescue_body(current_task_target)
-	return vazz_valid_corpse(current_task_target)
+		return !enraged && vazz_valid_rescue_body(task_target)
+	return vazz_valid_corpse(task_target)
 
 /// The nearest suitable fauna corpse nearby.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_find_corpse()
@@ -3323,14 +3368,14 @@ Difficulty: Insane
 		var/mob/living/body = vazz_next_rescue_body()
 		if(body)
 			current_task = VAZZ_TASK_RESCUE
-			current_task_target = body
+			current_task_target = WEAKREF(body)
 			current_task_until = world.time + VAZZ_RESCUE_TIMEOUT
 			return
 	if(health <= maxHealth * VAZZ_FEED_HEALTH_THRESHOLD && world.time >= feed_ready_at && feed_total < maxHealth * VAZZ_FEED_TOTAL_CAP_FRACTION)
 		var/mob/living/corpse = vazz_find_corpse()
 		if(corpse)
 			current_task = VAZZ_TASK_FEED
-			current_task_target = corpse
+			current_task_target = WEAKREF(corpse)
 			current_task_until = world.time + VAZZ_TASK_TIMEOUT
 
 // --------------------------------------------------------------------------
@@ -3340,8 +3385,9 @@ Difficulty: Insane
 // and there is a ceiling on the total healing per lifetime. Damage can interrupt feeding: it is reset and the corpse is not spent.
 // --------------------------------------------------------------------------
 
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_feed(mob/living/corpse)
-	if(!vazz_valid_corpse(corpse) || get_dist(src, corpse) > 1)
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_feed(datum/weakref/corpse_ref)
+	var/mob/living/corpse = corpse_ref ? corpse_ref.resolve() : null
+	if(!corpse || !vazz_valid_corpse(corpse) || get_dist(src, corpse) > 1)
 		return
 	task_busy_until = world.time + VAZZ_FEED_TIME + 10
 	walk(src, 0)
@@ -3350,8 +3396,11 @@ Difficulty: Insane
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] склоняется над [corpse]."))
 	vazz_pose("vazz_feed", VAZZ_FEED_TIME)
 	playsound(src, 'sound/misc/demon_consume.ogg', 40, TRUE, -1) // TODO(sound): eating
+	// Do not keep a strong reference to the corpse across the sleep.
+	corpse = null
 	SLEEP_CHECK_DEATH(src, VAZZ_FEED_TIME)
-	if(target || client || health < start_health || !vazz_valid_corpse(corpse) || get_dist(src, corpse) > 1)
+	corpse = corpse_ref ? corpse_ref.resolve() : null
+	if(target || client || health < start_health || !corpse || !vazz_valid_corpse(corpse) || get_dist(src, corpse) > 1)
 		vazz_crusher_abort()
 		return
 	var/heal = min(round(maxHealth * VAZZ_FEED_HEAL_FRACTION), round(maxHealth * VAZZ_FEED_TOTAL_CAP_FRACTION) - feed_total, maxHealth - health)
@@ -4622,6 +4671,7 @@ Difficulty: Insane
 #undef VAZZ_THUNDER_EXTRA_COUNT
 #undef VAZZ_THUNDER_EXTRA_COUNT_ENRAGED
 #undef VAZZ_DEATH_WATCH_TICK
+#undef VAZZ_DEATH_WATCH_IDLE_TICK
 #undef VAZZ_EVAC_DELAY
 #undef VAZZ_EVAC_BEACON_RADIUS
 #undef VAZZ_COMBAT_RADIUS

@@ -935,7 +935,7 @@
 	add_fingerprint(user)
 	if(semicd)
 		return FALSE
-	if(!can_trigger_gun(user) || GLOB.pacifism_after_gt)
+	if(HAS_TRAIT(user, TRAIT_PACIFISM))
 		balloon_alert(user, "вы не хотите причинять вред")
 		return FALSE
 	if(charges <= 0)
