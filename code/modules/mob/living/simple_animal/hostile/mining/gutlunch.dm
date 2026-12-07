@@ -106,14 +106,15 @@
 	var/off_lavaland_step_delay = GUTLUNCH_RIDE_OFF_LAVALAND_DELAY
 
 /datum/component/riding/creature/gutlunch/Initialize(mob/living/riding_mob, force = FALSE, ride_check_flags = NONE, potion_boost = FALSE)
-	if(!istype(parent, /mob/living/simple_animal/hostile/asteroid/gutlunch) || !iscarbon(riding_mob))
+	if(!istype(parent, /mob/living/simple_animal/hostile/asteroid/gutlunch) || (!force && !iscarbon(riding_mob)))
 		return COMPONENT_INCOMPATIBLE
 	return ..()
 
 /datum/component/riding/creature/gutlunch/post_vehicle_mob_buckle(atom/movable/ridden, atom/movable/rider)
 	. = ..()
+	// TRAIT_AI_PAUSED does not pull a running AI out of GLOB.simple_animals[AI_ON], so drop the target and the path. Not lose_target(): it ends with LoseAggro(), which sets stop_automated_movement back to FALSE and lets the beast  wander off under its rider.
 	var/mob/living/simple_animal/hostile/ridden_gutlunch = ridden
-	ridden_gutlunch.lose_target()
+	ridden_gutlunch.GiveTarget(null)
 	GLOB.move_manager.stop_looping(ridden_gutlunch)
 	// TRAIT_AI_PAUSED does not pull a running AI out of GLOB.simple_animals[AI_ON], so drop the current target and path.
 	var/mob/living/living_rider = rider
@@ -126,8 +127,11 @@
 	to_chat(rider, span_notice("Вы чувствуете, как от [ridden.declent_ru(GENITIVE)] под вами разливается приятное тепло."))
 
 /datum/component/riding/creature/gutlunch/handle_unbuckle(mob/living/rider)
+	var/mob/living/simple_animal/ridden = parent
 	UnregisterSignal(rider, COMSIG_LIVING_LIFE)
-	return ..()
+	. = ..()
+	if(ridden.AIStatus == AI_OFF)
+		ridden.toggle_ai(AI_ON)
 
 /datum/component/riding/creature/gutlunch/Destroy(force)
 	var/atom/movable/movable_parent = parent
