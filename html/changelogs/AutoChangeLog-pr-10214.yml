@@ -1,4 +1,0 @@
-author: "chomasuke"
-delete-after: True
-changes:
-  - code_imp: "Режим совместимости (Linux Wine/Proton) в настройках. (PR #10214)"
