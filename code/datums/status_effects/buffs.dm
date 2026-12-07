@@ -360,7 +360,7 @@
 			var/update = NONE
 			update |= itemUser.heal_overall_damage(1.5, 1.5, updating_health = FALSE)
 			update |= itemUser.heal_damages(oxy = 1.5, clone = 0.5, stamina = 1.5, brain = 1.5, updating_health = FALSE)
-			update |= itemUser.adjustToxLoss(1.5, updating_health = FALSE, forced = TRUE)
+			update |= itemUser.adjustToxLoss(-1.5, updating_health = FALSE, forced = TRUE)
 			if(update)
 				owner.updatehealth("Hippocratic Oath")
 
