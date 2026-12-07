@@ -619,3 +619,19 @@
 	materials = list(MAT_GLASS = 1000)
 	build_path = /obj/item/circuitboard/electrolyzer
 	category = list(CIRCUIT_IMPRINTER_CATEGORY_ENGINEERING)
+
+/datum/design/dance_arcade_board
+	id = "dance_arcade_board"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 2, RESEARCH_TREE_ENGINEERING = 2)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/dance_arcade
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_MISC)
+
+/datum/design/dance_pad_board
+	id = "dance_pad_board"
+	req_tech = list(RESEARCH_TREE_PROGRAMMING = 2, RESEARCH_TREE_ENGINEERING = 1)
+	build_type = IMPRINTER
+	materials = list(MAT_GLASS = 1000)
+	build_path = /obj/item/circuitboard/dance_pad
+	category = list(CIRCUIT_IMPRINTER_CATEGORY_MISC)
