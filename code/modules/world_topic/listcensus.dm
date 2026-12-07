@@ -2,6 +2,8 @@
 #define LIST_CENSUS_FILE "data/list_census.json"
 /// A census stops itself after running this long, keeping what it counted so far.
 #define LIST_CENSUS_MAX_DURATION (90 MINUTES)
+/// Minutes the start announcement tells players to expect lag for: the stop at [LIST_CENSUS_MAX_DURATION].
+#define LIST_CENSUS_ANNOUNCED_MINUTES round(LIST_CENSUS_MAX_DURATION / (1 MINUTES))
 /// A census stops itself after this many slices in a row that it pushed over [LIST_CENSUS_OVERRUN_USAGE].
 #define LIST_CENSUS_MAX_OVERRUN_TICKS 20
 /// The world.tick_usage at the end of a census slice above which the slice counts as an overrun tick.
@@ -518,6 +520,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	var/message = "World topic listcensus from [source_addr] started a list census."
 	log_admin(message)
 	message_admins(message)
+	to_chat(world, span_boldannounceooc("Сервер собирает диагностику памяти — в ближайшие [LIST_CENSUS_ANNOUNCED_MINUTES] минут возможны небольшие лаги."))
 	INVOKE_ASYNC(census, TYPE_PROC_REF(/datum/list_census, walk_world))
 	return list("success" = TRUE, "file" = LIST_CENSUS_FILE)
 
@@ -537,6 +540,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 
 #undef LIST_CENSUS_FILE
 #undef LIST_CENSUS_MAX_DURATION
+#undef LIST_CENSUS_ANNOUNCED_MINUTES
 #undef LIST_CENSUS_MAX_OVERRUN_TICKS
 #undef LIST_CENSUS_OVERRUN_USAGE
 #undef LIST_CENSUS_TICK_BUDGET
