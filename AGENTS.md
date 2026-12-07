@@ -71,8 +71,8 @@ Conventions that require judgment:
 ## Maps and smoothing
 
 - After the maps load, `SSicon_smooth` smooths every turf with `smooth` set and every such atom directly on a turf, precompiled maps included ([`code/controllers/subsystem/icon_smooth.dm`](code/controllers/subsystem/icon_smooth.dm)).
-- To show another state on an atom that smooths by default, set that `icon_state` and turn smoothing off (`smooth = NONE`).
-- Don't add a subtype that one map uses once: varedit it in the map editor and test it there.
+- To show another state on an atom that smooths by default, make a subtype that sets that `icon_state` and turns smoothing off (`smooth = NONE`).
+- Don't var-edit atoms on a map: make a subtype in code. The only exceptions are `pixel_x/y/z/w`, `dir`, a turf's `icon_state`, machinery linked by `id`, airlock access and shuttle port vars. A wall-mounted object takes no `pixel_*` or `dir` edits: use its `/directional/<dir>` subtype from `MAPPING_DIRECTIONAL_HELPERS` ([`code/__DEFINES/mappers.dm`](code/__DEFINES/mappers.dm)). Never var-edit an `area` on a map. Details: [var-edits](.github/CONTRIBUTING.md#редактирование-переменных-var-edits).
 
 ## Hard deletes and leaks
 

@@ -1814,3 +1814,29 @@ GAME_VERB_DESC(/client, stop_client_sounds, "Stop Sounds", "Stop Current Sounds"
 	SEND_SOUND(usr, sound(null))
 	tgui_panel?.stop_music()
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Stop Self Sounds"))
+
+/// Returns TRUE if the map should hide under the lobby and the escape menu: the player turned the preference on, or the server forces it for the default Wine/Proton computer ID.
+/client/proc/should_enable_wine_compat_mode()
+	if(prefs?.toggles3 & PREFTOGGLE_3_WINE_COMPAT_MODE)
+		return TRUE
+	if(CONFIG_GET(flag/force_wine_compat_mode) && computer_id == DEFAULT_WINE_CLIENT_ID)
+		return TRUE
+	return FALSE
+
+/**
+ * Shows or hides the map and the title browser for the Wine/Proton compatibility mode.
+ *
+ * In that mode the map is hidden while the title screen or the escape menu is open, and the title browser is hidden while the escape menu is open.
+ * Otherwise the map is shown, and the title browser too while the title screen is up. Call it after any of these states changes.
+ */
+/client/proc/update_skin_visibility()
+	var/compat = should_enable_wine_compat_mode()
+	var/hide = compat && (title_screen_shown || escape_menu?.menu_open)
+	winset(src, SKIN_MAPWINDOW_MAP, hide ? "is-visible=false" : "is-visible=true")
+
+	if(!title_screen_shown)
+		return
+
+	var/hide_title = compat && escape_menu?.menu_open
+	winset(src, "title_browser", hide_title ? "is-visible=false" : "is-visible=true")
+
