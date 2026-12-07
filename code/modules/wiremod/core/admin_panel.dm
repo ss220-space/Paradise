@@ -66,7 +66,7 @@ ADMIN_VERB(view_all_circuits, R_ADMIN, "View All Circuits", "List all circuits i
 
 		if("open_player_panel")
 			var/datum/mind/inserter = circuit.inserter_mind?.resolve()
-			usr.client.VUAP_selected_mob = inserter?.current
+			vuap_select_mob(usr.client, inserter?.current)
 			usr.client.selectedPlayerCkey = inserter?.current?.ckey
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal)
 

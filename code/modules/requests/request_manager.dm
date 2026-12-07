@@ -176,7 +176,6 @@ GLOBAL_DATUM_INIT(requests, /datum/request_manager, new)
 	switch(action)
 		if("pp")
 			var/mob/selected_mob = request.owner?.mob
-			usr.client.VUAP_selected_mob = selected_mob
 			usr.client.selectedPlayerCkey = selected_mob.ckey
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 			return TRUE
