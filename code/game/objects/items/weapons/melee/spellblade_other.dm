@@ -52,17 +52,17 @@
 		return
 
 	var/static/list/options = list(
-		"Lightning" = image(icon = 'icons/effects/effects.dmi', icon_state = "red_lightning"),
-		"Fire" = image(icon = 'icons/effects/fire.dmi', icon_state = "red_2"),
-		"Bluespace" = image(icon = 'icons/effects/effects.dmi', icon_state = "sendbeam"),
-		"Forcewall" = image(icon = 'icons/effects/effects.dmi', icon_state = "shield-cult"),
+		"Молния" = image(icon = 'icons/effects/effects.dmi', icon_state = "red_lightning"),
+		"Огонь" = image(icon = 'icons/effects/fire.dmi', icon_state = "red_2"),
+		"Блюспейс" = image(icon = 'icons/effects/effects.dmi', icon_state = "sendbeam"),
+		"Силовое поле" = image(icon = 'icons/effects/effects.dmi', icon_state = "shield-cult"),
 	)
 
 	var/static/list/options_to_type = list(
-		"Lightning" = /datum/enchantment/lightning,
-		"Fire" = /datum/enchantment/fire,
-		"Bluespace" = /datum/enchantment/bluespace,
-		"Forcewall" = /datum/enchantment/forcewall,
+		"Молния" = /datum/enchantment/lightning,
+		"Огонь" = /datum/enchantment/fire,
+		"Блюспейс" = /datum/enchantment/bluespace,
+		"Силовое поле" = /datum/enchantment/forcewall,
 	)
 
 	var/choice = show_radial_menu(user, src, options)
@@ -85,7 +85,7 @@
 /obj/item/melee/spellblade/other/examine(mob/user)
 	. = ..()
 	if(enchant && (iswizard(user) || iscultist(user))) // only wizards and cultists understand runes
-		. += "The runes along the side read; [enchant.desc]."
+		. += "Надписи на рунах вдоль клинка гласят; [enchant.desc]."
 
 /datum/enchantment
 	/// used for blackbox logging
@@ -122,8 +122,8 @@
 	return
 
 /datum/enchantment/lightning
-	name = "lightning"
-	desc = "this blade conducts arcane energy to arc between its victims. It also makes the user immune to shocks"
+	name = "Молния"
+	desc = "этот клинок проводит арканную энергию, которая перескакивает от одной жертвы к другой. Также он делает владельца невосприимчивым к электрическим разрядам"
 	// the damage of the first lighting arc.
 	power = 20
 	cooldown = 3 SECONDS
@@ -167,8 +167,8 @@
 		break
 
 /datum/enchantment/fire
-	name = "fire"
-	desc = "this blade ignites on striking a foe, releasing a ball of fire. It also makes the wielder immune to fire"
+	name = "Огонь"
+	desc = "при попадании по противнику клинок вспыхивает, выпуская огненный шар. Также он делает владельца невосприимчивым к огню"
 	cooldown = 8 SECONDS
 
 /datum/enchantment/fire/on_gain(obj/item/melee/spellblade/other/S, mob/living/user)
@@ -195,8 +195,8 @@
 		COOLDOWN_START(src, enchant_cooldown, cooldown)
 
 /datum/enchantment/forcewall
-	name = "forcewall"
-	desc = "this blade will partially shield you against attacks and stuns for a short duration after striking a foe"
+	name = "Силовое поле"
+	desc = "после удара по противнику клинок на короткое время частично защищает владельца от атак и оглушения."
 	cooldown = 4 SECONDS
 	// multiplier for how much the cooldown is reduced by. A miner spellblade can only buff every 4 seconds, making it more vunerable, the wizard one is much more consistant.
 	power = 2
@@ -211,8 +211,8 @@
 		COOLDOWN_START(src, enchant_cooldown, cooldown)
 
 /datum/enchantment/bluespace
-	name = "bluespace"
-	desc = "this blade will cut through the fabric of space, transporting its wielder over medium distances to strike foes"
+	name = "Блюспейс"
+	desc = "этот клинок прорезает ткань пространства, телепортируя владельца на средние расстояния для атаки противников."
 	cooldown = 2.5 SECONDS
 	ranged = TRUE
 	// the number of deciseconds of stun applied by the teleport strike

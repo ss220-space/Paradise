@@ -229,6 +229,16 @@
 /obj/item/clothing/suit/space/hostile_environment/mk2/Initialize(mapload)
 	. = ..()
 	START_PROCESSING(SSobj, src)
+	AddComponent(/datum/component/anti_magic, ALL_MAGIC_RESISTANCE, block_magic = CALLBACK(src, PROC_REF(on_block_magic)),check_blocking = CALLBACK(src, PROC_REF(can_block_mk2_magic)))
+
+/obj/item/clothing/suit/space/hostile_environment/mk2/proc/can_block_mk2_magic()
+	var/mob/living/carbon/human/wearer = loc
+	if(!istype(wearer))
+		return FALSE
+	return wearer.wear_suit == src && istype(wearer.head, /obj/item/clothing/head/helmet/space/hostile_environment/mk2)
+
+/obj/item/clothing/suit/space/hostile_environment/mk2/proc/on_block_magic(mob/living/carbon/user, obj/item/source)
+	to_chat(user, span_colossus("Тебя защитила более сильная магия, чем та, что была направлена на тебя."))
 
 /obj/item/clothing/suit/space/hostile_environment/mk2/Destroy()
 	STOP_PROCESSING(SSobj, src)

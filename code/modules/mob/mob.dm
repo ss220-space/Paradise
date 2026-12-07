@@ -1500,8 +1500,15 @@ GLOBAL_LIST_INIT(holy_areas, typecacheof(list(
 	var/mutable_appearance/antimagic_effect
 	var/antimagic_color
 	var/atom/antimagic_source = length(antimagic_sources) ? pick(antimagic_sources) : src
+	var/is_mk2_antimagic = FALSE
 
-	if(magic_flags & MAGIC_RESISTANCE)
+	for(var/atom/source as anything in antimagic_sources)
+		if(istype(source, /obj/item/clothing/suit/space/hostile_environment/mk2) || istype(source, /obj/item/clothing/head/helmet/space/hostile_environment/mk2))
+			antimagic_source = source
+			is_mk2_antimagic = TRUE
+			break
+
+	if((magic_flags & MAGIC_RESISTANCE) || is_mk2_antimagic)
 		visible_message(
 			span_warning("[src] pulses red as [ismob(antimagic_source) ? p_they() : antimagic_source] absorbs magic energy!"),
 			span_userdanger("An intense magical aura pulses around [ismob(antimagic_source) ? "you" : antimagic_source] as it dissipates into the air!"),

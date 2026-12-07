@@ -858,7 +858,6 @@
 	item_state = metal_mode ? "colossus_shotgun" : "pale_colossus_shotgun"
 
 // MARK: Colossus metal feed
-// Same convention as /obj/item/rod_recycler/item_interaction: the gun is the clicked object, the sheet is the tool.
 /obj/item/gun/projectile/shotgun/automatic/colossus/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	var/is_plasteel = istype(tool, /obj/item/stack/sheet/plasteel)
 	var/is_sheet = istype(tool, /obj/item/stack/sheet/metal) || is_plasteel
@@ -927,6 +926,8 @@
 		balloon_alert(user, "нет зарядов")
 		playsound(src, 'sound/weapons/gun_interactions/selector.ogg', 50, TRUE)
 		return TRUE
+	if(!can_trigger_gun(user) || GLOB.pacifism_after_gt)
+		return TRUE
 	INVOKE_ASYNC(src, PROC_REF(fire_colossus_bolt), object, user, TRUE, params2list(params), "", 0)
 	return TRUE
 
@@ -934,7 +935,7 @@
 	add_fingerprint(user)
 	if(semicd)
 		return FALSE
-	if(HAS_TRAIT(user, TRAIT_PACIFISM))
+	if(!can_trigger_gun(user) || GLOB.pacifism_after_gt)
 		balloon_alert(user, "вы не хотите причинять вред")
 		return FALSE
 	if(charges <= 0)
