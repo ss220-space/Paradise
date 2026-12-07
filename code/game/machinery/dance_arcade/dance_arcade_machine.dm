@@ -414,6 +414,8 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		))
 	data["connected_players"] = connected_list
 
+/obj/machinery/dance_arcade/ui_static_data(mob/user)
+	var/list/data = list()
 	var/list/tracks_data = list()
 	for(var/datum/dance_track/track as anything in available_tracks)
 		tracks_data += list(list(
@@ -423,6 +425,7 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 			"difficulty" = track.difficulty_label,
 		))
 	data["tracks"] = tracks_data
+	return data
 
 	var/list/leaderboard = list()
 	for(var/player_key in GLOB.dance_arcade_registered_players)
@@ -762,8 +765,8 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	var/ch_music = base_audio_channel
 	var/ch_player = base_audio_channel + 1
 	var/ch_opp = base_audio_channel + 2
-	for(var/mob/listener in view(8, T))
-		if(!listener.client)
+	for(var/mob/listener as anything in GLOB.player_list)
+		if(!listener.client || listener.z != T.z || get_dist(T, listener) > 8)
 			continue
 		active_listeners |= listener
 		var/rel_x = (listener == dancer) ? 0 : (T.x - listener.x)
