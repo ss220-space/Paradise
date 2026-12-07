@@ -184,7 +184,7 @@
 /datum/mindflayer_passive/regen/process()
 	if(!owner || QDELETED(owner))
 		return PROCESS_KILL
-	if(isspaceturf(get_turf(owner)) || owner.stat == DEAD) // No healing in space or while you're dead
+	if(isspaceturf(get_turf(owner))) // No healing in space
 		return
 	if(ishuman(owner))
 		var/mob/living/carbon/human/human = owner
