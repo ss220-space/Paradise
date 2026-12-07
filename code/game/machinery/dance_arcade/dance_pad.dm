@@ -89,8 +89,8 @@
 		to_chat(user, span_warning("Нельзя открыть техническую панель во время танца!"))
 		return TRUE
 	if(default_deconstruction_screwdriver(user, "pad_open", "pad_idle", tool))
-		update_icon_state()
-		return update_icon(UPDATE_ICON_STATE)
+		update_icon(UPDATE_ICON_STATE)
+		return TRUE
 	return ..()
 
 /obj/machinery/dance_pad/crowbar_act(mob/living/user, obj/item/tool)
