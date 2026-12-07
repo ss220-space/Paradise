@@ -11,7 +11,7 @@ The database is MariaDB/MySQL. A schema change touches all of these in one PR:
 3. `SQL_VERSION` in [`code/__DEFINES/configuration.dm`](../code/__DEFINES/configuration.dm).
 4. `DB_VERSION` in [`config/example/dbconfig.txt`](../config/example/dbconfig.txt) and in [`tools/ci/dbconfig.txt`](../tools/ci/dbconfig.txt). The `sql_version` unit test fails when these differ from `SQL_VERSION`.
 
-CI applies every migration from the start and then the full schema (`.github/workflows/run_unit_tests.yml`).
+[CI](../.github/workflows/run_unit_tests.yml) starts MySQL and validates the migration chain from version zero. It then recreates the test database from the full schema before running the server. Keep both paths in sync. [SQL validation script generator](../tools/ci/generate_sql_scripts.py)
 
 ## Queries in DM
 

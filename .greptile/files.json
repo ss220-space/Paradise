@@ -15,21 +15,28 @@
 			"path": "tgui/AGENTS.md",
 			"description": "TGUI toolchain (Bun, Rspack, Biome, tgui-core) and UI rules for TypeScript; the DM-side ui_act rules are in the root AGENTS.md.",
 			"scope": [
-				"tgui/**"
+				"tgui/**",
+				"code/modules/tgui/**"
 			]
 		},
 		{
 			"path": "rust/AGENTS.md",
 			"description": "rustlibs crate: targets, tracked binaries built by !build_rust, FFI panic and input rules.",
 			"scope": [
-				"rust/**"
+				"rust/**",
+				"code/__DEFINES/rust.dm"
 			]
 		},
 		{
 			"path": "SQL/AGENTS.md",
-			"description": "Schema change checklist (four places plus a migration) and query rules.",
+			"description": "Schema change checklist and detailed query rules. The root AGENTS.md covers queries in all DM files.",
 			"scope": [
-				"SQL/**"
+				"SQL/**",
+				"code/controllers/subsystem/dbcore.dm",
+				"code/__DEFINES/configuration.dm",
+				"code/tests/test_sql.dm",
+				"config/example/dbconfig.txt",
+				"tools/ci/dbconfig.txt"
 			]
 		},
 		{

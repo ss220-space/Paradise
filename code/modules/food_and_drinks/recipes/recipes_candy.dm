@@ -534,3 +534,19 @@
 		/obj/item/reagent_containers/food/snacks/candy/nougat,
 	)
 	result = /obj/item/reagent_containers/food/snacks/candy/confectionery/caramel_nougat
+
+/datum/recipe/candy/dead_moroz
+	reagents = list(/datum/reagent/consumable/drink/milk = 5, /datum/reagent/consumable/sugar = 5)
+	items = list(
+		/obj/item/reagent_containers/food/snacks/choc_pile,
+		/obj/item/stack/sheet/metal,
+	)
+	result = /obj/item/reagent_containers/food/snacks/candy/dead_moroz
+
+/datum/recipe/candy/choco_medal
+	reagents = list(/datum/reagent/consumable/drink/milk = 5, /datum/reagent/consumable/sugar = 5)
+	items = list(
+		/obj/item/reagent_containers/food/snacks/chocolatebar,
+		/obj/item/stack/sheet/metal,
+	)
+	result = /obj/item/reagent_containers/food/snacks/candy/choco_medal
