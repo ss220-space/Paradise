@@ -11,6 +11,45 @@
 /obj/projectile/bullet/weakbullet3/trauma_test/roll_lodging()
 	return TRUE
 
+/datum/unit_test/room_test/field_trauma_armor/Run()
+	var/mob/living/carbon/human/patient = allocate(/mob/living/carbon/human)
+	var/obj/item/clothing/suit/armor/vest/vest = allocate(/obj/item/clothing/suit/armor/vest)
+	vest.armor = vest.armor.setRating(bullet_value = 100, melee_value = 100, absorption_value = 50)
+	patient.equip_to_slot_or_del(vest, ITEM_SLOT_CLOTH_OUTER)
+	var/obj/item/organ/external/chest/chest = patient.get_organ(BODY_ZONE_CHEST)
+	var/obj/item/organ/internal/lungs/lungs = patient.get_organ_slot(INTERNAL_ORGAN_LUNGS)
+	var/obj/projectile/bullet/weakbullet3/trauma_test/round = allocate(/obj/projectile/bullet/weakbullet3/trauma_test)
+	round.firer = patient
+	round.starting = get_turf(patient)
+	round.armour_penetration = -1000
+	round.kinetic_force = 48 * KINETIC_DAMAGE_DIVISOR
+	patient.bullet_act(round, BODY_ZONE_CHEST)
+	TEST_ASSERT_EQUAL(chest.brute_dam, 24, "A stopped projectile transfers its kinetic impact through absorption exactly once")
+	TEST_ASSERT(lungs.pulmonary_contusion > 0 && !chest.surface_bleeding() && !length(chest.embedded_objects), "A stopped chest hit can bruise the lung without opening a bullet channel")
+	var/obj/item/organ/external/arm = patient.get_organ(BODY_ZONE_L_ARM)
+	patient.bullet_act(round, BODY_ZONE_L_ARM)
+	TEST_ASSERT((locate(/datum/field_wound/puncture) in arm.field_wounds) && length(arm.embedded_objects) == 1, "The same vest leaves an uncovered arm exposed")
+	vest.armor = vest.armor.setRating(absorption_value = 100)
+	var/obj/projectile/bullet/sniper/haemorrhage/payload = allocate(/obj/projectile/bullet/sniper/haemorrhage)
+	payload.armour_penetration = -1000
+	payload.firer = patient
+	payload.starting = get_turf(patient)
+	var/blood = patient.blood_volume
+	patient.bullet_act(payload, BODY_ZONE_CHEST)
+	TEST_ASSERT(chest.brute_dam == 24 && patient.blood_volume == blood, "Full absorption adds no wound and a stopped bleeding payload cannot bypass the vest")
+	round.armour_penetration = 1000
+	patient.bullet_act(round, BODY_ZONE_CHEST)
+	TEST_ASSERT((locate(/datum/field_wound/puncture) in chest.field_wounds) && length(chest.embedded_objects) == 1, "Penetrating the actual vest opens a channel and can lodge a bullet")
+	vest.body_parts_covered = FULL_BODY
+	var/obj/item/embedded/shrapnel/fragment = allocate(/obj/item/embedded/shrapnel)
+	fragment.armour_penetration = -1000
+	fragment.embed_chance = 100
+	fragment.embedded_ignore_throwspeed_threshold = TRUE
+	fragment.throwforce = 10
+	fragment.forceMove(get_turf(patient))
+	patient.hitby(fragment, skipcatch = TRUE)
+	TEST_ASSERT(isturf(fragment.loc), "A fully stopped thrown fragment cannot embed before the armor check")
+
 /datum/unit_test/room_test/field_trauma_circulation/Run()
 	var/mob/living/carbon/human/patient = allocate(/mob/living/carbon/human)
 	ADD_TRAIT(patient, TRAIT_NO_PAIN, "isolate circulation")

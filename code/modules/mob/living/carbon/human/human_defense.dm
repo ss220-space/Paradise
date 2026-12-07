@@ -536,8 +536,10 @@ emp_act
 	if(armor >= 100)
 		return .
 
+	var/closed_impact = uses_field_trauma() && hit.stopped_by_armor
+	var/impact_force = closed_impact ? hit.remaining_damage() : item.force
 	var/weapon_sharp = item.sharp
-	if(weapon_sharp && (uses_field_trauma() ? !hit.penetrated && item.damtype == BRUTE : prob(getarmor(user.zone_selected, MELEE))))
+	if(weapon_sharp && (uses_field_trauma() ? closed_impact : prob(getarmor(user.zone_selected, MELEE))))
 		weapon_sharp = FALSE
 
 	// this can destroy some species (damn nucleo-bombers), so from now on we cannot count on its existance
@@ -554,7 +556,7 @@ emp_act
 		return .
 
 	var/bloody = FALSE
-	if(apply_damage_result && item.damtype == BRUTE && prob(25 + item.force * 2))
+	if(!closed_impact && apply_damage_result && item.damtype == BRUTE && prob(25 + item.force * 2))
 		item.add_mob_blood(src)	//Make the weapon bloody, not the person.
 		if(prob(item.force * 2)) //blood spatter!
 			bloody = TRUE
@@ -565,14 +567,14 @@ emp_act
 	switch(hit_area)
 		if(BODY_ZONE_HEAD)//Harder to score a stun but if you do it lasts a bit longer
 			if(apply_damage_result && stat == CONSCIOUS && armor < 50)
-				if(prob(item.force))
+				if(prob(impact_force))
 					visible_message(
 						span_combatdanger("[src] был[GEND_A_O_I(src)] сбит[GEND_A_O_Y(src)] с ног ударом по голове!"),
 						span_combatuserdanger("Вы сбили [src] с ног ударом по голове!"),
 					)
 					apply_effect(4 SECONDS, KNOCKDOWN, armor)
 					AdjustConfused(30 SECONDS)
-				if(mind?.special_role == SPECIAL_ROLE_REV && prob(item.force + ((100 - health)/2)) && src != user && item.damtype == BRUTE)
+				if(mind?.special_role == SPECIAL_ROLE_REV && prob(impact_force + ((100 - health)/2)) && src != user && item.damtype == BRUTE)
 					SSticker.mode.remove_revolutionary(mind)
 
 			if(bloody)//Apply blood
@@ -587,7 +589,7 @@ emp_act
 					update_worn_glasses()
 
 		if(BODY_ZONE_CHEST)//Easier to score a stun but lasts less time
-			if(apply_damage_result && stat == CONSCIOUS && prob(item.force + 10))
+			if(apply_damage_result && stat == CONSCIOUS && prob(impact_force + 10))
 				visible_message(
 					span_combatdanger("[src] был[GEND_A_O_I(src)] сбит[GEND_A_O_Y(src)] с ног ударом в грудь!"),
 					span_combatuserdanger("Вы сбили [src] с ног ударом в грудь!"),
@@ -602,7 +604,7 @@ emp_act
 					w_uniform.add_mob_blood(src)
 					update_worn_undersuit()
 
-	if(apply_damage_result && (item.force > 10 || (item.force >= 5 && prob(33))))
+	if(apply_damage_result && (impact_force > 10 || (impact_force >= 5 && prob(33))))
 		force_say(GLOB.hit_appends)	//forcesay checks stat already
 
 	. |= dna.species.spec_proceed_attack_results(item, src, user, affecting)
@@ -666,13 +668,20 @@ emp_act
 		skipcatch = TRUE
 		blocked = TRUE
 
-	else if(item && (((throwingdatum ? throwingdatum.speed : item.throw_speed) >= EMBED_THROWSPEED_THRESHOLD) || item.embedded_ignore_throwspeed_threshold) && can_embed(item) && !HAS_TRAIT(src, TRAIT_EMBEDIMMUNE) && prob(item.embed_chance))
-		embed_item_inside(item)
-		item.on_human_ebedded(src)
+	else if(item && !(uses_field_trauma() && item.damtype == BRUTE && item.throwforce > 0) && try_embed_thrown_item(item, throwingdatum))
 		hitpush = FALSE
 		skipcatch = TRUE //can't catch the now embedded item
 
 	return ..(AM, skipcatch, hitpush, blocked, throwingdatum)
+
+/mob/living/carbon/human/proc/try_embed_thrown_item(obj/item/item, datum/thrownthing/throwingdatum, zone)
+	var/speed = throwingdatum ? throwingdatum.speed : item.throw_speed
+	if((speed < EMBED_THROWSPEED_THRESHOLD && !item.embedded_ignore_throwspeed_threshold) || !can_embed(item) || HAS_TRAIT(src, TRAIT_EMBEDIMMUNE) || !prob(item.embed_chance))
+		return FALSE
+	if(!embed_item_inside(item, zone))
+		return FALSE
+	item.on_human_ebedded(src)
+	return TRUE
 
 /mob/living/carbon/human/proc/bloody_hands(mob/living/source, amount = 2)
 	if(gloves)

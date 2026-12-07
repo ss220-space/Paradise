@@ -686,7 +686,8 @@
 			return FALSE
 
 		var/obj/item/organ/external/affecting = target.get_organ(ran_zone(user.zone_selected))
-		var/armor_block = target.get_melee_block(affecting, damage_type)
+		var/datum/armor_hit/hit = target.resolve_attack_armor(damage, damage_type, affecting, MELEE)
+		var/armor_block = damage > 0 ? 100 * (1 - hit.remaining_damage() / damage) : 100
 
 		// Contract diseases
 
@@ -717,7 +718,7 @@
 				if(target.mind == objective.target)
 					objective.take_damage(damage, damage_type)
 
-		target.apply_damage(damage, damage_type, affecting, armor_block, sharp = attack?.sharp) //moving this back here means Armalis are going to knock you down  70% of the time, but they're pure adminbus anyway.
+		target.apply_damage(damage, damage_type, affecting, armor_block, sharp = attack?.sharp && !(hit.stopped_by_armor && target.uses_field_trauma())) //moving this back here means Armalis are going to knock you down  70% of the time, but they're pure adminbus anyway.
 		if((target.stat != DEAD) && damage >= (user.dna.species.punchstunthreshold + user.physiology.punch_stun_threshold))
 			target.visible_message(
 				span_danger("[user.declent_ru(NOMINATIVE)] ослабля[PLUR_ET_YUT(user)] [target.declent_ru(ACCUSATIVE)]!"), \

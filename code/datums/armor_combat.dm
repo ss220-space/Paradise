@@ -1,8 +1,8 @@
 /datum/armor_hit
 	var/damage
 	var/blocked = 0
-	/// True when the kinetic hit reached the target through or past its armor.
-	var/penetrated = FALSE
+	/// The covering armor stopped this hit. Damage now holds only the transmitted impact.
+	var/stopped_by_armor = FALSE
 
 /datum/armor_hit/proc/remaining_damage()
 	return damage * (1 - blocked / 100)
@@ -26,11 +26,11 @@
 			return hit
 		var/rating = getarmor(def_zone, attack_flag)
 		if(penetrates_armor(rating, armour_penetration))
-			hit.penetrated = TRUE
 			if(rating > 0)
 				to_chat(src, span_userdanger("Ваша броня пробита!"))
 			return hit
 		to_chat(src, span_warning("Ваша броня выдержала удар."))
+		hit.stopped_by_armor = TRUE
 		hit.damage = (isnull(kinetic_force) ? damage : kinetic_force) / KINETIC_DAMAGE_DIVISOR
 
 	hit.blocked = clamp(getarmor(def_zone, ABSORPTION), 0, 100)

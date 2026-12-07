@@ -1,5 +1,6 @@
 /obj/projectile/bullet/reusable/arrow //only for wooden bow!
 	name = "arrow"
+	causes_puncture = TRUE
 	icon_state = "arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/arrow
 	range = 10
@@ -34,6 +35,10 @@
 			break
 
 	return ..()
+
+// The reusable arrow embeds its own item when it penetrates.
+/obj/projectile/bullet/reusable/arrow/roll_lodging()
+	return FALSE
 
 /obj/projectile/bullet/reusable/arrow/apply_effect_on_hit(mob/living/target, blocked, hit_zone)
 	var/obj/item/arrow_type = ammo_type

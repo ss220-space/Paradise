@@ -149,7 +149,16 @@
 		return
 
 	var/datum/armor_hit/hit = resolve_attack_armor(thrown_item.throwforce, thrown_item.damtype, zone, MELEE, thrown_item.armour_penetration, thrown_item.get_impact_force(thrown_item.throwforce))
-	apply_damage(hit.damage, thrown_item.damtype, zone, hit.blocked, thrown_item.sharp, thrown_item)
+	var/sharp = thrown_item.sharp
+	if(ishuman(src) && thrown_item.damtype == BRUTE)
+		var/mob/living/carbon/human/patient = src
+		if(patient.uses_field_trauma())
+			if(hit.stopped_by_armor)
+				sharp = FALSE
+			else if(hit.remaining_damage() > 0 && locateUID(thrown_item.thrownby) != src && patient.try_embed_thrown_item(thrown_item, throwingdatum, zone))
+				hitpush = FALSE
+				skipcatch = TRUE
+	apply_damage(hit.damage, thrown_item.damtype, zone, hit.blocked, sharp, thrown_item)
 
 	if(QDELETED(src)) //Damage can delete the mob.
 		return
