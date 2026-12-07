@@ -88,7 +88,7 @@
 /mob/living/simple_animal/hostile/asteroid/gutlunch/relaymove(mob/living/user, direction)
 	if(!LAZYLEN(buckled_mobs) || !(user in buckled_mobs))
 		return ..()
-	if(user.stat != CONSCIOUS || HAS_TRAIT(user, TRAIT_INCAPACITATED))
+	if(user.stat != CONSCIOUS || HAS_TRAIT(user, TRAIT_INCAPACITATED) || HAS_TRAIT_NOT_FROM(user, TRAIT_IMMOBILIZED, BUCKLED_TRAIT))
 		return FALSE
 	return relaydrive(user, direction)
 
@@ -156,7 +156,7 @@
 		return FALSE
 	return ..()
 
-// Pixel offsets and layer put the rider on the gutlunch's back instead of on top of its sprite.
+// Pixel offsets put the rider on the gutlunch's back instead of on top of its sprite.
 /datum/component/riding/creature/gutlunch/get_offsets(pass_index)
 	return list(
 		TEXT_NORTH = list(0, 8),
@@ -258,6 +258,7 @@
 	desc = "Самец кишкожора, питающийся сырым мясом. Часто встречается рядом с пеплоходцами."
 	gender = MALE
 	del_on_death = FALSE
+	flip_on_death = TRUE
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/get_ru_names()
 	return alist(
@@ -277,7 +278,7 @@
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/buckle_mob(mob/living/target, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	if(!force && !iscarbon(target))
-		balloon_alert_to_viewers("не удержится!")
+		balloon_alert(target, "не заберётся!")
 		return FALSE
 	return ..()
 
@@ -286,6 +287,7 @@
 	name = "guthen"
 	gender = FEMALE
 	del_on_death = FALSE
+	flip_on_death = TRUE
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/guthen/get_ru_names()
 	return alist(
