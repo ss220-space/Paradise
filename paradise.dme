@@ -4792,6 +4792,7 @@
 #include "code\modules\world_topic\gchunt.dm"
 #include "code\modules\world_topic\gcstats.dm"
 #include "code\modules\world_topic\hostannounce.dm"
+#include "code\modules\world_topic\listcensus.dm"
 #include "code\modules\world_topic\manifest.dm"
 #include "code\modules\world_topic\mcstats.dm"
 #include "code\modules\world_topic\ping.dm"

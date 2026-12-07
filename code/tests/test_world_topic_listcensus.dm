@@ -1,0 +1,628 @@
+/// The file a census writes.
+#define LISTCENSUS_TEST_FILE "data/list_census.json"
+/// Overrun slices in a row after which a census stops itself.
+#define LISTCENSUS_TEST_MAX_OVERRUN_TICKS 20
+/// How long a census may run.
+#define LISTCENSUS_TEST_MAX_DURATION (90 MINUTES)
+/// Lists nested deeper than this below a var are not counted.
+#define LISTCENSUS_TEST_MAX_DEPTH 8
+/// A tick usage over the overrun line.
+#define LISTCENSUS_TEST_OVERRUN_USAGE 150
+/// A tick usage under the overrun line.
+#define LISTCENSUS_TEST_NORMAL_USAGE 50
+/// A tick usage at the start of a slice, under every line.
+#define LISTCENSUS_TEST_START_USAGE 10
+/// A tick usage at the start of a slice that the MC had already pushed over the overrun line.
+#define LISTCENSUS_TEST_MC_OVERRUN_USAGE 120
+/// The tick usage under which a census starts a slice.
+#define LISTCENSUS_TEST_TICK_BUDGET 50
+/// The tick percent one slice uses beyond its start.
+#define LISTCENSUS_TEST_SLICE_USAGE 25
+/// The tick percent one slice always gets.
+#define LISTCENSUS_TEST_SLICE_MIN 1
+/// The only address the topic answers.
+#define LISTCENSUS_TEST_LOCAL_ADDR "127.0.0.1"
+/// An address the topic refuses.
+#define LISTCENSUS_TEST_REMOTE_ADDR "10.0.0.2"
+/// The comms key set while the topic test runs.
+#define LISTCENSUS_TEST_KEY "world_topic_listcensus_test_key"
+/// Ticks the topic test waits at most for a stopped census to write its file and free its state.
+#define LISTCENSUS_TEST_STOP_TICKS 100
+/// Slots of the census bitmap; as the topic test's free chunk, the bitmap goes in one cut.
+#define LISTCENSUS_TEST_BITMAP_SLOTS 1048576
+/// Sleeps after which a test census's tick goes quiet, so a wait that ignores the time limit still ends.
+#define LISTCENSUS_TEST_QUIET_AFTER 3
+/// Top owners a status reply keeps.
+#define LISTCENSUS_TEST_TOP_OWNERS 20
+/// Walk steps between two budget checks in list_census_check_every.
+#define LISTCENSUS_TEST_CHECK_EVERY 4
+/// The stop reason `listcensus=stop` gives.
+#define LISTCENSUS_TEST_TOPIC_STOP "stopped by topic"
+/// Entries freed per cut in list_census_release.
+#define LISTCENSUS_TEST_FREE_CHUNK 2
+/// What an owner key may hold: a type path or `global`, a var name, and a `[]` per nesting level.
+#define LISTCENSUS_TEST_KEY_PATTERN @"^(global|/[A-Za-z0-9_/]+)\|[A-Za-z0-9_]+(\[\])*$"
+
+/// A datum with list vars for the census tests.
+/datum/list_census_test_holder
+	/// A flat list.
+	var/list/plain
+	/// A list holding lists.
+	var/list/nested
+	/// A list with a list as an assoc value.
+	var/list/assoc
+	/// A list another holder also holds.
+	var/list/shared
+	/// A chain of lists nested deeper than the census counts.
+	var/list/deep
+	/// An alist, outside the plain list id space.
+	var/alist/other
+	/// Not a list.
+	var/number = 1
+
+/// An atom with a list var, to check that the walk skips the built-in list vars.
+/obj/list_census_test_atom
+	/// A flat list.
+	var/list/plain
+	/// A list a holder counted first, so this var's key has only a shared ref.
+	var/list/shared
+
+/// A census whose walk, once armed, yields after every root and changes the world during its first sleep.
+/datum/list_census/test_changes
+	/// Deleted during the first sleep after arming.
+	var/datum/list_census_test_holder/to_delete
+	/// Gets a new list in its `plain` var during the first sleep after arming.
+	var/datum/list_census_test_holder/to_change
+	/// Set once the bitmap is filled, so the change happens during the walk.
+	var/armed = FALSE
+	/// Times the walk slept after arming.
+	var/pauses = 0
+	/// Set while the walk reads one root, so it yields only between roots.
+	var/in_root = FALSE
+	check_every = 1
+
+/datum/list_census/test_changes/tick_usage()
+	return 0
+
+/datum/list_census/test_changes/over_budget()
+	return armed && !in_root
+
+/datum/list_census/test_changes/walk_datum(datum/thing)
+	in_root = TRUE
+	..()
+	in_root = FALSE
+
+/datum/list_census/test_changes/pause()
+	if(armed)
+		pauses++
+	if(pauses == 1 && to_delete)
+		qdel(to_delete)
+		to_delete = null
+		to_change.plain = list(7, 8)
+	..()
+
+/// A census that reads its tick usage from a var and only counts its sleeps.
+/datum/list_census/test_usage
+	/// What tick_usage() returns.
+	var/usage = 0
+	/// Added to `usage` at every sleep.
+	var/usage_step = 0
+	/// Makes every budget check yield.
+	var/always_yield = FALSE
+	/// Times the walk slept.
+	var/pauses = 0
+	/// Deleted at the first sleep.
+	var/datum/to_delete
+	/// What before_master() returns.
+	var/before_mc = FALSE
+	/// Stops the census at the first sleep.
+	var/stop_at_pause = FALSE
+	/// If set, `usage` drops to 0 after this many sleeps.
+	var/quiet_after = 0
+	check_every = 1
+
+/datum/list_census/test_usage/tick_usage()
+	return usage
+
+/datum/list_census/test_usage/before_master()
+	return before_mc
+
+/datum/list_census/test_usage/over_budget()
+	return always_yield || ..()
+
+/datum/list_census/test_usage/pause()
+	pauses++
+	usage += usage_step
+	if(quiet_after && pauses >= quiet_after)
+		usage = 0
+	if(stop_at_pause)
+		stop("unit test")
+	if(to_delete)
+		qdel(to_delete)
+		to_delete = null
+
+/// Returns a chain of `levels` lists, each holding the next.
+/proc/list_census_test_chain(levels)
+	var/list/top = list()
+	var/list/current = top
+	for(var/level in 2 to levels)
+		var/list/next = list()
+		current += list(next)
+		current = next
+	return top
+
+/// Checks the census counts on test datums: per key, nesting, assoc values, shared lists, the depth limit, alists and atom built-ins, and the result file.
+/datum/unit_test/list_census_walk
+
+/datum/unit_test/list_census_walk/Run()
+	var/old_file = fexists(LISTCENSUS_TEST_FILE) ? file2text(LISTCENSUS_TEST_FILE) : null
+	var/datum/list_census_test_holder/first = new
+	var/datum/list_census_test_holder/second = new
+	var/obj/list_census_test_atom/test_atom = allocate(/obj/list_census_test_atom)
+	var/list/shared_list = list(1, 2)
+	first.plain = list(1, 2, 3)
+	first.nested = list(list(1), list(2, 3), 4)
+	first.assoc = list("a" = list(1, 2, 3), "b" = 5)
+	first.shared = shared_list
+	second.shared = shared_list
+	first.deep = list_census_test_chain(LISTCENSUS_TEST_MAX_DEPTH + 3)
+	second.other = alist("a" = 1)
+	test_atom.plain = list(1)
+	test_atom.shared = shared_list
+
+	var/datum/list_census/test_usage/census = new
+	census.walk_roots(list(first, second, test_atom))
+	var/list/lists = census.lists_by_key.Copy()
+	var/list/elements = census.elements_by_key.Copy()
+	var/list/shared = census.shared_by_key.Copy()
+	var/list/element_counter = census.elements_by_key
+	census.finish()
+	var/list/status = census.status()
+	var/file_text = file2text(LISTCENSUS_TEST_FILE)
+	fdel(LISTCENSUS_TEST_FILE)
+	if(old_file)
+		rustg_file_write(old_file, LISTCENSUS_TEST_FILE)
+	QDEL_NULL(first)
+	QDEL_NULL(second)
+	test_atom.shared = null
+
+	var/holder = "[/datum/list_census_test_holder]"
+	var/atom_shared_key = "[/obj/list_census_test_atom]|shared"
+	TEST_ASSERT_EQUAL(lists["[holder]|plain"], 1, "lists under plain")
+	TEST_ASSERT_EQUAL(elements["[holder]|plain"], 3, "elements under plain")
+	TEST_ASSERT_EQUAL(lists["[holder]|nested"], 1, "lists under nested")
+	TEST_ASSERT_EQUAL(lists["[holder]|nested\[]"], 2, "lists one level inside nested")
+	TEST_ASSERT_EQUAL(elements["[holder]|nested\[]"], 3, "elements one level inside nested")
+	TEST_ASSERT_EQUAL(lists["[holder]|assoc\[]"], 1, "lists as assoc values inside assoc")
+	TEST_ASSERT_EQUAL(lists["[holder]|shared"], 1, "a list two holders hold is counted once")
+	TEST_ASSERT_EQUAL(shared["[holder]|shared"], 1, "the second ref to a shared list")
+	TEST_ASSERT_NULL(lists[atom_shared_key], "lists under a var that only holds a list counted before")
+	TEST_ASSERT_EQUAL(shared[atom_shared_key], 1, "shared refs under a var that only holds a list counted before")
+	var/deep_key = "[holder]|deep"
+	for(var/level in 0 to LISTCENSUS_TEST_MAX_DEPTH)
+		TEST_ASSERT_EQUAL(lists[deep_key], 1, "lists at depth [level] of deep")
+		deep_key += "\[]"
+	TEST_ASSERT_NULL(lists[deep_key], "lists below the depth limit")
+	TEST_ASSERT_NULL(lists["[holder]|number"], "a var that holds no list")
+	TEST_ASSERT_NULL(lists["[holder]|other"], "an alist counted as a plain list")
+	TEST_ASSERT_EQUAL(length(census.other_refs), 1, "kinds of refs outside the plain list id space: [json_encode(census.other_refs)]")
+	TEST_ASSERT_EQUAL(lists["[/obj/list_census_test_atom]|plain"], 1, "lists under the atom's plain")
+	for(var/key in lists)
+		TEST_ASSERT(!findtext(key, "[/obj/list_census_test_atom]|contents") && !findtext(key, "[/obj/list_census_test_atom]|verbs") && !findtext(key, "[/obj/list_census_test_atom]|overlays"), "the walk read a built-in list var: [key]")
+	TEST_ASSERT_EQUAL(census.pauses, 0, "sleeps of a walk under its budget")
+	TEST_ASSERT_EQUAL(census.datums_walked, 2, "datums walked")
+	TEST_ASSERT_EQUAL(census.atoms_walked, 1, "atoms walked")
+	TEST_ASSERT_EQUAL(census.state, "done", "state after finish()")
+	TEST_ASSERT_EQUAL(census.phase, "done", "phase after finish()")
+	TEST_ASSERT_EQUAL(status["phase"], "done", "phase in the status of a finished census")
+	TEST_ASSERT_EQUAL(status["counts_are_lower_bounds"], TRUE, "status does not mark the counts as lower bounds")
+	TEST_ASSERT(findtext(status["lower_bound_note"], "lower bounds"), "status has no lower bound note: [status["lower_bound_note"]]")
+	var/shared_top_row
+	for(var/list/row as anything in status["top_by_lists"])
+		if(row[1] == "[holder]|shared")
+			shared_top_row = json_encode(row)
+	TEST_ASSERT_EQUAL(shared_top_row, json_encode(list("[holder]|shared", 1, 1)), "top owner row of shared: key, lists, shared refs")
+	TEST_ASSERT_NULL(census.seen_ids, "finish() kept the bitmap")
+	TEST_ASSERT_NULL(census.lists_by_key, "finish() kept the counters")
+	TEST_ASSERT_EQUAL(length(element_counter), 0, "finish() dropped the counters whole instead of emptying them")
+
+	TEST_ASSERT(istext(file_text), "finish() wrote no [LISTCENSUS_TEST_FILE]")
+	var/list/result = json_decode(file_text)
+	TEST_ASSERT_EQUAL(result["state"], "done", "state in the file")
+	TEST_ASSERT_EQUAL(result["lists"], census.lists_counted, "lists in the file")
+	TEST_ASSERT_EQUAL(result["counts_are_lower_bounds"], TRUE, "the file does not mark the counts as lower bounds")
+	TEST_ASSERT_EQUAL(result["lower_bound_note"], status["lower_bound_note"], "lower bound note in the file")
+	TEST_ASSERT(findtext(result["summary_moment"], "before writing"), "the file does not say when its summary was taken: [result["summary_moment"]]")
+	var/list/owners = result["owners"]
+	TEST_ASSERT_EQUAL(length(owners), length(lists) + 1, "owner keys in the file: every counted key and the shared-only one")
+	var/list/plain_row = owners["[holder]|plain"]
+	TEST_ASSERT_EQUAL(json_encode(plain_row), "\[1,3,0]", "file row of plain")
+	TEST_ASSERT_EQUAL(json_encode(owners["[holder]|shared"]), "\[1,2,1]", "file row of shared")
+	TEST_ASSERT_EQUAL(json_encode(owners[atom_shared_key]), "\[0,0,1]", "file row of a key with only a shared ref")
+	var/regex/key_pattern = regex(LISTCENSUS_TEST_KEY_PATTERN)
+	for(var/key in owners)
+		TEST_ASSERT(key_pattern.Find(key), "owner key with more than a type path and var names: [key]")
+	TEST_ASSERT(!findtext(file_text, "\[0x"), "the file holds a ref")
+
+/// Checks a walk that sleeps while a root is deleted and a list is replaced: no runtime, the deleted root skipped, the shared list counted once, and no ref left to a walked root or list once the census ends.
+/datum/unit_test/list_census_world_changes
+
+/datum/unit_test/list_census_world_changes/Run()
+	var/datum/list_census_test_holder/first = new
+	var/datum/list_census_test_holder/deleted = new
+	var/datum/list_census_test_holder/changed = new
+	var/list/shared_list = list(1)
+	first.plain = list(1, 2)
+	first.shared = shared_list
+	changed.shared = shared_list
+	deleted.plain = list(3)
+	changed.plain = list(4)
+	var/first_plain_refs = refcount(first.plain)
+	var/first_refs = refcount(first)
+
+	var/datum/list_census/test_changes/census = new
+	census.to_delete = deleted
+	census.to_change = changed
+	census.armed = TRUE
+	census.walk_roots(list(first, deleted, changed))
+	var/holder = "[/datum/list_census_test_holder]"
+	var/plain_lists = census.lists_by_key["[holder]|plain"]
+	var/shared_lists = census.lists_by_key["[holder]|shared"]
+	var/shared_refs = census.shared_by_key["[holder]|shared"]
+	census.free_state()
+
+	TEST_ASSERT_EQUAL(census.pauses, 3, "sleeps of a walk over three roots")
+	TEST_ASSERT_NULL(census.stop_reason, "the walk stopped")
+	TEST_ASSERT_EQUAL(census.skipped_deleted, 1, "roots skipped as deleted")
+	TEST_ASSERT_EQUAL(plain_lists, 2, "lists under plain: the first root's and the list set during the sleep")
+	TEST_ASSERT_EQUAL(shared_lists, 1, "a shared list counted once across a sleep")
+	TEST_ASSERT_EQUAL(shared_refs, 1, "refs to the shared list after it was counted")
+	TEST_ASSERT_EQUAL(refcount(first.plain), first_plain_refs, "refs to a counted list after the census")
+	TEST_ASSERT_EQUAL(refcount(first), first_refs, "refs to a walked root after the census")
+	QDEL_NULL(first)
+	QDEL_NULL(changed)
+	deleted = null
+
+/// Checks the stop limits: overrun slices in a row, a normal slice resetting the run, slices the MC had already overrun not counting, and the time limit.
+/datum/unit_test/list_census_limits
+
+/datum/unit_test/list_census_limits/Run()
+	var/datum/list_census/census = new
+	census.free_state()
+	for(var/slice in 1 to LISTCENSUS_TEST_MAX_OVERRUN_TICKS - 1)
+		census.note_slice_end(LISTCENSUS_TEST_START_USAGE, LISTCENSUS_TEST_OVERRUN_USAGE)
+	census.check_limits()
+	TEST_ASSERT_NULL(census.stop_reason, "stopped after [LISTCENSUS_TEST_MAX_OVERRUN_TICKS - 1] overrun slices")
+	census.note_slice_end(LISTCENSUS_TEST_START_USAGE, LISTCENSUS_TEST_NORMAL_USAGE)
+	for(var/slice in 1 to LISTCENSUS_TEST_MAX_OVERRUN_TICKS - 1)
+		census.note_slice_end(LISTCENSUS_TEST_START_USAGE, LISTCENSUS_TEST_OVERRUN_USAGE)
+	census.check_limits()
+	TEST_ASSERT_NULL(census.stop_reason, "a normal slice did not reset the overrun run")
+	for(var/slice in 1 to LISTCENSUS_TEST_MAX_OVERRUN_TICKS)
+		census.note_slice_end(LISTCENSUS_TEST_MC_OVERRUN_USAGE, LISTCENSUS_TEST_OVERRUN_USAGE)
+	census.check_limits()
+	TEST_ASSERT_NULL(census.stop_reason, "stopped on slices that started over the line")
+	census.note_slice_end(LISTCENSUS_TEST_START_USAGE, LISTCENSUS_TEST_OVERRUN_USAGE)
+	census.check_limits()
+	TEST_ASSERT_EQUAL(census.stop_reason, "[LISTCENSUS_TEST_MAX_OVERRUN_TICKS] overrun ticks in a row", "stop reason after the overrun limit, with slices that started over the line in the run")
+	TEST_ASSERT_EQUAL(census.overrun_ticks, 2 * LISTCENSUS_TEST_MAX_OVERRUN_TICKS - 1, "overrun slices counted")
+	TEST_ASSERT_EQUAL(census.slices, 3 * LISTCENSUS_TEST_MAX_OVERRUN_TICKS, "slices counted")
+	TEST_ASSERT_EQUAL(census.max_slice_usage, LISTCENSUS_TEST_OVERRUN_USAGE, "highest slice usage")
+	TEST_ASSERT_EQUAL(census.max_slice_work, LISTCENSUS_TEST_OVERRUN_USAGE - LISTCENSUS_TEST_START_USAGE, "most tick percent one slice used")
+
+	var/datum/list_census/young = new
+	young.free_state()
+	young.started_at -= LISTCENSUS_TEST_MAX_DURATION - 1 MINUTES
+	young.check_limits()
+	TEST_ASSERT_NULL(young.stop_reason, "stopped before the time limit")
+	var/datum/list_census/old = new
+	old.free_state()
+	old.started_at -= LISTCENSUS_TEST_MAX_DURATION + 1 SECONDS
+	old.check_limits()
+	TEST_ASSERT_EQUAL(old.stop_reason, "ran [LISTCENSUS_TEST_MAX_DURATION / (1 MINUTES)] minutes", "stop reason after the time limit")
+
+/// Checks the slice budget: how far a slice may run from where it starts, the wait while the tick is over the budget, and a stop ending that wait.
+/datum/unit_test/list_census_budget
+
+/datum/unit_test/list_census_budget/Run()
+	var/datum/list_census/test_usage/census = new
+	census.free_state()
+	census.usage = LISTCENSUS_TEST_START_USAGE
+	census.begin_slice()
+	TEST_ASSERT_EQUAL(census.slice_limit, LISTCENSUS_TEST_START_USAGE + LISTCENSUS_TEST_SLICE_USAGE, "slice limit from a quiet tick")
+	census.usage = LISTCENSUS_TEST_START_USAGE + LISTCENSUS_TEST_SLICE_USAGE
+	TEST_ASSERT(!census.over_budget(), "over budget at the slice limit")
+	census.usage += 0.5
+	TEST_ASSERT(census.over_budget(), "not over budget past the slice limit")
+	census.usage = LISTCENSUS_TEST_TICK_BUDGET - LISTCENSUS_TEST_SLICE_USAGE / 2
+	census.begin_slice()
+	TEST_ASSERT_EQUAL(census.slice_limit, LISTCENSUS_TEST_TICK_BUDGET, "slice limit close to the budget")
+	census.usage = LISTCENSUS_TEST_TICK_BUDGET - LISTCENSUS_TEST_SLICE_MIN / 2
+	census.begin_slice()
+	TEST_ASSERT_EQUAL(census.slice_limit, census.usage + LISTCENSUS_TEST_SLICE_MIN, "slice limit just under the budget")
+	census.usage = LISTCENSUS_TEST_START_USAGE
+	census.before_mc = TRUE
+	census.begin_slice()
+	TEST_ASSERT_EQUAL(census.slice_limit, LISTCENSUS_TEST_START_USAGE + LISTCENSUS_TEST_SLICE_MIN, "slice limit before the MC ran in the tick")
+	census.before_mc = FALSE
+
+	census.usage = LISTCENSUS_TEST_TICK_BUDGET + 2 * LISTCENSUS_TEST_SLICE_USAGE
+	census.usage_step = -1.5 * LISTCENSUS_TEST_SLICE_USAGE
+	census.end_slice()
+	TEST_ASSERT_EQUAL(census.pauses, 2, "sleeps before a slice could start under the budget")
+	TEST_ASSERT_EQUAL(census.slice_start_usage, census.usage, "start of the slice after the wait")
+	TEST_ASSERT_EQUAL(census.slices, 1, "slices counted")
+
+	census.pauses = 0
+	census.usage = LISTCENSUS_TEST_TICK_BUDGET + 2 * LISTCENSUS_TEST_SLICE_USAGE
+	census.usage_step = 0
+	census.stop("unit test")
+	census.end_slice()
+	TEST_ASSERT_EQUAL(census.pauses, 1, "sleeps over the budget after a stop")
+
+/// Checks that the walk yields between the vars of one datum, and leaves a datum deleted during that sleep.
+/datum/unit_test/list_census_yields
+
+/datum/unit_test/list_census_yields/Run()
+	var/datum/list_census_test_holder/holder = new
+	var/datum/list_census/test_usage/census = new
+	census.always_yield = TRUE
+	census.to_delete = holder
+	census.walk_roots(list(holder))
+	census.free_state()
+	TEST_ASSERT_EQUAL(census.pauses, 2, "sleeps of a walk whose root was deleted at its first sleep: one in its vars, one after it")
+	TEST_ASSERT_EQUAL(census.datums_walked, 1, "datums walked")
+	TEST_ASSERT_NULL(census.stop_reason, "the walk stopped")
+	holder = null
+
+/// Checks that the walk checks its budget once every [LISTCENSUS_TEST_CHECK_EVERY] steps.
+/datum/unit_test/list_census_check_every
+
+/datum/unit_test/list_census_check_every/Run()
+	var/list/numbers = list(1, 2, 3, 4, 5, 6, 7, 8)
+	var/datum/list_census/test_usage/census = new
+	census.check_every = LISTCENSUS_TEST_CHECK_EVERY
+	census.always_yield = TRUE
+	census.visit_list(numbers, "unit|test", 0)
+	census.free_state()
+	TEST_ASSERT_EQUAL(census.pauses, length(numbers) / LISTCENSUS_TEST_CHECK_EVERY, "sleeps over [length(numbers)] elements")
+
+/// Checks the top owner rows: sorted by count, highest first, cut at [LISTCENSUS_TEST_TOP_OWNERS], each with its shared refs.
+/datum/unit_test/list_census_top
+
+/datum/unit_test/list_census_top/Run()
+	var/datum/list_census/census = new
+	census.free_state()
+	var/list/top = list()
+	for(var/value in list(1, 3, 2, 5, 4))
+		census.offer_top(top, "unit|test[value]", value, value * 10)
+	TEST_ASSERT_EQUAL(json_encode(top), json_encode(list(list("unit|test5", 5, 50), list("unit|test4", 4, 40), list("unit|test3", 3, 30), list("unit|test2", 2, 20), list("unit|test1", 1, 10))), "top owner rows")
+	for(var/value in 1 to LISTCENSUS_TEST_TOP_OWNERS)
+		census.offer_top(top, "unit|more[value]", 10 + value, 0)
+	TEST_ASSERT_EQUAL(length(top), LISTCENSUS_TEST_TOP_OWNERS, "top owner rows past the limit")
+	var/list/first = top[1]
+	var/list/last = top[LISTCENSUS_TEST_TOP_OWNERS]
+	TEST_ASSERT_EQUAL(first[2], 10 + LISTCENSUS_TEST_TOP_OWNERS, "highest count first")
+	TEST_ASSERT_EQUAL(last[2], 11, "lowest kept count last")
+
+/// Checks that the time limit ends the wait for a quiet tick in every phase: walking stops with its stop reason; writing and freeing keep theirs and only stop waiting; status names the phase.
+/datum/unit_test/list_census_time_limit
+
+/datum/unit_test/list_census_time_limit/Run()
+	for(var/phase in list("atoms", "writing", "freeing"))
+		var/datum/list_census/test_usage/census = new
+		census.free_state()
+		census.phase = phase
+		census.started_at -= LISTCENSUS_TEST_MAX_DURATION + 1 SECONDS
+		census.usage = LISTCENSUS_TEST_OVERRUN_USAGE
+		census.quiet_after = LISTCENSUS_TEST_QUIET_AFTER
+		census.end_slice()
+		TEST_ASSERT_EQUAL(census.pauses, 1, "sleeps on busy ticks past the time limit in phase [phase]")
+		TEST_ASSERT_EQUAL(census.time_limit_phase, phase, "phase the time limit was passed in")
+		var/list/status = census.status()
+		TEST_ASSERT_EQUAL(status["time_limit_phase"], phase, "time_limit_phase in status")
+		if(phase == "atoms")
+			TEST_ASSERT_EQUAL(census.stop_reason, "ran [LISTCENSUS_TEST_MAX_DURATION / (1 MINUTES)] minutes", "stop reason of a walk past the time limit")
+		else
+			TEST_ASSERT_NULL(census.stop_reason, "the time limit set a stop reason in phase [phase]")
+
+/// Checks that a stop during a sleep ends the walk at its next budget check, inside a list and inside a datum's vars, with no sleep after it, and that a stop while the result is written changes nothing.
+/datum/unit_test/list_census_stop
+
+/datum/unit_test/list_census_stop/Run()
+	var/datum/list_census/test_usage/in_list = new
+	in_list.check_every = LISTCENSUS_TEST_CHECK_EVERY
+	in_list.always_yield = TRUE
+	in_list.stop_at_pause = TRUE
+	in_list.visit_list(list(1, 2, 3, 4, list(5), list(6), list(7), list(8)), "unit|test", 0)
+	in_list.free_state()
+	TEST_ASSERT_EQUAL(in_list.lists_counted, 1, "lists counted after a stop at the first check: the outer list only")
+
+	var/datum/list_census_test_holder/holder = new
+	holder.plain = list(1)
+	holder.shared = list(2)
+	var/datum/list_census/test_usage/full = new
+	full.walk_roots(list(holder))
+	full.free_state()
+	var/datum/list_census/test_usage/in_vars = new
+	in_vars.always_yield = TRUE
+	in_vars.stop_at_pause = TRUE
+	in_vars.walk_roots(list(holder))
+	in_vars.free_state()
+	QDEL_NULL(holder)
+	TEST_ASSERT_EQUAL(in_vars.pauses, 1, "sleeps of a walk stopped at its first sleep")
+	TEST_ASSERT(in_vars.lists_counted < full.lists_counted, "a walk stopped in the first var still counted [in_vars.lists_counted] of [full.lists_counted] lists")
+
+	var/datum/list_census/writing = new
+	writing.free_state()
+	writing.phase = "writing"
+	writing.stop("unit test")
+	TEST_ASSERT_NULL(writing.stop_reason, "stop reason set while the result is written")
+
+/// Checks that the end of a census empties the bitmap and the counters [LISTCENSUS_TEST_FREE_CHUNK] entries per cut with a budget check after each, through release_state() and fail_with() alike, and that a stop while it frees changes nothing.
+/datum/unit_test/list_census_release
+
+/datum/unit_test/list_census_release/Run()
+	var/datum/list_census/test_usage/census = new
+	census.free_chunk = LISTCENSUS_TEST_FREE_CHUNK
+	census.always_yield = TRUE
+	census.stop_at_pause = TRUE
+	census.seen_ids = new /list(2 * LISTCENSUS_TEST_FREE_CHUNK)
+	for(var/index in 1 to LISTCENSUS_TEST_FREE_CHUNK + 1)
+		census.lists_by_key["unit|test[index]"] = index
+		census.elements_by_key["unit|test[index]"] = index
+	census.shared_by_key["unit|test1"] = 1
+	var/list/counters = list(census.seen_ids, census.lists_by_key, census.elements_by_key, census.shared_by_key)
+	census.release_state()
+	// 2 cuts of the bitmap, 2 of each of two counters and 1 of the shared counter.
+	TEST_ASSERT_EQUAL(census.pauses, 7, "sleeps while freeing")
+	for(var/list/counter as anything in counters)
+		TEST_ASSERT_EQUAL(length(counter), 0, "a counter dropped whole instead of emptied")
+	TEST_ASSERT_NULL(census.seen_ids, "release_state() kept the bitmap")
+	TEST_ASSERT_NULL(census.shared_by_key, "release_state() kept the counters")
+	TEST_ASSERT_EQUAL(census.phase, "freeing", "phase while freeing")
+	TEST_ASSERT_NULL(census.stop_reason, "a stop while freeing set a stop reason")
+
+	var/datum/list_census/test_usage/failing = new
+	failing.free_chunk = LISTCENSUS_TEST_FREE_CHUNK
+	failing.always_yield = TRUE
+	failing.phase = "atoms"
+	failing.seen_ids = new /list(2 * LISTCENSUS_TEST_FREE_CHUNK)
+	var/list/bitmap = failing.seen_ids
+	failing.fail_with(EXCEPTION("list_census_release"))
+	TEST_ASSERT_EQUAL(length(bitmap), 0, "fail_with() dropped the bitmap whole instead of emptying it")
+	TEST_ASSERT_EQUAL(failing.pauses, 2, "sleeps while a failed census frees")
+	TEST_ASSERT_NULL(failing.seen_ids, "fail_with() kept the bitmap")
+	TEST_ASSERT_EQUAL(failing.state, "failed", "state after fail_with()")
+	TEST_ASSERT_EQUAL(failing.phase, "atoms", "phase after fail_with(): the one it failed in")
+
+/// Checks the listcensus world topic: address and key checks, refused values, one census at a time, a stop with none running, and a started census stopped by the topic.
+/datum/unit_test/world_topic_listcensus
+	/// The census `listcensus=start` made in this test, which the cleanup stops and waits for.
+	var/datum/list_census/started
+
+/datum/unit_test/world_topic_listcensus/Run()
+	var/old_comms_password = CONFIG_GET(string/comms_password)
+	var/list/old_spam_handlers = GLOB.world_topic_spam_prevention_handlers.Copy()
+	var/datum/list_census/old_census = GLOB.list_census
+	var/old_file = fexists(LISTCENSUS_TEST_FILE) ? file2text(LISTCENSUS_TEST_FILE) : null
+	CONFIG_SET(string/comms_password, LISTCENSUS_TEST_KEY)
+	GLOB.list_census = null
+
+	check_topic()
+
+	if(started?.state == "running")
+		started.stop("world_topic_listcensus cleanup")
+		if(!wait_for_end(started))
+			TEST_FAIL("the census still ran [LISTCENSUS_TEST_STOP_TICKS] ticks after the cleanup stopped it")
+			// Deleting it ends its sleeping walk, so it can't write the file after the cleanup removes it.
+			del(started)
+	started = null
+	GLOB.list_census = old_census
+	fdel(LISTCENSUS_TEST_FILE)
+	if(old_file)
+		rustg_file_write(old_file, LISTCENSUS_TEST_FILE)
+	CONFIG_SET(string/comms_password, old_comms_password)
+	GLOB.world_topic_spam_prevention_handlers = old_spam_handlers
+
+/// Sleeps until `census` is no longer running, at most [LISTCENSUS_TEST_STOP_TICKS] ticks; TRUE if it ended.
+/datum/unit_test/world_topic_listcensus/proc/wait_for_end(datum/list_census/census)
+	for(var/tick in 1 to LISTCENSUS_TEST_STOP_TICKS)
+		if(census.state != "running")
+			return TRUE
+		sleep(world.tick_lag)
+	return census.state != "running"
+
+/// Calls world/Topic as a request from `addr` would, without the spam lockout of earlier calls.
+/datum/unit_test/world_topic_listcensus/proc/call_topic(query, addr = LISTCENSUS_TEST_LOCAL_ADDR)
+	GLOB.world_topic_spam_prevention_handlers -= addr
+	return json_decode(world.Topic(query, addr))
+
+/// The topic checks, between the setup and cleanup in Run().
+/datum/unit_test/world_topic_listcensus/proc/check_topic()
+	TEST_ASSERT(/datum/world_topic_handler/listcensus::requires_localhost, "listcensus does not require the local address")
+	TEST_ASSERT(/datum/world_topic_handler/listcensus::requires_commskey, "listcensus does not require the comms key")
+	var/list/reply = call_topic("listcensus=start&key=[LISTCENSUS_TEST_KEY]", LISTCENSUS_TEST_REMOTE_ADDR)
+	TEST_ASSERT_EQUAL(reply["error"], "Address not allowed", "listcensus=start from [LISTCENSUS_TEST_REMOTE_ADDR]")
+	reply = call_topic("listcensus=start")
+	TEST_ASSERT_EQUAL(reply["error"], "Invalid Key", "listcensus=start without the key")
+	reply = call_topic("listcensus=start&key=wrong_[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["error"], "Invalid Key", "listcensus=start with a wrong key")
+	TEST_ASSERT_NULL(GLOB.list_census, "a refused call started a census")
+
+	reply = call_topic("listcensus=status&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["state"], "none", "listcensus=status before any census")
+	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["error"], "no census is running", "listcensus=stop before any census")
+	for(var/refused in list("listcensus=go", "listcensus=START", "listcensus=start&listcensus=status", "listcensus="))
+		reply = call_topic("[refused]&key=[LISTCENSUS_TEST_KEY]")
+		TEST_ASSERT_EQUAL(reply["error"], "listcensus takes start, stop or status", "[refused] was not refused: [json_encode(reply)]")
+	TEST_ASSERT_NULL(GLOB.list_census, "a refused value started a census")
+
+	var/datum/list_census/running = new
+	running.free_state()
+	GLOB.list_census = running
+	reply = call_topic("listcensus=start&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["error"], "a census is already running", "listcensus=start while a census runs")
+	TEST_ASSERT(GLOB.list_census == running, "a refused start replaced the running census")
+	running.phase = "writing"
+	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["error"], "the census is writing its result", "listcensus=stop while the result is written")
+	GLOB.list_census = null
+
+	reply = call_topic("listcensus=start&key=[LISTCENSUS_TEST_KEY]")
+	var/datum/list_census/census = GLOB.list_census
+	started = census
+	TEST_ASSERT(reply["success"], "listcensus=start was refused: [json_encode(reply)]")
+	TEST_ASSERT(census, "listcensus=start made no census")
+	census.free_chunk = LISTCENSUS_TEST_BITMAP_SLOTS
+	reply = call_topic("listcensus=status&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["state"], "running", "listcensus=status after start")
+	TEST_ASSERT_NULL(reply["file"], "listcensus=status names a file while running")
+	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT(reply["success"], "listcensus=stop while a census runs was refused: [json_encode(reply)]")
+	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["error"], "the census is already stopping", "a second listcensus=stop")
+	TEST_ASSERT(wait_for_end(census), "the census still ran [LISTCENSUS_TEST_STOP_TICKS] ticks after a stop")
+	reply = call_topic("listcensus=status&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["state"], "stopped", "listcensus=status after a stop")
+	TEST_ASSERT_EQUAL(reply["phase"], "done", "listcensus=status phase after a stop")
+	TEST_ASSERT_EQUAL(reply["stop_reason"], LISTCENSUS_TEST_TOPIC_STOP, "listcensus=status stop_reason")
+	TEST_ASSERT_EQUAL(reply["file"], LISTCENSUS_TEST_FILE, "listcensus=status file")
+	TEST_ASSERT(fexists(LISTCENSUS_TEST_FILE), "a stopped census wrote no file")
+	TEST_ASSERT_NULL(census.seen_ids, "a stopped census kept its bitmap")
+	var/list/written = json_decode(file2text(LISTCENSUS_TEST_FILE))
+	TEST_ASSERT_EQUAL(written["stop_reason"], LISTCENSUS_TEST_TOPIC_STOP, "stop_reason in the file")
+	TEST_ASSERT_EQUAL(written["lists"], census.lists_counted, "lists in the file of a stopped census")
+	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
+	TEST_ASSERT_EQUAL(reply["error"], "no census is running", "listcensus=stop after the census stopped")
+
+	TEST_ASSERT("World topic listcensus called from [LISTCENSUS_TEST_LOCAL_ADDR]" in GLOB.admin_log, "admin log has no local listcensus call")
+	TEST_ASSERT("World topic listcensus called from [LISTCENSUS_TEST_REMOTE_ADDR]" in GLOB.admin_log, "admin log has no remote listcensus call")
+	TEST_ASSERT("World topic listcensus from [LISTCENSUS_TEST_LOCAL_ADDR] started a list census." in GLOB.admin_log, "admin log has no census start")
+	TEST_ASSERT("World topic listcensus from [LISTCENSUS_TEST_LOCAL_ADDR] stopped the list census." in GLOB.admin_log, "admin log has no census stop")
+	for(var/line in GLOB.admin_log)
+		TEST_ASSERT(!findtext(line, LISTCENSUS_TEST_KEY), "admin log line has the comms key: [line]")
+
+#undef LISTCENSUS_TEST_FILE
+#undef LISTCENSUS_TEST_MAX_OVERRUN_TICKS
+#undef LISTCENSUS_TEST_MAX_DURATION
+#undef LISTCENSUS_TEST_MAX_DEPTH
+#undef LISTCENSUS_TEST_OVERRUN_USAGE
+#undef LISTCENSUS_TEST_NORMAL_USAGE
+#undef LISTCENSUS_TEST_START_USAGE
+#undef LISTCENSUS_TEST_MC_OVERRUN_USAGE
+#undef LISTCENSUS_TEST_TICK_BUDGET
+#undef LISTCENSUS_TEST_SLICE_USAGE
+#undef LISTCENSUS_TEST_SLICE_MIN
+#undef LISTCENSUS_TEST_LOCAL_ADDR
+#undef LISTCENSUS_TEST_REMOTE_ADDR
+#undef LISTCENSUS_TEST_KEY
+#undef LISTCENSUS_TEST_STOP_TICKS
+#undef LISTCENSUS_TEST_BITMAP_SLOTS
+#undef LISTCENSUS_TEST_QUIET_AFTER
+#undef LISTCENSUS_TEST_TOP_OWNERS
+#undef LISTCENSUS_TEST_KEY_PATTERN
+#undef LISTCENSUS_TEST_CHECK_EVERY
+#undef LISTCENSUS_TEST_TOPIC_STOP
+#undef LISTCENSUS_TEST_FREE_CHUNK

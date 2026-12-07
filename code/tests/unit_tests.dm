@@ -89,6 +89,7 @@
 #include "test_vsz_guard.dm"
 #include "test_washing.dm"
 #include "test_wind_histogram.dm"
+#include "test_world_topic_listcensus.dm"
 #include "test_world_topic_stats.dm"
 #include "test_world_topic_vv.dm"
 #endif

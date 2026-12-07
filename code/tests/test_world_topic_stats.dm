@@ -81,6 +81,9 @@
 		// vv has its own key instead of the comms key; test_world_topic_vv.dm checks it.
 		if(handler_type == /datum/world_topic_handler/vv)
 			continue
+		// test_world_topic_listcensus.dm checks listcensus, whose start runs a census in the background.
+		if(handler_type == /datum/world_topic_handler/listcensus)
+			continue
 		var/expected = (handler_type in localhost_handlers)
 		TEST_ASSERT_EQUAL(!!initial(handler_type.requires_localhost), expected, "requires_localhost of [handler_type]")
 		if(expected)
