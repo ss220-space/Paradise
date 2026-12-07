@@ -13,6 +13,7 @@ Applies to `code/tests/`. The repo-wide rules are in the root [`AGENTS.md`](../.
 - Create atoms with `allocate(type, ...)`: it places them in the test area and deletes them when the test ends. It refuses to run after the create-and-destroy test (`TEST_CREATE_AND_DESTROY` priority).
 - Leave no state behind: delete what you made with `new` yourself, restore any global, config or subsystem value you changed, and don't depend on another test's leftovers.
 - Unit tests can't create a `/client`, and there is no mock client. To test code that holds client references, use stand-in datums with the same vars; see [`test_hard_delete_client_refs.dm`](test_hard_delete_client_refs.dm).
+- Stand-in datums have no `Destroy()` that clears their links, so test objects linked to one another (a stand-in mob's `client`, a stand-in tgui's `user`) stay linked after `qdel()`. Set those links to `null` before the `qdel()` calls, or the `gc_failures` test reports them as failing to garbage collect.
 - To prove no reference is left, compare `refcount(thing)` against a baseline taken before the code under test runs (same file).
 - A bug fix should come with a test that fails without the fix.
 
