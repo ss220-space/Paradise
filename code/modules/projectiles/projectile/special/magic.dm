@@ -419,8 +419,8 @@
 			new_mob.job = JOB_TITLE_CYBORG
 			var/mob/living/silicon/robot/Robot = new_mob
 			if(ishuman(M))
-				Robot.mmi = new /obj/item/mmi(new_mob)
-				Robot.mmi.transfer_identity(M)	//Does not transfer key/client.
+				var/mob/living/carbon/human/human_target = M
+				Robot.mmi = human_target.create_cyborg_mmi(new_mob)
 			else
 				Robot.mmi = new /obj/item/mmi/robotic_brain(new_mob)
 				Robot.mmi.brainmob.timeofhostdeath = M.timeofdeath

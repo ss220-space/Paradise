@@ -325,3 +325,83 @@
 	// A throttle drag that reaches the computer after its compressor is gone does nothing, without a runtime.
 	computer.set_throttle(0.2)
 	TEST_ASSERT_NULL(compressor.turbine, "The deleted compressor kept its turbine")
+
+/// Checks that an IPC made a cyborg by Robotize() gets a live positronic MMI with its name, and that no posibrain organ is created and deleted on the way.
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi
+
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.real_name = "Robotize Test IPC"
+	ipc.dna.real_name = ipc.real_name
+	ipc.mind_initialize()
+	ipc.mind.assigned_role = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	ipc.mind.martial_art = null
+	var/obj/item/organ/internal/brain/own_brain = ipc.get_int_organ(/obj/item/organ/internal/brain)
+	var/posibrain_qdels = posibrain_qdel_count()
+
+	var/mob/living/silicon/robot/borg = ipc.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	// The borg drops its MMI when deleted, so both go.
+	LAZYADD(allocated, list(borg, mmi))
+
+	// Robotize() deletes the IPC's body, and its own posibrain organ with it.
+	var/expected_qdels = posibrain_qdels + (QDELETED(own_brain) ? 1 : 0)
+	TEST_ASSERT_EQUAL(posibrain_qdel_count(), expected_qdels, "Robotize() created and deleted a posibrain organ for the IPC's MMI")
+	TEST_ASSERT(istype(mmi, /obj/item/mmi/robotic_brain/positronic), "The IPC's cyborg got [mmi?.type] instead of a positronic MMI")
+	TEST_ASSERT(!QDELETED(mmi), "The IPC's cyborg holds a deleted MMI")
+	TEST_ASSERT(!QDELETED(mmi.brainmob), "The IPC's MMI has no live brainmob")
+	TEST_ASSERT_EQUAL(mmi.brainmob.real_name, "Robotize Test IPC", "The IPC's MMI brainmob did not take the IPC's name")
+	var/obj/item/mmi/robotic_brain/positronic/posibrain = mmi
+	TEST_ASSERT(!posibrain.silenced, "The IPC's positronic MMI starts with its speaker off")
+
+/// Returns how many posibrain organs have been deleted this round.
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi/proc/posibrain_qdel_count()
+	var/datum/qdel_item/trash = SSgarbage.items[/obj/item/organ/internal/brain/mmi_holder/posibrain]
+	return trash?.qdels || 0
+
+/// Checks that a human of another species made a cyborg by Robotize() still gets a plain MMI.
+/datum/unit_test/room_test/robotize_keeps_plain_mmi_for_other_species
+
+/datum/unit_test/room_test/robotize_keeps_plain_mmi_for_other_species/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	human.mind.assigned_role = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	human.mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = human.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT_EQUAL(mmi.type, /obj/item/mmi, "A human's cyborg did not get a plain MMI")
+
+/// Checks that a human whose alt title is the English cyborg title gets a robotic brain from Robotize().
+/datum/unit_test/room_test/robotize_cyborg_title_gives_robotic_brain
+
+/datum/unit_test/room_test/robotize_cyborg_title_gives_robotic_brain/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	human.mind.assigned_role = JOB_TITLE_CYBORG
+	human.mind.role_alt_title = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	human.mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = human.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT_EQUAL(mmi.type, /obj/item/mmi/robotic_brain, "A human with the cyborg alt title did not get a robotic brain")
+
+/// Checks that create_cyborg_mmi() leaves the human's mind in its body: wabbajack calls it before it moves the mind to the cyborg.
+/datum/unit_test/room_test/cyborg_mmi_leaves_mind_in_body
+
+/datum/unit_test/room_test/cyborg_mmi_leaves_mind_in_body/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.mind_initialize()
+	var/datum/mind/mind = ipc.mind
+
+	var/obj/item/mmi/mmi = ipc.create_cyborg_mmi(run_loc_floor_bottom_left)
+	LAZYADD(allocated, mmi)
+
+	TEST_ASSERT_EQUAL(ipc.mind, mind, "create_cyborg_mmi() moved the IPC's mind out of its body")
