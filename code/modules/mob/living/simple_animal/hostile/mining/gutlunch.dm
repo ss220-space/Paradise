@@ -304,6 +304,7 @@
 	name = "grublunch"
 	wanted_objects = list() //They don't eat.
 	gold_core_spawnable = NO_SPAWN
+	deathmessage = "съёживается и растворяется в пепле."
 	var/growth = 0
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch/get_ru_names()
