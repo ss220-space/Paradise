@@ -1,5 +1,6 @@
 """
-Fails on a `/client` var typed as an atom (`/atom`, `/area`, `/mob`, `/obj`, `/turf` or a subtype).
+Fails on a `/client` var typed as an atom (`/atom`, `/area`, `/mob`, `/obj`, `/turf` or a subtype), or as a list
+of them (`var/list/atom/...`).
 
 A client outlives the atoms it looks at, and nothing clears its vars when such an atom is deleted, so a hard
 reference there turns the atom's delete into a hard delete. Keep a `/datum/weakref` instead (see
@@ -26,7 +27,17 @@ ALLOWED_VARS = {
     "void": "The client's own click catcher screen object; /client/Destroy() deletes it with QDEL_NULL.",
     "debug_text_overlay": "The client's own debug screen text; SSdebugview creates it and deletes it with QDEL_NULL.",
     "parallax_rock": "The client's own parallax screen object; /client/Destroy() deletes it with QDEL_NULL.",
-    "movingmob": "Set and cleared by the mob's move code (mob.dm) and cleared in /client/Destroy().",
+    "movingmob": (
+        "SSparallax stores the outermost movable holding the client's eye (the eye itself, the mob, or a container "
+        "or vehicle around it; code/controllers/subsystem/parallax.dm). A later fire replaces it only when it finds a "
+        "different movable holder; with no eye or an eye that is not a movable it keeps the old one. It is cleared "
+        "when the client's mob is deleted (/mob/Destroy()), on logout and in /client/Destroy(). Deleting the stored "
+        "movable does not clear it. Not proven safe: a weakref is a follow-up."
+    ),
+    "selected_target": (
+        "Autoclick: MouseDown stores the clicked atom in [1] while the button is held, MouseDrag replaces it and "
+        "MouseUp clears it (code/_onclick/drag_drop.dm). A deleted atom stays referenced until the button is released."
+    ),
     "previous_turf": "A turf, which is never garbage collected: changing a turf keeps the same turf object.",
 }
 
@@ -45,12 +56,13 @@ def print_error(failure):
         print(f"{failure.filename}:{failure.lineno}: {RED}{failure.message}{NC}")
 
 
-def strip_comments(line, in_block_comment):
+def strip_comments(line, in_block_comment, in_text_block):
     """
     Drops comments from one line: `//` to the end of the line, and `/* ... */` blocks that may span lines.
-    Comment markers inside a string don't count.
+    Comment markers inside a string don't count, including a `{" ... "}` string that spans lines.
 
-    Returns (the code left on the line, whether a block comment is still open at its end).
+    Returns (the code left on the line, whether a block comment is still open at its end, whether a
+    `{" ... "}` string is still open at its end).
     """
     code = []
     in_string = False
@@ -59,18 +71,28 @@ def strip_comments(line, in_block_comment):
         if in_block_comment:
             end = line.find("*/", i)
             if end == -1:
-                return "".join(code), True
+                return "".join(code), True, False
             in_block_comment = False
             i = end + 2
             continue
         char = line[i]
-        if in_string:
+        if in_text_block or in_string:
             if char == "\\":
                 code.append(line[i:i + 2])
                 i += 2
                 continue
-            if char == '"':
+            if in_text_block and line.startswith('"}', i):
+                in_text_block = False
+                code.append('"}')
+                i += 2
+                continue
+            if in_string and char == '"':
                 in_string = False
+        elif line.startswith('{"', i):
+            in_text_block = True
+            code.append('{"')
+            i += 2
+            continue
         elif char == '"':
             in_string = True
         elif line.startswith("//", i):
@@ -81,7 +103,7 @@ def strip_comments(line, in_block_comment):
             continue
         code.append(char)
         i += 1
-    return "".join(code), in_block_comment
+    return "".join(code), in_block_comment, in_text_block
 
 
 def parse_var_path(path):
@@ -94,20 +116,26 @@ def parse_var_path(path):
         segments.pop(0)
     if not segments:
         return [], None
-    return segments[:-1], segments[-1]
+    # `var/list/atom/selected_target[2]` declares a list of that size.
+    return segments[:-1], re.sub(r"\[.*$", "", segments[-1])
 
 
 def check_var(filename, lineno, path, failures):
     type_segments, name = parse_var_path(path)
-    if not name or not type_segments or type_segments[0] not in ATOM_ROOTS:
+    if not name or not type_segments:
+        return
+    # `var/list/mob/...` is a list that holds mobs.
+    element_segments = type_segments[1:] if type_segments[0] == "list" else type_segments
+    if not element_segments or element_segments[0] not in ATOM_ROOTS:
         return
     if name in ALLOWED_VARS:
         return
     typepath = "/" + "/".join(type_segments)
+    holds = "a list of hard references to atoms" if type_segments[0] == "list" else "a hard reference to an atom"
     failures.append(Failure(
         filename,
         lineno,
-        f"/client var '{name}' is typed {typepath}, a hard reference to an atom. "
+        f"/client var '{name}' is typed {typepath}, {holds}. "
         "Use a /datum/weakref, or add it to ALLOWED_VARS in tools/ci/check_client_atom_vars.py with a reason.",
     ))
 
@@ -120,9 +148,14 @@ def check_file(filename, failures):
     # Indentation of a bare `var` (or `var/static`...) block inside /client; its children are vars.
     var_block_indent = None
     in_block_comment = False
+    in_text_block = False
 
     for lineno, raw_line in enumerate(lines, start=1):
-        line, in_block_comment = strip_comments(raw_line, in_block_comment)
+        # The rest of a `{" ... "}` string: its text is not code, and its indentation is not the block's.
+        continues_text_block = in_text_block
+        line, in_block_comment, in_text_block = strip_comments(raw_line, in_block_comment, in_text_block)
+        if continues_text_block:
+            continue
         line = line.rstrip()
         if not line.strip():
             continue
@@ -135,9 +168,10 @@ def check_file(filename, failures):
             continue
 
         if indent == 0:
-            in_client = bool(CLIENT_BLOCK_RE.match(line))
+            # `text`, not `line`: a leading `/* ... */` comment leaves a space before the code.
+            in_client = bool(CLIENT_BLOCK_RE.match(text))
             var_block_indent = None
-            absolute = CLIENT_ABSOLUTE_VAR_RE.match(line)
+            absolute = CLIENT_ABSOLUTE_VAR_RE.match(text)
             if absolute:
                 check_var(filename, lineno, absolute.group(1), failures)
             continue

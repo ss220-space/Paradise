@@ -113,18 +113,20 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 /datum/vuap_personal/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return
+	if(action == "refresh")
+		ui.send_update()
+		return
 	var/mob/selected_mob = vuap_selected_mob(ui.user.client)
 	var/mob/selected_player = get_mob_by_ckey(ui.user.client.selectedPlayerCkey) || selected_mob
 	if(!selected_player)
 		tgui_alert(usr, "Selected player not found!")
 		return
+	// Smite, get and logs act on the mob the panel was opened on while it lives (a body whose player has ghosted), then on the player.
+	selected_mob ||= selected_player
 	//pretty much all of these actions use the Topic() admin call. This admin call is secure, checks rights, and does stuff the way the old player panel did.
 	//see code/modules/admin/topic.dm for more info on how it works.
 	//essentially you have to pass a list of parameters to Topic(). It needs to be provided with an admin token to do any of its functions.
 	switch(action)
-		if("refresh")
-			ui.send_update()
-			return
 		if("old_pp")
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/show_old_player_panel, selected_player)
 			return
