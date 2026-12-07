@@ -1,184 +1,349 @@
-// TODO: отрефакторить портом с TG
+/// How much fizziness is added to the can of soda by throwing it, in percentage points
+#define SODA_FIZZINESS_THROWN 15
+/// How much fizziness is added to the can of soda by shaking it, in percentage points
+#define SODA_FIZZINESS_SHAKE 5
 
 // MARK: Base Can
 /obj/item/reagent_containers/cup/soda_cans
+	abstract_type = /obj/item/reagent_containers/cup/soda_cans
+	name = "soda can"
 	icon = 'icons/obj/drinks.dmi'
-	var/canopened = FALSE
+	icon_state = "cola"
 	initial_reagent_flags = NONE
-	var/is_plastic = 0
-	var/times_shaken = 0
-	var/can_shake = TRUE
-	var/can_burst = FALSE
-	var/burst_chance = 0
+	// TODO: добавить obj_flags = CAN_BE_HIT после порта флага с ТГ
+	possible_transfer_amounts = list(5, 10, 15, 25, 30)
+	volume = 30
+	throwforce = 12 // set to 0 upon being opened. Have you ever been domed by a soda can? Those things fucking hurt
 	drink_type = SUGAR
 	gender = FEMALE
+	/// If the can hasn't been opened yet, this is the measure of how fizzed up it is from being shaken or thrown around. When opened, this is rolled as a percentage chance to burst
+	var/fizziness = 0
+	/// Have we been sealed with tape? And if so, what color is it?
+	var/tape_color = null
+	/// Color of our fuse, if any
+	var/fuse_color = null
+	/// Timer for our explosion
+	var/fuse_timer = null
+	/// Icon file the crushed can we leave behind uses.
+	var/crushed_icon = 'icons/obj/trash.dmi'
+	/// Icon state the crushed can we leave behind uses. Set from our own icon_state when left null.
+	var/crushed_icon_state
 
-/obj/item/reagent_containers/cup/soda_cans/get_short_name() // Override if `list_reagents` has more than 1 element.
-	if(!length(reagents.reagent_list))
-		return declent_ru(NOMINATIVE)
-	var/datum/reagent/reagent = reagents.reagent_list[1]
-	return reagent.name
+/obj/item/reagent_containers/cup/soda_cans/Initialize(mapload, vol)
+	. = ..()
+	// TODO: AddElement(/datum/element/slapcrafting, string_list(list(/datum/crafting_recipe/improv_explosive)))
+	if(isnull(crushed_icon_state))
+		crushed_icon_state = icon_state
+
+/obj/item/reagent_containers/cup/soda_cans/Destroy()
+	if(!isnull(fuse_timer))
+		deltimer(fuse_timer)
+		fuse_timer = null
+	return ..()
+
+/obj/item/reagent_containers/cup/soda_cans/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	if(fuse_color && held_item?.tool_behaviour == TOOL_WIRECUTTER)
+		context[SCREENTIP_CONTEXT_LMB] = "Перерезать фитиль"
+		return CONTEXTUAL_SCREENTIP_SET
+
+	if(isnull(held_item) || held_item == src)
+		if(!is_drainable())
+			context[SCREENTIP_CONTEXT_LMB] = tape_color ? "Сорвать изоленту" : "Открыть банку"
+			if(!tape_color)
+				context[SCREENTIP_CONTEXT_RMB] = "Встряхнуть"
+			return CONTEXTUAL_SCREENTIP_SET
+		return ..()
+
+	if(is_drainable())
+		if(!fuse_color && !tape_color && istype(held_item, /obj/item/stack/cable_coil))
+			context[SCREENTIP_CONTEXT_LMB] = "Прикрепить фитиль"
+			return CONTEXTUAL_SCREENTIP_SET
+		if(!tape_color && istype(held_item, /obj/item/stack/tape_roll))
+			context[SCREENTIP_CONTEXT_LMB] = "Замотать изолентой"
+			return CONTEXTUAL_SCREENTIP_SET
+
+	if(fuse_color && !fuse_timer && held_item.get_temperature() >= FIRE_MINIMUM_TEMPERATURE_TO_EXIST)
+		context[SCREENTIP_CONTEXT_LMB] = "Поджечь фитиль"
+		return CONTEXTUAL_SCREENTIP_SET
+
+	return ..()
 
 /obj/item/reagent_containers/cup/soda_cans/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>[canopened ? "Открыто" : "Закрыто"]</b>")
-	if(!canopened)
-		. += span_notice("Используйте <b>Ctrl+ЛКМ</b>, чтобы встряхнуть!")
-
-/obj/item/reagent_containers/cup/soda_cans/attack_self(mob/user)
-	if(canopened)
-		return ..()
-	if(times_shaken)
-		fizzy_open(user)
-		return ..()
-	if(!canopened)
-		canopened = TRUE
-		add_container_flags(OPENCONTAINER)
-		playsound(loc, 'sound/effects/canopen.ogg', rand(10, 50), TRUE)
-		to_chat(user, span_notice("Вы открываете [declent_ru(ACCUSATIVE)] с громким хлопком!"))
-		return
-
-	return ..()
-
-/obj/item/reagent_containers/cup/soda_cans/proc/crush(mob/user)
-	var/obj/item/trash/can/crushed_can = new /obj/item/trash/can(user.loc)
-	crushed_can.icon_state = icon_state
-	//inherit material vars for recycling purposes
-	crushed_can.is_glass = is_glass
-	crushed_can.is_plastic = is_plastic
-	if(is_glass)
-		playsound(user.loc, 'sound/effects/glassbr3.ogg', rand(10, 50), TRUE)
-		crushed_can.name = "broken bottle"
+	if(tape_color)
+		. += span_notice("Отверстие замотано изолентой. Используйте [EXAMINE_HINT("ЛКМ")] в руке, чтобы сорвать её.")
+	else if(!is_drainable())
+		. += span_notice("<b>Закрыто</b>. Используйте [EXAMINE_HINT("ЛКМ")] в руке, чтобы открыть, или [EXAMINE_HINT("ПКМ")], чтобы встряхнуть.")
 	else
-		playsound(user.loc, 'sound/weapons/pierce.ogg', rand(10, 50), TRUE)
-	qdel(src)
+		. += span_notice("<b>Открыто</b>.")
+	if(fuse_color)
+		. += span_warning("Из отверстия торчит [fuse_timer ? "горящий " : ""]фитиль!")
+
+/obj/item/reagent_containers/cup/soda_cans/examine_more(mob/user)
+	. = ..()
+	if(!in_range(user, src))
+		return
+	if(fizziness > 30 && prob(fizziness * 2))
+		. += span_notice("<i>Вы присматриваетесь к [declent_ru(DATIVE)] поближе и замечаете...</i>")
+		. += "\t[span_warning("От [GEND_HIM_HER(src)] исходит зловещая аура газированности...")]"
+
+/obj/item/reagent_containers/cup/soda_cans/proc/crush(atom/drop_loc)
+	var/obj/item/trash/can/crushed_can = new /obj/item/trash/can(drop_loc)
+	crushed_can.icon = crushed_icon
+	crushed_can.icon_state = crushed_icon_state
+	playsound(drop_loc, 'sound/weapons/pierce.ogg', rand(10, 50), TRUE)
 	return crushed_can
 
-/obj/item/reagent_containers/cup/soda_cans/CtrlClick(mob/living/user)
-	if(!can_shake || !ishuman(user))
+/obj/item/reagent_containers/cup/soda_cans/interact_with_atom(atom/target, mob/living/user, list/modifiers)
+	if(!iscarbon(target) || reagents.total_volume || user.a_intent != INTENT_HARM || user.zone_selected != BODY_ZONE_HEAD)
 		return ..()
-	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		balloon_alert(user, "невозможно в данный момент!")
-		return ..()
-	var/mob/living/carbon/human/H = user
-	if(canopened)
-		balloon_alert(H, "нельзя встряхнуть после открытия!")
-		return
-	if(src == H.l_hand || src == H.r_hand)
-		can_shake = FALSE
-		addtimer(CALLBACK(src, PROC_REF(reset_shakable)), 1 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
-		to_chat(H, span_notice("Вы начинаете встряхивать [declent_ru(ACCUSATIVE)]."))
-		if(do_after(H, 1 SECONDS, H))
-			visible_message(span_warning("[user] встряхнул[GEND_A_O_I(user)] [declent_ru(ACCUSATIVE)]!"))
-			if(times_shaken == 0)
-				times_shaken++
-				addtimer(CALLBACK(src, PROC_REF(reset_shaken)), 1 MINUTES, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_NO_HASH_WAIT)
-			else if(times_shaken < 5)
-				times_shaken++
-				addtimer(CALLBACK(src, PROC_REF(reset_shaken)), (70 - (times_shaken * 10)) SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_NO_HASH_WAIT)
-			else
-				addtimer(CALLBACK(src, PROC_REF(reset_shaken)), 20 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_NO_HASH_WAIT)
-				handle_bursting(user)
-	else
-		balloon_alert(H, "нужно держать в руке!")
 
-/obj/item/reagent_containers/cup/soda_cans/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	if(!canopened)
-		balloon_alert(user, "сначала откройте!")
-		return ATTACK_CHAIN_PROCEED
-	if(target == user && !reagents.total_volume && user.a_intent == INTENT_HARM && user.zone_selected == BODY_ZONE_HEAD)
+	if(target == user)
 		user.visible_message(
-			span_warning("[user] смина[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] своим лбом!"),
-			span_warning("Вы сминаете [declent_ru(ACCUSATIVE)] своим лбом!"),
+			span_warning("[user] смина[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] о свой лоб!"),
+			span_notice("Вы сминаете [declent_ru(ACCUSATIVE)] о свой лоб."),
 		)
-		crush(user)
-		return ATTACK_CHAIN_BLOCKED_ALL
-	return ..()
+	else
+		user.visible_message(
+			span_warning("[user] смина[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] о лоб [target.declent_ru(GENITIVE)]!"),
+			span_notice("Вы сминаете [declent_ru(ACCUSATIVE)] о лоб [target.declent_ru(GENITIVE)]."),
+		)
+	crush(target.drop_location())
+	qdel(src)
+	return ITEM_INTERACT_SUCCESS
 
-/obj/item/reagent_containers/cup/soda_cans/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/storage/bag/trash/cyborg))
+/obj/item/reagent_containers/cup/soda_cans/bullet_act(obj/projectile/proj)
+	. = ..()
+	if(QDELETED(src))
+		return
+	if(!proj.damage || proj.damage_type != BRUTE)
+		return
+	var/obj/item/trash/can/crushed_can = crush(loc)
+	var/atom/throw_target = get_edge_target_turf(crushed_can, pick(GLOB.alldirs))
+	crushed_can.throw_at(throw_target, rand(1, 2), 7)
+	qdel(src)
+
+/obj/item/reagent_containers/cup/soda_cans/proc/open_soda(mob/user)
+	if(tape_color)
+		to_chat(user, span_notice("Вы срываете изоленту с отверстия [declent_ru(GENITIVE)]."))
+		playsound(user, 'sound/items/duct_tape/duct_tape_rip.ogg', 50, TRUE)
+		tape_color = null
+		add_container_flags(OPENCONTAINER)
+		update_appearance()
+		return
+
+	if(prob(fizziness))
+		user.visible_message(
+			span_danger("[user] открыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)], и на [GEND_HIS_HER(user)] внезапно вырывается струя шипящего содержимого!"),
+			span_danger("Вы дёргаете за язычок [declent_ru(GENITIVE)], после чего вас внезапно окатывает потоком жидкости!"),
+		)
+		burst_soda(user)
+		return
+
+	to_chat(user, span_notice("Вы открываете [declent_ru(ACCUSATIVE)] со звучным хлопком."))
+	add_container_flags(OPENCONTAINER)
+	playsound(src, SFX_CAN_OPEN, 50, TRUE)
+	throwforce = 0
+
+/**
+ * Burst the soda open on someone. Fun! Opens and empties the soda can, but does not crush it.
+ *
+ * Arguments:
+ * * target - Who's getting covered in soda
+ * * hide_message - Stops the generic fizzing message, so you can do your own
+ */
+/obj/item/reagent_containers/cup/soda_cans/proc/burst_soda(atom/target, hide_message = FALSE)
+	if(!target)
+		return
+
+	// TODO: раскомментировать после порта системы mood_event с ТГ
+	/*
+	if(ismob(target))
+		var/mob/living/target_mob = target
+		target_mob.add_mood_event("soda_spill", /datum/mood_event/soda_spill, src)
+		for(var/mob/living/iter_mob in view(src, 7))
+			if(iter_mob != target)
+				iter_mob.add_mood_event("observed_soda_spill", /datum/mood_event/observed_soda_spill, target, src)
+	*/
+
+	playsound(src, 'sound/items/can/can_pop.ogg', 80, TRUE)
+	if(!hide_message)
+		visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] лопается, обливая шипящим содержимым [target.declent_ru(ACCUSATIVE)]!"))
+	add_container_flags(OPENCONTAINER)
+	reagents.reaction(target, REAGENT_TOUCH)
+	reagents.clear_reagents()
+	throwforce = 0
+
+/obj/item/reagent_containers/cup/soda_cans/wirecutter_act(mob/living/user, obj/item/tool)
+	if(!fuse_color)
+		return NONE
+	balloon_alert(user, "фитиль перерезан")
+	tool.play_tool_sound(src, 50)
+	add_fingerprint(user)
+	fuse_color = null
+	if(!isnull(fuse_timer))
+		deltimer(fuse_timer)
+		fuse_timer = null
+		add_attack_logs(user, src, "disarmed rigged [src]")
+	if(heatable)
+		AddElement(/datum/element/reagents_item_heatable)
+	update_appearance()
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/soda_cans/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/storage/bag/trash/cyborg))
 		user.visible_message(
 			span_notice("[user] засовыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] в свой уплотнитель мусора."),
 			span_notice("Вы засовываете [declent_ru(ACCUSATIVE)] в свой уплотнитель мусора."),
 		)
-		var/obj/can = crush(user)
-		can.attackby(I, user, params)
-		return ATTACK_CHAIN_BLOCKED_ALL
-	return ..()
+		var/obj/item/trash/can/crushed_can = crush(user.drop_location())
+		qdel(src)
+		crushed_can.attackby(tool, user, modifiers)
+		return ITEM_INTERACT_SUCCESS
 
-/obj/item/reagent_containers/cup/soda_cans/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag)
-		return
-	if(is_reagent_dispenser(target) && !canopened)
-		balloon_alert(user, "сначала откройте!")
-		return
-	else if(target.is_open_container() && !canopened)
-		balloon_alert(user, "сначала откройте!")
-		return
-	else
+	if(istype(tool, /obj/item/stack/cable_coil))
+		if(fuse_color)
+			balloon_alert(user, "фитиль уже прикреплён!")
+			return ITEM_INTERACT_BLOCKING
+
+		if(tape_color)
+			balloon_alert(user, "отверстие замотано изолентой!")
+			return ITEM_INTERACT_BLOCKING
+
+		if(!is_drainable())
+			balloon_alert(user, "сначала откройте банку!")
+			return ITEM_INTERACT_BLOCKING
+
+		var/obj/item/stack/cable_coil/coil = tool
+		// var/coil_color = GLOB.cable_colors[coil.cable_color]
+		var/coil_color = coil.color
+		add_fingerprint(user)
+		if(!coil.use(1))
+			return ITEM_INTERACT_BLOCKING
+
+		fuse_color = coil_color
+		// Heating replaced with lighting the fuse
+		RemoveElement(/datum/element/reagents_item_heatable)
+		balloon_alert(user, "фитиль прикреплён")
+		add_attack_logs(user, src, "attached a fuse to [src]")
+		update_appearance()
+		return ITEM_INTERACT_SUCCESS
+
+	// TODO: заменить на /obj/item/stack/medical/wrap/sticky_tape с greyscale_colors после порта с ТГ
+	if(istype(tool, /obj/item/stack/tape_roll))
+		if(tape_color)
+			balloon_alert(user, "уже замотано изолентой!")
+			return ITEM_INTERACT_BLOCKING
+
+		if(!is_drainable())
+			balloon_alert(user, "сначала откройте банку!")
+			return ITEM_INTERACT_BLOCKING
+
+		var/obj/item/stack/tape_roll/tape = tool
+		add_fingerprint(user)
+		if(!tape.use(1))
+			return ITEM_INTERACT_BLOCKING
+
+		tape_color = istype(tape, /obj/item/stack/tape_roll/thick) ? "#333333" : "#b8b8b8"
+		balloon_alert(user, "замотано изолентой")
+		reset_container_flags()
+		update_appearance()
+		return ITEM_INTERACT_SUCCESS
+
+	if(!fuse_color || tool.get_temperature() < FIRE_MINIMUM_TEMPERATURE_TO_EXIST)
 		return ..()
 
-/obj/item/reagent_containers/cup/soda_cans/throw_impact(atom/A, datum/thrownthing/throwingdatum)
-	. = ..()
-	if(times_shaken < 5)
-		times_shaken++
-	else
-		handle_bursting()
+	if(fuse_timer)
+		balloon_alert(user, "фитиль уже горит!")
+		return ITEM_INTERACT_BLOCKING
 
-/obj/item/reagent_containers/cup/soda_cans/proc/fizzy_open(mob/user, burstopen = FALSE)
-	playsound(loc, 'sound/effects/canopenfizz.ogg', rand(10, 50), TRUE)
-	canopened = TRUE
+	add_fingerprint(user)
+	add_attack_logs(user, src, "primed a rigged [src]")
+	balloon_alert(user, "фитиль подожжён!")
+	fuse_timer = addtimer(CALLBACK(src, PROC_REF(try_detonate)), rand(2 SECONDS, 4 SECONDS))
+	update_appearance()
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/reagent_containers/cup/soda_cans/proc/try_detonate()
+	fuse_timer = null
+	playsound(src, SFX_SPARKS, 50, TRUE)
+	// TODO: заменить нагрев на reagents.spark_act(0, spark_flags) после порта системы spark_act с ТГ
+	/*
+	var/spark_flags = SPARK_ACT_WEAKEN_COMMON
+	if(tape_color)
+		spark_flags |= SPARK_ACT_ENCLOSED
+	if(reagents.spark_act(0, spark_flags) & SPARK_ACT_DESTRUCTIVE)
+		qdel(src)
+		return
+	*/
+	if(reagents)
+		reagents.temperature_reagents(4000)
+		if(QDELETED(src))
+			return
+
+	// Was a dud
+	fuse_color = null
+	tape_color = null
 	add_container_flags(OPENCONTAINER)
+	if(heatable)
+		AddElement(/datum/element/reagents_item_heatable)
+	update_appearance()
 
-	if(!burstopen && user)
-		to_chat(user, span_notice("Вы открываете [declent_ru(ACCUSATIVE)] с громким хлопком!"))
-	else
-		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] оглушительно открывается!"))
+/obj/item/reagent_containers/cup/soda_cans/update_overlays()
+	. = ..()
+	if(fuse_color)
+		var/mutable_appearance/fuse_overlay = mutable_appearance('icons/obj/weapons/grenade.dmi', "improvised_grenade_fuse")
+		fuse_overlay.color = fuse_color
+		. += fuse_overlay
 
-	if(times_shaken < 5)
-		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] громко шипит!"))
-	else
-		visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] оглушительно лопается, разливая своё содержимое!"))
-		if(reagents.total_volume)
-			var/datum/effect_system/fluid_spread/foam/sodafizz = new
-			sodafizz.set_up(amount = 1, location = get_turf(src), carry = reagents)
-			sodafizz.start()
+	if(tape_color)
+		var/mutable_appearance/tape_overlay = mutable_appearance('icons/obj/weapons/grenade.dmi', "improvised_grenade_tape")
+		tape_overlay.color = tape_color
+		. += tape_overlay
 
-	for(var/mob/living/carbon/C in range(1, get_turf(src)))
-		to_chat(C, span_warning("Вас облило содержимым [declent_ru(ACCUSATIVE)]!"))
-		reagents.reaction(C, REAGENT_TOUCH)
-		C.adjust_wet_stacks(max(1, times_shaken))
+	if(fuse_timer)
+		. += mutable_appearance('icons/obj/weapons/grenade.dmi', "improvised_grenade_fuse_active")
 
-	reagents.remove_any(times_shaken / 5 * reagents.total_volume)
-
-/obj/item/reagent_containers/cup/soda_cans/proc/handle_bursting(mob/user)
-	if(times_shaken != 5 || canopened)
+/obj/item/reagent_containers/cup/soda_cans/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
+	. = ..()
+	if(. || is_open_container() || !reagents.total_volume || tape_color) // if it was caught, already opened, or has nothing in it
 		return
 
-	if(!can_burst)
-		can_burst = TRUE
-		burst_chance = 5
+	fizziness += SODA_FIZZINESS_THROWN
+	if(!prob(fizziness))
 		return
 
-	if(burst_chance < 50)
-		burst_chance += 5
+	burst_soda(hit_atom, hide_message = TRUE)
+	visible_message(span_danger("От удара о [hit_atom.declent_ru(ACCUSATIVE)] [declent_ru(NOMINATIVE)] лопается, разливая содержимое вокруг!"))
+	crush(loc)
+	moveToNullspace()
+	QDEL_IN(src, 1 SECONDS) // give it a second so it can still be logged for the throw impact
 
-	if(prob((burst_chance)))
-		if(user)
-			fizzy_open(user, burstopen = TRUE)
-		else
-			fizzy_open(burstopen = TRUE)
+/obj/item/reagent_containers/cup/soda_cans/attack_self(mob/user)
+	if(fuse_timer)
+		balloon_alert(user, "фитиль горит!")
+		return
 
-/obj/item/reagent_containers/cup/soda_cans/proc/reset_shakable()
-	can_shake = TRUE
+	if(!is_drainable())
+		open_soda(user)
+		return
 
-/obj/item/reagent_containers/cup/soda_cans/proc/reset_shaken()
-	times_shaken--
-	if(can_burst)
-		can_burst = FALSE
-		burst_chance = 0
-	if(times_shaken)
-		addtimer(CALLBACK(src, PROC_REF(reset_shaken)), (70 - (times_shaken * 10)) SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_NO_HASH_WAIT)
+	return ..()
+
+/obj/item/reagent_containers/cup/soda_cans/attack_self_secondary(mob/user)
+	if(!is_drainable())
+		playsound(src, 'sound/items/can/can_shake.ogg', 50, TRUE)
+		user.visible_message(
+			span_warning("[user] встряхива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]!"),
+			span_warning("Вы встряхиваете [declent_ru(ACCUSATIVE)]!"),
+			vision_distance = 2,
+		)
+		fizziness += SODA_FIZZINESS_SHAKE
+		return
+	return ..()
+
+#undef SODA_FIZZINESS_THROWN
+#undef SODA_FIZZINESS_SHAKE
 
 
 // MARK: Can Types
@@ -503,7 +668,7 @@
 	name = "T-Borg's Tonic Water"
 	desc = "Вкус странный, но, по крайней мере, хинин держит Космическую Малярию на расстоянии."
 	icon_state = "tonic"
-	list_reagents = list(/datum/reagent/consumable/drink/cold = 50)
+	list_reagents = list(/datum/reagent/consumable/drink/cold/tonic = 50)
 
 /obj/item/reagent_containers/cup/soda_cans/tonic/get_ru_names()
 	return alist(
@@ -545,67 +710,4 @@
 		ACCUSATIVE = "банку синтанола \"Биб Классический\"",
 		INSTRUMENTAL = "банкой синтанола \"Биб Классический\"",
 		PREPOSITIONAL = "банке синтанола \"Биб Классический\"",
-	)
-
-// MARK: Bottler Stuff
-/obj/item/reagent_containers/cup/soda_cans/bottler
-	name = "generic beverage container"
-	desc = "Это даже не должно быть заспавненным. Позор тебе, педаль."
-	icon_state = "glass_bottle"
-	fill_icon_thresholds = list(1, 10, 20, 30, 40, 50)
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/get_ru_names()
-	return alist(
-		NOMINATIVE = "ёмкость для стандартного напитка",
-		GENITIVE = "ёмкости для стандартного напитка",
-		DATIVE = "ёмкости для стандартного напитка",
-		ACCUSATIVE = "ёмкость для стандартного напитка",
-		INSTRUMENTAL = "ёмкостью для стандартного напитка",
-		PREPOSITIONAL = "ёмкости для стандартного напитка",
-	)
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/glass_bottle
-	name = "glass bottle"
-	desc = "Стеклянная бутылка, подходящая для напитков."
-	is_glass = 1
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/glass_bottle/get_ru_names()
-	return alist(
-		NOMINATIVE = "стеклянная бутылка",
-		GENITIVE = "стеклянной бутылки",
-		DATIVE = "стеклянной бутылке",
-		ACCUSATIVE = "стеклянную бутылку",
-		INSTRUMENTAL = "стеклянной бутылкой",
-		PREPOSITIONAL = "стеклянной бутылке",
-	)
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/plastic_bottle
-	name = "plastic bottle"
-	desc = "Пластиковая бутылка, подходящая для напитков."
-	icon_state = "plastic_bottle"
-	is_plastic = 1
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/plastic_bottle/get_ru_names()
-	return alist(
-		NOMINATIVE = "пластиковая бутылка",
-		GENITIVE = "пластиковой бутылки",
-		DATIVE = "пластиковой бутылке",
-		ACCUSATIVE = "пластиковую бутылку",
-		INSTRUMENTAL = "пластиковой бутылкой",
-		PREPOSITIONAL = "пластиковой бутылке",
-	)
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/metal_can
-	name = "metal can"
-	desc = "A metal can suitable for beverages."
-	icon_state = "metal_can"
-
-/obj/item/reagent_containers/cup/soda_cans/bottler/metal_can/get_ru_names()
-	return alist(
-		NOMINATIVE = "металлическая банка",
-		GENITIVE = "металлической банки",
-		DATIVE = "металлической банке",
-		ACCUSATIVE = "металлическую банку",
-		INSTRUMENTAL = "металлической банкой",
-		PREPOSITIONAL = "металлической банке",
 	)

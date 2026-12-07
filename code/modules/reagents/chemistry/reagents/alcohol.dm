@@ -2243,6 +2243,31 @@
 	drink_desc = "Будьте осторожны с биржей, иначе наступит \"чёрный вторник\"."
 	taste_description = "катастрофы"
 
+/datum/reagent/consumable/ethanol/moonlight_skuma
+	name = "Мун'дрин"
+	id = "moonlight_skuma"
+	description = "Мун'лин двойной дистилляции. Мягкий мятный вкус, который любят все таяры. Используется в коктейлях."
+	color = "#6734df"
+	taste_description = "алкоголя и мяты"
+	drink_icon = "moonlight_skuma"
+	drink_name = "Мун'дрин"
+	drink_desc = "Мун'лин двойной дистилляции. Мягкий мятный вкус, который любят все таяры. Используется в коктейлях."
+	addiction_chance = 2
+	alcohol_perc = 0.5
+
+/datum/reagent/consumable/ethanol/moonlight_skuma/on_mob_life(mob/living/M)
+	var/update_flags = STATUS_UPDATE_NONE
+	M.Druggy(60 SECONDS)
+	M.Dizzy(10 SECONDS)
+	if(prob(15))
+		M.emote(pick("twitch", "giggle"))
+		M.Dizzy(6 SECONDS)
+	if(prob(5))
+		M.Jitter(10 SECONDS)
+		M.emote("smile")
+		to_chat(M, span_notice("Вы испытываете приятные, тёплые чувства, словно вы дома..."))
+	return ..() | update_flags
+
 /datum/reagent/consumable/ethanol/blue_moondrin
 	name = "Илукский Синий Мун`дрин"
 	id = "blue_moondrin"

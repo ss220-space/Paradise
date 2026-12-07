@@ -4965,24 +4965,6 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		PREPOSITIONAL = "ящике с костюмами пчеловода",
 	)
 
-//Bottler
-/datum/supply_packs/organic/bottler
-	name = "Аппарат для разлива"
-	contains = list(
-		/obj/machinery/bottler,
-		/obj/item/wrench,
-	)
-	cost = 20
-	containername = "ящик с аппаратом для разлива"
-	container_ru_names = alist(
-		NOMINATIVE = "ящик с аппаратом для разлива",
-		GENITIVE = "ящика с аппаратом для разлива",
-		DATIVE = "ящику с аппаратом для разлива",
-		ACCUSATIVE = "ящик с аппаратом для разлива",
-		INSTRUMENTAL = "ящиком с аппаратом для разлива",
-		PREPOSITIONAL = "ящике с аппаратом для разлива",
-	)
-
 /datum/supply_packs/organic/botdisk
 	name = "Пустые ботанические дискеты"
 	containername = "ящик пустых ботанических дискет"

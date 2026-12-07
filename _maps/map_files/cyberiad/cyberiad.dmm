@@ -4428,7 +4428,6 @@
 /area/station/commons/arcade)
 "aFK" = (
 /obj/structure/table/wood,
-/obj/machinery/bottler,
 /obj/machinery/requests_console{
 	department = "Bar";
 	departmentType = 2;

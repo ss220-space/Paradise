@@ -45575,13 +45575,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/servicegen)
-"soV" = (
-/obj/structure/table/wood,
-/obj/machinery/bottler,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/coldcolony/malta/resid_serv/bar)
 "soZ" = (
 /turf/simulated/wall,
 /area/coldcolony/malta/resid_serv/clownoffice)
@@ -55560,7 +55553,6 @@
 /area/coldcolony/ruin/abandoned_house)
 "wkV" = (
 /obj/structure/table/wood,
-/obj/machinery/bottler,
 /obj/machinery/light{
 	active_power_usage = 0;
 	dir = 1;
@@ -89086,7 +89078,7 @@ xrx
 dgw
 pHU
 efO
-soV
+uaO
 xrx
 weS
 hfA

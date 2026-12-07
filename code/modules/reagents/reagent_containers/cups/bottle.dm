@@ -1401,8 +1401,39 @@
 
 /obj/item/reagent_containers/cup/bottle/syrup_bottle/examine(mob/user)
 	. = ..()
+	. += span_notice("Используйте [EXAMINE_HINT("ALT+ЛКМ")], чтобы [is_open_container() ? "надеть" : "снять"] крышку-дозатор.")
 	. += span_notice("Используйте контейнер на [declent_ru(PREPOSITIONAL)], чтобы переместить в него содержимое бутылки.")
-	return
+
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
+	. = ..()
+
+	context[SCREENTIP_CONTEXT_ALT_LMB] = is_open_container() ? "Надеть крышку-дозатор" : "Снять крышку-дозатор"
+	if(!is_open_container() && held_item?.is_refillable())
+		context[SCREENTIP_CONTEXT_LMB] = "Использовать дозатор"
+
+	return CONTEXTUAL_SCREENTIP_SET
+
+//when you attack the syrup bottle with a container it refills it
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!is_open_container() && tool.is_refillable())
+		return refillable_act(user, tool)
+	return ..()
+
+/obj/item/reagent_containers/cup/bottle/syrup_bottle/proc/refillable_act(mob/user, obj/item/tool)
+	if(!reagents.total_volume)
+		balloon_alert(user, "пусто!")
+		return ITEM_INTERACT_BLOCKING
+	if(tool.reagents.holder_full())
+		balloon_alert(user, "контейнер полон!")
+		return ITEM_INTERACT_BLOCKING
+
+	var/transfer_amount = round(reagents.trans_to(tool, amount_per_transfer_from_this), CHEMICAL_VOLUME_ROUNDING)
+	if(transfer_amount)
+		balloon_alert(user, "перемещено [transfer_amount] единиц[DECL_A_Y_0(transfer_amount)] вещества")
+	flick("syrup_anim", src)
+	tool.update_appearance()
+	update_appearance()
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/cup/bottle/syrup_bottle/update_icon_state()
 	. = ..()
@@ -1421,31 +1452,6 @@
 
 	update_appearance()
 	return CLICK_ACTION_SUCCESS
-
-//when you attack the syrup bottle with a container it refills it
-/obj/item/reagent_containers/cup/bottle/syrup_bottle/attackby(obj/item/attacking_item, mob/user, params)
-
-	if(is_open_container())
-		return ..()
-
-	if(!check_allowed_items(attacking_item, target_self = TRUE))
-		return ATTACK_CHAIN_PROCEED
-
-	if(attacking_item.is_refillable())
-		if(!reagents.total_volume)
-			user.balloon_alert(user, "пусто!")
-			return ATTACK_CHAIN_PROCEED_SUCCESS
-
-		if(attacking_item.reagents.holder_full())
-			user.balloon_alert(user, "контейнер полон!")
-			return ATTACK_CHAIN_PROCEED_SUCCESS
-		var/transfer_amount = reagents.trans_to(attacking_item, amount_per_transfer_from_this)
-		balloon_alert(user, "перемещено [transfer_amount] единиц[DECL_A_Y_0(transfer_amount)] вещества")
-		flick("syrup_anim", src)
-
-	attacking_item.update_icon()
-	update_icon()
-	return ATTACK_CHAIN_PROCEED_SUCCESS
 
 
 //types of syrups

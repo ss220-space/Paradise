@@ -826,3 +826,11 @@
 		'sound/weapons/bulletflyby2.ogg',
 		'sound/weapons/bulletflyby3.ogg',
 	)
+
+/datum/sound_effect/can_open
+	key = SFX_CAN_OPEN
+	file_paths = list(
+		'sound/items/can/can_open1.ogg',
+		'sound/items/can/can_open2.ogg',
+		'sound/items/can/can_open3.ogg',
+	)

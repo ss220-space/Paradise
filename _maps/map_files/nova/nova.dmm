@@ -126298,7 +126298,6 @@
 /area/station/ai/satellite/exterior)
 "vCH" = (
 /obj/structure/table/wood,
-/obj/machinery/bottler,
 /obj/machinery/light,
 /turf/simulated/floor/plasteel/grimy,
 /area/station/service/bar)

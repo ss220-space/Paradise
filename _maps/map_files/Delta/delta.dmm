@@ -105826,7 +105826,6 @@
 /area/station/engineering/gravity_generator)
 "vYS" = (
 /obj/structure/table/wood,
-/obj/machinery/bottler,
 /obj/machinery/camera{
 	c_tag = "Bar Backroom"
 	},

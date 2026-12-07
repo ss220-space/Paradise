@@ -2448,7 +2448,6 @@
 /area/syndicate/unpowered/syndicate_space_base/medbay/morgue)
 "cLB" = (
 /obj/structure/table/wood,
-/obj/machinery/bottler,
 /turf/simulated/floor/wood,
 /area/syndicate/unpowered/syndicate_space_base/bar/storage)
 "cLV" = (

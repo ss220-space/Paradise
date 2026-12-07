@@ -8175,7 +8175,6 @@
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/special_operations)
 "eeb" = (
-/obj/machinery/bottler,
 /obj/structure/table,
 /obj/structure/curtain/open/shower/security{
 	pixel_x = -32
