@@ -245,7 +245,8 @@
 	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
 		return FALSE
-	special_grab_attack(grabbed_thing, grabber)
+	if(!special_grab_attack(grabbed_thing, grabber))
+		return FALSE
 	return TRUE
 
 /obj/machinery/kitchen_machine/proc/special_grab_attack(atom/movable/grabbed_thing, mob/living/grabber)

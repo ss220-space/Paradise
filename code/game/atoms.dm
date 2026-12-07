@@ -796,7 +796,7 @@
  * * grabber - Mob performing grab attack.
  * * grabbed_thing - Movable pulled by grabber, equals to grabber.pulling.
  *
- * Return `FALSE` to skip further actions in unarmed attack chain.
+ * Return `TRUE` if the grab attack was performed (applies click cooldown), `FALSE` otherwise. The unarmed attack chain stops in both cases.
  * Sends COMSIG_ATOM_GRAB_ATTACK to src.
  */
 /atom/proc/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)

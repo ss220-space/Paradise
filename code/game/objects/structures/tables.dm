@@ -257,7 +257,7 @@
 	if(isitem(grabbed_thing))
 		if(step(grabbed_thing, get_dir(grabbed_thing.loc, loc)))
 			grabber.stop_pulling()
-		return FALSE
+		return TRUE
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
 		return FALSE
 	tablepush(grabbed_thing, grabber)

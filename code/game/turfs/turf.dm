@@ -888,6 +888,8 @@
 
 /turf/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = ..()
+	if(. & COMPONENT_CANCEL_GRAB_ATTACK)
+		return TRUE
 	return grabber.Move_Pulled(src)
 
 /// Generates a space underlay for a turf

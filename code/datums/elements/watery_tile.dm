@@ -77,7 +77,7 @@
 	var/mob/living/victim = grabbed_thing
 	if(victim.loc != source)
 		if(victim.Adjacent(source))
-			return grabber.Move_Pulled(source)
+			return COMPONENT_CANCEL_GRAB_ATTACK
 		return FALSE
 
 	if(DOING_INTERACTION_WITH_TARGET(grabber, victim))
@@ -91,8 +91,6 @@
 		return
 
 	while(!QDELETED(victim) && !QDELETED(grabber) && victim.stat != DEAD && victim.loc == source)
-		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
-			break
 		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
 		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
@@ -103,19 +101,29 @@
 			span_danger("Где-то слышны булькающие звуки и всплески воды.")
 		)
 		playsound(victim.loc, 'sound/effects/slosh.ogg', 25, TRUE)
+		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
+			break
 		if(!do_after(grabber, 2 SECONDS, victim, NONE))
 			grabber.balloon_alert(grabber, "не двигайтесь!")
+			break
+		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
 			break
 		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 			break
 		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
-		victim.adjustOxyLoss(15)
-		playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
+		add_attack_logs(grabber, victim, "trying to drown")
+		if(!victim.internal && !victim.external)
+			victim.AdjustLoseBreath(3.5 SECONDS)
+			victim.adjustOxyLoss(10)
+			playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
 
 /datum/element/watery_tile/proc/knockdown_drowning_victim(turf/source, mob/living/victim, mob/living/grabber, time_to_knockdown = 2 SECONDS, knockdown_time = 2.5 SECONDS)
 	if(IS_HORIZONTAL(victim))
 		return TRUE
+
+	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
+		return FALSE
 
 	grabber.visible_message(
 		span_danger("[DECLENT_RU_CAP(grabber, NOMINATIVE)] пыта[PLUR_ET_YUT(grabber)]ся сбить с ног [victim.declent_ru(ACCUSATIVE)]."),
@@ -125,13 +133,14 @@
 	if(!do_after(grabber, time_to_knockdown, victim))
 		return FALSE
 
+	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
+		return FALSE
+
 	if(QDELETED(victim) || QDELETED(grabber) || victim.loc != source)
 		return FALSE
 
 	victim.apply_effect(knockdown_time, KNOCKDOWN)
 	victim.set_resting(TRUE, instant = TRUE)
-	return TRUE
-
 	return TRUE
 
 ///Added by the watery_tile element. Keep adding wet stacks over time until removed from the watery turf.
