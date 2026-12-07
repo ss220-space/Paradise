@@ -116,7 +116,6 @@
 	var/mob/living/simple_animal/hostile/ridden_gutlunch = ridden
 	ridden_gutlunch.GiveTarget(null)
 	GLOB.move_manager.stop_looping(ridden_gutlunch)
-	// TRAIT_AI_PAUSED does not pull a running AI out of GLOB.simple_animals[AI_ON], so drop the current target and path.
 	var/mob/living/living_rider = rider
 	living_rider.add_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, y_add = living_rider.get_mob_buckling_height(ridden), animate = FALSE)
 	RegisterSignal(rider, COMSIG_LIVING_LIFE, PROC_REF(warm_up_rider))
@@ -127,17 +126,24 @@
 	to_chat(rider, span_notice("Вы чувствуете, как от [ridden.declent_ru(GENITIVE)] под вами разливается приятное тепло."))
 
 /datum/component/riding/creature/gutlunch/handle_unbuckle(mob/living/rider)
-	var/mob/living/simple_animal/ridden = parent
 	UnregisterSignal(rider, COMSIG_LIVING_LIFE)
-	. = ..()
-	if(ridden.AIStatus == AI_OFF)
-		ridden.toggle_ai(AI_ON)
+	return ..()
 
 /datum/component/riding/creature/gutlunch/Destroy(force)
 	var/atom/movable/movable_parent = parent
 	if(movable_parent.has_buckled_mobs())
 		for(var/mob/living/rider as anything in movable_parent.buckled_mobs)
 			UnregisterSignal(rider, COMSIG_LIVING_LIFE)
+	return ..()
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/Goto(target, delay, minimum_distance, timeout)
+	if(LAZYLEN(buckled_mobs))
+		return
+	return ..()
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/toggle_ai(togglestatus)
+	if(LAZYLEN(buckled_mobs))
+		return
 	return ..()
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/handle_automated_action()
