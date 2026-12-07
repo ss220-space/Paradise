@@ -307,7 +307,7 @@
 	if(!..())
 		return FALSE
 
-	if((locate(/obj/item/borg/upgrade/jaunter) in robot.upgrades) || (locate(/obj/item/wormhole_jaunter/cyborg) in robot.module.modules))
+	if(locate(/obj/item/wormhole_jaunter/cyborg) in robot.module.modules)
 		if(user)
 			to_chat(user, span_warning("В этом киборге уже установлен генератор червоточин!"))
 		return FALSE
