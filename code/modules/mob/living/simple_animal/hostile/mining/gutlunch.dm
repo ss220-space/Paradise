@@ -40,7 +40,7 @@
 	stat_exclusive = TRUE
 	robust_searching = TRUE
 	search_objects = 3 //Ancient simplemob AI shitcode. This makes them ignore all other mobs.
-	del_on_death = FALSE // Corpses stay behind, so the necropolis tendrils have something to swallow.
+	del_on_death = TRUE
 	deathmessage = "заваливается на бок."
 
 	animal_species = /mob/living/simple_animal/hostile/asteroid/gutlunch
@@ -97,7 +97,6 @@
 	target.remove_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, animate = FALSE)
 
 /datum/component/riding/creature/gutlunch
-	can_be_driven = TRUE
 	vehicle_move_delay = GUTLUNCH_RIDE_STEP_DELAY
 	/// Step delay of a ridden gutlunch on Lavaland, in deciseconds. A var on top of the define, so the speed can be tuned on a running server with VV instead of a recompile.
 	var/lavaland_step_delay = GUTLUNCH_RIDE_STEP_DELAY
@@ -113,12 +112,14 @@
 
 /datum/component/riding/creature/gutlunch/post_vehicle_mob_buckle(atom/movable/ridden, atom/movable/rider)
 	. = ..()
-	ridden.remove_filter("immerse_mask")
-	rider.remove_filter("immerse_mask")
+	var/mob/living/simple_animal/hostile/ridden_gutlunch = ridden
+	ridden_gutlunch.lose_target()
+	GLOB.move_manager.stop_looping(ridden_gutlunch)
+	// TRAIT_AI_PAUSED does not pull a running AI out of GLOB.simple_animals[AI_ON], so drop the current target and path.
 	var/mob/living/living_rider = rider
 	living_rider.add_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, y_add = living_rider.get_mob_buckling_height(ridden), animate = FALSE)
 	RegisterSignal(rider, COMSIG_LIVING_LIFE, PROC_REF(warm_up_rider))
-	ridden.visible_message(
+	rider.visible_message(
 		span_notice("[rider] взгроможда[PLUR_ET_YUT(rider)]ся на [ridden.declent_ru(ACCUSATIVE)]."),
 		span_notice("Вы взгромождаетесь на [ridden.declent_ru(ACCUSATIVE)]."),
 	)
@@ -133,6 +134,11 @@
 	if(movable_parent.has_buckled_mobs())
 		for(var/mob/living/rider as anything in movable_parent.buckled_mobs)
 			UnregisterSignal(rider, COMSIG_LIVING_LIFE)
+	return ..()
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/handle_automated_action()
+	if(LAZYLEN(buckled_mobs))
+		return FALSE
 	return ..()
 
 // Pixel offsets and layer put the rider on the gutlunch's back instead of on top of its sprite.
@@ -238,6 +244,7 @@
 	name = "gubbuck"
 	desc = "Самец кишкожора, питающийся сырым мясом. Часто встречается рядом с пеплоходцами."
 	gender = MALE
+	del_on_death = FALSE
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/get_ru_names()
 	return alist(
@@ -255,10 +262,17 @@
 	update_transform(0.85)
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/gutlunch)
 
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/buckle_mob(mob/living/target, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
+	if(!force && !iscarbon(target))
+		balloon_alert_to_viewers("не удержится!")
+		return FALSE
+	return ..()
+
 //Lady gutlunch. They make the babby.
 /mob/living/simple_animal/hostile/asteroid/gutlunch/guthen
 	name = "guthen"
 	gender = FEMALE
+	del_on_death = FALSE
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/guthen/get_ru_names()
 	return alist(
@@ -297,6 +311,8 @@
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch/Life()
 	..()
+	if(stat == DEAD) // A corpse must not grow into a live adult.
+		return
 	growth++
 	if(growth > 50) //originally used a timer for this but was more problem that it's worth.
 		growUp()
