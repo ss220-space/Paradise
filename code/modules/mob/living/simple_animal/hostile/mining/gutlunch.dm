@@ -96,6 +96,10 @@
 	. = ..()
 	target.remove_offsets(GUTLUNCH_RIDER_HEIGHT_SOURCE, animate = FALSE)
 
+/mob/living/simple_animal/hostile/asteroid/gutlunch/revive()
+	. = ..()
+	transform = matrix()
+
 /datum/component/riding/creature/gutlunch
 	vehicle_move_delay = GUTLUNCH_RIDE_STEP_DELAY
 	/// Step delay of a ridden gutlunch on Lavaland, in deciseconds. A var on top of the define, so the speed can be tuned on a running server with VV instead of a recompile.
@@ -166,9 +170,13 @@
 	)
 
 /datum/component/riding/creature/gutlunch/driver_move(atom/movable/movable_parent, mob/living/user, direction)
+	var/mob/living/living_parent = movable_parent
+	if(!(living_parent.mobility_flags & MOBILITY_MOVE))
+		return COMPONENT_DRIVER_BLOCK_MOVE
 	vehicle_move_delay = get_step_delay(movable_parent)
 	return ..()
 
+/// Returns the step delay in deciseconds for a ridden gutlunch: an amble off Lavaland, slower in lava.
 /datum/component/riding/creature/gutlunch/proc/get_step_delay(atom/movable/movable_parent)
 	if(!is_on_lavaland(movable_parent))
 		return off_lavaland_step_delay
@@ -176,9 +184,11 @@
 		return lava_step_delay
 	return lavaland_step_delay
 
+/// Returns TRUE if the gutlunch is on Lavaland or in the Bubblegum arena, where riding is fast.
 /datum/component/riding/creature/gutlunch/proc/is_on_lavaland(atom/movable/movable_parent)
 	return is_mining_level(movable_parent.z) || istype(get_area(movable_parent), /area/ruin/space/bubblegum_arena)
 
+/// COMSIG_LIVING_LIFE handler: drags the rider's temperature to normal, and the core too for cold-blooded riders.
 /datum/component/riding/creature/gutlunch/proc/warm_up_rider(mob/living/rider, seconds_per_tick)
 	SIGNAL_HANDLER
 
@@ -275,6 +285,12 @@
 	add_atom_colour(pick("#E39FBB", "#D97D64", "#CF8C4A"), FIXED_COLOUR_PRIORITY)
 	update_transform(0.85)
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/gutlunch)
+
+/mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/revive()
+	. = ..()
+	var/matrix/upright = matrix()
+	upright.Scale(0.85)
+	transform = upright
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/buckle_mob(mob/living/target, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	if(!force && !iscarbon(target))
