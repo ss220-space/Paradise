@@ -414,6 +414,12 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 		))
 	data["connected_players"] = connected_list
 
+	var/list/leaderboard = list()
+	for(var/player_key in GLOB.dance_arcade_registered_players)
+		leaderboard += list(GLOB.dance_arcade_registered_players[player_key])
+	data["leaderboard"] = leaderboard
+	return data
+
 /obj/machinery/dance_arcade/ui_static_data(mob/user)
 	var/list/data = list()
 	var/list/tracks_data = list()
@@ -427,11 +433,6 @@ GLOBAL_VAR_INIT(next_dance_audio_channel, 77)
 	data["tracks"] = tracks_data
 	return data
 
-	var/list/leaderboard = list()
-	for(var/player_key in GLOB.dance_arcade_registered_players)
-		leaderboard += list(GLOB.dance_arcade_registered_players[player_key])
-	data["leaderboard"] = leaderboard
-	return data
 /obj/machinery/dance_arcade/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
