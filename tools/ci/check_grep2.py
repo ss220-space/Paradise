@@ -486,7 +486,9 @@ def check_new_definitions_count(lines, filename):
             failures.append(Failure(filename, line_no, f"Found excessive New() definition. It should be replaced with Initialize(mapload)."))
     return failures
 
-RAW_BLACKBOARD_WRITE = re.compile(r"\bblackboard\[[^\]\n]*\](?:\[[^\]\n]*\])*\s*(?:\|\||[+\-|&])?=(?!=)")
+# An index may hold one level of nested brackets: blackboard[keys[i]].
+BLACKBOARD_INDEX = r"\[(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]"
+RAW_BLACKBOARD_WRITE = re.compile(rf"\bblackboard{BLACKBOARD_INDEX}(?:{BLACKBOARD_INDEX})*\s*(?:\|\||[+\-|&])?=(?!=)")
 RAW_BLACKBOARD_WRITE_OWNER = "code/datums/ai/_ai_controller.dm"
 RAW_BLACKBOARD_WRITE_ALLOWLIST = "tools/ci/blackboard_raw_writes_allowlist.txt"
 def load_raw_blackboard_write_allowlist():
@@ -500,6 +502,24 @@ def load_raw_blackboard_write_allowlist():
             allowed[(path, text)] += 1
     return allowed
 
+def strip_line_comment(line):
+    """Returns the line up to its // comment, skipping // inside a "..." or '...' string."""
+    quote = None
+    escaped = False
+    for idx, char in enumerate(line):
+        if escaped:
+            escaped = False
+        elif quote:
+            if char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+        elif char in "\"'":
+            quote = char
+        elif line.startswith("//", idx):
+            return line[:idx]
+    return line
+
 def check_raw_blackboard_writes(lines, filename):
     path = os.path.normpath(filename).replace(os.path.sep, "/")
     if path == RAW_BLACKBOARD_WRITE_OWNER:
@@ -507,7 +527,9 @@ def check_raw_blackboard_writes(lines, filename):
     failures = []
     allowed = None
     for idx, line in enumerate(lines):
-        code = line.split("//", 1)[0]
+        if "blackboard[" not in line:
+            continue
+        code = strip_line_comment(line)
         if not RAW_BLACKBOARD_WRITE.search(code):
             continue
         if allowed is None:

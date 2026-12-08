@@ -296,7 +296,9 @@ multiple modular subtrees with behaviors
 } while(FALSE)
 
 /**
- * Stops following the deletion of a datum once no key of this controller holds it
+ * Stops following the deletion of a datum once no controller tracks it
+ *
+ * A controller whose keys no longer hold the datum keeps its signal while another controller still tracks it: on deletion the handler finds nothing to remove, and the registration goes away when the datum or this controller is deleted.
  *
  * * tracked_datum - something being removed from an ai blackboard
  * * key - the associated key
@@ -305,7 +307,7 @@ multiple modular subtrees with behaviors
 	if(isdatum(tracked_datum)) { \
 		var/datum/_tracked_datum = tracked_datum; \
 		REMOVE_TRAIT(_tracked_datum, TRAIT_AI_TRACKING, "[UID()]_[key]"); \
-		if(!is_tracking_datum(_tracked_datum)) { \
+		if(!HAS_TRAIT(_tracked_datum, TRAIT_AI_TRACKING)) { \
 			UnregisterSignal(_tracked_datum, COMSIG_QDELETING); \
 		}; \
 	}; \
@@ -313,18 +315,6 @@ multiple modular subtrees with behaviors
 
 /// Trait whose sources are "[controller UID]_[blackboard key]", one for each key that tracks the datum.
 #define TRAIT_AI_TRACKING "tracked_by_ai"
-
-/**
- * Returns TRUE if any blackboard key of this controller still tracks the datum.
- *
- * * tracked - the datum to look up
- */
-/datum/ai_controller/proc/is_tracking_datum(datum/tracked)
-	var/prefix = "[UID()]_"
-	for(var/source in tracked._status_traits?[TRAIT_AI_TRACKING])
-		if(findtext(source, prefix) == 1)
-			return TRUE
-	return FALSE
 
 /// Returns TRUE if the value is a datum that is being deleted or already deleted.
 /datum/ai_controller/proc/is_deleted_datum(value)
@@ -444,14 +434,16 @@ multiple modular subtrees with behaviors
 		var/list/next_to_clear = remove_queue[index]
 		for(var/inner_value in next_to_clear)
 			var/associated_value = next_to_clear[inner_value]
-			// Nested lists go to the queue, so references inside them are removed too.
-			if(islist(inner_value) && length(inner_value))
-				UNTYPED_LIST_ADD(remove_queue, inner_value)
+			// Nested lists go to the queue, so references inside them are removed too. A list already queued is skipped, so a list that holds itself can't loop forever.
+			if(islist(inner_value))
+				if(length(inner_value) && !(inner_value in remove_queue))
+					UNTYPED_LIST_ADD(remove_queue, inner_value)
 			else if(inner_value == source)
 				next_to_clear -= inner_value
 
-			if(islist(associated_value) && length(associated_value))
-				UNTYPED_LIST_ADD(remove_queue, associated_value)
+			if(islist(associated_value))
+				if(length(associated_value) && !(associated_value in remove_queue))
+					UNTYPED_LIST_ADD(remove_queue, associated_value)
 			else if(associated_value == source)
 				next_to_clear -= inner_value
 

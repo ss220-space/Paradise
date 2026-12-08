@@ -635,7 +635,7 @@
 	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the live mob it was opened on")
 	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the live mob it was opened on")
 
-/// Checks that an AI blackboard key set through the API lets go of its datum when cleared or when the datum is deleted, and that the tracking signal stays while another key of the same controller holds the datum.
+/// Checks that an AI blackboard key set through the API lets go of its datum when cleared or when the datum is deleted, and that the tracking signal stays while another key or another controller holds the datum.
 /datum/unit_test/room_test/ai_blackboard_tracks_deleted_datum
 
 /datum/unit_test/room_test/ai_blackboard_tracks_deleted_datum/Run()
@@ -666,11 +666,6 @@
 	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
 
 	other_controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
-	var/other_refs = refcount(target)
-	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
-	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
-	TEST_ASSERT_EQUAL(refcount(target), other_refs, "A controller kept its tracking signal on a datum only another controller still holds")
-
 	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
 	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, target)
 	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
@@ -679,6 +674,51 @@
 		TEST_FAIL("A key kept its deleted datum after another key of the same controller was cleared")
 	if(other_controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == target)
 		TEST_FAIL("The other controller kept the deleted datum")
+
+	// A controller that clears a datum another controller still tracks keeps its deletion signal until the datum or this controller is deleted.
+	var/obj/item/shared = allocate(/obj/item/crowbar)
+	other_controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, shared)
+	var/other_refs = refcount(shared)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, shared)
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	QDEL_NULL(monkey.ai_controller)
+	TEST_ASSERT_EQUAL(refcount(shared), other_refs, "A deleted controller kept its tracking signal on a datum another controller still holds")
+
+/// Checks that a deleted datum leaves every list of the blackboard when a list holds itself, as an item, as an associated value and through another list.
+/datum/unit_test/room_test/ai_blackboard_forgets_deleted_datum_in_cyclic_lists
+
+/datum/unit_test/room_test/ai_blackboard_forgets_deleted_datum_in_cyclic_lists/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/target = allocate(/obj/item/screwdriver)
+	var/list/outer = list()
+	var/list/inner = list(target)
+	UNTYPED_LIST_ADD(outer, outer)
+	UNTYPED_LIST_ADD(outer, inner)
+	UNTYPED_LIST_ADD(outer, target)
+	UNTYPED_LIST_ADD(inner, outer)
+	outer["self"] = outer
+
+	// The press key registers the deletion signal; the list key holds the cycle the handler walks.
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, outer)
+	var/started = REALTIMEOFDAY
+	qdel(target)
+	var/walk_time = REALTIMEOFDAY - started
+	var/left_in_inner = (target in inner)
+	var/left_in_outer = (target in outer)
+	// A list that holds itself is never garbage collected.
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET)
+	outer.Cut()
+	inner.Cut()
+	if(left_in_outer)
+		TEST_FAIL("A deleted datum stayed in a blackboard list that holds itself")
+	if(left_in_inner)
+		TEST_FAIL("A deleted datum stayed in a blackboard list reached only through a cycle")
+	// The target leaves the lists on the first pass either way. A walk that queues the same list again and again ends only when BYOND can't grow the queue any more, minutes later.
+	if(walk_time > 10 SECONDS)
+		TEST_FAIL("Removing a deleted datum from blackboard lists that hold themselves took [walk_time / 10] seconds")
 
 /// Checks that a list key lets go of an inner value replaced through the API once no other entry of the list holds it, as a key or a value, and that number entries in the list are skipped.
 /datum/unit_test/room_test/ai_blackboard_untracks_replaced_list_value
