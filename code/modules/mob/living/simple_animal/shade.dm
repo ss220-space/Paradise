@@ -85,8 +85,8 @@
 	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 	/// Ckey of the master. Kept for logs and messages.
 	var/master
-	/// Body of the master. Nulled by COMSIG_QDELETING when the body is deleted.
-	var/mob/living/carbon/human/master_mob
+	/// Weak reference to the body of the master. Resolve it before use.
+	var/datum/weakref/master_ref
 	/// Healing spell owned by the spirit.
 	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
 	/// Teleportation spell owned by the spirit.
@@ -107,25 +107,19 @@
 	QDEL_NULL(spell_heal)
 	QDEL_NULL(spell_teleport)
 	QDEL_NULL(spell_message)
-	if(master_mob)
-		UnregisterSignal(master_mob, COMSIG_QDELETING)
-		master_mob = null
+	master_ref = null
 	return ..()
 
-/// Binds the spirit to a new master body. Unregisters the old body and subscribes to its deletion
+/// Binds the spirit to a new master body. Only humans are remembered.
 /mob/living/simple_animal/shade/talisman/proc/set_master(mob/living/new_master)
-	if(master_mob)
-		UnregisterSignal(master_mob, COMSIG_QDELETING)
 	var/mob/living/carbon/human/human_master = new_master
-	master_mob = ishuman(human_master) ? human_master : null
+	master_ref = ishuman(human_master) ? WEAKREF(human_master) : null
 	master = new_master?.ckey
-	if(master_mob)
-		RegisterSignal(master_mob, COMSIG_QDELETING, PROC_REF(clear_master_mob))
 
-/// Signal handler: forgets the master body once it is deleted.
-/mob/living/simple_animal/shade/talisman/proc/clear_master_mob(datum/source)
-	SIGNAL_HANDLER
-	master_mob = null
+/// Returns the master body, or null if it is gone.
+/mob/living/simple_animal/shade/talisman/proc/get_master_mob()
+	var/mob/living/carbon/human/master_mob = master_ref?.resolve()
+	return master_mob
 
 /// Grants the talisman spells to the spirit. Called once a player possesses it, so the buttons land on their hud.
 /mob/living/simple_animal/shade/talisman/proc/grant_talisman_spells()
@@ -135,6 +129,7 @@
 
 /// Returns TRUE if the talisman item is currently worn on the master.
 /mob/living/simple_animal/shade/talisman/proc/talisman_worn_by_master()
+	var/mob/living/carbon/human/master_mob = get_master_mob()
 	if(!master_mob)
 		return FALSE
 	var/obj/item/clothing/accessory/necklace/hierophant_talisman/talisman = loc

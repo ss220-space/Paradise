@@ -333,10 +333,11 @@
 		to_chat(user, span_hierophant("Всё ещё ищу подходящую душу для вас..."))
 		return
 	if(slave)
-		if(slave.master_mob != user)
+		if(slave.get_master_mob() != user)
+			var/mob/living/carbon/human/old_master = slave.get_master_mob()
 			if(slave.master != user.ckey)
-				if(slave.master_mob && !QDELETED(slave.master_mob))
-					to_chat(slave.master_mob, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
+				if(old_master)
+					to_chat(old_master, span_hierophant("Талисман больше не защищает вас... Он нашёл нового хозяина."))
 				to_chat(user, span_hierophant("Теперь этот талисман ваш... Он будет оберегать вас..."))
 				log_game("[user.real_name] has become master of [slave.ckey] hierophant's talisman.")
 			else
@@ -421,7 +422,7 @@
 	var/mob/living/simple_animal/shade/talisman/user = owner
 	if(!istype(user))
 		return
-	var/mob/living/carbon/human/target = user.master_mob
+	var/mob/living/carbon/human/target = user.get_master_mob()
 	if(!target)
 		to_chat(user, span_hierophant("Ваш хозяин больше не существует..."))
 		cooldown_time = 5 SECONDS
@@ -460,7 +461,7 @@
 	var/mob/living/simple_animal/shade/talisman/user = owner
 	if(!istype(user))
 		return
-	var/mob/living/carbon/human/master = user.master_mob
+	var/mob/living/carbon/human/master = user.get_master_mob()
 	if(!master)
 		to_chat(user, span_hierophant("Ваш хозяин больше не существует..."))
 		cooldown_time = 5 SECONDS
