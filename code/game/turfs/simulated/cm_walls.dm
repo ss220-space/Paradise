@@ -88,6 +88,16 @@
 
 	wall_connections = cm_dirs_to_corner_states(wall_dirs)
 
+/**
+ * Checks whether this wall merges with a neighbouring cm wall.
+ *
+ * A wall of the same type always merges; otherwise `noblend_turfs` is checked before `blend_turfs`, so a type in both doesn't merge.
+ *
+ * Arguments:
+ * * target - the neighbouring cm wall
+ *
+ * Returns TRUE if the walls merge, FALSE otherwise.
+ */
 /turf/simulated/wall/cm/proc/cm_can_join_with(turf/simulated/wall/cm/target)
 	if(target.type == type)
 		return TRUE
@@ -97,6 +107,16 @@
 		return TRUE
 	return FALSE
 
+/**
+ * Checks whether this wall merges with an object on a cardinal neighbour turf, such as a door.
+ *
+ * `noblend_objects` is checked before `blend_objects`, so a type in both doesn't merge.
+ *
+ * Arguments:
+ * * target - an object on the neighbouring turf
+ *
+ * Returns TRUE if the wall merges with it, FALSE otherwise.
+ */
 /turf/simulated/wall/cm/proc/cm_can_join_with_object(obj/target)
 	if(is_type_in_typecache(target, noblend_objects))
 		return FALSE
