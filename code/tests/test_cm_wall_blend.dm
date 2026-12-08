@@ -1,4 +1,8 @@
-/// Checks which neighbours a lazarus (cm) wall joins with, and that every cm wall reads the same blend typecaches.
+/// A cm wall subtype with its own `blend_objects`, which also joins tables
+/turf/simulated/wall/cm/indestructible/strata_ice/blend_override_test
+	blend_objects = list(/obj/machinery/door, /obj/structure/window/full, /obj/structure/table)
+
+/// Checks which neighbours a lazarus (cm) wall joins with, that cm walls with the same blend lists share them, and that a subtype keeps its own.
 /datum/unit_test/room_test/cm_wall_blend
 	/// Turfs this test changed, each mapped to the type it had before
 	var/list/changed_turfs = list()
@@ -50,3 +54,12 @@
 
 	wall.cm_update_connections()
 	TEST_ASSERT_EQUAL(wall.neighbors_bitfield, NORTH | EAST, "cm wall neighbours joined (NORTH | EAST is [NORTH | EAST])")
+
+	// Placed after the neighbour check: a diagonal cm wall counts as a neighbour
+	var/turf/simulated/wall/cm/table_wall = change_turf(get_step(origin, SOUTHEAST), /turf/simulated/wall/cm/indestructible/strata_ice/blend_override_test)
+	if(table_wall.blend_objects == wall.blend_objects)
+		TEST_FAIL("a cm wall subtype that redefines blend_objects holds its parent's list")
+	if(!table_wall.cm_can_join_with_object(table))
+		TEST_FAIL("a cm wall subtype did not join a table that its own blend_objects holds")
+	if(wall.blend_turfs != table_wall.blend_turfs)
+		TEST_FAIL("a cm wall subtype that redefines only blend_objects holds a separate blend_turfs list")
