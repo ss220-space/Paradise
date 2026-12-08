@@ -95,7 +95,7 @@
 		QDEL_NULL(dna)
 
 	if(istype(new_dna))
-		dna = new_dna.Clone()
+		dna = new_dna.Clone(share_species = TRUE)
 
 	if(!dna && !randomize)
 		return
@@ -107,10 +107,10 @@
 		return
 
 	if(!dna)
-		dna = new
+		dna = new(get_species_prototype(/datum/dna::species))
 
 	if(use_species_type && species_type && dna.species.type != species_type)
-		dna.species = new species_type
+		dna.species = get_species_prototype(species_type)
 
 	if(randomize)
 		if(dna.species.language)
@@ -335,7 +335,8 @@
 			germ_level += germs_amount
 
 	if(germ_level >= INFECTION_LEVEL_ONE)
-		var/fever_temperature = (owner.dna.species.heat_level_1 - owner.dna.species.body_temperature - 5) * min(germ_level / INFECTION_LEVEL_TWO, 1) + owner.dna.species.body_temperature
+		var/body_temperature = owner.get_body_temp_normal()
+		var/fever_temperature = (owner.dna.species.heat_level_1 - body_temperature - 5) * min(germ_level / INFECTION_LEVEL_TWO, 1) + body_temperature
 		owner.adjust_bodytemperature(between(0, (fever_temperature - T20C) / BODYTEMP_COLD_DIVISOR + 1, fever_temperature - owner.bodytemperature))
 
 	if(germ_level >= INFECTION_LEVEL_TWO)
@@ -521,6 +522,7 @@
 		// The only thing the official proc does is
 		//instantiate the list and call this proc
 		dna.deserialize(data["dna"])
+		dna.species = get_species_prototype(dna.species.type)
 		..()
 
 /obj/item/organ/wash_tg(clean_types)

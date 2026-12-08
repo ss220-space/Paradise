@@ -64,7 +64,10 @@ GLOBAL_DATUM_INIT(maploader, /datum/dmm_suite, new())
 	var/static/regex/trimQuotesRegex = new/regex({"^\[\\s\n]+"?|"?\[\\s\n]+$|^"|"$"}, "g")
 		// /^[\s\n]+|[\s\n]+$/
 	var/static/regex/trimRegex = new/regex("^\[\\s\n]+|\[\\s\n]+$", "g")
+	/// Parsed models of the maps being loaded, keyed by model text. Emptied when no load runs (see `end_load()`).
 	var/static/list/modelCache = list()
+	/// How many `load_map()` calls are running; a load sleeps in `CHECK_TICK`, so another one can start meanwhile.
+	var/static/loads_running = 0
 
 	var/static/list/letter_digits = list(
 		"a", "b", "c", "d", "e",

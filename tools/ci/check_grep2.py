@@ -376,6 +376,11 @@ def check_manual_verb(idx, line):
     if CHECK_MANUAL_VERB_RE.search(line):
         return [(idx + 1, "Manual verb attribute detected. Use GAME_VERB() or ADMIN_VERB() instead.")]
 
+ONMOB_SHEETS_WRITE = re.compile(r"\bonmob_sheets(?:\??\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*(?:[-+*/%|&^]|\|\||&&)?=(?!=)|\s*(?:[-+|&^]|\|\||&&)=|\??\.(?:Cut|Add|Remove|Insert|Swap|Splice)\()|LAZY(?:ADD|ADDASSOC|ADDASSOCLIST|CLEARLIST|INSERT|OR|ORASSOCLIST|REMOVE|REMOVEASSOC|SET|SETLEN)\(\s*[\w.]*\bonmob_sheets\b")
+def check_onmob_sheets_write(idx, line):
+    if ONMOB_SHEETS_WRITE.search(line):
+        return [(idx + 1, "onmob_sheets is shared by every item of a type. Change it with set_onmob_sheet(), which copies it first.")]
+
 CODE_CHECKS = [
     check_space_indentation,
     check_mixed_indentation,
@@ -411,6 +416,7 @@ CODE_CHECKS = [
     check_rand_floating_point,
     check_bitwise_operator_order,
     check_516_href_style,
+    check_onmob_sheets_write,
 ]
 
 def run_multiline_check(lines, filename, patterns, strip_comments=False):

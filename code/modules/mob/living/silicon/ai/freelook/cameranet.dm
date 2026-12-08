@@ -134,8 +134,14 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 	if(QDELETED(c) && choice == 1)
 		CRASH("Tried to add a qdeleting camera to the net")
 
+	// The chunks that hold the camera from earlier calls. The ones it is not put into again below are the ones it has left.
+	var/list/datum/camerachunk/left_chunks
+	var/obj/machinery/camera/camera = c
+	if(choice != 2 && istype(camera))
+		left_chunks = camera.camera_chunks?.Copy()
+
 	var/turf/T = get_turf(c)
-	if(T)
+	if(T && choice != 0)
 		var/x1 = max(1, T.x - (CHUNK_SIZE / 2))
 		var/y1 = max(1, T.y - (CHUNK_SIZE / 2))
 		var/x2 = min(world.maxx, T.x + (CHUNK_SIZE / 2))
@@ -147,13 +153,15 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 			for(var/y = y1; y <= y2; y += CHUNK_SIZE)
 				var/datum/camerachunk/chunk = chunkGenerated(x, y, T.z)
 				if(chunk)
-					if(choice == 0)
-						// Remove the camera.
-						chunk.cameras["[T.z]"] -= c
-					else if(choice == 1)
-						// You can't have the same camera in the list twice.
-						chunk.cameras["[T.z]"] |= c
+					if(choice == 1)
+						chunk.add_camera(camera, T.z)
+						LAZYREMOVE(left_chunks, chunk)
 					chunk.hasChanged()
+
+	// A camera is taken out of the chunks that hold it, not the ones around its turf: it may have moved or be in nullspace.
+	for(var/datum/camerachunk/chunk as anything in left_chunks)
+		chunk.remove_camera(camera)
+		chunk.hasChanged()
 
 /// A faster, turf only version of [/datum/cameranet/proc/majorChunkChange]
 /// For use in sensitive code, be careful with it

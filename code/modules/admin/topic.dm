@@ -1836,7 +1836,6 @@
 
 	else if(href_list["adminplayeropts"])
 		var/mob/selected_mob = locateUID(href_list["adminplayeropts"])
-		usr.client.VUAP_selected_mob = selected_mob
 		usr.client.selectedPlayerCkey = selected_mob.ckey
 		return SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 
@@ -2001,7 +2000,6 @@
 
 			if("view_member")
 				var/mob/selected_mob = member.current
-				usr.client.VUAP_selected_mob = selected_mob
 				usr.client.selectedPlayerCkey = selected_mob.ckey
 				SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 
@@ -3296,6 +3294,12 @@
 				SSblackbox.record_feedback("tally", "admin_secrets_fun_used", 1,  "Weather Ash Storm")
 				SSweather.run_weather(/datum/weather/ash_storm)
 				message_admins("[key_name_admin(usr)] spawned an ash storm on the mining level")
+			if("weatherrain")
+				if(!you_realy_want_do_this())
+					return
+				SSblackbox.record_feedback("tally", "admin_secrets_fun_used", 1, "Weather Rain")
+				SSweather.run_weather(pick(/datum/weather/rain, /datum/weather/rain/drizzle, /datum/weather/rain/acid))
+				message_admins("[key_name_admin(usr)] вызвал дождь на планетоиде")
 			if("polymorph")
 				SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/polymorph_all)
 			if("stupify")
