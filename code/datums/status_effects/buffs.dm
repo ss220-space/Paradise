@@ -48,7 +48,8 @@
 		return
 	var/update = NONE
 	update |= human.heal_overall_damage(2.5, 2.5, updating_health = FALSE, affect_robotic = TRUE)
-	update |= human.heal_damages(tox = 2, oxy = 5, updating_health = FALSE)
+	update |= human.adjustToxLoss(-2, updating_health = FALSE, forced = TRUE)
+	update |= human.adjustOxyLoss(-5, updating_health = FALSE)
 	update |= human.adjustCloneLoss(-2.5, FALSE)
 	update |= human.setStaminaLoss(0, FALSE)
 	if(update)
@@ -358,7 +359,8 @@
 				new /obj/effect/temp_visual/heal(get_turf(itemUser), "#375637")
 			var/update = NONE
 			update |= itemUser.heal_overall_damage(1.5, 1.5, updating_health = FALSE)
-			update |= itemUser.heal_damages(tox = 1.5, oxy = 1.5, clone = 0.5, stamina = 1.5, brain = 1.5, updating_health = FALSE)
+			update |= itemUser.heal_damages(oxy = 1.5, clone = 0.5, stamina = 1.5, brain = 1.5, updating_health = FALSE)
+			update |= itemUser.adjustToxLoss(-1.5, updating_health = FALSE, forced = TRUE)
 			if(update)
 				owner.updatehealth("Hippocratic Oath")
 
@@ -381,19 +383,19 @@
 
 	owner.heal_overall_damage(25, 25, affect_robotic = TRUE)
 	owner.remove_CC()
-	if(ishuman(owner))
-		var/mob/living/carbon/human/H = owner
-		H.set_bodytemperature(H.dna ? H.dna.species.body_temperature : BODYTEMP_NORMAL)
-		if(is_mining_level(H.z) || istype(get_area(H), /area/ruin/space/bubblegum_arena))
-			for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
-				bodypart.stop_internal_bleeding()
-				bodypart.stop_arterial_bleeding()
-				if(bodypart.has_fracture() && bodypart.fracture.can_mend_by_aura_heal)
-					bodypart.mend_fracture()
-		else
-			to_chat(owner, span_warning("...Но ядро ослаблено, оно не достаточно близко к остальным легионам некрополя."))
+	owner.set_bodytemperature(owner.get_body_temp_normal(apply_change = FALSE))
+	if(!ishuman(owner))
+		return TRUE
+	var/mob/living/carbon/human/H = owner
+	H.set_coretemperature(H.get_body_temp_normal())
+	if(is_mining_level(H.z) || istype(get_area(H), /area/ruin/space/bubblegum_arena))
+		for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
+			bodypart.stop_internal_bleeding()
+			bodypart.stop_arterial_bleeding()
+			if(bodypart.has_fracture() && bodypart.fracture.can_mend_by_aura_heal)
+				bodypart.mend_fracture()
 	else
-		owner.set_bodytemperature(BODYTEMP_NORMAL)
+		to_chat(owner, span_warning("...Но ядро ослаблено, оно не достаточно близко к остальным легионам некрополя."))
 	return TRUE
 
 /datum/status_effect/regenerative_core/on_remove()
@@ -433,7 +435,7 @@
 /datum/status_effect/fleshmend/proc/apply_new_fleshmend()
 	tolerance += 1
 	active_instances += instance_duration
-	freezing = (owner.bodytemperature + 50 <= owner.dna.species.body_temperature)
+	freezing = (owner.bodytemperature + 50 <= owner.get_body_temp_normal())
 
 	if(freezing || tolerance > 1)
 		owner.balloon_alert(owner, "эффективность регенерации снижена")

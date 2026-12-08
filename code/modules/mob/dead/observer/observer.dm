@@ -50,6 +50,8 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	var/plant_analyzer = FALSE
 	var/datum/orbit_menu/orbit_menu
 	var/datum/spawners_menu/spawners_menu
+	/// The mini-games window, created on first open; deletes itself with the ghost
+	var/datum/minigames_explorer/minigames_explorer
 	var/mob/living/do_observe_target = null
 
 /mob/dead/observer/Initialize(mapload, flags = 1)
@@ -918,7 +920,8 @@ GAME_VERB_PROC_DESC(/mob/dead/observer, open_spawners_menu, "Роли призр
 
 GAME_VERB_PROC_DESC(/mob/dead/observer, open_minigames_menu, "Мини-игры", "See all currently available mini games", VERB_CATEGORY_GHOST)
 
-	var/datum/minigames_explorer = new /datum/minigames_explorer(src)
+	if(!minigames_explorer)
+		minigames_explorer = new(src)
 	minigames_explorer.ui_interact(src)
 
 /mob/dead/observer/AltClickSecondaryOn(atom/target)
@@ -945,3 +948,6 @@ GAME_VERB_HIDDEN(/mob/dead/observer, add_view_range, "Add View Range")
 	var/max_view = client.prefs.unlock_content ? GHOST_MAX_VIEW_RANGE_MEMBER : GHOST_MAX_VIEW_RANGE_DEFAULT
 	if(input)
 		client.rescale_view(input, 0, ((max_view * 2) + 1) - 15)
+
+/mob/dead/observer/can_read(atom/viewed_atom, reading_check_flags, silent)
+	return TRUE // we want to bypass all the checks

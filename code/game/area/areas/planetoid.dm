@@ -1458,6 +1458,7 @@
 /area/planetoid/escape
 	holomap_should_draw = TRUE
 	holomap_color = HOLOMAP_AREACOLOR_HANGAR
+	always_unpowered = FALSE
 
 /area/planetoid/escape/command
 	name = "LZ Command Checkpoint"
