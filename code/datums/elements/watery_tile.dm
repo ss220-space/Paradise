@@ -69,15 +69,28 @@
 	SIGNAL_HANDLER
 	source.remove_status_effect(/datum/status_effect/watery_tile_wetness)
 
+/**
+ * Signal handler for [COMSIG_ATOM_GRAB_ATTACK] on watery turfs.
+ *
+ * Initiates an asynchronous drowning sequence ([/datum/element/watery_tile/proc/dunk_in_water])
+ * if the grabber holds a living mob in at least a neck grab (`GRAB_NECK`) and clicks on the turf.
+ *
+ * Arguments:
+ * * source - The watery turf being attacked with a grabbed target.
+ * * grabber - The living mob performing the grab attack.
+ * * grabbed_thing - The movable atom currently pulled by the grabber.
+ *
+ * Returns `COMPONENT_CANCEL_GRAB_ATTACK` if the victim is not on the source turf and not adjacent to it
+ * (preventing standard grab-slam interactions). Otherwise returns `TRUE` to register the grab attack
+ * and trigger the click cooldown.
+ */
 /datum/element/watery_tile/proc/on_grab_attack(turf/source, mob/living/grabber, atom/movable/grabbed_thing)
 	SIGNAL_HANDLER
 	if(grabber.grab_state < GRAB_NECK || !isliving(grabbed_thing))
-		return grabber.Move_Pulled(source)
+		return TRUE
 
 	var/mob/living/victim = grabbed_thing
 	if(victim.loc != source)
-		if(victim.Adjacent(source))
-			return COMPONENT_CANCEL_GRAB_ATTACK
 		return FALSE
 
 	if(DOING_INTERACTION_WITH_TARGET(grabber, victim))
@@ -113,7 +126,7 @@
 		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
 		add_attack_logs(grabber, victim, "trying to drown")
-		if(!victim.internal && !victim.external)
+		if(!victim.internal && !victim.external && !HAS_TRAIT(victim, TRAIT_WATERBREATH) && !HAS_TRAIT(victim, TRAIT_NODROWN))
 			victim.AdjustLoseBreath(3.5 SECONDS)
 			victim.adjustOxyLoss(10)
 			playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)

@@ -387,8 +387,10 @@
 	if(!iscarbon(grabbed_thing))
 		return FALSE
 	add_fingerprint(grabber)
-	if(buckle_mob(grabbed_thing, check_loc = FALSE))
-		mark_patient(potential_patient = grabbed_thing)
+	if(!buckle_mob(grabbed_thing, check_loc = FALSE))
+		return FALSE
+	mark_patient(potential_patient = grabbed_thing)
+	return TRUE
 
 /obj/machinery/optable/crowbar_act(mob/living/user, obj/item/tool)
 	. = ..()

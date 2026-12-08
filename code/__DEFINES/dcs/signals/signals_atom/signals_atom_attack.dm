@@ -63,4 +63,3 @@
 
 /// from base of grab_attack(): (mob/living/grabber, atom/movable/grabbed_thing)
 #define COMSIG_ATOM_GRAB_ATTACK "atom_grab_attack"
-	#define COMPONENT_CANCEL_GRAB_ATTACK (1<<0)
