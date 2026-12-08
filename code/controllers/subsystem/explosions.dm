@@ -167,6 +167,48 @@ SUBSYSTEM_DEF(explosions)
  * - explosion_direction: The angle in which the explosion is pointed (for directional explosions.)
  * - explosion_arc: The angle of the arc covered by a directional explosion (if 360 the explosion is non-directional.)
  */
+/**
+ * Using default dyn_ex scale:
+ *
+ * 100 explosion power is a (5, 10, 20) explosion.
+ * 75 explosion power is a (4, 8, 17) explosion.
+ * 50 explosion power is a (3, 7, 14) explosion.
+ * 25 explosion power is a (2, 5, 10) explosion.
+ * 10 explosion power is a (1, 3, 6) explosion.
+ * 5 explosion power is a (0, 1, 3) explosion.
+ * 1 explosion power is a (0, 0, 1) explosion.
+ *
+ * The easy formula for defaults is sqrt(power * 2) * (0.25 | 0.5 | 1)
+ *
+ * Arguments:
+ * * epicenter: Turf the explosion is centered at.
+ * * power - Dyn explosion power. See reference above.
+ * * flame_range: Flame range multiplier relative to light impact range.
+ * * flash_range: Flash range multiplier relative to light impact range.
+ * * adminlog: Whether to log the explosion/report it to the administration.
+ * * ignorecap: Whether to ignore the relevant bombcap. Defaults to FALSE.
+ * * silent: Whether to generate/execute sound effects.
+ * * smoke: Whether to generate a smoke cloud provided the explosion is powerful enough to warrant it.
+ * * cause: [Optional] The atom or text that caused the explosion. Used for logging.
+ */
+/proc/dyn_explosion(turf/epicenter, power, flame_range = 0, flash_range = 0, adminlog = TRUE, ignorecap = FALSE, silent = FALSE, smoke = TRUE, cause = null)
+	if(!power)
+		return
+	var/range = round((2 * power) ** GLOB.DYN_EX_SCALE)
+	explosion(
+		epicenter = epicenter,
+		devastation_range = round(range * 0.25),
+		heavy_impact_range = round(range * 0.5),
+		light_impact_range = range,
+		flash_range = flash_range ? round(flash_range * range) : 0,
+		adminlog = adminlog,
+		ignorecap = ignorecap,
+		flame_range = flame_range ? round(flame_range * range) : 0,
+		silent = silent,
+		smoke = smoke,
+		cause = cause,
+	)
+
 /proc/explosion(turf/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, cause, breach, protect_epicenter = FALSE, explosion_direction = 0, explosion_arc = 360)
 	SSexplosions.explosion(epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, cause, breach, protect_epicenter, explosion_direction, explosion_arc)
 

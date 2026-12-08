@@ -447,27 +447,33 @@
 		cell_wired = FALSE
 		update_appearance()
 
+/// TODO: Временный костыльный множитель для соответствия силы взрыва батареи с TG аналогами (у них макс. заряды батарей в 10 раз выше)
+#define SPARK_ACT_CELL_CHARGE_MULTIPLIER 10
+
 /obj/item/reagent_containers/cup/proc/on_igniter_activate(datum/source, obj/item/assembly/igniter/igniter)
 	SIGNAL_HANDLER
 	// We've got an attached cell wired up, so we'll try to spend all of its current first
 	if(attached_cell && cell_wired)
+		// TODO: заменить на строку ниже после порта батареек с TG
 		// var/power_spent = attached_cell.use(attached_cell.charge)
-		attached_cell.use(attached_cell.charge)
+		var/power_spent = attached_cell.charge * SPARK_ACT_CELL_CHARGE_MULTIPLIER
+		if(!attached_cell.use(attached_cell.charge))
+			power_spent = 0
 		// Power cell was rigged
 		if(QDELETED(src))
 			return
 
-/** TODO: разкомментить когда кто-то портирует spark_act с TG
 		// We'll be nerfing plasma and welding fuel as they're very easy to get and make for boring bombs
 		if(power_spent > 0 && (reagents.spark_act(power_spent, SPARK_ACT_ENCLOSED | SPARK_ACT_WEAKEN_COMMON) & SPARK_ACT_DESTRUCTIVE))
 			qdel(src)
 			return
- */
 
 	// Igniters heat, condensers chill
 	var/igniter_temp = igniter.get_temperature()
 	if(igniter_temp > 0)
 		reagents.temperature_reagents(igniter_temp)
+
+#undef SPARK_ACT_CELL_CHARGE_MULTIPLIER
 
 // MARK: Beaker
 /obj/item/reagent_containers/cup/beaker

@@ -137,7 +137,7 @@
 			span_danger("[user] открыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)], и на [GEND_HIS_HER(user)] внезапно вырывается струя шипящего содержимого!"),
 			span_danger("Вы дёргаете за язычок [declent_ru(GENITIVE)], после чего вас внезапно окатывает потоком жидкости!"),
 		)
-		burst_soda(user)
+		burst_soda(user, user, hide_message = TRUE)
 		return
 
 	to_chat(user, span_notice("Вы открываете [declent_ru(ACCUSATIVE)] со звучным хлопком."))
@@ -150,9 +150,11 @@
  *
  * Arguments:
  * * target - Who's getting covered in soda
+ * * splasher - Mob responsible for splashing, if any (for logging)
+ * * was_thrown - Whether the burst happened due to a throw impact
  * * hide_message - Stops the generic fizzing message, so you can do your own
  */
-/obj/item/reagent_containers/cup/soda_cans/proc/burst_soda(atom/target, hide_message = FALSE)
+/obj/item/reagent_containers/cup/soda_cans/proc/burst_soda(atom/target, mob/splasher, was_thrown = FALSE, hide_message = FALSE)
 	if(!target)
 		return
 
@@ -170,9 +172,8 @@
 	if(!hide_message)
 		visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] лопается, обливая шипящим содержимым [target.declent_ru(ACCUSATIVE)]!"))
 	add_container_flags(OPENCONTAINER)
-	reagents.reaction(target, REAGENT_TOUCH)
-	reagents.clear_reagents()
 	throwforce = 0
+	splash_reagents(target, splasher, was_thrown = was_thrown)
 
 /obj/item/reagent_containers/cup/soda_cans/wirecutter_act(mob/living/user, obj/item/tool)
 	if(!fuse_color)
@@ -260,26 +261,20 @@
 	add_fingerprint(user)
 	add_attack_logs(user, src, "primed a rigged [src]")
 	balloon_alert(user, "фитиль подожжён!")
-	fuse_timer = addtimer(CALLBACK(src, PROC_REF(try_detonate)), rand(2 SECONDS, 4 SECONDS))
+	fuse_timer = addtimer(CALLBACK(src, PROC_REF(try_detonate)), rand(2 SECONDS, 4 SECONDS), TIMER_STOPPABLE)
 	update_appearance()
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/reagent_containers/cup/soda_cans/proc/try_detonate()
 	fuse_timer = null
-	playsound(src, SFX_SPARKS, 50, TRUE)
-	// TODO: заменить нагрев на reagents.spark_act(0, spark_flags) после порта системы spark_act с ТГ
-	/*
 	var/spark_flags = SPARK_ACT_WEAKEN_COMMON
 	if(tape_color)
 		spark_flags |= SPARK_ACT_ENCLOSED
+
+	playsound(src, SFX_SPARKS, 50, TRUE)
 	if(reagents.spark_act(0, spark_flags) & SPARK_ACT_DESTRUCTIVE)
 		qdel(src)
 		return
-	*/
-	if(reagents)
-		reagents.temperature_reagents(4000)
-		if(QDELETED(src))
-			return
 
 	// Was a dud
 	fuse_color = null
@@ -313,8 +308,11 @@
 	if(!prob(fizziness))
 		return
 
-	burst_soda(hit_atom, hide_message = TRUE)
 	visible_message(span_danger("От удара о [hit_atom.declent_ru(ACCUSATIVE)] [declent_ru(NOMINATIVE)] лопается, разливая содержимое вокруг!"))
+	var/thrower = throwingdatum?.get_thrower()
+	burst_soda(hit_atom, ismob(thrower) ? thrower : null, was_thrown = TRUE, hide_message = TRUE)
+	if(QDELETED(src))
+		return
 	crush(loc)
 	moveToNullspace()
 	QDEL_IN(src, 1 SECONDS) // give it a second so it can still be logged for the throw impact

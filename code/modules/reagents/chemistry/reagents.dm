@@ -262,6 +262,17 @@
 /datum/reagent/proc/on_ex_act(severity)
 	return
 
+/**
+ * Called in case of electrical current exposure, rapid heating or blunt force, things that would set off explosives and alike.
+ * Returning a SPARK_ACT_ flag will signal that an action has occurred as a result, for parent behavior and logging purposes.
+ *
+ * Arguments:
+ * * power_charge - If we were triggered from electric current, how much power was dumped into us?
+ * * spark_flags - Flags specific to the interaction, is it in an enclosed space, should we nerf common reagents, etc.
+ */
+/datum/reagent/proc/on_spark_act(power_charge = 0, spark_flags = NONE)
+	return NONE
+
 // Called if the reagent has passed the overdose threshold and is set to be triggering overdose effects
 /datum/reagent/proc/overdose_process(mob/living/M, severity)
 	var/effect = rand(1, 100) - severity

@@ -283,8 +283,8 @@ LIGHTERS ARE IN LIGHTERS.DM
 	if(!reagent)
 		return FALSE
 
-	var/datum/effect_system/reagents_explosion/explosion = new
-	explosion.set_up(round(reagents.get_reagent_amount(reagent) / reagent_divisor, 1), get_turf(src), 0, 0)
+	var/datum/effect_system/reagents_explosion/explosion = new(get_turf(src), round(reagents.get_reagent_amount(reagent) / reagent_divisor, 1))
+	explosion.start(src)
 	if(ismob(loc))
 		var/mob/user = loc
 		user.temporarily_remove_item_from_inventory(src, force = TRUE)

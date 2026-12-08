@@ -34,6 +34,19 @@
 	M.IgniteMob()
 	return ..()
 
+/datum/reagent/phlogiston/on_spark_act(power_charge, spark_flags)
+	if((spark_flags & SPARK_ACT_ENCLOSED) && !ismob(holder.my_atom))
+		if(!isobj(holder.my_atom))
+			return NONE
+		var/obj/target_obj = holder.my_atom
+		// Spicy!
+		target_obj.take_damage(volume / 3, BURN, FIRE, FALSE)
+		return SPARK_ACT_NON_DESTRUCTIVE | SPARK_ACT_KEEP_REAGENT
+
+	var/turf/our_turf = get_turf(holder.my_atom)
+	our_turf?.hotspot_expose(holder.chem_temp * 50, volume)
+	return SPARK_ACT_NON_DESTRUCTIVE
+
 /datum/reagent/phlogiston/firedust
 	name = "Флогистоновая пыль"
 	id = "phlogiston_dust"
@@ -82,6 +95,19 @@
 	if(M.on_fire)
 		M.adjust_fire_stacks(2)
 	return ..()
+
+/datum/reagent/napalm/on_spark_act(power_charge, spark_flags)
+	if((spark_flags & SPARK_ACT_ENCLOSED) && !ismob(holder.my_atom))
+		if(!isobj(holder.my_atom))
+			return NONE
+		var/obj/target_obj = holder.my_atom
+		// Spicy!
+		target_obj.take_damage(volume / 5, BURN, FIRE, FALSE)
+		return SPARK_ACT_NON_DESTRUCTIVE | SPARK_ACT_KEEP_REAGENT
+
+	var/turf/our_turf = get_turf(holder.my_atom)
+	our_turf?.hotspot_expose(round(holder.chem_temp * 30 * (1 + sqrt(power_charge / STANDARD_CELL_CHARGE)), 1), volume)
+	return SPARK_ACT_NON_DESTRUCTIVE
 
 /datum/reagent/fuel
 	name = "Сварочное топливо"
@@ -164,6 +190,20 @@
 		if(M.on_fire)
 			M.adjust_fire_stacks(6)
 
+/datum/reagent/fuel/on_spark_act(power_charge, spark_flags)
+	// Doesn't go boom in open air unless we pass a REALLY high current or if we're hot enough
+	if(!(spark_flags & SPARK_ACT_ENCLOSED) && power_charge < STANDARD_BATTERY_VALUE && holder.chem_temp < 474)
+		var/turf/our_turf = get_turf(holder.my_atom)
+		our_turf?.hotspot_expose(holder.chem_temp * 10, volume)
+		return NONE
+
+	var/strengthdiv = 10
+	if(spark_flags & SPARK_ACT_WEAKEN_COMMON)
+		strengthdiv *= 3 // Noticeably weaker than waterpot, at least put some effort in, cmon
+
+	reagent_explode(holder, volume, strengthdiv = strengthdiv, clear_holder_reagents = FALSE, flame_factor = 1)
+	return SPARK_ACT_DESTRUCTIVE | SPARK_ACT_CLEAR_ALL
+
 /datum/reagent/plasma
 	name = "Плазма"
 	id = "plasma"
@@ -201,6 +241,42 @@
 	if(!T.reagents)
 		T.create_reagents(volume)
 	T.reagents.add_reagent(/datum/reagent/plasma, volume)
+
+#define LIQUID_PLASMA_BP (50 + T0C)
+#define LIQUID_PLASMA_CHARGE_COEFF 2.7
+#define LIQUID_PLASMA_VOLUME_POWER_CAP 7
+
+/datum/reagent/plasma/on_spark_act(power_charge, spark_flags)
+	// Tape up your plasma IEDs
+	if((spark_flags & SPARK_ACT_WEAKEN_COMMON) && !(spark_flags & SPARK_ACT_ENCLOSED))
+		if(holder.chem_temp < LIQUID_PLASMA_BP)
+			return NONE
+		var/turf/simulated/holder_turf = get_turf(holder.my_atom)
+		if(istype(holder_turf))
+			holder_turf.atmos_spawn_air(LINDA_SPAWN_TOXINS, volume, holder.chem_temp)
+		return SPARK_ACT_NON_DESTRUCTIVE
+
+	// If we have any stabilizing agent in the mix, we need 0.2% of a standard cell value per mol of agent to be spent at once to blow
+	// This should allow for some more creative traps to be made with plasma
+	var/agent_volume = holder.get_reagent_amount(/datum/reagent/stabilizing_agent)
+	if(agent_volume && power_charge < agent_volume * 0.002 * STANDARD_CELL_CHARGE)
+		return NONE
+
+	// Plasma explosions become stronger with higher current, and don't care about if they're enclosed or not
+	var/power_modifier = max(0, round(sqrt(power_charge / STANDARD_CELL_CHARGE) * LIQUID_PLASMA_CHARGE_COEFF, 1) - 1)
+	var/strengthdiv = 5
+	if(spark_flags & SPARK_ACT_WEAKEN_COMMON)
+		strengthdiv *= 3 // Stronger than waterpot, weaker than methbombs
+	var/current_limit = round(volume / LIQUID_PLASMA_VOLUME_POWER_CAP, 1)
+	// High current can only get you so far before you get a sharp dropoff
+	if(power_modifier > current_limit)
+		power_modifier = round(current_limit + log(power_modifier - current_limit + 1), 1)
+	reagent_explode(holder, volume, modifier = power_modifier, strengthdiv = strengthdiv, clear_holder_reagents = FALSE, flame_factor = 1)
+	return SPARK_ACT_DESTRUCTIVE | SPARK_ACT_CLEAR_ALL
+
+#undef LIQUID_PLASMA_BP
+#undef LIQUID_PLASMA_CHARGE_COEFF
+#undef LIQUID_PLASMA_VOLUME_POWER_CAP
 
 /datum/reagent/thermite
 	name = "Термит"
@@ -305,6 +381,10 @@
 		T.create_reagents(50)
 	T.reagents.add_reagent(/datum/reagent/sorium, 5)
 
+/datum/reagent/sorium/on_spark_act(power_charge, spark_flags)
+	goonchem_vortex(get_turf(holder.my_atom), FALSE, volume)
+	return SPARK_ACT_NON_DESTRUCTIVE
+
 /datum/reagent/liquid_dark_matter
 	name = "Жидкая тёмная материя"
 	id = "liquid_dark_matter"
@@ -323,6 +403,10 @@
 		T.create_reagents(50)
 	T.reagents.add_reagent(/datum/reagent/liquid_dark_matter, 5)
 
+/datum/reagent/liquid_dark_matter/on_spark_act(power_charge, spark_flags)
+	goonchem_vortex(get_turf(holder.my_atom), TRUE, volume)
+	return SPARK_ACT_NON_DESTRUCTIVE
+
 /datum/reagent/blackpowder
 	name = "Чёрный порох"
 	id = "blackpowder"
@@ -335,6 +419,25 @@
 	if(volume >= 5 && !isspaceturf(T))
 		if(!locate(/obj/effect/decal/cleanable/dirt/blackpowder) in T) //let's not have hundreds of decals of black powder on the same turf
 			new /obj/effect/decal/cleanable/dirt/blackpowder(T)
+
+/datum/reagent/blackpowder/on_spark_act(power_charge, spark_flags)
+	// Gunpowder doesn't blow in presence of stabilizing agent but instead consumes it every time it'd get triggered
+	var/agent_volume = holder.get_reagent_amount(/datum/reagent/stabilizing_agent)
+	if(agent_volume)
+		var/sapped_amt = 0.1 + round(power_charge / (0.1 * STANDARD_CELL_CHARGE), 0.01)
+		holder.remove_reagent(/datum/reagent/stabilizing_agent, sapped_amt)
+		if(agent_volume > sapped_amt)
+			return NONE
+
+	if(power_charge >= STANDARD_CELL_CHARGE || holder.chem_temp >= 474)
+		reagent_explode(holder, volume, modifier = 5, strengthdiv = 10, clear_holder_reagents = FALSE, flame_factor = 1)
+		return SPARK_ACT_DESTRUCTIVE | SPARK_ACT_CLEAR_ALL
+
+	holder.my_atom?.visible_message(span_boldnotice("Вокруг чёрного пороха начинают лететь искры!"))
+	if(!(spark_flags & SPARK_ACT_ENCLOSED))
+		do_sparks(2, TRUE, get_turf(holder.my_atom))
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(reagent_explode), holder, volume, 5, 10), rand(5 SECONDS, 10 SECONDS))
+	return SPARK_ACT_NON_DESTRUCTIVE // just wait a bit...
 
 /datum/reagent/flash_powder
 	name = "Порошок-вспышка"
@@ -351,6 +454,18 @@
 		T.create_reagents(volume)
 	T.reagents.add_reagent(/datum/reagent/flash_powder, volume)
 
+/datum/reagent/flash_powder/on_spark_act(power_charge, spark_flags)
+	var/turf/location = get_turf(holder.my_atom)
+	if(!(spark_flags & SPARK_ACT_ENCLOSED))
+		do_sparks(2, TRUE, location)
+	else if(!(holder.flags & TRANSPARENT) || (!isturf(holder.my_atom.loc) && !ismob(holder.my_atom.loc))) // nope
+		return SPARK_ACT_NON_DESTRUCTIVE
+
+	var/range = max(1, round(volume / 15, 1))
+	holder.my_atom?.flash_lighting_fx(range = (range + 2))
+	bang(location, holder.my_atom, range, flash = TRUE, bang = FALSE)
+	return SPARK_ACT_NON_DESTRUCTIVE
+
 /datum/reagent/smoke_powder
 	name = "Дымный порошок"
 	id = "smoke_powder"
@@ -364,6 +479,24 @@
 	if(!T.reagents)
 		T.create_reagents(volume)
 	T.reagents.add_reagent(/datum/reagent/smoke_powder, 10)
+
+/datum/reagent/smoke_powder/on_spark_act(power_charge, spark_flags)
+	// Can't really make a cloud of smoke if we're inside of an enclosed container
+	// ...unless we're a mob, in which case this is pretty cursed
+	if((spark_flags & SPARK_ACT_ENCLOSED) && !ismob(holder.my_atom))
+		return NONE
+	var/turf/location = get_turf(holder.my_atom)
+	playsound(location, 'sound/effects/smoke.ogg', 50, TRUE, -3)
+	if(iscarbon(holder.my_atom))
+		var/mob/living/carbon/victim = holder.my_atom
+		if(victim.stat != DEAD)
+			victim.visible_message(span_warning("[victim] начина[PLUR_ET_YUT(victim)] сильно кашлять дымом!"))
+		var/obj/item/organ/internal/lungs/lungs = victim.get_int_organ(/obj/item/organ/internal/lungs)
+		lungs?.internal_receive_damage(volume / 15)
+	var/datum/effect_system/fluid_spread/smoke/chem/smoke = new
+	smoke.set_up(amount = round(volume / 1.5), carry = holder, location = location)
+	smoke.start(TRUE)
+	return SPARK_ACT_NON_DESTRUCTIVE | SPARK_ACT_CLEAR_ALL
 
 /datum/reagent/sonic_powder
 	name = "Звуковой порошок"
@@ -379,6 +512,14 @@
 	if(!T.reagents)
 		T.create_reagents(volume)
 	T.reagents.add_reagent(/datum/reagent/sonic_powder, volume)
+
+/datum/reagent/sonic_powder/on_spark_act(power_charge, spark_flags)
+	var/turf/location = get_turf(holder.my_atom)
+	if(!location)
+		return NONE
+	var/range = max(1, round(volume / 15, 1))
+	bang(location, holder.my_atom, range, flash = FALSE, bang = TRUE)
+	return SPARK_ACT_NON_DESTRUCTIVE
 
 /datum/reagent/cryostylane
 	name = "Криостилан"

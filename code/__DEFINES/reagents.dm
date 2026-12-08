@@ -67,3 +67,21 @@
 #define COMBUST_DATA_SUPPLEMENTED "supplemented"
 #define COMBUST_DATA_FIRECOLOR "firecolor"
 #define COMBUST_DATA_PENETRATING "fire_penetrating"
+
+// Spark act return flags
+/// Something non-destructive happened when sparked
+#define SPARK_ACT_NON_DESTRUCTIVE (1 << 0)
+/// Something destructive happened when sparked (container should be deleted)
+#define SPARK_ACT_DESTRUCTIVE (1 << 1)
+/// Keep this reagent in the holder after sparking instead of consuming it
+#define SPARK_ACT_KEEP_REAGENT (1 << 2)
+/// Clear all reagents from the holder after sparking
+#define SPARK_ACT_CLEAR_ALL (1 << 3)
+/// Return flags propagated up from spark_act()
+#define SPARK_ACT_RETURNS (SPARK_ACT_NON_DESTRUCTIVE | SPARK_ACT_DESTRUCTIVE | SPARK_ACT_CLEAR_ALL)
+
+// Spark act input flags
+/// The reagents are enclosed in a sealed container
+#define SPARK_ACT_ENCLOSED (1 << 0)
+/// Weaken common easily-obtained reagents (fuel, plasma) to discourage low-effort bombs
+#define SPARK_ACT_WEAKEN_COMMON (1 << 1)
