@@ -43,6 +43,7 @@
 		var/datum/species/species_instance = new species_path()
 		species_instance.race_key = ++race_key_counter // Used in mob icon caching.
 		GLOB.all_species[species_instance.name] = species_instance
+		GLOB.species_prototypes[species_path] = species_instance
 
 	for(var/nuke_path in typesof(/obj/machinery/nuclearbomb))
 		GLOB.nuke_codes[nuke_path] = rand(10000, 99999)

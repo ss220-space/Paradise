@@ -319,6 +319,13 @@
 /datum/species/New()
 	unarmed = new unarmed_type()
 
+/datum/species/vv_edit_var(var_name, var_value)
+	if(GLOB.species_prototypes[type] == src)
+		if(usr)
+			to_chat(usr, span_warning("Это общий прототип вида: его разделяют органы всех существ этого вида и настройки персонажей. Редактируйте вид самого существа."))
+		return FALSE
+	return ..()
+
 /datum/species/proc/get_random_name(gender)
 	var/datum/language/species_language = GLOB.all_languages[language]
 	return species_language.get_random_name(gender)

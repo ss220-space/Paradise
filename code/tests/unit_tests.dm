@@ -68,6 +68,7 @@
 #include "test_shuttle_mobile_once.dm"
 #include "test_signal_alias_strings.dm"
 #include "test_spawn_humans.dm"
+#include "test_species_sharing.dm"
 #include "test_spritesheets.dm"
 #include "test_sql.dm"
 #include "test_stack_zero_amount.dm"
