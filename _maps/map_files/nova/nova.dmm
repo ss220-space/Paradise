@@ -27736,7 +27736,7 @@
 /turf/simulated/floor/carpet/green,
 /area/station/commons/mrchangs)
 "eOy" = (
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /obj/structure/railing{
 	dir = 8
 	},
