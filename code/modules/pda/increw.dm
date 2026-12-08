@@ -1,8 +1,11 @@
 GLOBAL_LIST_INIT(increw_call_ringtones, list(
-	INCREW_DEFAULT_CALL_RINGTONE = 'sound/machines/twobeep_high.ogg',
-	"Гитара скелета" = 'sound/misc/guitar_rifs/skeleton_guitar_riff.ogg',
+	INCREW_DEFAULT_CALL_RINGTONE = 'sound/misc/guitar_rifs/skeleton_guitar_riff.ogg',
 	"Гитарный рифф №2" = 'sound/misc/guitar_rifs/guitar_riff_2.ogg',
 	"Гитарный рифф №4" = 'sound/misc/guitar_rifs/guitar_riff_4.ogg',
+))
+
+GLOBAL_LIST_INIT(increw_message_sounds, list(
+	INCREW_DEFAULT_MESSAGE_SOUND = 'sound/machines/twobeep_high.ogg',
 	"Ретро-джингл" = 'sound/effects/achievement/beeps_jingle.ogg',
 	"Колокольчики" = 'sound/effects/achievement/glockenspiel_ping.ogg',
 	"Фанфара" = 'sound/effects/achievement/tada_fanfare.ogg',
@@ -40,12 +43,16 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	var/datum/increw_call_member/call_member
 	/// Signed-in profile, retained on the PDA after the ID is removed.
 	var/datum/weakref/login_profile
+	/// Character allowed to use the automatic sign-in without an ID card.
+	var/datum/weakref/spawn_login_user
 	/// Prevents automatic sign-in after the user explicitly logs out.
 	var/login_paused = FALSE
 	/// Latest composer request ID and whether the message was sent.
 	var/list/message_result
-	/// Stored on this PDA's InCrew app.
+	/// Selected ringtone for incoming calls on this PDA.
 	var/call_ringtone = INCREW_DEFAULT_CALL_RINGTONE
+	/// Selected notification sound for incoming messages on this PDA.
+	var/message_sound = INCREW_DEFAULT_MESSAGE_SOUND
 
 /datum/data/pda/app/increw/Destroy()
 	clear_login()
@@ -54,6 +61,16 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 /datum/data/pda/app/increw/stop()
 	open_chat(null)
 	return ..()
+
+/// Signs the character into their personal InCrew account on their issued PDA.
+/datum/data/pda/app/increw/proc/sign_in_at_spawn(mob/living/carbon/human/user)
+	if(pda.loc != user || login_profile || login_paused)
+		return
+	var/datum/money_account/account = user.mind?.initial_account
+	if(QDELETED(account))
+		return
+	login_profile = WEAKREF(account.get_messenger_profile())
+	spawn_login_user = WEAKREF(user)
 
 /// Resolves or signs in the profile when the PDA is held by the given character.
 /datum/data/pda/app/increw/proc/get_profile(mob/user, manual_login = FALSE)
@@ -67,7 +84,7 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 
 	var/obj/item/card/id/card = pda.id
 	if(!card || card.loc != pda)
-		return profile
+		return can_use_cached_login(user) ? profile : null
 	if(!card.associated_account_number || !card.registered_name)
 		if(!manual_login)
 			clear_login()
@@ -88,17 +105,23 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 
 /datum/data/pda/app/increw/proc/clear_login()
 	login_profile = null
+	spawn_login_user = null
 	login_paused = FALSE
+	message_result = null
 	if(call_member)
 		call_member.call_session.remove_member(call_member.profile)
 	open_chat(null)
+
+/// Checks whether the character can use the current session without an ID card.
+/datum/data/pda/app/increw/proc/can_use_cached_login(mob/user)
+	return !spawn_login_user || spawn_login_user.resolve() == user
 
 /// Checks whether an existing call participant can still use this PDA.
 /datum/data/pda/app/increw/proc/is_signed_in_as(datum/messenger_account/profile, mob/user)
 	if(pda.loc != user || login_profile?.resolve() != profile)
 		return FALSE
 	var/obj/item/card/id/card = pda.id
-	return card?.loc != pda || profile.matches_card(card)
+	return card?.loc == pda ? profile.matches_card(card) : can_use_cached_login(user)
 
 /datum/data/pda/app/increw/update_ui(mob/user, list/data)
 	var/datum/messenger_account/profile = get_profile(user)
@@ -123,6 +146,8 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	data["owner_messenger_account"] = profile.get_ui_data(photo_assets)
 	data["ringtone"] = call_ringtone
 	data["ringtone_options"] = assoc_to_keys(GLOB.increw_call_ringtones)
+	data["message_sound"] = message_sound
+	data["message_sound_options"] = assoc_to_keys(GLOB.increw_message_sounds)
 	var/datum/economy_process/subscription/increw_plus/plan = get_increw_plus_subscription()
 	var/has_plus = profile.has_increw_plus()
 	data["plus"] = list(
@@ -130,6 +155,8 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 		"available" = !QDELETED(plan) && !QDELETED(plan.recipient_account) && !plan.recipient_account.suspended && profile.owner != plan.recipient_account,
 		"cost" = plan?.cost || INCREW_PLUS_COST,
 		"minutes" = (plan?.interval || INCREW_PLUS_INTERVAL) / (1 MINUTES),
+		"message_interval" = INCREW_PLUS_MESSAGE_COOLDOWN / (1 SECONDS),
+		"base_message_interval" = INCREW_MESSAGE_COOLDOWN / (1 SECONDS),
 	)
 	data["contact_search"] = contact_search
 	data["message_result"] = message_result
@@ -187,6 +214,12 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 			if(!pda.can_use(ui.user) || !istext(ringtone) || !(ringtone in GLOB.increw_call_ringtones))
 				return FALSE
 			call_ringtone = ringtone
+			return TRUE
+		if("set_increw_message_sound")
+			var/sound_name = params["sound"]
+			if(!pda.can_use(ui.user) || !istext(sound_name) || !(sound_name in GLOB.increw_message_sounds))
+				return FALSE
+			message_sound = sound_name
 			return TRUE
 		if("subscribe_plus")
 			if(!pda.can_use(ui.user))
@@ -280,7 +313,15 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 			return open_chat(null)
 
 	var/datum/messenger_chat/chat = resolve_increw_uid(params["chatId"])
-	if(!istype(chat) || QDELETED(chat) || !chat.is_visible_to(profile))
+	var/can_access_chat = istype(chat) && !QDELETED(chat) && chat.is_visible_to(profile)
+	if(action == "send_message")
+		var/sent = can_access_chat && send_message(profile, chat, ui.user, params["message"])
+		var/request_id = params["requestId"]
+		if(istext(request_id) && length(request_id) <= 64)
+			message_result = list("id" = request_id, "sent" = sent)
+			return TRUE
+		return sent
+	if(!can_access_chat)
 		return FALSE
 
 	switch(action)
@@ -308,13 +349,6 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 			LAZYREMOVE(profile.unread_chats, chat)
 			refresh_alert(profile)
 			return TRUE
-		if("send_message")
-			var/sent = send_message(profile, chat, ui.user, params["message"])
-			var/request_id = params["requestId"]
-			if(istext(request_id) && length(request_id) <= 64)
-				message_result = list("id" = request_id, "sent" = sent)
-				return TRUE
-			return sent
 		if("delete_chat")
 			if(!chat.is_group || chat.owner == profile)
 				qdel(chat)
@@ -384,7 +418,7 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	var/title = "InCrew · [html_encode(sender.owner.owner_name)]"
 	if(chat.is_group)
 		title = "InCrew · [html_encode(chat.name)] · [html_encode(sender.owner.owner_name)]"
-	var/notice = "[span_bold(title)]<br>[encoded_message]"
+	var/notice = "<span class='increw-notification'><strong>НОВОЕ СООБЩЕНИЕ · [title]</strong><br>[encoded_message]</span>"
 	for(var/obj/item/pda/target_pda as anything in GLOB.PDAs)
 		if(!isliving(target_pda.loc))
 			continue
@@ -394,7 +428,8 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 		var/datum/data/pda/app/increw/device = target_pda.find_program(/datum/data/pda/app/increw)
 		var/datum/messenger_account/recipient = device?.get_profile(target_pda.loc)
 		if(recipient && recipients_by_number["[recipient.owner.account_number]"] == recipient && increw_has_coverage(target_pda))
-			device.notify(notice)
+			var/sound_name = device.message_sound
+			device.notify(notice, sound_file = GLOB.increw_message_sounds[sound_name], ringtone_name = lowertext(sound_name))
 
 /datum/data/pda/app/increw/proc/join_public_group(datum/messenger_account/profile, chat_id)
 	if(!profile.has_increw_plus())
@@ -412,7 +447,6 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	selected_chat_ref = WEAKREF(chat)
 	history_before = null
 	contact_search = null
-	message_result = null
 	show_public_groups = FALSE
 	return TRUE
 

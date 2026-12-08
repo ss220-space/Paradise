@@ -541,9 +541,10 @@ GAME_VERB_SRC(/obj/item/pda, verb_remove_pen, usr, "Извлечь ручку", 
 		return SFX_GLITCHED_PDA_RINGTONE
 	return sound_file || ttone_sound[ttone] || 'sound/machines/twobeep_high.ogg'
 
-/obj/item/pda/proc/play_ringtone(list/balloon_alertees)
-	playsound(loc, get_ringtone_sound(), 50, TRUE)
-	var/ring_message = "*[ttone]*"
+/// Plays the app sound or the PDA default and displays its name.
+/obj/item/pda/proc/play_ringtone(list/balloon_alertees, sound_file, ringtone_name)
+	playsound(loc, get_ringtone_sound(sound_file), 50, TRUE)
+	var/ring_message = "*[ringtone_name || ttone]*"
 	audible_message(ring_message)
 	for(var/mob/living/alertee in balloon_alertees)
 		alertee.balloon_alert(alertee, ring_message)

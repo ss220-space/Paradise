@@ -70,6 +70,8 @@ type InCrewData =
       owner_messenger_account: Profile;
       ringtone: string;
       ringtone_options: string[];
+      message_sound: string;
+      message_sound_options: string[];
       chats: Chat[];
       contact_search: {
         query: string;
@@ -88,6 +90,8 @@ type InCrewData =
         available: boolean;
         cost: number;
         minutes: number;
+        message_interval: number;
+        base_message_interval: number;
       };
     };
 
@@ -251,7 +255,7 @@ const tabs = [
 function InCrew({ data }: { data: Extract<InCrewData, { can_login: true }> }) {
   const { act } = useBackend();
   const [page, setPage] = useState<
-    'home' | 'contacts' | 'create' | 'about' | 'blocked' | 'ringtone'
+    'home' | 'contacts' | 'create' | 'about' | 'blocked' | 'sounds'
   >('home');
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('chats');
   const {
@@ -317,19 +321,35 @@ function InCrew({ data }: { data: Extract<InCrewData, { can_login: true }> }) {
     return <AboutInCrew onClose={() => setPage('home')} />;
   }
 
-  if (page === 'ringtone') {
+  if (page === 'sounds') {
     return (
       <InCrewPage
         icon="bell"
-        title="Рингтон звонка"
+        title="Звуки InCrew"
         onClose={() => setPage('home')}
       >
-        <Dropdown
-          fluid
-          selected={data.ringtone}
-          options={data.ringtone_options}
-          onSelected={(ringtone) => act('set_increw_ringtone', { ringtone })}
-        />
+        <Stack vertical>
+          <Stack.Item>
+            <Box mb={0.5}>Рингтон звонка</Box>
+            <Dropdown
+              fluid
+              selected={data.ringtone}
+              options={data.ringtone_options}
+              onSelected={(ringtone) =>
+                act('set_increw_ringtone', { ringtone })
+              }
+            />
+          </Stack.Item>
+          <Stack.Item>
+            <Box mb={0.5}>Звук сообщения</Box>
+            <Dropdown
+              fluid
+              selected={data.message_sound}
+              options={data.message_sound_options}
+              onSelected={(sound) => act('set_increw_message_sound', { sound })}
+            />
+          </Stack.Item>
+        </Stack>
       </InCrewPage>
     );
   }
@@ -362,9 +382,9 @@ function InCrew({ data }: { data: Extract<InCrewData, { can_login: true }> }) {
         />
         <Button
           icon="bell"
-          aria-label="Рингтон звонка"
-          tooltip="Рингтон звонка"
-          onClick={() => setPage('ringtone')}
+          aria-label="Звуки InCrew"
+          tooltip="Звуки InCrew"
+          onClick={() => setPage('sounds')}
         />
         <Button
           icon="sign-out-alt"
@@ -376,13 +396,20 @@ function InCrew({ data }: { data: Extract<InCrewData, { can_login: true }> }) {
       </div>
       {tab !== 'chats' && !plus.active ? (
         <div className="increw-list">
-          <Section title="Оплатите подписку">
+          <Section title="Подписка InCrew Plus">
             <Box mb={1}>
-              InCrew Plus открывает групповые чаты и исходящие звонки.{' '}
-              {plus.cost} кредитов каждые {plus.minutes} мин.
+              Подписка предоставляет доступ к групповым чатам и исходящим
+              звонкам.
             </Box>
-            <Box mb={0.5}>
-              Первый платёж и доступ сразу. Продление по банковскому расписанию.
+            <Box mb={1}>
+              Минимальный интервал между отправками с подпиской —{' '}
+              {plus.message_interval.toLocaleString('ru-RU')} с, без подписки —{' '}
+              {plus.base_message_interval.toLocaleString('ru-RU')} с.
+            </Box>
+            <Box mb={1}>
+              Абонентская плата — {plus.cost} кр. каждые {plus.minutes} мин.
+              Первый платёж списывается при подключении. Доступ предоставляется
+              сразу после оплаты.
             </Box>
             <Button
               className="increw-primary"
@@ -390,7 +417,7 @@ function InCrew({ data }: { data: Extract<InCrewData, { can_login: true }> }) {
               disabled={!plus.available}
               onClick={() => act('subscribe_plus')}
             >
-              Оплатить {plus.cost} кредитов
+              Подключить за {plus.cost} кр.
             </Button>
           </Section>
         </div>
@@ -822,11 +849,14 @@ function Conversation({
   canCall: boolean;
 }) {
   const { act, data } = useBackend<InCrewData>();
-  const [draft, setDraft] = useState('');
+  const [messageText, setMessageText] = useState('');
+  const [pendingMessage, setPendingMessage] = useState<{
+    id: string;
+    text: string;
+  } | null>(null);
   const [showMembers, setShowMembers] = useState(false);
   const composerId = useId();
   const requestSequence = useRef(0);
-  const pendingMessage = useRef<{ id: string; text: string } | null>(null);
   const history = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const lastReadSent = useRef<number>(0);
@@ -864,21 +894,22 @@ function Conversation({
   }, [details.showing_latest, readLatest, showMembers]);
 
   useEffect(() => {
-    const pending = pendingMessage.current;
-    if (pending && pending.id === messageResult?.id) {
-      pendingMessage.current = null;
-      if (messageResult.sent) {
-        setDraft((current) => (current === pending.text ? '' : current));
-      }
+    if (!pendingMessage || pendingMessage.id !== messageResult?.id) {
+      return;
     }
-  }, [messageResult]);
+    setPendingMessage(null);
+    if (messageResult.sent) {
+      setMessageText((text) => (text === pendingMessage.text ? '' : text));
+    }
+  }, [messageResult, pendingMessage]);
 
   const sendMessage = () => {
-    if (draft.trim() && !pendingMessage.current) {
-      const requestId = `${composerId}-${++requestSequence.current}`;
-      pendingMessage.current = { id: requestId, text: draft };
-      act('send_message', { chatId, message: draft, requestId });
+    if (!messageText.trim() || pendingMessage) {
+      return;
     }
+    const requestId = `${composerId}-${++requestSequence.current}`;
+    setPendingMessage({ id: requestId, text: messageText });
+    act('send_message', { chatId, message: messageText, requestId });
   };
 
   return (
@@ -1106,12 +1137,13 @@ function Conversation({
           </div>
           <Box className="increw-composer">
             <Input
+              alwaysUpdate
               className="input-field"
               fluid
               maxLength={1024}
               placeholder="Введите сообщение…"
-              value={draft}
-              onChange={setDraft}
+              value={messageText}
+              onChange={setMessageText}
               onEnter={sendMessage}
             />
             <Button
@@ -1119,7 +1151,7 @@ function Conversation({
               icon="paper-plane"
               tooltip="Отправить"
               aria-label="Отправить"
-              disabled={!draft.trim()}
+              disabled={!messageText.trim() || !!pendingMessage}
               onClick={sendMessage}
             />
           </Box>
