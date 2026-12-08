@@ -11,19 +11,30 @@ The checks are the steps of `.github/workflows/run_linters.yml`; that file is th
 
 Python 3.13, as in CI. Once: `pip install -r tools/requirements.txt` (`avulto` and `pygit2` come from it; three linters fail to import without them). Where the interpreter is `python3`, as on most Linux systems, set `PY=python3` before the loop.
 
-Then run every `python tools/ci/*.py` line of the workflow, with `.` for `${GITHUB_WORKSPACE}` (bash or Git Bash):
+Run the Python steps from the workflow in Bash or Git Bash. These commands use simple arguments, with `.` in place of `${GITHUB_WORKSPACE}`.
 
 ```bash
-PY=${PY:-python}
-out=$(mktemp)
-while read -r cmd; do
-	cmd=${cmd//'${GITHUB_WORKSPACE}'/.}
-	$PY ${cmd#python } >"$out" 2>&1 || { echo "FAILED: $cmd"; tail -n 20 "$out"; }
-done < <(grep -oE 'python tools/ci/[A-Za-z0-9_]+\.py[^"]*' .github/workflows/run_linters.yml)
-rm -f "$out"
+(
+	python_bin=${PY:-python}
+	commands=$(grep -oE 'python tools/ci/[A-Za-z0-9_]+\.py[^"]*' .github/workflows/run_linters.yml) || exit 1
+	out=$(mktemp) || exit 1
+	trap 'rm -f -- "$out"' EXIT
+
+	failed=0
+	while IFS= read -r cmd; do
+		cmd=${cmd//'${GITHUB_WORKSPACE}'/.}
+		read -r -a args <<< "$cmd"
+		if ! "$python_bin" "${args[@]:1}" >"$out" 2>&1; then
+			printf 'FAILED: %s\n' "$cmd"
+			tail -n 20 "$out"
+			failed=1
+		fi
+	done <<< "$commands"
+	exit "$failed"
+)
 ```
 
-No output means every linter passed.
+Exit code zero means every Python linter passed. A failing linter still allows the remaining linters to run.
 
 ## Other steps, when the change touches them
 
@@ -31,7 +42,7 @@ No output means every linter passed.
 - `html/changelogs/`: the branch must not touch it; a bot writes it after merge. Check that `git diff --stat origin/master220...HEAD -- html/changelogs` and `git status --porcelain html/changelogs` print nothing. Don't run `tools/ci/check_changelogs.sh` locally: it compiles any yml there into `html/changelogs/archive/` and deletes the yml.
 - Maps (`.dmm`, `tools/maplint/`, `tools/mapmerge2/`): `tools/bootstrap/python -m mapmerge2.dmm_test` and `tools/bootstrap/python -m tools.maplint.source`.
 - Icons (`.dmi`): `tools/bootstrap/python -m dmi.test`.
-- TGUI: `tools/build/build.sh --ci lint tgui-test` (Biome lint, `tsc`, `bun test`). CI doesn't check formatting; apply it with `bun run tgui:fix`.
+- TGUI: `tools/build/build.sh --ci lint tgui-test` (Biome lint, `tsc`, `bun test`). On Windows use Git Bash or `tools\build\build.bat --ci lint tgui-test` from the repo root. Format changed files as needed.
 
 ## DreamChecker
 

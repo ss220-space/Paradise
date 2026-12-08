@@ -587,6 +587,12 @@ SUBSYSTEM_DEF(garbage)
 			CRASH("[to_delete.type] destroy proc was called multiple times, likely due to a qdel loop in the Destroy logic")
 		return
 
+	// A datum whose can_vv_delete() is FALSE refuses an admin proc call's delete in its Destroy() with QDEL_HINT_LETMELIVE,
+	// which a forced delete ignores; procs an admin can call, such as SSmapping.safety_clear_transit_dock(), force-delete
+	// their arguments.
+	if(force && !to_delete.can_vv_delete() && refuse_admin_proccall_delete(to_delete))
+		return
+
 	if(SEND_SIGNAL(to_delete, COMSIG_PREQDELETED, force)) // Give the components a chance to prevent their parent from being deleted
 		return
 

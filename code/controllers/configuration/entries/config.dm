@@ -20,6 +20,7 @@
 /datum/config_entry/flag/twitch_censor
 
 /datum/config_entry/str_list/topic_filtering_whitelist
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/flag/dont_del_newmob
 
@@ -342,6 +343,7 @@
 //IP Intel config entries
 
 /datum/config_entry/string/ipintel_email
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/ipintel_email/ValidateAndSet(str_val)
 	return str_val != "ch@nge.me" && ..()
@@ -364,6 +366,7 @@
 
 /datum/config_entry/string/ipintel_domain
 	default = "check.getipintel.net"
+	protection = CONFIG_ENTRY_LOCKED
 
 /datum/config_entry/number/ipintel_maxplaytime
 
@@ -410,6 +413,7 @@
 /datum/config_entry/flag/ghost_interaction
 
 /datum/config_entry/string/comms_password
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /// Key of the localhost-only `vv` world topic, sent as its `key=` parameter. With no key the topic refuses every call.
 /datum/config_entry/string/topic_vv_key
@@ -623,6 +627,7 @@
 /datum/config_entry/flag/developer_express_start
 
 /datum/config_entry/flag/disable_localhost_admin
+	protection = CONFIG_ENTRY_LOCKED
 
 /datum/config_entry/flag/start_now_confirmation
 
@@ -643,27 +648,33 @@
 
 /datum/config_entry/string/discord_admin_role_id
 	default = null
+	protection = CONFIG_ENTRY_LOCKED
 
 //Needs attention
 /datum/config_entry/str_list/discord_main_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Needs attention
 /// Webhook URLs for the mentor webhook
 /datum/config_entry/str_list/discord_mentor_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Needs attention
 /// Webhook URLs for the admin webhook
 /datum/config_entry/str_list/discord_admin_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Needs attention
 /// Webhook URLs for the requests webhook
 /datum/config_entry/str_list/discord_requests_webhook_urls
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /// Do we want to forward all adminhelps to the discord or just ahelps when admins are offline.
 /// (This does not mean all ahelps are pinged, only ahelps sent when staff are offline get the ping, regardless of this setting)
 /datum/config_entry/flag/discord_forward_all_ahelps
 
 /datum/config_entry/string/centcom_ban_db_url
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 	default = null
 
 // Delay before respawning for players and drones (minutes)
@@ -951,3 +962,5 @@
 /datum/config_entry/flag/grey_assistants
 
 /datum/config_entry/flag/debug_admin_hrefs
+
+/datum/config_entry/flag/force_wine_compat_mode
