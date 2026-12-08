@@ -77,6 +77,7 @@
 
 	AddComponent(/datum/component/pref_holder)
 
+/// Shows `attack_log_old` as its dated lines through `debug_timed_records()`; other vars go to the parent.
 /mob/vv_get_var(var_name)
 	if(var_name == NAMEOF(src, attack_log_old))
 		return debug_timed_records(var_name, attack_log_old, src)

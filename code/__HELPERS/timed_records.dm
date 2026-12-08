@@ -1,6 +1,5 @@
-// Timed records (`attack_log_old`, `fingerprintshidden`) keep each record as two list values: the time of day, then the text.
-// A string that starts with the time would make every record a new string sorted after the previous one,
-// and BYOND's string table stalls the server on long runs of such strings.
+// Records keep their time apart from their text: a string that starts with the time would make every record a new string
+// sorted after the previous one, and BYOND's string table stalls the server on long runs of such strings.
 
 /**
  * Appends a timed record to `records`: `world.timeofday` as a number, then `text` without the time.
@@ -26,10 +25,9 @@
 	for(var/i in 1 to length(source) - 1 step 2)
 		var/time = source[i]
 		var/text = source[i + 1]
-		// A non-text here comes from an admin's edit of the raw list and can't be a key
+		// A non-text here comes from an admin's edit of the raw list and can't be a key; a list added on its own would be spread into its items
 		if(!istext(text))
-			target += time
-			target += text
+			target += list(time, text)
 			continue
 		if(time in held_times[text])
 			continue
@@ -38,7 +36,7 @@
 		LAZYADD(held_times[text], time)
 
 /**
- * Turns timed records into the `"[YYYY-MM-DDThh:mm:ss]text"` lines that `time_stamp()` used to build; an untimed record gives its text alone.
+ * Turns timed records into `"[YYYY-MM-DDThh:mm:ss]text"` lines; an untimed record gives its text alone.
  * A time later than the current time of day was recorded before the last midnight and gets the previous date.
  */
 /proc/timed_records_to_text(list/records)

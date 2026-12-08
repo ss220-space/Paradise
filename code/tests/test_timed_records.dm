@@ -101,7 +101,7 @@
 	TEST_ASSERT_EQUAL(count_lines(printless_touched, fingerprints_var, "(Has no fingerprints) [print_text(printless)]", null), 1, "touch line without prints in VV")
 	TEST_ASSERT_EQUAL(count_lines(mouse_hidden, fingerprints_var, " [print_text(mouse)]", stamps), 1, "non-human hidden print line in VV")
 
-	// The same person twice, a second apart, with another touch between; the target already has a touch of its own
+	// A second apart, so one person's two touches differ only in time and both must survive; the target's own touch must stay first
 	var/obj/item/source = allocate(/obj/item/pen)
 	var/obj/item/target = allocate(/obj/item/pen)
 	source.add_fingerprint(toucher)
@@ -223,5 +223,10 @@
 	merge_timed_records(records, list(200, 5))
 	TEST_ASSERT_EQUAL(length(records), 4, "a merge dropped a record whose text is not text")
 	TEST_ASSERT_EQUAL(records[4], 5, "a merge changed a record whose text is not text")
+
+	var/list/nested = list("r77 first", "r77 second")
+	merge_timed_records(records, list(300, nested))
+	TEST_ASSERT_EQUAL(length(records), 6, "a merge spread a record whose text is a list")
+	TEST_ASSERT_EQUAL(records[6], nested, "a merge changed a record whose text is a list")
 
 #undef TIMED_RECORDS_TEST_TRAIT
