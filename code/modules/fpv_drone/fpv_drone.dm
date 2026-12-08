@@ -15,8 +15,8 @@
 	icon_state = "fpv"
 	w_class = WEIGHT_CLASS_SMALL
 	gender = MALE
-	/// Grenade attached to the drone. It primes only when the flying drone crashes into something.
-	var/obj/item/grenade/attached_grenade
+	/// Payload attached to the drone: a grenade, a mortar shell or a rocket round. It detonates when the flying drone crashes into something.
+	var/obj/item/attached_payload
 
 /obj/item/fpv_drone/get_ru_names()
 	return alist(
@@ -30,22 +30,37 @@
 
 /obj/item/fpv_drone/examine(mob/user)
 	. = ..()
-	if(attached_grenade)
-		. += span_notice("К дрону прикреплена [attached_grenade.declent_ru(NOMINATIVE)].")
+	if(attached_payload)
+		. += span_notice("К дрону прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
 
 /obj/item/fpv_drone/update_icon_state()
-	icon_state = attached_grenade ? "fpv_payload" : initial(icon_state)
+	icon_state = attached_payload ? "fpv_payload" : initial(icon_state)
+
+/obj/item/fpv_drone/proc/is_valid_payload(obj/item/payload)
+	if(isgrenade(payload))
+		return TRUE
+	if(istype(payload, /obj/item/ammo_casing/caseless/rocket))
+		var/obj/item/ammo_casing/caseless/rocket/rocket = payload
+		return rocket.BB && !QDELETED(rocket.BB)
+	if(ismortarcasing(payload))
+		var/obj/item/mortar_shell/shell = payload
+		return shell.locked
+	return FALSE
 
 /obj/item/fpv_drone/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(isgrenade(tool))
-		if(attached_grenade)
-			balloon_alert(user, "граната уже прикреплена")
+	if(is_valid_payload(tool))
+		if(attached_payload)
+			balloon_alert(user, "боеприпас уже прикреплён")
 			return ITEM_INTERACT_BLOCKING
 		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ITEM_INTERACT_BLOCKING
-		attach_grenade(tool)
-		balloon_alert(user, "граната прикреплена")
+		attach_payload(tool)
+		balloon_alert(user, "боеприпас прикреплён")
 		return ITEM_INTERACT_SUCCESS
+
+	if(ismortarcasing(tool))
+		balloon_alert(user, "снаряд не закреплён")
+		return ITEM_INTERACT_BLOCKING
 
 	if(!istype(tool, /obj/item/fpv_radio_control))
 		return ..()
@@ -55,36 +70,37 @@
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/fpv_drone/screwdriver_act(mob/living/user, obj/item/tool)
-	if(!attached_grenade)
+	if(!attached_payload)
 		return ..()
 
-	detach_grenade(drop_location())
+	detach_payload(drop_location())
 	tool.play_tool_sound(src)
-	balloon_alert(user, "граната откручена")
+	balloon_alert(user, "боеприпас откреплён")
 	return TRUE
 
-/obj/item/fpv_drone/proc/attach_grenade(obj/item/grenade/grenade)
-	attached_grenade = grenade
-	grenade.forceMove(src)
+/obj/item/fpv_drone/proc/attach_payload(obj/item/payload)
+	attached_payload = payload
+	payload.forceMove(src)
 	update_icon(UPDATE_ICON_STATE)
 
-/obj/item/fpv_drone/proc/detach_grenade(atom/destination)
-	if(!attached_grenade)
+/obj/item/fpv_drone/proc/detach_payload(atom/destination)
+	if(!attached_payload)
 		return
-	var/obj/item/grenade/grenade = attached_grenade
-	attached_grenade = null
+	var/obj/item/payload = attached_payload
+	attached_payload = null
 	update_icon(UPDATE_ICON_STATE)
 	if(destination)
-		grenade.forceMove(destination)
+		payload.forceMove(destination)
+	return payload
 
 /obj/item/fpv_drone/Destroy()
-	if(attached_grenade)
+	if(attached_payload)
 		var/atom/drop_point = drop_location()
 		if(drop_point)
-			attached_grenade.forceMove(drop_point)
+			attached_payload.forceMove(drop_point)
 		else
-			QDEL_NULL(attached_grenade)
-		attached_grenade = null
+			QDEL_NULL(attached_payload)
+		attached_payload = null
 	return ..()
 
 /obj/item/fpv_drone/proc/launch(obj/item/fpv_radio_control/controller, mob/pilot)
@@ -94,10 +110,10 @@
 
 	var/mob/fpv_drone/flying_drone = new(launch_turf)
 	flying_drone.dir = dir
-	if(attached_grenade)
-		var/obj/item/grenade/grenade = attached_grenade
-		attached_grenade = null
-		flying_drone.attach_grenade(grenade)
+	if(attached_payload)
+		var/obj/item/payload = attached_payload
+		attached_payload = null
+		flying_drone.attach_payload(payload)
 	flying_drone.start_flight(pilot, controller)
 	qdel(src)
 
@@ -199,20 +215,18 @@
 	/// Position is set by shifting pixel offsets, so any gliding would move the sprite twice.
 	glide_size = 0
 	animate_movement = NO_STEPS
-	/// Current horizontal velocity in pixels per second. Positive values move east.
-	var/velocity_x = 0
-	/// Current vertical velocity in pixels per second. Positive values move north.
-	var/velocity_y = 0
+	/// Current velocity vector in pixels per second.
+	var/vector/velocity = vector(0, 0)
 	/// Maximum absolute velocity along a single axis, in pixels per second.
-	var/max_speed = 144
+	var/max_speed = 64 //144
 	/// Acceleration gained while the matching thrust key is held, in pixels per second squared.
 	var/acceleration = 160
 	/// Minimum brute damage dealt to a mob the drone crashes into.
 	var/collision_damage_min = 10
 	/// Maximum brute damage dealt to a mob the drone crashes into.
 	var/collision_damage_max = 15
-	/// Grenade attached to the flying drone. Primed when the drone crashes.
-	var/obj/item/grenade/attached_grenade
+	/// Payload attached to the flying drone. Detonated when the drone crashes.
+	var/obj/item/attached_payload
 	/// Absolute-pixel trajectory used to move the drone without manual pixel shifting.
 	var/datum/point_precise/vector/trajectory
 	/// Directions currently held by the pilot.
@@ -245,40 +259,60 @@
 
 /mob/fpv_drone/examine(mob/user)
 	. = ..()
-	if(attached_grenade)
-		. += span_notice("К дрону прикреплена [attached_grenade.declent_ru(NOMINATIVE)].")
+	if(attached_payload)
+		. += span_notice("К дрону прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
 
 /// The pilot must not walk while flying the drone.
 /mob/fpv_drone/keyLoop(client/user)
 	return FALSE
 
 /mob/fpv_drone/update_icon_state()
-	icon_state = "[initial(icon_state)][attached_grenade ? "_payload" : ""]"
+	icon_state = "[initial(icon_state)][attached_payload ? "_payload" : ""]"
 
-/mob/fpv_drone/proc/attach_grenade(obj/item/grenade/grenade)
-	attached_grenade = grenade
-	grenade.forceMove(src)
+/mob/fpv_drone/proc/attach_payload(obj/item/payload)
+	attached_payload = payload
+	payload.forceMove(src)
 	update_icon(UPDATE_ICON_STATE)
 
-/mob/fpv_drone/proc/detach_grenade(atom/destination)
-	if(!attached_grenade)
+/mob/fpv_drone/proc/detach_payload(atom/destination)
+	if(!attached_payload)
 		return
-	var/obj/item/grenade/grenade = attached_grenade
-	attached_grenade = null
+	var/obj/item/payload = attached_payload
+	attached_payload = null
 	update_icon(UPDATE_ICON_STATE)
 	if(destination)
-		grenade.forceMove(destination)
+		payload.forceMove(destination)
+	return payload
 
-/mob/fpv_drone/proc/prime_grenade()
-	if(!attached_grenade)
+/mob/fpv_drone/proc/detonate_payload(obj/item/payload, turf/impact_turf)
+	if(isgrenade(payload))
+		var/obj/item/grenade/grenade = payload
+		grenade.prime()
 		return
-	var/obj/item/grenade/grenade = attached_grenade
-	attached_grenade = null
-	update_icon(UPDATE_ICON_STATE)
-	var/turf/impact_turf = get_turf(src)
-	if(impact_turf)
-		grenade.forceMove(impact_turf)
-	grenade.prime()
+
+	if(ismortarcasing(payload))
+		var/obj/item/mortar_shell/shell = payload
+		shell.sended = TRUE
+		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(detonate_mortar_shell), shell, impact_turf)
+		return
+
+	if(!istype(payload, /obj/item/ammo_casing/caseless/rocket))
+		return
+
+	var/obj/item/ammo_casing/caseless/rocket/rocket = payload
+	var/obj/projectile/rocket_projectile = rocket.BB
+	rocket.BB = null
+	if(!rocket_projectile || QDELETED(rocket_projectile))
+		rocket_projectile = new rocket.projectile_type(impact_turf)
+	rocket_projectile.forceMove(impact_turf)
+	rocket_projectile.on_hit(impact_turf)
+	qdel(rocket_projectile)
+	qdel(rocket)
+
+/// Detonates a mortar shell after its falling animation and removes it.
+/proc/detonate_mortar_shell(obj/item/mortar_shell/shell, turf/impact_turf)
+	shell.detonate(impact_turf)
+	qdel(shell)
 
 /// Continuous rotor noise of a flying FPV drone.
 /datum/looping_sound/fpv_drone
@@ -325,7 +359,7 @@
 		emergency_land()
 		return
 
-	var/seconds_per_tick = SSfpv_drones.wait * world.tick_lag * 0.1
+	var/seconds_per_tick = SSfpv_drones.wait * 0.1
 	var/now_coasting = !can_maneuver()
 	if(now_coasting != space_coasting)
 		space_coasting = now_coasting
@@ -339,8 +373,8 @@
 	if(thrust)
 		var/thrust_angle = dir2angle(thrust)
 		var/acceleration_step = acceleration * seconds_per_tick
-		velocity_x = clamp(velocity_x + sin(thrust_angle) * acceleration_step, -max_speed, max_speed)
-		velocity_y = clamp(velocity_y + cos(thrust_angle) * acceleration_step, -max_speed, max_speed)
+		velocity += vector(sin(thrust_angle), cos(thrust_angle)) * acceleration_step
+		velocity = clamp(velocity, vector(-max_speed, -max_speed), vector(max_speed, max_speed))
 
 	update_flight_dir()
 	advance_position(seconds_per_tick)
@@ -402,10 +436,10 @@
 
 /// Points the sprite along the direction of travel.
 /mob/fpv_drone/proc/update_flight_dir()
-	if(!velocity_x && !velocity_y)
+	if(!velocity.x && !velocity.y)
 		return
 
-	var/new_dir = angle2dir_cardinal(delta_to_angle(velocity_x, velocity_y))
+	var/new_dir = angle2dir_cardinal(delta_to_angle(velocity.x, velocity.y))
 	if(dir == new_dir)
 		return
 	setDir(new_dir)
@@ -414,12 +448,12 @@
 	if(!trajectory)
 		return
 
-	var/speed = sqrt(velocity_x * velocity_x + velocity_y * velocity_y)
+	var/speed = sqrt(velocity.x * velocity.x + velocity.y * velocity.y)
 	if(speed < 0.1)
 		return
 
 	trajectory.set_speed(speed * seconds_per_tick)
-	trajectory.set_angle(delta_to_angle(velocity_x, velocity_y))
+	trajectory.set_angle(delta_to_angle(velocity.x, velocity.y))
 	trajectory.increment()
 
 	var/turf/destination = trajectory.return_turf()
@@ -474,15 +508,16 @@
 /mob/fpv_drone/proc/crash()
 	if(ending_flight)
 		return
-	prime_grenade()
-	if(QDELETED(src))
-		return
+	var/turf/impact_turf = get_turf(src)
+	var/obj/item/payload = detach_payload(impact_turf)
 	if(!QDELETED(pilot))
 		to_chat(pilot, span_userdanger("FPV-дрон врезается в препятствие и разлетается на куски!"))
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] с грохотом врезается в препятствие и разлетается на куски!"))
 	do_sparks(3, TRUE, src)
 	playsound(src, 'sound/effects/sparks4.ogg', 50, TRUE)
 	finish_flight(land = FALSE)
+	if(payload && impact_turf)
+		detonate_payload(payload, impact_turf)
 	qdel(src)
 
 /mob/fpv_drone/proc/land_and_exit()
@@ -542,7 +577,7 @@
 		controller.flying_drone = null
 
 	if(!land)
-		detach_grenade(get_turf(src))
+		detach_payload(get_turf(src))
 		return
 
 	var/turf/landing_turf = get_turf(src)
@@ -551,11 +586,11 @@
 
 	var/obj/item/fpv_drone/landed_drone = new(landing_turf)
 	landed_drone.dir = dir
-	if(attached_grenade)
-		var/obj/item/grenade/grenade = attached_grenade
-		attached_grenade = null
+	if(attached_payload)
+		var/obj/item/payload = attached_payload
+		attached_payload = null
 		update_icon(UPDATE_ICON_STATE)
-		landed_drone.attach_grenade(grenade)
+		landed_drone.attach_payload(payload)
 	if(!QDELETED(controller))
 		controller.link_drone(landed_drone)
 

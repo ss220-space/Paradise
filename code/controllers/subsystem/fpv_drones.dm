@@ -2,7 +2,7 @@
 SUBSYSTEM_DEF(fpv_drones)
 	name = "FPV Drones"
 	ss_flags = SS_TICKER | SS_NO_INIT
-	wait = 1
+	wait = 0.1 SECONDS
 	priority = FIRE_PRIORITY_NPC_MOVEMENT
 	/// Drones that currently have a pilot and need their physics advanced.
 	var/list/active_drones = list()
