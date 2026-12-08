@@ -87,8 +87,11 @@
 	human.set_species(/datum/species/human)
 	human.set_species(record_dna.species.type)
 	human.dna = record_dna.Clone()
+	var/datum/species/record_species = record_dna.species
 	qdel(record_dna)
+	TEST_ASSERT_EQUAL(human.dna.species.type, /datum/species/skrell, "The cloning sequence did not give the mob the donor's species")
 	TEST_ASSERT_NOTEQUAL(human.dna.species, skrell_prototype, "The cloning sequence gave the mob the shared prototype")
+	TEST_ASSERT_NOTEQUAL(human.dna.species, record_species, "The cloning sequence gave the mob the record's species instance")
 
 	human.set_species(/datum/species/human)
 	donor.dna.transfer_identity(human)
@@ -108,8 +111,19 @@
 	prototype.name = old_name
 	TEST_ASSERT_NOT(accepted, "vv_edit_var() accepted an edit on a prototype")
 	TEST_ASSERT_EQUAL(edited_name, old_name, "The prototype's name changed")
+	TEST_ASSERT_NOT(prototype.can_vv_delete(), "A prototype allows admin deletion")
+
+	// An admin can edit the registry list itself; dropping the entry must not unlock the prototype.
+	GLOB.species_prototypes -= /datum/species/human
+	var/accepted_unlisted = prototype.vv_edit_var(NAMEOF(prototype, name), "edited")
+	var/edited_unlisted_name = prototype.name
+	prototype.name = old_name
+	GLOB.species_prototypes[/datum/species/human] = prototype
+	TEST_ASSERT_NOT(accepted_unlisted, "vv_edit_var() accepted an edit on a prototype dropped from the registry")
+	TEST_ASSERT_EQUAL(edited_unlisted_name, old_name, "The unlisted prototype's name changed")
 
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	var/datum/species/own_species = human.dna.species
+	TEST_ASSERT(own_species.can_vv_delete(), "A mob's own species refuses admin deletion")
 	TEST_ASSERT(own_species.vv_edit_var(NAMEOF(own_species, blood_color), "#123456"), "vv_edit_var() refused an edit on a mob's own species")
 	TEST_ASSERT_EQUAL(own_species.blood_color, "#123456", "The mob's species was not edited")
