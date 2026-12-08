@@ -1,5 +1,7 @@
 /// Largest difference allowed between a corner's light and the value expected for it
 #define LIGHTING_SHEET_TEST_TOLERANCE 0.0001
+/// Light impact cap the explosion flash test sets, below any bomb range it uses
+#define EXPLOSION_FLASH_TEST_CAP 7
 
 /obj/effect/lighting_sheet_test_lamp
 	name = "lighting sheet test lamp"
@@ -76,10 +78,11 @@
 	TEST_ASSERT(length(source.effect_str), "the light lit no corners")
 	var/list/sheet = source.generate_sheet(range, source.visual_offset, source.offset_x, source.offset_y, source.light_dir, source.light_angle, source.light_height)
 	var/index_offset = ceil(range) + source.visual_offset + 1.5
-	for(var/datum/lighting_corner/corner as anything in source.effect_str)
+	// update_corners() keeps no entry for a corner it left dark, so a corner wrongly computed as dark would be missing from effect_str
+	for(var/datum/lighting_corner/corner as anything in source.impacted_corners())
 		var/list/row = sheet[corner.x - lamp.x + index_offset]
 		var/expected = row[corner.y - lamp.y + index_offset] * 2
-		var/actual = source.effect_str[corner]
+		var/actual = source.effect_str[corner] || 0
 		TEST_ASSERT(abs(actual - expected) < LIGHTING_SHEET_TEST_TOLERANCE, "corner ([corner.x], [corner.y]) got [actual] without a sheet, [expected] from one")
 	var/datum/lighting_corner/first = source.effect_str[1]
 	var/before = source.effect_str[first]
@@ -108,14 +111,18 @@
 
 /datum/unit_test/room_test/explosion_flash_range/Run()
 	var/turf/epicenter = run_loc_floor_bottom_left
-	var/datum/explosion_data/data = new(epicenter, 0, 0, 200, 0)
+	var/old_cap = GLOB.max_ex_light_range
+	GLOB.max_ex_light_range = EXPLOSION_FLASH_TEST_CAP
+	var/datum/explosion_data/data = new(epicenter, 0, 0, EXPLOSION_FLASH_TEST_CAP * 10, 0)
 	data.create_effect(FALSE)
+	GLOB.max_ex_light_range = old_cap
 	var/obj/effect/temp_visual/explosion/flash = locate() in epicenter
 	var/flash_range = flash?.light_range
 	for(var/obj/effect/temp_visual/visual in epicenter)
 		qdel(visual)
 	qdel(data)
 	TEST_ASSERT_NOTNULL(flash_range, "the explosion made no flash")
-	TEST_ASSERT(flash_range <= GLOB.max_ex_light_range, "an explosion capped to light range [GLOB.max_ex_light_range] made a flash of range [flash_range]")
+	TEST_ASSERT_EQUAL(flash_range, EXPLOSION_FLASH_TEST_CAP, "the flash of an explosion capped to light range [EXPLOSION_FLASH_TEST_CAP]")
 
 #undef LIGHTING_SHEET_TEST_TOLERANCE
+#undef EXPLOSION_FLASH_TEST_CAP
