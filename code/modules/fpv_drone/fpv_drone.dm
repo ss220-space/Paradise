@@ -209,7 +209,6 @@
 	icon = 'icons/obj/drone.dmi'
 	icon_state = "drone"
 	layer = FLY_LAYER
-	density = TRUE
 	movement_type = FLYING
 	set_dir_on_move = FALSE
 	/// Position is set by shifting pixel offsets, so any gliding would move the sprite twice.
