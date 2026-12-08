@@ -428,11 +428,13 @@
 	thrust_dir &= ~WEST
 	return NONE
 
-/// Whether thrust controls currently do anything. In open space the drone only keeps its existing vector.
+/// Whether thrust controls currently do anything. Without atmosphere the drone only keeps its existing vector.
 /mob/fpv_drone/proc/can_maneuver()
 	if(!isturf(loc))
 		return FALSE
-	return !isspaceturf(loc) || isopenspaceturf(loc)
+	var/turf/current_turf = loc
+	var/datum/gas_mixture/air = current_turf.get_air()
+	return air && air.return_pressure() > HAZARD_LOW_PRESSURE
 
 /// Points the sprite along the direction of travel.
 /mob/fpv_drone/proc/update_flight_dir()
