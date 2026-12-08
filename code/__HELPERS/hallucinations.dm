@@ -71,7 +71,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
 /**
  * Emits a hallucinating pulse around the passed atom.
  * Affects everyone in the passed radius who can view the center,
- * except for those with TRAIT_MADNESS_IMMUNE, or those who are blind.
+ * except for those with TRAIT_MESON_VISION, or those who are blind.
  *
  * center - required, the center of the pulse
  * radius - the radius around that the pulse reaches
@@ -95,7 +95,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
 
 /**
  * Emits a hallucinating pulse around the passed atom.
- * Affects everyone in the passed radius except for those with TRAIT_MADNESS_IMMUNE. This affects blind players.
+ * Affects everyone in the passed radius except for those with TRAIT_MESON_VISION. This affects blind players.
  *
  * center - required, the center of the pulse
  * radius - the radius around that the pulse reaches
