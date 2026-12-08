@@ -1,14 +1,17 @@
-use crate::uuid::statics::UUID_STORAGE;
+use crate::uuid::statics::{WeakValue, UUID_STORAGE};
 use base64::prelude::*;
 use meowtonin::{byond_fn, ByondError, ByondResult, ByondValue, ToByond};
 use std::error::Error;
+use uuid::Uuid;
 
 use slotmap::{Key, KeyData};
 
 #[byond_fn]
 fn get_uuid(object: ByondValue) -> ByondResult<ByondValue> {
-    object.inc_ref();
-    let val = UUID_STORAGE.with(|storage| storage.borrow_mut().insert(object));
+    let weak = WeakValue::of(&object);
+    // The argument is BYOND's: no reference was taken for it, so none is given back.
+    std::mem::forget(object);
+    let val = UUID_STORAGE.with(|storage| storage.borrow_mut().insert(weak));
     let key_bytes = val.data().as_ffi().to_le_bytes();
     let encoded_key = BASE64_URL_SAFE_NO_PAD.encode(key_bytes);
     encoded_key.to_byond()
@@ -28,9 +31,19 @@ fn get_by_uuid(key: ByondValue) -> ByondResult<ByondValue> {
 
     let key = KeyData::from_ffi(key_u64).into();
 
-    let val = UUID_STORAGE.with(|storage| storage.borrow().get(key).cloned());
+    let weak = UUID_STORAGE.with(|storage| storage.borrow().get(key).copied());
+    let Some(weak) = weak else {
+        return Ok(ByondValue::NULL);
+    };
 
-    Ok(val.unwrap_or(ByondValue::NULL))
+    match weak.upgrade() {
+        Some(value) => Ok(value),
+        None => {
+            // Garbage-collected without qdel: forget the entry.
+            UUID_STORAGE.with(|storage| storage.borrow_mut().remove(key));
+            Ok(ByondValue::NULL)
+        }
+    }
 }
 
 #[byond_fn]
@@ -47,9 +60,9 @@ fn untick_by_uuid(key: ByondValue) -> ByondResult<ByondValue> {
 
     let key = KeyData::from_ffi(key_u64).into();
 
-    let val = UUID_STORAGE.with(|storage| storage.borrow_mut().remove(key));
+    UUID_STORAGE.with(|storage| storage.borrow_mut().remove(key));
 
-    Ok(val.unwrap_or(ByondValue::NULL))
+    Ok(ByondValue::NULL)
 }
 
 #[byond_fn]
@@ -65,4 +78,14 @@ fn clear_uuid_storage() -> ByondResult<ByondValue> {
         storage.clear();
     });
     Ok(ByondValue::NULL)
+}
+
+#[byond_fn]
+fn uuid_v4() -> ByondResult<ByondValue> {
+    Uuid::new_v4().to_string().to_byond()
+}
+
+#[byond_fn]
+fn uuid_v7() -> ByondResult<ByondValue> {
+    Uuid::now_v7().to_string().to_byond()
 }

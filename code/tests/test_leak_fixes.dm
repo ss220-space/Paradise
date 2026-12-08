@@ -1,0 +1,636 @@
+/// Checks that a slime forgets a mob that is deleted while it is the slime's target, leader or friend.
+/datum/unit_test/room_test/slime_forgets_deleted_mobs
+
+/datum/unit_test/room_test/slime_forgets_deleted_mobs/Run()
+	var/mob/living/simple_animal/slime/slime = allocate(/mob/living/simple_animal/slime)
+	var/mob/living/simple_animal/slime/target = allocate(/mob/living/simple_animal/slime)
+	var/mob/living/simple_animal/slime/leader = allocate(/mob/living/simple_animal/slime)
+	var/mob/living/simple_animal/slime/friend = allocate(/mob/living/simple_animal/slime)
+
+	slime.set_target(target)
+	slime.set_leader(leader)
+	slime.add_friend(friend)
+	TEST_ASSERT_EQUAL(slime.Target, target, "The slime did not take the target")
+	TEST_ASSERT_EQUAL(slime.Leader, leader, "The slime did not take the leader")
+	TEST_ASSERT(friend in slime.Friends, "The slime did not take the friend")
+
+	qdel(target)
+	qdel(leader)
+	qdel(friend)
+
+	if(slime.Target)
+		TEST_FAIL("The slime kept its deleted target in Target")
+	if(slime.Leader)
+		TEST_FAIL("The slime kept its deleted leader in Leader")
+	if(friend in slime.Friends)
+		TEST_FAIL("The slime kept its deleted friend in Friends")
+
+/// Checks that a deleted TTS speaker leaves SStts and gives its local speech channel back to SSsounds, while a live speaker keeps its own.
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel
+
+/datum/unit_test/room_test/tts_frees_deleted_speaker_channel/Run()
+	var/mob/living/simple_animal/crab/speaker = allocate(/mob/living/simple_animal/crab)
+	var/mob/living/simple_animal/crab/other = allocate(/mob/living/simple_animal/crab)
+	var/channel = SStts.get_local_channel_by_owner(speaker)
+	var/other_channel = SStts.get_local_channel_by_owner(other)
+	TEST_ASSERT(channel, "SStts reserved no local channel for the speaker")
+	TEST_ASSERT_NOTEQUAL(channel, other_channel, "Two live speakers got the same local channel")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(speaker), channel, "A live speaker did not keep its local channel")
+	TEST_ASSERT(SSsounds.using_channels[num2text(channel)], "The speaker's local channel is not reserved in SSsounds")
+
+	qdel(speaker)
+
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "SStts kept the deleted speaker in tts_local_channels_by_owner")
+	TEST_ASSERT_NULL(SSsounds.using_channels[num2text(channel)], "The deleted speaker's local channel was not given back to SSsounds")
+	TEST_ASSERT_EQUAL(SStts.get_local_channel_by_owner(other), other_channel, "The live speaker lost its local channel")
+	TEST_ASSERT(!(channel in SSsounds.using_channels_by_datum["NO_DATUM"]), "SSsounds still lists the freed channel among the datumless ones")
+
+	// Speech that arrives after the speaker is deleted must not store it again: nothing would free that entry.
+	SStts.get_local_channel_by_owner(speaker)
+	TEST_ASSERT(!(speaker in SStts.tts_local_channels_by_owner), "A deleted speaker was stored again in tts_local_channels_by_owner")
+	TEST_ASSERT(SSsounds.using_channels[num2text(other_channel)], "The live speaker's local channel was freed")
+
+/// Checks that the vent clog event lets go of its vents once it is killed.
+/datum/unit_test/room_test/vent_clog_kill_clears_vents
+
+/datum/unit_test/room_test/vent_clog_kill_clears_vents/Run()
+	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/unary/vent_scrubber)
+	var/datum/event/vent_clog/event = allocate(/datum/event/vent_clog, null, TRUE)
+	event.vents += vent
+
+	event.kill()
+
+	TEST_ASSERT_EQUAL(length(event.vents), 0, "The vent clog event kept its vents after kill()")
+
+/// Checks that a spawners menu lets go of its ghost once the ghost is deleted.
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost
+
+/datum/unit_test/room_test/spawners_menu_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/spawners_menu/menu = new(ghost)
+	TEST_ASSERT_EQUAL(menu.owner, ghost, "The spawners menu did not take its ghost")
+
+	qdel(ghost)
+
+	TEST_ASSERT_NULL(menu.owner, "The spawners menu kept its deleted ghost in owner")
+
+/// Checks that a ghost reuses one mini-games explorer, and that the explorer and the ghost let go of each other once the ghost is deleted.
+/datum/unit_test/room_test/minigames_explorer_forgets_deleted_ghost
+
+/datum/unit_test/room_test/minigames_explorer_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	// The verb itself runs its body asynchronously through SSverbs, so the test calls the body.
+	ghost.__gvb_open_minigames_menu()
+	var/datum/minigames_explorer/explorer = ghost.minigames_explorer
+	TEST_ASSERT_NOTNULL(explorer, "Opening the mini-games menu made no explorer")
+	TEST_ASSERT_EQUAL(explorer.owner, ghost, "The mini-games explorer did not take its ghost")
+	ghost.__gvb_open_minigames_menu()
+	TEST_ASSERT_EQUAL(ghost.minigames_explorer, explorer, "Opening the mini-games menu again made a new explorer")
+
+	qdel(ghost)
+
+	TEST_ASSERT(QDELETED(explorer), "The mini-games explorer outlived its deleted ghost")
+	TEST_ASSERT_NULL(explorer.owner, "The mini-games explorer kept its deleted ghost in owner")
+	TEST_ASSERT_NULL(ghost.minigames_explorer, "The deleted ghost still holds its mini-games explorer")
+
+/// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
+/datum/unit_test/room_test/stationary_machinegun_clears_refs
+
+/datum/unit_test/room_test/stationary_machinegun_clears_refs/Run()
+	var/obj/structure/stationary_machinegun/planted = allocate(/obj/structure/stationary_machinegun)
+	TEST_ASSERT_NOTNULL(planted.internal_gun, "The machinegun has no internal gun")
+	// A buckled gunner is unbuckled during the delete, which still needs the gun.
+	TEST_ASSERT(planted.buckle_mob(allocate(/mob/living/carbon/human), force = TRUE), "The machinegun did not buckle the gunner")
+	qdel(planted)
+	TEST_ASSERT_NULL(planted.internal_gun, "The deleted machinegun kept its internal gun")
+	TEST_ASSERT_NULL(planted.item, "The deleted machinegun kept its item")
+
+	// Folded: the structure sits inside its item, as after dragging it onto a user.
+	var/obj/structure/stationary_machinegun/folded = allocate(/obj/structure/stationary_machinegun)
+	var/obj/item/stationary_machinegun/item = folded.item
+	item.forceMove(run_loc_floor_bottom_left)
+	folded.forceMove(item)
+	TEST_ASSERT_EQUAL(item.origin, folded, "The folded item does not point to its structure")
+	qdel(item)
+	TEST_ASSERT(QDELETED(folded), "Deleting the folded item did not delete the structure inside it")
+	TEST_ASSERT_NULL(item.origin, "The deleted folded item kept its structure in origin")
+
+/// Checks that a spell deleted without RemoveSpell() leaves its mind's and its mob's spell lists.
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists
+
+/datum/unit_test/room_test/deleted_spell_leaves_spell_lists/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	var/datum/action/cooldown/spell/vamp_specialize/mind_spell = new
+	human.mind.AddSpell(mind_spell)
+	// A mind transfer adds the mind's spells again, so the list can hold a spell twice.
+	LAZYADD(human.mind.spell_list, mind_spell)
+	var/datum/action/cooldown/spell/vamp_specialize/mob_spell = new
+	human.AddSpell(mob_spell)
+	TEST_ASSERT(mind_spell in human.mind.spell_list, "The mind did not take the spell")
+	TEST_ASSERT(mob_spell in human.mob_spell_list, "The mob did not take the spell")
+
+	// As vamp_specialize/ui_act does once a subclass is picked.
+	qdel(mind_spell)
+	qdel(mob_spell)
+
+	TEST_ASSERT(!(mind_spell in human.mind.spell_list), "The mind kept the deleted spell in spell_list")
+	TEST_ASSERT(!(mob_spell in human.mob_spell_list), "The mob kept the deleted spell in mob_spell_list")
+
+/// Checks that an aoe spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
+/datum/unit_test/room_test/aoe_spell_targeting_follows_owner
+
+/datum/unit_test/room_test/aoe_spell_targeting_follows_owner/Run()
+	var/mob/living/carbon/human/first = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/second = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/aoe/blind/spell = new
+	TEST_ASSERT_NULL(spell.targeting, "A new aoe spell made its targeting before it was used")
+
+	spell.Grant(first)
+	var/list/targets = spell.get_things_to_cast_on(first)
+	TEST_ASSERT_NOTNULL(spell.targeting, "The aoe spell made no targeting for its cast")
+	TEST_ASSERT_EQUAL(spell.targeting.owner, first, "The aoe spell's targeting does not see its owner")
+	TEST_ASSERT(second in targets, "The aoe spell did not find the mob next to its owner")
+	TEST_ASSERT(!(first in targets), "The aoe spell targeted its own owner")
+
+	var/datum/aoe_targeting/old_targeting = spell.targeting
+	spell.Grant(second)
+	TEST_ASSERT_NULL(spell.targeting, "The aoe spell kept its targeting after it was removed from its first owner")
+	TEST_ASSERT(QDELETED(old_targeting), "The aoe spell's old targeting was not deleted")
+	targets = spell.get_things_to_cast_on(second)
+	TEST_ASSERT_EQUAL(spell.targeting.owner, second, "The aoe spell's targeting did not follow it to the second owner")
+	TEST_ASSERT(first in targets, "The moved aoe spell did not find its first owner")
+	TEST_ASSERT(!(second in targets), "The moved aoe spell targeted its new owner")
+
+	old_targeting = spell.targeting
+	qdel(second)
+	TEST_ASSERT_NULL(spell.owner, "The aoe spell kept its deleted owner")
+	TEST_ASSERT_NULL(spell.targeting, "An ownerless aoe spell kept its targeting")
+	TEST_ASSERT(QDELETED(old_targeting), "The ownerless aoe spell's targeting was not deleted")
+	TEST_ASSERT_NULL(old_targeting.parent, "The deleted targeting kept its spell")
+	qdel(spell)
+
+/// Checks that a list-target spell made without a target keeps its targeting only while it has an owner, and that the targeting always sees the current owner.
+/datum/unit_test/room_test/list_target_spell_targeting_follows_owner
+
+/datum/unit_test/room_test/list_target_spell_targeting_follows_owner/Run()
+	var/mob/living/carbon/human/first = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/second = allocate(/mob/living/carbon/human)
+	var/datum/action/cooldown/spell/list_target/remotetalk/spell = new
+	TEST_ASSERT_NULL(spell.targeting, "A new list-target spell made its targeting before it was used")
+
+	spell.Grant(first)
+	spell.get_list_targets(first, spell.target_radius)
+	TEST_ASSERT_NOTNULL(spell.targeting, "The list-target spell made no targeting for its cast")
+	TEST_ASSERT_EQUAL(spell.targeting.owner, first, "The list-target spell's targeting does not see its owner")
+
+	var/datum/aoe_targeting/old_targeting = spell.targeting
+	spell.Grant(second)
+	TEST_ASSERT_NULL(spell.targeting, "The list-target spell kept its targeting after it was removed from its first owner")
+	TEST_ASSERT(QDELETED(old_targeting), "The list-target spell's old targeting was not deleted")
+	spell.get_list_targets(second, spell.target_radius)
+	TEST_ASSERT_EQUAL(spell.targeting.owner, second, "The list-target spell's targeting did not follow it to the second owner")
+
+	old_targeting = spell.targeting
+	qdel(second)
+	TEST_ASSERT_NULL(spell.owner, "The list-target spell kept its deleted owner")
+	TEST_ASSERT_NULL(spell.targeting, "An ownerless list-target spell kept its targeting")
+	TEST_ASSERT(QDELETED(old_targeting), "The ownerless list-target spell's targeting was not deleted")
+	TEST_ASSERT_NULL(old_targeting.parent, "The deleted targeting kept its spell")
+	qdel(spell)
+
+/// Checks that the spells a statue and a space dragon give themselves are deleted with them.
+/datum/unit_test/room_test/mob_innate_aoe_spells_are_deleted
+
+/datum/unit_test/room_test/mob_innate_aoe_spells_are_deleted/Run()
+	for(var/mob_type in list(/mob/living/simple_animal/hostile/statue, /mob/living/simple_animal/hostile/megafauna/dragon/space_dragon))
+		var/mob/living/spell_mob = allocate(mob_type)
+		var/list/spells = list()
+		for(var/datum/action/cooldown/spell/spell in spell_mob.actions)
+			spells += spell
+		TEST_ASSERT(length(spells), "[mob_type] did not get its spells")
+		qdel(spell_mob)
+		for(var/datum/action/cooldown/spell/spell as anything in spells)
+			if(!QDELETED(spell))
+				TEST_FAIL("[spell.type] was not deleted with [mob_type]")
+				qdel(spell)
+
+/// Checks that blood drawn from a mob still carries its DNA but does not keep the mob after it is deleted.
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor
+
+/datum/unit_test/room_test/blood_sample_forgets_deleted_donor/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/obj/item/reagent_containers/cup/glass/drinkingglass/glass = allocate(/obj/item/reagent_containers/cup/glass/drinkingglass)
+	var/donor_dna = donor.dna.unique_enzymes
+	TEST_ASSERT(donor.transfer_blood_to(glass, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = glass.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The glass holds no blood")
+	TEST_ASSERT_EQUAL(blood.data["blood_DNA"], donor_dna, "The blood does not carry the donor's DNA")
+
+	qdel(donor)
+
+	for(var/key in blood.data)
+		if(blood.data[key] == donor)
+			TEST_FAIL("The blood sample kept its deleted donor in data\[[key]\]")
+
+/// Checks that the code reading a blood sample's donor finds the live donor behind the weakref.
+/datum/unit_test/room_test/blood_sample_donor_readers
+
+/datum/unit_test/room_test/blood_sample_donor_readers/Run()
+	var/mob/living/carbon/human/lesser/monkey/donor = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/obj/item/reagent_containers/syringe/syringe = allocate(/obj/item/reagent_containers/syringe)
+	var/obj/item/bee_briefcase/briefcase = allocate(/obj/item/bee_briefcase)
+	TEST_ASSERT(donor.transfer_blood_to(syringe, 10), "No blood was drawn from the donor")
+	var/datum/reagent/blood/blood = syringe.reagents.get_reagent(/datum/reagent/blood)
+	TEST_ASSERT_NOTNULL(blood, "The syringe holds no blood")
+
+	var/turf/floor = run_loc_floor_bottom_left
+	blood.reaction_turf(floor, 5)
+	TEST_ASSERT_NOTNULL(locate(/obj/effect/decal/cleanable/blood) in floor, "Blood from a live human donor left no blood on the floor")
+
+	// The injection empties the syringe.
+	briefcase.attackby(syringe, user)
+	TEST_ASSERT(donor in briefcase.blood_list, "The bee briefcase did not take the blood's donor as a friend")
+	LAZYCLEARLIST(briefcase.blood_list)
+
+/// Checks that a cryopod does not keep its despawned occupant in its recursive contents.
+/datum/unit_test/room_test/cryopod_despawn_forgets_occupant
+
+/datum/unit_test/room_test/cryopod_despawn_forgets_occupant/Run()
+	var/obj/machinery/cryopod/pod = allocate(/obj/machinery/cryopod)
+	pod.control_computer = allocate(/obj/machinery/computer/cryopod)
+	pod.syndicate = TRUE
+	var/mob/living/carbon/human/occupant = allocate(/mob/living/carbon/human)
+	pod.take_occupant(occupant)
+	TEST_ASSERT(occupant in LAZYACCESS(pod.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE), "The pod did not add its occupant to its hearing recursive contents")
+
+	pod.despawn_occupant()
+
+	TEST_ASSERT(QDELETED(occupant), "The pod did not delete its occupant")
+	if(occupant in LAZYACCESS(pod.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE))
+		TEST_FAIL("The pod kept its despawned occupant in its hearing recursive contents")
+
+/// Checks that a ghost made inside its body, as ghostize() makes it, is not kept in the body's hearing recursive contents or carried by the body into grid cells.
+/datum/unit_test/room_test/ghost_leaves_body_hearing_contents
+
+/datum/unit_test/room_test/ghost_leaves_body_hearing_contents/Run()
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	TEST_ASSERT_EQUAL(ghost.loc, get_turf(body), "The ghost did not move from its body to the body's turf")
+	TEST_ASSERT(HAS_TRAIT(ghost, TRAIT_HEARING_SENSITIVE), "The ghost is not hearing sensitive")
+	if(ghost in LAZYACCESS(body.important_recursive_contents, RECURSIVE_CONTENTS_HEARING_SENSITIVE))
+		TEST_FAIL("The body kept its ghost in its hearing recursive contents after the ghost left it")
+	qdel(ghost)
+
+	var/turf/body_turf = get_turf(body)
+	var/turf/far_turf = locate(body_turf.x + SPATIAL_GRID_CELLSIZE, body_turf.y, body_turf.z)
+	if(!far_turf)
+		far_turf = locate(body_turf.x - SPATIAL_GRID_CELLSIZE, body_turf.y, body_turf.z)
+	TEST_ASSERT_NOTNULL(far_turf, "No turf one grid cell away from the body")
+	body.forceMove(far_turf)
+	var/datum/spatial_grid_cell/far_cell = SSspatial_grid.get_cell_of(body)
+	if(ghost in far_cell.hearing_contents)
+		TEST_FAIL("The body carried its deleted ghost into the hearing contents of a new grid cell")
+
+/// Checks that a gas turbine and its compressor drop their links to each other, and a turbine computer drops its compressor, when one of them is deleted.
+/datum/unit_test/room_test/turbine_pair_clears_deleted_refs
+
+/datum/unit_test/room_test/turbine_pair_clears_deleted_refs/Run()
+	var/turf/compressor_turf = run_loc_floor_bottom_left
+	var/turf/turbine_turf = get_step(compressor_turf, NORTH)
+	// A compressor faces south by default, so its turbine stands north of it and faces north.
+	var/obj/machinery/power/compressor/compressor = allocate(/obj/machinery/power/compressor, compressor_turf)
+	var/obj/machinery/computer/turbine_computer/computer = allocate(/obj/machinery/computer/turbine_computer, get_step(compressor_turf, EAST))
+	var/obj/machinery/power/turbine/turbine = allocate(/obj/machinery/power/turbine, turbine_turf)
+	turbine.setDir(NORTH)
+	turbine.locate_machinery()
+	TEST_ASSERT_EQUAL(turbine.compressor, compressor, "The turbine did not link to the compressor")
+	TEST_ASSERT_EQUAL(compressor.turbine, turbine, "The compressor did not link to the turbine")
+
+	qdel(turbine)
+	TEST_ASSERT_NULL(compressor.turbine, "The compressor kept its deleted turbine")
+	TEST_ASSERT_NULL(turbine.compressor, "The deleted turbine kept its compressor")
+	TEST_ASSERT(compressor.stat & BROKEN, "The compressor is not broken without its turbine")
+
+	turbine = allocate(/obj/machinery/power/turbine, turbine_turf)
+	turbine.setDir(NORTH)
+	turbine.locate_machinery()
+	TEST_ASSERT_EQUAL(compressor.turbine, turbine, "The compressor did not link to a new turbine")
+	computer.set_compressor(compressor)
+	computer.set_throttle(0.5)
+	TEST_ASSERT_EQUAL(compressor.throttle, 0.5, "The turbine computer did not set its compressor's throttle")
+
+	// The compressor moves to another turbine, as a wrench turn does; the old turbine still points at it.
+	var/obj/machinery/power/turbine/other_turbine = allocate(/obj/machinery/power/turbine, get_step(turbine_turf, EAST))
+	compressor.set_turbine(other_turbine)
+	var/obj/machinery/power/turbine/last_turbine = allocate(/obj/machinery/power/turbine, get_step(get_step(compressor_turf, EAST), EAST))
+	last_turbine.set_compressor(compressor)
+	TEST_ASSERT(!(compressor.stat & BROKEN), "The compressor is broken with a turbine")
+
+	// Deleting a turbine the compressor has left does not unlink the compressor from its new one.
+	qdel(turbine)
+	TEST_ASSERT_EQUAL(compressor.turbine, other_turbine, "Deleting an old turbine unlinked the compressor from its new one")
+	TEST_ASSERT(!(compressor.stat & BROKEN), "Deleting an old turbine broke the compressor")
+	TEST_ASSERT_NULL(turbine.compressor, "The deleted old turbine kept the compressor")
+
+	// A turbine that points at the compressor drops it when it is deleted, even when the compressor points elsewhere.
+	qdel(compressor)
+	TEST_ASSERT_NULL(last_turbine.compressor, "The turbine kept its deleted compressor")
+	TEST_ASSERT(last_turbine.stat & BROKEN, "The turbine is not broken without its compressor")
+	TEST_ASSERT_NULL(computer.compressor, "The turbine computer kept its deleted compressor")
+	// A throttle drag that reaches the computer after its compressor is gone does nothing, without a runtime.
+	computer.set_throttle(0.2)
+	TEST_ASSERT_NULL(compressor.turbine, "The deleted compressor kept its turbine")
+
+/// Checks that an IPC made a cyborg by Robotize() gets a live positronic MMI with its name, and that no posibrain organ is created and deleted on the way.
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi
+
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.real_name = "Robotize Test IPC"
+	ipc.dna.real_name = ipc.real_name
+	ipc.mind_initialize()
+	ipc.mind.assigned_role = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	ipc.mind.martial_art = null
+	var/obj/item/organ/internal/brain/own_brain = ipc.get_int_organ(/obj/item/organ/internal/brain)
+	var/posibrain_qdels = posibrain_qdel_count()
+
+	var/mob/living/silicon/robot/borg = ipc.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	// The borg drops its MMI when deleted, so both go.
+	LAZYADD(allocated, list(borg, mmi))
+
+	// Robotize() deletes the IPC's body, and its own posibrain organ with it.
+	var/expected_qdels = posibrain_qdels + (QDELETED(own_brain) ? 1 : 0)
+	TEST_ASSERT_EQUAL(posibrain_qdel_count(), expected_qdels, "Robotize() created and deleted a posibrain organ for the IPC's MMI")
+	TEST_ASSERT(istype(mmi, /obj/item/mmi/robotic_brain/positronic), "The IPC's cyborg got [mmi?.type] instead of a positronic MMI")
+	TEST_ASSERT(!QDELETED(mmi), "The IPC's cyborg holds a deleted MMI")
+	TEST_ASSERT(!QDELETED(mmi.brainmob), "The IPC's MMI has no live brainmob")
+	TEST_ASSERT_EQUAL(mmi.brainmob.real_name, "Robotize Test IPC", "The IPC's MMI brainmob did not take the IPC's name")
+	var/obj/item/mmi/robotic_brain/positronic/posibrain = mmi
+	TEST_ASSERT(!posibrain.silenced, "The IPC's positronic MMI starts with its speaker off")
+
+/// Returns how many posibrain organs have been deleted this round.
+/datum/unit_test/room_test/robotize_gives_ipc_positronic_mmi/proc/posibrain_qdel_count()
+	var/datum/qdel_item/trash = SSgarbage.items[/obj/item/organ/internal/brain/mmi_holder/posibrain]
+	return trash?.qdels || 0
+
+/// Checks that a human of another species made a cyborg by Robotize() still gets a plain MMI.
+/datum/unit_test/room_test/robotize_keeps_plain_mmi_for_other_species
+
+/datum/unit_test/room_test/robotize_keeps_plain_mmi_for_other_species/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	human.mind.assigned_role = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	human.mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = human.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT_EQUAL(mmi.type, /obj/item/mmi, "A human's cyborg did not get a plain MMI")
+
+/// Checks that a human whose alt title is the English cyborg title gets a robotic brain from Robotize().
+/datum/unit_test/room_test/robotize_cyborg_title_gives_robotic_brain
+
+/datum/unit_test/room_test/robotize_cyborg_title_gives_robotic_brain/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	human.mind.assigned_role = JOB_TITLE_CYBORG
+	human.mind.role_alt_title = JOB_TITLE_CYBORG
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	human.mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = human.Robotize(null, FALSE)
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT_EQUAL(mmi.type, /obj/item/mmi/robotic_brain, "A human with the cyborg alt title did not get a robotic brain")
+
+/// Checks that create_cyborg_mmi() leaves the human's mind in its body: wabbajack calls it before it moves the mind to the cyborg.
+/datum/unit_test/room_test/cyborg_mmi_leaves_mind_in_body
+
+/datum/unit_test/room_test/cyborg_mmi_leaves_mind_in_body/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.mind_initialize()
+	var/datum/mind/mind = ipc.mind
+
+	var/obj/item/mmi/mmi = ipc.create_cyborg_mmi(run_loc_floor_bottom_left)
+	LAZYADD(allocated, mmi)
+
+	TEST_ASSERT_EQUAL(ipc.mind, mind, "create_cyborg_mmi() moved the IPC's mind out of its body")
+
+/// Checks that an IPC turned into a cyborg by wabbajack gets a positronic MMI with its name and its mind in the cyborg, and that the cyborg's own MMI is not left inside it.
+/datum/unit_test/room_test/wabbajack_robot_gives_ipc_positronic_mmi
+
+/datum/unit_test/room_test/wabbajack_robot_gives_ipc_positronic_mmi/Run()
+	var/mob/living/carbon/human/machine/ipc = allocate(/mob/living/carbon/human/machine)
+	ipc.real_name = "Wabbajack Test IPC"
+	ipc.dna.real_name = ipc.real_name
+	ipc.mind_initialize()
+	var/datum/mind/mind = ipc.mind
+	// mind.transfer_to() resets the combos of a known martial art, which reads hud_used, and a body that never had a client has no HUD.
+	mind.martial_art = null
+
+	var/mob/living/silicon/robot/borg = wabbajack(ipc, "РОБОТ")
+	TEST_ASSERT(isrobot(borg), "wabbajack() with the robot outcome made [borg?.type] instead of a cyborg")
+	var/obj/item/mmi/mmi = borg.mmi
+	LAZYADD(allocated, list(borg, mmi))
+
+	TEST_ASSERT(istype(mmi, /obj/item/mmi/robotic_brain/positronic), "The IPC's cyborg got [mmi?.type] instead of a positronic MMI")
+	TEST_ASSERT(!QDELETED(mmi.brainmob), "The IPC's MMI has no live brainmob")
+	TEST_ASSERT_EQUAL(mmi.brainmob.real_name, "Wabbajack Test IPC", "The IPC's MMI brainmob did not take the IPC's name")
+	TEST_ASSERT_EQUAL(borg.mind, mind, "The IPC's mind did not move to the cyborg")
+	var/mmi_count = 0
+	for(var/obj/item/mmi/held_mmi in borg)
+		mmi_count++
+	TEST_ASSERT_EQUAL(mmi_count, 1, "The cyborg kept the MMI it was created with beside the IPC's one")
+
+/// Checks that each syndicate cyborg type, the ninja one included, holds only the MMI it uses after spawning.
+/datum/unit_test/room_test/syndicate_cyborgs_spawn_with_one_mmi
+
+/datum/unit_test/room_test/syndicate_cyborgs_spawn_with_one_mmi/Run()
+	var/list/failed_types = list()
+	for(var/borg_type in typesof(/mob/living/silicon/robot/syndicate))
+		var/mob/living/silicon/robot/borg = allocate(borg_type)
+		var/mmi_count = 0
+		for(var/obj/item/mmi/held_mmi in borg)
+			mmi_count++
+		if(mmi_count != 1)
+			failed_types += "[borg_type] ([mmi_count])"
+	TEST_ASSERT(!length(failed_types), "Syndicate cyborgs spawned with spare MMIs: [jointext(failed_types, ", ")]")
+
+/// Stands in for a `/client` holding the player panel's selection; unit tests cannot create a client.
+/datum/vuap_admin_standin
+	/// Same var as `/client`, read and written by the player panel helpers.
+	var/datum/weakref/vuap_selected_mob_ref
+	/// Same var as `/client`: the ckey the player panel looks the player up by.
+	var/selectedPlayerCkey
+	/// Same var as `/client`: the admin holder whose `Topic()` the panel's actions call.
+	var/datum/vuap_holder_standin/holder
+
+/// Checks that the player panel's selection resolves to a live ghost without holding it, and forgets it once it is deleted.
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost
+
+/datum/unit_test/room_test/vuap_selection_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/baseline = refcount(ghost)
+
+	vuap_select_mob(admin, ghost)
+	var/ghost_refs = refcount(ghost)
+	var/mob/selected = vuap_selected_mob(admin)
+	qdel(ghost)
+	var/mob/selected_after_delete = vuap_selected_mob(admin)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(ghost_refs, baseline, "The player panel selection kept a hard reference to the ghost")
+	TEST_ASSERT_EQUAL(selected, ghost, "The player panel selection did not resolve to the live ghost")
+	TEST_ASSERT_NULL(selected_after_delete, "The player panel selection still resolves to the deleted ghost")
+
+/// Checks that the player panel data falls back to its defaults when nothing is selected.
+/datum/unit_test/vuap_panel_data_without_selection
+
+/datum/unit_test/vuap_panel_data_without_selection/Run()
+	var/mob/living/carbon/human/viewer = allocate(/mob/living/carbon/human)
+	var/datum/vuap_personal/panel = new
+	var/list/data = panel.ui_data(viewer)
+	qdel(panel)
+	TEST_ASSERT_NOTNULL(data, "The player panel data was not built")
+	TEST_ASSERT_EQUAL(data["characterName"], "NO_CHARACTER", "The player panel data without a selection lost its defaults")
+
+/// Stands in for an admin's `/datum/admins`; records the panel's `Topic()` call instead of acting on it.
+/datum/vuap_holder_standin
+	/// Same var as `/datum/admins`, read by `RawHrefToken()`.
+	var/href_token = "vuap_test_token"
+	/// The `href_list` of the last `Topic()` call.
+	var/list/last_href_list
+
+/datum/vuap_holder_standin/Topic(href, list/href_list)
+	last_href_list = href_list
+
+/// Stands in for the admin's mob, as `usr` and as the panel's tgui user.
+/datum/vuap_user_standin
+	/// Same var as `/mob`: the admin's client.
+	var/datum/vuap_admin_standin/client
+
+/// Stands in for the player panel's `/datum/tgui`; counts the data updates it is asked to send.
+/datum/vuap_tgui_standin
+	/// Same var as `/datum/tgui`, checked by `/datum/ui_act()`.
+	var/status = UI_INTERACTIVE
+	/// Same var as `/datum/tgui`: the viewer.
+	var/datum/vuap_user_standin/user
+	/// How many times `send_update()` was called.
+	var/updates_sent = 0
+
+/datum/vuap_tgui_standin/proc/send_update()
+	updates_sent++
+
+/// Checks that the player panel acts on the player found by ckey once the selected ghost is deleted, and that Refresh sends data when no player is found.
+/datum/unit_test/room_test/vuap_panel_acts_after_ghost_deleted
+
+/datum/unit_test/room_test/vuap_panel_acts_after_ghost_deleted/Run()
+	var/player_ckey = "vuappaneltestplayer"
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	var/datum/vuap_admin_standin/admin = new
+	var/datum/vuap_holder_standin/holder = new
+	admin.holder = holder
+	var/datum/vuap_user_standin/admin_mob = new
+	admin_mob.client = admin
+	var/datum/vuap_tgui_standin/ui = new
+	ui.user = admin_mob
+	var/datum/vuap_personal/panel = new
+
+	// The panel was opened on the ghost; the player went back to the body, which deleted the ghost.
+	vuap_select_mob(admin, ghost)
+	qdel(ghost)
+	body.ckey = player_ckey
+	admin.selectedPlayerCkey = player_ckey
+	var/body_uid = body.UID()
+	// The panel's actions and RawHrefToken() read the admin through usr.
+	var/old_usr = usr
+	usr = admin_mob
+	panel.ui_act("smite", list(), ui)
+	var/smite_target = LAZYACCESS(holder.last_href_list, "Smite")
+	holder.last_href_list = null
+	panel.ui_act("logs", list(), ui)
+	var/logs_target = LAZYACCESS(holder.last_href_list, "open_logging_view")
+	usr = old_usr
+	body.ckey = null
+
+	// Neither the ckey nor the deleted selection finds anyone.
+	admin.selectedPlayerCkey = null
+	usr = admin_mob
+	panel.ui_act("refresh", list(), ui)
+	usr = old_usr
+	var/updates_sent = ui.updates_sent
+
+	// The GC queue keeps deleted datums until their check, so links between them would fail each other's check.
+	ui.user = null
+	admin_mob.client = null
+	admin.holder = null
+	qdel(panel)
+	qdel(ui)
+	qdel(admin_mob)
+	qdel(holder)
+	qdel(admin)
+
+	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the player found by ckey")
+	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the player found by ckey")
+	TEST_ASSERT_EQUAL(updates_sent, 1, "Refresh in the player panel sent no data when no player was found")
+
+/// Checks that Smite and Logs in the player panel act on the live mob the panel was opened on, not on the mob its player has moved to.
+/datum/unit_test/room_test/vuap_panel_acts_on_live_selected_mob
+
+/datum/unit_test/room_test/vuap_panel_acts_on_live_selected_mob/Run()
+	var/player_ckey = "vuappanelliveplayer"
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	ghost.ckey = player_ckey
+	var/datum/vuap_admin_standin/admin = new
+	var/datum/vuap_holder_standin/holder = new
+	admin.holder = holder
+	var/datum/vuap_user_standin/admin_mob = new
+	admin_mob.client = admin
+	var/datum/vuap_tgui_standin/ui = new
+	ui.user = admin_mob
+	var/datum/vuap_personal/panel = new
+
+	// The panel was opened on the body; its player has ghosted since.
+	vuap_select_mob(admin, body)
+	admin.selectedPlayerCkey = player_ckey
+	var/body_uid = body.UID()
+	// The panel's actions and RawHrefToken() read the admin through usr.
+	var/old_usr = usr
+	usr = admin_mob
+	panel.ui_act("smite", list(), ui)
+	var/smite_target = LAZYACCESS(holder.last_href_list, "Smite")
+	holder.last_href_list = null
+	panel.ui_act("logs", list(), ui)
+	var/logs_target = LAZYACCESS(holder.last_href_list, "open_logging_view")
+	usr = old_usr
+
+	ghost.ckey = null
+	// The GC queue keeps deleted datums until their check, so links between them would fail each other's check.
+	ui.user = null
+	admin_mob.client = null
+	admin.holder = null
+	qdel(panel)
+	qdel(ui)
+	qdel(admin_mob)
+	qdel(holder)
+	qdel(admin)
+	qdel(ghost)
+
+	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the live mob it was opened on")
+	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the live mob it was opened on")

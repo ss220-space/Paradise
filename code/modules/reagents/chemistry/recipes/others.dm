@@ -678,7 +678,7 @@
 		return
 
 	var/datum/gas_mixture/vapor = new()
-	vapor.set_water_vapor(created_volume)
+	vapor.set_gas(/datum/gas/water_vapor, created_volume)
 	vapor.set_temperature(T100C)
 	location.blind_release_air(vapor)
 
@@ -976,7 +976,7 @@
 /datum/chemical_reaction/ammoniumnitrate
 	name = "Ammonium Nitrate"
 	id = "ammonium_nitrate"
-	result = "ammonium_nitrate"
+	result = /datum/reagent/ammoniumnitrate
 	required_reagents = list(/datum/reagent/ammonia = 1, /datum/reagent/acid/polyacid = 1)
 	result_amount = 2
 

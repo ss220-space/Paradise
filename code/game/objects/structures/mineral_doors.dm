@@ -221,7 +221,7 @@
 		TemperatureAct(exposed_temperature)
 
 /obj/structure/mineral_door/transparent/plasma/proc/TemperatureAct(temperature)
-	atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 500)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 500, PLASMA_HEAT_TEMP))
 	deconstruct(FALSE)
 
 /obj/structure/mineral_door/transparent/diamond

@@ -43,6 +43,8 @@
 		var/datum/species/species_instance = new species_path()
 		species_instance.race_key = ++race_key_counter // Used in mob icon caching.
 		GLOB.all_species[species_instance.name] = species_instance
+		species_instance.shared_prototype = TRUE
+		GLOB.species_prototypes[species_path] = species_instance
 
 	for(var/nuke_path in typesof(/obj/machinery/nuclearbomb))
 		GLOB.nuke_codes[nuke_path] = rand(10000, 99999)
@@ -66,22 +68,22 @@
 		GLOB.pai_software_by_key[software_instance.id] = software_instance
 
 	// Setup loadout gear
-	for(var/datum/gear/gear_type as anything in subtypesof(/datum/gear))
+	for(var/datum/gear/gear_type as anything in valid_subtypesof(/datum/gear))
 		if(gear_type == gear_type.path)
-			continue
-
-		if(gear_type == gear_type.subtype_path)
 			continue
 
 		if(!gear_type.index_name)
 			stack_trace("Loadout - Missing index name: [gear_type]")
 			continue
+
 		if(!gear_type.cost)
 			stack_trace("Loadout - Missing cost: [gear_type]")
 			continue
+
 		if(!gear_type.path)
 			stack_trace("Loadout - Missing path definition: [gear_type]")
 			continue
+
 		gear_type = new gear_type
 		var/obj/gear_item = gear_type.path
 		var/list/gear_tweaks = list()
@@ -427,7 +429,7 @@
 		EQUIPMENT("Soap", /obj/item/soap/nanotrasen, 400),
 		EQUIPMENT("Space Cash", /obj/item/stack/spacecash/magic_linked, 2500),
 		EQUIPMENT("Whiskey", /obj/item/reagent_containers/cup/glass/bottle/whiskey, 500),
-		EQUIPMENT("HRD-MDE Project Box", /obj/item/storage/box/hardmode_box, 2500),
+		EQUIPMENT("HRD-MDE Medal Box", /obj/item/storage/lockbox/medal/hardmode_box, 300),
 	)
 	prize_list["Extra"] = list(
 		EQUIPMENT("Extra ID", /obj/item/card/id/golem, 250),

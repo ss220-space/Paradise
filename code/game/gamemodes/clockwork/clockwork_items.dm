@@ -925,7 +925,7 @@
 			user.visible_message(span_warning("As [user] puts [src] on, it flickers off their body!"), span_warning("The curiass flickers off your body, leaving only nausea!"))
 			if(iscarbon(user))
 				var/mob/living/carbon/C = user
-				C.vomit(20)
+				C.vomit(lost_nutrition = 20)
 				C.Knockdown(10 SECONDS)
 		else
 			to_chat(user, span_clocklarge("\"I think this armor is too hot for you to handle.\""))
@@ -976,7 +976,7 @@
 			if(human.gloves != src)
 				to_chat(human, span_notice("You should wear [src]!"))
 				return
-			if(human.mind.martial_art)
+			if(!human.can_use_rapid_gloves())
 				to_chat(human, span_warning("You're too powerful to use it!"))
 				return
 			ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT(FASTPUNCH_SPELL))
@@ -1021,7 +1021,7 @@
 		playsound(loc, 'sound/weapons/egloves.ogg', 50, TRUE, -1)
 		add_attack_logs(user, living, "Stunned with [src]")
 		deplete_spell()
-	if(north_star && !user.mind.martial_art)
+	if(north_star && user.can_use_rapid_gloves())
 		user.changeNext_move(CLICK_CD_RAPID)
 	if(fire_casting && iscarbon(A))
 		var/mob/living/carbon/C = A
@@ -1136,7 +1136,7 @@
 			user.visible_message(span_warning("As [user] puts [src] on, it flickers off their head!"), span_warning("The helmet flickers off your head, leaving only nausea!"))
 			if(iscarbon(user))
 				var/mob/living/carbon/C = user
-				C.vomit(20)
+				C.vomit(lost_nutrition = 20)
 				C.Knockdown(10 SECONDS)
 		else
 			to_chat(user, span_clocklarge("\"Do you have a hole in your head? You're about to.\""))

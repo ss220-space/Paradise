@@ -146,7 +146,7 @@
 	if(new_dir)
 		dir = new_dir
 	if(duration)
-		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel), src), duration)
+		QDEL_IN(src, duration)
 	if(iswallturf(loc)) // just for pretty
 		SET_PLANE(src, FLOOR_PLANE, loc)
 
