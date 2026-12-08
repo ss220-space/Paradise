@@ -56,7 +56,7 @@
 	if(enchant)
 		return
 
- // Build the radial options straight from the enchantment datums — no duplicated lists.
+	// Build the radial options straight from the enchantment datums — no duplicated lists.
 	var/static/list/enchant_types = list(
 		/datum/enchantment/lightning,
 		/datum/enchantment/fire,
