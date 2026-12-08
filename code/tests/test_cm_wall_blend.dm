@@ -1,5 +1,6 @@
-/// A cm wall subtype with its own `blend_objects`, which also joins tables
+/// A cm wall subtype with its own `blend_objects`, which also joins tables, and its own `noblend_turfs`, which refuses sandstone walls
 /turf/simulated/wall/cm/indestructible/strata_ice/blend_override_test
+	noblend_turfs = list(/turf/simulated/wall/cm/sandstone)
 	blend_objects = list(/obj/machinery/door, /obj/structure/window/full, /obj/structure/table)
 
 /// Checks which neighbours a lazarus (cm) wall joins with, that cm walls with the same blend lists share them, and that a subtype keeps its own.
@@ -32,8 +33,8 @@
 
 	if(wall.blend_turfs != other_wall.blend_turfs)
 		TEST_FAIL("two cm wall types hold separate blend_turfs lists")
-	if(wall.noblend_turfs != other_wall.noblend_turfs)
-		TEST_FAIL("two cm wall types hold separate noblend_turfs lists")
+	if(!isnull(wall.noblend_turfs) || !isnull(other_wall.noblend_turfs))
+		TEST_FAIL("a cm wall without its own noblend_turfs holds a list")
 	if(wall.blend_objects != other_wall.blend_objects)
 		TEST_FAIL("two cm wall types hold separate blend_objects lists")
 	if(wall.noblend_objects != other_wall.noblend_objects)
@@ -62,4 +63,10 @@
 	if(!table_wall.cm_can_join_with_object(table))
 		TEST_FAIL("a cm wall subtype did not join a table that its own blend_objects holds")
 	if(wall.blend_turfs != table_wall.blend_turfs)
-		TEST_FAIL("a cm wall subtype that redefines only blend_objects holds a separate blend_turfs list")
+		TEST_FAIL("a cm wall subtype that keeps the parent's blend_turfs holds a separate list")
+	if(table_wall.noblend_turfs != string_list(list(/turf/simulated/wall/cm/sandstone)))
+		TEST_FAIL("a cm wall subtype's own noblend_turfs is not the shared string_list() copy")
+	if(table_wall.cm_can_join_with(other_wall))
+		TEST_FAIL("a cm wall subtype joined a sandstone wall that its own noblend_turfs refuses")
+	if(!table_wall.cm_can_join_with(wall))
+		TEST_FAIL("a cm wall subtype did not join a cm wall that its noblend_turfs does not refuse")

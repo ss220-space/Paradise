@@ -30,7 +30,7 @@
 	var/list/noblend_objects = list(/obj/structure/window)
 
 /turf/simulated/wall/cm/Initialize(mapload)
-	// Walls with the same lists share one copy of each, so a wall keeps no list of its own; a subtype can still redefine them
+	// The lists are not static so that a subtype can redefine them
 	if(blend_turfs)
 		blend_turfs = string_list(blend_turfs)
 	if(noblend_turfs)
