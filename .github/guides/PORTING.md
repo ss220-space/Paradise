@@ -14,7 +14,7 @@ Every system we adopted from tgstation, directly or through another codebase suc
 
 ## Porting a change into an adopted system
 
-For each file in the row's paths, merge three versions with `git merge-file`, using a local clone of the donor:
+First list what the donor changed under the row's paths since the base: `git -C <donor clone> diff --name-status <base commit> <new donor commit> -- <donor paths>`. For each modified file, merge three versions with `git merge-file`, using a local clone of the donor:
 
 ```sh
 git -C <donor clone> show <base commit>:<donor path> > base.dm
@@ -22,9 +22,11 @@ git -C <donor clone> show <new donor commit>:<donor path> > theirs.dm
 git merge-file <our path> base.dm theirs.dm
 ```
 
-Our file keeps our changes and gains the donor's; conflict markers appear where both sides changed the same lines. Resolve them, build, run the tests, then move the row's base commit to `<new donor commit>`.
+Our file keeps our changes and gains the donor's; conflict markers appear where both sides changed the same lines. Resolve them, build, run the tests, then, once every file in that list is handled, move the row's base commit to `<new donor commit>`.
 
 - The donor renamed a file: use its new path for `theirs.dm` and update the row.
+- The donor added a file: copy it in, include it in `paradise.dme` (DM) or import it where the donor does (TGUI), and add its path to the row.
+- The donor deleted a file: delete ours and its `paradise.dme` include, unless our code still uses it; then say so in "Our changes".
 - A system with no row: find the donor commit closest to our copy first (`git log` on the donor path, then the smallest `diff -w` between our file and each version), and add the row in the same PR.
 
 ## Port PRs
