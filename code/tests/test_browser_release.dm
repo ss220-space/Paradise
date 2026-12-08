@@ -11,19 +11,20 @@
 	return entry ? 1 : 0
 
 /**
- * Opens and closes a browser for `user` the way callers do, then drops it.
+ * Opens a browser for `user` the way callers do, closes it if `close_window` is set, then drops it.
  *
  * Runs in its own proc because a datum can stay alive after its var is nulled in the proc that called procs on it; once that proc returns, it is freed.
- * Returns list(the browser's text_ref, whether it resolved `user`).
+ * Returns list(the browser's UID, whether it resolved `user`).
  */
-/datum/unit_test/browser_release/proc/open_and_drop(mob/user)
+/datum/unit_test/browser_release/proc/open_and_drop(mob/user, close_window)
 	var/datum/browser/popup = new(user, "test_browser_release", "Test")
 	popup.set_content("<p>test</p>")
 	popup.open()
-	popup.close()
-	return list(text_ref(popup), popup.get_user() == user)
+	if(close_window)
+		popup.close()
+	return list(popup.UID(), popup.get_user() == user)
 
-// Every value is read into a local before any assert: TEST_ASSERT_EQUAL keeps its arguments in block vars, which would count as references to the user.
+// The asserts take values read into locals, and use TEST_ASSERT rather than TEST_ASSERT_EQUAL: that macro keeps its arguments in block vars, which would count as references to the user.
 /datum/unit_test/browser_release/Run()
 	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
 	// The weakref datum is made once per user; take it before the baseline.
@@ -31,19 +32,21 @@
 	var/listeners_before = qdeleting_listeners(user)
 	var/user_refs_before = refcount(user)
 
-	var/list/dropped = open_and_drop(user)
+	for(var/close_window in list(TRUE, FALSE))
+		var/label = close_window ? "A closed browser" : "A browser left open"
+		var/list/dropped = open_and_drop(user, close_window)
 
-	var/user_refs_after = refcount(user)
-	var/listeners_after = qdeleting_listeners(user)
-	var/resolves_user = dropped[2]
-	var/datum/browser/found = locate(dropped[1])
-	var/popup_alive = istype(found) && found.window_id == "test_browser_release"
-	found = null
+		var/user_refs_after = refcount(user)
+		var/listeners_after = qdeleting_listeners(user)
+		var/resolves_user = dropped[2]
+		var/datum/browser/found = locateUID(dropped[1])
+		var/popup_alive = istype(found)
+		found = null
 
-	TEST_ASSERT(user_refs_after == user_refs_before, "The browser holds a reference to its user: refcount [user_refs_before] -> [user_refs_after]")
-	TEST_ASSERT(listeners_after == listeners_before, "The browser registered a deletion listener on its user: [listeners_before] -> [listeners_after]")
-	TEST_ASSERT(resolves_user, "The browser does not resolve its live user")
-	TEST_ASSERT(!popup_alive, "A closed browser dropped by its caller is still alive")
+		TEST_ASSERT(user_refs_after == user_refs_before, "[label] holds a reference to its user: refcount [user_refs_before] -> [user_refs_after]")
+		TEST_ASSERT(listeners_after == listeners_before, "[label] registered a deletion listener on its user: [listeners_before] -> [listeners_after]")
+		TEST_ASSERT(resolves_user, "[label] does not resolve its live user")
+		TEST_ASSERT(!popup_alive, "[label], dropped by its caller, is still alive")
 
 /// Checks that a modal alert waiting on its close timer doesn't hold its user, and does nothing once the user is deleted.
 /datum/unit_test/browser_release_modal_alert
@@ -68,9 +71,12 @@
 	alert.Topic(null, list("src" = alert.UID(), "button" = "1"))
 	TEST_ASSERT(alert.selectedbutton == 0, "An alert whose user was deleted took an answer")
 	TEST_ASSERT(alert.opentime == 0, "An alert whose user was deleted kept waiting")
+	alert.opentime = world.time
 	alert.open()
+	TEST_ASSERT(alert.opentime == 0, "An alert opened after its user was deleted set opentime, so wait() would wait until the timeout")
 	alert.close()
 	TEST_ASSERT(GLOB.total_runtimes == runtimes_before, "An alert whose user was deleted runtimed on open or close")
+	QDEL_NULL(alert)
 
 /// Checks that the list and preference pickers take no answer and stop waiting once their user is deleted.
 /datum/unit_test/browser_release_modal_pickers
