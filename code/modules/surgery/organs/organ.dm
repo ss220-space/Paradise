@@ -95,7 +95,7 @@
 		QDEL_NULL(dna)
 
 	if(istype(new_dna))
-		dna = new_dna.Clone()
+		dna = new_dna.Clone(share_species = TRUE)
 
 	if(!dna && !randomize)
 		return
@@ -107,10 +107,10 @@
 		return
 
 	if(!dna)
-		dna = new
+		dna = new(get_species_prototype(/datum/dna::species))
 
 	if(use_species_type && species_type && dna.species.type != species_type)
-		dna.species = new species_type
+		dna.species = get_species_prototype(species_type)
 
 	if(randomize)
 		if(dna.species.language)
@@ -522,6 +522,7 @@
 		// The only thing the official proc does is
 		//instantiate the list and call this proc
 		dna.deserialize(data["dna"])
+		dna.species = get_species_prototype(dna.species.type)
 		..()
 
 /obj/item/organ/wash_tg(clean_types)

@@ -1,4 +1,4 @@
-use super::{blending, icon_operations, image_cache::filepath_to_dmi};
+use super::{blending, icon_operations, image_cache::resolve_path};
 use dashmap::DashMap;
 use dmi::icon::{DmiVersion, Icon, IconState};
 use image::RgbaImage;
@@ -8,10 +8,11 @@ use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs::File,
+    io::BufReader,
     str::FromStr,
-    sync::{Arc, Mutex},
+    sync::{Arc, Condvar, Mutex},
 };
 use tracy_full::zone;
 
@@ -85,10 +86,102 @@ type GAGSConfig = HashMap<String, GAGSConfigEntry>;
 struct GAGSData {
     config: GAGSConfig,
     config_path: String,
-    config_icon: Arc<Icon>,
+    /// Width and height of the config's DMI, for the output DMI.
+    icon_width: u32,
+    icon_height: u32,
+    /// The DMI states that the config's icon_state layers name; the rest of the DMI is dropped after the load.
+    icon_states: Vec<IconState>,
 }
 
 static GAGS_CACHE: Lazy<DashMap<String, GAGSData>> = Lazy::new(DashMap::new);
+
+/// How many GAGS DMIs may be decoded at once. DM starts every config load as its own job thread at init,
+/// and each decode holds a whole sheet until its used states are cut out.
+const GAGS_DECODES_AT_ONCE: usize = 4;
+static GAGS_DECODES_BUSY: Mutex<usize> = Mutex::new(0);
+static GAGS_DECODE_FREED: Condvar = Condvar::new();
+
+struct GAGSDecodeSlot;
+
+impl GAGSDecodeSlot {
+    fn take() -> Self {
+        let mut busy = GAGS_DECODES_BUSY
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        while *busy >= GAGS_DECODES_AT_ONCE {
+            busy = GAGS_DECODE_FREED
+                .wait(busy)
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+        }
+        *busy += 1;
+        GAGSDecodeSlot
+    }
+}
+
+impl Drop for GAGSDecodeSlot {
+    fn drop(&mut self) {
+        *GAGS_DECODES_BUSY
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) -= 1;
+        GAGS_DECODE_FREED.notify_one();
+    }
+}
+
+/// Names of the DMI states that a config's icon_state layers use. A reference layer's icon_state names a state
+/// of another config, not of this DMI.
+fn used_icon_states(config: &GAGSConfig) -> HashSet<&str> {
+    let mut used = HashSet::new();
+    for layer_groups in config.values() {
+        collect_icon_states(layer_groups, &mut used);
+    }
+    used
+}
+
+fn collect_icon_states<'a>(options: &'a [GAGSLayerGroupOption], used: &mut HashSet<&'a str>) {
+    for option in options {
+        match option {
+            GAGSLayerGroupOption::GAGSLayer(GAGSLayer::IconState { icon_state, .. }) => {
+                used.insert(icon_state.as_str());
+            }
+            GAGSLayerGroupOption::GAGSLayer(_) => {}
+            GAGSLayerGroupOption::GAGSLayerGroup(group) => collect_icon_states(group, used),
+        }
+    }
+}
+
+/// Keeps the first state of each used name, the one a layer finds by name, and drops the others.
+fn keep_used_states(states: Vec<IconState>, used: &HashSet<&str>) -> Vec<IconState> {
+    let mut kept = HashSet::new();
+    states
+        .into_iter()
+        .filter(|state| used.contains(state.name.as_str()) && kept.insert(state.name.clone()))
+        .collect()
+}
+
+/// Decodes a DMI (uncached) and returns its width, height and the used states.
+fn load_used_states(
+    icon_path: &str,
+    used: &HashSet<&str>,
+) -> ByondResult<(u32, u32, Vec<IconState>)> {
+    zone!("gags_load_used_states");
+    let _slot = GAGSDecodeSlot::take();
+    let full_path = resolve_path(icon_path);
+    let icon_file = File::open(&full_path).map_err(|err| {
+        ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(format!(
+            "Failed to open DMI '{}' (resolved to '{}') - {}",
+            icon_path,
+            full_path.display(),
+            err
+        )))
+    })?;
+    let icon = Icon::load(BufReader::new(icon_file)).map_err(|err| {
+        ByondError::Boxed(Box::<dyn Error + Send + Sync>::from(format!(
+            "DMI '{}' failed to parse - {}",
+            icon_path, err
+        )))
+    })?;
+    Ok((icon.width, icon.height, keep_used_states(icon.states, used)))
+}
 
 /// Loads a GAGS config and the requested DMIs into memory for use by iconforge_gags()
 pub fn load_gags_config(
@@ -102,7 +195,8 @@ pub fn load_gags_config(
         zone!("gags_from_json");
         gags_config = serde_json::from_str::<GAGSConfig>(config_json).map_err(ByondError::boxed)?;
     }
-    let icon_data = filepath_to_dmi(config_icon_path).map_err(ByondError::boxed)?;
+    let (icon_width, icon_height, icon_states) =
+        load_used_states(config_icon_path, &used_icon_states(&gags_config))?;
     {
         zone!("gags_insert_config");
         GAGS_CACHE.insert(
@@ -110,7 +204,9 @@ pub fn load_gags_config(
             GAGSData {
                 config: gags_config,
                 config_path: config_path.to_owned(),
-                config_icon: icon_data,
+                icon_width,
+                icon_height,
+                icon_states,
             },
         );
     }
@@ -197,8 +293,8 @@ pub fn gags(config_path: &str, colors: &str, output_dmi_path: &str) -> ByondResu
 
         if let Err(err) = (Icon {
             version: DmiVersion::default(),
-            width: gags_data.config_icon.width,
-            height: gags_data.config_icon.height,
+            width: gags_data.icon_width,
+            height: gags_data.icon_height,
             states: output_states.lock().unwrap().to_owned(),
         }
         .save(&mut output_file))
@@ -357,8 +453,7 @@ fn generate_layer_for_iconstate(
         } => {
             zone!("gags_layer_type_icon_state");
             let icon_state: &IconState = match gags_data
-                .config_icon
-                .states
+                .icon_states
                 .iter()
                 .find(|state| state.name == *icon_state)
             {
@@ -477,4 +572,191 @@ where
             new_image
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::Rgba;
+    use std::path::PathBuf;
+    use std::time::Duration;
+
+    /// Writes a DMI with one 32x32 single-dir state per (name, red value) into a fresh temp dir.
+    fn write_dmi(test: &str, states: &[(&str, u8)]) -> (PathBuf, String) {
+        write_dmi_sized(test, 32, 32, states)
+    }
+
+    /// Writes a DMI with one width x height single-dir state per (name, red value) into a fresh temp dir.
+    fn write_dmi_sized(
+        test: &str,
+        width: u32,
+        height: u32,
+        states: &[(&str, u8)],
+    ) -> (PathBuf, String) {
+        let dir = std::env::temp_dir().join(format!("gags-{test}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let icon = Icon {
+            version: DmiVersion::default(),
+            width,
+            height,
+            states: states
+                .iter()
+                .map(|(name, red)| IconState {
+                    name: (*name).to_owned(),
+                    images: vec![RgbaImage::from_pixel(
+                        width,
+                        height,
+                        Rgba([*red, 0, 0, 255]),
+                    )],
+                    ..Default::default()
+                })
+                .collect(),
+        };
+        let path = dir.join("sheet.dmi");
+        icon.save(&mut File::create(&path).unwrap()).unwrap();
+        let path_str = path.to_string_lossy().into_owned();
+        (dir, path_str)
+    }
+
+    fn kept_names(config_path: &str) -> Vec<String> {
+        let data = GAGS_CACHE.get(config_path).unwrap();
+        let mut names: Vec<String> = data.icon_states.iter().map(|s| s.name.clone()).collect();
+        names.sort();
+        names
+    }
+
+    fn red_of(state: &IconState) -> u8 {
+        state.images[0].get_pixel(0, 0).0[0]
+    }
+
+    // A config keeps the states its icon_state layers name, nested groups included, and nothing else of its DMI.
+    #[test]
+    fn only_named_states_are_kept() {
+        let (dir, dmi) = write_dmi("kept", &[("a", 10), ("b", 30), ("c", 40)]);
+        let config = r#"{
+            "out": [
+                {"type": "icon_state", "icon_state": "a", "blend_mode": "overlay"},
+                [
+                    {"type": "icon_state", "icon_state": "b", "blend_mode": "overlay", "color_ids": [1]}
+                ]
+            ]
+        }"#;
+        load_gags_config("/test/gags59d/kept", config, &dmi).unwrap();
+        assert_eq!(kept_names("/test/gags59d/kept"), vec!["a", "b"]);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    // A reference layer's icon_state is a state of the referenced config, so it keeps nothing of this DMI.
+    #[test]
+    fn reference_state_is_not_kept_from_own_dmi() {
+        let (dir_a, dmi_a) = write_dmi("ref-a", &[("x", 50), ("y", 60)]);
+        let (dir_b, dmi_b) = write_dmi("ref-b", &[("x", 70), ("z", 80)]);
+        load_gags_config(
+            "/test/gags59d/ref_a",
+            r#"{"x": [{"type": "icon_state", "icon_state": "x", "blend_mode": "overlay"}]}"#,
+            &dmi_a,
+        )
+        .unwrap();
+        load_gags_config(
+            "/test/gags59d/ref_b",
+            r#"{"z": [
+                {"type": "reference", "reference_type": "/test/gags59d/ref_a", "icon_state": "x", "blend_mode": "overlay"},
+                {"type": "icon_state", "icon_state": "z", "blend_mode": "overlay"}
+            ]}"#,
+            &dmi_b,
+        )
+        .unwrap();
+        assert_eq!(kept_names("/test/gags59d/ref_a"), vec!["x"]);
+        assert_eq!(kept_names("/test/gags59d/ref_b"), vec!["z"]);
+        let _ = std::fs::remove_dir_all(dir_a);
+        let _ = std::fs::remove_dir_all(dir_b);
+    }
+
+    // The render reads only the kept states (the DMI is deleted before it) and, with two states of one name,
+    // uses the first, as a lookup by name in the whole DMI did. The sheet is not square, so the output's width and
+    // height are seen to come from the source in the right order.
+    #[test]
+    fn render_uses_first_state_of_a_name_without_the_dmi() {
+        let (dir, dmi) = write_dmi_sized(
+            "render",
+            32,
+            64,
+            &[("a", 10), ("a", 20), ("b", 30), ("c", 40)],
+        );
+        let config = r#"{
+            "plain": [{"type": "icon_state", "icon_state": "a", "blend_mode": "overlay"}],
+            "grouped": [
+                [{"type": "icon_state", "icon_state": "b", "blend_mode": "overlay", "color_ids": [1]}]
+            ]
+        }"#;
+        load_gags_config("/test/gags59d/render", config, &dmi).unwrap();
+        std::fs::remove_file(&dmi).unwrap();
+        let out = dir.join("out.dmi");
+        let result = gags("/test/gags59d/render", "#ffffff", &out.to_string_lossy()).unwrap();
+        assert_eq!(result, "OK");
+        let rendered = Icon::load(BufReader::new(File::open(&out).unwrap())).unwrap();
+        assert_eq!((rendered.width, rendered.height), (32, 64));
+        let names: Vec<&str> = rendered.states.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, vec!["grouped", "plain"]);
+        assert_eq!(red_of(&rendered.states[0]), 30);
+        assert_eq!(red_of(&rendered.states[1]), 10);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    // Each load returns its decode slot: more loads than slots, one after another, all finish.
+    #[test]
+    fn decode_slots_are_returned() {
+        let (dir, dmi) = write_dmi("slots", &[("a", 10)]);
+        let (done_tx, done_rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let all_loaded = (0..GAGS_DECODES_AT_ONCE * 2 + 1).all(|index| {
+                load_gags_config(
+                    &format!("/test/gags59d/slots_{index}"),
+                    r#"{"a": [{"type": "icon_state", "icon_state": "a", "blend_mode": "overlay"}]}"#,
+                    &dmi,
+                )
+                .is_ok()
+            });
+            done_tx.send(all_loaded).unwrap();
+        });
+        match done_rx.recv_timeout(Duration::from_secs(60)) {
+            Ok(all_loaded) => assert!(all_loaded, "a GAGS load failed"),
+            Err(_) => panic!("a GAGS load waited for a decode slot that was never returned"),
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    // Many loads at once: never more than GAGS_DECODES_AT_ONCE hold a slot, and every waiting one is woken.
+    #[test]
+    fn decode_slots_limit_and_wake() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static INSIDE: AtomicUsize = AtomicUsize::new(0);
+        static MAX_INSIDE: AtomicUsize = AtomicUsize::new(0);
+        let threads = GAGS_DECODES_AT_ONCE * 2 + 1;
+        let (done_tx, done_rx) = std::sync::mpsc::channel();
+        for _ in 0..threads {
+            let done_tx = done_tx.clone();
+            std::thread::spawn(move || {
+                let slot = GAGSDecodeSlot::take();
+                let now = INSIDE.fetch_add(1, Ordering::SeqCst) + 1;
+                MAX_INSIDE.fetch_max(now, Ordering::SeqCst);
+                std::thread::sleep(Duration::from_millis(100));
+                INSIDE.fetch_sub(1, Ordering::SeqCst);
+                drop(slot);
+                done_tx.send(()).unwrap();
+            });
+        }
+        for _ in 0..threads {
+            assert!(
+                done_rx.recv_timeout(Duration::from_secs(20)).is_ok(),
+                "a thread waiting for a decode slot was never woken"
+            );
+        }
+        let max = MAX_INSIDE.load(Ordering::SeqCst);
+        assert!(
+            max <= GAGS_DECODES_AT_ONCE,
+            "{max} decodes held a slot at once"
+        );
+    }
 }
