@@ -7,6 +7,7 @@ Thumbs.db
 *.mdme.*
 *.m.dme
 *.test.dme
+*.build.dme
 *.dmb
 *.lk
 *.backup

@@ -26,7 +26,9 @@
 
 /// Called when a var is edited with the new value to change to
 /datum/proc/vv_edit_var(var_name, var_value)
-	if((datum_protecting_flags & DPF_VV_EDIT_VAR) && !check_rights(R_PERMISSIONS, FALSE) && var_name == "datum_protecting_flags")
+	if(var_name == NAMEOF(src, datum_protecting_flags))
+		return FALSE
+	if((datum_protecting_flags & DPF_VV_EDIT_VAR) && !check_rights(R_PERMISSIONS, FALSE))
 		return FALSE
 	if(var_name == NAMEOF(src, vars))
 		return FALSE

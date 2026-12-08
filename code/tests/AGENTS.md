@@ -13,11 +13,13 @@ Applies to `code/tests/`. The repo-wide rules are in the root [`AGENTS.md`](../.
 - Create atoms with `allocate(type, ...)`: it places them in the test area and deletes them when the test ends. It refuses to run after the create-and-destroy test (`TEST_CREATE_AND_DESTROY` priority).
 - Leave no state behind: delete what you made with `new` yourself, restore any global, config or subsystem value you changed, and don't depend on another test's leftovers.
 - Unit tests can't create a `/client`, and there is no mock client. To test code that holds client references, use stand-in datums with the same vars; see [`test_hard_delete_client_refs.dm`](test_hard_delete_client_refs.dm).
+- Stand-in datums have no `Destroy()` that clears their links, so test objects linked to one another (a stand-in mob's `client`, a stand-in tgui's `user`) stay linked after `qdel()`. Set those links to `null` before the `qdel()` calls, or the `gc_failures` test reports them as failing to garbage collect.
 - To prove no reference is left, compare `refcount(thing)` against a baseline taken before the code under test runs (same file).
 - A bug fix should come with a test that fails without the fix.
 
 ## Running
 
-- CI builds with `-DUNIT_TESTS -DCIBUILDING` (`.github/workflows/setup_build_artifact_unit_tests.yml`), loads the `test_tiny` map, starts MariaDB with every migration, and runs the server (`.github/workflows/run_unit_tests.yml`, `tools/ci/run_server.sh`). The run passes when `data/clean_run.lk` exists.
-- Locally: uncomment `LOCAL_UNIT_TESTS` in `code/_compile_options.dm`, build and start the server; results go to `data/test_run-[DATE].log`. Never commit `LOCAL_UNIT_TESTS` uncommented. The `tools/build/build.sh dm-test` target (`bin/test.cmd`) doesn't work today: it doesn't define `UNIT_TESTS` and looks for `data/logs/ci/clean_run.lk`, not `data/clean_run.lk`.
-- Map tests are a separate build with `-DMAP_TESTS`.
+- CI [builds with `-DUNIT_TESTS -DCIBUILDING`](../../.github/workflows/setup_build_artifact_unit_tests.yml), [starts MySQL and validates the migrations](../../.github/workflows/run_unit_tests.yml), then boots `test_tiny` against a fresh schema. [The CI runner](../../tools/ci/run_server.sh) checks `data/clean_run.lk`.
+- For a local run, build from the repo root with `BUILD.cmd -DLOCAL_UNIT_TESTS` on Windows or `tools/build/build.sh -DLOCAL_UNIT_TESTS` on Linux. That flag enables both unit and map tests. Run the resulting `paradise.dmb` with DreamDaemon from the repo root in trusted mode using your local server configuration. The regular server target depends on the build and can replace a test build if launched without its defines.
+- Read the fresh `data/test_run-*.log` for the outcome and runtime failures. A marker from an earlier run can still exist. The `dm-test` target used by `bin/test.cmd` omits `UNIT_TESTS` by default and checks a different marker path.
+- CI builds map tests separately with [`-DMAP_TESTS`](../../.github/workflows/setup_build_artifact_station_tests.yml).
