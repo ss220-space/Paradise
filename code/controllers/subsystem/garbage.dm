@@ -387,12 +387,10 @@ SUBSYSTEM_DEF(garbage)
 			CRASH("[to_delete.type] destroy proc was called multiple times, likely due to a qdel loop in the Destroy logic")
 		return
 
-	// Any proc an admin proc call reaches may delete its arguments, so a list of proc names can't keep protected datums alive.
-	// Same test as IsAdminAdvancedProcCall(), written out because that proc is stubbed to FALSE in test builds and qdel() is hot.
-	// `force` doesn't skip it: procs an admin can call, such as SSmapping.safety_clear_transit_dock(), force-delete their arguments.
-	if(usr && ((GLOB.AdminProcCaller && GLOB.AdminProcCaller == usr.client?.ckey) || usr == GLOB.AdminProcCallHandler) && !to_delete.can_vv_delete())
-		message_admins("[key_name_admin(usr)] attempted to delete [html_encode("[to_delete]")] ([to_delete.type]) through an admin proc call")
-		log_admin("[key_name(usr)] attempted to delete [html_encode("[to_delete]")] ([to_delete.type]) through an admin proc call")
+	// A datum whose can_vv_delete() is FALSE refuses an admin proc call's delete in its Destroy() with QDEL_HINT_LETMELIVE,
+	// which a forced delete ignores; procs an admin can call, such as SSmapping.safety_clear_transit_dock(), force-delete
+	// their arguments.
+	if(force && !to_delete.can_vv_delete() && refuse_admin_proccall_delete(to_delete))
 		return
 
 	if(SEND_SIGNAL(to_delete, COMSIG_PREQDELETED, force)) // Give the components a chance to prevent their parent from being deleted

@@ -334,12 +334,36 @@ GLOBAL_PROTECT(AdminProcCallSpamPrevention)
 		message_admins("[key_name(usr)] attempted to call world/proc/[procname] with arguments: [english_list(arguments)]")
 		log_admin("[key_name(usr)] attempted to call world/proc/[procname] with arguments: [english_list(arguments)]l")
 
+/**
+ * Refuses a delete that an admin proc call reaches: logs it and tells the admins.
+ *
+ * For datums whose `can_vv_delete()` is FALSE: their `Destroy()` returns `QDEL_HINT_LETMELIVE` when this returns TRUE,
+ * and `qdel()` calls it for a forced delete. Any proc an admin calls may delete its arguments, so a list of proc names
+ * can't keep such datums alive. Calls admin_proccall_running(), not IsAdminAdvancedProcCall(), which is stubbed to FALSE in
+ * test builds.
+ *
+ * Arguments:
+ * * target - the datum about to be deleted
+ *
+ * Returns TRUE while an admin proc call runs, so the caller keeps `target`.
+ */
+/proc/refuse_admin_proccall_delete(datum/target)
+	if(!admin_proccall_running())
+		return FALSE
+	message_admins("[key_name_admin(usr)] attempted to delete [html_encode("[target]")] ([target.type]) through an admin proc call")
+	log_admin("[key_name(usr)] attempted to delete [html_encode("[target]")] ([target.type]) through an admin proc call")
+	return TRUE
+
 /proc/IsAdminAdvancedProcCall()
 #if defined(UNIT_TESTS) || defined(MAP_TESTS) || defined(TESTING)
 	return FALSE
 #else
-	return (GLOB.AdminProcCaller && GLOB.AdminProcCaller == usr?.client?.ckey) || (GLOB.AdminProcCallHandler && usr == GLOB.AdminProcCallHandler)
+	return admin_proccall_running()
 #endif
+
+/// Returns TRUE while `usr` runs an admin proc call or SDQL query: an admin's own, or one through the proc call handler.
+/proc/admin_proccall_running()
+	return (GLOB.AdminProcCaller && GLOB.AdminProcCaller == usr?.client?.ckey) || (GLOB.AdminProcCallHandler && usr == GLOB.AdminProcCallHandler)
 
 ADMIN_VERB_ONLY_CONTEXT_MENU(call_proc_datum, R_DEBUG|R_PROCCALL, "Atom ProcCall", /datum)
 	VERB_ARG_TYPED(thing, VERB_ARG_TYPE_AREA | VERB_ARG_TYPE_OBJ | VERB_ARG_TYPE_TURF | VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /datum)

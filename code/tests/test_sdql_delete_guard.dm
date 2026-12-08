@@ -13,6 +13,11 @@
 /datum/sdql_delete_guard_target/protected/can_vv_delete()
 	return FALSE
 
+/datum/sdql_delete_guard_target/protected/Destroy(force)
+	if(refuse_admin_proccall_delete(src))
+		return QDEL_HINT_LETMELIVE
+	return ..()
+
 /// Holds the targets so a query can select them without scanning every datum in the world.
 /datum/sdql_delete_guard_holder
 	/// The targets, the protected one first so the query has to go on past it.
@@ -152,3 +157,41 @@
 	TEST_ASSERT(!QDELETED(fixture.protected_target), "A proc that force-deletes its argument deleted a datum whose can_vv_delete() is FALSE")
 	HandleUserlessProcCall("sdql_delete_guard test", fixture.holder, "force_delete", list(fixture.plain_target))
 	TEST_ASSERT(QDELETED(fixture.plain_target), "A proc that force-deletes its argument kept a datum that may be deleted")
+
+/datum/unit_test/sdql_delete_guard_delete_outside_proc_call/Run()
+	var/datum/sdql_delete_guard_target/protected/target = allocate(/datum/sdql_delete_guard_target/protected)
+	qdel(target)
+	TEST_ASSERT(QDELETED(target), "qdel() outside an admin proc call kept a datum whose can_vv_delete() is FALSE")
+	TEST_ASSERT_EQUAL(target.destroy_calls, 1, "Destroy() calls on the protected datum after qdel()")
+	var/datum/sdql_delete_guard_target/protected/forced_target = allocate(/datum/sdql_delete_guard_target/protected)
+	qdel(forced_target, TRUE)
+	TEST_ASSERT(QDELETED(forced_target), "qdel(force = TRUE) outside an admin proc call kept a datum whose can_vv_delete() is FALSE")
+	TEST_ASSERT_EQUAL(forced_target.destroy_calls, 1, "Destroy() calls on the protected datum after qdel(force = TRUE)")
+
+/datum/unit_test/sdql_delete_guard_bitfield/Run()
+	TEST_ASSERT(GLOB.AdminProcCallHandler, "no proc call handler")
+	var/datum/sdql_delete_guard_fixture/fixture = allocate(/datum/sdql_delete_guard_fixture)
+	var/datum/bitfield/bitfield = allocate(/datum/bitfield)
+	var/obj/item/item = allocate(/obj/item)
+	HandleUserlessProcCall("sdql_delete_guard test", item, "remove_item_action", list(bitfield))
+	TEST_ASSERT(!QDELETED(bitfield), "A proc that deletes its argument deleted a /datum/bitfield")
+	HandleUserlessProcCall("sdql_delete_guard test", fixture.holder, "force_delete", list(bitfield))
+	TEST_ASSERT(!QDELETED(bitfield), "A proc that force-deletes its argument deleted a /datum/bitfield")
+
+/datum/unit_test/sdql_delete_guard_admin_holder/Run()
+	TEST_ASSERT(GLOB.AdminProcCallHandler, "no proc call handler")
+	var/datum/sdql_delete_guard_fixture/fixture = allocate(/datum/sdql_delete_guard_fixture)
+	var/obj/item/item = allocate(/obj/item)
+	// An underscore can't be in a real ckey, so no admin's entry in GLOB.admin_datums is replaced.
+	var/test_ckey = "sdql_delete_guard_test"
+	var/datum/admins/admin_holder = new("Test", 0, test_ckey)
+	HandleUserlessProcCall("sdql_delete_guard test", item, "remove_item_action", list(admin_holder))
+	var/kept_after_delete = !QDELETED(admin_holder)
+	HandleUserlessProcCall("sdql_delete_guard test", fixture.holder, "force_delete", list(admin_holder))
+	var/kept_after_forced_delete = !QDELETED(admin_holder)
+	// Cleaned up before the asserts, which return early.
+	GLOB.admin_datums -= test_ckey
+	qdel(admin_holder)
+	TEST_ASSERT(kept_after_delete, "A proc that deletes its argument deleted a /datum/admins")
+	TEST_ASSERT(kept_after_forced_delete, "A proc that force-deletes its argument deleted a /datum/admins")
+	TEST_ASSERT(QDELETED(admin_holder), "qdel() outside an admin proc call kept a /datum/admins")
