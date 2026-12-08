@@ -356,16 +356,22 @@
 
 	return thrust
 
+/// Points the sprite along the dominant axis of the current velocity.
 /mob/fpv_drone/proc/update_flight_dir()
 	var/absolute_x = abs(velocity_x)
 	var/absolute_y = abs(velocity_y)
 	if(absolute_x < 1 && absolute_y < 1)
 		return
 
+	var/new_dir
 	if(absolute_x >= absolute_y)
-		setDir(velocity_x > 0 ? EAST : WEST)
+		new_dir = velocity_x > 0 ? EAST : WEST
 	else
-		setDir(velocity_y > 0 ? NORTH : SOUTH)
+		new_dir = velocity_y > 0 ? NORTH : SOUTH
+
+	if(dir == new_dir)
+		return
+	setDir(new_dir)
 
 /mob/fpv_drone/proc/advance_position(seconds_per_tick)
 	subpixel_x += velocity_x * seconds_per_tick
