@@ -36,23 +36,23 @@
 /obj/item/fpv_drone/update_icon_state()
 	icon_state = attached_grenade ? "fpv_payload" : initial(icon_state)
 
-/obj/item/fpv_drone/attackby(obj/item/tool, mob/user, params)
+/obj/item/fpv_drone/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(isgrenade(tool))
 		if(attached_grenade)
 			balloon_alert(user, "граната уже прикреплена")
-			return ATTACK_CHAIN_PROCEED
+			return ITEM_INTERACT_BLOCKING
 		if(!user.drop_transfer_item_to_loc(tool, src))
-			return ..()
+			return ITEM_INTERACT_BLOCKING
 		attach_grenade(tool)
 		balloon_alert(user, "граната прикреплена")
-		return ATTACK_CHAIN_BLOCKED_ALL
+		return ITEM_INTERACT_SUCCESS
 
 	if(!istype(tool, /obj/item/fpv_radio_control))
 		return ..()
 
 	var/obj/item/fpv_radio_control/controller = tool
 	controller.link_drone(src, user)
-	return ATTACK_CHAIN_BLOCKED_ALL
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/fpv_drone/screwdriver_act(mob/living/user, obj/item/tool)
 	if(!attached_grenade)
@@ -92,7 +92,7 @@
 	if(!launch_turf || QDELETED(pilot) || !pilot.client)
 		return
 
-	var/mob/fpv_drone/flying_drone = new /mob/fpv_drone(launch_turf)
+	var/mob/fpv_drone/flying_drone = new(launch_turf)
 	flying_drone.dir = dir
 	if(attached_grenade)
 		var/obj/item/grenade/grenade = attached_grenade
@@ -193,7 +193,7 @@
 	icon = 'icons/obj/drone.dmi'
 	icon_state = "drone"
 	layer = FLY_LAYER
-	density = FALSE
+	density = TRUE
 	movement_type = FLYING
 	set_dir_on_move = FALSE
 	/// Position is set by shifting pixel offsets, so any gliding would move the sprite twice.
@@ -213,14 +213,15 @@
 	var/collision_damage_max = 15
 	/// Grenade attached to the flying drone. Primed when the drone crashes.
 	var/obj/item/grenade/attached_grenade
-	/// Sub-pixel remainder of the horizontal movement that has not been turned into a pixel offset yet.
-	var/subpixel_x = 0
-	/// Sub-pixel remainder of the vertical movement that has not been turned into a pixel offset yet.
-	var/subpixel_y = 0
+	/// Absolute-pixel trajectory used to move the drone without manual pixel shifting.
+	var/datum/point_precise/vector/trajectory
+	/// Directions currently held by the pilot.
+	var/thrust_dir = NONE
 	/// Mob currently at the controller. Cleared when the flight ends.
 	var/mob/pilot
-	/// Invisible eye the pilot sees through. It moves tile by tile with regular gliding, so the map scrolls smoothly.
-	var/mob/camera/fpv/camera
+	/// Client pixel offsets the pilot had before the flight started, restored when it ends.
+	var/pilot_pixel_x = 0
+	var/pilot_pixel_y = 0
 	/// Looping rotor sound played while the drone is in flight.
 	var/datum/looping_sound/fpv_drone/flight_sound
 	/// Weak reference to the controller that launched this drone.
@@ -247,21 +248,24 @@
 	if(attached_grenade)
 		. += span_notice("К дрону прикреплена [attached_grenade.declent_ru(NOMINATIVE)].")
 
-/// The drone reads held keys itself in [/mob/fpv_drone/proc/get_thrust], and the pilot must not walk meanwhile.
+/// The pilot must not walk while flying the drone.
 /mob/fpv_drone/keyLoop(client/user)
 	return FALSE
+
+/mob/fpv_drone/update_icon_state()
+	icon_state = "[initial(icon_state)][attached_grenade ? "_payload" : ""]"
 
 /mob/fpv_drone/proc/attach_grenade(obj/item/grenade/grenade)
 	attached_grenade = grenade
 	grenade.forceMove(src)
-	icon_state = "drone_payload"
+	update_icon(UPDATE_ICON_STATE)
 
 /mob/fpv_drone/proc/detach_grenade(atom/destination)
 	if(!attached_grenade)
 		return
 	var/obj/item/grenade/grenade = attached_grenade
 	attached_grenade = null
-	icon_state = "drone"
+	update_icon(UPDATE_ICON_STATE)
 	if(destination)
 		grenade.forceMove(destination)
 
@@ -270,29 +274,11 @@
 		return
 	var/obj/item/grenade/grenade = attached_grenade
 	attached_grenade = null
-	icon_state = "drone"
+	update_icon(UPDATE_ICON_STATE)
 	var/turf/impact_turf = get_turf(src)
 	if(impact_turf)
 		grenade.forceMove(impact_turf)
 	grenade.prime()
-
-/// Invisible eye the pilot looks through while flying.
-/mob/camera/fpv
-	name = "FPV drone camera"
-	desc = "An invisible eye used by the FPV drone."
-	alpha = 0
-	appearance_flags = LONG_GLIDE
-
-/mob/fpv_drone/proc/sync_camera(seconds_per_tick)
-	if(!camera || QDELETED(camera))
-		return
-	var/turf/drone_turf = get_turf(src)
-	if(!drone_turf || camera.loc == drone_turf)
-		return
-
-	var/speed = sqrt(velocity_x * velocity_x + velocity_y * velocity_y)
-	camera.set_glide_size(max(1, round(speed * seconds_per_tick)))
-	camera.abstract_move(drone_turf)
 
 /// Continuous rotor noise of a flying FPV drone.
 /datum/looping_sound/fpv_drone
@@ -313,9 +299,20 @@
 	exit_action = new /datum/action/innate/fpv_drone_exit(src)
 	exit_action.Grant(pilot)
 
-	camera = new /mob/camera/fpv(get_turf(src))
+	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_NORTH_DOWN, PROC_REF(on_thrust_north))
+	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_NORTH_DOWN), PROC_REF(off_thrust_north))
+	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_SOUTH_DOWN, PROC_REF(on_thrust_south))
+	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_SOUTH_DOWN), PROC_REF(off_thrust_south))
+	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_EAST_DOWN, PROC_REF(on_thrust_east))
+	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_EAST_DOWN), PROC_REF(off_thrust_east))
+	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_WEST_DOWN, PROC_REF(on_thrust_west))
+	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_WEST_DOWN), PROC_REF(off_thrust_west))
+
+	pilot_pixel_x = pilot.client?.pixel_x || 0
+	pilot_pixel_y = pilot.client?.pixel_y || 0
+	trajectory = new /datum/point_precise/vector(src, null, null, null, null, 0, 0)
 	pilot.set_focus(src)
-	pilot.reset_perspective(camera)
+	sync_camera()
 	flight_sound = new(src, TRUE)
 	SSfpv_drones.active_drones += src
 	to_chat(pilot, span_notice("Вы подключаетесь к FPV-дрону. WASD управляют тягой: дрон набирает скорость и не останавливается сам. Чтобы посадить дрон, нажмите кнопку сверху."))
@@ -328,7 +325,7 @@
 		emergency_land()
 		return
 
-	var/seconds_per_tick = world.tick_lag * 0.1
+	var/seconds_per_tick = SSfpv_drones.wait * world.tick_lag * 0.1
 	var/now_coasting = !can_maneuver()
 	if(now_coasting != space_coasting)
 		space_coasting = now_coasting
@@ -339,33 +336,63 @@
 				to_chat(pilot, span_notice("Управление дроном восстановлено."))
 
 	var/thrust = space_coasting ? NONE : get_thrust()
-	var/acceleration_step = acceleration * seconds_per_tick
-
-	if(thrust & EAST)
-		velocity_x = min(velocity_x + acceleration_step, max_speed)
-	if(thrust & WEST)
-		velocity_x = max(velocity_x - acceleration_step, -max_speed)
-	if(thrust & NORTH)
-		velocity_y = min(velocity_y + acceleration_step, max_speed)
-	if(thrust & SOUTH)
-		velocity_y = max(velocity_y - acceleration_step, -max_speed)
+	if(thrust)
+		var/thrust_angle = dir2angle(thrust)
+		var/acceleration_step = acceleration * seconds_per_tick
+		velocity_x = clamp(velocity_x + sin(thrust_angle) * acceleration_step, -max_speed, max_speed)
+		velocity_y = clamp(velocity_y + cos(thrust_angle) * acceleration_step, -max_speed, max_speed)
 
 	update_flight_dir()
 	advance_position(seconds_per_tick)
-	sync_camera(seconds_per_tick)
+	sync_camera()
 
 /mob/fpv_drone/proc/get_thrust()
-	var/thrust = NONE
-	var/client/pilot_client = pilot?.client
-	if(!pilot_client)
-		return thrust
-
-	for(var/key in pilot_client.keys_held)
-		var/direction = pilot_client.movement_keys[key]
-		if(direction)
-			thrust |= direction
-
+	var/thrust = thrust_dir
+	if((thrust & NORTH) && (thrust & SOUTH))
+		thrust &= ~(NORTH|SOUTH)
+	if((thrust & EAST) && (thrust & WEST))
+		thrust &= ~(EAST|WEST)
 	return thrust
+
+/mob/fpv_drone/proc/on_thrust_north(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir |= NORTH
+	return NONE
+
+/mob/fpv_drone/proc/off_thrust_north(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir &= ~NORTH
+	return NONE
+
+/mob/fpv_drone/proc/on_thrust_south(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir |= SOUTH
+	return NONE
+
+/mob/fpv_drone/proc/off_thrust_south(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir &= ~SOUTH
+	return NONE
+
+/mob/fpv_drone/proc/on_thrust_east(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir |= EAST
+	return NONE
+
+/mob/fpv_drone/proc/off_thrust_east(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir &= ~EAST
+	return NONE
+
+/mob/fpv_drone/proc/on_thrust_west(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir |= WEST
+	return NONE
+
+/mob/fpv_drone/proc/off_thrust_west(datum/source)
+	SIGNAL_HANDLER
+	thrust_dir &= ~WEST
+	return NONE
 
 /// Whether thrust controls currently do anything. In open space the drone only keeps its existing vector.
 /mob/fpv_drone/proc/can_maneuver()
@@ -373,67 +400,65 @@
 		return FALSE
 	return !isspaceturf(loc) || isopenspaceturf(loc)
 
-/// Points the sprite along the dominant axis of the current velocity.
+/// Points the sprite along the direction of travel.
 /mob/fpv_drone/proc/update_flight_dir()
-	var/absolute_x = abs(velocity_x)
-	var/absolute_y = abs(velocity_y)
-	if(absolute_x < 1 && absolute_y < 1)
+	if(!velocity_x && !velocity_y)
 		return
 
-	var/new_dir
-	if(absolute_x >= absolute_y)
-		new_dir = velocity_x > 0 ? EAST : WEST
-	else
-		new_dir = velocity_y > 0 ? NORTH : SOUTH
-
+	var/new_dir = angle2dir_cardinal(delta_to_angle(velocity_x, velocity_y))
 	if(dir == new_dir)
 		return
 	setDir(new_dir)
 
 /mob/fpv_drone/proc/advance_position(seconds_per_tick)
-	subpixel_x += velocity_x * seconds_per_tick
-	subpixel_y += velocity_y * seconds_per_tick
+	if(!trajectory)
+		return
 
-	var/pixel_delta_x = round(subpixel_x)
-	var/pixel_delta_y = round(subpixel_y)
-	subpixel_x -= pixel_delta_x
-	subpixel_y -= pixel_delta_y
+	var/speed = sqrt(velocity_x * velocity_x + velocity_y * velocity_y)
+	if(speed < 0.1)
+		return
 
-	pixel_x += pixel_delta_x
-	pixel_y += pixel_delta_y
+	trajectory.set_speed(speed * seconds_per_tick)
+	trajectory.set_angle(delta_to_angle(velocity_x, velocity_y))
+	trajectory.increment()
 
-	// Offsets are shifted by half a tile at a time, so the sprite stays centred on its loc.
-	while(pixel_x >= ICON_SIZE_X / 2)
-		if(!try_step(EAST))
-			return
-		pixel_x -= ICON_SIZE_X
-	while(pixel_x <= -ICON_SIZE_X / 2)
-		if(!try_step(WEST))
-			return
-		pixel_x += ICON_SIZE_X
-	while(pixel_y >= ICON_SIZE_Y / 2)
-		if(!try_step(NORTH))
-			return
-		pixel_y -= ICON_SIZE_Y
-	while(pixel_y <= -ICON_SIZE_Y / 2)
-		if(!try_step(SOUTH))
-			return
-		pixel_y += ICON_SIZE_Y
+	var/turf/destination = trajectory.return_turf()
+	if(destination != loc && !try_step(destination))
+		return
 
-/mob/fpv_drone/proc/try_step(direction)
-	var/turf/destination = get_step(src, direction)
+	pixel_x = trajectory.return_px()
+	pixel_y = trajectory.return_py()
+
+/// Moves the pilot's view by the drone's sub-tile offset, since pixel offsets of the eye itself are not applied.
+/mob/fpv_drone/proc/sync_camera()
+	if(ending_flight || !pilot || QDELETED(pilot) || !pilot.client)
+		return
+
+	pilot.client.pixel_x = pilot_pixel_x + pixel_x
+	pilot.client.pixel_y = pilot_pixel_y + pixel_y
+
+/mob/fpv_drone/proc/try_step(turf/destination)
 	if(!destination)
 		crash()
 		return FALSE
 
-	for(var/mob/living/victim in destination)
-		crash_into_mob(victim)
+	if(!destination.Enter(src))
+		if(!QDELETED(src))
+			crash()
 		return FALSE
 
-	if(!Move(destination, direction))
-		crash()
-		return FALSE
+	forceMove(destination)
 	return !QDELETED(src)
+
+/mob/fpv_drone/Bump(atom/bumped_atom)
+	..()
+	if(ending_flight)
+		return
+
+	if(isliving(bumped_atom))
+		crash_into_mob(bumped_atom)
+	else
+		crash()
 
 /mob/fpv_drone/proc/crash_into_mob(mob/living/victim)
 	if(ending_flight || QDELETED(victim))
@@ -444,12 +469,6 @@
 
 	victim.apply_damage(rand(collision_damage_min, collision_damage_max), BRUTE, victim.get_random_valid_zone(even_weights = TRUE))
 	crash()
-
-/mob/fpv_drone/Cross(atom/movable/crossed_atom, border_dir)
-	. = ..()
-	if(isliving(crossed_atom) && !ending_flight)
-		crash_into_mob(crossed_atom)
-		return TRUE
 
 /// Destroys the drone after it hits an obstacle
 /mob/fpv_drone/proc/crash()
@@ -481,7 +500,6 @@
 	finish_flight(land = TRUE)
 	qdel(src)
 
-
 /mob/fpv_drone/proc/finish_flight(land = TRUE)
 	if(ending_flight)
 		return
@@ -490,17 +508,32 @@
 
 	var/mob/previous_pilot = pilot
 	pilot = null
+	thrust_dir = NONE
 	if(!QDELETED(previous_pilot))
-		UnregisterSignal(previous_pilot, list(COMSIG_QDELETING, COMSIG_MOB_LOGOUT))
+		UnregisterSignal(previous_pilot, list(
+			COMSIG_QDELETING,
+			COMSIG_MOB_LOGOUT,
+			COMSIG_KB_MOVEMENT_NORTH_DOWN,
+			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_NORTH_DOWN),
+			COMSIG_KB_MOVEMENT_SOUTH_DOWN,
+			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_SOUTH_DOWN),
+			COMSIG_KB_MOVEMENT_EAST_DOWN,
+			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_EAST_DOWN),
+			COMSIG_KB_MOVEMENT_WEST_DOWN,
+			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_WEST_DOWN),
+		))
 		if(exit_action)
 			exit_action.Remove(previous_pilot)
 		if(previous_pilot.focus == src)
 			previous_pilot.set_focus(previous_pilot)
-		else if(previous_pilot.client?.eye == camera)
+		else if(previous_pilot.client?.eye == src)
 			previous_pilot.reset_perspective(previous_pilot)
+		if(previous_pilot.client)
+			previous_pilot.client.pixel_x = pilot_pixel_x
+			previous_pilot.client.pixel_y = pilot_pixel_y
 	QDEL_NULL(exit_action)
 	QDEL_NULL(flight_sound)
-	QDEL_NULL(camera)
+	QDEL_NULL(trajectory)
 
 	var/obj/item/fpv_radio_control/controller = controller_ref?.resolve()
 	controller_ref = null
@@ -521,7 +554,7 @@
 	if(attached_grenade)
 		var/obj/item/grenade/grenade = attached_grenade
 		attached_grenade = null
-		icon_state = "drone"
+		update_icon(UPDATE_ICON_STATE)
 		landed_drone.attach_grenade(grenade)
 	if(!QDELETED(controller))
 		controller.link_drone(landed_drone)
@@ -529,7 +562,6 @@
 /mob/fpv_drone/Destroy()
 	finish_flight(land = FALSE)
 	return ..()
-
 
 /mob/fpv_drone/proc/on_pilot_gone(datum/source)
 	SIGNAL_HANDLER
