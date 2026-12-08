@@ -971,6 +971,8 @@ Difficulty: Insane
 	var/phase_two = FALSE
 	/// Until when the attack pose remains active (see vazz_pose).
 	var/pose_until = 0
+	/// Station pacifism, editable at runtime through View Variables. TRUE: on the station Vazz is peaceful and only retaliates against mobs that attacked him (see vazz_can_harm). FALSE: on the station he behaves like an ordinary hostile megafauna. It is read on every check, so a change takes effect immediately. It has no effect off the station.
+	var/station_pacifism = TRUE
 	/// Patrol is enabled.
 	var/patrol_enabled = TRUE
 	/// Spawn location: patrol routes are built around this point.
@@ -1414,7 +1416,8 @@ Difficulty: Insane
  * * aim_turf - Turf of the target, used for the charge distance check.
  */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_choose_attack(turf/aim_turf)
-	if(vazz_is_wounded() && world.time >= arena_ready_at && (enraged || !phase_two))
+	// The arena is not used on the station: its barriers would trap bystanders.
+	if(vazz_is_wounded() && world.time >= arena_ready_at && (enraged || !phase_two) && !vazz_on_station())
 		return VAZZ_ATTACK_ARENA
 	if(!phase_two && melee_streak >= VAZZ_MELEE_STREAK_LIMIT)
 		// The target has stood point-blank for too long: leave and shoot; the cycle does not advance.
@@ -1455,6 +1458,8 @@ Difficulty: Insane
 
 /// Ordinary fauna and living Ash Walkers pass the shared-faction check.
 /mob/living/simple_animal/hostile/megafauna/vazz/CanAttack(atom/the_target)
+	if(vazz_station_pacified() && !isliving(the_target) && !ismecha(the_target) && !isspacepod(the_target))
+		return FALSE // Peaceful station: no turrets or other objects. Vehicles are judged by their occupant in the parent proc.
 	if(isliving(the_target))
 		var/mob/living/L = the_target
 		if(!vazz_can_harm(L))
@@ -1519,7 +1524,7 @@ Difficulty: Insane
  *
  * 1) Keeps trophies (for example the watcher's wing) from delaying his attacks by pushing ranged_cooldown.
  * 2) Swats those standing right next to him while he is preparing and carrying out an attack (see VAZZ_SWAT_DURING_RECOVERY).
- * It also drops the target on the station, where Vazz fights no one.
+ * It also drops a target that has become invalid while station pacifism is in effect (see vazz_station_pacified); a recorded attacker is kept.
  */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_guard_tick()
 	if(QDELETED(src) || stat == DEAD)
@@ -1529,8 +1534,8 @@ Difficulty: Insane
 		ranged_cooldown = cooldown_cap
 	if(world.time < swat_until && world.time >= next_swat_at)
 		vazz_swat()
-	if(target && vazz_on_station())
-		vazz_lose_target() // Vazz is neutral to everyone on the station
+	if(target && vazz_station_pacified() && !vazz_target_ok(target))
+		vazz_lose_target() // Peaceful station: only a recorded attacker may stay a target
 	addtimer(CALLBACK(src, PROC_REF(vazz_guard_tick)), 2)
 
 /// Swat: damages every living creature around (diagonals too), once per VAZZ_SWAT_INTERVAL.
@@ -1633,6 +1638,10 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_on_station()
 	return is_station_level(z)
 
+/// Station pacifism is in effect: Vazz is on the station and the station_pacifism variable is enabled. Always read the current value.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_station_pacified()
+	return station_pacifism && vazz_on_station()
+
 /**
  * Checks whether a turf lies in an area Vazz may visit on his own.
  *
@@ -1697,7 +1706,7 @@ Difficulty: Insane
 /**
  * Checks whether the target may be harmed.
  *
- * - On the station Vazz is neutral to everyone (including /mob/living/silicon and robots).
+ * - On the station, while station pacifism is in effect (see vazz_station_pacified), only a mob that attacked Vazz itself and is still remembered (see vazz_is_attacker) can be harmed. Everyone else, including bystanders next to the aggressor and /mob/living/silicon, stays neutral. With station_pacifism disabled the station follows the ordinary rules below.
  * - A neutral Kidan may not be harmed until they attack Vazz themselves (see vazz_note_provoker).
  * - A shared faction protects allies, except Ash Walkers of both types, ordinary living fauna (vazz_valid_prey) and fauna currently blocking Vazz's path (fauna_blockers).
  * - Outside the territory only those who attacked Vazz themselves can be harmed: otherwise a player could safely stand beyond the border, and bystanders near the pursued player do not become targets.
@@ -1710,12 +1719,15 @@ Difficulty: Insane
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_can_harm(mob/living/L)
 	if(!istype(L) || L == src)
 		return FALSE
-	if(vazz_on_station())
-		return FALSE // Recorded attackers are not exceptions to station neutrality.
+	var/station_pacified = vazz_station_pacified()
+	if(station_pacified && !vazz_is_attacker(L))
+		return FALSE // Peaceful station: only a remembered attacker is a valid target.
 	if(vazz_is_neutral(L))
 		return FALSE
 	if(!vazz_is_ashwalker(L) && !vazz_valid_prey(L) && !(fauna_blockers[L.UID()] > world.time) && length(faction & L.faction))
 		return FALSE
+	if(station_pacified)
+		return TRUE // A remembered attacker: the territory border does not apply on the station.
 	if(vazz_area_allowed(get_turf(L)) && vazz_area_allowed(get_turf(src)))
 		return TRUE
 	return vazz_is_attacker(L)
@@ -1760,11 +1772,55 @@ Difficulty: Insane
 		vazz_note_provoker(user)
 	return ..()
 
+/// A thrown item that can hurt records its thrower (the parent proc resolves the thrower the same way).
+/mob/living/simple_animal/hostile/megafauna/vazz/hitby(atom/movable/AM, skipcatch, hitpush = TRUE, blocked = FALSE, datum/thrownthing/throwingdatum)
+	if(!blocked && isitem(AM))
+		var/obj/item/thrown_item = AM
+		if(thrown_item.throwforce)
+			vazz_note_provoker(locateUID(thrown_item.thrownby))
+	return ..()
+
+/// Melee attacks by simple animals. Friendly nudges (no damage, or a player animal on help intent) are not attacks.
+/mob/living/simple_animal/hostile/megafauna/vazz/attack_animal(mob/living/simple_animal/M)
+	if(M && M.melee_damage_upper > 0 && !(M.a_intent == INTENT_HELP && M.ckey))
+		vazz_note_provoker(M)
+	return ..()
+
+/// Melee attacks by basic mobs.
+/mob/living/simple_animal/hostile/megafauna/vazz/attack_basic_mob(mob/living/basic/user, list/modifiers)
+	if(user && user.melee_damage > 0)
+		vazz_note_provoker(user)
+	return ..()
+
+/// Alien claws (harm intent).
+/mob/living/simple_animal/hostile/megafauna/vazz/attack_alien(mob/living/carbon/alien/humanoid/M)
+	if(M && M.a_intent == INTENT_HARM)
+		vazz_note_provoker(M)
+	return ..()
+
+/// Larva bites (any intent but help).
+/mob/living/simple_animal/hostile/megafauna/vazz/attack_larva(mob/living/carbon/alien/larva/L)
+	if(L && L.a_intent != INTENT_HELP)
+		vazz_note_provoker(L)
+	return ..()
+
+/// Slime attacks.
+/mob/living/simple_animal/hostile/megafauna/vazz/attack_slime(mob/living/simple_animal/slime/M)
+	if(M && stat != DEAD)
+		vazz_note_provoker(M)
+	return ..()
+
+/// Mech melee: the pilot is the attacker (harm intent, as in the parent proc).
+/mob/living/simple_animal/hostile/megafauna/vazz/mech_melee_attack(obj/mecha/mech, obj/item/mecha_parts/mecha_equipment/selected_module = null)
+	if(mech?.occupant && mech.occupant.a_intent == INTENT_HARM)
+		vazz_note_provoker(mech.occupant)
+	return ..()
+
 // --------------------------------------------------------------------------
 // Fighting several players: target selection, marking, cancellation
 // --------------------------------------------------------------------------
 
-/// The target of a directed attack is still valid (the object exists, it is not an ally or a neutral Kidan, and it is on this Z level).
+/// The target of a directed attack is still valid (the object exists, it is not an ally or a neutral Kidan, and it is on this Z level). While station pacifism is in effect only a recorded attacker, or a vehicle with one inside, is valid.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_target_ok(atom/T)
 	if(QDELETED(T))
 		return FALSE
@@ -1774,6 +1830,16 @@ Difficulty: Insane
 	if(isliving(T))
 		var/mob/living/L = T
 		return vazz_can_harm(L)
+	if(vazz_station_pacified())
+		// Peaceful station: no turrets, machinery or other objects. A vehicle counts only while a recorded attacker is inside.
+		var/mob/living/pilot
+		if(ismecha(T))
+			var/obj/mecha/mech = T
+			pilot = mech.occupant
+		else if(isspacepod(T))
+			var/obj/spacepod/pod = T
+			pilot = pod.pilot
+		return pilot && vazz_can_harm(pilot)
 	return TRUE
 
 /// Line of sight between turfs: there are no walls or rocks on the way.
@@ -2944,7 +3010,7 @@ Difficulty: Insane
 			return
 		nav_escape_retry_at = world.time + VAZZ_ESCAPE_RETRY_DELAY
 
-/// On the station Vazz is neutral to everyone: no combat and no patrol, only unhurried wandering nearby.
+/// On the station without a valid target Vazz does not patrol: he only wanders unhurriedly nearby. A valid target (a recorded attacker, or anyone eligible when station pacifism is off) is fought through the normal combat code.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_station_wander(turf/here)
 	if(world.time < patrol_pause_until)
 		return
@@ -3868,7 +3934,7 @@ Difficulty: Insane
 	// The same offsets are used for the warning and for the projectiles below.
 	var/static/list/shot_angles = list(12.5, 7.5, 2.5, -2.5, -7.5, -12.5)
 	face_atom(aim_turf)
-	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] трансформирует руку. Перед ним расходится конус света."))
+	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] достает дробовик. Перед ним расходится конус света."))
 	vazz_pose("vazz_shot_fire_bloody", windup)
 	vazz_draw_bolt_paths(origin, base_angle, shot_angles, VAZZ_SHOT_RANGE, windup)
 	playsound(src, 'sound/magic/clockwork/invoke_general.ogg', 200, TRUE, 2)
@@ -4454,6 +4520,8 @@ Difficulty: Insane
  * * aim_target - The target the arena is built around.
  */
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_arena_attack(atom/aim_target)
+	if(vazz_on_station())
+		return // The barriers would trap bystanders: the arena does not exist on the station (also covers manual control).
 	var/turf/center = get_turf(aim_target)
 	if(!center || center.z != z)
 		return

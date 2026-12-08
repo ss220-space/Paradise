@@ -770,7 +770,6 @@
 		. += desc
 
 // MARK: Colossus shotgun
-// Paste this block under the existing "// MARK: Colossus shotgun" placeholder at the end of shotguns.dm.
 /obj/item/gun/projectile/shotgun/automatic/colossus
 	name = "\"Colossus\" reconstructed shotgun"
 	desc = "Автоматический дробовик, собранный Вазеком вокруг осколка павшего Колосса. Грубая, но рабочая сборка. \
@@ -926,10 +925,20 @@
 		balloon_alert(user, "нет зарядов")
 		playsound(src, 'sound/weapons/gun_interactions/selector.ogg', 50, TRUE)
 		return TRUE
-	if(!can_trigger_gun(user) || GLOB.pacifism_after_gt)
+	if(!can_trigger_colossus_bolt(user) || GLOB.pacifism_after_gt)
 		return TRUE
 	INVOKE_ASYNC(src, PROC_REF(fire_colossus_bolt), object, user, TRUE, params2list(params), "", 0)
 	return TRUE
+
+/// Same checks as can_trigger_gun, except can_shoot: it requires a chambered shell, while Mode 2 is powered by charges.
+/obj/item/gun/projectile/shotgun/automatic/colossus/proc/can_trigger_colossus_bolt(mob/living/user)
+	if(istype(user))
+		if(!user.can_use_guns(src))
+			return FALSE
+		if(length(restricted_species) && !is_type_in_list(user.dna.species, restricted_species))
+			to_chat(user, span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] несовместим с вашей биологией!"))
+			return FALSE
+	return !(SEND_SIGNAL(src, COMSIG_GUN_CHECK_CAN_SHOOT, user) & GUN_CHECK_CANCEL_ATTACK)
 
 /obj/item/gun/projectile/shotgun/automatic/colossus/proc/fire_colossus_bolt(atom/target, mob/living/user, message, params, zone_override, bonus_spread)
 	add_fingerprint(user)
