@@ -1048,9 +1048,7 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 /mob/living/carbon/human/proc/change_dna(datum/dna/new_dna, include_species_change = FALSE, keep_flavor_text = FALSE)
 	if(include_species_change)
 		set_species(new_dna.species.type, retain_damage = TRUE, transformation = FALSE, keep_missing_bodyparts = TRUE)
-	dna = new_dna.Clone()
-	if(include_species_change) //We have to call this after new_dna.Clone() so that species actions don't get overwritten
-		dna.species.on_species_gain(src)
+	copy_dna_keep_species(new_dna)
 	real_name = new_dna.real_name
 	check_genes(MUTCHK_FORCED) //Ensures species that get powers by the species proc handle_dna keep them
 	if(!keep_flavor_text)
@@ -1060,6 +1058,30 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 	sync_organ_dna()
 	UpdateAppearance()
 	update_hud_set()
+
+/**
+ * Replaces the mob's DNA with a copy of `new_dna` and keeps the species instance that ran `on_species_gain()` on this mob,
+ * so the same instance later runs `on_species_loss()` and no other instance stays registered on the mob.
+ * When `new_dna` holds another species type, runs `set_species()` first; for a subtype with the same species name
+ * (a diona and a pod diona) it only swaps the species instance and keeps the mob's organs, as `set_species()` treats
+ * the two as one species.
+ *
+ * Arguments:
+ * * new_dna - the DNA to copy; the mob never takes its species instance
+ */
+/mob/living/carbon/human/proc/copy_dna_keep_species(datum/dna/new_dna)
+	var/datum/species/new_species_type = new_dna.species.type
+	if(dna.species.type != new_species_type)
+		if(dna.species.name == new_dna.species.name)
+			// set_species() would rebuild every organ, losing organ state such as an alien embryo's stage.
+			dna.species.on_species_loss(src)
+			dna.species = new new_species_type()
+			dna.species.on_species_gain(src)
+		else
+			set_species(new_species_type, skip_same_check = TRUE, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
+	var/datum/dna/copy = new_dna.Clone(share_species = TRUE)
+	copy.species = dna.species
+	dna = copy
 
 /**
  * Change a mob's species.
