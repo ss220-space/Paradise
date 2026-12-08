@@ -325,6 +325,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	else if(t_disk?.stored)
 		var/datum/tech/tech_copy = t_disk.stored.copyTech()
 		files.AddTech2Known(tech_copy)
+		files.RefreshResearch()
 	SStgui.update_uis(src)
 	griefProtection() //Update centcom too
 
@@ -437,6 +438,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				if(new_level)
 					tech_log += "[T] [new_level], "
 					actually_increased = TRUE
+			if(actually_increased)
+				files.RefreshResearch()
 			if(tech_log && user)
 				investigate_log("[user] increased tech deconstructing [linked_destroy.loaded_item]: [tech_log]. ", INVESTIGATE_RESEARCH)
 
@@ -1050,8 +1053,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 /obj/machinery/computer/rdconsole/ui_data(mob/user)
 	var/list/data = list()
-
-	files.RefreshResearch()
 
 	data["menu"] = menu
 	data["submenu"] = submenu
