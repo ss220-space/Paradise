@@ -515,6 +515,10 @@
 
 /datum/action/cooldown/spell/pointed/hierophant_talisman_message/cast(atom/cast_on)
 	. = ..()
+	var/mob/living/simple_animal/shade/talisman/spirit = owner
+	if(!istype(spirit) || !spirit.talisman_worn_by_master())
+		to_chat(usr, span_hierophant("Талисман не надет на хозяина... Ваш голос не долетает до чужих умов."))
+		return
 	var/mob/living/carbon/human/choice = cast_on
 	var/msg = tgui_input_text(usr, "Что вы хотите сообщить [choice]?", null, "")
 	if(!(msg))

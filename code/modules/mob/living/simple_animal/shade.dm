@@ -127,7 +127,7 @@
 	AddSpell(spell_teleport)
 	AddSpell(spell_message)
 
-/// Returns TRUE if the talisman item is currently worn on the master.
+/// Returns TRUE if the talisman is worn on the master's uniform slot.
 /mob/living/simple_animal/shade/talisman/proc/talisman_worn_by_master()
 	var/mob/living/carbon/human/master_mob = get_master_mob()
 	if(!master_mob)
@@ -135,4 +135,4 @@
 	var/obj/item/clothing/accessory/necklace/hierophant_talisman/talisman = loc
 	if(!istype(talisman))
 		return FALSE
-	return talisman.has_suit && talisman.has_suit.loc == master_mob
+	return talisman.has_suit && master_mob.w_uniform == talisman.has_suit
