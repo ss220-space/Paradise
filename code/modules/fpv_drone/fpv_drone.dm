@@ -12,7 +12,7 @@
 	name = "FPV drone"
 	desc = "Небольшой маневренный дрон с камерой и четырьмя винтами. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
 	icon = 'icons/obj/drone.dmi'
-	icon_state = "fpv"
+	icon_state = "fpv_small"
 	w_class = WEIGHT_CLASS_SMALL
 	gender = MALE
 
@@ -134,7 +134,7 @@
 	name = "FPV drone"
 	desc = "Небольшой квадрокоптер с камерой на подвесе. Винты задорно гудят."
 	icon = 'icons/obj/drone.dmi'
-	icon_state = "fpv"
+	icon_state = "drone_43_m"
 	layer = FLY_LAYER
 	density = FALSE
 	movement_type = FLYING
