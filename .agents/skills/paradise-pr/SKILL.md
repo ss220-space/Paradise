@@ -23,6 +23,7 @@ Copy `.github/PULL_REQUEST_TEMPLATE.md` and write under each heading, above its 
 
 - «Что этот ПР делает»: for a bug fix, the report link or the steps to reproduce.
 - «Почему именно так»: name at least one alternative you considered and why you dropped it, or say there was none for a trivial change; reviewers judge the approach from this.
+- A port from tgstation, directly or through another codebase: in «Почему именно так», the donor PRs and the donor commit the code was taken at; add or update its row in `.github/guides/PORTING_REGISTRY.md` ([porting guide](../../../.github/guides/PORTING.md)).
 - «Демонстрация изменений»: screenshots or video inside the `<details>` block when sprites, maps or UI change; otherwise say none are needed.
 - «Список изменений»: check each tag against `tools/pull_request_hooks/changelogConfig.js`.
 
