@@ -188,6 +188,13 @@ GLOBAL_LIST_INIT(modulo_angle_to_dir, list(NORTH, NORTHEAST, EAST, SOUTHEAST, SO
 		else
 			return null
 
+/// returns a unit vector pointing in the given direction
+/proc/dir2vector(dir)
+	var/angle = dir2angle(dir)
+	if(isnull(angle))
+		return
+	return vector(sin(angle), cos(angle))
+
 /// Returns the angle in english
 /proc/angle2text(degree)
 	return dir2text(angle2dir(degree))

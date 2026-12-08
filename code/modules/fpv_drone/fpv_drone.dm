@@ -243,8 +243,6 @@
 	var/obj/item/attached_payload
 	/// Absolute-pixel trajectory used to move the drone without manual pixel shifting.
 	var/datum/point_precise/vector/trajectory
-	/// Directions currently held by the pilot.
-	var/thrust_dir = NONE
 	/// Mob currently at the controller. Cleared when the flight ends.
 	var/mob/pilot
 	/// Client pixel offsets the pilot had before the flight started, restored when it ends.
@@ -353,15 +351,6 @@
 	exit_action = new /datum/action/innate/fpv_drone_exit(src)
 	exit_action.Grant(pilot)
 
-	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_NORTH_DOWN, PROC_REF(on_thrust_north))
-	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_NORTH_DOWN), PROC_REF(off_thrust_north))
-	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_SOUTH_DOWN, PROC_REF(on_thrust_south))
-	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_SOUTH_DOWN), PROC_REF(off_thrust_south))
-	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_EAST_DOWN, PROC_REF(on_thrust_east))
-	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_EAST_DOWN), PROC_REF(off_thrust_east))
-	RegisterSignal(pilot, COMSIG_KB_MOVEMENT_WEST_DOWN, PROC_REF(on_thrust_west))
-	RegisterSignal(pilot, DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_WEST_DOWN), PROC_REF(off_thrust_west))
-
 	pilot_pixel_x = pilot.client?.pixel_x || 0
 	pilot_pixel_y = pilot.client?.pixel_y || 0
 	trajectory = new /datum/point_precise/vector(src, null, null, null, null, 0, 0)
@@ -394,9 +383,8 @@
 
 	var/thrust = space_coasting ? NONE : get_thrust()
 	if(thrust)
-		var/thrust_angle = dir2angle(thrust)
 		var/acceleration_step = acceleration * seconds_per_tick
-		velocity += vector(sin(thrust_angle), cos(thrust_angle)) * acceleration_step
+		velocity += dir2vector(thrust) * acceleration_step
 		velocity = clamp(velocity, vector(-max_speed, -max_speed), vector(max_speed, max_speed))
 
 	update_flight_dir()
@@ -446,52 +434,16 @@
 	return FALSE
 
 /mob/fpv_drone/proc/get_thrust()
-	var/thrust = thrust_dir
+	var/client/pilot_client = pilot?.client
+	if(!pilot_client)
+		return NONE
+
+	var/thrust = pilot_client.intended_direction
 	if((thrust & NORTH) && (thrust & SOUTH))
 		thrust &= ~(NORTH|SOUTH)
 	if((thrust & EAST) && (thrust & WEST))
 		thrust &= ~(EAST|WEST)
 	return thrust
-
-/mob/fpv_drone/proc/on_thrust_north(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir |= NORTH
-	return NONE
-
-/mob/fpv_drone/proc/off_thrust_north(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir &= ~NORTH
-	return NONE
-
-/mob/fpv_drone/proc/on_thrust_south(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir |= SOUTH
-	return NONE
-
-/mob/fpv_drone/proc/off_thrust_south(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir &= ~SOUTH
-	return NONE
-
-/mob/fpv_drone/proc/on_thrust_east(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir |= EAST
-	return NONE
-
-/mob/fpv_drone/proc/off_thrust_east(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir &= ~EAST
-	return NONE
-
-/mob/fpv_drone/proc/on_thrust_west(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir |= WEST
-	return NONE
-
-/mob/fpv_drone/proc/off_thrust_west(datum/source)
-	SIGNAL_HANDLER
-	thrust_dir &= ~WEST
-	return NONE
 
 /// Whether thrust controls currently do anything. Without atmosphere the drone only keeps its existing vector.
 /mob/fpv_drone/proc/can_maneuver()
@@ -506,7 +458,7 @@
 	if(!velocity.x && !velocity.y)
 		return
 
-	var/new_dir = angle2dir_cardinal(delta_to_angle(velocity.x, velocity.y))
+	var/new_dir = angle2dir_cardinal(ATAN2(velocity.y, velocity.x))
 	if(dir == new_dir)
 		return
 	setDir(new_dir)
@@ -515,12 +467,12 @@
 	if(!trajectory)
 		return
 
-	var/speed = sqrt(velocity.x * velocity.x + velocity.y * velocity.y)
+	var/speed = velocity.size
 	if(speed < 0.1)
 		return
 
 	trajectory.set_speed(speed * seconds_per_tick)
-	trajectory.set_angle(delta_to_angle(velocity.x, velocity.y))
+	trajectory.set_angle(ATAN2(velocity.y, velocity.x))
 	trajectory.increment()
 
 	var/turf/destination = trajectory.return_turf()
@@ -610,20 +562,8 @@
 
 	var/mob/previous_pilot = pilot
 	pilot = null
-	thrust_dir = NONE
 	if(!QDELETED(previous_pilot))
-		UnregisterSignal(previous_pilot, list(
-			COMSIG_QDELETING,
-			COMSIG_MOB_LOGOUT,
-			COMSIG_KB_MOVEMENT_NORTH_DOWN,
-			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_NORTH_DOWN),
-			COMSIG_KB_MOVEMENT_SOUTH_DOWN,
-			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_SOUTH_DOWN),
-			COMSIG_KB_MOVEMENT_EAST_DOWN,
-			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_EAST_DOWN),
-			COMSIG_KB_MOVEMENT_WEST_DOWN,
-			DEACTIVATE_KEYBIND(COMSIG_KB_MOVEMENT_WEST_DOWN),
-		))
+		UnregisterSignal(previous_pilot, list(COMSIG_QDELETING, COMSIG_MOB_LOGOUT))
 		if(exit_action)
 			exit_action.Remove(previous_pilot)
 		if(previous_pilot.focus == src)

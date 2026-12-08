@@ -64,15 +64,3 @@
 		return
 	user.mob.move_down()
 	return TRUE
-
-/// Returns the keybinding signal sent while the given movement direction is held.
-/proc/movement_key_signal(direction)
-	switch(direction)
-		if(NORTH)
-			return COMSIG_KB_MOVEMENT_NORTH_DOWN
-		if(SOUTH)
-			return COMSIG_KB_MOVEMENT_SOUTH_DOWN
-		if(EAST)
-			return COMSIG_KB_MOVEMENT_EAST_DOWN
-		if(WEST)
-			return COMSIG_KB_MOVEMENT_WEST_DOWN

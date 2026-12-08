@@ -49,7 +49,6 @@ GAME_VERB_NATIVE_INSTANT(/client, keyDown, "keyDown", VERB_CATEGORY_HIDDEN, _key
 		calculate_move_dir()
 		if(!movement_locked && !(next_move_dir_sub & movement))
 			next_move_dir_add |= movement
-		SEND_SIGNAL(mob, movement_key_signal(movement))
 
 	// Client-level keybindings are ones anyone should be able to do at any time
 	// Things like taking screenshots, hitting tab, and adminhelps.
@@ -95,7 +94,6 @@ GAME_VERB_NATIVE_INSTANT(/client, keyUp, "keyUp", VERB_CATEGORY_HIDDEN, _key as 
 		calculate_move_dir()
 		if(!movement_locked && !(next_move_dir_add & movement))
 			next_move_dir_sub |= movement
-		SEND_SIGNAL(mob, DEACTIVATE_KEYBIND(movement_key_signal(movement)))
 	var/list/click_data
 	//manual calls of keyup
 	if(mousepos_x && mousepos_y)
