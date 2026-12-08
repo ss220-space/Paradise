@@ -7,6 +7,21 @@
  * The drone keeps its momentum, so the operator controls thrust rather than direct movement.
  */
 
+/// Signal interference starts beyond this distance from the controller.
+#define FPV_SIGNAL_WEAK_DISTANCE 50
+/// Interference becomes strong beyond this distance.
+#define FPV_SIGNAL_STRONG_DISTANCE 70
+/// The screen is fully obscured beyond this distance.
+#define FPV_SIGNAL_BLIND_DISTANCE 90
+/// The drone loses signal and lands beyond this distance.
+#define FPV_SIGNAL_LOST_DISTANCE 100
+
+/// Signal interference levels used by the drone's screen effects.
+#define FPV_SIGNAL_LEVEL_NONE 0
+#define FPV_SIGNAL_LEVEL_WEAK 1
+#define FPV_SIGNAL_LEVEL_STRONG 2
+#define FPV_SIGNAL_LEVEL_BLIND 3
+
 /// A handheld body of the FPV drone
 /obj/item/fpv_drone
 	name = "FPV drone"
@@ -245,6 +260,8 @@
 	var/ending_flight = FALSE
 	/// Whether the drone is currently coasting through open space, where thrust controls do nothing.
 	var/space_coasting = FALSE
+	/// Current signal interference level: FPV_SIGNAL_LEVEL_NONE, FPV_SIGNAL_LEVEL_WEAK, FPV_SIGNAL_LEVEL_STRONG or FPV_SIGNAL_LEVEL_BLIND.
+	var/signal_level = FPV_SIGNAL_LEVEL_NONE
 
 /mob/fpv_drone/Initialize(mapload)
 	. = ..()
@@ -362,6 +379,9 @@
 		emergency_land()
 		return
 
+	if(update_signal_effects())
+		return
+
 	var/seconds_per_tick = SSfpv_drones.wait * 0.1
 	var/now_coasting = !can_maneuver()
 	if(now_coasting != space_coasting)
@@ -382,6 +402,48 @@
 	update_flight_dir()
 	advance_position(seconds_per_tick)
 	sync_camera()
+
+/mob/fpv_drone/proc/get_signal_distance()
+	if(!pilot || QDELETED(pilot) || z != pilot.z)
+		return FPV_SIGNAL_LOST_DISTANCE
+	return get_dist(src, pilot)
+
+/mob/fpv_drone/proc/update_signal_effects()
+	var/distance = get_signal_distance()
+	if(distance >= FPV_SIGNAL_LOST_DISTANCE)
+		if(!QDELETED(pilot))
+			to_chat(pilot, span_userdanger("Сигнал с FPV-дроном потерян!"))
+		emergency_land()
+		return TRUE
+
+	var/new_level = FPV_SIGNAL_LEVEL_NONE
+	if(distance > FPV_SIGNAL_BLIND_DISTANCE)
+		new_level = FPV_SIGNAL_LEVEL_BLIND
+	else if(distance >= FPV_SIGNAL_STRONG_DISTANCE)
+		new_level = FPV_SIGNAL_LEVEL_STRONG
+	else if(distance >= FPV_SIGNAL_WEAK_DISTANCE)
+		new_level = FPV_SIGNAL_LEVEL_WEAK
+
+	if(new_level == signal_level)
+		return FALSE
+	signal_level = new_level
+
+	var/noise_alpha = 0
+	var/backdrop_alpha = 0
+	switch(new_level)
+		if(FPV_SIGNAL_LEVEL_BLIND)
+			noise_alpha = 255
+			backdrop_alpha = 255
+		if(FPV_SIGNAL_LEVEL_STRONG)
+			noise_alpha = 160
+		if(FPV_SIGNAL_LEVEL_WEAK)
+			noise_alpha = 80
+
+	var/atom/movable/screen/fullscreen/backdrop = pilot.overlay_fullscreen("fpv_signal_backdrop", /atom/movable/screen/fullscreen/fpv_signal_backdrop)
+	var/atom/movable/screen/fullscreen/noise = pilot.overlay_fullscreen("fpv_signal_noise", /atom/movable/screen/fullscreen/flash/noise)
+	backdrop.alpha = backdrop_alpha
+	noise.alpha = noise_alpha
+	return FALSE
 
 /mob/fpv_drone/proc/get_thrust()
 	var/thrust = thrust_dir
@@ -571,6 +633,8 @@
 		if(previous_pilot.client)
 			previous_pilot.client.pixel_x = pilot_pixel_x
 			previous_pilot.client.pixel_y = pilot_pixel_y
+		previous_pilot.clear_fullscreen("fpv_signal_backdrop", 0)
+		previous_pilot.clear_fullscreen("fpv_signal_noise", 0)
 	QDEL_NULL(exit_action)
 	QDEL_NULL(flight_sound)
 	QDEL_NULL(trajectory)
@@ -622,3 +686,12 @@
 	if(QDELETED(drone) || !istype(drone))
 		return
 	drone.land_and_exit()
+
+#undef FPV_SIGNAL_WEAK_DISTANCE
+#undef FPV_SIGNAL_STRONG_DISTANCE
+#undef FPV_SIGNAL_BLIND_DISTANCE
+#undef FPV_SIGNAL_LOST_DISTANCE
+#undef FPV_SIGNAL_LEVEL_NONE
+#undef FPV_SIGNAL_LEVEL_WEAK
+#undef FPV_SIGNAL_LEVEL_STRONG
+#undef FPV_SIGNAL_LEVEL_BLIND

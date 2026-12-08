@@ -308,6 +308,10 @@
 	icon_state = "fullyblack"
 	layer = BLIND_LAYER
 
+/atom/movable/screen/fullscreen/fpv_signal_backdrop
+	icon_state = "fullyblack"
+	layer = FULLSCREEN_LAYER - 0.1
+
 #undef FULLSCREEN_LAYER
 #undef BLIND_LAYER
 #undef CRIT_LAYER
