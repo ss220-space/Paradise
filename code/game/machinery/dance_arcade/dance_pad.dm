@@ -80,10 +80,10 @@
 	. = TRUE
 	if(!tool.use_tool(src, user, 0, volume = tool.tool_volume))
 		return
-	tool.set_multitool_buffer(user, src)
 	if(!panel_open)
 		to_chat(user, span_warning("Сначала откройте техническую панель платформы отвёрткой."))
 		return
+	tool.set_multitool_buffer(user, src)
 	to_chat(user, span_notice("Вы сохранили идентификатор [declent_ru(GENITIVE)] в буфер мультитула."))
 
 /obj/machinery/dance_pad/screwdriver_act(mob/living/user, obj/item/tool)
@@ -97,9 +97,8 @@
 
 /obj/machinery/dance_pad/crowbar_act(mob/living/user, obj/item/tool)
 	. = TRUE
-	if(!tool.use_tool(src, user, 0))
-		return
-	unlink_from_arcade()
+	if(default_deconstruction_crowbar(user, tool))
+		unlink_from_arcade()
 	default_deconstruction_crowbar(user, tool)
 
 /obj/machinery/dance_pad/update_icon_state()
@@ -145,11 +144,12 @@
 /obj/machinery/dance_pad/proc/bind_dancer(mob/living/dancer)
 	if(current_dancer)
 		release_dancer(step_off_pad = FALSE)
+	dancer.forceMove(get_turf(src))
+	if(!buckle_mob(dancer, force = TRUE))
+		return FALSE
 	current_dancer = dancer
 	spin_step_index = 0
 	is_dancing_prone = FALSE
-	current_dancer.forceMove(get_turf(src))
-	buckle_mob(current_dancer, force = TRUE)
 	current_dancer.set_focus(src)
 	animate(
 		current_dancer,
@@ -160,11 +160,18 @@
 		easing = QUAD_EASING,
 	)
 	face_arcade_machine()
-	RegisterSignal(current_dancer, COMSIG_QDELETING, PROC_REF(on_dancer_qdeleting))
+	RegisterSignal(current_dancer, COMSIG_MOB_LOGOUT, PROC_REF(on_dancer_logout))
 	RegisterSignal(current_dancer, COMSIG_MOVABLE_MOVED, PROC_REF(on_dancer_moved))
 	use_power = ACTIVE_POWER_USE
+	return TRUE
 
 /obj/machinery/dance_pad/proc/on_dancer_qdeleting()
+	SIGNAL_HANDLER
+	if(linked_arcade_machine?.session_running)
+		linked_arcade_machine.stop_current_session(interrupted = TRUE)
+	else
+		release_dancer(step_off_pad = FALSE)
+/obj/machinery/dance_pad/proc/on_dancer_logout()
 	SIGNAL_HANDLER
 	if(linked_arcade_machine?.session_running)
 		linked_arcade_machine.stop_current_session(interrupted = TRUE)
@@ -192,9 +199,10 @@
 	current_dancer = null
 	if(dancer_to_release.focus == src)
 		dancer_to_release.set_focus(dancer_to_release)
-	UnregisterSignal(dancer_to_release, COMSIG_QDELETING)
+	UnregisterSignal(dancer_to_release, COMSIG_MOB_LOGOUT)
 	UnregisterSignal(dancer_to_release, COMSIG_MOVABLE_MOVED)
-	unbuckle_mob(dancer_to_release, force = TRUE)
+	if(dancer_to_release.buckled == src)
+		unbuckle_mob(dancer_to_release, force = TRUE)
 	animate(dancer_to_release)
 	animate(
 		dancer_to_release,

@@ -168,7 +168,8 @@
 		var/raw_hit_ms = text2num(parts[1])
 		if(isnull(raw_hit_ms))
 			continue
-		var/hit_delay = max(0, (raw_hit_ms / 100) - note_travel_time)
+		var/hit_offset = raw_hit_ms / 100
+		var/hit_delay = hit_offset - note_travel_time
 		var/hold_ms = length(parts) >= 4 ? text2num(parts[4]) : 0
 		var/hold_deciseconds = hold_ms > 0 ? (hold_ms / 100) : 0
 		var/direction_key = null
@@ -203,6 +204,7 @@
 		if(direction_key)
 			note_sequence += list(list(
 				"delay" = hit_delay,
+				"hit_offset" = hit_offset,
 				"dir" = direction_key,
 				"pitch" = note_pitch,
 				"hold" = hold_deciseconds,
