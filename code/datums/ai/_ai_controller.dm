@@ -345,14 +345,12 @@ multiple modular subtrees with behaviors
 	// Assume it is an error when trying to set a value overtop a list
 	if(islist(blackboard[key]))
 		CRASH("set_blackboard_key attempting to set a blackboard value to key [key] when it's a list!")
-	// Don't do anything if it's already got this value
 	if(blackboard[key] == thing)
 		return
 	if(is_deleted_datum(thing))
 		clear_blackboard_key(key)
 		return
 
-	// Clear existing values
 	if(!isnull(blackboard[key]))
 		clear_blackboard_key(key)
 
@@ -363,6 +361,7 @@ multiple modular subtrees with behaviors
  * Sets the key at index thing to the passed value
  *
  * Assumes the key value is already a list, if not throws an error.
+ * A replaced inner value stops being tracked unless the list still holds it as another key or value.
  *
  * * key - A blackboard key, with its value set to a list
  * * thing - a value which becomes the inner list value's key
@@ -371,15 +370,34 @@ multiple modular subtrees with behaviors
 /datum/ai_controller/proc/set_blackboard_key_assoc(key, thing, value)
 	if(!islist(blackboard[key]))
 		CRASH("set_blackboard_key_assoc called on non-list key [key]!")
-	// Don't do anything if it's already got this value
-	if(blackboard[key][thing] == value)
+	var/list/inner_list = blackboard[key]
+	var/old_value = inner_list[thing]
+	if(old_value == value)
 		return
 	if(is_deleted_datum(thing) || is_deleted_datum(value))
 		return
 
 	TRACK_AI_DATUM_TARGET(thing, key)
 	TRACK_AI_DATUM_TARGET(value, key)
-	blackboard[key][thing] = value
+	inner_list[thing] = value
+	// The trait source is one per key, so clearing it while the list still holds the datum elsewhere would stop its deletion from reaching this key.
+	if(isdatum(old_value) && !list_holds(inner_list, old_value))
+		CLEAR_AI_DATUM_TARGET(old_value, key)
+
+/**
+ * Returns TRUE if the list holds the value as a key or as an associated value.
+ *
+ * * checked - the list to search
+ * * value - the value to look for
+ */
+/datum/ai_controller/proc/list_holds(list/checked, value)
+	if(value in checked)
+		return TRUE
+	for(var/inner_key in checked)
+		// A number entry would be read as an index.
+		if(!isnum(inner_key) && checked[inner_key] == value)
+			return TRUE
+	return FALSE
 
 /**
  * Clears the passed key, resetting it to null
@@ -426,21 +444,14 @@ multiple modular subtrees with behaviors
 		var/list/next_to_clear = remove_queue[index]
 		for(var/inner_value in next_to_clear)
 			var/associated_value = next_to_clear[inner_value]
-			// We are a lists of lists, add the next value to the queue so we can handle references in there
-			// (But we only need to bother checking the list if it's not empty.)
+			// Nested lists go to the queue, so references inside them are removed too.
 			if(islist(inner_value) && length(inner_value))
 				UNTYPED_LIST_ADD(remove_queue, inner_value)
-
-			// We found the value that's been deleted. Clear it out from this list
 			else if(inner_value == source)
 				next_to_clear -= inner_value
 
-			// We are an assoc lists of lists, the list at the next value so we can handle references in there
-			// (But again, we only need to bother checking the list if it's not empty.)
 			if(islist(associated_value) && length(associated_value))
 				UNTYPED_LIST_ADD(remove_queue, associated_value)
-
-			// We found the value that's been deleted, it was an assoc value. Clear it out entirely
 			else if(associated_value == source)
 				next_to_clear -= inner_value
 

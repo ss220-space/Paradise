@@ -680,6 +680,44 @@
 	if(other_controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == target)
 		TEST_FAIL("The other controller kept the deleted datum")
 
+/// Checks that a list key lets go of an inner value replaced through the API once no other entry of the list holds it, as a key or a value, and that number entries in the list are skipped.
+/datum/unit_test/room_test/ai_blackboard_untracks_replaced_list_value
+
+/datum/unit_test/room_test/ai_blackboard_untracks_replaced_list_value/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/first_key = allocate(/obj/item/screwdriver)
+	var/obj/item/second_key = allocate(/obj/item/crowbar)
+	var/obj/item/old_value = allocate(/obj/item/wrench)
+	var/obj/item/new_value = allocate(/obj/item/wirecutters)
+	var/base_refs = refcount(old_value)
+	var/base_traits = length(old_value._status_traits)
+
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, old_value)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, old_value)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, new_value)
+	if(length(old_value._status_traits) == base_traits)
+		TEST_FAIL("A list key stopped tracking a value it still holds under another key")
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, new_value)
+	TEST_ASSERT_EQUAL(refcount(old_value), base_refs, "A list key kept a reference to an inner value it replaced")
+	TEST_ASSERT_EQUAL(length(old_value._status_traits), base_traits, "A list key left its tracking trait on an inner value it replaced")
+
+	var/obj/item/held_as_key = allocate(/obj/item/multitool)
+	var/key_traits = length(held_as_key._status_traits)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, held_as_key, TRUE)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, held_as_key)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, new_value)
+	if(length(held_as_key._status_traits) == key_traits)
+		TEST_FAIL("A list key stopped tracking a replaced value it still holds as a key")
+
+	// The number is larger than the list, so reading it as an index would runtime
+	var/list/blacklist = controller.blackboard[BB_MONKEY_BLACKLISTITEMS]
+	blacklist += 30
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, old_value)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, new_value)
+	blacklist -= 30
+
 /// Checks that the blackboard refuses a datum that is already being deleted, and tracks a perfect copy, which gets the original's tracking traits but not its signals.
 /datum/unit_test/room_test/ai_blackboard_tracks_copies_and_refuses_deleted
 
