@@ -48,7 +48,28 @@
 				else
 					. += span_danger("Внутри ничего нет.")
 
+		if(HAS_TRAIT(user, TRAIT_KEEN_NOSE))
+			var/sniff_text = get_sniff_examine(user)
+			if(sniff_text)
+				. += sniff_text
+
 	SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE, user, .)
+
+/// Returns an examine string describing what the contents of this atom smell like
+/atom/proc/get_sniff_examine(mob/living/carbon/sniffer)
+	if(!istype(sniffer) || HAS_TRAIT(sniffer, TRAIT_ANOSMIA))
+		return
+	if(!is_open_container() || !reagents?.total_volume)
+		return
+	if(!sniffer.is_in_hands(src))
+		return
+	if(!sniffer.get_bodypart(BODY_ZONE_HEAD)) // Need a nose to smell
+		return
+	if(sniffer.is_mouth_covered())
+		return span_warning("Вы не можете понюхать [declent_ru(ACCUSATIVE)], так как ваше лицо закрыто.")
+
+	var/smell_message = generate_reagents_taste_message(reagents.reagent_list, sniffer, 10)
+	return span_notice("Вы улавливаете запах [declent_ru(GENITIVE)]. Пахнет как [smell_message].")
 
 /**
  * A list of "tags" displayed after atom's description in examine.

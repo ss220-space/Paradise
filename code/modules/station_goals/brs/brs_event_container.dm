@@ -217,7 +217,7 @@
 		return
 	for(var/i in 1 to num_objects_to_teleport)
 		var/mob = pick_n_take(objects_in_range)
-		var/turf = find_safe_turf(rift_z)
+		var/turf = find_safe_turf(rift_z, TRUE)
 		if(!turf)
 			return
 		do_teleport(mob, turf)

@@ -19,9 +19,9 @@
 	if(adj_sleepy)
 		M.AdjustSleeping(adj_sleepy)
 	if(adj_temp_hot)
-		if(M.bodytemperature < BODYTEMP_NORMAL)
+		if(M.bodytemperature < M.get_body_temp_normal())
 			M.adjust_bodytemperature(adj_temp_hot * TEMPERATURE_DAMAGE_COEFFICIENT)
 	if(adj_temp_cool)
-		if(M.bodytemperature > BODYTEMP_NORMAL)
+		if(M.bodytemperature > M.get_body_temp_normal())
 			M.adjust_bodytemperature(-(adj_temp_cool * TEMPERATURE_DAMAGE_COEFFICIENT))
 	return ..() | update_flags

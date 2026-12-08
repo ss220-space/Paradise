@@ -4,7 +4,23 @@
 /datum/spawners_menu/New(mob/dead/observer/new_owner)
 	if(!istype(new_owner))
 		qdel(src)
+		return
 	owner = new_owner
+	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_owner_deleted))
+
+/datum/spawners_menu/Destroy(force)
+	SStgui.close_uis(src)
+	if(owner)
+		UnregisterSignal(owner, COMSIG_QDELETING)
+		if(owner.spawners_menu == src)
+			owner.spawners_menu = null
+		owner = null
+	return ..()
+
+/// The menu's window can outlive its ghost (it moves with the client to the spawned mob), so the menu goes with the ghost.
+/datum/spawners_menu/proc/on_owner_deleted(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
 
 /datum/spawners_menu/ui_state(mob/user)
 	return GLOB.observer_state

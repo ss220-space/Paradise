@@ -25,13 +25,13 @@
 	var/barometer_accuracy
 	/// Cached gasmix data from ui_interact
 	var/list/last_gasmix_data
-	var/list/history_gasmix_data
-	var/history_gasmix_index = 0
-	var/history_view_mode = ANALYZER_HISTORY_MODE_KPA
+	var/datum/weakref/last_scanned
 	var/scan_range = 1
 	var/auto_updating = TRUE
 	var/target_mode = ANALYZER_MODE_SURROUNDINGS
 	var/atom/scan_target
+	/// Max scan distance
+	var/ranged_scan_distance = 5
 
 /obj/item/analyzer/examine(mob/user)
 	. = ..()
@@ -112,17 +112,14 @@
 		ui.open()
 
 /obj/item/analyzer/ui_data(mob/user)
-	var/list/data = list()
-	if(auto_updating)
-		on_analyze(source = src, target = scan_target)
-	LAZYINITLIST(last_gasmix_data)
-	LAZYINITLIST(history_gasmix_data)
-	data["gasmixes"] = last_gasmix_data
-	data["autoUpdating"] = auto_updating
-	data["historyGasmixes"] = history_gasmix_data
-	data["historyViewMode"] = history_view_mode
-	data["historyIndex"] = history_gasmix_index
-	return data
+	var/obj/item/last_scanned_real = last_scanned?.resolve()
+	if(auto_updating && !QDELETED(last_scanned_real) && user.can_see(last_scanned_real, ranged_scan_distance))
+		collect_scan_info(last_scanned_real) // updates last_gasmix_data as long as we're in range
+
+	return list(
+		"gasmixes" = last_gasmix_data,
+		"autoUpdating" = auto_updating,
+	)
 
 /obj/item/analyzer/ui_act(action, list/params)
 	. = ..()
@@ -132,88 +129,68 @@
 		if("autoscantoggle")
 			auto_updating = !auto_updating
 			return TRUE
-		if("input")
-			if(!length(history_gasmix_data))
-				return TRUE
-			var/target = text2num(params["target"])
-			auto_updating = FALSE
-			history_gasmix_index = target
-			last_gasmix_data = history_gasmix_data[history_gasmix_index]
-			return TRUE
-		if("clearhistory")
-			history_gasmix_data = list()
-			return TRUE
-		if("modekpa")
-			history_view_mode = ANALYZER_HISTORY_MODE_KPA
-			return TRUE
-		if("modemol")
-			history_view_mode = ANALYZER_HISTORY_MODE_MOL
-			return TRUE
 
-/// Called when our analyzer is used on something
-/obj/item/analyzer/proc/on_analyze(datum/source, atom/target, save_data=TRUE)
-	SIGNAL_HANDLER
-
-	LAZYINITLIST(history_gasmix_data)
-	switch(target_mode)
-		if(ANALYZER_MODE_SURROUNDINGS)
-			scan_target = get_turf(src)
-		if(ANALYZER_MODE_TARGET)
-			scan_target = target
-			if(!can_see(target, scan_range))
-				target_mode = ANALYZER_MODE_SURROUNDINGS
-				scan_target = get_turf(src)
-			if(!scan_target)
-				target_mode = ANALYZER_MODE_SURROUNDINGS
-				scan_target = get_turf(src)
-
-	var/mixture = scan_target?.return_analyzable_air()
-	if(!mixture)
+/// Checks if we can use the analyzer at all
+/obj/item/analyzer/proc/can_use(mob/user)
+	if(!user.can_read(src))
 		return FALSE
+	return TRUE
+
+/obj/item/analyzer/ui_status(mob/user)
+	return can_use(user) ? ..() : UI_CLOSE
+
+/obj/item/analyzer/ui_static_data(mob/user)
+	return return_atmos_handbooks()
+
+/obj/item/analyzer/attack_self(mob/user, modifiers)
+	scan_atom(get_turf(src), user)
+	ui_interact(user)
+	return TRUE
+
+/obj/item/analyzer/attack_self_secondary(mob/user, modifiers)
+	ui_interact(user)
+	return TRUE
+
+/obj/item/analyzer/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(user.can_see(interacting_with, ranged_scan_distance))
+		interact_with_atom(interacting_with, user, modifiers)
+		return ITEM_INTERACT_SUCCESS
+	return NONE
+
+/obj/item/analyzer/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	if(/*!HAS_TRAIT(interacting_with, TRAIT_COMBAT_MODE_SKIP_INTERACTION) &&*/ user.can_see(interacting_with, ranged_scan_distance))
+		scan_atom(interacting_with.return_analyzable_air() ? interacting_with : get_turf(interacting_with), user)
+		ui_interact(user)
+	return NONE // Non-blocking
+
+/obj/item/analyzer/proc/scan_atom(atom/target, mob/living/user)
+	if(!can_use(user))
+		return
+
+	atmos_scan(user, target, silent = FALSE)
+	collect_scan_info(target)
+
+/obj/item/analyzer/proc/collect_scan_info(atom/target)
+	var/mixture = target.return_analyzable_air()
+	if(!mixture)
+		return
 
 	var/list/airs = islist(mixture) ? mixture : list(mixture)
 	var/list/new_gasmix_data = list()
 	for(var/datum/gas_mixture/air as anything in airs)
-		var/mix_name = capitalize(lowertext(scan_target.name))
-		if(scan_target == get_turf(src))
-			mix_name = "Location Reading"
-
+		var/mix_name = capitalize(LOWER_TEXT(target.name))
 		if(length(airs) != 1) //not a unary gas mixture
-			mix_name += " - Node [airs.Find(air)]"
-
-		new_gasmix_data += list(gas_mixture_parser(air, mix_name))
-
+			mix_name += " - Узел [airs.Find(air)]"
+		var/list/parser_data = gas_mixture_parser(air, mix_name)
+		parser_data["heat_capacity"] = air.heat_capacity()
+		new_gasmix_data += list(parser_data)
 	last_gasmix_data = new_gasmix_data
-	history_gasmix_index = 0
+	last_scanned = WEAKREF(target)
 
-	if(save_data)
-		if(length(history_gasmix_data) >= ANALYZER_HISTORY_SIZE)
-			history_gasmix_data.Cut(ANALYZER_HISTORY_SIZE, length(history_gasmix_data) + 1)
-
-		history_gasmix_data.Insert(1, list(new_gasmix_data))
-
-/obj/item/analyzer/attack_self(mob/user)
-	if(user.stat != CONSCIOUS)
-		return
-
-	target_mode = ANALYZER_MODE_SURROUNDINGS
-	atmos_scan(user = user, target = get_turf(src), silent = FALSE, print = FALSE)
-	on_analyze(source = user, target = get_turf(src), save_data = !auto_updating)
-	ui_interact(user)
-	add_fingerprint(user)
-
-/obj/item/analyzer/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	. = ..()
-	if(!user.can_see(target, scan_range))
-		return
-
-	target_mode = ANALYZER_MODE_TARGET
-	if(target == user || target == user.loc)
-		target_mode = ANALYZER_MODE_SURROUNDINGS
-
-	atmos_scan(user = user, target = (target.return_analyzable_air() ? target : get_turf(src)), print = FALSE)
-	on_analyze(source = user, target = (target.return_analyzable_air() ? target : get_turf(src)), save_data = !auto_updating)
-	ui_interact(user)
+/// Called when our analyzer is used on something
+/obj/item/analyzer/proc/on_analyze(datum/source, atom/target)
+	SIGNAL_HANDLER
+	collect_scan_info(target)
 
 /**
  * Outputs a message to the user describing the target's gasmixes.
@@ -222,19 +199,19 @@
  * Also used in other chat-based gas scans.
  */
 /proc/atmos_scan(mob/user, atom/target, silent = FALSE, print = TRUE, milla_turf_details = FALSE)
-	var/datum/gas_mixture/air
+	var/datum/gas_mixture/mixture
 	var/list/milla = null
 	if(milla_turf_details && isturf(target))
 		milla = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(target, milla)
-		air = new()
-		air.copy_from_milla(milla)
+		mixture = new()
+		mixture.copy_from_milla(milla)
 	else
-		air = target.return_analyzable_air()
-		if(!air)
+		mixture = target.return_analyzable_air()
+		if(!mixture)
 			return FALSE
 
-	if(!air)
+	if(!mixture)
 		return FALSE
 
 	var/icon = target
@@ -242,43 +219,52 @@
 	if(!silent && isliving(user))
 		playsound(user, SFX_INDUSTRIAL_SCAN, 20, TRUE, -2, TRUE, FALSE)
 		user.visible_message(
-			span_notice("[user] uses the analyzer on [icon2html(icon, viewers(icon))] [target]."),
-			span_notice("You use the analyzer on [icon2html(icon, user)] [target]"),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] использу[PLUR_ET_YUT(user)] анализатор на [icon2html(icon, viewers(icon))] [target.declent_ru(PREPOSITIONAL)]."),
+			span_notice("Вы используете анализатор на [icon2html(icon, user)] [target.declent_ru(PREPOSITIONAL)]"),
 		)
-	message += span_boldnotice("Results of analysis of [icon2html(icon, user)] [target].")
+	message += span_boldnotice("Результат анализа [icon2html(icon, user)] [target.declent_ru(GENITIVE)].")
 
 	if(!print)
 		return TRUE
 
-	var/list/gas_data = gas_mixture_parser(air, target.name)
+	var/list/airs = islist(mixture) ? mixture : list(mixture)
 
-	var/total_moles = gas_data[TLV_TOTAL_MOLES]
-	var/pressure = gas_data[TLV_PRESSURE]
-	var/volume = gas_data["volume"]
-	var/heat_capacity = gas_data["heat_capacity"]
-	var/thermal_energy = gas_data["thermal_energy"]
+	for(var/datum/gas_mixture/air as anything in airs)
+		var/mix_name = capitalize(LOWER_TEXT(target.name))
+		if(length(airs) > 1) //not a unary gas mixture
+			var/mix_number = airs.Find(air)
+			message += span_boldnotice("Узел [mix_number]")
+			mix_name += " - Узел [mix_number]"
 
-	if(total_moles)
-		message += span_notice("Total: [round(total_moles, 0.01)] moles")
-		for(var/gas_id, meta_list in GLOB.gas_meta)
-			var/list/gas_info = meta_list
-			var/gas_name = gas_info[META_GAS_NAME]
-			var/gas_color = gas_info[META_GAS_PRIMARY_COLOR]
-			var/gas_amount = gas_data[gas_id]
+		var/total_moles = air.total_moles()
+		var/pressure = air.return_pressure()
+		var/volume = air.return_volume() //could just do mixture.volume... but safety, I guess?
+		var/temperature = air.temperature()
+		var/heat_capacity = air.heat_capacity()
+		var/thermal_energy = air.thermal_energy()
 
-			if(gas_amount && (milla_turf_details || gas_amount / total_moles > 0.01))
-				var/percentage = round(gas_amount / total_moles * 100, 0.01)
-				var/percentage_text = percentage > 0.01 ? " ([percentage] %)" : ""
-				message += span_color("  [gas_name]: [round(gas_amount, 0.01)] moles[percentage_text]", gas_color)
 
-		message += span_notice("Temperature: [round(air.temperature()-T0C)] &deg;C ([round(air.temperature())] K)")
-		message += span_notice("Volume: [round(volume)] Liters")
-		message += span_notice("Pressure: [round(pressure, 0.1)] kPa")
-		message += span_notice("Heat Capacity: [heat_capacity] / K")
-		message += span_notice("Thermal Energy: [thermal_energy]")
-	else
-		message += span_notice("[target] is empty!")
-		message += span_notice("Volume: [round(volume)] Liters") // don't want to change the order volume appears in, suck it
+		if(total_moles > 0)
+			message += span_notice("Общее кол-во газа: [round(total_moles, 0.01)] моль")
+			var/list/cached_gas_name = GAS_META[META_GAS_NAME]
+			var/list/cached_gas_colors = GAS_META[META_GAS_PRIMARY_COLOR]
+			for(var/id, amount in air.moles)
+				var/gas_concentration = (amount / total_moles)
+				var/concentration_check = gas_concentration > 0.01
+				if(!milla_turf_details && !concentration_check)
+					continue
+				gas_concentration = round(gas_concentration * 100, 0.01)
+				var/percentage_text = (gas_concentration > 0.01) ? " ([gas_concentration] %)" : ""
+				message += span_color("  [cached_gas_name[id]]: [round(amount, 0.01)] моль[percentage_text]", cached_gas_colors[id])
+
+			message += span_notice("Температура: [round(temperature - T0C)] &deg;C ([round(temperature)] K)")
+			message += span_notice("Объём: [round(volume)] Л")
+			message += span_notice("Давление: [round(pressure, 0.1)] кПА")
+			message += span_notice("Теплоёмкость: [heat_capacity] Дж/К")
+			message += span_notice("Энергия: [thermal_energy]")
+		else
+			message += span_notice("В [target.declent_ru(DATIVE)] нет газов!")
+			message += span_notice("Volume: [round(volume)] Л") // don't want to change the order volume appears in, suck it
 
 	if(milla)
 		// Values from milla/src/lib.rs, +1 due to array indexing difference.

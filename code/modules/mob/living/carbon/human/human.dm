@@ -2191,3 +2191,61 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	if(!istype(zombie))
 		return dna.species.unarmed
 	return zombie.claw_attack
+
+/**
+ * Adjust the core temperature of a mob
+ *
+ * vars:
+ * * amount The amount of degrees to change body temperature by
+ * * min_temp (optional) The minimum body temperature after adjustment
+ * * max_temp (optional) The maximum body temperature after adjustment
+ */
+/mob/living/carbon/human/proc/adjust_coretemperature(amount, min_temp = 0, max_temp = INFINITY)
+	set_coretemperature(clamp(coretemperature + amount, min_temp, max_temp))
+
+/mob/living/carbon/human/proc/set_coretemperature(value)
+	SEND_SIGNAL(src, COMSIG_HUMAN_CORETEMP_CHANGE, coretemperature, value)
+	coretemperature = value
+
+/**
+ * get_body_temperature Returns the body temperature with any modifications applied
+ *
+ * This applies the result from proc/get_body_temp_normal_change() against the bodytemp_normal
+ * for the species and returns the result
+ *
+ * arguments:
+ * * apply_change (optional) Default True This applies the changes to body temperature normal
+ */
+/mob/living/carbon/human/get_body_temp_normal(apply_change = TRUE)
+	if(!apply_change)
+		return dna.species.bodytemp_normal
+	return dna.species.bodytemp_normal + get_body_temp_normal_change()
+
+/mob/living/carbon/human/get_body_temp_heat_damage_limit()
+	return dna.species.heat_level_1
+
+/mob/living/carbon/human/get_body_temp_cold_damage_limit()
+	return dna.species.cold_level_1
+
+/mob/living/carbon/human/vomit(
+	vomit_flags = VOMIT_CATEGORY_DEFAULT,
+	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
+	lost_nutrition = VOMIT_NUTRITION_LOSS,
+	stun_base_time = VOMIT_STUN_TIME,
+	distance = VOMIT_DISTANCE,
+	purge_ratio = 0.1
+)
+	if(!((vomit_flags & MOB_VOMIT_BLOOD) && HAS_TRAIT(src, TRAIT_NO_BLOOD) && !HAS_TRAIT(src, TRAIT_TOXINLOVER)))
+		return ..()
+
+	if(vomit_flags & MOB_VOMIT_MESSAGE)
+		visible_message(
+			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] содрога[PLUR_ET_YUT(src)]ся в рвотных позывах!"),
+			span_userdanger("Вы пытаетесь вырвать, но в вашем желудке пусто!"),
+		)
+	if(vomit_flags & MOB_VOMIT_STUN)
+		Stun(stun_base_time * 2)
+	if(vomit_flags & MOB_VOMIT_KNOCKDOWN)
+		Knockdown(stun_base_time * 2)
+
+	return TRUE

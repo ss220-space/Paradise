@@ -4426,19 +4426,6 @@
 "aFI" = (
 /turf/simulated/wall,
 /area/station/commons/arcade)
-"aFK" = (
-/obj/structure/table/wood,
-/obj/machinery/requests_console{
-	department = "Bar";
-	departmentType = 2;
-	name = "Bar Requests Console";
-	pixel_y = 30
-	},
-/obj/machinery/newscaster/directional/west,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/service/bar)
 "aFL" = (
 /turf/simulated/wall/r_wall,
 /area/station/security/evidence)
@@ -8844,11 +8831,6 @@
 	icon_state = "dark"
 	},
 /area/hydroponics)
-"bld" = (
-/obj/structure/table/wood,
-/obj/item/storage/bible,
-/turf/simulated/floor/carpet,
-/area/station/service/chapel)
 "blj" = (
 /obj/machinery/light/small{
 	dir = 4
@@ -28222,6 +28204,11 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/wood,
 /area/station/security/prison/perma)
+"dZP" = (
+/obj/structure/table/wood,
+/obj/item/storage/bible/copy,
+/turf/simulated/floor/carpet,
+/area/station/service/chapel)
 "dZY" = (
 /obj/machinery/power/apc/directional/north,
 /obj/structure/cable,
@@ -38962,34 +38949,6 @@
 "hOq" = (
 /turf/simulated/wall/r_wall,
 /area/space)
-"hOx" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/poddoor/shutters/preopen{
-	dir = 8;
-	id_tag = "durka2"
-	},
-/obj/item/reagent_containers/food/snacks/breadslice,
-/obj/item/reagent_containers/condiment/saltshaker{
-	pixel_x = -8;
-	pixel_y = 11
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 7
-	},
-/obj/machinery/door/window/brigdoor/eastright{
-	name = "Isolation Desk"
-	},
-/obj/machinery/door/window/brigdoor/westleft{
-	name = "Secure Desk";
-	req_access = list(64)
-	},
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "whitebluefull"
-	},
-/area/station/medical/patients_rooms)
 "hOy" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
@@ -43599,15 +43558,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/medical/storage)
-"jyo" = (
-/obj/effect/decal/cleanable/dust,
-/obj/structure/table/glass,
-/obj/effect/turf_decal/siding/purple{
-	dir = 4
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle/empty,
-/turf/simulated/floor/plating,
-/area/station/maintenance/server)
 "jyB" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -47163,6 +47113,22 @@
 	icon_state = "dark"
 	},
 /area/station/command/gateway)
+"kMw" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 5
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_x = -5
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/turf/simulated/floor/carpet,
+/area/station/legal/courtroom)
 "kMJ" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -53998,6 +53964,16 @@
 	icon_state = "yellow"
 	},
 /area/station/engineering/storage)
+"nqt" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_x = -5
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 5
+	},
+/turf/simulated/floor/carpet,
+/area/station/legal/courtroom)
 "nqw" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -58102,6 +58078,19 @@
 	icon_state = "neutralfull"
 	},
 /area/station/engineering/atmos)
+"oSX" = (
+/obj/structure/table/wood,
+/obj/machinery/requests_console{
+	department = "Bar";
+	departmentType = 2;
+	name = "Bar Requests Console";
+	pixel_y = 30
+	},
+/obj/machinery/newscaster/directional/west,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/service/bar)
 "oTo" = (
 /obj/structure/table,
 /obj/item/storage/toolbox/electrical,
@@ -61327,6 +61316,20 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
+"pZK" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 5
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_x = -5
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/turf/simulated/floor/carpet,
+/area/station/legal/courtroom)
 "pZT" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/reagent_dispensers/fueltank,
@@ -61975,22 +61978,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/arcade)
-"qnM" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 5
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass{
-	pixel_x = -5
-	},
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/turf/simulated/floor/carpet,
-/area/station/legal/courtroom)
 "qnR" = (
 /obj/machinery/alarm/directional/south,
 /obj/item/flag/nt,
@@ -71970,6 +71957,14 @@
 /obj/machinery/power/apc/directional/west,
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/starboard/fore)
+"uba" = (
+/obj/structure/table/reinforced,
+/obj/item/reagent_containers/cup/glass/waterbottle,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "red"
+	},
+/area/station/legal/courtroom)
 "ubJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/small{
@@ -73947,6 +73942,15 @@
 	icon_state = "neutral"
 	},
 /area/station/security/customs)
+"uPT" = (
+/obj/effect/decal/cleanable/dust,
+/obj/structure/table/glass,
+/obj/effect/turf_decal/siding/purple{
+	dir = 4
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle/empty,
+/turf/simulated/floor/plating,
+/area/station/maintenance/server)
 "uQb" = (
 /obj/machinery/hydroponics/constructable{
 	desc = "These are connected with an irrigation tube. You see a little pipe connecting the trays.";
@@ -74113,20 +74117,6 @@
 	icon_state = "yellowcorner"
 	},
 /area/station/engineering/engine)
-"uTu" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 5
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass{
-	pixel_x = -5
-	},
-/obj/structure/window/reinforced,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/turf/simulated/floor/carpet,
-/area/station/legal/courtroom)
 "uTI" = (
 /turf/space,
 /area/space)
@@ -75209,16 +75199,6 @@
 /obj/machinery/pdapainter,
 /turf/simulated/floor/wood,
 /area/station/command/office/hop)
-"vmk" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/drinkingglass{
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 5
-	},
-/turf/simulated/floor/carpet,
-/area/station/legal/courtroom)
 "vmp" = (
 /obj/structure/sign/poster/random{
 	pixel_x = 32
@@ -76806,6 +76786,34 @@
 	icon_state = "whitegreencorner"
 	},
 /area/station/science/xenobiology)
+"vSp" = (
+/obj/structure/table/reinforced,
+/obj/machinery/door/poddoor/shutters/preopen{
+	dir = 8;
+	id_tag = "durka2"
+	},
+/obj/item/reagent_containers/food/snacks/breadslice,
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -8;
+	pixel_y = 11
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large{
+	pixel_x = 7
+	},
+/obj/machinery/door/window/brigdoor/eastright{
+	name = "Isolation Desk"
+	},
+/obj/machinery/door/window/brigdoor/westleft{
+	name = "Secure Desk";
+	req_access = list(64)
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "whitebluefull"
+	},
+/area/station/medical/patients_rooms)
 "vSC" = (
 /obj/structure/chair/stool{
 	dir = 4
@@ -82285,14 +82293,6 @@
 	icon_state = "dark"
 	},
 /area/station/ai/satellite/interior)
-"xTq" = (
-/obj/structure/table/reinforced,
-/obj/item/reagent_containers/cup/glass/waterbottle,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "red"
-	},
-/area/station/legal/courtroom)
 "xTB" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/poddoor/preopen{
@@ -106673,7 +106673,7 @@ bjv
 aBS
 aCI
 abN
-xTq
+uba
 yjY
 aHu
 aEl
@@ -107449,7 +107449,7 @@ aOt
 aOt
 bAx
 aKh
-vmk
+nqt
 mqp
 aOt
 wcy
@@ -107960,11 +107960,11 @@ eQZ
 aDI
 aOt
 aGs
-uTu
+pZK
 kuv
 aKj
 aLN
-qnM
+kMw
 mqp
 rVD
 aEl
@@ -118771,7 +118771,7 @@ dxt
 qDY
 bjw
 fyG
-aFK
+oSX
 uDw
 cRO
 mfK
@@ -122682,7 +122682,7 @@ cxB
 hbE
 mkL
 kBK
-hOx
+vSp
 mkL
 czk
 czr
@@ -124476,7 +124476,7 @@ jnc
 ctq
 oEM
 hxU
-jyo
+uPT
 xlh
 jfc
 nUW
@@ -129570,7 +129570,7 @@ bga
 baz
 daj
 bLl
-bld
+dZP
 khg
 khg
 bmT

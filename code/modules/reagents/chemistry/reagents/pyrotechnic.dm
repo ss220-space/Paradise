@@ -541,6 +541,9 @@
 	if(M.reagents.has_reagent(/datum/reagent/oxygen))
 		M.reagents.remove_reagent(/datum/reagent/oxygen, 1)
 		M.adjust_bodytemperature(-30)
+		if(ishuman(M))
+			var/mob/living/carbon/human/humi = M
+			humi.adjust_coretemperature(-30)
 	return ..()
 
 /datum/reagent/cryostylane/process()
@@ -583,6 +586,9 @@
 	if(M.reagents.has_reagent(/datum/reagent/oxygen))
 		M.reagents.remove_reagent(/datum/reagent/oxygen, 1)
 		M.adjust_bodytemperature(30)
+		if(ishuman(M))
+			var/mob/living/carbon/human/affected_human = M
+			affected_human.adjust_coretemperature(30)
 	return ..()
 
 /datum/reagent/pyrosium/process()

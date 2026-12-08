@@ -101,3 +101,12 @@ GLOBAL_LIST_INIT(potentialRandomZlevels, generateMapList(filename = "config/away
 	set_zlevel_freeze(z, TRUE)
 	done = TRUE
 
+/datum/milla_safe/unfreeze_z_level
+	var/done = FALSE
+
+// Lets atmos run on a level frozen by [/datum/milla_safe/freeze_z_level]
+/datum/milla_safe/unfreeze_z_level/on_run(z)
+	log_debug("Unfreezing atmos.")
+	set_zlevel_freeze(z, FALSE)
+	done = TRUE
+

@@ -333,7 +333,7 @@
 
 	var/datum/gas_mixture/air = new()
 	air.set_temperature(1000)
-	air.set_toxins(20)
+	air.set_gas(/datum/gas/plasma, 20)
 	location.blind_release_air(air)
 
 // MARK: Yellow

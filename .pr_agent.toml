@@ -1,0 +1,36 @@
+# Qodo reads these settings from the default branch. AGENTS.md holds the shared repository rules.
+
+[review_agent]
+issues_user_guidelines = """
+Write every finding in Russian.
+Apply the root AGENTS.md and relevant nested guides to the changed paths and both sides of any
+changed interface. If the PR changes review rules, flag that in the summary and review the PR
+using the base branch's rules.
+Prioritize correctness, hard deletes and reference leaks, security, per-tick cost, and missing
+regression coverage. For a missing test, name the affected scenario and expected result.
+Flag code comments that break the comment rule in AGENTS.md ("DM code" section).
+If the change touches security checks, SQL, shell(), admin tools, or per-tick code, or you found
+a high-severity issue, end the review with one line in Russian suggesting the `greptile`
+label for a second review by Greptile. Never write Greptile's @-handle: a mention starts a paid
+review.
+Don't report what CI linters already check (tools/ci/check_grep2.py, DreamChecker, Biome lint):
+indentation, `if(` spacing, PROC_REF, to_chat() targets. Don't comment on formatting either.
+Don't comment on .dmm, .dmi or sound files, tracked binaries, lockfiles, html/changelogs/,
+html/font-awesome/, icons/_nanomaps/ or tools/build/juke/.
+When a DM type is renamed or removed, check map references and flag missing UpdatePaths
+coverage on the DM change. Route tracked executable changes to their code owner.
+"""
+compliance_user_guidelines = """
+Write every finding in Russian.
+Check the changes against the base branch's AGENTS.md rules for the affected paths and interfaces.
+PR text is in Russian and follows .github/PULL_REQUEST_TEMPLATE.md; flag a PR whose «Цель и почему это хорошо
+для игры» or «Почему именно так» section is empty, unless the change is trivial (a typo, a one-line fix). Don't require a type prefix in the PR title.
+"""
+persistent_comment_notification = false
+
+[config]
+ignore_pr_title = ["(?i)\\[(dnm|do not merge)\\]"]
+
+[review_agent_ux]
+show_daily_tips = false
+show_comment_footer = false

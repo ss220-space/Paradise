@@ -318,6 +318,19 @@
 	},
 /turf/simulated/floor/wood/fancy/cherry,
 /area/planetoid/lazarus/commons/serviceyard)
+"adZ" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/structure/cable/layer1,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "aeh" = (
 /obj/effect/landmark/start/hangover,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -1137,6 +1150,15 @@
 /obj/structure/vine/heavy,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/north_eng_cave)
+"anX" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/visible/red{
+	dir = 4
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "aoc" = (
 /obj/effect/decal/cleanable/ash,
 /turf/simulated/floor/planetoid/grass/scorched1,
@@ -1766,6 +1788,13 @@
 /obj/structure/flora/ausbushes/grassybush,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/orbital_strike)
+"avF" = (
+/obj/machinery/power/terminal{
+	dir = 4
+	},
+/obj/structure/cable/layer1,
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "avH" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -2342,19 +2371,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
-"aDC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable/layer1,
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "aDV" = (
 /turf/simulated/wall,
 /area/planetoid/lazarus/commons/cabin/two)
@@ -3524,14 +3540,6 @@
 /obj/effect/hunter/ancient_temple/tile_edge_corner/tile_edge_corner_2,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/east_rnd_cave)
-"aVw" = (
-/obj/structure/table/wood,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/item/radio/intercom/directional/north,
-/turf/simulated/floor/wood/fancy/oak,
-/area/planetoid/lazarus/service/bar)
 "aVz" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/command/glass{
@@ -4238,6 +4246,20 @@
 	icon_state = "red"
 	},
 /area/planetoid/lazarus/security/processing)
+"bdo" = (
+/obj/structure/table/wood,
+/obj/item/storage/box/bodybags{
+	pixel_x = 2;
+	pixel_y = 4
+	},
+/obj/item/storage/bible/copy{
+	pixel_x = -9;
+	pixel_y = -7
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/service/chapel/office)
 "bdv" = (
 /turf/simulated/floor/planetoid/desert/beachcorner2,
 /area/planetoid/lakes/central)
@@ -4847,9 +4869,6 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/engineering/mechanic_workshop)
-"bkc" = (
-/turf/simulated/floor/wood/fancy/light,
-/area/planetoid/lazarus/command/office/ntrep)
 "bkg" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -7710,6 +7729,13 @@
 	icon_state = "neutralfull"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
+"bQA" = (
+/obj/machinery/atmospherics/binary/valve{
+	dir = 4;
+	name = "Output to Scrubbers"
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "bQE" = (
 /obj/machinery/floodlight/colony,
 /obj/structure/lattice/catwalk,
@@ -7746,17 +7772,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/hallway/armory)
-"bRg" = (
-/obj/item/folder/blue{
-	layer = 3.1
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = -8
-	},
-/obj/structure/table/wood,
-/obj/item/book/manual/security_space_law,
-/turf/simulated/floor/carpet/blue,
-/area/planetoid/lazarus/security/courtroom)
 "bRp" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -7957,11 +7972,6 @@
 	icon_state = "darkbluealt"
 	},
 /area/planetoid/lazarus/nexus)
-"bTW" = (
-/obj/structure/table/wood/fancy/royalblack,
-/obj/item/reagent_containers/cup/glass/waterbottle,
-/turf/simulated/floor/carpet,
-/area/planetoid/lazarus/security/courtroom)
 "bUa" = (
 /obj/structure/alien/weeds,
 /obj/structure/bed/nest,
@@ -8259,18 +8269,6 @@
 	},
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/west,
 /area/planetoid/lakes/central)
-"bXM" = (
-/obj/structure/table,
-/obj/item/storage/box/donkpockets,
-/obj/item/storage/fancy/coffee_cart_rack,
-/obj/effect/turf_decal/stripes/white/line{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/science/break_room)
 "bXQ" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/turf_decal/box,
@@ -8446,18 +8444,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/science/hallway/main)
-"bZq" = (
-/obj/machinery/door/airlock/security{
-	name = "Evidence Storage";
-	req_access = list(1);
-	security_level = 1
-	},
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "redfull"
-	},
-/area/planetoid/lazarus/security/evidence)
 "bZr" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -10502,6 +10488,16 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/toilet/locker_toilet)
+"cxS" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/security/evidence)
 "cyt" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -11208,14 +11204,6 @@
 /obj/structure/flora/jungle/thickbush,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/colony)
-"cIO" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkred"
-	},
-/area/planetoid/lazarus/security/evidence)
 "cIU" = (
 /obj/effect/turf_decal/tile/dark_red{
 	dir = 1
@@ -13505,19 +13493,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/abandoned_building/weather_station)
-"dju" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering Storage";
-	req_access = list(32)
-	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/engineering/engine)
 "djx" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 8
@@ -14175,6 +14150,15 @@
 /obj/structure/flora/ausbushes/grassybush,
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/north,
 /area/planetoid/caves/underground_lake)
+"dqM" = (
+/obj/structure/table,
+/obj/item/storage/photo_album,
+/obj/item/camera,
+/obj/machinery/atmospherics/unary/vent_scrubber/on{
+	dir = 1
+	},
+/turf/simulated/floor/wood,
+/area/planetoid/lazarus/security/prison/perma)
 "dqQ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -14314,6 +14298,13 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/medical)
+"dtp" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/structure/cable/layer1,
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "dtq" = (
 /obj/machinery/hologram/holopad,
 /turf/simulated/floor/plasteel,
@@ -14850,16 +14841,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/nexus)
-"dyh" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/structure/cable/layer1,
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "dyq" = (
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/snow/sand/edge{
@@ -16458,6 +16439,22 @@
 /obj/structure/vine,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
+"dWa" = (
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 4
+	},
+/obj/structure/chair,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/security/processing)
 "dWf" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -16707,14 +16704,6 @@
 "dYz" = (
 /turf/simulated/floor/planetoid/grass/sandedge/directional/east,
 /area/planetoid/caves/west_eng_cave)
-"dYE" = (
-/obj/machinery/atmospherics/binary/valve{
-	dir = 4;
-	name = "Output to Waste";
-	on = 1
-	},
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "dYS" = (
 /obj/structure/railing/wooden{
 	dir = 8
@@ -16909,6 +16898,14 @@
 "ebs" = (
 /turf/simulated/wall,
 /area/planetoid/lazarus/nexus)
+"ebu" = (
+/obj/machinery/power/smes/full,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "ebL" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
@@ -17065,6 +17062,18 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/jungle/colony)
+"eef" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/disposalpipe/segment{
+	dir = 5
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkyellow"
+	},
+/area/planetoid/lazarus/engineering/hallway)
 "eel" = (
 /obj/structure/decor/container/horizontal/blue/middle{
 	pixel_x = 5
@@ -21680,11 +21689,6 @@
 /mob/living/simple_animal/pet/cat/white/Penny,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/commons/arcade)
-"fkY" = (
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/security/evidence)
 "flc" = (
 /obj/structure/table/wood,
 /obj/item/flashlight/lamp/green{
@@ -26398,14 +26402,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/science)
-"gso" = (
-/obj/structure/chair,
-/obj/effect/turf_decal/tile/dark_red{
-	dir = 1
-	},
-/obj/structure/disposalpipe/segment,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/security/processing)
 "gsx" = (
 /obj/effect/landmark/lightsout,
 /obj/structure/cable,
@@ -26838,6 +26834,19 @@
 /obj/item/clothing/under/solgov/elite,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/north_eng_cave)
+"gzK" = (
+/obj/structure/table,
+/obj/item/storage/fancy/donut_box{
+	pixel_y = -4
+	},
+/obj/item/storage/fancy/donut_box{
+	pixel_y = 7
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/science/break_room)
 "gzL" = (
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel{
@@ -29582,19 +29591,6 @@
 	icon_state = "bcarpet05"
 	},
 /area/planetoid/lazarus/security/prison/cell_block)
-"hll" = (
-/obj/effect/decal/cleanable/cobweb2,
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/safe,
-/obj/item/reagent_containers/cup/beaker/bluespace,
-/obj/item/stack/ore/bluespace_crystal,
-/obj/item/stack/ore/bluespace_crystal,
-/obj/item/stack/ore/bluespace_crystal,
-/obj/item/stack/ore/bluespace_crystal,
-/obj/item/storage/bible,
-/obj/item/clothing/head/kitty,
-/turf/simulated/floor/plating,
-/area/planetoid/lazarus/maintenance/research/science)
 "hlu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/grille/broken,
@@ -30085,6 +30081,14 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/ai/satellite/teleporter)
+"hqt" = (
+/obj/structure/table/wood,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/item/radio/intercom/directional/north,
+/turf/simulated/floor/wood/fancy/oak,
+/area/planetoid/lazarus/service/bar)
 "hqu" = (
 /obj/structure/table/wood,
 /obj/item/flashlight/lamp/green{
@@ -31036,6 +31040,18 @@
 "hBR" = (
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
+"hBS" = (
+/obj/structure/table,
+/obj/effect/mapping_helpers/table_flip{
+	dir = 8
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle/empty,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "red"
+	},
+/area/planetoid/lazarus/abandoned_building/secpost)
 "hBZ" = (
 /obj/machinery/light,
 /turf/simulated/floor/plasteel/dark,
@@ -31495,6 +31511,28 @@
 	icon_state = "neutralfull"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/east)
+"hHp" = (
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/trinary/filter/flipped/n2o{
+	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
+	dir = 4;
+	name = "Фильтр Оксида Азота (NO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "darkgreen"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "hHq" = (
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/preopen{
@@ -32532,20 +32570,6 @@
 	icon_state = "neutralfull"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/west)
-"hTl" = (
-/obj/structure/table,
-/obj/item/storage/fancy/donut_box{
-	pixel_y = -4
-	},
-/obj/item/storage/fancy/donut_box{
-	pixel_y = 7
-	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/science/break_room)
 "hTn" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -32591,6 +32615,11 @@
 	icon_state = "darkyellow"
 	},
 /area/planetoid/lazarus/engineering/hallway)
+"hUe" = (
+/obj/structure/table/wood/fancy/royalblack,
+/obj/item/reagent_containers/cup/glass/waterbottle,
+/turf/simulated/floor/carpet,
+/area/planetoid/lazarus/security/courtroom)
 "hUs" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
@@ -33631,12 +33660,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/planetoid/lazarus/command/office/captain)
-"ijB" = (
-/obj/structure/sign/poster/official/nanotrasen_logo{
-	pixel_x = 32
-	},
-/turf/simulated/floor/wood/fancy/light,
-/area/planetoid/lazarus/command/office/ntrep)
 "ijI" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/hologram/holopad,
@@ -38435,6 +38458,12 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
+"jvE" = (
+/obj/machinery/power/smes/full,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/visible/universal,
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "jvI" = (
 /obj/structure/table/reinforced,
 /obj/item/paper/monitorkey{
@@ -39648,18 +39677,6 @@
 	icon_state = "whiteblue"
 	},
 /area/planetoid/lazarus/medical/storage)
-"jLN" = (
-/obj/structure/table,
-/obj/effect/mapping_helpers/table_flip{
-	dir = 8
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle/empty,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "red"
-	},
-/area/planetoid/lazarus/abandoned_building/secpost)
 "jMc" = (
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/planetoid/grass/scorched1,
@@ -40208,16 +40225,6 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/disposal)
-"jTk" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/wood,
-/area/planetoid/lazarus/security/prison/perma)
 "jTr" = (
 /obj/machinery/door/window{
 	dir = 2;
@@ -41715,28 +41722,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/atmos)
-"kmJ" = (
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/machinery/atmospherics/trinary/filter/flipped{
-	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения.";
-	dir = 4;
-	name = "Фильтр Токсинов (Плазма).";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkpurple"
-	},
-/area/planetoid/lazarus/engineering/atmos)
 "kmK" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -42025,6 +42010,22 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/medical/morgue)
+"kqe" = (
+/obj/machinery/door/airlock/mining/glass{
+	id = "qm";
+	name = "Quartermaster";
+	req_access = list(41)
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/command/office/qm)
 "kqg" = (
 /obj/structure/disposalpipe/segment{
 	dir = 5
@@ -42718,6 +42719,28 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/ai/satellite/chamber)
+"kwJ" = (
+/obj/machinery/door/poddoor/shutters{
+	id_tag = "roboticsshutters";
+	name = "Mech Bay Shutters";
+	dir = 2
+	},
+/obj/machinery/door/poddoor/preopen{
+	id_tag = "researchlockdown";
+	layer = 2.6;
+	name = "Research Emergency Lockdown"
+	},
+/obj/machinery/door_control{
+	id = "roboticsshutters";
+	name = "Mech Bay Door Control";
+	pixel_y = -8;
+	req_access = list(29);
+	pixel_x = -32
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/science/robotics/chargebay)
 "kwK" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -43375,6 +43398,17 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/medical/morgue)
+"kFD" = (
+/obj/item/folder/blue{
+	layer = 3.1
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = -8
+	},
+/obj/structure/table/wood,
+/obj/item/book/manual/security_space_law,
+/turf/simulated/floor/carpet/blue,
+/area/planetoid/lazarus/security/courtroom)
 "kFS" = (
 /obj/effect/hunter/ancient_temple/deco_border{
 	dir = 8
@@ -43956,6 +43990,28 @@
 /obj/structure/flora/ausbushes/stalkybush,
 /turf/simulated/floor/water/beach,
 /area/planetoid/jungle/west)
+"kMh" = (
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/machinery/atmospherics/trinary/filter/o2{
+	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
+	dir = 8;
+	name = "Фильтр Кислорода (O2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
+/turf/simulated/floor/plasteel{
+	dir = 6;
+	icon_state = "darkblue"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "kMk" = (
 /obj/effect/decal/cleanable/dust,
 /obj/effect/spawner/random_spawners/grille_50,
@@ -44520,6 +44576,12 @@
 /obj/structure/vine/heavy,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
+"kTX" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/turf/simulated/floor/wood,
+/area/planetoid/lazarus/security/prison/perma)
 "kUk" = (
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_2,
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_11,
@@ -45199,6 +45261,19 @@
 	icon_state = "neutralcorner"
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
+"lda" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/security/evidence)
 "lde" = (
 /obj/effect/turf_decal/siding/thinplating/dark{
 	dir = 8
@@ -46706,16 +46781,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/storage/tech)
-"lxz" = (
-/obj/effect/turf_decal/tile/dark_red{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/dark_red{
-	dir = 4
-	},
-/obj/structure/chair,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/security/processing)
 "lxB" = (
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -47276,6 +47341,19 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
+"lDs" = (
+/obj/structure/table,
+/obj/item/storage/box/donkpockets,
+/obj/item/storage/fancy/coffee_cart_rack,
+/obj/effect/turf_decal/stripes/white/line{
+	dir = 8
+	},
+/obj/machinery/atmospherics/unary/vent_pump/on,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/science/break_room)
 "lDJ" = (
 /obj/structure/sign/poster/official/state_laws{
 	pixel_y = 32
@@ -47588,6 +47666,19 @@
 /obj/structure/cable/layer1,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
+"lIf" = (
+/obj/structure/chair,
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/security/processing)
 "lIj" = (
 /obj/machinery/camera{
 	c_tag = "Telecomms Server Room";
@@ -49038,6 +49129,20 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
+"mbJ" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering Storage";
+	req_access = list(32)
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/engineering/engine)
 "mbK" = (
 /obj/structure/table/reinforced,
 /obj/structure/extinguisher_cabinet/directional/west,
@@ -49924,45 +50029,6 @@
 	},
 /turf/simulated/floor/engine/n2,
 /area/planetoid/lazarus/engineering/atmos)
-"mpu" = (
-/obj/effect/turf_decal/siding/wood,
-/obj/machinery/camera{
-	c_tag = "HoS Bedroom";
-	dir = 9;
-	network = list("SS13","Security")
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/obj/structure/safe{
-	known_by = list("hos")
-	},
-/obj/item/restraints/handcuffs/pinkcuffs,
-/obj/item/toy/russian_revolver,
-/obj/item/reagent_containers/cup/glass/bottle/rum,
-/obj/item/clothing/accessory/holster,
-/obj/item/gun/projectile/revolver/mateba,
-/obj/item/ammo_box/speedloader/a357{
-	pixel_x = -4;
-	pixel_y = 4
-	},
-/obj/item/ammo_box/speedloader/a357{
-	pixel_x = -4;
-	pixel_y = 4
-	},
-/obj/item/ammo_box/speedloader/a357{
-	pixel_x = -4;
-	pixel_y = 4
-	},
-/obj/item/ammo_box/inc46x30mm,
-/obj/item/ammo_box/inc46x30mm,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/command/office/hos)
 "mpx" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
@@ -50034,15 +50100,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/science/research/lobby)
-"mqv" = (
-/obj/structure/table,
-/obj/item/storage/photo_album,
-/obj/item/camera,
-/obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 1
-	},
-/turf/simulated/floor/wood,
-/area/planetoid/lazarus/security/prison/perma)
 "mqz" = (
 /obj/structure/vine/medium,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
@@ -52042,6 +52099,20 @@
 "mQC" = (
 /turf/simulated/wall/r_wall,
 /area/planetoid/lazarus/command/office/captain/bedroom)
+"mQN" = (
+/obj/structure/chair,
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/security/processing)
 "mQW" = (
 /obj/machinery/door/airlock/maintenance{
 	req_access = list(12)
@@ -52078,6 +52149,18 @@
 	icon_state = "darkyellowalt"
 	},
 /area/planetoid/lazarus/command/office/ce)
+"mRp" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 9
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "red"
+	},
+/area/planetoid/lazarus/security/processing)
 "mRs" = (
 /obj/effect/spawner/window/reinforced,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -52213,13 +52296,6 @@
 	slowdown = -0.2
 	},
 /area/planetoid/jungle/colony_roads)
-"mTO" = (
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "red"
-	},
-/area/planetoid/lazarus/security/processing)
 "mUb" = (
 /obj/machinery/camera{
 	c_tag = "Eng Outside West";
@@ -53094,16 +53170,6 @@
 	icon_state = "darkred"
 	},
 /area/planetoid/lazarus/security/warden)
-"ngl" = (
-/obj/structure/table/reinforced,
-/obj/item/storage/bible,
-/obj/item/reagent_containers/cup/glass/bottle/holywater,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkred"
-	},
-/area/planetoid/lazarus/security/processing)
 "ngq" = (
 /obj/structure/railing{
 	dir = 4
@@ -55239,17 +55305,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/nexus)
-"nKj" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/disposalpipe/segment{
-	dir = 5
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellow"
-	},
-/area/planetoid/lazarus/engineering/hallway)
 "nKk" = (
 /obj/structure/table/wood,
 /obj/machinery/reagentgrinder,
@@ -55615,14 +55670,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/service/chapel)
-"nPm" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/universal,
-/obj/structure/cable/layer1,
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "nPx" = (
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/snow/sand/edge{
@@ -57507,28 +57554,6 @@
 	icon_state = "bluefull"
 	},
 /area/planetoid/lazarus/science/toxins)
-"oqq" = (
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/machinery/atmospherics/trinary/filter/flipped/n2o{
-	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
-	dir = 4;
-	name = "Фильтр Оксида Азота (NO2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkgreen"
-	},
-/area/planetoid/lazarus/engineering/atmos)
 "oqr" = (
 /obj/structure/table/wood,
 /obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
@@ -57724,6 +57749,16 @@
 "osF" = (
 /turf/simulated/floor/planetoid/grass/sandsingle,
 /area/planetoid/jungle/colony_roads)
+"osK" = (
+/obj/structure/table/reinforced,
+/obj/item/storage/bible/copy,
+/obj/item/reagent_containers/cup/glass/bottle/holywater,
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "darkred"
+	},
+/area/planetoid/lazarus/security/processing)
 "osO" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -57880,6 +57915,17 @@
 /obj/item/clothing/mask/bandana/red,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lakes/beach)
+"ouC" = (
+/obj/structure/table/wood,
+/obj/item/storage/bible/copy,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/service/chapel)
 "ouR" = (
 /obj/structure/bookcase{
 	name = "bookcase (Non-Fiction)"
@@ -61751,6 +61797,12 @@
 	icon_state = "darkfull"
 	},
 /area/planetoid/lazarus/engineering/atmos)
+"pum" = (
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/wood,
+/area/planetoid/lazarus/security/prison/perma)
 "puo" = (
 /obj/structure/window/reinforced{
 	color = "red";
@@ -61833,6 +61885,19 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/toilet/locker_toilet)
+"pvl" = (
+/obj/effect/decal/cleanable/cobweb2,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/safe,
+/obj/item/reagent_containers/cup/beaker/bluespace,
+/obj/item/stack/ore/bluespace_crystal,
+/obj/item/stack/ore/bluespace_crystal,
+/obj/item/stack/ore/bluespace_crystal,
+/obj/item/stack/ore/bluespace_crystal,
+/obj/item/storage/bible/copy,
+/obj/item/clothing/head/kitty,
+/turf/simulated/floor/plating,
+/area/planetoid/lazarus/maintenance/research/science)
 "pvm" = (
 /obj/structure/girder,
 /obj/effect/mapping_helpers/turfs/burn,
@@ -61854,17 +61919,6 @@
 /obj/effect/decal/cleanable/blood/gibs/xeno,
 /turf/simulated/floor/planetoid/desert/dark,
 /area/planetoid/jungle/orbital_strike)
-"pwh" = (
-/obj/structure/table/wood,
-/obj/item/storage/bible,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/service/chapel)
 "pwi" = (
 /obj/effect/turf_decal/siding/wood,
 /turf/simulated/floor/wood/fancy/light{
@@ -63329,16 +63383,6 @@
 	icon_state = "darkpurple"
 	},
 /area/planetoid/lazarus/science/robotics/showroom)
-"pQd" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 9
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
-/obj/structure/cable,
-/turf/simulated/floor/wood/fancy/light,
-/area/planetoid/lazarus/command/office/ntrep)
 "pQk" = (
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/lobby)
@@ -63848,16 +63892,6 @@
 	icon_state = "red"
 	},
 /area/planetoid/lazarus/security/processing)
-"pXs" = (
-/obj/machinery/door/airlock/mining/glass{
-	id = "qm";
-	name = "Quartermaster";
-	req_access = list(41)
-	},
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/command/office/qm)
 "pXA" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
@@ -64885,15 +64919,6 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
-"qkU" = (
-/obj/machinery/door_control{
-	id = "roboticsshutters";
-	name = "Mech Bay Door Control";
-	pixel_y = 24;
-	req_access = list(29)
-	},
-/turf/simulated/floor/planetoid/desert/desert,
-/area/planetoid/lakes/east)
 "qkY" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -65034,6 +65059,11 @@
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/caves/underground_lake)
+"qlX" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/wood,
+/area/planetoid/lazarus/security/prison/perma)
 "qmg" = (
 /obj/effect/spawner/window/reinforced/plasma,
 /obj/structure/cable,
@@ -66275,13 +66305,6 @@
 	icon_state = "darkpurple"
 	},
 /area/planetoid/lazarus/science/hallway/main)
-"qAi" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/security/evidence)
 "qAr" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light{
@@ -66418,6 +66441,17 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/storage/primary)
+"qCx" = (
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/dark_red,
+/obj/structure/cable,
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/security/processing)
 "qCF" = (
 /obj/structure/railing/corner{
 	dir = 1
@@ -69960,16 +69994,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/engineering/atmos/control)
-"rzk" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 10
-	},
-/obj/machinery/power/terminal{
-	dir = 4
-	},
-/obj/structure/cable/layer1,
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "rzm" = (
 /obj/structure/flora/ausbushes/brflowers,
 /obj/structure/flora/ausbushes/ywflowers,
@@ -70070,20 +70094,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/ai/satellite/maintenance)
-"rAv" = (
-/obj/structure/table/wood,
-/obj/item/storage/box/bodybags{
-	pixel_x = 2;
-	pixel_y = 4
-	},
-/obj/item/storage/bible{
-	pixel_x = -9;
-	pixel_y = -7
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/planetoid/lazarus/service/chapel/office)
 "rAw" = (
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/south,
 /area/planetoid/lakes/west)
@@ -71443,28 +71453,6 @@
 	icon_state = "whitebluecorner"
 	},
 /area/planetoid/lazarus/medical/medbay)
-"rSl" = (
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 4
-	},
-/obj/machinery/atmospherics/trinary/filter/o2{
-	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
-	dir = 8;
-	name = "Фильтр Кислорода (O2)";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 6
-	},
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "darkblue"
-	},
-/area/planetoid/lazarus/engineering/atmos)
 "rSy" = (
 /obj/structure/closet/wardrobe/virology_white,
 /obj/machinery/atmospherics/unary/vent_pump/on{
@@ -71560,15 +71548,6 @@
 	icon_state = "darkpurple"
 	},
 /area/planetoid/lazarus/science/hallway/main)
-"rTo" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/red{
-	dir = 9
-	},
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "rTr" = (
 /obj/structure/table/wood,
 /obj/item/paper_bin,
@@ -72393,13 +72372,6 @@
 	icon_state = "white"
 	},
 /area/planetoid/lazarus/medical/east_hallway)
-"sey" = (
-/obj/structure/chair,
-/obj/effect/turf_decal/tile/dark_red{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/security/processing)
 "seF" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -73488,6 +73460,19 @@
 	},
 /turf/simulated/floor/planetoid/desert/beachcorner/directional/north,
 /area/planetoid/lakes/east)
+"sru" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/obj/machinery/power/terminal{
+	dir = 4
+	},
+/obj/structure/cable/layer1,
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "srC" = (
 /obj/effect/spawner/random_spawners/cobweb_left_frequent,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/south,
@@ -74401,6 +74386,20 @@
 /obj/structure/decor/platform/ancient_temple/corner/alt/directional/east,
 /turf/simulated/floor/ancient_temple/damaged/damage_2,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
+"sER" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "darkred"
+	},
+/area/planetoid/lazarus/security/evidence)
 "sEW" = (
 /turf/simulated/floor/engine/o2,
 /area/planetoid/lazarus/engineering/atmos)
@@ -75084,6 +75083,22 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/command/gateway)
+"sMU" = (
+/obj/structure/table/reinforced,
+/obj/item/rpd{
+	pixel_x = -5;
+	pixel_y = -5
+	},
+/obj/item/rpd,
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/visible/red{
+	dir = 9
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "sNa" = (
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel{
@@ -75337,28 +75352,6 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/service/library)
-"sQC" = (
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 4
-	},
-/obj/machinery/atmospherics/trinary/filter/n2{
-	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Азота (N2)";
-	on = 1;
-	target_pressure = 4500;
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 6
-	},
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "darkred"
-	},
-/area/planetoid/lazarus/engineering/atmos)
 "sQE" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/effect/turf_decal/siding/brown/corner{
@@ -77550,28 +77543,6 @@
 	icon_state = "darkfull"
 	},
 /area/planetoid/lazarus/engineering/atmos)
-"tqj" = (
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/machinery/atmospherics/trinary/filter/flipped/co2{
-	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения.";
-	dir = 4;
-	name = "Фильтр Углекислого Газа (СO2).";
-	on = 1;
-	target_pressure = 4500
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "vault"
-	},
-/area/planetoid/lazarus/engineering/atmos)
 "tql" = (
 /obj/machinery/door_timer/cell_4{
 	pixel_y = -32
@@ -79737,6 +79708,17 @@
 "tTz" = (
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/south,
 /area/planetoid/lakes/central)
+"tTA" = (
+/obj/structure/table/wood,
+/obj/item/folder/red{
+	layer = 3.1
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 8
+	},
+/obj/item/book/manual/security_space_law,
+/turf/simulated/floor/carpet/red,
+/area/planetoid/lazarus/security/courtroom)
 "tTB" = (
 /obj/machinery/atmospherics/pipe/simple/visible/cyan{
 	desc = "Труба содержит дыхательную смесь для подачи на станцию";
@@ -80934,6 +80916,24 @@
 	},
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/commons/dorms)
+"ujk" = (
+/obj/machinery/door/airlock/security{
+	name = "Evidence Storage";
+	req_access = list(1);
+	security_level = 1
+	},
+/obj/machinery/door/firedoor,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "redfull"
+	},
+/area/planetoid/lazarus/security/evidence)
 "ujm" = (
 /obj/structure/vine/medium,
 /turf/simulated/floor/planetoid/desert/desert,
@@ -81157,17 +81157,6 @@
 "umE" = (
 /turf/simulated/wall/cm/indestructible/rock,
 /area/planetoid/jungle/south)
-"umG" = (
-/obj/structure/table/wood,
-/obj/item/folder/red{
-	layer = 3.1
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 8
-	},
-/obj/item/book/manual/security_space_law,
-/turf/simulated/floor/carpet/red,
-/area/planetoid/lazarus/security/courtroom)
 "umW" = (
 /obj/structure/chair/plastic{
 	dir = 4
@@ -81194,6 +81183,14 @@
 /obj/item/storage/fancy/cigarettes/dromedaryco,
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/security/detectives_office)
+"uno" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/security/evidence)
 "unr" = (
 /turf/simulated/floor/planetoid/desert/desert{
 	slowdown = -0.2
@@ -83472,6 +83469,15 @@
 /obj/structure/cable,
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/service/bar/atrium)
+"uOA" = (
+/obj/structure/sign/poster/official/nanotrasen_logo{
+	pixel_x = 32
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
+/turf/simulated/floor/wood/fancy/light,
+/area/planetoid/lazarus/command/office/ntrep)
 "uOE" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow{
 	desc = "Труба хранит в себе набор газов для смешивания";
@@ -83698,6 +83704,14 @@
 	icon_state = "navyblue"
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
+"uRo" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/security/evidence)
 "uRr" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "redfull"
@@ -84939,9 +84953,6 @@
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/caves/west_eng_cave)
-"vgY" = (
-/turf/simulated/floor/wood,
-/area/planetoid/lazarus/security/prison/perma)
 "vgZ" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 8
@@ -86061,6 +86072,13 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/security/medical)
+"vwq" = (
+/obj/machinery/atmospherics/binary/valve{
+	dir = 4;
+	name = "Output to Waste"
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "vwv" = (
 /obj/machinery/photocopier,
 /obj/machinery/firealarm/directional/west,
@@ -87341,6 +87359,15 @@
 	},
 /turf/simulated/floor/carpet/arcade,
 /area/planetoid/lazarus/commons/arcade)
+"vNj" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/visible/red{
+	dir = 4
+	},
+/turf/simulated/floor/engine,
+/area/planetoid/lazarus/engineering/engine/reactor)
 "vNn" = (
 /obj/machinery/atmospherics/unary/vent_pump{
 	external_pressure_bound = 0;
@@ -88576,6 +88603,14 @@
 	icon_state = "red"
 	},
 /area/planetoid/lazarus/security/prison/cell_block)
+"wds" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/turf/simulated/floor/wood/fancy/light,
+/area/planetoid/lazarus/command/office/ntrep)
 "wdy" = (
 /obj/structure/cable,
 /turf/simulated/floor/plating,
@@ -88604,6 +88639,12 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/service/chapel)
+"wdY" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/wood/fancy/light,
+/area/planetoid/lazarus/command/office/ntrep)
 "wef" = (
 /turf/simulated/wall/cm/indestructible/jungle,
 /area/planetoid/jungle/orbital_strike)
@@ -89306,17 +89347,6 @@
 /obj/effect/spawner/random_spawners/cobweb_left_frequent,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/caves/underground_lake)
-"wnS" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
-	},
-/obj/machinery/power/terminal{
-	dir = 4
-	},
-/obj/structure/cable/layer1,
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "wnY" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -91159,21 +91189,6 @@
 	},
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/commons/fishing_room)
-"wLy" = (
-/obj/effect/turf_decal/tile/dark_red{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/dark_red,
-/obj/structure/cable,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel,
-/area/planetoid/lazarus/security/processing)
 "wLz" = (
 /obj/machinery/door/airlock/maintenance{
 	req_access = list(12)
@@ -94150,19 +94165,6 @@
 	icon_state = "fancy-wood-oak-broken7"
 	},
 /area/planetoid/lazarus/service/bar)
-"xud" = (
-/obj/structure/table/reinforced,
-/obj/item/rpd{
-	pixel_x = -5;
-	pixel_y = -5
-	},
-/obj/item/rpd,
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "xuk" = (
 /obj/structure/sink/directional/north,
 /turf/simulated/floor/plating,
@@ -95490,6 +95492,43 @@
 	icon_state = "neutralfull"
 	},
 /area/planetoid/lazarus/cargo/office)
+"xLN" = (
+/obj/effect/turf_decal/siding/wood,
+/obj/machinery/camera{
+	c_tag = "HoS Bedroom";
+	dir = 9;
+	network = list("SS13","Security")
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/structure/safe{
+	known_by = list("hos")
+	},
+/obj/item/restraints/handcuffs/pinkcuffs,
+/obj/item/toy/russian_revolver,
+/obj/item/reagent_containers/cup/glass/bottle/rum,
+/obj/item/clothing/accessory/holster,
+/obj/item/gun/projectile/revolver/mateba,
+/obj/item/ammo_box/speedloader/a357{
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/obj/item/ammo_box/speedloader/a357{
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/obj/item/ammo_box/speedloader/a357{
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/planetoid/lazarus/command/office/hos)
 "xLR" = (
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/east_rnd_cave)
@@ -95907,6 +95946,19 @@
 	slowdown = -0.2
 	},
 /area/planetoid/jungle/colony_roads)
+"xSU" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 6
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "red"
+	},
+/area/planetoid/lazarus/security/processing)
 "xSY" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
@@ -96219,6 +96271,28 @@
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
+"xVR" = (
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/trinary/filter/flipped{
+	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения.";
+	dir = 4;
+	name = "Фильтр Токсинов (Плазма).";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "darkpurple"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "xWa" = (
 /obj/effect/turf_decal{
 	dir = 4;
@@ -96656,6 +96730,28 @@
 	dir = 5
 	},
 /area/planetoid/lazarus/security/prison/perma)
+"yaq" = (
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/machinery/atmospherics/trinary/filter/n2{
+	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Азота (N2)";
+	on = 1;
+	transfer_rate = 200;
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
+/turf/simulated/floor/plasteel{
+	dir = 6;
+	icon_state = "darkred"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "yay" = (
 /obj/machinery/door/airlock/external{
 	id_tag = "specops_home";
@@ -96745,6 +96841,21 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/hallway/reception)
+"yca" = (
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/dark_red{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/security/processing)
 "ycd" = (
 /obj/machinery/disposal,
 /obj/machinery/camera{
@@ -96906,6 +97017,28 @@
 	icon_state = "red"
 	},
 /area/planetoid/lazarus/security/hallway/reception)
+"ydI" = (
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/machinery/atmospherics/trinary/filter/flipped/co2{
+	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения.";
+	dir = 4;
+	name = "Фильтр Углекислого Газа (СO2).";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "vault"
+	},
+/area/planetoid/lazarus/engineering/atmos)
 "ydS" = (
 /obj/structure/vine,
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/west,
@@ -96937,14 +97070,6 @@
 /obj/effect/hunter/ancient_temple/tile_edge_corner/tile_edge_corner_4,
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
-"yez" = (
-/obj/machinery/atmospherics/binary/valve{
-	dir = 4;
-	name = "Output to Scrubbers";
-	on = 1
-	},
-/turf/simulated/floor/engine,
-/area/planetoid/lazarus/engineering/engine/reactor)
 "yeC" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
@@ -109036,7 +109161,7 @@ fIN
 bkS
 doz
 atv
-dYE
+atv
 bUZ
 ewd
 hiK
@@ -109293,7 +109418,7 @@ fIN
 cnx
 piy
 lgA
-atv
+vwq
 gMI
 ull
 jzV
@@ -109807,7 +109932,7 @@ sdJ
 fcW
 sms
 kdx
-yez
+bQA
 xlV
 gMI
 gMI
@@ -110061,10 +110186,10 @@ gMI
 gMI
 gMI
 jLr
-dyh
-aDC
-nPm
-rTo
+dtp
+adZ
+dtp
+vNj
 fUx
 gMI
 wTL
@@ -110318,10 +110443,10 @@ awt
 qRA
 gMI
 kcs
-rzk
-wnS
+avF
+sru
 lIe
-gUd
+anX
 gUd
 dZd
 mHM
@@ -110576,9 +110701,9 @@ qRA
 gMI
 gMI
 xlt
-xlt
-xlt
-xud
+ebu
+jvE
+sMU
 lAu
 gMI
 ejM
@@ -111880,7 +112005,7 @@ fPE
 fPE
 hgf
 bUx
-tqj
+ydI
 nzm
 dpp
 dpp
@@ -113164,7 +113289,7 @@ ovT
 fPE
 hgf
 tXV
-oqq
+hHp
 pdK
 eEL
 abn
@@ -114191,7 +114316,7 @@ ovT
 fPE
 hgf
 aNK
-kmJ
+xVR
 pdK
 wON
 eEL
@@ -116054,7 +116179,7 @@ hJs
 cOx
 spS
 hEG
-pwh
+ouC
 oRN
 oRN
 xnc
@@ -116141,7 +116266,7 @@ qhj
 tan
 nko
 dtM
-mqv
+dqM
 iRi
 aii
 ooQ
@@ -116652,9 +116777,9 @@ aaf
 dip
 gRB
 djC
-vgY
-hUD
-jTk
+qlX
+pum
+kTX
 xQU
 iRi
 kkB
@@ -117589,7 +117714,7 @@ qOK
 qOK
 wsZ
 oZy
-rAv
+bdo
 hHD
 hHD
 hHD
@@ -118069,8 +118194,8 @@ gBv
 dxJ
 ugD
 hhc
-dju
-nKj
+mbJ
+eef
 iwI
 wVs
 xDU
@@ -118304,7 +118429,7 @@ ena
 fPE
 hgf
 fuY
-rSl
+kMh
 loq
 wzK
 wON
@@ -119590,7 +119715,7 @@ fPE
 fPE
 hgf
 aeN
-sQC
+yaq
 vCG
 dpp
 dpp
@@ -122518,7 +122643,7 @@ gjl
 qUt
 aHU
 gjl
-aVw
+hqt
 pfq
 aZK
 gjl
@@ -127937,7 +128062,7 @@ oLq
 nWB
 prk
 llR
-bRg
+kFD
 pzc
 bgd
 kLv
@@ -128450,7 +128575,7 @@ ukR
 oLq
 mGG
 qgY
-bTW
+hUe
 tFg
 iSZ
 kGK
@@ -128711,7 +128836,7 @@ ykk
 tPk
 tFg
 sQE
-umG
+tTA
 vFI
 uQD
 kVb
@@ -128966,7 +129091,7 @@ rtE
 vjs
 njL
 uuC
-bTW
+hUe
 qlN
 qfS
 lsW
@@ -129514,7 +129639,7 @@ vhu
 msT
 fFn
 cLt
-wLy
+qCx
 pdu
 gWV
 rOA
@@ -129529,7 +129654,7 @@ czr
 czr
 qFc
 qdA
-mpu
+xLN
 vLb
 wEZ
 czr
@@ -129771,7 +129896,7 @@ poB
 pXn
 igf
 rnH
-gso
+mQN
 gBw
 nHs
 deR
@@ -130028,7 +130153,7 @@ cSl
 ofD
 qov
 lqp
-lxz
+dWa
 rvQ
 cLg
 kmr
@@ -130285,7 +130410,7 @@ cSl
 jyq
 ajU
 lqp
-sey
+lIf
 jyo
 gui
 acM
@@ -130542,7 +130667,7 @@ cSl
 jyq
 puM
 pLN
-xAH
+yca
 xAH
 xAH
 vpv
@@ -130798,8 +130923,8 @@ aWW
 cSl
 jyq
 jhw
-mTO
-bdj
+xSU
+mRp
 oNQ
 qMj
 gGP
@@ -131055,7 +131180,7 @@ fzB
 qYq
 rhp
 rhp
-bZq
+ujk
 rhp
 rhp
 rhp
@@ -131312,7 +131437,7 @@ kqX
 fIB
 rhp
 erx
-cIO
+sER
 oab
 jdF
 qpD
@@ -131322,7 +131447,7 @@ uCi
 bRp
 bvT
 bRp
-ngl
+osK
 hhL
 ulA
 xjl
@@ -131569,8 +131694,8 @@ wfo
 rhp
 rhp
 jfK
-qAi
-fkY
+lda
+uRo
 aWP
 ovC
 evm
@@ -131826,8 +131951,8 @@ pfM
 rhp
 nYa
 fzI
-qAi
-fkY
+cxS
+uno
 cCN
 gJO
 puo
@@ -138377,7 +138502,7 @@ gdP
 dNN
 rZo
 eMN
-hll
+pvl
 aig
 ucQ
 kyq
@@ -140271,7 +140396,7 @@ wmt
 npV
 jTr
 hJt
-pQd
+wds
 oWM
 uFE
 jQB
@@ -140528,7 +140653,7 @@ cUI
 kjG
 smK
 ePQ
-bkc
+wdY
 dSm
 uFE
 eTn
@@ -140785,7 +140910,7 @@ cUI
 hcv
 unD
 ePQ
-bkc
+wdY
 reD
 uFE
 raM
@@ -141042,7 +141167,7 @@ wUJ
 jZI
 vTF
 jss
-ijB
+uOA
 noP
 uFE
 hza
@@ -142466,7 +142591,7 @@ sHJ
 sHJ
 wiE
 xRG
-bXM
+lDs
 fCN
 xYm
 kbW
@@ -142723,7 +142848,7 @@ sHJ
 vra
 wiE
 iou
-hTl
+gzK
 sZs
 kbW
 ktX
@@ -143581,7 +143706,7 @@ cOZ
 dxK
 dxK
 agO
-pXs
+kqe
 mJI
 dxK
 dxK
@@ -144036,7 +144161,7 @@ cXg
 tGf
 pjq
 eNC
-qkU
+vdn
 vdn
 vdn
 fQt
@@ -144292,7 +144417,7 @@ uqL
 hfM
 qTn
 onh
-lTD
+kwJ
 vFC
 vdn
 vdn
@@ -158003,7 +158128,7 @@ wDA
 cce
 mSD
 sbj
-jLN
+hBS
 hDw
 vlB
 vZd

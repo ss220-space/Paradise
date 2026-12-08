@@ -21,6 +21,8 @@
 	var/url
 	/// If present, response body will be saved to this file.
 	var/output_file
+	/// Whole-request time limit in seconds; 0 for none (null takes the default). rust_g before 7.1.0 ignores it.
+	var/timeout_seconds
 	/// The raw response, which will be decoeded into a [/datum/http_response]
 	var/_raw_response
 	/// Callback for executing after async requests. Will be called with an argument of [/datum/http_response] as first argument
@@ -49,8 +51,9 @@ THE METHODS IN THIS FILE ARE TO BE USED BY THE SUBSYSTEM AS A MANGEMENT HUB
  * * _body - The body of the request, if applicable
  * * _headers - Associative list of HTTP headers to send, if applicab;e
  * * _output_file - name or path of file to save
+ * * _timeout_seconds - whole-request time limit in seconds, 0 for none
  */
-/datum/http_request/proc/prepare(_method, _url, _body = "", list/_headers, _output_file)
+/datum/http_request/proc/prepare(_method, _url, _body = "", list/_headers, _output_file, _timeout_seconds = HTTP_REQUEST_TIMEOUT_SECONDS)
 	if(!length(_headers))
 		headers = ""
 	else
@@ -60,6 +63,7 @@ THE METHODS IN THIS FILE ARE TO BE USED BY THE SUBSYSTEM AS A MANGEMENT HUB
 	url = _url
 	body = _body
 	output_file = _output_file
+	timeout_seconds = _timeout_seconds
 
 /**
  * Blocking executor
@@ -93,12 +97,18 @@ THE METHODS IN THIS FILE ARE TO BE USED BY THE SUBSYSTEM AS A MANGEMENT HUB
 /**
  * Options builder
  *
- * Builds options for if we want to download files with SShttp
+ * Builds the rust_g request options: the output file for downloads and the time limit
  */
 /datum/http_request/proc/build_options()
+	var/list/options = list()
 	if(output_file)
-		return json_encode(list("output_filename" = output_file, "body_filename" = null))
-	return null
+		options["output_filename"] = output_file
+		options["body_filename"] = null
+	if(timeout_seconds)
+		options["timeout_seconds"] = max(round(timeout_seconds), 1)
+	if(!length(options))
+		return null
+	return json_encode(options)
 
 /**
  * Async completion checker

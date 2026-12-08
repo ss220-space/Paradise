@@ -89,6 +89,7 @@
 	P.header += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]<br>"
 	P.header += "Уровень повреждений: [span_color("[scan_data["damageLevels"]["oxy"]]", "#0080ff")] - [span_color("[scan_data["damageLevels"]["tox"]]", "green")] - [span_color("[scan_data["damageLevels"]["burn"]]", "#FF8000")] - [span_color("[scan_data["damageLevels"]["brute"]]", "red")]<br>"
 	P.header += "Температура тела: [scan_data["bodyTemperatureC"]] &deg;C ([scan_data["bodyTemperatureF"]] &deg;F)<br>"
+	P.header += "Внутренняя температура тела: [scan_data["coreTemperatureC"]] &deg;C ([scan_data["coreTemperatureF"]] &deg;F)<br>"
 	var/pulse_color = (scan_data["pulse_status"] == PULSE_NORM ? "#0080ff" : "red")
 	var/pulse_text = "[scan_data["pulse"]] уд/мин."
 	P.header += "Пульс: [span_color(pulse_text, pulse_color)]<br>"
@@ -388,6 +389,8 @@
 
 	data["bodyTemperatureC"] = "[H.bodytemperature-T0C]"
 	data["bodyTemperatureF"] = "[H.bodytemperature*1.8-459.67]"
+	data["coreTemperatureC"] = "[H.coretemperature - T0C]"
+	data["coreTemperatureF"] = "[H.coretemperature * 1.8 - 459.67]"
 	data["genes"] = H.gene_stability
 	data["DRN"] = DNR
 	data["hasIrradiated"] = HAS_TRAIT(H, TRAIT_IRRADIATED)
@@ -596,6 +599,7 @@
 	scan_data += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]"
 	scan_data += "Уровень повреждений: [span_color("[OX]", "#0080ff")] - [span_color("[TX]", "green")] - [span_color("[BU]", "#FF8000")] - [span_color("[BR]", "red")]"
 	scan_data += "Температура тела: [H.bodytemperature-T0C] &deg;C ([H.bodytemperature*1.8-459.67] &deg;F)"
+	scan_data += "Внутренняя температура тела: [H.coretemperature - T0C] &deg;C ([H.coretemperature * 1.8 - 459.67] &deg;F)"
 	if(H.timeofdeath && (H.stat == DEAD || HAS_TRAIT(H, TRAIT_FAKEDEATH)))
 		scan_data += "Время смерти: [station_time_timestamp("hh:mm:ss", H.timeofdeath)]"
 		var/tdelta = round(world.time - H.timeofdeath)

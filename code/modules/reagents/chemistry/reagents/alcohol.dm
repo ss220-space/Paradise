@@ -277,7 +277,7 @@
 /datum/reagent/consumable/ethanol/thirteenloko/on_mob_life(mob/living/M)
 	M.AdjustDrowsy(-14 SECONDS)
 	M.AdjustSleeping(-4 SECONDS)
-	if(M.bodytemperature > BODYTEMP_NORMAL)
+	if(M.bodytemperature > M.get_body_temp_normal())
 		M.adjust_bodytemperature(-(5 * TEMPERATURE_DAMAGE_COEFFICIENT))
 	M.Jitter(10 SECONDS)
 	return ..()
@@ -514,7 +514,7 @@
 	taste_description = "огня"
 
 /datum/reagent/consumable/ethanol/toxins_special/on_mob_life(mob/living/M)
-	if(M.bodytemperature < (BODYTEMP_NORMAL + 20))
+	if(M.bodytemperature < (M.get_body_temp_normal() + 20))
 		M.adjust_bodytemperature(15 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -666,7 +666,7 @@
 	taste_description = "неправильности жизненного пути"
 
 /datum/reagent/consumable/ethanol/antifreeze/on_mob_life(mob/living/M)
-	if(M.bodytemperature < (BODYTEMP_NORMAL + 20))
+	if(M.bodytemperature < (M.get_body_temp_normal() + 20))
 		M.adjust_bodytemperature(20 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -763,7 +763,7 @@
 	taste_description = "приятно согревающего алкоголя"
 
 /datum/reagent/consumable/ethanol/sbiten/on_mob_life(mob/living/M)
-	if(M.bodytemperature < (BODYTEMP_NORMAL + 50))
+	if(M.bodytemperature < (M.get_body_temp_normal() + 50))
 		M.adjust_bodytemperature(50 * TEMPERATURE_DAMAGE_COEFFICIENT)
 	return ..()
 
@@ -813,7 +813,7 @@
 	taste_description = "холодного пива"
 
 /datum/reagent/consumable/ethanol/iced_beer/on_mob_life(mob/living/M)
-	if(M.bodytemperature > (BODYTEMP_NORMAL - 40))
+	if(M.bodytemperature > (M.get_body_temp_normal() - 40))
 		M.adjust_bodytemperature(-(20 * TEMPERATURE_DAMAGE_COEFFICIENT))
 	return ..()
 
@@ -1947,10 +1947,7 @@
 	var/temperature_effect = 40
 
 /datum/reagent/consumable/ethanol/mulled_wine/on_mob_life(mob/living/M)
-	var/normal_temperature = M?.dna?.species.body_temperature
-
-	if(!normal_temperature)
-		normal_temperature = BODYTEMP_NORMAL
+	var/normal_temperature = M?.get_body_temp_normal()
 
 	var/difference = M.bodytemperature - normal_temperature
 

@@ -172,7 +172,7 @@
 	name = "Gin and Tonic"
 	id = "gintonic"
 	result = /datum/reagent/consumable/ethanol/gintonic
-	required_reagents = list(/datum/reagent/consumable/ethanol/gin = 2, /datum/reagent/consumable/drink/cold = 1)
+	required_reagents = list(/datum/reagent/consumable/ethanol/gin = 2, /datum/reagent/consumable/drink/cold/tonic = 1)
 	result_amount = 3
 	mix_message = "The tonic water and gin mix together perfectly."
 	mix_sound = 'sound/goonstation/misc/drinkfizz.ogg'
@@ -408,7 +408,7 @@
 	name = "Vodka and Tonic"
 	id = "vodkatonic"
 	result = /datum/reagent/consumable/ethanol/vodkatonic
-	required_reagents = list(/datum/reagent/consumable/ethanol/vodka = 2, /datum/reagent/consumable/drink/cold = 1)
+	required_reagents = list(/datum/reagent/consumable/ethanol/vodka = 2, /datum/reagent/consumable/drink/cold/tonic = 1)
 	result_amount = 3
 	mix_sound = 'sound/goonstation/misc/drinkfizz.ogg'
 
