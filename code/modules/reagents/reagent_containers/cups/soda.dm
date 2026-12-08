@@ -469,8 +469,14 @@
 	name = "admin booze"
 	desc = "Бутылированные слёзы Гриффона. Пить со всей осторожностью."
 	icon_state = "adminbooze"
+	volume = 50
 	is_glass = 1
-	list_reagents = list(/datum/reagent/medicine/adminordrazine = 5, /datum/reagent/consumable/capsaicin = 5, /datum/reagent/methamphetamine= 20, /datum/reagent/consumable/ethanol/thirteenloko = 20)
+	list_reagents = list(
+		/datum/reagent/medicine/adminordrazine = 5,
+		/datum/reagent/consumable/capsaicin = 5,
+		/datum/reagent/methamphetamine= 20,
+		/datum/reagent/consumable/ethanol/thirteenloko = 20,
+	)
 
 /obj/item/reagent_containers/cup/soda_cans/adminbooze/get_ru_names()
 	return alist(
@@ -486,8 +492,13 @@
 	name = "madmin malt"
 	desc = "Бутылированная эссенция ярости администрации. Пить с <i>ПРЕДЕЛЬНОЙ</i> осторожностью."
 	icon_state = "madminmalt"
+	volume = 50
 	is_glass = 1
-	list_reagents = list(/datum/reagent/hellwater = 20, /datum/reagent/consumable/ethanol/neurotoxin = 15, /datum/reagent/consumable/ethanol/thirteenloko = 15)
+	list_reagents = list(
+		/datum/reagent/hellwater = 20,
+		/datum/reagent/consumable/ethanol/neurotoxin = 15,
+		/datum/reagent/consumable/ethanol/thirteenloko = 15,
+	)
 
 /obj/item/reagent_containers/cup/soda_cans/madminmalt/get_ru_names()
 	return alist(
@@ -503,8 +514,13 @@
 	name = "badmin brew"
 	desc = "Бутылированная эссенция со вкусом щитспавна и ужасных ивентов. Наверное, это вам пить не стоит."
 	icon_state = "badminbrew"
+	volume = 50
 	is_glass = 1
-	list_reagents = list(/datum/reagent/mutagen = 25, /datum/reagent/medicine/charcoal = 10, /datum/reagent/consumable/ethanol/thirteenloko = 15)
+	list_reagents = list(
+		/datum/reagent/mutagen = 25,
+		/datum/reagent/medicine/charcoal = 10,
+		/datum/reagent/consumable/ethanol/thirteenloko = 15,
+	)
 
 /obj/item/reagent_containers/cup/soda_cans/badminbrew/get_ru_names()
 	return alist(
@@ -554,7 +570,10 @@
 	name = "Thirteen Loko"
 	desc = "Главный Врач предупредил, что употребление этого напитка может привести к судорогам, слепоте, опьянению или даже смерти. Пожалуйста, пейте осторожно."
 	icon_state = "thirteen_loko"
-	list_reagents = list(/datum/reagent/consumable/ethanol/thirteenloko = 25, /datum/reagent/psilocybin = 5)
+	list_reagents = list(
+		/datum/reagent/consumable/ethanol/thirteenloko = 25,
+		/datum/reagent/psilocybin = 5
+	)
 
 /obj/item/reagent_containers/cup/soda_cans/thirteenloko/get_ru_names()
 	return alist(
@@ -666,7 +685,7 @@
 	name = "T-Borg's Tonic Water"
 	desc = "Вкус странный, но, по крайней мере, хинин держит Космическую Малярию на расстоянии."
 	icon_state = "tonic"
-	list_reagents = list(/datum/reagent/consumable/drink/cold/tonic = 50)
+	list_reagents = list(/datum/reagent/consumable/drink/cold/tonic = 30)
 
 /obj/item/reagent_containers/cup/soda_cans/tonic/get_ru_names()
 	return alist(
@@ -682,7 +701,7 @@
 	name = "soda water"
 	desc = "Вода с газами. Освежает и приятно щекочет во рту."
 	icon_state = "sodawater"
-	list_reagents = list(/datum/reagent/consumable/drink/cold/sodawater = 50)
+	list_reagents = list(/datum/reagent/consumable/drink/cold/sodawater = 30)
 
 /obj/item/reagent_containers/cup/soda_cans/sodawater/get_ru_names()
 	return alist(
@@ -698,7 +717,7 @@
 	name = "Beep's Classic Synthanol"
 	desc = "Бухло для КПБ. Что бы там не находилось внутри, им нравится."
 	icon_state = "synthanolcan"
-	list_reagents = list(/datum/reagent/consumable/ethanol/synthanol = 50)
+	list_reagents = list(/datum/reagent/consumable/ethanol/synthanol = 30)
 
 /obj/item/reagent_containers/cup/soda_cans/synthanol/get_ru_names()
 	return alist(

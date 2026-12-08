@@ -29,6 +29,14 @@
 /obj/item/reagent_containers/cup/glass/proc/post_smash(atom/target, atom/thrower, datum/thrownthing/throwingdatum, obj/item/broken_bottle/broken)
 	return
 
+/obj/item/reagent_containers/cup/glass/bullet_act(obj/projectile/proj)
+	. = ..()
+	if(QDELETED(src))
+		return
+	if(proj.damage > 0 && proj.damage_type == BRUTE)
+		var/atom/T = get_turf(src)
+		smash(T)
+
 // MARK: Trophy
 /obj/item/reagent_containers/cup/glass/trophy
 	name = "pewter cup"

@@ -491,13 +491,13 @@
 	SStgui.update_uis(src)
 
 /obj/machinery/kitchen_machine/proc/abort()
-	reagents.flags = NONE
+	operating = FALSE // Turn it off again aferwards
 	update_icon(UPDATE_ICON_STATE)
 	SStgui.update_uis(src)
 
 /obj/machinery/kitchen_machine/proc/stop()
 	playsound(loc, 'sound/machines/ding.ogg', 50, TRUE)
-	reagents.flags = NONE
+	operating = FALSE // Turn it off again aferwards
 	update_icon(UPDATE_ICON_STATE)
 	SStgui.update_uis(src)
 
@@ -522,6 +522,7 @@
 	if(can_be_dirty) //this vars are much more easy than copy-paste all that code to tribal oven
 		dirty = MAX_DIRT // Make it dirty so it can't be used util cleaned
 	reagents.flags = NONE
+	operating = FALSE // Turn it off again afterwards
 	update_icon(UPDATE_ICON_STATE)
 	SStgui.update_uis(src)
 
@@ -531,6 +532,7 @@
 	if(can_broke)
 		broken = BROKEN_NEEDS_SCREWDRIVER // Make it broken so it can't be used util fixed
 	reagents.flags = NONE
+	operating = FALSE // Turn it off again afterwards
 	update_icon(UPDATE_ICON_STATE)
 	SStgui.update_uis(src)
 

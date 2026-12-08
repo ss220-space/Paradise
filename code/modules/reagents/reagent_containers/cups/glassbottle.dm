@@ -656,7 +656,7 @@
 	if(is_open_container())
 		return ..()
 	balloon_alert(user, "откупоривание...")
-	if(do_after(user, 1 SECONDS, src))
+	if(do_after(user, 1 SECONDS, src, max_interact_count = 1))
 		return pop_cork(user, sabrage = FALSE, froth_severity = pick(0, 1))
 
 /obj/item/reagent_containers/cup/glass/bottle/champagne/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -680,7 +680,7 @@
 
 	playsound(user, 'sound/items/unsheath.ogg', 25, TRUE)
 	balloon_alert(user, "подготовка к взмаху...")
-	if(!do_after(user, 2 SECONDS, src)) //takes longer because you are supposed to take the foil off the bottle first
+	if(!do_after(user, 2 SECONDS, src, max_interact_count = 1)) //takes longer because you are supposed to take the foil off the bottle first
 		return ITEM_INTERACT_BLOCKING
 
 	// calculate success chance. example: captain's sabre - 15 force = 75% chance
@@ -946,20 +946,15 @@
 		PREPOSITIONAL = "коктейле Молотова",
 	)
 
-/obj/item/reagent_containers/cup/glass/bottle/molotov/update_icon_state()
-	var/obj/item/reagent_containers/cup/glass/bottle/bottle = locate() in contents
-	if(bottle)
-		icon_state = bottle.icon_state
-
 /obj/item/reagent_containers/cup/glass/bottle/molotov/CheckParts(list/parts_list)
+	. = ..()
 	var/obj/item/reagent_containers/cup/glass/bottle/bottle = locate() in contents
 	if(!bottle)
-		return ..()
+		return
 	icon_state = bottle.icon_state
 	bottle.reagents.copy_to(src, 100)
 	if(!bottle.is_glass)
 		is_glass = FALSE
-	return ..()
 
 /obj/item/reagent_containers/cup/glass/bottle/molotov/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum, do_splash = FALSE)
 	..(hit_atom, throwingdatum, do_splash = FALSE)
