@@ -56,13 +56,7 @@
 		for(var/obj/machinery/computer/rdconsole/rnd_console in SSmachines.get_by_type(/obj/machinery/computer/rdconsole))
 			if(!is_station_level(rnd_console.z))
 				continue
-			for(var/i in rnd_console.files.known_tech)
-				current_tech = rnd_console.files.known_tech[i]
-				current_tech.level = 1
-			for(var/j in rnd_console.files.known_designs)
-				current_design = rnd_console.files.known_designs[j]
-				rnd_console.files.known_designs -= current_design.id
-			rnd_console.files.RefreshResearch()
+			rnd_console.wipe_research()
 			investigate_log("[key_name_log(ninja)] deleted all technology on this console.", INVESTIGATE_RESEARCH)
 		//Фабрикаторы
 		for(var/obj/machinery/mecha_part_fabricator/rnd_mechfab in SSmachines.get_by_type(/obj/machinery/mecha_part_fabricator))

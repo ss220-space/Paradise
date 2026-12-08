@@ -11,19 +11,33 @@
 	refresh_calls++
 	return ..()
 
-/// `ui_data()` runs on every UI update and must not rebuild the research tree; the subtypes check that every path
-/// that raises a console's tech refreshes its designs by itself.
+/// `ui_data()` runs on every UI update, so it must not rebuild the research tree.
 /datum/unit_test/rdconsole_refresh
+	/// `SSblackbox.research_levels` before the test: `UpdateTech()` records every level it raises there
+	var/list/old_research_levels
+
+/datum/unit_test/rdconsole_refresh/New()
+	. = ..()
+	old_research_levels = SSblackbox.research_levels.Copy()
+
+/datum/unit_test/rdconsole_refresh/Destroy()
+	SSblackbox.research_levels = old_research_levels
+	return ..()
 
 /datum/unit_test/rdconsole_refresh/Run()
 	var/obj/machinery/computer/rdconsole/console = allocate(/obj/machinery/computer/rdconsole)
+	var/datum/research/refresh_counter/counter = use_counter(console)
+	console.ui_data(null)
+	ui_lists_design(console, null)
+	TEST_ASSERT_EQUAL(counter.refresh_calls, 0, "ui_data() refreshed the research")
+
+/// Gives the console a research holder that counts its refreshes, starting at 0, and returns it.
+/datum/unit_test/rdconsole_refresh/proc/use_counter(obj/machinery/computer/rdconsole/console)
 	qdel(console.files)
 	var/datum/research/refresh_counter/counter = new(console)
 	console.files = counter
 	counter.refresh_calls = 0
-	console.ui_data(null)
-	ui_lists_design(console, null)
-	TEST_ASSERT_EQUAL(counter.refresh_calls, 0, "ui_data() refreshed the research")
+	return counter
 
 /// Returns a protolathe design `files` doesn't know yet that needs a single tech above its known level.
 /datum/unit_test/rdconsole_refresh/proc/find_locked_design(datum/research/files)
@@ -102,13 +116,23 @@
 	var/obj/machinery/r_n_d/destructive_analyzer/analyzer = allocate(/obj/machinery/r_n_d/destructive_analyzer)
 	console.linked_destroy = analyzer
 	analyzer.linked_console = console
+	var/datum/research/refresh_counter/counter = use_counter(console)
 	var/datum/design/design = find_locked_design(console.files)
 	TEST_ASSERT_NOTNULL(design, "no locked protolathe design needs a single tech")
 	var/tech_id = design.req_tech[1]
+	var/datum/tech/known = console.files.known_tech[tech_id]
+	var/old_level = known.level
 	var/obj/item/sample = allocate(/obj/item/screwdriver)
 	sample.forceMove(analyzer)
 	analyzer.loaded_item = sample
 	var/list/temp_tech = list()
+	temp_tech[tech_id] = old_level - 1
+	console.finish_destroyer(temp_tech, null)
+	TEST_ASSERT_EQUAL(known.level, old_level, "a sample below the known level raised the tech")
+	TEST_ASSERT_EQUAL(counter.refresh_calls, 0, "the destructive analyzer refreshed the research without raising a tech")
+	sample = allocate(/obj/item/screwdriver)
+	sample.forceMove(analyzer)
+	analyzer.loaded_item = sample
 	temp_tech[tech_id] = design.req_tech[tech_id]
 	TEST_ASSERT(console.finish_destroyer(temp_tech, null), "the destructive analyzer raised no tech")
 	assert_unlocked(console, design)
@@ -136,14 +160,23 @@
 /datum/unit_test/rdconsole_refresh/experimentor/Run()
 	var/obj/machinery/computer/rdconsole/console = allocate(/obj/machinery/computer/rdconsole)
 	var/obj/machinery/r_n_d/experimentor/experimentor = allocate(/obj/machinery/r_n_d/experimentor)
+	var/datum/research/refresh_counter/counter = use_counter(console)
 	var/datum/design/design = find_locked_design(console.files)
 	TEST_ASSERT_NOTNULL(design, "no locked protolathe design needs a single tech")
 	var/tech_id = design.req_tech[1]
+	var/datum/tech/known = console.files.known_tech[tech_id]
+	var/old_level = known.level
+	TEST_ASSERT(old_level >= 1, "[tech_id] starts at level [old_level]; the no-gain step needs a tech at level 1 or more")
 	var/obj/item/sample = allocate(/obj/item/screwdriver)
-	sample.origin_tech = "[tech_id]=[design.req_tech[tech_id]]"
 	experimentor.linked_console = console
 	experimentor.loaded_item = sample
+	// A value of 0 gives no bonus chance, so this sample can't raise the tech.
+	sample.origin_tech = "[tech_id]=0"
 	var/list/tech_log = experimentor.update_tech()
+	TEST_ASSERT(!length(tech_log) && known.level == old_level, "a sample of value 0 raised the tech")
+	TEST_ASSERT_EQUAL(counter.refresh_calls, 0, "the experimentor refreshed the research without raising a tech")
+	sample.origin_tech = "[tech_id]=[design.req_tech[tech_id]]"
+	tech_log = experimentor.update_tech()
 	experimentor.loaded_item = null
 	experimentor.linked_console = null
 	TEST_ASSERT(length(tech_log), "the experimentor raised no tech")
@@ -173,6 +206,27 @@
 	console.Maximize()
 	stale = stale_research(console.files)
 	TEST_ASSERT_NULL(stale, "after Maximize(): [stale]")
+
+/// The ninja's R&D sabotage wipes a console's research in place, without a new holder.
+/datum/unit_test/rdconsole_refresh/wipe
+
+/datum/unit_test/rdconsole_refresh/wipe/Run()
+	var/obj/machinery/computer/rdconsole/console = allocate(/obj/machinery/computer/rdconsole)
+	var/datum/design/design = find_locked_design(console.files)
+	TEST_ASSERT_NOTNULL(design, "no locked protolathe design needs a single tech")
+	var/tech_id = design.req_tech[1]
+	console.files.UpdateTech(tech_id, design.req_tech[tech_id])
+	console.files.RefreshResearch()
+	TEST_ASSERT(design.id in console.files.known_designs, "[design.id] is unknown after its tech rose")
+	var/designs_at_start = length(console.files.known_designs)
+	console.wipe_research()
+	for(var/known_id, tech in console.files.known_tech)
+		var/datum/tech/known = tech
+		TEST_ASSERT_EQUAL(known.level, 1, "tech [known_id] is not at level 1 after a wipe")
+	TEST_ASSERT(!(design.id in console.files.known_designs), "[design.id] is still known after a wipe")
+	TEST_ASSERT(length(console.files.known_designs) && length(console.files.known_designs) < designs_at_start, "a wipe left [length(console.files.known_designs)] of [designs_at_start] designs")
+	var/stale = stale_research(console.files)
+	TEST_ASSERT_NULL(stale, "after a wipe: [stale]")
 
 #undef RDCONSOLE_TEST_MENU_DISK
 #undef RDCONSOLE_TEST_SUBMENU_DISK_COPY

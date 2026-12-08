@@ -363,6 +363,14 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		linked_imprinter.update_components_list()
 	SStgui.update_uis(src)
 
+/// Sets every tech in the console's own research to level 1 and forgets its designs, then refreshes, which brings back the designs level 1 allows.
+/obj/machinery/computer/rdconsole/proc/wipe_research()
+	for(var/tech_id, tech in files.known_tech)
+		var/datum/tech/known = tech
+		known.level = 1
+	files.known_designs.Cut()
+	files.RefreshResearch()
+
 /obj/machinery/computer/rdconsole/proc/find_devices()
 	SyncRDevices()
 	clear_wait_message()
