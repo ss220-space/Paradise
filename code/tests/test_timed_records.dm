@@ -151,11 +151,10 @@
 		TEST_ASSERT(isnum(records[i]), "transferred entry [i] is not a time: [records[i]]")
 		TEST_ASSERT(istext(records[i + 1]), "transferred entry [i + 1] is not a text")
 
-/// Lines past the inline list limit, untimed and non-human records, and the date of a record from before the last midnight.
+/// Lines past the inline list limit, untimed and non-human records.
 /datum/unit_test/room_test/timed_records/rendering
 
 /datum/unit_test/room_test/timed_records/rendering/Run()
-	log_world("timed_records: timezone=[world.timezone] timeofday=[time2text(world.timeofday, "YYYY-MM-DD hh:mm:ss")] realtime=[time2text(world.realtime, "YYYY-MM-DD hh:mm:ss")] utc_timeofday=[time2text(world.timeofday, "YYYY-MM-DD hh:mm:ss", 0)] utc_realtime=[time2text(world.realtime, "YYYY-MM-DD hh:mm:ss", 0)]")
 	var/mob/living/carbon/human/attacker = make_toucher()
 	var/list/stamps = list(time_stamp())
 	for(var/i in 1 to 60)
@@ -179,34 +178,28 @@
 	TEST_ASSERT(islist(mouse_touched.fingerprintshidden), "a non-human first touch left no list")
 	TEST_ASSERT_EQUAL(count_lines(mouse_touched, NAMEOF(mouse_touched, fingerprintshidden), print_text(mouse), stamps), 1, "non-human touch line in VV")
 
-	// The date of each record comes from its real moment: an hour ago today, or 23 hours ago when its time of day is later than now
-	var/now = world.timeofday
-	var/obj/item/clock_touched = allocate(/obj/item/pen)
-	var/list/expected = list()
-	LAZYINITLIST(clock_touched.fingerprintshidden)
-	if(now >= 1 HOURS)
-		clock_touched.fingerprintshidden += list(now - 1 HOURS, "r77 hour ago")
-		expected += html_encode("\[[time2text(world.realtime - 1 HOURS, "YYYY-MM-DD")]T[time2text(now - 1 HOURS, "hh:mm:ss")]\]r77 hour ago")
-	if(now + 1 HOURS < MIDNIGHT_ROLLOVER)
-		clock_touched.fingerprintshidden += list(now + 1 HOURS, "r77 yesterday")
-		expected += html_encode("\[[time2text(world.realtime - 23 HOURS, "YYYY-MM-DD")]T[time2text(now + 1 HOURS, "hh:mm:ss")]\]r77 yesterday")
-	TEST_ASSERT_EQUAL(jointext(vv_values(clock_touched.vv_get_var(NAMEOF(clock_touched, fingerprintshidden))), "|"), jointext(expected, "|"), "dates of records from either side of midnight")
+/// A record keeps the midnights passed before it, and its date and clock come from the same time zone.
+/datum/unit_test/timed_records_dates
 
-/// Dates one day back across month, year and leap-day boundaries
-/datum/unit_test/timed_records_previous_date
-
-/datum/unit_test/timed_records_previous_date/Run()
-	var/list/cases = list(
-		"2026-12-10" = "2026-12-09",
-		"2026-12-01" = "2026-11-30",
-		"2026-01-01" = "2025-12-31",
-		"2024-03-01" = "2024-02-29",
-		"2023-03-01" = "2023-02-28",
-		"2000-03-01" = "2000-02-29",
-		"2100-03-01" = "2100-02-28",
-	)
-	for(var/date in cases)
-		TEST_ASSERT_EQUAL(previous_date(date), cases[date], "the day before [date]")
+/datum/unit_test/timed_records_dates/Run()
+	var/rollovers = GLOB.midnight_rollovers
+	GLOB.midnight_rollovers = 2
+	var/list/stored = list()
+	add_timed_record(stored, "r77 stored")
+	// Two midnights have passed since day 0 of the records' time; the third argument is the time zone
+	var/list/utc_lines = timed_records_to_text(list(MIDNIGHT_ROLLOVER - 1 SECONDS, "r77 a", MIDNIGHT_ROLLOVER, "r77 b", 2 * MIDNIGHT_ROLLOVER + 12 HOURS, "r77 c"), 0)
+	var/list/east_lines = timed_records_to_text(list(MIDNIGHT_ROLLOVER - 1 SECONDS, "r77 d", 2 * MIDNIGHT_ROLLOVER + 22 HOURS, "r77 e"), 3)
+	var/list/west_lines = timed_records_to_text(list(MIDNIGHT_ROLLOVER + 1 SECONDS, "r77 f"), -5)
+	GLOB.midnight_rollovers = rollovers
+	TEST_ASSERT(stored[1] >= 2 * MIDNIGHT_ROLLOVER, "a record made after two midnights stored [stored[1]]")
+	// UTC noon of the current day; `world.timeofday` is UTC
+	var/today_noon = world.realtime - world.timeofday + 12 HOURS
+	var/list/dates = list()
+	for(var/day_offset in -2 to 1)
+		dates += time2text(today_noon + day_offset * MIDNIGHT_ROLLOVER, "YYYY-MM-DD", 0)
+	TEST_ASSERT_EQUAL(jointext(utc_lines, "|"), "\[[dates[1]]T23:59:59\]r77 a|\[[dates[2]]T00:00:00\]r77 b|\[[dates[3]]T12:00:00\]r77 c", "UTC lines over two midnights")
+	TEST_ASSERT_EQUAL(jointext(east_lines, "|"), "\[[dates[2]]T02:59:59\]r77 d|\[[dates[4]]T01:00:00\]r77 e", "UTC+3 lines past the UTC date")
+	TEST_ASSERT_EQUAL(jointext(west_lines, "|"), "\[[dates[1]]T19:00:01\]r77 f", "UTC-5 line before the UTC date")
 
 /// Transfers keep time and text pairs whole when the source has no records, and a merge accepts a non-text record from an admin's edit.
 /datum/unit_test/timed_records_merge_edges

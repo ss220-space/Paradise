@@ -2,11 +2,11 @@
 // sorted after the previous one, and BYOND's string table stalls the server on long runs of such strings.
 
 /**
- * Appends a timed record to `records`: `world.timeofday` as a number, then `text` without the time.
+ * Appends a timed record to `records`: `REALTIMEOFDAY` as a number, then `text` without the time.
  * With `untimed`, the time is null and the record is shown as its text alone.
  */
 /proc/add_timed_record(list/records, text, untimed = FALSE)
-	records += untimed ? null : world.timeofday
+	records += untimed ? null : REALTIMEOFDAY
 	records += text
 
 /**
@@ -36,38 +36,25 @@
 		LAZYADD(held_times[text], time)
 
 /**
- * Turns timed records into `"[YYYY-MM-DDThh:mm:ss]text"` lines; an untimed record gives its text alone.
- * A time later than the current time of day was recorded before the last midnight and gets the previous date.
+ * Turns timed records into `"[YYYY-MM-DDThh:mm:ss]text"` lines in the time zone `timezone` (hours from UTC);
+ * an untimed record gives its text alone.
  */
-/proc/timed_records_to_text(list/records)
+/proc/timed_records_to_text(list/records, timezone = world.timezone)
 	. = list()
-	var/now = world.timeofday
+	var/offset = timezone HOURS
+	// `world.realtime` of the UTC midnight that starts day 0 of `REALTIMEOFDAY`
+	var/first_midnight = world.realtime - REALTIMEOFDAY
 	for(var/i in 1 to length(records) - 1 step 2)
 		var/time = records[i]
 		var/text = records[i + 1]
 		if(!isnum(time))
 			. += "[text]"
 			continue
-		var/date = time2text(time, "YYYY-MM-DD")
-		if(time > now)
-			date = previous_date(date)
-		. += "\[[date]T[time2text(time, "hh:mm:ss")]\][text]"
-
-/// Returns the `"YYYY-MM-DD"` date one day before `date`, which is in the same format.
-/proc/previous_date(date)
-	var/static/list/month_lengths = list(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-	var/year = text2num(copytext(date, 1, 5))
-	var/month = text2num(copytext(date, 6, 8))
-	var/day = text2num(copytext(date, 9, 11)) - 1
-	if(day < 1)
-		month--
-		if(month < 1)
-			month = 12
-			year--
-		day = month_lengths[month]
-		if(month == 2 && ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0))
-			day = 29
-	return "[add_zero("[year]", 4)]-[add_zero("[month]", 2)]-[add_zero("[day]", 2)]"
+		var/local_time = time + offset
+		var/day = round(local_time / MIDNIGHT_ROLLOVER)
+		// The date is read at local noon: `world.realtime` is a float that is off by up to a minute at this size
+		var/date = time2text(first_midnight - offset + (day + 0.5) * MIDNIGHT_ROLLOVER, "YYYY-MM-DD", timezone)
+		. += "\[[date]T[time2text(local_time - day * MIDNIGHT_ROLLOVER, "hh:mm:ss", 0)]\][text]"
 
 /**
  * View Variables row for a var that holds timed records. The `/list` link opens the raw records for editing;
