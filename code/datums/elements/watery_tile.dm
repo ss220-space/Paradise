@@ -79,10 +79,6 @@
  * * source - The watery turf being attacked with a grabbed target.
  * * grabber - The living mob performing the grab attack.
  * * grabbed_thing - The movable atom currently pulled by the grabber.
- *
- * Returns `COMPONENT_CANCEL_GRAB_ATTACK` if the victim is not on the source turf and not adjacent to it
- * (preventing standard grab-slam interactions). Otherwise returns `TRUE` to register the grab attack
- * and trigger the click cooldown.
  */
 /datum/element/watery_tile/proc/on_grab_attack(turf/source, mob/living/grabber, atom/movable/grabbed_thing)
 	SIGNAL_HANDLER
