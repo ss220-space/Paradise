@@ -253,3 +253,94 @@
 	TEST_ASSERT_EQUAL(pod.get_organ_slot(INTERNAL_ORGAN_HEART), heart, "change_dna() replaced the heart")
 	var/list/foreign = foreign_species_listeners(pod)
 	TEST_ASSERT_EQUAL(length(foreign), 0, "change_dna() left [length(foreign)] species instances other than the mob's own registered on it")
+
+/**
+ * Checks the mob that change_mob_type() made from `source`: it keeps the species instance its own type gave it and takes the rest of `source`'s DNA.
+ *
+ * Arguments:
+ * * new_mob - the mob change_mob_type() returned
+ * * source - the mob that changed type
+ * * expected_species - the species type of `new_mob`'s type
+ * * moth_listeners - how many moth listeners and cocoon actions `new_mob` must have
+ *
+ * Returns TRUE when every check passed.
+ */
+/datum/unit_test/room_test/species_dna_swap/proc/check_changed_type(mob/living/carbon/human/new_mob, mob/living/carbon/human/source, expected_species, moth_listeners)
+	var/case_name = "[source.dna.species.type] into [new_mob.type]"
+	TEST_ASSERT_EQUAL(new_mob.dna.species.type, expected_species, "[case_name] did not keep the new type's species")
+	TEST_ASSERT_NOTEQUAL(new_mob.dna.species, GLOB.species_prototypes[expected_species], "[case_name] gave the mob the shared prototype")
+	TEST_ASSERT_NOTEQUAL(new_mob.dna, source.dna, "[case_name] gave the new mob the old mob's DNA datum")
+	TEST_ASSERT_EQUAL(new_mob.dna.unique_enzymes, source.dna.unique_enzymes, "[case_name] did not copy the old mob's DNA")
+	var/list/foreign = foreign_species_listeners(new_mob)
+	TEST_ASSERT_EQUAL(length(foreign), 0, "[case_name] left [length(foreign)] species instances other than the mob's own registered on it")
+	TEST_ASSERT_EQUAL(length(species_listeners(new_mob, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)), moth_listeners, "[case_name] left the wrong number of moth listeners")
+	TEST_ASSERT_EQUAL(count_actions(new_mob, /datum/action/innate/cocoon), moth_listeners, "[case_name] left the wrong number of cocoon actions")
+	return TRUE
+
+/// Checks the admin "make human" and "make monkey" options and a typed human path (change_mob_type()).
+/datum/unit_test/room_test/species_dna_swap/change_mob_type
+
+/datum/unit_test/room_test/species_dna_swap/change_mob_type/Run()
+	var/list/cases = list(
+		list(/datum/species/moth, /mob/living/carbon/human, /datum/species/human, 0),
+		list(/datum/species/human, /mob/living/carbon/human/moth, /datum/species/moth, 1),
+		list(/datum/species/moth, /mob/living/carbon/human/moth, /datum/species/moth, 1),
+		list(/datum/species/moth, /mob/living/carbon/human/lesser/monkey, /datum/species/monkey, 0),
+	)
+	for(var/list/test_case as anything in cases)
+		var/mob/living/carbon/human/source = make_human(test_case[1])
+		var/mob/living/carbon/human/new_mob = source.change_mob_type(test_case[2], null, null, FALSE, TRUE)
+		TEST_ASSERT(istype(new_mob, test_case[2]), "change_mob_type() did not make a [test_case[2]]")
+		check_changed_type(new_mob, source, test_case[3], test_case[4])
+		qdel(new_mob)
+
+	var/mob/living/carbon/human/old_mob = make_human(/datum/species/moth)
+	var/mob/living/carbon/human/new_human = old_mob.change_mob_type(/mob/living/carbon/human, null, null, TRUE, TRUE)
+	sleep(0.5 SECONDS)
+	TEST_ASSERT(QDELETED(old_mob), "change_mob_type() with delete_old_mob did not delete the old mob")
+	qdel(new_human)
+
+/// Checks that a mob made by change_mob_type() stays a monkey or a human after a gene check, whatever the old mob was.
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_monkey_block
+
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_monkey_block/Run()
+	var/list/cases = list(
+		list(/datum/species/human, /mob/living/carbon/human/lesser/monkey, /datum/species/monkey),
+		list(/datum/species/monkey, /mob/living/carbon/human, /datum/species/human),
+	)
+	for(var/list/test_case as anything in cases)
+		var/mob/living/carbon/human/source = make_human(test_case[1])
+		var/mob/living/carbon/human/new_mob = source.change_mob_type(test_case[2], null, null, FALSE, TRUE)
+		new_mob.check_genes()
+		TEST_ASSERT_EQUAL(new_mob.dna.species.type, test_case[3], "A gene check changed the species of a [test_case[2]] made from [test_case[1]]")
+		qdel(new_mob)
+
+/// Checks that a mob made by change_mob_type() from a grey loses the grey's own telepathy and that the grey keeps it.
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_drops_old_species_genes
+
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_drops_old_species_genes/Run()
+	var/mob/living/carbon/human/source = make_human(/datum/species/grey)
+	var/mob/living/carbon/human/new_mob = source.change_mob_type(/mob/living/carbon/human, null, null, FALSE, TRUE)
+	var/se_on = new_mob.dna.GetSEState(GLOB.remotetalkblock)
+	var/in_default = LAZYIN(new_mob.dna.default_blocks, GLOB.remotetalkblock)
+	new_mob.check_genes()
+	// Gene activation runs asynchronously.
+	sleep(1)
+	var/datum/dna/gene/remotetalk = GLOB.assigned_gene_blocks[GLOB.remotetalkblock]
+	var/active = remotetalk.is_active(new_mob)
+	qdel(new_mob)
+	TEST_ASSERT(!se_on, "A human made from a grey kept the grey's telepathy block on")
+	TEST_ASSERT(!in_default, "A human made from a grey kept the grey's telepathy block in its default blocks")
+	TEST_ASSERT(!active, "A gene check gave a human made from a grey the grey's telepathy")
+	TEST_ASSERT(source.dna.GetSEState(GLOB.remotetalkblock), "change_mob_type() turned off the old grey's telepathy block")
+	TEST_ASSERT(LAZYIN(source.dna.default_blocks, GLOB.remotetalkblock), "change_mob_type() removed telepathy from the old grey's default blocks")
+
+/// Checks that a grey made by change_mob_type() from a human has the grey's own telepathy block on.
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_sets_new_species_genes
+
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_sets_new_species_genes/Run()
+	var/mob/living/carbon/human/source = make_human(/datum/species/human)
+	var/mob/living/carbon/human/new_mob = source.change_mob_type(/mob/living/carbon/human/grey, null, null, FALSE, TRUE)
+	var/se_on = new_mob.dna.GetSEState(GLOB.remotetalkblock)
+	qdel(new_mob)
+	TEST_ASSERT(se_on, "A grey made from a human has the grey's telepathy block off")
