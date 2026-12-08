@@ -299,11 +299,12 @@ for _effect in tts_effects.EFFECTS:
 
 
 FAKE_FFMPEG = """#!/bin/sh
-# Stands in for ffmpeg: writes a partial output, then sleeps or fails depending on the input name.
+# Stands in for ffmpeg: writes a partial output, then sleeps, fails or succeeds depending on the input name.
 for last in "$@"; do :; done
 printf partial > "$last"
 case "$6" in
   *sleep*) exec sleep 10 ;;
+  *ok*) printf effect > "$last"; exit 0 ;;
   *) exit 3 ;;
 esac
 """
@@ -365,6 +366,60 @@ class FakeFfmpegTest(unittest.TestCase):
             _status, _result, output, _elapsed = self.run_fake(input_name, existing=b"fallback output")
             with open(output, "rb") as output_file:
                 self.assertEqual(output_file.read(), b"fallback output", input_name)
+
+
+class CacheMovedTest(unittest.TestCase):
+    """sound/tts_cache replaced after the service started, as when a server's cache moves behind a symlink."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="tts_effects_moved_")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.root = make_root(self.tmp, "root")
+        self.cache_link = os.path.join(self.root, "sound", "tts_cache")
+        fake = os.path.join(self.tmp, "fake_ffmpeg")
+        with open(fake, "w", encoding="utf-8") as fake_file:
+            fake_file.write(FAKE_FFMPEG)
+        os.chmod(fake, 0o755)
+        self.process, self.port = start_service("--root", self.root, "--ffmpeg", fake, "--timeout", "5")
+        self.addCleanup(stop_service, self.process)
+
+    def move_cache_behind_symlink(self):
+        moved = os.path.join(self.tmp, "moved_cache")
+        os.rename(self.cache_link, moved)
+        os.symlink(moved, self.cache_link)
+        seed_dir = os.path.join(moved, "Seed")
+        with open(os.path.join(seed_dir, "ok.ogg"), "wb") as input_file:
+            input_file.write(b"input")
+        return seed_dir
+
+    def test_cache_turned_into_symlink_after_start(self):
+        seed_dir = self.move_cache_behind_symlink()
+        status, result = post(self.port, {"effect": "radio", "input": "sound/tts_cache/Seed/ok.ogg",
+                                          "output": "sound/tts_cache/Seed/ok_radio.ogg"})
+        self.assertEqual((status, result), (200, {"ok": True}))
+        with open(os.path.join(seed_dir, "ok_radio.ogg"), "rb") as output_file:
+            self.assertEqual(output_file.read(), b"effect")
+
+    def test_symlink_escape_rejected_after_move(self):
+        seed_dir = self.move_cache_behind_symlink()
+        outside = os.path.join(self.tmp, "outside")
+        os.makedirs(outside)
+        with open(os.path.join(outside, "ok.ogg"), "wb") as outside_file:
+            outside_file.write(b"input")
+        os.symlink(os.path.join(outside, "ok.ogg"), os.path.join(seed_dir, "escape_ok.ogg"))
+        os.symlink(outside, os.path.join(seed_dir, "out"))
+        for payload in (
+            {"effect": "radio", "input": "sound/tts_cache/Seed/escape_ok.ogg", "output": "sound/tts_cache/Seed/x.ogg"},
+            {"effect": "radio", "input": "sound/tts_cache/Seed/ok.ogg", "output": "sound/tts_cache/Seed/out/x.ogg"},
+        ):
+            self.assertEqual(post(self.port, payload), (400, {"ok": False, "error": "path outside cache"}), payload)
+        self.assertEqual(os.listdir(outside), ["ok.ogg"])
+
+    def test_cache_removed_after_start(self):
+        os.rename(self.cache_link, os.path.join(self.tmp, "gone"))
+        status, result = post(self.port, {"effect": "radio", "input": "sound/tts_cache/Seed/ok.ogg",
+                                          "output": "sound/tts_cache/Seed/ok_radio.ogg"})
+        self.assertEqual((status, result), (500, {"ok": False, "error": "cache directory missing"}))
 
 
 class FilterParityTest(unittest.TestCase):
