@@ -35,6 +35,7 @@
 #include "test_elements.dm"
 #include "test_emotes.dm"
 #include "test_escape_menu_reload.dm"
+#include "test_flat_icon_states_cache.dm"
 #include "test_flick_overlay_client_refs.dm"
 #include "test_gas_analyzer_scan.dm"
 #include "test_gas_reaction_results.dm"
