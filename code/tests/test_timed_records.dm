@@ -222,4 +222,13 @@
 	TEST_ASSERT_EQUAL(length(records), 6, "a merge spread a record whose text is a list")
 	TEST_ASSERT_EQUAL(records[6], nested, "a merge changed a record whose text is a list")
 
+	// Lines show whole seconds, so records a few deciseconds apart are the same line
+	var/list/same_second = list(10 HOURS + 1, "r77 same")
+	merge_timed_records(same_second, list(10 HOURS + 9, "r77 same", 10 HOURS + 1 SECONDS, "r77 same"))
+	TEST_ASSERT_EQUAL(jointext(same_second, "|"), "[10 HOURS + 1]|r77 same|[10 HOURS + 1 SECONDS]|r77 same", "a merge of records within one second")
+
+	var/list/mixed = list(5, "r77 mixed")
+	merge_timed_records(mixed, list(null, "r77 mixed"))
+	TEST_ASSERT_EQUAL(length(mixed), 4, "a merge dropped an untimed record whose text a record in the first second holds")
+
 #undef TIMED_RECORDS_TEST_TRAIT

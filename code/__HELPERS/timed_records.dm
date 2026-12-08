@@ -10,7 +10,7 @@
 	records += text
 
 /**
- * Appends to `target` each record of `source` that `target` doesn't already hold with the same time and text.
+ * Appends to `target` each record of `source` that `target` doesn't already hold with the same text in the same second.
  * Records stay whole and in order, and transferring the same records again adds nothing.
  */
 /proc/merge_timed_records(list/target, list/source)
@@ -21,7 +21,7 @@
 	for(var/i in 1 to length(target) - 1 step 2)
 		var/text = target[i + 1]
 		if(istext(text))
-			LAZYADD(held_times[text], target[i])
+			LAZYADD(held_times[text], timed_record_second(target[i]))
 	for(var/i in 1 to length(source) - 1 step 2)
 		var/time = source[i]
 		var/text = source[i + 1]
@@ -29,11 +29,16 @@
 		if(!istext(text))
 			target += list(time, text)
 			continue
-		if(time in held_times[text])
+		var/second = timed_record_second(time)
+		if(second in held_times[text])
 			continue
 		target += time
 		target += text
-		LAZYADD(held_times[text], time)
+		LAZYADD(held_times[text], second)
+
+/// Returns the whole second a record's `time` falls in, the precision its line shows; an untimed record's null stays null.
+/proc/timed_record_second(time)
+	return isnum(time) ? round(time / (1 SECONDS)) : time
 
 /**
  * Turns timed records into `"[YYYY-MM-DDThh:mm:ss]text"` lines in the time zone `timezone` (hours from UTC);
