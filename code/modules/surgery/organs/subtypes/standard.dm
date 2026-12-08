@@ -597,7 +597,7 @@
 /obj/item/organ/external/head/remove(mob/living/user, special = ORGAN_MANIPULATION_DEFAULT, ignore_children = FALSE)
 	if(owner && special == ORGAN_MANIPULATION_DEFAULT)
 		if(!istype(dna))
-			dna = owner.dna.Clone()
+			dna = owner.dna.Clone(share_species = TRUE)
 		get_icon()
 		name = "[dna.real_name]’s head"
 		if(ru_names)
