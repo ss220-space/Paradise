@@ -12,9 +12,11 @@
 	name = "FPV drone"
 	desc = "Небольшой маневренный дрон с камерой и четырьмя винтами. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
 	icon = 'icons/obj/drone.dmi'
-	icon_state = "fpv_small"
+	icon_state = "fpv"
 	w_class = WEIGHT_CLASS_SMALL
 	gender = MALE
+	/// Grenade attached to the drone. It primes only when the flying drone crashes into something.
+	var/obj/item/grenade/attached_grenade
 
 /obj/item/fpv_drone/get_ru_names()
 	return alist(
@@ -26,13 +28,64 @@
 		PREPOSITIONAL = "FPV-дроне",
 	)
 
+/obj/item/fpv_drone/examine(mob/user)
+	. = ..()
+	if(attached_grenade)
+		. += span_notice("К дрону прикреплена [attached_grenade.declent_ru(NOMINATIVE)].")
+
+/obj/item/fpv_drone/update_icon_state()
+	icon_state = attached_grenade ? "fpv_payload" : initial(icon_state)
+
 /obj/item/fpv_drone/attackby(obj/item/tool, mob/user, params)
+	if(isgrenade(tool))
+		if(attached_grenade)
+			balloon_alert(user, "граната уже прикреплена")
+			return ATTACK_CHAIN_PROCEED
+		if(!user.drop_transfer_item_to_loc(tool, src))
+			return ..()
+		attach_grenade(tool)
+		balloon_alert(user, "граната прикреплена")
+		return ATTACK_CHAIN_BLOCKED_ALL
+
 	if(!istype(tool, /obj/item/fpv_radio_control))
 		return ..()
 
 	var/obj/item/fpv_radio_control/controller = tool
 	controller.link_drone(src, user)
 	return ATTACK_CHAIN_BLOCKED_ALL
+
+/obj/item/fpv_drone/screwdriver_act(mob/living/user, obj/item/tool)
+	if(!attached_grenade)
+		return ..()
+
+	detach_grenade(drop_location())
+	tool.play_tool_sound(src)
+	balloon_alert(user, "граната откручена")
+	return TRUE
+
+/obj/item/fpv_drone/proc/attach_grenade(obj/item/grenade/grenade)
+	attached_grenade = grenade
+	grenade.forceMove(src)
+	update_icon(UPDATE_ICON_STATE)
+
+/obj/item/fpv_drone/proc/detach_grenade(atom/destination)
+	if(!attached_grenade)
+		return
+	var/obj/item/grenade/grenade = attached_grenade
+	attached_grenade = null
+	update_icon(UPDATE_ICON_STATE)
+	if(destination)
+		grenade.forceMove(destination)
+
+/obj/item/fpv_drone/Destroy()
+	if(attached_grenade)
+		var/atom/drop_point = drop_location()
+		if(drop_point)
+			attached_grenade.forceMove(drop_point)
+		else
+			QDEL_NULL(attached_grenade)
+		attached_grenade = null
+	return ..()
 
 /obj/item/fpv_drone/proc/launch(obj/item/fpv_radio_control/controller, mob/pilot)
 	var/turf/launch_turf = get_turf(src)
@@ -41,6 +94,10 @@
 
 	var/mob/fpv_drone/flying_drone = new /mob/fpv_drone(launch_turf)
 	flying_drone.dir = dir
+	if(attached_grenade)
+		var/obj/item/grenade/grenade = attached_grenade
+		attached_grenade = null
+		flying_drone.attach_grenade(grenade)
 	flying_drone.start_flight(pilot, controller)
 	qdel(src)
 
@@ -134,7 +191,7 @@
 	name = "FPV drone"
 	desc = "Небольшой квадрокоптер с камерой на подвесе. Винты задорно гудят."
 	icon = 'icons/obj/drone.dmi'
-	icon_state = "drone_43_m"
+	icon_state = "drone"
 	layer = FLY_LAYER
 	density = FALSE
 	movement_type = FLYING
@@ -154,9 +211,11 @@
 	var/collision_damage_min = 10
 	/// Maximum brute damage dealt to a mob the drone crashes into.
 	var/collision_damage_max = 15
-	/// Sub-pixel remainder of the horizontal movement that has not been turned into a step offset yet.
+	/// Grenade attached to the flying drone. Primed when the drone crashes.
+	var/obj/item/grenade/attached_grenade
+	/// Sub-pixel remainder of the horizontal movement that has not been turned into a pixel offset yet.
 	var/subpixel_x = 0
-	/// Sub-pixel remainder of the vertical movement that has not been turned into a step offset yet.
+	/// Sub-pixel remainder of the vertical movement that has not been turned into a pixel offset yet.
 	var/subpixel_y = 0
 	/// Mob currently at the controller. Cleared when the flight ends.
 	var/mob/pilot
@@ -179,9 +238,39 @@
 		PREPOSITIONAL = "FPV-дроне",
 	)
 
+/mob/fpv_drone/examine(mob/user)
+	. = ..()
+	if(attached_grenade)
+		. += span_notice("К дрону прикреплена [attached_grenade.declent_ru(NOMINATIVE)].")
+
 /// The drone reads held keys itself in [/mob/fpv_drone/proc/get_thrust], and the pilot must not walk meanwhile.
 /mob/fpv_drone/keyLoop(client/user)
 	return FALSE
+
+/mob/fpv_drone/proc/attach_grenade(obj/item/grenade/grenade)
+	attached_grenade = grenade
+	grenade.forceMove(src)
+	icon_state = "drone_payload"
+
+/mob/fpv_drone/proc/detach_grenade(atom/destination)
+	if(!attached_grenade)
+		return
+	var/obj/item/grenade/grenade = attached_grenade
+	attached_grenade = null
+	icon_state = "drone"
+	if(destination)
+		grenade.forceMove(destination)
+
+/mob/fpv_drone/proc/prime_grenade()
+	if(!attached_grenade)
+		return
+	var/obj/item/grenade/grenade = attached_grenade
+	attached_grenade = null
+	icon_state = "drone"
+	var/turf/impact_turf = get_turf(src)
+	if(impact_turf)
+		grenade.forceMove(impact_turf)
+	grenade.prime()
 
 /// Invisible eye the pilot looks through while flying.
 /mob/camera/fpv
@@ -333,6 +422,9 @@
 /mob/fpv_drone/proc/crash()
 	if(ending_flight)
 		return
+	prime_grenade()
+	if(QDELETED(src))
+		return
 	if(!QDELETED(pilot))
 		to_chat(pilot, span_userdanger("FPV-дрон врезается в препятствие и разлетается на куски!"))
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] с грохотом врезается в препятствие и разлетается на куски!"))
@@ -383,6 +475,7 @@
 		controller.flying_drone = null
 
 	if(!land)
+		detach_grenade(get_turf(src))
 		return
 
 	var/turf/landing_turf = get_turf(src)
@@ -391,6 +484,11 @@
 
 	var/obj/item/fpv_drone/landed_drone = new(landing_turf)
 	landed_drone.dir = dir
+	if(attached_grenade)
+		var/obj/item/grenade/grenade = attached_grenade
+		attached_grenade = null
+		icon_state = "drone"
+		landed_drone.attach_grenade(grenade)
 	if(!QDELETED(controller))
 		controller.link_drone(landed_drone)
 
