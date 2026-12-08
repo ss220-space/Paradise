@@ -16,6 +16,7 @@
 	var/resistance_flags = NONE
 	var/flags_ricochet = NONE
 	var/list/fingerprints
+	/// Touch pairs: station time of the touch as a number, then the full print. See [/proc/add_touch_record]
 	var/list/fingerprints_time
 	var/list/fingerprintshidden
 	var/fingerprintslast = null
@@ -169,6 +170,7 @@
 
 	/// List of fibers that this atom has
 	var/list/suit_fibers
+	/// Touch pairs: station time of the touch as a number, then the fibre text. See [/proc/add_touch_record]
 	var/list/time_of_touch
 
 	var/smooth = NONE
@@ -918,9 +920,7 @@
 
 		// Add the fingerprints
 		fingerprints[full_print] = full_print
-		fingerprints_time += "[station_time_timestamp()] — [full_print]"
-		if(length(fingerprints_time) > 20)
-			fingerprints_time -= fingerprints_time[1]
+		add_touch_record(fingerprints_time, full_print)
 
 		return TRUE
 	else
@@ -951,7 +951,8 @@
 	if(fingerprints)
 		A.fingerprints |= fingerprints.Copy() //detective
 	if(fingerprints_time)
-		A.fingerprints_time |= fingerprints_time.Copy()
+		A.fingerprints_time += fingerprints_time.Copy()
+		trim_touch_records(A.fingerprints_time)
 	if(fingerprintshidden)
 		A.fingerprintshidden |= fingerprintshidden.Copy() //admin
 	A.fingerprintslast = fingerprintslast
@@ -1100,23 +1101,50 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 			GLOB.blood_splatter_icons["[blood_color]"] = params
 		add_filter("blood_splatter", 1, params)
 
-/atom/proc/add_vomit_floor(toxvomit = FALSE, green = FALSE, type_override)
+/turf/proc/add_vomit_floor(mob/living/vomiter, vomit_type = /obj/effect/decal/cleanable/vomit, vomit_flags, purge_ratio = 0.1)
 	playsound(src, 'sound/effects/splat.ogg', 50, TRUE)
-	if(!isspaceturf(src))
-		var/type = green ? /obj/effect/decal/cleanable/vomit/green : /obj/effect/decal/cleanable/vomit
-		var/vomit_reagent = green ? /datum/reagent/greenvomit : /datum/reagent/vomit
-		if(type_override)
-			type = type_override
-		for(var/obj/effect/decal/cleanable/vomit/V in get_turf(src))
-			if(V.type == type)
-				V.reagents.add_reagent(vomit_reagent, 5)
-				return
+	var/turf/spawn_location = get_turf(src)
+	if(isspaceturf(spawn_location))
+		return
+	new vomit_type(spawn_location, vomiter?.get_static_viruses())
+	/*
+	// if the vomit combined, apply toxicity and reagents to the old vomit
+	if(QDELETED(throw_up))
+		throw_up = locate() in src
 
-		var/obj/effect/decal/cleanable/vomit/this = new type(src)
+	if(isnull(throw_up))
+		return
 
-		// Make toxins vomit look different
-		if(toxvomit)
-			this.icon_state = "vomittox_[pick(1, 4)]"
+	if(!iscarbon(vomiter) || (purge_ratio == 0))
+		return
+
+	clear_reagents_to_vomit_pool(vomiter, throw_up, purge_ratio)
+	*/
+
+/*
+/proc/clear_reagents_to_vomit_pool(mob/living/carbon/owner, obj/effect/decal/cleanable/vomit/vomit, purge_ratio = 0.1)
+	var/obj/item/organ/stomach/belly = owner.get_organ_slot(ORGAN_SLOT_STOMACH)
+	if(!belly?.reagents.total_volume)
+		return
+
+	var/chemicals_lost = belly.reagents.total_volume * purge_ratio
+	if(vomit.reagents)
+		vomit.reagents.maximum_volume += chemicals_lost
+	else
+		vomit.create_reagents(chemicals_lost)
+
+	belly.reagents.trans_to(vomit, chemicals_lost, transferred_by = owner)
+	// Clear the stomach of anything even not food
+	for(var/bile in belly.reagents.reagent_list)
+		var/datum/reagent/reagent = bile
+		if(!belly.food_reagents[reagent.type])
+			belly.reagents.remove_reagent(reagent.type, min(reagent.volume, 10))
+			continue
+
+		var/bit_vol = reagent.volume - belly.food_reagents[reagent.type]
+		if(bit_vol > 0)
+			belly.reagents.remove_reagent(reagent.type, min(bit_vol, 10))
+*/
 
 /atom/proc/get_global_map_pos()
 	if(!islist(GLOB.global_map) || isemptylist(GLOB.global_map))

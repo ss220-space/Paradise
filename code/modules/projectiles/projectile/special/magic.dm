@@ -370,7 +370,16 @@
 	. = ..()
 	wabbajack(change)
 
-/proc/wabbajack(mob/living/M)
+/**
+ * Turns a living mob into a random new mob and deletes the old one.
+ *
+ * Arguments:
+ * * M - the mob to transform
+ * * forced_outcome - the outcome to take instead of a random one ("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК" or "ЖИВОТНОЕ"), for tests
+ *
+ * Returns the new mob, or null when the mob can't be transformed.
+ */
+/proc/wabbajack(mob/living/M, forced_outcome)
 	if(istype(M) && M.stat == DEAD || HAS_TRAIT(M, TRAIT_NO_TRANSFORM))
 		return
 
@@ -402,7 +411,7 @@
 	var/briefing_msg
 	var/is_new_mind = FALSE
 
-	var/randomize = pick("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК", "ЖИВОТНОЕ")
+	var/randomize = forced_outcome || pick("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК", "ЖИВОТНОЕ")
 	switch(randomize)
 		if("РОБОТ")
 			is_new_mind = TRUE
@@ -418,9 +427,10 @@
 			new_mob.invisibility = 0
 			new_mob.job = JOB_TITLE_CYBORG
 			var/mob/living/silicon/robot/Robot = new_mob
+			QDEL_NULL(Robot.mmi)
 			if(ishuman(M))
-				Robot.mmi = new /obj/item/mmi(new_mob)
-				Robot.mmi.transfer_identity(M)	//Does not transfer key/client.
+				var/mob/living/carbon/human/human_target = M
+				Robot.mmi = human_target.create_cyborg_mmi(new_mob)
 			else
 				Robot.mmi = new /obj/item/mmi/robotic_brain(new_mob)
 				Robot.mmi.brainmob.timeofhostdeath = M.timeofdeath

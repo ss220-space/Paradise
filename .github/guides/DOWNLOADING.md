@@ -1,12 +1,12 @@
 # Info
 
-This document contains all the relevant information for downloading and running your own ParaCode server.
+This document contains all the relevant information for downloading and running your own SS1984 server.
 
 ## GETTING THE CODE
 
 The simplest way to obtain the code is using the github .zip feature.
 
-Click [here](https://github.com/ParadiseSS13/Paradise/archive/master.zip) to get the latest code as a .zip file, then unzip it to wherever you want.
+Click [here](https://github.com/ss220-space/Paradise/archive/refs/heads/master220.zip) to get the latest code as a .zip file, then unzip it to wherever you want.
 
 The more complicated and easier to update method is using git.
 You'll need to download git or some client from [here](http://git-scm.com/).
@@ -14,7 +14,7 @@ When that's installed, right click in any folder and click on "Git Bash".
 When that opens, type in:
 
 ```sh
-    git clone https://github.com/ParadiseSS13/Paradise.git
+    git clone https://github.com/ss220-space/Paradise.git
 ```
 
 (hint: hold down ctrl and press insert to paste into git bash)
@@ -27,9 +27,17 @@ First-time installation should be fairly straightforward.
 First, you'll need BYOND installed. We're going to assume you already did this
 
 This is a sourcecode-only release, so the next step is to compile the server files.
-Open paradise.dme by double-clicking it, open the Build menu, and click compile.
+Building from the Dream Maker IDE (opening paradise.dme and clicking Build → Compile) is not supported: it skips the TGUI interfaces and other build steps.
+Use the build script instead:
+
+- Windows: double-click `BUILD.cmd` in the repository root.
+- Linux: run `tools/build/build.sh` from the repository root.
+- VS Code: press Ctrl+Shift+B.
+
+The script uses `bun` from `PATH` or installs the pinned version on first run, builds the TGUI interfaces and then compiles `paradise.dmb`.
+Run `tools/build/build.sh --help` to list the other build targets.
 This'll take a little while, and if everything's done right,
-you'll get a message like this:
+the end of the output will contain a message like this:
 
 ```sh
     saving paradise.dmb (DEBUG mode)
@@ -62,21 +70,22 @@ where the BYOND key must be in lowercase and the admin rank must be properly cap
 There are a bunch more admin ranks, but these two should be enough for most servers,
 assuming you have trustworthy admins. You can define your own ranks in `admin_ranks.txt`
 
-Finally, to start the server,
-run Dream Daemon and enter the path to your compiled paradise.dmb file.
-Make sure to set the port to the one you specified in the config.txt,
+Finally, to start the server, double-click `RUN_SERVER.cmd` (Windows) or run `tools/build/build.sh server` (Linux).
+It builds the code if needed and starts Dream Daemon in 'Trusted' mode on port 1337; pass `--port=<port>` to use another one.
+You can also run Dream Daemon yourself: enter the path to your compiled paradise.dmb file,
+set the port to the one you specified in the config.txt,
 and set the Security box to 'Trusted'.
 Then press GO and the server should start up and be ready to join.
 
 ## Installation (Linux)
 
-The code is fully able to run on linux, however windows is still the recommended platform. The libraries we use for external functions (RUSTG and MILLA) require some extra dependencies.
+The code is fully able to run on linux, however windows is still the recommended platform. The libraries we use for external functions (RUSTG and our own `rustlibs`) require some extra dependencies.
 
-For debian, please download the latest RUSTG release from [https://github.com/ParadiseSS13/rust-g](https://github.com/ParadiseSS13/rust-g), run the following: `apt-get install libssl-dev:i386 pkg-config:i386 zlib1g-dev:i386`.
+For debian, please download the latest RUSTG release from [https://github.com/ss220-space/rust-g-tg](https://github.com/ss220-space/rust-g-tg), run the following: `apt-get install libssl-dev:i386 pkg-config:i386 zlib1g-dev:i386`.
 
 After installing these packages, RUSTG should be able to build and function as intended. Build instructions are on the RUSTG page. We assume that if you are hosting on linux, you know what you are doing.
 
-Once you've built RUSTG, you can build MILLA similarly, just go into the `rust/` directory and run `cargo build --release --target=i686-unknown-linux-gnu`.
+A prebuilt `librustlibs.so` is tracked in the repository root, so building `rustlibs` is optional. To build it yourself (for example, after changing the Rust code), go into the `rust/` directory and run `cargo build --release --target=i686-unknown-linux-gnu`. The server prefers the resulting `rust/target/i686-unknown-linux-gnu/release/librustlibs.so` over the tracked copy.
 
 ## UPDATING
 
@@ -97,7 +106,4 @@ When you have done this, you'll need to recompile the code, but then it should w
 The SQL backend is required for storing character saves, preferences, administrative data, and many other things.
 We recommend running a database if your server is going to be used as more than just a local test server.
 Your SQL server details go in `config/dbconfig.txt`,
-and the SQL schema is in `SQL/paradise_schema.sql` or `SQL/paradise_schema_prefix.sql`,
-depending on if you want table prefixes.
-More detailed setup instructions are located on our wiki:
-https://www.paradisestation.org/wiki/index.php/Setting_up_the_Database
+and the SQL schema is in `SQL/paradise_schema.sql`.
