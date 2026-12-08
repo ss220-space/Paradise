@@ -1,6 +1,14 @@
 /// `getFlatIcon()` and `icon_state_dir_count()` answer "does this state have directions" as BYOND's per-direction extraction does,
 /// and no call with an /icon object adds a key to `GLOB.icon_states_cache` or `GLOB.icon_states_cache_lookup`.
 /datum/unit_test/flat_icon_states_cache
+	/// The nameless resource file the test adds to the icon states caches, removed in `Destroy()`
+	var/rsc_icon
+
+/datum/unit_test/flat_icon_states_cache/Destroy()
+	if(!isnull(rsc_icon))
+		GLOB.icon_states_cache -= rsc_icon
+		GLOB.icon_states_cache_lookup -= rsc_icon
+	return ..()
 
 /datum/unit_test/flat_icon_states_cache/Run()
 	// beach.dmi: "water" has 1 dir, "beach-corner" 4, "beach" 8. syndirat.dmi: "syndirat" has 4 dirs in a normal and a movement state of the same name, "syndirat_dead" 1.
@@ -10,6 +18,10 @@
 		icon_states_fast(file)
 		check_dir_counts(file, "[file]")
 	check_dir_counts(icon('icons/turf/beach.dmi'), "runtime-built icon of beach.dmi")
+	TEST_ASSERT_EQUAL(icon_state_dir_count('icons/turf/beach.dmi', "water"), 1, "icon_state_dir_count() of beach.dmi 'water'")
+	TEST_ASSERT_EQUAL(icon_state_dir_count('icons/turf/beach.dmi', "beach-corner"), 4, "icon_state_dir_count() of beach.dmi 'beach-corner'")
+	TEST_ASSERT_EQUAL(icon_state_dir_count('icons/turf/beach.dmi', "beach"), 8, "icon_state_dir_count() of beach.dmi 'beach'")
+	TEST_ASSERT_EQUAL(icon_state_dir_count('icons/mob/syndirat.dmi', "syndirat"), 4, "icon_state_dir_count() of syndirat.dmi 'syndirat'")
 
 	check_flat_dir('icons/turf/beach.dmi', "water", FALSE)
 	check_flat_dir('icons/turf/beach.dmi', "beach-corner", TRUE)
@@ -39,20 +51,20 @@
 	var/icon/changed_icon = icon('icons/turf/beach.dmi')
 	changed_icon.Blend(rgb(1, 1, 1), ICON_ADD)
 	var/image/holder = image(changed_icon)
-	var/rsc_icon = holder.icon
+	rsc_icon = holder.icon
 	if(length("[rsc_icon]"))
 		TEST_FAIL("A runtime-built icon got the resource name '[rsc_icon]', so the icon_states() path is not covered")
 		return
 	check_dir_counts(rsc_icon, "nameless resource of beach.dmi")
+	// BYOND's extraction can't tell 4 directions from 8, so a nameless resource reports 4 for the 8-direction state
+	TEST_ASSERT_EQUAL(icon_state_dir_count(rsc_icon, "beach"), 4, "icon_state_dir_count() of nameless resource state 'beach'")
 	var/list/stored_dirs = GLOB.icon_states_cache_lookup[rsc_icon]
 	TEST_ASSERT(islist(stored_dirs), "A nameless resource file got no states cache entry")
 	for(var/state in stored_dirs)
 		// -1 is icons.dm's ICON_STATE_DIRS_UNKNOWN, undefined outside that file
 		TEST_ASSERT(stored_dirs[state] != -1, "The BYOND direction check of nameless resource state '[state]' was not stored, so it reruns on every call")
-	GLOB.icon_states_cache -= rsc_icon
-	GLOB.icon_states_cache_lookup -= rsc_icon
 
-/// Compares `icon_state_dir_count()` with the check `getFlatIcon()` made before it, for every state of `file`.
+/// Checks that `icon_state_dir_count() > 1` matches BYOND's per-direction state extraction for every state of `file`.
 /// A missing state is only checked for 0: `getFlatIcon()` never asks about one, and BYOND's extraction of a missing state isn't empty.
 /datum/unit_test/flat_icon_states_cache/proc/check_dir_counts(file, label)
 	var/list/states = icon_states(file)

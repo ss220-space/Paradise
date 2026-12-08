@@ -770,6 +770,8 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 #define IS_ICON_STATES_CACHE_KEY(file) (istext(file) || isfile(file))
 /// Direction count of a state read by BYOND's `icon_states()`, before `icon_state_dir_count()` resolves it. Truthy and not 1, which is TRUE.
 #define ICON_STATE_DIRS_UNKNOWN -1
+/// Direction count `icon_state_dir_count()` gives a directional state that only BYOND can read: BYOND tells directional from not, but not 4 from 8.
+#define ICON_STATE_DIRS_BYOND_DIRECTIONAL 4
 
 /// Checks whether a given icon state exists in a given icon file. If `file` and `state` both exist,
 /// this will return `TRUE` - otherwise, it will return `FALSE`.
@@ -801,7 +803,7 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 	return GLOB.icon_states_cache[file]
 
 /// Returns how many directions `state` has in `file`: 0 if the state is missing, 1 for a one-direction state, more than 1 otherwise.
-/// The exact count (4 or 8) is known only when rustg can read the file; for other icons a directional state returns 4.
+/// The exact count (4 or 8) is known only when rustg can read the file; for other icons a directional state returns `ICON_STATE_DIRS_BYOND_DIRECTIONAL`.
 /proc/icon_state_dir_count(file, state)
 	if(isnull(file) || isnull(state))
 		return 0
@@ -820,7 +822,7 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 		var/directional = length(icon_states(icon(file, state, NORTH))) \
 			|| length(icon_states(icon(file, state, EAST))) \
 			|| length(icon_states(icon(file, state, WEST)))
-		dirs = directional ? 4 : 1
+		dirs = directional ? ICON_STATE_DIRS_BYOND_DIRECTIONAL : 1
 		state_dirs[state] = dirs
 	return dirs
 
@@ -840,6 +842,8 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 		states += istate
 		state_dirs[istate] = ICON_STATE_DIRS_UNKNOWN
 
+/// Reads the states of `file` into `GLOB.icon_states_cache` and `GLOB.icon_states_cache_lookup`, replacing any entry it had.
+/// `file` must be a file path or a resource file: an /icon object would add a key forever, so it crashes instead.
 /proc/compile_icon_states_cache(file)
 	if(!IS_ICON_STATES_CACHE_KEY(file))
 		CRASH("compile_icon_states_cache() got [file], which is not an icon file; /icon objects must not key the cache")
@@ -851,6 +855,7 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 
 #undef IS_ICON_STATES_CACHE_KEY
 #undef ICON_STATE_DIRS_UNKNOWN
+#undef ICON_STATE_DIRS_BYOND_DIRECTIONAL
 
 /// Functions the same as `/proc/icon_exists()`, but with the addition of a stack trace if the
 /// specified file or state doesn't exist.
