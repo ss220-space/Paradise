@@ -87,7 +87,7 @@
 	attacktext = "бьёт"
 	attack_sound = 'sound/hallucinations/growl1.ogg'
 	atmos_requirements = null
-	unsuitable_atmos_damage = 10
+	unsuitable_atmos_damage = 5
 	robust_searching = TRUE
 	stat_attack = UNCONSCIOUS
 	gold_core_spawnable = HOSTILE_SPAWN

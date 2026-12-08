@@ -400,6 +400,9 @@
 /datum/milla_safe/vine_gas_eater
 
 /datum/milla_safe/vine_gas_eater/on_run(obj/structure/spacevine/vine, gas_type)
+	// The vine can be destroyed between the mutation's process and this callback.
+	if(QDELETED(vine))
+		return
 	var/turf/tile = get_turf(vine)
 	var/datum/gas_mixture/environment = get_turf_air(tile)
 	if(!environment.moles[gas_type])
