@@ -503,7 +503,7 @@
 
 /datum/action/cooldown/spell/aoe/revenant/hallucinations/cast_on_thing_in_aoe(atom/victim, atom/caster)
 	var/mob/living/carbon/human/target = victim
-	target.AdjustHallucinate(10 + 10 * spell_level, bound_upper = 120 SECONDS) //Lets not let them get more than 2 minutes of hallucinations
+	target.AdjustHallucinate((10 + 10 * spell_level) SECONDS, bound_upper = 120 SECONDS) //Lets not let them get more than 2 minutes of hallucinations
 	if(spell_level >= 3)
 		target.apply_status_effect(/datum/status_effect/revenant_hallucinations, owner)
 	new /obj/effect/temp_visual/revenant(get_turf(target))
