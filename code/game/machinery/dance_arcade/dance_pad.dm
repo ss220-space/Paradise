@@ -38,6 +38,9 @@
 	RefreshParts()
 
 /obj/machinery/dance_pad/Destroy()
+	if(pad_flash_timer_id)
+		deltimer(pad_flash_timer_id)
+		pad_flash_timer_id = null
 	release_dancer(step_off_pad = FALSE)
 	unlink_from_arcade()
 	return ..()
@@ -205,6 +208,9 @@
 
 /obj/machinery/dance_pad/user_unbuckle_mob(mob/living/buckled_mob, mob/user)
 	if(buckled_mob == current_dancer && linked_arcade_machine?.is_session_active())
+		if(linked_arcade_machine.obj_flags & EMAGGED)
+			to_chat(user, span_userdanger("Фиксаторы платформы намертво заблокированы — сбежать до конца трека невозможно!"))
+			return null
 		linked_arcade_machine.stop_current_session(interrupted = TRUE)
 		return buckled_mob
 	return ..()

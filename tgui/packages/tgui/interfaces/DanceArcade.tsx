@@ -50,6 +50,8 @@ type DanceArcadeData = {
   selected_track_id: string;
   music_volume: number;
   sfx_volume: number;
+  reverse_scroll: boolean;
+  is_emagged: boolean;
   in_party: boolean;
   is_user_ready: boolean;
   party_max_size: number;
@@ -68,6 +70,8 @@ export const DanceArcade = (props: unknown) => {
     selected_track_id,
     music_volume = 35,
     sfx_volume = 35,
+    reverse_scroll = false,
+    is_emagged = false,
     in_party,
     is_user_ready,
     party_max_size = 4,
@@ -249,6 +253,18 @@ export const DanceArcade = (props: unknown) => {
                     }
                   />
                 </LabeledList.Item>
+                <LabeledList.Item label="Направление стрелок">
+                  <Button
+                    icon={reverse_scroll ? 'arrow-up' : 'arrow-down'}
+                    selected={Boolean(reverse_scroll)}
+                    disabled={isSessionActive}
+                    onClick={() => act('toggle_reverse_scroll')}
+                  >
+                    {reverse_scroll
+                      ? 'Снизу вверх (Upscroll)'
+                      : 'Сверху вниз (Downscroll)'}
+                  </Button>
+                </LabeledList.Item>
               </LabeledList>
             </Section>
 
@@ -312,7 +328,12 @@ export const DanceArcade = (props: unknown) => {
                                               }
                                             : undefined
                                         }
-                                        disabled={isSessionActive}
+                                        disabled={
+                                          isSessionActive ||
+                                          (Boolean(is_emagged) &&
+                                            (variant.difficulty === 'Легкий' ||
+                                              variant.difficulty === 'Средний'))
+                                        }
                                         onClick={() =>
                                           act('select_track', {
                                             track_id: variant.id,
@@ -393,9 +414,12 @@ export const DanceArcade = (props: unknown) => {
                   lineHeight={2.5}
                   fontSize="15px"
                   icon="stop"
+                  disabled={Boolean(is_emagged)}
                   onClick={() => act('stop_game')}
                 >
-                  Остановить текущую сессию
+                  {is_emagged
+                    ? 'ВЫХОД ЗАБЛОКИРОВАН'
+                    : 'Остановить текущую сессию'}
                 </Button>
               )}
             </Section>
