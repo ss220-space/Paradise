@@ -76,6 +76,27 @@
 
 	TEST_ASSERT_NULL(menu.owner, "The spawners menu kept its deleted ghost in owner")
 
+/// Checks that a ghost reuses one mini-games explorer, and that the explorer and the ghost let go of each other once the ghost is deleted.
+/datum/unit_test/room_test/minigames_explorer_forgets_deleted_ghost
+
+/datum/unit_test/room_test/minigames_explorer_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	// The verb itself runs its body asynchronously through SSverbs, so the test calls the body.
+	ghost.__gvb_open_minigames_menu()
+	var/datum/minigames_explorer/explorer = ghost.minigames_explorer
+	TEST_ASSERT_NOTNULL(explorer, "Opening the mini-games menu made no explorer")
+	TEST_ASSERT_EQUAL(explorer.owner, ghost, "The mini-games explorer did not take its ghost")
+	ghost.__gvb_open_minigames_menu()
+	TEST_ASSERT_EQUAL(ghost.minigames_explorer, explorer, "Opening the mini-games menu again made a new explorer")
+
+	qdel(ghost)
+
+	TEST_ASSERT(QDELETED(explorer), "The mini-games explorer outlived its deleted ghost")
+	TEST_ASSERT_NULL(explorer.owner, "The mini-games explorer kept its deleted ghost in owner")
+	TEST_ASSERT_NULL(ghost.minigames_explorer, "The deleted ghost still holds its mini-games explorer")
+
 /// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
 /datum/unit_test/room_test/stationary_machinegun_clears_refs
 
