@@ -104,6 +104,12 @@
 	. = ..()
 	transform = matrix()
 
+/**
+ * # Gutlunch riding component
+ *
+ * Ridden adult gutlunch: sets the step delay for rider-driven steps and warms the rider up.
+ * Faster on Lavaland, slower in lava, just ambles off it.
+ */
 /datum/component/riding/creature/gutlunch
 	vehicle_move_delay = GUTLUNCH_RIDE_STEP_DELAY
 	/// Step delay of a ridden gutlunch on Lavaland, in deciseconds. A var on top of the define, so the speed can be tuned on a running server with VV instead of a recompile.
@@ -181,6 +187,7 @@
 	vehicle_move_delay = get_step_delay(movable_parent, get_step(living_parent, direction))
 	return ..()
 
+/// Step delay for the next rider-driven step. next_turf is the turf the gutlunch is stepping onto.
 /datum/component/riding/creature/gutlunch/proc/get_step_delay(atom/movable/movable_parent, turf/next_turf)
 	if(!is_on_lavaland(movable_parent))
 		return off_lavaland_step_delay
@@ -296,7 +303,13 @@
 	upright.Scale(GUTLUNCH_GUBBUCK_SCALE)
 	transform = upright
 
-///  Keeps everyone but a carbon off the gubbuck [/datum/component/riding/creature/gutlunch] refuses riders it cannot carry by returning [COMPONENT_INCOMPATIBLE], but  [/datum/element/ridable] does not turn that refusal into [COMPONENT_BLOCK_BUCKLE], so the buckle would go through anyway and leave the rider stuck on the gutlunch with nothing to steer it and no riding component to unbuckle them.
+/**
+ * Only carbons get on.
+ *
+ * The component returns COMPONENT_INCOMPATIBLE for anyone else, but the ridable element does
+ * not block the buckle because of that, and the rider would stay stuck on the gutlunch with
+ * nothing to steer it.
+ */
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/buckle_mob(mob/living/target, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	if(!force && !iscarbon(target))
 		balloon_alert(target, "не заберётся!")
