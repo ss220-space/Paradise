@@ -216,7 +216,7 @@
 	glide_size = 0
 	animate_movement = NO_STEPS
 	/// Current velocity vector in pixels per second.
-	var/vector/velocity = vector(0, 0)
+	var/vector/velocity
 	/// Maximum absolute velocity along a single axis, in pixels per second.
 	var/max_speed = 64 //144
 	/// Acceleration gained while the matching thrust key is held, in pixels per second squared.
@@ -246,6 +246,10 @@
 	var/ending_flight = FALSE
 	/// Whether the drone is currently coasting through open space, where thrust controls do nothing.
 	var/space_coasting = FALSE
+
+/mob/fpv_drone/Initialize(mapload)
+	. = ..()
+	velocity = vector(0, 0)
 
 /mob/fpv_drone/get_ru_names()
 	return alist(
