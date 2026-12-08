@@ -20,14 +20,14 @@
 	var/neighbors_bitfield = NONE
 	/// When TRUE the corner overlays are skipped (decorated walls and the like)
 	var/special_icon = FALSE
-	/// Wall types we merge with
-	var/list/blend_turfs = list(/turf/simulated/wall)
-	/// Wall types we refuse to merge with
-	var/list/noblend_turfs = list()
-	/// Objects we merge with
-	var/list/blend_objects = list(/obj/machinery/door, /obj/structure/window/full)
-	/// Objects we refuse to merge with
-	var/list/noblend_objects = list(/obj/structure/window)
+	/// Typecache of wall types we merge with
+	var/static/list/blend_turfs = typecacheof(list(/turf/simulated/wall))
+	/// Typecache of wall types we refuse to merge with, checked before `blend_turfs`
+	var/static/list/noblend_turfs = list()
+	/// Typecache of objects we merge with
+	var/static/list/blend_objects = typecacheof(list(/obj/machinery/door, /obj/structure/window/full))
+	/// Typecache of objects we refuse to merge with, checked before `blend_objects`: it holds every window subtype, so full windows never merge
+	var/static/list/noblend_objects = typecacheof(list(/obj/structure/window))
 
 /turf/simulated/wall/cm/Initialize(mapload)
 	. = ..()
@@ -91,16 +91,16 @@
 /turf/simulated/wall/cm/proc/cm_can_join_with(turf/simulated/wall/cm/target)
 	if(target.type == type)
 		return TRUE
-	if(is_type_in_list(target, noblend_turfs))
+	if(is_type_in_typecache(target, noblend_turfs))
 		return FALSE
-	if(is_type_in_list(target, blend_turfs))
+	if(is_type_in_typecache(target, blend_turfs))
 		return TRUE
 	return FALSE
 
 /turf/simulated/wall/cm/proc/cm_can_join_with_object(obj/target)
-	if(is_type_in_list(target, noblend_objects))
+	if(is_type_in_typecache(target, noblend_objects))
 		return FALSE
-	if(is_type_in_list(target, blend_objects))
+	if(is_type_in_typecache(target, blend_objects))
 		return TRUE
 	return FALSE
 
@@ -250,7 +250,6 @@
 	icon_state = "ancient_stone"
 	walltype = "ancient_stone"
 	baseturf = /turf/simulated/floor/ancient_temple
-	blend_objects = list(/obj/machinery/door, /obj/structure/window/full)
 	var/decoration_type
 
 /turf/simulated/wall/cm/sandstone/runed/LateInitialize()
