@@ -3,7 +3,7 @@ import re
 import os
 import sys
 import time
-from collections import namedtuple
+from collections import Counter, namedtuple
 from concurrent.futures import ProcessPoolExecutor
 
 Failure = namedtuple("Failure", ["filename", "lineno", "message"])
@@ -486,8 +486,42 @@ def check_new_definitions_count(lines, filename):
             failures.append(Failure(filename, line_no, f"Found excessive New() definition. It should be replaced with Initialize(mapload)."))
     return failures
 
+RAW_BLACKBOARD_WRITE = re.compile(r"\bblackboard\[[^\]\n]*\](?:\[[^\]\n]*\])*\s*(?:\|\||[+\-|&])?=(?!=)")
+RAW_BLACKBOARD_WRITE_OWNER = "code/datums/ai/_ai_controller.dm"
+RAW_BLACKBOARD_WRITE_ALLOWLIST = "tools/ci/blackboard_raw_writes_allowlist.txt"
+def load_raw_blackboard_write_allowlist():
+    allowed = Counter()
+    with open(RAW_BLACKBOARD_WRITE_ALLOWLIST, encoding="UTF-8") as allowlist:
+        for entry in allowlist:
+            entry = entry.rstrip("\n")
+            if not entry or entry.startswith("#"):
+                continue
+            path, _, text = entry.partition(":")
+            allowed[(path, text)] += 1
+    return allowed
+
+def check_raw_blackboard_writes(lines, filename):
+    path = os.path.normpath(filename).replace(os.path.sep, "/")
+    if path == RAW_BLACKBOARD_WRITE_OWNER:
+        return []
+    failures = []
+    allowed = None
+    for idx, line in enumerate(lines):
+        code = line.split("//", 1)[0]
+        if not RAW_BLACKBOARD_WRITE.search(code):
+            continue
+        if allowed is None:
+            allowed = load_raw_blackboard_write_allowlist()
+        key = (path, code.strip())
+        if allowed[key] > 0:
+            allowed[key] -= 1
+            continue
+        failures.append(Failure(filename, idx + 1, "Raw write to an AI blackboard. Use set_blackboard_key(), clear_blackboard_key() or another blackboard helper of /datum/ai_controller, so deleted datums leave the blackboard."))
+    return failures
+
 FILE_CHECKS = [
 #    check_new_definitions_count,
+    check_raw_blackboard_writes,
 ]
 
 def check_updatepaths_validity():
