@@ -9,6 +9,10 @@
 #define GUTLUNCH_RIDE_WARMUP_RATE (BODYTEMP_STANDARD_CHANGE_RATE * 0.5)
 /// Offset source for the extra height a rider gets from sitting on top of the gutlunch.
 #define GUTLUNCH_RIDER_HEIGHT_SOURCE "gutlunch_rider_height"
+/// Scale of an adult male gutlunch's sprite. The gubbuck is drawn smaller than the rest of its species, and the same factor is needed when a Lazarus injector brings one back upright.
+#define GUTLUNCH_GUBBUCK_SCALE 0.85
+/// Trait source for the temporary lava immunity a rider gets while climbing onto a gutlunch standing in lava.
+#define GUTLUNCH_MOUNTING_TRAIT_SOURCE "gutlunch_mounting"
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch
 	name = "gutlunch"
@@ -162,25 +166,25 @@
 
 // Pixel offsets put the rider on the gutlunch's back instead of on top of its sprite.
 /datum/component/riding/creature/gutlunch/get_offsets(pass_index)
-	return list(
+	var/static/list/ride_offsets = list(
 		TEXT_NORTH = list(0, 8),
 		TEXT_SOUTH = list(0, 5),
 		TEXT_EAST = list(-4, 6),
 		TEXT_WEST = list(4, 6),
 	)
+	return ride_offsets
 
 /datum/component/riding/creature/gutlunch/driver_move(atom/movable/movable_parent, mob/living/user, direction)
 	var/mob/living/living_parent = movable_parent
 	if(!(living_parent.mobility_flags & MOBILITY_MOVE))
 		return COMPONENT_DRIVER_BLOCK_MOVE
-	vehicle_move_delay = get_step_delay(movable_parent)
+	vehicle_move_delay = get_step_delay(movable_parent, get_step(living_parent, direction))
 	return ..()
 
-/// Returns the step delay in deciseconds for a ridden gutlunch: an amble off Lavaland, slower in lava.
-/datum/component/riding/creature/gutlunch/proc/get_step_delay(atom/movable/movable_parent)
+/datum/component/riding/creature/gutlunch/proc/get_step_delay(atom/movable/movable_parent, turf/next_turf)
 	if(!is_on_lavaland(movable_parent))
 		return off_lavaland_step_delay
-	if(islava(movable_parent.loc))
+	if(islava(next_turf || movable_parent.loc))
 		return lava_step_delay
 	return lavaland_step_delay
 
@@ -283,20 +287,28 @@
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/Initialize(mapload)
 	. = ..()
 	add_atom_colour(pick("#E39FBB", "#D97D64", "#CF8C4A"), FIXED_COLOUR_PRIORITY)
-	update_transform(0.85)
+	update_transform(GUTLUNCH_GUBBUCK_SCALE)
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/gutlunch)
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/revive()
 	. = ..()
 	var/matrix/upright = matrix()
-	upright.Scale(0.85)
+	upright.Scale(GUTLUNCH_GUBBUCK_SCALE)
 	transform = upright
 
+///  Keeps everyone but a carbon off the gubbuck [/datum/component/riding/creature/gutlunch] refuses riders it cannot carry by returning [COMPONENT_INCOMPATIBLE], but  [/datum/element/ridable] does not turn that refusal into [COMPONENT_BLOCK_BUCKLE], so the buckle would go through anyway and leave the rider stuck on the gutlunch with nothing to steer it and no riding component to unbuckle them.
 /mob/living/simple_animal/hostile/asteroid/gutlunch/gubbuck/buckle_mob(mob/living/target, force = FALSE, check_loc = TRUE, buckle_mob_flags = NONE)
 	if(!force && !iscarbon(target))
 		balloon_alert(target, "не заберётся!")
 		return FALSE
-	return ..()
+	// [/atom/movable/proc/buckle_mob] walks the rider onto the mount's turf before it registers the buckle, so lava  under the gutlunch burns the rider on the way up: riding an immune mount is safe, climbing onto one is not.
+	ADD_TRAIT(target, TRAIT_LAVA_IMMUNE, GUTLUNCH_MOUNTING_TRAIT_SOURCE)
+	. = ..()
+	REMOVE_TRAIT(target, TRAIT_LAVA_IMMUNE, GUTLUNCH_MOUNTING_TRAIT_SOURCE)
+	// The riding component is made on [COMSIG_MOVABLE_PREBUCKLE], before the buckle can still fail, and it stops the gutlunch's own walking as it is made: a refused mount would leave the animal standing in place for good.
+	if(!. && !LAZYLEN(buckled_mobs))
+		qdel(GetComponent(/datum/component/riding/creature/gutlunch))
+	return .
 
 //Lady gutlunch. They make the babby.
 /mob/living/simple_animal/hostile/asteroid/gutlunch/guthen
@@ -343,10 +355,10 @@
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch/Life()
 	..()
-	if(stat == DEAD) // A corpse must not grow into a live adult.
+	if(stat == DEAD)
 		return
 	growth++
-	if(growth > 50) //originally used a timer for this but was more problem that it's worth.
+	if(growth > 50)
 		growUp()
 
 /mob/living/simple_animal/hostile/asteroid/gutlunch/grublunch/proc/growUp()
@@ -367,3 +379,5 @@
 #undef GUTLUNCH_RIDE_OFF_LAVALAND_DELAY
 #undef GUTLUNCH_RIDE_WARMUP_RATE
 #undef GUTLUNCH_RIDER_HEIGHT_SOURCE
+#undef GUTLUNCH_GUBBUCK_SCALE
+#undef GUTLUNCH_MOUNTING_TRAIT_SOURCE
