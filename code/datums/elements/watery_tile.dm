@@ -95,6 +95,7 @@
 	INVOKE_ASYNC(src, PROC_REF(dunk_in_water), source, grabber, victim)
 	return TRUE
 
+/// Main drowning cycle
 /datum/element/watery_tile/proc/dunk_in_water(turf/source, mob/living/grabber, mob/living/victim)
 	if(!knockdown_drowning_victim(source, victim, grabber))
 		return
@@ -127,6 +128,7 @@
 			victim.adjustOxyLoss(10)
 			playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
 
+/// Checking victim for horizontal body position, otherwise applying knockdown with time delay
 /datum/element/watery_tile/proc/knockdown_drowning_victim(turf/source, mob/living/victim, mob/living/grabber, time_to_knockdown = 2 SECONDS, knockdown_time = 2.5 SECONDS)
 	if(IS_HORIZONTAL(victim))
 		return TRUE
