@@ -93,6 +93,56 @@ GLOBAL_PROTECT(AdminProcCallHandler)
 	return (procname in denied_global_procs)
 
 /**
+ * Finds a datum that an admin proc call would delete although its `can_vv_delete()` refuses, as View Variables' delete does.
+ *
+ * Arguments:
+ * * target - the datum the proc is called on, or `GLOBAL_PROC`
+ * * procname - the proc to call
+ * * arguments - the call's arguments, positional and named
+ *
+ * Returns the protected datum, or null when the call deletes none.
+ */
+/proc/admin_proccall_protected_deletion(datum/target, procname, list/arguments)
+	if(target != GLOBAL_PROC)
+		var/static/list/self_deleting_procs = list(
+			"Destroy",
+			"selfdelete",
+			"signal_qdel",
+		)
+		if((procname in self_deleting_procs) && isdatum(target) && !target.can_vv_delete())
+			return target
+		// Every SSgarbage proc that takes a datum queues or hard-deletes it.
+		if(istype(target, /datum/controller/subsystem/garbage))
+			return admin_proccall_protected_argument(arguments)
+		return null
+	var/static/list/deleting_global_procs = list(
+		"______qdel_list_wrapper",
+		"qdel",
+		"qdel_and_find_ref_if_fail",
+	)
+	if(!(procname in deleting_global_procs))
+		return null
+	return admin_proccall_protected_argument(arguments)
+
+/**
+ * Finds a datum among a proc call's arguments, or among the elements of a list argument, whose `can_vv_delete()` refuses.
+ *
+ * Arguments:
+ * * arguments - the call's arguments, positional and named
+ *
+ * Returns the protected datum, or null when there is none.
+ */
+/proc/admin_proccall_protected_argument(list/arguments)
+	for(var/argument in arguments)
+		// Named arguments are keys; a number key would index the list instead.
+		var/candidate = istext(argument) ? arguments[argument] : argument
+		var/list/candidates = islist(candidate) ? candidate : list(candidate)
+		for(var/datum/element in candidates)
+			if(!element.can_vv_delete())
+				return element
+	return null
+
+/**
  * Handles a userless sdql, used by circuits and tgs.
  *
  * Arguments:
@@ -221,6 +271,14 @@ GLOBAL_PROTECT(AdminProcCallSpamPrevention)
 
 	if(is_admin_denied_global_proc(procname))
 		to_chat(usr, "Calling [procname] is not allowed", confidential = TRUE)
+		return
+
+	var/datum/protected = admin_proccall_protected_deletion(target, procname, arguments)
+	if(protected)
+		var/protected_name = html_encode("[protected]")
+		to_chat(usr, "Calling [procname] on [protected_name] is not allowed: it rejects deletion.", confidential = TRUE)
+		message_admins("[key_name_admin(usr)] attempted to delete [protected_name] ([protected.type]) with a proc call to [procname]")
+		log_admin("[key_name(usr)] attempted to delete [protected_name] ([protected.type]) with a proc call to [procname]")
 		return
 
 	var/static/list/denied_deferred_procs = list(
