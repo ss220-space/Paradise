@@ -298,7 +298,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	else
 		H.real_name = R.dna.real_name
 
-	H.dna = R.dna.Clone()
+	H.copy_dna_keep_species(R.dna)
 
 	for(var/datum/language/L in R.languages)
 		H.add_language(L.name)

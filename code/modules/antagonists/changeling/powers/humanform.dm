@@ -19,7 +19,7 @@
 	if(istype(user))
 		user.set_species(chosen_dna.species.type, keep_missing_bodyparts = TRUE)
 
-	user.dna = chosen_dna.Clone()
+	user.copy_dna_keep_species(chosen_dna)
 	user.real_name = chosen_dna.real_name
 	user.check_genes(MUTCHK_FORCED)
 	user.flavor_text = ""

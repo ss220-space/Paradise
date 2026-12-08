@@ -276,7 +276,7 @@ GLOBAL_LIST_EMPTY(multiverse)
 	M.real_name = user.real_name //this is clear down here in case the user happens to become a golem; that way they have the proper name.
 	M.name = user.real_name
 	if(duplicate_self)
-		M.dna = user.dna.Clone()
+		M.copy_dna_keep_species(user.dna)
 		M.UpdateAppearance()
 		M.check_genes()
 	M.update_body()
