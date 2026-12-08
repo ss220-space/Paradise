@@ -454,8 +454,8 @@
 	air_contents.set_temperature(T20C)
 	air_contents.volume = 50
 
-	air_contents.set_oxygen(O2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
-	air_contents.set_nitrogen(N2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
+	air_contents.set_gas(/datum/gas/oxygen, O2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
+	air_contents.set_gas(/datum/gas/nitrogen, N2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
 
 /obj/structure/closet/body_bag/environmental/update_icon_state()
 	return
@@ -631,8 +631,8 @@
 	air_contents.set_temperature(T20C)
 	air_contents.volume = 50
 
-	air_contents.set_oxygen(O2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
-	air_contents.set_sleeping_agent(N2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
+	air_contents.set_gas(/datum/gas/oxygen, O2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
+	air_contents.set_gas(/datum/gas/nitrous_oxide, N2STANDARD * ONE_ATMOSPHERE * 50 / (R_IDEAL_GAS_EQUATION * T20C))
 
 /obj/structure/closet/body_bag/environmental/hardlight
 	name = "hardlight bodybag"
