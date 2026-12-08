@@ -48,7 +48,8 @@
 		return
 	var/update = NONE
 	update |= human.heal_overall_damage(2.5, 2.5, updating_health = FALSE, affect_robotic = TRUE)
-	update |= human.heal_damages(tox = 2, oxy = 5, updating_health = FALSE)
+	update |= human.adjustToxLoss(-2, updating_health = FALSE, forced = TRUE)
+	update |= human.adjustOxyLoss(-5, updating_health = FALSE)
 	update |= human.adjustCloneLoss(-2.5, FALSE)
 	update |= human.setStaminaLoss(0, FALSE)
 	if(update)

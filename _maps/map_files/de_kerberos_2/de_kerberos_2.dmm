@@ -6553,7 +6553,7 @@
 "bsT" = (
 /obj/structure/rack,
 /obj/effect/spawner/lootdrop/maintenance,
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 9
 	},
@@ -20417,7 +20417,7 @@
 /area/station/legal/office/law)
 "exy" = (
 /obj/structure/table/reinforced,
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /obj/item/reagent_containers/cup/glass/bottle/holywater,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -41781,7 +41781,7 @@
 "iYY" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/table/wood,
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -61390,7 +61390,7 @@
 	pixel_x = 6;
 	pixel_y = 6
 	},
-/obj/item/storage/bible{
+/obj/item/storage/bible/copy{
 	pixel_x = -9;
 	pixel_y = -7
 	},
@@ -112763,7 +112763,7 @@
 /area/station/service/theatre)
 "xNr" = (
 /obj/structure/table/wood,
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkblue"
