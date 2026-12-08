@@ -221,6 +221,8 @@
 	var/mob/pilot
 	/// Invisible eye the pilot sees through. It moves tile by tile with regular gliding, so the map scrolls smoothly.
 	var/mob/camera/fpv/camera
+	/// Looping rotor sound played while the drone is in flight.
+	var/datum/looping_sound/fpv_drone/flight_sound
 	/// Weak reference to the controller that launched this drone.
 	var/datum/weakref/controller_ref
 	/// Action button that lets the pilot stop flying.
@@ -290,6 +292,13 @@
 	camera.set_glide_size(max(1, round(speed * seconds_per_tick)))
 	camera.abstract_move(drone_turf)
 
+/// Continuous rotor noise of a flying FPV drone.
+/datum/looping_sound/fpv_drone
+	mid_sounds = list('sound/items/drone_fly.ogg' = 1)
+	mid_length = 5 SECONDS
+	volume = 40
+	use_sound_tokens = TRUE
+
 /mob/fpv_drone/proc/start_flight(mob/new_pilot, obj/item/fpv_radio_control/controller)
 	pilot = new_pilot
 	controller_ref = WEAKREF(controller)
@@ -305,6 +314,7 @@
 	camera = new /mob/camera/fpv(get_turf(src))
 	pilot.set_focus(src)
 	pilot.reset_perspective(camera)
+	flight_sound = new(src, TRUE)
 	SSfpv_drones.active_drones += src
 	to_chat(pilot, span_notice("Вы подключаетесь к FPV-дрону. WASD управляют тягой: дрон набирает скорость и не останавливается сам. Чтобы посадить дрон, нажмите кнопку сверху."))
 
@@ -466,6 +476,7 @@
 		else if(previous_pilot.client?.eye == camera)
 			previous_pilot.reset_perspective(previous_pilot)
 	QDEL_NULL(exit_action)
+	QDEL_NULL(flight_sound)
 	QDEL_NULL(camera)
 
 	var/obj/item/fpv_radio_control/controller = controller_ref?.resolve()
