@@ -105,7 +105,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
  */
 /proc/hallucination_pulse(atom/center, radius = 7, hallucination_duration = 50 SECONDS, hallucination_max_duration, list/optional_messages)
 	for(var/mob/living/nearby_living in range(center, radius))
-		if(!HAS_TRAIT(nearby_living, TRAIT_MESON_VISION))
+		if(HAS_TRAIT(nearby_living, TRAIT_MESON_VISION))
 			continue
 
 		// Everyone else gets hallucinations.
