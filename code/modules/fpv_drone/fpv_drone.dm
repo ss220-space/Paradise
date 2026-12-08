@@ -229,6 +229,8 @@
 	var/datum/action/innate/fpv_drone_exit/exit_action
 	/// Guards against re-entering flight teardown from several paths at once.
 	var/ending_flight = FALSE
+	/// Whether the drone is currently coasting through open space, where thrust controls do nothing.
+	var/space_coasting = FALSE
 
 /mob/fpv_drone/get_ru_names()
 	return alist(
@@ -327,7 +329,16 @@
 		return
 
 	var/seconds_per_tick = world.tick_lag * 0.1
-	var/thrust = get_thrust()
+	var/now_coasting = !can_maneuver()
+	if(now_coasting != space_coasting)
+		space_coasting = now_coasting
+		if(!QDELETED(pilot))
+			if(space_coasting)
+				to_chat(pilot, span_warning("В открытом космосе дрон не слушается управления и летит по инерции."))
+			else
+				to_chat(pilot, span_notice("Управление дроном восстановлено."))
+
+	var/thrust = space_coasting ? NONE : get_thrust()
 	var/acceleration_step = acceleration * seconds_per_tick
 
 	if(thrust & EAST)
@@ -355,6 +366,12 @@
 			thrust |= direction
 
 	return thrust
+
+/// Whether thrust controls currently do anything. In open space the drone only keeps its existing vector.
+/mob/fpv_drone/proc/can_maneuver()
+	if(!isturf(loc))
+		return FALSE
+	return !isspaceturf(loc) || isopenspaceturf(loc)
 
 /// Points the sprite along the dominant axis of the current velocity.
 /mob/fpv_drone/proc/update_flight_dir()
