@@ -232,7 +232,7 @@
 	/// Current velocity vector in pixels per second.
 	var/vector/velocity
 	/// Maximum absolute velocity along a single axis, in pixels per second.
-	var/max_speed = 64 //144
+	var/max_speed = 96 //144
 	/// Acceleration gained while the matching thrust key is held, in pixels per second squared.
 	var/acceleration = 160
 	/// Minimum brute damage dealt to a mob the drone crashes into.
@@ -254,6 +254,8 @@
 	var/datum/weakref/controller_ref
 	/// Action button that lets the pilot stop flying.
 	var/datum/action/innate/fpv_drone_exit/exit_action
+	/// Action button that detonates the attached payload.
+	var/datum/action/innate/fpv_drone_detonate/detonate_action
 	/// Guards against re-entering flight teardown from several paths at once.
 	var/ending_flight = FALSE
 	/// Whether the drone is currently coasting through open space, where thrust controls do nothing.
@@ -350,6 +352,10 @@
 
 	exit_action = new /datum/action/innate/fpv_drone_exit(src)
 	exit_action.Grant(pilot)
+
+	if(attached_payload)
+		detonate_action = new /datum/action/innate/fpv_drone_detonate(src)
+		detonate_action.Grant(pilot)
 
 	pilot_pixel_x = pilot.client?.pixel_x || 0
 	pilot_pixel_y = pilot.client?.pixel_y || 0
@@ -458,7 +464,7 @@
 	if(!velocity.x && !velocity.y)
 		return
 
-	var/new_dir = angle2dir_cardinal(ATAN2(velocity.y, velocity.x))
+	var/new_dir = angle2dir_cardinal(delta_to_angle(velocity.x, velocity.y))
 	if(dir == new_dir)
 		return
 	setDir(new_dir)
@@ -472,7 +478,7 @@
 		return
 
 	trajectory.set_speed(speed * seconds_per_tick)
-	trajectory.set_angle(ATAN2(velocity.y, velocity.x))
+	trajectory.set_angle(delta_to_angle(velocity.x, velocity.y))
 	trajectory.increment()
 
 	var/turf/destination = trajectory.return_turf()
@@ -523,9 +529,22 @@
 	victim.apply_damage(rand(collision_damage_min, collision_damage_max), BRUTE, victim.get_random_valid_zone(even_weights = TRUE))
 	crash()
 
+/// Drops the drone to the floor and disconnects it from the controller.
+/mob/fpv_drone/proc/fall()
+	if(ending_flight)
+		return
+	if(!QDELETED(pilot))
+		to_chat(pilot, span_warning("FPV-дрон врезается в препятствие и падает на пол. Связь с пультом потеряна."))
+	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] врезается в препятствие и падает."))
+	finish_flight(land = TRUE, link_controller = FALSE)
+	qdel(src)
+
 /// Destroys the drone after it hits an obstacle
 /mob/fpv_drone/proc/crash()
 	if(ending_flight)
+		return
+	if(!attached_payload)
+		fall()
 		return
 	var/turf/impact_turf = get_turf(src)
 	var/obj/item/payload = detach_payload(impact_turf)
@@ -554,7 +573,7 @@
 	finish_flight(land = TRUE)
 	qdel(src)
 
-/mob/fpv_drone/proc/finish_flight(land = TRUE)
+/mob/fpv_drone/proc/finish_flight(land = TRUE, link_controller = TRUE)
 	if(ending_flight)
 		return
 	ending_flight = TRUE
@@ -566,6 +585,8 @@
 		UnregisterSignal(previous_pilot, list(COMSIG_QDELETING, COMSIG_MOB_LOGOUT))
 		if(exit_action)
 			exit_action.Remove(previous_pilot)
+		if(detonate_action)
+			detonate_action.Remove(previous_pilot)
 		if(previous_pilot.focus == src)
 			previous_pilot.set_focus(previous_pilot)
 		else if(previous_pilot.client?.eye == src)
@@ -576,6 +597,7 @@
 		previous_pilot.clear_fullscreen("fpv_signal_backdrop", 0)
 		previous_pilot.clear_fullscreen("fpv_signal_noise", 0)
 	QDEL_NULL(exit_action)
+	QDEL_NULL(detonate_action)
 	QDEL_NULL(flight_sound)
 	QDEL_NULL(trajectory)
 
@@ -600,7 +622,7 @@
 		attached_payload = null
 		update_icon(UPDATE_ICON_STATE)
 		landed_drone.attach_payload(payload)
-	if(!QDELETED(controller))
+	if(link_controller && !QDELETED(controller))
 		controller.link_drone(landed_drone)
 
 /mob/fpv_drone/Destroy()
@@ -626,6 +648,18 @@
 	if(QDELETED(drone) || !istype(drone))
 		return
 	drone.land_and_exit()
+
+/// Action button that detonates the attached payload.
+/datum/action/innate/fpv_drone_detonate
+	name = "Подорвать FPV-дрон"
+	button_icon_state = "detonate_rcds"
+	check_flags = AB_CHECK_CONSCIOUS
+
+/datum/action/innate/fpv_drone_detonate/Activate()
+	var/mob/fpv_drone/drone = target
+	if(QDELETED(drone) || !istype(drone))
+		return
+	drone.crash()
 
 #undef FPV_SIGNAL_WEAK_DISTANCE
 #undef FPV_SIGNAL_STRONG_DISTANCE
