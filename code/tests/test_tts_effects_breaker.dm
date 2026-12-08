@@ -88,14 +88,14 @@
 	TEST_ASSERT_EQUAL(SStts.tts_effects_breaker_until, tripped_until, "A failure with the breaker open tripped it again")
 	TEST_ASSERT_EQUAL(probe.fallbacks, TTS_EFFECTS_BREAKER_FAILURES - 1, "A failure ran the fallback with the breaker tripped")
 
-	// After the cooldown, one more failure trips the breaker again without a fallback.
+	// Moving the deadline to now stands in for waiting out the cooldown.
 	SStts.tts_effects_breaker_until = world.time
 	TEST_ASSERT(!SStts.tts_effects_breaker_open(), "The breaker stayed open after its cooldown")
 	TEST_ASSERT(fail_request("after_cooldown"), "Lines waiting for the failure after the cooldown did not each play once")
 	TEST_ASSERT(SStts.tts_effects_breaker_open(), "A failure after the cooldown did not trip the breaker again")
 	TEST_ASSERT_EQUAL(probe.fallbacks, TTS_EFFECTS_BREAKER_FAILURES - 1, "The failure after the cooldown ran the fallback")
 
-	// A fallback queued just before the breaker trips must not run ffmpeg either.
+	// Both failures are sent before any timer runs, so the second trips the breaker while the first one's fallback is still queued.
 	SStts.tts_effects_failures = TTS_EFFECTS_BREAKER_FAILURES - 2
 	SStts.tts_effects_breaker_until = 0
 	var/pending = TTS_BREAKER_TEST_VOICE("pending")
@@ -129,7 +129,6 @@
 	TEST_ASSERT(wait_for_flush(list(voice)), "Lines waiting for a successful effect never played")
 	TEST_ASSERT_EQUAL(probe.plays[voice], 2, "Lines waiting for a successful effect did not each play once")
 
-	// The next failure runs the fallback again.
 	TEST_ASSERT(fail_request("after_success"), "Lines waiting for a failure after a success did not each play once")
 	TEST_ASSERT_EQUAL(probe.fallbacks, 1, "A failure after a success did not run the fallback")
 
@@ -166,6 +165,29 @@
 	var/formatted = SStts.format_effects_error(jointext(parts, ""))
 	TEST_ASSERT(!findtext(formatted, "<"), "Effects error text was logged without HTML encoding")
 	TEST_ASSERT_EQUAL(length_char(html_decode(formatted)), TTS_EFFECTS_ERROR_LOG_LENGTH, "Effects error text was not cut to TTS_EFFECTS_ERROR_LOG_LENGTH characters")
+
+	var/datum/http_response/response = new
+	response.errored = TRUE
+	response.error = "http://127.0.0.1:9/unit_test: status code 400"
+	var/status_error = SStts.effects_response_error(response, "data/unit_test_tts_error_text.ogg")
+	TEST_ASSERT(findtext(status_error, "effects service log"), "An error status from rust_g did not point to the effects service log: [status_error]")
+	response.error = "Connection refused"
+	var/other_error = SStts.effects_response_error(response, "data/unit_test_tts_error_text.ogg")
+	TEST_ASSERT(!findtext(other_error, "effects service log"), "A connection error pointed to the effects service log: [other_error]")
+	response.error = "Status code was wrong length"
+	other_error = SStts.effects_response_error(response, "data/unit_test_tts_error_text.ogg")
+	TEST_ASSERT(!findtext(other_error, "effects service log"), "A transport error that mentions a status code pointed to the effects service log: [other_error]")
+
+	response.errored = FALSE
+	response.status_code = 500
+	response.body = json_encode(list("ok" = FALSE, "error" = "path outside cache"))
+	TEST_ASSERT_EQUAL(SStts.effects_response_error(response, "data/unit_test_tts_error_text.ogg"), "status 500: path outside cache", "Error text of a failed reply")
+	response.status_code = 200
+	response.body = "not json"
+	TEST_ASSERT_EQUAL(SStts.effects_response_error(response, "data/unit_test_tts_error_text.ogg"), "status 200: invalid response", "Error text of a reply that isn't JSON")
+	response.body = json_encode(list("ok" = TRUE))
+	TEST_ASSERT_EQUAL(SStts.effects_response_error(response, "data/unit_test_tts_error_text.ogg"), "output file missing", "Error text of a reply whose output file is missing")
+	qdel(response)
 
 #undef TTS_BREAKER_TEST_VOICE
 #undef TTS_BREAKER_TEST_URL

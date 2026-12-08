@@ -50,8 +50,8 @@ TTS_EFFECTS_URL http://127.0.0.1:5005/main
 Effects: `radio`, `robot`, `radio_robot`, `megaphone`, `megaphone_robot`, `maskfilter`, `radio_maskfilter`, `old_vocoder`.
 
 The reply is `{"ok": true}` (HTTP 200) or `{"ok": false, "error": "<short>"}` (HTTP 4xx or 5xx).
-On any failure, or with no reply within 20 seconds, DreamDaemon logs it (`log_debug`) and falls back to the shell ffmpeg call for that file.
-After `TTS_EFFECTS_BREAKER_FAILURES` (3) failures in a row it stops forking: for `TTS_EFFECTS_BREAKER_COOLDOWN` (5 minutes) it sends no effect requests and plays voices without the effect, and it logs `voices play without effects` once per trip.
+DreamDaemon logs every failure, and no reply within 20 seconds counts as one (`log_debug`).
+The first two failures in a row fall back to the shell ffmpeg call for that file. The third, `TTS_EFFECTS_BREAKER_FAILURES` (3), trips the breaker and plays that file's lines without the effect: for `TTS_EFFECTS_BREAKER_COOLDOWN` (5 minutes) it sends no effect requests and plays voices without the effect, and it logs `voices play without effects` once per trip. A fallback still queued when the breaker trips is skipped the same way.
 After the cooldown, effect requests go to the service again until one is answered: a success resets the count, a failure trips the breaker again at once. Both defines are in `code/__DEFINES/tts.dm`.
 A wrong root name in `TTS_EFFECTS_URL` therefore does not break voices, but effects stop: look for `TTS effects service` lines in the debug log after setting it up.
 

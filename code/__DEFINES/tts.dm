@@ -10,5 +10,7 @@
 #define TTS_EFFECTS_BREAKER_COOLDOWN (5 MINUTES)
 /// Longest error text from the effects service or rust_g that SStts puts in the debug log.
 #define TTS_EFFECTS_ERROR_LOG_LENGTH 200
+/// Part of rust_g's error text for a 4xx or 5xx reply (from ureq), whose body rust_g drops.
+#define TTS_RUST_G_STATUS_ERROR "status code"
 /// How long a Silero TTS request may take, in seconds, before it fails as an errored response.
 #define TTS_REQUEST_TIMEOUT_SECONDS 15

@@ -547,18 +547,7 @@ SUBSYSTEM_DEF(tts)
 	// A late reply after the watchdog already ran the fallback.
 	if(!end_sound_effect_request(voice))
 		return
-	var/error
-	if(response.errored)
-		error = "request error: [response.error]"
-		if(findtext(response.error, "status code"))
-			error += "; rust_g drops the reply body of an error status, the effects service log has the reason"
-	else
-		var/list/result = safe_json_decode(response.body)
-		if(response.status_code != 200 || !islist(result) || !result["ok"])
-			error = "status [response.status_code]: [islist(result) ? result["error"] : "invalid response"]"
-		else if(!fexists(voice))
-			error = "output file missing"
-
+	var/error = effects_response_error(response, voice)
 	if(error)
 		sound_effect_failed(effect, filename_input, voice, error)
 		return
@@ -566,6 +555,20 @@ SUBSYSTEM_DEF(tts)
 	tts_effects_failures = 0
 	tts_effects_breaker_until = 0
 	flush_tts_effects_queue(voice)
+
+/// Returns why an effects service reply for `voice` failed, or null when the effect file is ready.
+/datum/controller/subsystem/tts/proc/effects_response_error(datum/http_response/response, voice)
+	if(response.errored)
+		. = "request error: [response.error]"
+		if(findtextEx(response.error, TTS_RUST_G_STATUS_ERROR))
+			. += "; rust_g drops the reply body of an error status, the effects service log has the reason"
+		return
+	var/list/result = safe_json_decode(response.body)
+	if(response.status_code != 200 || !islist(result) || !result["ok"])
+		return "status [response.status_code]: [islist(result) ? result["error"] : "invalid response"]"
+	if(!fexists(voice))
+		return "output file missing"
+	return null
 
 /**
  * Logs a failed effects service request and applies the effect with the synchronous ffmpeg call instead.
