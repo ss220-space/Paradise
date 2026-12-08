@@ -60,6 +60,7 @@
 #include "test_plane_dupe_detector.dm"
 #include "test_plant_gas_genes.dm"
 #include "test_radio_broadcast_receivers.dm"
+#include "test_rdconsole_refresh.dm"
 #include "test_reaction_subtype_amount.dm"
 #include "test_reagent_id_typos.dm"
 #include "test_research_shared_designs.dm"
