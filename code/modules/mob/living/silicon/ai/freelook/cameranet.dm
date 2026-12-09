@@ -125,13 +125,17 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 	if(!eye_turf)
 		return cameras_in_view
 
+	var/list/eye_area = range(view_range, eye_turf)
+
 	for(var/datum/camerachunk/chunk as anything in eye.visibleCameraChunks)
 		for(var/z_key in chunk.cameras)
 			for(var/obj/machinery/camera/camera as anything in chunk.cameras[z_key])
 				if(!camera.can_use() || (camera in cameras_in_view))
 					continue
-				// The camera's own view has to reach into the eye's watched area.
+				// The camera's own view has to reach into the eye's screen area.
 				if(get_dist(camera, eye_turf) > camera.view_range + view_range)
+					continue
+				if(!length(camera.camera_see() & eye_area))
 					continue
 				cameras_in_view[camera] = TRUE
 

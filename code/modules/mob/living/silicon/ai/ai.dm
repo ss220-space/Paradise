@@ -800,7 +800,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, botcall, "Диспетчер роб�
 	return TRUE
 
 /mob/living/silicon/ai/proc/update_watched_cameras()
-	if(stat == DEAD)
+	if(stat == DEAD || !client || client.eye != eyeobj)
 		clear_watched_cameras()
 		return
 
