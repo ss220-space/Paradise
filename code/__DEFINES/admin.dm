@@ -121,3 +121,5 @@
 // LOG BROWSE TYPES
 #define BROWSE_ROOT_ALL_LOGS 1
 #define BROWSE_ROOT_CURRENT_LOGS 2
+/// The most files "Download Folder" sends at once
+#define BROWSE_FOLDER_DOWNLOAD_MAX_FILES 50

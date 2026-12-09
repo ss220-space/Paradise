@@ -1048,9 +1048,7 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 /mob/living/carbon/human/proc/change_dna(datum/dna/new_dna, include_species_change = FALSE, keep_flavor_text = FALSE)
 	if(include_species_change)
 		set_species(new_dna.species.type, retain_damage = TRUE, transformation = FALSE, keep_missing_bodyparts = TRUE)
-	dna = new_dna.Clone()
-	if(include_species_change) //We have to call this after new_dna.Clone() so that species actions don't get overwritten
-		dna.species.on_species_gain(src)
+	copy_dna_keep_species(new_dna)
 	real_name = new_dna.real_name
 	check_genes(MUTCHK_FORCED) //Ensures species that get powers by the species proc handle_dna keep them
 	if(!keep_flavor_text)
@@ -1060,6 +1058,46 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 	sync_organ_dna()
 	UpdateAppearance()
 	update_hud_set()
+
+/**
+ * Writes the enzymes and identity of a crew record into the mob's own DNA. The species instance, the blood type and the
+ * other DNA fields stay as they are; the DNA's real name becomes the mob's.
+ *
+ * Arguments:
+ * * record - a record from `GLOB.data_core.locked`
+ */
+/mob/living/carbon/human/proc/apply_dna_record(datum/data/record/record)
+	dna.unique_enzymes = record.fields["b_dna"]
+	dna.real_name = real_name
+	var/list/new_SE = record.fields["enzymes"]
+	var/list/new_UI = record.fields["identity"]
+	dna.SE = new_SE.Copy()
+	dna.UpdateSE()
+	UpdateAppearance(new_UI.Copy())
+
+/**
+ * Replaces the mob's DNA with a copy of `new_dna` and keeps the species instance that ran `on_species_gain()` on this mob,
+ * so the same instance later runs `on_species_loss()` and no other instance stays registered on the mob.
+ * When `new_dna` holds another species type, runs `set_species()` first; for a subtype with the same species name
+ * (a diona and a pod diona) it only swaps the species instance and keeps the mob's organs, as `set_species()` treats
+ * the two as one species.
+ *
+ * Arguments:
+ * * new_dna - the DNA to copy; the mob never takes its species instance
+ */
+/mob/living/carbon/human/proc/copy_dna_keep_species(datum/dna/new_dna)
+	var/datum/species/new_species_type = new_dna.species.type
+	if(dna.species.type != new_species_type)
+		if(dna.species.name == new_dna.species.name)
+			// set_species() would rebuild every organ, losing organ state such as an alien embryo's stage.
+			dna.species.on_species_loss(src)
+			dna.species = new new_species_type()
+			dna.species.on_species_gain(src)
+		else
+			set_species(new_species_type, skip_same_check = TRUE, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
+	var/datum/dna/copy = new_dna.Clone(share_species = TRUE)
+	copy.species = dna.species
+	dna = copy
 
 /**
  * Change a mob's species.
@@ -1775,10 +1813,15 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		CRASH("Expected a limbs list, but found none")
 
 	if(islist(data["dna"]))
+		// The old species clears its genes from the blocks this body has now, before the saved blocks replace them
+		set_species(serialized_dna_species(data["dna"]), skip_same_check = TRUE)
+		var/datum/species/own_species = dna.species
 		dna.deserialize(data["dna"])
+		dna.species = own_species
 		real_name = dna.real_name
 		name = real_name
-		set_species(dna.species.type, skip_same_check = TRUE)
+		// The saved blocks replaced the ones set_species() gave the new species' genes to
+		own_species.handle_dna(src)
 	age = data["age"]
 	undershirt = data["ushirt"]
 	underwear = data["uwear"]
@@ -2203,3 +2246,61 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	if(!istype(zombie))
 		return dna.species.unarmed
 	return zombie.claw_attack
+
+/**
+ * Adjust the core temperature of a mob
+ *
+ * vars:
+ * * amount The amount of degrees to change body temperature by
+ * * min_temp (optional) The minimum body temperature after adjustment
+ * * max_temp (optional) The maximum body temperature after adjustment
+ */
+/mob/living/carbon/human/proc/adjust_coretemperature(amount, min_temp = 0, max_temp = INFINITY)
+	set_coretemperature(clamp(coretemperature + amount, min_temp, max_temp))
+
+/mob/living/carbon/human/proc/set_coretemperature(value)
+	SEND_SIGNAL(src, COMSIG_HUMAN_CORETEMP_CHANGE, coretemperature, value)
+	coretemperature = value
+
+/**
+ * get_body_temperature Returns the body temperature with any modifications applied
+ *
+ * This applies the result from proc/get_body_temp_normal_change() against the bodytemp_normal
+ * for the species and returns the result
+ *
+ * arguments:
+ * * apply_change (optional) Default True This applies the changes to body temperature normal
+ */
+/mob/living/carbon/human/get_body_temp_normal(apply_change = TRUE)
+	if(!apply_change)
+		return dna.species.bodytemp_normal
+	return dna.species.bodytemp_normal + get_body_temp_normal_change()
+
+/mob/living/carbon/human/get_body_temp_heat_damage_limit()
+	return dna.species.heat_level_1
+
+/mob/living/carbon/human/get_body_temp_cold_damage_limit()
+	return dna.species.cold_level_1
+
+/mob/living/carbon/human/vomit(
+	vomit_flags = VOMIT_CATEGORY_DEFAULT,
+	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
+	lost_nutrition = VOMIT_NUTRITION_LOSS,
+	stun_base_time = VOMIT_STUN_TIME,
+	distance = VOMIT_DISTANCE,
+	purge_ratio = 0.1
+)
+	if(!((vomit_flags & MOB_VOMIT_BLOOD) && HAS_TRAIT(src, TRAIT_NO_BLOOD) && !HAS_TRAIT(src, TRAIT_TOXINLOVER)))
+		return ..()
+
+	if(vomit_flags & MOB_VOMIT_MESSAGE)
+		visible_message(
+			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] содрога[PLUR_ET_YUT(src)]ся в рвотных позывах!"),
+			span_userdanger("Вы пытаетесь вырвать, но в вашем желудке пусто!"),
+		)
+	if(vomit_flags & MOB_VOMIT_STUN)
+		Stun(stun_base_time * 2)
+	if(vomit_flags & MOB_VOMIT_KNOCKDOWN)
+		Knockdown(stun_base_time * 2)
+
+	return TRUE
