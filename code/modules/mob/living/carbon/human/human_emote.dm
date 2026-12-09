@@ -771,16 +771,6 @@
  * Moth
  */
 
-/datum/emote/living/carbon/human/moth/flap/can_run_emote(mob/user, status_check = TRUE, intentional)
-	. = ..()
-	if(!.)
-		return FALSE
-	var/mob/living/carbon/human/H = user
-	if(H.has_burnt_wings())
-		to_chat(user, span_warning("У вас сгорели крылья!"))
-		return FALSE
-	return TRUE
-
 /datum/emote/living/carbon/human/moth
 	abstract_type = /datum/emote/living/carbon/human/moth
 	species_type_whitelist_typecache = list(/datum/species/moth)
@@ -792,7 +782,6 @@
 		to_chat(user, span_warning("У вас нет крыльев!"))
 		return FALSE
 
-
 /datum/emote/living/carbon/human/moth/flap
 	name = "Махать крыльями (нианы)"
 	key = "flap"
@@ -803,19 +792,29 @@
 	var/wing_time = 1 SECONDS
 	wings_required = TRUE
 
+/datum/emote/living/carbon/human/moth/flap/can_run_emote(mob/user, status_check = TRUE, intentional)
+	. = ..()
+	if(!.)
+		return FALSE
+	var/mob/living/carbon/human/flapping_moth = user
+	if(flapping_moth.has_burnt_wings())
+		to_chat(user, span_warning("У вас сгорели крылья!"))
+		return FALSE
+	return TRUE
+
 /datum/emote/living/carbon/human/moth/flap/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(. && ishuman(user))
-		var/mob/living/carbon/human/H = user
-		H.toggle_wings()
-		addtimer(CALLBACK(src, PROC_REF(finish_flap), H, H.wings_open), wing_time)
+		var/mob/living/carbon/human/flapping_moth = user
+		flapping_moth.toggle_wings()
+		addtimer(CALLBACK(src, PROC_REF(finish_flap), flapping_moth, flapping_moth.wings_open), wing_time)
 
-/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/H, expected_open)
-	if(QDELETED(H) || H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/flapping_moth, expected_open)
+	if(QDELETED(flapping_moth) || flapping_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
 		return
-	if(H.wings_open != expected_open)
+	if(flapping_moth.wings_open != expected_open)
 		return
-	H.toggle_wings()
+	flapping_moth.toggle_wings()
 
 /datum/emote/living/carbon/human/moth/flap/angry
 	name = "Агрессивно махать крыльями (нианы)"
@@ -837,8 +836,8 @@
 		return FALSE
 	if(!ishuman(user))
 		return FALSE
-	var/mob/living/carbon/human/H = user
-	var/obj/item/organ/external/wing/wing_organ = H.get_organ(BODY_ZONE_WING)
+	var/mob/living/carbon/human/wings_moth = user
+	var/obj/item/organ/external/wing/wing_organ = wings_moth.get_organ(BODY_ZONE_WING)
 	if(!wing_organ || !istype(wing_organ.body_accessory, /datum/body_accessory/wing))
 		to_chat(user, span_warning("У вас нет крыльев!"))
 		return FALSE
@@ -850,14 +849,14 @@
 /datum/emote/living/carbon/human/moth/wings/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(.)
-		var/mob/living/carbon/human/H = user
-		H.toggle_wings()
+		var/mob/living/carbon/human/wings_moth = user
+		wings_moth.toggle_wings()
 
 /datum/emote/living/carbon/human/moth/wings/select_message_type(mob/user, intentional)
 	. = ..()
-	var/mob/living/carbon/human/H = user
-	if(H.body_accessory && istype(H.body_accessory, /datum/body_accessory/wing))
-		if(H.wings_open)
+	var/mob/living/carbon/human/wings_moth = user
+	if(wings_moth.body_accessory && istype(wings_moth.body_accessory, /datum/body_accessory/wing))
+		if(wings_moth.wings_open)
 			. = "складывает " + message
 		else
 			. = "расправляет " + message

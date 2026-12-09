@@ -170,15 +170,15 @@
 	SIGNAL_HANDLER
 	H.remove_status_effect(STATUS_EFFECT_BURNT_WINGS)
 
-/datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/H)
+/datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
-	var/datum/status_effect/burnt_wings/effect = H.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
+	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
-/datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/H)
+/datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
-	var/datum/status_effect/burnt_wings/effect = H.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
+	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
@@ -257,32 +257,32 @@
 
 /datum/status_effect/burnt_wings/on_creation(mob/living/new_owner, ...)
 	. = ..()
-	var/mob/living/carbon/human/H = new_owner
-	if(!istype(H))
+	var/mob/living/carbon/human/burnt_moth = new_owner
+	if(!istype(burnt_moth))
 		return
-	var/datum/body_accessory/current = H.body_accessory
+	var/datum/body_accessory/current = burnt_moth.body_accessory
 	if(current && current != GLOB.body_accessory_by_name["Burnt Off Wings"])
 		old_body_accessory = current.name
-	var/obj/item/organ/external/head/head_organ = H.get_organ(BODY_ZONE_HEAD)
+	var/obj/item/organ/external/head/head_organ = burnt_moth.get_organ(BODY_ZONE_HEAD)
 	old_head_accessory = head_organ?.ha_style
-	H.wings_open = FALSE
-	H.change_head_accessory("Burnt Off Antennae")
-	H.change_body_accessory("Burnt Off Wings", H)
+	burnt_moth.wings_open = FALSE
+	burnt_moth.change_head_accessory("Burnt Off Antennae")
+	burnt_moth.change_body_accessory("Burnt Off Wings", burnt_moth)
 
 /datum/status_effect/burnt_wings/on_remove()
-	var/mob/living/carbon/human/H = owner
-	if(istype(H))
+	var/mob/living/carbon/human/recovering_moth = owner
+	if(istype(recovering_moth))
 		restoring = TRUE
 		if(old_body_accessory)
-			H.change_body_accessory(old_body_accessory, H)
-			var/obj/item/organ/external/wing/wing_organ = H.get_organ(BODY_ZONE_WING)
+			recovering_moth.change_body_accessory(old_body_accessory, recovering_moth)
+			var/obj/item/organ/external/wing/wing_organ = recovering_moth.get_organ(BODY_ZONE_WING)
 			if(wing_organ)
 				wing_organ.body_accessory = GLOB.body_accessory_by_name[old_body_accessory]
 		if(old_head_accessory && SSaccessories.head_accessory_list[old_head_accessory])
-			H.change_head_accessory(old_head_accessory)
-		H.wings_open = FALSE
-		H.update_body()
-		H.update_wing_layer()
+			recovering_moth.change_head_accessory(old_head_accessory)
+		recovering_moth.wings_open = FALSE
+		recovering_moth.update_body()
+		recovering_moth.update_wing_layer()
 	restoring = FALSE
 	return ..()
 
