@@ -81,6 +81,50 @@
 	/// A list a holder counted first, so this var's key has only a shared ref.
 	var/list/shared
 
+/// A stand-in for a client in the clients phase: unit tests can't make a /client, and the walk reads only its vars and type.
+/datum/list_census_test_client
+	/// A flat list.
+	var/list/plain
+	/// Named as a client's built-in list var, which the walk skips.
+	var/list/screen
+	/// Named as a client's built-in list var, which the walk skips.
+	var/list/images
+	/// Never part of an owner key.
+	var/ckey = "census_test_ckey"
+
+/// A census whose phases walk given roots: none in globals and images, stand-in clients, test datums and atoms.
+/datum/list_census/test_usage/phases
+	/// Walked in the datums phase.
+	var/list/datum_roots = list()
+	/// Walked in the atoms phase.
+	var/list/atom_roots = list()
+	/// Walked in the clients phase.
+	var/list/client_roots = list()
+	/// Ends the round at the first sleep.
+	var/round_end_at_pause = FALSE
+
+/datum/list_census/test_usage/phases/walk_globals()
+	return
+
+/datum/list_census/test_usage/phases/census_clients()
+	return client_roots
+
+/datum/list_census/test_usage/phases/walk_all_datums()
+	walk_roots(datum_roots)
+	return FALSE
+
+/datum/list_census/test_usage/phases/walk_images()
+	return
+
+/datum/list_census/test_usage/phases/walk_atoms()
+	walk_roots(atom_roots)
+
+/datum/list_census/test_usage/phases/check_limits()
+	if(round_end_at_pause)
+		stop(LISTCENSUS_TEST_ROUND_END_STOP)
+		return
+	..()
+
 /// A census whose walk, once armed, yields after every root and changes the world during its first sleep.
 /datum/list_census/test_changes
 	/// Deleted during the first sleep after arming.
@@ -718,6 +762,137 @@
 	TEST_ASSERT_EQUAL(census.state, "failed", "state after a failed copy")
 	TEST_ASSERT(partial_left, "a census whose copy failed deleted its partial file")
 
+/// Checks the clients walk: lists in a client's vars count under its type, its built-in list vars are skipped, a gone client is skipped, and no var of the ended census holds a client.
+/datum/unit_test/list_census_clients
+
+/datum/unit_test/list_census_clients/Run()
+	var/datum/list_census_test_client/first = new
+	var/datum/list_census_test_client/second = new
+	first.plain = list(1, 2)
+	first.screen = list(3)
+	first.images = list(4)
+	second.plain = list(5)
+	var/list/clients = list(first, null, second)
+	var/datum/list_census/test_usage/census = new
+	census.free_chunk = LISTCENSUS_TEST_BITMAP_SLOTS
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_clients(clients)
+	var/list/lists = census.lists_by_key.Copy()
+	var/list/elements = census.elements_by_key.Copy()
+	var/other_ref_count = length(census.other_refs)
+	census.finish()
+	var/list/status = census.status()
+	var/clients_walked = census.clients_walked
+	var/datums_walked = census.datums_walked
+	var/list/holding_vars = list()
+	for(var/name in census.vars)
+		var/value = census.vars[name]
+		if(value == first || value == second || (islist(value) && ((first in value) || (second in value))))
+			holding_vars += name
+	census = null
+	clients.Cut()
+	QDEL_NULL(first)
+	QDEL_NULL(second)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	fdel("[LISTCENSUS_TEST_OWN_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]")
+
+	var/client_type = "[/datum/list_census_test_client]"
+	TEST_ASSERT_EQUAL(lists["[client_type]|plain"], 2, "lists under a client var, counted per client")
+	TEST_ASSERT_EQUAL(elements["[client_type]|plain"], 3, "elements under a client var")
+	TEST_ASSERT_NULL(lists["[client_type]|screen"], "the walk read a client's built-in screen var")
+	TEST_ASSERT_NULL(lists["[client_type]|images"], "the walk read a client's built-in images var")
+	TEST_ASSERT_EQUAL(other_ref_count, 0, "lists of other kinds read in a client, its vars list among them")
+	TEST_ASSERT_EQUAL(clients_walked, 2, "clients walked, the gone one skipped")
+	TEST_ASSERT_EQUAL(datums_walked, 0, "clients counted as datums")
+	TEST_ASSERT_EQUAL(status["clients"], 2, "clients in status")
+	TEST_ASSERT_EQUAL(length(holding_vars), 0, "vars of the ended census that hold a walked client: [jointext(holding_vars, ", ")]")
+	var/regex/key_pattern = regex(LISTCENSUS_TEST_KEY_PATTERN)
+	for(var/key in lists)
+		TEST_ASSERT(key_pattern.Find(key), "owner key with more than a type path and var names: [key]")
+		TEST_ASSERT(!findtext(key, "census_test_ckey"), "owner key with a client's ckey: [key]")
+
+/// Checks the phases of a world walk: their order with the clients phase, a row per phase with its time and running totals, things walked per phase, and where a stop at the end of the round cut the walk, in status and the result file.
+/datum/unit_test/list_census_phases
+
+/datum/unit_test/list_census_phases/Run()
+	var/datum/list_census_test_holder/holder = new
+	var/datum/list_census_test_client/stand_in = new
+	var/obj/list_census_test_atom/test_atom = allocate(/obj/list_census_test_atom)
+	holder.plain = list(1)
+	holder.nested = list(list(2), list(3))
+	stand_in.plain = list(4, 5)
+	test_atom.plain = list(6)
+
+	var/datum/list_census/test_usage/phases/census = new
+	census.free_chunk = LISTCENSUS_TEST_BITMAP_SLOTS
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.client_roots = list(stand_in)
+	census.datum_roots = list(holder)
+	census.atom_roots = list(test_atom)
+	census.walk_world()
+	var/list/status = census.status()
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+
+	var/datum/list_census/test_usage/phases/stopped = new
+	stopped.free_chunk = LISTCENSUS_TEST_BITMAP_SLOTS
+	stopped.result_path = LISTCENSUS_TEST_OWN_FILE
+	stopped.always_yield = TRUE
+	stopped.round_end_at_pause = TRUE
+	stopped.client_roots = list(stand_in)
+	stopped.datum_roots = list(holder)
+	stopped.atom_roots = list(test_atom)
+	stopped.walk_world()
+	var/list/stopped_status = stopped.status()
+	var/stopped_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	fdel("[LISTCENSUS_TEST_OWN_FILE][LISTCENSUS_TEST_PARTIAL_SUFFIX]")
+	census.client_roots = null
+	stopped.client_roots = null
+	QDEL_NULL(holder)
+	QDEL_NULL(stand_in)
+
+	var/list/rows = status["phases"]
+	var/list/names = list()
+	var/list/walked = list()
+	var/list/lists_at_start = list()
+	var/list/elements_at_start = list()
+	var/last_start = 0
+	for(var/list/row as anything in rows)
+		names += row["phase"]
+		walked += row["walked"]
+		lists_at_start += row["lists_at_start"]
+		elements_at_start += row["elements_at_start"]
+		TEST_ASSERT(isnum(row["start_seconds"]) && row["start_seconds"] >= last_start, "start_seconds of phase [row["phase"]]: [row["start_seconds"]]")
+		last_start = row["start_seconds"]
+	TEST_ASSERT_EQUAL(jointext(names, ","), "globals,clients,datums,images,atoms,writing", "phases of a world walk")
+	TEST_ASSERT_EQUAL(jointext(walked, ","), "0,1,1,0,1,0", "things walked per phase")
+	TEST_ASSERT_EQUAL(jointext(lists_at_start.Copy(1, 6), ","), "0,0,1,5,5", "lists counted when each walk phase began")
+	TEST_ASSERT_EQUAL(lists_at_start[6], census.lists_counted, "lists counted when the walk ended")
+	TEST_ASSERT_EQUAL(jointext(elements_at_start.Copy(1, 6), ","), "0,0,2,7,7", "elements counted when each walk phase began")
+	TEST_ASSERT_EQUAL(elements_at_start[6], census.elements_counted, "elements counted when the walk ended")
+	TEST_ASSERT_EQUAL(rows[6]["shared_refs_at_start"], census.shared_refs, "shared refs counted when the walk ended")
+	TEST_ASSERT_EQUAL(census.state, "done", "state of the walk")
+	TEST_ASSERT_NULL(status["stopped_in_phase"], "stopped_in_phase of a walk that ran to the end")
+	TEST_ASSERT_EQUAL(status["last_type"], "[/obj/list_census_test_atom]", "last type walked")
+	TEST_ASSERT_EQUAL(status["clients"], 1, "clients in status")
+	var/list/result = json_decode(file_text)
+	TEST_ASSERT_EQUAL(json_encode(result["phases"]), json_encode(rows), "phases in the file")
+	TEST_ASSERT_EQUAL(result["clients"], 1, "clients in the file")
+
+	TEST_ASSERT_EQUAL(stopped.stop_reason, LISTCENSUS_TEST_ROUND_END_STOP, "stop reason of the walk the round end cut")
+	TEST_ASSERT_EQUAL(stopped.phase, "done", "phase after a stopped walk finished")
+	TEST_ASSERT_EQUAL(stopped_status["stopped_in_phase"], "clients", "phase the round end cut the walk in")
+	TEST_ASSERT_EQUAL(stopped_status["last_type"], "[/datum/list_census_test_client]", "last type walked before the stop")
+	var/list/stopped_names = list()
+	for(var/list/row as anything in stopped_status["phases"])
+		stopped_names += row["phase"]
+	TEST_ASSERT_EQUAL(jointext(stopped_names, ","), "globals,clients,writing", "phases of a walk the round end cut")
+	var/list/stopped_result = json_decode(stopped_text)
+	TEST_ASSERT_EQUAL(stopped_result["stopped_in_phase"], "clients", "stopped_in_phase in the file")
+	TEST_ASSERT_EQUAL(stopped_result["last_type"], "[/datum/list_census_test_client]", "last_type in the file")
+	TEST_ASSERT_EQUAL(length(stopped_result["phases"]), 3, "phase rows in the file of a stopped walk")
+
 /// Checks that a census stops when the round ends and writes what it counted so far, replacing the previous result.
 /datum/unit_test/list_census_round_end
 
@@ -866,6 +1041,12 @@
 	var/list/written = json_decode(file2text(LISTCENSUS_TEST_FILE))
 	TEST_ASSERT_EQUAL(written["stop_reason"], LISTCENSUS_TEST_TOPIC_STOP, "stop_reason in the file")
 	TEST_ASSERT_EQUAL(written["lists"], census.lists_counted, "lists in the file of a stopped census")
+	var/list/written_rows = written["phases"]
+	var/list/first_row = length(written_rows) ? written_rows[1] : list()
+	TEST_ASSERT_EQUAL(first_row["phase"], "globals", "first phase in the file of a stopped census")
+	TEST_ASSERT(written["stopped_in_phase"] in list("globals", "clients", "datums", "images", "atoms"), "stopped_in_phase in the file of a stopped census: [written["stopped_in_phase"]]")
+	TEST_ASSERT(istext(written["last_type"]), "last_type in the file of a stopped census: [written["last_type"]]")
+	TEST_ASSERT_EQUAL(reply["stopped_in_phase"], written["stopped_in_phase"], "stopped_in_phase in status and the file")
 	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
 	TEST_ASSERT_EQUAL(reply["error"], "no census is running", "listcensus=stop after the census stopped")
 

@@ -405,8 +405,8 @@
 	not_due.gc_destroyed = world.time
 	var/held_ref = text_ref(held)
 	SSgarbage.hunted_ref = held_ref
-	var/old_failure_counted = SSgarbage.hunt_failure_counted
-	SSgarbage.hunt_failure_counted = FALSE
+	var/list/old_counted_refs = SSgarbage.hunt_counted_refs
+	SSgarbage.hunt_counted_refs = list()
 
 	// Inside the timeout. HandleQueue() is called twice: outside a fire it returns after its first hard delete and cuts on the next call, with the re-queued entry already in the queue.
 	SSgarbage.hunt_started_at = REALTIMEOFDAY
@@ -445,7 +445,7 @@
 	SSgarbage.queues = real_queues
 	SSgarbage.hunted_ref = null
 	SSgarbage.hunt_started_at = old_hunt_started_at
-	SSgarbage.hunt_failure_counted = old_failure_counted
+	SSgarbage.hunt_counted_refs = old_counted_refs
 	SSgarbage.totaldels = old_totaldels
 	SSgarbage.delslasttick = old_delslasttick
 	SSgarbage.fail_counts[GC_QUEUE_HARDDELETE] = old_fail_count
@@ -486,6 +486,158 @@
 		if(entry[GC_QUEUE_ITEM_REF] == thing)
 			.++
 
+/**
+ * Checks each object a live search keeps in the hard delete queue counts once in fail_counts over all its passes:
+ * when its search ends, when the search times out, and when the next search's object passes before its last pass.
+ * An object no search kept still counts, and an object collected after its search drops its counted entry.
+ *
+ * Runs HandleQueue() on test queues swapped in without a sleep, so no fire of SSgarbage sees them.
+ */
+/datum/unit_test/live_hunt_count_once
+
+/datum/unit_test/live_hunt_count_once/Run()
+	TEST_ASSERT_NULL(SSgarbage.hunted_ref, "a live search is running before the test")
+	var/datum/live_hunt_hold_target/ended = new
+	var/datum/live_hunt_hold_target/timed_out = new
+	var/datum/live_hunt_hold_target/first = new
+	var/datum/live_hunt_hold_target/second = new
+	var/datum/live_hunt_hold_target/unrelated = new
+	var/datum/live_hunt_hold_target/collected = new
+	var/hard_delete_wait = SSgarbage.collection_timeout[GC_QUEUE_HARDDELETE]
+	var/old_hunt_started_at = SSgarbage.hunt_started_at
+	var/list/old_counted_refs = SSgarbage.hunt_counted_refs
+	var/old_totaldels = SSgarbage.totaldels
+	var/old_delslasttick = SSgarbage.delslasttick
+	var/old_totalgcs = SSgarbage.totalgcs
+	var/old_gcedlasttick = SSgarbage.gcedlasttick
+	var/old_fail_count = SSgarbage.fail_counts[GC_QUEUE_HARDDELETE]
+	var/old_pass_count = SSgarbage.pass_counts[GC_QUEUE_HARDDELETE]
+	var/old_highest_del_ms = SSgarbage.highest_del_ms
+	var/old_highest_del_type_string = SSgarbage.highest_del_type_string
+	var/had_item = !isnull(SSgarbage.items[/datum/live_hunt_hold_target])
+	if(!had_item)
+		SSgarbage.items[/datum/live_hunt_hold_target] = new /datum/qdel_item(/datum/live_hunt_hold_target)
+	var/datum/qdel_item/item = SSgarbage.items[/datum/live_hunt_hold_target]
+	var/old_hard_deletes = item.hard_deletes
+	var/old_hard_delete_time = item.hard_delete_time
+	var/old_hard_delete_max = item.hard_delete_max
+
+	// A fire that paused leaves HandleQueue() a count of handled entries to cut on its next call. This call cuts them from the real queue and handles nothing.
+	SSgarbage.collection_timeout[GC_QUEUE_HARDDELETE] = INFINITY
+	SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	SSgarbage.collection_timeout[GC_QUEUE_HARDDELETE] = hard_delete_wait
+
+	var/list/real_queues = SSgarbage.queues
+	SSgarbage.queues = list(list(), list(), list())
+	SSgarbage.hunt_counted_refs = list()
+	var/due_at = world.time - hard_delete_wait - 1
+	// No loop: its var would keep a ref to `collected`, which must be held by the queue alone for its pass.
+	ended.gc_destroyed = due_at
+	timed_out.gc_destroyed = due_at
+	first.gc_destroyed = due_at
+	second.gc_destroyed = due_at
+	unrelated.gc_destroyed = due_at
+	collected.gc_destroyed = due_at
+
+	// One pass that keeps the object, then its search ends.
+	SSgarbage.hunted_ref = text_ref(ended)
+	SSgarbage.hunt_started_at = REALTIMEOFDAY
+	var/fails_ended = pass_over(list(ended))
+	SSgarbage.hunted_ref = null
+	fails_ended += pass_over(list(ended))
+	var/ended_deleted = isnull(ended)
+
+	// One pass that keeps the object, then its search times out.
+	SSgarbage.hunted_ref = text_ref(timed_out)
+	SSgarbage.hunt_started_at = REALTIMEOFDAY
+	var/fails_timed_out = pass_over(list(timed_out))
+	SSgarbage.hunt_started_at = -INFINITY
+	fails_timed_out += pass_over(list(timed_out))
+	var/timed_out_deleted = isnull(timed_out)
+	var/hunted_after_timeout = SSgarbage.hunted_ref
+
+	// The search for `first` ends and the next one starts on `second`, queued earlier, so its pass comes before the last pass of `first`.
+	SSgarbage.hunted_ref = text_ref(first)
+	SSgarbage.hunt_started_at = REALTIMEOFDAY
+	var/fails_interleaved = pass_over(list(first))
+	SSgarbage.hunted_ref = text_ref(second)
+	fails_interleaved += pass_over(list(second, first))
+	var/first_deleted = isnull(first)
+	SSgarbage.hunted_ref = null
+	fails_interleaved += pass_over(list(second))
+	var/second_deleted = isnull(second)
+
+	// A leftover entry under the ref `unrelated` has, from an earlier object deleted at another time.
+	SSgarbage.hunt_counted_refs[text_ref(unrelated)] = due_at - 1
+	var/fails_unrelated = pass_over(list(unrelated))
+	var/unrelated_deleted = isnull(unrelated)
+
+	// Kept once, then nothing holds it but the queue once its search ends.
+	var/collected_ref = text_ref(collected)
+	SSgarbage.hunted_ref = collected_ref
+	SSgarbage.hunt_started_at = REALTIMEOFDAY
+	pass_over(list(collected))
+	SSgarbage.hunted_ref = null
+	var/list/hard_queue = SSgarbage.queues[GC_QUEUE_HARDDELETE]
+	hard_queue.Cut()
+	hard_queue[++hard_queue.len] = list(due_at, collected, due_at)
+	collected = null
+	var/passes_before = SSgarbage.pass_counts[GC_QUEUE_HARDDELETE]
+	SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	var/collected_passes = SSgarbage.pass_counts[GC_QUEUE_HARDDELETE] - passes_before
+	var/collected_entry_left = !isnull(SSgarbage.hunt_counted_refs[collected_ref])
+	var/counted_left = length(SSgarbage.hunt_counted_refs)
+
+	SSgarbage.queues = real_queues
+	SSgarbage.hunted_ref = null
+	SSgarbage.hunt_started_at = old_hunt_started_at
+	SSgarbage.hunt_counted_refs = old_counted_refs
+	SSgarbage.totaldels = old_totaldels
+	SSgarbage.delslasttick = old_delslasttick
+	SSgarbage.totalgcs = old_totalgcs
+	SSgarbage.gcedlasttick = old_gcedlasttick
+	SSgarbage.fail_counts[GC_QUEUE_HARDDELETE] = old_fail_count
+	SSgarbage.pass_counts[GC_QUEUE_HARDDELETE] = old_pass_count
+	SSgarbage.highest_del_ms = old_highest_del_ms
+	SSgarbage.highest_del_type_string = old_highest_del_type_string
+	if(had_item)
+		item.hard_deletes = old_hard_deletes
+		item.hard_delete_time = old_hard_delete_time
+		item.hard_delete_max = old_hard_delete_max
+	else
+		SSgarbage.items -= /datum/live_hunt_hold_target
+	hard_queue.Cut()
+	for(var/datum/live_hunt_hold_target/left as anything in list(ended, timed_out, first, second, unrelated))
+		if(left)
+			left.gc_destroyed = null
+			qdel(left)
+
+	TEST_ASSERT_EQUAL(fails_ended, 1, "hard delete failures of an object kept once and deleted after its search ended")
+	TEST_ASSERT(ended_deleted, "the object was not hard deleted after its search ended")
+	TEST_ASSERT_EQUAL(fails_timed_out, 1, "hard delete failures of an object kept once and deleted after its search timed out")
+	TEST_ASSERT(timed_out_deleted, "the object was not hard deleted after its search timed out")
+	TEST_ASSERT_NULL(hunted_after_timeout, "the search still counts as running after its object was hard deleted")
+	TEST_ASSERT_EQUAL(fails_interleaved, 2, "hard delete failures of two searched objects whose passes interleave")
+	TEST_ASSERT(first_deleted && second_deleted, "an object of the interleaved searches was not hard deleted")
+	TEST_ASSERT_EQUAL(fails_unrelated, 1, "hard delete failures of an object no search kept, under a ref an earlier kept object had")
+	TEST_ASSERT(unrelated_deleted, "the object no search kept was not hard deleted")
+	TEST_ASSERT_EQUAL(collected_passes, 1, "passes of the object collected after its search")
+	TEST_ASSERT(!collected_entry_left, "the counted entry of an object collected after its search was kept")
+	TEST_ASSERT_EQUAL(counted_left, 0, "counted entries left after every kept object was deleted or collected")
+
+/// Fills the swapped-in hard delete queue with one due entry per thing in `things`, in order, runs HandleQueue() over it and returns how much fail_counts grew.
+/datum/unit_test/live_hunt_count_once/proc/pass_over(list/things)
+	var/list/hard_queue = SSgarbage.queues[GC_QUEUE_HARDDELETE]
+	hard_queue.Cut()
+	for(var/datum/thing as anything in things)
+		hard_queue[++hard_queue.len] = list(thing.gc_destroyed, thing, thing.gc_destroyed)
+	var/fails_before = SSgarbage.fail_counts[GC_QUEUE_HARDDELETE]
+	// Outside a fire HandleQueue() returns after each hard delete and cuts the handled entries on its next call.
+	for(var/i in 1 to length(things) + 1)
+		SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	return SSgarbage.fail_counts[GC_QUEUE_HARDDELETE] - fails_before
+
 /// A searched object whose search sleeps, as a real one does in a live-hunt build.
 /datum/live_hunt_kill_target
 	/// Whether its search started.
@@ -508,7 +660,8 @@
 	var/list/old_hunted_types = SSgarbage.hunted_types.Copy()
 	var/list/old_pending_hunts = SSgarbage.pending_hunts.Copy()
 	var/old_hunt_started_at = SSgarbage.hunt_started_at
-	var/old_failure_counted = SSgarbage.hunt_failure_counted
+	var/list/old_counted_refs = SSgarbage.hunt_counted_refs
+	SSgarbage.hunt_counted_refs = list()
 	var/old_totaldels = SSgarbage.totaldels
 	var/old_delslasttick = SSgarbage.delslasttick
 	var/old_fail_count = SSgarbage.fail_counts[GC_QUEUE_HARDDELETE]
@@ -553,7 +706,7 @@
 	SSgarbage.pending_hunts = old_pending_hunts
 	SSgarbage.hunted_ref = null
 	SSgarbage.hunt_started_at = old_hunt_started_at
-	SSgarbage.hunt_failure_counted = old_failure_counted
+	SSgarbage.hunt_counted_refs = old_counted_refs
 	SSgarbage.can_fire = old_can_fire
 	SSgarbage.totaldels = old_totaldels
 	SSgarbage.delslasttick = old_delslasttick

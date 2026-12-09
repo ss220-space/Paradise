@@ -55,12 +55,13 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 
 /**
  * Counts the lists held by vars, per owner key `<type>|<var>` (`global|<var>` for global vars), during a live round.
+ * Clients count under their type, `/client|<var>`.
  *
  * Lists inside a list, as elements or assoc values, count under `<key>[]` per level, down to [LIST_CENSUS_MAX_DEPTH].
  * Each list counts once, at the first key that reaches it; later refs to it count as shared. The walk works in slices
  * of at most [LIST_CENSUS_SLICE_USAGE] percent of a tick, only while the tick is under [LIST_CENSUS_TICK_BUDGET], and stops
- * itself after [LIST_CENSUS_MAX_DURATION], [LIST_CENSUS_MAX_OVERRUN_TICKS] overrun slices in a row or at the end of the round. It holds no ref to anything it counted while it sleeps, other than the lists and datum it
- * is reading at that moment.
+ * itself after [LIST_CENSUS_MAX_DURATION], [LIST_CENSUS_MAX_OVERRUN_TICKS] overrun slices in a row or at the end of the round. It holds no ref to anything it counted while it sleeps, other than the lists and datum or client it
+ * is reading at that moment, and the global client list during the clients phase.
  */
 /datum/list_census
 	/// [LIST_CENSUS_RUNNING], [LIST_CENSUS_DONE], [LIST_CENSUS_STOPPED] or [LIST_CENSUS_FAILED].
@@ -101,6 +102,14 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	var/datums_walked = 0
 	/// Atoms whose vars were read.
 	var/atoms_walked = 0
+	/// Clients whose vars were read.
+	var/clients_walked = 0
+	/// One row per phase the walk entered, in order: its name, the seconds since the start and the running totals when it began.
+	var/list/phase_rows = list()
+	/// The type of the last datum, atom or client whose vars the walk read, or `global` in the globals phase.
+	var/last_type
+	/// The phase the walk was in when a stop ended it, or null.
+	var/stopped_in_phase
 	/// Datums skipped because they were being deleted when the walk reached them.
 	var/skipped_deleted = 0
 	/// Times the walk yielded.
@@ -131,7 +140,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	var/top_at
 	/// The phase the census was in when it passed [LIST_CENSUS_MAX_DURATION], or null; from then on it no longer waits for a quiet tick, whatever its phase.
 	var/time_limit_phase
-	/// Built-in list vars of atoms and images, which the walk skips.
+	/// Built-in list vars of atoms, images and clients, which the walk skips.
 	var/static/list/builtin_atom_vars = list("contents" = TRUE, "overlays" = TRUE, "underlays" = TRUE, "verbs" = TRUE, "vis_contents" = TRUE, "vis_locs" = TRUE, "filters" = TRUE, "locs" = TRUE, "color" = TRUE, "screen" = TRUE, "images" = TRUE)
 
 /datum/list_census/New()
@@ -145,53 +154,131 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	elements_by_key = list()
 	shared_by_key = list()
 
-/// Walks global vars, every datum and every atom, then writes the result file. Ends the census on a runtime.
+/// Walks global vars, every client, every datum and every atom, then writes the result file. Ends the census on a runtime.
 /datum/list_census/proc/walk_world()
 	try
 		begin_slice()
 		if(!stop_reason)
-			phase = "globals"
-			var/list/global_vars = global.vars
-			for(var/name in global_vars)
-				var/value = global_vars[name]
-				globals_walked++
-				if(islist(value))
-					visit_list(value, "global|[name]", 0)
-				LIST_CENSUS_STEP
-				if(stop_reason)
-					break
-
+			begin_phase("globals")
+			walk_globals()
+		// Before the datums, so a stop late in the walk does not cut it: a client is not in the world's datum loop.
+		if(!stop_reason)
+			begin_phase("clients")
+			walk_clients(census_clients())
 		var/images_seen = FALSE
 		if(!stop_reason)
-			phase = "datums"
-			for(var/datum/thing)
-				if(thing == src)
-					continue
-				if(isimage(thing))
-					images_seen = TRUE
-				walk_datum(thing)
-				LIST_CENSUS_STEP
-				if(stop_reason)
-					break
-
+			begin_phase("datums")
+			images_seen = walk_all_datums()
 		if(!stop_reason && !images_seen)
-			phase = "images"
-			for(var/image/thing)
-				walk_datum(thing)
-				LIST_CENSUS_STEP
-				if(stop_reason)
-					break
-
+			begin_phase("images")
+			walk_images()
 		if(!stop_reason)
-			phase = "atoms"
-			for(var/atom/thing in world)
-				walk_datum(thing)
-				LIST_CENSUS_STEP
-				if(stop_reason)
-					break
+			begin_phase("atoms")
+			walk_atoms()
 		finish()
 	catch(var/exception/error)
 		fail_with(error)
+
+/// Makes `name` the phase and adds its row to [var/phase_rows], with the time and the running totals now.
+/datum/list_census/proc/begin_phase(name)
+	phase = name
+	var/list/row = list()
+	row["phase"] = name
+	row["start_seconds"] = (REALTIMEOFDAY - started_at) / 10
+	row["walked_at_start"] = walked_total()
+	row["lists_at_start"] = lists_counted
+	row["elements_at_start"] = elements_counted
+	row["shared_refs_at_start"] = shared_refs
+	phase_rows += list(row)
+
+/// Global vars, clients, datums and atoms read so far.
+/datum/list_census/proc/walked_total()
+	return globals_walked + clients_walked + datums_walked + atoms_walked
+
+/// Copies of [var/phase_rows], each with `walked`: the things read in that phase, up to now for the last one.
+/datum/list_census/proc/phase_report()
+	. = list()
+	var/rows = length(phase_rows)
+	for(var/index in 1 to rows)
+		var/list/row = phase_rows[index]
+		row = row.Copy()
+		var/list/next_row = index < rows ? phase_rows[index + 1] : null
+		row["walked"] = (next_row ? next_row["walked_at_start"] : walked_total()) - row["walked_at_start"]
+		. += list(row)
+
+/// Counts the lists in global vars.
+/datum/list_census/proc/walk_globals()
+	var/list/global_vars = global.vars
+	last_type = "global"
+	for(var/name in global_vars)
+		var/value = global_vars[name]
+		globals_walked++
+		if(islist(value))
+			visit_list(value, "global|[name]", 0)
+		LIST_CENSUS_STEP
+		if(stop_reason)
+			return
+
+/// The clients the clients phase walks: the live list, read by index, so no copy of it outlives the phase.
+/datum/list_census/proc/census_clients()
+	return GLOB.clients
+
+/// Walks the vars of each client in `clients`, by index: a client that leaves shifts the rest, so one may be skipped.
+/datum/list_census/proc/walk_clients(list/clients)
+	for(var/index in 1 to length(clients))
+		if(index > length(clients))
+			return
+		walk_client(clients[index])
+		LIST_CENSUS_STEP
+		if(stop_reason)
+			return
+
+/// Counts the lists in the vars of `thing`, a client, skipping its built-in list vars. Owner keys name its type only.
+/datum/list_census/proc/walk_client(client/thing)
+	if(QDELETED(thing))
+		return
+	clients_walked++
+	var/type = thing.type
+	last_type = type
+	var/list/thing_vars = thing.vars
+	for(var/name in thing_vars)
+		if(name == "vars" || builtin_atom_vars[name])
+			continue
+		var/value = thing_vars[name]
+		if(islist(value))
+			visit_list(value, "[type]|[name]", 0)
+			if(stop_reason || QDELETED(thing))
+				return
+		if(LIST_CENSUS_STEP && (stop_reason || QDELETED(thing)))
+			return
+
+/// Walks every datum other than the census, atoms excluded. Returns TRUE if the loop also reached images.
+/datum/list_census/proc/walk_all_datums()
+	for(var/datum/thing)
+		if(thing == src)
+			continue
+		if(isimage(thing))
+			. = TRUE
+		walk_datum(thing)
+		LIST_CENSUS_STEP
+		if(stop_reason)
+			return
+
+/// Walks every image, for a BYOND whose datum loop leaves them out.
+/datum/list_census/proc/walk_images()
+	for(var/image/thing)
+		walk_datum(thing)
+		LIST_CENSUS_STEP
+		if(stop_reason)
+			return
+
+/// Walks every atom in the world.
+/datum/list_census/proc/walk_atoms()
+	for(var/atom/thing in world)
+		walk_datum(thing)
+		LIST_CENSUS_STEP
+		if(stop_reason)
+			return
 
 /// Walks the vars of each datum in `roots`, as the world walk does for every datum, yielding between them.
 /datum/list_census/proc/walk_roots(list/roots)
@@ -212,6 +299,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	else
 		datums_walked++
 	var/type = thing.type
+	last_type = type
 	var/list/thing_vars = thing.vars
 	// Reading a vars list by index costs time that grows with the index (3.5 ms for a 158-var turf on the box); by name it does not.
 	for(var/name in thing_vars)
@@ -386,9 +474,11 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	if(length(top) > LIST_CENSUS_TOP_OWNERS)
 		top.Cut(LIST_CENSUS_TOP_OWNERS + 1)
 
-/// Writes the result file, then frees the counting state over as many slices as it needs, keeping the summary.
+/// Writes the result file, then frees the counting state over as many slices as it needs, keeping the summary. A stopped census records the phase its walk ended in.
 /datum/list_census/proc/finish()
-	phase = LIST_CENSUS_WRITING
+	if(stop_reason)
+		stopped_in_phase = phase
+	begin_phase(LIST_CENSUS_WRITING)
 	refresh_top()
 	write_result()
 	release_state()
@@ -510,6 +600,10 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	reply["globals"] = globals_walked
 	reply["datums"] = datums_walked
 	reply["atoms"] = atoms_walked
+	reply["clients"] = clients_walked
+	reply["phases"] = phase_report()
+	reply["stopped_in_phase"] = stopped_in_phase
+	reply["last_type"] = isnull(last_type) ? null : "[last_type]"
 	reply["skipped_deleted"] = skipped_deleted
 	reply["slices"] = slices
 	reply["overrun_ticks"] = overrun_ticks

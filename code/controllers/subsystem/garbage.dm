@@ -69,8 +69,8 @@ SUBSYSTEM_DEF(garbage)
 	var/hunted_ref
 	/// REALTIMEOFDAY when the running search started.
 	var/hunt_started_at = 0
-	/// Whether the running search's object was already counted in fail_counts as a hard delete failure.
-	var/hunt_failure_counted = FALSE
+	/// text_ref() of each object the hard delete queue keeps for a search, already counted in fail_counts as a hard delete failure, to its gc_destroyed.
+	var/list/hunt_counted_refs = list()
 	/// world.time when the last search ended. Two searches started in one tick would skip each other's datums.
 	var/last_hunt_end = -1
 	/// Types that failed while a search ran, in order, each to the text_ref() of its latest failed object.
@@ -229,6 +229,10 @@ SUBSYSTEM_DEF(garbage)
 			++gcedlasttick
 			++totalgcs
 			pass_counts[level]++
+			#ifdef LIVE_REFERENCE_HUNT
+			if(level == GC_QUEUE_HARDDELETE && length(hunt_counted_refs))
+				hunt_counted_refs -= text_ref(D)
+			#endif
 			#ifdef REFERENCE_TRACKING
 			if(length(reference_find_on_fail))
 				reference_find_on_fail -= text_ref(D) //It's deleted we don't care anymore.
@@ -294,17 +298,20 @@ SUBSYSTEM_DEF(garbage)
 					continue
 			if(GC_QUEUE_HARDDELETE)
 				#ifdef LIVE_REFERENCE_HUNT
-				if(hunted_ref && hunted_ref == text_ref(D))
-					// Kept in the queue: a search that dies without ending never hands the object back, and only this queue deletes it.
-					if(REALTIMEOFDAY < hunt_started_at + LIVE_HUNT_TIMEOUT)
-						// One failure per object: a search re-queues it every hard_delete_wait for up to LIVE_HUNT_TIMEOUT.
-						if(hunt_failure_counted)
-							fail_counts[level]--
-						hunt_failure_counted = TRUE
-						Queue(D, GC_QUEUE_HARDDELETE)
-						continue
-					INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_gc), "## REF SEARCH Live search for [hunted_ref] did not end within [DisplayTimeText(LIVE_HUNT_TIMEOUT)], hard deleting its object.")
-					hunted_ref = null
+				if(hunted_ref || length(hunt_counted_refs))
+					var/queued_ref = text_ref(D)
+					// One failure per object: a search re-queues it every hard_delete_wait for up to LIVE_HUNT_TIMEOUT, and its last pass comes after the search ended. The gc_destroyed match skips a ref reused by another object.
+					if(!isnull(hunt_counted_refs[queued_ref]) && hunt_counted_refs[queued_ref] == D.gc_destroyed)
+						fail_counts[level]--
+					if(hunted_ref == queued_ref)
+						// Kept in the queue: a search that dies without ending never hands the object back, and only this queue deletes it.
+						if(REALTIMEOFDAY < hunt_started_at + LIVE_HUNT_TIMEOUT)
+							hunt_counted_refs[queued_ref] = D.gc_destroyed
+							Queue(D, GC_QUEUE_HARDDELETE)
+							continue
+						INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_gc), "## REF SEARCH Live search for [hunted_ref] did not end within [DisplayTimeText(LIVE_HUNT_TIMEOUT)], hard deleting its object.")
+						hunted_ref = null
+					hunt_counted_refs -= queued_ref
 				#endif
 				HardDelete(D)
 				if(MC_TICK_CHECK)
@@ -345,7 +352,6 @@ SUBSYSTEM_DEF(garbage)
 	pending_hunts -= failed.type
 	hunted_ref = text_ref(failed)
 	hunt_started_at = REALTIMEOFDAY
-	hunt_failure_counted = FALSE
 	INVOKE_ASYNC(src, PROC_REF(hunt_references), failed, refs_to_find)
 
 /// Logs what still holds `failed` to gc_debug.log, then lets the next search start.
