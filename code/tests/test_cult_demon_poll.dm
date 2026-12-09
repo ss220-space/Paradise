@@ -30,3 +30,43 @@
 	clientless.take_candidate(list(candidate))
 	TEST_ASSERT(QDELETED(clientless), "A cult slaughter demon whose only candidate has no client stayed")
 	TEST_ASSERT_NULL(candidate.mind, "A candidate without a client was given the demon's mind")
+
+/// Runs the real ghost poll of a cult slaughter demon and ends it early with no candidates:
+/// a demon still alive leaves, a demon deleted during the poll gets no result.
+/datum/unit_test/room_test/cult_demon_poll_result
+
+/datum/unit_test/room_test/cult_demon_poll_result/Run()
+	var/mob/living/simple_animal/demon/slaughter/cult/unit_test_counter/alive = allocate(/mob/living/simple_animal/demon/slaughter/cult/unit_test_counter)
+	var/datum/candidate_poll/alive_poll = wait_for_demon_poll()
+	TEST_ASSERT_NOTNULL(alive_poll, "A live cult slaughter demon started no ghost poll")
+	SSghost_spawns.polling_finished(alive_poll)
+	sleep(1 SECONDS)
+	TEST_ASSERT_EQUAL(alive.candidates_taken, 1, "The poll result did not reach the live demon")
+	TEST_ASSERT(QDELETED(alive), "A live cult slaughter demon nobody signed up for stayed after its poll")
+
+	var/mob/living/simple_animal/demon/slaughter/cult/unit_test_counter/deleted = allocate(/mob/living/simple_animal/demon/slaughter/cult/unit_test_counter)
+	var/datum/candidate_poll/deleted_poll = wait_for_demon_poll()
+	TEST_ASSERT_NOTNULL(deleted_poll, "A second cult slaughter demon started no ghost poll")
+	qdel(deleted)
+	SSghost_spawns.polling_finished(deleted_poll)
+	sleep(1 SECONDS)
+	TEST_ASSERT_EQUAL(deleted.candidates_taken, 0, "The poll result reached a demon deleted during the poll")
+
+/// Returns the demon ghost poll that starts within 3 seconds, or null.
+/datum/unit_test/room_test/cult_demon_poll_result/proc/wait_for_demon_poll()
+	var/polls_before = SSghost_spawns.total_polls
+	var/give_up_at = world.time + 3 SECONDS
+	while(SSghost_spawns.total_polls == polls_before && world.time < give_up_at)
+		sleep(1)
+	for(var/datum/candidate_poll/poll as anything in SSghost_spawns.currently_polling)
+		if(poll.role == ROLE_DEMON && !poll.finished)
+			return poll
+
+/// A cult slaughter demon that counts the poll results it gets.
+/mob/living/simple_animal/demon/slaughter/cult/unit_test_counter
+	/// How many times take_candidate() ran.
+	var/candidates_taken = 0
+
+/mob/living/simple_animal/demon/slaughter/cult/unit_test_counter/take_candidate(list/demon_candidates)
+	candidates_taken++
+	return ..()
