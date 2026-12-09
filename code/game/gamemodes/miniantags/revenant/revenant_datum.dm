@@ -7,6 +7,10 @@
 	russian_wiki_name = "Ревенант"
 	antag_menu_name = "Ревенант"
 
+/datum/antagonist/revenant/New()
+	. = ..()
+	SSticker.mode.revenants |= owner
+
 /datum/antagonist/revenant/give_objectives()
 	. = ..()
 	var/list/objectives = list(

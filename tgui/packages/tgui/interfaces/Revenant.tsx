@@ -58,7 +58,7 @@ export const Revenant = (_props: unknown) => {
                                 <Box italic>{spell.desc}</Box>
                               ) : (
                                 <Box color="label" italic>
-                                  No description.
+                                  Описание отсутствует.
                                 </Box>
                               )}
                             </Stack.Item>

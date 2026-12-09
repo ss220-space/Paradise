@@ -8,6 +8,7 @@
 	. = ..()
 	if(!isturf(loc))
 		qdel(src)
+		return
 	var/turf/turf_loc = loc
 	turf_loc.slowdown = 0.25
 	set_light(5, null, LIGHT_COLOR_LAVENDER, l_on = TRUE)
