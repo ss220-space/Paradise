@@ -456,7 +456,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			linked_destroy.loaded_item = null
 			linked_destroy.busy = FALSE
 			linked_destroy.update_icon(UPDATE_ICON_STATE)
-			use_power(DECONSTRUCT_POWER)
+			use_energy(DECONSTRUCT_POWER)
 			menu = MENU_MAIN
 			submenu = SUBMENU_MAIN
 			SStgui.update_uis(src)
@@ -548,7 +548,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		playsound(machine.loc, 'sound/machines/rnd_machines/circuitprinter_print.ogg', HALFWAY_SOUND_VOLUME, TRUE, -1)
 
 	machine.busy = TRUE
-	use_power(power)
+	use_energy(power)
 
 	var/skill_resource_mod = 1
 	if(user)

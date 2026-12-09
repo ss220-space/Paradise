@@ -692,7 +692,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "mF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/engine,
 /area/ruin/space/crashedipcship/shard)
 "mG" = (
@@ -702,7 +702,7 @@
 "mH" = (
 /obj/machinery/light,
 /obj/structure/cable,
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/item/tank/internals/plasma/empty,
@@ -771,7 +771,7 @@
 /obj/structure/cable,
 /obj/effect/mob_spawn/headcrab,
 /obj/item/stock_parts/matter_bin/super,
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -891,14 +891,14 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/shard)
 "qu" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
 	dir = 8
 	},
 /obj/structure/curtain/black,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "qE" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "qN" = (
@@ -999,7 +999,7 @@
 /area/ruin/space/crashedipcship/aft)
 "sH" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/trinary/filter{
+/obj/machinery/atmospherics/components/trinary/filter{
 	dir = 4
 	},
 /obj/item/tank/internals/plasma/empty,
@@ -1473,7 +1473,7 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/space/crashedipcship/aft)
 "zP" = (
-/obj/machinery/atmospherics/binary/volume_pump,
+/obj/machinery/atmospherics/components/binary/volume_pump,
 /obj/effect/mob_spawn/headcrab,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
@@ -2248,7 +2248,7 @@
 /turf/simulated/floor/grass,
 /area/ruin/space/crashedipcship/middle)
 "MS" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -2665,7 +2665,7 @@
 /obj/structure/cable,
 /obj/item/tank/internals/plasma/empty,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -2683,7 +2683,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
 "VR" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -2732,7 +2732,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/ruin/space/crashedipcship/asteroid)
 "Xi" = (
-/obj/machinery/atmospherics/unary/tank{
+/obj/machinery/atmospherics/components/unary/tank{
 	dir = 8
 	},
 /obj/structure/curtain/black,
@@ -2850,7 +2850,7 @@
 /turf/simulated/floor/grass,
 /area/ruin/space/crashedipcship/asteroid)
 "Zn" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded,
 /turf/simulated/floor/plasteel/dark,
 /area/ruin/space/crashedipcship/engine)
 "Zu" = (

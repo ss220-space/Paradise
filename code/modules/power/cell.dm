@@ -9,15 +9,15 @@
 	force = 5
 	throwforce = 5
 	throw_range = 5
+	materials = list(MAT_METAL = 700, MAT_GLASS = 50)
 	/// How much charge the battery currently has
 	var/charge = 0
 	/// How much charge the battery can hold
-	var/maxcharge = 1000
-	materials = list(MAT_METAL = 700, MAT_GLASS = 50)
+	var/maxcharge = STANDARD_CELL_CHARGE
 	/// If the battery will explode
 	var/rigged = FALSE
 	/// How much charge is given every tick when recharging
-	var/chargerate = 100
+	var/chargerate = STANDARD_CELL_RATE * 0.05
 	/// Whether it will recharge automatically
 	var/self_recharge = FALSE
 	/// Whether the description will include the maxcharge
@@ -26,8 +26,14 @@
 	var/grown_battery = FALSE
 	// For custom overlays.
 	var/overlay_charged = "cell-o2"
+	/// Does the cell start without any charge?
+	var/empty = FALSE
 	// Damage multiplier the cells take from emps to prevent stuff like bluespace cells taking 40 shots to drain.
 	var/emp_damage_modifier = 1
+	///What charge lige sprite to use, null if no light
+	var/charge_light_type = "standard"
+	///What connector sprite to use when in a cell charger, null if no connectors
+	var/connector_type = "standard"
 
 /obj/item/stock_parts/cell/get_ru_names()
 	return alist(
@@ -42,7 +48,8 @@
 /obj/item/stock_parts/cell/Initialize(mapload)
 	. = ..()
 	START_PROCESSING(SSobj, src)
-	charge = maxcharge
+	if(!empty && !charge)
+		charge = maxcharge
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/item/stock_parts/cell/Destroy()
@@ -106,12 +113,24 @@
 /obj/item/stock_parts/cell/proc/percent()		// return % charge of cell
 	return 100 * charge / maxcharge
 
+/**
+ * Returns the maximum charge of the cell.
+ */
+/obj/item/stock_parts/cell/proc/max_charge()
+	return maxcharge
+
+/**
+ * Returns the current charge of the cell.
+ */
+/obj/item/stock_parts/cell/proc/charge()
+	return charge
+
 // use power from a cell
-/obj/item/stock_parts/cell/use(amount)
+/obj/item/stock_parts/cell/use(amount, force = FALSE)
 	if(rigged && amount > 0)
 		explode()
 		return FALSE
-	if(charge < amount)
+	if(!force && charge < amount)
 		return FALSE
 	charge = (charge - amount)
 	return TRUE
@@ -126,6 +145,12 @@
 	var/power_used = min(maxcharge - charge, amount)
 	charge += power_used
 	return power_used
+
+/**
+ * Returns the amount of charge used on the cell.
+ */
+/obj/item/stock_parts/cell/proc/used_charge()
+	return maxcharge - charge
 
 /obj/item/stock_parts/cell/examine(mob/user)
 	. = ..()
@@ -221,10 +246,10 @@
 
 /obj/item/stock_parts/cell/upgraded
 	name = "power cell A+"
-	maxcharge = 2500
+	maxcharge = STANDARD_CELL_CHARGE * 2.5
 	materials = list(MAT_GLASS = 50)
 	rating = 2
-	chargerate = 1000
+	chargerate = STANDARD_CELL_RATE * 0.1
 
 /obj/item/stock_parts/cell/upgraded/get_ru_names()
 	return alist(
@@ -238,7 +263,7 @@
 
 /obj/item/stock_parts/cell/upgraded/plus
 	name = "power cell A++"
-	maxcharge = 5000
+	maxcharge = STANDARD_CELL_CHARGE * 5
 
 /obj/item/stock_parts/cell/upgraded/plus/get_ru_names()
 	return alist(
@@ -254,10 +279,11 @@
 	name = "power cell AA"
 	origin_tech = "powerstorage=2"
 	icon_state = "hcell"
-	maxcharge = 10000
+	emp_damage_modifier = 3
+	maxcharge = STANDARD_CELL_CHARGE * 10
 	materials = list(MAT_GLASS = 60)
 	rating = 3
-	chargerate = 1500
+	chargerate = STANDARD_CELL_RATE * 0.75
 
 /obj/item/stock_parts/cell/high/get_ru_names()
 	return alist(
@@ -271,8 +297,8 @@
 
 /obj/item/stock_parts/cell/high/plus
 	name = "high-capacity power cell+"
-	maxcharge = 15000
-	chargerate = 2250
+	maxcharge = STANDARD_CELL_CHARGE * 15
+	chargerate = STANDARD_CELL_RATE * 0.225
 
 /obj/item/stock_parts/cell/high/plus/get_ru_names()
 	return alist(
@@ -284,19 +310,17 @@
 		PREPOSITIONAL = "батарее АА+",
 	)
 
-/obj/item/stock_parts/cell/high/empty/Initialize(mapload)
-	. = ..()
-	charge = 0
-	update_icon(UPDATE_OVERLAYS)
+/obj/item/stock_parts/cell/high/empty
+	empty = TRUE
 
 /obj/item/stock_parts/cell/super
 	name = "power cell AAA"
 	origin_tech = "powerstorage=3;materials=3"
 	icon_state = "scell"
-	maxcharge = 20000
+	maxcharge = STANDARD_CELL_CHARGE * 20
 	materials = list(MAT_GLASS = 300)
 	rating = 4
-	chargerate = 2000
+	chargerate = STANDARD_CELL_RATE * 0.2
 
 /obj/item/stock_parts/cell/super/get_ru_names()
 	return alist(
@@ -308,19 +332,17 @@
 		PREPOSITIONAL = "батарее ААА",
 	)
 
-/obj/item/stock_parts/cell/super/empty/Initialize(mapload)
-	. = ..()
-	charge = 0
-	update_icon(UPDATE_OVERLAYS)
+/obj/item/stock_parts/cell/super/empty
+	empty = TRUE
 
 /obj/item/stock_parts/cell/hyper
 	name = "power cell AAAA"
 	origin_tech = "powerstorage=4;engineering=4;materials=4"
 	icon_state = "hpcell"
-	maxcharge = 30000
+	maxcharge = STANDARD_CELL_CHARGE * 30
 	materials = list(MAT_GLASS = 400)
 	rating = 5
-	chargerate = 3000
+	chargerate = STANDARD_CELL_RATE * 0.3
 
 /obj/item/stock_parts/cell/hyper/get_ru_names()
 	return alist(
@@ -332,20 +354,18 @@
 		PREPOSITIONAL = "батарее АААА",
 	)
 
-/obj/item/stock_parts/cell/hyper/empty/Initialize(mapload)
-	. = ..()
-	charge = 0
-	update_icon(UPDATE_OVERLAYS)
+/obj/item/stock_parts/cell/hyper/empty
+	empty = TRUE
 
 /obj/item/stock_parts/cell/bluespace
 	name = "bluespace power cell"
 	desc = "Перезаряжаемый электрохимический элемент питания. Экспериментальная модель, созданная с использованием блюспейс-технологий."
 	origin_tech = "powerstorage=5;bluespace=4;materials=4;engineering=4"
 	icon_state = "bscell"
-	maxcharge = 40000
+	maxcharge = STANDARD_CELL_CHARGE * 40
 	materials = list(MAT_GLASS = 600)
 	rating = 6
-	chargerate = 4000
+	chargerate = STANDARD_CELL_RATE * 0.4
 	overlay_charged = "cell-o2-bs"
 
 /obj/item/stock_parts/cell/bluespace/get_ru_names()
@@ -358,19 +378,17 @@
 		PREPOSITIONAL = "блюспейс-батарее",
 	)
 
-/obj/item/stock_parts/cell/bluespace/empty/Initialize(mapload)
-	. = ..()
-	charge = 0
-	update_icon(UPDATE_OVERLAYS)
+/obj/item/stock_parts/cell/bluespace/empty
+	empty = TRUE
 
 /obj/item/stock_parts/cell/infinite
 	name = "infinite-capacity power cell"
 	icon_state = "icell"
 	origin_tech =  "powerstorage=7"
-	maxcharge = 30000
+	maxcharge = STANDARD_CELL_CHARGE * 30
 	materials = list(MAT_GLASS=1000)
 	rating = 6
-	chargerate = 30000
+	chargerate = STANDARD_CELL_RATE * 3
 
 /obj/item/stock_parts/cell/infinite/get_ru_names()
 	return alist(
@@ -382,7 +400,7 @@
 		PREPOSITIONAL = "бесконечной батарее",
 	)
 
-/obj/item/stock_parts/cell/infinite/use()
+/obj/item/stock_parts/cell/infinite/use(amount, force = FALSE)
 	return TRUE
 
 /obj/item/stock_parts/cell/infinite/abductor
@@ -390,7 +408,7 @@
 	desc = "Необычного вида предмет, похожий на элемент питания."
 	icon = 'icons/obj/abductor.dmi'
 	icon_state = "cell"
-	maxcharge = 50000
+	maxcharge = STANDARD_CELL_CHARGE * 50
 	rating = 12
 	ratingdesc = FALSE
 
@@ -413,10 +431,12 @@
 	icon = 'icons/obj/hydroponics/harvest.dmi'
 	icon_state = "potato"
 	origin_tech = "powerstorage=1;biotech=1"
-	charge = 100
-	maxcharge = 300
+	charge = STANDARD_CELL_CHARGE * 0.1
+	maxcharge = STANDARD_CELL_CHARGE * 0.3
 	materials = list()
 	grown_battery = TRUE //it has the overlays for wires
+	charge_light_type = null
+	connector_type = null
 
 /obj/item/stock_parts/cell/potato/get_ru_names()
 	return alist(
@@ -435,9 +455,12 @@
 	icon = 'icons/mob/slimes.dmi'
 	icon_state = "yellow slime extract"
 	materials = list()
+	maxcharge = STANDARD_CELL_CHARGE * 5
 	rating = 5 //self-recharge makes these desirable
-	self_recharge = 1 // Infused slime cores self-recharge, over time
-	chargerate = 500
+	self_recharge = TRUE // Infused slime cores self-recharge, over time
+	chargerate = STANDARD_CELL_RATE * 0.05
+	charge_light_type = null
+	connector_type = "slimecore"
 
 /obj/item/stock_parts/cell/high/slime/get_ru_names()
 	return alist(
@@ -453,7 +476,8 @@
 	name = "EMP-proof power cell A"
 	desc = "Перезаряжаемый электрохимический элемент питания. Модицифированная модель, \
 			оснащённая экранированием от ЭМИ."
-	maxcharge = 500
+	emp_damage_modifier = 0
+	maxcharge = STANDARD_CELL_CHARGE * 0.5
 	rating = 3
 
 /obj/item/stock_parts/cell/emproof/get_ru_names()
@@ -470,10 +494,8 @@
 	. = ..()
 	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 
-/obj/item/stock_parts/cell/emproof/empty/Initialize(mapload)
-	. = ..()
-	charge = 0
-	update_icon(UPDATE_OVERLAYS)
+/obj/item/stock_parts/cell/emproof/empty
+	empty = TRUE
 
 /obj/item/stock_parts/cell/emproof/corrupt()
 	return
@@ -484,10 +506,10 @@
 
 // MARK: Weapon cells
 /obj/item/stock_parts/cell/laser
-	maxcharge = 1500
+	maxcharge = STANDARD_CELL_CHARGE * 1.5
 
 /obj/item/stock_parts/cell/laser/gatling
-	maxcharge = 9000
+	maxcharge = STANDARD_CELL_CHARGE * 9
 
 /obj/item/stock_parts/cell/laser/tesla_cannon
 	maxcharge = STANDARD_CELL_CHARGE * 0.5
@@ -495,7 +517,7 @@
 /obj/item/stock_parts/cell/secborg
 	name = "security borg power cell"
 	origin_tech = null
-	maxcharge = 600	//600 max charge / 100 charge per shot = six shots
+	maxcharge = STANDARD_CELL_CHARGE * 0.6	//600 max charge / 100 charge per shot = six shots
 	materials = list(MAT_GLASS = 40)
 	rating = 2.5
 
@@ -509,16 +531,14 @@
 		PREPOSITIONAL = "батарее охранного робота",
 	)
 
-/obj/item/stock_parts/cell/secborg/empty/Initialize(mapload)
-	. = ..()
-	charge = 0
-	update_icon(UPDATE_OVERLAYS)
+/obj/item/stock_parts/cell/secborg/empty
+	empty = TRUE
 
 /obj/item/stock_parts/cell/pulse //265 pulse shots
 	name = "pulse rifle power cell"
-	maxcharge = 53000
+	maxcharge = STANDARD_CELL_CHARGE * 40
+	chargerate = STANDARD_CELL_RATE * 0.75
 	rating = 3
-	chargerate = 1500
 	emp_damage_modifier = 0.5
 
 /obj/item/stock_parts/cell/pulse/get_ru_names()
@@ -536,7 +556,7 @@
 
 /obj/item/stock_parts/cell/pulse/carbine //33 pulse shots
 	name = "pulse carbine power cell"
-	maxcharge = 6600
+	maxcharge = STANDARD_CELL_CHARGE * 5
 
 /obj/item/stock_parts/cell/pulse/carbine/get_ru_names()
 	return alist(
@@ -550,7 +570,7 @@
 
 /obj/item/stock_parts/cell/pulse/pistol //13 pulse shots
 	name = "pulse pistol power cell"
-	maxcharge = 2600
+	maxcharge = STANDARD_CELL_CHARGE * 2
 
 /obj/item/stock_parts/cell/pulse/pistol/get_ru_names()
 	return alist(
@@ -564,8 +584,8 @@
 
 /obj/item/stock_parts/cell/dominator
 	name = "Dominator pistol power cell"
-	maxcharge = 3000
-	chargerate = 200
+	maxcharge = STANDARD_CELL_CHARGE * 3
+	chargerate = STANDARD_CELL_RATE * 0.02
 	rating = 2
 
 /obj/item/stock_parts/cell/dominator/get_ru_names()
@@ -580,8 +600,8 @@
 
 /obj/item/stock_parts/cell/bsg
 	name = "B.S.G power cell"
-	maxcharge = 40000
-	chargerate = 2600 // about 30 seconds to charge with a default recharger
+	maxcharge = STANDARD_CELL_CHARGE * 40
+	chargerate = STANDARD_CELL_RATE * 0.26
 
 /obj/item/stock_parts/cell/bsg/get_ru_names()
 	return alist(
@@ -595,7 +615,7 @@
 
 /obj/item/stock_parts/cell/emittergun // 11 emitter shots
 	name = "emitter gun power cell"
-	maxcharge = 2200
+	chargerate = STANDARD_CELL_RATE * 0.22
 
 /obj/item/stock_parts/cell/emittergun/get_ru_names()
 	return alist(
@@ -609,8 +629,8 @@
 
 /obj/item/stock_parts/cell/degraded
 	name = "power cell A-"
-	maxcharge = 750
-	chargerate = 25
+	maxcharge = STANDARD_CELL_CHARGE * 0.75
+	chargerate = STANDARD_CELL_RATE * 0.0025
 
 /obj/item/stock_parts/cell/degraded/get_ru_names()
 	return alist(
@@ -638,14 +658,13 @@
 	)
 
 /obj/item/stock_parts/cell/clock/shotgun
-	maxcharge = 10
+	maxcharge = STANDARD_CELL_CHARGE * 0.001
 
 /obj/item/stock_parts/cell/clock/sniper
-	maxcharge = 5
+	maxcharge = STANDARD_CELL_CHARGE * 0.0005
 
 /obj/item/stock_parts/cell/clock/minigun
-	maxcharge = 175
-
+	maxcharge = STANDARD_CELL_CHARGE * 0.0175
 
 // MARK: Energy weapon cell
 // Basic weapon cell (not as stock parts)
@@ -693,8 +712,8 @@
 /obj/item/stock_parts/cell/specter
 	name = "specter cell"
 	desc = "Аккумулятор, используемый в качестве магазина для пистолета Спектр."
-	maxcharge = 7200
-	chargerate = 480
+	maxcharge = STANDARD_CELL_CHARGE * 7.2
+	chargerate = STANDARD_CELL_RATE * 0.048
 
 /obj/item/weapon_cell/specter
 	name = "specter pistol cell"
@@ -731,7 +750,7 @@
 /obj/item/stock_parts/cell/energy_gun
 	name = "energy weapon cell"
 	desc = "Универсальный аккумулятор, применяемый во всей линейке аккумуляторного энергооружия. Высокая стоимость производства компенсируется возможностью перезарядки."
-	maxcharge = 1200
+	maxcharge = STANDARD_CELL_CHARGE * 1.2
 
 /obj/item/weapon_cell/energy_gun
 	name = "energy weapon cell"
@@ -773,3 +792,4 @@
 	icon_state = "crystal_cell"
 	maxcharge = STANDARD_CELL_CHARGE * 50
 	chargerate = 0
+	connector_type = "crystal"

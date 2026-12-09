@@ -12,7 +12,7 @@ Thus, the two variables affect pump operation are set in New():
 			but overall network volume is also increased as this increases...
 */
 
-/obj/machinery/atmospherics/binary/volume_pump
+/obj/machinery/atmospherics/components/binary/volume_pump
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/volume_pump.dmi'
 	icon_state = "map_off"
 
@@ -24,13 +24,13 @@ Thus, the two variables affect pump operation are set in New():
 
 	var/transfer_rate = 200
 
-/obj/machinery/atmospherics/binary/volume_pump/Initialize(mapload)
+/obj/machinery/atmospherics/components/binary/volume_pump/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/usb_port, list(
 		/obj/item/circuit_component/atmos_volume_pump,
 	))
 
-/obj/machinery/atmospherics/binary/volume_pump/CtrlClick(mob/living/user)
+/obj/machinery/atmospherics/components/binary/volume_pump/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))
 		return
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
@@ -40,28 +40,28 @@ Thus, the two variables affect pump operation are set in New():
 		return
 	toggle()
 
-/obj/machinery/atmospherics/binary/volume_pump/AICtrlClick()
+/obj/machinery/atmospherics/components/binary/volume_pump/AICtrlClick()
 	toggle()
 	return ..()
 
-/obj/machinery/atmospherics/binary/volume_pump/click_alt(mob/living/user)
+/obj/machinery/atmospherics/components/binary/volume_pump/click_alt(mob/living/user)
 	set_max()
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/binary/volume_pump/ai_click_alt()
+/obj/machinery/atmospherics/components/binary/volume_pump/ai_click_alt()
 	set_max()
 	return ..()
 
-/obj/machinery/atmospherics/binary/volume_pump/proc/set_max()
+/obj/machinery/atmospherics/components/binary/volume_pump/proc/set_max()
 	if(powered())
 		transfer_rate = MAX_TRANSFER_RATE
 		update_icon()
 
-/obj/machinery/atmospherics/binary/volume_pump/on
+/obj/machinery/atmospherics/components/binary/volume_pump/on
 	on = TRUE
 	icon_state = "map_on"
 
-/obj/machinery/atmospherics/binary/volume_pump/update_icon_state()
+/obj/machinery/atmospherics/components/binary/volume_pump/update_icon_state()
 	..()
 
 	if(!powered())
@@ -69,7 +69,7 @@ Thus, the two variables affect pump operation are set in New():
 	else
 		icon_state = "[on ? "on" : "off"]"
 
-/obj/machinery/atmospherics/binary/volume_pump/update_underlays()
+/obj/machinery/atmospherics/components/binary/volume_pump/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -78,7 +78,7 @@ Thus, the two variables affect pump operation are set in New():
 		add_underlay(T, node1, turn(dir, -180))
 		add_underlay(T, node2, dir)
 
-/obj/machinery/atmospherics/binary/volume_pump/process_atmos(seconds)
+/obj/machinery/atmospherics/components/binary/volume_pump/process_atmos(seconds)
 	if((stat & (NOPOWER|BROKEN)) || !on)
 		return FALSE
 
@@ -102,7 +102,7 @@ Thus, the two variables affect pump operation are set in New():
 
 	return FALSE
 
-/obj/machinery/atmospherics/binary/volume_pump/get_data()
+/obj/machinery/atmospherics/components/binary/volume_pump/get_data()
 	var/list/data = list(
 		"name" = name,
 		"machine_type" = "APV",
@@ -112,7 +112,7 @@ Thus, the two variables affect pump operation are set in New():
 	)
 	return data
 
-/obj/machinery/atmospherics/binary/volume_pump/update_params(list/params)
+/obj/machinery/atmospherics/components/binary/volume_pump/update_params(list/params)
 	var/old_on = on //for logging
 
 	if("power" in params)
@@ -133,7 +133,7 @@ Thus, the two variables affect pump operation are set in New():
 
 	update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/binary/volume_pump/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/binary/volume_pump/attack_hand(mob/user)
 	if(..())
 		return
 
@@ -144,16 +144,16 @@ Thus, the two variables affect pump operation are set in New():
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/volume_pump/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/binary/volume_pump/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/volume_pump/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/binary/volume_pump/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AtmosPump", name)
 		ui.open()
 
-/obj/machinery/atmospherics/binary/volume_pump/ui_data(mob/user)
+/obj/machinery/atmospherics/components/binary/volume_pump/ui_data(mob/user)
 	var/list/data = list(
 		"on" = on,
 		"rate" = round(transfer_rate),
@@ -163,7 +163,7 @@ Thus, the two variables affect pump operation are set in New():
 	)
 	return data
 
-/obj/machinery/atmospherics/binary/volume_pump/ui_act(action, list/params)
+/obj/machinery/atmospherics/components/binary/volume_pump/ui_act(action, list/params)
 	if(..())
 		return
 
@@ -187,12 +187,12 @@ Thus, the two variables affect pump operation are set in New():
 	if(.)
 		investigate_log("was set to [transfer_rate] L/s by [key_name_log(usr)]", INVESTIGATE_ATMOS)
 
-/obj/machinery/atmospherics/binary/volume_pump/power_change(forced = FALSE)
+/obj/machinery/atmospherics/components/binary/volume_pump/power_change(forced = FALSE)
 	if(!..())
 		return
 	update_icon()
 
-/obj/machinery/atmospherics/binary/volume_pump/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/binary/volume_pump/attackby(obj/item/I, mob/user, params)
 	. = ..()
 
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))
@@ -231,7 +231,7 @@ Thus, the two variables affect pump operation are set in New():
 	var/datum/port/output/turned_off
 
 	///The component parent object
-	var/obj/machinery/atmospherics/binary/volume_pump/connected_pump
+	var/obj/machinery/atmospherics/components/binary/volume_pump/connected_pump
 
 /obj/item/circuit_component/atmos_volume_pump/Destroy()
 	if(connected_pump)
@@ -266,7 +266,7 @@ Thus, the two variables affect pump operation are set in New():
 
 /obj/item/circuit_component/atmos_volume_pump/register_usb_parent(atom/movable/shell)
 	. = ..()
-	if(!istype(shell, /obj/machinery/atmospherics/binary/volume_pump))
+	if(!istype(shell, /obj/machinery/atmospherics/components/binary/volume_pump))
 		return
 
 	connected_pump = shell

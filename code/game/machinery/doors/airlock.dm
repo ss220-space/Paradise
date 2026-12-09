@@ -1337,7 +1337,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 		return FALSE
 	if(!forced && (!arePowerSystemsOn() || wires.is_cut(WIRE_OPEN_DOOR)))
 		return FALSE
-	use_power(360)	//360 W seems much more appropriate for an actuator moving an industrial door capable of crushing people
+	use_energy(360)	//360 W seems much more appropriate for an actuator moving an industrial door capable of crushing people
 	if(forced)
 		playsound(loc, 'sound/machines/airlockforced.ogg', 30, TRUE)
 	else
@@ -1384,7 +1384,7 @@ GLOBAL_LIST_EMPTY(airlock_emissive_underlays)
 					autoclose_in(6 SECONDS)
 					return FALSE
 
-	use_power(360)	//360 W seems much more appropriate for an actuator moving an industrial door capable of crushing people
+	use_energy(360)	//360 W seems much more appropriate for an actuator moving an industrial door capable of crushing people
 	if(forced)
 		playsound(loc, 'sound/machines/airlock_force_close.ogg', 30, TRUE)
 	else

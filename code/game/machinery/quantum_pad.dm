@@ -6,6 +6,7 @@
 	anchored = TRUE
 	idle_power_usage = 200
 	active_power_usage = 5000
+	circuit = /obj/item/circuitboard/quantumpad
 	var/teleport_cooldown = 400 //30 seconds base due to base parts
 	var/teleport_speed = 50
 	var/last_teleport //to handle the cooldown
@@ -19,14 +20,6 @@
 	AddComponent(/datum/component/usb_port, list(
 		/obj/item/circuit_component/quantumpad,
 	))
-
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/quantumpad(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
 
 /obj/machinery/quantumpad/Destroy()
 	linked_pad = null
@@ -71,10 +64,18 @@
 		to_chat(user, span_notice("You link the [src] to the one in the [I.name]'s buffer."))
 
 /obj/machinery/quantumpad/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
 	if(!I.tool_use_check(user, 0))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "pad-o", initial(icon_state), I)
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/quantumpad/update_icon_state()
+	if(panel_open)
+		icon_state = "pad-o"
+	else
+		icon_state = initial(icon_state)
 
 /obj/machinery/quantumpad/attack_hand(mob/user)
 	if(panel_open)
@@ -132,7 +133,7 @@
 	last_teleport = world.time
 
 	// use a lot of power
-	use_power(10000 / power_efficiency)
+	use_energy(10000 / power_efficiency)
 	sparks()
 	target_pad.sparks()
 

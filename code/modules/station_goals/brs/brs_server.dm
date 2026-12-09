@@ -35,6 +35,8 @@
 	idle_power_usage = 4000
 	active_power_usage = 12000
 
+	circuit = /obj/item/circuitboard/brs_server
+
 	/// One probe price
 	var/points_per_probe = 1500
 	/// One probe price if the server is emagged
@@ -84,7 +86,6 @@
 
 	probe_cooldown_end_time = world.time + probe_cooldown_time
 
-	new_component_parts()
 	update_icon(UPDATE_ICON_STATE)
 	create_light()
 
@@ -188,9 +189,10 @@
 	default_unfasten_wrench(user, I, 80)
 
 /obj/machinery/brs_server/screwdriver_act(mob/living/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_OVERLAYS)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/brs_server/crowbar_act(mob/living/user, obj/item/I)
 	if((!panel_open) || (obj_flags & NODECONSTRUCT))
@@ -207,23 +209,6 @@
 /obj/machinery/brs_server/welder_act(mob/user, obj/item/I)
 	. = TRUE
 	default_welder_repair(user, I)
-
-/obj/machinery/brs_server/proc/new_component_parts()
-	component_parts = list()
-
-	component_parts += new /obj/item/circuitboard/brs_server(null)
-
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-
-	for(var/i in 1 to 10)
-		component_parts += new /obj/item/stock_parts/capacitor/super(null)
-
-	component_parts += new /obj/item/stack/sheet/metal(null, 10)
-	component_parts += new /obj/item/stack/sheet/glass(null, 5)
-	component_parts += new /obj/item/stack/cable_coil(null, 20)
-
-	RefreshParts()
 
 /obj/machinery/brs_server/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
@@ -386,7 +371,7 @@
 	if(data[record][DATA_RECORD_PROBE_POINTS] < points_per_probe)
 		return
 
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 
 	data[record][DATA_RECORD_PROBE_POINTS] -= points_per_probe
 

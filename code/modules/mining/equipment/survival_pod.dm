@@ -265,17 +265,7 @@
 /obj/machinery/sleeper/survival_pod
 	icon = 'icons/obj/lavaland/survival_pod.dmi'
 	density = FALSE
-
-/obj/machinery/sleeper/survival_pod/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/sleeper/survival(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
+	circuit = /obj/item/circuitboard/sleeper/survival
 
 //NanoMed
 /obj/machinery/vending/wallmed/survival_pod
@@ -391,6 +381,7 @@
 	desc = "A large machine releasing a constant gust of air."
 	anchored = TRUE
 	density = TRUE
+	can_atmos_pass = ATMOS_PASS_PROC
 	var/arbitraryatmosblockingvar = 1
 	var/buildstacktype = /obj/item/stack/sheet/metal
 	var/buildstackamount = 5
@@ -404,7 +395,7 @@
 	recalculate_atmos_connectivity()
 	return ..()
 
-/obj/structure/fans/CanAtmosPass(direction)
+/obj/structure/fans/can_atmos_pass(direction, vertical)
 	return !arbitraryatmosblockingvar
 
 /obj/structure/fans/deconstruct()

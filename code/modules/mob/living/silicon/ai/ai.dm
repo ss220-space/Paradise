@@ -255,6 +255,7 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	GLOB.ai_list += src
 	GLOB.shuttle_caller_list += src
 
+	AddElement(/datum/element/block_area_power_fail)
 	AddElement(/datum/element/high_value_item)
 	update_appearance()
 
@@ -446,7 +447,7 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 		return INITIALIZE_HINT_QDEL
 
 	forceMove(powered_ai.loc)
-	use_power(1) // Just incase we need to wake up the power system.
+	use_energy(1) // Just incase we need to wake up the power system.
 
 /obj/machinery/ai_powersupply/process()
 	if(!powered_ai || powered_ai.stat & DEAD)
@@ -454,9 +455,9 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 		return
 	if(!powered_ai.anchored)
 		loc = powered_ai.loc
-		use_power = NO_POWER_USE
+		update_use_power(NO_POWER_USE)
 	if(powered_ai.anchored)
-		use_power = ACTIVE_POWER_USE
+		update_use_power(ACTIVE_POWER_USE)
 
 GAME_VERB_PROC_DESC(/mob/living/silicon/ai, pick_icon, "Поменять дисплей", "Choose what appears on your AI core display", VERB_CATEGORY_AICOMMANDS)
 

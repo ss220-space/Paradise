@@ -73,7 +73,7 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 	if(active)
 		if(GLOB.full_lockdown)
 			toggleoff()
-		use_power(5000)
+		use_energy(5000)
 
 	if(active && !TIMER_COOLDOWN_RUNNING(src, COOLDOWN_GATEWAY_OPEN))
 		toggleoff()
@@ -177,7 +177,7 @@ GLOBAL_DATUM_INIT(the_gateway, /obj/machinery/gateway/centerstation, null)
 	if(dest)
 		moving_atom.forceMove(dest.loc)
 		moving_atom.dir = SOUTH
-		use_power(5000)
+		use_energy(5000)
 
 /obj/machinery/gateway/centerstation/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE

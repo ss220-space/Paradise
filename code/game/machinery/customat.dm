@@ -692,7 +692,7 @@
 		speak(pick(src.vend_reply))
 		COOLDOWN_START(src, reply_cooldown, reply_delay)
 
-	use_power(vend_power_usage)	//actuators and stuff
+	use_energy(vend_power_usage)	//actuators and stuff
 	flick_vendor_overlay(FLICK_VEND)	//Show the vending animation if needed
 	playsound(get_turf(src), 'sound/machines/machine_vend.ogg', 50, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(delayed_vend), product, user), vend_delay)

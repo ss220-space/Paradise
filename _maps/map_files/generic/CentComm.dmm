@@ -203,7 +203,7 @@
 	},
 /area/centcom/central_command_areas/special_operations)
 "acK" = (
-/obj/machinery/atmospherics/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/unary/tank/air/ninja{
 	dir = 1
 	},
 /turf/simulated/wall/shuttle/nosmooth/interior{
@@ -1764,7 +1764,7 @@
 	},
 /area/centcom/syndicate_base/control)
 "aTn" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1331;
 	id_tag = "ninja_pump_left"
@@ -3425,7 +3425,7 @@
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
 "bRi" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6479,7 +6479,7 @@
 /area/centcom/central_command_areas/zone/two)
 "doW" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1331;
 	id_tag = "vox_east_vent"
@@ -6656,7 +6656,7 @@
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/zone/three)
 "dsB" = (
-/obj/machinery/atmospherics/unary/tank/nitrogen,
+/obj/machinery/atmospherics/components/unary/tank/nitrogen,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/shuttle/vox)
 "dsX" = (
@@ -9608,7 +9608,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1331;
 	id_tag = "synd_pump_bottom"
@@ -10967,7 +10967,7 @@
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	name = "Connector Port (Air Supply)"
 	},
 /turf/simulated/floor/plasteel{
@@ -11240,7 +11240,7 @@
 /area/centcom/central_command_areas/supply)
 "fzi" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
 	dir = 4
 	},
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
@@ -12242,7 +12242,7 @@
 /obj/structure/light_fake/spot{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
 	dir = 4
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -13169,7 +13169,7 @@
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
 "gpm" = (
-/obj/machinery/atmospherics/unary/cryo_cell/upgraded{
+/obj/machinery/atmospherics/components/unary/cryo_cell/upgraded{
 	layer = 3.5
 	},
 /turf/simulated/floor/plasteel{
@@ -13900,7 +13900,7 @@
 /area/centcom/ninja/outpost)
 "gLn" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/mapping_helpers/turfs/damage,
@@ -16290,7 +16290,7 @@
 	},
 /area/shuttle/syndicate)
 "hYu" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1331;
 	id_tag = "syndie_cargo_left_shuttle_pump"
@@ -16704,7 +16704,7 @@
 "ijo" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/turfs/damage,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -16996,7 +16996,7 @@
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/evacuation)
 "iqP" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -17213,7 +17213,7 @@
 	},
 /area/centcom/central_command_areas/evacuation)
 "ivU" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1331;
 	id_tag = "ninja_pump_right"
@@ -18476,7 +18476,7 @@
 /obj/structure/sign/poster/official/help_others{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -18499,7 +18499,7 @@
 	},
 /area/centcom/central_command_areas/prison)
 "iZX" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/black{
@@ -24496,7 +24496,7 @@
 	},
 /area/centcom/central_command_areas/zone/two)
 "lws" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1331;
 	id_tag = "syndie_cargo_right_shuttle_pump"
@@ -28114,7 +28114,7 @@
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/two)
 "mYa" = (
-/obj/machinery/atmospherics/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
 	dir = 8
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -28349,7 +28349,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 1
 	},
 /turf/simulated/floor/shuttle{
@@ -30755,7 +30755,7 @@
 	},
 /area/centcom/syndicate_base/elite_squad)
 "odX" = (
-/obj/machinery/atmospherics/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/unary/tank/air/ninja{
 	dir = 1
 	},
 /turf/simulated/wall/shuttle/nosmooth/interior{
@@ -33439,7 +33439,7 @@
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_base/control)
 "pre" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1331;
 	id_tag = "admin_s_pump"
@@ -34044,7 +34044,7 @@
 	},
 /area/centcom/syndicate_base/infiltrators)
 "pFM" = (
-/obj/machinery/atmospherics/unary/tank/nitrogen{
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
 	dir = 4
 	},
 /obj/effect/mapping_helpers/turfs/damage,
@@ -37724,7 +37724,7 @@
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/centcom/vox_station)
 "rjr" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -41287,7 +41287,7 @@
 /area/centcom/syndicate_base/outside)
 "sMP" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
@@ -42095,7 +42095,7 @@
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	name = "Connector Port (Air Supply)"
 	},
 /turf/simulated/floor/plasteel{
@@ -47132,7 +47132,7 @@
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/zone/three)
 "vlN" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -48037,7 +48037,7 @@
 /area/centcom/central_command_areas/bridge)
 "vIu" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	frequency = 1331;
 	id_tag = "vox_west_vent"
 	},
@@ -49063,7 +49063,7 @@
 	},
 /area/centcom/syndicate_base)
 "wfY" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{

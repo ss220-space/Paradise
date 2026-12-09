@@ -4,14 +4,12 @@
 	icon = 'icons/effects/beam.dmi'
 	icon_state = "n_beam"
 	anchored = TRUE
+	can_atmos_pass = ATMOS_PASS_NO
 	var/id = 1
 
 /obj/structure/spacepoddoor/Initialize(mapload)
 	. = ..()
 	recalculate_atmos_connectivity()
-
-/obj/structure/spacepoddoor/CanAtmosPass(direction)
-	return FALSE
 
 /obj/structure/spacepoddoor/Destroy()
 	var/turf/T = get_turf(src)

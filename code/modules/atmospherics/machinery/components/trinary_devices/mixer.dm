@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/trinary/mixer
+/obj/machinery/atmospherics/components/trinary/mixer
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/mixer.dmi'
 	icon_state = "map"
 
@@ -13,7 +13,7 @@
 
 	//node 3 is the outlet, nodes 1 & 2 are intakes
 
-/obj/machinery/atmospherics/trinary/mixer/CtrlClick(mob/living/user)
+/obj/machinery/atmospherics/components/trinary/mixer/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))
 		return
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
@@ -23,28 +23,28 @@
 		return
 	toggle()
 
-/obj/machinery/atmospherics/trinary/mixer/AICtrlClick()
+/obj/machinery/atmospherics/components/trinary/mixer/AICtrlClick()
 	toggle()
 	return ..()
 
-/obj/machinery/atmospherics/trinary/mixer/click_alt(mob/living/user)
+/obj/machinery/atmospherics/components/trinary/mixer/click_alt(mob/living/user)
 	set_max()
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/trinary/mixer/ai_click_alt()
+/obj/machinery/atmospherics/components/trinary/mixer/ai_click_alt()
 	set_max()
 	return ..()
 
-/obj/machinery/atmospherics/trinary/mixer/flipped
+/obj/machinery/atmospherics/components/trinary/mixer/flipped
 	icon_state = "mmap"
 	flipped = 1
 
-/obj/machinery/atmospherics/trinary/mixer/proc/set_max()
+/obj/machinery/atmospherics/components/trinary/mixer/proc/set_max()
 	if(powered())
 		target_pressure = MAX_OUTPUT_PRESSURE
 		update_icon()
 
-/obj/machinery/atmospherics/trinary/mixer/update_icon_state()
+/obj/machinery/atmospherics/components/trinary/mixer/update_icon_state()
 	..()
 
 	if(flipped)
@@ -60,7 +60,7 @@
 		icon_state += "off"
 		on = FALSE
 
-/obj/machinery/atmospherics/trinary/mixer/update_underlays()
+/obj/machinery/atmospherics/components/trinary/mixer/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -76,16 +76,16 @@
 
 		add_underlay(T, node3, dir)
 
-/obj/machinery/atmospherics/trinary/mixer/power_change()
+/obj/machinery/atmospherics/components/trinary/mixer/power_change()
 	if(!..())
 		return
 	update_icon()
 
-/obj/machinery/atmospherics/trinary/mixer/Initialize(mapload)
+/obj/machinery/atmospherics/components/trinary/mixer/Initialize(mapload)
 	. = ..()
 	air3.volume = 300
 
-/obj/machinery/atmospherics/trinary/mixer/process_atmos(seconds)
+/obj/machinery/atmospherics/components/trinary/mixer/process_atmos(seconds)
 	if(!on)
 		return FALSE
 
@@ -154,10 +154,10 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/trinary/mixer/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/trinary/mixer/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/trinary/mixer/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/trinary/mixer/attack_hand(mob/user)
 	if(..())
 		return
 
@@ -168,13 +168,13 @@
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/trinary/mixer/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/trinary/mixer/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AtmosMixer", name)
 		ui.open()
 
-/obj/machinery/atmospherics/trinary/mixer/ui_data(mob/user)
+/obj/machinery/atmospherics/components/trinary/mixer/ui_data(mob/user)
 	var/list/data = list(
 		"on" = on,
 		"pressure" = round(target_pressure, 0.01),
@@ -184,7 +184,7 @@
 	)
 	return data
 
-/obj/machinery/atmospherics/trinary/mixer/ui_act(action, list/params)
+/obj/machinery/atmospherics/components/trinary/mixer/ui_act(action, list/params)
 	if(..())
 		return
 
@@ -220,7 +220,7 @@
 	if(.)
 		investigate_log("was set to [target_pressure] kPa by [key_name_log(usr)]", INVESTIGATE_ATMOS)
 
-/obj/machinery/atmospherics/trinary/mixer/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/trinary/mixer/attackby(obj/item/I, mob/user, params)
 	. = ..()
 
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))

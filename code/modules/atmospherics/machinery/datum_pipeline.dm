@@ -281,21 +281,21 @@
 			if(QDELETED(atm))
 				continue
 
-			if(istype(atm, /obj/machinery/atmospherics/binary/valve))
-				var/obj/machinery/atmospherics/binary/valve/valve = atm
+			if(istype(atm, /obj/machinery/atmospherics/components/binary/valve))
+				var/obj/machinery/atmospherics/components/binary/valve/valve = atm
 				if(valve.open)
 					pipelines |= valve.parent1
 					pipelines |= valve.parent2
 				continue
 
-			if(istype(atm, /obj/machinery/atmospherics/unary/portables_connector))
-				var/obj/machinery/atmospherics/unary/portables_connector/connector = atm
+			if(istype(atm, /obj/machinery/atmospherics/components/unary/portables_connector))
+				var/obj/machinery/atmospherics/components/unary/portables_connector/connector = atm
 				if(connector.connected_device)
 					gas_mixtures += connector.portableConnectorReturnAir()
 				continue
 
-			if(istype(atm, /obj/machinery/atmospherics/trinary/tvalve))
-				var/obj/machinery/atmospherics/trinary/tvalve/triple_valve = atm
+			if(istype(atm, /obj/machinery/atmospherics/components/trinary/tvalve))
+				var/obj/machinery/atmospherics/components/trinary/tvalve/triple_valve = atm
 				if(!triple_valve.state)
 					if(src != triple_valve.parent2) // otherwise dc'd side connects to both other sides!
 						pipelines |= triple_valve.parent1

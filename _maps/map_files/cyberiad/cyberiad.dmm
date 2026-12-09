@@ -28,7 +28,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -47,7 +47,7 @@
 	},
 /area/station/command/office/rd)
 "abd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
@@ -290,7 +290,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "acD" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "red"
@@ -559,7 +559,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/prisoner_shuttle)
 "aeH" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -746,7 +746,7 @@
 /obj/machinery/camera{
 	c_tag = "Brig Main Hall West 1"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcorners"
@@ -1003,13 +1003,13 @@
 	},
 /area/station/security/hallway/armory)
 "ahU" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
 /area/station/security/hallway/armory)
 "ahV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1140,7 +1140,7 @@
 	},
 /area/station/engineering/storage)
 "ajj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/closet/crate/can,
 /obj/item/wirecutters,
 /obj/item/trash/candy,
@@ -1165,7 +1165,7 @@
 	},
 /area/station/security/brig)
 "ajn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/sign/poster/official/random{
@@ -1237,7 +1237,7 @@
 /area/station/security/prisoner_shuttle)
 "ajE" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellow"
@@ -1352,7 +1352,7 @@
 	dir = 1
 	},
 /obj/machinery/space_heater,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -1468,7 +1468,7 @@
 	},
 /area/station/security/hallway/armory)
 "alo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/item/radio/intercom/department/security/directional/north,
@@ -1635,7 +1635,7 @@
 	},
 /area/station/security/customs/secondary)
 "amD" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -1647,12 +1647,12 @@
 	},
 /area/station/security/customs/secondary)
 "amL" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/range)
 "amP" = (
 /obj/structure/table/wood,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/item/paper/monitorkey,
@@ -1885,7 +1885,7 @@
 	},
 /area/station/security/warden)
 "aou" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -1978,14 +1978,14 @@
 /turf/simulated/floor/wood,
 /area/station/security/prison/perma)
 "aoU" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "redcorner"
 	},
 /area/station/security/prison/cell_block/secondary)
 "aoV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/sign/poster/official/random{
@@ -2048,7 +2048,7 @@
 /obj/structure/sign/poster/official/random{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkredcorners"
@@ -2087,7 +2087,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "aqa" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
@@ -2104,7 +2104,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/wood,
 /area/station/command/office/hos)
 "aqq" = (
@@ -2136,7 +2136,7 @@
 	pixel_x = -24;
 	pixel_y = 23
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/perma)
 "aqv" = (
@@ -2177,7 +2177,7 @@
 	layer = 4;
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkredcorners"
@@ -2198,7 +2198,7 @@
 	id = 100000
 	},
 /obj/item/gps,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -2337,7 +2337,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "ars" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
@@ -2354,7 +2354,7 @@
 /area/station/security/processing)
 "arw" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -2390,7 +2390,7 @@
 /area/station/security/evidence)
 "arF" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -2468,7 +2468,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "arT" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/turf_decal/delivery/white/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/security/customs)
@@ -2561,7 +2561,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/processing)
 "ati" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/processing)
 "atk" = (
@@ -2678,7 +2678,7 @@
 	},
 /area/station/security/prison/perma)
 "auc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcorners"
@@ -2787,7 +2787,7 @@
 	},
 /area/station/medical/virology)
 "auB" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/chair{
@@ -2842,7 +2842,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "auM" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcorners"
@@ -2864,7 +2864,7 @@
 	dir = 1;
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcorners"
@@ -3049,7 +3049,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/lobby)
 "avW" = (
@@ -3079,7 +3079,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "awo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -3098,7 +3098,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/security/prisoner_shuttle)
 "awC" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8;
 	on = 1
 	},
@@ -3169,7 +3169,7 @@
 	},
 /area/station/security/medical)
 "awR" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3357,7 +3357,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "axU" = (
-/obj/machinery/atmospherics/binary/valve/open{
+/obj/machinery/atmospherics/components/binary/valve/open{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -3387,7 +3387,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/lobby)
 "aya" = (
@@ -3505,7 +3505,7 @@
 /area/station/security/lobby)
 "ayU" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -3514,7 +3514,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "ayV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment,
@@ -3592,7 +3592,7 @@
 /area/station/security/prison/perma)
 "azx" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -3636,7 +3636,7 @@
 	},
 /area/station/security/prison/perma)
 "azN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3647,7 +3647,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -3655,7 +3655,7 @@
 "azT" = (
 /obj/structure/table,
 /obj/machinery/kitchen_machine/microwave,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3663,7 +3663,7 @@
 	},
 /area/station/security/prison/perma)
 "azU" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -3957,7 +3957,7 @@
 	},
 /area/station/security/hallway/execution)
 "aBO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3973,7 +3973,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "aBS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4084,7 +4084,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/main)
 "aCE" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -4102,7 +4102,7 @@
 /obj/item/stamp/hos{
 	pixel_x = -10
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/item/paper_bin/nanotrasen,
@@ -4238,7 +4238,7 @@
 /turf/simulated/floor/wood,
 /area/station/legal/office/magistrate)
 "aDS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/chair{
@@ -4267,7 +4267,7 @@
 	},
 /area/station/hallway/primary/fore)
 "aEg" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -4396,7 +4396,7 @@
 	},
 /area/station/hallway/primary/fore)
 "aFB" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -4586,7 +4586,7 @@
 /area/station/commons/arcade)
 "aGP" = (
 /obj/structure/weightmachine/stacklifter,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4594,7 +4594,7 @@
 	},
 /area/station/security/prison/perma)
 "aGS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4861,7 +4861,7 @@
 	dir = 4
 	},
 /obj/machinery/light_switch/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -5136,7 +5136,7 @@
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/arcade)
 "aKG" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/arcade,
@@ -5270,7 +5270,7 @@
 /turf/simulated/floor/carpet,
 /area/station/legal/courtroom)
 "aLN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet,
@@ -5285,7 +5285,7 @@
 /turf/simulated/floor/carpet,
 /area/station/legal/courtroom)
 "aLS" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -5330,7 +5330,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/fore)
 "aMc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -5456,7 +5456,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "aNy" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellowcorner"
 	},
@@ -5494,7 +5494,7 @@
 	},
 /area/station/ai/satellite/interior)
 "aNG" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -5572,7 +5572,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/lockers)
 "aOd" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -5647,7 +5647,7 @@
 	},
 /area/station/legal/courtroom)
 "aOA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -5679,7 +5679,7 @@
 	},
 /area/station/hallway/primary/fore)
 "aOS" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -5933,7 +5933,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "aRG" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -5952,7 +5952,7 @@
 /obj/machinery/portable_atmospherics/canister/air{
 	filled = 0.1
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "aRN" = (
@@ -6027,11 +6027,11 @@
 /obj/structure/sign/poster/official/random{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plating,
 /area/station/security/prison/perma)
 "aSr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plating,
 /area/station/security/prison/perma)
 "aSs" = (
@@ -6174,7 +6174,7 @@
 	},
 /area/station/commons/dorms)
 "aTb" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/commons/dorms)
 "aTd" = (
@@ -6347,7 +6347,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "aUx" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1450;
 	id_tag = "east_pump"
@@ -6559,11 +6559,11 @@
 /turf/simulated/floor/carpet,
 /area/station/commons/mrchangs)
 "aWd" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/checkpoint/south)
 "aWf" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6631,7 +6631,7 @@
 	tag_exterior_door = "dorms_maint_outer";
 	tag_interior_door = "dorms_maint_inner"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1450;
 	id_tag = "dorms_pump"
@@ -6795,7 +6795,7 @@
 /turf/simulated/floor/plating,
 /area/station/security/prison/perma)
 "aXe" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/item/radio/intercom/directional/west,
@@ -6891,7 +6891,7 @@
 /area/station/security/prison/perma)
 "aXX" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -7113,7 +7113,7 @@
 /area/station/commons/dorms)
 "aZB" = (
 /obj/structure/closet/secure_closet/engineering_chief,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/dark,
@@ -7160,7 +7160,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint2)
 "aZQ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -7466,7 +7466,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "bcc" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/fancy/cherry,
@@ -7520,7 +7520,7 @@
 /turf/simulated/floor/engine,
 /area/station/hallway/secondary/exit/escape_pod)
 "bcm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -7528,7 +7528,7 @@
 	},
 /area/station/security/prison/perma)
 "bcn" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
@@ -7777,7 +7777,7 @@
 "bdr" = (
 /obj/machinery/light_switch/directional/south,
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -7792,7 +7792,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "bdz" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -7931,7 +7931,7 @@
 	},
 /area/station/service/bar)
 "beN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -8001,13 +8001,13 @@
 /area/station/engineering/atmos)
 "bfw" = (
 /obj/structure/table/glass,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/red,
 /area/station/service/bar/atrium)
 "bfx" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "floorgrime"
 	},
@@ -8108,7 +8108,7 @@
 	},
 /area/station/service/chapel/office)
 "bfX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -8212,7 +8212,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -8222,7 +8222,7 @@
 /area/station/hallway/primary/central/north)
 "bhe" = (
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -8322,7 +8322,7 @@
 	},
 /area/hydroponics)
 "bid" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -8412,7 +8412,7 @@
 	pixel_y = 7
 	},
 /obj/item/pen,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -8606,7 +8606,7 @@
 	},
 /area/station/service/bar/atrium)
 "bjL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/spawner/ninja_teleport,
 /turf/simulated/floor/plasteel,
@@ -8786,7 +8786,7 @@
 	},
 /area/station/maintenance/fsmaint2)
 "bkI" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood,
@@ -8882,7 +8882,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/port/fore)
 "blz" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -9075,7 +9075,7 @@
 /area/hydroponics)
 "bmB" = (
 /obj/machinery/alarm/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitegreen"
@@ -9088,7 +9088,7 @@
 /turf/simulated/floor/wood,
 /area/station/legal/office/magistrate)
 "bmG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -9163,7 +9163,7 @@
 	},
 /area/station/hallway/primary/central/north)
 "bnh" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -9208,7 +9208,7 @@
 	},
 /area/station/maintenance/fsmaint2)
 "bns" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -9333,7 +9333,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/command/bridge)
 "bnZ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -9379,7 +9379,7 @@
 /obj/structure/sign/vacuum/external{
 	pixel_x = 32
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air{
@@ -9442,7 +9442,7 @@
 /turf/simulated/floor/wood,
 /area/station/service/library)
 "boI" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/light,
@@ -9581,7 +9581,7 @@
 	},
 /area/station/hallway/primary/central/nw)
 "bpq" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/command/bridge)
 "bpr" = (
@@ -10123,7 +10123,7 @@
 	},
 /obj/structure/table/wood,
 /obj/machinery/reagentgrinder,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light_switch/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -10142,7 +10142,7 @@
 	},
 /area/station/service/bar)
 "bsZ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -10178,7 +10178,7 @@
 	dir = 1
 	},
 /obj/machinery/firealarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -10200,7 +10200,7 @@
 /turf/simulated/floor/carpet,
 /area/station/commons/vacant_office)
 "btH" = (
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /turf/simulated/floor/plating,
 /area/station/maintenance/port)
 "btI" = (
@@ -10505,7 +10505,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/station/maintenance/livingcomplex)
 "bvM" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/vending/wallmed{
 	name = "North Emergency NanoMed";
 	pixel_y = 30
@@ -10908,7 +10908,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central/ne)
 "byB" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -10929,7 +10929,7 @@
 "byF" = (
 /obj/structure/table/wood,
 /obj/item/phone,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet,
@@ -10972,7 +10972,7 @@
 	},
 /area/station/hallway/primary/fore)
 "byP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -11205,7 +11205,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -11269,7 +11269,7 @@
 	},
 /obj/item/shard,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -11349,7 +11349,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
 "bAN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/arcade)
 "bAV" = (
@@ -11515,7 +11515,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/livingcomplex)
 "bBI" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -11570,7 +11570,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/cargo/storage)
 "bBW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -11823,7 +11823,7 @@
 /turf/simulated/floor/wood,
 /area/station/command/office/captain)
 "bEb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood,
@@ -11938,7 +11938,7 @@
 /turf/simulated/floor/wood,
 /area/station/command/meeting_room)
 "bFa" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -11953,7 +11953,7 @@
 /area/station/ai/upload/chamber)
 "bFd" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/tank/nitrous_oxide,
+/obj/machinery/atmospherics/components/unary/tank/nitrous_oxide,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -12062,7 +12062,7 @@
 	},
 /area/station/engineering/gravity_generator)
 "bFD" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -12081,7 +12081,7 @@
 	},
 /area/station/science/xenobiology)
 "bFJ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/sign/poster/random{
@@ -12150,7 +12150,7 @@
 	},
 /area/station/medical/reception)
 "bGf" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -12350,7 +12350,7 @@
 "bHa" = (
 /obj/structure/table/wood,
 /obj/item/lighter/zippo/engraved,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet,
@@ -12400,7 +12400,7 @@
 /turf/simulated/floor/wood,
 /area/station/command/office/captain)
 "bHq" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/item/twohanded/required/kirbyplants,
@@ -12466,7 +12466,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/starboard/east)
 "bHK" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -12510,7 +12510,7 @@
 /turf/simulated/floor/grass,
 /area/station/hallway/secondary/exit)
 "bHZ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "yellow"
@@ -12524,7 +12524,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -12800,7 +12800,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -12809,7 +12809,7 @@
 	},
 /area/station/medical/reception)
 "bJJ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -12993,7 +12993,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "bKL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/wood,
 /area/station/command/office/captain)
 "bKN" = (
@@ -13435,7 +13435,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/science/rnd)
 "bNp" = (
@@ -13632,7 +13632,7 @@
 /area/station/cargo/sorting)
 "bOq" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/fancy/birch{
@@ -13733,7 +13733,7 @@
 	},
 /area/station/medical/morgue)
 "bOX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -14033,7 +14033,7 @@
 /turf/simulated/wall,
 /area/station/medical/cloning)
 "bRc" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -14076,7 +14076,7 @@
 	req_access = list(66)
 	},
 /obj/machinery/light_switch/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -14095,7 +14095,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/robotics)
 "bRj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -14252,7 +14252,7 @@
 	},
 /area/station/hallway/primary/fore)
 "bSo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitebluecorner"
@@ -14320,7 +14320,7 @@
 	},
 /area/station/security/brig)
 "bSM" = (
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/components/unary/tank/air,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "bST" = (
@@ -14456,7 +14456,7 @@
 /area/station/cargo/storage)
 "bTw" = (
 /obj/structure/closet/bombcloset,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -14476,7 +14476,7 @@
 	},
 /area/station/security/hallway/armory)
 "bTC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -14557,7 +14557,7 @@
 /area/station/hallway/secondary/exit)
 "bUo" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -14736,7 +14736,7 @@
 /area/station/engineering/break_room)
 "bVs" = (
 /obj/effect/turf_decal/delivery,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15000,7 +15000,7 @@
 	},
 /area/station/medical/sleeper)
 "bXF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -15009,7 +15009,7 @@
 	},
 /area/station/medical/sleeper)
 "bXG" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -15018,7 +15018,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -15149,7 +15149,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/command/office/rd)
 "bYk" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	target_pressure = 4500
 	},
 /turf/simulated/floor/plasteel/dark/telecomms,
@@ -15230,7 +15230,7 @@
 /obj/structure/closet/radiation,
 /obj/machinery/light_switch/directional/east,
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -15265,7 +15265,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15291,7 +15291,7 @@
 	},
 /area/station/medical/genetics)
 "bZE" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15305,7 +15305,7 @@
 	},
 /area/station/medical/secondary)
 "bZL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15421,7 +15421,7 @@
 	name = "Cryo Tank Storage";
 	req_access = list(5,32)
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15444,7 +15444,7 @@
 	name = "Cryo Tank Storage";
 	req_access = list(5,32)
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/ai_status_display{
@@ -15579,7 +15579,7 @@
 /obj/structure/chair/stool{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -15726,7 +15726,7 @@
 	name = "Cryo Tank Storage";
 	req_access = list(5,32)
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15753,7 +15753,7 @@
 /turf/simulated/floor/plating,
 /area/station/medical/genetics)
 "ccc" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15780,7 +15780,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "ccg" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -15923,7 +15923,7 @@
 /turf/simulated/wall,
 /area/station/hallway/primary/central/sw)
 "cda" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central/south)
 "cdd" = (
@@ -16218,7 +16218,7 @@
 	},
 /area/station/medical/secondary)
 "cfM" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -16315,7 +16315,7 @@
 /area/station/science/toxins/mixing)
 "cgv" = (
 /obj/effect/landmark/spawner/late/cryo,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitegreenfull"
 	},
@@ -16472,7 +16472,7 @@
 	},
 /area/station/medical/virology)
 "chv" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -16760,7 +16760,7 @@
 	},
 /area/station/medical/ward)
 "cjy" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -16900,7 +16900,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "ckp" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -16925,7 +16925,7 @@
 /turf/simulated/floor/carpet,
 /area/station/command/office/ntrep)
 "cky" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -16938,7 +16938,7 @@
 	dir = 4
 	},
 /obj/effect/landmark/start/doctor,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "cafeteria"
 	},
@@ -16981,7 +16981,7 @@
 	},
 /area/station/security/warden)
 "ckR" = (
-/obj/machinery/atmospherics/binary/valve/digital{
+/obj/machinery/atmospherics/components/binary/valve/digital{
 	color = "";
 	dir = 4;
 	name = "Gas Mix Outlet Valve"
@@ -17110,7 +17110,7 @@
 /turf/simulated/floor/wood,
 /area/station/commons/dorms)
 "clB" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -17314,7 +17314,7 @@
 /turf/simulated/floor/plating,
 /area/station/medical/psych)
 "cmK" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -17429,7 +17429,7 @@
 	},
 /area/station/medical/virology)
 "coe" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1379;
 	id_tag = "robotics_solar_pump"
@@ -17689,7 +17689,7 @@
 	},
 /area/station/science/explab)
 "cpU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -17727,7 +17727,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -17807,7 +17807,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/medical/storage)
 "cqO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutralcorner"
@@ -17872,7 +17872,7 @@
 	},
 /area/station/science/explab)
 "cri" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -18276,7 +18276,7 @@
 	},
 /area/station/science/research/lobby)
 "ctP" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1;
 	frequency = 1443
 	},
@@ -18314,7 +18314,7 @@
 /turf/simulated/wall,
 /area/station/medical/virology/lab)
 "cun" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -18587,7 +18587,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/genetics)
 "cvX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -18604,7 +18604,7 @@
 	},
 /area/station/medical/virology/lab)
 "cwb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -18709,7 +18709,7 @@
 	},
 /area/station/engineering/engine)
 "cwv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -18844,7 +18844,7 @@
 	},
 /area/station/medical/virology)
 "cxl" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -18881,7 +18881,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -18912,7 +18912,7 @@
 "cxy" = (
 /obj/machinery/light,
 /obj/machinery/light_switch/directional/south,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood,
@@ -18988,7 +18988,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
 	},
@@ -19199,7 +19199,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/genetics)
 "czw" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -19243,7 +19243,7 @@
 /obj/item/flag/atmos{
 	name = "Atmosia Flag"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -19420,7 +19420,7 @@
 /obj/item/folder/red,
 /obj/item/pen,
 /obj/item/radio/intercom/department/security/directional/south,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/item/flashlight,
@@ -19488,7 +19488,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/firealarm/directional/west,
@@ -19637,7 +19637,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -19675,7 +19675,7 @@
 	},
 /area/station/science/chem_lab)
 "cCd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -19700,7 +19700,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "vault"
@@ -19716,7 +19716,7 @@
 	},
 /area/station/science/chem_lab)
 "cCp" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4;
 	name = "Waste to West"
 	},
@@ -19782,11 +19782,11 @@
 /turf/simulated/wall,
 /area/station/medical/surgery/south)
 "cDi" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/distribution)
 "cDj" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	desc = "Выкачивает углекислый газ и токсины со станции и отправляет на фильтрацию";
 	name = "Из скрабберов в фильтрацию"
 	},
@@ -19932,7 +19932,7 @@
 	},
 /area/station/engineering/storage)
 "cEt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -19940,7 +19940,7 @@
 	},
 /area/station/science/chem_lab)
 "cEu" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -20011,7 +20011,7 @@
 	},
 /area/station/maintenance/apmaint)
 "cFj" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -20075,7 +20075,7 @@
 /turf/simulated/floor/wood,
 /area/station/maintenance/apmaint)
 "cFK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -20108,7 +20108,7 @@
 	},
 /area/station/medical/genetics)
 "cFY" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -20134,7 +20134,7 @@
 /turf/simulated/floor/carpet,
 /area/station/service/chapel)
 "cGs" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -20187,7 +20187,7 @@
 	},
 /area/station/command/gateway)
 "cGX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -20329,7 +20329,7 @@
 	},
 /area/station/engineering/storage)
 "cHN" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -20659,7 +20659,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "cJI" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/engine/insulated,
@@ -21120,7 +21120,7 @@
 	},
 /area/hydroponics)
 "cME" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -21292,7 +21292,7 @@
 /turf/simulated/floor/carpet/black,
 /area/station/service/chapel/office)
 "cND" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -21418,7 +21418,7 @@
 	},
 /area/station/hallway/primary/central/north)
 "cOH" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Переводит смесь из хранилища в трубы";
 	dir = 8;
 	name = "Из хранилища в трубы";
@@ -21450,13 +21450,13 @@
 	},
 /area/hydroponics)
 "cOS" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating/airless,
 /area/station/science/xenobiology)
 "cOT" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	dir = 8;
 	name = "Дыхательную смесь на станцию";
@@ -21509,7 +21509,7 @@
 	},
 /area/station/service/chapel/office)
 "cPi" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	dir = 8;
 	icon_state = "on";
 	id = "tox_in";
@@ -21635,7 +21635,7 @@
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/interior)
 "cPZ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos/distribution)
 "cQc" = (
@@ -21649,7 +21649,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos/distribution)
 "cQf" = (
-/obj/machinery/atmospherics/binary/volume_pump,
+/obj/machinery/atmospherics/components/binary/volume_pump,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -21666,7 +21666,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos/distribution)
 "cQh" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4;
 	name = "Gas to Turbine"
 	},
@@ -21782,7 +21782,7 @@
 	},
 /area/station/medical/storage)
 "cQT" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/unary/tank/toxins{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -21840,7 +21840,7 @@
 /turf/simulated/floor/engine/insulated/vacuum,
 /area/station/engineering/atmos)
 "cRd" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -21881,7 +21881,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos/distribution)
 "cRm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -22146,7 +22146,7 @@
 /turf/simulated/floor/wood,
 /area/station/service/library)
 "cSE" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/chair/office/dark{
@@ -22226,7 +22226,7 @@
 /area/station/commons/locker)
 "cTh" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -22254,7 +22254,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "cTn" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Отправляет смесь из трубы в хранилище для неё";
 	dir = 4;
 	name = "Смесь в хранилище";
@@ -22272,7 +22272,7 @@
 /turf/simulated/floor/engine/o2,
 /area/station/engineering/atmos)
 "cTu" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	dir = 8;
 	icon_state = "on";
 	id = "waste_in";
@@ -22346,7 +22346,7 @@
 /turf/simulated/floor/shuttle,
 /area/shuttle/arrival/station)
 "cTT" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8;
 	name = "Mix to MiniSat"
 	},
@@ -22564,7 +22564,7 @@
 	},
 /area/station/service/chapel)
 "cVE" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -22572,7 +22572,7 @@
 	},
 /area/station/engineering/atmos)
 "cVK" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт оксид азота для смешивания с другими газами";
 	dir = 8;
 	name = "Оксид азота (NO2) в смеситель";
@@ -22593,7 +22593,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "cVQ" = (
-/obj/machinery/atmospherics/binary/valve/digital{
+/obj/machinery/atmospherics/components/binary/valve/digital{
 	color = "";
 	dir = 4;
 	name = "N2O Outlet Valve"
@@ -22691,7 +22691,7 @@
 /turf/simulated/floor/beach/sand,
 /area/station/hallway/secondary/exit)
 "cWB" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -22784,7 +22784,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/break_room)
 "cWU" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 8;
 	name = "Mix to Filter"
 	},
@@ -22906,7 +22906,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -23020,7 +23020,7 @@
 	},
 /area/station/security/hallway/armory)
 "cYa" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2o{
 	name = "Gas filter (N2O tank)";
 	on = 1
 	},
@@ -23030,7 +23030,7 @@
 	},
 /area/station/engineering/atmos)
 "cYc" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	dir = 8;
 	icon_state = "on";
 	id = "n2o_in";
@@ -23062,7 +23062,7 @@
 	},
 /area/station/service/chapel)
 "cYr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -23075,7 +23075,7 @@
 /turf/space,
 /area/space)
 "cYy" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister,
 /obj/structure/sign/nosmoking_2{
 	pixel_x = 32
@@ -23125,7 +23125,7 @@
 /area/station/hallway/secondary/exit)
 "cYN" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
 "cYX" = (
@@ -23139,7 +23139,7 @@
 /turf/space,
 /area/space)
 "cZm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -23241,14 +23241,14 @@
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit/escape_pod)
 "cZW" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "cZY" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт токсины для смешивания с другими газами";
 	dir = 8;
 	name = "Токсины (Плазма) в смеситель";
@@ -23368,7 +23368,7 @@
 	},
 /area/station/service/kitchen)
 "daG" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Отправляет неотфильтрованные газы в отходы на повторную фильтрацию";
 	dir = 1;
 	name = "Остатки газа в отходы"
@@ -23543,7 +23543,7 @@
 	},
 /area/station/hallway/primary/central/north)
 "dbS" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/co2{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/co2{
 	name = "Gas filter (CO2 tank)";
 	on = 1
 	},
@@ -23632,14 +23632,14 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "dcA" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "dcC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -23653,7 +23653,7 @@
 	layer = 4;
 	pixel_y = -32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -23747,7 +23747,7 @@
 	},
 /area/station/engineering/atmos)
 "ddl" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -23796,13 +23796,13 @@
 	},
 /area/station/engineering/atmos)
 "ddv" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "ddx" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -23832,7 +23832,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/interior)
@@ -24079,7 +24079,7 @@
 	},
 /area/station/engineering/atmos)
 "deK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -24147,7 +24147,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
 	},
-/obj/machinery/atmospherics/trinary/filter/flipped{
+/obj/machinery/atmospherics/components/trinary/filter/flipped{
 	name = "Gas filter (Toxins tank)";
 	on = 1
 	},
@@ -24169,7 +24169,7 @@
 /turf/space,
 /area/space)
 "deV" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	dir = 8;
 	icon_state = "on";
 	id = "co2_in";
@@ -24320,14 +24320,14 @@
 	},
 /area/station/service/kitchen)
 "dfB" = (
-/obj/machinery/atmospherics/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/open{
 	desc = "Позволяет отключить подачу дыхательной смеси на станцию, не отключая саму закачку газа. (Например, если требуется подать только смесь из оранжевых труб)";
 	name = "Подача дыхательной смеси на станцию"
 	},
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "dfC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -24413,7 +24413,7 @@
 /turf/simulated/floor/wood,
 /area/station/service/library)
 "dfP" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -24483,7 +24483,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "dgh" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 1;
 	name = "Space Loop Out"
 	},
@@ -24504,14 +24504,14 @@
 /turf/simulated/floor/plating,
 /area/station/medical/storage)
 "dgq" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"
 	},
 /area/station/hallway/secondary/exit)
 "dgr" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт азот для смешивания с другими газами";
 	dir = 4;
 	name = "Азот (N2) в смеситель";
@@ -24538,7 +24538,7 @@
 /turf/simulated/floor/plating,
 /area/station/hallway/secondary/exit)
 "dgA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -24607,7 +24607,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "dgP" = (
-/obj/machinery/atmospherics/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/open{
 	name = "Oxygen Outlet Valve"
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
@@ -24866,7 +24866,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/atmos)
 "dhF" = (
-/obj/machinery/atmospherics/trinary/tvalve/digital,
+/obj/machinery/atmospherics/components/trinary/tvalve/digital,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -24961,7 +24961,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint2)
 "dii" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8;
 	id = "co2_in";
 	pixel_y = 1
@@ -25026,7 +25026,7 @@
 	pixel_y = 25;
 	req_access = list(17,75)
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -25100,7 +25100,7 @@
 	dir = 1;
 	network = list("SS13","MiniSat")
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -25207,7 +25207,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "djm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood,
@@ -25245,7 +25245,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/maintenance/solars/starboard/aft)
 "djB" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	dir = 1;
 	icon_state = "on";
 	id = "o2_in";
@@ -25342,7 +25342,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -25402,7 +25402,7 @@
 /area/station/hallway/secondary/entry/north)
 "dkA" = (
 /obj/effect/landmark/start/shaft_miner,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood{
@@ -25530,7 +25530,7 @@
 	},
 /area/station/ai/satellite/maintenance)
 "dlc" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -25555,7 +25555,7 @@
 	},
 /area/station/service/bar/atrium)
 "dll" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	on = 1
 	},
@@ -25641,7 +25641,7 @@
 /turf/simulated/wall/r_wall/coated,
 /area/station/maintenance/turbine)
 "dlJ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -25969,7 +25969,7 @@
 	},
 /area/station/ai/satellite/chamber)
 "dnz" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -25977,7 +25977,7 @@
 	},
 /area/station/ai/satellite/chamber)
 "dnA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -26008,7 +26008,7 @@
 	},
 /area/hydroponics)
 "dnI" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -26252,7 +26252,7 @@
 	c_tag = "Library South";
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -26346,7 +26346,7 @@
 	pixel_x = -28;
 	req_access = list(75)
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -26364,7 +26364,7 @@
 	pixel_x = 24;
 	req_access = list(75)
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -26409,7 +26409,7 @@
 	},
 /area/station/maintenance/electrical)
 "dqg" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -26557,7 +26557,7 @@
 /area/station/ai/satellite/chamber)
 "drF" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -26667,7 +26667,7 @@
 /turf/simulated/floor/plating,
 /area/station/legal/office/law)
 "dtn" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Позволяет подать смесь в вентиляции станции";
 	dir = 1;
 	name = "Подача смеси в систему вентиляции";
@@ -26703,7 +26703,7 @@
 	},
 /area/station/engineering/engine)
 "dtv" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -26805,7 +26805,7 @@
 	},
 /area/station/medical/genetics)
 "duP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -27292,7 +27292,7 @@
 	},
 /area/station/medical/surgery/north)
 "dFY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -27444,7 +27444,7 @@
 /area/station/legal/office/magistrate)
 "dIv" = (
 /obj/structure/sink/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -27970,7 +27970,7 @@
 /obj/machinery/camera{
 	c_tag = "Virology Module North"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitegreen"
@@ -28285,7 +28285,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1379;
 	id_tag = "atmospherics_south_pump"
@@ -28337,7 +28337,7 @@
 /area/station/maintenance/asmaint2)
 "ebO" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -28660,7 +28660,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -28679,7 +28679,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
-/obj/machinery/atmospherics/binary/valve/digital{
+/obj/machinery/atmospherics/components/binary/valve/digital{
 	color = "";
 	dir = 4;
 	name = "Plasma Outlet Valve"
@@ -28769,7 +28769,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint2)
 "ejF" = (
-/obj/machinery/atmospherics/trinary/filter,
+/obj/machinery/atmospherics/components/trinary/filter,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "ejN" = (
@@ -28837,7 +28837,7 @@
 	dir = 8;
 	icon_state = "grass_edge_medium"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/item/storage/bag/plants/portaseeder,
@@ -28919,7 +28919,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/station/maintenance/apmaint)
 "elK" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/o2{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/o2{
 	dir = 8;
 	name = "Gas filter (O2 tank)";
 	on = 1
@@ -29269,7 +29269,7 @@
 /obj/effect/turf_decal/siding/white{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -29418,7 +29418,7 @@
 /area/station/ai/satellite/hallway)
 "ewk" = (
 /obj/structure/sink/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whiteblue"
@@ -29554,7 +29554,7 @@
 /area/station/hallway/primary/aft)
 "eyw" = (
 /obj/machinery/vending/department_clothesmate/security,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -29597,7 +29597,7 @@
 	},
 /obj/item/bedsheet/ce,
 /obj/structure/bed,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/wood/dark,
 /area/station/command/office/ce)
@@ -29611,7 +29611,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/aft)
 "ezw" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/turf_decal/delivery/white/hollow,
 /turf/simulated/floor/plasteel,
 /area/station/security/customs)
@@ -29643,7 +29643,7 @@
 	},
 /area/station/maintenance/engineering)
 "ezU" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 1
 	},
 /obj/machinery/camera{
@@ -29776,7 +29776,7 @@
 	pixel_y = -13;
 	req_access = list(40)
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/spawner/lootdrop/officetoys,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -29971,7 +29971,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "eFW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -30001,7 +30001,7 @@
 	},
 /area/station/maintenance/port)
 "eGr" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Позволяет опустошить трубу дыхательной смеси, отправив её в отходы на повторную фильтрацию";
 	dir = 8;
 	name = "Дыхательную смесь в отходы"
@@ -30275,7 +30275,7 @@
 	},
 /area/station/medical/secondary)
 "eJn" = (
-/obj/machinery/atmospherics/binary/pump,
+/obj/machinery/atmospherics/components/binary/pump,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
@@ -30485,7 +30485,7 @@
 /area/station/hallway/primary/aft)
 "eNa" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/light/small{
@@ -30839,7 +30839,7 @@
 	},
 /area/station/hallway/secondary/entry)
 "eTS" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -31044,7 +31044,7 @@
 /obj/structure/sign/poster/official/random{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plating,
 /area/station/security/prison/perma)
 "eXw" = (
@@ -31170,7 +31170,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -31303,7 +31303,7 @@
 /obj/structure/bed,
 /obj/item/bedsheet/medical,
 /obj/machinery/iv_drip,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -31434,7 +31434,7 @@
 /obj/item/reagent_containers/food/pill/fakedeath,
 /obj/item/reagent_containers/food/pill/salicylic,
 /obj/item/reagent_containers/cup/soda_cans/ale,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -31446,7 +31446,7 @@
 /turf/simulated/floor/carpet,
 /area/station/command/office/hos)
 "ffp" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/air,
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/structure/sign/poster/official/space_a{
@@ -31498,7 +31498,7 @@
 /area/station/maintenance/fsmaint)
 "fgv" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/xenozoo)
 "fgx" = (
@@ -31567,7 +31567,7 @@
 	},
 /area/janitor)
 "fgY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -31631,7 +31631,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/starboard/east)
 "fiy" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/landmark/start/hangover,
@@ -31794,7 +31794,7 @@
 /area/station/maintenance/electrical)
 "fnb" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -31876,7 +31876,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/port/aft)
 "foY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -32051,7 +32051,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "ftJ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -32080,7 +32080,7 @@
 	},
 /area/station/engineering/engine)
 "fun" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating/airless,
@@ -32142,7 +32142,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint2)
 "fvo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/computer/security/telescreen{
 	desc = "Used for watching the E.X.P.E.R.I-MENTOR chamber.";
 	layer = 4;
@@ -32220,7 +32220,7 @@
 	},
 /area/station/commons/storage/primary)
 "fwe" = (
-/obj/machinery/atmospherics/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/open{
 	name = "Nitrogen Outlet Valve"
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/green{
@@ -32680,7 +32680,7 @@
 /area/station/cargo/sorting)
 "fFE" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	node1_concentration = 1;
 	node2_concentration = 0;
 	on = 1;
@@ -32821,7 +32821,7 @@
 /obj/structure/chair/comfy/black{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet,
 /area/station/commons/vacant_office)
 "fHS" = (
@@ -32851,7 +32851,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/port)
 "fIO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -32940,7 +32940,7 @@
 	},
 /area/station/hallway/secondary/garden)
 "fKm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -32976,7 +32976,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
 "fKD" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -33100,7 +33100,7 @@
 	},
 /area/station/medical/storage)
 "fMg" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -33195,7 +33195,7 @@
 	},
 /area/station/medical/virology/lab)
 "fNF" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -33264,7 +33264,7 @@
 /turf/simulated/floor/carpet,
 /area/station/legal/office/magistrate)
 "fPD" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -33372,7 +33372,7 @@
 	},
 /area/station/security/brig)
 "fRU" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	on = 1
 	},
 /obj/machinery/access_button{
@@ -33408,7 +33408,7 @@
 	},
 /area/station/science/xenobiology)
 "fSd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable/layer3,
@@ -33935,7 +33935,7 @@
 /area/station/maintenance/asmaint)
 "fZY" = (
 /obj/effect/turf_decal/siding/wood,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -34140,7 +34140,7 @@
 	pixel_x = 32;
 	step_size = 0
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -34181,7 +34181,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/break_room)
 "gfE" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
 	dir = 8;
 	name = "Gas filter (N2 tank)";
 	on = 1
@@ -34250,7 +34250,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/engineering/atmos/distribution)
 "ggS" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 8;
 	frequency = 1450;
 	id_tag = "south_pump"
@@ -34311,7 +34311,7 @@
 	},
 /area/station/medical/break_room)
 "ghA" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Позволяет пропустить смесь не загружая её в хранилище";
 	dir = 1;
 	name = "Смесь в обход хранилища";
@@ -34385,7 +34385,7 @@
 /area/station/maintenance/apmaint)
 "giW" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -34668,7 +34668,7 @@
 "goD" = (
 /obj/item/flashlight/lamp/green,
 /obj/structure/table/wood,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/item/pen/fountain,
@@ -34723,7 +34723,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fsmaint)
 "gqs" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -34765,7 +34765,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fpmaint)
 "gqS" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "engineering_west_pump"
@@ -34832,7 +34832,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/xenozoo)
 "grV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -34907,7 +34907,7 @@
 	},
 /area/station/security/brig)
 "gtN" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
@@ -34931,7 +34931,7 @@
 /area/station/medical/ward)
 "gup" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/yellow,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -34986,7 +34986,7 @@
 /area/station/engineering/storage)
 "gvr" = (
 /obj/structure/table/reinforced,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/chem_dispenser/soda,
 /obj/machinery/computer/security/telescreen/entertainment{
 	pixel_y = 32
@@ -35186,7 +35186,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -35559,7 +35559,7 @@
 "gEI" = (
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -35648,7 +35648,7 @@
 	},
 /area/station/medical/patients_rooms)
 "gFP" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /obj/machinery/alarm/directional/north,
 /obj/machinery/camera{
 	c_tag = "Medbay Cloning"
@@ -35674,7 +35674,7 @@
 /area/station/maintenance/apmaint)
 "gFY" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -35767,7 +35767,7 @@
 /area/station/security/customs/secondary)
 "gGV" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -35951,7 +35951,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/cable/multilayer/connected,
@@ -36027,7 +36027,7 @@
 /area/station/engineering/storage)
 "gMt" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 4
 	},
 /turf/space,
@@ -36260,7 +36260,7 @@
 	},
 /area/station/medical/chemistry)
 "gRd" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/light/small,
@@ -36535,7 +36535,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/interior)
 "gVR" = (
@@ -36623,7 +36623,7 @@
 /area/station/maintenance/apmaint)
 "gWI" = (
 /obj/machinery/portable_atmospherics/pump,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -37221,7 +37221,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/port/fore)
 "hiM" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "hiW" = (
@@ -37325,7 +37325,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/aft)
 "hkn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/firealarm/directional/west,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -37685,7 +37685,7 @@
 	pixel_y = 2
 	},
 /obj/item/storage/box/disks_plantgene,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -37864,7 +37864,7 @@
 /turf/simulated/floor/carpet/arcade,
 /area/station/commons/arcade)
 "hub" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -37891,7 +37891,7 @@
 	},
 /area/station/science/chem_lab/chamber)
 "huL" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -38169,7 +38169,7 @@
 /area/station/hallway/primary/central/sw)
 "hzu" = (
 /obj/machinery/computer/atmoscontrol,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -38211,7 +38211,7 @@
 	},
 /area/station/science/toxins/mixing)
 "hzW" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -38259,7 +38259,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/north)
 "hBi" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -38403,7 +38403,7 @@
 /area/station/science/toxins/launch)
 "hEk" = (
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -38424,7 +38424,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "whiteblue"
@@ -38511,7 +38511,7 @@
 /area/station/security/brig)
 "hFs" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -38957,7 +38957,7 @@
 /area/station/command/meeting_room)
 "hNY" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/xenozoo)
 "hOq" = (
@@ -38997,7 +38997,7 @@
 /area/station/security/range)
 "hOM" = (
 /obj/structure/sink/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whiteblue"
@@ -39900,7 +39900,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/station/command/office/rd)
 "igV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/carpet,
 /area/station/commons/vacant_office)
 "igY" = (
@@ -39931,7 +39931,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -40115,7 +40115,7 @@
 	},
 /area/station/science/xenobiology)
 "ikT" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	desc = "Смешивает кислород и азот, создавая смесь для дыхания на станции";
 	dir = 4;
 	name = "Дыхательный смеситель";
@@ -40210,7 +40210,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "imN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -40357,7 +40357,7 @@
 /area/station/maintenance/port)
 "iph" = (
 /obj/item/radio/intercom/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/engine,
@@ -40399,7 +40399,7 @@
 /area/station/maintenance/livingcomplex)
 "iqB" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -41204,7 +41204,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -41222,7 +41222,7 @@
 /area/station/hallway/secondary/entry/south)
 "iDD" = (
 /obj/item/radio/intercom/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -41252,7 +41252,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
 "iDV" = (
-/obj/machinery/atmospherics/trinary/filter{
+/obj/machinery/atmospherics/components/trinary/filter{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -41528,7 +41528,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -41584,7 +41584,7 @@
 	pixel_x = 6;
 	pixel_y = 2
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/sign/poster/random{
 	pixel_y = 32
 	},
@@ -41593,7 +41593,7 @@
 	},
 /area/hydroponics)
 "iLi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -41679,7 +41679,7 @@
 	},
 /area/station/science/toxins/mixing)
 "iMq" = (
-/obj/machinery/atmospherics/unary/outlet_injector{
+/obj/machinery/atmospherics/components/unary/outlet_injector{
 	dir = 1;
 	icon_state = "on";
 	id = "n2_in";
@@ -41760,7 +41760,7 @@
 	},
 /area/station/commons/locker)
 "iMT" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
 	dir = 8;
 	on = 1
 	},
@@ -42149,7 +42149,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -42187,7 +42187,7 @@
 /obj/item/restraints/legcuffs/beartrap,
 /obj/item/storage/box/mousetraps,
 /obj/item/storage/box/mousetraps,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/alarm/directional/south,
@@ -42234,7 +42234,7 @@
 /turf/simulated/wall/rust,
 /area/station/maintenance/fpmaint)
 "iWI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -42316,7 +42316,7 @@
 /area/station/engineering/storage)
 "iYA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -42495,7 +42495,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -42638,7 +42638,7 @@
 	},
 /area/station/engineering/mechanic_workshop)
 "jdX" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/pump,
@@ -42665,7 +42665,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "jeK" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -42792,7 +42792,7 @@
 "jgA" = (
 /obj/structure/closet/l3closet,
 /obj/item/clothing/mask/gas,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	on = 1
 	},
@@ -42822,7 +42822,7 @@
 	},
 /area/station/security/warden)
 "jgR" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -42856,7 +42856,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "bcarpet05"
 	},
@@ -42881,7 +42881,7 @@
 	},
 /area/station/hallway/primary/starboard/west)
 "jjo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/engine,
 /area/station/science/chem_lab/chamber)
 "jjy" = (
@@ -43149,7 +43149,7 @@
 	},
 /obj/structure/closet/walllocker/emerglocker/directional/north,
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "jpo" = (
@@ -43253,7 +43253,7 @@
 /area/station/ai/satellite/atmos)
 "jrp" = (
 /obj/item/radio/intercom/locked/prison/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plating,
 /area/station/security/prison/perma)
 "jrs" = (
@@ -43872,7 +43872,7 @@
 /area/station/hallway/primary/aft)
 "jEi" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -43908,7 +43908,7 @@
 /area/station/engineering/break_room)
 "jFh" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -44095,7 +44095,7 @@
 	},
 /area/station/medical/virology/lab)
 "jIA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -44219,7 +44219,7 @@
 /turf/simulated/floor/wood,
 /area/station/maintenance/apmaint)
 "jLI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/carpet/purple,
 /area/station/command/office/rd)
 "jLM" = (
@@ -44496,7 +44496,7 @@
 /area/station/engineering/atmos)
 "jSM" = (
 /mob/living/simple_animal/pet/dog/brittany/Psycho,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/firealarm/directional/east,
@@ -44504,7 +44504,7 @@
 /turf/simulated/floor/wood,
 /area/station/medical/psych)
 "jSN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -44624,7 +44624,7 @@
 	},
 /area/station/medical/morgue)
 "jUV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -44682,7 +44682,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4;
 	name = "Насос для отходов"
 	},
@@ -44970,7 +44970,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable/layer3,
@@ -45005,7 +45005,7 @@
 /area/station/maintenance/engineering)
 "kbp" = (
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -45185,7 +45185,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -45203,7 +45203,7 @@
 	},
 /area/station/cargo/office)
 "kfV" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1379;
 	id_tag = "solar_tool_pump"
@@ -45234,7 +45234,7 @@
 /mob/living/simple_animal/bot/floorbot{
 	on = 0
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -45632,7 +45632,7 @@
 /area/station/medical/surgery/south)
 "klJ" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/structure/sign/nosmoking_2{
@@ -45641,7 +45641,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/atmos)
 "klM" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -45883,7 +45883,7 @@
 	},
 /area/station/commons/toilet/one)
 "krd" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/range)
 "kri" = (
@@ -45896,7 +45896,7 @@
 "krq" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/random_spawners/crate_spawner,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -45937,7 +45937,7 @@
 	},
 /area/station/engineering/storage)
 "ksA" = (
-/obj/machinery/atmospherics/binary/valve/digital{
+/obj/machinery/atmospherics/components/binary/valve/digital{
 	color = "";
 	dir = 4;
 	name = "CO2 Outlet Valve"
@@ -45963,7 +45963,7 @@
 	pixel_x = -8;
 	pixel_y = -3
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -45971,7 +45971,7 @@
 	},
 /area/station/maintenance/xenozoo)
 "ksV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -46055,7 +46055,7 @@
 	},
 /area/station/medical/surgery/north)
 "kuv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -46812,7 +46812,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/port)
 "kGy" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/item/radio/intercom/directional/east,
@@ -46888,7 +46888,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -46966,7 +46966,7 @@
 	},
 /area/station/security/prisoner_shuttle)
 "kJl" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт углекислый для смешивания с другими газами";
 	dir = 8;
 	name = "Углекислый газ (CO2) в смеситель";
@@ -47313,7 +47313,7 @@
 /area/station/engineering/storage)
 "kQM" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -47390,7 +47390,7 @@
 	},
 /area/station/science/server)
 "kSe" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/landmark/start/hangover,
@@ -48021,7 +48021,7 @@
 	},
 /area/station/hallway/secondary/entry)
 "lcT" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 1;
 	name = "West to Filter";
 	on = 0
@@ -48456,7 +48456,7 @@
 /area/station/engineering/engine)
 "llQ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /obj/structure/cable/layer1,
@@ -48582,7 +48582,7 @@
 	},
 /area/station/engineering/gravity_generator)
 "lnK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -48833,7 +48833,7 @@
 	},
 /area/station/maintenance/asmaint)
 "lrp" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -48872,7 +48872,7 @@
 /area/station/security/prisoner_shuttle)
 "lrN" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkred"
@@ -49018,7 +49018,7 @@
 /area/station/hallway/primary/central/nw)
 "luR" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -49052,7 +49052,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/atmospherics)
 "lvw" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/landmark/start/explorer,
@@ -49194,7 +49194,7 @@
 	},
 /area/station/science/chem_lab)
 "lzl" = (
-/obj/machinery/atmospherics/trinary/tvalve/digital/flipped,
+/obj/machinery/atmospherics/components/trinary/tvalve/digital/flipped,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -49258,7 +49258,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -49303,7 +49303,7 @@
 	},
 /area/station/ai/satellite/interior)
 "lBk" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -49314,7 +49314,7 @@
 	},
 /area/station/medical/morgue)
 "lBM" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -49770,7 +49770,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -49782,13 +49782,13 @@
 "lKv" = (
 /obj/machinery/portable_atmospherics/canister/air,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
 /area/station/maintenance/electrical)
 "lKz" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "yellow"
@@ -49970,7 +49970,7 @@
 /area/station/security/hallway/armory)
 "lMW" = (
 /obj/item/radio/intercom/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/lockers)
 "lNa" = (
@@ -50177,7 +50177,7 @@
 /area/station/medical/break_room)
 "lRm" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable/layer1,
@@ -50345,7 +50345,7 @@
 	},
 /area/station/hallway/secondary/entry/lounge)
 "lUf" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -50409,7 +50409,7 @@
 /turf/simulated/floor/engine,
 /area/station/science/chem_lab/chamber)
 "lVp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -50495,7 +50495,7 @@
 	},
 /obj/item/radio/intercom/directional/south,
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -50972,7 +50972,7 @@
 	pixel_x = -22
 	},
 /obj/machinery/alarm/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/camera{
@@ -51014,7 +51014,7 @@
 	},
 /obj/structure/closet/walllocker/emerglocker/directional/north,
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "mgy" = (
@@ -51142,7 +51142,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable/layer3,
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -51296,7 +51296,7 @@
 	pixel_x = 32;
 	step_size = 0
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -51395,7 +51395,7 @@
 /area/station/science/toxins/mixing)
 "mng" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -51435,7 +51435,7 @@
 /turf/space,
 /area/space)
 "mof" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -51808,7 +51808,7 @@
 	dir = 1
 	},
 /obj/machinery/firealarm/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -51875,7 +51875,7 @@
 	},
 /area/station/science/research/lobby)
 "mvY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/mob_spawn/human/monkey,
@@ -51975,7 +51975,7 @@
 /area/station/security/main)
 "myc" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/turbine)
 "myk" = (
@@ -52227,7 +52227,7 @@
 	},
 /area/station/security/brig)
 "mDU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/vending/wallmed{
@@ -52257,7 +52257,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/atmospherics)
 "mEW" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -52803,7 +52803,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "mQV" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -52846,7 +52846,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -52935,7 +52935,7 @@
 /area/station/medical/reception)
 "mSW" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -53133,7 +53133,7 @@
 /obj/structure/sign/poster/official/random{
 	pixel_x = 32
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -53209,7 +53209,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/genetics)
 "mZc" = (
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/components/unary/tank/air,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/atmos)
 "mZf" = (
@@ -53219,7 +53219,7 @@
 /obj/structure/sign/poster/official/random{
 	pixel_y = -32
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -53453,7 +53453,7 @@
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -53521,7 +53521,7 @@
 /area/station/commons/locker)
 "nes" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -53687,7 +53687,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/engine)
 "njc" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -53713,7 +53713,7 @@
 /area/station/maintenance/trading)
 "njx" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -53769,7 +53769,7 @@
 "nkt" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/portable_atmospherics/pump,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -53791,7 +53791,7 @@
 /obj/structure/closet/hydrant{
 	pixel_x = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -53814,7 +53814,7 @@
 /area/station/maintenance/apmaint)
 "nlo" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/chair/office/dark{
 	dir = 8
 	},
@@ -53851,7 +53851,7 @@
 	},
 /area/station/commons/storage/primary)
 "nmo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -53961,7 +53961,7 @@
 	},
 /area/station/maintenance/port)
 "npg" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -53992,7 +53992,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/turbine)
 "nqe" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -54128,7 +54128,7 @@
 	},
 /area/station/commons/toilet/locker_toilet)
 "nth" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -54242,7 +54242,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/processing)
 "nuH" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1379;
 	id_tag = "ai_pump"
@@ -54615,7 +54615,7 @@
 	},
 /area/station/maintenance/apmaint)
 "nCd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -54648,7 +54648,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -54847,7 +54847,7 @@
 /turf/simulated/floor/plating,
 /area/station/science/robotics/chargebay)
 "nFL" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -54954,7 +54954,7 @@
 /area/station/science/chem_lab)
 "nHR" = (
 /obj/machinery/iv_drip,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "showroomfloor"
 	},
@@ -54972,7 +54972,7 @@
 /area/station/maintenance/asmaint)
 "nIi" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "bcarpet05"
 	},
@@ -55015,7 +55015,7 @@
 	},
 /area/station/command/meeting_room)
 "nIM" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "engineering_east_pump"
@@ -55187,7 +55187,7 @@
 /area/station/cargo/storage)
 "nMc" = (
 /obj/item/radio/intercom/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/carpet/black,
 /area/station/service/chapel/office)
 "nMl" = (
@@ -55297,7 +55297,7 @@
 	},
 /area/station/security/checkpoint/south)
 "nOw" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister/oxygen,
@@ -55340,7 +55340,7 @@
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/hallway)
 "nOU" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/mob_spawn/human/monkey,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitegreenfull"
@@ -55350,7 +55350,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 4
 	},
 /obj/machinery/camera{
@@ -55722,7 +55722,7 @@
 	},
 /area/station/ai/satellite/chamber)
 "nUK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -56049,7 +56049,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "ocT" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -56061,7 +56061,7 @@
 /turf/simulated/floor/wood,
 /area/station/legal/courtroom)
 "oda" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -56369,7 +56369,7 @@
 /area/station/engineering/atmos/control)
 "oku" = (
 /obj/item/radio/intercom/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -56856,7 +56856,7 @@
 /area/station/hallway/primary/port)
 "ouP" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -56893,7 +56893,7 @@
 /area/station/maintenance/genetics)
 "ovQ" = (
 /obj/structure/extinguisher_cabinet/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -57091,7 +57091,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "red"
@@ -57134,7 +57134,7 @@
 /obj/structure/sign/poster/random{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitegreen"
@@ -57295,7 +57295,7 @@
 /obj/machinery/status_display{
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -57343,7 +57343,7 @@
 	},
 /area/station/maintenance/apmaint)
 "oDX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -57387,7 +57387,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "floorgrime"
 	},
@@ -57449,7 +57449,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/fore)
 "oFB" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -57517,7 +57517,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "oHo" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -57606,7 +57606,7 @@
 	},
 /area/station/security/prison/cell_block/secondary)
 "oJh" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -57650,7 +57650,7 @@
 /obj/structure/sign/securearea{
 	pixel_x = -32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -57731,7 +57731,7 @@
 /area/station/maintenance/apmaint)
 "oLY" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -57967,7 +57967,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "oOZ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -58796,7 +58796,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central/sw)
 "phx" = (
-/obj/machinery/atmospherics/trinary/filter/flipped,
+/obj/machinery/atmospherics/components/trinary/filter/flipped,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -58934,7 +58934,7 @@
 /area/station/maintenance/disposal)
 "pla" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/space,
@@ -59015,7 +59015,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable/multilayer/connected,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -59033,7 +59033,7 @@
 	},
 /area/station/service/bar/atrium)
 "pnH" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/carpet,
@@ -59121,7 +59121,7 @@
 	},
 /area/station/command/office/hos)
 "poJ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -59494,7 +59494,7 @@
 	},
 /area/station/command/office/qm)
 "ptO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light_switch/directional/north,
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -59535,7 +59535,7 @@
 /area/station/maintenance/fpmaint)
 "puo" = (
 /obj/structure/closet/paramedic,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/item/bodybag/environmental/nanotrasen,
@@ -59552,7 +59552,7 @@
 /obj/machinery/light/small{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -59884,7 +59884,7 @@
 "pzi" = (
 /obj/effect/landmark/spawner/late/cryo,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitegreenfull"
 	},
@@ -60141,7 +60141,7 @@
 /turf/simulated/floor/wood,
 /area/station/engineering/break_room)
 "pEU" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -60208,7 +60208,7 @@
 /area/station/hallway/primary/aft)
 "pFI" = (
 /obj/machinery/alarm/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -60248,7 +60248,7 @@
 	},
 /area/station/engineering/mechanic_workshop)
 "pGi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -60301,7 +60301,7 @@
 	},
 /area/station/service/bar)
 "pHi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -60425,7 +60425,7 @@
 /area/station/maintenance/engineering)
 "pIK" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -60598,7 +60598,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "pLe" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -60650,7 +60650,7 @@
 /area/station/maintenance/port)
 "pMg" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/wood,
 /area/station/service/clown)
 "pMj" = (
@@ -60776,7 +60776,7 @@
 	},
 /area/station/engineering/storage)
 "pOr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -60826,7 +60826,7 @@
 	},
 /area/station/medical/virology/lab)
 "pPP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -61030,7 +61030,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/xenozoo)
 "pUa" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Mix to MiniSat"
 	},
 /turf/simulated/floor/plating,
@@ -61254,7 +61254,7 @@
 /area/station/medical/secondary)
 "pXU" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -61302,7 +61302,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/station/maintenance/livingcomplex)
 "pYV" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Позволяет опустошить трубы для смеси, отправив весь газ в отходы на фильтрацию";
 	dir = 8;
 	name = "Смесь в отходы"
@@ -61322,7 +61322,7 @@
 	},
 /area/station/medical/morgue)
 "pZd" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -61570,7 +61570,7 @@
 	},
 /obj/item/pen/multi,
 /obj/machinery/light_switch/directional/south,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet,
@@ -61627,7 +61627,7 @@
 /turf/simulated/floor/engine/co2,
 /area/station/engineering/atmos)
 "qfD" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/machinery/alarm/directional/north,
 /turf/simulated/floor/carpet,
 /area/station/commons/mrchangs)
@@ -61853,7 +61853,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -61905,7 +61905,7 @@
 	},
 /area/station/command/office/qm)
 "qmG" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -61937,7 +61937,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -62007,7 +62007,7 @@
 /turf/simulated/floor/grass,
 /area/station/security/prison/perma)
 "qoy" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/cable/layer3,
@@ -62225,14 +62225,14 @@
 /area/station/engineering/mechanic_workshop)
 "qtx" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
 /area/station/medical/cryo)
 "qtC" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -62530,7 +62530,7 @@
 	pixel_y = 24;
 	range = 23
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/computer/security/telescreen/toxin_chamber{
@@ -62706,7 +62706,7 @@
 /area/station/commons/dorms)
 "qFi" = (
 /obj/machinery/firealarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -62715,7 +62715,7 @@
 /area/station/security/interrogation)
 "qFz" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -62806,7 +62806,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "qGJ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -62919,7 +62919,7 @@
 /turf/simulated/floor/carpet,
 /area/station/command/office/ntrep)
 "qJD" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -62969,7 +62969,7 @@
 	},
 /area/station/engineering/monitor)
 "qKL" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -63334,7 +63334,7 @@
 	},
 /area/station/hallway/secondary/garden)
 "qSr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/landmark/start/hangover,
@@ -63379,7 +63379,7 @@
 /area/station/maintenance/fpmaint)
 "qTw" = (
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "qTF" = (
@@ -63821,7 +63821,7 @@
 	},
 /area/station/security/hallway/armory)
 "rcs" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -63931,7 +63931,7 @@
 /area/station/hallway/primary/aft)
 "rfA" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "rampbottom"
 	},
@@ -63995,7 +63995,7 @@
 /obj/effect/decal/cleanable/dust,
 /obj/structure/table,
 /obj/item/stack/packageWrap,
-/obj/machinery/atmospherics/binary/valve,
+/obj/machinery/atmospherics/components/binary/valve,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -64013,7 +64013,7 @@
 	},
 /area/station/security/hallway/armory)
 "rgm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/cable/layer3,
@@ -64258,7 +64258,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/xenozoo)
 "rki" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -64388,7 +64388,7 @@
 	},
 /area/station/commons/toilet/one)
 "rmC" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8;
 	frequency = 1443
 	},
@@ -64427,7 +64427,7 @@
 	c_tag = "Captain's Quarters";
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet,
@@ -64823,7 +64823,7 @@
 /area/station/maintenance/fpmaint)
 "rsL" = (
 /obj/structure/chair/office/dark,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -64879,7 +64879,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/medical/chemistry)
 "rus" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -65005,7 +65005,7 @@
 /area/station/security/prison/perma)
 "rwP" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -65245,7 +65245,7 @@
 /area/station/maintenance/apmaint)
 "rBf" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -65391,7 +65391,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/lockers)
 "rDx" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1;
 	id = "air_in"
 	},
@@ -65444,7 +65444,7 @@
 /area/station/hallway/primary/central/south)
 "rEB" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -65533,7 +65533,7 @@
 /area/station/engineering/atmos/distribution)
 "rHF" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/cargo_shelf,
@@ -65600,7 +65600,7 @@
 /turf/space,
 /area/space)
 "rJM" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -65914,7 +65914,7 @@
 /area/station/engineering/storage)
 "rQc" = (
 /obj/item/radio/intercom/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -66311,7 +66311,7 @@
 	dir = 8;
 	name = "Server Interior Door"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/plasticflaps/kitchen,
@@ -66763,7 +66763,7 @@
 "shH" = (
 /obj/machinery/light_switch/directional/east,
 /obj/machinery/alarm/directional/south,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -66884,7 +66884,7 @@
 "sjr" = (
 /obj/structure/table/glass,
 /obj/machinery/computer/med_data/laptop,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkblue"
@@ -67320,7 +67320,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/cargo/sorting)
 "srn" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -67539,7 +67539,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/south)
 "svi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -67688,7 +67688,7 @@
 	},
 /area/station/engineering/break_room)
 "szi" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/fancy/birch{
@@ -67800,7 +67800,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/engine)
 "sAQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -67949,7 +67949,7 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -67957,7 +67957,7 @@
 	},
 /area/station/engineering/mechanic_workshop)
 "sDU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -68155,7 +68155,7 @@
 /area/holodeck/alphadeck)
 "sHC" = (
 /mob/living/simple_animal/pet/dog/corgi/borgi,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -68219,7 +68219,7 @@
 /area/station/maintenance/asmaint)
 "sIr" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -68324,7 +68324,7 @@
 /area/station/security/brig)
 "sKq" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -68383,7 +68383,7 @@
 /area/station/maintenance/trading)
 "sKW" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet/purple,
 /area/station/command/office/rd)
 "sLv" = (
@@ -68393,7 +68393,7 @@
 /area/station/hallway/primary/central/ne)
 "sLC" = (
 /obj/effect/landmark/start/doctor,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -68496,7 +68496,7 @@
 "sMz" = (
 /obj/structure/sink/directional/west,
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -69021,7 +69021,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkgrey"
 	},
@@ -69064,7 +69064,7 @@
 	},
 /area/station/maintenance/trading)
 "sXa" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -69147,7 +69147,7 @@
 /area/station/hallway/primary/central/se)
 "sYl" = (
 /obj/structure/extinguisher_cabinet/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -69300,7 +69300,7 @@
 	},
 /area/station/science/research/lobby)
 "tby" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -69369,7 +69369,7 @@
 /area/station/medical/surgery/north)
 "tcY" = (
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -69439,7 +69439,7 @@
 	pixel_x = 22
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/nitrogen,
 /obj/machinery/power/apc/directional/north,
 /turf/simulated/floor/plasteel/dark,
@@ -69634,7 +69634,7 @@
 /area/shuttle/arrival/station)
 "tjI" = (
 /obj/machinery/light_switch/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -70274,7 +70274,7 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/computer/security/telescreen/toxin_chamber{
@@ -70359,7 +70359,7 @@
 /turf/space,
 /area/space)
 "txA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/wood,
 /area/station/security/prison/perma)
 "txM" = (
@@ -70427,7 +70427,7 @@
 /obj/item/twohanded/required/kirbyplants{
 	icon_state = "plant-dead"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -70502,7 +70502,7 @@
 /area/station/science/research/lobby)
 "tAv" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet,
 /area/station/legal/office/magistrate)
 "tAz" = (
@@ -70515,7 +70515,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -70551,7 +70551,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/storage)
 "tBB" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -70689,7 +70689,7 @@
 /turf/simulated/floor/plasteel/airless,
 /area/space)
 "tDy" = (
-/obj/machinery/atmospherics/binary/pump,
+/obj/machinery/atmospherics/components/binary/pump,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -70864,7 +70864,7 @@
 	},
 /area/station/legal/courtroom)
 "tGk" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating/airless,
@@ -71126,7 +71126,7 @@
 	},
 /area/station/security/prisoner_shuttle)
 "tMP" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
 /obj/item/radio/intercom/directional/north,
 /turf/simulated/floor/plasteel/dark,
 /area/station/science/server)
@@ -71302,7 +71302,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/command/teleporter)
 "tQe" = (
@@ -71628,7 +71628,7 @@
 	},
 /area/station/commons/toilet/locker_toilet)
 "tVm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -71637,7 +71637,7 @@
 /area/station/medical/sleeper)
 "tVp" = (
 /obj/structure/kitchenspike,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/sign/poster/random{
@@ -71649,7 +71649,7 @@
 /area/station/service/kitchen)
 "tVv" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/carpet,
 /area/station/legal/office/magistrate)
 "tVy" = (
@@ -71720,7 +71720,7 @@
 	},
 /area/station/hallway/primary/central/north)
 "tXu" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -71769,7 +71769,7 @@
 	},
 /area/station/hallway/primary/port)
 "tXY" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1443;
@@ -71980,7 +71980,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "ubL" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/landmark/start/hangover,
@@ -72005,7 +72005,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/engineering/gravity_generator)
 "ucp" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -72109,7 +72109,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/apmaint)
 "uee" = (
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 8
 	},
 /obj/machinery/sparker{
@@ -72188,7 +72188,7 @@
 	},
 /area/station/ai/satellite/interior)
 "ufx" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -72237,7 +72237,7 @@
 /area/station/security/hallway/armory)
 "ugo" = (
 /obj/structure/reagent_dispensers/watertank,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitepurple"
@@ -72298,7 +72298,7 @@
 /area/station/command/office/cmo)
 "uhL" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -72517,7 +72517,7 @@
 /area/station/medical/virology/lab)
 "umT" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/command/bridge)
 "umW" = (
@@ -73235,7 +73235,7 @@
 /area/station/hallway/primary/port)
 "uBA" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/machinery/light_construct/small{
@@ -73257,7 +73257,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/solars/port/aft)
 "uCu" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/status_display{
@@ -73457,7 +73457,7 @@
 /obj/machinery/alarm/directional/west,
 /obj/structure/closet/radiation,
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -73571,7 +73571,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint2)
 "uIi" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -73752,7 +73752,7 @@
 /area/station/security/prison/perma)
 "uLG" = (
 /obj/structure/closet/emcloset,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -73762,7 +73762,7 @@
 /area/station/engineering/storage)
 "uLN" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -73852,7 +73852,7 @@
 /area/station/maintenance/apmaint)
 "uNw" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/yellow,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light,
@@ -73881,7 +73881,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -74132,7 +74132,7 @@
 /turf/space,
 /area/space)
 "uTL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -74211,7 +74211,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -74229,7 +74229,7 @@
 	dir = 1
 	},
 /obj/machinery/firealarm/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutral"
@@ -74452,7 +74452,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -74832,7 +74832,7 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/siding/white/corner,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -74935,7 +74935,7 @@
 /area/station/engineering/storage)
 "vhQ" = (
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "yellow"
@@ -74976,7 +74976,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/trading)
 "vio" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutralcorner"
@@ -75005,7 +75005,7 @@
 /area/station/command/office/captain/bedroom)
 "viG" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -75109,7 +75109,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -75117,7 +75117,7 @@
 	},
 /area/station/science/research/lobby)
 "vkj" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -75258,7 +75258,7 @@
 /area/station/command/office/qm)
 "vnh" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -75298,7 +75298,7 @@
 	},
 /area/station/hallway/secondary/entry)
 "vnU" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	external_pressure_bound = 0;
 	frequency = 1441;
@@ -75330,7 +75330,7 @@
 /turf/simulated/floor/wood/dark,
 /area/station/command/office/ce)
 "vot" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -75519,7 +75519,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -75799,7 +75799,7 @@
 	},
 /area/hydroponics)
 "vyg" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -76011,7 +76011,7 @@
 /area/station/maintenance/port)
 "vCj" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -76117,7 +76117,7 @@
 /turf/simulated/wall/rust,
 /area/station/maintenance/cafeteria)
 "vDN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -76141,7 +76141,7 @@
 	},
 /area/station/medical/secondary)
 "vDV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whitebluecorner"
@@ -76154,7 +76154,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/command/bridge)
 "vEp" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
@@ -76163,7 +76163,7 @@
 	},
 /area/station/science/toxins/mixing)
 "vEu" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -76371,7 +76371,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/security/processing)
 "vJo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -76392,7 +76392,7 @@
 /area/space)
 "vKy" = (
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -76554,7 +76554,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -76706,7 +76706,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/xenozoo)
 "vPM" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/light,
@@ -76742,7 +76742,7 @@
 /area/station/security/main)
 "vRd" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -77065,7 +77065,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "vWT" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable/layer3,
@@ -77518,7 +77518,7 @@
 /turf/simulated/wall/r_wall,
 /area/station/engineering/mechanic_workshop)
 "wgv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/engine,
@@ -78102,11 +78102,11 @@
 	},
 /area/station/cargo/office)
 "wpe" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/wood,
 /area/station/security/prison/perma)
 "wpg" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт кислород для смешивания с другими газами";
 	dir = 8;
 	name = "Кислород (O2) в смеситель";
@@ -78235,7 +78235,7 @@
 "wrj" = (
 /obj/machinery/light,
 /obj/effect/turf_decal/stripes/corner,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -78268,7 +78268,7 @@
 /area/station/medical/storage)
 "wrE" = (
 /obj/effect/turf_decal/siding/white,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -78433,7 +78433,7 @@
 	pixel_x = 25;
 	pixel_y = 12
 	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	frequency = 1379;
 	id_tag = "solar_chapel_pump"
 	},
@@ -78793,7 +78793,7 @@
 	},
 /area/station/maintenance/trading)
 "wCu" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Waste Out";
 	on = 1
 	},
@@ -78823,7 +78823,7 @@
 "wDb" = (
 /obj/structure/cable,
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/newscaster/directional/south,
@@ -79063,7 +79063,7 @@
 /area/station/security/processing)
 "wIa" = (
 /obj/structure/table/reinforced,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/item/paper_bin,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -79137,7 +79137,7 @@
 	},
 /area/station/engineering/monitor)
 "wJE" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating/airless,
@@ -79244,7 +79244,7 @@
 	dir = 1
 	},
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -79387,7 +79387,7 @@
 /area/station/cargo/sorting)
 "wNU" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/valve/digital{
+/obj/machinery/atmospherics/components/binary/valve/digital{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -79547,7 +79547,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -79558,7 +79558,7 @@
 	desc = "Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.";
 	name = "Surgery Cleaner"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -79666,7 +79666,7 @@
 /obj/structure/chair/stool{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -79812,7 +79812,7 @@
 /area/station/security/prison/cell_block/secondary)
 "wVZ" = (
 /obj/item/radio/intercom/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -79833,7 +79833,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/apmaint)
 "wWf" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -79906,7 +79906,7 @@
 "wXj" = (
 /obj/effect/decal/cleanable/blood/oil,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -80101,7 +80101,7 @@
 /area/station/security/brig)
 "xbV" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -80241,7 +80241,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/structure/sign/poster/official/random{
@@ -80280,7 +80280,7 @@
 	},
 /area/station/medical/secondary)
 "xeW" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -81074,7 +81074,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
 "xuq" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Air Out"
 	},
 /turf/simulated/floor/plating,
@@ -81622,7 +81622,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -81630,7 +81630,7 @@
 	},
 /area/station/science/research/lobby)
 "xEX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -81694,7 +81694,7 @@
 	layer = 4;
 	pixel_y = 32
 	},
-/obj/machinery/atmospherics/binary/valve/digital{
+/obj/machinery/atmospherics/components/binary/valve/digital{
 	desc = "Открывает газу путь к нагревателям, холодильникам и фильтрам";
 	dir = 4;
 	name = "Газ на обработку"
@@ -81729,7 +81729,7 @@
 /area/station/engineering/engine)
 "xGR" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -81862,7 +81862,7 @@
 /turf/simulated/wall,
 /area/station/maintenance/server)
 "xLb" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -82062,7 +82062,7 @@
 	pixel_x = -25;
 	pixel_y = 12
 	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1450;
 	id_tag = "sci_pump"
@@ -82098,7 +82098,7 @@
 	pixel_x = 25;
 	pixel_y = 12
 	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1379;
 	id_tag = "solar_xeno_pump"
@@ -82122,7 +82122,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/entry/south)
 "xQp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1
 	},
 /turf/simulated/floor/engine/insulated,
@@ -82258,7 +82258,7 @@
 	},
 /area/station/science/break_room)
 "xTc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_regular_floor = "yellowsiding";
@@ -82392,7 +82392,7 @@
 	},
 /area/station/hallway/primary/aft)
 "xVm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -82416,7 +82416,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
 "xVt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/station/commons/dorms)
 "xVC" = (
@@ -83132,7 +83132,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{

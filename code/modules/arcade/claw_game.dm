@@ -5,6 +5,7 @@ GLOBAL_VAR(claw_game_html)
 	desc = "One of the most infuriating ways to win a toy."
 	token_price = 5
 	window_name = "Claw Game"
+	circuit = /obj/item/circuitboard/clawgame
 	var/machine_image = "_1"
 	var/bonus_prize_chance = 5		//chance to dispense a SECOND prize if you win, increased by matter bin rating
 	//This is to make sure the images are available
@@ -19,14 +20,6 @@ GLOBAL_VAR(claw_game_html)
 	. = ..()
 	machine_image = pick("_1", "_2")
 	update_icon(UPDATE_ICON_STATE)
-
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/clawgame(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	component_parts += new /obj/item/stack/sheet/glass(null, 1)
-	RefreshParts()
 
 	if(!GLOB.claw_game_html)
 		GLOB.claw_game_html = file2text('code/modules/arcade/crane.html')

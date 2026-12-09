@@ -288,7 +288,7 @@ GLOBAL_LIST_EMPTY(swarmers)
 		return
 
 	// now we check if its atmos important (blocks air flow)
-	var/blocks_air = !atom.CanAtmosPass(NORTH) || !atom.CanAtmosPass(WEST) || !atom.CanAtmosPass(EAST) || !atom.CanAtmosPass(SOUTH)
+	var/blocks_air = !atom.can_atmos_pass(NORTH) || !atom.can_atmos_pass(WEST) || !atom.can_atmos_pass(EAST) || !atom.can_atmos_pass(SOUTH)
 	if(!blocks_air)
 		action_cb.Invoke()
 		return

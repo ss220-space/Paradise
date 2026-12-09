@@ -6,7 +6,7 @@
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH | NEED_DEXTERITY
 	var/datum/gas_mixture/air_contents
 
-	var/obj/machinery/atmospherics/unary/portables_connector/connected_port
+	var/obj/machinery/atmospherics/components/unary/portables_connector/connected_port
 	var/obj/item/tank/holding
 	var/volume = 0
 	var/maximum_pressure = 90 * ONE_ATMOSPHERE
@@ -44,7 +44,7 @@
 	return ..()
 
 /obj/machinery/portable_atmospherics/proc/check_for_port()
-	var/obj/machinery/atmospherics/unary/portables_connector/port = locate() in loc
+	var/obj/machinery/atmospherics/components/unary/portables_connector/port = locate() in loc
 	if(port)
 		connect(port)
 
@@ -164,7 +164,7 @@
 		to_chat(user, span_notice("You disconnect [name] from the port."))
 		update_icon()
 	else
-		var/obj/machinery/atmospherics/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/unary/portables_connector/) in loc
+		var/obj/machinery/atmospherics/components/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/components/unary/portables_connector/) in loc
 		if(possible_port)
 			if(connect(possible_port))
 				to_chat(user, span_notice("You connect [src] to the port."))

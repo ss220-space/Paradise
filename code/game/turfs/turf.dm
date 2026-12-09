@@ -545,7 +545,7 @@
 	for(var/dir in GLOB.cardinal)
 		T = get_step(src, dir)
 		if(istype(T) && !T.density)
-			if(!CanAtmosPass(dir))
+			if(!can_atmos_pass(dir))
 				L.Add(T)
 	return L
 

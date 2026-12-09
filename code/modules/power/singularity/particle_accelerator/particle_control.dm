@@ -69,7 +69,7 @@
 
 /obj/machinery/particle_accelerator/control_box/update_state()
 	if(construction_state < ACCELERATOR_READY)
-		use_power = NO_POWER_USE
+		update_use_power(NO_POWER_USE)
 		assembled = FALSE
 		active = FALSE
 		for(var/obj/structure/particle_accelerator/part in connected_parts)
@@ -82,7 +82,7 @@
 	if(part_scan())
 		return
 
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
 	active = FALSE
 	connected_parts = list()
 
@@ -146,9 +146,9 @@
 	..()
 	if(machine_stat & NOPOWER)
 		active = FALSE
-		use_power = NO_POWER_USE
+		update_use_power(NO_POWER_USE)
 	else if(is_operational  && construction_state <= ACCELERATOR_READY)
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 	update_icon(UPDATE_ICON_STATE)
 
 	if(!((machine_stat & NOPOWER) || (is_operational && construction_state <= ACCELERATOR_READY))) //Only update the part icons if something's changed (i.e. any of the above condition sets are met).
@@ -254,13 +254,13 @@
 		add_game_logs("turned ON PA Control Computer in [COORD(src)]", usr)
 		use_log += text("\[[time_stamp()]\] <span style='color: red;'>[key_name(usr)] has turned on the PA Control Computer.</pan>")
 	if(active)
-		use_power = ACTIVE_POWER_USE
+		update_use_power(ACTIVE_POWER_USE)
 		for(var/obj/structure/particle_accelerator/part in connected_parts)
 			part.strength = strength
 			part.powered = TRUE
 			part.update_icon(UPDATE_ICON_STATE)
 	else
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 		for(var/obj/structure/particle_accelerator/part in connected_parts)
 			part.strength = null
 			part.powered = FALSE

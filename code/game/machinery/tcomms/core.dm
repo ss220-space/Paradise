@@ -20,6 +20,7 @@
 	icon_state = "core"
 	// This starts as off so you cant make cores as hot spares
 	active = FALSE
+	circuit = /obj/item/circuitboard/tcomms/core
 	/// The NTTC config for this device
 	var/datum/nttc_configuration/nttc = new()
 	/// List of all reachable devices
@@ -62,7 +63,6 @@
 	while(below)
 		reachable_zlevels |= below.z
 		below = GET_TURF_BELOW(below)
-	component_parts += new /obj/item/circuitboard/tcomms/core(null)
 	if(check_power_on())
 		active = TRUE
 	else

@@ -31,25 +31,22 @@
 	max_integrity = 30
 	smoothing_groups = SMOOTH_GROUP_WRYN_WAX
 	smooth = SMOOTH_BITMASK
+	can_atmos_pass = ATMOS_PASS_DENSITY
 
 /obj/structure/wryn/wax/Initialize(mapload)
 	if(usr)
 		add_fingerprint(usr)
 	recalculate_atmos_connectivity()
-	. = ..()
+	return ..()
 
 /obj/structure/wryn/wax/Destroy()
 	var/turf/T = get_turf(src)
 	. = ..()
 	T.recalculate_atmos_connectivity()
 
-/obj/structure/wryn/wax/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/structure/wryn/wax/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
-
-/obj/structure/wryn/wax/CanAtmosPass(direction)
-	return !density
+	move_update_air(old_loc)
 
 // Structure themself
 

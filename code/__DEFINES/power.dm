@@ -48,3 +48,17 @@
 	#define STANDARD_BATTERY_CHARGE (STANDARD_BATTERY_VALUE JOULES) // 1 MJ
 	/// The amount of energy, in watts, a standard battery can give.
 	#define STANDARD_BATTERY_RATE (STANDARD_BATTERY_VALUE WATTS) // 1 MW
+
+// Converts cable layer to its human readable name
+GLOBAL_ALIST_INIT(cable_layer_to_name, alist(
+	CABLE_LAYER_1 = CABLE_LAYER_1_NAME,
+	CABLE_LAYER_2 = CABLE_LAYER_2_NAME,
+	CABLE_LAYER_3 = CABLE_LAYER_3_NAME
+))
+
+// Converts cable color name to its layer
+GLOBAL_LIST_INIT(cable_name_to_layer, list(
+	CABLE_LAYER_1_NAME = CABLE_LAYER_1,
+	CABLE_LAYER_2_NAME = CABLE_LAYER_2,
+	CABLE_LAYER_3_NAME = CABLE_LAYER_3
+))

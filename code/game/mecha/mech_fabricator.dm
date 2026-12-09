@@ -19,6 +19,7 @@
 	anchored = TRUE
 	idle_power_usage = 20
 	active_power_usage = 5000
+	circuit = /obj/item/circuitboard/mechfab
 	var/icon_open = "fabricator_unscrewed"
 	var/icon_closed = "fabricator"
 	/// Bitflags of design types that can be produced.
@@ -67,15 +68,6 @@
 	materials.precise_insertion = TRUE
 	local_designs = new /datum/research(src)
 
-	// Components
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mechfab(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
 	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 	if(is_taipan(z))
 		req_access = list(ACCESS_SYNDICATE)
@@ -208,7 +200,7 @@
 	being_built = D
 	build_start = world.time
 	build_end = build_start + build_time * skill_duration_mod
-	use_power = ACTIVE_POWER_USE
+	update_use_power(ACTIVE_POWER_USE)
 	add_overlay("fabricator_active")
 	addtimer(CALLBACK(src, PROC_REF(build_design_timer_finish), D, final_cost), build_time)
 
@@ -256,7 +248,7 @@
 	being_built = null
 	build_start = 0
 	build_end = 0
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
 	cut_overlays()
 	atom_say("Печать \"[D.build_object_name]\" завершена.", FALSE)
 
@@ -319,7 +311,16 @@
 	return default_change_direction_wrench(user, I)
 
 /obj/machinery/mecha_part_fabricator/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, icon_open, icon_closed, I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/mecha_part_fabricator/update_icon_state()
+	if(panel_open)
+		icon_state = icon_open
+	else
+		icon_state = icon_closed
 
 /obj/machinery/mecha_part_fabricator/crowbar_act(mob/living/user, obj/item/I)
 	return default_deconstruction_crowbar(user, I)
@@ -510,17 +511,8 @@
  *
  * Upgraded variant of [/obj/machinery/mecha_part_fabricator].
  */
-/obj/machinery/mecha_part_fabricator/upgraded/Initialize(mapload)
-	. = ..()
-	// Upgraded components
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mechfab(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
+/obj/machinery/mecha_part_fabricator/upgraded
+	circuit = /obj/item/circuitboard/mechfab/up
 
 /**
  * # Spacepod Fabricator
@@ -530,18 +522,10 @@
 /obj/machinery/mecha_part_fabricator/spacepod
 	name = "spacepod fabricator"
 	allowed_design_types = PODFAB
+	circuit = /obj/item/circuitboard/podfab
 
 /obj/machinery/mecha_part_fabricator/spacepod/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/podfab(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
-
 	categories = list(
 		POD_FAB_CATEGORY_WEAPONRY,
 		POD_FAB_CATEGORY_ARMOR,
@@ -578,6 +562,10 @@
 			Использует широкий спектр материалов в качестве сырья. Специализированная версия, используемая на объектах \"Синдиката\"."
 	req_access = list(ACCESS_SYNDICATE)
 	ui_theme = "nologo"
+	icon_state = "syndie_fabricator"
+	icon_open = "syndie_fabricator_unscrewed"
+	icon_closed = "syndie_fabricator"
+	circuit = /obj/item/circuitboard/mechfab/syndicate
 
 /obj/machinery/mecha_part_fabricator/syndicate/get_ru_names()
 	return alist(
@@ -591,20 +579,6 @@
 
 /obj/machinery/mecha_part_fabricator/syndicate/Initialize(mapload)
 	. = ..()
-	// Components
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mechfab/syndicate(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
-	if(is_taipan(z))
-		icon_state = "syndie_fabricator"
-		icon_open = "syndie_fabricator_unscrewed"
-		icon_closed = "syndie_fabricator"
-
 	categories = list(
 		MECH_FAB_CATEGORY_CYBORG,
 		MECH_FAB_CATEGORY_CYBORG_REPAIR,

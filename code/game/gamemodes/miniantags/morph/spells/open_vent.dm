@@ -14,11 +14,11 @@
 	build_all_button_icons()
 
 /datum/action/cooldown/spell/aoe/open_vent/is_valid_target(atom/cast_on)
-	if(istype(cast_on, /obj/machinery/atmospherics/unary/vent_scrubber))
-		var/obj/machinery/atmospherics/unary/vent_scrubber/S = target
+	if(istype(cast_on, /obj/machinery/atmospherics/components/unary/vent_scrubber))
+		var/obj/machinery/atmospherics/components/unary/vent_scrubber/S = target
 		return S.welded
-	if(istype(cast_on, /obj/machinery/atmospherics/unary/vent_pump))
-		var/obj/machinery/atmospherics/unary/vent_pump/V = target
+	if(istype(cast_on, /obj/machinery/atmospherics/components/unary/vent_pump))
+		var/obj/machinery/atmospherics/components/unary/vent_pump/V = target
 		return V.welded
 	return FALSE
 
@@ -32,17 +32,17 @@
 	return  ..()
 
 /datum/action/cooldown/spell/aoe/open_vent/cast_on_thing_in_aoe(atom/victim, atom/caster)
-	var/obj/machinery/atmospherics/unary/unary = victim
+	var/obj/machinery/atmospherics/components/unary/unary = victim
 	unary.add_overlay(GLOB.acid_overlay)
 	addtimer(CALLBACK(src, PROC_REF(unweld_vent), unary), 2 SECONDS)
 	playsound(unary, 'sound/items/welder.ogg', 100, TRUE)
 
 /datum/action/cooldown/spell/aoe/open_vent/proc/unweld_vent(obj/machinery/atmospherics/unary/unary)
-	if(istype(unary, /obj/machinery/atmospherics/unary/vent_scrubber))
-		var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber = unary
+	if(istype(unary, /obj/machinery/atmospherics/components/unary/vent_scrubber))
+		var/obj/machinery/atmospherics/components/unary/vent_scrubber/scrubber = unary
 		scrubber.set_welded(FALSE)
-	else if(istype(unary, /obj/machinery/atmospherics/unary/vent_pump))
-		var/obj/machinery/atmospherics/unary/vent_scrubber/vent = unary
+	else if(istype(unary, /obj/machinery/atmospherics/components/unary/vent_pump))
+		var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = unary
 		vent.set_welded(FALSE)
 	unary.cut_overlay(GLOB.acid_overlay)
 

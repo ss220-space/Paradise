@@ -7,27 +7,11 @@
 	anchored = TRUE
 	idle_power_usage = 200
 	active_power_usage = 5000
+	circuit = /obj/item/circuitboard/telesci_pad
 	var/efficiency
 
-/obj/machinery/telepad/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/telesci_pad(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null, 2)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
-
-/obj/machinery/telepad/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/telesci_pad(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null, 2)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
+/obj/machinery/telepad/upgraded
+	circuit = /obj/item/circuitboard/telesci_pad/up
 
 /obj/machinery/telepad/RefreshParts()
 	var/E
@@ -45,8 +29,16 @@
 	return ..()
 
 /obj/machinery/telepad/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, "pad-o", initial(icon_state), I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/telepad/update_icon_state()
+	if(panel_open)
+		icon_state = "pad-o"
+		return
+	icon_state = initial(icon_state)
 
 /obj/machinery/telepad/multitool_act(mob/user, obj/item/I)
 	if(!panel_open)

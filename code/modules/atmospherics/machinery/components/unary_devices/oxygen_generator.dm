@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/unary/oxygen_generator
+/obj/machinery/atmospherics/components/unary/oxygen_generator
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/oxygen_generator.dmi'
 	icon_state = "intact_off"
 	density = TRUE
@@ -8,18 +8,18 @@
 
 	var/oxygen_content = 10
 
-/obj/machinery/atmospherics/unary/oxygen_generator/update_icon_state()
+/obj/machinery/atmospherics/components/unary/oxygen_generator/update_icon_state()
 	if(node)
 		icon_state = "intact_[on?("on"):("off")]"
 	else
 		icon_state = "exposed_off"
 		on = FALSE
 
-/obj/machinery/atmospherics/unary/oxygen_generator/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/oxygen_generator/Initialize(mapload)
 	. = ..()
 	air_contents.volume = 50
 
-/obj/machinery/atmospherics/unary/oxygen_generator/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/oxygen_generator/process_atmos(seconds)
 	if(!on)
 		return FALSE
 

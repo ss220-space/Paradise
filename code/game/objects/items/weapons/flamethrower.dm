@@ -200,7 +200,7 @@
 			break
 		if(T == previousturf)
 			continue	//so we don't burn the tile we be standin on
-		if(!ptank || !T.CanAtmosPass(get_dir(T, previousturf)) || !previousturf.CanAtmosPass(get_dir(previousturf, T)))
+		if(!ptank || !T.can_atmos_pass(get_dir(T, previousturf)) || !previousturf.can_atmos_pass(get_dir(previousturf, T)))
 			break
 		if(igniter)
 			igniter.ignite_turf(src, T)

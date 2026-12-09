@@ -8,6 +8,7 @@
 	active_power_usage = 100
 	pass_flags = PASSTABLE
 	resistance_flags = ACID_PROOF
+	circuit = /obj/item/circuitboard/reagentgrinder
 	var/operating = FALSE
 	var/obj/item/reagent_containers/beaker = new /obj/item/reagent_containers/cup/beaker/large
 	var/limit = null
@@ -137,15 +138,6 @@
 	icon_state = "juicer0"
 	beaker = null
 
-/obj/machinery/reagentgrinder/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/reagentgrinder(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	RefreshParts()
-
 /obj/machinery/reagentgrinder/RefreshParts()
 	var/H
 	var/T
@@ -171,6 +163,9 @@
 		update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/reagentgrinder/update_icon_state()
+	if(panel_open)
+		icon_state = "juicer_open"
+		return
 	icon_state = "juicer[beaker ? "1" : "0"]"
 
 /obj/machinery/reagentgrinder/crowbar_act(mob/user, obj/item/I)
@@ -185,12 +180,14 @@
 	default_deconstruction_crowbar(user, I)
 
 /obj/machinery/reagentgrinder/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
 	if(!anchored || beaker)
-		return
+		return ITEM_INTERACT_BLOCKING
 	if(!I.tool_use_check(user, 0))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "juicer_open", "juicer0", I)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/reagentgrinder/wrench_act(mob/user, obj/item/I)
 	. = TRUE

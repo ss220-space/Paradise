@@ -112,7 +112,7 @@
 	},
 /area/station/service/mime)
 "p" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/table/reinforced,
@@ -151,7 +151,7 @@
 	},
 /area/station/service/mime)
 "v" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/table/reinforced,
@@ -181,7 +181,7 @@
 /turf/simulated/wall,
 /area/station/service/clown)
 "y" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/landmark/start/clown,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -348,7 +348,7 @@
 	},
 /area/station/service/clown)
 "P" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/landmark/start/mime,
 /turf/simulated/floor/plasteel{
 	icon_state = "tranquillite"

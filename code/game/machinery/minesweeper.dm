@@ -15,6 +15,7 @@
 	light_color = LIGHT_COLOR_BLUE
 	tts_seed = "Livsy"
 	token_price = 10
+	circuit = /obj/item/circuitboard/minesweeper
 	/// Livsy says after win
 	var/list/win_phrases = list("Ох, ну надо же!", "Вот это да!", "Видимо в этот раз без взрыва!")
 	/// Livsy says after loose
@@ -53,13 +54,6 @@
 /obj/machinery/arcade/minesweeper/Initialize(mapload)
 	. = ..()
 	update_icon(UPDATE_ICON_STATE)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/minesweeper(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	component_parts += new /obj/item/stack/sheet/glass(null, 1)
-	RefreshParts()
 	make_empty_matr()
 	last_random = world.time + rand(0, phrase_delay)
 	update_icon(UPDATE_OVERLAYS)

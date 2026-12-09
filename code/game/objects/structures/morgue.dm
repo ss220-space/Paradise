@@ -555,7 +555,7 @@ GAME_VERB_SRC(/obj/machinery/crematorium, cremate_verb, oview(1), "Кремир�
 		refuse_ungibbable_items()
 		return
 
-	use_power(400000)
+	use_energy(400000)
 	audible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] с громким грохотом начинает кремацию!"))
 	cremating = TRUE
 	update_icon(UPDATE_OVERLAYS)

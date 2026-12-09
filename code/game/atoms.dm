@@ -233,6 +233,8 @@
 	var/datum/debris_handler/debris_handler = null
 	/// The icon state intended to be used for the acid component. Used to override the default acid overlay icon state.
 	var/custom_acid_overlay = null
+	/// Check if atmos can pass in this atom (ATMOS_PASS_YES, ATMOS_PASS_NO, ATMOS_PASS_DENSITY, ATMOS_PASS_PROC)
+	var/can_atmos_pass = ATMOS_PASS_YES
 
 /atom/proc/onCentcom()
 	. = FALSE

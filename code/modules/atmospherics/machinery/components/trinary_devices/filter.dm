@@ -1,5 +1,5 @@
 
-/obj/machinery/atmospherics/trinary/filter
+/obj/machinery/atmospherics/components/trinary/filter
 	name = "gas filter"
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/filter.dmi'
 	icon_state = "map"
@@ -10,7 +10,7 @@
 	/// What gases are we filtering, by typepath
 	var/list/filter_type = list(/datum/gas/plasma = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/CtrlClick(mob/living/user)
+/obj/machinery/atmospherics/components/trinary/filter/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))
 		return
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
@@ -20,19 +20,19 @@
 		return
 	toggle()
 
-/obj/machinery/atmospherics/trinary/filter/AICtrlClick()
+/obj/machinery/atmospherics/components/trinary/filter/AICtrlClick()
 	toggle()
 	return ..()
 
-/obj/machinery/atmospherics/trinary/filter/click_alt(mob/living/user)
+/obj/machinery/atmospherics/components/trinary/filter/click_alt(mob/living/user)
 	set_max(user)
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/trinary/filter/ai_click_alt(mob/living/silicon/ai/user)
+/obj/machinery/atmospherics/components/trinary/filter/ai_click_alt(mob/living/silicon/ai/user)
 	set_max(user)
 	return ..()
 
-/obj/machinery/atmospherics/trinary/filter/proc/set_max(mob/living/user)
+/obj/machinery/atmospherics/components/trinary/filter/proc/set_max(mob/living/user)
 	if(transfer_rate == MAX_TRANSFER_RATE)
 		return CLICK_ACTION_BLOCKING
 
@@ -41,17 +41,17 @@
 	balloon_alert(user, "volume output set to [transfer_rate] L/s")
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/trinary/filter/Destroy()
+/obj/machinery/atmospherics/components/trinary/filter/Destroy()
 	if(SSradio)
 		SSradio.remove_object(src, frequency)
 	radio_connection = null
 	return ..()
 
-/obj/machinery/atmospherics/trinary/filter/flipped
+/obj/machinery/atmospherics/components/trinary/filter/flipped
 	icon_state = "mmap"
 	flipped = 1
 
-/obj/machinery/atmospherics/trinary/filter/update_icon_state()
+/obj/machinery/atmospherics/components/trinary/filter/update_icon_state()
 	..()
 
 	if(flipped)
@@ -67,7 +67,7 @@
 		icon_state += "off"
 		on = FALSE
 
-/obj/machinery/atmospherics/trinary/filter/update_underlays()
+/obj/machinery/atmospherics/components/trinary/filter/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -83,12 +83,12 @@
 
 		add_underlay(T, node3, dir)
 
-/obj/machinery/atmospherics/trinary/filter/power_change(forced = FALSE)
+/obj/machinery/atmospherics/components/trinary/filter/power_change(forced = FALSE)
 	if(!..())
 		return
 	update_icon()
 
-/obj/machinery/atmospherics/trinary/filter/process_atmos(seconds)
+/obj/machinery/atmospherics/components/trinary/filter/process_atmos(seconds)
 	..()
 	if(!on || !(node1 && node2 && node3) || (stat & (NOPOWER|BROKEN)))
 		return
@@ -164,10 +164,10 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/trinary/filter/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/trinary/filter/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/trinary/filter/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/trinary/filter/attack_hand(mob/user)
 	if(..())
 		return
 
@@ -178,13 +178,13 @@
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/trinary/filter/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/trinary/filter/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AtmosFilter", name)
 		ui.open()
 
-/obj/machinery/atmospherics/trinary/filter/ui_data(mob/user)
+/obj/machinery/atmospherics/components/trinary/filter/ui_data(mob/user)
 	var/list/data = list()
 	data["on"] = on
 	data["rate"] = round(transfer_rate)
@@ -192,7 +192,7 @@
 	data["filter_types"] = filter_type
 	return data
 
-/obj/machinery/atmospherics/trinary/filter/ui_act(action, list/params)
+/obj/machinery/atmospherics/components/trinary/filter/ui_act(action, list/params)
 	if(..())
 		return
 
@@ -232,7 +232,7 @@
 				transfer_rate = clamp(rate, 0, MAX_TRANSFER_RATE)
 				investigate_log("was set to [transfer_rate] L/s by [key_name(usr)]", INVESTIGATE_ATMOS)
 
-/obj/machinery/atmospherics/trinary/filter/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/trinary/filter/attackby(obj/item/I, mob/user, params)
 	. = ..()
 
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))
@@ -243,29 +243,29 @@
 
 //FROM MAPS
 
-/obj/machinery/atmospherics/trinary/filter/o2
+/obj/machinery/atmospherics/components/trinary/filter/o2
 	filter_type = list(/datum/gas/oxygen = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/n2o
+/obj/machinery/atmospherics/components/trinary/filter/n2o
 	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/co2
+/obj/machinery/atmospherics/components/trinary/filter/co2
 	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/n2
+/obj/machinery/atmospherics/components/trinary/filter/n2
 	filter_type = list(/datum/gas/nitrogen = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/flipped/n2o
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2o
 	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/flipped/co2
+/obj/machinery/atmospherics/components/trinary/filter/flipped/co2
 	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/flipped/o2
+/obj/machinery/atmospherics/components/trinary/filter/flipped/o2
 	filter_type = list(/datum/gas/oxygen = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/flipped/n2
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2
 	filter_type = list(/datum/gas/nitrogen = TRUE)
 
-/obj/machinery/atmospherics/trinary/filter/flipped/none
+/obj/machinery/atmospherics/components/trinary/filter/flipped/none
 	filter_type = list()

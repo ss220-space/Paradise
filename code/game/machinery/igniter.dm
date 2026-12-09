@@ -22,15 +22,15 @@
 	. = ..()
 	update_icon()
 
-/obj/machinery/igniter/attack_ai(mob/user as mob)
+/obj/machinery/igniter/attack_ai(mob/user)
 	return attack_hand(user)
 
-/obj/machinery/igniter/attack_hand(mob/user as mob)
+/obj/machinery/igniter/attack_hand(mob/user)
 	if(..())
 		return
 	add_fingerprint(user)
 
-	use_power(50)
+	use_energy(50)
 	on = !on
 	update_icon()
 
@@ -121,7 +121,7 @@
 	flick("[base_state]-spark", src)
 	do_sparks(2, TRUE, src)
 	last_spark = world.time
-	use_power(1000)
+	use_energy(1000)
 
 	var/turf/location = get_turf(src)
 	if(isturf(location))

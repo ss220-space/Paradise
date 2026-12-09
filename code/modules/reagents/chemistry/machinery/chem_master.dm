@@ -24,6 +24,7 @@
 	icon_state = "mixer0"
 	idle_power_usage = 20
 	resistance_flags = FIRE_PROOF | ACID_PROOF
+	circuit = /obj/item/circuitboard/chem_master
 
 	var/obj/item/reagent_containers/beaker = null
 	var/obj/item/storage/pill_bottle/loaded_pill_bottle = null
@@ -66,13 +67,6 @@
 /obj/machinery/chem_master/Initialize(mapload)
 	. = ..()
 	create_reagents(100)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_master(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker(null)
-	RefreshParts()
 	update_icon()
 	if(condi)
 		var/datum/chemical_production_mode/new_mode = new /datum/chemical_production_mode/condiment_packs()
@@ -124,7 +118,7 @@
 		loaded_pill_bottle = null
 
 /obj/machinery/chem_master/update_icon_state()
-	icon_state = "mixer[beaker ? "1" : "0"][powered() ? "" : "_nopower"]"
+	icon_state = "mixer[beaker ? "1" : "0"][(powered() || panel_open) ? "" : "_nopower"]"
 
 /obj/machinery/chem_master/update_overlays()
 	. = ..()
@@ -187,16 +181,17 @@
 		return TRUE
 
 /obj/machinery/chem_master/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	if(default_deconstruction_screwdriver(user, "mixer0_nopower", "mixer0", I))
-		if(beaker)
-			beaker.forceMove(get_turf(src))
-			beaker = null
-			reagents.clear_reagents()
-		if(loaded_pill_bottle)
-			loaded_pill_bottle.forceMove(get_turf(src))
-			loaded_pill_bottle = null
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	if(beaker)
+		beaker.forceMove(get_turf(src))
+		beaker = null
+		reagents.clear_reagents()
+	if(loaded_pill_bottle)
+		loaded_pill_bottle.forceMove(get_turf(src))
+		loaded_pill_bottle = null
 
 /obj/machinery/chem_master/wrench_act(mob/user, obj/item/I)
 	if(panel_open)
@@ -540,6 +535,7 @@
 	name = "CondiMaster 3000"
 	desc = "Химическое оборудование, специализированное под кулинарные нужды. Позволяет создавать пакеты со специями или бутыли, как вы того пожелаете."
 	condi = TRUE
+	circuit = /obj/item/circuitboard/chem_master/condi_master
 
 /obj/machinery/chem_master/condimaster/get_ru_names()
 	return alist(
@@ -550,16 +546,6 @@
 		INSTRUMENTAL = "КондиМастером 3000",
 		PREPOSITIONAL = "КондиМастере 3000",
 	)
-
-/obj/machinery/chem_master/condimaster/Initialize(mapload)
-	. = ..()
-	QDEL_LIST(component_parts)
-	component_parts += new /obj/item/circuitboard/chem_master/condi_master(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker(null)
-	RefreshParts()
 
 /datum/chemical_production_mode
 	var/mode_id = ""

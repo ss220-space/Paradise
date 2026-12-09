@@ -14,12 +14,12 @@
 	return handler
 
 /datum/action/cooldown/spell/pointed/break_vent/is_valid_target(atom/cast_on)
-	if(istype(cast_on, /obj/machinery/atmospherics/unary/vent_scrubber))
-		var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber = cast_on
+	if(istype(cast_on, /obj/machinery/atmospherics/components/unary/vent_scrubber))
+		var/obj/machinery/atmospherics/components/unary/vent_scrubber/scrubber = cast_on
 		return scrubber.welded
 
-	if(istype(cast_on, /obj/machinery/atmospherics/unary/vent_pump))
-		var/obj/machinery/atmospherics/unary/vent_scrubber/vent = cast_on
+	if(istype(cast_on, /obj/machinery/atmospherics/components/unary/vent_pump))
+		var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = cast_on
 		return vent.welded
 
 	return FALSE

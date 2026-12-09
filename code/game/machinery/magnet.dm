@@ -140,10 +140,10 @@
 
 	// Update power usage:
 	if(on)
-		use_power = ACTIVE_POWER_USE
-		active_power_usage = electricity_level * 15
+		update_mode_power_usage(ACTIVE_POWER_USE, electricity_level * 15)
+		update_use_power(ACTIVE_POWER_USE)
 	else
-		use_power = NO_POWER_USE
+		update_use_power(NO_POWER_USE)
 		update_icon(UPDATE_ICON_STATE)
 
 // proc that actually does the pulling
@@ -164,7 +164,7 @@
 					continue
 				step_towards(silicon, center)
 
-		use_power(electricity_level * 5)
+		use_energy(electricity_level * 5)
 		sleep(1.3 SECONDS - electricity_level)
 
 	magpulling = FALSE

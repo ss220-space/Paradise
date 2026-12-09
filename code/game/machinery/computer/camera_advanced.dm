@@ -69,6 +69,10 @@
 	QDEL_LIST(actions)
 	return ..()
 
+/obj/machinery/computer/camera_advanced/on_set_is_operational(old_value)
+	if(!is_operational)
+		current_user?.unset_machine()
+
 /obj/machinery/computer/camera_advanced/on_unset_machine(mob/M)
 	if(M == current_user)
 		remove_eye_control(M)

@@ -54,7 +54,7 @@
 /datum/unit_test/room_test/vent_clog_kill_clears_vents
 
 /datum/unit_test/room_test/vent_clog_kill_clears_vents/Run()
-	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/unary/vent_scrubber)
+	var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = allocate(/obj/machinery/atmospherics/components/unary/vent_scrubber)
 	var/datum/event/vent_clog/event = allocate(/datum/event/vent_clog, null, TRUE)
 	event.vents += vent
 

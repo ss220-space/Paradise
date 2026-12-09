@@ -257,10 +257,10 @@
 
 // Interactions
 /obj/machinery/smartfridge/screwdriver_act(mob/living/user, obj/item/I)
-	. = default_deconstruction_screwdriver(user, icon_state, icon_state, I)
+	. = default_deconstruction_screwdriver(user, I)
 	if(!.)
 		return
-	update_icon(UPDATE_OVERLAYS)
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/smartfridge/wrench_act(mob/living/user, obj/item/I)
 	. = default_unfasten_wrench(user, I)
@@ -1048,6 +1048,8 @@
 	if(primitive)
 		return
 
+	. = ..()
+
 	if(powered() && anchored)
 		set_machine_stat(machine_stat & ~NOPOWER)
 	else
@@ -1078,7 +1080,7 @@
 		if("drying")
 			drying = !drying
 			if(!primitive)
-				use_power = drying ? ACTIVE_POWER_USE : IDLE_POWER_USE
+				update_use_power(drying ? ACTIVE_POWER_USE : IDLE_POWER_USE)
 			update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/smartfridge/drying_rack/update_overlays()
@@ -1118,10 +1120,10 @@
 /obj/machinery/smartfridge/drying_rack/proc/toggle_drying(forceoff = FALSE)
 	if(drying || forceoff)
 		drying = FALSE
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 	else
 		drying = TRUE
-		use_power = ACTIVE_POWER_USE
+		update_use_power(ACTIVE_POWER_USE)
 	update_icon(UPDATE_OVERLAYS)
 
 /**

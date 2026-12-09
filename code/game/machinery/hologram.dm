@@ -50,6 +50,7 @@ GLOBAL_LIST_EMPTY(holopads)
 	armor = list(melee = 50, bullet = 20, laser = 20, energy = 20, bomb = 0, bio = 0, fire = 50, acid = 0)
 	interaction_flags_atom = parent_type::interaction_flags_atom | INTERACT_ATOM_IGNORE_MOBILITY
 	interaction_flags_click = ALLOW_SILICON_REACH
+	circuit = /obj/item/circuitboard/holopad
 	var/list/masters //List of living mobs that use the holopad
 	var/list/holorays //Holoray-mob link.
 	var/last_request = 0 //to prevent request spam. ~Carn
@@ -70,10 +71,6 @@ GLOBAL_LIST_EMPTY(holopads)
 /obj/machinery/holopad/Initialize(mapload)
 	. = ..()
 	GLOB.holopads += src
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/holopad(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	RefreshParts()
 	become_hearing_sensitive()
 
 /obj/machinery/holopad/Destroy()
@@ -105,8 +102,8 @@ GLOBAL_LIST_EMPTY(holopads)
 
 /obj/machinery/holopad/update_icon_state()
 	var/total_users = LAZYLEN(masters) + LAZYLEN(holo_calls)
-	if(icon_state == "holopad_open")
-		return
+	if(panel_open)
+		icon_state = "holopad_open"
 	else if(ringing)
 		icon_state = "holopad_ringing"
 	else if(total_users)
@@ -146,8 +143,10 @@ GLOBAL_LIST_EMPTY(holopads)
 	return ..()
 
 /obj/machinery/holopad/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, "holopad_open", "holopad0", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/holopad/wrench_act(mob/user, obj/item/I)
 	. = TRUE
@@ -478,8 +477,8 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 
 /obj/machinery/holopad/proc/SetLightsAndPower()
 	var/total_users = LAZYLEN(masters) + LAZYLEN(holo_calls)
-	use_power = total_users > 0 ? ACTIVE_POWER_USE : IDLE_POWER_USE
-	active_power_usage = HOLOPAD_PASSIVE_POWER_USAGE + (HOLOGRAM_POWER_USAGE * total_users)
+	update_use_power(total_users > 0 ? ACTIVE_POWER_USE : IDLE_POWER_USE)
+	update_mode_power_usage(ACTIVE_POWER_USE, HOLOPAD_PASSIVE_POWER_USAGE + (HOLOGRAM_POWER_USAGE * total_users))
 	if(total_users)
 		set_light_on(TRUE)
 	else

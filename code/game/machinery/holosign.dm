@@ -51,13 +51,13 @@
 		return ATTACK_CHAIN_PROCEED
 	return ..()
 
-/obj/machinery/holosign_switch/attack_hand(mob/user as mob)
+/obj/machinery/holosign_switch/attack_hand(mob/user)
 	src.add_fingerprint(usr)
 	if(!is_operational)
 		return
 	add_fingerprint(user)
 
-	use_power(5)
+	use_energy(5)
 
 	active = !active
 	update_icon(UPDATE_ICON_STATE)

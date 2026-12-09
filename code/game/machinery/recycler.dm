@@ -9,6 +9,7 @@
 	anchored = TRUE
 	density = TRUE
 	damage_deflection = 15
+	circuit = /obj/item/circuitboard/recycler
 	var/emergency_mode = FALSE // Temporarily stops machine if it detects a mob
 	var/icon_name = "grinder-o"
 	var/blood = 0
@@ -22,11 +23,6 @@
 	. = ..()
 	AddComponent(/datum/component/material_container, list(MAT_METAL, MAT_GLASS, MAT_PLASMA, MAT_SILVER, MAT_GOLD, MAT_DIAMOND, MAT_URANIUM, MAT_BANANIUM, MAT_TRANQUILLITE, MAT_TITANIUM, MAT_PLASTIC, MAT_BLUESPACE), 0, TRUE, null, null, null, TRUE)
 	AddElement(/datum/element/simple_rotation)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/recycler(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/recycler/RefreshParts()
@@ -50,7 +46,10 @@
 /obj/machinery/recycler/power_change(forced = FALSE)
 	if(!..())
 		return
-	update_icon(UPDATE_ICON_STATE)
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/recycler/on_set_is_operational(old_value)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/recycler/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -64,8 +63,10 @@
 		return TRUE
 
 /obj/machinery/recycler/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "grinder-oOpen", "grinder-o0", I))
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/recycler/wrench_act(mob/user, obj/item/I)
 	if(default_unfasten_wrench(user, I))
@@ -85,6 +86,9 @@
 	return TRUE
 
 /obj/machinery/recycler/update_icon_state()
+	if(panel_open)
+		icon_state = "[icon_name]Open"
+		return
 	var/is_powered = is_operational
 	if(emergency_mode)
 		is_powered = FALSE

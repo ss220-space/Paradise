@@ -7,17 +7,8 @@
 	density = TRUE
 	anchored = TRUE
 	idle_power_usage = 40
+	circuit = /obj/item/circuitboard/prize_counter
 	var/tickets = 0
-
-/obj/machinery/prize_counter/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/prize_counter(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
 
 /obj/machinery/prize_counter/update_icon_state()
 	if(machine_stat & BROKEN)
@@ -58,10 +49,11 @@
 
 /obj/machinery/prize_counter/screwdriver_act(mob/living/user, obj/item/I)
 	if(!anchored)
-		return FALSE
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_ICON_STATE)
-	return TRUE
+		return NONE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/snow_machine/wrench_act(mob/user, obj/item/I)
 	. = TRUE

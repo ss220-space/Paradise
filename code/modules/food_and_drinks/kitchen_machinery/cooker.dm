@@ -187,9 +187,17 @@
 
 /obj/machinery/cooker/screwdriver_act(mob/user, obj/item/I)
 	if(!upgradeable)
+		return NONE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	if(default_deconstruction_screwdriver(user, openicon, officon, I))
-		return TRUE
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/cooker/update_icon_state()
+	if(panel_open)
+		icon_state = openicon
+		return
+	icon_state = officon
 
 // MAKE SURE TO OVERRIDE THESE ON THE MACHINE IF IT HAS SPECIAL FOOD INTERACTIONS!
 // FAILURE TO OVERRIDE WILL RESULT IN FAILURE TO PROPERLY HANDLE SPECIAL INTERACTIONS!		--FalseIncarnate

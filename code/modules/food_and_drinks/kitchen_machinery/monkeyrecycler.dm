@@ -10,6 +10,7 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 	idle_power_usage = 5
 	active_power_usage = 50
 	interaction_flags_mouse_drop = NEED_DEXTERITY
+	circuit = /obj/item/circuitboard/monkey_recycler
 	var/grinded = 0
 	var/required_grind = 5
 	var/cube_production = 1
@@ -35,12 +36,7 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 
 /obj/machinery/monkey_recycler/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/monkey_recycler(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
 	GLOB.monkey_recyclers += src
-	RefreshParts()
 	locate_camera_console()
 
 /obj/machinery/monkey_recycler/Destroy()
@@ -79,7 +75,16 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 	return ..()
 
 /obj/machinery/monkey_recycler/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, "grinder_open", "grinder", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/monkey_recycler/update_icon_state()
+	if(panel_open)
+		icon_state = "grinder_open"
+		return
+	icon_state = "grinder"
 
 /obj/machinery/monkey_recycler/wrench_act(mob/living/user, obj/item/I)
 	return default_unfasten_wrench(user, I)
@@ -139,7 +144,7 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 	victim = null
 	playsound(loc, 'sound/machines/juicer.ogg', 50, TRUE)
 	Shake(pixelshiftx = 1, pixelshifty = 0, duration = 3.4 SECONDS)
-	use_power(500)
+	use_energy(500)
 	grinded++
 	addtimer(VARSET_CALLBACK(src, pixel_x, base_pixel_x))
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(to_chat), grabber, span_notice("Теперь в машине накоплено материала на сумму, равную [grinded] объему обезьяны.")))

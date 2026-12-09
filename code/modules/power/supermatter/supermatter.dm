@@ -17,7 +17,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	layer = MOB_LAYER
 	//flags = PREVENT_CONTENTS_EXPLOSION
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF | FREEZE_PROOF
-	//critical_machine = TRUE
+	critical_machine = TRUE
 	base_icon_state = "sm"
 	icon_state = "sm"
 	light_on = FALSE

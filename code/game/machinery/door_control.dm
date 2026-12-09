@@ -3,7 +3,7 @@
 	desc = "A remote control-switch for a door."
 	icon_state = "doorctrl"
 	base_icon_state = "doorctrl"
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 
 	anchored = TRUE
 	idle_power_usage = 2
@@ -248,7 +248,7 @@
 		playsound(src, SFX_BUTTON_DENIED, 20)
 		return
 
-	use_power(5)
+	use_energy(5)
 	animate_activation()
 
 	if(device)
@@ -326,6 +326,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/door_control/secure, 24, 24)
 	. = list()
 
 /obj/machinery/door_control/mimic/power_change(forced = FALSE)
+	. = ..()
 	if(powered(power_channel))
 		set_machine_stat(machine_stat & ~NOPOWER)
 	else

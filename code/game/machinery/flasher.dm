@@ -74,7 +74,7 @@
 	set_light(2, 1, COLOR_WHITE, TRUE)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, set_light_on), FALSE), 2)
 	COOLDOWN_START(src, flash_cooldown, flash_cooldown_duration)
-	use_power(1000)
+	use_energy(1000)
 
 	for(var/mob/living/L in viewers(src, null))
 		if(get_dist(src, L) > range)
@@ -176,7 +176,7 @@
 		return
 
 	add_fingerprint(user)
-	use_power(5)
+	use_energy(5)
 
 	active = TRUE
 	update_icon(UPDATE_ICON_STATE)

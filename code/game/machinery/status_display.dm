@@ -67,6 +67,7 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 
 /obj/machinery/status_display/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/weld_repairable)
 	GLOB.status_displays |= src
 	update_icon(UPDATE_OVERLAYS)
 
@@ -108,6 +109,12 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 		return ..(severity)
 	set_picture("ai_bsod")
 	return ..(severity)
+
+/// Otherwise a brig timer broken mid sentence never counts down again
+/obj/machinery/status_display/on_set_machine_stat(old_value)
+	. = ..()
+	if((old_value & BROKEN) && !(machine_stat & BROKEN))
+		update()
 
 /obj/machinery/status_display/flicker()
 	if(!is_operational)

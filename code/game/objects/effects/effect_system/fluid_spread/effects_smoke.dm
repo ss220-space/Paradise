@@ -331,7 +331,7 @@
 		milla.invoke_async(src, chilly)
 
 	if(weldvents)
-		for(var/obj/machinery/atmospherics/unary/comp in chilly)
+		for(var/obj/machinery/atmospherics/components/unary/comp in chilly)
 			if(!isnull(comp.welded) && !comp.welded) //must be an unwelded vent pump or vent scrubber.
 				comp.welded = TRUE
 				comp.update_appearance()

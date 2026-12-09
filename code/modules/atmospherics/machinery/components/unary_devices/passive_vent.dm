@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/unary/passive_vent
+/obj/machinery/atmospherics/components/unary/passive_vent
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
 	icon_state = "map_vent"
 	layer = GAS_PIPE_VISIBLE_LAYER + GAS_SCRUBBER_OFFSET
@@ -11,15 +11,15 @@
 
 	var/volume = 250
 
-/obj/machinery/atmospherics/unary/passive_vent/high_volume
+/obj/machinery/atmospherics/components/unary/passive_vent/high_volume
 	name = "large passive vent"
 	volume = 1000
 
-/obj/machinery/atmospherics/unary/passive_vent/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/passive_vent/Initialize(mapload)
 	. = ..()
 	air_contents.volume = volume
 
-/obj/machinery/atmospherics/unary/passive_vent/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/passive_vent/process_atmos(seconds)
 	if(!node)
 		return FALSE
 
@@ -67,7 +67,7 @@
 	vent.parent.update = TRUE
 	return TRUE
 
-/obj/machinery/atmospherics/unary/passive_vent/update_underlays()
+/obj/machinery/atmospherics/components/unary/passive_vent/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)

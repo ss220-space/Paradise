@@ -427,7 +427,7 @@
 
 	. = list()
 	for(var/object in GLOB.all_vent_pumps) // This only contains vent_pumps so don't bother with type checking
-		var/obj/machinery/atmospherics/unary/vent_pump/vent = object
+		var/obj/machinery/atmospherics/components/unary/vent_pump/vent = object
 		var/vent_z = vent.z
 		if(z_level && vent_z != z_level)
 			continue

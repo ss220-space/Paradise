@@ -9,6 +9,7 @@
 	icon_state = "portgen0_0"
 	density = TRUE
 	anchored = FALSE
+	use_power = NO_POWER_USE
 	var/datum/looping_sound/port_gen/soundloop
 
 	var/active = 0
@@ -44,22 +45,31 @@
 /obj/machinery/power/port_gen/proc/handleInactive()
 	return
 
+/obj/machinery/power/port_gen/proc/TogglePower()
+	if(active)
+		active = FALSE
+		update_appearance()
+		soundloop.stop()
+		return
+	if(HasFuel())
+		active = TRUE
+		START_PROCESSING(SSmachines, src)
+		update_appearance()
+		soundloop.start()
+
 /obj/machinery/power/port_gen/update_icon_state()
 	icon_state = "[base_icon]_[active]"
 
 /obj/machinery/power/port_gen/process()
-	if(active && HasFuel() && !IsBroken() && anchored && powernet)
-		add_avail(power_gen * power_output)
+	if(active)
+		if(!HasFuel() || !anchored)
+			TogglePower()
+			return
+		if(powernet)
+			add_avail(power_to_energy(power_gen * power_output))
 		UseFuel()
-		soundloop.start()
 	else
-		active = 0
 		handleInactive()
-		update_icon(UPDATE_ICON_STATE)
-		soundloop.stop()
-
-/obj/machinery/power/powered()
-	return TRUE //doesn't require an external power source
 
 /obj/machinery/power/port_gen/attack_hand(mob/user as mob)
 	if(..())

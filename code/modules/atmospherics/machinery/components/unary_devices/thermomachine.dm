@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/unary/thermomachine
+/obj/machinery/atmospherics/components/unary/thermomachine
 	name = "temperature control unit"
 	desc = "Heats or cools gas in connected pipes."
 	icon = 'icons/map_icons/objects.dmi'
@@ -12,6 +12,7 @@
 	flags = NO_NEW_GAGS_PREVIEW
 	greyscale_colors = COLOR_VIBRANT_LIME
 	interaction_flags_atom = INTERACT_ATOM_ATTACK_HAND | INTERACT_ATOM_UI_INTERACT
+	circuit = /obj/item/circuitboard/thermomachine
 	/// actual temperature will be defined by RefreshParts() and by the cooling var
 	var/min_temperature = T20C
 	/// actual temperature will be defined by RefreshParts() and by the cooling var
@@ -22,24 +23,12 @@
 	var/base_heating = 140
 	var/base_cooling = 170
 
-/obj/machinery/atmospherics/unary/thermomachine/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/thermomachine/Initialize(mapload)
 	. = ..()
 	initialize_directions = dir
-	init_parts()
 	update_icon()
 
-/obj/machinery/atmospherics/unary/thermomachine/proc/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/thermomachine(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(src)
-	component_parts += new /obj/item/stock_parts/matter_bin(src)
-	component_parts += new /obj/item/stock_parts/micro_laser(src)
-	component_parts += new /obj/item/stock_parts/micro_laser(src)
-	component_parts += new /obj/item/stack/sheet/glass(src)
-	component_parts += new /obj/item/stack/cable_coil(src, 1)
-	RefreshParts()
-
-/obj/machinery/atmospherics/unary/thermomachine/examine(mob/user)
+/obj/machinery/atmospherics/components/unary/thermomachine/examine(mob/user)
 	. = ..()
 	. += span_notice("Cools or heats the gas of the connected pipenet, uses a large amount of electricity while activated.")
 	. += span_notice("The thermostat is set to [target_temperature]K ([(T0C - target_temperature) * -1]C).")
@@ -48,20 +37,20 @@
 		. += span_notice("Temperature range <b>[min_temperature]K - [max_temperature]K ([(T0C - min_temperature) * -1]C - [(T0C-max_temperature) * -1]C)</b>.")
 
 
-/obj/machinery/atmospherics/unary/thermomachine/proc/swap_function()
+/obj/machinery/atmospherics/components/unary/thermomachine/proc/swap_function()
 	cooling = !cooling
 	target_temperature = T20C
 	RefreshParts()
 	update_icon()
 
-/obj/machinery/atmospherics/unary/thermomachine/build_network(remove_deferral)
+/obj/machinery/atmospherics/components/unary/thermomachine/build_network(remove_deferral)
 	var/datum/pipeline/pipenet = node?.returnPipenet()
 	if(pipenet)
 		setPipenet(pipenet)
 		pipenet.addMachineryMember(src)
 	return ..()
 
-/obj/machinery/atmospherics/unary/thermomachine/RefreshParts()
+/obj/machinery/atmospherics/components/unary/thermomachine/RefreshParts()
 	var/calculated_bin_rating
 	for(var/obj/item/stock_parts/matter_bin/bin in component_parts)
 		calculated_bin_rating += bin.rating
@@ -80,7 +69,7 @@
 			calculated_laser_rating += laser.rating
 		max_temperature = T20C + (base_heating * calculated_laser_rating) //573.15K with T1 stock parts
 
-/obj/machinery/atmospherics/unary/thermomachine/update_icon_state()
+/obj/machinery/atmospherics/components/unary/thermomachine/update_icon_state()
 	var/new_color
 	switch(target_temperature)
 		if(HEAT_WARNING_3 to INFINITY)
@@ -110,7 +99,7 @@
 	icon_state = "thermo_base"
 	return ..()
 // TODO replace with pipes overlays for atmos machines
-/obj/machinery/atmospherics/unary/thermomachine/update_underlays()
+/obj/machinery/atmospherics/components/unary/thermomachine/update_underlays()
 	if(!..())
 		return
 
@@ -121,12 +110,12 @@
 	add_underlay(tile, node, dir)
 
 
-/obj/machinery/atmospherics/unary/thermomachine/update_pipe_image()
+/obj/machinery/atmospherics/components/unary/thermomachine/update_pipe_image()
 	pipe_vision_img = image('icons/obj/pipes_and_stuff/atmospherics/thermomachine.dmi', "pipe",  loc = src.loc, layer = ABOVE_HUD_LAYER + src.layer, dir = src.dir)
 	var/turf/tile = get_turf(src)
 	SET_PLANE_EXPLICIT(pipe_vision_img, PIPECRAWL_IMAGES_PLANE, tile)
 
-/obj/machinery/atmospherics/unary/thermomachine/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/thermomachine/process_atmos(seconds)
 	if(!on)
 		return
 
@@ -150,22 +139,23 @@
 	var/temperature_delta = abs(old_temperature - air_contents.temperature())
 	if(temperature_delta > 1)
 		var/new_active_consumption = (temperature_delta * 25) * min(log(10, air_contents.temperature()) - 1, 1)
-		active_power_usage = new_active_consumption + idle_power_usage
+		update_mode_power_usage(ACTIVE_POWER_USE, new_active_consumption + idle_power_usage)
 		parent.update = TRUE
 	else
-		active_power_usage = idle_power_usage
+		update_mode_power_usage(ACTIVE_POWER_USE, idle_power_usage)
 
-/obj/machinery/atmospherics/unary/thermomachine/crowbar_act(mob/user, obj/item/item)
+/obj/machinery/atmospherics/components/unary/thermomachine/crowbar_act(mob/user, obj/item/item)
 	if(default_deconstruction_crowbar(user, item))
 		return TRUE
 
-/obj/machinery/atmospherics/unary/thermomachine/screwdriver_act(mob/user, obj/item/item)
-	if(default_deconstruction_screwdriver(user, "thermo-open", "thermo-0", item))
-		on = FALSE
-		update_icon()
-		return TRUE
+/obj/machinery/atmospherics/components/unary/thermomachine/screwdriver_act(mob/user, obj/item/item)
+	. = default_deconstruction_screwdriver(user, item)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	on = FALSE
 
-/obj/machinery/atmospherics/unary/thermomachine/wrench_act(mob/user, obj/item/item)
+/obj/machinery/atmospherics/components/unary/thermomachine/wrench_act(mob/user, obj/item/item)
 	. = TRUE
 	if(!panel_open)
 		to_chat(user, span_notice("Open the maintenance panel first."))
@@ -186,28 +176,28 @@
 	initialize_atmos_network()
 	update_icon()
 
-/obj/machinery/atmospherics/unary/thermomachine/attack_ai(mob/user)
+/obj/machinery/atmospherics/components/unary/thermomachine/attack_ai(mob/user)
 	attack_hand(user)
 
-/obj/machinery/atmospherics/unary/thermomachine/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/unary/thermomachine/attack_ghost(mob/user)
 	attack_hand(user)
 
-/obj/machinery/atmospherics/unary/thermomachine/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/unary/thermomachine/attack_hand(mob/user)
 	if(panel_open)
 		to_chat(user, span_notice("Close the maintenance panel first."))
 		return
 	ui_interact(user)
 
-/obj/machinery/atmospherics/unary/thermomachine/ui_state(mob/user)
+/obj/machinery/atmospherics/components/unary/thermomachine/ui_state(mob/user)
 	return GLOB.default_state
 
-/obj/machinery/atmospherics/unary/thermomachine/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/unary/thermomachine/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "GasFreezer", name)
 		ui.open()
 
-/obj/machinery/atmospherics/unary/thermomachine/ui_data(mob/user)
+/obj/machinery/atmospherics/components/unary/thermomachine/ui_data(mob/user)
 	var/list/data = list()
 	data["on"] = on
 	data["cooling"] = cooling
@@ -222,14 +212,14 @@
 	data["pressure"] = air_contents.return_pressure()
 	return data
 
-/obj/machinery/atmospherics/unary/thermomachine/ui_act(action, params)
+/obj/machinery/atmospherics/components/unary/thermomachine/ui_act(action, params)
 	if(..())
 		return
 	add_fingerprint(usr)
 	switch(action)
 		if("power")
 			on = !on
-			use_power = on ? ACTIVE_POWER_USE : IDLE_POWER_USE
+			update_use_power(on ? ACTIVE_POWER_USE : IDLE_POWER_USE)
 			investigate_log("was turned [on ? "on" : "off"] by [key_name(usr)]", INVESTIGATE_ATMOS)
 			update_icon()
 			. = TRUE
@@ -274,71 +264,50 @@
 				target_temperature = clamp(target, min_temperature, max_temperature)
 				investigate_log("was set to [target_temperature] K by [key_name(usr)]", INVESTIGATE_ATMOS)
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer
-	icon_state = "/obj/machinery/atmospherics/unary/thermomachine/freezer"
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer
+	icon_state = "/obj/machinery/atmospherics/components/unary/thermomachine/freezer"
 	post_init_icon_state = "thermo_1"
-	flags = /obj/machinery/atmospherics/unary::flags
+	flags = /obj/machinery/atmospherics/components/unary::flags
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded
 	flags = parent_type::flags | NO_NEW_GAGS_PREVIEW
+	circuit = /obj/item/circuitboard/thermomachine/up
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/thermomachine(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
-
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on
 	on = TRUE
-	flags = /obj/machinery/atmospherics/unary::flags | NO_NEW_GAGS_PREVIEW
+	flags = /obj/machinery/atmospherics/components/unary::flags | NO_NEW_GAGS_PREVIEW
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/Initialize(mapload)
 	. = ..()
 	if(target_temperature == initial(target_temperature))
 		target_temperature = min_temperature
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/coldroom
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom
 	name = "Cold room temperature control unit"
 	greyscale_colors = COLOR_CYAN
-	icon_state = "/obj/machinery/atmospherics/unary/thermomachine/freezer/on/coldroom"
+	icon_state = "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom"
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/coldroom/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/coldroom/Initialize(mapload)
 	. = ..()
 	target_temperature = COLD_ROOM_TEMP
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server
 	name = "Server room temperature control unit"
 
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server/Initialize(mapload)
 	. = ..()
 	target_temperature = SERVER_ROOM_TEMP
 
-/obj/machinery/atmospherics/unary/thermomachine/heater
+/obj/machinery/atmospherics/components/unary/thermomachine/heater
 	cooling = FALSE
-	icon_state = "/obj/machinery/atmospherics/unary/thermomachine/heater"
+	icon_state = "/obj/machinery/atmospherics/components/unary/thermomachine/heater"
 	post_init_icon_state = "thermo_1"
-	flags = /obj/machinery/atmospherics/unary::flags
+	flags = /obj/machinery/atmospherics/components/unary::flags
 
-/obj/machinery/atmospherics/unary/thermomachine/heater/on
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/on
 	on = TRUE
-	flags = /obj/machinery/atmospherics/unary::flags | NO_NEW_GAGS_PREVIEW
+	flags = /obj/machinery/atmospherics/components/unary::flags | NO_NEW_GAGS_PREVIEW
 
-/obj/machinery/atmospherics/unary/thermomachine/heater/upgraded
+/obj/machinery/atmospherics/components/unary/thermomachine/heater/upgraded
 	flags = parent_type::flags | NO_NEW_GAGS_PREVIEW
-
-/obj/machinery/atmospherics/unary/thermomachine/heater/upgraded/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/thermomachine(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
-
+	circuit = /obj/item/circuitboard/thermomachine/up

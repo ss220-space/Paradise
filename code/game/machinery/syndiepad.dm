@@ -6,6 +6,7 @@
 	anchored = TRUE
 	idle_power_usage = 200
 	active_power_usage = 5000
+	circuit = /obj/item/circuitboard/quantumpad/syndiepad
 	var/teleport_cooldown = 250 //if 400, cd = 30 seconds due to base parts
 	var/teleport_speed = 25
 	var/last_teleport //to handle the cooldown
@@ -41,14 +42,6 @@
 /obj/machinery/syndiepad/Initialize(mapload)
 	. = ..()
 	GLOB.syndiepads += src
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/quantumpad/syndiepad(null)
-	component_parts += new /obj/item/stack/telecrystal(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-
-	RefreshParts()
 
 /obj/machinery/syndiepad/post_machine_initialize()
 	. = ..()
@@ -136,10 +129,18 @@
 		linked_pad = null
 
 /obj/machinery/syndiepad/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
 	if(!I.tool_use_check(user, 0))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "pad-o", initial(icon_state), I)
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/syndiepad/update_icon_state()
+	if(panel_open)
+		icon_state = "pad-o"
+		return
+	icon_state = initial(icon_state)
 
 /obj/machinery/syndiepad/proc/pad_sync()
 	for(var/obj/machinery/syndiepad/S in SSmachines.get_by_type(/obj/machinery/syndiepad))
@@ -227,7 +228,7 @@
 			teleporting = 0
 			last_teleport = world.time
 			// use a lot of power
-			use_power(10000 / power_efficiency)
+			use_energy(10000 / power_efficiency)
 			sparks()
 			linked_pad.sparks()
 			flick("[initial(icon_state)]-beam", src)

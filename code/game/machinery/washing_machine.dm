@@ -463,7 +463,7 @@ GLOBAL_LIST_INIT(dye_registry, list(
 		toggle_states |= STATE_BLOODY
 	toggle_state(toggle_states)
 	playsound(loc, 'sound/machines/terminal_button08.ogg', 50, TRUE)
-	use_power = ACTIVE_POWER_USE
+	update_use_power(ACTIVE_POWER_USE)
 	addtimer(CALLBACK(src, PROC_REF(wash_cycle_end)), 20 SECONDS)
 	START_PROCESSING(SSfastprocess, src)
 	return TRUE
@@ -477,7 +477,7 @@ GLOBAL_LIST_INIT(dye_registry, list(
 
 	playsound(loc, 'sound/machines/ding.ogg', 50, TRUE)
 	QDEL_NULL(color_source)
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
 	toggle_state(STATE_WORKING)
 
 /obj/machinery/washing_machine/proc/pulsed_callback(wire_check, state_check)

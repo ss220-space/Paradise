@@ -239,6 +239,9 @@
 			atom_say("Состояние пациента: [patientStatus].", use_tts = FALSE)
 			patientStatusHolder = table.patient.stat
 
+/obj/machinery/computer/operating/on_set_is_operational(old_value)
+	update_static_data_for_all_viewers()
+
 /obj/machinery/computer/operating/old_frame
 	icon = 'icons/obj/machines/computer3.dmi'
 	icon_screen = "med_oldframe"

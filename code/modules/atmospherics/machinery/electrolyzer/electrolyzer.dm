@@ -10,6 +10,7 @@
 	density = TRUE
 	resistance_flags = FIRE_PROOF
 	max_integrity = 250
+	circuit = /obj/item/circuitboard/electrolyzer
 	///used to check if there is a cell in the machine
 	var/obj/item/stock_parts/cell/cell
 	/// whether or not we're actively using power/seeking water vapor in the air
@@ -26,20 +27,11 @@
 	. = ..()
 	if(ispath(cell))
 		cell = new cell(src)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/electrolyzer(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
 	if(!powernet)
 		connect_to_network()
 
 	if(powernet)
 		RegisterSignal(powernet)
-
-	RefreshParts()
 	update_appearance(UPDATE_ICON)
 	register_context()
 
@@ -56,7 +48,7 @@
 
 	efficiency = (cap + 1) * 0.5 //used in the amount of charge in power cell uses
 
-/obj/machinery/power/port_gen/should_have_node()
+/obj/machinery/power/electrolyzer/should_have_node()
 	return anchored
 
 /obj/machinery/power/electrolyzer/Destroy()
@@ -174,7 +166,7 @@
 
 	var/power_to_use = (50 * (3 * working_power) * working_power) / (efficiency + working_power)
 	if(anchored)
-		use_power(power_to_use)
+		use_energy(power_to_use)
 	else
 		cell.use(power_to_use)
 

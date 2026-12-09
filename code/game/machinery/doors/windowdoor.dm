@@ -16,6 +16,7 @@
 	max_integrity = 150 //If you change this, consider changing ../door/window/brigdoor/ max_integrity at the bottom of this .dm file
 	armor = list(MELEE = 20, BULLET = 50, LASER = 50, ENERGY = 50, BOMB = 10, BIO = 100, FIRE = 70, ACID = 100)
 	cares_about_temperature = TRUE
+	can_atmos_pass = ATMOS_PASS_PROC
 	var/obj/item/access_control/electronics
 	var/base_state = "left"
 	var/reinf = 0
@@ -132,7 +133,7 @@
 
 	return TRUE
 
-/obj/machinery/door/window/CanAtmosPass(direction)
+/obj/machinery/door/window/can_atmos_pass(direction, vertical)
 	if(direction == dir)
 		return !density
 	else

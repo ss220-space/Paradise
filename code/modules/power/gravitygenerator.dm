@@ -115,7 +115,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 /obj/machinery/gravity_generator/main
 	icon_state = "on_8"
 	active_power_usage = 3000
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	sprite_number = 8
 	use_power = IDLE_POWER_USE
 	interact_offline = TRUE
@@ -330,7 +330,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 /obj/machinery/gravity_generator/main/proc/enable()
 	charging_state = GRAV_POWER_IDLE
 	on = TRUE
-	use_power = ACTIVE_POWER_USE
+	update_use_power(ACTIVE_POWER_USE)
 
 	soundloop.start()
 	var/old_gravity = gravity_in_level()
@@ -347,7 +347,7 @@ GLOBAL_LIST_EMPTY(gravity_generators) // We will keep track of this by adding ne
 /obj/machinery/gravity_generator/main/proc/disable()
 	charging_state = GRAV_POWER_IDLE
 	on = FALSE
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
 
 	soundloop?.stop()
 	QDEL_NULL(gravity_field)

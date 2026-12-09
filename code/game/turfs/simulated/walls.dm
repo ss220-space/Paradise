@@ -548,7 +548,6 @@
 				else
 					P.setDir(user.dir)
 				P.forceMove(src)
-				P.level = 2
 		return TRUE
 	return FALSE
 

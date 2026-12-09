@@ -182,7 +182,7 @@
 /turf/simulated/floor/plating/asteroid/snow,
 /area/ruin/unpowered/coldcolony_outside)
 "ado" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	desc = "Отправляет дыхательную смесь к коннекторам";
 	dir = 4;
 	name = "Дыхательную смесь к коннекторам";
@@ -388,7 +388,7 @@
 /turf/simulated/floor/carpet/green,
 /area/coldcolony/malta/civilian/mrchangs)
 "agg" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"
@@ -634,7 +634,7 @@
 	},
 /area/coldcolony/malta/bridge/meeting_room)
 "all" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/birch,
@@ -924,7 +924,7 @@
 "apH" = (
 /obj/structure/table,
 /obj/item/storage/box/mousetraps,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/alarm/directional/west,
@@ -1476,7 +1476,7 @@
 	},
 /area/coldcolony/malta/quartermaster/ore_production)
 "aAX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/greengrid,
@@ -1545,7 +1545,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/xenobiology)
 "aCv" = (
-/obj/machinery/atmospherics/unary/tank,
+/obj/machinery/atmospherics/components/unary/tank,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/virology)
 "aCR" = (
@@ -1593,7 +1593,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/captain)
 "aDC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "purple"
@@ -1812,7 +1812,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/oak,
@@ -1939,7 +1939,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/sorting)
 "aKM" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -2036,7 +2036,7 @@
 /turf/simulated/floor/plating/cold,
 /area/shuttle/pirate_corvette)
 "aMv" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "n2_in"
 	},
 /obj/machinery/light/small{
@@ -2093,7 +2093,7 @@
 	},
 /area/coldcolony/malta/medical/genetics)
 "aNs" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkred"
@@ -2592,7 +2592,7 @@
 /obj/machinery/vending/wallmed{
 	pixel_x = -25
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -2906,7 +2906,7 @@
 	},
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 1;
 	target_pressure = 303.325
 	},
@@ -3090,7 +3090,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/virology)
 "bjl" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on,
+/obj/machinery/atmospherics/components/unary/outlet_injector/on,
 /obj/item/trash/doshik,
 /obj/item/trash/spentcasing,
 /obj/effect/spawner/lootdrop/maintenance,
@@ -3316,7 +3316,7 @@
 /area/coldcolony/malta/security/lobby)
 "bmA" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3329,7 +3329,7 @@
 	},
 /area/coldcolony/malta/security/processing)
 "bmK" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -3553,7 +3553,7 @@
 /turf/simulated/floor/wood/fancy/birch,
 /area/coldcolony/malta/bridge/vip)
 "bqN" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -3622,7 +3622,7 @@
 /area/coldcolony/malta/research/xenobiology)
 "bsm" = (
 /obj/machinery/computer/crew,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -3784,7 +3784,7 @@
 /turf/simulated/floor/wood/fancy/cherry,
 /area/coldcolony/malta/resid_serv/library/game_zone)
 "bws" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4369,7 +4369,7 @@
 /area/coldcolony/malta/hallway/cargo_escape/port/west)
 "bHs" = (
 /obj/structure/table/reinforced,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/item/t_scanner,
@@ -5066,7 +5066,7 @@
 	},
 /area/coldcolony/malta/hallway/service/east)
 "bTw" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -5237,7 +5237,7 @@
 	},
 /area/coldcolony/malta/resid_serv/janitor)
 "bXh" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/servicegen)
@@ -5322,7 +5322,7 @@
 	id = "Cell 1";
 	name = "Cell 1 Locker"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "red"
@@ -5450,7 +5450,7 @@
 "caK" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -5551,7 +5551,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/dormitory)
 "ccO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -5669,7 +5669,7 @@
 	},
 /area/coldcolony/malta/maintenance/kitchen)
 "ceT" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -6003,7 +6003,7 @@
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/research/storage)
 "cnA" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Переводит смесь из хранилища в трубы";
 	dir = 4;
 	name = "Из хранилища в трубы";
@@ -6184,7 +6184,7 @@
 /area/coldcolony/malta/hallway/cargo_escape/entrance)
 "cqq" = (
 /obj/machinery/portable_atmospherics/canister,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -6707,7 +6707,7 @@
 "cBA" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/directional/west,
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/server)
 "cBC" = (
@@ -6744,7 +6744,7 @@
 /obj/structure/chair{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -7346,7 +7346,7 @@
 /turf/simulated/floor/plating/cold,
 /area/ruin/unpowered)
 "cQn" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/scrubber,
@@ -7412,7 +7412,7 @@
 	},
 /area/coldcolony/malta/security/brig)
 "cRv" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/scrubber,
@@ -7496,7 +7496,7 @@
 	},
 /area/coldcolony/malta/engineering/storage)
 "cSx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/bluegrid,
@@ -7633,7 +7633,7 @@
 /area/coldcolony/malta/quartermaster/office)
 "cVt" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/sleeper)
 "cVJ" = (
@@ -7865,7 +7865,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "cZC" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
 	dir = 8;
 	on = 1
 	},
@@ -8160,7 +8160,7 @@
 /turf/simulated/floor/plasteel/grimy,
 /area/coldcolony/malta/civilian/vacantoffice)
 "ddN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/bluegrid,
@@ -8673,7 +8673,7 @@
 	},
 /area/coldcolony/ruin/sm_chamber)
 "dnQ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -8700,7 +8700,7 @@
 /turf/simulated/floor/mineral/abductor/cold,
 /area/coldcolony/ruin/abandoned_house)
 "dos" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -8792,7 +8792,7 @@
 /turf/simulated/floor/wood/cherry/cold,
 /area/coldcolony/ruin/abandoned_house)
 "dqo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/landmark/spawner/xeno,
@@ -10076,7 +10076,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bar)
 "dUA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -10143,7 +10143,7 @@
 "dWD" = (
 /obj/structure/table/wood,
 /obj/item/storage/fancy/donut_box,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/cherry,
@@ -10188,7 +10188,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/servicegen)
 "dXz" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -10879,7 +10879,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/hop)
 "elN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -10891,7 +10891,7 @@
 "eml" = (
 /obj/structure/table,
 /obj/item/reagent_containers/spray/cleaner/janitor,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light/small{
@@ -11025,7 +11025,7 @@
 	},
 /area/coldcolony/malta/security/warden)
 "eoK" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	target_pressure = 303.325
 	},
 /turf/simulated/floor/plating,
@@ -11131,7 +11131,7 @@
 	},
 /area/coldcolony/malta/security/permabrig)
 "erK" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -11287,7 +11287,7 @@
 	},
 /area/coldcolony/malta/turret_protected/ai)
 "euZ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on_tox,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on_tox,
 /obj/item/trash/tastybread,
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/engine,
@@ -11585,7 +11585,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/service/south)
 "eCm" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -11604,7 +11604,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/central)
 "eCJ" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating/cold,
@@ -11710,7 +11710,7 @@
 /area/coldcolony/malta/quartermaster/sorting)
 "eEO" = (
 /obj/structure/chair/office/dark,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/landmark/start/warden,
@@ -12333,7 +12333,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/dormitory)
 "eQC" = (
-/obj/machinery/atmospherics/binary/circulator{
+/obj/machinery/atmospherics/components/binary/circulator{
 	icon_state = "circ4-off";
 	side = 4
 	},
@@ -12429,7 +12429,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/research)
 "eRF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -12450,7 +12450,7 @@
 	},
 /area/coldcolony/malta/research/chargebay)
 "eSn" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 8;
 	target_pressure = 303.325
 	},
@@ -12585,7 +12585,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/hallway)
 "eVG" = (
-/obj/machinery/atmospherics/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/n2{
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	dir = 8;
 	name = "Фильтр Азота (N2)";
@@ -12636,7 +12636,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/dormitory)
 "eWP" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/unary/tank/toxins{
 	volume = 2000
 	},
 /turf/simulated/floor/plasteel{
@@ -12757,7 +12757,7 @@
 /area/coldcolony/malta/medical/sleeper)
 "eZh" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -12784,7 +12784,7 @@
 	},
 /area/coldcolony/malta/security/brig)
 "eZJ" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/unary/tank/toxins{
 	dir = 1;
 	volume = 2000
 	},
@@ -12809,7 +12809,7 @@
 /area/ruin/unpowered/coldcolony_outside)
 "faO" = (
 /obj/structure/table/wood,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/resid_serv/bar/atrium)
 "faQ" = (
@@ -12819,7 +12819,7 @@
 	},
 /area/coldcolony/malta/maintenance/kitchen)
 "faT" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/greengrid,
@@ -13181,7 +13181,7 @@
 /obj/structure/table/wood,
 /obj/item/paper_bin,
 /obj/item/pen,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light,
@@ -13382,7 +13382,7 @@
 	},
 /area/coldcolony/malta/quartermaster/miningeva)
 "fph" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -13500,7 +13500,7 @@
 /turf/simulated/floor/carpet/royalblue,
 /area/coldcolony/malta/bridge/ntrep)
 "fsS" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/virology)
@@ -13570,7 +13570,7 @@
 	},
 /area/coldcolony/malta/resid_serv/kitchen)
 "fvv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -13677,7 +13677,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/cargo_escape/port/west)
 "fwb" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -14310,7 +14310,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/locker_toilet)
 "fIS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "hydrofloor"
@@ -14401,7 +14401,7 @@
 	},
 /area/coldcolony/malta/security/customs)
 "fKY" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
 	name = "Pressure Tank (Gases)";
 	volume = 0
 	},
@@ -14455,7 +14455,7 @@
 	pixel_y = 7
 	},
 /obj/item/pen,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -14867,7 +14867,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/ruin/sm_chamber)
 "fUS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -14921,7 +14921,7 @@
 	},
 /area/coldcolony/malta/security/hos)
 "fVn" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
 	name = "Pressure Tank (Gases)";
 	volume = 0
 	},
@@ -15541,7 +15541,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bar)
 "gkx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -15830,7 +15830,7 @@
 	},
 /area/coldcolony/malta/chapel/main)
 "gpF" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -16260,7 +16260,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/brig)
 "gxA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/birch,
@@ -16289,7 +16289,7 @@
 /obj/structure/chair/office/dark{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/landmark/start/engineer,
@@ -16772,7 +16772,7 @@
 /area/coldcolony/malta/resid_serv/library/game_zone)
 "gII" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "browncorner"
@@ -17035,7 +17035,7 @@
 	},
 /area/coldcolony/malta/research/chargebay)
 "gMb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -17336,7 +17336,7 @@
 /area/coldcolony/malta/security/prison/cell_block/A)
 "gPN" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -17449,7 +17449,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/locker)
 "gSo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -17510,7 +17510,7 @@
 /obj/structure/table/reinforced,
 /obj/item/trash/plate,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/item/reagent_containers/cup/beaker/large{
@@ -17878,7 +17878,7 @@
 	},
 /area/coldcolony/malta/resid_serv/library/game_zone)
 "haX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -17997,7 +17997,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/dormitory)
 "hed" = (
-/obj/machinery/atmospherics/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/unary/tank/oxygen{
 	dir = 8
 	},
 /obj/machinery/light/small{
@@ -18047,7 +18047,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "heQ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/shuttle/pirate_corvette)
@@ -18383,7 +18383,7 @@
 "hlX" = (
 /obj/structure/table/reinforced,
 /obj/item/flashlight/lamp,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -18553,7 +18553,7 @@
 	},
 /area/shuttle/pirate_corvette)
 "hpi" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -19182,7 +19182,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/service/central)
 "hBe" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -19417,7 +19417,7 @@
 	layer = 5;
 	pixel_y = 14
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -19678,7 +19678,7 @@
 	},
 /area/coldcolony/ruin/syndie_outpost)
 "hMc" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -19814,7 +19814,7 @@
 /area/coldcolony/malta/security/processing)
 "hPe" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/sleeper)
 "hPt" = (
@@ -19836,7 +19836,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/maintenance/science)
 "hPL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -19866,7 +19866,7 @@
 	color = "#332a2a";
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
@@ -20049,7 +20049,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/cherry,
@@ -20102,7 +20102,7 @@
 	},
 /area/coldcolony/malta/bridge/meeting_room)
 "hVu" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -20257,7 +20257,7 @@
 	id = "Cell 4";
 	name = "Cell 4 Locker"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -20386,7 +20386,7 @@
 /turf/simulated/floor/carpet/orange,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "ibu" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -20432,7 +20432,7 @@
 /turf/simulated/wall/r_wall,
 /area/coldcolony/malta/maintenance/bridge)
 "icn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -20717,7 +20717,7 @@
 /turf/simulated/floor/plating/cold,
 /area/coldcolony/ruin/abandoned_house)
 "iis" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet/green,
 /area/coldcolony/malta/civilian/mrchangs)
 "iit" = (
@@ -21230,7 +21230,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/bridge)
 "ivk" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -21295,7 +21295,7 @@
 	pixel_x = 6;
 	pixel_y = 6
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light,
@@ -21568,7 +21568,7 @@
 "iBZ" = (
 /obj/structure/table,
 /obj/item/radio/intercom/locked/prison/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -21711,7 +21711,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/medbay)
 "iFi" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт азот для смешивания с другими газами";
 	dir = 8;
 	name = "Азот (N2) в смеситель";
@@ -21876,7 +21876,7 @@
 	},
 /area/coldcolony/malta/bridge/meeting_room)
 "iIr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkbluefull"
 	},
@@ -22038,7 +22038,7 @@
 	},
 /area/coldcolony/ruin/abandoned_banya)
 "iLc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -22177,7 +22177,7 @@
 /area/coldcolony/malta/maintenance/science)
 "iQC" = (
 /obj/structure/table/wood,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/resid_serv/bar/atrium)
 "iRF" = (
@@ -22776,7 +22776,7 @@
 /obj/structure/table/glass,
 /obj/item/paper_bin,
 /obj/item/pen/red,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/reagent_dispensers/virusfood{
@@ -22976,7 +22976,7 @@
 	},
 /area/coldcolony/malta/medical/chemistry)
 "jgG" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -23058,7 +23058,7 @@
 "jiZ" = (
 /obj/structure/table/wood,
 /obj/item/flashlight/lamp,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -23104,7 +23104,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/bridge)
 "jjX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -23492,7 +23492,7 @@
 	},
 /area/coldcolony/malta/security/brigstaff)
 "jqy" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -23859,7 +23859,7 @@
 	},
 /area/coldcolony/malta/medical/sleeper)
 "jyx" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 4;
 	volume = 20000
 	},
@@ -24368,7 +24368,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/engineering/control)
 "jJY" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/o2{
 	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
 	dir = 8;
 	name = "Фильтр Кислорода (O2)";
@@ -24432,7 +24432,7 @@
 	},
 /area/coldcolony/malta/chapel/main)
 "jKW" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -24565,7 +24565,7 @@
 	id = "Cell 2";
 	name = "Cell 2 Locker"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "red"
@@ -24661,7 +24661,7 @@
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/maintenance/kitchen)
 "jPN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -24889,7 +24889,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -25026,7 +25026,7 @@
 	},
 /area/coldcolony/malta/maintenance/kitchen)
 "jXj" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -25112,7 +25112,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/alarm/directional/west,
@@ -25231,7 +25231,7 @@
 /turf/simulated/floor/plating/asteroid/snow,
 /area/ruin/unpowered/coldcolony_outside)
 "kaH" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/white,
@@ -25315,7 +25315,7 @@
 /turf/simulated/floor/wood/fancy/birch,
 /area/coldcolony/malta/bridge/checkpoint)
 "kci" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -25346,7 +25346,7 @@
 	},
 /area/coldcolony/malta/bridge/vip)
 "kdv" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по инженерии через вентиляции";
 	dir = 4;
 	name = "Дыхательную смесь в систему инженерии";
@@ -25493,7 +25493,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "kgv" = (
-/obj/machinery/atmospherics/trinary/filter/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/n2o{
 	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
 	name = "Фильтр Оксида Азота (NO2)";
 	on = 1;
@@ -25518,7 +25518,7 @@
 /area/coldcolony/malta/resid_serv/library/game_zone)
 "kgR" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/spawner/lootdrop/maintenance/double,
@@ -25564,7 +25564,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/central)
 "kiI" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -25652,7 +25652,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "kll" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -25809,7 +25809,7 @@
 	},
 /area/coldcolony/malta/engineering/monitor)
 "koN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -26562,7 +26562,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -26618,7 +26618,7 @@
 /area/coldcolony/malta/maintenance/bridge)
 "kEs" = (
 /obj/structure/closet/l3closet/virology,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -26668,7 +26668,7 @@
 	},
 /area/coldcolony/malta/security/main)
 "kGl" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -26807,7 +26807,7 @@
 /turf/simulated/floor/plating/cold,
 /area/coldcolony/ruin/abandoned_house)
 "kKR" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -26899,7 +26899,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -27061,7 +27061,7 @@
 	},
 /area/coldcolony/malta/medical/virology)
 "kOZ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -27249,7 +27249,7 @@
 /turf/simulated/floor/engine/vacuum,
 /area/coldcolony/malta/engineering/atmos)
 "kUj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -27259,7 +27259,7 @@
 "kUq" = (
 /obj/structure/table,
 /obj/item/radio/intercom/locked/prison/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -27348,7 +27348,7 @@
 /area/coldcolony/malta/maintenance/medbay)
 "kVl" = (
 /obj/structure/table_frame,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -27437,7 +27437,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/research)
 "kXu" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/light_switch/directional/east,
@@ -27447,7 +27447,7 @@
 	},
 /area/coldcolony/malta/escape_toilet)
 "kXC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -27528,7 +27528,7 @@
 /obj/structure/chair/comfy/brown{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -27574,7 +27574,7 @@
 	},
 /area/coldcolony/malta/hallway/service/south)
 "lcc" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -27793,7 +27793,7 @@
 	},
 /area/coldcolony/malta/engineering/engine)
 "lgA" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 4;
 	target_pressure = 303.325
 	},
@@ -28094,7 +28094,7 @@
 	},
 /area/coldcolony/malta/security/permabrig)
 "lmX" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
@@ -28219,7 +28219,7 @@
 "lpb" = (
 /obj/structure/table,
 /obj/item/reagent_containers/cup/glass/britcup,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/medbay)
 "lpk" = (
@@ -28387,7 +28387,7 @@
 	},
 /area/shuttle/pirate_corvette)
 "ltJ" = (
-/obj/machinery/atmospherics/binary/valve/digital,
+/obj/machinery/atmospherics/components/binary/valve/digital,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -28581,7 +28581,7 @@
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/resid_serv/bar/atrium)
 "lyx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whiteredfull"
@@ -28700,7 +28700,7 @@
 	},
 /area/coldcolony/malta/security/reception)
 "lAO" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -28786,7 +28786,7 @@
 	},
 /area/coldcolony/malta/research)
 "lCN" = (
-/obj/machinery/atmospherics/binary/circulator,
+/obj/machinery/atmospherics/components/binary/circulator,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "vault"
@@ -29130,7 +29130,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/resid_serv/bar)
 "lIA" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/light/small{
 	dir = 1
 	},
@@ -29288,7 +29288,7 @@
 	},
 /area/coldcolony/malta/security/brig)
 "lLn" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт азот в смеситель для создания дыхательной смеси, которая потом распространяется по станции";
 	name = "Азот (N2) в дыхательную смесь";
 	on = 1;
@@ -29363,7 +29363,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/central)
 "lMt" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	volume = 20000
 	},
 /turf/simulated/floor/plating,
@@ -29444,7 +29444,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/security/prison/cell_block/A)
 "lNx" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 1
 	},
 /obj/machinery/light/small{
@@ -29550,7 +29550,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/casino)
 "lPE" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -29846,7 +29846,7 @@
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/resid_serv/library)
 "lVS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -30053,7 +30053,7 @@
 /turf/simulated/wall/r_wall/rust,
 /area/coldcolony/malta/security/evidence)
 "lZR" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 4;
 	id = "mix_in"
 	},
@@ -30220,7 +30220,7 @@
 /obj/structure/chair/sofa/pew/left{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -30280,7 +30280,7 @@
 	},
 /area/coldcolony/malta/security/brig)
 "meY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -30297,7 +30297,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/security/lobby)
 "mfh" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/visible,
@@ -30402,7 +30402,7 @@
 	},
 /area/coldcolony/ruin/sm_division)
 "mig" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -30560,7 +30560,7 @@
 	},
 /area/coldcolony/malta/resid_serv/bar)
 "mlU" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 4;
 	volume = 20000
 	},
@@ -30623,7 +30623,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/east)
 "mnr" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -30985,7 +30985,7 @@
 /area/shuttle/pirate_corvette)
 "muY" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/alarm/directional/west,
@@ -31056,7 +31056,7 @@
 	},
 /area/shuttle/pirate_corvette)
 "mwQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -31064,7 +31064,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/cabin2)
 "mwZ" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -31129,7 +31129,7 @@
 	},
 /area/coldcolony/malta/medical/sleeper)
 "myC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -31139,7 +31139,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/servicegen)
 "myS" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
 	volume = 1000
 	},
 /turf/simulated/floor/plasteel{
@@ -31281,7 +31281,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/test_chamber)
 "mAb" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -31538,14 +31538,14 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/virology)
 "mHs" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/engineering/atmos)
 "mHt" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	volume = 20000
 	},
 /turf/simulated/floor/plating,
@@ -31736,7 +31736,7 @@
 	},
 /area/coldcolony/malta/bridge/meeting_room)
 "mJY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/miningeva)
 "mKj" = (
@@ -32141,7 +32141,7 @@
 	},
 /area/coldcolony/malta/engineering/teg)
 "mSV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -32176,7 +32176,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/shallway)
 "mUn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -32457,7 +32457,7 @@
 /area/coldcolony/malta/bridge/checkpoint)
 "mZc" = (
 /obj/machinery/photocopier,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -32637,7 +32637,7 @@
 	},
 /area/coldcolony/malta/engineering/break_room)
 "nbY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -32728,7 +32728,7 @@
 	},
 /area/coldcolony/malta/security/lobby)
 "ndO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -32826,7 +32826,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/north)
 "neW" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/pump,
@@ -33109,7 +33109,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/brig)
 "nlH" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	volume = 20000
 	},
 /turf/simulated/floor/plating,
@@ -33419,7 +33419,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/engineering)
 "nuB" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/research/xenobiology)
 "nuC" = (
@@ -33506,7 +33506,7 @@
 	},
 /area/coldcolony/malta/security/brig)
 "nwW" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whiteblue"
@@ -33516,7 +33516,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "nxr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light_switch/directional/west,
@@ -33662,7 +33662,7 @@
 /area/coldcolony/malta/engineering/atmos)
 "nzc" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -33795,7 +33795,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/cmo)
 "nBi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/table/glass,
@@ -33984,7 +33984,7 @@
 	},
 /area/coldcolony/malta/resid_serv/kitchen)
 "nFt" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bridge)
@@ -34043,7 +34043,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/dormitory)
 "nGi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -34378,7 +34378,7 @@
 	},
 /area/shuttle/pirate_corvette)
 "nOe" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -34401,7 +34401,7 @@
 /turf/simulated/floor/carpet/cold,
 /area/coldcolony/ruin/abandoned_house)
 "nOx" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/newscaster/directional/north,
@@ -34539,7 +34539,7 @@
 	pixel_x = 4;
 	pixel_y = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -34565,7 +34565,7 @@
 	},
 /area/coldcolony/ruin/sm_chamber)
 "nRS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -34611,7 +34611,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/maintenance/garden)
 "nSC" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/pump,
@@ -35100,7 +35100,7 @@
 "ocu" = (
 /obj/item/crowbar/red,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/test_chamber)
 "ocE" = (
@@ -35163,7 +35163,7 @@
 /area/coldcolony/malta/quartermaster/office)
 "ody" = (
 /obj/effect/spawner/random_spawners/rodent,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -35179,7 +35179,7 @@
 "odE" = (
 /obj/structure/table/glass,
 /obj/item/folder/white,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -35505,7 +35505,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/engineering/break_room)
 "okw" = (
-/obj/machinery/atmospherics/binary/volume_pump/on,
+/obj/machinery/atmospherics/components/binary/volume_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/brig)
@@ -35782,7 +35782,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/medbay)
 "orm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -35810,7 +35810,7 @@
 	},
 /area/coldcolony/malta/security/securehallway)
 "osp" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -35952,7 +35952,7 @@
 /obj/structure/chair{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -36022,7 +36022,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/security/securearmory)
 "ovd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light{
@@ -36202,7 +36202,7 @@
 /turf/simulated/floor/plasteel/white,
 /area/coldcolony/malta/medical/surgery/east)
 "ozb" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel,
@@ -36250,7 +36250,7 @@
 /turf/simulated/wall/r_wall,
 /area/coldcolony/ruin/sm_division)
 "oAg" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -36295,7 +36295,7 @@
 	pixel_x = -1;
 	pixel_y = 7
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -36313,7 +36313,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/dormitory)
 "oBi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "whiteredfull"
@@ -36345,7 +36345,7 @@
 	},
 /obj/structure/table/wood,
 /obj/item/flashlight/lamp,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -36847,7 +36847,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
@@ -37117,7 +37117,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/chapel/main)
 "oRt" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -37364,7 +37364,7 @@
 	},
 /area/coldcolony/malta/medical/chemistry)
 "oXQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -37423,7 +37423,7 @@
 	},
 /area/coldcolony/malta/security/processing)
 "oYo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -37564,7 +37564,7 @@
 	pixel_y = 6
 	},
 /obj/item/storage/fancy/cigarettes/cigpack_robustgold,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/oak,
@@ -37899,7 +37899,7 @@
 /obj/structure/chair/office/dark{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -37930,7 +37930,7 @@
 "pjB" = (
 /obj/structure/table,
 /obj/item/storage/fancy/crayons,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "neutral"
@@ -38000,7 +38000,7 @@
 /obj/item/chair/wood{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood,
@@ -38010,7 +38010,7 @@
 /area/coldcolony/malta/security/execution)
 "pkT" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -38071,7 +38071,7 @@
 "pmm" = (
 /obj/structure/table/wood,
 /obj/item/storage/briefcase,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/bridge/checkpoint)
 "pmv" = (
@@ -38247,7 +38247,7 @@
 "pnH" = (
 /obj/structure/table/reinforced,
 /obj/item/rag,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -38608,7 +38608,7 @@
 	},
 /area/coldcolony/ruin/abandoned_garage)
 "puP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -38889,7 +38889,7 @@
 /turf/simulated/floor/plating/asteroid/cold,
 /area/ruin/unpowered/coldcolony_outside)
 "pAo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -38912,7 +38912,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bridge)
 "pBp" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -39105,7 +39105,7 @@
 	},
 /area/coldcolony/malta/resid_serv/bar)
 "pGm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "pGn" = (
@@ -39176,7 +39176,7 @@
 /area/coldcolony/malta/security/permabrig)
 "pHQ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/landmark/spawner/xeno,
@@ -39206,7 +39206,7 @@
 	},
 /area/coldcolony/malta/quartermaster/storage)
 "pIk" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -39229,7 +39229,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/ruin/sm_maintenance)
 "pIC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/white,
@@ -39315,7 +39315,7 @@
 /turf/simulated/floor/plating/cold,
 /area/shuttle/pirate_corvette)
 "pJL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/landmark/start/hangover,
@@ -39712,7 +39712,7 @@
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/security/magistrateoffice)
 "pTa" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -39835,7 +39835,7 @@
 /area/coldcolony/malta/resid_serv/crew_quarters/sleep)
 "pXS" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/item/storage/fancy/cigarettes/cigpack_med,
@@ -39881,7 +39881,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/surgery/west)
 "pYW" = (
-/obj/machinery/atmospherics/binary/volume_pump,
+/obj/machinery/atmospherics/components/binary/volume_pump,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/engineering/atmos)
@@ -40081,7 +40081,7 @@
 	},
 /area/coldcolony/malta/security/permabrig)
 "qfl" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 1;
 	target_pressure = 303.325
 	},
@@ -40247,7 +40247,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/research)
 "qiA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -40310,7 +40310,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/cargo)
 "qjz" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/structure/reagent_dispensers/oil,
@@ -40428,7 +40428,7 @@
 	},
 /obj/item/pinpointer,
 /obj/item/disk/nuclear,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -40506,7 +40506,7 @@
 	},
 /area/coldcolony/malta/bridge/vip)
 "qoz" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "brown"
@@ -40532,7 +40532,7 @@
 	},
 /area/coldcolony/malta/engineering/break_room)
 "qoH" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -40585,7 +40585,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/security/prison/cell_block/A)
 "qpz" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -41046,7 +41046,7 @@
 /area/coldcolony/malta/quartermaster/ore_production)
 "qxx" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -41171,7 +41171,7 @@
 	},
 /area/coldcolony/malta/bridge/vip)
 "qzO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkblue"
@@ -42054,7 +42054,7 @@
 	},
 /area/coldcolony/malta/hallway/service/north)
 "qRW" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -42208,7 +42208,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellow"
@@ -42312,7 +42312,7 @@
 /obj/structure/chair/office/dark{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/oak,
@@ -42437,7 +42437,7 @@
 	},
 /area/coldcolony/malta/resid_serv/hydroponics)
 "rab" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -42448,7 +42448,7 @@
 	},
 /area/coldcolony/malta/engineering/atmos)
 "raf" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -42484,7 +42484,7 @@
 	dir = 8;
 	network = list("SS13","Research")
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 140;
 	external_pressure_bound_default = 140;
 	name = "server vent";
@@ -43195,7 +43195,7 @@
 /turf/simulated/wall/r_wall,
 /area/coldcolony/malta/engineering/atmos)
 "roo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -43333,7 +43333,7 @@
 /obj/item/paper/tcommskey,
 /obj/item/stamp/ce,
 /obj/item/paper/monitorkey,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -43662,7 +43662,7 @@
 /turf/simulated/floor/grass,
 /area/coldcolony/malta/hallway/service/central)
 "rxc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/sign/poster/official/random{
 	pixel_y = 32
 	},
@@ -43735,7 +43735,7 @@
 /area/coldcolony/malta/research/hallway)
 "ryr" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -43831,7 +43831,7 @@
 /area/coldcolony/malta/research/shallway)
 "rAg" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -43876,7 +43876,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Позволяет опустошить трубу дыхательной смеси, отправив её в отходы на повторную фильтрацию";
 	dir = 1;
 	name = "Дыхательную смесь в отходы"
@@ -43968,7 +43968,7 @@
 /turf/simulated/floor/carpet/arcade,
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "rDl" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -43987,7 +43987,7 @@
 	},
 /area/coldcolony/malta/security/permabrig)
 "rDR" = (
-/obj/machinery/atmospherics/unary/tank/carbon_dioxide{
+/obj/machinery/atmospherics/components/unary/tank/carbon_dioxide{
 	dir = 1;
 	name = "Pressure Tank (Gases)";
 	volume = 0
@@ -44041,7 +44041,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/security/lobby)
 "rFb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -44124,7 +44124,7 @@
 	},
 /area/coldcolony/malta/engineering/atmos)
 "rHq" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -44158,7 +44158,7 @@
 	},
 /area/coldcolony/malta/chapel/main)
 "rIv" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -44374,7 +44374,7 @@
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/maintenance/kitchen)
 "rMi" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -44564,7 +44564,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/hallway/cargo_escape/entrance)
 "rQj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -44686,7 +44686,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/hallway/cargo_escape/north)
 "rSC" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -44880,7 +44880,7 @@
 /turf/simulated/floor/plating/asteroid/snow,
 /area/ruin/unpowered/coldcolony_outside)
 "rXT" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkbluefull"
 	},
@@ -44925,7 +44925,7 @@
 /turf/simulated/floor/plating/asteroid,
 /area/coldcolony/ruin/sm_chamber)
 "rZm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -45136,7 +45136,7 @@
 	},
 /area/coldcolony/malta/research/lab)
 "sdq" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -45209,7 +45209,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/quartermaster/ore_production)
 "seO" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/light/small,
@@ -45269,7 +45269,7 @@
 /area/ruin/unpowered/coldcolony_outside)
 "sgb" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 8;
 	volume = 20000
 	},
@@ -45645,7 +45645,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "sqp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -45723,7 +45723,7 @@
 	},
 /area/coldcolony/malta/security/main)
 "srP" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "air_in"
 	},
 /obj/machinery/light/small{
@@ -46139,7 +46139,7 @@
 	},
 /area/coldcolony/malta/security/brig)
 "sAo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "sAD" = (
@@ -46177,7 +46177,7 @@
 "sAW" = (
 /obj/structure/table,
 /obj/item/radio/intercom/locked/prison/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 8
 	},
@@ -47059,7 +47059,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/north)
 "sSr" = (
-/obj/machinery/atmospherics/trinary/filter/co2{
+/obj/machinery/atmospherics/components/trinary/filter/co2{
 	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Углекислого Газа (СO2)";
 	on = 1;
@@ -47484,7 +47484,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/port/central)
 "taH" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт кислород в смеситель для создания дыхательной смеси, которая потом распространяется по станции";
 	name = "Кислород (O2) в дыхательную смесь";
 	on = 1;
@@ -47579,7 +47579,7 @@
 	},
 /area/coldcolony/malta/research/lab)
 "tco" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -47625,7 +47625,7 @@
 /obj/structure/chair/sofa/pew/right{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -47676,7 +47676,7 @@
 	name = "Cell 3 Locker"
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "red"
@@ -47773,7 +47773,7 @@
 "tga" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	target_pressure = 303.325
 	},
 /turf/simulated/floor/plating,
@@ -48096,7 +48096,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/security/permabrig)
 "toa" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт кислород для смешивания с другими газами";
 	dir = 8;
 	name = "Кислород (O2) в смеситель";
@@ -48116,7 +48116,7 @@
 	},
 /area/coldcolony/malta/security/reception)
 "tok" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "arrival"
@@ -48144,7 +48144,7 @@
 /area/coldcolony/malta/security/evidence)
 "ton" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 4;
 	volume = 20000
 	},
@@ -48164,7 +48164,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/explab)
 "toB" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -48403,7 +48403,7 @@
 "ttX" = (
 /obj/structure/table,
 /obj/item/radio/intercom/locked/prison/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 8
 	},
@@ -48597,7 +48597,7 @@
 /area/coldcolony/malta/hallway/service/south)
 "twE" = (
 /obj/item/circuitboard/pandemic,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -48628,7 +48628,7 @@
 /turf/simulated/floor/wood/cherry/cold,
 /area/coldcolony/ruin/abandoned_banya)
 "txq" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -48715,7 +48715,7 @@
 /turf/simulated/floor/carpet/orange,
 /area/coldcolony/malta/bridge/hop)
 "tyX" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -48850,7 +48850,7 @@
 /area/coldcolony/malta/maintenance/servicegen)
 "tBG" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -49212,7 +49212,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/xenobiology)
 "tIL" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -49469,7 +49469,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/coldcolony/malta/bridge/blueshield)
 "tPO" = (
-/obj/machinery/atmospherics/unary/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/unary/tank/nitrous_oxide{
 	volume = 3000
 	},
 /obj/machinery/light{
@@ -49573,7 +49573,7 @@
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/security/magistrateoffice)
 "tRK" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -49955,14 +49955,14 @@
 	color = "#332a2a";
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
 "tYZ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -50037,13 +50037,13 @@
 /obj/structure/window/reinforced{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/coldcolony/malta/bridge/captain)
 "uay" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/light/small{
 	dir = 1
 	},
@@ -50200,7 +50200,7 @@
 /area/coldcolony/malta/quartermaster/qm)
 "ucM" = (
 /obj/machinery/pdapainter,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -50218,7 +50218,7 @@
 /turf/simulated/wall,
 /area/coldcolony/malta/quartermaster/sorting)
 "udf" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/reagent_dispensers/virusfood{
@@ -50299,7 +50299,7 @@
 	},
 /area/coldcolony/malta/hallway/bridge)
 "ufl" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
@@ -50573,7 +50573,7 @@
 	},
 /area/coldcolony/ruin/sm_division)
 "ujt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -50597,7 +50597,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/xenobiology)
 "ujQ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -50624,7 +50624,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkred"
@@ -51647,7 +51647,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -51717,7 +51717,7 @@
 	},
 /area/coldcolony/malta/research/robotics)
 "uIn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -51999,7 +51999,7 @@
 	},
 /area/coldcolony/malta/quartermaster/miningbar)
 "uPc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -52322,7 +52322,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/hallway/bridge)
 "uVn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -52646,7 +52646,7 @@
 	},
 /area/coldcolony/malta/security/reception)
 "vai" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -52815,7 +52815,7 @@
 /turf/simulated/floor/plating/cold,
 /area/shuttle/pirate_corvette)
 "vdL" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/medical/virology)
 "vdR" = (
@@ -52987,7 +52987,7 @@
 	},
 /area/coldcolony/ruin/sm_chamber)
 "vhN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -53354,7 +53354,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/quartermaster/ore_production)
 "voF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -53654,7 +53654,7 @@
 /obj/structure/curtain/open/shower,
 /obj/item/soap/deluxe,
 /obj/item/bikehorn/rubberducky/captain,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/shower/directional/west,
@@ -54355,7 +54355,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/cabin1)
 "vIL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/station_map/directional/east,
@@ -54456,7 +54456,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bridge)
 "vMb" = (
-/obj/machinery/atmospherics/trinary/filter{
+/obj/machinery/atmospherics/components/trinary/filter{
 	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
 	name = "Фильтр Токсинов (Плазма)";
 	on = 1;
@@ -54579,7 +54579,7 @@
 	},
 /area/coldcolony/malta/security/medbay)
 "vOX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurple"
@@ -54699,7 +54699,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/ruin/sm_chamber)
 "vRQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/camera{
@@ -54918,7 +54918,7 @@
 	},
 /area/coldcolony/malta/hallway/service/nw)
 "vWW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -54941,7 +54941,7 @@
 	},
 /area/ruin/unpowered/coldcolony_outside)
 "vXd" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light{
@@ -54964,7 +54964,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/brig)
 "vXE" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "o2_in"
 	},
 /obj/machinery/light/small{
@@ -55101,7 +55101,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -55118,7 +55118,7 @@
 	},
 /area/coldcolony/malta/engineering/atmos)
 "wbz" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -55243,7 +55243,7 @@
 /area/coldcolony/malta/resid_serv/crew_quarters/locker)
 "wet" = (
 /obj/structure/table/reinforced,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/item/stamp/denied,
 /obj/item/stamp/granted{
 	pixel_x = 3;
@@ -55259,7 +55259,7 @@
 	},
 /area/coldcolony/ruin/sm_chamber)
 "wey" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 8;
 	target_pressure = 303.325
 	},
@@ -55940,7 +55940,7 @@
 /turf/simulated/floor/wood/cherry/cold,
 /area/coldcolony/ruin/abandoned_banya)
 "wul" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"
@@ -56222,7 +56222,7 @@
 /area/coldcolony/malta/escape_toilet)
 "wCe" = (
 /obj/machinery/portable_atmospherics/scrubber,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -56235,7 +56235,7 @@
 	},
 /area/coldcolony/malta/security/permabrig)
 "wCl" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -56309,7 +56309,7 @@
 	},
 /area/coldcolony/malta/bridge)
 "wDv" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -56610,7 +56610,7 @@
 	},
 /area/coldcolony/malta/engineering/chief)
 "wId" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plating,
 /area/coldcolony/ruin/sm_lab)
 "wIt" = (
@@ -56696,7 +56696,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/civilian/trading)
 "wJX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -56728,7 +56728,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/security/processing)
 "wKo" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 140;
 	external_pressure_bound_default = 140;
 	name = "server vent";
@@ -56802,7 +56802,7 @@
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/resid_serv/crew_quarters/theatre)
 "wMk" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 1;
 	volume = 20000
 	},
@@ -57575,7 +57575,7 @@
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/cabin1)
 "xaG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -57918,7 +57918,7 @@
 /area/coldcolony/malta/quartermaster/office)
 "xiD" = (
 /obj/structure/table/wood,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/cherry,
@@ -58184,7 +58184,7 @@
 	},
 /area/coldcolony/malta/hallway/cargo_escape/north)
 "xnv" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	desc = "Смешивает кислород и азот, создавая смесь для дыхания на станции";
 	dir = 8;
 	name = "Дыхательный смеситель";
@@ -58484,7 +58484,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/engineering/teg)
 "xtl" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -58663,7 +58663,7 @@
 /turf/simulated/floor/carpet,
 /area/coldcolony/malta/resid_serv/bar/atrium)
 "xwA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "bar"
@@ -58902,7 +58902,7 @@
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/hallway)
 "xAE" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/scrubber,
@@ -59222,7 +59222,7 @@
 "xIA" = (
 /obj/structure/table/wood,
 /obj/item/newspaper,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/cherry,
@@ -59434,7 +59434,7 @@
 /turf/simulated/floor/plasteel,
 /area/coldcolony/malta/research/xenobiology)
 "xMW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -59713,7 +59713,7 @@
 	},
 /area/coldcolony/malta/hallway/service/north)
 "xTV" = (
-/obj/machinery/atmospherics/unary/tank/nitrous_oxide{
+/obj/machinery/atmospherics/components/unary/tank/nitrous_oxide{
 	volume = 3000
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -59849,7 +59849,7 @@
 	},
 /area/coldcolony/malta/security/hos)
 "xXS" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -60191,7 +60191,7 @@
 /turf/simulated/floor/bluegrid,
 /area/coldcolony/malta/turret_protected/ai_upload)
 "yfF" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -60411,7 +60411,7 @@
 /area/coldcolony/malta/hallway/service/east)
 "ylA" = (
 /obj/structure/chair,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkred"

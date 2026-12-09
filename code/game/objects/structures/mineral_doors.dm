@@ -11,6 +11,7 @@
 	armor = list(MELEE = 10, BULLET = 0, LASER = 0, ENERGY = 100, BOMB = 10, BIO = 100, FIRE = 50, ACID = 50)
 	cares_about_temperature = TRUE
 	rad_insulation = RAD_MEDIUM_INSULATION
+	can_atmos_pass = ATMOS_PASS_DENSITY
 	var/initial_state
 	var/state = 0 //closed, 1 == open
 	var/isSwitchingStates = 0
@@ -37,10 +38,9 @@
 /obj/structure/mineral_door/add_debris_element()
 	generate_debris_handler(DEBRIS_SPARKS, -20, 10)
 
-/obj/structure/mineral_door/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/structure/mineral_door/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_loc)
 
 /obj/structure/mineral_door/Bumped(atom/movable/moving_atom)
 	. = ..()
@@ -66,9 +66,6 @@
 		return TRUE
 	if(istype(mover, /obj/effect/beam))
 		return !opacity
-
-/obj/structure/mineral_door/CanAtmosPass(direction)
-	return !density
 
 /obj/structure/mineral_door/proc/TryToSwitchState(atom/user)
 	if(isSwitchingStates)

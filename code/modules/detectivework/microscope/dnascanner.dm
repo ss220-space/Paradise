@@ -6,6 +6,7 @@
 	icon_state = "dna_open"
 	anchored = TRUE
 	density = TRUE
+	circuit = /obj/item/circuitboard/dnaforensics
 
 	var/obj/item/forensics/swab = null
 	var/scanning = 0
@@ -13,11 +14,6 @@
 
 /obj/machinery/dnaforensics/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/dnaforensics(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	update_appearance(UPDATE_ICON)
 
 /obj/machinery/dnaforensics/attackby(obj/item/I, mob/user, params)
@@ -101,6 +97,9 @@
 	remove_sample(user)
 
 /obj/machinery/dnaforensics/update_icon_state()
+	if(panel_open)
+		icon_state = "dna_open_off"
+		return
 	if(scanning)
 		icon_state = "dna_work"
 	else if(swab)
@@ -118,13 +117,13 @@
 		else
 			underlays += emissive_appearance(icon, "dna_lightmask", src)
 
-
 /obj/machinery/dnaforensics/screwdriver_act(mob/user, obj/item/I)
 	if(swab)
+		return NONE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	. = TRUE
-	default_deconstruction_screwdriver(user, "dna_open_off", "dna_open", I)
-	update_appearance(UPDATE_OVERLAYS)
+	update_appearance(UPDATE_ICON)
 
 /obj/machinery/dnaforensics/wrench_act(mob/user, obj/item/I)
 	. = TRUE

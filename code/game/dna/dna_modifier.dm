@@ -64,6 +64,7 @@
 	active_power_usage = 300
 	interact_offline = 1
 	interaction_flags_mouse_drop = NEED_DEXTERITY
+	circuit = /obj/item/circuitboard/clonescanner
 	var/locked = FALSE
 	var/mob/living/carbon/occupant = null
 	var/obj/item/reagent_containers/cup/beaker = null
@@ -82,29 +83,8 @@
 		PREPOSITIONAL = "ДНК-модификаторе",
 	)
 
-/obj/machinery/dna_scannernew/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/clonescanner(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
-
-/obj/machinery/dna_scannernew/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/clonescanner(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
+/obj/machinery/dna_scannernew/upgraded
+	circuit = /obj/item/circuitboard/clonescanner/up
 
 /obj/machinery/dna_scannernew/RefreshParts()
 	scan_level = 0
@@ -231,9 +211,18 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 /obj/machinery/dna_scannernew/screwdriver_act(mob/user, obj/item/I)
 	if(occupant)
 		balloon_alert(user, "панель заблокирована!")
-		return TRUE
-	if(default_deconstruction_screwdriver(user, "[icon_state]_maintenance", "[initial(icon_state)]", I))
-		return TRUE
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/dna_scannernew/update_icon_state()
+	. = ..()
+	if(panel_open)
+		icon_state = "[icon_state]_maintenance"
+	else
+		icon_state = initial(icon_state)
 
 /obj/machinery/dna_scannernew/relaymove(mob/user)
 	if(user.incapacitated)

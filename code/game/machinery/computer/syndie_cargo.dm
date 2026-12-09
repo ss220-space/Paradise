@@ -280,7 +280,7 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 
 		var/turf/T = pick_n_take(spawnTurfs)		//turf we will place it in
 		for(var/obj/machinery/syndiepad/receiving_pad as anything in receivingPads)
-			receiving_pad.use_power(10000 / receiving_pad.power_efficiency)
+			receiving_pad.use_energy(10000 / receiving_pad.power_efficiency)
 			flick("[initial(receiving_pad.icon_state)]-beam", receiving_pad)
 			playsound(get_turf(receiving_pad), 'sound/weapons/emitter2.ogg', 25, TRUE)
 

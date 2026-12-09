@@ -35,6 +35,10 @@
 	name = "AI Chamber"
 	icon_state = "ai_chamber"
 
+/area/station/ai/satellite/chamber/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/block_area_power_fail)
+
 /area/station/ai/satellite
 	name = "AI Satellite"
 	icon_state = "ai"

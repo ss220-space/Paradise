@@ -1,7 +1,7 @@
 /**
  * This section contain the hfr core with all the variables and the Initialize() and Destroy() procs
  */
-/obj/machinery/atmospherics/unary/hypertorus/core
+/obj/machinery/atmospherics/components/unary/hypertorus/core
 	name = "HFR core"
 	desc = "This is the Hypertorus Fusion Reactor core, an advanced piece of technology to finely tune the reaction inside of the machine. It has I/O for cooling gases."
 	circuit = /obj/item/circuitboard/machine/HFR_core
@@ -27,11 +27,11 @@
 	///Stores the informations of the interface machine
 	var/obj/machinery/hypertorus/interface/linked_interface
 	///Stores the information of the moderator input
-	var/obj/machinery/atmospherics/unary/hypertorus/moderator_input/linked_moderator
+	var/obj/machinery/atmospherics/components/unary/hypertorus/moderator_input/linked_moderator
 	///Stores the information of the fuel input
-	var/obj/machinery/atmospherics/unary/hypertorus/fuel_input/linked_input
+	var/obj/machinery/atmospherics/components/unary/hypertorus/fuel_input/linked_input
 	///Stores the information of the waste output
-	var/obj/machinery/atmospherics/unary/hypertorus/waste_output/linked_output
+	var/obj/machinery/atmospherics/components/unary/hypertorus/waste_output/linked_output
 	///Stores the information of the corners of the machine
 	var/list/corners = list()
 	///Stores the three inputs/outputs of the HFR, needed for cracking the parts
@@ -151,7 +151,7 @@
 	///Flags used in the alert proc to select what messages to show when the HFR is delaminating (HYPERTORUS_FLAG_HIGH_POWER_DAMAGE | HYPERTORUS_FLAG_HIGH_FUEL_MIX_MOLE | HYPERTORUS_FLAG_IRON_CONTENT_DAMAGE | HYPERTORUS_FLAG_IRON_CONTENT_INCREASE | HYPERTORUS_FLAG_EMPED)
 	var/warning_damage_flags = NONE
 
-/obj/machinery/atmospherics/unary/hypertorus/core/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/Initialize(mapload)
 	. = ..()
 	internal_fusion = new
 	internal_fusion.volume = 5000
@@ -164,7 +164,7 @@
 	var/static/list/turf_traits = list(TRAIT_SECLUDED_LOCATION)
 	AddElement(/datum/element/give_turf_traits, turf_traits)
 
-/obj/machinery/atmospherics/unary/hypertorus/core/Destroy()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/Destroy()
 	unregister_signals(TRUE)
 	if(internal_fusion)
 		internal_fusion = null
@@ -184,7 +184,7 @@
 	machine_parts = null
 	return..()
 
-/obj/machinery/atmospherics/unary/hypertorus/core/on_deconstruction(disassembled)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/on_deconstruction(disassembled)
 	var/turf/local_turf = get_turf(loc)
 	var/datum/gas_mixture/to_release = moderator_internal || internal_fusion
 	if(to_release == moderator_internal)
@@ -201,7 +201,7 @@
 	linked_interface = null
 	return ..()
 
-/obj/machinery/atmospherics/unary/hypertorus/core/crowbar_deconstruction_act(mob/living/user, obj/item/tool, internal_pressure = 0)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/crowbar_deconstruction_act(mob/living/user, obj/item/tool, internal_pressure = 0)
 	internal_pressure = max(internal_fusion.return_pressure(), moderator_internal.return_pressure())
 	if(internal_pressure)
 		atom_say("WARNING - Core can contain hazardous gases, deconstruct with caution!")

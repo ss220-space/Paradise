@@ -18,6 +18,7 @@
 	icon_state = "mining"
 	density = TRUE
 	anchored = TRUE
+	circuit = /obj/item/circuitboard/mining_equipment_vendor
 	var/obj/item/card/id/inserted_id
 	var/list/categories = list(
 		"Gear",
@@ -43,16 +44,6 @@
 
 /obj/machinery/mineral/equipment_vendor/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mining_equipment_vendor(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
-
-/obj/machinery/mineral/equipment_vendor/Initialize(mapload)
-	. = ..()
 	prize_list = list()
 	for(var/category in categories)
 		prize_list[category] = GLOB.mining_vendor_items[category]
@@ -71,6 +62,9 @@
 		remove_id()
 
 /obj/machinery/mineral/equipment_vendor/update_icon_state()
+	if(panel_open)
+		icon_state = "[initial(icon_state)]-open"
+		return
 	if(powered())
 		icon_state = initial(icon_state)
 	else
@@ -197,7 +191,10 @@
 	return ..()
 
 /obj/machinery/mineral/equipment_vendor/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, "mining-open", "mining", I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/mineral/equipment_vendor/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -299,6 +296,7 @@
 		"Miscellaneous",
 		"Extra",
 	)
+	circuit = /obj/item/circuitboard/mining_equipment_vendor/golem
 
 /obj/machinery/mineral/equipment_vendor/golem/get_ru_names()
 	return alist(
@@ -312,16 +310,6 @@
 
 /obj/machinery/mineral/equipment_vendor/golem/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mining_equipment_vendor/golem(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
-
-/obj/machinery/mineral/equipment_vendor/golem/Initialize(mapload)
-	. = ..()
 	desc += "\nПохоже, добавлены новые позиции."
 
 /**********************Mining Equiment Vendor (Gulag)**************************/
@@ -330,6 +318,7 @@
 	name = "labor camp equipment vendor"
 	desc = "Оборудование для отбросов. Очки, полученные в печке, можно потратить здесь."
 	categories = list("Scum")
+	circuit = /obj/item/circuitboard/mining_equipment_vendor/labor
 
 /obj/machinery/mineral/equipment_vendor/labor/get_ru_names()
 	return alist(
@@ -340,16 +329,6 @@
 		INSTRUMENTAL = "раздатчиком снаряжения каторги",
 		PREPOSITIONAL = "раздатчике снаряжения каторги",
 	)
-
-/obj/machinery/mineral/equipment_vendor/labor/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mining_equipment_vendor/labor(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
 
 /**********************Mining Equipment Datum**************************/
 

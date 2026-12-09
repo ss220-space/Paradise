@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/binary/temperature_gate
+/obj/machinery/atmospherics/components/binary/temperature_gate
 	name = "temperature gate"
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/temperature_gate.dmi'
 	icon_state = "map"
@@ -14,24 +14,24 @@
 
 	var/inverted = FALSE
 
-/obj/machinery/atmospherics/binary/temperature_gate/can_be_pulled(user, grab_state, force, show_message)
+/obj/machinery/atmospherics/components/binary/temperature_gate/can_be_pulled(user, grab_state, force, show_message)
 	return FALSE
 
-/obj/machinery/atmospherics/binary/temperature_gate/CtrlClick(mob/living/user)
+/obj/machinery/atmospherics/components/binary/temperature_gate/CtrlClick(mob/living/user)
 	if(can_use_shortcut(user))
 		toggle(user)
 		investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
 	return ..()
 
-/obj/machinery/atmospherics/binary/temperature_gate/examine(mob/user)
+/obj/machinery/atmospherics/components/binary/temperature_gate/examine(mob/user)
 	. = ..()
 	. += span_notice("A toggleable gate that compares the temperature on the interface with the incoming gas and allows it to pass if it is [inverted ? "is higher than" : "is lower than"] the set temperature.")
 	. += span_notice("It is currently set to [target_temperature] K and is [on ? "on" : "off"].")
 
-/obj/machinery/atmospherics/binary/temperature_gate/update_icon_state()
+/obj/machinery/atmospherics/components/binary/temperature_gate/update_icon_state()
 	icon_state = "[on ? "on" : "off"]"
 
-/obj/machinery/atmospherics/binary/temperature_gate/update_underlays()
+/obj/machinery/atmospherics/components/binary/temperature_gate/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/tile = get_turf(src)
@@ -40,7 +40,7 @@
 		add_underlay(tile, node1, turn(dir, 180))
 		add_underlay(tile, node2, dir)
 
-/obj/machinery/atmospherics/binary/temperature_gate/multitool_act(mob/living/user, obj/item/I)
+/obj/machinery/atmospherics/components/binary/temperature_gate/multitool_act(mob/living/user, obj/item/I)
 	. = ..()
 	if(inverted)
 		to_chat(user, span_notice("You set [src] to normal operation mode."))
@@ -50,7 +50,7 @@
 		inverted = TRUE
 
 
-/obj/machinery/atmospherics/binary/temperature_gate/process_atmos(seconds)
+/obj/machinery/atmospherics/components/binary/temperature_gate/process_atmos(seconds)
 	if((stat & (NOPOWER|BROKEN)) || !on)
 		return FALSE
 
@@ -78,7 +78,7 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/binary/temperature_gate/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/binary/temperature_gate/attack_hand(mob/user)
 	if(..())
 		return
 
@@ -89,19 +89,19 @@
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/temperature_gate/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/binary/temperature_gate/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/temperature_gate/ui_state(mob/user)
+/obj/machinery/atmospherics/components/binary/temperature_gate/ui_state(mob/user)
 	return GLOB.default_state
 
-/obj/machinery/atmospherics/binary/temperature_gate/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/binary/temperature_gate/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AtmosTemperatureGate", name)
 		ui.open()
 
-/obj/machinery/atmospherics/binary/temperature_gate/ui_data(mob/user)
+/obj/machinery/atmospherics/components/binary/temperature_gate/ui_data(mob/user)
 	var/list/data = list(
 		"on" = on,
 		"inverted" = inverted,
@@ -112,7 +112,7 @@
 	)
 	return data
 
-/obj/machinery/atmospherics/binary/temperature_gate/ui_act(action, list/params)
+/obj/machinery/atmospherics/components/binary/temperature_gate/ui_act(action, list/params)
 	if(..())
 		return
 

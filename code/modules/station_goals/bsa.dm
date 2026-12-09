@@ -417,7 +417,7 @@ GLOBAL_LIST_EMPTY(BSA_modes_list)
 	last_fire_time = world.time / 10
 	if(!mode)
 		return
-	use_power(mode.power_use)
+	use_energy(mode.power_use)
 	reload_cooldown = mode.reload_duration
 
 /obj/machinery/bsa/full/proc/calibrate()

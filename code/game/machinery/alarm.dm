@@ -35,7 +35,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	anchored = TRUE
 	idle_power_usage = 4
 	active_power_usage = 8
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	req_access = list(ACCESS_ATMOSPHERICS, ACCESS_ENGINE_EQUIP)
 	max_integrity = 250
 	integrity_failure = 80
@@ -276,7 +276,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			var/energy_used = max(abs(heat_capacity * (gas.temperature() - alarm.target_temperature) ), MAX_ENERGY_CHANGE)
 
 			//Use power.  Assuming that each power unit represents 1000 watts....
-			alarm.use_power(energy_used / 1000, ENVIRON)
+			alarm.use_energy(energy_used / 1000, AREA_USAGE_ENVIRON)
 
 			//We need to cool ourselves.
 			if(heat_capacity)

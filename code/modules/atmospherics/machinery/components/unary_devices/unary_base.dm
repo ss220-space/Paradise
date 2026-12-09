@@ -1,142 +1,50 @@
-/obj/machinery/atmospherics/unary
+/obj/machinery/atmospherics/components/unary
+	icon = 'icons/obj/machines/atmospherics/unary_devices.dmi'
+	dir = SOUTH
 	initialize_directions = SOUTH
-	/// The current air contents of this device
-	var/datum/gas_mixture/air_contents
-	/// Our one pipe node (we're unary)
-	var/obj/machinery/atmospherics/node
-	/// The pipenet we are plugged into
-	var/datum/pipeline/parent
+	device_type = UNARY
+	pipe_flags = PIPING_ONE_PER_TURF
+	construction_type = /obj/item/pipe/directional
+	///Unique id of the device
+	var/uid
+	///Increases to prevent duplicated Ids
+	var/static/gl_uid = 1
 
-/obj/machinery/atmospherics/unary/Initialize(mapload)
-	. = ..()
+/obj/machinery/atmospherics/components/unary/set_init_directions()
 	initialize_directions = dir
-	air_contents = new
-	air_contents.volume = 200
 
-/obj/machinery/atmospherics/unary/Destroy()
-	if(node)
-		node.disconnect(src)
-		node = null
-		nullifyPipenet(parent)
-	return ..()
-
-/obj/machinery/atmospherics/unary/atmos_init()
+/obj/machinery/atmospherics/components/unary/on_construction(mob/user)
 	..()
-	for(var/obj/machinery/atmospherics/target in get_step(src, dir))
-		if(target.initialize_directions & get_dir(target, src))
-			var/c = check_connect_types(target,src)
-			if(c)
-				target.connected_to = c
-				src.connected_to = c
-				node = target
-				break
+	update_appearance()
 
-	update_icon()
-	update_underlays()
+/obj/machinery/atmospherics/components/unary/click_alt(mob/living/beno)
+	beno.handle_ventcrawl(src)
+	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/unary/default_change_direction_wrench(mob/user, obj/item/wrench/W)
-	if(..())
-		initialize_directions = dir
-		if(node)
-			node.disconnect(src)
-		node = null
-		nullifyPipenet(parent)
-		atmos_init()
-		if(node)
-			node.atmos_init()
-			node.addMember(src)
-		build_network()
-		. = 1
+/obj/machinery/atmospherics/components/unary/proc/assign_uid_vents()
+	uid = num2text(gl_uid++)
+	return uid
 
-/obj/machinery/atmospherics/unary/build_network(remove_deferral = FALSE)
-	if(!parent && node)
-		parent = new /datum/pipeline()
-		parent.build_pipeline(src)
-	..()
-
-/obj/machinery/atmospherics/unary/disconnect(obj/machinery/atmospherics/reference)
-	if(reference == node)
-		if(istype(node, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
-		node = null
-	update_icon()
-
-/obj/machinery/atmospherics/unary/nullifyPipenet(datum/pipeline/P)
-	..()
-	if(!P)
+/obj/machinery/atmospherics/components/unary/proc/change_pipe_connection(disconnect)
+	if(disconnect)
+		disconnect_pipes()
 		return
-	if(P == parent)
-		parent.other_airs -= air_contents
-		parent = null
+	connect_pipes()
 
-/obj/machinery/atmospherics/unary/returnPipenetAir()
-	return air_contents
+/obj/machinery/atmospherics/components/unary/proc/connect_pipes()
+	var/obj/machinery/atmospherics/node1 = nodes[1]
+	atmos_init()
+	node1 = nodes[1]
+	if(node1)
+		node1.atmos_init()
+		node1.add_member(src)
+	SSair.add_to_rebuild_queue(src)
 
-/obj/machinery/atmospherics/unary/pipeline_expansion()
-	return list(node)
-
-/obj/machinery/atmospherics/unary/setPipenet(datum/pipeline/P)
-	parent = P
-
-/obj/machinery/atmospherics/unary/returnPipenet()
-	return parent
-
-/obj/machinery/atmospherics/unary/return_pipenets()
-	return list(parent)
-
-/obj/machinery/atmospherics/unary/replacePipenet(datum/pipeline/Old, datum/pipeline/New)
-	if(Old == parent)
-		parent = New
-
-/obj/machinery/atmospherics/unary/unsafe_pressure_release(mob/user, pressure)
-	. = ..()
-
-	var/turf/T = get_turf(src)
-	if(!T)
-		return
-
-	var/lost = pressure * CELL_VOLUME / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
-
-	var/datum/gas_mixture/to_release = air_contents.remove(lost)
-	T.blind_release_air(to_release)
-
-/**
- * Handles machinery deconstruction and unsafe pressure release
- */
-/obj/machinery/atmospherics/unary/proc/crowbar_deconstruction_act(mob/living/user, obj/item/tool, internal_pressure = 0)
-	if(!panel_open)
-		balloon_alert(user, "open panel!")
-		return ITEM_INTERACT_SUCCESS
-
-	var/unsafe_wrenching = FALSE
-	var/filled_pipe = FALSE
-	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/environment_air = location.get_air()
-
-	var/datum/gas_mixture/inside_air = air_contents
-	if(inside_air.total_moles() > 0 || internal_pressure)
-		filled_pipe = TRUE
-	if(!node || (istype(node, /obj/machinery/atmospherics/unary/portables_connector)))
-		internal_pressure = internal_pressure > air_contents.return_pressure() ? internal_pressure : air_contents.return_pressure()
-
-	if(!filled_pipe)
-		return default_deconstruction_crowbar(user, tool)
-
-	to_chat(user, span_notice("You begin to unfasten \the [src]..."))
-
-	internal_pressure -= environment_air.return_pressure()
-
-	if(internal_pressure > 2 * ONE_ATMOSPHERE)
-		to_chat(user, span_warning("As you begin deconstructing \the [src] a gush of air blows in your face... maybe you should reconsider?"))
-		unsafe_wrenching = TRUE
-
-	if(!do_after(user, 2 SECONDS, src))
-		return
-	if(unsafe_wrenching)
-		unsafe_pressure_release(user, internal_pressure)
-	tool.play_tool_sound(src, 50)
-	deconstruct(TRUE)
-	return ITEM_INTERACT_SUCCESS
-
-/obj/machinery/atmospherics/unary/return_analyzable_air()
-	return air_contents
+/obj/machinery/atmospherics/components/unary/proc/disconnect_pipes()
+	var/obj/machinery/atmospherics/node1 = nodes[1]
+	if(node1)
+		if(src in node1.nodes) //Only if it's actually connected. On-pipe version would is one-sided.
+			node1.disconnect(src)
+		nodes[1] = null
+	if(parents[1])
+		nullify_pipenet(parents[1])

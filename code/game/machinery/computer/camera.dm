@@ -70,7 +70,7 @@
 		// Turn on the console
 		if(length(concurrent_users) == 1 && is_living)
 			playsound(src, 'sound/machines/terminal_on.ogg', 25, FALSE)
-			use_power(active_power_usage)
+			use_energy(active_power_usage)
 		// Open UI
 		ui = new(user, src, "CameraConsole", name)
 		ui.open()
@@ -244,6 +244,10 @@
 	icon_keyboard = null
 	density = FALSE
 	circuit = /obj/item/circuitboard/camera/telescreen
+
+/obj/machinery/computer/security/telescreen/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/weld_repairable)
 
 /obj/machinery/computer/security/telescreen/multitool_act(mob/user, obj/item/I)
 	. = TRUE

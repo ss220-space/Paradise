@@ -9,6 +9,7 @@
 	density = TRUE
 	anchored = TRUE
 	idle_power_usage = 40
+	circuit = /obj/item/circuitboard/biogenerator
 	/// Is the biogenerator curretly grinding up plants?
 	var/processing = FALSE
 	/// The container that is used to store reagents from certain products.
@@ -33,13 +34,6 @@
 /obj/machinery/biogenerator/Initialize(mapload)
 	. = ..()
 	files = new(src)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/biogenerator(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
 
 /obj/machinery/biogenerator/Destroy()
 	QDEL_NULL(container)
@@ -85,12 +79,13 @@
 		icon_state = "biogen-work"
 
 /obj/machinery/biogenerator/screwdriver_act(mob/living/user, obj/item/I)
-	if(!default_deconstruction_screwdriver(user, "biogen-empty-o", "biogen-empty", I))
-		return FALSE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 	if(container)
 		container.forceMove(loc)
 		container = null
-	return TRUE
 
 /obj/machinery/biogenerator/crowbar_act(mob/living/user, obj/item/I)
 	return default_deconstruction_crowbar(user, I)
@@ -275,7 +270,7 @@
 
 	stored_plants.Cut()
 	playsound(loc, 'sound/machines/blender.ogg', 50, TRUE)
-	use_power(plants_processed * 150)
+	use_energy(plants_processed * 150)
 	addtimer(CALLBACK(src, PROC_REF(biogenerator_end_processing)), (plants_processed * 5) / productivity)
 
 /obj/machinery/biogenerator/proc/biogenerator_end_processing()

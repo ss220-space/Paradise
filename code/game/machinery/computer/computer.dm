@@ -9,7 +9,6 @@
 	integrity_failure = 100
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 40, ACID = 20)
 	interaction_flags_mouse_drop = NEED_HANDS | ALLOW_RESTING
-	var/obj/item/circuitboard/circuit = null //if circuit==null, computer can't disassembly
 	var/obj/structure/computerframe/frame = /obj/structure/computerframe
 	var/icon_keyboard = "generic_key"
 	var/icon_screen = "generic"

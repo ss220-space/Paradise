@@ -1,6 +1,6 @@
 #define SCRUBBER_IDLE_POWER_USAGE 10
 
-/obj/machinery/atmospherics/unary/vent_scrubber
+/obj/machinery/atmospherics/components/unary/vent_scrubber
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_scrubber.dmi'
 	icon_state = "map_scrubber"
 
@@ -52,24 +52,24 @@
 	)
 
 
-/obj/machinery/atmospherics/unary/vent_scrubber/on
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on
 	on = TRUE
 	filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide= TRUE, /datum/gas/plasma = TRUE)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/on_tox
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on_tox
 	on = TRUE
 	filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide = TRUE)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/Initialize(mapload)
 	. = ..()
 	icon = null
 	asign_new_area(get_area(src))
 
-/obj/machinery/atmospherics/unary/vent_scrubber/atmos_init()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/atmos_init()
 	..()
 	check_turfs()
 
-/obj/machinery/atmospherics/unary/vent_scrubber/proc/asign_new_area(area/area)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/asign_new_area(area/area)
 	var/area/cached_current_area = current_area
 	if(cached_current_area)
 		cached_current_area.air_scrubs -= src
@@ -82,16 +82,16 @@
 	current_area = area
 	update_appearance(UPDATE_NAME)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/Destroy()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/Destroy()
 	asign_new_area(null)
 	return ..()
 
-/obj/machinery/atmospherics/unary/vent_scrubber/examine(mob/user)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/examine(mob/user)
 	. = ..()
 	if(welded)
 		. += span_notice("It seems welded shut.")
 
-/obj/machinery/atmospherics/unary/vent_scrubber/auto_use_power()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/auto_use_power()
 	if(!powered(power_channel))
 		return 0
 	if(!on || welded)
@@ -108,14 +108,14 @@
 
 	if(widenet)
 		amount += amount * (length(adjacent_turfs) * (length(adjacent_turfs) / 2))
-	use_power(amount, power_channel)
+	use_energy(amount, power_channel)
 	return 1
 
-/obj/machinery/atmospherics/unary/vent_scrubber/update_name(updates)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/update_name(updates)
 	. = ..()
 	name = "[current_area.name] Air Scrubber #[current_area.air_scrubs.Find(src)]"
 
-/obj/machinery/atmospherics/unary/vent_scrubber/update_overlays()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/update_overlays()
 	. = ..()
 	SET_PLANE_IMPLICIT(src, FLOOR_PLANE)
 	if(!check_icon_cache())
@@ -138,7 +138,7 @@
 	. += SSair.icon_manager.get_atmos_icon("device", state = scrubber_icon)
 	update_pipe_image()
 
-/obj/machinery/atmospherics/unary/vent_scrubber/update_underlays()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -153,7 +153,7 @@
 				add_underlay(T, direction = dir)
 
 
-/obj/machinery/atmospherics/unary/vent_scrubber/get_data()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/get_data()
 	var/list/data = list(
 		"name" = name,
 		"machine_type" = "AScr",
@@ -166,7 +166,7 @@
 
 	return data
 
-/obj/machinery/atmospherics/unary/vent_scrubber/update_params(list/params)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/update_params(list/params)
 	if(stat & (NOPOWER|BROKEN))
 		return
 
@@ -210,7 +210,7 @@
 
 	update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/process_atmos(seconds)
 	if(widenet)
 		check_turfs()
 
@@ -233,13 +233,13 @@
 
 //we populate a list of turfs with nonatmos-blocked cardinal turfs AND
 //	diagonal turfs that can share atmos with *both* of the cardinal turfs
-/obj/machinery/atmospherics/unary/vent_scrubber/proc/check_turfs()
+/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/check_turfs()
 	adjacent_turfs.Cut()
 	var/turf/turf = loc
 	if(istype(turf))
 		adjacent_turfs = turf.GetAtmosAdjacentTurfs(TRUE)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/proc/scrub(turf/simulated/tile)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/scrub(turf/simulated/tile)
 	if(!tile || !istype(tile))
 		return FALSE
 
@@ -249,7 +249,7 @@
 	var/datum/milla_safe/vent_scrubber_process/milla = new()
 	milla.invoke_async(src, tile)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/proc/should_scrub(datum/gas_mixture/environment)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/proc/should_scrub(datum/gas_mixture/environment)
 	if(!scrubbing)
 		return FALSE
 
@@ -313,12 +313,12 @@
 
 #undef MINIMUM_MOLES_TO_SCRUB
 
-/obj/machinery/atmospherics/unary/vent_scrubber/power_change(forced = FALSE)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/power_change(forced = FALSE)
 	if(!..())
 		return
 	update_icon()
 
-/obj/machinery/atmospherics/unary/vent_scrubber/attack_alien(mob/user)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/attack_alien(mob/user)
 	if(!welded || !do_after(user, 2 SECONDS, src))
 		return
 	user.visible_message(
@@ -329,7 +329,7 @@
 	set_welded(FALSE)
 	playsound(loc, 'sound/weapons/bladeslice.ogg', 100, TRUE)
 
-/obj/machinery/atmospherics/unary/vent_scrubber/welder_act(mob/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/vent_scrubber/welder_act(mob/user, obj/item/I)
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return .

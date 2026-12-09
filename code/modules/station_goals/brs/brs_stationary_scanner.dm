@@ -38,6 +38,7 @@
 	// That's per second
 	idle_power_usage = 6000
 	active_power_usage = 10000
+	circuit = /obj/item/circuitboard/brs_stationary_scanner
 	var/switched_off_power_usage = 20
 	/// Is there enough power in the powernet.
 	var/cable_powered = FALSE
@@ -82,11 +83,10 @@
 
 	GLOB.bluespace_rifts_scanner_list.Add(src)
 	GLOB.poi_list |= src
-	new_component_parts()
 	connect_to_network()
 	update_icon(UPDATE_ICON_STATE)
 
-/obj/machinery/power/port_gen/should_have_node()
+/obj/machinery/power/brs_stationary_scanner/should_have_node()
 	return TRUE
 
 /obj/machinery/power/brs_stationary_scanner/Destroy()
@@ -175,9 +175,6 @@
 	if(panel_open)
 		. += image(icon, "[initial(icon_state)]-panel")
 
-/obj/machinery/power/brs_stationary_scanner/power_change(forced = FALSE)
-	return
-
 /obj/machinery/power/brs_stationary_scanner/proc/on_power_change()
 	if(!cable_powered)
 		SStgui.close_uis(src)
@@ -194,18 +191,18 @@
 	SStgui.close_uis(src)
 
 /obj/machinery/power/brs_stationary_scanner/screwdriver_act(mob/living/user, obj/item/I)
-	. = TRUE
-
 	// It's a large machine, add a delay
 	user.visible_message(
 		"[user] начина[PLUR_ET_YUT(user)] [panel_open ? "за" : "от"]кручивать панель [src].",
 		"Вы начинаете [panel_open ? "за" : "от"]кручивать панель [src]."
 	)
 	if(!I.use_tool(src, user, 3 SECONDS, volume = I.tool_volume))
-		return
+		return ITEM_INTERACT_BLOCKING
 
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_OVERLAYS)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/power/brs_stationary_scanner/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -262,24 +259,6 @@
 	add_fingerprint(user)
 	ui_interact(user)
 	return TRUE
-
-/obj/machinery/power/brs_stationary_scanner/proc/new_component_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/brs_stationary_scanner(null)
-
-	component_parts += new /obj/item/stack/sheet/metal(null, 30)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal(null, 4)
-
-	for(var/i in 1 to 8)
-		component_parts += new /obj/item/stock_parts/capacitor/super(null)
-
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-
-	for(var/i in 1 to 10)
-		component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-
-	RefreshParts()
 
 /obj/machinery/power/brs_stationary_scanner/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)

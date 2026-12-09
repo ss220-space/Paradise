@@ -7,6 +7,7 @@
 	plane = FLOOR_PLANE
 	layer = WIRE_TERMINAL_LAYER // A bit above wires
 	resistance_flags = INDESTRUCTIBLE
+	can_change_cable_layer = TRUE
 	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
 
 /obj/machinery/power/reactor_power/get_ru_names()

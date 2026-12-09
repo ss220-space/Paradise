@@ -46,7 +46,7 @@
 /obj/machinery/embedded_controller/radio
 	icon = 'icons/obj/machines/airlock_machines.dmi'
 	icon_state = "airlock_control_standby"
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 
 	var/id_tag
 	//var/radio_power_use = 50 //power used to xmit signals
@@ -77,7 +77,7 @@
 /obj/machinery/embedded_controller/radio/post_signal(datum/signal/signal, filter = null)
 	signal.transmission_method = TRANSMISSION_RADIO
 	if(radio_connection)
-		//use_power(radio_power_use)	//neat idea, but causes way too much lag.
+		//use_energy(radio_power_use)	//neat idea, but causes way too much lag.
 		return radio_connection.post_signal(src, signal, filter)
 	else
 		qdel(signal)

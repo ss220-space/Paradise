@@ -2,7 +2,7 @@
 #define INTERNAL_PRESSURE_BOUND 0
 #define DEFAULT_PRESSURE_CHECKS ONLY_CHECK_EXT_PRESSURE
 
-/obj/machinery/atmospherics/unary/vent_pump
+/obj/machinery/atmospherics/components/unary/vent_pump
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
 	icon_state = "map_vent"
 
@@ -41,22 +41,22 @@
 
 	connect_types = list(CONNECT_TYPE_NORMAL, CONNECT_TYPE_SUPPLY) //connects to regular and supply pipes
 
-/obj/machinery/atmospherics/unary/vent_pump/on
+/obj/machinery/atmospherics/components/unary/vent_pump/on
 	on = TRUE
 	icon_state = "map_vent_out"
 
-/obj/machinery/atmospherics/unary/vent_pump/siphon
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon
 	releasing = FALSE
 
-/obj/machinery/atmospherics/unary/vent_pump/siphon/on
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on
 	on = TRUE
 	icon_state = "map_vent_in"
 
-/obj/machinery/atmospherics/unary/vent_pump/high_volume
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume
 	name = "large air vent"
-	power_channel = EQUIP
+	power_channel = AREA_USAGE_EQUIP
 
-/obj/machinery/atmospherics/unary/vent_pump/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/vent_pump/Initialize(mapload)
 	. = ..()
 	GLOB.all_vent_pumps += src
 	icon = null
@@ -64,13 +64,13 @@
 		register_id(id_tag, src, GLOB.pumps_by_tag)
 	asign_new_area(get_area(src))
 
-/obj/machinery/atmospherics/unary/vent_pump/Destroy()
+/obj/machinery/atmospherics/components/unary/vent_pump/Destroy()
 	GLOB.all_vent_pumps -= src
 	if(id_tag && weak_reference == GLOB.pumps_by_tag[id_tag])
 		GLOB.pumps_by_tag -= id_tag
 	return ..()
 
-/obj/machinery/atmospherics/unary/vent_pump/proc/asign_new_area(area/area)
+/obj/machinery/atmospherics/components/unary/vent_pump/proc/asign_new_area(area/area)
 	var/area/cached_current_area = current_area
 	if(cached_current_area)
 		cached_current_area.air_vents -= src
@@ -83,19 +83,19 @@
 	current_area = area
 	update_appearance(UPDATE_NAME)
 
-/obj/machinery/atmospherics/unary/vent_pump/Destroy()
+/obj/machinery/atmospherics/components/unary/vent_pump/Destroy()
 	asign_new_area(null)
 	. = ..()
 
-/obj/machinery/atmospherics/unary/vent_pump/high_volume/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/Initialize(mapload)
 	. = ..()
 	air_contents.volume = 1000
 
-/obj/machinery/atmospherics/unary/vent_pump/update_name(updates)
+/obj/machinery/atmospherics/components/unary/vent_pump/update_name(updates)
 	name = "[current_area.name] Vent Pump #[current_area.air_vents.Find(src)]"
 	. = ..()
 
-/obj/machinery/atmospherics/unary/vent_pump/update_overlays()
+/obj/machinery/atmospherics/components/unary/vent_pump/update_overlays()
 	. = ..()
 	SET_PLANE_IMPLICIT(src, FLOOR_PLANE)
 	if(!check_icon_cache())
@@ -121,7 +121,7 @@
 
 	update_pipe_image()
 
-/obj/machinery/atmospherics/unary/vent_pump/update_underlays()
+/obj/machinery/atmospherics/components/unary/vent_pump/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -135,7 +135,7 @@
 			else
 				add_underlay(T, direction = dir)
 
-/obj/machinery/atmospherics/unary/vent_pump/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/vent_pump/process_atmos(seconds)
 	if(stat & (NOPOWER|BROKEN))
 		return FALSE
 
@@ -207,7 +207,7 @@
 
 //Radio remote control
 
-/obj/machinery/atmospherics/unary/vent_pump/get_data()
+/obj/machinery/atmospherics/components/unary/vent_pump/get_data()
 	var/list/data = list(
 		"name" = name,
 		"machine_type" = "AVP",
@@ -220,7 +220,7 @@
 	)
 	return data
 
-/obj/machinery/atmospherics/unary/vent_pump/update_params(list/params)
+/obj/machinery/atmospherics/components/unary/vent_pump/update_params(list/params)
 	if(stat & (NOPOWER|BROKEN))
 		return
 
@@ -285,7 +285,7 @@
 		)
 	update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/unary/vent_pump/attack_alien(mob/user)
+/obj/machinery/atmospherics/components/unary/vent_pump/attack_alien(mob/user)
 	if(!welded || !do_after(user, 2 SECONDS, src))
 		return
 	user.visible_message(
@@ -296,7 +296,7 @@
 	set_welded(FALSE)
 	playsound(loc, 'sound/weapons/bladeslice.ogg', 100, TRUE)
 
-/obj/machinery/atmospherics/unary/vent_pump/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/unary/vent_pump/attackby(obj/item/I, mob/user, params)
 	. = ..()
 
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))
@@ -314,7 +314,7 @@
 			return .
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-/obj/machinery/atmospherics/unary/vent_pump/screwdriver_act(mob/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/vent_pump/screwdriver_act(mob/user, obj/item/I)
 	if(welded)
 		return FALSE
 	. = TRUE
@@ -328,7 +328,7 @@
 		"You hear a screwdriver.",
 	)
 
-/obj/machinery/atmospherics/unary/vent_pump/welder_act(mob/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/vent_pump/welder_act(mob/user, obj/item/I)
 	. = TRUE
 	if(!I.tool_use_check(user, 0))
 		return .
@@ -347,7 +347,7 @@
 			span_notice("You unweld [src]!"),
 		)
 
-/obj/machinery/atmospherics/unary/vent_pump/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/unary/vent_pump/attack_hand(mob/user)
 	if(welded || !open)
 		return ..()
 
@@ -361,12 +361,12 @@
 			thing.forceMove(our_turf)
 			user.put_in_hands(thing, ignore_anim = FALSE)
 
-/obj/machinery/atmospherics/unary/vent_pump/examine(mob/user)
+/obj/machinery/atmospherics/components/unary/vent_pump/examine(mob/user)
 	. = ..()
 	if(welded)
 		. += span_notice("It seems welded shut.")
 
-/obj/machinery/atmospherics/unary/vent_pump/power_change(forced = FALSE)
+/obj/machinery/atmospherics/components/unary/vent_pump/power_change(forced = FALSE)
 	if(!..())
 		return
 	update_icon()

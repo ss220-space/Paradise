@@ -14,6 +14,7 @@
 	icon_state = "relay"
 	// This starts as off so you cant make cores as hot spares
 	active = FALSE
+	circuit = /obj/item/circuitboard/tcomms/relay
 	/// The host core for this relay
 	var/obj/machinery/tcomms/core/linked_core
 	/// ID of the hub to auto link to
@@ -40,7 +41,6 @@
  */
 /obj/machinery/tcomms/relay/Initialize(mapload)
 	. = ..()
-	component_parts += new /obj/item/circuitboard/tcomms/relay(null)
 	if(check_power_on())
 		active = TRUE
 	else

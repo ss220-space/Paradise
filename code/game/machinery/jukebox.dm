@@ -246,10 +246,14 @@
 	if(machine_stat & BROKEN)
 		return
 	set_machine_stat(machine_stat | BROKEN)
-	idle_power_usage = 0
-	active_power_usage = 0
+	update_mode_power_usage(IDLE_POWER_USE, 0)
+	update_mode_power_usage(ACTIVE_POWER_USE, 0)
 	stop_music()
 	update_appearance()
+
+/obj/machinery/jukebox/on_set_is_operational(old_value)
+	if(!is_operational)
+		stop_music()
 
 /obj/machinery/jukebox/no_access
 	req_access = null

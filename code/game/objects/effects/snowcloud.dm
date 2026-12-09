@@ -58,7 +58,7 @@
 		var/turf/T = get_turf(get_step(src, potential))
 		if(isspaceturf(T) || T.density)
 			continue
-		if(!CanAtmosPass(potential) || !T.CanAtmosPass(turn(potential, 180)))
+		if(!can_atmos_pass(potential) || !T.can_atmos_pass(turn(potential, 180)))
 			continue
 		if(parent_machine.make_snowcloud(T))
 			return

@@ -14,23 +14,16 @@
 	dir = EAST
 	icon = 'icons/obj/mecha/mech_bay.dmi'
 	icon_state = "recharge_port"
+	circuit = /obj/item/circuitboard/mech_recharger
 	var/obj/mecha/recharging_mecha
 	var/obj/machinery/computer/mech_bay_power_console/recharge_console
-	var/max_charge = 50
+	///Power unit per second to charge by
+	var/recharge_power = 0.025 * STANDARD_CELL_RATE
 	var/on = 0
 	var/turf/recharging_turf = null
 
 /obj/machinery/mech_bay_recharge_port/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mech_recharger(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
 	update_recharge_turf()
 
 /obj/machinery/mech_bay_recharge_port/Destroy()
@@ -45,18 +38,8 @@
 /obj/machinery/mech_bay_recharge_port/proc/update_recharge_turf()
 	recharging_turf = get_step(loc, dir)
 
-/obj/machinery/mech_bay_recharge_port/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/mech_recharger(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
-	update_recharge_turf()
+/obj/machinery/mech_bay_recharge_port/upgraded
+	circuit = /obj/item/circuitboard/mech_recharger/up
 
 /obj/machinery/mech_bay_recharge_port/proc/update_recharging_mecha()
 	if(recharging_mecha)
@@ -73,21 +56,12 @@
 	SIGNAL_HANDLER
 	recharging_mecha = null
 
-/obj/machinery/mech_bay_recharge_port/upgraded/unsimulated/process()
-	if(!recharging_mecha)
-		update_recharging_mecha()
-	if(recharging_mecha?.cell)
-		if(recharging_mecha.cell.charge < recharging_mecha.cell.maxcharge)
-			var/delta = min(max_charge, recharging_mecha.cell.maxcharge - recharging_mecha.cell.charge)
-			recharging_mecha.give_power(delta)
-		if(recharging_mecha.loc != recharging_turf)
-			recharging_mecha = null
-
 /obj/machinery/mech_bay_recharge_port/RefreshParts()
-	var/MC
-	for(var/obj/item/stock_parts/capacitor/C in component_parts)
-		MC += C.rating
-	max_charge = MC * 50
+	. = ..()
+	var/total_rating = 0
+	for(var/obj/item/stock_parts/capacitor/capacitor in component_parts)
+		total_rating += capacitor.rating
+	recharge_power = total_rating * 0.0125 * STANDARD_CELL_RATE
 
 /obj/machinery/mech_bay_recharge_port/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -97,8 +71,16 @@
 	return ..()
 
 /obj/machinery/mech_bay_recharge_port/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "recharge_port-o", "recharge_port", I))
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/mech_bay_recharge_port/update_icon_state()
+	if(panel_open)
+		icon_state = "recharge_port-o"
+		return
+	icon_state = "recharge_port"
 
 /obj/machinery/mech_bay_recharge_port/wrench_act(mob/user, obj/item/I)
 	if(default_change_direction_wrench(user, I))
@@ -109,23 +91,41 @@
 	if(default_deconstruction_crowbar(user, I))
 		return TRUE
 
-/obj/machinery/mech_bay_recharge_port/process()
-	if(!is_operational || !recharge_console)
+/obj/machinery/mech_bay_recharge_port/upgraded/unsimulated/process(seconds_per_tick)
+	var/obj/mecha/recharging_mech = recharging_mecha
+	if(!recharging_mech)
+		recharging_mech = locate(/obj/mecha) in recharging_turf
+		if(recharging_mech)
+			src.recharging_mecha = recharging_mech
+	if(!recharging_mech?.cell)
 		return
-	if(!recharging_mecha)
-		update_recharging_mecha()
-		if(recharging_mecha)
-			recharge_console.update_icon()
-	if(recharging_mecha?.cell)
-		if(recharging_mecha.cell.charge < recharging_mecha.cell.maxcharge)
-			var/delta = min(max_charge, recharging_mecha.cell.maxcharge - recharging_mecha.cell.charge)
-			recharging_mecha.give_power(delta)
-			use_power(delta*150)
-		else
-			recharge_console.update_icon()
-		if(recharging_mecha.loc != recharging_turf)
-			recharging_mecha = null
-			recharge_console.update_icon()
+	if(recharging_mech.cell.used_charge())
+		charge_cell(recharge_power * seconds_per_tick, recharging_mech.cell, grid_only = FALSE)
+	if(recharging_mech.loc != recharging_turf)
+		src.recharging_mecha = null
+
+/obj/machinery/mech_bay_recharge_port/process(seconds_per_tick)
+	if(machine_stat & NOPOWER || !recharge_console)
+		return
+	var/obj/mecha/recharging_mech = recharging_mecha
+	if(!recharging_mech)
+		recharging_mech = locate(/obj/mecha) in recharging_turf
+		if(recharging_mech)
+			recharging_mech = recharging_mech
+			recharge_console.update_appearance()
+	if(!recharging_mech?.cell)
+		return
+	if(recharging_mech.cell.used_charge())
+		//charge cell, account for heat loss given from work done
+		var/charge_given = charge_cell(recharge_power * seconds_per_tick, recharging_mech.cell, grid_only = TRUE)
+		if(charge_given)
+			use_energy((charge_given + active_power_usage) * 0.01)
+			recharging_mech.update_cell()
+	else
+		recharge_console.update_appearance()
+	if(recharging_mech.loc != recharging_turf)
+		recharging_mech = null
+		recharge_console.update_appearance()
 
 /obj/machinery/computer/mech_bay_power_console
 	name = "mech bay power control console"

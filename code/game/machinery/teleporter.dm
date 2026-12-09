@@ -331,33 +331,24 @@
 	name = "teleporter hub"
 	desc = "It's the hub of a teleporting machine."
 	icon_state = "tele0"
-	var/accurate = FALSE
 	idle_power_usage = 10
 	light_range = 2
 	light_color = "#f1f1bd"
 	light_on = FALSE
 	active_power_usage = 2000
+	circuit = /obj/item/circuitboard/teleporter_hub
+	var/accurate = FALSE
 	var/obj/machinery/teleport/station/power_station
 	var/calibrated //Calibration prevents mutation
 	var/admin_usage = FALSE // if 1, works on z2. If 0, doesn't. Used for admin room teleport.
 
 /obj/machinery/teleport/hub/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/teleporter_hub(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null, 3)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	RefreshParts()
 	link_power_station()
 	update_icon()
 
-/obj/machinery/teleport/hub/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/teleporter_hub(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null, 3)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	RefreshParts()
+/obj/machinery/teleport/hub/upgraded
+	circuit = /obj/item/circuitboard/teleporter_hub/up
 
 /obj/machinery/teleport/hub/Destroy()
 	if(power_station)
@@ -392,7 +383,7 @@
 			visible_message(span_warning("[src] emits a loud buzz, as its teleport portal flickers and fails!"))
 			playsound(loc, 'sound/machines/buzz-sigh.ogg', 50, FALSE)
 			power_station.toggle() // turn off the portal.
-		use_power(5000)
+		use_energy(5000)
 
 /obj/machinery/teleport/hub/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -406,10 +397,12 @@
 		return TRUE
 
 /obj/machinery/teleport/hub/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "tele-o", "tele0", I))
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON)
 
-/obj/machinery/teleport/hub/proc/teleport(atom/movable/M as mob|obj, turf/T)
+/obj/machinery/teleport/hub/proc/teleport(atom/movable/M, turf/T)
 	. = TRUE
 	var/obj/machinery/computer/teleporter/com = power_station.teleporter_console
 	if(!com)
@@ -503,7 +496,7 @@
 		to_chat(moving_atom, "You can't use this here.")
 		return .
 	do_teleport(moving_atom, target)
-	use_power(5000)
+	use_energy(5000)
 	if(tele_delay)
 		recalibrating = TRUE
 		update_icon()
@@ -552,16 +545,19 @@
 		return TRUE
 
 /obj/machinery/teleport/perma/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "tele-o", "tele0", I))
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON)
 
 /obj/machinery/teleport/station
 	name = "station"
 	desc = "The power control station for a bluespace teleporter."
 	icon_state = "controller"
-	var/engaged = FALSE
 	idle_power_usage = 10
 	active_power_usage = 2000
+	circuit = /obj/item/circuitboard/teleporter_station
+	var/engaged = FALSE
 	var/obj/machinery/computer/teleporter/teleporter_console
 	var/obj/machinery/teleport/hub/teleporter_hub
 	var/list/linked_stations = list()
@@ -569,13 +565,6 @@
 
 /obj/machinery/teleport/station/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/teleporter_station(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null, 2)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
 	link_console_and_hub()
 	update_icon()
 
@@ -650,9 +639,10 @@
 	M.set_multitool_buffer(user, src)
 
 /obj/machinery/teleport/station/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "controller-o", "controller", I))
-		update_icon()
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON)
 
 /obj/machinery/teleport/station/wirecutter_act(mob/user, obj/item/I)
 	. = TRUE
@@ -680,7 +670,7 @@
 		return
 	if(teleporter_console.target)
 		engaged = !engaged
-		use_power(5000)
+		use_energy(5000)
 		visible_message(span_notice("Teleporter [engaged ? "" : "dis"]engaged!"))
 	else
 		visible_message(span_alert("No target detected."))

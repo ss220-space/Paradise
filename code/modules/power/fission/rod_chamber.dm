@@ -11,6 +11,7 @@
 	armor = list(melee = 80, bullet = 30, laser = 30, energy = 10, bomb = 40, fire = INFINITY, acid = INFINITY) // Fairly robust
 	idle_power_usage = 100
 	resistance_flags = parent_type::resistance_flags | NO_MALF_EFFECT
+	circuit = /obj/item/circuitboard/machine/reactor_chamber
 
 	/// Each reactor chamber can only be linked to a single reactor, if somehow theres two.
 	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
@@ -56,13 +57,6 @@
 /obj/machinery/atmospherics/reactor_chamber/Initialize(mapload)
 	. = ..()
 	dupe_check()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/reactor_chamber(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stack/sheet/mineral/plastitanium(src, 2)
-	component_parts += new /obj/item/stack/sheet/metal(src, 2)
-	component_parts += new /obj/item/stack/cable_coil(src, 5)
-	RefreshParts()
 	update_icon(UPDATE_OVERLAYS)
 
 // Needs to be late so it does not initialize before the reactor or the other neighbors are ready
@@ -113,9 +107,6 @@
 	if(linked_reactor)
 		desync()
 	return ..()
-
-/obj/machinery/atmospherics/reactor_chamber/update_icon_state()
-	return
 
 /obj/machinery/atmospherics/reactor_chamber/update_overlays()
 	. = ..()
@@ -315,18 +306,20 @@
 
 /obj/machinery/atmospherics/reactor_chamber/screwdriver_act(mob/living/user, obj/item/I)
 	if(!I.use_tool(src, user, 0, volume = 0))
-		return
-	. = TRUE
+		return NONE
 	if(chamber_state != CHAMBER_OPEN)
 		to_chat(user, span_alert("Сначала поднимите и откройте [declent_ru(ACCUSATIVE)]!"))
-		return
+		return ITEM_INTERACT_BLOCKING
 	if(linked_reactor && !linked_reactor.offline)
 		to_chat(user, span_alert("Пока реактор включён, предохранительные замки не позволяют проводить обслуживание!"))
-		return
+		return ITEM_INTERACT_BLOCKING
 	if(held_rod)
 		to_chat(user, span_alert("К обслуживаемой панели нельзя подобраться, если внутри стержень!"))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "chamber_maint", "chamber_open", I)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/atmospherics/reactor_chamber/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -548,6 +541,9 @@
 	update_icon()
 
 /obj/machinery/atmospherics/reactor_chamber/update_icon_state()
+	if(panel_open)
+		icon_state = "chamber_maint"
+		return
 	switch(chamber_state)
 		if(CHAMBER_DOWN, CHAMBER_OVERLOAD_ACTIVE)
 			icon_state = "chamber_down"

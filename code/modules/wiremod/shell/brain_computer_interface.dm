@@ -297,6 +297,7 @@
 	layer = ABOVE_WINDOW_LAYER
 	anchored = TRUE
 	density = TRUE
+	circuit = /obj/item/circuitboard/bci_implanter
 
 	var/busy = FALSE
 	var/busy_icon_state
@@ -324,17 +325,6 @@
 	else
 		. += span_notice("Используйте <b>ALT+ЛКМ</b>, чтобы удалить текущий ИМК.")
 
-/obj/machinery/bci_implanter/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/bci_implanter(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	update_icon()
-
 /obj/machinery/bci_implanter/on_deconstruction(disassembled)
 	drop_stored_bci()
 
@@ -352,10 +342,11 @@
 /obj/machinery/bci_implanter/screwdriver_act(mob/user, obj/item/tool)
 	if(occupant)
 		balloon_alert(user, "панель заблокирована!")
-		return TRUE
-	if(default_deconstruction_screwdriver(user, "[initial(icon_state)]", "[initial(icon_state)]", tool))
-		update_icon()
-		return TRUE
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON)
 
 /obj/machinery/bci_implanter/update_icon_state()
 	if(occupant)

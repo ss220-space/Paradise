@@ -83,7 +83,7 @@
 		return
 	add_fingerprint(user)
 
-	use_power(5)
+	use_energy(5)
 
 	launch_sequence()
 
@@ -170,7 +170,7 @@
 
 	add_fingerprint(user)
 
-	use_power(5)
+	use_energy(5)
 
 	active = TRUE
 	update_icon(UPDATE_ICON_STATE)
@@ -182,7 +182,7 @@
 
 	for(var/obj/machinery/igniter/M in SSmachines.get_by_type(/obj/machinery/igniter))
 		if(M.id == id)
-			use_power(50)
+			use_energy(50)
 			M.on = !( M.on )
 			M.icon_state = text("igniter[]", M.on)
 

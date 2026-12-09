@@ -1,6 +1,6 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "aad" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -965,7 +965,7 @@
 	dir = 1
 	},
 /obj/machinery/station_map/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -1035,7 +1035,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/caves/north_rnd_cave)
 "amI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1388,7 +1388,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/toilet/locker_toilet)
 "are" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkyellow"
@@ -1399,7 +1399,7 @@
 /turf/simulated/floor/planetoid/grass/grass2,
 /area/planetoid/jungle/west)
 "arz" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/tile/dark_blue{
@@ -1600,7 +1600,7 @@
 /area/planetoid/lazarus/cargo/office)
 "aum" = (
 /obj/machinery/light_switch/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -1679,7 +1679,7 @@
 	},
 /area/planetoid/lazarus/science/chem_lab)
 "auT" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -1828,7 +1828,7 @@
 	dir = 8;
 	network = list("Medical","SS13")
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet,
@@ -2413,7 +2413,7 @@
 /turf/simulated/floor/planetoid/desert/beachedge,
 /area/planetoid/lakes/central)
 "aEJ" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
 	dir = 4
 	},
 /obj/structure/cable/layer1,
@@ -3125,7 +3125,7 @@
 /turf/simulated/floor/indestructible/grime_floor,
 /area/planetoid/jungle/orbital_strike)
 "aPl" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/tile/dark_red{
@@ -3251,7 +3251,7 @@
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "aQQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -3398,7 +3398,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
 "aTa" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -4287,7 +4287,7 @@
 	color = "red";
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -4382,7 +4382,7 @@
 	color = "#996633"
 	},
 /obj/item/storage/photo_album,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -4488,13 +4488,13 @@
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/east,
 /area/planetoid/jungle/west)
 "bgk" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "bgm" = (
 /obj/structure/closet/secure_closet/warden,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/item/flashlight/flare,
@@ -4986,7 +4986,7 @@
 /area/planetoid/lazarus/security/hallway/armory)
 "bms" = (
 /obj/effect/turf_decal/delivery/blue/hollow,
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -5075,7 +5075,7 @@
 	pixel_x = 4;
 	pixel_y = -4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -5506,7 +5506,7 @@
 	},
 /area/planetoid/lazarus/engineering/mechanic_workshop/hangar)
 "brM" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -5579,7 +5579,7 @@
 /area/planetoid/lazarus/engineering/atmos)
 "bsE" = (
 /obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 2
 	},
 /obj/structure/cable,
@@ -5601,7 +5601,7 @@
 /obj/effect/landmark/start/chief_engineer,
 /obj/item/radio/intercom/directional/east,
 /obj/structure/sink/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -5963,13 +5963,13 @@
 /turf/simulated/floor/plating,
 /area/planetoid/caves/underground_lake)
 "bwm" = (
-/obj/machinery/atmospherics/unary/reactor_gas_node{
+/obj/machinery/atmospherics/components/unary/reactor_gas_node{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "bwE" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -6844,13 +6844,13 @@
 	},
 /area/planetoid/lazarus/science/xenobiology)
 "bGF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/command/office/captain/bedroom)
 "bGG" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -6952,7 +6952,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "bIv" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -7256,7 +7256,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "bLR" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment{
@@ -7512,7 +7512,7 @@
 	},
 /area/planetoid/lazarus/security/prison/perma)
 "bPs" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт токсины для смешивания с другими газами";
 	name = "Токсины (Плазма) в смеситель";
 	target_pressure = 101;
@@ -7555,7 +7555,7 @@
 /obj/machinery/status_display{
 	pixel_y = -32
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -7771,7 +7771,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "bRK" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -7908,7 +7908,7 @@
 	},
 /area/planetoid/lazarus/service/clown)
 "bSU" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "tox_in"
 	},
 /turf/simulated/floor/engine/plasma,
@@ -8223,7 +8223,7 @@
 	},
 /area/planetoid/lazarus/engineering/teg)
 "bWW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/camera{
 	c_tag = "Engineering Access";
 	network = list("Engineering","SS13");
@@ -8547,7 +8547,7 @@
 /obj/item/flag{
 	layer = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -8880,7 +8880,7 @@
 /area/planetoid/lazarus/engineering/atmos)
 "ceg" = (
 /obj/structure/closet/secure_closet/freezer/meat,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -8971,7 +8971,7 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_green,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -9206,7 +9206,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
 "cie" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/siding/thinplating/corner{
@@ -9551,7 +9551,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood{
@@ -9675,7 +9675,7 @@
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/science/xenobiology)
 "cnx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/cable/layer1,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -10154,7 +10154,7 @@
 	},
 /area/planetoid/lakes/east)
 "ctP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -10602,7 +10602,7 @@
 	},
 /area/planetoid/lazarus/security/hallway/armory)
 "czz" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
@@ -10723,7 +10723,7 @@
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/science/explab)
 "cBJ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -10989,7 +10989,7 @@
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 5
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -11029,7 +11029,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/west_eng_cave)
 "cFL" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "mix_in"
 	},
 /turf/simulated/floor/engine/vacuum,
@@ -11195,7 +11195,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "cIe" = (
-/obj/machinery/atmospherics/trinary/filter{
+/obj/machinery/atmospherics/components/trinary/filter{
 	dir = 8
 	},
 /turf/simulated/floor/engine,
@@ -11348,7 +11348,7 @@
 	},
 /area/planetoid/lazarus/telecomms/chamber)
 "cKA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light{
@@ -11528,7 +11528,7 @@
 	},
 /area/planetoid/lazarus/science/break_room)
 "cMh" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
@@ -12074,7 +12074,7 @@
 /obj/structure/bed,
 /obj/item/bedsheet/clown,
 /obj/machinery/firealarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -12371,7 +12371,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт кислород в смеситель для создания дыхательной смеси, которая потом распространяется по станции";
 	name = "Кислород (O2) в дыхательную смесь";
 	on = 1;
@@ -12567,7 +12567,7 @@
 /turf/simulated/wall/r_wall/coated,
 /area/planetoid/lazarus/medical/virology/lab)
 "cYp" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -12836,7 +12836,7 @@
 /obj/structure/sink/directional/east{
 	pixel_x = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -13057,7 +13057,7 @@
 /obj/structure/closet/secure_closet/medical1{
 	req_access = list(5,62)
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/camera{
@@ -13282,7 +13282,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/security/courtroom)
 "dgf" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Отправляет смесь из трубы в хранилище для неё";
 	name = "Смесь в хранилище";
 	on = 1;
@@ -13388,7 +13388,7 @@
 /obj/effect/turf_decal{
 	icon_state = "golden_stripes"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -13756,7 +13756,7 @@
 	},
 /area/planetoid/lazarus/security/medical)
 "dlX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkyellowalt"
@@ -13877,7 +13877,7 @@
 /obj/effect/turf_decal/tile/dark_green{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -14017,7 +14017,7 @@
 /turf/simulated/wall/r_wall,
 /area/planetoid/lazarus/engineering/atmos)
 "dpq" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/sign/chemistry{
 	pixel_y = 32
 	},
@@ -14034,7 +14034,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
 "dpG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -14096,7 +14096,7 @@
 "dpN" = (
 /obj/item/seeds/ambrosia,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/item/stack/rods,
 /obj/machinery/shower/directional/north,
 /obj/structure/curtain,
@@ -14424,7 +14424,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/tech)
 "dur" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/curtain/open/shower,
@@ -14883,7 +14883,7 @@
 /area/planetoid/spaceport/lz_ert)
 "dyF" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -14895,7 +14895,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -15085,7 +15085,7 @@
 	},
 /area/planetoid/lazarus/medical/paramedic)
 "dDc" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/sink/directional/south,
@@ -15619,7 +15619,7 @@
 	},
 /area/planetoid/lazarus/abandoned_building/secpost)
 "dJj" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Переводит смесь из хранилища в трубы";
 	name = "Из хранилища в трубы";
 	target_pressure = 101
@@ -15673,7 +15673,7 @@
 	},
 /area/planetoid/lazarus/science/toxins/mixing)
 "dJH" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
 	},
@@ -15800,7 +15800,7 @@
 /area/planetoid/spaceport/lz_escape_pod_tree)
 "dLE" = (
 /obj/machinery/firealarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/chair/sofa/bench/left/medical_blue{
@@ -16386,7 +16386,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/south,
 /area/planetoid/caves/east_rnd_cave)
 "dVj" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "Gas Pump"
 	},
@@ -16471,7 +16471,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/secure)
 "dWx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/item/radio/intercom/custom/directional/east,
@@ -16558,7 +16558,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "dXb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /obj/structure/cable,
@@ -16595,7 +16595,7 @@
 /turf/simulated/floor/indestructible/beach/water/deep/sand_floor,
 /area/planetoid/lazarus/nexus)
 "dXl" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -16709,7 +16709,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/east,
 /area/planetoid/caves/west_eng_cave)
 "dYE" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4;
 	name = "Output to Waste";
 	on = 1
@@ -17073,7 +17073,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "eeB" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -17146,7 +17146,7 @@
 	},
 /area/planetoid/lazarus/science/toxins/mixing)
 "efi" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /turf/simulated/floor/engine,
@@ -17367,7 +17367,7 @@
 	pixel_x = -24;
 	pixel_y = 23
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
 "eif" = (
@@ -17411,7 +17411,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/north)
 "eiO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment{
@@ -17476,7 +17476,7 @@
 	},
 /area/planetoid/lazarus/medical/sleeper)
 "ejs" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -17677,7 +17677,7 @@
 	dir = 8
 	},
 /obj/effect/landmark/start/hangover,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkpurple"
@@ -18056,7 +18056,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/tech)
 "erP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/alarm/directional/south,
@@ -18087,7 +18087,7 @@
 /turf/simulated/floor/grass,
 /area/planetoid/lazarus/security/prison/perma)
 "esA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -18266,7 +18266,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/ai_status_display{
 	pixel_y = 32
 	},
@@ -18448,7 +18448,7 @@
 /area/planetoid/lazarus/command/office/hop)
 "ewV" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "bcircuit"
@@ -18514,7 +18514,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -18828,7 +18828,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -19305,7 +19305,7 @@
 /obj/effect/turf_decal/siding/dark{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -19456,7 +19456,7 @@
 "eKb" = (
 /obj/structure/bed,
 /obj/item/bedsheet/medical,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/landmark/spawner/revenant,
@@ -19604,7 +19604,7 @@
 	},
 /area/planetoid/lazarus/command/office/ce)
 "eMw" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -19671,7 +19671,7 @@
 	},
 /area/planetoid/lazarus/security/processing)
 "eNk" = (
-/obj/machinery/atmospherics/binary/valve/digital/open{
+/obj/machinery/atmospherics/components/binary/valve/digital/open{
 	desc = "Позволяет отключить подачу дыхательной смеси на станцию, не отключая саму закачку газа. (Например, если требуется подать только смесь из оранжевых труб)";
 	dir = 4;
 	name = "Подача дыхательной смеси на станцию"
@@ -19683,7 +19683,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/atmos)
 "eNl" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -19815,7 +19815,7 @@
 	pixel_y = 32
 	},
 /obj/structure/sink/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/delivery/white/hollow,
@@ -20605,7 +20605,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/water_purification)
 "eXi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/landmark/spawner/late/cyborg,
@@ -20726,7 +20726,7 @@
 	},
 /area/planetoid/lazarus/engineering/hallway)
 "eYB" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/green/hollow,
@@ -20826,7 +20826,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
 "eZr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment{
@@ -21039,7 +21039,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
 "fco" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/item/radio/intercom/directional/south,
@@ -21120,7 +21120,7 @@
 /turf/simulated/wall,
 /area/planetoid/lazarus/medical/psych)
 "fdI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
@@ -21868,7 +21868,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/south,
 /area/planetoid/caves/west_eng_cave)
 "fno" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment{
@@ -22229,7 +22229,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -22424,7 +22424,7 @@
 	dir = 1
 	},
 /obj/effect/turf_decal/stripes/line,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /obj/item/radio/intercom/directional/south,
@@ -22641,7 +22641,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/security/prisoner_shuttle)
 "fxd" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -22730,7 +22730,7 @@
 	},
 /area/planetoid/jungle/colony_roads)
 "fyv" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment{
@@ -23201,7 +23201,7 @@
 	dir = 4;
 	name = "Труба фильтрации"
 	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт азот в смеситель для создания дыхательной смеси, которая потом распространяется по станции";
 	name = "Азот (N2) в дыхательную смесь";
 	on = 1;
@@ -23253,7 +23253,7 @@
 /area/planetoid/lazarus/science/toxins)
 "fFa" = (
 /obj/machinery/portable_atmospherics/canister/nitrogen,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
@@ -23539,7 +23539,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/main)
 "fJj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/siding/thinplating{
@@ -23772,7 +23772,7 @@
 /area/planetoid/lazarus/commons/storage/primary)
 "fLy" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -23834,7 +23834,7 @@
 /obj/effect/turf_decal/tile/dark_green{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -23876,7 +23876,7 @@
 /area/planetoid/lazarus/security/prison/perma)
 "fNu" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/machinery/shower/directional/north,
 /obj/structure/curtain,
 /obj/item/stock_parts/cell/high,
@@ -24739,7 +24739,7 @@
 /obj/structure/chair/office/dark{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -24837,7 +24837,7 @@
 	},
 /area/planetoid/lazarus/medical/surgery/south)
 "gcg" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/green/hollow,
@@ -25027,7 +25027,7 @@
 "geA" = (
 /obj/item/radio/intercom/directional/west,
 /obj/effect/turf_decal/delivery/blue,
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -25240,7 +25240,7 @@
 /obj/item/clipboard,
 /obj/item/folder/yellow,
 /obj/item/storage/belt/utility,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -25282,7 +25282,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/command/office/qm)
 "ghF" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -25555,7 +25555,7 @@
 /obj/structure/mirror{
 	pixel_x = 28
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/sink/directional/east,
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -25591,7 +25591,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/orbital_strike)
 "gkA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -25964,7 +25964,7 @@
 /area/planetoid/jungle/temple_outer)
 "goy" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -26410,13 +26410,13 @@
 "gsx" = (
 /obj/effect/landmark/lightsout,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/service/bar)
 "gsA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -26455,7 +26455,7 @@
 /area/planetoid/lazarus/security/storage)
 "gtl" = (
 /obj/effect/landmark/start/hangover,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/camera{
@@ -26855,7 +26855,7 @@
 /area/planetoid/jungle/colony_roads)
 "gzO" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -26939,7 +26939,7 @@
 	},
 /area/planetoid/lazarus/ai/satellite/interior)
 "gBc" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -27115,7 +27115,7 @@
 /area/planetoid/lazarus/cargo/storage)
 "gCZ" = (
 /obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -27436,7 +27436,7 @@
 	},
 /area/planetoid/lazarus/science/robotics/showroom)
 "gIE" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "neutralcorner"
@@ -27637,7 +27637,7 @@
 	pixel_y = -24;
 	range = 3
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -27724,13 +27724,13 @@
 /area/planetoid/lazarus/security/prison/perma)
 "gMj" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
 "gMn" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -27738,7 +27738,7 @@
 	},
 /area/planetoid/lazarus/engineering/teg)
 "gMv" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 140;
 	external_pressure_bound_default = 140;
 	name = "server vent";
@@ -27794,7 +27794,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/planetoid/lazarus/command/office/rd)
 "gNd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -27982,7 +27982,7 @@
 	},
 /area/planetoid/lazarus/medical/morgue)
 "gPx" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -28223,7 +28223,7 @@
 /area/planetoid/lazarus/science/explab)
 "gRT" = (
 /obj/structure/grille/broken,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
 "gSa" = (
@@ -28643,7 +28643,7 @@
 /area/planetoid/lazarus/commons/storage/primary)
 "gYZ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/landmark/spawner/blob,
@@ -28886,7 +28886,7 @@
 /obj/effect/turf_decal{
 	icon_state = "golden_stripes"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -29011,7 +29011,7 @@
 "heF" = (
 /obj/structure/closet/secure_closet/brig,
 /obj/effect/turf_decal/delivery/red/hollow,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -29034,7 +29034,7 @@
 /turf/simulated/wall,
 /area/planetoid/lazarus/medical/paramedic)
 "heU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -29077,7 +29077,7 @@
 	dir = 8
 	},
 /mob/living/simple_animal/mouse/rat/white/Brain,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkpurple"
@@ -29171,7 +29171,7 @@
 /area/planetoid/lazarus/engineering/atmos)
 "hgk" = (
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -29352,7 +29352,7 @@
 /turf/simulated/floor/ancient_temple/damaged/damage_4,
 /area/planetoid/caves/east_rnd_cave)
 "hib" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Позволяет опустошить трубы для смеси, отправив весь газ в отходы на фильтрацию";
 	dir = 4;
 	name = "Смесь в отходы"
@@ -29602,7 +29602,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/abandonedhangar)
 "hlA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -29686,7 +29686,7 @@
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -30292,7 +30292,7 @@
 /area/planetoid/lazarus/science/hallway/main)
 "hta" = (
 /obj/item/flag/nt,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -30468,7 +30468,7 @@
 	},
 /area/planetoid/lazarus/medical/west_hallway)
 "huN" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт углекислый для смешивания с другими газами";
 	name = "Углекислый газ (CO2) в смеситель";
 	target_pressure = 101
@@ -31086,7 +31086,7 @@
 	},
 /obj/item/multitool,
 /obj/item/storage/toolbox/electrical,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -31177,7 +31177,7 @@
 	dir = 10;
 	icon_state = "golden_stripes_corner"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -31240,7 +31240,7 @@
 	c_tag = "Карцер 1";
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -31345,7 +31345,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/library/game_zone)
 "hFB" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -31621,7 +31621,7 @@
 /obj/structure/chair/office/dark{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet,
@@ -31858,7 +31858,7 @@
 /obj/structure/bed,
 /obj/item/bedsheet/hop,
 /obj/effect/landmark/start/hangover,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/camera{
@@ -31887,7 +31887,7 @@
 /turf/simulated/floor/bluegrid/telecomms/mainframe,
 /area/planetoid/lazarus/science/server)
 "hMp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/sink/kitchen/directional/west,
@@ -32008,7 +32008,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/abandoned_building/secpost)
 "hNO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -32016,7 +32016,7 @@
 	},
 /area/planetoid/lazarus/security/prison/cell_block)
 "hNP" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -32541,7 +32541,7 @@
 /obj/item/storage/fancy/donut_box{
 	pixel_y = 7
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralfull"
@@ -32593,7 +32593,7 @@
 	},
 /area/planetoid/lazarus/engineering/hallway)
 "hUs" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -32869,7 +32869,7 @@
 	},
 /area/planetoid/lazarus/security/range)
 "hYf" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -33383,7 +33383,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/tech)
 "ieQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -33908,7 +33908,7 @@
 	layer = 5.1;
 	pixel_y = 12
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
@@ -33968,7 +33968,7 @@
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "inT" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -34046,7 +34046,7 @@
 	dir = 1
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -34104,7 +34104,7 @@
 	pixel_y = 32
 	},
 /obj/structure/sink/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/white/hollow,
@@ -34128,7 +34128,7 @@
 /obj/structure/bed,
 /obj/item/bedsheet/ce,
 /obj/item/radio/intercom/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/carpet/royalblack,
@@ -34257,7 +34257,7 @@
 	},
 /area/planetoid/lazarus/engineering/mechanic_workshop/hangar)
 "isN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -34343,7 +34343,7 @@
 /obj/item/flag{
 	layer = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -34367,7 +34367,7 @@
 /area/planetoid/caves/north_eng_cave)
 "iuX" = (
 /obj/machinery/firealarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/camera{
@@ -34573,7 +34573,7 @@
 /area/planetoid/lazarus/science/robotics/showroom)
 "ixQ" = (
 /obj/machinery/portable_atmospherics/pump,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/blue/hollow,
@@ -34749,7 +34749,7 @@
 	},
 /area/planetoid/lazarus/ai/satellite/chamber)
 "izx" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/green/hollow,
@@ -34882,7 +34882,7 @@
 /area/planetoid/lazarus/security/hallway/execution)
 "iBJ" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/machinery/coffeemaker/standard,
@@ -35050,7 +35050,7 @@
 	},
 /area/planetoid/lazarus/medical/medbay)
 "iDU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -35059,7 +35059,7 @@
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "iDW" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -35358,7 +35358,7 @@
 /area/planetoid/lazarus/security/hallway/execution)
 "iIx" = (
 /obj/effect/turf_decal/delivery/blue/hollow,
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -35860,7 +35860,7 @@
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "iOR" = (
 /obj/effect/turf_decal/siding/wood,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/machinery/firealarm/directional/west,
@@ -35892,7 +35892,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/science/toxins/test)
 "iPd" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	desc = "Отправляет неотфильтрованный газ в космос";
 	name = "Остатки газа в яму"
 	},
@@ -36100,7 +36100,7 @@
 /obj/structure/table,
 /obj/item/destTagger,
 /obj/item/stack/packageWrap,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
@@ -36211,7 +36211,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/south,
 /area/planetoid/lakes/west)
 "iSY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -36229,7 +36229,7 @@
 /obj/item/flag{
 	layer = 4
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
@@ -36928,7 +36928,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -36944,7 +36944,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "jds" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -37128,7 +37128,7 @@
 /area/planetoid/lazarus/security/prison/perma)
 "jfE" = (
 /obj/structure/closet/secure_closet/engineering_electrical,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/alarm/directional/south,
@@ -37222,7 +37222,7 @@
 	},
 /area/planetoid/lazarus/cargo/restroom)
 "jgS" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -37370,7 +37370,7 @@
 	name = "Cryo Tank Storage";
 	req_access = list(5,24)
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
@@ -37947,7 +37947,7 @@
 /obj/item/tank/internals/anesthetic,
 /obj/item/clothing/mask/breath/medical,
 /obj/item/radio/intercom/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -38118,7 +38118,7 @@
 "jsp" = (
 /obj/structure/closet/emcloset,
 /obj/machinery/alarm/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -38154,7 +38154,7 @@
 	},
 /area/planetoid/lazarus/science/toxins/mixing)
 "jsN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -38216,7 +38216,7 @@
 /turf/simulated/floor/water/hot_spring,
 /area/planetoid/caves/underground_lake)
 "jto" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -38236,7 +38236,7 @@
 /area/planetoid/jungle/north)
 "jtz" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -38367,7 +38367,7 @@
 	},
 /area/planetoid/lazarus/security/prison/perma)
 "juY" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whiteblue"
@@ -38677,7 +38677,7 @@
 	on = 1
 	},
 /obj/item/flag/rnd,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/status_display{
 	pixel_y = 32
 	},
@@ -38686,7 +38686,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/main)
 "jzv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment,
@@ -38888,7 +38888,7 @@
 /obj/item/pinpointer,
 /obj/item/disk/nuclear,
 /obj/machinery/firealarm/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -39179,7 +39179,7 @@
 "jEF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/newscaster/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -39202,7 +39202,7 @@
 /turf/simulated/floor/grass/jungle,
 /area/planetoid/lazarus/science/toxins/mixing)
 "jEX" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /obj/structure/sign/fire{
 	pixel_y = 32
 	},
@@ -39226,7 +39226,7 @@
 	},
 /area/planetoid/lazarus/ai/satellite/interior)
 "jFq" = (
-/obj/machinery/atmospherics/binary/volume_pump/on{
+/obj/machinery/atmospherics/components/binary/volume_pump/on{
 	desc = "Выкачивает углекислый газ и токсины со станции и отправляет на фильтрацию";
 	dir = 1;
 	name = "Из скрабберов в фильтрацию"
@@ -39322,7 +39322,7 @@
 	},
 /area/planetoid/lazarus/ai/upload/chamber)
 "jGt" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -39406,7 +39406,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/colony)
 "jIP" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -39435,7 +39435,7 @@
 	},
 /area/planetoid/lazarus/cargo/office)
 "jIV" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Смесь в использование";
 	dir = 1
 	},
@@ -39468,7 +39468,7 @@
 	},
 /area/planetoid/lazarus/commons/mrchangs)
 "jJJ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -39606,7 +39606,7 @@
 	},
 /area/planetoid/lazarus/service/library)
 "jLn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -39666,7 +39666,7 @@
 /turf/simulated/floor/planetoid/grass/scorched1,
 /area/planetoid/jungle/orbital_strike)
 "jMf" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/scrubber,
@@ -40328,7 +40328,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -40413,7 +40413,7 @@
 /obj/structure/chair/office/dark{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line,
@@ -40596,7 +40596,7 @@
 /area/planetoid/lazarus/engineering/storage/secure)
 "jZI" = (
 /obj/structure/table/wood,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/machinery/photocopier/faxmachine/longrange{
@@ -40716,7 +40716,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/caves/north_rnd_cave)
 "kbm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -41144,7 +41144,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/hallway/primary/aft/west)
 "kgQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -41487,13 +41487,13 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "kkU" = (
-/obj/machinery/atmospherics/unary/reactor_gas_node/moderator{
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator{
 	dir = 8
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "kkY" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -41723,7 +41723,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/trinary/filter/flipped{
+/obj/machinery/atmospherics/components/trinary/filter/flipped{
 	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения.";
 	dir = 4;
 	name = "Фильтр Токсинов (Плазма).";
@@ -41864,7 +41864,7 @@
 	layer = 4;
 	pixel_x = -32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
@@ -41903,7 +41903,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
 "koL" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -41980,7 +41980,7 @@
 /turf/simulated/floor/carpet/blue,
 /area/planetoid/lazarus/command/office/hop)
 "kpv" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Позволяет опустошить трубу дыхательной смеси, отправив её в отходы на повторную фильтрацию";
 	dir = 4;
 	name = "Дыхательную смесь в отходы"
@@ -42059,7 +42059,7 @@
 	pixel_x = 1;
 	pixel_y = 24
 	},
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 8;
 	frequency = 1443
 	},
@@ -42392,7 +42392,7 @@
 	},
 /area/planetoid/lazarus/security/hallway/armory)
 "ktV" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -42608,7 +42608,7 @@
 	},
 /area/planetoid/lazarus/service/library)
 "kvY" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/structure/sign/nosmoking_2{
 	pixel_y = 32
 	},
@@ -42902,7 +42902,7 @@
 	},
 /area/planetoid/lazarus/nexus)
 "kyP" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/landmark/spawner/xeno,
@@ -43434,7 +43434,7 @@
 /area/planetoid/lazarus/command/office/rd)
 "kGK" = (
 /obj/effect/turf_decal/siding/wood,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment{
@@ -43462,7 +43462,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/south,
 /area/planetoid/jungle/colony_roads)
 "kGV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -43532,7 +43532,7 @@
 /area/planetoid/lazarus/engineering/storage/tech)
 "kHu" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/machinery/camera{
 	c_tag = "Perma Kitchen North";
 	dir = 9;
@@ -43869,7 +43869,7 @@
 /turf/simulated/floor/redgrid,
 /area/planetoid/lazarus/ai/upload/chamber)
 "kLe" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -43982,7 +43982,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/caves/underground_lake)
 "kMx" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -45476,7 +45476,7 @@
 	},
 /area/planetoid/lazarus/cargo/lobby)
 "lgA" = (
-/obj/machinery/atmospherics/trinary/filter/flipped/n2{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -46030,7 +46030,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/jungle/east)
 "lnJ" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8;
 	layer = 2
 	},
@@ -46170,7 +46170,7 @@
 /area/planetoid/caves/central_cave_network)
 "lpJ" = (
 /obj/machinery/shower/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -46656,7 +46656,7 @@
 	},
 /area/planetoid/lakes/east)
 "lwC" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /turf/simulated/floor/engine,
@@ -47288,7 +47288,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "lEd" = (
-/obj/machinery/atmospherics/unary/reactor_gas_node/output{
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/output{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -47536,7 +47536,7 @@
 	},
 /area/planetoid/lazarus/security/storage)
 "lHz" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whiteblue"
@@ -47552,7 +47552,7 @@
 	},
 /area/planetoid/spaceport/lz_sol)
 "lHO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -48166,7 +48166,7 @@
 "lQj" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/newscaster/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -48184,7 +48184,7 @@
 /area/planetoid/lazarus/security/prison/cell_block/secondary)
 "lQB" = (
 /obj/machinery/portable_atmospherics/pump,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/blue/hollow,
@@ -48279,7 +48279,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/science/hallway/main)
 "lSg" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 8
@@ -48380,7 +48380,7 @@
 /turf/simulated/floor/ancient_temple/damaged/damage_4,
 /area/planetoid/caves/east_rnd_cave)
 "lTi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -48442,7 +48442,7 @@
 	},
 /area/planetoid/lazarus/science/robotics/chargebay)
 "lTJ" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -48675,7 +48675,7 @@
 "lWQ" = (
 /obj/item/flashlight,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -48901,7 +48901,7 @@
 /turf/simulated/floor/planetoid/grass/dirtedge/directional/north,
 /area/planetoid/jungle/north)
 "lZM" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
@@ -49026,7 +49026,7 @@
 	},
 /area/planetoid/lazarus/service/chapel)
 "mbd" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "o2_in"
 	},
 /turf/simulated/floor/engine/o2,
@@ -49094,7 +49094,7 @@
 /obj/machinery/crema_switch{
 	pixel_x = 26
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -49174,7 +49174,7 @@
 	},
 /area/planetoid/lazarus/security/customs/secondary)
 "mcY" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -49482,7 +49482,7 @@
 	frequency = 1445
 	},
 /obj/structure/extinguisher_cabinet/directional/north,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/red,
@@ -49492,7 +49492,7 @@
 /area/planetoid/lazarus/security/hallway/execution)
 "mjh" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -50039,7 +50039,7 @@
 /obj/structure/table,
 /obj/item/storage/photo_album,
 /obj/item/camera,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -50104,7 +50104,7 @@
 /turf/simulated/wall/mineral/wood,
 /area/planetoid/lazarus/commons/fishing_room)
 "mrF" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -50436,7 +50436,7 @@
 	},
 /area/planetoid/lazarus/science/toxins/mixing)
 "mvC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/bluegrid,
@@ -50979,7 +50979,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/maintenance/disposal)
 "mBY" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/scrubber,
@@ -51030,7 +51030,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/command/office/blueshield)
 "mCz" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -51123,7 +51123,7 @@
 	},
 /area/planetoid/jungle/colony_roads)
 "mDN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -51160,7 +51160,7 @@
 	},
 /area/planetoid/caves/underground_lake)
 "mEm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "whitebluefull"
@@ -51206,7 +51206,7 @@
 	pixel_y = 25;
 	req_access = list(17,75)
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "dark"
@@ -52155,7 +52155,7 @@
 /area/planetoid/lazarus/abandoned_building/secpost)
 "mSF" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 10;
 	icon_state = "bcircuit"
@@ -52331,7 +52331,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/library/game_zone)
 "mVo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -52394,7 +52394,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/caves)
 "mWM" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -52546,7 +52546,7 @@
 /obj/item/twohanded/required/kirbyplants{
 	icon_state = "plant-dead"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -52646,7 +52646,7 @@
 	pixel_y = -24;
 	range = 3
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -52810,7 +52810,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/storage/primary)
 "ncu" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -53063,7 +53063,7 @@
 /area/planetoid/lazarus/command/bridge)
 "nfI" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -53109,7 +53109,7 @@
 /obj/structure/railing{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -53350,7 +53350,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/main)
 "njy" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -53449,7 +53449,7 @@
 	},
 /area/planetoid/lazarus/command/bridge)
 "nko" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/security/prison/perma)
@@ -53493,7 +53493,7 @@
 	c_tag = "Vault";
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -53606,7 +53606,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/library/game_zone)
 "nni" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "darkpurple"
 	},
@@ -53768,7 +53768,7 @@
 "noP" = (
 /obj/item/flag/nt,
 /obj/machinery/light,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -53969,7 +53969,7 @@
 	nightshift_enabled = 1
 	},
 /obj/machinery/alarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -54120,7 +54120,7 @@
 	pixel_y = 6
 	},
 /obj/effect/landmark/start/hangover,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/bluegrid/telecomms/mainframe,
@@ -54200,7 +54200,7 @@
 /obj/structure/chair{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -54245,7 +54245,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/abandonedhangar)
 "nwc" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/camera{
 	c_tag = "Primary Security Hallway"
 	},
@@ -54433,7 +54433,7 @@
 	},
 /area/planetoid/lazarus/command/office/ce)
 "nyC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -54509,7 +54509,7 @@
 /area/planetoid/lazarus/service/library)
 "nzd" = (
 /obj/effect/spawner/random_spawners/rodent,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/electrical)
 "nzf" = (
@@ -55367,7 +55367,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/science/toxins/mixing)
 "nLW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -55382,7 +55382,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/research/robotics)
 "nMe" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт оксид азота для смешивания с другими газами";
 	name = "Оксид азота (NO2) в смеситель";
 	target_pressure = 101
@@ -55642,7 +55642,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/spaceport/escape_shuttle)
 "nPS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -56354,7 +56354,7 @@
 /area/planetoid/lazarus/command/office/ce)
 "oab" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/item/radio/intercom/directional/west,
@@ -56545,7 +56545,7 @@
 	},
 /area/planetoid/lazarus/security/hallway/armory)
 "ocm" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -56611,7 +56611,7 @@
 	},
 /area/planetoid/lazarus/service/chapel/office)
 "odf" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -56799,7 +56799,7 @@
 /area/planetoid/spaceport/escape_shuttle)
 "ofJ" = (
 /obj/item/radio/intercom/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -56949,7 +56949,7 @@
 /turf/simulated/wall/r_wall,
 /area/planetoid/lazarus/science/robotics/showroom)
 "ojj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -57041,7 +57041,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -57515,7 +57515,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/trinary/filter/flipped/n2o{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/n2o{
 	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
 	dir = 4;
 	name = "Фильтр Оксида Азота (NO2)";
@@ -57854,7 +57854,7 @@
 	},
 /area/planetoid/lazarus/legal/office/magistrate)
 "oui" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -57966,7 +57966,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/security/prison/perma)
 "owq" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -58264,7 +58264,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/abandoned_building/secpost)
 "ozW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -58444,7 +58444,7 @@
 	},
 /area/planetoid/lazarus/service/library)
 "oCn" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/wood/fancy/light,
@@ -58567,7 +58567,7 @@
 "oEz" = (
 /obj/item/radio/intercom/directional/north,
 /obj/structure/closet/secure_closet/personal/patient,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/spawner/lootdrop/maintenance,
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -58646,7 +58646,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/main)
 "oFD" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -58712,7 +58712,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/north,
 /area/planetoid/lakes/east)
 "oGq" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /obj/machinery/light/small{
@@ -58857,7 +58857,7 @@
 	},
 /area/planetoid/jungle/colony_roads)
 "oIi" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -59396,7 +59396,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/security/courtroom)
 "oPI" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/carpet/blue,
 /area/planetoid/lazarus/command/office/cmo)
 "oPL" = (
@@ -59422,7 +59422,7 @@
 /turf/simulated/floor/carpet/royalblack,
 /area/planetoid/lazarus/command/office/ntrep)
 "oPW" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -59560,7 +59560,7 @@
 /obj/structure/chair/office/dark{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkred"
@@ -59937,7 +59937,7 @@
 "oWf" = (
 /obj/machinery/light,
 /obj/structure/extinguisher_cabinet/directional/south,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -60173,7 +60173,7 @@
 	},
 /area/planetoid/lazarus/security/prison/perma)
 "paS" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -60593,7 +60593,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/storage/primary)
 "pfX" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -60624,7 +60624,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/command/office/ntrep)
 "pgr" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -60936,7 +60936,7 @@
 	pixel_x = 8;
 	pixel_y = -5
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -61332,7 +61332,7 @@
 	},
 /area/planetoid/lazarus/engineering/atmos)
 "ppy" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -61355,7 +61355,7 @@
 	},
 /area/planetoid/lazarus/service/bar)
 "ppZ" = (
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	desc = "Отправляет дыхательную смесь из трубы распространяться по станции через вентиляции";
 	name = "Дыхательную смесь на станцию";
 	target_pressure = 303.325
@@ -61619,7 +61619,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
 "psk" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -61682,7 +61682,7 @@
 "pti" = (
 /obj/structure/bed,
 /obj/item/bedsheet/medical,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/landmark/spawner/revenant,
@@ -61787,7 +61787,7 @@
 	},
 /area/planetoid/lazarus/security/courtroom)
 "puC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/item/radio/intercom/directional/east,
@@ -61826,7 +61826,7 @@
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/command/office/captain)
 "pvh" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
@@ -61918,7 +61918,7 @@
 /turf/simulated/floor/water/beach,
 /area/planetoid/caves/central_cave_network)
 "pxh" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -62306,7 +62306,7 @@
 /turf/simulated/wall/r_wall,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "pBQ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -62583,7 +62583,7 @@
 	dir = 1
 	},
 /obj/machinery/alarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/blue,
@@ -62593,7 +62593,7 @@
 /turf/simulated/floor/planetoid/desert/beachedge/directional/north,
 /area/planetoid/lakes/central)
 "pFB" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "co2_in"
 	},
 /turf/simulated/floor/engine/co2,
@@ -62634,7 +62634,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/ai/satellite/maintenance)
 "pGf" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -63075,7 +63075,7 @@
 /turf/simulated/wall/r_wall/rust,
 /area/planetoid/lazarus/telecomms/server)
 "pMs" = (
-/obj/machinery/atmospherics/binary/pump,
+/obj/machinery/atmospherics/components/binary/pump,
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
@@ -63323,7 +63323,7 @@
 /area/planetoid/lazarus/security/detectives_office)
 "pQb" = (
 /obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -63801,7 +63801,7 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_green,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -63863,7 +63863,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Смесь в использование"
 	},
 /turf/simulated/floor/plasteel{
@@ -63912,7 +63912,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "pYo" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/machinery/light_switch/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -63941,7 +63941,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "pYD" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/nitrogen,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /obj/machinery/camera{
@@ -64505,7 +64505,7 @@
 	},
 /area/planetoid/lazarus/ai/satellite/interior)
 "qfI" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "n2_in"
 	},
 /turf/simulated/floor/engine/n2,
@@ -64747,7 +64747,7 @@
 /obj/structure/bed,
 /obj/item/bedsheet/mime,
 /obj/machinery/firealarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -64771,7 +64771,7 @@
 	},
 /area/planetoid/lazarus/security/interrogation)
 "qji" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -64914,7 +64914,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/security/courtroom)
 "qld" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/table,
@@ -64975,7 +64975,7 @@
 	dir = 6;
 	icon_state = "golden_stripes_corner"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -65386,7 +65386,7 @@
 /obj/structure/table/glass,
 /obj/item/storage/box/gloves,
 /obj/machinery/alarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -65943,7 +65943,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/caves/underground_lake)
 "qwY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -66356,7 +66356,7 @@
 /area/planetoid/jungle/orbital_strike)
 "qBR" = (
 /obj/structure/railing,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -66842,7 +66842,7 @@
 /obj/effect/turf_decal/tile/dark_blue/diagonal_centre,
 /obj/effect/turf_decal/tile/dark/diagonal_edge,
 /obj/structure/extinguisher_cabinet/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -67068,7 +67068,7 @@
 	name = "Cryo Tank Storage";
 	req_access = list(5,32)
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/structure/sign/nosmoking_2{
 	pixel_y = 32
 	},
@@ -67168,7 +67168,7 @@
 "qLk" = (
 /obj/item/radio/intercom/directional/south,
 /obj/structure/closet/secure_closet/personal/patient,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -67511,7 +67511,7 @@
 /area/planetoid/jungle/colony)
 "qRf" = (
 /obj/machinery/firealarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -67609,13 +67609,13 @@
 	},
 /area/planetoid/lazarus/security/customs)
 "qTi" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/science/toxins/mixing)
 "qTn" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/bluegrid,
@@ -67747,7 +67747,7 @@
 /area/planetoid/lakes/west)
 "qVf" = (
 /obj/machinery/power/apc/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -67978,7 +67978,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lakes/beach)
 "qYq" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/machinery/camera{
@@ -68011,7 +68011,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -68072,7 +68072,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/landmark/start/scientist,
@@ -68149,7 +68149,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "whitegreencorner"
@@ -68166,7 +68166,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/science/xenobiology)
 "raG" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister,
 /obj/machinery/status_display{
 	pixel_y = 32
@@ -68241,7 +68241,7 @@
 /turf/simulated/floor/hunter/hunter_catwalk_new,
 /area/planetoid/lakes/containers_street)
 "rbp" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -68316,7 +68316,7 @@
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/commons/dorms)
 "rcv" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/camera{
 	c_tag = "Primary Security Hallway"
 	},
@@ -68356,7 +68356,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
 "rcA" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -68533,7 +68533,7 @@
 /turf/simulated/floor/indestructible/grass,
 /area/planetoid/lazarus/command/office/ntrep)
 "reR" = (
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/components/unary/tank/air,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
 "rfa" = (
@@ -68736,7 +68736,7 @@
 "rgF" = (
 /obj/effect/turf_decal/delivery/hollow,
 /obj/structure/rack,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/item/stack/sheet/mineral/plasma{
@@ -68967,7 +68967,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/jungle/west)
 "rjd" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -69667,7 +69667,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/secure)
 "rtX" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 4
 	},
 /obj/item/paper{
@@ -70474,7 +70474,7 @@
 	},
 /area/planetoid/lazarus/commons/dorms)
 "rGO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood/fancy/cherry,
@@ -70573,7 +70573,7 @@
 /obj/structure/railing{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -70691,7 +70691,7 @@
 	pixel_x = 26
 	},
 /obj/structure/extinguisher_cabinet/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/green,
@@ -70754,7 +70754,7 @@
 	req_access = list(2);
 	dir = 1
 	},
-/obj/machinery/atmospherics/binary/valve/digital,
+/obj/machinery/atmospherics/components/binary/valve/digital,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/security/hallway/execution)
 "rKb" = (
@@ -70869,7 +70869,7 @@
 "rKX" = (
 /obj/structure/closet/secure_closet/brig,
 /obj/effect/turf_decal/delivery/red/hollow,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -70956,7 +70956,7 @@
 	},
 /area/planetoid/lazarus/nexus)
 "rLM" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
@@ -71096,7 +71096,7 @@
 	dir = 8
 	},
 /obj/structure/closet/walllocker/emerglocker/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment,
@@ -71272,7 +71272,7 @@
 /obj/machinery/atm{
 	pixel_y = -32
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -71451,7 +71451,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/trinary/filter/o2{
+/obj/machinery/atmospherics/components/trinary/filter/o2{
 	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
 	dir = 8;
 	name = "Фильтр Кислорода (O2)";
@@ -71468,7 +71468,7 @@
 /area/planetoid/lazarus/engineering/atmos)
 "rSy" = (
 /obj/structure/closet/wardrobe/virology_white,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -71577,7 +71577,7 @@
 	pixel_x = -7;
 	pixel_y = 5
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet,
@@ -71614,7 +71614,7 @@
 /area/planetoid/caves/underground_lake)
 "rUn" = (
 /obj/machinery/power/apc/directional/south,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -72019,7 +72019,7 @@
 	},
 /area/planetoid/lazarus/science/research/lobby)
 "rZG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/cable,
@@ -72287,7 +72287,7 @@
 /obj/effect/turf_decal/siding/dark{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -72419,7 +72419,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/commons/storage/primary)
 "seM" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/command/office/cmo)
 "seR" = (
@@ -72590,7 +72590,7 @@
 /area/planetoid/jungle/colony)
 "shG" = (
 /obj/machinery/firealarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -73346,7 +73346,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/jungle/south)
 "spG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -73798,7 +73798,7 @@
 /obj/item/lightreplacer{
 	pixel_y = 5
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -74291,7 +74291,7 @@
 /turf/simulated/floor/planetoid/desert/beachedge/directional/north,
 /area/planetoid/lakes/central)
 "sCp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_red{
@@ -74572,7 +74572,7 @@
 	color = "red";
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -74858,7 +74858,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/east_rnd_cave)
 "sKu" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -74965,7 +74965,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/caves/north_rnd_cave)
 "sLO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -75123,7 +75123,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/storage/primary)
 "sNn" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	name = "Gas Pump"
 	},
 /obj/effect/landmark/start/hangover,
@@ -75200,7 +75200,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/security/prison/perma)
 "sOF" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/blue,
@@ -75345,7 +75345,7 @@
 /obj/structure/window/reinforced{
 	dir = 4
 	},
-/obj/machinery/atmospherics/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/n2{
 	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
 	name = "Фильтр Азота (N2)";
 	on = 1;
@@ -75433,7 +75433,7 @@
 	pixel_x = 5;
 	pixel_y = 6
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/status_display{
 	pixel_y = 32
 	},
@@ -75709,7 +75709,7 @@
 /turf/simulated/floor/indestructible/beach/water/deep/sand_floor,
 /area/planetoid/lazarus/nexus)
 "sUC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -75884,7 +75884,7 @@
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/south,
 /area/planetoid/jungle/west)
 "sWA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -75954,7 +75954,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/ai/satellite/maintenance)
 "sXt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -75991,7 +75991,7 @@
 /turf/simulated/floor/indestructible/grime_floor,
 /area/planetoid/jungle/orbital_strike)
 "sXA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/royalblack,
@@ -76124,7 +76124,7 @@
 /turf/simulated/floor/planetoid/grass/sandedge/directional/west,
 /area/planetoid/jungle/temple_outer)
 "sZe" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -76261,7 +76261,7 @@
 /obj/structure/sign/poster/official/random{
 	pixel_x = 32
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -76270,7 +76270,7 @@
 /area/planetoid/lazarus/service/clown)
 "taI" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment{
@@ -76336,7 +76336,7 @@
 /turf/simulated/floor/wood/birch,
 /area/planetoid/lazarus/security/courtroom)
 "tbv" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "n2o_in"
 	},
 /turf/simulated/floor/engine/n20,
@@ -76348,7 +76348,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/aest_arrivals)
 "tbF" = (
-/obj/machinery/atmospherics/binary/volume_pump{
+/obj/machinery/atmospherics/components/binary/volume_pump{
 	desc = "Отправляет неотфильтрованные газы в отходы на повторную фильтрацию";
 	dir = 4;
 	name = "Остатки газа в отходы"
@@ -76557,7 +76557,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/security/courtroom)
 "tej" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -76570,7 +76570,7 @@
 /obj/item/reagent_containers/food/snacks/grown/tomato,
 /obj/item/reagent_containers/food/snacks/grown/tomato,
 /obj/machinery/firealarm/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -76591,7 +76591,7 @@
 /turf/simulated/floor/planetoid/grass/grass2,
 /area/planetoid/jungle/orbital_strike)
 "teK" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -77016,7 +77016,7 @@
 /area/planetoid/caves/central_cave_network)
 "tjL" = (
 /obj/machinery/jukebox/bar,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -77108,7 +77108,7 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/abandoned_building/barracks)
 "tkx" = (
-/obj/machinery/atmospherics/binary/pump,
+/obj/machinery/atmospherics/components/binary/pump,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "tkz" = (
@@ -77232,7 +77232,7 @@
 	},
 /area/planetoid/caves/underground_lake)
 "tmb" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -77558,7 +77558,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
-/obj/machinery/atmospherics/trinary/filter/flipped/co2{
+/obj/machinery/atmospherics/components/trinary/filter/flipped/co2{
 	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения.";
 	dir = 4;
 	name = "Фильтр Углекислого Газа (СO2).";
@@ -77669,7 +77669,7 @@
 	},
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "trn" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/sink/directional/south,
@@ -78142,7 +78142,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
 "tzF" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -78195,7 +78195,7 @@
 /turf/simulated/floor/hunter/hunter_catwalk_alt,
 /area/planetoid/jungle/colony_roads)
 "tzQ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -78717,7 +78717,7 @@
 	},
 /area/planetoid/lazarus/hydroponics)
 "tHs" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -78755,7 +78755,7 @@
 	},
 /area/planetoid/lazarus/medical/chemistry)
 "tHI" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -78774,7 +78774,7 @@
 /area/planetoid/lazarus/science/chem_lab)
 "tHQ" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/oak,
@@ -78935,7 +78935,7 @@
 /turf/simulated/floor/wood/cherry,
 /area/planetoid/lazarus/legal/office/law)
 "tJI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -78947,7 +78947,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/abandonedhangar)
 "tJL" = (
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 8
 	},
 /turf/simulated/floor/engine/insulated/vacuum,
@@ -79226,7 +79226,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "tNA" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on/server,
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/server,
 /turf/simulated/floor/bluegrid/telecomms/mainframe,
 /area/planetoid/lazarus/science/server)
 "tND" = (
@@ -79305,7 +79305,7 @@
 /turf/simulated/floor/plating,
 /area/planetoid/jungle/orbital_strike)
 "tOj" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Позволяет подать смесь в вентиляции станции";
 	name = "Подача смеси в систему вентиляции";
 	target_pressure = 101
@@ -79620,7 +79620,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/wood/fancy/light,
 /area/planetoid/lazarus/security/courtroom)
 "tSG" = (
@@ -79774,7 +79774,7 @@
 /turf/simulated/floor/planetoid/grass/sandsingle,
 /area/planetoid/jungle/colony_roads)
 "tTY" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "darkyellowalt"
@@ -79892,7 +79892,7 @@
 /obj/effect/turf_decal/tile/neutral/diagonal_edge,
 /obj/effect/turf_decal/tile/dark_blue/diagonal_centre,
 /obj/effect/turf_decal/tile/dark/diagonal_edge,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -80186,7 +80186,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/commons/serviceyard)
 "tZl" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	desc = "Смешивает кислород и азот, создавая смесь для дыхания на станции";
 	dir = 8;
 	name = "Дыхательный смеситель";
@@ -80712,7 +80712,7 @@
 /obj/item/flag{
 	layer = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
@@ -81669,7 +81669,7 @@
 /area/planetoid/lazarus/security/warden)
 "usm" = (
 /obj/machinery/alarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood{
@@ -81723,7 +81723,7 @@
 /area/planetoid/lazarus/security/medical)
 "usX" = (
 /obj/effect/landmark/start/doctor,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -81731,7 +81731,7 @@
 	},
 /area/planetoid/lazarus/medical/storage)
 "utf" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -81802,7 +81802,7 @@
 /area/planetoid/lakes/central)
 "utS" = (
 /obj/item/radio/intercom/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -81937,7 +81937,7 @@
 /obj/structure/sign/poster/official/random{
 	pixel_x = 32
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -82963,7 +82963,7 @@
 	},
 /area/planetoid/lazarus/security/courtroom)
 "uHU" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater,
+/obj/machinery/atmospherics/components/unary/thermomachine/heater,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
@@ -83075,7 +83075,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/line{
@@ -83235,7 +83235,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/north_eng_cave)
 "uLC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/item/radio/intercom/directional/east,
@@ -83308,7 +83308,7 @@
 	c_tag = "Magistrate Office North"
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/wood/fancy/light{
@@ -83334,7 +83334,7 @@
 	},
 /area/planetoid/lazarus/security/processing)
 "uME" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1;
 	name = "engine outlet injector";
 	volume_rate = 200
@@ -83860,7 +83860,7 @@
 /turf/simulated/floor/planetoid/grass/scorched3,
 /area/planetoid/jungle/orbital_strike)
 "uTU" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -84373,7 +84373,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/north,
 /area/planetoid/spaceport)
 "uYS" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -84515,7 +84515,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/secure)
 "vaZ" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -84628,7 +84628,7 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_green,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -85047,7 +85047,7 @@
 /turf/simulated/floor/carpet/blue,
 /area/planetoid/lazarus/command/office/hop)
 "vhW" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -85773,7 +85773,7 @@
 	dir = 4;
 	network = list("SS13","Research")
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 140;
 	external_pressure_bound_default = 140;
 	name = "server vent";
@@ -85802,7 +85802,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "vrQ" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -86075,7 +86075,7 @@
 /area/planetoid/lazarus/medical/virology/lab)
 "vwy" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	icon_regular_floor = "yellowsiding";
 	icon_state = "tranquillite"
@@ -86100,7 +86100,7 @@
 /area/planetoid/jungle/colony_roads)
 "vwR" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -86124,14 +86124,14 @@
 	},
 /area/planetoid/lazarus/engineering/hallway)
 "vxo" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "o2_in"
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
 "vxz" = (
 /obj/machinery/newscaster/directional/north,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -86245,7 +86245,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "vzL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -87068,7 +87068,7 @@
 /area/planetoid/lazarus/science/hallway/main)
 "vJM" = (
 /obj/structure/closet/secure_closet/reagents,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "whiteyellow"
@@ -87343,7 +87343,7 @@
 /turf/simulated/floor/carpet/arcade,
 /area/planetoid/lazarus/commons/arcade)
 "vNn" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -87842,7 +87842,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 2
 	},
 /obj/machinery/station_map/directional/north,
@@ -88339,7 +88339,7 @@
 /turf/simulated/floor/redgrid,
 /area/planetoid/lazarus/ai/upload/chamber)
 "vZl" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -88417,7 +88417,7 @@
 /turf/simulated/wall/r_wall,
 /area/planetoid/lazarus/science/toxins/test)
 "wbh" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	name = "Hot Loop - Cold Loop Bridge Valve"
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -88612,7 +88612,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet,
@@ -88723,7 +88723,7 @@
 /turf/simulated/wall/cm/sandstone/runed,
 /area/planetoid/lazarus/abandoned_building/temple_room)
 "weN" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment,
@@ -88892,7 +88892,7 @@
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/command/office/hos)
 "whG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/disposalpipe/junction{
 	dir = 8
 	},
@@ -89496,7 +89496,7 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -89735,7 +89735,7 @@
 	},
 /area/planetoid/lazarus/engineering/mechanic_workshop)
 "wsO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -89834,7 +89834,7 @@
 	},
 /area/planetoid/lazarus/medical/chemistry)
 "wtO" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_blue{
@@ -90330,7 +90330,7 @@
 "wAB" = (
 /obj/effect/landmark/start/janitor,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel,
@@ -90434,7 +90434,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/security/detectives_office)
 "wCg" = (
-/obj/machinery/atmospherics/binary/volume_pump,
+/obj/machinery/atmospherics/components/binary/volume_pump,
 /turf/simulated/floor/plasteel/dark,
 /area/planetoid/lazarus/engineering/teg)
 "wCp" = (
@@ -90730,13 +90730,13 @@
 	},
 /area/planetoid/jungle/colony_roads)
 "wGb" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/processing)
 "wGh" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -90760,7 +90760,7 @@
 	dir = 8;
 	network = list("SS13","Security")
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -90777,7 +90777,7 @@
 	},
 /area/planetoid/lazarus/engineering/storage/tech)
 "wGJ" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/structure/cable,
@@ -90962,7 +90962,7 @@
 	dir = 4;
 	name = "Труба фильтрации"
 	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт азот для смешивания с другими газами";
 	name = "Азот (N2) в смеситель";
 	target_pressure = 101
@@ -91138,7 +91138,7 @@
 /area/planetoid/caves/underground_lake)
 "wLm" = (
 /obj/item/radio/intercom/directional/west,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/alarm/directional/north,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -91317,7 +91317,7 @@
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "wMR" = (
 /obj/machinery/newscaster/directional/west,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -91435,7 +91435,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/caves/east_rnd_cave)
 "wOj" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Позволяет пропустить смесь не загружая её в хранилище";
 	dir = 4;
 	name = "Смесь в обход хранилища";
@@ -91772,7 +91772,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "wRi" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/item/wrench,
@@ -92019,7 +92019,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/abandoned_building/weather_station)
 "wUp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plasteel{
@@ -92238,7 +92238,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -92257,7 +92257,7 @@
 	dir = 4;
 	name = "Труба фильтрации"
 	},
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	desc = "Подаёт кислород для смешивания с другими газами";
 	name = "Кислород (O2) в смеситель";
 	target_pressure = 101
@@ -92303,7 +92303,7 @@
 /area/planetoid/caves/underground_lake)
 "wXi" = (
 /obj/structure/closet/secure_closet/reagents,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /turf/simulated/floor/plasteel{
 	dir = 5;
 	icon_state = "whiteyellow"
@@ -92464,7 +92464,7 @@
 	},
 /area/planetoid/lazarus/medical/sleeper)
 "wZu" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/cable,
@@ -92540,7 +92540,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
 "xaa" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment,
@@ -93390,7 +93390,7 @@
 /turf/simulated/wall,
 /area/planetoid/lazarus/cargo/miningdock)
 "xkC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -93464,7 +93464,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/dorms)
 "xlD" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -93968,7 +93968,7 @@
 	},
 /area/planetoid/lazarus/nexus)
 "xrw" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/red,
@@ -94470,7 +94470,7 @@
 /obj/structure/chair{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -94790,7 +94790,7 @@
 	},
 /area/planetoid/lazarus/science/genetics)
 "xDh" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	id = "air_in"
 	},
 /turf/simulated/floor/engine/air,
@@ -95387,7 +95387,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/east,
 /area/planetoid/jungle/colony)
 "xKk" = (
-/obj/machinery/atmospherics/unary/thermomachine/heater{
+/obj/machinery/atmospherics/components/unary/thermomachine/heater{
 	dir = 1;
 	on = 1
 	},
@@ -95753,7 +95753,7 @@
 	},
 /area/planetoid/lazarus/commons/mrchangs)
 "xPF" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -96707,7 +96707,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/bar/atrium)
 "ybq" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel,
@@ -96939,7 +96939,7 @@
 /turf/simulated/floor/planetoid/desert/desert,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
 "yez" = (
-/obj/machinery/atmospherics/binary/valve{
+/obj/machinery/atmospherics/components/binary/valve{
 	dir = 4;
 	name = "Output to Scrubbers";
 	on = 1
@@ -96947,7 +96947,7 @@
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
 "yeC" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -97282,7 +97282,7 @@
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/north,
 /area/planetoid/jungle/west)
 "yhy" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -97290,7 +97290,7 @@
 	},
 /area/planetoid/lazarus/security/hallway/armory)
 "yhD" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	external_pressure_bound = 0;
 	external_pressure_bound_default = 0;
 	frequency = 1441;
@@ -97488,7 +97488,7 @@
 "yjE" = (
 /obj/structure/table/glass,
 /obj/item/flashlight/lamp,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/machinery/computer/security/telescreen/entertainment{
 	pixel_y = 32
 	},

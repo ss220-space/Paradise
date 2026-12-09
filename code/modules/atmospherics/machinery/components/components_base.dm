@@ -176,7 +176,7 @@
 	if(!reference)
 		CRASH("nullify_pipenet(null) called by [type] on [COORD(src)]")
 
-	for (var/i in 1 to parents.len)
+	for (var/i in 1 to length(parents))
 		if (parents[i] == reference)
 			reference.other_airs -= airs[i] // Disconnects from the pipeline side
 			parents[i] = null // Disconnects from the machinery side.
@@ -201,7 +201,7 @@
 /obj/machinery/atmospherics/components/return_pipenet_airs(datum/pipeline/reference)
 	var/list/returned_air = list()
 
-	for (var/i in 1 to parents.len)
+	for (var/i in 1 to length(parents))
 		if (parents[i] == reference)
 			returned_air += airs[i]
 	return returned_air
@@ -285,7 +285,8 @@
 
 	var/unsafe_wrenching = FALSE
 	var/filled_pipe = FALSE
-	var/datum/gas_mixture/environment_air = loc.return_air()
+	var/turf/location = get_turf(src)
+	var/datum/gas_mixture/environment_air = location.get_air()
 
 	for(var/i in 1 to device_type)
 		var/datum/gas_mixture/inside_air = airs[i]

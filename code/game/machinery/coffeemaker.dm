@@ -244,7 +244,7 @@
 	if(!silent)
 		playsound(src, 'sound/machines/coffeemaker_brew.ogg', 20, vary = TRUE)
 	toggle_steam()
-	use_power(active_power_usage * time / (1 SECONDS)) // .1 needed here to convert time (in deciseconds) to seconds such that watts * seconds = joules
+	use_energy(active_power_usage * time / (1 SECONDS)) // .1 needed here to convert time (in deciseconds) to seconds such that watts * seconds = joules
 	addtimer(CALLBACK(src, PROC_REF(stop_operating)), time / speed)
 
 /obj/machinery/coffeemaker/proc/stop_operating()
@@ -261,12 +261,11 @@
 /obj/machinery/coffeemaker/screwdriver_act(mob/user, obj/item/item)
 	if(coffeepot)
 		balloon_alert(user, "уберите кофейник!")
-		return FALSE
+		return NONE
 	if(cartridge)
 		balloon_alert(user, "уберите картридж!")
-		return FALSE
-	if(default_deconstruction_screwdriver(user, icon_state, icon_state, item))
-		return TRUE
+		return NONE
+	. = default_deconstruction_screwdriver(user, item)
 
 // MARK: Standard coffeemaker
 /obj/machinery/coffeemaker/standard
@@ -278,6 +277,7 @@
 	base_icon_state = "coffeemaker"
 	coffee = null
 	uses_cartridges = TRUE
+	circuit = /obj/item/circuitboard/coffeemaker/standard
 
 /obj/machinery/coffeemaker/standard/get_ru_names()
 	return alist(
@@ -301,14 +301,6 @@
 	if(mapload)
 		coffeepot = new /obj/item/reagent_containers/cup/coffeepot(src)
 		cartridge = new /obj/item/coffee_cartridge(src)
-
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/coffeemaker/standard(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	RefreshParts()
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/coffeemaker/standard/overlay_checks()
@@ -355,6 +347,7 @@
 	icon_state = "coffeemaker_impressa"
 	pixel_x = 2 //needed to make it sit nicely on tables
 	brew_time = 15 SECONDS //industrial grade, its faster than the regular one
+	circuit = /obj/item/circuitboard/coffeemaker/impressa
 
 /obj/machinery/coffeemaker/impressa/get_ru_names()
 	return alist(
@@ -378,15 +371,6 @@
 	if(mapload)
 		coffeepot = new /obj/item/reagent_containers/cup/coffeepot(src)
 		cartridge = null
-
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/coffeemaker/impressa(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/capacitor/adv(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/high(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/high(null)
-	RefreshParts()
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/coffeemaker/impressa/overlay_checks()

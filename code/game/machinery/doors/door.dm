@@ -7,7 +7,7 @@
 	opacity = TRUE
 	density = TRUE
 	layer = OPEN_DOOR_LAYER
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	max_integrity = 350
 	armor = list(MELEE = 30, BULLET = 30, LASER = 20, ENERGY = 20, BOMB = 10, BIO = 100, FIRE = 80, ACID = 70)
 	flags = PREVENT_CLICK_UNDER
@@ -15,6 +15,7 @@
 	pass_flags_self = PASSDOOR
 	interaction_flags_atom = INTERACT_ATOM_UI_INTERACT
 	blocks_emissive = EMISSIVE_BLOCK_UNIQUE
+	can_atmos_pass = ATMOS_PASS_PROC
 
 	var/closingLayer = CLOSED_DOOR_LAYER
 	var/visible = 1
@@ -132,10 +133,9 @@
 					return
 				INVOKE_ASYNC(src, PROC_REF(do_animate), "deny")
 
-/obj/machinery/door/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/machinery/door/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_loc)
 
 	if(width > 1)
 		if(dir in list(EAST, WEST))
@@ -153,7 +153,7 @@
 	if(checkpass(mover, PASSGLASS))
 		return !opacity
 
-/obj/machinery/door/CanAtmosPass(direction)
+/obj/machinery/door/can_atmos_pass(direction, vertical)
 	return operating || !density
 
 /obj/machinery/door/get_superconductivity(direction)

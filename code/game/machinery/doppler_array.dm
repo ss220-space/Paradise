@@ -177,6 +177,7 @@ GLOBAL_LIST_EMPTY(doppler_arrays)
 		icon_state = (!(machine_stat & NOPOWER) && anchored) ? base_icon_state : "[base_icon_state]_off"
 
 /obj/machinery/doppler_array/power_change(forced = FALSE)	// overrides base power_change to check to make sure machine is anchored
+	. = ..()
 	if(powered(power_channel) && anchored)
 		set_machine_stat(machine_stat & ~NOPOWER)
 	else

@@ -128,7 +128,7 @@
 	name = "airlock sensor"
 	anchored = TRUE
 	resistance_flags = FIRE_PROOF
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	layer = BUTTONS_LAYER
 
 	var/id_tag
@@ -207,7 +207,7 @@
 	icon_state = "access_button_standby"
 	name = "access button"
 	anchored = TRUE
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	layer = BUTTONS_LAYER
 
 	var/master_tag

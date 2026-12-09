@@ -525,7 +525,7 @@
 // timed process
 // charge the gas reservoir and perform flush if ready
 /obj/machinery/disposal/process()
-	use_power = NO_POWER_USE
+	update_use_power(NO_POWER_USE)
 	if(machine_stat & BROKEN)			// nothing can happen if broken
 		return
 
@@ -543,13 +543,13 @@
 	if(machine_stat & NOPOWER)			// won't charge if no power
 		return
 
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
 
 	if(mode != CHARGING)		// if off or ready, no need to charge
 		return
 
 	// otherwise charge
-	use_power = ACTIVE_POWER_USE
+	update_use_power(ACTIVE_POWER_USE)
 
 	var/datum/milla_safe/disposal_suck_air/milla = new()
 	milla.invoke_async(src)

@@ -15,6 +15,7 @@
 	active_power_usage = 128
 	light_color = HOLOMAP_HOLOFIER
 	anchored = TRUE
+	circuit = /obj/item/circuitboard/machine/station_map
 
 	/// The mob beholding this marvel.
 	var/mob/watching_mob
@@ -56,17 +57,7 @@
 	floor_markings.pixel_w = -src.pixel_x
 	floor_markings.pixel_z = -src.pixel_y
 	add_overlay(floor_markings)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/station_map(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-
+	return ..()
 
 /obj/machinery/station_map/post_machine_initialize()
 	. = ..()
@@ -195,7 +186,7 @@
 			watching_mob = null
 			set_light(HOLOMAP_LOW_LIGHT)
 
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
 	holomap_datum.reset_map()
 
 /obj/machinery/station_map/power_change()
@@ -239,16 +230,21 @@
 		add_overlay(floor_markings)
 
 /obj/machinery/station_map/screwdriver_act(mob/living/user, obj/item/tool)
-	if(!default_deconstruction_screwdriver(user, "station_map_opened", "station_map_off", tool))
-		return FALSE
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
 
 	close_map()
-	update_icon()
+	update_appearance(UPDATE_ICON)
 
 	if(!panel_open)
 		setup_holomap()
 
-	return TRUE
+/obj/machinery/station_map/update_icon_state()
+	if(panel_open)
+		icon_state = "station_map_opened"
+		return
+	icon_state = "station_map_off"
 
 /obj/machinery/station_map/multitool_act(mob/living/user, obj/item/tool)
 	if(!panel_open)
@@ -319,19 +315,7 @@
 /obj/machinery/station_map/engineering
 	name = "engineering station map"
 	icon_state = "station_map_engi"
-
-/obj/machinery/station_map/engineering/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/station_map/engineering(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null)
+	circuit = /obj/item/circuitboard/machine/station_map/engineering
 
 /obj/machinery/station_map/engineering/attack_hand(mob/user)
 	. = ..()
@@ -375,19 +359,7 @@
 	name = "security station map"
 	icon_state = "station_map_sec"
 	auto_update = TRUE
-
-/obj/machinery/station_map/security/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/station_map/security(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null)
+	circuit = /obj/item/circuitboard/machine/station_map/security
 
 /obj/machinery/station_map/security/attack_hand(mob/user)
 	. = ..()
@@ -420,7 +392,10 @@
 	name = "Station Map"
 	build_path = /obj/machinery/station_map/directional/north
 	origin_tech = "programming=2;engineering=2"
-	req_components = list(/obj/item/stock_parts/scanning_module = 3, /obj/item/stock_parts/micro_laser = 4)
+	req_components = list(
+		/obj/item/stock_parts/scanning_module = 3,
+		/obj/item/stock_parts/micro_laser = 4,
+	)
 
 /obj/item/circuitboard/machine/station_map/engineering
 	name = "Engineering Station Map"
@@ -428,7 +403,14 @@
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	build_path = /obj/machinery/station_map/engineering/directional/north
 	origin_tech = "programming=4;engineering=4"
-	req_components = list(/obj/item/stock_parts/scanning_module = 3, /obj/item/stock_parts/micro_laser = 4, /obj/item/stack/ore/bluespace_crystal = 1)
+	req_components = list(
+		/obj/item/stock_parts/scanning_module = 3,
+		/obj/item/stock_parts/micro_laser = 4,
+		/obj/item/stack/ore/bluespace_crystal = 1
+	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
 
 /obj/item/circuitboard/machine/station_map/security
 	name = "Security Station Map"
@@ -436,7 +418,14 @@
 	greyscale_colors = CIRCUIT_COLOR_SECURITY
 	build_path = /obj/machinery/station_map/security/directional/north
 	origin_tech = "programming=4;engineering=4"
-	req_components = list(/obj/item/stock_parts/scanning_module = 3, /obj/item/stock_parts/micro_laser = 4, /obj/item/stack/ore/bluespace_crystal = 1)
+	req_components = list(
+		/obj/item/stock_parts/scanning_module = 3,
+		/obj/item/stock_parts/micro_laser = 4,
+		/obj/item/stack/ore/bluespace_crystal = 1,
+	)
+	def_components = list(
+		/obj/item/stack/ore/bluespace_crystal = /obj/item/stack/ore/bluespace_crystal/artificial,
+	)
 
 // Directional Ones for Mapping //
 /obj/machinery/station_map/directional/north
@@ -490,7 +479,7 @@
 /obj/item/circuitboard/machine/HFR_fuel_input
 	name = "HFR Fuel Input"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/unary/hypertorus/fuel_input
+	build_path = /obj/machinery/atmospherics/components/unary/hypertorus/fuel_input
 	req_components = list(
 		/obj/item/stack/sheet/plasteel = 5,
 	)
@@ -498,7 +487,7 @@
 /obj/item/circuitboard/machine/HFR_waste_output
 	name = "HFR Waste Output"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/unary/hypertorus/waste_output
+	build_path = /obj/machinery/atmospherics/components/unary/hypertorus/waste_output
 	req_components = list(
 		/obj/item/stack/sheet/plasteel = 5,
 	)
@@ -506,7 +495,7 @@
 /obj/item/circuitboard/machine/HFR_moderator_input
 	name = "HFR Moderator Input"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/unary/hypertorus/moderator_input
+	build_path = /obj/machinery/atmospherics/components/unary/hypertorus/moderator_input
 	req_components = list(
 		/obj/item/stack/sheet/plasteel = 5,
 	)
@@ -514,7 +503,7 @@
 /obj/item/circuitboard/machine/HFR_core
 	name = "HFR core"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/unary/hypertorus/core
+	build_path = /obj/machinery/atmospherics/components/unary/hypertorus/core
 	req_components = list(
 		/obj/item/stack/cable_coil = 10,
 		/obj/item/stack/sheet/glass = 10,
@@ -542,7 +531,7 @@
 /obj/item/circuitboard/machine/crystallizer
 	name = "Crystallizer"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
-	build_path = /obj/machinery/atmospherics/binary/crystallizer
+	build_path = /obj/machinery/atmospherics/components/binary/crystallizer
 	req_components = list(
 		/obj/item/stack/cable_coil = 10,
 		/obj/item/stack/sheet/glass = 10,

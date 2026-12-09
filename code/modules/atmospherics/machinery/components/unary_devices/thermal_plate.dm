@@ -1,6 +1,6 @@
 #define RADIATION_CAPACITY 30000 //Radiation isn't particularly effective (TODO BALANCE)
 
-/obj/machinery/atmospherics/unary/thermal_plate
+/obj/machinery/atmospherics/components/unary/thermal_plate
 //Based off Heat Reservoir and Space Heater
 //Transfers heat between a pipe system and environment, based on which has a greater thermal energy concentration
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/cold_sink.dmi'
@@ -11,14 +11,14 @@
 	name = "thermal tansfer plate"
 	desc = "Transfers heat to and from an area"
 
-/obj/machinery/atmospherics/unary/thermal_plate/update_icon_state()
+/obj/machinery/atmospherics/components/unary/thermal_plate/update_icon_state()
 	var/prefix = ""
 	//var/suffix="_idle" // Also available: _heat, _cool
 	if(level == 1 && issimulatedturf(loc))
 		prefix = "h"
 	icon_state = "[prefix]off"
 
-/obj/machinery/atmospherics/unary/thermal_plate/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/thermal_plate/process_atmos(seconds)
 	var/datum/milla_safe/thermal_plate_process/milla = new()
 	milla.invoke_async(src)
 
@@ -64,7 +64,7 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/unary/thermal_plate/proc/radiate()
+/obj/machinery/atmospherics/components/unary/thermal_plate/proc/radiate()
 	var/internal_transfer_moles = 0.25 * air_contents.total_moles()
 	var/datum/gas_mixture/internal_removed = air_contents.remove(internal_transfer_moles)
 

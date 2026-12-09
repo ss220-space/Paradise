@@ -181,8 +181,9 @@
 	use_power = ACTIVE_POWER_USE
 	idle_power_usage = 2
 	active_power_usage = 20
-	power_channel = LIGHT //Lights are calc'd via area so they dont need to be in the machine list
+	power_channel = AREA_USAGE_LIGHT //Lights are calc'd via area so they dont need to be in the machine list
 	cares_about_temperature = TRUE
+	always_area_sensitive = TRUE
 	/// Is the light on or off?
 	var/on = FALSE
 	/// If the light state has changed since the last 'update()', also update the power requirements
@@ -429,30 +430,30 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 					burnout()
 
 			else
-				use_power = ACTIVE_POWER_USE
+				update_use_power(ACTIVE_POWER_USE)
 				set_light(BR, PO, CO, l_on = on)
 
 	else if(!turned_off())
 		set_emergency_lights()
 	else
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 		set_light(0)
 
 	update_icon()
 
-	active_power_usage = (BR * PO * 10)
+	update_mode_power_usage(BR * PO * 10)
 	if(on != light_state) // Light was turned on/off, so update the power usage
 		light_state = on
 		if(on)
 			static_power_used = active_power_usage * 2 //20W per unit luminosity
-			addStaticPower(static_power_used, CHANNEL_STATIC_LIGHT)
+			addStaticPower(static_power_used, AREA_USAGE_STATIC_LIGHT)
 		else
-			removeStaticPower(static_power_used, CHANNEL_STATIC_LIGHT)
+			removeStaticPower(static_power_used, AREA_USAGE_STATIC_LIGHT)
 	else
 		if(on && (static_power_used != active_power_usage * 2))
-			removeStaticPower(static_power_used, CHANNEL_STATIC_LIGHT)
+			removeStaticPower(static_power_used, AREA_USAGE_STATIC_LIGHT)
 			static_power_used = active_power_usage * 2
-			addStaticPower(static_power_used, CHANNEL_STATIC_LIGHT)
+			addStaticPower(static_power_used, AREA_USAGE_STATIC_LIGHT)
 
 	if(play_sound)
 		playsound(src, 'sound/machines/light_on.ogg', 60, TRUE)
@@ -834,6 +835,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 
 // called when area power state changes
 /obj/machinery/light/power_change(forced = FALSE)
+	SHOULD_CALL_PARENT(FALSE)
 	var/area/A = get_area(src)
 	if(A)
 		seton(A.lightswitch && A.power_light)

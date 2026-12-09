@@ -13,7 +13,7 @@
 
 /datum/event/vent_clog/setup()
 	endWhen = rand(25, 100)
-	for(var/obj/machinery/atmospherics/unary/vent_scrubber/temp_vent in SSmachines.get_by_type(/obj/machinery/atmospherics/unary/vent_scrubber))
+	for(var/obj/machinery/atmospherics/components/unary/vent_scrubber/temp_vent in SSmachines.get_by_type(/obj/machinery/atmospherics/components/unary/vent_scrubber))
 		var/turf/vent_turf = get_turf(temp_vent)
 		if(vent_turf && is_station_level(vent_turf.z) && !temp_vent.welded && !vent_turf.is_blocked_turf_ignore_climbable())
 			if(length(temp_vent.parent.other_atmosmch) > 50)
@@ -25,7 +25,7 @@
 
 /datum/event/vent_clog/tick()
 	if(activeFor % interval == 0)
-		var/obj/machinery/atmospherics/unary/vent_scrubber/vent = pick_n_take(vents)
+		var/obj/machinery/atmospherics/components/unary/vent_scrubber/vent = pick_n_take(vents)
 
 		if(!vent || vent.welded)
 			endWhen++

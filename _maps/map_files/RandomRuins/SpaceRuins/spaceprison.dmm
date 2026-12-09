@@ -80,7 +80,7 @@
 /area/space/nearstation)
 "aB" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	frequency = 1379;
 	id_tag = "solar_space_prison_pump"
 	},
@@ -178,7 +178,7 @@
 	},
 /area/ruin/space_prison)
 "aR" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /obj/machinery/portable_atmospherics/canister/air,

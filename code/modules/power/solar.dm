@@ -31,8 +31,8 @@
 	Make(S)
 	connect_to_network()
 
-/obj/machinery/power/port_gen/should_have_node()
-	return anchored
+/obj/machinery/power/solar/should_have_node()
+	return TRUE
 
 /obj/machinery/power/solar/Destroy()
 	unset_control() //remove from control computer
@@ -141,20 +141,21 @@
 	//isn't the power received from the incoming light proportionnal to cos(p_angle) (Lambert's cosine law) rather than cos(p_angle)^2 ?
 
 /obj/machinery/power/solar/process()//TODO: remove/add this from machines to save on processing as needed ~Carn PRIORITY
-	if(!is_operational)
-		return
-	if(!control) //if there's no sun or the panel is not linked to a solar control computer, no need to proceed
+	// If the turf is sun blocked directly we have no hope of being able to see the sun so don't bother processing
+	// On the other hand if the station is blocking the sun we might we might be able to see it later, so check for that (in update_turn)
+	if((machine_stat & BROKEN) || isnull(loc))
 		return
 
-	if(powernet)
-		if(powernet == control.powernet)//check if the panel is still connected to the computer
-			if(obscured) //get no light from the sun, so don't generate power
-				return
-			var/sgen = SSsun.solar_gen_rate * sunfrac
-			add_avail(sgen)
-			control.gen += sgen
-		else //if we're no longer on the same powernet, remove from control computer
-			unset_control()
+	if(control && (!powernet || control.powernet != powernet))
+		unset_control()
+
+	if(sunfrac <= 0)
+		return
+
+	var/sgen = SSsun.solar_gen_rate * sunfrac
+	add_avail(power_to_energy(sgen))
+	if(control)
+		control.gen += sgen
 
 /obj/machinery/power/solar/proc/broken()
 	. = (!(machine_stat & BROKEN))
@@ -367,9 +368,6 @@
 
 	if(computerframe)
 		qdel(computerframe)
-
-/obj/machinery/power/port_gen/should_have_node()
-	return anchored
 
 /obj/machinery/power/solar_control/proc/setup()
 	set_panels(cdir)

@@ -315,6 +315,7 @@
 	pass_flags_self = PASSGLASS
 	flags = ON_BORDER
 	can_crush = FALSE
+	can_atmos_pass = ATMOS_PASS_PROC
 
 /obj/machinery/door/firedoor/border_only/Initialize(mapload)
 	. = ..()
@@ -351,7 +352,7 @@
 		leaving.Bump(src)
 		return COMPONENT_ATOM_BLOCK_EXIT
 
-/obj/machinery/door/firedoor/border_only/CanAtmosPass(direction)
+/obj/machinery/door/firedoor/border_only/can_atmos_pass(direction, vertical)
 	if(direction == dir)
 		return !density
 	return TRUE

@@ -3,7 +3,7 @@
 #define MAX_DEVIATION_RATE 1.1
 #define HIGH_CONDUCTIVITY_RATIO 0.95
 
-/obj/machinery/atmospherics/binary/crystallizer
+/obj/machinery/atmospherics/components/binary/crystallizer
 	name = "crystallizer"
 	desc = "Used to crystallize or solidify gases."
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/crystallizer.dmi'
@@ -36,19 +36,19 @@
 	fire = 80
 	acid = 30
 
-/obj/machinery/atmospherics/binary/crystallizer/Initialize(mapload)
+/obj/machinery/atmospherics/components/binary/crystallizer/Initialize(mapload)
 	. = ..()
 	internal = new
 	register_context()
 	LAZYADD(component_parts, new /obj/item/circuitboard/machine/crystallizer(null))
 
-/obj/machinery/atmospherics/binary/crystallizer/on_deconstruction(disassembled)
+/obj/machinery/atmospherics/components/binary/crystallizer/on_deconstruction(disassembled)
 	var/turf/local_turf = get_turf(loc)
 	if(internal.total_moles())
 		local_turf.blind_release_air(internal)
 	return ..()
 
-/obj/machinery/atmospherics/binary/crystallizer/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+/obj/machinery/atmospherics/components/binary/crystallizer/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
 	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
 	if(!held_item)
@@ -61,17 +61,17 @@
 			context[SCREENTIP_CONTEXT_LMB] = "Rotate"
 	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/atmospherics/binary/crystallizer/screwdriver_act(mob/living/user, obj/item/tool)
-	. = on ? NONE : default_deconstruction_screwdriver(user, icon_state, icon_state, tool)
+/obj/machinery/atmospherics/components/binary/crystallizer/screwdriver_act(mob/living/user, obj/item/tool)
+	. = on ? NONE : default_deconstruction_screwdriver(user, tool)
 	update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/binary/crystallizer/wrench_act(mob/living/user, obj/item/tool)
+/obj/machinery/atmospherics/components/binary/crystallizer/wrench_act(mob/living/user, obj/item/tool)
 	return default_change_direction_wrench(user, tool)
 
-/obj/machinery/atmospherics/binary/crystallizer/crowbar_act(mob/living/user, obj/item/tool)
+/obj/machinery/atmospherics/components/binary/crystallizer/crowbar_act(mob/living/user, obj/item/tool)
 	return crowbar_deconstruction_act(user, tool, internal.return_pressure())
 
-/obj/machinery/atmospherics/binary/crystallizer/update_icon_state()
+/obj/machinery/atmospherics/components/binary/crystallizer/update_icon_state()
 	. = ..()
 	if(panel_open)
 		icon_state = "[base_icon_state]-open"
@@ -80,7 +80,7 @@
 	else
 		icon_state = "[base_icon_state]-off"
 
-/obj/machinery/atmospherics/binary/crystallizer/CtrlClick(mob/user)
+/obj/machinery/atmospherics/components/binary/crystallizer/CtrlClick(mob/user)
 	if((stat & (NOPOWER|BROKEN)))
 		return CLICK_ACTION_BLOCKING
 	if(panel_open)
@@ -92,13 +92,13 @@
 	return CLICK_ACTION_SUCCESS
 
 ///Checks if the reaction temperature is inside the range of temperature + a little deviation
-/obj/machinery/atmospherics/binary/crystallizer/proc/check_temp_requirements()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/check_temp_requirements()
 	if(internal.temperature() >= selected_recipe.min_temp * MIN_DEVIATION_RATE && internal.temperature() <= selected_recipe.max_temp * MAX_DEVIATION_RATE)
 		return TRUE
 	return FALSE
 
 ///Injects the gases from the input inside the internal gasmix, the amount is dependent on the gas_input var
-/obj/machinery/atmospherics/binary/crystallizer/proc/inject_gases()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/inject_gases()
 	var/datum/gas_mixture/contents = air2
 	for(var/gas_type in selected_recipe.requirements)
 		if(!contents.moles[gas_type])
@@ -108,7 +108,7 @@
 		internal.merge(contents.remove_specific(gas_type, contents.moles[gas_type] * gas_input))
 
 ///Checks if the gases required are all inside
-/obj/machinery/atmospherics/binary/crystallizer/proc/internal_check()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/internal_check()
 	var/gas_check = 0
 	for(var/gas_type, required_gas_moles in selected_recipe.requirements)
 		if(!internal.moles[gas_type])
@@ -120,7 +120,7 @@
 	return FALSE
 
 ///Calculation for the heat of the various gas mixes and controls the quality of the item
-/obj/machinery/atmospherics/binary/crystallizer/proc/heat_calculations()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/heat_calculations()
 	var/internal_temperature = internal.temperature()
 	var/progress_amount_to_quality = MIN_PROGRESS_AMOUNT * 4.5 / (round(log(10, total_recipe_moles * 0.1), 0.01))
 	if((internal_temperature >= (selected_recipe.min_temp * MIN_DEVIATION_RATE) && internal_temperature <= selected_recipe.min_temp) || \
@@ -136,7 +136,7 @@
 	parent2?.update = TRUE
 
 ///Conduction between the internal gasmix and the moderating (cooling/heating) gasmix.
-/obj/machinery/atmospherics/binary/crystallizer/proc/heat_conduction()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/heat_conduction()
 	var/datum/gas_mixture/cooling_port = air1
 	if(cooling_port.total_moles() > MINIMUM_MOLE_COUNT)
 		if(internal.total_moles() > 0)
@@ -150,18 +150,18 @@
 			parent2?.update = TRUE
 
 ///Calculate the total moles needed for the recipe
-/obj/machinery/atmospherics/binary/crystallizer/proc/moles_calculations()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/moles_calculations()
 	var/amounts = 0
 	for(var/gas_type in selected_recipe.requirements)
 		amounts += selected_recipe.requirements[gas_type]
 	total_recipe_moles = amounts
 
 ///Removes the gases from the internal gasmix when the recipe is changed
-/obj/machinery/atmospherics/binary/crystallizer/proc/dump_gases()
+/obj/machinery/atmospherics/components/binary/crystallizer/proc/dump_gases()
 	var/datum/gas_mixture/remove = internal.remove(internal.total_moles())
 	air2.merge(remove)
 
-/obj/machinery/atmospherics/binary/crystallizer/process_atmos()
+/obj/machinery/atmospherics/components/binary/crystallizer/process_atmos()
 	if(!on || (stat & (NOPOWER|BROKEN)) || selected_recipe == null)
 		return
 
@@ -228,20 +228,20 @@
 	parent1?.update = TRUE
 	parent2?.update = TRUE
 
-/obj/machinery/atmospherics/binary/crystallizer/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/binary/crystallizer/attack_hand(mob/user)
 	if(..())
 		return TRUE
 
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/crystallizer/ui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/atmospherics/components/binary/crystallizer/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Crystallizer", name)
 		ui.open()
 
-/obj/machinery/atmospherics/binary/crystallizer/ui_static_data()
+/obj/machinery/atmospherics/components/binary/crystallizer/ui_static_data()
 	var/data = list()
 	data["selected_recipes"] = list(list("name" = "Nothing", "id" = ""))
 	for(var/path in GLOB.gas_recipe_meta)
@@ -251,7 +251,7 @@
 		data["selected_recipes"] += list(list("name" = recipe.name, "id" = recipe.id))
 	return data
 
-/obj/machinery/atmospherics/binary/crystallizer/ui_data()
+/obj/machinery/atmospherics/components/binary/crystallizer/ui_data()
 	var/data = list()
 	data["on"] = on
 
@@ -301,7 +301,7 @@
 	data["gas_input"] = gas_input
 	return data
 
-/obj/machinery/atmospherics/binary/crystallizer/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+/obj/machinery/atmospherics/components/binary/crystallizer/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
@@ -331,7 +331,7 @@
 			gas_input = clamp(_gas_input, 0, 250)
 	update_icon()
 /*
-/obj/machinery/atmospherics/binary/crystallizer/update_layer()
+/obj/machinery/atmospherics/components/binary/crystallizer/update_layer()
 	return
 */
 #undef MIN_PROGRESS_AMOUNT

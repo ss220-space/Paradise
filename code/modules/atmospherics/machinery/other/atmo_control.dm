@@ -229,11 +229,11 @@
 
 
 	var/static/list/input_linkable = list(
-		/obj/machinery/atmospherics/unary/outlet_injector,
-		/obj/machinery/atmospherics/unary/vent_pump,
+		/obj/machinery/atmospherics/components/unary/outlet_injector,
+		/obj/machinery/atmospherics/components/unary/vent_pump,
 	)
 	var/static/list/output_linkable = list(
-		/obj/machinery/atmospherics/unary/vent_pump,
+		/obj/machinery/atmospherics/components/unary/vent_pump,
 	)
 
 	var/pressure_setting = ONE_ATMOSPHERE * 45
@@ -262,24 +262,24 @@
 	return FALSE
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/link_input(obj/device_to_link)
-	if(istype(device_to_link, /obj/machinery/atmospherics/unary/vent_pump))
-		var/obj/machinery/atmospherics/unary/vent_pump/input_vent_pump = device_to_link
+	if(istype(device_to_link, /obj/machinery/atmospherics/components/unary/vent_pump))
+		var/obj/machinery/atmospherics/components/unary/vent_pump/input_vent_pump = device_to_link
 		input_ref = WEAKREF(input_vent_pump)
 		input_vent_pump.update_params(list(
 			"direction" = TRUE,
 			"checks" = 0,
 		))
 		return TRUE
-	else if(istype(device_to_link, /obj/machinery/atmospherics/unary/outlet_injector))
-		var/obj/machinery/atmospherics/unary/vent_pump/input_outlet_injector = device_to_link
+	else if(istype(device_to_link, /obj/machinery/atmospherics/components/unary/outlet_injector))
+		var/obj/machinery/atmospherics/components/unary/vent_pump/input_outlet_injector = device_to_link
 		input_ref = WEAKREF(input_outlet_injector)
 		return TRUE
 
 	return FALSE
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/link_output(obj/device_to_link)
-	if(istype(device_to_link, /obj/machinery/atmospherics/unary/vent_pump))
-		var/obj/machinery/atmospherics/unary/vent_pump/output_vent_pump = device_to_link
+	if(istype(device_to_link, /obj/machinery/atmospherics/components/unary/vent_pump))
+		var/obj/machinery/atmospherics/components/unary/vent_pump/output_vent_pump = device_to_link
 		output_ref = WEAKREF(output_vent_pump)
 		output_vent_pump.update_params(list(
 			"direction" = FALSE,

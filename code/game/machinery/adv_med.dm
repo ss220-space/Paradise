@@ -10,6 +10,7 @@
 	active_power_usage = 2500
 	light_color = LIGHT_COLOR_ELECTRIC_GREEN
 	light_power = 0.5
+	circuit = /obj/item/circuitboard/bodyscanner
 	var/mob/living/carbon/human/occupant
 	var/static/list/known_implants = list(/obj/item/implant/chem, /obj/item/implant/death_alarm, /obj/item/implant/mindshield, /obj/item/implant/tracking, /obj/item/implant/health)
 	var/isPrinting = FALSE
@@ -49,7 +50,9 @@
 		. += span_notice("Наведите курсор на гуманоида, зажмите <b>ЛКМ</b> и перетяните на [declent_ru(ACCUSATIVE)], чтобы поместить его внутрь.")
 
 /obj/machinery/bodyscanner/update_icon_state()
-	if(occupant)
+	if(panel_open)
+		icon_state = "bodyscanner-o"
+	else if(occupant)
 		icon_state = "bodyscanner"
 	else
 		icon_state = "bodyscanner-open"
@@ -60,16 +63,6 @@
 			continue
 		else
 			M.forceMove(loc)
-
-/obj/machinery/bodyscanner/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/bodyscanner(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 2)
-	RefreshParts()
 
 /obj/machinery/bodyscanner/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = TRUE
@@ -105,8 +98,10 @@
 		return TRUE
 
 /obj/machinery/bodyscanner/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "bodyscanner-o", "bodyscanner-open", I))
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/bodyscanner/wrench_act(mob/user, obj/item/I)
 	. = TRUE

@@ -33,6 +33,7 @@
 
 	idle_power_usage = 4000
 	active_power_usage = 7000
+	circuit = /obj/item/circuitboard/brs_portable_scanner
 	var/switched_off_power_usage = 5
 
 	var/activation_sound = 'sound/effects/servostep.ogg'
@@ -75,7 +76,6 @@
 
 	GLOB.bluespace_rifts_scanner_list.Add(src)
 	GLOB.poi_list |= src
-	new_component_parts()
 	status_change()
 
 /obj/machinery/brs_portable_scanner/Destroy()
@@ -175,19 +175,19 @@
 	brs_light_update()
 
 /obj/machinery/brs_portable_scanner/screwdriver_act(mob/living/user, obj/item/I)
-	. = TRUE
-
 	if(machine_stat & BROKEN)
 		to_chat(user, span_warning("[src] сломан, [panel_open ? "за" : "от"]крыть панель невозможно."))
-		return
+		return ITEM_INTERACT_BLOCKING
 
 	var/operating = (scanning_status != SCAN_OFF) && (!(machine_stat & NOPOWER))
 	if((!panel_open) && operating)
 		to_chat(user, span_warning("Панель заблокирована протоколом безопасности. Выключите сканер."))
-		return
+		return ITEM_INTERACT_BLOCKING
 
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_OVERLAYS)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_OVERLAYS)
 	brs_light_update()
 
 	if(panel_open)
@@ -281,23 +281,6 @@
 	ui_interact(user)
 	return TRUE
 
-/obj/machinery/brs_portable_scanner/proc/new_component_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/brs_portable_scanner(null)
-
-	component_parts += new /obj/item/stack/sheet/metal(null, 5)
-	component_parts += new /obj/item/stack/ore/bluespace_crystal(null, 1)
-
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-
-	for(var/i in 1 to 5)
-		component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-
-	RefreshParts()
-
 /obj/machinery/brs_portable_scanner/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -329,13 +312,13 @@
 /** This should be called every time `scanning_status` has been changed. */
 /obj/machinery/brs_portable_scanner/proc/status_change()
 	if(scanning_status == SCAN_OFF)
-		use_power = IDLE_POWER_USE
-		idle_power_usage = switched_off_power_usage
+		update_use_power(IDLE_POWER_USE)
+		update_mode_power_usage(IDLE_POWER_USE, switched_off_power_usage)
 	else if(scanning_status == SCAN_NO_RIFTS)
-		use_power = IDLE_POWER_USE
-		idle_power_usage = initial(idle_power_usage)
+		update_use_power(IDLE_POWER_USE)
+		update_mode_power_usage(IDLE_POWER_USE, initial(idle_power_usage))
 	else
-		use_power = ACTIVE_POWER_USE
+		update_use_power(ACTIVE_POWER_USE)
 
 	if(scanning_status == SCAN_CRITICAL)
 		// Our state just changed to critical

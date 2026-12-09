@@ -392,6 +392,7 @@
 	gender = PLURAL
 	max_integrity = 20
 	obj_flags = BLOCK_Z_IN_DOWN | BLOCK_Z_IN_UP
+	can_atmos_pass = ATMOS_PASS_DENSITY
 
 /obj/structure/foamedmetal/get_ru_names()
 	return alist(
@@ -412,13 +413,9 @@
 	. = ..()
 	T.recalculate_atmos_connectivity()
 
-/obj/structure/foamedmetal/Move()
-	var/turf/T = loc
+/obj/structure/foamedmetal/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
-
-/obj/structure/foamedmetal/CanAtmosPass(direction)
-	return !density
+	move_update_air(old_loc)
 
 /obj/structure/foamedmetal/play_attack_sound(damage_amount, damage_type = BRUTE, damage_flag = 0)
 	playsound(src.loc, 'sound/weapons/tap.ogg', 100, TRUE)
@@ -475,7 +472,7 @@
 		var/datum/milla_safe/atmos_resin_chill/milla = new()
 		milla.invoke_async(location, src)
 
-	for(var/obj/machinery/atmospherics/unary/comp in location)
+	for(var/obj/machinery/atmospherics/components/unary/comp in location)
 		if(!comp.welded)
 			comp.welded = TRUE
 			comp.update_appearance()

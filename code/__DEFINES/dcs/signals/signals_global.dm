@@ -63,3 +63,6 @@
 
 /// Swarmer core was destroyed
 #define COMSIG_GLOB_SWARMER_CORE_DESTROYED "!swarmer_core_destroy"
+
+/// an obj/machinery is created! (obj/machinery/created_machine)
+#define COMSIG_GLOB_NEW_MACHINE "!new_machine"

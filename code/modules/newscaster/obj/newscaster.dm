@@ -201,6 +201,10 @@
 		playsound(loc, 'sound/effects/glassbr3.ogg', 100, TRUE)
 		update_appearance()
 
+/obj/machinery/newscaster/on_set_machine_stat(old_value)
+	. = ..()
+	update_appearance()
+
 /obj/machinery/newscaster/attack_ghost(mob/user)
 	ui_interact(user)
 

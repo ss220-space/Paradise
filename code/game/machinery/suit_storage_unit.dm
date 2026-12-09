@@ -10,6 +10,7 @@
 	density = TRUE
 	max_integrity = 250
 	interaction_flags_mouse_drop = NEED_DEXTERITY
+	circuit = /obj/item/circuitboard/machine/suit_storage_unit
 	var/obj/item/clothing/suit/space/suit = null
 	var/obj/item/clothing/head/helmet/space/helmet = null
 	var/obj/item/clothing/mask/mask = null
@@ -42,8 +43,10 @@
 	var/list/occupant_typecache //if set, turned into typecache in Initialize, other wise, defaults to mob/living typecache
 	var/atom/movable/occupant = null
 
-	/// Power contributed by this machine to charge the mod suits cell
-	var/base_charge_rate = SUIT_STORAGE_CHARGE_MOD
+	/// Power contributed by this machine to charge the mod suits cell without any capacitors
+	var/base_charge_rate = 0.2 * STANDARD_CELL_RATE
+	/// Final charge rate which is base_charge_rate + contribution by capacitors
+	var/final_charge_rate = 0.25 * STANDARD_CELL_RATE
 
 /obj/machinery/suit_storage_unit/standard_unit
 	suit_type    = /obj/item/clothing/suit/space/eva
@@ -306,6 +309,12 @@
 	QDEL_NULL(wires)
 	return ..()
 
+/obj/machinery/suit_storage_unit/RefreshParts()
+	. = ..()
+
+	for(var/obj/item/stock_parts/capacitor/capacitor in component_parts)
+		final_charge_rate = base_charge_rate + (capacitor.rating * 0.05 * STANDARD_CELL_RATE)
+
 /obj/machinery/suit_storage_unit/examine(mob/user)
 	. = ..()
 	. += " There's a warning label dangling from the control pad that reads:<br>[span_danger("\"BIOLOGICAL SUBJECTS ARE STRICTLY PROHIBITED IN THE CONFINES OF THE UNIT.\"")]"
@@ -369,13 +378,14 @@
 
 /obj/machinery/suit_storage_unit/screwdriver_act(mob/user, obj/item/I)
 	if(!I.use_tool(src, user, 0, volume = 0))
-		return
-	. = TRUE
+		return NONE
 	if(shocked && !(machine_stat & NOPOWER))
 		if(shock(user, 100))
-			return
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_OVERLAYS)
+			return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/suit_storage_unit/wirecutter_act(mob/user, obj/item/I)
 	if(!panel_open)
@@ -850,8 +860,6 @@ GAME_VERB_SRC(/obj/machinery/suit_storage_unit, get_out, oview(1), "Извлеч
 /obj/machinery/suit_storage_unit/process(seconds_per_tick)
 	var/list/cells_to_charge = list()
 	for(var/obj/item/charging in list(suit, helmet, mask, storage))
-		if(!charging)
-			continue
 		var/obj/item/stock_parts/cell/cell_charging = charging.get_cell()
 		if(!istype(cell_charging) || cell_charging.charge == cell_charging.maxcharge)
 			continue
@@ -862,6 +870,6 @@ GAME_VERB_SRC(/obj/machinery/suit_storage_unit, get_out, oview(1), "Извлеч
 	if(cell_count <= 0)
 		return
 
-	var/charge_per_item = base_charge_rate / cell_count
+	var/charge_per_item = (final_charge_rate * seconds_per_tick) / cell_count
 	for(var/obj/item/stock_parts/cell/cell as anything in cells_to_charge)
-		cell.give(charge_per_item)
+		charge_cell(charge_per_item, cell, grid_only = TRUE)

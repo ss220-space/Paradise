@@ -19,10 +19,12 @@ GLOBAL_LIST_EMPTY(firealarms)
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 100, fire = 90, acid = 30)
 	idle_power_usage = 2
 	active_power_usage = 6
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	resistance_flags = FIRE_PROOF
 	cares_about_temperature = TRUE
 	mouse_over_pointer = MOUSE_HAND_POINTER
+	//We want to use area sensitivity, let us
+	always_area_sensitive = TRUE
 
 	var/buildstage = FIRE_ALARM_READY
 	var/wiresexposed = FALSE

@@ -10,13 +10,12 @@
 	icon_state = "dispenser"
 	idle_power_usage = 40
 	resistance_flags = FIRE_PROOF | ACID_PROOF
+	circuit = /obj/item/circuitboard/chem_dispenser
 	var/ui_title = "ХимРаздатчик 5000"
-	var/cell_type = /obj/item/stock_parts/cell/high
 	var/obj/item/stock_parts/cell/cell
 	var/powerefficiency = 0.1
 	var/amount = 10
 	var/recharge_amount = 100
-	var/recharge_counter = 0
 	var/hackedcheck = FALSE
 	var/componentscheck = FALSE
 	var/obj/item/reagent_containers/beaker = null
@@ -58,16 +57,7 @@
 
 /obj/machinery/chem_dispenser/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
 	dispensable_reagents = sortAssoc(dispensable_reagents)
-	RefreshParts()
 
 /obj/machinery/chem_dispenser/RefreshParts()
 	recharge_amount = initial(recharge_amount)
@@ -96,16 +86,11 @@
 	if(in_range(user, src) || isobserver(user))
 		. += span_notice("<br>Монитор состояния сообщает: скорость зарядки - <b>[recharge_amount]</b> единиц[DECL_U_Y_0(recharge_amount)] энергии за единицу времени.<br>Энергоэффективность увеличена на <b>[round((powerefficiency * 1000) - 100, 1)]%</b>")
 
-/obj/machinery/chem_dispenser/process()
-	if(recharge_counter >= 4)
-		if(!is_operational)
-			return
-		var/usedpower = cell.give(recharge_amount)
-		if(usedpower)
-			use_power(15 * recharge_amount)
-		recharge_counter = 0
+/obj/machinery/chem_dispenser/process(seconds_per_tick)
+	if(cell.maxcharge == cell.charge)
 		return
-	recharge_counter++
+	use_energy(active_power_usage * seconds_per_tick) //Additional power cost before charging the cell.
+	charge_cell(recharge_amount * seconds_per_tick, cell) //This also costs power.
 
 /obj/machinery/chem_dispenser/ex_act(severity, target)
 	if(severity > EXPLODE_LIGHT)
@@ -300,8 +285,16 @@
 	SStgui.update_uis(src)
 
 /obj/machinery/chem_dispenser/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, "[initial(icon_state)]-o", "[initial(icon_state)]", I))
-		return TRUE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/chem_dispenser/update_icon_state()
+	if(panel_open)
+		icon_state = "[initial(icon_state)]-o"
+		return
+	icon_state = initial(icon_state)
 
 /obj/machinery/chem_dispenser/crowbar_act(mob/user, obj/item/I)
 	if(!panel_open)
@@ -314,11 +307,8 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
-	set_anchored(!anchored)
-	if(anchored)
-		WRENCH_ANCHOR_MESSAGE
-	else
-		WRENCH_UNANCHOR_MESSAGE
+
+	default_unfasten_wrench(user, I)
 
 /obj/machinery/chem_dispenser/attack_ai(mob/user)
 	return attack_hand(user)
@@ -352,30 +342,11 @@
 		beaker_cache["[random_pixel]"] = beaker_olay
 	. += beaker_cache["[random_pixel]"]
 
-/obj/machinery/chem_dispenser/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
-	RefreshParts()
+/obj/machinery/chem_dispenser/upgraded
+	circuit = /obj/item/circuitboard/chem_dispenser/up
 
-/obj/machinery/chem_dispenser/supgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
-	component_parts += new /obj/item/stock_parts/cell/bluespace
-	RefreshParts()
+/obj/machinery/chem_dispenser/supgraded
+	circuit = /obj/item/circuitboard/chem_dispenser/super
 
 /*******************************
 		Soda dispenser
@@ -414,6 +385,7 @@
 	base_skill = /datum/skill/service/drink_mixing
 	dispence_skill_name = DRINKS_DISPENSE_RAND_SIZE
 	dispence_random_prob_name = DRINKS_DISPENSE_RAND_REAGENT_PROB
+	circuit = /obj/item/circuitboard/chem_dispenser/soda
 
 /obj/machinery/chem_dispenser/soda/get_ru_names()
 	return alist(
@@ -425,29 +397,8 @@
 		PREPOSITIONAL = "раздатчике напитков",
 	)
 
-/obj/machinery/chem_dispenser/soda/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser/soda(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
-	RefreshParts()
-
-/obj/machinery/chem_dispenser/soda/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser/soda(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
-	RefreshParts()
+/obj/machinery/chem_dispenser/soda/upgraded
+	circuit = /obj/item/circuitboard/chem_dispenser/soda/up
 
 /obj/machinery/chem_dispenser/soda/update_reagents(update_type)
 	if(update_type == UPDATE_TYPE_HACK && componentscheck)
@@ -499,6 +450,7 @@
 	base_skill = /datum/skill/service/drink_mixing
 	dispence_skill_name = DRINKS_DISPENSE_RAND_SIZE
 	dispence_random_prob_name = DRINKS_DISPENSE_RAND_REAGENT_PROB
+	circuit = /obj/item/circuitboard/chem_dispenser/beer
 
 /obj/machinery/chem_dispenser/beer/get_ru_names()
 	return alist(
@@ -510,29 +462,9 @@
 		PREPOSITIONAL = "раздатчике алкоголя",
 	)
 
-/obj/machinery/chem_dispenser/beer/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser/beer(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
-	RefreshParts()
 
-/obj/machinery/chem_dispenser/beer/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser/beer(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
-	RefreshParts()
+/obj/machinery/chem_dispenser/beer/upgraded
+	circuit = /obj/item/circuitboard/chem_dispenser/beer/up
 
 /*******************************
 	Botanical dispenser
@@ -554,6 +486,7 @@
 	base_skill = /datum/skill/service/botany
 	dispence_skill_name = BOTANY_DISPENSE_RAND_SIZE
 	dispence_random_prob_name = BOTANY_DISPENSE_RAND_REAGENT_PROB
+	circuit = /obj/item/circuitboard/chem_dispenser/botanical
 
 /obj/machinery/chem_dispenser/botanical/get_ru_names()
 	return alist(
@@ -565,29 +498,8 @@
 		PREPOSITIONAL = "ботаническом раздатчике",
 	)
 
-/obj/machinery/chem_dispenser/botanical/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser/botanical(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
-	RefreshParts()
-
-/obj/machinery/chem_dispenser/botanical/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser/botanical(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new cell_type(null)
-	RefreshParts()
+/obj/machinery/chem_dispenser/botanical/upgraded
+	circuit = /obj/item/circuitboard/chem_dispenser/botanical/up
 
 /obj/machinery/chem_dispenser/mutagensaltpeter
 	name = "botanical chemical dispenser"
@@ -611,6 +523,7 @@
 	base_skill = /datum/skill/service/botany
 	dispence_skill_name = BOTANY_DISPENSE_RAND_SIZE
 	dispence_random_prob_name = BOTANY_DISPENSE_RAND_REAGENT_PROB
+	circuit = /obj/item/circuitboard/chem_dispenser/mutagensaltpeter
 
 /obj/machinery/chem_dispenser/mutagensaltpeter/get_ru_names()
 	return alist(
@@ -621,18 +534,6 @@
 		INSTRUMENTAL = "ботаническим раздатчиком",
 		PREPOSITIONAL = "ботаническом раздатчике",
 	)
-
-/obj/machinery/chem_dispenser/mutagensaltpeter/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/chem_dispenser(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null)
-	RefreshParts()
 
 /*******************************
 	Handheld chem dispenser

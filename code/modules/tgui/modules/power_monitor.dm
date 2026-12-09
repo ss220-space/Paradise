@@ -33,11 +33,12 @@
 		if(can_select_monitor && !powermonitor.is_operational)
 			powermonitor = null
 			return
-		if(powermonitor.powernet)
-			data["poweravail"] = display_power(powermonitor.powernet.viewavail)
-			data["powerdemand"] = display_power(powermonitor.powernet.viewload)
+		var/datum/powernet/powernet = powermonitor.get_powernet()
+		if(powernet)
+			data["poweravail"] = display_power(powernet.avail)
+			data["powerdemand"] = display_power(powernet.load)
 			data["history"] = powermonitor.history
-			data["apcs"] = GLOB.apc_repository.apc_data(powermonitor.powernet)
+			data["apcs"] = GLOB.apc_repository.apc_data(powernet)
 			data["no_powernet"] = FALSE
 		else
 			data["no_powernet"] = TRUE
@@ -56,7 +57,6 @@
 	switch(action)
 		if("selectmonitor")
 			powermonitor = locateUID(params["selectmonitor"])
-			powermonitor.powernet = powermonitor.find_powernet() // Refresh the powernet of the monitor
 
 		if("return")
 			powermonitor = null

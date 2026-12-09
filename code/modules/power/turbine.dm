@@ -1,3 +1,4 @@
+/*
 // TURBINE v2 AKA rev4407 Engine reborn!
 
 // How to use it? - Mappers
@@ -78,6 +79,8 @@
 	icon_state = "compressor"
 	density = TRUE
 	resistance_flags = FIRE_PROOF
+	can_atmos_pass = ATMOS_PASS_DENSITY
+	circuit = /obj/item/circuitboard/power_compressor
 	var/obj/machinery/power/turbine/turbine
 	var/datum/gas_mixture/gas_contained
 	var/turf/simulated/inturf
@@ -130,6 +133,7 @@
 	icon_state = "turbine"
 	density = TRUE
 	resistance_flags = FIRE_PROOF
+	circuit = /obj/item/circuitboard/power_turbine
 	var/opened = FALSE
 	var/obj/machinery/power/compressor/compressor
 	var/turf/simulated/outturf
@@ -151,17 +155,6 @@
 
 /obj/machinery/power/compressor/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/power_compressor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
-	// The inlet of the compressor is the direction it faces
 
 	gas_contained = new
 	gas_contained.volume = 50
@@ -232,7 +225,7 @@
 		return TRUE
 
 /obj/machinery/power/compressor/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, initial(icon_state), initial(icon_state), I))
+	if(default_deconstruction_screwdriver(user, I))
 		return TRUE
 
 /obj/machinery/power/compressor/welder_act(mob/user, obj/item/I)
@@ -259,9 +252,6 @@
 	var/obj/item/multitool/tool = I
 	if(panel_open)
 		tool.set_multitool_buffer(user, src)
-
-/obj/machinery/power/compressor/CanAtmosPass(direction)
-	return !density
 
 /// Prevents heat leakage through the compressor
 /obj/machinery/power/compressor/get_superconductivity(direction)
@@ -483,18 +473,6 @@
 
 /obj/machinery/power/turbine/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/power_turbine(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stack/cable_coil(src, 5)
-	RefreshParts()
-	// The outlet is pointed at the direction of the turbine component
-
 	outturf = loc
 	locate_machinery()
 
@@ -575,7 +553,7 @@
 	return ..()
 
 /obj/machinery/power/turbine/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, initial(icon_state), initial(icon_state), I)
+	return default_deconstruction_screwdriver(user, I)
 
 /obj/machinery/power/turbine/wrench_act(mob/living/user, obj/item/I)
 	. = default_change_direction_wrench(user, I)
@@ -756,3 +734,4 @@
 #undef MAX_ENERGY_PORTION
 #undef ENERGY_PORTION_CURVE
 #undef ENERGY_PORTION_CURVE_POWER
+*/

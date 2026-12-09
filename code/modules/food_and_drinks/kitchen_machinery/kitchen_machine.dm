@@ -182,24 +182,27 @@
 	dispose(human)
 
 /obj/machinery/kitchen_machine/screwdriver_act(mob/living/user, obj/item/I)
-	. = TRUE
 	add_fingerprint(user)
 	if(operating)
 		balloon_alert(user, "работает!")
-		return .
+		return ITEM_INTERACT_BLOCKING
 	if(broken == BROKEN_NONE)
 		if(dirty == MAX_DIRT)
 			balloon_alert(user, "нужно почистить!")
-			return .
-		return default_deconstruction_screwdriver(user, open_icon, off_icon, I)
+			return ITEM_INTERACT_BLOCKING
+		. = default_deconstruction_screwdriver(user, I)
+		if(!.)
+			return
+		update_appearance(UPDATE_ICON_STATE)
+		return
 	if(broken != BROKEN_NEEDS_SCREWDRIVER)
-		return FALSE
+		return NONE
 	user.visible_message(
 		span_notice("[user] начина[PLUR_ET_YUT(user)] чинить [declent_ru(ACCUSATIVE)]."),
 		span_notice("Вы начинаете чинить [declent_ru(ACCUSATIVE)]..."),
 	)
 	if(!I.use_tool(src, user, 2 SECONDS, volume = I.tool_volume) || operating || broken != BROKEN_NEEDS_SCREWDRIVER)
-		return .
+		return ITEM_INTERACT_BLOCKING
 	if(can_broke)
 		broken = BROKEN_NEEDS_WRENCH // Fix it a bit
 	update_icon(UPDATE_ICON_STATE)
@@ -207,6 +210,7 @@
 		span_notice("[user] заканчива[PLUR_ET_YUT(user)] чинить [declent_ru(ACCUSATIVE)]."),
 		span_notice("Вы заканчиваете чинить [declent_ru(ACCUSATIVE)]."),
 	)
+	return ITEM_INTERACT_BLOCKING
 
 /obj/machinery/kitchen_machine/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE
@@ -466,13 +470,13 @@
 	return
 
 /obj/machinery/kitchen_machine/proc/wzhzhzh(seconds)
-	for(var/i=1 to seconds)
+	for(var/i in 1 to seconds)
 		if(use_power == NO_POWER_USE)
 			sleep(10)
 			continue
 		if(!is_operational)
 			return 0
-		use_power(500)
+		use_energy(500)
 		sleep(10)
 	return 1
 
@@ -581,6 +585,9 @@
 /obj/machinery/kitchen_machine/update_icon_state()
 	if(broken)
 		icon_state = broken_icon
+		return
+	if(panel_open)
+		icon_state = open_icon
 		return
 	if(dirty == MAX_DIRT)
 		icon_state = dirty_icon

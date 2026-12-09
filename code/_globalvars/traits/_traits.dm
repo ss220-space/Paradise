@@ -418,6 +418,9 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_TURF_IGNORE_SLOWDOWN" = TRAIT_TURF_IGNORE_SLOWDOWN,
 		"TRAIT_UNCOVERED_TURF" = TRAIT_UNCOVERED_TURF,
 	),
+	/area = list(
+		"TRAIT_AREA_BLOCK_POWER_FAIL" = TRAIT_AREA_BLOCK_POWER_FAIL,
+	),
 ))
 
 /// value -> trait name, list of ALL traits that exist in the game, used for any type of accessing.

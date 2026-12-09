@@ -791,7 +791,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 	update_icon(UPDATE_ICON_STATE)
 	// Lethal/emagged turrets use twice the power due to higher energy beams
 	// Emagged turrets again use twice as much power due to higher firing rates
-	use_power(reqpower * (2 * ((obj_flags & EMAGGED) || lethal)) * (2 * (obj_flags & EMAGGED)) * rapid)
+	use_energy(reqpower * (2 * ((obj_flags & EMAGGED) || lethal)) * (2 * (obj_flags & EMAGGED)) * rapid)
 
 	if(rapid > 1)
 		for(var/i in 1 to rapid)

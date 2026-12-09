@@ -8,7 +8,7 @@
 	active_power_usage = 100
 	anchored = TRUE
 	interaction_flags_atom = parent_type::interaction_flags_atom | INTERACT_ATOM_MOUSEDROP_IGNORE_CHECKS
-
+	circuit = /obj/item/circuitboard/autolathe
 	var/operating = 0
 	/// Every element is a list(datum/design, multiplier, cached_name, cached_desc)
 	var/list/queue = list()
@@ -59,31 +59,14 @@
 /obj/machinery/autolathe/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/material_container, list(MAT_METAL, MAT_GLASS), _show_on_examine=TRUE, _after_insert=CALLBACK(src, PROC_REF(AfterMaterialInsert)))
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/autolathe(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
-
 	wires = new(src)
 	files = new /datum/research/autolathe(src)
 	matching_designs = list()
 	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 
 
-/obj/machinery/autolathe/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/autolathe(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
+/obj/machinery/autolathe/upgraded
+	circuit = /obj/item/circuitboard/autolathe/up
 
 /obj/machinery/autolathe/logistics
 
@@ -317,12 +300,20 @@
 
 /obj/machinery/autolathe/screwdriver_act_secondary(mob/living/user, obj/item/tool)
 	if(!tool.use_tool(src, user, 0, volume = 0))
-		return
-	. = TRUE
+		return NONE
 	if(busy)
 		balloon_alert(user, "в процессе печати!")
+		return ITEM_INTERACT_SUCCESS
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "autolathe_unscrewed", "autolathe", tool)
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/autolathe/update_icon_state()
+	if(panel_open)
+		icon_state = "autolathe_unscrewed"
+	else
+		icon_state = "autolathe"
 
 /obj/machinery/autolathe/wirecutter_act(mob/user, obj/item/I)
 	if(!panel_open)
@@ -352,7 +343,7 @@
 			flick("autolathe_metal", src)//plays metal insertion animation
 		if(MAT_GLASS)
 			flick("autolathe_glass", src)//plays glass insertion animation
-	use_power(min(1000, amount_inserted / 100))
+	use_energy(min(1000, amount_inserted / 100))
 	SStgui.update_uis(src)
 
 /obj/machinery/autolathe/attack_ghost(mob/user)
@@ -389,7 +380,7 @@
 	var/power = max(2000, (metal_cost+glass_cost)*multiplier/5)
 	if(can_build(D, multiplier))
 		being_built = list(D, multiplier)
-		use_power(power)
+		use_energy(power)
 		flick("autolathe_work", src)
 		if(is_stack)
 			var/list/materials_used = list(MAT_METAL=metal_cost*multiplier, MAT_GLASS=glass_cost*multiplier)

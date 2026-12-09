@@ -117,7 +117,7 @@
 
 	playsound(src, 'sound/items/welder.ogg', 50, TRUE)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/machines/ping.ogg', 50, FALSE), 3 SECONDS)
-	use_power(5000) // Use a lot of power.
+	use_energy(5000) // Use a lot of power.
 
 	victim.emote("scream") // It is painful
 	if(!masterAI) // If the factory was placed via admin spawning or other means, it wont have an owner_AI.
@@ -160,7 +160,7 @@
 		return
 
 	playsound(src, 'sound/items/welder.ogg', 50, TRUE)
-	use_power(5000) // Use a lot of power.
+	use_energy(5000) // Use a lot of power.
 
 	var/icon/newicon = new(item.icon, item.icon_state)
 	newicon.GrayScale()

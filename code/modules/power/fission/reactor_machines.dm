@@ -12,7 +12,7 @@
 	density = TRUE
 	resistance_flags = FIRE_PROOF | FREEZE_PROOF
 	armor = list(melee = 25, bullet = 10, laser = 30, energy = 0, bomb = 0, fire = INFINITY, acid = 70)
-
+	circuit = /obj/item/circuitboard/nuclear_centrifuge
 	/// The time it takes for the machine to process a rod
 	var/work_time
 	/// The averaged amount of all stock parts
@@ -39,13 +39,6 @@
 /obj/machinery/nuclear_centrifuge/Initialize(mapload)
 	. = ..()
 	soundloop = new(src, FALSE)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/nuclear_centrifuge(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	RefreshParts()
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/nuclear_centrifuge/examine(mob/user)
@@ -140,7 +133,8 @@
 	if(held_rod)
 		to_chat(user, span_warning("Устройство нельзя открыть, пока в нем находится топливный стержень.!"))
 		return TRUE
-	default_deconstruction_screwdriver(user, I = I)
+	if(!.)
+		return
 	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/nuclear_centrifuge/proc/begin_enrichment()
@@ -177,6 +171,7 @@
 	density = TRUE
 	resistance_flags = FIRE_PROOF | FREEZE_PROOF
 	armor = list(melee = 25, bullet = 10, laser = 30, energy = 0, bomb = 0, fire = INFINITY, acid = 70)
+	circuit = /obj/item/circuitboard/nuclear_rod_fabricator
 
 	/// Our holder for materials
 	var/datum/component/material_container/materials
@@ -214,14 +209,6 @@
 	. = ..()
 	materials = AddComponent(/datum/component/material_container, list(MAT_METAL, MAT_GLASS, MAT_SILVER, MAT_GOLD, MAT_DIAMOND, MAT_PLASMA, MAT_URANIUM, MAT_BANANIUM, MAT_TRANQUILLITE, MAT_TITANIUM, MAT_BLUESPACE, MAT_PLASTIC), 0, TRUE, /obj/item/stack, CALLBACK(src, PROC_REF(is_insertion_ready)), CALLBACK(src, PROC_REF(AfterMaterialInsert)))
 	materials.precise_insertion = TRUE
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/nuclear_rod_fabricator(src)
-	component_parts += new /obj/item/stock_parts/matter_bin(src)
-	component_parts += new /obj/item/stock_parts/matter_bin(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-
-	RefreshParts()
 	create_designs()
 
 /obj/machinery/nuclear_rod_fabricator/RefreshParts()
@@ -259,13 +246,13 @@
 	var/stack_name
 	if(ispath(type_inserted, /obj/item/stack/ore/bluespace_crystal))
 		stack_name = "bluespace"
-		use_power(MINERAL_MATERIAL_AMOUNT / 10)
+		use_energy(MINERAL_MATERIAL_AMOUNT / 10)
 	else
 		var/obj/item/stack/S = type_inserted
 		stack_name = initial(S.name)
-		use_power(min(1000, (amount_inserted / 100)))
-	add_overlay("protolathe_[stack_name]")
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, cut_overlay), "protolathe_[stack_name]"), 10)
+		use_energy(min(1000, (amount_inserted / 100)))
+
+	flick_overlay_view(mutable_appearance(icon, "protolathe_[stack_name]"), 1 SECONDS)
 
 /obj/machinery/nuclear_rod_fabricator/proc/check_mat(obj/item/nuclear_rod/being_built, material)
 	var/amount = materials.amount(material)
@@ -478,11 +465,12 @@
 	return ..()
 
 /obj/machinery/nuclear_rod_fabricator/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
 	if(use_power == ACTIVE_POWER_USE)
 		to_chat(user, span_warning("Нельзя открыть устройство, пока она работает!"))
-		return TRUE
-	default_deconstruction_screwdriver(user, I = I)
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
 	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/nuclear_rod_fabricator/proc/begin_fabrication(rod_type_path)

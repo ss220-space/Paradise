@@ -220,7 +220,7 @@
 /turf/simulated/wall,
 /area/station/maintenance/incinerator)
 "hp" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plating,
@@ -232,7 +232,7 @@
 /turf/simulated/floor/plating,
 /area/template_noop)
 "hC" = (
-/obj/machinery/atmospherics/unary/tank/oxygen{
+/obj/machinery/atmospherics/components/unary/tank/oxygen{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -302,7 +302,7 @@
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "jA" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dust,
@@ -377,7 +377,7 @@
 /area/station/maintenance/incinerator)
 "ls" = (
 /obj/machinery/firealarm/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
@@ -395,13 +395,13 @@
 	pixel_y = -3
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on_tox{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on_tox{
 	dir = 2
 	},
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "lO" = (
-/obj/machinery/atmospherics/trinary/mixer{
+/obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -442,7 +442,7 @@
 	},
 /area/station/maintenance/server)
 "nM" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -501,7 +501,7 @@
 /obj/item/reagent_containers/syringe,
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 2
 	},
 /turf/simulated/floor/engine,
@@ -695,7 +695,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/club)
 "yO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -936,7 +936,7 @@
 	},
 /area/station/maintenance/server)
 "HO" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/engine,
@@ -986,12 +986,12 @@
 	},
 /area/station/maintenance/club)
 "JS" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/maintenance/club)
 "JU" = (
-/obj/machinery/atmospherics/unary/tank/toxins{
+/obj/machinery/atmospherics/components/unary/tank/toxins{
 	volume = 2000;
 	dir = 1
 	},
@@ -1065,7 +1065,7 @@
 /area/station/maintenance/club)
 "LR" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -1436,7 +1436,7 @@
 /turf/simulated/floor/engine,
 /area/station/maintenance/incinerator)
 "Zx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
