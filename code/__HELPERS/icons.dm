@@ -425,15 +425,8 @@ world
 
 	var/base_icon_dir //We'll use this to get the icon state to display if not null BUT NOT pass it to overlays as the dir we have
 
-	//Try to remove/optimize this section ASAP, CPU hog.
-	//Determines if there's directionals.
-	if(render_icon && curdir != SOUTH)
-		if(
-			!length(icon_states_fast(icon(curicon, curstate, NORTH))) \
-			&& !length(icon_states_fast(icon(curicon, curstate, EAST))) \
-			&& !length(icon_states_fast(icon(curicon, curstate, WEST))) \
-		)
-			base_icon_dir = SOUTH
+	if(render_icon && curdir != SOUTH && icon_state_dir_count(curicon, curstate) <= 1)
+		base_icon_dir = SOUTH
 
 	if(!base_icon_dir)
 		base_icon_dir = curdir
@@ -779,6 +772,13 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 		icon_metadata_cache[file_string] = metadata_result
 		return metadata_result
 
+/// Whether `file` may key `GLOB.icon_states_cache`: a file path or a resource file. /icon objects and datums are read uncached, since each new one would add a key forever.
+#define IS_ICON_STATES_CACHE_KEY(file) (istext(file) || isfile(file))
+/// Direction count of a state read by BYOND's `icon_states()`, before `icon_state_dir_count()` resolves it. Truthy and not 1, which is TRUE.
+#define ICON_STATE_DIRS_UNKNOWN -1
+/// Direction count `icon_state_dir_count()` gives a directional state that only BYOND can read: BYOND tells directional from not, but not 4 from 8.
+#define ICON_STATE_DIRS_BYOND_DIRECTIONAL 4
+
 /// Checks whether a given icon state exists in a given icon file. If `file` and `state` both exist,
 /// this will return `TRUE` - otherwise, it will return `FALSE`.
 ///
@@ -788,6 +788,10 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 	if(isnull(file) || isnull(state))
 		return FALSE //This is common enough that it shouldn't panic, imo.
 
+	if(!IS_ICON_STATES_CACHE_KEY(file))
+		var/list/state_dirs = list()
+		read_icon_states(file, list(), state_dirs)
+		return !isnull(state_dirs[state])
 	if(isnull(GLOB.icon_states_cache_lookup[file]))
 		compile_icon_states_cache(file)
 	return !isnull(GLOB.icon_states_cache_lookup[file][state])
@@ -796,23 +800,68 @@ GLOBAL_LIST_EMPTY(bicon_cache)
 /proc/icon_states_fast(file)
 	if(isnull(file))
 		return null
+	if(!IS_ICON_STATES_CACHE_KEY(file))
+		var/list/states = list()
+		read_icon_states(file, states, list())
+		return states
 	if(isnull(GLOB.icon_states_cache[file]))
 		compile_icon_states_cache(file)
 	return GLOB.icon_states_cache[file]
 
-/proc/compile_icon_states_cache(file)
-	GLOB.icon_states_cache[file] = list()
-	GLOB.icon_states_cache_lookup[file] = list()
-	// Try to use rustg first
+/// Returns how many directions `state` has in `file`: 0 if the state is missing, 1 for a one-direction state, more than 1 otherwise.
+/// The exact count (4 or 8) is known only when rustg can read the file; for other icons a directional state returns `ICON_STATE_DIRS_BYOND_DIRECTIONAL`.
+/proc/icon_state_dir_count(file, state)
+	if(isnull(file) || isnull(state))
+		return 0
+	var/list/state_dirs
+	if(IS_ICON_STATES_CACHE_KEY(file))
+		if(isnull(GLOB.icon_states_cache_lookup[file]))
+			compile_icon_states_cache(file)
+		state_dirs = GLOB.icon_states_cache_lookup[file]
+	else
+		state_dirs = list()
+		read_icon_states(file, list(), state_dirs)
+	var/dirs = state_dirs[state]
+	if(isnull(dirs))
+		return 0
+	if(dirs == ICON_STATE_DIRS_UNKNOWN)
+		var/directional = length(icon_states(icon(file, state, NORTH))) \
+			|| length(icon_states(icon(file, state, EAST))) \
+			|| length(icon_states(icon(file, state, WEST)))
+		dirs = directional ? ICON_STATE_DIRS_BYOND_DIRECTIONAL : 1
+		state_dirs[state] = dirs
+	return dirs
+
+/// Reads the states of `file` without touching the caches.
+/// Appends every state name, in file order, to `states`, and sets `state_dirs[name]` to that state's direction count,
+/// or to `ICON_STATE_DIRS_UNKNOWN` when only BYOND's `icon_states()` can read the file.
+/proc/read_icon_states(file, list/states, list/state_dirs)
 	var/list/metadata = icon_metadata(file)
 	if(islist(metadata) && islist(metadata["states"]))
 		for(var/list/state_data as anything in metadata["states"])
-			GLOB.icon_states_cache[file] += state_data["name"]
-			GLOB.icon_states_cache_lookup[file][state_data["name"]] = TRUE
-	else // Otherwise, we have to use the slower BYOND proc
-		for(var/istate in icon_states(file))
-			GLOB.icon_states_cache[file] += istate
-			GLOB.icon_states_cache_lookup[file][istate] = TRUE
+			var/name = state_data["name"]
+			states += name
+			// icon(file, state, dir) reads the movement and non-movement states of one name together
+			state_dirs[name] = max(state_dirs[name] || 0, state_data["dirs"])
+		return
+	for(var/istate in icon_states(file))
+		states += istate
+		state_dirs[istate] = ICON_STATE_DIRS_UNKNOWN
+
+/// Reads the states of `file` into `GLOB.icon_states_cache` and `GLOB.icon_states_cache_lookup`, replacing any entry it had.
+/// `file` must be a file path or a resource file: an /icon object would add a key forever, so it crashes instead.
+/proc/compile_icon_states_cache(file)
+	if(!IS_ICON_STATES_CACHE_KEY(file))
+		CRASH("compile_icon_states_cache() got [file], which is not an icon file; /icon objects must not key the cache")
+	var/list/states = list()
+	var/list/state_dirs = list()
+	read_icon_states(file, states, state_dirs)
+	GLOB.icon_states_cache[file] = states
+	GLOB.icon_states_cache_lookup[file] = state_dirs
+
+#undef IS_ICON_STATES_CACHE_KEY
+#undef ICON_STATE_DIRS_UNKNOWN
+#undef ICON_STATE_DIRS_BYOND_DIRECTIONAL
 
 /// Functions the same as `/proc/icon_exists()`, but with the addition of a stack trace if the
 /// specified file or state doesn't exist.

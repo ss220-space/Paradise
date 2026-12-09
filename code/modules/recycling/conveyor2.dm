@@ -104,8 +104,8 @@ GLOBAL_LIST_EMPTY(conveyors_by_id)
 	icon_state = "[base_icon_state][inverted ? -operating : operating ][flipped ? "-flipped" : ""]"
 
 /obj/machinery/conveyor/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
-	grabber.Move_Pulled(src)
+	. = ..()
+	return grabber.Move_Pulled(src)
 
 /obj/machinery/conveyor/attack_hand(mob/user)
 	. = ..()

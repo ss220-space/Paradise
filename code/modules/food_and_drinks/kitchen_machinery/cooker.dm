@@ -113,13 +113,13 @@
 	return type
 
 /obj/machinery/cooker/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
-		return .
-	special_grab_attack(grabbed_thing, grabber)
+		return FALSE
+	return special_grab_attack(grabbed_thing, grabber)
 
 /obj/machinery/cooker/proc/special_grab_attack(atom/movable/grabbed_thing, mob/living/grabber)
-	return
+	return FALSE
 
 /obj/machinery/cooker/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)

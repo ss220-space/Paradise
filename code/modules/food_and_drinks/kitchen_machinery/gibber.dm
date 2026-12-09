@@ -103,11 +103,12 @@
 	startgibbing(user)
 
 /obj/machinery/gibber/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	move_into_gibber(grabber, grabbed_thing)
+	return TRUE
 
 /obj/machinery/gibber/screwdriver_act(mob/living/user, obj/item/I)
 	. = default_deconstruction_screwdriver(user, I)

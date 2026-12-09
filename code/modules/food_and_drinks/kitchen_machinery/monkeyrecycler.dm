@@ -124,19 +124,19 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 	balloon_alert(user, "тип кубика: <b>[cubename]</b>")
 
 /obj/machinery/monkey_recycler/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !is_operational)
-		return
+		return FALSE
 	if(!ishuman(grabbed_thing))
 		balloon_alert(grabber, "только для гуманоидов!")
-		return
+		return FALSE
 	var/mob/living/carbon/human/victim = grabbed_thing
 	if(!is_monkeybasic(victim))
 		balloon_alert(grabber, "только для низших форм!")
-		return
+		return FALSE
 	if(!victim.stat)
 		balloon_alert(grabber, "цель сопротивляется!")
-		return
+		return FALSE
 	add_fingerprint(grabber)
 	to_chat(grabber, span_notice("Вы запихиваете [victim] в [declent_ru(ACCUSATIVE)]."))
 	grabber.stop_pulling()
@@ -148,6 +148,7 @@ GLOBAL_LIST_EMPTY(monkey_recyclers)
 	grinded++
 	addtimer(VARSET_CALLBACK(src, pixel_x, base_pixel_x))
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(to_chat), grabber, span_notice("Теперь в машине накоплено материала на сумму, равную [grinded] объему обезьяны.")))
+	return TRUE
 
 /obj/machinery/monkey_recycler/attack_hand(mob/user)
 	if(!is_operational) //NOPOWER etc

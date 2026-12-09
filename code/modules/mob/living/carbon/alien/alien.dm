@@ -209,12 +209,6 @@
 /mob/living/carbon/alien/proc/update_alien_speed()
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/alien_speed, multiplicative_slowdown = caste_movement_delay)
 
-/mob/living/carbon/alien/getDNA()
-	return null
-
-/mob/living/carbon/alien/setDNA()
-	return
-
 /mob/living/carbon/alien/proc/nightvisiontoggle()
 	if(!nightvision_enabled)
 		lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE

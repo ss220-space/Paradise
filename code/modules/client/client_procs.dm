@@ -38,13 +38,10 @@
 
 	// src should always be a UID; if it isn't, warn instead of failing entirely
 	if(href_list["src"])
-		hsrc = locateUID(href_list["src"])
-		// If there's a ]_ in the src, it's a UID, so don't try to locate it
-		if(!hsrc && !findtext(href_list["src"], "]_"))
-			hsrc = locate(href_list["src"])
-			if(hsrc)
-				var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
-				stack_trace("Got \\ref-based src in topic from [src] for [hsrc_info], should be UID: [href]")
+		hsrc = locate_topic_src(href_list["src"])
+		if(hsrc && findtext(href_list["src"], "\[0x", 1, 4))
+			var/hsrc_info = datum_info_line(hsrc) || "[hsrc]"
+			stack_trace("Got \\ref-based src in topic from [src] for [hsrc_info], should be UID: [href]")
 
 	// asset_cache
 	var/asset_cache_job
@@ -153,7 +150,7 @@
 		stat_panel.reinitialize()
 
 	if(href_list["reload_tguipanel"])
-		nuke_chat()
+		nuke_chat(show_panel = FALSE)
 
 	//byond bug ID:2256651
 	if(asset_cache_job && (asset_cache_job in completed_asset_jobs))
@@ -1127,7 +1124,7 @@
 
 		//Precache the client with all other assets slowly, so as to not block other browse() calls
 		if(CONFIG_GET(flag/asset_simple_preload))
-			addtimer(CALLBACK(SSassets.transport, TYPE_PROC_REF(/datum/asset_transport, send_assets_slow), src, SSassets.transport.preload), 5 SECONDS)
+			queue_asset_preload(src, 5 SECONDS)
 
 		#if(PRELOAD_RSC == 0)
 		addtimer(CALLBACK(src, TYPE_PROC_REF(/client, preload_vox)), 1 MINUTES)
@@ -1140,6 +1137,26 @@
 		Export("##action=load_rsc", file)
 		stoplag()
 #endif
+
+/**
+ * Queues the slow send of the transport's preload assets to a client.
+ *
+ * The client must be the timer's callback object, so `/datum/Destroy` removes the timer when the client
+ * goes. A timer holding the client as an argument keeps a client that left referenced until it fires,
+ * and BYOND's `del` of a referenced client stalls the server while it searches for the reference.
+ *
+ * Arguments:
+ * * target - the client to send the assets to
+ * * delay - how long to wait before sending
+ *
+ * Returns the timer id.
+ */
+/proc/queue_asset_preload(client/target, delay)
+	return addtimer(CALLBACK(target, TYPE_PROC_REF(/client, send_preload_assets)), delay, TIMER_STOPPABLE)
+
+/// Sends the transport's preload assets to this client slowly.
+/client/proc/send_preload_assets()
+	SSassets.transport.send_assets_slow(src, SSassets.transport.preload)
 
 //For debugging purposes
 /client/proc/list_all_languages()
@@ -1797,3 +1814,29 @@ GAME_VERB_DESC(/client, stop_client_sounds, "Stop Sounds", "Stop Current Sounds"
 	SEND_SOUND(usr, sound(null))
 	tgui_panel?.stop_music()
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Stop Self Sounds"))
+
+/// Returns TRUE if the map should hide under the lobby and the escape menu: the player turned the preference on, or the server forces it for the default Wine/Proton computer ID.
+/client/proc/should_enable_wine_compat_mode()
+	if(prefs?.toggles3 & PREFTOGGLE_3_WINE_COMPAT_MODE)
+		return TRUE
+	if(CONFIG_GET(flag/force_wine_compat_mode) && computer_id == DEFAULT_WINE_CLIENT_ID)
+		return TRUE
+	return FALSE
+
+/**
+ * Shows or hides the map and the title browser for the Wine/Proton compatibility mode.
+ *
+ * In that mode the map is hidden while the title screen or the escape menu is open, and the title browser is hidden while the escape menu is open.
+ * Otherwise the map is shown, and the title browser too while the title screen is up. Call it after any of these states changes.
+ */
+/client/proc/update_skin_visibility()
+	var/compat = should_enable_wine_compat_mode()
+	var/hide = compat && (title_screen_shown || escape_menu?.menu_open)
+	winset(src, SKIN_MAPWINDOW_MAP, hide ? "is-visible=false" : "is-visible=true")
+
+	if(!title_screen_shown)
+		return
+
+	var/hide_title = compat && escape_menu?.menu_open
+	winset(src, "title_browser", hide_title ? "is-visible=false" : "is-visible=true")
+

@@ -218,22 +218,23 @@
 	return default_deconstruction_crowbar(user, I)
 
 /obj/machinery/processor/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
-		return .
+		return FALSE
 	if(processing)
 		balloon_alert(grabber, "работает!")
-		return .
+		return FALSE
 	var/datum/food_processor_process/recipe = select_recipe(grabbed_thing)
 	if(!recipe)
 		balloon_alert(grabber, "невозможно измельчить!")
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	grabbed_thing.forceMove(src)
 	grabber.visible_message(
 		span_notice("[grabber.declent_ru(NOMINATIVE)] помеща[PLUR_ET_YUT(grabber)] [grabbed_thing.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."),
 		span_notice("Вы помещаете [grabbed_thing.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)].")
 	)
+	return TRUE
 
 /obj/machinery/processor/attack_hand(mob/user)
 	if(!is_operational) //no power or broken

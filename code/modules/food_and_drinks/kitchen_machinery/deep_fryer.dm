@@ -41,12 +41,12 @@
 
 /obj/machinery/cooker/deepfryer/special_grab_attack(atom/movable/grabbed_thing, mob/living/grabber)
 	if(!ishuman(grabbed_thing) || !Adjacent(grabbed_thing))
-		return
+		return FALSE
 	var/mob/living/carbon/human/victim = grabbed_thing
 	var/obj/item/organ/external/head/head = victim.get_organ(BODY_ZONE_HEAD)
 	if(!head)
 		balloon_alert(grabber, "нет головы!")
-		return
+		return FALSE
 	add_fingerprint(grabber)
 	victim.visible_message(
 		span_danger("[grabber.declent_ru(NOMINATIVE)] окуна[PLUR_ET_YUT(grabber)] [victim.declent_ru(ACCUSATIVE)] лицом в [declent_ru(ACCUSATIVE)]!"),
@@ -59,6 +59,7 @@
 	add_attack_logs(grabber, victim, "Deep-fried with [src]")
 	//Removes the grip so the person MIGHT have a small chance to run the fuck away and to prevent rapid dunks.
 	grabber.stop_pulling()
+	return TRUE
 
 /obj/machinery/cooker/deepfryer/checkSpecials(obj/item/I)
 	if(!I)
