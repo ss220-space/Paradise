@@ -1095,9 +1095,22 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 			dna.species.on_species_gain(src)
 		else
 			set_species(new_species_type, skip_same_check = TRUE, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
+	take_dna_copy(new_dna)
+
+/**
+ * Replaces the mob's DNA with a copy of `new_dna` that holds the mob's current species instance, whatever species `new_dna` has.
+ * The instance that ran `on_species_gain()` on this mob stays to run `on_species_loss()`; the caller runs `handle_dna()` when the genes need it.
+ *
+ * Arguments:
+ * * new_dna - the DNA to copy; the mob never takes its species instance or its lists
+ *
+ * Returns the mob's new DNA.
+ */
+/mob/living/carbon/human/proc/take_dna_copy(datum/dna/new_dna)
 	var/datum/dna/copy = new_dna.Clone(share_species = TRUE)
 	copy.species = dna.species
 	dna = copy
+	return copy
 
 /**
  * Change a mob's species.
