@@ -6,6 +6,7 @@
 	desc = "Щупальце искажённой злобы. Вокруг него обустроено гнездо, полное быстро растущих яиц..."
 	icon = 'icons/mob/nest.dmi'
 	icon_state = "ash_walker_nest"
+	layer = TOPDOWN_ABOVE_WATER_LAYER
 
 	move_resist = INFINITY // just killing it tears a massive hole in the ground, let's not move it
 	anchored = TRUE
