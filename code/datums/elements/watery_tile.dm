@@ -115,6 +115,10 @@
 /// * source - The watery turf where the drowning takes place.
 /// * grabber - The mob holding and drowning the victim.
 /// * victim - The living mob being drowned.
+
+#define FORCE_DROWN_LOSEBREATHE_TIME (3.5 SECONDS)
+#define FORCE_DROWN_OXYLOSS_AMOUNT 10
+
 /datum/element/watery_tile/proc/dunk_in_water(turf/source, mob/living/grabber, mob/living/victim)
 	if(!knockdown_drowning_victim(source, victim, grabber))
 		return
@@ -132,10 +136,13 @@
 		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
 		add_attack_logs(grabber, victim, "trying to drown")
-		if(!victim.internal && !victim.external && !HAS_TRAIT(victim, TRAIT_WATERBREATH) && !HAS_TRAIT(victim, TRAIT_NODROWN))
-			victim.AdjustLoseBreath(3.5 SECONDS)
-			victim.adjustOxyLoss(10)
+		if(!victim.internal && !victim.external && !HAS_TRAIT(victim, TRAIT_WATERBREATH) && !HAS_TRAIT(victim, TRAIT_NODROWN) && !HAS_TRAIT(victim, TRAIT_NO_BREATH))
+			victim.AdjustLoseBreath(FORCE_DROWN_LOSEBREATHE_TIME)
+			victim.adjustOxyLoss(FORCE_DROWN_OXYLOSS_AMOUNT)
 			playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
+
+#undef FORCE_DROWN_LOSEBREATHE_TIME
+#undef FORCE_DROWN_OXYLOSS_AMOUNT
 
 /// Verifies valid drowning grab conditions and forces a standing victim into a horizontal position.
 ///
