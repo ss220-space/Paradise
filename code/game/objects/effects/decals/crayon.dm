@@ -10,11 +10,11 @@
 	appearance_flags = PIXEL_SCALE | KEEP_TOGETHER
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
-/obj/effect/decal/cleanable/crayon/Initialize(mapload, main = color, type = icon_state, e_name = name, rotation = 0, scale = 1, text_char = null, font_family = "Small Fonts", outline_color = null)
+/obj/effect/decal/cleanable/crayon/Initialize(mapload, main = color, type = icon_state, e_name = name, rotation = 0, scale = 1, text_char = null, font_family = "Arial", outline_color = null)
 	. = ..()
 
 	var/static/next_layer_offset = 0
-	next_layer_offset = (next_layer_offset % 900) + 1
+	next_layer_offset = (next_layer_offset % 800) + 1
 	layer = ABOVE_NORMAL_TURF_LAYER + (next_layer_offset / 1000)
 
 	name = e_name
@@ -31,7 +31,7 @@
 		maptext_x = -offset
 		maptext_y = round(9 * scale) - offset
 		var/outline_style = outline_color ? "-dm-text-outline: 1px [outline_color];" : ""
-		maptext = "<div style='width: [box_size]px; text-align: center; font-family: [font_family]; font-size: [rendered_size]px; color: [main]; [outline_style]'>[html_encode(text_char)]</div>"
+		maptext = "<div style='width: [box_size]px; text-align: center; font-family: \"[font_family]\"; font-size: [rendered_size]px; color: [main]; [outline_style]'>[text_char]</div>"
 		if(rotation != 0)
 			var/matrix/transform_matrix = matrix()
 			transform_matrix.Turn(rotation)

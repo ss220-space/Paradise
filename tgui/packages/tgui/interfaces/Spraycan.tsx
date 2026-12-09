@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -26,6 +26,9 @@ const PRESET_COLORS = [
   { name: 'Чёрный', hex: '#282828' },
 ];
 
+const QUICK_ANGLES = [-45, 0, 45, 90];
+const QUICK_SCALES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
 type SprayMode = 'text' | 'letters' | 'graffiti' | 'rune';
 type OutlineMode = 'dark' | 'light' | 'none' | 'custom';
 
@@ -50,6 +53,201 @@ type SpraycanData = {
   outline_color: string;
 };
 
+const getNextDrawableChar = (
+  chars: string[],
+  currentIndex: number,
+  loop: boolean,
+): string | null => {
+  if (!chars.length) {
+    return null;
+  }
+  const total = chars.length;
+  for (let step = 1; step <= total; step++) {
+    let idx = currentIndex - 1 + step;
+    if (idx >= total) {
+      if (!loop) {
+        return null;
+      }
+      idx = idx % total;
+    }
+    if (chars[idx] !== ' ') {
+      return chars[idx];
+    }
+  }
+  return null;
+};
+
+type TintedDecalIconProps = {
+  iconState: string;
+  color: string;
+  size: number;
+};
+
+const TintedDecalIcon = (props: TintedDecalIconProps) => {
+  const { iconState, color, size } = props;
+  const offset = size + 16;
+
+  return (
+    <Box
+      width={`${size}px`}
+      height={`${size}px`}
+      style={{
+        overflow: 'hidden',
+        position: 'relative',
+        lineHeight: 0,
+      }}
+    >
+      <Box
+        style={{
+          position: 'relative',
+          left: `-${offset}px`,
+          filter: `drop-shadow(${offset}px 0 0 ${color})`,
+          imageRendering: 'pixelated',
+        }}
+      >
+        <DmIcon
+          icon="icons/effects/crayondecal.dmi"
+          icon_state={iconState}
+          width={`${size}px`}
+          height={`${size}px`}
+        />
+      </Box>
+    </Box>
+  );
+};
+
+type DecalGridPickerProps = {
+  randomLabel: string;
+  onRandom: () => void;
+  items: string[];
+  selectedItem: string;
+  onSelect: (state: string) => void;
+  formatTooltip?: (state: string) => string;
+};
+
+const DecalGridPicker = (props: DecalGridPickerProps) => {
+  const {
+    randomLabel,
+    onRandom,
+    items,
+    selectedItem,
+    onSelect,
+    formatTooltip = (s) => s,
+  } = props;
+
+  return (
+    <Stack vertical>
+      <Stack.Item>
+        <Button fluid icon="random" onClick={onRandom}>
+          {randomLabel}
+        </Button>
+      </Stack.Item>
+      <Stack.Item>
+        <Stack wrap justify="center">
+          {items.map((state) => (
+            <Stack.Item key={state}>
+              <Button
+                tooltip={formatTooltip(state)}
+                selected={selectedItem === state}
+                p={0.5}
+                onClick={() => onSelect(state)}
+              >
+                <DmIcon
+                  icon="icons/effects/crayondecal.dmi"
+                  icon_state={state}
+                  width="32px"
+                  height="32px"
+                />
+              </Button>
+            </Stack.Item>
+          ))}
+        </Stack>
+      </Stack.Item>
+    </Stack>
+  );
+};
+
+type PixelTextPreviewProps = {
+  char: string;
+  font: string;
+  color: string;
+  outlineColor: string | null;
+  rotation: number;
+  scale: number;
+};
+
+const PixelTextPreview = (props: PixelTextPreviewProps) => {
+  const { char, font, color, outlineColor, rotation, scale } = props;
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const renderedSize = Math.max(8, Math.round(15 * scale));
+  const boxSize = Math.max(32, Math.round(40 * scale));
+  // Масштаб отображения: тайл 32px в игре соответствует 96px в окне превью (коэффициент 3)
+  const displaySize = Math.round(boxSize * 3);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      return;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+
+    ctx.clearRect(0, 0, boxSize, boxSize);
+    ctx.imageSmoothingEnabled = false;
+
+    const resolvedFont =
+      !font || font === 'Small Fonts'
+        ? `${renderedSize}px "Small Fonts", "Courier New", monospace`
+        : `${renderedSize}px "${font}", sans-serif`;
+
+    ctx.font = resolvedFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const cx = Math.floor(boxSize / 2);
+    const cy = Math.floor(boxSize / 2) + 1;
+
+    if (outlineColor) {
+      ctx.fillStyle = outlineColor;
+      ctx.fillText(char, cx - 1, cy);
+      ctx.fillText(char, cx + 1, cy);
+      ctx.fillText(char, cx, cy - 1);
+      ctx.fillText(char, cx, cy + 1);
+      ctx.fillText(char, cx - 1, cy - 1);
+      ctx.fillText(char, cx + 1, cy - 1);
+      ctx.fillText(char, cx - 1, cy + 1);
+      ctx.fillText(char, cx + 1, cy + 1);
+    }
+
+    ctx.fillStyle = color;
+    ctx.fillText(char, cx, cy);
+  }, [char, font, color, outlineColor, renderedSize, boxSize]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={boxSize}
+      height={boxSize}
+      style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        width: `${displaySize}px`,
+        height: `${displaySize}px`,
+        marginLeft: `-${Math.round(displaySize / 2)}px`,
+        marginTop: `-${Math.round(displaySize / 2)}px`,
+        imageRendering: 'pixelated',
+        transformOrigin: 'center center',
+        transform: `rotate(${rotation}deg)`,
+        pointerEvents: 'none',
+      }}
+    />
+  );
+};
+
 export const Spraycan = () => {
   const { act, data } = useBackend<SpraycanData>();
   const {
@@ -69,7 +267,7 @@ export const Spraycan = () => {
     graffiti_list = [],
     rune_list = [],
     valid_letters = [],
-	outline_mode = 'none',
+    outline_mode = 'none',
     outline_color = '#111111',
   } = data;
 
@@ -85,17 +283,26 @@ export const Spraycan = () => {
       ? textChars[text_index - 1]
       : '';
 
-  const previewOutline =
+  const nextChar =
+    spray_mode === 'text'
+      ? getNextDrawableChar(textChars, text_index, loop_text)
+      : null;
+
+  const resolvedOutlineColor =
     outline_mode === 'none'
-      ? '0px transparent'
+      ? null
       : outline_mode === 'light'
-        ? '1px rgba(255, 255, 255, 0.55)'
+        ? '#eeeeee'
         : outline_mode === 'custom'
-          ? `1px ${outline_color}`
-          : '1px rgba(0, 0, 0, 0.6)';
+          ? outline_color
+          : '#111111';
+
+  const textShadowOutline = resolvedOutlineColor
+    ? `-2px -2px 0 ${resolvedOutlineColor}, 2px -2px 0 ${resolvedOutlineColor}, -2px 2px 0 ${resolvedOutlineColor}, 2px 2px 0 ${resolvedOutlineColor}, 0 -2px 0 ${resolvedOutlineColor}, 0 2px 0 ${resolvedOutlineColor}, -2px 0 0 ${resolvedOutlineColor}, 2px 0 0 ${resolvedOutlineColor}`
+    : 'none';
 
   return (
-    <Window width={520} height={600}>
+    <Window width={540} height={620}>
       <Window.Content>
         <Stack vertical fill>
           <Stack.Item>
@@ -158,7 +365,22 @@ export const Spraycan = () => {
           </Stack.Item>
 
           <Stack.Item>
-            <Section title="Трансформация и предпросмотр">
+            <Section
+              title="Трансформация и предпросмотр"
+              buttons={
+                <Button
+                  icon="undo"
+                  tooltip="Сбросить поворот (0°) и масштаб (1x)"
+                  disabled={rotation === 0 && scale === 1}
+                  onClick={() => {
+                    act('set_rotation', { rotation: 0 });
+                    act('set_scale', { scale: 1 });
+                  }}
+                >
+                  Сброс
+                </Button>
+              }
+            >
               <Stack align="center">
                 <Stack.Item grow>
                   <LabeledList>
@@ -177,26 +399,18 @@ export const Spraycan = () => {
                             }
                           />
                         </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            onClick={() =>
-                              act('set_rotation', { rotation: 0 })
-                            }
-                          >
-                            0°
-                          </Button>
-                        </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            onClick={() =>
-                              act('set_rotation', {
-                                rotation: ((rotation + 45 + 180) % 360) - 180,
-                              })
-                            }
-                          >
-                            +45°
-                          </Button>
-                        </Stack.Item>
+                        {QUICK_ANGLES.map((angle) => (
+                          <Stack.Item key={angle}>
+                            <Button
+                              selected={rotation === angle}
+                              onClick={() =>
+                                act('set_rotation', { rotation: angle })
+                              }
+                            >
+                              {angle > 0 ? `+${angle}°` : `${angle}°`}
+                            </Button>
+                          </Stack.Item>
+                        ))}
                       </Stack>
                     </LabeledList.Item>
                     <LabeledList.Item label="Масштаб">
@@ -216,96 +430,46 @@ export const Spraycan = () => {
                             }
                           />
                         </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            selected={scale === 0.5}
-                            onClick={() => act('set_scale', { scale: 0.5 })}
-                          >
-                            0.5x
-                          </Button>
-                        </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            selected={scale === 0.75}
-                            onClick={() => act('set_scale', { scale: 0.75 })}
-                          >
-                            0.75x
-                          </Button>
-                        </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            selected={scale === 1}
-                            onClick={() => act('set_scale', { scale: 1 })}
-                          >
-                            1x
-                          </Button>
-                        </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            selected={scale === 1.25}
-                            onClick={() => act('set_scale', { scale: 1.25 })}
-                          >
-                            1.25x
-                          </Button>
-                        </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            selected={scale === 1.5}
-                            onClick={() => act('set_scale', { scale: 1.5 })}
-                          >
-                            1.5x
-                          </Button>
-                        </Stack.Item>
-                        <Stack.Item>
-                          <Button
-                            selected={scale === 2}
-                            onClick={() => act('set_scale', { scale: 2 })}
-                          >
-                            2x
-                          </Button>
-                        </Stack.Item>
+                        {QUICK_SCALES.map((s) => (
+                          <Stack.Item key={s}>
+                            <Button
+                              selected={scale === s}
+                              onClick={() => act('set_scale', { scale: s })}
+                            >
+                              {s}x
+                            </Button>
+                          </Stack.Item>
+                        ))}
                       </Stack>
                     </LabeledList.Item>
                   </LabeledList>
                 </Stack.Item>
+
                 <Stack.Item>
                   <Box
                     width="96px"
                     height="96px"
-                    backgroundColor="#1b1b1b"
+                    backgroundColor="#3b3b3b"
                     position="relative"
                     style={{
-                      border: '1px solid #444',
+                      border: '1px solid #666',
                       overflow: 'hidden',
                     }}
                   >
                     {spray_mode === 'text' ? (
                       currentChar && currentChar !== ' ' ? (
-                        <Box
-                          position="absolute"
-                          top="50%"
-                          left="50%"
-                          width="52px"
-                          height="52px"
-                          style={{
-                            marginLeft: '-26px',
-                            marginTop: '-26px',
-                            lineHeight: '52px',
-                            textAlign: 'center',
-                            fontFamily: spray_font || '"Small Fonts"',
-                            fontSize: '24px',
-                            color: colour,
-                            WebkitTextStroke: previewOutline,
-                            transformOrigin: 'center center',
-                            transform: `rotate(${rotation}deg) scale(${scale})`,
-                          }}
-                        >
-                          {currentChar}
-                        </Box>
+                        <PixelTextPreview
+                          char={currentChar}
+                          font={spray_font}
+                          color={colour}
+                          outlineColor={resolvedOutlineColor}
+                          rotation={rotation}
+                          scale={scale}
+                        />
                       ) : (
                         <Box
                           color="label"
-                          fontSize="10px"
+                          fontSize="11px"
                           textAlign="center"
                           mt="40px"
                         >
@@ -317,24 +481,39 @@ export const Spraycan = () => {
                         position="absolute"
                         top="50%"
                         left="50%"
-                        width="44px"
-                        height="44px"
+                        width="64px"
+                        height="64px"
                         style={{
-                          marginLeft: '-22px',
-                          marginTop: '-22px',
+                          marginLeft: '-32px',
+                          marginTop: '-32px',
                           lineHeight: 0,
-                          imageRendering: 'pixelated',
                           transformOrigin: 'center center',
                           transform: `rotate(${rotation}deg) scale(${scale})`,
                         }}
                       >
-                        <DmIcon
-                          icon="icons/effects/crayondecal.dmi"
-                          icon_state={drawtype || 'amyjon'}
+                        <TintedDecalIcon
+                          iconState={drawtype || 'amyjon'}
                           color={colour}
-                          width="44px"
-                          height="44px"
+                          size={64}
                         />
+                      </Box>
+                    )}
+
+                    {nextChar && (
+                      <Box
+                        position="absolute"
+                        bottom="2px"
+                        right="4px"
+                        px={0.5}
+                        backgroundColor="rgba(0, 0, 0, 0.65)"
+                        color="label"
+                        fontSize="10px"
+                        style={{
+                          borderRadius: '2px',
+                          pointerEvents: 'none',
+                        }}
+                      >
+                        → {nextChar}
                       </Box>
                     )}
                   </Box>
@@ -342,6 +521,7 @@ export const Spraycan = () => {
               </Stack>
             </Section>
           </Stack.Item>
+
           <Stack.Item grow>
             <Section
               fill
@@ -392,7 +572,8 @@ export const Spraycan = () => {
                 <Stack vertical>
                   <Stack.Item>
                     <Box color="label" mb={0.5}>
-                      Кириллица, латиница, цифры и знаки. Каждый клик ставит выделенный символ и сдвигает указатель:
+                      Кириллица, латиница, цифры и знаки. Каждый клик ставит
+                      выделенный символ и сдвигает указатель:
                     </Box>
                     <Stack>
                       <Stack.Item grow>
@@ -402,24 +583,21 @@ export const Spraycan = () => {
                           maxLength={64}
                           placeholder="Например: ПРИВЕТ СБ!"
                           onChange={(value) => setDraftText(value)}
-                          onEnter={() =>
-                            act('set_text', { text: draftText })
-                          }
+                          onEnter={() => act('set_text', { text: draftText })}
                         />
                       </Stack.Item>
                       <Stack.Item>
                         <Button
                           icon="check"
                           color="good"
-                          onClick={() =>
-                            act('set_text', { text: draftText })
-                          }
+                          onClick={() => act('set_text', { text: draftText })}
                         >
                           Применить
                         </Button>
                       </Stack.Item>
                     </Stack>
                   </Stack.Item>
+
                   <Stack.Item>
                     <Stack align="center" wrap>
                       <Stack.Item>
@@ -429,9 +607,7 @@ export const Spraycan = () => {
                         <Stack.Item key={family}>
                           <Button
                             selected={spray_font === family}
-                            onClick={() =>
-                              act('set_font', { font: family })
-                            }
+                            onClick={() => act('set_font', { font: family })}
                           >
                             <span style={{ fontFamily: family }}>{label}</span>
                           </Button>
@@ -439,6 +615,7 @@ export const Spraycan = () => {
                       ))}
                     </Stack>
                   </Stack.Item>
+
                   <Stack.Item>
                     <Stack align="center" wrap>
                       <Stack.Item>
@@ -487,6 +664,7 @@ export const Spraycan = () => {
                       </Stack.Item>
                     </Stack>
                   </Stack.Item>
+
                   <Stack.Item>
                     <Stack align="center" wrap>
                       <Stack.Item>
@@ -538,6 +716,7 @@ export const Spraycan = () => {
                       </Stack.Item>
                     </Stack>
                   </Stack.Item>
+
                   <Stack.Item>
                     <Stack wrap>
                       {textChars.map((ch, idx) => {
@@ -548,11 +727,9 @@ export const Spraycan = () => {
                             <Button
                               selected={isCurrent}
                               color={isCurrent ? 'good' : undefined}
-                              onClick={() =>
-                                act('set_index', { index: pos })
-                              }
+                              onClick={() => act('set_index', { index: pos })}
                             >
-                              {ch === ' ' ? '␣' : ch}
+                              {ch === ' ' ? '_' : ch}
                             </Button>
                           </Stack.Item>
                         );
@@ -561,118 +738,42 @@ export const Spraycan = () => {
                   </Stack.Item>
                 </Stack>
               )}
+
               {spray_mode === 'letters' && (
-                <Stack vertical>
-                  <Stack.Item>
-                    <Button
-                      fluid
-                      icon="random"
-                      onClick={() => act('random_letter')}
-                    >
-                      Случайный символ
-                    </Button>
-                  </Stack.Item>
-                  <Stack.Item>
-                    <Stack wrap justify="center">
-                      {valid_letters.map((lState) => (
-                        <Stack.Item key={lState}>
-                          <Button
-                            tooltip={lState.toUpperCase()}
-                            selected={drawtype === lState}
-                            p={0.5}
-                            onClick={() =>
-                              act('select_drawtype', { drawtype: lState })
-                            }
-                          >
-                            <DmIcon
-                              icon="icons/effects/crayondecal.dmi"
-                              icon_state={lState}
-                              color={colour}
-                              width="32px"
-                              height="32px"
-                            />
-                          </Button>
-                        </Stack.Item>
-                      ))}
-                    </Stack>
-                  </Stack.Item>
-                </Stack>
+                <DecalGridPicker
+                  randomLabel="Случайный символ"
+                  onRandom={() => act('random_letter')}
+                  items={valid_letters}
+                  selectedItem={drawtype}
+                  formatTooltip={(s) => s.toUpperCase()}
+                  onSelect={(state) =>
+                    act('select_drawtype', { drawtype: state })
+                  }
+                />
               )}
 
               {spray_mode === 'graffiti' && (
-                <Stack vertical>
-                  <Stack.Item>
-                    <Button
-                      fluid
-                      icon="random"
-                      onClick={() => act('random_graffiti')}
-                    >
-                      Случайное граффити
-                    </Button>
-                  </Stack.Item>
-                  <Stack.Item>
-                    <Stack wrap justify="center">
-                      {graffiti_list.map((gState) => (
-                        <Stack.Item key={gState}>
-                          <Button
-                            tooltip={gState}
-                            selected={drawtype === gState}
-                            p={0.5}
-                            onClick={() =>
-                              act('select_drawtype', { drawtype: gState })
-                            }
-                          >
-                            <DmIcon
-                              icon="icons/effects/crayondecal.dmi"
-                              icon_state={gState}
-                              color={colour}
-                              width="32px"
-                              height="32px"
-                            />
-                          </Button>
-                        </Stack.Item>
-                      ))}
-                    </Stack>
-                  </Stack.Item>
-                </Stack>
+                <DecalGridPicker
+                  randomLabel="Случайное граффити"
+                  onRandom={() => act('random_graffiti')}
+                  items={graffiti_list}
+                  selectedItem={drawtype}
+                  onSelect={(state) =>
+                    act('select_drawtype', { drawtype: state })
+                  }
+                />
               )}
 
               {spray_mode === 'rune' && (
-                <Stack vertical>
-                  <Stack.Item>
-                    <Button
-                      fluid
-                      icon="random"
-                      onClick={() => act('random_rune')}
-                    >
-                      Случайная руна
-                    </Button>
-                  </Stack.Item>
-                  <Stack.Item>
-                    <Stack wrap justify="center">
-                      {rune_list.map((rState) => (
-                        <Stack.Item key={rState}>
-                          <Button
-                            tooltip={rState}
-                            selected={drawtype === rState}
-                            p={0.5}
-                            onClick={() =>
-                              act('select_drawtype', { drawtype: rState })
-                            }
-                          >
-                            <DmIcon
-                              icon="icons/effects/crayondecal.dmi"
-                              icon_state={rState}
-                              color={colour}
-                              width="32px"
-                              height="32px"
-                            />
-                          </Button>
-                        </Stack.Item>
-                      ))}
-                    </Stack>
-                  </Stack.Item>
-                </Stack>
+                <DecalGridPicker
+                  randomLabel="Случайная руна"
+                  onRandom={() => act('random_rune')}
+                  items={rune_list}
+                  selectedItem={drawtype}
+                  onSelect={(state) =>
+                    act('select_drawtype', { drawtype: state })
+                  }
+                />
               )}
             </Section>
           </Stack.Item>

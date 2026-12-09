@@ -360,36 +360,44 @@
 	name = "Nanotrasen-brand Rapid Paint Applicator"
 	icon_state = "spraycan"
 	desc = "Металлический аэрозольный баллончик с быстрой краской производства \"Нанотрейзен\"."
+	/// Surfaces that can be painted with the spraycan
+	validSurfaces = list(/turf/simulated/floor, /turf/simulated/wall)
 	/// Current state of the cap
 	var/capped = TRUE
 	/// List of icon_state and names for paint welding mask
-	var/list/weld_icons = list("Flame" = "welding_redflame",
-								"Blue Flame" = "welding_blueflame",
-								"White Flame" = "welding_white")
-	instant = TRUE
-	validSurfaces = list(/turf/simulated/floor, /turf/simulated/wall)
-	var/spray_mode = SPRAYCAN_MODE_GRAFFITI
-	var/spray_text = "nt"
-	var/spray_font = "Small Fonts"
-	var/outline_mode = SPRAYCAN_OUTLINE_NONE
-	var/outline_color = "#111111"
-	var/static/list/spray_fonts = list(
-		"Минималистичный" = "Small Fonts",
-		"Verdana" = "Verdana",
-		"Arial" = "Arial",
-		"Arial Black" = "Arial Black",
-		"Comic Sans MS" = "Comic Sans MS",
-		"Impact" = "Impact",
-		"Lucida Sans" = "Lucida Sans Unicode",
-		"Tahoma" = "Tahoma",
-		"Trebuchet MS" = "Trebuchet MS",
-		"Courier New" = "Courier New",
-		"Lucida Console" = "Lucida Console",
+	var/list/weld_icons = list(
+		"Flame" = "welding_redflame",
+		"Blue Flame" = "welding_blueflame",
+		"White Flame" = "welding_white",
 	)
+	/// Current spraycan drawing mode (text, letters, graffiti, or rune)
+	var/spray_mode = SPRAYCAN_MODE_GRAFFITI
+	/// Text string queued for sequential character spraying
+	var/spray_text = "nt"
+	/// Font family name used when spraying text characters
+	var/spray_font = "Arial"
+	/// Outline style mode applied to sprayed text characters
+	var/outline_mode = SPRAYCAN_OUTLINE_NONE
+	/// Custom hex color used when outline_mode is set to custom
+	var/outline_color = "#111111"
+	/// Mapping of display font names to CSS font-family values
+	var/static/list/spray_fonts = list(
+		"Обычный" = "Arial",
+		"Жирный" = "Arial Black",
+		"Узкий плакат" = "Impact",
+		"Рукописный" = "Comic Sans MS",
+		"Печатный" = "Courier New",
+		"С засечками" = "Times New Roman",
+	)
+	/// 1-based index of the next character in spray_text to be sprayed
 	var/text_index = 1
+	/// Whether text_index wraps back to 1 after reaching the end of spray_text
 	var/loop_text = TRUE
+	/// Rotation angle in degrees applied to sprayed decals
 	var/rotation = 0
+	/// Scale multiplier applied to sprayed decals
 	var/scale = 1
+	/// Maximum paint capacity of the spraycan, captured on Initialize
 	var/max_uses = 42
 
 /obj/item/toy/crayon/spraycan/get_ru_names()
@@ -400,6 +408,26 @@
 		ACCUSATIVE = "баллончик с краской \"Нанотрейзен\"",
 		INSTRUMENTAL = "баллончиком с краской \"Нанотрейзен\"",
 		PREPOSITIONAL = "баллончике с краской \"Нанотрейзен\"",
+	)
+
+/obj/item/toy/crayon/spraycan/paintkit/bigbrother/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для покраски «Большой Брат»",
+		GENITIVE = "набора для покраски «Большой Брат»",
+		DATIVE = "набору для покраски «Большой Брат»",
+		ACCUSATIVE = "набор для покраски «Большой Брат»",
+		INSTRUMENTAL = "набором для покраски «Большой Брат»",
+		PREPOSITIONAL = "наборе для покраски «Большой Брат»",
+	)
+
+/obj/item/toy/crayon/spraycan/paintkit/slavic/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор для покраски «Славянский»",
+		GENITIVE = "набора для покраски «Славянский»",
+		DATIVE = "набору для покраски «Славянский»",
+		ACCUSATIVE = "набор для покраски «Славянский»",
+		INSTRUMENTAL = "набором для покраски «Славянский»",
+		PREPOSITIONAL = "наборе для покраски «Славянский»",
 	)
 
 /obj/item/toy/crayon/spraycan/Initialize(mapload)
@@ -650,7 +678,8 @@
 		click_y = clamp(text2num(modifiers[ICON_Y]) + offset_y - SPRAYCAN_HALF_TILE, -SPRAYCAN_HALF_TILE, SPRAYCAN_HALF_TILE)
 
 	var/base_half_extent = (spray_mode == SPRAYCAN_MODE_TEXT) ? (SPRAYCAN_HALF_TILE / 2) : SPRAYCAN_HALF_TILE
-	var/half_extent = round(base_half_extent * scale)
+	var/rotation_factor = abs(cos(rotation)) + abs(sin(rotation))
+	var/half_extent = round(base_half_extent * scale * rotation_factor)
 	var/min_x = -SPRAYCAN_HALF_TILE
 	var/max_x = SPRAYCAN_HALF_TILE
 	var/min_y = -SPRAYCAN_HALF_TILE
