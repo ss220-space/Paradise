@@ -42,13 +42,9 @@
 	--pda-footer-background: var(--color-base);
 	--pda-footer-border: var(--color-base);
 
-	.Layout__content {
-		background: linear-gradient(135deg, #2a0a0a 0%, #1a0505 100%);
-		background-size: cover;
-		background-position: center;
-		background-repeat: no-repeat;
-		background-image: url('../../assets/bg-brg.svg');
-		background-size: 70% 70%;
+	.Layout__content,
+	.increw-app {
+		background: url('../../assets/bg-brg.svg') center / 70% 70% no-repeat;
 	}
 
 	.TitleBar {
@@ -180,7 +176,7 @@
 
 		border: 1px solid var(--crew-border);
 		border-radius: 0.65em;
-		background: var(--crew-base);
+		background-color: var(--crew-base);
 		overflow: hidden;
 		color: #fff4f3;
 		font-size: 150%;
@@ -437,10 +433,13 @@
 
 	.increw-send {
 		display: flex;
-		align-items: center;
 		justify-content: center;
 		min-height: 2.5em;
-		padding-inline: 0.65em;
+
+		> .Button__content {
+			display: grid;
+			place-items: center;
+		}
 	}
 
 	.increw-wrap {
