@@ -59,6 +59,9 @@
 					continue
 				copy.SetSEState(gene.block, FALSE)
 				LAZYREMOVE(copy.default_blocks, gene.block)
+			// The new species marked its genes innate when the mob was made; handle_dna() below finds them active and marks nothing.
+			for(var/block in new_human.dna.default_blocks)
+				LAZYOR(copy.default_blocks, block)
 			// The monkey block follows the species, or the next gene check would turn the mob into a monkey or out of one.
 			copy.SetSEState(GLOB.monkeyblock, new_human.dna.GetSEState(GLOB.monkeyblock))
 			new_human.dna = copy

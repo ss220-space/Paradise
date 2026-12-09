@@ -342,5 +342,30 @@
 	var/mob/living/carbon/human/source = make_human(/datum/species/human)
 	var/mob/living/carbon/human/new_mob = source.change_mob_type(/mob/living/carbon/human/grey, null, null, FALSE, TRUE)
 	var/se_on = new_mob.dna.GetSEState(GLOB.remotetalkblock)
+	var/in_default = LAZYIN(new_mob.dna.default_blocks, GLOB.remotetalkblock)
 	qdel(new_mob)
 	TEST_ASSERT(se_on, "A grey made from a human has the grey's telepathy block off")
+	TEST_ASSERT(in_default, "A grey made from a human lost its telepathy from its default blocks, so mutadone would turn the block off")
+
+/// Checks a slime that has DNA from an admin change evolving into a slime person: the result keeps its own species instance with its action and DNA listener.
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_slime_evolution
+
+/datum/unit_test/room_test/species_dna_swap/change_mob_type_slime_evolution/Run()
+	var/mob/living/carbon/human/source = make_human(/datum/species/human)
+	var/mob/living/simple_animal/slime/slime = source.change_mob_type(/mob/living/simple_animal/slime, null, null, FALSE, TRUE)
+	var/slime_has_dna = !isnull(slime.dna)
+	var/mob/living/carbon/human/slime/new_mob = slime.change_mob_type(/mob/living/carbon/human/slime, null, null, FALSE, TRUE)
+	qdel(slime)
+	var/datum/species/species = new_mob.dna.species
+	var/species_type = species.type
+	var/is_prototype = (species == GLOB.species_prototypes[/datum/species/slime])
+	var/actions = count_actions(new_mob, /datum/action/innate/slime_people_action)
+	var/listens = (species in species_listeners(new_mob, COMSIG_HUMAN_UPDATE_DNA))
+	var/foreign = length(foreign_species_listeners(new_mob))
+	qdel(new_mob)
+	TEST_ASSERT(slime_has_dna, "A slime made from a human has no DNA")
+	TEST_ASSERT_EQUAL(species_type, /datum/species/slime, "A slime person made from a slime with DNA is not a slime person")
+	TEST_ASSERT(!is_prototype, "A slime person made from a slime with DNA got the shared prototype")
+	TEST_ASSERT_EQUAL(actions, 1, "A slime person made from a slime with DNA has the wrong number of slime actions")
+	TEST_ASSERT(listens, "The species of a slime person made from a slime with DNA does not listen for its DNA updates")
+	TEST_ASSERT_EQUAL(foreign, 0, "A slime person made from a slime with DNA has another species instance registered on it")
