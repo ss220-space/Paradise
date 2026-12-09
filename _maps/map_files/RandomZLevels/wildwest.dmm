@@ -2023,9 +2023,19 @@
 	icon_state = "barber"
 	},
 /area/awaymission/wwmines)
+"mP" = (
+/obj/structure/closet/crate,
+/obj/item/craft_blueprints/multitoolindustrial,
+/turf/simulated/floor/plating,
+/area/awaymission/wwrefine)
 "ns" = (
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee,
 /turf/simulated/floor/carpet,
+/area/awaymission/wwmines)
+"pM" = (
+/obj/structure/closet/cabinet,
+/obj/item/craft_blueprints/sunglasses,
+/turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "qH" = (
 /obj/item/reagent_containers/condiment/saltshaker,
@@ -2041,6 +2051,11 @@
 	icon_state = "barber"
 	},
 /area/awaymission/wwmines)
+"zf" = (
+/obj/structure/closet/crate,
+/obj/item/craft_blueprints/screwdriverpower,
+/turf/simulated/floor/plating,
+/area/awaymission/wwrefine)
 "Am" = (
 /obj/machinery/vending/snack,
 /turf/simulated/floor/plasteel{
@@ -2144,6 +2159,11 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/awaymission/wwrefine)
+"Mf" = (
+/obj/structure/table/wood,
+/obj/item/craft_blueprints/knifesurvival,
+/turf/simulated/floor/wood,
+/area/awaymission/wwmines)
 "Nk" = (
 /obj/structure/toilet/directional/south,
 /turf/simulated/floor/wood,
@@ -2211,6 +2231,7 @@
 "Zl" = (
 /obj/structure/toilet/directional/north,
 /mob/living/simple_animal/hostile/creature,
+/obj/item/craft_blueprints/bombplet,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -18378,7 +18399,7 @@ aG
 aG
 aQ
 aU
-bm
+mP
 ba
 ba
 ba
@@ -21459,7 +21480,7 @@ ba
 ba
 iz
 ba
-bm
+zf
 ba
 ba
 ba
@@ -27615,7 +27636,7 @@ bh
 bh
 aX
 eX
-bH
+pM
 bh
 bh
 eX
@@ -36099,7 +36120,7 @@ eX
 bP
 bh
 bZ
-bB
+Mf
 bB
 bB
 bB

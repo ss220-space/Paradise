@@ -99,6 +99,7 @@
 /area/awaymission/undersea)
 "ay" = (
 /obj/structure/closet/cabinet,
+/obj/item/craft_blueprints/knifesurvival,
 /turf/simulated/floor/indestructible/beach/water/deep/wood_floor,
 /area/awaymission/undersea)
 "az" = (
@@ -738,6 +739,7 @@
 /obj/structure/closet/crate,
 /obj/item/gun/energy/laser/retro,
 /obj/item/gun/energy/laser/retro,
+/obj/item/craft_blueprints/crossbow,
 /turf/simulated/floor/indestructible/beach/sand,
 /area/awaymission/beach)
 "cU" = (
@@ -946,6 +948,7 @@
 "dJ" = (
 /obj/structure/table/wood,
 /obj/item/clothing/head/bandana,
+/obj/item/craft_blueprints/bombplet,
 /turf/simulated/floor/indestructible/beach/sand,
 /area/awaymission/beach)
 "dK" = (

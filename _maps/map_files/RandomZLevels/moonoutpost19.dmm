@@ -939,6 +939,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
+/obj/item/craft_blueprints/screwdriverpower,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cj" = (
@@ -3395,6 +3396,7 @@
 "hh" = (
 /obj/machinery/light/small,
 /obj/structure/closet/toolcloset,
+/obj/item/craft_blueprints/multitoolindustrial,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "hi" = (
@@ -5327,6 +5329,7 @@
 /obj/structure/table/wood,
 /obj/item/lighter/zippo,
 /obj/machinery/newscaster/directional/east,
+/obj/item/craft_blueprints/sunglasses,
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "lO" = (
@@ -6697,6 +6700,10 @@
 	icon_state = "dark"
 	},
 /area/moonoutpost19/mo19arrivals)
+"QT" = (
+/obj/item/craft_blueprints/bombplet,
+/turf/simulated/floor/plating/asteroid/airless,
+/area/moonoutpost19/khonsu19)
 "RV" = (
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -6745,6 +6752,16 @@
 	icon_state = "cafeteria"
 	},
 /area/moonoutpost19/mo19arrivals)
+"ZP" = (
+/obj/structure/alien/weeds,
+/obj/structure/alien/weeds{
+	desc = "A large mottled egg.";
+	icon_state = "egg_hatched";
+	name = "egg"
+	},
+/obj/item/craft_blueprints/knifecombat,
+/turf/simulated/floor/plating/asteroid/airless,
+/area/moonoutpost19/hive)
 
 (1,1,1) = {"
 aa
@@ -7674,7 +7691,7 @@ ab
 ad
 ad
 af
-ae
+ZP
 ag
 af
 ad
@@ -17608,7 +17625,7 @@ ab
 ab
 ab
 ab
-aZ
+QT
 dJ
 ab
 ab

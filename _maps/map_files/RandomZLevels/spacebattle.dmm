@@ -540,6 +540,14 @@
 	icon_state = "blue"
 	},
 /area/awaymission/spacebattle/bridge)
+"bC" = (
+/obj/structure/table/reinforced,
+/obj/item/craft_blueprints/crossbow,
+/turf/simulated/floor/plasteel{
+	dir = 0;
+	icon_state = "blue"
+	},
+/area/awaymission/spacebattle/bridge)
 "bD" = (
 /obj/machinery/optable,
 /obj/item/tank/internals/anesthetic,
@@ -3241,6 +3249,7 @@
 "km" = (
 /obj/structure/rack,
 /obj/effect/turf_decal/delivery,
+/obj/item/craft_blueprints/multitoolindustrial,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "kn" = (
@@ -9939,6 +9948,7 @@
 	name = "Secure Armory";
 	req_access = list(1)
 	},
+/obj/item/craft_blueprints/knifecombat,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -11009,6 +11019,8 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
+/obj/item/craft_blueprints/binoculars,
+/obj/structure/rack,
 /turf/simulated/floor/plating,
 /area/awaymission/spacebattle/turret9)
 "Kg" = (
@@ -14929,6 +14941,7 @@
 /area/awaymission/spacebattle/syndicate2)
 "WK" = (
 /obj/structure/rack,
+/obj/item/craft_blueprints/screwdriverpower,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "yellow"
@@ -48921,7 +48934,7 @@ zw
 yw
 Bd
 lr
-Zj
+bC
 Ht
 eH
 eH

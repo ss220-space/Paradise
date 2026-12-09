@@ -4338,6 +4338,11 @@
 /obj/structure/spider/stickyweb,
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/awaymission/BMPship/Containment)
+"Bv" = (
+/obj/structure/alien/weeds,
+/obj/item/craft_blueprints/crossbow,
+/turf/simulated/floor/wood,
+/area/awaymission/BMPship/Armory)
 "Bw" = (
 /obj/structure/alien/weeds,
 /mob/living/simple_animal/hostile/alien{
@@ -4464,6 +4469,11 @@
 /obj/item/clothing/head/helmet/space/nasavoid/ltblue,
 /turf/simulated/floor/plating,
 /area/awaymission/BMPship/Buffer)
+"CR" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/item/craft_blueprints/knifecombat,
+/turf/simulated/floor/plating/airless,
+/area/awaymission/BMPship/Mining)
 "CY" = (
 /obj/structure/cable,
 /obj/item/stock_parts/cell/empty,
@@ -4573,6 +4583,7 @@
 	},
 /obj/structure/rack,
 /obj/structure/alien/weeds,
+/obj/item/craft_blueprints/crossbow,
 /turf/simulated/floor/wood,
 /area/awaymission/BMPship/Armory)
 "DL" = (
@@ -6283,6 +6294,10 @@
 "UT" = (
 /turf/simulated/wall/shuttle,
 /area/awaymission/BMPship/TurretsNorth)
+"Va" = (
+/obj/item/craft_blueprints/multitoolindustrial,
+/turf/simulated/floor/engine,
+/area/awaymission/BMPship/Engines)
 "Vb" = (
 /obj/structure/alien/weeds,
 /obj/structure/alien/resin,
@@ -6320,6 +6335,7 @@
 /obj/item/clothing/suit/space/nasavoid/captain,
 /obj/item/clothing/head/helmet/space/nasavoid/captain,
 /obj/item/clothing/accessory/medal/heart,
+/obj/item/craft_blueprints/screwdriverpower,
 /turf/simulated/floor/wood,
 /area/awaymission/BMPship/Fore)
 "Vo" = (
@@ -16619,7 +16635,7 @@ cR
 er
 Nd
 hM
-lD
+CR
 lD
 hb
 ix
@@ -17512,7 +17528,7 @@ bH
 ce
 FZ
 aG
-cp
+Bv
 Fh
 FZ
 XQ
@@ -20638,7 +20654,7 @@ jg
 jg
 It
 JJ
-JJ
+Va
 jg
 jg
 ik

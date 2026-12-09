@@ -729,6 +729,7 @@
 /obj/structure/rack,
 /obj/item/restraints/handcuffs,
 /obj/item/clothing/glasses/hud/health/sunglasses,
+/obj/item/craft_blueprints/pinkcuffs,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

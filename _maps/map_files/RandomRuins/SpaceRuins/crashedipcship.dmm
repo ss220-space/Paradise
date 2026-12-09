@@ -833,6 +833,7 @@
 "pt" = (
 /obj/structure/table,
 /obj/item/t_scanner,
+/obj/item/craft_blueprints/bombplet,
 /turf/simulated/floor/plating,
 /area/ruin/space/crashedipcship/engine)
 "pF" = (
@@ -1109,6 +1110,7 @@
 	name = "grass"
 	},
 /obj/structure/flora/rock/pile,
+/obj/item/craft_blueprints/binoculars,
 /turf/simulated/floor/beach/water,
 /area/ruin/space/crashedipcship/asteroid)
 "uP" = (
