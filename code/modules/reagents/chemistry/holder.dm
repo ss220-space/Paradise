@@ -679,7 +679,7 @@
 
 /datum/reagents/proc/update_total()
 	var/list/cached_reagents = reagent_list
-	var/list/deleted_reagents = list()
+	var/list/deleted_reagents
 	var/chem_index = 1
 	var/num_reagents = length(cached_reagents)
 	total_volume = 0
@@ -696,6 +696,8 @@
 				reagent.on_mob_delete(my_atom)
 
 			cached_reagents -= reagent
+			if(!deleted_reagents)
+				deleted_reagents = list()
 			deleted_reagents += reagent
 
 			chem_index -= 1
@@ -704,7 +706,8 @@
 
 		total_volume += reagent.volume
 
-	QDEL_LIST(deleted_reagents)
+	if(deleted_reagents)
+		QDEL_LIST(deleted_reagents)
 
 	SEND_SIGNAL(src, COMSIG_REAGENTS_HOLDER_UPDATED)
 	return FALSE
