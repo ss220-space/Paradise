@@ -314,7 +314,7 @@
 		return
 	var/prev_ue = victim.dna.unique_enzymes
 	victim.set_species(template.species.type)
-	victim.dna = template.Clone()
+	victim.copy_dna_keep_species(template)
 	victim.real_name = template.real_name
 	victim.sync_organ_dna(assimilate = FALSE, old_ue = prev_ue)
 	victim.UpdateAppearance()

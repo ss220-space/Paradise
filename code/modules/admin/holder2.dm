@@ -53,10 +53,9 @@ GLOBAL_PROTECT(href_token)
 	appearance_debug = new(src)
 
 /datum/admins/Destroy()
-	if(IsAdminAdvancedProcCall())
+	if(refuse_admin_proccall_delete(src))
 		to_chat(usr, span_boldannounceooc("Admin rank deletion blocked: Advanced ProcCall detected."))
-		log_and_message_admins("attempted to delete an admin rank via advanced proc-call")
-		return
+		return QDEL_HINT_LETMELIVE
 	QDEL_NULL(plane_debug)
 	QDEL_NULL(appearance_debug)
 	QDEL_NULL(path_debug)

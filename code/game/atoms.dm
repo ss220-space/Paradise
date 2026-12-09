@@ -18,6 +18,7 @@
 	var/list/fingerprints
 	/// Touch pairs: station time of the touch as a number, then the full print. See [/proc/add_touch_record]
 	var/list/fingerprints_time
+	/// Hidden prints for admins as timed records: a time, then who touched the atom. See [/proc/add_timed_record]
 	var/list/fingerprintshidden
 	var/fingerprintslast = null
 	var/list/interactors
@@ -790,10 +791,12 @@
  * * grabber - Mob performing grab attack.
  * * grabbed_thing - Movable pulled by grabber, equals to grabber.pulling.
  *
- * Return `TRUE` to skip further actions in unarmed attack chain.
+ * Return `TRUE` if the grab attack was performed (applies click cooldown), `FALSE` otherwise. The unarmed attack chain stops in both cases.
+ * Sends COMSIG_ATOM_GRAB_ATTACK to src.
  */
 /atom/proc/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	return TRUE
+	SHOULD_CALL_PARENT(TRUE)
+	return(SEND_SIGNAL(src, COMSIG_ATOM_GRAB_ATTACK, grabber, grabbed_thing))
 
 /// This proc applies special effects of a mob hitting something, be it a wall, structure, or window. You can set mob_hurt to false to avoid double dipping through subtypes if returning ..()
 /atom/proc/hit_by_thrown_mob(mob/living/throwned_mob, datum/thrownthing/throwingdatum, damage, mob_hurt = FALSE, self_hurt = FALSE)
@@ -831,7 +834,7 @@
 				//Add the list if it does not exist.
 				if(!fingerprintshidden)
 					fingerprintshidden = list()
-				fingerprintshidden += text("\[[time_stamp()]\] (Wearing gloves). Real name: [], Key: []", H.real_name, H.key)
+				add_timed_record(fingerprintshidden, " (Wearing gloves). Real name: [H.real_name], Key: [H.key]")
 				fingerprintslast = H.ckey
 			return FALSE
 		if(!fingerprints)
@@ -839,7 +842,7 @@
 				//Add the list if it does not exist.
 				if(!fingerprintshidden)
 					fingerprintshidden = list()
-				fingerprintshidden += text("\[[time_stamp()]\] Real name: [], Key: []", H.real_name, H.key)
+				add_timed_record(fingerprintshidden, " Real name: [H.real_name], Key: [H.key]")
 				fingerprintslast = H.ckey
 			return TRUE
 	else
@@ -847,7 +850,7 @@
 			//Add the list if it does not exist.
 			if(!fingerprintshidden)
 				fingerprintshidden = list()
-			fingerprintshidden += text("\[[time_stamp()]\] Real name: [], Key: []", M.real_name, M.key)
+			add_timed_record(fingerprintshidden, " Real name: [M.real_name], Key: [M.key]")
 			fingerprintslast = M.ckey
 	return
 
@@ -871,7 +874,7 @@
 		//He has no prints!
 		if(HAS_TRAIT(M, TRAIT_NO_FINGERPRINTS))
 			if(fingerprintslast != M.key)
-				fingerprintshidden += "(Has no fingerprints) Real name: [M.real_name], Key: [M.key]"
+				add_timed_record(fingerprintshidden, "(Has no fingerprints) Real name: [M.real_name], Key: [M.key]", untimed = TRUE)
 				fingerprintslast = M.key
 			return FALSE //Now, lets get to the dirty work.
 		//First, make sure their DNA makes sense.
@@ -892,14 +895,14 @@
 		if(!ignoregloves)
 			if(H.gloves && H.gloves != src)
 				if(fingerprintslast != H.ckey)
-					fingerprintshidden += text("\[[]\](Wearing gloves). Real name: [], Key: []", time_stamp(), H.real_name, H.key)
+					add_timed_record(fingerprintshidden, "(Wearing gloves). Real name: [H.real_name], Key: [H.key]")
 					fingerprintslast = H.ckey
 				H.gloves.add_fingerprint(M)
 				return FALSE
 
 		//More adminstuffz
 		if(fingerprintslast != H.ckey)
-			fingerprintshidden += text("\[[]\]Real name: [], Key: []", time_stamp(), H.real_name, H.key)
+			add_timed_record(fingerprintshidden, "Real name: [H.real_name], Key: [H.key]")
 			fingerprintslast = H.ckey
 
 		//Make the list if it does not exist.
@@ -920,7 +923,8 @@
 	else
 		//Smudge up dem prints some
 		if(fingerprintslast != M.ckey)
-			fingerprintshidden += text("\[[]\]Real name: [], Key: []", time_stamp(), M.real_name, M.key)
+			LAZYINITLIST(fingerprintshidden)
+			add_timed_record(fingerprintshidden, "Real name: [M.real_name], Key: [M.key]")
 			fingerprintslast = M.ckey
 
 	return
@@ -948,7 +952,7 @@
 		A.fingerprints_time += fingerprints_time.Copy()
 		trim_touch_records(A.fingerprints_time)
 	if(fingerprintshidden)
-		A.fingerprintshidden |= fingerprintshidden.Copy() //admin
+		merge_timed_records(A.fingerprintshidden, fingerprintshidden)
 	A.fingerprintslast = fingerprintslast
 
 /**
