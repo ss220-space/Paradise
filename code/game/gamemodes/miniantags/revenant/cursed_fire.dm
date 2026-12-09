@@ -27,10 +27,9 @@
 	. = ..()
 	update_overlay()
 
-/datum/status_effect/cursed_flame/refresh(effect, ...)
-	var/datum/status_effect/cursed_flame/n_flame = effect
-	duration += n_flame.duration
-	qdel(n_flame)
+/datum/status_effect/cursed_flame/refresh(effect, new_duration)
+	if(new_duration)
+		duration += new_duration
 
 /datum/status_effect/cursed_flame/get_examine_text()
 	return span_revendanger("Из н[GEND_HIS_HER(owner)] вырывается пламя. Кажется, будто сама [GEND_HIS_HER(owner)] душа пылает!")

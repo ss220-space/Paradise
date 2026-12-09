@@ -27,9 +27,27 @@
 	COOLDOWN_DECLARE(wisp_creation)
 	COOLDOWN_DECLARE(flame_cooldown)
 
+/obj/structure/revenant_lamp/Initialize(mapload, mob/owner, datum/action/cooldown/spell/aoe/revenant/soul_lamp/lamp_spell)
+	. = ..()
+	START_PROCESSING(SSprocessing, src)
+	spell = lamp_spell
+	revenant_owner = owner
+	RegisterSignal(revenant_owner, COMSIG_QDELETING, PROC_REF(remove_owner))
+	RegisterSignal(spell, COMSIG_QDELETING, PROC_REF(remove_spell))
+
+/obj/structure/revenant_lamp/proc/remove_owner()
+	SIGNAL_HANDLER
+
+	revenant_owner = null
+
+/obj/structure/revenant_lamp/proc/remove_spell()
+	SIGNAL_HANDLER
+
+	spell = null
+
 /obj/structure/revenant_lamp/take_damage(damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
 	. = ..()
-	if(!COOLDOWN_FINISHED(src, flame_cooldown))
+	if(!COOLDOWN_FINISHED(src, flame_cooldown) || QDELETED(src))
 		return
 	revenant_fire_ring(src.loc, 3)
 	for(var/mob/living/carbon/human/target in range(3))
@@ -66,13 +84,14 @@
 /obj/structure/revenant_lamp/CanAllowThrough(atom/movable/mover, border_dir)
 	return ..() || istype(mover, /mob/living/simple_animal/revenant)
 
-/obj/structure/revenant_lamp/Initialize(mapload, mob/owner, datum/action/cooldown/spell/aoe/revenant/soul_lamp/lamp_spell)
-	. = ..()
-	START_PROCESSING(SSprocessing, src)
-	spell = lamp_spell
-	revenant_owner = owner
-
 /obj/structure/revenant_lamp/process(seconds_per_tick)
+	for(var/mob/living/simple_animal/hostile/wisp/wisp in range(light_range, src))
+		wisp.adjustHealth(-wisp_heal)
+	if(COOLDOWN_FINISHED(src, wisp_creation))
+		create_wisps()
+		COOLDOWN_START(src, wisp_creation, wisp_creation_time)
+	if(!revenant_owner)
+		return
 	for(var/mob/living/carbon/human/target in view(light_range, src))
 		if(target.getStaminaLoss() >= max_stamina_damage)
 			continue
@@ -81,11 +100,6 @@
 		var/essence = round(staminadamage / 2)
 		revenant_owner.change_essence_amount(essence, TRUE)
 	revenant_owner.change_essence_amount(count_bodies(), TRUE)
-	for(var/mob/living/simple_animal/hostile/wisp/wisp in range(light_range, src))
-		wisp.adjustHealth(-wisp_heal)
-	if(COOLDOWN_FINISHED(src, wisp_creation))
-		create_wisps()
-		COOLDOWN_START(src, wisp_creation, wisp_creation_time)
 
 /obj/structure/revenant_lamp/proc/create_wisps()
 	var/slots_avaible = wisp_max-current_wisps
@@ -110,7 +124,7 @@
 
 /obj/structure/revenant_lamp/proc/count_bodies()
 	var/counted = 0
-	for(var/mob/living/carbon/human/dead in range(light_range))
+	for(var/mob/living/carbon/human/dead in range(src, light_range))
 		if(dead.stat == DEAD)
 			counted++
 	return counted

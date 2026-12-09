@@ -559,7 +559,7 @@
 	mirage = new /obj/structure/revenant_mirage(owner.loc, spell_level, owner)
 
 /datum/action/cooldown/spell/aoe/revenant/mirage/Trigger(mob/clicker, trigger_flags, atom/target)
-	if(trigger_flags & TRIGGER_SECONDARY_ACTION && mirage)
+	if(trigger_flags & TRIGGER_SECONDARY_ACTION && mirage && !QDELETED(mirage))
 		if(spell_level < 3 && !(mirage in range(9, owner)))
 			owner.balloon_alert(owner, "слишком далеко!")
 			return CLICK_ACTION_BLOCKING
