@@ -68,11 +68,11 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	music_channel = SSsounds.reserve_sound_channel_for_datum(src)
-	player_voice_channel = SSsounds.reserve_sound_channel_for_datum(src)
-	opponent_voice_channel = SSsounds.reserve_sound_channel_for_datum(src)
-	miss_sfx_channel = SSsounds.reserve_sound_channel_for_datum(src)
-	hit_sfx_channel = SSsounds.reserve_sound_channel_for_datum(src)
+	music_channel = SSsounds.reserve_sound_channel()
+	player_voice_channel = SSsounds.reserve_sound_channel()
+	opponent_voice_channel = SSsounds.reserve_sound_channel()
+	miss_sfx_channel = SSsounds.reserve_sound_channel()
+	hit_sfx_channel = SSsounds.reserve_sound_channel()
 	RefreshParts()
 	if(!length(GLOB.dance_arcade_tracks))
 		initialize_tracks()
@@ -177,11 +177,21 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		linked_pad.linked_arcade_machine = null
 		linked_pad = null
 	active_operator_ref = null
-	SSsounds.free_datum_channels(src)
-	music_channel = null
-	player_voice_channel = null
-	opponent_voice_channel = null
-	miss_sfx_channel = null
+	if(music_channel)
+		SSsounds.free_sound_channel(music_channel)
+		music_channel = null
+	if(player_voice_channel)
+		SSsounds.free_sound_channel(player_voice_channel)
+		player_voice_channel = null
+	if(opponent_voice_channel)
+		SSsounds.free_sound_channel(opponent_voice_channel)
+		opponent_voice_channel = null
+	if(miss_sfx_channel)
+		SSsounds.free_sound_channel(miss_sfx_channel)
+		miss_sfx_channel = null
+	if(hit_sfx_channel)
+		SSsounds.free_sound_channel(hit_sfx_channel)
+		hit_sfx_channel = null
 	hit_sfx_channel = null
 	return ..()
 
