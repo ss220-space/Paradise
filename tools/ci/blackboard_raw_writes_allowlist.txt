@@ -1,6 +1,7 @@
 # Raw writes to an AI blackboard that predate set_blackboard_key(). Each line is <path>:<stripped code>; remove a line when its write moves to the API.
 # Checked by check_raw_blackboard_writes in check_grep2.py. Don't add lines: use the blackboard helpers of /datum/ai_controller.
 code/datums/ai/_item_behaviors.dm:controller.blackboard[throw_count_key] = 0
+code/datums/ai/_item_behaviors.dm:controller.blackboard[throw_count_key]++
 code/datums/ai/basic_mobs/basic_ai_behaviors/basic_attacking.dm:controller.blackboard[hiding_location_key] = hiding_target
 code/datums/ai/basic_mobs/basic_ai_behaviors/basic_attacking.dm:controller.blackboard[hiding_location_key] = hiding_target
 code/datums/ai/basic_mobs/basic_ai_behaviors/targeting.dm:controller.blackboard[target_key] = target
@@ -64,6 +65,7 @@ code/datums/ai/monkey/monkey_behaviors.dm:controller.blackboard[disposal_target_
 code/datums/ai/monkey/monkey_behaviors.dm:controller.blackboard[BB_MONKEY_DISPOSING] = TRUE
 code/datums/ai/monkey/monkey_behaviors.dm:controller.blackboard[BB_MONKEY_RECRUIT_COOLDOWN] = world.time + MONKEY_RECRUIT_COOLDOWN
 code/datums/ai/monkey/monkey_behaviors.dm:monkey_ai.blackboard[BB_MONKEY_RECRUIT_COOLDOWN] = world.time + MONKEY_RECRUIT_COOLDOWN
+code/datums/ai/monkey/monkey_behaviors.dm:controller.blackboard[BB_MONKEY_ENEMIES][target]--
 code/datums/ai/monkey/monkey_controller.dm:blackboard[BB_MONKEY_AGGRESSIVE] = TRUE
 code/datums/ai/monkey/monkey_controller.dm:blackboard[BB_MONKEY_NEXT_HUNGRY] = world.time + rand(0, 300)
 code/datums/ai/monkey/monkey_controller.dm:blackboard[BB_MONKEY_BEST_FORCE_FOUND] = 0

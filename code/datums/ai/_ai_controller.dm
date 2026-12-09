@@ -283,6 +283,7 @@ multiple modular subtrees with behaviors
  *
  * Every key gets its own trait source, so the signal stays registered while any key of this controller still holds the datum.
  * The signal is registered again even when the source is already there: a perfect copy of a tracked atom gets the original's traits, but not its signals.
+ * A datum holds one handler per signal for each listener, so a controller must not keep its own COMSIG_QDELETING handler on a datum it stores here: tracking replaces it.
  *
  * * tracked_datum - something being added to an ai blackboard
  * * key - the associated key

@@ -488,7 +488,11 @@ def check_new_definitions_count(lines, filename):
 
 # An index may hold one level of nested brackets: blackboard[keys[i]].
 BLACKBOARD_INDEX = r"\[(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]"
-RAW_BLACKBOARD_WRITE = re.compile(rf"\bblackboard{BLACKBOARD_INDEX}(?:{BLACKBOARD_INDEX})*\s*(?:\|\||[+\-|&])?=(?!=)")
+# An assignment, a compound assignment, or ++ and -- on either side.
+RAW_BLACKBOARD_WRITE = re.compile(
+    rf"(?:\+\+|--)\s*(?:[\w.]+\.)?blackboard{BLACKBOARD_INDEX}"
+    rf"|\bblackboard{BLACKBOARD_INDEX}(?:{BLACKBOARD_INDEX})*\s*(?:(?:\|\||&&|%%|<<|>>|[-+*/%|&^:])?=(?!=)|\+\+|--)"
+)
 RAW_BLACKBOARD_WRITE_OWNER = "code/datums/ai/_ai_controller.dm"
 RAW_BLACKBOARD_WRITE_ALLOWLIST = "tools/ci/blackboard_raw_writes_allowlist.txt"
 def load_raw_blackboard_write_allowlist():
