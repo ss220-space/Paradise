@@ -94,8 +94,11 @@
 	TEST_ASSERT_NOTEQUAL(human.dna.species, record_species, "The cloning sequence gave the mob the record's species instance")
 
 	human.set_species(/datum/species/human)
+	// The cloning sequence above already gave the mob the donor's enzymes
+	human.dna.unique_enzymes = "r72f own"
 	donor.dna.transfer_identity(human)
 	var/datum/species/kept_species = human.dna.species
+	TEST_ASSERT_EQUAL(human.dna.unique_enzymes, donor.dna.unique_enzymes, "transfer_identity() did not give the mob the donor's DNA")
 	TEST_ASSERT_EQUAL(kept_species.type, /datum/species/skrell, "transfer_identity() did not change the species")
 	TEST_ASSERT_NOTEQUAL(kept_species, skrell_prototype, "transfer_identity() gave the mob the shared prototype")
 	TEST_ASSERT_NOTEQUAL(kept_species, donor.dna.species, "transfer_identity() gave the mob the donor's species instance")

@@ -369,3 +369,17 @@
 	TEST_ASSERT_EQUAL(actions, 1, "A slime person made from a slime with DNA has the wrong number of slime actions")
 	TEST_ASSERT(listens, "The species of a slime person made from a slime with DNA does not listen for its DNA updates")
 	TEST_ASSERT_EQUAL(foreign, 0, "A slime person made from a slime with DNA has another species instance registered on it")
+
+/// Checks that a mob given a copy of another mob's DNA (the cloner's path) owns its innate gene blocks: changing them leaves the other mob's alone.
+/datum/unit_test/room_test/species_dna_swap/dna_copy_owns_default_blocks
+
+/datum/unit_test/room_test/species_dna_swap/dna_copy_owns_default_blocks/Run()
+	var/mob/living/carbon/human/donor = make_human(/datum/species/human)
+	var/mob/living/carbon/human/target = make_human(/datum/species/human)
+	LAZYOR(donor.dna.default_blocks, GLOB.clumsyblock)
+	target.copy_dna_keep_species(donor.dna)
+	TEST_ASSERT(LAZYIN(target.dna.default_blocks, GLOB.clumsyblock), "A DNA copy did not take the donor's innate blocks")
+	LAZYREMOVE(target.dna.default_blocks, GLOB.clumsyblock)
+	LAZYOR(target.dna.default_blocks, GLOB.comicblock)
+	TEST_ASSERT(LAZYIN(donor.dna.default_blocks, GLOB.clumsyblock), "Removing an innate block from a DNA copy removed it from the donor")
+	TEST_ASSERT(!LAZYIN(donor.dna.default_blocks, GLOB.comicblock), "Adding an innate block to a DNA copy added it to the donor")
