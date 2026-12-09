@@ -5,6 +5,7 @@
 	var/mob/living/carbon/human/ling = allocate(/mob/living/carbon/human)
 	ling.mind_initialize()
 	var/datum/dna/record = ling.dna.Clone()
+	LAZYADD(allocated, record)
 	var/datum/species/record_species = record.species
 	var/datum/antagonist/changeling/cling = new
 	cling.owner = ling.mind
@@ -18,6 +19,7 @@
 	cling.owner = null
 	cling.absorbed_dna = null
 	qdel(cling)
+	SSticker.minds -= ling.mind
 
 	TEST_ASSERT(reset, "reset_to_first_dna() refused a human with stored DNA")
 	TEST_ASSERT_EQUAL(ling.dna.species.type, /datum/species/human, "The reset did not give the mob the record's species")
@@ -33,8 +35,6 @@
 
 	ling.set_species(/datum/species/grey)
 	TEST_ASSERT_EQUAL(record.species, record_species, "A species change after the reset wrote into the changeling's record")
-	qdel(record)
-	SSticker.minds -= ling.mind
 
 /// Checks that the admin reset refuses a changeling with no stored DNA and a body that is not a human.
 /datum/unit_test/room_test/species_dna_swap/changeling_reset_refusals
@@ -85,6 +85,57 @@
 	TEST_ASSERT_EQUAL(length(foreign), 0, "deserialize() left [length(foreign)] species instances other than the mob's own registered on it")
 	var/list/listeners = species_listeners(grey, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
 	TEST_ASSERT_EQUAL(length(listeners), 1, "deserialize() left [length(listeners)] moth listeners on the mob")
+
+/// Checks that a human deserialized from a body of another species keeps the saved gene that the old species had forced, and leaves the saved data as it was.
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_keeps_genes
+
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_keeps_genes/Run()
+	var/mob/living/carbon/human/golem = make_human(/datum/species/golem/bananium)
+	TEST_ASSERT(golem.dna.GetSEState(GLOB.comicblock), "The bananium golem has no comic gene")
+	var/mob/living/carbon/human/clown = make_human(/datum/species/human)
+	clown.force_gene_block(GLOB.comicblock, TRUE)
+	var/list/data = clown.serialize()
+	// serialize() fills SLOT_HUD_AMOUNT entries, but deserialize() reads the jumpsuit and suit by their slot flags
+	var/list/equip = list()
+	equip.len = max(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
+	data["equip"] = equip
+	var/list/dna_data = data["dna"]
+	var/list/saved_SE = dna_data["SE"]
+	var/list/saved_SE_before = saved_SE.Copy()
+	var/list/saved_UI = dna_data["UI"]
+	var/list/saved_UI_before = saved_UI.Copy()
+
+	golem.deserialize(data)
+	TEST_ASSERT_EQUAL(golem.dna.species.type, /datum/species/human, "deserialize() did not make the golem a human")
+	TEST_ASSERT(golem.dna.GetSEState(GLOB.comicblock), "The golem species cleared the comic gene from the deserialized DNA")
+	TEST_ASSERT(saved_SE ~= saved_SE_before, "deserialize() changed the saved structural enzymes")
+	golem.dna.SetSEState(GLOB.comicblock, FALSE)
+	golem.dna.SetUIValue(DNA_UI_HAIR_R, saved_UI_before[DNA_UI_HAIR_R] == 1 ? 2 : 1)
+	TEST_ASSERT(saved_SE ~= saved_SE_before, "A gene change after deserialize() wrote into the saved structural enzymes")
+	TEST_ASSERT(saved_UI ~= saved_UI_before, "An identity change after deserialize() wrote into the saved unique identity")
+
+/// Checks that a human deserialized from JSON into a species that forces a gene gets that gene even when the saved blocks lack it.
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_species_genes
+
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_species_genes/Run()
+	var/mob/living/carbon/human/human = make_human(/datum/species/human)
+	var/mob/living/carbon/human/golem = make_human(/datum/species/golem/bananium)
+	var/list/data = golem.serialize()
+	var/list/equip = list()
+	equip.len = max(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
+	data["equip"] = equip
+	var/datum/dna/edited = new
+	edited.deserialize(data["dna"])
+	edited.SetSEState(GLOB.comicblock, FALSE)
+	data["dna"] = edited.serialize()
+	qdel(edited)
+	// The admin JSON verb hands deserialize() decoded data, where the species path is text
+	data = json_decode(json_encode(data))
+	data["equip"] = equip
+
+	human.deserialize(data)
+	TEST_ASSERT_EQUAL(human.dna.species.type, /datum/species/golem/bananium, "deserialize() did not make the human a bananium golem")
+	TEST_ASSERT(human.dna.GetSEState(GLOB.comicblock), "The bananium golem did not force the comic gene on the deserialized DNA")
 
 /// Checks that deserialized DNA takes the shared species prototype, whether the species path arrives as a path or as text.
 /datum/unit_test/room_test/species_dna_swap/dna_deserialize_prototype

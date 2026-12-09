@@ -1813,14 +1813,15 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		CRASH("Expected a limbs list, but found none")
 
 	if(islist(data["dna"]))
-		// set_species() runs on_species_loss() on the instance that ran on_species_gain() on this mob, not on the deserialized one
+		// The old species clears its genes from the blocks this body has now, before the saved blocks replace them
+		set_species(serialized_dna_species(data["dna"]), skip_same_check = TRUE)
 		var/datum/species/own_species = dna.species
 		dna.deserialize(data["dna"])
-		var/new_species_type = dna.species.type
 		dna.species = own_species
 		real_name = dna.real_name
 		name = real_name
-		set_species(new_species_type, skip_same_check = TRUE)
+		// The saved blocks replaced the ones set_species() gave the new species' genes to
+		own_species.handle_dna(src)
 	age = data["age"]
 	undershirt = data["ushirt"]
 	underwear = data["uwear"]
