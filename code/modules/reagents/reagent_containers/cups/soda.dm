@@ -55,7 +55,7 @@
 		return ..()
 
 	if(is_drainable())
-		if(!fuse_color && !tape_color && istype(held_item, /obj/item/stack/cable_coil))
+		if(!fuse_color && !tape_color && iscoil(held_item))
 			context[SCREENTIP_CONTEXT_LMB] = "Прикрепить фитиль"
 			return CONTEXTUAL_SCREENTIP_SET
 		if(!tape_color && istype(held_item, /obj/item/stack/tape_roll))
@@ -202,7 +202,7 @@
 		crushed_can.attackby(tool, user, modifiers)
 		return ITEM_INTERACT_SUCCESS
 
-	if(istype(tool, /obj/item/stack/cable_coil))
+	if(iscoil(tool))
 		if(fuse_color)
 			balloon_alert(user, "фитиль уже прикреплён!")
 			return ITEM_INTERACT_BLOCKING
@@ -334,7 +334,6 @@
 		user.visible_message(
 			span_warning("[user] встряхива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]!"),
 			span_warning("Вы встряхиваете [declent_ru(ACCUSATIVE)]!"),
-			vision_distance = 2,
 		)
 		fizziness += SODA_FIZZINESS_SHAKE
 		return
@@ -572,7 +571,7 @@
 	icon_state = "thirteen_loko"
 	list_reagents = list(
 		/datum/reagent/consumable/ethanol/thirteenloko = 25,
-		/datum/reagent/psilocybin = 5
+		/datum/reagent/psilocybin = 5,
 	)
 
 /obj/item/reagent_containers/cup/soda_cans/thirteenloko/get_ru_names()

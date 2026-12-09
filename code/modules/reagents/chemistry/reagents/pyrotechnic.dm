@@ -253,7 +253,7 @@
 			return NONE
 		var/turf/simulated/holder_turf = get_turf(holder.my_atom)
 		if(istype(holder_turf))
-			holder_turf.atmos_spawn_air(LINDA_SPAWN_TOXINS, volume, holder.chem_temp)
+			holder_turf.atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, volume, holder.chem_temp))
 		return SPARK_ACT_NON_DESTRUCTIVE
 
 	// If we have any stabilizing agent in the mix, we need 0.2% of a standard cell value per mol of agent to be spent at once to blow
