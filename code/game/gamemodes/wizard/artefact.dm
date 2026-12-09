@@ -131,7 +131,7 @@
 /obj/tear_in_reality/proc/deranged(mob/living/carbon/carbon)
 	if(!carbon || carbon.stat == DEAD)
 		return
-	carbon.vomit(mode = VOMIT_BLOOD, lost_nutrition = 0, distance = 3)
+	carbon.vomit(vomit_flags = VOMIT_CATEGORY_BLOOD, lost_nutrition = 0, distance = 3)
 	carbon.spew_organ(3, 2)
 	carbon.investigate_log("has died from using telekinesis on a tear in reality.", INVESTIGATE_DEATHS)
 	carbon.death()
@@ -267,21 +267,7 @@ GLOBAL_LIST_EMPTY(multiverse)
 	M.mind.name = user.real_name
 	to_chat(M, "<b>You are an alternate version of [user.real_name] from another universe! Help [user.p_them()] accomplish [user.p_their()] goals at all costs.</b>")
 	M.faction = list("[user.real_name]")
-	if(duplicate_self)
-		M.set_species(user.dna.species.type) //duplicate the sword user's species.
-	else
-		if(prob(50))
-			var/list/list_all_species = list(/datum/species/human, /datum/species/unathi, /datum/species/skrell, /datum/species/tajaran, /datum/species/kidan, /datum/species/golem, /datum/species/diona, /datum/species/machine, /datum/species/slime, /datum/species/grey, /datum/species/vulpkanin)
-			M.set_species(pick(list_all_species))
-	M.real_name = user.real_name //this is clear down here in case the user happens to become a golem; that way they have the proper name.
-	M.name = user.real_name
-	if(duplicate_self)
-		M.dna = user.dna.Clone()
-		M.UpdateAppearance()
-		M.check_genes()
-	M.update_body()
-	M.update_hair()
-	M.update_fhair()
+	set_copy_body(M, user)
 
 	equip_copy(M)
 
@@ -303,6 +289,31 @@ GLOBAL_LIST_EMPTY(multiverse)
 		to_chat(M, custom_boxed_message("red_box center", messages.Join("<br>")))
 		M.mind.special_role = SPECIAL_ROLE_MULTIVERSE
 		add_game_logs("[M.key] was made a multiverse traveller with the objective to help [usr.real_name] protect the station.", M)
+
+/**
+ * Gives a summoned copy the sword user's name and, for a sword that duplicates its user, the user's species and DNA.
+ * Other swords give the copy a random species half the time.
+ *
+ * Arguments:
+ * * M - the summoned copy
+ * * user - the sword's user
+ */
+/obj/item/multisword/proc/set_copy_body(mob/living/carbon/human/M, mob/user)
+	if(duplicate_self)
+		M.set_species(user.dna.species.type) //duplicate the sword user's species.
+	else
+		if(prob(50))
+			var/list/list_all_species = list(/datum/species/human, /datum/species/unathi, /datum/species/skrell, /datum/species/tajaran, /datum/species/kidan, /datum/species/golem, /datum/species/diona, /datum/species/machine, /datum/species/slime, /datum/species/grey, /datum/species/vulpkanin)
+			M.set_species(pick(list_all_species))
+	M.real_name = user.real_name //this is clear down here in case the user happens to become a golem; that way they have the proper name.
+	M.name = user.real_name
+	if(duplicate_self)
+		M.copy_dna_keep_species(user.dna)
+		M.UpdateAppearance()
+		M.check_genes()
+	M.update_body()
+	M.update_hair()
+	M.update_fhair()
 
 /obj/item/multisword/proc/equip_copy(mob/living/carbon/human/M)
 

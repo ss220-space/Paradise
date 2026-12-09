@@ -111,4 +111,22 @@ DEFINE_BITFIELD(antimagic_flags, list(
  */
 #define is_jaunting(atom) (istype(atom.loc, /obj/effect/dummy/phased_mob))
 
+// Categories of wizard spellbook entries. They are also used as lookup keys in tgui/packages/tgui/interfaces/Spellbook.tsx, so keep them in sync.
+#define SPELLBOOK_MAIN_CATEGORY_SPELLS "Заклинания"
+#define SPELLBOOK_MAIN_CATEGORY_ITEMS "Магические предметы"
+#define SPELLBOOK_MAIN_CATEGORY_LOADOUTS "Комплекты"
+
+#define SPELLBOOK_CATEGORY_OFFENSIVE "Атакующие"
+#define SPELLBOOK_CATEGORY_DEFENSIVE "Защитные"
+#define SPELLBOOK_CATEGORY_MOBILITY "Перемещение"
+#define SPELLBOOK_CATEGORY_ASSISTANCE "Вспомогательные"
+#define SPELLBOOK_CATEGORY_RITUALS "Ритуалы"
+#define SPELLBOOK_CATEGORY_ARTEFACTS "Артефакты"
+#define SPELLBOOK_CATEGORY_SPELL_BOOKS "Книги заклинаний"
+#define SPELLBOOK_CATEGORY_WEAPONS "Оружие и броня"
+#define SPELLBOOK_CATEGORY_STAVES "Посохи"
+#define SPELLBOOK_CATEGORY_SUMMONS "Призыв"
+#define SPELLBOOK_CATEGORY_STANDARD "Стандартные"
+#define SPELLBOOK_CATEGORY_UNIQUE "Уникальные"
+
 GLOBAL_LIST_INIT(spells, typesof(/datum/action/cooldown/spell))

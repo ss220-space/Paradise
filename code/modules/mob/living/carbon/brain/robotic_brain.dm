@@ -125,7 +125,7 @@
 /obj/item/mmi/robotic_brain/dropbrain(turf/dropspot)
 	CRASH("[src] at [loc] attempted to drop brain without a contained brain.")
 
-/obj/item/mmi/robotic_brain/transfer_identity(mob/living/carbon/H)
+/obj/item/mmi/robotic_brain/transfer_identity(mob/living/carbon/H, transfer_mind = TRUE)
 	brainmob.dna = H.dna.Clone()
 	// I'm not sure we can remove species override. There might be some loophole
 	// that would allow posibrains to be cloned without this.
@@ -136,14 +136,14 @@
 	brainmob.set_stat(CONSCIOUS)
 	if(brainmob.mind)
 		brainmob.mind.assigned_role = "Positronic Brain"
-	if(H.mind)
+	if(transfer_mind && H.mind)
 		H.mind.transfer_to(brainmob)
 	to_chat(brainmob, span_notice("You feel slightly disoriented. That's normal when you're just a [ejected_flavor_text]."))
 	update_appearance(UPDATE_ICON_STATE|UPDATE_NAME)
 	if(radio_action)
 		radio_action.UpdateButtonIcon()
 
-/obj/item/mmi/robotic_brain/attempt_become_organ(obj/item/organ/external/parent, mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT)
+/obj/item/mmi/robotic_brain/attempt_become_organ(obj/item/organ/external/parent, mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT, check_parents_zones = FALSE)
 	. = ..()
 	if(. && imprinted_master)
 		to_chat(target, span_biggerdanger("You are permanently imprinted to [imprinted_master], obey [imprinted_master]'s every order and assist [imprinted_master.p_them()] in completing [imprinted_master.p_their()] goals at any cost."))

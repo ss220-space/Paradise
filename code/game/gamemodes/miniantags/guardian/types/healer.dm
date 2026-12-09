@@ -133,8 +133,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/hostile/guardian/healer, Beacon, "Ус�
 			if(!beacon) //Check that the beacon still exists and is in a safe place. No instant kills.
 				to_chat(src, span_danger("Вам нужно установить маяк чтобы телепортировать вещи!"))
 				return
-			var/turf/T = beacon
-			if(T.is_safe())
+			if(is_safe_turf(beacon, extended_safety_checks = TRUE))
 				new /obj/effect/temp_visual/guardian/phase/out(get_turf(A))
 				do_teleport(A, beacon, 0)
 				investigate_log("[key_name_log(src)] teleported [key_name_log(A)] to [COORD(beacon)].", INVESTIGATE_TELEPORTATION)

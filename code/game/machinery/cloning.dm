@@ -223,7 +223,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 /obj/machinery/clonepod/return_obj_air()
 	//non-reactive air
 	var/datum/gas_mixture/GM = new
-	GM.set_nitrogen(MOLES_O2STANDARD + MOLES_N2STANDARD)
+	GM.set_gas(/datum/gas/nitrogen, MOLES_O2STANDARD + MOLES_N2STANDARD)
 	GM.set_temperature(T20C)
 	return GM
 
@@ -244,6 +244,26 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	mess = TRUE
 	update_icon()
 	connected_message(span_warning("Если ты снова попытаешься украсть у Меня, то Я приду за тобой лично!"))
+
+/**
+ * Creates the clone's body inside the pod with the species, name and DNA of a cloning record.
+ *
+ * Arguments:
+ * * R - the cloning record; gets the body's name when it has none
+ *
+ * Returns the new human.
+ */
+/obj/machinery/clonepod/proc/create_clone_body(datum/dna2/record/R)
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(src)
+	H.set_species(R.dna.species.type)
+
+	if(!R.dna.real_name)	// to prevent null names
+		R.dna.real_name = H.real_name
+	else
+		H.real_name = R.dna.real_name
+
+	H.copy_dna_keep_species(R.dna)
+	return H
 
 //Start growing a human clone in the pod!
 /obj/machinery/clonepod/proc/growclone(datum/dna2/record/R)
@@ -289,16 +309,8 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	if(!R.dna)
 		R.dna = new /datum/dna()
 
-	var/mob/living/carbon/human/H = new /mob/living/carbon/human(src)
-	H.set_species(R.dna.species.type)
+	var/mob/living/carbon/human/H = create_clone_body(R)
 	occupant = H
-
-	if(!R.dna.real_name)	// to prevent null names
-		R.dna.real_name = H.real_name
-	else
-		H.real_name = R.dna.real_name
-
-	H.dna = R.dna.Clone()
 
 	for(var/datum/language/L in R.languages)
 		H.add_language(L.name)
