@@ -47,6 +47,12 @@ Edit the shared rules in `AGENTS.md`. The `CLAUDE.md` files import them. See [ag
 - When renaming or removing a type used on maps, update the affected maps and include `tools/UpdatePaths/Scripts/<PR number>_<name>.txt`. Check the base branch for map references. Maps in other branches and forks can still use the old path after this PR updates its maps. The linter checks the extension and first character of existing script names. Verify the script and the affected map references separately. [UpdatePaths guide](tools/UpdatePaths/readme.md)
 - Run Map Merge on changed maps: the pre-commit hook from [`tools/hooks/`](tools/hooks/README.md) does it.
 
+## Porting from tgstation
+
+- Systems taken from tgstation, directly or through another codebase, are listed with the commit they came from in [`.github/guides/PORTING_REGISTRY.md`](.github/guides/PORTING_REGISTRY.md). A PR that adopts a system adds its row; a PR that merges later donor changes into one moves its commit. The merge procedure is in [`.github/guides/PORTING.md`](.github/guides/PORTING.md).
+- A port PR names the donor PRs and the donor commit it took the code from.
+- Ported icons and sounds keep their upstream licence folder.
+
 ## DM code
 
 Guides: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) (Russian), [`.github/guides/STYLE.md`](.github/guides/STYLE.md), [`.github/guides/AUTODOC.md`](.github/guides/AUTODOC.md), [`.github/guides/LOCALIZATION.md`](.github/guides/LOCALIZATION.md), [`.github/guides/OPTIMIZATION.md`](.github/guides/OPTIMIZATION.md) (Russian). Where a guide and a linter disagree, the linter wins.
@@ -71,8 +77,8 @@ Conventions that require judgment:
 ## Maps and smoothing
 
 - After the maps load, `SSicon_smooth` smooths every turf with `smooth` set and every such atom directly on a turf, precompiled maps included ([`code/controllers/subsystem/icon_smooth.dm`](code/controllers/subsystem/icon_smooth.dm)).
-- To show another state on an atom that smooths by default, set that `icon_state` and turn smoothing off (`smooth = NONE`).
-- Don't add a subtype that one map uses once: varedit it in the map editor and test it there.
+- To show another state on an atom that smooths by default, make a subtype that sets that `icon_state` and turns smoothing off (`smooth = NONE`).
+- Don't var-edit atoms on a map: make a subtype in code. The only exceptions are `pixel_x/y/z/w`, `dir`, a turf's `icon_state`, machinery linked by `id`, airlock access and shuttle port vars. A wall-mounted object takes no `pixel_*` or `dir` edits: use its `/directional/<dir>` subtype from `MAPPING_DIRECTIONAL_HELPERS` ([`code/__DEFINES/mappers.dm`](code/__DEFINES/mappers.dm)). Never var-edit an `area` on a map. Details: [var-edits](.github/CONTRIBUTING.md#редактирование-переменных-var-edits).
 
 ## Hard deletes and leaks
 
@@ -113,4 +119,5 @@ A hole found in code already on `master220` is reported through GitHub private v
 - Write review comments in Russian.
 - Prioritize correctness, hard deletes and leaks, security, per-tick cost and missing regression coverage. For a missing test, name the affected scenario and expected result. Leave formatting and violations caught by CI to the linters. A PR title prefix is optional.
 - Review changes to `AGENTS.md`, `CLAUDE.md`, skills, `.pr_agent.toml`, `.greptile/`, the contributor guides or the PR template against the base branch's rules. Call out the rule changes at the top of the review for human inspection.
+- A PR that ports from tgstation without naming the donor commit, or adopts a system without a row in `.github/guides/PORTING_REGISTRY.md`: ask for them.
 - Leave visual and gameplay review of maps to mappers. When a type is renamed or removed, check map references and flag missing UpdatePaths coverage. Leave `.dmi`, sound files and `html/changelogs/` to their existing review processes. Route changes to tracked executables to their designated code owner.

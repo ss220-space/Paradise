@@ -81,14 +81,58 @@
 /mob/living/simple_animal/shade/talisman
 	faction = list("neutral")
 	tts_seed = "Alextraza_echo"
-	// Ckey check for master of talisman
+	nightvision = 8
+	lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
+	/// Ckey of the master. Kept for logs and messages.
 	var/master
-
-/mob/living/simple_animal/shade/talisman/Initialize(mapload)
-	.=..()
-	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
+	/// Weak reference to the body of the master. Resolve it before use.
+	var/datum/weakref/master_ref
+	/// Healing spell owned by the spirit.
+	var/datum/action/cooldown/spell/hierophant_talisman_heal/spell_heal
+	/// Teleportation spell owned by the spirit.
+	var/datum/action/cooldown/spell/pointed/hierophant_talisman_teleport/spell_teleport
+	/// Telepathy spell owned by the spirit.
+	var/datum/action/cooldown/spell/pointed/hierophant_talisman_message/spell_message
 
 /mob/living/simple_animal/shade/talisman/Initialize(mapload)
 	. = ..()
+	ADD_TRAIT(src, TRAIT_GODMODE, INNATE_TRAIT)
 	var/datum/atom_hud/medsensor = GLOB.huds[DATA_HUD_MEDICAL_ADVANCED]
 	medsensor.show_to(src)
+	spell_heal = new
+	spell_teleport = new
+	spell_message = new
+
+/mob/living/simple_animal/shade/talisman/Destroy()
+	QDEL_NULL(spell_heal)
+	QDEL_NULL(spell_teleport)
+	QDEL_NULL(spell_message)
+	master_ref = null
+	return ..()
+
+/// Binds the spirit to a new master body. Only humans are remembered.
+/mob/living/simple_animal/shade/talisman/proc/set_master(mob/living/new_master)
+	var/mob/living/carbon/human/human_master = new_master
+	master_ref = ishuman(human_master) ? WEAKREF(human_master) : null
+	master = new_master?.ckey
+
+/// Returns the master body, or null if it is gone.
+/mob/living/simple_animal/shade/talisman/proc/get_master_mob()
+	var/mob/living/carbon/human/master_mob = master_ref?.resolve()
+	return master_mob
+
+/// Grants the talisman spells to the spirit. Called once a player possesses it, so the buttons land on their hud.
+/mob/living/simple_animal/shade/talisman/proc/grant_talisman_spells()
+	AddSpell(spell_heal)
+	AddSpell(spell_teleport)
+	AddSpell(spell_message)
+
+/// Returns TRUE if the talisman is worn on the master's uniform slot.
+/mob/living/simple_animal/shade/talisman/proc/talisman_worn_by_master()
+	var/mob/living/carbon/human/master_mob = get_master_mob()
+	if(!master_mob)
+		return FALSE
+	var/obj/item/clothing/accessory/necklace/hierophant_talisman/talisman = loc
+	if(!istype(talisman))
+		return FALSE
+	return talisman.has_suit && master_mob.w_uniform == talisman.has_suit
