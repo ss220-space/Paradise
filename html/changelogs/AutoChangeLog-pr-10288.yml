@@ -1,0 +1,4 @@
+author: "vovakons"
+delete-after: True
+changes:
+  - sound: "Добавлен звук перелистывания при чтении мануалов. (PR #10288)"
