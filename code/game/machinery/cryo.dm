@@ -331,20 +331,21 @@
 	return ..()
 
 /obj/machinery/atmospherics/unary/cryo_cell/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
-		return .
+		return FALSE
 	if(panel_open)
 		balloon_alert(grabber, "техпанель открыта!")
-		return .
+		return FALSE
 	if(occupant)
 		balloon_alert(grabber, "внутри кто-то есть!")
-		return .
+		return FALSE
 	if(grabbed_thing.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[grabbed_thing] не помест[PLUR_IT_YAT(grabbed_thing)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(grabbed_thing)] сидит слайм!"))
-		return .
-	if(put_mob(grabbed_thing))
-		return
+		return FALSE
+	if(!put_mob(grabbed_thing))
+		return FALSE
+	return TRUE
 
 /obj/machinery/atmospherics/unary/cryo_cell/crowbar_act(mob/user, obj/item/I)
 	if(default_deconstruction_crowbar(user, I))

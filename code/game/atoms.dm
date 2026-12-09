@@ -797,10 +797,12 @@
  * * grabber - Mob performing grab attack.
  * * grabbed_thing - Movable pulled by grabber, equals to grabber.pulling.
  *
- * Return `TRUE` to skip further actions in unarmed attack chain.
+ * Return `TRUE` if the grab attack was performed (applies click cooldown), `FALSE` otherwise. The unarmed attack chain stops in both cases.
+ * Sends COMSIG_ATOM_GRAB_ATTACK to src.
  */
 /atom/proc/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	return TRUE
+	SHOULD_CALL_PARENT(TRUE)
+	return(SEND_SIGNAL(src, COMSIG_ATOM_GRAB_ATTACK, grabber, grabbed_thing))
 
 /// This proc applies special effects of a mob hitting something, be it a wall, structure, or window. You can set mob_hurt to false to avoid double dipping through subtypes if returning ..()
 /atom/proc/hit_by_thrown_mob(mob/living/throwned_mob, datum/thrownthing/throwingdatum, damage, mob_hurt = FALSE, self_hurt = FALSE)
