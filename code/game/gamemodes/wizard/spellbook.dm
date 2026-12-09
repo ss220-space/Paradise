@@ -219,12 +219,12 @@
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
 /datum/spellbook_entry/sacred_flame/LearnSpell(mob/living/carbon/human/user, obj/item/spellbook/book, datum/action/cooldown/spell/newspell)
-	to_chat(user, span_notice("Вы чувствуете, что огонь вам больше не страшен."))
+	to_chat(user, span_notice("Вы чувствуете себя огнеупорн[GEND_YM_OI_YM_YMI(user)]."))
 	ADD_TRAIT(user, TRAIT_RESIST_HEAT, MAGIC_TRAIT)
 	return ..()
 
 /datum/spellbook_entry/sacred_flame/Refund(mob/living/carbon/human/user, obj/item/spellbook/book)
-	to_chat(user, span_warning("Вы чувствуете, что огонь снова может вас обжечь."))
+	to_chat(user, span_warning("Вы больше не чувствуете себя огнеупорн[GEND_YM_OI_YM_YMI(user)]."))
 	REMOVE_TRAIT(user, TRAIT_RESIST_HEAT, MAGIC_TRAIT)
 	return ..()
 
