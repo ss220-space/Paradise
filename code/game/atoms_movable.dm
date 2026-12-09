@@ -378,7 +378,7 @@
 				span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] схватил[GEND_A_O_I(src)] [pulled_mob.declent_ru(ACCUSATIVE)]!"),
 				span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] схватил[GEND_A_O_I(src)] Вас!"),
 			)
-		pulled_mob.LAssailant = iscarbon(src) ? src : null
+		pulled_mob.LAssailant = iscarbon(src) ? WEAKREF(src) : null
 	return TRUE
 
 /atom/movable/proc/stop_pulling()
@@ -1489,7 +1489,10 @@
 		target.fingerprintshidden = fingerprintshidden
 	else
 		target.fingerprints += fingerprints
-		target.fingerprintshidden += fingerprintshidden
+		// Adding a null list would append a lone null and shift every later time and text pair.
+		if(length(fingerprintshidden))
+			LAZYINITLIST(target.fingerprintshidden)
+			merge_timed_records(target.fingerprintshidden, fingerprintshidden)
 	target.fingerprintslast = fingerprintslast
 
 /atom/movable/proc/do_attack_animation(atom/attacked_atom, visual_effect_icon, obj/item/used_item, no_effect)

@@ -59,3 +59,8 @@
  */
 /datum/asset_cache_item/can_vv_delete()
 	return FALSE
+
+/datum/asset_cache_item/Destroy(force)
+	if(refuse_admin_proccall_delete(src))
+		return QDEL_HINT_LETMELIVE
+	return ..()

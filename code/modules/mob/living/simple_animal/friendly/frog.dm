@@ -33,7 +33,7 @@
 	ventcrawler_trait = TRAIT_VENTCRAWLER_ALWAYS
 	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB
 	mob_size = MOB_SIZE_TINY
-	atmos_requirements = list("min_oxy" = 16, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 16, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
 	can_hide = 1
 	holder_type = /obj/item/holder/frog
 	can_collar = 1
@@ -145,7 +145,7 @@
 /mob/living/simple_animal/frog/scream/mapper
 	name = "Лягушка"
 	real_name = "Маппер"
-	atmos_requirements = list("min_oxy"=0,"max_oxy"=0,"min_tox"=0,"max_tox"=0,"min_co2"=0,"max_co2"=0,"min_n2"=0,"max_n2"=0)
+	atmos_requirements = null
 	butcher_results = list(/obj/item/areaeditor/blueprints=1)
 	damage_coeff = list(BRUTE = 0, FIRE = 0, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
 	death_sound = 'sound/creatures/mapper_death.ogg'

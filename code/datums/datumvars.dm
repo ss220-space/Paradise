@@ -26,7 +26,9 @@
 
 /// Called when a var is edited with the new value to change to
 /datum/proc/vv_edit_var(var_name, var_value)
-	if((datum_protecting_flags & DPF_VV_EDIT_VAR) && !check_rights(R_PERMISSIONS, FALSE) && var_name == "datum_protecting_flags")
+	if(var_name == NAMEOF(src, datum_protecting_flags))
+		return FALSE
+	if((datum_protecting_flags & DPF_VV_EDIT_VAR) && !check_rights(R_PERMISSIONS, FALSE))
 		return FALSE
 	if(var_name == NAMEOF(src, vars))
 		return FALSE
@@ -43,6 +45,12 @@
 /datum/proc/can_vv_mark()
 	return TRUE
 
+/**
+ * Whether admins may delete this datum through View Variables, SDQL `DELETE` or a proc call.
+ *
+ * A type that returns FALSE also returns `QDEL_HINT_LETMELIVE` from `Destroy()` when `refuse_admin_proccall_delete(src)`
+ * does: an admin may call a proc that deletes its arguments.
+ */
 /datum/proc/can_vv_delete()
 	return TRUE
 

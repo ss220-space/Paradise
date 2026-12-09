@@ -170,8 +170,10 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	name = "Кластерная очищающая граната"
 	contains = list(
 		/obj/item/grenade/clusterbuster/cleaner,
+		/obj/item/grenade/clusterbuster/cleaner,
+		/obj/item/grenade/clusterbuster/cleaner,
 	)
-	cost = 75
+	cost = 100
 	containertype = /obj/structure/closet/crate
 	containername = "ящик с кластерной очищающей гранатой"
 	container_ru_names = alist(
@@ -187,8 +189,10 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	name = "Кластерная кислородная граната"
 	contains = list(
 		/obj/item/grenade/clusterbuster/oxygen,
+		/obj/item/grenade/clusterbuster/oxygen,
+		/obj/item/grenade/clusterbuster/oxygen,
 	)
-	cost = 50
+	cost = 75
 	containertype = /obj/structure/closet/crate
 	containername = "ящик с кластерной кислородной гранатой"
 	container_ru_names = alist(
@@ -786,7 +790,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/gun/energy/disabler,
 		/obj/item/gun/energy/disabler,
 	)
-	cost = 25
+	cost = 20
 	containername = "ящик нелетального энергетического оружия"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик нелетального энергетического оружия",
@@ -803,7 +807,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/box/enforcer/security,
 		/obj/item/storage/box/enforcer/security,
 	)
-	cost = 12
+	cost = 20
 	containername = "ящик Блюстителей"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик Блюстителей",
@@ -891,7 +895,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/backpack/duffel/security/bulletproof_armory,
 		/obj/item/storage/backpack/duffel/security/bulletproof_armory,
 	)
-	cost = 40
+	cost = 70
 	containername = "ящик противопульной брони"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик противопульной брони",
@@ -946,7 +950,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/clothing/accessory/storage/brown_vest,
 		/obj/item/clothing/accessory/storage/brown_vest,
 	)
-	cost = 50
+	cost = 25
 	containername = "ящик разгрузочных жилетов"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик разгрузочных жилетов",
@@ -987,8 +991,9 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	contains = list(
 		/obj/item/clothing/suit/armor/laserproof,
 		/obj/item/clothing/suit/armor/laserproof,
-	) // Only two vests to keep costs down for balance
-	cost = 20
+		/obj/item/clothing/suit/armor/laserproof,
+	)
+	cost = 70
 	containertype = /obj/structure/closet/crate/secure/plasma
 	containername = "ящик противолазерной брони"
 	container_ru_names = alist(
@@ -999,7 +1004,6 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком противолазерной брони",
 		PREPOSITIONAL = "ящике противолазерной брони",
 	)
-	required_tech = list(RESEARCH_TREE_BLUESPACE = 4, RESEARCH_TREE_COMBAT = 4)
 
 /datum/supply_packs/security/armory/sibyl
 	name = "Модули \"Sibyl\""
@@ -1025,7 +1029,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/belt/security/webbing/pouch/fast,
 		/obj/item/storage/belt/security/webbing/pouch/fast,
 	)
-	cost = 100
+	cost = 50
 	containername = "ящик подсумков для магазинов"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик подсумков для магазинов",
@@ -1049,7 +1053,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/belt/bandolier,
 		/obj/item/storage/belt/bandolier,
 	)
-	cost = 50
+	cost = 70
 	containername = "ящик служебных дробовиков"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик служебных дробовиков",
@@ -1070,7 +1074,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/belt/bandolier,
 		/obj/item/storage/belt/bandolier,
 	)
-	cost = 100
+	cost = 110
 	containername = "ящик боевых дробовиков"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик боевых дробовиков",
@@ -1091,7 +1095,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/ammo_box/shotgun/buck,
 		/obj/item/ammo_box/shotgun/buck,
 	)
-	cost = 45
+	cost = 65
 	containername = "ящик снарядов с картечью"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик снарядов с картечью",
@@ -1112,7 +1116,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/ammo_box/shotgun,
 		/obj/item/ammo_box/shotgun,
 	)
-	cost = 45
+	cost = 65
 	containername = "ящик ружейных пуль"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик ружейных пуль",
@@ -1151,7 +1155,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/gun/energy/gun/mini,
 		/obj/item/gun/energy/gun/mini,
 	)
-	cost = 15
+	cost = 20
 	containertype = /obj/structure/closet/crate/secure/plasma
 	containername = "ящик энергетических пистолетов"
 	container_ru_names = alist(
@@ -1193,7 +1197,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/gun/projectile/automatic/smg/wt550,
 		/obj/item/gun/projectile/automatic/smg/wt550,
 	)
-	cost = 35
+	cost = 50
 	containername = "ящик WT-550"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик WT-550",
@@ -1311,7 +1315,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/security_voucher,
 		/obj/item/security_voucher,
 	)
-	cost = 100
+	cost = 60
 	containername = "ящик оружейных ваучеров"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик оружейных ваучеров",
@@ -1368,7 +1372,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/gun/projectile/automatic/smg/sp91rc,
 		/obj/item/gun/projectile/automatic/smg/sp91rc,
 	)
-	cost = 50
+	cost = 65
 	containername = "ящик SP-91-RC"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик SP-91-RC",
@@ -1386,7 +1390,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/gun/projectile/automatic/smg/sparkle_a12,
 		/obj/item/gun/projectile/automatic/smg/sparkle_a12,
 	)
-	cost = 50
+	cost = 65
 	containername = "ящик A12 \"Искра\""
 	container_ru_names = alist(
 		NOMINATIVE = "ящик A12 \"Искра\"",
@@ -1439,7 +1443,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/wrench,
 		/obj/item/binoculars/range,
 	)
-	cost = 150
+	cost = 250
 	containertype = /obj/structure/closet/crate/secure/mortar
 	containername = "ящик M402S"
 	container_ru_names = alist(
@@ -1460,7 +1464,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/mortar_shell/he,
 		/obj/item/mortar_shell/he,
 	)
-	cost = 20
+	cost = 50
 	containertype = /obj/structure/closet/crate/secure/mortar
 	containername = "ящик фугасных снарядов для миномета"
 	container_ru_names = alist(
@@ -1481,7 +1485,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/mortar_shell/frag,
 		/obj/item/mortar_shell/frag,
 	)
-	cost = 20
+	cost = 50
 	containertype = /obj/structure/closet/crate/secure/mortar
 	containername = "ящик осколочных снарядов для миномета"
 	container_ru_names = alist(
@@ -1500,7 +1504,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/mortar_shell/flare,
 		/obj/item/mortar_shell/flare,
 	)
-	cost = 20
+	cost = 50
 	containertype = /obj/structure/closet/crate/secure/mortar
 	containername = "ящик снарядов с камерой для миномета"
 	container_ru_names = alist(
@@ -1521,7 +1525,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/mortar_shell/incendiary,
 		/obj/item/mortar_shell/incendiary,
 	)
-	cost = 20
+	cost = 50
 	containertype = /obj/structure/closet/crate/secure/mortar
 	containername = "ящик зажигательных снарядов для миномета"
 	container_ru_names = alist(
@@ -1731,7 +1735,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/security/armory/shotgun_shells
 	name = "Различные боеприпасы 12-го калибра"
-	cost = 200
+	cost = 70
 	contains = list(
 		/obj/item/ammo_box/shotgun/stunslug,
 		/obj/item/ammo_box/shotgun/pulseslug,
@@ -1781,7 +1785,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/clothing/under/rank/head_of_security/corp,
 		/obj/item/clothing/head/HoS/beret,
 	)
-	cost = 30
+	cost = 20
 	containername = "ящик униформы СБ"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик униформы СБ",
@@ -1809,7 +1813,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/melee/baton/security/loaded,
 		/obj/item/clothing/suit/armor/secjacket,
 	)
-	cost = 40 // Convenience has a price and this pack is genuinely loaded
+	cost = 30 // Convenience has a price and this pack is genuinely loaded
 	containername = "ящик снаряжения офицера СБ"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик снаряжения офицера СБ",
@@ -1972,7 +1976,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/stock_parts/cell/high,
 		/obj/item/stock_parts/cell/high,
 	)
-	cost = 25
+	cost = 20
 	containername = "ящик батарей АА"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик батарей АА",
@@ -2547,7 +2551,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/screwdriver/industrial,
 		/obj/item/screwdriver/industrial,
 	)
-	cost = 30
+	cost = 15
 	containertype = /obj/structure/closet/crate/engineering/electrical
 	containername = "ящик продвинутых инструментов"
 	container_ru_names = alist(
@@ -2567,7 +2571,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/multitool/industrial,
 		/obj/item/multitool/industrial,
 	)
-	cost = 60
+	cost = 30
 	containertype = /obj/structure/closet/crate/engineering/electrical
 	containername = "ящик продвинутых мультиметров"
 	container_ru_names = alist(
@@ -3111,7 +3115,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/circuitboard/clonepod,
 		/obj/item/circuitboard/cloning,
 	)
-	cost = 350
+	cost = 30
 	containertype = /obj/structure/closet/crate/secure
 	containername = "ящик с платами клонировальной машины"
 	container_ru_names = alist(
@@ -3201,7 +3205,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/iv_bag/blood/OPlus,
 		/obj/item/reagent_containers/iv_bag/blood/OMinus,
 	)
-	cost = 40
+	cost = 35
 	containertype = /obj/structure/closet/crate/secure/blood
 	containername = "ящик пакетов крови (Человек)"
 	container_ru_names = alist(
@@ -3228,7 +3232,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/iv_bag/blood/wryn,
 		/obj/item/reagent_containers/iv_bag/blood/nian,
 	)
-	cost = 65
+	cost = 45
 	containertype = /obj/structure/closet/crate/secure/blood/xeno
 	containername = "ящик пакетов крови (Ксеносы)"
 	container_ru_names = alist(
@@ -3249,7 +3253,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/oxygenis,
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/oxygenis,
 	)
-	credits_cost = 6000
+	credits_cost = 3000
 	containertype = /obj/structure/closet/crate/secure
 	containername = "synthetic blood pack oxygenis crate"
 	access = ACCESS_MEDICAL
@@ -3263,7 +3267,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/nitrogenis,
 		/obj/item/reagent_containers/iv_bag/bloodsynthetic/nitrogenis,
 	)
-	credits_cost = 6000
+	credits_cost = 3000
 	containertype = /obj/structure/closet/crate/secure
 	containername = "synthetic blood pack nitrogenis crate"
 	access = ACCESS_MEDICAL
@@ -3281,7 +3285,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/iv_bag/blood/OPlus,
 		/obj/item/reagent_containers/iv_bag/blood/OMinus,
 	)
-	credits_cost = 3000
+	credits_cost = 1500
 	containertype = /obj/structure/closet/crate/freezer
 	containername = "human blood pack crate"
 	required_tech = list(RESEARCH_TREE_BIOTECH = 3)
@@ -3299,7 +3303,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/iv_bag/blood/wryn,
 		/obj/item/reagent_containers/iv_bag/blood/nian,
 	)
-	credits_cost = 3000
+	credits_cost = 1500
 	containertype = /obj/structure/closet/crate/freezer
 	containername = "xenos blood pack crate"
 	required_tech = list(RESEARCH_TREE_BIOTECH = 3)
@@ -3361,7 +3365,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком с системами обработки надрезов",
 		PREPOSITIONAL = "ящике с системами обработки надрезов",
 	)
-	cost = 180
+	cost = 200
 	required_tech = list(RESEARCH_TREE_BIOTECH = 4, RESEARCH_TREE_MATERIALS = 7, RESEARCH_TREE_MAGNETS = 5, RESEARCH_TREE_PROGRAMMING = 4)
 	contains = list(
 		/obj/item/scalpel/laser/manager,
@@ -3380,7 +3384,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком продвинутых авто-мендеров",
 		PREPOSITIONAL = "ящике продвинутых авто-мендеров",
 	)
-	cost = 180
+	cost = 220
 	required_tech = list(RESEARCH_TREE_BIOTECH = 7, RESEARCH_TREE_MATERIALS = 7, RESEARCH_TREE_MAGNETS = 6, RESEARCH_TREE_PROGRAMMING = 6)
 	contains = list(
 		/obj/item/reagent_containers/applicator/abductor/industrial,
@@ -3533,7 +3537,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/transfer_valve,
 		/obj/item/transfer_valve,
 	)
-	cost = 30
+	cost = 20
 	containertype = /obj/structure/closet/crate/secure/scisec
 	containername = "ящик запорных клапанов"
 	container_ru_names = alist(
@@ -3595,7 +3599,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/robot_parts/l_leg,
 		/obj/item/robot_parts/r_leg,
 	)
-	cost = 40
+	cost = 20
 	containertype = /obj/structure/closet/crate/secure/scisec
 	containername = "ящик деталей робота"
 	container_ru_names = alist(
@@ -3635,7 +3639,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/backpack/holding/satchel,
 		/obj/item/storage/backpack/holding/satchel,
 	)
-	cost = 300
+	cost = 250
 	required_tech = list(RESEARCH_TREE_PLASMA = 6, RESEARCH_TREE_ENGINEERING = 5, RESEARCH_TREE_BLUESPACE = 6, RESEARCH_TREE_MATERIALS = 5)
 	containername = "ящик блюспейс-ранцев"
 	container_ru_names = alist(
@@ -3654,7 +3658,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/storage/backpack/holding/satchel/duffelbag,
 		/obj/item/storage/backpack/holding/satchel/duffelbag,
 	)
-	cost = 400
+	cost = 300
 	required_tech = list(RESEARCH_TREE_PLASMA = 7, RESEARCH_TREE_ENGINEERING = 7, RESEARCH_TREE_BLUESPACE = 7, RESEARCH_TREE_MATERIALS = 7)
 	containername = "ящик блюспейс спортивных сумок"
 	container_ru_names = alist(
@@ -3677,7 +3681,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком блюспейс-поясов",
 		PREPOSITIONAL = "ящике блюспейс-поясов",
 	)
-	cost = 220
+	cost = 150
 	contains = list(
 		/obj/item/storage/belt/bluespace,
 		/obj/item/storage/belt/bluespace,
@@ -3696,7 +3700,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком блюспейс-сумок для руды",
 		PREPOSITIONAL = "ящике блюспейс-сумок для руды",
 	)
-	cost = 200
+	cost = 150
 	contains = list(
 		/obj/item/storage/bag/ore/holding,
 		/obj/item/storage/bag/ore/holding,
@@ -3715,7 +3719,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком продвинутых плазменных резаков",
 		PREPOSITIONAL = "ящике продвинутых плазменных резаков",
 	)
-	cost = 220
+	cost = 200
 	contains = list(
 		/obj/item/gun/energy/plasmacutter/adv,
 		/obj/item/gun/energy/plasmacutter/adv,
@@ -3734,7 +3738,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком плазменных дробовиков",
 		PREPOSITIONAL = "ящике плазменных дробовиков",
 	)
-	cost = 320
+	cost = 250
 	contains = list(
 		/obj/item/gun/energy/plasmacutter/shotgun,
 		/obj/item/gun/energy/plasmacutter/shotgun,
@@ -3753,7 +3757,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком экспериментальных кинетических акселераторов",
 		PREPOSITIONAL = "ящике экспериментальных кинетических акселераторов",
 	)
-	cost = 270
+	cost = 170
 	contains = list(
 		/obj/item/gun/energy/kinetic_accelerator/experimental,
 		/obj/item/gun/energy/kinetic_accelerator/experimental,
@@ -3772,7 +3776,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком огнеупорных прутов",
 		PREPOSITIONAL = "ящике огнеупорных прутов",
 	)
-	cost = 150
+	cost = 70
 	contains = list(
 		/obj/item/stack/rods/fireproof/twentyfive,
 	)
@@ -3789,7 +3793,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком батарей ААА",
 		PREPOSITIONAL = "ящике батарей ААА",
 	)
-	cost = 100
+	cost = 75
 	contains = list(
 		/obj/item/stock_parts/cell/super/empty,
 		/obj/item/stock_parts/cell/super/empty,
@@ -3811,7 +3815,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком блюспейс-батарей",
 		PREPOSITIONAL = "ящике блюспейс-батарей",
 	)
-	cost = 200
+	cost = 150
 	contains = list(
 		/obj/item/stock_parts/cell/bluespace/empty,
 		/obj/item/stock_parts/cell/bluespace/empty,
@@ -3857,7 +3861,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком УБС",
 		PREPOSITIONAL = "ящике УБС",
 	)
-	cost = 200
+	cost = 100
 	contains = list(
 		/obj/item/rcd,
 		/obj/item/rcd,
@@ -3894,7 +3898,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком компонентов 4-го поколения",
 		PREPOSITIONAL = "ящике компонентов 4-го поколения",
 	)
-	cost = 180
+	cost = 100
 	contains = list(
 		/obj/item/storage/box/stockparts/deluxe,
 		/obj/item/storage/box/stockparts/deluxe,
@@ -3912,7 +3916,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком улучшений для роботов",
 		PREPOSITIONAL = "ящике улучшений для роботов",
 	)
-	cost = 250
+	cost = 100
 	contains = list(
 		/obj/item/borg/upgrade/vtec,
 		/obj/item/borg/upgrade/vtec,
@@ -3934,7 +3938,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком гражданских имплантов",
 		PREPOSITIONAL = "ящике гражданских имплантов",
 	)
-	cost = 160
+	cost = 50
 	contains = list(
 		/obj/item/organ/internal/cyberimp/eyes/shield,
 		/obj/item/organ/internal/cyberimp/eyes/shield,
@@ -3998,7 +4002,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком пустых дискет технологий",
 		PREPOSITIONAL = "ящике пустых дискет технологий",
 	)
-	cost = 40
+	cost = 20
 	contains = list(
 		/obj/item/storage/box/disks_tech,
 		/obj/item/storage/box/disks_tech,
@@ -4055,7 +4059,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/pizzabox/vegetable,
 		/obj/item/pizzabox/hawaiian,
 	)
-	cost = 80
+	cost = 60
 	containername = "ящик пиццы"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик пиццы",
@@ -4159,7 +4163,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/grenade/confetti,
 		/obj/item/grenade/confetti,
 	)
-	cost = 20
+	cost = 10
 	containername = "ящик с набором для вечеринки"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик с набором для вечеринки",
@@ -4198,7 +4202,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/reagent_containers/cup/bottle/syrup_bottle/liqueur,
 		/obj/item/reagent_containers/cup/bottle/syrup_bottle/liqueur,
 	)
-	cost = 20
+	cost = 10
 	containername = "ящик кофейных сиропов"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик кофейных сиропов",
@@ -4212,7 +4216,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 /datum/supply_packs/organic/standard_coffeemachine
 	name = "Плата кофемашины \"Моделло 3\""
 	contains = list(/obj/item/circuitboard/coffeemaker/standard)
-	cost = 35
+	cost = 15
 	containername = "ящик с кофемашиной \"Моделло 3\""
 	container_ru_names = alist(
 		NOMINATIVE = "ящик с кофемашиной \"Моделло 3\"",
@@ -4226,7 +4230,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 /datum/supply_packs/organic/impressa_coffeemachine
 	name = "Плата кофемашины \"Импресса Моделло 5\""
 	contains = list(/obj/item/circuitboard/coffeemaker/impressa)
-	cost = 60
+	cost = 30
 	containername = "ящик с кофемашиной \"Импресса Моделло 5\""
 	container_ru_names = alist(
 		NOMINATIVE = "ящик с кофемашиной \"Импресса Моделло 5\"",
@@ -5162,7 +5166,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/stack/tile/arcade_carpet,
 	)
 	amount = 50
-	cost = 60
+	cost = 30
 	containername = "ящик с коврами"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик с коврами",
@@ -5204,7 +5208,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/qm_quest_tablet/cargotech,
 		/obj/item/qm_quest_tablet/cargotech,
 	)
-	cost = 30
+	cost = 15
 	containername = "ящик с планшетами для заказов"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик с планшетами для заказов",
@@ -5265,6 +5269,24 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		ACCUSATIVE = "ящик с баком святой воды",
 		INSTRUMENTAL = "ящиком с баком святой воды",
 		PREPOSITIONAL = "ящике с баком святой воды",
+	)
+
+/datum/supply_packs/misc/binoculars
+	name = "Набор биноклей"
+	contains = list(
+		/obj/item/binoculars,
+		/obj/item/binoculars,
+		/obj/item/binoculars,
+	)
+	cost = 40
+	containername = "ящик с биноклями"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик с биноклями",
+		GENITIVE = "ящика с биноклями",
+		DATIVE = "ящику с биноклями",
+		ACCUSATIVE = "ящик с биноклями",
+		INSTRUMENTAL = "ящиком с биноклями",
+		PREPOSITIONAL = "ящике с биноклями",
 	)
 
 /datum/supply_packs/misc/hightank
@@ -5394,7 +5416,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 
 /datum/supply_packs/misc/patriotic
 	name = "Набор патриота НТ"
-	cost = 111
+	cost = 11
 	containertype = /obj/structure/closet/crate/trashcart
 	contains = list(
 		/obj/item/flag/nt,
@@ -5909,7 +5931,7 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		/obj/item/clothing/under/suit_jacket/tan,
 		/obj/item/lipstick/random,
 	)
-	cost = 30 //Lots of very expensive items. You gotta pay up to look good!
+	cost = 15 //Lots of very expensive items. You gotta pay up to look good!
 	containername = "ящик официальной одежды"
 	container_ru_names = alist(
 		NOMINATIVE = "ящик официальной одежды",
@@ -6080,9 +6102,10 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 	)
 
 /datum/supply_packs/misc/motorcycle
-	name = "Мотоцикл"
+	name = "Бензиновый мотоцикл"
 	contains = list(
-		/obj/vehicle/ridden/motorcycle,
+		/obj/vehicle/ridden/motorbike,
+		/obj/item/key/motorbike,
 	)
 	cost = 300
 	containertype = /obj/structure/closet/crate/secure/large

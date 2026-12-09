@@ -1209,14 +1209,14 @@
 	. = ..()
 	if(.)
 		var/turf/turf_user = get_turf(user)
-		var/datum/gas_mixture/source_env = turf_user.get_readonly_air()
+		var/datum/gas_mixture/source_env = turf_user.get_air()
 		if(!source_env)
 			return
 		for(var/mob/living/carbon/human/H in range(4, user))
 			if(!isvulpkanin(H) || HAS_TRAIT(H, TRAIT_DEAF) || H.stat != CONSCIOUS)
 				continue
 			var/turf/T = get_turf(H)
-			var/datum/gas_mixture/hearer_env = T.get_readonly_air()
+			var/datum/gas_mixture/hearer_env = T.get_air()
 			if(!hearer_env)
 				continue
 			var/distance = 4
