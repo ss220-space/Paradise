@@ -1,6 +1,3 @@
-/// How far the AI eye can be from a camera to still be considered watching through it
-#define AI_CAMERA_WATCH_RANGE 7
-
 GLOBAL_LIST_EMPTY(ai_list)
 GLOBAL_LIST_INIT(ai_verbs_default, list(
 	VERB_META(/mob/living/silicon/ai, announcement),
@@ -184,6 +181,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	announcer = new(config_type = /datum/announcement_configuration/ai)
 	announcer.author = name
 
+	RegisterSignals(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED), PROC_REF(on_cameranet_camera_update))
+
 	var/list/possibleNames = GLOB.ai_names
 
 	var/pickedName = null
@@ -265,6 +264,7 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 
 /mob/living/silicon/ai/Destroy()
 	clear_watched_cameras()
+	UnregisterSignal(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED))
 	GLOB.ai_list -= src
 	GLOB.shuttle_caller_list -= src
 	SSshuttle.autoEvac()
@@ -804,36 +804,16 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, botcall, "Диспетчер роб�
 		clear_watched_cameras()
 		return
 
-	var/list/obj/machinery/camera/visible = list()
-	if(!QDELETED(eyeobj))
-		for(var/datum/camerachunk/chunk as anything in eyeobj.visibleCameraChunks)
-			for(var/z_key, chunk_cameras in chunk.cameras)
-				for(var/obj/machinery/camera/camera as anything in chunk_cameras)
-					if(!camera.can_use() || get_dist(camera, eyeobj) > AI_CAMERA_WATCH_RANGE)
-						continue
-					visible |= camera
-
-	var/list/obj/machinery/camera/already_watched = list()
-	for(var/datum/weakref/camera_ref as anything in watched_cameras)
-		var/obj/machinery/camera/camera = camera_ref.resolve()
-		if(camera)
-			already_watched |= camera
-
-	for(var/obj/machinery/camera/camera as anything in already_watched - visible)
-		camera.remove_watcher(src)
-	for(var/obj/machinery/camera/camera as anything in visible - already_watched)
-		camera.add_watcher(src)
-
-	watched_cameras.Cut()
-	for(var/obj/machinery/camera/camera as anything in visible)
-		watched_cameras += WEAKREF(camera)
+	sync_camera_watchers(src, watched_cameras, GLOB.cameranet.get_cameras_in_view(eyeobj, AI_CAMERA_WATCH_RANGE))
 
 /mob/living/silicon/ai/proc/clear_watched_cameras()
-	for(var/datum/weakref/camera_ref as anything in watched_cameras)
-		var/obj/machinery/camera/camera = camera_ref.resolve()
-		if(camera)
-			camera.remove_watcher(src)
-	watched_cameras.Cut()
+	sync_camera_watchers(src, watched_cameras, list())
+
+/// Refreshes the watched cameras when one is added to, removed from or moved within the cameranet.
+/mob/living/silicon/ai/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/camera)
+	SIGNAL_HANDLER
+
+	update_watched_cameras()
 
 //Replaces /mob/living/silicon/ai/verb/change_network() in ai.dm & camera.dm
 //Adds in /mob/living/silicon/ai/proc/ai_network_change() instead
@@ -1523,5 +1503,3 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, control_integrated_radio, "Наст�
 
 /mob/living/silicon/ai/get_lootpanel_cache_key()
 	return "[display_icon_override] [portrait_appearance?.icon] [portrait_appearance?.icon_state]"
-
-#undef AI_CAMERA_WATCH_RANGE

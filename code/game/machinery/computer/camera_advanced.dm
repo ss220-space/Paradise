@@ -5,7 +5,8 @@
 	icon_keyboard = "security_key"
 	var/mob/camera/aiEye/remote/eyeobj
 	var/mob/living/carbon/human/current_user = null
-	var/obj/machinery/camera/current_camera = null
+	/// Weakrefs to cameras supplying the eye's view, used for the red "being watched" light
+	var/list/datum/weakref/watched_cameras = list()
 	var/list/networks = list("SS13")
 	var/datum/action/innate/camera_off/off_action = new
 	var/datum/action/innate/camera_jump/jump_action = new
@@ -14,6 +15,10 @@
 	var/list/actions = list()
 	///Should we supress any view changes?
 	var/should_supress_view_changes = TRUE
+
+/obj/machinery/computer/camera_advanced/Initialize(mapload)
+	. = ..()
+	RegisterSignals(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED), PROC_REF(on_cameranet_camera_update))
 
 /obj/machinery/computer/camera_advanced/proc/CreateEye()
 	eyeobj = new()
@@ -43,7 +48,7 @@
 /obj/machinery/computer/camera_advanced/proc/remove_eye_control(mob/living/user)
 	if(!user)
 		return
-	set_current_camera(null)
+	clear_watched_cameras()
 	for(var/datum/action/A as anything in actions)
 		A.Remove(user)
 	actions.Cut()
@@ -64,17 +69,26 @@
 	if((stat & (NOPOWER|BROKEN)) || (!Adjacent(user) && !user.has_unlimited_silicon_privilege) || !user.has_vision() || user.incapacitated)
 		user.unset_machine()
 
-/obj/machinery/computer/camera_advanced/proc/set_current_camera(obj/machinery/camera/new_camera)
-	if(current_camera == new_camera)
+/obj/machinery/computer/camera_advanced/proc/update_watched_cameras()
+	if(!current_user)
+		clear_watched_cameras()
 		return
-	if(!QDELETED(current_camera))
-		current_camera.remove_watcher(src)
-	current_camera = new_camera
-	if(!QDELETED(current_camera))
-		current_camera.add_watcher(src)
+
+	sync_camera_watchers(src, watched_cameras, GLOB.cameranet.get_cameras_in_view(eyeobj, AI_CAMERA_WATCH_RANGE))
+
+/obj/machinery/computer/camera_advanced/proc/clear_watched_cameras()
+	sync_camera_watchers(src, watched_cameras, list())
+
+/// Refreshes the watched cameras when one is added to, removed from or moved within the cameranet.
+/obj/machinery/computer/camera_advanced/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/camera)
+	SIGNAL_HANDLER
+
+	if(current_user)
+		update_watched_cameras()
 
 /obj/machinery/computer/camera_advanced/Destroy()
-	set_current_camera(null)
+	UnregisterSignal(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED))
+	clear_watched_cameras()
 	if(current_user)
 		current_user.unset_machine()
 	QDEL_NULL(eyeobj)
@@ -173,11 +187,10 @@
 			return
 		abstract_move(destination)
 
-		if(!QDELETED(origin))
-			origin.set_current_camera(locate(/obj/machinery/camera) in destination)
-
 		if(use_static)
 			GLOB.cameranet.visibility(src, GetViewerClient())
+		if(!QDELETED(origin))
+			origin.update_watched_cameras()
 		if(visible_icon)
 			if(eye_user.client)
 				eye_user.client.images -= user_image

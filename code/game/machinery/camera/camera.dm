@@ -328,6 +328,23 @@
 		update_icon(UPDATE_OVERLAYS)
 		return
 
+/// Adds or removes `watcher` from the given cameras, keeping `watched` (a list of weakrefs) in sync.
+/proc/sync_camera_watchers(datum/watcher, list/datum/weakref/watched, list/obj/machinery/camera/cameras)
+	var/list/obj/machinery/camera/already_watched = list()
+	for(var/datum/weakref/camera_ref as anything in watched)
+		var/obj/machinery/camera/camera = camera_ref.resolve()
+		if(camera)
+			already_watched |= camera
+
+	for(var/obj/machinery/camera/camera as anything in already_watched - cameras)
+		camera.remove_watcher(watcher)
+	for(var/obj/machinery/camera/camera as anything in cameras - already_watched)
+		camera.add_watcher(watcher)
+
+	watched.Cut()
+	for(var/obj/machinery/camera/camera as anything in cameras)
+		watched += WEAKREF(camera)
+
 /obj/machinery/camera/proc/toggle_cam(mob/user, displaymessage = TRUE)
 	status = !status
 	if(can_use())
