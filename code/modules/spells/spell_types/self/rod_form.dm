@@ -1,8 +1,9 @@
 /// The base distance a wizard rod will go without upgrades.
 #define BASE_WIZ_ROD_RANGE 15
 /datum/action/cooldown/spell/rod_form
-	name = "Rod Form"
-	desc = "Take on the form of an immovable rod, destroying all in your path."
+	name = "Форма прута"
+	english_name = "Rod Form"
+	desc = "Примите форму неостановимого стержня, сметающего всё на своём пути."
 	cooldown_time = 1 MINUTES
 	cooldown_reduction_per_rank = 8 SECONDS
 	invocation = "CLANG!"

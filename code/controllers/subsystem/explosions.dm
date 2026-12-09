@@ -265,12 +265,14 @@ SUBSYSTEM_DEF(explosions)
 	flame_range = clamp(flame_range, 0, GLOB.max_ex_flame_range)
 
 /datum/explosion_data/proc/create_effect(smoke)
+	// max_range is taken before clamp_ranges(), and the flash is a light that costs more the farther it reaches
+	var/flash_radius = max(devastation_range, heavy_impact_range, light_impact_range, flame_range)
 	if(devastation_range > 0)
-		new /obj/effect/temp_visual/explosion(epicenter, max_range, LIGHT_COLOR_LAVA, FALSE, TRUE)
+		new /obj/effect/temp_visual/explosion(epicenter, flash_radius, LIGHT_COLOR_LAVA, FALSE, TRUE)
 	else if(heavy_impact_range > 0)
-		new /obj/effect/temp_visual/explosion(epicenter, max_range, LIGHT_COLOR_LAVA, FALSE, FALSE)
+		new /obj/effect/temp_visual/explosion(epicenter, flash_radius, LIGHT_COLOR_LAVA, FALSE, FALSE)
 	else if(light_impact_range > 0)
-		new /obj/effect/temp_visual/explosion(epicenter, max_range, LIGHT_COLOR_LAVA, TRUE, FALSE)
+		new /obj/effect/temp_visual/explosion(epicenter, flash_radius, LIGHT_COLOR_LAVA, TRUE, FALSE)
 
 	if(max_range >= 6 || heavy_impact_range)
 		new /obj/effect/temp_visual/shockwave(epicenter, max_range)
