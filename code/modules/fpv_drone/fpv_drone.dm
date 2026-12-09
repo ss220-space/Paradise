@@ -551,10 +551,17 @@
 		crash()
 		return FALSE
 
-	if(!destination.Enter(src))
-		if(!QDELETED(src))
-			crash()
+	var/direction = get_dir(src, destination)
+	if(!destination.CanPass(src, direction))
+		Bump(destination)
 		return FALSE
+
+	for(var/atom/movable/obstacle as anything in destination)
+		if(obstacle == src)
+			continue
+		if(!obstacle.CanPass(src, direction))
+			Bump(obstacle)
+			return FALSE
 
 	forceMove(destination)
 	return !QDELETED(src)
