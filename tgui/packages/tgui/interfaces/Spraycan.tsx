@@ -51,6 +51,7 @@ type SpraycanData = {
   valid_letters: string[];
   outline_mode: OutlineMode;
   outline_color: string;
+  resolved_outline_color: string | null;
 };
 
 const getNextDrawableChar = (
@@ -252,6 +253,7 @@ export const Spraycan = () => {
   const { act, data } = useBackend<SpraycanData>();
   const {
     capped,
+    resolved_outline_color,
     colour,
     uses,
     max_uses,
@@ -289,13 +291,7 @@ export const Spraycan = () => {
       : null;
 
   const resolvedOutlineColor =
-    outline_mode === 'none'
-      ? null
-      : outline_mode === 'light'
-        ? '#eeeeee'
-        : outline_mode === 'custom'
-          ? outline_color
-          : '#111111';
+    outline_mode === 'none' ? null : (resolved_outline_color ?? null);
 
   const textShadowOutline = resolvedOutlineColor
     ? `-2px -2px 0 ${resolvedOutlineColor}, 2px -2px 0 ${resolvedOutlineColor}, -2px 2px 0 ${resolvedOutlineColor}, 2px 2px 0 ${resolvedOutlineColor}, 0 -2px 0 ${resolvedOutlineColor}, 0 2px 0 ${resolvedOutlineColor}, -2px 0 0 ${resolvedOutlineColor}, 2px 0 0 ${resolvedOutlineColor}`

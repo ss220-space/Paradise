@@ -483,9 +483,27 @@
 	data["drawtype"] = drawtype
 	data["rotation"] = rotation
 	data["scale"] = scale
+	switch(outline_mode)
+		if(SPRAYCAN_OUTLINE_DARK)
+			data["resolved_outline_color"] = BlendRGB(colour, "#000000", 0.65)
+		if(SPRAYCAN_OUTLINE_LIGHT)
+			data["resolved_outline_color"] = BlendRGB(colour, "#ffffff", 0.65)
+		if(SPRAYCAN_OUTLINE_CUSTOM)
+			data["resolved_outline_color"] = outline_color
+		else
+			data["resolved_outline_color"] = null
 	return data
 
+/**
+ * Filters unsupported characters from user-supplied spray text and enforces the maximum length.
+ *
+ * Arguments:
+ * * raw_text - Raw string submitted from the TGUI input field.
+ *
+ * Returns: Sanitized UTF-8 string capped at SPRAYCAN_MAX_TEXT_LENGTH characters.
+ */
 /obj/item/toy/crayon/spraycan/proc/sanitize_spray_text(raw_text)
+
 	if(!istext(raw_text))
 		return ""
 	var/static/regex/allowed_chars = regex(@"[^a-zA-Zа-яА-ЯёЁ0-9 .,!?\-_+=:;/\(\)\[\]*#@%&~]", "g")
@@ -502,8 +520,8 @@
 			toggle_cap(usr)
 			return TRUE
 		if("set_color")
-			var/new_color = params["color"]
-			if(istext(new_color) && length(new_color) == 7 && copytext(new_color, 1, 2) == "#")
+			var/new_color = sanitize_hexcolor(params["color"], desired_format = 6, include_crunch = TRUE)
+			if(new_color)
 				colour = new_color
 				update_icon(UPDATE_OVERLAYS)
 			return TRUE
@@ -554,7 +572,8 @@
 			return TRUE
 		if("select_drawtype")
 			var/picked = params["drawtype"]
-			if(istext(picked) && ((picked in graffiti) || (picked in letters) || findtext(picked, "rune")))
+			var/static/list/valid_runes = list("rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "rune7", "rune8")
+			if(istext(picked) && ((picked in graffiti) || (picked in letters) || (picked in valid_runes)))
 				drawtype = picked
 			return TRUE
 		if("random_graffiti")
@@ -584,6 +603,10 @@
 					outline_mode = SPRAYCAN_OUTLINE_CUSTOM
 			return TRUE
 
+/**
+ * Advances text_index forward until it points to a non-space character or reaches the end of spray_text.
+ * Wraps back to index 1 if loop_text is enabled.
+ */
 /obj/item/toy/crayon/spraycan/proc/advance_to_drawable_char()
 	var/cached_text = spray_text
 	var/text_len = length_char(cached_text)
@@ -604,6 +627,9 @@
 				text_index = text_len
 				return
 
+/**
+ * Increments text_index after spraying a character, wrapping if loop_text is active, and skips trailing spaces.
+ */
 /obj/item/toy/crayon/spraycan/proc/step_next_char()
 	var/text_len = length_char(spray_text)
 	if(!text_len)
@@ -664,6 +690,15 @@
 
 	return ..()
 
+/**
+ * Applies a scaled and rotated decal or text character onto a valid floor or wall turf at the clicked pixel coordinates.
+ * Consumes paint uses based on decal scale and advances text_index when in text mode.
+ *
+ * Arguments:
+ * * target - Target turf or existing crayon decal clicked by the user.
+ * * user - Mob operating the spraycan.
+ * * modifiers - Click parameter list containing ICON_X and ICON_Y offsets.
+ */
 /obj/item/toy/crayon/spraycan/proc/spray_surface(atom/target, mob/user, list/modifiers)
 	var/turf/target_turf = get_turf(target)
 	if(!target_turf)
@@ -740,9 +775,9 @@
 	if(text_char)
 		switch(outline_mode)
 			if(SPRAYCAN_OUTLINE_DARK)
-				resolved_outline_color = (lowertext(colour) == "#282828") ? "#555555" : BlendRGB(colour, "#000000", 0.65)
+				resolved_outline_color = BlendRGB(colour, "#000000", 0.65)
 			if(SPRAYCAN_OUTLINE_LIGHT)
-				resolved_outline_color = (lowertext(colour) == "#ffffff") ? "#bbbbbb" : BlendRGB(colour, "#ffffff", 0.65)
+				resolved_outline_color = BlendRGB(colour, "#ffffff", 0.65)
 			if(SPRAYCAN_OUTLINE_CUSTOM)
 				resolved_outline_color = outline_color
 

@@ -89,13 +89,15 @@
 	reagents.trans_to(puff_decal, amount_per_transfer_from_this, 1/spray_currentrange)
 	puff_decal.color = mix_color_from_reagents(puff_decal.reagents.reagent_list)
 	var/turf/target_turf = get_turf(target)
+	var/steps_taken = 0
 	for(var/i in 1 to spray_currentrange)
 		step_towards(puff_decal, target_turf)
+		steps_taken++
 		puff_decal.reagents.reaction(get_turf(puff_decal))
 		for(var/atom/T in get_turf(puff_decal))
 			puff_decal.reagents.reaction(T)
 		sleep(3)
-	if(get_dist(puff_decal, target_turf) == 1 && target_turf.density)
+	if(steps_taken < spray_currentrange && get_dist(puff_decal, target_turf) == 1 && target_turf.density)
 		puff_decal.reagents.reaction(target_turf)
 		for(var/atom/content_atom as anything in target_turf)
 			puff_decal.reagents.reaction(content_atom)
