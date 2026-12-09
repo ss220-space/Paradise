@@ -91,6 +91,7 @@
 #include "test_subsystem_metric_sanity.dm"
 #include "test_subsystem_queue_order.dm"
 #include "test_tgui_create_message.dm"
+#include "test_tgui_panel_load.dm"
 #include "test_tgui_panel_vv.dm"
 #include "test_timed_records.dm"
 #include "test_timer_sanity.dm"
