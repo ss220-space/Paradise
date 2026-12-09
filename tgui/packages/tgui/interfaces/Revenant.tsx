@@ -3,7 +3,7 @@ import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 type RevenantSpell = {
-  UID: number;
+  UID: string;
   name: string;
   desc: string;
   cost: number;
@@ -12,7 +12,7 @@ type RevenantSpell = {
   cooldown: number | null;
   stun: number;
   reveal: number;
-  buyword: string;
+  buy_word: string;
   radius: number;
   u_radius: number
   u_cast: number;
@@ -22,7 +22,9 @@ type RevenantSpell = {
   p_soul: boolean;
 };
 
-type RevenantData = object
+type RevenantData = {
+  spells: RevenantSpell[];
+};
 
 export const Revenant = (_props: unknown) => {
 	  const { act, data } = useBackend<RevenantData>();

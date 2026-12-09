@@ -80,7 +80,7 @@
 		target.adjustStaminaLoss(staminadamage)
 		var/essence = round(staminadamage / 2)
 		revenant_owner.change_essence_amount(essence, TRUE)
-		revenant_owner.change_essence_amount(count_bodies(), TRUE)
+	revenant_owner.change_essence_amount(count_bodies(), TRUE)
 	for(var/mob/living/simple_animal/hostile/wisp/wisp in range(light_range, src))
 		wisp.adjustHealth(-wisp_heal)
 	if(COOLDOWN_FINISHED(src, wisp_creation))
