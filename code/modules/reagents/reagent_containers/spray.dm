@@ -91,6 +91,11 @@
 	var/turf/start_turf = get_turf(src)
 	var/turf/target_turf = get_turf(target)
 	for(var/i in 1 to spray_currentrange)
+		if(get_turf(puff_decal) == target_turf)
+			puff_decal.reagents.reaction(target_turf)
+			for(var/atom/T in target_turf)
+				puff_decal.reagents.reaction(T)
+			break
 		if(!step_towards(puff_decal, target_turf))
 			if(get_dist(start_turf, target_turf) <= spray_currentrange && get_dist(puff_decal, target_turf) == 1 && target_turf.density)
 				puff_decal.reagents.reaction(target_turf)
