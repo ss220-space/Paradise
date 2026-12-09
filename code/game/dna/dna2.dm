@@ -448,15 +448,24 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	data["real_name"] = real_name
 	return data
 
+/// Returns the species path held in serialized DNA `data`.
+/proc/serialized_dna_species(list/data)
+	. = data["species"]
+	// Data loaded through json_decode() holds the path as text
+	if(istext(.))
+		. = text2path(.)
+
+/// Gives the DNA the shared species prototype; a mob's own DNA must then get its own species instance through `set_species()`.
 /datum/dna/deserialize(data)
 	unique_enzymes = data["UE"]
-	// The de-serializer is unlikely to tamper with the lists
-	SE = data["SE"]
-	UI = data["UI"]
+	// Gene changes on the mob write into these lists, so they must not reach the saved data
+	var/list/saved_SE = data["SE"]
+	var/list/saved_UI = data["UI"]
+	SE = saved_SE?.Copy()
+	UI = saved_UI?.Copy()
 	UpdateUI()
 	UpdateSE()
-	var/datum/species/S = data["species"]
-	species = new S
+	species = get_species_prototype(serialized_dna_species(data))
 	blood_type = data["blood_type"]
 	real_name = data["real_name"]
 

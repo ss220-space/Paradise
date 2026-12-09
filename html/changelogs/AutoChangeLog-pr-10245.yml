@@ -1,0 +1,5 @@
+author: "SCPfollower"
+delete-after: True
+changes:
+  - add: "Добавлена возможность топить в воде в красном грабе. (PR #10245)"
+  - refactor: "Прок grab_attack и его переопределения вызывают свой сигнал. (PR #10245)"
