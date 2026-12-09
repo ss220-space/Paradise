@@ -168,7 +168,7 @@
 			new_slime.update_hair()
 			new_slime.update_body()
 			new_slime.blood_color = new_colour
-			new_slime.dna.species.blood_color = new_slime.dna.species
+			new_slime.dna.species.blood_color = new_colour
 			var/datum/species/slime/species = new_slime.dna.species
 			species.evolved_slime = TRUE
 		else

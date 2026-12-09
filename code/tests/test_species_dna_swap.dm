@@ -292,7 +292,13 @@
 		var/mob/living/carbon/human/new_mob = source.change_mob_type(test_case[2], null, null, FALSE, TRUE)
 		TEST_ASSERT(istype(new_mob, test_case[2]), "change_mob_type() did not make a [test_case[2]]")
 		check_changed_type(new_mob, source, test_case[3], test_case[4])
+		// The species the mob kept must be the one that runs its loss on the next species change
+		new_mob.set_species(/datum/species/human)
+		var/moth_listeners = length(species_listeners(new_mob, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS))
+		var/cocoons = count_actions(new_mob, /datum/action/innate/cocoon)
 		qdel(new_mob)
+		TEST_ASSERT_EQUAL(moth_listeners, 0, "[test_case[1]] into [test_case[2]] kept moth listeners after a change to human")
+		TEST_ASSERT_EQUAL(cocoons, 0, "[test_case[1]] into [test_case[2]] kept a cocoon action after a change to human")
 
 	var/mob/living/carbon/human/old_mob = make_human(/datum/species/moth)
 	var/mob/living/carbon/human/new_human = old_mob.change_mob_type(/mob/living/carbon/human, null, null, TRUE, TRUE)
@@ -383,3 +389,18 @@
 	LAZYOR(target.dna.default_blocks, GLOB.comicblock)
 	TEST_ASSERT(LAZYIN(donor.dna.default_blocks, GLOB.clumsyblock), "Removing an innate block from a DNA copy removed it from the donor")
 	TEST_ASSERT(!LAZYIN(donor.dna.default_blocks, GLOB.comicblock), "Adding an innate block to a DNA copy added it to the donor")
+
+/// Checks that a slime person made by a slime's own evolution gets the slime's colour as its blood colour.
+/datum/unit_test/room_test/species_dna_swap/slime_evolution_blood_colour
+
+/datum/unit_test/room_test/species_dna_swap/slime_evolution_blood_colour/Run()
+	var/mob/living/simple_animal/slime/slime = allocate(/mob/living/simple_animal/slime, null, "grey", new /datum/slime_age/slimeman)
+	var/turf/place = get_turf(slime)
+	slime.Evolve()
+	var/mob/living/carbon/human/slime/new_mob = locate() in place
+	TEST_ASSERT_NOTNULL(new_mob, "An evolving slime made no slime person")
+	var/species_colour = new_mob.dna.species.blood_color
+	var/mob_colour = new_mob.blood_color
+	qdel(new_mob)
+	TEST_ASSERT(istext(species_colour), "An evolved slime person's species has a blood colour that is not a colour")
+	TEST_ASSERT_EQUAL(species_colour, mob_colour, "An evolved slime person's species blood colour differs from its own")
