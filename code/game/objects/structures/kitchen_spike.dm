@@ -53,22 +53,23 @@
 	return ..()
 
 /obj/structure/kitchenspike/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	if(has_buckled_mobs())
 		to_chat(grabber, span_danger("The spike already has something on it, finish collecting its meat first!"))
-		return .
+		return FALSE
 	if(!do_after(grabber, 12 SECONDS, src, NONE) || !grabber || !grabbed_thing || grabber.pulling != grabbed_thing)
-		return .
+		return FALSE
 	if(!spike(grabbed_thing))
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	grabbed_thing.visible_message(
 		span_danger("[grabber] slams [grabbed_thing] onto the meat spike!"),
 		span_userdanger("[grabber] slams you onto the meat spike!"),
 		span_italics("You hear a squishy wet noise."),
 	)
+	return TRUE
 
 /obj/structure/kitchenspike/crowbar_act(mob/living/user, obj/item/I)
 	. = TRUE

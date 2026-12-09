@@ -94,7 +94,7 @@
 	. = ..()
 	var/mob/living/pawn = controller.pawn
 	var/obj/item/held_item = pawn.get_item_by_slot(pawn.get_active_hand())
-	var/atom/target = controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET]
+	var/atom/target = controller.blackboard[target_key]
 
 	if(!target || !pawn.Adjacent(target))
 		finish_action(controller, FALSE)
@@ -106,6 +106,7 @@
 	else
 		pawn.UnarmedAttack(target, TRUE)
 
+	controller.clear_blackboard_key(target_key)
 	finish_action(controller, TRUE)
 
 /datum/ai_behavior/give
@@ -142,6 +143,7 @@
 	else if(held_item.mob_can_equip(living_target, pawn, pocket_choice, TRUE))
 		living_target.equip_to_slot(held_item, pocket_choice)
 
+	controller.clear_blackboard_key(target_key)
 	finish_action(controller, TRUE)
 
 /datum/ai_behavior/consume
