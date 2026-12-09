@@ -1,6 +1,6 @@
 /// Checks that get_blood_color() and get_blood_data_color() give the colour that the full blood data holds.
 /datum/unit_test/room_test/blood_color_matches_blood_data
-	/// Species to check, red blood and exotic blood among them, and one without blood.
+	/// Species to check, red blood and exotic blood among them, and two without blood.
 	var/list/species_types = list(
 		/datum/species/human,
 		/datum/species/drask,
@@ -12,6 +12,7 @@
 		/datum/species/diona,
 		/datum/species/moth,
 		/datum/species/machine,
+		/datum/species/golem,
 	)
 	/// Blood groups to give each human.
 	var/list/blood_groups = list("O-", "AB+")
