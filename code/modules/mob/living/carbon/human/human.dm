@@ -1777,8 +1777,11 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	for(var/obj/item/organ/external/O as anything in bodyparts)
 		O.change_organ_icobase(new_icobase, new_deform, owner_sensitive) //Change the icobase/deform of all our organs. If owner_sensitive is set, that means the proc won't mess with frankenstein limbs.
 
+/// The key a worn item's data is saved under in a human's serialized `equip` list: text, so json_encode() keeps it.
+#define SERIALIZED_SLOT_KEY(slot) "[slot]"
+
 /mob/living/carbon/human/serialize()
-	// Currently: Limbs/organs only
+	// Currently: limbs, organs, DNA and worn items
 	var/list/data = ..()
 	var/list/limbs_list = list()
 	var/list/organs_list = list()
@@ -1809,11 +1812,11 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		organs_list[organ.name] = organ.serialize()
 
 	// Equipment
-	equip_list.len = SLOT_HUD_AMOUNT
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		var/obj/item/thing = get_item_by_slot(i)
-		if(thing != null)
-			equip_list[i] = thing.serialize()
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		var/slot = 1 << bit
+		var/obj/item/thing = get_item_by_slot(slot)
+		if(thing)
+			equip_list[SERIALIZED_SLOT_KEY(slot)] = thing.serialize()
 
 	return data
 
@@ -1859,27 +1862,26 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 	UpdateAppearance()
 
-	// De-serialize equipment
-	// #1: Jumpsuit
-	// #2: Outer suit
-	// #3+: Everything else
-	if(islist(equip_list[ITEM_SLOT_CLOTH_INNER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_INNER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_INNER)
-
-	if(islist(equip_list[ITEM_SLOT_CLOTH_OUTER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_OUTER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_OUTER)
-
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		if(i == ITEM_SLOT_CLOTH_INNER || i == ITEM_SLOT_CLOTH_OUTER)
-			continue
-		if(islist(equip_list[i]))
-			var/obj/item/clothing/C = list_to_object(equip_list[i], T)
-			equip_to_slot_if_possible(C, i)
+	// The jumpsuit goes on first and the outer suit second: pockets, belt, ID and suit storage need them
+	var/list/slot_order = list(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		slot_order |= 1 << bit
+	// The JSON comes from an admin: only keys that name a slot and entries that hold an item are used
+	if(islist(equip_list))
+		for(var/slot in slot_order)
+			var/list/item_data = equip_list[SERIALIZED_SLOT_KEY(slot)]
+			if(!islist(item_data))
+				continue
+			if(!ispath(text2path("[item_data["type"]]"), /obj/item))
+				continue
+			// An item that does not fit stays on the turf it was made on; with no turf it is deleted
+			var/obj/item/item = list_to_object(item_data, T)
+			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
 	update_icons()
 
 	..()
+
+#undef SERIALIZED_SLOT_KEY
 
 /mob/living/carbon/human/adjust_nutrition(change, forced)
 	if(!forced && HAS_TRAIT(src, TRAIT_NO_HUNGER) && !isvampire(src))
