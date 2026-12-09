@@ -42,8 +42,7 @@
 
 /obj/machinery/kitchen_machine/Initialize(mapload)
 	. = ..()
-	create_reagents(100, OPENCONTAINER)
-	reagents.set_reacting(FALSE)
+	create_reagents(100, OPENCONTAINER | NO_REACT)
 	init_lists()
 
 /obj/machinery/kitchen_machine/proc/init_lists()
@@ -99,7 +98,7 @@
 			dirty = NO_DIRT // It's clean!
 			update_icon(UPDATE_ICON_STATE)
 			if(broken == BROKEN_NONE)
-				reagents.flags = OPENCONTAINER
+				reset_container_flags()
 			user.visible_message(
 				span_notice("[user] заканчива[PLUR_ET_YUT(user)] чистить [declent_ru(ACCUSATIVE)]."),
 				span_notice("Вы заканчиваете чистить [declent_ru(ACCUSATIVE)]."),
@@ -225,7 +224,7 @@
 		return .
 	broken = BROKEN_NONE // Fix it!
 	if(dirty != MAX_DIRT)
-		reagents.flags = OPENCONTAINER
+		reset_container_flags()
 	update_icon(UPDATE_ICON_STATE)
 	user.visible_message(
 		span_notice("[user] заканчива[PLUR_ET_YUT(user)] чинить [declent_ru(ACCUSATIVE)]."),
@@ -521,7 +520,7 @@
 	visible_message(span_alert("[DECLENT_RU_CAP(src, NOMINATIVE)] покрывается грязью!"))
 	if(can_be_dirty) //this vars are much more easy than copy-paste all that code to tribal oven
 		dirty = MAX_DIRT // Make it dirty so it can't be used util cleaned
-	reagents.flags = NONE
+	update_container_flags(NONE)
 	operating = FALSE // Turn it off again afterwards
 	update_icon(UPDATE_ICON_STATE)
 	SStgui.update_uis(src)
@@ -531,7 +530,7 @@
 	visible_message(span_alert("[DECLENT_RU_CAP(src, NOMINATIVE)] ломается!")) //Let them know they're stupid
 	if(can_broke)
 		broken = BROKEN_NEEDS_SCREWDRIVER // Make it broken so it can't be used util fixed
-	reagents.flags = NONE
+	update_container_flags(NONE)
 	operating = FALSE // Turn it off again afterwards
 	update_icon(UPDATE_ICON_STATE)
 	SStgui.update_uis(src)

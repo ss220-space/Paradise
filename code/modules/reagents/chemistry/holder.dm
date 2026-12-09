@@ -1058,6 +1058,7 @@
 	if(reagents)
 		qdel(reagents)
 	reagents = new /datum/reagents(max_vol, flags)
+	reagents.my_atom = src
 
 /proc/get_random_reagent_type()	// Returns a random reagent ID minus blacklisted reagents
 	var/static/list/random_reagents = list()

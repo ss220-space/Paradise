@@ -375,6 +375,7 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 		return TRUE
 	return FALSE
 
+/// Plays the needed sound. Returns `TRUE` if playing was successful, `FALSE` if not.
 /obj/item/proc/sound_chain(sound_to_play, volume = HALFWAY_SOUND_VOLUME, target = src, channel = 0)
 	sound_to_play = islist(sound_to_play) ? pick(sound_to_play) : sound_to_play
 	if(sound_to_play)
