@@ -47115,9 +47115,7 @@
 /area/station/command/gateway)
 "kMw" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 5
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/item/reagent_containers/cup/glass/drinkingglass{
 	pixel_x = -5
 	},
@@ -53969,9 +53967,7 @@
 /obj/item/reagent_containers/cup/glass/drinkingglass{
 	pixel_x = -5
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 5
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /turf/simulated/floor/carpet,
 /area/station/legal/courtroom)
 "nqw" = (
@@ -61318,9 +61314,7 @@
 /area/station/maintenance/asmaint2)
 "pZK" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 5
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/item/reagent_containers/cup/glass/drinkingglass{
 	pixel_x = -5
 	},
@@ -76797,9 +76791,7 @@
 	pixel_x = -8;
 	pixel_y = 11
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 7
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
 /obj/machinery/door/window/brigdoor/eastright{
 	name = "Isolation Desk"
 	},

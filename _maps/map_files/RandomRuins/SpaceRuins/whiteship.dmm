@@ -641,10 +641,7 @@
 /area/shuttle/abandoned)
 "oy" = (
 /obj/structure/rack,
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 6;
-	pixel_y = 5
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
 /obj/item/reagent_containers/cup/glass/waterbottle/large,
 /obj/machinery/light/built{
 	dir = 4

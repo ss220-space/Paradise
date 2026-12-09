@@ -9445,17 +9445,9 @@
 /area/ruin/space/ancientstation/theta_docks)
 "Ky" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 12;
-	pixel_y = 2
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 12
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 12;
-	pixel_y = -2
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
 /obj/structure/closet/secure_closet/freezer/fridge/empty,
 /obj/item/reagent_containers/food/snacks/monstermeat/rotten,
 /obj/item/reagent_containers/food/snacks/monstermeat/rotten,

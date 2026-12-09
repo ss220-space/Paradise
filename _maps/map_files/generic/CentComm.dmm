@@ -2993,96 +2993,6 @@
 	dir = 8
 	},
 /obj/structure/window/reinforced,
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "beret_hos_black";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "beret_hos_black";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/purple{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/purple{
-	name = "beret"
-	},
-/obj/item/clothing/head/fedora{
-	icon_state = "wfedora"
-	},
-/obj/item/clothing/head/fedora{
-	icon_state = "wfedora"
-	},
-/obj/item/clothing/head/fedora,
-/obj/item/clothing/head/fedora,
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "officerberet";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "officerberet";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/elo{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/elo{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/eng{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/eng{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/durathread{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/durathread{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/navy{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/navy{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/captain{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/captain{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/ce{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/ce{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/atmos{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/atmos{
-	name = "beret"
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -6538,10 +6448,6 @@
 /obj/item/gun/projectile/bombarda/secgl,
 /obj/item/gun/projectile/bombarda/secgl,
 /obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "navybluealt"
@@ -22861,10 +22767,7 @@
 /area/shuttle/nt_droppod)
 "kNI" = (
 /obj/structure/bed/mattress/dirty,
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = -10;
-	pixel_y = -3
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/structure/light_fake/small{
 	dir = 1
 	},
@@ -43921,10 +43824,7 @@
 	pixel_x = -8;
 	pixel_y = -11
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 8;
-	pixel_y = -3
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/effect/decal/cleanable/blood/slime,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
@@ -46122,10 +46022,7 @@
 	pixel_x = -6;
 	pixel_y = 4
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 13;
-	pixel_y = 9
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base/infiltrators)
 "uRC" = (
@@ -48837,26 +48734,100 @@
 /area/centcom/syndicate_base)
 "waO" = (
 /obj/structure/rack/holorack,
+/obj/item/clothing/head/beret/atmos{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/atmos{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/ce{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/ce{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/captain{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/captain{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/navy{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/navy{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/durathread{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/durathread{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/eng{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/eng{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/elo{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/elo{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "officerberet";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "officerberet";
+	name = "beret"
+	},
+/obj/item/clothing/head/fedora,
+/obj/item/clothing/head/fedora,
+/obj/item/clothing/head/fedora{
+	icon_state = "wfedora"
+	},
+/obj/item/clothing/head/fedora{
+	icon_state = "wfedora"
+	},
+/obj/item/clothing/head/beret/purple{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/purple{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "beret_hos_black";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "beret_hos_black";
+	name = "beret"
+	},
 /obj/structure/window/reinforced{
 	dir = 4
 	},
 /obj/structure/window/reinforced,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -51171,10 +51142,7 @@
 	},
 /area/centcom/syndicate_base/cargo)
 "xiG" = (
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = -10;
-	pixel_y = -3
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium,
 /area/shuttle/vox)
@@ -52728,10 +52696,7 @@
 /area/shuttle/administration)
 "xRE" = (
 /obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = -7;
-	pixel_y = 9
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
 /obj/item/paper_bin/syndicate{
 	pixel_y = 5
 	},

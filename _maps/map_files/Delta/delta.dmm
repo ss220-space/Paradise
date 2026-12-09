@@ -5390,6 +5390,9 @@
 	},
 /area/station/engineering/transit_tube)
 "bhV" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/machinery/hologram/holopad,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
@@ -6589,9 +6592,6 @@
 /area/station/cargo/miningdock)
 "bvO" = (
 /obj/structure/flora/ausbushes/brflowers,
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "bvS" = (
@@ -10265,9 +10265,6 @@
 /area/station/security/main)
 "ckV" = (
 /obj/structure/flora/ausbushes/leafybush,
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "clk" = (
@@ -13335,6 +13332,12 @@
 	},
 /area/station/science/break_room)
 "cWq" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -16958,9 +16961,6 @@
 /area/station/security/courtroom)
 "dNx" = (
 /obj/structure/reagent_dispensers/watertank/high,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "dNA" = (
@@ -18264,9 +18264,6 @@
 "eaQ" = (
 /obj/structure/flora/ausbushes/ywflowers,
 /mob/living/simple_animal/cock/Commandor,
-/obj/effect/turf_decal/siding/wood{
-	dir = 6
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "eaR" = (
@@ -22365,9 +22362,6 @@
 	c_tag = "Animal Garden"
 	},
 /obj/structure/flora/ausbushes/fernybush,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "eRJ" = (
@@ -22774,15 +22768,15 @@
 /turf/simulated/wall,
 /area/station/engineering/atmos)
 "eWK" = (
+/obj/structure/logistics_pipe/trunk{
+	dir = 4
+	},
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
 /obj/machinery/r_n_d/protolathe/logistics{
 	pixel_y = 2
-	},
-/obj/structure/logistics_pipe/trunk{
-	dir = 8
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -25321,6 +25315,12 @@
 	},
 /area/station/maintenance/asmaint4)
 "fxc" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 6
@@ -27973,6 +27973,12 @@
 /turf/simulated/floor/plasteel/airless,
 /area/station/science/toxins/test)
 "gcr" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
@@ -36826,9 +36832,6 @@
 	dir = 1
 	},
 /obj/item/radio/intercom/directional/east,
-/obj/machinery/light{
-	dir = 4
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -50859,6 +50862,9 @@
 	},
 /area/station/service/theatre)
 "kQN" = (
+/obj/structure/logistics_pipe/trunk{
+	dir = 4
+	},
 /obj/machinery/door/firedoor,
 /obj/machinery/door/window/brigdoor{
 	id = "Autolathe";
@@ -50876,9 +50882,6 @@
 /obj/machinery/door/poddoor/shutters/preopen{
 	id_tag = "researchdesk1";
 	name = "Research Desk Shutters"
-	},
-/obj/structure/logistics_pipe/trunk{
-	dir = 8
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
@@ -53806,9 +53809,6 @@
 	dir = 1
 	},
 /obj/machinery/light_switch/directional/east,
-/obj/effect/turf_decal/siding/wood/corner{
-	dir = 8
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "luP" = (
@@ -55313,13 +55313,14 @@
 	},
 /area/station/engineering/break_room)
 "lLk" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/effect/landmark/start/hangover,
-/obj/effect/turf_decal/siding/wood{
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "asteroid"
-	},
+/turf/simulated/floor/grass,
 /area/hydroponics)
 "lLl" = (
 /turf/simulated/floor/plasteel{
@@ -56371,7 +56372,6 @@
 /area/station/engineering/break_room)
 "lUU" = (
 /obj/structure/flora/ausbushes/sparsegrass,
-/obj/effect/turf_decal/siding/wood/corner,
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "lUY" = (
@@ -59658,9 +59658,6 @@
 /obj/item/reagent_containers/cup/bucket,
 /obj/item/reagent_containers/cup/bucket,
 /obj/item/cultivator,
-/obj/effect/turf_decal/siding/wood{
-	dir = 9
-	},
 /turf/simulated/floor/plasteel,
 /area/hydroponics)
 "mDS" = (
@@ -65477,7 +65474,6 @@
 /area/station/engineering/atmos/mixing_atmos)
 "nRh" = (
 /obj/structure/flora/ausbushes/lavendergrass,
-/obj/effect/turf_decal/siding/wood,
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "nRo" = (
@@ -79407,6 +79403,12 @@
 	},
 /area/station/command/office/rd)
 "qHe" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -85309,6 +85311,12 @@
 	},
 /area/station/hallway/primary/central/north)
 "rPf" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -85543,9 +85551,6 @@
 /obj/structure/table,
 /obj/item/shovel/spade,
 /obj/item/hatchet,
-/obj/effect/turf_decal/siding/wood{
-	dir = 5
-	},
 /turf/simulated/floor/plasteel,
 /area/hydroponics)
 "rQW" = (
@@ -92896,9 +92901,6 @@
 /area/station/medical/virology)
 "tmT" = (
 /mob/living/simple_animal/cow/Betsy,
-/obj/effect/turf_decal/siding/wood{
-	dir = 10
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "tmY" = (
@@ -93135,9 +93137,6 @@
 "tpI" = (
 /obj/machinery/hydroponics/soil,
 /obj/machinery/firealarm/directional/north,
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "tpO" = (
@@ -97012,7 +97011,6 @@
 /area/station/security/medical)
 "uiw" = (
 /mob/living/simple_animal/chicken/Wife,
-/obj/effect/turf_decal/siding/wood,
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "uiz" = (
@@ -103367,7 +103365,7 @@
 	pixel_x = 30
 	},
 /obj/structure/logistics_pipe/trunk{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -108735,9 +108733,6 @@
 /area/station/science/chem_lab/chamber)
 "wDp" = (
 /obj/structure/beebox/unwrenched,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
 /turf/simulated/floor/plasteel,
 /area/hydroponics)
 "wDK" = (
@@ -111223,9 +111218,6 @@
 	},
 /area/station/medical/reception)
 "xdH" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
 "xdI" = (
@@ -114043,9 +114035,6 @@
 "xHl" = (
 /obj/machinery/computer/security,
 /obj/machinery/firealarm/directional/north,
-/obj/machinery/light{
-	dir = 1
-	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -114635,6 +114624,12 @@
 	},
 /area/station/service/library)
 "xNd" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4

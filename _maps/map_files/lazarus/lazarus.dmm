@@ -43402,9 +43402,7 @@
 /obj/item/folder/blue{
 	layer = 3.1
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = -8
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/structure/table/wood,
 /obj/item/book/manual/security_space_law,
 /turf/simulated/floor/carpet/blue,
@@ -79713,9 +79711,7 @@
 /obj/item/folder/red{
 	layer = 3.1
 	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 8
-	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
 /obj/item/book/manual/security_space_law,
 /turf/simulated/floor/carpet/red,
 /area/planetoid/lazarus/security/courtroom)
