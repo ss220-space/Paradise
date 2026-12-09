@@ -490,7 +490,7 @@ def check_new_definitions_count(lines, filename):
 BLACKBOARD_INDEX = r"\[(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]"
 # An assignment, a compound assignment, or ++ and -- on either side.
 RAW_BLACKBOARD_WRITE = re.compile(
-    rf"(?:\+\+|--)\s*(?:[\w.]+\.)?blackboard{BLACKBOARD_INDEX}"
+    rf"(?:\+\+|--)\s*(?:[\w?.]+\.)?blackboard{BLACKBOARD_INDEX}"
     rf"|\bblackboard{BLACKBOARD_INDEX}(?:{BLACKBOARD_INDEX})*\s*(?:(?:\|\||&&|%%|<<|>>|[-+*/%|&^:])?=(?!=)|\+\+|--)"
 )
 RAW_BLACKBOARD_WRITE_OWNER = "code/datums/ai/_ai_controller.dm"
