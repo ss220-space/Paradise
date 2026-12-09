@@ -140,8 +140,8 @@
 	icon_state = "radio_control"
 	w_class = WEIGHT_CLASS_SMALL
 	gender = MALE
-	/// Drone item currently paired with this controller. Cleared when the drone is destroyed or launched.
-	var/obj/item/fpv_drone/paired_drone
+	/// Weak reference to the drone item currently paired with this controller. Cleared when the drone is destroyed or launched.
+	var/datum/weakref/paired_drone_ref
 	/// Flying drone currently controlled through this controller, if any.
 	var/mob/fpv_drone/flying_drone
 
@@ -157,7 +157,9 @@
 
 /obj/item/fpv_radio_control/examine(mob/user)
 	. = ..()
+	var/obj/item/fpv_drone/paired_drone = paired_drone_ref?.resolve()
 	if(QDELETED(paired_drone))
+		paired_drone_ref = null
 		paired_drone = null
 	if(paired_drone)
 		. += span_notice("К пульту привязан [paired_drone.declent_ru(NOMINATIVE)].")
@@ -168,7 +170,9 @@
 	if(flying_drone)
 		balloon_alert(user, "дрон уже в воздухе")
 		return
+	var/obj/item/fpv_drone/paired_drone = paired_drone_ref?.resolve()
 	if(QDELETED(paired_drone))
+		paired_drone_ref = null
 		paired_drone = null
 	if(!paired_drone)
 		balloon_alert(user, "пульт не привязан")
@@ -184,14 +188,15 @@
 	if(flying_drone)
 		balloon_alert(user, "сначала посадите дрон")
 		return
-	if(paired_drone == drone)
+	var/obj/item/fpv_drone/old_drone = paired_drone_ref?.resolve()
+	if(old_drone == drone)
 		return
 
-	if(paired_drone)
-		UnregisterSignal(paired_drone, COMSIG_QDELETING)
+	if(old_drone)
+		UnregisterSignal(old_drone, COMSIG_QDELETING)
 
-	paired_drone = drone
-	RegisterSignal(paired_drone, COMSIG_QDELETING, PROC_REF(on_paired_drone_deleted))
+	paired_drone_ref = WEAKREF(drone)
+	RegisterSignal(drone, COMSIG_QDELETING, PROC_REF(on_paired_drone_deleted))
 	if(user)
 		balloon_alert(user, "дрон привязан")
 
@@ -199,7 +204,7 @@
 /obj/item/fpv_radio_control/proc/on_paired_drone_deleted(datum/source)
 	SIGNAL_HANDLER
 	UnregisterSignal(source, COMSIG_QDELETING)
-	paired_drone = null
+	paired_drone_ref = null
 
 /obj/item/fpv_radio_control/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
@@ -212,9 +217,11 @@
 	flying_drone = null
 	if(!QDELETED(drone))
 		drone.land_and_exit()
-	if(paired_drone)
-		UnregisterSignal(paired_drone, COMSIG_QDELETING)
-		paired_drone = null
+	if(paired_drone_ref)
+		var/obj/item/fpv_drone/paired_drone = paired_drone_ref.resolve()
+		if(paired_drone)
+			UnregisterSignal(paired_drone, COMSIG_QDELETING)
+		paired_drone_ref = null
 	return ..()
 
 /// The flying body of an FPV drone.
@@ -334,13 +341,6 @@
 	shell.detonate(impact_turf)
 	qdel(shell)
 
-/// Continuous rotor noise of a flying FPV drone.
-/datum/looping_sound/fpv_drone
-	mid_sounds = list('sound/items/drone_fly.ogg' = 1)
-	mid_length = 5 SECONDS
-	volume = 40
-	use_sound_tokens = TRUE
-
 /mob/fpv_drone/proc/start_flight(mob/new_pilot, obj/item/fpv_radio_control/controller)
 	pilot = new_pilot
 	controller_ref = WEAKREF(controller)
@@ -361,13 +361,15 @@
 	pilot_pixel_y = pilot.client?.pixel_y || 0
 	trajectory = new /datum/point_precise/vector(src, null, null, null, null, 0, 0)
 	pilot.set_focus(src)
-	sync_camera()
+	if(pilot.client)
+		pilot.client.pixel_x = pilot_pixel_x + pixel_x
+		pilot.client.pixel_y = pilot_pixel_y + pixel_y
 	flight_sound = new(src, TRUE)
-	SSfpv_drones.active_drones += src
+	SSremote_control_drones.active_drones += src
 	to_chat(pilot, span_notice("Вы подключаетесь к FPV-дрону. WASD управляют тягой: дрон набирает скорость и не останавливается сам. Чтобы посадить дрон, нажмите кнопку сверху."))
 
-/// Advances one tick of flight. Called by [/datum/controller/subsystem/fpv_drones].
-/mob/fpv_drone/proc/physics_tick()
+/// Advances one tick of flight. Called by [/datum/controller/subsystem/remote_control_drones].
+/mob/fpv_drone/proc/physics_tick(seconds_per_tick)
 	if(ending_flight)
 		return
 	if(!pilot || QDELETED(pilot) || !pilot.client)
@@ -377,7 +379,6 @@
 	if(update_signal_effects())
 		return
 
-	var/seconds_per_tick = SSfpv_drones.wait * 0.1
 	var/now_coasting = !can_maneuver()
 	if(now_coasting != space_coasting)
 		space_coasting = now_coasting
@@ -395,10 +396,9 @@
 
 	update_flight_dir()
 	advance_position(seconds_per_tick)
-	sync_camera()
 
 /mob/fpv_drone/proc/get_signal_distance()
-	if(!pilot || QDELETED(pilot) || z != pilot.z)
+	if(QDELETED(pilot) || z != pilot.z)
 		return FPV_SIGNAL_LOST_DISTANCE
 	return get_dist(src, pilot)
 
@@ -411,15 +411,17 @@
 		return TRUE
 
 	var/new_level = FPV_SIGNAL_LEVEL_NONE
-	if(distance > FPV_SIGNAL_BLIND_DISTANCE)
-		new_level = FPV_SIGNAL_LEVEL_BLIND
-	else if(distance >= FPV_SIGNAL_STRONG_DISTANCE)
-		new_level = FPV_SIGNAL_LEVEL_STRONG
-	else if(distance >= FPV_SIGNAL_WEAK_DISTANCE)
-		new_level = FPV_SIGNAL_LEVEL_WEAK
+	switch(distance)
+		if(FPV_SIGNAL_WEAK_DISTANCE to (FPV_SIGNAL_STRONG_DISTANCE - 1))
+			new_level = FPV_SIGNAL_LEVEL_WEAK
+		if(FPV_SIGNAL_STRONG_DISTANCE to FPV_SIGNAL_BLIND_DISTANCE)
+			new_level = FPV_SIGNAL_LEVEL_STRONG
+		if((FPV_SIGNAL_BLIND_DISTANCE + 1) to (FPV_SIGNAL_LOST_DISTANCE - 1))
+			new_level = FPV_SIGNAL_LEVEL_BLIND
 
 	if(new_level == signal_level)
 		return FALSE
+	var/old_level = signal_level
 	signal_level = new_level
 
 	var/noise_alpha = 0
@@ -435,8 +437,11 @@
 
 	var/atom/movable/screen/fullscreen/backdrop = pilot.overlay_fullscreen("fpv_signal_backdrop", /atom/movable/screen/fullscreen/fpv_signal_backdrop)
 	var/atom/movable/screen/fullscreen/noise = pilot.overlay_fullscreen("fpv_signal_noise", /atom/movable/screen/fullscreen/flash/noise)
-	backdrop.alpha = backdrop_alpha
-	noise.alpha = noise_alpha
+	if(old_level == FPV_SIGNAL_LEVEL_NONE)
+		backdrop.alpha = 0
+		noise.alpha = 0
+	animate(backdrop, alpha = backdrop_alpha, time = 1 SECONDS, flags = ANIMATION_END_NOW)
+	animate(noise, alpha = noise_alpha, time = 1 SECONDS, flags = ANIMATION_END_NOW)
 	return FALSE
 
 /mob/fpv_drone/proc/get_thrust()
@@ -444,12 +449,7 @@
 	if(!pilot_client)
 		return NONE
 
-	var/thrust = pilot_client.intended_direction
-	if((thrust & NORTH) && (thrust & SOUTH))
-		thrust &= ~(NORTH|SOUTH)
-	if((thrust & EAST) && (thrust & WEST))
-		thrust &= ~(EAST|WEST)
-	return thrust
+	return pilot_client.intended_direction
 
 /// Whether thrust controls currently do anything. Without atmosphere the drone only keeps its existing vector.
 /mob/fpv_drone/proc/can_maneuver()
@@ -481,20 +481,25 @@
 	trajectory.set_angle(delta_to_angle(velocity.x, velocity.y))
 	trajectory.increment()
 
+	var/turf/old_turf = loc
 	var/turf/destination = trajectory.return_turf()
 	if(destination != loc && !try_step(destination))
 		return
 
-	pixel_x = trajectory.return_px()
-	pixel_y = trajectory.return_py()
-
-/// Moves the pilot's view by the drone's sub-tile offset, since pixel offsets of the eye itself are not applied.
-/mob/fpv_drone/proc/sync_camera()
-	if(ending_flight || !pilot || QDELETED(pilot) || !pilot.client)
-		return
-
-	pilot.client.pixel_x = pilot_pixel_x + pixel_x
-	pilot.client.pixel_y = pilot_pixel_y + pixel_y
+	var/new_px = floor(trajectory.return_px())
+	var/new_py = floor(trajectory.return_py())
+	var/client/pilot_client = pilot?.client
+	if(old_turf && loc != old_turf)
+		var/shift_x = (x - old_turf.x) * ICON_SIZE_X
+		var/shift_y = (y - old_turf.y) * ICON_SIZE_Y
+		pixel_x -= shift_x
+		pixel_y -= shift_y
+		if(pilot_client)
+			pilot_client.pixel_x -= shift_x
+			pilot_client.pixel_y -= shift_y
+	animate(src, pixel_x = new_px, pixel_y = new_py, time = world.tick_lag, flags = ANIMATION_END_NOW)
+	if(pilot_client)
+		animate(pilot_client, pixel_x = pilot_pixel_x + new_px, pixel_y = pilot_pixel_y + new_py, time = world.tick_lag, flags = ANIMATION_END_NOW)
 
 /mob/fpv_drone/proc/try_step(turf/destination)
 	if(!destination)
@@ -577,7 +582,7 @@
 	if(ending_flight)
 		return
 	ending_flight = TRUE
-	SSfpv_drones.active_drones -= src
+	SSremote_control_drones.active_drones -= src
 
 	var/mob/previous_pilot = pilot
 	pilot = null
@@ -616,7 +621,7 @@
 		return
 
 	var/obj/item/fpv_drone/landed_drone = new(landing_turf)
-	landed_drone.dir = dir
+	landed_drone.setDir(dir)
 	if(attached_payload)
 		var/obj/item/payload = attached_payload
 		attached_payload = null
