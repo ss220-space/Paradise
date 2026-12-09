@@ -43,10 +43,15 @@
 				if(actual != expected)
 					TEST_FAIL("[label]: get_blood_data_color([reagent_type]) gave [actual || "null"], the blood data holds [expected || "null"]")
 
-	// No species bleeds a reagent whose colour differs from its blood colour, so this one gets its own instance changed.
+	// Every species bleeds a reagent whose blood data holds the species colour. Water's blood data holds none,
+	// so only this mob's own species instance gets it, to reach the fallback to the reagent's colour.
 	var/mob/living/carbon/human/water_blood = allocate(/mob/living/carbon/human)
 	water_blood.set_species(/datum/species/slime)
 	TEST_ASSERT(water_blood.dna.species != get_species_prototype(/datum/species/slime), "the human shares the slime species prototype")
+	var/first_colour = water_blood.get_blood_color()
+	water_blood.dna.species.blood_color = "#123456"
+	TEST_ASSERT_NOTEQUAL(first_colour, "#123456", "the slime already had the test colour")
+	TEST_ASSERT_EQUAL(water_blood.get_blood_color(), "#123456", "get_blood_color() kept the colour from before the species colour changed")
 	water_blood.dna.species.exotic_blood = /datum/reagent/water
 	check_mob(water_blood, "slime bleeding water")
 
