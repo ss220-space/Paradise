@@ -1227,18 +1227,36 @@
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
 
-/datum/crafting_recipe/upgraded_boneaxe
-	name = "Guillotine (Bone Axe)"
-	result = /obj/item/twohanded/fireaxe/boneaxe/guillotine
+/datum/crafting_recipe/chitinaxe
+	name = "Chitin Axe"
+	result = /obj/item/twohanded/fireaxe/boneaxe/chitinaxe
 	time = 5 SECONDS
 	reqs = list(
 		/obj/item/twohanded/fireaxe/boneaxe = 1,
+		/obj/item/stack/sheet/sinew = 4,
+		/obj/item/stack/sheet/bone = 3,
+		/obj/item/stack/sheet/animalhide/weaver_chitin = 3,
+		/obj/item/gem/emerald = 1,
+	)
+	blacklist = list(
+		/obj/item/twohanded/fireaxe/boneaxe/chitinaxe,
+		/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine,
+	)
+	category = CAT_PRIMAL
+	subcategory = CAT_WEAPONS
+
+/datum/crafting_recipe/upgraded_chitinaxe
+	name = "Guillotine (Bone Axe)"
+	result = /obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine
+	time = 5 SECONDS
+	reqs = list(
+		/obj/item/twohanded/fireaxe/boneaxe/chitinaxe = 1,
 		/obj/item/circular_saw_blade = 1,
 		/obj/item/stack/sheet/sinew = 4,
-		/obj/item/stack/sheet/bone = 6,
+		/obj/item/stack/sheet/bone = 8,
 		/obj/item/gem/topaz = 1,
 	)
-	blacklist = list(/obj/item/twohanded/fireaxe/boneaxe/guillotine)
+	blacklist = list(/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine)
 	category = CAT_PRIMAL
 	subcategory = CAT_WEAPONS
 

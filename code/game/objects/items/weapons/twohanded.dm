@@ -150,8 +150,9 @@
 	name = "bone axe"
 	desc = "Большой и мощный топор, созданный из нескольких остро заточенных костяных пластин, грубо связанных вместе. Создан из монстров, путём убийства монстров, для убийства монстров."
 	base_icon_state = "bone_axe"
-	force_wielded = 30
-	throwforce = 20
+	force_unwielded = 12
+	force_wielded = 28
+	throwforce = 18
 	needs_permit = TRUE
 
 /obj/item/twohanded/fireaxe/boneaxe/get_ru_names()
@@ -164,20 +165,36 @@
 		PREPOSITIONAL = "костяном топоре",
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe
+	icon_state = "chitin_axe0"
+	name = "chitin axe"
+	desc = "Усовершенствованный при помощи хитина костяной топор. Создан из монстров, путём убийства монстров, для убийства монстров."
+	base_icon_state = "chitin_axe"
+	force_unwielded = 14
+	force_wielded = 36
+	throwforce = 26
+	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
+	has_speed_harvest = TRUE
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/get_ru_names()
+	return alist(
+		NOMINATIVE = "хитиновый топор",
+		GENITIVE = "хитинового топора",
+		DATIVE = "хитиновому топору",
+		ACCUSATIVE = "хитиновый топор",
+		INSTRUMENTAL = "хитиновым топором",
+		PREPOSITIONAL = "хитиновом топоре",
+	)
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine
 	name = "guillotine"
 	desc = "Массивный, грозно выглядящий пилотопор, созданный с использованием костяного нароста ослеплённого жнеца. Идеален для убийства и последующей разделки чудовищ."
 	icon_state = "guillotine0"
 	base_icon_state = "guillotine"
 	hitsound = 'sound/weapons/circsawhit.ogg'
-	force_unwielded = 14
-	force_wielded = 36
-	throwforce = 25
-	lefthand_file = 'icons/mob/inhands/lavaland/lava_items_lefthand.dmi'
-	righthand_file = 'icons/mob/inhands/lavaland/lava_items_righthand.dmi'
-	has_speed_harvest = TRUE
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/get_ru_names()
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine/get_ru_names()
 	return alist(
 		NOMINATIVE = "гильотина",
 		GENITIVE = "гильотины",
@@ -187,11 +204,11 @@
 		PREPOSITIONAL = "гильотине",
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/ComponentInitialize()
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine/ComponentInitialize()
 	. = ..()
 	AddComponent( \
 		/datum/component/cleave_attack, \
-		arc_size = 180, \
+		arc_size = 360, \
 		swing_speed_mod = 2, \
 		afterswing_slowdown = 0.25, \
 		slowdown_duration = 1 SECONDS, \
@@ -199,7 +216,29 @@
 		swing_sound = SFX_CHOP_SWING_HEAVY \
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/guillotine/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+	. = ..()
+	if(!ATTACK_CHAIN_SUCCESS_CHECK(.) || !HAS_TRAIT(src, TRAIT_WIELDED))
+		return .
+
+	if(!ishuman(target))
+		return
+
+	var/damage_cap = 45
+	armour_penetration = 0
+	var/mob/living/carbon/human/amputee = target
+	var/obj/item/organ/external/target_limb = amputee.get_organ(user.zone_selected)
+
+	if(user.zone_selected == BODY_ZONE_HEAD)
+		armour_penetration = -10
+		damage_cap = 70
+
+	if(!(target_limb?.brute_dam >= damage_cap))
+		return
+	
+	target_limb.droplimb()
+
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe
 	name = "magmite axe"
 	desc = "Массивный, грозно выглядящий топор, созданный с использованием магмита. Лезвие сильно раскалено, при взмахе способно высвободить смертоносную волну огня."
 	icon_state = "magmite_axe0"
@@ -210,7 +249,7 @@
 	var/obj/projectile/magmite_blast/magmiteblast = /obj/projectile/magmite_blast
 	var/cooldown_time = 6 SECONDS
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/get_ru_names()
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/get_ru_names()
 	return alist(
 		NOMINATIVE = "магмитовый топор",
 		GENITIVE = "магмитового топора",
@@ -220,10 +259,10 @@
 		PREPOSITIONAL = "магмитовом топоре",
 	)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/ComponentInitialize()
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/ComponentInitialize()
 	return
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!HAS_TRAIT(src, TRAIT_WIELDED))
 		balloon_alert(user, "нужен двуручный хват!")
 		return ITEM_INTERACT_BLOCKING
@@ -234,10 +273,10 @@
 	fire_magma_blast(interacting_with, user, modifiers)
 	return ITEM_INTERACT_SUCCESS
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	return interact_with_atom_secondary(interacting_with, user, modifiers)
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/proc/fire_magma_blast(atom/target, mob/living/user, list/modifiers)
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/proc/fire_magma_blast(atom/target, mob/living/user, list/modifiers)
 	var/turf/proj_turf = user.loc
 
 	if(!isturf(proj_turf))
@@ -253,7 +292,7 @@
 	playsound(user, 'sound/magic/fireball.ogg', 160, TRUE)
 	magmite_blast.fire()
 
-/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/proc/reset_blast(mob/living/user)
+/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/proc/reset_blast(mob/living/user)
 	if(QDELETED(user))
 		return
 	REMOVE_TRAIT(user, TRAIT_CANT_BLAST, UNIQUE_TRAIT_SOURCE(src))

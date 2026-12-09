@@ -112,10 +112,10 @@
 
 	if("ashwalker" in user.faction)
 		switch(target.type)
-			if(/obj/item/twohanded/fireaxe/boneaxe/guillotine)
-				var/obj/item/twohanded/fireaxe/boneaxe/guillotine/gun = target
+			if(/obj/item/twohanded/fireaxe/boneaxe/chitinaxe)
+				var/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/gun = target
 				qdel(gun)
-				var/obj/item/twohanded/fireaxe/boneaxe/guillotine/magmite_axe/newgun = new(get_turf(user))
+				var/obj/item/twohanded/fireaxe/boneaxe/chitinaxe/magmite_axe/newgun = new(get_turf(user))
 				user.put_in_hands(newgun)
 				to_chat(user, span_notice("Грубые щупальца обвивают костяной топор, объединяя материалы в магмитовый топор."))
 				qdel(src)
