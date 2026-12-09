@@ -448,6 +448,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	data["real_name"] = real_name
 	return data
 
+/// Gives the DNA the shared species prototype; a mob's own DNA must then get its own species instance through `set_species()`.
 /datum/dna/deserialize(data)
 	unique_enzymes = data["UE"]
 	// The de-serializer is unlikely to tamper with the lists
@@ -455,8 +456,11 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	UI = data["UI"]
 	UpdateUI()
 	UpdateSE()
-	var/datum/species/S = data["species"]
-	species = new S
+	var/species_type = data["species"]
+	// Data loaded through json_decode() holds the path as text
+	if(istext(species_type))
+		species_type = text2path(species_type)
+	species = get_species_prototype(species_type)
 	blood_type = data["blood_type"]
 	real_name = data["real_name"]
 

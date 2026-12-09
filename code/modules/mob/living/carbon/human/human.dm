@@ -1060,6 +1060,22 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 	update_hud_set()
 
 /**
+ * Writes the enzymes and identity of a crew record into the mob's own DNA. The species instance, the blood type and the
+ * other DNA fields stay as they are; the DNA's real name becomes the mob's.
+ *
+ * Arguments:
+ * * record - a record from `GLOB.data_core.locked`
+ */
+/mob/living/carbon/human/proc/apply_dna_record(datum/data/record/record)
+	dna.unique_enzymes = record.fields["b_dna"]
+	dna.real_name = real_name
+	var/list/new_SE = record.fields["enzymes"]
+	var/list/new_UI = record.fields["identity"]
+	dna.SE = new_SE.Copy()
+	dna.UpdateSE()
+	UpdateAppearance(new_UI.Copy())
+
+/**
  * Replaces the mob's DNA with a copy of `new_dna` and keeps the species instance that ran `on_species_gain()` on this mob,
  * so the same instance later runs `on_species_loss()` and no other instance stays registered on the mob.
  * When `new_dna` holds another species type, runs `set_species()` first; for a subtype with the same species name
@@ -1797,10 +1813,14 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		CRASH("Expected a limbs list, but found none")
 
 	if(islist(data["dna"]))
+		// set_species() runs on_species_loss() on the instance that ran on_species_gain() on this mob, not on the deserialized one
+		var/datum/species/own_species = dna.species
 		dna.deserialize(data["dna"])
+		var/new_species_type = dna.species.type
+		dna.species = own_species
 		real_name = dna.real_name
 		name = real_name
-		set_species(dna.species.type, skip_same_check = TRUE)
+		set_species(new_species_type, skip_same_check = TRUE)
 	age = data["age"]
 	undershirt = data["ushirt"]
 	underwear = data["uwear"]
