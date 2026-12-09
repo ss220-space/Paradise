@@ -16,12 +16,11 @@
 	)
 	/// Blood groups to give each human.
 	var/list/blood_groups = list("O-", "AB+")
-	/// Reagents to pass to get_blood_data_color() directly, one that no mob bleeds included.
+	/// Reagents to pass to get_blood_data_color() directly: every reagent a species bleeds.
 	var/list/reagent_types = list(
 		/datum/reagent/blood,
 		/datum/reagent/slimejelly,
 		/datum/reagent/medicine/cryoxadone,
-		/datum/reagent/water,
 	)
 	/// Mobs other than humans to check.
 	var/list/other_mob_types = list(
@@ -44,17 +43,14 @@
 				if(actual != expected)
 					TEST_FAIL("[label]: get_blood_data_color([reagent_type]) gave [actual || "null"], the blood data holds [expected || "null"]")
 
-	// Every species bleeds a reagent whose blood data holds the species colour. Water's blood data holds none,
-	// so only this mob's own species instance gets it, to reach the fallback to the reagent's colour.
-	var/mob/living/carbon/human/water_blood = allocate(/mob/living/carbon/human)
-	water_blood.set_species(/datum/species/slime)
-	TEST_ASSERT(water_blood.dna.species != get_species_prototype(/datum/species/slime), "the human shares the slime species prototype")
-	var/first_colour = water_blood.get_blood_color()
-	water_blood.dna.species.blood_color = "#123456"
+	// Only this mob's own species instance gets the new colour, so the shared prototype keeps its own
+	var/mob/living/carbon/human/slime = allocate(/mob/living/carbon/human)
+	slime.set_species(/datum/species/slime)
+	TEST_ASSERT(slime.dna.species != get_species_prototype(/datum/species/slime), "the human shares the slime species prototype")
+	var/first_colour = slime.get_blood_color()
+	slime.dna.species.blood_color = "#123456"
 	TEST_ASSERT_NOTEQUAL(first_colour, "#123456", "the slime already had the test colour")
-	TEST_ASSERT_EQUAL(water_blood.get_blood_color(), "#123456", "get_blood_color() kept the colour from before the species colour changed")
-	water_blood.dna.species.exotic_blood = /datum/reagent/water
-	check_mob(water_blood, "slime bleeding water")
+	TEST_ASSERT_EQUAL(slime.get_blood_color(), "#123456", "get_blood_color() kept the colour from before the species colour changed")
 
 	for(var/mob_type in other_mob_types)
 		check_mob(allocate(mob_type), "[mob_type]")

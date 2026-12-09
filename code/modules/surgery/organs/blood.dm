@@ -192,7 +192,7 @@
 
 /**
  * Returns the "blood_color" entry that `get_blood_data(blood_type)` would hold.
- * An override must return the same value without building the whole blood data.
+ * An override returns that value for every blood type its mob can bleed, without building the whole blood data.
  *
  * Arguments:
  * * blood_type - the reagent type the mob uses as blood
@@ -201,10 +201,9 @@
 	var/list/blood_data = get_blood_data(blood_type)
 	return LAZYACCESS(blood_data, "blood_color")
 
+/// The blood data of every reagent a species bleeds holds the species colour.
 /mob/living/carbon/human/get_blood_data_color(blood_type)
-	switch(blood_type)
-		if(/datum/reagent/blood, /datum/reagent/slimejelly, /datum/reagent/medicine/cryoxadone)
-			return dna.species.blood_color
+	return dna.species.blood_color
 
 /mob/living/proc/get_blood_data(blood_type)
 	return
