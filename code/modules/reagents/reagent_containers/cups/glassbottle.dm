@@ -764,7 +764,6 @@
 
 /obj/projectile/bullet/champagne_cork
 	name = "champagne cork"
-	gender = FEMALE
 	icon = 'icons/obj/drinks/drink_effects.dmi'
 	icon_state = "champagne_cork"
 	hitsound = 'sound/weapons/genhit.ogg'

@@ -347,7 +347,6 @@
 /obj/item/reagent_containers/cup/soda_cans/cola
 	name = "space cola"
 	desc = "Это кола. Нестареющая классика."
-	icon_state = "cola"
 	list_reagents = list(/datum/reagent/consumable/drink/cold/space_cola = 30)
 
 /obj/item/reagent_containers/cup/soda_cans/cola/get_ru_names()
