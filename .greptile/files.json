@@ -1,0 +1,100 @@
+{
+	"files": [
+		{
+			"path": "AGENTS.md",
+			"description": "Repo-wide rules for ss1984: build and CI checks, PR and changelog rules, DM rules, hard deletes, security, production quirks, what to review."
+		},
+		{
+			"path": "code/tests/AGENTS.md",
+			"description": "Unit test layout, allocate(), no client in tests, refcount() pattern, how CI runs tests.",
+			"scope": [
+				"code/tests/**"
+			]
+		},
+		{
+			"path": "tgui/AGENTS.md",
+			"description": "TGUI toolchain (Bun, Rspack, Biome, tgui-core) and UI rules for TypeScript; the DM-side ui_act rules are in the root AGENTS.md.",
+			"scope": [
+				"tgui/**",
+				"code/modules/tgui/**"
+			]
+		},
+		{
+			"path": "rust/AGENTS.md",
+			"description": "rustlibs crate: targets, tracked binaries built by !build_rust, FFI panic and input rules.",
+			"scope": [
+				"rust/**",
+				"code/__DEFINES/rust.dm"
+			]
+		},
+		{
+			"path": "SQL/AGENTS.md",
+			"description": "Schema change checklist and detailed query rules. The root AGENTS.md covers queries in all DM files.",
+			"scope": [
+				"SQL/**",
+				"code/controllers/subsystem/dbcore.dm",
+				"code/__DEFINES/configuration.dm",
+				"code/tests/test_sql.dm",
+				"config/example/dbconfig.txt",
+				"tools/ci/dbconfig.txt"
+			]
+		},
+		{
+			"path": ".github/CONTRIBUTING.md",
+			"description": "Contributor guide (Russian): DM conventions with examples, PR process, SQL and Rust workflow. Where it and AGENTS.md disagree, AGENTS.md and the CI linters win.",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/STYLE.md",
+			"description": "DM style guide with examples (spacing, paths, defines, multi-line code).",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/HARDDELETES.md",
+			"description": "How hard deletes happen and how to find and fix them.",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/AUTODOC.md",
+			"description": "Doc comment format for DM (dmdoc).",
+			"scope": [
+				"**/*.dm"
+			]
+		},
+		{
+			"path": ".github/guides/LOCALIZATION.md",
+			"description": "Russian localization rules: typography, text style, genderize/pluralize macros, ru_names.",
+			"scope": [
+				"**/*.dm",
+				"strings/**"
+			]
+		},
+		{
+			"path": ".github/guides/MC_tab.md",
+			"description": "What the MC tab in the status panel shows.",
+			"scope": [
+				"code/controllers/**"
+			]
+		},
+		{
+			"path": ".github/guides/TICK_ORDER.md",
+			"description": "Order of work inside a BYOND tick and how subsystems fit into it.",
+			"scope": [
+				"code/controllers/**"
+			]
+		},
+		{
+			"path": ".github/guides/OPTIMIZATION.md",
+			"description": "DM performance techniques for hot paths: as anything, caching, key-value loops, values_* procs, associative lookups.",
+			"scope": [
+				"**/*.dm"
+			]
+		}
+	]
+}
