@@ -45,6 +45,12 @@
 /datum/proc/can_vv_mark()
 	return TRUE
 
+/**
+ * Whether admins may delete this datum through View Variables, SDQL `DELETE` or a proc call.
+ *
+ * A type that returns FALSE also returns `QDEL_HINT_LETMELIVE` from `Destroy()` when `refuse_admin_proccall_delete(src)`
+ * does: an admin may call a proc that deletes its arguments.
+ */
 /datum/proc/can_vv_delete()
 	return TRUE
 
