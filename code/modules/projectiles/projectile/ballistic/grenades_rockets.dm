@@ -85,12 +85,12 @@
 
 /obj/projectile/bullet/a93mm_thermobaric/get_ru_names()
 	return alist(
-		NOMINATIVE = "84мм термобарическая граната",
-		GENITIVE = "84мм термобарической гранаты",
-		DATIVE = "84мм термобарической гранате",
-		ACCUSATIVE = "84мм термобарическую гранату",
-		INSTRUMENTAL = "84мм термобарической гранатой",
-		PREPOSITIONAL = "84мм термобарической гранате",
+		NOMINATIVE = "93мм термобарическая граната",
+		GENITIVE = "93мм термобарической гранаты",
+		DATIVE = "93мм термобарической гранате",
+		ACCUSATIVE = "93мм термобарическую гранату",
+		INSTRUMENTAL = "93мм термобарической гранатой",
+		PREPOSITIONAL = "93мм термобарической гранате",
 	)
 
 // MARK: 40mm
