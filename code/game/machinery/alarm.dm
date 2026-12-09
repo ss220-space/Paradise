@@ -71,6 +71,9 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/thermostat_state = FALSE
 
 	var/list/TLV = list()
+	/// Each gas in `TLV` with a lower limit, mapped to its danger level when the air holds none of it.
+	/// Built by `tlv_changed()`.
+	var/list/gas_minimum_dangers = list()
 
 	var/report_danger_level = TRUE
 
@@ -125,6 +128,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			tlv_collection[TLV_TEMPERATURE] = new /datum/tlv/server_temperature()
 
 	TLV = tlv_collection
+	tlv_changed()
 	if(!no_cycle_after)
 		mode = AALARM_MODE_CYCLE
 		apply_mode()
@@ -206,8 +210,6 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 		milla.invoke_async(src)
 
 	var/datum/gas_mixture/environment = location.get_air()
-	var/list/gas_data = environment.moles
-	var/GET_PP = R_IDEAL_GAS_EQUATION * environment.temperature() / environment.volume
 	var/datum/tlv/cur_tlv
 
 	cur_tlv = TLV[TLV_PRESSURE]
@@ -226,11 +228,8 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 	var/list/danger_levels = list()
 
-	for(var/gas_key, moles in gas_data)
-		var/partial_pressure = moles * GET_PP
-		cur_tlv = TLV[gas_key]
-		if(cur_tlv)
-			danger_levels += cur_tlv.get_danger_level(partial_pressure)
+	for(var/gas_key, gas_danger in gas_danger_levels(environment))
+		danger_levels += gas_danger
 
 	cur_tlv = TLV[TLV_TEMPERATURE]
 	var/temperature_dangerlevel = cur_tlv.get_danger_level(environment_temperature)
@@ -557,7 +556,6 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	var/temperature = environment.temperature()
 
 	var/total = environment.total_moles() || 1
-	var/GET_PP = R_IDEAL_GAS_EQUATION * temperature / environment.return_volume()
 
 	var/list/percentages = list()
 	var/list/danger = list()
@@ -569,14 +567,10 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	danger_levels += pressure_danger
 
 	for(var/gas_key, moles in gas_data)
-		var/percent = moles / total * 100
-		var/partial_pressure = moles * GET_PP
-		var/datum/tlv/cur_tlv = TLV[gas_key]
-		var/danger_level = cur_tlv ? cur_tlv.get_danger_level(partial_pressure) : 0
-
-		percentages[gas_key] = percent
-		danger[gas_key] = danger_level
-		danger_levels += danger_level
+		percentages[gas_key] = moles / total * 100
+	for(var/gas_key, gas_danger in gas_danger_levels(environment))
+		danger[gas_key] = gas_danger
+		danger_levels += gas_danger
 
 	var/datum/tlv/temp_tlv = TLV[TLV_TEMPERATURE]
 	var/temperature_danger = temp_tlv.get_danger_level(temperature)
@@ -595,6 +589,26 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	data["danger"] = danger
 
 	return data
+
+/// Danger level of every gas in the air the alarm has a limit for, and of every gas with a lower limit
+/// the air has none of: a room without oxygen must raise the alarm.
+/obj/machinery/alarm/proc/gas_danger_levels(datum/gas_mixture/environment)
+	var/list/gas_data = environment.moles
+	var/GET_PP = R_IDEAL_GAS_EQUATION * environment.temperature() / environment.return_volume()
+	// Gases the air holds overwrite their entry; the ones it lacks keep the level for no gas.
+	. = gas_minimum_dangers.Copy()
+	for(var/gas_key, moles in gas_data)
+		var/datum/tlv/gas_limit = TLV[gas_key]
+		if(gas_limit)
+			.[gas_key] = gas_limit.get_danger_level(moles * GET_PP)
+
+/// Call after `TLV` or any of its limits changes: rebuilds `gas_minimum_dangers`.
+/obj/machinery/alarm/proc/tlv_changed()
+	gas_minimum_dangers = list()
+	for(var/gas_key, gas_tlv in TLV)
+		var/datum/tlv/gas_limit = gas_tlv
+		if(ispath(gas_key, /datum/gas) && (gas_limit.min1 > 0 || gas_limit.min2 > 0))
+			gas_minimum_dangers[gas_key] = gas_limit.get_danger_level(0)
 
 /obj/machinery/alarm/proc/has_rcon_access(mob/user)
 	return user && (isAI(user) || allowed(user) || (obj_flags & EMAGGED) || rcon_setting == RCON_YES)
@@ -787,6 +801,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			else
 				newval = round(newval, 0.01)
 				tlv.vars[varname] = newval
+			tlv_changed()
 
 		if("atmos_alarm")
 			if(alarm_area.atmosalert(ATMOS_ALARM_DANGER, src))
