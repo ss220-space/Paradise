@@ -600,7 +600,7 @@
 	loc = to_swap.loc
 	to_swap.loc = selfloc
 
-/obj/structure/revenant_mirage/Destroy(force)
+/obj/structure/revenant_mirage/obj_break(damage_flag)
 	if(!explosion)
 		return ..()
 	revenant_fire_ring(src.loc, 3)
