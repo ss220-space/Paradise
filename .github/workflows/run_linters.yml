@@ -70,6 +70,10 @@ jobs:
           python tools/ci/check_grep.py
           python tools/ci/check_grep2.py
 
+      - name: Run Grep Check Self-Tests
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/test_check_grep2.py
+
       - name: Check Unescaped Brackets
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/catch_unescaped_brackets.py
@@ -117,6 +121,14 @@ jobs:
       - name: Check istype Macros Usage
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/check_istype_macros.py
+
+      - name: Check Signal Strings
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/check_signal_strings.py
+
+      - name: Check Client Atom Vars
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/check_client_atom_vars.py
 
       - name: Run DreamChecker
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
