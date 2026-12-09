@@ -142,7 +142,6 @@ GLOBAL_LIST_EMPTY(body_accessory_by_species)
 	icon_state = "plain"
 	allowed_species = list(SPECIES_MOTH)
 	has_behind = TRUE
-	var/is_open = FALSE
 	var/open_icon = 'icons/mob/sprite_accessories/moth/moth_wingsopen.dmi'
 
 /datum/body_accessory/wing/plain
