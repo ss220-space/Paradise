@@ -14,6 +14,8 @@
 #define SECURITY_CODE_GAMMA "gamma"
 #define SECURITY_CODE_EPSILON "epsilon"
 #define SECURITY_CODE_DELTA "delta"
+#define SECURITY_CODE_DELTA_AZ5 "delta_az5"
+#define SECURITY_CODE_DELTA_ROCKET "delta_rocket"
 
 // We separate the title define from logging.
 #define ANNOUNCE_DEFAULT_RU "Объявление."
@@ -56,5 +58,6 @@
 #define ANNOUNCE_ELECTRICAL_STORM "Электрический шторм."
 #define ANNOUNCE_DEBRIS "Обломки."
 #define ANNOUNCE_TITLE_CCDT "Департамент транспорта Центрального командования."
+#define ANNOUNCE_TITLE_DISPOSAL_EXPLOSION_RU "Предупреждение системы мусоропровода"
 
 #define ANNOUNCEMENT_COLORS list("default", "green", "blue", "pink", "yellow", "orange", "red", "purple", "grey", "white", "amber", "crimson", "cyan", "darkred", "black")

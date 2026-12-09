@@ -19,6 +19,8 @@
 #define CHANGETURF_IGNORE_AIR (1<<0) //! This flag prevents changeturf from gathering air from nearby turfs to fill the new turf with an approximation of local air
 #define CHANGETURF_KEEP_CABLING (1<<1) //! This flags prevents from cables being removed. Used in maploader only
 #define CHANGETURF_INHERIT_MOUNTS (1<<2) //! All objects attached to the turf don't fall off after transform
+#define CHANGETURF_SKIP_ATMOS_CONNECTIVITY (1<<3) //! AfterChange doesn't recalculate atmos connectivity: the caller does it itself once the turf's contents are final
+#define CHANGETURF_DEFER_STARLIGHT (1<<4) //! ChangeTurf and the lighting object it creates leave starlight alone: once all its turfs have changed, the caller must call update_starlight() on every space turf within 1 of each turf that turned into or out of space or into a cordon
 
 #define IS_OPAQUE_TURF(turf) (turf.directional_opacity == ALL_CARDINALS)
 

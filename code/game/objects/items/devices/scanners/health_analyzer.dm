@@ -89,6 +89,7 @@
 	P.header += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]<br>"
 	P.header += "Уровень повреждений: [span_color("[scan_data["damageLevels"]["oxy"]]", "#0080ff")] - [span_color("[scan_data["damageLevels"]["tox"]]", "green")] - [span_color("[scan_data["damageLevels"]["burn"]]", "#FF8000")] - [span_color("[scan_data["damageLevels"]["brute"]]", "red")]<br>"
 	P.header += "Температура тела: [scan_data["bodyTemperatureC"]] &deg;C ([scan_data["bodyTemperatureF"]] &deg;F)<br>"
+	P.header += "Внутренняя температура тела: [scan_data["coreTemperatureC"]] &deg;C ([scan_data["coreTemperatureF"]] &deg;F)<br>"
 	var/pulse_color = (scan_data["pulse_status"] == PULSE_NORM ? "#0080ff" : "red")
 	var/pulse_text = "[scan_data["pulse"]] уд/мин."
 	P.header += "Пульс: [span_color(pulse_text, pulse_color)]<br>"
@@ -388,8 +389,11 @@
 
 	data["bodyTemperatureC"] = "[H.bodytemperature-T0C]"
 	data["bodyTemperatureF"] = "[H.bodytemperature*1.8-459.67]"
+	data["coreTemperatureC"] = "[H.coretemperature - T0C]"
+	data["coreTemperatureF"] = "[H.coretemperature * 1.8 - 459.67]"
 	data["genes"] = H.gene_stability
 	data["DRN"] = DNR
+	data["hasIrradiated"] = HAS_TRAIT(H, TRAIT_IRRADIATED)
 
 	var/current_blood_type = H.get_blood_type()
 	if(current_blood_type)
@@ -503,7 +507,7 @@
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
 		if(!bodypart)
 			continue
-		var/limb = bodypart.declent_ru(PREPOSITIONAL)
+		var/limb = bodypart.declent_ru_base(PREPOSITIONAL)
 		if(bodypart.has_fracture())
 			var/list/check_list = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
 			if((bodypart.limb_zone in check_list) && !bodypart.is_splinted())
@@ -595,6 +599,7 @@
 	scan_data += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]"
 	scan_data += "Уровень повреждений: [span_color("[OX]", "#0080ff")] - [span_color("[TX]", "green")] - [span_color("[BU]", "#FF8000")] - [span_color("[BR]", "red")]"
 	scan_data += "Температура тела: [H.bodytemperature-T0C] &deg;C ([H.bodytemperature*1.8-459.67] &deg;F)"
+	scan_data += "Внутренняя температура тела: [H.coretemperature - T0C] &deg;C ([H.coretemperature * 1.8 - 459.67] &deg;F)"
 	if(H.timeofdeath && (H.stat == DEAD || HAS_TRAIT(H, TRAIT_FAKEDEATH)))
 		scan_data += "Время смерти: [station_time_timestamp("hh:mm:ss", H.timeofdeath)]"
 		var/tdelta = round(world.time - H.timeofdeath)
@@ -667,7 +672,7 @@
 		else if(H.getBrainLoss() >= 10)
 			scan_data += span_warning("Обнаружено значительное повреждение мозга.")
 	else
-		scan_data += span_warning(">Мозг не обнаружен.")
+		scan_data += span_warning("Мозг не обнаружен.")
 
 	SEND_SIGNAL(target, COMSIG_LIVING_HEALTHSCAN, scan_data, advanced, user, mode, tochat)
 
@@ -678,7 +683,7 @@
 		if(bodypart.has_fracture())
 			var/list/check_list = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
 			if((bodypart.limb_zone in check_list) && !bodypart.is_splinted())
-				scan_data += span_warning("Обнаружен перелом в [GLOB.body_zone[bodypart.limb_zone][PREPOSITIONAL]]")
+				scan_data += span_warning("Обнаружен перелом в [GLOB.body_zone[bodypart.limb_zone][PREPOSITIONAL]].")
 		if(bodypart.has_infected_wound())
 			scan_data += span_warning("Заражение в [GLOB.body_zone[bodypart.limb_zone][PREPOSITIONAL]].")
 

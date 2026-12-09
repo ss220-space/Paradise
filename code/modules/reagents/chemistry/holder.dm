@@ -406,34 +406,10 @@
 		return //Yup, no reactions here. No siree.
 
 	var/reaction_occured = FALSE
-	var/radius = 0
-	var/intensity = 0
-	var/duration = 0
-	var/supplemented = 0 //for determining fire shape. Intensifying chems add, moderating chems remove.
-	var/fire_penetrating = FALSE
-	var/intensityfire = 0
-	var/durationfire = 0
-	var/rangefire = 0 // Set to -1 if you want an infinite range
-	var/max_spec_volume = 20
-	var/list/supplements = list()
 	do
 		reaction_occured = FALSE
 		for(var/A in reagent_list) // Usually a small list
 			var/datum/reagent/R = A
-			if(R.chemfiresupp)
-				supplements += R
-				supplemented += R.intensitymod * R.volume
-				intensity += R.intensitymod * R.volume
-				duration += R.durationmod * R.volume
-				radius += R.radiusmod * R.volume
-				if(R.fire_penetrating && R.volume >= CHEM_FIRE_PENETRATION_THRESHOLD)
-					fire_penetrating = TRUE
-			if(R.chemfirescpec && R.volume > max_spec_volume)
-				max_spec_volume = R.volume
-				intensityfire = R.intensityfire
-				durationfire = R.durationfire
-				rangefire = R.rangefire // Set to -1 if you want an infinite range
-
 			for(var/reaction in GLOB.chemical_reactions_list[R.type]) // Was a big list but now it should be smaller since we filtered it with our reagent id
 				if(!reaction)
 					continue
@@ -449,7 +425,8 @@
 				var/min_temp = C.min_temp			//Minimum temperature required for the reaction to occur (heat to/above this)
 				var/max_temp = C.max_temp			//Maximum temperature allowed for the reaction to occur (cool to/below this)
 				for(var/B in C.required_reagents)
-					if(!has_reagent(B, C.required_reagents[B]))
+					var/datum/reagent/required_reagent = has_reagent(B, C.required_reagents[B])
+					if(!required_reagent)
 						break
 					if((B == /datum/reagent/blood) && (C.required_blood_group || C.required_blood_species))
 						if(C.required_blood_group)
@@ -459,7 +436,7 @@
 							if(!find_blood_species(C))
 								break
 					total_matching_reagents++
-					multipliers += round(get_reagent_amount(B) / C.required_reagents[B])
+					multipliers += round(required_reagent.volume / C.required_reagents[B])
 				for(var/B in C.required_catalysts)
 					if(has_reagent(B, C.required_catalysts[B]))
 						total_matching_catalysts++
@@ -487,6 +464,8 @@
 					if(!C.last_can_react_check(src))
 						continue
 					var/multiplier = min(multipliers)
+					if(multiplier < 1)
+						continue
 					var/preserved_data = null
 					for(var/B in C.required_reagents)
 						if(!preserved_data)
@@ -496,7 +475,6 @@
 					var/created_volume = C.result_amount*multiplier
 					if(C.result)
 						SSblackbox.record_feedback("tally", "chemical_reaction", C.result_amount * multiplier, C.result)
-						multiplier = max(multiplier, 1) //this shouldnt happen ...
 						add_reagent(C.result, C.result_amount*multiplier)
 						set_data(C.result, preserved_data)
 
@@ -525,21 +503,50 @@
 					reaction_occured = TRUE
 					break
 	while(reaction_occured)
-	if(trigger_volatiles && intensity > 0)
-		var/firecolor = mix_burn_colors(supplements)
-		clear_reagents()
-		combust(get_turf(my_atom), max(radius, rangefire), max(intensity, intensityfire), max(duration, durationfire), max(supplemented, intensityfire), firecolor, fire_penetrating)
+	if(trigger_volatiles)
+		var/list/combust_data = calc_combust_data()
+		if(combust_data)
+			clear_reagents()
+			combust(get_turf(my_atom), combust_data[COMBUST_DATA_RADIUS], combust_data[COMBUST_DATA_INTENSITY], combust_data[COMBUST_DATA_DURATION], combust_data[COMBUST_DATA_SUPPLEMENTED], combust_data[COMBUST_DATA_FIRECOLOR], combust_data[COMBUST_DATA_PENETRATING])
 		trigger_volatiles = FALSE
 	update_total()
 	return FALSE
 
-/datum/reagents/proc/combust(turf/sourceturf, radius, intensity, duration, supplemented, firecolor, fire_penetrating, flush_beaker = TRUE)
-	if(!sourceturf)
-		return
-	if(sourceturf.density || sourceturf.blocks_air)
-		return // Has recently exploded, so no explosion this time. Prevents instagib satchel charges.
+/datum/reagents/proc/calc_combust_data()
+	var/radius = 0
+	var/intensity = 0
+	var/duration = 0
+	var/supplemented = 0
+	var/fire_penetrating = FALSE
+	var/intensityfire = 0
+	var/durationfire = 0
+	var/rangefire = 0
+	var/max_spec_volume = 20
+	var/list/supplements = list()
 
-	var/flameshape = FLAMESHAPE_DEFAULT
+	for(var/datum/reagent/reagent as anything in reagent_list)
+		var/reagent_volume = reagent.volume
+		if(reagent.chemfiresupp)
+			supplements += reagent
+			supplemented += reagent.intensitymod * reagent_volume
+			intensity += reagent.intensitymod * reagent_volume
+			duration += reagent.durationmod * reagent_volume
+			radius += reagent.radiusmod * reagent_volume
+			if(reagent.fire_penetrating && reagent_volume >= CHEM_FIRE_PENETRATION_THRESHOLD)
+				fire_penetrating = TRUE
+		if(reagent.chemfirescpec && reagent_volume > max_spec_volume)
+			max_spec_volume = reagent_volume
+			intensityfire = reagent.intensityfire
+			durationfire = reagent.durationfire
+			rangefire = reagent.rangefire
+
+	radius = max(radius, rangefire)
+	intensity = max(intensity, intensityfire)
+	duration = max(duration, durationfire)
+	supplemented = max(supplemented, intensityfire)
+
+	if(intensity <= 0)
+		return null
 
 	// some upper and lower limits
 	if(radius <= min_fire_rad)
@@ -554,6 +561,23 @@
 		duration = min_fire_dur
 	else if(duration >= max_fire_dur)
 		duration = max_fire_dur
+
+	return list(
+		COMBUST_DATA_RADIUS = radius,
+		COMBUST_DATA_INTENSITY = intensity,
+		COMBUST_DATA_DURATION = duration,
+		COMBUST_DATA_SUPPLEMENTED = supplemented,
+		COMBUST_DATA_FIRECOLOR = mix_burn_colors(supplements),
+		COMBUST_DATA_PENETRATING = fire_penetrating,
+	)
+
+/datum/reagents/proc/combust(turf/sourceturf, radius, intensity, duration, supplemented, firecolor, fire_penetrating, flush_beaker = TRUE)
+	if(!sourceturf)
+		return
+	if(sourceturf.density || sourceturf.blocks_air)
+		return // Has recently exploded, so no explosion this time. Prevents instagib satchel charges.
+
+	var/flameshape = FLAMESHAPE_DEFAULT
 
 	// shape
 	if(supplemented > 0 && intensity > CHEM_FIRE_STAR_THRESHOLD)
@@ -575,7 +599,7 @@
 
 	reagent.fire_penetrating = fire_penetrating
 
-	new /obj/flamer_fire(sourceturf, reagent, radius, FALSE, flameshape)
+	new /obj/flamer_fire(sourceturf, reagent, radius, null, flameshape)
 
 /datum/reagents/proc/floor_reagent(reagent)
 	for(var/A in reagent_list)
@@ -960,41 +984,6 @@
 		trans_data["diseases"] = temp
 	return trans_data
 
-/datum/reagents/proc/generate_taste_message(minimum_percent = TASTE_SENSITIVITY_NORMAL, mob/living/user)
-	var/list/out = list()
-	var/list/reagent_tastes = list() //in the form reagent_tastes["descriptor"] = strength
-	//mobs should get this message when either they cannot taste, the tastes are all too weak for them to detect, or the tastes somehow don't have any strength
-	var/no_taste_text = "вкус чего-то неописуемого"
-	if(minimum_percent > 100)
-		return no_taste_text
-	for(var/datum/reagent/R in reagent_list)
-		if(!R.taste_mult)
-			continue
-		var/list/taste_amount = R.taste_amplification(user)
-		for(var/taste_desc in taste_amount)
-			reagent_tastes[taste_desc] += taste_amount[taste_desc]
-	//deal with percentages
-	//TODO: may want to sort these from strong to weak
-	var/total_taste = counterlist_sum(reagent_tastes)
-	if(total_taste <= 0)
-		return no_taste_text
-	for(var/taste_desc in reagent_tastes)
-		var/percent = (reagent_tastes[taste_desc] / total_taste) * 100
-		if(percent < minimum_percent) //the lower the minimum percent, the more sensitive the message is
-			continue
-		var/intensity_desc = "едва заметный привкус"
-		if(percent > minimum_percent * 3 && percent != 100)
-			intensity_desc = "привкус"
-		else if(percent > minimum_percent * 2 || percent == 100)
-			intensity_desc = ""
-
-		if(intensity_desc != "")
-			out += "[intensity_desc] [taste_desc]"
-		else
-			out += "вкус [taste_desc]"
-
-	return russian_list(out, no_taste_text)
-
 ///////////////////////////////////////////////////////////////////////////////////
 
 // Convenience proc to create a reagents holder for an atom
@@ -1112,3 +1101,14 @@
 	//assemble all the pieces
 	var/finalcolor = rgb(red, green, blue)
 	return finalcolor
+
+//================================TASTE===================================================
+/**
+ * Returns what this holder's reagents taste like
+ *
+ * Arguments:
+ * * mob/living/taster - who is doing the tasting. Some mobs can pick up specific flavours.
+ * * minimum_percent - the lower the minimum percent, the more sensitive the message is.
+ */
+/datum/reagents/proc/generate_taste_message(mob/living/taster, minimum_percent)
+	return generate_reagents_taste_message(reagent_list, taster, minimum_percent)

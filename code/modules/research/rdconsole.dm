@@ -154,8 +154,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return_name = "Пластитановое стекло"
 		else
 			var/datum/reagent/our_reagent = GLOB.chemical_reagents_list[return_name]
-			if(our_reagent && initial(our_reagent.id) == return_name)
-				return_name = initial(our_reagent.name)
+			if(our_reagent)
+				return_name = our_reagent.name
 	return capitalize(return_name)
 
 /obj/machinery/computer/rdconsole/get_ru_names()
@@ -277,14 +277,16 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 	return ..()
 
-/obj/machinery/computer/rdconsole/emag_act(mob/user)
-	if(!emagged)
-		add_attack_logs(user, src, "emagged")
-		playsound(src.loc, 'sound/effects/sparks4.ogg', 75, TRUE)
-		req_access = list()
-		emagged = TRUE
-		if(user)
-			balloon_alert_to_viewers("искрит и жужжит!", "протоколы безопасности взломаны")
+/obj/machinery/computer/rdconsole/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
+		return FALSE
+	obj_flags |= EMAGGED
+	playsound(loc, 'sound/effects/sparks4.ogg', 75, TRUE)
+	req_access = list()
+	if(user)
+		balloon_alert_to_viewers("искрит и жужжит!", "протоколы безопасности взломаны")
+	return TRUE
 
 /obj/machinery/computer/rdconsole/proc/valid_nav(next_menu, next_submenu)
 	switch(next_menu)
@@ -323,6 +325,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	else if(t_disk?.stored)
 		var/datum/tech/tech_copy = t_disk.stored.copyTech()
 		files.AddTech2Known(tech_copy)
+		files.RefreshResearch()
 	SStgui.update_uis(src)
 	griefProtection() //Update centcom too
 
@@ -359,6 +362,14 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(linked_imprinter)
 		linked_imprinter.update_components_list()
 	SStgui.update_uis(src)
+
+/// Sets every tech in the console's own research to level 1 and forgets its designs, then refreshes, which brings back the designs level 1 allows.
+/obj/machinery/computer/rdconsole/proc/wipe_research()
+	for(var/tech_id, tech in files.known_tech)
+		var/datum/tech/known = tech
+		known.level = 1
+	files.known_designs.Cut()
+	files.RefreshResearch()
 
 /obj/machinery/computer/rdconsole/proc/find_devices()
 	SyncRDevices()
@@ -435,6 +446,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				if(new_level)
 					tech_log += "[T] [new_level], "
 					actually_increased = TRUE
+			if(actually_increased)
+				files.RefreshResearch()
 			if(tech_log && user)
 				investigate_log("[user] increased tech deconstructing [linked_destroy.loaded_item]: [tech_log]. ", INVESTIGATE_RESEARCH)
 
@@ -600,7 +613,10 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 	for(var/print_index in 1 to amount)
 		var/obj/new_item = new being_built.build_path(!user ? src : machine.loc)
+		if(QDELETED(new_item))
+			continue
 
+		new_item.scatter_atom()
 		if(istype(new_item, /obj/item/storage/backpack/holding) && user)
 			new_item.investigate_log("built by [key_name_log(user)]", INVESTIGATE_ENGINE)
 
@@ -623,7 +639,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				PREPOSITIONAL = "защищённом кейсе ([real_item_ru_name])"
 			)
 			lockbox.origin_tech = real_item.origin_tech
-			lockbox.req_access = being_built.access_requirement
+			var/list/design_access = being_built.access_requirement
+			lockbox.req_access = design_access?.Copy()
 			lockbox.w_class = real_item.w_class > lockbox.w_class ? real_item.w_class : lockbox.w_class
 			var/list/lockbox_access
 			for(var/access_id in lockbox.req_access)
@@ -1044,8 +1061,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 /obj/machinery/computer/rdconsole/ui_data(mob/user)
 	var/list/data = list()
-
-	files.RefreshResearch()
 
 	data["menu"] = menu
 	data["submenu"] = submenu

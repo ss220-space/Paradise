@@ -2,9 +2,7 @@
 	name = "exterior hull plating"
 	desc = "Sturdy exterior hull plating that separates you from the uncaring vacuum of space."
 	icon_state = "regular_hull"
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/engine/hull/rcd_deconstruct_act(mob/user, obj/item/rcd/our_rcd)
 	balloon_alert(user, "нельзя деконструировать!")

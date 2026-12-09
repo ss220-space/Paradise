@@ -62,9 +62,8 @@
 		opened = TRUE
 		to_chat(user, span_notice("You open the [src]."))
 		update_icon(UPDATE_ICON_STATE)
-		return ..()
 	else
-		return
+		return ..()
 
 /obj/item/reagent_containers/food/snacks/attack(mob/living/carbon/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	if(!iscarbon(target) || (user.a_intent == INTENT_HARM && force))
@@ -260,6 +259,7 @@
 	for(var/i = 1 to (slices_num - slices_lost))
 		var/obj/slice = new slice_path(loc)
 		reagents.trans_to(slice, reagents_per_slice)
+		slice.scatter_atom()
 	qdel(src)
 
 ////////////////////////////////////////////////////////////////////////////////

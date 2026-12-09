@@ -151,16 +151,19 @@
 	remove_prescription(user)
 	return TRUE
 
-/obj/item/clothing/glasses/visor_toggling(mob/user)
+/obj/item/clothing/glasses/visor_toggling()
 	. = ..()
-	if(!.)
-		return .
 	if(visor_vars_to_toggle & VISOR_VISIONFLAGS)
 		vision_flags ^= initial(vision_flags)
 	if(visor_vars_to_toggle & VISOR_DARKNESSVIEW)
 		see_in_dark ^= initial(see_in_dark)
 	if(visor_vars_to_toggle & VISOR_INVISVIEW)
 		invis_view ^= initial(invis_view)
+
+/obj/item/clothing/glasses/adjust_visor(mob/living/user)
+	. = ..()
+	if(. && !user.is_in_hands(src) && (visor_vars_to_toggle & (VISOR_INVISVIEW)))
+		user.update_sight()
 
 // MARK: Prescription Glasses
 /obj/item/clothing/glasses/regular
@@ -344,14 +347,13 @@
 /obj/item/clothing/glasses/sunglasses/lasers/equipped(mob/user, slot, initial = FALSE) //grant them laser eyes upon equipping it.
 	. = ..()
 	if(slot == ITEM_SLOT_EYES)
-		ADD_TRAIT(user, TRAIT_LASEREYES, UNIQUE_TRAIT_SOURCE(src))
-		user.update_mutations()
+		user.AddSpell(new /datum/action/cooldown/spell/pointed/projectile/lasereyes)
+	else
+		user.RemoveSpell(/datum/action/cooldown/spell/pointed/projectile/lasereyes)
 
 /obj/item/clothing/glasses/sunglasses/lasers/dropped(mob/living/user, slot, silent = FALSE)
 	. = ..()
-	if(slot == ITEM_SLOT_EYES)
-		REMOVE_TRAIT(user, TRAIT_LASEREYES, UNIQUE_TRAIT_SOURCE(src))
-		user.update_mutations()
+	user.RemoveSpell(/datum/action/cooldown/spell/pointed/projectile/lasereyes)
 
 /obj/item/clothing/glasses/sunglasses/blindfold
 	name = "blindfold"
@@ -852,7 +854,7 @@
 	AddElement(/datum/element/right_click_mapper/attack_self, "Переключить [declent_ru(ACCUSATIVE)]")
 
 /obj/item/clothing/glasses/welding/attack_self(mob/user)
-	weldingvisortoggle(user)
+	adjust_visor(user)
 
 /obj/item/clothing/glasses/welding/superior
 	name = "superior welding goggles"

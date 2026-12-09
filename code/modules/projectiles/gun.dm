@@ -99,6 +99,8 @@
 
 	/// Dynamic asset cache for gun modification
 	var/datum/asset/simple/gun_modification/gun_modification_asset
+	/// Fix gun modification win double icon generation with signal
+	var/gun_modification_ignore_overlay_signal = FALSE
 
 /*
  * Gun modules
@@ -160,6 +162,7 @@
 	///How long it takes for weapons that have spooled-up to reset back to the original firing speed
 	var/windup_spindown = 3 SECONDS
 	var/datum/looping_sound/sound_loop
+	var/static_gun = FALSE
 
 	///windup delay before shots. USE ONLY WITH SEMI_AUTO guns
 	///Delay for the gun winding up before firing.
@@ -223,6 +226,8 @@
 	return .
 
 /obj/item/gun/Destroy()
+	SStgui.close_uis(src)
+	UnregisterSignal(src, COMSIG_ATOM_UPDATE_OVERLAYS)
 	QDEL_NULL(gun_light)
 	for(var/attachment in attachments_by_slot)
 		if(!attachments_by_slot[attachment])
@@ -467,10 +472,10 @@
 	if(!scope_fire && object.IsReachableBy(user, reach) && start_attack_chain_check(user, object)) //Dealt with by attack code
 		return
 
-	if(!isgun(user.get_active_hand())) // If the object in our active hand is not a gun, abort
+	if(!isgun(user.get_active_hand()) && !static_gun) // If the object in our active hand is not a gun, abort
 		return
 
-	if(!user.is_in_active_hand(src) && user.a_intent != INTENT_HARM)
+	if(!user.is_in_active_hand(src) && user.a_intent != INTENT_HARM && !static_gun)
 		return
 
 	if(!HAS_TRAIT(user, TRAIT_BADASS) && weapon_weight == WEAPON_HEAVY && (user.get_inactive_hand() || !user.has_inactive_hand() || (user.pulling && user.pull_hand != PULL_WITHOUT_HANDS)))
@@ -482,7 +487,7 @@
 		return
 
 	if(gun_on_cooldown(user))
-		return
+		return TRUE
 
 	if(!can_trigger_gun(user))
 		return
@@ -494,7 +499,6 @@
 
 	if(QDELETED(object))
 		return
-
 
 	calculate_target(object, user, params)
 	if(gun_firemode == GUN_FIREMODE_SEMIAUTO)
@@ -525,11 +529,10 @@
 
 /obj/item/gun/proc/calculate_target(atom/over_object, mob/user, params)
 	SIGNAL_HANDLER
-	if(istype(over_object, /atom/movable/screen/fullscreen/cursor_catcher/scope))
-		var/atom/movable/screen/fullscreen/cursor_catcher/scope/scope = over_object
-		var/turf/target = scope.crosshair_turf
-		set_target(get_scope_target(target, over_object))
-		modifiers = params2list(scope.mouse_params)
+	var/turf/target_overrite = over_object.get_get_click_overrite_turf(real = TRUE)
+	if(target_overrite)
+		set_target(get_scope_target(target_overrite, over_object))
+		modifiers = over_object.get_get_click_overrite_params()
 		return
 	set_target(get_turf_on_clickcatcher(over_object, gun_user, params))
 	modifiers = params2list(params)
@@ -602,6 +605,12 @@
 	bonus_spread = 0
 	if(dual_wield && !(gun_user && HAS_TRAIT(gun_user, TRAIT_BADASS)))
 		bonus_spread += accuracy.dual_wield_spread * weapon_weight
+	var/mob/living/user = gun_user
+	if(user)
+		var/is_left_hand = user.l_hand == src
+		bonus_spread += user.get_fracture_spread_bonus(is_left_hand)
+		if(user.buckled)
+			bonus_spread += user.buckled.buckle_bonus_spread
 	//CLOWN CHECK
 	if(gun_user && (HAS_TRAIT(gun_user, TRAIT_CLUMSY) || !gun_user.check_brain_for_complex_interactions()))
 		bonus_spread += 75
@@ -668,6 +677,9 @@
 	SHOULD_CALL_PARENT(TRUE)
 	var/response = SEND_SIGNAL(src, COMSIG_GUN_CHECK_CAN_SHOOT, user)
 	return !(response & GUN_CHECK_CANCEL_ATTACK)
+
+/obj/item/gun/proc/can_shoot_in_target()
+	return TRUE
 
 /obj/item/gun/proc/shoot_with_empty_chamber(mob/living/user)
 	playsound(user, 'sound/weapons/empty.ogg', 100, TRUE)
@@ -775,6 +787,8 @@
 	var/atom/target = src.target
 	if(!target)
 		return NONE
+	if(!can_shoot_in_target())
+		return NONE
 	if(fire_cd)
 		return NONE
 	var/bonus_spread = src.bonus_spread
@@ -785,11 +799,6 @@
 
 	if(chambered)
 		chambered.leave_residue(user)
-
-	var/is_left_hand = user.l_hand == src
-	bonus_spread += user.get_fracture_spread_bonus(is_left_hand)
-	if(user.buckled)
-		bonus_spread += 45
 
 	SEND_SIGNAL(src, COMSIG_GUN_FIRED, user, target)
 	gun_user?.hud_used?.update_ammo_hud(src, get_display_ammo_count())
@@ -1209,4 +1218,8 @@
 	if(var_name == NAMEOF(src, target))
 		set_target(var_value)
 		return TRUE
-	. = ..()
+	return ..()
+/obj/item/gun/proc/drop_all_modules(mob/user)
+	for(var/slot, module in attachments_by_slot)
+		var/obj/item/gun_module/typed_module = module
+		typed_module?.detach_without_check(src, user, force = TRUE, put_in_hands = FALSE, instant = TRUE)
