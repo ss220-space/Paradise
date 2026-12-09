@@ -43,6 +43,8 @@
 	var/protolathe_name
 	/// If TRUE, logistics counts stack.amount (sheets, ore). If FALSE, one stack object is one unit/
 	var/logistics_count_amount = FALSE
+	/// Whether this stack can be used to craft while held in a magnetic gripper.
+	var/can_craft_in_gripper = FALSE
 
 /obj/item/stack/Initialize(mapload, new_amount, merge = TRUE)
 	if(new_amount != null)
@@ -303,6 +305,15 @@
 
 	recipe.post_build(user, material, result)
 	return TRUE
+
+/// Returns a callback that must stay valid while a recipe is being built, or null if no extra check is needed.
+/obj/item/stack/proc/get_build_check(mob/user)
+	if(!can_craft_in_gripper)
+		return null
+	var/obj/item/gripper/gripper = loc
+	if(!istype(gripper))
+		return null
+	return CALLBACK(gripper, TYPE_PROC_REF(/obj/item/gripper, can_use_recipes), user, src)
 
 /**
  * Recursively builds the recipes data for the given list of recipes, iterating through each recipe.
