@@ -20,8 +20,8 @@ SUBSYSTEM_DEF(donations)
 
 /datum/controller/subsystem/donations/vv_edit_var(var_name, var_value)
 	if(!check_rights(R_PERMISSIONS))
-		log_and_message_admins("trying to replace [var_name] with [var_value] without R_PERMISSIONS.")
-		return
+		log_and_message_admins("trying to replace [html_encode(var_name)] with [html_encode("[var_value]")] without R_PERMISSIONS.")
+		return FALSE
 	. = ..()
 
 /datum/controller/subsystem/donations/OnConfigLoad()
