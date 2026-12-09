@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Box, Button, Image, Section, Stack } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 import { useBackend, useLocalState } from '../backend';
@@ -29,16 +30,16 @@ export function PaperBundle(props) {
   } = data;
 
   const writeMode = !is_photo && canEdit(held_item_details);
+  const [inputFieldData, setInputFieldData] = useLocalState(
+    'inputFieldData',
+    {},
+  );
 
-  if (!writeMode) {
-    const [inputFieldData, setInputFieldData] = useLocalState(
-      'inputFieldData',
-      {},
-    );
+  useEffect(() => {
     if (Object.keys(inputFieldData).length) {
       setInputFieldData({});
     }
-  }
+  }, [bundle_page, writeMode]);
 
   return (
     <Window

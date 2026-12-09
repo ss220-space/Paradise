@@ -102,7 +102,6 @@
 		return
 
 	switch(action)
-		// Take the object out
 		if("remove_object")
 			var/obj/item/content = locateUID(params["ref"])
 			if(istype(content) && (content.loc == src) && in_range(src, user))

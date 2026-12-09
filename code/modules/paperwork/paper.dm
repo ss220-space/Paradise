@@ -30,6 +30,9 @@
 	item_flags = SKIP_FANTASY_ON_SPAWN
 	custom_materials = list(/datum/material/paper = HALF_SHEET_MATERIAL_AMOUNT / 2)
 */
+	var/paper_width
+	var/paper_height
+
 	/// Lazylist of raw, unsanitised, unparsed text inputs that have been made to the paper.
 	var/list/datum/paper_input/raw_text_inputs
 	/// Lazylist of all raw stamp data to be sent to tgui.
@@ -674,8 +677,16 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	static_data["default_pen_color"] = COLOR_BLACK
 	static_data["signature_font"] = FOUNTAIN_PEN_FONT
 
+	static_data["paper_width"] = paper_width
+	static_data["paper_height"] = paper_height
 	return static_data
 
+/**
+ * Serializes the paper's current contents, input fields, stamps, color, and name into an associative list.
+ * Used to pass paper data to TGUI or to duplicate/transfer the paper's state via `write_from_data()`.
+ *
+ * Returns a `/list` containing serialized text inputs, field inputs, stamps, paper color, and sanitized name.
+ */
 /obj/item/paper/proc/convert_to_data()
 	var/list/data = list()
 
@@ -696,6 +707,13 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 	return data
 
+/**
+ * Populates the paper with text entries, filled input fields, stamps, color, and name from a serialized data list.
+ * Typically used to restore or copy a paper created via `convert_to_data()`.
+ *
+ * Arguments:
+ * * data - An associative `/list` structured like the output of `convert_to_data()`.
+ */
 /obj/item/paper/proc/write_from_data(list/data)
 	for(var/list/input as anything in data[LIST_PAPER_RAW_TEXT_INPUT])
 		add_raw_text(input[LIST_PAPER_RAW_TEXT], input[LIST_PAPER_FONT], input[LIST_PAPER_FIELD_COLOR], input[LIST_PAPER_BOLD], input[LIST_PAPER_ADVANCED_HTML])
@@ -807,6 +825,10 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			log_paper("[key_name(user)] wrote to [name]: \"[paper_input]\"")
 			to_chat(user, "You have added to your paper masterpiece!")
 
+			if(is_pen(holding))
+				var/obj/item/pen/holding_pen = holding
+				holding_pen.on_write(src, user)
+
 			update_static_data_for_all_viewers()
 			update_appearance()
 			return TRUE
@@ -837,9 +859,15 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 			for(var/field_key in field_data)
 				var/field_text = field_data[field_key]
-				var/text_length = length_char(field_text)
 				if(!istext(field_text))
 					return TRUE
+
+				var/field_num = text2num(field_key)
+				if(isnull(field_num) || field_num < 0 || field_num >= input_field_count || "[round(field_num)]" != field_key)
+					log_paper("[key_name(user)] tried to write to invalid field [field_key] (when the paper only has [input_field_count] fields) with the following text: [field_text]")
+					return TRUE
+
+				var/text_length = length_char(field_text)
 				if(text_length > MAX_PAPER_INPUT_FIELD_LENGTH)
 					log_paper("[key_name(user)] tried to write to field [field_key] with text over the max limit ([text_length] out of [MAX_PAPER_INPUT_FIELD_LENGTH]) with the following text: [field_text]")
 					return TRUE
@@ -852,6 +880,10 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 					log_paper("[key_name(user)] ")
 
 				log_paper("[key_name(user)] wrote to field [field_key] of [name]: \"[field_text]\"")
+
+			if(is_pen(holding))
+				var/obj/item/pen/holding_pen = holding
+				holding_pen.on_write(src, user)
 
 			update_static_data_for_all_viewers()
 			return TRUE
@@ -912,6 +944,12 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			if(!input_element)
 				return TRUE
 
+			if(!user.Adjacent(src))
+				return TRUE
+
+			if(!user.can_write(holding))
+				return TRUE
+
 			switch(input_element)
 				if(sign_text)
 					input_element = "\[sign\]"
@@ -932,6 +970,11 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			playsound(src, SFX_WRITING_PEN, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, SOUND_FALLOFF_EXPONENT + 3, ignore_walls = FALSE)
 
 			add_field_input(field_id, input_element, writing_implement_data["font"], writing_implement_data["color"], writing_implement_data["use_bold"], user.real_name)
+
+			if(is_pen(holding))
+				var/obj/item/pen/holding_pen = holding
+				holding_pen.on_write(src, user)
+
 			update_static_data_for_all_viewers()
 			return TRUE
 
@@ -956,32 +999,37 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 	return total_length
 
-/// Get a single string representing the text on a page
+/// Get a single HTML string representing the formatted text and filled fields on a page
 /obj/item/paper/proc/get_raw_text()
-	var/paper_contents = ""
+	var/list/html_parts = list()
+
+	var/list/field_values = list()
+	for(var/datum/paper_field/field as anything in raw_field_input_data)
+		var/val = field.field_data?.raw_text
+		if(!isnull(val))
+			field_values["[field.field_index]"] = "<font face=\"[field.field_data.font]\" color=\"[field.field_data.colour]\">[field.field_data.bold ? "<b>[val]</b>" : val]</font>"
+
+	var/static/regex/field_regex = new(@"\[_+\]", "g")
+	var/current_index = 0
+
 	for(var/datum/paper_input/line as anything in raw_text_inputs)
-		paper_contents += line.raw_text + "/"
-
-	if(LAZYLEN(raw_field_input_data))
-		var/static/regex/field_regex = new(@"\[_+\]", "g")
-		var/list/field_values = list()
-		for(var/datum/paper_field/field as anything in raw_field_input_data)
-			field_values["[field.field_index]"] = field.field_data?.raw_text
-
-		var/current_index = 0
+		var/text_part = line.raw_text
 		var/search_pos = 1
-		while(field_regex.Find(paper_contents, search_pos))
+		while(field_regex.Find(text_part, search_pos))
 			var/val = field_values["[current_index]"]
 			if(!isnull(val))
-				var/before = copytext(paper_contents, 1, field_regex.index)
-				var/after = copytext(paper_contents, field_regex.next)
-				paper_contents = "[before][val][after]"
+				var/before = copytext(text_part, 1, field_regex.index)
+				var/after = copytext(text_part, field_regex.next)
+				text_part = "[before][val][after]"
 				search_pos = length(before) + length(val) + 1
 			else
 				search_pos = field_regex.next
 			current_index++
 
-	return paper_contents
+		text_part = replacetext(text_part, "\n", "<br>")
+		html_parts += "<font face=\"[line.font]\" color=\"[line.colour]\">[line.bold ? "<b>[text_part]</b>" : text_part]</font>"
+
+	return html_parts.Join("<br>")
 
 /obj/item/paper/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ..()
@@ -1023,11 +1071,6 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 /obj/item/paper/attack_self(mob/user)
 	ui_interact(user)
-
-/obj/item/paper/fire_act(exposed_temperature, exposed_volume)
-	..()
-	if(!(resistance_flags & FIRE_PROOF))
-		default_raw_text = "<i>Heat-curled corners and sooty words offer little insight. Whatever was once written on this page has been rendered illegible through fire.</i>"
 
 /obj/item/paper/proc/stamp(obj/item/stamp/stamp_target)
 	var/stamp_state

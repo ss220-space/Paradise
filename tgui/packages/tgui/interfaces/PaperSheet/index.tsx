@@ -7,7 +7,13 @@ import type { PaperContext } from './types';
 
 export function PaperSheet(props) {
   const { data } = useBackend<PaperContext>();
-  const { paper_color, paper_name, held_item_details } = data;
+  const {
+    paper_color,
+    paper_name,
+    held_item_details,
+    paper_width,
+    paper_height,
+  } = data;
 
   const writeMode = canEdit(held_item_details);
 
@@ -25,8 +31,8 @@ export function PaperSheet(props) {
     <Window
       title={paper_name}
       theme="paper"
-      width={420}
-      height={500 + (writeMode ? TEXTAREA_INPUT_HEIGHT : 0)}
+      width={paper_width || 420}
+      height={(paper_height || 500) + (writeMode ? TEXTAREA_INPUT_HEIGHT : 0)}
     >
       <Window.Content backgroundColor={paper_color}>
         <PrimaryView />

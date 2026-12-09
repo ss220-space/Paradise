@@ -169,13 +169,11 @@
 		return
 
 	switch(action)
-		// Take item out
 		if("remove")
 			var/obj/item/item = locateUID(params["ref"])
 			if(istype(item) && item.loc == src)
 				remove_item(item, user)
 			. = TRUE
-		// Inspect the item
 		if("examine")
 			var/obj/item/item = locateUID(params["ref"])
 			if(istype(item))

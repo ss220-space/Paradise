@@ -629,6 +629,17 @@
 
 	return input_text
 
+/**
+ * Sanitizes raw user input and converts BBCode-style pencode tags into TGUI-compatible HTML and field placeholders.
+ * Strips all formatting tags if written with a crayon.
+ *
+ * Arguments:
+ * * input_text - The raw text string entered by the user.
+ * * user_mob - The `/mob` writing the text (used to resolve dynamic tags like `[sign]`, `[gender]`, and `[species]`).
+ * * pen_item - Optional `/obj/item/pen` (or crayon) used to write; if it is a crayon, formatting tags are stripped.
+ *
+ * Returns the sanitized and formatted string ready for TGUI rendering.
+ */
 /proc/pencode_to_tgui(input_text, mob/user_mob, obj/item/pen/pen_item = null)
 	if(!input_text)
 		return ""

@@ -12,6 +12,8 @@ export type PaperContext = {
   sanitize_text: boolean;
   signature_font: string;
   user_name: string;
+  paper_width?: number;
+  paper_height?: number;
 
   // ui_data
   held_item_details?: WritingImplement;

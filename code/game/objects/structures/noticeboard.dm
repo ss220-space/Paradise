@@ -28,7 +28,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/noticeboard, 32, 32)
 	if(mapload)
 		find_and_mount_on_atom()
 
-//attaching papers!!
 /obj/structure/noticeboard/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!istype(tool, /obj/item/paper) && !istype(tool, /obj/item/photo))
 		return NONE

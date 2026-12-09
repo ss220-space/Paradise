@@ -48,7 +48,6 @@
 	else if(top_paper)
 		. += span_notice("Right-click to remove [top_paper].")
 
-/// Take out the topmost paper
 /obj/item/clipboard/proc/remove_paper(obj/item/paper/paper, mob/user)
 	if(!istype(paper))
 		return
@@ -105,7 +104,6 @@
 
 /obj/item/clipboard/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/paper))
-		//Add paper into the clipboard
 		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ITEM_INTERACT_BLOCKING
 		if(top_paper)
@@ -117,7 +115,6 @@
 		return ITEM_INTERACT_SUCCESS
 
 	if(is_pen(tool) && !containedpen)
-		//Add a pen into the clipboard, attack (write) if there is already one
 		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ITEM_INTERACT_BLOCKING
 		containedpen = tool
@@ -125,7 +122,6 @@
 		update_appearance()
 		return ITEM_INTERACT_SUCCESS
 
-	// Always label the clipboard so all of the papers don't have to be taken out.
 	if(istype(tool, /obj/item/hand_labeler))
 		return tool.interact_with_atom(src, user)
 
@@ -148,7 +144,6 @@
 		ui.open()
 
 /obj/item/clipboard/ui_data(mob/user)
-	// prepare data for TGUI
 	var/list/data = list()
 	data["pen"] = "[containedpen]"
 	data["integrated_pen"] = integrated_pen
@@ -177,7 +172,6 @@
 		return
 
 	switch(action)
-		// Take the pen out
 		if("remove_pen")
 			if(containedpen)
 				if(!integrated_pen)
@@ -185,20 +179,17 @@
 				else
 					to_chat(user, span_warning("You can't seem to find a way to remove [src]'s [containedpen]."))
 				. = TRUE
-		// Take paper out
 		if("remove_paper")
 			var/obj/item/paper/paper = locateUID(params["ref"])
 			if(istype(paper) && paper.loc == src)
 				remove_paper(paper, user)
 				. = TRUE
-		// Look at (or edit) the paper
 		if("edit_paper")
 			var/obj/item/paper/paper = locateUID(params["ref"])
 			if(istype(paper) && paper.loc == src)
 				paper.ui_interact(user)
 				update_icon()
 				. = TRUE
-		// Move paper to the top
 		if("move_top_paper")
 			var/obj/item/paper/paper = locateUID(params["ref"])
 			if(istype(paper) && paper.loc == src)
@@ -206,7 +197,6 @@
 				to_chat(user, span_notice("You move [paper] to the top."))
 				update_icon()
 				. = TRUE
-		// Rename the paper (it's a verb)
 		if("rename_paper")
 			var/obj/item/paper/paper = locateUID(params["ref"])
 			if(istype(paper) && paper.loc == src)

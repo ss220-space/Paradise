@@ -42,13 +42,13 @@
 		if(user.on_fire)
 			user.visible_message(
 				span_warning("[user] accidentally ignites [user.p_them()]self!"),
-				span_userdanger("You miss [src] and accidentally light yourself on fire!"),
+				span_userdanger("You miss [source] and accidentally light yourself on fire!"),
 				visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 			)
 		else
 			user.visible_message(
 				span_warning("[user] accidentally burns [user.p_them()]self!"),
-				span_userdanger("You miss [src] and accidentally burn yourself!"),
+				span_userdanger("You miss [source] and accidentally burn yourself!"),
 				visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 			)
 		return ITEM_INTERACT_SUCCESS
@@ -65,4 +65,7 @@
 /datum/element/burn_on_item_ignition/proc/try_hold_burn(obj/item/source, mob/living/user, atom/interacting_with, list/modifiers)
 	SIGNAL_HANDLER
 
-	return try_burn(interacting_with, user, source, modifiers)
+	if(!isitem(interacting_with))
+		return NONE
+
+	return try_burn(source, user, interacting_with, modifiers)
