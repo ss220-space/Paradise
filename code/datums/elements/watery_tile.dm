@@ -69,21 +69,23 @@
 	SIGNAL_HANDLER
 	source.remove_status_effect(/datum/status_effect/watery_tile_wetness)
 
-/**
- * Signal handler for [COMSIG_ATOM_GRAB_ATTACK] on watery turfs.
- *
- * Initiates an asynchronous drowning sequence ([/datum/element/watery_tile/proc/dunk_in_water])
- * if the grabber holds a living mob in at least a neck grab (`GRAB_NECK`) and clicks on the turf.
- *
- * Arguments:
- * * source - The watery turf being attacked with a grabbed target.
- * * grabber - The living mob performing the grab attack.
- * * grabbed_thing - The movable atom currently pulled by the grabber.
- */
+/// Signal handler for [COMSIG_ATOM_GRAB_ATTACK] on watery turfs.
+/// Starts an asynchronous drowning sequence ([/datum/element/watery_tile/proc/dunk_in_water])
+/// if the grabber holds a living mob in at least a neck grab (`GRAB_NECK`) on this turf.
+///
+/// Arguments:
+/// * source - The watery turf being clicked with a grabbed target.
+/// * grabber - The living mob performing the grab attack.
+/// * grabbed_thing - The movable atom currently pulled by the grabber.
+///
+/// Returns `FALSE` if the grab state is insufficient, the target is not living, or the victim
+/// is not located on `source` (allowing normal grab-pull movement to proceed).
+/// Returns `TRUE` if a drowning interaction is already active or successfully initiated,
+/// ensuring the grab attack click cooldown is applied.
 /datum/element/watery_tile/proc/on_grab_attack(turf/source, mob/living/grabber, atom/movable/grabbed_thing)
 	SIGNAL_HANDLER
 	if(grabber.grab_state < GRAB_NECK || !isliving(grabbed_thing))
-		return TRUE
+		return FALSE
 
 	var/mob/living/victim = grabbed_thing
 	if(victim.loc != source)
@@ -95,30 +97,37 @@
 	INVOKE_ASYNC(src, PROC_REF(dunk_in_water), source, grabber, victim)
 	return TRUE
 
-/// Main drowning cycle
+/// Runs the continuous drowning loop against a grabbed victim on a watery turf.
+///
+/// State changes & effects:
+/// * Forces the victim into a horizontal state via [knockdown_drowning_victim] before and during the loop.
+/// * Emits visible/audible messages, plays splash/bubble sounds, and logs attack actions.
+/// * Applies 3.5 seconds of breath loss and 10 oxygen damage per 2-second cycle if the victim
+///   lacks internals, externals, [TRAIT_WATERBREATH], or [TRAIT_NODROWN].
+///
+/// Stop conditions:
+/// * Either `grabber` or `victim` is deleted (`QDELETED`), or `victim` dies (`DEAD`).
+/// * The `victim` leaves the watery `source` turf.
+/// * The `grabber` drops the pull, downgrades the grab below `GRAB_NECK`, or moves/interrupts the 2-second `do_after`.
+/// * A knockdown check fails while the victim is standing.
+///
+/// Arguments:
+/// * source - The watery turf where the drowning takes place.
+/// * grabber - The mob holding and drowning the victim.
+/// * victim - The living mob being drowned.
 /datum/element/watery_tile/proc/dunk_in_water(turf/source, mob/living/grabber, mob/living/victim)
 	if(!knockdown_drowning_victim(source, victim, grabber))
 		return
 
 	while(!QDELETED(victim) && !QDELETED(grabber) && victim.stat != DEAD && victim.loc == source)
-		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
-			break
-		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
-			break
 		grabber.visible_message(
 			span_danger("[DECLENT_RU_CAP(grabber, NOMINATIVE)] пыта[PLUR_ET_YUT(grabber)]ся утопить [victim.declent_ru(ACCUSATIVE)]."),
 			span_danger("Вы пытаетесь утопить [victim.declent_ru(ACCUSATIVE)]!"),
 			span_danger("Где-то слышны булькающие звуки и всплески воды.")
 		)
 		playsound(victim.loc, 'sound/effects/slosh.ogg', 25, TRUE)
-		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
-			break
 		if(!do_after(grabber, 2 SECONDS, victim, NONE))
 			grabber.balloon_alert(grabber, "не двигайтесь!")
-			break
-		if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
-			break
-		if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 			break
 		if(!knockdown_drowning_victim(source, victim, grabber, 1 SECONDS, 1 SECONDS))
 			break
@@ -128,13 +137,31 @@
 			victim.adjustOxyLoss(10)
 			playsound(victim.loc, 'sound/effects/mob_effects/slime_bubble.ogg', 30, TRUE)
 
-/// Checking victim for horizontal body position, otherwise applying knockdown with time delay
+/// Verifies valid drowning grab conditions and forces a standing victim into a horizontal position.
+///
+/// State changes:
+/// * If the victim is not horizontal, performs a `do_after` delay and applies `KNOCKDOWN`
+///   and forced resting (`set_resting(TRUE, instant = TRUE)`).
+///
+/// Arguments:
+/// * source - The watery turf the victim must remain on.
+/// * victim - The target mob to check or knock down.
+/// * grabber - The mob maintaining the neck grab.
+/// * time_to_knockdown - Duration of the `do_after` required to force a standing victim down.
+/// * knockdown_time - Duration of the `KNOCKDOWN` effect applied upon success.
+///
+/// Returns `TRUE` if the victim is validly grabbed on `source` and is already horizontal
+/// (or was successfully knocked down). Returns `FALSE` if participants are deleted, dead,
+/// out of `source`, the grab is lost/below `GRAB_NECK`, or the knockdown `do_after` fails.
 /datum/element/watery_tile/proc/knockdown_drowning_victim(turf/source, mob/living/victim, mob/living/grabber, time_to_knockdown = 2 SECONDS, knockdown_time = 2.5 SECONDS)
-	if(IS_HORIZONTAL(victim))
-		return TRUE
+	if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
+		return FALSE
 
 	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
 		return FALSE
+
+	if(IS_HORIZONTAL(victim))
+		return TRUE
 
 	grabber.visible_message(
 		span_danger("[DECLENT_RU_CAP(grabber, NOMINATIVE)] пыта[PLUR_ET_YUT(grabber)]ся сбить с ног [victim.declent_ru(ACCUSATIVE)]."),
@@ -144,10 +171,10 @@
 	if(!do_after(grabber, time_to_knockdown, victim))
 		return FALSE
 
-	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
+	if(QDELETED(victim) || QDELETED(grabber) || victim.stat == DEAD || victim.loc != source)
 		return FALSE
 
-	if(QDELETED(victim) || QDELETED(grabber) || victim.loc != source)
+	if(grabber.pulling != victim || grabber.grab_state < GRAB_NECK)
 		return FALSE
 
 	victim.apply_effect(knockdown_time, KNOCKDOWN)
