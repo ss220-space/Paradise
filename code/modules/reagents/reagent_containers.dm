@@ -108,8 +108,6 @@
 		reagents.chem_temp = reagents_temperature
 
 /obj/item/reagent_containers/attack_self(mob/user)
-	if(reagents.flags & SEALED_CONTAINER)
-		return TRUE
 	if(has_variable_transfer_amount)
 		change_transfer_amount(user, FORWARD)
 		return TRUE
