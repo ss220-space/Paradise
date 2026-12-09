@@ -22,25 +22,31 @@
 #define FPV_SIGNAL_LEVEL_STRONG 2
 #define FPV_SIGNAL_LEVEL_BLIND 3
 
-/// A handheld body of the FPV drone
+/// A handheld body of the military FPV drone
 /obj/item/fpv_drone
-	name = "FPV drone"
-	desc = "Небольшой маневренный дрон с камерой и четырьмя винтами. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
+	name = "military FPV drone"
+	desc = "Небольшой маневренный военный дрон с камерой и четырьмя винтами. Оснащён универсальным креплением для боеприпасов: гранат, миномётных снарядов и ракет. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
 	icon = 'icons/obj/drone.dmi'
-	icon_state = "fpv"
+	icon_state = "fpv_military"
 	w_class = WEIGHT_CLASS_SMALL
 	gender = MALE
+	/// Base icon state of this drone variant.
+	base_icon_state = "fpv_military"
+	/// Icon state used by the flying version of this drone.
+	var/flying_icon_state = "drone_military"
+	/// Whether this drone has a universal mount for payloads.
+	var/can_attach_payload = TRUE
 	/// Payload attached to the drone: a grenade, a mortar shell or a rocket round. It detonates when the flying drone crashes into something.
 	var/obj/item/attached_payload
 
 /obj/item/fpv_drone/get_ru_names()
 	return alist(
-		NOMINATIVE = "FPV-дрон",
-		GENITIVE = "FPV-дрона",
-		DATIVE = "FPV-дрону",
-		ACCUSATIVE = "FPV-дрон",
-		INSTRUMENTAL = "FPV-дроном",
-		PREPOSITIONAL = "FPV-дроне",
+		NOMINATIVE = "военный FPV-дрон",
+		GENITIVE = "военного FPV-дрона",
+		DATIVE = "военному FPV-дрону",
+		ACCUSATIVE = "военный FPV-дрон",
+		INSTRUMENTAL = "военным FPV-дроном",
+		PREPOSITIONAL = "военном FPV-дроне",
 	)
 
 /obj/item/fpv_drone/examine(mob/user)
@@ -49,7 +55,7 @@
 		. += span_notice("К дрону прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
 
 /obj/item/fpv_drone/update_icon_state()
-	icon_state = attached_payload ? "fpv_payload" : initial(icon_state)
+	icon_state = "[base_icon_state][attached_payload ? "_payload" : ""]"
 
 /obj/item/fpv_drone/proc/is_valid_payload(obj/item/payload)
 	if(isgrenade(payload))
@@ -63,6 +69,10 @@
 	return FALSE
 
 /obj/item/fpv_drone/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!can_attach_payload && (is_valid_payload(tool) || ismortarcasing(tool)))
+		balloon_alert(user, "у дрона нет крепления для боеприпасов")
+		return ITEM_INTERACT_BLOCKING
+
 	if(is_valid_payload(tool))
 		if(attached_payload)
 			balloon_alert(user, "боеприпас уже прикреплён")
@@ -125,12 +135,33 @@
 
 	var/mob/fpv_drone/flying_drone = new(launch_turf)
 	flying_drone.dir = dir
+	flying_drone.base_icon_state = flying_icon_state
+	flying_drone.icon_state = flying_icon_state
+	flying_drone.landing_type = type
 	if(attached_payload)
 		var/obj/item/payload = attached_payload
 		attached_payload = null
 		flying_drone.attach_payload(payload)
 	flying_drone.start_flight(pilot, controller)
 	qdel(src)
+
+/obj/item/fpv_drone/civilian
+	name = "civilian FPV drone"
+	desc = "Небольшой гражданский FPV-дрон с камерой и четырьмя винтами. Не имеет крепления для боеприпасов. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
+	icon_state = "fpv"
+	base_icon_state = "fpv"
+	flying_icon_state = "drone"
+	can_attach_payload = FALSE
+
+/obj/item/fpv_drone/civilian/get_ru_names()
+	return alist(
+		NOMINATIVE = "гражданский FPV-дрон",
+		GENITIVE = "гражданского FPV-дрона",
+		DATIVE = "гражданскому FPV-дрону",
+		ACCUSATIVE = "гражданский FPV-дрон",
+		INSTRUMENTAL = "гражданским FPV-дроном",
+		PREPOSITIONAL = "гражданском FPV-дроне",
+	)
 
 /// A handheld radio controller used to pair with and fly
 /obj/item/fpv_radio_control
@@ -166,6 +197,13 @@
 		return
 	. += span_notice("К пульту не привязан ни один дрон.")
 
+
+/obj/item/fpv_radio_control/update_overlays()
+	. = ..()
+	if(!paired_drone_ref && !flying_drone)
+		return
+	. += mutable_appearance(initial(icon), "radio_control_link")
+
 /obj/item/fpv_radio_control/attack_self(mob/user)
 	if(flying_drone)
 		balloon_alert(user, "дрон уже в воздухе")
@@ -174,6 +212,7 @@
 	if(QDELETED(paired_drone))
 		paired_drone_ref = null
 		paired_drone = null
+		update_appearance(UPDATE_OVERLAYS)
 	if(!paired_drone)
 		balloon_alert(user, "пульт не привязан")
 		return
@@ -199,12 +238,14 @@
 	RegisterSignal(drone, COMSIG_QDELETING, PROC_REF(on_paired_drone_deleted))
 	if(user)
 		balloon_alert(user, "дрон привязан")
+	update_appearance(UPDATE_OVERLAYS)
 
 
 /obj/item/fpv_radio_control/proc/on_paired_drone_deleted(datum/source)
 	SIGNAL_HANDLER
 	UnregisterSignal(source, COMSIG_QDELETING)
 	paired_drone_ref = null
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/item/fpv_radio_control/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
@@ -229,10 +270,14 @@
 	name = "FPV drone"
 	desc = "Небольшой квадрокоптер с камерой на подвесе. Винты задорно гудят."
 	icon = 'icons/obj/drone.dmi'
-	icon_state = "drone"
+	icon_state = "drone_military"
 	layer = FLY_LAYER
 	movement_type = FLYING
 	set_dir_on_move = FALSE
+	/// Base icon state of the current drone variant.
+	base_icon_state = "drone_military"
+	/// Type of the item created when this drone lands.
+	var/landing_type = /obj/item/fpv_drone
 	/// Position is set by shifting pixel offsets, so any gliding would move the sprite twice.
 	glide_size = 0
 	animate_movement = NO_STEPS
@@ -294,7 +339,7 @@
 	return FALSE
 
 /mob/fpv_drone/update_icon_state()
-	icon_state = "[initial(icon_state)][attached_payload ? "_payload" : ""]"
+	icon_state = "[base_icon_state][attached_payload ? "_payload" : ""]"
 
 /mob/fpv_drone/proc/attach_payload(obj/item/payload)
 	attached_payload = payload
@@ -620,7 +665,7 @@
 	if(!landing_turf)
 		return
 
-	var/obj/item/fpv_drone/landed_drone = new(landing_turf)
+	var/obj/item/fpv_drone/landed_drone = new landing_type(landing_turf)
 	landed_drone.setDir(dir)
 	if(attached_payload)
 		var/obj/item/payload = attached_payload
