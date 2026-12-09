@@ -68,11 +68,11 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	component_parts += new /obj/item/stock_parts/micro_laser(null)
 	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	music_channel = SSsounds.random_available_channel()
-	player_voice_channel = SSsounds.random_available_channel()
-	opponent_voice_channel = SSsounds.random_available_channel()
-	miss_sfx_channel = SSsounds.random_available_channel()
-	hit_sfx_channel = SSsounds.random_available_channel()
+	music_channel = SSsounds.reserve_sound_channel_for_datum(src)
+	player_voice_channel = SSsounds.reserve_sound_channel_for_datum(src)
+	opponent_voice_channel = SSsounds.reserve_sound_channel_for_datum(src)
+	miss_sfx_channel = SSsounds.reserve_sound_channel_for_datum(src)
+	hit_sfx_channel = SSsounds.reserve_sound_channel_for_datum(src)
 	RefreshParts()
 	if(!length(GLOB.dance_arcade_tracks))
 		initialize_tracks()
@@ -177,7 +177,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		linked_pad.linked_arcade_machine = null
 		linked_pad = null
 	active_operator_ref = null
-	selected_track = null
+	SSsounds.free_datum_channels(src)
 	music_channel = null
 	player_voice_channel = null
 	opponent_voice_channel = null
@@ -955,7 +955,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 				S.z = rel_z
 				S.falloff = 4
 				SEND_SOUND(listener, S)
-		else if(!is_my_dancer)
+		else
 			for(var/ch in list(ch_music, ch_player, ch_opp))
 				var/sound/S = sound(null, channel = ch)
 				S.status = SOUND_UPDATE
@@ -970,6 +970,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 				else
 					S.volume = music_volume
 				SEND_SOUND(listener, S)
+
 
 	for(var/mob/old_listener as anything in active_listeners)
 		if(!(old_listener in current_viewers) || QDELETED(old_listener))
