@@ -11,15 +11,17 @@
 	armour_penetration = 50
 	sharp = TRUE
 	attack_verb = list("полоснул", "уколол", "рубанул")
-	var/faction_bonus_force = 75 // I didn’t like that Spellblade was useless junk against fauna, so this is, in a way, a buff for it.
-	var/nemesis_factions = list("mining", "boss")
-	///enchantment holder, gives it unique on hit effects.
+	/// Extra force against mobs of nemesis_factions, so the blade is not useless against fauna.
+	var/faction_bonus_force = 75
+	/// Factions that take faction_bonus_force on top of the normal hit.
+	var/list/nemesis_factions = list("mining", "boss")
+	/// The shared enchantment instance (see GLOB.spellblade_enchantments) that gives the blade its on-hit effects.
 	var/datum/enchantment/enchant = null
-	///the cooldown and power of enchantments are multiplied by this var when its applied
+	/// Multiplier for the effective power and cooldown of the enchantment, see /datum/enchantment/proc/get_power and get_cooldown.
 	var/power = 1
-	/// runtime cooldown state for the current enchantment (state belongs to the blade, not the datum)
+	/// Cooldown between activations of the enchantment. Enchantments are shared, so the state lives on the blade.
 	COOLDOWN_DECLARE(enchant_cooldown)
-	/// whether the enchantment's traits are currently applied to the current holder
+	/// Whether the traits of the enchantment are currently applied to the holder.
 	var/enchant_traits_applied = FALSE
 
 /obj/item/melee/spellblade/other/Initialize(mapload)
@@ -39,8 +41,8 @@
 		force -= faction_bonus_force
 
 /obj/item/melee/spellblade/other/Destroy()
-	// enchant is a shared singleton; do not delete it here
-	enchant = null
+	enchant?.on_lose(src)
+	enchant = null // shared instance, it must not be deleted
 	return ..()
 
 /obj/item/melee/spellblade/other/ranged_interact_with_atom(atom/target, mob/living/user, list/modifiers)
@@ -56,19 +58,15 @@
 	if(enchant)
 		return
 
-	// Build the radial options straight from the enchantment datums — no duplicated lists.
-	var/static/list/enchant_types = list(
-		/datum/enchantment/lightning,
-		/datum/enchantment/fire,
-		/datum/enchantment/bluespace,
-		/datum/enchantment/forcewall,
-	)
-	var/list/options = list()
-	var/list/options_to_type = list()
-	for(var/enchant_type in enchant_types)
-		var/datum/enchantment/prototype = get_spellblade_enchantment(enchant_type)
-		options[prototype.name] = image(icon = prototype.menu_icon, icon_state = prototype.menu_icon_state)
-		options_to_type[prototype.name] = enchant_type
+	var/static/list/options
+	var/static/list/options_to_type
+	if(!options)
+		options = list()
+		options_to_type = list()
+		for(var/enchant_type in GLOB.spellblade_enchantments)
+			var/datum/enchantment/enchantment = GLOB.spellblade_enchantments[enchant_type]
+			options[enchantment.name] = image(icon = enchantment.menu_icon, icon_state = enchantment.menu_icon_state)
+			options_to_type[enchantment.name] = enchant_type
 	var/choice = show_radial_menu(user, src, options)
 	if(!choice)
 		return
@@ -77,8 +75,10 @@
 		return
 	add_enchantment(options_to_type[choice], user)
 
-/obj/item/melee/spellblade/other/proc/add_enchantment(new_enchant, mob/living/user, intentional = TRUE)
-	var/datum/enchantment/enchant_datum = get_spellblade_enchantment(new_enchant)
+/// Gives the blade the enchantment of the given type path, replacing the current one. A user holding the blade gets its traits.
+/obj/item/melee/spellblade/other/proc/add_enchantment(enchant_type, mob/living/user, intentional = TRUE)
+	enchant?.on_lose(src)
+	var/datum/enchantment/enchant_datum = GLOB.spellblade_enchantments[enchant_type]
 	enchant = enchant_datum
 	enchant_datum.on_gain(src, user)
 	if(intentional)
@@ -89,17 +89,8 @@
 	if(enchant && (iswizard(user) || iscultist(user))) // only wizards and cultists understand runes
 		. += "Надписи на рунах вдоль клинка гласят; [enchant.desc]."
 
-/*
- * Returns the shared singleton instance for the given enchantment type path.
- * Enchantments hold only immutable configuration; all mutable state
- * (cooldowns, applied traits) lives on the blade.
- */
-/proc/get_spellblade_enchantment(enchant_typepath)
-	var/static/list/enchantment_singletons = list()
-	. = enchantment_singletons[enchant_typepath]
-	if(!.)
-		. = new enchant_typepath
-		enchantment_singletons[enchant_typepath] = .
+/// Shared enchantment instances keyed by type path, one per subtype of /datum/enchantment. They hold only configuration, all mutable state lives on the blade.
+GLOBAL_LIST_INIT(spellblade_enchantments, init_subtypes_w_path_keys(/datum/enchantment))
 
 /datum/enchantment
 	/// used for blackbox logging and radial menu labels
@@ -116,49 +107,58 @@
 	var/menu_icon = 'icons/effects/effects.dmi'
 	/// icon state used in the radial selection menu
 	var/menu_icon_state = null
+	/// Traits granted to the holder of the blade while this enchantment is active.
+	var/list/granted_traits = list()
 
 /// Effective power for the given blade (base power scaled by the blade's multiplier).
-/datum/enchantment/proc/get_power(obj/item/melee/spellblade/other/S)
-	return power * S.power
+/datum/enchantment/proc/get_power(obj/item/melee/spellblade/other/blade)
+	return power * blade.power
 
 /// Effective cooldown for the given blade, in deciseconds. Override for per-enchant scaling.
-/datum/enchantment/proc/get_cooldown(obj/item/melee/spellblade/other/S)
+/datum/enchantment/proc/get_cooldown(obj/item/melee/spellblade/other/blade)
 	return cooldown
 
-/datum/enchantment/proc/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
-	if(!COOLDOWN_FINISHED(S, enchant_cooldown) || !istype(target) || target.stat == DEAD)
+/// Returns TRUE if the enchantment may activate on this target: the blade is off cooldown and the target is a living mob that is not dead. Overrides apply the effect and start the cooldown.
+/datum/enchantment/proc/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/blade)
+	if(!COOLDOWN_FINISHED(blade, enchant_cooldown) || !istype(target) || target.stat == DEAD)
 		return FALSE
 	return TRUE
 
-/datum/enchantment/proc/pre_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
-	if(!ranged || !COOLDOWN_FINISHED(S, enchant_cooldown) || !istype(target) || target.stat == DEAD)
+/// Same as on_hit, but for a target out of melee reach. Only enchantments with ranged = TRUE activate.
+/datum/enchantment/proc/pre_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/blade)
+	if(!ranged || !COOLDOWN_FINISHED(blade, enchant_cooldown) || !istype(target) || target.stat == DEAD)
 		return FALSE
 	return TRUE
 
-/datum/enchantment/proc/on_gain(obj/item/melee/spellblade/other/S, mob/living/user)
-	if(length(get_traits()))
-		RegisterSignals(S, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED), PROC_REF(toggle_traits))
-		if(user)
-			toggle_traits(S, user)
-
-/// Traits granted to the current holder while this enchantment is active.
-/datum/enchantment/proc/get_traits()
-	return list()
-
-/// Traits granted to the current holder while this enchantment is active.
-/datum/enchantment/proc/toggle_traits(obj/item/melee/spellblade/other/S, mob/living/user)
-	var/list/traits = get_traits()
-	if(!length(traits) || !user)
+/// Attaches the enchantment to the blade. If it grants traits, they follow the blade's holder, and user gets them right away.
+/datum/enchantment/proc/on_gain(obj/item/melee/spellblade/other/blade, mob/living/user)
+	if(!length(granted_traits))
 		return
-	var/source = UNIQUE_TRAIT_SOURCE(S)
-	if(S.enchant_traits_applied)
-		for(var/trait in traits)
+	RegisterSignals(blade, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED), PROC_REF(toggle_traits))
+	if(user)
+		toggle_traits(blade, user)
+
+/// Detaches the enchantment from the blade and takes the granted traits off the holder.
+/datum/enchantment/proc/on_lose(obj/item/melee/spellblade/other/blade)
+	if(!length(granted_traits))
+		return
+	UnregisterSignal(blade, list(COMSIG_ITEM_PICKUP, COMSIG_ITEM_DROPPED))
+	if(blade.enchant_traits_applied && isliving(blade.loc))
+		toggle_traits(blade, blade.loc)
+
+/// Applies the granted traits to the user, or removes them if the blade has them applied already.
+/datum/enchantment/proc/toggle_traits(obj/item/melee/spellblade/other/blade, mob/living/user)
+	if(!length(granted_traits) || !user)
+		return
+	var/source = UNIQUE_TRAIT_SOURCE(blade)
+	if(blade.enchant_traits_applied)
+		for(var/trait in granted_traits)
 			REMOVE_TRAIT(user, trait, source)
-		S.enchant_traits_applied = FALSE
+		blade.enchant_traits_applied = FALSE
 	else
-		for(var/trait in traits)
+		for(var/trait in granted_traits)
 			ADD_TRAIT(user, trait, source)
-		S.enchant_traits_applied = TRUE
+		blade.enchant_traits_applied = TRUE
 
 /datum/enchantment/lightning
 	name = "Молния"
@@ -166,15 +166,13 @@
 	power = 20 // the damage of the first lightning arc, before blade scaling.
 	cooldown = 3 SECONDS
 	menu_icon_state = "red_lightning"
+	granted_traits = list(TRAIT_SHOCKIMMUNE)
 
-/datum/enchantment/lightning/get_traits()
-	return list(TRAIT_SHOCKIMMUNE)
-
-/datum/enchantment/lightning/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
+/datum/enchantment/lightning/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/blade)
 	. = ..()
 	if(.)
-		zap(target, user, list(user), get_power(S))
-		COOLDOWN_START(S, enchant_cooldown, get_cooldown(S))
+		zap(target, user, list(user), get_power(blade))
+		COOLDOWN_START(blade, enchant_cooldown, get_cooldown(blade))
 
 /datum/enchantment/lightning/proc/zap(mob/living/target, mob/living/source, protected_mobs, voltage)
 	source.Beam(target, "lightning[rand(1,12)]", 'icons/effects/effects.dmi', time = 2 SECONDS, maxdistance = 7, beam_type = /obj/effect/ebeam/chain)
@@ -188,10 +186,10 @@
 	if(voltage <= 0)
 		return
 
-	for(var/mob/living/L in oview(7, get_turf(source)))
-		if(L in protected_mobs)
+	for(var/mob/living/nearby_mob in oview(7, get_turf(source)))
+		if(nearby_mob in protected_mobs)
 			continue
-		zap(L, source, protected_mobs, voltage)
+		zap(nearby_mob, source, protected_mobs, voltage)
 		break
 
 /datum/enchantment/fire
@@ -200,15 +198,13 @@
 	cooldown = 8 SECONDS
 	menu_icon = 'icons/effects/fire.dmi'
 	menu_icon_state = "red_2"
+	granted_traits = list(TRAIT_NO_FIRE, TRAIT_RESIST_HEAT)
 
-/datum/enchantment/fire/get_traits()
-	return list(TRAIT_NO_FIRE, TRAIT_RESIST_HEAT)
-
-/datum/enchantment/fire/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
+/datum/enchantment/fire/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/blade)
 	. = ..()
 	if(.)
-		fireflash_s(target, 4, 8000 * get_power(S), 500)
-		COOLDOWN_START(S, enchant_cooldown, get_cooldown(S))
+		fireflash_s(target, 4, 8000 * get_power(blade), 500)
+		COOLDOWN_START(blade, enchant_cooldown, get_cooldown(blade))
 
 /datum/enchantment/forcewall
 	name = "Силовое поле"
@@ -218,14 +214,14 @@
 	power = 2
 	menu_icon_state = "shield-cult"
 
-/datum/enchantment/forcewall/get_cooldown(obj/item/melee/spellblade/other/S)
-	return cooldown / (power * S.power)
+/datum/enchantment/forcewall/get_cooldown(obj/item/melee/spellblade/other/blade)
+	return cooldown / (power * blade.power)
 
-/datum/enchantment/forcewall/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
+/datum/enchantment/forcewall/on_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/blade)
 	. = ..()
 	if(.)
 		user.apply_status_effect(/datum/status_effect/force_shield)
-		COOLDOWN_START(S, enchant_cooldown, get_cooldown(S))
+		COOLDOWN_START(blade, enchant_cooldown, get_cooldown(blade))
 
 /datum/enchantment/bluespace
 	name = "Блюспейс"
@@ -236,10 +232,10 @@
 	power = 5
 	menu_icon_state = "sendbeam"
 
-/datum/enchantment/bluespace/get_cooldown(obj/item/melee/spellblade/other/S)
-	return cooldown / S.power
+/datum/enchantment/bluespace/get_cooldown(obj/item/melee/spellblade/other/blade)
+	return cooldown / blade.power
 
-/datum/enchantment/bluespace/pre_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/S)
+/datum/enchantment/bluespace/pre_hit(mob/living/target, mob/living/user, obj/item/melee/spellblade/other/blade)
 	. = ..()
 	if(.)
 		var/turf/user_turf = get_turf(user)
@@ -248,30 +244,23 @@
 		if(!((target in view(9, user)) || user.sight & SEE_MOBS))
 			return
 		var/list/turfs = list()
-		for(var/turf/T in orange(1, get_turf(target)))
-			if(T.is_blocked_turf(exclude_mobs = TRUE))
+		for(var/turf/candidate_turf in orange(1, get_turf(target)))
+			if(candidate_turf.is_blocked_turf(exclude_mobs = TRUE))
 				continue
-			turfs += T
+			turfs += candidate_turf
 		if(!length(turfs))
 			return
 		var/target_turf = pick(turfs)
 		user_turf.Beam(target_turf, "sendbeam", time = 0.5 SECONDS)
 		user.forceMove(target_turf)
-		S.melee_attack_chain(user, target)
+		blade.melee_attack_chain(user, target)
 		if(!(HAS_TRAIT(user, TRAIT_PACIFISM) || GLOB.pacifism_after_gt))
-			target.Weaken(get_power(S))
-		COOLDOWN_START(S, enchant_cooldown, get_cooldown(S))
+			target.Weaken(get_power(blade))
+		COOLDOWN_START(blade, enchant_cooldown, get_cooldown(blade))
 
 /obj/item/melee/spellblade/other/random
 	power = 0.5
 
 /obj/item/melee/spellblade/other/random/Initialize(mapload)
 	. = ..()
-	var/static/list/options = list(
-		/datum/enchantment/lightning,
-		/datum/enchantment/fire,
-		/datum/enchantment/forcewall,
-		/datum/enchantment/bluespace,
-	)
-
-	add_enchantment(pick(options), intentional = FALSE)
+	add_enchantment(pick(GLOB.spellblade_enchantments), intentional = FALSE)
