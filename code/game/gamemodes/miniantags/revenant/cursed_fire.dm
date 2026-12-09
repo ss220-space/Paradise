@@ -43,7 +43,6 @@
 		if(COOLDOWN_FINISHED(src, message_cooldown))
 			to_chat(owner, span_revendanger("Святая вода шипит внутри вас, гася призрачное пламя!"))
 			COOLDOWN_START(src, message_cooldown, 5 SECONDS)
-		owner.cut_overlay(overlay_image)
 		update_overlay()
 		return
 	if(owner.IsSleeping() || owner.stat != CONSCIOUS)
@@ -72,19 +71,22 @@
 	return ..()
 
 /datum/status_effect/cursed_flame/proc/update_overlay()
-	if(overlay_image in owner.overlays)
+	var/target_state = get_fire_state()
+	if(overlay_image && (overlay_image in owner.overlays) && overlay_image.icon_state == target_state)
 		return
-	owner.add_overlay(get_overlay())
 
-/datum/status_effect/cursed_flame/proc/get_overlay()
 	owner.cut_overlay(overlay_image)
+	overlay_image = image('icons/effects/revenant.dmi', target_state)
+	owner.add_overlay(overlay_image)
+
+/datum/status_effect/cursed_flame/proc/get_fire_state()
 	var/fire_type = "human"
 	if(ismonkey(owner) || isfarwa(owner) || isstok(owner) || isneara(owner) || iswolpin(owner))
 		fire_type = "monkey"
-	overlay_image = image('icons/effects/revenant.dmi', "[fire_type]_fire")
-	if(duration - world.time <= WEAK_FLAME_TIME || owner.reagents.has_reagent(/datum/reagent/holywater, 1))
-		overlay_image = image('icons/effects/revenant.dmi', "[fire_type]_generic_burn")
-	return overlay_image
+
+	if(duration - world.time <= WEAK_FLAME_TIME || owner.reagents?.has_reagent(/datum/reagent/holywater, 1))
+		return "[fire_type]_generic_burn"
+	return "[fire_type]_fire"
 
 /atom/movable/screen/alert/status_effect/cursed_flame
 	name = "Призрачное Пламя"
@@ -141,6 +143,7 @@
 
 /atom/movable/screen/alert/status_effect/cursed_flame/process(seconds_per_tick)
 	if(HAS_TRAIT(owner, TRAIT_IMMOBILIZED) || HAS_TRAIT(owner, TRAIT_INCAPACITATED))
+		stop_rolling()
 		return
 	var/mob/living/carbon/carbon_owner = owner
 	if(!carbon_owner.Knockdown(interval * 1.2, ignore_canknockdown = TRUE))

@@ -846,7 +846,7 @@
 	if(target != original)
 		return FALSE
 	. = ..()
-	var/sound/jumpscare = sound(SFX_REV_HALLUCINATIONS)
+	var/sound/jumpscare = SFX_REV_HALLUCINATIONS(SFX_REV_HALLUCINATIONS)
 	SEND_SOUND(target, jumpscare)
 	var/mob/living/carbon/human/mobtarget = target
 	mobtarget.apply_status_effect(/datum/status_effect/cursed_flame, jitter, firer)

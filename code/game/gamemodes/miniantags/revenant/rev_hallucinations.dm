@@ -12,7 +12,7 @@
 
 /datum/status_effect/revenant_hallucinations/tick(seconds_between_ticks)
 	fire()
-	owner.overlay_fullscreen("revenant", /atom/movable/screen/fullscreen/revenant, (min(owner.getStaminaLoss(), 100)/20)+5) //states 5-10
+	owner.overlay_fullscreen("revenant", /atom/movable/screen/fullscreen/revenant, (min(round(owner.getStaminaLoss(), 100)/20)+5)) //states 5-10
 
 /datum/status_effect/revenant_hallucinations/Destroy()
 	owner.clear_fullscreen("revenant")
@@ -72,7 +72,7 @@
 	if(target != original)
 		return FALSE
 	. = ..()
-	var/sound/jumpscare = sound(SFX_REV_HALLUCINATIONS)
+	var/sound/jumpscare = get_sfx(SFX_REV_HALLUCINATIONS)
 	SEND_SOUND(target, jumpscare)
 	if(prob(15))
 		mobtarget.apply_status_effect(/datum/status_effect/cursed_flame, 5 SECONDS, firer)
