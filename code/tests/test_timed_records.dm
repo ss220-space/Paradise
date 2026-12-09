@@ -13,6 +13,7 @@
 	keyed_mobs = null
 	return ..()
 
+/// Returns a mob of `toucher_type`, a human by default, with a key no other toucher of this test has; Destroy() clears the key
 /datum/unit_test/room_test/timed_records/proc/make_toucher(toucher_type = /mob/living/carbon/human)
 	var/mob/living/toucher = allocate(toucher_type)
 	toucher.key = "timed_records_test_[length(keyed_mobs) + 1]"
@@ -186,7 +187,7 @@
 	GLOB.midnight_rollovers = 2
 	var/list/stored = list()
 	add_timed_record(stored, "r77 stored")
-	// Two midnights have passed since day 0 of the records' time; the third argument is the time zone
+	// Two midnights have passed since day 0 of the records' time; the second argument is the time zone
 	var/list/utc_lines = timed_records_to_text(list(MIDNIGHT_ROLLOVER - 1 SECONDS, "r77 a", MIDNIGHT_ROLLOVER, "r77 b", 2 * MIDNIGHT_ROLLOVER + 12 HOURS, "r77 c"), 0)
 	var/list/east_lines = timed_records_to_text(list(MIDNIGHT_ROLLOVER - 1 SECONDS, "r77 d", 2 * MIDNIGHT_ROLLOVER + 22 HOURS, "r77 e"), 3)
 	var/list/west_lines = timed_records_to_text(list(MIDNIGHT_ROLLOVER + 1 SECONDS, "r77 f"), -5)
@@ -201,7 +202,7 @@
 	TEST_ASSERT_EQUAL(jointext(east_lines, "|"), "\[[dates[2]]T02:59:59\]r77 d|\[[dates[4]]T01:00:00\]r77 e", "UTC+3 lines past the UTC date")
 	TEST_ASSERT_EQUAL(jointext(west_lines, "|"), "\[[dates[1]]T19:00:01\]r77 f", "UTC-5 line before the UTC date")
 
-/// Transfers keep time and text pairs whole when the source has no records, and a merge accepts a non-text record from an admin's edit.
+/// Transfers keep time and text pairs whole, from a source with or without records, and a merge accepts a non-text record from an admin's edit once.
 /datum/unit_test/timed_records_merge_edges
 
 /datum/unit_test/timed_records_merge_edges/Run()
@@ -212,6 +213,14 @@
 	source.transfer_prints_to(target)
 	TEST_ASSERT_EQUAL(length(target.fingerprintshidden), 2, "a transfer from an atom without records changed the target's records")
 
+	source.fingerprintshidden = list(100, "r77 b", null, "r77 a", 100, "r77 a")
+	target.fingerprintshidden = null
+	source.transfer_prints_to(target)
+	TEST_ASSERT_EQUAL(jointext(target.fingerprintshidden, "|"), "100|r77 b||r77 a|100|r77 a", "records an empty target got from a transfer")
+	TEST_ASSERT(target.fingerprintshidden != source.fingerprintshidden, "a transfer gave the target the source's own list")
+	source.transfer_prints_to(target)
+	TEST_ASSERT_EQUAL(jointext(target.fingerprintshidden, "|"), "100|r77 b||r77 a|100|r77 a", "records after a repeated transfer")
+
 	var/list/records = list(100, "r77 held")
 	merge_timed_records(records, list(200, 5))
 	TEST_ASSERT_EQUAL(length(records), 4, "a merge dropped a record whose text is not text")
@@ -221,6 +230,18 @@
 	merge_timed_records(records, list(300, nested))
 	TEST_ASSERT_EQUAL(length(records), 6, "a merge spread a record whose text is a list")
 	TEST_ASSERT_EQUAL(records[6], nested, "a merge changed a record whose text is a list")
+	merge_timed_records(records, list(205, 5, 300, nested))
+	TEST_ASSERT_EQUAL(length(records), 6, "a repeated merge added a record whose text is not text")
+	var/list/equal_nested = nested.Copy()
+	merge_timed_records(records, list(300, equal_nested, 210, 5))
+	TEST_ASSERT_EQUAL(length(records), 10, "a merge dropped a non-text record that another list or another second holds")
+	TEST_ASSERT(records[8] == equal_nested && records[9] == 210 && records[10] == 5, "a merge changed a non-text record that another list or another second holds")
+	var/list/untimed_value = list(5, 7)
+	merge_timed_records(untimed_value, list(null, 7))
+	TEST_ASSERT_EQUAL(length(untimed_value), 4, "a merge dropped an untimed record whose non-text value a record in the first second holds")
+	var/list/time_slot_value = list(100, 50, 300, "r77 x")
+	merge_timed_records(time_slot_value, list(55, 300))
+	TEST_ASSERT_EQUAL(length(time_slot_value), 6, "a merge took a stored time for a held non-text value")
 
 	// Lines show whole seconds, so records a few deciseconds apart are the same line
 	var/list/same_second = list(10 HOURS + 1, "r77 same")

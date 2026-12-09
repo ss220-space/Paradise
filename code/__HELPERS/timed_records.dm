@@ -1,6 +1,9 @@
 // Records keep their time apart from their text: a string that starts with the time would make every record a new string
 // sorted after the previous one, and BYOND's string table stalls the server on long runs of such strings.
 
+/// The whole second a record's `time` falls in, the precision its line shows; an untimed record's null stays null.
+#define TIMED_RECORD_SECOND(time) (isnum(time) ? round((time) / (1 SECONDS)) : (time))
+
 /**
  * Appends a timed record to `records`: `REALTIMEOFDAY` as a number, then `text` without the time.
  * With `untimed`, the time is null and the record is shown as its text alone.
@@ -11,7 +14,8 @@
 
 /**
  * Appends to `target` each record of `source` that `target` doesn't already hold with the same text in the same second.
- * Records stay whole and in order, and transferring the same records again adds nothing.
+ * A record whose text is not text (an admin's edit of the raw list) counts as held when `target` has the same value,
+ * a list by reference, in the same second. Records stay whole and in order, and transferring the same records again adds nothing.
  */
 /proc/merge_timed_records(list/target, list/source)
 	if(!length(target))
@@ -21,24 +25,27 @@
 	for(var/i in 1 to length(target) - 1 step 2)
 		var/text = target[i + 1]
 		if(istext(text))
-			LAZYADD(held_times[text], timed_record_second(target[i]))
+			LAZYADD(held_times[text], TIMED_RECORD_SECOND(target[i]))
 	for(var/i in 1 to length(source) - 1 step 2)
 		var/time = source[i]
 		var/text = source[i + 1]
+		var/second = TIMED_RECORD_SECOND(time)
 		// A non-text here comes from an admin's edit of the raw list and can't be a key; a list added on its own would be spread into its items
 		if(!istext(text))
-			target += list(time, text)
+			var/held = FALSE
+			// Only value slots are compared: a number could equal a stored time
+			for(var/j in 1 to length(target) - 1 step 2)
+				if(target[j + 1] == text && TIMED_RECORD_SECOND(target[j]) == second)
+					held = TRUE
+					break
+			if(!held)
+				target += list(time, text)
 			continue
-		var/second = timed_record_second(time)
 		if(second in held_times[text])
 			continue
 		target += time
 		target += text
 		LAZYADD(held_times[text], second)
-
-/// Returns the whole second a record's `time` falls in, the precision its line shows; an untimed record's null stays null.
-/proc/timed_record_second(time)
-	return isnum(time) ? round(time / (1 SECONDS)) : time
 
 /**
  * Turns timed records into `"[YYYY-MM-DDThh:mm:ss]text"` lines in the time zone `timezone` (hours from UTC);
@@ -74,3 +81,5 @@
 	for(var/i in 1 to length(lines))
 		items += debug_variable(i, lines[i], 1)
 	return "[copytext(row, 1, -length("</li>"))]<ul>[items.Join()]</ul></li>"
+
+#undef TIMED_RECORD_SECOND
