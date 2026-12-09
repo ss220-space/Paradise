@@ -71,7 +71,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
 /**
  * Emits a hallucinating pulse around the passed atom.
  * Affects everyone in the passed radius who can view the center,
- * except for those with TRAIT_MADNESS_IMMUNE, or those who are blind.
+ * except for those with TRAIT_MESON_VISION, or those who are blind.
  *
  * center - required, the center of the pulse
  * radius - the radius around that the pulse reaches
@@ -81,7 +81,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
  */
 /proc/visible_hallucination_pulse(atom/center, radius = 7, hallucination_duration = 50 SECONDS, hallucination_max_duration, list/optional_messages)
 	for(var/mob/living/nearby_living in view(center, radius))
-		if(!HAS_TRAIT(nearby_living, TRAIT_MESON_VISION))
+		if(HAS_TRAIT(nearby_living, TRAIT_MESON_VISION))
 			continue
 
 		if(nearby_living.is_blind())
@@ -95,7 +95,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
 
 /**
  * Emits a hallucinating pulse around the passed atom.
- * Affects everyone in the passed radius except for those with TRAIT_MADNESS_IMMUNE. This affects blind players.
+ * Affects everyone in the passed radius except for those with TRAIT_MESON_VISION. This affects blind players.
  *
  * center - required, the center of the pulse
  * radius - the radius around that the pulse reaches
@@ -105,7 +105,7 @@ GLOBAL_LIST_EMPTY(all_ongoing_hallucinations)
  */
 /proc/hallucination_pulse(atom/center, radius = 7, hallucination_duration = 50 SECONDS, hallucination_max_duration, list/optional_messages)
 	for(var/mob/living/nearby_living in range(center, radius))
-		if(!HAS_TRAIT(nearby_living, TRAIT_MESON_VISION))
+		if(HAS_TRAIT(nearby_living, TRAIT_MESON_VISION))
 			continue
 
 		// Everyone else gets hallucinations.
