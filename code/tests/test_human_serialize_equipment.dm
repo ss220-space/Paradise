@@ -23,6 +23,57 @@
 		var/obj/item/worn = target.get_item_by_slot(slots[i])
 		TEST_ASSERT_EQUAL(worn?.type, item_types[i], "deserialize() put [worn?.type || "nothing"] in slot [slots[i]], expected [item_types[i]]")
 
+/// Checks that earmuffs in either ear come back in that ear with one off ear linked to them in the other, and nothing else.
+/datum/unit_test/room_test/human_serialize_earmuffs
+
+/datum/unit_test/room_test/human_serialize_earmuffs/Run()
+	var/list/other_ear = list("[ITEM_SLOT_EAR_LEFT]" = ITEM_SLOT_EAR_RIGHT, "[ITEM_SLOT_EAR_RIGHT]" = ITEM_SLOT_EAR_LEFT)
+	for(var/ear in list(ITEM_SLOT_EAR_LEFT, ITEM_SLOT_EAR_RIGHT))
+		var/mob/living/carbon/human/source = allocate(/mob/living/carbon/human)
+		source.equip_to_slot_or_del(new /obj/item/clothing/ears/earmuffs, ear)
+		var/list/data = json_decode(json_encode(source.serialize()))
+		var/list/equip = data["equip"]
+		TEST_ASSERT_EQUAL(length(equip), 1, "serialize() saved [length(equip)] worn items from earmuffs in ear slot [ear], expected only the earmuffs")
+		var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+		var/turf/target_turf = get_turf(target)
+		var/list/turf_before = target_turf.contents.Copy()
+		target.deserialize(data)
+		var/list/created = target_turf.contents - turf_before
+		var/list/created_types = list()
+		for(var/atom/movable/thing as anything in created)
+			created_types += thing.type
+		QDEL_LIST(created)
+
+		var/obj/item/earmuffs = target.get_item_by_slot(ear)
+		var/obj/item/clothing/ears/offear/offear = target.get_item_by_slot(other_ear["[ear]"])
+		TEST_ASSERT_EQUAL(earmuffs?.type, /obj/item/clothing/ears/earmuffs, "deserialize() put [earmuffs?.type || "nothing"] in ear slot [ear], expected the earmuffs")
+		TEST_ASSERT(istype(offear), "deserialize() put [offear?.type || "nothing"] in ear slot [other_ear["[ear]"]], expected the off ear")
+		TEST_ASSERT_EQUAL(offear.original_ear_UID, earmuffs.UID(), "The off ear in ear slot [other_ear["[ear]"]] does not belong to the earmuffs")
+		TEST_ASSERT_EQUAL(length(created_types), 0, "deserialize() left [jointext(created_types, ", ")] on the turf from earmuffs in ear slot [ear]")
+
+/// Checks that a wielded two-handed item comes back in its hand and its offhand is not saved or made.
+/datum/unit_test/room_test/human_serialize_wielded_item
+
+/datum/unit_test/room_test/human_serialize_wielded_item/Run()
+	var/mob/living/carbon/human/source = allocate(/mob/living/carbon/human)
+	var/obj/item/twohanded/fireaxe/axe = allocate(/obj/item/twohanded/fireaxe)
+	source.put_in_active_hand(axe)
+	axe.attack_self(source)
+	var/axe_slot = source.get_slot_by_item(axe)
+	var/other_hand = axe_slot == ITEM_SLOT_HAND_LEFT ? ITEM_SLOT_HAND_RIGHT : ITEM_SLOT_HAND_LEFT
+	var/obj/item/offhand = source.get_item_by_slot(other_hand)
+	TEST_ASSERT(istype(offhand, /obj/item/twohanded/offhand), "Wielding the fireaxe put [offhand?.type || "nothing"] in the other hand, expected its offhand")
+
+	var/list/data = json_decode(json_encode(source.serialize()))
+	var/list/equip = data["equip"]
+	TEST_ASSERT_EQUAL(length(equip), 1, "serialize() saved [length(equip)] worn items from a wielded fireaxe, expected only the fireaxe")
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human)
+	target.deserialize(data)
+	var/obj/item/held = target.get_item_by_slot(axe_slot)
+	var/obj/item/other_held = target.get_item_by_slot(other_hand)
+	TEST_ASSERT_EQUAL(held?.type, /obj/item/twohanded/fireaxe, "deserialize() put [held?.type || "nothing"] in hand slot [axe_slot], expected the fireaxe")
+	TEST_ASSERT_NULL(other_held, "deserialize() put [other_held?.type] in the other hand of a wielded fireaxe")
+
 /// Checks that deserialize() skips equipment data it cannot use without a runtime: no list, keys that are not slot flags, entries that are not items, and the old 23-entry list.
 /datum/unit_test/room_test/human_deserialize_bad_equipment
 
@@ -42,6 +93,8 @@
 		list("[ITEM_SLOT_HEAD]" = list("name" = "no type")),
 		list("[ITEM_SLOT_HEAD]" = list("type" = "/obj/item/no_such_item")),
 		list("[ITEM_SLOT_HEAD]" = "not a list"),
+		list("[ITEM_SLOT_EAR_LEFT]" = list("type" = "[/obj/item/clothing/ears/offear]")),
+		list("[ITEM_SLOT_HAND_LEFT]" = list("type" = "[/obj/item/twohanded/offhand]")),
 		old_format,
 	)
 

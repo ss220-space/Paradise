@@ -1781,7 +1781,6 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 #define SERIALIZED_SLOT_KEY(slot) "[slot]"
 
 /mob/living/carbon/human/serialize()
-	// Currently: limbs, organs, DNA and worn items
 	var/list/data = ..()
 	var/list/limbs_list = list()
 	var/list/organs_list = list()
@@ -1815,8 +1814,10 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
 		var/slot = 1 << bit
 		var/obj/item/thing = get_item_by_slot(slot)
-		if(thing)
-			equip_list[SERIALIZED_SLOT_KEY(slot)] = thing.serialize()
+		// Placeholders (a wielded item's offhand, two-ear headwear's off ear) are made again by the item they stand for
+		if(!thing || (thing.item_flags & ABSTRACT) || istype(thing, /obj/item/clothing/ears/offear))
+			continue
+		equip_list[SERIALIZED_SLOT_KEY(slot)] = thing.serialize()
 
 	return data
 
@@ -1872,7 +1873,8 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 			var/list/item_data = equip_list[SERIALIZED_SLOT_KEY(slot)]
 			if(!islist(item_data))
 				continue
-			if(!ispath(text2path("[item_data["type"]]"), /obj/item))
+			var/obj/item/item_path = text2path("[item_data["type"]]")
+			if(!ispath(item_path, /obj/item) || (initial(item_path.item_flags) & ABSTRACT) || ispath(item_path, /obj/item/clothing/ears/offear))
 				continue
 			// An item that does not fit stays on the turf it was made on; with no turf it is deleted
 			var/obj/item/item = list_to_object(item_data, T)
