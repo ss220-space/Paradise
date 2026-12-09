@@ -652,6 +652,15 @@
 			return CONTEXTUAL_SCREENTIP_SET
 	return ..()
 
+/obj/item/reagent_containers/cup/glass/bottle/champagne/examine_more(mob/user)
+	. = ..()
+	if(!in_range(user, src))
+		return
+	if(!is_open_container())
+		. += span_notice("Существует традиционная техника открытия бутылок игристых вин — <i>\"сабраж\"</i>.\
+			Она заключается в нанесении точного удара по горлышку подходящим острым предметом, \
+			хотя умелые сабражисты предпочитают использовать <b>сабли</b>, как удобный и эффектный инструмент.")
+
 /obj/item/reagent_containers/cup/glass/bottle/champagne/attack_self(mob/user)
 	if(is_open_container())
 		return ..()
@@ -670,12 +679,8 @@
 	if(!tool.get_sharpness())
 		return NONE
 
-	if(tool != user.get_active_hand()) //no TK allowed
-		to_chat(user, span_userdanger("Такой трюк выше ваших навыков телекинеза!"))
-		return ITEM_INTERACT_BLOCKING
-
 	if(tool.force < 5)
-		balloon_alert(user, "недостаточно тяжело!")
+		balloon_alert(user, "недостаточно тяжело для удара!")
 		return ITEM_INTERACT_BLOCKING
 
 	playsound(user, 'sound/items/unsheath.ogg', 25, TRUE)
