@@ -67,6 +67,8 @@
 		return FALSE
 	var/spell_UID = params["UID"]
 	var/datum/revenant_spell/spell = revenant_spell_list[spell_UID]
+	if(!spell)
+		return FALSE
 	spell.buy(owner)
 	return TRUE
 
