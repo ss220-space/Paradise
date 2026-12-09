@@ -58,7 +58,6 @@
 	icon_living = "fox_forest"
 	icon_dead = "fox_forest_dead"
 	icon_resting = "fox_forest_rest"
-	minbodytemp = 0
 	melee_damage_type = BRUTE
 	melee_damage_upper = 12
 
@@ -74,10 +73,7 @@
 
 /mob/living/simple_animal/pet/dog/fox/forest/winter
 	weather_immunities = list(TRAIT_SNOWSTORM_IMMUNE)
-
-/mob/living/simple_animal/pet/dog/fox/forest/winter/evil_santa
-	atmos_requirements = null
-	faction = list("hostile", "syndicate", "winter")
+	minbodytemp = 0
 
 //Captain fox
 /mob/living/simple_animal/pet/dog/fox/Renault

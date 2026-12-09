@@ -34,7 +34,7 @@
 
 	RegisterSignal(target, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 
-#ifdef UNIT_TESTS
+#ifdef TEST_RUNNER
 	if(!mapload)
 		return
 	check_safe_environment(target)
@@ -52,7 +52,7 @@
 	var/gave_alert = FALSE
 
 	if(living_mob.bodytemperature < min_body_temp && cold_damage > 0 && !HAS_TRAIT(living_mob, TRAIT_RESIST_COLD))
-		living_mob.adjustFireLoss(cold_damage * seconds_per_tick)
+		living_mob.adjustFireLoss(cold_damage * seconds_per_tick, forced = TRUE)
 		switch(cold_damage)
 			if(10 to INFINITY)
 				living_mob.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 3)
@@ -63,7 +63,7 @@
 		gave_alert = TRUE
 
 	else if(living_mob.bodytemperature > max_body_temp && heat_damage > 0 && !HAS_TRAIT(living_mob, TRAIT_RESIST_HEAT))
-		living_mob.adjustFireLoss(heat_damage * seconds_per_tick)
+		living_mob.adjustFireLoss(heat_damage * seconds_per_tick, forced = TRUE)
 		switch(heat_damage)
 			if(10 to INFINITY)
 				living_mob.throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 3)
@@ -80,8 +80,17 @@
 /datum/element/body_temp_sensitive/proc/check_safe_environment(mob/living/living_mob)
 	if(living_mob.stat == DEAD)
 		return
-	var/turf/location = get_turf(living_mob)
-	var/datum/gas_mixture/environment = location.get_air()
+
+	var/datum/gas_mixture/environment = living_mob.get_environment_air()
 	var/areatemp = living_mob.get_temperature(environment)
-	if(!ISINRANGE(areatemp, min_body_temp, max_body_temp))
-		stack_trace("[living_mob] loaded on in a loc with unsafe temperature at \[[location.x], [location.y], [location.z]\] (area : [get_area(location)]): [areatemp]K. Acceptable Range: [min_body_temp]K - [max_body_temp]K,")
+
+	var/too_cold = areatemp < min_body_temp && cold_damage > 0 && !HAS_TRAIT(living_mob, TRAIT_RESIST_COLD)
+	var/too_hot = areatemp > max_body_temp && heat_damage > 0 && !HAS_TRAIT(living_mob, TRAIT_RESIST_HEAT)
+	if(!too_cold && !too_hot)
+		return
+
+	var/turf/location = get_turf(living_mob)
+	if(!location)
+		return
+
+	stack_trace("[living_mob] loaded in a location with unsafe temperature at \[[location.x], [location.y], [location.z]\] (area : [get_area(location)]): [areatemp]K. Acceptable Range: [min_body_temp]K - [max_body_temp]K.")

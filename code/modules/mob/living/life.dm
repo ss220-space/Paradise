@@ -34,12 +34,7 @@
 			return
 
 		// Handle temperature/pressure differences between body and environment
-		var/datum/gas_mixture/readonly_environment = astype(loc, /obj)?.return_obj_air()
-
-		if(isnull(readonly_environment))
-			var/turf/location = get_turf(src)
-			if(!isnull(location))
-				readonly_environment = location.get_air()
+		var/datum/gas_mixture/readonly_environment = get_environment_air()
 
 		if(readonly_environment)
 			handle_environment(readonly_environment, seconds)

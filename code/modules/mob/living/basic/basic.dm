@@ -116,7 +116,7 @@
 	if(speak_emote)
 		speak_emote = string_list(speak_emote)
 
-#ifdef UNIT_TESTS
+#ifdef TEST_RUNNER
 	///We need to wait for SSair to be initialized before we can check atmos/temp requirements.
 	if(mapload && !SSair.initialized)
 		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))

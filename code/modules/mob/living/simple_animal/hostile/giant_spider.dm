@@ -314,11 +314,3 @@
 			busy = 0
 			stop_automated_movement = 0
 
-/mob/living/simple_animal/hostile/poison/giant_spider/evil_santa
-	atmos_requirements = null
-	faction = list("scarybat")
-
-/mob/living/simple_animal/hostile/poison/giant_spider/hunter/evil_santa
-	atmos_requirements = null
-	faction = list("scarybat")
-

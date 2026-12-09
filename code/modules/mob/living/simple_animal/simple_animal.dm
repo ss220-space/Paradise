@@ -219,7 +219,7 @@
 		AddElement(/datum/element/footstep, footstep_type)
 	add_strippable_element()
 
-#ifdef UNIT_TESTS
+#ifdef TEST_RUNNER
 	// We need to wait for SSair to be initialized before we can check atmos/temp requirements.
 	if(mapload && !SSair.initialized)
 		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
@@ -844,3 +844,9 @@
 
 /mob/living/simple_animal/can_use_machinery(obj/machinery/mach)
 	return
+
+/mob/living/simple_animal/get_body_temp_heat_damage_limit()
+	return maxbodytemp
+
+/mob/living/simple_animal/get_body_temp_cold_damage_limit()
+	return minbodytemp

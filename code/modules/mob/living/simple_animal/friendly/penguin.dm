@@ -35,10 +35,6 @@
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/meat/bird = 4)
 	gold_core_spawnable = FRIENDLY_SPAWN
 
-/mob/living/simple_animal/pet/penguin/emperor/evil_santa
-	atmos_requirements = null
-	faction = list("hostile", "syndicate", "winter")
-
 /mob/living/simple_animal/pet/penguin/eldrich
 	name = "Albino penguin"
 	desc = "Found in the depths of mountains."
@@ -54,9 +50,6 @@
 	emote_hear = list("свистит", "гогочет")
 	emote_see = list("потрясывает спинкой", "шлёпает себя крыльями", "чистит перья")
 	faction = list("penguin", "cult")
-
-/mob/living/simple_animal/pet/penguin/eldrich/evil_santa
-	atmos_requirements = null
 
 /mob/living/simple_animal/pet/penguin/emperor/shamebrero
 	name = "Shamebrero penguin"
@@ -78,5 +71,3 @@
 	density = FALSE
 	pass_flags = PASSMOB
 
-/mob/living/simple_animal/pet/penguin/baby/evil_santa
-	atmos_requirements = null

@@ -25,7 +25,7 @@
 	src.unsuitable_atmos_damage = unsuitable_atmos_damage
 	RegisterSignal(target, COMSIG_LIVING_HANDLE_BREATHING, PROC_REF(on_non_stasis_life))
 
-#ifdef UNIT_TESTS
+#ifdef TEST_RUNNER
 	if(!mapload)
 		return
 	check_safe_environment(target)
@@ -48,12 +48,7 @@
 	if(target.pulledby && target.pulledby.grab_state >= GRAB_KILL && atmos_requirements["min_oxy"])
 		return FALSE
 
-	var/datum/gas_mixture/air
-	var/atom/location = target.loc
-	air = astype(location, /obj)?.return_obj_air()
-	if(isnull(air))
-		var/turf/tile = get_turf(target)
-		air = tile?.get_air()
+	var/datum/gas_mixture/air = target.get_environment_air()
 
 	var/can_breathe_vacuum = HAS_TRAIT(target, TRAIT_NO_BREATHLESS_DAMAGE) || HAS_TRAIT(target, TRAIT_NO_BREATH)
 
