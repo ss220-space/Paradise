@@ -161,14 +161,9 @@
 		if(amount_grown >= age_state.amount_grown)
 			var/mob/living/carbon/human/slime/new_slime = src.change_mob_type(/mob/living/carbon/human/slime, null, null, TRUE)
 			var/new_colour = colour_rgb(colour)
-			new_slime.skin_colour = new_colour
-			for(var/organname in new_slime.bodyparts_by_name)
-				var/obj/item/organ/external/E = new_slime.bodyparts_by_name[organname]
-				E.sync_colour_to_human(new_slime)
+			new_slime.change_skin_color(new_colour)
 			new_slime.update_hair()
-			new_slime.update_body()
-			new_slime.blood_color = new_colour
-			new_slime.dna.species.blood_color = new_colour
+			new_slime.set_blood_colour(new_colour)
 			var/datum/species/slime/species = new_slime.dna.species
 			species.evolved_slime = TRUE
 		else

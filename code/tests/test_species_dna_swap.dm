@@ -396,11 +396,31 @@
 /datum/unit_test/room_test/species_dna_swap/slime_evolution_blood_colour/Run()
 	var/mob/living/simple_animal/slime/slime = allocate(/mob/living/simple_animal/slime, null, "grey", new /datum/slime_age/slimeman)
 	var/turf/place = get_turf(slime)
+	var/expected_colour = slime.colour_rgb(slime.colour)
 	slime.Evolve()
 	var/mob/living/carbon/human/slime/new_mob = locate() in place
 	TEST_ASSERT_NOTNULL(new_mob, "An evolving slime made no slime person")
 	var/species_colour = new_mob.dna.species.blood_color
 	var/mob_colour = new_mob.blood_color
+	var/skin_colour = new_mob.skin_colour
+	var/obj/item/organ/external/chest = new_mob.get_organ(BODY_ZONE_CHEST)
+	var/limb_colour = chest?.s_col
 	qdel(new_mob)
 	TEST_ASSERT(istext(species_colour), "An evolved slime person's species has a blood colour that is not a colour")
 	TEST_ASSERT_EQUAL(species_colour, mob_colour, "An evolved slime person's species blood colour differs from its own")
+	TEST_ASSERT_EQUAL(mob_colour, expected_colour, "An evolved slime person's blood colour is not the slime's colour")
+	TEST_ASSERT_EQUAL(skin_colour, expected_colour, "An evolved slime person's skin colour is not the slime's colour")
+	TEST_ASSERT_EQUAL(limb_colour, expected_colour, "An evolved slime person's chest was not recoloured to the slime's colour")
+
+/// Checks that a slime person's blood follows its skin colour on both the mob and its species.
+/datum/unit_test/room_test/species_dna_swap/slime_blend_blood_colour
+
+/datum/unit_test/room_test/species_dna_swap/slime_blend_blood_colour/Run()
+	var/mob/living/carbon/human/slime/slime_person = allocate(/mob/living/carbon/human/slime)
+	var/datum/species/slime/species = slime_person.dna.species
+	TEST_ASSERT(istype(species), "A slime person has no slime species")
+	slime_person.skin_colour = "#ff0000"
+	species.blend(slime_person)
+	var/expected_colour = BlendRGB("#ff0000", "#acacac", 0.5)
+	TEST_ASSERT_EQUAL(slime_person.blood_color, expected_colour, "A slime person's blood did not take its blended skin colour")
+	TEST_ASSERT_EQUAL(species.blood_color, expected_colour, "A slime person's species blood did not take its blended skin colour")
