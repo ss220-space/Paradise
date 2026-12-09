@@ -186,7 +186,7 @@
 
 	victim.apply_effect(knockdown_time, KNOCKDOWN)
 	victim.set_resting(TRUE, instant = TRUE)
-	return TRUE
+	return IS_HORIZONTAL(victim)
 
 ///Added by the watery_tile element. Keep adding wet stacks over time until removed from the watery turf.
 /datum/status_effect/watery_tile_wetness
