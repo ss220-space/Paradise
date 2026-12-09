@@ -797,7 +797,7 @@
 	if(!.)
 		return FALSE
 	var/mob/living/carbon/human/flapping_moth = user
-	if(flapping_moth.has_burnt_wings()) // сгоревшие крылья не машут
+	if(flapping_moth.has_burnt_wings()) // взмах при сгоревших крыльях не даёт эффекта
 		to_chat(user, span_warning("У вас сгорели крылья!"))
 		return FALSE
 	return TRUE
