@@ -147,9 +147,15 @@
 	desc = "Одноразовый реактивный гранатомёт, снаряжённый термобарической ракетой объёмного взрыва. \
 			Предназначен для поражения пехоты в укрытиях и создания очагов возгорания. После выстрела тубус непригоден для повторного использования."
 	icon_state = "shmel"
+	item_state = "rocketlauncher"
 	slot_flags = ITEM_SLOT_BACK
 	mag_type = /obj/item/ammo_box/magazine/internal/shmel
 	empty_overlay = FALSE
+
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel/mob_can_equip(mob/user, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
+	if(slot == ITEM_SLOT_SUITSTORE)
+		return FALSE
+	return ..()
 
 /obj/item/gun/projectile/revolver/rocketlauncher/shmel/get_ru_names()
 	return alist(
