@@ -10,8 +10,9 @@
 	empulse(cast_on.loc, emp_heavy, emp_light, TRUE)
 
 /datum/action/cooldown/spell/emplosion/disable_tech
-	name = "Disable Tech"
-	desc = "This spell disables all weapons, cameras and most other technology in range."
+	name = "Отключение технологий"
+	english_name = "Disable Tech"
+	desc = "Это заклинание отключает всё оружие, камеры и большую часть техники в радиусе действия."
 	cooldown_time = 40 SECONDS
 	cooldown_reduction_per_rank = 0.5 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
