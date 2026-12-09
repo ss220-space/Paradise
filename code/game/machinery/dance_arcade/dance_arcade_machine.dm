@@ -2,10 +2,10 @@
 #define DANCE_MAX_PARTY_SIZE 4
 #define DANCE_SPAWN_PIXEL_Y 144
 #define DANCE_RECEPTOR_PIXEL_Y 46
-#define DANCE_SICK_WINDOW 1.2
-#define DANCE_GOOD_WINDOW 2.4
-#define DANCE_BAD_WINDOW 3.5
-#define DANCE_POOR_WINDOW 4.5
+#define DANCE_SICK_WINDOW 0.8
+#define DANCE_GOOD_WINDOW 1.5
+#define DANCE_BAD_WINDOW 2.0
+#define DANCE_POOR_WINDOW 2.5
 #define DANCE_REVERSE_RECEPTOR_PIXEL_Y 70
 #define DANCE_REVERSE_SPAWN_PIXEL_Y -28
 
@@ -35,7 +35,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	var/session_running = FALSE
 	var/current_party_id = null
 	var/active_profile_name = null
-	var/mob/living/carbon/human/active_operator_mob = null
+	var/datum/weakref/active_operator_ref = null
 	var/music_volume = 35
 	var/sfx_volume = 35
 	var/last_miss_sound_time = 0
@@ -176,7 +176,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	if(linked_pad)
 		linked_pad.linked_arcade_machine = null
 		linked_pad = null
-	active_operator_mob = null
+	active_operator_ref = null
 	selected_track = null
 	music_channel = null
 	player_voice_channel = null
@@ -276,7 +276,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 
 	active_profile_name = player_name
 	if(ishuman(user))
-		active_operator_mob = user
+		active_operator_ref = WEAKREF(user)
 	playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
 	SStgui.update_uis(src)
 /obj/machinery/dance_arcade/proc/resolve_registered_player(mob/living/carbon/human/candidate)
@@ -293,21 +293,23 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 
 	var/resolved_name = resolve_registered_player(user)
 	if(resolved_name)
-		active_profile_name = resolved_name
-		active_operator_mob = user
+		if(!session_running)
+			active_profile_name = resolved_name
+			active_operator_ref = WEAKREF(user)
 		return resolved_name
 
-	if(active_operator_mob && !QDELETED(active_operator_mob))
-		var/near_machine = get_dist(src, active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
-		var/near_pad = linked_pad && get_dist(linked_pad, active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
+	var/mob/living/carbon/human/current_operator = active_operator_ref?.resolve()
+	if(current_operator && !QDELETED(current_operator))
+		var/near_machine = get_dist(src, current_operator) <= DANCE_MAX_LINK_DISTANCE
+		var/near_pad = linked_pad && get_dist(linked_pad, current_operator) <= DANCE_MAX_LINK_DISTANCE
 		if(near_machine || near_pad)
-			var/still_valid = resolve_registered_player(active_operator_mob)
+			var/still_valid = resolve_registered_player(current_operator)
 			if(still_valid)
 				active_profile_name = still_valid
-				return (user == active_operator_mob) ? still_valid : null
+				return (user == current_operator) ? still_valid : null
 
 	active_profile_name = null
-	active_operator_mob = null
+	active_operator_ref = null
 	return null
 
 /obj/machinery/dance_arcade/proc/get_network_operators()
@@ -315,23 +317,26 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	for(var/obj/machinery/dance_arcade/machine as anything in GLOB.dance_arcade_machines)
 		if(QDELETED(machine) || (machine.stat & (NOPOWER|BROKEN)))
 			continue
-		if(!machine.active_profile_name || !machine.active_operator_mob || !machine.active_operator_mob || QDELETED(machine.active_operator_mob))
+		var/mob/living/carbon/human/operator_mob = machine.active_operator_ref?.resolve()
+		if(!machine.active_profile_name || !operator_mob || !operator_mob.client || QDELETED(operator_mob))
+			machine.active_profile_name = null
+			machine.active_operator_ref = null
 			continue
-		var/near_machine = get_dist(machine, machine.active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
-		var/near_pad = machine.linked_pad && get_dist(machine.linked_pad, machine.active_operator_mob) <= DANCE_MAX_LINK_DISTANCE
+		var/near_machine = get_dist(machine, operator_mob) <= DANCE_MAX_LINK_DISTANCE
+		var/near_pad = machine.linked_pad && get_dist(machine.linked_pad, operator_mob) <= DANCE_MAX_LINK_DISTANCE
 		if(!near_machine && !near_pad)
 			machine.active_profile_name = null
-			machine.active_operator_mob = null
+			machine.active_operator_ref = null
 			continue
-		var/verified_name = machine.resolve_registered_player(machine.active_operator_mob)
+		var/verified_name = machine.resolve_registered_player(operator_mob)
 		if(!verified_name)
 			machine.active_profile_name = null
-			machine.active_operator_mob = null
+			machine.active_operator_ref = null
 			continue
 		if(!(verified_name in operators))
 			operators[verified_name] = list(
 				"name" = verified_name,
-				"mob" = machine.active_operator_mob,
+				"mob" = operator_mob,
 				"machine" = machine,
 				"pad" = machine.linked_pad,
 			)
@@ -381,6 +386,12 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	if(!ui)
 		ui = new(user, src, "DanceArcade", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
+
+/obj/machinery/dance_arcade/ui_close(mob/user)
+	. = ..()
+	if(!session_running && user?.client)
+		for(var/ch in list(music_channel, player_voice_channel, opponent_voice_channel))
+			SEND_SOUND(user, sound(null, channel = ch))
 
 /obj/machinery/dance_arcade/ui_data(mob/user)
 	var/list/data = list()
@@ -470,12 +481,27 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 						return FALSE
 					selected_track = track
 					if(usr?.client)
+						var/turf/T = get_turf(src)
+						var/rel_x = T ? (T.x - usr.x) : 0
+						var/rel_y = T ? (T.y - usr.y) : 0
 						if(track.music_file)
-							SEND_SOUND(usr, sound(track.music_file, repeat = FALSE, wait = FALSE, volume = 1, channel = music_channel))
+							var/sound/preview_music = sound(track.music_file, repeat = FALSE, wait = FALSE, volume = 1, channel = music_channel)
+							preview_music.x = rel_x
+							preview_music.y = rel_y
+							preview_music.falloff = 2
+							SEND_SOUND(usr, preview_music)
 						if(track.player_voice_file)
-							SEND_SOUND(usr, sound(track.player_voice_file, repeat = FALSE, wait = FALSE, volume = 1, channel = player_voice_channel))
+							var/sound/preview_player = sound(track.player_voice_file, repeat = FALSE, wait = FALSE, volume = 1, channel = player_voice_channel)
+							preview_player.x = rel_x
+							preview_player.y = rel_y
+							preview_player.falloff = 2
+							SEND_SOUND(usr, preview_player)
 						if(track.opponent_voice_file)
-							SEND_SOUND(usr, sound(track.opponent_voice_file, repeat = FALSE, wait = FALSE, volume = 1, channel = opponent_voice_channel))
+							var/sound/preview_opp = sound(track.opponent_voice_file, repeat = FALSE, wait = FALSE, volume = 1, channel = opponent_voice_channel)
+							preview_opp.x = rel_x
+							preview_opp.y = rel_y
+							preview_opp.falloff = 2
+							SEND_SOUND(usr, preview_opp)
 					break
 			var/party_id = find_player_party_id(actor_name)
 			if(party_id)
@@ -622,7 +648,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 				return FALSE
 			if(obj_flags & EMAGGED)
 				return FALSE
-			if(usr != linked_pad?.current_dancer && usr != active_operator_mob)
+			if(usr != linked_pad?.current_dancer && usr != active_operator_ref?.resolve())
 				return FALSE
 			stop_current_session(interrupted = TRUE)
 			return TRUE
@@ -696,7 +722,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		update_all_arcade_uis()
 		return
 
-	party["expected_count"] = length(launch_plan)
+	var/started_count = 0
 	for(var/list/slot in launch_plan)
 		var/obj/machinery/dance_arcade/machine = slot["machine"]
 		var/slot_track_id = track_id
@@ -708,30 +734,36 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 							slot_track_id = hard_track.track_id
 							break
 					break
-		machine.start_single_machine_session(slot["dancer"], slot["name"], slot_track_id, party_id, party_pads)
+		if(machine.start_single_machine_session(slot["dancer"], slot["name"], slot_track_id, party_id, party_pads))
+			started_count++
 
+	if(started_count <= 0)
+		GLOB.dance_arcade_parties -= party_id
+		update_all_arcade_uis()
+		return
+	party["expected_count"] = started_count
 	update_all_arcade_uis()
 
 /obj/machinery/dance_arcade/proc/start_single_machine_session(mob/living/dancer, profile_name, track_id, party_id = null, list/all_party_pads = null)
 	if(session_running)
-		return
+		return FALSE
 	if(QDELETED(linked_pad) || linked_pad.stat & (NOPOWER|BROKEN) || linked_pad.panel_open)
 		to_chat(dancer, span_warning("К автомату не привязана исправная танцевальная платформа."))
-		return
+		return FALSE
 	if(QDELETED(dancer) || get_dist(linked_pad, dancer) > DANCE_MAX_LINK_DISTANCE)
 		to_chat(dancer, span_warning("Подойдите ближе к танцевальной платформе для старта."))
-		return
+		return FALSE
 
 	for(var/datum/dance_track/track as anything in GLOB.dance_arcade_tracks)
 		if(track.track_id == track_id)
 			selected_track = track
 			break
 	if(!selected_track)
-		return
+		return FALSE
 	escalate_emag_track(restart_if_active = FALSE)
 
 	if(!linked_pad.bind_dancer(dancer))
-		return
+		return FALSE
 
 	current_party_id = party_id
 	session_running = TRUE
@@ -796,6 +828,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	scheduled_timers += start_timer_id
 
 	SStgui.close_uis(src)
+	return TRUE
 
 /obj/machinery/dance_arcade/proc/preload_synced_audio(mob/living/dancer)
 	if(!session_running || !selected_track)
@@ -838,7 +871,6 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		return
 	is_audio_preloading = FALSE
 	play_synced_audio(dancer)
-	tick_note_spawner()
 
 /obj/machinery/dance_arcade/proc/tick_note_spawner()
 	if(!session_running || !selected_track || track_start_time <= 0)
@@ -883,8 +915,8 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	var/ch_player = player_voice_channel
 	var/ch_opp = opponent_voice_channel
 
-	for(var/mob/listener in view(8, T))
-		if(!listener.client)
+	for(var/mob/listener as anything in GLOB.player_list)
+		if(!listener.client || listener.z != T.z || get_dist(T, listener) > 8)
 			continue
 		var/is_my_dancer = (listener == linked_pad?.current_dancer)
 		if(!is_my_dancer && istype(listener.buckled, /obj/machinery/dance_pad))
@@ -923,8 +955,8 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 				S.z = rel_z
 				S.falloff = 4
 				SEND_SOUND(listener, S)
-		else
-			for(var/ch in ch_music to ch_opp)
+		else if(!is_my_dancer)
+			for(var/ch in list(ch_music, ch_player, ch_opp))
 				var/sound/S = sound(null, channel = ch)
 				S.status = SOUND_UPDATE
 				S.x = rel_x
@@ -943,10 +975,10 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		if(!(old_listener in current_viewers) || QDELETED(old_listener))
 			active_listeners -= old_listener
 			if(old_listener?.client)
-				for(var/ch in ch_music to ch_opp)
+				for(var/ch in list(ch_music, ch_player, ch_opp))
 					SEND_SOUND(old_listener, sound(null, channel = ch))
 
-	audio_sync_timer = addtimer(CALLBACK(src, PROC_REF(sync_world_audio)), 0.5 SECONDS, TIMER_STOPPABLE)
+	audio_sync_timer = addtimer(CALLBACK(src, PROC_REF(sync_world_audio)), 1.0 SECONDS, TIMER_STOPPABLE)
 	scheduled_timers += audio_sync_timer
 
 /obj/machinery/dance_arcade/proc/is_player_voice_muted()
@@ -1044,12 +1076,8 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		session_data["combo"] = 0
 		if(pressed_receptor)
 			pressed_receptor.icon_state = "receptor_press_[direction_key]"
-		spawn_rating_popup(pad, "MISS!", "#FF3B3B", 0)
 		play_note_sound(direction_key, is_hit = FALSE)
-		if(prob(65))
-			pad.trigger_stumble_prone()
-		adjust_player_health(pad, -5)
-		handle_emag_miss(pad)
+		adjust_player_health(pad, -3)
 		return
 
 	var/hit_pitch = best_note.note_pitch
@@ -1265,8 +1293,11 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		return
 	party["scores"][player_name] = score
 	party["finished_count"] += 1
+	check_party_completion(party_id)
 
-	if(party["finished_count"] < party["expected_count"])
+/obj/machinery/dance_arcade/proc/check_party_completion(party_id)
+	var/list/party = GLOB.dance_arcade_parties[party_id]
+	if(!party || party["finished_count"] < party["expected_count"])
 		return
 
 	var/list/scores_map = party["scores"]
@@ -1337,6 +1368,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	scheduled_timers.Cut()
 
 	var/ch_music = music_channel
+	var/ch_player = player_voice_channel
 	var/ch_opp = opponent_voice_channel
 
 	var/list/aborted_players = list()
@@ -1346,7 +1378,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 			aborted_players |= session_data["player_name"]
 		var/mob/living/dancer = session_data["dancer"]
 		if(dancer)
-			for(var/ch in ch_music to ch_opp)
+			for(var/ch in list(ch_music, ch_player, ch_opp))
 				SEND_SOUND(dancer, sound(null, channel = ch))
 			SEND_SOUND(dancer, sound(null, channel = miss_sfx_channel))
 			SEND_SOUND(dancer, sound(null, channel = hit_sfx_channel))
@@ -1378,7 +1410,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 
 	for(var/mob/listener as anything in cleanup_targets)
 		if(listener?.client)
-			for(var/ch in ch_music to ch_opp)
+			for(var/ch in list(ch_music, ch_player, ch_opp))
 				SEND_SOUND(listener, sound(null, channel = ch))
 	active_listeners.Cut()
 	active_sessions.Cut()
@@ -1396,6 +1428,8 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		party["expected_count"] = max(0, party["expected_count"] - 1)
 		if(party["expected_count"] <= 0)
 			GLOB.dance_arcade_parties -= interrupted_party_id
+		else if(party["finished_count"] >= party["expected_count"])
+			check_party_completion(interrupted_party_id)
 
 /obj/machinery/dance_arcade/screwdriver_act(mob/living/user, obj/item/tool)
 	if(session_running)

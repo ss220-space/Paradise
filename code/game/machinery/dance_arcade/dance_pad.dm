@@ -18,6 +18,7 @@
 	var/prone_recover_timer_id = null
 	var/active_pad_dir = null
 	var/pad_flash_timer_id = null
+	var/last_step_anim_time = 0
 
 /obj/machinery/dance_pad/get_ru_names()
 	return alist(
@@ -99,7 +100,6 @@
 	. = TRUE
 	if(default_deconstruction_crowbar(user, tool))
 		unlink_from_arcade()
-	default_deconstruction_crowbar(user, tool)
 
 /obj/machinery/dance_pad/update_icon_state()
 	if(stat & BROKEN)
@@ -250,6 +250,8 @@
 	var/dir_key = resolve_key_direction(key, user)
 	if(!dir_key)
 		return
+	if(dir_key in linked_arcade_machine.active_sessions[src]?["active_holds"])
+		return
 
 	var/target_pixel_x = 0
 	var/target_pixel_y = DANCE_PAD_CENTER_PIXEL_Y
@@ -274,7 +276,9 @@
 			tilt_angle += 8
 
 	flash_pad_direction(dir_key)
-	play_dance_step_animation(anim_dir, target_pixel_x, target_pixel_y, tilt_angle)
+	if(world.time >= last_step_anim_time + 1)
+		last_step_anim_time = world.time
+		play_dance_step_animation(anim_dir, target_pixel_x, target_pixel_y, tilt_angle)
 	linked_arcade_machine.receive_pad_key_down(src, current_dancer, dir_key)
 
 /obj/machinery/dance_pad/key_up(key, client/user)
