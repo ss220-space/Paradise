@@ -774,7 +774,7 @@
 /datum/emote/living/carbon/human/moth
 	abstract_type = /datum/emote/living/carbon/human/moth
 	species_type_whitelist_typecache = list(/datum/species/moth)
-	var/wings_required = FALSE
+	var/wings_required = FALSE /// Нужен ли эмоуту орган крыльев.
 
 /datum/emote/living/carbon/human/moth/can_run_emote(mob/living/carbon/human/user, status_check, intentional)
 	. = ..()
@@ -789,7 +789,7 @@
 	message = "маш%(ет,ут)% крыльями."
 	sound = 'sound/effects/mob_effects/flap.ogg'
 	species_type_whitelist_typecache = list(/datum/species/moth)
-	var/wing_time = 1 SECONDS
+	var/wing_time = 1 SECONDS /// Сколько длится взмах до обратного складывания.
 	wings_required = TRUE
 
 /datum/emote/living/carbon/human/moth/flap/can_run_emote(mob/user, status_check = TRUE, intentional)
@@ -797,11 +797,12 @@
 	if(!.)
 		return FALSE
 	var/mob/living/carbon/human/flapping_moth = user
-	if(flapping_moth.has_burnt_wings())
+	if(flapping_moth.has_burnt_wings()) // сгоревшие крылья не машут
 		to_chat(user, span_warning("У вас сгорели крылья!"))
 		return FALSE
 	return TRUE
 
+/// Машёт крыльями: раскрывает и через wing_time складывает обратно.
 /datum/emote/living/carbon/human/moth/flap/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(. && ishuman(user))
@@ -809,6 +810,7 @@
 		flapping_moth.toggle_wings()
 		addtimer(CALLBACK(src, PROC_REF(finish_flap), flapping_moth, flapping_moth.wings_open), wing_time)
 
+/// Складывает крылья после взмаха, если их не трогали вручную.
 /datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/flapping_moth, expected_open)
 	if(QDELETED(flapping_moth) || flapping_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
 		return
@@ -830,6 +832,7 @@
 	key_third_person = "wings"
 	message = "свои крылья."
 
+/// Проверяет, можно ли переключить крылья: есть ли они вообще и не сгорели ли.
 /datum/emote/living/carbon/human/moth/wings/can_run_emote(mob/user, status_check = TRUE, intentional)
 	. = ..()
 	if(!.)
@@ -846,6 +849,7 @@
 		return FALSE
 	return TRUE
 
+/// Подбирает текст эмоута под текущее состояние крыльев.
 /datum/emote/living/carbon/human/moth/wings/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(.)

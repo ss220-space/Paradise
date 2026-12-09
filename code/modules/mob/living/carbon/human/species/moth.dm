@@ -170,12 +170,14 @@
 	SIGNAL_HANDLER
 	H.remove_status_effect(STATUS_EFFECT_BURNT_WINGS)
 
+/// Не даём менять аксессуар тела, пока крылья сгорели.
 /datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
 	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
+/// То же для усиков.
 /datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
 	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
@@ -248,18 +250,21 @@
 	return ..()
 
 
+/// Сгоревшие крылья: запоминает старые аксессуары, ставит "сгоревшие" и возвращает всё при снятии.
 /datum/status_effect/burnt_wings
 	id = "burnt_wings"
 	alert_type = null
-	var/old_body_accessory
-	var/old_head_accessory
-	var/restoring = FALSE
+	var/old_body_accessory /// Прежний аксессуар тела, чтобы вернуть в on_remove().
+	var/old_head_accessory /// Прежний стиль усиков (ha_style).
+	var/restoring = FALSE /// Пока TRUE — эффект сам меняет внешность, и хендлеры её не блокируют.
 
+/// Применяет сгоревшую внешность и запоминает старую. На не-людей не вешается.
 /datum/status_effect/burnt_wings/on_creation(mob/living/new_owner, ...)
 	. = ..()
 	var/mob/living/carbon/human/burnt_moth = new_owner
 	if(!istype(burnt_moth))
 		return
+	restoring = TRUE
 	var/datum/body_accessory/current = burnt_moth.body_accessory
 	if(current && current != GLOB.body_accessory_by_name["Burnt Off Wings"])
 		old_body_accessory = current.name
@@ -268,7 +273,9 @@
 	burnt_moth.wings_open = FALSE
 	burnt_moth.change_head_accessory("Burnt Off Antennae")
 	burnt_moth.change_body_accessory("Burnt Off Wings", burnt_moth)
+	restoring = FALSE
 
+/// Возвращает ниану прежние крылья и усики.
 /datum/status_effect/burnt_wings/on_remove()
 	var/mob/living/carbon/human/recovering_moth = owner
 	if(istype(recovering_moth))

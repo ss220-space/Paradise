@@ -2318,6 +2318,7 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 
 	return TRUE
 
+/// Переключает крылья ниана (раскрыты/сложены). Ничего не делает, если крылья сгорели или органа нет.
 /mob/living/carbon/human/proc/toggle_wings()
 	if(has_burnt_wings())
 		return
@@ -2336,6 +2337,7 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		wings_open = !wings_open
 		update_wing_layer()
 
+/// TRUE, если крылья ниана сейчас сгорели (висит burnt_wings).
 /mob/living/carbon/human/proc/has_burnt_wings()
 	if(has_status_effect(STATUS_EFFECT_BURNT_WINGS))
 		return TRUE

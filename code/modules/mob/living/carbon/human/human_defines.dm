@@ -37,7 +37,7 @@
 	var/color_undershirt = "#ffffff"
 	var/socks = "Nude" //Which socks the player wants
 	var/backbag = 2		//Which backpack type the player has chosen. Nothing, Satchel or Backpack.
-	var/wings_open = FALSE
+	var/wings_open = FALSE /// Раскрыты ли сейчас крылья. Менять только через toggle_wings().
 
 	//Equipment slots
 	var/obj/item/clothing/under/w_uniform = null
