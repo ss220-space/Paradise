@@ -40,6 +40,7 @@
 /obj/structure/revenant_lamp/Destroy(force)
 	. = ..()
 	QDEL_LIST(wisps)
+	LAZYREMOVE(spell.spawned_lamps, src)
 	revenant_owner = null
 	spell = null
 

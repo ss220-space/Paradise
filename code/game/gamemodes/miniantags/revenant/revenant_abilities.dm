@@ -103,7 +103,7 @@
 						perfectsouls += 1
 						essence_regen_cap = initial(essence_regen_cap) + perfectsouls * 25
 						var/datum/hud/revenant/hud = hud_used
-						hud.update_huds()
+						hud?.update_huds()
 						to_chat(src, span_revenboldnotice("Совершенство души [target] увеличило ваш максимальный уровень эссенции. Ваш новый максимум эссенции: [essence_regen_cap]."))
 					to_chat(src, span_revennotice("Душа [target] значительно ослабла и больше не даст эссенции в ближайшее время."))
 					target.visible_message(span_warning("[target] пада[PLUR_ET_YUT(target)] на землю."), span_revenwarning("Фиолетовые огни танцуют в вашем поле зрения, приближаясь..."))
@@ -579,7 +579,7 @@
 	var/explosion = FALSE
 	var/mob/living/simple_animal/revenant/spawner
 
-/obj/structure/revenant_mirage/New(loc, spell_level, mob/living/simple_animal/revenant/original)
+/obj/structure/revenant_mirage/Initialize(mapload, loc, spell_level, mob/living/simple_animal/revenant/original)
 	. = ..()
 	max_integrity = max_integrity*spell_level
 	obj_integrity = max_integrity

@@ -4,7 +4,7 @@
 	var/lifetime = 30 SECONDS
 	var/owner
 
-/obj/effect/cursed_floor/New(loc, mob/living/simple_animal/revenant/rev_owner)
+/obj/effect/cursed_floor/Initialize(mapload, loc, mob/living/simple_animal/revenant/rev_owner)
 	. = ..()
 	if(!isturf(loc))
 		qdel(src)

@@ -95,7 +95,7 @@
 	if(essence_regenerating && !inhibited && essence < essence_regen_cap) //While inhibited, essence will not regenerate
 		essence = min(essence_regen_cap, essence+essence_regen_amount)
 		var/datum/hud/revenant/hud = hud_used
-		hud.update_huds()
+		hud?.update_huds()
 		update_spell_icons()
 	if(unreveal_time && world.time >= unreveal_time)
 		unreveal_time = 0
@@ -149,6 +149,8 @@
 	essence = max(0, essence-amount)
 	if(essence == 0)
 		to_chat(src, span_revendanger("Вы чувствуете, как ваша сущность распадается!"))
+	var/datum/hud/revenant/hud = hud_used
+	hud?.update_huds()
 	update_spell_icons()
 
 /mob/living/simple_animal/revenant/say(message, verb = "говор[PLUR_IT_YAT(src)]", sanitize = TRUE, ignore_speech_problems = FALSE, ignore_atmospherics = FALSE, ignore_languages = FALSE, ignore_emotes = FALSE)
@@ -232,7 +234,7 @@
 	var/reforming_essence = essence_regen_cap //retain the gained essence capacity
 	R.essence = max(reforming_essence - 15 * perfectsouls, 75) //minus any perfect souls
 	var/datum/hud/revenant/hud = hud_used
-	hud.update_huds()
+	hud?.update_huds()
 	R.client_to_revive = src.client //If the essence reforms, the old revenant is put back in the body
 	R.reforming = TRUE
 	ghostize()
@@ -291,7 +293,7 @@
 			to_chat(src, span_revenminor("Потеряно [essence_amt] эссенци[DECL_YA_I_I(essence_amt)] из-за [source]."))
 	update_spell_icons()
 	var/datum/hud/revenant/hud = hud_used
-	hud.update_huds()
+	hud?.update_huds()
 	return 1
 
 /mob/living/simple_animal/revenant/proc/reveal(time)
