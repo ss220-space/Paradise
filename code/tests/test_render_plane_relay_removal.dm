@@ -1,6 +1,7 @@
 /// Stands in for a client, which listens for the deletion of every relay it shows.
 /datum/relay_listener_standin
 
+/// Does nothing on purpose: the test checks that the relay's own deletion drops this registration, which a client's handler would drop itself.
 /datum/relay_listener_standin/proc/on_relay_qdeleted(datum/source)
 	SIGNAL_HANDLER
 
@@ -18,7 +19,7 @@
 
 	var/atom/movable/render_plane_relay/watched = mask.get_relay_to(RENDER_PLANE_GAME)
 	TEST_ASSERT_NOTNULL(watched, "the light mask has no relay to the game plane")
-	var/datum/relay_listener_standin/listener = new
+	var/datum/relay_listener_standin/listener = allocate(/datum/relay_listener_standin)
 	listener.RegisterSignal(watched, COMSIG_QDELETING, TYPE_PROC_REF(/datum/relay_listener_standin, on_relay_qdeleted))
 
 	mask.handle_sight(viewer, SEE_AVOID_TURF_BLACKNESS, NONE)
@@ -43,4 +44,3 @@
 	watched = null
 	unwatched = null
 	mask.handle_sight(viewer, NONE, SEE_AVOID_TURF_BLACKNESS)
-	qdel(listener)
