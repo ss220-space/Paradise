@@ -424,10 +424,12 @@ multiple modular subtrees with behaviors
 				var/datum/tracked_value = inner_value
 				REMOVE_TRAIT(tracked_value, TRAIT_AI_TRACKING, source)
 
-/// Signal proc to go through every key and remove the datum from all keys it finds.
+/// Signal proc to go through every key and remove the datum from all keys it finds, then stop listening for its deletion.
 /datum/ai_controller/proc/sig_remove_from_blackboard(datum/source)
 	SIGNAL_HANDLER // COMSIG_QDELETING
 
+	// A replaced turf keeps its signals, so the registration would carry over to the new turf.
+	UnregisterSignal(source, COMSIG_QDELETING)
 	var/list/list/remove_queue = list(blackboard)
 	var/index = 1
 	while(index <= length(remove_queue))

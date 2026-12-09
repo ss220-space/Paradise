@@ -502,34 +502,82 @@ def load_raw_blackboard_write_allowlist():
             allowed[(path, text)] += 1
     return allowed
 
-def strip_line_comment(line):
-    """Returns the line up to its // comment, skipping // inside a "..." or '...' string."""
-    quote = None
-    escaped = False
-    for idx, char in enumerate(line):
-        if escaped:
-            escaped = False
-        elif quote:
-            if char == "\\":
-                escaped = True
-            elif char == quote:
-                quote = None
-        elif char in "\"'":
-            quote = char
-        elif line.startswith("//", idx):
-            return line[:idx]
-    return line
+# What ends or opens something in each lexer state of strip_comments().
+DM_CODE_TOKEN = re.compile(r'//|/\*|\{"|["\'\[\]]')
+DM_BLOCK_COMMENT_TOKEN = re.compile(r"/\*|\*/")
+DM_STRING_TOKEN = re.compile(r'\\.|"|\[', re.DOTALL)
+DM_LONG_STRING_TOKEN = re.compile(r'\\.|"\}|\[', re.DOTALL)
+DM_FILE_STRING_TOKEN = re.compile(r"\\.|'", re.DOTALL)
+DM_STATE_TOKENS = {None: DM_CODE_TOKEN, "[": DM_CODE_TOKEN, '"': DM_STRING_TOKEN, '{"': DM_LONG_STRING_TOKEN, "'": DM_FILE_STRING_TOKEN}
+
+def strip_comments(lines):
+    """Yields each line without its comments.
+
+    /* */ comments span lines and nest, as in DM. Comment markers inside a "...", '...' or {"..."} string,
+    or inside a string of an embedded [expression], are text. Only {"..."} strings continue on the next line.
+    """
+    depth = 0
+    contexts = []
+    for line in lines:
+        kept = []
+        keep_from = None if depth else 0
+        pos = 0
+        while True:
+            if depth:
+                match = DM_BLOCK_COMMENT_TOKEN.search(line, pos)
+                if not match:
+                    break
+                pos = match.end()
+                depth += 1 if match.group() == "/*" else -1
+                if not depth:
+                    keep_from = pos
+                continue
+            state = contexts[-1] if contexts else None
+            match = DM_STATE_TOKENS[state].search(line, pos)
+            if not match:
+                break
+            token = match.group()
+            pos = match.end()
+            if state in (None, "["):
+                if token == "//":
+                    kept.append(line[keep_from:match.start()])
+                    keep_from = None
+                    break
+                if token == "/*":
+                    kept.append(line[keep_from:match.start()])
+                    keep_from = None
+                    depth = 1
+                elif token == "]":
+                    if state == "[":
+                        contexts.pop()
+                elif token == "[":
+                    if state == "[":
+                        contexts.append("[")
+                else:
+                    contexts.append(token)
+            elif token in ('"', '"}', "'"):
+                contexts.pop()
+            elif token == "[":
+                contexts.append("[")
+        if keep_from is not None:
+            kept.append(line[keep_from:])
+        if '{"' in contexts:
+            del contexts[contexts.index('{"') + 1:]
+        else:
+            contexts.clear()
+        yield "".join(kept)
 
 def check_raw_blackboard_writes(lines, filename):
     path = os.path.normpath(filename).replace(os.path.sep, "/")
     if path == RAW_BLACKBOARD_WRITE_OWNER:
         return []
+    if not any("blackboard[" in line for line in lines):
+        return []
     failures = []
     allowed = None
-    for idx, line in enumerate(lines):
-        if "blackboard[" not in line:
+    for idx, code in enumerate(strip_comments(lines)):
+        if "blackboard[" not in code:
             continue
-        code = strip_line_comment(line)
         if not RAW_BLACKBOARD_WRITE.search(code):
             continue
         if allowed is None:

@@ -788,6 +788,44 @@
 	if(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == copy)
 		TEST_FAIL("The blackboard kept a deleted perfect copy of a tracked datum")
 
+/// Checks that a turf held in the blackboard leaves it when ChangeTurf replaces the turf, and that the new turf, which keeps the old turf's signals, gets no deletion signal from the controller.
+/datum/unit_test/room_test/ai_blackboard_forgets_replaced_turf
+
+/datum/unit_test/room_test/ai_blackboard_forgets_replaced_turf/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/turf/tile = run_loc_floor_top_right
+	var/original_type = tile.type
+	var/replacement_type = (original_type == /turf/simulated/floor/plating) ? /turf/simulated/floor/plasteel : /turf/simulated/floor/plating
+
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, tile)
+	var/listened_before = listens_for_deletion(controller, tile)
+	var/turf/replaced = tile.ChangeTurf(replacement_type)
+	var/key_kept = !isnull(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET])
+	var/listened_after = listens_for_deletion(controller, replaced)
+	// A tracking trait left on the turf would keep the next clear from dropping the signal.
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, replaced)
+	var/tracked_again = (controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET] == replaced)
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET)
+	var/listened_after_clear = listens_for_deletion(controller, replaced)
+	// Restored before asserting: a failed assertion returns from Run().
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	replaced.ChangeTurf(original_type)
+
+	TEST_ASSERT(listened_before, "set_blackboard_key did not register the deletion signal on the turf")
+	TEST_ASSERT(!key_kept, "The blackboard kept a turf that ChangeTurf replaced")
+	TEST_ASSERT(!listened_after, "The new turf kept the controller's deletion signal after ChangeTurf replaced the tracked turf")
+	TEST_ASSERT(tracked_again, "set_blackboard_key did not store the new turf")
+	TEST_ASSERT(!listened_after_clear, "Clearing the new turf left the controller's deletion signal on it")
+
+/// Returns TRUE if the controller is registered for the turf's deletion signal, on either side of the registration.
+/datum/unit_test/room_test/ai_blackboard_forgets_replaced_turf/proc/listens_for_deletion(datum/ai_controller/controller, turf/tile)
+	var/listeners = tile._listen_lookup?[COMSIG_QDELETING]
+	var/in_lookup = islist(listeners) ? (controller in listeners) : (listeners == controller)
+	var/list/controller_procs = controller._signal_procs?[tile]
+	return in_lookup || !isnull(controller_procs?[COMSIG_QDELETING])
+
 /// Checks that a monkey forgets a deleted item it blacklisted, also after the item was its press target.
 /datum/unit_test/room_test/monkey_ai_forgets_deleted_blacklisted_item
 
