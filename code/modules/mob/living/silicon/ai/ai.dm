@@ -54,7 +54,7 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	var/mutable_appearance/portrait_appearance
 	var/list/network = list("SS13","Telecomms","Research Outpost","Mining Outpost")
 	var/obj/machinery/camera/current = null
-	/// Cameras in range of the AI eye
+	/// Associative list of weakrefs to cameras in range of the AI eye, used for the red indicator light
 	var/list/datum/weakref/watched_cameras = list()
 	var/list/connected_robots = list()
 	var/aiRestorePowerRoutine = POWER_RESTORATION_OFF

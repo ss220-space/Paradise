@@ -133,7 +133,7 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 				// The camera's own view has to reach into the eye's watched area.
 				if(get_dist(camera, eye_turf) > camera.view_range + view_range)
 					continue
-				cameras_in_view |= camera
+				cameras_in_view[camera] = TRUE
 
 	return cameras_in_view
 

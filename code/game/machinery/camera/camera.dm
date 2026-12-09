@@ -22,7 +22,7 @@
 	var/invuln = null
 	var/obj/item/camera_assembly/assembly = null
 	var/list/computers_watched_by = list()
-	/// Camera watchers list
+	/// Associative list of weakrefs to the things watching through this camera, used for the red indicator light
 	var/list/datum/weakref/watchers = list()
 	/// The camera chunks that hold this camera in their cameras lists. Lazy
 	var/list/datum/camerachunk/camera_chunks
@@ -315,35 +315,37 @@
 	var/datum/weakref/watcher_ref = WEAKREF(watcher)
 	if(!watcher_ref || (watcher_ref in watchers))
 		return
-	watchers += watcher_ref
+	watchers[watcher_ref] = TRUE
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/camera/proc/remove_watcher(datum/watcher)
 	if(QDELETED(src) || !watcher)
 		return
-	for(var/datum/weakref/watcher_ref as anything in watchers)
-		if(!IS_WEAKREF_OF(watcher, watcher_ref))
-			continue
-		watchers -= watcher_ref
-		update_icon(UPDATE_OVERLAYS)
+	// The ref is cached on the watcher, so it can be found even while the watcher is being deleted.
+	var/datum/weakref/watcher_ref = watcher.weak_reference
+	if(!watcher_ref || !(watcher_ref in watchers))
 		return
+	watchers -= watcher_ref
+	update_icon(UPDATE_OVERLAYS)
 
-/// Adds or removes `watcher` from the given cameras, keeping `watched` (a list of weakrefs) in sync.
+/// Adds or removes `watcher` from the given cameras, keeping `watched` (an associative list of weakrefs) in sync.
 /proc/sync_camera_watchers(datum/watcher, list/datum/weakref/watched, list/obj/machinery/camera/cameras)
 	var/list/obj/machinery/camera/already_watched = list()
 	for(var/datum/weakref/camera_ref as anything in watched)
 		var/obj/machinery/camera/camera = camera_ref.resolve()
 		if(camera)
-			already_watched |= camera
+			already_watched[camera] = TRUE
 
-	for(var/obj/machinery/camera/camera as anything in already_watched - cameras)
-		camera.remove_watcher(watcher)
-	for(var/obj/machinery/camera/camera as anything in cameras - already_watched)
-		camera.add_watcher(watcher)
+	for(var/obj/machinery/camera/camera as anything in already_watched)
+		if(!(camera in cameras))
+			camera.remove_watcher(watcher)
+	for(var/obj/machinery/camera/camera as anything in cameras)
+		if(!(camera in already_watched))
+			camera.add_watcher(watcher)
 
 	watched.Cut()
 	for(var/obj/machinery/camera/camera as anything in cameras)
-		watched += WEAKREF(camera)
+		watched[WEAKREF(camera)] = TRUE
 
 /obj/machinery/camera/proc/toggle_cam(mob/user, displaymessage = TRUE)
 	status = !status

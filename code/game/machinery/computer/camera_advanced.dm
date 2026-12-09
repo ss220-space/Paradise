@@ -5,7 +5,7 @@
 	icon_keyboard = "security_key"
 	var/mob/camera/aiEye/remote/eyeobj
 	var/mob/living/carbon/human/current_user = null
-	/// Weakrefs to cameras supplying the eye's view, used for the red "being watched" light
+	/// Associative list of weakrefs to cameras supplying the eye's view, used for the red "being watched" light
 	var/list/datum/weakref/watched_cameras = list()
 	var/list/networks = list("SS13")
 	var/datum/action/innate/camera_off/off_action = new
