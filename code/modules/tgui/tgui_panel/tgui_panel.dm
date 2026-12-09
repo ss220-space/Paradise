@@ -54,7 +54,7 @@
 	// Minimal sleep to defer initialization to after client constructor
 	sleep(1)
 	initialized_at = world.time
-	initialize_serial++
+	var/serial = ++initialize_serial
 	// Perform a clean initialization
 	window.initialize(
 		strict_mode = TRUE,
@@ -65,7 +65,7 @@
 	window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
 	window.send_asset(get_asset_datum(/datum/asset/spritesheet_batched/chat))
 	request_telemetry()
-	addtimer(CALLBACK(src, PROC_REF(on_initialize_timed_out), initialize_serial, TRUE), TGUI_PANEL_LOAD_NOTICE_DELAY)
+	addtimer(CALLBACK(src, PROC_REF(on_initialize_timed_out), serial, TRUE), TGUI_PANEL_LOAD_NOTICE_DELAY)
 	window.send_message("testTelemetryCommand")
 
 /**
@@ -90,7 +90,7 @@
 		addtimer(CALLBACK(src, PROC_REF(on_initialize_timed_out), serial, FALSE), TGUI_PANEL_LOAD_RECHECK)
 		return
 	// Users often miss this text, thinking it is wiki-page, so this text should be BIG
-	send_load_message(span_userdanger("<h1>Failed to load fancy chat, click <a href='byond://?src=[UID()];reload_tguipanel=1'>HERE</a> to attempt to reload it.<br>\
+	send_load_message(span_userdanger("<h1>Не удалось загрузить чат. Нажмите <a href='byond://?src=[UID()];reload_tguipanel=1'>СЮДА</a>, чтобы перезагрузить его.<br>\
 	<a href='https://discord.com/channels/617003227182792704/756409070721957918/1435670788748607599'>ИНСТРУКЦИЯ</a> из Discord по восстановлению работы чата, если перезагрузка не помогает!</h1>"))
 
 /**

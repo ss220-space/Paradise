@@ -33,7 +33,7 @@
 /// How long the chat panel may load before the player is told it failed.
 /// The client opens the panel only after it has downloaded and unpacked the resource pack, which takes minutes on an empty cache,
 /// and the count starts before the download does.
-#define TGUI_PANEL_LOAD_LIMIT (10 MINUTES)
+#define TGUI_PANEL_LOAD_LIMIT (15 MINUTES)
 
 /// Window does not exist
 #define TGUI_WINDOW_CLOSED 0
