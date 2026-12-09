@@ -230,7 +230,7 @@
 /obj/item/craft_blueprints/screwdriverpower
 	crafting_name = "Дрель"
 	crafting_item = /obj/item/screwdriver/power
-	tools = list(TOOL_SCREWDRIVER)
+	tools = list(TOOL_WELDER)
 	components = list(
 		/obj/item/stack/sheet/plastic = 5,
 		/obj/item/wrench/industrial = 1,
