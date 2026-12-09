@@ -297,11 +297,14 @@
 * * stamp_icon_state - An alternate Icon file can be passed for the stamp as part of overlay rendering if desired
  */
 /obj/item/paper/proc/add_stamp(stamp_class, stamp_x, stamp_y, rotation, stamp_icon_state, stamp_icon = 'icons/obj/service/bureaucracy.dmi')
+	if(LAZYLEN(raw_stamp_data) >= MAX_PAPER_STAMPS)
+		return FALSE
+
 	var/new_stamp_datum = new /datum/paper_stamp(stamp_class, stamp_x, stamp_y, rotation)
 	LAZYADD(raw_stamp_data, new_stamp_datum);
 
 	if(LAZYLEN(stamp_cache) > MAX_PAPER_STAMPS_OVERLAYS)
-		return
+		return FALSE
 
 	var/mutable_appearance/stamp_overlay = mutable_appearance(stamp_icon, "paper_[stamp_icon_state]", appearance_flags = KEEP_APART | RESET_COLOR)
 	stamp_overlay.pixel_w = rand(-2, 2)
@@ -381,6 +384,11 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 		return UI_CLOSE
 	if(camera_holder && can_show_to_mob_through_camera(user) || request_state)
 		return UI_UPDATE
+	if(isAI(user))
+		var/mob/living/silicon/ai/ai_user = user
+		if(ai_user.current && get_dist(src, ai_user.current) < 2)
+			return UI_UPDATE
+		return UI_CLOSE
 	if(!in_range(user, src) && !isobserver(user))
 		return UI_CLOSE
 	if(INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || (isobserver(user) && !user.can_admin_interact()))
@@ -495,7 +503,9 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	if(writing_stats["interaction_mode"] == MODE_STAMPING)
 		if(!user.can_read(src) || user.is_blind())
 			//The paper's stampable window area is assumed approx 300x400
-			add_stamp(writing_stats["stamp_class"], rand(0, 300), rand(0, 400), rand(0, 360), writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"])
+			if(!add_stamp(writing_stats["stamp_class"], rand(1, 300), rand(1, 400), stamp_icon_state = writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"]))
+				to_chat(user, span_warning("There is nowhere else you can stamp!"))
+				return ITEM_INTERACT_BLOCKING
 			user.visible_message(span_notice("[user] blindly stamps [src] with \the [tool]!"))
 			to_chat(user, span_notice("You stamp [src] with \the [tool] the best you can!"))
 			playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
@@ -515,15 +525,14 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 		return NONE
 	if(writing_stats["interaction_mode"] != MODE_STAMPING)
 		return NONE
-	if(!user.can_read(src) || user.is_blind()) // Just leftclick instead
-		return NONE
+	if(!user.can_read(src) || user.is_blind())
+		if(!add_stamp(writing_stats["stamp_class"], rand(0, 300), rand(0, 400), rand(0, 360), writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"]))
+			to_chat(user, span_warning("There is nowhere else you can stamp!"))
+			return ITEM_INTERACT_BLOCKING
 
-	add_stamp(writing_stats["stamp_class"], rand(1, 300), rand(1, 400), stamp_icon_state = writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"])
-	user.visible_message(
-		span_notice("[user] quickly stamps [src] with [tool] without looking."),
-		span_notice("You quickly stamp [src] with [tool] without looking."),
-	)
-	playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
+		user.visible_message(span_notice("[user] blindly stamps [src] with \the [tool]!"))
+		to_chat(user, span_notice("You stamp [src] with \the [tool] the best you can!"))
+		playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
 
 	return ITEM_INTERACT_BLOCKING // Stop the UI from opening.
 
@@ -574,6 +583,8 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			add_writer(user, writing_info, update = FALSE)
 
 		ui = new(user, src, "PaperSheet", name)
+		if(isAI(user))
+			ui.set_state(GLOB.always_state)
 		if(!ui.open())
 			ui_close(user)
 			return
@@ -1089,6 +1100,16 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	var/datum/asset/spritesheet_batched/sheet = get_asset_datum(/datum/asset/spritesheet_batched/stamps)
 	var/stamp_class = sheet ? sheet.icon_class_name(stamp_state) : "stamps [stamp_state]"
 	return add_stamp(stamp_class, rand(30, 220), rand(30, 300), rand(-15, 15), stamp_state, stamp_icon)
+
+/obj/item/paper/attack_ai(mob/living/silicon/ai/user)
+	var/dist
+	if(isAI(user) && user.current) //is AI
+		dist = get_dist(src, user.current)
+	else //cyborg or AI not seeing through a camera
+		dist = get_dist(src, user)
+	if(dist >= 2)
+		return
+	ui_interact(user)
 
 // MARK: Paper datum
 /// A single instance of a saved raw input onto paper.

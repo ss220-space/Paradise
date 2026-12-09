@@ -16,6 +16,7 @@
 		/obj/item/paper,
 		/obj/item/photo,
 		/obj/item/documents,
+		/obj/item/paper_bundle,
 		// /obj/item/paperwork,
 	))
 	/// Do we hide the contents on examine?

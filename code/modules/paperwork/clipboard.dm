@@ -63,16 +63,10 @@
 
 /obj/item/clipboard/Exited(atom/movable/gone, direction)
 	. = ..()
-	if(gone == containedpen)
-		containedpen = null
-		update_icon()
-		return
-
 	if(gone != top_paper)
 		return
 
-	UnregisterSignal(top_paper, COMSIG_ATOM_UPDATED_ICON)
-	top_paper = locate(/obj/item/paper) in src
+	set_top_paper(locate(/obj/item/paper) in src)
 	update_icon()
 
 /obj/item/clipboard/update_overlays()
@@ -106,10 +100,7 @@
 	if(istype(tool, /obj/item/paper))
 		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ITEM_INTERACT_BLOCKING
-		if(top_paper)
-			UnregisterSignal(top_paper, COMSIG_ATOM_UPDATED_ICON)
-		RegisterSignal(tool, COMSIG_ATOM_UPDATED_ICON, PROC_REF(on_top_paper_change))
-		top_paper = tool
+		set_top_paper(tool)
 		to_chat(user, span_notice("You clip [tool] onto [src]."))
 		update_appearance()
 		return ITEM_INTERACT_SUCCESS
@@ -193,7 +184,7 @@
 		if("move_top_paper")
 			var/obj/item/paper/paper = locateUID(params["ref"])
 			if(istype(paper) && paper.loc == src)
-				top_paper = paper
+				set_top_paper(paper)
 				to_chat(user, span_notice("You move [paper] to the top."))
 				update_icon()
 				. = TRUE
@@ -213,3 +204,12 @@
 
 /obj/item/clipboard/IsContainedAtomAccessible(atom/contained, atom/movable/user)
 	return ..() || (contained == top_paper)
+
+/obj/item/clipboard/proc/set_top_paper(obj/item/paper/new_top)
+	if(top_paper == new_top)
+		return
+	if(top_paper)
+		UnregisterSignal(top_paper, COMSIG_ATOM_UPDATED_ICON)
+	top_paper = new_top
+	if(top_paper)
+		RegisterSignal(top_paper, COMSIG_ATOM_UPDATED_ICON, PROC_REF(on_top_paper_change))

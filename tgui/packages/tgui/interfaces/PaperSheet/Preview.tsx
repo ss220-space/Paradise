@@ -22,6 +22,12 @@ type FieldCreationReturn = {
   text: string;
 };
 
+const decodeHtmlEntities = (str: string): string => {
+  const txt = document.createElement('textarea');
+  txt.innerHTML = str;
+  return txt.value;
+};
+
 // Regex that finds [____] fields.
 const fieldRegex: RegExp = /\[((?:_+))\]/gi;
 
@@ -180,7 +186,10 @@ export class PreviewView extends Component<PreviewViewProps> {
   shouldComponentUpdate(nextProps: Readonly<PreviewViewProps>): boolean {
     if (!this.props.canEdit) return true;
 
-    return this.props.canEdit !== nextProps.canEdit;
+    return (
+      this.props.canEdit !== nextProps.canEdit ||
+      this.props.textArea !== nextProps.textArea
+    );
   }
 
   // Creates the partial inline HTML for previewing or reading the paper from
@@ -618,7 +627,7 @@ export class PreviewView extends Component<PreviewViewProps> {
       textarea.style.color = fieldData.color || color;
       textarea.style.backgroundColor = paperColor;
       textarea.maxLength = max_input_field_length;
-      textarea.defaultValue = fieldData.raw_text;
+      textarea.defaultValue = decodeHtmlEntities(fieldData.raw_text);
       textarea.disabled = true;
 
       return textarea.outerHTML;
@@ -638,6 +647,7 @@ export class PreviewView extends Component<PreviewViewProps> {
     input.id = id;
     input.maxLength = Math.min(max_input_field_length, length);
     input.size = length;
+    input.defaultValue = decodeHtmlEntities(fieldData.raw_text);
     input.defaultValue = fieldData.raw_text;
     input.disabled = true;
 
