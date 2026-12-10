@@ -83,7 +83,7 @@
 	TEST_ASSERT_NOTEQUAL(human.dna.species, donor.dna.species, "change_dna() gave the mob the donor's species instance")
 
 	human.set_species(/datum/species/human)
-	// The cloning sequence above already gave the mob the donor's enzymes
+	// change_dna() above copied the donor's enzymes, so the mob needs its own for the transfer_identity() check to mean anything
 	human.dna.unique_enzymes = "r72f own"
 	donor.dna.transfer_identity(human)
 	var/datum/species/kept_species = human.dna.species
