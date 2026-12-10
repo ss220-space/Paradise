@@ -809,17 +809,23 @@
 /// Flaps the wings: spreads them and folds them back after wing_time.
 /datum/emote/living/carbon/human/moth/flap/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
-	if(. && ishuman(user))
-		var/mob/living/carbon/human/flapping_moth = user
-		flapping_moth.toggle_wings()
-		addtimer(CALLBACK(src, PROC_REF(finish_flap), flapping_moth, flapping_moth.wings_open), wing_time)
-
-/// Runs ~wing_time after the flap: folds the wings back unless in the meantime
-/// the mob was deleted, the wings burnt, or the player toggled them manually.
-/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/flapping_moth, expected_open)
-	if(QDELETED(flapping_moth) || HAS_TRAIT(flapping_moth, TRAIT_BURNT_WINGS))
+	if(!.)
 		return
-	if(flapping_moth.wings_open != expected_open)
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/flapping_moth = user
+	// Flapping while the wings are already spread just re-arms the fold timer.
+	if(!HAS_TRAIT(flapping_moth, TRAIT_WINGS_OPEN))
+		flapping_moth.toggle_wings()
+	addtimer(CALLBACK(src, PROC_REF(finish_flap), flapping_moth, TRUE), wing_time)
+
+/// Runs ~wing_time after the flap: folds the wings back only if the flap
+/// spread them and they are still spread. toggle_wings() itself is a no-op
+/// on burnt wings or a missing wing organ, so no extra checks here.
+/datum/emote/living/carbon/human/moth/flap/proc/finish_flap(mob/living/carbon/human/flapping_moth, should_close)
+	if(QDELETED(flapping_moth) || !should_close)
+		return
+	if(!HAS_TRAIT(flapping_moth, TRAIT_WINGS_OPEN))
 		return
 	flapping_moth.toggle_wings()
 
@@ -857,16 +863,17 @@
 /// Toggles the wings spread or folded.
 /datum/emote/living/carbon/human/moth/wings/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
-	if(.)
-		var/mob/living/carbon/human/wings_moth = user
-		wings_moth.toggle_wings()
+	if(!.)
+		return
+	var/mob/living/carbon/human/wings_moth = user
+	wings_moth.toggle_wings()
 
 /// Picks the emote text based on the current wing state.
 /datum/emote/living/carbon/human/moth/wings/select_message_type(mob/user, intentional)
 	. = ..()
 	var/mob/living/carbon/human/wings_moth = user
 	if(istype(wings_moth.body_accessory, /datum/body_accessory/wing))
-		if(wings_moth.wings_open)
+		if(HAS_TRAIT(wings_moth, TRAIT_WINGS_OPEN))
 			. = "складывает [message]"
 		else
 			. = "расправляет [message]"

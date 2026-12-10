@@ -2334,12 +2334,15 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		update_body()
 
 	if(istype(body_accessory, /datum/body_accessory/wing))
-		wings_open = !wings_open
+		if(HAS_TRAIT(src, TRAIT_WINGS_OPEN))
+			REMOVE_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		else
+			ADD_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
 		update_wing_layer()
 
 /// TRUE if the moth's wings are currently burnt (burnt_wings effect present).
 /mob/living/carbon/human/proc/has_burnt_wings()
-	if(has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	if(HAS_TRAIT(src, TRAIT_BURNT_WINGS))
 		return TRUE
 	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
-	return wing_organ && wing_organ.body_accessory == GLOB.body_accessory_by_name["Burnt Off Wings"]
+	return wing_organ && istype(wing_organ.body_accessory, /datum/body_accessory/wing/burnt_off)

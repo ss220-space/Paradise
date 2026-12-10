@@ -270,14 +270,14 @@
 	// while the mob's field may be stale after change_body_accessory().
 	var/obj/item/organ/external/wing/wing_organ = burnt_moth.get_organ(BODY_ZONE_WING)
 	var/datum/body_accessory/current = wing_organ?.body_accessory || burnt_moth.body_accessory
-	if(current && current.name != "Burnt Off Wings")
+	if(current && !istype(current, /datum/body_accessory/wing/burnt_off))
 		old_body_accessory = current.name
 	var/obj/item/organ/external/head/head_organ = burnt_moth.get_organ(BODY_ZONE_HEAD)
 	old_head_accessory = head_organ?.ha_style
-	burnt_moth.wings_open = FALSE
+	REMOVE_TRAIT(burnt_moth, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
 	ADD_TRAIT(burnt_moth, TRAIT_BURNT_WINGS, STATUS_EFFECT_BURNT_WINGS)
-	burnt_moth.change_head_accessory("Burnt Off Antennae")
-	burnt_moth.change_body_accessory("Burnt Off Wings", burnt_moth)
+	burnt_moth.change_head_accessory(/datum/sprite_accessory/head_accessory/moth/burnt_off::name)
+	burnt_moth.change_body_accessory(/datum/body_accessory/wing/burnt_off::name, burnt_moth)
 	restoring = FALSE
 
 /// Restores the moth's previous wings and antennae.
@@ -292,8 +292,8 @@
 				wing_organ.body_accessory = GLOB.body_accessory_by_name[old_body_accessory]
 		if(old_head_accessory && SSaccessories.head_accessory_list[old_head_accessory])
 			recovering_moth.change_head_accessory(old_head_accessory)
+		REMOVE_TRAIT(recovering_moth, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
 		REMOVE_TRAIT(recovering_moth, TRAIT_BURNT_WINGS, STATUS_EFFECT_BURNT_WINGS)
-		recovering_moth.wings_open = FALSE
 		recovering_moth.update_body()
 		recovering_moth.update_wing_layer()
 	restoring = FALSE
