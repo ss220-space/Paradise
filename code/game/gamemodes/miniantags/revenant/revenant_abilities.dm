@@ -242,7 +242,7 @@
 	cooldown_time = min(cooldown_time + cooldown_increase_per_level, max_cooldown)
 	if(custom_handler != spell_handlers[type])
 		QDEL_NULL(custom_handler)
-	name = "[title] [initial(name)]([cast_amount])"
+	name = "[get_spell_title()][initial(name)]([cast_amount])"
 	build_all_button_icons(UPDATE_BUTTON_NAME)
 	custom_handler = create_new_handler()
 
