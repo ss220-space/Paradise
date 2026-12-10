@@ -886,6 +886,15 @@
 		return
 	drone.crash()
 
+
+/obj/item/storage/box/civilian_fpv
+	name = "civilian quadracopter kit"
+
+/obj/item/storage/box/civilian_fpv/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	new /obj/item/fpv_drone/civilian(src)
+
 #undef FPV_SIGNAL_WEAK_DISTANCE
 #undef FPV_SIGNAL_STRONG_DISTANCE
 #undef FPV_SIGNAL_BLIND_DISTANCE

@@ -64,3 +64,13 @@
 /obj/item/storage/box/thunderdome/singulatiry/populate_contents()
 	new /obj/item/twohanded/singularityhammer(src)
 	new /obj/item/implanter/adrenalin(src)
+
+/obj/item/storage/box/thunderdome/fpv_kit/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	new /obj/item/ammo_casing/caseless/rocket/hedp(src)
