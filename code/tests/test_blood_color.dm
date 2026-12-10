@@ -123,10 +123,10 @@
 	counter.real_name = own_dna.real_name
 
 	human.dna = counter
-	// The first drip makes the decal and the second one adds to it
 	human.add_splatter_floor(drip_turf, small_drip = TRUE)
 	var/obj/effect/decal/cleanable/blood/drip/drop = locate() in drip_turf
 	var/new_drop_color = drop?.basecolor
+	// Another colour, so the next check fails if the added drip does not set it again
 	if(drop)
 		drop.basecolor = "#000000"
 	human.add_splatter_floor(drip_turf, small_drip = TRUE)
@@ -143,6 +143,13 @@
 	var/goat_runtimes = GLOB.total_runtimes - runtimes_before
 	var/obj/effect/decal/cleanable/blood/drip/goat_drop = locate() in drip_turf
 	var/goat_drop_color = goat_drop?.color
+	// A goat's blood has no colour, so its drip added to a decal must keep the decal's colour
+	if(goat_drop)
+		goat_drop.basecolor = "#123456"
+	goat.add_splatter_floor(drip_turf, small_drip = TRUE)
+	var/goat_runtimes_added = GLOB.total_runtimes - runtimes_before - goat_runtimes
+	var/goat_drips = goat_drop?.drips
+	var/goat_added_color = goat_drop?.basecolor
 	qdel(goat_drop)
 
 	TEST_ASSERT_NOTNULL(drop, "a human's blood drip made no decal")
@@ -152,3 +159,6 @@
 	TEST_ASSERT_NOTNULL(goat_drop, "a goat's blood drip made no decal")
 	TEST_ASSERT_EQUAL(goat_runtimes, 0, "a goat's blood drip caused [goat_runtimes] runtimes")
 	TEST_ASSERT_EQUAL(goat_drop_color, BLOOD_COLOR_RED, "a goat's blood drip has the wrong colour")
+	TEST_ASSERT_EQUAL(goat_drips, 2, "a goat's second blood drip was not added to the decal")
+	TEST_ASSERT_EQUAL(goat_runtimes_added, 0, "a goat's blood drip added to a decal caused [goat_runtimes_added] runtimes")
+	TEST_ASSERT_EQUAL(goat_added_color, "#123456", "a goat's blood drip added to a decal changed its colour")
