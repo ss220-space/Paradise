@@ -166,13 +166,15 @@
 /// A handheld radio controller used to pair with and fly
 /obj/item/fpv_radio_control
 	name = "quadcopter radio control"
-	desc = "Пульт с экраном и парой стиков, предназначенный для управления квадрокоптером. Сначала привяжите к нему квадрокоптер, ударив пультом по лежащему на полу квадрокоптеру, затем активируйте пульт в руке."
+	desc = "Пульт с экраном и парой стиков, предназначенный для управления квадрокоптером. Сначала привяжите к нему квадрокоптер, ударив пультом по лежащему на полу квадрокоптеру, затем активируйте пульт в руке. Чтобы видеть мир через камеру квадрокоптера, привяжите к пульту очки оператора, ударив пультом по очкам."
 	icon = 'icons/obj/drone.dmi'
 	icon_state = "radio_control"
 	w_class = WEIGHT_CLASS_SMALL
 	gender = MALE
 	/// Weak reference to the drone item currently paired with this controller. Cleared when the drone is destroyed or launched.
 	var/datum/weakref/paired_drone_ref
+	/// Weak reference to the operator glasses currently linked to this controller, if any.
+	var/datum/weakref/linked_glasses_ref
 	/// Flying drone currently controlled through this controller, if any.
 	var/mob/fpv_drone/flying_drone
 
@@ -194,8 +196,14 @@
 		paired_drone = null
 	if(paired_drone)
 		. += span_notice("К пульту привязан [paired_drone.declent_ru(NOMINATIVE)].")
-		return
-	. += span_notice("К пульту не привязан ни один квадрокоптер.")
+	else
+		. += span_notice("К пульту не привязан ни один квадрокоптер.")
+	var/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses = linked_glasses_ref?.resolve()
+	if(QDELETED(glasses))
+		linked_glasses_ref = null
+		glasses = null
+	if(glasses)
+		. += span_notice("К пульту привязаны [glasses.declent_ru(NOMINATIVE)].")
 
 
 /obj/item/fpv_radio_control/update_overlays()
@@ -247,6 +255,27 @@
 	paired_drone_ref = null
 	update_appearance(UPDATE_OVERLAYS)
 
+
+/obj/item/fpv_radio_control/proc/link_glasses(obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses, mob/user)
+	if(linked_glasses_ref?.resolve() == glasses)
+		if(user)
+			balloon_alert(user, "очки уже привязаны")
+		return
+	unlink_glasses()
+	linked_glasses_ref = WEAKREF(glasses)
+	glasses.link_controller(src)
+	if(user)
+		balloon_alert(user, "очки привязаны")
+
+
+/obj/item/fpv_radio_control/proc/unlink_glasses()
+	var/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses = linked_glasses_ref?.resolve()
+	linked_glasses_ref = null
+	if(QDELETED(glasses))
+		return
+	if(glasses.paired_controller_ref?.resolve() == src)
+		glasses.paired_controller_ref = null
+
 /obj/item/fpv_radio_control/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	var/mob/fpv_drone/drone = flying_drone
@@ -258,11 +287,59 @@
 	flying_drone = null
 	if(!QDELETED(drone))
 		drone.land_and_exit()
+	unlink_glasses()
 	if(paired_drone_ref)
 		var/obj/item/fpv_drone/paired_drone = paired_drone_ref.resolve()
 		if(paired_drone)
 			UnregisterSignal(paired_drone, COMSIG_QDELETING)
 		paired_drone_ref = null
+	return ..()
+
+/// Sunglasses that receive the camera feed of a linked quadcopter.
+/obj/item/clothing/glasses/sunglasses/fpv_drone_operator
+	name = "quadcopter operator glasses"
+	desc = "Солнцезащитные очки со встроенным приёмником видеосигнала. Привязываются к пульту управления ударом пульта по очкам и позволяют оператору видеть мир через камеру квадрокоптера."
+	icon_state = "googles"
+	item_state = "googles"
+	sprite_sheets = list(
+		SPECIES_GREY = 'icons/mob/clothing/species/grey/eyes.dmi',
+	)
+	/// Weak reference to the controller these glasses are linked to.
+	var/datum/weakref/paired_controller_ref
+
+/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/get_ru_names()
+	return alist(
+		NOMINATIVE = "очки оператора квадрокоптера",
+		GENITIVE = "очков оператора квадрокоптера",
+		DATIVE = "очкам оператора квадрокоптера",
+		ACCUSATIVE = "очки оператора квадрокоптера",
+		INSTRUMENTAL = "очками оператора квадрокоптера",
+		PREPOSITIONAL = "очках оператора квадрокоптера",
+	)
+
+/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!istype(tool, /obj/item/fpv_radio_control))
+		return ..()
+	var/obj/item/fpv_radio_control/controller = tool
+	controller.link_glasses(src, user)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/proc/link_controller(obj/item/fpv_radio_control/controller)
+	var/obj/item/fpv_radio_control/old_controller = paired_controller_ref?.resolve()
+	if(!QDELETED(old_controller) && old_controller != controller)
+		old_controller.unlink_glasses()
+	paired_controller_ref = WEAKREF(controller)
+
+/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/proc/unlink_controller()
+	var/obj/item/fpv_radio_control/controller = paired_controller_ref?.resolve()
+	paired_controller_ref = null
+	if(QDELETED(controller))
+		return
+	if(controller.linked_glasses_ref?.resolve() == src)
+		controller.linked_glasses_ref = null
+
+/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/Destroy()
+	unlink_controller()
 	return ..()
 
 /// The flying body of a quadcopter.
@@ -284,7 +361,7 @@
 	/// Current velocity vector in pixels per second.
 	var/vector/velocity
 	/// Maximum absolute velocity along a single axis, in pixels per second.
-	var/max_speed = 96 //144
+	var/max_speed = 128 //144
 	/// Acceleration gained while the matching thrust key is held, in pixels per second squared.
 	var/acceleration = 160
 	/// Minimum brute damage dealt to a mob the drone crashes into.
@@ -318,6 +395,8 @@
 	var/space_coasting = FALSE
 	/// Current signal interference level: FPV_SIGNAL_LEVEL_NONE, FPV_SIGNAL_LEVEL_WEAK, FPV_SIGNAL_LEVEL_STRONG or FPV_SIGNAL_LEVEL_BLIND.
 	var/signal_level = FPV_SIGNAL_LEVEL_NONE
+	/// Whether the pilot is currently viewing the world through the drone camera.
+	var/camera_link_active = FALSE
 
 /mob/fpv_drone/Initialize(mapload)
 	. = ..()
@@ -410,12 +489,12 @@
 	pilot_pixel_y = pilot.client?.pixel_y || 0
 	trajectory = new /datum/point_precise/vector(src, null, null, null, null, 0, 0)
 	pilot.set_focus(src)
-	if(pilot.client)
-		pilot.client.pixel_x = pilot_pixel_x + pixel_x
-		pilot.client.pixel_y = pilot_pixel_y + pixel_y
+	update_camera_link(force = TRUE)
 	flight_sound = new(src, TRUE)
 	SSremote_control_drones.active_drones += src
 	to_chat(pilot, span_notice("Вы подключаетесь к квадрокоптеру. WASD управляют тягой: квадрокоптер набирает скорость и не останавливается сам. Чтобы посадить квадрокоптер, нажмите кнопку сверху."))
+	if(!camera_link_active)
+		to_chat(pilot, span_notice("Очки оператора не привязаны к пульту или не надеты — вы управляете квадрокоптером без вида с камеры."))
 
 /// Advances one tick of flight. Called by [/datum/controller/subsystem/remote_control_drones].
 /mob/fpv_drone/proc/physics_tick(seconds_per_tick)
@@ -425,6 +504,7 @@
 		emergency_land()
 		return
 
+	update_camera_link()
 	if(update_signal_effects())
 		return
 
@@ -451,6 +531,49 @@
 		return FPV_SIGNAL_LOST_DISTANCE
 	return get_dist(src, pilot)
 
+/// Returns the operator glasses linked to this drone's controller, if they still exist.
+/mob/fpv_drone/proc/get_linked_glasses()
+	var/obj/item/fpv_radio_control/controller = controller_ref?.resolve()
+	if(QDELETED(controller))
+		controller_ref = null
+		return null
+	var/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses = controller.linked_glasses_ref?.resolve()
+	if(QDELETED(glasses))
+		controller.linked_glasses_ref = null
+		return null
+	return glasses
+
+/// Whether the pilot wears glasses linked to this drone's controller.
+/mob/fpv_drone/proc/has_camera_link()
+	if(!pilot || QDELETED(pilot))
+		return FALSE
+	var/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses = get_linked_glasses()
+	if(QDELETED(glasses))
+		return FALSE
+	return pilot.get_item_by_slot(ITEM_SLOT_EYES) == glasses
+
+/// Moves the pilot's view and pixel offsets between their own eyes and the drone camera.
+/mob/fpv_drone/proc/update_camera_link(force = FALSE)
+	if(!pilot || QDELETED(pilot))
+		return
+	var/new_state = has_camera_link()
+	if(!force && new_state == camera_link_active)
+		return
+	camera_link_active = new_state
+	signal_level = FPV_SIGNAL_LEVEL_NONE
+	if(!pilot.client)
+		return
+	if(camera_link_active)
+		pilot.reset_perspective(src)
+		pilot.client.pixel_x = pilot_pixel_x + pixel_x
+		pilot.client.pixel_y = pilot_pixel_y + pixel_y
+		return
+	pilot.reset_perspective(pilot)
+	pilot.client.pixel_x = pilot_pixel_x
+	pilot.client.pixel_y = pilot_pixel_y
+	pilot.clear_fullscreen("fpv_signal_backdrop", 0)
+	pilot.clear_fullscreen("fpv_signal_noise", 0)
+
 /mob/fpv_drone/proc/update_signal_effects()
 	var/distance = get_signal_distance()
 	if(distance >= FPV_SIGNAL_LOST_DISTANCE)
@@ -458,6 +581,9 @@
 			to_chat(pilot, span_userdanger("Сигнал с квадрокоптером потерян!"))
 		emergency_land()
 		return TRUE
+
+	if(!camera_link_active)
+		return FALSE
 
 	var/new_level = FPV_SIGNAL_LEVEL_NONE
 	switch(distance)
@@ -537,7 +663,7 @@
 
 	var/new_px = floor(trajectory.return_px())
 	var/new_py = floor(trajectory.return_py())
-	var/client/pilot_client = pilot?.client
+	var/client/pilot_client = camera_link_active ? pilot?.client : null
 	if(old_turf && loc != old_turf)
 		var/shift_x = (x - old_turf.x) * ICON_SIZE_X
 		var/shift_y = (y - old_turf.y) * ICON_SIZE_Y
@@ -676,6 +802,7 @@
 		return
 	ending_flight = TRUE
 	SSremote_control_drones.active_drones -= src
+	camera_link_active = FALSE
 
 	var/mob/previous_pilot = pilot
 	pilot = null
