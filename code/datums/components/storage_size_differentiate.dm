@@ -58,7 +58,12 @@
 		mob_user = user
 
 	var/obj/item/storage/storage_loc = storage.loc
-	if(isstorage(storage.loc) && storage_loc.max_w_class < storage.storage_with_item_size)
+
+	var/sum_w_class = storage.storage_with_item_size - storage.w_class
+	for(var/obj/item/item in storage_loc.contents)
+		sum_w_class += item.w_class
+
+	if(isstorage(storage.loc) && sum_w_class >= storage_loc.max_combined_w_class)
 		mob_user?.balloon_alert(mob_user, "не хватит места!")
 		return BLOCK_INSERTING_ITEM
 
