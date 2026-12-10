@@ -1577,7 +1577,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 			session_data["next_emag_cut"] = world.time + 1.5 SECONDS
 			animate(victim)
 			victim.transform = matrix()
-			visible_message(span_userdanger("Скрытые лезвия [declent_ru(GENITIVE)] отсекают [limb.declent_ru(ACCUSATIVE)] [victim] за сбой ритма!"))
+			visible_message(span_userdanger("Скрытые лезвия [declent_ru(GENITIVE)] отсекают [limb.declent_ru_base(ACCUSATIVE)] [victim] за сбой ритма!"))
 			limb.droplimb()
 			if(victim.body_position == LYING_DOWN)
 				victim.transform = turn(matrix(), victim.lying_angle || 90)
