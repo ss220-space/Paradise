@@ -586,7 +586,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 
 			var/list/party = GLOB.dance_arcade_parties[party_id]
 			if(length(party["members"]) >= DANCE_MAX_PARTY_SIZE)
-				to_chat(usr, span_warning("Пати уже заполнено (максимум [DANCE_MAX_PARTY_SIZE] игрока)."))
+				to_chat(usr, span_warning("Пати уже заполнено (максимум [DANCE_MAX_PARTY_SIZE] игрок[DECL_0_A_OV(DANCE_MAX_PARTY_SIZE)])."))
 				update_all_arcade_uis()
 				return TRUE
 
