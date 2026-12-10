@@ -411,7 +411,7 @@
 			if(spirited)
 				cancel_spirit_form()
 
-	ninja.adjust_bodytemperature(BODYTEMP_NORMAL - ninja.bodytemperature)
+	ninja.adjust_bodytemperature(ninja.get_body_temp_normal() - ninja.bodytemperature)
 
 /obj/item/clothing/suit/space/space_ninja/ui_action_click(mob/ninja, datum/action/action, leftclick)
 	if(!isninja(ninja) && !anyone)

@@ -41,7 +41,7 @@
 		return 1
 	if(requires_plasma)
 		var/cost = fuel_rate * thrust_limit * elapsed / (1 SECONDS)
-		return clamp(fuel_port?.air_contents?.toxins() / max(cost, 0.001), 0, 1)
+		return clamp(fuel_port?.air_contents?.get_gas(GAS_PLASMA) / max(cost, 0.001), 0, 1)
 	if(!requires_apc_power() || !active_power_usage || !thrust_limit)
 		return 1
 	var/cost = active_power_usage * thrust_limit * elapsed / (1 SECONDS) * GLOB.CELLRATE

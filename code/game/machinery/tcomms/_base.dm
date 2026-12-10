@@ -296,8 +296,7 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
 		bad_connection = is_bad_connection(tcm.connection.frequency, display_freq)
 		new_connection = SSradio.return_frequency(display_freq)
 
-	// TODO: use alist for radios and receive once BYOND is 516.1688 or newer. Before that build an alist does not release its keys' references, so every radio and hearer would leak.
-	var/list/radios = list()
+	var/alist/radios = alist()
 
 	// --- Broadcast only to intercom devices ---
 

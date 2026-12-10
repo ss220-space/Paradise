@@ -213,7 +213,8 @@
 
 /turf/simulated/floor/pod/light/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/pod/dark
 	icon_state = "podfloor_dark"
@@ -222,8 +223,8 @@
 
 /turf/simulated/floor/pod/dark/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
-
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 //Door
 /obj/machinery/door/airlock/survival_pod

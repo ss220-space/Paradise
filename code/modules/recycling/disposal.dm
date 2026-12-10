@@ -229,19 +229,20 @@
 	return ..()
 
 /obj/machinery/disposal/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 
 	grabber.visible_message(span_notice("[DECLENT_RU_CAP(grabber, NOMINATIVE)] начинает помещать [grabbed_thing.declent_ru(ACCUSATIVE)] в мусоропровод."), ignored_mobs = grabber)
 	if(!do_after(grabber, 2 SECONDS, src, NONE) || !grabbed_thing || grabber.pulling != grabbed_thing)
-		return .
+		return FALSE
 
 	add_fingerprint(grabber)
 	grabbed_thing.forceMove(src)
 	grabber.visible_message(span_warning("[DECLENT_RU_CAP(grabber, NOMINATIVE)] поместил [grabbed_thing.declent_ru(ACCUSATIVE)] в [declent_ru(ACCUSATIVE)]."))
 	add_attack_logs(grabber, grabbed_thing, "Disposal'ed")
 	update()
+	return TRUE
 
 /obj/machinery/disposal/screwdriver_act(mob/user, obj/item/I)
 	if(mode > OFF) // It's on

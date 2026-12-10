@@ -1,4 +1,0 @@
-author: "L343-CJ"
-delete-after: True
-changes:
-  - bugfix: "Способности талисмана иерофанта снова работают. (PR #10143)"

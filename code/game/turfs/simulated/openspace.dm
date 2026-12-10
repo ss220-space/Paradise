@@ -18,17 +18,17 @@
 	var/can_build_on = TRUE
 
 /turf/simulated/openspace/airless
-	temperature = TCMB
-	oxygen = 0
-	nitrogen = 0
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/openspace/lavaland
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/openspace/snow_atmosphere
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_COLD
+	atmos_environment = ICEMOON_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/openspace/Initialize(mapload)
 	. = ..()

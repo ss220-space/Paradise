@@ -1,0 +1,4 @@
+author: "endipe"
+delete-after: True
+changes:
+  - bugfix: "посох асклепия теперь не убивает слайма-владельца своим лечением (PR #10263)"

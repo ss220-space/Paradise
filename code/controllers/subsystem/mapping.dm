@@ -142,12 +142,7 @@ SUBSYSTEM_DEF(mapping)
 	if(initialized)
 		return
 
-	environments = list()
-
-	for(var/type in subtypesof(/datum/atmosphere))
-		var/datum/atmosphere/atmosphere = new type()
-		environments[atmosphere.id] = atmosphere.env_id
-
+	SSair.generate_atmos()
 	setupPlanes()
 	find_last_played_maps()
 	var/datum/lavaland_theme/lavaland_theme_type = pick(subtypesof(/datum/lavaland_theme))
@@ -777,6 +772,9 @@ SUBSYSTEM_DEF(mapping)
 	for(var/offset in gen_from to new_offset)
 		GLOB.starlight_objects += starlight_object(offset)
 		GLOB.starlight_overlays += starlight_overlay(offset)
+	for(var/datum/gas/gas_type as anything in GLOB.meta_gas_info[META_GAS_ID])
+		if(!isnull(initial(gas_type.moles_visible)))
+			GLOB.meta_gas_info[META_GAS_OVERLAY][gas_type] += generate_gas_overlays(gen_from, new_offset, gas_type)
 
 /datum/controller/subsystem/mapping/proc/create_plane_offsets(gen_from, new_offset)
 	for(var/plane_offset in gen_from to new_offset)

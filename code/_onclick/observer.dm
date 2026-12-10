@@ -66,7 +66,6 @@
 			selected_mob = get_mob_in_atom_with_warning(A)
 			if(!selected_mob)
 				return
-			usr.client.VUAP_selected_mob = selected_mob
 			usr.client.selectedPlayerCkey = selected_mob.ckey
 			SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/vuap_personal, selected_mob)
 			return

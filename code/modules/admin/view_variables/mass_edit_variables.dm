@@ -130,9 +130,8 @@
 					continue
 				var/datum/datum = thing
 				if(unique)
-					new_value = pre_processing
-					for(var/edited_var in varsvars)
-						new_value = replacetext(new_value,"\[[edited_var]]","[datum.vars[edited_var]]")
+					// The names were checked against the target only; another instance or subtype may hide them.
+					new_value = vv_fill_vars(datum, pre_processing, varsvars)
 
 				if(datum.vv_edit_var(variable, new_value) != FALSE)
 					accepted++
@@ -192,7 +191,7 @@
 		to_chat(src, "[rejected] out of [count] objects rejected your edit", confidential = TRUE)
 
 	log_world("### MassVarEdit by [src]: [target.type] (A/R [accepted]/[rejected]) [variable]=[html_encode("[target.vars[variable]]")]([list2params(value)])")
-	log_admin("[key_name(src)] mass modified [original_name]'s [variable] to [target.vars[variable]] ([accepted] objects modified)")
+	log_admin("[key_name(src)] mass modified [original_name]'s [variable] to [html_encode("[target.vars[variable]]")] ([accepted] objects modified)")
 	message_admins("[key_name_admin(src)] mass modified [original_name]'s [variable] to [html_encode(translate_bitfield(default, variable, target.vars[variable]))] (Type: [class]) ([accepted] objects modified)")
 
 /// NOT using global lists as VV is a debug function and debug functions should really on as less things as possible.

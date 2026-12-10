@@ -220,6 +220,12 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/evacuation)
+"adS" = (
+/obj/effect/ship_spawner/admin{
+	dock_id = "admin_away"
+	},
+/turf/space,
+/area/space)
 "adW" = (
 /obj/structure/energy_caltrops/noselfdestroy,
 /obj/structure/flora/grass/both,
@@ -868,6 +874,30 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/zone/one)
+"azs" = (
+/obj/item/storage/ashtray/glass{
+	pixel_x = -7;
+	pixel_y = -4
+	},
+/obj/item/lighter/zippo/blue{
+	pixel_x = -5;
+	pixel_y = 8
+	},
+/obj/item/clothing/mask/cigarette/cigar/cohiba{
+	pixel_x = -4;
+	pixel_y = 9
+	},
+/obj/structure/table/glass,
+/obj/item/paper/monitorkey,
+/obj/item/paper/tcommskey,
+/obj/structure/window/reinforced,
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 8
+	},
+/obj/machinery/transponder/directional/east,
+/turf/simulated/floor/wood/fancy/light,
+/area/centcom/central_command_areas/special_operations)
 "azv" = (
 /turf/simulated/wall/indestructible/fakeglass{
 	base_icon_state = "fake_plastitanium_glass";
@@ -971,10 +1001,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/supply)
-"aDl" = (
-/obj/machinery/ship_engine/huge,
-/turf/space,
-/area/space)
 "aDq" = (
 /obj/machinery/access_button{
 	command = "cycle_exterior";
@@ -1230,11 +1256,6 @@
 	},
 /turf/simulated/floor/mineral/gold/fancy,
 /area/centcom/vox_station)
-"aKd" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/bottle/wine,
-/turf/simulated/floor/carpet,
-/area/centcom/syndicate_base/infiltrators)
 "aKz" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden,
 /turf/simulated/floor/plasteel{
@@ -1966,22 +1987,6 @@
 "bmm" = (
 /turf/simulated/floor/indestructible/necropolis,
 /area/ruin/space/bubblegum_arena)
-"bmp" = (
-/obj/effect/ship_spawner/admin{
-	dock_id = "admin_away"
-	},
-/turf/space,
-/area/space)
-"bmZ" = (
-/obj/machinery/door/airlock/external/docking{
-	dir = 8;
-	dock_name = "Стыковочный шлюз эвакуационного дополнительного шаттла";
-	id_tag = "addition_goal_dock"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "Dark"
-	},
-/area/centcom/central_command_areas/special_operations)
 "boc" = (
 /turf/simulated/floor/plasteel{
 	dir = 6;
@@ -2038,6 +2043,18 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
+"brf" = (
+/obj/structure/table/wood/poker,
+/obj/item/deck/cards/syndicate{
+	pixel_x = 3;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/glass/bottle/vodka,
+/obj/structure/curtain/open/shower/security,
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/centcom/syndicate_base)
 "brr" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -2215,6 +2232,10 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/two)
+"bAL" = (
+/obj/machinery/ship_engine/huge,
+/turf/space,
+/area/space)
 "bAT" = (
 /obj/structure/table/glass,
 /obj/item/pizzabox/vegetable,
@@ -2598,6 +2619,18 @@
 	icon_state = "darkyellowfull"
 	},
 /area/centcom/syndicate_base/cargo)
+"bMt" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking/shuttle{
+	id_tag = "pod1_away";
+	name = "Док эвакуационной капсулы 1";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "bMx" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo14"
@@ -2964,12 +2997,6 @@
 	},
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"bYl" = (
-/obj/effect/ship_spawner/pod1{
-	dock_id = "pod1_home"
-	},
-/turf/space,
-/area/space)
 "bYs" = (
 /obj/structure/railing,
 /obj/effect/turf_decal/stripes/line{
@@ -3047,6 +3074,39 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
+"ccb" = (
+/obj/structure/table,
+/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
+/obj/item/reagent_containers/syringe/bioterror{
+	pixel_x = -5;
+	pixel_y = -3
+	},
+/obj/item/reagent_containers/syringe/capulettium_plus{
+	pixel_x = -5
+	},
+/obj/item/reagent_containers/syringe/gluttony{
+	pixel_x = -5;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/syringe/lethal{
+	pixel_x = -5;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/syringe/pancuronium{
+	pixel_x = -5;
+	pixel_y = 9
+	},
+/obj/item/reagent_containers/syringe/sarin{
+	pixel_x = -5;
+	pixel_y = 12
+	},
+/obj/item/reagent_containers/cup/bottle/mutagen{
+	pixel_y = 6
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/centcom/syndicate_base/prison)
 "ccq" = (
 /obj/machinery/computer/security/telescreen/entertainment{
 	pixel_x = -32
@@ -3116,6 +3176,12 @@
 	icon_state = "white"
 	},
 /area/centcom/central_command_areas/prison)
+"cev" = (
+/obj/effect/ship_spawner/emergency{
+	dock_id = "emergency_away"
+	},
+/turf/space,
+/area/space)
 "ceD" = (
 /obj/machinery/door/airlock/syndicate/command{
 	name = "Teleporter";
@@ -3812,24 +3878,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/nitrogen,
 /area/centcom/vox_station)
-"cvN" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking/shuttle{
-	id_tag = "pod1_away";
-	name = "Док эвакуационной капсулы 1";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
-"cwt" = (
-/obj/machinery/porta_turret/syndicate{
-	pixel_y = 2
-	},
-/turf/simulated/floor/plating,
-/area/centcom/syndicate_base)
 "cwU" = (
 /obj/structure/table/wood,
 /obj/item/storage/pill_bottle/dice,
@@ -3951,23 +3999,6 @@
 	icon_state = "darkyellow"
 	},
 /area/centcom/central_command_areas/supplypod/loading/four)
-"cAz" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/shaker{
-	pixel_x = 7
-	},
-/obj/item/reagent_containers/cup/glass/bottle/whiskey,
-/obj/effect/turf_decal/tile/neutral{
-	alpha = 100;
-	color = "#791500";
-	icon_state = "tile_full"
-	},
-/turf/simulated/floor/plating{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "elevatorshaft";
-	name = "floor"
-	},
-/area/centcom/syndicate_base/infiltrators)
 "cAA" = (
 /obj/item/flag/nt,
 /turf/simulated/floor/plasteel{
@@ -4173,6 +4204,10 @@
 	icon_state = "floorgrime"
 	},
 /area/centcom/ninja/holding)
+"cEV" = (
+/obj/machinery/overmap_intercom/directional/south,
+/turf/simulated/floor/wood,
+/area/centcom/trader_station/sol)
 "cFn" = (
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -4235,6 +4270,20 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_base/control)
+"cHr" = (
+/obj/machinery/shower/directional/south,
+/obj/structure/fans/tiny,
+/obj/machinery/door/poddoor/impassable/preopen{
+	id_tag = "ERT_Quarantine";
+	name = "ERT Quarantine"
+	},
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "specops_away"
+	},
+/turf/simulated/floor/indestructible{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/special_operations)
 "cHK" = (
 /obj/item/broken_bottle,
 /obj/effect/turf_decal/weather/snow/corner{
@@ -4254,15 +4303,6 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/central_command_areas/evacuation)
-"cIy" = (
-/obj/structure/rack,
-/obj/item/clothing/mask/breath/vox,
-/obj/item/clothing/mask/breath/vox,
-/obj/item/clothing/mask/breath/vox,
-/obj/item/clothing/mask/breath/vox,
-/obj/machinery/transponder/directional/east,
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/centcom/vox_station)
 "cJg" = (
 /obj/machinery/requests_console{
 	department = "Central Command";
@@ -4694,12 +4734,6 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/central_command_areas/special_operations)
-"cTK" = (
-/obj/effect/ship_spawner/syndicate{
-	dock_id = "syndicate_away"
-	},
-/turf/space,
-/area/space)
 "cTV" = (
 /obj/machinery/vending/coffee,
 /turf/simulated/floor/plasteel{
@@ -5023,106 +5057,6 @@
 	},
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/zone/one)
-"dev" = (
-/obj/structure/rack/holorack,
-/obj/item/clothing/head/beret/atmos{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/atmos{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/ce{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/ce{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/captain{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/captain{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/navy{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/navy{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/durathread{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/durathread{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/eng{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/eng{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/elo{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/elo{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "officerberet";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "officerberet";
-	name = "beret"
-	},
-/obj/item/clothing/head/fedora,
-/obj/item/clothing/head/fedora,
-/obj/item/clothing/head/fedora{
-	icon_state = "wfedora"
-	},
-/obj/item/clothing/head/fedora{
-	icon_state = "wfedora"
-	},
-/obj/item/clothing/head/beret/purple{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/purple{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "beret_hos_black";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "beret_hos_black";
-	name = "beret"
-	},
-/obj/structure/window/reinforced{
-	dir = 4
-	},
-/obj/structure/window/reinforced,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "deK" = (
 /obj/structure/chair/comfy/brown{
 	dir = 8
@@ -5278,15 +5212,6 @@
 /obj/structure/closet/secure_closet/personal/cabinet,
 /obj/item/razor,
 /turf/simulated/floor/carpet/arcade,
-/area/centcom/central_command_areas/zone/three)
-"dkX" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking/shuttle/support{
-	id_tag = "pod4_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
 /area/centcom/central_command_areas/zone/three)
 "dlk" = (
 /obj/effect/turf_decal{
@@ -5467,30 +5392,6 @@
 	icon_state = "darkredalt"
 	},
 /area/centcom/central_command_areas/prison)
-"drr" = (
-/obj/item/storage/ashtray/glass{
-	pixel_x = -7;
-	pixel_y = -4
-	},
-/obj/item/lighter/zippo/blue{
-	pixel_x = -5;
-	pixel_y = 8
-	},
-/obj/item/clothing/mask/cigarette/cigar/cohiba{
-	pixel_x = -4;
-	pixel_y = 9
-	},
-/obj/structure/table/glass,
-/obj/item/paper/monitorkey,
-/obj/item/paper/tcommskey,
-/obj/structure/window/reinforced,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/obj/machinery/transponder/directional/east,
-/turf/simulated/floor/wood/fancy/light,
-/area/centcom/central_command_areas/special_operations)
 "drz" = (
 /obj/effect/turf_decal/weather/snow/corner{
 	dir = 6
@@ -5624,6 +5525,12 @@
 	},
 /turf/simulated/floor/indestructible/beach/water/deep/dense,
 /area/centcom/ninja/outside)
+"dvu" = (
+/obj/machinery/transponder/directional/east,
+/turf/simulated/floor/indestructible{
+	icon_state = "floorgrime"
+	},
+/area/centcom/ninja/holding)
 "dvw" = (
 /obj/structure/closet/medical_wall{
 	pixel_y = 32
@@ -5745,22 +5652,6 @@
 	icon_state = "navybluealtstrip"
 	},
 /area/centcom/central_command_areas/special_operations)
-"dzF" = (
-/obj/docking_port/stationary{
-	dir = 4;
-	dwidth = 7;
-	height = 5;
-	id = "sit_away";
-	name = "Syndicate Base";
-	pixel_x = -11;
-	turf_type = /turf/simulated/floor/indestructible/plating;
-	width = 11
-	},
-/obj/effect/ship_spawner/sit{
-	dock_id = "sit_away"
-	},
-/turf/simulated/floor/indestructible/plating,
-/area/space)
 "dAt" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
@@ -5928,23 +5819,22 @@
 /obj/structure/flora/straw_bail,
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"dEV" = (
-/obj/machinery/door/poddoor{
-	id_tag = "CC_supply_space";
-	locked = 2;
-	name = "Supply Blastdoor"
+"dEB" = (
+/obj/docking_port/stationary{
+	dir = 4;
+	dwidth = 7;
+	height = 5;
+	id = "sit_away";
+	name = "Syndicate Base";
+	pixel_x = -11;
+	turf_type = /turf/simulated/floor/indestructible/plating;
+	width = 11
 	},
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking{
-	id_tag = "supply_away";
-	dock_name = "Док шаттла снабжения";
-	dir = 1
+/obj/effect/ship_spawner/sit{
+	dock_id = "sit_away"
 	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
+/turf/simulated/floor/indestructible/plating,
+/area/space)
 "dFh" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -6118,13 +6008,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
-"dKF" = (
-/obj/structure/fans/tiny/invisible,
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "trade_sol_base"
-	},
-/turf/simulated/floor/wood,
-/area/centcom/trader_station/sol)
 "dKH" = (
 /obj/effect/turf_decal/weather/snow/corner{
 	dir = 1
@@ -6527,6 +6410,18 @@
 /obj/machinery/computer/syndie_supplycomp,
 /turf/simulated/floor/carpet,
 /area/centcom/syndicate_base/control)
+"dVp" = (
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking{
+	id_tag = "ferry_away";
+	dock_name = "Док паромного шаттла";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/special_operations)
 "dVZ" = (
 /obj/effect/mapping_helpers/light{
 	light_power = 3
@@ -6844,17 +6739,6 @@
 "ecV" = (
 /turf/simulated/wall/indestructible/fakeglass,
 /area/centcom/central_command_areas/supply)
-"edd" = (
-/obj/structure/rack/gunrack,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/bombarda/secgl,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "navybluealt"
-	},
-/area/centcom/central_command_areas/special_operations)
 "edp" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -6967,6 +6851,17 @@
 	icon_state = "darkyellowfull"
 	},
 /area/centcom/central_command_areas/bridge)
+"efL" = (
+/obj/item/twohanded/required/kirbyplants,
+/obj/effect/turf_decal/siding/blue/corner{
+	color = "#444444"
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/machinery/overmap_intercom/directional/west,
+/turf/simulated/floor/wood/fancy/light,
+/area/centcom/central_command_areas/special_operations)
 "efU" = (
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/plasteel{
@@ -7022,15 +6917,6 @@
 	},
 /turf/simulated/floor/plasteel/grimy,
 /area/centcom/trader_station/sol)
-"egM" = (
-/obj/item/deck/cards/syndicate{
-	pixel_x = -6;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/cup/glass/bottle/rum,
-/obj/structure/table/wood/poker,
-/turf/simulated/floor/carpet/black,
-/area/centcom/syndicate_base)
 "egQ" = (
 /obj/structure/safe/floor,
 /obj/item/paper{
@@ -7041,6 +6927,23 @@
 	icon_state = "grimy"
 	},
 /area/centcom/central_command_areas/zone/two)
+"ehh" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/shaker{
+	pixel_x = 7
+	},
+/obj/item/reagent_containers/cup/glass/bottle/whiskey,
+/obj/effect/turf_decal/tile/neutral{
+	alpha = 100;
+	color = "#791500";
+	icon_state = "tile_full"
+	},
+/turf/simulated/floor/plating{
+	icon = 'icons/turf/floors.dmi';
+	icon_state = "elevatorshaft";
+	name = "floor"
+	},
+/area/centcom/syndicate_base/infiltrators)
 "ehk" = (
 /obj/structure/sign/poster/contraband/revolver{
 	pixel_y = -32
@@ -7139,12 +7042,6 @@
 	icon_state = "darkblue"
 	},
 /area/centcom/central_command_areas/zone/three)
-"ekU" = (
-/obj/effect/ship_spawner/pod4{
-	dock_id = "pod4_home"
-	},
-/turf/space,
-/area/space)
 "ekY" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -7170,18 +7067,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_base/control)
-"emG" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking/shuttle{
-	id_tag = "pod2_away";
-	name = "Док эвакуационной капсулы 2";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "emN" = (
 /obj/structure/flora/rock/icy,
 /turf/simulated/floor/indestructible/snow,
@@ -7289,6 +7174,20 @@
 /obj/structure/flora/grass/both,
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
+"eqS" = (
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/stripes,
+/obj/machinery/door/airlock/external/docking/support{
+	req_access = list(101);
+	id_tag = "admin_away"
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "Admin_shuttle_access"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/one)
 "erc" = (
 /obj/structure/sign/poster/official/nanotrasen_logo{
 	pixel_y = 32
@@ -7502,32 +7401,6 @@
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/centcom/vox_station)
-"evT" = (
-/obj/structure/closet/secure_closet/personal/cabinet{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	req_access = list(114)
-	},
-/obj/item/door_remote/centcomm,
-/obj/item/clothing/head/beret/centcom/captain,
-/obj/item/clothing/under/rank/centcom/captain,
-/obj/item/clothing/shoes/centcom{
-	desc = null;
-	name = "Dress shoes"
-	},
-/obj/item/clothing/gloves/color/white,
-/obj/item/storage/box/survival/centcomofficer,
-/obj/item/radio/headset/centcom,
-/obj/item/clothing/glasses/hud/security/sunglasses/aviators,
-/obj/item/clothing/accessory/holster,
-/obj/item/storage/backpack/satcheldeluxe,
-/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = 10;
-	pixel_y = 12
-	},
-/obj/item/megaphone,
-/turf/simulated/floor/carpet/black,
-/area/centcom/central_command_areas/zone/two)
 "ewj" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo12"
@@ -8416,6 +8289,12 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/ninja/outpost)
+"eRD" = (
+/obj/effect/ship_spawner/syndicate{
+	dock_id = "syndicate_away"
+	},
+/turf/space,
+/area/space)
 "eRR" = (
 /obj/machinery/light,
 /obj/effect/turf_decal/siding/brown/corner{
@@ -8689,6 +8568,22 @@
 /obj/machinery/computer/card/centcom,
 /turf/simulated/floor/wood/fancy/cherry,
 /area/centcom/central_command_areas/bridge)
+"eYx" = (
+/obj/machinery/shower/directional/north,
+/obj/structure/fans/tiny,
+/obj/machinery/door/poddoor/impassable/preopen{
+	id_tag = "ERT_Quarantine";
+	name = "ERT Quarantine"
+	},
+/obj/machinery/door/airlock/external/docking{
+	dir = 4;
+	id_tag = "specops_away";
+	dock_name = "Док шаттла для специальных операций"
+	},
+/turf/simulated/floor/indestructible{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/special_operations)
 "eZg" = (
 /obj/structure/chair/comfy/beige{
 	dir = 4;
@@ -9945,6 +9840,20 @@
 	icon_state = "darkyellowaltstrip"
 	},
 /area/centcom/syndicate_base/control)
+"fIr" = (
+/obj/docking_port/stationary{
+	area_type = /area/centcom/syndicate_base;
+	dir = 2;
+	dwidth = 11;
+	height = 18;
+	id = "emergency_syndicate";
+	name = "404 Not Found";
+	overmap_dock_label = "Зона реквизиции";
+	turf_type = /turf/simulated/floor/indestructible/plating;
+	width = 29
+	},
+/turf/simulated/floor/plating,
+/area/centcom/syndicate_base)
 "fID" = (
 /turf/simulated/floor/plating/airless,
 /area/space)
@@ -10094,6 +10003,9 @@
 "fLB" = (
 /turf/simulated/wall/indestructible/fakeglass/brass/showcase,
 /area/centcom/vox_station)
+"fMA" = (
+/turf/simulated/floor/indestructible/plating,
+/area/space)
 "fMQ" = (
 /turf/simulated/wall/indestructible/reinforced,
 /area/centcom/central_command_areas/bridge)
@@ -10379,19 +10291,6 @@
 	icon_state = "white"
 	},
 /area/centcom/central_command_areas/prison)
-"fUE" = (
-/obj/structure/window/reinforced{
-	color = "red";
-	dir = 1
-	},
-/obj/machinery/light/spot{
-	dir = 4
-	},
-/obj/machinery/overmap_intercom/directional/east,
-/turf/simulated/floor/wood{
-	icon_state = "fancy-wood-cherry"
-	},
-/area/centcom/syndicate_base/control)
 "fUK" = (
 /obj/structure/window/reinforced/survival_pod{
 	density = 0;
@@ -10792,18 +10691,6 @@
 	icon_state = "asteroidplating"
 	},
 /area/space)
-"gex" = (
-/obj/structure/fans/tiny/invisible,
-/obj/machinery/door/airlock/external/docking{
-	id_tag = "syndicate_away";
-	dir = 1;
-	req_access = list(150);
-	dock_name = "Док отряда \"Атом\""
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/centcom/syndicate_base)
 "geC" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo2"
@@ -10983,24 +10870,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/ninja/outpost)
-"ghj" = (
-/obj/docking_port/stationary{
-	area_type = /area/centcom/ninja/outside;
-	dheight = 2;
-	dir = 2;
-	dwidth = 4;
-	height = 10;
-	id = "ombra_home";
-	name = "Spider Clan Facility";
-	pixel_y = 11;
-	turf_type = /turf/simulated/floor/indestructible/snow;
-	width = 21
-	},
-/obj/effect/ship_spawner/ombra{
-	dock_id = "ombra_home"
-	},
-/turf/simulated/floor/indestructible/snow,
-/area/centcom/ninja/outside)
 "ghk" = (
 /obj/structure/table/wood/fancy/green,
 /obj/item/reagent_containers/food/snacks/chinese/chowmein{
@@ -11188,6 +11057,32 @@
 	icon_state = "darkredalt"
 	},
 /area/centcom/central_command_areas/zone/two)
+"gnU" = (
+/obj/structure/rack/holorack,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "goa" = (
 /obj/machinery/conveyor{
 	id = "SFBQMLoad"
@@ -11398,18 +11293,6 @@
 	icon_state = "redfull"
 	},
 /area/centcom/central_command_areas/zone/three)
-"gux" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking/shuttle{
-	dir = 4;
-	id_tag = "pod4_away";
-	dock_name = "Док эвакуационной капсулы 4"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "gvs" = (
 /obj/effect/turf_decal{
 	icon_state = "grass_edge_medium_corner"
@@ -11487,6 +11370,12 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/ninja/outpost)
+"gyN" = (
+/obj/effect/ship_spawner/mining{
+	dock_id = "mining_home"
+	},
+/turf/space,
+/area/space)
 "gyV" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -11702,6 +11591,22 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/syndicate_base)
+"gEy" = (
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/stripes,
+/obj/machinery/door/airlock/external/docking{
+	id_tag = "admin_away";
+	dock_name = "Док личного шаттла";
+	req_access = list(101);
+	dir = 8
+	},
+/obj/machinery/door/poddoor/impassable{
+	id_tag = "Admin_shuttle_access"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/one)
 "gEA" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/effect/turf_decal/siding/wood/corner{
@@ -12006,19 +11911,6 @@
 	icon_state = "arrival"
 	},
 /area/centcom/central_command_areas/zone/three)
-"gOv" = (
-/obj/structure/window/reinforced{
-	color = "red";
-	dir = 1
-	},
-/obj/machinery/light/spot{
-	dir = 8
-	},
-/obj/machinery/transponder/directional/west,
-/turf/simulated/floor/wood{
-	icon_state = "fancy-wood-cherry"
-	},
-/area/centcom/syndicate_base/control)
 "gOB" = (
 /obj/effect/turf_decal/stripes/gold{
 	dir = 9
@@ -12096,6 +11988,15 @@
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/centcom/vox_station)
+"gSs" = (
+/obj/structure/fans/tiny/invisible,
+/obj/machinery/door/airlock/external/docking{
+	dock_name = "Док торгового шаттла";
+	dir = 8;
+	id_tag = "trade_sol_base"
+	},
+/turf/simulated/floor/wood,
+/area/centcom/trader_station/sol)
 "gSv" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -12442,6 +12343,12 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base/elite_squad)
+"hap" = (
+/obj/effect/ship_spawner/supply{
+	dock_id = "supply_away"
+	},
+/turf/space,
+/area/space)
 "hat" = (
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -12744,20 +12651,6 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/centcom/ninja/outpost)
-"hiY" = (
-/obj/machinery/shower/directional/south,
-/obj/structure/fans/tiny,
-/obj/machinery/door/poddoor/impassable/preopen{
-	id_tag = "ERT_Quarantine";
-	name = "ERT Quarantine"
-	},
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "specops_away"
-	},
-/turf/simulated/floor/indestructible{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/special_operations)
 "hjL" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -12841,10 +12734,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/supply)
-"hne" = (
-/obj/machinery/ship_engine/large,
-/turf/space,
-/area/space)
 "hng" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -12973,17 +12862,6 @@
 	},
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/evacuation)
-"hqZ" = (
-/obj/item/twohanded/required/kirbyplants,
-/obj/effect/turf_decal/siding/blue/corner{
-	color = "#444444"
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/overmap_intercom/directional/west,
-/turf/simulated/floor/wood/fancy/light,
-/area/centcom/central_command_areas/special_operations)
 "hsI" = (
 /obj/structure/table/glass,
 /obj/effect/spawner/lootdrop{
@@ -13478,18 +13356,6 @@
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
-"hHt" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking/shuttle{
-	dir = 4;
-	id_tag = "pod3_away";
-	name = "Док эвакуационной капсулы 3"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "hHu" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -13925,12 +13791,6 @@
 /obj/item/toy/desk/newtoncradle,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
-"hWU" = (
-/obj/effect/ship_spawner/ruins_civil_shuttle{
-	dock_id = "spacebar"
-	},
-/turf/space,
-/area/space)
 "hXg" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo16"
@@ -14240,6 +14100,23 @@
 	icon_state = "white"
 	},
 /area/centcom/central_command_areas/prison)
+"ifA" = (
+/obj/machinery/door/poddoor{
+	id_tag = "CC_supply_space";
+	locked = 2;
+	name = "Supply Blastdoor"
+	},
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking{
+	id_tag = "supply_away";
+	dock_name = "Док шаттла снабжения";
+	dir = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "ifB" = (
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -14480,12 +14357,6 @@
 	icon_state = "Dark"
 	},
 /area/centcom/central_command_areas/supplypod/loading/two)
-"ilL" = (
-/obj/effect/ship_spawner/laborcamp{
-	dock_id = "laborcamp_home"
-	},
-/turf/space,
-/area/space)
 "imw" = (
 /obj/machinery/light{
 	dir = 1
@@ -15265,6 +15136,10 @@
 /obj/structure/closet/walllocker/emerglocker/directional/north,
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen,
 /area/centcom/vox_station)
+"iGK" = (
+/obj/machinery/ship_engine,
+/turf/space,
+/area/space)
 "iGM" = (
 /obj/effect/turf_decal{
 	dir = 9;
@@ -15428,10 +15303,6 @@
 	icon_state = "darkyellowalt"
 	},
 /area/centcom/central_command_areas/supply)
-"iLO" = (
-/obj/machinery/overmap_intercom/directional/south,
-/turf/simulated/floor/wood,
-/area/centcom/trader_station/sol)
 "iMb" = (
 /obj/structure/table/wood/fancy/red,
 /obj/item/storage/firstaid/ancient{
@@ -15885,6 +15756,14 @@
 	icon_state = "freezerfloor"
 	},
 /area/centcom/central_command_areas/prison)
+"iYA" = (
+/obj/structure/table/wood/fancy/red,
+/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -5
+	},
+/turf/simulated/floor/carpet/red,
+/area/centcom/ussp/secretariat)
 "jaY" = (
 /obj/machinery/vending/nta/ertarmory/green/cc_jail,
 /turf/simulated/floor/wood,
@@ -16314,6 +16193,12 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/syndicate_base)
+"jkq" = (
+/obj/effect/ship_spawner/pod2{
+	dock_id = "pod2_home"
+	},
+/turf/space,
+/area/space)
 "jkv" = (
 /obj/structure/chair/comfy/brown{
 	color = "#FF3300";
@@ -17075,6 +16960,26 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
+"jzQ" = (
+/obj/effect/turf_decal/delivery,
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking{
+	req_access = list(114);
+	dir = 4;
+	dock_name = "Док шаттла гамма-оружейной";
+	id_tag = "gamma_away"
+	},
+/obj/machinery/door/poddoor/shutters/invincible{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	dir = 2;
+	id_tag = "gamma shuttle";
+	layer = 5;
+	locked = 1
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "jAj" = (
 /obj/structure/flora/ausbushes/sunnybush,
 /turf/simulated/floor/indestructible/grass,
@@ -17131,6 +17036,17 @@
 /obj/structure/filingcabinet/employment,
 /turf/simulated/floor/bluegrid,
 /area/centcom/central_command_areas/bridge)
+"jBW" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking{
+	dir = 4;
+	dock_name = "Стыковочный шлюз эвакуационного шаттла";
+	id_tag = "emergency_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/evacuation)
 "jCc" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -17180,12 +17096,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/central_command_areas/special_operations)
-"jDR" = (
-/obj/effect/ship_spawner/ruins_transport_shuttle{
-	dock_id = "ussp_dock"
-	},
-/turf/space,
-/area/space)
 "jDS" = (
 /turf/simulated/floor/plating{
 	icon = 'icons/turf/floors.dmi';
@@ -17767,22 +17677,6 @@
 "jOv" = (
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/centcom/vox_station)
-"jOC" = (
-/obj/machinery/shower/directional/north,
-/obj/structure/fans/tiny,
-/obj/machinery/door/poddoor/impassable/preopen{
-	id_tag = "ERT_Quarantine";
-	name = "ERT Quarantine"
-	},
-/obj/machinery/door/airlock/external/docking{
-	dir = 4;
-	id_tag = "specops_away";
-	dock_name = "Док шаттла для специальных операций"
-	},
-/turf/simulated/floor/indestructible{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/special_operations)
 "jOH" = (
 /obj/effect/turf_decal{
 	icon_state = "grass_edge_medium";
@@ -18097,22 +17991,6 @@
 	icon_state = "vault"
 	},
 /area/centcom/central_command_areas/special_operations)
-"jZc" = (
-/obj/docking_port/stationary{
-	dir = 8;
-	dwidth = 3;
-	height = 5;
-	id = "sst_away";
-	name = "Syndicate Base";
-	pixel_x = 11;
-	turf_type = /turf/simulated/floor/indestructible/plating;
-	width = 11
-	},
-/obj/effect/ship_spawner/sst{
-	dock_id = "sst_away"
-	},
-/turf/simulated/floor/indestructible/plating,
-/area/space)
 "jZF" = (
 /obj/machinery/light{
 	dir = 4
@@ -19080,6 +18958,12 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/centcom/central_command_areas/bridge)
+"kxd" = (
+/obj/effect/ship_spawner/gamma_shuttle{
+	dock_id = "gamma_away"
+	},
+/turf/space,
+/area/space)
 "kxk" = (
 /turf/simulated/floor/plating/asteroid/ancient/airless,
 /area/space)
@@ -19410,6 +19294,12 @@
 /obj/effect/mapping_helpers/light,
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
+"kDr" = (
+/obj/effect/ship_spawner/ruins_transport_shuttle{
+	dock_id = "ussp_dock"
+	},
+/turf/space,
+/area/space)
 "kDL" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/reagent_containers/food/snacks/candy/cotton/blue,
@@ -19918,6 +19808,12 @@
 	icon_state = "grimy"
 	},
 /area/centcom/syndicate_base)
+"kSI" = (
+/obj/effect/ship_spawner/laborcamp{
+	dock_id = "laborcamp_home"
+	},
+/turf/space,
+/area/space)
 "kSU" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -19941,12 +19837,6 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/central_command_areas/zone/two)
-"kTf" = (
-/obj/effect/ship_spawner/steel_rain{
-	dock_id = ""
-	},
-/turf/space,
-/area/space)
 "kTP" = (
 /obj/machinery/photocopier,
 /turf/simulated/floor/carpet,
@@ -20094,6 +19984,12 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/syndicate_base/infiltrators)
+"kXu" = (
+/obj/effect/ship_spawner/pod4{
+	dock_id = "pod4_home"
+	},
+/turf/space,
+/area/space)
 "kXz" = (
 /obj/machinery/light/small{
 	dir = 8
@@ -20373,12 +20269,6 @@
 /obj/item/clothing/head/sombrero/green,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
-"lda" = (
-/obj/effect/ship_spawner/emergency{
-	dock_id = "emergency_away"
-	},
-/turf/space,
-/area/space)
 "ldr" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -20410,6 +20300,24 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/infiltrators)
+"lfg" = (
+/obj/docking_port/stationary{
+	area_type = /area/centcom/ninja/outside;
+	dheight = 2;
+	dir = 2;
+	dwidth = 4;
+	height = 10;
+	id = "ombra_home";
+	name = "Spider Clan Facility";
+	pixel_y = 11;
+	turf_type = /turf/simulated/floor/indestructible/snow;
+	width = 21
+	},
+/obj/effect/ship_spawner/ombra{
+	dock_id = "ombra_home"
+	},
+/turf/simulated/floor/indestructible/snow,
+/area/centcom/ninja/outside)
 "lfk" = (
 /obj/structure/closet/secure_closet/personal/cabinet,
 /obj/item/reagent_containers/cup/soda_cans/beer,
@@ -20540,14 +20448,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base)
-"liZ" = (
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "emergency_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/evacuation)
 "ljf" = (
 /obj/machinery/door/poddoor/shutters/invincible{
 	dir = 2;
@@ -21610,6 +21510,22 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/bridge)
+"lNU" = (
+/obj/docking_port/stationary{
+	dir = 8;
+	dwidth = 3;
+	height = 5;
+	id = "sst_away";
+	name = "Syndicate Base";
+	pixel_x = 11;
+	turf_type = /turf/simulated/floor/indestructible/plating;
+	width = 11
+	},
+/obj/effect/ship_spawner/sst{
+	dock_id = "sst_away"
+	},
+/turf/simulated/floor/indestructible/plating,
+/area/space)
 "lOe" = (
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/centcom/vox_station)
@@ -22242,6 +22158,15 @@
 /obj/item/syndicatedetonator,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/elite_squad)
+"mgM" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking/shuttle/support{
+	id_tag = "pod4_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "mhh" = (
 /obj/item/twohanded/required/kirbyplants{
 	icon_state = "plant-34"
@@ -22327,20 +22252,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/bridge)
-"miY" = (
-/obj/docking_port/stationary{
-	dwidth = 3;
-	height = 7;
-	id = "shit_rain_base";
-	name = "Emerjency droppod dock";
-	pixel_y = -32;
-	width = 7
-	},
-/obj/effect/ship_spawner/shit_rain{
-	dock_id = ""
-	},
-/turf/space,
-/area/space)
 "mjh" = (
 /turf/simulated/floor/indestructible/beach/coastline{
 	icon_state = "beachcorner";
@@ -22545,26 +22456,6 @@
 	icon_state = "navybluealt"
 	},
 /area/centcom/central_command_areas/special_operations)
-"mpK" = (
-/obj/effect/turf_decal/delivery,
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking{
-	req_access = list(114);
-	dir = 4;
-	dock_name = "Док шаттла гамма-оружейной";
-	id_tag = "gamma_away"
-	},
-/obj/machinery/door/poddoor/shutters/invincible{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	dir = 2;
-	id_tag = "gamma shuttle";
-	layer = 5;
-	locked = 1
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "mpQ" = (
 /obj/structure/chair/sofa/left{
 	dir = 1
@@ -23646,18 +23537,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base)
-"mOY" = (
-/obj/structure/table/wood/poker,
-/obj/item/deck/cards/syndicate{
-	pixel_x = 3;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/structure/curtain/open/shower/security,
-/turf/simulated/floor/plasteel{
-	icon_state = "freezerfloor"
-	},
-/area/centcom/syndicate_base)
 "mPc" = (
 /obj/effect/turf_decal{
 	dir = 10;
@@ -23723,14 +23602,6 @@
 	},
 /turf/simulated/floor/holofloor/space,
 /area/centcom/central_command_areas/special_operations)
-"mQc" = (
-/obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/item/syndicatedetonator{
-	pixel_x = 4
-	},
-/obj/structure/table/wood/poker,
-/turf/simulated/floor/carpet/black,
-/area/centcom/syndicate_base)
 "mQg" = (
 /obj/machinery/light,
 /turf/simulated/floor/plasteel{
@@ -24688,12 +24559,6 @@
 	icon_state = "darkyellow"
 	},
 /area/centcom/central_command_areas/supplypod/loading/four)
-"nnK" = (
-/obj/effect/ship_spawner/funeral{
-	dock_id = "graveyard_dock"
-	},
-/turf/space,
-/area/space)
 "nnM" = (
 /obj/machinery/recharge_station/ert,
 /obj/machinery/light{
@@ -25404,6 +25269,11 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/nitrogen,
 /area/centcom/vox_station)
+"nEK" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/bottle/wine,
+/turf/simulated/floor/carpet,
+/area/centcom/syndicate_base/infiltrators)
 "nEN" = (
 /obj/effect/baseturf_helper/asteroid/snow{
 	baseturf = /turf/simulated/floor/indestructible/snow;
@@ -25621,46 +25491,6 @@
 	},
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
-"nJz" = (
-/obj/structure/rack/holorack,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/structure/window/reinforced,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "nJT" = (
 /obj/structure/chair/sofa/corp/corner{
 	dir = 1
@@ -25727,12 +25557,6 @@
 	},
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
-"nLv" = (
-/obj/effect/ship_spawner/ferry{
-	dock_id = "ferry_away"
-	},
-/turf/space,
-/area/space)
 "nLN" = (
 /obj/mecha/combat/durand/loaded{
 	color = "#CCCCFF";
@@ -25850,6 +25674,12 @@
 	},
 /turf/simulated/floor/carpet,
 /area/centcom/syndicate_base/control)
+"nOY" = (
+/obj/effect/ship_spawner/pod1{
+	dock_id = "pod1_home"
+	},
+/turf/space,
+/area/space)
 "nPr" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -26123,16 +25953,6 @@
 "nWf" = (
 /turf/simulated/wall/indestructible/reinforced/rusted,
 /area/centcom/ninja/holding)
-"nWv" = (
-/obj/structure/fans/tiny/invisible,
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "syndicate_away";
-	req_access = list(150)
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/centcom/syndicate_base)
 "nWx" = (
 /obj/structure/table/glass,
 /obj/machinery/computer/security/telescreen/entertainment{
@@ -26239,6 +26059,12 @@
 	},
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
+"nZq" = (
+/obj/effect/ship_spawner/ruins_civil_shuttle{
+	dock_id = "spacebar"
+	},
+/turf/space,
+/area/space)
 "nZM" = (
 /obj/machinery/door/airlock/centcom{
 	name = "ERT Service Room";
@@ -26385,12 +26211,6 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base)
-"odK" = (
-/obj/effect/ship_spawner/pod3{
-	dock_id = "pod3_home"
-	},
-/turf/space,
-/area/space)
 "odT" = (
 /obj/structure/chair/sofa/left{
 	dir = 1
@@ -26435,6 +26255,18 @@
 /obj/item/flag/nt,
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/special_operations)
+"oeY" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking/shuttle{
+	dir = 4;
+	id_tag = "pod4_away";
+	dock_name = "Док эвакуационной капсулы 4"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "ofi" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -26592,6 +26424,12 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base/cargo)
+"ojY" = (
+/obj/effect/ship_spawner/addition_goal{
+	dock_id = "addition_goal_dock"
+	},
+/turf/space,
+/area/space)
 "okh" = (
 /obj/structure/flora/tree/jungle,
 /obj/structure/flora/ausbushes/lavendergrass,
@@ -26871,21 +26709,6 @@
 	icon_state = "darkpurple"
 	},
 /area/centcom/central_command_areas/special_operations)
-"osl" = (
-/obj/docking_port/stationary{
-	dir = 2;
-	dwidth = 13;
-	height = 18;
-	id = "vox_shuttle_away";
-	name = "Scavenger Base";
-	pixel_y = 11;
-	width = 19
-	},
-/obj/effect/ship_spawner/vox_shuttle{
-	dock_id = ""
-	},
-/turf/space,
-/area/space)
 "osm" = (
 /obj/structure/kitchenspike,
 /obj/effect/turf_decal/tile/neutral{
@@ -27596,12 +27419,6 @@
 	icon_state = "darkredcorners"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"oKu" = (
-/obj/effect/ship_spawner/gamma_shuttle{
-	dock_id = "gamma_away"
-	},
-/turf/space,
-/area/space)
 "oKH" = (
 /obj/effect/turf_decal/delivery/white/hollow,
 /obj/effect/turf_decal/stripes/line{
@@ -27719,15 +27536,6 @@
 	icon_state = "darkredaltstrip"
 	},
 /area/centcom/central_command_areas/prison)
-"oNF" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking/shuttle/support{
-	id_tag = "pod3_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "oNH" = (
 /obj/structure/chair/comfy/beige{
 	dir = 4;
@@ -28222,6 +28030,10 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/elite_squad)
+"oZg" = (
+/obj/machinery/porta_turret/syndicate,
+/turf/simulated/floor/plating,
+/area/centcom/syndicate_base)
 "oZs" = (
 /obj/structure/table,
 /obj/item/restraints/handcuffs/pinkcuffs,
@@ -28422,20 +28234,6 @@
 	icon_state = "darkyellowfull"
 	},
 /area/centcom/syndicate_base/cargo)
-"pdx" = (
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/stripes,
-/obj/machinery/door/airlock/external/docking/support{
-	req_access = list(101);
-	id_tag = "admin_away"
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "Admin_shuttle_access"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/one)
 "pdE" = (
 /obj/machinery/cryopod{
 	dir = 4
@@ -28692,6 +28490,21 @@
 	icon_state = "sepia"
 	},
 /area/centcom/ninja/outpost)
+"pod" = (
+/obj/machinery/door/poddoor{
+	id_tag = "CC_supply_space";
+	locked = 2;
+	name = "Supply Blastdoor"
+	},
+/obj/structure/fans/tiny,
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "supply_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "poo" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo19"
@@ -28752,6 +28565,20 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base/infiltrators)
+"ppF" = (
+/obj/docking_port/stationary{
+	dwidth = 3;
+	height = 7;
+	id = "shit_rain_base";
+	name = "Emerjency droppod dock";
+	pixel_y = -32;
+	width = 7
+	},
+/obj/effect/ship_spawner/shit_rain{
+	dock_id = ""
+	},
+/turf/space,
+/area/space)
 "ppL" = (
 /obj/machinery/reagentgrinder{
 	layer = 4;
@@ -29446,6 +29273,16 @@
 /obj/item/storage/firstaid/toxin,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/centcom/vox_station)
+"pMi" = (
+/obj/structure/fans/tiny/invisible,
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "syndicate_away";
+	req_access = list(150)
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/centcom/syndicate_base)
 "pMq" = (
 /obj/effect/turf_decal/tile/neutral{
 	color = "black";
@@ -29676,39 +29513,6 @@
 	icon_state = "navybluealtstrip"
 	},
 /area/centcom/central_command_areas/special_operations)
-"pRk" = (
-/obj/structure/table,
-/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
-/obj/item/reagent_containers/syringe/bioterror{
-	pixel_x = -5;
-	pixel_y = -3
-	},
-/obj/item/reagent_containers/syringe/capulettium_plus{
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/syringe/gluttony{
-	pixel_x = -5;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/syringe/lethal{
-	pixel_x = -5;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/syringe/pancuronium{
-	pixel_x = -5;
-	pixel_y = 9
-	},
-/obj/item/reagent_containers/syringe/sarin{
-	pixel_x = -5;
-	pixel_y = 12
-	},
-/obj/item/reagent_containers/cup/bottle/mutagen{
-	pixel_y = 6
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/centcom/syndicate_base/prison)
 "pRp" = (
 /obj/effect/turf_decal{
 	icon_state = "grass_edge_medium"
@@ -30008,12 +29812,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/centcom/vox_station)
-"pWQ" = (
-/obj/effect/ship_spawner/supply{
-	dock_id = "supply_away"
-	},
-/turf/space,
-/area/space)
 "pWS" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444";
@@ -30145,17 +29943,6 @@
 /obj/item/reagent_containers/food/snacks/watermelonslice,
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base/infiltrators)
-"qaD" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking{
-	dir = 4;
-	dock_name = "Стыковочный шлюз эвакуационного шаттла";
-	id_tag = "emergency_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/evacuation)
 "qbb" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo12"
@@ -30368,6 +30155,12 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
+"qhb" = (
+/obj/machinery/porta_turret/syndicate{
+	pixel_y = 2
+	},
+/turf/simulated/floor/plating,
+/area/centcom/syndicate_base)
 "qhH" = (
 /obj/effect/turf_decal/loading_area/white{
 	dir = 8
@@ -30547,6 +30340,12 @@
 	},
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base)
+"qlm" = (
+/obj/effect/ship_spawner/funeral{
+	dock_id = "graveyard_dock"
+	},
+/turf/space,
+/area/space)
 "qlu" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -30608,10 +30407,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
-"qnc" = (
-/obj/machinery/ship_engine/huge,
-/turf/simulated/floor/indestructible/grass,
-/area/centcom/syndicate_base/cargo)
 "qnw" = (
 /obj/structure/pianoclassic{
 	dir = 4
@@ -30703,6 +30498,28 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
+"qoX" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -5
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -8;
+	pixel_y = -6
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = 11;
+	pixel_y = 13
+	},
+/obj/item/reagent_containers/cup/glass/bottle/vodka,
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/structure/sign/poster/contraband/random{
+	pixel_x = -32
+	},
+/turf/simulated/floor/carpet/black,
+/area/centcom/syndicate_base/prison)
 "qpx" = (
 /obj/machinery/light,
 /obj/machinery/suit_storage_unit/centcom/director,
@@ -31327,18 +31144,6 @@
 	},
 /turf/simulated/wall/indestructible/reinforced,
 /area/centcom/central_command_areas/zone/two)
-"qDT" = (
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking{
-	id_tag = "ferry_away";
-	dock_name = "Док паромного шаттла";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/special_operations)
 "qEc" = (
 /obj/effect/turf_decal/siding/red{
 	color = "#aa2222"
@@ -31922,6 +31727,19 @@
 	icon_state = "darkyellowcorners"
 	},
 /area/centcom/central_command_areas/special_operations)
+"qWz" = (
+/obj/structure/window/reinforced{
+	color = "red";
+	dir = 1
+	},
+/obj/machinery/light/spot{
+	dir = 8
+	},
+/obj/machinery/transponder/directional/west,
+/turf/simulated/floor/wood{
+	icon_state = "fancy-wood-cherry"
+	},
+/area/centcom/syndicate_base/control)
 "qWQ" = (
 /obj/machinery/vending/chinese,
 /turf/simulated/floor/plasteel{
@@ -32468,6 +32286,12 @@
 	icon_state = "warndarkgreycornerred"
 	},
 /area/centcom/syndicate_base/infiltrators)
+"riA" = (
+/obj/effect/ship_spawner/steel_rain{
+	dock_id = ""
+	},
+/turf/space,
+/area/space)
 "riD" = (
 /obj/structure/fans/tiny/invisible,
 /turf/simulated/floor/plasteel{
@@ -32951,6 +32775,15 @@
 	icon_state = "white"
 	},
 /area/centcom/central_command_areas/zone/three)
+"run" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking/shuttle/support{
+	id_tag = "pod1_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "ruu" = (
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -33122,6 +32955,14 @@
 "ryR" = (
 /turf/simulated/floor/light/colour_cycle/dancefloor_b,
 /area/centcom/central_command_areas/zone/three)
+"rzs" = (
+/obj/item/reagent_containers/cup/glass/bottle/vodka,
+/obj/item/syndicatedetonator{
+	pixel_x = 4
+	},
+/obj/structure/table/wood/poker,
+/turf/simulated/floor/carpet/black,
+/area/centcom/syndicate_base)
 "rzx" = (
 /obj/machinery/conveyor{
 	id = "CC_crate";
@@ -33276,15 +33117,6 @@
 /obj/item/flag/species/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
-"rDL" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking/shuttle/support{
-	id_tag = "pod1_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "rDS" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -33413,15 +33245,6 @@
 	icon_state = "fancy-wood-oak-broken"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"rHJ" = (
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "emergency_away"
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/evacuation)
 "rHU" = (
 /turf/simulated/floor/indestructible/beach/coastline{
 	water_overlay_icon_state = null
@@ -33921,6 +33744,14 @@
 	icon_state = "brownoldfull"
 	},
 /area/centcom/syndicate_base/prison)
+"rUZ" = (
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "emergency_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/evacuation)
 "rVc" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -34108,6 +33939,15 @@
 	icon_state = "navybluecorners"
 	},
 /area/centcom/central_command_areas/special_operations)
+"saa" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "emergency_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/evacuation)
 "saq" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Supply Pods Load 1";
@@ -34175,12 +34015,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
 /area/centcom/vox_station)
-"scF" = (
-/obj/effect/ship_spawner/addition_goal{
-	dock_id = "addition_goal_dock"
-	},
-/turf/space,
-/area/space)
 "scN" = (
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -34339,6 +34173,12 @@
 	},
 /turf/simulated/floor/indestructible/beach/water/deep/sand_floor,
 /area/centcom/central_command_areas/special_operations)
+"shP" = (
+/obj/effect/ship_spawner/specops{
+	dock_id = "specops_away"
+	},
+/turf/space,
+/area/space)
 "shZ" = (
 /obj/structure/grille,
 /obj/structure/window/full/shuttle/gray,
@@ -34394,15 +34234,6 @@
 /obj/item/pen/fountain,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
-"sjJ" = (
-/obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "emergency_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/evacuation)
 "sjQ" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo6"
@@ -34858,6 +34689,19 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
+"sxY" = (
+/obj/structure/window/reinforced{
+	color = "red";
+	dir = 1
+	},
+/obj/machinery/light/spot{
+	dir = 4
+	},
+/obj/machinery/overmap_intercom/directional/east,
+/turf/simulated/floor/wood{
+	icon_state = "fancy-wood-cherry"
+	},
+/area/centcom/syndicate_base/control)
 "szE" = (
 /obj/structure/chair/sofa/corner{
 	dir = 1
@@ -35064,21 +34908,6 @@
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
-"sEs" = (
-/obj/machinery/door/poddoor{
-	id_tag = "CC_supply_space";
-	locked = 2;
-	name = "Supply Blastdoor"
-	},
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking/support{
-	id_tag = "supply_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "sEQ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/light_fake/small,
@@ -35143,20 +34972,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/three)
-"sHW" = (
-/obj/docking_port/stationary{
-	area_type = /area/centcom/syndicate_base;
-	dir = 2;
-	dwidth = 11;
-	height = 18;
-	id = "emergency_syndicate";
-	name = "404 Not Found";
-	overmap_dock_label = "Зона реквизиции";
-	turf_type = /turf/simulated/floor/indestructible/plating;
-	width = 29
-	},
-/turf/simulated/floor/plating,
-/area/centcom/syndicate_base)
 "sIc" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -35314,6 +35129,21 @@
 	icon_state = "navybluealt"
 	},
 /area/centcom/syndicate_base/control)
+"sLX" = (
+/obj/docking_port/stationary{
+	dir = 2;
+	dwidth = 13;
+	height = 18;
+	id = "vox_shuttle_away";
+	name = "Scavenger Base";
+	pixel_y = 11;
+	width = 19
+	},
+/obj/effect/ship_spawner/vox_shuttle{
+	dock_id = ""
+	},
+/turf/space,
+/area/space)
 "sMD" = (
 /obj/structure/flora/rock/jungle,
 /obj/structure/flora/junglebush,
@@ -35860,10 +35690,6 @@
 	},
 /turf/simulated/floor/carpet,
 /area/centcom/syndicate_base/infiltrators)
-"tad" = (
-/obj/machinery/ship_engine,
-/turf/space,
-/area/space)
 "tak" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "darkblue"
@@ -35915,6 +35741,12 @@
 	icon_state = "fancy-wood-oak-broken7"
 	},
 /area/centcom/syndicate_base/infiltrators)
+"tcw" = (
+/obj/effect/ship_spawner/ferry{
+	dock_id = "ferry_away"
+	},
+/turf/space,
+/area/space)
 "tcH" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 8
@@ -36353,6 +36185,136 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base/infiltrators)
+"tmX" = (
+/obj/structure/rack/holorack,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced,
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "beret_hos_black";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "beret_hos_black";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/purple{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/purple{
+	name = "beret"
+	},
+/obj/item/clothing/head/fedora{
+	icon_state = "wfedora"
+	},
+/obj/item/clothing/head/fedora{
+	icon_state = "wfedora"
+	},
+/obj/item/clothing/head/fedora,
+/obj/item/clothing/head/fedora,
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "officerberet";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "officerberet";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/elo{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/elo{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/eng{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/eng{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/durathread{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/durathread{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/navy{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/navy{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/captain{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/captain{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/ce{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/ce{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/atmos{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/atmos{
+	name = "beret"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "tnc" = (
 /obj/structure/curtain/open/shower/centcom,
 /turf/simulated/wall/indestructible/fakeglass,
@@ -36607,6 +36569,15 @@
 	icon_state = "darkjail"
 	},
 /area/centcom/syndicate_base/prison)
+"tuD" = (
+/obj/item/deck/cards/syndicate{
+	pixel_x = -6;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/glass/bottle/rum,
+/obj/structure/table/wood/poker,
+/turf/simulated/floor/carpet/black,
+/area/centcom/syndicate_base)
 "tuK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/curtain/black{
@@ -37576,12 +37547,6 @@
 	icon_state = "darkredalt"
 	},
 /area/centcom/central_command_areas/zone/two)
-"tRN" = (
-/obj/effect/ship_spawner/mining{
-	dock_id = "mining_home"
-	},
-/turf/space,
-/area/space)
 "tRX" = (
 /obj/machinery/door/poddoor/shutters/invincible{
 	id_tag = "CC_ERT1"
@@ -37786,14 +37751,6 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"tUM" = (
-/obj/structure/table/wood/fancy/red,
-/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = -5
-	},
-/turf/simulated/floor/carpet/red,
-/area/centcom/ussp/secretariat)
 "tVL" = (
 /obj/machinery/computer/card/minor,
 /turf/simulated/floor/plasteel{
@@ -37938,6 +37895,15 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
+"ubQ" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking/shuttle/support{
+	id_tag = "pod3_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "ubY" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -38620,28 +38586,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel/dark,
 /area/centcom/vox_station)
-"usF" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = -8;
-	pixel_y = -6
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = 11;
-	pixel_y = 13
-	},
-/obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/structure/sign/poster/contraband/random{
-	pixel_x = -32
-	},
-/turf/simulated/floor/carpet/black,
-/area/centcom/syndicate_base/prison)
 "usZ" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -38668,15 +38612,6 @@
 	},
 /turf/simulated/floor/fakespace,
 /area/centcom/central_command_areas/zone/three)
-"uuF" = (
-/obj/structure/fans/tiny/invisible,
-/obj/machinery/door/airlock/external/docking{
-	dock_name = "Док торгового шаттла";
-	dir = 8;
-	id_tag = "trade_sol_base"
-	},
-/turf/simulated/floor/wood,
-/area/centcom/trader_station/sol)
 "uuU" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -38793,6 +38728,18 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/supply)
+"uyy" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking/shuttle{
+	dir = 4;
+	id_tag = "pod3_away";
+	name = "Док эвакуационной капсулы 3"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "uyZ" = (
 /obj/effect/turf_decal/stripes/line{
 	color = "darkgray";
@@ -39561,9 +39508,6 @@
 	icon_state = "darkgreynavyblue"
 	},
 /area/centcom/central_command_areas/special_operations)
-"uTU" = (
-/turf/simulated/floor/indestructible/plating,
-/area/space)
 "uUr" = (
 /obj/effect/turf_decal/stripes/gold{
 	dir = 6
@@ -39705,6 +39649,18 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
+"uZk" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external/docking/shuttle{
+	id_tag = "pod2_away";
+	name = "Док эвакуационной капсулы 2";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "uZp" = (
 /obj/machinery/light/small{
 	dir = 4
@@ -39793,6 +39749,12 @@
 	icon_state = "asteroid"
 	},
 /area/centcom/central_command_areas/evacuation)
+"vaZ" = (
+/obj/effect/ship_spawner/pod3{
+	dock_id = "pod3_home"
+	},
+/turf/space,
+/area/space)
 "vbb" = (
 /obj/structure/reagent_dispensers/watertank,
 /obj/machinery/light{
@@ -39908,6 +39870,15 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/prison)
+"vew" = (
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "emergency_away"
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/evacuation)
 "veF" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo12"
@@ -40347,12 +40318,6 @@
 	icon_state = "darkjail"
 	},
 /area/centcom/syndicate_base/prison)
-"vsP" = (
-/obj/effect/ship_spawner/pod2{
-	dock_id = "pod2_home"
-	},
-/turf/space,
-/area/space)
 "vsU" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -40567,6 +40532,18 @@
 	icon_state = "darkred"
 	},
 /area/centcom/syndicate_base/elite_squad)
+"vyV" = (
+/obj/structure/fans/tiny/invisible,
+/obj/machinery/door/airlock/external/docking{
+	id_tag = "syndicate_away";
+	dir = 1;
+	req_access = list(150);
+	dock_name = "Док отряда \"Атом\""
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/centcom/syndicate_base)
 "vza" = (
 /obj/machinery/status_display/supply_display{
 	pixel_y = 32
@@ -40708,22 +40685,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base)
-"vDP" = (
-/obj/structure/fans/tiny,
-/obj/effect/turf_decal/stripes,
-/obj/machinery/door/airlock/external/docking{
-	id_tag = "admin_away";
-	dock_name = "Док личного шаттла";
-	req_access = list(101);
-	dir = 8
-	},
-/obj/machinery/door/poddoor/impassable{
-	id_tag = "Admin_shuttle_access"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/one)
 "vDS" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/ore_box,
@@ -41182,6 +41143,16 @@
 	icon_state = "grimy"
 	},
 /area/centcom/central_command_areas/zone/three)
+"vQx" = (
+/obj/machinery/door/airlock/external/docking{
+	dir = 8;
+	dock_name = "Стыковочный шлюз эвакуационного дополнительного шаттла";
+	id_tag = "addition_goal_dock"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "Dark"
+	},
+/area/centcom/central_command_areas/special_operations)
 "vRS" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/delivery,
@@ -41315,6 +41286,15 @@
 	icon_state = "asteroid"
 	},
 /area/centcom/central_command_areas/evacuation)
+"vVr" = (
+/obj/effect/turf_decal/delivery/white,
+/obj/machinery/door/airlock/external/docking/shuttle/support{
+	id_tag = "pod2_away"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "vVB" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/structure/window/reinforced{
@@ -41397,6 +41377,15 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/cargo)
+"vXN" = (
+/obj/structure/rack,
+/obj/item/clothing/mask/breath/vox,
+/obj/item/clothing/mask/breath/vox,
+/obj/item/clothing/mask/breath/vox,
+/obj/item/clothing/mask/breath/vox,
+/obj/machinery/transponder/directional/east,
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/centcom/vox_station)
 "vYj" = (
 /obj/structure/closet/hydrant{
 	pixel_y = 32
@@ -41645,12 +41634,6 @@
 	icon_state = "warnwhite"
 	},
 /area/centcom/central_command_areas/zone/three)
-"wfb" = (
-/obj/effect/ship_spawner/trade_sol{
-	dock_id = "trade_sol_base"
-	},
-/turf/space,
-/area/space)
 "wfo" = (
 /obj/machinery/cryopod{
 	dir = 4
@@ -41732,6 +41715,12 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base)
+"wkR" = (
+/obj/effect/ship_spawner/trade_sol{
+	dock_id = "trade_sol_base"
+	},
+/turf/space,
+/area/space)
 "wlb" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 1;
@@ -41796,12 +41785,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
-"wph" = (
-/obj/effect/ship_spawner/specops{
-	dock_id = "specops_away"
-	},
-/turf/space,
-/area/space)
 "wpJ" = (
 /obj/structure/flora/grass/jungle,
 /turf/simulated/floor/indestructible/grass,
@@ -41923,6 +41906,13 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/zone/three)
+"wrX" = (
+/obj/structure/fans/tiny/invisible,
+/obj/machinery/door/airlock/external/docking/support{
+	id_tag = "trade_sol_base"
+	},
+/turf/simulated/floor/wood,
+/area/centcom/trader_station/sol)
 "wsI" = (
 /obj/structure/curtain/black{
 	pixel_y = -32
@@ -42300,10 +42290,6 @@
 /obj/item/storage/firstaid/regular,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/centcom/vox_station)
-"wHN" = (
-/obj/machinery/porta_turret/syndicate,
-/turf/simulated/floor/plating,
-/area/centcom/syndicate_base)
 "wIg" = (
 /obj/machinery/light_construct/small{
 	dir = 1
@@ -42843,6 +42829,21 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/centcom/vox_station)
+"wZv" = (
+/obj/structure/rack/gunrack,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "navybluealt"
+	},
+/area/centcom/central_command_areas/special_operations)
 "wZw" = (
 /obj/structure/rack,
 /obj/item/flashlight{
@@ -43537,6 +43538,10 @@
 /obj/structure/window/reinforced,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
+"xrQ" = (
+/obj/machinery/transponder/directional/east,
+/turf/simulated/floor/wood,
+/area/centcom/trader_station/sol)
 "xsw" = (
 /obj/structure/chair/office/light{
 	dir = 8
@@ -43613,6 +43618,32 @@
 	icon_state = "neutral"
 	},
 /area/centcom/central_command_areas/evacuation)
+"xuF" = (
+/obj/structure/closet/secure_closet/personal/cabinet{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	req_access = list(114)
+	},
+/obj/item/door_remote/centcomm,
+/obj/item/clothing/head/beret/centcom/captain,
+/obj/item/clothing/under/rank/centcom/captain,
+/obj/item/clothing/shoes/centcom{
+	desc = null;
+	name = "Dress shoes"
+	},
+/obj/item/clothing/gloves/color/white,
+/obj/item/storage/box/survival/centcomofficer,
+/obj/item/radio/headset/centcom,
+/obj/item/clothing/glasses/hud/security/sunglasses/aviators,
+/obj/item/clothing/accessory/holster,
+/obj/item/storage/backpack/satcheldeluxe,
+/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = 10;
+	pixel_y = 12
+	},
+/obj/item/megaphone,
+/turf/simulated/floor/carpet/black,
+/area/centcom/central_command_areas/zone/two)
 "xuT" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444";
@@ -43652,10 +43683,6 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/two)
-"xww" = (
-/obj/machinery/transponder/directional/east,
-/turf/simulated/floor/wood,
-/area/centcom/trader_station/sol)
 "xwH" = (
 /obj/effect/turf_decal{
 	icon_state = "grass_edge_medium";
@@ -43878,6 +43905,10 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/prison)
+"xEY" = (
+/obj/machinery/ship_engine/huge,
+/turf/simulated/floor/indestructible/grass,
+/area/centcom/syndicate_base/cargo)
 "xFZ" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444";
@@ -44117,6 +44148,10 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
+"xNn" = (
+/obj/machinery/ship_engine/large,
+/turf/space,
+/area/space)
 "xNs" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/wood{
@@ -44398,12 +44433,6 @@
 	icon_state = "grimy"
 	},
 /area/centcom/syndicate_base)
-"xXg" = (
-/obj/machinery/transponder/directional/east,
-/turf/simulated/floor/indestructible{
-	icon_state = "floorgrime"
-	},
-/area/centcom/ninja/holding)
 "xXq" = (
 /obj/machinery/door_control/secure{
 	id = "CC_Armory_LWAP";
@@ -44710,15 +44739,6 @@
 /obj/item/flag/species/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
-"yip" = (
-/obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/airlock/external/docking/shuttle/support{
-	id_tag = "pod2_away"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "yjh" = (
 /obj/effect/baseturf_helper{
 	baseturf = /turf/simulated/floor/indestructible/asteroid;
@@ -46887,7 +46907,7 @@ vWY
 ciV
 jsI
 hFM
-qnc
+xEY
 waT
 rnm
 vPe
@@ -48686,7 +48706,7 @@ qEc
 eXE
 fJU
 hFM
-qnc
+xEY
 waT
 rnm
 vPe
@@ -49155,7 +49175,7 @@ njJ
 njJ
 swP
 szX
-aKd
+nEK
 txr
 tPj
 swP
@@ -50485,7 +50505,7 @@ vWY
 ciV
 fJU
 hFM
-qnc
+xEY
 waT
 gdn
 vPe
@@ -50696,7 +50716,7 @@ swP
 swP
 sfb
 swP
-cAz
+ehh
 tdC
 tBi
 tQQ
@@ -51152,7 +51172,7 @@ lFi
 cdt
 sXv
 mjD
-osl
+sLX
 mVX
 mVX
 mVX
@@ -52424,7 +52444,7 @@ nKr
 apK
 uZY
 jbB
-cIy
+vXN
 pxG
 hHd
 pIU
@@ -53507,17 +53527,17 @@ lfz
 lPg
 msl
 mNY
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-dzF
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+dEB
+fMA
+fMA
+fMA
 rgB
 keo
 gDm
@@ -53764,17 +53784,17 @@ vPe
 vPe
 mtI
 mNY
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rgB
 keo
 nYK
@@ -54021,17 +54041,17 @@ vPe
 lSp
 mvd
 mNY
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rgB
 keo
 nYK
@@ -54278,17 +54298,17 @@ vPe
 lSq
 msl
 mNY
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rgB
 keo
 nYK
@@ -54535,17 +54555,17 @@ vPe
 lTg
 mvd
 mNY
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rgB
 keo
 gDm
@@ -56620,7 +56640,7 @@ keo
 suW
 keo
 xgv
-mOY
+brf
 cuJ
 keo
 xfK
@@ -56903,7 +56923,7 @@ gSC
 sxa
 nar
 nar
-gOv
+qWz
 vfh
 hCl
 hCl
@@ -57133,7 +57153,7 @@ nYK
 keo
 wPq
 xBV
-mQc
+rzs
 lWc
 wXg
 keo
@@ -57381,7 +57401,7 @@ mVX
 mVX
 mVX
 qiR
-cwt
+qhb
 uff
 uDd
 viM
@@ -57647,7 +57667,7 @@ uHa
 keo
 wNz
 xBV
-egM
+tuD
 dDW
 nIK
 keo
@@ -58152,8 +58172,8 @@ mVX
 mVX
 mVX
 mVX
-cTK
-gex
+eRD
+vyV
 wlI
 wlI
 wlI
@@ -58410,7 +58430,7 @@ mVX
 mVX
 mVX
 mVX
-nWv
+pMi
 wlI
 wlI
 wlI
@@ -58974,7 +58994,7 @@ nYK
 nYK
 nYK
 lXz
-sHW
+fIr
 qiR
 qiR
 qiR
@@ -59180,7 +59200,7 @@ mVX
 mVX
 mVX
 qiR
-wHN
+oZg
 uhK
 uLi
 van
@@ -59730,7 +59750,7 @@ gSC
 dNO
 nar
 nar
-fUE
+sxY
 vfh
 hCl
 hCl
@@ -61988,16 +62008,16 @@ vPe
 max
 mzI
 mTh
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 qiR
 rkx
 mZB
@@ -62245,17 +62265,17 @@ sBD
 vPe
 mBe
 mTh
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rkx
 mZB
 pQe
@@ -62502,17 +62522,17 @@ vPe
 lSp
 mCv
 mTh
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rkx
 mZB
 pQe
@@ -62525,7 +62545,7 @@ mVX
 mVX
 mVX
 mVX
-kTf
+riA
 qvD
 wvS
 wlI
@@ -62759,17 +62779,17 @@ vPe
 lSq
 mzI
 mTh
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
 rkx
 mZB
 pQe
@@ -63016,16 +63036,16 @@ vPe
 lTg
 mCv
 mTh
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-uTU
-jZc
-uTU
-uTU
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+fMA
+lNU
+fMA
+fMA
 qiR
 rkx
 mZB
@@ -64154,7 +64174,7 @@ mVX
 mVX
 mVX
 mVX
-tRN
+gyN
 mVX
 mVX
 mVX
@@ -65439,7 +65459,7 @@ mVX
 mVX
 mVX
 mVX
-ilL
+kSI
 mVX
 mVX
 mVX
@@ -68451,7 +68471,7 @@ dfm
 cja
 xho
 smv
-usF
+qoX
 uUC
 xho
 cfK
@@ -68782,7 +68802,7 @@ mVX
 mVX
 mVX
 mVX
-scF
+ojY
 mVX
 mVX
 mVX
@@ -69805,7 +69825,7 @@ rRS
 (98,1,1) = {"
 mVX
 mVX
-hWU
+nZq
 mVX
 mVX
 mVX
@@ -71093,7 +71113,7 @@ mVX
 mVX
 mVX
 mVX
-jDR
+kDr
 mVX
 mVX
 mVX
@@ -71533,7 +71553,7 @@ trQ
 dfm
 oPc
 dfm
-pRk
+ccb
 dfm
 dfm
 pJe
@@ -72894,7 +72914,7 @@ mVX
 mVX
 mVX
 mVX
-nnK
+qlm
 mVX
 mVX
 mVX
@@ -78213,7 +78233,7 @@ nAN
 nAN
 nAN
 nAN
-bmZ
+vQx
 nAN
 mVX
 mVX
@@ -80327,7 +80347,7 @@ rhI
 vNh
 pqb
 eVn
-tad
+iGK
 mVX
 mVX
 pNM
@@ -80841,7 +80861,7 @@ oVf
 pqb
 eVn
 fID
-hne
+xNn
 mVX
 mVX
 pNM
@@ -81018,13 +81038,13 @@ onc
 onc
 onc
 mVX
-vsP
+jkq
 mVX
 onc
 onc
 onc
 mVX
-bYl
+nOY
 mVX
 onc
 onc
@@ -81039,7 +81059,7 @@ mVX
 mVX
 mVX
 mVX
-miY
+ppF
 vbO
 mTv
 fAg
@@ -81275,13 +81295,13 @@ cHU
 pfp
 onc
 ajO
-emG
+uZk
 ajO
 onc
 onc
 onc
 ajO
-cvN
+bMt
 ajO
 onc
 onc
@@ -81612,7 +81632,7 @@ pqb
 pqb
 eVn
 fID
-hne
+xNn
 mVX
 mVX
 pNM
@@ -81637,7 +81657,7 @@ bRM
 bRM
 bRx
 bRM
-xXg
+dvu
 xlA
 dMb
 jSw
@@ -81677,7 +81697,7 @@ ykS
 pqv
 kQT
 wae
-ghj
+lfg
 ykS
 ykS
 ykS
@@ -81789,13 +81809,13 @@ cHU
 hqo
 onc
 ajO
-yip
+vVr
 ajO
 onc
 onc
 onc
 ajO
-rDL
+run
 ajO
 onc
 onc
@@ -82383,7 +82403,7 @@ oVf
 pqb
 eVn
 fID
-hne
+xNn
 mVX
 mVX
 pNM
@@ -82591,7 +82611,7 @@ rCg
 nAN
 mVX
 mVX
-nLv
+tcw
 mVX
 mVX
 nAN
@@ -82848,7 +82868,7 @@ nMb
 kWm
 kWm
 shl
-qDT
+dVp
 shl
 kWm
 kWm
@@ -84147,7 +84167,7 @@ mVX
 mVX
 mVX
 mVX
-bmp
+adS
 mVX
 mVX
 mVX
@@ -84403,8 +84423,8 @@ tzC
 tzC
 kWm
 kWm
-pdx
-vDP
+eqS
+gEy
 kWm
 kWm
 tzC
@@ -85979,7 +85999,7 @@ epD
 pqb
 quv
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -86750,7 +86770,7 @@ oJi
 pqb
 quv
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -87521,7 +87541,7 @@ pqb
 pqb
 quv
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -88222,7 +88242,7 @@ pLN
 jWT
 yhH
 onc
-evT
+xuF
 vES
 vES
 vES
@@ -88292,7 +88312,7 @@ ipn
 pqb
 quv
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -89322,7 +89342,7 @@ puM
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 pNM
@@ -90093,7 +90113,7 @@ mIC
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 pNM
@@ -91378,7 +91398,7 @@ dSN
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 pNM
@@ -92149,7 +92169,7 @@ nAN
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 pNM
@@ -93175,7 +93195,7 @@ pUX
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -93660,7 +93680,7 @@ sYW
 qgi
 csZ
 ggc
-hqZ
+efL
 raf
 nzG
 nbP
@@ -93946,7 +93966,7 @@ wWh
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -94717,7 +94737,7 @@ oaa
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -95488,7 +95508,7 @@ cWR
 nAN
 bMP
 fID
-aDl
+bAL
 mVX
 mVX
 mVX
@@ -96539,7 +96559,7 @@ mVX
 mVX
 mVX
 mVX
-wfb
+wkR
 mVX
 mVX
 mVX
@@ -96746,7 +96766,7 @@ kZY
 ggc
 cRv
 ftl
-drr
+azs
 fnT
 nCJ
 ewE
@@ -96795,8 +96815,8 @@ mVX
 mVX
 mVX
 fCq
-dKF
-uuF
+wrX
+gSs
 fCq
 mVX
 mVX
@@ -96977,7 +96997,7 @@ dCm
 mOq
 jnJ
 mIE
-dev
+gnU
 dIL
 gbo
 srE
@@ -97053,7 +97073,7 @@ fCq
 fCq
 fCq
 jrL
-iLO
+cEV
 fCq
 dRc
 dRc
@@ -97234,7 +97254,7 @@ tDi
 jEU
 uym
 gXM
-nJz
+tmX
 ntO
 gbo
 jHX
@@ -98008,7 +98028,7 @@ afP
 afP
 afP
 afP
-mpK
+jzQ
 afP
 afP
 nAN
@@ -98265,7 +98285,7 @@ mVX
 mVX
 mVX
 mVX
-oKu
+kxd
 mVX
 mVX
 nAN
@@ -98317,7 +98337,7 @@ nAN
 nAN
 lJk
 fID
-hne
+xNn
 mVX
 mVX
 pNM
@@ -98804,7 +98824,7 @@ nAN
 nAN
 nAN
 qJP
-edd
+wZv
 paN
 hHu
 fJz
@@ -98861,7 +98881,7 @@ deK
 cOF
 aNX
 izG
-xww
+xrQ
 jrL
 eAN
 eAN
@@ -99088,7 +99108,7 @@ nAN
 nAN
 lJk
 fID
-hne
+xNn
 mVX
 mVX
 pNM
@@ -99503,17 +99523,17 @@ dZA
 phM
 dZA
 wLM
-liZ
+rUZ
 wLM
-liZ
+rUZ
 wLM
 vMK
 gdL
 kwV
 wLM
-liZ
+rUZ
 wLM
-liZ
+rUZ
 wLM
 onc
 sUP
@@ -99524,13 +99544,13 @@ udv
 sOs
 onc
 ajO
-dkX
+mgM
 ajO
 onc
 onc
 onc
 ajO
-oNF
+ubQ
 ajO
 onc
 afP
@@ -99541,7 +99561,7 @@ mVX
 mVX
 mVX
 mVX
-sEs
+pod
 scN
 kOD
 kRE
@@ -99859,7 +99879,7 @@ xwc
 nAN
 lJk
 fID
-hne
+xNn
 mVX
 mVX
 pNM
@@ -100038,13 +100058,13 @@ kcU
 pte
 onc
 ajO
-gux
+oeY
 ajO
 onc
 onc
 onc
 ajO
-hHt
+uyy
 ajO
 onc
 afP
@@ -100054,8 +100074,8 @@ mVX
 mVX
 mVX
 mVX
-pWQ
-dEV
+hap
+ifA
 gbo
 fon
 jHX
@@ -100295,13 +100315,13 @@ kcU
 onc
 onc
 mVX
-ekU
+kXu
 mVX
 onc
 onc
 onc
 mVX
-odK
+vaZ
 mVX
 onc
 afP
@@ -100390,7 +100410,7 @@ hNd
 rYu
 ybF
 jfB
-tUM
+iYA
 rYu
 hNd
 mVX
@@ -100867,8 +100887,8 @@ nAN
 nAN
 nAN
 bVt
-jOC
-hiY
+eYx
+cHr
 bVt
 nAN
 nAN
@@ -101124,7 +101144,7 @@ dTg
 mVX
 mVX
 mVX
-wph
+shP
 mVX
 mVX
 mVX
@@ -101816,17 +101836,17 @@ jMD
 mVX
 mVX
 wLM
-sjJ
+saa
 wLM
-qaD
+jBW
 wLM
 jMD
 jMD
 jMD
 wLM
-rHJ
+vew
 wLM
-rHJ
+vew
 wLM
 mVX
 mVX
@@ -101915,7 +101935,7 @@ vfB
 nAN
 nAN
 lJk
-tad
+iGK
 mVX
 mVX
 pNM
@@ -102075,7 +102095,7 @@ mVX
 mVX
 mVX
 mVX
-lda
+cev
 mVX
 mVX
 mVX

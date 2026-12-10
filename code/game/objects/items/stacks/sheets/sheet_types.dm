@@ -323,6 +323,7 @@ GLOBAL_LIST_INIT(plasteel_recipes, list(
 	flags = CONDUCT
 	origin_tech = "materials=2"
 	merge_type = /obj/item/stack/sheet/plasteel
+	can_craft_in_gripper = TRUE
 	point_value = 23
 
 /obj/item/stack/sheet/plasteel/five

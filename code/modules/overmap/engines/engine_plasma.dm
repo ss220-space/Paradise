@@ -13,13 +13,13 @@
 	requires_plasma = TRUE
 
 /obj/machinery/ship_engine/proc/fuel_available()
-	return !requires_plasma || (fuel_port?.node && fuel_port.air_contents?.toxins() > 0)
+	return !requires_plasma || (fuel_port?.node && fuel_port.air_contents?.get_gas(GAS_PLASMA) > 0)
 
 /obj/machinery/ship_engine/proc/plasma_multiplier(elapsed)
 	if(plasma_boost <= 1 || !fuel_port?.node || !thrust_limit)
 		return 1
 	var/cost = fuel_rate * thrust_limit * elapsed / (1 SECONDS)
-	return fuel_port.air_contents.toxins() >= cost ? plasma_boost : 1
+	return fuel_port.air_contents.get_gas(GAS_PLASMA) >= cost ? plasma_boost : 1
 
 /obj/machinery/ship_engine/proc/consume_fuel(elapsed)
 	if(!requires_plasma && plasma_multiplier(elapsed) == 1)
@@ -27,9 +27,9 @@
 	if(!fuel_port?.node)
 		return FALSE
 	var/cost = fuel_rate * thrust_limit * elapsed / (1 SECONDS)
-	if(fuel_port.air_contents.toxins() < cost)
+	if(fuel_port.air_contents.get_gas(GAS_PLASMA) < cost)
 		return FALSE
-	fuel_port.air_contents.set_toxins(fuel_port.air_contents.toxins() - cost)
+	fuel_port.air_contents.set_gas(GAS_PLASMA, fuel_port.air_contents.get_gas(GAS_PLASMA) - cost)
 	if(fuel_port.parent)
 		fuel_port.parent.update = TRUE
 	return TRUE
@@ -43,7 +43,7 @@
 	. += plasma_supply_description()
 
 /obj/machinery/ship_engine/proc/plasma_supply_description()
-	return span_notice("??????: [round(fuel_port?.air_contents?.toxins() || 0, 0.01)] ????. ??????: [fuel_rate] ????/? ??? ?????? ????. ?????? ?????: [dir2text(REVERSE_DIR(dir))].")
+	return span_notice("??????: [round(fuel_port?.air_contents?.get_gas(GAS_PLASMA) || 0, 0.01)] ????. ??????: [fuel_rate] ????/? ??? ?????? ????. ?????? ?????: [dir2text(REVERSE_DIR(dir))].")
 
 /obj/machinery/ship_engine/plasma/large
 	name = "large plasma engine"

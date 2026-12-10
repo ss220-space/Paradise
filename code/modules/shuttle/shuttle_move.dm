@@ -88,8 +88,11 @@
 	shuttle_smash(old_turfs, new_turfs, move_data["move_dir"], move_data["use_hull"])
 
 	// begin transition
-	var/list/touched = takeoff_turfs(job, old_turfs, new_turfs, move_data, area_type)
-	restore_origin_turfs(old_turfs, turf_type, touched)
+	var/list/starlight_turfs = list()
+	var/list/touched = takeoff_turfs(job, old_turfs, new_turfs, move_data, area_type, starlight_turfs)
+	restore_origin_turfs(old_turfs, turf_type, touched, starlight_turfs)
+	for(var/turf/space/space_tile in starlight_turfs)
+		space_tile.update_starlight()
 	landing_ground = move_data["landing_ground"]
 	job.flush_shuttle_atmos(touched)
 	postflight_dock(new_dock, new_turfs, move_data, transit)
@@ -133,7 +136,7 @@
 	.["move_dir"] = move_dir
 	.["origin_dir"] = origin_dir
 
-/obj/docking_port/mobile/proc/takeoff_turfs(datum/milla_safe_must_sleep/docking_port_dock/job, list/old_turfs, list/new_turfs, list/move_data, area_type)
+/obj/docking_port/mobile/proc/takeoff_turfs(datum/milla_safe_must_sleep/docking_port_dock/job, list/old_turfs, list/new_turfs, list/move_data, area_type, list/starlight_turfs)
 	. = list()
 	var/use_hull = move_data["use_hull"]
 	var/rotation = move_data["rotation"]
@@ -176,11 +179,15 @@
 
 		/* TAKEOFF */
 		var/should_transit = !is_turf_blacklisted_for_transit(oldT)
+		var/turf_changed = should_transit && newT.type != oldT.type
 		if(should_transit) // Only move over stuff if the transfer actually happened
 			for(var/mob/living/mob in oldT) //check for people leaned on anything
 				if(mob.leaned_object)
 					mob.stop_leaning()
-			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
+			oldT.copyTurf(newT, CHANGETURF_IGNORE_AIR | CHANGETURF_SKIP_ATMOS_CONNECTIVITY | CHANGETURF_DEFER_STARLIGHT)
+			if(turf_changed)
+				for(var/turf/near_turf as anything in RANGE_TURFS(1, newT))
+					starlight_turfs[near_turf] = TRUE
 			//copy over air
 			if(issimulatedturf(newT))
 				job.get_turf_air(newT).copy_from(job.get_turf_air(oldT))
@@ -203,12 +210,12 @@
 			new_ceiling.ChangeTurf(/turf/simulated/floor/engine/hull/ceiling)
 			.[new_ceiling] = TRUE
 
-		.[newT] = TRUE
+		.[newT] = !turf_changed
 		if(should_transit)
 			.[oldT] = TRUE
 		old_turfs[i] = should_transit ? oldT : null
 
-/obj/docking_port/mobile/proc/restore_origin_turfs(list/old_turfs, turf_type, list/touched)
+/obj/docking_port/mobile/proc/restore_origin_turfs(list/old_turfs, turf_type, list/touched, list/starlight_turfs)
 	for(var/i in 1 to length(old_turfs))
 		var/turf/oldT = old_turfs[i]
 		if(!oldT)
@@ -222,21 +229,26 @@
 			touched[old_ceiling] = TRUE
 		/* RESTORE OLD TURF */
 		var/list/ground = landing_ground?[oldT]
-		oldT.ChangeTurf(ground?["type"] || turf_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY)
+		var/ground_type = ground?["type"] || turf_type
+		var/turf_changed = oldT.type != ground_type
+		oldT.ChangeTurf(ground_type, keep_icon = FALSE, after_flags = CHANGETURF_SKIP_ATMOS_CONNECTIVITY | CHANGETURF_DEFER_STARLIGHT)
+		if(turf_changed || isspaceturf(oldT))
+			for(var/turf/near_turf as anything in RANGE_TURFS(1, oldT))
+				starlight_turfs[near_turf] = TRUE
 		if(ground)
 			oldT.baseturf = ground["baseturf"]
 			oldT.icon = ground["icon"]
 			oldT.icon_state = ground["state"]
 			oldT.setDir(ground["dir"])
 			oldT.color = ground["color"]
-		touched[oldT] = TRUE
+		touched[oldT] = !turf_changed
 
 /datum/milla_safe_must_sleep/docking_port_dock/proc/flush_shuttle_atmos(list/turfs)
 	for(var/turf/spot as anything in turfs)
 		if(!spot)
 			continue
 		var/area/spot_area = spot.loc
-		if(!spot.space_lit && spot_area.static_lighting)
+		if(!spot.space_lit && spot_area.static_lighting && (turfs[spot] || !spot.lighting_object))
 			spot.lighting_build_overlay()
 		var/list/connectivity = spot.private_unsafe_recalculate_atmos_connectivity()
 		set_tile_airtight(spot, connectivity[1])

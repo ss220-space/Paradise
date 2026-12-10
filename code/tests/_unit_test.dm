@@ -140,6 +140,7 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 	return arguments
 
 /datum/unit_test/room_test
+	abstract_type = /datum/unit_test/room_test
 	var/list/available_turfs
 	var/testing_area_name = "test_generic.dmm"
 	var/obj/effect/landmark/bottom_left
@@ -293,15 +294,10 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 		/obj/mecha/medical/odysseus/full_load,
 		// Needs the spell that creates it
 		/obj/item/melee/touch_attack/alien/transfer_plasma,
-		// Its pipe cleaner coil has no energy_type, so handle_storages() runtimes; maintenance drones hit the same runtime in rounds
-		/obj/item/robot_module/drone,
 		// Explodes on creation, the explosion lands on the test floor after the test
 		/obj/effect/temp_visual/thunderbolt/fancy,
 		// Explodes on Destroy, the explosion lands on the test floor after the test
 		/obj/structure/swarmer/power_cell,
-		// Pick a random hat look on Initialize; a suit hood look stack-traces in the hood's Initialize without its suit
-		/obj/item/clothing/head/chameleon/broken,
-		/obj/item/clothing/head/helmet/space/plasmaman/chameleon/broken,
 	)
 
 	// Everything that follows is a typesof() check.
@@ -346,9 +342,6 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 //	returnable_list += typesof(/obj/effect/decal/cleanable/fuel_pool)
 	//Invoke async in init, skippppp
 //	returnable_list += typesof(/mob/living/silicon/robot/model)
-	// The base robot verb list has a broken path (robot.dm) and add_robot_verbs() runtimes on it.
-	// Drones runtime on their module (see /obj/item/robot_module/drone above). Cogscarabs have their own verb list and pass.
-	returnable_list += typesof(/mob/living/silicon/robot) - typesof(/mob/living/silicon/robot/cogscarab)
 	// Registers a signal on itself that outlives ChangeTurf and runtimes when the next atom initializes on the test floor
 	returnable_list += typesof(/turf/simulated/floor/beach/water)
 	returnable_list += typesof(/turf/simulated/floor/plasteel/reactor_pool)

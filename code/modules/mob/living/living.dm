@@ -314,7 +314,7 @@
 
 /// Called when we want to push an atom/movable
 /mob/living/proc/PushAM(atom/movable/AM, force = move_force)
-	if(now_pushing)
+	if(now_pushing || QDELETED(AM))
 		return
 	if(moving_diagonally) // no pushing during diagonal moves
 		return
@@ -787,6 +787,9 @@
 	if(update_appearance)
 		UpdateAppearance()
 	revive_no_clone_removal()
+	set_coretemperature(get_body_temp_normal(apply_change = FALSE))
+	heat_exposure_stacks = 0
+	seconds_in_low_pressure = 0
 
 	if(!client || !key) //Don't boot out anyone already in the mob.
 		for(var/obj/item/organ/internal/brain/H in world)
@@ -825,7 +828,7 @@
 	SetDruggy(0)
 	SetHallucinate(0)
 	set_nutrition(NUTRITION_LEVEL_FED + 50)
-	set_bodytemperature(dna ? dna.species.body_temperature : BODYTEMP_NORMAL)
+	set_bodytemperature(get_body_temp_normal(apply_change = FALSE))
 	CureBlind()
 	CureNearsighted()
 	CureMute()
@@ -1646,19 +1649,19 @@ GAME_VERB(/mob/living, resist, "Сопротивляться", VERB_CATEGORY_IC)
 	return FALSE
 
 /mob/living/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/target = grabbed_thing
 	switch(grabber.a_intent)
 		if(INTENT_HARM)
 			if(target != src || !ishuman(target) || !ishuman(grabber) || target.body_position == LYING_DOWN)
-				return
+				return FALSE
 			var/mob/living/carbon/human/attacker = grabber
 			var/mob/living/carbon/human/victim = target
 			var/obj/item/organ/external/head/head = victim.get_organ(BODY_ZONE_HEAD)
 			if(!head)
-				return
+				return FALSE
 			victim.visible_message(
 				span_danger("[attacker] нанос[PLUR_IT_YAT(attacker)] удар головой в мягкие ткани черепа [victim.name]!"),
 				span_userdanger("[attacker] нанос[PLUR_IT_YAT(attacker)] удар головой в мягкие ткани Вашего черепа!"),
@@ -1672,10 +1675,12 @@ GAME_VERB(/mob/living, resist, "Сопротивляться", VERB_CATEGORY_IC)
 				victim.Knockdown(2 SECONDS)
 			playsound(victim.loc, SFX_DESECRATION, 35, TRUE, -1)
 			add_attack_logs(attacker, victim, "Headbutted")
+			return TRUE
 
 		if(INTENT_GRAB)
 			if(grabber == src)
-				target.devoured(grabber)
+				return target.devoured(grabber)
+	return FALSE
 
 /mob/living/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents = TRUE)
 	..()
@@ -2409,13 +2414,80 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 	return
 
 /mob/living/proc/vomit(
+	vomit_flags = VOMIT_CATEGORY_DEFAULT,
+	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
 	lost_nutrition = VOMIT_NUTRITION_LOSS,
-	mode = NONE,
-	stun = VOMIT_STUN_TIME,
+	stun_base_time = VOMIT_STUN_TIME,
 	distance = VOMIT_DISTANCE,
-	message = TRUE
 )
 	return
 
 /mob/living/proc/check_brain_for_complex_interactions()
 	return getBrainLoss() < 60
+
+/mob/living/proc/get_static_viruses() //used when creating blood and other infective objects
+	if(!LAZYLEN(diseases))
+		return
+	var/list/datum/disease/result = list()
+	for(var/datum/disease/virus/disease in diseases)
+		var/static_virus = disease.Copy()
+		result += static_virus
+	return result
+
+/**
+ * add_body_temperature_change Adds modifications to the body temperature
+ *
+ * This collects all body temperature changes that the mob is experiencing to the list body_temp_changes
+ * the aggrogate result is used to derive the new body temperature for the mob
+ *
+ * arguments:
+ * * key_name (str) The unique key for this change, if it already exist it will be overridden
+ * * amount (int) The amount of change from the base body temperature
+ */
+/mob/living/proc/add_body_temperature_change(key_name, amount)
+	LAZYSET(body_temp_changes, "[key_name]", amount)
+
+/**
+ * remove_body_temperature_change Removes the modifications to the body temperature
+ *
+ * This removes the recorded change to body temperature from the body_temp_changes list
+ *
+ * arguments:
+ * * key_name (str) The unique key for this change that will be removed
+ */
+/mob/living/proc/remove_body_temperature_change(key_name)
+	LAZYREMOVE(body_temp_changes, key_name)
+
+/**
+ * get_body_temp_normal_change Returns the aggregate change to body temperature
+ *
+ * This aggregates all the changes in the body_temp_changes list and returns the result
+ */
+/mob/living/proc/get_body_temp_normal_change()
+	if(!body_temp_changes)
+		return 0
+	var/total_change = 0
+	for(var/change in body_temp_changes)
+		total_change += body_temp_changes["[change]"]
+	return total_change
+
+/**
+ * get_body_temp_normal Returns the mobs normal body temperature with any modifications applied
+ *
+ * This applies the result from proc/get_body_temp_normal_change() against the BODYTEMP_NORMAL and returns the result
+ *
+ * arguments:
+ * * apply_change (optional) Default True This applies the changes to body temperature normal
+ */
+/mob/living/proc/get_body_temp_normal(apply_change = TRUE)
+	if(!apply_change)
+		return BODYTEMP_NORMAL
+	return BODYTEMP_NORMAL + get_body_temp_normal_change()
+
+///Returns the body temperature at which this mob will start taking heat damage.
+/mob/living/proc/get_body_temp_heat_damage_limit()
+	return BODYTEMP_HEAT_DAMAGE_LIMIT
+
+///Returns the body temperature at which this mob will start taking cold damage.
+/mob/living/proc/get_body_temp_cold_damage_limit()
+	return BODYTEMP_COLD_DAMAGE_LIMIT
