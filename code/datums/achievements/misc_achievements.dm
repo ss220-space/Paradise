@@ -101,7 +101,7 @@
 
 /datum/award/achievement/misc/dance_arcade_extreme
 	name = "Балбесс"
-	desc = "Пройдите все песни в танцевальном автомате на сложности «Экстрим»."
+	desc = "Пройдите все песни в танцевальном автомате на сложности \"Экстрим\"."
 	database_id = MEDAL_DANCE_ARCADE_EXTREME
 
 //TODO Uncomment when be implemented
