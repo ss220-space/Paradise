@@ -146,8 +146,9 @@
 	// A goat's blood has no colour, so its drip added to a decal must keep the decal's colour
 	if(goat_drop)
 		goat_drop.basecolor = "#123456"
+	var/runtimes_before_added = GLOB.total_runtimes
 	goat.add_splatter_floor(drip_turf, small_drip = TRUE)
-	var/goat_runtimes_added = GLOB.total_runtimes - runtimes_before - goat_runtimes
+	var/goat_runtimes_added = GLOB.total_runtimes - runtimes_before_added
 	var/goat_drips = goat_drop?.drips
 	var/goat_added_color = goat_drop?.basecolor
 	qdel(goat_drop)
