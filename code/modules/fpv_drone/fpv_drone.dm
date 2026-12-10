@@ -256,8 +256,10 @@
 	update_appearance(UPDATE_OVERLAYS)
 
 
+/// Links these glasses to the controller, replacing and unlinking any previous pair.
+/// Shows a balloon alert to `user` when it is provided. Returns nothing.
 /obj/item/fpv_radio_control/proc/link_glasses(obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses, mob/user)
-	if(linked_glasses_ref?.resolve() == glasses)
+	if(IS_WEAKREF_OF(glasses, linked_glasses_ref))
 		if(user)
 			balloon_alert(user, "очки уже привязаны")
 		return
@@ -268,12 +270,13 @@
 		balloon_alert(user, "очки привязаны")
 
 
+/// Clears the glasses link on both the controller and the glasses. Returns nothing.
 /obj/item/fpv_radio_control/proc/unlink_glasses()
 	var/obj/item/clothing/glasses/sunglasses/fpv_drone_operator/glasses = linked_glasses_ref?.resolve()
 	linked_glasses_ref = null
 	if(QDELETED(glasses))
 		return
-	if(glasses.paired_controller_ref?.resolve() == src)
+	if(IS_WEAKREF_OF(src, glasses.paired_controller_ref))
 		glasses.paired_controller_ref = null
 
 /obj/item/fpv_radio_control/dropped(mob/user, slot, silent = FALSE)
@@ -324,18 +327,20 @@
 	controller.link_glasses(src, user)
 	return ITEM_INTERACT_SUCCESS
 
+/// Links these glasses to `controller`, unlinking them from any previous controller. Returns nothing.
 /obj/item/clothing/glasses/sunglasses/fpv_drone_operator/proc/link_controller(obj/item/fpv_radio_control/controller)
 	var/obj/item/fpv_radio_control/old_controller = paired_controller_ref?.resolve()
 	if(!QDELETED(old_controller) && old_controller != controller)
 		old_controller.unlink_glasses()
 	paired_controller_ref = WEAKREF(controller)
 
+/// Clears the controller link on both the glasses and the controller. Returns nothing.
 /obj/item/clothing/glasses/sunglasses/fpv_drone_operator/proc/unlink_controller()
 	var/obj/item/fpv_radio_control/controller = paired_controller_ref?.resolve()
 	paired_controller_ref = null
 	if(QDELETED(controller))
 		return
-	if(controller.linked_glasses_ref?.resolve() == src)
+	if(IS_WEAKREF_OF(src, controller.linked_glasses_ref))
 		controller.linked_glasses_ref = null
 
 /obj/item/clothing/glasses/sunglasses/fpv_drone_operator/Destroy()
@@ -361,7 +366,7 @@
 	/// Current velocity vector in pixels per second.
 	var/vector/velocity
 	/// Maximum absolute velocity along a single axis, in pixels per second.
-	var/max_speed = 128 //144
+	var/max_speed = 128
 	/// Acceleration gained while the matching thrust key is held, in pixels per second squared.
 	var/acceleration = 160
 	/// Minimum brute damage dealt to a mob the drone crashes into.
@@ -401,6 +406,7 @@
 /mob/fpv_drone/Initialize(mapload)
 	. = ..()
 	velocity = vector(0, 0)
+	health = max_health
 
 /mob/fpv_drone/get_ru_names()
 	return alist(
@@ -710,6 +716,8 @@
 	. = ..()
 	if(ending_flight || QDELETED(src) || projectile.nodamage || projectile.damage <= 0)
 		return
+	if(projectile.damage_type != BRUTE && projectile.damage_type != BURN)
+		return
 
 	health -= projectile.damage
 	if(health <= 0)
@@ -888,7 +896,17 @@
 
 
 /obj/item/storage/box/civilian_fpv
-	name = "civilian quadracopter kit"
+	name = "civilian quadcopter kit"
+
+/obj/item/storage/box/civilian_fpv/get_ru_names()
+	return alist(
+		NOMINATIVE = "гражданский набор квадрокоптера",
+		GENITIVE = "гражданского набора квадрокоптера",
+		DATIVE = "гражданскому набору квадрокоптера",
+		ACCUSATIVE = "гражданский набор квадрокоптера",
+		INSTRUMENTAL = "гражданским набором квадрокоптера",
+		PREPOSITIONAL = "гражданском наборе квадрокоптера",
+	)
 
 /obj/item/storage/box/civilian_fpv/populate_contents()
 	new /obj/item/fpv_radio_control(src)

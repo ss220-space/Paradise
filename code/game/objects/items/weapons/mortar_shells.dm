@@ -343,24 +343,42 @@
 
 
 /obj/structure/closet/crate/secure/mortar/fpv_crate
-	name = "military quadracopter kit"
+	name = "military quadcopter kit"
+
+/obj/structure/closet/crate/secure/mortar/fpv_crate/get_ru_names()
+	return alist(
+		NOMINATIVE = "военный набор квадрокоптера",
+		GENITIVE = "военного набора квадрокоптера",
+		DATIVE = "военному набору квадрокоптера",
+		ACCUSATIVE = "военный набор квадрокоптера",
+		INSTRUMENTAL = "военным набором квадрокоптера",
+		PREPOSITIONAL = "военном наборе квадрокоптера",
+	)
 
 /obj/structure/closet/crate/secure/mortar/fpv_crate/populate_contents()
 	new /obj/item/fpv_radio_control(src)
 	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
-	new /obj/item/fpv_drone(src)
-	new /obj/item/fpv_drone(src)
-	new /obj/item/fpv_drone(src)
-	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
-	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	for(var/i in 1 to 3)
+		new /obj/item/fpv_drone(src)
+	for(var/i in 1 to 2)
+		new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
 	new /obj/item/ammo_casing/caseless/rocket/hedp(src)
 
 /obj/structure/closet/crate/secure/mortar/fpv_crate_no_ammo
-	name = "military quadracopter kit"
+	name = "military quadcopter kit"
+
+/obj/structure/closet/crate/secure/mortar/fpv_crate_no_ammo/get_ru_names()
+	return alist(
+		NOMINATIVE = "военный набор квадрокоптера без боеприпасов",
+		GENITIVE = "военного набора квадрокоптера без боеприпасов",
+		DATIVE = "военному набору квадрокоптера без боеприпасов",
+		ACCUSATIVE = "военный набор квадрокоптера без боеприпасов",
+		INSTRUMENTAL = "военным набором квадрокоптера без боеприпасов",
+		PREPOSITIONAL = "военном наборе квадрокоптера без боеприпасов",
+	)
 
 /obj/structure/closet/crate/secure/mortar/fpv_crate_no_ammo/populate_contents()
 	new /obj/item/fpv_radio_control(src)
 	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
-	new /obj/item/fpv_drone(src)
-	new /obj/item/fpv_drone(src)
-	new /obj/item/fpv_drone(src)
+	for(var/i in 1 to 3)
+		new /obj/item/fpv_drone(src)
