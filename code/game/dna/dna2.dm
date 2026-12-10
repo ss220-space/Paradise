@@ -74,7 +74,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	var/datum/dna/new_dna = new(share_species ? get_species_prototype(species.type) : species.type)
 	new_dna.unique_enzymes = unique_enzymes
 	new_dna.struc_enzymes_original = struc_enzymes_original // will make clone's SE the same as the original, do we want this?
-	new_dna.default_blocks = default_blocks
+	new_dna.default_blocks = LAZYLISTDUPLICATE(default_blocks)
 	new_dna.blood_type = blood_type
 	new_dna.real_name = real_name
 
@@ -475,9 +475,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 
 	// We manually set the species to ensure all proper species change procs are called.
 	destination.set_species(species.type, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
-	var/datum/dna/new_dna = Clone(share_species = TRUE)
-	new_dna.species = destination.dna.species
-	destination.dna = new_dna
+	destination.take_dna_copy(src)
 	destination.dna.species.handle_dna(destination) // Handle DNA has to be re-called as the DNA was changed.
 
 	destination.UpdateAppearance()
