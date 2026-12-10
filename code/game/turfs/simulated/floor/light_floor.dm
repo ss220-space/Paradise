@@ -1,3 +1,5 @@
+#define LIGHTFLOOR_RADIAL_RADIUS 48
+
 /turf/simulated/floor/light
 	name = "light floor"
 	light_range = 5
@@ -8,7 +10,7 @@
 	var/state
 	/// Currently selected light floor mode singleton (or initial typepath before Initialize).
 	var/datum/lightfloor_mode/mode = /datum/lightfloor_mode/cyan
-	/// Whether players can toggle the light or change its mode with a multitool.
+	/// Whether players can toggle the light by hand or change its mode with a multitool.
 	var/can_modify_colour = TRUE
 	/// Cached associative list of mode names to radial menu icon images.
 	var/static/list/choices
@@ -86,7 +88,7 @@
 		user,
 		src,
 		choices,
-		radius = 48,
+		radius = LIGHTFLOOR_RADIAL_RADIUS,
 		require_near = TRUE,
 		tooltips = TRUE,
 		custom_check = CALLBACK(src, PROC_REF(check_menu), user, multitool),
@@ -104,12 +106,13 @@
 	mode = new_mode
 	update_icon()
 
+/// Validates that the floor tile, user, and active multitool remain valid while the radial menu is open.
 /turf/simulated/floor/light/proc/check_menu(mob/user, obj/item/multitool)
 	if(!istype(src, /turf/simulated/floor/light))
 		return FALSE
-	if(!user || user.stat != CONSCIOUS)
+	if(!user || !user.client || user.stat != CONSCIOUS || !Adjacent(user))
 		return FALSE
-	if(user.get_active_hand() != multitool)
+	if(user.get_active_hand() != multitool || multitool.tool_behaviour != TOOL_MULTITOOL)
 		return FALSE
 	return TRUE
 
@@ -143,3 +146,5 @@
 
 /turf/simulated/floor/light/airless
 	initial_gas_mix = AIRLESS_ATMOS
+
+#undef LIGHTFLOOR_RADIAL_RADIUS
