@@ -557,7 +557,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 			GLOB.dance_arcade_pending_invites[target_name] = actor_name
 			var/mob/living/target_mob = operators[target_name]["mob"]
 			if(target_mob)
-				to_chat(target_mob, span_boldnotice("[actor_name] приглашает вас в танцевальное пати! Откройте меню автомата, чтобы принять вызов."))
+				to_chat(target_mob, span_boldnotice("Игрок [actor_name] приглашает вас в танцевальное пати! Откройте танцевальный автомат, чтобы принять приглашение."))
 			update_all_arcade_uis()
 			return TRUE
 
@@ -612,7 +612,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 			GLOB.dance_arcade_pending_invites -= target_name
 			var/mob/living/target_mob = operators[target_name]?["mob"]
 			if(target_mob)
-				to_chat(target_mob, span_notice("[actor_name] отозвал приглашение в танцевальное пати."))
+				to_chat(target_mob, span_notice("Игрок [actor_name] отозвал приглашение в танцевальное пати."))
 			update_all_arcade_uis()
 			return TRUE
 
@@ -1296,7 +1296,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	if(completed_party_id && GLOB.dance_arcade_parties[completed_party_id] && finished_player_name)
 		report_party_player_result(completed_party_id, finished_player_name, finished_score)
 	else if(finished_player_name)
-		audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)]: [finished_player_name] завершает уровень «[selected_track.track_name]» со счетом [finished_score] очков!"))
+		audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)]: Игрок [finished_player_name] завершает уровень \"[selected_track.track_name]\" со счётом [finished_score] очк[DECL_O_A_OV(finished_score)]!"))
 
 /obj/machinery/dance_arcade/proc/report_party_player_result(party_id, player_name, score)
 	var/list/party = GLOB.dance_arcade_parties[party_id]
@@ -1324,9 +1324,9 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 
 	var/result_announcement = ""
 	if(length(winners) > 1)
-		result_announcement = "Матч в пати завершен ничьей! Победители: [english_list(winners)] со счетом [highest_score] очков!"
+		result_announcement = "Матч в пати завершён ничьей! Победители: [english_list(winners)] со счётом [highest_score] очк[DECL_O_A_OV(highest_score)]!"
 	else if(length(winners) == 1)
-		result_announcement = "Матч в пати завершен! Победитель: [winners[1]] со счетом [highest_score] очков!"
+		result_announcement = "Матч в пати завершён! Победитель: [winners[1]] со счётом [highest_score] очк[DECL_O_A_OV(highest_score)]!"
 
 	if(result_announcement)
 		for(var/obj/machinery/dance_arcade/machine as anything in GLOB.dance_arcade_machines)
