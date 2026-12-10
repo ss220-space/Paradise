@@ -147,6 +147,9 @@
 /// Sent after removing a camera from the cameranet datum (/datum/cameranet/proc/removeCamera(obj/machinery/camera/c))
 #define COMSIG_CAMERANET_CAMERA_REMOVED "cameranet_camera_removed"
 
+/// Sent after a camera already in the cameranet changed its position (/datum/cameranet/proc/updatePortableCamera(obj/machinery/camera/c))
+#define COMSIG_CAMERANET_CAMERA_UPDATED "cameranet_camera_updated"
+
 /// from /datum/species/proc/spec_hitby()
 #define COMSIG_SPECIES_HITBY "species_hitby"
 
