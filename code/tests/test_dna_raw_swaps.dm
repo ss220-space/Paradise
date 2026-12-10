@@ -1,3 +1,5 @@
+#define DNA_SWAP_TEST_TRAIT "dna_swap_test"
+
 /// Checks the admin reset of a changeling to its first stored DNA.
 /datum/unit_test/room_test/species_dna_swap/changeling_reset_first_dna
 
@@ -100,11 +102,46 @@
 	golem.deserialize(data)
 	TEST_ASSERT_EQUAL(golem.dna.species.type, /datum/species/human, "deserialize() did not make the golem a human")
 	TEST_ASSERT(golem.dna.GetSEState(GLOB.comicblock), "The golem species cleared the comic gene from the deserialized DNA")
+	TEST_ASSERT(HAS_TRAIT(golem, TRAIT_COMIC), "The saved comic gene is on in the blocks but not active after deserialize()")
 	TEST_ASSERT(saved_SE ~= saved_SE_before, "deserialize() changed the saved structural enzymes")
 	golem.dna.SetSEState(GLOB.comicblock, FALSE)
 	golem.dna.SetUIValue(DNA_UI_HAIR_R, saved_UI_before[DNA_UI_HAIR_R] == 1 ? 2 : 1)
 	TEST_ASSERT(saved_SE ~= saved_SE_before, "A gene change after deserialize() wrote into the saved structural enzymes")
 	TEST_ASSERT(saved_UI ~= saved_UI_before, "An identity change after deserialize() wrote into the saved unique identity")
+
+/// Checks that a gene active on the body before deserialize() is switched off when the saved blocks have it off.
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_drops_genes
+
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_drops_genes/Run()
+	var/mob/living/carbon/human/clown = make_human(/datum/species/human)
+	clown.force_gene_block(GLOB.comicblock, TRUE)
+	TEST_ASSERT(HAS_TRAIT(clown, TRAIT_COMIC), "The forced comic gene is not active")
+	var/mob/living/carbon/human/plain = make_human(/datum/species/human)
+	TEST_ASSERT(!plain.dna.GetSEState(GLOB.comicblock), "The plain human has the comic gene")
+
+	clown.deserialize(plain.serialize())
+	TEST_ASSERT(!clown.dna.GetSEState(GLOB.comicblock), "deserialize() kept the body's comic block")
+	TEST_ASSERT(!HAS_TRAIT(clown, TRAIT_COMIC), "The comic gene stayed active after deserialize() loaded blocks without it")
+
+/// Checks that a saved gene whose activation needs MUTCHK_FORCED on this body is active after deserialize().
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_forced_genes
+
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_forced_genes/Run()
+	var/mob/living/carbon/human/target = make_human(/datum/species/human)
+	var/mob/living/carbon/human/source = make_human(/datum/species/human)
+	var/list/data = source.serialize()
+	var/datum/dna/edited = new
+	edited.deserialize(data["dna"])
+	edited.SetSEState(GLOB.radblock, TRUE)
+	data["dna"] = edited.serialize()
+	qdel(edited)
+	// The radioactive gene refuses a radiation-immune body unless the check is forced
+	ADD_TRAIT(target, TRAIT_RADIMMUNE, DNA_SWAP_TEST_TRAIT)
+	target.deserialize(data)
+	var/active = LAZYIN(target.active_genes, /datum/dna/gene/disability/radioactive)
+	target.force_gene_block(GLOB.radblock, FALSE)
+	REMOVE_TRAIT(target, TRAIT_RADIMMUNE, DNA_SWAP_TEST_TRAIT)
+	TEST_ASSERT(active, "The saved radioactive gene is not active after deserialize() on a radiation-immune body")
 
 /// Checks that a human deserialized from JSON into a species that forces a gene gets that gene even when the saved blocks lack it.
 /datum/unit_test/room_test/species_dna_swap/human_deserialize_species_genes
@@ -168,3 +205,5 @@
 	TEST_ASSERT_EQUAL(human.dna.unique_enzymes, donor.dna.unique_enzymes, "The record's enzymes were not applied")
 	TEST_ASSERT_EQUAL(human.dna.struc_enzymes, donor.dna.struc_enzymes, "The record's structural enzymes were not applied")
 	TEST_ASSERT_EQUAL(human.dna.uni_identity, donor.dna.uni_identity, "The record's identity was not applied")
+
+#undef DNA_SWAP_TEST_TRAIT
