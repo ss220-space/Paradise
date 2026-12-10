@@ -16,7 +16,7 @@
 #define SPRAYCAN_SCALE_STEP 0.25
 #define SPRAYCAN_TILE_SIZE 32
 #define SPRAYCAN_HALF_TILE 16
-#define SPRAYCAN_ALLOWED_CHARS "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?-_+:;/\\()[]#@%&~"
+#define SPRAYCAN_ALLOWED_CHARS "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?-_+:;/\\()\[\]#@%&~"
 
 #define NORMAL_CRAYONS_USES 42
 #define BETTER_CRAYONS_USES 60 //0 for unlimited uses
@@ -847,7 +847,7 @@
 		spray_surface(target, user, click_parameters)
 		return
 
-	if(istype(target, /obj/structure/window))
+	if(is_window(target))
 		target.balloon_alert_to_viewers("закрашивание...")
 		if(!do_after(user, 5 SECONDS, target, NONE))
 			return
@@ -886,7 +886,7 @@
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 	SEND_SIGNAL(target, COMSIG_OBJ_PAINTED, colour)
-	if(!istype(target, /obj/structure/window))
+	if(!is_window(target))
 		target.remove_atom_colour(WASHABLE_COLOUR_PRIORITY)
 		target.add_atom_colour(colour, WASHABLE_COLOUR_PRIORITY)
 	draw_paint(user)
