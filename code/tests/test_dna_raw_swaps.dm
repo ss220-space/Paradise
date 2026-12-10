@@ -71,10 +71,6 @@
 	var/mob/living/carbon/human/grey = make_human(/datum/species/grey)
 	var/mob/living/carbon/human/moth_donor = make_human(/datum/species/moth)
 	var/list/data = moth_donor.serialize()
-	// serialize() fills SLOT_HUD_AMOUNT entries, but deserialize() reads the jumpsuit and suit by their slot flags
-	var/list/equip = list()
-	equip.len = max(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
-	data["equip"] = equip
 
 	grey.deserialize(data)
 	TEST_ASSERT_EQUAL(grey.dna.species.type, /datum/species/moth, "deserialize() did not make the mob a moth")
@@ -95,10 +91,6 @@
 	var/mob/living/carbon/human/clown = make_human(/datum/species/human)
 	clown.force_gene_block(GLOB.comicblock, TRUE)
 	var/list/data = clown.serialize()
-	// serialize() fills SLOT_HUD_AMOUNT entries, but deserialize() reads the jumpsuit and suit by their slot flags
-	var/list/equip = list()
-	equip.len = max(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
-	data["equip"] = equip
 	var/list/dna_data = data["dna"]
 	var/list/saved_SE = dna_data["SE"]
 	var/list/saved_SE_before = saved_SE.Copy()
@@ -121,9 +113,6 @@
 	var/mob/living/carbon/human/human = make_human(/datum/species/human)
 	var/mob/living/carbon/human/golem = make_human(/datum/species/golem/bananium)
 	var/list/data = golem.serialize()
-	var/list/equip = list()
-	equip.len = max(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
-	data["equip"] = equip
 	var/datum/dna/edited = new
 	edited.deserialize(data["dna"])
 	edited.SetSEState(GLOB.comicblock, FALSE)
@@ -131,7 +120,6 @@
 	qdel(edited)
 	// The admin JSON verb hands deserialize() decoded data, where the species path is text
 	data = json_decode(json_encode(data))
-	data["equip"] = equip
 
 	human.deserialize(data)
 	TEST_ASSERT_EQUAL(human.dna.species.type, /datum/species/golem/bananium, "deserialize() did not make the human a bananium golem")
