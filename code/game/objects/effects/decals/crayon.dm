@@ -5,7 +5,7 @@
 	icon_state = "rune1"
 	color = BLOOD_COLOR_RED
 	layer = ABOVE_NORMAL_TURF_LAYER
-	plane = GAME_PLANE //makes the graffiti visible over a wall.
+	plane = GAME_PLANE // Makes the graffiti visible over a wall.
 	mergeable_decal = FALSE // Allows crayon drawings to overlap one another.
 	appearance_flags = PIXEL_SCALE | KEEP_TOGETHER
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -26,7 +26,7 @@
 		var/rendered_size = max(8, round(15 * scale))
 		var/box_size = max(32, round(40 * scale))
 		var/offset = round((box_size - 32) / 2)
-		maptext_width = box_size
+		maptext_y = -offset
 		maptext_height = box_size
 		maptext_x = -offset
 		maptext_y = round(9 * scale) - offset
@@ -39,6 +39,11 @@
 	else
 		icon_state = type
 		color = main
+		if(outline_color)
+			var/mutable_appearance/outline_underlay = mutable_appearance(icon, type)
+			outline_underlay.appearance_flags = RESET_COLOR
+			outline_underlay.filters += filter(type = "outline", size = 1, color = outline_color)
+			underlays += outline_underlay
 		if(rotation != 0 || scale != 1)
 			var/matrix/transform_matrix = matrix()
 			if(rotation != 0)
@@ -49,4 +54,3 @@
 
 /obj/effect/decal/cleanable/crayon/never_should_have_come_here(turf/here_turf)
 	return isgroundlessturf(here_turf)
-

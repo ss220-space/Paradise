@@ -1,6 +1,3 @@
-/*
- * Crayons
- */
 #define SPRAYCAN_MODE_TEXT "text"
 #define SPRAYCAN_MODE_GRAFFITI "graffiti"
 #define SPRAYCAN_MODE_RUNE "rune"
@@ -19,14 +16,14 @@
 #define SPRAYCAN_SCALE_STEP 0.25
 #define SPRAYCAN_TILE_SIZE 32
 #define SPRAYCAN_HALF_TILE 16
-#define SPRAYCAN_ALLOWED_CHARS "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?-+:;()/\"'№=*#&%$@^~<>"
+#define SPRAYCAN_ALLOWED_CHARS "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?-_+:;/\\()[]#@%&~"
 
 #define NORMAL_CRAYONS_USES 42
 #define BETTER_CRAYONS_USES 60 //0 for unlimited uses
 #define SINGLEUSE_CRAYONS_USES 1
 /obj/item/toy/crayon
 	name = "crayon"
-	desc = "A colourful crayon. Looks tasty. Mmmm..."
+	desc = "Разноцветный восковой мелок. Выглядит аппетитно. Ммм..."
 	icon = 'icons/obj/crayons.dmi'
 	icon_state = "crayonred"
 	w_class = WEIGHT_CLASS_TINY
@@ -97,8 +94,18 @@
 	var/list/validSurfaces = list(/turf/simulated/floor)
 	var/can_change_colour = FALSE
 
+/obj/item/toy/crayon/get_ru_names()
+	return alist(
+		NOMINATIVE = "восковой мелок",
+		GENITIVE = "воскового мелка",
+		DATIVE = "восковому мелку",
+		ACCUSATIVE = "восковой мелок",
+		INSTRUMENTAL = "восковым мелком",
+		PREPOSITIONAL = "восковом мелке",
+	)
+
 /obj/item/toy/crayon/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] is jamming the [name] up [user.p_their()] nose and into [user.p_their()] brain. It looks like [user.p_theyre()] trying to commit suicide."))
+	user.visible_message(span_suicide("[user] запихива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] в нос прямо до мозга! Похоже, это попытка самоубийства!"))
 	return BRUTELOSS|OXYLOSS
 
 /obj/item/toy/crayon/Initialize(mapload)
@@ -109,27 +116,27 @@
 	update_window(user)
 
 /obj/item/toy/crayon/proc/update_window(mob/living/user as mob)
-	dat += "<center><h2>Currently selected: [drawtype]</h2><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_letter'>Random letter</a><a href='byond://?src=[UID()];type=letter'>Pick letter</a>"
+	dat += "<center><h2>Выбрано: [drawtype]</h2><br>"
+	dat += "<a href='byond://?src=[UID()];type=random_letter'>Случайная буква</a><a href='byond://?src=[UID()];type=letter'>Выбрать букву</a>"
 	dat += "<hr>"
-	dat += "<h3>Runes:</h3><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_rune'>Random rune</a>"
+	dat += "<h3>Руны:</h3><br>"
+	dat += "<a href='byond://?src=[UID()];type=random_rune'>Случайная руна</a>"
 	for(var/i = 1; i <= 8; i++)
-		dat += "<a href='byond://?src=[UID()];type=rune[i]'>Rune [i]</a>"
-		if(!((i + 1) % 3)) //3 buttons in a row
+		dat += "<a href='byond://?src=[UID()];type=rune[i]'>Руна [i]</a>"
+		if(!((i + 1) % 3))
 			dat += "<br>"
 	dat += "<hr>"
 	graffiti.Find(null)
-	dat += "<h3>Graffiti:</h3><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_graffiti'>Random graffiti</a>"
+	dat += "<h3>Граффити:</h3><br>"
+	dat += "<a href='byond://?src=[UID()];type=random_graffiti'>Случайное граффити</a>"
 	var/c = 1
 	for(var/T in graffiti)
 		dat += "<a href='byond://?src=[UID()];type=[T]'>[T]</a>"
-		if(!((c + 1) % 3)) //3 buttons in a row
+		if(!((c + 1) % 3))
 			dat += "<br>"
 		c++
 	dat += "<hr>"
-	var/datum/browser/popup = new(user, "crayon", name, 300, 500)
+	var/datum/browser/popup = new(user, "crayon", declent_ru(NOMINATIVE), 300, 500)
 	popup.set_content(dat)
 	popup.open()
 	dat = {"<meta charset="UTF-8">"}
@@ -140,7 +147,7 @@
 		if("random_letter")
 			temp = pick(letters)
 		if("letter")
-			temp = tgui_input_list(usr, "Choose the letter.", "Scribbles", letters)
+			temp = tgui_input_list(usr, "Выберите букву.", "Мелки", letters)
 		if("random_rune")
 			temp = "rune[rand(1,10)]"
 		if("random_graffiti")
@@ -159,39 +166,38 @@
 	if(busy)
 		return
 
-	if(is_type_in_list(target,validSurfaces))
+	if(is_type_in_list(target, validSurfaces))
 		var/temp = "rune"
 		if(letters.Find(drawtype))
 			temp = "letter"
 		else if(graffiti.Find(drawtype))
 			temp = "graffiti"
-		to_chat(user, span_notice("You start drawing a [temp] on the [target.name]."))
+		to_chat(user, span_notice("Вы начинаете рисовать на [target.declent_ru(PREPOSITIONAL)]."))
 		busy = TRUE
 		if(instant || do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL))
-			var/obj/effect/decal/cleanable/crayon/C = new /obj/effect/decal/cleanable/crayon(target,colour,drawtype,temp)
+			var/obj/effect/decal/cleanable/crayon/C = new /obj/effect/decal/cleanable/crayon(target, colour, drawtype, temp)
 			C.add_hiddenprint(user)
-			to_chat(user, span_notice("You finish drawing [temp]."))
+			to_chat(user, span_notice("Вы закончили рисовать."))
 			if(uses)
 				uses--
 				if(!uses)
-					to_chat(user, span_danger("You used up your [name]!"))
+					to_chat(user, span_danger("Вы полностью изрисовали [declent_ru(ACCUSATIVE)]!"))
 					qdel(src)
 		busy = FALSE
 
 /obj/item/toy/crayon/attack(mob/living/target, mob/living/carbon/human/user, params, def_zone, skip_attack_anim = FALSE)
-
 	if(target != user)
 		return ..()
 
 	. = ATTACK_CHAIN_PROCEED
 
 	if(ishuman(user) && !user.check_has_mouth())
-		to_chat(user, span_warning("You do not have a mouth!"))
+		to_chat(user, span_warning("У вас нет рта!"))
 		return .
 
 	var/huffable = istype(src, /obj/item/toy/crayon/spraycan)
 	playsound(loc, 'sound/items/eatfood.ogg', 50, FALSE)
-	to_chat(user, span_notice("You take a [huffable ? "huff" : "bite"] of the [name]. Delicious!"))
+	to_chat(user, span_notice("Вы [huffable ? "вдыхаете содержимое" : "откусываете кусочек"] [declent_ru(GENITIVE)]. Вкуснотища!"))
 	if(!isvampire(user))
 		user.adjust_nutrition(5)
 
@@ -203,7 +209,7 @@
 	uses -= 5
 	if(uses <= 0)
 		. = ATTACK_CHAIN_BLOCKED_ALL
-		to_chat(user, span_warning("There is no more of [huffable ? "paint in " : ""][name] left!"))
+		to_chat(user, span_warning("В [declent_ru(PREPOSITIONAL)] больше ничего не осталось!"))
 		qdel(src)
 
 /obj/item/paint_palette/set_painting_tool_color(chosen_color)
@@ -214,12 +220,32 @@
 	name = "red crayon"
 	dye_color = DYE_RED
 
+/obj/item/toy/crayon/red/get_ru_names()
+	return alist(
+		NOMINATIVE = "красный мелок",
+		GENITIVE = "красного мелка",
+		DATIVE = "красному мелку",
+		ACCUSATIVE = "красный мелок",
+		INSTRUMENTAL = "красным мелком",
+		PREPOSITIONAL = "красном мелке",
+	)
+
 /obj/item/toy/crayon/orange
 	name = "orange crayon"
 	icon_state = "crayonorange"
 	colour = COLOR_ORANGE
 	colourName = "orange"
 	dye_color = DYE_ORANGE
+
+/obj/item/toy/crayon/orange/get_ru_names()
+	return alist(
+		NOMINATIVE = "оранжевый мелок",
+		GENITIVE = "оранжевого мелка",
+		DATIVE = "оранжевому мелку",
+		ACCUSATIVE = "оранжевый мелок",
+		INSTRUMENTAL = "оранжевым мелком",
+		PREPOSITIONAL = "оранжевом мелке",
+	)
 
 /obj/item/toy/crayon/yellow
 	name = "yellow crayon"
@@ -228,12 +254,32 @@
 	colourName = "yellow"
 	dye_color = DYE_YELLOW
 
+/obj/item/toy/crayon/yellow/get_ru_names()
+	return alist(
+		NOMINATIVE = "жёлтый мелок",
+		GENITIVE = "жёлтого мелка",
+		DATIVE = "жёлтому мелку",
+		ACCUSATIVE = "жёлтый мелок",
+		INSTRUMENTAL = "жёлтым мелком",
+		PREPOSITIONAL = "жёлтом мелке",
+	)
+
 /obj/item/toy/crayon/green
 	name = "green crayon"
 	icon_state = "crayongreen"
 	colour = COLOR_GREEN
 	colourName = "green"
 	dye_color = DYE_GREEN
+
+/obj/item/toy/crayon/green/get_ru_names()
+	return alist(
+		NOMINATIVE = "зелёный мелок",
+		GENITIVE = "зелёного мелка",
+		DATIVE = "зелёному мелку",
+		ACCUSATIVE = "зелёный мелок",
+		INSTRUMENTAL = "зелёным мелком",
+		PREPOSITIONAL = "зелёном мелке",
+	)
 
 /obj/item/toy/crayon/blue
 	name = "blue crayon"
@@ -242,12 +288,32 @@
 	colourName = "blue"
 	dye_color = DYE_BLUE
 
+/obj/item/toy/crayon/blue/get_ru_names()
+	return alist(
+		NOMINATIVE = "синий мелок",
+		GENITIVE = "синего мелка",
+		DATIVE = "синему мелку",
+		ACCUSATIVE = "синий мелок",
+		INSTRUMENTAL = "синим мелком",
+		PREPOSITIONAL = "синем мелке",
+	)
+
 /obj/item/toy/crayon/purple
 	name = "purple crayon"
 	icon_state = "crayonpurple"
 	colour = COLOR_PURPLE
 	colourName = "purple"
 	dye_color = DYE_PURPLE
+
+/obj/item/toy/crayon/purple/get_ru_names()
+	return alist(
+		NOMINATIVE = "фиолетовый мелок",
+		GENITIVE = "фиолетового мелка",
+		DATIVE = "фиолетовому мелку",
+		ACCUSATIVE = "фиолетовый мелок",
+		INSTRUMENTAL = "фиолетовым мелком",
+		PREPOSITIONAL = "фиолетовом мелке",
+	)
 
 /obj/item/toy/crayon/random/Initialize(mapload)
 	. = ..()
@@ -258,31 +324,79 @@
 			colour = COLOR_RED
 			colourName = "red"
 			dye_color = DYE_RED
+			ru_names = alist(
+				NOMINATIVE = "красный мелок",
+				GENITIVE = "красного мелка",
+				DATIVE = "красному мелку",
+				ACCUSATIVE = "красный мелок",
+				INSTRUMENTAL = "красным мелком",
+				PREPOSITIONAL = "красном мелке",
+			)
 		if("crayonorange")
 			name = "orange crayon"
 			colour = COLOR_ORANGE
 			colourName = "orange"
 			dye_color = DYE_ORANGE
+			ru_names = alist(
+				NOMINATIVE = "оранжевый мелок",
+				GENITIVE = "оранжевого мелка",
+				DATIVE = "оранжевому мелку",
+				ACCUSATIVE = "оранжевый мелок",
+				INSTRUMENTAL = "оранжевым мелком",
+				PREPOSITIONAL = "оранжевом мелке",
+			)
 		if("crayonyellow")
 			name = "yellow crayon"
 			colour = COLOR_YELLOW
 			colourName = "yellow"
 			dye_color = DYE_YELLOW
+			ru_names = alist(
+				NOMINATIVE = "жёлтый мелок",
+				GENITIVE = "жёлтого мелка",
+				DATIVE = "жёлтому мелку",
+				ACCUSATIVE = "жёлтый мелок",
+				INSTRUMENTAL = "жёлтым мелком",
+				PREPOSITIONAL = "жёлтом мелке",
+			)
 		if("crayongreen")
 			name = "green crayon"
-			colour =COLOR_GREEN
+			colour = COLOR_GREEN
 			colourName = "green"
 			dye_color = DYE_GREEN
+			ru_names = alist(
+				NOMINATIVE = "зелёный мелок",
+				GENITIVE = "зелёного мелка",
+				DATIVE = "зелёному мелку",
+				ACCUSATIVE = "зелёный мелок",
+				INSTRUMENTAL = "зелёным мелком",
+				PREPOSITIONAL = "зелёном мелке",
+			)
 		if("crayonblue")
 			name = "blue crayon"
 			colour = COLOR_BLUE
 			colourName = "blue"
 			dye_color = DYE_BLUE
+			ru_names = alist(
+				NOMINATIVE = "синий мелок",
+				GENITIVE = "синего мелка",
+				DATIVE = "синему мелку",
+				ACCUSATIVE = "синий мелок",
+				INSTRUMENTAL = "синим мелком",
+				PREPOSITIONAL = "синем мелке",
+			)
 		if("crayonpurple")
 			name = "purple crayon"
 			colour = COLOR_PURPLE
 			colourName = "purple"
 			dye_color = DYE_PURPLE
+			ru_names = alist(
+				NOMINATIVE = "фиолетовый мелок",
+				GENITIVE = "фиолетового мелка",
+				DATIVE = "фиолетовому мелку",
+				ACCUSATIVE = "фиолетовый мелок",
+				INSTRUMENTAL = "фиолетовым мелком",
+				PREPOSITIONAL = "фиолетовом мелке",
+			)
 
 /obj/item/toy/crayon/black
 	name = "black crayon"
@@ -291,6 +405,16 @@
 	colourName = "black"
 	dye_color = DYE_BLACK
 
+/obj/item/toy/crayon/black/get_ru_names()
+	return alist(
+		NOMINATIVE = "чёрный мелок",
+		GENITIVE = "чёрного мелка",
+		DATIVE = "чёрному мелку",
+		ACCUSATIVE = "чёрный мелок",
+		INSTRUMENTAL = "чёрным мелком",
+		PREPOSITIONAL = "чёрном мелке",
+	)
+
 /obj/item/toy/crayon/white
 	name = "white crayon"
 	icon_state = "crayonwhite"
@@ -298,24 +422,44 @@
 	colourName = "white"
 	dye_color = DYE_WHITE
 
+/obj/item/toy/crayon/white/get_ru_names()
+	return alist(
+		NOMINATIVE = "белый мелок",
+		GENITIVE = "белого мелка",
+		DATIVE = "белому мелку",
+		ACCUSATIVE = "белый мелок",
+		INSTRUMENTAL = "белым мелком",
+		PREPOSITIONAL = "белом мелке",
+	)
+
 /obj/item/toy/crayon/mime
 	name = "mime crayon"
-	desc = "A very sad-looking crayon."
+	desc = "Очень грустный на вид восковой мелок."
 	icon_state = "crayonmime"
 	colour = "#FFFFFF"
 	colourName = "mime"
 	uses = BETTER_CRAYONS_USES
 	dye_color = DYE_MIME
 
+/obj/item/toy/crayon/mime/get_ru_names()
+	return alist(
+		NOMINATIVE = "мелок мима",
+		GENITIVE = "мелка мима",
+		DATIVE = "мелку мима",
+		ACCUSATIVE = "мелок мима",
+		INSTRUMENTAL = "мелком мима",
+		PREPOSITIONAL = "мелке мима",
+	)
+
 /obj/item/toy/crayon/mime/attack_self(mob/living/user as mob)
 	update_window(user)
 
 /obj/item/toy/crayon/mime/update_window(mob/living/user as mob)
-	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Change color</a></center>"
+	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Изменить цвет</a></center>"
 	..()
 
-/obj/item/toy/crayon/mime/Topic(href,href_list)
-	if(!Adjacent(usr) || usr.incapacitated)
+/obj/item/toy/crayon/mime/Topic(href, href_list[])
+	if(!Adjacent(usr) || INCAPACITATED_IGNORING(usr, NONE))
 		return
 	if(href_list["color"])
 		if(colour != COLOR_WHITE)
@@ -335,18 +479,28 @@
 	dye_color = DYE_RAINBOW
 	can_change_colour = TRUE
 
+/obj/item/toy/crayon/rainbow/get_ru_names()
+	return alist(
+		NOMINATIVE = "радужный мелок",
+		GENITIVE = "радужного мелка",
+		DATIVE = "радужному мелку",
+		ACCUSATIVE = "радужный мелок",
+		INSTRUMENTAL = "радужным мелком",
+		PREPOSITIONAL = "радужном мелке",
+	)
+
 /obj/item/toy/crayon/rainbow/attack_self(mob/living/user as mob)
 	update_window(user)
 
 /obj/item/toy/crayon/rainbow/update_window(mob/living/user as mob)
-	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Change color</a></center>"
+	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Изменить цвет</a></center>"
 	..()
 
-/obj/item/toy/crayon/rainbow/Topic(href,href_list[])
-	if(!Adjacent(usr) || usr.incapacitated)
+/obj/item/toy/crayon/rainbow/Topic(href, href_list[])
+	if(!Adjacent(usr) || INCAPACITATED_IGNORING(usr, NONE))
 		return
 	if(href_list["color"])
-		var/temp = tgui_input_color(usr, "Please select colour.", "Crayon colour")
+		var/temp = tgui_input_color(usr, "Выберите цвет.", "Цвет мелка")
 		if(isnull(temp))
 			return
 		colour = temp
@@ -354,13 +508,11 @@
 	else
 		..()
 
-//Spraycan stuff
-
 /obj/item/toy/crayon/spraycan
 	name = "Nanotrasen-brand Rapid Paint Applicator"
-	icon_state = "spraycan"
 	desc = "Металлический аэрозольный баллончик с быстрой краской производства \"Нанотрейзен\"."
-	/// Surfaces that can be painted with the spraycan
+	icon_state = "spraycan"
+	colour = "#d93838"
 	validSurfaces = list(/turf/simulated/floor, /turf/simulated/wall)
 	/// Current state of the cap
 	var/capped = TRUE
@@ -376,7 +528,7 @@
 	var/spray_text = "nt"
 	/// Font family name used when spraying text characters
 	var/spray_font = "Arial"
-	/// Outline style mode applied to sprayed text characters
+	/// Outline style mode applied to sprayed decals and text
 	var/outline_mode = SPRAYCAN_OUTLINE_NONE
 	/// Custom hex color used when outline_mode is set to custom
 	var/outline_color = "#111111"
@@ -412,29 +564,32 @@
 
 /obj/item/toy/crayon/spraycan/paintkit/bigbrother/get_ru_names()
 	return alist(
-		NOMINATIVE = "набор для покраски «Большой Брат»",
-		GENITIVE = "набора для покраски «Большой Брат»",
-		DATIVE = "набору для покраски «Большой Брат»",
-		ACCUSATIVE = "набор для покраски «Большой Брат»",
-		INSTRUMENTAL = "набором для покраски «Большой Брат»",
-		PREPOSITIONAL = "наборе для покраски «Большой Брат»",
+		NOMINATIVE = "набор для покраски \"Большой Брат\"",
+		GENITIVE = "набора для покраски \"Большой Брат\"",
+		DATIVE = "набору для покраски \"Большой Брат\"",
+		ACCUSATIVE = "набор для покраски \"Большой Брат\"",
+		INSTRUMENTAL = "набором для покраски \"Большой Брат\"",
+		PREPOSITIONAL = "наборе для покраски \"Большой Брат\"",
 	)
 
 /obj/item/toy/crayon/spraycan/paintkit/slavic/get_ru_names()
 	return alist(
-		NOMINATIVE = "набор для покраски «Славянский»",
-		GENITIVE = "набора для покраски «Славянский»",
-		DATIVE = "набору для покраски «Славянский»",
-		ACCUSATIVE = "набор для покраски «Славянский»",
-		INSTRUMENTAL = "набором для покраски «Славянский»",
-		PREPOSITIONAL = "наборе для покраски «Славянский»",
+		NOMINATIVE = "набор для покраски \"Славянский\"",
+		GENITIVE = "набора для покраски \"Славянский\"",
+		DATIVE = "набору для покраски \"Славянский\"",
+		ACCUSATIVE = "набор для покраски \"Славянский\"",
+		INSTRUMENTAL = "набором для покраски \"Славянский\"",
+		PREPOSITIONAL = "наборе для покраски \"Славянский\"",
 	)
 
 /obj/item/toy/crayon/spraycan/Initialize(mapload)
 	. = ..()
+	if(!(drawtype in graffiti))
+		drawtype = pick(graffiti)
 	max_uses = uses
 	update_icon()
 
+/// Toggles the spraycan cap on or off and notifies the user.
 /obj/item/toy/crayon/spraycan/proc/toggle_cap(mob/user)
 	capped = !capped
 	if(user)
@@ -456,7 +611,7 @@
 /obj/item/toy/crayon/spraycan/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Spraycan", capitalize(declent_ru(NOMINATIVE)))
+		ui = new(user, src, "Spraycan", DECLENT_RU_CAP(src, NOMINATIVE))
 		ui.open()
 
 /obj/item/toy/crayon/spraycan/ui_static_data(mob/user)
@@ -472,6 +627,7 @@
 	var/list/data = list()
 	data["outline_mode"] = outline_mode
 	data["outline_color"] = outline_color
+	data["resolved_outline_color"] = get_resolved_outline_color()
 	data["spray_font"] = spray_font
 	data["capped"] = capped
 	data["colour"] = colour
@@ -483,32 +639,7 @@
 	data["drawtype"] = drawtype
 	data["rotation"] = rotation
 	data["scale"] = scale
-	switch(outline_mode)
-		if(SPRAYCAN_OUTLINE_DARK)
-			data["resolved_outline_color"] = BlendRGB(colour, "#000000", 0.65)
-		if(SPRAYCAN_OUTLINE_LIGHT)
-			data["resolved_outline_color"] = BlendRGB(colour, "#ffffff", 0.65)
-		if(SPRAYCAN_OUTLINE_CUSTOM)
-			data["resolved_outline_color"] = outline_color
-		else
-			data["resolved_outline_color"] = null
 	return data
-
-/**
- * Filters unsupported characters from user-supplied spray text and enforces the maximum length.
- *
- * Arguments:
- * * raw_text - Raw string submitted from the TGUI input field.
- *
- * Returns: Sanitized UTF-8 string capped at SPRAYCAN_MAX_TEXT_LENGTH characters.
- */
-/obj/item/toy/crayon/spraycan/proc/sanitize_spray_text(raw_text)
-
-	if(!istext(raw_text))
-		return ""
-	var/static/regex/allowed_chars = regex(@"[^a-zA-Zа-яА-ЯёЁ0-9 .,!?\-_+=:;/\(\)\[\]*#@%&~]", "g")
-	var/cleaned = replacetext(raw_text, allowed_chars, "")
-	return copytext_char(cleaned, 1, SPRAYCAN_MAX_TEXT_LENGTH + 1)
 
 /obj/item/toy/crayon/spraycan/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -519,28 +650,33 @@
 		if("toggle_cap")
 			toggle_cap(usr)
 			return TRUE
+
 		if("set_color")
 			var/new_color = sanitize_hexcolor(params["color"], desired_format = 6, include_crunch = TRUE)
 			if(new_color)
 				colour = new_color
 				update_icon(UPDATE_OVERLAYS)
 			return TRUE
+
 		if("custom_color")
 			var/new_color = tgui_input_color(usr, "Выберите цвет краски", "Цвет баллончика", colour)
-			if(!isnull(new_color))
+			if(!isnull(new_color) && ui_status(usr, state) == UI_INTERACTIVE)
 				colour = new_color
 				update_icon(UPDATE_OVERLAYS)
 			return TRUE
+
 		if("set_rotation")
 			var/new_angle = text2num(params["rotation"])
 			if(!isnull(new_angle))
 				rotation = clamp(round(new_angle), SPRAYCAN_MIN_ANGLE, SPRAYCAN_MAX_ANGLE)
 			return TRUE
+
 		if("set_scale")
 			var/new_scale = text2num(params["scale"])
 			if(!isnull(new_scale))
 				scale = clamp(round(new_scale, SPRAYCAN_SCALE_STEP), SPRAYCAN_MIN_SCALE, SPRAYCAN_MAX_SCALE)
 			return TRUE
+
 		if("set_mode")
 			var/new_mode = params["mode"]
 			if(new_mode in list(SPRAYCAN_MODE_TEXT, SPRAYCAN_MODE_LETTERS, SPRAYCAN_MODE_GRAFFITI, SPRAYCAN_MODE_RUNE))
@@ -552,38 +688,46 @@
 				else if(spray_mode == SPRAYCAN_MODE_LETTERS && !(drawtype in letters))
 					drawtype = letters[1]
 			return TRUE
+
 		if("set_text")
 			spray_text = sanitize_spray_text(params["text"])
 			text_index = 1
 			advance_to_drawable_char()
 			return TRUE
+
 		if("random_letter")
 			drawtype = pick(letters)
 			spray_mode = SPRAYCAN_MODE_LETTERS
 			return TRUE
+
 		if("set_index")
 			var/new_idx = text2num(params["index"])
 			var/text_len = length_char(spray_text)
 			if(!isnull(new_idx) && text_len > 0)
 				text_index = clamp(round(new_idx), 1, text_len)
 			return TRUE
+
 		if("toggle_loop")
 			loop_text = !loop_text
 			return TRUE
+
 		if("select_drawtype")
 			var/picked = params["drawtype"]
 			var/static/list/valid_runes = list("rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "rune7", "rune8")
 			if(istext(picked) && ((picked in graffiti) || (picked in letters) || (picked in valid_runes)))
 				drawtype = picked
 			return TRUE
+
 		if("random_graffiti")
 			drawtype = pick(graffiti)
 			spray_mode = SPRAYCAN_MODE_GRAFFITI
 			return TRUE
+
 		if("random_rune")
 			drawtype = "rune[rand(1, 8)]"
 			spray_mode = SPRAYCAN_MODE_RUNE
 			return TRUE
+
 		if("set_font")
 			var/picked_font = params["font"]
 			if(istext(picked_font))
@@ -592,16 +736,47 @@
 						spray_font = picked_font
 						break
 			return TRUE
+
 		if("set_outline_mode")
 			var/new_outline_mode = params["mode"]
 			if(new_outline_mode in list(SPRAYCAN_OUTLINE_DARK, SPRAYCAN_OUTLINE_LIGHT, SPRAYCAN_OUTLINE_NONE))
 				outline_mode = new_outline_mode
 			else if(new_outline_mode == SPRAYCAN_OUTLINE_CUSTOM)
-				var/picked_outline = input(usr, "Выберите цвет обводки текста:", "Цвет обводки", outline_color) as color|null
-				if(picked_outline)
+				var/picked_outline = input(usr, "Выберите цвет обводки:", "Цвет обводки", outline_color) as color|null
+				if(picked_outline && ui_status(usr, state) == UI_INTERACTIVE)
 					outline_color = picked_outline
 					outline_mode = SPRAYCAN_OUTLINE_CUSTOM
 			return TRUE
+
+/**
+ * Resolves the active outline hex color based on outline_mode and the current spray colour.
+ *
+ * Returns: Hex color string or null when outline is disabled.
+ */
+/obj/item/toy/crayon/spraycan/proc/get_resolved_outline_color()
+	switch(outline_mode)
+		if(SPRAYCAN_OUTLINE_DARK)
+			return BlendRGB(colour, "#000000", 0.65)
+		if(SPRAYCAN_OUTLINE_LIGHT)
+			return BlendRGB(colour, "#ffffff", 0.65)
+		if(SPRAYCAN_OUTLINE_CUSTOM)
+			return outline_color
+	return null
+
+/**
+ * Filters unsupported characters from user-supplied spray text and enforces the maximum length.
+ *
+ * Arguments:
+ * * raw_text - Raw string submitted from the TGUI input field.
+ *
+ * Returns: Sanitized UTF-8 string capped at SPRAYCAN_MAX_TEXT_LENGTH characters.
+ */
+/obj/item/toy/crayon/spraycan/proc/sanitize_spray_text(raw_text)
+	if(!istext(raw_text))
+		return ""
+	var/static/regex/allowed_chars = regex(@"[^a-zA-Zа-яА-ЯёЁ0-9 .,!?\-_+:;/\\\(\)\[\]#@%&~]", "g")
+	var/cleaned = replacetext(raw_text, allowed_chars, "")
+	return copytext_char(cleaned, 1, SPRAYCAN_MAX_TEXT_LENGTH + 1)
 
 /**
  * Advances text_index forward until it points to a non-space character or reaches the end of spray_text.
@@ -641,58 +816,85 @@
 			return
 	advance_to_drawable_char()
 
-/obj/item/toy/crayon/spraycan/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+/**
+ * Validates whether the spraycan is uncapped and has remaining paint uses.
+ *
+ * Arguments:
+ * * user - Mob attempting to use the spraycan.
+ *
+ * Returns: TRUE if ready to spray, FALSE otherwise.
+ */
+/obj/item/toy/crayon/spraycan/proc/can_use_spraycan(mob/user)
+	if(capped)
+		to_chat(user, span_warning("Снимите колпачок с баллончика!"))
+		return FALSE
+	if(uses <= 0)
+		to_chat(user, span_warning("В баллончике закончилась краска!"))
+		return FALSE
+	return TRUE
+
+/obj/item/toy/crayon/spraycan/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
 	if(!proximity_flag)
 		return
-	if(!can_paint(target, user))
+
+	if(!can_use_spraycan(user))
 		return
 
-	if(istype(target, /obj/effect/decal/cleanable/crayon) && !LAZYACCESS(modifiers, RIGHT_CLICK))
-		var/turf/underlying_turf = get_turf(target)
-		if(is_type_in_list(underlying_turf, validSurfaces))
-			spray_surface(underlying_turf, user, modifiers, target.pixel_x, target.pixel_y)
+	if(isobj(target) && !target.density && target.level == 1)
+		target = get_turf(target)
+
+	if(is_type_in_list(target, validSurfaces))
+		spray_surface(target, user, click_parameters)
 		return
 
-	if(isobj(target))
+	if(istype(target, /obj/structure/window))
 		target.balloon_alert_to_viewers("закрашивание...")
 		if(!do_after(user, 5 SECONDS, target, NONE))
 			return
-
 		if(!can_paint(target, user))
 			return
-
-		uses--
-		playsound(src, 'sound/effects/spray.ogg', 20, TRUE)
 		SEND_SIGNAL(target, COMSIG_OBJ_PAINTED, colour)
-		return ..()
-
-	if(iscarbon(target))
-		if(uses - 10 > 0)
-			uses = uses - 10
-			var/mob/living/carbon/human/C = target
-			user.visible_message(span_danger("[user] sprays [src] into the face of [target]!"))
-			if(C.client)
-				C.EyeBlurry(6 SECONDS)
-				C.EyeBlind(2 SECONDS)
-				if(C.check_eye_prot() <= FLASH_PROTECTION_NONE) // no eye protection? ARGH IT BURNS.
-					C.Confused(6 SECONDS)
-					C.Weaken(6 SECONDS)
-			C.lip_style = "spray_face"
-			C.lip_color = colour
-			C.update_body()
-		if(loc == user) //sound play only if it in user hands
-			playsound(user.loc, 'sound/effects/spray.ogg', 5, TRUE, 5)
-		return ..()
-
-	if(is_type_in_list(target, validSurfaces))
-		spray_surface(target, user, modifiers)
+		draw_paint(user)
 		return
 
-	return ..()
+	if(isobj(target) && !iseffect(target) && !target.invisibility)
+		to_chat(user, span_notice("У этого предмета нет специальных вариантов покраски. Используйте ПКМ, чтобы закрасить его выбранным цветом."))
+
+/obj/item/toy/crayon/spraycan/pre_attack_secondary(atom/target, mob/living/user, list/modifiers, list/attack_modifiers)
+	if(!Adjacent(user) || !target.Adjacent(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+	if(!can_use_spraycan(user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+	if(isobj(target) && !target.density && target.level == 1)
+		target = get_turf(target)
+
+	var/is_paintable_wall = iswallturf(target)
+	var/is_paintable_obj = isobj(target) && !iseffect(target) && !target.invisibility
+	if(istype(target, /obj/machinery/light))
+		to_chat(user, span_notice("Используйте ЛКМ, чтобы перекрасить источник освещения."))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	if(!is_paintable_wall && !is_paintable_obj)
+		return SECONDARY_ATTACK_CONTINUE_CHAIN
+
+	target.balloon_alert_to_viewers("закрашивание...")
+	if(!do_after(user, 5 SECONDS, target, NONE))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+	if(!can_paint(target, user))
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+	SEND_SIGNAL(target, COMSIG_OBJ_PAINTED, colour)
+	if(!istype(target, /obj/structure/window))
+		target.remove_atom_colour(WASHABLE_COLOUR_PRIORITY)
+		target.add_atom_colour(colour, WASHABLE_COLOUR_PRIORITY)
+	draw_paint(user)
+	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /**
  * Applies a scaled and rotated decal or text character onto a valid floor or wall turf at the clicked pixel coordinates.
- * Consumes paint uses based on decal scale and advances text_index when in text mode.
+ * Consumes paint uses and advances text_index when in text mode.
  *
  * Arguments:
  * * target - Target turf or existing crayon decal clicked by the user.
@@ -701,6 +903,8 @@
  */
 /obj/item/toy/crayon/spraycan/proc/spray_surface(atom/target, mob/user, list/modifiers)
 	var/turf/target_turf = get_turf(target)
+	if(istext(modifiers))
+		modifiers = params2list(modifiers)
 	if(!target_turf)
 		return
 	var/click_x = 0
@@ -771,26 +975,14 @@
 			text_char = char
 			step_next_char()
 
-	var/resolved_outline_color = null
-	if(text_char)
-		switch(outline_mode)
-			if(SPRAYCAN_OUTLINE_DARK)
-				resolved_outline_color = BlendRGB(colour, "#000000", 0.65)
-			if(SPRAYCAN_OUTLINE_LIGHT)
-				resolved_outline_color = BlendRGB(colour, "#ffffff", 0.65)
-			if(SPRAYCAN_OUTLINE_CUSTOM)
-				resolved_outline_color = outline_color
-
+	var/resolved_outline_color = get_resolved_outline_color()
 	var/final_rotation = rotation
-	var/final_click_y = click_y
 	if(text_char)
-		final_rotation += pick(-1, 1) * rand(5, 13)
-		var/y_jitter = round(2 * scale)
-		final_click_y = clamp(click_y + rand(-y_jitter, y_jitter), min_y, max_y)
+		final_rotation += pick(-1, 1) * rand(3, 8)
 
 	var/obj/effect/decal/cleanable/crayon/decal = new(target_turf, colour, chosen_state, decal_name, final_rotation, scale, text_char, spray_font, resolved_outline_color)
 	decal.pixel_x = click_x
-	decal.pixel_y = final_click_y
+	decal.pixel_y = click_y
 
 	decal.add_hiddenprint(user)
 	draw_paint(user)
@@ -817,8 +1009,9 @@
 	if(uses <= 0)
 		to_chat(user, span_warning("Не похоже, что бы осталось достаточно краски."))
 		return FALSE
-	if(isobj(object) && !(object.flags & UNPAINTABLE))
-		return TRUE
+	if(isobj(object) && (object.flags & UNPAINTABLE))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(object, NOMINATIVE)] нельзя перекрасить."))
+		return FALSE
 	return TRUE
 
 /obj/item/toy/crayon/spraycan/paintkit
@@ -830,14 +1023,14 @@
 	toggle_cap(user)
 
 /obj/item/toy/crayon/spraycan/paintkit/bigbrother
-	name = "Paintkit «Big Brother»"
-	desc = "Баллончик с черно-золотым корпусом. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: «Eyes everywhere»."
+	name = "Paintkit \"Big Brother\""
+	desc = "Баллончик с черно-золотым корпусом. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: \"СЛАВА НАНОТРЕЙЗЕН\"."
 	icon_state = "spraycan_bigbrother"
 	weld_icons = list("Big Brother" = "welding_bigbrother")
 
 /obj/item/toy/crayon/spraycan/paintkit/slavic
-	name = "Paintkit «Slavic»"
-	desc = "Баллончик с корпусом цвета хаки. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: «Head, eyes, blyad»."
+	name = "Paintkit \"Slavic\""
+	desc = "Баллончик с корпусом цвета хаки. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: \"ЧЁТКО\"."
 	icon_state = "spraycan_slavic"
 	weld_icons = list("Slavic" = "welding_slavic")
 
@@ -861,4 +1054,3 @@
 #undef SPRAYCAN_OUTLINE_LIGHT
 #undef SPRAYCAN_OUTLINE_NONE
 #undef SPRAYCAN_OUTLINE_CUSTOM
-

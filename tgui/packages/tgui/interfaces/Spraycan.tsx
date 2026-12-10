@@ -14,15 +14,15 @@ import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
 const PRESET_COLORS = [
-  { name: 'Красный', hex: '#da0000' },
-  { name: 'Оранжевый', hex: '#ff9300' },
-  { name: 'Жёлтый', hex: '#fff200' },
-  { name: 'Зелёный', hex: '#00b700' },
-  { name: 'Голубой', hex: '#00b7ef' },
-  { name: 'Синий', hex: '#0000b7' },
-  { name: 'Фиолетовый', hex: '#da00ff' },
-  { name: 'Розовый', hex: '#ff70b8' },
-  { name: 'Белый', hex: '#ffffff' },
+  { name: 'Красный', hex: '#d93838' },
+  { name: 'Оранжевый', hex: '#e08a3c' },
+  { name: 'Жёлтый', hex: '#e0d44c' },
+  { name: 'Зелёный', hex: '#3cb35a' },
+  { name: 'Голубой', hex: '#47b5d9' },
+  { name: 'Синий', hex: '#4a6cd9' },
+  { name: 'Фиолетовый', hex: '#a64dd9' },
+  { name: 'Розовый', hex: '#e06ca6' },
+  { name: 'Белый', hex: '#f0f0f0' },
   { name: 'Чёрный', hex: '#282828' },
 ];
 
@@ -81,37 +81,72 @@ const getNextDrawableChar = (
 type TintedDecalIconProps = {
   iconState: string;
   color: string;
+  outlineColor: string | null;
   size: number;
 };
 
 const TintedDecalIcon = (props: TintedDecalIconProps) => {
-  const { iconState, color, size } = props;
+  const { iconState, color, outlineColor, size } = props;
   const offset = size + 16;
+
+  const outlineFilter = outlineColor
+    ? [
+        `drop-shadow(-2px 0 0 ${outlineColor})`,
+        `drop-shadow(2px 0 0 ${outlineColor})`,
+        `drop-shadow(0 -2px 0 ${outlineColor})`,
+        `drop-shadow(0 2px 0 ${outlineColor})`,
+      ].join(' ')
+    : 'none';
 
   return (
     <Box
       width={`${size}px`}
       height={`${size}px`}
       style={{
-        overflow: 'hidden',
         position: 'relative',
         lineHeight: 0,
+        filter: outlineFilter,
       }}
     >
       <Box
+        width={`${size}px`}
+        height={`${size}px`}
         style={{
+          overflow: 'hidden',
           position: 'relative',
-          left: `-${offset}px`,
-          filter: `drop-shadow(${offset}px 0 0 ${color})`,
-          imageRendering: 'pixelated',
         }}
       >
-        <DmIcon
-          icon="icons/effects/crayondecal.dmi"
-          icon_state={iconState}
-          width={`${size}px`}
-          height={`${size}px`}
-        />
+        <Box
+          style={{
+            position: 'relative',
+            left: `-${offset}px`,
+            filter: `drop-shadow(${offset}px 0 0 ${color})`,
+            imageRendering: 'pixelated',
+          }}
+        >
+          <DmIcon
+            icon="icons/effects/crayondecal.dmi"
+            icon_state={iconState}
+            width={`${size}px`}
+            height={`${size}px`}
+          />
+        </Box>
+        <Box
+          position="absolute"
+          top={0}
+          left={0}
+          style={{
+            mixBlendMode: 'multiply',
+            imageRendering: 'pixelated',
+          }}
+        >
+          <DmIcon
+            icon="icons/effects/crayondecal.dmi"
+            icon_state={iconState}
+            width={`${size}px`}
+            height={`${size}px`}
+          />
+        </Box>
       </Box>
     </Box>
   );
@@ -183,7 +218,6 @@ const PixelTextPreview = (props: PixelTextPreviewProps) => {
 
   const renderedSize = Math.max(8, Math.round(15 * scale));
   const boxSize = Math.max(32, Math.round(40 * scale));
-  // Масштаб отображения: тайл 32px в игре соответствует 96px в окне превью (коэффициент 3)
   const displaySize = Math.round(boxSize * 3);
 
   useEffect(() => {
@@ -293,12 +327,8 @@ export const Spraycan = () => {
   const resolvedOutlineColor =
     outline_mode === 'none' ? null : (resolved_outline_color ?? null);
 
-  const textShadowOutline = resolvedOutlineColor
-    ? `-2px -2px 0 ${resolvedOutlineColor}, 2px -2px 0 ${resolvedOutlineColor}, -2px 2px 0 ${resolvedOutlineColor}, 2px 2px 0 ${resolvedOutlineColor}, 0 -2px 0 ${resolvedOutlineColor}, 0 2px 0 ${resolvedOutlineColor}, -2px 0 0 ${resolvedOutlineColor}, 2px 0 0 ${resolvedOutlineColor}`
-    : 'none';
-
   return (
-    <Window width={540} height={620}>
+    <Window width={540} height={650}>
       <Window.Content>
         <Stack vertical fill>
           <Stack.Item>
@@ -438,6 +468,51 @@ export const Spraycan = () => {
                         ))}
                       </Stack>
                     </LabeledList.Item>
+                    <LabeledList.Item label="Обводка">
+                      <Stack align="center" wrap>
+                        <Stack.Item>
+                          <Button
+                            selected={outline_mode === 'dark'}
+                            onClick={() =>
+                              act('set_outline_mode', { mode: 'dark' })
+                            }
+                          >
+                            Тёмная
+                          </Button>
+                        </Stack.Item>
+                        <Stack.Item>
+                          <Button
+                            selected={outline_mode === 'light'}
+                            onClick={() =>
+                              act('set_outline_mode', { mode: 'light' })
+                            }
+                          >
+                            Светлая
+                          </Button>
+                        </Stack.Item>
+                        <Stack.Item>
+                          <Button
+                            selected={outline_mode === 'none'}
+                            onClick={() =>
+                              act('set_outline_mode', { mode: 'none' })
+                            }
+                          >
+                            Без обводки
+                          </Button>
+                        </Stack.Item>
+                        <Stack.Item>
+                          <Button
+                            icon="palette"
+                            selected={outline_mode === 'custom'}
+                            onClick={() =>
+                              act('set_outline_mode', { mode: 'custom' })
+                            }
+                          >
+                            Цвет...
+                          </Button>
+                        </Stack.Item>
+                      </Stack>
+                    </LabeledList.Item>
                   </LabeledList>
                 </Stack.Item>
 
@@ -490,6 +565,7 @@ export const Spraycan = () => {
                         <TintedDecalIcon
                           iconState={drawtype || 'amyjon'}
                           color={colour}
+                          outlineColor={resolvedOutlineColor}
                           size={64}
                         />
                       </Box>
@@ -609,55 +685,6 @@ export const Spraycan = () => {
                           </Button>
                         </Stack.Item>
                       ))}
-                    </Stack>
-                  </Stack.Item>
-
-                  <Stack.Item>
-                    <Stack align="center" wrap>
-                      <Stack.Item>
-                        <Box color="label">Обводка:</Box>
-                      </Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          selected={outline_mode === 'dark'}
-                          onClick={() =>
-                            act('set_outline_mode', { mode: 'dark' })
-                          }
-                        >
-                          Тёмная
-                        </Button>
-                      </Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          selected={outline_mode === 'light'}
-                          onClick={() =>
-                            act('set_outline_mode', { mode: 'light' })
-                          }
-                        >
-                          Светлая
-                        </Button>
-                      </Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          selected={outline_mode === 'none'}
-                          onClick={() =>
-                            act('set_outline_mode', { mode: 'none' })
-                          }
-                        >
-                          Без обводки
-                        </Button>
-                      </Stack.Item>
-                      <Stack.Item>
-                        <Button
-                          icon="palette"
-                          selected={outline_mode === 'custom'}
-                          onClick={() =>
-                            act('set_outline_mode', { mode: 'custom' })
-                          }
-                        >
-                          Цвет...
-                        </Button>
-                      </Stack.Item>
                     </Stack>
                   </Stack.Item>
 
