@@ -66,8 +66,7 @@
 
 /obj/item/reagent_containers/food/proc/add_ants()
 	var/turf/ant_turf = get_turf(src)
-	if(ant_location != ant_turf)
-		ant_location = ant_turf
+	if(!ant_turf)
 		return
 	if(locate(/obj/effect/decal/ants) in ant_turf)
 		return
