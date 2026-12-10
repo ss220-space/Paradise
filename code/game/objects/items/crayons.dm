@@ -847,8 +847,28 @@
 		spray_surface(target, user, click_parameters)
 		return
 
+	if(iscarbon(target))
+		if(uses < 10)
+			to_chat(user, span_warning("В баллончике недостаточно краски!"))
+			return
+		uses -= 10
+		var/mob/living/carbon/human/victim = target
+		user.visible_message(
+			span_danger("[user] распыля[PLUR_ET_YUT(user)] краску из [declent_ru(GENITIVE)] прямо в лицо [victim]!"),
+			span_danger("Вы распыляете краску из [declent_ru(GENITIVE)] прямо в лицо [victim]!"),
+		)
+		playsound(src, 'sound/effects/spray.ogg', 20, TRUE)
+		if(ishuman(victim))
+			victim.lip_style = "spray_face"
+			victim.lip_color = colour
+			victim.update_body()
+		if(uses <= 0)
+			to_chat(user, span_warning("Вы израсходовали [declent_ru(ACCUSATIVE)]!"))
+			qdel(src)
+		return
+
 	if(is_window(target))
-		target.balloon_alert_to_viewers("закрашивание...")
+		target.balloon_alert_to_viewers("закрашивание")
 		if(!do_after(user, 5 SECONDS, target, NONE))
 			return
 		if(!can_paint(target, user))
@@ -867,18 +887,19 @@
 	if(!can_use_spraycan(user))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
-	if(isobj(target) && !target.density && target.level == 1)
-		target = get_turf(target)
+	if(istype(target, /obj/effect/decal/cleanable/crayon))
+		target = target.loc
 
-	var/is_paintable_wall = iswallturf(target)
-	var/is_paintable_obj = isobj(target) && !iseffect(target) && !target.invisibility
 	if(istype(target, /obj/machinery/light))
 		to_chat(user, span_notice("Используйте ЛКМ, чтобы перекрасить источник освещения."))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
-	if(!is_paintable_wall && !is_paintable_obj)
-		return SECONDARY_ATTACK_CONTINUE_CHAIN
 
-	target.balloon_alert_to_viewers("закрашивание...")
+	var/is_paintable_wall = iswallturf(target)
+	var/is_paintable_obj = isobj(target) && !iseffect(target) && !target.invisibility
+	if(!is_paintable_wall && !is_paintable_obj)
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+	target.balloon_alert_to_viewers("закрашивание")
 	if(!do_after(user, 5 SECONDS, target, NONE))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
