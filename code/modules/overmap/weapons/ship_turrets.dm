@@ -1,6 +1,6 @@
 /obj/machinery/porta_turret/syndicate/ship/gun_50cal
 	name = "MG338-montiert"
-	icon = 'icons/obj/ship_weapons/50cal.dmi'
+	icon = 'icons/monofrontier/ship_weapons/50cal.dmi'
 	ship_arc = 180
 	desc = "Корабельная турель с автоматическим наведением."
 	icon_state = "idle"
@@ -12,7 +12,7 @@
 /obj/machinery/porta_turret/syndicate/ship/adder
 	parent_type = /obj/machinery/porta_turret/syndicate/ship/gun_50cal
 	name = "Adder"
-	icon = 'icons/obj/ship_weapons/adder.dmi'
+	icon = 'icons/monofrontier/ship_weapons/adder.dmi'
 	ship_arc = 200
 	ship_round_type = /obj/projectile/ship_round/adder
 	ship_cooldown = 2 SECONDS
@@ -30,7 +30,7 @@
 /obj/machinery/porta_turret/syndicate/ship/hlgg9
 	parent_type = /obj/machinery/porta_turret/syndicate/ship/gun_50cal
 	name = "Hlgg9"
-	icon = 'icons/obj/ship_weapons/hlgg9.dmi'
+	icon = 'icons/monofrontier/ship_weapons/hlgg9.dmi'
 	ship_round_type = /obj/projectile/ship_round/hlgg9
 	ship_cooldown = 1 SECONDS
 	ship_burst = 2
@@ -39,14 +39,14 @@
 	ship_damage_scale = 1
 	ship_penetration_chance = 0
 	shot_delay = 1 SECONDS
-	ship_gun_sound = 'sound/weapons/ship_weapons/ship_svalinn.ogg'
-	shot_sound = 'sound/weapons/ship_weapons/ship_svalinn.ogg'
-	eshot_sound = 'sound/weapons/ship_weapons/ship_svalinn.ogg'
+	ship_gun_sound = 'sound/monofrontier/ship_svalinn.ogg'
+	shot_sound = 'sound/monofrontier/ship_svalinn.ogg'
+	eshot_sound = 'sound/monofrontier/ship_svalinn.ogg'
 
 /obj/machinery/porta_turret/syndicate/ship/l85
 	parent_type = /obj/machinery/porta_turret/syndicate/ship/gun_50cal
 	name = "L85"
-	icon = 'icons/obj/ship_weapons/l85.dmi'
+	icon = 'icons/monofrontier/ship_weapons/l85.dmi'
 	ship_round_type = /obj/projectile/ship_round/l85
 	ship_cooldown = 1 SECONDS
 	ship_burst = 6

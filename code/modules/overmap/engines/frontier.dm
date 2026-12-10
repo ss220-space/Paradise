@@ -12,7 +12,7 @@
 /obj/machinery/ship_engine/frontier_large
 	parent_type = /obj/machinery/ship_engine/frontier
 	name = "Frontier large thruster"
-	icon = 'icons/obj/ship_engines/frontier/thruster_large.dmi'
+	icon = 'icons/monofrontier/ship_engines/thruster_large.dmi'
 	icon_state = "base"
 	color = null
 	appearance_flags = PIXEL_SCALE|KEEP_TOGETHER
@@ -35,7 +35,7 @@
 /obj/machinery/ship_engine/nfsd_large
 	parent_type = /obj/machinery/ship_engine/frontier
 	name = "NFSD large thruster"
-	icon = 'icons/obj/ship_engines/frontier/thrusternfsd_large.dmi'
+	icon = 'icons/monofrontier/ship_engines/thrusternfsd_large.dmi'
 	icon_state = "base"
 	color = null
 	appearance_flags = PIXEL_SCALE|KEEP_TOGETHER
@@ -58,7 +58,7 @@
 /obj/machinery/ship_engine/rogue
 	parent_type = /obj/machinery/ship_engine/frontier
 	name = "Rogue thruster"
-	icon = 'icons/obj/ship_engines/frontier/thrusterrogue.dmi'
+	icon = 'icons/monofrontier/ship_engines/thrusterrogue.dmi'
 	icon_state = "base"
 	color = null
 	appearance_flags = PIXEL_SCALE|KEEP_TOGETHER
@@ -79,7 +79,7 @@
 /obj/machinery/ship_engine/rogue_large
 	parent_type = /obj/machinery/ship_engine/frontier
 	name = "Rogue large thruster"
-	icon = 'icons/obj/ship_engines/frontier/thrusterrogue_large.dmi'
+	icon = 'icons/monofrontier/ship_engines/thrusterrogue_large.dmi'
 	icon_state = "base"
 	color = null
 	appearance_flags = PIXEL_SCALE|KEEP_TOGETHER
@@ -102,7 +102,7 @@
 /obj/machinery/ship_engine/ussp
 	parent_type = /obj/machinery/ship_engine/frontier
 	name = "USSP thruster"
-	icon = 'icons/obj/ship_engines/frontier/thrusterussp.dmi'
+	icon = 'icons/monofrontier/ship_engines/thrusterussp.dmi'
 	icon_state = "base"
 	color = null
 	appearance_flags = PIXEL_SCALE|KEEP_TOGETHER
@@ -123,7 +123,7 @@
 /obj/machinery/ship_engine/ussp_large
 	parent_type = /obj/machinery/ship_engine/frontier
 	name = "USSP large thruster"
-	icon = 'icons/obj/ship_engines/frontier/thrusterussp_large.dmi'
+	icon = 'icons/monofrontier/ship_engines/thrusterussp_large.dmi'
 	icon_state = "base"
 	color = null
 	appearance_flags = PIXEL_SCALE|KEEP_TOGETHER

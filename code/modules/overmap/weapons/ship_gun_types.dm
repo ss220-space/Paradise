@@ -1,6 +1,6 @@
 /obj/machinery/ship_gun/ak820
 	name = "Ak820"
-	icon = 'icons/obj/ship_weapons/ak820.dmi'
+	icon = 'icons/monofrontier/ship_weapons/ak820.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 45
@@ -9,26 +9,26 @@
 
 /obj/machinery/ship_gun/apollo
 	name = "Apollo"
-	icon = 'icons/obj/ship_weapons/apollo.dmi'
+	icon = 'icons/monofrontier/ship_weapons/apollo.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 10
 	ship_round_type = /obj/projectile/ship_round/apollo
 	ship_cooldown = 12 SECONDS
-	ship_gun_sound = 'sound/weapons/ship_weapons/ship_perforator.ogg'
+	ship_gun_sound = 'sound/monofrontier/ship_perforator.ogg'
 
 /obj/machinery/ship_gun/bofors
 	name = "Bofors"
-	icon = 'icons/obj/ship_weapons/bofors.dmi'
+	icon = 'icons/monofrontier/ship_weapons/bofors.dmi'
 	pixel_x = -48
 	pixel_y = -48
 	ship_arc = 45
 	ship_round_type = /obj/projectile/ship_round/bofors
-	ship_gun_sound = 'sound/weapons/ship_weapons/cannon.ogg'
+	ship_gun_sound = 'sound/monofrontier/cannon.ogg'
 
 /obj/machinery/ship_gun/cerberus
 	name = "Cerberus"
-	icon = 'icons/obj/ship_weapons/cerberus.dmi'
+	icon = 'icons/monofrontier/ship_weapons/cerberus.dmi'
 	pixel_x = -8
 	pixel_y = -8
 	ship_round_type = /obj/projectile/ship_round/cerberus
@@ -39,17 +39,17 @@
 
 /obj/machinery/ship_gun/charon
 	name = "Charon"
-	icon = 'icons/obj/ship_weapons/charon.dmi'
+	icon = 'icons/monofrontier/ship_weapons/charon.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 10
 	ship_round_type = /obj/projectile/ship_round/charon
 	ship_cooldown = 20 SECONDS
-	ship_gun_sound = 'sound/weapons/ship_weapons/leviathan_fire.ogg'
+	ship_gun_sound = 'sound/monofrontier/leviathan_fire.ogg'
 
 /obj/machinery/ship_gun/cyrexa
 	name = "Cyrexa"
-	icon = 'icons/obj/ship_weapons/cyrexa.dmi'
+	icon = 'icons/monofrontier/ship_weapons/cyrexa.dmi'
 	pixel_x = -48
 	pixel_y = -48
 	ship_arc = 45
@@ -59,7 +59,7 @@
 
 /obj/machinery/ship_gun/dymere
 	name = "Dymere"
-	icon = 'icons/obj/ship_weapons/dymere.dmi'
+	icon = 'icons/monofrontier/ship_weapons/dymere.dmi'
 	pixel_x = -48
 	pixel_y = -48
 	ship_arc = 10
@@ -70,7 +70,7 @@
 
 /obj/machinery/ship_gun/fang
 	name = "Fang"
-	icon = 'icons/obj/ship_weapons/fang.dmi'
+	icon = 'icons/monofrontier/ship_weapons/fang.dmi'
 	pixel_x = -16
 	pixel_y = -16
 	ship_arc = 60
@@ -80,23 +80,23 @@
 /obj/machinery/ship_gun/hades
 	parent_type = /obj/machinery/ship_gun/cyrexa
 	name = "Hades"
-	icon = 'icons/obj/ship_weapons/hades.dmi'
+	icon = 'icons/monofrontier/ship_weapons/hades.dmi'
 	ship_round_type = /obj/projectile/ship_round/hades
-	ship_gun_sound = 'sound/weapons/ship_weapons/cannon.ogg'
+	ship_gun_sound = 'sound/monofrontier/cannon.ogg'
 
 /obj/machinery/ship_gun/harbringer
 	name = "Harbringer"
-	icon = 'icons/obj/ship_weapons/harbringer.dmi'
+	icon = 'icons/monofrontier/ship_weapons/harbringer.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 10
 	ship_round_type = /obj/projectile/ship_round/harbringer
 	ship_cooldown = 45 SECONDS
-	ship_gun_sound = 'sound/weapons/ship_weapons/leviathan_fire.ogg'
+	ship_gun_sound = 'sound/monofrontier/leviathan_fire.ogg'
 
 /obj/machinery/ship_gun/leviathan
 	name = "Leviathan"
-	icon = 'icons/obj/ship_weapons/leviathan.dmi'
+	icon = 'icons/monofrontier/ship_weapons/leviathan.dmi'
 	pixel_x = -48
 	pixel_y = -48
 	ship_arc = 45
@@ -105,7 +105,7 @@
 
 /obj/machinery/ship_gun/paladin
 	name = "Paladin"
-	icon = 'icons/obj/ship_weapons/paladin.dmi'
+	icon = 'icons/monofrontier/ship_weapons/paladin.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 60
@@ -115,16 +115,16 @@
 
 /obj/machinery/ship_gun/prometheus
 	name = "Prometheus"
-	icon = 'icons/obj/ship_weapons/prometheus.dmi'
+	icon = 'icons/monofrontier/ship_weapons/prometheus.dmi'
 	pixel_x = -16
 	pixel_y = -16
 	ship_round_type = /obj/projectile/ship_round/prometheus
 	ship_cooldown = 12 SECONDS
-	ship_gun_sound = 'sound/weapons/ship_weapons/ship_perforator.ogg'
+	ship_gun_sound = 'sound/monofrontier/ship_perforator.ogg'
 
 /obj/machinery/ship_gun/rac_30_draupnir
 	name = "RAC-30"
-	icon = 'icons/obj/ship_weapons/rac_30_draupnir.dmi'
+	icon = 'icons/monofrontier/ship_weapons/rac_30_draupnir.dmi'
 	pixel_x = -16
 	pixel_y = -16
 	ship_arc = 120
@@ -136,7 +136,7 @@
 
 /obj/machinery/ship_gun/sandbox
 	name = "Sandbox"
-	icon = 'icons/obj/ship_weapons/sandbox.dmi'
+	icon = 'icons/monofrontier/ship_weapons/sandbox.dmi'
 	pixel_x = -56
 	pixel_y = -56
 	ship_arc = 10
@@ -147,7 +147,7 @@
 
 /obj/machinery/ship_gun/scylla
 	name = "Scylla"
-	icon = 'icons/obj/ship_weapons/scylla.dmi'
+	icon = 'icons/monofrontier/ship_weapons/scylla.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 10
@@ -167,7 +167,7 @@
 
 /obj/machinery/ship_gun/t241
 	name = "T241"
-	icon = 'icons/obj/ship_weapons/t241.dmi'
+	icon = 'icons/monofrontier/ship_weapons/t241.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_round_type = /obj/projectile/ship_round/t241
@@ -178,29 +178,29 @@
 
 /obj/machinery/ship_gun/tartarus
 	name = "Tartarus"
-	icon = 'icons/obj/ship_weapons/tartarus.dmi'
+	icon = 'icons/monofrontier/ship_weapons/tartarus.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 10
 	ship_round_type = /obj/projectile/ship_round/tartarus
 	ship_cooldown = 200 SECONDS
-	ship_gun_sound = 'sound/weapons/ship_weapons/leviathan_fire.ogg'
+	ship_gun_sound = 'sound/monofrontier/leviathan_fire.ogg'
 
 /obj/machinery/ship_gun/thanatos
 	name = "Thanatos"
-	icon = 'icons/obj/ship_weapons/thanatos.dmi'
+	icon = 'icons/monofrontier/ship_weapons/thanatos.dmi'
 	pixel_x = -48
 	pixel_y = -48
 	ship_arc = 10
 	ship_round_type = /obj/projectile/ship_round/thanatos
 	ship_cooldown = 300 SECONDS
 	ship_burst = 2
-	ship_gun_sound = 'sound/weapons/ship_weapons/leviathan_fire.ogg'
+	ship_gun_sound = 'sound/monofrontier/leviathan_fire.ogg'
 	ship_burst_delay = 2 SECONDS
 
 /obj/machinery/ship_gun/vanquisher
 	name = "Vanquisher"
-	icon = 'icons/obj/ship_weapons/vanquisher.dmi'
+	icon = 'icons/monofrontier/ship_weapons/vanquisher.dmi'
 	pixel_x = -32
 	pixel_y = -32
 	ship_arc = 60
