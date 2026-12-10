@@ -170,14 +170,14 @@
 	SIGNAL_HANDLER
 	H.remove_status_effect(STATUS_EFFECT_BURNT_WINGS)
 
-/// Не даём менять аксессуар тела, пока крылья сгорели.
+/// Blocks body accessory changes while the wings are burnt.
 /datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
 	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
-/// То же для усиков.
+/// Same as above, for head accessories.
 /datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
 	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
@@ -249,24 +249,28 @@
 		H.heal_overall_damage(COCON_HEAL_AMOUNT, COCON_HEAL_AMOUNT)
 	return ..()
 
-
-/// Сгоревшие крылья: запоминает старые аксессуары, ставит "сгоревшие" и возвращает всё при снятии.
+/// Burnt wings: remembers the old accessories, swaps in the burnt ones and restores everything on removal.
 /datum/status_effect/burnt_wings
 	id = "burnt_wings"
 	alert_type = null
-	var/old_body_accessory /// Прежний аксессуар тела, чтобы вернуть в on_remove().
-	var/old_head_accessory /// Прежний стиль усиков (ha_style).
-	var/restoring = FALSE /// Пока TRUE — эффект сам меняет внешность, и хендлеры её не блокируют.
+	/// Previous body accessory, restored in on_remove().
+	var/old_body_accessory
+	/// Previous head accessory style (ha_style).
+	var/old_head_accessory
+	/// While TRUE the effect itself is changing the appearance, so the signal handlers don't block it.
+	var/restoring = FALSE
 
-/// Применяет сгоревшую внешность и запоминает старую. На не-людей не вешается.
 /datum/status_effect/burnt_wings/on_creation(mob/living/new_owner, ...)
 	. = ..()
 	var/mob/living/carbon/human/burnt_moth = new_owner
 	if(!istype(burnt_moth))
 		return
 	restoring = TRUE
-	var/datum/body_accessory/current = burnt_moth.body_accessory
-	if(current && current != GLOB.body_accessory_by_name["Burnt Off Wings"])
+	// The organ is the source of truth: update_wing_layer() draws from it,
+	// while the mob's field may be stale after change_body_accessory().
+	var/obj/item/organ/external/wing/wing_organ = burnt_moth.get_organ(BODY_ZONE_WING)
+	var/datum/body_accessory/current = wing_organ?.body_accessory || burnt_moth.body_accessory
+	if(current && current.name != "Burnt Off Wings")
 		old_body_accessory = current.name
 	var/obj/item/organ/external/head/head_organ = burnt_moth.get_organ(BODY_ZONE_HEAD)
 	old_head_accessory = head_organ?.ha_style
@@ -275,7 +279,7 @@
 	burnt_moth.change_body_accessory("Burnt Off Wings", burnt_moth)
 	restoring = FALSE
 
-/// Возвращает ниану прежние крылья и усики.
+/// Restores the moth's previous wings and antennae.
 /datum/status_effect/burnt_wings/on_remove()
 	var/mob/living/carbon/human/recovering_moth = owner
 	if(istype(recovering_moth))

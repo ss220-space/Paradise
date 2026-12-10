@@ -143,6 +143,8 @@ GLOBAL_LIST_EMPTY(body_accessory_by_species)
 	allowed_species = list(SPECIES_MOTH)
 	has_behind = TRUE
 	var/open_icon = 'icons/mob/sprite_accessories/moth/moth_wingsopen.dmi'
+	/// X offset of the spread-wings overlay.
+	var/open_pixel_x = -22
 
 /datum/body_accessory/wing/plain
 

@@ -951,7 +951,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	var/pixel_x_offset = wings.pixel_x_offset
 	if(!HAS_TRAIT(src, TRAIT_BURNT_WINGS) && wings_open)
 		wings_icon_file = wings.open_icon
-		pixel_x_offset = -22
+		pixel_x_offset = wings.open_pixel_x
 
 	var/icon/wings_icon = new /icon(wings_icon_file, wings.icon_state)
 	if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
