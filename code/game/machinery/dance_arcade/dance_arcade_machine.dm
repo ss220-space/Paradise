@@ -825,7 +825,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 	scheduled_timers += finish_timer_id
 
 	var/mode_label = party_id ? "Матч в пати" : "Одиночный заезд"
-	audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] запускает уровень «[selected_track.track_name]» ([mode_label])!"))
+	audible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] запуска[PLUR_ET_YUT(src)] уровень \"[selected_track.track_name]\" ([mode_label])!"))
 
 	active_sessions[linked_pad]["voice_muted"] = FALSE
 	next_note_index = 1
