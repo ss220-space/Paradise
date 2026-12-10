@@ -275,6 +275,7 @@
 	var/obj/item/organ/external/head/head_organ = burnt_moth.get_organ(BODY_ZONE_HEAD)
 	old_head_accessory = head_organ?.ha_style
 	burnt_moth.wings_open = FALSE
+	ADD_TRAIT(burnt_moth, TRAIT_BURNT_WINGS, STATUS_EFFECT_BURNT_WINGS)
 	burnt_moth.change_head_accessory("Burnt Off Antennae")
 	burnt_moth.change_body_accessory("Burnt Off Wings", burnt_moth)
 	restoring = FALSE
@@ -291,6 +292,7 @@
 				wing_organ.body_accessory = GLOB.body_accessory_by_name[old_body_accessory]
 		if(old_head_accessory && SSaccessories.head_accessory_list[old_head_accessory])
 			recovering_moth.change_head_accessory(old_head_accessory)
+		REMOVE_TRAIT(recovering_moth, TRAIT_BURNT_WINGS, STATUS_EFFECT_BURNT_WINGS)
 		recovering_moth.wings_open = FALSE
 		recovering_moth.update_body()
 		recovering_moth.update_wing_layer()
