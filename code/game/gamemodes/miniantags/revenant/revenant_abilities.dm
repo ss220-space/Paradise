@@ -242,6 +242,8 @@
 	cooldown_time = min(cooldown_time + cooldown_increase_per_level, max_cooldown)
 	if(custom_handler != spell_handlers[type])
 		QDEL_NULL(custom_handler)
+	name = "[title] [initial(name)]([cast_amount])"
+	build_all_button_icons(UPDATE_BUTTON_NAME)
 	custom_handler = create_new_handler()
 
 //Overload Light: Breaks a light that's online and sends out lightning bolts to all nearby people.
@@ -846,7 +848,7 @@
 	if(target != original)
 		return FALSE
 	. = ..()
-	var/sound/jumpscare = SFX_REV_HALLUCINATIONS(SFX_REV_HALLUCINATIONS)
+	var/sound/jumpscare = get_sfx(SFX_REV_HALLUCINATIONS)
 	SEND_SOUND(target, jumpscare)
 	var/mob/living/carbon/human/mobtarget = target
 	mobtarget.apply_status_effect(/datum/status_effect/cursed_flame, jitter, firer)

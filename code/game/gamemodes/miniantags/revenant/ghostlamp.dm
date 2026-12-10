@@ -78,7 +78,6 @@
 		return
 	var/mob/living/simple_animal/hostile/wisp/wisp = pick(wisps)
 	wisp.Click(location, control, params)
-	current_wisps--
 	LAZYREMOVE(wisps, wisp)
 
 /obj/structure/revenant_lamp/CanAllowThrough(atom/movable/mover, border_dir)
@@ -144,12 +143,26 @@
 	obj_damage = 15
 	del_on_death = TRUE
 	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB | PASSGLASS | PASSSTRUCTURE | PASSFENCE
+	var/obj/structure/revenant_lamp/lamp
+
+/mob/living/simple_animal/hostile/wisp/Initialize(mapload, obj/structure/revenant_lamp/spawner)
+	. = ..()
+	lamp = spawner
 
 /mob/living/simple_animal/hostile/wisp/Click(location, control, params)
 	. = ..()
 	if(!isobserver(usr) || ckey || QDELETED(src))
 		return
+	var/confirm = tgui_alert(usr, "Вы хотите сыграть за призрачный огонёк?", "Призрачный огонйк.", list("Да", "Нет"))
+	if(confirm != "Да")
+		return
+	lamp?.current_wisps--
 	possess_by_player(usr.key)
+
+/mob/living/simple_animal/hostile/wisp/Destroy()
+	lamp?.current_wisps--
+	lamp = null
+	. = ..()
 
 /mob/living/simple_animal/hostile/wisp/get_ru_names()
 	return alist(

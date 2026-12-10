@@ -8,11 +8,12 @@
 	var/reflectpercent
 	var/suf_beam
 
-/datum/status_effect/revenant_reflection/on_creation(mob/living/new_owner, duration, mob/living/simple_animal/revenant/inflicter, percent)
-	if(duration)
-		duration = duration
+/datum/status_effect/revenant_reflection/on_creation(mob/living/new_owner, c_duration, mob/living/simple_animal/revenant/inflicter, percent)
+	if(c_duration)
+		duration = c_duration
 	reflect_from = inflicter
 	reflectpercent = percent
+	reflect_from.reflection = null
 	reflect_from.reflection = src
 	. = ..()
 	suf_beam = owner.Beam(reflect_from, "sufferline", 'icons/effects/revenant.dmi')
