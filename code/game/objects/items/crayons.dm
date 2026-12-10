@@ -17,10 +17,12 @@
 #define SPRAYCAN_TILE_SIZE 32
 #define SPRAYCAN_HALF_TILE 16
 #define SPRAYCAN_ALLOWED_CHARS "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?-_+:;/\\()\[\]#@%&~"
+#define SPRAYCAN_FACE_SPRAY_COST 10
 
 #define NORMAL_CRAYONS_USES 42
-#define BETTER_CRAYONS_USES 60 //0 for unlimited uses
+#define BETTER_CRAYONS_USES 60
 #define SINGLEUSE_CRAYONS_USES 1
+
 /obj/item/toy/crayon
 	name = "crayon"
 	desc = "Разноцветный восковой мелок. Выглядит аппетитно. Ммм..."
@@ -85,14 +87,29 @@
 		"prolizard",
 		"no_cake",
 	)
-	var/list/letters = list("a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z")
+	var/list/letters = list("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z")
 	var/uses = NORMAL_CRAYONS_USES
 	var/instant = 0
-	var/colourName = "red" //for updateIcon purposes
-	var/dat = {"<!DOCTYPE html><meta charset="UTF-8">"}
+	var/colourName = "red"
 	var/busy = FALSE
 	var/list/validSurfaces = list(/turf/simulated/floor)
 	var/can_change_colour = FALSE
+	/// Whether this crayon belongs to a mime (toggles white/black)
+	var/is_mime = FALSE
+	/// Current drawing mode (text, letters, graffiti, or rune)
+	var/spray_mode = SPRAYCAN_MODE_GRAFFITI
+	/// Text string queued for sequential character drawing
+	var/spray_text = "nt"
+	/// Font family name used when drawing text characters
+	var/spray_font = "Arial"
+	/// 1-based index of the next character in spray_text
+	var/text_index = 1
+	/// Whether text_index wraps back to 1 after reaching the end of spray_text
+	var/loop_text = TRUE
+	/// Rotation angle in degrees applied to decals
+	var/rotation = 0
+	/// Scale multiplier applied to decals
+	var/scale = 1
 
 /obj/item/toy/crayon/get_ru_names()
 	return alist(
@@ -110,79 +127,119 @@
 
 /obj/item/toy/crayon/Initialize(mapload)
 	. = ..()
-	drawtype = pick(pick(graffiti), pick(letters), "rune[rand(1, 8)]")
+	drawtype = pick(graffiti)
 
-/obj/item/toy/crayon/attack_self(mob/living/user as mob)
-	update_window(user)
+/obj/item/toy/crayon/attack_self(mob/living/user)
+	ui_interact(user)
 
-/obj/item/toy/crayon/proc/update_window(mob/living/user as mob)
-	dat += "<center><h2>Выбрано: [drawtype]</h2><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_letter'>Случайная буква</a><a href='byond://?src=[UID()];type=letter'>Выбрать букву</a>"
-	dat += "<hr>"
-	dat += "<h3>Руны:</h3><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_rune'>Случайная руна</a>"
-	for(var/i = 1; i <= 8; i++)
-		dat += "<a href='byond://?src=[UID()];type=rune[i]'>Руна [i]</a>"
-		if(!((i + 1) % 3))
-			dat += "<br>"
-	dat += "<hr>"
-	graffiti.Find(null)
-	dat += "<h3>Граффити:</h3><br>"
-	dat += "<a href='byond://?src=[UID()];type=random_graffiti'>Случайное граффити</a>"
-	var/c = 1
-	for(var/T in graffiti)
-		dat += "<a href='byond://?src=[UID()];type=[T]'>[T]</a>"
-		if(!((c + 1) % 3))
-			dat += "<br>"
-		c++
-	dat += "<hr>"
-	var/datum/browser/popup = new(user, "crayon", declent_ru(NOMINATIVE), 300, 500)
-	popup.set_content(dat)
-	popup.open()
-	dat = {"<meta charset="UTF-8">"}
+/obj/item/toy/crayon/ui_state(mob/user)
+	return GLOB.inventory_state
 
-/obj/item/toy/crayon/Topic(href, href_list, hsrc)
-	var/temp = "a"
-	switch(href_list["type"])
+/obj/item/toy/crayon/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Crayon", DECLENT_RU_CAP(src, NOMINATIVE))
+		ui.open()
+
+/obj/item/toy/crayon/ui_static_data(mob/user)
+	var/list/data = list()
+	data["can_change_colour"] = can_change_colour
+	data["is_mime"] = is_mime
+	data["graffiti_list"] = graffiti
+	data["rune_list"] = list("rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "rune7", "rune8")
+	data["valid_letters"] = letters
+	return data
+
+/obj/item/toy/crayon/ui_data(mob/user)
+	var/list/data = list()
+	data["drawtype"] = drawtype
+	data["colour"] = colour
+	data["spray_mode"] = spray_mode
+	data["spray_text"] = spray_text
+	data["text_index"] = text_index
+	data["rotation"] = rotation
+	data["scale"] = scale
+	return data
+/obj/item/toy/crayon/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
 		if("random_letter")
-			temp = pick(letters)
-		if("letter")
-			temp = tgui_input_list(usr, "Выберите букву.", "Мелки", letters)
+			drawtype = pick(letters)
+			spray_mode = SPRAYCAN_MODE_LETTERS
+			return TRUE
+
 		if("random_rune")
-			temp = "rune[rand(1,10)]"
+			drawtype = "rune[rand(1, 8)]"
+			spray_mode = SPRAYCAN_MODE_RUNE
+			return TRUE
+
 		if("random_graffiti")
-			temp = pick(graffiti)
-		else
-			temp = href_list["type"]
-	if(INCAPACITATED_IGNORING(usr, NONE) || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED) || !usr.is_in_active_hand(src))
-		return
-	drawtype = temp
-	update_window(usr)
+			drawtype = pick(graffiti)
+			spray_mode = SPRAYCAN_MODE_GRAFFITI
+			return TRUE
 
-/obj/item/toy/crayon/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
-	if(!proximity_flag)
+		if("select_drawtype")
+			var/picked = params["drawtype"]
+			var/static/list/valid_runes = list("rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "rune7", "rune8")
+			if(istext(picked) && ((picked in graffiti) || (picked in letters) || (picked in valid_runes)))
+				drawtype = picked
+			return TRUE
+
+		if("set_rotation")
+			var/new_angle = text2num(params["rotation"])
+			if(!isnull(new_angle))
+				rotation = clamp(round(new_angle), SPRAYCAN_MIN_ANGLE, SPRAYCAN_MAX_ANGLE)
+			return TRUE
+
+		if("set_scale")
+			var/new_scale = text2num(params["scale"])
+			if(!isnull(new_scale))
+				scale = clamp(round(new_scale, SPRAYCAN_SCALE_STEP), SPRAYCAN_MIN_SCALE, SPRAYCAN_MAX_SCALE)
+			return TRUE
+
+		if("set_mode")
+			var/new_mode = params["mode"]
+			if(new_mode in list(SPRAYCAN_MODE_TEXT, SPRAYCAN_MODE_LETTERS, SPRAYCAN_MODE_GRAFFITI, SPRAYCAN_MODE_RUNE))
+				spray_mode = new_mode
+				if(spray_mode == SPRAYCAN_MODE_RUNE && !findtext(drawtype, "rune"))
+					drawtype = "rune1"
+				else if(spray_mode == SPRAYCAN_MODE_GRAFFITI && !(drawtype in graffiti))
+					drawtype = graffiti[1]
+				else if(spray_mode == SPRAYCAN_MODE_LETTERS && !(drawtype in letters))
+					drawtype = letters[1]
+			return TRUE
+
+		if("set_text")
+			spray_text = sanitize_spray_text(params["text"])
+			text_index = 1
+			advance_to_drawable_char()
+			return TRUE
+
+		if("change_color")
+			if(is_mime)
+				colour = (colour != COLOR_WHITE) ? COLOR_WHITE : COLOR_BLACK
+				return TRUE
+			if(can_change_colour)
+				var/new_color = tgui_input_color(usr, "Выберите цвет мелка.", "Цвет мелка", colour)
+				if(!isnull(new_color) && ui_status(usr, state) == UI_INTERACTIVE)
+					colour = new_color
+				return TRUE
+
+/obj/item/toy/crayon/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	if(!proximity_flag || busy)
 		return
 
-	if(busy)
-		return
+	if(isobj(target) && !target.density && target.level == 1)
+		target = get_turf(target)
 
 	if(is_type_in_list(target, validSurfaces))
-		var/temp = "rune"
-		if(letters.Find(drawtype))
-			temp = "letter"
-		else if(graffiti.Find(drawtype))
-			temp = "graffiti"
-		to_chat(user, span_notice("Вы начинаете рисовать на [target.declent_ru(PREPOSITIONAL)]."))
+		to_chat(user, span_notice("Вы начинаете рисовать мелком."))
 		busy = TRUE
 		if(instant || do_after(user, 5 SECONDS * toolspeed, target, category = DA_CAT_TOOL))
-			var/obj/effect/decal/cleanable/crayon/C = new /obj/effect/decal/cleanable/crayon(target, colour, drawtype, temp)
-			C.add_hiddenprint(user)
-			to_chat(user, span_notice("Вы закончили рисовать."))
-			if(uses)
-				uses--
-				if(!uses)
-					to_chat(user, span_danger("Вы полностью изрисовали [declent_ru(ACCUSATIVE)]!"))
-					qdel(src)
+			spray_surface(target, user, click_parameters)
 		busy = FALSE
 
 /obj/item/toy/crayon/attack(mob/living/target, mob/living/carbon/human/user, params, def_zone, skip_attack_anim = FALSE)
@@ -314,7 +371,6 @@
 		INSTRUMENTAL = "фиолетовым мелком",
 		PREPOSITIONAL = "фиолетовом мелке",
 	)
-
 /obj/item/toy/crayon/random/Initialize(mapload)
 	. = ..()
 	icon_state = pick(list("crayonred", "crayonorange", "crayonyellow", "crayongreen", "crayonblue", "crayonpurple"))
@@ -440,6 +496,7 @@
 	colourName = "mime"
 	uses = BETTER_CRAYONS_USES
 	dye_color = DYE_MIME
+	is_mime = TRUE
 
 /obj/item/toy/crayon/mime/get_ru_names()
 	return alist(
@@ -450,25 +507,6 @@
 		INSTRUMENTAL = "мелком мима",
 		PREPOSITIONAL = "мелке мима",
 	)
-
-/obj/item/toy/crayon/mime/attack_self(mob/living/user as mob)
-	update_window(user)
-
-/obj/item/toy/crayon/mime/update_window(mob/living/user as mob)
-	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Изменить цвет</a></center>"
-	..()
-
-/obj/item/toy/crayon/mime/Topic(href, href_list[])
-	if(!Adjacent(usr) || INCAPACITATED_IGNORING(usr, NONE))
-		return
-	if(href_list["color"])
-		if(colour != COLOR_WHITE)
-			colour = COLOR_WHITE
-		else
-			colour = COLOR_BLACK
-		update_window(usr)
-	else
-		..()
 
 /obj/item/toy/crayon/rainbow
 	name = "rainbow crayon"
@@ -489,25 +527,6 @@
 		PREPOSITIONAL = "радужном мелке",
 	)
 
-/obj/item/toy/crayon/rainbow/attack_self(mob/living/user as mob)
-	update_window(user)
-
-/obj/item/toy/crayon/rainbow/update_window(mob/living/user as mob)
-	dat += "<center><span style='border:1px solid #161616; background-color: [colour];'>&nbsp;&nbsp;&nbsp;</span><a href='byond://?src=[UID()];color=1'>Изменить цвет</a></center>"
-	..()
-
-/obj/item/toy/crayon/rainbow/Topic(href, href_list[])
-	if(!Adjacent(usr) || INCAPACITATED_IGNORING(usr, NONE))
-		return
-	if(href_list["color"])
-		var/temp = tgui_input_color(usr, "Выберите цвет.", "Цвет мелка")
-		if(isnull(temp))
-			return
-		colour = temp
-		update_window(usr)
-	else
-		..()
-
 /obj/item/toy/crayon/spraycan
 	name = "Nanotrasen-brand Rapid Paint Applicator"
 	desc = "Металлический аэрозольный баллончик с быстрой краской производства \"Нанотрейзен\"."
@@ -522,12 +541,6 @@
 		"Blue Flame" = "welding_blueflame",
 		"White Flame" = "welding_white",
 	)
-	/// Current spraycan drawing mode (text, letters, graffiti, or rune)
-	var/spray_mode = SPRAYCAN_MODE_GRAFFITI
-	/// Text string queued for sequential character spraying
-	var/spray_text = "nt"
-	/// Font family name used when spraying text characters
-	var/spray_font = "Arial"
 	/// Outline style mode applied to sprayed decals and text
 	var/outline_mode = SPRAYCAN_OUTLINE_NONE
 	/// Custom hex color used when outline_mode is set to custom
@@ -541,16 +554,8 @@
 		"Печатный" = "Courier New",
 		"С засечками" = "Times New Roman",
 	)
-	/// 1-based index of the next character in spray_text to be sprayed
-	var/text_index = 1
-	/// Whether text_index wraps back to 1 after reaching the end of spray_text
-	var/loop_text = TRUE
-	/// Rotation angle in degrees applied to sprayed decals
-	var/rotation = 0
-	/// Scale multiplier applied to sprayed decals
-	var/scale = 1
 	/// Maximum paint capacity of the spraycan, captured on Initialize
-	var/max_uses = 42
+	var/max_uses = NORMAL_CRAYONS_USES
 
 /obj/item/toy/crayon/spraycan/get_ru_names()
 	return alist(
@@ -584,8 +589,6 @@
 
 /obj/item/toy/crayon/spraycan/Initialize(mapload)
 	. = ..()
-	if(!(drawtype in graffiti))
-		drawtype = pick(graffiti)
 	max_uses = uses
 	update_icon()
 
@@ -602,12 +605,6 @@
 	toggle_cap(user)
 	return CLICK_ACTION_SUCCESS
 
-/obj/item/toy/crayon/spraycan/attack_self(mob/user)
-	ui_interact(user)
-
-/obj/item/toy/crayon/spraycan/ui_state(mob/user)
-	return GLOB.inventory_state
-
 /obj/item/toy/crayon/spraycan/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -615,31 +612,19 @@
 		ui.open()
 
 /obj/item/toy/crayon/spraycan/ui_static_data(mob/user)
-	var/list/data = list()
-	data["max_uses"] = max_uses
-	data["font_list"] = spray_fonts
-	data["graffiti_list"] = graffiti
-	data["rune_list"] = list("rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "rune7", "rune8")
-	data["valid_letters"] = list("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z")
-	return data
+	. = ..()
+	.["max_uses"] = max_uses
+	.["font_list"] = spray_fonts
 
 /obj/item/toy/crayon/spraycan/ui_data(mob/user)
-	var/list/data = list()
-	data["outline_mode"] = outline_mode
-	data["outline_color"] = outline_color
-	data["resolved_outline_color"] = get_resolved_outline_color()
-	data["spray_font"] = spray_font
-	data["capped"] = capped
-	data["colour"] = colour
-	data["uses"] = uses
-	data["spray_mode"] = spray_mode
-	data["spray_text"] = spray_text
-	data["text_index"] = text_index
-	data["loop_text"] = loop_text
-	data["drawtype"] = drawtype
-	data["rotation"] = rotation
-	data["scale"] = scale
-	return data
+	. = ..()
+	.["outline_mode"] = outline_mode
+	.["outline_color"] = outline_color
+	.["resolved_outline_color"] = get_resolved_outline_color()
+	.["spray_font"] = spray_font
+	.["capped"] = capped
+	.["uses"] = uses
+	.["loop_text"] = loop_text
 
 /obj/item/toy/crayon/spraycan/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -665,41 +650,6 @@
 				update_icon(UPDATE_OVERLAYS)
 			return TRUE
 
-		if("set_rotation")
-			var/new_angle = text2num(params["rotation"])
-			if(!isnull(new_angle))
-				rotation = clamp(round(new_angle), SPRAYCAN_MIN_ANGLE, SPRAYCAN_MAX_ANGLE)
-			return TRUE
-
-		if("set_scale")
-			var/new_scale = text2num(params["scale"])
-			if(!isnull(new_scale))
-				scale = clamp(round(new_scale, SPRAYCAN_SCALE_STEP), SPRAYCAN_MIN_SCALE, SPRAYCAN_MAX_SCALE)
-			return TRUE
-
-		if("set_mode")
-			var/new_mode = params["mode"]
-			if(new_mode in list(SPRAYCAN_MODE_TEXT, SPRAYCAN_MODE_LETTERS, SPRAYCAN_MODE_GRAFFITI, SPRAYCAN_MODE_RUNE))
-				spray_mode = new_mode
-				if(spray_mode == SPRAYCAN_MODE_RUNE && !findtext(drawtype, "rune"))
-					drawtype = "rune1"
-				else if(spray_mode == SPRAYCAN_MODE_GRAFFITI && !(drawtype in graffiti))
-					drawtype = graffiti[1]
-				else if(spray_mode == SPRAYCAN_MODE_LETTERS && !(drawtype in letters))
-					drawtype = letters[1]
-			return TRUE
-
-		if("set_text")
-			spray_text = sanitize_spray_text(params["text"])
-			text_index = 1
-			advance_to_drawable_char()
-			return TRUE
-
-		if("random_letter")
-			drawtype = pick(letters)
-			spray_mode = SPRAYCAN_MODE_LETTERS
-			return TRUE
-
 		if("set_index")
 			var/new_idx = text2num(params["index"])
 			var/text_len = length_char(spray_text)
@@ -709,23 +659,6 @@
 
 		if("toggle_loop")
 			loop_text = !loop_text
-			return TRUE
-
-		if("select_drawtype")
-			var/picked = params["drawtype"]
-			var/static/list/valid_runes = list("rune1", "rune2", "rune3", "rune4", "rune5", "rune6", "rune7", "rune8")
-			if(istext(picked) && ((picked in graffiti) || (picked in letters) || (picked in valid_runes)))
-				drawtype = picked
-			return TRUE
-
-		if("random_graffiti")
-			drawtype = pick(graffiti)
-			spray_mode = SPRAYCAN_MODE_GRAFFITI
-			return TRUE
-
-		if("random_rune")
-			drawtype = "rune[rand(1, 8)]"
-			spray_mode = SPRAYCAN_MODE_RUNE
 			return TRUE
 
 		if("set_font")
@@ -771,7 +704,7 @@
  *
  * Returns: Sanitized UTF-8 string capped at SPRAYCAN_MAX_TEXT_LENGTH characters.
  */
-/obj/item/toy/crayon/spraycan/proc/sanitize_spray_text(raw_text)
+/obj/item/toy/crayon/proc/sanitize_spray_text(raw_text)
 	if(!istext(raw_text))
 		return ""
 	var/static/regex/allowed_chars = regex(@"[^a-zA-Zа-яА-ЯёЁ0-9 .,!?\-_+:;/\\\(\)\[\]#@%&~]", "g")
@@ -782,7 +715,7 @@
  * Advances text_index forward until it points to a non-space character or reaches the end of spray_text.
  * Wraps back to index 1 if loop_text is enabled.
  */
-/obj/item/toy/crayon/spraycan/proc/advance_to_drawable_char()
+/obj/item/toy/crayon/proc/advance_to_drawable_char()
 	var/cached_text = spray_text
 	var/text_len = length_char(cached_text)
 	if(!text_len)
@@ -805,7 +738,7 @@
 /**
  * Increments text_index after spraying a character, wrapping if loop_text is active, and skips trailing spaces.
  */
-/obj/item/toy/crayon/spraycan/proc/step_next_char()
+/obj/item/toy/crayon/proc/step_next_char()
 	var/text_len = length_char(spray_text)
 	if(!text_len)
 		return
@@ -848,10 +781,10 @@
 		return
 
 	if(iscarbon(target))
-		if(uses < 10)
+		if(uses < SPRAYCAN_FACE_SPRAY_COST)
 			to_chat(user, span_warning("В баллончике недостаточно краски!"))
 			return
-		uses -= 10
+		uses -= SPRAYCAN_FACE_SPRAY_COST
 		var/mob/living/carbon/human/victim = target
 		user.visible_message(
 			span_danger("[user] распыля[PLUR_ET_YUT(user)] краску из [declent_ru(GENITIVE)] прямо в лицо [victim]!"),
@@ -867,19 +800,10 @@
 			qdel(src)
 		return
 
-	if(is_window(target))
-		target.balloon_alert_to_viewers("закрашивание")
-		if(!do_after(user, 5 SECONDS, target, NONE))
-			return
-		if(!can_paint(target, user))
-			return
-		SEND_SIGNAL(target, COMSIG_OBJ_PAINTED, colour)
-		draw_paint(user)
-		return
-
 	if(isobj(target) && !iseffect(target) && !target.invisibility)
 		to_chat(user, span_notice("У этого предмета нет специальных вариантов покраски. Используйте ПКМ, чтобы закрасить его выбранным цветом."))
 
+/// Handles right-click solid painting of objects, containers, and walls.
 /obj/item/toy/crayon/spraycan/pre_attack_secondary(atom/target, mob/living/user, list/modifiers, list/attack_modifiers)
 	if(!Adjacent(user) || !target.Adjacent(user))
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
@@ -919,15 +843,16 @@
  *
  * Arguments:
  * * target - Target turf or existing crayon decal clicked by the user.
- * * user - Mob operating the spraycan.
- * * modifiers - Click parameter list containing ICON_X and ICON_Y offsets.
+ * * user - Mob operating the crayon or spraycan.
+ * * modifiers - Click parameter list or URL param string containing ICON_X and ICON_Y offsets.
  */
-/obj/item/toy/crayon/spraycan/proc/spray_surface(atom/target, mob/user, list/modifiers)
+/obj/item/toy/crayon/proc/spray_surface(atom/target, mob/user, list/modifiers)
 	var/turf/target_turf = get_turf(target)
-	if(istext(modifiers))
-		modifiers = params2list(modifiers)
 	if(!target_turf)
 		return
+	if(istext(modifiers))
+		modifiers = params2list(modifiers)
+
 	var/click_x = 0
 	var/click_y = 0
 	var/offset_x = isturf(target) ? 0 : target.pixel_x
@@ -982,22 +907,25 @@
 		if(SPRAYCAN_MODE_TEXT)
 			var/text_len = length_char(spray_text)
 			if(!text_len || text_index < 1 || text_index > text_len)
-				to_chat(user, span_warning("Введите текст в меню баллончика!"))
+				to_chat(user, span_warning("Введите текст в меню!"))
 				return
 			var/char = copytext_char(spray_text, text_index, text_index + 1)
 			if(char == " ")
 				advance_to_drawable_char()
 				char = copytext_char(spray_text, text_index, text_index + 1)
 				if(char == " ")
-					to_chat(user, span_warning("Введите хотя бы один символ в меню баллончика."))
+					to_chat(user, span_warning("Введите хотя бы один символ в меню."))
 					return
 			chosen_state = null
 			decal_name = "letter"
 			text_char = char
 			step_next_char()
 
-	var/resolved_outline_color = get_resolved_outline_color()
+	var/resolved_outline_color = null
 	var/final_rotation = rotation
+	if(istype(src, /obj/item/toy/crayon/spraycan))
+		var/obj/item/toy/crayon/spraycan/can = src
+		resolved_outline_color = can.get_resolved_outline_color()
 	if(text_char)
 		final_rotation += pick(-1, 1) * rand(3, 8)
 
@@ -1006,7 +934,16 @@
 	decal.pixel_y = click_y
 
 	decal.add_hiddenprint(user)
-	draw_paint(user)
+	if(istype(src, /obj/item/toy/crayon/spraycan))
+		var/obj/item/toy/crayon/spraycan/can = src
+		can.draw_paint(user)
+	else
+		to_chat(user, span_notice("Вы закончили рисовать."))
+		if(uses)
+			uses--
+			if(!uses)
+				to_chat(user, span_danger("Вы полностью изрисовали [declent_ru(ACCUSATIVE)]!"))
+				qdel(src)
 	SStgui.update_uis(src)
 
 /obj/item/toy/crayon/spraycan/update_overlays()
@@ -1015,6 +952,7 @@
 	I.color = colour
 	. += I
 
+/// Consumes one charge from the spraycan, plays the spray sound, and deletes the item when empty.
 /obj/item/toy/crayon/spraycan/proc/draw_paint(mob/living/user)
 	uses--
 	if(loc == user)
@@ -1023,6 +961,7 @@
 		to_chat(user, span_warning("Вы израсходовали [declent_ru(ACCUSATIVE)]!"))
 		qdel(src)
 
+/// Validates whether the target object can be painted with the spraycan.
 /obj/item/toy/crayon/spraycan/proc/can_paint(obj/object, mob/living/user)
 	if(capped)
 		to_chat(user, span_warning("Вы не можете раскрасить [object.declent_ru(ACCUSATIVE)], если крышка баллона краски закрыта!"))
@@ -1071,6 +1010,7 @@
 #undef SPRAYCAN_TILE_SIZE
 #undef SPRAYCAN_HALF_TILE
 #undef SPRAYCAN_ALLOWED_CHARS
+#undef SPRAYCAN_FACE_SPRAY_COST
 #undef SPRAYCAN_OUTLINE_DARK
 #undef SPRAYCAN_OUTLINE_LIGHT
 #undef SPRAYCAN_OUTLINE_NONE

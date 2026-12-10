@@ -99,8 +99,8 @@
 			break
 		current_turf = get_turf(puff_decal)
 		puff_decal.reagents.reaction(current_turf)
-		for(var/atom/T in current_turf)
-			puff_decal.reagents.reaction(T)
+		for(var/atom/atom_on_turf as anything in current_turf)
+			puff_decal.reagents.reaction(atom_on_turf)
 		sleep(3)
 	qdel(puff_decal)
 
