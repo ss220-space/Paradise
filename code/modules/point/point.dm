@@ -60,7 +60,7 @@
 	pointed_atom_appearance.blend_mode = BLEND_INSET_OVERLAY
 	pointed_atom_appearance.appearance_flags |= KEEP_TOGETHER
 	pointed_atom_appearance.plane = thought_bubble.plane
-	pointed_atom_appearance.layer = thought_bubble.layer + 0.01
+	pointed_atom_appearance.layer = POINTED_ATOM_LAYER
 	pointed_atom_appearance.pixel_w = 0
 	pointed_atom_appearance.pixel_z = 0
 	thought_bubble.overlays += pointed_atom_appearance
@@ -74,7 +74,7 @@
 		var/mutable_appearance/point_visual = mutable_appearance(
 			'icons/mob/screen_gen.dmi',
 			"arrow",
-			thought_bubble.layer + 0.02
+			ARROW_BUBBLE_LAYER
 		)
 
 		point_visual.pixel_z = 7
