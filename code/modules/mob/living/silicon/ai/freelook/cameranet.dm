@@ -115,12 +115,39 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 	majorChunkChange(c, 1)
 	SEND_SIGNAL(src, COMSIG_CAMERANET_CAMERA_ADDED, c)
 
+/// Returns working cameras whose view reaches the area around the given eye.
+/datum/cameranet/proc/get_cameras_in_view(mob/camera/aiEye/eye, view_range)
+	var/list/obj/machinery/camera/cameras_in_view = list()
+	if(QDELETED(eye))
+		return cameras_in_view
+
+	var/turf/eye_turf = get_turf(eye)
+	if(!eye_turf)
+		return cameras_in_view
+
+	var/list/eye_area = range(view_range, eye_turf)
+
+	for(var/datum/camerachunk/chunk as anything in eye.visibleCameraChunks)
+		for(var/z_key in chunk.cameras)
+			for(var/obj/machinery/camera/camera as anything in chunk.cameras[z_key])
+				if(!camera.can_use() || (camera in cameras_in_view))
+					continue
+				// The camera's own view has to reach into the eye's screen area.
+				if(get_dist(camera, eye_turf) > camera.view_range + view_range)
+					continue
+				if(!length(camera.camera_see() & eye_area))
+					continue
+				cameras_in_view[camera] = TRUE
+
+	return cameras_in_view
+
 // Used for Cyborg cameras. Since portable cameras can be in ANY chunk.
 
 /datum/cameranet/proc/updatePortableCamera(obj/machinery/camera/c)
 	if(c.can_use())
 		majorChunkChange(c, 1)
 		c.update_computers_watched_by()
+		SEND_SIGNAL(src, COMSIG_CAMERANET_CAMERA_UPDATED, c)
 	//else
 	//	majorChunkChange(c, 0)
 
@@ -134,8 +161,14 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 	if(QDELETED(c) && choice == 1)
 		CRASH("Tried to add a qdeleting camera to the net")
 
+	// The chunks that hold the camera from earlier calls. The ones it is not put into again below are the ones it has left.
+	var/list/datum/camerachunk/left_chunks
+	var/obj/machinery/camera/camera = c
+	if(choice != 2 && istype(camera))
+		left_chunks = camera.camera_chunks?.Copy()
+
 	var/turf/T = get_turf(c)
-	if(T)
+	if(T && choice != 0)
 		var/x1 = max(1, T.x - (CHUNK_SIZE / 2))
 		var/y1 = max(1, T.y - (CHUNK_SIZE / 2))
 		var/x2 = min(world.maxx, T.x + (CHUNK_SIZE / 2))
@@ -147,13 +180,15 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 			for(var/y = y1; y <= y2; y += CHUNK_SIZE)
 				var/datum/camerachunk/chunk = chunkGenerated(x, y, T.z)
 				if(chunk)
-					if(choice == 0)
-						// Remove the camera.
-						chunk.cameras["[T.z]"] -= c
-					else if(choice == 1)
-						// You can't have the same camera in the list twice.
-						chunk.cameras["[T.z]"] |= c
+					if(choice == 1)
+						chunk.add_camera(camera, T.z)
+						LAZYREMOVE(left_chunks, chunk)
 					chunk.hasChanged()
+
+	// A camera is taken out of the chunks that hold it, not the ones around its turf: it may have moved or be in nullspace.
+	for(var/datum/camerachunk/chunk as anything in left_chunks)
+		chunk.remove_camera(camera)
+		chunk.hasChanged()
 
 /// A faster, turf only version of [/datum/cameranet/proc/majorChunkChange]
 /// For use in sensitive code, be careful with it

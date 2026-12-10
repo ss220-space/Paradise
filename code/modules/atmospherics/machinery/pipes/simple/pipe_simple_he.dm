@@ -24,7 +24,7 @@
 	if(location.blocks_air)
 		environment_temperature = location.temperature
 	else
-		var/datum/gas_mixture/environment = location.get_readonly_air()
+		var/datum/gas_mixture/environment = location.get_air()
 		environment_temperature = environment.temperature()
 
 	if(abs(environment_temperature - pipe_air.temperature()) > minimum_temperature_difference)

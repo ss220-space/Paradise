@@ -126,6 +126,9 @@
 /obj/item/organ/external/Initialize(mapload, special = ORGAN_MANIPULATION_NOEFFECT)
 	. = ..()
 
+	if(convertable_children)
+		convertable_children = string_list(convertable_children)
+
 	if(dna?.species)
 		icobase = dna.species.icobase
 		deform = dna.species.deform

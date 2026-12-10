@@ -343,10 +343,7 @@
 /turf/simulated/floor/holofloor/burn_mix_floor
 	name = "Burn-Mix Floor"
 	icon_state = "engine"
-	nitrogen = 0
-	oxygen = 2500
-	temperature = 370
-	toxins = 5000
+	initial_gas_mix = BURNMIX_ATMOS
 
 /obj/structure/table/holotable/has_prints()
 	return FALSE
@@ -495,20 +492,21 @@
 	damage_deflection = 7	// You can't just break it with da foking glass ashtray.
 
 /obj/structure/holohoop/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 
 	if(!isliving(grabbed_thing))
-		return
+		return FALSE
 
 	if(grabber.grab_state < GRAB_NECK)
 		to_chat(grabber, span_warning("You need a better grip to do that!"))
-		return
+		return FALSE
 
 	var/mob/living/target = grabbed_thing
 
 	visible_message(span_warning("[grabber] dunks [target] into [src]!"))
 	target.forceMove(get_turf(src))
 	target.Weaken(10 SECONDS)
+	return TRUE
 
 /obj/structure/holohoop/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)	// Players may use (DISARM|GRAB) intent for pushing each other.

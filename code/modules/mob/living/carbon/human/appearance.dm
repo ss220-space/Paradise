@@ -322,6 +322,11 @@
 	force_update_limbs()
 	return 1
 
+/// Sets the blood colour of this mob and of its species to `colour`.
+/mob/living/carbon/human/proc/set_blood_colour(colour)
+	blood_color = colour
+	dna.species.blood_color = colour
+
 /mob/living/carbon/human/proc/change_skin_tone(tone)
 	if(s_tone == tone || !((dna.species.bodyflags & HAS_SKIN_TONE) || (dna.species.bodyflags & HAS_ICON_SKIN_TONE)))
 		return

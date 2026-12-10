@@ -75,4 +75,6 @@ GLOBAL_LIST_EMPTY(pod_styles_by_type)
 GLOBAL_LIST_EMPTY(loot_tiers)
 
 GLOBAL_LIST_EMPTY(design_names_cached)
+/// One instance of every design, shared by every `/datum/research` (see `get_rnd_designs()`). Never change these designs.
+GLOBAL_LIST_EMPTY(rnd_designs)
 GLOBAL_LIST_EMPTY(design_descs_cached)

@@ -328,6 +328,7 @@
 //HUD layer defines
 
 #define FLASH_LAYER 30
+#define FPV_SIGNAL_BACKDROP_LAYER 30.05
 #define FULLSCREEN_LAYER 30.1
 #define UI_DAMAGE_LAYER 30.2
 #define BLIND_LAYER 30.3

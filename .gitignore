@@ -7,6 +7,7 @@ Thumbs.db
 *.mdme.*
 *.m.dme
 *.test.dme
+*.build.dme
 *.dmb
 *.lk
 *.backup
@@ -113,8 +114,9 @@ paradise.json
 dmdoc.exe
 dmdoc/
 
-# AI assistants
-.claude/
+# AI assistants: local settings stay untracked; shared skills in .claude/skills are tracked
+.claude/*
+!.claude/skills/
 
 # dotenv
 .env

@@ -184,12 +184,26 @@
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))
 		return null
 	var/blood_type = get_blood_type()
-	var/list/blood_data = get_blood_data(blood_type)
-	var/blood_color = LAZYACCESS(blood_data, "blood_color")
+	var/blood_color = get_blood_data_color(blood_type)
 	if(blood_color)
 		return blood_color
 	var/datum/reagent/exotic = GLOB.chemical_reagents_list[blood_type]
 	return exotic?.color
+
+/**
+ * Returns the "blood_color" entry that `get_blood_data(blood_type)` would hold.
+ * An override returns that value for every blood type its mob can bleed, without building the whole blood data.
+ *
+ * Arguments:
+ * * blood_type - the reagent type the mob uses as blood
+ */
+/mob/living/proc/get_blood_data_color(blood_type)
+	var/list/blood_data = get_blood_data(blood_type)
+	return LAZYACCESS(blood_data, "blood_color")
+
+/// The blood data of every reagent a species bleeds holds the species colour.
+/mob/living/carbon/human/get_blood_data_color(blood_type)
+	return dna.species.blood_color
 
 /mob/living/proc/get_blood_data(blood_type)
 	return
@@ -205,7 +219,8 @@
 
 	switch(blood_type)
 		if(/datum/reagent/blood)
-			blood_data["donor"] = src
+			// A weakref, so a blood sample does not keep a deleted donor alive.
+			blood_data["donor"] = WEAKREF(src)
 			blood_data["blood_DNA"] = copytext(dna.unique_enzymes,1,0)
 			var/list/temp_chem = list()
 			for(var/datum/reagent/R in reagents.reagent_list)
