@@ -545,6 +545,9 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 		color = "#0085E5"
 	update_icon(UPDATE_OVERLAYS) //in case bucket's color has been changed in editor or by some deriving buckets
 
+/obj/item/reagent_containers/cup/bucket/add_mixing_trait()
+	return
+
 /obj/item/reagent_containers/cup/bucket/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/toy/crayon/spraycan))
 		add_fingerprint(user)
@@ -734,6 +737,9 @@ GAME_VERB_SRC(/obj/item/reagent_containers/cup/beaker, remove_assembly, usr, "О
 	materials = list(MAT_METAL = 1000, MAT_GLASS = 3500)
 	is_glass = TRUE
 	fill_icon_thresholds = list(30, 60, 100)
+
+/obj/item/reagent_containers/cup/coffeepot/add_mixing_trait()
+	return
 
 /obj/item/reagent_containers/cup/coffeepot/get_ru_names()
 	return alist(
