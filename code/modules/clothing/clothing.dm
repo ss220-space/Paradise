@@ -1353,7 +1353,8 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		var/list/accessory_data = entry
 		if(!ispath(text2path("[accessory_data["type"]]"), /obj/item/clothing/accessory))
 			continue
-		var/obj/item/clothing/accessory/accessory = list_to_object(accessory_data, src)
+		// Made outside the jumpsuit: a uniform_check() that searches its contents (head strips) would find the new accessory itself
+		var/obj/item/clothing/accessory/accessory = list_to_object(accessory_data, null)
 		if(!attach_accessory(accessory))
 			qdel(accessory)
 

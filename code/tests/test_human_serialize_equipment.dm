@@ -4,7 +4,7 @@
 /datum/unit_test/room_test/human_serialize_equipment/Run()
 	var/list/slots = list(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER, ITEM_SLOT_FEET, ITEM_SLOT_GLOVES, ITEM_SLOT_POCKET_LEFT, ITEM_SLOT_LEGCUFFED)
 	var/list/item_types = list(/obj/item/clothing/under/color/grey, /obj/item/clothing/suit/bio_suit, /obj/item/clothing/shoes/color/black, /obj/item/clothing/gloves/color/black, /obj/item/pen, /obj/item/restraints/legcuffs)
-	var/list/accessory_types = list(/obj/item/clothing/accessory/blue, /obj/item/clothing/accessory/medal, /obj/item/clothing/accessory/armguard/syndicate)
+	var/list/accessory_types = list(/obj/item/clothing/accessory/blue, /obj/item/clothing/accessory/medal, /obj/item/clothing/accessory/armguard/syndicate, /obj/item/clothing/accessory/head_strip/captain)
 	var/mob/living/carbon/human/source = allocate(/mob/living/carbon/human)
 	for(var/i in 1 to length(slots))
 		var/item_type = item_types[i]
