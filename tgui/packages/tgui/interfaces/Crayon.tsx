@@ -154,7 +154,7 @@ export const Crayon = () => {
                 {canChangeColor && (
                   <LabeledList.Item label="Цвет">
                     <Button icon="palette" onClick={() => act('change_color')}>
-                      {Boolean(is_mime) ? 'Белый / Чёрный' : 'Выбрать цвет'}
+                      {is_mime ? 'Белый / Чёрный' : 'Выбрать цвет'}
                     </Button>
                   </LabeledList.Item>
                 )}

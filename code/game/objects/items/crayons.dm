@@ -110,6 +110,8 @@
 	var/rotation = 0
 	/// Scale multiplier applied to decals
 	var/scale = 1
+	/// Whether all characters in spray_text have been drawn when loop_text is disabled
+	var/text_finished = FALSE
 
 /obj/item/toy/crayon/get_ru_names()
 	return alist(
@@ -120,6 +122,22 @@
 		INSTRUMENTAL = "восковым мелком",
 		PREPOSITIONAL = "восковом мелке",
 	)
+/**
+ * Returns the outline hex color for decals drawn by this item, or null if unsupported.
+ */
+/obj/item/toy/crayon/proc/get_resolved_outline_color()
+	return null
+
+/**
+ * Consumes one charge after drawing a decal and deletes the item when empty.
+ */
+/obj/item/toy/crayon/proc/consume_draw_use(mob/user)
+	to_chat(user, span_notice("Вы закончили рисовать."))
+	if(uses)
+		uses--
+		if(!uses)
+			to_chat(user, span_danger("Вы полностью изрисовали [declent_ru(ACCUSATIVE)]!"))
+			qdel(src)
 
 /obj/item/toy/crayon/suicide_act(mob/user)
 	user.visible_message(span_suicide("[user] запихива[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] в нос прямо до мозга! Похоже, это попытка самоубийства!"))
@@ -215,6 +233,7 @@
 		if("set_text")
 			spray_text = sanitize_spray_text(params["text"])
 			text_index = 1
+			text_finished = FALSE
 			advance_to_drawable_char()
 			return TRUE
 
@@ -655,10 +674,13 @@
 			var/text_len = length_char(spray_text)
 			if(!isnull(new_idx) && text_len > 0)
 				text_index = clamp(round(new_idx), 1, text_len)
+				text_finished = FALSE
 			return TRUE
 
 		if("toggle_loop")
 			loop_text = !loop_text
+			if(loop_text)
+				text_finished = FALSE
 			return TRUE
 
 		if("set_font")
@@ -686,7 +708,7 @@
  *
  * Returns: Hex color string or null when outline is disabled.
  */
-/obj/item/toy/crayon/spraycan/proc/get_resolved_outline_color()
+/obj/item/toy/crayon/spraycan/get_resolved_outline_color()
 	switch(outline_mode)
 		if(SPRAYCAN_OUTLINE_DARK)
 			return BlendRGB(colour, "#000000", 0.65)
@@ -695,6 +717,9 @@
 		if(SPRAYCAN_OUTLINE_CUSTOM)
 			return outline_color
 	return null
+
+/obj/item/toy/crayon/spraycan/consume_draw_use(mob/user)
+	draw_paint(user)
 
 /**
  * Filters unsupported characters from user-supplied spray text and enforces the maximum length.
@@ -744,8 +769,11 @@
 		return
 	text_index++
 	if(text_index > text_len)
-		text_index = loop_text ? 1 : text_len
-		if(!loop_text)
+		if(loop_text)
+			text_index = 1
+		else
+			text_index = text_len
+			text_finished = TRUE
 			return
 	advance_to_drawable_char()
 
@@ -785,16 +813,24 @@
 			to_chat(user, span_warning("В баллончике недостаточно краски!"))
 			return
 		uses -= SPRAYCAN_FACE_SPRAY_COST
-		var/mob/living/carbon/human/victim = target
+		var/mob/living/carbon/victim = target
 		user.visible_message(
 			span_danger("[user] распыля[PLUR_ET_YUT(user)] краску из [declent_ru(GENITIVE)] прямо в лицо [victim]!"),
 			span_danger("Вы распыляете краску из [declent_ru(GENITIVE)] прямо в лицо [victim]!"),
 		)
-		playsound(src, 'sound/effects/spray.ogg', 20, TRUE)
+		if(victim.client)
+			victim.EyeBlurry(6 SECONDS)
+			victim.EyeBlind(2 SECONDS)
+			if(victim.check_eye_prot() <= FLASH_PROTECTION_NONE)
+				victim.Confused(6 SECONDS)
+				victim.Weaken(6 SECONDS)
 		if(ishuman(victim))
-			victim.lip_style = "spray_face"
-			victim.lip_color = colour
-			victim.update_body()
+			var/mob/living/carbon/human/human_victim = victim
+			human_victim.lip_style = "spray_face"
+			human_victim.lip_color = colour
+			human_victim.update_body()
+		if(loc == user)
+			playsound(user.loc, 'sound/effects/spray.ogg', 5, TRUE, 5)
 		if(uses <= 0)
 			to_chat(user, span_warning("Вы израсходовали [declent_ru(ACCUSATIVE)]!"))
 			qdel(src)
@@ -905,6 +941,9 @@
 		if(SPRAYCAN_MODE_LETTERS)
 			decal_name = "letter"
 		if(SPRAYCAN_MODE_TEXT)
+			if(text_finished)
+				to_chat(user, span_warning("Текст полностью нанесён. Сбросьте позицию или измените текст."))
+				return
 			var/text_len = length_char(spray_text)
 			if(!text_len || text_index < 1 || text_index > text_len)
 				to_chat(user, span_warning("Введите текст в меню!"))
@@ -921,11 +960,8 @@
 			text_char = char
 			step_next_char()
 
-	var/resolved_outline_color = null
+	var/resolved_outline_color = get_resolved_outline_color()
 	var/final_rotation = rotation
-	if(istype(src, /obj/item/toy/crayon/spraycan))
-		var/obj/item/toy/crayon/spraycan/can = src
-		resolved_outline_color = can.get_resolved_outline_color()
 	if(text_char)
 		final_rotation += pick(-1, 1) * rand(3, 8)
 
@@ -934,16 +970,7 @@
 	decal.pixel_y = click_y
 
 	decal.add_hiddenprint(user)
-	if(istype(src, /obj/item/toy/crayon/spraycan))
-		var/obj/item/toy/crayon/spraycan/can = src
-		can.draw_paint(user)
-	else
-		to_chat(user, span_notice("Вы закончили рисовать."))
-		if(uses)
-			uses--
-			if(!uses)
-				to_chat(user, span_danger("Вы полностью изрисовали [declent_ru(ACCUSATIVE)]!"))
-				qdel(src)
+	consume_draw_use(user)
 	SStgui.update_uis(src)
 
 /obj/item/toy/crayon/spraycan/update_overlays()
