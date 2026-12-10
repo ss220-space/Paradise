@@ -849,7 +849,7 @@
 		to_chat(user, span_warning("У вас сгорели крылья!"))
 		return FALSE
 	var/obj/item/organ/external/wing/wing_organ = wings_moth.get_organ(BODY_ZONE_WING)
-	if(!istype(wing_organ, /obj/item/organ/external/wing) || !istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+	if(!istype(wing_organ?.body_accessory, /datum/body_accessory/wing))
 		to_chat(user, span_warning("У вас нет крыльев!"))
 		return FALSE
 	return TRUE
