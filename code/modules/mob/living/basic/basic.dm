@@ -116,21 +116,21 @@
 	if(speak_emote)
 		speak_emote = string_list(speak_emote)
 
-#ifdef TEST_RUNNER
-	///We need to wait for SSair to be initialized before we can check atmos/temp requirements.
-	if(mapload && !SSair.initialized)
-		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
-		return
-#endif
+// #ifdef TEST_RUNNER
+// 	///We need to wait for SSair to be initialized before we can check atmos/temp requirements.
+// 	if(mapload && !SSair.initialized)
+// 		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
+// 		return
+// #endif
 
 	apply_atmos_requirements(mapload)
 	apply_temperature_requirements(mapload)
 
-/mob/living/basic/proc/on_ssair_init(datum/source)
-	SIGNAL_HANDLER
-	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
-	apply_atmos_requirements(TRUE)
-	apply_temperature_requirements(TRUE)
+// /mob/living/basic/proc/on_ssair_init(datum/source)
+// 	SIGNAL_HANDLER
+// 	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+// 	apply_atmos_requirements(TRUE)
+// 	apply_temperature_requirements(TRUE)
 
 /// Ensures this mob can take atmospheric damage if it's supposed to
 /mob/living/basic/proc/apply_atmos_requirements(mapload)

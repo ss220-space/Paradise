@@ -219,19 +219,19 @@
 		AddElement(/datum/element/footstep, footstep_type)
 	add_strippable_element()
 
-#ifdef TEST_RUNNER
-	// We need to wait for SSair to be initialized before we can check atmos/temp requirements.
-	if(mapload && !SSair.initialized)
-		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
-		return
-#endif
+// #ifdef TEST_RUNNER
+// 	// We need to wait for SSair to be initialized before we can check atmos/temp requirements.
+// 	if(mapload && !SSair.initialized)
+// 		RegisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(on_ssair_init))
+// 		return
+// #endif
 
 	init_atmos_temp_requirement(mapload)
 
-/mob/living/simple_animal/proc/on_ssair_init(datum/source)
-	SIGNAL_HANDLER
-	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
-	init_atmos_temp_requirement(TRUE)
+// /mob/living/simple_animal/proc/on_ssair_init(datum/source)
+// 	SIGNAL_HANDLER
+// 	UnregisterSignal(SSair, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+// 	init_atmos_temp_requirement(TRUE)
 
 /mob/living/simple_animal/proc/init_atmos_temp_requirement(mapload)
 	if(atmos_requirements && unsuitable_atmos_damage)
