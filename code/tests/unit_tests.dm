@@ -49,6 +49,7 @@
 #include "test_greyscale_config.dm"
 #include "test_hard_delete_client_refs.dm"
 #include "test_http_request_options.dm"
+#include "test_human_serialize_equipment.dm"
 #include "test_init_sanity.dm"
 #include "test_item_onmob_sheets.dm"
 #include "test_leak_fixes.dm"
