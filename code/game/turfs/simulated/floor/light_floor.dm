@@ -6,8 +6,11 @@
 	var/on = TRUE
 	var/bulb_broken = FALSE
 	var/state
+	/// Currently selected light floor mode singleton (or initial typepath before Initialize).
 	var/datum/lightfloor_mode/mode = /datum/lightfloor_mode/cyan
+	/// Whether players can toggle the light or change its mode with a multitool.
 	var/can_modify_colour = TRUE
+	/// Cached associative list of mode names to radial menu icon images.
 	var/static/list/choices
 
 /turf/simulated/floor/light/Initialize(mapload)
@@ -51,19 +54,19 @@
 		return
 	toggle_light(!on)
 
-/turf/simulated/floor/light/attackby(obj/item/I, mob/user, params)
+/turf/simulated/floor/light/attackby(obj/item/attacking_item, mob/user, params)
 	. = ..()
 
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))
 		return .
 
-	if(istype(I, /obj/item/light/bulb)) //only for light tiles
+	if(istype(attacking_item, /obj/item/light/bulb))
 		if(!bulb_broken)
 			to_chat(user, span_notice("Лампочка выглядит исправной, менять её не нужно."))
 			return .
-		if(!user.drop_transfer_item_to_loc(I, src))
+		if(!user.drop_transfer_item_to_loc(attacking_item, src))
 			return .
-		qdel(I)
+		qdel(attacking_item)
 		bulb_broken = FALSE
 		var/datum/lightfloor_mode/default_mode = /datum/lightfloor_mode/cyan
 		mode = GLOB.lightfloor_modes[initial(default_mode.name)]
@@ -71,7 +74,7 @@
 		to_chat(user, span_notice("Вы заменили лампочку."))
 		return . | ATTACK_CHAIN_BLOCKED_ALL
 
-/turf/simulated/floor/light/multitool_act(mob/user, obj/item/I)
+/turf/simulated/floor/light/multitool_act(mob/user, obj/item/multitool)
 	. = TRUE
 	if(!can_modify_colour)
 		return
@@ -79,19 +82,36 @@
 		to_chat(user, span_warning("Похоже, лампочка перегорела."))
 		return
 
-	var/choice = show_radial_menu(user, src, choices, radius = 48, require_near = TRUE, tooltips = TRUE)
-	if(!choice || !can_modify_colour || bulb_broken)
+	var/choice = show_radial_menu(
+		user,
+		src,
+		choices,
+		radius = 48,
+		require_near = TRUE,
+		tooltips = TRUE,
+		custom_check = CALLBACK(src, PROC_REF(check_menu), user, multitool),
+	)
+	if(!choice || !check_menu(user, multitool) || !can_modify_colour || bulb_broken)
 		return
 
 	var/datum/lightfloor_mode/new_mode = GLOB.lightfloor_modes[choice]
 	if(!new_mode || new_mode == mode)
 		return
 
-	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
+	if(!multitool.use_tool(src, user, 0, volume = multitool.tool_volume))
 		return
 
 	mode = new_mode
 	update_icon()
+
+/turf/simulated/floor/light/proc/check_menu(mob/user, obj/item/multitool)
+	if(!istype(src, /turf/simulated/floor/light))
+		return FALSE
+	if(!user || user.stat != CONSCIOUS)
+		return FALSE
+	if(user.get_active_hand() != multitool)
+		return FALSE
+	return TRUE
 
 /turf/simulated/floor/light/proc/toggle_light(light)
 	on = light
@@ -102,13 +122,10 @@
 		toggle_light(FALSE)
 		visible_message(span_danger("[src] flickers and falls dark."))
 
-//Cycles through all of the colours
 /turf/simulated/floor/light/colour_cycle
 	mode = /datum/lightfloor_mode/rainbow
 	can_modify_colour = FALSE
 
-//Two different "dancefloor" types so that you can have a checkered pattern
-// (also has a longer delay than colour_cycle between cycling colours)
 /turf/simulated/floor/light/colour_cycle/dancefloor_a
 	name = "dancefloor"
 	desc = "Funky floor."
@@ -121,9 +138,8 @@
 
 /turf/simulated/floor/light/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/light/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS

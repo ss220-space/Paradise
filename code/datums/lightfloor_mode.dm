@@ -1,8 +1,13 @@
+/// Singleton datum representing a visual and lighting mode for light floor tiles.
 /datum/lightfloor_mode
 	abstract_type = /datum/lightfloor_mode
+	/// Display name of the mode shown in the radial menu.
 	var/name
+	/// Icon state applied to the floor tile when this mode is active.
 	var/icon_state
+	/// Hex color string or define used for the tile's light emission.
 	var/light_color
+	/// Legacy numeric state value mapped to this mode for backwards compatibility with existing maps.
 	var/legacy_state
 
 /datum/lightfloor_mode/cyan
