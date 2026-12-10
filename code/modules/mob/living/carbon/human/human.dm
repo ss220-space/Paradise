@@ -1862,8 +1862,6 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		list_to_object(organs_list[organ], src)
 
 	UpdateAppearance()
-	// The saved blocks replaced the body's own, so the active genes follow them as after any DNA transfer
-	check_genes(MUTCHK_FORCED)
 
 	// The jumpsuit goes on first and the outer suit second: pockets, belt, ID and suit storage need them
 	var/list/slot_order = list(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
@@ -1880,6 +1878,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 				continue
 			var/obj/item/item = list_to_object(item_data, T)
 			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
+	// After the equipment, as when a dressed body takes new DNA: a gene that drops items (monkey) must see the saved ones.
+	// Forced, because the save already holds the gene state, which must not depend on activation chances or the body's resistances.
+	check_genes(MUTCHK_FORCED)
 	update_icons()
 
 	..()

@@ -143,6 +143,52 @@
 	REMOVE_TRAIT(target, TRAIT_RADIMMUNE, DNA_SWAP_TEST_TRAIT)
 	TEST_ASSERT(active, "The saved radioactive gene is not active after deserialize() on a radiation-immune body")
 
+/// Checks that a saved cat ears gene on a headless body activates without a runtime and leaves the head missing.
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_headless_catears
+
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_headless_catears/Run()
+	var/mob/living/carbon/human/source = make_human(/datum/species/human)
+	var/obj/item/organ/external/head/head = source.get_organ(BODY_ZONE_HEAD)
+	qdel(head.droplimb(clean = TRUE, silent = TRUE))
+	TEST_ASSERT_NULL(source.get_organ(BODY_ZONE_HEAD), "The source human kept its head")
+	source.force_gene_block(GLOB.cat_earsblock, TRUE)
+	var/list/data = source.serialize()
+	var/mob/living/carbon/human/target = make_human(/datum/species/human)
+
+	var/runtimes_before = GLOB.total_runtimes
+	target.deserialize(data)
+	var/load_runtimes = GLOB.total_runtimes - runtimes_before
+	TEST_ASSERT_EQUAL(load_runtimes, 0, "deserialize() of a headless body with cat ears caused [load_runtimes] runtimes")
+	TEST_ASSERT_NULL(target.get_organ(BODY_ZONE_HEAD), "deserialize() gave the headless body a head")
+	TEST_ASSERT(LAZYIN(target.active_genes, /datum/dna/gene/disability/catears), "The saved cat ears gene is not active after deserialize()")
+
+/// Checks that a saved monkey gene turns the loaded human into a monkey that drops the saved equipment, as a dressed body does.
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_monkey_drops_items
+
+/datum/unit_test/room_test/species_dna_swap/human_deserialize_monkey_drops_items/Run()
+	var/mob/living/carbon/human/source = make_human(/datum/species/human)
+	var/obj/item/crowbar/crowbar = allocate(/obj/item/crowbar)
+	TEST_ASSERT(source.put_in_hands(crowbar), "The source human could not hold the crowbar")
+	var/list/data = source.serialize()
+	var/datum/dna/edited = new
+	edited.deserialize(data["dna"])
+	edited.SetSEState(GLOB.monkeyblock, TRUE)
+	data["dna"] = edited.serialize()
+	qdel(edited)
+	var/mob/living/carbon/human/target = make_human(/datum/species/human)
+
+	target.deserialize(data)
+	var/became_monkey = is_monkeybasic(target)
+	var/list/kept = target.get_equipped_items(INCLUDE_POCKETS | INCLUDE_HELD)
+	var/kept_count = length(kept)
+	for(var/obj/item/item in kept)
+		qdel(item)
+	for(var/obj/item/crowbar/loaded in get_turf(target))
+		if(loaded != crowbar)
+			qdel(loaded)
+	TEST_ASSERT(became_monkey, "The saved monkey gene did not make the loaded human a monkey")
+	TEST_ASSERT_EQUAL(kept_count, 0, "The monkey kept [kept_count] saved items after deserialize()")
+
 /// Checks that a human deserialized from JSON into a species that forces a gene gets that gene even when the saved blocks lack it.
 /datum/unit_test/room_test/species_dna_swap/human_deserialize_species_genes
 
