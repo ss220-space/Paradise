@@ -1876,7 +1876,6 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 			var/obj/item/item_path = text2path("[item_data["type"]]")
 			if(!ispath(item_path, /obj/item) || (initial(item_path.item_flags) & ABSTRACT) || ispath(item_path, /obj/item/clothing/ears/offear))
 				continue
-			// An item that does not fit stays on the turf it was made on; with no turf it is deleted
 			var/obj/item/item = list_to_object(item_data, T)
 			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
 	update_icons()
