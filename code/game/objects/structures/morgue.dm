@@ -274,12 +274,13 @@
 	morgue?.tray_toggle(user)
 
 /obj/structure/m_tray/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/target = grabbed_thing
 	target.forceMove(loc)
 	target.set_resting(TRUE, instant = TRUE)
+	return TRUE
 
 /obj/structure/m_tray/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM || !user.drop_transfer_item_to_loc(I, loc))
@@ -689,12 +690,13 @@ GAME_VERB_SRC(/obj/machinery/crematorium, cremate_verb, oview(1), "Кремир�
 	crematorium?.tray_toggle(user)
 
 /obj/structure/c_tray/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/target = grabbed_thing
 	target.forceMove(loc)
 	target.set_resting(TRUE, instant = TRUE)
+	return TRUE
 
 /obj/structure/c_tray/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM || !user.drop_transfer_item_to_loc(I, loc))
