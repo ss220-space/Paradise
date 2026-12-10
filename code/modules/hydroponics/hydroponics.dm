@@ -58,16 +58,7 @@
 
 /obj/machinery/hydroponics/constructable
 	icon_state = "hydrotray3"
-
-/obj/machinery/hydroponics/constructable/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/hydroponics(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	RefreshParts()
+	circuit = /obj/item/circuitboard/hydroponics
 
 /obj/machinery/hydroponics/constructable/RefreshParts()
 	var/tmp_capacity = 0
@@ -95,7 +86,7 @@
 	return ..()
 
 /obj/machinery/hydroponics/constructable/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, "hydrotray3", "hydrotray3", I)
+	return default_deconstruction_screwdriver(user, I)
 
 /obj/machinery/hydroponics/constructable/crowbar_act(mob/user, obj/item/I)
 

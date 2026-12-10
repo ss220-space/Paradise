@@ -73,7 +73,7 @@ GLOBAL_LIST_EMPTY(message_servers)
 /obj/machinery/message_server/process()
 	//if(decryptkey == "password")
 	//	decryptkey = generateKey()
-	if(active && (stat & (BROKEN|NOPOWER)))
+	if(active && !is_operational)
 		active = FALSE
 		update_icon(UPDATE_ICON_STATE)
 		return
@@ -93,7 +93,7 @@ GLOBAL_LIST_EMPTY(message_servers)
 	for(var/C in GLOB.allRequestConsoles)
 		var/obj/machinery/requests_console/RC = C
 		if(ckey(RC.department) == ckey(recipient))
-			if(RC.inoperable())
+			if(!RC.is_operational)
 				RC.message_log += "Message lost due to console failure. Please contact [station_name()]'s system administrator or AI for technical assistance."
 				continue
 			if(RC.newmessagepriority < priority)
@@ -124,7 +124,7 @@ GLOBAL_LIST_EMPTY(message_servers)
 	update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/message_server/update_icon_state()
-	if((stat & (BROKEN|NOPOWER)))
+	if(!is_operational)
 		icon_state = "server_nopower"
 	else if(!active)
 		icon_state = "server_off"

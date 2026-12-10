@@ -1,21 +1,22 @@
 #define MINIMUM_MOLES 3 //! the minimum amount of moles we transfer, regardless of pressure on the other side.
 
-/obj/machinery/atmospherics/unary/reactor_gas_node
+/obj/machinery/atmospherics/components/unary/reactor_gas_node
 	name = "reactor gas intake"
 	desc = "Надёжный газовый впуск, подающий газ в реактор."
 	icon = 'icons/obj/fission/reactor_machines.dmi'
 	icon_state = "gas_node"
 	layer = GAS_PIPE_VISIBLE_LAYER
 	max_integrity = 2000
-	var/target_pressure = 100000 // Maximum pressure in KPA
 	resistance_flags = parent_type::resistance_flags | NO_MALF_EFFECT
+	circuit = /obj/item/circuitboard/machine/reactor_gas_node
+	var/target_pressure = 100000 // Maximum pressure in KPA
 
 	/// Hold which reactor the intake is connected to.
 	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
 	/// Is this vent taking air in or out. TRUE by default.
 	var/intake_vent = TRUE
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/get_ru_names()
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/get_ru_names()
 	return alist(
 		NOMINATIVE = "впуск газа реактора",
 		GENITIVE = "впуска газа реактора",
@@ -25,11 +26,11 @@
 		PREPOSITIONAL = "впуске газа реактора",
 	)
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/output
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/output
 	name = "Reactor Gas Extractor"
 	intake_vent = FALSE
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/output/get_ru_names()
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/output/get_ru_names()
 	return alist(
 		NOMINATIVE = "выпуск газа реактора",
 		GENITIVE = "выпуска газа реактора",
@@ -40,32 +41,26 @@
 	)
 
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/reactor_gas_node(src)
-	component_parts += new /obj/item/stack/sheet/metal(src, 2)
-	component_parts += new /obj/item/stack/cable_coil(src, 2)
 	initialize_directions = dir
-	RefreshParts()
 	update_icon()
-	return INITIALIZE_HINT_LATELOAD
 
 // Needs lateload to prevent reactor not being initialized yet and thus not able to set the link.
-/obj/machinery/atmospherics/unary/reactor_gas_node/LateInitialize()
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/post_machine_initialize()
 	. = ..()
 	form_link(TRUE)
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/examine(mob/user)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/examine(mob/user)
 	. = ..()
 	. += span_notice("Монтировкой можно изменить направление работы узла.")
 	. += span_notice("Газовые узлы связываются с реактором только находясь лицом к нему со стороны, противоположной впускной трубе.")
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/proc/get_reactor_gas()
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/proc/get_reactor_gas()
 	return linked_reactor.air_contents
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/process_atmos()
-	if(stat & (NOPOWER|BROKEN))
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/process_atmos()
+	if(!is_operational)
 		return FALSE
 
 	if(!linked_reactor)
@@ -109,15 +104,15 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/screwdriver_act(mob/living/user, obj/item/I)
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/screwdriver_act(mob/living/user, obj/item/I)
+	default_deconstruction_screwdriver(user, I)
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/crowbar_act(mob/living/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/crowbar_act(mob/living/user, obj/item/I)
 	to_chat(user, span_notice("Вы начинаете вытаскивать внутренние трубы..."))
 	if(I.use_tool(src, user, 3 SECONDS, volume = I.tool_volume))
 		default_deconstruction_crowbar(user, I)
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/wrench_act(mob/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/wrench_act(mob/user, obj/item/I)
 	var/list/choices = list("Запад" = WEST, "Восток" = EAST, "Юг" = SOUTH, "Север" = NORTH)
 	var/selected = tgui_input_list(user, "Выберите направление соединителя.", "Направление соединителя", choices)
 	if(!selected)
@@ -138,7 +133,7 @@
 	update_icon()
 	return TRUE
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/proc/form_link(silent = FALSE)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/proc/form_link(silent = FALSE)
 	linked_reactor = null
 	var/turf/T = get_step(src, REVERSE_DIR(dir))
 	for(var/obj/machinery/atmospherics/fission_reactor/reactor in T)
@@ -155,7 +150,7 @@
 		playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
 		audible_message(span_notice("Газовый узел издаёт сигнал, подключаясь к реактору."))
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/multitool_act(mob/living/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/multitool_act(mob/living/user, obj/item/I)
 	. = TRUE
 	to_chat(user, span_notice("Вы начинаете изменить направление потока газа..."))
 	if(do_after(user, 1 SECONDS, src))
@@ -181,10 +176,11 @@
 				PREPOSITIONAL = "выпуске газа реактора",
 			)
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/moderator
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator
 	name = "Reactor Gas Moderator"
+	circuit = /obj/item/circuitboard/machine/reactor_moderator_gas_node
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/moderator/get_ru_names()
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator/get_ru_names()
 	return alist(
 		NOMINATIVE = "газовый модератор реактора",
 		GENITIVE = "газового модератора реактора",
@@ -195,20 +191,15 @@
 	)
 
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/moderator/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/reactor_moderator_gas_node(src)
-	component_parts += new /obj/item/stack/sheet/metal(src, 2)
-	component_parts += new /obj/item/stack/cable_coil(src, 2)
 	initialize_directions = dir
-	RefreshParts()
 	update_icon()
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/moderator/get_reactor_gas()
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator/get_reactor_gas()
 	return linked_reactor.moderator_gas
 
-/obj/machinery/atmospherics/unary/reactor_gas_node/moderator/multitool_act(mob/living/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/reactor_gas_node/moderator/multitool_act(mob/living/user, obj/item/I)
 	return
 
 #undef MINIMUM_MOLES

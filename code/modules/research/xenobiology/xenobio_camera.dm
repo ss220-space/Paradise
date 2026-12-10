@@ -334,7 +334,7 @@
 		for(var/mob/living/carbon/human/M in remote_eye.loc)
 			if(is_monkeybasic(M) && M.stat)
 				M.visible_message("[DECLENT_RU_CAP(M, NOMINATIVE)] исчезает, [GEND_HE_SHE(M)] отправлен[GEND_A_O_Y(M)] на переработку!")
-				recycler.use_power(500)
+				recycler.use_energy(500)
 				X.monkeys = round(X.monkeys + recycler.cube_production/recycler.required_grind, 0.1)
 				qdel(M)
 	else
@@ -552,7 +552,7 @@
 	if(mobarea.name == E.allowed_area || mobarea.xenobiology_compatible)
 		if(is_monkeybasic(M) && M.stat)
 			M.visible_message("[DECLENT_RU_CAP(M, NOMINATIVE)] исчезает, [GEND_HE_SHE(M)] отправлен[GEND_A_O_Y(M)] на переработку!")
-			recycler.use_power(500)
+			recycler.use_energy(500)
 			X.monkeys = round(X.monkeys + recycler.cube_production/recycler.required_grind, 0.1)
 			qdel(M)
 

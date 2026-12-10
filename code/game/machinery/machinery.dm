@@ -98,14 +98,15 @@
 	interaction_flags_atom = INTERACT_ATOM_ATTACK_HAND | INTERACT_ATOM_UI_INTERACT
 	blocks_emissive = EMISSIVE_BLOCK_GENERIC
 
-	var/stat = 0
+	var/machine_stat = 0
 	var/use_power = IDLE_POWER_USE
-		//0 = dont run the auto
-		//1 = run auto, use idle
-		//2 = run auto, use active
-	var/idle_power_usage = 0
-	var/active_power_usage = 0
-	var/power_channel = EQUIP //EQUIP,ENVIRON or LIGHT
+	/// the amount of static power load this machine adds to its area's power_usage list when use_power = IDLE_POWER_USE
+	var/idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION
+	/// the amount of static power load this machine adds to its area's power_usage list when use_power = ACTIVE_POWER_USE
+	var/active_power_usage = BASE_MACHINE_ACTIVE_CONSUMPTION
+	/// the current amount of static power usage this machine is taking from its area
+	VAR_PRIVATE/static_power_usage = 0
+	var/power_channel = AREA_USAGE_EQUIP //EQUIP,ENVIRON or LIGHT
 	var/list/component_parts = null //list of all the parts used to build it, if made from certain kinds of frames.
 	var/custom_aghost_alerts=0
 	var/panel_open = 0
@@ -124,14 +125,38 @@
 	var/processing_flags = START_PROCESSING_ON_INIT
 	/// What subsystem this machine will use, which is generally SSmachines or SSfastprocess. By default all machinery use SSmachines. This fires a machine's process() roughly every 2 seconds.
 	var/subsystem_type = /datum/controller/subsystem/machines
+	/// Is this machine currently in the atmos machinery queue?
+	var/atmos_processing = FALSE
+	/// A combination of factors such as having power, not being broken and so on. Boolean.
+	var/is_operational = TRUE
+	/// Disables some optimizations
+	var/always_area_sensitive = FALSE
+	/// If this machine is critical to station operation and should have the area be excempted from power failures.
+	var/critical_machine = FALSE
+	///Circuit to be created and inserted when the machinery is created
+	var/obj/item/circuitboard/circuit
+	///What was our power state the last time we updated its appearance?
+	///TRUE for on, FALSE for off, -1 for never checked
+	var/appearance_power_state = -1
+
+/// Needed by machine frame & flatpacker i.e the named arg board
+/obj/machinery/New(location, obj/item/circuitboard/board, ...)
+	if(istype(board))
+		circuit = board
+		//we don't want machines that override Initialize() have the board passed as a param e.g. atmos
+		return ..(location)
+
+	return ..()
 
 /obj/machinery/Initialize(mapload)
 	if(!armor)
 		armor = list(melee = 25, bullet = 10, laser = 10, energy = 0, bomb = 0, bio = 0, fire = 50, acid = 70)
 	. = ..()
 	SSmachines.register_machine(src)
-
-	RegisterSignal(src, COMSIG_MOVABLE_EXITED_AREA, PROC_REF(onAreaExited))
+	if(ispath(circuit, /obj/item/circuitboard))
+		circuit = new circuit(src)
+	if(istype(circuit))
+		circuit.apply_default_parts(src)
 	myArea = get_area(src)
 	if(myArea)
 		LAZYADD(myArea.machinery_cache, src)
@@ -139,7 +164,32 @@
 	if(processing_flags & START_PROCESSING_ON_INIT)
 		begin_processing()
 
+	if(critical_machine)
+		AddElement(/datum/element/block_area_power_fail)
+
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NEW_MACHINE, src)
+
 	power_change()
+	return INITIALIZE_HINT_LATELOAD
+
+/obj/machinery/LateInitialize()
+	SHOULD_NOT_OVERRIDE(TRUE)
+	post_machine_initialize()
+
+/**
+ * Called in LateInitialize meant to be the machine replacement to it
+ * This sets up power for the machine and requires parent be called,
+ * ensuring power works on all machines unless exempted with NO_POWER_USE.
+ * This is the proc to override if you want to do anything in LateInitialize.
+ */
+/obj/machinery/proc/post_machine_initialize()
+	PROTECTED_PROC(TRUE)
+	SHOULD_CALL_PARENT(TRUE)
+	power_change()
+	if(use_power == NO_POWER_USE)
+		return
+	update_current_power_usage()
+	setup_area_power_relationship()
 
 /obj/machinery/Destroy()
 	if(myArea)
@@ -149,7 +199,65 @@
 	SSmachines.unregister_machine(src)
 	end_processing()
 	clear_components()
+	unset_static_power()
 	return ..()
+
+/**
+ * proc to call when the machine starts to require power after a duration of not requiring power
+ * sets up power related connections to its area if it exists and becomes area sensitive
+ * does not affect power usage itself
+ *
+ * Returns TRUE if it triggered a full registration, FALSE otherwise
+ * We do this so machinery that want to sidestep the area sensitiveity optimization can
+ */
+/obj/machinery/proc/setup_area_power_relationship()
+	var/area/our_area = get_area(src)
+	if(our_area)
+		RegisterSignal(our_area, COMSIG_AREA_POWER_CHANGE, PROC_REF(power_change))
+
+	if(HAS_TRAIT_FROM(src, TRAIT_AREA_SENSITIVE, INNATE_TRAIT)) // If we for some reason have not lost our area sensitivity, there's no reason to set it back up
+		return FALSE
+
+	become_area_sensitive(INNATE_TRAIT)
+	RegisterSignal(src, COMSIG_ENTER_AREA, PROC_REF(on_enter_area))
+	RegisterSignal(src, COMSIG_EXIT_AREA, PROC_REF(on_exit_area))
+	return TRUE
+
+/**
+ * proc to call when the machine stops requiring power after a duration of requiring power
+ * saves memory by removing the power relationship with its area if it exists and loses area sensitivity
+ * does not affect power usage itself
+ */
+/obj/machinery/proc/remove_area_power_relationship()
+	var/area/our_area = get_area(src)
+	if(our_area)
+		UnregisterSignal(our_area, COMSIG_AREA_POWER_CHANGE)
+
+	if(always_area_sensitive)
+		return
+
+	lose_area_sensitivity(INNATE_TRAIT)
+	UnregisterSignal(src, COMSIG_ENTER_AREA)
+	UnregisterSignal(src, COMSIG_EXIT_AREA)
+
+/obj/machinery/proc/on_enter_area(datum/source, area/area_to_register)
+	SIGNAL_HANDLER
+	LAZYADD(area_to_register.machinery_cache, src)
+	// If we're always area sensitive, and this is called while we have no power usage, do nothing and return
+	if(always_area_sensitive && use_power == NO_POWER_USE)
+		return
+	update_current_power_usage()
+	power_change()
+	RegisterSignal(area_to_register, COMSIG_AREA_POWER_CHANGE, PROC_REF(power_change))
+
+/obj/machinery/proc/on_exit_area(datum/source, area/area_to_unregister)
+	SIGNAL_HANDLER
+	LAZYREMOVE(area_to_unregister.machinery_cache, src)
+	// If we're always area sensitive, and this is called while we have no power usage, do nothing and return
+	if(always_area_sensitive && use_power == NO_POWER_USE)
+		return
+	unset_static_power()
+	UnregisterSignal(area_to_unregister, COMSIG_AREA_POWER_CHANGE)
 
 /**
  * This should be called before mass qdeling components to make space for replacements.
@@ -179,17 +287,6 @@
  */
 /obj/machinery/proc/flicker()
 	return FALSE
-
-/obj/machinery/proc/onAreaExited(atom/movable/machinery, area/exited_area, direction)
-	SIGNAL_HANDLER
-	if(exited_area == get_area(src))
-		return
-	LAZYREMOVE(exited_area.machinery_cache, src)
-	myArea = get_area(src)
-	if(!myArea)
-		return
-	LAZYADD(myArea.machinery_cache, src)
-	power_change()
 
 /// Helper proc for telling a machine to start processing with the subsystem type that is located in its `subsystem_type` var.
 /obj/machinery/proc/begin_processing()
@@ -234,7 +331,17 @@
 /obj/machinery/proc/set_frequency()
 	return
 
-/obj/machinery/process(seconds_per_tick) // If you dont use process or power why are you here
+///Early process for machines added to SSmachines.processing_early to prioritize power draw
+/obj/machinery/proc/process_early()
+	set waitfor = FALSE
+	return PROCESS_KILL
+
+/obj/machinery/process()//If you dont use process or power why are you here
+	return PROCESS_KILL
+
+///Late process for machines added to SSmachines.processing_late to gather accurate recordings
+/obj/machinery/proc/process_late()
+	set waitfor = FALSE
 	return PROCESS_KILL
 
 /obj/machinery/proc/process_atmos(seconds) //If you dont use process why are you here
@@ -242,46 +349,202 @@
 	SHOULD_NOT_SLEEP(TRUE)
 	return PROCESS_KILL
 
+///Called when we want to change the value of the machine_stat variable. Holds bitflags.
+/obj/machinery/proc/set_machine_stat(new_value)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(new_value == machine_stat)
+		return
+	. = machine_stat
+	machine_stat = new_value
+	on_set_machine_stat(.)
+
+///Called when the value of `machine_stat` changes, so we can react to it.
+/obj/machinery/proc/on_set_machine_stat(old_value)
+	PROTECTED_PROC(TRUE)
+
+	//From off to on.
+	if((old_value & (NOPOWER|BROKEN|MAINT)) && !(machine_stat & (NOPOWER|BROKEN|MAINT)))
+		set_is_operational(TRUE)
+		return
+	//From on to off.
+	if(machine_stat & (NOPOWER|BROKEN|MAINT))
+		set_is_operational(FALSE)
+
+///Called when we want to change the value of the `is_operational` variable. Boolean.
+/obj/machinery/proc/set_is_operational(new_value)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(new_value == is_operational)
+		return
+	. = is_operational
+	is_operational = new_value
+	on_set_is_operational(.)
+
+///Called when the value of `is_operational` changes, so we can react to it.
+/obj/machinery/proc/on_set_is_operational(old_value)
+	PROTECTED_PROC(TRUE)
+
+	return
+
 /obj/machinery/emp_act(severity)
-	var/protection = SEND_SIGNAL(src, COMSIG_ATOM_PRE_EMP_ACT, severity)
-	if(!(protection & EMP_PROTECT_SELF) && use_power && !stat)
-		use_power(7500/severity)
-		. = TRUE
-	return ..(severity, protection)
+	. = ..()
+	if(!use_power || machine_stat || (. & EMP_PROTECT_SELF))
+		return
+	use_energy(7.5 KILO JOULES / severity)
+	new /obj/effect/temp_visual/emp(loc)
 
 /obj/machinery/default_welder_repair(mob/user, obj/item/I)
 	. = ..()
 	if(.)
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 
 //sets the use_power var and then forces an area power update
+///updates the use_power var for this machine and updates its static power usage from its area to reflect the new value
 /obj/machinery/proc/update_use_power(new_use_power)
+	SHOULD_CALL_PARENT(TRUE)
+	if(new_use_power == use_power)
+		return FALSE
+
+	unset_static_power()
+
+	var/new_usage = 0
+	switch(new_use_power)
+		if(IDLE_POWER_USE)
+			new_usage = idle_power_usage
+		if(ACTIVE_POWER_USE)
+			new_usage = active_power_usage
+
+	if(use_power == NO_POWER_USE)
+		setup_area_power_relationship()
+	else if(new_use_power == NO_POWER_USE)
+		remove_area_power_relationship()
+
+	static_power_usage = new_usage
+
+	if(new_usage)
+		var/area/our_area = get_area(src)
+		our_area?.addStaticPower(new_usage, DYNAMIC_TO_STATIC_CHANNEL(power_channel))
+
 	use_power = new_use_power
 
-/obj/machinery/proc/auto_use_power()
-	if(!powered(power_channel))
-		return 0
-	if(use_power == IDLE_POWER_USE)
-		use_power(idle_power_usage,power_channel, 1)
-	else if(use_power >= ACTIVE_POWER_USE)
-		use_power(active_power_usage,power_channel, 1)
-	if(prob(MACHINE_FLICKER_CHANCE))
-		flicker()
-	return 1
+	if(use_power)
+		power_change()
+
+	return TRUE
+
+///updates the power channel this machine uses. removes the static power usage from the old channel and readds it to the new channel
+/obj/machinery/proc/update_power_channel(new_power_channel)
+	SHOULD_CALL_PARENT(TRUE)
+	if(new_power_channel == power_channel)
+		return FALSE
+
+	var/usage = unset_static_power()
+
+	var/area/our_area = get_area(src)
+
+	if(our_area && usage)
+		our_area.addStaticPower(usage, DYNAMIC_TO_STATIC_CHANNEL(new_power_channel))
+
+	power_channel = new_power_channel
+
+	return TRUE
+
+///internal proc that removes all static power usage from the current area
+/obj/machinery/proc/unset_static_power()
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	var/old_usage = static_power_usage
+
+	var/area/our_area = get_area(src)
+
+	if(our_area && old_usage)
+		our_area.removeStaticPower(old_usage, DYNAMIC_TO_STATIC_CHANNEL(power_channel))
+		static_power_usage = 0
+
+	return old_usage
+
+/**
+ * sets the power_usage linked to the specified use_power_mode to new_usage
+ * e.g. update_mode_power_usage(ACTIVE_POWER_USE, 10) sets active_power_use = 10 and updates its power draw from the machines area if use_power == ACTIVE_POWER_USE
+ *
+ * Arguments:
+ * * use_power_mode - the use_power power mode to change. if IDLE_POWER_USE changes idle_power_usage, ACTIVE_POWER_USE changes active_power_usage
+ * * new_usage - the new value to set the specified power mode var to
+ */
+/obj/machinery/proc/update_mode_power_usage(use_power_mode, new_usage)
+	SHOULD_CALL_PARENT(TRUE)
+	if(use_power_mode == NO_POWER_USE)
+		stack_trace("trying to set the power usage associated with NO_POWER_USE in update_mode_power_usage()!")
+		return FALSE
+
+	unset_static_power() //completely remove our static_power_usage from our area, then readd new_usage
+
+	switch(use_power_mode)
+		if(IDLE_POWER_USE)
+			idle_power_usage = new_usage
+		if(ACTIVE_POWER_USE)
+			active_power_usage = new_usage
+
+	if(use_power_mode == use_power)
+		static_power_usage = new_usage
+
+	var/area/our_area = get_area(src)
+
+	if(our_area)
+		our_area.addStaticPower(static_power_usage, DYNAMIC_TO_STATIC_CHANNEL(power_channel))
+
+	return TRUE
+
+///Get a valid powered area to reference for power use, mainly for wall-mounted machinery that isn't always mapped directly in a powered location.
+/obj/machinery/proc/get_room_area()
+	var/area/machine_area = get_area(src)
+	if(isnull(machine_area))
+		return null // ??
+
+	// check our own loc first to see if its a powered area
+	if(!machine_area.always_unpowered)
+		return machine_area
+
+	// loc area wasn't good, checking adjacent wall for a good area to use
+	var/turf/mounted_wall = get_step(src, dir)
+	if(isclosedturf(mounted_wall))
+		var/area/wall_area = get_area(mounted_wall)
+		if(!wall_area.always_unpowered)
+			return wall_area
+
+	// couldn't find a proper powered area on loc or adjacent wall, defaulting back to loc and blaming mappers
+	return machine_area
+
+///makes this machine draw power from its area according to which use_power mode it is set to
+/obj/machinery/proc/update_current_power_usage()
+	if(static_power_usage)
+		unset_static_power()
+
+	var/area/our_area = get_area(src)
+	if(!our_area)
+		return FALSE
+
+	switch(use_power)
+		if(IDLE_POWER_USE)
+			static_power_usage = idle_power_usage
+		if(ACTIVE_POWER_USE)
+			static_power_usage = active_power_usage
+		if(NO_POWER_USE)
+			return
+
+	if(static_power_usage)
+		our_area.addStaticPower(static_power_usage, DYNAMIC_TO_STATIC_CHANNEL(power_channel))
+
+	return TRUE
 
 /obj/machinery/Topic(href, href_list, nowindow = 0, datum/ui_state/state = GLOB.default_state)
 	if(..(href, href_list, nowindow, state))
-		return 1
-	return 0
-
-/obj/machinery/proc/operable(additional_flags = 0)
-	return !inoperable(additional_flags)
-
-/obj/machinery/proc/inoperable(additional_flags = 0)
-	return (stat & (NOPOWER|BROKEN|additional_flags))
+		return TRUE
+	return FALSE
 
 /obj/machinery/ui_status(mob/user, datum/ui_state/state)
-	if(!interact_offline && (stat & (NOPOWER|BROKEN)))
+	if(!interact_offline && !is_operational)
 		return UI_CLOSE
 
 	return ..()
@@ -333,16 +596,13 @@
 			add_fingerprint(user)
 		return FALSE
 
-	if(!interact_offline && stat & (NOPOWER|BROKEN|MAINT))
+	if(!interact_offline && !is_operational)
 		return TRUE
 
 	if(has_prints())
 		add_fingerprint(user)
 
 	return ..()
-
-/obj/machinery/proc/is_operational()
-	return !(stat & (NOPOWER|BROKEN|MAINT))
 
 /obj/machinery/CheckParts(list/parts_list)
 	..()
@@ -372,13 +632,27 @@
 	M.update_icon(UPDATE_ICON_STATE)
 
 /obj/machinery/obj_break(damage_flag)
-	if(!(obj_flags & NODECONSTRUCT))
-		stat |= BROKEN
+	. = ..()
+	if(!(machine_stat & BROKEN))
+		set_machine_stat(machine_stat | BROKEN)
+		SEND_SIGNAL(src, COMSIG_MACHINERY_BROKEN, damage_flag)
+		update_appearance()
+		return TRUE
+
+/**
+ * Checks if the machine is in a state where it can be deconstructed with a crowbar,
+ * which is used by the default crowbar deconstruction method.
+ */
+/obj/machinery/proc/can_crowbar_deconstruct()
+	PROTECTED_PROC(TRUE)
+	return panel_open
 
 /obj/machinery/proc/default_deconstruction_crowbar(mob/user, obj/item/I, ignore_panel = 0)
 	add_fingerprint(user)
 	if(I.tool_behaviour != TOOL_CROWBAR)
 		return FALSE
+	if(!can_crowbar_deconstruct())
+		return ITEM_INTERACT_BLOCKING
 	CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
 	if(!I.use_tool(src, user, 1 SECONDS * construction_mod, volume = 0))
 		return FALSE
@@ -389,29 +663,19 @@
 		return TRUE
 	return FALSE
 
-/obj/machinery/proc/default_deconstruction_screwdriver(mob/user, icon_state_open, icon_state_closed, obj/item/I)
+/obj/machinery/proc/default_deconstruction_screwdriver(mob/user, obj/item/screwdriver)
 	add_fingerprint(user)
-	if(I.tool_behaviour != TOOL_SCREWDRIVER)
-		return FALSE
+	if(screwdriver.tool_behaviour != TOOL_SCREWDRIVER)
+		return NONE
 	CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
-	if(!I.use_tool(src, user, 1 SECONDS * construction_mod, volume = 0))
-		return FALSE
+	if(!screwdriver.use_tool(src, user, 1 SECONDS * construction_mod, volume = 0))
+		return NONE
 	if(!(obj_flags & NODECONSTRUCT))
-		var/prev_icon_state = icon_state
-		if(!panel_open)
-			panel_open = TRUE
-			icon_state = icon_state_open
-			to_chat(user, span_notice("You open the maintenance hatch of [src]."))
-		else
-			panel_open = FALSE
-			icon_state = icon_state_closed
-			to_chat(user, span_notice("You close the maintenance hatch of [src]."))
-		if(prev_icon_state != icon_state)
-			SEND_SIGNAL(src, COMSIG_ATOM_UPDATE_ICON_STATE)
-			SEND_SIGNAL(src, COMSIG_ATOM_UPDATED_ICON, UPDATE_ICON_STATE)
-		I.play_tool_sound(user, I.tool_volume)
-		return TRUE
-	return FALSE
+		toggle_panel_open()
+		balloon_alert(user, "maintenance hatch [panel_open ? "opened" : "closed"]")
+		screwdriver.play_tool_sound(user, screwdriver.tool_volume)
+		return ITEM_INTERACT_SUCCESS
+	return NONE
 
 /obj/machinery/proc/default_change_direction_wrench(mob/user, obj/item/I)
 	add_fingerprint(user)
@@ -440,7 +704,7 @@
 
 	if(istype(item, /obj/item/stack/nanopaste))
 		var/obj/item/stack/nanopaste/nanopaste = item
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			to_chat(user, span_notice("[src] is too damaged to be fixed with nanopaste!"))
 			return ATTACK_CHAIN_PROCEED
 		if(obj_integrity == max_integrity)
@@ -521,7 +785,7 @@
 
 /obj/machinery/examine(mob/user)
 	. = ..()
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		. += span_notice("It looks broken and non-functional.")
 	if(!(resistance_flags & INDESTRUCTIBLE))
 		if(resistance_flags & ON_FIRE)
@@ -601,7 +865,7 @@
 	return FALSE
 
 /obj/machinery/proc/shock(mob/living/user, prb)
-	if(!istype(user) || inoperable())
+	if(!istype(user) || !is_operational)
 		return FALSE
 	CALCULATE_SKILL_MOD(user, ELECTRICITY_NEGATIVE_CHANCE_MOD, prob_mod)
 	if(!prob(prb * prob_mod))
@@ -686,6 +950,7 @@
 	var/old_value = panel_open
 	panel_open = new_value
 	on_set_panel_open(old_value)
+	update_appearance()
 
 ///Called when the value of `panel_open` changes, so we can react to it.
 /obj/machinery/proc/on_set_panel_open(old_value)
@@ -703,3 +968,22 @@
 	if(GetComponent(/datum/component/material_container))
 		return new /datum/logistics_adapter/material_container(src)
 	return null
+
+/obj/machinery/vv_edit_var(vname, vval)
+	if(vname == NAMEOF(src, machine_stat))
+		set_machine_stat(vval)
+		datum_flags |= DF_VAR_EDITED
+		return TRUE
+	if(vname == NAMEOF(src, critical_machine))
+		if(critical_machine == !!vval) // boolean cast in case a badmin tries to set it to 2 for some reason
+			return FALSE
+		critical_machine = !!vval
+		if(critical_machine)
+			AddElement(/datum/element/block_area_power_fail)
+		else
+			RemoveElement(/datum/element/block_area_power_fail)
+		datum_flags |= DF_VAR_EDITED
+		return TRUE
+
+	return ..()
+

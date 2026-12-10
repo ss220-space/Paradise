@@ -142,6 +142,7 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	name = "volcanic floor"
 	desc = "Выглядит горячим."
 	baseturf = /turf/simulated/floor/plating/asteroid/basalt
+	layer = MID_TURF_LAYER
 	icon_state = "basalt"
 	icon_plating = "basalt"
 	environment_type = "basalt"

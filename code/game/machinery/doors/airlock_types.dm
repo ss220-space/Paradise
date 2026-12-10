@@ -914,7 +914,7 @@
 	Moonpost prefabs
 */
 /obj/machinery/door/airlock/moonoutpost_emagged
-	density = 0
+	density = FALSE
 	icon_state = "open"
 	id_tag = "awaydorm4"
 	locked = 1
@@ -923,7 +923,7 @@
 	obj_flags = parent_type::obj_flags|EMAGGED
 
 /obj/machinery/door/airlock/research/moonoutpost_emagged
-	density = 0
+	density = FALSE
 	icon_state = "open"
 	locked = 1
 	name = "Xenobiology Lab"
@@ -932,7 +932,7 @@
 	obj_flags = parent_type::obj_flags|EMAGGED
 
 /obj/machinery/door/airlock/command/moonoutpost_emagged
-	density = 0
+	density = FALSE
 	icon_state = "open"
 	locked = 1
 	name = "Research Director's Office"
@@ -941,7 +941,7 @@
 	obj_flags = parent_type::obj_flags|EMAGGED
 
 /obj/machinery/door/airlock/public/glass/moonoutpost_emagged
-	density = 0
+	density = FALSE
 	icon_state = "open"
 	locked = 1
 	name = "Dormitories"

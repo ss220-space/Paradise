@@ -11,7 +11,7 @@
 	integrity_failure = 100
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	processing_flags = START_PROCESSING_MANUALLY
-
+	circuit = /obj/item/circuitboard/anomaly_generator
 	/// Usage of energy from powernet.
 	var/powernet_usage = 0
 	/// Selected anomaly tier.
@@ -64,27 +64,11 @@
 	. = ..()
 	beacon = new(src)
 	selected_beacon = beacon
-	component_parts = list()
-	powernet = find_powernet()
-	component_parts += new /obj/item/circuitboard/anomaly_generator
-	component_parts += new /obj/item/stock_parts/matter_bin
-	component_parts += new /obj/item/stock_parts/matter_bin
-	component_parts += new /obj/item/stock_parts/manipulator
-	component_parts += new /obj/item/stock_parts/capacitor
-	component_parts += new /obj/item/stock_parts/capacitor
-	END_OF_TICK(CALLBACK(src, PROC_REF(RefreshParts)))
+	if(!powernet)
+		connect_to_network()
 
-/obj/machinery/power/anomaly_generator/upgraded/Initialize(mapload)
-	. = ..()
-	LAZYCLEARLIST(component_parts)
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/anomaly_generator
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace
-	component_parts += new /obj/item/stock_parts/matter_bin/bluespace
-	component_parts += new /obj/item/stock_parts/manipulator/femto
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic
-	END_OF_TICK(CALLBACK(src, PROC_REF(RefreshParts)))
+/obj/machinery/power/anomaly_generator/upgraded
+	circuit = /obj/item/circuitboard/anomaly_generator/up
 
 /obj/machinery/power/anomaly_generator/Destroy()
 	qdel(beacon)
@@ -114,7 +98,7 @@
 		speed *= capacitor.rating * capacitor.rating
 
 /obj/machinery/power/anomaly_generator/update_icon(updates = ALL)
-	icon_state = "generator_[stat & NOPOWER ? "off" : "on"]"
+	icon_state = "generator_[is_operational ? "on" : "off"]"
 	return ..()
 
 /obj/machinery/power/anomaly_generator/attackby(obj/item/item, mob/user, params)
@@ -147,7 +131,7 @@
 	if(..())
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	add_fingerprint(usr)
@@ -309,7 +293,7 @@
 	START_PROCESSING(SSprocessing, src)
 
 /obj/machinery/power/anomaly_generator/process()
-	if((stat & BROKEN) || !cur_anomaly)
+	if((machine_stat & BROKEN) || !cur_anomaly)
 		STOP_PROCESSING(SSprocessing, src)
 
 	if(charge >= get_req_energy())
@@ -319,7 +303,7 @@
 		STOP_PROCESSING(SSprocessing, src)
 		return
 
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		return
 
 	var/going_to_use = min(speed, get_req_energy() - charge)
@@ -347,16 +331,12 @@
 	var/area/area = get_area(src)
 	if(use_apcs && area)
 		// It won't use more power than was prepared for equipment.
-		for(var/obj/machinery/power/apc/apc in area?.apc)
-			if(!apc.cell)
-				continue
+		var/obj/machinery/power/apc/current_apc = area?.apc
+		if(current_apc.cell && current_apc.equipment_channel >= CHANNEL_SETTING_ON)
 
-			if(!apc.is_channel_on(EQUIP))
-				continue
-
-			var/min_charge_border = apc.is_channel_force_on(EQUIP) ? 0 : 1250
-			var/used_charge = min(apc.cell.charge - min_charge_border, going_to_use)
-			apc.cell.charge -= used_charge
+			var/min_charge_border = current_apc.equipment_channel == CHANNEL_SETTING_ON ? 0 : 1250
+			var/used_charge = min(current_apc.cell.charge - min_charge_border, going_to_use)
+			current_apc.cell.charge -= used_charge
 			charge += used_charge
 			going_to_use -= used_charge
 
@@ -377,11 +357,12 @@
 
 /obj/machinery/power/anomaly_generator/wrench_act(mob/living/user, obj/item/item)
 	default_unfasten_wrench(user, item)
-	powernet = find_powernet()
+	if(powernet)
+		disconnect_from_network()
 	return TRUE
 
 /obj/machinery/power/anomaly_generator/screwdriver_act(mob/user, obj/item/item)
-	return default_deconstruction_screwdriver(user, icon_state, icon_state, item)
+	return default_deconstruction_screwdriver(user, item)
 
 /obj/machinery/power/anomaly_generator/crowbar_act(mob/user, obj/item/item)
 	return default_deconstruction_crowbar(user, item)

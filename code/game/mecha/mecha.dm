@@ -70,7 +70,7 @@
 	var/internal_tank_valve = ONE_ATMOSPHERE
 	var/obj/machinery/portable_atmospherics/canister/internal_tank
 	var/datum/gas_mixture/cabin_air
-	var/obj/machinery/atmospherics/unary/portables_connector/connected_port = null
+	var/obj/machinery/atmospherics/components/unary/portables_connector/connected_port = null
 
 	var/obj/item/radio/radio = null
 	var/list/trackers = list()
@@ -597,7 +597,7 @@
 /obj/mecha/proc/aftermove(move_type)
 	use_power(step_energy_drain)
 	if(move_type & (MECHAMOVE_RAND | MECHAMOVE_STEP) && occupant)
-		var/obj/machinery/atmospherics/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/unary/portables_connector) in loc
+		var/obj/machinery/atmospherics/components/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/components/unary/portables_connector) in loc
 		if(possible_port)
 			var/atom/movable/screen/alert/mech_port_available/A = occupant.throw_alert("mechaport", /atom/movable/screen/alert/mech_port_available, override = TRUE)
 			if(A)
@@ -1674,26 +1674,30 @@
 	return FALSE
 
 /obj/mecha/proc/update_cell()
-	if(cell)
-		var/cellcharge = cell.charge/cell.maxcharge
-		switch(cellcharge)
-			if(CELL_CHARGE_HIGH to CELL_CHARGE_UPPER_BORDER)
-				occupant.clear_alert("charge")
-			if(CELL_CHARGE_MEDIUM to CELL_CHARGE_HIGH)
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 1)
-			if(CELL_CHARGE_LOW to CELL_CHARGE_MEDIUM)
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 2)
-				if(power_warned)
-					power_warned = FALSE
-			if(CELL_CHARGE_LOWER_BORDER to CELL_CHARGE_LOW)
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 3)
-				if(!power_warned)
-					SEND_SOUND(occupant, sound(lowpowersound, volume = 50))
-					power_warned = TRUE
-			else
-				occupant.throw_alert("charge", /atom/movable/screen/alert/mech_emptycell)
-	else
+	if(!occupant)
+		return
+
+	if(!cell)
 		occupant.throw_alert("charge", /atom/movable/screen/alert/mech_nocell)
+		return
+
+	var/cellcharge = cell.charge/cell.maxcharge
+	switch(cellcharge)
+		if(CELL_CHARGE_HIGH to CELL_CHARGE_UPPER_BORDER)
+			occupant.clear_alert("charge")
+		if(CELL_CHARGE_MEDIUM to CELL_CHARGE_HIGH)
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 1)
+		if(CELL_CHARGE_LOW to CELL_CHARGE_MEDIUM)
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 2)
+			if(power_warned)
+				power_warned = FALSE
+		if(CELL_CHARGE_LOWER_BORDER to CELL_CHARGE_LOW)
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_lowcell, 3)
+			if(!power_warned)
+				SEND_SOUND(occupant, sound(lowpowersound, volume = 50))
+				power_warned = TRUE
+		else
+			occupant.throw_alert("charge", /atom/movable/screen/alert/mech_emptycell)
 
 //////////////////////////////////////////
 ////////  Mecha global iterators  ////////

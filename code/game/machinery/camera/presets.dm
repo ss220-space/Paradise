@@ -56,4 +56,4 @@
 		mult++
 	if(isMotion())
 		mult++
-	active_power_usage = mult*initial(active_power_usage)
+	update_mode_power_usage(ACTIVE_POWER_USE, mult * initial(active_power_usage))

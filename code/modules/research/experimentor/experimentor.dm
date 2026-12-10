@@ -5,6 +5,7 @@
 	icon_state = "h_lathe"
 	base_icon_state = "h_lathe"
 	wires_type = /datum/wires/experimentor
+	circuit = /obj/item/circuitboard/experimentor
 
 	/// Weakref to the station Ian the corgi (or whichever we can find)
 	var/datum/weakref/tracked_ian_ref
@@ -40,14 +41,6 @@
 
 	load_handlers()
 
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/experimentor(src)
-	component_parts += new /obj/item/stock_parts/scanning_module(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stock_parts/manipulator(src)
-	component_parts += new /obj/item/stock_parts/micro_laser(src)
-	component_parts += new /obj/item/stock_parts/micro_laser(src)
-
 	if(!critical_items_typecache)
 		critical_items_typecache = typecacheof(list(
 			/obj/item/rcd,
@@ -71,10 +64,8 @@
 
 			if(ispath(item_path, /obj/item/reagent_containers/food))
 				valid_items[item_path] += rand(1, 4)
-		RefreshParts()
-	return INITIALIZE_HINT_LATELOAD
 
-/obj/machinery/r_n_d/experimentor/LateInitialize()
+/obj/machinery/r_n_d/experimentor/post_machine_initialize()
 	. = ..()
 	console_connect()
 	// GLOB.mob_living_list gets populated in /mob/Initialize()
@@ -105,6 +96,9 @@
 
 
 /obj/machinery/r_n_d/experimentor/update_icon_state()
+	if(panel_open)
+		icon_state = "h_lathe_maint"
+		return
 	icon_state = "h_lathe[!COOLDOWN_FINISHED(src, run_experiment) ? "_wloop" : ""]"
 
 /obj/machinery/r_n_d/experimentor/proc/convert_req_string_to_list(list/source_list)
@@ -305,7 +299,7 @@
 			investigate_log("[usr] increased tech experimentoring [loaded_item]: [tech_log.Join("")]. ", INVESTIGATE_RESEARCH)
 
 	run_experiment(reaction)
-	use_power(750)
+	use_energy(750)
 
 /obj/machinery/r_n_d/experimentor/proc/update_tech()
 	if(!loaded_item?.origin_tech)
@@ -376,7 +370,7 @@
 		if(76 to 98)
 			visible_message(span_warning("[src] emits a low hum."))
 			do_sparks(3, FALSE, src, src)
-			use_power(500000)
+			use_energy(500000)
 			investigate_log("Experimentor has drained power from its APC", INVESTIGATE_EXPERIMENTOR)
 
 		if(99)
@@ -460,8 +454,11 @@
 	if(shocked && shock(user, 50))
 		add_fingerprint(user)
 		return TRUE
-	. = default_deconstruction_screwdriver(user, "h_lathe_maint", "h_lathe", tool)
-	if(. && linked_console)
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	if(linked_console)
 		linked_console.linked_destroy = null
 		linked_console = null
 

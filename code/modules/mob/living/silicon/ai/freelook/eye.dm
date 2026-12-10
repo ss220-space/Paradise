@@ -49,8 +49,8 @@
 		ai.client.set_eye(src)
 	update_parallax_contents()
 	//Holopad
-	if(istype(ai.current, /obj/machinery/hologram/holopad))
-		var/obj/machinery/hologram/holopad/H = ai.current
+	if(istype(ai.current, /obj/machinery/holopad))
+		var/obj/machinery/holopad/H = ai.current
 		H.move_hologram(ai, destination)
 
 /mob/camera/aiEye/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)

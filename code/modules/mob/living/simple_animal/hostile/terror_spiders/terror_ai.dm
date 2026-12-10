@@ -153,7 +153,7 @@
 			if(prob(idle_ventcrawl_chance))
 				last_ventcrawl_time = world.time
 				var/vdistance = 99
-				for(var/obj/machinery/atmospherics/unary/vent_pump/v in view(10, src))
+				for(var/obj/machinery/atmospherics/components/unary/vent_pump/v in view(10, src))
 					if(!v.welded || ai_ventbreaker)
 						if(get_dist(src,v) < vdistance)
 							entry_vent = v
@@ -304,12 +304,12 @@
 				entry_vent.set_welded(FALSE)
 				entry_vent.visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] выбивает приваренную крышку [entry_vent.declent_ru(GENITIVE)]!"))
 			var/list/vents = list()
-			for(var/obj/machinery/atmospherics/unary/vent_pump/temp_vent in entry_vent.parent.other_atmosmch)
+			for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent.parent.other_atmosmch)
 				vents.Add(temp_vent)
 			if(!length(vents))
 				entry_vent = null
 				return
-			var/obj/machinery/atmospherics/unary/vent_pump/exit_vent = pick(vents)
+			var/obj/machinery/atmospherics/components/unary/vent_pump/exit_vent = pick(vents)
 			visible_message("<b>[DECLENT_RU_CAP(src, NOMINATIVE)] залезает в вентиляционные каналы!</b>", span_notice("Слышно, как что-то сжимается в вентиляционных каналах."))
 			spawn(rand(20,60))
 				var/original_location = loc
@@ -344,7 +344,7 @@
 /mob/living/simple_animal/hostile/poison/terror_spider/proc/ListValidTurfs()
 	var/list/potentials = list()
 	for(var/turf/simulated/T in oview(3,get_turf(src)))
-		if(T.density == 0 && get_dist(get_turf(src),T) == 3)
+		if(!T.density && get_dist(get_turf(src),T) == 3)
 			var/obj/structure/spider/terrorweb/W = locate() in T
 			if(!W)
 				var/obj/structure/grille/G = locate() in T
@@ -357,7 +357,7 @@
 /mob/living/simple_animal/hostile/poison/terror_spider/proc/ListWebbedTurfs()
 	var/list/webbed = list()
 	for(var/turf/simulated/T in oview(3,get_turf(src)))
-		if(T.density == 0 && get_dist(get_turf(src),T) == 3)
+		if(!T.density && get_dist(get_turf(src),T) == 3)
 			var/obj/structure/spider/terrorweb/W = locate() in T
 			if(W)
 				webbed += T
@@ -366,7 +366,7 @@
 /mob/living/simple_animal/hostile/poison/terror_spider/proc/ListVisibleTurfs()
 	var/list/vturfs = list()
 	for(var/turf/simulated/T in oview(7,get_turf(src)))
-		if(T.density == 0)
+		if(!T.density)
 			vturfs += T
 	return vturfs
 

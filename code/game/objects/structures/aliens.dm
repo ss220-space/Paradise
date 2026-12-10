@@ -58,6 +58,7 @@
 	smoothing_groups = SMOOTH_GROUP_ALIEN_WALLS
 	max_integrity = 200
 	smooth = SMOOTH_BITMASK
+	can_atmos_pass = ATMOS_PASS_DENSITY
 
 /obj/structure/alien/resin/add_debris_element()
 	generate_debris_handler(null, -40, 8, 0.7)
@@ -72,13 +73,9 @@
 	. = ..()
 	T.recalculate_atmos_connectivity()
 
-/obj/structure/alien/resin/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/structure/alien/resin/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
-
-/obj/structure/alien/resin/CanAtmosPass(direction)
-	return !density
+	move_update_air(old_loc)
 
 /obj/structure/alien/resin/proc/playdestroysound(source)
 	playsound(source, 'sound/creatures/alien/xeno_resin_break.ogg', 80, TRUE)
@@ -315,7 +312,7 @@
 	name = "resin floor"
 	desc = "A thick resin surface covers the floor."
 	anchored = TRUE
-	layer = ABOVE_ICYOVERLAY_LAYER
+	layer = ABOVE_OPEN_TURF_LAYER
 	plane = FLOOR_PLANE
 	icon_state = "weeds"
 	max_integrity = 15

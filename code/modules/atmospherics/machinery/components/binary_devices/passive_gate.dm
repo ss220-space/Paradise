@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/binary/passive_gate
+/obj/machinery/atmospherics/components/binary/passive_gate
 	//Tries to achieve target pressure at output (like a normal pump) except
 	//	Uses no power but can not transfer gases from a low pressure area to a high pressure area
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/passive_gate.dmi'
@@ -11,11 +11,11 @@
 
 	var/target_pressure = ONE_ATMOSPHERE
 
-/obj/machinery/atmospherics/binary/passive_gate/update_icon_state()
+/obj/machinery/atmospherics/components/binary/passive_gate/update_icon_state()
 	..()
 	icon_state = "[on ? "on" : "off"]"
 
-/obj/machinery/atmospherics/binary/passive_gate/update_underlays()
+/obj/machinery/atmospherics/components/binary/passive_gate/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -24,7 +24,7 @@
 		add_underlay(T, node1, turn(dir, 180))
 		add_underlay(T, node2, dir)
 
-/obj/machinery/atmospherics/binary/passive_gate/process_atmos(seconds)
+/obj/machinery/atmospherics/components/binary/passive_gate/process_atmos(seconds)
 	if(!on)
 		return FALSE
 
@@ -52,7 +52,7 @@
 		parent2.update = TRUE
 	return TRUE
 
-/obj/machinery/atmospherics/binary/passive_gate/get_data()
+/obj/machinery/atmospherics/components/binary/passive_gate/get_data()
 	var/list/data = list(
 		"name" = name,
 		"machine_type" = "AGP",
@@ -63,7 +63,7 @@
 
 	return data
 
-/obj/machinery/atmospherics/binary/passive_gate/update_params(list/params)
+/obj/machinery/atmospherics/components/binary/passive_gate/update_params(list/params)
 	var/old_on = on //for logging
 
 	if("power" in params)
@@ -84,7 +84,7 @@
 
 	update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/binary/passive_gate/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/binary/passive_gate/attack_hand(mob/user)
 	if(..())
 		return
 
@@ -95,16 +95,16 @@
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/passive_gate/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/binary/passive_gate/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/binary/passive_gate/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/binary/passive_gate/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AtmosPump", name)
 		ui.open()
 
-/obj/machinery/atmospherics/binary/passive_gate/ui_data(mob/user)
+/obj/machinery/atmospherics/components/binary/passive_gate/ui_data(mob/user)
 	var/list/data = list(
 		"on" = on,
 		"rate" = round(target_pressure),
@@ -114,7 +114,7 @@
 	)
 	return data
 
-/obj/machinery/atmospherics/binary/passive_gate/ui_act(action, list/params)
+/obj/machinery/atmospherics/components/binary/passive_gate/ui_act(action, list/params)
 	if(..())
 		return
 
@@ -138,7 +138,7 @@
 	if(.)
 		investigate_log("was set to [target_pressure] kPa by [key_name_log(usr)]", INVESTIGATE_ATMOS)
 
-/obj/machinery/atmospherics/binary/passive_gate/wrench_act(mob/living/user, obj/item/I)
+/obj/machinery/atmospherics/components/binary/passive_gate/wrench_act(mob/living/user, obj/item/I)
 	if(on)
 		to_chat(user, span_warning("You cannot unwrench [src], turn it off first."))
 		return TRUE

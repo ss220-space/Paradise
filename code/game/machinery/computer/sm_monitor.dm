@@ -35,7 +35,7 @@
 	attack_hand(user)
 
 /obj/machinery/computer/sm_monitor/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(..())
@@ -131,7 +131,7 @@
 		. = max(., supermatter.get_status())
 
 /obj/machinery/computer/sm_monitor/process()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	var/new_status = get_status()

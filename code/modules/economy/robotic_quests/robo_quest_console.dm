@@ -52,10 +52,8 @@
 	if(!shop_items)
 		generate_roboshop()
 
-	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/roboquest/LateInitialize()
+/obj/machinery/computer/roboquest/post_machine_initialize()
+	. = ..()
 	var/mapping_pad = locate(/obj/machinery/roboquest_pad) in get_area(src)
 	if(!mapping_pad)
 		return
@@ -377,19 +375,11 @@
 	icon = 'icons/obj/telescience.dmi'
 	icon_state = "sqpad"
 	idle_power_usage = 500
+	circuit = /obj/item/circuitboard/roboquest_pad
 	/// Current pad`s console
 	var/obj/machinery/computer/roboquest/console
 	/// whether our robopad is advanced
 	var/advanced = FALSE
-
-/obj/machinery/roboquest_pad/Initialize(mapload)
-	. = ..()
-
-	component_parts = list()
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/circuitboard/roboquest_pad(null)
-	RefreshParts()
 
 /obj/machinery/roboquest_pad/ComponentInitialize()
 	var/static/list/loc_connections = list(
@@ -402,18 +392,7 @@
 	desc = "A bluespace quantum-linked telepad linked to a orbital long-range matter transmitter. Capable of instant teleportation of mech without need of send them to the cargo."
 	icon_state = "advqpad"
 	advanced = TRUE
-
-/obj/machinery/roboquest_pad/advanced/Initialize(mapload)
-	. = ..()
-
-	component_parts = list()
-	component_parts += new /obj/item/stack/ore/bluespace_crystal/artificial(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(src)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/circuitboard/advanced_roboquest_pad(null)
-	RefreshParts()
+	circuit = /obj/item/circuitboard/advanced_roboquest_pad
 
 /obj/machinery/roboquest_pad/Destroy()
 	if(console)
@@ -429,10 +408,18 @@
 	default_deconstruction_crowbar(user, I)
 
 /obj/machinery/roboquest_pad/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
 	if(!I.tool_use_check(user, 0))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "pad-o", initial(icon_state), I)
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/roboquest_pad/update_icon_state()
+	if(panel_open)
+		icon_state = "pad-o"
+		return
+	icon_state = initial(icon_state)
 
 /obj/machinery/roboquest_pad/proc/teleport(atom/destination, datum/roboquest/quest, obj/machinery/computer/roboquest/console, penalty)
 	do_sparks(5, TRUE, get_turf(src))

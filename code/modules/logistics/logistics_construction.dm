@@ -35,7 +35,7 @@
 	pipename = initial(pipe_type.name)
 	AddElement(/datum/element/simple_rotation, post_rotation_proccall = PROC_REF(post_rotation))
 	update_appearance(UPDATE_ICON_STATE)
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 /obj/structure/logistics_construct/proc/define2type(value)
 	switch(value)
@@ -166,9 +166,8 @@
 	. = ..()
 	if(isnull(.))
 		return
-	if(anchored)
-		level = 1
-		layer = initial(pipe_type.layer)
-	else
-		level = 2
-		layer = initial(layer)
+	set_density(anchorvalue ? initial(pipe_type.density) : FALSE)
+
+/obj/structure/logistics_construct/update_icon()
+	. = ..()
+	layer = anchored ? initial(pipe_type.layer) : initial(layer)

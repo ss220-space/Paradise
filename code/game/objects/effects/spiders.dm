@@ -37,6 +37,8 @@
 
 /obj/structure/spider/stickyweb
 	icon_state = "stickyweb1"
+	layer = ABOVE_OPEN_TURF_LAYER
+	plane = FLOOR_PLANE
 
 /obj/structure/spider/stickyweb/Initialize(mapload)
 	. = ..()
@@ -95,7 +97,7 @@
 	max_integrity = 3
 	var/amount_grown = 0
 	var/grow_as = null
-	var/obj/machinery/atmospherics/unary/vent_pump/entry_vent
+	var/obj/machinery/atmospherics/components/unary/vent_pump/entry_vent
 	var/travelling_in_vent = FALSE
 	var/player_spiders = 0
 	var/list/faction = list("spiders")
@@ -175,12 +177,12 @@
 			return
 		var/list/vents = list()
 		var/datum/pipeline/entry_vent_parent = entry_vent.parent
-		for(var/obj/machinery/atmospherics/unary/vent_pump/temp_vent in entry_vent_parent.other_atmosmch)
+		for(var/obj/machinery/atmospherics/components/unary/vent_pump/temp_vent in entry_vent_parent.other_atmosmch)
 			vents.Add(temp_vent)
 		if(!length(vents))
 			entry_vent = null
 			return
-		var/obj/machinery/atmospherics/unary/vent_pump/exit_vent = pick(vents)
+		var/obj/machinery/atmospherics/components/unary/vent_pump/exit_vent = pick(vents)
 		if(prob(50))
 			visible_message("<b>[src] scrambles into the ventilation ducts!</b>", \
 							span_hear("You hear something scampering through the ventilation ducts."))
@@ -197,7 +199,7 @@
 
 	if(prob(10))
 		//ventcrawl!
-		for(var/obj/machinery/atmospherics/unary/vent_pump/vent in view(7,src))
+		for(var/obj/machinery/atmospherics/components/unary/vent_pump/vent in view(7,src))
 			if(vent.welded)
 				continue
 			entry_vent = vent

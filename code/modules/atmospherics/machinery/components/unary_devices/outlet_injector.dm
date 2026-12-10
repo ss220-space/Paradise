@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/unary/outlet_injector
+/obj/machinery/atmospherics/components/unary/outlet_injector
 	name = "air injector"
 	desc = "Has a valve and pump attached to it"
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/injector.dmi'
@@ -11,26 +11,26 @@
 	var/volume_rate = 50
 	var/id
 
-/obj/machinery/atmospherics/unary/outlet_injector/on
+/obj/machinery/atmospherics/components/unary/outlet_injector/on
 	on = TRUE
 
-/obj/machinery/atmospherics/unary/outlet_injector/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/outlet_injector/Initialize(mapload)
 	. = ..()
 	if(id)
 		register_id(id, src, GLOB.injectors_by_tag)
 
-/obj/machinery/atmospherics/unary/outlet_injector/Destroy()
+/obj/machinery/atmospherics/components/unary/outlet_injector/Destroy()
 	if(id && weak_reference == GLOB.injectors_by_tag[id])
 		GLOB.injectors_by_tag -= id
 	. = ..()
 
-/obj/machinery/atmospherics/unary/outlet_injector/update_icon_state()
+/obj/machinery/atmospherics/components/unary/outlet_injector/update_icon_state()
 	if(!powered())
 		icon_state = "off"
 	else
 		icon_state = "[on ? "on" : "off"]"
 
-/obj/machinery/atmospherics/unary/outlet_injector/update_underlays()
+/obj/machinery/atmospherics/components/unary/outlet_injector/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -38,12 +38,12 @@
 			return
 		add_underlay(T, node, dir)
 
-/obj/machinery/atmospherics/unary/outlet_injector/power_change(forced = FALSE)
+/obj/machinery/atmospherics/components/unary/outlet_injector/power_change(forced = FALSE)
 	if(!..())
 		return
 	update_icon()
 
-/obj/machinery/atmospherics/unary/outlet_injector/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/outlet_injector/process_atmos(seconds)
 	injecting = FALSE
 
 	if(!on || stat & NOPOWER)
@@ -63,7 +63,7 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/unary/outlet_injector/proc/inject()
+/obj/machinery/atmospherics/components/unary/outlet_injector/proc/inject()
 	if(on || injecting)
 		return FALSE
 
@@ -82,7 +82,7 @@
 		parent.update = TRUE
 	flick("inject", src)
 
-/obj/machinery/atmospherics/unary/outlet_injector/get_data()
+/obj/machinery/atmospherics/components/unary/outlet_injector/get_data()
 	var/list/data = list(
 		"name" = name,
 		"machine_type" = "AO",
@@ -93,7 +93,7 @@
 
 	return data
 
-/obj/machinery/atmospherics/unary/outlet_injector/update_params(list/params)
+/obj/machinery/atmospherics/components/unary/outlet_injector/update_params(list/params)
 
 	if("power" in params)
 		on = params["power"]

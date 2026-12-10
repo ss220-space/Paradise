@@ -10,7 +10,7 @@
 
 /obj/effect/hunter
 	icon = 'icons/effects/hunter/32x32-hunter_effects.dmi'
-	layer = MID_TURF_LAYER
+	layer = ABOVE_NORMAL_TURF_LAYER
 	plane = FLOOR_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
@@ -80,7 +80,7 @@
 // Floor decoration borders
 /obj/effect/hunter/ancient_temple/deco_border
 	icon_state = "deco_border1"
-	layer = TURF_LAYER
+	layer = LOW_FLOOR_LAYER
 
 /obj/effect/hunter/ancient_temple/deco_border/deco_border2
 	icon_state = "deco_border2"
@@ -125,7 +125,7 @@
 /obj/effect/hunter/ancient_temple/tile_edge
 	icon_state = "floor_edges_1"
 	name = "tile edge"
-	layer = TURF_LAYER
+	layer = LOW_FLOOR_LAYER
 
 /obj/effect/hunter/ancient_temple/tile_edge/tile_edge_2
 	icon_state = "floor_edges_2"
@@ -162,7 +162,7 @@
 
 /obj/effect/hunter/ancient_temple/tile_edge_corner
 	icon_state = "floor_corner_1"
-	layer = TURF_LAYER
+	layer = LOW_FLOOR_LAYER
 
 /obj/effect/hunter/ancient_temple/tile_edge_corner/tile_edge_corner_2
 	icon_state = "floor_corner_2"

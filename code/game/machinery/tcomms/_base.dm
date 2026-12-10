@@ -42,6 +42,7 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
 	density = TRUE
 	anchored = TRUE
 	idle_power_usage = 500
+	critical_machine = TRUE
 	/// Network ID used for names + auto linkage
 	var/network_id = "Нет"
 	/// Is the machine active
@@ -100,7 +101,7 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
  */
 /obj/machinery/tcomms/update_icon_state()
 	// Show the off sprite if were inactive, ion'd or unpowered
-	if(!active || (stat & NOPOWER) || ion)
+	if(!active || !is_operational || ion)
 		icon_state = "[initial(icon_state)]_off"
 	else
 		icon_state = initial(icon_state)
@@ -499,8 +500,7 @@ GLOBAL_LIST_EMPTY(tcomms_machines)
  * Handles the screwdriver action for all tcomms machines, so they can be open and closed to be deconstructed
  */
 /obj/machinery/tcomms/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
+	return default_deconstruction_screwdriver(user, I)
 
 /**
  * Crowbar Act Handler

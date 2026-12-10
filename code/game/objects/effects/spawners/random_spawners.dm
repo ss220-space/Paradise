@@ -46,11 +46,11 @@
 				O.pixel_z = pixel_z
 			if(use_power && ismachinery(O)) //В основном для спавна туррелей. Чтобы туррели тратили электричество при работе
 				var/obj/machinery/OM = O
-				OM.use_power = use_power
+				OM.update_use_power(use_power)
 				if(active_power_usage)
-					OM.active_power_usage = active_power_usage
+					OM.update_mode_power_usage(ACTIVE_POWER_USE, active_power_usage)
 				if(idle_power_usage)
-					OM.idle_power_usage = idle_power_usage
+					OM.update_mode_power_usage(IDLE_POWER_USE, idle_power_usage)
 
 /obj/effect/spawner/random_spawners/blood_5
 	name = "blood maybe"

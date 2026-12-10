@@ -9,11 +9,17 @@
 	desc = "Медицинское устройство, предназначеное для стабилизации пациентов. Позволяет вводить ограниченный набор веществ в организм субъекта."
 	icon = 'icons/obj/machines/cryogenic2.dmi'
 	icon_state = "sleeper-open"
-	var/base_icon = "sleeper"
+	base_icon_state = "sleeper"
 	density = TRUE
 	anchored = TRUE
 	dir = WEST
 	interaction_flags_mouse_drop = NEED_DEXTERITY
+	idle_power_usage = 1250
+	active_power_usage = 2500
+
+	light_color = LIGHT_COLOR_CYAN
+	light_power = 0.5
+	circuit = /obj/item/circuitboard/sleeper
 	var/mob/living/carbon/human/occupant = null
 	var/possible_chems = list(/datum/reagent/medicine/ephedrine, /datum/reagent/medicine/salglu_solution, /datum/reagent/medicine/salbutamol, /datum/reagent/medicine/charcoal)
 	var/emergency_chems = list(/datum/reagent/medicine/ephedrine) // Desnowflaking
@@ -26,11 +32,6 @@
 	var/min_health = -25
 	var/controls_inside = FALSE
 	var/auto_eject_dead = FALSE
-	idle_power_usage = 1250
-	active_power_usage = 2500
-
-	light_color = LIGHT_COLOR_CYAN
-	light_power = 0.5
 
 /obj/machinery/sleeper/get_ru_names()
 	return alist(
@@ -42,40 +43,25 @@
 		PREPOSITIONAL = "слипере",
 	)
 
-/obj/machinery/sleeper/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/sleeper(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
 
-/obj/machinery/sleeper/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/sleeper(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
+/obj/machinery/sleeper/upgraded
+	circuit = /obj/item/circuitboard/sleeper/up
 
 /obj/machinery/sleeper/power_change(forced = FALSE)
 	..() //we don't check parent return here because we also care about BROKEN
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(is_operational)
 		set_light(2, l_on = TRUE)
 	else
 		set_light_on(FALSE)
 
 /obj/machinery/sleeper/update_icon_state()
+	if(panel_open)
+		icon_state = "[base_icon_state]-o"
+		return
 	if(occupant)
-		icon_state = base_icon
+		icon_state = base_icon_state
 	else
-		icon_state = "[base_icon]-open"
+		icon_state = "[base_icon_state]-open"
 
 /obj/machinery/sleeper/RefreshParts()
 	var/E
@@ -151,7 +137,7 @@
 	ui_interact(user)
 
 /obj/machinery/sleeper/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(..())
@@ -282,7 +268,7 @@
 	if(panel_open)
 		balloon_alert(usr, "техпанель открыта!")
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE
@@ -374,9 +360,11 @@
 /obj/machinery/sleeper/screwdriver_act(mob/user, obj/item/I)
 	if(occupant)
 		balloon_alert(user, "внутри кто-то есть!")
-		return TRUE
-	if(default_deconstruction_screwdriver(user, "[base_icon]-o", "[base_icon]-open", I))
-		return TRUE
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/sleeper/wrench_act(mob/user, obj/item/I)
 	. = TRUE
@@ -413,12 +401,11 @@
 /obj/machinery/sleeper/emp_act(severity)
 	if(filtering)
 		toggle_filter()
-	if(stat & (BROKEN|NOPOWER))
-		..(severity)
-		return
+	if(!is_operational)
+		return ..(severity)
 	if(occupant)
 		go_out()
-	..(severity)
+	return ..(severity)
 
 /obj/machinery/sleeper/narsie_act()
 	go_out()
@@ -553,22 +540,12 @@ GAME_VERB_SRC(/obj/machinery/sleeper, remove_beaker, oview(1), "Достать �
 
 /obj/machinery/sleeper/syndie
 	icon_state = "sleeper_s-open"
-	base_icon = "sleeper_s"
+	base_icon_state = "sleeper_s"
 	possible_chems = list(/datum/reagent/medicine/epinephrine, /datum/reagent/medicine/ether, /datum/reagent/medicine/salbutamol, /datum/reagent/medicine/styptic_powder, /datum/reagent/medicine/silver_sulfadiazine)
 	emergency_chems = list(/datum/reagent/medicine/epinephrine)
 	controls_inside = TRUE
 
 	light_color = COLOR_SOFT_RED
-
-/obj/machinery/sleeper/syndie/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/sleeper/syndicate(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
+	circuit = /obj/item/circuitboard/sleeper/syndicate
 
 #undef ADDICTION_SPEEDUP_TIME

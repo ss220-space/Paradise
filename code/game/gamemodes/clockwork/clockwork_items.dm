@@ -1238,17 +1238,6 @@
 		return TRUE
 	return FALSE
 
-/obj/machinery/integration_cog/auto_use_power()
-	if(powered(EQUIP))
-		use_power(active_power_usage, EQUIP)
-	if(powered(LIGHT))
-		use_power(active_power_usage, LIGHT)
-	if(powered(ENVIRON))
-		use_power(active_power_usage, ENVIRON)
-	use_power(200)
-	adjust_clockwork_power(CLOCK_POWER_COG)
-	return 1
-
 //Clockwork module
 /obj/item/borg/upgrade/clockwork
 	name = "Clockwork Module"

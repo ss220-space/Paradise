@@ -5,14 +5,12 @@
 	icon_state = "processor"
 	density = TRUE
 	anchored = TRUE
-
-	var/broken = 0
-	var/processing = FALSE
-
 	idle_power_usage = 5
 	active_power_usage = 50
+	circuit = /obj/item/circuitboard/processor
 	var/rating_speed = 0
 	var/rating_amount = 0
+	var/processing = FALSE
 
 /obj/machinery/processor/get_ru_names()
 	return alist(
@@ -23,14 +21,6 @@
 		INSTRUMENTAL = "кухонным комбайном",
 		PREPOSITIONAL = "кухонном комбайне"
 	)
-
-/obj/machinery/processor/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/processor(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
 
 /obj/machinery/processor/RefreshParts()
 	rating_speed = 0
@@ -203,8 +193,17 @@
 /obj/machinery/processor/screwdriver_act(mob/living/user, obj/item/I)
 	if(processing)
 		balloon_alert(user, "работает!")
-		return TRUE
-	return default_deconstruction_screwdriver(user, "processor_open", "processor", I)
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+
+/obj/machinery/processor/update_icon_state()
+	if(panel_open)
+		icon_state = "processor_open"
+		return
+	icon_state = "processor"
 
 /obj/machinery/processor/wrench_act(mob/living/user, obj/item/I)
 	if(processing)
@@ -238,7 +237,7 @@
 	return TRUE
 
 /obj/machinery/processor/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN)) //no power or broken
+	if(!is_operational) //no power or broken
 		return
 
 	if(processing)
@@ -251,7 +250,7 @@
 	processing = TRUE
 	balloon_alert_to_viewers("включа[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]", "включено")
 	playsound(loc, 'sound/machines/blender.ogg', 50, TRUE)
-	use_power(500)
+	use_energy(500)
 	var/total_time = 0
 	for(var/O in contents)
 		var/datum/food_processor_process/P = select_recipe(O)

@@ -61,7 +61,7 @@
 /area/station/maintenance/abandonedoffices)
 "aC" = (
 /obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel/dark,
@@ -107,7 +107,7 @@
 "bj" = (
 /obj/structure/rack,
 /obj/item/clothing/mask/fakemoustache,
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	icon_state = "cafeteria"
@@ -176,7 +176,7 @@
 	},
 /area/station/maintenance/starboard)
 "bN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dust,
@@ -326,7 +326,7 @@
 /area/station/maintenance/fore2)
 "eg" = (
 /obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -1045,7 +1045,7 @@
 /area/station/maintenance/fore2)
 "nR" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -2510,7 +2510,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/abandonedoffices)
 "Fj" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
@@ -2571,7 +2571,7 @@
 /area/station/command/office/blueshield)
 "FU" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -2580,7 +2580,7 @@
 	},
 /area/station/maintenance/fore2)
 "FX" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/decal/cleanable/blood/tracks{
 	layer = 3;
@@ -3022,7 +3022,7 @@
 /area/station/maintenance/fore2)
 "JW" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3087,7 +3087,7 @@
 /obj/structure/closet/secure_closet/blueshield,
 /obj/item/taperecorder,
 /obj/item/stack/tape_roll,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/item/shield/riot/tele,
@@ -3500,7 +3500,7 @@
 	},
 /area/station/maintenance/backstage)
 "QR" = (
-/obj/machinery/atmospherics/unary/vent_pump/on,
+/obj/machinery/atmospherics/components/unary/vent_pump/on,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -3698,7 +3698,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/fore2)
 "Tx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/red,
@@ -3837,7 +3837,7 @@
 	},
 /area/station/maintenance/abandonedoffices)
 "Vi" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/landmark/start/blueshield,
@@ -4254,7 +4254,7 @@
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
 "ZV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,

@@ -6,8 +6,8 @@
 	anchored = TRUE
 	idle_power_usage = 5
 	active_power_usage = 1000
+	circuit = /obj/item/circuitboard/cyborgrecharger
 	var/mob/occupant = null
-	var/circuitboard = /obj/item/circuitboard/cyborgrecharger
 	var/recharge_speed
 	var/recharge_speed_nutrition
 	var/repairs
@@ -18,34 +18,13 @@
 
 /obj/machinery/recharge_station/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/cyborgrecharger(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/cell/high(null)
-	RefreshParts()
 	update_icon(UPDATE_ICON_STATE)
 
-/obj/machinery/recharge_station/ert/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/cyborgrecharger(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	component_parts += new /obj/item/stock_parts/capacitor/adv(null)
-	component_parts += new /obj/item/stock_parts/manipulator/femto(null)
-	component_parts += new /obj/item/stock_parts/cell/super(null)
-	RefreshParts()
+/obj/machinery/recharge_station/ert
+	circuit = /obj/item/circuitboard/cyborgrecharger/ert
 
-/obj/machinery/recharge_station/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/cyborgrecharger(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/capacitor/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/cell/hyper(null)
-	RefreshParts()
+/obj/machinery/recharge_station/upgraded
+	circuit = /obj/item/circuitboard/cyborgrecharger/ert/up
 
 /obj/machinery/recharge_station/RefreshParts()
 	recharge_speed = 0
@@ -61,14 +40,14 @@
 		recharge_speed *= multiplier
 		recharge_speed_nutrition *= multiplier
 
-/obj/machinery/recharge_station/process()
-	if(!is_operational())
+/obj/machinery/recharge_station/process(seconds_per_tick)
+	if(!is_operational)
 		return
 
 	if(!occupant)
 		return
 
-	process_occupant()
+	process_occupant(seconds_per_tick)
 
 	for(var/mob/mob_inside in src)
 		if(mob_inside == occupant || ispulsedemon(mob_inside))
@@ -99,7 +78,7 @@
 
 /obj/machinery/recharge_station/Bumped(atom/movable/moving_atom)
 	. = ..()
-	if(!is_operational())
+	if(!is_operational)
 		return
 
 	if(occupant)
@@ -124,11 +103,15 @@
 	return ..(severity)
 
 /obj/machinery/recharge_station/update_icon_state()
+	if(panel_open)
+		icon_state = "borgdecon2"
+		return
+
 	if(!occupant)
 		icon_state = "borgcharger0"
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		icon_state = "borgcharger2"
 		return
 
@@ -148,11 +131,13 @@
 /obj/machinery/recharge_station/screwdriver_act(mob/user, obj/item/I)
 	if(occupant)
 		to_chat(user, span_notice("The maintenance panel is locked."))
-		return TRUE
-	if(default_deconstruction_screwdriver(user, "borgdecon2", "borgcharger0", I))
-		return TRUE
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
-/obj/machinery/recharge_station/proc/process_occupant()
+/obj/machinery/recharge_station/proc/process_occupant(seconds_per_tick)
 	SEND_SIGNAL(occupant, COMSIG_PROCESS_BORGCHARGER_OCCUPANT, recharge_speed, repairs)
 	if(isrobot(occupant))
 		var/mob/living/silicon/robot/our_occupant = occupant
@@ -160,7 +145,9 @@
 		if(repairs)
 			our_occupant.heal_overall_damage(repairs, repairs)
 		if(our_occupant.cell)
-			our_occupant.cell.charge = min(our_occupant.cell.charge + recharge_speed, our_occupant.cell.maxcharge)
+			var/charge_given = charge_cell(recharge_speed * seconds_per_tick, our_occupant.cell, grid_only = TRUE)
+			if(charge_given)
+				use_energy((charge_given + active_power_usage) * 0.01)
 		return
 
 	if(ishuman(occupant))
@@ -180,7 +167,13 @@
 	occupant.forceMove(loc)
 	occupant = null
 	update_icon(UPDATE_ICON_STATE)
-	use_power = IDLE_POWER_USE
+	update_use_power(IDLE_POWER_USE)
+
+/obj/machinery/recharge_station/on_set_is_operational(old_value)
+	if(old_value) //Turned off
+		end_processing()
+	else //Turned on
+		begin_processing()
 
 /obj/machinery/recharge_station/proc/restock_modules()
 	if(!isrobot(occupant))
@@ -270,7 +263,7 @@ GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылез
 	if(!user || !istype(user))
 		return
 
-	if(!is_operational())
+	if(!is_operational)
 		return
 
 	if(user.stat != CONSCIOUS)
@@ -314,14 +307,14 @@ GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылез
 
 	add_fingerprint(user)
 	update_icon(UPDATE_ICON_STATE)
-	update_use_power(1)
+	update_use_power(IDLE_POWER_USE)
 
 /obj/machinery/recharge_station/Exited(atom/movable/gone, direction)
 	. = ..()
 	if(occupant && occupant == gone)
 		occupant = null
 		update_icon(UPDATE_ICON_STATE)
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 
 /obj/machinery/recharge_station/attack_hand(mob/user)
 	if(user.a_intent == INTENT_GRAB)

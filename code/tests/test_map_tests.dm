@@ -7,7 +7,7 @@
 		/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers
 	)
 	var/list/unary_roots = list(
-		/obj/machinery/atmospherics/unary
+		/obj/machinery/atmospherics/components/unary
 	)
 
 /datum/map_per_tile_test/pipe_vent_checker/CheckTile(turf/T)
@@ -18,7 +18,7 @@
 		if(locate(pipe_root) in T.contents)
 			has_pipe = TRUE
 
-	if(locate(/obj/machinery/atmospherics/unary) in T.contents)
+	if(locate(/obj/machinery/atmospherics/components/unary) in T.contents)
 		has_unary = TRUE
 
 	if(has_pipe && has_unary)
@@ -142,7 +142,7 @@
 /datum/map_per_tile_test/unary_device_connection
 
 /datum/map_per_tile_test/unary_device_connection/CheckTile(turf/T)
-	var/obj/machinery/atmospherics/unary/unary_device = locate() in T.contents
+	var/obj/machinery/atmospherics/components/unary/unary_device = locate() in T.contents
 	if(isnull(unary_device))
 		return
 	if(!unary_device.node)

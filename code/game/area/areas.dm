@@ -5,7 +5,6 @@
  */
 /area
 	abstract_type = /area
-	level = null
 	name = "Space"
 	icon = 'icons/area/areas.dmi'
 	icon_state = "unknown"
@@ -42,19 +41,16 @@
 	var/power_equip = TRUE
 	var/power_light = TRUE
 	var/power_environ = TRUE
-	var/used_equip = 0
-	var/used_light = 0
-	var/used_environ = 0
-	var/static_equip = 0
-	var/static_light = 0
-	var/static_environ = 0
+	var/power_apc_charge = TRUE
+	/// The energy usage of the area in the last machines SS tick.
+	var/list/energy_usage
 
 	/// Whether this area has a gravity by default.
 	var/has_gravity = FALSE
 	/// If `TRUE` this area will skip gravity generator's effect in its Z-level.
 	var/ignore_gravgen = FALSE
 
-	var/list/apc = list()
+	var/obj/machinery/power/apc/apc
 	var/no_air = null
 
 	var/air_doors_activated = FALSE
@@ -179,6 +175,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 	if(area_flags & UNIQUE_AREA)
 		GLOB.areas_by_type[type] = src
 	GLOB.areas += src
+	energy_usage = new /list(AREA_USAGE_LEN) // Some atoms would like to use power in Initialize()
 	return ..()
 
 /*
@@ -283,7 +280,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		return
 	air_doors_activated = TRUE
 	for(var/obj/machinery/door/firedoor/firedoor as anything in firedoors)
-		if(!firedoor.is_operational())
+		if(!firedoor.is_operational)
 			continue
 		firedoor.activate_alarm()
 		if(firedoor.welded)
@@ -298,7 +295,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		return
 	air_doors_activated = FALSE
 	for(var/obj/machinery/door/firedoor/firedoor as anything in firedoors)
-		if(!firedoor.is_operational())
+		if(!firedoor.is_operational)
 			continue
 		firedoor.deactivate_alarm()
 		if(firedoor.welded)
@@ -473,7 +470,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		return
 	firedoors_last_closed_on = world.time
 	for(var/obj/machinery/door/firedoor/firedoor as anything in firedoors)
-		if(!firedoor.is_operational())
+		if(!firedoor.is_operational)
 			continue
 		var/valid = TRUE
 		if(opening)	//don't open if adjacent area is on fire
@@ -624,85 +621,93 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 /area/space/update_icon_state()
 	icon_state = null
 
-/area/proc/powered(chan)		// return true if the area has power to given channel
+/**
+ * Returns int 1 or 0 if the area has power for the given channel
+ *
+ * evaluates a mixture of variables mappers can set, requires_power, always_unpowered and then
+ * per channel power_equip, power_light, power_environ
+ */
+/area/proc/powered(chan) // return true if the area has power to given channel
+
 	if(!requires_power)
 		return TRUE
 	if(always_unpowered)
 		return FALSE
 	switch(chan)
-		if(EQUIP)
+		if(AREA_USAGE_EQUIP)
 			return power_equip
-		if(LIGHT)
+		if(AREA_USAGE_LIGHT)
 			return power_light
-		if(ENVIRON)
+		if(AREA_USAGE_ENVIRON)
 			return power_environ
+
 	return FALSE
 
+/**
+ * Space is not powered ever, so this returns false
+ */
 /area/space/powered(chan) //Nope.avi
 	return FALSE
 
 /**
  * Called when the area power status changes
  *
- * Updates the area icon, calls power change on all machines in the area, and sends the `COMSIG_AREA_POWER_CHANGE` signal.
+ * Updates the area icon, calls power change on all machinees in the area, and sends the `COMSIG_AREA_POWER_CHANGE` signal.
  */
 /area/proc/power_change()
-	for(var/obj/machinery/machine as anything in machinery_cache)	// for each machine in the area
-		machine.power_change()										// reverify power status (to update icons etc.)
-	update_icon(UPDATE_ICON_STATE)
 	SEND_SIGNAL(src, COMSIG_AREA_POWER_CHANGE)
+	update_appearance()
 
-/area/proc/usage(chan)
-	var/used = 0
-	switch(chan)
-		if(LIGHT)
-			used += used_light
-		if(EQUIP)
-			used += used_equip
-		if(ENVIRON)
-			used += used_environ
-		if(TOTAL)
-			used += used_light + used_equip + used_environ
-		if(CHANNEL_STATIC_EQUIP)
-			used += static_equip
-		if(CHANNEL_STATIC_LIGHT)
-			used += static_light
-		if(CHANNEL_STATIC_ENVIRON)
-			used += static_environ
-	return used
-
+/**
+ * Add a static amount of power load to an area. The value is assumed as the watt.
+ *
+ * Possible channels
+ * *AREA_USAGE_STATIC_EQUIP
+ * *AREA_USAGE_STATIC_LIGHT
+ * *AREA_USAGE_STATIC_ENVIRON
+ */
 /area/proc/addStaticPower(value, powerchannel)
+	value = power_to_energy(value)
 	switch(powerchannel)
-		if(CHANNEL_STATIC_EQUIP)
-			static_equip += value
-		if(CHANNEL_STATIC_LIGHT)
-			static_light += value
-		if(CHANNEL_STATIC_ENVIRON)
-			static_environ += value
+		if(AREA_USAGE_STATIC_START to AREA_USAGE_STATIC_END)
+			energy_usage[powerchannel] += value
 
+/**
+ * Remove a static amount of power load to an area. The value is assumed as the watt.
+ *
+ * Possible channels
+ * *AREA_USAGE_STATIC_EQUIP
+ * *AREA_USAGE_STATIC_LIGHT
+ * *AREA_USAGE_STATIC_ENVIRON
+ */
+/area/proc/removeStaticPower(value, powerchannel)
+	value = power_to_energy(value)
+	switch(powerchannel)
+		if(AREA_USAGE_STATIC_START to AREA_USAGE_STATIC_END)
+			energy_usage[powerchannel] -= value
+
+/**
+ * Clear all non-static power usage in area
+ *
+ * Clears all power used for the dynamic equipment, light and environment channels
+ */
 /area/proc/clear_usage()
+	energy_usage[AREA_USAGE_EQUIP] = 0
+	energy_usage[AREA_USAGE_LIGHT] = 0
+	energy_usage[AREA_USAGE_ENVIRON] = 0
+	energy_usage[AREA_USAGE_APC_CHARGE] = 0
 
-	used_equip = 0
-	used_light = 0
-	used_environ = 0
 
-/area/proc/use_power(amount, chan)
+/**
+ * Add a power value amount to the stored used_x variables
+ */
+/area/proc/use_energy(amount, chan)
 	switch(chan)
-		if(EQUIP)
-			used_equip += amount
-		if(LIGHT)
-			used_light += amount
-		if(ENVIRON)
-			used_environ += amount
+		if(AREA_USAGE_STATIC_START to AREA_USAGE_STATIC_END)
+			return
+		else
+			energy_usage[chan] += amount
 
-/area/proc/use_battery_power(amount, chan)
-	switch(chan)
-		if(EQUIP)
-			used_equip += amount
-		if(LIGHT)
-			used_light += amount
-		if(ENVIRON)
-			used_environ += amount
 
 /**
  * Call back when an atom enters an area

@@ -48,6 +48,8 @@
 /// APC user setting.
 #define CHANNEL_SETTING_AUTO_ON 3 //auto
 
+#define APC_CHANNEL_IS_ON(channel) (channel >= CHANNEL_SETTING_ON)
+
 //open states
 #define APC_CLOSED 0
 #define APC_OPENED 1
@@ -67,6 +69,15 @@
 // cell's charge for apc types
 #define CELL_IMPORTANT 5000
 #define CELL_GENERATOR 25000
+
+///Cap for how fast cells charge, as a percentage per second (.01 means cellcharge is capped to 1% per second)
+#define CHARGELEVEL 0.01
+///Charge percentage at which the lights channel stops working
+#define APC_CHANNEL_LIGHT_TRESHOLD 15
+///Charge percentage at which the equipment channel stops working
+#define APC_CHANNEL_EQUIP_TRESHOLD 30
+///Charge percentage at which the APC icon indicates discharging
+#define APC_CHANNEL_ALARM_TRESHOLD 75
 
 // the Area Power Controller (APC), formerly Power Distribution Unit (PDU)
 // one per area, needs wire conection to power network through a terminal
@@ -127,8 +138,6 @@
 	var/operating = TRUE
 	/// The current charging mode of the APC: not charging, charging, fully charged
 	var/charging = APC_NOT_CHARGING
-	/// A counter var used to help determine if the APC has not been charging long enough to justify not performing certain auto setting such as turning all channels back on
-	var/longtermpower = 10
 	/// State of the APC Cover - Closed, Open, or Off
 	var/opened = APC_CLOSED
 	/// Can silicons access this APC?
@@ -193,6 +202,24 @@
 	var/global/list/status_overlays_lighting
 	var/global/list/status_overlays_environ
 	var/keep_preset_name = FALSE
+
+	/// Previous state of charging, to detect the change
+	var/last_charging
+	/// Amount of power used by the lighting channel
+	var/lastused_light = 0
+	/// Amount of power used by the equipment channel
+	var/lastused_equip = 0
+	/// Amount of power used by the environmental channel
+	var/lastused_environ = 0
+	/// Total amount of power used by the three channels
+	var/lastused_total = 0
+	/// Total amount of power put into the battery
+	var/lastused_charge = 0
+	/// Forces an update on the power use to ensure that the apc has enough power
+	var/force_update = FALSE
+
+	///When did the apc generate last malf ai processing time.
+	COOLDOWN_DECLARE(malf_ai_pt_generation)
 
 /obj/machinery/power/apc/worn_out
 	name = "Worn out APC"
@@ -267,7 +294,7 @@
 		set_pixel_offsets_from_dir(24, -24, 24, -24)
 		opened = APC_OPENED
 		operating = FALSE
-		stat |= MAINT
+		set_machine_stat(machine_stat | MAINT)
 	else
 		electronics_state = APC_ELECTRONICS_SECURED
 		// is starting with a power cell installed, create it and set its charge level
@@ -282,7 +309,10 @@
 	cog = null // Or you can't put it in
 
 	//if area isn't specified use current
-	area.apc |= src
+	if(area)
+		if(area.apc)
+			log_game("Duplicate APC created at [AREACOORD(src)] [area.type]. Original at [AREACOORD(area.apc)] [area.type].")
+		area.apc = src
 
 	// Make the apc visually interactive
 	register_context()
@@ -302,11 +332,7 @@
 	GLOB.apcs -= src
 	if(malfai && operating)
 		malfai.malf_picker.processing_time = clamp(malfai.malf_picker.processing_time - 10,0,1000)
-	if(area)
-		area.power_light = FALSE
-		area.power_equip = FALSE
-		area.power_environ = FALSE
-		area.power_change()
+	disconnect_from_area()
 	if(occupier)
 		malfvacate(TRUE)
 	QDEL_NULL(wires)
@@ -314,7 +340,6 @@
 	QDEL_NULL(cog)
 	if(terminal)
 		disconnect_terminal()
-	area.apc -= src
 	return ..()
 
 /obj/machinery/power/apc/proc/make_terminal()
@@ -327,7 +352,7 @@
 /obj/machinery/power/apc/examine(mob/user)
 	. = ..()
 	if(in_range(user, src))
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			. += span_warning("Looks broken")
 		else if(opened)
 			if(has_electronics() && terminal)
@@ -341,7 +366,7 @@
 			if(user.Adjacent(src) && cog)
 				. += span_warning("[src]'s innards have been replaced by strange brass machinery!")
 		else
-			if(stat & MAINT)
+			if(machine_stat & MAINT)
 				. += span_notice("The cover is closed. Something wrong with it: it doesn't work.")
 			else if(malfhack)
 				. += span_warning("The cover is broken. It may be hard to force it open.")
@@ -401,7 +426,7 @@
 			set_light_on(FALSE)
 		else if(update_state & UPSTATE_BLUESCREEN)
 			set_light(2, 1, LIGHT_COLOR_DARK_BLUE, l_on = TRUE)
-		else if(!(stat & (UPSTATE_MAINT|UPSTATE_BROKE)) && (update_state & UPSTATE_ALLGOOD))
+		else if(is_operational && (update_state & UPSTATE_ALLGOOD))
 			var/color
 			switch(charging)
 				if(APC_NOT_CHARGING)
@@ -452,7 +477,7 @@
 		underlays += emissive_appearance(icon, "emit_apcemag", src)
 		return
 
-	if((stat & (BROKEN|MAINT)) || !(update_state & UPSTATE_ALLGOOD))
+	if(!is_operational || !(update_state & UPSTATE_ALLGOOD))
 		return
 
 	var/image/statover_lock = status_overlays_lock[locked + 1]
@@ -484,9 +509,9 @@
 
 	if(cell)
 		update_state |= UPSTATE_CELL_IN
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		update_state |= UPSTATE_BROKE
-	if(stat & MAINT)
+	if(machine_stat & MAINT)
 		update_state |= UPSTATE_MAINT
 	if(opened)
 		if(opened == APC_OPENED)
@@ -556,7 +581,7 @@
 /obj/machinery/power/apc/flicker(second_pass = FALSE)
 	if(opened || panel_open)
 		return FALSE
-	if(stat & (NOPOWER | BROKEN))
+	if(is_operational)
 		return FALSE
 	if(!second_pass) //The first time, we just cut overlays
 		addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/machinery/power/apc, flicker), TRUE), 1)
@@ -589,7 +614,7 @@
 		if(cell)
 			to_chat(user, span_warning("There is already a power cell installed."))
 			return ATTACK_CHAIN_PROCEED
-		if(stat & MAINT)
+		if(machine_stat & MAINT)
 			to_chat(user, span_warning("There is no connector for the power cell."))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
@@ -669,7 +694,7 @@
 		if(has_electronics()) // there are already electronicks inside
 			to_chat(user, span_warning("The APC already has an electronics installed."))
 			return ATTACK_CHAIN_PROCEED
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			to_chat(user, span_warning("The APC cannot hold an electronics, its too damaged."))
 			return ATTACK_CHAIN_PROCEED
 		user.visible_message(
@@ -677,7 +702,7 @@
 			span_notice("You start to insert the power control board into the APC..."),
 		)
 		playsound(loc, 'sound/items/deconstruct.ogg', 50, TRUE)
-		if(!do_after(user, 1 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || opened == APC_CLOSED || has_electronics() || (stat & BROKEN))
+		if(!do_after(user, 1 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || opened == APC_CLOSED || has_electronics() || (machine_stat & BROKEN))
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ATTACK_CHAIN_PROCEED
@@ -695,17 +720,17 @@
 		if(opened == APC_CLOSED)
 			to_chat(user, span_warning("You should open the APC cover to repair it."))
 			return ATTACK_CHAIN_PROCEED
-		if(!(stat & BROKEN || opened == APC_COVER_OFF || obj_integrity < max_integrity)) // There is nothing to repair
+		if(!(machine_stat & BROKEN || opened == APC_COVER_OFF || obj_integrity < max_integrity)) // There is nothing to repair
 			to_chat(user, span_warning("The APC looks completely intact."))
 			return ATTACK_CHAIN_PROCEED
-		if(!(stat & BROKEN) && opened == APC_COVER_OFF) // Cover is the only thing broken, we do not need to remove elctronicks to replace cover
+		if(!(machine_stat & BROKEN) && opened == APC_COVER_OFF) // Cover is the only thing broken, we do not need to remove elctronicks to replace cover
 			user.visible_message(
 				span_notice("[user.name] starts to replace the missing APC's cover."),
 				span_notice("You start to to replace the missing APC's cover..."),
 			)
 			playsound(loc, 'sound/items/deconstruct.ogg', 50, TRUE)
 			// replacing cover is quicker than replacing whole frame
-			if(!do_after(user, 2 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || (stat & BROKEN) || opened != APC_COVER_OFF)
+			if(!do_after(user, 2 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || (machine_stat & BROKEN) || opened != APC_COVER_OFF)
 				return ATTACK_CHAIN_PROCEED
 			if(!user.drop_transfer_item_to_loc(I, src))
 				return ATTACK_CHAIN_PROCEED
@@ -725,7 +750,7 @@
 			span_notice("[user.name] starts to replace the damaged APC frame with a new one."),
 			span_notice("You start to to replace damaged APC frame with a new one..."),
 		)
-		if(!do_after(user, 5 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || !(stat & BROKEN || opened == APC_COVER_OFF || obj_integrity < max_integrity) || has_electronics())
+		if(!do_after(user, 5 SECONDS * I.toolspeed, src, category = DA_CAT_TOOL) || !(machine_stat & BROKEN || opened == APC_COVER_OFF || obj_integrity < max_integrity) || has_electronics())
 			return ATTACK_CHAIN_PROCEED
 		if(!user.drop_transfer_item_to_loc(I, src))
 			return ATTACK_CHAIN_PROCEED
@@ -734,7 +759,8 @@
 			span_notice("[user.name] has replaced the damaged APC frame with a new one."),
 			span_notice("You have replaced the damaged APC frame with a new one."),
 		)
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
+
 		update_integrity(max_integrity)
 		if(opened == APC_COVER_OFF)
 			opened = APC_OPENED
@@ -788,7 +814,7 @@
 
 	if(istype(I, /obj/item/storage/part_replacer))
 		add_fingerprint(user)
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			to_chat(user, span_warning("Для этого ЛКП должен быть цел."))
 			return ATTACK_CHAIN_PROCEED_SUCCESS
 		if(opened == APC_CLOSED)
@@ -847,7 +873,7 @@
 			if(I.use_tool(src, user, 50, volume = I.tool_volume))
 				if(has_electronics())
 					electronics_state = APC_ELECTRONICS_NONE
-					if(stat & BROKEN)
+					if(machine_stat & BROKEN)
 						user.visible_message(\
 							"[user.name] has broken the power control board inside [name]!",
 							span_notice("You break the charred power control board and remove the remains."),
@@ -887,8 +913,8 @@
 			coverlocked = TRUE //closing cover relocks it
 			update_icon()
 			return
-	else if(!(stat & BROKEN)) // b) on closed and not broken APC
-		if(coverlocked && !(stat & MAINT)) // locked...
+	else if(!(machine_stat & BROKEN)) // b) on closed and not broken APC
+		if(coverlocked && !(machine_stat & MAINT)) // locked...
 			to_chat(user, span_warning("The cover is locked and cannot be opened!"))
 			return
 		else if(panel_open) // wires are exposed
@@ -897,7 +923,7 @@
 		else
 			opened = APC_OPENED
 			update_icon()
-	else if(stat & BROKEN)
+	else if(machine_stat & BROKEN)
 		if(!opened)
 			if(do_after(user, 3 SECONDS * I.toolspeed, src, DEFAULT_DOAFTER_IGNORE|DA_IGNORE_HELD_ITEM, category = DA_CAT_TOOL))
 				to_chat(user, span_notice("You pry out broken frame."))
@@ -909,17 +935,17 @@
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
 	else if(opened)
-		if(cell && !(stat & MAINT))
+		if(cell && !(machine_stat & MAINT))
 			to_chat(user, span_warning("Close the APC first!")) //Less hints more mystery!
 			return
 		else
 			if(electronics_state == APC_ELECTRONICS_INSTALLED)
 				electronics_state = APC_ELECTRONICS_SECURED
-				stat &= ~MAINT
+				set_machine_stat(machine_stat & ~MAINT)
 				to_chat(user, span_notice("You screw the circuit electronics into place."))
 			else if(electronics_state == APC_ELECTRONICS_SECURED)
 				electronics_state = APC_ELECTRONICS_INSTALLED
-				stat |= MAINT
+				set_machine_stat(machine_stat | MAINT)
 				to_chat(user, span_notice("You unfasten the electronics."))
 			else
 				to_chat(user, span_warning("There is nothing to secure!"))
@@ -948,6 +974,24 @@
 	if(panel_open && !opened)
 		wires.Interact(user)
 
+/obj/machinery/power/apc/on_set_is_operational(old_value)
+	update_area_power_usage(!old_value)
+
+/obj/machinery/power/apc/proc/update_area_power_usage(state)
+	//apc is non functional so force disable
+	if(state && (electronics_state != APC_ELECTRONICS_SECURED || (machine_stat & (BROKEN | MAINT)) || QDELETED(cell)))
+		state = FALSE
+
+	//no change in value
+	if(state == area.power_light && state == area.power_equip && state == area.power_environ)
+		return
+
+	area.power_light = state
+	area.power_equip = state
+	area.power_environ = state
+
+	area.power_change()
+
 /obj/machinery/power/apc/proc/togglelock(mob/living/user)
 	if(obj_flags & EMAGGED)
 		to_chat(user, span_warning("The interface is broken!"))
@@ -958,7 +1002,7 @@
 	if(panel_open)
 		to_chat(user, span_warning("You must close the panel!"))
 		return FALSE
-	if(stat & (BROKEN|MAINT))
+	if(!is_operational)
 		to_chat(user, span_warning("Nothing happens!"))
 		return FALSE
 	if(!allowed(user) || wires.is_cut(WIRE_IDSCAN) || malfhack)
@@ -970,9 +1014,9 @@
 	return TRUE
 
 /obj/machinery/power/apc/run_obj_armor(damage_amount, damage_type, damage_flag = 0, attack_dir)
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return damage_amount
-	. = ..()
+	return ..()
 
 /obj/machinery/power/apc/obj_break(damage_flag)
 	if(!(obj_flags & NODECONSTRUCT))
@@ -983,7 +1027,7 @@
 
 /obj/machinery/power/apc/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))
-		if(!(stat & BROKEN))
+		if(!(machine_stat & BROKEN))
 			set_broken()
 		if(opened != APC_COVER_OFF)
 			opened = APC_COVER_OFF
@@ -999,7 +1043,7 @@
 		return
 	WELDER_ATTEMPT_SLICING_MESSAGE
 	if(I.use_tool(src, user, 50, amount = 3, volume = I.tool_volume))
-		if((stat & BROKEN) || opened == APC_COVER_OFF)
+		if((machine_stat & BROKEN) || opened == APC_COVER_OFF)
 			new /obj/item/stack/sheet/metal(loc)
 			user.visible_message(\
 				"[user.name] has cut [src] apart with [I].",\
@@ -1024,7 +1068,7 @@
 		if(user)
 			to_chat(user, "You must close the panel first.")
 		return FALSE
-	if(stat & (BROKEN|MAINT))
+	if(!is_operational)
 		if(user)
 			to_chat(user, "Nothing happens.")
 		return FALSE
@@ -1057,7 +1101,7 @@
 			charging = APC_NOT_CHARGING
 			update_icon()
 		return
-	if(stat & (BROKEN|MAINT))
+	if(!is_operational)
 		return
 
 	if(..())
@@ -1187,13 +1231,32 @@
 		emergency_power_timer = addtimer(CALLBACK(src, PROC_REF(turn_emergency_power_off)), 10 MINUTES, TIMER_UNIQUE|TIMER_STOPPABLE)
 	area.power_change()
 
+/obj/machinery/power/apc/proc/assign_to_area(area/target_area = get_area(src))
+	if(area == target_area)
+		return
+
+	disconnect_from_area()
+	area = target_area
+	update_area_power_usage(TRUE)
+	area.apc = src
+
+	update_appearance(UPDATE_NAME)
+
+/obj/machinery/power/apc/proc/disconnect_from_area()
+	if(isnull(area))
+		return
+
+	update_area_power_usage(FALSE)
+	area.apc = null
+	area = null
+
 /obj/machinery/power/apc/proc/turn_emergency_power_off()
 	emergency_power = FALSE
 	for(var/obj/machinery/light as anything in area.lights_cache)
 		INVOKE_ASYNC(light, TYPE_PROC_REF(/obj/machinery/light, update), FALSE)
 
 /obj/machinery/power/apc/proc/can_use(mob/user) //used by attack_hand() and Topic()
-	if(stat & BROKEN)
+	if(!is_operational)
 		return FALSE
 	if(user.can_admin_interact())
 		return TRUE
@@ -1250,7 +1313,7 @@
 	switch(action)
 		if("lock")
 			if(usr.has_unlimited_silicon_privilege)
-				if((obj_flags & EMAGGED) || stat & BROKEN)
+				if((obj_flags & EMAGGED) || !is_operational)
 					to_chat(usr, span_warning("The APC does not respond to the command!"))
 					return FALSE
 				else
@@ -1411,30 +1474,62 @@
 	else
 		return 0
 
-/obj/machinery/power/apc/process()
-	if(stat & (BROKEN|MAINT))
-		return
-	var/area/area = src.area
-	var/obj/item/stock_parts/cell/cell = src.cell
-	if(!area.requires_power)
+/**
+ * APC early processing. This gets processed after any other machine on the powernet does.
+ * This adds up the total static power usage for the apc's area, then draw that power usage from the grid or APC cell.
+ */
+/obj/machinery/power/apc/proc/early_process()
+	if(!QDELETED(cell) && cell.charge < cell.maxcharge)
+		last_charging = charging
+		charging = APC_NOT_CHARGING
+	if(isnull(area))
 		return
 
-	last_used_lighting = area.usage(CHANNEL_STATIC_LIGHT)
-	last_used_lighting += area.usage(LIGHT)
-	last_used_equipment = area.usage(EQUIP)
-	last_used_equipment += area.usage(CHANNEL_STATIC_EQUIP)
-	last_used_environment = area.usage(ENVIRON)
-	last_used_environment += area.usage(CHANNEL_STATIC_ENVIRON)
+	var/total_static_energy_usage = 0
+	if(operating)
+		total_static_energy_usage += APC_CHANNEL_IS_ON(lighting_channel) * area.energy_usage[AREA_USAGE_STATIC_LIGHT]
+		total_static_energy_usage += APC_CHANNEL_IS_ON(equipment_channel) * area.energy_usage[AREA_USAGE_STATIC_EQUIP]
+		total_static_energy_usage += APC_CHANNEL_IS_ON(environment_channel) * area.energy_usage[AREA_USAGE_STATIC_ENVIRON]
 	area.clear_usage()
 
-	last_used_total = last_used_lighting + last_used_equipment + last_used_environment
+	if(malfai && COOLDOWN_FINISHED(src, malf_ai_pt_generation) && !(machine_stat & (BROKEN|MAINT)) && (total_static_energy_usage + 60 KILO JOULES) <= (terminal?.surplus() + cell.charge) && malfai.malf_picker.processing_time < MALF_MAX_PP)
+	//if we're hacked, we're off point cooldown, we're not broken or off temporarily, we can gather enough power, and our ai can take more points
+		total_static_energy_usage += 60 KILO JOULES
+		COOLDOWN_START(src, malf_ai_pt_generation, 30 SECONDS)
+		malfai.malf_picker.processing_time += 1
+
+	if(total_static_energy_usage) //Use power from static power users.
+		var/grid_used = min(terminal?.surplus(), total_static_energy_usage)
+		terminal?.add_load(grid_used)
+		if(total_static_energy_usage > grid_used && !QDELETED(cell))
+			cell.use(total_static_energy_usage - grid_used, force = TRUE)
+
+/obj/machinery/power/apc/proc/late_process(seconds_per_tick)
+	if(updating_icon)
+		update_appearance()
+	if(machine_stat & (BROKEN|MAINT))
+		return
+	if(!area?.requires_power)
+		return
+
+	//dont use any power from that channel if we shut that power channel off
+	if(operating)
+		lastused_light = APC_CHANNEL_IS_ON(lighting_channel) ? area.energy_usage[AREA_USAGE_LIGHT] + area.energy_usage[AREA_USAGE_STATIC_LIGHT] : 0
+		lastused_equip = APC_CHANNEL_IS_ON(equipment_channel) ? area.energy_usage[AREA_USAGE_EQUIP] + area.energy_usage[AREA_USAGE_STATIC_EQUIP] : 0
+		lastused_environ = APC_CHANNEL_IS_ON(environment_channel) ? area.energy_usage[AREA_USAGE_ENVIRON] + area.energy_usage[AREA_USAGE_STATIC_ENVIRON] : 0
+	else
+		lastused_light = 0
+		lastused_equip = 0
+		lastused_environ = 0
+
+	lastused_charge = charging == APC_IS_CHARGING ? area.energy_usage[AREA_USAGE_APC_CHARGE] : 0
+
+	lastused_total = lastused_light + lastused_equip + lastused_environ + lastused_charge
 
 	//store states to update icon if any change
 	var/last_lt = lighting_channel
 	var/last_eq = equipment_channel
 	var/last_en = environment_channel
-	var/last_ch = charging
-
 	var/excess = surplus()
 
 	if(!avail())
@@ -1444,139 +1539,82 @@
 	else
 		main_status = APC_EXTERNAL_POWER_GOOD
 
-	if(debug)
-		log_debug("Status: [main_status] - Excess: [excess] - Last Equip: [last_used_equipment] - Last Light: [last_used_lighting] - Longterm: [longtermpower]")
-
-	if(cell && !shorted)
-		var/cell_rate = GLOB.CELLRATE
-		// draw power from cell as before to power the area
-		var/cellused = min(cell.charge, cell_rate * last_used_total)	// clamp deduction to a max, amount left in cell
-		cell.use(cellused)
-
-		if(excess > last_used_total)		// if power excess recharge the cell
-										// by the same amount just used
-			cell.give(cellused)
-			add_load(cellused / cell_rate)		// add the load used to recharge the cell
-
-		else		// no excess, and not enough per-apc
-			if((cell.charge / cell_rate + excess) >= last_used_total)		// can we draw enough from cell+grid to cover last usage?
-				cell.charge = min(cell.maxcharge, cell.charge + cell_rate * excess)	//recharge with what we can
-				add_load(excess)		// so draw what we can from the grid
-				charging = APC_NOT_CHARGING
-
-			else	// not enough power available to run the last tick!
-				charging = APC_NOT_CHARGING
-				chargecount = 0
-				// This turns everything off in the case that there is still a charge left on the battery, just not enough to run the room.
-				equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_OFF)
-				lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_OFF)
-				environment_channel = autoset(environment_channel, CHANNEL_SETTING_OFF)
-				autoflag = APC_AUTOFLAG_ALL_OFF
-
-		// Set channels depending on how much charge we have left
-
-		// Allow the APC to operate as normal if the cell can charge
-		if(charging != APC_NOT_CHARGING && longtermpower < 10)
-			longtermpower += 1
-		else if(longtermpower > -10)
-			longtermpower -= 2
-
-		handle_autoflag()
-
-		// now trickle-charge the cell
-		if(chargemode && charging == APC_IS_CHARGING && operating)
-			if(excess > 0)		// check to make sure we have enough to charge
-				// Max charge is capped to % per second constant
-				var/ch = min(excess * cell_rate, cell.maxcharge * GLOB.CHARGELEVEL)
-				add_load(ch / cell_rate) // Removes the power we're taking from the grid
-				cell.give(ch) // actually recharge the cell
-
-			else
-				charging = APC_NOT_CHARGING		// stop charging
-				chargecount = 0
-
-		// show cell as fully charged if so
-		if(cell.charge >= cell.maxcharge)
-			cell.charge = cell.maxcharge
-			charging = APC_FULLY_CHARGED
-
-		if(chargemode)
-			if(charging == APC_NOT_CHARGING)
-				if(excess > cell.maxcharge * GLOB.CHARGELEVEL)
-					chargecount++
-				else
-					chargecount = 0
-
-				if(chargecount == 10)
-
-					chargecount = 0
-					charging = APC_IS_CHARGING
-
-		else // chargemode off
-			charging = APC_NOT_CHARGING
-			chargecount = 0
+	if(cell && !shorted) //need to check to make sure the cell is still there since rigged/corrupted cells can randomly explode after give().
+		// set channels depending on how much charge we have left
+		var/cell_percent = cell.percent()
+		if(cell.charge <= 0) // zero charge, turn all off
+			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_OFF)
+			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_OFF)
+			environment_channel = autoset(environment_channel, CHANNEL_SETTING_OFF)
+			area.poweralert(TRUE, src)
+		else if(cell_percent < APC_CHANNEL_LIGHT_TRESHOLD) // turn off lighting & equipment
+			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_AUTO_OFF)
+			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_AUTO_OFF)
+			environment_channel = autoset(environment_channel, CHANNEL_SETTING_AUTO_ON)
+			area.poweralert(TRUE, src)
+		else if(cell_percent < APC_CHANNEL_EQUIP_TRESHOLD) // turn off equipment
+			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_AUTO_OFF)
+			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_AUTO_ON)
+			environment_channel = autoset(environment_channel, CHANNEL_SETTING_AUTO_ON)
+			area.poweralert(TRUE, src)
+		else // otherwise all can be on
+			equipment_channel= autoset(equipment_channel, CHANNEL_SETTING_AUTO_ON)
+			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_AUTO_ON)
+			environment_channel = autoset(environment_channel, CHANNEL_SETTING_AUTO_ON)
+			if(cell_percent > APC_CHANNEL_ALARM_TRESHOLD)
+				area.poweralert(FALSE, src)
 
 		if(!shock_proof)
 			handle_shock_chance(excess)
 
 	else // no cell, switch everything off
-
 		charging = APC_NOT_CHARGING
-		chargecount = 0
 		equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_OFF)
 		lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_OFF)
 		environment_channel = autoset(environment_channel, CHANNEL_SETTING_OFF)
-		if(report_power_alarm)
-			area.poweralert(FALSE, src)
-		autoflag = APC_AUTOFLAG_ALL_OFF
+		area.poweralert(TRUE, src)
 
 	// update icon & area power if anything changed
-
-	if(last_lt != lighting_channel || last_eq != equipment_channel || last_en != environment_channel)
+	if(last_lt != lighting_channel || last_eq != equipment_channel || last_en != environment_channel || force_update)
+		force_update = FALSE
 		queue_icon_update()
 		update()
-	else if(last_ch != charging)
+	else if(charging != last_charging)
 		queue_icon_update()
-
 	handle_flicker()
 
-/obj/machinery/power/apc/proc/handle_autoflag()
-	if(cell.charge >= 1250 || longtermpower > 0)	// Put most likely at the top so we don't check it last, efficiency 101
-		if(autoflag != APC_AUTOFLAG_ALL_ON)
-			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_AUTO_OFF)
-			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_AUTO_OFF)
-			environment_channel = autoset(environment_channel, CHANNEL_SETTING_AUTO_OFF)
-			autoflag = APC_AUTOFLAG_ALL_ON
-			if(report_power_alarm)
-				area.poweralert(TRUE, src)
+// charge until the battery is full or to the treshold of the provided channel
+/obj/machinery/power/apc/proc/charge_channel(channel = null, seconds_per_tick)
+	if(!cell || shorted || !operating || !chargemode || !surplus() || !cell.used_charge())
 		return
 
-	if(cell.charge < 1250 && cell.charge > 750 && longtermpower < 0)	// <30%, turn off equipment
-		if(autoflag != APC_AUTOFLAG_EQUIPMENT_OFF)
-			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_ON)
-			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_AUTO_OFF)
-			environment_channel = autoset(environment_channel, CHANNEL_SETTING_AUTO_OFF)
-			if(report_power_alarm)
-				area.poweralert(FALSE, src)
-			autoflag = APC_AUTOFLAG_EQUIPMENT_OFF
+	// no overcharge past the next treshold
+	var/need_charge_for_channel
+	switch(channel)
+		if(SSMACHINES_APCS_ENVIRONMENT)
+			need_charge_for_channel = (cell.maxcharge * 0.05) - cell.charge
+		if(SSMACHINES_APCS_LIGHTS)
+			need_charge_for_channel = (cell.maxcharge * (APC_CHANNEL_LIGHT_TRESHOLD + 5) * 0.01) - cell.charge
+		if(SSMACHINES_APCS_EQUIPMENT)
+			need_charge_for_channel = (cell.maxcharge * (APC_CHANNEL_EQUIP_TRESHOLD + 5) * 0.01) - cell.charge
+		else
+			need_charge_for_channel = cell.used_charge()
 
-	else if(cell.charge < 750 && cell.charge > 10)	// <15%, turn off lighting & equipment
-		if(autoflag > APC_AUTOFLAG_ENVIRO_ONLY)
-			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_ON)
-			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_OFF)
-			environment_channel = autoset(environment_channel, CHANNEL_SETTING_AUTO_OFF)
-			if(report_power_alarm)
-				area.poweralert(FALSE, src)
-			autoflag = APC_AUTOFLAG_ENVIRO_ONLY
+	var/charging_used = area ? area.energy_usage[AREA_USAGE_APC_CHARGE] : 0
+	var/remaining_charge_rate = min(cell.chargerate, cell.maxcharge * CHARGELEVEL) - charging_used
+	var/need_charge = min(need_charge_for_channel, remaining_charge_rate) * seconds_per_tick
+	//check if we can charge the battery
+	if(need_charge < 0)
+		return
 
-	else if(cell.charge <= 0)	// zero charge, turn all off
-		if(autoflag != APC_AUTOFLAG_ALL_OFF)
-			equipment_channel = autoset(equipment_channel, CHANNEL_SETTING_OFF)
-			lighting_channel = autoset(lighting_channel, CHANNEL_SETTING_OFF)
-			environment_channel = autoset(environment_channel, CHANNEL_SETTING_OFF)
-			if(report_power_alarm)
-				area.poweralert(FALSE, src)
-			autoflag = APC_AUTOFLAG_ALL_OFF
+	charge_cell(need_charge, cell = cell, grid_only = TRUE, channel = AREA_USAGE_APC_CHARGE)
+
+	// show cell as fully charged if so
+	if(cell.charge >= cell.maxcharge)
+		cell.charge = cell.maxcharge
+		charging = APC_FULLY_CHARGED
+	else
+		charging = APC_IS_CHARGING
 
 /// Handles APC arc'ing every APC process interval
 /obj/machinery/power/apc/proc/handle_shock_chance(excess = 0)
@@ -1661,7 +1699,7 @@
 /obj/machinery/power/apc/proc/set_broken()
 	if(malfai && operating)
 		malfai.malf_picker.processing_time = clamp(malfai.malf_picker.processing_time - 10,0,1000)
-	stat |= BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 	operating = FALSE
 	if(occupier)
 		malfvacate(forced = TRUE)
@@ -1718,34 +1756,6 @@
 	if(!wires.is_cut(WIRE_AI_CONTROL))
 		aidisabled = FALSE
 		updateDialog()
-
-/obj/machinery/power/apc/proc/is_channel_on(chan = EQUIP)
-	var/channel_type
-	switch(chan)
-		if(EQUIP)
-			channel_type = equipment_channel
-
-		if(LIGHT)
-			channel_type = lighting_channel
-
-		if(ENVIRON)
-			channel_type = environment_channel
-
-	return channel_type == CHANNEL_SETTING_ON || channel_type == CHANNEL_SETTING_AUTO_ON
-
-/obj/machinery/power/apc/proc/is_channel_force_on(chan = EQUIP)
-	var/channel_type
-	switch(chan)
-		if(EQUIP)
-			channel_type = equipment_channel
-
-		if(LIGHT)
-			channel_type = lighting_channel
-
-		if(ENVIRON)
-			channel_type = environment_channel
-
-	return channel_type == CHANNEL_SETTING_ON
 
 /// Repairs all wires, enables all breakers, and unshorts the APC
 /obj/machinery/power/apc/proc/repair_apc()

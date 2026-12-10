@@ -50,7 +50,7 @@
 
 /obj/machinery/computer/operating/attack_ai(mob/user)
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	ui_interact(user)
 
@@ -58,7 +58,7 @@
 	if(..(user))
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	add_fingerprint(user)
@@ -162,7 +162,7 @@
 /obj/machinery/computer/operating/ui_act(action, params)
 	if(..())
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if((usr.contents.Find(src) || (in_range(src, usr) && isturf(src.loc))) || (issilicon(usr)))
@@ -238,6 +238,9 @@
 		if(table.patient.stat != patientStatusHolder)
 			atom_say("Состояние пациента: [patientStatus].", use_tts = FALSE)
 			patientStatusHolder = table.patient.stat
+
+/obj/machinery/computer/operating/on_set_is_operational(old_value)
+	update_static_data_for_all_viewers()
 
 /obj/machinery/computer/operating/old_frame
 	icon = 'icons/obj/machines/computer3.dmi'

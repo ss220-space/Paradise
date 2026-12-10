@@ -14,7 +14,7 @@
 "ay" = (
 /obj/item/trash/raisins,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 2
 	},
 /turf/simulated/floor/plating,
@@ -577,7 +577,7 @@
 /turf/simulated/floor/plasteel/dark,
 /area/station/maintenance/abandonedwarehouse)
 "ta" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -618,7 +618,7 @@
 /turf/simulated/wall,
 /area/station/maintenance/trading)
 "uh" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -739,7 +739,7 @@
 "yX" = (
 /obj/effect/decal/cleanable/ash,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/pod,
@@ -1165,7 +1165,7 @@
 /area/station/maintenance/abandonedwarehouse)
 "Oa" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/royalblack,
@@ -1258,7 +1258,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/livingcomplex)
 "RG" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,

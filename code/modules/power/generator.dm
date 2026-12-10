@@ -1,257 +1,222 @@
-/obj/machinery/power/generator
+#define TEG_EFFICIENCY 0.65
+
+/obj/machinery/power/thermoelectric_generator
 	name = "thermoelectric generator"
 	desc = "It's a high efficiency thermoelectric generator."
 	icon_state = "teg"
-	anchored = FALSE
+	base_icon_state = "teg"
 	density = TRUE
+	use_power = NO_POWER_USE
+	circuit = /obj/item/circuitboard/machine/thermoelectric_generator
 
-	var/obj/machinery/atmospherics/binary/circulator/cold_circ
-	var/obj/machinery/atmospherics/binary/circulator/hot_circ
-
-	var/cold_dir = WEST
-	var/hot_dir = EAST
-
+	///The cold circulator machine, containing cold gas for the mix.
+	var/obj/machinery/atmospherics/components/binary/circulator/cold_circ
+	///The hot circulator machine, containing very hot gas for the mix.
+	var/obj/machinery/atmospherics/components/binary/circulator/hot_circ
+	///The amount of power the generator is currently producing.
 	var/lastgen = 0
+	///The amount of power the generator has last produced.
 	var/lastgenlev = -1
-	var/lastcirc = "00"
+	/**
+	 * Used in overlays for the TEG, basically;
+	 * one number is for the cold mix, one is for the hot mix
+	 * If the cold mix has pressure in it, then the first number is 1, else 0
+	 * If the hot mix has pressure in it, then the second number is 1, else 0
+	 * Neither has pressure: 00
+	 * Only cold has pressure: 10
+	 * Only hot has pressure: 01
+	 * Both has pressure: 11
+	 */
+	var/last_pressure_overlay = "00"
 
-	var/light_range_on = 1
-	var/light_power_on = 0.1 //just dont want it to be culled by byond.
-	/// Looping ambient sound of the thermoelectric generator.
-	var/datum/looping_sound/thermogenerator/soundloop
-
-/obj/machinery/power/generator/Initialize(mapload)
+/obj/machinery/power/thermoelectric_generator/Initialize(mapload)
 	. = ..()
-	soundloop = new(src, FALSE)
-	update_appearance(UPDATE_DESC|UPDATE_OVERLAYS)
-	connect()
+	AddElement(/datum/element/simple_rotation)
+	find_circulators()
+	connect_to_network()
+	SSair.start_processing_machine(src)
+	update_appearance()
 
-/obj/machinery/power/port_gen/should_have_node()
-	return anchored
-
-/obj/machinery/power/generator/update_desc(updates = ALL)
-	. = ..()
-	desc = initial(desc) + " Its cold circulator is located on the [dir2text(cold_dir)] side, and its heat circulator is located on the [dir2text(hot_dir)] side."
-
-/obj/machinery/power/generator/Destroy()
-	disconnect()
-	QDEL_NULL(soundloop)
+/obj/machinery/power/thermoelectric_generator/Destroy()
+	null_circulators()
+	SSair.stop_processing_machine(src)
 	return ..()
 
-/obj/machinery/power/generator/proc/disconnect()
-	if(cold_circ)
-		cold_circ.generator = null
-	if(hot_circ)
-		hot_circ.generator = null
-	if(powernet)
-		disconnect_from_network()
+/obj/machinery/power/thermoelectric_generator/on_deconstruction(disassembled)
+	null_circulators()
 
-/obj/machinery/power/generator/proc/connect()
-	connect_to_network()
-
-	var/obj/machinery/atmospherics/binary/circulator/circpath = /obj/machinery/atmospherics/binary/circulator
-	cold_circ = locate(circpath) in get_step(src, cold_dir)
-	hot_circ = locate(circpath) in get_step(src, hot_dir)
-
-	if(cold_circ && cold_circ.side == cold_dir)
-		cold_circ.generator = src
-		cold_circ.update_icon()
-	else
-		cold_circ = null
-
-	if(hot_circ && hot_circ.side == hot_dir)
-		hot_circ.generator = src
-		hot_circ.update_icon()
-	else
-		hot_circ = null
-
-	power_change()
-	update_icon(UPDATE_OVERLAYS)
-	updateDialog()
-
-/obj/machinery/power/generator/power_change(forced = FALSE)
+/obj/machinery/power/thermoelectric_generator/update_overlays()
 	. = ..()
-	if(!anchored)
-		stat |= NOPOWER
-	if((stat & (BROKEN|NOPOWER)))
-		set_light(0)
-	else
-		set_light(light_range_on, light_power_on)
-	update_icon(UPDATE_OVERLAYS)
-
-/obj/machinery/power/generator/update_overlays()
-	. = ..()
-	underlays.Cut()
-	if(stat & (NOPOWER|BROKEN))
-		return
-	if(lastgenlev != 0)
-		. += "teg-op[lastgenlev]"
-		underlays += emissive_appearance(icon, "teg-op[lastgenlev]", src)
-	. += "teg-oc[lastcirc]"
-	underlays += emissive_appearance(icon, "teg-oc[lastcirc]", src)
-
-/obj/machinery/power/generator/process()
-	if(stat & (NOPOWER|BROKEN))
-		soundloop.stop()
+	if(machine_stat & (NOPOWER|BROKEN))
 		return
 
-	if(!cold_circ || !hot_circ)
-		soundloop.stop()
-		return
+	var/level = min(round(lastgenlev / 100000), 11)
+	if(level)
+		. += mutable_appearance('icons/obj/machines/engine/other.dmi', "[base_icon_state]-op[level]")
+	if(hot_circ && cold_circ)
+		. += "[base_icon_state]-oc[last_pressure_overlay]"
 
-	lastgen = 0
-
-	if(powernet)
-
-		//log_debug("cold_circ and hot_circ pass")
-
-		var/datum/gas_mixture/cold_air = cold_circ.return_transfer_air()
-		var/datum/gas_mixture/hot_air = hot_circ.return_transfer_air()
-
-		//log_debug("hot_air = [hot_air]; cold_air = [cold_air];")
-
-		if(cold_air && hot_air)
-
-			//log_debug("hot_air = [hot_air] temperature = [hot_air.temperature]; cold_air = [cold_air] temperature = [hot_air.temperature];")
-
-			//log_debug("coldair and hotair pass")
-			var/cold_air_heat_capacity = cold_air.heat_capacity()
-			var/hot_air_heat_capacity = hot_air.heat_capacity()
-
-			var/delta_temperature = hot_air.temperature() - cold_air.temperature()
-
-			//log_debug("delta_temperature = [delta_temperature]; cold_air_heat_capacity = [cold_air_heat_capacity]; hot_air_heat_capacity = [hot_air_heat_capacity]")
-
-			if(delta_temperature > 0 && cold_air_heat_capacity > 0 && hot_air_heat_capacity > 0)
-				var/efficiency = 0.65
-
-				var/energy_transfer = delta_temperature * hot_air_heat_capacity * cold_air_heat_capacity / (hot_air_heat_capacity + cold_air_heat_capacity)
-
-				var/heat = energy_transfer * (1 - efficiency)
-				lastgen = energy_transfer * efficiency
-
-				//log_debug("lastgen = [lastgen]; heat = [heat]; delta_temperature = [delta_temperature]; hot_air_heat_capacity = [hot_air_heat_capacity]; cold_air_heat_capacity = [cold_air_heat_capacity];")
-
-				hot_air.set_temperature(hot_air.temperature() - energy_transfer / hot_air_heat_capacity)
-				cold_air.set_temperature(cold_air.temperature() + heat / cold_air_heat_capacity)
-
-				//log_debug("POWER: [lastgen] W generated at [efficiency * 100]% efficiency and sinks sizes [cold_air_heat_capacity], [hot_air_heat_capacity]")
-
-				add_avail(lastgen)
-		// update icon overlays only if displayed level has changed
-
-		if(hot_air)
-			var/datum/gas_mixture/hot_circ_air1 = hot_circ.get_outlet_air()
-			hot_circ_air1.merge(hot_air)
-
-		if(cold_air)
-			var/datum/gas_mixture/cold_circ_air1 = cold_circ.get_outlet_air()
-			cold_circ_air1.merge(cold_air)
-
-	var/genlev = max(0, min( round(11 * lastgen / 100000), 11))
-	var/circ = "[cold_circ && cold_circ.last_pressure_delta > 0 ? "1" : "0"][hot_circ && hot_circ.last_pressure_delta > 0 ? "1" : "0"]"
-	if((genlev != lastgenlev) || (circ != lastcirc))
-		lastgenlev = genlev
-		lastcirc = circ
-		update_icon(UPDATE_OVERLAYS)
-
-	if(lastgen > 0)
-		soundloop.start()
-	else
-		soundloop.stop()
-
-	updateDialog()
-
-/obj/machinery/power/generator/attack_ai(mob/user)
-	return attack_hand(user)
-
-/obj/machinery/power/generator/attack_ghost(mob/user)
-	if(stat & (NOPOWER|BROKEN))
-		return
-	ui_interact(user)
-
-/obj/machinery/power/generator/attack_hand(mob/user)
-	if(..())
-		return
-
-	ui_interact(user)
-
-/obj/machinery/power/generator/multitool_act(mob/user, obj/item/I)
-	. = TRUE
-	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
-		return
-	if(cold_dir == WEST)
-		cold_dir = EAST
-		hot_dir = WEST
-	else if(cold_dir == NORTH)
-		cold_dir = SOUTH
-		hot_dir = NORTH
-	else if(cold_dir == EAST)
-		cold_dir = WEST
-		hot_dir = EAST
-	else
-		cold_dir = NORTH
-		hot_dir = SOUTH
-	connect()
-	to_chat(user, span_notice("You reverse the generator's circulator settings. The cold circulator is now on the [dir2text(cold_dir)] side, and the heat circulator is now on the [dir2text(hot_dir)] side."))
-	update_appearance(UPDATE_DESC)
-
-/obj/machinery/power/generator/wrench_act(mob/user, obj/item/I)
-	. = TRUE
-	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
+/obj/machinery/power/thermoelectric_generator/wrench_act(mob/living/user, obj/item/tool)
+	if(!panel_open)
+		balloon_alert(user, "open the panel!")
 		return
 	set_anchored(!anchored)
-	if(!anchored)
-		disconnect()
-		power_change()
+	tool.play_tool_sound(src)
+	if(anchored)
+		connect_to_network()
 	else
-		connect()
-	to_chat(user, span_notice("You [anchored ? "secure" : "unsecure"] the bolts holding [src] to the floor."))
+		null_circulators()
+	balloon_alert(user, "[anchored ? "secure" : "unsecure"]")
+	return TRUE
 
-/obj/machinery/power/generator/ui_state(mob/user)
-	return GLOB.default_state
+/obj/machinery/power/thermoelectric_generator/multitool_act(mob/living/user, obj/item/tool)
+	. = ..()
+	if(!anchored)
+		return
+	find_circulators()
+	balloon_alert(user, "circulators updated")
+	return TRUE
 
-/obj/machinery/power/generator/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/power/thermoelectric_generator/screwdriver_act(mob/user, obj/item/tool)
+	if(!anchored)
+		balloon_alert(user, "anchor it down!")
+		return
+	toggle_panel_open()
+	tool.play_tool_sound(src)
+	balloon_alert(user, "panel [panel_open ? "open" : "closed"]")
+	return TRUE
+
+/obj/machinery/power/thermoelectric_generator/crowbar_act(mob/living/user, obj/item/tool)
+	return default_deconstruction_crowbar(user, tool)
+
+/obj/machinery/power/thermoelectric_generator/process()
+	//Setting this number higher just makes the change in power output slower, it doesnt actualy reduce power output cause **math**
+	var/power_output = round(lastgen / 10)
+	add_avail(power_output)
+	lastgenlev = power_output
+	lastgen -= power_output
+
+/obj/machinery/power/thermoelectric_generator/process_atmos()
+	if(!cold_circ || !hot_circ)
+		return
+	if(!powernet)
+		return
+
+	var/datum/gas_mixture/cold_air = cold_circ.return_transfer_air()
+	var/datum/gas_mixture/hot_air = hot_circ.return_transfer_air()
+	if(cold_air && hot_air)
+		var/cold_air_heat_capacity = cold_air.heat_capacity()
+		var/hot_air_heat_capacity = hot_air.heat_capacity()
+		var/delta_temperature = hot_air.temperature() - cold_air.temperature()
+		if(delta_temperature > 0 && cold_air_heat_capacity > 0 && hot_air_heat_capacity > 0)
+			var/efficiency = TEG_EFFICIENCY
+			var/energy_transfer = delta_temperature*hot_air_heat_capacity*cold_air_heat_capacity/(hot_air_heat_capacity+cold_air_heat_capacity)
+			var/heat = energy_transfer*(1-efficiency)
+			lastgen += energy_transfer*efficiency
+			hot_air.set_temperature(hot_air.temperature() - energy_transfer / hot_air_heat_capacity)
+			cold_air.set_temperature(cold_air.temperature() + heat / cold_air_heat_capacity)
+
+	if(hot_air)
+		var/datum/gas_mixture/hot_circ_air1 = hot_circ.airs[1]
+		hot_circ_air1.merge(hot_air)
+
+	if(cold_air)
+		var/datum/gas_mixture/cold_circ_air1 = cold_circ.airs[1]
+		cold_circ_air1.merge(cold_air)
+
+	var/current_pressure = "[cold_circ?.last_pressure_delta > 0 ? "1" : "0"][hot_circ?.last_pressure_delta > 0 ? "1" : "0"]"
+	if(current_pressure != last_pressure_overlay)
+		//this requires an update to overlays.
+		last_pressure_overlay = current_pressure
+
+	update_appearance(UPDATE_ICON)
+
+/obj/machinery/power/thermoelectric_generator/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "TEG",  name)
+		ui = new(user, src, "ThermoElectricGenerator", name)
 		ui.open()
 
-/obj/machinery/power/generator/ui_data(mob/user)
+/obj/machinery/power/thermoelectric_generator/ui_data(mob/user)
 	var/list/data = list()
+	data["error_message"] = null
 	if(!powernet)
-		data["error"] = "Unable to connect to the power network!"
-	else if(cold_circ && hot_circ)
-		var/datum/gas_mixture/cold_circ_air1 = cold_circ.get_outlet_air()
-		var/datum/gas_mixture/cold_circ_air2 = cold_circ.get_inlet_air()
-		var/datum/gas_mixture/hot_circ_air1 = hot_circ.get_outlet_air()
-		var/datum/gas_mixture/hot_circ_air2 = hot_circ.get_inlet_air()
+		data["error_message"] = "Unable to connect to the power network!"
+		return data
+	if(!cold_circ && !hot_circ)
+		data["error_message"] = "Unable to locate any parts! Multitool the machine to sync to nearby parts."
+		return data
+	if(!cold_circ)
+		data["error_message"] = "Unable to locate cold circulator!"
+		return data
+	if(!hot_circ)
+		data["error_message"] = "Unable to locate hot circulator!"
+		return data
 
-		data["cold_dir"] = dir2text(cold_dir)
-		data["hot_dir"] = dir2text(hot_dir)
-		data["output_power"] = round(lastgen)
-		// Temps are K, pressures are kPa, power is W
-		data["cold_inlet_temp"] = round(cold_circ_air2.temperature(), 0.1)
-		data["hot_inlet_temp"] = round(hot_circ_air2.temperature(), 0.1)
-		data["cold_outlet_temp"] = round(cold_circ_air1.temperature(), 0.1)
-		data["hot_outlet_temp"] = round(hot_circ_air1.temperature(), 0.1)
-		data["cold_delta_temp"] = data["cold_outlet_temp"] - data["cold_inlet_temp"]
-		data["cold_inlet_pressure"] = round(cold_circ_air2.return_pressure(), 0.1)
-		data["hot_inlet_pressure"] = round(hot_circ_air2.return_pressure(), 0.1)
-		data["cold_outlet_pressure"] = round(cold_circ_air1.return_pressure(), 0.1)
-		data["hot_outlet_pressure"] = round(hot_circ_air1.return_pressure(), 0.1)
-		data["warning_switched"] = (data["cold_inlet_temp"] > data["hot_inlet_temp"])
-		data["warning_cold_pressure"] = (data["cold_inlet_pressure"] < 1000)
-		data["warning_hot_pressure"] = (data["hot_inlet_pressure"] < 1000)
-	else
-		data["error"] = "Unable to locate all parts!"
+	var/datum/gas_mixture/cold_circ_air1 = cold_circ.airs[1]
+	var/datum/gas_mixture/cold_circ_air2 = cold_circ.airs[2]
+
+	var/datum/gas_mixture/hot_circ_air1 = hot_circ.airs[1]
+	var/datum/gas_mixture/hot_circ_air2 = hot_circ.airs[2]
+
+	data["last_power_output"] = display_power(lastgenlev)
+
+	var/list/cold_data = list()
+	cold_data["temperature_inlet"] = round(cold_circ_air2.temperature(), 0.1)
+	cold_data["temperature_outlet"] = round(cold_circ_air1.temperature(), 0.1)
+	cold_data["pressure_inlet"] = round(cold_circ_air2.return_pressure(), 0.1)
+	cold_data["pressure_outlet"] = round(cold_circ_air1.return_pressure(), 0.1)
+	data["cold_data"] = list(cold_data)
+
+	var/list/hot_data = list()
+	hot_data["temperature_inlet"] = round(hot_circ_air2.temperature(), 0.1)
+	hot_data["temperature_outlet"] = round(hot_circ_air1.temperature(), 0.1)
+	hot_data["pressure_inlet"] = round(hot_circ_air2.return_pressure(), 0.1)
+	hot_data["pressure_outlet"] = round(hot_circ_air1.return_pressure(), 0.1)
+	data["hot_data"] = list(hot_data)
+
 	return data
 
-/obj/machinery/power/generator/ui_act(action, params)
-	if(..())
+///Finds and connects nearby valid circulators to the machine, nulling out previous ones.
+/obj/machinery/power/thermoelectric_generator/proc/find_circulators()
+	null_circulators()
+	var/list/valid_circulators = list()
+
+	if(dir & (NORTH|SOUTH))
+		var/obj/machinery/atmospherics/components/binary/circulator/east_circulator = locate() in get_step(src, EAST)
+		if(east_circulator && east_circulator.dir == WEST)
+			valid_circulators += east_circulator
+		var/obj/machinery/atmospherics/components/binary/circulator/west_circulator = locate() in get_step(src, WEST)
+		if(west_circulator && west_circulator.dir == EAST)
+			valid_circulators += west_circulator
+	else
+		var/obj/machinery/atmospherics/components/binary/circulator/north_circulator = locate() in get_step(src, NORTH)
+		if(north_circulator && north_circulator.dir == SOUTH)
+			valid_circulators += north_circulator
+		var/obj/machinery/atmospherics/components/binary/circulator/south_circulator = locate() in get_step(src, SOUTH)
+		if(south_circulator && south_circulator.dir == NORTH)
+			valid_circulators += south_circulator
+
+	if(!valid_circulators.len)
 		return
-	if(action == "check")
-		if(!powernet || !cold_circ || !hot_circ)
-			connect()
-			return TRUE
+
+	for(var/obj/machinery/atmospherics/components/binary/circulator/circulators as anything in valid_circulators)
+		if(circulators.mode == CIRCULATOR_COLD && !cold_circ)
+			cold_circ = circulators
+			circulators.generator = src
+			continue
+		if(circulators.mode == CIRCULATOR_HOT && !hot_circ)
+			hot_circ = circulators
+			circulators.generator = src
+
+///Removes hot and cold circulators from the generator, nulling them.
+/obj/machinery/power/thermoelectric_generator/proc/null_circulators()
+	if(hot_circ)
+		hot_circ.generator = null
+		hot_circ = null
+	if(cold_circ)
+		cold_circ.generator = null
+		cold_circ = null
+
+#undef TEG_EFFICIENCY
 

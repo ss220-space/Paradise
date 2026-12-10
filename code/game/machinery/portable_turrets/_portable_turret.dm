@@ -201,7 +201,7 @@
 		projectile = initial_projectile
 
 /obj/machinery/porta_turret/CanAStarPass(to_dir, datum/can_pass_info/pass_info)
-	return (stat & BROKEN) || !pass_info.is_living
+	return (machine_stat & BROKEN) || !pass_info.is_living
 
 GLOBAL_LIST_EMPTY(turret_icons)
 
@@ -213,7 +213,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 	underlays.Cut()
 	underlays += GLOB.turret_icons["open"]
 
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		icon_state = "[sprite_prefix]destroyed_target_prism"
 	else if(raised || raising)
 		if(powered() && enabled)
@@ -362,11 +362,11 @@ GLOBAL_LIST_EMPTY(turret_icons)
 /obj/machinery/porta_turret/crowbar_act(mob/living/user, obj/item/I)
 	//If the turret is destroyed, you can remove it with a crowbar to
 	//try and salvage its components
-	if(!(stat & BROKEN) || syndicate)
+	if(!(machine_stat & BROKEN) || syndicate)
 		return FALSE
 	. = TRUE
 	CALCULATE_SKILL_MOD(user, CONSTRUCTING_SPEED_MOD, construction_mod)
-	if(!I.use_tool(src, user, 2 SECONDS * construction_mod, volume = I.tool_volume) || !(stat & BROKEN))
+	if(!I.use_tool(src, user, 2 SECONDS * construction_mod, volume = I.tool_volume) || !(machine_stat & BROKEN))
 		return .
 	if(prob(70))
 		to_chat(user, span_notice("You remove the turret and salvage some components."))
@@ -437,7 +437,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 	M.do_attack_animation(src)
 	if(M.melee_damage_upper == 0 || (M.melee_damage_type != BRUTE && M.melee_damage_type != BURN))
 		return
-	if(!(stat & BROKEN))
+	if(!(machine_stat & BROKEN))
 		visible_message(span_danger("[M] [M.attacktext] [src]!"))
 		take_damage(M.melee_damage_upper)
 	else
@@ -447,7 +447,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 /obj/machinery/porta_turret/attack_alien(mob/living/carbon/alien/humanoid/M)
 	M.changeNext_move(CLICK_CD_MELEE)
 	M.do_attack_animation(src)
-	if(!(stat & BROKEN))
+	if(!(machine_stat & BROKEN))
 		playsound(src.loc, 'sound/weapons/slash.ogg', 25, TRUE, -1)
 		visible_message(span_danger("[M] has slashed at [src]!"))
 		take_damage(M.attack_damage)
@@ -534,10 +534,10 @@ GLOBAL_LIST_EMPTY(turret_icons)
 			take_damage(initial(health) * 8 / 3)
 
 /obj/machinery/porta_turret/proc/die()	//called when the turret dies, ie, health <= 0
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return
 	health = 0
-	stat |= BROKEN	//enables the BROKEN bit
+	set_machine_stat(machine_stat | BROKEN) //enables the BROKEN bit
 	if(spark_system)
 		spark_system.start()	//creates some sparks because they look cool
 	update_icon(UPDATE_ICON_STATE)
@@ -545,7 +545,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 /obj/machinery/porta_turret/process()
 	//the main machinery process
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		if(!always_up)
 			//if the turret has no power or is broken, make the turret pop down if it hasn't already
 			popDown()
@@ -693,7 +693,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 		return
 	if(raising || raised)
 		return
-	if(stat & BROKEN)
+	if(!is_operational)
 		return
 	set_raised_raising(raised, TRUE)
 	playsound(get_turf(src), 'sound/effects/turret/open.wav', 60, TRUE)
@@ -708,7 +708,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 		return
 	if(raising || !raised)
 		return
-	if(stat & BROKEN)
+	if(!is_operational)
 		return
 	set_raised_raising(raised, TRUE)
 	playsound(get_turf(src), 'sound/effects/turret/open.wav', 60, TRUE)
@@ -727,7 +727,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 /obj/machinery/porta_turret/proc/set_raised_raising(is_raised, is_raising)
 	raised = is_raised
 	raising = is_raising
-	density = is_raised || is_raising
+	set_density(is_raised || is_raising)
 
 /obj/machinery/porta_turret/proc/target(mob/living/target)
 	if(disabled)
@@ -791,7 +791,7 @@ GLOBAL_LIST_EMPTY(turret_icons)
 	update_icon(UPDATE_ICON_STATE)
 	// Lethal/emagged turrets use twice the power due to higher energy beams
 	// Emagged turrets again use twice as much power due to higher firing rates
-	use_power(reqpower * (2 * ((obj_flags & EMAGGED) || lethal)) * (2 * (obj_flags & EMAGGED)) * rapid)
+	use_energy(reqpower * (2 * ((obj_flags & EMAGGED) || lethal)) * (2 * (obj_flags & EMAGGED)) * rapid)
 
 	if(rapid > 1)
 		for(var/i in 1 to rapid)

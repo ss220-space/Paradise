@@ -39,9 +39,10 @@
 	var/scan_number = 1
 	for(var/turf/shittle_turf as anything in shuttle_turfs)
 		for(var/obj/machinery/power/smes/portable/smes in shittle_turf.contents)
-			total_capacity = smes.capacity * smes_count
+			var/smes_capacity = smes.get_capacity()
+			total_capacity = smes_capacity * smes_count
 			smes_in_shuttle++
-			var/scan_progress = round(smes.charge / smes.capacity * 100, 1)
+			var/scan_progress = round(smes.charge / smes_capacity * 100, 1)
 			total_charge += smes.charge
 			report_text += "Мобильный СКАН #[scan_number]: [scan_progress]%<br>"
 

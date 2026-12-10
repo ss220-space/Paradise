@@ -427,7 +427,7 @@
 
 	. = list()
 	for(var/object in GLOB.all_vent_pumps) // This only contains vent_pumps so don't bother with type checking
-		var/obj/machinery/atmospherics/unary/vent_pump/vent = object
+		var/obj/machinery/atmospherics/components/unary/vent_pump/vent = object
 		var/vent_z = vent.z
 		if(z_level && vent_z != z_level)
 			continue
@@ -458,7 +458,7 @@
 			// Can cause heavy message spam in some situations (e.g. pipenets breaking)
 			// log_debug("get_valid_vent_spawns(), vent has no parent: [vent], qdeled: [QDELETED(vent)], loc: [vent.loc]")
 			continue
-		if(length(vent.parent.other_atmosmch) <= min_network_size)
+		if(length(vent.parent.other_atmos_machines) <= min_network_size)
 			continue
 		. += vent
 

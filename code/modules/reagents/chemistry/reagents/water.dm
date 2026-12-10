@@ -51,12 +51,6 @@ GLOBAL_LIST_INIT(diseases_carrier_reagents, list(
 
 #undef WATER_TO_WET_STACKS_FACTOR_TOUCH
 
-/datum/reagent/water/reaction_turf(turf/T, volume)
-	T.water_act(volume, water_temperature, src)
-	var/obj/effect/acid/A = (locate(/obj/effect/acid) in T)
-	if(A)
-		A.acid_level = max(A.acid_level - volume*  50, 0)
-
 /datum/reagent/water/reaction_obj(obj/O, volume)
 	O.water_act(volume, water_temperature, src)
 

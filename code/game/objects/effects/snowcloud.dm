@@ -30,7 +30,7 @@
 		qdel(src)
 		return
 
-	if(!parent_machine || !parent_machine.active || parent_machine.stat & NOPOWER) //All reasons a cloud could dissipate
+	if(!parent_machine || !parent_machine.active || !parent_machine.is_operational) //All reasons a cloud could dissipate
 		if(prob(10))
 			qdel(src)
 		return
@@ -58,7 +58,7 @@
 		var/turf/T = get_turf(get_step(src, potential))
 		if(isspaceturf(T) || T.density)
 			continue
-		if(!CanAtmosPass(potential) || !T.CanAtmosPass(turn(potential, 180)))
+		if(!can_atmos_pass(potential) || !T.can_atmos_pass(turn(potential, 180)))
 			continue
 		if(parent_machine.make_snowcloud(T))
 			return

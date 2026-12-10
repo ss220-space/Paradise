@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/unary/heat_exchanger
+/obj/machinery/atmospherics/components/unary/heat_exchanger
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/heat_exchanger.dmi'
 	icon_state = "intact"
 
@@ -7,10 +7,10 @@
 
 	can_unwrench = TRUE
 
-	var/obj/machinery/atmospherics/unary/heat_exchanger/partner = null
+	var/obj/machinery/atmospherics/components/unary/heat_exchanger/partner = null
 	var/update_cycle
 
-/obj/machinery/atmospherics/unary/heat_exchanger/update_icon_state()
+/obj/machinery/atmospherics/components/unary/heat_exchanger/update_icon_state()
 	..()
 
 	if(node)
@@ -18,11 +18,11 @@
 	else
 		icon_state = "exposed"
 
-/obj/machinery/atmospherics/unary/heat_exchanger/atmos_init()
+/obj/machinery/atmospherics/components/unary/heat_exchanger/atmos_init()
 	if(!partner)
 		var/partner_connect = turn(dir,180)
 
-		for(var/obj/machinery/atmospherics/unary/heat_exchanger/target in get_step(src,partner_connect))
+		for(var/obj/machinery/atmospherics/components/unary/heat_exchanger/target in get_step(src,partner_connect))
 			if(target.dir & get_dir(src,target))
 				partner = target
 				partner.partner = src
@@ -30,7 +30,7 @@
 
 	..()
 
-/obj/machinery/atmospherics/unary/heat_exchanger/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/heat_exchanger/process_atmos(seconds)
 	if(!partner)
 		return FALSE
 

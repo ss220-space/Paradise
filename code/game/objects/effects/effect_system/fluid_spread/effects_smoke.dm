@@ -331,7 +331,7 @@
 		milla.invoke_async(src, chilly)
 
 	if(weldvents)
-		for(var/obj/machinery/atmospherics/unary/comp in chilly)
+		for(var/obj/machinery/atmospherics/components/unary/comp in chilly)
 			if(!isnull(comp.welded) && !comp.welded) //must be an unwelded vent pump or vent scrubber.
 				comp.welded = TRUE
 				comp.update_appearance()
@@ -445,7 +445,6 @@
 		if(thing == src)
 			continue
 		reagents.reaction(thing, REAGENT_TOUCH, fraction)
-		SEND_SIGNAL(thing, COMSIG_ATOM_EXPOSE_REAGENTS, reagents, reagents.total_volume)
 
 	reagents.reaction(location, REAGENT_TOUCH, fraction)
 	return TRUE

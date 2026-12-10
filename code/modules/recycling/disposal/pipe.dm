@@ -9,7 +9,6 @@
 	max_integrity = 200
 	on_blueprints = TRUE
 	layer = DISPOSAL_PIPE_LAYER // slightly lower than wires and other pipes
-	level = 1	// underfloor only
 	damage_deflection = 10
 	set_dir_on_move = FALSE
 	armor = list(MELEE = 25, BULLET = 10, LASER = 10, ENERGY = 100, BOMB = 0, BIO = 100, FIRE = 90, ACID = 30)
@@ -42,7 +41,7 @@
 		if(initialize_dirs & DISP_DIR_FLIP)
 			dpdir |= REVERSE_DIR(dir)
 
-	AddElement(/datum/element/undertile)
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE)
 
 /obj/structure/disposalpipe/Destroy()
 	spew_forth()

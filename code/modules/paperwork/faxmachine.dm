@@ -166,7 +166,7 @@ GLOBAL_LIST_EMPTY(fax_blacklist)
 	data["paperinserted"] = copyitem ? TRUE : FALSE
 	data["destination"] = destination ? destination : FALSE
 	data["sendError"] = FALSE
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		data["sendError"] = "Нет питания"
 	else if(!data["authenticated"])
 		data["sendError"] = "Вход не выпонен"
@@ -282,7 +282,7 @@ GLOBAL_LIST_EMPTY(fax_blacklist)
 		if("send") // actually send the fax
 			if(!copyitem || !is_authenticated || !destination)
 				return
-			if(stat & (BROKEN|NOPOWER))
+			if(!is_operational)
 				return
 
 			var/cooldown_seconds = cooldown_seconds()
@@ -349,7 +349,7 @@ GAME_VERB_SRC(/obj/machinery/photocopier/faxmachine, eject_id, oview(1), "Дос
 		balloon_alert(usr, "нечего достать!")
 
 /obj/machinery/photocopier/faxmachine/proc/sendfax(destination, mob/sender)
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 	var/success = 0
 	for(var/obj/machinery/photocopier/faxmachine/F in GLOB.allfaxes)
 		if(F.department == destination)
@@ -370,7 +370,7 @@ GAME_VERB_SRC(/obj/machinery/photocopier/faxmachine, eject_id, oview(1), "Дос
 		atom_say("При отправке сообщения произошла ошибка.", FALSE)
 
 /obj/machinery/photocopier/faxmachine/proc/receivefax(obj/item/incoming)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return FALSE
 
 	if(department == UNKNOWN_STATUS_RUS)
@@ -391,11 +391,11 @@ GAME_VERB_SRC(/obj/machinery/photocopier/faxmachine, eject_id, oview(1), "Дос
 	else
 		return FALSE
 
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 	return TRUE
 
 /obj/machinery/photocopier/faxmachine/proc/send_admin_fax(mob/sender, destination)
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 
 	if(!(istype(copyitem, /obj/item/paper) || istype(copyitem, /obj/item/paper_bundle) || istype(copyitem, /obj/item/photo)))
 		atom_say("При отправке сообщения произошла ошибка.", FALSE)

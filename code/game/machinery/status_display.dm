@@ -67,6 +67,7 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 
 /obj/machinery/status_display/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/weld_repairable)
 	GLOB.status_displays |= src
 	update_icon(UPDATE_OVERLAYS)
 
@@ -77,7 +78,7 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 /obj/machinery/status_display/update_overlays()
 	. = ..()
 
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 
 	if(picture_state)
@@ -92,7 +93,7 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 	update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/status_display/process()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		remove_display()
 		return
 
@@ -104,14 +105,19 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 	update()
 
 /obj/machinery/status_display/emp_act(severity)
-	if(stat & (BROKEN|NOPOWER))
-		..(severity)
-		return
+	if(!is_operational)
+		return ..(severity)
 	set_picture("ai_bsod")
-	..(severity)
+	return ..(severity)
+
+/// Otherwise a brig timer broken mid sentence never counts down again
+/obj/machinery/status_display/on_set_machine_stat(old_value)
+	. = ..()
+	if((old_value & BROKEN) && !(machine_stat & BROKEN))
+		update()
 
 /obj/machinery/status_display/flicker()
-	if(stat & (NOPOWER | BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	spookymode = TRUE
@@ -186,7 +192,7 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 
 /obj/machinery/status_display/examine(mob/user)
 	. = ..()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	if(mode != STATUS_DISPLAY_BLANK && mode != STATUS_DISPLAY_ALERT)
 		. += span_notice("На дисплее написано: <br>\t[sanitize(message1)]<br>\t[sanitize(message2)].")
@@ -236,7 +242,7 @@ GLOBAL_LIST_INIT(statdisp_picture_colors, list(
 		update_display_light()
 
 /obj/machinery/status_display/proc/update_display_light()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		set_light_on(FALSE)
 		return
 
@@ -277,7 +283,7 @@ GLOBAL_LIST_EMPTY(ai_displays)
 		user.ai_statuschange()
 
 /obj/machinery/ai_status_display/emp_act(severity)
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(is_operational)
 		mode = AI_DISPLAY_MODE_BSOD
 	update_icon(UPDATE_OVERLAYS)
 	..(severity)
@@ -288,7 +294,7 @@ GLOBAL_LIST_EMPTY(ai_displays)
 		update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/ai_status_display/flicker()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	emotion = "Tribunal Malf"
@@ -299,7 +305,7 @@ GLOBAL_LIST_EMPTY(ai_displays)
 	. = ..()
 
 	var/new_display
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 
 	switch(mode)

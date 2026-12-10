@@ -7,7 +7,7 @@
 	opacity = TRUE
 	density = TRUE
 	layer = OPEN_DOOR_LAYER
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	max_integrity = 350
 	armor = list(MELEE = 30, BULLET = 30, LASER = 20, ENERGY = 20, BOMB = 10, BIO = 100, FIRE = 80, ACID = 70)
 	flags = PREVENT_CLICK_UNDER
@@ -15,6 +15,7 @@
 	pass_flags_self = PASSDOOR
 	interaction_flags_atom = INTERACT_ATOM_UI_INTERACT
 	blocks_emissive = EMISSIVE_BLOCK_UNIQUE
+	can_atmos_pass = ATMOS_PASS_PROC
 
 	var/closingLayer = CLOSED_DOOR_LAYER
 	var/visible = 1
@@ -60,7 +61,6 @@
 
 	//doors only block while dense though so we have to use the proc
 	real_explosion_block = explosion_block
-	explosion_block = EXPLOSION_BLOCK_PROC
 
 	recalculate_atmos_connectivity()
 
@@ -133,10 +133,9 @@
 					return
 				INVOKE_ASYNC(src, PROC_REF(do_animate), "deny")
 
-/obj/machinery/door/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/machinery/door/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_loc)
 
 	if(width > 1)
 		if(dir in list(EAST, WEST))
@@ -154,7 +153,7 @@
 	if(checkpass(mover, PASSGLASS))
 		return !opacity
 
-/obj/machinery/door/CanAtmosPass(direction)
+/obj/machinery/door/can_atmos_pass(direction, vertical)
 	return operating || !density
 
 /obj/machinery/door/get_superconductivity(direction)
@@ -399,7 +398,7 @@
 			else
 				flick("doorc1", src)
 		if("deny")
-			if(!stat)
+			if(!machine_stat)
 				flick("door_deny", src)
 
 /obj/machinery/door/proc/open()
@@ -485,7 +484,7 @@
 	return 1
 
 /obj/machinery/door/proc/hasPower()
-	return !(stat & NOPOWER)
+	return !(machine_stat & NOPOWER)
 
 /obj/machinery/door/proc/autoclose()
 	if(!QDELETED(src) && !density && !operating && !locked && !welded && autoclose)
@@ -509,19 +508,31 @@
 	return
 
 /obj/machinery/door/proc/hostile_lockdown(mob/origin)
-	if(!stat) //So that only powered doors are closed.
+	if(is_operational) //So that only powered doors are closed.
 		close() //Close ALL the doors!
 
 /obj/machinery/door/proc/disable_lockdown()
-	if(!stat) //Opens only powered doors.
+	if(is_operational) //Opens only powered doors.
 		open() //Open everything!
 
 /obj/machinery/door/ex_act(severity, target)
 	//if it blows up a wall it should blow up a door
 	return ..(severity ? min(EXPLODE_DEVASTATE, severity + 1) : EXPLODE_NONE, target)
 
-/obj/machinery/door/get_explosion_block()
-	return density ? real_explosion_block : 0
+/obj/machinery/door/set_density(new_value)
+	. = ..()
+	update_explosive_block()
+
+/obj/machinery/door/proc/update_explosive_block()
+	set_explosion_block(real_explosion_block)
+
+// Kinda roundabout, essentially if we're dense, we respect real_explosion_block
+// Otherwise, we block nothing
+/obj/machinery/door/set_explosion_block(explosion_block)
+	real_explosion_block = explosion_block
+	if(density)
+		return ..()
+	return ..(0)
 
 /obj/machinery/door/zap_act(power, zap_flags)
 	zap_flags &= ~ZAP_OBJ_DAMAGE

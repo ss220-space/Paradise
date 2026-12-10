@@ -6,6 +6,7 @@
 	icon_state = "dnamod"
 	density = TRUE
 	anchored = TRUE
+	circuit = /obj/item/circuitboard/plantgenes
 
 	var/obj/item/seeds/seed
 	var/obj/item/disk/plantgene/disk
@@ -22,25 +23,8 @@
 	var/min_weed_chance = 67
 	var/min_weed_rate = 10
 
-/obj/machinery/plantgenes/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/plantgenes(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
-
-/obj/machinery/plantgenes/seedvault/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/plantgenes/vault(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/triphasic(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/quadultra(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	RefreshParts()
+/obj/machinery/plantgenes/seedvault
+	circuit = /obj/item/circuitboard/plantgenes/vault
 
 /obj/machinery/plantgenes/Destroy()
 	core_genes.Cut()
@@ -85,7 +69,7 @@
 			min_weed_rate = 0
 
 /obj/machinery/plantgenes/update_icon_state()
-	if((stat & (BROKEN|NOPOWER)))
+	if(!is_operational)
 		icon_state = "dnamod-off"
 	else
 		icon_state = "dnamod"
@@ -140,9 +124,10 @@
 	return ..()
 
 /obj/machinery/plantgenes/screwdriver_act(mob/living/user, obj/item/I)
-	. = default_deconstruction_screwdriver(user, "dnamod", "dnamod", I)
-	if(.)
-		update_icon(UPDATE_OVERLAYS)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/plantgenes/crowbar_act(mob/living/user, obj/item/I)
 	return default_deconstruction_crowbar(user, I)

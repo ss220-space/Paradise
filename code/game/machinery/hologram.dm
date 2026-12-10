@@ -34,21 +34,23 @@ Possible to do for anyone motivated enough:
 
 GLOBAL_LIST_EMPTY(holopads)
 
-/obj/machinery/hologram/holopad
+/obj/machinery/holopad
 	name = "holopad"
 	desc = "It's a floor-mounted device for projecting holographic images."
 	icon_state = "holopad0"
 	anchored = TRUE
 	idle_power_usage = 5
 	active_power_usage = 100
-	layer = HOLOPAD_LAYER //Preventing mice and drones from sneaking under them.
-	plane = FLOOR_PLANE
+	/// The plane is set such that it shows up without being covered by pipes/wires in a map editor, we change this on initialize.
+	layer = MAP_SWITCH(ABOVE_OPEN_TURF_LAYER, LOW_OBJ_LAYER)
+	plane = MAP_SWITCH(FLOOR_PLANE, GAME_PLANE)
 	max_integrity = 300
 	light_on = FALSE
 	light_range = 2
 	armor = list(melee = 50, bullet = 20, laser = 20, energy = 20, bomb = 0, bio = 0, fire = 50, acid = 0)
 	interaction_flags_atom = parent_type::interaction_flags_atom | INTERACT_ATOM_IGNORE_MOBILITY
 	interaction_flags_click = ALLOW_SILICON_REACH
+	circuit = /obj/item/circuitboard/holopad
 	var/list/masters //List of living mobs that use the holopad
 	var/list/holorays //Holoray-mob link.
 	var/last_request = 0 //to prevent request spam. ~Carn
@@ -66,16 +68,12 @@ GLOBAL_LIST_EMPTY(holopads)
 	///bitfield. used to turn on and off hearing sensitivity depending on if we can act on Hear() at all - meant for lowering the number of unessesary hearable atoms
 	var/can_hear_flags = NONE
 
-/obj/machinery/hologram/holopad/Initialize(mapload)
+/obj/machinery/holopad/Initialize(mapload)
 	. = ..()
 	GLOB.holopads += src
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/holopad(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	RefreshParts()
 	become_hearing_sensitive()
 
-/obj/machinery/hologram/holopad/Destroy()
+/obj/machinery/holopad/Destroy()
 	if(outgoing_call)
 		outgoing_call.ConnectionFailure(src)
 
@@ -93,19 +91,19 @@ GLOBAL_LIST_EMPTY(holopads)
 	GLOB.holopads -= src
 	return ..()
 
-/obj/machinery/hologram/holopad/power_change(forced = FALSE)
+/obj/machinery/holopad/power_change(forced = FALSE)
 	if(!..())
 		return
-	if(stat & NOPOWER)
+	if(!is_operational)
 		if(outgoing_call)
 			outgoing_call.ConnectionFailure(src)
 		set_light_on(FALSE)
 	update_icon(UPDATE_OVERLAYS)
 
-/obj/machinery/hologram/holopad/update_icon_state()
+/obj/machinery/holopad/update_icon_state()
 	var/total_users = LAZYLEN(masters) + LAZYLEN(holo_calls)
-	if(icon_state == "holopad_open")
-		return
+	if(panel_open)
+		icon_state = "holopad_open"
 	else if(ringing)
 		icon_state = "holopad_ringing"
 	else if(total_users)
@@ -113,11 +111,11 @@ GLOBAL_LIST_EMPTY(holopads)
 	else
 		icon_state = "holopad0"
 
-/obj/machinery/hologram/holopad/update_overlays()
+/obj/machinery/holopad/update_overlays()
 	. = ..()
 	underlays.Cut()
 
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 
 	var/total_users = LAZYLEN(masters) + LAZYLEN(holo_calls)
@@ -126,37 +124,39 @@ GLOBAL_LIST_EMPTY(holopads)
 	else if(total_users)
 		underlays += emissive_appearance(icon, "holopad1_lightmask", src)
 
-/obj/machinery/hologram/holopad/obj_break()
+/obj/machinery/holopad/obj_break()
 	. = ..()
 	if(outgoing_call)
 		outgoing_call.ConnectionFailure(src)
 
-/obj/machinery/hologram/holopad/RefreshParts()
+/obj/machinery/holopad/RefreshParts()
 	var/holograph_range = 4
 	for(var/obj/item/stock_parts/capacitor/B in component_parts)
 		holograph_range += 1 * B.rating
 	holo_range = holograph_range
 
-/obj/machinery/hologram/holopad/attackby(obj/item/I, mob/user, params)
+/obj/machinery/holopad/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
 		return ..()
 	if(exchange_parts(user, I))
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 	return ..()
 
-/obj/machinery/hologram/holopad/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, "holopad_open", "holopad0", I)
+/obj/machinery/holopad/screwdriver_act(mob/user, obj/item/I)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
-/obj/machinery/hologram/holopad/wrench_act(mob/user, obj/item/I)
+/obj/machinery/holopad/wrench_act(mob/user, obj/item/I)
 	. = TRUE
 	default_unfasten_wrench(user, I)
 
-/obj/machinery/hologram/holopad/crowbar_act(mob/user, obj/item/I)
+/obj/machinery/holopad/crowbar_act(mob/user, obj/item/I)
 	. = TRUE
 	default_deconstruction_crowbar(user, I)
 
-/obj/machinery/hologram/holopad/attack_hand(mob/living/carbon/human/user)
+/obj/machinery/holopad/attack_hand(mob/living/carbon/human/user)
 	if(..())
 		return
 
@@ -166,7 +166,7 @@ GLOBAL_LIST_EMPTY(holopads)
 	user.set_machine(src)
 	interact(user)
 
-/obj/machinery/hologram/holopad/click_alt(mob/living/carbon/human/user)
+/obj/machinery/holopad/click_alt(mob/living/carbon/human/user)
 	if(isAI(user))
 		hangup_all_calls()
 		return CLICK_ACTION_SUCCESS
@@ -181,7 +181,7 @@ GLOBAL_LIST_EMPTY(holopads)
  * * set_flag - boolean, if TRUE sets can_hear_flags to that flag and might add hearing sensitivity if can_hear_flags was NONE before,
  * if FALSE unsets the flag and possibly removes hearing sensitivity
  */
-/obj/machinery/hologram/holopad/proc/set_can_hear_flags(flag, set_flag = TRUE)
+/obj/machinery/holopad/proc/set_can_hear_flags(flag, set_flag = TRUE)
 	if(!(flag & CAN_HEAR_ALL_FLAGS))
 		return FALSE //the given flag doesnt exist
 
@@ -201,7 +201,7 @@ GLOBAL_LIST_EMPTY(holopads)
 
 ///setter for adding/removing holocalls to this holopad. used to update the holo_calls list and can_hear_flags
 ///adds the given holocall if add_holocall is TRUE, removes if FALSE
-/obj/machinery/hologram/holopad/proc/set_holocall(datum/holocall/holocall_to_update, add_holocall = TRUE)
+/obj/machinery/holopad/proc/set_holocall(datum/holocall/holocall_to_update, add_holocall = TRUE)
 	if(!istype(holocall_to_update))
 		return FALSE
 
@@ -217,11 +217,11 @@ GLOBAL_LIST_EMPTY(holopads)
 	return TRUE
 
 //Stop ringing the AI!!
-/obj/machinery/hologram/holopad/proc/hangup_all_calls()
+/obj/machinery/holopad/proc/hangup_all_calls()
 	for(var/datum/holocall/holocall_to_disconnect as anything in holo_calls)
 		holocall_to_disconnect.Disconnect(src)
 
-/obj/machinery/hologram/holopad/interact(mob/living/carbon/human/user) //Carn: hologram requests.
+/obj/machinery/holopad/interact(mob/living/carbon/human/user) //Carn: hologram requests.
 	if(!istype(user))
 		return
 	if(!anchored)
@@ -260,11 +260,11 @@ GLOBAL_LIST_EMPTY(holopads)
 	popup.set_content(dat)
 	popup.open()
 
-/obj/machinery/hologram/holopad/Topic(href, href_list)
+/obj/machinery/holopad/Topic(href, href_list)
 	if(..() || isAI(usr))
 		return
 	add_fingerprint(usr)
-	if(stat & NOPOWER)
+	if(!is_operational)
 		return
 	if(href_list["AIrequest"])
 		if(last_request + 200 < world.time)
@@ -327,7 +327,7 @@ GLOBAL_LIST_EMPTY(holopads)
 	updateDialog()
 
 //do not allow AIs to answer calls or people will use it to meta the AI satellite
-/obj/machinery/hologram/holopad/attack_ai(mob/living/silicon/ai/user)
+/obj/machinery/holopad/attack_ai(mob/living/silicon/ai/user)
 	if(!istype(user))
 		return
 	if(outgoing_call)
@@ -342,10 +342,10 @@ GLOBAL_LIST_EMPTY(holopads)
 	else//If there is a hologram, remove it.
 		clear_holo(user)
 
-/obj/machinery/hologram/holopad/process()
+/obj/machinery/holopad/process()
 	for(var/I in masters)
 		var/mob/living/master = I
-		if((stat & NOPOWER) || !validate_user(master) || !anchored)
+		if(!is_operational || !validate_user(master) || !anchored)
 			clear_holo(master)
 
 	if(outgoing_call)
@@ -373,11 +373,11 @@ GLOBAL_LIST_EMPTY(holopads)
 	update_icon()
 
 //Try to transfer hologram to another pad that can project on T
-/obj/machinery/hologram/holopad/proc/transfer_to_nearby_pad(turf/T, mob/holo_owner)
+/obj/machinery/holopad/proc/transfer_to_nearby_pad(turf/T, mob/holo_owner)
 	if(!isAI(holo_owner))
 		return
 	for(var/pad in GLOB.holopads)
-		var/obj/machinery/hologram/holopad/another = pad
+		var/obj/machinery/holopad/another = pad
 		if(another == src)
 			continue
 		if(another.validate_location(T))
@@ -387,7 +387,7 @@ GLOBAL_LIST_EMPTY(holopads)
 			return TRUE
 	return FALSE
 
-/obj/machinery/hologram/holopad/proc/validate_user(mob/living/user)
+/obj/machinery/holopad/proc/validate_user(mob/living/user)
 	if(QDELETED(user) || user.incapacitated || !user.client)
 		return FALSE
 
@@ -399,12 +399,12 @@ GLOBAL_LIST_EMPTY(holopads)
 
 //Can we display holos there
 //Area check instead of line of sight check because this is a called a lot if AI wants to move around.
-/obj/machinery/hologram/holopad/proc/validate_location(turf/T,check_los = FALSE)
+/obj/machinery/holopad/proc/validate_location(turf/T,check_los = FALSE)
 	if(T.z == z && get_dist(T, src) <= holo_range && T.loc == get_area(src))
 		return TRUE
 	return FALSE
 
-/obj/machinery/hologram/holopad/proc/move_hologram(mob/living/user, turf/new_turf)
+/obj/machinery/holopad/proc/move_hologram(mob/living/user, turf/new_turf)
 	if(LAZYACCESS(masters, user))
 		var/obj/effect/overlay/holo_pad_hologram/holo = masters[user]
 		var/transfered = FALSE
@@ -421,14 +421,14 @@ GLOBAL_LIST_EMPTY(holopads)
 			update_holoray(user,new_turf)
 	return TRUE
 
-/obj/machinery/hologram/holopad/proc/activate_holo(mob/living/user, force = 0)
+/obj/machinery/holopad/proc/activate_holo(mob/living/user, force = 0)
 	var/mob/living/silicon/ai/AI = user
 	if(!istype(AI))
 		AI = null
 	if(AI && !force && AI.eyeobj.loc != loc) // allows holopads to pass off holograms to the next holopad in the chain
 		to_chat(user, "<font color='red'>ERROR:</font> Unable to project hologram.")
-	if(!(stat & NOPOWER) && (!AI || force))
-		if(AI && (istype(AI.current, /obj/machinery/hologram/holopad)))
+	if(is_operational && (!AI || force))
+		if(AI && (istype(AI.current, /obj/machinery/holopad)))
 			to_chat(user, "[span_danger("ERROR:")] Image feed in progress.")
 			return
 
@@ -461,7 +461,7 @@ GLOBAL_LIST_EMPTY(holopads)
 
 /*This is the proc for special two-way communication between AI and holopad/people talking near holopad.
 For the other part of the code, check silicon say.dm. Particularly robot talk.*/
-/obj/machinery/hologram/holopad/hear_talk(atom/movable/speaker, list/message_pieces, verb)
+/obj/machinery/holopad/hear_talk(atom/movable/speaker, list/message_pieces, verb)
 	. = ..()
 	if(speaker && LAZYLEN(masters))//Master is mostly a safety in case lag hits or something. Radio_freq so AIs dont hear holopad stuff through radios.
 		for(var/mob/living/silicon/ai/master in masters)
@@ -475,17 +475,17 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	if(outgoing_call && speaker == outgoing_call.user)
 		outgoing_call.hologram.atom_say(multilingual_to_message(message_pieces))
 
-/obj/machinery/hologram/holopad/proc/SetLightsAndPower()
+/obj/machinery/holopad/proc/SetLightsAndPower()
 	var/total_users = LAZYLEN(masters) + LAZYLEN(holo_calls)
-	use_power = total_users > 0 ? ACTIVE_POWER_USE : IDLE_POWER_USE
-	active_power_usage = HOLOPAD_PASSIVE_POWER_USAGE + (HOLOGRAM_POWER_USAGE * total_users)
+	update_use_power(total_users > 0 ? ACTIVE_POWER_USE : IDLE_POWER_USE)
+	update_mode_power_usage(ACTIVE_POWER_USE, HOLOPAD_PASSIVE_POWER_USAGE + (HOLOGRAM_POWER_USAGE * total_users))
 	if(total_users)
 		set_light_on(TRUE)
 	else
 		set_light_on(FALSE)
 	update_icon()
 
-/obj/machinery/hologram/holopad/proc/set_holo(mob/living/user, obj/effect/overlay/holo_pad_hologram/h)
+/obj/machinery/holopad/proc/set_holo(mob/living/user, obj/effect/overlay/holo_pad_hologram/h)
 	LAZYSET(masters, user, h)
 	LAZYSET(holorays, user, new /obj/effect/overlay/holoray(loc))
 	var/mob/living/silicon/ai/AI = user
@@ -495,12 +495,12 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	update_holoray(user, get_turf(loc))
 	return TRUE
 
-/obj/machinery/hologram/holopad/proc/clear_holo(mob/living/user)
+/obj/machinery/holopad/proc/clear_holo(mob/living/user)
 	qdel(LAZYACCESS(masters, user)) // Get rid of user's hologram
 	unset_holo(user)
 	return TRUE
 
-/obj/machinery/hologram/holopad/proc/unset_holo(mob/living/user)
+/obj/machinery/holopad/proc/unset_holo(mob/living/user)
 	var/mob/living/silicon/ai/AI = user
 	if(istype(AI) && AI.current == src)
 		AI.current = null
@@ -512,7 +512,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	SetLightsAndPower()
 	return TRUE
 
-/obj/machinery/hologram/holopad/proc/update_holoray(mob/living/user, turf/new_turf)
+/obj/machinery/holopad/proc/update_holoray(mob/living/user, turf/new_turf)
 	var/obj/effect/overlay/holo_pad_hologram/holo = LAZYACCESS(masters, user)
 	var/obj/effect/overlay/holoray/ray = LAZYACCESS(holorays, user)
 	if(!holo || !ray)

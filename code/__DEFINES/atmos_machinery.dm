@@ -1,0 +1,2 @@
+#define CIRCULATOR_HOT 0
+#define CIRCULATOR_COLD 1

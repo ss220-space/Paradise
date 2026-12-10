@@ -19,10 +19,12 @@ GLOBAL_LIST_EMPTY(firealarms)
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 100, fire = 90, acid = 30)
 	idle_power_usage = 2
 	active_power_usage = 6
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	resistance_flags = FIRE_PROOF
 	cares_about_temperature = TRUE
 	mouse_over_pointer = MOUSE_HAND_POINTER
+	//We want to use area sensitivity, let us
+	always_area_sensitive = TRUE
 
 	var/buildstage = FIRE_ALARM_READY
 	var/wiresexposed = FALSE
@@ -79,10 +81,10 @@ GLOBAL_LIST_EMPTY(firealarms)
 	if(wiresexposed)
 		icon_state = "firealarm_b[buildstage]"
 		return
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		icon_state = "firealarm_broken"
 		return
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		icon_state = "firealarm_off"
 		return
 
@@ -100,7 +102,7 @@ GLOBAL_LIST_EMPTY(firealarms)
 	. = ..()
 	underlays.Cut()
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(is_station_contact(z) && show_alert_level)
@@ -241,7 +243,7 @@ GLOBAL_LIST_EMPTY(firealarms)
 /obj/machinery/firealarm/take_damage(damage_amount, damage_type = BRUTE, damage_flag = 0, sound_effect = 1, attack_dir)
 	. = ..()
 	if(.) //damage received
-		if(obj_integrity > 0 && !(stat & BROKEN) && buildstage != 0)
+		if(obj_integrity > 0 && !(machine_stat & BROKEN) && buildstage != 0)
 			if(prob(33))
 				alarm()
 
@@ -251,15 +253,15 @@ GLOBAL_LIST_EMPTY(firealarms)
 	return ..()
 
 /obj/machinery/firealarm/obj_break(damage_flag)
-	if(!(stat & BROKEN) && !(obj_flags & NODECONSTRUCT) && buildstage != 0) //can't break the electronics if there isn't any inside.
-		stat |= BROKEN
+	if(!(machine_stat & BROKEN) && !(obj_flags & NODECONSTRUCT) && buildstage != 0) //can't break the electronics if there isn't any inside.
+		set_machine_stat(machine_stat | BROKEN)
 		LAZYREMOVE(myArea.firealarms, src)
 		update_icon()
 
 /obj/machinery/firealarm/deconstruct(disassembled = TRUE)
 	if(!(obj_flags & NODECONSTRUCT))
 		new /obj/item/stack/sheet/metal(loc, 1)
-		if(!(stat & BROKEN))
+		if(!(machine_stat & BROKEN))
 			var/obj/item/I = new /obj/item/firealarm_electronics(loc)
 			if(!disassembled)
 				I.update_integrity(I.max_integrity * 0.5)
@@ -267,7 +269,7 @@ GLOBAL_LIST_EMPTY(firealarms)
 	qdel(src)
 
 /obj/machinery/firealarm/proc/update_fire_light()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light_on(FALSE)
 		return
 
@@ -293,7 +295,7 @@ GLOBAL_LIST_EMPTY(firealarms)
 		update_icon()
 
 /obj/machinery/firealarm/attack_hand(mob/user)
-	if(stat & (NOPOWER|BROKEN) || buildstage != 2)
+	if(!is_operational || buildstage != 2)
 		return TRUE
 
 	if(user.incapacitated)

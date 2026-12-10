@@ -7,8 +7,10 @@
 	icon = 'icons/obj/machines/defib_mount.dmi'
 	icon_state = "defibrillator_mount"
 	anchored = TRUE
-	idle_power_usage = 1
+	active_power_usage = 40 * BASE_MACHINE_ACTIVE_CONSUMPTION
+	power_channel = AREA_USAGE_EQUIP
 	req_access = list(ACCESS_MEDICAL, ACCESS_HEADS) //used to control clamps
+	processing_flags = NONE
 	var/obj/item/defibrillator/defib //this mount's defibrillator
 	var/clamps_locked = FALSE //if true, and a defib is loaded, it can't be removed without unlocking the clamps
 
@@ -35,6 +37,8 @@
 		setDir(direction)
 	if(building)
 		set_pixel_offsets_from_dir(30, -30, 30, -30)
+	if(is_operational)
+		begin_processing()
 
 /obj/machinery/defibrillator_mount/loaded/Initialize(mapload)	//loaded subtype for mapping use
 	. = ..()
@@ -45,6 +49,14 @@
 	QDEL_NULL(defib)
 	return ..()
 
+/obj/machinery/defibrillator_mount/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone == defib)
+		// Make sure processing ends before the defib is nulled
+		end_processing()
+		defib = null
+		update_appearance()
+
 /obj/machinery/defibrillator_mount/examine(mob/user)
 	. = ..()
 	if(defib)
@@ -54,11 +66,23 @@
 		else
 			. += span_notice("Вы можете активировать систему блокировки, использовав свою ID-карту.")
 
-/obj/machinery/defibrillator_mount/process()
-	if(defib?.cell && defib.cell.charge < defib.cell.maxcharge && is_operational())
-		use_power(200)
-		defib.cell.give(180) //90% efficiency, slightly better than the cell charger's 87.5%
+/obj/machinery/defibrillator_mount/process(seconds_per_tick)
+	if(isnull(defib))
+		return
+	var/obj/item/stock_parts/cell/defib_cell = defib.get_cell()
+	if(isnull(defib_cell)) // Something is very wrong if we hit this, so we should stack trace
+		stack_trace("[src] was set to process with no cell inside its defib")
+		return PROCESS_KILL
+	if(defib_cell.charge < defib_cell.maxcharge)
+		charge_cell(active_power_usage * seconds_per_tick, defib_cell)
+		defib.update_power()
 		update_icon(UPDATE_OVERLAYS)
+
+/obj/machinery/defibrillator_mount/on_set_is_operational(old_value)
+	if(old_value) //Turned off
+		end_processing()
+	else //Turned on
+		begin_processing()
 
 /obj/machinery/defibrillator_mount/update_overlays()
 	. = ..()
@@ -101,6 +125,7 @@
 		balloon_alert(user, "дефибриллятор установлен")
 		playsound(src, 'sound/machines/click.ogg', 50, TRUE)
 		defib = I
+		begin_processing()
 		update_icon(UPDATE_OVERLAYS)
 		return ATTACK_CHAIN_BLOCKED_ALL
 

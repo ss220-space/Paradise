@@ -12,6 +12,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 	icon_state = "circuit_imprinter"
 	base_icon_state = "circuit_imprinter"
 	container_type = OPENCONTAINER
+	circuit = /obj/item/circuitboard/circuit_imprinter
 
 	///List of designs scanned and saved
 	var/list/scanned_designs
@@ -48,9 +49,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 
 /obj/machinery/r_n_d/circuit_imprinter/Initialize(mapload)
 	. = ..()
-	init_parts()
 	create_reagents()
-	RefreshParts()
 	ADD_TRAIT(src, TRAIT_LOGISTICS_COMPATIBLE, INNATE_TRAIT)
 	if(is_taipan(z))
 		icon_state = "syndie_circuit_imprinter"
@@ -67,21 +66,8 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 	. = ..()
 	install_logistics_interface(LOGISTICS_MODE_RECEIVE)
 
-/obj/machinery/r_n_d/circuit_imprinter/proc/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/circuit_imprinter(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker(null)
-
-/obj/machinery/r_n_d/circuit_imprinter/upgraded/init_parts()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/circuit_imprinter(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker/large(null)
-	component_parts += new /obj/item/reagent_containers/cup/beaker/large(null)
+/obj/machinery/r_n_d/circuit_imprinter/upgraded
+	circuit = /obj/item/circuitboard/circuit_imprinter/up
 
 /obj/machinery/r_n_d/circuit_imprinter/RefreshParts()
 	reagents.maximum_volume = 0
@@ -573,11 +559,19 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		add_fingerprint(user)
 		return TRUE
 
-	. = default_deconstruction_screwdriver(user, "[base_icon_state]_unscrewed", base_icon_state, tool)
-
-	if(. && linked_console)
+	. = default_deconstruction_screwdriver(user, tool)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
+	if(linked_console)
 		linked_console.linked_imprinter = null
 		linked_console = null
+
+/obj/machinery/r_n_d/circuit_imprinter/update_icon_state()
+	if(panel_open)
+		icon_state = "[base_icon_state]_unscrewed"
+		return
+	icon_state = base_icon_state
 
 /obj/machinery/r_n_d/circuit_imprinter/crowbar_act(mob/living/user, obj/item/tool)
 	. = TRUE

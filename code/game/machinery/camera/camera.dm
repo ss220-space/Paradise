@@ -95,7 +95,7 @@
 		return
 	if(!isEmpProof())
 		if(prob(150/severity))
-			stat |= EMPED
+			set_machine_stat(machine_stat|EMPED)
 			set_light_on(FALSE)
 			update_icon(UPDATE_ICON_STATE|UPDATE_OVERLAYS)
 
@@ -106,7 +106,7 @@
 			..()
 
 /obj/machinery/camera/proc/restore_from_emp()
-	stat &= ~EMPED
+	set_machine_stat(machine_stat & ~EMPED)
 	update_icon(UPDATE_ICON_STATE|UPDATE_OVERLAYS)
 
 	if(can_use())
@@ -239,9 +239,9 @@
 		deconstruct(TRUE)
 
 /obj/machinery/camera/run_obj_armor(damage_amount, damage_type, damage_flag = 0, attack_dir)
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		return damage_amount
-	. = ..()
+	return ..()
 
 /// Camera upgrading stuff.
 /obj/item/proc/camera_upgrade(obj/machinery/camera/target, power_use_update = FALSE)
@@ -294,7 +294,7 @@
 	icon_state = isXRay() ? "xray[initial(icon_state)]" : initial(icon_state)
 	if(!status)
 		icon_state = "[icon_state]1"
-	else if(stat & EMPED)
+	else if(machine_stat & EMPED)
 		icon_state = "[icon_state]emp"
 
 /obj/machinery/camera/update_overlays()
@@ -395,7 +395,7 @@
 /obj/machinery/camera/proc/can_use(mob/user)
 	if(!status)
 		return 0
-	if(stat & EMPED)
+	if(machine_stat & EMPED)
 		return 0
 	return 1
 

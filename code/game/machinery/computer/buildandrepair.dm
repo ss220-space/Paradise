@@ -16,7 +16,23 @@
 	var/board_name = null
 	var/build_path = null
 	var/board_type = "computer"
-	var/list/req_components = null
+	/// Components required by the machine.
+	/// Example: list(/obj/item/stock_parts/matter_bin = 5)
+	var/list/req_components
+	/// Default replacements for req_components, to be used in apply_default_parts instead of req_components types
+	/// Example: list(/obj/item/stock_parts/matter_bin = /obj/item/stock_parts/matter_bin/super)
+	var/list/def_components
+	/// List of atoms/datums to replace the default components placed inside the machine
+	var/list/replacement_parts
+	/// Components that need to be flatpacked along with the circuitboard so as to replace the defaults
+	var/list/obj/item/flatpack_components
+
+/obj/item/circuitboard/Initialize(mapload)
+	. = ..()
+	if(req_components)
+		req_components = string_assoc_list(req_components)
+	if(def_components)
+		def_components = string_assoc_list(def_components)
 
 /obj/item/circuitboard/computer
 	name = "Generic"
@@ -46,6 +62,73 @@
 		name = "[initial(name)] ([board_name])"
 	else
 		name = "[initial(name)]"
+
+/obj/item/circuitboard/proc/apply_default_parts(obj/machinery/machine)
+	if(!req_components && !length(replacement_parts))
+		return
+	if(LAZYLEN(machine.component_parts))
+		// This really shouldn't happen. If it somehow does, print out a stack trace and gracefully handle it.
+		stack_trace("apply_defauly_parts called on machine that already had component_parts: [machine]")
+
+		// Remove references of components so it doesn't trigger Exited logic and remove existing parts.
+		for(var/obj/item/part as anything in machine.component_parts)
+			machine.component_parts -= part
+			qdel(part)
+
+	// List of components always contains the circuit board used to build it.
+	machine.component_parts = list(src)
+	forceMove(machine)
+
+	if(machine.circuit != src)
+		// This really shouldn't happen. If it somehow does, print out a stack trace and gracefully handle it.
+		stack_trace("apply_default_parts called from a circuit board that does not belong to machine: [machine]")
+
+		QDEL_NULL(machine.circuit)
+		machine.circuit = src
+	if(replacement_parts)
+		for(var/part in replacement_parts)
+			if(ispath(part, /obj/item))
+				part = new part(machine)
+			else if(ismovable(part))
+				var/atom/movable/thing = part
+				thing.forceMove(machine)
+			machine.component_parts += part
+		replacement_parts = null
+	else
+		flatten_component_list(machine)
+
+	machine.RefreshParts()
+	return
+
+/**
+ * Converts req_components map into a linear list with its datum components resolved
+ *
+ * Arguments
+ * * obj/machinery/machine - if not null adds the parts to the machine directly & will not return anything
+*/
+/obj/item/circuitboard/proc/flatten_component_list(obj/machinery/machine)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	. = NONE
+	if(QDELETED(machine))
+		. = list()
+
+	for(var/comp_path in req_components)
+		var/comp_amt = req_components[comp_path]
+		if(!comp_amt)
+			continue
+
+		if(def_components && def_components[comp_path])
+			comp_path = def_components[comp_path]
+
+		if(ispath(comp_path, /obj/item/stack))
+			machine.component_parts += new comp_path(machine, comp_am)
+			continue
+		for(var/_ in 1 to comp_amt)
+			if(!.)
+				machine.component_parts += new comp_path(machine)
+			else
+				. += comp_path
 
 /obj/item/circuitboard/examine(mob/user)
 	. = ..()
@@ -606,6 +689,7 @@
 	icon_state = "bananium_board"
 	greyscale_config = null
 	board_type = "HONKputer"
+
 
 /obj/item/circuitboard/broken
 	board_name = "Broken curcuit"

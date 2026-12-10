@@ -67,11 +67,6 @@
  * * probability - Chance for each APC to short out
  */
 /proc/power_failure(announce = TRUE, probability = APC_BREAK_PROBABILITY)
-	var/static/list/skipped_areas_apc = typecacheof(list(
-		/area/station/engineering/engine,
-		/area/station/engineering/supermatter/engine,
-		/area/station/ai/satellite/chamber,
-	))
 
 	if(announce)
 		GLOB.minor_announcement.announce(
@@ -84,7 +79,7 @@
 	for(var/obj/machinery/power/apc/apc as anything in GLOB.apcs)
 		var/area/current_area = get_area(apc)
 
-		if((current_area.type in skipped_areas_apc) || !is_station_level(apc.z))
+		if(!is_station_level(apc.z) || HAS_TRAIT(current_area, TRAIT_AREA_BLOCK_POWER_FAIL))
 			continue
 
 		if(!prob(probability))
@@ -191,7 +186,7 @@
 	for(var/obj/machinery/power/smes/smes in SSmachines.get_by_type(/obj/machinery/power/smes))
 		if(!is_station_level(smes.z))
 			continue
-		smes.charge = smes.capacity
+		smes.charge = smes.get_capacity()
 		smes.output_level = smes.output_level_max
 		smes.output_attempt = 1
 		smes.input_attempt = 1

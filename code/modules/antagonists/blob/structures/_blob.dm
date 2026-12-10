@@ -13,6 +13,7 @@
 	creates_cover = TRUE
 	obj_flags = BLOCK_Z_OUT_DOWN | BLOCK_Z_IN_UP // stops blob mobs from falling on multiz.
 	max_integrity = BLOB_REGULAR_MAX_HP
+	can_atmos_pass = ATMOS_PASS_PROC
 	/// Multiplies brute damage by this
 	var/brute_resist = BLOB_BRUTE_RESIST
 	/// Multiplies burn damage by this
@@ -89,7 +90,7 @@
 				result++
 	. -= result - 1
 
-/obj/structure/blob/CanAtmosPass(direction)
+/obj/structure/blob/can_atmos_pass(direction, vertical)
 	return !atmosblock
 
 /obj/structure/blob/get_superconductivity(direction)

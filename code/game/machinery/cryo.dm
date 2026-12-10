@@ -3,7 +3,7 @@
 #define OCCUPANT_PIXEL_BOUNCE_HIGH 28
 #define OCCUPANT_PIXEL_BOUNCE_LOW 22
 
-/obj/machinery/atmospherics/unary/cryo_cell
+/obj/machinery/atmospherics/components/unary/cryo_cell
 	name = "cryo cell"
 	desc = "Медицинское устройство, представляющее из себя высокую капсулу, напичканную датчиками и сканерами. Судя по всему, она понижает температуру тела субъекта внутри."
 	icon = 'icons/obj/machines/cryogenics.dmi'
@@ -17,6 +17,7 @@
 	vent_movement = VENTCRAWL_CAN_SEE
 	flags = PREVENT_CLICK_UNDER | IGNORE_TURF_PIXEL_OFFSET
 	interaction_flags_mouse_drop = NEED_DEXTERITY
+	circuit = /obj/item/circuitboard/cryo_tube
 	var/temperature_archived
 	var/mob/living/carbon/occupant
 	/// A separate effect for the occupant, as you can't animate overlays reliably and constantly removing and adding overlays is spamming the subsystem.
@@ -32,7 +33,7 @@
 
 	var/running_bob_animation = 0 // This is used to prevent threads from building up if update_icons is called multiple times
 
-/obj/machinery/atmospherics/unary/cryo_cell/get_ru_names()
+/obj/machinery/atmospherics/components/unary/cryo_cell/get_ru_names()
 	return alist(
 		NOMINATIVE = "криогенная капсула",
 		GENITIVE = "криогенной капсулы",
@@ -42,14 +43,14 @@
 		PREPOSITIONAL = "криогенной капсуле",
 	)
 
-/obj/machinery/atmospherics/unary/cryo_cell/power_change(forced = FALSE)
+/obj/machinery/atmospherics/components/unary/cryo_cell/power_change(forced = FALSE)
 	..()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		set_light(1.5, 1, LIGHT_COLOR_CYAN)
 
-/obj/machinery/atmospherics/unary/cryo_cell/examine(mob/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/examine(mob/user)
 	. = ..()
 	if(occupant)
 		if(occupant.is_dead())
@@ -59,39 +60,21 @@
 	if(Adjacent(user))
 		. += span_notice("Наведите курсор на пациента, зажмите <b>ЛКМ</b> и перетяните на [declent_ru(ACCUSATIVE)], чтобы поместить пациента внутрь.")
 
-/obj/machinery/atmospherics/unary/cryo_cell/Initialize(mapload)
+/obj/machinery/atmospherics/components/unary/cryo_cell/Initialize(mapload)
 	. = ..()
 	initialize_directions = dir
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/cryo_tube(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
 
-/obj/machinery/atmospherics/unary/cryo_cell/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/cryo_tube(null)
-	component_parts += new /obj/item/stock_parts/matter_bin/super(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	RefreshParts()
+/obj/machinery/atmospherics/components/unary/cryo_cell/upgraded
+	circuit = /obj/item/circuitboard/cryo_tube/up
 
-/obj/machinery/atmospherics/unary/cryo_cell/RefreshParts()
+/obj/machinery/atmospherics/components/unary/cryo_cell/RefreshParts()
 	var/C
 	for(var/obj/item/stock_parts/matter_bin/M in component_parts)
 		C += M.rating
 	current_heat_capacity = 50 * C
 	efficiency = C
 
-/obj/machinery/atmospherics/unary/cryo_cell/atmos_init()
+/obj/machinery/atmospherics/components/unary/cryo_cell/atmos_init()
 	..()
 	if(node)
 		return
@@ -100,19 +83,19 @@
 		if(node)
 			break
 
-/obj/machinery/atmospherics/unary/cryo_cell/Destroy()
+/obj/machinery/atmospherics/components/unary/cryo_cell/Destroy()
 	QDEL_NULL(beaker)
 	QDEL_NULL(occupant_overlay)
 	return ..()
 
-/obj/machinery/atmospherics/unary/cryo_cell/ex_act(severity, target)
+/obj/machinery/atmospherics/components/unary/cryo_cell/ex_act(severity, target)
 	if(occupant)
 		occupant.ex_act(severity, target)
 	if(beaker)
 		beaker.ex_act(severity, target)
 	return ..()
 
-/obj/machinery/atmospherics/unary/cryo_cell/handle_atom_del(atom/A)
+/obj/machinery/atmospherics/components/unary/cryo_cell/handle_atom_del(atom/A)
 	..()
 	if(A == beaker)
 		beaker = null
@@ -122,12 +105,12 @@
 		updateUsrDialog()
 		update_icon()
 
-/obj/machinery/atmospherics/unary/cryo_cell/on_deconstruction()
+/obj/machinery/atmospherics/components/unary/cryo_cell/on_deconstruction()
 	if(beaker)
 		beaker.forceMove(drop_location())
 		beaker = null
 
-/obj/machinery/atmospherics/unary/cryo_cell/mouse_drop_receive(atom/movable/O, mob/living/user, params)
+/obj/machinery/atmospherics/components/unary/cryo_cell/mouse_drop_receive(atom/movable/O, mob/living/user, params)
 	if(O.loc == user) //no you can't pull things out of your ass
 		return
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
@@ -167,7 +150,7 @@
 			user.stop_pulling()
 	SStgui.update_uis(src)
 
-/obj/machinery/atmospherics/unary/cryo_cell/process()
+/obj/machinery/atmospherics/components/unary/cryo_cell/process()
 	..()
 	if(!occupant)
 		return
@@ -184,7 +167,7 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/unary/cryo_cell/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/cryo_cell/process_atmos(seconds)
 	if(!node)
 		return FALSE
 
@@ -198,19 +181,19 @@
 	if(abs(temperature_archived-air_contents.temperature()) > 1)
 		parent.update = TRUE
 
-/obj/machinery/atmospherics/unary/cryo_cell/AllowDrop()
+/obj/machinery/atmospherics/components/unary/cryo_cell/AllowDrop()
 	return FALSE
 
-/obj/machinery/atmospherics/unary/cryo_cell/relaymove(mob/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/relaymove(mob/user)
 	if(user.stat)
 		return
 	go_out()
 	return
 
-/obj/machinery/atmospherics/unary/cryo_cell/attack_ghost(mob/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/unary/cryo_cell/attack_hand(mob/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/attack_hand(mob/user)
 	if(..())
 		return TRUE
 
@@ -224,13 +207,13 @@
 	add_fingerprint(user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/unary/cryo_cell/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/unary/cryo_cell/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Cryo", "Криогенная капсула")
 		ui.open()
 
-/obj/machinery/atmospherics/unary/cryo_cell/ui_data(mob/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/ui_data(mob/user)
 	var/list/data = list()
 	data["isOperating"] = on
 	data["hasOccupant"] = occupant ? TRUE : FALSE
@@ -269,10 +252,10 @@
 	data["auto_eject_dead"] = (auto_eject_prefs & AUTO_EJECT_DEAD) ? TRUE : FALSE
 	return data
 
-/obj/machinery/atmospherics/unary/cryo_cell/ui_act(action, params)
+/obj/machinery/atmospherics/components/unary/cryo_cell/ui_act(action, params)
 	if(..() || usr == occupant)
 		return
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	. = TRUE
@@ -306,7 +289,7 @@
 
 	add_fingerprint(usr)
 
-/obj/machinery/atmospherics/unary/cryo_cell/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/unary/cryo_cell/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
 		return ..()
 
@@ -330,7 +313,7 @@
 
 	return ..()
 
-/obj/machinery/atmospherics/unary/cryo_cell/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
+/obj/machinery/atmospherics/components/unary/cryo_cell/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
 		return FALSE
@@ -347,21 +330,26 @@
 		return FALSE
 	return TRUE
 
-/obj/machinery/atmospherics/unary/cryo_cell/crowbar_act(mob/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/cryo_cell/crowbar_act(mob/user, obj/item/I)
 	if(default_deconstruction_crowbar(user, I))
 		return
 
-/obj/machinery/atmospherics/unary/cryo_cell/screwdriver_act(mob/user, obj/item/I)
+/obj/machinery/atmospherics/components/unary/cryo_cell/screwdriver_act(mob/user, obj/item/I)
 	if(occupant || on)
 		balloon_alert(user, "машина работает!")
-		return TRUE
-	if(default_deconstruction_screwdriver(user, "pod0-o", "pod0", I))
-		return TRUE
+		return ITEM_INTERACT_SUCCESS
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_ICON_STATE)
 
-/obj/machinery/atmospherics/unary/cryo_cell/update_icon_state()
-	icon_state = "pod[on]" //set the icon properly every time
+/obj/machinery/atmospherics/components/unary/cryo_cell/update_icon_state()
+	if(panel_open)
+		icon_state = "pod0-o"
+	else
+		icon_state = "pod[on]" //set the icon properly every time
 
-/obj/machinery/atmospherics/unary/cryo_cell/update_overlays()
+/obj/machinery/atmospherics/components/unary/cryo_cell/update_overlays()
 	. = ..()
 
 	if(occupant_overlay)
@@ -385,7 +373,7 @@
 
 		. += mutable_appearance(icon = icon, icon_state = "lid[on]", layer = occupant_overlay.layer + 0.01)
 
-/obj/machinery/atmospherics/unary/cryo_cell/proc/process_occupant()
+/obj/machinery/atmospherics/components/unary/cryo_cell/proc/process_occupant()
 	if(air_contents.total_moles() < 10)
 		return
 
@@ -414,7 +402,7 @@
 	if(next_trans == 17)
 		next_trans = 0
 
-/obj/machinery/atmospherics/unary/cryo_cell/handle_internal_lifeform(mob/lifeform_inside_me, breath_request, datum/gas_mixture/environment)
+/obj/machinery/atmospherics/components/unary/cryo_cell/handle_internal_lifeform(mob/lifeform_inside_me, breath_request, datum/gas_mixture/environment)
 	if(breath_request <= 0)
 		return null
 
@@ -426,7 +414,7 @@
 	//update molar changes throughout the pipenet
 	parent?.update = 1
 
-/obj/machinery/atmospherics/unary/cryo_cell/proc/heat_gas_contents()
+/obj/machinery/atmospherics/components/unary/cryo_cell/proc/heat_gas_contents()
 	if(!occupant)
 		return
 	var/cold_protection = 0
@@ -448,7 +436,7 @@
 			var/mob/living/carbon/human/humi = occupant
 			humi.adjust_coretemperature(humi.bodytemperature - humi.coretemperature)
 
-/obj/machinery/atmospherics/unary/cryo_cell/proc/go_out()
+/obj/machinery/atmospherics/components/unary/cryo_cell/proc/go_out()
 	if(!occupant)
 		return
 	var/turf/drop_loc = get_step(loc, SOUTH)	//this doesn't account for walls or anything, but i don't forsee that being a problem.
@@ -463,11 +451,11 @@
 	for(var/atom/movable/thing in (contents - component_parts - beaker))
 		thing.forceMove(drop_loc)
 
-/obj/machinery/atmospherics/unary/cryo_cell/force_eject_occupant(mob/target)
+/obj/machinery/atmospherics/components/unary/cryo_cell/force_eject_occupant(mob/target)
 	go_out()
 
 /// Called when either the occupant is dead and the AUTO_EJECT_DEAD flag is present, OR the occupant is alive, has no external damage, and the AUTO_EJECT_HEALTHY flag is present.
-/obj/machinery/atmospherics/unary/cryo_cell/proc/auto_eject(eject_flag)
+/obj/machinery/atmospherics/components/unary/cryo_cell/proc/auto_eject(eject_flag)
 	on = FALSE
 	go_out()
 	switch(eject_flag)
@@ -477,7 +465,7 @@
 			playsound(loc, 'sound/machines/buzz-sigh.ogg', 40)
 	SStgui.update_uis(src)
 
-/obj/machinery/atmospherics/unary/cryo_cell/proc/put_mob(mob/living/carbon/M)
+/obj/machinery/atmospherics/components/unary/cryo_cell/proc/put_mob(mob/living/carbon/M)
 	if(!istype(M))
 		balloon_alert(usr, "невозможно!")
 		return
@@ -508,12 +496,12 @@
 	M.ExtinguishMob()
 	return TRUE
 
-/obj/machinery/atmospherics/unary/cryo_cell/click_alt(mob/living/carbon/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/click_alt(mob/living/carbon/user)
 	go_out()
 	add_fingerprint(user)
 	return CLICK_ACTION_SUCCESS
 
-GAME_VERB_SRC(/obj/machinery/atmospherics/unary/cryo_cell, move_eject, oview(1), "Извлечь пациента", VERB_CATEGORY_HIDDEN)
+GAME_VERB_SRC(/obj/machinery/atmospherics/components/unary/cryo_cell, move_eject, oview(1), "Извлечь пациента", VERB_CATEGORY_HIDDEN)
 	if(usr == occupant)//If the user is inside the tube...
 		if(usr.stat == DEAD)
 			return
@@ -531,13 +519,13 @@ GAME_VERB_SRC(/obj/machinery/atmospherics/unary/cryo_cell, move_eject, oview(1),
 		go_out()
 	add_fingerprint(usr)
 
-/obj/machinery/atmospherics/unary/cryo_cell/narsie_act()
+/obj/machinery/atmospherics/components/unary/cryo_cell/narsie_act()
 	go_out()
 	new /obj/effect/gibspawner/generic(get_turf(loc)) //I REPLACE YOUR TECHNOLOGY WITH FLESH!
 	color = "red"//force the icon to red
 	light_color = COLOR_SOFT_RED
 
-/obj/machinery/atmospherics/unary/cryo_cell/ratvar_act()
+/obj/machinery/atmospherics/components/unary/cryo_cell/ratvar_act()
 	go_out()
 	new /obj/effect/decal/cleanable/blood/gibs/clock(get_turf(src))
 	qdel(src)
@@ -551,13 +539,13 @@ GAME_VERB_SRC(/obj/machinery/atmospherics/unary/cryo_cell, move_eject, oview(1),
 /datum/data/function/proc/display()
 	return
 
-/obj/machinery/atmospherics/unary/cryo_cell/get_remote_view_fullscreens(mob/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/get_remote_view_fullscreens(mob/user)
 	user.overlay_fullscreen("remote_view", /atom/movable/screen/fullscreen/impaired, 1)
 
-/obj/machinery/atmospherics/unary/cryo_cell/update_remote_sight(mob/living/user)
+/obj/machinery/atmospherics/components/unary/cryo_cell/update_remote_sight(mob/living/user)
 	return //we don't see the pipe network while inside cryo.
 
-/obj/machinery/atmospherics/unary/cryo_cell/can_see_pipes()
+/obj/machinery/atmospherics/components/unary/cryo_cell/can_see_pipes()
 	return FALSE // you can't see the pipe network when inside a cryo cell.
 
 #undef AUTO_EJECT_HEALTHY

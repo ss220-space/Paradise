@@ -9,17 +9,11 @@
 	icon_state = "microscope"
 	anchored = TRUE
 	density = TRUE
+	circuit = /obj/item/circuitboard/microscope
 
 	var/obj/item/sample = null
 	var/report_num = 0
 	var/fingerprint_complete = 6
-
-/obj/machinery/microscope/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/microscope(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
 
 /obj/machinery/microscope/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)
@@ -125,15 +119,20 @@
 	remove_sample(user)
 
 /obj/machinery/microscope/update_icon_state()
+	if(panel_open)
+		icon_state = "microscope_off"
+		return
 	icon_state = "microscope"
 	if(sample)
 		icon_state += "_slide"
 
 /obj/machinery/microscope/screwdriver_act(mob/user, obj/item/I)
 	if(sample)
+		return NONE
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	. = TRUE
-	default_deconstruction_screwdriver(user, "microscope_off", "microscope", I)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/microscope/wrench_act(mob/user, obj/item/I)
 	. = TRUE

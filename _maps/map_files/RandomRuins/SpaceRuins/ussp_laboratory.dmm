@@ -109,7 +109,7 @@
 	},
 /area/ruin/ussp_xeno/gym_ussp)
 "cb" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8;
 	welded = 1
 	},
@@ -178,7 +178,7 @@
 	pixel_x = -2;
 	pixel_y = 9
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -266,7 +266,7 @@
 	dir = 1;
 	on = 1
 	},
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/components/unary/tank/air,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "caution"
@@ -327,7 +327,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4;
 	welded = 1
 	},
@@ -672,7 +672,7 @@
 /area/ruin/ussp_xeno/out)
 "km" = (
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1;
 	welded = 1
 	},
@@ -736,7 +736,7 @@
 /turf/simulated/wall,
 /area/ruin/ussp_xeno/admiral)
 "lq" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -821,7 +821,7 @@
 	},
 /area/ruin/ussp_xeno/gym_ussp)
 "mZ" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating/airless,
@@ -948,7 +948,7 @@
 /area/ruin/ussp_xeno/entrance)
 "pG" = (
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 2
 	},
@@ -1106,7 +1106,7 @@
 	on = 1
 	},
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -1157,7 +1157,7 @@
 /obj/structure/sign/vacuum/external{
 	pixel_y = -31
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8;
 	frequency = 1379
 	},
@@ -1519,7 +1519,7 @@
 	},
 /area/ruin/ussp_xeno/storage)
 "xz" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -1592,7 +1592,7 @@
 	pixel_x = 6;
 	pixel_y = 11
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -1834,7 +1834,7 @@
 "BZ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8;
 	welded = 1
 	},
@@ -1888,7 +1888,7 @@
 /area/ruin/ussp_xeno/gym_ussp)
 "CV" = (
 /obj/item/reagent_containers/cup/beaker,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -2027,7 +2027,7 @@
 	},
 /area/ruin/ussp_xeno/storage)
 "Fx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/alien/weeds,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -2190,7 +2190,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1;
 	welded = 1
 	},
@@ -2216,7 +2216,7 @@
 	tag_exterior_door = "SSSP_Xeno_outer";
 	tag_interior_door = "SSSP_Xeno_inner"
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8;
 	frequency = 1379
 	},
@@ -2321,7 +2321,7 @@
 	pixel_y = 20
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkredcorners"
@@ -2466,7 +2466,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4;
 	target_pressure = 101
 	},
@@ -2514,7 +2514,7 @@
 	},
 /area/ruin/ussp_xeno/medbay)
 "Mg" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 1;
 	welded = 1
 	},
@@ -2544,7 +2544,7 @@
 "Mu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/alien/weeds,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -2771,7 +2771,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /mob/living/simple_animal/hostile/alien/sentinel,
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 8;
 	welded = 1
 	},
@@ -3335,7 +3335,7 @@
 	},
 /area/ruin/ussp_xeno/medbay)
 "Ym" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/air,
 /obj/structure/window/reinforced{
 	dir = 4

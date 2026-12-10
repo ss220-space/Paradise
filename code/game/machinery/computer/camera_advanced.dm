@@ -66,7 +66,7 @@
 	playsound(src, 'sound/machines/terminal_off.ogg', 25, FALSE)
 
 /obj/machinery/computer/camera_advanced/check_eye(mob/user)
-	if((stat & (NOPOWER|BROKEN)) || (!Adjacent(user) && !user.has_unlimited_silicon_privilege) || !user.has_vision() || user.incapacitated)
+	if(!is_operational || (!Adjacent(user) && !user.has_unlimited_silicon_privilege) || !user.has_vision() || user.incapacitated)
 		user.unset_machine()
 
 /obj/machinery/computer/camera_advanced/proc/update_watched_cameras()
@@ -94,6 +94,10 @@
 	QDEL_NULL(eyeobj)
 	QDEL_LIST(actions)
 	return ..()
+
+/obj/machinery/computer/camera_advanced/on_set_is_operational(old_value)
+	if(!is_operational)
+		current_user?.unset_machine()
 
 /obj/machinery/computer/camera_advanced/on_unset_machine(mob/M)
 	if(M == current_user)

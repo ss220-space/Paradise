@@ -184,7 +184,7 @@
 	return ..()
 
 /obj/machinery/smartfridge/process()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	if(seconds_electrified > 0)
 		seconds_electrified--
@@ -201,7 +201,7 @@
 
 /obj/machinery/smartfridge/power_change()
 	. = ..()
-	if(stat & NOPOWER)
+	if(!is_operational)
 		set_light_on(FALSE)
 	else
 		set_light(light_range_on, light_power_on, l_on = TRUE)
@@ -214,11 +214,11 @@
 	var/status_state = status_overlay || icon_state
 	if(panel_open)
 		. += "[status_state]_panel"
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		. += "[status_state]_off"
 		if(icon_addon)
 			. += "[icon_addon]"
-		if(stat & BROKEN)
+		if(machine_stat & BROKEN)
 			. += "[broken_overlay]"
 		return
 	if(visible_contents)
@@ -252,15 +252,15 @@
 
 /obj/machinery/smartfridge/broken/Initialize(mapload)
 	. = ..()
-	stat = BROKEN
+	set_machine_stat(machine_stat | BROKEN)
 	update_icon(UPDATE_OVERLAYS)
 
 // Interactions
 /obj/machinery/smartfridge/screwdriver_act(mob/living/user, obj/item/I)
-	. = default_deconstruction_screwdriver(user, icon_state, icon_state, I)
+	. = default_deconstruction_screwdriver(user, I)
 	if(!.)
 		return
-	update_icon(UPDATE_OVERLAYS)
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/smartfridge/wrench_act(mob/living/user, obj/item/I)
 	. = default_unfasten_wrench(user, I)
@@ -295,7 +295,7 @@
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		balloon_alert(user, "не работает!")
 		return ATTACK_CHAIN_PROCEED
 
@@ -338,7 +338,7 @@
 	return attack_hand(user)
 
 /obj/machinery/smartfridge/attack_hand(mob/user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		balloon_alert(user, "не работает!")
 		return
 	wires.Interact(user)
@@ -351,7 +351,7 @@
 		return
 	if(!istype(over_object, /obj/item/storage/pill_bottle)) //Only pill bottles, please
 		return
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		balloon_alert(user, "не работает!")
 		return
 
@@ -602,12 +602,12 @@
 	if(panel_open)
 		. += "[base_icon_state]_panel"
 
-	if(stat & NOPOWER)
-		if(stat & BROKEN)
+	if(machine_stat & NOPOWER)
+		if(machine_stat & BROKEN)
 			. += "[base_icon_state]_broken"
 		return
 
-	if(stat & BROKEN)
+	if(machine_stat & BROKEN)
 		. += "[base_icon_state]_broken"
 		underlays += emissive_appearance(icon, "[base_icon_state]_broken_lightmask", src)
 	else
@@ -867,8 +867,8 @@
 	underlays.Cut()
 	if(panel_open)
 		. += "[base_icon_state]_panel"
-	if(stat & (BROKEN|NOPOWER))
-		if(stat & BROKEN)
+	if(machine_stat & (BROKEN|NOPOWER))
+		if(machine_stat & BROKEN)
 			. += "[icon_state]_broken"
 		return
 	. += "[base_icon_state]"
@@ -1048,10 +1048,12 @@
 	if(primitive)
 		return
 
+	. = ..()
+
 	if(powered() && anchored)
-		stat &= ~NOPOWER
+		set_machine_stat(machine_stat & ~NOPOWER)
 	else
-		stat |= NOPOWER
+		set_machine_stat(machine_stat | NOPOWER)
 		toggle_drying(forceoff =TRUE)
 	update_icon(UPDATE_OVERLAYS)
 
@@ -1078,7 +1080,7 @@
 		if("drying")
 			drying = !drying
 			if(!primitive)
-				use_power = drying ? ACTIVE_POWER_USE : IDLE_POWER_USE
+				update_use_power(drying ? ACTIVE_POWER_USE : IDLE_POWER_USE)
 			update_icon(UPDATE_OVERLAYS)
 
 /obj/machinery/smartfridge/drying_rack/update_overlays()
@@ -1118,10 +1120,10 @@
 /obj/machinery/smartfridge/drying_rack/proc/toggle_drying(forceoff = FALSE)
 	if(drying || forceoff)
 		drying = FALSE
-		use_power = IDLE_POWER_USE
+		update_use_power(IDLE_POWER_USE)
 	else
 		drying = TRUE
-		use_power = ACTIVE_POWER_USE
+		update_use_power(ACTIVE_POWER_USE)
 	update_icon(UPDATE_OVERLAYS)
 
 /**

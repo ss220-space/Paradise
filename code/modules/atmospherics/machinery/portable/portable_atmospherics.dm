@@ -6,7 +6,7 @@
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH | NEED_DEXTERITY
 	var/datum/gas_mixture/air_contents
 
-	var/obj/machinery/atmospherics/unary/portables_connector/connected_port
+	var/obj/machinery/atmospherics/components/unary/portables_connector/connected_port
 	var/obj/item/tank/holding
 	var/volume = 0
 	var/maximum_pressure = 90 * ONE_ATMOSPHERE
@@ -22,16 +22,15 @@
 
 /obj/machinery/portable_atmospherics/Initialize(mapload)
 	. = ..()
-	SSair.atmos_machinery += src
+	SSair.start_processing_machine(src)
 	init_internal_atmos()
-
 	if(mapload)
-		return INITIALIZE_HINT_LATELOAD
-
+		return
 	check_for_port()
 
 // Late init this otherwise it shares with the port and it tries to div temperature by 0
-/obj/machinery/portable_atmospherics/LateInitialize()
+/obj/machinery/portable_atmospherics/post_machine_initialize()
+	. = ..()
 	check_for_port()
 
 /obj/machinery/portable_atmospherics/proc/init_internal_atmos()
@@ -45,7 +44,7 @@
 	return ..()
 
 /obj/machinery/portable_atmospherics/proc/check_for_port()
-	var/obj/machinery/atmospherics/unary/portables_connector/port = locate() in loc
+	var/obj/machinery/atmospherics/components/unary/portables_connector/port = locate() in loc
 	if(port)
 		connect(port)
 
@@ -56,7 +55,7 @@
 		return
 
 /obj/machinery/portable_atmospherics/Destroy()
-	SSair.atmos_machinery -= src
+	SSair.stop_processing_machine(src)
 	disconnect()
 	QDEL_NULL(air_contents)
 	QDEL_NULL(holding)
@@ -165,7 +164,7 @@
 		to_chat(user, span_notice("You disconnect [name] from the port."))
 		update_icon()
 	else
-		var/obj/machinery/atmospherics/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/unary/portables_connector/) in loc
+		var/obj/machinery/atmospherics/components/unary/portables_connector/possible_port = locate(/obj/machinery/atmospherics/components/unary/portables_connector/) in loc
 		if(possible_port)
 			if(connect(possible_port))
 				to_chat(user, span_notice("You connect [src] to the port."))

@@ -31,7 +31,7 @@
 /obj/structure/mirror{
 	pixel_y = 35
 	},
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /obj/effect/decal/cleanable/blood,
 /obj/item/weldingtool{
 	maximum_fuel = 15
@@ -160,7 +160,7 @@
 	pixel_x = -6;
 	pixel_y = -3
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -169,7 +169,7 @@
 	},
 /area/shuttle/abandoned)
 "dA" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/machinery/light/small/built{
@@ -247,7 +247,7 @@
 	desc = "Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.";
 	name = "Surgery Cleaner"
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/structure/sign/poster/official/nanotrasen_logo{
 	pixel_y = 32
 	},
@@ -285,7 +285,7 @@
 /turf/simulated/floor/mineral/titanium,
 /area/shuttle/abandoned)
 "fO" = (
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 1
 	},
 /obj/structure/closet/l3closet,
@@ -327,7 +327,7 @@
 	pixel_x = -1;
 	pixel_y = 7
 	},
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -365,7 +365,7 @@
 /obj/structure/window/reinforced{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -378,7 +378,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/coatrack,
@@ -500,7 +500,7 @@
 "lv" = (
 /obj/structure/extinguisher_cabinet/directional/north,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /obj/structure/filingcabinet/chestdrawer/autopsy,
 /obj/machinery/light/built{
 	dir = 8
@@ -516,7 +516,7 @@
 "lJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 1
 	},
 /obj/item/clothing/accessory/stethoscope,
@@ -598,7 +598,7 @@
 /obj/machinery/portable_atmospherics/canister/oxygen{
 	name = "Canister: \[O2] (CRYO)"
 	},
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/door/window/brigdoor/southleft,
 /obj/structure/window/reinforced{
 	dir = 8
@@ -731,14 +731,14 @@
 	pixel_x = -1;
 	pixel_y = 2
 	},
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /obj/item/surgical_drapes,
 /turf/simulated/floor/plasteel{
 	icon_state = "barber"
 	},
 /area/shuttle/abandoned)
 "qI" = (
-/obj/machinery/atmospherics/unary/tank/air{
+/obj/machinery/atmospherics/components/unary/tank/air{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -886,7 +886,7 @@
 /area/shuttle/abandoned)
 "sU" = (
 /obj/structure/table/tray,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/item/retractor,
 /obj/structure/sign/poster/official/nanotrasen_logo{
 	pixel_y = 32
@@ -1049,7 +1049,7 @@
 	level = 1.4
 	},
 /obj/structure/curtain/open,
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /obj/machinery/light/small/built{
 	dir = 8
 	},
@@ -1162,7 +1162,7 @@
 /area/shuttle/abandoned)
 "yE" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/hologram/holopad,
+/obj/machinery/holopad,
 /mob/living/simple_animal/hostile/zombie/whiteship/fast{
 	bruteloss = 50;
 	health = 20
@@ -1223,7 +1223,7 @@
 	},
 /area/shuttle/abandoned)
 "zQ" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
+/obj/machinery/atmospherics/components/unary/cryo_cell,
 /obj/effect/turf_decal/delivery/blue/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -1283,7 +1283,7 @@
 	pixel_x = 32
 	},
 /obj/machinery/power/port_gen/pacman,
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 1
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -1322,7 +1322,7 @@
 "BG" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/splatter,
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 8;
 	name = "scrubber to outside gas pump";
 	target_pressure = 4000
@@ -1334,7 +1334,7 @@
 /area/shuttle/abandoned)
 "CD" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /obj/item/clothing/mask/breath/vox,
 /obj/item/clothing/under/rank/medical/blue,
 /obj/item/clothing/under/rank/medical{
@@ -1362,7 +1362,7 @@
 /area/shuttle/abandoned)
 "Dt" = (
 /obj/structure/closet/wardrobe/white,
-/obj/machinery/atmospherics/unary/passive_vent{
+/obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -1479,7 +1479,7 @@
 	level = 1.4
 	},
 /obj/structure/curtain/open,
-/obj/machinery/atmospherics/unary/passive_vent,
+/obj/machinery/atmospherics/components/unary/passive_vent,
 /obj/machinery/light/small/built{
 	dir = 8
 	},
@@ -1622,7 +1622,7 @@
 	},
 /area/shuttle/abandoned)
 "Jw" = (
-/obj/machinery/atmospherics/unary/outlet_injector/on{
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -1780,7 +1780,7 @@
 	},
 /area/shuttle/abandoned)
 "Nx" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/structure/closet/l3closet,
@@ -2032,7 +2032,7 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /obj/structure/rack,
@@ -2124,7 +2124,7 @@
 /obj/structure/rack,
 /obj/item/clothing/suit/space/hardsuit/medical,
 /obj/item/clothing/mask/breath,
-/obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on,
 /obj/item/tank/internals/emergency_oxygen/double,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -2158,7 +2158,7 @@
 	},
 /area/shuttle/abandoned)
 "WZ" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "air into ship gas pump"
 	},
@@ -2220,7 +2220,7 @@
 /area/shuttle/abandoned)
 "Ym" = (
 /obj/structure/rack,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 1
 	},
 /obj/item/tank/internals/emergency_oxygen/double,
@@ -2318,7 +2318,7 @@
 	},
 /area/shuttle/abandoned)
 "ZU" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer{
 	dir = 1
 	},
 /obj/machinery/light/built,

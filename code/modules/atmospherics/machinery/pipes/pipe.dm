@@ -1,98 +1,179 @@
 /obj/machinery/atmospherics/pipe
-	var/datum/gas_mixture/air_temporary //used when reconstructing a pipeline that broke
-	var/datum/pipeline/parent
-	var/volume = 0
-	force = 20
-	use_power = NO_POWER_USE
-	can_unwrench = TRUE
+	icon = 'icons/obj/pipes_n_cables/!pipes_bitmask.dmi'
 	damage_deflection = 12
-	var/alert_pressure = 80*ONE_ATMOSPHERE //minimum pressure before check_pressure(...) should be called
-	resistance_flags = NO_MALF_EFFECT
-	can_be_undertile = TRUE
+	/// Temporary holder for gases in the absence of a pipeline
+	var/datum/gas_mixture/air_temporary
+
+	/// The gas capacity this pipe contributes to a pipeline
+	var/volume = 0
+
+	use_power = NO_POWER_USE
+	can_unwrench = 1
+	/// The pipeline this pipe is a member of
+	var/datum/pipeline/parent = null
+
+	paintable = TRUE
+
+	/// Determines if this pipe will be given gas visuals
+	var/has_gas_visuals = TRUE
 
 	//Buckling
 	can_buckle = TRUE
 	buckle_requires_restraints = TRUE
-	buckle_lying = 90
+	buckle_lying = NO_BUCKLE_LYING
+	var/alert_pressure = 55 * ONE_ATMOSPHERE //minimum pressure before check_pressure(...) should be called
+	var/maximum_pressure = 70 * ONE_ATMOSPHERE
+	var/fatigue_pressure = 55 * ONE_ATMOSPHERE
 
-/obj/machinery/atmospherics/pipe/Initialize(mapload)
-	. = ..()
-	//so pipes under walls are hidden
-	if(iswallturf(get_turf(src)) || istype(get_turf(src), /turf/simulated/wall/shuttle))
-		level = 1
+/obj/machinery/atmospherics/pipe/Initialize(mapload, process, setdir, init_dir)
+	add_atom_colour(pipe_color, FIXED_COLOUR_PRIORITY)
+	if (!volume) // Pipes can have specific volumes or have it determined by their device_type.
+		volume = UNARY_PIPE_VOLUME * device_type
+	return ..()
 
-	AddElement(/datum/element/undertile)
+/obj/machinery/atmospherics/pipe/proc/set_volume(new_volume)
+	if(volume == new_volume)
+		return
+	var/datum/gas_mixture/gasmix = parent?.air
+	if(gasmix)
+		gasmix.volume = gasmix.volume + new_volume - volume
+	volume = new_volume
+
+/obj/machinery/atmospherics/pipe/setup_hiding()
+	AddElement(/datum/element/undertile, TRAIT_T_RAY_VISIBLE) //if changing this, change the subtypes RemoveElements too, because thats how bespoke works
+
+	// Registering on `COMSIG_OBJ_HIDE` would cause order of operations issues with undertile, so we register to run when undertile updates instead
+	RegisterSignal(src, COMSIG_UNDERTILE_UPDATED, PROC_REF(on_hide))
+
+/obj/machinery/atmospherics/pipe/on_deconstruction(disassembled)
+	//we delete the parent here so it initializes air_temporary for us. See /datum/pipeline/Destroy() which calls temporarily_store_air()
+	QDEL_NULL(parent)
+
+	if(air_temporary)
+		var/turf/T = loc
+		T.assume_air(air_temporary)
+
+	return ..()
 
 /obj/machinery/atmospherics/pipe/Destroy()
-	var/turf/turf = get_turf(src)
-	turf.blind_release_air(air_temporary)
+	QDEL_NULL(parent)
+	return ..()
 
-	for(var/obj/machinery/atmospherics/meter/meter in turf)
-		if(meter.target == src)
-			var/obj/item/pipe_meter/pipe_meter = new (turf)
-			meter.transfer_fingerprints_to(pipe_meter)
-			qdel(meter)
-	parent?.members.RemoveAll(src)
+//-----------------
+// PIPENET STUFF
+
+/obj/machinery/atmospherics/pipe/nullify_node(i)
+	var/obj/machinery/atmospherics/old_node = nodes[i]
 	. = ..()
-	// if we're somehow by ourself
-	if(!QDELETED(parent) && length(parent?.members) == 0)
-		qdel(parent)
-	parent = null
+	if(old_node)
+		SSair.add_to_rebuild_queue(old_node)
 
-/obj/machinery/atmospherics/pipe/proc/clear_parent()
-	parent?.members.RemoveAll(src)
+/obj/machinery/atmospherics/pipe/destroy_network()
+	QDEL_NULL(parent)
 
-/obj/machinery/atmospherics/pipe/returnPipenet(obj/machinery/atmospherics/A)
+/obj/machinery/atmospherics/pipe/get_rebuild_target()
+	if(!QDELETED(parent))
+		return
+	replace_pipenet(parent, new /datum/pipeline)
 	return parent
 
-/obj/machinery/atmospherics/pipe/return_pipenets()
-	return list(parent)
-
-/obj/machinery/atmospherics/proc/pipeline_expansion()
-	return null
-
-/obj/machinery/atmospherics/pipe/proc/check_pressure(pressure)
-	//Return 1 if parent should continue checking other pipes
-	//Return null if parent should stop checking other pipes. Recall: qdel(src) will by default return null
-
-	return 1
-
-/obj/machinery/atmospherics/pipe/return_obj_air()
-	RETURN_TYPE(/datum/gas_mixture)
-	if(!parent)
-		return 0
+/obj/machinery/atmospherics/pipe/return_air()
+	if(air_temporary)
+		return air_temporary
 	return parent.air
 
 /obj/machinery/atmospherics/pipe/return_analyzable_air()
-	if(!parent)
-		return 0
+	if(air_temporary)
+		return air_temporary
 	return parent.air
 
-/obj/machinery/atmospherics/pipe/build_network(remove_deferral = FALSE)
-	if(!parent)
-		var/list/expansion = pipeline_expansion()
-		if(expansion)
-			list_clear_nulls(expansion)
-		if(!length(expansion))
-			return ..()
-		parent = new /datum/pipeline()
-		parent.build_pipeline(src)
-	..()
+/obj/machinery/atmospherics/pipe/remove_air(amount)
+	if(air_temporary)
+		return air_temporary.remove(amount)
+	return parent.air.remove(amount)
 
-/obj/machinery/atmospherics/pipe/setPipenet(datum/pipeline/P)
-	parent = P
+/obj/machinery/atmospherics/pipe/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!istype(tool, /obj/item/pipe_meter))
+		return ..()
 
-/obj/machinery/atmospherics/pipe/color_cache_name(obj/machinery/atmospherics/node)
-	if(istype(node, /obj/machinery/atmospherics/pipe/manifold) || istype(node, /obj/machinery/atmospherics/pipe/manifold4w))
-		if(pipe_color == node.pipe_color)
-			return node.pipe_color
+	var/obj/item/pipe_meter/meter = tool
+	user.dropItemToGround(meter)
+	meter.setAttachLayer(piping_layer)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/atmospherics/pipe/return_pipenet()
+	return parent
+
+/obj/machinery/atmospherics/pipe/replace_pipenet(datum/pipeline/old_pipenet, datum/pipeline/new_pipenet)
+	if(parent && has_gas_visuals)
+		vis_contents -= parent.GetGasVisual('icons/obj/pipes_n_cables/!pipe_gas_overlays.dmi')
+
+	parent = new_pipenet
+
+	if(parent && has_gas_visuals) // null is a valid argument here
+		vis_contents += parent.GetGasVisual('icons/obj/pipes_n_cables/!pipe_gas_overlays.dmi')
+
+/obj/machinery/atmospherics/pipe/return_pipenets()
+	. = list(parent)
+
+//--------------------
+// APPEARANCE STUFF
+
+/obj/machinery/atmospherics/pipe/update_icon()
+	update_pipe_icon()
+	update_layer()
+	return ..()
+
+/obj/machinery/atmospherics/pipe/proc/update_pipe_icon()
+	switch(initialize_directions)
+		if(NORTH, EAST, SOUTH, WEST) // Pipes with only a single connection aren't handled by this system
+			icon = null
+			return
 		else
-			return null
-	else if(istype(node, /obj/machinery/atmospherics/pipe/simple))
-		return node.pipe_color
-	else
-		return pipe_color
+			icon = 'icons/obj/pipes_n_cables/!pipes_bitmask.dmi'
+	var/connections = NONE
+	var/bitfield = NONE
+	for(var/i in 1 to device_type)
+		if(!nodes[i])
+			continue
+		var/obj/machinery/atmospherics/node = nodes[i]
+		var/connected_dir = get_dir(src, node)
+		connections |= connected_dir
+	bitfield = CARDINAL_TO_FULLPIPES(connections)
+	bitfield |= CARDINAL_TO_SHORTPIPES(initialize_directions & ~connections)
+	icon_state = "[bitfield]_[piping_layer]"
 
-// A check to make sure both nodes exist - self-delete if they aren't present
-/obj/machinery/atmospherics/pipe/proc/check_nodes_exist()
-	return
+/obj/machinery/atmospherics/proc/update_node_icon()
+	for(var/i in 1 to device_type)
+		if(!nodes[i])
+			continue
+		var/obj/machinery/atmospherics/current_node = nodes[i]
+		current_node.update_icon()
+
+/obj/machinery/atmospherics/pipe/update_layer()
+	layer = (HAS_TRAIT(src, TRAIT_UNDERFLOOR) ? BELOW_CATWALK_LAYER : initial(layer)) + (piping_layer - PIPING_LAYER_DEFAULT) * PIPING_LAYER_LCHANGE + (GLOB.pipe_colors_ordered[pipe_color] * 0.0001)
+
+/obj/machinery/atmospherics/pipe/proc/check_pressure(pressure)
+	var/turf/location = get_turf(src)
+	var/datum/gas_mixture/environment = location.get_air()
+
+	var/pressure_difference = pressure - environment.return_pressure()
+
+	if(pressure_difference > maximum_pressure)
+		burst()
+
+	else if(pressure_difference > fatigue_pressure)
+		//TODO: leak to turf, doing pfshhhhh
+		if(prob(5))
+			burst()
+
+	else return 1
+
+/obj/machinery/atmospherics/pipe/proc/burst()
+	src.visible_message(span_danger("\The [src] bursts!"))
+	playsound(src.loc, 'sound/effects/bang.ogg', 25, TRUE)
+	var/datum/effect_system/fluid_spread/smoke/smoke = new
+	smoke.set_up(amount = 1, location = src.loc)
+	smoke.start()
+	qdel(src)
+

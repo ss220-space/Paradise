@@ -9,6 +9,7 @@
 	icon_state = "snow_machine_off"
 	density = TRUE
 	layer = OBJ_LAYER
+	circuit = /obj/item/circuitboard/snow_machine
 	/// Whether the machine is currently active
 	var/active = FALSE
 	/// Power consumed during the last process cycle
@@ -38,11 +39,6 @@
 	reagents.add_reagent(/datum/reagent/water, 300) //But any reagent will do
 	reagents.flags |= REAGENT_NOREACT //Because a) this doesn't need to process and b) this way we can use any reagents without needing to worry about explosions and shit
 	container_type = REFILLABLE
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/snow_machine(null)
-	component_parts += new /obj/item/stock_parts/matter_bin(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	RefreshParts()
 
 /obj/machinery/snow_machine/examine(mob/user)
 	. = ..()
@@ -72,9 +68,10 @@
 		return TRUE
 
 /obj/machinery/snow_machine/screwdriver_act(mob/user, obj/item/screwdriver)
-	if(default_deconstruction_screwdriver(user, "snow_machine_openpanel", "snow_machine_off", screwdriver))
-		turn_on_or_off(FALSE)
-		return TRUE
+	. = default_deconstruction_screwdriver(user, screwdriver)
+	if(!.)
+		return
+	turn_on_or_off(FALSE)
 
 /obj/machinery/snow_machine/wrench_act(mob/user, obj/item/wrench)
 	. = TRUE
@@ -87,7 +84,7 @@
 /obj/machinery/snow_machine/process()
 	if(power_used_this_cycle)
 		power_used_this_cycle /= power_efficiency
-		use_power(power_used_this_cycle)
+		use_energy(power_used_this_cycle)
 		power_used_this_cycle = 0
 
 	if(!active || !anchored)

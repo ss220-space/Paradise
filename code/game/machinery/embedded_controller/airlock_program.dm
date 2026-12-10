@@ -169,7 +169,7 @@
 
 			state = STATE_PREPARE
 		else
-			var/obj/machinery/atmospherics/unary/vent_pump/pump = get_airpump()
+			var/obj/machinery/atmospherics/components/unary/vent_pump/pump = get_airpump()
 			if(pump && pump.on)
 				signalPump(0)
 
@@ -208,7 +208,7 @@
 				state = STATE_IDLE
 				target_state = TARGET_NONE
 
-				var/obj/machinery/atmospherics/unary/vent_pump/pump = get_airpump()
+				var/obj/machinery/atmospherics/components/unary/vent_pump/pump = get_airpump()
 				if(pump && pump.on)
 					signalPump(0)		//send a signal to stop pumping
 
@@ -225,7 +225,7 @@
 				target_state = TARGET_NONE
 
 				//send a signal to stop pumping
-				var/obj/machinery/atmospherics/unary/vent_pump/pump = get_airpump()
+				var/obj/machinery/atmospherics/components/unary/vent_pump/pump = get_airpump()
 				if(pump && pump.on)
 					signalPump(0)
 
@@ -273,7 +273,7 @@
 	post_signal(signal, RADIO_AIRLOCK)
 
 /datum/computer/file/embedded_program/airlock/proc/signalPump(power, direction, pressure)
-	var/obj/machinery/atmospherics/unary/vent_pump/pump = get_airpump()
+	var/obj/machinery/atmospherics/components/unary/vent_pump/pump = get_airpump()
 	pump?.update_params(list(
 		"power" = power,
 		"direction" = direction,

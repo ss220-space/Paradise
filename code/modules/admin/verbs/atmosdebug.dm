@@ -1,58 +1,54 @@
 ADMIN_VERB_VISIBILITY(atmos_debug, ADMIN_VERB_VISIBLITY_FLAG_MAPPING_DEBUG)
 ADMIN_VERB(atmos_debug, R_DEBUG, "Check Plumbing", "Verifies the integrity of the plumbing network.", ADMIN_CATEGORY_MAPPING)
-	if(tgui_alert(user, "WARNING: This command should not be run on a live server. Do you want to continue?", "Check Piping", list("No", "Yes")) == "No")
-		return
-
-	//all plumbing - yes, some things might get stated twice, doesn't matter.
-	to_chat(user, "Checking for unconnected pipes")
-	var/list/atmos = list()
-	for(var/turf/T in world)
-		for(var/obj/machinery/atmospherics/atm in T)
-			atmos += atm
-	//Manifolds 3w
-	for(var/obj/machinery/atmospherics/pipe/manifold/pipe in atmos)
-		if(!pipe.node1 || !pipe.node2 || !pipe.node3)
-			to_chat(user, "Unconnected [pipe.name] located at [ADMIN_VERBOSEJMP(pipe)]", confidential = TRUE)
-	//Manifolds 4w
-	for(var/obj/machinery/atmospherics/pipe/manifold4w/pipe in atmos)
-		if(!pipe.node1 || !pipe.node2 || !pipe.node3 || !pipe.node4)
-			to_chat(user, "Unconnected [pipe.name] located at [ADMIN_VERBOSEJMP(pipe)]", confidential = TRUE)
-	//Pipes
-	for(var/obj/machinery/atmospherics/pipe/simple/pipe in atmos)
-		if(!pipe.node1 || !pipe.node2)
-			to_chat(user, "Unconnected [pipe.name] located at [ADMIN_VERBOSEJMP(pipe)]", confidential = TRUE)
-	to_chat(user, "Checking for overlapping pipes...")
-	for(var/turf/T in world)
-		for(var/dir in GLOB.cardinal)
-			var/list/check = list(0, 0, 0)
-			var/done = 0
-			for(var/obj/machinery/atmospherics/pipe in T)
-				if(dir & pipe.initialize_directions)
-					for(var/ct in pipe.connect_types)
-						check[ct]++
-						if(check[ct] > 1)
-							to_chat(user, "Overlapping pipe ([pipe.name]) located at [ADMIN_VERBOSEJMP(T)]", confidential = TRUE)
-							done = 1
-							break
-				if(done)
-					break
-	to_chat(user, "Done")
 	BLACKBOX_LOG_ADMIN_VERB("Check Plumbing")
 
+	//all plumbing - yes, some things might get stated twice, doesn't matter.
+	for(var/obj/machinery/atmospherics/components/pipe as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/atmospherics/components))
+		if(pipe.z && (!pipe.nodes || !pipe.nodes.len || (null in pipe.nodes)))
+			to_chat(user, "Unconnected [pipe.name] located at [ADMIN_VERBOSEJMP(pipe)]", confidential = TRUE)
+
+	//Pipes
+	for(var/obj/machinery/atmospherics/pipe/pipe as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/atmospherics/pipe))
+		if(istype(pipe, /obj/machinery/atmospherics/pipe/smart) || istype(pipe, /obj/machinery/atmospherics/pipe/layer_manifold) || istype(pipe, /obj/machinery/atmospherics/pipe/multiz))
+			continue
+		if(pipe.z && (!pipe.nodes || !pipe.nodes.len || (null in pipe.nodes)))
+			to_chat(user, "Unconnected [pipe.name] located at [ADMIN_VERBOSEJMP(pipe)]", confidential = TRUE)
+
+	//Nodes
+	for(var/obj/machinery/atmospherics/node1 as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/atmospherics))
+		for(var/obj/machinery/atmospherics/node2 in node1.nodes)
+			if(!(node1 in node2.nodes))
+				to_chat(user, "One-way connection in [node1.name] located at [ADMIN_VERBOSEJMP(node1)]", confidential = TRUE)
+
 ADMIN_VERB_VISIBILITY(power_debug, ADMIN_VERB_VISIBLITY_FLAG_MAPPING_DEBUG)
-ADMIN_VERB(power_debug, R_ADMIN, "Check Power", "Verifies the integrity of the power network.", ADMIN_CATEGORY_MAPPING)
-	for(var/datum/powernet/PN in SSmachines.powernets)
-		if(!PN.nodes || !length(PN.nodes))
-			if(PN.cables && (length(PN.cables) > 1))
-				var/obj/structure/cable/C = PN.cables[1]
-				to_chat(user, "Powernet with no nodes! (number [PN.number]) - example cable at [ADMIN_VERBOSEJMP(C)]")
-
-		if(!PN.cables || (length(PN.cables) < 10))
-			if(PN.cables && (length(PN.cables) > 1))
-				var/obj/structure/cable/C = PN.cables[1]
-				to_chat(user, "Powernet with fewer than 10 cables! (number [PN.number]) - example cable at [ADMIN_VERBOSEJMP(C)]")
-
+ADMIN_VERB(power_debug, R_DEBUG, "Check Power", "Verifies the integrity of the power network.", ADMIN_CATEGORY_MAPPING)
 	BLACKBOX_LOG_ADMIN_VERB("Check Power")
+	var/list/results = list()
+
+	for (var/datum/powernet/PN in SSmachines.powernets)
+		if (!PN.nodes || !PN.nodes.len)
+			if(PN.cables && (PN.cables.len > 1))
+				var/obj/structure/cable/C = PN.cables[1]
+				results += "Powernet with no nodes! Example cable at [ADMIN_VERBOSEJMP(C)]"
+
+		if (!PN.cables || (PN.cables.len < 10))
+			if(PN.cables && (PN.cables.len > 1))
+				var/obj/structure/cable/C = PN.cables[1]
+				results += "Powernet with fewer than 10 cables! Example cable at [ADMIN_VERBOSEJMP(C)]"
+
+	for(var/turf/T in world.contents)
+		var/cable_layers //cache all cable layers (which are bitflags) present
+		for(var/obj/structure/cable/C in T.contents)
+			if(cable_layers & C.cable_layer)
+				results += "Doubled wire at [ADMIN_VERBOSEJMP(C)]"
+			else
+				cable_layers |= C.cable_layer
+		var/obj/machinery/power/terminal/term = locate(/obj/machinery/power/terminal) in T.contents
+		if(term)
+			var/obj/structure/cable/C = locate(/obj/structure/cable) in T.contents
+			if(!C)
+				results += "Unwired terminal at [ADMIN_VERBOSEJMP(term)]"
+	to_chat(user, "[results.Join("\n")]", confidential = TRUE)
 
 ADMIN_VERB(raw_gas_scan, R_DEBUG|R_VIEWRUNTIMES, "Raw Gas Scan", "Scans your current tile, including LINDA data not normally displayed.", ADMIN_CATEGORY_DEBUG)
 	var/mob/user_mob = user.mob

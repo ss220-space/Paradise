@@ -35,7 +35,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	anchored = TRUE
 	idle_power_usage = 4
 	active_power_usage = 8
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 	req_access = list(ACCESS_ATMOSPHERICS, ACCESS_ENGINE_EQUIP)
 	max_integrity = 250
 	integrity_failure = 80
@@ -106,7 +106,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 /obj/machinery/alarm/proc/apply_preset(no_cycle_after=0)
 	// Propogate settings.
 	for(var/obj/machinery/alarm/AA in alarm_area.machinery_cache)
-		if(!(AA.stat & (NOPOWER|BROKEN)) && !AA.shorted && AA.preset != src.preset)
+		if(AA.is_operational && !AA.shorted && AA.preset != src.preset)
 			AA.preset = preset
 			apply_preset(AALARM_PRESET_HUMAN) // Only this air alarm should send a cycle.
 
@@ -198,7 +198,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	GLOB.air_alarm_repository.update_cache(src)
 
 /obj/machinery/alarm/process()
-	if((stat & (NOPOWER|BROKEN)) || shorted || buildstage != AIR_ALARM_WIRED || init_tick == SSair.milla_tick)
+	if(!is_operational || shorted || buildstage != AIR_ALARM_WIRED || init_tick == SSair.milla_tick)
 		return
 
 	var/turf/simulated/location = loc
@@ -275,7 +275,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			var/energy_used = max(abs(heat_capacity * (gas.temperature() - alarm.target_temperature) ), MAX_ENERGY_CHANGE)
 
 			//Use power.  Assuming that each power unit represents 1000 watts....
-			alarm.use_power(energy_used / 1000, ENVIRON)
+			alarm.use_energy(energy_used / 1000, AREA_USAGE_ENVIRON)
 
 			//We need to cool ourselves.
 			if(heat_capacity)
@@ -301,7 +301,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 				icon_state = "alarmx"
 		return
 
-	if((stat & (NOPOWER|BROKEN)) || shorted)
+	if(!is_operational || shorted)
 		icon_state = "alarmp"
 		return
 
@@ -320,7 +320,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 	. = ..()
 	underlays.Cut()
 
-	if(stat & NOPOWER || buildstage != AIR_ALARM_WIRED || wiresexposed || shorted)
+	if(is_operational || buildstage != AIR_ALARM_WIRED || wiresexposed || shorted)
 		return
 
 	underlays += emissive_appearance(icon, "alarm_lightmask", src)
@@ -470,7 +470,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 /obj/machinery/alarm/proc/apply_danger_level()
 	var/new_area_danger_level = ATMOS_ALARM_NONE
 	for(var/obj/machinery/alarm/AA in alarm_area.machinery_cache)
-		if(!(AA.stat & (NOPOWER|BROKEN)) && !AA.shorted)
+		if(AA.is_operational && !AA.shorted)
 			new_area_danger_level = max(new_area_danger_level, AA.danger_level)
 	if(alarm_area.atmosalert(new_area_danger_level, src)) //if area was in normal state or if area was in alert state
 		post_alert(new_area_danger_level)
@@ -766,7 +766,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			mode = AALARM_MODE_CUSTOM
 			var/obj/machinery/atmospherics/machine = locateUID(device_uid)
 
-			if(machine && (machine.stat & (NOPOWER|BROKEN)))
+			if(machine && machine.is_operational)
 				return
 
 			var/list/result = list()
@@ -858,7 +858,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 	else if(ishuman(user))
 		for(var/obj/machinery/computer/atmoscontrol/AC in range(1, user))
-			if(!AC.stat)
+			if(AC.is_operational)
 				return GLOB.always_state
 
 	return GLOB.default_state
@@ -1005,7 +1005,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 
 /obj/machinery/alarm/proc/togglelock(mob/living/user)
 	add_fingerprint(user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		to_chat(user, span_warning("It does nothing!"))
 		return
 	if(allowed(user) && !wires.is_cut(WIRE_IDSCAN))

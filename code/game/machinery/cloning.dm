@@ -27,7 +27,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	icon = 'icons/obj/machines/cloning.dmi'
 	icon_state = "pod_idle"
 	req_access = list(ACCESS_MEDICAL) //For premature unlocking.
-
+	circuit = /obj/item/circuitboard/clonepod
 	interaction_flags_mouse_drop = NEED_DEXTERITY
 	var/mob/living/carbon/human/occupant
 	var/heal_level //The clone is released once its health reaches this level.
@@ -63,7 +63,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 
 /obj/machinery/clonepod/power_change(forced = FALSE)
 	..() //we don't check return here because we also care about the BROKEN flag
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(is_operational)
 		set_light(2)
 	else
 		set_light_on(FALSE)
@@ -79,42 +79,14 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 		req_access = list(ACCESS_SYNDICATE)
 
 	countdown = new(src)
-
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/clonepod(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/scanning_module(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	RefreshParts()
 	update_icon()
+
+/obj/machinery/clonepod/upgraded
+	circuit = /obj/item/circuitboard/clonepod
 
 /obj/machinery/clonepod/upgraded/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/clonepod(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stock_parts/manipulator/pico(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stack/cable_coil(null, 1)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
-	component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
 	biomass = CLONE_BIOMASS
-	RefreshParts()
 
 /obj/machinery/clonepod/Destroy()
 	if(connected)
@@ -215,7 +187,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 		. += span_warning("Она заполнена мессивом из крови и внутренностей. Вам кажется или оно сейчас сдвинулось..?")
 	if(obj_flags & CMAGGED)
 		. += span_warning("Из камеры хранения органического сырья сочится жёлтая слизь...")
-	if(!occupant || stat & (NOPOWER|BROKEN))
+	if(!occupant || !is_operational)
 		return
 	if(occupant && occupant.stat != DEAD)
 		. += span_notice("Процесс клонирования завершён на [round(get_completion())]%.")
@@ -267,7 +239,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 
 //Start growing a human clone in the pod!
 /obj/machinery/clonepod/proc/growclone(datum/dna2/record/R)
-	if(mess || attempting || panel_open || stat & (NOPOWER|BROKEN))
+	if(mess || attempting || panel_open || !is_operational)
 		return 0
 	clonemind = R.mind.resolve()
 	if(!istype(clonemind))	//not a mind
@@ -369,7 +341,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	if(show_message)
 		visible_message("[DECLENT_RU_CAP(src, NOMINATIVE)] всасывает и начинает обрабатывать полученную биомассу.")
 
-	if(stat & NOPOWER) //Autoeject if power is lost
+	if(machine_stat & NOPOWER) //Autoeject if power is lost
 		if(occupant)
 			go_out()
 			connected_message("Клон извлечён: Недостаточно энергии.")
@@ -408,7 +380,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 			//Also heal some oxyloss ourselves just in case!!
 			occupant.adjustOxyLoss(-10)
 
-			use_power(7500) //This might need tweaking.
+			use_energy(7500) //This might need tweaking.
 
 		else if((occupant.cloneloss <= (100 - heal_level)))
 			connected_message("Процесс клонирования завершён..")
@@ -418,7 +390,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	else if((!occupant) || (occupant.loc != src))
 		occupant = null
 		update_icon()
-		use_power(200)
+		use_energy(200)
 
 //Let's unlock this early I guess.  Might be too early, needs tweaking.
 /obj/machinery/clonepod/attackby(obj/item/I, mob/user, params)
@@ -492,10 +464,10 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	M.set_multitool_buffer(user, src)
 
 /obj/machinery/clonepod/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	// These icon states don't really matter since we need to call update_icon() to handle panel open/closed overlays anyway.
-	default_deconstruction_screwdriver(user, null, null, I)
-	update_icon(UPDATE_OVERLAYS)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/clonepod/wrench_act(mob/user, obj/item/I)
 	. = TRUE
@@ -629,7 +601,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	update_icon()
 
 /obj/machinery/clonepod/update_icon_state()
-	if(occupant && !(stat & NOPOWER))
+	if(occupant && is_operational)
 		icon_state = "pod_cloning"
 	else if(mess)
 		icon_state = "pod_mess"

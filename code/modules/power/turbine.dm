@@ -1,3 +1,4 @@
+/*
 // TURBINE v2 AKA rev4407 Engine reborn!
 
 // How to use it? - Mappers
@@ -78,6 +79,8 @@
 	icon_state = "compressor"
 	density = TRUE
 	resistance_flags = FIRE_PROOF
+	can_atmos_pass = ATMOS_PASS_DENSITY
+	circuit = /obj/item/circuitboard/power_compressor
 	var/obj/machinery/power/turbine/turbine
 	var/datum/gas_mixture/gas_contained
 	var/turf/simulated/inturf
@@ -130,6 +133,7 @@
 	icon_state = "turbine"
 	density = TRUE
 	resistance_flags = FIRE_PROOF
+	circuit = /obj/item/circuitboard/power_turbine
 	var/opened = FALSE
 	var/obj/machinery/power/compressor/compressor
 	var/turf/simulated/outturf
@@ -151,17 +155,6 @@
 
 /obj/machinery/power/compressor/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/power_compressor(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
-	// The inlet of the compressor is the direction it faces
 
 	gas_contained = new
 	gas_contained.volume = 50
@@ -170,7 +163,6 @@
 	recalculate_atmos_connectivity()
 	// Register signal near inlet to suck things in
 	register_inturf()
-
 
 /obj/machinery/power/compressor/Destroy()
 	set_turbine(null)
@@ -195,9 +187,9 @@
 
 /obj/machinery/power/compressor/proc/check_broken()
 	if(turbine && bearing_damage < BEARING_DAMAGE_MAX)
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 	else
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/power/compressor/locate_machinery()
 	if(turbine)
@@ -250,7 +242,7 @@
 		return TRUE
 
 /obj/machinery/power/compressor/screwdriver_act(mob/user, obj/item/I)
-	if(default_deconstruction_screwdriver(user, initial(icon_state), initial(icon_state), I))
+	if(default_deconstruction_screwdriver(user, I))
 		return TRUE
 
 /obj/machinery/power/compressor/welder_act(mob/user, obj/item/I)
@@ -277,9 +269,6 @@
 	var/obj/item/multitool/tool = I
 	if(panel_open)
 		tool.set_multitool_buffer(user, src)
-
-/obj/machinery/power/compressor/CanAtmosPass(direction)
-	return !density
 
 /// Prevents heat leakage through the compressor
 /obj/machinery/power/compressor/get_superconductivity(direction)
@@ -364,7 +353,7 @@
 
 	compressor.check_broken()
 	// If the compressor cannot function only lose kinetic energy to friction and damage the bearings if over temp
-	if(compressor.stat & BROKEN || compressor.panel_open || !compressor.starter)
+	if(!compressor.is_operational || compressor.panel_open || !compressor.starter)
 		// Update values that show up on the UI
 		compressor.compression_ratio = 0
 		compressor.pre_burn_temp = 0
@@ -501,18 +490,6 @@
 
 /obj/machinery/power/turbine/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/power_turbine(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stock_parts/capacitor(src)
-	component_parts += new /obj/item/stack/cable_coil(src, 5)
-	RefreshParts()
-	// The outlet is pointed at the direction of the turbine component
-
 	outturf = loc
 	locate_machinery()
 
@@ -549,9 +526,9 @@
 
 	if(compressor)
 		compressor.locate_machinery()
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 	else
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/power/turbine/process()
 	var/datum/milla_safe/turbine_process/milla = new()
@@ -562,9 +539,10 @@
 /datum/milla_safe/turbine_process/on_run(obj/machinery/power/turbine/turbine)
 	var/obj/machinery/power/compressor/compressor = turbine.compressor
 	if(!turbine.compressor)
-		turbine.stat = BROKEN
+		turbine.set_machine_stat(turbine.machine_stat | BROKEN)
 
-	if((turbine.stat & BROKEN) || turbine.panel_open || !compressor.starter)
+
+	if(!turbine.is_operational || turbine.panel_open || !compressor.starter)
 		turbine.lastgen = 0
 		return
 
@@ -609,7 +587,7 @@
 	return ..()
 
 /obj/machinery/power/turbine/screwdriver_act(mob/living/user, obj/item/I)
-	return default_deconstruction_screwdriver(user, initial(icon_state), initial(icon_state), I)
+	return default_deconstruction_screwdriver(user, I)
 
 /obj/machinery/power/turbine/wrench_act(mob/living/user, obj/item/I)
 	. = default_change_direction_wrench(user, I)
@@ -622,10 +600,10 @@
 	locate_machinery()
 	if(compressor)
 		to_chat(user, span_notice("The compressor is connected."))
-		stat &= ~BROKEN
+		set_machine_stat(machine_stat & ~BROKEN)
 	else
 		to_chat(user, span_warning("The compressor is not connected."))
-		stat |= BROKEN
+		set_machine_stat(machine_stat | BROKEN)
 
 /obj/machinery/power/turbine/crowbar_act(mob/living/user, obj/item/I)
 	return default_deconstruction_crowbar(user, I)
@@ -648,9 +626,9 @@
 /obj/machinery/power/turbine/ui_data(mob/user)
 	var/list/data = list()
 	data["compressor"] = !isnull(compressor)
-	data["compressor_broken"] = (compressor?.stat & BROKEN)
+	data["compressor_broken"] = (compressor?.machine_stat & BROKEN)
 	data["turbine"] = !isnull(compressor?.turbine)
-	data["turbine_broken"] = (compressor?.turbine?.stat & BROKEN)
+	data["turbine_broken"] = (compressor?.turbine?.machine_stat & BROKEN)
 	data["throttle"] = (compressor?.throttle * 100)
 
 	if(compressor?.turbine)
@@ -686,11 +664,8 @@
 
 // COMPUTER NEEDS A SERIOUS REWRITE.
 
-/obj/machinery/computer/turbine_computer/Initialize(mapload)
-	..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/turbine_computer/LateInitialize()
+/obj/machinery/computer/turbine_computer/post_machine_initialize()
+	. = ..()
 	locate_machinery()
 
 /obj/machinery/computer/turbine_computer/Destroy()
@@ -740,9 +715,9 @@
 /obj/machinery/computer/turbine_computer/ui_data(mob/user)
 	var/list/data = list()
 	data["compressor"] = !isnull(compressor)
-	data["compressor_broken"] = (compressor?.stat & BROKEN)
+	data["compressor_broken"] = (compressor?.machine_stat & BROKEN)
 	data["turbine"] = !isnull(compressor?.turbine)
-	data["turbine_broken"] = (compressor?.turbine?.stat & BROKEN)
+	data["turbine_broken"] = (compressor?.turbine?.machine_stat & BROKEN)
 	data["throttle"] = (compressor?.throttle * 100)
 
 	if(compressor?.turbine)
@@ -816,3 +791,4 @@
 #undef MAX_ENERGY_PORTION
 #undef ENERGY_PORTION_CURVE
 #undef ENERGY_PORTION_CURVE_POWER
+*/

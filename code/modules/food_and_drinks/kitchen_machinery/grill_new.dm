@@ -11,6 +11,7 @@
 	broken_icon = "grill_broke"
 	dirty_icon = "grill_dirty"
 	open_icon = "grill_open"
+	circuit = /obj/item/circuitboard/grill
 
 /obj/machinery/kitchen_machine/grill/get_ru_names()
 	return alist(
@@ -22,31 +23,8 @@
 		PREPOSITIONAL = "гриле"
 	)
 
-// see code/modules/food/recipes_grill.dm for recipes
-
-/*******************
-*   Initialising
-********************/
-
-/obj/machinery/kitchen_machine/grill/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/grill(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
-
-/obj/machinery/kitchen_machine/grill/upgraded/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/grill(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stock_parts/micro_laser/ultra(null)
-	component_parts += new /obj/item/stack/sheet/glass(null)
-	component_parts += new /obj/item/stack/cable_coil(null, 5)
-	RefreshParts()
+/obj/machinery/kitchen_machine/grill/upgraded
+	circuit = /obj/item/circuitboard/grill/up
 
 /obj/machinery/kitchen_machine/grill/RefreshParts()
 	var/E

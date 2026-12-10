@@ -32,7 +32,7 @@
 	fire_sound = 'sound/weapons/blaster.ogg'
 
 /obj/item/stock_parts/cell/emproof/wiremod_gun
-	maxcharge = 2000
+	maxcharge = STANDARD_CELL_CHARGE * 2
 
 /obj/item/gun/energy/wiremod_gun/Initialize(mapload)
 	. = ..()

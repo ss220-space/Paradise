@@ -6,6 +6,7 @@
 	density = TRUE
 	anchored = TRUE
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
+	can_atmos_pass = ATMOS_PASS_DENSITY
 
 /obj/machinery/shield/Initialize(mapload)
 	. = ..()
@@ -21,13 +22,9 @@
 /obj/machinery/shield/has_prints()
 	return FALSE
 
-/obj/machinery/shield/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/machinery/shield/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
-
-/obj/machinery/shield/CanAtmosPass(direction)
-	return !density
+	move_update_air(old_loc)
 
 /obj/machinery/shield/ex_act(severity, target)
 	switch(severity)

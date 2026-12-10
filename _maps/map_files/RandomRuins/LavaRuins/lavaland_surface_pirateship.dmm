@@ -1,6 +1,6 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "ap" = (
-/obj/machinery/atmospherics/unary/tank/air,
+/obj/machinery/atmospherics/components/unary/tank/air,
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "aw" = (
@@ -198,7 +198,7 @@
 /obj/machinery/iv_drip{
 	layer = 3.5
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	pixel_x = 4
 	},
 /obj/structure/sign/medbay/redcross{
@@ -312,7 +312,7 @@
 	pixel_y = -3
 	},
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	pixel_x = 4
 	},
 /turf/simulated/floor/engine,
@@ -369,7 +369,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8;
 	pixel_x = -1;
 	pixel_y = 3
@@ -390,7 +390,7 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "iX" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	pixel_y = 3
 	},
@@ -873,7 +873,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/safe_cave)
 "vW" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -1125,7 +1125,7 @@
 	pixel_x = -3;
 	pixel_y = 7
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	pixel_x = -2;
 	pixel_y = -4
@@ -1203,7 +1203,7 @@
 /area/ruin/powered/pirateship)
 "Cs" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	pixel_x = -3
 	},
 /obj/item/mounted/frame/light_fixture{
@@ -1384,7 +1384,7 @@
 /area/ruin/unpowered/safe_cave)
 "FV" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1;
 	pixel_x = -3
 	},
@@ -1719,7 +1719,7 @@
 /turf/simulated/floor/plasteel/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "NH" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	pixel_x = -2;
 	pixel_y = -4
@@ -1838,7 +1838,7 @@
 /area/lavaland/surface/outdoors)
 "Py" = (
 /obj/machinery/power/terminal,
-/obj/machinery/atmospherics/binary/dp_vent_pump{
+/obj/machinery/atmospherics/components/binary/dp_vent_pump{
 	pixel_x = -2
 	},
 /obj/machinery/atmospherics/pipe/simple/visible/supply{
@@ -1881,7 +1881,7 @@
 /turf/simulated/floor/pod/dark/lavaland_air,
 /area/ruin/powered/pirateship)
 "PT" = (
-/obj/machinery/atmospherics/binary/pump,
+/obj/machinery/atmospherics/components/binary/pump,
 /obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/glass{
 	pixel_x = -9;
@@ -1955,7 +1955,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "QT" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4;
 	pixel_y = -4
 	},
@@ -2356,7 +2356,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "Yw" = (
-/obj/machinery/atmospherics/binary/pump,
+/obj/machinery/atmospherics/components/binary/pump,
 /obj/machinery/atmospherics/pipe/simple/visible/supply{
 	dir = 5;
 	pixel_x = -2

@@ -40,6 +40,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	interaction_flags_click = NEED_HANDS | ALLOW_RESTING
 	cares_about_temperature = TRUE
 	rad_insulation = RAD_VERY_LIGHT_INSULATION
+	can_atmos_pass = ATMOS_PASS_PROC
 	var/ini_dir = null
 	var/state = WINDOW_OUT_OF_FRAME
 	var/reinf = FALSE
@@ -97,7 +98,9 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 
 	//windows only block while reinforced and fulltile, so we'll use the proc
 	real_explosion_block = explosion_block
-	explosion_block = EXPLOSION_BLOCK_PROC
+	//windows only block while reinforced and fulltile
+	if(!reinf || !fulltile)
+		set_explosion_block(0)
 
 	recalculate_atmos_connectivity()
 
@@ -461,12 +464,11 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	add_fingerprint(user)
 	return CLICK_ACTION_SUCCESS
 
-/obj/structure/window/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
-	var/turf/T = loc
+/obj/structure/window/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	move_update_air(T)
+	move_update_air(old_loc)
 
-/obj/structure/window/CanAtmosPass(direction)
+/obj/structure/window/can_atmos_pass(direction, vertical)
 	if(!anchored || !density)
 		return TRUE
 	return !(FULLTILE_WINDOW_DIR == dir || (dir & direction))
@@ -527,9 +529,6 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	..()
 	if(shattered)
 		throwned_mob.throw_at(throwingdatum.initial_target, throwingdatum.maxrange - 1, throwingdatum.speed - 1) //Annnnnnnd yeet them into space, but slower, now that everything is dealt with
-
-/obj/structure/window/get_explosion_block()
-	return reinf && fulltile ? real_explosion_block : 0
 
 /obj/structure/window/wash_tg(clean_types)
 	. = ..()
@@ -693,7 +692,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	toggle_tint()
 
 /obj/machinery/button/windowtint/proc/toggle_tint()
-	use_power(5)
+	use_energy(5)
 
 	active = !active
 	update_icon(UPDATE_ICON_STATE)
@@ -813,12 +812,12 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 /obj/structure/window/full
 	glass_amount = 2
 	dir = FULLTILE_WINDOW_DIR
-	level = 3
 	fulltile = TRUE
 	flags = PREVENT_CLICK_UNDER | NO_SCREENTIPS
 	obj_flags = BLOCK_Z_IN_DOWN | BLOCK_Z_IN_UP
+	can_atmos_pass = ATMOS_PASS_PROC
 
-/obj/structure/window/full/CanAtmosPass(direction)
+/obj/structure/window/full/can_atmos_pass(direction, vertical)
 	if(!anchored || !density)
 		return TRUE
 	return FALSE
@@ -1113,7 +1112,6 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE_PLASTITANIUM
 	explosion_block = 3
-	level = 3
 	glass_type = /obj/item/stack/sheet/plastitaniumglass
 	glass_amount = 2
 	superconductivity = ZERO_HEAT_TRANSFER_COEFFICIENT
@@ -1226,7 +1224,6 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	flags = PREVENT_CLICK_UNDER | NO_SCREENTIPS
 	dir = FULLTILE_WINDOW_DIR
 	max_integrity = 120
-	level = 3
 	glass_amount = 2
 
 /obj/structure/window/reinforced/clockworkfake/fulltile
@@ -1239,5 +1236,4 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	flags = PREVENT_CLICK_UNDER | NO_SCREENTIPS
 	dir = FULLTILE_WINDOW_DIR
 	max_integrity = 120
-	level = 3
 	glass_amount = 2

@@ -6,7 +6,7 @@
  * Called by multitool_act() in hfr_parts.dm, by atmos_process() in hfr_main_processes.dm and by fusion_process() in the same file
  * This proc checks the surrounding of the core to ensure that the machine has been build correctly, returns false if there is a missing piece/wrong placed one
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_part_connectivity()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_part_connectivity()
 	. = TRUE
 	if(!anchored || panel_open)
 		return FALSE
@@ -46,7 +46,7 @@
 				. = FALSE
 			linked_interface = object
 
-	for(var/obj/machinery/atmospherics/unary/hypertorus/object in orange(1, src))
+	for(var/obj/machinery/atmospherics/components/unary/hypertorus/object in orange(1, src))
 		if(. == FALSE)
 			break
 
@@ -56,19 +56,19 @@
 		if(get_step(object, REVERSE_DIR(object.dir)) != loc)
 			. = FALSE
 
-		if(istype(object,/obj/machinery/atmospherics/unary/hypertorus/fuel_input))
+		if(istype(object,/obj/machinery/atmospherics/components/unary/hypertorus/fuel_input))
 			if(linked_input && linked_input != object)
 				. = FALSE
 			linked_input = object
 			machine_parts |= object
 
-		if(istype(object,/obj/machinery/atmospherics/unary/hypertorus/waste_output))
+		if(istype(object,/obj/machinery/atmospherics/components/unary/hypertorus/waste_output))
 			if(linked_output && linked_output != object)
 				. = FALSE
 			linked_output = object
 			machine_parts |= object
 
-		if(istype(object,/obj/machinery/atmospherics/unary/hypertorus/moderator_input))
+		if(istype(object,/obj/machinery/atmospherics/components/unary/hypertorus/moderator_input))
 			if(linked_moderator && linked_moderator != object)
 				. = FALSE
 			linked_moderator = object
@@ -83,7 +83,7 @@
  * Arguments:
  * * -user: the player doing the action
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/activate(mob/living/user)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/activate(mob/living/user)
 	if(active)
 		to_chat(user, span_notice("You already activated the machine."))
 		return
@@ -115,7 +115,7 @@
  * Arguments:
  * * only_signals: default FALSE, if true the proc will not call the deactivate() proc
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/unregister_signals(only_signals = FALSE)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/unregister_signals(only_signals = FALSE)
 	SIGNAL_HANDLER
 	if(linked_interface)
 		UnregisterSignal(linked_interface, COMSIG_QDELETING)
@@ -134,7 +134,7 @@
  * Called by unregister_signals() in this file, called when the main fusion processes check_part_connectivity() returns false
  * Deactivate the various machines by setting the active var to false, updates the machines icon and set the linked machine vars to null
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/deactivate()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/deactivate()
 	if(!active)
 		return
 	active = FALSE
@@ -165,13 +165,13 @@
 /**
  * Updates all related pipenets from all connected components
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/update_pipenets()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/update_pipenets()
 	parent?.update = TRUE
 	linked_input.parent?.update = TRUE
 	linked_output.parent?.update = TRUE
 	linked_moderator.parent?.update = TRUE
 
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/update_temperature_status(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/update_temperature_status(seconds_per_tick)
 	fusion_temperature_archived = fusion_temperature
 	fusion_temperature = internal_fusion.temperature()
 	moderator_temperature_archived = moderator_temperature
@@ -202,7 +202,7 @@
 /**
  * Infrequently plays accent sounds, and adjusts main loop parameters
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/play_ambience(seconds_per_tick)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/play_ambience(seconds_per_tick)
 	// We play delam/neutral sounds at a rate determined by power and critical_threshold_proximity
 	if(last_accent_sound < world.time && SPT_PROB(10, seconds_per_tick))
 		var/aggression = min(((critical_threshold_proximity / 800) * ((power_level) / 5)), 1.0) * 100
@@ -222,7 +222,7 @@
  * Called by the main fusion processes in hfr_main_processes.dm
  * Getter for fusion fuel moles
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_fuel()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_fuel()
 	if(!selected_fuel)
 		return FALSE
 	if(!internal_fusion.total_moles())
@@ -237,7 +237,7 @@
  * Called by the main fusion processes in hfr_main_processes.dm
  * Check the power use of the machine, return TRUE if there is enough power in the powernet
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_power_use()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_power_use()
 	if(stat & (NOPOWER|BROKEN))
 		return FALSE
 	if(use_power == ACTIVE_POWER_USE)
@@ -246,7 +246,7 @@
 	return TRUE
 
 ///Checks if the gases in the input are the ones needed by the recipe
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_gas_requirements()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_gas_requirements()
 	var/datum/gas_mixture/contents = linked_input.air_contents
 	for(var/gas_type in selected_fuel.requirements)
 		if(!contents.moles[gas_type])
@@ -254,7 +254,7 @@
 	return TRUE
 
 ///Removes the gases from the internal gasmix when the recipe is changed
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/dump_gases()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/dump_gases()
 	var/datum/gas_mixture/remove = internal_fusion.remove(internal_fusion.total_moles())
 	linked_output.air_contents.merge(remove)
 
@@ -262,7 +262,7 @@
  * Called by alarm() in this file
  * Check the integrity level and returns the status of the machine
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/get_status()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/get_status()
 	var/integrity = get_integrity_percent()
 	if(integrity < HYPERTORUS_MELTING_PERCENT)
 		return HYPERTORUS_MELTING
@@ -284,7 +284,7 @@
  * Called by check_alert() in this file
  * Play a sound from the machine, the type depends on the status of the hfr
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/alarm()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/alarm()
 	switch(get_status())
 		if(HYPERTORUS_MELTING)
 			playsound(src, 'sound/announcer/bloblarm.ogg', 100, FALSE, 40, 30, falloff_distance = 10)
@@ -298,7 +298,7 @@
 /**
  * Getter for the machine integrity
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/get_integrity_percent()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/get_integrity_percent()
 	var/integrity = critical_threshold_proximity / melting_point
 	integrity = round(100 - integrity * 100, 0.01)
 	integrity = integrity < 0 ? 0 : integrity
@@ -307,13 +307,13 @@
 /**
  * Get how charged the area's APC is
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/get_area_cell_percent()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/get_area_cell_percent()
 	// Make sure to get APC levels from the same area the core draws from
 	// Just in case people build an HFR across boundaries
 	var/area/area = get_area(src)
 	if(!area)
 		return 0
-	var/obj/machinery/power/apc/apc = area.apc?[1]
+	var/obj/machinery/power/apc/apc = area.apc
 	if(!apc)
 		return 0
 	var/obj/item/stock_parts/cell/cell = apc.cell
@@ -326,7 +326,7 @@
  * Called after checking the damage of the machine, calls alarm() and countdown()
  * Broadcast messages into engi and common radio
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_alert()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_alert()
 	if(critical_threshold_proximity < warning_point)
 		return
 	if((REALTIMEOFDAY - lastwarning) / 10 >= WARNING_TIME_DELAY)
@@ -364,7 +364,7 @@
 	if(critical_threshold_proximity > melting_point)
 		countdown()
 
-/obj/machinery/atmospherics/unary/hypertorus/core/emp_act(severity)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/emp_act(severity)
 	. = ..()
 	if(. & EMP_PROTECT_SELF)
 		return
@@ -375,7 +375,7 @@
  * Called by check_alert() in this file
  * Called to explain in radio what the issues are with the HFR
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/send_radio_explanation()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/send_radio_explanation()
 
 	if(warning_damage_flags & HYPERTORUS_FLAG_EMPED)
 		var/list/characters = list()
@@ -421,7 +421,7 @@
  * Called by check_alert() in this file
  * Called when the damage has reached critical levels, start the countdown before the destruction, calls meltdown()
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/countdown()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/countdown()
 	set waitfor = FALSE
 
 	if(final_countdown) // We're already doing it go away
@@ -477,7 +477,7 @@
  * Called by countdown() in this file
  * Create the explosion + the gas emission before deleting the machine core.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/meltdown()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/meltdown()
 	var/flash_explosion = 0
 	var/light_impact_explosion = 0
 	var/heavy_impact_explosion = 0
@@ -601,8 +601,8 @@
 /**
  * Checks for any hypertorus part that is cracked and returns it if found, otherwise returns null.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/check_cracked_parts()
-	for(var/obj/machinery/atmospherics/unary/hypertorus/part in machine_parts)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/check_cracked_parts()
+	for(var/obj/machinery/atmospherics/components/unary/hypertorus/part in machine_parts)
 		if(part.cracked)
 			return part
 
@@ -610,8 +610,8 @@
  * Causes a random hypertorus part in machine_parts to become cracked and update their appearance.
  * Returns the hypertorus part.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/create_crack() as /obj/machinery/atmospherics/unary/hypertorus
-	var/obj/machinery/atmospherics/unary/hypertorus/part = pick(machine_parts)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/create_crack() as /obj/machinery/atmospherics/components/unary/hypertorus
+	var/obj/machinery/atmospherics/components/unary/hypertorus/part = pick(machine_parts)
 	part.cracked = TRUE
 	part.update_appearance(UPDATE_ICON)
 	return part
@@ -619,7 +619,7 @@
 /**
  * Takes a ratio portion of target_mix and moves it to the origin's location's air.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/spill_gases(obj/origin, datum/gas_mixture/target_mix, ratio)
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/spill_gases(obj/origin, datum/gas_mixture/target_mix, ratio)
 	var/datum/gas_mixture/remove_mixture = target_mix.remove_ratio(ratio)
 	var/turf/origin_turf = origin.loc
 	if(!origin_turf)
@@ -629,8 +629,8 @@
 /**
  * Processes leaking from moderator hypercriticality.
  */
-/obj/machinery/atmospherics/unary/hypertorus/core/proc/process_moderator_overflow(seconds_per_tick)
-	var/obj/machinery/atmospherics/unary/hypertorus/cracked_part = check_cracked_parts()
+/obj/machinery/atmospherics/components/unary/hypertorus/core/proc/process_moderator_overflow(seconds_per_tick)
+	var/obj/machinery/atmospherics/components/unary/hypertorus/cracked_part = check_cracked_parts()
 	// Processing of a preexisting crack if any.
 	if(cracked_part)
 		// We have an existing crack

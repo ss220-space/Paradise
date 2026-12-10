@@ -374,7 +374,7 @@
  * * scancopy - If TRUE, cancopy does not check for an item on/inside the copier to copy, used for copying stored files
  */
 /obj/machinery/photocopier/proc/cancopy(scancopy = FALSE) //are we able to make a copy of a doc?
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return FALSE
 	if(copying) //are we in the process of copying something already?
 		balloon_alert(usr, "сканер ещё работает!")
@@ -418,7 +418,7 @@
 				break
 			use_toner(1)
 			count_of_copies++
-			use_power(active_power_usage)
+			use_energy(active_power_usage)
 			addtimer(CALLBACK(src, PROC_REF(finish_copying)), time_to_print)
 	else if(istype(C, /obj/item/photo))
 		for(var/i in copies to 1 step -1)
@@ -426,7 +426,7 @@
 				break
 			use_toner(1)
 			count_of_copies++
-			use_power(active_power_usage)
+			use_energy(active_power_usage)
 			addtimer(CALLBACK(src, PROC_REF(finish_copying)), time_to_print)
 	else if(istype(C, /obj/item/paper_bundle))
 		var/obj/item/paper_bundle/B = C
@@ -434,7 +434,7 @@
 			if(!bundlecopy(C, use_toner = TRUE))
 				break
 			count_of_copies++
-			use_power(active_power_usage)
+			use_energy(active_power_usage)
 			addtimer(CALLBACK(src, PROC_REF(finish_copying)), time_to_print * (B.amount + 1))
 	else if(check_mob()) //Once we've scanned the copy_mob's ass we do not need to again
 		for(var/i in copies to 1 step -1)
@@ -451,7 +451,7 @@
 				break
 			use_toner(original.required_toner)
 			count_of_copies++
-			use_power(active_power_usage)
+			use_energy(active_power_usage)
 			addtimer(CALLBACK(src, PROC_REF(finish_copying)), time_to_print)
 	else
 		balloon_alert(usr, "нельзя отсканировать!")
@@ -489,7 +489,7 @@
 		to_chat(usr, span_warning("[declent_ru(NOMINATIVE)] не может отсканировать [copyitem.declent_ru(ACCUSATIVE)]."))
 		copying = FALSE
 		return
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 	COOLDOWN_START(src, copying_cooldown, time_to_print)
 	LAZYADD(saved_documents, O)
 	copying = FALSE
@@ -606,7 +606,7 @@
 /obj/machinery/photocopier/proc/ai_text(mob/user)
 	if(!issilicon(user))
 		return
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	var/text = tgui_input_text(user, "Напишите то, что хотите:", "Письмо")
@@ -620,13 +620,13 @@
 	p.info = text
 	p.populatefields()
 	use_toner(1)
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 	COOLDOWN_START(src, copying_cooldown, time_to_print)
 
 /obj/machinery/photocopier/proc/ai_pic()
 	if(!issilicon(usr))
 		return
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	if(toner_cartridge.charges < 5)
 		return
@@ -647,7 +647,7 @@
 	else
 		p.desc += " – Ксерокопия была сделана [tempAI.name]"
 	use_toner(1)
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 	COOLDOWN_START(src, copying_cooldown, time_to_print)
 
 /obj/machinery/photocopier/proc/parse_forms(mob/user)
@@ -680,7 +680,7 @@
 	use_toner(1)
 	copying = TRUE
 	playsound(loc, pick(print_sounds), 50)
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 	addtimer(CALLBACK(src, PROC_REF(do_print_form_paper), form), time_to_print)
 
 /obj/machinery/photocopier/proc/do_print_form_paper(obj/item/paper/form/form)

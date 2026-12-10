@@ -35,6 +35,8 @@
 	idle_power_usage = 4000
 	active_power_usage = 12000
 
+	circuit = /obj/item/circuitboard/brs_server
+
 	/// One probe price
 	var/points_per_probe = 1500
 	/// One probe price if the server is emagged
@@ -84,7 +86,6 @@
 
 	probe_cooldown_end_time = world.time + probe_cooldown_time
 
-	new_component_parts()
 	update_icon(UPDATE_ICON_STATE)
 	create_light()
 
@@ -148,10 +149,10 @@
 /obj/machinery/brs_server/update_icon_state()
 	var/prefix = initial(icon_state)
 
-	if(stat & (BROKEN))
+	if(machine_stat & (BROKEN))
 		icon_state = "[prefix]-broken"
 		return
-	if(stat & (NOPOWER))
+	if(machine_stat & (NOPOWER))
 		icon_state = prefix
 		return
 	if(obj_flags & EMAGGED)
@@ -166,10 +167,10 @@
 		. += image(icon, "[initial(icon_state)]-panel")
 
 /obj/machinery/brs_server/proc/create_light()
-	if(stat & (BROKEN))
+	if(machine_stat & (BROKEN))
 		set_light_on(FALSE)
 		return
-	if(stat & (NOPOWER))
+	if(machine_stat & (NOPOWER))
 		set_light_on(FALSE)
 		return
 	if(obj_flags & EMAGGED)
@@ -188,9 +189,10 @@
 	default_unfasten_wrench(user, I, 80)
 
 /obj/machinery/brs_server/screwdriver_act(mob/living/user, obj/item/I)
-	. = TRUE
-	default_deconstruction_screwdriver(user, icon_state, icon_state, I)
-	update_icon(UPDATE_OVERLAYS)
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
+		return
+	update_appearance(UPDATE_OVERLAYS)
 
 /obj/machinery/brs_server/crowbar_act(mob/living/user, obj/item/I)
 	if((!panel_open) || (obj_flags & NODECONSTRUCT))
@@ -208,23 +210,6 @@
 	. = TRUE
 	default_welder_repair(user, I)
 
-/obj/machinery/brs_server/proc/new_component_parts()
-	component_parts = list()
-
-	component_parts += new /obj/item/circuitboard/brs_server(null)
-
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-	component_parts += new /obj/item/stock_parts/scanning_module/phasic(null)
-
-	for(var/i in 1 to 10)
-		component_parts += new /obj/item/stock_parts/capacitor/super(null)
-
-	component_parts += new /obj/item/stack/sheet/metal(null, 10)
-	component_parts += new /obj/item/stack/sheet/glass(null, 5)
-	component_parts += new /obj/item/stack/cable_coil(null, 20)
-
-	RefreshParts()
-
 /obj/machinery/brs_server/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
 	if(obj_flags & EMAGGED)
@@ -240,12 +225,12 @@
 	return TRUE
 
 /obj/machinery/brs_server/emp_act(severity)
-	if(!(stat & (BROKEN|NOPOWER)))
+	if(is_operational)
 		flick_active()
 	return ..()
 
 /obj/machinery/brs_server/proc/flick_active()
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	var/prefix = initial(icon_state)
 	if(obj_flags & EMAGGED)
@@ -265,7 +250,7 @@
 
 	add_fingerprint(user)
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	ui_interact(user)
@@ -300,7 +285,7 @@
 
 	uidata["scanners"] = list()
 	for(var/obj/machinery/power/brs_stationary_scanner/scanner in GLOB.bluespace_rifts_scanner_list)
-		if(scanner.stat & (BROKEN|NOPOWER))
+		if(!scanner.is_operational)
 			continue
 		if(!scanner.cable_powered)
 			continue
@@ -312,7 +297,7 @@
 			"switching" = scanner.switching,
 		))
 	for(var/obj/machinery/brs_portable_scanner/scanner in GLOB.bluespace_rifts_scanner_list)
-		if(scanner.stat & (BROKEN|NOPOWER))
+		if(!scanner.is_operational)
 			continue
 		uidata["scanners"] += list(list(
 			"scannerName" = scanner.name,
@@ -323,7 +308,7 @@
 
 	uidata["servers"] = list()
 	for(var/obj/machinery/brs_server/server in GLOB.bluespace_rifts_server_list)
-		if(server.stat & (BROKEN|NOPOWER))
+		if(!server.is_operational)
 			continue
 
 		var/list/server_probe_points = list()
@@ -345,7 +330,7 @@
 	if(..())
 		return
 
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	switch(action)
@@ -386,7 +371,7 @@
 	if(data[record][DATA_RECORD_PROBE_POINTS] < points_per_probe)
 		return
 
-	use_power(active_power_usage)
+	use_energy(active_power_usage)
 
 	data[record][DATA_RECORD_PROBE_POINTS] -= points_per_probe
 

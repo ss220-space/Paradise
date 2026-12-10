@@ -202,18 +202,6 @@
 	icon_state = "darkredalt"
 	},
 /area/centcom/central_command_areas/special_operations)
-"acK" = (
-/obj/machinery/atmospherics/unary/tank/air/ninja{
-	dir = 1
-	},
-/turf/simulated/wall/shuttle/nosmooth/interior{
-	dir = 9;
-	icon = 'icons/turf/walls/shuttle/ninja_shuttle_wall.dmi';
-	icon_state = "ninja_walls_corners";
-	underlay_floor_icon = 'icons/turf/shuttle/floors.dmi';
-	underlay_floor_icon_state = "floor13"
-	},
-/area/shuttle/ninja)
 "acQ" = (
 /obj/structure/chair/office/light{
 	dir = 8
@@ -929,20 +917,6 @@
 /obj/structure/flora/ausbushes/brflowers,
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"awI" = (
-/obj/machinery/door_control{
-	desc = "A remote control-switch for the pod doors.";
-	id = "hangarshuttlebay4";
-	name = "Pod Door Control";
-	pixel_x = 26;
-	use_power = 0
-	},
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/shuttle/explorer_ship)
 "awK" = (
 /obj/effect/turf_decal/number/number_6,
 /turf/simulated/floor/plasteel{
@@ -1209,6 +1183,21 @@
 	icon_state = "asteroid"
 	},
 /area/centcom/central_command_areas/evacuation)
+"aDL" = (
+/obj/structure/rack/gunrack,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/bombarda/secgl,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "navybluealt"
+	},
+/area/centcom/central_command_areas/special_operations)
 "aDQ" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -1777,24 +1766,6 @@
 	icon_state = "fancy-wood-cherry"
 	},
 /area/centcom/syndicate_base/control)
-"aTn" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 4;
-	frequency = 1331;
-	id_tag = "ninja_pump_left"
-	},
-/obj/machinery/access_button{
-	command = "cycle_interior";
-	frequency = 1331;
-	master_tag = "ninja_airlock_left";
-	name = "interior access button";
-	pixel_x = 23;
-	pixel_y = 25
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor13"
-	},
-/area/shuttle/ninja)
 "aTJ" = (
 /obj/effect/turf_decal/stripes/corner{
 	dir = 8
@@ -2046,22 +2017,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
-"bci" = (
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/obj/docking_port/mobile{
-	id = "explorer_ship";
-	width = 9;
-	height = 14;
-	dwidth = 4;
-	roundstart_move = "explorer_ship_home";
-	preferred_direction = 4;
-	port_direction = 4
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/shuttle/explorer_ship)
 "bcx" = (
 /obj/machinery/atmospherics/pipe/simple/hidden{
 	dir = 4
@@ -2389,6 +2344,13 @@
 	},
 /turf/simulated/floor/shuttle,
 /area/shuttle/spacebar)
+"bjN" = (
+/obj/structure/window/full/shuttle,
+/obj/structure/grille,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/shuttle/explorer_ship)
 "bkh" = (
 /obj/machinery/computer/station_alert,
 /obj/structure/window/reinforced{
@@ -2455,6 +2417,16 @@
 	icon_state = "white"
 	},
 /area/centcom/central_command_areas/zone/three)
+"blI" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 5
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "darkbluealtstrip"
+	},
+/area/shuttle/explorer_ship)
 "blN" = (
 /obj/effect/turf_decal/number/number_1{
 	dir = 4
@@ -2475,6 +2447,17 @@
 "bmm" = (
 /turf/simulated/floor/indestructible/necropolis,
 /area/ruin/space/bubblegum_arena)
+"bnn" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 8
+	},
+/obj/structure/dispenser/oxygen,
+/turf/simulated/floor/plasteel{
+	icon_state = "warning";
+	dir = 5
+	},
+/area/shuttle/explorer_ship)
 "bnT" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "Dark"
@@ -2547,18 +2530,6 @@
 /obj/structure/chair/comfy/shuttle,
 /turf/simulated/floor/shuttle,
 /area/shuttle/siberia)
-"brf" = (
-/obj/structure/table/wood/poker,
-/obj/item/deck/cards/syndicate{
-	pixel_x = 3;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/structure/curtain/open/shower/security,
-/turf/simulated/floor/plasteel{
-	icon_state = "freezerfloor"
-	},
-/area/centcom/syndicate_base)
 "brr" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -2575,6 +2546,22 @@
 	},
 /turf/simulated/floor/plasteel/freezer,
 /area/centcom/trader_station/sol)
+"bsK" = (
+/obj/item/reagent_containers/cup/glass/bottle/vodka,
+/obj/item/syndicatedetonator{
+	pixel_x = 4
+	},
+/obj/structure/table/wood/poker,
+/turf/simulated/floor/carpet/black,
+/area/centcom/syndicate_base)
+"btD" = (
+/obj/structure/shuttle/engine/heater{
+	dir = 8;
+	icon_state = "heater3x3"
+	},
+/obj/structure/lattice/catwalk,
+/turf/simulated/floor/plating/airless,
+/area/shuttle/explorer_ship)
 "btN" = (
 /obj/machinery/light/small{
 	dir = 8
@@ -3043,6 +3030,14 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/syndicate_base)
+"bEt" = (
+/obj/structure/shuttle/engine/heater{
+	dir = 8;
+	icon_state = "heater3x3_side"
+	},
+/obj/structure/lattice/catwalk,
+/turf/simulated/floor/plating/airless,
+/area/shuttle/explorer_ship)
 "bEA" = (
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -3414,12 +3409,6 @@
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
-"bRi" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "bRq" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo15"
@@ -3530,6 +3519,21 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
+"bTL" = (
+/obj/structure/chair/comfy/shuttle/dark{
+	dir = 8;
+	layer = 3.4;
+	pixel_x = 6
+	},
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "warndarkgreyred"
+	},
+/area/shuttle/explorer_ship)
 "bUi" = (
 /obj/effect/turf_decal/siding/white,
 /turf/simulated/floor/plasteel{
@@ -3836,39 +3840,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
-"ccb" = (
-/obj/structure/table,
-/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
-/obj/item/reagent_containers/syringe/bioterror{
-	pixel_x = -5;
-	pixel_y = -3
-	},
-/obj/item/reagent_containers/syringe/capulettium_plus{
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/syringe/gluttony{
-	pixel_x = -5;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/syringe/lethal{
-	pixel_x = -5;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/syringe/pancuronium{
-	pixel_x = -5;
-	pixel_y = 9
-	},
-/obj/item/reagent_containers/syringe/sarin{
-	pixel_x = -5;
-	pixel_y = 12
-	},
-/obj/item/reagent_containers/cup/bottle/mutagen{
-	pixel_y = 6
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "darkfull"
-	},
-/area/centcom/syndicate_base/prison)
 "ccq" = (
 /obj/machinery/computer/security/telescreen/entertainment{
 	pixel_x = -32
@@ -5524,14 +5495,6 @@
 	icon_state = "floorgrime"
 	},
 /area/centcom/ninja/holding)
-"cRi" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 8;
-	icon_state = "heater3x3_side"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "cRm" = (
 /obj/structure/table/abductor{
 	color = "#99ff99";
@@ -5661,6 +5624,23 @@
 	icon_state = "rampbottom"
 	},
 /area/centcom/central_command_areas/special_operations)
+"cTm" = (
+/obj/machinery/iv_drip,
+/obj/machinery/holopad,
+/turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
+/area/centcom/vox_station)
+"cTy" = (
+/obj/machinery/atmospherics/components/unary/tank/air/ninja{
+	dir = 1
+	},
+/turf/simulated/wall/shuttle/nosmooth/interior{
+	dir = 9;
+	icon = 'icons/turf/walls/shuttle/ninja_shuttle_wall.dmi';
+	icon_state = "ninja_walls_corners";
+	underlay_floor_icon = 'icons/turf/shuttle/floors.dmi';
+	underlay_floor_icon_state = "floor13"
+	},
+/area/shuttle/ninja)
 "cTV" = (
 /obj/machinery/vending/coffee,
 /turf/simulated/floor/plasteel{
@@ -6141,11 +6121,6 @@
 /obj/item/candle/eternal,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
-"dht" = (
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/shuttle/explorer_ship)
 "dhK" = (
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock";
@@ -6288,6 +6263,16 @@
 	icon_state = "darkblue"
 	},
 /area/centcom/central_command_areas/zone/three)
+"dlP" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "darkbluealtstrip"
+	},
+/area/shuttle/explorer_ship)
 "dlT" = (
 /obj/structure/table,
 /obj/machinery/status_display/supply_display{
@@ -6388,25 +6373,6 @@
 	density = 0
 	},
 /area/centcom/central_command_areas/zone/two)
-"doW" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 4;
-	frequency = 1331;
-	id_tag = "vox_east_vent"
-	},
-/obj/machinery/embedded_controller/radio/airlock/airlock_controller{
-	frequency = 1331;
-	id_tag = "vox_east_control";
-	pixel_x = -24;
-	req_access = list(152);
-	tag_airpump = "vox_east_vent";
-	tag_chamber_sensor = "vox_east_sensor";
-	tag_exterior_door = "vox_northeast_lock";
-	tag_interior_door = "vox_southeast_lock"
-	},
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/shuttle/vox)
 "dpp" = (
 /obj/structure/lattice,
 /obj/machinery/porta_turret/syndicate/vox,
@@ -6563,29 +6529,9 @@
 /obj/machinery/kitchen_machine/microwave,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
-"drZ" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/obj/machinery/cell_charger,
-/obj/structure/table/reinforced,
-/obj/item/stock_parts/cell/high,
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "dsj" = (
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/zone/three)
-"dsB" = (
-/obj/machinery/atmospherics/unary/tank/nitrogen,
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/shuttle/vox)
 "dsX" = (
 /obj/structure/railing{
 	dir = 1
@@ -6650,9 +6596,6 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/one)
-"dtX" = (
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "duf" = (
 /obj/item/tank/internals/oxygen/ninja{
 	pixel_x = -3;
@@ -6710,16 +6653,6 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
-"dvo" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 5
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "dvt" = (
 /obj/effect/turf_decal/weather/snow/corner{
 	dir = 5
@@ -7283,6 +7216,10 @@
 "dJo" = (
 /turf/simulated/wall/indestructible/iron,
 /area/centcom/syndicate_base/control)
+"dJz" = (
+/obj/machinery/atmospherics/components/unary/tank/nitrogen,
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/shuttle/vox)
 "dJG" = (
 /obj/effect/mapping_helpers/light{
 	light_power = 3
@@ -7741,6 +7678,16 @@
 /obj/machinery/photocopier/syndie,
 /turf/simulated/floor/carpet,
 /area/centcom/syndicate_base/control)
+"dWz" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "darkbluealtstrip"
+	},
+/area/shuttle/explorer_ship)
 "dWJ" = (
 /obj/structure/table/reinforced{
 	color = "#444444"
@@ -8263,23 +8210,6 @@
 	icon_state = "grimy"
 	},
 /area/centcom/central_command_areas/zone/two)
-"ehh" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/shaker{
-	pixel_x = 7
-	},
-/obj/item/reagent_containers/cup/glass/bottle/whiskey,
-/obj/effect/turf_decal/tile/neutral{
-	alpha = 100;
-	color = "#791500";
-	icon_state = "tile_full"
-	},
-/turf/simulated/floor/plating{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "elevatorshaft";
-	name = "floor"
-	},
-/area/centcom/syndicate_base/infiltrators)
 "ehk" = (
 /obj/structure/sign/poster/contraband/revolver{
 	pixel_y = -32
@@ -8315,13 +8245,6 @@
 	},
 /turf/simulated/floor/indestructible/beach/water/deep/dense,
 /area/centcom/ninja/outside)
-"eip" = (
-/obj/item/gps/ruin{
-	gpstag = "NT Pod Ship";
-	pixel_y = -32
-	},
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "eiF" = (
 /obj/structure/table,
 /obj/item/pen/fountain,
@@ -8489,10 +8412,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base)
-"eoC" = (
-/obj/item/beacon,
-/turf/simulated/floor/pod/dark,
-/area/shuttle/explorer_ship)
 "eoD" = (
 /obj/structure/table/wood{
 	color = "#996633"
@@ -8922,6 +8841,12 @@
 /obj/item/storage/firstaid/regular,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/shuttle/vox)
+"exl" = (
+/obj/machinery/door/airlock/hatch{
+	req_access = list(70)
+	},
+/turf/simulated/floor/pod/light,
+/area/shuttle/explorer_ship)
 "exr" = (
 /obj/structure/table,
 /obj/item/storage/box/chemimp{
@@ -9500,19 +9425,6 @@
 	},
 /turf/simulated/floor/carpet/arcade,
 /area/centcom/trader_station/sol)
-"eKt" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/dust,
-/obj/machinery/light/small,
-/obj/structure/rack,
-/obj/item/weldingtool,
-/obj/item/weldingtool,
-/obj/item/clothing/head/welding/bigbrother,
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "warning"
-	},
-/area/shuttle/explorer_ship)
 "eKu" = (
 /obj/structure/table/wood/poker,
 /turf/simulated/floor/carpet/arcade,
@@ -9558,20 +9470,6 @@
 	},
 /turf/space,
 /area/space)
-"eMh" = (
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 1;
-	frequency = 1331;
-	id_tag = "synd_pump_bottom"
-	},
-/turf/simulated/floor/shuttle{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "dark"
-	},
-/area/shuttle/syndicate)
 "eMl" = (
 /obj/structure/window/full/reinforced,
 /turf/simulated/floor/plating,
@@ -9884,6 +9782,24 @@
 	},
 /turf/simulated/floor/plating,
 /area/centcom/central_command_areas/zone/two)
+"eQz" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 8;
+	frequency = 1331;
+	id_tag = "ninja_pump_right"
+	},
+/obj/machinery/access_button{
+	command = "cycle_interior";
+	frequency = 1331;
+	master_tag = "ninja_airlock_right";
+	name = "interior access button";
+	pixel_x = -25;
+	pixel_y = 25
+	},
+/turf/simulated/floor/shuttle{
+	icon_state = "floor13"
+	},
+/area/shuttle/ninja)
 "eQT" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -10198,6 +10114,14 @@
 "eYl" = (
 /turf/simulated/floor/plating/airless,
 /area/shuttle/escape)
+"eYB" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/turfs/damage,
+/turf/simulated/floor/plating/nitrogen,
+/area/centcom/vox_station)
 "eYE" = (
 /obj/structure/grille,
 /obj/structure/window/full/shuttle,
@@ -10308,12 +10232,6 @@
 /obj/effect/turf_decal/siding/brown,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
-"fdb" = (
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "fdg" = (
 /obj/effect/turf_decal{
 	dir = 1;
@@ -10326,6 +10244,23 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
+"fdr" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/shaker{
+	pixel_x = 7
+	},
+/obj/item/reagent_containers/cup/glass/bottle/whiskey,
+/obj/effect/turf_decal/tile/neutral{
+	alpha = 100;
+	color = "#791500";
+	icon_state = "tile_full"
+	},
+/turf/simulated/floor/plating{
+	icon = 'icons/turf/floors.dmi';
+	icon_state = "elevatorshaft";
+	name = "floor"
+	},
+/area/centcom/syndicate_base/infiltrators)
 "fdL" = (
 /obj/machinery/door/airlock/centcom{
 	id_tag = "adminshuttle";
@@ -10478,6 +10413,33 @@
 	},
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
+"fhS" = (
+/obj/item/reagent_containers/cup/bucket/wooden/shit{
+	pixel_x = 9;
+	pixel_y = -2
+	},
+/obj/item/paper/crumpled{
+	pixel_x = -9;
+	pixel_y = 2
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel/dark,
+/area/centcom/vox_station)
+"fhT" = (
+/obj/item/reagent_containers/cup/bottle/nutrient/ez,
+/obj/item/reagent_containers/spray/pestspray,
+/obj/item/reagent_containers/cup/bottle/nutrient/ez,
+/obj/item/reagent_containers/cup/bottle/nutrient/ez,
+/obj/item/reagent_containers/spray/pestspray,
+/obj/item/clothing/gloves/botanic_leather,
+/obj/structure/table/reinforced,
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/centcom/central_command_areas/prison)
+"fhV" = (
+/turf/simulated/wall/shuttle,
+/area/shuttle/explorer_ship)
 "fhX" = (
 /obj/machinery/chem_heater,
 /turf/simulated/floor/plasteel{
@@ -10879,17 +10841,6 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base)
-"fsr" = (
-/obj/machinery/portable_atmospherics/canister/oxygen{
-	name = "Canister: \[O2] (CRYO)"
-	},
-/obj/machinery/atmospherics/unary/portables_connector{
-	name = "Connector Port (Air Supply)"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "fsS" = (
 /obj/machinery/shuttle_manipulator,
 /turf/simulated/floor/bluegrid,
@@ -11154,13 +11105,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/supply)
-"fzi" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/tank/nitrogen{
-	dir = 4
-	},
-/turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
-/area/shuttle/vox)
 "fzw" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -11510,6 +11454,21 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/ninja/outpost)
+"fFl" = (
+/obj/machinery/computer/shuttle/explorer,
+/turf/simulated/floor/pod/light,
+/area/shuttle/explorer_ship)
+"fFm" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/table,
+/obj/structure/sign/poster/contraband/random{
+	pixel_x = 30
+	},
+/obj/item/reagent_containers/cup/soda_cans/beer,
+/turf/simulated/floor/wood{
+	icon_state = "fancy-wood-oak"
+	},
+/area/centcom/syndicate_base)
 "fFs" = (
 /obj/structure/fence/end{
 	color = "#b0b7c6";
@@ -11895,12 +11854,31 @@
 	icon_state = "floor3"
 	},
 /area/shuttle/syndicate)
+"fOC" = (
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 1;
+	icon_state = "darkyellowalt"
+	},
+/area/centcom/syndicate_base/cargo)
 "fOM" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkyellowaltstrip"
 	},
 /area/centcom/central_command_areas/zone/one)
+"fOW" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 8;
+	frequency = 1331;
+	id_tag = "syndie_cargo_right_shuttle_pump"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/syndicate_base/cargo)
 "fPf" = (
 /obj/effect/decal/nanotrasen_logo{
 	icon_state = "logo2";
@@ -11963,6 +11941,18 @@
 	icon_state = "darkyellowfull"
 	},
 /area/centcom/syndicate_base/cargo)
+"fQq" = (
+/obj/structure/fans/tiny,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/syndicate_base/cargo)
+"fQr" = (
+/turf/simulated/floor/plasteel{
+	dir = 6;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "fQx" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -12127,15 +12117,6 @@
 	icon_state = "darkbluealt"
 	},
 /area/centcom/central_command_areas/zone/two)
-"fUO" = (
-/obj/structure/light_fake/spot{
-	dir = 8
-	},
-/obj/machinery/atmospherics/unary/tank/nitrogen{
-	dir = 4
-	},
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/centcom/vox_station)
 "fUV" = (
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock";
@@ -13019,32 +13000,6 @@
 	icon_state = "darkredalt"
 	},
 /area/centcom/central_command_areas/zone/two)
-"gnU" = (
-/obj/structure/rack/holorack,
-/obj/structure/window/reinforced{
-	dir = 4
-	},
-/obj/structure/window/reinforced,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "goa" = (
 /obj/machinery/conveyor{
 	id = "SFBQMLoad"
@@ -13083,14 +13038,15 @@
 /obj/machinery/light/small,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/prison)
-"gpm" = (
-/obj/machinery/atmospherics/unary/cryo_cell/upgraded{
-	layer = 3.5
+"gpl" = (
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 8
 	},
 /turf/simulated/floor/plasteel{
-	icon_state = "dark"
+	dir = 1;
+	icon_state = "darkyellowalt"
 	},
-/area/centcom/central_command_areas/special_operations)
+/area/centcom/syndicate_base/cargo)
 "gpp" = (
 /obj/structure/railing{
 	dir = 1
@@ -13112,12 +13068,6 @@
 	icon_state = "asteroid"
 	},
 /area/centcom/central_command_areas/evacuation)
-"gpH" = (
-/obj/machinery/door/airlock/hatch{
-	req_access = list(70)
-	},
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "gpK" = (
 /obj/structure/table/wood/fancy/green,
 /obj/item/reagent_containers/food/snacks/chimichanga,
@@ -13481,10 +13431,6 @@
 	},
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/ninja/outside)
-"gAJ" = (
-/obj/machinery/computer/shuttle/explorer,
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "gBo" = (
 /obj/effect/turf_decal/stripes/gold{
 	dir = 6
@@ -13798,6 +13744,10 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/ninja/outpost)
+"gLg" = (
+/obj/item/beacon,
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
 "gLh" = (
 /obj/machinery/bodyscanner{
 	dir = 4;
@@ -13819,14 +13769,6 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/ninja/outpost)
-"gLn" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/portables_connector{
-	dir = 8
-	},
-/obj/effect/mapping_helpers/turfs/damage,
-/turf/simulated/floor/plating/nitrogen,
-/area/centcom/vox_station)
 "gLq" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -13975,6 +13917,13 @@
 /obj/structure/bookcase/random,
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/prison)
+"gQm" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 1
+	},
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/shuttle/vox)
 "gQr" = (
 /obj/structure/flora/ausbushes/lavendergrass,
 /turf/simulated/floor/indestructible/grass,
@@ -14702,6 +14651,14 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/cargo)
+"hhc" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mapping_helpers/turfs/damage,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 8
+	},
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/centcom/vox_station)
 "hhM" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -15058,6 +15015,12 @@
 /obj/structure/dresser,
 /turf/simulated/floor/plasteel,
 /area/centcom/ninja/outpost)
+"hqn" = (
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+	dir = 8
+	},
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/shuttle/vox)
 "hqo" = (
 /obj/structure/chair/sofa/left{
 	dir = 1
@@ -15759,6 +15722,25 @@
 /obj/effect/turf_decal/siding/wood/corner,
 /turf/simulated/floor/carpet/cyan,
 /area/centcom/ninja/outpost)
+"hJO" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 4;
+	frequency = 1331;
+	id_tag = "vox_east_vent"
+	},
+/obj/machinery/embedded_controller/radio/airlock/airlock_controller{
+	frequency = 1331;
+	id_tag = "vox_east_control";
+	pixel_x = -24;
+	req_access = list(152);
+	tag_airpump = "vox_east_vent";
+	tag_chamber_sensor = "vox_east_sensor";
+	tag_exterior_door = "vox_northeast_lock";
+	tag_interior_door = "vox_southeast_lock"
+	},
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/shuttle/vox)
 "hLa" = (
 /obj/structure/chair/sofa/corp{
 	dir = 4
@@ -15776,12 +15758,6 @@
 "hLh" = (
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/ninja/outside)
-"hLm" = (
-/obj/structure/fans/tiny,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/syndicate_base/cargo)
 "hLq" = (
 /obj/structure/railing{
 	dir = 8;
@@ -15961,16 +15937,6 @@
 	icon_state = "asteroid"
 	},
 /area/centcom/central_command_areas/evacuation)
-"hOD" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "hOM" = (
 /turf/simulated/wall/indestructible/abductor{
 	icon_state = "alien23"
@@ -16102,6 +16068,17 @@
 	icon_state = "darkredaltstrip"
 	},
 /area/centcom/central_command_areas/zone/two)
+"hUu" = (
+/obj/machinery/door/poddoor/multi_tile/three_tile_hor{
+	use_power = 0;
+	id_tag = "hangarshuttlebay4"
+	},
+/obj/structure/spacepoddoor{
+	dir = 4;
+	luminosity = 3
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/shuttle/explorer_ship)
 "hUD" = (
 /obj/item/gun/energy/clown/security{
 	desc = "Поговаривают что это оружие сделано концерном Клоун-Варденов, может поэтому оно и спрятано?."
@@ -16215,16 +16192,6 @@
 	icon_state = "floor4"
 	},
 /area/shuttle/syndicate)
-"hYu" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 4;
-	frequency = 1331;
-	id_tag = "syndie_cargo_left_shuttle_pump"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/syndicate_base/cargo)
 "hYB" = (
 /obj/structure/sink/directional/south,
 /turf/simulated/floor/plasteel{
@@ -16279,6 +16246,18 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/prison)
+"hZP" = (
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
+"hZS" = (
+/obj/machinery/door/airlock/external{
+	id_tag = "s_docking_airlock";
+	name = "Shuttle Hatch";
+	req_access = list(31)
+	},
+/obj/structure/fans/tiny,
+/turf/simulated/floor/shuttle,
+/area/shuttle/supply)
 "iac" = (
 /obj/effect/turf_decal/stripes/black,
 /obj/effect/turf_decal/stripes/black{
@@ -16445,17 +16424,6 @@
 	},
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
-"ieJ" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/table,
-/obj/structure/sign/poster/contraband/random{
-	pixel_x = 30
-	},
-/obj/item/reagent_containers/cup/soda_cans/beer,
-/turf/simulated/floor/wood{
-	icon_state = "fancy-wood-oak"
-	},
-/area/centcom/syndicate_base)
 "ieK" = (
 /obj/structure/chair/comfy/red{
 	dir = 8
@@ -16626,14 +16594,6 @@
 /obj/structure/flora/rock/jungle,
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
-"ijo" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/mapping_helpers/turfs/damage,
-/obj/machinery/atmospherics/unary/portables_connector{
-	dir = 8
-	},
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/centcom/vox_station)
 "ijs" = (
 /obj/structure/chair/comfy/lime,
 /turf/simulated/floor/shuttle{
@@ -16920,12 +16880,6 @@
 /obj/structure/sink/directional/north,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/evacuation)
-"iqP" = (
-/obj/machinery/atmospherics/unary/cryo_cell,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/zone/three)
 "irm" = (
 /obj/effect/turf_decal/siding{
 	color = "#444444";
@@ -17137,24 +17091,6 @@
 	icon_state = "arrivalcorner"
 	},
 /area/centcom/central_command_areas/evacuation)
-"ivU" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 8;
-	frequency = 1331;
-	id_tag = "ninja_pump_right"
-	},
-/obj/machinery/access_button{
-	command = "cycle_interior";
-	frequency = 1331;
-	master_tag = "ninja_airlock_right";
-	name = "interior access button";
-	pixel_x = -25;
-	pixel_y = 25
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor13"
-	},
-/area/shuttle/ninja)
 "iwt" = (
 /obj/machinery/syndiepad/admin/loadpad,
 /turf/simulated/floor/plasteel{
@@ -17173,6 +17109,16 @@
 /obj/item/book/manual,
 /turf/simulated/floor/carpet/black,
 /area/centcom/wizard_station)
+"iwJ" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 9
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "darkbluealtstrip"
+	},
+/area/shuttle/explorer_ship)
 "iwS" = (
 /turf/simulated/wall/indestructible/reinforced,
 /area/centcom/central_command_areas/zone/two)
@@ -17545,12 +17491,6 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/ninja/outpost)
-"iDy" = (
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "iDM" = (
 /obj/structure/sign/poster/official/random{
 	pixel_x = -32
@@ -17955,6 +17895,11 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
+"iML" = (
+/obj/structure/shuttle/engine/propulsion,
+/obj/structure/lattice/catwalk,
+/turf/simulated/floor/plating/airless,
+/area/shuttle/explorer_ship)
 "iMX" = (
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/plasteel{
@@ -18352,6 +18297,24 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/shuttle/trade/sol)
+"iXh" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 4;
+	frequency = 1331;
+	id_tag = "ninja_pump_left"
+	},
+/obj/machinery/access_button{
+	command = "cycle_interior";
+	frequency = 1331;
+	master_tag = "ninja_airlock_left";
+	name = "interior access button";
+	pixel_x = 23;
+	pixel_y = 25
+	},
+/turf/simulated/floor/shuttle{
+	icon_state = "floor13"
+	},
+/area/shuttle/ninja)
 "iXj" = (
 /obj/machinery/door/poddoor/shutters/invincible{
 	id_tag = "CC_space_jail_cell";
@@ -18388,15 +18351,6 @@
 	icon_state = "grimy"
 	},
 /area/centcom/central_command_areas/zone/two)
-"iXF" = (
-/obj/structure/sign/poster/official/help_others{
-	pixel_y = 32
-	},
-/obj/machinery/atmospherics/unary/thermomachine/freezer/upgraded,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/special_operations)
 "iXI" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
@@ -18414,26 +18368,6 @@
 	icon_state = "freezerfloor"
 	},
 /area/centcom/central_command_areas/prison)
-"iYA" = (
-/obj/structure/table/wood/fancy/red,
-/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = -5
-	},
-/turf/simulated/floor/carpet/red,
-/area/centcom/ussp/secretariat)
-"iZX" = (
-/obj/machinery/atmospherics/unary/tank/air{
-	dir = 8
-	},
-/obj/effect/turf_decal/stripes/black{
-	dir = 8
-	},
-/turf/simulated/floor/shuttle{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "podfloor_dark"
-	},
-/area/shuttle/administration)
 "jaY" = (
 /obj/machinery/vending/nta/ertarmory/green/cc_jail,
 /turf/simulated/floor/wood,
@@ -18919,13 +18853,6 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/syndicate_base)
-"jks" = (
-/obj/structure/chair/comfy/shuttle/dark{
-	dir = 1;
-	layer = 3.4
-	},
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "jkv" = (
 /obj/structure/chair/comfy/brown{
 	color = "#FF3300";
@@ -19213,6 +19140,12 @@
 	},
 /turf/simulated/floor/indestructible/asteroid,
 /area/centcom/syndicate_base/outside)
+"joB" = (
+/obj/machinery/atmospherics/components/unary/cryo_cell,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "joH" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/effect/mapping_helpers/turfs/damage,
@@ -21927,6 +21860,17 @@
 	icon_state = "floor3"
 	},
 /area/shuttle/syndicate)
+"ksz" = (
+/obj/machinery/portable_atmospherics/canister/oxygen{
+	name = "Canister: \[O2] (CRYO)"
+	},
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	name = "Connector Port (Air Supply)"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/special_operations)
 "ksB" = (
 /obj/effect/turf_decal/siding/wood,
 /obj/effect/turf_decal/siding/wood/corner{
@@ -22539,17 +22483,6 @@
 	icon_state = "fancy-wood-oak"
 	},
 /area/centcom/syndicate_base/elite_squad)
-"kHd" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "kHn" = (
 /turf/simulated/floor/wood{
 	icon_state = "fancy-wood-oak"
@@ -22609,6 +22542,13 @@
 	},
 /turf/simulated/floor/carpet/cyan,
 /area/centcom/central_command_areas/zone/two)
+"kJe" = (
+/obj/item/gps/ruin{
+	gpstag = "NT Pod Ship";
+	pixel_y = -32
+	},
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
 "kJh" = (
 /obj/structure/curtain/black{
 	pixel_y = -32
@@ -23006,9 +22946,6 @@
 /obj/item/book/manual,
 /turf/simulated/floor/carpet/black,
 /area/centcom/wizard_station)
-"kSa" = (
-/turf/simulated/wall/shuttle,
-/area/shuttle/explorer_ship)
 "kSk" = (
 /obj/machinery/vending/cigarette/free,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
@@ -23121,6 +23058,15 @@
 	},
 /turf/simulated/floor/carpet/blue,
 /area/shuttle/trade/sol)
+"kUX" = (
+/obj/item/deck/cards/syndicate{
+	pixel_x = -6;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/glass/bottle/rum,
+/obj/structure/table/wood/poker,
+/turf/simulated/floor/carpet/black,
+/area/centcom/syndicate_base)
 "kVb" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
@@ -23663,6 +23609,28 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base/outside)
+"lfF" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -5
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -8;
+	pixel_y = -6
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = 11;
+	pixel_y = 13
+	},
+/obj/item/reagent_containers/cup/glass/bottle/vodka,
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/structure/sign/poster/contraband/random{
+	pixel_x = -32
+	},
+/turf/simulated/floor/carpet/black,
+/area/centcom/syndicate_base/prison)
 "lfP" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/toy/prize/seraph{
@@ -23696,6 +23664,32 @@
 	icon_state = "darkred"
 	},
 /area/centcom/syndicate_base/elite_squad)
+"lgj" = (
+/obj/structure/closet/secure_closet/personal/cabinet{
+	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
+	req_access = list(114)
+	},
+/obj/item/door_remote/centcomm,
+/obj/item/clothing/head/beret/centcom/captain,
+/obj/item/clothing/under/rank/centcom/captain,
+/obj/item/clothing/shoes/centcom{
+	desc = null;
+	name = "Dress shoes"
+	},
+/obj/item/clothing/gloves/color/white,
+/obj/item/storage/box/survival/centcomofficer,
+/obj/item/radio/headset/centcom,
+/obj/item/clothing/glasses/hud/security/sunglasses/aviators,
+/obj/item/clothing/accessory/holster,
+/obj/item/storage/backpack/satcheldeluxe,
+/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = 10;
+	pixel_y = 12
+	},
+/obj/item/megaphone,
+/turf/simulated/floor/carpet/black,
+/area/centcom/central_command_areas/zone/two)
 "lgR" = (
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/simulated/floor/plasteel{
@@ -23995,6 +23989,12 @@
 	},
 /turf/simulated/floor/shuttle,
 /area/shuttle/transport)
+"llY" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/shuttle/explorer_ship)
 "lmc" = (
 /obj/item/flag/species/skrell,
 /turf/simulated/floor/plasteel{
@@ -24370,11 +24370,11 @@
 	icon_state = "darkbluealtstrip"
 	},
 /area/centcom/central_command_areas/zone/two)
-"lws" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 8;
+"lwn" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 4;
 	frequency = 1331;
-	id_tag = "syndie_cargo_right_shuttle_pump"
+	id_tag = "syndie_cargo_left_shuttle_pump"
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -24915,6 +24915,23 @@
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/control)
+"lJO" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small,
+/obj/machinery/portable_atmospherics/canister/toxins,
+/obj/structure/window/plasmareinforced{
+	dir = 1
+	},
+/obj/machinery/door/window/westright{
+	name = "Mechanic's Desk";
+	req_access = list(70);
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "warning";
+	dir = 9
+	},
+/area/shuttle/explorer_ship)
 "lJP" = (
 /obj/machinery/light{
 	dir = 8
@@ -25050,6 +25067,20 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/shuttle/vox)
+"lMg" = (
+/obj/machinery/door_control{
+	desc = "A remote control-switch for the pod doors.";
+	id = "hangarshuttlebay4";
+	name = "Pod Door Control";
+	pixel_x = 26;
+	use_power = 0
+	},
+/obj/structure/spacepoddoor{
+	dir = 4;
+	luminosity = 3
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/shuttle/explorer_ship)
 "lMh" = (
 /obj/effect/turf_decal/stripes/line{
 	icon = 'icons/turf/floors.dmi';
@@ -25089,6 +25120,16 @@
 /obj/machinery/vending/suitdispenser,
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
+"lMV" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 8;
+	frequency = 1331;
+	id_tag = "admin_s_pump"
+	},
+/turf/simulated/floor/shuttle{
+	icon_state = "vfloor"
+	},
+/area/shuttle/administration)
 "lNn" = (
 /obj/structure/chair/sofa/left{
 	dir = 4
@@ -26395,6 +26436,17 @@
 /obj/structure/table/wood,
 /turf/simulated/floor/carpet/black,
 /area/centcom/wizard_station)
+"mrc" = (
+/obj/effect/decal/cleanable/dust,
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "mrg" = (
 /obj/machinery/door/window/brigdoor{
 	dir = 1
@@ -26964,6 +27016,22 @@
 	},
 /turf/simulated/floor/plating,
 /area/centcom/syndicate_base/elite_squad)
+"mCB" = (
+/obj/structure/chair/comfy/shuttle/dark{
+	dir = 4;
+	layer = 3.4;
+	pixel_x = -7
+	},
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 6
+	},
+/obj/effect/decal/cleanable/dust,
+/turf/simulated/floor/plasteel{
+	dir = 6;
+	icon_state = "warndarkgreyred"
+	},
+/area/shuttle/explorer_ship)
 "mCQ" = (
 /obj/structure/urinal{
 	pixel_y = 32
@@ -27930,12 +27998,6 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/two)
-"mYa" = (
-/obj/machinery/atmospherics/unary/tank/nitrogen{
-	dir = 8
-	},
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/shuttle/vox)
 "mYk" = (
 /obj/structure/grille,
 /obj/structure/window/reinforced/polarized{
@@ -28162,17 +28224,6 @@
 	},
 /turf/simulated/floor/shuttle,
 /area/shuttle/supply)
-"ncQ" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/obj/machinery/atmospherics/unary/tank/air{
-	dir = 1
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "floor4"
-	},
-/area/shuttle/syndicate)
 "ncR" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -28429,6 +28480,13 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
+"njr" = (
+/obj/structure/chair/comfy/shuttle/dark{
+	dir = 1;
+	layer = 3.4
+	},
+/turf/simulated/floor/pod/light,
+/area/shuttle/explorer_ship)
 "njt" = (
 /obj/effect/turf_decal/tile{
 	alpha = 128;
@@ -29427,11 +29485,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating/nitrogen,
 /area/centcom/vox_station)
-"nEK" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/bottle/wine,
-/turf/simulated/floor/carpet,
-/area/centcom/syndicate_base/infiltrators)
 "nEN" = (
 /obj/effect/baseturf_helper/asteroid/snow{
 	baseturf = /turf/simulated/floor/indestructible/snow;
@@ -29752,6 +29805,18 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base/elite_squad)
+"nKB" = (
+/obj/machinery/atmospherics/components/unary/tank/air/ninja{
+	dir = 1
+	},
+/turf/simulated/wall/shuttle/nosmooth/interior{
+	dir = 5;
+	icon = 'icons/turf/walls/shuttle/ninja_shuttle_wall.dmi';
+	icon_state = "ninja_walls_corners";
+	underlay_floor_icon = 'icons/turf/shuttle/floors.dmi';
+	underlay_floor_icon_state = "floor13"
+	},
+/area/shuttle/ninja)
 "nKH" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -30003,12 +30068,6 @@
 	},
 /turf/simulated/floor/plating/airless,
 /area/shuttle/pod_2)
-"nRM" = (
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/shuttle/explorer_ship)
 "nRW" = (
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/plasteel{
@@ -30468,11 +30527,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/shuttle/vox)
-"och" = (
-/obj/structure/shuttle/engine/propulsion,
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "ocs" = (
 /obj/structure/chair/sofa/right{
 	dir = 1
@@ -30540,18 +30594,6 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base/elite_squad)
-"odX" = (
-/obj/machinery/atmospherics/unary/tank/air/ninja{
-	dir = 1
-	},
-/turf/simulated/wall/shuttle/nosmooth/interior{
-	dir = 5;
-	icon = 'icons/turf/walls/shuttle/ninja_shuttle_wall.dmi';
-	icon_state = "ninja_walls_corners";
-	underlay_floor_icon = 'icons/turf/shuttle/floors.dmi';
-	underlay_floor_icon_state = "floor13"
-	},
-/area/shuttle/ninja)
 "odZ" = (
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/evacuation)
@@ -30802,17 +30844,6 @@
 	icon_state = "grimy"
 	},
 /area/centcom/syndicate_base)
-"okQ" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/obj/structure/dispenser/oxygen,
-/turf/simulated/floor/plasteel{
-	icon_state = "warning";
-	dir = 5
-	},
-/area/shuttle/explorer_ship)
 "okZ" = (
 /turf/simulated/floor/carpet/red,
 /area/centcom/ninja/outpost)
@@ -31447,12 +31478,15 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
-"oyF" = (
-/obj/machinery/door/airlock/command/glass{
-	name = "Space Expedition Storage";
-	req_access = list(18,48,70)
+"ozy" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 4
 	},
-/turf/simulated/floor/pod/dark,
+/turf/simulated/floor/plasteel{
+	dir = 6;
+	icon_state = "darkyellowaltstrip"
+	},
 /area/shuttle/explorer_ship)
 "ozS" = (
 /obj/structure/sign/poster/contraband/hacking_guide{
@@ -32229,12 +32263,6 @@
 	icon_state = "bot"
 	},
 /area/shuttle/escape)
-"oPG" = (
-/turf/simulated/floor/plasteel{
-	dir = 5;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "oPI" = (
 /obj/effect/decal/syndie_logo{
 	icon_state = "logo19"
@@ -32343,6 +32371,14 @@
 	icon_state = "darkred"
 	},
 /area/centcom/syndicate_base/infiltrators)
+"oTc" = (
+/obj/structure/table/wood/fancy/red,
+/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -5
+	},
+/turf/simulated/floor/carpet/red,
+/area/centcom/ussp/secretariat)
 "oTf" = (
 /obj/structure/grille,
 /obj/structure/window/full/shuttle,
@@ -32861,6 +32897,14 @@
 	icon_state = "dark"
 	},
 /area/centcom/syndicate_base/control)
+"peD" = (
+/obj/structure/shuttle/engine/heater{
+	dir = 4;
+	icon_state = "heater3x3_side_inv"
+	},
+/obj/structure/lattice/catwalk,
+/turf/simulated/floor/plating/airless,
+/area/shuttle/explorer_ship)
 "pff" = (
 /obj/machinery/pdapainter,
 /obj/structure/curtain/black{
@@ -33222,16 +33266,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_base/control)
-"pre" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	dir = 8;
-	frequency = 1331;
-	id_tag = "admin_s_pump"
-	},
-/turf/simulated/floor/shuttle{
-	icon_state = "vfloor"
-	},
-/area/shuttle/administration)
 "prf" = (
 /obj/machinery/door/airlock/shuttle{
 	id_tag = "s_docking_airlock";
@@ -33827,15 +33861,6 @@
 	icon_state = "fancy-wood-cherry"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"pFM" = (
-/obj/machinery/atmospherics/unary/tank/nitrogen{
-	dir = 4
-	},
-/obj/effect/mapping_helpers/turfs/damage,
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/turf_decal/box/red,
-/turf/simulated/floor/plating/nitrogen,
-/area/centcom/vox_station)
 "pFP" = (
 /obj/machinery/vending/boozeomat,
 /turf/simulated/floor/wood,
@@ -35013,6 +35038,11 @@
 	icon_state = "navybluealt"
 	},
 /area/centcom/central_command_areas/special_operations)
+"qik" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/bottle/wine,
+/turf/simulated/floor/carpet,
+/area/centcom/syndicate_base/infiltrators)
 "qim" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -35163,6 +35193,13 @@
 	},
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base)
+"qla" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+	dir = 4
+	},
+/turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
+/area/shuttle/vox)
 "qlu" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -35343,28 +35380,6 @@
 	},
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
-"qoX" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = -8;
-	pixel_y = -6
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = 11;
-	pixel_y = 13
-	},
-/obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/structure/sign/poster/contraband/random{
-	pixel_x = -32
-	},
-/turf/simulated/floor/carpet/black,
-/area/centcom/syndicate_base/prison)
 "qpx" = (
 /obj/machinery/light,
 /obj/machinery/suit_storage_unit/centcom/director,
@@ -35791,6 +35806,18 @@
 	icon_state = "darkgrey"
 	},
 /area/shuttle/administration)
+"qys" = (
+/obj/effect/decal/cleanable/dust,
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 4
+	},
+/obj/structure/reagent_dispensers/fueltank,
+/turf/simulated/floor/plasteel{
+	icon_state = "warning";
+	dir = 9
+	},
+/area/shuttle/explorer_ship)
 "qyL" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -36197,6 +36224,12 @@
 	icon_state = "darkgreynavyblue"
 	},
 /area/centcom/central_command_areas/special_operations)
+"qFs" = (
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "qFF" = (
 /obj/structure/chair/stool/bar{
 	dir = 4
@@ -37506,12 +37539,6 @@
 /obj/item/reagent_containers/food/snacks/doshik,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/centcom/vox_station)
-"rjr" = (
-/obj/machinery/atmospherics/unary/portables_connector{
-	dir = 8
-	},
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/shuttle/vox)
 "rjt" = (
 /obj/structure/chair/sofa/left{
 	dir = 4
@@ -37607,21 +37634,6 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/special_operations)
-"rkP" = (
-/obj/structure/chair/comfy/shuttle/dark{
-	dir = 8;
-	layer = 3.4;
-	pixel_x = 6
-	},
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 10
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "rkV" = (
 /obj/structure/fans/tiny/invisible,
 /turf/simulated/floor/plasteel{
@@ -38357,14 +38369,6 @@
 "ryR" = (
 /turf/simulated/floor/light/colour_cycle/dancefloor_b,
 /area/centcom/central_command_areas/zone/three)
-"rzs" = (
-/obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/item/syndicatedetonator{
-	pixel_x = 4
-	},
-/obj/structure/table/wood/poker,
-/turf/simulated/floor/carpet/black,
-/area/centcom/syndicate_base)
 "rzx" = (
 /obj/machinery/conveyor{
 	id = "CC_crate";
@@ -38553,24 +38557,6 @@
 /obj/item/flag/species/vox,
 /turf/simulated/floor/mineral/plastitanium/nitrogen,
 /area/centcom/vox_station)
-"rDJ" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
-/obj/machinery/vending/wallmed{
-	pixel_x = 25
-	},
-/obj/effect/decal/cleanable/dust,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/obj/machinery/portable_atmospherics/canister/oxygen,
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "rDS" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plasteel{
@@ -38688,6 +38674,14 @@
 /obj/item/flashlight/lantern,
 /turf/simulated/floor/carpet/red,
 /area/centcom/syndicate_base/control)
+"rHj" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	frequency = 1331;
+	id_tag = "vox_west_vent"
+	},
+/turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
+/area/shuttle/vox)
 "rHo" = (
 /obj/structure/mopbucket,
 /obj/item/mop,
@@ -39433,17 +39427,6 @@
 	icon_state = "light-fancy-wood"
 	},
 /area/centcom/syndicate_base/control)
-"rWb" = (
-/obj/effect/decal/cleanable/dust,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "rWg" = (
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -39659,6 +39642,17 @@
 	icon_state = "podfloor_dark"
 	},
 /area/shuttle/administration)
+"saJ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "sbc" = (
 /obj/structure/closet/secure_closet/guncabinet{
 	layer = 2.9;
@@ -39722,18 +39716,6 @@
 /obj/machinery/light/small,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/infiltrators)
-"scE" = (
-/obj/item/reagent_containers/cup/bucket/wooden/shit{
-	pixel_x = 9;
-	pixel_y = -2
-	},
-/obj/item/paper/crumpled{
-	pixel_x = -9;
-	pixel_y = 2
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel/dark,
-/area/centcom/vox_station)
 "scN" = (
 /turf/simulated/floor/plasteel{
 	dir = 9;
@@ -39744,14 +39726,6 @@
 /obj/machinery/vending/suitdispenser,
 /turf/simulated/floor/carpet/black,
 /area/centcom/syndicate_base/infiltrators)
-"sdn" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 8;
-	icon_state = "heater3x3"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "sdw" = (
 /obj/effect/turf_decal/delivery/white/hollow,
 /turf/simulated/floor/plasteel{
@@ -40389,15 +40363,6 @@
 	icon_state = "floor4"
 	},
 /area/shuttle/syndicate_sit)
-"stP" = (
-/obj/machinery/door/airlock/external{
-	id_tag = "s_docking_airlock";
-	name = "Shuttle Hatch";
-	req_access = list(31)
-	},
-/obj/structure/fans/tiny,
-/turf/simulated/floor/shuttle,
-/area/shuttle/supply)
 "sub" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -40507,17 +40472,6 @@
 "swP" = (
 /turf/simulated/wall/indestructible/iron,
 /area/centcom/syndicate_base/infiltrators)
-"swV" = (
-/obj/machinery/door/poddoor/multi_tile/three_tile_hor{
-	use_power = 0;
-	id_tag = "hangarshuttlebay4"
-	},
-/obj/structure/spacepoddoor{
-	dir = 4;
-	luminosity = 3
-	},
-/turf/simulated/floor/plasteel/dark,
-/area/shuttle/explorer_ship)
 "sxa" = (
 /obj/machinery/computer/shuttle/sit,
 /turf/simulated/floor/carpet,
@@ -40684,11 +40638,6 @@
 	name = "floor"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"sBt" = (
-/obj/machinery/iv_drip,
-/obj/machinery/hologram/holopad,
-/turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
-/area/centcom/vox_station)
 "sBu" = (
 /obj/machinery/light{
 	dir = 8
@@ -40907,18 +40856,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/nitrogen/pink,
 /area/shuttle/vox)
-"sGC" = (
-/obj/effect/decal/cleanable/dust,
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/obj/structure/reagent_dispensers/fueltank,
-/turf/simulated/floor/plasteel{
-	icon_state = "warning";
-	dir = 9
-	},
-/area/shuttle/explorer_ship)
 "sGZ" = (
 /obj/effect/turf_decal/delivery/white/hollow,
 /obj/mecha/combat/durand/rover/loaded,
@@ -41161,13 +41098,29 @@
 /obj/structure/flora/junglebush,
 /turf/simulated/floor/indestructible/grass,
 /area/centcom/syndicate_base/outside)
-"sMP" = (
+"sNf" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/portables_connector{
-	dir = 1
+/obj/effect/decal/cleanable/dust,
+/obj/machinery/light/small,
+/obj/structure/rack,
+/obj/item/weldingtool,
+/obj/item/weldingtool,
+/obj/item/clothing/head/welding/bigbrother,
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "warning"
 	},
-/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
-/area/shuttle/vox)
+/area/shuttle/explorer_ship)
+"sNi" = (
+/obj/effect/decal/cleanable/dust,
+/obj/structure/sign/nosmoking_1{
+	pixel_x = -32
+	},
+/turf/simulated/floor/plasteel{
+	dir = 10;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "sNl" = (
 /obj/machinery/computer/shuttle/sit,
 /turf/simulated/floor/carpet/black,
@@ -41240,23 +41193,6 @@
 /obj/structure/flora/ausbushes/brflowers,
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"sQG" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/light/small,
-/obj/machinery/portable_atmospherics/canister/toxins,
-/obj/structure/window/plasmareinforced{
-	dir = 1
-	},
-/obj/machinery/door/window/westright{
-	name = "Mechanic's Desk";
-	req_access = list(70);
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "warning";
-	dir = 9
-	},
-/area/shuttle/explorer_ship)
 "sRh" = (
 /obj/machinery/door_control/secure{
 	id = "SyndFB_prison_stroll_blast";
@@ -41465,6 +41401,22 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/three)
+"sUn" = (
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 4
+	},
+/obj/machinery/cell_charger,
+/obj/structure/table/reinforced,
+/obj/item/stock_parts/cell/high,
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "warndarkgreyred"
+	},
+/area/shuttle/explorer_ship)
 "sUy" = (
 /obj/structure/table,
 /obj/machinery/embedded_controller/radio/airlock/access_controller{
@@ -41508,6 +41460,18 @@
 /obj/item/flashlight/lamp,
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/zone/three)
+"sVo" = (
+/obj/structure/table/wood/poker,
+/obj/item/deck/cards/syndicate{
+	pixel_x = 3;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/glass/bottle/vodka,
+/obj/structure/curtain/open/shower/security,
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/centcom/syndicate_base)
 "sVy" = (
 /obj/structure/table/reinforced,
 /obj/item/reagent_containers/food/snacks/sliceable/birthdaycake,
@@ -41882,16 +41846,6 @@
 	icon_state = "fancy-wood-oak-broken7"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"tcD" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 9
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "tcH" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 8
@@ -41943,17 +41897,6 @@
 /obj/structure/flora/grass/both,
 /turf/simulated/floor/indestructible/snow,
 /area/centcom/ninja/outside)
-"tdy" = (
-/obj/machinery/portable_atmospherics/canister/oxygen{
-	name = "Canister: \[O2] (CRYO)"
-	},
-/obj/machinery/atmospherics/unary/portables_connector{
-	name = "Connector Port (Air Supply)"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/special_operations)
 "tdC" = (
 /obj/structure/table/wood,
 /turf/simulated/floor/plating{
@@ -42113,6 +42056,15 @@
 	},
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_base/elite_squad)
+"tgW" = (
+/obj/structure/light_fake/spot{
+	dir = 8
+	},
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+	dir = 4
+	},
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/centcom/vox_station)
 "tgY" = (
 /obj/item/twohanded/required/kirbyplants{
 	icon_state = "plant-30"
@@ -42398,136 +42350,6 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base/infiltrators)
-"tmX" = (
-/obj/structure/rack/holorack,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/suit/armor/heavy,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/shoes/combat/swat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/item/clothing/gloves/combat,
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/obj/structure/window/reinforced,
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "beret_hos_black";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "beret_hos_black";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/purple{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/purple{
-	name = "beret"
-	},
-/obj/item/clothing/head/fedora{
-	icon_state = "wfedora"
-	},
-/obj/item/clothing/head/fedora{
-	icon_state = "wfedora"
-	},
-/obj/item/clothing/head/fedora,
-/obj/item/clothing/head/fedora,
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "officerberet";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	icon_state = "officerberet";
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/sigholt{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/elo{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/elo{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/eng{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/eng{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/durathread{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/durathread{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/navy{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer/navy{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/officer{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/captain{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/centcom/captain{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/ce{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/ce{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/atmos{
-	name = "beret"
-	},
-/obj/item/clothing/head/beret/atmos{
-	name = "beret"
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/centcom/central_command_areas/supply)
 "tnc" = (
 /obj/structure/curtain/open/shower/centcom,
 /turf/simulated/wall/indestructible/fakeglass,
@@ -42837,15 +42659,6 @@
 	icon_state = "darkjail"
 	},
 /area/centcom/syndicate_base/prison)
-"tuD" = (
-/obj/item/deck/cards/syndicate{
-	pixel_x = -6;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/cup/glass/bottle/rum,
-/obj/structure/table/wood/poker,
-/turf/simulated/floor/carpet/black,
-/area/centcom/syndicate_base)
 "tuK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/curtain/black{
@@ -42897,6 +42710,25 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base)
+"txg" = (
+/obj/effect/turf_decal/tile/neutral{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/neutral{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/neutral,
+/obj/structure/table/wood/fancy/royalblack,
+/obj/item/reagent_containers/cup/glass/bottle/wine,
+/obj/item/reagent_containers/cup/glass/drinkingglass,
+/turf/simulated/floor/shuttle{
+	icon = 'icons/turf/floors.dmi';
+	icon_state = "dark"
+	},
+/area/shuttle/administration)
 "txk" = (
 /obj/effect/turf_decal/stripes/gold{
 	dir = 9
@@ -44304,14 +44136,6 @@
 	},
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base/elite_squad)
-"tYX" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 4;
-	icon_state = "heater3x3"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "tZe" = (
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/three)
@@ -44409,6 +44233,14 @@
 	icon_state = "darkfull"
 	},
 /area/centcom/syndicate_base)
+"ucA" = (
+/obj/machinery/atmospherics/components/unary/cryo_cell/upgraded{
+	layer = 3.5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/special_operations)
 "udj" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/portable_atmospherics/canister/nitrogen{
@@ -44823,6 +44655,11 @@
 /obj/effect/turf_decal/delivery/white/hollow,
 /turf/simulated/floor/mineral/plastitanium,
 /area/centcom/syndicate_base/elite_squad)
+"umX" = (
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/shuttle/explorer_ship)
 "unf" = (
 /obj/machinery/suit_storage_unit/syndicate{
 	magboots_type = /obj/item/clothing/shoes/magboots/syndie
@@ -44836,18 +44673,6 @@
 	icon_state = "darkyellowaltstrip"
 	},
 /area/centcom/syndicate_base/control)
-"unz" = (
-/obj/item/reagent_containers/cup/bottle/nutrient/ez,
-/obj/item/reagent_containers/spray/pestspray,
-/obj/item/reagent_containers/cup/bottle/nutrient/ez,
-/obj/item/reagent_containers/cup/bottle/nutrient/ez,
-/obj/item/reagent_containers/spray/pestspray,
-/obj/item/clothing/gloves/botanic_leather,
-/obj/structure/table/reinforced,
-/turf/simulated/floor/plasteel{
-	icon_state = "freezerfloor"
-	},
-/area/centcom/central_command_areas/prison)
 "unC" = (
 /obj/machinery/door_control/secure{
 	id = "CC_supply_space";
@@ -45306,6 +45131,32 @@
 	icon_state = "darkyellowalt"
 	},
 /area/centcom/syndicate_base/cargo)
+"uxC" = (
+/obj/structure/rack/holorack,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "uxM" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -45514,6 +45365,12 @@
 	icon_state = "freezerfloor"
 	},
 /area/centcom/syndicate_base)
+"uCm" = (
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "uDd" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -45551,6 +45408,17 @@
 	icon_state = "redfull"
 	},
 /area/centcom/central_command_areas/zone/three)
+"uDD" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 1
+	},
+/turf/simulated/floor/shuttle{
+	icon_state = "floor4"
+	},
+/area/shuttle/syndicate)
 "uDQ" = (
 /obj/structure/window/reinforced{
 	armor = list("melee"=100,"bullet"=100,"laser"=0,"energy"=0,"bomb"=25,"bio"=100,"fire"=80,"acid"=100);
@@ -45905,6 +45773,18 @@
 	icon_state = "fancy-wood-birch"
 	},
 /area/shuttle/trade/sol)
+"uMp" = (
+/obj/machinery/atmospherics/components/unary/tank/air{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/black{
+	dir = 8
+	},
+/turf/simulated/floor/shuttle{
+	icon = 'icons/turf/floors.dmi';
+	icon_state = "podfloor_dark"
+	},
+/area/shuttle/administration)
 "uMr" = (
 /obj/machinery/computer/cryopod{
 	pixel_y = 32
@@ -46090,6 +45970,14 @@
 	icon_state = "Dark"
 	},
 /area/shuttle/funeral)
+"uPR" = (
+/obj/structure/shuttle/engine/heater{
+	dir = 4;
+	icon_state = "heater3x3"
+	},
+/obj/structure/lattice/catwalk,
+/turf/simulated/floor/plating/airless,
+/area/shuttle/explorer_ship)
 "uQe" = (
 /obj/structure/flora/grass/jungle,
 /obj/structure/flora/ausbushes/brflowers,
@@ -46418,22 +46306,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/zone/one)
-"uWC" = (
-/obj/structure/chair/comfy/shuttle/dark{
-	dir = 4;
-	layer = 3.4;
-	pixel_x = -7
-	},
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 6
-	},
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "warndarkgreyred"
-	},
-/area/shuttle/explorer_ship)
 "uWE" = (
 /obj/structure/chair/wood{
 	dir = 8
@@ -46931,6 +46803,16 @@
 	icon_state = "floor4"
 	},
 /area/shuttle/syndicate)
+"vhF" = (
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "darkyellowaltstrip"
+	},
+/area/shuttle/explorer_ship)
 "vhP" = (
 /obj/machinery/door/firedoor,
 /obj/effect/turf_decal/delivery,
@@ -47110,15 +46992,6 @@
 /obj/item/pen,
 /turf/simulated/floor/carpet,
 /area/centcom/central_command_areas/zone/three)
-"vlN" = (
-/obj/machinery/atmospherics/unary/tank/air{
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/syndicate_base/cargo)
 "vlQ" = (
 /turf/simulated/floor/plasteel{
 	dir = 5;
@@ -47134,6 +47007,24 @@
 	},
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
+"vlZ" = (
+/obj/structure/sign/poster/official/help_others{
+	pixel_y = 32
+	},
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/upgraded,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/special_operations)
+"vmy" = (
+/obj/machinery/atmospherics/components/unary/tank/nitrogen{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/turfs/damage,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/box/red,
+/turf/simulated/floor/plating/nitrogen,
+/area/centcom/vox_station)
 "vmC" = (
 /obj/structure/railing{
 	dir = 4
@@ -47295,6 +47186,39 @@
 	icon_state = "light-fancy-wood"
 	},
 /area/centcom/syndicate_base/control)
+"vqb" = (
+/obj/structure/table,
+/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
+/obj/item/reagent_containers/syringe/bioterror{
+	pixel_x = -5;
+	pixel_y = -3
+	},
+/obj/item/reagent_containers/syringe/capulettium_plus{
+	pixel_x = -5
+	},
+/obj/item/reagent_containers/syringe/gluttony{
+	pixel_x = -5;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/syringe/lethal{
+	pixel_x = -5;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/syringe/pancuronium{
+	pixel_x = -5;
+	pixel_y = 9
+	},
+/obj/item/reagent_containers/syringe/sarin{
+	pixel_x = -5;
+	pixel_y = 12
+	},
+/obj/item/reagent_containers/cup/bottle/mutagen{
+	pixel_y = 6
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkfull"
+	},
+/area/centcom/syndicate_base/prison)
 "vqd" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -47468,6 +47392,22 @@
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/carpet/black,
 /area/centcom/central_command_areas/zone/two)
+"vuh" = (
+/obj/structure/spacepoddoor{
+	dir = 4;
+	luminosity = 3
+	},
+/obj/docking_port/mobile{
+	id = "explorer_ship";
+	width = 9;
+	height = 14;
+	dwidth = 4;
+	roundstart_move = "explorer_ship_home";
+	preferred_direction = 4;
+	port_direction = 4
+	},
+/turf/simulated/floor/plasteel/dark,
+/area/shuttle/explorer_ship)
 "vui" = (
 /obj/machinery/computer/card,
 /obj/structure/railing,
@@ -47634,6 +47574,17 @@
 	icon = 'icons/turf/walls/shuttle/gray_shuttle_wall.dmi'
 	},
 /area/shuttle/syndicate_elite)
+"vzq" = (
+/obj/machinery/portable_atmospherics/canister/oxygen{
+	name = "Canister: \[O2] (CRYO)"
+	},
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	name = "Connector Port (Air Supply)"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "vzH" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/flag/species/vox,
@@ -47658,14 +47609,6 @@
 	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/three)
-"vAi" = (
-/obj/structure/shuttle/engine/heater{
-	dir = 4;
-	icon_state = "heater3x3_side_inv"
-	},
-/obj/structure/lattice/catwalk,
-/turf/simulated/floor/plating/airless,
-/area/shuttle/explorer_ship)
 "vAm" = (
 /obj/effect/turf_decal/delivery/white,
 /obj/machinery/access_button{
@@ -47973,14 +47916,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/bridge)
-"vIu" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
-	frequency = 1331;
-	id_tag = "vox_west_vent"
-	},
-/turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
-/area/shuttle/vox)
 "vIw" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1
@@ -49000,15 +48935,6 @@
 	icon_state = "darkgrey"
 	},
 /area/centcom/syndicate_base)
-"wfY" = (
-/obj/machinery/atmospherics/unary/tank/air{
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 1;
-	icon_state = "darkyellowalt"
-	},
-/area/centcom/syndicate_base/cargo)
 "wgc" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
@@ -49149,6 +49075,20 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/special_operations)
+"wmG" = (
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
+	dir = 1;
+	frequency = 1331;
+	id_tag = "synd_pump_bottom"
+	},
+/turf/simulated/floor/shuttle{
+	icon = 'icons/turf/floors.dmi';
+	icon_state = "dark"
+	},
+/area/shuttle/syndicate)
 "wmI" = (
 /obj/structure/chair/comfy/shuttle,
 /obj/machinery/light{
@@ -49291,16 +49231,6 @@
 	},
 /turf/simulated/floor/shuttle,
 /area/shuttle/pod_2)
-"wrr" = (
-/obj/effect/decal/cleanable/dust,
-/obj/structure/sign/nosmoking_1{
-	pixel_x = -32
-	},
-/turf/simulated/floor/plasteel{
-	dir = 10;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "wrs" = (
 /obj/structure/window/reinforced{
 	dir = 1
@@ -49354,11 +49284,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/zone/three)
-"wsh" = (
-/obj/machinery/door/airlock/external,
-/obj/structure/fans/tiny,
-/turf/simulated/floor/pod/light,
-/area/shuttle/explorer_ship)
 "wsI" = (
 /obj/structure/curtain/black{
 	pixel_y = -32
@@ -49919,6 +49844,12 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/evacuation)
+"wKL" = (
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 8
+	},
+/turf/simulated/floor/mineral/plastitanium/red/nitrogen,
+/area/shuttle/vox)
 "wKZ" = (
 /obj/effect/turf_decal/siding/brown{
 	dir = 4
@@ -50122,16 +50053,6 @@
 	icon_state = "darkyellowalt"
 	},
 /area/centcom/syndicate_base/cargo)
-"wQn" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 6;
-	icon_state = "darkyellowaltstrip"
-	},
-/area/shuttle/explorer_ship)
 "wQz" = (
 /obj/structure/chair/comfy/red{
 	dir = 8
@@ -50152,16 +50073,6 @@
 	icon_state = "ninja_walls_direction"
 	},
 /area/shuttle/ninja)
-"wQJ" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 4
-	},
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "wQS" = (
 /obj/structure/flora/tree/jungle,
 /obj/structure/flora/ausbushes/sunnybush,
@@ -50291,6 +50202,11 @@
 /obj/item/storage/belt/fannypack/black,
 /turf/simulated/floor/wood/fancy/light,
 /area/centcom/central_command_areas/special_operations)
+"wTr" = (
+/obj/machinery/door/airlock/external,
+/obj/structure/fans/tiny,
+/turf/simulated/floor/pod/light,
+/area/shuttle/explorer_ship)
 "wTC" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Supply Pods Load 3";
@@ -50607,21 +50523,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow,
 /area/centcom/vox_station)
-"wZv" = (
-/obj/structure/rack/gunrack,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/bombarda/secgl,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/obj/item/gun/projectile/revolver/rocketlauncher/shmel,
-/turf/simulated/floor/plasteel{
-	dir = 4;
-	icon_state = "navybluealt"
-	},
-/area/centcom/central_command_areas/special_operations)
 "wZw" = (
 /obj/structure/rack,
 /obj/item/flashlight{
@@ -50913,6 +50814,24 @@
 "xei" = (
 /turf/simulated/floor/mineral/plastitanium/nitrogen/blue,
 /area/centcom/vox_station)
+"xeM" = (
+/obj/machinery/light/small{
+	dir = 1
+	},
+/obj/machinery/vending/wallmed{
+	pixel_x = 25
+	},
+/obj/effect/decal/cleanable/dust,
+/obj/effect/turf_decal/siding{
+	color = "#444444";
+	dir = 8
+	},
+/obj/machinery/portable_atmospherics/canister/oxygen,
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "warndarkgreyred"
+	},
+/area/shuttle/explorer_ship)
 "xeR" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Emergency Response Team";
@@ -51024,13 +50943,6 @@
 	icon_state = "floor4"
 	},
 /area/shuttle/syndicate)
-"xgP" = (
-/obj/structure/window/full/shuttle,
-/obj/structure/grille,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/shuttle/explorer_ship)
 "xgQ" = (
 /obj/structure/window/reinforced{
 	dir = 8
@@ -51744,32 +51656,6 @@
 	icon_state = "plastitanium"
 	},
 /area/shuttle/syndicate)
-"xuF" = (
-/obj/structure/closet/secure_closet/personal/cabinet{
-	armor = list("melee"=100,"bullet"=100,"laser"=100,"energy"=100,"bomb"=100,"bio"=100,"fire"=100,"acid"=100);
-	req_access = list(114)
-	},
-/obj/item/door_remote/centcomm,
-/obj/item/clothing/head/beret/centcom/captain,
-/obj/item/clothing/under/rank/centcom/captain,
-/obj/item/clothing/shoes/centcom{
-	desc = null;
-	name = "Dress shoes"
-	},
-/obj/item/clothing/gloves/color/white,
-/obj/item/storage/box/survival/centcomofficer,
-/obj/item/radio/headset/centcom,
-/obj/item/clothing/glasses/hud/security/sunglasses/aviators,
-/obj/item/clothing/accessory/holster,
-/obj/item/storage/backpack/satcheldeluxe,
-/obj/item/reagent_containers/cup/glass/bottle/vodka/badminka,
-/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
-	pixel_x = 10;
-	pixel_y = 12
-	},
-/obj/item/megaphone,
-/turf/simulated/floor/carpet/black,
-/area/centcom/central_command_areas/zone/two)
 "xuG" = (
 /obj/effect/turf_decal{
 	icon = 'icons/obj/syndie_logo.dmi';
@@ -51947,6 +51833,136 @@
 	icon_state = "darkyellowalt"
 	},
 /area/centcom/syndicate_base/cargo)
+"xxA" = (
+/obj/structure/rack/holorack,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/suit/armor/heavy,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/shoes/combat/swat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/item/clothing/gloves/combat,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced,
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "beret_hos_black";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "beret_hos_black";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/purple{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/purple{
+	name = "beret"
+	},
+/obj/item/clothing/head/fedora{
+	icon_state = "wfedora"
+	},
+/obj/item/clothing/head/fedora{
+	icon_state = "wfedora"
+	},
+/obj/item/clothing/head/fedora,
+/obj/item/clothing/head/fedora,
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "officerberet";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	icon_state = "officerberet";
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sparkyninja_beret{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/sigholt{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/elo{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/elo{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/eng{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/eng{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/durathread{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/durathread{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/navy{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer/navy{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/officer{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/captain{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/centcom/captain{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/ce{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/ce{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/atmos{
+	name = "beret"
+	},
+/obj/item/clothing/head/beret/atmos{
+	name = "beret"
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/supply)
 "xxC" = (
 /obj/structure/flora/rock/jungle,
 /obj/structure/flora/rock/jungle,
@@ -52203,6 +52219,13 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/evacuation)
+"xEM" = (
+/obj/machinery/door/airlock/command/glass{
+	name = "Space Expedition Storage";
+	req_access = list(18,48,70)
+	},
+/turf/simulated/floor/pod/dark,
+/area/shuttle/explorer_ship)
 "xEV" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 1;
@@ -52486,6 +52509,12 @@
 	icon_state = "navybluealt"
 	},
 /area/centcom/syndicate_base/control)
+"xLs" = (
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer,
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/centcom/central_command_areas/zone/three)
 "xLE" = (
 /obj/structure/dresser,
 /obj/structure/mirror/magic{
@@ -52619,25 +52648,6 @@
 	icon_state = "dark"
 	},
 /area/centcom/central_command_areas/supply)
-"xOV" = (
-/obj/effect/turf_decal/tile/neutral{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/neutral{
-	dir = 1
-	},
-/obj/effect/turf_decal/tile/neutral,
-/obj/structure/table/wood/fancy/royalblack,
-/obj/item/reagent_containers/cup/glass/bottle/wine,
-/obj/item/reagent_containers/cup/glass/drinkingglass,
-/turf/simulated/floor/shuttle{
-	icon = 'icons/turf/floors.dmi';
-	icon_state = "dark"
-	},
-/area/shuttle/administration)
 "xPb" = (
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/wood{
@@ -52834,16 +52844,6 @@
 	},
 /turf/simulated/floor/glass/reinforced,
 /area/centcom/central_command_areas/evacuation)
-"xUk" = (
-/obj/effect/turf_decal/siding{
-	color = "#444444";
-	dir = 8
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "darkbluealtstrip"
-	},
-/area/shuttle/explorer_ship)
 "xUq" = (
 /obj/structure/flora/grass/jungle,
 /obj/structure/flora/grass/jungle,
@@ -54794,7 +54794,7 @@ uZY
 uZY
 uZY
 gCR
-fUO
+tgW
 uZY
 qJv
 iNN
@@ -54883,7 +54883,7 @@ ciV
 ciV
 ciV
 ciV
-wfY
+fOC
 ciV
 lDB
 gLq
@@ -55051,7 +55051,7 @@ fCN
 fCN
 lFi
 mHK
-ijo
+hhc
 lFi
 sgP
 uso
@@ -55143,7 +55143,7 @@ vWC
 sAE
 ciV
 mss
-hYu
+lwn
 gLq
 ktr
 vHT
@@ -56854,7 +56854,7 @@ gCR
 uZY
 qDr
 vas
-scE
+fhS
 uZY
 jKn
 jKn
@@ -57682,7 +57682,7 @@ njJ
 njJ
 swP
 szX
-nEK
+qik
 txr
 tPj
 swP
@@ -59160,7 +59160,7 @@ evP
 uZY
 nSa
 eDN
-pFM
+vmy
 uZY
 lFi
 vJk
@@ -59169,7 +59169,7 @@ aPg
 aPg
 aPg
 aPg
-fzi
+qla
 obZ
 rLi
 oep
@@ -59223,7 +59223,7 @@ swP
 swP
 sfb
 swP
-ehh
+fdr
 tdC
 tBi
 tQQ
@@ -59255,8 +59255,8 @@ jkX
 sAE
 ciV
 kdD
-lws
-hLm
+fOW
+fQq
 vHT
 xhG
 ciV
@@ -59417,14 +59417,14 @@ hHd
 tNE
 pbL
 sXv
-gLn
+eYB
 tNE
 sXv
 sXv
 tdG
 aPg
 bJb
-vIu
+rHj
 cuc
 aej
 oep
@@ -59509,11 +59509,11 @@ ciV
 ciV
 ciV
 ciV
-vlN
+gpl
 ciV
 dMF
 gLq
-hLm
+fQq
 gtw
 xhG
 ciV
@@ -61488,8 +61488,8 @@ eji
 eji
 jYf
 jrY
-dsB
-sMP
+dJz
+gQm
 mpZ
 epi
 mah
@@ -62001,7 +62001,7 @@ eji
 eji
 aPg
 bHF
-doW
+hJO
 rrC
 aGL
 aGL
@@ -62325,7 +62325,7 @@ kMy
 euh
 hXg
 xNs
-ieJ
+fFm
 eTj
 keo
 vPe
@@ -62514,8 +62514,8 @@ aPg
 aPg
 aPg
 aPg
-rjr
-mYa
+wKL
+hqn
 aPg
 qhe
 hgd
@@ -62759,7 +62759,7 @@ uZY
 kxk
 cdq
 uZY
-sBt
+cTm
 iPR
 kvB
 uZY
@@ -65147,7 +65147,7 @@ keo
 suW
 keo
 xgv
-brf
+sVo
 cuJ
 keo
 xfK
@@ -65660,7 +65660,7 @@ nYK
 keo
 wPq
 xBV
-rzs
+bsK
 lWc
 wXg
 keo
@@ -66174,7 +66174,7 @@ uHa
 keo
 wNz
 xBV
-tuD
+kUX
 dDW
 nIK
 keo
@@ -66932,7 +66932,7 @@ viX
 jRM
 miW
 puD
-eMh
+wmG
 abs
 qfy
 fWc
@@ -67444,7 +67444,7 @@ xKT
 xKT
 nGh
 vhq
-ncQ
+uDD
 yiJ
 yiJ
 yiJ
@@ -76978,7 +76978,7 @@ dfm
 cja
 xho
 smv
-qoX
+lfF
 uUC
 xho
 cfK
@@ -79386,9 +79386,9 @@ mVX
 mVX
 mVX
 mVX
-vAi
-tYX
-och
+peD
+uPR
+iML
 mVX
 mVX
 mVX
@@ -79637,16 +79637,16 @@ mVX
 mVX
 mVX
 mVX
-vAi
-tYX
-och
+peD
+uPR
+iML
 mVX
 mVX
-kSa
-kSa
-kSa
-kSa
-kSa
+fhV
+fhV
+fhV
+fhV
+fhV
 mVX
 mVX
 mVX
@@ -79894,17 +79894,17 @@ mVX
 mVX
 mVX
 mVX
-kSa
-kSa
-kSa
-wsh
-kSa
-kSa
-iDy
-wrr
-sQG
-kSa
-kSa
+fhV
+fhV
+fhV
+wTr
+fhV
+fhV
+qFs
+sNi
+lJO
+fhV
+fhV
 mVX
 mVX
 mVX
@@ -80060,7 +80060,7 @@ trQ
 dfm
 oPc
 dfm
-ccb
+vqb
 dfm
 dfm
 pJe
@@ -80148,20 +80148,20 @@ oQV
 piE
 mVX
 mVX
-kSa
-xgP
-kSa
-kSa
-drZ
-uWC
-eip
-kSa
-sGC
-kHd
-wQn
-tcD
-xUk
-swV
+fhV
+bjN
+fhV
+fhV
+sUn
+mCB
+kJe
+fhV
+qys
+saJ
+ozy
+iwJ
+dlP
+hUu
 mVX
 mVX
 mVX
@@ -80405,20 +80405,20 @@ sXM
 prf
 oJI
 oJI
-xgP
-gAJ
-jks
-gpH
-dtX
-dtX
-eoC
-oyF
-dht
-dht
-dht
-dht
-nRM
-bci
+bjN
+fFl
+njr
+exl
+hZP
+hZP
+gLg
+xEM
+umX
+umX
+umX
+umX
+llY
+vuh
 mVX
 mVX
 mVX
@@ -80662,20 +80662,20 @@ tbv
 tbv
 uQx
 sgG
-kSa
-xgP
-kSa
-kSa
-rDJ
-rkP
-dtX
-kSa
-okQ
-hOD
-rWb
-dvo
-wQJ
-awI
+fhV
+bjN
+fhV
+fhV
+xeM
+bTL
+hZP
+fhV
+bnn
+vhF
+mrc
+blI
+dWz
+lMg
 mVX
 mVX
 mVX
@@ -80922,17 +80922,17 @@ sgG
 mVX
 mVX
 mVX
-kSa
-kSa
-kSa
-wsh
-kSa
-kSa
-oPG
-fdb
-eKt
-kSa
-kSa
+fhV
+fhV
+fhV
+wTr
+fhV
+fhV
+uCm
+fQr
+sNf
+fhV
+fhV
 mVX
 mVX
 mVX
@@ -81179,16 +81179,16 @@ sgG
 mVX
 mVX
 mVX
-cRi
-sdn
-och
+bEt
+btD
+iML
 mVX
 mVX
-kSa
-kSa
-kSa
-kSa
-kSa
+fhV
+fhV
+fhV
+fhV
+fhV
 mVX
 mVX
 mVX
@@ -81442,9 +81442,9 @@ mVX
 mVX
 mVX
 mVX
-cRi
-sdn
-och
+bEt
+btD
+iML
 mVX
 mVX
 mVX
@@ -87122,7 +87122,7 @@ myy
 fQN
 fmL
 lKB
-aTn
+iXh
 xfs
 xDA
 fQN
@@ -87896,7 +87896,7 @@ xMK
 lrJ
 iVW
 iVW
-odX
+nKB
 gfP
 xDA
 fQN
@@ -88814,7 +88814,7 @@ fzV
 fzV
 bzZ
 ijs
-xOV
+txg
 rRG
 fzV
 bZc
@@ -89181,7 +89181,7 @@ cZZ
 lrJ
 iVW
 iVW
-acK
+cTy
 rgH
 bQF
 fQN
@@ -89949,7 +89949,7 @@ myE
 fQN
 pjn
 dnb
-ivU
+eQz
 bYi
 bQF
 fQN
@@ -91585,7 +91585,7 @@ mqd
 kqu
 onc
 onc
-fsr
+vzq
 mDE
 sBu
 nWB
@@ -91842,7 +91842,7 @@ fVB
 aya
 onc
 onc
-bRi
+xLs
 lcq
 nWB
 nWB
@@ -91906,7 +91906,7 @@ lUp
 bcx
 vtH
 jiI
-iZX
+uMp
 fzV
 dxS
 fFT
@@ -92160,7 +92160,7 @@ fzV
 fzV
 euY
 rDf
-pre
+lMV
 rDf
 fzV
 fzV
@@ -92356,7 +92356,7 @@ rlF
 rlF
 ctG
 onc
-iqP
+joB
 feR
 nWB
 nWB
@@ -95011,7 +95011,7 @@ tGz
 tGz
 nkc
 pqb
-unz
+fhT
 kCu
 wAV
 wAV
@@ -96749,7 +96749,7 @@ pLN
 jWT
 yhH
 onc
-xuF
+lgj
 vES
 vES
 vES
@@ -105504,7 +105504,7 @@ dCm
 mOq
 jnJ
 mIE
-gnU
+uxC
 dIL
 gbo
 srE
@@ -105761,7 +105761,7 @@ tDi
 jEU
 uym
 gXM
-tmX
+xxA
 ntO
 gbo
 jHX
@@ -107331,7 +107331,7 @@ nAN
 nAN
 nAN
 qJP
-wZv
+aDL
 paN
 hHu
 fJz
@@ -108067,7 +108067,7 @@ rOB
 ihm
 rOB
 rOB
-stP
+hZS
 sEs
 scN
 kOD
@@ -108581,7 +108581,7 @@ rOB
 hqD
 rOB
 rOB
-stP
+hZS
 dEV
 gbo
 fon
@@ -108917,7 +108917,7 @@ hNd
 rYu
 ybF
 jfB
-iYA
+oTc
 rYu
 hNd
 mVX
@@ -109921,7 +109921,7 @@ qog
 jNk
 nvW
 nAN
-tdy
+ksz
 xCR
 fAg
 nAN
@@ -110178,7 +110178,7 @@ vgt
 mbA
 qZX
 nAN
-gpm
+ucA
 aKz
 fAg
 nAN
@@ -110435,7 +110435,7 @@ eRb
 dOf
 rHW
 nAN
-iXF
+vlZ
 xfD
 cah
 vfB

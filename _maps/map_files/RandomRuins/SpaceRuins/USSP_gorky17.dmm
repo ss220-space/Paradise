@@ -159,7 +159,7 @@
 /area/ruin/space/USSP_gorky17/utility)
 "aL" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -493,7 +493,7 @@
 /area/ruin/space/USSP_gorky17/angar)
 "cq" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "cr" = (
@@ -809,7 +809,7 @@
 /area/ruin/space/USSP_gorky17/solmaintsouth)
 "dS" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -963,7 +963,7 @@
 /area/ruin/space/USSP_gorky17/solars)
 "ez" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -1109,7 +1109,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/kitchen)
 "fh" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	frequency = 1512;
 	id_tag = "g17mining_pump";
 	name = "Gorky17 large air vent"
@@ -1165,7 +1165,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "fo" = (
-/obj/machinery/atmospherics/unary/tank,
+/obj/machinery/atmospherics/components/unary/tank,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/gate)
 "fs" = (
@@ -1455,7 +1455,7 @@
 /area/ruin/space/USSP_gorky17/engineering)
 "gG" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -1800,7 +1800,7 @@
 /area/ruin/space/USSP_gorky17/check1)
 "hZ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -1819,7 +1819,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/medbay)
 "id" = (
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "darkredcorners"
@@ -2019,7 +2019,7 @@
 	dir = 6
 	},
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -2193,7 +2193,7 @@
 "kh" = (
 /obj/structure/chair/office/dark,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -2245,7 +2245,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintsouth)
 "km" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -2390,7 +2390,7 @@
 	pixel_y = 11
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/wood,
@@ -2435,7 +2435,7 @@
 	},
 /area/ruin/space/USSP_gorky17/rnd)
 "lb" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/light/small{
 	dir = 1
 	},
@@ -2744,7 +2744,7 @@
 "mp" = (
 /obj/structure/table,
 /obj/item/reagent_containers/cup/glass/bottle/vodka,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -2759,7 +2759,7 @@
 	},
 /area/ruin/space/USSP_gorky17/angar)
 "mt" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -2812,7 +2812,7 @@
 	},
 /area/ruin/space/USSP_gorky17/engineering)
 "mJ" = (
-/obj/machinery/atmospherics/unary/tank/air/ninja{
+/obj/machinery/atmospherics/components/unary/tank/air/ninja{
 	dir = 8;
 	volume = 20000
 	},
@@ -3009,7 +3009,7 @@
 /area/ruin/space/USSP_gorky17/engineering)
 "nA" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -3052,7 +3052,7 @@
 	},
 /area/ruin/space/USSP_gorky17/engineering)
 "nI" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3120,7 +3120,7 @@
 	},
 /area/ruin/space/USSP_gorky17/gate)
 "nT" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -3144,7 +3144,7 @@
 /turf/simulated/wall/r_wall,
 /area/template_noop)
 "oe" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -3442,7 +3442,7 @@
 	},
 /area/ruin/space/USSP_gorky17/dinning)
 "pi" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -3624,7 +3624,7 @@
 	},
 /obj/item/trash/plate,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -3637,7 +3637,7 @@
 	},
 /area/ruin/space/USSP_gorky17/gate)
 "qk" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/light/small,
@@ -3841,7 +3841,7 @@
 /area/ruin/space/USSP_gorky17/kitchen)
 "qT" = (
 /obj/machinery/vending/chinese,
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -3853,7 +3853,7 @@
 /area/ruin/space/USSP_gorky17/gate)
 "qV" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -3925,7 +3925,7 @@
 /turf/simulated/wall/r_wall/rust,
 /area/ruin/space/USSP_gorky17/solmaintsouth)
 "rn" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -3981,7 +3981,7 @@
 "rv" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -4054,7 +4054,7 @@
 /turf/simulated/wall/r_wall,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "rO" = (
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 1;
 	frequency = 1511;
 	id_tag = "g17solars_pump";
@@ -4207,7 +4207,7 @@
 "su" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4332,7 +4332,7 @@
 /area/ruin/space/USSP_gorky17/solmaintsouth)
 "sZ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -4506,7 +4506,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -4576,7 +4576,7 @@
 /turf/simulated/floor/plating/asteroid/airless,
 /area/ruin/space/USSP_gorky17/asteroids)
 "ui" = (
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "red"
@@ -4592,7 +4592,7 @@
 	},
 /area/ruin/space/USSP_gorky17/gate)
 "ul" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/scrubber,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/gate)
@@ -4730,7 +4730,7 @@
 /area/ruin/space/USSP_gorky17/engineering)
 "uN" = (
 /obj/machinery/vending/sovietsoda,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -4800,7 +4800,7 @@
 /area/ruin/space/USSP_gorky17/vault)
 "uX" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/binary/pump/on{
+/obj/machinery/atmospherics/components/binary/pump/on{
 	dir = 1
 	},
 /turf/simulated/floor/plating,
@@ -5089,7 +5089,7 @@
 	name = "Gorky17 security camera";
 	network = list("USSP_gorky17")
 	},
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -5519,7 +5519,7 @@
 "yu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintsouth)
 "yv" = (
@@ -5730,7 +5730,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -6125,7 +6125,7 @@
 	},
 /area/ruin/space/USSP_gorky17/common)
 "AL" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -6205,7 +6205,7 @@
 /area/ruin/space/USSP_gorky17/dinning)
 "Bc" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -6245,7 +6245,7 @@
 	},
 /area/ruin/space/USSP_gorky17/angar)
 "Bl" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -6327,7 +6327,7 @@
 	},
 /area/ruin/space/USSP_gorky17/common)
 "BA" = (
-/obj/machinery/atmospherics/unary/tank/air/ninja,
+/obj/machinery/atmospherics/components/unary/tank/air/ninja,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/gate)
 "BC" = (
@@ -6459,7 +6459,7 @@
 /area/ruin/space/USSP_gorky17/common)
 "Cu" = (
 /obj/item/twohanded/required/kirbyplants,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -6615,7 +6615,7 @@
 "Dh" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -6739,7 +6739,7 @@
 /area/ruin/space/USSP_gorky17/check1)
 "DF" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump/high_volume{
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume{
 	dir = 4;
 	frequency = 1510;
 	id_tag = "g17solarn_pump";
@@ -6858,7 +6858,7 @@
 	},
 /area/ruin/space/USSP_gorky17/check1)
 "Eh" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -6930,7 +6930,7 @@
 /area/ruin/space/USSP_gorky17/common)
 "Eq" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -7138,7 +7138,7 @@
 /area/ruin/space/USSP_gorky17/gate)
 "Fk" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -7157,7 +7157,7 @@
 	},
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7333,7 +7333,7 @@
 	network = list("USSP_gorky17")
 	},
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 1;
 	name = "Gas Pump"
 	},
@@ -7622,7 +7622,7 @@
 /area/ruin/space/USSP_gorky17/engineering)
 "Hz" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -7678,7 +7678,7 @@
 	},
 /area/ruin/space/USSP_gorky17/common)
 "HK" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -7717,7 +7717,7 @@
 	},
 /area/ruin/space/USSP_gorky17/check1)
 "HU" = (
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "darkredcorners"
@@ -7797,11 +7797,11 @@
 /area/ruin/space/USSP_gorky17/medbay)
 "Il" = (
 /obj/structure/lattice/catwalk,
-/obj/machinery/atmospherics/unary/outlet_injector/on,
+/obj/machinery/atmospherics/components/unary/outlet_injector/on,
 /turf/space,
 /area/template_noop)
 "In" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -7999,7 +7999,7 @@
 /area/ruin/space/USSP_gorky17/gate)
 "Jp" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -8069,7 +8069,7 @@
 	},
 /area/ruin/space/USSP_gorky17/kitchen)
 "JC" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -8092,7 +8092,7 @@
 "JF" = (
 /obj/structure/table,
 /obj/item/reagent_containers/cup/soda_cans/beer,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -8414,7 +8414,7 @@
 /area/ruin/space/USSP_gorky17/common)
 "Lo" = (
 /obj/effect/decal/cleanable/dust,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/vault,
@@ -8860,7 +8860,7 @@
 "Nn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/portable_atmospherics/canister/air,
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -8886,7 +8886,7 @@
 /area/ruin/space/USSP_gorky17/dorms)
 "Nr" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -8898,7 +8898,7 @@
 /area/ruin/space/USSP_gorky17/dinning)
 "Nv" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -9028,7 +9028,7 @@
 	},
 /area/ruin/space/USSP_gorky17/kitchen)
 "NZ" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -9159,7 +9159,7 @@
 	},
 /area/ruin/space/USSP_gorky17/solars)
 "OE" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -9233,7 +9233,7 @@
 "OO" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -9502,7 +9502,7 @@
 	},
 /area/ruin/space/USSP_gorky17/engineering)
 "PV" = (
-/obj/machinery/atmospherics/binary/pump{
+/obj/machinery/atmospherics/components/binary/pump{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -9844,7 +9844,7 @@
 /obj/structure/sink/directional/west,
 /obj/structure/cable,
 /obj/machinery/light_switch/directional/east,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -9901,7 +9901,7 @@
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/engineering)
 "Rv" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/air,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
@@ -9933,7 +9933,7 @@
 	},
 /area/ruin/space/USSP_gorky17/engineering)
 "RA" = (
-/obj/machinery/atmospherics/unary/tank,
+/obj/machinery/atmospherics/components/unary/tank,
 /obj/effect/decal/cleanable/cobweb2,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/gate)
@@ -10128,7 +10128,7 @@
 	},
 /area/ruin/space/USSP_gorky17/bridge)
 "SQ" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -10164,7 +10164,7 @@
 /area/ruin/space/USSP_gorky17/medbay)
 "SW" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -10202,7 +10202,7 @@
 "Tq" = (
 /obj/item/twohanded/required/kirbyplants,
 /obj/machinery/light/small,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -10217,12 +10217,12 @@
 	},
 /area/ruin/space/USSP_gorky17/check2)
 "Tu" = (
-/obj/machinery/atmospherics/unary/portables_connector,
+/obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/pump,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/gate)
 "Tv" = (
-/obj/machinery/atmospherics/unary/vent_pump,
+/obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/simulated/floor/plating,
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "Tz" = (
@@ -10300,7 +10300,7 @@
 	},
 /area/ruin/space/USSP_gorky17/dinning)
 "TT" = (
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -10361,7 +10361,7 @@
 /area/ruin/space/USSP_gorky17/rnd)
 "Un" = (
 /obj/structure/table,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 4;
 	on = 1
 	},
@@ -10449,7 +10449,7 @@
 "UO" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 1
 	},
 /turf/simulated/floor/plasteel{
@@ -10700,7 +10700,7 @@
 /area/ruin/space/USSP_gorky17/check1)
 "VM" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -10758,7 +10758,7 @@
 /obj/machinery/light/small{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/wood,
 /area/ruin/space/USSP_gorky17/dorms)
 "Wj" = (
@@ -10885,7 +10885,7 @@
 "WK" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -11022,7 +11022,7 @@
 /area/ruin/space/USSP_gorky17/utility)
 "Xu" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -11147,7 +11147,7 @@
 	},
 /area/ruin/space/USSP_gorky17/angar)
 "Yw" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -11165,7 +11165,7 @@
 /area/ruin/space/USSP_gorky17/solmaintnorth)
 "Yz" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/unary/vent_scrubber,
+/obj/machinery/atmospherics/components/unary/vent_scrubber,
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -11228,7 +11228,7 @@
 	},
 /area/ruin/space/USSP_gorky17/check1)
 "YI" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -11422,7 +11422,7 @@
 	},
 /area/ruin/space/USSP_gorky17/gate)
 "ZH" = (
-/obj/machinery/atmospherics/unary/vent_scrubber{
+/obj/machinery/atmospherics/components/unary/vent_scrubber{
 	dir = 8;
 	on = 1
 	},
@@ -11441,7 +11441,7 @@
 /area/ruin/space/USSP_gorky17/gate)
 "ZL" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/unary/vent_pump{
+/obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 4
 	},
 /turf/simulated/floor/plasteel{
@@ -11473,7 +11473,7 @@
 	},
 /area/ruin/space/USSP_gorky17/medbay)
 "ZT" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/item/wrench,

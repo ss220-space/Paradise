@@ -126,7 +126,7 @@
 	},
 /area/station/maintenance/garden)
 "fL" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/power/apc/directional/south,
@@ -175,7 +175,7 @@
 	},
 /area/station/maintenance/garden)
 "gN" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /turf/simulated/floor/grass,
@@ -346,7 +346,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "pV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/alarm/directional/south,
@@ -358,7 +358,7 @@
 	},
 /area/station/maintenance/garden)
 "qb" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/grass,
@@ -469,7 +469,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "vo" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/alarm/directional/south,
@@ -831,7 +831,7 @@
 /turf/simulated/floor/plating,
 /area/template_noop)
 "LV" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/power/apc/directional/south,
@@ -848,7 +848,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "Mm" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/power/apc/directional/south,
@@ -885,7 +885,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "OT" = (
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /obj/machinery/power/apc/directional/south,
@@ -947,7 +947,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "TV" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 8
 	},
 /obj/machinery/alarm/directional/south,

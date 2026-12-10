@@ -11,6 +11,9 @@
 
 	idle_power_usage = 10
 	active_power_usage = 300
+	can_change_cable_layer = TRUE
+
+	circuit = /obj/item/circuitboard/emitter
 
 	/// Is the emitter turned on?
 	var/active = FALSE
@@ -57,11 +60,6 @@
 
 /obj/machinery/power/emitter/Initialize(mapload)
 	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/emitter(null)
-	component_parts += new /obj/item/stock_parts/micro_laser(null)
-	component_parts += new /obj/item/stock_parts/manipulator(null)
-	RefreshParts()
 	if(welded)
 		if(!anchored)
 			set_anchored(TRUE)
@@ -70,8 +68,8 @@
 	sparks.attach(src)
 	sparks.set_up(5, TRUE, src)
 
-/obj/machinery/power/port_gen/should_have_node()
-	return anchored
+/obj/machinery/power/emitter/should_have_node()
+	return welded
 
 /obj/machinery/power/emitter/Destroy()
 	if(SSticker.IsRoundInProgress())
@@ -126,7 +124,7 @@
 	fire_delay = fire_shoot_delay
 	for(var/obj/item/stock_parts/manipulator/manipulator in component_parts)
 		power_usage -= 50 * manipulator.rating
-	active_power_usage = power_usage
+	update_mode_power_usage(ACTIVE_POWER_USE, power_usage)
 
 /obj/machinery/power/emitter/click_alt(mob/user)
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
@@ -209,9 +207,10 @@
 		step(src, get_dir(user, src))
 
 /obj/machinery/power/emitter/process(seconds_per_tick)
-	var/power_usage = active_power_usage * seconds_per_tick
-	if(stat & (BROKEN))
+	if(is_operational)
 		return
+
+	var/power_usage = active_power_usage * seconds_per_tick
 
 	if(!welded || (!powernet && power_usage))
 		active = FALSE
@@ -367,11 +366,13 @@
 	no_shot_counter = initial(no_shot_counter)
 
 /obj/machinery/power/emitter/screwdriver_act(mob/living/user, obj/item/item)
-	. = TRUE
 	if(active)
 		to_chat(user, span_warning("[src] needs to be disabled first!"))
+		return ITEM_INTERACT_BLOCKING
+	. = default_deconstruction_screwdriver(user, I)
+	if(!.)
 		return
-	default_deconstruction_screwdriver(user, "[base_icon_state]_open", base_icon_state, item)
+	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/power/emitter/crowbar_act(mob/living/user, obj/item/item)
 	if(panel_open && diskie)
@@ -442,6 +443,14 @@
 		WELDER_FLOOR_SLICE_SUCCESS_MESSAGE
 		disconnect_from_network()
 		welded = FALSE
+
+/obj/machinery/power/emitter/cable_layer_act(mob/living/user, obj/item/tool)
+	if(panel_open)
+		return NONE
+	if(welded)
+		balloon_alert(user, "unweld first!")
+		return ITEM_INTERACT_BLOCKING
+	return ..()
 
 /obj/machinery/power/emitter/deathmatch //it doesn't fires anyway
 	active_power_usage = 0

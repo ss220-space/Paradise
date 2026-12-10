@@ -361,7 +361,7 @@
 				return FALSE
 			if(!P.raised) //Don't attack invincible turrets
 				return FALSE
-			if(P.stat & BROKEN) //Or turrets that are already broken
+			if(!P.is_operational) //Or turrets that are already broken
 				return FALSE
 			return TRUE
 

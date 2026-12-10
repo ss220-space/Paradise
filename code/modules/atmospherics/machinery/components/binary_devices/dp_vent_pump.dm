@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/binary/dp_vent_pump
+/obj/machinery/atmospherics/components/binary/dp_vent_pump
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
 	icon_state = "map_dp_vent"
 
@@ -23,17 +23,17 @@
 	var/pressure_checks = DONT_PASS_EXTERNAL_PRESURE_BOUND
 	var/area/current_area
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/Initialize(mapload)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/Initialize(mapload)
 	. = ..()
 	icon = null
 	asign_new_area(get_area(src))
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/Destroy()
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/Destroy()
 	current_area?.air_vents -= src
 	current_area = null
 	return ..()
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/proc/asign_new_area(area/area)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/asign_new_area(area/area)
 	var/area/cached_current_area = current_area
 	if(cached_current_area)
 		cached_current_area.air_vents -= src
@@ -45,18 +45,18 @@
 	area.air_vents |= src
 	current_area = area
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/high_volume
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume
 	name = "large dual port air vent"
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/high_volume/on
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on
 	on = TRUE
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/high_volume/Initialize(mapload)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/Initialize(mapload)
 	. = ..()
 	air1.volume = 1000
 	air2.volume = 1000
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/update_overlays()
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/update_overlays()
 	. = ..()
 
 	if(!check_icon_cache())
@@ -79,7 +79,7 @@
 	. += SSair.icon_manager.get_atmos_icon("device", state = vent_icon)
 	update_pipe_image()
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/update_underlays()
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/update_underlays()
 	if(..())
 		underlays.Cut()
 		var/turf/T = get_turf(src)
@@ -97,7 +97,7 @@
 			else
 				add_underlay(T, node2, dir)
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/process_atmos(seconds)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/process_atmos(seconds)
 	if(!on)
 		return FALSE
 
@@ -152,7 +152,7 @@
 
 	return TRUE
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/get_data()
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/get_data()
 	var/list/data = list(
 		"name" = name,
 		"machine_type" = "ADVP",
@@ -167,7 +167,7 @@
 
 	return data
 
-/obj/machinery/atmospherics/binary/dp_vent_pump/update_params(list/params)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/update_params(list/params)
 	if("power" in params)
 		on = params["power"]
 

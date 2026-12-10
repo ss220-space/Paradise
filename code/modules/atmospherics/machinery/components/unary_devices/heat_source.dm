@@ -1,4 +1,4 @@
-/obj/machinery/atmospherics/unary/heat_reservoir
+/obj/machinery/atmospherics/components/unary/heat_reservoir
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/cold_sink.dmi'
 	icon_state = "old_intact_off"
 	density = TRUE
@@ -9,7 +9,7 @@
 	var/current_temperature = T20C
 	var/current_heat_capacity = 50000 //totally random
 
-/obj/machinery/atmospherics/unary/heat_reservoir/update_icon_state()
+/obj/machinery/atmospherics/components/unary/heat_reservoir/update_icon_state()
 	..()
 
 	if(node)
@@ -18,7 +18,7 @@
 		icon_state = "old_exposed"
 		on = FALSE
 
-/obj/machinery/atmospherics/unary/heat_reservoir/process_atmos(seconds)
+/obj/machinery/atmospherics/components/unary/heat_reservoir/process_atmos(seconds)
 	if(!on)
 		return FALSE
 

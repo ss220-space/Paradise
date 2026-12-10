@@ -1,7 +1,12 @@
-#define SSMACHINES_DEFERREDPOWERNETS 1
-#define SSMACHINES_POWERNETS 2
-#define SSMACHINES_PREMACHINERY 3
-#define SSMACHINES_MACHINERY 4
+// Machines subsystem subtasks.
+#define SSMACHINES_MACHINES_EARLY 1
+#define SSMACHINES_APCS_EARLY 2
+#define SSMACHINES_APCS_ENVIRONMENT 3
+#define SSMACHINES_APCS_LIGHTS 4
+#define SSMACHINES_APCS_EQUIPMENT 5
+#define SSMACHINES_APCS_LATE 6
+#define SSMACHINES_MACHINES 7
+#define SSMACHINES_MACHINES_LATE 8
 
 SUBSYSTEM_DEF(machines)
 	name = "Machines"
@@ -18,12 +23,22 @@ SUBSYSTEM_DEF(machines)
 	VAR_PRIVATE/list/all_machines = list()
 
 	var/list/processing = list()
-	var/list/currentrun = list()
-	/// All regional powernets (/datum/regional_powernet) in the world
-	var/list/powernets = list()
-	var/list/deferred_powernet_rebuilds = list()
+	var/list/processing_early = list()
+	var/list/processing_late = list()
+	var/list/processing_apcs = list()
 
-	var/currentpart = SSMACHINES_DEFERREDPOWERNETS
+	var/list/currentrun = list()
+	var/list/apc_steps = list(
+		SSMACHINES_APCS_EARLY,
+		SSMACHINES_APCS_ENVIRONMENT,
+		SSMACHINES_APCS_LIGHTS,
+		SSMACHINES_APCS_EQUIPMENT,
+		SSMACHINES_APCS_LATE,
+	)
+	/// List of all powernets on the server.
+	var/list/datum/powernet/powernets = list()
+
+	var/current_part = SSMACHINES_MACHINES_EARLY
 
 /datum/controller/subsystem/machines/Initialize()
 	makepowernets()
@@ -68,90 +83,96 @@ SUBSYSTEM_DEF(machines)
 	.["custom"] = custom_data
 
 /datum/controller/subsystem/machines/proc/makepowernets()
-	for(var/datum/powernet/PN in powernets)
-		qdel(PN)
+	for(var/datum/powernet/power_network as anything in powernets)
+		qdel(power_network)
 	powernets.Cut()
 
-	for(var/obj/structure/cable/PC in GLOB.cable_list)
-		if(!PC.powernet)
-			var/datum/powernet/NewPN = new()
-			NewPN.add_cable(PC)
-			propagate_network(PC,PC.powernet)
+	for(var/obj/structure/cable/power_cable as anything in GLOB.cable_list)
+		if(!power_cable.powernet)
+			var/datum/powernet/new_powernet = new()
+			new_powernet.add_cable(power_cable)
+			propagate_network(power_cable, power_cable.powernet)
 
 /datum/controller/subsystem/machines/get_stat_details()
-	return "Machines: [length(all_machines)] | Powernets: [length(powernets)] | Deferred: [length(deferred_powernet_rebuilds)]"
+	return "Machines: [length(all_machines)] | Powernets: [length(powernets)]"
 
-/datum/controller/subsystem/machines/proc/process_defered_powernets(resumed = 0)
-	if(!resumed)
-		src.currentrun = deferred_powernet_rebuilds.Copy()
-	//cache for sanid speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/obj/O = currentrun[length(currentrun)]
-		currentrun.len--
-		if(O && !QDELETED(O))
-			var/datum/powernet/newPN = new() // create a new powernet...
-			propagate_network(O, newPN)//... and propagate it to the other side of the cable
+/datum/controller/subsystem/machines/fire(resumed = FALSE)
+	if (!resumed)
+		for(var/datum/powernet/powernet as anything in powernets)
+			powernet.reset() //reset the power state.
+		current_part = SSMACHINES_MACHINES_EARLY
+		src.currentrun = processing_early.Copy()
 
-		deferred_powernet_rebuilds.Remove(O)
-		if(MC_TICK_CHECK)
-			return
+	//Processing machines that get the priority power draw
+	if(current_part == SSMACHINES_MACHINES_EARLY)
+		//cache for sanic speed (lists are references anyways)
+		var/list/currentrun = src.currentrun
+		while(currentrun.len)
+			var/obj/machinery/thing = currentrun[currentrun.len]
+			currentrun.len--
+			if(QDELETED(thing) || thing.process_early(wait * 0.1) == PROCESS_KILL)
+				processing_early -= thing
+				thing?.datum_flags &= ~DF_ISPROCESSING
+			if (MC_TICK_CHECK)
+				return
+		current_part = apc_steps[1]
+		src.currentrun = processing_apcs.Copy()
 
-/datum/controller/subsystem/machines/proc/process_powernets(resumed = 0)
-	if(!resumed)
-		src.currentrun = powernets.Copy()
-	//cache for sanid speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/datum/powernet/P = currentrun[length(currentrun)]
-		currentrun.len--
-		if(P)
-			P.reset() // reset the power state
-		else
-			powernets.Remove(P)
-		if(MC_TICK_CHECK)
-			return
+	//Processing APCs
+	while(current_part in apc_steps)
+		//cache for sanic speed (lists are references anyways)
+		var/list/currentrun = src.currentrun
+		while(currentrun.len)
+			var/obj/machinery/power/apc/apc = currentrun[currentrun.len]
+			currentrun.len--
+			if(QDELETED(apc))
+				processing_apcs -= apc
+				apc.datum_flags &= ~DF_ISPROCESSING
+			switch(current_part)
+				if(SSMACHINES_APCS_EARLY)
+					apc.early_process(wait * 0.1)
+				if(SSMACHINES_APCS_LATE)
+					apc.charge_channel(null, wait * 0.1)
+					apc.late_process(wait * 0.1)
+				else
+					apc.charge_channel(current_part, wait * 0.1)
+			if(MC_TICK_CHECK)
+				return
+		var/next_index = apc_steps.Find(current_part) + 1
+		if (next_index > apc_steps.len)
+			current_part = SSMACHINES_MACHINES
+			src.currentrun = processing.Copy()
+			break
+		current_part = apc_steps[next_index]
+		src.currentrun = processing_apcs.Copy()
 
-/datum/controller/subsystem/machines/proc/process_machines(resumed = 0)
-	var/seconds = wait * 0.1
-	if(!resumed)
-		src.currentrun = processing.Copy()
-	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/obj/machinery/thing = currentrun[length(currentrun)]
-		currentrun.len--
-		if(!QDELETED(thing) && thing.process(seconds) != PROCESS_KILL)
-			if(thing.use_power)
-				thing.auto_use_power() //add back the power state
-		else
-			processing -= thing
-			if(!QDELETED(thing))
+	//Processing all machines
+	if(current_part == SSMACHINES_MACHINES)
+		//cache for sanic speed (lists are references anyways)
+		var/list/currentrun = src.currentrun
+		while(currentrun.len)
+			var/obj/machinery/thing = currentrun[currentrun.len]
+			currentrun.len--
+			if(QDELETED(thing) || thing.process(wait * 0.1) == PROCESS_KILL)
+				processing -= thing
 				thing.datum_flags &= ~DF_ISPROCESSING
-		if(MC_TICK_CHECK)
-			return
+			if (MC_TICK_CHECK)
+				return
+		current_part = SSMACHINES_MACHINES_LATE
+		src.currentrun = processing_late.Copy()
 
-/datum/controller/subsystem/machines/fire(resumed = 0)
-	if(currentpart == SSMACHINES_DEFERREDPOWERNETS || !resumed)
-		process_defered_powernets(resumed)
-		if(state != SS_RUNNING)
-			return
-		resumed = 0
-		currentpart = SSMACHINES_POWERNETS
-
-	if(currentpart == SSMACHINES_POWERNETS || !resumed)
-		process_powernets(resumed)
-		if(state != SS_RUNNING)
-			return
-		resumed = 0
-		currentpart = SSMACHINES_MACHINERY
-
-	if(currentpart == SSMACHINES_MACHINERY || !resumed)
-		process_machines(resumed)
-		if(state != SS_RUNNING)
-			return
-		resumed = 0
-	currentpart = SSMACHINES_DEFERREDPOWERNETS
+	//Processing machines that record the power usage statistics
+	if(current_part == SSMACHINES_MACHINES_LATE)
+		//cache for sanic speed (lists are references anyways)
+		var/list/currentrun = src.currentrun
+		while(currentrun.len)
+			var/obj/machinery/thing = currentrun[currentrun.len]
+			currentrun.len--
+			if(QDELETED(thing) || thing.process_late(wait * 0.1) == PROCESS_KILL)
+				processing_late -= thing
+				thing.datum_flags &= ~DF_ISPROCESSING
+			if (MC_TICK_CHECK)
+				return
 
 /datum/controller/subsystem/machines/proc/setup_template_powernets(list/cables)
 	for(var/A in cables)
@@ -161,13 +182,21 @@ SUBSYSTEM_DEF(machines)
 			NewPN.add_cable(PC)
 			propagate_network(PC,PC.powernet)
 
+/// Gets a list of all machines that are either the passed type or a subtype.
+/datum/controller/subsystem/machines/proc/get_machines_by_type_and_subtypes(obj/machinery/machine_type)
+	if(!ispath(machine_type))
+		machine_type = machine_type.type
+	if(!ispath(machine_type, /obj/machinery))
+		CRASH("called get_machines_by_type_and_subtypes with a non-machine type [machine_type]")
+	var/list/machines = list()
+	for(var/next_type in typesof(machine_type))
+		var/list/found_machines = machines_by_type[next_type]
+		if(found_machines)
+			machines += found_machines
+	return machines
+
 /datum/controller/subsystem/machines/Recover()
 	if(istype(SSmachines.processing))
 		processing = SSmachines.processing
 	if(istype(SSmachines.powernets))
 		powernets = SSmachines.powernets
-
-#undef SSMACHINES_DEFERREDPOWERNETS
-#undef SSMACHINES_POWERNETS
-#undef SSMACHINES_PREMACHINERY
-#undef SSMACHINES_MACHINERY

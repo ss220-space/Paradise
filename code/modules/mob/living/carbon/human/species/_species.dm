@@ -1503,7 +1503,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
  */
 /datum/species/proc/handle_body_temperature(mob/living/carbon/human/humi, seconds_per_tick)
 	// When in a cryo unit we suspend all natural body regulation
-	if(istype(humi.loc, /obj/machinery/atmospherics/unary/cryo_cell))
+	if(istype(humi.loc, /obj/machinery/atmospherics/components/unary/cryo_cell))
 		return
 	// Handle temperature/pressure differences between body and environment
 	var/datum/gas_mixture/readonly_environment = astype(humi.loc, /obj)?.return_obj_air()

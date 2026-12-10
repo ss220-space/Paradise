@@ -119,7 +119,7 @@
  */
 /obj/item/circuit_component/remotecam/proc/init_camera()
 	shell_camera.desc = "Эта камера — часть схемы. Если вы видите это описание, сообщите о баге!"
-	shell_camera.use_power = NO_POWER_USE
+	shell_camera.update_use_power(NO_POWER_USE)
 	shell_camera.start_active = TRUE
 	shell_camera.internal_light = FALSE
 	current_camera_name = ""

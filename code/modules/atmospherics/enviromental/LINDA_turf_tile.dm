@@ -211,10 +211,10 @@
 		return list(milla_atmos_airtight, milla_superconductivity)
 
 	var/milla_atmos_airtight = list(
-		!CanAtmosPass(NORTH),
-		!CanAtmosPass(EAST),
-		!CanAtmosPass(SOUTH),
-		!CanAtmosPass(WEST))
+		!can_atmos_pass(NORTH),
+		!can_atmos_pass(EAST),
+		!can_atmos_pass(SOUTH),
+		!can_atmos_pass(WEST))
 
 	var/milla_superconductivity = list(
 		OPEN_HEAT_TRANSFER_COEFFICIENT,
@@ -226,13 +226,13 @@
 		if(isitem(O))
 			// Items can't block atmos.
 			continue
-		if(!O.CanAtmosPass(NORTH))
+		if(!O.can_atmos_pass(NORTH))
 			milla_atmos_airtight[INDEX_NORTH] = TRUE
-		if(!O.CanAtmosPass(EAST))
+		if(!O.can_atmos_pass(EAST))
 			milla_atmos_airtight[INDEX_EAST] = TRUE
-		if(!O.CanAtmosPass(SOUTH))
+		if(!O.can_atmos_pass(SOUTH))
 			milla_atmos_airtight[INDEX_SOUTH] = TRUE
-		if(!O.CanAtmosPass(WEST))
+		if(!O.can_atmos_pass(WEST))
 			milla_atmos_airtight[INDEX_WEST] = TRUE
 		milla_superconductivity[INDEX_NORTH] = min(milla_superconductivity[INDEX_NORTH], O.get_superconductivity(NORTH))
 		milla_superconductivity[INDEX_EAST] = min(milla_superconductivity[INDEX_EAST], O.get_superconductivity(EAST))

@@ -3,15 +3,21 @@
 
 /obj/machinery/recharger
 	name = "recharger"
-	icon_state = "recharger0"
+	icon = 'icons/obj/machines/sec.dmi'
+	icon_state = "recharger"
 	base_icon_state = "recharger"
-	desc = "A charging dock for energy based weaponry."
-	anchored = TRUE
-	idle_power_usage = 4
-	active_power_usage = 200
+	desc = "A charging dock for energy based weaponry, PDAs, and other devices."
+	circuit = /obj/item/circuitboard/recharger
 	pass_flags = PASSTABLE
-	/// Allowed item to recharge
-	var/static/list/allowed_devices = list(
+	anchored = TRUE
+	/// The item currently inserted into the charger
+	var/obj/item/charging = null
+	/// How good the capacitor is at charging the item
+	var/recharge_coeff = 1
+	/// Did we put power into "charging" last process()?
+	var/using_power = FALSE
+	/// List of items that can be recharged
+	var/static/list/allowed_devices = typecacheof(list(
 		/obj/item/gun/energy,
 		/obj/item/melee/baton/security,
 		/obj/item/rcs,
@@ -19,215 +25,175 @@
 		/obj/item/handheld_chem_dispenser,
 		/obj/item/weapon_cell,
 		/obj/item/twohanded/spear/secspear,
-	)
-	/// Rechargin multiplier
-	var/recharge_coeff = 1
-	/// The item that is being charged
-	var/obj/item/charging = null
-	// Whether the recharger is actually transferring power or not, used for icon
-	var/using_power = FALSE
-	pixel_y = 3
-
-/obj/machinery/recharger/Initialize(mapload)
-	. = ..()
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/recharger(null)
-	component_parts += new /obj/item/stock_parts/capacitor(null)
-	RefreshParts()
-	update_icon()
+	))
 
 /obj/machinery/recharger/RefreshParts()
 	for(var/obj/item/stock_parts/capacitor/capacitor in component_parts)
 		recharge_coeff = capacitor.rating
 
-/obj/machinery/recharger/attackby(obj/item/I, mob/user, params)
-	if(user.a_intent == INTENT_HARM || !is_type_in_list(I, allowed_devices))
-		return ..()
-
-	add_fingerprint(user)
-	. = ATTACK_CHAIN_PROCEED
-
-	if(!anchored)
-		to_chat(user, span_warning("The [name] isn't connected to anything!"))
-		return .
-	if(panel_open)
-		to_chat(user, span_warning("Close the maintenance panel first!"))
-		return .
-	if(charging)
-		to_chat(user, span_warning("There is already [charging.name] inserted in [src]!"))
-		return .
-
-	//Checks to make sure he's not in space doing it, and that the area got proper power.
-	var/area/our_area = get_area(src)
-	if(!istype(our_area) || !our_area.power_equip)
-		to_chat(user, span_warning("[src] blinks red as you try to insert [I]."))
-		return .
-
-	if(isenergygun(I))
-		var/obj/item/gun/energy/e_gun = I
-		if(!e_gun.can_charge)
-			to_chat(user, span_warning("Your gun has no external power connector."))
-			return .
-
-	if(!user.drop_transfer_item_to_loc(I, src))
-		return ..()
-
-	charging = I
-	use_power = ACTIVE_POWER_USE
-	using_power = check_cell_needs_recharging(I.get_cell())
-	update_icon()
-	return ATTACK_CHAIN_BLOCKED_ALL
-
-/obj/machinery/recharger/crowbar_act(mob/user, obj/item/I)
-	if(panel_open || charging)
-		return FALSE
-	. = TRUE
-	default_deconstruction_crowbar(user, I)
-
-/obj/machinery/recharger/screwdriver_act(mob/user, obj/item/I)
-	. = TRUE
-	if(!anchored)
-		to_chat(user, span_warning("[src] needs to be secured down first!"))
-		return
-	if(charging)
-		to_chat(user, span_warning("Remove the charging item first!"))
-		return
-	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
-		return
-	panel_open = !panel_open
-	if(panel_open)
-		SCREWDRIVER_OPEN_PANEL_MESSAGE
-	else
-		SCREWDRIVER_CLOSE_PANEL_MESSAGE
-	update_icon()
-
-/obj/machinery/recharger/wrench_act(mob/user, obj/item/I)
-	. = TRUE
-	if(panel_open)
-		to_chat(user, span_warning("Close the maintenance panel first!"))
-		return
-	if(charging)
-		to_chat(user, span_warning("Remove the charging item first!"))
-		return
-	default_unfasten_wrench(user, I, 0)
-
-/obj/machinery/recharger/attack_hand(mob/user)
-	if(issilicon(user))
-		return
-
-	add_fingerprint(user)
-	if(charging)
-		charging.update_icon()
-		charging.forceMove_turf()
-		user.put_in_hands(charging, ignore_anim = FALSE)
-		charging = null
-		use_power = IDLE_POWER_USE
-		update_icon()
-
-/obj/machinery/recharger/attack_tk(mob/user)
-	if(charging)
-		charging.update_icon()
-		charging.forceMove(loc)
-		charging = null
-		use_power = IDLE_POWER_USE
-		update_icon()
-
-/obj/machinery/recharger/process()
-	if(stat & (NOPOWER|BROKEN) || !anchored || panel_open)
-		return
-	if(!charging)
-		return
-	var/old_power_state = using_power
-	using_power = try_recharging_if_possible()
-	if(using_power != old_power_state)
-		update_icon()
-
-/obj/machinery/recharger/emp_act(severity)
-	if(stat & (NOPOWER|BROKEN) || !anchored)
-		..(severity)
-		return
-
-	if(isenergygun(charging))
-		var/obj/item/gun/energy/E = charging
-		if(E.cell)
-			E.cell.emp_act(severity)
-
-	else if(istype(charging, /obj/item/melee/baton/security))
-		var/obj/item/melee/baton/security/B = charging
-		if(B.cell)
-			B.cell.charge = 0
-			B.update_icon()
-	..(severity)
-
-/obj/machinery/recharger/power_change(forced = FALSE)
-	. = ..()
-	if(.)
-		update_icon()
-
-/obj/machinery/recharger/update_icon_state()
-	if(panel_open)
-		icon_state = "[base_icon_state]open"
-		return
-	if(stat & (NOPOWER|BROKEN) || !anchored)
-		icon_state = "[base_icon_state]off"
-		return
-	if(charging)
-		if(using_power)
-			icon_state = "[base_icon_state]1"
-		else
-			icon_state = "[base_icon_state]2"
-		return
-	icon_state = initial(icon_state)
-
-/obj/machinery/recharger/update_overlays()
-	. = ..()
-	underlays.Cut()
-
-	if((stat & NOPOWER) || panel_open)
-		return
-
-	underlays += emissive_appearance(icon, "[icon_state]_lightmask", src)
-
-/obj/machinery/recharger/proc/check_cell_needs_recharging(obj/item/stock_parts/cell/C)
-	if(!C || C.charge >= C.maxcharge)
-		return FALSE
-	return TRUE
-
-/obj/machinery/recharger/proc/recharge_cell(obj/item/stock_parts/cell/C, power_usage)
-	C.give(C.chargerate * recharge_coeff)
-	use_power(power_usage)
-
-/obj/machinery/recharger/proc/try_recharging_if_possible()
-	var/obj/item/stock_parts/cell/C = charging.get_cell()
-	if(!check_cell_needs_recharging(C))
-		return FALSE
-
-	if(isenergygun(charging))
-		recharge_cell(C, RECHARGER_POWER_USAGE_GUN)
-
-		var/obj/item/gun/energy/E = charging
-		E.on_recharge()
-	else
-		recharge_cell(C, RECHARGER_POWER_USAGE_MISC)
-
-	return TRUE
-
 /obj/machinery/recharger/examine(mob/user)
 	. = ..()
-	if(charging && (!in_range(user, src) && !issilicon(user) && !isobserver(user)))
+	if(!in_range(user, src) && !issilicon(user) && !isobserver(user))
 		. += span_warning("You're too far away to examine [src]'s contents and display!")
 		return
 
 	if(charging)
-		. += span_notice("\The [src] contains:")
-		. += span_notice("- \A [charging].")
-		if(!(stat & (NOPOWER|BROKEN)))
-			var/obj/item/stock_parts/cell/C = charging.get_cell()
-			. += span_notice("The status display reads:")
-			if(using_power)
-				. += span_notice("- Recharging <b>[round(((C.chargerate * recharge_coeff)/C.maxcharge)*100)]%</b> cell charge per cycle.")
-			if(charging)
-				. += span_notice("- \The [charging]'s cell is at <b>[C.percent()]%</b>.")
+		. += {"[span_notice("\The [src] contains:")]
+		[span_notice("- \A [charging].")]"}
+
+	if(machine_stat & (NOPOWER|BROKEN))
+		return
+	var/status_display_message_shown = FALSE
+	if(using_power)
+		status_display_message_shown = TRUE
+		. += span_notice("The status display reads:")
+		. += span_notice("- Recharging efficiency: <b>[recharge_coeff*100]%</b>.")
+
+	if(isnull(charging))
+		return
+	if(!status_display_message_shown)
+		. += span_notice("The status display reads:")
+
+	var/obj/item/stock_parts/cell/charging_cell = charging.get_cell()
+	if(charging_cell)
+		. += span_notice("- \The [charging]'s cell is at <b>[charging_cell.percent()]%</b>.")
+		return
+	. += span_notice("- \The [charging] is not reporting a power level.")
+
+/obj/machinery/recharger/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
+	if(is_type_in_typecache(arrived, allowed_devices))
+		charging = arrived
+		START_PROCESSING(SSmachines, src)
+		update_use_power(ACTIVE_POWER_USE)
+		using_power = TRUE
+		update_appearance()
+	return ..()
+
+/obj/machinery/recharger/Exited(atom/movable/gone, direction)
+	if(gone == charging)
+		if(!QDELING(charging))
+			charging.update_appearance()
+		charging = null
+		update_use_power(IDLE_POWER_USE)
+		using_power = FALSE
+		update_appearance()
+	return ..()
+
+/obj/machinery/recharger/Initialize(mapload)
+	. = ..()
+	update_icon()
+
+/obj/machinery/recharger/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!is_type_in_typecache(tool, allowed_devices))
+		return NONE
+
+	if(!anchored)
+		to_chat(user, span_notice("[src] isn't connected to anything!"))
+		return ITEM_INTERACT_BLOCKING
+	if(charging || panel_open)
+		return ITEM_INTERACT_BLOCKING
+
+	var/area/our_area = get_area(src) //Check to make sure user's not in space doing it, and that the area got proper power.
+	if(!isarea(our_area) || our_area.power_equip == 0)
+		to_chat(user, span_notice("[src] blinks red as you try to insert [tool]."))
+		return ITEM_INTERACT_BLOCKING
+
+	if(istype(tool, /obj/item/gun/energy))
+		var/obj/item/gun/energy/energy_gun = tool
+		if(!energy_gun.can_charge)
+			to_chat(user, span_notice("Your gun has no external power connector."))
+			return ITEM_INTERACT_BLOCKING
+	user.drop_transfer_item_to_loc(tool, src)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/recharger/wrench_act(mob/living/user, obj/item/tool)
+	if(charging)
+		to_chat(user, span_notice("Remove the charging item first!"))
+		return ITEM_INTERACT_BLOCKING
+	set_anchored(!anchored)
+	power_change()
+	to_chat(user, span_notice("You [anchored ? "attached" : "detached"] [src]."))
+	tool.play_tool_sound(src)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/recharger/screwdriver_act(mob/living/user, obj/item/tool)
+	return (!anchored || charging) ? ITEM_INTERACT_BLOCKING : default_deconstruction_screwdriver(user, tool)
+
+/obj/machinery/recharger/crowbar_act(mob/living/user, obj/item/tool)
+	return default_deconstruction_crowbar(user, tool)
+
+/obj/machinery/recharger/can_crowbar_deconstruct()
+	return ..() && anchored && !charging
+
+/obj/machinery/recharger/attack_hand(mob/user, list/modifiers)
+	. = ..()
+	if(.)
+		return
+
+	add_fingerprint(user)
+	if(isnull(charging) || user.put_in_hands(charging))
+		return
+	charging.forceMove(drop_location())
+
+/obj/machinery/recharger/attack_tk(mob/user)
+	if(isnull(charging))
+		return
+	charging.forceMove(drop_location())
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+
+/obj/machinery/recharger/process(seconds_per_tick)
+	if(machine_stat & (NOPOWER|BROKEN) || !anchored)
+		return PROCESS_KILL
+
+	using_power = FALSE
+	if(isnull(charging))
+		return PROCESS_KILL
+	var/obj/item/stock_parts/cell/charging_cell = charging.get_cell()
+
+	if(!charging_cell)
+		return
+
+	if(charging_cell.charge < charging_cell.maxcharge)
+		charge_cell(charging_cell.chargerate * recharge_coeff * seconds_per_tick, charging_cell)
+		astype(charging, /obj/item/gun/energy)?.on_recharge()
+		if(charging_cell.charge >= charging_cell.maxcharge) //Inserted thing is at max charge/ammo, notify those around us
+			playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
+			atom_say("[charging] has finished recharging!")
+		else
+			using_power = TRUE
+
+	update_appearance()
+	return
+
+/obj/machinery/recharger/emp_act(severity)
+	. = ..()
+	if (. & EMP_PROTECT_CONTENTS)
+		return
+	if((machine_stat & (NOPOWER|BROKEN)) || !anchored)
+		return
+	if(istype(charging, /obj/item/gun/energy))
+		var/obj/item/gun/energy/energy_gun = charging
+		if(energy_gun.cell)
+			energy_gun.cell.emp_act(severity)
+		return
+
+	if(istype(charging, /obj/item/melee/baton/security))
+		var/obj/item/melee/baton/security/batong = charging
+		if(batong.cell)
+			batong.cell.charge = 0
+
+/obj/machinery/recharger/update_overlays()
+	. = ..()
+	if(machine_stat & (NOPOWER|BROKEN) || !anchored)
+		return
+	if(panel_open)
+		. += mutable_appearance(icon, "[base_icon_state]-open", alpha = src.alpha)
+		return
+
+	var/icon_to_use = "[base_icon_state]-[isnull(charging) ? "empty" : (using_power ? "charging" : "full")]"
+	. += mutable_appearance(icon, icon_to_use, alpha = src.alpha)
+	. += emissive_appearance(icon, icon_to_use, src, alpha = src.alpha)
 
 // Atlantis: No need for that copy-pasta code, just use var to store icon_states instead.
 /obj/machinery/recharger/wallcharger

@@ -7,6 +7,7 @@
 	plane = FLOOR_PLANE
 	layer = WIRE_TERMINAL_LAYER // A bit above wires
 	resistance_flags = INDESTRUCTIBLE
+	can_change_cable_layer = TRUE
 	var/obj/machinery/atmospherics/fission_reactor/linked_reactor
 
 /obj/machinery/power/reactor_power/get_ru_names()
@@ -19,12 +20,8 @@
 		PREPOSITIONAL = "силовом терминале реактора",
 	)
 
-/obj/machinery/power/reactor_power/Initialize(mapload)
-	. = ..()
-	return INITIALIZE_HINT_LATELOAD
-
 // Needs lateload to prevent reactor not being initialized yet and thus not able to set the link.
-/obj/machinery/power/reactor_power/LateInitialize()
+/obj/machinery/power/reactor_power/post_machine_initialize()
 	. = ..()
 	linked_reactor = GLOB.main_fission_reactor
 
@@ -61,11 +58,7 @@
 		PREPOSITIONAL = "консоли мониторинга NGCR",
 	)
 
-/obj/machinery/computer/fission_monitor/Initialize(mapload)
-	. = ..()
-	return INITIALIZE_HINT_LATELOAD
-
-/obj/machinery/computer/fission_monitor/LateInitialize()
+/obj/machinery/computer/fission_monitor/post_machine_initialize()
 	. = ..()
 	active = GLOB.main_fission_reactor
 	determine_control()
@@ -92,7 +85,7 @@
 
 /obj/machinery/computer/fission_monitor/attack_hand(mob/user)
 	add_fingerprint(user)
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 	ui_interact(user)
 
@@ -100,7 +93,7 @@
 	return GLOB.default_state
 
 /obj/machinery/computer/fission_monitor/process()
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return FALSE
 
 	if(active)
@@ -134,7 +127,7 @@
 	// If we somehow dont have an engine anymore, handle it here.
 	if(!active)
 		return
-	if(active.stat & BROKEN)
+	if(!active.is_operational)
 		active = null
 		return
 
@@ -183,7 +176,7 @@
 	if(..())
 		return
 
-	if(stat & (BROKEN|NOPOWER))
+	if(!is_operational)
 		return
 
 	if(action == "set_throttle")

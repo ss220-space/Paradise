@@ -3,7 +3,7 @@
 	desc = "A remote control-switch for a door."
 	icon_state = "doorctrl"
 	base_icon_state = "doorctrl"
-	power_channel = ENVIRON
+	power_channel = AREA_USAGE_ENVIRON
 
 	anchored = TRUE
 	idle_power_usage = 2
@@ -233,7 +233,7 @@
 		return
 
 	add_fingerprint(user)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if(!(device || constructed))
@@ -248,7 +248,7 @@
 		playsound(src, SFX_BUTTON_DENIED, 20)
 		return
 
-	use_power(5)
+	use_energy(5)
 	animate_activation()
 
 	if(device)
@@ -274,7 +274,7 @@
 	if(open)
 		icon_state = "doorctrl-panel"
 		return
-	if(stat & NOPOWER)
+	if(machine_stat & NOPOWER)
 		icon_state = "[base_icon_state]-p"
 		return
 	icon_state = is_animating ? "[base_icon_state]-inuse" : base_icon_state
@@ -293,7 +293,7 @@
 		else if(device)
 			. += "doorctrl-overlay-device"
 
-	if(open || (stat & NOPOWER))
+	if(open || !is_operational)
 		return
 
 	underlays += emissive_appearance(icon, "[base_icon_state]_lightmask", src)
@@ -326,10 +326,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/door_control/secure, 24, 24)
 	. = list()
 
 /obj/machinery/door_control/mimic/power_change(forced = FALSE)
+	. = ..()
 	if(powered(power_channel))
-		stat &= ~NOPOWER
+		set_machine_stat(machine_stat & ~NOPOWER)
 	else
-		stat |= NOPOWER
+		set_machine_stat(machine_stat | NOPOWER)
 
 /obj/machinery/door_control/mimic/screwdriver_act(mob/living/user, obj/item/I)
 	return

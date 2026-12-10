@@ -6,7 +6,7 @@
 /obj/structure/window/plasmareinforced{
 	dir = 1
 	},
-/obj/machinery/atmospherics/unary/vent_pump/on{
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
@@ -47,7 +47,7 @@
 	},
 /area/shuttle/transport)
 "l" = (
-/obj/machinery/atmospherics/unary/thermomachine/freezer/on{
+/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on{
 	target_temperature = 0;
 	dir = 1
 	},
@@ -94,7 +94,7 @@
 /turf/simulated/floor/plasteel,
 /area/shuttle/transport)
 "u" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister,
@@ -160,7 +160,7 @@
 	},
 /area/shuttle/transport)
 "D" = (
-/obj/machinery/atmospherics/unary/portables_connector{
+/obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 8
 	},
 /turf/simulated/floor/plasteel{
@@ -170,7 +170,7 @@
 /area/shuttle/transport)
 "G" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/trinary/filter/n2{
+/obj/machinery/atmospherics/components/trinary/filter/n2{
 	dir = 4;
 	name = "nitrogen filter";
 	on = 1
@@ -217,7 +217,7 @@
 	},
 /area/shuttle/transport)
 "M" = (
-/obj/machinery/atmospherics/unary/vent_scrubber/on{
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on{
 	dir = 4
 	},
 /turf/simulated/floor/engine,
