@@ -1,5 +1,5 @@
 /**
- * # FPV drone
+ * # Remote-controlled quadcopter
  * A small radio-controlled quadcopter with a camera.
  * The drone exists in two states:
  * * [/obj/item/fpv_drone] — an inert item that can be carried around and paired with a controller.
@@ -22,10 +22,10 @@
 #define FPV_SIGNAL_LEVEL_STRONG 2
 #define FPV_SIGNAL_LEVEL_BLIND 3
 
-/// A handheld body of the military FPV drone
+/// A handheld body of the military quadcopter
 /obj/item/fpv_drone
-	name = "military FPV drone"
-	desc = "Небольшой маневренный военный дрон с камерой и четырьмя винтами. Оснащён универсальным креплением для боеприпасов: гранат, миномётных снарядов и ракет. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
+	name = "military quadcopter"
+	desc = "Небольшой маневренный военный квадрокоптер с камерой и четырьмя винтами. Оснащён универсальным креплением для боеприпасов: гранат, миномётных снарядов и ракет. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
 	icon = 'icons/obj/drone.dmi'
 	icon_state = "fpv_military"
 	w_class = WEIGHT_CLASS_SMALL
@@ -41,18 +41,18 @@
 
 /obj/item/fpv_drone/get_ru_names()
 	return alist(
-		NOMINATIVE = "военный FPV-дрон",
-		GENITIVE = "военного FPV-дрона",
-		DATIVE = "военному FPV-дрону",
-		ACCUSATIVE = "военный FPV-дрон",
-		INSTRUMENTAL = "военным FPV-дроном",
-		PREPOSITIONAL = "военном FPV-дроне",
+		NOMINATIVE = "военный квадрокоптер",
+		GENITIVE = "военного квадрокоптера",
+		DATIVE = "военному квадрокоптеру",
+		ACCUSATIVE = "военный квадрокоптер",
+		INSTRUMENTAL = "военным квадрокоптером",
+		PREPOSITIONAL = "военном квадрокоптере",
 	)
 
 /obj/item/fpv_drone/examine(mob/user)
 	. = ..()
 	if(attached_payload)
-		. += span_notice("К дрону прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
+		. += span_notice("К квадрокоптеру прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
 
 /obj/item/fpv_drone/update_icon_state()
 	icon_state = "[base_icon_state][attached_payload ? "_payload" : ""]"
@@ -70,7 +70,7 @@
 
 /obj/item/fpv_drone/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!can_attach_payload && (is_valid_payload(tool) || ismortarcasing(tool)))
-		balloon_alert(user, "у дрона нет крепления для боеприпасов")
+		balloon_alert(user, "у квадрокоптера нет крепления для боеприпасов")
 		return ITEM_INTERACT_BLOCKING
 
 	if(is_valid_payload(tool))
@@ -146,8 +146,8 @@
 	qdel(src)
 
 /obj/item/fpv_drone/civilian
-	name = "civilian FPV drone"
-	desc = "Небольшой гражданский FPV-дрон с камерой и четырьмя винтами. Не имеет крепления для боеприпасов. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
+	name = "civilian quadcopter"
+	desc = "Небольшой гражданский квадрокоптер с камерой и четырьмя винтами. Не имеет крепления для боеприпасов. Привязывается к пульту управления и позволяет оператору летать и смотреть на мир с высоты птичьего полёта."
 	icon_state = "fpv"
 	base_icon_state = "fpv"
 	flying_icon_state = "drone"
@@ -155,18 +155,18 @@
 
 /obj/item/fpv_drone/civilian/get_ru_names()
 	return alist(
-		NOMINATIVE = "гражданский FPV-дрон",
-		GENITIVE = "гражданского FPV-дрона",
-		DATIVE = "гражданскому FPV-дрону",
-		ACCUSATIVE = "гражданский FPV-дрон",
-		INSTRUMENTAL = "гражданским FPV-дроном",
-		PREPOSITIONAL = "гражданском FPV-дроне",
+		NOMINATIVE = "гражданский квадрокоптер",
+		GENITIVE = "гражданского квадрокоптера",
+		DATIVE = "гражданскому квадрокоптеру",
+		ACCUSATIVE = "гражданский квадрокоптер",
+		INSTRUMENTAL = "гражданским квадрокоптером",
+		PREPOSITIONAL = "гражданском квадрокоптере",
 	)
 
 /// A handheld radio controller used to pair with and fly
 /obj/item/fpv_radio_control
-	name = "FPV radio control"
-	desc = "Пульт с экраном и парой стиков, предназначенный для управления FPV-дроном. Сначала привяжите к нему дрон, ударив пультом по лежащему на полу дрону, затем активируйте пульт в руке."
+	name = "quadcopter radio control"
+	desc = "Пульт с экраном и парой стиков, предназначенный для управления квадрокоптером. Сначала привяжите к нему квадрокоптер, ударив пультом по лежащему на полу квадрокоптеру, затем активируйте пульт в руке."
 	icon = 'icons/obj/drone.dmi'
 	icon_state = "radio_control"
 	w_class = WEIGHT_CLASS_SMALL
@@ -178,12 +178,12 @@
 
 /obj/item/fpv_radio_control/get_ru_names()
 	return alist(
-		NOMINATIVE = "пульт управления FPV-дроном",
-		GENITIVE = "пульта управления FPV-дроном",
-		DATIVE = "пульту управления FPV-дроном",
-		ACCUSATIVE = "пульт управления FPV-дроном",
-		INSTRUMENTAL = "пультом управления FPV-дроном",
-		PREPOSITIONAL = "пульте управления FPV-дроном",
+		NOMINATIVE = "пульт управления квадрокоптером",
+		GENITIVE = "пульта управления квадрокоптером",
+		DATIVE = "пульту управления квадрокоптером",
+		ACCUSATIVE = "пульт управления квадрокоптером",
+		INSTRUMENTAL = "пультом управления квадрокоптером",
+		PREPOSITIONAL = "пульте управления квадрокоптером",
 	)
 
 /obj/item/fpv_radio_control/examine(mob/user)
@@ -195,7 +195,7 @@
 	if(paired_drone)
 		. += span_notice("К пульту привязан [paired_drone.declent_ru(NOMINATIVE)].")
 		return
-	. += span_notice("К пульту не привязан ни один дрон.")
+	. += span_notice("К пульту не привязан ни один квадрокоптер.")
 
 
 /obj/item/fpv_radio_control/update_overlays()
@@ -206,7 +206,7 @@
 
 /obj/item/fpv_radio_control/attack_self(mob/user)
 	if(flying_drone)
-		balloon_alert(user, "дрон уже в воздухе")
+		balloon_alert(user, "квадрокоптер уже в воздухе")
 		return
 	var/obj/item/fpv_drone/paired_drone = paired_drone_ref?.resolve()
 	if(QDELETED(paired_drone))
@@ -217,7 +217,7 @@
 		balloon_alert(user, "пульт не привязан")
 		return
 	if(!isturf(paired_drone.loc))
-		balloon_alert(user, "положите дрон на пол")
+		balloon_alert(user, "положите квадрокоптер на пол")
 		return
 
 	paired_drone.launch(src, user)
@@ -225,7 +225,7 @@
 
 /obj/item/fpv_radio_control/proc/link_drone(obj/item/fpv_drone/drone, mob/user)
 	if(flying_drone)
-		balloon_alert(user, "сначала посадите дрон")
+		balloon_alert(user, "сначала посадите квадрокоптер")
 		return
 	var/obj/item/fpv_drone/old_drone = paired_drone_ref?.resolve()
 	if(old_drone == drone)
@@ -237,7 +237,7 @@
 	paired_drone_ref = WEAKREF(drone)
 	RegisterSignal(drone, COMSIG_QDELETING, PROC_REF(on_paired_drone_deleted))
 	if(user)
-		balloon_alert(user, "дрон привязан")
+		balloon_alert(user, "квадрокоптер привязан")
 	update_appearance(UPDATE_OVERLAYS)
 
 
@@ -265,9 +265,9 @@
 		paired_drone_ref = null
 	return ..()
 
-/// The flying body of an FPV drone.
+/// The flying body of a quadcopter.
 /mob/fpv_drone
-	name = "FPV drone"
+	name = "quadcopter"
 	desc = "Небольшой квадрокоптер с камерой на подвесе. Винты задорно гудят."
 	icon = 'icons/obj/drone.dmi'
 	icon_state = "drone_military"
@@ -291,6 +291,10 @@
 	var/collision_damage_min = 10
 	/// Maximum brute damage dealt to a mob the drone crashes into.
 	var/collision_damage_max = 15
+	/// Current hull integrity.
+	var/health = 25
+	/// Maximum hull integrity.
+	var/max_health = 25
 	/// Payload attached to the flying drone. Detonated when the drone crashes.
 	var/obj/item/attached_payload
 	/// Absolute-pixel trajectory used to move the drone without manual pixel shifting.
@@ -321,18 +325,18 @@
 
 /mob/fpv_drone/get_ru_names()
 	return alist(
-		NOMINATIVE = "FPV-дрон",
-		GENITIVE = "FPV-дрона",
-		DATIVE = "FPV-дрону",
-		ACCUSATIVE = "FPV-дрон",
-		INSTRUMENTAL = "FPV-дроном",
-		PREPOSITIONAL = "FPV-дроне",
+		NOMINATIVE = "квадрокоптер",
+		GENITIVE = "квадрокоптера",
+		DATIVE = "квадрокоптеру",
+		ACCUSATIVE = "квадрокоптер",
+		INSTRUMENTAL = "квадрокоптером",
+		PREPOSITIONAL = "квадрокоптере",
 	)
 
 /mob/fpv_drone/examine(mob/user)
 	. = ..()
 	if(attached_payload)
-		. += span_notice("К дрону прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
+		. += span_notice("К квадрокоптеру прикреплён боеприпас: [attached_payload.declent_ru(NOMINATIVE)].")
 
 /// The pilot must not walk while flying the drone.
 /mob/fpv_drone/keyLoop(client/user)
@@ -411,7 +415,7 @@
 		pilot.client.pixel_y = pilot_pixel_y + pixel_y
 	flight_sound = new(src, TRUE)
 	SSremote_control_drones.active_drones += src
-	to_chat(pilot, span_notice("Вы подключаетесь к FPV-дрону. WASD управляют тягой: дрон набирает скорость и не останавливается сам. Чтобы посадить дрон, нажмите кнопку сверху."))
+	to_chat(pilot, span_notice("Вы подключаетесь к квадрокоптеру. WASD управляют тягой: квадрокоптер набирает скорость и не останавливается сам. Чтобы посадить квадрокоптер, нажмите кнопку сверху."))
 
 /// Advances one tick of flight. Called by [/datum/controller/subsystem/remote_control_drones].
 /mob/fpv_drone/proc/physics_tick(seconds_per_tick)
@@ -429,9 +433,9 @@
 		space_coasting = now_coasting
 		if(!QDELETED(pilot))
 			if(space_coasting)
-				to_chat(pilot, span_warning("В открытом космосе дрон не слушается управления и летит по инерции."))
+				to_chat(pilot, span_warning("В открытом космосе квадрокоптер не слушается управления и летит по инерции."))
 			else
-				to_chat(pilot, span_notice("Управление дроном восстановлено."))
+				to_chat(pilot, span_notice("Управление квадрокоптером восстановлено."))
 
 	var/thrust = space_coasting ? NONE : get_thrust()
 	if(thrust)
@@ -451,7 +455,7 @@
 	var/distance = get_signal_distance()
 	if(distance >= FPV_SIGNAL_LOST_DISTANCE)
 		if(!QDELETED(pilot))
-			to_chat(pilot, span_userdanger("Сигнал с FPV-дроном потерян!"))
+			to_chat(pilot, span_userdanger("Сигнал с квадрокоптером потерян!"))
 		emergency_land()
 		return TRUE
 
@@ -576,12 +580,24 @@
 	else
 		crash()
 
+/mob/fpv_drone/bullet_act(obj/projectile/projectile, def_zone)
+	. = ..()
+	if(ending_flight || QDELETED(src) || projectile.nodamage || projectile.damage <= 0)
+		return
+
+	health -= projectile.damage
+	if(health <= 0)
+		shot_down()
+		return
+
+	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] дёргается от попадания!"))
+
 /mob/fpv_drone/proc/crash_into_mob(mob/living/victim)
 	if(ending_flight || QDELETED(victim))
 		return
 
 	if(pilot && !QDELETED(pilot))
-		add_attack_logs(pilot, victim, "FPV drone collision")
+		add_attack_logs(pilot, victim, "quadcopter collision")
 
 	victim.apply_damage(rand(collision_damage_min, collision_damage_max), BRUTE, victim.get_random_valid_zone(even_weights = TRUE))
 	crash()
@@ -591,9 +607,34 @@
 	if(ending_flight)
 		return
 	if(!QDELETED(pilot))
-		to_chat(pilot, span_warning("FPV-дрон врезается в препятствие и падает на пол. Связь с пультом потеряна."))
+		to_chat(pilot, span_warning("Квадрокоптер врезается в препятствие и падает на пол. Связь с пультом потеряна."))
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] врезается в препятствие и падает."))
 	finish_flight(land = TRUE, link_controller = FALSE)
+	qdel(src)
+
+/// Drops or destroys the drone after it is shot down, detonating the payload if present.
+/mob/fpv_drone/proc/shot_down()
+	if(ending_flight)
+		return
+
+	if(!attached_payload)
+		if(!QDELETED(pilot))
+			to_chat(pilot, span_warning("Квадрокоптер сбит и падает на пол. Связь с пультом потеряна."))
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] сбит и падает."))
+		finish_flight(land = TRUE, link_controller = FALSE)
+		qdel(src)
+		return
+
+	var/turf/impact_turf = get_turf(src)
+	var/obj/item/payload = detach_payload(impact_turf)
+	if(!QDELETED(pilot))
+		to_chat(pilot, span_userdanger("Квадрокоптер сбит, боеприпас детонирует!"))
+	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] сбит, и боеприпас детонирует!"))
+	do_sparks(3, TRUE, src)
+	playsound(src, 'sound/effects/sparks4.ogg', 50, TRUE)
+	finish_flight(land = FALSE)
+	if(payload && impact_turf)
+		detonate_payload(payload, impact_turf)
 	qdel(src)
 
 /// Destroys the drone after it hits an obstacle
@@ -606,7 +647,7 @@
 	var/turf/impact_turf = get_turf(src)
 	var/obj/item/payload = detach_payload(impact_turf)
 	if(!QDELETED(pilot))
-		to_chat(pilot, span_userdanger("FPV-дрон врезается в препятствие и разлетается на куски!"))
+		to_chat(pilot, span_userdanger("Квадрокоптер врезается в препятствие и разлетается на куски!"))
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] с грохотом врезается в препятствие и разлетается на куски!"))
 	do_sparks(3, TRUE, src)
 	playsound(src, 'sound/effects/sparks4.ogg', 50, TRUE)
@@ -621,7 +662,7 @@
 	var/mob/previous_pilot = pilot
 	finish_flight(land = TRUE)
 	if(!QDELETED(previous_pilot))
-		to_chat(previous_pilot, span_notice("Вы отключаетесь от управления дроном."))
+		to_chat(previous_pilot, span_notice("Вы отключаетесь от управления квадрокоптером."))
 	qdel(src)
 
 /mob/fpv_drone/proc/emergency_land()
@@ -696,7 +737,7 @@
 
 /// Action button that ends the flight and puts the drone back on the floor.
 /datum/action/innate/fpv_drone_exit
-	name = "Покинуть FPV-дрон"
+	name = "Покинуть квадрокоптер"
 	button_icon_state = "camera_off"
 	check_flags = AB_CHECK_CONSCIOUS
 
@@ -708,7 +749,7 @@
 
 /// Action button that detonates the attached payload.
 /datum/action/innate/fpv_drone_detonate
-	name = "Подорвать FPV-дрон"
+	name = "Подорвать квадрокоптер"
 	button_icon_state = "detonate_rcds"
 	check_flags = AB_CHECK_CONSCIOUS
 
