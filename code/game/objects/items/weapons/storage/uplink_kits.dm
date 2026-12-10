@@ -1160,3 +1160,25 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 /obj/item/storage/box/syndie_kit/chemical_canister/populate_contents()
 	new /obj/item/chemical_canister/extended/nuclear(src)
 	new /obj/item/chemical_canister/extended/nuclear(src)
+
+/obj/item/storage/box/syndie_kit/fpv_kit
+	name = "quadracopter kit"
+	desc = "Набор с ударными квадрокоптерами."
+
+/obj/item/storage/box/syndie_kit/fpv_kit/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	new /obj/item/ammo_casing/caseless/rocket/hedp(src)
+
+/obj/item/storage/box/civilian_fpv
+	name = "civilian quadracopter kit"
+
+/obj/item/storage/box/civilian_fpv/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	new /obj/item/fpv_drone/civilian(src)

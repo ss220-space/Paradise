@@ -341,3 +341,26 @@
 
 	new/obj/item/paper/mortar(src)
 
+
+/obj/structure/closet/crate/secure/mortar/fpv_crate
+	name = "military quadracopter kit"
+
+/obj/structure/closet/crate/secure/mortar/fpv_crate/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	new /obj/item/ammo_casing/caseless/rocket/a70mm_he(src)
+	new /obj/item/ammo_casing/caseless/rocket/hedp(src)
+
+/obj/structure/closet/crate/secure/mortar/fpv_crate_no_ammo
+	name = "military quadracopter kit"
+
+/obj/structure/closet/crate/secure/mortar/fpv_crate_no_ammo/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
+	new /obj/item/fpv_drone(src)
