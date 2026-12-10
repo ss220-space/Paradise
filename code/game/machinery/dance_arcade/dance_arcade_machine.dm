@@ -1519,7 +1519,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		var/mob/living/victim = linked_pad?.current_dancer
 		var/victim_profile = linked_pad ? active_sessions[linked_pad]?["player_name"] : active_profile_name
 		var/saved_party_id = current_party_id
-		audible_message(span_userdanger("[DECLENT_RU_CAP(src, NOMINATIVE)] перегружается красным свечением и перезапускает уровень на сложности «[selected_track.difficulty_label]»!"))
+		audible_message(span_userdanger("[DECLENT_RU_CAP(src, NOMINATIVE)] перегружается красным свечением и перезапускает уровень на сложности \"[selected_track.difficulty_label]\"!"))
 		stop_current_session(interrupted = TRUE)
 		if(victim && !QDELETED(victim))
 			addtimer(CALLBACK(src, PROC_REF(start_single_machine_session), victim, victim_profile, selected_track.track_id, saved_party_id), 0.2 SECONDS, TIMER_STOPPABLE)
