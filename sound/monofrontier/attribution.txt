@@ -1,0 +1,25 @@
+Ship weapon sounds from MonoFrontier.
+
+cannon.ogg
+Taken from Aurora.3
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Audio/_Mono/Weapons/Guns/Gunshots/attributions.yml
+Original source: https://github.com/Aurorastation/Aurora.3/blob/master/sound/weapons/gunshot/cannon.ogg
+
+leviathan_fire.ogg
+Roper (OGG artist credit), from Aurora.3
+CC-BY-SA-3.0  https://creativecommons.org/licenses/by-sa/3.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Audio/_Mono/Weapons/Guns/Gunshots/attributions.yml
+Original source: https://github.com/Aurorastation/Aurora.3/blob/master/sound/weapons/gunshot/ship_weapons/leviathan_fire.ogg
+
+ship_perforator.ogg
+Created by MIXnikita for Space Station 14
+CC0-1.0  https://creativecommons.org/publicdomain/zero/1.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Audio/Weapons/Guns/Gunshots/attributions.yml
+Original source: https://github.com/MIXnikita
+
+ship_svalinn.ogg
+Created by MIXnikita for Space Station 14
+CC0-1.0  https://creativecommons.org/publicdomain/zero/1.0/
+https://github.com/KhorinisSS14/MonoFrontier/blob/0f768ded2a43158d17f44e561a2f5700aed7400f/Resources/Audio/Weapons/Guns/Gunshots/attributions.yml
+Original source: https://github.com/MIXnikita

@@ -30,6 +30,8 @@
 	var/link_password
 	/// What tab of the UI were currently on
 	var/ui_tab = UI_TAB_CONFIG
+	var/coverage_tick = -1
+	var/list/coverage_nodes
 
 /obj/machinery/tcomms/core/get_ru_names()
 	return alist(
@@ -75,6 +77,7 @@
  * Ensures that the machine is taken out of the global list when destroyed, and also unlinks all connected relays
  */
 /obj/machinery/tcomms/core/Destroy()
+	coverage_nodes = null
 	for(var/obj/machinery/tcomms/relay/R in linked_relays)
 		R.Reset()
 	QDEL_NULL(nttc) // Delete the NTTC datum
@@ -113,7 +116,7 @@
 	if(tcm.reject || !active || (stat & NOPOWER) || ion)
 		return FALSE
 	// Kill the signal if its on a z-level that isnt reachable
-	if(!zlevel_reachable(tcm.source_level))
+	if(tcm.source_position ? !position_reachable(tcm.source_position) : !zlevel_reachable(tcm.source_level))
 		return FALSE
 
 	// Now we can run NTTC
@@ -125,7 +128,8 @@
 		return TRUE
 
 	// Now we generate the list of where that signal should go to
-	tcm.zlevels = reachable_zlevels
+	tcm.network = src
+	tcm.zlevels = reachable_zlevels.Copy()
 	tcm.zlevels |= tcm.source_level
 
 	// Now check if they actually have pieces, if so, broadcast
@@ -143,6 +147,8 @@
  *
  */
 /obj/machinery/tcomms/core/proc/refresh_zlevels()
+	coverage_tick = -1
+	coverage_nodes = null
 	if(QDELING(src))
 		return
 	// Refresh the list

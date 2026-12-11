@@ -89,8 +89,9 @@
 /datum/milla_safe/disposal_suck_air
 
 /datum/milla_safe/disposal_suck_air/on_run(obj/machinery/disposal/disposal)
+	if(QDELETED(disposal))
+		return
 	var/turf/location = get_turf(disposal)
-	// The unit may be deleted (which moves it to nullspace) while MILLA was busy
 	if(!location)
 		return
 	var/datum/gas_mixture/env = get_turf_air(location)
