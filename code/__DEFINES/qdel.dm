@@ -23,7 +23,7 @@
 #define QDEL_HINT_IFFAIL_FINDREFERENCE 6
 #endif
 
-#if defined(REFERENCE_TRACKING) && !defined(CIBUILDING)
+#if defined(REFERENCE_TRACKING) && !defined(CIBUILDING) && !defined(LIVE_REFERENCE_HUNT)
 #warn qdel REFERENCE_TRACKING enabled
 #endif
 

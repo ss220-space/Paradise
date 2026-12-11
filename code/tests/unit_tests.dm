@@ -48,12 +48,15 @@
 #include "test_global_protect.dm"
 #include "test_greyscale_config.dm"
 #include "test_hard_delete_client_refs.dm"
+#include "test_hard_delete_wait.dm"
 #include "test_http_request_options.dm"
 #include "test_human_serialize_equipment.dm"
 #include "test_init_sanity.dm"
+#include "test_input_watch.dm"
 #include "test_item_onmob_sheets.dm"
 #include "test_leak_fixes.dm"
 #include "test_lighting_sheets.dm"
+#include "test_live_hunt_client_check.dm"
 #include "test_log_folder_download.dm"
 #include "test_machine_type_lookups.dm"
 #include "test_map_templates.dm"
@@ -120,6 +123,10 @@
 #include "test_vv_protect_datum.dm"
 #include "test_vv_readable_vars.dm"
 #include "test_washing.dm"
+#include "test_wind_histogram.dm"
+#include "test_world_topic_listcensus.dm"
+#include "test_world_topic_stats.dm"
+#include "test_world_topic_vv.dm"
 #endif
 
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
