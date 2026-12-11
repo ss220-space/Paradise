@@ -195,11 +195,3 @@
 /datum/gear/accessory/wristwatch
 	index_name = "wristwatch"
 	path = /obj/item/clothing/accessory/wristwatch
-
-/datum/gear/accessory/tinselscarf
-	index_name = "tinselscarf"
-	path = /obj/item/clothing/accessory/tinselscarf
-
-/datum/gear/accessory/tinselscarf/New()
-	..()
-	gear_tweaks += new /datum/gear_tweak/color(parent = src)
