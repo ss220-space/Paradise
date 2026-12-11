@@ -3100,6 +3100,7 @@
 	if(ishuman(current))
 		return /datum/antagonist/blob_infected/human
 
+/// Lists the spell on the mind and grants it to the current body. Does nothing for a non-spell or a spell the mind already lists.
 /datum/mind/proc/AddSpell(datum/action/cooldown/spell/spell)
 	if(!istype(spell) || LAZYIN(spell_list, spell))
 		return
@@ -3136,6 +3137,7 @@
 				A.Grant(new_character)
 	transfer_mindbound_actions(new_character)
 
+/// Grants every spell the mind lists to new_character, without changing spell_list.
 /datum/mind/proc/transfer_mindbound_actions(mob/living/new_character)
 	for(var/datum/action/cooldown/spell/spell as anything in spell_list)
 		spell.Grant(new_character)
