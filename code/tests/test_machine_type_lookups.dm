@@ -60,10 +60,34 @@
 
 /// The AI status verb sets the emotion on every AI status display and the Friend Computer face on every status display.
 /datum/unit_test/ai_status_displays_follow_emotion
+	/// Emotion of each AI status display on the map before the test, put back in Destroy().
+	var/list/old_emotions = list()
+	/// Friend Computer flag of each status display on the map before the test, put back in Destroy().
+	var/list/old_friendc = list()
+
+/datum/unit_test/ai_status_displays_follow_emotion/Destroy()
+	for(var/obj/machinery/ai_status_display/ai_display as anything in old_emotions)
+		if(QDELETED(ai_display))
+			continue
+		ai_display.emotion = old_emotions[ai_display]
+		ai_display.update_icon()
+	for(var/obj/machinery/status_display/display as anything in old_friendc)
+		if(!QDELETED(display))
+			display.friendc = old_friendc[display]
+	old_emotions = null
+	old_friendc = null
+	return ..()
 
 /datum/unit_test/ai_status_displays_follow_emotion/Run()
+	for(var/obj/machinery/ai_status_display/existing as anything in GLOB.ai_displays)
+		old_emotions[existing] = existing.emotion
+	for(var/obj/machinery/status_display/existing as anything in SSmachines.get_by_type(/obj/machinery/status_display))
+		old_friendc[existing] = existing.friendc
+
 	var/obj/machinery/ai_status_display/ai_display = allocate(/obj/machinery/ai_status_display)
 	var/obj/machinery/status_display/display = allocate(/obj/machinery/status_display)
+	ai_display.stat &= ~NOPOWER
+	ai_display.mode = AI_DISPLAY_MODE_EMOTE
 
 	set_ai_status_displays("Friend Computer")
 	TEST_ASSERT_EQUAL(ai_display.emotion, "Friend Computer", "an AI status display did not take the chosen emotion")
@@ -71,10 +95,15 @@
 
 	set_ai_status_displays("Happy")
 	TEST_ASSERT_EQUAL(ai_display.emotion, "Happy", "an AI status display did not take the chosen emotion")
+	TEST_ASSERT(has_overlay_state(ai_display, "ai_happy"), "an AI status display did not show the chosen emotion")
 	TEST_ASSERT_NOT(display.friendc, "a status display kept the Friend Computer face after another emotion")
 
-	// Other displays on the map are changed too, so put them back to their default.
-	set_ai_status_displays("Neutral")
+/// Returns TRUE when one of the atom's overlays has the given icon state.
+/datum/unit_test/ai_status_displays_follow_emotion/proc/has_overlay_state(atom/checked, state)
+	for(var/mutable_appearance/overlay as anything in checked.overlays)
+		if(overlay.icon_state == state)
+			return TRUE
+	return FALSE
 
 #undef DOOR_TIMER_TEST_ID
 #undef DOOR_TIMER_TEST_OTHER_ID
