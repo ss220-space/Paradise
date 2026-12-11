@@ -604,7 +604,7 @@
 	//DUAL WIELDING
 	bonus_spread = 0
 	if(dual_wield && !(gun_user && HAS_TRAIT(gun_user, TRAIT_BADASS)))
-		bonus_spread += accuracy.dual_wield_spread * weapon_weight
+		bonus_spread += accuracy.dual_wield_spread
 	var/mob/living/user = gun_user
 	if(user)
 		var/is_left_hand = user.l_hand == src
