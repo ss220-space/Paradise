@@ -115,12 +115,6 @@ GLOBAL_LIST_EMPTY(BSA_modes_list)
 		<br>
 		– Центральное Командование Nanotrasen"}
 
-/datum/station_goal/bluespace_cannon/on_report()
-	//Unlock BSA parts
-	var/datum/supply_packs/misc/station_goal/bsa/P = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/bsa]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
-
 /datum/station_goal/bluespace_cannon/check_completion()
 	if(..())
 		return TRUE

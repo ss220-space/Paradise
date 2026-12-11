@@ -905,6 +905,14 @@
 		PREPOSITIONAL = "бумажном пакете",
 	)
 
+/obj/item/storage/box/papersack/pbj_lunch
+	name = "jelly sandwich lunch"
+	storage_slots = 10
+
+/obj/item/storage/box/papersack/pbj_lunch/populate_contents()
+	for(var/i in 1 to 10)
+		new /obj/item/reagent_containers/food/snacks/jellysandwich/cherry(src)
+
 /obj/item/storage/box/papersack/update_desc(updates = ALL)
 	. = ..()
 	switch(design)

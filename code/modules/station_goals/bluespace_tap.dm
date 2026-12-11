@@ -1,23 +1,19 @@
-//Station goal stuff goes here
+#define HARVESTER_MOTHERLODE_POINTS 45000
+
 /datum/station_goal/bluespace_tap
 	name = "Bluespace Harvester"
-	var/goal = 25000
+	var/goal = HARVESTER_MOTHERLODE_POINTS
 
 /datum/station_goal/bluespace_tap/get_report()
 	return {"<b>Эксперимент \"Блюспейс Сборщик\"</b><br>
 	Очередная исследовательская станция изобрела устройство под названием Блюспейс Сборщик.
 	Оно проходит через блюспейс в другие измерения и ищет полезные, интересные вещи.<br>
 	Из-за непредвиденных обстоятельств, крупномасштабная проверка прототипа была отменена на оригинальной станции. Она запланирована на вашем объекте.
-	Добудьте плату, создайте Блюспейс Сборщик и подключите к нему провод питания. Добудьте [goal] очков добычи до конца смены.
+	Добудьте плату, создайте Блюспейс Сборщик и подключите к нему провод питания. Накопите [goal] очков добычи до конца смены, чтобы извлечь крупную партию находок.
 	<br><br>
-	Помните, что прототип — экспериментальный и может вести себя непредвиденно при высоких нагрузках.
+	Помните, что сборщик — экспериментальная установка. При высоких нагрузках возможны аномалии. Следите за сообщениями в инженерном радиоканале.
 	<br>
 	Научное Управление \"Нанотрейзен\""}
-
-/datum/station_goal/bluespace_tap/on_report()
-	var/datum/supply_packs/misc/station_goal/bluespace_tap/P = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/bluespace_tap]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
 
 /datum/station_goal/bluespace_tap/proc/get_highscore()
 	. = 0
@@ -33,16 +29,21 @@
 	var/highscore = get_highscore()
 	to_chat(world, "[span_bold("Bluespace Harvester Highscore")]: [highscore >= goal ? "[span_greenannounce("[highscore]")]": "[span_boldannounceooc("[highscore]")]"]")
 
-//needed for the vending part of it
 /datum/data/bluespace_tap_product
-	var/product_name = "generic"
-	var/product_path = null
-	var/product_cost = 100	//cost in mining points to generate
+	var/product_name
+	var/product_cost
+	var/list/loot_by_rarity
+	var/reward_interval
 
-/datum/data/bluespace_tap_product/New(name, path, cost)
+/datum/data/bluespace_tap_product/New(name, cost, interval, common, uncommon, rare)
+	..()
 	product_name = name
-	product_path = path
 	product_cost = cost
+	reward_interval = interval
+	loot_by_rarity = list()
+	loot_by_rarity[common] = 60
+	loot_by_rarity[uncommon] = 30
+	loot_by_rarity[rare] = 10
 
 /obj/item/circuitboard/machine/bluespace_tap
 	board_name = "Bluespace Harvester"
@@ -54,194 +55,58 @@
 		/obj/item/stack/ore/bluespace_crystal = 5,
 	)
 
-/obj/effect/spawner/lootdrop/bluespace_tap
-	name = "bluespace harvester reward spawner"
-
-/obj/effect/spawner/lootdrop/bluespace_tap/hat
-	name = "exotic hat"
-	loot = list(
-		/obj/item/clothing/head/collectable/chef,	//same weighing on all of them
-		/obj/item/clothing/head/collectable/paper,
-		/obj/item/clothing/head/collectable/tophat,
-		/obj/item/clothing/head/collectable/captain,
-		/obj/item/clothing/head/collectable/beret,
-		/obj/item/clothing/head/collectable/welding,
-		/obj/item/clothing/head/collectable/flatcap,
-		/obj/item/clothing/head/collectable/pirate,
-		/obj/item/clothing/head/collectable/kitty,
-		/obj/item/clothing/head/crown/fancy,
-		/obj/item/clothing/head/collectable/rabbitears,
-		/obj/item/clothing/head/collectable/wizard,
-		/obj/item/clothing/head/collectable/hardhat,
-		/obj/item/clothing/head/collectable/HoS,
-		/obj/item/clothing/head/collectable/thunderdome,
-		/obj/item/clothing/head/collectable/swat,
-		/obj/item/clothing/head/collectable/slime,
-		/obj/item/clothing/head/collectable/police,
-		/obj/item/clothing/head/collectable/slime,
-		/obj/item/clothing/head/collectable/xenom,
-		/obj/item/clothing/head/collectable/petehat,
-	)
-
-/obj/effect/spawner/lootdrop/bluespace_tap/cultural
-	name = "cultural artifacts"
-	loot = list(
-		/obj/vehicle/ridden/speedbike/red = 10,
-		/obj/item/grenade/clusterbuster/honk = 10,
-		/obj/item/toy/katana = 10,
-		/obj/item/stack/sheet/mineral/abductor/fifty = 20,
-		/obj/item/sord = 20,
-		/obj/item/toy/balloon/syndicate = 15,
-		/obj/item/lighter/zippo/gonzofist = 5,
-		/obj/item/lighter/zippo/engraved = 5,
-		/obj/item/lighter/zippo/nt_rep = 5,
-		/obj/item/gun/projectile/automatic/smg/c20r/toy = 1,
-		/obj/item/gun/projectile/automatic/l6_saw/toy = 1,
-		/obj/item/gun/projectile/automatic/toy/pistol = 2,
-		/obj/item/gun/projectile/automatic/toy/pistol/enforcer/riot = 1,
-		/obj/item/gun/projectile/shotgun/toy = 1,
-		/obj/item/gun/projectile/shotgun/toy/crossbow = 1,
-		/obj/item/gun/projectile/shotgun/toy/tommygun = 1,
-		/obj/item/gun/projectile/automatic/sniper_rifle/toy = 1,
-		/obj/item/twohanded/dualsaber/toy = 5,
-		/obj/machinery/snow_machine = 10,
-		/obj/item/clothing/head/kitty = 5,
-		/obj/item/coin/antagtoken = 5,
-		/obj/item/toy/prizeball/figure = 15,
-		/obj/item/bedsheet/patriot = 2,
-		/obj/item/bedsheet/rainbow = 2,
-		/obj/item/bedsheet/captain = 2,
-		/obj/item/bedsheet/centcom = 1, //mythic rare rarity
-		/obj/item/bedsheet/syndie = 2,
-		/obj/item/bedsheet/cult = 2,
-		/obj/item/bedsheet/wiz = 2,
-		/obj/item/stack/sheet/mineral/tranquillite/fifty = 3,
-		/obj/item/clothing/gloves/combat = 5,
-		/obj/item/melee/bigiron = 5,
-	)
-
-/obj/effect/spawner/lootdrop/bluespace_tap/organic
-	name = "organic objects"
-	loot = list(
-		/obj/item/seeds/random/labelled = 50,
-		/obj/item/guardiancreator/biological = 5,
-		/obj/item/organ/internal/vocal_cords/adamantine = 15,
-		/obj/item/storage/pill_bottle/random_meds/labelled = 25,
-		/obj/item/reagent_containers/cup/bottle/reagent/omnizine = 15,
-		/obj/item/dnainjector/telemut = 5,
-		/obj/item/dnainjector/midgit = 5,
-		/obj/item/dnainjector/morph = 5,
-		/obj/item/dnainjector/regenerate = 5,
-		/mob/living/simple_animal/pet/dog/corgi/ = 5,
-		/mob/living/simple_animal/pet/dog/brittany = 2,
-		/mob/living/simple_animal/pet/dog/german = 2,
-		/mob/living/simple_animal/pet/dog/tamaskan = 2,
-		/mob/living/simple_animal/pet/dog/bullterrier = 2,
-		/mob/living/simple_animal/pet/cat = 5,
-		/mob/living/simple_animal/pet/cat/cak = 2,
-		/mob/living/simple_animal/pet/cat/white = 2,
-		/mob/living/simple_animal/pet/cat/birman = 2,
-		/mob/living/simple_animal/pet/cat/spacecat = 2,
-		/mob/living/simple_animal/pet/dog/fox/ = 5,
-		/mob/living/simple_animal/pet/dog/fox/forest = 2,
-		/mob/living/simple_animal/pet/dog/fox/fennec = 2,
-		/mob/living/simple_animal/possum = 2,
-		/mob/living/simple_animal/pet/penguin = 5,
-		/mob/living/simple_animal/pig = 5,
-		/obj/item/slimepotion/sentience = 5,
-		/obj/item/clothing/mask/cigarette/cigar/havana = 3,
-		/obj/item/stack/sheet/mineral/bananium/fifty = 2,	//bananas are organic, clearly.
-		/obj/item/storage/box/monkeycubes = 5,
-		/obj/item/stack/tile/carpet/twenty = 10,
-		/obj/item/stack/tile/carpet/black/twenty = 10,
-		/obj/item/soap/deluxe = 5,
-	)
-
-/obj/effect/spawner/lootdrop/bluespace_tap/food
-	name = "fancy food"
-	lootcount = 3
-	loot = list(
-		/obj/item/reagent_containers/food/snacks/wingfangchu,
-		/obj/item/reagent_containers/food/snacks/hotdog,
-		/obj/item/reagent_containers/food/snacks/sliceable/turkey,
-		/obj/item/reagent_containers/food/snacks/plumphelmetbiscuit,
-		/obj/item/reagent_containers/food/snacks/appletart,
-		/obj/item/reagent_containers/food/snacks/sliceable/cheesecake,
-		/obj/item/reagent_containers/food/snacks/sliceable/bananacake,
-		/obj/item/reagent_containers/food/snacks/sliceable/chocolatecake,
-		/obj/item/reagent_containers/food/snacks/soup/meatballsoup,
-		/obj/item/reagent_containers/food/snacks/soup/mysterysoup,
-		/obj/item/reagent_containers/food/snacks/soup/stew,
-		/obj/item/reagent_containers/food/snacks/soup/hotchili,
-		/obj/item/reagent_containers/food/snacks/burrito,
-		/obj/item/reagent_containers/food/snacks/fishburger,
-		/obj/item/reagent_containers/food/snacks/cubancarp,
-		/obj/item/reagent_containers/food/snacks/fishandchips,
-		/obj/item/reagent_containers/food/snacks/meatpie,
-		/obj/item/pizzabox/hawaiian, //it ONLY gives hawaiian. MUHAHAHA
-		/obj/item/reagent_containers/food/snacks/sliceable/bread/xeno, //maybe add some dangerous/special food here, ie robobuger?
-	)
-
-#define kW *1000
-#define MW kW *1000
-#define GW MW *1000
-
-/**
- * # Bluespace Harvester
- *
- * A station goal that consumes enormous amounts of power to generate (mostly fluff) rewards
- *
- * A machine that takes power each tick, generates points based on it
- * and lets you spend those points on rewards. A certain amount of points
- * has to be generated for the station goal to count as completed.
- */
 /obj/machinery/power/bluespace_tap
 	name = "Bluespace harvester"
+	desc = "Экспериментальная установка, которая извлекает предметы из других измерений."
 	icon = 'icons/obj/machines/bluespace_tap.dmi'
-	icon_state = "bluespace_tap"	//sprites by Ionward
+	icon_state = "bluespace_tap"
+	base_icon_state = "bluespace_tap"
 	max_integrity = 300
-	pixel_x = -32	//shamelessly stolen from dna vault
-	pixel_y = -64
-	plane = BELOW_GAME_PLANE
-	/// For faking having a big machine, dummy 'machines' that are hidden inside the large sprite and make certain tiles dense. See new and destroy.
-	var/list/obj/structure/fillers = list()
+	pixel_x = -32
+	pixel_y = -32
 	density = TRUE
 	interact_offline = TRUE
-	luminosity = 1
+	light_range = 1
+	light_color = "#353535"
+	light_on = FALSE
 
-	/// Correspond to power required for a mining level, first entry for level 1, etc.
-	var/list/power_needs = list(1 kW, 5 kW, 50 kW, 100 kW, 500 kW,
-								1 MW, 2 MW, 5 MW, 10 MW, 25 MW,
-								50 MW, 75 MW, 125 MW, 200 MW, 500 MW,
-								1 GW, 5 GW, 15 GW, 45 GW, 500 GW)
-
-	/// list of possible products
-	var/static/product_list = list(
-	new /datum/data/bluespace_tap_product("Unknown Exotic Hat", /obj/effect/spawner/lootdrop/bluespace_tap/hat, 5000),
-	new /datum/data/bluespace_tap_product("Unknown Snack", /obj/effect/spawner/lootdrop/bluespace_tap/food, 6000),
-	new /datum/data/bluespace_tap_product("Unknown Cultural Artifact", /obj/effect/spawner/lootdrop/bluespace_tap/cultural, 15000),
-	new /datum/data/bluespace_tap_product("Unknown Biological Artifact", /obj/effect/spawner/lootdrop/bluespace_tap/organic, 20000)
-	)
-
-	/// The level the machine is currently mining at. 0 means off
-	var/input_level = 0
-	/// The machine you WANT the machine to mine at. It will try to match this.
-	var/desired_level = 0
-	/// Available mining points
+	var/desired_mining_power = 0
+	var/mining_power = 0
+	var/stabilizer_power = 0
+	var/stabilizers = TRUE
+	var/stabilizer_priority = TRUE
+	var/auto_shutdown = TRUE
+	var/dirty = FALSE
+	var/radiation_timer
 	var/points = 0
-	/// The total points earned by this machine so far, for tracking station goal and highscore
 	var/total_points = 0
-	/// How much power the machine needs per processing tick at the current level.
-	var/actual_power_usage = 0
-
-	// Tweak these and active_power_usage to balance power generation
-
-	/// Max power input level, I don't expect this to be ever reached
-	var/max_level = 20
-	/// Amount of points to give per mining level
-	var/base_points = 4
-	/// How high the machine can be run before it starts having a chance for dimension breaches.
-	var/safe_levels = 10
+	var/next_motherlode = HARVESTER_MOTHERLODE_POINTS
+	var/list/active_nether_portals = list()
+	var/portals_pending = 0
+	/// Each machine earns its own milestone rewards. Purchase prices are shared across the round.
+	var/list/next_rewards = list()
+	var/static/list/product_list = list(
+		new /datum/data/bluespace_tap_product("Одежда", 5000, 7500,
+			/obj/effect/spawner/lootdrop/bluespace_tap/clothes_common,
+			/obj/effect/spawner/lootdrop/bluespace_tap/clothes_uncommon,
+			/obj/effect/spawner/lootdrop/bluespace_tap/clothes_rare,
+		),
+		new /datum/data/bluespace_tap_product("Еда", 6000, 10000,
+			/obj/effect/spawner/lootdrop/bluespace_tap/food_common,
+			/obj/effect/spawner/lootdrop/bluespace_tap/food_uncommon,
+			/obj/effect/spawner/lootdrop/bluespace_tap/food_rare,
+		),
+		new /datum/data/bluespace_tap_product("Культурный артефакт", 15000, 15000,
+			/obj/effect/spawner/lootdrop/bluespace_tap/cultural_common,
+			/obj/effect/spawner/lootdrop/bluespace_tap/cultural_uncommon,
+			/obj/effect/spawner/lootdrop/bluespace_tap/cultural_rare,
+		),
+		new /datum/data/bluespace_tap_product("Биологический артефакт", 20000, 20000,
+			/obj/effect/spawner/lootdrop/bluespace_tap/organic_common,
+			/obj/effect/spawner/lootdrop/bluespace_tap/organic_uncommon,
+			/obj/effect/spawner/lootdrop/bluespace_tap/organic_rare,
+		),
+	)
 
 /obj/machinery/power/bluespace_tap/get_ru_names()
 	return alist(
@@ -255,137 +120,189 @@
 
 /obj/machinery/power/bluespace_tap/Initialize(mapload)
 	. = ..()
-	//more code stolen from dna vault, inculding comment below. Taking bets on that datum being made ever.
-	//TODO: Replace this,bsa and gravgen with some big machinery datum
-	var/list/occupied = list()
-	for(var/direct in list(EAST, WEST, SOUTHEAST, SOUTHWEST))
-		occupied += get_step(src, direct)
-	occupied += locate(x + 1, y - 2, z)
-	occupied += locate(x - 1, y - 2, z)
-
-	for(var/T in occupied)
-		var/obj/structure/filler/F = new(T)
-		F.parent = src
-		fillers += F
-	component_parts = list()
-	component_parts += new /obj/item/circuitboard/machine/bluespace_tap(null)
-	for(var/i = 1 to 5)	//five of each
+	for(var/datum/data/bluespace_tap_product/product as anything in product_list)
+		next_rewards[product] = product.reward_interval
+	component_parts = list(new /obj/item/circuitboard/machine/bluespace_tap(null))
+	for(var/i in 1 to 5)
 		component_parts += new /obj/item/stock_parts/capacitor/quadratic(null)
 		component_parts += new /obj/item/stack/ore/bluespace_crystal(null)
+	AddComponent(/datum/component/multitile, list(
+		list(1, 1, 1),
+		list(1, MACH_CENTER, 1),
+		list(1, 0, 1),
+	))
 	if(!powernet)
 		connect_to_network()
 
-/obj/machinery/power/port_gen/should_have_node()
+/obj/machinery/power/bluespace_tap/should_have_node()
 	return TRUE
 
+/obj/machinery/power/bluespace_tap/examine(mob/user)
+	. = ..()
+	if(dirty)
+		. += span_warning("Сборщик забит грязью. Вымойте его, чтобы возобновить добычу.")
+
 /obj/machinery/power/bluespace_tap/Destroy()
-	QDEL_LIST(fillers)
+	for(var/obj/structure/spawner/nether/bluespace_tap/portal as anything in active_nether_portals)
+		portal.harvester = null
+	active_nether_portals.Cut()
 	return ..()
 
-/**
- * Increases the desired mining level
- *
- * Increases the desired mining level, that
- * the machine tries to reach if there
- * is enough power for it. Note that it does
- * NOT increase the actual mining level directly.
- */
-/obj/machinery/power/bluespace_tap/proc/increase_level()
-	if(desired_level < max_level)
-		desired_level++
-/**
- * Decreases the desired mining level
- *
- * Decreases the desired mining level, that
- * the machine tries to reach if there
- * is enough power for it. Note that it does
- * NOT decrease the actual mining level directly.
- */
-/obj/machinery/power/bluespace_tap/proc/decrease_level()
-	if(desired_level > 0)
-		desired_level--
+/obj/machinery/power/bluespace_tap/wash_tg(clean_types)
+	. = ..()
+	if(dirty && (clean_types & CLEAN_TYPE_LIGHT_DECAL))
+		dirty = FALSE
+		update_icon(UPDATE_OVERLAYS)
+		return . | COMPONENT_CLEANED | COMPONENT_CLEANED_GAIN_XP
 
-/**
- * Sets the desired mining level
- *
- * Sets the desired mining level, that
- * the machine tries to reach if there
- * is enough power for it. Note that it does
- * NOT change the actual mining level directly.
- * Arguments:
- * * t_level - The level we try to set it at, between 0 and max_level
- */
-/obj/machinery/power/bluespace_tap/proc/set_level(t_level)
-	if(t_level < 0)
-		return
-	if(t_level > max_level)
-		return
-	desired_level = t_level
+/obj/machinery/power/bluespace_tap/update_icon_state()
+	icon_state = current_icon_state()
 
-/**
- * Gets the amount of power at a set input level
- *
- * Gets the amount of power (in W) a set input level needs.
- * Note that this is not necessarily the current power use.
- * * i_level - The hypothetical input level for which we want to know the power use.
- */
-/obj/machinery/power/bluespace_tap/proc/get_power_use(i_level)
-	if(!i_level)
-		return 0
-	return power_needs[i_level]
+/obj/machinery/power/bluespace_tap/proc/current_icon_state()
+	if(portals_pending || length(active_nether_portals))
+		return "cascade_tap"
+	if(!avail())
+		return base_icon_state
+	return "[base_icon_state][get_icon_state_number()]"
+
+/obj/machinery/power/bluespace_tap/update_overlays()
+	. = ..()
+	if(portals_pending || length(active_nether_portals))
+		. += "cascade"
+		set_light(15, 5, COLOR_RED, l_on = TRUE)
+	else if(avail())
+		. += dirty ? "screen_dirty" : "screen"
+		. += emissive_appearance(icon, "light_mask", src)
+		set_light(1, 1, initial(light_color), l_on = TRUE)
+	else
+		set_light_on(FALSE)
+
+/obj/machinery/power/bluespace_tap/proc/get_icon_state_number()
+	switch(mining_power)
+		if(50 KILO to 3 MEGA)
+			return 1
+		if(3 MEGA to 8 MEGA)
+			return 2
+		if(8 MEGA to 11 MEGA)
+			return 3
+		if(11 MEGA to 15 MEGA)
+			return 4
+		if(15 MEGA to INFINITY)
+			return 5
+		else
+			return 0
 
 /obj/machinery/power/bluespace_tap/process()
-	actual_power_usage = get_power_use(input_level)
-	if(surplus() < actual_power_usage)	//not enough power, so turn down a level
-		input_level--
-		return	// and no mining gets done
-	if(actual_power_usage)
-		add_load(actual_power_usage)
-		var/points_to_add = (input_level + (obj_flags & EMAGGED)) * base_points
-		points += points_to_add	//point generation, emagging gets you 'free' points at the cost of higher anomaly chance
-		total_points += points_to_add
-	// actual input level changes slowly
-	if(input_level < desired_level && (surplus() >= get_power_use(input_level + 1)))
-		input_level++
-	else if(input_level > desired_level)
-		input_level--
-	if(prob(input_level - safe_levels + ((obj_flags & EMAGGED) * 5)))	//at dangerous levels, start doing freaky shit. prob with values less than 0 treat it as 0
+	var/available = surplus()
+	if(available > 1 MEGA)
+		available = FLOOR(available, 1 MEGA)
+	var/emagged = !!(obj_flags & EMAGGED)
+	if(emagged)
+		desired_mining_power = available
+
+	// Mining is stable through 15 MW. Between 15 and 30 MW the stabilization
+	// requirement ramps up to one watt per watt mined.
+	var/needed = max(0, desired_mining_power - clamp(30 MEGA - desired_mining_power, 0, 15 MEGA))
+	stabilizer_power = 0
+	if(stabilizers && !emagged)
+		var/budget = max(0, available - desired_mining_power)
+		if(stabilizer_priority)
+			var/stable_mining = FLOOR(max(available / 2, (available + 30 MEGA) / 3), 1 MEGA)
+			budget = max(0, available - stable_mining)
+		stabilizer_power = min(needed, budget)
+	mining_power = min(desired_mining_power, available - stabilizer_power)
+	add_load(mining_power + stabilizer_power)
+	if(icon_state != current_icon_state())
+		update_icon()
+	if(!mining_power)
+		return
+
+	if(!dirty)
+		var/mined = min(20, 2 * mining_power / (50 KILO)) + (4 + emagged) * mining_power / (1 MEGA)
+		points += mined
+		total_points += mined
+		for(var/datum/data/bluespace_tap_product/product as anything in product_list)
+			if(total_points >= next_rewards[product])
+				next_rewards[product] += product.reward_interval
+				produce(product, !stabilizers || emagged)
+				announce("Извлечена находка категории «[product.product_name]».")
+		if(total_points >= next_motherlode)
+			next_motherlode += HARVESTER_MOTHERLODE_POINTS
+			produce_motherlode()
+
+	var/unstable_power = max(0, mining_power - clamp(30 MEGA - mining_power, 0, 15 MEGA) - stabilizer_power)
+	if(!portals_pending && !length(active_nether_portals) && prob(unstable_power / (10 MEGA) + emagged * 5))
 		GLOB.major_announcement.announce(
-			message = "Непредвиденный скачок напряжения во время работы Блюспейс-сборщика. Обнаружены появления внепространственных объектов. Возможная локация: [get_area(src)]. [(obj_flags & EMAGGED) ? "Ошибка аварийного отключения! Пожалуйста, перейдите к ручной остановке." : "Запущено аварийное отключение."]",
+			message = "Скачок мощности блюспейс-сборщика. Обнаружены внепространственные объекты в районе [get_area(src)]. [emagged ? "Отказ аварийной защиты!" : auto_shutdown ? "Запущено аварийное отключение." : "Автоотключение заблокировано оператором."]",
 			new_title = ANNOUNCE_BLUESPACETAP_RU,
-			new_sound = 'sound/AI/harvester.ogg'
+			new_sound = 'sound/AI/harvester.ogg',
 		)
-		if(!(obj_flags & EMAGGED))
-			input_level = 0	//emergency shutdown unless we're sabotaged
-			desired_level = 0
-		for(var/i in 1 to rand(1, 3))
-			var/turf/location = locate(x + rand(-5, 5), y + rand(-5, 5), z)
-			new /obj/structure/spawner/nether/bluespace_tap(location)
+		if(auto_shutdown && !emagged)
+			desired_mining_power = 0
+		portals_pending = rand(1, 3) + round(max(0, mining_power - 15 MEGA) / (30 MEGA))
+		open_nether_portal()
 
-/obj/machinery/power/bluespace_tap/ui_data(mob/user)
-	var/list/data = list()
+	var/megawatts = mining_power / (1 MEGA)
+	if(prob(5 * megawatts / (megawatts + 250) + emagged * 5))
+		var/static/list/events = subtypesof(/datum/bluespace_tap_event)
+		run_event(pick(events))
 
-	data["desiredLevel"] = desired_level
-	data["inputLevel"] = input_level
-	data["points"] = points
-	data["totalPoints"] = total_points
-	data["powerUse"] = actual_power_usage
-	data["availablePower"] = surplus()
-	data["maxLevel"] = max_level
-	data["emagged"] = (obj_flags & EMAGGED)
-	data["safeLevels"] = safe_levels
-	data["nextLevelPower"] = get_power_use(input_level + 1)
+/obj/machinery/power/bluespace_tap/proc/open_nether_portal()
+	var/turf/location = locate(clamp(x + rand(-5, 5), 1, world.maxx), clamp(y + rand(-5, 5), 1, world.maxy), z)
+	var/obj/structure/spawner/nether/bluespace_tap/portal = new(location)
+	portal.harvester = src
+	portal.max_mobs += round(max(0, mining_power - 15 MEGA) / (20 MEGA))
+	active_nether_portals += portal
+	portals_pending--
+	update_icon()
+	if(portals_pending)
+		addtimer(CALLBACK(src, PROC_REF(open_nether_portal)), rand(3, 5) SECONDS)
 
-	/// A list of lists, each inner list equals a datum
-	var/list/listed_items = list()
-	for(var/key = 1 to length(product_list))
-		var/datum/data/bluespace_tap_product/A = product_list[key]
-		listed_items[++listed_items.len] = list(
-				"key" = key,
-				"name" = A.product_name,
-				"price" = A.product_cost)
-	data["product"] = listed_items
-	return data
+/obj/machinery/power/bluespace_tap/proc/announce(message)
+	radio_announce(message, DECLENT_RU_CAP(src, NOMINATIVE), ENG_FREQ, src)
+
+/obj/machinery/power/bluespace_tap/proc/produce(datum/data/bluespace_tap_product/product, extra_chance)
+	var/list/local_spawns = get_reward_turfs()
+	spawn_reward(product, length(local_spawns) ? pick(local_spawns) : get_turf(src))
+	if(extra_chance && prob(25))
+		var/list/remote_spawns = get_reward_turfs(TRUE)
+		if(length(remote_spawns))
+			spawn_reward(product, pick(remote_spawns))
+
+/obj/machinery/power/bluespace_tap/proc/produce_motherlode()
+	announce("Скачок мощности! Ожидается крупная партия находок в районе сборщика и по всей станции.")
+	var/list/local_spawns = get_reward_turfs()
+	var/list/remote_spawns = get_reward_turfs(TRUE)
+	for(var/datum/data/bluespace_tap_product/product as anything in product_list)
+		for(var/i in 1 to 5)
+			spawn_reward(product, length(local_spawns) ? pick(local_spawns) : get_turf(src))
+			if(length(remote_spawns))
+				spawn_reward(product, pick(remote_spawns))
+
+/obj/machinery/power/bluespace_tap/proc/get_reward_turfs(remote = FALSE)
+	var/list/result = list()
+	if(!remote)
+		for(var/turf/tile in view(3, src))
+			if(!tile.is_blocked_turf(exclude_mobs = TRUE))
+				result += tile
+		return result
+	for(var/turf/tile in GLOB.maintenance_loot_spawns)
+		if(!tile.is_blocked_turf(exclude_mobs = TRUE))
+			result += tile
+	return result
+
+/obj/machinery/power/bluespace_tap/proc/spawn_reward(datum/data/bluespace_tap_product/product, turf/location)
+	var/reward_type = pickweight(product.loot_by_rarity)
+	new /obj/effect/temp_visual/bluespace_tap_portal(location)
+	playsound(location, 'sound/magic/blink.ogg', 50, TRUE)
+	new reward_type(location)
+	flick_overlay_view("flash", 0.5 SECONDS)
+
+/obj/effect/temp_visual/bluespace_tap_portal
+	name = "bluespace harvester portal"
+	icon = 'icons/obj/stationobjs.dmi'
+	icon_state = "portal"
+	randomdir = FALSE
 
 /obj/machinery/power/bluespace_tap/attack_hand(mob/user)
 	if(..())
@@ -400,39 +317,58 @@
 /obj/machinery/power/bluespace_tap/attack_ai(mob/user)
 	ui_interact(user)
 
-/**
- * Produces the product with the desired key and increases product cost accordingly
- */
-/obj/machinery/power/bluespace_tap/proc/produce(key)
-	if(key <= 0 || key > length(product_list))	//invalid key
-		return
-	var/datum/data/bluespace_tap_product/A = product_list[key]
-	if(!A)
-		return
-	if(A.product_cost > points)
-		return
-	points -= A.product_cost
-	A.product_cost = round(1.2 * A.product_cost, 1)
-	playsound(src, 'sound/magic/blink.ogg', 50)
-	do_sparks(2, FALSE, src)
-	new A.product_path(get_turf(src))
-
-//UI stuff below
+/obj/machinery/power/bluespace_tap/ui_data(mob/user)
+	var/list/products = list()
+	for(var/i in 1 to length(product_list))
+		var/datum/data/bluespace_tap_product/product = product_list[i]
+		products += list(list("key" = i, "name" = product.product_name, "price" = product.product_cost))
+	return list(
+		"desiredPower" = desired_mining_power,
+		"miningPower" = mining_power,
+		"stabilizerPower" = stabilizer_power,
+		"availablePower" = surplus(),
+		"points" = points,
+		"totalPoints" = total_points,
+		"product" = products,
+		"autoShutdown" = auto_shutdown,
+		"stabilizers" = stabilizers,
+		"stabilizerPriority" = stabilizer_priority,
+		"emagged" = !!(obj_flags & EMAGGED),
+		"dirty" = dirty,
+		"portaling" = !!(portals_pending || length(active_nether_portals)),
+	)
 
 /obj/machinery/power/bluespace_tap/ui_act(action, params)
 	if(..())
-		return
-	. = TRUE	// we want to refresh in all the cases below
+		return TRUE
+	if(action == "vend")
+		var/key = text2num(params["target"])
+		if(!IS_FINITE(key) || key != round(key) || key < 1 || key > length(product_list))
+			return FALSE
+		var/datum/data/bluespace_tap_product/product = product_list[key]
+		if(points < product.product_cost)
+			return FALSE
+		points -= product.product_cost
+		product.product_cost = round(1.2 * product.product_cost, 1)
+		produce(product, TRUE)
+		return TRUE
+	if(obj_flags & EMAGGED)
+		return FALSE
 	switch(action)
-		if("decrease")
-			decrease_level()
-		if("increase")
-			increase_level()
 		if("set")
-			set_level(text2num(params["set_level"]))
-		if("vend")//it's not really vending as producing, but eh
-			var/key = text2num(params["target"])
-			produce(key)
+			var/requested = text2num(params["power"])
+			if(!IS_FINITE(requested))
+				return FALSE
+			desired_mining_power = requested > 1 MEGA ? FLOOR(requested, 1 MEGA) : max(0, requested)
+		if("auto_shutdown")
+			auto_shutdown = !auto_shutdown
+		if("stabilizers")
+			stabilizers = !stabilizers
+		if("stabilizer_priority")
+			stabilizer_priority = !stabilizer_priority
+		else
+			return FALSE
+	return TRUE
 
 /obj/machinery/power/bluespace_tap/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -453,31 +389,32 @@
 
 /obj/structure/spawner/nether/bluespace_tap
 	spawn_time = 30 SECONDS
-	max_mobs = 5		//Dont' want them overrunning the station
+	max_mobs = 5
 	max_integrity = 250
+	var/obj/machinery/power/bluespace_tap/harvester
+
+/obj/structure/spawner/nether/bluespace_tap/Destroy()
+	if(harvester)
+		harvester.active_nether_portals -= src
+		harvester.update_icon()
+		harvester = null
+	return ..()
 
 /obj/structure/spawner/nether/bluespace_tap/deconstruct(disassembled)
-	new /obj/item/stack/ore/bluespace_crystal(loc)	//have a reward
+	new /obj/item/stack/ore/bluespace_crystal(loc)
 	return ..()
 
 /obj/item/paper/bluespace_tap
-	name = "paper- 'The Experimental NT Bluespace Harvester - Mining other universes for science and profit!'"
-	info = "<h1>Important Instructions!</h1>Please follow all setup instructions to ensure proper operation. <br>\
-	1. Create a wire node with ample access to spare power. The device operates independently of APCs. <br>\
-	2. Create a machine frame as normal on the wire node, taking into account the device's dimensions (3 by 3 meters). <br>\
-	3. Insert wiring, circuit board and required components and finish construction according to NT engineering standards. <br>\
-	4. Ensure the device is connected to the proper power network and the network contains sufficient power. <br>\
-	5. Set machine to desired level. Check periodically on machine progress. <br>\
-	6. Optionally, spend earned points on fun and exciting rewards. <br><hr>\
-	<h2>Operational Principles</h2> \
-	<p>The Bluespace Harvester is capable of accepting a nearly limitless amount of power to search other universes for valuables to recover. The speed of this search is controlled via the 'level' control of the device. \
-	While it can be run on a low level by almost any power generation system, higher levels require work by a dedicated engineering team to power. \
-	As we are interested in testing how the device performs under stress, we wish to encourage you to stress-test it and see how much power you can provide it. \
-	For this reason, total shift point production will be calculated and announced at shift end. High totals may result in bonus payments to members of the Engineering department. <p>\
-	<p>NT Science Directorate, Extradimensional Exploitation Research Group</p> \
-	<p><small>Device highly experimental. Not for sale. Do not operate near small children or vital NT assets. Do not tamper with machine. In case of existential dread, stop machine immediately. \
-	Please document any and all extradimensional incursions. In case of imminent death, please leave said documentation in plain sight for clean-up teams to recover.</small></p>"
+	name = "Инструкция по эксплуатации блюспейс-сборщика"
+	info = {"<h1>Блюспейс-сборщик</h1>
+		<p>Соберите установку на кабельном узле. Для корпуса требуется площадка 3×3 м.
+		Установите плату, пять квадратичных конденсаторов и пять блюспейс-кристаллов.</p>
+		<p>Задайте мощность добычи. Установка использует избыток энергии в сети.
+		Выше 15 МВт для стабильной добычи потребуется дополнительная энергия. Приоритет стабилизаторов ограничивает добычу при нехватке питания.
+		Автоотключение останавливает добычу при открытии враждебных порталов.</p>
+		<p>Очки можно тратить на находки. Каждые 7500 очков сборщик также выдаёт одежду, каждые 10000 — еду,
+		каждые 15000 — культурный артефакт и каждые 20000 — биологический. Каждые 45000 очков
+		крупная партия распределяется между установкой и станцией. Потраченные очки учитываются в общей добыче.</p>
+		<p>Следите за инженерным радиоканалом. Если сборщик загрязнится, вымойте его, чтобы возобновить добычу.</p>"}
 
-#undef kW
-#undef MW
-#undef GW
+#undef HARVESTER_MOTHERLODE_POINTS

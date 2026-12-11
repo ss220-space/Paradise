@@ -3667,22 +3667,31 @@
 	else if(href_list["add_station_goal"])
 		if(!check_rights(R_EVENT))
 			return
-		var/list/type_choices = typesof(/datum/station_goal)
+		var/list/type_choices = valid_typesof(/datum/station_goal)
 		var/picked = tgui_input_list(usr, "Choose goal type", items = type_choices)
 		if(!picked)
 			return
-		var/datum/station_goal/G = new picked()
+		var/datum/station_goal/selected_goal
+		for(var/datum/station_goal/project in SSticker.mode.station_projects)
+			if(project.type == picked && !(project in SSticker.mode.station_goals))
+				selected_goal = project
+				break
+		if(!selected_goal)
+			selected_goal = new picked()
 		if(picked == /datum/station_goal)
 			var/newname = tgui_input_text(usr, "Enter goal name:")
 			if(!newname)
 				return
-			G.name = newname
+			selected_goal.name = newname
 			var/description = tgui_input_text(usr, "Enter [command_name()] message contents:", encode = FALSE, multiline = TRUE)
 			if(!description)
 				return
-			G.report_message = description
-		log_and_message_admins("created \"[G.name]\" station goal.")
-		SSticker.mode.station_goals += G
+			selected_goal.report_message = description
+		log_and_message_admins("created \"[selected_goal.name]\" station goal.")
+		if(!(selected_goal in SSticker.mode.station_projects))
+			SSticker.mode.station_projects += selected_goal
+			selected_goal.prepare_project()
+		SSticker.mode.station_goals += selected_goal
 		modify_goals()
 
 	else if(href_list["showdetails"])

@@ -299,7 +299,7 @@ GLOBAL_LIST_INIT(meteors_space_dust, list(/obj/effect/meteor/space_dust/weak)) /
 
 /obj/effect/meteor/fake/Initialize(mapload, turf/target)
 	. = ..()
-	goal = locate() in SSticker.mode?.station_goals
+	goal = locate() in SSticker.mode?.station_projects
 
 /obj/effect/meteor/fake/Destroy(force)
 	if(!failed)

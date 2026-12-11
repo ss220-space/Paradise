@@ -13,24 +13,8 @@
 	<br><br>
 	-Командование Флота \"Нанотрейзен\""}
 
-/datum/station_goal/bfl/on_report()
-	//Unlock BFL related things
-	var/datum/supply_packs/misc/station_goal/P = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/bfl]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
-
-	P =  SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/bfl_lens]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
-
-	P =  SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/bfl_goal]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
-
-	if(length(SScargo_quests.plasma_quests) > COUNT_PLASMA_QUESTS)
-		return
-
-	for(var/I = 1 to COUNT_PLASMA_QUESTS)
+/datum/station_goal/bfl/prepare_project()
+	for(var/i in 1 to max(0, COUNT_PLASMA_QUESTS - length(SScargo_quests.plasma_quests)))
 		SScargo_quests.create_new_quest(pick(SScargo_quests.plasma_departaments))
 
 /datum/station_goal/bfl/check_completion()
@@ -43,9 +27,9 @@
 
 /datum/station_goal/bfl/Destroy()
 	. = ..()
-	if(locate(/datum/station_goal/bfl) in SSticker.mode.station_goals)
+	if(locate(/datum/station_goal/bfl) in SSticker.mode.station_projects)
 		return
-	SScargo_quests.remove_bfl_quests(COUNT_PLASMA_QUESTS)
+	SScargo_quests.remove_bfl_quests(min(COUNT_PLASMA_QUESTS, length(SScargo_quests.plasma_quests)))
 
 #undef COUNT_PLASMA_QUESTS
 

@@ -49,15 +49,6 @@ GLOBAL_LIST_EMPTY(dna_vaults)
 	</ul>
 	Базовые части хранилища должны быть доступны для заказа в отделе снабжения."}
 
-/datum/station_goal/dna_vault/on_report()
-	var/datum/supply_packs/P = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/dna_vault]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
-
-	P = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/dna_probes]"]
-	P.special_enabled = TRUE
-	supply_list.Add(P)
-
 /datum/station_goal/dna_vault/check_completion()
 	if(..())
 		return TRUE
@@ -213,7 +204,7 @@ GLOBAL_LIST_INIT(non_simple_animals, typecacheof(list(/mob/living/carbon/human/l
 		fillers += F
 
 	if(SSticker.mode)
-		for(var/datum/station_goal/dna_vault/G in SSticker.mode.station_goals)
+		for(var/datum/station_goal/dna_vault/G in SSticker.mode.station_projects)
 			animals_max = G.animal_count
 			plants_max = G.plant_count
 			dna_max = G.human_count
