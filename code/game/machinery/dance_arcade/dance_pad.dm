@@ -19,6 +19,7 @@
 	var/active_pad_dir = null
 	var/pad_flash_timer_id = null
 	var/last_step_anim_time = 0
+	var/list/held_directions = list()
 
 /obj/machinery/dance_pad/get_ru_names()
 	return alist(
@@ -149,6 +150,7 @@
 		return FALSE
 	current_dancer = dancer
 	spin_step_index = 0
+	held_directions.Cut()
 	is_dancing_prone = FALSE
 	current_dancer.set_focus(src)
 	animate(
@@ -250,8 +252,9 @@
 	var/dir_key = resolve_key_direction(key, user)
 	if(!dir_key)
 		return
-	if(dir_key in linked_arcade_machine.active_sessions[src]?["active_holds"])
+	if(held_directions[dir_key] && (world.time - held_directions[dir_key]) < 2.0 SECONDS)
 		return
+	held_directions[dir_key] = world.time
 
 	var/target_pixel_x = 0
 	var/target_pixel_y = DANCE_PAD_CENTER_PIXEL_Y
@@ -288,6 +291,7 @@
 		return
 	var/dir_key = resolve_key_direction(key, user)
 	if(dir_key)
+		held_directions -= dir_key
 		if(active_pad_dir == dir_key)
 			if(pad_flash_timer_id)
 				deltimer(pad_flash_timer_id)
@@ -335,17 +339,32 @@
 		return
 	if(!is_dancing_prone)
 		is_dancing_prone = TRUE
-		var/fall_angle = pick(-90, 90)
-		var/matrix/prone_matrix = matrix()
-		prone_matrix.Turn(fall_angle)
+		if(look_reset_timer_id)
+			deltimer(look_reset_timer_id)
+			look_reset_timer_id = null
 
+		var/spin_dir = pick(-1, 1)
+		var/matrix/half_turn = matrix()
+		half_turn.Turn(180 * spin_dir)
+		var/matrix/full_turn = matrix()
+		full_turn.Turn(360 * spin_dir)
+		var/matrix/prone_matrix = matrix()
+		prone_matrix.Turn(90 * spin_dir)
+
+		animate(current_dancer)
 		animate(
 			current_dancer,
-			pixel_x = fall_angle > 0 ? 4 : -4,
+			pixel_y = DANCE_PAD_CENTER_PIXEL_Y + 14,
+			transform = half_turn,
+			time = 0.12 SECONDS,
+			easing = SINE_EASING
+		)
+		animate(
+			pixel_x = spin_dir > 0 ? 4 : -4,
 			pixel_y = DANCE_PAD_CENTER_PIXEL_Y - 6,
 			transform = prone_matrix,
-			time = 0.12 SECONDS,
-			easing = QUAD_EASING,
+			time = 0.14 SECONDS,
+			easing = QUAD_EASING
 		)
 
 	if(prone_recover_timer_id)

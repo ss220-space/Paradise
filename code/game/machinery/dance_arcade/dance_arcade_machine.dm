@@ -965,7 +965,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 				S.z = rel_z
 				S.falloff = 4
 				SEND_SOUND(listener, S)
-		else
+		else if(!is_my_dancer)
 			for(var/ch in list(ch_music, ch_player, ch_opp))
 				var/sound/S = sound(null, channel = ch)
 				S.status = SOUND_UPDATE
@@ -989,8 +989,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 				for(var/ch in list(ch_music, ch_player, ch_opp))
 					SEND_SOUND(old_listener, sound(null, channel = ch))
 
-	audio_sync_timer = addtimer(CALLBACK(src, PROC_REF(sync_world_audio)), 1.0 SECONDS, TIMER_STOPPABLE)
-	scheduled_timers += audio_sync_timer
+	audio_sync_timer = addtimer(CALLBACK(src, PROC_REF(sync_world_audio)), 2.5 SECONDS, TIMER_STOPPABLE)
 
 /obj/machinery/dance_arcade/proc/is_player_voice_muted()
 	var/list/session_data = active_sessions[linked_pad]
@@ -1017,8 +1016,10 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		pad.vis_contents += note
 		session_data["active_notes"] += note
 
-		animate(note, pixel_y = target_base_y + lane_offset_y, time = remaining_travel, easing = LINEAR_EASING)
-		animate(note, alpha = 255, time = min(0.2 SECONDS, remaining_travel * 0.25), flags = ANIMATION_PARALLEL, easing = LINEAR_EASING)
+		var/fade_time = min(1.5, remaining_travel * 0.2)
+		var/mid_y = spawn_base_y + lane_offset_y + ((target_base_y - spawn_base_y) * (fade_time / remaining_travel))
+		animate(note, pixel_y = mid_y, alpha = 255, time = fade_time, easing = LINEAR_EASING)
+		animate(pixel_y = target_base_y + lane_offset_y, time = max(world.tick_lag, remaining_travel - fade_time), easing = LINEAR_EASING)
 		var/cleanup_timer = addtimer(CALLBACK(src, PROC_REF(cleanup_missed_note), pad, note), remaining_travel + DANCE_POOR_WINDOW + world.tick_lag, TIMER_STOPPABLE)
 		scheduled_timers += cleanup_timer
 
@@ -1051,7 +1052,7 @@ GLOBAL_LIST_EMPTY(dance_arcade_tracks)
 		session_data["combo"] = 0
 		spawn_rating_popup(pad, "MISS!", "#FF3B3B", 0)
 		play_note_sound(note.direction_key, is_hit = FALSE)
-		if(prob(35))
+		if(prob(65))
 			pad.trigger_stumble_prone()
 		adjust_player_health(pad, -6)
 		handle_emag_miss(pad)
