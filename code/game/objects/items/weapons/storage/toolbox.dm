@@ -9,6 +9,7 @@
 	item_state = "toolbox_red"
 	flags = CONDUCT
 	force = 10.0
+	kinetic_force = 200
 	throwforce = 15.0
 	w_class = WEIGHT_CLASS_BULKY
 	max_w_class = WEIGHT_CLASS_NORMAL

@@ -13,6 +13,7 @@
 	var/damtype = BRUTE
 	/// How much damage this object does in melee.
 	var/force = 0
+	var/kinetic_force
 	// You can define armor as a list in datum definition (e.g. `armor = list("fire" = 80, "brute" = 10)`),
 	// which would be converted to armor datum during initialization.
 	// Setting `armor` to a list on an *existing* object would inevitably runtime. Use `getArmor()` instead.

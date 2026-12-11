@@ -12,6 +12,7 @@
 	light_system = OVERLAY_LIGHT
 	light_on = FALSE
 	heat = T3500K
+	kinetic_force = 18
 	var/force_on = 30 //force when active
 	var/throwforce_on = 20
 	var/faction_bonus_force = 0 //Bonus force dealt against certain factions
@@ -116,6 +117,7 @@
 	attack_verb = list("атаковал", "рубанул", "поранил", "порезал")
 	attack_verb_on = list()
 	sharp = 1
+	kinetic_force = 640
 
 /obj/item/melee/energy/axe/ComponentInitialize()
 	. = ..()
@@ -137,6 +139,7 @@
 	hitsound = SFX_SWING_HIT
 	embed_chance = 0
 	armour_penetration = 35
+	kinetic_reference_force = 3
 	origin_tech = "combat=3;magnets=4;syndicate=4"
 	sharp = TRUE
 	var/hacked = FALSE
@@ -213,6 +216,7 @@
 	item_color = null
 	w_class = WEIGHT_CLASS_NORMAL
 	tool_behaviour = TOOL_SAW
+	kinetic_force = 180
 
 /obj/item/melee/energy/sword/cyborg/saw/Initialize(mapload)
 	. = ..()

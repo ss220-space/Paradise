@@ -10,6 +10,7 @@
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 40)
 	resistance_flags = FIRE_PROOF
 	origin_tech = "combat=5;powerstorage=3;syndicate=1"
+	kinetic_force = 288
 	var/click_delay = 1.5
 	var/fisto_setting = 1
 	var/gasperfist = 3

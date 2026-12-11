@@ -182,9 +182,9 @@
 			var/obj/item/organ/external/E = C.get_organ(pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_PRECISE_GROIN))
 
 			if(E)
-				var/target_armor = C.run_armor_check(E, MELEE)
+				var/target_armor = C.get_melee_block(E, type_of_damage)
 				C.apply_damage(damage_deal, type_of_damage, E, target_armor, TRUE)
-				C.apply_damage(active_implant ? implant.stamina_damage : 0, STAMINA)
+				C.apply_stamina_hit(active_implant ? implant.stamina_damage : 0, E)
 				user.visible_message(
 					span_danger("[user.declent_ru(NOMINATIVE)] бьёт хвостом [C.declent_ru(ACCUSATIVE)] по [E.declent_ru(DATIVE)]!"), \
 					span_danger("Вы хлещете хвостом [C.declent_ru(ACCUSATIVE)] по [E.declent_ru(DATIVE)]!")

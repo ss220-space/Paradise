@@ -96,7 +96,7 @@
 				span_userdanger("[user] терзает вас!"),
 			)
 			playsound(loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
-			attack_threshold_check(damage)
+			attack_threshold_check(damage, penetration = user.armour_penetration)
 			add_attack_logs(user, src, "атаковал")
 		return TRUE
 
@@ -104,26 +104,26 @@
 	. = ..()
 	if(. && stat != DEAD) //successful larva bite
 		var/damage = rand(5, 10)
-		. = attack_threshold_check(damage)
+		. = attack_threshold_check(damage, penetration = L.armour_penetration)
 
 /mob/living/basic/attack_basic_mob(mob/living/basic/user)
 	. = ..()
 	if(.)
 		// var/damage = rand(user.melee_damage_lower, user.melee_damage_upper)
-		return attack_threshold_check(user.melee_damage, user.melee_damage_type)
+		return attack_threshold_check(user.melee_damage, user.melee_damage_type, penetration = user.armour_penetration)
 
 /mob/living/basic/attack_animal(mob/living/simple_animal/user)
 	. = ..()
 	if(.)
 		var/damage = rand(user.melee_damage_lower, user.melee_damage_upper)
-		return attack_threshold_check(damage, user.melee_damage_type)
+		return attack_threshold_check(damage, user.melee_damage_type, penetration = user.armour_penetration)
 
 /mob/living/basic/attack_slime(mob/living/simple_animal/slime/M)
 	if(..()) //successful slime attack
 		var/damage = 20
 		return attack_threshold_check(damage)
 
-/mob/living/basic/proc/attack_threshold_check(damage, damagetype = BRUTE, armorcheck = MELEE, actuallydamage = TRUE)
+/mob/living/basic/proc/attack_threshold_check(damage, damagetype = BRUTE, armorcheck = MELEE, actuallydamage = TRUE, penetration = 0)
 	var/temp_damage = damage
 	if(!damage_coeff[damagetype])
 		temp_damage = 0
@@ -134,10 +134,14 @@
 		visible_message(span_danger("[src] игнорирует удар."))
 		return FALSE
 	else
-		apply_damage(damage, damagetype, null, getarmor(null, armorcheck))
+		var/datum/armor_hit/hit = resolve_attack_armor(damage, damagetype, null, armorcheck, penetration)
+		apply_damage(hit.damage, damagetype, blocked = hit.blocked)
 		return TRUE
 
 /mob/living/basic/bullet_act(obj/projectile/Proj, def_zone, piercing_hit = FALSE)
+	if(Proj.flag == BULLET && (Proj.damage_type == BRUTE || Proj.damage_type == STAMINA))
+		..(Proj, def_zone)
+		return
 	apply_damage(Proj.damage, Proj.damage_type)
 	Proj.on_hit(src, 0, piercing_hit)
 	return

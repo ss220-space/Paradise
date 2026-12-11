@@ -21,7 +21,7 @@ GLOBAL_LIST_INIT(marker_beacon_colors, list(
 	desc = "Устройства освещения пути. Используются шахтёрами для разметки маршрутов и обозначения опасностей."
 	icon = 'icons/obj/lighting.dmi'
 	icon_state = "marker"
-	armor = list(MELEE = 50, BULLET = 75, LASER = 75, ENERGY = 75, BOMB = 25, BIO = 100, FIRE = 25, ACID = 0)
+	armor = list(MELEE = 50, BULLET = 75, LASER = 75, ENERGY = 75, BOMB = 25, BIO = 100, FIRE = 25, ACID = 0, ABSORPTION = 70)
 	max_integrity = 50
 	merge_type = /obj/item/stack/marker_beacon
 	max_amount = 100
@@ -84,7 +84,7 @@ GLOBAL_LIST_INIT(marker_beacon_colors, list(
 	icon = 'icons/obj/lighting.dmi'
 	icon_state = "marker"
 	layer = BELOW_OPEN_DOOR_LAYER
-	armor = list(MELEE = 50, BULLET = 75, LASER = 75, ENERGY = 75, BOMB = 25, BIO = 100, FIRE = 25, ACID = 0)
+	armor = list(MELEE = 50, BULLET = 75, LASER = 75, ENERGY = 75, BOMB = 25, BIO = 100, FIRE = 25, ACID = 0, ABSORPTION = 70)
 	max_integrity = 50
 	anchored = TRUE
 	light_range = 2

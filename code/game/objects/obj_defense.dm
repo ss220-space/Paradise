@@ -23,6 +23,10 @@
 		return
 	if(damage_flag)
 		armor_protection = armor.getRating(damage_flag)
+	if(damage_type == BRUTE && (damage_flag == MELEE || damage_flag == BULLET))
+		if(penetrates_armor(armor_protection, armour_penetration))
+			return damage_amount
+		return round(damage_amount * (1 - clamp(armor.getRating(ABSORPTION), 0, 100) / 100), DAMAGE_PRECISION)
 	if(armor_protection)		//Only apply weak-against-armor/hollowpoint effects if there actually IS armor.
 		armor_protection = clamp(armor_protection - armour_penetration, min(armor_protection, 0), 100)
 	return round(damage_amount * (100 - armor_protection) * 0.01, DAMAGE_PRECISION)
@@ -82,7 +86,9 @@
 
 /obj/hitby(atom/movable/AM, skipcatch, hitpush, blocked, datum/thrownthing/throwingdatum)
 	..()
-	take_damage(AM.throwforce, BRUTE, MELEE, 1, get_dir(src, AM))
+	var/obj/item/thrown_item = AM
+	var/penetration = istype(thrown_item) ? thrown_item.armour_penetration : 0
+	take_damage(AM.throwforce, BRUTE, MELEE, 1, get_dir(src, AM), penetration)
 
 /obj/ex_act(severity, target)
 	if(resistance_flags & (INDESTRUCTIBLE))

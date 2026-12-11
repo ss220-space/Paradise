@@ -28,6 +28,7 @@
 	item_state = "stick"
 	flags = CONDUCT
 	force = 5.0
+	kinetic_force = 70
 	throwforce = 7.0
 	materials = list(MAT_METAL=50)
 	attack_verb = list("огрел", "проучил")
@@ -150,12 +151,13 @@
 	if(!user.temporarily_remove_item_from_inventory(src) || !user.put_in_inactive_hand(src))
 		user.drop_item_ground(src)
 		to_chat(user, span_warning("Вы ударили себя-же! Нужно иметь возможность перекинуть нунчаки во вторую руку."))
-		user.apply_damage(30, STAMINA)
+		user.apply_stamina_hit(30, def_zone)
 		return ATTACK_CHAIN_BLOCKED_ALL
 	if(user.a_intent == INTENT_HARM)
-		target.apply_damages(brute = 10, stamina = 10, def_zone = def_zone)
+		target.apply_damage(10, BRUTE, def_zone, target.get_melee_block(def_zone, armour_penetration = armour_penetration))
+		target.apply_stamina_hit(10, def_zone)
 	else
-		target.apply_damage(15, STAMINA)
+		target.apply_stamina_hit(15, def_zone)
 	user.changeNext_move(attack_speed * 0.5)
 	active = TRUE // it set in dropped() to false every time. Not best way for sure
 	update_icon(UPDATE_ICON_STATE)

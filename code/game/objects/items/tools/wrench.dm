@@ -10,6 +10,7 @@
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
 	force = 5
+	kinetic_force = 70
 	throwforce = 7
 	usesound = 'sound/items/ratchet.ogg'
 	drop_sound = 'sound/items/handling/drop/wrench_drop.ogg'

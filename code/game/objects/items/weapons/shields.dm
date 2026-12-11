@@ -75,6 +75,7 @@
 	max_integrity = 380
 
 /obj/item/shield/riot/roman/fake
+	kinetic_force = null
 	desc = "Bears an inscription on the inside: <i>\"Romanes venio domus\"</i>. It appears to be a bit flimsy."
 	armor = list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 0, fire = 0, acid = 0)
 

@@ -119,6 +119,7 @@
 	usesound = 'sound/items/crowbar.ogg'
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 30)
 	resistance_flags = FIRE_PROOF
+	kinetic_force = 80
 
 /obj/item/twohanded/fireaxe/ComponentInitialize()
 	. = ..()
@@ -294,6 +295,7 @@
 	light_on = FALSE
 	light_system = OVERLAY_LIGHT
 	needs_permit = TRUE
+	kinetic_force = 18
 	var/static/alist/colormap = alist(
 		"red" = COLOR_SOFT_RED,
 		"blue" = LIGHT_COLOR_BLUE,
@@ -437,6 +439,7 @@
 	var/obj/item/grenade/explosive = null
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 50, ACID = 30)
 	needs_permit = TRUE
+	kinetic_force = 120
 	var/icon_prefix = "spearglass"
 
 /obj/item/twohanded/spear/get_ru_names()
@@ -674,6 +677,7 @@
 	embed_chance = 10
 	embedded_ignore_throwspeed_threshold = TRUE
 	actions_types = list(/datum/action/item_action/startchainsaw)
+	kinetic_force = 208
 	var/datum/looping_sound/chainsaw/soundloop
 
 /obj/item/twohanded/chainsaw_handmade/Initialize(mapload)
@@ -745,6 +749,7 @@
 	sharp = TRUE
 	embed_chance = 10
 	embedded_ignore_throwspeed_threshold = TRUE
+	kinetic_force = 240
 	var/datum/looping_sound/chainsaw/soundloop
 	COOLDOWN_DECLARE(revs_cooldown)
 
@@ -839,6 +844,7 @@
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	var/charged = 5
 	origin_tech = "combat=4;bluespace=4;plasmatech=7"
+	kinetic_force = 120
 
 /obj/item/twohanded/singularityhammer/Initialize(mapload)
 	. = ..()
@@ -921,6 +927,7 @@
 	w_class = WEIGHT_CLASS_HUGE
 	//var/charged = 5
 	origin_tech = "combat=4;powerstorage=7"
+	kinetic_force = 120
 
 /obj/item/twohanded/mjollnir/ComponentInitialize()
 	. = ..()
@@ -975,6 +982,8 @@
 	w_class = WEIGHT_CLASS_HUGE
 	var/charged = 5
 	origin_tech = "combat=5;bluespace=4"
+	armour_penetration = 10
+	kinetic_force = 154
 
 /obj/item/twohanded/knighthammer/Initialize(mapload)
 	. = ..()
@@ -1054,6 +1063,7 @@
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 30)
 	resistance_flags = FIRE_PROOF
+	kinetic_force = 84
 
 /obj/item/twohanded/pitchfork/demonic
 	name = "demonic pitchfork"
@@ -1199,7 +1209,9 @@
 	attack_speed = 1.6 SECONDS
 	force_unwielded = 15
 	force_wielded = 35
-	armour_penetration = 40
+	armour_penetration = 10
+	kinetic_force = 924
+	kinetic_reference_force = 35
 	attack_verb = list("атаковал", "ударил", "шибанул", "долбанул", "припечатал")
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 50)
 	resistance_flags = FIRE_PROOF

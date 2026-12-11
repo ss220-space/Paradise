@@ -2,10 +2,12 @@
 /obj/projectile/bullet/slug
 	armour_penetration = 10
 	damage = 36
+	kinetic_force = 1110
 
 /obj/projectile/bullet/weakbullet //beanbag, heavy stamina damage
 	name = "beanbag slug"
 	damage = 5
+	kinetic_force = 5
 	stamina = 55
 	ricochet_chance = 20 //rubber bullets - high ricochet chance
 
@@ -43,6 +45,7 @@
 /obj/projectile/bullet/stunshot	//taser slugs for shotguns, nothing special
 	name = "stunshot"
 	damage = 5
+	kinetic_force = 5
 	weaken = 2 SECONDS
 	stutter = 2 SECONDS
 	stamina = 25
@@ -66,6 +69,7 @@
 /obj/projectile/bullet/incendiary/shell
 	name = "incendiary slug"
 	damage = 20
+	kinetic_force = 400
 
 /obj/projectile/bullet/incendiary/shell/get_ru_names()
 	return alist(
@@ -93,6 +97,7 @@
 	damage = 15
 	damage_type = BURN
 	range = 10
+	kinetic_force = 315
 
 /obj/projectile/bullet/incendiary/shell/dragonsbreath/get_ru_names()
 	return alist(
@@ -129,6 +134,7 @@
 	damage = 20
 	knockdown = 5 SECONDS
 	ricochets_max = 0
+	kinetic_force = 410
 
 /obj/projectile/bullet/frag12/get_ru_names()
 	return alist(
@@ -154,6 +160,7 @@
 	weaken = 4 SECONDS
 	hitsound = 'sound/effects/meteorimpact.ogg'
 	ricochets_max = 0
+	kinetic_force = 690
 
 /obj/projectile/bullet/meteorshot/get_ru_names()
 	return alist(
@@ -181,6 +188,7 @@
 	damage = 50
 	weaken = 6 SECONDS
 	stun = 6 SECONDS
+	kinetic_force = 990
 
 // MARK: Pellets
 /obj/projectile/bullet/pellet
@@ -188,8 +196,8 @@
 	damage = 14
 	tile_dropoff = 0.75
 	tile_dropoff_s = 1.25
-	armour_penetration = -20
 	ricochets_max = 0
+	kinetic_force = 110
 
 /obj/projectile/bullet/pellet/get_ru_names()
 	return alist(
@@ -202,12 +210,14 @@
 	)
 
 /obj/projectile/bullet/pellet/magnum
-	damage = 15.5
+	damage = 16
 	tile_dropoff = 0.4
+	kinetic_force = 180
 
 /obj/projectile/bullet/pellet/bioterror
 	damage = 9
 	tile_dropoff = 0
+	armour_penetration = 30
 
 /obj/projectile/bullet/pellet/bioterror/on_hit(atom/target, blocked = 0, hit_zone)
 	. = ..()
@@ -217,9 +227,10 @@
 
 /obj/projectile/bullet/pellet/flechette
 	name = "flechette"
-	damage = 16.5
+	damage = 17
 	tile_dropoff = 0
-	armour_penetration = 20
+	armour_penetration = 34
+	kinetic_force = 260
 
 /obj/projectile/bullet/pellet/flechette/get_ru_names()
 	return alist(
@@ -233,6 +244,8 @@
 
 /obj/projectile/bullet/pellet/rubber
 	name = "rubber pellet"
+	armour_penetration = -20
+	kinetic_force = 3
 	damage = 3
 	stamina = 15
 	icon_state = "bullet-r"

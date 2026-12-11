@@ -388,7 +388,7 @@
 	icon_state = "lingspacesuit"
 	item_flags = DROPDEL
 	allowed = list(/obj/item/flashlight, /obj/item/tank/internals)
-	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 90, ACID = 90) //No armor at all
+	armor = list(MELEE = 0, BULLET = 0, LASER = 0,ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 90, ACID = 90, ABSORPTION = 10) //No armor at all
 	species_restricted = null
 	faction_restricted = null
 	sprite_sheets = list(
@@ -403,7 +403,7 @@
 	desc = "Масса плоти, предоставляющая сносную защиту от давления и температуры, с стекловидным хитиновым покрытием спереди."
 	icon_state = "lingspacehelmet"
 	item_flags = DROPDEL
-	armor = list(MELEE = 20, BULLET = 10, LASER = 0, ENERGY = 30, BOMB = 0, BIO = 100, FIRE = 90, ACID = 90)
+	armor = list(MELEE = 20, BULLET = 10, LASER = 0, ENERGY = 30, BOMB = 0, BIO = 100, FIRE = 90, ACID = 90, ABSORPTION = 15)
 	species_restricted = null
 	faction_restricted = null
 	sprite_sheets = list(
@@ -438,7 +438,7 @@
 	flags_inv = HIDEJUMPSUIT|HIDEGLOVES|HIDESHOES|HIDETAIL
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|FEET|ARMS|HANDS|TAIL
 	item_flags = DROPDEL
-	armor = list(MELEE = 40, BULLET = 40, LASER = 20, ENERGY = 30, BOMB = 30, BIO = 0, FIRE = 90, ACID = 90)
+	armor = list(MELEE = 40, BULLET = 40, LASER = 20, ENERGY = 30, BOMB = 30, BIO = 0, FIRE = 90, ACID = 90, ABSORPTION = 15)
 	cold_protection = 0
 	heat_protection = 0
 	species_restricted = null
@@ -459,6 +459,6 @@
 	clothing_flags = THICKMATERIAL|PEPPERPROOF
 	flags_inv = HIDEMASK|HIDEHEADSETS|HIDEGLASSES|HIDENAME|HIDEHAIR
 	item_flags = DROPDEL
-	armor = list(MELEE = 40, BULLET = 40, LASER = 40, ENERGY = 20, BOMB = 10, BIO = 4, FIRE = 90, ACID = 90)
+	armor = list(MELEE = 40, BULLET = 40, LASER = 40, ENERGY = 20, BOMB = 10, BIO = 5, FIRE = 90, ACID = 90, ABSORPTION = 15)
 	species_restricted = null
 	faction_restricted = null

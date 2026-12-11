@@ -1,15 +1,19 @@
 // MARK: 7.62x51mm - 'L6 SAW'
 /obj/projectile/bullet/saw
 	damage = 45
-	armour_penetration = 5
+	armour_penetration = 35
+	kinetic_force = 940
 
 /obj/projectile/bullet/saw/weak
 	damage = 30
 	ricochet_chance = 10
+	kinetic_force = 670
+	armour_penetration = 25
 
 /obj/projectile/bullet/saw/bleeding
 	damage = 20
-	armour_penetration = 0
+	armour_penetration = 10
+	kinetic_force = 280
 
 /obj/projectile/bullet/saw/bleeding/on_hit(atom/target, blocked = 0, hit_zone)
 	. = ..()
@@ -18,18 +22,21 @@
 		C.bleed(35)
 
 /obj/projectile/bullet/saw/hollow
+	kinetic_force = 60
 	damage = 60
 	armour_penetration = -10
 	ricochets_max = 0
 
 /obj/projectile/bullet/saw/ap
 	damage = 40
-	armour_penetration = 75
+	armour_penetration = 80
+	kinetic_force = 670
 
 /obj/projectile/bullet/saw/incen
 	damage = 7
-	armour_penetration = 0
+	armour_penetration = 30
 	immolate = 3
+	kinetic_force = 120
 
 /obj/projectile/bullet/saw/incen/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	. = ..()
@@ -46,8 +53,9 @@
 	//range = 100
 	damage = 100
 	weaken = 4 SECONDS
-	armour_penetration = 50
+	armour_penetration = 60
 	forced_accuracy = TRUE
+	kinetic_force = 2520
 	var/breakthings = TRUE
 
 /obj/projectile/bullet/sniper/on_hit(atom/target, blocked = 0, hit_zone)
@@ -56,10 +64,11 @@
 	return ..()
 
 /obj/projectile/bullet/sniper/soporific
-	armour_penetration = 0
+	armour_penetration = 10
 	nodamage = TRUE
 	weaken = 0
 	breakthings = FALSE
+	kinetic_force = 220
 	var/sleep_time = 40 SECONDS
 
 /obj/projectile/bullet/sniper/soporific/on_hit(atom/target, blocked = 0, hit_zone)
@@ -82,10 +91,11 @@
 	return ..()
 
 /obj/projectile/bullet/sniper/haemorrhage
-	armour_penetration = 15
+	armour_penetration = 25
 	damage = 15
 	weaken = 0
 	breakthings = FALSE
+	kinetic_force = 500
 	var/bleeding = 100
 
 /obj/projectile/bullet/sniper/haemorrhage/on_hit(atom/target, blocked = 0, hit_zone)
@@ -103,6 +113,7 @@
 	weaken = 0
 	breakthings = FALSE
 	ricochet_chance = 0
+	kinetic_force = 1600
 
 /obj/projectile/bullet/sniper/penetrator/Initialize(mapload)
 	. = ..()
@@ -114,6 +125,7 @@
 	knockdown = 4 SECONDS
 	weaken = 0
 	breakthings = FALSE
+	kinetic_force = 2010
 
 // MARK: .338 - AXMC
 /obj/projectile/bullet/sniper/a338

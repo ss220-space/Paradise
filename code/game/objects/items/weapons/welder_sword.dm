@@ -15,6 +15,7 @@
 	tool_behaviour = NONE
 	maximum_fuel = 50
 	origin_tech = "combat=3;magnets=4;plasmatech=5;"
+	kinetic_force = 18
 	/// Сan be combined with other similar item
 	var/combinable = TRUE
 
