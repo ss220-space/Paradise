@@ -15,6 +15,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 /datum/component/field_of_view
 	var/blind_angle
 	var/client/viewer
+	var/atom/movable/screen/fov_display/display
 	var/atom/movable/screen/fov_mask_master/mask_master
 	var/atom/movable/screen/fov_sprite/mask
 	var/atom/movable/screen/fov_shadow_relay/shadow
@@ -29,9 +30,11 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 /datum/component/field_of_view/Initialize(degrees, black_fov = FALSE)
 	if(!isliving(parent) || !IS_FINITE(degrees) || degrees <= 0 || degrees > 360)
 		return COMPONENT_INCOMPATIBLE
+	display = new
 	mask_master = new
 	mask = new
 	shadow = new
+	display.vis_contents += list(mask_master, mask, shadow)
 	mask_master.filters = filter(type = "alpha", flags = MASK_INVERSE)
 	on_fov_set(parent, degrees, black_fov)
 
@@ -54,6 +57,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	if(force)
 		on_logout()
 	. = ..()
+	QDEL_NULL(display)
 	QDEL_NULL(mask)
 	QDEL_NULL(shadow)
 	QDEL_NULL(mask_master)
@@ -68,8 +72,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	if(blind_angle != degrees)
 		blind_angle = degrees
 		mask.set_blind_angle(degrees)
-	var/normal_alpha = degrees == 270 ? 74 : initial(shadow.alpha)
-	shadow.alpha = black_fov ? 204 : normal_alpha
+	shadow.alpha = black_fov ? 204 : initial(shadow.alpha)
 	return COMPONENT_FOV_HANDLED
 
 /datum/component/field_of_view/proc/on_login(mob/living/source)
@@ -113,9 +116,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 
 /datum/component/field_of_view/proc/show_sprites()
 	var/mob/living/owner = parent
-	viewer.screen |= list(mask_master, mask, shadow)
-	if(meson_sight)
-		viewer.screen |= list(meson_tiles, meson_master)
+	viewer.screen |= display
 	resize()
 	on_turn(owner, null, owner.dir)
 
@@ -127,7 +128,7 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	GLOB.active_fov_viewers--
 	UnregisterSignal(parent, COMSIG_LIVING_FOV_SOUND_CUE)
 	UnregisterSignal(filtered_group, COMSIG_GROUP_PLANE_ADDED)
-	viewer?.screen -= list(mask_master, mask, shadow)
+	viewer?.screen -= display
 	for(var/key, value in filtered_group?.plane_masters)
 		var/atom/movable/screen/plane_master/plane = value
 		if(plane.get_filter(FOV_MASK_FILTER))
@@ -167,13 +168,14 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 		if(!meson_tiles)
 			meson_tiles = new
 			meson_master = new
+		display.vis_contents += list(meson_tiles, meson_master)
 		shadow.filters = filter(type = "alpha", render_source = FOV_MESON_RENDER_TARGET, flags = MASK_INVERSE)
 		RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(update_meson_tiles))
 		RegisterSignal(SSdcs, COMSIG_GLOB_SIGHT_BLOCKER_CHANGED, PROC_REF(on_blocker_changed))
 	else
 		UnregisterSignal(parent, COMSIG_MOVABLE_MOVED)
 		UnregisterSignal(SSdcs, COMSIG_GLOB_SIGHT_BLOCKER_CHANGED)
-		viewer?.screen -= list(meson_tiles, meson_master)
+		display.vis_contents -= list(meson_tiles, meson_master)
 		shadow.filters = null
 		meson_tiles.origin = null
 		meson_tiles.overlays.Cut()
@@ -207,7 +209,8 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 		return
 	var/list/offset = dir2offset(facing)
 	var/front_offset = ICON_SIZE_ALL / 2
-	mask.screen_loc = "CENTER-7:[offset[1] * front_offset],CENTER-7:[offset[2] * front_offset]"
+	mask.pixel_x = (ICON_SIZE_X - FOV_FRAME_SIZE) / 2 + offset[1] * front_offset
+	mask.pixel_y = (ICON_SIZE_Y - FOV_FRAME_SIZE) / 2 + offset[2] * front_offset
 	var/static/list/apertures[WEST]
 	if(!apertures[facing])
 		apertures[facing] = icon(FOV_ANGLE_ICON, "aperture", facing)
@@ -221,6 +224,8 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	var/list/size = view_to_pixels(viewer.view)
 	view_width = size[1]
 	view_height = size[2]
+	shadow.pixel_x = (ICON_SIZE_X - view_width) / 2
+	shadow.pixel_y = (ICON_SIZE_Y - view_height) / 2
 	on_pan(viewer, viewer.pixel_x, viewer.pixel_y, 0, ANIMATION_END_NOW)
 
 /datum/component/field_of_view/proc/on_pan(client/source, offset_x, offset_y, duration, animation_flags)
@@ -232,11 +237,18 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 	var/matrix/placement = matrix(scale, 0, -offset_x, 0, scale, -offset_y)
 	animate(mask, transform = placement, time = duration, flags = animation_flags)
 	animate(mask_master.filters[1], x = -offset_x, y = -offset_y, time = duration, flags = animation_flags)
-	if(meson_sight)
-		var/radius_x = ROUND_UP(((view_width - ICON_SIZE_X) / 2 + abs(offset_x)) / ICON_SIZE_X)
-		var/radius_y = ROUND_UP(((view_height - ICON_SIZE_Y) / 2 + abs(offset_y)) / ICON_SIZE_Y)
-		meson_tiles.update(get_turf(parent), radius_x, radius_y)
-		animate(meson_tiles, transform = matrix().Translate(-offset_x, -offset_y), time = duration, flags = animation_flags)
+	if(!meson_sight)
+		return
+	var/radius_x = ceil(((view_width - ICON_SIZE_X) / 2 + abs(offset_x)) / ICON_SIZE_X)
+	var/radius_y = ceil(((view_height - ICON_SIZE_Y) / 2 + abs(offset_y)) / ICON_SIZE_Y)
+	meson_tiles.update(get_turf(parent), radius_x, radius_y)
+	animate(meson_tiles, transform = matrix().Translate(-offset_x, -offset_y), time = duration, flags = animation_flags)
+
+/atom/movable/screen/fov_display
+	icon = null
+	screen_loc = "CENTER"
+	clear_with_screen = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 /atom/movable/screen/fov_meson_master
 	icon = null
@@ -271,22 +283,27 @@ GLOBAL_VAR_INIT(active_fov_viewers, 0)
 		visible[tile] = TRUE
 	FOR_DVIEW_END
 	var/list/spans = list()
-	var/x_min = max(1, origin.x - radius_x)
 	var/x_max = min(world.maxx, origin.x + radius_x)
-	for(var/row in max(1, origin.y - radius_y) to min(world.maxy, origin.y + radius_y))
-		var/start
-		for(var/column in x_min to x_max + 1)
-			if(column <= x_max && !visible[locate(column, row, origin.z)])
-				if(!start)
-					start = column
-			else if(start)
-				var/mutable_appearance/span = mutable_appearance('icons/effects/alphacolors.dmi', "white")
-				span.color = "#303030"
-				var/offset_x = ICON_SIZE_X * ((start + column - 1) / 2 - origin.x)
-				var/offset_y = ICON_SIZE_Y * (row - origin.y)
-				span.transform = matrix(column - start, 0, offset_x, 0, 1, offset_y)
-				spans += span
-				start = null
+	var/start_x
+	for(var/turf/tile as anything in RECT_TURFS(radius_x, radius_y, origin))
+		var/end_x
+		if(visible[tile])
+			if(!start_x)
+				continue
+			end_x = tile.x - 1
+		else
+			if(!start_x)
+				start_x = tile.x
+			if(tile.x < x_max)
+				continue
+			end_x = tile.x
+		var/mutable_appearance/span = mutable_appearance('icons/effects/alphacolors.dmi', "white")
+		span.color = "#303030"
+		var/offset_x = ICON_SIZE_X * ((start_x + end_x) / 2 - origin.x)
+		var/offset_y = ICON_SIZE_Y * (tile.y - origin.y)
+		span.transform = matrix(end_x - start_x + 1, 0, offset_x, 0, 1, offset_y)
+		spans += span
+		start_x = null
 	overlays = spans
 
 /atom/movable/screen/fov_mask_master
