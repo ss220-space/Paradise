@@ -437,6 +437,10 @@
 /obj/item/gun/proc/get_display_ammo_count()
 	return
 
+/// Returns the current discrete charge indicator state, or null if the gun has no charge overlay.
+/obj/item/gun/proc/get_charge_overlay_state()
+	return
+
 ///Check if the gun can fire and add it to bucket auto_fire system if needed, or just fire the gun if not
 /obj/item/gun/proc/start_fire(datum/source, atom/object, turf/location, control, params, bypass_checks = FALSE)
 	SIGNAL_HANDLER
