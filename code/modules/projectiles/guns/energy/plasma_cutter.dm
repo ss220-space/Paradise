@@ -93,7 +93,6 @@
 	item_state = "plasmacutter_mega"
 	desc = "Улучшенная версия плазменного резака с использованием плазменного магмита. Режет ксеносов вдвое эффективнее! И руду тоже."
 	ammo_type = list(/obj/item/ammo_casing/energy/plasma/adv/mega)
-	trigger_guard = TRIGGER_GUARD_ALLOW_ALL
 
 /obj/item/gun/energy/plasmacutter/adv/mega/get_ru_names()
 	return alist(
@@ -132,7 +131,6 @@
 	item_state = "miningshotgun_mega"
 	desc = "Улучшенный промышленный дробовик с плазменным магмитом. Разрезает... значит добывает."
 	ammo_type = list(/obj/item/ammo_casing/energy/plasma/shotgun/mega)
-	trigger_guard = TRIGGER_GUARD_ALLOW_ALL
 
 /obj/item/gun/energy/plasmacutter/shotgun/mega/get_ru_names()
 	return alist(

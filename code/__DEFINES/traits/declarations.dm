@@ -193,6 +193,8 @@
 #define TRAIT_BADASS "trait_badass"
 /// Mantis blades trait for lunging
 #define TRAIT_CANT_LUNGE "cant_lunge"
+/// Magmite trait for blast
+#define TRAIT_CANT_BLAST "cant_blast"
 /// Trait for Mindshield HUD in sec HUDs
 #define TRAIT_MINDSHIELD_HUD "mindshield_hud"
 
