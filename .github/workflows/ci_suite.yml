@@ -17,9 +17,6 @@ on:
     branches:
       - master220
   workflow_call:
-  workflow_run:
-    workflows: ["Build and verify Rust library"]
-    types: [completed]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -34,11 +31,6 @@ jobs:
       - name: Mandatory Empty Step
         run: exit 0
 
-  collect_data:
-    name: Collect data and setup caches for other tasks
-    needs: start_gate
-    uses: ./.github/workflows/collect_data.yml
-
   run_linters:
     name: Run Linters
     needs: start_gate
@@ -46,24 +38,30 @@ jobs:
 
   compile_all_maps:
     name: Compile Maps
-    needs: collect_data
+    needs: start_gate
     uses: ./.github/workflows/compile_all_maps.yml
 
-  setup_build_artifacts:
-    name: Setup build artifacts
-    needs: collect_data
-    uses: ./.github/workflows/setup_build_artifacts.yml
+  station_build_artifact:
+    name: Setup build artifacts / station_artifacts
+    needs: start_gate
+    uses: ./.github/workflows/setup_build_artifact_station_tests.yml
+
+  game_build_artifact:
+    name: Setup build artifacts / game_artifacts
+    needs: start_gate
+    uses: ./.github/workflows/setup_build_artifact_unit_tests.yml
 
   station_mapload_tests:
     name: Station Tests
-    needs: [collect_data, setup_build_artifacts]
+    needs: station_build_artifact
     uses: ./.github/workflows/perform_station_tests.yml
     with:
-      stations: ${{ needs.collect_data.outputs.stations }}
+      stations: '["cyberiad", "delta", "nova", "lazarus"]'
+      all_levels_station: cyberiad
 
   unit_tests:
     name: SQL Validation + Unit Tests
-    needs: [collect_data, setup_build_artifacts]
+    needs: game_build_artifact
     uses: ./.github/workflows/run_unit_tests.yml
 
   completion_gate:
