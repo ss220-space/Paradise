@@ -818,7 +818,7 @@
 
 /datum/game_mode/proc/generate_station_goals()
 	var/list/possible = list()
-	for(var/goal_type in subtypesof(/datum/station_goal))
+	for(var/goal_type in valid_subtypesof(/datum/station_goal))
 		var/datum/station_goal/goal = new goal_type
 		goal.roundstart_project = TRUE
 		station_projects += goal

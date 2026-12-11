@@ -11,23 +11,19 @@
 	return
 
 /datum/bluespace_tap_event/gas/trigger(obj/machinery/power/bluespace_tap/tap)
+	var/static/list/gas_amounts = list(
+		/datum/gas/nitrogen = 250,
+		/datum/gas/oxygen = 250,
+		/datum/gas/nitrous_oxide = 200,
+		/datum/gas/carbon_dioxide = 250,
+		/datum/gas/plasma = 250,
+		/datum/gas/agent_b = 250,
+		/datum/gas/hydrogen = 250,
+	)
+	var/gas_class = rand(1, length(gas_amounts))
+	var/gas_type = gas_amounts[gas_class]
 	var/datum/gas_mixture/air = new()
-	var/gas_class = rand(1, 7)
-	switch(gas_class)
-		if(1)
-			air.set_nitrogen(250)
-		if(2)
-			air.set_oxygen(250)
-		if(3)
-			air.set_sleeping_agent(200)
-		if(4)
-			air.set_carbon_dioxide(250)
-		if(5)
-			air.set_toxins(250)
-		if(6)
-			air.set_agent_b(250)
-		if(7)
-			air.set_hydrogen(250)
+	air.set_gas(gas_type, gas_amounts[gas_type])
 	air.set_temperature(T20C)
 	var/turf/location = get_turf(tap)
 	location.blind_release_air(air)
