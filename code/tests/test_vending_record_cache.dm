@@ -66,3 +66,41 @@
 		TEST_FAIL("[typepath]: record desc \"[record.desc]\", a fresh instance gives \"[expected_desc]\"")
 	if(record.colorable != expected_colorable)
 		TEST_FAIL("[typepath]: record colorable [record.colorable], a fresh instance gives [expected_colorable]")
+
+/// Checks that the vending UI static data shows each record's own text and makes no product instances.
+/datum/unit_test/vending_static_data_uses_records
+
+/datum/unit_test/vending_static_data_uses_records/Run()
+	// Its cigarette packs pick their text at random, so a fresh instance would show other text than the record
+	var/obj/machinery/vending/machine = allocate(/obj/machinery/vending/cigarette)
+	var/items_before = count_items()
+	var/list/data = machine.ui_static_data(null)
+	var/items_after = count_items()
+	if(items_after != items_before)
+		TEST_FAIL("building the UI static data changed the number of items in the world from [items_before] to [items_after]")
+
+	var/list/records_by_uid = list()
+	for(var/datum/data/vending_product/record as anything in machine.product_records + machine.hidden_records + machine.premium_records)
+		records_by_uid[record.UID()] = record
+	var/checked = 0
+	for(var/list/static_record as anything in data["product_records"] + data["hidden_records"] + data["premium_records"])
+		var/datum/data/vending_product/record = records_by_uid[static_record["ref"]]
+		TEST_ASSERT_NOTNULL(record, "a static data entry names no record of the machine")
+		var/obj/item/item_type = record.product_path
+		if(static_record["name"] != record.name)
+			TEST_FAIL("[record.product_path]: static data name \"[static_record["name"]]\", record name \"[record.name]\"")
+		if(static_record["short_name"] != record.short_name)
+			TEST_FAIL("[record.product_path]: static data short_name \"[static_record["short_name"]]\", record short_name \"[record.short_name]\"")
+		if(static_record["desc"] != record.desc)
+			TEST_FAIL("[record.product_path]: static data desc \"[static_record["desc"]]\", record desc \"[record.desc]\"")
+		if(static_record["icon"] != initial(item_type.icon) || static_record["icon_state"] != initial(item_type.icon_state))
+			TEST_FAIL("[record.product_path]: static data icon [static_record["icon"]] \"[static_record["icon_state"]]\" differs from its type")
+		checked++
+	TEST_ASSERT(checked, "the cigarette machine's static data has no records")
+
+/// Returns the number of items in the world, including ones in nullspace.
+/datum/unit_test/vending_static_data_uses_records/proc/count_items()
+	var/count = 0
+	for(var/obj/item/item in world)
+		count++
+	return count

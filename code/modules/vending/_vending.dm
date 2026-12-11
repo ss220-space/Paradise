@@ -1065,19 +1065,19 @@
 	var/list/out_records = list()
 
 	for(var/datum/data/vending_product/product_record as anything in records)
-		var/obj/item/item = new product_record.product_path(src)
+		var/obj/item/item_type = product_record.product_path
 		var/list/static_record = list(
 			path = replacetext(replacetext("[product_record.product_path]", "/obj/item/", ""), "/", "-"),
-			name = DECLENT_RU_CAP(item, NOMINATIVE),
-			short_name = capitalize(item.get_short_name()),
-			desc = item.desc,
+			name = product_record.name,
+			short_name = product_record.short_name,
+			desc = product_record.desc,
 			colorable = product_record.colorable,
 			price = product_record.price,
 			ref = product_record.UID()
 		)
 
-		static_record["icon"] = initial(item.icon)
-		static_record["icon_state"] = initial(item.icon_state)
+		static_record["icon"] = initial(item_type.icon)
+		static_record["icon_state"] = initial(item_type.icon_state)
 
 		var/list/category = product_record.category || default_category
 		if(!isnull(category))
