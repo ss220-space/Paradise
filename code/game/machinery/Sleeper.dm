@@ -208,13 +208,6 @@
 				occupantData["temperatureSuitability"] = 2
 			else if(occupant.bodytemperature > sp.heat_level_1)
 				occupantData["temperatureSuitability"] = 1
-		else if(isanimal(occupant))
-			var/mob/living/simple_animal/silly = occupant
-			var/datum/component/animal_temperature/temp = silly.GetComponent(/datum/component/animal_temperature)
-			if(silly.bodytemperature < temp?.minbodytemp)
-				occupantData["temperatureSuitability"] = -3
-			else if(silly.bodytemperature > temp?.maxbodytemp)
-				occupantData["temperatureSuitability"] = 3
 		// Blast you, imperial measurement system
 		occupantData["btCelsius"] = occupant.bodytemperature - T0C
 		occupantData["btFaren"] = ((occupant.bodytemperature - T0C) * (9.0/5.0))+ 32
@@ -339,7 +332,7 @@
 
 /obj/machinery/sleeper/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
 	. = ..()
-	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
+	if(grabber.grab_state < GRAB_AGGRESSIVE || !iscarbon(grabbed_thing))
 		return FALSE
 	var/mob/target = grabbed_thing
 	if(panel_open)

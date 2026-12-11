@@ -7,6 +7,7 @@
 	icon_dead = "dead"
 	gender = FEMALE
 	speak_chance = 80
+	minbodytemp = 270
 	maxHealth = 220
 	health = 220
 	mob_size = MOB_SIZE_LARGE
@@ -90,13 +91,6 @@
 	gorilla_toggle.Grant(src)
 	var/static/default_cache = typecacheof(list(/obj/structure/closet/crate))	// Normal crates only please, no weird sized ones
 	carriable_cache = default_cache
-
-/mob/living/simple_animal/hostile/gorilla/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 350, \
-		minbodytemp = 270, \
-	)
 
 /mob/living/simple_animal/hostile/gorilla/Destroy()
 	INVOKE_ASYNC(src, PROC_REF(reset_behavior), play_emote = FALSE)

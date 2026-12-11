@@ -8,6 +8,7 @@
 	response_help = "проходит мимо"
 	response_harm = "бьёт"
 	speed = 0
+	minbodytemp = 0
 	maxHealth = 80
 	health = 80
 	obj_damage = 50
@@ -35,12 +36,6 @@
 		ACCUSATIVE = "неверующего",
 		INSTRUMENTAL = "неверующим",
 		PREPOSITIONAL = "неверующем",
-	)
-
-/mob/living/simple_animal/hostile/faithless/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/hostile/faithless/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)

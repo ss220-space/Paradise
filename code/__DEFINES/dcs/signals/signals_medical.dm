@@ -11,9 +11,6 @@
 /// Called when a defib's cooldown has run its course and it is once again ready. ()
 #define COMSIG_DEFIB_READY "defib_ready"
 
-/// Source: /mob/living/simple_animal/handle_environment(datum/gas_mixture/environment)
-#define COMSIG_ANIMAL_HANDLE_ENVIRONMENT "animal_handle_environment"
-
 /// From /datum/surgery/New(): (datum/surgery/surgery, surgery_location (body zone), obj/item/bodypart/targeted_limb)
 #define COMSIG_MOB_SURGERY_STARTED "mob_surgery_started"
 

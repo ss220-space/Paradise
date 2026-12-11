@@ -1719,6 +1719,9 @@
 	status_flags = NONE
 	sentience_type = SENTIENCE_OTHER
 	speed = 0
+	maxbodytemp = 600
+	minbodytemp = 0
+	unsuitable_heat_damage = 2.5
 	harm_intent_damage = 5	// punching transformed vampire is pretty useless
 	universal_speak = TRUE	// and speak to anyone too
 	mob_size = MOB_SIZE_LARGE
@@ -1734,14 +1737,6 @@
 /mob/living/simple_animal/hostile/vampire/Initialize(mapload)
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(add_spells)), 0)	// we need timer to place new spells after initial ones
-
-/mob/living/simple_animal/hostile/vampire/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 600, \
-		minbodytemp = 0, \
-		heat_damage = 5, \
-	)
 
 /mob/living/simple_animal/hostile/vampire/Destroy()
 	vampire = null
@@ -1916,6 +1911,7 @@
 	mobility_flags = MOBILITY_FLAGS_REST_CAPABLE_DEFAULT
 	move_resist = MOVE_FORCE_EXTREMELY_STRONG	// no escape
 	pull_force = MOVE_FORCE_EXTREMELY_STRONG	// for the weaked
+	maxbodytemp = 1200
 	maxHealth = 200
 	health = 200
 	force_threshold = 10
@@ -1929,13 +1925,6 @@
 	var/life_cycles_current = 0
 	/// Needed to stop warnings spam on low blood.
 	var/warning_done = FALSE
-
-/mob/living/simple_animal/hostile/vampire/hound/ComponentInitialize()
-	. = ..()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1200, \
-	)
 
 /mob/living/simple_animal/hostile/vampire/hound/Initialize(mapload, datum/antagonist/vampire/vamp, mob/living/carbon/human/h_vampire, datum/action/cooldown/spell/shapeshift/vampire/meta_spell)
 	. = ..()

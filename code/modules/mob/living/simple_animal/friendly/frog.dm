@@ -22,6 +22,8 @@
 	speak_chance = 1
 	turns_per_move = 5
 	nightvision = 10
+	maxbodytemp = 323
+	minbodytemp = 223
 	maxHealth = 10
 	health = 10
 	blood_volume = BLOOD_VOLUME_SURVIVE
@@ -46,13 +48,6 @@
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
 	add_traits(list(TRAIT_NODROWN, TRAIT_SWIMMER), INNATE_TRAIT)
-
-/mob/living/simple_animal/frog/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 323, \
-		minbodytemp = 223, \
-	)
 
 /mob/living/simple_animal/frog/attack_hand(mob/living/carbon/human/M)
 	if(M.a_intent == INTENT_HELP)
@@ -146,6 +141,8 @@
 	name = "Лягушка"
 	real_name = "Маппер"
 	atmos_requirements = null
+	maxbodytemp = 1000
+	unsuitable_cold_damage = 0
 	butcher_results = list(/obj/item/areaeditor/blueprints=1)
 	damage_coeff = list(BRUTE = 0, FIRE = 0, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
 	death_sound = 'sound/creatures/mapper_death.ogg'
@@ -162,9 +159,3 @@
 	. = ..()
 	AddComponent(/datum/component/squeak, squeak_sound, 50, extrarange = SILENCED_SOUND_EXTRARANGE) //as quiet as a frog or whatever
 
-/mob/living/simple_animal/frog/scream/mapper/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1000, \
-		cold_damage = 0, \
-	)
