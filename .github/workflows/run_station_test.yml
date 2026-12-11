@@ -49,7 +49,8 @@ jobs:
       # config/maps.txt is read as tracked; tools/ci/run_server.sh copies only config/example/* over config/.
       - name: Skip Taipan and away mission
         if: ${{ !inputs.all_levels }}
-        run: printf '%s\n' DISABLE_TAIPAN DISABLE_AWAY_MISSIONS >> config/maps.txt
+        # The leading newline keeps the flags off the file's last line if it has no line break.
+        run: printf '\n%s\n' DISABLE_TAIPAN DISABLE_AWAY_MISSIONS >> config/maps.txt
 
       - name: Run Station Test
         run: |

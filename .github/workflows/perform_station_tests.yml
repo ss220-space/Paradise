@@ -14,6 +14,16 @@ on:
         type: string
 
 jobs:
+  # Without a match no job loads Taipan or the away mission, and every job still passes.
+  check_all_levels_station:
+    if: ${{ !contains(fromJSON(inputs.stations), inputs.all_levels_station) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fail on an unknown all_levels_station
+        run: |
+          echo "::error::all_levels_station is not one of the stations"
+          exit 1
+
   run:
     uses: ./.github/workflows/run_station_test.yml
     strategy:
