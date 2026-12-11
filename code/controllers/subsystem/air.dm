@@ -128,6 +128,9 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
+	/// List of gas string -> initial MILLA air row of `/turf/proc/Initialize_Atmos`: the 21 gas amounts, then the string's temperature. Read-only once built.
+	var/list/initial_air_rows = list()
+
 /// A cost counter for resumable, repeating processes.
 /datum/resumable_cost_counter
 	var/last_complete_ms = 0
