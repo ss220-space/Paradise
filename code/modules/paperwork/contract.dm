@@ -112,11 +112,12 @@
 
 /obj/item/paper/contract/infernal/ui_data(mob/user)
 	var/list/data = list()
-	data["has_soul"] = data["has_soul"] = !!user.mind?.hasSoul
+	var/has_soul = !!user.mind?.hasSoul
+	data["has_soul"] = has_soul
 	data["subject"] = contract?.contract_subject
-	data["subject_text"] = contract?.contract_subject_text
+	data["subject_text"] = has_soul ? contract?.contract_subject_text : null
 	data["target_name"] = "[target]"
-	data["devil_name"] = devilinfo?.info?.truename
+	data["devil_name"] = has_soul ? devilinfo?.info?.truename : null
 	data["signed"] = signed
 	return data
 
@@ -230,7 +231,7 @@
 	user.mind.damnation_type = contract.contract_type
 	devilinfo?.add_soul(user.mind)
 
-	update_text(user.real_name)
+	update_text()
 	to_chat(user, span_notice("Глубокая пустота охватывает вас, когда вы теряете контроль над своей душой. Вы забываете настоящее имя того, кому продали свою душу."))
 	to_chat(user, span_boldnotice("Это НЕ делает вас антагонистом, если вы уже им не являетесь."))
 

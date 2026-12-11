@@ -20,6 +20,8 @@
 	var/page = 1
 	var/screen = 0
 
+	var/list/photo_icon_cache
+
 /obj/item/paper_bundle/Initialize(mapload, default_papers = TRUE)
 	. = ..()
 	papers = list()
@@ -31,6 +33,7 @@
 
 /obj/item/paper_bundle/Destroy()
 	QDEL_LIST(papers)
+	LAZYNULL(photo_icon_cache)
 	return ..()
 
 /obj/item/paper_bundle/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -132,14 +135,16 @@
 
 	if(writing_stats["interaction_mode"] == MODE_STAMPING)
 		if(!user.can_read(active_paper) || user.is_blind())
-			active_paper.add_stamp(
+			if(!active_paper.add_stamp(
 				writing_stats["stamp_class"],
 				rand(0, 300),
 				rand(0, 400),
 				rand(0, 360),
 				writing_stats["stamp_icon_state"],
 				stamp_icon = writing_stats["stamp_icon"],
-			)
+			))
+				to_chat(user, span_warning("There is nowhere else you can stamp!"))
+				return ITEM_INTERACT_BLOCKING
 			user.visible_message(span_notice("[user] blindly stamps [active_paper] in [src] with \the [tool]!"))
 			to_chat(user, span_notice("You stamp [active_paper] with \the [tool] the best you can!"))
 			playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
@@ -216,8 +221,18 @@
 
 	INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, ui_interact), source)
 
+/obj/item/paper_bundle/ui_status(mob/user, datum/ui_state/state)
+	if(resistance_flags & ON_FIRE)
+		return UI_CLOSE
+	if(ismovable(loc) && loc.IsContainedAtomAccessible(src, user))
+		return UI_INTERACTIVE
+	return ..()
+
 /obj/item/paper_bundle/ui_data(mob/user)
 	var/list/data = list()
+	if(!length(papers) || QDELETED(src))
+		return data
+	page = clamp(page, 1, length(papers))
 	var/obj/item/active_item = papers[page]
 
 	if(istype(active_item, /obj/item/paper))
@@ -228,11 +243,16 @@
 		data["is_photo"] = FALSE
 	else if(istype(active_item, /obj/item/photo))
 		var/obj/item/photo/active_photo = active_item
+		var/photo_uid = active_photo.UID()
+		var/cached_icon = LAZYACCESS(photo_icon_cache, photo_uid)
+		if(!cached_icon)
+			cached_icon = icon2base64(active_photo.img)
+			LAZYSET(photo_icon_cache, photo_uid, cached_icon)
+		data["photo_icon"] = cached_icon
 		data["paper_color"] = "#ffffff"
 		data["paper_name"] = sanitize(active_photo.name)
 		data["held_item_details"] = null
 		data["is_photo"] = TRUE
-		data["photo_icon"] = icon2base64(active_photo.img)
 		data["photo_scribble"] = active_photo.scribble
 
 	data["bundle_page"] = page
@@ -285,23 +305,31 @@
 			papers -= removed
 			if(istype(removed, /obj/item/photo))
 				photos--
-			removed.forceMove_turf()
-			user.put_in_hands(removed, ignore_anim = FALSE)
-			to_chat(user, span_notice("You remove the [removed.name] from the bundle."))
+				LAZYREMOVE(photo_icon_cache, removed.UID())
+			amount--
+			if(page > length(papers))
+				page = max(1, length(papers))
 
 			if(length(papers) == 1)
 				var/obj/item/last_item = papers[1]
 				papers -= last_item
-				last_item.forceMove_turf()
-				user.temporarily_remove_item_from_inventory(src, force = TRUE)
-				user.put_in_hands(last_item, ignore_anim = FALSE)
+				var/atom/old_loc = loc
 				ui.close()
+				removed.forceMove_turf()
+				user.put_in_hands(removed, ignore_anim = FALSE)
+				if(old_loc == user)
+					last_item.forceMove_turf()
+					user.temporarily_remove_item_from_inventory(src, force = TRUE)
+					user.put_in_hands(last_item, ignore_anim = FALSE)
+				else
+					last_item.forceMove(old_loc)
 				qdel(src)
+				old_loc?.update_appearance()
 				return TRUE
 
-			amount--
-			if(page > length(papers))
-				page = length(papers)
+			removed.forceMove_turf()
+			user.put_in_hands(removed, ignore_anim = FALSE)
+			to_chat(user, span_notice("You remove the [removed.name] from the bundle."))
 			update_appearance(UPDATE_ICON|UPDATE_DESC)
 			SStgui.update_uis(src)
 			return TRUE
@@ -325,7 +353,8 @@ GAME_VERB_SRC(/obj/item/paper_bundle, rename, usr, "Переименовать �
 	return
 
 GAME_VERB_SRC(/obj/item/paper_bundle, remove_all, usr, "Распустить пачку", VERB_CATEGORY_HIDDEN)
-
+	if(!Adjacent(usr) || usr.stat)
+		return
 	to_chat(usr, span_notice("You loosen the bundle."))
 	for(var/obj/item/page in papers)
 		page.forceMove_turf(usr.loc)

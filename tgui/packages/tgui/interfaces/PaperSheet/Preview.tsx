@@ -648,7 +648,6 @@ export class PreviewView extends Component<PreviewViewProps> {
     input.maxLength = Math.min(max_input_field_length, length);
     input.size = length;
     input.defaultValue = decodeHtmlEntities(fieldData.raw_text);
-    input.defaultValue = fieldData.raw_text;
     input.disabled = true;
 
     return `[${input.outerHTML}]`;

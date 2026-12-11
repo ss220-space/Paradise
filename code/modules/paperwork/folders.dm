@@ -177,7 +177,7 @@
 			. = TRUE
 		if("examine")
 			var/obj/item/item = locateUID(params["ref"])
-			if(istype(item))
+			if(istype(item) && item.loc == src)
 				user.examinate(item)
 				. = TRUE
 

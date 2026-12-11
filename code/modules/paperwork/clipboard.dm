@@ -37,6 +37,7 @@
 	. = ..()
 
 /obj/item/clipboard/Destroy()
+	set_top_paper(null)
 	QDEL_NULL(containedpen)
 	QDEL_NULL(top_paper)
 	return ..()
@@ -56,10 +57,14 @@
 	to_chat(user, span_notice("You remove [paper] from [src]."))
 
 /obj/item/clipboard/proc/remove_pen(mob/user)
+	if(!containedpen)
+		return
 	var/obj/item/pen/pen = containedpen
+	containedpen = null
 	pen.forceMove(user.loc)
 	user.put_in_hands(pen)
 	to_chat(user, span_notice("You remove [pen] from [src]."))
+	update_appearance()
 
 /obj/item/clipboard/Exited(atom/movable/gone, direction)
 	. = ..()
@@ -97,7 +102,7 @@
 	. = ..()
 
 /obj/item/clipboard/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(istype(tool, /obj/item/paper))
+	if(istype(tool, /obj/item/paper) || istype(tool, /obj/item/photo))
 		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ITEM_INTERACT_BLOCKING
 		set_top_paper(tool)
