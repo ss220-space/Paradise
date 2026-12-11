@@ -13,6 +13,13 @@
 	else
 		icon_state = has_text ? "paper_stack_words" : "paper_stack"
 
+/obj/item/paper/carbon/can_be_bundled(mob/user)
+	if(!iscopy && !copied)
+		if(user)
+			to_chat(user, span_notice("Take off the carbon copy first."))
+		return FALSE
+	return TRUE
+
 GAME_VERB_SRC(/obj/item/paper/carbon, removecopy, usr, "Удалить копию", VERB_CATEGORY_HIDDEN)
 	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return

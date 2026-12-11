@@ -25,6 +25,8 @@
 	var/paper_overlay_state = "folder_paper"
 	/// Name to display for use-on-item screentips, to avoid overly long screentips.
 	var/folder_type_name = "folder"
+	/// Some special themes for folders
+	var/folder_theme
 
 /obj/item/folder/suicide_act(mob/living/user)
 	user.visible_message(span_suicide("[user] begins filing an imaginary death warrant! It looks like [user.p_theyre()] trying to commit suicide!"))
@@ -146,8 +148,8 @@
 
 /obj/item/folder/ui_data(mob/user)
 	var/list/data = list()
-	if(istype(src, /obj/item/folder/syndicate))
-		data["theme"] = "syndicate"
+	if(folder_theme)
+		data["theme"] = folder_theme
 	data["bg_color"] = "[bg_color]"
 	data["folder_name"] = "[name]"
 

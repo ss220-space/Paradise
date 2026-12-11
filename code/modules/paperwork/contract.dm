@@ -11,6 +11,9 @@
 	target = null
 	return ..()
 
+/obj/item/paper/contract/can_be_bundled(mob/user)
+	return FALSE
+
 /obj/item/paper/contract/proc/update_text()
 	return
 

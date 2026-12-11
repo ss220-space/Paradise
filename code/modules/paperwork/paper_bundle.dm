@@ -62,23 +62,18 @@
 		return ITEM_INTERACT_SUCCESS
 
 	if(istype(tool, /obj/item/paper))
+		var/obj/item/paper/incoming_paper = tool
 		add_fingerprint(user)
-		if(istype(tool, /obj/item/paper/carbon))
-			var/obj/item/paper/carbon/carbon_paper = tool
-			if(!carbon_paper.iscopy && !carbon_paper.copied)
-				to_chat(user, span_notice("Take off the carbon copy first."))
-				return ITEM_INTERACT_BLOCKING
-
-		if(istype(tool, /obj/item/paper/contract))
+		if(!incoming_paper.can_be_bundled(user))
 			return ITEM_INTERACT_BLOCKING
 
-		if(!user.drop_transfer_item_to_loc(tool, src))
+		if(!user.drop_transfer_item_to_loc(incoming_paper, src))
 			return ITEM_INTERACT_BLOCKING
 
 		amount++
-		papers += tool
+		papers += incoming_paper
 		update_appearance(UPDATE_ICON|UPDATE_DESC)
-		to_chat(user, span_notice("You add [(tool.name == "paper") ? "the paper" : tool.name] to [(name == "paper bundle") ? "the paper bundle" : name]."))
+		to_chat(user, span_notice("You add [(incoming_paper.name == "paper") ? "the paper" : incoming_paper.name] to [(name == "paper bundle") ? "the paper bundle" : name]."))
 		SStgui.update_uis(src)
 		return ITEM_INTERACT_SUCCESS
 
@@ -224,6 +219,8 @@
 /obj/item/paper_bundle/ui_status(mob/user, datum/ui_state/state)
 	if(resistance_flags & ON_FIRE)
 		return UI_CLOSE
+	if(!Adjacent(user) || user.incapacitated)
+		return UI_UPDATE
 	if(ismovable(loc) && loc.IsContainedAtomAccessible(src, user))
 		return UI_INTERACTIVE
 	return ..()

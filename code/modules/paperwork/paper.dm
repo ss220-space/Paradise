@@ -434,19 +434,12 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 		return ITEM_INTERACT_BLOCKING
 
 	if((istype(tool, /obj/item/paper) || istype(tool, /obj/item/photo)) && (tool != src))
-		if(istype(src, /obj/item/paper/contract) || istype(tool, /obj/item/paper/contract))
+		if(!can_be_bundled(user))
 			return ITEM_INTERACT_BLOCKING
 
-		if(istype(src, /obj/item/paper/carbon))
-			var/obj/item/paper/carbon/self_carbon = src
-			if(!self_carbon.iscopy && !self_carbon.copied)
-				to_chat(user, span_notice("Take off the carbon copy first."))
-				return ITEM_INTERACT_BLOCKING
-
-		if(istype(tool, /obj/item/paper/carbon))
-			var/obj/item/paper/carbon/carbon_paper = tool
-			if(!carbon_paper.iscopy && !carbon_paper.copied)
-				to_chat(user, span_notice("Take off the carbon copy first."))
+		if(istype(tool, /obj/item/paper))
+			var/obj/item/paper/other_paper = tool
+			if(!other_paper.can_be_bundled(user))
 				return ITEM_INTERACT_BLOCKING
 
 		var/obj/item/paper_bundle/bundle = new(drop_location(), FALSE)
@@ -526,10 +519,11 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	if(writing_stats["interaction_mode"] != MODE_STAMPING)
 		return NONE
 	if(!user.can_read(src) || user.is_blind())
-		if(!add_stamp(writing_stats["stamp_class"], rand(0, 300), rand(0, 400), rand(0, 360), writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"]))
-			to_chat(user, span_warning("There is nowhere else you can stamp!"))
-			return ITEM_INTERACT_BLOCKING
+		to_chat(user, span_warning("There is nowhere else you can stamp!"))
+		return NONE
 
+		if(!add_stamp(writing_stats["stamp_class"], rand(0, 300), rand(0, 400), rand(0, 360), writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"]))
+			return ITEM_INTERACT_BLOCKING
 		user.visible_message(span_notice("[user] blindly stamps [src] with \the [tool]!"))
 		to_chat(user, span_notice("You stamp [src] with \the [tool] the best you can!"))
 		playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
@@ -1113,6 +1107,9 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	var/prefix = initial(default_raw_text) || ""
 	add_raw_text("[prefix][new_body]", PEN_FONT, COLOR_BLACK, FALSE, FALSE)
 	update_appearance()
+
+/obj/item/paper/proc/can_be_bundled(mob/user)
+	return TRUE
 
 // MARK: Paper datum
 /// A single instance of a saved raw input onto paper.
