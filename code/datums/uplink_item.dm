@@ -2149,6 +2149,12 @@
 	can_discount = FALSE
 	excludefrom = list(UPLINK_TYPE_NUCLEAR)
 
+/datum/uplink_item/device_tools/fpv
+	name = "Набор военных квадрокоптеров"
+	desc = "Набор из 5 военных квадрокоптеров, FPV-очков и пульта управления. На квадрокоптер можно повесить гранату, правда сами гранаты в комплект не входят."
+	item = /obj/item/storage/box/fpv_kit
+	cost = 20
+
 /**
  * MARK: Space Suits & MODs
  */
