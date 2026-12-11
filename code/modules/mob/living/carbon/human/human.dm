@@ -1095,9 +1095,22 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 			dna.species.on_species_gain(src)
 		else
 			set_species(new_species_type, skip_same_check = TRUE, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
+	take_dna_copy(new_dna)
+
+/**
+ * Replaces the mob's DNA with a copy of `new_dna` that holds the mob's current species instance, whatever species `new_dna` has.
+ * The instance that ran `on_species_gain()` on this mob stays to run `on_species_loss()`; the caller runs `handle_dna()` when the genes need it.
+ *
+ * Arguments:
+ * * new_dna - the DNA to copy; the mob never takes its species instance or its lists
+ *
+ * Returns the mob's new DNA.
+ */
+/mob/living/carbon/human/proc/take_dna_copy(datum/dna/new_dna)
 	var/datum/dna/copy = new_dna.Clone(share_species = TRUE)
 	copy.species = dna.species
 	dna = copy
+	return copy
 
 /**
  * Change a mob's species.
@@ -1764,8 +1777,10 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	for(var/obj/item/organ/external/O as anything in bodyparts)
 		O.change_organ_icobase(new_icobase, new_deform, owner_sensitive) //Change the icobase/deform of all our organs. If owner_sensitive is set, that means the proc won't mess with frankenstein limbs.
 
+/// The key a worn item's data is saved under in a human's serialized `equip` list: text, so json_encode() keeps it.
+#define SERIALIZED_SLOT_KEY(slot) "[slot]"
+
 /mob/living/carbon/human/serialize()
-	// Currently: Limbs/organs only
 	var/list/data = ..()
 	var/list/limbs_list = list()
 	var/list/organs_list = list()
@@ -1796,11 +1811,13 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		organs_list[organ.name] = organ.serialize()
 
 	// Equipment
-	equip_list.len = SLOT_HUD_AMOUNT
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		var/obj/item/thing = get_item_by_slot(i)
-		if(thing != null)
-			equip_list[i] = thing.serialize()
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		var/slot = 1 << bit
+		var/obj/item/thing = get_item_by_slot(slot)
+		// Placeholders (a wielded item's offhand, two-ear headwear's off ear) are made again by the item they stand for
+		if(!thing || (thing.item_flags & ABSTRACT) || istype(thing, /obj/item/clothing/ears/offear))
+			continue
+		equip_list[SERIALIZED_SLOT_KEY(slot)] = thing.serialize()
 
 	return data
 
@@ -1846,27 +1863,26 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 	UpdateAppearance()
 
-	// De-serialize equipment
-	// #1: Jumpsuit
-	// #2: Outer suit
-	// #3+: Everything else
-	if(islist(equip_list[ITEM_SLOT_CLOTH_INNER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_INNER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_INNER)
-
-	if(islist(equip_list[ITEM_SLOT_CLOTH_OUTER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_OUTER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_OUTER)
-
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		if(i == ITEM_SLOT_CLOTH_INNER || i == ITEM_SLOT_CLOTH_OUTER)
-			continue
-		if(islist(equip_list[i]))
-			var/obj/item/clothing/C = list_to_object(equip_list[i], T)
-			equip_to_slot_if_possible(C, i)
+	// The jumpsuit goes on first and the outer suit second: pockets, belt, ID and suit storage need them
+	var/list/slot_order = list(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		slot_order |= 1 << bit
+	// The JSON comes from an admin: only keys that name a slot and entries that hold an item are used
+	if(islist(equip_list))
+		for(var/slot in slot_order)
+			var/list/item_data = equip_list[SERIALIZED_SLOT_KEY(slot)]
+			if(!islist(item_data))
+				continue
+			var/obj/item/item_path = text2path("[item_data["type"]]")
+			if(!ispath(item_path, /obj/item) || (initial(item_path.item_flags) & ABSTRACT) || ispath(item_path, /obj/item/clothing/ears/offear))
+				continue
+			var/obj/item/item = list_to_object(item_data, T)
+			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
 	update_icons()
 
 	..()
+
+#undef SERIALIZED_SLOT_KEY
 
 /mob/living/carbon/human/adjust_nutrition(change, forced)
 	if(!forced && HAS_TRAIT(src, TRAIT_NO_HUNGER) && !isvampire(src))
@@ -2304,3 +2320,32 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		Knockdown(stun_base_time * 2)
 
 	return TRUE
+
+/// Toggles the moth's wings between spread and folded. Does nothing if the wings are burnt or the organ is missing.
+/mob/living/carbon/human/proc/toggle_wings()
+	if(has_burnt_wings())
+		return
+
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	if(!wing_organ)
+		return
+
+	if(wing_organ.body_accessory != body_accessory)
+		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+			return
+		body_accessory = wing_organ.body_accessory
+		update_body()
+
+	if(istype(body_accessory, /datum/body_accessory/wing))
+		if(HAS_TRAIT(src, TRAIT_WINGS_OPEN))
+			REMOVE_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		else
+			ADD_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		update_wing_layer()
+
+/// TRUE if the moth's wings are currently burnt (burnt_wings effect present).
+/mob/living/carbon/human/proc/has_burnt_wings()
+	if(HAS_TRAIT(src, TRAIT_BURNT_WINGS))
+		return TRUE
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	return wing_organ && istype(wing_organ.body_accessory, /datum/body_accessory/wing/burnt_off)
