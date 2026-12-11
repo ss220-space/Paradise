@@ -39,7 +39,7 @@ Cargo Technician=6
 Mining Medic=1
 
 Warden=1
-Detective=2
+Detective=1
 Security Officer=7
 Brig Physician=1
 Security Pod Pilot=1
