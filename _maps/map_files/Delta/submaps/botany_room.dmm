@@ -24,6 +24,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -72,6 +73,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "dL" = (
@@ -131,6 +133,7 @@
 	},
 /obj/machinery/power/apc/directional/south,
 /obj/structure/table/wood,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/template_noop)
 "fO" = (
@@ -298,6 +301,7 @@
 "lw" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
 /turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "nc" = (
@@ -315,6 +319,7 @@
 	},
 /obj/structure/table/wood,
 /obj/effect/mapping_helpers/table_flip,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/template_noop)
 "nk" = (
@@ -454,13 +459,12 @@
 /turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "uA" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
 /obj/structure/holosign/barrier/atmos,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "uU" = (
@@ -572,6 +576,7 @@
 	dir = 2;
 	id_tag = "botany_room_door"
 	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "zG" = (
@@ -615,6 +620,7 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "BH" = (
@@ -671,6 +677,7 @@
 /obj/machinery/power/apc/directional/south,
 /obj/machinery/hydroponics/soil,
 /obj/effect/spawner/lootdrop/maintenance,
+/obj/structure/cable,
 /turf/simulated/floor/grass,
 /area/station/maintenance/garden)
 "Ew" = (
@@ -780,6 +787,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/effect/spawner/random_barrier/possibly_welded_airlock,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "Kb" = (
@@ -814,6 +822,7 @@
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/template_noop)
 "Lq" = (
@@ -838,6 +847,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellow"
 	},
@@ -854,6 +864,7 @@
 /obj/machinery/power/apc/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /obj/item/crowbar,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "whiteblue"
 	},
@@ -891,6 +902,7 @@
 /obj/machinery/power/apc/directional/south,
 /obj/effect/mapping_helpers/turfs/burn,
 /obj/effect/mapping_helpers/turfs/burn,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "PG" = (
