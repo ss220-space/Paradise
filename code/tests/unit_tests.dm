@@ -131,3 +131,8 @@
 #ifdef MAP_TESTS
 #include "test_map_tests.dm"
 #endif
+
+// Also run with the map tests, which load every z-level of the station maps.
+#if defined(UNIT_TESTS) || defined(MAP_TESTS)
+#include "test_atmos_setup_gate.dm"
+#endif

@@ -1,0 +1,235 @@
+/// Grid step, in tiles, between the map turfs `/datum/unit_test/atmos_setup_gate_loaded_tiles` looks at on each z-level
+#define ATMOS_SETUP_GATE_SAMPLE_STEP 7
+/// Turfs of each kind sampled per z-level
+#define ATMOS_SETUP_GATE_SAMPLES_PER_KIND 10
+/// Failures listed in one test message before the rest are only counted
+#define ATMOS_SETUP_GATE_MAX_REPORTED 20
+/// Moles a MILLA gas amount may differ from the expected one
+#define ATMOS_SETUP_GATE_MOLES_TOLERANCE 0.01
+/// Kelvin a MILLA temperature may differ from the expected one
+#define ATMOS_SETUP_GATE_TEMPERATURE_TOLERANCE 0.5
+/// A turf exposed to the lavaland environment
+#define ATMOS_SETUP_GATE_EXPOSED_TURF /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
+
+/// Turfs loaded with the map hold the MILLA tile that `SSair.setup_turfs()` builds for them, even though they skip their own MILLA setup before it runs; turfs changed after init still reach MILLA.
+/datum/unit_test/atmos_setup_gate_loaded_tiles
+	// Runs before other tests change map turfs, so the sampled turfs still hold what init gave them.
+	priority = TEST_PRE
+	/// Reserved block that holds the turfs changed after init
+	var/datum/turf_reservation/reservation
+
+/datum/unit_test/atmos_setup_gate_loaded_tiles/Destroy()
+	QDEL_NULL(reservation)
+	return ..()
+
+/datum/unit_test/atmos_setup_gate_loaded_tiles/Run()
+	var/list/samples = list()
+	for(var/z in 1 to world.maxz)
+		if(is_reserved_level(z))
+			continue
+		var/list/per_kind = list()
+		var/sampled_here = 0
+		for(var/x in 1 to world.maxx step ATMOS_SETUP_GATE_SAMPLE_STEP)
+			for(var/y in 1 to world.maxy step ATMOS_SETUP_GATE_SAMPLE_STEP)
+				var/turf/tile = locate(x, y, z)
+				var/kind = sample_kind(tile)
+				if(per_kind[kind] >= ATMOS_SETUP_GATE_SAMPLES_PER_KIND)
+					continue
+				per_kind[kind]++
+				sampled_here++
+				samples += tile
+		if(!sampled_here)
+			TEST_FAIL("z-level [z] gave no turfs to sample")
+
+	var/datum/milla_safe/atmos_setup_gate_reader/reader = new()
+	reader.invoke_async(samples)
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(reader.done || world.time > deadline)
+	TEST_ASSERT(reader.done, "the MILLA read of the map turfs did not run")
+
+	var/list/messages = list()
+	for(var/turf/tile as anything in samples)
+		check_layout(tile, reader.tiles[tile], reader.connectivity[tile], messages)
+		if(tile.blocks_air)
+			check_sealed_air(tile, reader.tiles[tile], messages)
+	report(messages, "map turf")
+
+	check_changed_after_init()
+
+/// Which kind of turf a sample is, so each z-level contributes some of every kind it has
+/datum/unit_test/atmos_setup_gate_loaded_tiles/proc/sample_kind(turf/tile)
+	if(tile.blocks_air)
+		return "blocks air"
+	switch(tile.atmos_mode)
+		if(ATMOS_MODE_SPACE)
+			return "space"
+		if(ATMOS_MODE_EXPOSED_TO_ENVIRONMENT)
+			return "environment"
+	return "sealed"
+
+/// Compares the MILLA mode, environment and airtight directions of a tile with what the turf gives MILLA
+/datum/unit_test/atmos_setup_gate_loaded_tiles/proc/check_layout(turf/tile, list/raw, list/connectivity, list/messages)
+	var/where = "[tile.type] at [tile.x],[tile.y],[tile.z]"
+	if(raw[MILLA_INDEX_ATMOS_MODE] != tile.atmos_mode)
+		messages += "[where]: MILLA mode [raw[MILLA_INDEX_ATMOS_MODE]], the turf has [tile.atmos_mode]"
+	var/expected_environment = 0
+	if(tile.atmos_mode == ATMOS_MODE_EXPOSED_TO_ENVIRONMENT)
+		expected_environment = SSmapping.environments[tile.atmos_environment]
+	if(raw[MILLA_INDEX_ENVIRONMENT_ID] != expected_environment)
+		messages += "[where]: MILLA environment [raw[MILLA_INDEX_ENVIRONMENT_ID]], the turf has [expected_environment]"
+	var/list/airtight = connectivity[1]
+	var/list/direction_bits = list(MILLA_NORTH, MILLA_EAST, MILLA_SOUTH, MILLA_WEST)
+	var/expected_airtight = 0
+	for(var/i in 1 to length(direction_bits))
+		if(airtight[i])
+			expected_airtight |= direction_bits[i]
+	if(raw[MILLA_INDEX_AIRTIGHT_DIRECTIONS] != expected_airtight)
+		messages += "[where]: MILLA airtight directions [raw[MILLA_INDEX_AIRTIGHT_DIRECTIONS]], the turf has [expected_airtight]"
+
+/// Compares the gases and temperature of a tile that blocks air, which no neighbour can change, with the turf's environment or else its initial air
+/datum/unit_test/atmos_setup_gate_loaded_tiles/proc/check_sealed_air(turf/tile, list/raw, list/messages)
+	var/where = "[tile.type] at [tile.x],[tile.y],[tile.z]"
+	var/exposed = tile.atmos_mode == ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
+	// MILLA copies the environment over an exposed tile's initial air, at load and every tick.
+	var/datum/gas_mixture/expected = SSair.parse_gas_string(exposed ? tile.atmos_environment : tile.initial_gas_mix)
+	for(var/datum/gas/gas_path as anything in subtypesof(/datum/gas))
+		// MILLA condenses water vapour out of cold tiles.
+		if(gas_path == /datum/gas/water_vapor)
+			continue
+		var/index = initial(gas_path.milla_index)
+		if(!index)
+			continue
+		var/expected_moles = expected.moles[gas_path] || 0
+		if(abs(raw[index] - expected_moles) > ATMOS_SETUP_GATE_MOLES_TOLERANCE)
+			messages += "[where]: MILLA has [raw[index]] mol of [gas_path], expected [expected_moles]"
+	if(!expected.total_moles())
+		return
+	var/expected_temperature = expected.temperature()
+	if(!exposed)
+		var/turf/parent = tile.parent_type
+		if(tile.temperature != initial(tile.temperature) || tile.temperature != initial(parent.temperature))
+			expected_temperature = tile.temperature
+		// MILLA cools sealed tiles above room temperature every tick.
+		if(expected_temperature > T20C)
+			return
+	if(abs(raw[MILLA_INDEX_TEMPERATURE] - expected_temperature) > ATMOS_SETUP_GATE_TEMPERATURE_TOLERANCE)
+		messages += "[where]: MILLA temperature [raw[MILLA_INDEX_TEMPERATURE]] K, expected [expected_temperature] K"
+
+/// Changes reserved turfs after init and checks that the new mode, environment and airtight directions reach MILLA
+/datum/unit_test/atmos_setup_gate_loaded_tiles/proc/check_changed_after_init()
+	reservation = SSmapping.request_turf_block_reservation(2, 1)
+	TEST_ASSERT(reservation, "no turf reservation for the changed turfs")
+	var/turf/bottom_left = reservation.bottom_left_turfs[1]
+	var/turf/exposed = locate(bottom_left.x, bottom_left.y, bottom_left.z)
+	exposed = exposed.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
+	var/turf/wall = locate(bottom_left.x + 1, bottom_left.y, bottom_left.z)
+	wall = wall.ChangeTurf(/turf/simulated/wall)
+
+	var/datum/milla_safe/atmos_setup_gate_reader/reader = new()
+	reader.invoke_async(list(exposed, wall))
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(reader.done || world.time > deadline)
+	TEST_ASSERT(reader.done, "the MILLA read of the changed turfs did not run")
+
+	var/list/messages = list()
+	check_layout(exposed, reader.tiles[exposed], reader.connectivity[exposed], messages)
+	check_layout(wall, reader.tiles[wall], reader.connectivity[wall], messages)
+	report(messages, "turf changed after init")
+
+/// Fails the test with the first mismatches and a count of the rest
+/datum/unit_test/atmos_setup_gate_loaded_tiles/proc/report(list/messages, label)
+	if(!length(messages))
+		return
+	var/total = length(messages)
+	if(total > ATMOS_SETUP_GATE_MAX_REPORTED)
+		messages.Cut(ATMOS_SETUP_GATE_MAX_REPORTED + 1)
+		messages += "...and [total - ATMOS_SETUP_GATE_MAX_REPORTED] more"
+	TEST_FAIL("[total] [label] mismatches:\n[jointext(messages, "\n")]")
+
+/// Reads MILLA tiles and the turfs' connectivity at one instant, between MILLA ticks
+/datum/milla_safe/atmos_setup_gate_reader
+	var/done = FALSE
+	/// Turf -> its raw MILLA tile
+	var/list/tiles = list()
+	/// Turf -> `private_unsafe_recalculate_atmos_connectivity()` result
+	var/list/connectivity = list()
+
+/datum/milla_safe/atmos_setup_gate_reader/on_run(list/turfs)
+	for(var/turf/tile as anything in turfs)
+		var/list/raw = new /list(MILLA_TILE_SIZE)
+		get_tile_atmos(tile, raw)
+		tiles[tile] = raw
+		connectivity[tile] = tile.private_unsafe_recalculate_atmos_connectivity()
+	done = TRUE
+
+/// A turf exposed to an environment that was bound to its air before `SSair.setup_turfs()` loaded it, and one changed after init, both read the environment's air once MILLA ticks.
+/datum/unit_test/atmos_setup_gate_bound_env_air
+	/// Reserved block that holds the test turfs
+	var/datum/turf_reservation/reservation
+
+/datum/unit_test/atmos_setup_gate_bound_env_air/Destroy()
+	// The binder closes the gate for its callback; reopen it even if the callback runtimed.
+	SSair.turfs_loaded = TRUE
+	QDEL_NULL(reservation)
+	return ..()
+
+/datum/unit_test/atmos_setup_gate_bound_env_air/Run()
+	reservation = SSmapping.request_turf_block_reservation(2, 1)
+	TEST_ASSERT(reservation, "no turf reservation for the test turfs")
+	var/turf/bottom_left = reservation.bottom_left_turfs[1]
+	var/turf/bound_before_setup = locate(bottom_left.x, bottom_left.y, bottom_left.z)
+	var/turf/changed_after_init = locate(bottom_left.x + 1, bottom_left.y, bottom_left.z)
+
+	var/datum/milla_safe/atmos_setup_gate_bind_before_setup/binder = new()
+	binder.invoke_async(bound_before_setup)
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(binder.done || world.time > deadline)
+	TEST_ASSERT(binder.done, "the bind before setup did not run")
+	bound_before_setup = binder.changed
+
+	changed_after_init = changed_after_init.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
+
+	// The first fire writes queued turf air to MILLA; the tick after it resets exposed tiles to their environment.
+	var/start_tick = SSair.milla_tick
+	UNTIL(SSair.milla_tick >= start_tick + 2 || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= start_tick + 2, "MILLA did not tick twice")
+
+	var/datum/gas_mixture/environment = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS)
+	check_air(bound_before_setup, environment, "bound before setup")
+	check_air(changed_after_init, environment, "changed after init")
+
+/datum/unit_test/atmos_setup_gate_bound_env_air/proc/check_air(turf/tile, datum/gas_mixture/environment, label)
+	var/datum/gas_mixture/air = tile.get_air()
+	var/list/messages = list()
+	for(var/gas_path in subtypesof(/datum/gas))
+		var/expected_moles = environment.moles[gas_path] || 0
+		var/actual_moles = air.moles[gas_path] || 0
+		if(abs(actual_moles - expected_moles) > ATMOS_SETUP_GATE_MOLES_TOLERANCE)
+			messages += "[gas_path]: [actual_moles] mol, the environment has [expected_moles]"
+	if(abs(air.temperature() - environment.temperature()) > ATMOS_SETUP_GATE_TEMPERATURE_TOLERANCE)
+		messages += "temperature [air.temperature()] K, the environment has [environment.temperature()] K"
+	if(length(messages))
+		TEST_FAIL("[label] ([tile.type]): get_air() does not read the environment:\n[jointext(messages, "\n")]")
+
+/// Turns a turf into one exposed to an environment and binds its air the way map loading does before SSair loads the turfs, then loads it
+/datum/milla_safe/atmos_setup_gate_bind_before_setup
+	var/done = FALSE
+	/// The turf after the change
+	var/turf/changed
+
+/datum/milla_safe/atmos_setup_gate_bind_before_setup/on_run(turf/tile)
+	var/was_loaded = SSair.turfs_loaded
+	// Nothing else runs while this callback holds MILLA, so no other turf change misses its setup.
+	SSair.turfs_loaded = FALSE
+	changed = tile.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
+	changed.get_air()
+	SSair.setup_turfs(changed, changed)
+	SSair.turfs_loaded = was_loaded
+	done = TRUE
+
+#undef ATMOS_SETUP_GATE_SAMPLE_STEP
+#undef ATMOS_SETUP_GATE_SAMPLES_PER_KIND
+#undef ATMOS_SETUP_GATE_MAX_REPORTED
+#undef ATMOS_SETUP_GATE_MOLES_TOLERANCE
+#undef ATMOS_SETUP_GATE_TEMPERATURE_TOLERANCE
+#undef ATMOS_SETUP_GATE_EXPOSED_TURF
