@@ -652,6 +652,7 @@ SUBSYSTEM_DEF(ticker)
 			end_of_round_info += printobjectives(eventmind)
 		end_of_round_info += "<br>"
 
+	process_survival_series_round_end()
 	end_of_round_info += cheevo_report()
 
 	for(var/team_type in GLOB.antagonist_teams)

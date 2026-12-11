@@ -22,7 +22,7 @@ GLOBAL_LIST_EMPTY(gear_tgui_info)
 /datum/ui_module/loadout/ui_static_data(mob/user)
 	var/list/data = list()
 	data["gears"] = GLOB.gear_tgui_info
-	data["max_gear_slots"] = user?.client?.prefs?.max_gear_slots
+	data["max_gear_slots"] = user?.client?.prefs?.get_max_gear_slots()
 	data["user_tier"] = user?.client?.donator_level
 	return data
 

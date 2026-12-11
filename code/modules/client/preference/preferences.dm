@@ -307,6 +307,12 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 	var/zoom = 0
 	var/zoom_mode = SCALING_METHOD_NORMAL
 
+/datum/preferences/proc/get_character_survival_series()
+	return parent?.persistent_client?.get_survival_series(default_slot) || 0
+
+/datum/preferences/proc/get_max_gear_slots()
+	return max_gear_slots + get_survival_loadout_points(get_character_survival_series())
+
 /datum/preferences/New(client/C)
 	parent = C
 	b_type = pick(4;"O-", 36;"O+", 3;"A-", 28;"A+", 1;"B-", 20;"B+", 1;"AB-", 5;"AB+")
@@ -416,6 +422,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 			if(S.bodyflags & (HAS_SKIN_TONE|HAS_ICON_SKIN_TONE))
 				dat += "<b>Тон кожи:</b> <a href='byond://?_src_=prefs;preference=s_tone;task=input'>[S.bodyflags & HAS_ICON_SKIN_TONE ? "[s_tone]" : "[-s_tone + 35]/220"]</a><br>"
 			dat += "<b>Особенности:</b> <a href='byond://?_src_=prefs;preference=disabilities'>Выбрать</a><br>"
+			dat += "<b>Серия выживаний:</b> [get_character_survival_series()]<br>"
 			dat += "<b>Отношение к \"Нанотрейзен\":</b> <a href='byond://?_src_=prefs;preference=nt_relation;task=input'>[nanotrasen_relation]</a><br>"
 			dat += "<a href='byond://?_src_=prefs;preference=flavor_text;task=input'>Задать описание персонажа</a><br>"
 			dat += "[TextPreview(flavor_text)]<br>"
@@ -1339,7 +1346,7 @@ GLOBAL_LIST_INIT(zoom_modes, list(SCALING_METHOD_DISTORT = "Метод ближ�
 				added_cost = 0
 			else
 				type_blacklist += gear.path
-		if((total_cost + added_cost) > max_gear_slots)
+		if((total_cost + added_cost) > get_max_gear_slots())
 			continue // If the final cost is too high, don't add the item.
 		var/item_cache = loadout_cache[item]
 		loadout_gear[item] = item_cache ? item_cache : list()

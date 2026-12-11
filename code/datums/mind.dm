@@ -122,6 +122,10 @@
 	///a list of objectives that a player with this job could complete for space credit rewards
 	var/list/job_objectives = list()
 
+	/// Character slot (preferences save slot) this mind plays, the survival series belongs to it
+	var/survival_series_slot
+	/// Persistent client the survival series is stored in
+	var/datum/persistent_client/survival_series_client
 	/// Flag for skills initialization
 	var/datum/weakref/skills_initialized
 	/// List of skill levels (associative map of type to level (number))
@@ -168,6 +172,7 @@
 		qdel(antag)
 
 	unregister_skill_signals_for_user(current)
+	unregister_survival_series_signals(current)
 	current = null
 	soulOwner = null
 	return ..()
@@ -220,6 +225,8 @@
 	transfer_antag_huds(hud_to_transfer) // inherit the antag HUD
 	transfer_actions(new_character, old_current)
 	register_skill_signals_for_user(current)
+	unregister_survival_series_signals(old_current)
+	register_survival_series_signals_for_user(current)
 
 	if(martial_art)
 		for(var/datum/martial_art/MA in known_martial_arts)

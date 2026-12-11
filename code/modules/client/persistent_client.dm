@@ -43,8 +43,16 @@ GLOBAL_LIST_EMPTY_TYPED(persistent_clients, /datum/persistent_client)
 	/// The client's ability to respawn is currently blocked by a minigame or event.
 	var/respawn_locked = FALSE
 
+	/// Ckey of the owner, used for the database queries
+	var/owner_ckey
+	/// Survival series of every character slot, "slot" -> series. Loaded from the database on first use.
+	var/list/survival_series_by_slot = list()
+	/// Set once survival_series_by_slot has been loaded
+	var/survival_series_loaded = FALSE
+
 /datum/persistent_client/New(ckey, client)
 	src.client = client
+	owner_ckey = ckey
 	achievements = new(ckey)
 	GLOB.persistent_clients_by_ckey[ckey] = src
 	GLOB.persistent_clients += src
@@ -78,6 +86,45 @@ GLOBAL_LIST_EMPTY_TYPED(persistent_clients, /datum/persistent_client)
 	if(!byond_version)
 		return "Unknown"
 	return "[byond_version].[byond_build || "xxx"]"
+
+/// Returns the survival series of the character
+/datum/persistent_client/proc/get_survival_series(slot)
+	if(!slot || !load_survival_series())
+		return 0
+	return survival_series_by_slot["[slot]"] || 0
+
+/// Sets the survival series of the character
+/datum/persistent_client/proc/set_survival_series(slot, value)
+	if(!slot || !load_survival_series())
+		return
+	if(survival_series_by_slot["[slot]"] == value)
+		return
+	survival_series_by_slot["[slot]"] = value
+	var/datum/db_query/query = SSdbcore.NewQuery(
+		"INSERT INTO [format_table_name("character_survival_series")] (ckey, slot, survival_series) VALUES (:ckey, :slot, :survival_series) ON DUPLICATE KEY UPDATE survival_series = :survival_series",
+		list("ckey" = owner_ckey, "slot" = slot, "survival_series" = value)
+	)
+	query.Execute()
+	qdel(query)
+
+/// Loads the survival series of all slots from the database, returns FALSE if it is unavailable
+/datum/persistent_client/proc/load_survival_series()
+	if(survival_series_loaded)
+		return TRUE
+	if(!SSdbcore.IsConnected())
+		return FALSE
+	var/datum/db_query/query = SSdbcore.NewQuery(
+		"SELECT slot, survival_series FROM [format_table_name("character_survival_series")] WHERE ckey = :ckey",
+		list("ckey" = owner_ckey)
+	)
+	if(!query.Execute())
+		qdel(query)
+		return FALSE
+	while(query.NextRow())
+		survival_series_by_slot["[query.item[1]]"] = text2num(query.item[2])
+	qdel(query)
+	survival_series_loaded = TRUE
+	return TRUE
 
 ///Redirect proc that makes it easier to call the unlock achievement proc. Achievement type is the typepath to the award, user is the mob getting the award, and value is an optional variable used for leaderboard value increments
 /datum/persistent_client/proc/give_award(achievement_type, mob/user, value = 1)

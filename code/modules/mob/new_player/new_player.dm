@@ -714,6 +714,8 @@
 			new_character.real_name = pick(GLOB.mime_names)
 			new_character.rename_self(JOB_TITLE_MIME)
 
+		mind.survival_series_slot = client.prefs.default_slot
+		mind.survival_series_client = persistent_client
 		mind.set_original_mob(new_character)
 		mind.transfer_to(new_character)					// won't transfer key since the mind is not active
 		GLOB.human_names_list += new_character.real_name
