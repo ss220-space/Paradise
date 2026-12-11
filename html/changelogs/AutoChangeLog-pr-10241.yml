@@ -1,0 +1,4 @@
+author: "vovakons"
+delete-after: True
+changes:
+  - local: "Локализация книги магов. (PR #10241)"

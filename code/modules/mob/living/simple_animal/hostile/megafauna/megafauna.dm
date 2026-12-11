@@ -14,7 +14,7 @@
 	robust_searching = TRUE
 	ranged_ignores_vision = TRUE
 	stat_attack = DEAD
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	damage_coeff = list(BRUTE = 1, BURN = 0.5, TOX = 1, CLONE = 1, STAMINA = 0, OXY = 1)
 	vision_range = 5
 	aggro_vision_range = 18
@@ -32,14 +32,13 @@
 	var/score_achievement_type
 	var/elimination = FALSE
 	var/anger_modifier = 0
-	var/internal_type
 	var/recovery_time = 0
 	var/true_spawn = TRUE // if this is a megafauna that should grant achievements, or have a gps signal
 	var/nest_range = 10
 	var/chosen_attack = 1 // chosen attack num
 	var/list/attack_action_types = list()
 	/// Has someone enabled hard mode?
-	var/enraged = FALSE
+	var/enraged = TRUE		//hard mode is always on
 	/// Path of the hardmode loot disk, if applicable.
 	var/enraged_loot
 	/// Hardmode one loot
@@ -58,8 +57,6 @@
 
 /mob/living/simple_animal/hostile/megafauna/Initialize(mapload)
 	. = ..()
-	if(internal_type && true_spawn)
-		internal = new internal_type(src)
 	if(islist(crusher_loot))
 		crusher_loot = string_list(crusher_loot)
 	for(var/action_type in attack_action_types)
@@ -124,7 +121,8 @@
 
 /mob/living/simple_animal/hostile/megafauna/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents = TRUE)
 	. = ..()
-	if(!is_area_shuttle(get_area(src))) //I'll be funny and make non teleported enrage mobs not lose enrage. Harder to pull off, and also funny when it happens accidently. Or if one gets on the escape shuttle.
+	// Deleting a megafauna moves it to nullspace; unrage() must not make new items for it then.
+	if(!QDELETED(src) && !is_area_shuttle(get_area(src))) //I'll be funny and make non teleported enrage mobs not lose enrage. Harder to pull off, and also funny when it happens accidently. Or if one gets on the escape shuttle.
 		unrage()
 
 /mob/living/simple_animal/hostile/megafauna/onShuttleMove(turf/oldT, turf/T1, rotation, mob/requester)

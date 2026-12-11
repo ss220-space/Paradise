@@ -60,6 +60,20 @@
 	name = "Snack bowl"
 	icon_state	= "snack_bowl"
 
+/obj/item/trash/choco_dead_moroz
+	name = "Chocolate bar wrapper"
+	icon_state = "choco_dead_moroz"
+
+/obj/item/trash/choco_dead_moroz/get_ru_names()
+	return alist(
+		NOMINATIVE = "обёртка от шоколадки",
+		GENITIVE = "обёртки от шоколадки",
+		DATIVE = "обёртке от шоколадки",
+		ACCUSATIVE = "обёртку от шоколадки",
+		INSTRUMENTAL = "обёрткой от шоколадки",
+		PREPOSITIONAL = "обёртке от шоколадки",
+	)
+
 /obj/item/trash/fried_vox
 	name = "Kentucky Fried Vox"
 	icon_state = "fried_vox_empty"
@@ -120,6 +134,7 @@
 	name = "bullet casing"
 	desc = "A spent bullet casing. Smells like cordite."
 	icon_state = "buckshotshell"
+	scatter_distance = 10
 
 /obj/item/trash/tapetrash
 	name = "old duct tape"
@@ -174,11 +189,11 @@
 	throwforce = 1
 	w_class = WEIGHT_CLASS_TINY
 	materials = list(MAT_METAL = 100)
+	scatter_distance = 10
 
 /obj/item/spentcasing/Initialize(mapload)
 	. = ..()
-	pixel_x = base_pixel_x + rand(-5, 5)
-	pixel_y = base_pixel_y + rand(-5, 5)
+	scatter_atom()
 	dir = pick(GLOB.alldirs)
 
 /obj/effect/spawner/lootdrop/spentcasing

@@ -8847,7 +8847,7 @@
 /area/hydroponics)
 "bld" = (
 /obj/structure/table/wood,
-/obj/item/storage/bible,
+/obj/item/storage/bible/copy,
 /turf/simulated/floor/carpet,
 /area/station/service/chapel)
 "blj" = (

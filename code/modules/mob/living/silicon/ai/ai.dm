@@ -54,12 +54,14 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	var/mutable_appearance/portrait_appearance
 	var/list/network = list("SS13","Telecomms","Research Outpost","Mining Outpost")
 	var/obj/machinery/camera/current = null
+	/// Associative list of weakrefs to cameras in range of the AI eye, used for the red indicator light
+	var/list/datum/weakref/watched_cameras = list()
 	var/list/connected_robots = list()
 	var/aiRestorePowerRoutine = POWER_RESTORATION_OFF
 	//var/list/laws = list()
 	alarms_listend_for = list("Motion", "Fire", "Atmosphere", "Power", "Camera", "Burglar")
 	var/viewalerts = 0
-	var/icon/holo_icon//Default // is assigned when AI is created.
+	var/icon/holo_icon // is assigned when AI is created.
 	var/obj/mecha/controlled_mech //For controlled_mech a mech, to determine whether to relaymove or use the AI eye.
 	var/obj/item/pda/silicon/ai/aiPDA = null
 	var/obj/item/multitool/aiMulti = null
@@ -179,6 +181,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	announcer = new(config_type = /datum/announcement_configuration/ai)
 	announcer.author = name
 
+	RegisterSignals(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED), PROC_REF(on_cameranet_camera_update))
+
 	var/list/possibleNames = GLOB.ai_names
 
 	var/pickedName = null
@@ -259,6 +263,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	update_appearance()
 
 /mob/living/silicon/ai/Destroy()
+	clear_watched_cameras()
+	UnregisterSignal(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED))
 	GLOB.ai_list -= src
 	GLOB.shuttle_caller_list -= src
 	SSshuttle.autoEvac()
@@ -268,12 +274,29 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	malfhack = null
 	bot_ref = null
 	linked_core = null
+	controlled_mech = null
+	current = null
+	parent = null
+	deployed_shell = null
+	holo = null
+	waypoint = null
+	LAZYCLEARLIST(connected_robots)
+	LAZYCLEARLIST(lit_cameras)
+	LAZYCLEARLIST(all_eyes)
+	LAZYCLEARLIST(stored_locations)
+	QDEL_LIST(current_modules)
+	QDEL_NULL(malf_picker)
+	QDEL_NULL(modules_action)
 	QDEL_NULL(eyeobj) // No AI, no Eye
 	QDEL_NULL(aiPDA)
 	QDEL_NULL(aiMulti)
 	QDEL_NULL(aiRadio)
 	QDEL_NULL(builtInCamera)
 	QDEL_NULL(core_display_picker)
+	QDEL_NULL(doomsday_device)
+	QDEL_NULL(track)
+	QDEL_NULL(announcer)
+	QDEL_NULL(robot_control)
 	return ..()
 
 /mob/living/silicon/ai/get_radio()
@@ -468,7 +491,7 @@ GAME_VERB_PROC(/mob/living/silicon/ai, ai_announcement_text, "Станционн
 		to_chat(src, span_warning("Пожалуйста, подождите [COOLDOWN_TIMELEFT(src, next_text_announcement) / 10] секунд[DECL_U_Y_0(COOLDOWN_TIMELEFT(src, next_text_announcement) / 10)] между объявлениями."))
 		return
 
-	var/input = tgui_input_text(usr, "Пожалуйста, напишите сообщение, которое вы хотите объявить экипажу станции.", "Объявление ИИ", multiline = TRUE, encode = FALSE)
+	var/input = tgui_input_text(usr, "Пожалуйста, напишите сообщение, которое вы хотите объявить экипажу станции.", "Объявление ИИ", multiline = TRUE)
 	if(!input)
 		return
 
@@ -481,7 +504,7 @@ GAME_VERB_PROC(/mob/living/silicon/ai, ai_call_shuttle, "Вызвать эвак
 	if(check_unable(AI_CHECK_WIRELESS))
 		return
 
-	var/input = tgui_input_text(src, "Please enter the reason for calling the shuttle.", "Shuttle Call Reason", multiline = TRUE, encode = FALSE)
+	var/input = tgui_input_text(src, "Please enter the reason for calling the shuttle.", "Shuttle Call Reason", multiline = TRUE)
 	if(!input || stat)
 		return
 
@@ -776,6 +799,22 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, botcall, "Диспетчер роб�
 
 	return TRUE
 
+/mob/living/silicon/ai/proc/update_watched_cameras()
+	if(stat == DEAD || !client || client.eye != eyeobj)
+		clear_watched_cameras()
+		return
+
+	sync_camera_watchers(src, watched_cameras, GLOB.cameranet.get_cameras_in_view(eyeobj, AI_CAMERA_WATCH_RANGE))
+
+/mob/living/silicon/ai/proc/clear_watched_cameras()
+	sync_camera_watchers(src, watched_cameras, list())
+
+/// Refreshes the watched cameras when one is added to, removed from or moved within the cameranet.
+/mob/living/silicon/ai/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/camera)
+	SIGNAL_HANDLER
+
+	update_watched_cameras()
+
 //Replaces /mob/living/silicon/ai/verb/change_network() in ai.dm & camera.dm
 //Adds in /mob/living/silicon/ai/proc/ai_network_change() instead
 //Addition by Mord_Sith to define AI's network change ability
@@ -1038,7 +1077,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, arrivals_announcement, "Авто-о�
 
 GAME_VERB_PROC_DESC(/mob/living/silicon/ai, change_arrival_message, "Сообщение о прибытии", "Change the message that's transmitted when a new crew member arrives on station.", VERB_CATEGORY_AICOMMANDS)
 
-	var/newmsg = tgui_input_text(usr, "What would you like the arrival message to be? List of options: $name, $rank, $species, $gender, $age", "Change Arrival Message", arrivalmsg, encode = FALSE)
+	var/newmsg = tgui_input_text(usr, "What would you like the arrival message to be? List of options: $name, $rank, $species, $gender, $age", "Change Arrival Message", arrivalmsg)
 	if(isnull(newmsg) || newmsg == arrivalmsg)
 		to_chat(usr, "Arrival message changing aborted.")
 	else if(newmsg != arrivalmsg)
@@ -1055,7 +1094,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, change_arrival_message, "Сообщ�
 	for(var/datum/camerachunk/chunk as anything in eyeobj.visibleCameraChunks)
 		for(var/z_key in chunk.cameras)
 			for(var/obj/machinery/camera/camera as anything in chunk.cameras[z_key])
-				if(!camera.can_use() || get_dist(camera, eyeobj) > 7 || !camera.internal_light)
+				if(!camera.can_use() || get_dist(camera, eyeobj) > AI_CAMERA_WATCH_RANGE || !camera.internal_light)
 					continue
 				visible |= camera
 

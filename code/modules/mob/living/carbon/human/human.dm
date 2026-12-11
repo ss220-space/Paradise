@@ -1048,9 +1048,7 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 /mob/living/carbon/human/proc/change_dna(datum/dna/new_dna, include_species_change = FALSE, keep_flavor_text = FALSE)
 	if(include_species_change)
 		set_species(new_dna.species.type, retain_damage = TRUE, transformation = FALSE, keep_missing_bodyparts = TRUE)
-	dna = new_dna.Clone()
-	if(include_species_change) //We have to call this after new_dna.Clone() so that species actions don't get overwritten
-		dna.species.on_species_gain(src)
+	copy_dna_keep_species(new_dna)
 	real_name = new_dna.real_name
 	check_genes(MUTCHK_FORCED) //Ensures species that get powers by the species proc handle_dna keep them
 	if(!keep_flavor_text)
@@ -1060,6 +1058,59 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 	sync_organ_dna()
 	UpdateAppearance()
 	update_hud_set()
+
+/**
+ * Writes the enzymes and identity of a crew record into the mob's own DNA. The species instance, the blood type and the
+ * other DNA fields stay as they are; the DNA's real name becomes the mob's.
+ *
+ * Arguments:
+ * * record - a record from `GLOB.data_core.locked`
+ */
+/mob/living/carbon/human/proc/apply_dna_record(datum/data/record/record)
+	dna.unique_enzymes = record.fields["b_dna"]
+	dna.real_name = real_name
+	var/list/new_SE = record.fields["enzymes"]
+	var/list/new_UI = record.fields["identity"]
+	dna.SE = new_SE.Copy()
+	dna.UpdateSE()
+	UpdateAppearance(new_UI.Copy())
+
+/**
+ * Replaces the mob's DNA with a copy of `new_dna` and keeps the species instance that ran `on_species_gain()` on this mob,
+ * so the same instance later runs `on_species_loss()` and no other instance stays registered on the mob.
+ * When `new_dna` holds another species type, runs `set_species()` first; for a subtype with the same species name
+ * (a diona and a pod diona) it only swaps the species instance and keeps the mob's organs, as `set_species()` treats
+ * the two as one species.
+ *
+ * Arguments:
+ * * new_dna - the DNA to copy; the mob never takes its species instance
+ */
+/mob/living/carbon/human/proc/copy_dna_keep_species(datum/dna/new_dna)
+	var/datum/species/new_species_type = new_dna.species.type
+	if(dna.species.type != new_species_type)
+		if(dna.species.name == new_dna.species.name)
+			// set_species() would rebuild every organ, losing organ state such as an alien embryo's stage.
+			dna.species.on_species_loss(src)
+			dna.species = new new_species_type()
+			dna.species.on_species_gain(src)
+		else
+			set_species(new_species_type, skip_same_check = TRUE, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
+	take_dna_copy(new_dna)
+
+/**
+ * Replaces the mob's DNA with a copy of `new_dna` that holds the mob's current species instance, whatever species `new_dna` has.
+ * The instance that ran `on_species_gain()` on this mob stays to run `on_species_loss()`; the caller runs `handle_dna()` when the genes need it.
+ *
+ * Arguments:
+ * * new_dna - the DNA to copy; the mob never takes its species instance or its lists
+ *
+ * Returns the mob's new DNA.
+ */
+/mob/living/carbon/human/proc/take_dna_copy(datum/dna/new_dna)
+	var/datum/dna/copy = new_dna.Clone(share_species = TRUE)
+	copy.species = dna.species
+	dna = copy
+	return copy
 
 /**
  * Change a mob's species.
@@ -1726,8 +1777,10 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 	for(var/obj/item/organ/external/O as anything in bodyparts)
 		O.change_organ_icobase(new_icobase, new_deform, owner_sensitive) //Change the icobase/deform of all our organs. If owner_sensitive is set, that means the proc won't mess with frankenstein limbs.
 
+/// The key a worn item's data is saved under in a human's serialized `equip` list: text, so json_encode() keeps it.
+#define SERIALIZED_SLOT_KEY(slot) "[slot]"
+
 /mob/living/carbon/human/serialize()
-	// Currently: Limbs/organs only
 	var/list/data = ..()
 	var/list/limbs_list = list()
 	var/list/organs_list = list()
@@ -1758,11 +1811,13 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		organs_list[organ.name] = organ.serialize()
 
 	// Equipment
-	equip_list.len = SLOT_HUD_AMOUNT
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		var/obj/item/thing = get_item_by_slot(i)
-		if(thing != null)
-			equip_list[i] = thing.serialize()
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		var/slot = 1 << bit
+		var/obj/item/thing = get_item_by_slot(slot)
+		// Placeholders (a wielded item's offhand, two-ear headwear's off ear) are made again by the item they stand for
+		if(!thing || (thing.item_flags & ABSTRACT) || istype(thing, /obj/item/clothing/ears/offear))
+			continue
+		equip_list[SERIALIZED_SLOT_KEY(slot)] = thing.serialize()
 
 	return data
 
@@ -1775,10 +1830,15 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		CRASH("Expected a limbs list, but found none")
 
 	if(islist(data["dna"]))
+		// The old species clears its genes from the blocks this body has now, before the saved blocks replace them
+		set_species(serialized_dna_species(data["dna"]), skip_same_check = TRUE)
+		var/datum/species/own_species = dna.species
 		dna.deserialize(data["dna"])
+		dna.species = own_species
 		real_name = dna.real_name
 		name = real_name
-		set_species(dna.species.type, skip_same_check = TRUE)
+		// The saved blocks replaced the ones set_species() gave the new species' genes to
+		own_species.handle_dna(src)
 	age = data["age"]
 	undershirt = data["ushirt"]
 	underwear = data["uwear"]
@@ -1803,27 +1863,26 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 	UpdateAppearance()
 
-	// De-serialize equipment
-	// #1: Jumpsuit
-	// #2: Outer suit
-	// #3+: Everything else
-	if(islist(equip_list[ITEM_SLOT_CLOTH_INNER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_INNER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_INNER)
-
-	if(islist(equip_list[ITEM_SLOT_CLOTH_OUTER]))
-		var/obj/item/clothing/C = list_to_object(equip_list[ITEM_SLOT_CLOTH_OUTER], T)
-		equip_to_slot_if_possible(C, ITEM_SLOT_CLOTH_OUTER)
-
-	for(var/i = 1, i < SLOT_HUD_AMOUNT, i++)
-		if(i == ITEM_SLOT_CLOTH_INNER || i == ITEM_SLOT_CLOTH_OUTER)
-			continue
-		if(islist(equip_list[i]))
-			var/obj/item/clothing/C = list_to_object(equip_list[i], T)
-			equip_to_slot_if_possible(C, i)
+	// The jumpsuit goes on first and the outer suit second: pockets, belt, ID and suit storage need them
+	var/list/slot_order = list(ITEM_SLOT_CLOTH_INNER, ITEM_SLOT_CLOTH_OUTER)
+	for(var/bit in 0 to SLOT_HUD_AMOUNT - 1)
+		slot_order |= 1 << bit
+	// The JSON comes from an admin: only keys that name a slot and entries that hold an item are used
+	if(islist(equip_list))
+		for(var/slot in slot_order)
+			var/list/item_data = equip_list[SERIALIZED_SLOT_KEY(slot)]
+			if(!islist(item_data))
+				continue
+			var/obj/item/item_path = text2path("[item_data["type"]]")
+			if(!ispath(item_path, /obj/item) || (initial(item_path.item_flags) & ABSTRACT) || ispath(item_path, /obj/item/clothing/ears/offear))
+				continue
+			var/obj/item/item = list_to_object(item_data, T)
+			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
 	update_icons()
 
 	..()
+
+#undef SERIALIZED_SLOT_KEY
 
 /mob/living/carbon/human/adjust_nutrition(change, forced)
 	if(!forced && HAS_TRAIT(src, TRAIT_NO_HUNGER) && !isvampire(src))
@@ -2203,3 +2262,90 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	if(!istype(zombie))
 		return dna.species.unarmed
 	return zombie.claw_attack
+
+/**
+ * Adjust the core temperature of a mob
+ *
+ * vars:
+ * * amount The amount of degrees to change body temperature by
+ * * min_temp (optional) The minimum body temperature after adjustment
+ * * max_temp (optional) The maximum body temperature after adjustment
+ */
+/mob/living/carbon/human/proc/adjust_coretemperature(amount, min_temp = 0, max_temp = INFINITY)
+	set_coretemperature(clamp(coretemperature + amount, min_temp, max_temp))
+
+/mob/living/carbon/human/proc/set_coretemperature(value)
+	SEND_SIGNAL(src, COMSIG_HUMAN_CORETEMP_CHANGE, coretemperature, value)
+	coretemperature = value
+
+/**
+ * get_body_temperature Returns the body temperature with any modifications applied
+ *
+ * This applies the result from proc/get_body_temp_normal_change() against the bodytemp_normal
+ * for the species and returns the result
+ *
+ * arguments:
+ * * apply_change (optional) Default True This applies the changes to body temperature normal
+ */
+/mob/living/carbon/human/get_body_temp_normal(apply_change = TRUE)
+	if(!apply_change)
+		return dna.species.bodytemp_normal
+	return dna.species.bodytemp_normal + get_body_temp_normal_change()
+
+/mob/living/carbon/human/get_body_temp_heat_damage_limit()
+	return dna.species.heat_level_1
+
+/mob/living/carbon/human/get_body_temp_cold_damage_limit()
+	return dna.species.cold_level_1
+
+/mob/living/carbon/human/vomit(
+	vomit_flags = VOMIT_CATEGORY_DEFAULT,
+	vomit_type = /obj/effect/decal/cleanable/vomit/toxic,
+	lost_nutrition = VOMIT_NUTRITION_LOSS,
+	stun_base_time = VOMIT_STUN_TIME,
+	distance = VOMIT_DISTANCE,
+	purge_ratio = 0.1
+)
+	if(!((vomit_flags & MOB_VOMIT_BLOOD) && HAS_TRAIT(src, TRAIT_NO_BLOOD) && !HAS_TRAIT(src, TRAIT_TOXINLOVER)))
+		return ..()
+
+	if(vomit_flags & MOB_VOMIT_MESSAGE)
+		visible_message(
+			span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] содрога[PLUR_ET_YUT(src)]ся в рвотных позывах!"),
+			span_userdanger("Вы пытаетесь вырвать, но в вашем желудке пусто!"),
+		)
+	if(vomit_flags & MOB_VOMIT_STUN)
+		Stun(stun_base_time * 2)
+	if(vomit_flags & MOB_VOMIT_KNOCKDOWN)
+		Knockdown(stun_base_time * 2)
+
+	return TRUE
+
+/// Toggles the moth's wings between spread and folded. Does nothing if the wings are burnt or the organ is missing.
+/mob/living/carbon/human/proc/toggle_wings()
+	if(has_burnt_wings())
+		return
+
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	if(!wing_organ)
+		return
+
+	if(wing_organ.body_accessory != body_accessory)
+		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+			return
+		body_accessory = wing_organ.body_accessory
+		update_body()
+
+	if(istype(body_accessory, /datum/body_accessory/wing))
+		if(HAS_TRAIT(src, TRAIT_WINGS_OPEN))
+			REMOVE_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		else
+			ADD_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		update_wing_layer()
+
+/// TRUE if the moth's wings are currently burnt (burnt_wings effect present).
+/mob/living/carbon/human/proc/has_burnt_wings()
+	if(HAS_TRAIT(src, TRAIT_BURNT_WINGS))
+		return TRUE
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	return wing_organ && istype(wing_organ.body_accessory, /datum/body_accessory/wing/burnt_off)

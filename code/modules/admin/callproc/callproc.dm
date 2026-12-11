@@ -74,6 +74,74 @@ GLOBAL_PROTECT(AdminProcCallHandler)
 	usr = lastusr
 	handler.remove_caller(user)
 
+/proc/is_admin_denied_global_proc(procname)
+	// A static list, so View Variables and SDQL2 can't reach or edit it.
+	var/static/list/denied_global_procs = list(
+		"get_web_sound_info",
+		"download_web_sound",
+		"apply_sound_effect",
+		"web_sound",
+		"jobban_savebanfile",
+		"appearance_savebanfile",
+		"update_byond_admin_configs",
+		"load_admins",
+		"load_admin_ranks",
+		"load_configuration",
+		// Calls any proc without the checks above.
+		"call_async",
+	)
+	return (procname in denied_global_procs)
+
+/**
+ * Finds a datum that an admin proc call would delete although its `can_vv_delete()` refuses, as View Variables' delete does.
+ *
+ * Arguments:
+ * * target - the datum the proc is called on, or `GLOBAL_PROC`
+ * * procname - the proc to call
+ * * arguments - the call's arguments, positional and named
+ *
+ * Returns the protected datum, or null when the call deletes none.
+ */
+/proc/admin_proccall_protected_deletion(datum/target, procname, list/arguments)
+	if(target != GLOBAL_PROC)
+		var/static/list/self_deleting_procs = list(
+			"Destroy",
+			"selfdelete",
+			"signal_qdel",
+		)
+		if((procname in self_deleting_procs) && isdatum(target) && !target.can_vv_delete())
+			return target
+		// Every SSgarbage proc that takes a datum queues or hard-deletes it.
+		if(istype(target, /datum/controller/subsystem/garbage))
+			return admin_proccall_protected_argument(arguments)
+		return null
+	var/static/list/deleting_global_procs = list(
+		"______qdel_list_wrapper",
+		"qdel",
+		"qdel_and_find_ref_if_fail",
+	)
+	if(!(procname in deleting_global_procs))
+		return null
+	return admin_proccall_protected_argument(arguments)
+
+/**
+ * Finds a datum among a proc call's arguments, or among the elements of a list argument, whose `can_vv_delete()` refuses.
+ *
+ * Arguments:
+ * * arguments - the call's arguments, positional and named
+ *
+ * Returns the protected datum, or null when there is none.
+ */
+/proc/admin_proccall_protected_argument(list/arguments)
+	for(var/argument in arguments)
+		// Named arguments are keys; a number key would index the list instead.
+		var/candidate = istext(argument) ? arguments[argument] : argument
+		var/list/candidates = islist(candidate) ? candidate : list(candidate)
+		for(var/datum/element in candidates)
+			if(!element.can_vv_delete())
+				return element
+	return null
+
 /**
  * Handles a userless sdql, used by circuits and tgs.
  *
@@ -103,7 +171,7 @@ ADMIN_VERB(advanced_proc_call, R_DEBUG|R_PROCCALL, "Advanced ProcCall", "Call a 
 	var/targetselected = FALSE
 	var/returnval
 
-	switch(tgui_alert(usr,"Proc owned by something?",,list("Yes","No")))
+	switch(alert(usr, "Proc owned by something?", "", "Yes", "No"))
 		if("Yes")
 			targetselected = TRUE
 			var/list/value = vv_get_value(default_class = VV_ATOM_REFERENCE, classes = list(VV_ATOM_REFERENCE, VV_DATUM_REFERENCE, VV_MOB_REFERENCE, VV_CLIENT, VV_MARKED_DATUM, VV_TEXT_LOCATE, VV_PROCCALL_RETVAL))
@@ -116,6 +184,9 @@ ADMIN_VERB(advanced_proc_call, R_DEBUG|R_PROCCALL, "Advanced ProcCall", "Call a 
 		if("No")
 			target = null
 			targetselected = FALSE
+
+		else
+			return
 
 	var/procpath = tgui_input_text(usr, "Proc path, eg: /proc/fake_blood", "Path:")
 	if(!procpath)
@@ -197,6 +268,34 @@ GLOBAL_PROTECT(AdminProcCallSpamPrevention)
 	if(target != GLOBAL_PROC && !target.CanProcCall(procname))
 		to_chat(usr, "Proccall on [target.type]/proc/[procname] is disallowed!", confidential = TRUE)
 		return
+
+	if(is_admin_denied_global_proc(procname))
+		to_chat(usr, "Calling [procname] is not allowed", confidential = TRUE)
+		return
+
+	var/datum/protected = admin_proccall_protected_deletion(target, procname, arguments)
+	if(protected)
+		var/protected_name = html_encode("[protected]")
+		to_chat(usr, "Calling [procname] on [protected_name] is not allowed: it rejects deletion.", confidential = TRUE)
+		message_admins("[key_name_admin(usr)] attempted to delete [protected_name] ([protected.type]) with a proc call to [procname]")
+		log_admin("[key_name(usr)] attempted to delete [protected_name] ([protected.type]) with a proc call to [procname]")
+		return
+
+	var/static/list/denied_deferred_procs = list(
+		"RegisterSignal",
+		"RegisterSignals",
+		"ui_modal_message",
+		"ui_modal_input",
+		"ui_modal_choice",
+		"ui_modal_bento",
+		"ui_modal_boolean",
+		"ui_modal_new",
+	)
+	if(procname in denied_deferred_procs)
+		to_chat(usr, "Proccall on [procname] is disallowed!", confidential = TRUE)
+		message_admins("[key_name_admin(usr)] attempted a blocked proc call: [procname]")
+		log_admin("[key_name(usr)] attempted a blocked proc call: [procname] on [target == GLOBAL_PROC ? "global" : target.type] with arguments: [english_list(arguments)]")
+		return
 	var/current_caller = GLOB.AdminProcCaller
 	var/user_identifier = usr ? usr.client?.ckey : GLOB.AdminProcCaller
 	var/is_remote_handler = usr == GLOB.AdminProcCallHandler
@@ -235,12 +334,36 @@ GLOBAL_PROTECT(AdminProcCallSpamPrevention)
 		message_admins("[key_name(usr)] attempted to call world/proc/[procname] with arguments: [english_list(arguments)]")
 		log_admin("[key_name(usr)] attempted to call world/proc/[procname] with arguments: [english_list(arguments)]l")
 
+/**
+ * Refuses a delete that an admin proc call reaches: logs it and tells the admins.
+ *
+ * For datums whose `can_vv_delete()` is FALSE: their `Destroy()` returns `QDEL_HINT_LETMELIVE` when this returns TRUE,
+ * and `qdel()` calls it for a forced delete. Any proc an admin calls may delete its arguments, so a list of proc names
+ * can't keep such datums alive. Calls admin_proccall_running(), not IsAdminAdvancedProcCall(), which is stubbed to FALSE in
+ * test builds.
+ *
+ * Arguments:
+ * * target - the datum about to be deleted
+ *
+ * Returns TRUE while an admin proc call runs, so the caller keeps `target`.
+ */
+/proc/refuse_admin_proccall_delete(datum/target)
+	if(!admin_proccall_running())
+		return FALSE
+	message_admins("[key_name_admin(usr)] attempted to delete [html_encode("[target]")] ([target.type]) through an admin proc call")
+	log_admin("[key_name(usr)] attempted to delete [html_encode("[target]")] ([target.type]) through an admin proc call")
+	return TRUE
+
 /proc/IsAdminAdvancedProcCall()
 #if defined(UNIT_TESTS) || defined(MAP_TESTS) || defined(TESTING)
 	return FALSE
 #else
-	return (GLOB.AdminProcCaller && GLOB.AdminProcCaller == usr?.client?.ckey) || (GLOB.AdminProcCallHandler && usr == GLOB.AdminProcCallHandler)
+	return admin_proccall_running()
 #endif
+
+/// Returns TRUE while `usr` runs an admin proc call or SDQL query: an admin's own, or one through the proc call handler.
+/proc/admin_proccall_running()
+	return (GLOB.AdminProcCaller && GLOB.AdminProcCaller == usr?.client?.ckey) || (GLOB.AdminProcCallHandler && usr == GLOB.AdminProcCallHandler)
 
 ADMIN_VERB_ONLY_CONTEXT_MENU(call_proc_datum, R_DEBUG|R_PROCCALL, "Atom ProcCall", /datum)
 	VERB_ARG_TYPED(thing, VERB_ARG_TYPE_AREA | VERB_ARG_TYPE_OBJ | VERB_ARG_TYPE_TURF | VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /datum)

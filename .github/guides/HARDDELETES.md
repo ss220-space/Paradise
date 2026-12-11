@@ -10,7 +10,7 @@
 
 ### Table of contents
 
-1. [What is hard deletion](#What-is-hard-deletion)
+1. [What is hard deletion](#what-is-hard-deletion)
 2. [Causes of hard deletes](#causes-of-hard-deletes)
 3. [Detecting hard deletes](#detecting-hard-deletes)
 4. [Techniques for fixing hard deletes](#techniques-for-fixing-hard-deletes)
@@ -127,6 +127,8 @@ This sort is very cheap to harddel, since BYOND prioritizes checking this queue 
 You can read more about how BYOND prioritizes these things [Here](https://www.patreon.com/posts/diving-for-35855766)
 
 ## Detecting Hard Deletes
+
+The reference tracker skips clients when `REFERENCE_DOING_IT_LIVE` is defined. See the [compile options](../../code/_compile_options.dm) for local tracking modes.
 
 For very simple hard deletes, simple inspection should be enough to find them. Look at what the object does during `Initialize()`, and see if it's doing anything it doesn't undo later.
 If that fails, search the object's typepath, and look and see if anything is holding a reference to it without regard for the object deleting

@@ -161,14 +161,9 @@
 		if(amount_grown >= age_state.amount_grown)
 			var/mob/living/carbon/human/slime/new_slime = src.change_mob_type(/mob/living/carbon/human/slime, null, null, TRUE)
 			var/new_colour = colour_rgb(colour)
-			new_slime.skin_colour = new_colour
-			for(var/organname in new_slime.bodyparts_by_name)
-				var/obj/item/organ/external/E = new_slime.bodyparts_by_name[organname]
-				E.sync_colour_to_human(new_slime)
+			new_slime.change_skin_color(new_colour)
 			new_slime.update_hair()
-			new_slime.update_body()
-			new_slime.blood_color = new_colour
-			new_slime.dna.species.blood_color = new_slime.dna.species
+			new_slime.set_blood_colour(new_colour)
 			var/datum/species/slime/species = new_slime.dna.species
 			species.evolved_slime = TRUE
 		else
@@ -246,7 +241,8 @@
 	if(ckey)
 		M.set_nutrition(new_nutrition * 1.25) //Player slimes are more robust at spliting. Once an oversight of poor copypasta, now a feature!
 	M.powerlevel = new_powerlevel
-	M.Friends = Friends.Copy()
+	for(var/friend, amount in Friends)
+		M.add_friend(friend, amount)
 	babies += M
 	if(can_mutate)
 		M.mutation_chance = clamp(mutation_chance+(rand(5,-5)),0,100)

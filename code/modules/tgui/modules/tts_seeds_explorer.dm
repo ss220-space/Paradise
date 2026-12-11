@@ -31,7 +31,7 @@
 
 	data["selected_seed"] = user.client.prefs.tts_seed
 
-	data["donator_level"] = usr.client.donator_level
+	data["donator_level"] = user.client.donator_level
 
 	return data
 
@@ -93,3 +93,10 @@
 		else
 			return FALSE
 
+
+/// Opens the TTS voice explorer for `user`. All users share one explorer.
+/proc/open_tts_seeds_explorer(mob/user)
+	var/static/datum/ui_module/tts_seeds_explorer/explorer
+	if(!explorer)
+		explorer = new
+	explorer.ui_interact(user)

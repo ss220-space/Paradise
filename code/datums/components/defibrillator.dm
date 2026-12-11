@@ -90,13 +90,15 @@
 		playsound(get_turf(unit), 'sound/machines/defib_saftyon.ogg', 50, FALSE)
 		unit.atom_say("Протоколы безопасности активированы!", FALSE)
 
-/datum/component/defib/proc/on_emag(obj/item/unit, mob/user)
+/datum/component/defib/proc/on_emag(obj/item/unit, mob/user, obj/item/card/emag/emag_card)
 	SIGNAL_HANDLER  // COMSIG_ATOM_EMAG_ACT
+
 	if(emag_proof)
-		return
+		return FALSE
 	safety = !safety
 	if(user && !robotic)
 		user.balloon_alert(user, "протоколы безопасности [safety ? "" : "де"]активированы!")
+	return ITEM_INTERACT_SUCCESS
 
 /datum/component/defib/proc/set_cooldown(how_short)
 	on_cooldown = TRUE
@@ -286,9 +288,13 @@
 
 	// --- SUCCESS ---
 	// Heal oxy and tox damage type by as much as we're under -100 health
+	var/need_mob_update = FALSE
 	var/damage_above_threshold = -(min(target.health, HEALTH_THRESHOLD_DEAD) - HEALTH_THRESHOLD_DEAD)
 	var/heal_amount = damage_above_threshold + 5
-	target.heal_damages(tox = heal_amount, oxy = heal_amount)
+	need_mob_update |= target.adjustOxyLoss(-heal_amount, updating_health = FALSE)
+	need_mob_update |= target.adjustToxLoss(-heal_amount, updating_health = FALSE, forced = TRUE)
+	if(need_mob_update)
+		target.updatehealth()
 
 	// Inflict some brain damage scaling with time spent dead
 	var/defib_time_brain_damage = min(100 * time_dead / DEFIB_TIME_LIMIT, 99) // 20 from 1 minute onward, +20 per minute up to 99
