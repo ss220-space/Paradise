@@ -1424,7 +1424,7 @@ GAME_VERB_DESC(/client, link_discord_account, "Привязка Discord", "Пр�
 			qdel(query_update_token)
 			return
 		qdel(query_update_token)
-		to_chat(usr, custom_boxed_message("blue_box", span_darkmblue("Для завершения привязки используйте команду<br>[span_boldannounceooc("!привязать_аккаунт [token]")]<br>В канале <b>#дом-бота</b> в Discord-сообществе!")), confidential = TRUE)
+		to_chat(usr, custom_boxed_message("blue_box", span_darkmblue("Для завершения привязки используйте команду<br>[span_boldannounceooc("/привязать_аккаунт [token]")]<br>В канале <b>#дом-бота</b> в Discord-сообществе!")), confidential = TRUE)
 		if(prefs)
 			prefs.load_preferences(usr)
 
