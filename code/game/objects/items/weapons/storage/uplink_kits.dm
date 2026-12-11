@@ -1160,3 +1160,9 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 /obj/item/storage/box/syndie_kit/chemical_canister/populate_contents()
 	new /obj/item/chemical_canister/extended/nuclear(src)
 	new /obj/item/chemical_canister/extended/nuclear(src)
+
+/obj/item/storage/box/fpv_kit/populate_contents()
+	new /obj/item/fpv_radio_control(src)
+	new /obj/item/clothing/glasses/sunglasses/fpv_drone_operator(src)
+	for(var/i in 1 to 5)
+		new /obj/item/fpv_drone(src)

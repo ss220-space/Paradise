@@ -7111,3 +7111,15 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		INSTRUMENTAL = "ящиком со случайными нейротренерами навыков",
 		PREPOSITIONAL = "ящике со случайными нейротренерами навыков",
 	)
+
+/datum/supply_packs/contraband/fpv_drone
+	name = "Набор квадрокоптеров"
+	credits_cost = 10000
+	contains = list(
+		/obj/item/fpv_radio_control,
+		/obj/item/fpv_radio_control,
+		/obj/item/clothing/glasses/sunglasses/fpv_drone_operator,
+		/obj/item/clothing/glasses/sunglasses/fpv_drone_operator,
+		/obj/item/fpv_drone/civilian,
+		/obj/item/fpv_drone/civilian,
+	)
