@@ -2,6 +2,8 @@
 	name = "megafauna"
 	desc = "Атакуйте слабое место для нанесения массивного урона."
 	abstract_type = /mob/living/simple_animal/hostile/megafauna
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	health = 1000
 	maxHealth = 1000
 	sentience_type = SENTIENCE_BOSS
@@ -62,13 +64,6 @@
 	for(var/action_type in attack_action_types)
 		var/datum/action/innate/megafauna_attack/attack_action = new action_type()
 		attack_action.Grant(src)
-
-/mob/living/simple_animal/hostile/megafauna/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/megafauna/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
 	if(target)

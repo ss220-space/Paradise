@@ -17,6 +17,7 @@
 	response_disarm = "gently pushes aside"
 	response_harm   = "hits"
 	speed = 2
+	maxbodytemp = T0C + 200
 	maxHealth = 40
 	health = 40
 	blood_volume = BLOOD_VOLUME_NORMAL
@@ -30,13 +31,6 @@
 	footstep_type = FOOTSTEP_MOB_CLAW
 
 	gold_core_spawnable = HOSTILE_SPAWN
-
-/mob/living/simple_animal/hostile/lizard/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = T0C + 200, \
-		minbodytemp = 250, \
-	)
 
 /mob/living/simple_animal/hostile/lizard/gator
 	name = "аллигатор"

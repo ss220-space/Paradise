@@ -15,6 +15,8 @@
 	emote_taunt = list("рычит", "фырчит", "пыхтит")
 	taunt_chance = 30
 	speed = 0
+	maxbodytemp = 1500
+	minbodytemp = 0
 	maxHealth = 25
 	health = 25
 
@@ -80,13 +82,6 @@
 	ADD_TRAIT(src, TRAIT_HEALS_FROM_CARP_RIFTS, INNATE_TRAIT)
 	AddElement(/datum/element/simple_flying)
 
-/mob/living/simple_animal/hostile/carp/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
-	)
-
 /**
  * Randomly assigns a color to a carp from either a common or rare color variant lists
  *
@@ -127,15 +122,9 @@
 /mob/living/simple_animal/hostile/carp/holocarp
 	icon_state = "holocarp"
 	icon_living = "holocarp"
+	maxbodytemp = INFINITY
 	del_on_death = 1
 	random_color = FALSE
-
-/mob/living/simple_animal/hostile/carp/holocarp/ComponentInitialize()
-	. = ..()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-	)
 
 /mob/living/simple_animal/hostile/carp/megacarp
 	name = "Mega Space Carp"
@@ -192,6 +181,8 @@
 /mob/living/simple_animal/hostile/carp/sea
 	name = "sea carp"
 	desc = "Большая рыба, имеющая сходства с дальними космическими родственниками."
+	maxbodytemp = 350
+	minbodytemp = 250
 	icon_state = "carp"
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/carpmeat = 1)
 	response_harm = "ударяет"
@@ -208,13 +199,6 @@
 		ACCUSATIVE = "морского карпа",
 		INSTRUMENTAL = "морским карпом",
 		PREPOSITIONAL = "морском карпе",
-	)
-
-/mob/living/simple_animal/hostile/carp/sea/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 350, \
-		minbodytemp = 250, \
 	)
 
 /mob/living/simple_animal/hostile/carp/mcarp
