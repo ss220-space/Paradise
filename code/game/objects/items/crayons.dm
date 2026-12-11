@@ -529,6 +529,7 @@
 
 /obj/item/toy/crayon/rainbow
 	name = "rainbow crayon"
+	desc = "Радужный мелок! Кажется, все цвета переливаются в нём."
 	icon_state = "crayonrainbow"
 	colour = "#FFF000"
 	colourName = "rainbow"
@@ -1011,13 +1012,13 @@
 
 /obj/item/toy/crayon/spraycan/paintkit/bigbrother
 	name = "Paintkit \"Big Brother\""
-	desc = "Баллончик с черно-золотым корпусом. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: \"СЛАВА НАНОТРЕЙЗЕН\"."
+	desc = "Баллончик с черно-золотым корпусом. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: \"Глаза повсюду\"."
 	icon_state = "spraycan_bigbrother"
 	weld_icons = list("Big Brother" = "welding_bigbrother")
 
 /obj/item/toy/crayon/spraycan/paintkit/slavic
 	name = "Paintkit \"Slavic\""
-	desc = "Баллончик с корпусом цвета хаки. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: \"ЧЁТКО\"."
+	desc = "Баллончик с корпусом цвета хаки. В комплекте идет одноразовый трафарет для покраски сварочного шлема. К нему прикреплена записка, на которой написано: \"Прилетело в лицо и нервы не выдержали\"."
 	icon_state = "spraycan_slavic"
 	weld_icons = list("Slavic" = "welding_slavic")
 
