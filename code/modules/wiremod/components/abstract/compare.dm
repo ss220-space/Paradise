@@ -29,7 +29,7 @@
 
 	true = add_output_port("Истина", PORT_TYPE_SIGNAL)
 	false = add_output_port("Ложь", PORT_TYPE_SIGNAL)
-	result = add_output_port("Результат", PORT_TYPE_NUMBER)
+	result = add_output_port("Результат", PORT_TYPE_BOOLEAN)
 
 /**
  * Used by derivatives to load their own ports in for custom use.

@@ -168,8 +168,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light_switch, 26, 26)
 	. = ..()
 
 /obj/item/circuit_component/light_switch/populate_ports()
-	on_setting = add_input_port("Вкл", PORT_TYPE_NUMBER)
-	is_on = add_output_port("Включено", PORT_TYPE_NUMBER)
+	on_setting = add_input_port("Вкл", PORT_TYPE_BOOLEAN)
+	is_on = add_output_port("Включено", PORT_TYPE_BOOLEAN)
 
 /obj/item/circuit_component/light_switch/register_usb_parent(atom/movable/parent)
 	. = ..()

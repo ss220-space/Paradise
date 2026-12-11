@@ -113,7 +113,7 @@
 
 	message = add_input_port("Сообщение", PORT_TYPE_STRING, trigger = null)
 	send_message_signal = add_input_port("Отправить", PORT_TYPE_SIGNAL)
-	show_charge_meter = add_input_port("Показать заряд", PORT_TYPE_NUMBER, trigger = PROC_REF(update_charge_action))
+	show_charge_meter = add_input_port("Показать заряд", PORT_TYPE_BOOLEAN, trigger = PROC_REF(update_charge_action))
 
 	user_port = add_output_port("Пользователь", PORT_TYPE_USER)
 

@@ -100,8 +100,8 @@
 	open = add_input_port("Открыть", PORT_TYPE_SIGNAL)
 	close = add_input_port("Закрыть", PORT_TYPE_SIGNAL)
 	// States
-	is_open = add_output_port("Открыто", PORT_TYPE_NUMBER)
-	is_bolted = add_output_port("Заболтированно", PORT_TYPE_NUMBER)
+	is_open = add_output_port("Открыто", PORT_TYPE_BOOLEAN)
+	is_bolted = add_output_port("Заболтированно", PORT_TYPE_BOOLEAN)
 	// Output Signals
 	opened = add_output_port("Открыто", PORT_TYPE_SIGNAL)
 	closed = add_output_port("Закрыто", PORT_TYPE_SIGNAL)

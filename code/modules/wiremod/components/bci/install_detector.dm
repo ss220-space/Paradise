@@ -28,7 +28,7 @@
 
 /obj/item/circuit_component/install_detector/populate_ports()
 	. = ..()
-	current_state = add_output_port("Состояние", PORT_TYPE_NUMBER)
+	current_state = add_output_port("Состояние", PORT_TYPE_BOOLEAN)
 	implanted = add_output_port("Установлено", PORT_TYPE_SIGNAL)
 	removed = add_output_port("Изъято", PORT_TYPE_SIGNAL)
 

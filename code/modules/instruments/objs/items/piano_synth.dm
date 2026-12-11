@@ -85,7 +85,7 @@
 	sustain_value = add_input_port("Значение поддержки нот", PORT_TYPE_NUMBER, trigger = PROC_REF(set_sustain_value))
 	note_decay = add_input_port("Удерживаемая нота распада", PORT_TYPE_NUMBER, trigger = PROC_REF(set_sustain_decay))
 
-	is_playing = add_output_port("В данный момент играет", PORT_TYPE_NUMBER)
+	is_playing = add_output_port("В данный момент играет", PORT_TYPE_BOOLEAN)
 	started_playing = add_output_port("Начал играть", PORT_TYPE_SIGNAL)
 	stopped_playing = add_output_port("Закончил играть", PORT_TYPE_SIGNAL)
 

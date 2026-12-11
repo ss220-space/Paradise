@@ -1,150 +1,111 @@
-/*
-Every cycle, the pump uses the air in air_in to try and make air_out the perfect pressure.
-
-node1, air1, network1 correspond to input
-node2, air2, network2 correspond to output
-
-Thus, the two variables affect pump operation are set in New():
-	air1.volume
-		This is the volume of gas available to the pump that may be transfered to the output
-	air2.volume
-		Higher quantities of this cause more air to be perfected later
-			but overall network volume is also increased as this increases...
-*/
+// Every cycle, the pump uses the air in air_in to try and make air_out the perfect pressure.
+//
+// node1, air1, network1 correspond to input
+// node2, air2, network2 correspond to output
+//
+// Thus, the two variables affect pump operation are set in New():
+//   air1.volume
+//     This is the volume of gas available to the pump that may be transferred to the output
+//   air2.volume
+//     Higher quantities of this cause more air to be perfected later
+//     but overall network volume is also increased as this increases...
 
 /obj/machinery/atmospherics/components/binary/pump
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/pump.dmi'
-	icon_state = "map_off"
-
-	name = "gas pump"
-	desc = "A pump"
-
+	icon_state = "pump_map-3"
+	name = "pressure pump"
+	desc = "A pump that moves gas by pressure."
 	can_unwrench = TRUE
-	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH
-
+	shift_underlay_only = FALSE
+	construction_type = /obj/item/pipe/directional
+	pipe_state = "pump"
+	vent_movement = NONE
+	light_mask_on = TRUE
+	///Pressure that the pump will reach when on
 	var/target_pressure = ONE_ATMOSPHERE
-
 
 /obj/machinery/atmospherics/components/binary/pump/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/usb_port, list(
-		/obj/item/circuit_component/atmos_pump,
-	))
+	AddComponent(/datum/component/usb_port, typecacheof(list(/obj/item/circuit_component/atmos_pump), only_root_path = TRUE))
+	register_context()
+
+/obj/machinery/atmospherics/components/binary/pump/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize target pressure"
+	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/atmospherics/components/binary/pump/CtrlClick(mob/living/user)
-	if(!ishuman(user) && !issilicon(user))
-		return
+	if(is_operational)
+		set_on(!on)
+		balloon_alert(user, "turned [on ? "on" : "off"]")
+		investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		return CLICK_ACTION_SUCCESS
+	return CLICK_ACTION_BLOCKING
 
-	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return
-
-	if(!in_range(src, user) && !issilicon(user))
-		return
-
-	toggle()
-
-/obj/machinery/atmospherics/components/binary/pump/AICtrlClick()
-	toggle()
-	return ..()
-
-/obj/machinery/atmospherics/components/binary/pump/click_alt(mob/living/user)
-	set_max()
-	return CLICK_ACTION_SUCCESS
-
-/obj/machinery/atmospherics/components/binary/pump/ai_click_alt()
-	set_max()
-	return ..()
-
-/obj/machinery/atmospherics/components/binary/pump/proc/set_max()
-	if(!powered())
-		return
+/obj/machinery/atmospherics/components/binary/pump/click_alt(mob/user)
+	if(target_pressure == MAX_OUTPUT_PRESSURE)
+		return CLICK_ACTION_BLOCKING
 
 	target_pressure = MAX_OUTPUT_PRESSURE
-	update_icon()
+	investigate_log("was set to [target_pressure] kPa by [key_name(user)]", INVESTIGATE_ATMOS)
+	balloon_alert(user, "pressure output set to [target_pressure] kPa")
+	update_appearance(UPDATE_ICON)
+	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/components/binary/pump/on
-	icon_state = "map_on"
-	on = 1
+/obj/machinery/atmospherics/components/binary/pump/update_icon_nopipes()
+	icon_state = (on && is_operational) ? "pump_on-[set_overlay_offset(piping_layer)]" : "pump_off-[set_overlay_offset(piping_layer)]"
 
-/obj/machinery/atmospherics/components/binary/pump/update_icon_state()
-	..()
-
-	if(!powered())
-		icon_state = "off"
-	else
-		icon_state = "[on ? "on" : "off"]"
-
-/obj/machinery/atmospherics/components/binary/pump/update_underlays()
-	if(!..())
+/obj/machinery/atmospherics/components/binary/pump/process_atmos()
+	if(!on || !is_operational)
 		return
 
-	underlays.Cut()
-	var/turf/pump_turf = get_turf(src)
-	if(!istype(pump_turf))
-		return
+	var/datum/gas_mixture/input_air = airs[1]
+	var/datum/gas_mixture/output_air = airs[2]
+	var/datum/gas_mixture/output_pipenet_air = parents[2].air
 
-	add_underlay(pump_turf, node1, turn(dir, -180))
-	add_underlay(pump_turf, node2, dir)
+	if(input_air.pump_gas_to(output_air, target_pressure, output_pipenet_air = output_pipenet_air))
+		update_parents()
 
-/obj/machinery/atmospherics/components/binary/pump/process_atmos(seconds)
-	if((stat & (NOPOWER|BROKEN)) || !on)
-		return FALSE
+/obj/machinery/atmospherics/components/binary/pump/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AtmosPump", name)
+		ui.open()
 
-	var/output_starting_pressure = air2.return_pressure()
-
-	if((target_pressure - output_starting_pressure) < 0.01)
-		//No need to pump gas if target is already reached!
-		return TRUE
-
-	//Calculate necessary moles to transfer using PV=nRT
-	if(!(air1.total_moles() > 0) || !(air1.temperature() > 0))
-		return TRUE
-
-	var/pressure_delta = target_pressure - output_starting_pressure
-	var/transfer_moles = pressure_delta * air2.volume / (air1.temperature() * R_IDEAL_GAS_EQUATION)
-
-	//Actually transfer the gas
-	var/datum/gas_mixture/removed = air1.remove(transfer_moles)
-	air2.merge(removed)
-
-	if(parent1)
-		parent1.update = TRUE
-	if(parent2)
-		parent2.update = TRUE
-
-	return TRUE
-
-/obj/machinery/atmospherics/components/binary/pump/get_data()
-	var/list/data = list(
-		"name" = name,
-		"machine_type" = "AGP",
-		"uid" = UID(),
-		"power" = on,
-		"target_output" = target_pressure,
-	)
+/obj/machinery/atmospherics/components/binary/pump/ui_data()
+	var/data = list()
+	data["on"] = on
+	data["pressure"] = round(target_pressure)
+	data["max_pressure"] = round(MAX_OUTPUT_PRESSURE)
 	return data
 
-/obj/machinery/atmospherics/components/binary/pump/update_params(list/params)
-	var/old_on = on //for logging
-
-	if("power" in params)
-		on = params["power"]
-
-	if("power_toggle" in params)
-		on = !on
-
-	if("set_output_pressure" in params)
-		target_pressure = clamp(
-			params["set_output_pressure"],
-			0,
-			ONE_ATMOSPHERE * 50
-		)
-
-	if(on != old_on)
-		investigate_log("was turned [on ? "on" : "off"] by a remote signal", INVESTIGATE_ATMOS)
-
+/obj/machinery/atmospherics/components/binary/pump/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	switch(action)
+		if("power")
+			set_on(!on)
+			investigate_log("was turned [on ? "on" : "off"] by [key_name(usr)]", INVESTIGATE_ATMOS)
+			. = TRUE
+		if("pressure")
+			var/pressure = params["pressure"]
+			if(pressure == "max")
+				pressure = MAX_OUTPUT_PRESSURE
+				. = TRUE
+			else if(text2num(pressure) != null)
+				pressure = text2num(pressure)
+				. = TRUE
+			if(.)
+				target_pressure = clamp(pressure, 0, MAX_OUTPUT_PRESSURE)
+				investigate_log("was set to [target_pressure] kPa by [key_name(usr)]", INVESTIGATE_ATMOS)
 	update_appearance(UPDATE_ICON)
+
+/obj/machinery/atmospherics/components/binary/pump/can_unwrench(mob/user)
+	. = ..()
+	if(. && on && is_operational)
+		to_chat(user, span_warning("You cannot unwrench [src], turn it off first!"))
+		return FALSE
 
 /obj/machinery/atmospherics/components/binary/pump/attack_hand(mob/user)
 	if(..())
@@ -160,66 +121,33 @@ Thus, the two variables affect pump operation are set in New():
 /obj/machinery/atmospherics/components/binary/pump/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/components/binary/pump/ui_interact(mob/user, datum/tgui/ui = null)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(ui)
-		return
+/obj/machinery/atmospherics/components/binary/pump/layer2
+	piping_layer = 2
+	icon_state= "pump_map-2"
 
-	ui = new(user, src, "AtmosPump", name)
-	ui.open()
+/obj/machinery/atmospherics/components/binary/pump/layer4
+	piping_layer = 4
+	icon_state= "pump_map-4"
 
-/obj/machinery/atmospherics/components/binary/pump/ui_data(mob/user)
-	var/list/data = list(
-		"on" = on,
-		"rate" = round(target_pressure),
-		"max_rate" = MAX_OUTPUT_PRESSURE,
-		"gas_unit" = "kPa",
-		"step" = 10 // This is for the TGUI <NumberInput> step. It's here since multiple pumps share the same UI, but need different values.
-	)
-	return data
+/obj/machinery/atmospherics/components/binary/pump/on
+	on = TRUE
+	icon_state = "pump_on_map-3"
 
-/obj/machinery/atmospherics/components/binary/pump/ui_act(action, list/params)
-	if(..())
-		return
+/obj/machinery/atmospherics/components/binary/pump/on/layer2
+	piping_layer = 2
+	icon_state= "pump_on_map-2"
 
-	switch(action)
-		if("power")
-			toggle()
-			investigate_log("was turned [on ? "on" : "off"] by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-			return TRUE
+/obj/machinery/atmospherics/components/binary/pump/on/layer4
+	piping_layer = 4
+	icon_state= "pump_on_map-4"
 
-		if("max_rate")
-			target_pressure = MAX_OUTPUT_PRESSURE
-			. = TRUE
-
-		if("min_rate")
-			target_pressure = 0
-			. = TRUE
-
-		if("custom_rate")
-			target_pressure = clamp(text2num(params["rate"]), 0 , MAX_OUTPUT_PRESSURE)
-			. = TRUE
-	if(.)
-		investigate_log("was set to [target_pressure] kPa by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-
-/obj/machinery/atmospherics/components/binary/pump/power_change(forced = FALSE)
-	if(!..())
-		return
-	update_icon()
-
-/obj/machinery/atmospherics/components/binary/pump/attackby(obj/item/I, mob/user, params)
-	. = ..()
-
-	if(ATTACK_CHAIN_CANCEL_CHECK(.))
-		return .
-
-	. |= ATTACK_CHAIN_SUCCESS
-	rename_interactive(user, I)
-
+/obj/machinery/atmospherics/components/binary/pump/on/layer5
+	piping_layer = 5
+	icon_state = "pump_on_map-5"
 
 /obj/item/circuit_component/atmos_pump
-	display_name = "Атмосферный бинарный насос"
-	desc = "Интерфейс для связи с насосом."
+	display_name = "Atmospheric Binary Pump"
+	desc = "The interface for communicating with a pump."
 
 	///Set the target pressure of the pump
 	var/datum/port/input/pressure_value
@@ -249,45 +177,26 @@ Thus, the two variables affect pump operation are set in New():
 	///The component parent object
 	var/obj/machinery/atmospherics/components/binary/pump/connected_pump
 
-/obj/item/circuit_component/atmos_pump/Destroy()
-	if(connected_pump)
-		unregister_usb_parent(connected_pump)
-
-	pressure_value = null
-	on = null
-	off = null
-	request_data = null
-	input_pressure = null
-	output_pressure = null
-	input_temperature = null
-	output_temperature = null
-	is_active = null
-	turned_on = null
-	turned_off = null
-	. = ..()
-
 /obj/item/circuit_component/atmos_pump/populate_ports()
-	pressure_value = add_input_port("Новое давление", PORT_TYPE_NUMBER, trigger = PROC_REF(set_pump_pressure))
-	on = add_input_port("Включить", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_on))
-	off = add_input_port("Выключить", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_off))
-	request_data = add_input_port("Запрос данных порта", PORT_TYPE_SIGNAL, trigger = PROC_REF(request_pump_data))
+	pressure_value = add_input_port("New Pressure", PORT_TYPE_NUMBER, trigger = PROC_REF(set_pump_pressure))
+	on = add_input_port("Turn On", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_on))
+	off = add_input_port("Turn Off", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_off))
+	request_data = add_input_port("Request Port Data", PORT_TYPE_SIGNAL, trigger = PROC_REF(request_pump_data))
 
-	input_pressure = add_output_port("Входное давление", PORT_TYPE_NUMBER)
-	output_pressure = add_output_port("Выходное давление", PORT_TYPE_NUMBER)
-	input_temperature = add_output_port("Входная температура", PORT_TYPE_NUMBER)
-	output_temperature = add_output_port("Выходная температура", PORT_TYPE_NUMBER)
+	input_pressure = add_output_port("Input Pressure", PORT_TYPE_NUMBER)
+	output_pressure = add_output_port("Output Pressure", PORT_TYPE_NUMBER)
+	input_temperature = add_output_port("Input Temperature", PORT_TYPE_NUMBER)
+	output_temperature = add_output_port("Output Temperature", PORT_TYPE_NUMBER)
 
-	is_active = add_output_port("Активно", PORT_TYPE_NUMBER)
-	turned_on = add_output_port("Включено", PORT_TYPE_SIGNAL)
-	turned_off = add_output_port("Выключено", PORT_TYPE_SIGNAL)
+	is_active = add_output_port("Active", PORT_TYPE_BOOLEAN)
+	turned_on = add_output_port("Turned On", PORT_TYPE_SIGNAL)
+	turned_off = add_output_port("Turned Off", PORT_TYPE_SIGNAL)
 
 /obj/item/circuit_component/atmos_pump/register_usb_parent(atom/movable/shell)
 	. = ..()
-	if(!istype(shell, /obj/machinery/atmospherics/components/binary/pump))
-		return
-
-	connected_pump = shell
-	RegisterSignal(connected_pump, COMSIG_ATMOS_MACHINE_SET_ON, PROC_REF(handle_pump_activation))
+	if(istype(shell, /obj/machinery/atmospherics/components/binary/pump))
+		connected_pump = shell
+		RegisterSignal(connected_pump, COMSIG_ATMOS_MACHINE_SET_ON, PROC_REF(handle_pump_activation))
 
 /obj/item/circuit_component/atmos_pump/unregister_usb_parent(atom/movable/shell)
 	UnregisterSignal(connected_pump, COMSIG_ATMOS_MACHINE_SET_ON)
@@ -300,46 +209,37 @@ Thus, the two variables affect pump operation are set in New():
 /obj/item/circuit_component/atmos_pump/proc/handle_pump_activation(datum/source, active)
 	SIGNAL_HANDLER
 	is_active.set_output(active)
-
 	if(active)
 		turned_on.set_output(COMPONENT_SIGNAL)
-		return
-
-	turned_off.set_output(COMPONENT_SIGNAL)
+	else
+		turned_off.set_output(COMPONENT_SIGNAL)
 
 /obj/item/circuit_component/atmos_pump/proc/set_pump_pressure()
 	CIRCUIT_TRIGGER
 	if(!connected_pump)
 		return
-
 	connected_pump.target_pressure = pressure_value.value
 
 /obj/item/circuit_component/atmos_pump/proc/set_pump_on()
 	CIRCUIT_TRIGGER
-	if(!connected_pump || connected_pump.on)
+	if(!connected_pump)
 		return
-
-	connected_pump.toggle()
-	connected_pump.update_appearance()
+	connected_pump.set_on(TRUE)
 
 /obj/item/circuit_component/atmos_pump/proc/set_pump_off()
 	CIRCUIT_TRIGGER
-	if(!connected_pump || !connected_pump.on)
+	if(!connected_pump)
 		return
-
-	connected_pump.toggle()
-	connected_pump.update_appearance()
+	connected_pump.set_on(FALSE)
+	connected_pump.update_appearance(UPDATE_ICON)
 
 /obj/item/circuit_component/atmos_pump/proc/request_pump_data()
 	CIRCUIT_TRIGGER
 	if(!connected_pump)
 		return
-
-	var/datum/gas_mixture/air_input = connected_pump.air1
-	var/datum/gas_mixture/air_output = connected_pump.air2
-
+	var/datum/gas_mixture/air_input = connected_pump.airs[1]
+	var/datum/gas_mixture/air_output = connected_pump.airs[2]
 	input_pressure.set_output(air_input.return_pressure())
 	output_pressure.set_output(air_output.return_pressure())
 	input_temperature.set_output(air_input.temperature())
 	output_temperature.set_output(air_output.temperature())
-

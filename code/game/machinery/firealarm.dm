@@ -391,7 +391,7 @@ Just a object used in constructing fire alarms
 	alarm_trigger = add_input_port("Тревога", PORT_TYPE_SIGNAL)
 	reset_trigger = add_input_port("Отбой", PORT_TYPE_SIGNAL)
 
-	is_on = add_output_port("Статус", PORT_TYPE_NUMBER)
+	is_on = add_output_port("Статус", PORT_TYPE_BOOLEAN)
 	triggered = add_output_port("Тревога", PORT_TYPE_SIGNAL)
 	reset = add_output_port("Отбой", PORT_TYPE_SIGNAL)
 

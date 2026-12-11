@@ -30,7 +30,7 @@
 /obj/item/circuit_component/compare/access/populate_custom_ports()
 	subject_accesses = add_input_port("ID-карта", PORT_TYPE_LIST(PORT_TYPE_STRING))
 	required_accesses = add_input_port("Доступ", PORT_TYPE_LIST(PORT_TYPE_STRING))
-	check_any = add_input_port("Любой", PORT_TYPE_NUMBER)
+	check_any = add_input_port("Любой", PORT_TYPE_BOOLEAN)
 
 /obj/item/circuit_component/compare/access/save_data_to_list(list/component_data)
 	. = ..()

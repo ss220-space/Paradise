@@ -77,7 +77,7 @@
 	stop = add_input_port("Стоп", PORT_TYPE_SIGNAL)
 
 	if(camera_range_settable)
-		camera_range = add_input_port("Дальность", PORT_TYPE_NUMBER, default = 0)
+		camera_range = add_input_port("Дальность", PORT_TYPE_BOOLEAN, default = FALSE)
 
 	network = add_input_port("Сеть", PORT_TYPE_STRING, default = "SS13")
 
