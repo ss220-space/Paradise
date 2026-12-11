@@ -67,6 +67,8 @@
 	sparks = new
 	sparks.attach(src)
 	sparks.set_up(5, TRUE, src)
+	AddElement(/datum/element/simple_rotation)
+	AddComponent(/datum/component/usb_port, typecacheof(list(/obj/item/circuit_component/emitter), only_root_path = TRUE))
 
 /obj/machinery/power/emitter/should_have_node()
 	return welded
@@ -126,20 +128,6 @@
 		power_usage -= 50 * manipulator.rating
 	update_mode_power_usage(ACTIVE_POWER_USE, power_usage)
 
-/obj/machinery/power/emitter/click_alt(mob/user)
-	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return CLICK_ACTION_BLOCKING
-
-	if(anchored)
-		to_chat(user, "It is fastened to the floor!")
-		return CLICK_ACTION_BLOCKING
-
-	add_fingerprint(user)
-	dir = turn(dir, 90)
-
-	return CLICK_ACTION_SUCCESS
-
 /obj/machinery/power/emitter/update_overlays()
 	. = ..()
 	if(!active)
@@ -191,6 +179,7 @@
 	log_game("[src] turned [active ? "ON" : "OFF"] by [key_name(user)] in [AREACOORD(src)]")
 	investigate_log("turned [active ? "ON" : "OFF"] by [key_name(user)] at [AREACOORD(src)]", INVESTIGATE_ENGINE)
 	update_appearance()
+	SEND_SIGNAL(src, COMSIG_EMITTER_MACHINE_SET_ON, active ? TRUE : FALSE)
 
 /obj/machinery/power/emitter/emp_act(severity) // Emitters are hardened but still might have issues
 	. = ..()
@@ -297,7 +286,7 @@
 	projectile.firer_source_atom = src
 	projectile.Angle = null
 	projectile.fire()
-
+	SEND_SIGNAL(src, COMSIG_EMITTER_MACHINE_ON_FIRE)
 	return projectile
 
 /obj/machinery/power/emitter/attackby(obj/item/item, mob/user, params)

@@ -61,15 +61,15 @@
 	var/datum/gas_mixture/remove_input = air_input.remove_ratio(0.9)
 	var/datum/gas_mixture/remove_output = air_output.remove_ratio(0.9)
 
-	var/coolant_temperature_delta = remove_input.temperature - remove_output.temperature
+	var/coolant_temperature_delta = remove_input.temperature() - remove_output.temperature()
 
 	if(coolant_temperature_delta > 0)
 		var/input_capacity = remove_input.heat_capacity()
 		var/output_capacity = remove_output.heat_capacity()
 
 		var/cooling_heat_amount = (heat_transfer_rate * 0.01) * CALCULATE_CONDUCTION_ENERGY(coolant_temperature_delta, output_capacity, input_capacity)
-		remove_output.temperature = max(remove_output.temperature + (cooling_heat_amount / output_capacity), TCMB)
-		remove_input.temperature = max(remove_input.temperature - (cooling_heat_amount / input_capacity), TCMB)
+		remove_output.set_temperature(max(remove_output.temperature() + (cooling_heat_amount / output_capacity), TCMB))
+		remove_input.set_temperature(max(remove_input.temperature() - (cooling_heat_amount / input_capacity), TCMB))
 		update_parents()
 
 	var/power_usage = 200
