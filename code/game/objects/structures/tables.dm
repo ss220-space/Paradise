@@ -253,15 +253,16 @@
 	return TRUE
 
 /obj/structure/table/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(isitem(grabbed_thing))
 		if(step(grabbed_thing, get_dir(grabbed_thing.loc, loc)))
 			grabber.stop_pulling()
-		return .
+		return TRUE
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	tablepush(grabbed_thing, grabber)
 	add_fingerprint(grabber)
+	return TRUE
 
 /obj/structure/table/attackby(obj/item/I, mob/user, list/modifiers)
 	if(user.a_intent == INTENT_HARM || (I.item_flags & ABSTRACT) || I.is_robot_module())

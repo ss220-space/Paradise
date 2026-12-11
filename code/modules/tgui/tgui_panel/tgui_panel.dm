@@ -12,6 +12,8 @@
 	var/datum/tgui_window/window
 	var/broken = FALSE
 	var/initialized_at
+	/// Number of `initialize()` calls so far. A load check scheduled by an earlier call stops.
+	var/initialize_serial = 0
 	/// Dummy reference so BYOND includes the chat highlight sounds in the client resource pack, if it isn't included in any `.DM` file.
 	var/static/list/_chat_highlight_sounds = list('sound/misc/highlight_sounds/Beep.ogg')
 
@@ -52,6 +54,7 @@
 	// Minimal sleep to defer initialization to after client constructor
 	sleep(1)
 	initialized_at = world.time
+	var/serial = ++initialize_serial
 	// Perform a clean initialization
 	window.initialize(
 		strict_mode = TRUE,
@@ -62,19 +65,43 @@
 	window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
 	window.send_asset(get_asset_datum(/datum/asset/spritesheet_batched/chat))
 	request_telemetry()
-	addtimer(CALLBACK(src, PROC_REF(on_initialize_timed_out)), 5 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(on_initialize_timed_out), serial, TRUE), TGUI_PANEL_LOAD_NOTICE_DELAY)
 	window.send_message("testTelemetryCommand")
 
 /**
  * private
  *
- * Called when initialization has timed out.
+ * Checks a chat panel that may still be loading and tells the player in the old chat.
+ * The client opens the panel only after it has downloaded and unpacked the resource pack,
+ * so on an empty cache the panel can take minutes. Until TGUI_PANEL_LOAD_LIMIT the player
+ * gets one note that the chat is loading and the check repeats; after it, the failure message.
+ *
+ * required serial number - `initialize_serial` of the `initialize()` call that scheduled the check.
+ * A check from an earlier call stops, so a reload starts its own count.
+ * required first_check bool - TRUE for the first check, the one that sends the loading note.
  */
-/datum/tgui_panel/proc/on_initialize_timed_out()
-	// Currently does nothing but sending a message to old chat.
+/datum/tgui_panel/proc/on_initialize_timed_out(serial, first_check)
+	if(!client || serial != initialize_serial || is_ready())
+		return
+	if(world.time - initialized_at < TGUI_PANEL_LOAD_LIMIT)
+		if(first_check)
+			send_load_message(span_notice("Чат загружается. При первом входе или после очистки кэша игра сначала скачивает ресурсы — это может занять несколько минут. \
+			Если чат так и не появится, нажмите <a href='byond://?src=[UID()];reload_tguipanel=1'>СЮДА</a>."))
+		addtimer(CALLBACK(src, PROC_REF(on_initialize_timed_out), serial, FALSE), TGUI_PANEL_LOAD_RECHECK)
+		return
 	// Users often miss this text, thinking it is wiki-page, so this text should be BIG
-	SEND_TEXT(client, span_userdanger("<h1>Failed to load fancy chat, click <a href='byond://?src=[UID()];reload_tguipanel=1'>HERE</a> to attempt to reload it.<br>\
+	send_load_message(span_userdanger("<h1>Не удалось загрузить чат. Нажмите <a href='byond://?src=[UID()];reload_tguipanel=1'>СЮДА</a>, чтобы перезагрузить его.<br>\
 	<a href='https://discord.com/channels/617003227182792704/756409070721957918/1435670788748607599'>ИНСТРУКЦИЯ</a> из Discord по восстановлению работы чата, если перезагрузка не помогает!</h1>"))
+
+/**
+ * private
+ *
+ * Sends a message about the panel's loading to the old chat, which stays visible while the panel isn't.
+ *
+ * required text string - HTML of the message.
+ */
+/datum/tgui_panel/proc/send_load_message(text)
+	SEND_TEXT(client, text)
 
 /**
  * private

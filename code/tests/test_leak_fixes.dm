@@ -76,6 +76,27 @@
 
 	TEST_ASSERT_NULL(menu.owner, "The spawners menu kept its deleted ghost in owner")
 
+/// Checks that a ghost reuses one mini-games explorer, and that the explorer and the ghost let go of each other once the ghost is deleted.
+/datum/unit_test/room_test/minigames_explorer_forgets_deleted_ghost
+
+/datum/unit_test/room_test/minigames_explorer_forgets_deleted_ghost/Run()
+	// A ghost made from a body, as on death; one made on a bare turf looks for a latejoin spawn the test map lacks.
+	var/mob/living/carbon/human/body = allocate(/mob/living/carbon/human)
+	var/mob/dead/observer/ghost = new(body)
+	// The verb itself runs its body asynchronously through SSverbs, so the test calls the body.
+	ghost.__gvb_open_minigames_menu()
+	var/datum/minigames_explorer/explorer = ghost.minigames_explorer
+	TEST_ASSERT_NOTNULL(explorer, "Opening the mini-games menu made no explorer")
+	TEST_ASSERT_EQUAL(explorer.owner, ghost, "The mini-games explorer did not take its ghost")
+	ghost.__gvb_open_minigames_menu()
+	TEST_ASSERT_EQUAL(ghost.minigames_explorer, explorer, "Opening the mini-games menu again made a new explorer")
+
+	qdel(ghost)
+
+	TEST_ASSERT(QDELETED(explorer), "The mini-games explorer outlived its deleted ghost")
+	TEST_ASSERT_NULL(explorer.owner, "The mini-games explorer kept its deleted ghost in owner")
+	TEST_ASSERT_NULL(ghost.minigames_explorer, "The deleted ghost still holds its mini-games explorer")
+
 /// Checks that a deleted stationary machinegun lets go of its gun, and a deleted folded one lets go of its structure.
 /datum/unit_test/room_test/stationary_machinegun_clears_refs
 
@@ -613,3 +634,305 @@
 
 	TEST_ASSERT_EQUAL(smite_target, body_uid, "Smite in the player panel did not target the live mob it was opened on")
 	TEST_ASSERT_EQUAL(logs_target, body_uid, "Logs in the player panel did not target the live mob it was opened on")
+
+/// Checks that an AI blackboard key set through the API lets go of its datum when cleared or when the datum is deleted, and that the tracking signal stays while another key or another controller holds the datum.
+/datum/unit_test/room_test/ai_blackboard_tracks_deleted_datum
+
+/datum/unit_test/room_test/ai_blackboard_tracks_deleted_datum/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/lesser/monkey/other_monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	var/datum/ai_controller/other_controller = other_monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	TEST_ASSERT_NOTNULL(other_controller, "The other monkey has no AI controller")
+	var/obj/item/target = allocate(/obj/item/screwdriver)
+	var/base_refs = refcount(target)
+	var/base_traits = length(target._status_traits)
+
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	// TEST_ASSERT_EQUAL keeps both operands in locals, which would count against the refcount baseline
+	if(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] != target)
+		TEST_FAIL("set_blackboard_key did not store the datum")
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	TEST_ASSERT_NULL(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET], "clear_blackboard_key left the datum in the key")
+	TEST_ASSERT_EQUAL(refcount(target), base_refs, "A cleared key left a reference to its datum")
+	TEST_ASSERT_EQUAL(length(target._status_traits), base_traits, "A cleared key left its tracking trait on the datum")
+
+	var/obj/item/replacement = allocate(/obj/item/wrench)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, replacement)
+	TEST_ASSERT_EQUAL(refcount(target), base_refs, "An overwritten key left a reference to its old datum")
+	TEST_ASSERT_EQUAL(length(target._status_traits), base_traits, "An overwritten key left its tracking trait on the old datum")
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+
+	other_controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, target)
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	qdel(target)
+	if(controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET] == target)
+		TEST_FAIL("A key kept its deleted datum after another key of the same controller was cleared")
+	if(other_controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == target)
+		TEST_FAIL("The other controller kept the deleted datum")
+
+	// A controller that clears a datum another controller still tracks keeps its deletion signal until the datum or this controller is deleted.
+	var/obj/item/shared = allocate(/obj/item/crowbar)
+	other_controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, shared)
+	var/other_refs = refcount(shared)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, shared)
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	QDEL_NULL(monkey.ai_controller)
+	TEST_ASSERT_EQUAL(refcount(shared), other_refs, "A deleted controller kept its tracking signal on a datum another controller still holds")
+
+/// Checks that a deleted datum leaves every list of the blackboard when a list holds itself, as an item, as an associated value and through another list.
+/datum/unit_test/room_test/ai_blackboard_forgets_deleted_datum_in_cyclic_lists
+
+/datum/unit_test/room_test/ai_blackboard_forgets_deleted_datum_in_cyclic_lists/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/target = allocate(/obj/item/screwdriver)
+	var/list/outer = list()
+	var/list/inner = list(target)
+	UNTYPED_LIST_ADD(outer, outer)
+	UNTYPED_LIST_ADD(outer, inner)
+	UNTYPED_LIST_ADD(outer, target)
+	UNTYPED_LIST_ADD(inner, outer)
+	outer["self"] = outer
+
+	// The press key registers the deletion signal; the list key holds the cycle the handler walks.
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, outer)
+	var/started = REALTIMEOFDAY
+	qdel(target)
+	var/walk_time = REALTIMEOFDAY - started
+	var/left_in_inner = (target in inner)
+	var/left_in_outer = (target in outer)
+	// A list that holds itself is never garbage collected.
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET)
+	outer.Cut()
+	inner.Cut()
+	if(left_in_outer)
+		TEST_FAIL("A deleted datum stayed in a blackboard list that holds itself")
+	if(left_in_inner)
+		TEST_FAIL("A deleted datum stayed in a blackboard list reached only through a cycle")
+	// The target leaves the lists on the first pass either way. A walk that queues the same list again and again ends only when BYOND can't grow the queue any more, minutes later.
+	if(walk_time > 10 SECONDS)
+		TEST_FAIL("Removing a deleted datum from blackboard lists that hold themselves took [walk_time / 10] seconds")
+
+/// Checks that a list key lets go of an inner value replaced through the API once no other entry of the list holds it, as a key or a value, and that number entries in the list are skipped.
+/datum/unit_test/room_test/ai_blackboard_untracks_replaced_list_value
+
+/datum/unit_test/room_test/ai_blackboard_untracks_replaced_list_value/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/first_key = allocate(/obj/item/screwdriver)
+	var/obj/item/second_key = allocate(/obj/item/crowbar)
+	var/obj/item/old_value = allocate(/obj/item/wrench)
+	var/obj/item/new_value = allocate(/obj/item/wirecutters)
+	var/base_refs = refcount(old_value)
+	var/base_traits = length(old_value._status_traits)
+
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, old_value)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, old_value)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, new_value)
+	if(length(old_value._status_traits) == base_traits)
+		TEST_FAIL("A list key stopped tracking a value it still holds under another key")
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, new_value)
+	TEST_ASSERT_EQUAL(refcount(old_value), base_refs, "A list key kept a reference to an inner value it replaced")
+	TEST_ASSERT_EQUAL(length(old_value._status_traits), base_traits, "A list key left its tracking trait on an inner value it replaced")
+
+	var/obj/item/held_as_key = allocate(/obj/item/multitool)
+	var/key_traits = length(held_as_key._status_traits)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, held_as_key, TRUE)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, held_as_key)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, first_key, new_value)
+	if(length(held_as_key._status_traits) == key_traits)
+		TEST_FAIL("A list key stopped tracking a replaced value it still holds as a key")
+
+	// The number is larger than the list, so reading it as an index would runtime
+	var/list/blacklist = controller.blackboard[BB_MONKEY_BLACKLISTITEMS]
+	blacklist += 30
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, old_value)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, second_key, new_value)
+	blacklist -= 30
+
+/// Checks that the blackboard refuses a datum that is already being deleted, and tracks a perfect copy, which gets the original's tracking traits but not its signals.
+/datum/unit_test/room_test/ai_blackboard_tracks_copies_and_refuses_deleted
+
+/datum/unit_test/room_test/ai_blackboard_tracks_copies_and_refuses_deleted/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+
+	var/obj/item/previous = allocate(/obj/item/wrench)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, previous)
+	var/obj/item/doomed = allocate(/obj/item/screwdriver)
+	qdel(doomed)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, doomed)
+	if(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == doomed)
+		TEST_FAIL("The blackboard stored a datum that was already deleted")
+	if(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == previous)
+		TEST_FAIL("Setting a deleted datum left the key's older value")
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, doomed, TRUE)
+	if(doomed in controller.blackboard[BB_MONKEY_BLACKLISTITEMS])
+		TEST_FAIL("The blackboard stored a deleted datum in a list key")
+
+	var/obj/item/original = allocate(/obj/item/screwdriver)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, original)
+	var/obj/item/copy = DuplicateObject(original, perfectcopy = TRUE, sameloc = TRUE)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, copy)
+	TEST_ASSERT_EQUAL(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET], copy, "set_blackboard_key did not store the perfect copy")
+	qdel(copy)
+	if(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == copy)
+		TEST_FAIL("The blackboard kept a deleted perfect copy of a tracked datum")
+
+/// Checks that a turf held in the blackboard leaves it when ChangeTurf replaces the turf, and that the new turf, which keeps the old turf's signals, gets no deletion signal from the controller.
+/datum/unit_test/room_test/ai_blackboard_forgets_replaced_turf
+
+/datum/unit_test/room_test/ai_blackboard_forgets_replaced_turf/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/turf/tile = run_loc_floor_top_right
+	var/original_type = tile.type
+	var/replacement_type = (original_type == /turf/simulated/floor/plating) ? /turf/simulated/floor/plasteel : /turf/simulated/floor/plating
+
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, tile)
+	var/listened_before = listens_for_deletion(controller, tile)
+	var/turf/replaced = tile.ChangeTurf(replacement_type)
+	var/key_kept = !isnull(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET])
+	var/listened_after = listens_for_deletion(controller, replaced)
+	// A tracking trait left on the turf would keep the next clear from dropping the signal.
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, replaced)
+	var/tracked_again = (controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET] == replaced)
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET)
+	var/listened_after_clear = listens_for_deletion(controller, replaced)
+	// Restored before asserting: a failed assertion returns from Run().
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	replaced.ChangeTurf(original_type)
+
+	TEST_ASSERT(listened_before, "set_blackboard_key did not register the deletion signal on the turf")
+	TEST_ASSERT(!key_kept, "The blackboard kept a turf that ChangeTurf replaced")
+	TEST_ASSERT(!listened_after, "The new turf kept the controller's deletion signal after ChangeTurf replaced the tracked turf")
+	TEST_ASSERT(tracked_again, "set_blackboard_key did not store the new turf")
+	TEST_ASSERT(!listened_after_clear, "Clearing the new turf left the controller's deletion signal on it")
+
+/// Returns TRUE if the controller is registered for the turf's deletion signal, on either side of the registration.
+/datum/unit_test/room_test/ai_blackboard_forgets_replaced_turf/proc/listens_for_deletion(datum/ai_controller/controller, turf/tile)
+	var/listeners = tile._listen_lookup?[COMSIG_QDELETING]
+	var/in_lookup = islist(listeners) ? (controller in listeners) : (listeners == controller)
+	var/list/controller_procs = controller._signal_procs?[tile]
+	return in_lookup || !isnull(controller_procs?[COMSIG_QDELETING])
+
+/// Checks that a monkey forgets a deleted item it blacklisted, also after the item was its press target.
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_blacklisted_item
+
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_blacklisted_item/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/item = allocate(/obj/item/screwdriver)
+
+	// The monkey code still writes the pickup target without the API.
+	var/list/board = controller.blackboard
+	board[BB_MONKEY_PICKUPTARGET] = item
+	var/datum/ai_behavior/monkey_equip/equip = GET_AI_BEHAVIOR(/datum/ai_behavior/monkey_equip)
+	equip.finish_action(controller, FALSE)
+	TEST_ASSERT(controller.blackboard[BB_MONKEY_BLACKLISTITEMS][item], "A failed pickup did not blacklist the item")
+
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, item)
+	controller.clear_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET)
+	qdel(item)
+	if(item in controller.blackboard[BB_MONKEY_BLACKLISTITEMS])
+		TEST_FAIL("The monkey kept a deleted item in its blacklist")
+
+/// Checks that a deleted AI controller takes its tracking traits off the datums in its blackboard.
+/datum/unit_test/room_test/ai_controller_destroy_untracks_blackboard
+
+/datum/unit_test/room_test/ai_controller_destroy_untracks_blackboard/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/target = allocate(/obj/item/screwdriver)
+	var/obj/item/blacklisted = allocate(/obj/item/screwdriver)
+	var/base_traits = length(target._status_traits)
+	var/base_blacklisted_traits = length(blacklisted._status_traits)
+
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, target)
+	controller.set_blackboard_key_assoc(BB_MONKEY_BLACKLISTITEMS, blacklisted, TRUE)
+	QDEL_NULL(monkey.ai_controller)
+	TEST_ASSERT_EQUAL(length(target._status_traits), base_traits, "A deleted controller left its tracking trait on a key's datum")
+	TEST_ASSERT_EQUAL(length(blacklisted._status_traits), base_blacklisted_traits, "A deleted controller left its tracking trait on a datum in a list key")
+
+/// Checks that pressing an object or giving an item clears the key that held the target.
+/datum/unit_test/room_test/monkey_ai_clears_finished_targets
+
+/datum/unit_test/room_test/monkey_ai_clears_finished_targets/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/lesser/monkey/receiver = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/controller = monkey.ai_controller
+	TEST_ASSERT_NOTNULL(controller, "The monkey has no AI controller")
+	var/obj/item/pressed = allocate(/obj/item/screwdriver)
+
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_PRESS_TARGET, pressed)
+	var/datum/ai_behavior/use_on_object/press = GET_AI_BEHAVIOR(/datum/ai_behavior/use_on_object)
+	press.perform(1, controller, BB_MONKEY_CURRENT_PRESS_TARGET)
+	TEST_ASSERT_NULL(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET], "A finished press left its target in the key")
+
+	TEST_ASSERT(monkey.put_in_active_hand(pressed) || monkey.get_active_hand() == pressed, "The monkey holds nothing to give")
+	// give waits a real second in do_after; either AI moving a monkey would cut it short
+	controller.set_ai_status(AI_STATUS_OFF)
+	receiver.ai_controller?.set_ai_status(AI_STATUS_OFF)
+	controller.set_blackboard_key(BB_MONKEY_CURRENT_GIVE_TARGET, receiver)
+	var/datum/ai_behavior/give/give = GET_AI_BEHAVIOR(/datum/ai_behavior/give)
+	give.perform(1, controller, BB_MONKEY_CURRENT_GIVE_TARGET)
+	TEST_ASSERT_NULL(controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET], "A finished give left its receiver in the key")
+
+/// Runs the monkey's planning until it writes the wanted target into the key, as its idle shenanigans do.
+/datum/unit_test/room_test/proc/plan_monkey_until(datum/ai_controller/monkey/controller, key, atom/wanted)
+	var/datum/ai_planning_subtree/subtree = SSai_controllers.ai_subtrees[/datum/ai_planning_subtree/monkey_tree]
+	// A long delta_time makes the per-second shenanigan roll always pass.
+	for(var/attempt in 1 to 3000)
+		subtree.SelectBehaviors(controller, 1000)
+		if(controller.blackboard[key] == wanted)
+			return TRUE
+	return FALSE
+
+/// Checks that a monkey that picked its own chest to press lets go of it when a species change deletes the chest (hunt 54589).
+/datum/unit_test/room_test/monkey_ai_forgets_pressed_organ
+
+/datum/unit_test/room_test/monkey_ai_forgets_pressed_organ/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/monkey/controller = monkey.ai_controller
+	TEST_ASSERT(istype(controller), "The monkey has no monkey AI controller")
+	var/obj/item/organ/external/chest = monkey.get_organ(BODY_ZONE_CHEST)
+	TEST_ASSERT_NOTNULL(chest, "The monkey has no chest")
+
+	TEST_ASSERT(plan_monkey_until(controller, BB_MONKEY_CURRENT_PRESS_TARGET, chest), "The monkey never picked its own chest to press")
+	monkey.set_species(/datum/species/human, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
+	TEST_ASSERT(QDELETED(chest), "The species change did not delete the old chest")
+	if(controller.blackboard[BB_MONKEY_CURRENT_PRESS_TARGET] == chest)
+		TEST_FAIL("The monkey AI kept its deleted chest as the press target")
+	if(controller.current_movement_target == chest)
+		TEST_FAIL("The monkey AI kept its deleted chest as the movement target")
+	controller.CancelActions()
+
+/// Checks that a monkey forgets a deleted mob it picked to give an item to.
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_give_target
+
+/datum/unit_test/room_test/monkey_ai_forgets_deleted_give_target/Run()
+	var/mob/living/carbon/human/lesser/monkey/monkey = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/mob/living/carbon/human/lesser/monkey/receiver = allocate(/mob/living/carbon/human/lesser/monkey)
+	var/datum/ai_controller/monkey/controller = monkey.ai_controller
+	TEST_ASSERT(istype(controller), "The monkey has no monkey AI controller")
+	TEST_ASSERT(monkey.put_in_active_hand(allocate(/obj/item/screwdriver)), "The monkey could not take an item to give")
+
+	TEST_ASSERT(plan_monkey_until(controller, BB_MONKEY_CURRENT_GIVE_TARGET, receiver), "The monkey never picked the other monkey to give its item to")
+	qdel(receiver)
+	if(controller.blackboard[BB_MONKEY_CURRENT_GIVE_TARGET] == receiver)
+		TEST_FAIL("The monkey AI kept the deleted mob as its give target")
+	if(controller.current_movement_target == receiver)
+		TEST_FAIL("The monkey AI kept the deleted mob as its movement target")
+	controller.CancelActions()

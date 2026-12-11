@@ -383,12 +383,14 @@
 				R.check_and_add(chemical, reagent_target_amount, inject_amount)
 
 /obj/machinery/optable/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(!iscarbon(grabbed_thing))
-		return .
+		return FALSE
 	add_fingerprint(grabber)
-	if(buckle_mob(grabbed_thing, check_loc = FALSE))
-		mark_patient(potential_patient = grabbed_thing)
+	if(!buckle_mob(grabbed_thing, check_loc = FALSE))
+		return FALSE
+	mark_patient(potential_patient = grabbed_thing)
+	return TRUE
 
 /obj/machinery/optable/crowbar_act(mob/living/user, obj/item/tool)
 	. = ..()
