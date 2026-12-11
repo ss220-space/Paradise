@@ -1012,7 +1012,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 /obj/machinery/computer/rdconsole/proc/is_usb_printable_design(datum/design/design_data)
 	if(!design_data || !design_data.id)
 		return FALSE
-	return (design_data.build_type & (PROTOLATHE | IMPRINTER)) || ispath(design_data.build_path, /obj/item/gun) || ispath(design_data.build_path, /obj/item/ammo_casing)
+	return !!(design_data.build_type & (PROTOLATHE | IMPRINTER))
 
 /obj/machinery/computer/rdconsole/proc/usb_find_design(design_id)
 	if(!files || !design_id)
@@ -1024,26 +1024,49 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		design_data = files.known_designs[searched_design_id]
 		if(!is_usb_printable_design(design_data))
 			continue
-		if(lowertext(design_data.id) == search_query || lowertext(design_data.build_object_name) == search_query)
+		if(lowertext(design_data.id) == search_query || lowertext(design_data.build_object_name) == search_query || lowertext(design_data.name) == search_query)
 			return design_data
 
 	return null
 
 /obj/machinery/computer/rdconsole/proc/usb_get_all_designs()
 	if(!files)
-		return list("ids" = list(), "named" = list())
+		return list()
 
-	var/list/all_ids = list()
-	var/list/named_designs = list()
+	var/list/all_designs = list()
 	var/datum/design/design_info
 	for(var/cached_design_id in files.known_designs)
 		design_info = files.known_designs[cached_design_id]
 		if(!is_usb_printable_design(design_info))
 			continue
-		all_ids += design_info.id
-		named_designs += (design_info.build_object_name || design_info.name || design_info.id)
+		var/design_title = design_info.build_object_name || design_info.name || design_info.id
+		all_designs += design_title
 
-	return list("ids" = all_ids, "named" = named_designs)
+	return all_designs
+
+/obj/machinery/computer/rdconsole/proc/usb_get_missing_resources(obj/machinery/r_n_d/machine, datum/design/target_design)
+	var/list/missing = list()
+	if(QDELETED(machine) || !istype(target_design))
+		return ""
+
+	var/coeff = machine.efficiency_coeff
+	for(var/mat_id in target_design.materials)
+		var/needed = target_design.materials[mat_id] * coeff
+		var/available = machine.materials ? machine.materials.amount(mat_id) : 0
+		if(available < needed)
+			var/deficit = CEILING(needed - available, 1)
+			missing += "[CallMaterialName(mat_id)]: [deficit]"
+
+	for(var/reagent_id in target_design.reagents_list)
+		var/needed_reagent = target_design.reagents_list[reagent_id] * coeff
+		var/available_reagent = machine.reagents ? machine.reagents.get_reagent_amount(reagent_id) : 0
+		if(available_reagent < needed_reagent)
+			var/datum/reagent/reagent_proto = GLOB.chemical_reagents_list[reagent_id]
+			var/reagent_name = reagent_proto ? reagent_proto.name : "[reagent_id]"
+			var/reagent_deficit = CEILING(needed_reagent - available_reagent, 0.1)
+			missing += "[reagent_name]: [reagent_deficit]"
+
+	return jointext(missing, ", ")
 
 /obj/machinery/computer/rdconsole/proc/usb_recycle_item(obj/item/recycled_item)
 	if(QDELETED(linked_destroy) || linked_destroy.busy)
@@ -1066,7 +1089,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	linked_destroy.busy = TRUE
 	flick("[linked_destroy.base_icon_state]_insert", linked_destroy)
 	var/tech_upgraded = finish_destroyer(temp_tech, user = null)
-	addtimer(CALLBACK(linked_destroy, TYPE_PROC_REF(/obj/machinery/r_n_d/destructive_analyzer, reset_processing)), 1 SECONDS)
 	return tech_upgraded
 
 /obj/machinery/computer/rdconsole/ui_data(mob/user)

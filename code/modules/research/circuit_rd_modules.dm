@@ -43,7 +43,6 @@
 	var/datum/port/output/output_error
 	var/datum/port/output/output_design
 	var/datum/port/output/output_all_designs
-	var/datum/port/output/output_named_designs
 
 /obj/item/circuit_component/rd_search/populate_ports()
 	input_id = add_input_port("ID Чертежа", PORT_TYPE_STRING)
@@ -52,16 +51,13 @@
 	output_found = add_output_port("Чертеж найден", PORT_TYPE_SIGNAL)
 	output_error = add_output_port("Ошибка поиска", PORT_TYPE_SIGNAL)
 	output_design = add_output_port("Выход чертежа", PORT_TYPE_DATUM)
-	output_all_designs = add_output_port("Список доступных ID чертежей", PORT_TYPE_LIST(PORT_TYPE_STRING))
-	output_named_designs = add_output_port("Список названий чертежей", PORT_TYPE_LIST(PORT_TYPE_STRING))
+	output_all_designs = add_output_port("Список доступных чертежей", PORT_TYPE_LIST(PORT_TYPE_STRING))
 
 /obj/item/circuit_component/rd_search/trigger_component()
 	if(!ensure_console())
 		return ..()
 
-	var/list/designs_data = attached_console.usb_get_all_designs()
-	output_all_designs.set_output(designs_data["ids"])
-	output_named_designs.set_output(designs_data["named"])
+	output_all_designs.set_output(attached_console.usb_get_all_designs())
 
 	if(input_search.value)
 		input_search.value = null
@@ -89,6 +85,7 @@
 		output_found.set_output(COMPONENT_SIGNAL)
 	else
 		output_error.set_output(COMPONENT_SIGNAL)
+
 /obj/item/circuit_component/rd_lathe
 	parent_type = /obj/item/circuit_component/rd_base
 	display_name = "Интерфейс Печати НИО"
@@ -101,6 +98,7 @@
 	var/datum/port/output/output_printed
 	var/datum/port/output/output_error
 	var/datum/port/output/output_item
+	var/datum/port/output/output_missing_resources
 
 	var/obj/item/held_item
 	var/datum/design/last_printed_design
@@ -113,6 +111,7 @@
 	output_printed = add_output_port("Предмет распечатан", PORT_TYPE_SIGNAL)
 	output_error = add_output_port("Ошибка печати", PORT_TYPE_SIGNAL)
 	output_item = add_output_port("Предмет хранения", PORT_TYPE_DATUM)
+	output_missing_resources = add_output_port("Нехватка ресурсов", PORT_TYPE_STRING)
 
 /obj/item/circuit_component/rd_lathe/Destroy()
 	held_item = null
@@ -139,7 +138,6 @@
 		execute_eject()
 
 	return ..()
-
 /obj/item/circuit_component/rd_lathe/proc/eject_held_item()
 	if(!held_item)
 		return FALSE
@@ -159,6 +157,7 @@
 /obj/item/circuit_component/rd_lathe/proc/execute_print()
 	output_printed.set_output(null)
 	output_error.set_output(null)
+	output_missing_resources.set_output(null)
 
 	if(!ensure_console())
 		output_error.set_output(COMPONENT_SIGNAL)
@@ -176,6 +175,12 @@
 		target_machine = attached_console.linked_imprinter
 
 	if(QDELETED(target_machine) || target_machine.busy)
+		output_error.set_output(COMPONENT_SIGNAL)
+		return
+
+	var/missing = attached_console.usb_get_missing_resources(target_machine, target_design)
+	if(missing)
+		output_missing_resources.set_output(missing)
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
@@ -199,6 +204,7 @@
 	output_item.set_output(held_item)
 	desc = "Модуль печати. Хранящийся предмет: [held_item.name]"
 	output_printed.set_output(COMPONENT_SIGNAL)
+
 /obj/item/circuit_component/rd_destructor
 	parent_type = /obj/item/circuit_component/rd_base
 	display_name = "Интерфейс Деконструктора НИО"
@@ -211,6 +217,12 @@
 	var/datum/port/output/output_error
 	var/datum/port/output/output_item_inserted
 
+	var/obj/machinery/r_n_d/destructive_analyzer/tracked_destroyer
+
+/obj/item/circuit_component/rd_destructor/Destroy()
+	tracked_destroyer = null
+	return ..()
+
 /obj/item/circuit_component/rd_destructor/populate_ports()
 	input_item = add_input_port("Предмет разбора", PORT_TYPE_DATUM)
 	input_recycle = add_input_port("Разбор объекта", PORT_TYPE_SIGNAL)
@@ -219,14 +231,30 @@
 	output_error = add_output_port("Провал изучений", PORT_TYPE_SIGNAL)
 	output_item_inserted = add_output_port("Предмет загружен", PORT_TYPE_SIGNAL)
 
+/obj/item/circuit_component/rd_destructor/proc/update_destroyer_tracking()
+	var/obj/machinery/r_n_d/destructive_analyzer/current_destroyer = attached_console?.linked_destroy
+	if(tracked_destroyer == current_destroyer)
+		return
+	if(tracked_destroyer)
+		UnregisterSignal(tracked_destroyer, COMSIG_ATOM_ENTERED)
+		tracked_destroyer = null
+	if(current_destroyer)
+		tracked_destroyer = current_destroyer
+		RegisterSignal(tracked_destroyer, COMSIG_ATOM_ENTERED, PROC_REF(on_destroyer_entered))
+
+/obj/item/circuit_component/rd_destructor/ensure_console()
+	. = ..()
+	if(.)
+		update_destroyer_tracking()
+
 /obj/item/circuit_component/rd_destructor/connect_console(obj/machinery/computer/rdconsole/console)
 	. = ..()
-	if(attached_console?.linked_destroy)
-		RegisterSignal(attached_console.linked_destroy, COMSIG_ATOM_ENTERED, PROC_REF(on_destroyer_entered))
+	update_destroyer_tracking()
 
 /obj/item/circuit_component/rd_destructor/disconnect_console()
-	if(attached_console?.linked_destroy)
-		UnregisterSignal(attached_console.linked_destroy, COMSIG_ATOM_ENTERED)
+	if(tracked_destroyer)
+		UnregisterSignal(tracked_destroyer, COMSIG_ATOM_ENTERED)
+		tracked_destroyer = null
 	return ..()
 
 /obj/item/circuit_component/rd_destructor/trigger_component()

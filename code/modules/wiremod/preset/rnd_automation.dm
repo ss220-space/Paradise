@@ -24,7 +24,7 @@
 	cell = new /obj/item/stock_parts/cell/super(src)
 
 	toggler = create_component(/obj/item/circuit_component/compare/toggle, 40, 200)
-	say_warn = create_component(/obj/item/circuit_component/speech, 240, 100, list("Сообщение" = "Перед повторным нажатием, загрузите ресурсы и разберите toolbox и welding_tool"))
+	say_warn = create_component(/obj/item/circuit_component/speech, 240, 100, list("Сообщение" = "Перед повторным нажатием, загрузите ресурсы и разберите toolbox и welding tool"))
 	say_start = create_component(/obj/item/circuit_component/speech, 40, 340, list("Сообщение" = "Запуск списка!"))
 	delay_start_loop = create_component(/obj/item/circuit_component/delay, 40, 460, list("Задержка" = 1))
 	splitter = create_component(/obj/item/circuit_component/split, 40, 580)
@@ -54,7 +54,7 @@
 	connect_ports(toggler, toggler.true, say_warn, "Вызов")
 	connect_ports(toggler, toggler.false, say_start, "Вызов")
 	connect_ports(say_start, "Вызвано", delay_start_loop, delay_start_loop.trigger)
-	connect_ports(delay_start_loop, delay_start_loop.output, splitter, "Вызов")
+	connect_ports(delay_start_loop, "Вызвано", splitter, "Вызов")
 	connect_ports(splitter, "Вызвано", loop, loop.reset_index)
 
 /obj/item/integrated_circuit/loaded/rnd_automation/proc/create_component(component_type, position_x, position_y, list/initial_inputs)
@@ -76,7 +76,6 @@
 /obj/item/integrated_circuit/loaded/rnd_automation/ui_interact(mob/user, datum/tgui/ui)
 	try_wire()
 	return ..()
-
 /obj/item/integrated_circuit/loaded/rnd_automation/proc/try_wire()
 	if(wiring_done || !attached_components)
 		return
@@ -123,3 +122,55 @@
 	. = ..()
 	if(. && !wiring_done)
 		try_wire()
+
+/obj/item/integrated_circuit/loaded/rnd_automation/remove_component(obj/item/circuit_component/to_remove)
+	if(to_remove == say_start)
+		say_start = null
+	else if(to_remove == say_tech)
+		say_tech = null
+	else if(to_remove == say_fail)
+		say_fail = null
+	else if(to_remove == say_done)
+		say_done = null
+	else if(to_remove == say_warn)
+		say_warn = null
+	else if(to_remove == say_mid_msg)
+		say_mid_msg = null
+	else if(to_remove == loop)
+		loop = null
+	else if(to_remove == splitter)
+		splitter = null
+	else if(to_remove == toggler)
+		toggler = null
+	else if(to_remove == delay_start_loop)
+		delay_start_loop = null
+	else if(to_remove == delay_search_pre)
+		delay_search_pre = null
+	else if(to_remove == delay_tech_1)
+		delay_tech_1 = null
+	else if(to_remove == delay_tech_2)
+		delay_tech_2 = null
+	else if(to_remove == delay_fail_post)
+		delay_fail_post = null
+
+	if(istype(to_remove, /obj/item/circuit_component/rd_base) || istype(to_remove, /obj/item/circuit_component/bot))
+		wiring_done = FALSE
+
+	return ..()
+
+/obj/item/integrated_circuit/loaded/rnd_automation/Destroy()
+	say_start = null
+	say_tech = null
+	say_fail = null
+	say_done = null
+	say_warn = null
+	say_mid_msg = null
+	loop = null
+	splitter = null
+	toggler = null
+	delay_start_loop = null
+	delay_search_pre = null
+	delay_tech_1 = null
+	delay_tech_2 = null
+	delay_fail_post = null
+	return ..()
