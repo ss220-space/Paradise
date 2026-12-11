@@ -267,6 +267,7 @@ GLOBAL_ALIST_EMPTY(reftracker_skip_typecache_b)
 
 #undef REFSEARCH_RECURSE_LIMIT
 
+#ifndef LIVE_REFERENCE_HUNT
 ADMIN_VERB(find_refs, R_DEBUG, "Find References", "Find references.", ADMIN_CATEGORY_DEBUG)
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_DATUM, VERB_ARG_SOURCE_WORLD, /datum)
 	target.find_references()
@@ -287,6 +288,7 @@ ADMIN_VERB(qdel_then_find_references, R_DEBUG, "qdel() then Find References", "q
 ADMIN_VERB(qdel_then_if_fail_find_references, R_DEBUG, "qdel() then Find References if GC failure", "qdel() then Find References if GC failure", ADMIN_CATEGORY_DEBUG)
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_DATUM, VERB_ARG_SOURCE_WORLD, /datum)
 	qdel_and_find_ref_if_fail(target, TRUE)
+#endif
 
 #endif
 

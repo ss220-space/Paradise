@@ -15,7 +15,7 @@ Applies to `code/tests/`. The repo-wide rules are in the root [`AGENTS.md`](../.
 - Leave no state behind: delete what you made with `new` yourself, restore any global, config or subsystem value you changed, and don't depend on another test's leftovers.
 - Unit tests can't create a `/client`, and there is no mock client. To test code that holds client references, use stand-in datums with the same vars; see [`test_hard_delete_client_refs.dm`](test_hard_delete_client_refs.dm).
 - Stand-in datums have no `Destroy()` that clears their links, so test objects linked to one another (a stand-in mob's `client`, a stand-in tgui's `user`) stay linked after `qdel()`. Set those links to `null` before the `qdel()` calls, or the `gc_failures` test reports them as failing to garbage collect.
-- To prove no reference is left, compare `refcount(thing)` against a baseline taken before the code under test runs (same file).
+- To prove no reference is left, compare `refcount(thing)` against a baseline taken before the code under test runs (same file). Take the baseline after the whole setup, not in the statement right after `new`: there it read one higher than later and hid a reference the census kept ([`test_world_topic_listcensus.dm`](test_world_topic_listcensus.dm), cause unchecked). When you know which object could keep the reference, also scan its vars and lists for it.
 - A bug fix should come with a test that fails without the fix.
 
 ## Running

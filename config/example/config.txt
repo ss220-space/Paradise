@@ -242,6 +242,13 @@ GHOST_INTERACTION
 ## Password used for authorizing external tools via world/Topic.
 #COMMS_PASSWORD
 
+## Key of the vv world topic, which reads one var of an object from the server's own shell (127.0.0.1 only).
+## Leave it unset to turn the topic off. Use a key different from COMMS_PASSWORD: the topic refuses the comms key.
+#TOPIC_VV_KEY
+
+## Uncomment to let the vv world topic also set vars of subsystems (numbers and text only). Every set is told to admins.
+#TOPIC_VV_SET
+
 ## Expected round length in minutes
 EXPECTED_ROUND_LENGTH 120
 
@@ -504,6 +511,15 @@ REQUEST_INTERNET_ALLOWED youtube\.com\/watch?v=,youtu\.be\/,soundcloud\.com\/,ba
 
 ## Enable the replay demo recording subsystem
 #DEMOS_ENABLED
+
+## Uncomment to turn on the live reference hunt (needs a build with LIVE_REFERENCE_HUNT in code/_compile_options.dm).
+## Nothing is searched until an admin raises SSgarbage.max_hunted_types (or the gchunt world topic does) or SSgarbage.max_client_checks.
+## Results go to gc_debug.log in the round's log folder.
+#LIVE_REFERENCE_HUNT
+
+## Seconds an object that failed to garbage collect waits in the hard delete queue before it is hard deleted. Default: GC_DEL_QUEUE in code/__DEFINES/qdel.dm (10).
+## A wait longer than a round (such as 99999) turns hard deletes off: failed objects stay in memory until the restart, and the live reference hunt can search each of them in turn.
+#HARD_DELETE_WAIT 10
 
 ### INITIALIZATION SETTINGS ###
 ## This section contains settings directly affecting initializing progress. Uncomment these to make your world load faster.
