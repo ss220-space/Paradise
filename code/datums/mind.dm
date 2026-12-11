@@ -1684,13 +1684,9 @@
 
 			if("initialdna")
 				var/datum/antagonist/changeling/cling = has_antag_datum(/datum/antagonist/changeling)
-				if(!cling || !length(cling.absorbed_dna))
+				if(!cling?.reset_to_first_dna())
 					to_chat(usr, span_warning("Resetting DNA failed!"))
 				else
-					current.dna = cling.absorbed_dna[1]
-					current.real_name = current.dna.real_name
-					current.UpdateAppearance()
-					current.check_genes()
 					log_admin("[key_name(usr)] has reset [key_name(current)]'s DNA")
 					message_admins("[key_name_admin(usr)] has reset [key_name_admin(current)]'s DNA")
 

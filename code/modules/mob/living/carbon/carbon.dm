@@ -501,12 +501,6 @@
 	if(!dna)
 		dna = new()
 
-/mob/living/carbon/proc/getDNA()
-	return dna
-
-/mob/living/carbon/proc/setDNA(datum/dna/newDNA)
-	dna = newDNA
-
 /mob/living/carbon/can_ventcrawl(obj/machinery/atmospherics/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
 	. = ..()
 	if(!. || !entering)

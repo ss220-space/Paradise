@@ -491,6 +491,19 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
 		absorbed_dna.Cut(1, 2)
 
 /**
+ * Gives the changeling's human body a copy of the first stored DNA, its species included, and keeps its flavor text.
+ * The stored record stays the changeling's own: the mob never holds it or its species instance.
+ *
+ * Returns TRUE when the body took the DNA, FALSE when there is no stored DNA or the body is not a human.
+ */
+/datum/antagonist/changeling/proc/reset_to_first_dna()
+	var/mob/living/carbon/human/body = owner?.current
+	if(!ishuman(body) || !length(absorbed_dna))
+		return FALSE
+	body.change_dna(absorbed_dna[1], include_species_change = TRUE, keep_flavor_text = TRUE)
+	return TRUE
+
+/**
  * Returns TRUE if the changeling can absorb the target mob's DNA.
  *
  * Arguments:

@@ -253,6 +253,8 @@ SUBSYSTEM_DEF(title)
 		return
 
 	winset(viewer, "title_browser", "is-disabled=false;is-visible=true")
+	viewer.title_screen_shown = TRUE
+	viewer.update_skin_visibility()
 
 	var/datum/asset/lobby_asset = get_asset_datum(/datum/asset/simple/lobby)
 	var/datum/asset/fontawesome = get_asset_datum(/datum/asset/simple/namespaced/fontawesome)
@@ -271,6 +273,8 @@ SUBSYSTEM_DEF(title)
 
 	if(viewer.mob)
 		winset(viewer, "title_browser", "is-disabled=true;is-visible=false")
+	viewer.title_screen_shown = FALSE
+	viewer.update_skin_visibility()
 
 /**
  * Get the HTML of title screen.
