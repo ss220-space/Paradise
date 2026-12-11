@@ -4,7 +4,6 @@
 	var/tags = 0
 	var/description = ""
 	var/datum/reagents/holder = null
-	var/reagent_state = SOLID
 	var/list/data = null
 	var/volume = 0
 	var/metabolization_rate = REAGENTS_METABOLISM
@@ -255,13 +254,24 @@
 
 // Called every time reagent containers process.
 /datum/reagent/process()
-	if(!holder || holder.flags & REAGENT_NOREACT)
+	if(!holder || holder.flags & NO_REACT)
 		return FALSE
 	return TRUE
 
 // Called when the reagent container is hit by an explosion
 /datum/reagent/proc/on_ex_act(severity)
 	return
+
+/**
+ * Called in case of electrical current exposure, rapid heating or blunt force, things that would set off explosives and alike.
+ * Returning a SPARK_ACT_ flag will signal that an action has occurred as a result, for parent behavior and logging purposes.
+ *
+ * Arguments:
+ * * power_charge - If we were triggered from electric current, how much power was dumped into us?
+ * * spark_flags - Flags specific to the interaction, is it in an enclosed space, should we nerf common reagents, etc.
+ */
+/datum/reagent/proc/on_spark_act(power_charge = 0, spark_flags = NONE)
+	return NONE
 
 // Called if the reagent has passed the overdose threshold and is set to be triggering overdose effects
 /datum/reagent/proc/overdose_process(mob/living/M, severity)

@@ -1402,6 +1402,14 @@
 	result_amount = 7
 	mix_sound = 'sound/goonstation/misc/drinkfizz.ogg'
 
+/datum/chemical_reaction/moonlight_skuma
+	name = "Moon'drin"
+	id = "moonlight_skuma"
+	result = /datum/reagent/consumable/ethanol/moonlight_skuma
+	required_reagents = list(/datum/reagent/moonlin = 3, /datum/reagent/consumable/ethanol/vodka = 1, /datum/reagent/consumable/sugar = 1)
+	result_amount = 5
+	mix_sound = 'sound/goonstation/misc/drinkfizz.ogg'
+
 /datum/chemical_reaction/blue_moondrin
 	name = "Iluk Blue Moon'drin"
 	id = "blue_moondrin"

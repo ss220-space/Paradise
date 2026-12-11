@@ -1,0 +1,2 @@
+/obj/item/reagent_containers/cup/beaker/waterbottle/@SUBTYPES : /obj/item/reagent_containers/cup/glass/waterbottle/@SUBTYPES {@OLD}
+/obj/machinery/bottler : @DELETE

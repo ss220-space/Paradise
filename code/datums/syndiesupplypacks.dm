@@ -1938,16 +1938,6 @@ GLOBAL_LIST_INIT(all_syndie_supply_groups, list(SYNDIE_SUPPLY_EMERGENCY,SYNDIE_S
 	cost = 100
 	containername = "beekeeper suits"
 
-//Bottler
-/datum/syndie_supply_packs/organic/bottler
-	name = "Brewing Buddy Bottler Unit"
-	contains = list(
-		/obj/machinery/bottler,
-		/obj/item/wrench,
-	)
-	cost = 350
-	containername = "bottler crate"
-
 //////////////////////////////////////////////////////////////////////////////
 //////////////////////////// Materials ///////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
