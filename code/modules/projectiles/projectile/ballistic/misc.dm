@@ -24,8 +24,7 @@
 	speed = 0.4
 	damage = 20
 	armour_penetration = 5
-	ricochets_max = 3
-	ricochet_chance = 50
+	ricochet_chance = 25
 
 /obj/projectile/bullet/gauss/get_ru_names()
 	return alist(
@@ -40,3 +39,6 @@
 /obj/projectile/bullet/gauss/burst
 	icon_state = "gaussweak"
 	damage = 5
+	armour_penetration = 0
+	ricochets_max = 3
+	ricochet_chance = 50
