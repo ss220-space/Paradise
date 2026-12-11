@@ -56,7 +56,7 @@
 
 	check_changed_after_init()
 
-/// Which kind of turf a sample is, so each z-level contributes some of every kind it has
+/// Which kind of turf a sample is, so the grid samples on each z-level spread over the kinds it meets
 /datum/unit_test/atmos_setup_gate_loaded_tiles/proc/sample_kind(turf/tile)
 	if(tile.blocks_air)
 		return "blocks air"
@@ -148,6 +148,7 @@
 
 /// Reads MILLA tiles and the turfs' connectivity at one instant, between MILLA ticks
 /datum/milla_safe/atmos_setup_gate_reader
+	/// Set once on_run() has read every turf
 	var/done = FALSE
 	/// Turf -> its raw MILLA tile
 	var/list/tiles = list()
@@ -162,14 +163,20 @@
 		connectivity[tile] = tile.private_unsafe_recalculate_atmos_connectivity()
 	done = TRUE
 
-/// A turf exposed to an environment that was bound to its air before `SSair.setup_turfs()` loaded it, and one changed after init, both read the environment's air once MILLA ticks.
+/// A turf change with the gate closed leaves MILLA's tile alone, and a turf exposed to an environment that was bound to its air before `SSair.setup_turfs()` loaded it, and one changed after init, both read the environment's air once MILLA ticks.
 /datum/unit_test/atmos_setup_gate_bound_env_air
 	/// Reserved block that holds the test turfs
 	var/datum/turf_reservation/reservation
+	/// The callback that changes a reserved turf, cancelled when the test stops waiting for it
+	var/datum/milla_safe/atmos_setup_gate_bind_before_setup/binder
 
 /datum/unit_test/atmos_setup_gate_bound_env_air/Destroy()
 	// The binder closes the gate for its callback; reopen it even if the callback runtimed.
 	SSair.turfs_loaded = TRUE
+	// A late callback must not change a turf the released reservation may have handed out again.
+	if(binder)
+		binder.cancelled = TRUE
+		binder = null
 	QDEL_NULL(reservation)
 	return ..()
 
@@ -180,12 +187,13 @@
 	var/turf/bound_before_setup = locate(bottom_left.x, bottom_left.y, bottom_left.z)
 	var/turf/changed_after_init = locate(bottom_left.x + 1, bottom_left.y, bottom_left.z)
 
-	var/datum/milla_safe/atmos_setup_gate_bind_before_setup/binder = new()
+	binder = new()
 	binder.invoke_async(bound_before_setup)
 	var/deadline = world.time + 30 SECONDS
 	UNTIL(binder.done || world.time > deadline)
 	TEST_ASSERT(binder.done, "the bind before setup did not run")
 	bound_before_setup = binder.changed
+	check_gate_held(binder.before, binder.after_closed_change)
 
 	changed_after_init = changed_after_init.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
 
@@ -198,6 +206,21 @@
 	check_air(bound_before_setup, environment, "bound before setup")
 	check_air(changed_after_init, environment, "changed after init")
 
+/// Fails unless MILLA kept the wall's tile through a turf change made while the gate was closed
+/datum/unit_test/atmos_setup_gate_bound_env_air/proc/check_gate_held(list/before, list/after_closed_change)
+	// Without a difference from the exposed turf's values the comparison below would prove nothing.
+	TEST_ASSERT_NOTEQUAL(before[MILLA_INDEX_ATMOS_MODE], ATMOS_MODE_EXPOSED_TO_ENVIRONMENT, "the wall's MILLA mode")
+	TEST_ASSERT(before[MILLA_INDEX_AIRTIGHT_DIRECTIONS], "the wall has no airtight directions in MILLA")
+	var/list/fields = list(
+		"mode" = MILLA_INDEX_ATMOS_MODE,
+		"airtight directions" = MILLA_INDEX_AIRTIGHT_DIRECTIONS,
+	)
+	for(var/field in fields)
+		var/index = fields[field]
+		if(after_closed_change[index] != before[index])
+			TEST_FAIL("a turf change with the gate closed wrote MILLA [field] [after_closed_change[index]] over the wall's [before[index]]")
+
+/// Fails unless the turf's air holds the environment's gases and temperature; `label` names the turf in the failure
 /datum/unit_test/atmos_setup_gate_bound_env_air/proc/check_air(turf/tile, datum/gas_mixture/environment, label)
 	var/datum/gas_mixture/air = tile.get_air()
 	var/list/messages = list()
@@ -211,18 +234,33 @@
 	if(length(messages))
 		TEST_FAIL("[label] ([tile.type]): get_air() does not read the environment:\n[jointext(messages, "\n")]")
 
-/// Turns a turf into one exposed to an environment and binds its air the way map loading does before SSair loads the turfs, then loads it
+/// Turns a turf into a wall, then into a turf exposed to an environment, and binds its air the way map loading does before SSair loads the turfs, then loads it
 /datum/milla_safe/atmos_setup_gate_bind_before_setup
+	/// Set once on_run() has finished
 	var/done = FALSE
+	/// Set when the test is deleted, so a late run leaves the turf alone
+	var/cancelled = FALSE
 	/// The turf after the change
 	var/turf/changed
+	/// Raw MILLA tile of the wall, written with the gate open
+	var/list/before
+	/// Raw MILLA tile right after the change to the exposed turf, with the gate closed
+	var/list/after_closed_change
 
 /datum/milla_safe/atmos_setup_gate_bind_before_setup/on_run(turf/tile)
+	if(cancelled)
+		return
+	// Inside this callback MILLA calls run at once, so the wall's tile is written before the next line.
+	var/turf/wall = tile.ChangeTurf(/turf/simulated/wall)
+	before = new /list(MILLA_TILE_SIZE)
+	get_tile_atmos(wall, before)
 	var/was_loaded = SSair.turfs_loaded
 	// Nothing else runs while this callback holds MILLA, so no other turf change misses its setup.
 	SSair.turfs_loaded = FALSE
-	changed = tile.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
+	changed = wall.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
 	changed.get_air()
+	after_closed_change = new /list(MILLA_TILE_SIZE)
+	get_tile_atmos(changed, after_closed_change)
 	SSair.setup_turfs(changed, changed)
 	SSair.turfs_loaded = was_loaded
 	done = TRUE
