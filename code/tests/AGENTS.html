@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="../../"><link rel="stylesheet" href="dmdoc.css"><title>code/tests/AGENTS.md - SS1984</title></head><body><header><a href="index.html">SS1984</a> - <a href="index.html#modules">Modules</a> - <a href="index.html#types">Types</a></header><main><h1>Unit tests <aside>code/tests/AGENTS.md</aside> <a href="https://github.com/ss220-space/Paradise/blob/f722ada900a81e393b47ae754ab5cc17e7a8eb99/code/tests/AGENTS.md"><img src="git.png" width="16" height="16" title="code/tests/AGENTS.md"></a></h1><table class="summary" cellspacing="0"><tr><td colspan="2"><p>Applies to <code>code/tests/</code>. The repo-wide rules are in the root <a href="../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<h2 id="layout">Layout</h2>
+<ul>
+<li>One topic per file, <code>code/tests/test_&lt;name&gt;.dm</code>, flat in this folder. A file may hold several related tests.</li>
+<li>Add <code>#include &quot;test_&lt;name&gt;.dm&quot;</code> to <a href="unit_tests.dm"><code>unit_tests.dm</code></a> inside <code>#ifdef UNIT_TESTS</code>, keeping the list roughly alphabetical. CI (<code>tools/ci/unticked_files.py</code>) fails a test file that isn't included.</li>
+<li>A test is <code>/datum/unit_test/&lt;name&gt;/Run()</code>. Assert with the macros from <a href="_unit_test.dm"><code>_unit_test.dm</code></a>: <code>TEST_ASSERT</code>, <code>TEST_ASSERT_EQUAL</code>, <code>TEST_ASSERT_NULL</code>, <code>TEST_FAIL</code> and the rest.</li>
+<li>A base type that holds shared setup for several tests and is not a test itself sets <code>abstract_type</code> to its own path; the runner skips abstract types (<code>valid_subtypesof()</code>).</li>
+</ul>
+<h2 id="writing-a-test">Writing a test</h2>
+<ul>
+<li>Create atoms with <code>allocate(type, ...)</code>: it places them in the test area and deletes them when the test ends. It refuses to run after the create-and-destroy test (<code>TEST_CREATE_AND_DESTROY</code> priority).</li>
+<li>Leave no state behind: delete what you made with <code>new</code> yourself, restore any global, config or subsystem value you changed, and don't depend on another test's leftovers.</li>
+<li>Unit tests can't create a <code>/client</code>, and there is no mock client. To test code that holds client references, use stand-in datums with the same vars; see <a href="test_hard_delete_client_refs.dm"><code>test_hard_delete_client_refs.dm</code></a>.</li>
+<li>Stand-in datums have no <code>Destroy()</code> that clears their links, so test objects linked to one another (a stand-in mob's <code>client</code>, a stand-in tgui's <code>user</code>) stay linked after <code>qdel()</code>. Set those links to <code>null</code> before the <code>qdel()</code> calls, or the <code>gc_failures</code> test reports them as failing to garbage collect.</li>
+<li>To prove no reference is left, compare <code>refcount(thing)</code> against a baseline taken before the code under test runs (same file).</li>
+<li>A bug fix should come with a test that fails without the fix.</li>
+</ul>
+<h2 id="running">Running</h2>
+<ul>
+<li>CI <a href="../../.github/workflows/setup_build_artifact_unit_tests.yml">builds with <code>-DUNIT_TESTS -DCIBUILDING</code></a>, <a href="../../.github/workflows/run_unit_tests.yml">starts MySQL and validates the migrations</a>, then boots <code>test_tiny</code> against a fresh schema. <a href="../../tools/ci/run_server.sh">The CI runner</a> checks <code>data/clean_run.lk</code>.</li>
+<li>For a local run, build from the repo root with <code>BUILD.cmd -DLOCAL_UNIT_TESTS</code> on Windows or <code>tools/build/build.sh -DLOCAL_UNIT_TESTS</code> on Linux. That flag enables both unit and map tests. Run the resulting <code>paradise.dmb</code> with DreamDaemon from the repo root in trusted mode using your local server configuration. The regular server target depends on the build and can replace a test build if launched without its defines.</li>
+<li>Read the fresh <code>data/test_run-*.log</code> for the outcome and runtime failures. A marker from an earlier run can still exist. The <code>dm-test</code> target used by <code>bin/test.cmd</code> omits <code>UNIT_TESTS</code> by default and checks a different marker path.</li>
+<li>CI builds map tests separately with <a href="../../.github/workflows/setup_build_artifact_station_tests.yml"><code>-DMAP_TESTS</code></a>.</li>
+</ul></td></tr></table></main><footer>paradise.dme <a href="https://github.com/ss220-space/Paradise/tree/f722ada900a81e393b47ae754ab5cc17e7a8eb99">f722ada</a> (master220) — <a href="https://github.com/SpaceManiac/SpacemanDMM/blob/master/crates/dmdoc/README.md">dmdoc 1.11.0</a></footer></body></html>

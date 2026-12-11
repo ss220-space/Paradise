@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="../../"><link rel="stylesheet" href="dmdoc.css"><title>/datum/element/watery_tile - SS1984</title></head><body><header><a href="index.html">SS1984</a> - <a href="index.html#modules">Modules</a> - <a href="index.html#types">Types</a> — <a href="datum/element/watery_tile.html#var">Var Details</a> - <a href="datum/element/watery_tile.html#proc">Proc Details</a></header><main><h1>watery_tile <aside>/<a href="datum.html">datum</a>/<a href="datum/element.html">element</a>/<a href="datum/element/watery_tile.html">watery_tile</a></aside> <a href="https://github.com/ss220-space/Paradise/blob/f722ada900a81e393b47ae754ab5cc17e7a8eb99/code/datums/elements/watery_tile.dm#L1"><img src="git.png" width="16" height="16" title="code/datums/elements/watery_tile.dm 1"></a></h1><table class="summary" cellspacing="0"><tr><td colspan="2"><h2>Vars</h2></td></tr><tr><th><a href="datum/element/watery_tile.html#var/wet_dogs">wet_dogs</a></th><td>List of atoms that are present in this element's turfs</td></tr><tr><td colspan="2"><h2>Procs</h2></td></tr><tr><th><a href="datum/element/watery_tile.html#proc/knockdown_drowning_victim">knockdown_drowning_victim</a></th><td>Verifies valid drowning grab conditions and forces a standing victim into a horizontal position.</td></tr><tr><th><a href="datum/element/watery_tile.html#proc/on_grab_attack">on_grab_attack</a></th><td>Signal handler for <a href="code/__DEFINES/dcs/signals/signals_atom/signals_atom_attack.html#define/COMSIG_ATOM_GRAB_ATTACK" title="COMSIG_ATOM_GRAB_ATTACK">COMSIG_ATOM_GRAB_ATTACK</a> on watery turfs.
+Starts an asynchronous drowning sequence ([/datum/element/watery_tile/proc/dunk_in_water])
+if the grabber holds a living mob in at least a neck grab (<code>GRAB_NECK</code>) on this turf.</td></tr></table><h2 id="var">Var Details</h2><h3 id="var/wet_dogs"><aside class="declaration">var </aside>wet_dogs <aside>– /list/<a href="atom.html">atom</a>/<a href="atom/movable.html">movable</a></aside> <a href="https://github.com/ss220-space/Paradise/blob/f722ada900a81e393b47ae754ab5cc17e7a8eb99/code/datums/elements/watery_tile.dm#L4"><img src="git.png" width="16" height="16" title="code/datums/elements/watery_tile.dm 4"></a></h3><p>List of atoms that are present in this element's turfs</p><h2 id="proc">Proc Details</h2><h3 id="proc/knockdown_drowning_victim"><aside class="declaration">proc </aside>knockdown_drowning_victim<aside>(/<a href="turf.html">turf</a>/source, /<a href="mob.html">mob</a>/<a href="mob/living.html">living</a>/victim, /<a href="mob.html">mob</a>/<a href="mob/living.html">living</a>/grabber, time_to_knockdown, knockdown_time)  <a href="https://github.com/ss220-space/Paradise/blob/f722ada900a81e393b47ae754ab5cc17e7a8eb99/code/datums/elements/watery_tile.dm#L163"><img src="git.png" width="16" height="16" title="code/datums/elements/watery_tile.dm 163"></a></aside></h3><p>Verifies valid drowning grab conditions and forces a standing victim into a horizontal position.</p>
+<p>State changes:</p>
+<ul>
+<li>If the victim is not horizontal, performs a <code>do_after</code> delay and applies <code>KNOCKDOWN</code>
+and forced resting (<code>set_resting(TRUE, instant = TRUE)</code>).</li>
+</ul>
+<p>Arguments:</p>
+<ul>
+<li>source - The watery turf the victim must remain on.</li>
+<li>victim - The target mob to check or knock down.</li>
+<li>grabber - The mob maintaining the neck grab.</li>
+<li>time_to_knockdown - Duration of the <code>do_after</code> required to force a standing victim down.</li>
+<li>knockdown_time - Duration of the <code>KNOCKDOWN</code> effect applied upon success.</li>
+</ul>
+<p>Returns <code>TRUE</code> if the victim is validly grabbed on <code>source</code> and is already horizontal
+(or was successfully knocked down). Returns <code>FALSE</code> if participants are deleted, dead,
+out of <code>source</code>, the grab is lost/below <code>GRAB_NECK</code>, or the knockdown <code>do_after</code> fails.</p><h3 id="proc/on_grab_attack"><aside class="declaration">proc </aside>on_grab_attack<aside>(/<a href="turf.html">turf</a>/source, /<a href="mob.html">mob</a>/<a href="mob/living.html">living</a>/grabber, /<a href="atom.html">atom</a>/<a href="atom/movable.html">movable</a>/grabbed_thing)  <a href="https://github.com/ss220-space/Paradise/blob/f722ada900a81e393b47ae754ab5cc17e7a8eb99/code/datums/elements/watery_tile.dm#L85"><img src="git.png" width="16" height="16" title="code/datums/elements/watery_tile.dm 85"></a></aside></h3><p>Signal handler for <a href="code/__DEFINES/dcs/signals/signals_atom/signals_atom_attack.html#define/COMSIG_ATOM_GRAB_ATTACK" title="COMSIG_ATOM_GRAB_ATTACK">COMSIG_ATOM_GRAB_ATTACK</a> on watery turfs.
+Starts an asynchronous drowning sequence ([/datum/element/watery_tile/proc/dunk_in_water])
+if the grabber holds a living mob in at least a neck grab (<code>GRAB_NECK</code>) on this turf.</p>
+<p>Arguments:</p>
+<ul>
+<li>source - The watery turf being clicked with a grabbed target.</li>
+<li>grabber - The living mob performing the grab attack.</li>
+<li>grabbed_thing - The movable atom currently pulled by the grabber.</li>
+</ul>
+<p>Returns <code>FALSE</code> if the grab state is insufficient, the target is not living, or the victim
+is not located on <code>source</code> (allowing normal grab-pull movement to proceed).
+Returns <code>TRUE</code> if a drowning interaction is already active or successfully initiated,
+ensuring the grab attack click cooldown is applied.</p></main><footer>paradise.dme <a href="https://github.com/ss220-space/Paradise/tree/f722ada900a81e393b47ae754ab5cc17e7a8eb99">f722ada</a> (master220) — <a href="https://github.com/SpaceManiac/SpacemanDMM/blob/master/crates/dmdoc/README.md">dmdoc 1.11.0</a></footer></body></html>
