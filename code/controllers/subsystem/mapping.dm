@@ -156,6 +156,8 @@ SUBSYSTEM_DEF(mapping)
 	preloadTemplates()
 	// Load the station
 	loadStation()
+	// After loadStation(), which can replace map_datum with the configured map
+	preload_ruin_templates()
 	#ifndef SKIP_LAVALAND
 	if(!CONFIG_GET(flag/disable_lavaland) && !(map_datum.disables & DISABLE_LAVALAND))
 		loadLavaland()
@@ -358,6 +360,23 @@ SUBSYSTEM_DEF(mapping)
 	landmarks += subtypesof(/obj/effect/landmark/start)
 	for(var/mark in landmarks)
 		new mark(place)
+
+/**
+ * Creates the ruin templates of the kinds this round places.
+ *
+ * Each ruin template reads its map file to measure it, so a kind whose levels don't load is skipped.
+ */
+/datum/controller/subsystem/mapping/proc/preload_ruin_templates()
+	var/load_lava_ruins = FALSE
+	var/load_space_ruins = FALSE
+	#ifndef SKIP_LAVALAND
+	load_lava_ruins = !CONFIG_GET(flag/disable_lavaland) && !(map_datum.disables & DISABLE_LAVALAND)
+	#endif
+	#ifndef SKIP_SPACE_LEVELS
+	load_space_ruins = !CONFIG_GET(flag/disable_space_ruins) && !(map_datum.disables & DISABLE_SPACE_RUINS)
+	#endif
+	if(load_lava_ruins || load_space_ruins)
+		preloadRuinTemplates(load_lava_ruins, load_space_ruins)
 
 /datum/controller/subsystem/mapping/proc/loadStation()
 	if(CONFIG_GET(flag/load_no_station))

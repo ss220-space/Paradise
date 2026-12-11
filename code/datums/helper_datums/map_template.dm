@@ -120,11 +120,6 @@
 			var/datum/map_template/T = new(path = "[path][map]", rename = "[map]")
 			GLOB.map_templates[T.name] = T
 
-	// Each ruin template measures its map file, so only the kinds this round places are loaded.
-	var/load_lava_ruins = !CONFIG_GET(flag/disable_lavaland) && !(SSmapping.map_datum.disables & DISABLE_LAVALAND)
-	var/load_space_ruins = !CONFIG_GET(flag/disable_space_ruins) && !(SSmapping.map_datum.disables & DISABLE_SPACE_RUINS)
-	if(load_lava_ruins || load_space_ruins)
-		preloadRuinTemplates(load_lava_ruins, load_space_ruins)
 	preloadShelterTemplates()
 	preloadShuttleTemplates()
 	preloadBridgeTemplates()
