@@ -65,6 +65,7 @@
 				/obj/item/clothing/neck/cloak/toggle/owlwings = 10,
 				/obj/item/clothing/neck/cloak/toggle/owlwings/griffinwings = 10,
 				/obj/item/clothing/glasses/goldblue = 10,
+				/obj/item/clothing/accessory/tinselscarf = 10,
 			),
 		),
 		list(
