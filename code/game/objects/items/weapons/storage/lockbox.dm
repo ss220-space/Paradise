@@ -16,11 +16,19 @@
 	var/icon_closed = "lockbox"
 	var/icon_broken = "lockbox+b"
 
+/obj/item/storage/lockbox/Initialize(mapload)
+	. = ..()
+	sync_storage_lock()
+
 /obj/item/storage/lockbox/update_icon_state()
 	if(broken)
 		icon_state = icon_broken
 		return
 	icon_state = locked ? icon_locked : icon_closed
+
+/// The storage datum enforces the lock, so it has to follow the locked variable
+/obj/item/storage/lockbox/proc/sync_storage_lock()
+	atom_storage?.set_locked(locked ? STORAGE_FULLY_LOCKED : STORAGE_NOT_LOCKED)
 
 /obj/item/storage/lockbox/attackby(obj/item/I, mob/user, params)
 	if(user.a_intent == INTENT_HARM)	// to allow storing special items
@@ -40,6 +48,7 @@
 			return ATTACK_CHAIN_PROCEED
 
 		locked = !locked
+		sync_storage_lock()
 		update_icon()
 		if(locked)
 			to_chat(user, span_warning("You lock [src]!"))
@@ -88,6 +97,7 @@
 		return FALSE
 	broken = TRUE
 	locked = FALSE
+	sync_storage_lock()
 	desc = "It appears to be broken."
 	update_icon()
 	origin_tech = null //wipe out any origin tech if it's unlocked in any way so you can't double-dip tech levels at R&D.
@@ -204,6 +214,7 @@
 		return
 
 	locked = FALSE
+	sync_storage_lock()
 	broken = TRUE
 	update_icon(UPDATE_ICON_STATE)
 	origin_tech = null //wipe out any origin tech if it's unlocked in any way so you can't double-dip tech levels at R&D.

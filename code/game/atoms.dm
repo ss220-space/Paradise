@@ -278,6 +278,7 @@
 			selected_alternate_appearance.remove_atom_from_hud(src)
 
 	QDEL_NULL(reagents)
+	QDEL_NULL(atom_storage)
 
 	// Checking length(overlays) before cutting has significant speed benefits
 	if(length(overlays))
