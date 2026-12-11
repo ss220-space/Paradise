@@ -115,6 +115,11 @@
 /obj/effect/portal/jaunt_tunnel/can_teleport(atom/movable/movable, silent = FALSE)
 	if(!(obj_flags & EMAGGED) && ismegafauna(movable))
 		return FALSE
+
+	if(ishuman(movable))
+		var/mob/living_target = movable
+		if(HAS_MIND_TRAIT(living_target, TRAIT_ASH_WALKER))
+			return FALSE
 	return ..()
 
 /obj/effect/portal/jaunt_tunnel/teleport(atom/movable/movable)
