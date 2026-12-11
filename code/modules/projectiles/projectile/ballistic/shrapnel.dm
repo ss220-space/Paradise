@@ -71,3 +71,7 @@
 /obj/item/embedded/shrapnel/Initialize(mapload)
 	. = ..()
 	icon_state = pick("shrapnel1", "shrapnel2", "shrapnel3")
+
+/obj/projectile/shrapnel/flayer
+	damage = 1
+	range = 5
