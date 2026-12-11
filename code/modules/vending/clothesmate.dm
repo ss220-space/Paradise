@@ -76,7 +76,6 @@
 				/obj/item/clothing/gloves/fingerless = 2,
 				/obj/item/clothing/glasses/goldblue = 3,
 				/obj/item/clothing/accessory/wristwatch = 2,
-
 			),
 		),
 		list(
