@@ -1,88 +1,118 @@
+/*
+
+Passive gate is similar to the regular pump except:
+* It doesn't require power
+* Can not transfer low pressure to higher pressure (so it's more like a valve where you can control the flow)
+* Passes gas when output pressure lower than target pressure
+
+*/
+
 /obj/machinery/atmospherics/components/binary/passive_gate
-	//Tries to achieve target pressure at output (like a normal pump) except
-	//	Uses no power but can not transfer gases from a low pressure area to a high pressure area
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/passive_gate.dmi'
-	icon_state = "map"
-
+	icon_state = "passgate_map-3"
 	name = "passive gate"
-	desc = "A one-way air valve that does not require power"
-
+	desc = "A one-way air valve that does not require power. Passes gas when the output pressure is lower than the target pressure."
 	can_unwrench = TRUE
-
+	shift_underlay_only = FALSE
+	//interaction_flags_machine = INTERACT_MACHINE_OFFLINE | INTERACT_MACHINE_WIRES_IF_OPEN | INTERACT_MACHINE_ALLOW_SILICON | INTERACT_MACHINE_OPEN_SILICON
+	construction_type = /obj/item/pipe/directional
+	pipe_state = "passivegate"
+	use_power = NO_POWER_USE
+	light_mask_on = TRUE
+	light_mask_off = TRUE
+	///Set the target pressure the component should arrive to
 	var/target_pressure = ONE_ATMOSPHERE
 
-/obj/machinery/atmospherics/components/binary/passive_gate/update_icon_state()
-	..()
-	icon_state = "[on ? "on" : "off"]"
+/obj/machinery/atmospherics/components/binary/passive_gate/Initialize(mapload)
+	. = ..()
+	register_context()
 
-/obj/machinery/atmospherics/components/binary/passive_gate/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		add_underlay(T, node1, turn(dir, 180))
-		add_underlay(T, node2, dir)
+/obj/machinery/atmospherics/components/binary/passive_gate/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize target pressure"
+	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/atmospherics/components/binary/passive_gate/process_atmos(seconds)
+/obj/machinery/atmospherics/components/binary/passive_gate/click_ctrl(mob/user)
+	if(is_operational)
+		set_on(!on)
+		balloon_alert(user, "turned [on ? "on" : "off"]")
+		investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		return CLICK_ACTION_SUCCESS
+	return CLICK_ACTION_BLOCKING
+
+/obj/machinery/atmospherics/components/binary/passive_gate/click_alt(mob/user)
+	if(target_pressure == MAX_OUTPUT_PRESSURE)
+		return CLICK_ACTION_BLOCKING
+
+	target_pressure = MAX_OUTPUT_PRESSURE
+	investigate_log("was set to [target_pressure] kPa by [key_name(user)]", INVESTIGATE_ATMOS)
+	balloon_alert(user, "pressure output set to [target_pressure] kPa")
+	update_appearance(UPDATE_ICON)
+	return CLICK_ACTION_SUCCESS
+
+/obj/machinery/atmospherics/components/binary/passive_gate/update_icon_nopipes()
+	var/new_icon_state = "passgate_[on && is_operational ? "on" : "off"]-[set_overlay_offset(piping_layer)]"
+	var/old_icon_state = icon_state
+	icon_state = new_icon_state
+	if(new_icon_state != old_icon_state)
+		update_appearance(UPDATE_OVERLAYS)
+
+/obj/machinery/atmospherics/components/binary/passive_gate/process_atmos()
 	if(!on)
-		return FALSE
+		return
 
-	var/output_starting_pressure = air2.return_pressure()
-	var/input_starting_pressure = air1.return_pressure()
+	var/datum/gas_mixture/input_air = airs[1]
+	var/datum/gas_mixture/output_air = airs[2]
+	var/datum/gas_mixture/output_pipenet_air = parents[2].air
 
-	if(output_starting_pressure >= min(target_pressure,input_starting_pressure-10))
-		//No need to pump gas if target is already reached or input pressure is too low
-		//Need at least 10 KPa difference to overcome friction in the mechanism
-		return TRUE
+	if(input_air.release_gas_to(output_air, target_pressure, output_pipenet_air = output_pipenet_air))
+		update_parents()
 
-	//Calculate necessary moles to transfer using PV = nRT
-	if((air1.total_moles() > 0) && (air1.temperature() > 0))
-		var/pressure_delta = min(target_pressure - output_starting_pressure, (input_starting_pressure - output_starting_pressure)/2)
-		//Can not have a pressure delta that would cause output_pressure > input_pressure
+/obj/machinery/atmospherics/components/binary/passive_gate/relaymove(mob/living/user, direction)
+	if(!on || direction != dir)
+		return
+	return ..()
 
-		var/transfer_moles = pressure_delta * air2.volume / (air1.temperature() * R_IDEAL_GAS_EQUATION)
+/obj/machinery/atmospherics/components/binary/passive_gate/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AtmosPump", name)
+		ui.open()
 
-		//Actually transfer the gas
-		var/datum/gas_mixture/removed = air1.remove(transfer_moles)
-		air2.merge(removed)
-
-		parent1.update = TRUE
-
-		parent2.update = TRUE
-	return TRUE
-
-/obj/machinery/atmospherics/components/binary/passive_gate/get_data()
-	var/list/data = list(
-		"name" = name,
-		"machine_type" = "AGP",
-		"uid" = UID(),
-		"power" = on,
-		"target_output" = target_pressure
-	)
-
+/obj/machinery/atmospherics/components/binary/passive_gate/ui_data()
+	var/data = list()
+	data["on"] = on
+	data["pressure"] = round(target_pressure)
+	data["max_pressure"] = round(MAX_OUTPUT_PRESSURE)
 	return data
 
-/obj/machinery/atmospherics/components/binary/passive_gate/update_params(list/params)
-	var/old_on = on //for logging
-
-	if("power" in params)
-		on = params["power"]
-
-	if("power_toggle" in params)
-		on = !on
-
-	if("set_output_pressure" in params)
-		target_pressure = clamp(
-			params["set_output_pressure"],
-			0,
-			ONE_ATMOSPHERE * 50
-		)
-
-	if(on != old_on)
-		investigate_log("was turned [on ? "on" : "off"] by a remote signal", INVESTIGATE_ATMOS)
-
+/obj/machinery/atmospherics/components/binary/passive_gate/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	switch(action)
+		if("power")
+			on = !on
+			investigate_log("was turned [on ? "on" : "off"] by [key_name(usr)]", INVESTIGATE_ATMOS)
+			. = TRUE
+		if("pressure")
+			var/pressure = params["pressure"]
+			if(pressure == "max")
+				pressure = MAX_OUTPUT_PRESSURE
+				. = TRUE
+			else if(text2num(pressure) != null)
+				pressure = text2num(pressure)
+				. = TRUE
+			if(.)
+				target_pressure = clamp(pressure, 0, ONE_ATMOSPHERE * 100)
+				investigate_log("was set to [target_pressure] kPa by [key_name(usr)]", INVESTIGATE_ATMOS)
 	update_appearance(UPDATE_ICON)
+
+/obj/machinery/atmospherics/components/binary/passive_gate/can_unwrench(mob/user)
+	. = ..()
+	if(. && on)
+		to_chat(user, span_warning("You cannot unwrench [src], turn it off first!"))
+		return FALSE
 
 /obj/machinery/atmospherics/components/binary/passive_gate/attack_hand(mob/user)
 	if(..())
@@ -97,50 +127,3 @@
 
 /obj/machinery/atmospherics/components/binary/passive_gate/attack_ghost(mob/user)
 	ui_interact(user)
-
-/obj/machinery/atmospherics/components/binary/passive_gate/ui_interact(mob/user, datum/tgui/ui = null)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "AtmosPump", name)
-		ui.open()
-
-/obj/machinery/atmospherics/components/binary/passive_gate/ui_data(mob/user)
-	var/list/data = list(
-		"on" = on,
-		"rate" = round(target_pressure),
-		"max_rate" = MAX_OUTPUT_PRESSURE,
-		"gas_unit" = "kPa",
-		"step" = 10 // This is for the TGUI <NumberInput> step. It's here since multiple pumps share the same UI, but need different values.
-	)
-	return data
-
-/obj/machinery/atmospherics/components/binary/passive_gate/ui_act(action, list/params)
-	if(..())
-		return
-
-	switch(action)
-		if("power")
-			toggle()
-			investigate_log("was turned [on ? "on" : "off"] by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-			return TRUE
-
-		if("max_rate")
-			target_pressure = MAX_OUTPUT_PRESSURE
-			. = TRUE
-
-		if("min_rate")
-			target_pressure = 0
-			. = TRUE
-
-		if("custom_rate")
-			target_pressure = clamp(text2num(params["rate"]), 0 , MAX_OUTPUT_PRESSURE)
-			. = TRUE
-	if(.)
-		investigate_log("was set to [target_pressure] kPa by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-
-/obj/machinery/atmospherics/components/binary/passive_gate/wrench_act(mob/living/user, obj/item/I)
-	if(on)
-		to_chat(user, span_warning("You cannot unwrench [src], turn it off first."))
-		return TRUE
-	return ..()
-

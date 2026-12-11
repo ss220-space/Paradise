@@ -30,12 +30,6 @@ export const AtmosMachineView = (props: AtmosMachine): ReactNode => {
 
     case 'ADVP':
       return <DpVentPumpView {...(props as DpVentPump)} />;
-
-    case 'AGP':
-      return <PassiveGateView {...(props as PassiveGate)} />;
-
-    case 'APV':
-      return <VolumePumpView {...(props as VolumePump)} />;
     default:
       return null;
   }
@@ -119,98 +113,6 @@ const InletView = (props: Inlet) => {
             onChange={(value) =>
               act('command', {
                 cmd: 'set_volume_rate',
-                uid: uid,
-                val: value,
-              })
-            }
-          />
-        </LabeledList.Item>
-      </LabeledList>
-    </Section>
-  );
-};
-
-const PassiveGateView = (props: PassiveGate) => {
-  const { name, power, uid, target_output } = props;
-  const { act } = useBackend();
-
-  return (
-    <Section title={name} key={uid}>
-      <LabeledList>
-        <LabeledList.Item label="Power">
-          <Button
-            icon={power ? 'power-off' : 'power-off'}
-            color={power ? null : 'red'}
-            selected={power}
-            onClick={() =>
-              act('command', {
-                cmd: 'power_toggle',
-                uid: uid,
-              })
-            }
-          >
-            {power ? 'On' : 'Off'}
-          </Button>
-        </LabeledList.Item>
-        <LabeledList.Item label="Output Pressure Target">
-          <NumberInput
-            animated
-            unit={'kPa'}
-            width={6.1}
-            lineHeight={1.5}
-            step={10}
-            minValue={0}
-            maxValue={5066}
-            value={target_output}
-            onChange={(value) =>
-              act('command', {
-                cmd: 'set_output_pressure',
-                uid: uid,
-                val: value,
-              })
-            }
-          />
-        </LabeledList.Item>
-      </LabeledList>
-    </Section>
-  );
-};
-
-const VolumePumpView = (props: VolumePump) => {
-  const { name, power, uid, transfer_rate } = props;
-  const { act } = useBackend();
-
-  return (
-    <Section title={name} key={uid}>
-      <LabeledList>
-        <LabeledList.Item label="Power">
-          <Button
-            icon={power ? 'power-off' : 'power-off'}
-            color={power ? null : 'red'}
-            selected={power}
-            onClick={() =>
-              act('command', {
-                cmd: 'power_toggle',
-                uid: uid,
-              })
-            }
-          >
-            {power ? 'On' : 'Off'}
-          </Button>
-        </LabeledList.Item>
-        <LabeledList.Item label="Rate">
-          <NumberInput
-            animated
-            unit={'L/s'}
-            width={6.1}
-            lineHeight={1.5}
-            step={1}
-            minValue={0}
-            maxValue={50}
-            value={transfer_rate}
-            onChange={(value) =>
-              act('command', {
-                cmd: 'set_transfer_rate',
                 uid: uid,
                 val: value,
               })
