@@ -1446,3 +1446,27 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stock_parts/capacitor/adv = 1,
 		/obj/item/stock_parts/micro_laser/high = 2,
 	)
+
+/obj/item/circuitboard/dance_arcade
+	board_name = "Танцевальный игровой автомат"
+	build_path = /obj/machinery/dance_arcade
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_SERVICE
+	origin_tech = "programming=2;engineering=2"
+	req_components = list(
+		/obj/item/stack/sheet/glass = 1,
+		/obj/item/stock_parts/micro_laser = 2,
+		/obj/item/stack/cable_coil = 5,
+	)
+
+/obj/item/circuitboard/dance_pad
+	board_name = "Танцевальная платформа"
+	build_path = /obj/machinery/dance_pad
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_SERVICE
+	origin_tech = "programming=2;engineering=1"
+	req_components = list(
+		/obj/item/stock_parts/manipulator = 2,
+		/obj/item/stack/cable_coil = 5,
+	)
+

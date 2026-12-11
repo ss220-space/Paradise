@@ -69,6 +69,8 @@
 #define MEDAL_DONATION_BRONZE_SPONSOR "Donation bronze sponsor"
 #define MEDAL_DONATION_PLATINUM_SPONSOR "Donation platinum sponsor"
 #define MEDAL_DONATION_PROJECT_PILLAR "Donation project pillar"
+#define MEDAL_DANCE_ARCADE_CLEAR "dance_arcade_clear"
+#define MEDAL_DANCE_ARCADE_EXTREME "dance_arcade_extreme"
 
 // Medal hub IDs for boss-kill scores
 #define BOSS_SCORE "Bosses Killed"
