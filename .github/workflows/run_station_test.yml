@@ -54,7 +54,15 @@ jobs:
 
       - name: Run Station Test
         run: |
+          set -o pipefail
           source $HOME/BYOND/byond/bin/byondsetup
           mkdir -p data
           echo '/datum/map/${{ inputs.station }}' > data/next_map.txt
-          tools/ci/run_server.sh
+          tools/ci/run_server.sh 2>&1 | tee "$RUNNER_TEMP/server.log"
+
+      # The other jobs skip these levels, so a station whose map disables them would leave them untested unnoticed.
+      - name: Check that Taipan and the away mission loaded
+        if: ${{ inputs.all_levels }}
+        run: |
+          grep -q '^\[Mapping\] Loaded Taipan in' "$RUNNER_TEMP/server.log" || { echo "::error::Taipan did not load"; exit 1; }
+          grep -q '^\[Mapping\] Away mission loaded in' "$RUNNER_TEMP/server.log" || { echo "::error::No away mission loaded"; exit 1; }
