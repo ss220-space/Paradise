@@ -267,7 +267,7 @@
 		input_ref = WEAKREF(input_vent_pump)
 		input_vent_pump.update_params(list(
 			"direction" = TRUE,
-			"checks" = 0,
+			"checks" = NONE,
 		))
 		return TRUE
 	else if(istype(device_to_link, /obj/machinery/atmospherics/components/unary/outlet_injector))
@@ -283,7 +283,7 @@
 		output_ref = WEAKREF(output_vent_pump)
 		output_vent_pump.update_params(list(
 			"direction" = FALSE,
-			"checks" = ONLY_CHECK_INT_PRESSURE
+			"checks" = ATMOS_INTERNAL_BOUND
 		))
 		return TRUE
 	return FALSE

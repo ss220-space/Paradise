@@ -260,24 +260,24 @@ const DpVentPumpView = (props: DpVentPump) => {
 
         <LabeledList.Item label="Pressure Checks">
           <Button
-            selected={checks === 1}
+            selected={checks & (1 << 0)}
             onClick={() =>
               act('command', {
                 cmd: 'checks',
                 uid: uid,
-                val: 1,
+                val: checks ^ (1 << 0),
               })
             }
           >
             External
           </Button>
           <Button
-            selected={checks === 2}
+            selected={checks & (1 << 1)}
             onClick={() =>
               act('command', {
                 cmd: 'checks',
                 uid: uid,
-                val: 2,
+                val: checks ^ (1 << 1),
               })
             }
           >

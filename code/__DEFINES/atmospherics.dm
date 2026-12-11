@@ -273,9 +273,9 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 
 // Vent pump modes
 /// Don't go over the external pressure
-#define ONLY_CHECK_EXT_PRESSURE 1
+#define ONLY_CHECK_EXT_PRESSURE (1<<0)
 /// Only release until we reach this pressure
-#define ONLY_CHECK_INT_PRESSURE 2
+#define ONLY_CHECK_INT_PRESSURE (1<<1)
 
 #define TLV_PRESSURE "pressure"
 #define TLV_TEMPERATURE "temperature"

@@ -365,7 +365,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
 				machine.update_params(list(
 					"power" = TRUE,
-					"checks" = ONLY_CHECK_EXT_PRESSURE,
+					"checks" = ATMOS_EXTERNAL_BOUND,
 					"set_external_pressure" = (pressure_tlv.min1 + pressure_tlv.max1) / 2
 				))
 
@@ -382,7 +382,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
 				machine.update_params(list(
 					"power" = TRUE,
-					"checks" = ONLY_CHECK_EXT_PRESSURE,
+					"checks" = ATMOS_EXTERNAL_BOUND,
 					"set_external_pressure" = (pressure_tlv.min1 + pressure_tlv.max1) / 2
 				))
 
@@ -397,7 +397,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
 				machine.update_params(list(
 					"power"= TRUE,
-					"checks"= ONLY_CHECK_EXT_PRESSURE,
+					"checks"= ATMOS_EXTERNAL_BOUND,
 					"set_external_pressure" = pressure_tlv.max1
 				))
 
@@ -413,7 +413,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
 				machine.update_params(list(
 					"power" = TRUE,
-					"checks" = ONLY_CHECK_EXT_PRESSURE,
+					"checks" = ATMOS_EXTERNAL_BOUND,
 					"set_external_pressure" = (pressure_tlv.min1 + pressure_tlv.max1) / 2
 				))
 
@@ -463,7 +463,7 @@ GLOBAL_LIST_INIT(aalarm_modes, list(
 			for(var/obj/machinery/atmospherics/machine as anything in alarm_area.air_vents)
 				machine.update_params(list(
 					"power" = TRUE,
-					"checks" = 0,
+					"checks" = NONE,
 				))
 
 

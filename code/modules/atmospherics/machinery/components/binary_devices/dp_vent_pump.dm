@@ -1,6 +1,10 @@
+//Acts like a normal vent, but has an input AND output.
+///pressure_checks defines for external_pressure_bound and input_pressure_min
+#define OUTPUT_MAX 4
+
 /obj/machinery/atmospherics/components/binary/dp_vent_pump
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
-	icon_state = "map_dp_vent"
+	icon = 'icons/obj/machines/atmospherics/unary_devices.dmi' //We reuse the normal vent icons!
+	icon_state = "dpvent_map-3"
 
 	//node2 is output port
 	//node1 is input port
@@ -8,30 +12,31 @@
 	name = "dual-port air vent"
 	desc = "Has a valve and pump attached to it. There are two ports."
 
-	can_unwrench = TRUE
+	hide = TRUE
 
-	level = 1
-
-	connect_types = list(1,2,3) //connects to regular, supply and scrubbers pipes
-
-	var/releasing = TRUE // FALSE = siphoning, TRUE = releasing
-
+	///Indicates that the direction of the pump, if ATMOS_DIRECTION_SIPHONING is siphoning, if ATMOS_DIRECTION_RELEASING is releasing
+	var/pump_direction = ATMOS_DIRECTION_RELEASING
+	///Set the maximum allowed external pressure
 	var/external_pressure_bound = ONE_ATMOSPHERE
+	///Set the maximum pressure at the input port
 	var/input_pressure_min = 0
+	///Set the maximum pressure at the output port
 	var/output_pressure_max = 0
-
-	var/pressure_checks = DONT_PASS_EXTERNAL_PRESURE_BOUND
+	///Set the flag for the pressure bound
+	var/pressure_checks = ATMOS_EXTERNAL_BOUND
 	var/area/current_area
 
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/Initialize(mapload)
-	. = ..()
-	icon = null
-	asign_new_area(get_area(src))
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/update_icon_nopipes()
+	cut_overlays()
+	if(underfloor_state)
+		var/image/cap = get_pipe_image(icon, "dpvent_cap", dir, pipe_color, piping_layer = piping_layer)
+		cap.appearance_flags |= RESET_COLOR|KEEP_APART
+		add_overlay(cap)
 
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/Destroy()
-	current_area?.air_vents -= src
-	current_area = null
-	return ..()
+	if(!on || !is_operational)
+		icon_state = "vent_off"
+	else
+		icon_state = pump_direction ? "vent_out" : "vent_in"
 
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/asign_new_area(area/area)
 	var/area/cached_current_area = current_area
@@ -45,57 +50,14 @@
 	area.air_vents |= src
 	current_area = area
 
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume
-	name = "large dual port air vent"
-
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on
-	on = TRUE
-
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/Initialize(mapload)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/Initialize(mapload)
 	. = ..()
-	air1.volume = 1000
-	air2.volume = 1000
+	asign_new_area(get_area(src))
 
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/update_overlays()
-	. = ..()
-
-	if(!check_icon_cache())
-		return
-
-	var/vent_icon = "vent"
-
-	var/turf/T = get_turf(src)
-	if(!istype(T))
-		return
-
-	if(T.intact && node1 && node2 && node1.level == 1 && node2.level == 1 && istype(node1, /obj/machinery/atmospherics/pipe) && istype(node2, /obj/machinery/atmospherics/pipe))
-		vent_icon += "h"
-
-	if(!powered())
-		vent_icon += "off"
-	else
-		vent_icon += "[on ? "[releasing ? "out" : "in"]" : "off"]"
-
-	. += SSair.icon_manager.get_atmos_icon("device", state = vent_icon)
-	update_pipe_image()
-
-/obj/machinery/atmospherics/components/binary/dp_vent_pump/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		if(T.intact && node1 && node2 && node1.level == 1 && node2.level == 1 && istype(node1, /obj/machinery/atmospherics/pipe) && istype(node2, /obj/machinery/atmospherics/pipe))
-			return
-		else
-			if(node1)
-				add_underlay(T, node1, turn(dir, -180), node1.icon_connect_type)
-			else
-				add_underlay(T, node1, turn(dir, -180))
-			if(node2)
-				add_underlay(T, node2, dir, node2.icon_connect_type)
-			else
-				add_underlay(T, node2, dir)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/Destroy()
+	current_area?.air_vents -= src
+	current_area = null
+	return ..()
 
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/process_atmos(seconds)
 	if(!on)
@@ -106,51 +68,75 @@
 
 /datum/milla_safe/dp_vent_pump_process
 
-/datum/milla_safe/dp_vent_pump_process/on_run(obj/machinery/atmospherics/binary/dp_vent_pump/vent_pump)
-	if(!vent_pump.on)
-		return FALSE
+/datum/milla_safe/dp_vent_pump_process/on_run(/obj/machinery/atmospherics/components/binary/dp_vent_pump/pump)
+	pump.dp_vent_pump_process()
 
-	var/turf/turf = get_turf(vent_pump)
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/proc/dp_vent_pump_process()
+	if(QDELETED(src))
+		return
 
-	var/datum/gas_mixture/environment = get_turf_air(turf)
+	if(!on)
+		return
+
+	var/turf/location = get_turf(src)
+	if(isclosedturf(location))
+		return
+
+	var/datum/gas_mixture/air1 = airs[1]
+	var/datum/gas_mixture/air2 = airs[2]
+
+	var/datum/gas_mixture/environment = location.get_air()
 	var/environment_pressure = environment.return_pressure()
-	var/datum/gas_mixture/air1 = vent_pump.air1
-	var/datum/gas_mixture/air2 = vent_pump.air2
-	var/datum/pipeline/parent1 = vent_pump.parent1
-	var/datum/pipeline/parent2 = vent_pump.parent2
-	var/pressure_checks = vent_pump.pressure_checks
-	var/external_pressure_bound = vent_pump.external_pressure_bound
-	var/pressure_delta = 10000
 
-	if(vent_pump.releasing) //input -> external
-		if(pressure_checks & DONT_PASS_EXTERNAL_PRESURE_BOUND)
+	if(pump_direction) //input -> external
+		var/pressure_delta = 10000
+
+		if(pressure_checks & ATMOS_EXTERNAL_BOUND)
 			pressure_delta = min(pressure_delta, (external_pressure_bound - environment_pressure))
+		if(pressure_checks & ATMOS_INTERNAL_BOUND)
+			pressure_delta = min(pressure_delta, (air1.return_pressure() - input_pressure_min))
 
-		if(pressure_checks & DONT_PASS_INPUT_PRESURE_MIN)
-			pressure_delta = min(pressure_delta, (air1.return_pressure() - vent_pump.input_pressure_min))
+		if(pressure_delta <= 0)
+			return
 
-		if(pressure_delta > 0)
-			if(air1.temperature() > 0)
-				var/transfer_moles = pressure_delta*environment.volume/(air1.temperature() * R_IDEAL_GAS_EQUATION)
-				var/datum/gas_mixture/removed = air1.remove(transfer_moles)
-				environment.merge(removed)
-				parent1.update = TRUE
+		if(air1.temperature() <= 0)
+			return
+
+		var/transfer_moles = (pressure_delta * environment.volume) / (air1.temperature() * R_IDEAL_GAS_EQUATION)
+
+		var/datum/gas_mixture/removed = air1.remove(transfer_moles)
+		//Removed can be null if there is no atmosphere in air1
+		if(!removed)
+			return
+
+		environment.merge(removed)
+
+		var/datum/pipeline/parent1 = parents[1]
+		parent1.update = TRUE
 
 	else //external -> output
-		if(pressure_checks & DONT_PASS_EXTERNAL_PRESURE_BOUND)
+		var/pressure_delta = 10000
+
+		if(pressure_checks & ATMOS_EXTERNAL_BOUND)
 			pressure_delta = min(pressure_delta, (environment_pressure - external_pressure_bound))
+		if(pressure_checks & ATMOS_INTERNAL_BOUND)
+			pressure_delta = min(pressure_delta, (output_pressure_max - air2.return_pressure()))
 
-		if(pressure_checks & DONT_PASS_OUTPUT_PRESURE_MAX)
-			pressure_delta = min(pressure_delta, (vent_pump.output_pressure_max - air2.return_pressure()))
+		if(pressure_delta <= 0)
+			return
+		if(environment.temperature() <= 0)
+			return
+		var/transfer_moles = (pressure_delta * air2.volume) / (environment.temperature() * R_IDEAL_GAS_EQUATION)
 
-		if(pressure_delta > 0)
-			if(environment.temperature() > 0)
-				var/transfer_moles = pressure_delta * air2.volume / (environment.temperature() * R_IDEAL_GAS_EQUATION)
-				var/datum/gas_mixture/removed = air2.remove(transfer_moles)
-				air2.merge(removed)
-				parent2.update = TRUE
+		var/datum/gas_mixture/removed = environment.remove(transfer_moles)
+		//removed can be null if there is no air in the location
+		if(!removed)
+			return
 
-	return TRUE
+		air2.merge(removed)
+
+		var/datum/pipeline/parent2 = parents[2]
+		parent2.update = TRUE
 
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/get_data()
 	var/list/data = list(
@@ -158,7 +144,7 @@
 		"machine_type" = "ADVP",
 		"uid" = UID(),
 		"power" = on,
-		"direction" = releasing? "release" : "siphon",
+		"direction" = pump_direction == ATMOS_DIRECTION_RELEASING? "release" : "siphon",
 		"checks" = pressure_checks,
 		"input" = input_pressure_min,
 		"output" = output_pressure_max,
@@ -175,18 +161,18 @@
 		on = !on
 
 	if("direction" in params)
-		releasing = params["direction"]
+		pump_direction = params["direction"]
 
 	if("checks" in params)
 		pressure_checks = params["checks"]
 
 	if("purge" in params)
 		pressure_checks &= ~DONT_PASS_EXTERNAL_PRESURE_BOUND
-		releasing = FALSE
+		pump_direction = ATMOS_DIRECTION_SIPHONING
 
 	if("stabilize" in params)//the fact that this was "stabalize" shows how many fucks people give about these wonders, none
 		pressure_checks |= DONT_PASS_EXTERNAL_PRESURE_BOUND
-		releasing = TRUE
+		pump_direction = ATMOS_DIRECTION_RELEASING
 
 	if("set_input_pressure" in params)
 		input_pressure_min = clamp(
@@ -209,4 +195,58 @@
 			ONE_ATMOSPHERE * 50
 		)
 	update_appearance(UPDATE_ICON)
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume
+	name = "large dual-port air vent"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/Initialize(mapload)
+	. = ..()
+	var/datum/gas_mixture/air1 = airs[1]
+	var/datum/gas_mixture/air2 = airs[2]
+	air1.volume = 1000
+	air2.volume = 1000
+
+// Mapping
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/layer2
+	piping_layer = 2
+	icon_state = "dpvent_map-2"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/layer4
+	piping_layer = 4
+	icon_state = "dpvent_map-4"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/on
+	on = TRUE
+	icon_state = "dpvent_map_on-3"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/on/layer2
+	piping_layer = 2
+	icon_state = "dpvent_map_on-2"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/on/layer4
+	piping_layer = 4
+	icon_state = "dpvent_map_on-4"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/layer2
+	piping_layer = 2
+	icon_state = "dpvent_map-2"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/layer4
+	piping_layer = 4
+	icon_state = "dpvent_map-4"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on
+	on = TRUE
+	icon_state = "dpvent_map_on-3"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on/layer2
+	piping_layer = 2
+	icon_state = "dpvent_map_on-2"
+
+/obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/on/layer4
+	piping_layer = 4
+	icon_state = "dpvent_map_on-4"
+
+#undef OUTPUT_MAX
 

@@ -39,17 +39,6 @@
 /// User is shunted in another APC
 #define APC_MALF_SHUNTED_OTHER 4
 
-/// Power channel is off, anything connected to it is not powered, cannot be set manually by players.
-#define CHANNEL_SETTING_OFF 0
-/// APC power channel Setting Off, if set while apc is "on" set apc to "off" otherwise set to "auto-off".
-#define CHANNEL_SETTING_AUTO_OFF 1
-/// APC power channel setting on.
-#define CHANNEL_SETTING_ON 2   //on
-/// APC user setting.
-#define CHANNEL_SETTING_AUTO_ON 3 //auto
-
-#define APC_CHANNEL_IS_ON(channel) (channel >= CHANNEL_SETTING_ON)
-
 //open states
 #define APC_CLOSED 0
 #define APC_OPENED 1

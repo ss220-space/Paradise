@@ -141,7 +141,7 @@
 				toggleDoor(memory["interior_status"], tag_interior_door, 1, "close")
 				state = STATE_DEPRESSURIZE
 				target_state = TARGET_NONE
-				signalPump(1, 0, 0)
+				signalPump(1, ATMOS_DIRECTION_SIPHONING, 0)
 
 		if("secure")
 			memory["secure"] = !memory["secure"]
@@ -191,11 +191,11 @@
 
 				if(chamber_pressure <= target_pressure)
 					state = STATE_PRESSURIZE
-					signalPump(1, 1, target_pressure)	//send a signal to start pressurizing
+					signalPump(1, ATMOS_DIRECTION_RELEASING, target_pressure)	//send a signal to start pressurizing
 
 				else if(chamber_pressure > target_pressure)
 					state = STATE_DEPRESSURIZE
-					signalPump(1, 0, target_pressure)	//send a signal to start depressurizing
+					signalPump(1, ATMOS_DIRECTION_SIPHONING, target_pressure)	//send a signal to start depressurizing
 
 				//Check for vacuum - this is set after the pumps so the pumps are aiming for 0
 				if(!memory["target_pressure"])
@@ -216,7 +216,7 @@
 			if(memory["purge"])
 				if(memory["chamber_sensor_pressure"] <= ONE_ATMOSPHERE * 0.05)
 					state = STATE_PRESSURIZE
-					signalPump(1, 1, memory["target_pressure"])
+					signalPump(1, ATMOS_DIRECTION_RELEASING, memory["target_pressure"])
 
 			else if(memory["chamber_sensor_pressure"] <= memory["target_pressure"] * 1.05)
 				cycleDoors(target_state)

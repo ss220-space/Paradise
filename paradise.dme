@@ -3901,7 +3901,6 @@
 #include "code\modules\power\terminal.dm"
 #include "code\modules\power\tracker.dm"
 #include "code\modules\power\treadmill.dm"
-#include "code\modules\power\turbine.dm"
 #include "code\modules\power\fission\datum_nuclear_rods.dm"
 #include "code\modules\power\fission\gas_node.dm"
 #include "code\modules\power\fission\nuclear_misc.dm"

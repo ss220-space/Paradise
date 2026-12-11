@@ -369,7 +369,7 @@
 	if(active)
 		to_chat(user, span_warning("[src] needs to be disabled first!"))
 		return ITEM_INTERACT_BLOCKING
-	. = default_deconstruction_screwdriver(user, I)
+	. = default_deconstruction_screwdriver(user, item)
 	if(!.)
 		return
 	update_appearance(UPDATE_ICON_STATE)

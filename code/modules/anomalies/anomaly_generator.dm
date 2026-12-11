@@ -332,7 +332,7 @@
 	if(use_apcs && area)
 		// It won't use more power than was prepared for equipment.
 		var/obj/machinery/power/apc/current_apc = area?.apc
-		if(current_apc.cell && current_apc.equipment_channel >= CHANNEL_SETTING_ON)
+		if(current_apc.cell && APC_CHANNEL_IS_ON(current_apc.equipment_channel))
 
 			var/min_charge_border = current_apc.equipment_channel == CHANNEL_SETTING_ON ? 0 : 1250
 			var/used_charge = min(current_apc.cell.charge - min_charge_border, going_to_use)
