@@ -696,9 +696,9 @@
 	return ..()
 
 /obj/machinery/photocopier/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing) || grabbed_thing == copymob)
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	visible_message(span_warning("[grabber] затаскива[PLUR_ET_YUT(grabber)] [grabbed_thing.declent_ru(ACCUSATIVE)] на [declent_ru(ACCUSATIVE)]!"))
 	var/turf/source_turf = get_turf(src)
@@ -707,6 +707,7 @@
 	if(copyitem)
 		copyitem.forceMove(source_turf)
 		copyitem = null
+	return TRUE
 
 /obj/machinery/photocopier/wrench_act(mob/user, obj/item/I)
 	. = TRUE

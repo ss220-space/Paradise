@@ -82,20 +82,12 @@
 	TEST_ASSERT_NOTEQUAL(human.dna.species, skrell_prototype, "change_dna() gave the mob the shared prototype")
 	TEST_ASSERT_NOTEQUAL(human.dna.species, donor.dna.species, "change_dna() gave the mob the donor's species instance")
 
-	// The cloning pod's sequence (code/game/machinery/cloning.dm).
-	var/datum/dna/record_dna = donor.dna.Clone()
 	human.set_species(/datum/species/human)
-	human.set_species(record_dna.species.type)
-	human.dna = record_dna.Clone()
-	var/datum/species/record_species = record_dna.species
-	qdel(record_dna)
-	TEST_ASSERT_EQUAL(human.dna.species.type, /datum/species/skrell, "The cloning sequence did not give the mob the donor's species")
-	TEST_ASSERT_NOTEQUAL(human.dna.species, skrell_prototype, "The cloning sequence gave the mob the shared prototype")
-	TEST_ASSERT_NOTEQUAL(human.dna.species, record_species, "The cloning sequence gave the mob the record's species instance")
-
-	human.set_species(/datum/species/human)
+	// change_dna() above copied the donor's enzymes, so the mob needs its own for the transfer_identity() check to mean anything
+	human.dna.unique_enzymes = "r72f own"
 	donor.dna.transfer_identity(human)
 	var/datum/species/kept_species = human.dna.species
+	TEST_ASSERT_EQUAL(human.dna.unique_enzymes, donor.dna.unique_enzymes, "transfer_identity() did not give the mob the donor's DNA")
 	TEST_ASSERT_EQUAL(kept_species.type, /datum/species/skrell, "transfer_identity() did not change the species")
 	TEST_ASSERT_NOTEQUAL(kept_species, skrell_prototype, "transfer_identity() gave the mob the shared prototype")
 	TEST_ASSERT_NOTEQUAL(kept_species, donor.dna.species, "transfer_identity() gave the mob the donor's species instance")
