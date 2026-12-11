@@ -3101,7 +3101,7 @@
 		return /datum/antagonist/blob_infected/human
 
 /datum/mind/proc/AddSpell(datum/action/cooldown/spell/spell)
-	if(!istype(spell))
+	if(!istype(spell) || LAZYIN(spell_list, spell))
 		return
 	LAZYADD(spell_list, spell)
 	spell.Grant(current)
@@ -3137,8 +3137,8 @@
 	transfer_mindbound_actions(new_character)
 
 /datum/mind/proc/transfer_mindbound_actions(mob/living/new_character)
-	for(var/datum/action/cooldown/spell/spell as anything in new_character.mind.spell_list)
-		new_character.mind.AddSpell(spell)
+	for(var/datum/action/cooldown/spell/spell as anything in spell_list)
+		spell.Grant(new_character)
 
 /datum/mind/proc/disrupt_spells(delay, list/exceptions)
 	for(var/datum/action/cooldown/spell/spell as anything in spell_list)
