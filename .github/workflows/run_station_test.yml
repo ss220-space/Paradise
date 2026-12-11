@@ -6,6 +6,10 @@ on:
       station:
         required: true
         type: string
+      all_levels:
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   run_station_test:
@@ -41,6 +45,11 @@ jobs:
         run: |
           bash tools/ci/wait_i386_deps.sh
           bash tools/ci/install_rustg.sh
+
+      # config/maps.txt is read as tracked; tools/ci/run_server.sh copies only config/example/* over config/.
+      - name: Skip Taipan and away mission
+        if: ${{ !inputs.all_levels }}
+        run: printf '%s\n' DISABLE_TAIPAN DISABLE_AWAY_MISSIONS >> config/maps.txt
 
       - name: Run Station Test
         run: |

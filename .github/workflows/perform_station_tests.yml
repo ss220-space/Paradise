@@ -6,6 +6,12 @@ on:
       stations:
         required: true
         type: string
+      # The one station that also loads Taipan and the away mission. Both are the same in every station job (the
+      # test runner fixes the random seed), so the other jobs skip them. Space ruins stay on everywhere:
+      # DISABLE_SPACE_RUINS also skips the lava ruin templates (preloadTemplates), so Lavaland would get no ruins.
+      all_levels_station:
+        required: true
+        type: string
 
 jobs:
   run:
@@ -16,3 +22,4 @@ jobs:
         station: ${{ fromJSON(inputs.stations) }}
     with:
       station: ${{ matrix.station }}
+      all_levels: ${{ matrix.station == inputs.all_levels_station }}
