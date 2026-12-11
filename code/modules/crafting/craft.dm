@@ -497,10 +497,25 @@ GLOBAL_LIST_EMPTY(crafting_ru_names)
 		var/mob/living/simple_animal/animal_path = path
 		return initial(animal_path.name)
 	if(isnull(GLOB.crafting_ru_names[path]))
-		var/atom/sample = new path()
-		GLOB.crafting_ru_names[path] = sample.declent_ru(NOMINATIVE)
-		qdel(sample)
+		GLOB.crafting_ru_names[path] = resolve_crafting_ru_name(path)
 	return GLOB.crafting_ru_names[path]
+
+/// Resolves the name from the shared cache, or from a temporary instance when the type was never created yet.
+/// The instance is placed inside a disposable holder, so objects spawned by its Initialize() are deleted together with the holder.
+/proc/resolve_crafting_ru_name(path)
+	var/alist/cached_names = GLOB.cached_ru_names[path]
+	if(length(cached_names) && cached_names[NOMINATIVE])
+		return cached_names[NOMINATIVE]
+	var/atom/holder = new /obj/effect/abstract()
+	var/atom/sample = new path(holder)
+	if(!isnull(sample))
+		. = sample.declent_ru(NOMINATIVE)
+	for(var/atom/movable/spawned in holder.contents.Copy())
+		qdel(spawned)
+	qdel(holder)
+	if(isnull(.))
+		var/atom/atom_path = path
+		return initial(atom_path.name)
 
 //Mind helpers
 
