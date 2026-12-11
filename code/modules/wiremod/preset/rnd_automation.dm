@@ -25,7 +25,7 @@
 	cell = new /obj/item/stock_parts/cell/super(src)
 
 	toggler = create_component(/obj/item/circuit_component/compare/toggle, 40, 200)
-	say_warn = create_component(/obj/item/circuit_component/speech, 240, 100, list("Сообщение" = "Перед повторным нажатием, загрузите ресурсы и разберите toolbox и welding tool"))
+	say_warn = create_component(/obj/item/circuit_component/speech, 240, 100, list("Сообщение" = "Перед повторным нажатием, загрузите ресурсы и разберите ящик для инструментов и сварочный аппарат"))
 	say_start = create_component(/obj/item/circuit_component/speech, 40, 340, list("Сообщение" = "Запуск списка!"))
 	delay_start_loop = create_component(/obj/item/circuit_component/delay, 40, 460, list("Задержка" = 1))
 	splitter = create_component(/obj/item/circuit_component/split, 40, 580)
@@ -90,19 +90,23 @@
 	if(bot_component)
 		bot_component.rel_x = 40
 		bot_component.rel_y = 60
-		connect_ports(bot_component, "Вызвано", toggler, toggler.toggle_and_compare)
+		if(toggler)
+			connect_ports(bot_component, "Вызвано", toggler, toggler.toggle_and_compare)
 
 	if(search_component)
 		search_component.rel_x = 340
 		search_component.rel_y = 620
-		search_component.input_id.connect(loop.element)
-		search_component.input_search.connect(delay_search_pre.output)
+		if(loop)
+			search_component.input_id.connect(loop.element)
+		if(delay_search_pre)
+			search_component.input_search.connect(delay_search_pre.output)
 
 	if(lathe_component)
 		lathe_component.rel_x = 540
 		lathe_component.rel_y = 620
-		connect_ports(lathe_component, lathe_component.output_error, say_missing_res, "Вызов")
-		connect_ports(lathe_component, lathe_component.output_missing_resources, say_missing_res, say_missing_res.message)
+		if(say_missing_res)
+			connect_ports(lathe_component, lathe_component.output_error, say_missing_res, "Вызов")
+			connect_ports(lathe_component, lathe_component.output_missing_resources, say_missing_res, say_missing_res.message)
 		if(search_component)
 			lathe_component.input_print.connect(search_component.output_found)
 			lathe_component.input_design.connect(search_component.output_design)
@@ -111,10 +115,14 @@
 		destructor_component.rel_x = 740
 		destructor_component.rel_y = 620
 		destructor_component.input_recycle.connect(destructor_component.output_item_inserted)
-		delay_tech_1.trigger.connect(destructor_component.output_tech_up)
-		connect_ports(delay_tech_1, delay_tech_1.output, say_tech, "Вызов")
-		connect_ports(destructor_component, "Провал изучений", say_fail, "Вызов")
-		connect_ports(say_fail, "Вызвано", delay_fail_post, "Вызов")
+		if(delay_tech_1)
+			delay_tech_1.trigger.connect(destructor_component.output_tech_up)
+			if(say_tech)
+				connect_ports(delay_tech_1, delay_tech_1.output, say_tech, "Вызов")
+		if(say_fail)
+			connect_ports(destructor_component, "Провал изучений", say_fail, "Вызов")
+			if(delay_fail_post)
+				connect_ports(say_fail, "Вызвано", delay_fail_post, "Вызов")
 		if(lathe_component)
 			destructor_component.input_recycle.connect(lathe_component.output_printed)
 			destructor_component.input_item.connect(lathe_component.output_item)

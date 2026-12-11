@@ -35,9 +35,11 @@
 	attached_console_ref = null
 
 /obj/item/circuit_component/rd_base/proc/ensure_console()
-	if(!get_console() && istype(loc, /obj/machinery/computer/rdconsole))
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	if(!console && istype(loc, /obj/machinery/computer/rdconsole))
 		connect_console(loc)
-	return !QDELETED(get_console())
+		console = get_console()
+	return !QDELETED(console)
 
 /obj/item/circuit_component/rd_search
 	parent_type = /obj/item/circuit_component/rd_base
