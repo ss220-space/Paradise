@@ -55,6 +55,10 @@
 /// Entries freed per cut in list_census_release.
 #define LISTCENSUS_TEST_FREE_CHUNK 2
 /// What an owner key may hold: a type path or `global`, a var name, and a `[]` per nesting level.
+/// Owner and holder keys in the batch test: more than two of the census's write batches.
+#define LISTCENSUS_TEST_BATCH_KEYS 450
+/// DNA entries in the holder yield test.
+#define LISTCENSUS_TEST_HELD_YIELDS 3
 #define LISTCENSUS_TEST_KEY_PATTERN @"^(global|/[A-Za-z0-9_/]+)\|[A-Za-z0-9_]+(\[\])*$"
 
 /// A datum with list vars for the census tests.
@@ -73,6 +77,8 @@
 	var/alist/other
 	/// Not a list.
 	var/number = 1
+	/// A DNA or species, for the holder tests.
+	var/datum/held
 
 /// An atom with a list var, to check that the walk skips the built-in list vars.
 /obj/list_census_test_atom
@@ -1057,6 +1063,183 @@
 	for(var/line in GLOB.admin_log)
 		TEST_ASSERT(!findtext(line, LISTCENSUS_TEST_KEY), "admin log line has the comms key: [line]")
 
+/// Shared setup of the holder tests: runs a census over given roots and reads the holders section of its file.
+/datum/unit_test/list_census_holders
+	abstract_type = /datum/unit_test/list_census_holders
+
+/**
+ * Walks `roots` in order with a census that writes to [LISTCENSUS_TEST_OWN_FILE], finishes it and deletes the file.
+ * Fails if the census kept or dropped whole a holder map, or wrote a ref.
+ *
+ * Returns the file's holders section, instances per `<type> @ <holder key>`, or null after a failure.
+ */
+/datum/unit_test/list_census_holders/proc/census_holders(list/roots)
+	var/datum/list_census/test_usage/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(roots)
+	var/list/holder_maps = list(census.held_types, census.holder_by_ref, census.fallback_holder_by_ref, census.holder_counts)
+	census.finish()
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	TEST_ASSERT_NULL(census.held_types, "finish() kept the held types")
+	TEST_ASSERT_NULL(census.holder_by_ref, "finish() kept the holders by ref")
+	TEST_ASSERT_NULL(census.fallback_holder_by_ref, "finish() kept the fallback holders")
+	TEST_ASSERT_NULL(census.holder_counts, "finish() kept the holder counts")
+	for(var/list/holder_map as anything in holder_maps)
+		TEST_ASSERT_EQUAL(length(holder_map), 0, "finish() dropped a holder map whole instead of emptying it")
+	TEST_ASSERT(istext(file_text), "finish() wrote no [LISTCENSUS_TEST_OWN_FILE]")
+	TEST_ASSERT(!findtext(file_text, "\[0x"), "the file holds a ref: [file_text]")
+	var/list/result = json_decode(file_text)
+	TEST_ASSERT(islist(result["owners"]), "the file has no owners")
+	return result["holders"]
+
+/// Checks that an organ's DNA and the species in it count under the organ's `dna` var, and that the census keeps no ref to either.
+/datum/unit_test/list_census_holders/organ
+
+/datum/unit_test/list_census_holders/organ/Run()
+	var/obj/item/organ/internal/heart/heart = allocate(/obj/item/organ/internal/heart)
+	var/datum/dna/heart_dna = heart.dna
+	TEST_ASSERT(istype(heart_dna?.species), "a heart outside a mob has no DNA with a species")
+	var/datum/species/heart_species = heart_dna.species
+	var/dna_refs = refcount(heart_dna)
+	var/species_refs = refcount(heart_species)
+	var/list/holders = census_holders(list(heart, heart_dna))
+	if(!islist(holders))
+		return
+	var/holder_key = "[heart.type]|dna"
+	TEST_ASSERT_EQUAL(holders["[heart_species.type] @ [holder_key]"], 1, "the species in the organ's DNA under the organ's dna var: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(holders["[heart_dna.type] @ [holder_key]"], 1, "the organ's DNA under its dna var: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(length(holders), 2, "holder keys: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(refcount(heart_dna), dna_refs, "refs to a counted DNA after the census")
+	TEST_ASSERT_EQUAL(refcount(heart_species), species_refs, "refs to a counted species after the census")
+
+/// Checks that a DNA held as an assoc value of blood data, and its species, count under the data list's element key, as does a DNA held as a plain list element.
+/datum/unit_test/list_census_holders/blood
+
+/datum/unit_test/list_census_holders/blood/Run()
+	var/datum/reagent/blood/blood = new
+	var/datum/dna/blood_dna = new /datum/dna(/datum/species/monkey)
+	blood.data["dna"] = blood_dna
+	var/datum/list_census_test_holder/list_holder = new
+	var/datum/dna/element_dna = new /datum/dna(/datum/species/human)
+	list_holder.plain = list(element_dna)
+	var/list/holders = census_holders(list(blood, blood_dna, list_holder, element_dna))
+	blood.data["dna"] = null
+	list_holder.plain = null
+	QDEL_NULL(blood)
+	QDEL_NULL(blood_dna)
+	QDEL_NULL(list_holder)
+	QDEL_NULL(element_dna)
+	if(!islist(holders))
+		return
+	var/holder_key = "[/datum/reagent/blood]|data\[]"
+	var/element_key = "[/datum/list_census_test_holder]|plain\[]"
+	TEST_ASSERT_EQUAL(holders["[/datum/dna] @ [holder_key]"], 1, "a DNA in blood data under the data list's elements: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(holders["[/datum/species/monkey] @ [holder_key]"], 1, "the species of a DNA in blood data: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(holders["[/datum/dna] @ [element_key]"], 1, "a DNA as a list element: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(holders["[/datum/species/human] @ [element_key]"], 1, "the species of a DNA as a list element: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(length(holders), 4, "holder keys: [json_encode(holders)]")
+
+/// Checks that a species and a DNA walked before their holder still count under it, once each, and that a later holder of the same DNA does not take it.
+/datum/unit_test/list_census_holders/order
+
+/datum/unit_test/list_census_holders/order/Run()
+	var/datum/dna/early_dna = new /datum/dna(/datum/species/monkey)
+	var/datum/list_census_test_holder/first = new
+	var/datum/list_census_test_holder/second = new
+	first.held = early_dna
+	second.plain = list(early_dna)
+	var/list/holders = census_holders(list(early_dna.species, early_dna, first, second))
+	first.held = null
+	second.plain = null
+	QDEL_NULL(first)
+	QDEL_NULL(second)
+	QDEL_NULL(early_dna)
+	if(!islist(holders))
+		return
+	var/holder_key = "[/datum/list_census_test_holder]|held"
+	TEST_ASSERT_EQUAL(holders["[/datum/dna] @ [holder_key]"], 1, "a DNA walked before its holder: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(holders["[/datum/species/monkey] @ [holder_key]"], 1, "a species walked before the holder of its DNA: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(length(holders), 2, "holder keys: [json_encode(holders)]")
+
+/// Checks that a DNA no var or list holds, and the species in it, count under the unknown holder.
+/datum/unit_test/list_census_holders/unreached
+
+/datum/unit_test/list_census_holders/unreached/Run()
+	var/datum/dna/lone_dna = new /datum/dna(/datum/species/monkey)
+	var/list/holders = census_holders(list(lone_dna))
+	QDEL_NULL(lone_dna)
+	if(!islist(holders))
+		return
+	TEST_ASSERT_EQUAL(holders["[/datum/dna] @ ?"], 1, "a DNA no holder reached: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(holders["[/datum/species/monkey] @ ?"], 1, "the species of a DNA no holder reached: [json_encode(holders)]")
+	TEST_ASSERT_EQUAL(length(holders), 2, "holder keys: [json_encode(holders)]")
+
+/// Checks that the species of a DNA no var holds counts under a var that holds the species itself, in either walk order.
+/datum/unit_test/list_census_holders/lone_dna_species
+
+/datum/unit_test/list_census_holders/lone_dna_species/Run()
+	var/datum/dna/lone_dna = new /datum/dna(/datum/species/monkey)
+	var/datum/list_census_test_holder/species_holder = new
+	species_holder.held = lone_dna.species
+	var/list/dna_first = census_holders(list(lone_dna, species_holder))
+	var/list/holder_first = census_holders(list(species_holder, lone_dna))
+	species_holder.held = null
+	QDEL_NULL(species_holder)
+	QDEL_NULL(lone_dna)
+	if(!islist(dna_first) || !islist(holder_first))
+		return
+	var/species_key = "[/datum/species/monkey] @ [/datum/list_census_test_holder]|held"
+	for(var/list/holders as anything in list(dna_first, holder_first))
+		TEST_ASSERT_EQUAL(holders[species_key], 1, "the species of a DNA held by no var: [json_encode(holders)]")
+		TEST_ASSERT_EQUAL(holders["[/datum/dna] @ ?"], 1, "a DNA no var holds: [json_encode(holders)]")
+		TEST_ASSERT_EQUAL(length(holders), 2, "holder keys: [json_encode(holders)]")
+
+/// Checks a result file with several write batches of owner and holder keys: it parses, and holds every key.
+/datum/unit_test/list_census_holders/batches
+
+/datum/unit_test/list_census_holders/batches/Run()
+	var/datum/list_census/test_usage/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list())
+	for(var/index in 1 to LISTCENSUS_TEST_BATCH_KEYS)
+		census.lists_by_key["unit|test[index]"] = 1
+		census.elements_by_key["unit|test[index]"] = 1
+		census.held_types["held[index]"] = /datum/dna
+		census.holder_by_ref["held[index]"] = "unit|test[index]"
+	census.finish()
+	var/file_text = file2text(LISTCENSUS_TEST_OWN_FILE)
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	TEST_ASSERT(istext(file_text), "finish() wrote no [LISTCENSUS_TEST_OWN_FILE]")
+	var/list/result = json_decode(file_text)
+	TEST_ASSERT_EQUAL(length(result["owners"]), LISTCENSUS_TEST_BATCH_KEYS, "owner keys in the file")
+	TEST_ASSERT_EQUAL(length(result["holders"]), LISTCENSUS_TEST_BATCH_KEYS, "holder keys in the file")
+	TEST_ASSERT_EQUAL(result["holders"]["[/datum/dna] @ unit|test[LISTCENSUS_TEST_BATCH_KEYS]"], 1, "the last holder key in the file")
+
+/// A census that counts its sleeps while it counts holders.
+/datum/list_census/test_usage/holder_pauses
+	/// Sleeps during count_holders().
+	var/holder_pauses = 0
+
+/datum/list_census/test_usage/holder_pauses/count_holders()
+	var/pauses_before = pauses
+	..()
+	holder_pauses = pauses - pauses_before
+
+/// Checks that counting the holders yields whenever the slice is used up, as the walk does.
+/datum/unit_test/list_census_holders/yields
+
+/datum/unit_test/list_census_holders/yields/Run()
+	var/datum/list_census/test_usage/holder_pauses/census = new
+	census.result_path = LISTCENSUS_TEST_OWN_FILE
+	census.walk_roots(list())
+	for(var/index in 1 to LISTCENSUS_TEST_HELD_YIELDS)
+		census.held_types["held[index]"] = /datum/dna
+	census.always_yield = TRUE
+	census.finish()
+	fdel(LISTCENSUS_TEST_OWN_FILE)
+	TEST_ASSERT_EQUAL(census.holder_pauses, LISTCENSUS_TEST_HELD_YIELDS, "sleeps while counting holders")
+
 #undef LISTCENSUS_TEST_FILE
 #undef LISTCENSUS_TEST_OWN_FILE
 #undef LISTCENSUS_TEST_PARTIAL_SUFFIX
@@ -1082,6 +1265,8 @@
 #undef LISTCENSUS_TEST_QUIET_AFTER
 #undef LISTCENSUS_TEST_TOP_OWNERS
 #undef LISTCENSUS_TEST_KEY_PATTERN
+#undef LISTCENSUS_TEST_BATCH_KEYS
+#undef LISTCENSUS_TEST_HELD_YIELDS
 #undef LISTCENSUS_TEST_CHECK_EVERY
 #undef LISTCENSUS_TEST_TOPIC_STOP
 #undef LISTCENSUS_TEST_FREE_CHUNK

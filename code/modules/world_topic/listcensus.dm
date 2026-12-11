@@ -38,6 +38,8 @@
 #define LIST_CENSUS_LOWER_BOUND_NOTE "Per-owner list counts are lower bounds: BYOND gives a new list the id of a freed one at once, so a list made during the walk under an id already counted is booked as a shared ref of its owner, not as a list."
 /// When the result file's summary was taken; the slices of writing and freeing come after it, so status can show higher slice figures.
 #define LIST_CENSUS_SUMMARY_MOMENT "end of walk before writing and freeing"
+/// The holder of a DNA or species instance that the walk never reached from a var or list.
+#define LIST_CENSUS_HOLDER_UNKNOWN "?"
 /// Counts one step of the walk and, every [var/check_every] steps, runs check_tick(). Inline, since it runs for every var and element.
 #define LIST_CENSUS_STEP (++unchecked >= check_every && check_tick())
 
@@ -62,6 +64,12 @@ GLOBAL_DATUM(list_census, /datum/list_census)
  * of at most [LIST_CENSUS_SLICE_USAGE] percent of a tick, only while the tick is under [LIST_CENSUS_TICK_BUDGET], and stops
  * itself after [LIST_CENSUS_MAX_DURATION], [LIST_CENSUS_MAX_OVERRUN_TICKS] overrun slices in a row or at the end of the round. It holds no ref to anything it counted while it sleeps, other than the lists and datum or client it
  * is reading at that moment, and the global client list during the clients phase.
+ *
+ * It also counts each `/datum/dna` and `/datum/species` instance under the owner key that reached it first, as `<type> @ <key>`
+ * in the result file's `holders`. A species reached through a DNA's `species` var takes that DNA's holder once the walk ends,
+ * so a DNA walked before its holder still ends under it. If that DNA has no holder, the species takes the first owner key that reached
+ * it directly, if any; an instance no key reached counts under [LIST_CENSUS_HOLDER_UNKNOWN].
+ * Instances are known by their `ref()` text only, so a DNA freed during the walk and one made under its ref later count once.
  */
 /datum/list_census
 	/// [LIST_CENSUS_RUNNING], [LIST_CENSUS_DONE], [LIST_CENSUS_STOPPED] or [LIST_CENSUS_FAILED].
@@ -140,6 +148,16 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	var/top_at
 	/// The phase the census was in when it passed [LIST_CENSUS_MAX_DURATION], or null; from then on it no longer waits for a quiet tick, whatever its phase.
 	var/time_limit_phase
+	/// The type of each DNA or species instance walked or reached, by `ref()` text. Freed when the census ends.
+	var/list/held_types
+	/// The first owner key that reached each DNA or species instance, by `ref()` text; for a species reached through a DNA's `species` var, that DNA's `ref()` text instead. Freed when the census ends.
+	var/list/holder_by_ref
+	/// The first owner key that reached a species after a DNA's `species` var did, by `ref()` text; the species takes it when that DNA has no holder. Freed when the census ends.
+	var/list/fallback_holder_by_ref
+	/// DNA and species instances per `<type> @ <holder key>`, counted once the walk ends. Freed when the census ends.
+	var/list/holder_counts
+	/// The types whose instances the census books under their holder. Not static: a static var is a global, and the census would count it.
+	var/list/holder_typecache
 	/// Built-in list vars of atoms, images and clients, which the walk skips.
 	var/static/list/builtin_atom_vars = list("contents" = TRUE, "overlays" = TRUE, "underlays" = TRUE, "verbs" = TRUE, "vis_contents" = TRUE, "vis_locs" = TRUE, "filters" = TRUE, "locs" = TRUE, "color" = TRUE, "screen" = TRUE, "images" = TRUE)
 
@@ -153,6 +171,11 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	lists_by_key = list()
 	elements_by_key = list()
 	shared_by_key = list()
+	held_types = list()
+	holder_typecache = typecacheof(list(/datum/dna, /datum/species))
+	holder_by_ref = list()
+	fallback_holder_by_ref = list()
+	holder_counts = list()
 
 /// Walks global vars, every client, every datum and every atom, then writes the result file. Ends the census on a runtime.
 /datum/list_census/proc/walk_world()
@@ -215,6 +238,10 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		globals_walked++
 		if(islist(value))
 			visit_list(value, "global|[name]", 0)
+		else if(isdatum(value))
+			var/datum/held = value
+			if(holder_typecache[held.type])
+				note_holder(held, "global|[name]")
 		LIST_CENSUS_STEP
 		if(stop_reason)
 			return
@@ -249,6 +276,10 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 			visit_list(value, "[type]|[name]", 0)
 			if(stop_reason || QDELETED(thing))
 				return
+		else if(isdatum(value))
+			var/datum/held = value
+			if(holder_typecache[held.type])
+				note_holder(held, "[type]|[name]")
 		if(LIST_CENSUS_STEP && (stop_reason || QDELETED(thing)))
 			return
 
@@ -288,7 +319,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		if(stop_reason)
 			return
 
-/// Counts the lists in the vars of `thing`, skipping the built-in list vars of atoms and images.
+/// Counts the lists in the vars of `thing`, skipping the built-in list vars of atoms and images. Notes `thing` if it is a DNA or species, and the DNA or species its vars hold.
 /datum/list_census/proc/walk_datum(datum/thing)
 	if(QDELETED(thing))
 		skipped_deleted++
@@ -300,6 +331,11 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		datums_walked++
 	var/type = thing.type
 	last_type = type
+	var/thing_ref
+	if(holder_typecache[type])
+		thing_ref = ref(thing)
+		if(!held_types[thing_ref])
+			held_types[thing_ref] = type
 	var/list/thing_vars = thing.vars
 	// Reading a vars list by index costs time that grows with the index (3.5 ms for a 158-var turf on the box); by name it does not.
 	for(var/name in thing_vars)
@@ -310,8 +346,24 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 			visit_list(value, "[type]|[name]", 0)
 			if(stop_reason || QDELETED(thing))
 				return
+		else if(isdatum(value))
+			var/datum/held = value
+			if(holder_typecache[held.type])
+				// The DNA's own holder is known only once the walk ends.
+				note_holder(held, thing_ref && name == "species" && istype(thing, /datum/dna) ? thing_ref : "[type]|[name]")
 		if(LIST_CENSUS_STEP && (stop_reason || QDELETED(thing)))
 			return
+
+/// Books `held`, a DNA or species, under `holder` unless a holder reached it before. `holder` is an owner key, or the `ref()` text of the DNA whose `species` var holds `held`.
+/datum/list_census/proc/note_holder(datum/held, holder)
+	var/held_ref = ref(held)
+	if(!held_types[held_ref])
+		held_types[held_ref] = held.type
+	var/first_holder = holder_by_ref[held_ref]
+	if(!first_holder)
+		holder_by_ref[held_ref] = holder
+	else if(copytext(first_holder, 1, 2) == "\[" && copytext(holder, 1, 2) != "\[" && !fallback_holder_by_ref[held_ref])
+		fallback_holder_by_ref[held_ref] = holder
 
 /// Counts `target` under `key` unless it was counted before, then the lists inside it one level deeper.
 /datum/list_census/proc/visit_list(list/target, key, depth)
@@ -347,6 +399,11 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 			visit_list(item, inner_key, depth + 1)
 			if(stop_reason)
 				return
+		else if(isdatum(item))
+			var/datum/held = item
+			if(holder_typecache[held.type])
+				inner_key ||= "[key]\[]"
+				note_holder(held, inner_key)
 		if(!isnull(item) && !isnum(item))
 			var/value = target[item]
 			if(islist(value))
@@ -354,6 +411,11 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 				visit_list(value, inner_key, depth + 1)
 				if(stop_reason)
 					return
+			else if(isdatum(value))
+				var/datum/held_value = value
+				if(holder_typecache[held_value.type])
+					inner_key ||= "[key]\[]"
+					note_holder(held_value, inner_key)
 		if(LIST_CENSUS_STEP && stop_reason)
 			return
 
@@ -507,7 +569,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 /// Frees the bitmap and the per-key counters [var/free_chunk] entries at a time, yielding as the walk does: dropping them whole cost 80 ms in one tick on the box (74,408 keys).
 /datum/list_census/proc/release_state()
 	phase = LIST_CENSUS_FREEING
-	for(var/list/counter in list(seen_ids, lists_by_key, elements_by_key, shared_by_key))
+	for(var/list/counter in list(seen_ids, lists_by_key, elements_by_key, shared_by_key, held_types, holder_by_ref, fallback_holder_by_ref, holder_counts))
 		drain(counter)
 	free_state()
 
@@ -524,8 +586,24 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	lists_by_key = null
 	elements_by_key = null
 	shared_by_key = null
+	held_types = null
+	holder_by_ref = null
+	fallback_holder_by_ref = null
+	holder_counts = null
 
-/// Writes the summary and every owner key as `"key":[lists, elements, shared]` to a partial file, yielding between batches, then moves it over [var/result_path].
+/// Counts every DNA and species instance noted in [var/held_types] under `<type> @ <holder key>` in [var/holder_counts], yielding as the walk does. A species held through a DNA takes that DNA's holder, or its fallback holder when that DNA has none.
+/datum/list_census/proc/count_holders()
+	for(var/index in 1 to length(held_types))
+		var/held_ref = held_types[index]
+		var/holder = holder_by_ref[held_ref]
+		if(copytext(holder, 1, 2) == "\[")
+			holder = holder_by_ref[holder] || fallback_holder_by_ref[held_ref]
+		var/key = "[held_types[held_ref]] @ [holder || LIST_CENSUS_HOLDER_UNKNOWN]"
+		holder_counts[key] = (holder_counts[key] || 0) + 1
+		if(over_budget())
+			end_slice()
+
+/// Writes the summary, every owner key as `"key":[lists, elements, shared]` and every holder key as `"<type> @ <holder>":instances` to a partial file, yielding between batches, then moves it over [var/result_path].
 /datum/list_census/proc/write_result()
 	var/list/summary = status()
 	summary -= list("top_by_lists", "top_by_elements", "top_age_seconds")
@@ -547,8 +625,22 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 			continue
 		batch += "[json_encode(key)]:[json_encode(list(0, 0, shared_by_key[key]))]"
 		written = write_batch(batch, written, partial)
+	end_owners(batch, written, partial)
+	count_holders()
+	written = 0
+	for(var/index in 1 to length(holder_counts))
+		var/key = holder_counts[index]
+		batch += "[json_encode(key)]:[holder_counts[key]]"
+		written = write_batch(batch, written, partial)
 	write_batch(batch, written, partial, TRUE)
 	move_result(partial)
+
+/// Appends what is left of `batch` to the file at `path`, closes its owners and opens its holders, and empties `batch`.
+/datum/list_census/proc/end_owners(list/batch, written, path)
+	write_part((written && length(batch) ? "," : "") + jointext(batch, ",") + "},\"holders\":{", path)
+	batch.Cut()
+	if(over_budget())
+		end_slice()
 
 /// Writes `text` to the file at `path`, appending unless `append` is FALSE. Throws if rust_g reports an error: it returns the error text, or an empty string on success.
 /datum/list_census/proc/write_part(text, path, append = TRUE)
@@ -681,6 +773,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 #undef LIST_CENSUS_ROUND_END_STOP
 #undef LIST_CENSUS_LOWER_BOUND_NOTE
 #undef LIST_CENSUS_SUMMARY_MOMENT
+#undef LIST_CENSUS_HOLDER_UNKNOWN
 #undef LIST_CENSUS_STEP
 #undef LIST_CENSUS_RUNNING
 #undef LIST_CENSUS_DONE
