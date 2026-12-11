@@ -1,187 +1,121 @@
 import {
+  Box,
   Button,
-  Knob,
   LabeledList,
+  Modal,
+  NumberInput,
   ProgressBar,
   Section,
   Stack,
 } from 'tgui-core/components';
 import { formatPower } from 'tgui-core/format';
-import { toFixed } from 'tgui-core/math';
 import type { BooleanLike } from 'tgui-core/react';
+
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
-type TurbineComputerData = {
-  online: BooleanLike;
-  throttle: number;
-  bearingDamage: number;
-} & TurbineBrokenData;
+type TurbineInfo = {
+  connected: BooleanLike;
+  active: BooleanLike;
+  rpm: number;
+  power: number;
+  temp: number;
+  integrity: number;
+  max_rpm: number;
+  max_temperature: number;
+  regulator: number;
+};
 
-export const TurbineComputer = (_props) => {
-  const { act, data } = useBackend<TurbineComputerData>();
-  const {
-    compressor,
-    compressor_broken,
-    turbine,
-    turbine_broken,
-    online,
-    throttle,
-    bearingDamage,
-  } = data;
-  const operational = Boolean(
-    compressor && !compressor_broken && turbine && !turbine_broken,
-  );
+const TurbineDisplay = (props) => {
+  const { act, data } = useBackend<TurbineInfo>();
+
   return (
-    <Window width={400} height={415}>
-      <Window.Content>
-        <Section
-          title="Status"
-          buttons={
-            <>
-              <Button
-                icon={online ? 'power-off' : 'times'}
-                selected={online}
-                disabled={!operational}
-                onClick={() => act('toggle_power')}
-              >
-                {online ? 'Online' : 'Offline'}
-              </Button>
-              <Button icon="times" onClick={() => act('disconnect')}>
-                Disconnect
-              </Button>
-            </>
-          }
+    <Section
+      title="Status"
+      buttons={
+        <Button
+          icon={data.active ? 'power-off' : 'times'}
+          selected={data.active}
+          disabled={!!(data.rpm >= 1000)}
+          onClick={() => act('toggle_power')}
         >
-          {operational ? <TurbineWorking /> : <TurbineBroken />}
-        </Section>
+          {data.active ? 'Online' : 'Offline'}
+        </Button>
+      }
+    >
+      <LabeledList>
+        <LabeledList.Item label="Intake Regulator">
+          <NumberInput
+            animated
+            tickWhileDragging
+            value={data.regulator * 100}
+            unit="%"
+            step={1}
+            minValue={1}
+            maxValue={100}
+            onChange={(value) =>
+              act('regulate', {
+                regulate: value * 0.01,
+              })
+            }
+          />
+        </LabeledList.Item>
+        <LabeledList.Item label="Turbine Integrity">
+          <ProgressBar
+            value={data.integrity}
+            minValue={0}
+            maxValue={100}
+            ranges={{
+              good: [60, 100],
+              average: [40, 59],
+              bad: [0, 39],
+            }}
+          />
+        </LabeledList.Item>
+        <LabeledList.Item label="Turbine Speed">
+          {data.rpm} RPM
+        </LabeledList.Item>
+        <LabeledList.Item label="Max Turbine Speed">
+          {data.max_rpm} RPM
+        </LabeledList.Item>
+        <LabeledList.Item label="Input Temperature">
+          {data.temp} K
+        </LabeledList.Item>
+        <LabeledList.Item label="Max Temperature">
+          {data.max_temperature} K
+        </LabeledList.Item>
+        <LabeledList.Item label="Generated Power">
+          {formatPower(data.power)}
+        </LabeledList.Item>
+      </LabeledList>
+    </Section>
+  );
+};
 
-        {bearingDamage >= 100 ? (
-          <Stack mb="30px">
-            <Stack.Item bold color="red" fontSize={5} textAlign="center">
-              Bearings Inoperable, Repair Required
-            </Stack.Item>
-          </Stack>
-        ) : (
-          <Section title="Throttle">
-            {operational ? (
-              <Knob
-                size={3}
-                value={throttle}
-                unit="%"
-                minValue={0}
-                maxValue={100}
-                step={1}
-                stepPixelSize={1}
-                tickWhileDragging
-                onChange={(e, value) =>
-                  act('set_throttle', {
-                    throttle: value,
-                  })
-                }
-              />
-            ) : (
-              ''
-            )}
-          </Section>
-        )}
+const OutOfService = (props) => {
+  return (
+    <Modal>
+      <Stack fill vertical>
+        <Stack.Item textAlign="center">
+          <Box style={{ margin: 'auto' }} textAlign="center" width="300px">
+            {
+              'Parts not connected, close all mantainence panels/use a multitool on the rotor before trying again'
+            }
+          </Box>
+        </Stack.Item>
+      </Stack>
+    </Modal>
+  );
+};
+
+export const TurbineComputer = (props) => {
+  const { data } = useBackend<TurbineInfo>();
+
+  return (
+    <Window width={310} height={240}>
+      <Window.Content>
+        {data.connected ? <TurbineDisplay /> : <OutOfService />}
       </Window.Content>
     </Window>
-  );
-};
-
-type TurbineBrokenData = {
-  compressor: BooleanLike;
-  compressor_broken: BooleanLike;
-  turbine: BooleanLike;
-  turbine_broken: BooleanLike;
-};
-
-// Element Tree for if the turbine is broken
-const TurbineBroken = (_props) => {
-  const { data } = useBackend<TurbineBrokenData>();
-  const { compressor, compressor_broken, turbine, turbine_broken } = data;
-  return (
-    <LabeledList>
-      <LabeledList.Item
-        label="Compressor Status"
-        color={!compressor || compressor_broken ? 'bad' : 'good'}
-      >
-        {compressor_broken ? (compressor ? 'Offline' : 'Missing') : 'Online'}
-      </LabeledList.Item>
-      <LabeledList.Item
-        label="Turbine Status"
-        color={!turbine || turbine_broken ? 'bad' : 'good'}
-      >
-        {turbine_broken ? (turbine ? 'Offline' : 'Missing') : 'Online'}
-      </LabeledList.Item>
-    </LabeledList>
-  );
-};
-
-type TurbineWorkingData = {
-  rpm: number;
-  temperature: number;
-  power: number;
-  bearingDamage: number;
-  preBurnTemperature: number;
-  postBurnTemperature: number;
-  thermalEfficiency: number;
-  compressionRatio: number;
-  gasThroughput: number;
-};
-// Element Tree for if the turbine is working
-const TurbineWorking = (_props) => {
-  const { data } = useBackend<TurbineWorkingData>();
-  const {
-    rpm,
-    temperature,
-    power,
-    bearingDamage,
-    preBurnTemperature,
-    postBurnTemperature,
-    thermalEfficiency,
-    compressionRatio,
-    gasThroughput,
-  } = data;
-  return (
-    <LabeledList>
-      <LabeledList.Item label="Turbine Speed">{rpm} RPM</LabeledList.Item>
-      <LabeledList.Item label="Effective Compression Ratio">
-        {compressionRatio}:1
-      </LabeledList.Item>
-      <LabeledList.Item label="Gasmix Pre Burn Temp">
-        {preBurnTemperature} K
-      </LabeledList.Item>
-      <LabeledList.Item label="Gasmix Post Burn Temp">
-        {postBurnTemperature} K
-      </LabeledList.Item>
-      <LabeledList.Item label="Compressor Temp">
-        {temperature} K
-      </LabeledList.Item>
-      <LabeledList.Item label="Thermal Efficiency">
-        {thermalEfficiency * 100} %
-      </LabeledList.Item>
-      <LabeledList.Item label="Gas Throughput">
-        {gasThroughput / 2} mol/s
-      </LabeledList.Item>
-      <LabeledList.Item label="Generated Power">
-        {formatPower(power)}
-      </LabeledList.Item>
-      <LabeledList.Item label="Bearing Damage">
-        <ProgressBar
-          value={bearingDamage}
-          minValue={0}
-          maxValue={100}
-          ranges={{
-            good: [-Infinity, 60],
-            average: [60, 90],
-            bad: [90, Infinity],
-          }}
-        >
-          {`${toFixed(bearingDamage)}%`}
-        </ProgressBar>
-      </LabeledList.Item>
-    </LabeledList>
   );
 };

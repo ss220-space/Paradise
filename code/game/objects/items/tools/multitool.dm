@@ -44,6 +44,12 @@
 	. = ..()
 	menu = new(src)
 
+/obj/item/multitool/Destroy()
+	QDEL_NULL(menu)
+	if(buffer)
+		remove_buffer(buffer)
+	return ..()
+
 /obj/item/multitool/emp_act(severity)
 	. = ..()
 	if(. & EMP_PROTECT_SELF)
@@ -55,22 +61,30 @@
 		holder.put_in_hands(broken_item)
 	qdel(src)
 
-/obj/item/multitool/proc/IsBufferA(typepath)
-	if(!buffer)
-		return 0
-	return istype(buffer,typepath)
+/**
+ * Sets the multitool internal object buffer
+ *
+ * Arguments:
+ * * buffer - the new object to assign to the multitool's buffer
+ */
+/obj/item/multitool/proc/set_buffer(datum/buffer)
+	if(src.buffer)
+		UnregisterSignal(src.buffer, COMSIG_QDELETING)
+		remove_buffer(src.buffer)
+	src.buffer = buffer
+	if(!QDELETED(buffer))
+		RegisterSignal(buffer, COMSIG_QDELETING, PROC_REF(remove_buffer))
 
-/obj/item/multitool/multitool_check_buffer(user, silent = FALSE)
-	return TRUE
-
-/// Loads a machine into memory, returns TRUE if it does
-/obj/item/multitool/proc/set_multitool_buffer(mob/user, obj/machinery/M)
-	if(!ismachinery(M))
-		balloon_alert(user, "неподходящий объект!")
-		return
-	buffer = M
-	balloon_alert(user, "данные загружены в буфер")
-	return TRUE
+/**
+ * Called when the buffer's stored object is deleted
+ *
+ * This proc does not clear the buffer of the multitool, it is here to
+ * handle the deletion of the object the buffer references
+ */
+/obj/item/multitool/proc/remove_buffer(datum/source)
+	SIGNAL_HANDLER
+	SEND_SIGNAL(src, COMSIG_MULTITOOL_REMOVE_BUFFER, source)
+	buffer = null
 
 /obj/item/multitool/attack_self(mob/user)
 	menu.interact(user)

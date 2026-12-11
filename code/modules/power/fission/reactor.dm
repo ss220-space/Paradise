@@ -455,7 +455,7 @@
 		return
 	. = TRUE
 	var/obj/item/multitool/multi = I
-	multi.set_multitool_buffer(user, src)
+	multi.set_buffer(src)
 
 /obj/machinery/atmospherics/fission_reactor/process_atmos()
 	if(!venting)

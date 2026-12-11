@@ -53,11 +53,9 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
-	if(!I.multitool_check_buffer(user))
-		return
 	var/obj/item/multitool/M = I
 	if(panel_open)
-		M.set_multitool_buffer(user, src)
+		M.set_buffer(src)
 	else
 		linked_pad = M.buffer
 		investigate_log("[key_name_log(user)] linked [src] to [M.buffer] at [COORD(linked_pad)].", INVESTIGATE_TELEPORTATION)

@@ -458,10 +458,8 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
-	if(!I.multitool_check_buffer(user))
-		return
 	var/obj/item/multitool/M = I
-	M.set_multitool_buffer(user, src)
+	M.set_buffer(src)
 
 /obj/machinery/clonepod/screwdriver_act(mob/user, obj/item/I)
 	. = default_deconstruction_screwdriver(user, I)

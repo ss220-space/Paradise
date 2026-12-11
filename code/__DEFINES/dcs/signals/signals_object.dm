@@ -393,3 +393,6 @@
 
 /// from /datum/element/undertile/hide()
 #define COMSIG_UNDERTILE_UPDATED "undertile_updated"
+
+/// From /obj/item/multitool/remove_buffer(): (buffer)
+#define COMSIG_MULTITOOL_REMOVE_BUFFER "multitool_remove_buffer"

@@ -624,8 +624,6 @@
 	. = TRUE
 	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
 		return
-	if(!I.multitool_check_buffer(user))
-		return
 	var/obj/item/multitool/M = I
 	if(!panel_open)
 		if(M.buffer && istype(M.buffer, /obj/machinery/teleport/station) && M.buffer != src)
@@ -636,7 +634,7 @@
 			else
 				to_chat(user, span_alert("This station can't hold more information, try to use better parts."))
 		return
-	M.set_multitool_buffer(user, src)
+	M.set_buffer(src)
 
 /obj/machinery/teleport/station/screwdriver_act(mob/user, obj/item/I)
 	. = default_deconstruction_screwdriver(user, I)

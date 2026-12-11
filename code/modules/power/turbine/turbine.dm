@@ -2,6 +2,8 @@
 #define MINIMUM_TURBINE_PRESSURE 0.01
 ///Returns the minimum pressure if it falls below the value
 #define PRESSURE_MAX(value)(max((value), MINIMUM_TURBINE_PRESSURE))
+/// Amount of damage at which the turbine catastrophically fails
+#define BEARING_DAMAGE_MAX 2000
 
 /obj/machinery/power/turbine
 	icon = 'icons/obj/machines/engine/turbine.dmi'
@@ -149,7 +151,7 @@
 		return 0
 
 	//compute work done
-	var/work_done = QUANTIZE(transferred_gases.total_moles()) * R_IDEAL_GAS_EQUATION * transferred_gases.temperature * log((transferred_gases.volume * PRESSURE_MAX(transferred_gases.return_pressure())) / (output_mix.volume * output_pressure)) * TURBINE_WORK_CONVERSION_MULTIPLIER
+	var/work_done = QUANTIZE(transferred_gases.total_moles()) * R_IDEAL_GAS_EQUATION * transferred_gases.temperature() * log((transferred_gases.volume * PRESSURE_MAX(transferred_gases.return_pressure())) / (output_mix.volume * output_pressure)) * TURBINE_WORK_CONVERSION_MULTIPLIER
 	if(work_amount_to_remove)
 		work_done = work_done - work_amount_to_remove
 
@@ -157,8 +159,8 @@
 	var/output_mix_heat_capacity = output_mix.heat_capacity()
 	if(!output_mix_heat_capacity)
 		return 0
-	work_done = min(work_done, (output_mix_heat_capacity * output_mix.temperature - output_mix_heat_capacity * TCMB) / TURBINE_HEAT_CONVERSION_MULTIPLIER)
-	output_mix.temperature = max((output_mix.temperature * output_mix_heat_capacity + work_done * TURBINE_HEAT_CONVERSION_MULTIPLIER) / output_mix_heat_capacity, TCMB)
+	work_done = min(work_done, (output_mix_heat_capacity * output_mix.temperature() - output_mix_heat_capacity * TCMB) / TURBINE_HEAT_CONVERSION_MULTIPLIER)
+	output_mix.set_temperature(max((output_mix.temperature() * output_mix_heat_capacity + work_done * TURBINE_HEAT_CONVERSION_MULTIPLIER) / output_mix_heat_capacity, TCMB))
 	return work_done
 
 /obj/machinery/power/turbine/block_superconductivity()
@@ -290,10 +292,69 @@
 	var/compressor_pressure
 	///Ratio of gases going in the turbine
 	var/intake_regulator = 0.5
+	/// List of things that would get sucked into the compressor if it spins fast enough
+	var/list/to_suck_in = list()
+
+	var/static/list/compressor_ignored_things = typecacheof(list(
+		/mob/dead,
+		/mob/camera,
+		/mob/oranges_ear,
+		/obj/effect,
+		/obj/docking_port,
+		/atom/movable/lighting_object,
+	))
 
 /obj/machinery/power/turbine/inlet_compressor/Initialize(mapload)
 	//Volume of gas mixture is 1000
 	return ..(mapload, gas_theoretical_volume = 1000)
+
+/obj/machinery/power/turbine/inlet_compressor/proc/enter_inlet_turf(turf/source, atom/movable/entered)
+	SIGNAL_HANDLER // COMSIG_ATOM_ENTERED
+
+	if(!compressor_ignored_things[entered.type] && !entered.anchored)
+		to_suck_in += entered
+
+	if(rotor.rpm > 1000)
+		suck_in()
+
+/obj/machinery/power/turbine/inlet_compressor/proc/leave_inlet_turf(turf/source, atom/movable/leaving, direction)
+	SIGNAL_HANDLER  //COMSIG_ATOM_EXIT
+
+	var/list/things = list(leaving)
+	while(length(things))
+		var/atom/movable/thing = things[1]
+		things -= thing
+		to_suck_in -= thing
+		things += thing.contents
+
+/obj/machinery/power/turbine/inlet_compressor/proc/suck_in()
+	var/list/act_list = list()
+
+	for(var/atom/movable/thing in to_suck_in)
+		to_suck_in -= thing
+		act_list += list(thing)
+
+	var/obj/machinery/power/turbine/core_rotor/rotor = src.rotor
+	var/list/compressor_ignored_things = src.compressor_ignored_things
+	var/turf/target_turf = rotor?.turbine?.output_turf
+
+	while(length(act_list))
+		var/atom/movable/thing = act_list[1]
+		act_list -= thing
+
+		if(compressor_ignored_things[thing.type])
+			continue
+
+		if(ishuman(thing))
+			var/mob/living/carbon/human/target_mob = thing
+			if(HAS_TRAIT(target_mob, TRAIT_NEGATES_GRAVITY) && (HAS_TRAIT(target_mob, TRAIT_NO_SLIP_ALL) || HAS_TRAIT(target_mob, TRAIT_NO_SLIP_WATER)))
+				continue
+
+		act_list += thing.contents
+		if(target_turf)
+			thing.forceMove(target_turf)
+		thing.compressor_grind()
+		rotor.damage += BEARING_DAMAGE_MAX / 10
 
 /obj/machinery/power/turbine/inlet_compressor/is_active()
 	return QDELETED(rotor) ? FALSE : rotor.is_active()
@@ -317,18 +378,17 @@
 	if(QDELETED(input_turf))
 		input_turf = get_step(loc, REVERSE_DIR(dir))
 
-	var/datum/gas_mixture/input_turf_mixture = input_turf.return_air()
+	var/datum/gas_mixture/input_turf_mixture = input_turf.get_air()
 	if(!input_turf_mixture)
 		return 0
 
 	//the compressor compresses down the gases from 2500 L to 1000 L
 	//the temperature and pressure rises up, you can regulate this to increase/decrease the amount of gas moved in.
 	compressor_work = transfer_gases(input_turf_mixture, machine_gasmix, work_amount_to_remove = 0, intake_size = intake_regulator)
-	input_turf.air_update_turf(TRUE)
 	input_turf.update_visuals()
 	compressor_pressure = PRESSURE_MAX(machine_gasmix.return_pressure())
 
-	return input_turf_mixture.temperature
+	return input_turf_mixture.temperature()
 
 //===========================OUTLET==============================================
 /obj/machinery/power/turbine/turbine_outlet
@@ -365,13 +425,12 @@
 	if(QDELETED(output_turf))
 		output_turf = get_step(loc, dir)
 	//turf is blocked don't eject gases
-	if(!TURF_SHARES(output_turf))
+	if(output_turf.blocks_air)
 		return FALSE
 
 	//eject gases and update turf if any was ejected
-	var/datum/gas_mixture/ejected_gases = machine_gasmix.pump_gas_to(output_turf.air, machine_gasmix.return_pressure())
+	var/datum/gas_mixture/ejected_gases = machine_gasmix.pump_gas_to(output_turf.get_air(), machine_gasmix.return_pressure())
 	if(ejected_gases)
-		output_turf.air_update_turf(TRUE)
 		output_turf.update_visuals()
 
 	//return ejected gases
@@ -626,6 +685,22 @@
 		deactivate_parts()
 		return PROCESS_KILL
 
+	var/datum/milla_safe/rotor_process/milla = new()
+	milla.invoke_async(src, seconds_per_tick)
+
+/datum/milla_safe/rotor_process
+
+/datum/milla_safe/rotor_process/on_run(obj/machinery/power/turbine/core_rotor/compressor, seconds_per_tick)
+	// The things at the start should happen regardless of whether the compressor works.
+	// Lose heat to conduction.
+	compressor.rotor_process(seconds_per_tick)
+
+/obj/machinery/power/turbine/core_rotor/proc/rotor_process(seconds_per_tick)
+	if(QDELETED(src))
+		return
+	if(!active || !activate_parts(check_only = TRUE) || !powered(ignore_use_power = TRUE))
+		deactivate_parts()
+		return
 	//===============COMPRESSOR WORKING========//
 	//Transfer gases from turf to compressor
 	var/temperature = compressor.compress_gases()
@@ -645,17 +720,21 @@
 		if(integrity <= 0)
 			deactivate_parts()
 			if(rpm < TURBINE_MAX_BASE_RPM)
+				end_processing()
 				explosion(src, 0, 1, 4)
-				return PROCESS_KILL
+				return
 			if(rpm < TURBINE_MAX_BASE_RPM * 2.5)
+				end_processing()
 				explosion(src, 0, 2, 6)
-				return PROCESS_KILL
+				return
 			if(rpm < TURBINE_MAX_BASE_RPM * 2.5 * 2.5)
+				end_processing()
 				explosion(src, 1, 3, 7)
-				return PROCESS_KILL
+				return
 			if(rpm < TURBINE_MAX_BASE_RPM * 2.5 * 2.5 * 2.5)
 				explosion(src, 2, 5, 7)
-			return PROCESS_KILL
+			end_processing()
+			return
 
 		//aas_config_announce(/datum/aas_config_entry/engineering_turbine_failure, list("INTEGRITY" = integrity, "LOCATION" = get_area_name(src)), src, list(RADIO_CHANNEL_ENGINEERING))
 		playsound(src, 'sound/machines/engine_alert/engine_alert1.ogg', 100, FALSE, 30, 30, falloff_distance = 10)
@@ -673,25 +752,27 @@
 		rpm = 0
 		produced_energy = 0
 		return
-	var/work_done =  QUANTIZE(ejected_gases.total_moles()) * R_IDEAL_GAS_EQUATION * ejected_gases.temperature * log(compressor.compressor_pressure / PRESSURE_MAX(ejected_gases.return_pressure()))
+	var/work_done =  QUANTIZE(ejected_gases.total_moles()) * R_IDEAL_GAS_EQUATION * ejected_gases.temperature() * log(compressor.compressor_pressure / PRESSURE_MAX(ejected_gases.return_pressure()))
 	//removing the work needed to move the compressor but adding back the turbine work that is the one generating most of the power.
 	work_done = max(work_done - compressor.compressor_work * TURBINE_COMPRESSOR_STATOR_INTERACTION_MULTIPLIER - turbine_work, 0)
 	//calculate final acheived rpm
 	rpm = ((work_done * compressor.efficiency) ** turbine.efficiency) * efficiency / TURBINE_RPM_CONVERSION
 	rpm = min(ROUND_UP(rpm), max_allowed_rpm)
+	if(rpm > 1000)
+		compressor.suck_in()
 	//add energy into the grid, also use part of it for turbine operation
 	produced_energy = rpm * TURBINE_ENERGY_RECTIFICATION_MULTIPLIER * TURBINE_RPM_CONVERSION * seconds_per_tick
 	add_avail(produced_energy)
 
 /obj/item/paper/guides/jobs/atmos/turbine
 	name = "paper- 'Quick guide on the new and improved turbine!'"
-	default_raw_text = "<B>How to operate the turbine</B><BR>\
+	info = "<b>How to operate the turbine</b><br>\
 	-The new turbine is not much different from the old one, just put gases in the chamber, light them up and activate the machine from the nearby computer.\
-	-There is a new parameter that's visible within the turbine computer's UI, damage. The turbine will be damaged when the heat gets too high, according to the tiers of the parts used. Make sure it doesn't get too hot!<BR>\
-	-You can avoid the turbine critically failing by upgrading the parts of the machine, but not with stock parts as you might be used to. There are 3 all-new parts, one for each section of the turbine.<BR>\
-	-These items are: the compressor part, the rotor part and the stator part. All of them can be printed in any engi lathes (both proto and auto).<BR>\
-	-There are 4 tiers for these items, only the first tier can be printed. The next tier of each part can be made by using various materials on the part (clicking with the material in hand, on the part). The material required to reach the next tier is stated in the part's examine text, try shift clicking it!<BR>\
-	-Each tier increases the efficiency (more power), the max reachable RPM, and the max temperature that the machine can process without taking damage (up to fusion temperatures at the last tier!).<BR>\
+	-There is a new parameter that's visible within the turbine computer's UI, damage. The turbine will be damaged when the heat gets too high, according to the tiers of the parts used. Make sure it doesn't get too hot!<br>\
+	-You can avoid the turbine critically failing by upgrading the parts of the machine, but not with stock parts as you might be used to. There are 3 all-new parts, one for each section of the turbine.<br>\
+	-These items are: the compressor part, the rotor part and the stator part. All of them can be printed in any engi lathes (both proto and auto).<br>\
+	-There are 4 tiers for these items, only the first tier can be printed. The next tier of each part can be made by using various materials on the part (clicking with the material in hand, on the part). The material required to reach the next tier is stated in the part's examine text, try shift clicking it!<br>\
+	-Each tier increases the efficiency (more power), the max reachable RPM, and the max temperature that the machine can process without taking damage (up to fusion temperatures at the last tier!).<br>\
 	-A word of warning, the machine is very inefficient in its gas consumption and many unburnt gases will pass through. If you want to be cheap you can either pre-burn the gases or add a filtering system to collect the unburnt gases and reuse them."
 /*
 /datum/aas_config_entry/engineering_turbine_failure
