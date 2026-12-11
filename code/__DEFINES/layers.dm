@@ -317,6 +317,8 @@
 #define AREA_LAYER 10
 #define MASSIVE_OBJ_LAYER 11
 #define POINT_LAYER 12
+#define POINTED_ATOM_LAYER 12.00001
+#define ARROW_BUBBLE_LAYER 12.00002
 #define CHAT_LAYER 12.0001 // Do not insert layers between these two values
 #define CHAT_LAYER_MAX 12.9999
 
@@ -328,6 +330,7 @@
 //HUD layer defines
 
 #define FLASH_LAYER 30
+#define FPV_SIGNAL_BACKDROP_LAYER 30.05
 #define FULLSCREEN_LAYER 30.1
 #define UI_DAMAGE_LAYER 30.2
 #define BLIND_LAYER 30.3

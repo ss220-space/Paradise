@@ -4,7 +4,23 @@
 /datum/minigames_explorer/New(mob/dead/observer/new_owner)
 	if(!istype(new_owner))
 		qdel(src)
+		return
 	owner = new_owner
+	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_owner_deleted))
+
+/datum/minigames_explorer/Destroy(force)
+	SStgui.close_uis(src)
+	if(owner)
+		UnregisterSignal(owner, COMSIG_QDELETING)
+		if(owner.minigames_explorer == src)
+			owner.minigames_explorer = null
+		owner = null
+	return ..()
+
+/// The explorer's window can outlive its ghost (it moves with the client to the spawned mob), so the explorer goes with the ghost.
+/datum/minigames_explorer/proc/on_owner_deleted(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
 
 /datum/minigames_explorer/ui_state(mob/user)
 	return GLOB.observer_state

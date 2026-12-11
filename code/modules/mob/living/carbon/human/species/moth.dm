@@ -170,14 +170,18 @@
 	SIGNAL_HANDLER
 	H.remove_status_effect(STATUS_EFFECT_BURNT_WINGS)
 
-/datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/H)
+/// Blocks body accessory changes while the wings are burnt.
+/datum/species/moth/proc/on_change_body_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
-	if(H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
+	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
-/datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/H)
+/// Same as above, for head accessories.
+/datum/species/moth/proc/on_change_head_accessory(mob/living/carbon/human/changed_moth)
 	SIGNAL_HANDLER
-	if(H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
+	var/datum/status_effect/burnt_wings/effect = changed_moth.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
+	if(effect && !effect.restoring)
 		return COMSIG_HUMAN_NO_CHANGE_APPEARANCE
 
 /datum/action/innate/cocoon
@@ -245,19 +249,53 @@
 		H.heal_overall_damage(COCON_HEAL_AMOUNT, COCON_HEAL_AMOUNT)
 	return ..()
 
+/// Burnt wings: remembers the old accessories, swaps in the burnt ones and restores everything on removal.
 /datum/status_effect/burnt_wings
 	id = "burnt_wings"
 	alert_type = null
+	/// Previous body accessory, restored in on_remove().
+	var/old_body_accessory
+	/// Previous head accessory style (ha_style).
+	var/old_head_accessory
+	/// While TRUE the effect itself is changing the appearance, so the signal handlers don't block it.
+	var/restoring = FALSE
 
 /datum/status_effect/burnt_wings/on_creation(mob/living/new_owner, ...)
-	var/mob/living/carbon/human/H = new_owner
-	if(istype(H))
-		H.change_head_accessory("Burnt Off Antennae")
-		H.change_body_accessory("Burnt Off Wings", H)
-	return ..()
+	. = ..()
+	var/mob/living/carbon/human/burnt_moth = new_owner
+	if(!istype(burnt_moth))
+		return
+	restoring = TRUE
+	// The organ is the source of truth: update_wing_layer() draws from it,
+	// while the mob's field may be stale after change_body_accessory().
+	var/obj/item/organ/external/wing/wing_organ = burnt_moth.get_organ(BODY_ZONE_WING)
+	var/datum/body_accessory/current = wing_organ?.body_accessory || burnt_moth.body_accessory
+	if(current && !istype(current, /datum/body_accessory/wing/burnt_off))
+		old_body_accessory = current.name
+	var/obj/item/organ/external/head/head_organ = burnt_moth.get_organ(BODY_ZONE_HEAD)
+	old_head_accessory = head_organ?.ha_style
+	REMOVE_TRAIT(burnt_moth, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+	ADD_TRAIT(burnt_moth, TRAIT_BURNT_WINGS, STATUS_EFFECT_TRAIT)
+	burnt_moth.change_head_accessory(/datum/sprite_accessory/head_accessory/moth/burnt_off::name)
+	burnt_moth.change_body_accessory(/datum/body_accessory/wing/burnt_off::name, burnt_moth)
+	restoring = FALSE
 
+/// Restores the moth's previous wings and antennae.
 /datum/status_effect/burnt_wings/on_remove()
-	owner.UpdateAppearance()
+	var/mob/living/carbon/human/recovering_moth = owner
+	if(istype(recovering_moth))
+		restoring = TRUE
+		if(old_body_accessory)
+			recovering_moth.change_body_accessory(old_body_accessory, recovering_moth)
+			var/obj/item/organ/external/wing/wing_organ = recovering_moth.get_organ(BODY_ZONE_WING)
+			if(wing_organ)
+				wing_organ.body_accessory = GLOB.body_accessory_by_name[old_body_accessory]
+		if(old_head_accessory && SSaccessories.head_accessory_list[old_head_accessory])
+			recovering_moth.change_head_accessory(old_head_accessory)
+		REMOVE_TRAIT(recovering_moth, TRAIT_BURNT_WINGS, STATUS_EFFECT_TRAIT)
+		recovering_moth.update_body()
+		recovering_moth.update_wing_layer()
+	restoring = FALSE
 	return ..()
 
 /datum/species/moth/get_emote_pitch(mob/living/carbon/human/H, tolerance)

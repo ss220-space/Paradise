@@ -113,8 +113,7 @@
 	/// their ckey
 	var/lastattackerckey = null
 
-	var/list/debug_log = null
-	var/last_log = 0
+	/// Admin attack log as timed records: a time, then the text. See [/proc/add_timed_record]
 	var/list/attack_log_old
 
 	var/last_known_ckey = null	// Used in logging

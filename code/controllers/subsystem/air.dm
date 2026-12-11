@@ -219,6 +219,9 @@ SUBSYSTEM_DEF(air)
 	var/list/test_interesting_tiles = list()
 #endif
 
+	/// List of gas string -> initial MILLA air row of `/turf/proc/Initialize_Atmos`: the 21 gas amounts, then the string's temperature. Read-only once built.
+	var/list/initial_air_rows = list()
+
 /// A cost counter for resumable, repeating processes.
 /datum/resumable_cost_counter
 	var/last_complete_ms = 0
