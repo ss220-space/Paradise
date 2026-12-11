@@ -21,8 +21,8 @@
 	fire_sound_text = "электромагнитный выстрел"
 	magin_sound = 'sound/weapons/gun_interactions/batrifle_magin.ogg'
 	magout_sound = 'sound/weapons/gun_interactions/batrifle_magout.ogg'
-	fire_delay = 0.8 SECONDS
-	burst_delay = 0.12 SECONDS
+	fire_delay = 1 SECONDS
+	burst_delay = 0.1 SECONDS
 	extra_delay = 0.2 SECONDS
 	burst_amount = 5
 	gun_firemode_list = list(GUN_FIREMODE_SEMIAUTO, GUN_FIREMODE_BURSTFIRE)

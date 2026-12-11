@@ -22,7 +22,7 @@
 	name = "metal ball"
 	icon_state = "gauss"
 	speed = 0.4
-	damage = 20
+	damage = 25
 	armour_penetration = 5
 	ricochet_chance = 25
 
@@ -38,7 +38,7 @@
 
 /obj/projectile/bullet/gauss/burst
 	icon_state = "gaussweak"
-	damage = 5
+	damage = 8
 	armour_penetration = 0
 	ricochets_max = 3
 	ricochet_chance = 50
