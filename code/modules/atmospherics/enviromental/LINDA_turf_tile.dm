@@ -156,7 +156,7 @@
 	var/turf/parent = parent_type
 	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
 		// milla_data is a new list, so this never writes into the shared row.
-		milla_data[length(milla_data) - length(connectivity[2])] = temperature
+		milla_data[length(connectivity[1]) + 2 + length(air)] = temperature
 
 /// Builds the initial MILLA air row for `initial_gas_mix`, before any temperature override: the 21 gas amounts, then the temperature.
 /turf/proc/build_initial_air_row()

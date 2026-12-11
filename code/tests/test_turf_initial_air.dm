@@ -1,6 +1,6 @@
 #define TURF_INITIAL_AIR_TEST_GAS (GAS_O2 + "=22;" + GAS_N2 + "=82;TEMP=150")
-/// Offset of the air temperature from the end of milla_data, before the four superconductivity values
-#define TURF_INITIAL_AIR_TEMPERATURE_FROM_END 4
+/// Index of the air temperature in milla_data: after the four airtight flags, the atmos mode, the environment and the 21 gas amounts
+#define TURF_INITIAL_AIR_TEMPERATURE_INDEX 28
 
 /// Inherits its temperature, while its gas string sets another one
 /turf/simulated/floor/plasteel/unit_test_initial_air
@@ -64,14 +64,14 @@
 		if(!islist(actual) || actual ~! expected)
 			TEST_FAIL("[test_case[1]] ([tile.type]): milla_data [json_encode(actual)], the old path gives [json_encode(expected)]")
 		if(test_case[4] && islist(actual))
-			actual[length(actual) - TURF_INITIAL_AIR_TEMPERATURE_FROM_END] = -1
+			actual[TURF_INITIAL_AIR_TEMPERATURE_INDEX] = -1
 		tile.milla_data = null
 
 	// The two cases share a gas string and a temperature, so only the override rule tells their rows apart.
 	var/list/inherited = old_milla_data(tiles_by_name["inherited temperature, gas string temperature"])
 	var/list/overridden = old_milla_data(tiles_by_name["same gas string and temperature, parent temperature differs"])
-	TEST_ASSERT_EQUAL(inherited[length(inherited) - TURF_INITIAL_AIR_TEMPERATURE_FROM_END], 150, "temperature of the inherited-temperature case")
-	TEST_ASSERT_EQUAL(overridden[length(overridden) - TURF_INITIAL_AIR_TEMPERATURE_FROM_END], T20C, "temperature of the parent-temperature case")
+	TEST_ASSERT_EQUAL(inherited[TURF_INITIAL_AIR_TEMPERATURE_INDEX], 150, "temperature of the inherited-temperature case")
+	TEST_ASSERT_EQUAL(overridden[TURF_INITIAL_AIR_TEMPERATURE_INDEX], T20C, "temperature of the parent-temperature case")
 
 /// Builds a turf's milla_data from scratch, parsing its gas string without `SSair.initial_air_rows`
 /datum/unit_test/turf_initial_air/proc/old_milla_data(turf/tile)
@@ -110,4 +110,4 @@
 	return connectivity[1] + list(tile.atmos_mode, SSmapping.environments[tile.atmos_environment]) + air + connectivity[2]
 
 #undef TURF_INITIAL_AIR_TEST_GAS
-#undef TURF_INITIAL_AIR_TEMPERATURE_FROM_END
+#undef TURF_INITIAL_AIR_TEMPERATURE_INDEX
