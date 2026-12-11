@@ -6,6 +6,10 @@ on:
       station:
         required: true
         type: string
+      all_levels:
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   run_station_test:
@@ -42,9 +46,23 @@ jobs:
           bash tools/ci/wait_i386_deps.sh
           bash tools/ci/install_rustg.sh
 
+      # config/maps.txt is read as tracked; tools/ci/run_server.sh copies only config/example/* over config/.
+      - name: Skip Taipan and away mission
+        if: ${{ !inputs.all_levels }}
+        # The leading newline keeps the flags off the file's last line if it has no line break.
+        run: printf '\n%s\n' DISABLE_TAIPAN DISABLE_AWAY_MISSIONS >> config/maps.txt
+
       - name: Run Station Test
         run: |
+          set -o pipefail
           source $HOME/BYOND/byond/bin/byondsetup
           mkdir -p data
           echo '/datum/map/${{ inputs.station }}' > data/next_map.txt
-          tools/ci/run_server.sh
+          tools/ci/run_server.sh 2>&1 | tee "$RUNNER_TEMP/server.log"
+
+      # The other jobs skip these levels, so a station whose map disables them would leave them untested unnoticed.
+      - name: Check that Taipan and the away mission loaded
+        if: ${{ inputs.all_levels }}
+        run: |
+          grep -q '^\[Mapping\] Loaded Taipan in' "$RUNNER_TEMP/server.log" || { echo "::error::Taipan did not load"; exit 1; }
+          grep -q '^\[Mapping\] Away mission loaded in' "$RUNNER_TEMP/server.log" || { echo "::error::No away mission loaded"; exit 1; }

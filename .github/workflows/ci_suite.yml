@@ -57,6 +57,7 @@ jobs:
     uses: ./.github/workflows/perform_station_tests.yml
     with:
       stations: '["cyberiad", "delta", "nova", "lazarus"]'
+      all_levels_station: cyberiad
 
   unit_tests:
     name: SQL Validation + Unit Tests
