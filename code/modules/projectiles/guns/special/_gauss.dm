@@ -30,7 +30,7 @@
 	gun_firemode_list = list(GUN_FIREMODE_SEMIAUTO, GUN_FIREMODE_BURSTFIRE)
 	gun_flags = GUN_AMMO_COUNTER
 	accuracy = GUN_ACCURACY_RIFLE
-	recoil = GUN_RECOIL_MEDIUM
+	recoil = GUN_RECOIL_MIN
 	/// Internal power cell that powers the magnetic accelerator.
 	var/obj/item/stock_parts/cell/cell
 	/// Type of the internal power cell.
