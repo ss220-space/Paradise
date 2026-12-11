@@ -16,3 +16,27 @@
 		INSTRUMENTAL = "магнитным копьем",
 		PREPOSITIONAL = "магнитном копье",
 	)
+
+// MARK: Gauss rifle
+/obj/projectile/bullet/gauss
+	name = "metal ball"
+	icon_state = "gauss"
+	speed = 0.4
+	damage = 20
+	armour_penetration = 5
+	ricochets_max = 3
+	ricochet_chance = 50
+
+/obj/projectile/bullet/gauss/get_ru_names()
+	return alist(
+		NOMINATIVE = "стальной шарик",
+		GENITIVE = "стального шарика",
+		DATIVE = "стальному шарику",
+		ACCUSATIVE = "стальной шарик",
+		INSTRUMENTAL = "стальным шариком",
+		PREPOSITIONAL = "стальном шарике",
+	)
+
+/obj/projectile/bullet/gauss/burst
+	icon_state = "gaussweak"
+	damage = 5

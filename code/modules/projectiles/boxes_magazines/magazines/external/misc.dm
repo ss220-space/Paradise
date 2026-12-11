@@ -6,3 +6,14 @@
 	caliber = CALIBER_DOT_75
 	multiple_sprites = 2
 	max_ammo = 8
+
+// MARK: Gauss rifle
+/obj/item/ammo_box/magazine/gauss
+	name = "gauss rifle magazine"
+	desc = "Съёмный магазин для гаусс-винтовки."
+	gun_name = "гаусс-винтовки"
+	icon_state = "gaussmag"
+	ammo_type = /obj/item/ammo_casing/gauss
+	caliber = CALIBER_GAUSS
+	max_ammo = 50
+	w_class = WEIGHT_CLASS_SMALL
