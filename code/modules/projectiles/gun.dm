@@ -705,6 +705,8 @@
 			playsound(user, suppressed_fire_sound, 30, TRUE, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
 		else
 			playsound(user, fire_sound, 50, TRUE)
+			if(GLOB.active_fov_viewers)
+				play_fov_effect(user, 6, "gunfire", NORTH, get_angle(user, get_turf(target)))
 	if(pointblank)
 		do_pointblank_shot(user, target)
 

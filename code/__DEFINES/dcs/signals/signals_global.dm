@@ -4,6 +4,8 @@
 
 ///from base of datum/controller/subsystem/mapping/proc/add_new_zlevel(): (list/args)
 #define COMSIG_GLOB_NEW_Z "!new_z"
+/// A turf or a movable on it changed the directions in which it blocks sight: (turf/changed)
+#define COMSIG_GLOB_SIGHT_BLOCKER_CHANGED "!sight_blocker_changed"
 /// sent after world.maxx and/or world.maxy are expanded: (has_exapnded_world_maxx, has_expanded_world_maxy)
 #define COMSIG_GLOB_EXPANDED_WORLD_BOUNDS "!expanded_world_bounds"
 /// called after a successful var edit somewhere in the world: (list/args)
