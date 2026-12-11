@@ -1,56 +1,66 @@
+/*
+It's like a regular ol' straight pipe, but you can turn it on and off.
+*/
+#define MANUAL_VALVE "m"
+#define DIGITAL_VALVE "d"
+
 /obj/machinery/atmospherics/components/binary/valve
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/valve.dmi'
-	icon_state = "map_valve0"
-
+	icon_state = "mvalve_map-3"
 	name = "manual valve"
-	desc = "A pipe valve."
-
+	desc = "A pipe with a valve that can be used to disable flow of gas through it."
 	can_unwrench = TRUE
+	shift_underlay_only = FALSE
+	//interaction_flags_machine = INTERACT_MACHINE_OFFLINE | INTERACT_MACHINE_OPEN //Intentionally no allow_silicon flag
+	pipe_flags = PIPING_CARDINAL_AUTONORMALIZE | PIPING_BRIDGE
+	construction_type = /obj/item/pipe/binary
+	pipe_state = "mvalve"
+	custom_reconcilation = TRUE
+	use_power = NO_POWER_USE
+	light_mask_on = TRUE
+	light_mask_off = TRUE
+	///Type of valve (manual or digital), used to set the icon of the component in update_icon_nopipes()
+	var/valve_type = MANUAL_VALVE
+	///Bool to stop interactions while the opening/closing animation is going
+	var/switching = FALSE
 
-	var/open = FALSE
-	var/animating = FALSE
+/obj/machinery/atmospherics/components/binary/valve/update_icon_nopipes(animation = FALSE)
+	normalize_cardinal_directions()
+	if(animation)
+		flick("[valve_type]valve_[on][!on]-[set_overlay_offset(piping_layer)]", src)
+		playsound(src, 'sound/effects/valve_opening.ogg', 50)
+	icon_state = "[valve_type]valve_[on ? "on" : "off"]-[set_overlay_offset(piping_layer)]"
 
-/obj/machinery/atmospherics/components/binary/valve/examine(mob/user)
-	. = ..()
-	. += "It is currently [open ? "open" : "closed"]."
-	. += span_notice("Click this to turn the valve. If perpendicular, the pipes on each end are separated. If parallel, they are connected.")
-
-/obj/machinery/atmospherics/components/binary/valve/open
-	open = 1
-	icon_state = "map_valve1"
-
-/obj/machinery/atmospherics/components/binary/valve/update_icon_state()
-	..()
-	if(animating)
-		flick("valve[open][!open]",src)
+/**
+ * Called by finish_interact(), switch between open and closed, reconcile the air between two pipelines
+ */
+/obj/machinery/atmospherics/components/binary/valve/proc/set_open(to_open)
+	if(on == to_open)
+		return
+	SEND_SIGNAL(src, COMSIG_VALVE_SET_OPEN, to_open)
+	. = on
+	set_on(to_open)
+	if(on)
+		playsound(src, 'sound/effects/gas_hissing.ogg', 50)
+		update_parents()
+		var/datum/pipeline/parent1 = parents[1]
+		parent1.reconcile_air()
+		investigate_log("was opened by [usr ? key_name(usr) : "a remote signal"]", INVESTIGATE_ATMOS)
+		balloon_alert_to_viewers("valve opened")
+		vent_movement |= VENTCRAWL_ALLOWED
 	else
-		icon_state = "valve[open]"
+		investigate_log("was closed by [usr ? key_name(usr) : "a remote signal"]", INVESTIGATE_ATMOS)
+		balloon_alert_to_viewers("valve closed")
+		vent_movement &= ~VENTCRAWL_ALLOWED
 
-/obj/machinery/atmospherics/components/binary/valve/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		add_underlay(T, node1, get_dir(src, node1))
-		add_underlay(T, node2, get_dir(src, node2))
 
-/obj/machinery/atmospherics/components/binary/valve/proc/open()
-	open = TRUE
-	update_icon(UPDATE_ICON_STATE)
-	parent1.update = 0
-	parent2.update = 0
-	parent1.reconcile_air()
-	vent_movement |= VENTCRAWL_ALLOWED
-	investigate_log("was opened by [usr ? key_name_log(usr) : "a remote signal"]", INVESTIGATE_ATMOS)
-	return
-
-/obj/machinery/atmospherics/components/binary/valve/proc/close()
-	open =  FALSE
-	update_icon(UPDATE_ICON_STATE)
-	vent_movement &= ~VENTCRAWL_ALLOWED
-	investigate_log("was closed by [usr ? key_name_log(usr) : "a remote signal"]", INVESTIGATE_ATMOS)
-	return
+// This is what handles the actual functionality of combining 2 pipenets when the valve is open
+// Basically when a pipenet updates it will consider both sides to be the same for the purpose of the gas update
+/obj/machinery/atmospherics/components/binary/valve/return_pipenets_for_reconcilation(datum/pipeline/requester)
+	. = ..()
+	if(!on)
+		return
+	. |= parents[1]
+	. |= parents[2]
 
 /obj/machinery/atmospherics/components/binary/valve/attack_ai(mob/user)
 	return
@@ -61,37 +71,32 @@
 
 /obj/machinery/atmospherics/components/binary/valve/attack_hand(mob/user)
 	add_fingerprint(usr)
-	animating = TRUE
-	update_icon(UPDATE_ICON_STATE)
-	sleep(10)
-	animating = FALSE
-	if(open)
-		close()
-	else
-		open()
-	to_chat(user, span_notice("You [open ? "open" : "close"] [src]."))
+	if(switching)
+		return
+	update_icon_nopipes(TRUE)
+	switching = TRUE
+	addtimer(CALLBACK(src, PROC_REF(finish_interact)), 1 SECONDS)
 
-/obj/machinery/atmospherics/components/binary/valve/digital		// can be controlled by AI
+/**
+ * Called by iteract() after a 1 second timer, calls toggle(), allows another interaction with the component.
+ */
+/obj/machinery/atmospherics/components/binary/valve/proc/finish_interact()
+	set_open(!on)
+	switching = FALSE
+
+/obj/machinery/atmospherics/components/binary/valve/digital // can be controlled by AI
+	icon_state = "dvalve_map-3"
+
 	name = "digital valve"
 	desc = "A digitally controlled valve."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/digital_valve.dmi'
+	valve_type = DIGITAL_VALVE
+	pipe_state = "dvalve"
 
-	req_access = list(ACCESS_ATMOSPHERICS,ACCESS_ENGINE)
-
-	frequency = ATMOS_VENTSCRUB
-	var/id_tag = null
+	//interaction_flags_machine = INTERACT_MACHINE_ALLOW_SILICON | INTERACT_MACHINE_OFFLINE | INTERACT_MACHINE_OPEN | INTERACT_MACHINE_OPEN_SILICON
 
 /obj/machinery/atmospherics/components/binary/valve/digital/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/usb_port, list(
-		/obj/item/circuit_component/digital_valve
-	))
-
-/obj/machinery/atmospherics/components/binary/valve/digital/Destroy()
-	if(SSradio)
-		SSradio.remove_object(src, frequency)
-	radio_connection = null
-	return ..()
+	AddComponent(/datum/component/usb_port, typecacheof(list(/obj/item/circuit_component/digital_valve), only_root_path = TRUE))
 
 /obj/machinery/atmospherics/components/binary/valve/digital/attack_ai(mob/user)
 	return attack_hand(user)
@@ -104,51 +109,12 @@
 		return
 	..()
 
-/obj/machinery/atmospherics/components/binary/valve/digital/open
-	open = 1
-	icon_state = "map_valve1"
-
-/obj/machinery/atmospherics/components/binary/valve/digital/power_change(forced = FALSE)
-	if(!..())
+/obj/machinery/atmospherics/components/binary/valve/digital/update_icon_nopipes(animation)
+	if(!is_operational)
+		normalize_cardinal_directions()
+		icon_state = "dvalve_nopower-[set_overlay_offset(piping_layer)]"
 		return
-	update_icon(UPDATE_ICON_STATE)
-
-/obj/machinery/atmospherics/components/binary/valve/digital/update_icon_state()
-	if(!powered())
-		icon_state = "valve[open]nopower"
-		return
-	..()
-
-/obj/machinery/atmospherics/components/binary/valve/digital/atmos_init()
-	..()
-	if(frequency)
-		set_frequency(frequency)
-
-/obj/machinery/atmospherics/components/binary/valve/digital/receive_signal(datum/signal/signal)
-	if(!signal.data["tag"] || (signal.data["tag"] != id_tag))
-		return 0
-
-	switch(signal.data["command"])
-		if("valve_open")
-			if(!open)
-				open()
-
-		if("valve_close")
-			if(open)
-				close()
-
-		if("valve_toggle")
-			if(open)
-				close()
-			else
-				open()
-		if("valve_set")
-			if(signal.data["valve_set"] == 1)
-				if(!open)
-					open()
-			else
-				if(open)
-					close()
+	return..()
 
 /obj/item/circuit_component/digital_valve
 	display_name = "Цифровой клапан"
@@ -176,13 +142,13 @@
 	is_open = null
 	opened = null
 	closed = null
-	. = ..()
+	return ..()
 
 /obj/item/circuit_component/digital_valve/populate_ports()
 	open = add_input_port("Открыть", PORT_TYPE_SIGNAL)
 	close = add_input_port("Закрыть", PORT_TYPE_SIGNAL)
 
-	is_open = add_output_port("Открыто", PORT_TYPE_NUMBER)
+	is_open = add_output_port("Открыто", PORT_TYPE_BOOLEAN)
 	opened = add_output_port("Открыт", PORT_TYPE_SIGNAL)
 	closed = add_output_port("Закрыт", PORT_TYPE_SIGNAL)
 
@@ -204,17 +170,16 @@
 	is_open.set_output(on)
 	if(on)
 		opened.set_output(COMPONENT_SIGNAL)
-		return
-
-	closed.set_output(COMPONENT_SIGNAL)
+	else
+		closed.set_output(COMPONENT_SIGNAL)
 
 /obj/item/circuit_component/digital_valve/input_received(datum/port/input/port)
+
 	if(!attached_valve)
 		return
 
 	if(COMPONENT_TRIGGERED_BY(open, port) && !attached_valve.on)
-		attached_valve.toggle()
-
+		attached_valve.set_open(TRUE)
 	if(COMPONENT_TRIGGERED_BY(close, port) && attached_valve.on)
-		attached_valve.toggle()
+		attached_valve.set_open(FALSE)
 

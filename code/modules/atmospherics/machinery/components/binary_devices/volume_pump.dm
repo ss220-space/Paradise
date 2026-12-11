@@ -1,136 +1,162 @@
-/*
-Every cycle, the pump uses the air in air_in to try and make air_out the perfect pressure.
-
-node1, air1, network1 correspond to input
-node2, air2, network2 correspond to output
-
-Thus, the two variables affect pump operation are set in New():
-	air1.volume
-		This is the volume of gas available to the pump that may be transfered to the output
-	air2.volume
-		Higher quantities of this cause more air to be perfected later
-			but overall network volume is also increased as this increases...
-*/
+// Every cycle, the pump uses the air in air_in to try and move a specific volume of gas into air_out.
+//
+// node1, air1, network1 corresponds to input
+// node2, air2, network2 corresponds to output
+//
+// Thus, the two variables affect pump operation are set in New():
+//   air1.volume
+//     This is the volume of gas available to the pump that may be transferred to the output
+//   air2.volume
+//     Higher quantities of this cause more air to be perfected later
+//     but overall network volume is also increased as this increases...
 
 /obj/machinery/atmospherics/components/binary/volume_pump
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/volume_pump.dmi'
-	icon_state = "map_off"
-
-	name = "volumetric gas pump"
-	desc = "A volumetric pump"
-
+	icon_state = "volpump_map-3"
+	name = "volume pump"
+	desc = "A pump that moves gas by volume."
 	can_unwrench = TRUE
-	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH
-
-	var/transfer_rate = 200
+	shift_underlay_only = FALSE
+	construction_type = /obj/item/pipe/directional
+	pipe_state = "volumepump"
+	vent_movement = NONE
+	light_mask_on = TRUE
+	///Transfer rate of the component in L/s
+	var/transfer_rate = MAX_TRANSFER_RATE
+	///Check if the component has been overclocked
+	var/overclocked = FALSE
+	///flashing light overlay which appears on multitooled vol pumps
+	var/mutable_appearance/overclock_overlay
 
 /obj/machinery/atmospherics/components/binary/volume_pump/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/usb_port, list(
-		/obj/item/circuit_component/atmos_volume_pump,
-	))
+	AddComponent(/datum/component/usb_port, \
+		typecacheof(list(
+			/obj/item/circuit_component/atmos_volume_pump,
+		), only_root_path = TRUE) \
+	)
+	register_context()
 
 /obj/machinery/atmospherics/components/binary/volume_pump/CtrlClick(mob/living/user)
 	if(!ishuman(user) && !issilicon(user))
-		return
+		return CLICK_ACTION_BLOCKING
 	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		to_chat(user, span_warning("You can't do that right now!"))
-		return
+		return CLICK_ACTION_BLOCKING
 	if(!in_range(src, user) && !issilicon(user))
-		return
-	toggle()
-
-/obj/machinery/atmospherics/components/binary/volume_pump/AICtrlClick()
-	toggle()
-	return ..()
-
-/obj/machinery/atmospherics/components/binary/volume_pump/click_alt(mob/living/user)
-	set_max()
+		return CLICK_ACTION_BLOCKING
+	set_on(!on)
+	balloon_alert(user, "turned [on ? "on" : "off"]")
+	investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/components/binary/volume_pump/ai_click_alt()
-	set_max()
-	return ..()
+/obj/machinery/atmospherics/components/binary/volume_pump/click_alt(mob/user)
+	if(transfer_rate == MAX_TRANSFER_RATE)
+		return CLICK_ACTION_BLOCKING
 
-/obj/machinery/atmospherics/components/binary/volume_pump/proc/set_max()
-	if(powered())
-		transfer_rate = MAX_TRANSFER_RATE
-		update_icon()
+	transfer_rate = MAX_TRANSFER_RATE
+	investigate_log("was set to [transfer_rate] L/s by [key_name(user)]", INVESTIGATE_ATMOS)
+	balloon_alert(user, "volume output set to [transfer_rate] L/s")
+	update_appearance(UPDATE_ICON)
+	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/components/binary/volume_pump/on
-	on = TRUE
-	icon_state = "map_on"
-
-/obj/machinery/atmospherics/components/binary/volume_pump/update_icon_state()
-	..()
-
-	if(!powered())
-		icon_state = "off"
+/obj/machinery/atmospherics/components/binary/volume_pump/update_icon_nopipes()
+	icon_state = on && is_operational ? "volpump_on-[set_overlay_offset(piping_layer)]" : "volpump_off-[set_overlay_offset(piping_layer)]"
+	var/altlayeroverlay = FALSE
+	if(set_overlay_offset(piping_layer) == 2)
+		altlayeroverlay = TRUE
+	overclock_overlay = mutable_appearance('icons/obj/machines/atmospherics/binary_devices.dmi', "vpumpoverclock[altlayeroverlay ? "2" : ""]")
+	if(overclocked && on && is_operational)
+		add_overlay(overclock_overlay)
 	else
-		icon_state = "[on ? "on" : "off"]"
+		cut_overlay(overclock_overlay)
 
-/obj/machinery/atmospherics/components/binary/volume_pump/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		add_underlay(T, node1, turn(dir, -180))
-		add_underlay(T, node2, dir)
+/obj/machinery/atmospherics/components/binary/volume_pump/process_atmos()
+	if(!on || !is_operational)
+		return
 
-/obj/machinery/atmospherics/components/binary/volume_pump/process_atmos(seconds)
-	if((stat & (NOPOWER|BROKEN)) || !on)
-		return FALSE
+	var/datum/gas_mixture/air1 = airs[1]
+	var/datum/gas_mixture/air2 = airs[2]
 
-	// Pump mechanism just won't do anything if the pressure is too high/too low
+	// Pump mechanism just won't do anything if the pressure is too high/too low unless you overclock it.
+
 	var/input_starting_pressure = air1.return_pressure()
 	var/output_starting_pressure = air2.return_pressure()
 
-	if((input_starting_pressure < 0.01) || (output_starting_pressure > 9000))
-		return TRUE
+	// Requires being able to leak air in order to overclock.
+	if(overclocked)
+		var/turf/turf = loc
+		if(isclosedturf(turf))
+			balloon_alert_to_viewers("jammed!")
+			overclocked = FALSE
+			update_appearance(UPDATE_ICON)
 
-	var/transfer_ratio = max(1, transfer_rate/air1.volume)
+	if((input_starting_pressure < VOLUME_PUMP_MINIMUM_OUTPUT_PRESSURE) || ((output_starting_pressure > VOLUME_PUMP_MAX_OUTPUT_PRESSURE)) && !overclocked)
+		return
+
+	var/transfer_ratio = transfer_rate / air1.volume
 
 	var/datum/gas_mixture/removed = air1.remove_ratio(transfer_ratio)
 
+	if(!removed.total_moles())
+		return
+
+	if(overclocked)//Some of the gas from the mixture leaks to the environment when overclocked
+		var/turf/turf = loc
+		if(isturf(turf) && !turf.blocks_air)
+			var/datum/gas_mixture/leaked = removed.remove_ratio(VOLUME_PUMP_LEAK_AMOUNT)
+			turf.blind_release_air(leaked)
+
 	air2.merge(removed)
 
-	if(parent1)
-		parent1.update = TRUE
-	if(parent2)
-		parent2.update = TRUE
+	update_parents()
 
-	return FALSE
+/obj/machinery/atmospherics/components/binary/volume_pump/examine(mob/user)
+	. = ..()
+	. += span_notice("Its pressure limits could be [overclocked ? "en" : "dis"]abled with a <b>multitool</b>.")
+	if(overclocked)
+		. += "Its warning light is on[on ? " and it's spewing gas!" : "."]"
 
-/obj/machinery/atmospherics/components/binary/volume_pump/get_data()
-	var/list/data = list(
-		"name" = name,
-		"machine_type" = "APV",
-		"uid" = UID(),
-		"power" = on,
-		"transfer_rate" = transfer_rate,
-	)
+/obj/machinery/atmospherics/components/binary/volume_pump/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize transfer rate"
+	if(held_item && held_item.tool_behaviour == TOOL_MULTITOOL)
+		context[SCREENTIP_CONTEXT_LMB] = "[overclocked ? "En" : "Dis"]able pressure limits"
+	return CONTEXTUAL_SCREENTIP_SET
+
+/obj/machinery/atmospherics/components/binary/volume_pump/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AtmosPump", name)
+		ui.open()
+
+/obj/machinery/atmospherics/components/binary/volume_pump/ui_data()
+	var/data = list()
+	data["on"] = on
+	data["rate"] = round(transfer_rate)
+	data["max_rate"] = round(MAX_TRANSFER_RATE)
 	return data
 
-/obj/machinery/atmospherics/components/binary/volume_pump/update_params(list/params)
-	var/old_on = on //for logging
-
-	if("power" in params)
-		on = params["power"]
-
-	if("power_toggle" in params)
-		on = !on
-
-	if("set_transfer_rate" in params)
-		transfer_rate = clamp(
-			params["set_transfer_rate"],
-			0,
-			air1.volume
-		)
-
-	if(on != old_on)
-		investigate_log("was turned [on ? "on" : "off"] by a remote signal", INVESTIGATE_ATMOS)
-
+/obj/machinery/atmospherics/components/binary/volume_pump/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	switch(action)
+		if("power")
+			set_on(!on)
+			investigate_log("was turned [on ? "on" : "off"] by [key_name(usr)]", INVESTIGATE_ATMOS)
+			. = TRUE
+		if("rate")
+			var/rate = params["rate"]
+			if(rate == "max")
+				rate = MAX_TRANSFER_RATE
+				. = TRUE
+			else if(text2num(rate) != null)
+				rate = text2num(rate)
+				. = TRUE
+			if(.)
+				transfer_rate = clamp(rate, 0, MAX_TRANSFER_RATE)
+				investigate_log("was set to [transfer_rate] L/s by [key_name(usr)]", INVESTIGATE_ATMOS)
 	update_appearance(UPDATE_ICON)
 
 /obj/machinery/atmospherics/components/binary/volume_pump/attack_hand(mob/user)
@@ -147,59 +173,43 @@ Thus, the two variables affect pump operation are set in New():
 /obj/machinery/atmospherics/components/binary/volume_pump/attack_ghost(mob/user)
 	ui_interact(user)
 
-/obj/machinery/atmospherics/components/binary/volume_pump/ui_interact(mob/user, datum/tgui/ui = null)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "AtmosPump", name)
-		ui.open()
-
-/obj/machinery/atmospherics/components/binary/volume_pump/ui_data(mob/user)
-	var/list/data = list(
-		"on" = on,
-		"rate" = round(transfer_rate),
-		"max_rate" = round(MAX_TRANSFER_RATE),
-		"gas_unit" = "L/s",
-		"step" = 1 // This is for the TGUI <NumberInput> step. It's here since multiple pumps share the same UI, but need different values.
-	)
-	return data
-
-/obj/machinery/atmospherics/components/binary/volume_pump/ui_act(action, list/params)
-	if(..())
-		return
-
-	switch(action)
-		if("power")
-			toggle()
-			investigate_log("was turned [on ? "on" : "off"] by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-			return TRUE
-
-		if("max_rate")
-			transfer_rate = MAX_TRANSFER_RATE
-			. = TRUE
-
-		if("min_rate")
-			transfer_rate = 0
-			. = TRUE
-
-		if("custom_rate")
-			transfer_rate = clamp(text2num(params["rate"]), 0 , MAX_TRANSFER_RATE)
-			. = TRUE
-	if(.)
-		investigate_log("was set to [transfer_rate] L/s by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-
-/obj/machinery/atmospherics/components/binary/volume_pump/power_change(forced = FALSE)
-	if(!..())
-		return
-	update_icon()
-
-/obj/machinery/atmospherics/components/binary/volume_pump/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/binary/volume_pump/can_unwrench(mob/user)
 	. = ..()
+	if(. && on && is_operational)
+		to_chat(user, span_warning("You cannot unwrench [src], turn it off first!"))
+		return FALSE
 
-	if(ATTACK_CHAIN_CANCEL_CHECK(.))
-		return .
+/obj/machinery/atmospherics/components/binary/volume_pump/multitool_act(mob/living/user, obj/item/I)
+	if(!overclocked)
+		overclocked = TRUE
+		to_chat(user, "The pump makes a grinding noise and air starts to hiss out as you disable its pressure limits.")
+	else
+		overclocked = FALSE
+		to_chat(user, "The pump quiets down as you turn its limiters back on.")
+	update_appearance(UPDATE_ICON)
+	return TRUE
 
-	. |= ATTACK_CHAIN_SUCCESS
-	rename_interactive(user, I)
+// mapping
+
+/obj/machinery/atmospherics/components/binary/volume_pump/layer2
+	piping_layer = 2
+	icon_state = "volpump_map-2"
+
+/obj/machinery/atmospherics/components/binary/volume_pump/layer4
+	piping_layer = 4
+	icon_state = "volpump_map-4"
+
+/obj/machinery/atmospherics/components/binary/volume_pump/on
+	on = TRUE
+	icon_state = "volpump_on_map-3"
+
+/obj/machinery/atmospherics/components/binary/volume_pump/on/layer2
+	piping_layer = 2
+	icon_state = "volpump_on_map-2"
+
+/obj/machinery/atmospherics/components/binary/volume_pump/on/layer4
+	piping_layer = 4
+	icon_state = "volpump_on_map-4"
 
 /obj/item/circuit_component/atmos_volume_pump
 	display_name = "Объёмный атмосферный насос"
@@ -233,6 +243,21 @@ Thus, the two variables affect pump operation are set in New():
 	///The component parent object
 	var/obj/machinery/atmospherics/components/binary/volume_pump/connected_pump
 
+/obj/item/circuit_component/atmos_volume_pump/populate_ports()
+	transfer_rate = add_input_port("Новая скорость передачи", PORT_TYPE_NUMBER, trigger = PROC_REF(set_transfer_rate))
+	on = add_input_port("Включить", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_on))
+	off = add_input_port("Выключить", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_off))
+	request_data = add_input_port("Запрос данных порта", PORT_TYPE_SIGNAL, trigger = PROC_REF(request_pump_data))
+
+	input_pressure = add_output_port("Входное давление", PORT_TYPE_NUMBER)
+	output_pressure = add_output_port("Выходное давление", PORT_TYPE_NUMBER)
+	input_temperature = add_output_port("Входная температура", PORT_TYPE_NUMBER)
+	output_temperature = add_output_port("Выходная температура", PORT_TYPE_NUMBER)
+
+	is_active = add_output_port("Активный", PORT_TYPE_BOOLEAN)
+	turned_on = add_output_port("Включено", PORT_TYPE_SIGNAL)
+	turned_off = add_output_port("Выключено", PORT_TYPE_SIGNAL)
+
 /obj/item/circuit_component/atmos_volume_pump/Destroy()
 	if(connected_pump)
 		unregister_usb_parent(connected_pump)
@@ -247,22 +272,7 @@ Thus, the two variables affect pump operation are set in New():
 	is_active = null
 	turned_on = null
 	turned_off = null
-	. = ..()
-
-/obj/item/circuit_component/atmos_volume_pump/populate_ports()
-	transfer_rate = add_input_port("Новая скорость передачи", PORT_TYPE_NUMBER, trigger = PROC_REF(set_transfer_rate))
-	on = add_input_port("Включить", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_on))
-	off = add_input_port("Выключить", PORT_TYPE_SIGNAL, trigger = PROC_REF(set_pump_off))
-	request_data = add_input_port("Запрос данных порта", PORT_TYPE_SIGNAL, trigger = PROC_REF(request_pump_data))
-
-	input_pressure = add_output_port("Входное давление", PORT_TYPE_NUMBER)
-	output_pressure = add_output_port("Выходное давление", PORT_TYPE_NUMBER)
-	input_temperature = add_output_port("Входная температура", PORT_TYPE_NUMBER)
-	output_temperature = add_output_port("Выходная температура", PORT_TYPE_NUMBER)
-
-	is_active = add_output_port("Активный", PORT_TYPE_NUMBER)
-	turned_on = add_output_port("Включено", PORT_TYPE_SIGNAL)
-	turned_off = add_output_port("Выключено", PORT_TYPE_SIGNAL)
+	return ..()
 
 /obj/item/circuit_component/atmos_volume_pump/register_usb_parent(atom/movable/shell)
 	. = ..()
@@ -285,42 +295,36 @@ Thus, the two variables affect pump operation are set in New():
 	is_active.set_output(active)
 	if(active)
 		turned_on.set_output(COMPONENT_SIGNAL)
-		return
-
-	turned_off.set_output(COMPONENT_SIGNAL)
+	else
+		turned_off.set_output(COMPONENT_SIGNAL)
 
 /obj/item/circuit_component/atmos_volume_pump/proc/set_transfer_rate()
 	CIRCUIT_TRIGGER
 	if(!connected_pump)
 		return
-
 	connected_pump.transfer_rate = transfer_rate.value
 
 /obj/item/circuit_component/atmos_volume_pump/proc/set_pump_on()
 	CIRCUIT_TRIGGER
-	if(!connected_pump || connected_pump.on)
+	if(!connected_pump)
 		return
-
-	connected_pump.toggle()
-	connected_pump.update_appearance()
+	connected_pump.set_on(TRUE)
+	connected_pump.update_appearance(UPDATE_ICON)
 
 /obj/item/circuit_component/atmos_volume_pump/proc/set_pump_off()
 	CIRCUIT_TRIGGER
-	if(!connected_pump || !connected_pump.on)
+	if(!connected_pump)
 		return
-
-	connected_pump.toggle()
-	connected_pump.update_appearance()
+	connected_pump.set_on(FALSE)
+	connected_pump.update_appearance(UPDATE_ICON)
 
 /obj/item/circuit_component/atmos_volume_pump/proc/request_pump_data()
 	CIRCUIT_TRIGGER
 	if(!connected_pump)
 		return
-
-	var/datum/gas_mixture/air_input = connected_pump.air1
-	var/datum/gas_mixture/air_output = connected_pump.air2
+	var/datum/gas_mixture/air_input = connected_pump.airs[1]
+	var/datum/gas_mixture/air_output = connected_pump.airs[2]
 	input_pressure.set_output(air_input.return_pressure())
 	output_pressure.set_output(air_output.return_pressure())
 	input_temperature.set_output(air_input.temperature())
 	output_temperature.set_output(air_output.temperature())
-

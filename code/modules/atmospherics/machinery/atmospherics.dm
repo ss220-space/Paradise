@@ -224,7 +224,7 @@
  */
 /obj/machinery/atmospherics/proc/find_connecting(direction, prompted_layer)
 	for(var/obj/machinery/atmospherics/target in get_step_multiz(src, direction))
-		if(!(target.initialize_directions & get_dir(target,src)) && !istype(target, /obj/machinery/atmospherics/pipe/multiz))
+		if(!(target.initialize_directions & get_dir(target, src)) && !istype(target, /obj/machinery/atmospherics/pipe/multiz))
 			continue
 		if(connection_check(target, prompted_layer))
 			return target
@@ -261,7 +261,7 @@
 		node_connects = get_node_connects()
 
 	for(var/i in 1 to device_type)
-		for(var/obj/machinery/atmospherics/target in get_step(src,node_connects[i]))
+		for(var/obj/machinery/atmospherics/target in get_step(src, node_connects[i]))
 			if(can_be_node(target))
 				nodes[i] = target
 				break
