@@ -43,6 +43,7 @@
 	TEST_ASSERT(reservation, "no turf reservation for the test turfs")
 	var/turf/bottom_left = reservation.bottom_left_turfs[1]
 	var/list/tiles = list()
+	var/list/tiles_by_name = list()
 	for(var/i in 1 to length(cases))
 		var/list/test_case = cases[i]
 		var/turf/tile = locate(bottom_left.x + i - 1, bottom_left.y, bottom_left.z)
@@ -52,6 +53,7 @@
 		if(!isnull(test_case[5]))
 			tile.initial_gas_mix = test_case[5]
 		tiles += tile
+		tiles_by_name[test_case[1]] = tile
 
 	for(var/i in 1 to length(cases))
 		var/list/test_case = cases[i]
@@ -66,8 +68,8 @@
 		tile.milla_data = null
 
 	// The two cases share a gas string and a temperature, so only the override rule tells their rows apart.
-	var/list/inherited = old_milla_data(tiles[5])
-	var/list/overridden = old_milla_data(tiles[6])
+	var/list/inherited = old_milla_data(tiles_by_name["inherited temperature, gas string temperature"])
+	var/list/overridden = old_milla_data(tiles_by_name["same gas string and temperature, parent temperature differs"])
 	TEST_ASSERT_EQUAL(inherited[length(inherited) - TURF_INITIAL_AIR_TEMPERATURE_FROM_END], 150, "temperature of the inherited-temperature case")
 	TEST_ASSERT_EQUAL(overridden[length(overridden) - TURF_INITIAL_AIR_TEMPERATURE_FROM_END], T20C, "temperature of the parent-temperature case")
 
