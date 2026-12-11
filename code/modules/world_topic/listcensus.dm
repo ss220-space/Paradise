@@ -150,10 +150,10 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	var/time_limit_phase
 	/// The type of each DNA or species instance walked or reached, by `ref()` text. Freed when the census ends.
 	var/list/held_types
-	/// The first owner key that reached each DNA or species instance, by `ref()` text; for a species reached through a DNA's `species` var, that DNA's `ref()` text instead. Freed when the census ends.
+	/// The first owner key that reached each DNA or species instance, by `ref()` text. Freed when the census ends.
 	var/list/holder_by_ref
-	/// The first owner key that reached a species after a DNA's `species` var did, by `ref()` text; the species takes it when that DNA has no holder. Freed when the census ends.
-	var/list/fallback_holder_by_ref
+	/// The `ref()` text of the first DNA whose `species` var reached each species, by the species' `ref()` text. Freed when the census ends.
+	var/list/dna_by_ref
 	/// DNA and species instances per `<type> @ <holder key>`, counted once the walk ends. Freed when the census ends.
 	var/list/holder_counts
 	/// The types whose instances the census books under their holder. Not static: a static var is a global, and the census would count it.
@@ -174,7 +174,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	held_types = list()
 	holder_typecache = typecacheof(list(/datum/dna, /datum/species))
 	holder_by_ref = list()
-	fallback_holder_by_ref = list()
+	dna_by_ref = list()
 	holder_counts = list()
 
 /// Walks global vars, every client, every datum and every atom, then writes the result file. Ends the census on a runtime.
@@ -354,16 +354,14 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		if(LIST_CENSUS_STEP && (stop_reason || QDELETED(thing)))
 			return
 
-/// Books `held`, a DNA or species, under `holder` unless a holder reached it before. `holder` is an owner key, or the `ref()` text of the DNA whose `species` var holds `held`.
+/// Books `held`, a DNA or species, under `holder` unless a holder of the same kind reached it before. `holder` is an owner key, or the `ref()` text of the DNA whose `species` var holds `held`.
 /datum/list_census/proc/note_holder(datum/held, holder)
 	var/held_ref = ref(held)
 	if(!held_types[held_ref])
 		held_types[held_ref] = held.type
-	var/first_holder = holder_by_ref[held_ref]
-	if(!first_holder)
-		holder_by_ref[held_ref] = holder
-	else if(copytext(first_holder, 1, 2) == "\[" && copytext(holder, 1, 2) != "\[" && !fallback_holder_by_ref[held_ref])
-		fallback_holder_by_ref[held_ref] = holder
+	var/list/holders = copytext(holder, 1, 2) == "\[" ? dna_by_ref : holder_by_ref
+	if(!holders[held_ref])
+		holders[held_ref] = holder
 
 /// Counts `target` under `key` unless it was counted before, then the lists inside it one level deeper.
 /datum/list_census/proc/visit_list(list/target, key, depth)
@@ -569,7 +567,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 /// Frees the bitmap and the per-key counters [var/free_chunk] entries at a time, yielding as the walk does: dropping them whole cost 80 ms in one tick on the box (74,408 keys).
 /datum/list_census/proc/release_state()
 	phase = LIST_CENSUS_FREEING
-	for(var/list/counter in list(seen_ids, lists_by_key, elements_by_key, shared_by_key, held_types, holder_by_ref, fallback_holder_by_ref, holder_counts))
+	for(var/list/counter in list(seen_ids, lists_by_key, elements_by_key, shared_by_key, held_types, holder_by_ref, dna_by_ref, holder_counts))
 		drain(counter)
 	free_state()
 
@@ -588,16 +586,15 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	shared_by_key = null
 	held_types = null
 	holder_by_ref = null
-	fallback_holder_by_ref = null
+	dna_by_ref = null
 	holder_counts = null
 
-/// Counts every DNA and species instance noted in [var/held_types] under `<type> @ <holder key>` in [var/holder_counts], yielding as the walk does. A species held through a DNA takes that DNA's holder, or its fallback holder when that DNA has none.
+/// Counts every DNA and species instance noted in [var/held_types] under `<type> @ <holder key>` in [var/holder_counts], yielding as the walk does. A species held through a DNA takes that DNA's holder, or its own first holder when that DNA has none.
 /datum/list_census/proc/count_holders()
 	for(var/index in 1 to length(held_types))
 		var/held_ref = held_types[index]
-		var/holder = holder_by_ref[held_ref]
-		if(copytext(holder, 1, 2) == "\[")
-			holder = holder_by_ref[holder] || fallback_holder_by_ref[held_ref]
+		var/dna_ref = dna_by_ref[held_ref]
+		var/holder = (dna_ref && holder_by_ref[dna_ref]) || holder_by_ref[held_ref]
 		var/key = "[held_types[held_ref]] @ [holder || LIST_CENSUS_HOLDER_UNKNOWN]"
 		holder_counts[key] = (holder_counts[key] || 0) + 1
 		if(over_budget())
