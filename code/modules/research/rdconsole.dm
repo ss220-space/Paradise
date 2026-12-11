@@ -1014,17 +1014,18 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		return FALSE
 	return !!(design_data.build_type & (PROTOLATHE | IMPRINTER))
 
-/obj/machinery/computer/rdconsole/proc/usb_find_design(design_id)
-	if(!files || !design_id)
+/obj/machinery/computer/rdconsole/proc/usb_find_design(search_query)
+	if(!files || !search_query)
 		return null
 
-	var/search_query = lowertext(trim("[design_id]"))
+	search_query = lowertext(trim("[search_query]"))
 	var/datum/design/design_data
-	for(var/searched_design_id in files.known_designs)
-		design_data = files.known_designs[searched_design_id]
+	for(var/cached_design_id in files.known_designs)
+		design_data = files.known_designs[cached_design_id]
 		if(!is_usb_printable_design(design_data))
 			continue
-		if(lowertext(design_data.id) == search_query || lowertext(design_data.build_object_name) == search_query || lowertext(design_data.name) == search_query)
+		var/valid_name = (design_data.name && design_data.name != "Name") ? lowertext(design_data.name) : null
+		if(lowertext(design_data.id) == search_query || lowertext(design_data.build_object_name) == search_query || valid_name == search_query)
 			return design_data
 
 	return null
@@ -1039,7 +1040,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		design_info = files.known_designs[cached_design_id]
 		if(!is_usb_printable_design(design_info))
 			continue
-		var/design_title = design_info.build_object_name || design_info.name || design_info.id
+		var/valid_name = (design_info.name && design_info.name != "Name") ? design_info.name : null
+		var/design_title = design_info.build_object_name || valid_name || design_info.id
 		all_designs += design_title
 
 	return all_designs
@@ -1068,24 +1070,24 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 	return jointext(missing, ", ")
 
-/obj/machinery/computer/rdconsole/proc/usb_recycle_item(obj/item/recycled_item)
-	if(QDELETED(linked_destroy) || linked_destroy.busy)
+/obj/machinery/computer/rdconsole/proc/usb_recycle_item(obj/item/item_to_recycle)
+	if(!files || !linked_destroy || linked_destroy.busy || linked_destroy.hacked)
 		return FALSE
 
-	var/obj/item/item_to_recycle = recycled_item
 	if(isitem(item_to_recycle))
+		if(linked_destroy.loaded_item && linked_destroy.loaded_item != item_to_recycle)
+			linked_destroy.loaded_item.forceMove(linked_destroy.loc)
+			linked_destroy.loaded_item = null
 		item_to_recycle.forceMove(linked_destroy)
 		linked_destroy.loaded_item = item_to_recycle
-	else
-		item_to_recycle = linked_destroy.loaded_item
 
-	if(QDELETED(item_to_recycle))
+	if(!linked_destroy.loaded_item)
 		return FALSE
 
-	var/list/temp_tech = linked_destroy.ConvertReqString2List(item_to_recycle.origin_tech)
+	var/list/temp_tech = linked_destroy.ConvertReqString2List(linked_destroy.loaded_item.origin_tech)
 	if(!length(temp_tech))
-		return FALSE
-	if(linked_destroy.hacked)
+		linked_destroy.loaded_item.forceMove(linked_destroy.loc)
+		linked_destroy.loaded_item = null
 		return FALSE
 
 	linked_destroy.busy = TRUE

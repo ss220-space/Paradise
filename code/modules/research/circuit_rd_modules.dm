@@ -126,7 +126,7 @@
 	output_missing_resources = add_output_port("Нехватка ресурсов", PORT_TYPE_STRING)
 
 /obj/item/circuit_component/rd_lathe/Destroy()
-	held_item = null
+	eject_held_item()
 	last_printed_design = null
 	return ..()
 
@@ -137,6 +137,7 @@
 		RegisterSignal(current_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE, PROC_REF(on_print_finished))
 
 /obj/item/circuit_component/rd_lathe/disconnect_console()
+	eject_held_item()
 	var/obj/machinery/computer/rdconsole/current_console = get_console()
 	if(current_console)
 		UnregisterSignal(current_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE)
@@ -152,6 +153,20 @@
 		execute_eject()
 
 	return ..()
+
+/obj/item/circuit_component/rd_lathe/proc/clear_held_item()
+	if(held_item)
+		UnregisterSignal(held_item, COMSIG_QDELETING)
+		held_item = null
+	output_item.set_output(null)
+	desc = initial(desc)
+
+/obj/item/circuit_component/rd_lathe/proc/on_held_item_qdel(datum/source)
+	SIGNAL_HANDLER
+	held_item = null
+	output_item.set_output(null)
+	desc = initial(desc)
+
 /obj/item/circuit_component/rd_lathe/proc/eject_held_item()
 	if(!held_item)
 		return FALSE
@@ -164,9 +179,7 @@
 		var/atom/drop_location = target_machine ? target_machine.loc : console.loc
 		held_item.forceMove(drop_location)
 
-	held_item = null
-	output_item.set_output(null)
-	desc = initial(desc)
+	clear_held_item()
 	return TRUE
 
 /obj/item/circuit_component/rd_lathe/proc/execute_print()
@@ -177,8 +190,6 @@
 	if(!ensure_console())
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
-
-	eject_held_item()
 
 	var/datum/design/target_design = input_design.value
 	if(!istype(target_design))
@@ -200,6 +211,7 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
+	eject_held_item()
 	last_printed_design = target_design
 	if(!console.start_machine(target_machine, target_design.id, 1, null) && !target_machine.busy)
 		output_error.set_output(COMPONENT_SIGNAL)
@@ -216,7 +228,9 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
+	clear_held_item()
 	held_item = printed_result
+	RegisterSignal(held_item, COMSIG_QDELETING, PROC_REF(on_held_item_qdel))
 	output_item.set_output(held_item)
 	desc = "Модуль печати. Хранящийся предмет: [held_item.name]"
 	output_printed.set_output(COMPONENT_SIGNAL)
