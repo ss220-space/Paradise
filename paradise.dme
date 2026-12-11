@@ -4125,6 +4125,7 @@
 #include "code\modules\projectiles\projectile\special\leggionnaire.dm"
 #include "code\modules\projectiles\projectile\special\limb.dm"
 #include "code\modules\projectiles\projectile\special\magic.dm"
+#include "code\modules\projectiles\projectile\special\magmite_axe.dm"
 #include "code\modules\projectiles\projectile\special\meat_hook.dm"
 #include "code\modules\projectiles\projectile\special\meteor.dm"
 #include "code\modules\projectiles\projectile\special\mimic_gun.dm"
