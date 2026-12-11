@@ -215,6 +215,8 @@
 	var/self_knockover_factor = 1.5
 	/// All possible crits that could be applied. We only need to build this up once
 	var/static/list/all_possible_crits = list()
+	/// Record text of each product type, shared by all machines: typepath => list("name", "short_name", "desc", "colorable"). See get_product_text().
+	var/static/list/product_text_cache = list()
 	/// Possible crit effects from this vending machine tipping.
 	var/list/possible_crits = list(
 		/datum/vendor_crit/embed,
@@ -531,27 +533,53 @@
 		if(isnull(amount))
 			amount = 0
 
-		var/obj/item/item = new typepath(src)
+		var/list/product_text = get_product_text(typepath)
 		var/datum/data/vending_product/new_record = new /datum/data/vending_product()
-		new_record.name = DECLENT_RU_CAP(item, NOMINATIVE)
-		new_record.short_name = capitalize(item.get_short_name())
-		new_record.desc = item.desc
-		qdel(item)
+		new_record.name = product_text["name"]
+		new_record.short_name = product_text["short_name"]
+		new_record.desc = product_text["desc"]
 		new_record.product_path = typepath
 		if(!start_empty)
 			new_record.amount = amount
 		new_record.max_amount = amount
 
-		var/custom_price = initial(item.custom_price)
+		var/obj/item/item_type = typepath
+		var/custom_price = initial(item_type.custom_price)
 		if(!premium)
 			new_record.price = custom_price || default_price
 		else
-			var/custom_premium_price = initial(item.custom_premium_price)
+			var/custom_premium_price = initial(item_type.custom_premium_price)
 			new_record.price = custom_premium_price || default_premium_price
 
-		new_record.colorable = !!(item.greyscale_config && item.greyscale_colors)
+		new_record.colorable = product_text["colorable"]
 		new_record.category = product_to_category[typepath]
 		recordlist += new_record
+
+/**
+ * Returns the record text of a product type: `list("name", "short_name", "desc", "colorable")`.
+ *
+ * The first call for a type makes one instance of it inside src, reads the text and deletes it.
+ * Later calls for that type, from any machine, return the cached text.
+ * A type that picks its text at random in Initialize() shows one variant for the whole round.
+ * Arguments:
+ * * typepath - the product type
+ */
+/obj/machinery/vending/proc/get_product_text(typepath)
+	var/list/product_text = product_text_cache[typepath]
+	if(product_text)
+		return product_text
+
+	// The Russian names come from get_ru_names() and get_short_name() overrides, which initial() can't read
+	var/obj/item/item = new typepath(src)
+	product_text = list(
+		"name" = DECLENT_RU_CAP(item, NOMINATIVE),
+		"short_name" = capitalize(item.get_short_name()),
+		"desc" = item.desc,
+		"colorable" = !!(item.greyscale_config && item.greyscale_colors),
+	)
+	qdel(item)
+	product_text_cache[typepath] = product_text
+	return product_text
 
 /**
  * Builds all available inventories for the vendor - standard, contraband and premium
