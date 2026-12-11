@@ -90306,6 +90306,9 @@
 /area/planetoid/escape/command)
 "wyt" = (
 /obj/structure/table/reinforced,
+/obj/item/integrated_circuit/loaded/rnd_automation,
+/obj/item/usb_cable,
+/obj/item/shell/bot,
 /obj/machinery/recharger,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
