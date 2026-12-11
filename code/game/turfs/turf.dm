@@ -372,7 +372,7 @@
 	var/old_opacity = opacity
 	// I'm so sorry brother
 	// This is used for a starlight optimization
-	var/old_light_range = light_range
+	var/old_light_on = light_on
 
 	var/old_blueprint_data = blueprint_data
 
@@ -450,7 +450,8 @@
 				lit_turf.update_starlight()
 				for(var/turf/space/space_tile in RANGE_TURFS(1, src) - src)
 					space_tile.update_starlight()
-			else if(old_light_range)
+			// Space to space doesn't change our neighbours, so we keep the starlight we had
+			else if(old_light_on)
 				lit_turf.enable_starlight()
 
 		// If we're a cordon we count against a light, but also don't produce any ourselves

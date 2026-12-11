@@ -79,6 +79,7 @@
 #include "test_shuttle_dock_light.dm"
 #include "test_shuttle_mobile_once.dm"
 #include "test_signal_alias_strings.dm"
+#include "test_space_to_space_starlight.dm"
 #include "test_spawn_humans.dm"
 #include "test_species_dna_swap.dm"
 #include "test_species_sharing.dm"
