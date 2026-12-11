@@ -25,7 +25,7 @@
 	if(failure)
 		TEST_FAIL("Partial removal: [failure]")
 
-	// The area must keep its list object even when nothing is left in it.
+	// Callers and shuttle docking can hold the area's list, so it must stay the same object even when it ends up empty.
 	failure = check_turf_removal(zlevel, pool.Copy(1, 2501), pool.Copy(1, 2501))
 	if(failure)
 		TEST_FAIL("Full removal: [failure]")
@@ -71,6 +71,8 @@
 		return "The clean-up runtimed: [removal_error]"
 	if(result != contained || length(held_by_zlevel) < zlevel || held_by_zlevel[zlevel] != contained)
 		return "The area's turf list was replaced instead of edited in place"
+	if(pending_by_zlevel != turfs_to_uncontain_by_zlevel)
+		return "The area's pending-removal list was replaced instead of edited in place"
 	if(length(pending_by_zlevel) >= zlevel && length(pending_by_zlevel[zlevel]))
 		return "[length(pending_by_zlevel[zlevel])] turfs are still pending removal after the clean-up"
 	if(length(result) != length(expected))
