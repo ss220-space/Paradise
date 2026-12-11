@@ -1,4 +1,0 @@
-author: "Dimempers"
-delete-after: True
-changes:
-  - bugfix: "СМ больше не дает галлюцинации через мезонные очки. (PR #10276)"
