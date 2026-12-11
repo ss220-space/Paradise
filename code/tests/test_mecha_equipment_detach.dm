@@ -7,18 +7,48 @@
 	var/obj/item/mecha_parts/mecha_equipment/drill/drill = allocate(/obj/item/mecha_parts/mecha_equipment/drill)
 	mech.occupant = pilot
 	drill.attach(mech, MECH_HAND_LEFT)
-	var/had_action = !!mech.module_actions[drill]
+	var/datum/action/module_action = mech.module_actions[drill]
 	var/was_selected = mech.selected_equipment_in_hands[MECH_HAND_LEFT] == drill
+	TEST_ASSERT_NOTNULL(module_action, "the attached drill got no module action")
+	TEST_ASSERT(module_action in pilot.actions, "the pilot did not get the drill's module action")
 	qdel(drill)
 	mech.occupant = null
 
-	TEST_ASSERT(had_action, "the attached drill got no module action")
+	TEST_ASSERT(QDELETED(module_action), "the deleted drill's module action was not deleted")
+	TEST_ASSERT_NOT(module_action in pilot.actions, "the pilot kept the deleted drill's module action")
 	TEST_ASSERT(was_selected, "the attached drill was not selected")
 	TEST_ASSERT_NULL(drill.chassis, "the deleted drill kept its chassis")
 	TEST_ASSERT_NOT(drill in mech.equipment, "the deleted drill stayed in the mech's equipment")
 	TEST_ASSERT_NOT(drill in mech.equipment_in_hands?[MECH_HAND_LEFT], "the deleted drill stayed in the mech's left hand")
 	TEST_ASSERT_NULL(mech.selected_equipment_in_hands[MECH_HAND_LEFT], "the deleted drill stayed selected")
 	TEST_ASSERT_NOT(drill in mech.module_actions, "the deleted drill kept its module action")
+
+/// An integrated module refuses to detach, but deleting it still takes it out of every list and action of its chassis.
+/datum/unit_test/room_test/mecha_integrated_equipment_qdel_unlinks
+
+/datum/unit_test/room_test/mecha_integrated_equipment_qdel_unlinks/Run()
+	var/obj/mecha/working/ripley/mech = allocate(/obj/mecha/working/ripley)
+	var/mob/living/carbon/human/pilot = allocate(/mob/living/carbon/human)
+	var/obj/item/mecha_parts/mecha_equipment/drill/drill = allocate(/obj/item/mecha_parts/mecha_equipment/drill)
+	mech.occupant = pilot
+	drill.attach(mech, MECH_HAND_LEFT)
+	drill.integrated = TRUE
+
+	TEST_ASSERT_NOT(drill.detach(get_turf(mech)), "the integrated drill was detached")
+	TEST_ASSERT_EQUAL(drill.chassis, mech, "the integrated drill lost its chassis on a refused detach")
+	TEST_ASSERT(drill in mech.equipment, "the integrated drill left the mech's equipment on a refused detach")
+	var/datum/action/module_action = mech.module_actions[drill]
+	TEST_ASSERT_NOTNULL(module_action, "the integrated drill lost its module action on a refused detach")
+
+	qdel(drill)
+	mech.occupant = null
+
+	TEST_ASSERT_NULL(drill.chassis, "the deleted integrated drill kept its chassis")
+	TEST_ASSERT_NOT(drill in mech.equipment, "the deleted integrated drill stayed in the mech's equipment")
+	TEST_ASSERT_NOT(drill in mech.equipment_in_hands?[MECH_HAND_LEFT], "the deleted integrated drill stayed in the mech's left hand")
+	TEST_ASSERT_NULL(mech.selected_equipment_in_hands[MECH_HAND_LEFT], "the deleted integrated drill stayed selected")
+	TEST_ASSERT_NOT(drill in mech.module_actions, "the deleted integrated drill kept its module action")
+	TEST_ASSERT(QDELETED(module_action), "the deleted integrated drill's module action was not deleted")
 
 /// A mech destroyed into a wreck deletes its unsalvaged modules without runtimes, though the dense wreck blocks its turf.
 /datum/unit_test/room_test/mecha_wreck_deletes_equipment

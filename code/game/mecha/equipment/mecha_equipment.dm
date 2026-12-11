@@ -217,8 +217,7 @@
 		return FALSE
 	unlink_chassis()
 	// Not Move(): a dense object on the chassis' turf, such as the wreck it leaves, would block it and leave the module half detached.
-	forceMove(moveto)
-	return TRUE
+	return forceMove(moveto)
 
 /**
  * Removes the module from every list and action of its chassis and clears `chassis`, without moving it.
