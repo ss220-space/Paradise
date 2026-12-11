@@ -1085,10 +1085,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/list/temp_tech = linked_destroy.ConvertReqString2List(item_to_recycle.origin_tech)
 	if(!length(temp_tech))
 		return FALSE
+	if(linked_destroy.hacked)
+		return FALSE
 
 	linked_destroy.busy = TRUE
 	flick("[linked_destroy.base_icon_state]_insert", linked_destroy)
 	var/tech_upgraded = finish_destroyer(temp_tech, user = null)
+	linked_destroy.busy = FALSE
 	return tech_upgraded
 
 /obj/machinery/computer/rdconsole/ui_data(mob/user)

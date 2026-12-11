@@ -1,7 +1,7 @@
 /obj/item/circuit_component/rd_base
 	abstract_type = /obj/item/circuit_component/rd_base
 	circuit_flags = CIRCUIT_FLAG_INPUT_SIGNAL | CIRCUIT_FLAG_OUTPUT_SIGNAL
-	var/obj/machinery/computer/rdconsole/attached_console
+	var/datum/weakref/attached_console_ref
 
 /obj/item/circuit_component/rd_base/Destroy()
 	disconnect_console()
@@ -19,17 +19,25 @@
 /obj/item/circuit_component/rd_base/input_received(datum/port/input/port)
 	return
 
+/obj/item/circuit_component/rd_base/proc/get_console()
+	var/obj/machinery/computer/rdconsole/console = attached_console_ref?.resolve()
+	if(QDELETED(console))
+		attached_console_ref = null
+		return null
+	return console
+
 /obj/item/circuit_component/rd_base/proc/connect_console(obj/machinery/computer/rdconsole/console)
 	disconnect_console()
-	attached_console = console
+	if(!QDELETED(console))
+		attached_console_ref = WEAKREF(console)
 
 /obj/item/circuit_component/rd_base/proc/disconnect_console()
-	attached_console = null
+	attached_console_ref = null
 
 /obj/item/circuit_component/rd_base/proc/ensure_console()
-	if(!attached_console && istype(loc, /obj/machinery/computer/rdconsole))
+	if(!get_console() && istype(loc, /obj/machinery/computer/rdconsole))
 		connect_console(loc)
-	return !QDELETED(attached_console)
+	return !QDELETED(get_console())
 
 /obj/item/circuit_component/rd_search
 	parent_type = /obj/item/circuit_component/rd_base
@@ -57,7 +65,8 @@
 	if(!ensure_console())
 		return ..()
 
-	output_all_designs.set_output(attached_console.usb_get_all_designs())
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	output_all_designs.set_output(console.usb_get_all_designs())
 
 	if(input_search.value)
 		input_search.value = null
@@ -79,7 +88,8 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
-	var/datum/design/found_design = attached_console.usb_find_design(search_query)
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	var/datum/design/found_design = console.usb_find_design(search_query)
 	if(found_design)
 		output_design.set_output(found_design)
 		output_found.set_output(COMPONENT_SIGNAL)
@@ -120,12 +130,14 @@
 
 /obj/item/circuit_component/rd_lathe/connect_console(obj/machinery/computer/rdconsole/console)
 	. = ..()
-	if(attached_console)
-		RegisterSignal(attached_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE, PROC_REF(on_print_finished))
+	var/obj/machinery/computer/rdconsole/current_console = get_console()
+	if(current_console)
+		RegisterSignal(current_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE, PROC_REF(on_print_finished))
 
 /obj/item/circuit_component/rd_lathe/disconnect_console()
-	if(attached_console)
-		UnregisterSignal(attached_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE)
+	var/obj/machinery/computer/rdconsole/current_console = get_console()
+	if(current_console)
+		UnregisterSignal(current_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE)
 	return ..()
 
 /obj/item/circuit_component/rd_lathe/trigger_component()
@@ -142,11 +154,12 @@
 	if(!held_item)
 		return FALSE
 
-	if(!QDELETED(held_item) && attached_console && held_item.loc == attached_console)
-		var/obj/machinery/r_n_d/target_machine = attached_console.linked_lathe
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	if(!QDELETED(held_item) && console && held_item.loc == console)
+		var/obj/machinery/r_n_d/target_machine = console.linked_lathe
 		if(last_printed_design && (last_printed_design.build_type & IMPRINTER))
-			target_machine = attached_console.linked_imprinter
-		var/atom/drop_location = target_machine ? target_machine.loc : attached_console.loc
+			target_machine = console.linked_imprinter
+		var/atom/drop_location = target_machine ? target_machine.loc : console.loc
 		held_item.forceMove(drop_location)
 
 	held_item = null
@@ -170,22 +183,23 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
-	var/obj/machinery/r_n_d/target_machine = attached_console.linked_lathe
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	var/obj/machinery/r_n_d/target_machine = console.linked_lathe
 	if(target_design.build_type & IMPRINTER)
-		target_machine = attached_console.linked_imprinter
+		target_machine = console.linked_imprinter
 
 	if(QDELETED(target_machine) || target_machine.busy)
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
-	var/missing = attached_console.usb_get_missing_resources(target_machine, target_design)
+	var/missing = console.usb_get_missing_resources(target_machine, target_design)
 	if(missing)
 		output_missing_resources.set_output(missing)
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
 	last_printed_design = target_design
-	if(!attached_console.start_machine(target_machine, target_design.id, 1, null) && !target_machine.busy)
+	if(!console.start_machine(target_machine, target_design.id, 1, null) && !target_machine.busy)
 		output_error.set_output(COMPONENT_SIGNAL)
 
 /obj/item/circuit_component/rd_lathe/proc/execute_eject()
@@ -217,10 +231,10 @@
 	var/datum/port/output/output_error
 	var/datum/port/output/output_item_inserted
 
-	var/obj/machinery/r_n_d/destructive_analyzer/tracked_destroyer
+	var/datum/weakref/tracked_destroyer_ref
 
 /obj/item/circuit_component/rd_destructor/Destroy()
-	tracked_destroyer = null
+	disconnect_console()
 	return ..()
 
 /obj/item/circuit_component/rd_destructor/populate_ports()
@@ -231,16 +245,25 @@
 	output_error = add_output_port("Провал изучений", PORT_TYPE_SIGNAL)
 	output_item_inserted = add_output_port("Предмет загружен", PORT_TYPE_SIGNAL)
 
+/obj/item/circuit_component/rd_destructor/proc/get_tracked_destroyer()
+	var/obj/machinery/r_n_d/destructive_analyzer/destroyer = tracked_destroyer_ref?.resolve()
+	if(QDELETED(destroyer))
+		tracked_destroyer_ref = null
+		return null
+	return destroyer
+
 /obj/item/circuit_component/rd_destructor/proc/update_destroyer_tracking()
-	var/obj/machinery/r_n_d/destructive_analyzer/current_destroyer = attached_console?.linked_destroy
-	if(tracked_destroyer == current_destroyer)
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	var/obj/machinery/r_n_d/destructive_analyzer/current_destroyer = console?.linked_destroy
+	var/obj/machinery/r_n_d/destructive_analyzer/old_destroyer = get_tracked_destroyer()
+	if(old_destroyer == current_destroyer)
 		return
-	if(tracked_destroyer)
-		UnregisterSignal(tracked_destroyer, COMSIG_ATOM_ENTERED)
-		tracked_destroyer = null
-	if(current_destroyer)
-		tracked_destroyer = current_destroyer
-		RegisterSignal(tracked_destroyer, COMSIG_ATOM_ENTERED, PROC_REF(on_destroyer_entered))
+	if(old_destroyer)
+		UnregisterSignal(old_destroyer, COMSIG_ATOM_ENTERED)
+	tracked_destroyer_ref = null
+	if(!QDELETED(current_destroyer))
+		tracked_destroyer_ref = WEAKREF(current_destroyer)
+		RegisterSignal(current_destroyer, COMSIG_ATOM_ENTERED, PROC_REF(on_destroyer_entered))
 
 /obj/item/circuit_component/rd_destructor/ensure_console()
 	. = ..()
@@ -252,9 +275,10 @@
 	update_destroyer_tracking()
 
 /obj/item/circuit_component/rd_destructor/disconnect_console()
-	if(tracked_destroyer)
-		UnregisterSignal(tracked_destroyer, COMSIG_ATOM_ENTERED)
-		tracked_destroyer = null
+	var/obj/machinery/r_n_d/destructive_analyzer/old_destroyer = get_tracked_destroyer()
+	if(old_destroyer)
+		UnregisterSignal(old_destroyer, COMSIG_ATOM_ENTERED)
+	tracked_destroyer_ref = null
 	return ..()
 
 /obj/item/circuit_component/rd_destructor/trigger_component()
@@ -276,7 +300,8 @@
 	if(QDELETED(item_to_recycle))
 		item_to_recycle = null
 
-	var/result = attached_console.usb_recycle_item(item_to_recycle)
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	var/result = console.usb_recycle_item(item_to_recycle)
 	if(result)
 		output_tech_up.set_output(COMPONENT_SIGNAL)
 	else
@@ -286,15 +311,22 @@
 	SIGNAL_HANDLER
 	if(!isitem(arrived))
 		return
-	if(!attached_console?.linked_destroy)
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	if(!console?.linked_destroy)
 		return
-	if(attached_console.linked_destroy.busy && attached_console.linked_destroy.loaded_item)
+	if(console.linked_destroy.busy && console.linked_destroy.loaded_item)
 		return
-	addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), arrived), 1.1 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), WEAKREF(arrived), 0), 1.1 SECONDS)
 
-/obj/item/circuit_component/rd_destructor/proc/trigger_item_inserted(obj/item/arrived)
-	if(QDELETED(arrived) || !attached_console?.linked_destroy)
+/obj/item/circuit_component/rd_destructor/proc/trigger_item_inserted(datum/weakref/arrived_ref, attempts = 0)
+	var/obj/item/arrived = arrived_ref?.resolve()
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	if(QDELETED(arrived) || !console?.linked_destroy)
 		return
-	if(attached_console.linked_destroy.loaded_item != arrived || attached_console.linked_destroy.busy)
+	if(console.linked_destroy.busy)
+		if(attempts < 5)
+			addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), arrived_ref, attempts + 1), 0.3 SECONDS)
+		return
+	if(console.linked_destroy.loaded_item != arrived)
 		return
 	output_item_inserted.set_output(COMPONENT_SIGNAL)

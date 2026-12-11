@@ -8,6 +8,7 @@
 	var/obj/item/circuit_component/speech/say_done
 	var/obj/item/circuit_component/speech/say_warn
 	var/obj/item/circuit_component/speech/say_mid_msg
+	var/obj/item/circuit_component/speech/say_missing_res
 	var/obj/item/circuit_component/foreach/loop
 	var/obj/item/circuit_component/split/splitter
 	var/obj/item/circuit_component/compare/toggle/toggler
@@ -41,6 +42,7 @@
 	say_mid_msg = create_component(/obj/item/circuit_component/speech, 640, 340, list("Сообщение" = "Сообщение"))
 	delay_fail_post = create_component(/obj/item/circuit_component/delay, 640, 480, list("Задержка" = 1))
 	say_fail = create_component(/obj/item/circuit_component/speech, 640, 600, list("Сообщение" = "Провал изучений!"))
+	say_missing_res = create_component(/obj/item/circuit_component/speech, 540, 740, list("Сообщение" = "Недостаточно ресурсов!"))
 
 	loop.list_to_iterate.connect(splitter.output)
 	connect_ports(loop, loop.on_finished, say_done, "Вызов")
@@ -99,6 +101,8 @@
 	if(lathe_component)
 		lathe_component.rel_x = 540
 		lathe_component.rel_y = 620
+		connect_ports(lathe_component, lathe_component.output_error, say_missing_res, "Вызов")
+		connect_ports(lathe_component, lathe_component.output_missing_resources, say_missing_res, say_missing_res.message)
 		if(search_component)
 			lathe_component.input_print.connect(search_component.output_found)
 			lathe_component.input_design.connect(search_component.output_design)
@@ -136,6 +140,8 @@
 		say_warn = null
 	else if(to_remove == say_mid_msg)
 		say_mid_msg = null
+	else if(to_remove == say_missing_res)
+		say_missing_res = null
 	else if(to_remove == loop)
 		loop = null
 	else if(to_remove == splitter)
@@ -165,6 +171,7 @@
 	say_done = null
 	say_warn = null
 	say_mid_msg = null
+	say_missing_res = null
 	loop = null
 	splitter = null
 	toggler = null
