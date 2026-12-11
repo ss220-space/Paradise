@@ -89,6 +89,8 @@
 				/obj/item/clothing/mask/bandana = 10,
 				/obj/item/clothing/mask/bandana/black = 10,
 				/obj/item/clothing/mask/gas/ghostface = 10,
+				/obj/item/clothing/mask/rabbit_mask = 10,
+				/obj/item/clothing/mask/fox_mask = 10,
 			),
 		),
 		list(
