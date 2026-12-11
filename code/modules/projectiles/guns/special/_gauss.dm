@@ -15,7 +15,7 @@
 	icon_state = "gauss"
 	w_class = WEIGHT_CLASS_BULKY
 	slot_flags = ITEM_SLOT_BACK
-	weapon_weight = WEAPON_MEDIUM
+	weapon_weight = WEAPON_HEAVY
 	origin_tech = "combat=5;materials=4;engineering=4"
 	fire_sound = 'sound/weapons/gunshots/accelerator_cannon.ogg'
 	fire_sound_text = "электромагнитный выстрел"
@@ -45,9 +45,9 @@
 	var/charge_shots = 15
 	/// Number of gauss_charge_N overlay states available in the icon.
 	var/charge_overlay_steps = 3
-	/// Prepared single-shot projectile casing. It is never chambered or ejected.
+	/// Reusable single-shot casing owned by the gun. It is never ejected; chambered only temporarily references it.
 	var/obj/item/ammo_casing/gauss/single_shot
-	/// Prepared burst projectile casing. It is never chambered or ejected.
+	/// Reusable burst casing owned by the gun. It is never ejected; chambered only temporarily references it.
 	var/obj/item/ammo_casing/gauss/burst_shot
 
 /obj/item/gun/gauss/get_ru_names()
@@ -104,6 +104,10 @@
 
 /obj/item/gun/gauss/get_cell()
 	return cell
+
+/// The internal cell is charged only by a recharger, not by magic.
+/obj/item/gun/gauss/magic_charge_act(mob/user)
+	return NONE
 
 /**
  * How much charge one trigger pull costs.
@@ -166,6 +170,13 @@
 	newshot()
 	gun_user?.hud_used?.update_ammo_hud(src, get_display_ammo_count())
 
+/obj/item/gun/gauss/emp_act(severity, pre_calculated_protection = null)
+	. = ..(severity, pre_calculated_protection)
+	chambered = null
+	newshot()
+	update_icon()
+	return .
+
 /// Spends one ball and the energy of one projectile after a successful shot.
 /obj/item/gun/gauss/proc/consume_shot_resources()
 	if(magazine)
@@ -201,7 +212,7 @@
 	return "gauss_mag_1"
 
 /// Returns the charge indicator overlay matching the current cell level.
-/obj/item/gun/gauss/proc/get_charge_overlay_state()
+/obj/item/gun/gauss/get_charge_overlay_state()
 	if(!cell || cell.charge < get_trigger_energy_cost())
 		return "gauss_charge_0"
 
@@ -252,6 +263,10 @@
 	if(!do_after(user, reload_duration * skill_modifier, src, DA_IGNORE_USER_LOC_CHANGE, max_interact_count = 1))
 		return FALSE
 
+	if(!user.contains(src) && !user.Adjacent(src))
+		return FALSE
+	if(!user.contains(new_magazine))
+		return FALSE
 	if(!user.drop_transfer_item_to_loc(new_magazine, src, silent = TRUE))
 		return FALSE
 
@@ -266,6 +281,7 @@
 	if(magazine.loc != src)
 		magazine.forceMove(src)
 	magazine.update_icon()
+	newshot()
 	update_icon()
 	gun_user?.hud_used?.update_ammo_hud(src, get_display_ammo_count())
 	balloon_alert(user, "заряжено")

@@ -17,3 +17,13 @@
 	caliber = CALIBER_GAUSS
 	max_ammo = 50
 	w_class = WEIGHT_CLASS_SMALL
+
+/obj/item/ammo_box/magazine/gauss/get_ru_names()
+	return alist(
+		NOMINATIVE = "магазин гаусс-винтовки",
+		GENITIVE = "магазина гаусс-винтовки",
+		DATIVE = "магазину гаусс-винтовки",
+		ACCUSATIVE = "магазин гаусс-винтовки",
+		INSTRUMENTAL = "магазином гаусс-винтовки",
+		PREPOSITIONAL = "магазине гаусс-винтовки",
+	)
