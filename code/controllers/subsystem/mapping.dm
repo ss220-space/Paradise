@@ -446,6 +446,10 @@ SUBSYSTEM_DEF(mapping)
 			WARNING("Z level [zl] does not exist - Not generating ruins")
 			return
 
+	if(!length(potentialRuins))
+		stack_trace("No ruin templates were preloaded for z-levels [english_list(z_levels)]")
+		return
+
 	var/list/ruins = potentialRuins.Copy()
 
 	var/list/forced_ruins = list()		//These go first on the z level associated (same random one by default)
