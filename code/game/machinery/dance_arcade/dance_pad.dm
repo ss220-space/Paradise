@@ -14,6 +14,9 @@
 	var/mob/living/current_dancer = null
 	var/spin_step_index = 0
 	var/is_dancing_prone = FALSE
+	var/last_dance_dir = null
+	var/next_allowed_spin_time = 0
+	var/spin_until_time = 0
 	var/look_reset_timer_id = null
 	var/prone_recover_timer_id = null
 	var/active_pad_dir = null
@@ -150,6 +153,9 @@
 		return FALSE
 	current_dancer = dancer
 	spin_step_index = 0
+	spin_until_time = 0
+	last_dance_dir = null
+	next_allowed_spin_time = 0
 	held_directions.Cut()
 	is_dancing_prone = FALSE
 	current_dancer.set_focus(src)
@@ -302,37 +308,39 @@
 	if(!current_dancer || is_dancing_prone)
 		return
 
-	var/spin_angles = list(-16, 16, -24, 24)
-	spin_step_index = (spin_step_index % length(spin_angles)) + 1
-	var/final_angle = tilt_angle + round(spin_angles[spin_step_index] * 0.4)
+	if(world.time < spin_until_time)
+		last_dance_dir = direction
+		return
 
+	var/is_opposite_move = FALSE
+	if((last_dance_dir == WEST && direction == EAST) || (last_dance_dir == EAST && direction == WEST))
+		is_opposite_move = TRUE
+	else if((last_dance_dir == NORTH && direction == SOUTH) || (last_dance_dir == SOUTH && direction == NORTH))
+		is_opposite_move = TRUE
+
+	last_dance_dir = direction
 	current_dancer.setDir(direction)
-	var/matrix/pose_matrix = matrix()
-	pose_matrix.Turn(final_angle)
 
-	animate(
-		current_dancer,
-		pixel_x = target_pixel_x,
-		pixel_y = target_pixel_y + 3,
-		transform = pose_matrix,
-		time = 0.08 SECONDS,
-		easing = SINE_EASING,
-	)
-	animate(
-		pixel_x = 0,
-		pixel_y = DANCE_PAD_CENTER_PIXEL_Y,
-		transform = matrix(),
-		time = 0.14 SECONDS,
-		easing = QUAD_EASING,
-	)
+	var/list/spin_angles = list(-16, 16, -24, 24)
+	spin_step_index = (spin_step_index % length(spin_angles)) + 1
+
+	if(is_opposite_move && world.time >= next_allowed_spin_time && prob(12))
+		var/spin_dir = pick(-1, 1)
+		var/jump_peak = rand(14, 20)
+		var/step_time = rand(8, 12) / 10
+		spin_until_time = world.time + (step_time * 3) + 0.05 SECONDS
+		next_allowed_spin_time = spin_until_time + 1.5 SECONDS
+		animate(current_dancer, pixel_x = target_pixel_x, pixel_y = target_pixel_y + round(jump_peak * 0.7), transform = turn(matrix(), 120 * spin_dir), time = step_time, easing = SINE_EASING)
+		animate(pixel_x = round(target_pixel_x * 0.5), pixel_y = target_pixel_y + jump_peak, transform = turn(matrix(), 240 * spin_dir), time = step_time, easing = LINEAR_EASING)
+		animate(pixel_x = 0, pixel_y = DANCE_PAD_CENTER_PIXEL_Y, transform = matrix(), time = step_time, easing = QUAD_EASING)
+	else
+		var/final_angle = tilt_angle + round(spin_angles[spin_step_index] * 0.4)
+		animate(current_dancer, pixel_x = target_pixel_x, pixel_y = target_pixel_y + 3, transform = turn(matrix(), final_angle), time = 0.08 SECONDS, easing = SINE_EASING)
+		animate(pixel_x = 0, pixel_y = DANCE_PAD_CENTER_PIXEL_Y, transform = matrix(), time = 0.14 SECONDS, easing = QUAD_EASING)
 
 	if(look_reset_timer_id)
 		deltimer(look_reset_timer_id)
-	look_reset_timer_id = addtimer(CALLBACK(src, PROC_REF(finish_look_reset)), 0.35 SECONDS, TIMER_STOPPABLE)
-
-/obj/machinery/dance_pad/proc/finish_look_reset()
-	look_reset_timer_id = null
-	face_arcade_machine()
+	look_reset_timer_id = addtimer(CALLBACK(src, PROC_REF(face_arcade_machine)), 0.6 SECONDS, TIMER_STOPPABLE)
 
 /obj/machinery/dance_pad/proc/trigger_stumble_prone()
 	if(!current_dancer)
@@ -346,12 +354,9 @@
 		var/spin_dir = pick(-1, 1)
 		var/matrix/half_turn = matrix()
 		half_turn.Turn(180 * spin_dir)
-		var/matrix/full_turn = matrix()
-		full_turn.Turn(360 * spin_dir)
 		var/matrix/prone_matrix = matrix()
 		prone_matrix.Turn(90 * spin_dir)
 
-		animate(current_dancer)
 		animate(
 			current_dancer,
 			pixel_y = DANCE_PAD_CENTER_PIXEL_Y + 14,
