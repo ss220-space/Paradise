@@ -17,10 +17,12 @@
 	slot_flags = ITEM_SLOT_BACK
 	weapon_weight = WEAPON_HEAVY
 	origin_tech = "combat=5;materials=4;engineering=4"
-	fire_sound = 'sound/weapons/gunshots/accelerator_cannon.ogg'
+	fire_sound = 'sound/weapons/gunshots/gauss_shot.ogg'
 	fire_sound_text = "электромагнитный выстрел"
 	magin_sound = 'sound/weapons/gun_interactions/batrifle_magin.ogg'
 	magout_sound = 'sound/weapons/gun_interactions/batrifle_magout.ogg'
+	/// Sound played after a shot, or after the last shot of a burst, as the capacitors recharge.
+	var/charge_sound = 'sound/weapons/gunshots/gauss_charge.ogg'
 	fire_delay = 1 SECONDS
 	burst_delay = 0.1 SECONDS
 	extra_delay = 0.2 SECONDS
@@ -164,11 +166,23 @@
 	return ..()
 
 /obj/item/gun/gauss/handle_chamber(empty_chamber = TRUE, from_firing = TRUE, chamber_next_round = TRUE)
-	if(chambered && !chambered.BB)
+	var/shot_fired = chambered && !chambered.BB
+	if(shot_fired)
 		consume_shot_resources()
+
 	chambered = null
 	newshot()
+
+	// Play once per trigger pull: after a single shot, after the last shot of
+	// a burst, or when an unfinished burst runs out of ammo/charge.
+	if(shot_fired && (gun_firemode != GUN_FIREMODE_BURSTFIRE || shots_fired >= burst_amount || !chambered))
+		play_charge_sound()
+
 	gun_user?.hud_used?.update_ammo_hud(src, get_display_ammo_count())
+
+/// Plays the capacitor recharge sound once the shot sequence is over.
+/obj/item/gun/gauss/proc/play_charge_sound()
+	playsound(src, charge_sound, 50, TRUE)
 
 /obj/item/gun/gauss/emp_act(severity, pre_calculated_protection = null)
 	. = ..(severity, pre_calculated_protection)

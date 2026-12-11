@@ -25,6 +25,59 @@
 	damage = 25
 	armour_penetration = 5
 	ricochet_chance = 25
+	/// Minimum delay between tracer segments, in deciseconds.
+	var/trail_delay = 0.5 DECISECONDS
+	/// Precise trajectory point where the previous tracer segment ended.
+	var/datum/point_precise/last_trail_point
+	/// Cooldown for spawning the next tracer segment.
+	COOLDOWN_DECLARE(gauss_trail_cooldown)
+
+/obj/projectile/bullet/gauss/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	if(!has_been_fired || paused || QDELETED(src) || !trajectory || !COOLDOWN_FINISHED(src, gauss_trail_cooldown))
+		return
+
+	var/datum/point_precise/current_point = trajectory.copy_to()
+	if(!current_point)
+		return
+
+	COOLDOWN_START(src, gauss_trail_cooldown, trail_delay)
+
+	// Do not draw the tracer at the shooter's tile: start from the first
+	// trajectory point the projectile reaches after leaving the muzzle.
+	if(!last_trail_point)
+		last_trail_point = current_point
+		return
+	if(last_trail_point.z != current_point.z)
+		last_trail_point = current_point
+		return
+
+	spawn_gauss_beam(last_trail_point, current_point)
+	last_trail_point = current_point
+
+/obj/projectile/bullet/gauss/set_angle(new_angle)
+	. = ..()
+	// A ricochet or homing turn must not draw a tracer across the corner.
+	if(!has_been_fired || !trajectory)
+		return
+	var/datum/point_precise/turn_point = trajectory.copy_to()
+	if(!turn_point)
+		return
+	if(last_trail_point && last_trail_point.z == turn_point.z)
+		spawn_gauss_beam(last_trail_point, turn_point)
+	last_trail_point = turn_point
+
+/// Draws a blue beam segment along the projectile's flight path.
+/obj/projectile/bullet/gauss/proc/spawn_gauss_beam(datum/point_precise/start_point, datum/point_precise/end_point)
+	var/datum/point_precise/midpoint = point_midpoint_points(start_point, end_point)
+
+	new /obj/effect/temp_visual/gauss_beam(
+		midpoint.return_turf(),
+		angle_between_points(start_point, end_point),
+		midpoint.return_px(),
+		midpoint.return_py(),
+		pixel_length_between_points(start_point, end_point),
+	)
 
 /obj/projectile/bullet/gauss/get_ru_names()
 	return alist(
