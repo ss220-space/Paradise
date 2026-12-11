@@ -241,3 +241,20 @@
 		INSTRUMENTAL = "пустой технологической гильзой [caliber]",
 		PREPOSITIONAL = "пустой технологической гильзе [caliber]"
 	)
+
+// MARK:  Mindlfayer shrapnel
+/obj/item/ammo_casing/shotgun/shrapnel
+	name = "shrapnel rounds"
+	projectile_type = /obj/projectile/shrapnel/flayer
+	pellets = 3
+	variance = 20
+
+/obj/item/ammo_casing/shotgun/shrapnel/get_ru_names()
+	return alist(
+		NOMINATIVE = "шрапнель",
+		GENITIVE = "шрапнели",
+		DATIVE = "шрапнели",
+		ACCUSATIVE = "шрапнель",
+		INSTRUMENTAL = "шрапнелью",
+		PREPOSITIONAL = "шрапнели",
+	)

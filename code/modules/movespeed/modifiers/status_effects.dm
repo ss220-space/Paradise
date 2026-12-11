@@ -16,3 +16,6 @@
 	conflicts_with = MOVE_CONFLICT_GOTTAGOFAST
 	multiplicative_slowdown = -1
 
+/datum/movespeed_modifier/status_effect/overclock
+	conflicts_with = MOVE_CONFLICT_GOTTAGOFAST
+	multiplicative_slowdown = -1

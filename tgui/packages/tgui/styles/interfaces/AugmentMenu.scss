@@ -1,0 +1,207 @@
+.AugmentMenu__header {
+	background: linear-gradient(
+		hsl(from var(--color-primary) h s l / 0.14),
+		transparent
+	);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.AugmentMenu__headerIcon {
+	color: var(--color-primary);
+}
+
+.AugmentMenu__headerSub {
+	font-size: 0.95rem;
+	color: var(--color-label);
+}
+
+.AugmentMenu__headerLabel {
+	font-size: 0.85rem;
+	letter-spacing: 0.08em;
+	color: var(--color-label);
+}
+
+.AugmentMenu__swarms {
+	font-size: 1.6rem;
+	font-weight: bold;
+	line-height: 1.1;
+	color: var(--color-primary);
+}
+
+.AugmentMenu__card {
+	position: relative;
+	padding: 0.55rem 0.75rem 0.6rem;
+	margin-bottom: 0.5rem;
+	background-color: var(--color-section);
+	border: 1px solid var(--color-border);
+	border-left: 3px solid var(--color-primary);
+	border-radius: 0.2rem;
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease,
+		opacity 0.15s ease;
+
+	&:hover {
+		background-color: hsl(from var(--color-primary) h s l / 0.08);
+	}
+}
+
+.AugmentMenu__card--general {
+	border-left-color: var(--color-primary);
+}
+
+.AugmentMenu__card--destroyer {
+	border-left-color: var(--color-red);
+}
+
+.AugmentMenu__card--intruder {
+	border-left-color: var(--color-green);
+}
+
+.AugmentMenu__card--swarmer {
+	border-left-color: var(--color-violet);
+}
+
+.AugmentMenu__card--locked {
+	opacity: 0.5;
+}
+
+.AugmentMenu__card--maxed {
+	opacity: 0.65;
+}
+
+.AugmentMenu__card--pending {
+	border-left-color: var(--color-yellow);
+}
+
+.AugmentMenu__cardIcon {
+	width: 1.1rem;
+	margin-right: 0.4rem;
+	text-align: center;
+	color: var(--color-label);
+}
+
+.AugmentMenu__cardTitle {
+	font-size: 1rem;
+}
+
+.AugmentMenu__badge {
+	margin-left: 0.4rem;
+	padding: 0 0.35rem;
+	font-size: 0.6rem;
+	line-height: 1.1rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--color-label);
+	border: 1px solid var(--color-border);
+	border-radius: 0.2rem;
+}
+
+.AugmentMenu__badge--maxed {
+	color: var(--color-green);
+	border-color: var(--color-green);
+}
+
+.AugmentMenu__pips {
+	display: flex;
+	align-items: center;
+	margin-top: 0.25rem;
+}
+
+.AugmentMenu__pip {
+	width: 0.8rem;
+	height: 0.8rem;
+	margin-right: 0.25rem;
+	background-color: hsl(from var(--color-black) h s l / 0.35);
+	border: 1px solid var(--color-border);
+	border-radius: 50%;
+}
+
+.AugmentMenu__pip--filled {
+	background-color: var(--color-primary);
+	border-color: var(--color-primary);
+	box-shadow: 0 0 0.3rem hsl(from var(--color-primary) h s l / 0.6);
+}
+
+.AugmentMenu__pipsText {
+	margin-left: 0.55rem;
+	font-size: 0.8rem;
+	color: var(--color-label);
+}
+
+.AugmentMenu__cardAction {
+	display: flex;
+	align-items: center;
+	margin-left: 0.5rem;
+}
+
+.AugmentMenu__cost {
+	min-width: 4rem;
+	font-weight: bold;
+	text-align: right;
+	color: var(--color-primary);
+}
+
+.AugmentMenu__cost--insufficient {
+	color: var(--color-bad);
+}
+
+.AugmentMenu__maxedLabel {
+	font-size: 0.75rem;
+	font-weight: bold;
+	letter-spacing: 0.04em;
+	color: var(--color-green);
+}
+
+.AugmentMenu__cardDesc {
+	margin-top: 0.6rem;
+	font-size: 1rem;
+	line-height: 1.25;
+	color: hsl(from var(--color-text) h s l / 0.75);
+}
+
+.AugmentMenu__cardUpgrade {
+	padding-top: 0.4rem;
+	margin-top: 0.5rem;
+	font-size: 0.9rem;
+	color: var(--color-label);
+	border-top: 1px dashed var(--color-border);
+}
+
+.AugmentMenu__upgradeIcon {
+	color: var(--color-green);
+}
+
+.AugmentMenu__tabStage {
+	font-size: 0.9rem;
+	color: var(--color-label);
+}
+
+.AugmentMenu__hint {
+	padding: 0.4rem 0.6rem;
+	margin-top: 0.5rem;
+	font-size: 0.75rem;
+	color: var(--color-label);
+	border: 1px dashed var(--color-border);
+	border-radius: 0.2rem;
+}
+
+.AugmentMenu__empty {
+	padding: 2rem 1rem;
+	text-align: center;
+	color: var(--color-label);
+}
+
+.AugmentMenu__pendingBar {
+	margin-top: 0.5rem;
+	font-size: 0.75rem;
+	color: var(--color-yellow);
+}
+
+.AugmentMenu__subheader {
+	margin: 0.5rem 0;
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--color-label);
+}
