@@ -147,6 +147,9 @@
 
 /obj/item/paper/central_command/Initialize(mapload)
 	. = ..()
+	set_form_body(default_raw_text)
+
+/obj/item/paper/central_command/set_form_body(new_body)
 	var/time_str = "Время: [station_time_timestamp()]"
 	if(!GLOB.genname)
 		GLOB.genname = "[pick(GLOB.first_names_male)] [pick(GLOB.last_names_male)]"
@@ -154,7 +157,7 @@
 	var/header_html = "<table><tr><td>\[logo:ntlogo.png\]</td><td><table><tr><td><small>Форма NT-CC-DRV</small></td></tr><tr><td><small>[command_name()]</small></td></tr><tr><td><small>[time_str]</small></td></tr><tr><td><b>Директива Центрального командования</b></td></tr></table></td></tr></table><hr>\n"
 	var/footer_html = "\n\n<small><i>Подпись: <font face=\"[SIGNATURE_FONT]\">[GLOB.genname]</font></i>, в должности <i>Nanotrasen Navy Officer</i></small><hr><small><i>Содержимое данного документа следует считать конфиденциальным. Если не указано иное, распространение содержащейся в данном документе информации среди третьих лиц и сторонних организаций строго запрещено.<br>Невыполнение директив, содержащихся в данном документе, считается нарушением политики корпорации и может привести к наложению различных дисциплинарных взысканий.<br>Данный документ считается действительным только при наличии подписи и печати офицера Центрального командования.</i></small>"
 
-	var/body_text = default_raw_text ? default_raw_text : "\[___________________________________________________\]"
+	var/body_text = new_body ? new_body : "\[___________________________________________________\]"
 	clear_paper()
 	add_raw_text("[header_html][body_text][footer_html]", PEN_FONT, COLOR_BLACK, FALSE, FALSE)
 	update_appearance()

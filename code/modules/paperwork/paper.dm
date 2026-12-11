@@ -1108,6 +1108,12 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 		return
 	ui_interact(user)
 
+/obj/item/paper/proc/set_form_body(new_body)
+	clear_paper()
+	var/prefix = initial(default_raw_text) || ""
+	add_raw_text("[prefix][new_body]", PEN_FONT, COLOR_BLACK, FALSE, FALSE)
+	update_appearance()
+
 // MARK: Paper datum
 /// A single instance of a saved raw input onto paper.
 /datum/paper_input

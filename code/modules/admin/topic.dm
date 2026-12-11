@@ -2390,7 +2390,7 @@
 		P.name = "Центральное командование - paper"
 		var/stypes = list("Разберитесь с этим сами!","Неразборчивый факс","Факс не подписан","Не сейчас","Вы напрасно тратите наше время", "Продолжайте в том же духе", "Инструкции ОБР")
 		var/stype = tgui_input_list(src.owner, "Какой тип заготовленного письма вы хотите отправить [H]?", "Выберите этот документ", stypes)
-		var/tmsg = "<span style='font-face: \"Verdana\"; color: black;'><center><img src = 'ntlogo.png'><br><br><br><span style='font-size: 18px;'><b>Научная станция Nanotrasen [SSmapping.map_datum.station_short]</b></span><br><br><br><span style='font-size: 4;'>Отчет отдела коммуникаций [command_name()]</span></center><br><br>"
+		var/tmsg = "<center>\[logo:ntlogo.png\]<br><br><span style='font-size: 18px;'><b>Научная станция Nanotrasen [SSmapping.map_datum.station_short]</b></span><br><span style='font-size: 14px;'>Отчет отдела коммуникаций [command_name()]</span></center><br><br>"
 		if(stype == "Разберитесь с этим сами!")
 			tmsg += "Приветствую вас, уважаемый член экипажа. Ваш факс был <b><i>ОТКЛОНЁН</i></b> автоматически службой регистрации факсов [command_name()].<br><br>Пожалуйста, действуйте в соответствии со Стандартными Рабочими Процедурами и/или Космическим Законом. Вы полностью обучены справляться с данной ситуацией без вмешательства Центрального командования.<br><br><i><small>Это автоматическое сообщение.</small>"
 		else if(stype == "Неразборчивый факс")
@@ -2481,19 +2481,8 @@
 			var/obj/item/photo/H = fax
 			H.show(usr)
 		else if(istype(fax, /obj/item/paper_bundle))
-			//having multiple people turning pages on a paper_bundle can cause issues
-			//open a browse window listing the contents instead
-			var/data = ""
-			var/obj/item/paper_bundle/bundle = fax
-
-			for(var/page = 1 to length(bundle.papers))
-				var/obj/pageobj = bundle.papers[page]
-				data += "<a href='byond://?src=[UID()];[HrefToken()];AdminFaxViewPage=[page];paper_bundle=[bundle.UID()]'>Page [page] - [pageobj.name]</a><br>"
-
-			var/datum/browser/popup = new(usr, "PaperBundle[bundle.UID()]", "Fax View")
-			popup.include_default_stylesheet = FALSE
-			popup.set_content(data)
-			popup.open(FALSE)
+			var/obj/item/paper_bundle/paper_bundle = fax
+			paper_bundle.ui_interact(usr)
 		else
 			to_chat(usr, span_warning("The faxed item is not viewable. This is probably a bug, and should be reported on the tracker: [fax.type]"), confidential = TRUE)
 
@@ -2504,7 +2493,8 @@
 		var/page = text2num(href_list["AdminFaxViewPage"])
 		var/obj/item/paper_bundle/bundle = locateUID(href_list["paper_bundle"])
 
-		if(!bundle) return
+		if(!bundle)
+			return
 
 		if(istype(bundle.papers[page], /obj/item/paper))
 			var/obj/item/paper/P = bundle.papers[page]
@@ -2557,7 +2547,7 @@
 		if(!input)
 			qdel(P)
 			return
-		input = admin_pencode_to_html(html_encode(input)) // Encode everything from pencode to html
+		input = pencode_to_tgui(input, usr)
 
 		var/customname = tgui_input_text(owner, "Pick a title for the fax.", "Fax Title")
 		if(!customname)
@@ -2589,7 +2579,7 @@
 				stampvalue = "ussp"
 				sendername = "Первый секретарь народного комиссара космических станций и планетоидов СССП"
 			if("Administrator")
-				stamptype = tgui_input_list(src.owner, "Pick a stamp type.", "Stamp Type", list("icon", "text", "none"))
+				stamptype = tgui_input_list(src.owner, "Pick a stamp type.", "Stamp Type", list("icon", "none"))
 				if(stamptype == "icon")
 					stampname = tgui_input_list(src.owner, "Pick a stamp icon.", "Stamp Icon", list("centcom", "syndicate", "granted", "denied", "clown", "ussp"))
 					switch(stampname)
@@ -2605,8 +2595,6 @@
 							stampvalue = "clown"
 						if("ussp")
 							stampvalue = "ussp"
-				else if(stamptype == "text")
-					stampvalue = tgui_input_text(owner, "What should the stamp say?", "Stamp Text")
 				else if(stamptype == "none")
 					stamptype = ""
 				else
@@ -2623,11 +2611,9 @@
 			P.name = "[sendername]- [customname]"
 		else
 			P.name = "[customname]"
-		P.add_raw_text(input)
+		P.set_form_body(input)
 		P.update_icon(UPDATE_ICON_STATE)
 		if(stamptype == "icon")
-			P.stamp(stamp_paths[stampvalue])
-		else if(stamptype == "text")
 			P.stamp(stamp_paths[stampvalue])
 
 		if(destination != "All Departments")

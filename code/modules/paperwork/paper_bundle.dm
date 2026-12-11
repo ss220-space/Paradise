@@ -278,7 +278,7 @@
 
 	switch(action)
 		if("prev_page")
-			if(!((src in user.contents) || (istype(loc, /obj/item/folder) && (loc in user.contents))))
+			if(!user.can_admin_interact() && !((src in user.contents) || (istype(loc, /obj/item/folder) && (loc in user.contents))))
 				to_chat(user, span_notice("You need to hold it in your hands to change pages."))
 				return TRUE
 			if(page > 1)
@@ -288,7 +288,7 @@
 			return TRUE
 
 		if("next_page")
-			if(!((src in user.contents) || (istype(loc, /obj/item/folder) && (loc in user.contents))))
+			if(!user.can_admin_interact() && !((src in user.contents) || (istype(loc, /obj/item/folder) && (loc in user.contents))))
 				to_chat(user, span_notice("You need to hold it in your hands to change pages."))
 				return TRUE
 			if(page < length(papers))

@@ -50,11 +50,14 @@ export class PaperSheetStamper extends Component<PaperSheetStamperProps> {
   };
 
   handleMouseMove = (e: MouseEvent): void => {
+    const { data } = useBackend<PaperContext>();
+    if (!data.held_item_details?.stamp_class) {
+      return;
+    }
     const pos = this.findStampPosition(e);
     if (!pos) {
       return;
     }
-
     this.pauseEvent(e);
     this.setState({
       x: pos.x,
@@ -65,11 +68,13 @@ export class PaperSheetStamper extends Component<PaperSheetStamperProps> {
   };
 
   handleMouseClick = (e: MouseEvent): void => {
+    const { act, data } = useBackend<PaperContext>();
+    if (!data.held_item_details?.stamp_class) {
+      return;
+    }
     if (e.pageY <= 30) {
       return;
     }
-    const { act } = useBackend<PaperContext>();
-
     act('add_stamp', {
       x: this.state.x,
       y: this.state.y + this.state.yOffset,
