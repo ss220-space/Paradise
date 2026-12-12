@@ -11,6 +11,13 @@
 	var/obj/effect/mapping_helpers/atmos_build_spot/helper = new(spot)
 	return QDELETED(helper) && !!(spot.turf_flags & ATMOS_BUILD_SPOT)
 
+/// The helper deletes itself without a runtime when created with no turf, as in an admin-spawned drop pod.
+/datum/unit_test/room_test/map_test_build_spot/nullspace
+
+/datum/unit_test/room_test/map_test_build_spot/nullspace/Run()
+	var/obj/effect/mapping_helpers/atmos_build_spot/helper = new(null)
+	TEST_ASSERT(QDELETED(helper), "the helper created in nullspace did not delete itself")
+
 /// `missing_pipe_connection` fails a disconnected pipe on an unmarked tile, skips it on an atmos build spot,
 /// and still fails one on the next tile.
 /datum/unit_test/room_test/map_test_build_spot/missing_pipe_connection

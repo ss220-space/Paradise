@@ -173,7 +173,8 @@
 /obj/effect/mapping_helpers/atmos_build_spot/Initialize(mapload)
 	. = ..()
 	var/turf/spot = get_turf(src)
-	spot.turf_flags |= ATMOS_BUILD_SPOT
+	if(spot)
+		spot.turf_flags |= ATMOS_BUILD_SPOT
 
 /obj/effect/mapping_helpers/light
 	icon_state = "sunlight_helper"
