@@ -2,7 +2,7 @@
 /datum/unit_test/room_test/air_push_cooldown
 
 /datum/unit_test/room_test/air_push_cooldown/Run()
-	TEST_ASSERT_EQUAL(AIR_PUSH_COOLDOWN, 1 SECONDS, "wind keeps the old push rate of once per game second")
+	TEST_ASSERT_EQUAL(AIR_PUSH_COOLDOWN, 1 SECONDS, "a wind stagger waits one game second")
 	var/obj/item/paper/air_push_counter/counter = allocate(/obj/item/paper/air_push_counter, run_loc_floor_bottom_left)
 	var/old_stagger = SSair.air_push_r_stagger
 	var/old_slip = SSair.air_push_r_slip

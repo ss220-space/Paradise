@@ -1,6 +1,6 @@
 // Wind push outcomes past the basic r tiers: loose seats with a rider, flying, pulled mass, the real slip and throw, the tile pass, the config and the throw budget.
 
-/// A loose chair, roller bed or wheelchair with a buckled mob keeps the old push: at most a stagger, at most once per AIR_PUSH_COOLDOWN, never a slip or a throw.
+/// A loose chair, roller bed or wheelchair with a buckled mob only staggers: at most once per AIR_PUSH_COOLDOWN, never a slip or a throw.
 /datum/unit_test/room_test/air_push_force/buckled_loose
 
 /datum/unit_test/room_test/air_push_force/buckled_loose/run_cases()
