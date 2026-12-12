@@ -165,6 +165,16 @@
 	var/turf/T = get_turf(src)
 	T.turf_flags |= NO_LAVA_GEN
 
+/// Marks its tile as an atmos build spot, such as a circulator spot of a TEG build kit, so the pipe and unary device connection map tests skip it.
+/obj/effect/mapping_helpers/atmos_build_spot
+	name = "atmos build spot"
+	icon_state = "blocker"
+
+/obj/effect/mapping_helpers/atmos_build_spot/Initialize(mapload)
+	. = ..()
+	var/turf/spot = get_turf(src)
+	spot.turf_flags |= ATMOS_BUILD_SPOT
+
 /obj/effect/mapping_helpers/light
 	icon_state = "sunlight_helper"
 	light_color = null

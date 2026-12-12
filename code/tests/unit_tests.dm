@@ -6,6 +6,7 @@
 #ifdef TEST_RUNNER
 #include "_unit_test.dm"
 #include "_map_per_tile_test.dm"
+#include "test_map_tests.dm"
 #include "test_runner.dm"
 #endif
 
@@ -58,6 +59,7 @@
 #include "test_log_folder_download.dm"
 #include "test_machine_type_lookups.dm"
 #include "test_map_templates.dm"
+#include "test_map_test_build_spot.dm"
 #include "test_maploader_model_cache.dm"
 #include "test_mecha_equipment_detach.dm"
 #include "test_modsuit.dm"
@@ -126,8 +128,4 @@
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
 #include "test_find_reference_sanity.dm"
 #include "test_gc_failures.dm"
-#endif
-
-#ifdef MAP_TESTS
-#include "test_map_tests.dm"
 #endif
