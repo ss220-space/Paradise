@@ -627,7 +627,7 @@
 	var/max_lamps = 1
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/can_cast_spell(feedback)
-	return .. && length(spawned_lamps) < max_lamps
+	return ..() && length(spawned_lamps) < max_lamps
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/get_spell_title()
 	switch(spell_level)
@@ -646,7 +646,7 @@
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/level_spell(bypass_cap)
 	. = ..()
-	max_lamps = level_spell
+	max_lamps = spell_level
 	for(var/obj/structure/revenant_lamp/lamp as anything in spawned_lamps)
 		lamp.update_level(spell_level)
 

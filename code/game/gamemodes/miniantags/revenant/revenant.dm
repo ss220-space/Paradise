@@ -64,6 +64,8 @@
 	var/max_resistance = 0.9
 	var/have_lamp = FALSE
 	var/datum/status_effect/revenant_reflection/reflection
+	var/announced_valid = FALSE
+	var/announced_major = FALSE
 
 /mob/living/simple_animal/revenant/get_ru_names()
 	return alist(
@@ -295,6 +297,18 @@
 	update_spell_icons()
 	var/datum/hud/revenant/hud = hud_used
 	hud?.update_huds()
+	if(essence >= 400 && !announced_valid)
+		GLOB.major_announcement.announce(
+			message = "Зафиксирован повышенный уровень паранормальной активности. Всему экипажу необходимо по возможности устранить угрозу.",
+			new_title = ANNOUNCE_CCPARANORMAL_RU,
+			new_sound = SSstation.announcer.get_rand_report_sound()
+		)
+	if(essence >= 00 && !announced_major)
+		GLOB.major_announcement.announce(
+			message = "Зафиксирован высокий уровень паранормальной активности. Остановите источник любой ценой.",
+			new_title = ANNOUNCE_CCPARANORMAL_RU,
+			new_sound = SSstation.announcer.get_rand_report_sound()
+		)
 	return 1
 
 /mob/living/simple_animal/revenant/proc/reveal(time)

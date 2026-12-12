@@ -14,7 +14,7 @@
 	var/current_wisps = 0
 	var/list/wisps = list()
 	var/max_wisp_per_level = 2
-	var/stamina_damage_min = 2
+	var/stamina_damage = 1
 	var/slowdown = 0.1
 	var/mob/living/simple_animal/revenant/revenant_owner
 	var/datum/action/cooldown/spell/aoe/revenant/soul_lamp/spell
@@ -95,11 +95,8 @@
 	for(var/mob/living/carbon/human/target in view(light_range, src))
 		if(target.getStaminaLoss() >= max_stamina_damage)
 			continue
-		var/staminadamage = rand(stamina_damage_min, stamina_damage_min + 2)
-		target.adjustStaminaLoss(staminadamage)
-		var/essence = round(staminadamage / 2)
-		revenant_owner.change_essence_amount(essence, TRUE)
-	revenant_owner.change_essence_amount(count_bodies(), TRUE)
+		target.adjustStaminaLoss(stamina_damage)
+	revenant_owner.change_essence_amount(min(count_bodies(), 5), TRUE)
 
 /obj/structure/revenant_lamp/proc/create_wisps()
 	var/slots_avaible = wisp_max-current_wisps
@@ -118,7 +115,7 @@
 	obj_integrity = max_integrity - remove_integrity
 	light_range = initial(light_range) + light_increase*(level-1)
 	wisp_max = initial(wisp_max) + max_wisp_per_level*(level-1)
-	stamina_damage_min = initial(stamina_damage_min)+(level-1)
+	stamina_damage = initial(stamina_damage)+(level-1)
 	flame_cd = initial(flame_cd)/((level-1)*2)
 	max_stamina_damage = 20*level
 	update_light()
@@ -177,10 +174,10 @@
 	)
 
 /mob/living/simple_animal/hostile/wisp/AttackingTarget()
-	if(target.getStaminaLoss() >= 100)
-		return
 	if(ishuman(target) && prob(10))
 		var/mob/living/carbon/human/human = target
+		if(human.getStaminaLoss() >= 100)
+			return
 		human.apply_status_effect(/datum/status_effect/cursed_flame, 5 SECONDS, null)
 	return ..()
 
