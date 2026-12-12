@@ -439,7 +439,9 @@
 /obj/item/book/Destroy()
 	if(carved)
 		lose_hearing_sensitivity(ROUNDSTART_TRAIT)
-	QDEL_NULL(store)
+	if(store && store.loc == src)
+		QDEL_NULL(store)
+	store = null
 	return ..()
 
 /obj/item/book/hear_talk(mob/speaker, list/message_pieces, verb)
@@ -448,6 +450,9 @@
 		store = null
 		return
 	store.hear_talk(speaker, message_pieces, verb)
+	if(QDELETED(store) || store.loc != src)
+		store = null
+
 /*
  * Barcode Scanner
  */
