@@ -1442,7 +1442,7 @@
 
 /datum/reagent/mephedrone/overdose_process(mob/living/carbon/user, severity)
 
-	if(!ishuman(user))
+	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
 		var/obj/item/organ/internal/our_heart = human_user.get_organ_slot(INTERNAL_ORGAN_HEART)
 		if(our_heart && !(our_heart.status & ORGAN_ROBOT))
