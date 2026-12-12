@@ -1309,7 +1309,7 @@
 			if(ishuman(user))
 				var/mob/living/carbon/human/human_user = user
 				var/obj/item/organ/internal/our_heart = human_user.get_organ_slot(INTERNAL_ORGAN_HEART)
-				if(our_heart)
+				if(our_heart && !(our_heart.status & ORGAN_ROBOT))
 					our_heart.internal_receive_damage(0.15 * current_cycle * 2, TRUE)
 				else
 					handle_heartless(user, 0.15 * current_cycle * 2)
@@ -1386,7 +1386,7 @@
 		heart_damage = 1.1
 	var/mob/living/carbon/human/human_user = user
 	var/obj/item/organ/internal/our_heart = human_user.get_organ_slot(INTERNAL_ORGAN_HEART)
-	if(our_heart)
+	if(our_heart && !(our_heart.status & ORGAN_ROBOT))
 		our_heart.internal_receive_damage(heart_damage, TRUE)
 	else
 		handle_heartless(user, heart_damage)
@@ -1445,7 +1445,7 @@
 	if(!ishuman(user))
 		var/mob/living/carbon/human/human_user = user
 		var/obj/item/organ/internal/our_heart = human_user.get_organ_slot(INTERNAL_ORGAN_HEART)
-		if(our_heart)
+		if(our_heart && !(our_heart.status & ORGAN_ROBOT))
 			our_heart.internal_receive_damage(0.9, TRUE)
 		else
 			handle_heartless(user, 0.9)
