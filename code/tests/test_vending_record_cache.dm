@@ -17,6 +17,14 @@
 		/obj/item/storage/fancy/cigarettes/dromedaryco,
 		/obj/item/storage/fancy/cigarettes/syndicate,
 	)
+	/// A machine whose shared text cache gets the probe, cleared in Destroy()
+	var/obj/machinery/vending/probe_machine
+
+/datum/unit_test/vending_record_text_cache/Destroy()
+	if(probe_machine)
+		probe_machine.product_text_cache -= /obj/item/vending_record_probe
+		probe_machine = null
+	return ..()
 
 /datum/unit_test/vending_record_text_cache/Run()
 	var/list/checked_types = list()
@@ -30,9 +38,20 @@
 			check_record(record, machine)
 	TEST_ASSERT(length(checked_types), "no vending machine has a product record")
 
-	// Without the cache each machine shows the text of its own random instance, and these would differ
 	var/obj/machinery/vending/first = allocate(/obj/machinery/vending/cigarette)
 	var/obj/machinery/vending/second = allocate(/obj/machinery/vending/cigarette)
+
+	// Only the probe's counter proves the second machine made no instance: random text can match by chance.
+	probe_machine = first
+	first.product_text_cache -= /obj/item/vending_record_probe
+	var/made_before = /obj/item/vending_record_probe::made
+	var/list/probe_records = list()
+	first.build_inventory(list(/obj/item/vending_record_probe = 1), probe_records, list())
+	second.build_inventory(list(/obj/item/vending_record_probe = 1), probe_records, list())
+	QDEL_LIST_CONTENTS(probe_records)
+	TEST_ASSERT_EQUAL(/obj/item/vending_record_probe::made - made_before, 1, "probe instances made by two machines")
+
+	// Every machine shows the same variant of a random text type for the whole round
 	var/list/first_records = list()
 	var/list/second_records = list()
 	first.build_inventory(random_text_types, first_records, list())
@@ -67,36 +86,61 @@
 	if(record.colorable != expected_colorable)
 		TEST_FAIL("[typepath]: record colorable [record.colorable], a fresh instance gives [expected_colorable]")
 
-/// Checks that the vending UI static data shows each record's own text and makes no product instances.
+/// Checks that the vending UI static data shows each record, in its own group, with the record's text, and makes no product instances.
 /datum/unit_test/vending_static_data_uses_records
+	/// The machine under test, whose records get UIDs and are deleted in Destroy()
+	var/obj/machinery/vending/machine
+
+/datum/unit_test/vending_static_data_uses_records/Destroy()
+	// The machine keeps its records past its own deletion, so each UID would stay registered.
+	if(machine)
+		machine.product_text_cache -= /obj/item/vending_record_probe
+		QDEL_LIST_CONTENTS(machine.product_records)
+		QDEL_LIST_CONTENTS(machine.hidden_records)
+		QDEL_LIST_CONTENTS(machine.premium_records)
+		machine = null
+	return ..()
 
 /datum/unit_test/vending_static_data_uses_records/Run()
 	// Its cigarette packs pick their text at random, so a fresh instance would show other text than the record
-	var/obj/machinery/vending/machine = allocate(/obj/machinery/vending/cigarette)
+	machine = allocate(/obj/machinery/vending/cigarette)
+	machine.build_inventory(list(/obj/item/vending_record_probe = 1), machine.product_records, list())
+	var/made_before = /obj/item/vending_record_probe::made
 	var/items_before = count_items()
 	var/list/data = machine.ui_static_data(null)
 	var/items_after = count_items()
 	if(items_after != items_before)
 		TEST_FAIL("building the UI static data changed the number of items in the world from [items_before] to [items_after]")
+	if(/obj/item/vending_record_probe::made != made_before)
+		TEST_FAIL("building the UI static data made [/obj/item/vending_record_probe::made - made_before] product instances")
 
-	var/list/records_by_uid = list()
-	for(var/datum/data/vending_product/record as anything in machine.product_records + machine.hidden_records + machine.premium_records)
-		records_by_uid[record.UID()] = record
-	var/checked = 0
-	for(var/list/static_record as anything in data["product_records"] + data["hidden_records"] + data["premium_records"])
-		var/datum/data/vending_product/record = records_by_uid[static_record["ref"]]
-		TEST_ASSERT_NOTNULL(record, "a static data entry names no record of the machine")
-		var/obj/item/item_type = record.product_path
-		if(static_record["name"] != record.name)
-			TEST_FAIL("[record.product_path]: static data name \"[static_record["name"]]\", record name \"[record.name]\"")
-		if(static_record["short_name"] != record.short_name)
-			TEST_FAIL("[record.product_path]: static data short_name \"[static_record["short_name"]]\", record short_name \"[record.short_name]\"")
-		if(static_record["desc"] != record.desc)
-			TEST_FAIL("[record.product_path]: static data desc \"[static_record["desc"]]\", record desc \"[record.desc]\"")
-		if(static_record["icon"] != initial(item_type.icon) || static_record["icon_state"] != initial(item_type.icon_state))
-			TEST_FAIL("[record.product_path]: static data icon [static_record["icon"]] \"[static_record["icon_state"]]\" differs from its type")
-		checked++
-	TEST_ASSERT(checked, "the cigarette machine's static data has no records")
+	var/list/groups = list(
+		"product_records" = machine.product_records,
+		"hidden_records" = machine.hidden_records,
+		"premium_records" = machine.premium_records,
+	)
+	for(var/group in groups)
+		var/list/records = groups[group]
+		var/list/static_records = data[group]
+		TEST_ASSERT(length(records), "the cigarette machine has no [group]")
+		TEST_ASSERT_EQUAL(length(static_records), length(records), "[group] in the static data")
+		for(var/i in 1 to length(records))
+			check_static_record(static_records[i], records[i], group)
+
+/// Fails unless a static data entry names the record and shows its text and its type's icon
+/datum/unit_test/vending_static_data_uses_records/proc/check_static_record(list/static_record, datum/data/vending_product/record, group)
+	if(static_record["ref"] != record.UID())
+		TEST_FAIL("[group]: [record.product_path] is not where its record is in the machine")
+		return
+	var/obj/item/item_type = record.product_path
+	if(static_record["name"] != record.name)
+		TEST_FAIL("[record.product_path]: static data name \"[static_record["name"]]\", record name \"[record.name]\"")
+	if(static_record["short_name"] != record.short_name)
+		TEST_FAIL("[record.product_path]: static data short_name \"[static_record["short_name"]]\", record short_name \"[record.short_name]\"")
+	if(static_record["desc"] != record.desc)
+		TEST_FAIL("[record.product_path]: static data desc \"[static_record["desc"]]\", record desc \"[record.desc]\"")
+	if(static_record["icon"] != initial(item_type.icon) || static_record["icon_state"] != initial(item_type.icon_state))
+		TEST_FAIL("[record.product_path]: static data icon [static_record["icon"]] \"[static_record["icon_state"]]\" differs from its type")
 
 /// Returns the number of items in the world, including ones in nullspace.
 /datum/unit_test/vending_static_data_uses_records/proc/count_items()
@@ -104,3 +148,13 @@
 	for(var/obj/item/item in world)
 		count++
 	return count
+
+/// A vending product that counts how many were made, so a test sees one made and deleted in the same call
+/obj/item/vending_record_probe
+	name = "vending record probe"
+	/// How many of this item were made this round
+	var/static/made = 0
+
+/obj/item/vending_record_probe/Initialize(mapload)
+	. = ..()
+	made++
