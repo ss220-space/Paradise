@@ -134,14 +134,15 @@
 	icon_state = "wisp"
 	faction = list("Revenant")
 	speed = 0
-	maxHealth = 30
-	health = 30
+	maxHealth = 15
+	health = 15
 	melee_damage_lower = 5
 	melee_damage_upper = 10
 	melee_damage_type = STAMINA
 	obj_damage = 15
 	del_on_death = TRUE
-	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB | PASSGLASS | PASSSTRUCTURE | PASSFENCE
+	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB | PASSSTRUCTURE | PASSFENCE
+	mob_size = MOB_SIZE_TINY
 	var/obj/structure/revenant_lamp/lamp
 
 /mob/living/simple_animal/hostile/wisp/Initialize(mapload, obj/structure/revenant_lamp/spawner)
