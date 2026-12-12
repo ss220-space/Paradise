@@ -18,7 +18,7 @@
 	var/slowdown = 0.1
 	var/mob/living/simple_animal/revenant/revenant_owner
 	var/datum/action/cooldown/spell/aoe/revenant/soul_lamp/spell
-	var/max_stamina_damage = 90
+	var/max_stamina_damage = 20
 	var/wisp_heal = 3
 	var/wisp_creation_time = 60 SECONDS
 	var/light_increase = 5
@@ -120,6 +120,7 @@
 	wisp_max = initial(wisp_max) + max_wisp_per_level*(level-1)
 	stamina_damage_min = initial(stamina_damage_min)+(level-1)
 	flame_cd = initial(flame_cd)/((level-1)*2)
+	max_stamina_damage = 20*level
 	update_light()
 
 /obj/structure/revenant_lamp/proc/count_bodies()
@@ -176,6 +177,8 @@
 	)
 
 /mob/living/simple_animal/hostile/wisp/AttackingTarget()
+	if(target.getStaminaLoss() >= 100)
+		return
 	if(ishuman(target) && prob(10))
 		var/mob/living/carbon/human/human = target
 		human.apply_status_effect(/datum/status_effect/cursed_flame, 5 SECONDS, null)

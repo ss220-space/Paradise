@@ -624,6 +624,10 @@
 	reveal_increase_per_level = 2 SECONDS
 	aoe_radius = 0
 	var/list/spawned_lamps = list()
+	var/max_lamps = 3
+
+/datum/action/cooldown/spell/aoe/revenant/soul_lamp/can_cast_spell(feedback)
+	return .. && length(spawned_lamps) < max_lamps
 
 /datum/action/cooldown/spell/aoe/revenant/soul_lamp/get_spell_title()
 	switch(spell_level)
