@@ -116,6 +116,7 @@
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
 #include "test_vampire_thrall_removal.dm"
+#include "test_vending_record_cache.dm"
 #include "test_vent_scrubber_params.dm"
 #include "test_vent_scrubber_threshold.dm"
 #include "test_vsz_guard.dm"
@@ -128,4 +129,9 @@
 #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
 #include "test_find_reference_sanity.dm"
 #include "test_gc_failures.dm"
+#endif
+
+// Also run with the map tests, which load every z-level of the station maps.
+#if defined(UNIT_TESTS) || defined(MAP_TESTS)
+#include "test_atmos_setup_gate.dm"
 #endif
