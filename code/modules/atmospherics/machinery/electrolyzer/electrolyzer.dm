@@ -1,19 +1,22 @@
 #define ELECTROLYZER_MODE_STANDBY "standby"
 #define ELECTROLYZER_MODE_WORKING "working"
-/obj/machinery/power/electrolyzer
-	name = "gas electrolyzer"
-	desc = "A nifty little machine that is able to produce hydrogen when supplied with water vapor and enough power, allowing for on-the-go hydrogen production! Nanotrasen is not responsible for any accidents that may occur from sudden hydrogen combustion or explosions. It seems it needs around 350 kW of power to funtion properly."
+
+/obj/machinery/electrolyzer
+	name = "electrolyzer"
+	desc = "A portable electrolyzer, allowing for on-site production of Hydrogen. Warranty void if used by clowns."
 	anchored = FALSE
-	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 80, ACID = 10)
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos.dmi'
-	icon_state = "electrolyzer-off"
 	density = TRUE
-	resistance_flags = FIRE_PROOF
+	//interaction_flags_machine = INTERACT_MACHINE_ALLOW_SILICON | INTERACT_MACHINE_OPEN
+	icon = 'icons/obj/pipes_n_cables/atmos.dmi'
+	icon_state = "electrolyzer-off"
 	max_integrity = 250
-	circuit = /obj/item/circuitboard/electrolyzer
+	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 80, ACID = 10)
+	circuit = /obj/item/circuitboard/machine/electrolyzer
+	/// We don't use area power, we always use the cell
+	use_power = NO_POWER_USE
 	///used to check if there is a cell in the machine
 	var/obj/item/stock_parts/cell/cell
-	/// whether or not we're actively using power/seeking water vapor in the air
+	///check if the machine is on or off
 	var/on = FALSE
 	///check what mode the machine should be (WORKING, STANDBY)
 	var/mode = ELECTROLYZER_MODE_STANDBY
@@ -21,52 +24,23 @@
 	var/working_power = 1
 	///Decrease the amount of power usage, changed by upgrading the capacitor tier
 	var/efficiency = 0.5
-	var/datum/gas_mixture/gas
 
-/obj/machinery/power/electrolyzer/Initialize(mapload)
+/obj/machinery/electrolyzer/get_cell()
+	return cell
+
+/obj/machinery/electrolyzer/Initialize(mapload)
 	. = ..()
 	if(ispath(cell))
 		cell = new cell(src)
-	if(!powernet)
-		connect_to_network()
-
-	if(powernet)
-		RegisterSignal(powernet)
+	SSair.start_processing_machine(src)
 	update_appearance(UPDATE_ICON)
 	register_context()
 
-/obj/machinery/power/electrolyzer/RefreshParts()
-	. = ..()
-	var/power = 0
-	var/cap = 0
-	for(var/obj/item/stock_parts/manipulator/manipulator in component_parts)
-		power += manipulator.rating / 10
-	for(var/obj/item/stock_parts/capacitor/capacitor in component_parts)
-		cap += capacitor.rating
-
-	working_power = power //used in the amount of moles processed
-
-	efficiency = (cap + 1) * 0.5 //used in the amount of charge in power cell uses
-
-/obj/machinery/power/electrolyzer/should_have_node()
-	return anchored
-
-/obj/machinery/power/electrolyzer/Destroy()
-	if(cell)
-		QDEL_NULL(cell)
-	return ..()
-
-/obj/machinery/power/electrolyzer/on_deconstruction(disassembled)
-	if(cell)
-		cell = null
-	return ..()
-
-/obj/machinery/power/electrolyzer/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+/obj/machinery/electrolyzer/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
 	context[SCREENTIP_CONTEXT_ALT_LMB] = "Turn [on ? "off" : "on"]"
 	if(!held_item)
 		return CONTEXTUAL_SCREENTIP_SET
-
 	switch(held_item.tool_behaviour)
 		if(TOOL_SCREWDRIVER)
 			context[SCREENTIP_CONTEXT_LMB] = "[panel_open ? "Close" : "Open"] panel"
@@ -74,10 +48,18 @@
 			context[SCREENTIP_CONTEXT_LMB] = "[anchored ? "Unan" : "An"]chor"
 	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/power/electrolyzer/get_cell()
-	return cell
+/obj/machinery/electrolyzer/Destroy()
+	if(cell)
+		QDEL_NULL(cell)
+	return ..()
 
-/obj/machinery/power/electrolyzer/examine(mob/user)
+/obj/machinery/electrolyzer/on_deconstruction(disassembled)
+	if(cell)
+		LAZYADD(component_parts, cell)
+		cell = null
+	return ..()
+
+/obj/machinery/electrolyzer/examine(mob/user)
 	. = ..()
 	. += "\The [src] is [on ? "on" : "off"], and the panel is [panel_open ? "open" : "closed"]."
 
@@ -85,68 +67,30 @@
 		. += "The charge meter reads [cell ? round(cell.percent(), 1) : 0]%."
 	else
 		. += "There is no power cell installed."
-	if(in_range(user, src) || isobserver(user))
+	if(in_range(user, src) && !isobserver(user))
 		. += span_notice("<b>Alt-click</b> to toggle [on ? "off" : "on"].")
-		. += span_notice("<b>Anchor</b> to drain power from APC instead of cell")
+		. += span_notice("<b>Anchor</b> it to drain power from the area's APC instead its internal power cell.")
 	. += span_notice("It will drain power from the [anchored ? "area's APC" : "internal power cell"].")
 
-
-/obj/machinery/power/electrolyzer/attackby(obj/item/I, mob/user, list/modifiers, list/attack_modifiers)
-	add_fingerprint(user)
-	if(iscell(I))
-		if(!panel_open)
-			balloon_alert(user, "open panel!")
-			return ATTACK_CHAIN_BLOCKED_ALL
-		if(cell)
-			balloon_alert(user, "cell inside!")
-			return ATTACK_CHAIN_BLOCKED_ALL
-		if(!user.transfer_item_to_loc(I, src))
-			return ATTACK_CHAIN_PROCEED
-		cell = I
-		I.add_fingerprint(usr)
-		balloon_alert(user, "inserted cell")
-		SStgui.update_uis(src)
-
-		return ATTACK_CHAIN_BLOCKED_ALL
+/obj/machinery/electrolyzer/update_icon_state()
+	icon_state = "electrolyzer-[on ? "[mode]" : "off"]"
 	return ..()
 
-/obj/machinery/power/electrolyzer/wrench_act(mob/living/user, obj/item/I)
-	return default_unfasten_wrench(user, I)
-
-/obj/machinery/power/electrolyzer/screwdriver_act(mob/user, obj/item/I)
-	I.play_tool_sound(src, 50)
-	toggle_panel_open()
-	balloon_alert(user, "[panel_open ? "opened" : "closed"] panel")
-	update_appearance(UPDATE_ICON)
-	return TRUE
-
-/obj/machinery/power/electrolyzer/crowbar_act(mob/living/user, obj/item/I)
-	return default_deconstruction_crowbar(user, I)
-
-/obj/machinery/power/electrolyzer/click_alt(mob/user)
+/obj/machinery/electrolyzer/update_overlays()
+	. = ..()
 	if(panel_open)
-		balloon_alert(user, "close panel!")
-		return CLICK_ACTION_BLOCKING
-	toggle_power(user)
-	return CLICK_ACTION_SUCCESS
+		. += "electrolyzer-open"
 
-/obj/machinery/power/electrolyzer/proc/toggle_power(mob/user)
-	if(!anchored && !cell)
-		balloon_alert(user, "insert cell or anchor!")
-		return
-	on = !on
-	mode = ELECTROLYZER_MODE_STANDBY
-	update_appearance(UPDATE_ICON)
-	balloon_alert(user, "turned [on ? "on" : "off"]")
-
-/obj/machinery/power/electrolyzer/process()
-	if(!on && !(stat & NOPOWER))
-		return
+/obj/machinery/electrolyzer/process_atmos()
+	if(!is_operational && on)
+		on = FALSE
+	if(!on)
+		return PROCESS_KILL
 
 	if((!cell || cell.charge <= 0) && !anchored)
 		on = FALSE
 		update_appearance(UPDATE_ICON)
-		return
+		return PROCESS_KILL
 
 	var/turf/our_turf = loc
 	if(!istype(our_turf))
@@ -164,7 +108,7 @@
 	if(mode == ELECTROLYZER_MODE_STANDBY)
 		return
 
-	var/power_to_use = (50 * (3 * working_power) * working_power) / (efficiency + working_power)
+	var/power_to_use = (5 * (3 * working_power) * working_power) / (efficiency + working_power)
 	if(anchored)
 		use_energy(power_to_use)
 	else
@@ -175,37 +119,94 @@
 
 /datum/milla_safe/electrolyzer_process
 
-/datum/milla_safe/electrolyzer_process/on_run(obj/machinery/power/electrolyzer/electrolyzer)
+/datum/milla_safe/electrolyzer_process/on_run(obj/machinery/electrolyzer/electrolyzer)
 	var/turf/location = get_turf(electrolyzer)
 	var/datum/gas_mixture/env = get_turf_air(location)
+	if(!env)
+		return
 	electrolyzer.call_reactions(env)
 
-/obj/machinery/power/electrolyzer/update_icon_state()
-	icon_state = "electrolyzer-[on ? "[mode]" : "off"]"
-	return ..()
-
-/obj/machinery/power/electrolyzer/update_overlays()
-	. = ..()
-	if(panel_open)
-		. += "electrolyzer-open"
-
-/obj/machinery/power/electrolyzer/proc/call_reactions(datum/gas_mixture/env)
+/obj/machinery/electrolyzer/proc/call_reactions(datum/gas_mixture/env)
 	env.electrolyze(working_power = working_power)
 
-/obj/machinery/power/electrolyzer/attack_hand(mob/user)
+/obj/machinery/electrolyzer/RefreshParts()
 	. = ..()
-	ui_interact(user)
+	var/power = 0
+	var/cap = 0
+	for(var/obj/item/stock_parts/manipulator/manipulator in component_parts)
+		power += manipulator.rating
+	for(var/obj/item/stock_parts/capacitor/capacitor in component_parts)
+		cap += capacitor.rating
 
-/obj/machinery/power/electrolyzer/ui_state(mob/user)
+	working_power = power //used in the amount of moles processed
+
+	efficiency = (cap + 1) * 0.5 //used in the amount of charge in power cell uses
+
+/obj/machinery/electrolyzer/screwdriver_act(mob/living/user, obj/item/tool)
+	tool.play_tool_sound(src, 50)
+	toggle_panel_open()
+	balloon_alert(user, "[panel_open ? "opened" : "closed"] panel")
+	update_appearance(UPDATE_ICON)
+	return TRUE
+
+/obj/machinery/electrolyzer/wrench_act(mob/living/user, obj/item/tool)
+	. = ..()
+	default_unfasten_wrench(user, tool)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/electrolyzer/crowbar_act(mob/living/user, obj/item/tool)
+	return default_deconstruction_crowbar(user, tool)
+
+/obj/machinery/electrolyzer/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	add_fingerprint(user)
+	if(!iscell(tool))
+		return NONE
+
+	if(!panel_open)
+		balloon_alert(user, "open panel!")
+		return ITEM_INTERACT_BLOCKING
+
+	if(cell)
+		balloon_alert(user, "cell inside!")
+		return ITEM_INTERACT_BLOCKING
+
+	if(!user.transfer_item_to_loc(tool, src))
+		return ITEM_INTERACT_BLOCKING
+
+	cell = tool
+	tool.add_fingerprint(usr)
+	balloon_alert(user, "inserted cell")
+	SStgui.update_uis(src)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/electrolyzer/click_alt(mob/user)
+	if(panel_open)
+		balloon_alert(user, "close panel!")
+		return CLICK_ACTION_BLOCKING
+	toggle_power(user)
+	return CLICK_ACTION_SUCCESS
+
+/obj/machinery/electrolyzer/proc/toggle_power(mob/user)
+	if(!anchored && !cell)
+		balloon_alert(user, "insert cell or anchor!")
+		return
+	on = !on
+	mode = ELECTROLYZER_MODE_STANDBY
+	update_appearance(UPDATE_ICON)
+	balloon_alert(user, "turned [on ? "on" : "off"]")
+	if(on)
+		SSair.start_processing_machine(src)
+
+/obj/machinery/electrolyzer/ui_state(mob/user)
 	return GLOB.physical_state
 
-/obj/machinery/power/electrolyzer/ui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/electrolyzer/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Electrolyzer", name)
 		ui.open()
 
-/obj/machinery/power/electrolyzer/ui_data()
+/obj/machinery/electrolyzer/ui_data()
 	var/list/data = list()
 	data["open"] = panel_open
 	data["on"] = on
@@ -215,7 +216,7 @@
 		data["powerLevel"] = round(cell.percent(), 1)
 	return data
 
-/obj/machinery/power/electrolyzer/ui_act(action, params, datum/tgui/ui, datum/ui_state/state)
+/obj/machinery/electrolyzer/ui_act(action, params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
