@@ -1,86 +1,160 @@
 /obj/machinery/atmospherics/components/unary/outlet_injector
+	icon_state = "inje_map-3"
+
 	name = "air injector"
-	desc = "Has a valve and pump attached to it"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/injector.dmi'
-	icon_state = "map_injector"
-	layer = GAS_PIPE_VISIBLE_LAYER + GAS_SCRUBBER_OFFSET
-	layer_offset = GAS_SCRUBBER_OFFSET
-	resistance_flags = FIRE_PROOF | UNACIDABLE | ACID_PROOF //really helpful in building gas chambers for xenomorphs
+	desc = "Has a valve and pump attached to it."
+
+	use_power = IDLE_POWER_USE
 	can_unwrench = TRUE
+	shift_underlay_only = FALSE
+	hide = TRUE
+	layer = GAS_SCRUBBER_LAYER
+	pipe_state = "injector"
+	has_cap_visuals = TRUE
+	resistance_flags = FIRE_PROOF | UNACIDABLE | ACID_PROOF //really helpful in building gas chambers for xenomorphs
+
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.25
 	var/injecting = 0
 	var/volume_rate = 50
 	var/id
-
-/obj/machinery/atmospherics/components/unary/outlet_injector/on
-	on = TRUE
 
 /obj/machinery/atmospherics/components/unary/outlet_injector/Initialize(mapload)
 	. = ..()
 	if(id)
 		register_id(id, src, GLOB.injectors_by_tag)
+	var/static/list/tool_screentips
+	if(!tool_screentips)
+		tool_screentips = string_assoc_nested_list(list(
+			TOOL_MULTITOOL = list(
+				SCREENTIP_CONTEXT_LMB = "Log to link later with air sensor",
+			)
+		))
+	AddElement(/datum/element/contextual_screentip_tools, tool_screentips)
+	register_context()
 
 /obj/machinery/atmospherics/components/unary/outlet_injector/Destroy()
 	if(id && weak_reference == GLOB.injectors_by_tag[id])
 		GLOB.injectors_by_tag -= id
+	return ..()
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
+	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize transfer rate"
+	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/machinery/atmospherics/components/unary/outlet_injector/update_icon_state()
-	if(!powered())
-		icon_state = "off"
+/obj/machinery/atmospherics/components/unary/outlet_injector/examine(mob/user)
+	. = ..()
+	. += span_notice("You can link it with an air sensor using a multitool.")
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/multitool_act(mob/living/user, obj/item/multitool/multi_tool)
+	if(istype(multi_tool.buffer, /obj/machinery/air_sensor))
+		var/obj/machinery/air_sensor/sensor = multi_tool.buffer
+		multi_tool.set_buffer(src)
+		sensor.multitool_act(user, multi_tool)
+		return ITEM_INTERACT_SUCCESS
+
+	balloon_alert(user, "injector saved in buffer")
+	multi_tool.set_buffer(src)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/CtrlClick(mob/user)
+	if(is_operational)
+		set_on(!on)
+		balloon_alert(user, "turned [on ? "on" : "off"]")
+		investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		return CLICK_ACTION_BLOCKING
+	return CLICK_ACTION_SUCCESS
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/click_alt(mob/user)
+	if(volume_rate == MAX_TRANSFER_RATE)
+		return CLICK_ACTION_BLOCKING
+
+	volume_rate = MAX_TRANSFER_RATE
+	investigate_log("was set to [volume_rate] L/s by [key_name(user)]", INVESTIGATE_ATMOS)
+	balloon_alert(user, "volume output set to [volume_rate] L/s")
+	update_appearance(UPDATE_ICON)
+	return CLICK_ACTION_SUCCESS
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/update_icon_nopipes()
+	cut_overlays()
+	if(underfloor_state)
+		// everything is already shifted so don't shift the cap
+		var/image/cap = get_pipe_image(icon, "inje_cap", initialize_directions, pipe_color)
+		cap.appearance_flags |= RESET_COLOR|KEEP_APART
+		add_overlay(cap)
 	else
-		icon_state = "[on ? "on" : "off"]"
+		PIPING_LAYER_SHIFT(src, PIPING_LAYER_DEFAULT)
 
-/obj/machinery/atmospherics/components/unary/outlet_injector/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		add_underlay(T, node, dir)
+	if(!nodes[1] || !on || !is_operational)
+		icon_state = "inje_off"
+	else
+		icon_state = "inje_on"
 
-/obj/machinery/atmospherics/components/unary/outlet_injector/power_change(forced = FALSE)
-	if(!..())
+/obj/machinery/atmospherics/components/unary/outlet_injector/process_atmos()
+	..()
+	if(!on || !is_operational)
 		return
-	update_icon()
 
-/obj/machinery/atmospherics/components/unary/outlet_injector/process_atmos(seconds)
-	injecting = FALSE
+	var/turf/location = get_turf(loc)
+	if(isclosedturf(location))
+		return
 
-	if(!on || stat & NOPOWER)
-		return FALSE
+	var/datum/gas_mixture/air_contents = airs[1]
 
-	var/temperature = air_contents.temperature()
+	if(air_contents.temperature() > 0)
+		var/transfer_moles = (air_contents.return_pressure() * volume_rate) / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
 
-	if(temperature > 0)
-		var/transfer_moles = (air_contents.return_pressure()) * volume_rate / (temperature * R_IDEAL_GAS_EQUATION)
-
-		var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
-
-		var/turf/turf = get_turf(src)
-		turf.blind_release_air(removed)
-
-		parent.update = TRUE
-
-	return TRUE
-
-/obj/machinery/atmospherics/components/unary/outlet_injector/proc/inject()
-	if(on || injecting)
-		return FALSE
-
-	injecting = TRUE
-
-	var/temperature = air_contents.temperature()
-
-	if(temperature > 0)
-		var/transfer_moles = (air_contents.return_pressure()) * volume_rate / (temperature * R_IDEAL_GAS_EQUATION)
+		if(!transfer_moles)
+			return
 
 		var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
 
-		var/turf/turf = get_turf(src)
-		turf.blind_release_air(removed)
+		location.blind_release_air(removed)
 
-		parent.update = TRUE
-	flick("inject", src)
+		update_parents()
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "AtmosPump", name)
+		ui.open()
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/ui_data()
+	var/data = list()
+	data["on"] = on
+	data["rate"] = round(volume_rate)
+	data["max_rate"] = round(MAX_TRANSFER_RATE)
+	return data
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("power")
+			set_on(!on)
+			investigate_log("was turned [on ? "on" : "off"] by [key_name(usr)]", INVESTIGATE_ATMOS)
+			. = TRUE
+		if("rate")
+			var/rate = params["rate"]
+			if(rate == "max")
+				rate = MAX_TRANSFER_RATE
+				. = TRUE
+			else if(text2num(rate) != null)
+				rate = text2num(rate)
+				. = TRUE
+			if(.)
+				volume_rate = clamp(rate, 0, MAX_TRANSFER_RATE)
+				investigate_log("was set to [volume_rate] L/s by [key_name(usr)]", INVESTIGATE_ATMOS)
+	update_appearance(UPDATE_ICON)
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/can_unwrench(mob/user)
+	. = ..()
+	if(. && on && is_operational)
+		to_chat(user, span_warning("You cannot unwrench [src], turn it off first!"))
+		return FALSE
 
 /obj/machinery/atmospherics/components/unary/outlet_injector/get_data()
 	var/list/data = list(
@@ -96,18 +170,24 @@
 /obj/machinery/atmospherics/components/unary/outlet_injector/update_params(list/params)
 
 	if("power" in params)
-		on = params["power"]
+		set_on(params["power"])
 
 	if("power_toggle" in params)
-		on = !on
-
+		set_on(!on)
 
 	if("inject" in params)
-		INVOKE_ASYNC(src, PROC_REF(inject))
+		process_atmos()
+		flick("inje_on", src)
 		return
 
 	if("set_volume_rate" in params)
-		var/number = params["set_volume_rate"]
-		volume_rate = clamp(number, 0, air_contents.volume)
+		var/rate = params["set_volume_rate"]
+		if(rate == "max")
+			rate = MAX_TRANSFER_RATE
+			. = TRUE
+		else if(text2num(rate) != null)
+			rate = text2num(rate)
+			. = TRUE
+		volume_rate = clamp(rate, 0, airs[1].volume)
 
 	update_appearance(UPDATE_ICON)

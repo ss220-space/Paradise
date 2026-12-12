@@ -559,7 +559,7 @@
 
 	var/list/around_turfs = circle_range_turfs(src, gas_spread)
 	for(var/turf/turf as anything in around_turfs)
-		if(isclosedturf(turf) || isspaceturf(turf))
+		if(turf.blocks_air || isspaceturf(turf))
 			around_turfs -= turf
 			continue
 	var/datum/gas_mixture/remove_fusion

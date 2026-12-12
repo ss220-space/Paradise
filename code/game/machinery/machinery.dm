@@ -685,6 +685,7 @@
 		return FALSE
 	if(panel_open)
 		setDir(turn(dir,-90))
+		SEND_SIGNAL(src, COMSIG_MACHINERY_DEFAULT_ROTATE_WRENCH, user, I)
 		to_chat(user, span_notice("You rotate [src]."))
 		I.play_tool_sound(user, I.tool_volume)
 		return TRUE

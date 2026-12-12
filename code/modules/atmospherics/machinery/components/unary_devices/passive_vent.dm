@@ -1,76 +1,56 @@
 /obj/machinery/atmospherics/components/unary/passive_vent
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
-	icon_state = "map_vent"
-	layer = GAS_PIPE_VISIBLE_LAYER + GAS_SCRUBBER_OFFSET
-	layer_offset = GAS_SCRUBBER_OFFSET
+	icon_state = "passive_vent_map-3"
+
 	name = "passive vent"
-	desc = "A large air vent"
-	vent_movement = VENTCRAWL_ALLOWED|VENTCRAWL_CAN_SEE|VENTCRAWL_ENTRANCE_ALLOWED
+	desc = "It is an open vent."
 
 	can_unwrench = TRUE
+	hide = TRUE
+	layer = GAS_SCRUBBER_LAYER
+	shift_underlay_only = FALSE
 
-	var/volume = 250
+	pipe_state = "pvent"
+	has_cap_visuals = TRUE
+	vent_movement = VENTCRAWL_ALLOWED | VENTCRAWL_CAN_SEE | VENTCRAWL_ENTRANCE_ALLOWED
+	interaction_flags_click = NEED_VENTCRAWL
 
-/obj/machinery/atmospherics/components/unary/passive_vent/high_volume
-	name = "large passive vent"
-	volume = 1000
+/obj/machinery/atmospherics/components/unary/passive_vent/update_icon_nopipes()
+	cut_overlays()
+	if(underfloor_state)
+		var/image/cap = get_pipe_image(icon, "vent_cap", initialize_directions, pipe_color)
+		cap.appearance_flags |= RESET_COLOR|KEEP_APART
+		add_overlay(cap)
+	else
+		PIPING_LAYER_SHIFT(src, PIPING_LAYER_DEFAULT)
+	icon_state = "passive_vent"
 
-/obj/machinery/atmospherics/components/unary/passive_vent/Initialize(mapload)
-	. = ..()
-	air_contents.volume = volume
-
-/obj/machinery/atmospherics/components/unary/passive_vent/process_atmos(seconds)
-	if(!node)
-		return FALSE
+/obj/machinery/atmospherics/components/unary/passive_vent/process_atmos()
+	var/turf/location = get_turf(loc)
+	if(isclosedturf(location))
+		return
 
 	var/datum/milla_safe/passive_vent_processing/milla = new()
 	milla.invoke_async(src)
 
 /datum/milla_safe/passive_vent_processing
 
-/datum/milla_safe/passive_vent_processing/on_run(obj/machinery/atmospherics/unary/passive_vent/vent)
-	if(!vent.node)
-		return FALSE
+/datum/milla_safe/passive_vent_processing/on_run(obj/machinery/atmospherics/components/unary/passive_vent/vent)
+	vent.paspassive_vent_process()
 
-	var/turf/turf = get_turf(vent)
-
-	if(turf.density) //No, you should not be able to get free air from walls
+/obj/machinery/atmospherics/components/unary/passive_vent/proc/paspassive_vent_process()
+	var/turf/location = get_turf(loc)
+	if(isclosedturf(location))
 		return
+	var/datum/gas_mixture/external = location.get_air()
+	var/datum/gas_mixture/internal = airs[1]
 
-	var/datum/gas_mixture/environment = get_turf_air(turf)
+	if(internal.equalize(external))
+		update_parents()
 
-	var/pressure_delta = vent.air_contents.return_pressure() - environment.return_pressure()
+/obj/machinery/atmospherics/components/unary/passive_vent/layer2
+	piping_layer = 2
+	icon_state = "passive_vent_map-2"
 
-	// based on pressure_pump to equalize pressure
-	// already equalized
-	if(abs(pressure_delta) < 0.01)
-		return TRUE
-
-	if(pressure_delta > 0)
-		// transfer from pipe air to environment
-		if((vent.air_contents.total_moles() > 0) && (vent.air_contents.temperature() > 0))
-			var/transfer_moles = pressure_delta * vent.air_contents.volume / (vent.air_contents.temperature() * R_IDEAL_GAS_EQUATION)
-			transfer_moles = min(transfer_moles, vent.volume)
-
-			var/datum/gas_mixture/removed = vent.air_contents.remove(transfer_moles)
-			environment.merge(removed)
-	else
-		// transfer from environment to pipe air
-		pressure_delta = -pressure_delta
-		if((environment.total_moles() > 0) && (environment.temperature() > 0))
-			var/transfer_moles = pressure_delta * vent.air_contents.volume / (environment.temperature() * R_IDEAL_GAS_EQUATION)
-			transfer_moles = min(transfer_moles, vent.volume)
-
-			var/datum/gas_mixture/removed = environment.remove(transfer_moles)
-			vent.air_contents.merge(removed)
-
-	vent.parent.update = TRUE
-	return TRUE
-
-/obj/machinery/atmospherics/components/unary/passive_vent/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		add_underlay(T, node, dir)
+/obj/machinery/atmospherics/components/unary/passive_vent/layer4
+	piping_layer = 4
+	icon_state = "passive_vent_map-4"

@@ -155,10 +155,10 @@
 
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/update_params(list/params)
 	if("power" in params)
-		on = params["power"]
+		set_on(params["power"])
 
 	if("power_toggle" in params)
-		on = !on
+		set_on(!on)
 
 	if("direction" in params)
 		pump_direction = params["direction"]

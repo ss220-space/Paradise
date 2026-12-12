@@ -405,3 +405,6 @@
 
 /// from /obj/machinery/power/emitter/fire_beam(mob/user): (fired)
 #define COMSIG_EMITTER_MACHINE_ON_FIRE "emitter_machine_fire"
+
+///from /obj/machinery/default_change_direction_wrench: (mob/user, obj/item/wrench)
+#define COMSIG_MACHINERY_DEFAULT_ROTATE_WRENCH "machinery_default_rotate_wrench"
