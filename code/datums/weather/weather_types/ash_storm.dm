@@ -24,7 +24,7 @@
 	wind_sign = -1
 	barometer_predictable = TRUE
 
-	weather_flags = (WEATHER_MOBS | WEATHER_BAROMETER | WEATHER_THUNDER)
+	weather_flags = (WEATHER_MOBS | WEATHER_BAROMETER)
 	turf_thunder_chance = THUNDER_CHANCE_VERY_RARE
 	thunder_color = "#7a0000"
 
@@ -95,8 +95,6 @@
 	particle_type = /particles/weather/ash_storm/emberfall
 	emissive_type = /particles/weather/ash_storm/embers/emberfall
 	aesthetic = TRUE
-
-	weather_flags = parent_type::weather_flags & ~(WEATHER_MOBS|WEATHER_THUNDER)
 
 	probability = 10
 

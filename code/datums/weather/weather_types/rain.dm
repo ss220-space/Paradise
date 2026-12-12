@@ -14,7 +14,7 @@
 	end_overlay = "light_rain"
 	use_glow = FALSE
 	cleaning = TRUE
-	clean_chance = 2
+	clean_chance = 3
 
 	area_type = /area/planetoid
 	target_trait = ZTRAIT_RAIN
@@ -32,7 +32,7 @@
 	optimal_severity = 85
 	severity_variation = 2
 
-	weather_flags = (WEATHER_TURFS | WEATHER_MOBS | WEATHER_THUNDER | WEATHER_BAROMETER)
+	weather_flags = (WEATHER_TURFS | WEATHER_MOBS | WEATHER_BAROMETER)
 	whitelist_weather_reagents = list(/datum/reagent/water)
 
 	var/list/weak_sounds = list()
@@ -70,6 +70,12 @@
 	GLOB.rain_sounds -= strong_sounds
 	return ..()
 
+/datum/weather/particle/rain/weather_act_mob(mob/living/victim)
+	if(!iscarbon(victim))
+		return
+	var/mob/living/carbon/carbon_target = victim
+	carbon_target.water_act(15, weather_temperature, src)
+
 /datum/weather/particle/rain/drizzle
 	name = "drizzle"
 	desc = "Проходящий дождь задевает планету краем, оставляя лишь лёгкую морось."
@@ -79,9 +85,7 @@
 	probability = 10
 	optimal_severity = 20
 	max_severity = 25
-	cleaning = FALSE
-
-	weather_flags = parent_type::weather_flags & ~(WEATHER_THUNDER)
+	clean_chance = 1
 
 /datum/weather/particle/rain/acid
 	particle_type = /particles/weather/rain/acid
@@ -93,12 +97,11 @@
 	weather_color = COLOR_PALE_GREEN_GRAY
 	probability = 40
 
-	weather_flags = (WEATHER_TURFS | WEATHER_MOBS | WEATHER_THUNDER | WEATHER_BAROMETER)
 	whitelist_weather_reagents = list(
 		/datum/reagent/fluorine = 3,
 		/datum/reagent/acid = 2,
 	)
-	var/burn_per_second = 1
+	var/burn_per_second = 0.5
 	var/acid_reagent_dose = 0.2
 	var/static/list/acid_zones = list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 
