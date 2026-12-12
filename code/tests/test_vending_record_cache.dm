@@ -104,8 +104,11 @@
 	// Its cigarette packs pick their text at random, so a fresh instance would show other text than the record
 	machine = allocate(/obj/machinery/vending/cigarette)
 	machine.build_inventory(list(/obj/item/vending_record_probe = 1), machine.product_records, list())
-	// No cigarette product is colorable, so the probe record stands in for one.
+	// Every other record matches the text cache and no cigarette product is colorable, so the probe record differs from both.
 	var/datum/data/vending_product/probe_record = machine.product_records[length(machine.product_records)]
+	probe_record.name = "probe record name"
+	probe_record.short_name = "probe record short name"
+	probe_record.desc = "probe record desc"
 	probe_record.colorable = TRUE
 	var/made_before = /obj/item/vending_record_probe::made
 	var/items_before = count_items()
