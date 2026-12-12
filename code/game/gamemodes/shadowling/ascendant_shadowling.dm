@@ -8,6 +8,8 @@
 	speak_emote = list("телепатически грохочет", "телепатически гудит")
 	force_threshold = INFINITY //Can't die by normal means
 	sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	health = 100000
 	maxHealth = 100000
 	speed = 0
@@ -39,13 +41,6 @@
 		icon_state = "NurnKal"
 		icon_living = "NurnKal"
 	update_icon(UPDATE_OVERLAYS)
-
-/mob/living/simple_animal/ascendant_shadowling/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/ascendant_shadowling/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE //copypasta from carp code

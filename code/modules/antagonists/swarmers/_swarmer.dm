@@ -9,6 +9,8 @@ GLOBAL_LIST_EMPTY(swarmers)
 	name = "Swarmer"
 	real_name = "Swarmer"
 	desc = "Напишите баг-репорт, если увидили это."
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	health = 35
 	maxHealth = 35
 	status_flags = CANPUSH|CANWEAKEN
@@ -80,11 +82,6 @@ GLOBAL_LIST_EMPTY(swarmers)
 	grant_actions_by_list(GLOB.swarmer_actions_by_type[type])
 
 /mob/living/simple_animal/hostile/swarmer/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 	AddComponent(\
 		/datum/component/ghost_direct_control, \
 		ban_type = ROLE_SWARMER, \

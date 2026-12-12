@@ -1,0 +1,6 @@
+author: "chomasuke"
+delete-after: True
+changes:
+  - refactor: "component/animal_temperature -> element/body_temp_sensitive (PR #10246)"
+  - map: "руине \"Святилище Клоунов\" добавлен тамбур для клоунов (PR #10246)"
+  - bugfix: "симплов больше нельзя закидывать в слипер через граб (PR #10246)"
