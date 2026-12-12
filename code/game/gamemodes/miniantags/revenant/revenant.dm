@@ -45,6 +45,7 @@
 	var/essence_regenerating = 1 //If the revenant regenerates essence or not; 1 for yes, 0 for no
 	var/essence_regen_amount = 5 //How much essence regenerates
 	var/essence_accumulated = 0 //How much essence the revenant has stolen
+	var/essence_cap = 1000
 	var/revealed = 0 //If the revenant can take damage from normal sources.
 	var/unreveal_time = 0 //How long the revenant is revealed for, is about 2 seconds times this var.
 	var/unstun_time = 0 //How long the revenant is stunned for, is about 2 seconds times this var.
@@ -283,7 +284,7 @@
 		return
 	if(essence + essence_amt < 0)
 		return
-	essence = max(0, essence+essence_amt)
+	essence = min(max(0, essence+essence_amt), essence_cap)
 	if(essence_amt > 0)
 		essence_accumulated = max(0, essence_accumulated+essence_amt)
 	if(!silent)
