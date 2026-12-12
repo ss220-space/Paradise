@@ -225,83 +225,83 @@
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/n2
 	name = "nitrogen filter"
-	filter_type = list(/datum/gas/nitrogen)
+	filter_type = list(/datum/gas/nitrogen = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/o2
 	name = "oxygen filter"
-	filter_type = list(/datum/gas/oxygen)
+	filter_type = list(/datum/gas/oxygen = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/co2
 	name = "carbon dioxide filter"
-	filter_type = list(/datum/gas/carbon_dioxide)
+	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/n2o
 	name = "nitrous oxide filter"
-	filter_type = list(/datum/gas/nitrous_oxide)
+	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/plasma
 	name = "plasma filter"
-	filter_type = list(/datum/gas/plasma)
+	filter_type = list(/datum/gas/plasma = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/bz
 	name = "bz filter"
-	filter_type = list(/datum/gas/bz)
+	filter_type = list(/datum/gas/bz = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/freon
 	name = "freon filter"
-	filter_type = list(/datum/gas/freon)
+	filter_type = list(/datum/gas/freon = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/halon
 	name = "halon filter"
-	filter_type = list(/datum/gas/halon)
+	filter_type = list(/datum/gas/halon = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/healium
 	name = "healium filter"
-	filter_type = list(/datum/gas/healium)
+	filter_type = list(/datum/gas/healium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/h2
 	name = "hydrogen filter"
-	filter_type = list(/datum/gas/hydrogen)
+	filter_type = list(/datum/gas/hydrogen = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/hypernoblium
 	name = "hyper-noblium filter"
-	filter_type = list(/datum/gas/hypernoblium)
+	filter_type = list(/datum/gas/hypernoblium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/miasma
 	name = "miasma filter"
-	filter_type = list(/datum/gas/miasma)
+	filter_type = list(/datum/gas/miasma = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/no2
 	name = "nitrium filter"
-	filter_type = list(/datum/gas/nitrium)
+	filter_type = list(/datum/gas/nitrium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/pluoxium
 	name = "pluoxium filter"
-	filter_type = list(/datum/gas/pluoxium)
+	filter_type = list(/datum/gas/pluoxium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/proto_nitrate
 	name = "proto-nitrate filter"
-	filter_type = list(/datum/gas/proto_nitrate)
+	filter_type = list(/datum/gas/proto_nitrate = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/tritium
 	name = "tritium filter"
-	filter_type = list(/datum/gas/tritium)
+	filter_type = list(/datum/gas/tritium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/h2o
 	name = "water vapor filter"
-	filter_type = list(/datum/gas/water_vapor)
+	filter_type = list(/datum/gas/water_vapor = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/zauker
 	name = "zauker filter"
-	filter_type = list(/datum/gas/zauker)
+	filter_type = list(/datum/gas/zauker = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/helium
 	name = "helium filter"
-	filter_type = list(/datum/gas/helium)
+	filter_type = list(/datum/gas/helium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/antinoblium
 	name = "anti-noblium filter"
-	filter_type = list(/datum/gas/antinoblium)
+	filter_type = list(/datum/gas/antinoblium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped //This feels wrong, I know
 	icon_state = "filter_on-0_f"
@@ -309,83 +309,83 @@
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2
 	name = "nitrogen filter"
-	filter_type = list(/datum/gas/nitrogen)
+	filter_type = list(/datum/gas/nitrogen = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/o2
 	name = "oxygen filter"
-	filter_type = list(/datum/gas/oxygen)
+	filter_type = list(/datum/gas/oxygen = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/co2
 	name = "carbon dioxide filter"
-	filter_type = list(/datum/gas/carbon_dioxide)
+	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2o
 	name = "nitrous oxide filter"
-	filter_type = list(/datum/gas/nitrous_oxide)
+	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/plasma
 	name = "plasma filter"
-	filter_type = list(/datum/gas/plasma)
+	filter_type = list(/datum/gas/plasma = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/bz
 	name = "bz filter"
-	filter_type = list(/datum/gas/bz)
+	filter_type = list(/datum/gas/bz = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/freon
 	name = "freon filter"
-	filter_type = list(/datum/gas/freon)
+	filter_type = list(/datum/gas/freon = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/halon
 	name = "halon filter"
-	filter_type = list(/datum/gas/halon)
+	filter_type = list(/datum/gas/halon = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/healium
 	name = "healium filter"
-	filter_type = list(/datum/gas/healium)
+	filter_type = list(/datum/gas/healium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/h2
 	name = "hydrogen filter"
-	filter_type = list(/datum/gas/hydrogen)
+	filter_type = list(/datum/gas/hydrogen = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/hypernoblium
 	name = "hyper-noblium filter"
-	filter_type = list(/datum/gas/hypernoblium)
+	filter_type = list(/datum/gas/hypernoblium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/miasma
 	name = "miasma filter"
-	filter_type = list(/datum/gas/miasma)
+	filter_type = list(/datum/gas/miasma = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/no2
 	name = "nitrium filter"
-	filter_type = list(/datum/gas/nitrium)
+	filter_type = list(/datum/gas/nitrium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/pluoxium
 	name = "pluoxium filter"
-	filter_type = list(/datum/gas/pluoxium)
+	filter_type = list(/datum/gas/pluoxium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/proto_nitrate
 	name = "proto-nitrate filter"
-	filter_type = list(/datum/gas/proto_nitrate)
+	filter_type = list(/datum/gas/proto_nitrate = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/tritium
 	name = "tritium filter"
-	filter_type = list(/datum/gas/tritium)
+	filter_type = list(/datum/gas/tritium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/h2o
 	name = "water vapor filter"
-	filter_type = list(/datum/gas/water_vapor)
+	filter_type = list(/datum/gas/water_vapor = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/zauker
 	name = "zauker filter"
-	filter_type = list(/datum/gas/zauker)
+	filter_type = list(/datum/gas/zauker = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/helium
 	name = "helium filter"
-	filter_type = list(/datum/gas/helium)
+	filter_type = list(/datum/gas/helium = TRUE)
 
 /obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/antinoblium
 	name = "anti-noblium filter"
-	filter_type = list(/datum/gas/antinoblium)
+	filter_type = list(/datum/gas/antinoblium = TRUE)
 
 // These two filter types have critical_machine flagged to on and thus causes the area they are in to be exempt from the Grid Check event.
 

@@ -10,6 +10,7 @@
 	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.15
 	can_unwrench = TRUE
 	welded = FALSE
+	weldable = TRUE
 	layer = GAS_SCRUBBER_LAYER
 	hide = TRUE
 	shift_underlay_only = FALSE
@@ -357,25 +358,6 @@
 		return
 	name = "[get_area_name(src)] [name]"
 
-/obj/machinery/atmospherics/components/unary/vent_pump/welder_act(mob/living/user, obj/item/welder)
-	..()
-	if(!welder.tool_start_check(user, amount=1))
-		return TRUE
-	to_chat(user, span_notice("You begin welding the vent..."))
-	if(welder.use_tool(src, user, 20, volume=50))
-		if(!welded)
-			user.visible_message(span_notice("[user] welds the vent shut."), span_notice("You weld the vent shut."), span_hear("You hear welding."))
-			welded = TRUE
-		else
-			user.visible_message(span_notice("[user] unwelded the vent."), span_notice("You unweld the vent."), span_hear("You hear welding."))
-			welded = FALSE
-		update_appearance(UPDATE_ICON)
-		pipe_vision_img = image(src, loc, dir = dir)
-		SET_PLANE_EXPLICIT(pipe_vision_img, ABOVE_HUD_PLANE, src)
-		investigate_log("was [welded ? "welded shut" : "unwelded"] by [key_name(user)]", INVESTIGATE_ATMOS)
-		add_fingerprint(user)
-	return TRUE
-
 /obj/machinery/atmospherics/components/unary/vent_pump/can_unwrench(mob/user)
 	. = ..()
 	if(. && on && is_operational)
@@ -390,16 +372,6 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/power_change()
 	. = ..()
 	update_icon_nopipes()
-
-/obj/machinery/atmospherics/components/unary/vent_pump/attack_alien(mob/user, list/modifiers)
-	if(!welded || !(do_after(user, 2 SECONDS, target = src)))
-		return
-	user.visible_message(span_warning("[user] furiously claws at [src]!"), span_notice("You manage to clear away the stuff blocking the vent."), span_hear("You hear loud scraping noises."))
-	welded = FALSE
-	update_appearance(UPDATE_ICON)
-	pipe_vision_img = image(src, loc, dir = dir)
-	SET_PLANE_EXPLICIT(pipe_vision_img, ABOVE_HUD_PLANE, src)
-	playsound(loc, 'sound/items/weapons/bladeslice.ogg', 100, TRUE)
 
 /obj/machinery/atmospherics/components/unary/vent_pump/get_data()
 	var/list/data = list(

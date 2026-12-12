@@ -6,6 +6,7 @@
 	layer = GAS_PUMP_LAYER
 	///Is the component welded?
 	var/welded = FALSE
+	var/weldable = FALSE
 	///Current underfloor_accessibility state, determines if the component should show the pipe underneath it and what plane it renders on.
 	var/underfloor_state = UNDERFLOOR_INTERACTABLE
 	///When the component is on a non default layer should we shift everything? Or just the underlay pipe
@@ -421,3 +422,28 @@
 	welded = new_value
 	update_appearance()
 	update_pipe_image()
+
+/obj/machinery/atmospherics/components/welder_act(mob/living/user, obj/item/welder)
+	. = ..()
+	if(!weldable)
+		return
+	if(!welder.tool_start_check(user, amount = 1))
+		return TRUE
+	to_chat(user, span_notice("Now welding [src]."))
+	if(welder.use_tool(src, user, 2 SECONDS, volume = 50))
+		if(!welded)
+			user.visible_message(span_notice("[user] welds [src] shut."),span_notice("You weld [src] shut."), span_hear("You hear welding."))
+			set_welded(TRUE)
+		else
+			user.visible_message(span_notice("[user] unwelds [src]."), span_notice("You unweld [src]."), span_hear("You hear welding."))
+			set_welded(FALSE)
+		investigate_log("was [welded ? "welded shut" : "unwelded"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		add_fingerprint(user)
+	return TRUE
+
+/obj/machinery/atmospherics/components/attack_alien(mob/user, list/modifiers)
+	if(!welded || !(do_after(user, 2 SECONDS, target = src)))
+		return
+	user.visible_message(span_warning("[user] furiously claws at [src]!"), span_notice("You manage to clear away the stuff blocking [src]."), span_hear("You hear loud scraping noises."))
+	set_welded(FALSE)
+	playsound(loc, 'sound/items/weapons/bladeslice.ogg', 100, TRUE)

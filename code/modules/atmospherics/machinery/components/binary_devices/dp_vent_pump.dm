@@ -13,6 +13,7 @@
 	desc = "Has a valve and pump attached to it. There are two ports."
 
 	hide = TRUE
+	weldable = TRUE
 
 	///Indicates that the direction of the pump, if ATMOS_DIRECTION_SIPHONING is siphoning, if ATMOS_DIRECTION_RELEASING is releasing
 	var/pump_direction = ATMOS_DIRECTION_RELEASING
@@ -32,6 +33,10 @@
 		var/image/cap = get_pipe_image(icon, "dpvent_cap", dir, pipe_color, piping_layer = piping_layer)
 		cap.appearance_flags |= RESET_COLOR|KEEP_APART
 		add_overlay(cap)
+
+	if(welded)
+		icon_state = "vent_welded"
+		return
 
 	if(!on || !is_operational)
 		icon_state = "vent_off"
