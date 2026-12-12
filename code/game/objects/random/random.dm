@@ -24,12 +24,12 @@
 	return (new build_path(src.loc))
 
 /obj/random/blueprints
-	name = "Случайные чертежи для кравтов"
+	name = "Random blueprints"
 	desc = "Случайные чертежи для кравтов"
 	icon = 'icons/obj/craft_blueprints.dmi'
 	icon_state = "whiteprint"
 
-/obj/random/tool/item_to_spawn()
+/obj/random/blueprints/item_to_spawn()
 	return pick(/obj/item/craft_blueprints/knifesurvival,\
 				/obj/item/craft_blueprints/knifecombat,\
 				/obj/item/craft_blueprints/bombplet,\

@@ -4339,11 +4339,6 @@
 /obj/structure/spider/stickyweb,
 /turf/simulated/floor/mineral/plastitanium/red,
 /area/awaymission/BMPship/Containment)
-"Bv" = (
-/obj/structure/alien/weeds,
-/obj/item/craft_blueprints/crossbow,
-/turf/simulated/floor/wood,
-/area/awaymission/BMPship/Armory)
 "Bw" = (
 /obj/structure/alien/weeds,
 /mob/living/simple_animal/hostile/alien{
@@ -17528,7 +17523,7 @@ bH
 ce
 FZ
 aG
-Bv
+cp
 Fh
 FZ
 XQ
