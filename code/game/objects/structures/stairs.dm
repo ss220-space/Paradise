@@ -221,7 +221,7 @@
 
 	return ..()
 
-/// Decorative steps drawn in perspective. Not `/obj/structure/stairs`: they never move anyone between z-levels.
+/// Decorative steps drawn in perspective. Holomap stair markers and mob navigation find stairs by their type, so steps that lead to no other z-level must not be `/obj/structure/stairs`.
 /obj/structure/perspective_stairs
 	name = "stairs"
 	icon = 'icons/obj/perspective_stairs.dmi'

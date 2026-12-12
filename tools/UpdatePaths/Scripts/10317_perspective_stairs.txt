@@ -1,2 +1,2 @@
 # Perspective stairs on Lazarus are decorative and no longer /obj/structure/stairs
-/obj/structure/stairs/perspective/@SUBTYPES : /obj/structure/perspective_stairs/@SUBTYPES{@OLD}
+/obj/structure/stairs/perspective/@SUBTYPES : /obj/structure/perspective_stairs/@SUBTYPES{@OLD;force_open_above=@SKIP;terminator_mode=@SKIP}
