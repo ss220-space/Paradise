@@ -551,6 +551,10 @@
 	gas_type = /datum/gas/antinoblium
 	flags = parent_type::flags | NO_NEW_GAGS_PREVIEW
 
+/obj/machinery/atmospherics/components/tank/agent_b
+	gas_type = /datum/gas/agent_b
+	flags = parent_type::flags | NO_NEW_GAGS_PREVIEW
+
 ///////////////////////////////////////////////////////////////////
 // Tank Frame Structure
 
