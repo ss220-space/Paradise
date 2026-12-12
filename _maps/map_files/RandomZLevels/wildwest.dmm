@@ -275,6 +275,7 @@
 "br" = (
 /obj/structure/closet/crate,
 /obj/effect/decal/cleanable/cobweb,
+/obj/random/toolbox,
 /turf/simulated/floor/plating,
 /area/awaymission/wwrefine)
 "bs" = (
@@ -483,7 +484,7 @@
 /turf/simulated/floor/plating,
 /area/awaymission/wwgov)
 "bY" = (
-/obj/machinery/door/window,
+/obj/machinery/door/window/southleft,
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "bZ" = (
@@ -955,18 +956,21 @@
 /area/awaymission/wwgov)
 "dx" = (
 /obj/item/reagent_containers/food/snacks/monkeysdelight,
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "stage_bleft"
 	},
 /area/awaymission/wwgov)
 "dy" = (
 /obj/item/reagent_containers/food/snacks/soup/stew,
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "stage_bleft"
 	},
 /area/awaymission/wwgov)
 "dz" = (
 /obj/item/kitchen/knife,
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "stage_bleft"
 	},
@@ -984,7 +988,9 @@
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "dD" = (
-/obj/machinery/computer/security/telescreen/entertainment,
+/obj/machinery/computer/security/telescreen/entertainment{
+	pixel_x = -32
+	},
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "dE" = (
@@ -1047,10 +1053,7 @@
 /turf/simulated/floor/plating/ironsand,
 /area/awaymission/wwmines)
 "dL" = (
-/obj/structure/window/reinforced{
-	dir = 5;
-	max_integrity = 1e+007
-	},
+/obj/structure/window/full/basic,
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "dM" = (
@@ -1300,6 +1303,7 @@
 /area/awaymission/wwmines)
 "eG" = (
 /obj/item/reagent_containers/food/snacks/donut/jelly/slimejelly,
+/obj/structure/table/wood,
 /turf/simulated/floor/carpet,
 /area/awaymission/wwmines)
 "eH" = (
@@ -1308,6 +1312,7 @@
 /area/awaymission/wwmines)
 "eI" = (
 /obj/item/reagent_containers/food/snacks/donut,
+/obj/structure/table/wood,
 /turf/simulated/floor/carpet,
 /area/awaymission/wwmines)
 "eJ" = (
@@ -1318,6 +1323,7 @@
 /area/awaymission/wwmines)
 "eK" = (
 /obj/item/reagent_containers/food/snacks/donut/jelly,
+/obj/structure/table/wood,
 /turf/simulated/floor/carpet,
 /area/awaymission/wwmines)
 "eL" = (
@@ -1996,12 +2002,19 @@
 /obj/item/reagent_containers/cup/glass/drinkingglass,
 /obj/item/reagent_containers/cup/glass/drinkingglass,
 /obj/machinery/light/small,
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "stage_bleft"
 	},
 /area/awaymission/wwgov)
 "jt" = (
 /obj/machinery/vending/cigarette,
+/turf/simulated/floor/plasteel{
+	icon_state = "barber"
+	},
+/area/awaymission/wwmines)
+"kf" = (
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "barber"
 	},
@@ -2025,25 +2038,41 @@
 /area/awaymission/wwmines)
 "mP" = (
 /obj/structure/closet/crate,
-/obj/item/craft_blueprints/multitoolindustrial,
+/obj/random/tool,
 /turf/simulated/floor/plating,
 /area/awaymission/wwrefine)
 "ns" = (
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee,
+/obj/structure/table/wood,
 /turf/simulated/floor/carpet,
+/area/awaymission/wwmines)
+"oK" = (
+/obj/structure/closet/crate,
+/obj/random/tech_supply,
+/turf/simulated/floor/plating,
+/area/awaymission/wwrefine)
+"pl" = (
+/obj/structure/table/wood,
+/obj/random/blueprints,
+/turf/simulated/floor/plasteel{
+	dir = 5;
+	icon_state = "cafeteria"
+	},
 /area/awaymission/wwmines)
 "pM" = (
 /obj/structure/closet/cabinet,
-/obj/item/craft_blueprints/sunglasses,
+/obj/random/blueprints,
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "qH" = (
 /obj/item/reagent_containers/condiment/saltshaker,
+/obj/structure/table/wood,
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "ru" = (
 /obj/item/reagent_containers/cup/glass/coffee_cup/small/coffee,
 /obj/item/reagent_containers/food/snacks/donut/jelly/slimejelly,
+/obj/structure/table/wood,
 /turf/simulated/floor/carpet,
 /area/awaymission/wwmines)
 "sI" = (
@@ -2053,7 +2082,7 @@
 /area/awaymission/wwmines)
 "zf" = (
 /obj/structure/closet/crate,
-/obj/item/craft_blueprints/screwdriverpower,
+/obj/random/blueprints,
 /turf/simulated/floor/plating,
 /area/awaymission/wwrefine)
 "Am" = (
@@ -2062,6 +2091,11 @@
 	icon_state = "barber"
 	},
 /area/awaymission/wwmines)
+"AD" = (
+/obj/structure/closet/crate,
+/obj/random/powercell,
+/turf/simulated/floor/plating,
+/area/awaymission/wwrefine)
 "AE" = (
 /obj/structure/chair/wood{
 	dir = 8
@@ -2108,8 +2142,16 @@
 	},
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
+"ED" = (
+/obj/machinery/computer/security/telescreen/entertainment{
+	pixel_y = -32
+	},
+/obj/structure/table/wood,
+/turf/simulated/floor/wood,
+/area/awaymission/wwmines)
 "GM" = (
 /obj/item/reagent_containers/cup/glass/bottle/patron,
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "stage_bleft"
 	},
@@ -2124,6 +2166,7 @@
 /area/awaymission/wwmines)
 "GU" = (
 /obj/item/reagent_containers/condiment/peppermill,
+/obj/structure/table/wood,
 /turf/simulated/floor/wood,
 /area/awaymission/wwmines)
 "Hj" = (
@@ -2160,9 +2203,8 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/wwrefine)
 "Mf" = (
-/obj/structure/table/wood,
-/obj/item/craft_blueprints/knifesurvival,
-/turf/simulated/floor/wood,
+/mob/living/simple_animal/hostile/syndicate/ranged/wildwest,
+/turf/simulated/floor/carpet,
 /area/awaymission/wwmines)
 "Nk" = (
 /obj/structure/toilet/directional/south,
@@ -2202,6 +2244,7 @@
 /area/awaymission/wwmines)
 "UY" = (
 /obj/item/reagent_containers/cup/glass/bottle/wine,
+/obj/structure/table/wood,
 /turf/simulated/floor/plasteel{
 	icon_state = "stage_bleft"
 	},
@@ -17889,7 +17932,7 @@ aZ
 ba
 ba
 ba
-bm
+mP
 ba
 bb
 ek
@@ -18399,7 +18442,7 @@ aG
 aG
 aQ
 aU
-mP
+zf
 ba
 ba
 ba
@@ -19942,7 +19985,7 @@ aU
 aZ
 ba
 ba
-bm
+oK
 ba
 ba
 ba
@@ -21226,7 +21269,7 @@ ba
 ba
 ba
 iz
-bm
+AD
 aU
 aU
 aN
@@ -21986,7 +22029,7 @@ ba
 ba
 ba
 ba
-bm
+mP
 ba
 ba
 ba
@@ -32524,7 +32567,7 @@ bD
 bD
 bD
 bD
-bD
+Mf
 bB
 ci
 bh
@@ -33296,7 +33339,7 @@ bB
 ci
 bh
 bh
-bh
+gz
 bh
 bh
 bB
@@ -35352,7 +35395,7 @@ bB
 bh
 bh
 bh
-bh
+gz
 bh
 bh
 bB
@@ -36120,7 +36163,7 @@ eX
 bP
 bh
 bZ
-Mf
+bB
 bB
 bB
 bB
@@ -36379,7 +36422,7 @@ bA
 bA
 bA
 bA
-bA
+bE
 bB
 ci
 bh
@@ -36631,7 +36674,7 @@ bh
 bh
 aX
 eX
-bA
+pl
 bA
 bA
 bA
@@ -40510,12 +40553,12 @@ bh
 bh
 bh
 es
-dD
+ED
 eX
 Zx
 sI
 sI
-sI
+kf
 sI
 dL
 bh
@@ -41281,7 +41324,7 @@ bh
 bh
 bh
 es
-dD
+ED
 eX
 Am
 eF
@@ -41543,7 +41586,7 @@ eX
 Am
 Lu
 Lu
-sI
+kf
 sI
 eX
 dL
@@ -42060,11 +42103,11 @@ sI
 sI
 lp
 Bs
-sI
+kf
 GR
 sI
 HU
-sI
+kf
 GR
 sI
 eX

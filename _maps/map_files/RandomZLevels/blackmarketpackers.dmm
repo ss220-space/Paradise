@@ -2411,6 +2411,7 @@
 	pixel_x = -3;
 	pixel_y = 4
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/pod,
 /area/awaymission/BMPship/Shelter)
 "kA" = (
@@ -4470,10 +4471,9 @@
 /turf/simulated/floor/plating,
 /area/awaymission/BMPship/Buffer)
 "CR" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/item/craft_blueprints/knifecombat,
-/turf/simulated/floor/plating/airless,
-/area/awaymission/BMPship/Mining)
+/obj/random/blueprints,
+/turf/simulated/floor/plating,
+/area/awaymission/BMPship/ChemLab)
 "CY" = (
 /obj/structure/cable,
 /obj/item/stock_parts/cell/empty,
@@ -6295,7 +6295,7 @@
 /turf/simulated/wall/shuttle,
 /area/awaymission/BMPship/TurretsNorth)
 "Va" = (
-/obj/item/craft_blueprints/multitoolindustrial,
+/obj/random/blueprints,
 /turf/simulated/floor/engine,
 /area/awaymission/BMPship/Engines)
 "Vb" = (
@@ -6335,7 +6335,7 @@
 /obj/item/clothing/suit/space/nasavoid/captain,
 /obj/item/clothing/head/helmet/space/nasavoid/captain,
 /obj/item/clothing/accessory/medal/heart,
-/obj/item/craft_blueprints/screwdriverpower,
+/obj/random/blueprints,
 /turf/simulated/floor/wood,
 /area/awaymission/BMPship/Fore)
 "Vo" = (
@@ -15082,7 +15082,7 @@ hj
 hj
 hj
 iL
-iK
+CR
 iK
 ja
 hj
@@ -16635,7 +16635,7 @@ cR
 er
 Nd
 hM
-CR
+lD
 lD
 hb
 ix

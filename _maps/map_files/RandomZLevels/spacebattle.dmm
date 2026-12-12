@@ -3249,7 +3249,7 @@
 "km" = (
 /obj/structure/rack,
 /obj/effect/turf_decal/delivery,
-/obj/item/craft_blueprints/multitoolindustrial,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel,
 /area/awaymission/spacebattle/sec_storage)
 "kn" = (
@@ -5848,6 +5848,7 @@
 	health = 80;
 	maxHealth = 80
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -8513,6 +8514,13 @@
 	icon_state = "blue"
 	},
 /area/awaymission/spacebattle/bridge)
+"Ce" = (
+/obj/structure/table/reinforced,
+/obj/random/blueprints,
+/turf/simulated/floor/shuttle{
+	icon_state = "floor4"
+	},
+/area/awaymission/spacebattle/syndicate1)
 "Cf" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plasteel{
@@ -9948,7 +9956,7 @@
 	name = "Secure Armory";
 	req_access = list(1)
 	},
-/obj/item/craft_blueprints/knifecombat,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -10420,6 +10428,7 @@
 /area/awaymission/spacebattle/prhallway1)
 "Ik" = (
 /obj/structure/closet/crate/syndicate,
+/obj/random/blueprints,
 /turf/simulated/floor/shuttle{
 	icon_state = "floor13"
 	},
@@ -14941,7 +14950,7 @@
 /area/awaymission/spacebattle/syndicate2)
 "WK" = (
 /obj/structure/rack,
-/obj/item/craft_blueprints/screwdriverpower,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel{
 	dir = 9;
 	icon_state = "yellow"
@@ -36527,7 +36536,7 @@ aZ
 aZ
 aZ
 aZ
-bg
+Ce
 bn
 aZ
 zG

@@ -698,7 +698,7 @@
 "ch" = (
 /obj/structure/table/wood,
 /obj/machinery/newscaster/directional/west,
-/obj/item/craft_blueprints/knifecombat,
+/obj/random/blueprints,
 /turf/simulated/floor/carpet,
 /area/awaymission/UO71/plaza)
 "ci" = (
@@ -4828,7 +4828,7 @@
 	pixel_y = -24;
 	req_access = list(271)
 	},
-/obj/item/craft_blueprints/screwdriverpower,
+/obj/random/blueprints,
 /turf/simulated/floor/plating,
 /area/awaymission/UO71/eng)
 "mL" = (
@@ -9730,7 +9730,7 @@
 "xM" = (
 /obj/structure/table/reinforced,
 /obj/item/folder/yellow,
-/obj/item/craft_blueprints/multitoolindustrial,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -10617,7 +10617,7 @@
 /area/awaymission/UO71/centralhall)
 "Mf" = (
 /obj/structure/table,
-/obj/item/craft_blueprints/bombplet,
+/obj/random/blueprints,
 /turf/simulated/floor/plasteel,
 /area/awaymission/UO71/bridge)
 "Mh" = (

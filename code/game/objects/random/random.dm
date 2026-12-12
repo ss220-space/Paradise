@@ -23,6 +23,23 @@
 	var/build_path = item_to_spawn()
 	return (new build_path(src.loc))
 
+/obj/random/blueprints
+	name = "Случайные чертежи для кравтов"
+	desc = "Случайные чертежи для кравтов"
+	icon = 'icons/obj/craft_blueprints.dmi'
+	icon_state = "whiteprint"
+
+/obj/random/tool/item_to_spawn()
+	return pick(/obj/item/craft_blueprints/knifesurvival,\
+				/obj/item/craft_blueprints/knifecombat,\
+				/obj/item/craft_blueprints/bombplet,\
+				/obj/item/craft_blueprints/crossbow,\
+				/obj/item/craft_blueprints/multitoolindustrial,\
+				/obj/item/craft_blueprints/pinkcuffs,\
+				/obj/item/craft_blueprints/sunglasses,\
+				/obj/item/craft_blueprints/screwdriverpower,\
+				/obj/item/craft_blueprints/binoculars)
+
 /obj/random/tool
 	name = "Random Tool"
 	desc = "This is a random tool"

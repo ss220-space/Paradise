@@ -5297,7 +5297,7 @@
 /obj/structure/table/wood,
 /obj/item/lighter/zippo,
 /obj/machinery/newscaster/directional/east,
-/obj/item/craft_blueprints/sunglasses,
+/obj/random/blueprints,
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "lO" = (
@@ -6669,7 +6669,7 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "QT" = (
-/obj/item/craft_blueprints/bombplet,
+/obj/random/blueprints,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/khonsu19)
 "RV" = (
@@ -6721,11 +6721,11 @@
 	},
 /area/moonoutpost19/mo19arrivals)
 "ZP" = (
-/obj/item/craft_blueprints/knifecombat,
 /obj/structure/alien/egg/burst,
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
 

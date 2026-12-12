@@ -99,7 +99,7 @@
 /area/awaymission/undersea)
 "ay" = (
 /obj/structure/closet/cabinet,
-/obj/item/craft_blueprints/knifesurvival,
+/obj/random/blueprints,
 /turf/simulated/floor/indestructible/beach/water/deep/wood_floor,
 /area/awaymission/undersea)
 "az" = (
@@ -1205,6 +1205,7 @@
 /area/awaymission/beach)
 "eE" = (
 /obj/structure/closet/crate,
+/obj/random/blueprints,
 /turf/simulated/floor/indestructible/beach/sand,
 /area/awaymission/beach)
 "lh" = (
@@ -19002,7 +19003,7 @@ bj
 bj
 bj
 bj
-bj
+dL
 bj
 bR
 cb
@@ -21572,7 +21573,7 @@ dD
 dD
 dD
 bj
-bj
+dL
 dD
 bK
 bD
