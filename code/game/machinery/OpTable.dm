@@ -341,6 +341,8 @@
 		. += mutable_appearance(icon, "mask_[breath_mask.icon_state]")
 
 /obj/machinery/optable/update_icon_state()
+	if(no_icon_updates)
+		return
 	icon_state = "table2-[(patient?.pulse) ? "active" : "idle"]"
 
 /obj/machinery/optable/mouse_drop_dragged(atom/over, mob/living/user, src_location, over_location, params)
