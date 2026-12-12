@@ -110,6 +110,7 @@
 //	SIGNAL_HANDLER
 
 // MARK: STORAGE
+/// when observe_target opens any container, observe also sees it
 /datum/component/true_observer/proc/on_storage_show_to(mob/living/mob_source, obj/item/storage/storage)
 	SIGNAL_HANDLER
 	storage.show_to(observe, TRUE)
