@@ -7,13 +7,11 @@
 /// Allowed error on moles; remove_ratio() rounds each gas to 0.0001
 #define PIPESPLIT_TEST_MOLE_ERROR 0.01
 
-/// Shared helpers; the tests are its subtypes. test_runner.dm runs every subtype of /datum/unit_test, this one too.
+/// Shared helpers; the tests are its subtypes.
 /datum/unit_test/room_test/pipenet_split
+	abstract_type = /datum/unit_test/room_test/pipenet_split
 	/// Everything this test placed, in placing order
 	var/list/obj/machinery/atmospherics/placed = list()
-
-/datum/unit_test/room_test/pipenet_split/Run()
-	return
 
 /// Places an atmos machine at an offset from the room's bottom left floor, facing `new_dir` when given
 /datum/unit_test/room_test/pipenet_split/proc/place(type, dx, dy, new_dir)
@@ -475,11 +473,9 @@
 
 /// reconcile_air() joins the airs of open valves, the open sides of a switching valve and a connected canister, through each type's add_reconcile_air().
 /datum/unit_test/room_test/pipenet_split/reconcile
+	abstract_type = /datum/unit_test/room_test/pipenet_split/reconcile
 	/// Redraws seen by count_redraw()
 	var/redraws = 0
-
-/datum/unit_test/room_test/pipenet_split/reconcile/Run()
-	return
 
 /datum/unit_test/room_test/pipenet_split/reconcile/proc/fill(list/datum/gas_mixture/airs, list/moles)
 	for(var/i in 1 to length(airs))

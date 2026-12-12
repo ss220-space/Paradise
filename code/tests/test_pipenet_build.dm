@@ -2,15 +2,13 @@
 // The side they connect to may have no pipenet yet: a machine's open side, or a pipe that was laid on its own.
 // A runtime in a step ends only the proc it happens in, as on a live server; the test counts them and fails at its end.
 
-/// Shared helpers; the tests are its subtypes. test_runner.dm runs every subtype of /datum/unit_test, this one too.
+/// Shared helpers; the tests are its subtypes.
 /datum/unit_test/room_test/pipenet_build
+	abstract_type = /datum/unit_test/room_test/pipenet_build
 	/// Everything this test put down, in order
 	var/list/obj/machinery/atmospherics/placed = list()
 	/// Runtimes caught in the steps, as text
 	var/list/runtimes = list()
-
-/datum/unit_test/room_test/pipenet_build/Run()
-	return
 
 /datum/unit_test/room_test/pipenet_build/proc/turf_at(dx, dy)
 	return locate(run_loc_floor_bottom_left.x + dx, run_loc_floor_bottom_left.y + dy, run_loc_floor_bottom_left.z)
@@ -289,15 +287,14 @@
 /// Afterwards it is only on the pipenet of the pipe it now faces, the old line no longer lists it or its air, the old pipe no longer
 /// points at it, and each line keeps its own gas. The subtypes set the machine and what it is turned toward.
 /datum/unit_test/room_test/pipenet_build/machine_turn
-	/// The machine turned; null for this base type, which has nothing to run
+	abstract_type = /datum/unit_test/room_test/pipenet_build/machine_turn
+	/// The machine turned
 	var/machine_type
 	/// "lone": a pipe with nothing on it; "line": a line with its own pipenet; "none": an empty tile;
 	/// "same": the direction it already faces, on a line of a single pipe; "from_none": it faces an empty tile and is turned toward a lone pipe
 	var/target
 
 /datum/unit_test/room_test/pipenet_build/machine_turn/Run()
-	if(!machine_type)
-		return
 	if(target == "from_none")
 		run_from_nothing()
 		return
