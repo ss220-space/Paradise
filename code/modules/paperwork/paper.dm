@@ -522,12 +522,11 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 		to_chat(user, span_warning("There is nowhere else you can stamp!"))
 		return NONE
 
-		if(!add_stamp(writing_stats["stamp_class"], rand(0, 300), rand(0, 400), rand(0, 360), writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"]))
-			return ITEM_INTERACT_BLOCKING
-		user.visible_message(span_notice("[user] blindly stamps [src] with \the [tool]!"))
-		to_chat(user, span_notice("You stamp [src] with \the [tool] the best you can!"))
-		playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
-
+	if(!add_stamp(writing_stats["stamp_class"], rand(0, 300), rand(0, 400), rand(0, 360), writing_stats["stamp_icon_state"], stamp_icon = writing_stats["stamp_icon"]))
+		return ITEM_INTERACT_BLOCKING
+	user.visible_message(span_notice("[user] blindly stamps [src] with \the [tool]!"))
+	to_chat(user, span_notice("You stamp [src] with \the [tool] the best you can!"))
+	playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
 	return ITEM_INTERACT_BLOCKING // Stop the UI from opening.
 
 /**
