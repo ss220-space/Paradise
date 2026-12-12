@@ -1,14 +1,16 @@
-#define ARMORID "armor-[melee]-[bullet]-[laser]-[energy]-[bomb]-[bio]-[fire]-[acid]-[magic]"
+#define ARMORID "armor-[melee]-[bullet]-[laser]-[energy]-[bomb]-[bio]-[fire]-[acid]-[magic]-[absorption]"
 /// Assosciative list of type -> armor. Used to ensure we always hold a reference to default armor datums
 GLOBAL_LIST_INIT(armor_by_type, generate_armor_type_cache())
 GLOBAL_LIST_EMPTY(armor_cache)
 
-/proc/getArmor(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 0, fire = 0, acid = 0, magic = 0)
+/proc/getArmor(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 0, bio = 0, fire = 0, acid = 0, magic = 0, absorption)
+	if(isnull(absorption))
+		absorption = round((melee + bullet) / 2, 5)
 	var/armor_id = ARMORID
 	var/list/cached_armor_cache = GLOB.armor_cache
 	. = cached_armor_cache[armor_id]
 	if(!.)
-		var/datum/armor/new_armor = new (melee, bullet, laser, energy, bomb, bio, fire, acid, magic)
+		var/datum/armor/new_armor = new (melee, bullet, laser, energy, bomb, bio, fire, acid, magic, absorption)
 		cached_armor_cache[armor_id] = new_armor
 		. = new_armor
 
@@ -49,8 +51,9 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	var/fire
 	var/acid
 	var/magic
+	var/absorption
 
-/datum/armor/New(melee_value, bullet_value, laser_value, energy_value, bomb_value, bio_value, fire_value, acid_value, magic_value)
+/datum/armor/New(melee_value, bullet_value, laser_value, energy_value, bomb_value, bio_value, fire_value, acid_value, magic_value, absorption_value)
 	melee = melee_value || melee || 0
 	bullet = bullet_value || bullet || 0
 	laser = laser_value || laser || 0
@@ -60,6 +63,10 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	fire = fire_value || fire || 0
 	acid = acid_value || acid || 0
 	magic = magic_value || magic || 0
+	if(!isnull(absorption_value))
+		absorption = absorption_value
+	else if(isnull(absorption))
+		absorption = round((melee + bullet) / 2, 5)
 	tag = ARMORID
 
 /datum/armor/Destroy(force)
@@ -79,13 +86,13 @@ GLOBAL_LIST_EMPTY(armor_cache)
 		CRASH("Attempted to get a rating '[rating]' that doesnt exist")
 	return vars[rating]
 
-/datum/armor/proc/modifyRating(melee_value = 0, bullet_value = 0, laser_value = 0, energy_value = 0, bomb_value = 0, bio_value = 0, fire_value = 0, acid_value = 0, magic_value = 0)
-	return getArmor(melee + melee_value, bullet + bullet_value, laser + laser_value, energy + energy_value, bomb + bomb_value, bio + bio_value, fire + fire_value, acid + acid_value, magic + magic_value)
+/datum/armor/proc/modifyRating(melee_value = 0, bullet_value = 0, laser_value = 0, energy_value = 0, bomb_value = 0, bio_value = 0, fire_value = 0, acid_value = 0, magic_value = 0, absorption_value = 0)
+	return getArmor(melee + melee_value, bullet + bullet_value, laser + laser_value, energy + energy_value, bomb + bomb_value, bio + bio_value, fire + fire_value, acid + acid_value, magic + magic_value, absorption + absorption_value)
 
 /datum/armor/proc/modifyAllRatings(modifier = 0)
-	return getArmor(melee + modifier, bullet + modifier, laser + modifier, energy + modifier, bomb + modifier, bio + modifier, fire + modifier, acid + modifier, magic + modifier)
+	return getArmor(melee + modifier, bullet + modifier, laser + modifier, energy + modifier, bomb + modifier, bio + modifier, fire + modifier, acid + modifier, magic + modifier, absorption + modifier)
 
-/datum/armor/proc/setRating(melee_value, bullet_value, laser_value, energy_value, bomb_value, bio_value, fire_value, acid_value, magic_value)
+/datum/armor/proc/setRating(melee_value, bullet_value, laser_value, energy_value, bomb_value, bio_value, fire_value, acid_value, magic_value, absorption_value)
 	return getArmor((isnull(melee_value) ? melee : melee_value),\
 					(isnull(bullet_value) ? bullet : bullet_value),\
 					(isnull(laser_value) ? laser : laser_value),\
@@ -94,16 +101,17 @@ GLOBAL_LIST_EMPTY(armor_cache)
 					(isnull(bio_value) ? bio : bio_value),\
 					(isnull(fire_value) ? fire : fire_value),\
 					(isnull(acid_value) ? acid : acid_value),\
-					(isnull(magic_value) ? magic : magic_value))
+					(isnull(magic_value) ? magic : magic_value),\
+					(isnull(absorption_value) ? absorption : absorption_value))
 
 /datum/armor/proc/getList()
-	return list(MELEE = melee, BULLET = bullet, LASER = laser, ENERGY = energy, BOMB = bomb, BIO = bio, FIRE = fire, ACID = acid, MAGIC = magic)
+	return list(MELEE = melee, BULLET = bullet, LASER = laser, ENERGY = energy, BOMB = bomb, BIO = bio, FIRE = fire, ACID = acid, MAGIC = magic, ABSORPTION = absorption)
 
 /datum/armor/proc/attachArmor(datum/armor/AA)
-	return getArmor(melee + AA.melee, bullet + AA.bullet, laser + AA.laser, energy + AA.energy, bomb + AA.bomb, bio + AA.bio, fire + AA.fire, acid + AA.acid, magic + AA.magic)
+	return getArmor(melee + AA.melee, bullet + AA.bullet, laser + AA.laser, energy + AA.energy, bomb + AA.bomb, bio + AA.bio, fire + AA.fire, acid + AA.acid, magic + AA.magic, absorption + AA.absorption)
 
 /datum/armor/proc/detachArmor(datum/armor/AA)
-	return getArmor(melee - AA.melee, bullet - AA.bullet, laser - AA.laser, energy - AA.energy, bomb - AA.bomb, bio - AA.bio, fire - AA.fire, acid - AA.acid, magic - AA.magic)
+	return getArmor(melee - AA.melee, bullet - AA.bullet, laser - AA.laser, energy - AA.energy, bomb - AA.bomb, bio - AA.bio, fire - AA.fire, acid - AA.acid, magic - AA.magic, absorption - AA.absorption)
 
 /datum/armor/vv_edit_var(var_name, var_value)
 	if(var_name == NAMEOF(src, tag))
@@ -138,6 +146,8 @@ GLOBAL_LIST_EMPTY(armor_cache)
  */
 /proc/armor_to_protection_name(armor_type)
 	switch(armor_type)
+		if(ABSORPTION)
+			return "ПОГЛОЩЕНИЕ"
 		if(ACID)
 			return "КИСЛОТА"
 		if(BIO)

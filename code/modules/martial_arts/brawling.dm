@@ -26,7 +26,7 @@
 		return 0
 
 	var/obj/item/organ/external/affecting = D.get_organ(ran_zone(A.zone_selected))
-	var/armor_block = D.run_armor_check(affecting, MELEE)
+	var/armor_block = D.getarmor(affecting, ABSORPTION)
 
 	playsound(D.loc, SFX_BOXING, 50, TRUE, -1)
 
@@ -85,7 +85,7 @@
 		return 1 //returns 1 so that they actually miss and don't switch to attackhand damage
 
 	var/obj/item/organ/external/affecting = D.get_organ(ran_zone(A.zone_selected))
-	var/armor_block = D.run_armor_check(affecting, MELEE)
+	var/armor_block = D.get_melee_block(affecting)
 
 	playsound(D.loc, 'sound/weapons/punch1.ogg', 25, TRUE, -1)
 
@@ -95,7 +95,7 @@
 	D.apply_damage(damage, BRUTE, null, armor_block)
 	objective_damage(A, D, damage, BRUTE)
 
-	D.apply_damage(damage, STAMINA, armor_block)
+	D.apply_stamina_hit(damage, affecting)
 	if(D.getStaminaLoss() > 50)
 		var/knockout_prob = D.getStaminaLoss() + rand(-15,15)
 		if((D.stat != DEAD) && prob(knockout_prob))

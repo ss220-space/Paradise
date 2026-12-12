@@ -25,6 +25,7 @@
 	slot_flags = ITEM_SLOT_BELT|ITEM_SLOT_BACK
 	sharp = TRUE
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
+	kinetic_force = 240
 	var/color_style = "green"
 	var/datum/effect_system/spark_spread/spark_system
 	var/datum/action/innate/dash/ninja/jaunt

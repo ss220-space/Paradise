@@ -12,6 +12,7 @@
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
 	force = 6
+	kinetic_force = 48
 	throwforce = 5
 	throw_speed = 3
 	w_class = WEIGHT_CLASS_SMALL

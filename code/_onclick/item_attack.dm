@@ -366,7 +366,13 @@
 	if(!item.force)
 		return .
 
-	var/apply_damage_result = apply_damage(item.get_final_force(user), item.damtype, def_zone, sharp = item.sharp, used_weapon = item)
+	var/damage = item.get_final_force(user)
+	var/blocked = 0
+	if(item.damtype == BRUTE || item.damtype == STAMINA)
+		var/datum/armor_hit/hit = resolve_attack_armor(damage, item.damtype, def_zone, MELEE, item.armour_penetration, item.get_impact_force(damage))
+		damage = hit.damage
+		blocked = hit.blocked
+	var/apply_damage_result = apply_damage(damage, item.damtype, def_zone, blocked, item.sharp, item)
 	// if we are hitting source with real weapon and any brute damage was done, we apply victim's blood everywhere
 	if(apply_damage_result && item.damtype == BRUTE && prob(33))
 		item.add_mob_blood(src)

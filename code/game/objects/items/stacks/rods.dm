@@ -22,6 +22,7 @@ GLOBAL_LIST_INIT(rod_recipes, list ( \
 	item_state = "rods"
 	flags = CONDUCT
 	force = 9
+	kinetic_force = 144
 	throwforce = 10
 	throw_speed = 3
 	materials = list(MAT_METAL=1000)

@@ -2,6 +2,7 @@
 	name = "neurotoxin spit"
 	icon_state = "neurotoxin"
 	damage = 33
+	kinetic_force = 33
 	damage_type = TOX
 	weaken = 1 SECONDS
 

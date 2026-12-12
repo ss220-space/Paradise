@@ -198,6 +198,7 @@
 	materials = list(MAT_METAL=10000, MAT_GLASS=6000)
 	flags = CONDUCT
 	force = 15
+	kinetic_force = 120
 	sharp = 1
 	origin_tech = "materials=1;biotech=1"
 	attack_verb = list("продырявил")
@@ -273,6 +274,7 @@
 	item_state = "scalpel"
 	flags = CONDUCT
 	force = 10.0
+	kinetic_force = 80
 	sharp = 1
 	w_class = WEIGHT_CLASS_TINY
 	throwforce = 5.0
@@ -397,6 +399,7 @@
 	mob_throw_hit_sound =  'sound/weapons/pierce.ogg'
 	flags = CONDUCT
 	force = 15
+	kinetic_force = 150
 	sharp = 1
 	throwforce = 9
 	throw_speed = 3

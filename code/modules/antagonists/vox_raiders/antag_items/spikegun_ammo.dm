@@ -20,6 +20,7 @@
 	desc = "Маленький самозаряжающийся кристаллический шип испускающий энергетический вайб."
 	icon_state = "magspear"
 	armour_penetration = 20
+	kinetic_force = 7
 	damage = 7
 	var/bleed_loss = 5
 
@@ -36,6 +37,7 @@
 /obj/projectile/bullet/vox_spike/long
 	damage = 5
 	armour_penetration = 60
+	kinetic_force = 5
 	jitter = 1 SECONDS
 	forcedodge = 3
 	bleed_loss = 3
@@ -46,6 +48,7 @@
 
 /obj/projectile/bullet/vox_spike/big
 	damage = 15
+	kinetic_force = 15
 	stamina = 50
 	stutter = 2 SECONDS
 	jitter = 4 SECONDS

@@ -44,6 +44,7 @@
 	armor = list(
 		MELEE = target.getarmor(attack_flag = MELEE),
 		BULLET = target.getarmor(attack_flag = BULLET),
+		ABSORPTION = target.getarmor(attack_flag = ABSORPTION),
 		LASER = target.getarmor(attack_flag = LASER),
 		ENERGY = target.getarmor(attack_flag = ENERGY),
 		BOMB = target.getarmor(attack_flag = BOMB),

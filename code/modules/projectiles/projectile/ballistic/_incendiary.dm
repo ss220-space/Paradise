@@ -19,6 +19,7 @@
 /// Incendiary bullet that more closely resembles a real flamethrower sorta deal, no visible bullet, just flames.
 /obj/projectile/bullet/incendiary/fire
 	damage = 15
+	kinetic_force = 15
 	range = 6
 	alpha = 0
 	pass_flags = PASSTABLE | PASSMOB

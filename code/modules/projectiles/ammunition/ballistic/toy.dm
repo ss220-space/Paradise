@@ -53,6 +53,7 @@
 		bullet.log_override = FALSE
 		bullet.pen = I
 		bullet.damage = 5
+		bullet.kinetic_force = bullet.damage
 		bullet.nodamage = FALSE
 		balloon_alert(user, "ручка вставлена")
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -79,6 +80,7 @@
 	var/obj/projectile/bullet/reusable/foam_dart/FD = BB
 	if(FD.pen)
 		FD.damage = initial(FD.damage)
+		FD.kinetic_force = initial(FD.kinetic_force)
 		FD.nodamage = initial(FD.nodamage)
 		user.put_in_hands(FD.pen)
 		balloon_alert(user, "ручка извлечена")

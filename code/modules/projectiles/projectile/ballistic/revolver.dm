@@ -1,7 +1,12 @@
+/obj/projectile/bullet/a357
+	armour_penetration = 20
+	kinetic_force = 860
+
 // MARK: .38
 /obj/projectile/bullet/weakbullet2
 	name = "rubber bullet"
 	damage = 5
+	kinetic_force = 5
 	stamina = 35
 	icon_state = "bullet-r"
 	ricochet_chance = 20
@@ -19,6 +24,7 @@
 /obj/projectile/bullet/hp38
 	damage = 35
 	armour_penetration = -50
+	kinetic_force = 35
 	ricochets_max = 0 //no ricochets for HP
 	sharp = TRUE //for dismember bodypart and double bleeding
 
@@ -32,6 +38,7 @@
 /obj/projectile/bullet/weakbullet2/invisible
 	name = "invisible bullet"
 	damage = 0
+	kinetic_force = 0
 	weaken = 2 SECONDS
 	stamina = 45
 	icon_state = null
@@ -52,6 +59,10 @@
 	weaken = 0
 	stamina = 0
 	log_override = TRUE
+
+/obj/projectile/bullet/n762
+	armour_penetration = 25
+	kinetic_force = 600
 
 // MARK: .257 Improvised
 /obj/projectile/bullet/weakbullet3/c257

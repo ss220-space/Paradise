@@ -11,6 +11,7 @@
 //damage flags
 #define MELEE "melee"
 #define BULLET "bullet"
+#define ABSORPTION "absorption"
 #define LASER "laser"
 #define ENERGY "energy"
 #define BOMB "bomb"
@@ -26,7 +27,11 @@
 #define ARMOR_LIST_DURABILITY list(ACID, BIO, FIRE, MAGIC)
 
 /// All armors, preferable in the order as seen above
-#define ARMOR_LIST_ALL(...) list(ACID, BIO, BOMB, BULLET, ENERGY, FIRE, LASER, MAGIC, MELEE)
+#define ARMOR_LIST_ALL(...) list(ABSORPTION, ACID, BIO, BOMB, BULLET, ENERGY, FIRE, LASER, MAGIC, MELEE)
+
+#define ARMOR_PENETRATION_STEEPNESS 0.24
+#define ARMOR_PENETRATION_BIAS 5.8
+#define KINETIC_DAMAGE_DIVISOR 20
 
 #define STUN "stun"
 #define WEAKEN "weaken"

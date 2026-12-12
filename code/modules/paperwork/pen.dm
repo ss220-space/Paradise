@@ -314,6 +314,7 @@
 	light_on = FALSE
 	light_system = OVERLAY_LIGHT
 	armour_penetration = 20
+	kinetic_force = 0
 	var/on = FALSE
 	var/backstab_sound = 'sound/items/unsheath.ogg'
 	var/backstab_damage = 12
@@ -338,6 +339,7 @@
  * Handles special sounds and light.
  */
 /obj/item/pen/edagger/on_transform(obj/item/source, mob/user, active)
+	kinetic_force = active ? 108 : initial(kinetic_force)
 	on = !on // Need for special logic at attack() proc
 	can_write = !can_write
 	icon_state = active ? "edagger" : initial(icon_state)
@@ -362,7 +364,7 @@
 	if(!ATTACK_CHAIN_SUCCESS_CHECK(.))
 		return .
 	target.Weaken(2 SECONDS)
-	target.apply_damage(40, STAMINA)
+	target.apply_stamina_hit(40, def_zone || user.zone_selected)
 	add_attack_logs(user, target, "Backstabbed with [src]", ATKLOG_ALL)
 	playsound(loc, backstab_sound, 30, TRUE, ignore_walls = FALSE, falloff_distance = 0)
 	target.visible_message(

@@ -4,6 +4,7 @@
 	icon_state = "mine_bomb"
 	icon = 'icons/obj/clothing/modsuit/mod_modules.dmi'
 	damage = 0
+	kinetic_force = 0
 	range = 6
 	flag = "bomb"
 	light_range = 1

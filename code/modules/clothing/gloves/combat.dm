@@ -11,7 +11,7 @@
 	heat_protection = HANDS
 	max_heat_protection_temperature = GLOVES_MAX_TEMP_PROTECT
 	resistance_flags = NONE
-	armor = list(MELEE = 25, BULLET = 5, LASER = 5, ENERGY = 10, BOMB = 10, BIO = 0, FIRE = 70, ACID = 70)
+	armor = list(MELEE = 25, BULLET = 5, LASER = 5, ENERGY = 10, BOMB = 10, BIO = 0, FIRE = 70, ACID = 70, ABSORPTION = 5)
 
 /obj/item/clothing/gloves/combat/riot
 	name = "riot gloves"
@@ -33,7 +33,7 @@
 	name = "SWAT gloves"
 	icon_state = "swat_gloves"
 	item_state = "nt_swat_gl"
-	armor = list(MELEE = 15, BULLET = 15, LASER = 15, ENERGY = 15, BOMB = 15, BIO = 0, FIRE = 75, ACID = 75)
+	armor = list(MELEE = 15, BULLET = 15, LASER = 15, ENERGY = 15, BOMB = 15, BIO = 0, FIRE = 75, ACID = 75, ABSORPTION = 5)
 	sprite_sheets = list(
 		SPECIES_VOX = 'icons/mob/clothing/species/vox/gloves.dmi',
 		SPECIES_DRASK = 'icons/mob/clothing/species/drask/gloves.dmi',
@@ -89,7 +89,7 @@
 		var/mob/living/carbon/human/target = A
 		add_attack_logs(user, target, "Melee attacked with razor gloves")
 		var/obj/item/organ/external/affecting = target.get_organ(ran_zone(user.zone_selected))
-		var/armor_block = target.run_armor_check(affecting, MELEE)
+		var/armor_block = target.get_melee_block(affecting, armour_penetration = armour_penetration)
 		playsound(target.loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
 
 		target.visible_message(span_danger("[user] cuts [target] with razor gloves!"))
@@ -128,7 +128,7 @@
 	var/knuckle_damage = 3 //additional fists damage
 	var/knock_damage_low = 5 // stamina damage
 	var/knock_damage_high = 10 // min and max
-	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 0)
+	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 100, ACID = 0, ABSORPTION = 5)
 	sprite_sheets = list(
 		SPECIES_GREY = 'icons/mob/clothing/species/grey/gloves.dmi',
 		SPECIES_MONKEY = 'icons/mob/clothing/species/monkey/gloves.dmi')
@@ -176,8 +176,8 @@
 				if(target.mind == objective.target)
 					objective.take_damage(damage, BRUTE)
 
-		target.apply_damage(damage, BRUTE, affecting)
-		target.apply_damage(staminadamage, STAMINA, affecting)
+		target.apply_damage(damage, BRUTE, affecting, target.get_melee_block(affecting, armour_penetration = armour_penetration))
+		target.apply_stamina_hit(staminadamage, affecting)
 		return TRUE
 
 	if(isliving(A))

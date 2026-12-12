@@ -282,6 +282,7 @@
 	var/old_hitsound
 	/// Variable for save gun old sharp var
 	var/old_sharp
+	var/old_armour_penetration
 
 /obj/item/gun_module/under/bayonet/get_ru_names()
 	return alist(
@@ -322,6 +323,8 @@
 
 /obj/item/gun_module/under/bayonet/on_attach(obj/item/gun/target_gun, mob/user)
 	target_gun.force += bonus_force
+	old_armour_penetration = target_gun.armour_penetration
+	target_gun.armour_penetration = armour_penetration
 	old_sharp = target_gun.sharp
 	target_gun.sharp = TRUE
 	old_hitsound = target_gun.hitsound
@@ -329,6 +332,7 @@
 
 /obj/item/gun_module/under/bayonet/on_detach(obj/item/gun/target_gun, mob/user)
 	target_gun.force -= bonus_force
+	target_gun.armour_penetration = old_armour_penetration
 	target_gun.sharp = old_sharp
 	target_gun.hitsound = old_hitsound
 	old_hitsound = null

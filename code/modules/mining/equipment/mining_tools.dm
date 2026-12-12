@@ -7,6 +7,7 @@
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
 	force = 15
+	kinetic_force = 180
 	throwforce = 10
 	item_state = "pickaxe"
 	w_class = WEIGHT_CLASS_BULKY
@@ -252,6 +253,7 @@
 	flags = CONDUCT
 	slot_flags = ITEM_SLOT_BELT
 	force = 8
+	kinetic_force = 128
 	throwforce = 4
 	item_state = "shovel"
 	materials = list(MAT_METAL=50)

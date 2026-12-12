@@ -98,13 +98,13 @@
 			)
 			playsound(loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
 			add_attack_logs(M, src, "Alien attacked")
-			attack_threshold_check(damage)
+			attack_threshold_check(damage, penetration = M.armour_penetration)
 		return TRUE
 
 /mob/living/simple_animal/attack_larva(mob/living/carbon/alien/larva/L)
 	if(..()) //successful larva bite
 		if(stat != DEAD)
-			. = attack_threshold_check(L.attack_damage)
+			. = attack_threshold_check(L.attack_damage, penetration = L.armour_penetration)
 			if(.)
 				L.evolution_points = min(L.evolution_points + L.attack_damage, L.max_evolution_points)
 
@@ -112,7 +112,7 @@
 	. = ..()
 	if(.)
 		var/damage = rand(M.melee_damage_lower, M.melee_damage_upper)
-		return attack_threshold_check(damage, M.melee_damage_type)
+		return attack_threshold_check(damage, M.melee_damage_type, penetration = M.armour_penetration)
 
 /mob/living/simple_animal/attack_slime(mob/living/simple_animal/slime/M)
 	if(..()) //successful slime attack
@@ -121,7 +121,7 @@
 			damage = rand(20 + M.age_state.damage, 35 + M.age_state.damage)
 		return attack_threshold_check(damage)
 
-/mob/living/simple_animal/proc/attack_threshold_check(damage, damagetype = BRUTE, armorcheck = MELEE)
+/mob/living/simple_animal/proc/attack_threshold_check(damage, damagetype = BRUTE, armorcheck = MELEE, penetration = 0)
 	var/temp_damage = damage
 	if(!damage_coeff[damagetype])
 		temp_damage = 0
@@ -132,12 +132,16 @@
 		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] выглядит невредимым."))
 		return FALSE
 	else
-		apply_damage(damage, damagetype, null, getarmor(attack_flag = armorcheck))
+		var/datum/armor_hit/hit = resolve_attack_armor(damage, damagetype, null, armorcheck, penetration)
+		apply_damage(hit.damage, damagetype, blocked = hit.blocked)
 		return TRUE
 
-/mob/living/simple_animal/bullet_act(obj/projectile/Proj)
+/mob/living/simple_animal/bullet_act(obj/projectile/Proj, def_zone)
 	if(!Proj)
 		return
+	if(Proj.flag == BULLET && (Proj.damage_type == BRUTE || Proj.damage_type == STAMINA))
+		..(Proj, def_zone || Proj.def_zone)
+		return FALSE
 	apply_damage(Proj.damage, Proj.damage_type)
 	Proj.on_hit(src, 0)
 	return FALSE
@@ -183,4 +187,4 @@
 /mob/living/simple_animal/attack_basic_mob(mob/living/basic/user, list/modifiers)
 	. = ..()
 	if(.)
-		return attack_threshold_check(user.melee_damage, user.melee_damage_type)
+		return attack_threshold_check(user.melee_damage, user.melee_damage_type, penetration = user.armour_penetration)

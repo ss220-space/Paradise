@@ -44,13 +44,12 @@
 	return FALSE
 
 /mob/living/bullet_act(obj/projectile/proj, def_zone)
-	//Armor
-	var/armor = run_armor_check(def_zone, proj.flag, armour_penetration = proj.armour_penetration)
+	var/datum/armor_hit/hit = proj.check_hit_armor(src, def_zone)
 	if(!proj.nodamage)
-		apply_damage(proj.damage, proj.damage_type, def_zone, armor)
+		apply_damage(hit.damage, proj.damage_type, def_zone, hit.blocked)
 		if(proj.dismemberment)
 			check_projectile_dismemberment(proj, def_zone)
-	return proj.on_hit(src, armor, def_zone)
+	return proj.on_hit(src, hit.blocked, def_zone)
 
 /mob/living/proc/check_projectile_dismemberment(obj/projectile/P, def_zone)
 	return 0
@@ -149,8 +148,8 @@
 	if(!thrown_item.throwforce)
 		return
 
-	var/armor = run_armor_check(zone, MELEE, "Броня защитила [GLOB.body_zone[zone][ACCUSATIVE]].", "Ваша броня смягчила удар по [GLOB.body_zone[zone][DATIVE]].", thrown_item.armour_penetration)
-	apply_damage(thrown_item.throwforce, thrown_item.damtype, zone, armor, thrown_item.sharp, thrown_item)
+	var/datum/armor_hit/hit = resolve_attack_armor(thrown_item.throwforce, thrown_item.damtype, zone, MELEE, thrown_item.armour_penetration, thrown_item.get_impact_force(thrown_item.throwforce))
+	apply_damage(hit.damage, thrown_item.damtype, zone, hit.blocked, thrown_item.sharp, thrown_item)
 
 	if(QDELETED(src)) //Damage can delete the mob.
 		return

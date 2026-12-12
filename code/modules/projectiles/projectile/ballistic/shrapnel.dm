@@ -6,6 +6,7 @@
 	sharp = TRUE
 	range = 20
 	armour_penetration = 30
+	kinetic_force = 10
 	dismemberment = 5
 	dismember_head = TRUE
 	tile_dropoff = 0.5
@@ -34,6 +35,8 @@
 	shrapnel.icon_state = icon_state
 	shrapnel.throw_speed = throw_speed
 	shrapnel.armour_penetration = armour_penetration
+	shrapnel.kinetic_force = kinetic_force
+	shrapnel.kinetic_reference_force = initial(damage)
 	shrapnel.sharp = sharp
 	target.hitby(shrapnel, skipcatch = TRUE)
 	qdel(src)

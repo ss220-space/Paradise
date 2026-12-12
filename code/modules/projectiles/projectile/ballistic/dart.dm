@@ -3,6 +3,7 @@
 	name = "dart"
 	icon_state = "cbbolt"
 	damage = 6
+	kinetic_force = 6
 	ricochets_max = 0
 	var/volume = 50
 	var/piercing = FALSE

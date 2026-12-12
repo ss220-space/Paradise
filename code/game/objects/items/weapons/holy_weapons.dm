@@ -26,6 +26,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	throwforce = 10
 	slot_flags = ITEM_SLOT_BELT
 	w_class = WEIGHT_CLASS_TINY
+	kinetic_force = 240
 	/// boolean on whether it's allowed to be picked from the nullrod's transformation ability
 	var/chaplain_spawnable = TRUE
 	/// Short description of what this item is capable of, for radial menu uses.
@@ -130,6 +131,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	w_class = WEIGHT_CLASS_HUGE
 	force = 5
 	slot_flags = ITEM_SLOT_BACK
+	kinetic_force = 70
 
 /obj/item/nullrod/staff/add_parry_component()
 	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES)
@@ -208,6 +210,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	desc = "Capable of cutting clean through a holy claymore."
 	icon_state = "katana"
 	item_state = "katana"
+	kinetic_force = 90
 
 /obj/item/nullrod/claymore/multiverse
 	name = "extradimensional blade"
@@ -223,6 +226,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	item_state = "swordblue"
 	desc = "If you strike me down, I shall become more robust than you can possibly imagine."
 	slot_flags = ITEM_SLOT_BELT
+	kinetic_force = 90
 
 /obj/item/nullrod/claymore/saber/red
 	name = "dark energy blade"
@@ -241,10 +245,11 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	desc = "This thing is so unspeakably HOLY you are having a hard time even holding it."
 	icon_state = "sord"
 	item_state = "sord"
-	force = 4.13
+	force = 4
 	throwforce = 1
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	attack_verb = list("атаковал", "полоснул", "уколол", "поранил", "порезал")
+	kinetic_force = 25
 
 /obj/item/nullrod/scythe
 	name = "reaper scythe"
@@ -259,6 +264,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	embedded_ignore_throwspeed_threshold = TRUE
 	attack_verb = list("рубанул", "порезал", "скосил")
 	hitsound = 'sound/weapons/rapierhit.ogg'
+	kinetic_force = 150
 
 /obj/item/nullrod/scythe/ComponentInitialize()
 	. = ..()
@@ -337,6 +343,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	desc = "This war hammer cost the chaplain fourty thousand space dollars."
 	w_class = WEIGHT_CLASS_HUGE
 	attack_verb = list("сокрушил", "ударил", "забил", "раздавил")
+	kinetic_force = 360
 
 /obj/item/nullrod/hammmer/ComponentInitialize()
 	. = ..()
@@ -380,6 +387,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	sharp = TRUE
 	embedded_ignore_throwspeed_threshold = TRUE
 	attack_verb = list("атаковал", "полоснул", "уколол", "поранил", "порезал", "хонкнул")
+	kinetic_force = 150
 
 /obj/item/nullrod/whip
 	name = "holy whip"
@@ -388,6 +396,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	item_state = "chain"
 	attack_verb = list("хлестнул", "стегнул")
 	hitsound = 'sound/weapons/slash.ogg'
+	kinetic_force = 210
 
 /obj/item/nullrod/whip/Initialize(mapload)
 	. = ..()
@@ -424,6 +433,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	item_flags = ABSTRACT
 	w_class = WEIGHT_CLASS_HUGE
 	sharp = TRUE
+	kinetic_force = 150
 
 /obj/item/nullrod/armblade/Initialize(mapload)
 	. = ..()
@@ -464,6 +474,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	attack_verb = list("сокрушил", "ударил", "огрел")
 	icon_state = "bostaff0"
 	item_state = "bostaff0"
+	kinetic_force = 208
 
 /obj/item/nullrod/claymore/bostaff/add_parry_component()
 	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.4, _parryable_attack_types = ALL_ATTACK_TYPES, _parry_cooldown = (5 / 3) SECONDS ) // will remove the other component, 0.666667 seconds for 60% uptime.
@@ -481,6 +492,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	pickup_sound = 'sound/items/handling/pickup/knife_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/knife_drop.ogg'
 	attack_verb = list("атаковал", "полоснул", "уколол", "поранил", "порезал")
+	kinetic_force = 150
 	var/mob/living/carbon/wielder
 
 /obj/item/nullrod/tribal_knife/Initialize(mapload)
@@ -524,6 +536,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 	attack_verb = list("ткнул", "пронзил", "проколол", "уколол")
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	sharp = TRUE
+	kinetic_force = 180
 
 /obj/item/nullrod/rosary
 	name = "prayer beads"

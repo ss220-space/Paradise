@@ -4,6 +4,7 @@
 	icon_state = "scissor"
 	item_state = "scissor"
 	force = 5
+	kinetic_force = 40
 	sharp = 1
 	embed_chance = 10
 	embedded_ignore_throwspeed_threshold = TRUE

@@ -423,7 +423,7 @@
 	return ..()
 
 /obj/item/mod/armor/mod_ash_accretion
-	armor = list(MELEE = 4, BULLET = 1, LASER = 2, ENERGY = 1, BOMB = 4, FIRE = 0, ACID = 0)
+	armor = list(MELEE = 5, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 5, FIRE = 0, ACID = 0, ABSORPTION = 40)
 
 /obj/item/mod/module/ash_accretion/Initialize(mapload)
 	. = ..()

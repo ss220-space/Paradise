@@ -8,6 +8,7 @@
 	throwforce = 25
 	armour_penetration = 35
 	sprite_sheets_inhand = null // Override parent
+	kinetic_force = 150
 	var/drawing_rune = FALSE
 	var/scribe_multiplier = 1 // Lower is faster
 

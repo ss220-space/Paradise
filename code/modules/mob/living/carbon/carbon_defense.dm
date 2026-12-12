@@ -101,15 +101,14 @@
 	apply_damage(damage, BRUTE, affecting)
 
 /mob/living/carbon/bullet_act(obj/projectile/proj, def_zone)
-	//Armor
-	var/armor = run_armor_check(def_zone, proj.flag, armour_penetration = proj.armour_penetration)
+	var/datum/armor_hit/hit = proj.check_hit_armor(src, def_zone)
 	if(!proj.nodamage && !QDELETED(src))
-		apply_damage(proj.damage, proj.damage_type, def_zone, armor)
-		var/final_damage = proj.damage * ((100 - armor) / 100)
+		apply_damage(hit.damage, proj.damage_type, def_zone, hit.blocked)
+		var/final_damage = hit.remaining_damage()
 		if(proj.damage_type == BRUTE && final_damage > DAMAGE_TO_SPRAY_BLOOD)
 			spray_blood(get_dir(proj.starting, src), min(rand(1, max(1, floor(final_damage / 10))), 5), final_damage)
 		if(proj.dismemberment)
 			check_projectile_dismemberment(proj, def_zone)
-	return proj.on_hit(src, armor, def_zone)
+	return proj.on_hit(src, hit.blocked, def_zone)
 
 #undef DAMAGE_TO_SPRAY_BLOOD

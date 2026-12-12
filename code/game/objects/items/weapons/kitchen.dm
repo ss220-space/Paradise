@@ -22,6 +22,7 @@
  */
 /obj/item/kitchen/utensil
 	force = 5
+	kinetic_force = 40
 	w_class = WEIGHT_CLASS_TINY
 	throw_speed = 3
 	throw_range = 5
@@ -91,6 +92,7 @@
 	icon_state = "pfork"
 
 /obj/item/kitchen/utensil/spoon
+	kinetic_force = 70
 	name = "spoon"
 	desc = "It's a spoon. You can see your own upside-down face in it."
 	icon_state = "spoon"
@@ -99,6 +101,7 @@
 	toolspeed = 25 // Literally 25 times worse than the base pickaxe
 
 /obj/item/kitchen/utensil/pspoon
+	kinetic_force = 70
 	name = "plastic spoon"
 	desc = "It's a plastic spoon. How dull."
 	icon_state = "pspoon"
@@ -137,6 +140,7 @@
 	sharp = TRUE
 	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 50, ACID = 50)
 	embedded_ignore_throwspeed_threshold = TRUE
+	kinetic_force = 100
 	/// Can this item be attached as a bayonet to the gun?
 	var/bayonet_suitable = FALSE
 	/// Used in combination with throwing martial art, to avoid sharpening checks overhead
@@ -277,6 +281,7 @@
 	throwforce = 8
 	attack_verb = list("полоснул", "уколол", "поранил", "порезал")
 	w_class = WEIGHT_CLASS_NORMAL
+	kinetic_force = 150
 
 /obj/item/kitchen/knife/butcher/get_ru_names()
 	return alist(
@@ -336,6 +341,7 @@
 	attack_verb = list("полоснул", "уколол", "поранил", "порезал")
 	bayonet_suitable = TRUE
 	embed_chance = 90
+	kinetic_force = 240
 
 /obj/item/kitchen/knife/combat/ComponentInitialize()
 	. = ..()
@@ -533,6 +539,7 @@
 	desc = "Used to knock out the Bartender."
 	icon_state = "rolling_pin"
 	force = 8.0
+	kinetic_force = 128
 	throwforce = 10.0
 	throw_speed = 3
 	attack_verb = list("ударил", "огрел")

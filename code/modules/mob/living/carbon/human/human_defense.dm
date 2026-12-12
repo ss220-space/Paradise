@@ -527,7 +527,9 @@ emp_act
 
 	var/hit_area = affecting.limb_zone
 
-	var/armor = run_armor_check(affecting, MELEE, span_warning("Ваша броня защитила [GLOB.body_zone[hit_area][ACCUSATIVE]], полностью поглотив удар."), span_warning("Ваша броня защитила [GLOB.body_zone[hit_area][ACCUSATIVE]], смягчив удар."), armour_penetration = item.armour_penetration)
+	var/damage = item.get_final_force(user)
+	var/datum/armor_hit/hit = resolve_attack_armor(damage, item.damtype, affecting, MELEE, item.armour_penetration, item.get_impact_force(damage))
+	var/armor = hit.blocked
 	if(armor >= 100)
 		return .
 
@@ -536,7 +538,7 @@ emp_act
 		weapon_sharp = FALSE
 
 	// this can destroy some species (damn nucleo-bombers), so from now on we cannot count on its existance
-	var/apply_damage_result = apply_damage(item.get_final_force(user), item.damtype, affecting, armor, weapon_sharp, item)
+	var/apply_damage_result = apply_damage(hit.damage, item.damtype, affecting, armor, weapon_sharp, item)
 	var/IM_ALIVE = !QDELETED(src)
 
 	var/list/all_objectives = user.mind?.get_all_objectives()
@@ -707,7 +709,7 @@ emp_act
 		if(stat != DEAD)
 			L.evolution_points = min(L.evolution_points + L.attack_damage, L.max_evolution_points)
 			var/obj/item/organ/external/affecting = get_organ(ran_zone(L.zone_selected))
-			var/armor_block = run_armor_check(affecting, MELEE)
+			var/armor_block = get_melee_block(affecting, BRUTE, L.armour_penetration)
 			apply_damage(L.attack_damage, BRUTE, affecting, armor_block)
 
 /mob/living/carbon/human/attack_alien(mob/living/carbon/alien/humanoid/M)
@@ -725,7 +727,7 @@ emp_act
 				visible_message(span_danger("[M] бросил[GEND_SYA_AS_OS_IS(M)] на [src]!"))
 				return 0
 			var/obj/item/organ/external/affecting = get_organ(ran_zone(M.zone_selected))
-			var/armor_block = run_armor_check(affecting, MELEE, armour_penetration = M.armour_penetration)
+			var/armor_block = get_melee_block(affecting, BRUTE, M.armour_penetration)
 
 			playsound(loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
 			visible_message(span_danger("[M] ударил[GEND_A_O_I(M)] [src]!"), \
@@ -751,7 +753,7 @@ emp_act
 			else
 				var/obj/item/organ/external/affecting = get_organ(ran_zone(M.zone_selected))
 				playsound(loc, 'sound/weapons/pierce.ogg', 25, TRUE, -1)
-				apply_damage(M.disarm_stamina_damage, STAMINA)
+				apply_stamina_hit(M.disarm_stamina_damage, affecting)
 				if(prob(40))
 					apply_effect(2 SECONDS, WEAKEN, run_armor_check(affecting, MELEE))
 					add_attack_logs(M, src, "Alien tackled")
@@ -788,7 +790,7 @@ emp_act
 		if(!affecting)
 			affecting = get_organ(BODY_ZONE_CHEST)
 		affecting.add_autopsy_data(M.name, damage) // Add the mob's name to the autopsy data
-		var/armor = run_armor_check(affecting, MELEE, armour_penetration = M.armour_penetration)
+		var/armor = get_melee_block(affecting, M.melee_damage_type, M.armour_penetration)
 		apply_damage(damage, M.melee_damage_type, affecting, armor)
 		var/all_objectives = M?.mind?.get_all_objectives()
 		if(mind && all_objectives)
@@ -825,7 +827,7 @@ emp_act
 		var/obj/item/organ/external/affecting = get_organ(ran_zone(dam_zone))
 		if(!affecting)
 			affecting = get_organ(BODY_ZONE_CHEST)
-		var/armor_block = run_armor_check(affecting, MELEE)
+		var/armor_block = get_melee_block(affecting, BRUTE, M.armour_penetration)
 		apply_damage(damage, BRUTE, affecting, armor_block)
 		var/all_objectives = M?.mind?.get_all_objectives()
 		if(mind && all_objectives)
@@ -897,8 +899,8 @@ emp_act
 		return
 	if(check_shields(user, user.melee_damage, "the [user.name]", MELEE_ATTACKS, user.armour_penetration))
 		return FALSE
-	var/obj/item/organ/external/affecting = user.get_organ(BODY_ZONE_CHEST)
-	var/armor = run_armor_check(affecting, MELEE, armour_penetration = user.armour_penetration)
+	var/obj/item/organ/external/affecting = get_organ(BODY_ZONE_CHEST)
+	var/armor = get_melee_block(affecting, user.melee_damage_type, user.armour_penetration)
 	apply_damage(user.melee_damage, user.melee_damage_type, affecting, armor)
 
 /mob/living/carbon/human/handle_flamer_fire_crossed(obj/flamer_fire/fire)

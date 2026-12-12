@@ -27,6 +27,7 @@
 	origin_tech = "combat=5"
 	attack_verb = list("выпорол", "хлестнул", "стегнул", "проучил")
 	hitsound = 'sound/weapons/slash.ogg' //pls replace
+	kinetic_force = 140
 
 /obj/item/melee/chainofcommand/ComponentInitialize()
 	. = ..()
@@ -60,6 +61,7 @@
 	hitsound = 'sound/weapons/rapierhit.ogg'
 	materials = list(MAT_METAL = 1000)
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | ACID_PROOF // Theft targets should be hard to destroy
+	kinetic_force = 120
 
 /obj/item/melee/rapier/add_parry_component()
 	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = NON_PROJECTILE_ATTACKS)
@@ -144,6 +146,7 @@
 	attack_verb = list("полоснул", "уколол", "рубанул")
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	materials = list(MAT_METAL = 1000)
+	kinetic_force = 150
 	/// Whether we are currently performing double attack
 	var/attack_in_progress = FALSE
 
@@ -248,6 +251,7 @@
 	throwforce = 10
 	w_class = WEIGHT_CLASS_SMALL
 	attack_verb = list("порезал", "уколол", "обледенил")
+	kinetic_force = 120
 
 /obj/item/melee/candy_sword
 	name = "candy cane sword"
@@ -257,6 +261,7 @@
 	force = 10
 	throwforce = 7
 	attack_verb = list("полоснул", "уколол", "ударил")
+	kinetic_force = 80
 
 /obj/item/melee/flyswatter
 	name = "flyswatter"
@@ -264,6 +269,7 @@
 	icon_state = "flyswatter"
 	item_state = "flyswatter"
 	force = 1
+	kinetic_force = 14
 	throwforce = 1
 	attack_verb = list("прихлопнул", "шлёпнул")
 	hitsound = 'sound/effects/snap.ogg'
@@ -310,6 +316,7 @@
 	icon_state = "big_iron"
 	item_state = "big_iron"
 	attack_verb = list("опалил", "задоминировал", "заробастил")
+	kinetic_force = 160
 
 /obj/item/melee/bigiron/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	. = ..()
