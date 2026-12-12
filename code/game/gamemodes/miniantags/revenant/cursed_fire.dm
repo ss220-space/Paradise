@@ -9,6 +9,7 @@
 	var/image/overlay_image
 	var/essence = 0
 	var/mob/living/simple_animal/revenant/flame_inflicter
+	var/damage = 2
 	var/static/list/messages = list(
 		"Жгучая боль пронзает ваше тело насквозь!",
 		"Огонь пожирает вашу сущность, оставляя лишь пустоту!",
@@ -47,9 +48,8 @@
 		return
 	if(owner.IsSleeping() || owner.stat != CONSCIOUS)
 		return
-	var/damage = rand(3, 5)
-	essence += round(damage / 2)
 	owner.adjustStaminaLoss(damage)
+	essence += damage
 	adjust_essence()
 	if(COOLDOWN_FINISHED(src, message_cooldown) && prob(30))
 		var/omnious_message = pick(messages)
@@ -60,7 +60,7 @@
 		owner.Sleeping(12 SECONDS)
 
 /datum/status_effect/cursed_flame/proc/adjust_essence()
-	if(!istype(flame_inflicter))
+	if(!istype(flame_inflicter) || essence < 4)
 		return
 	var/essence_to_gain = round(essence/2)
 	essence -= essence_to_gain
