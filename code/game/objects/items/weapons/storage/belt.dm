@@ -541,7 +541,10 @@
 	storage_slots = 2
 	w_class = WEIGHT_CLASS_TINY
 	slot_flags = ITEM_SLOT_BELT | ITEM_SLOT_POCKETS
-	can_hold = list(/obj/item/ammo_box/magazine)
+	can_hold = list(
+		/obj/item/ammo_box/magazine,
+		/obj/item/weapon_cell,
+	)
 	custom_price = PAYCHECK_MAX
 	fast_reload_delay = 2 SECONDS
 	dynamic_storage_size = FALSE
