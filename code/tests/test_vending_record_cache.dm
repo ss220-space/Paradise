@@ -51,7 +51,6 @@
 	QDEL_LIST_CONTENTS(probe_records)
 	TEST_ASSERT_EQUAL(/obj/item/vending_record_probe::made - made_before, 1, "probe instances made by two machines")
 
-	// Every machine shows the same variant of a random text type for the whole round
 	var/list/first_records = list()
 	var/list/second_records = list()
 	first.build_inventory(random_text_types, first_records, list())
@@ -105,6 +104,9 @@
 	// Its cigarette packs pick their text at random, so a fresh instance would show other text than the record
 	machine = allocate(/obj/machinery/vending/cigarette)
 	machine.build_inventory(list(/obj/item/vending_record_probe = 1), machine.product_records, list())
+	// No cigarette product is colorable, so the probe record stands in for one.
+	var/datum/data/vending_product/probe_record = machine.product_records[length(machine.product_records)]
+	probe_record.colorable = TRUE
 	var/made_before = /obj/item/vending_record_probe::made
 	var/items_before = count_items()
 	var/list/data = machine.ui_static_data(null)
@@ -139,6 +141,8 @@
 		TEST_FAIL("[record.product_path]: static data short_name \"[static_record["short_name"]]\", record short_name \"[record.short_name]\"")
 	if(static_record["desc"] != record.desc)
 		TEST_FAIL("[record.product_path]: static data desc \"[static_record["desc"]]\", record desc \"[record.desc]\"")
+	if(static_record["colorable"] != record.colorable)
+		TEST_FAIL("[record.product_path]: static data colorable [static_record["colorable"]], record colorable [record.colorable]")
 	if(static_record["icon"] != initial(item_type.icon) || static_record["icon_state"] != initial(item_type.icon_state))
 		TEST_FAIL("[record.product_path]: static data icon [static_record["icon"]] \"[static_record["icon_state"]]\" differs from its type")
 
