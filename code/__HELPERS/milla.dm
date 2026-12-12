@@ -33,14 +33,6 @@
 /proc/reset_superconductivity(turf/T)
 	return RUSTLIB_CALL(milla_reset_superconductivity, T)
 
-/proc/set_tile_airtight(turf/T, list/airtight)
-	var/north = airtight[1]
-	var/east = airtight[2]
-	var/south = airtight[3]
-	var/west = airtight[4]
-
-	return RUSTLIB_CALL(milla_set_tile_airtight, T, north, east, south, west)
-
 /proc/create_hotspot(turf/turf, hotspot_temperature, hotspot_volume)
 	return RUSTLIB_CALL(milla_create_hotspot, turf, hotspot_temperature, hotspot_volume)
 

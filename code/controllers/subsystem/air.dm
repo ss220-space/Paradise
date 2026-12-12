@@ -347,6 +347,8 @@ SUBSYSTEM_DEF(air)
 	deferred_exposures = SSair.deferred_exposures
 	deferred_visuals = SSair.deferred_visuals
 	effect_clock = SSair.effect_clock
+	machinery_tick = SSair.machinery_tick
+	milla_tick = SSair.milla_tick
 	// A cycle cut off in its effects stage finishes them before the next cycle starts; any other cycle starts afresh.
 	in_cycle = SSair.in_cycle && SSair.currentpart == SSAIR_EFFECTS
 
@@ -876,9 +878,10 @@ SUBSYSTEM_DEF(air)
 	deferring_effects = FALSE
 	hotspots = new_hotspots
 
-/// Adds the wind throws allowed since the last refill at `now`, air_push_throw_cap per game second, keeping at most AIR_PUSH_THROW_CARRY worth.
+/// Adds the wind throws allowed since the last refill at `now`, air_push_throw_cap per game second, keeping at most AIR_PUSH_THROW_CARRY worth and never less than one throw.
 /datum/controller/subsystem/air/proc/refill_air_push_throws(now)
-	air_push_throw_budget = min(air_push_throw_budget + air_push_throw_cap * (now - air_push_throw_refill_time) / (1 SECONDS), air_push_throw_cap * AIR_PUSH_THROW_CARRY / (1 SECONDS))
+	var/carry = air_push_throw_cap > 0 ? max(1, air_push_throw_cap * AIR_PUSH_THROW_CARRY / (1 SECONDS)) : 0
+	air_push_throw_budget = min(air_push_throw_budget + air_push_throw_cap * (now - air_push_throw_refill_time) / (1 SECONDS), carry)
 	air_push_throw_refill_time = now
 
 /// Copies the wind push settings from the config, so the push does not look them up per atom.

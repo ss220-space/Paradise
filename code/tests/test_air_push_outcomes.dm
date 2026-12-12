@@ -314,7 +314,7 @@
 	while(TICK_USAGE < end)
 		continue
 
-/// The throw budget follows game time, not air cycles: the same game time gives the same throws at any cycle length, and a long pause gives at most AIR_PUSH_THROW_CARRY worth.
+/// The throw budget follows game time, not air cycles: the same game time gives the same throws at any cycle length, a long pause gives at most AIR_PUSH_THROW_CARRY worth, and a cap under 4 per second still throws.
 /datum/unit_test/air_push_throw_rate
 
 /datum/unit_test/air_push_throw_rate/Run()
@@ -339,6 +339,16 @@
 	SSair.air_push_throw_refill_time = 0
 	SSair.refill_air_push_throws(10 SECONDS)
 	var/after_pause = SSair.air_push_throw_budget
+	// At 2 per second the carry is 0.5 throws, so without a floor of one throw the budget never reaches a whole throw.
+	SSair.air_push_throw_cap = 2
+	SSair.air_push_throw_budget = 0
+	SSair.air_push_throw_refill_time = 0
+	var/granted_small_cap = 0
+	for(var/cycle_index in 1 to 30)
+		SSair.refill_air_push_throws(cycle_index)
+		while(SSair.air_push_throw_budget >= 1)
+			SSair.air_push_throw_budget--
+			granted_small_cap++
 	SSair.air_push_throw_cap = old_cap
 	SSair.air_push_throw_budget = old_budget
 	SSair.air_push_throw_refill_time = old_refill
@@ -348,5 +358,7 @@
 		index++
 		if(abs(granted_by_cycle[index] - 300) > 1)
 			TEST_FAIL("[cycle_ds] ds cycles threw [granted_by_cycle[index]] times in 3 game seconds at 100 per second, expected 300")
+	if(abs(granted_small_cap - 6) > 1)
+		TEST_FAIL("0.1 s cycles threw [granted_small_cap] times in 3 game seconds at 2 per second, expected 6")
 	if(abs(after_pause - 25) > 0.001)
 		TEST_FAIL("the throw budget after a 10 s pause is [after_pause], expected 25 (0.25 s at 100 per second)")
