@@ -1,38 +1,39 @@
 
 /obj/machinery/atmospherics/components/trinary/filter
 	name = "gas filter"
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/filter.dmi'
-	icon_state = "map"
+	desc = "Very useful for filtering gasses."
+	icon_state = "filter_off-0"
+	density = FALSE
+
 	can_unwrench = TRUE
-	interaction_flags_click = NEED_HANDS | ALLOW_RESTING | ALLOW_SILICON_REACH
-	/// Rate of transfer of the gases to the outputs
+	construction_type = /obj/item/pipe/trinary/flippable/filter
+	pipe_state = "filter"
+	light_mask_on = TRUE
+
+	///Rate of transfer of the gases to the outputs
 	var/transfer_rate = MAX_TRANSFER_RATE
-	/// What gases are we filtering, by typepath
+	///What gases are we filtering, by typepath
 	var/list/filter_type = list(/datum/gas/plasma = TRUE)
 
+/obj/machinery/atmospherics/components/trinary/filter/Initialize(mapload)
+	. = ..()
+	register_context()
+
+/obj/machinery/atmospherics/components/trinary/filter/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize transfer rate"
+	return CONTEXTUAL_SCREENTIP_SET
+
 /obj/machinery/atmospherics/components/trinary/filter/CtrlClick(mob/living/user)
-	if(!ishuman(user) && !issilicon(user))
-		return
-	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		to_chat(user, span_warning("You can't do that right now!"))
-		return
-	if(!in_range(src, user) && !issilicon(user))
-		return
-	toggle()
+	if(is_operational)
+		set_on(!on)
+		balloon_alert(user, "turned [on ? "on" : "off"]")
+		investigate_log("was turned [on ? "on" : "off"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		return CLICK_ACTION_SUCCESS
+	return CLICK_ACTION_BLOCKING
 
-/obj/machinery/atmospherics/components/trinary/filter/AICtrlClick()
-	toggle()
-	return ..()
-
-/obj/machinery/atmospherics/components/trinary/filter/click_alt(mob/living/user)
-	set_max(user)
-	return CLICK_ACTION_SUCCESS
-
-/obj/machinery/atmospherics/components/trinary/filter/ai_click_alt(mob/living/silicon/ai/user)
-	set_max(user)
-	return ..()
-
-/obj/machinery/atmospherics/components/trinary/filter/proc/set_max(mob/living/user)
+/obj/machinery/atmospherics/components/trinary/filter/click_alt(mob/user)
 	if(transfer_rate == MAX_TRANSFER_RATE)
 		return CLICK_ACTION_BLOCKING
 
@@ -41,65 +42,30 @@
 	balloon_alert(user, "volume output set to [transfer_rate] L/s")
 	return CLICK_ACTION_SUCCESS
 
-/obj/machinery/atmospherics/components/trinary/filter/Destroy()
-	if(SSradio)
-		SSradio.remove_object(src, frequency)
-	radio_connection = null
-	return ..()
+/obj/machinery/atmospherics/components/trinary/filter/update_overlays()
+	. = ..()
+	for(var/direction in GLOB.cardinal)
+		if(!(direction & initialize_directions))
+			continue
 
-/obj/machinery/atmospherics/components/trinary/filter/flipped
-	icon_state = "mmap"
-	flipped = 1
+		. += get_pipe_image(icon, "cap", direction, pipe_color, piping_layer, TRUE)
 
-/obj/machinery/atmospherics/components/trinary/filter/update_icon_state()
+/obj/machinery/atmospherics/components/trinary/filter/update_icon_nopipes()
+	var/on_state = on && nodes[1] && nodes[2] && nodes[3] && is_operational
+	icon_state = "filter_[on_state ? "on" : "off"]-[set_overlay_offset(piping_layer)][flipped ? "_f" : ""]"
+
+/obj/machinery/atmospherics/components/trinary/filter/process_atmos()
 	..()
-
-	if(flipped)
-		icon_state = "m"
-	else
-		icon_state = ""
-
-	if(!powered())
-		icon_state += "off"
-	else if(node2 && node3 && node1)
-		icon_state += on ? "on" : "off"
-	else
-		icon_state += "off"
-		on = FALSE
-
-/obj/machinery/atmospherics/components/trinary/filter/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-
-		add_underlay(T, node1, turn(dir, -180))
-
-		if(flipped)
-			add_underlay(T, node2, turn(dir, 90))
-		else
-			add_underlay(T, node2, turn(dir, -90))
-
-		add_underlay(T, node3, dir)
-
-/obj/machinery/atmospherics/components/trinary/filter/power_change(forced = FALSE)
-	if(!..())
-		return
-	update_icon()
-
-/obj/machinery/atmospherics/components/trinary/filter/process_atmos(seconds)
-	..()
-	if(!on || !(node1 && node2 && node3) || (stat & (NOPOWER|BROKEN)))
+	if(!on || !(nodes[1] && nodes[2] && nodes[3]) || !is_operational)
 		return
 
 	//Early return
-	var/datum/gas_mixture/air1 = src.air1
+	var/datum/gas_mixture/air1 = airs[1]
 	if(!air1 || air1.temperature() <= 0)
 		return
 
-	var/datum/gas_mixture/air2 = src.air2
-	var/datum/gas_mixture/air3 = src.air3
+	var/datum/gas_mixture/air2 = airs[2]
+	var/datum/gas_mixture/air3 = airs[3]
 
 	var/transfer_ratio = transfer_rate / air1.volume
 
@@ -153,32 +119,9 @@
 	else
 		air3.merge(removed)
 
-	if(!QDELETED(parent1))
-		parent1.update = TRUE
+	update_parents()
 
-	if(!QDELETED(parent2))
-		parent2.update = TRUE
-
-	if(!QDELETED(parent3))
-		parent3.update = TRUE
-
-	return TRUE
-
-/obj/machinery/atmospherics/components/trinary/filter/attack_ghost(mob/user)
-	ui_interact(user)
-
-/obj/machinery/atmospherics/components/trinary/filter/attack_hand(mob/user)
-	if(..())
-		return
-
-	if(!allowed(user))
-		to_chat(user, span_alert("Access denied."))
-		return
-
-	add_fingerprint(user)
-	ui_interact(user)
-
-/obj/machinery/atmospherics/components/trinary/filter/ui_interact(mob/user, datum/tgui/ui = null)
+/obj/machinery/atmospherics/components/trinary/filter/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "AtmosFilter", name)
@@ -192,16 +135,26 @@
 	data["filter_types"] = filter_type
 	return data
 
-/obj/machinery/atmospherics/components/trinary/filter/ui_act(action, list/params)
-	if(..())
+/obj/machinery/atmospherics/components/trinary/filter/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
 		return
-
 	switch(action)
 		if("power")
-			toggle()
-			investigate_log("was turned [on ? "on" : "off"] by [key_name_log(usr)]", INVESTIGATE_ATMOS)
-			return TRUE
-
+			set_on(!on)
+			investigate_log("was turned [on ? "on" : "off"] by [key_name(usr)]", INVESTIGATE_ATMOS)
+			. = TRUE
+		if("rate")
+			var/rate = params["rate"]
+			if(rate == "max")
+				rate = MAX_TRANSFER_RATE
+				. = TRUE
+			else if(text2num(rate) != null)
+				rate = text2num(rate)
+				. = TRUE
+			if(.)
+				transfer_rate = clamp(rate, 0, MAX_TRANSFER_RATE)
+				investigate_log("was set to [transfer_rate] L/s by [key_name(usr)]", INVESTIGATE_ATMOS)
 		if("toggle_filter")
 			var/value = text2path(params["val"])
 			if(!ispath(value))
@@ -216,56 +169,228 @@
 			var/gas_name = GAS_META[META_GAS_NAME][value]
 			usr.investigate_log("[change] [gas_name] from the filter type.", INVESTIGATE_ATMOS)
 			. = TRUE
+	update_appearance(UPDATE_ICON)
 
-		if("rate")
-			var/rate = params["rate"]
-			if(rate == "max")
-				rate = MAX_TRANSFER_RATE
-				. = TRUE
-			else if(rate == "min")
-				rate = 0
-				. = TRUE
-			else if(text2num(rate) != null)
-				rate = text2num(rate)
-				. = TRUE
-			if(.)
-				transfer_rate = clamp(rate, 0, MAX_TRANSFER_RATE)
-				investigate_log("was set to [transfer_rate] L/s by [key_name(usr)]", INVESTIGATE_ATMOS)
-
-/obj/machinery/atmospherics/components/trinary/filter/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/trinary/filter/can_unwrench(mob/user)
 	. = ..()
+	if(. && on && is_operational)
+		balloon_alert(user, "turn off!")
+		return FALSE
 
-	if(ATTACK_CHAIN_CANCEL_CHECK(.))
-		return .
+// mapping
 
-	. |= ATTACK_CHAIN_SUCCESS
-	rename_interactive(user, I)
+/obj/machinery/atmospherics/components/trinary/filter/layer2
+	piping_layer = 2
+	icon_state = "filter_off_map-2"
+/obj/machinery/atmospherics/components/trinary/filter/layer4
+	piping_layer = 4
+	icon_state = "filter_off_map-4"
 
-//FROM MAPS
+/obj/machinery/atmospherics/components/trinary/filter/on
+	on = TRUE
+	icon_state = "filter_on-0"
 
-/obj/machinery/atmospherics/components/trinary/filter/o2
-	filter_type = list(/datum/gas/oxygen = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/on/layer2
+	piping_layer = 2
+	icon_state = "filter_on_map-2"
+/obj/machinery/atmospherics/components/trinary/filter/on/layer4
+	piping_layer = 4
+	icon_state = "filter_on_map-4"
 
-/obj/machinery/atmospherics/components/trinary/filter/n2o
-	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/flipped
+	icon_state = "filter_off-0_f"
+	flipped = TRUE
 
-/obj/machinery/atmospherics/components/trinary/filter/co2
-	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/flipped/layer2
+	piping_layer = 2
+	icon_state = "filter_off_f_map-2"
+/obj/machinery/atmospherics/components/trinary/filter/flipped/layer4
+	piping_layer = 4
+	icon_state = "filter_off_f_map-4"
 
-/obj/machinery/atmospherics/components/trinary/filter/n2
-	filter_type = list(/datum/gas/nitrogen = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/flipped/on
+	on = TRUE
+	icon_state = "filter_on-0_f"
 
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2o
-	filter_type = list(/datum/gas/nitrous_oxide = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/flipped/on/layer2
+	piping_layer = 2
+	icon_state = "filter_on_f_map-2"
+/obj/machinery/atmospherics/components/trinary/filter/flipped/on/layer4
+	piping_layer = 4
+	icon_state = "filter_on_f_map-4"
 
-/obj/machinery/atmospherics/components/trinary/filter/flipped/co2
-	filter_type = list(/datum/gas/carbon_dioxide = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/atmos //Used for atmos waste loops
+	on = TRUE
+	icon_state = "filter_on-0"
 
-/obj/machinery/atmospherics/components/trinary/filter/flipped/o2
-	filter_type = list(/datum/gas/oxygen = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2
+	name = "nitrogen filter"
+	filter_type = list(/datum/gas/nitrogen)
 
-/obj/machinery/atmospherics/components/trinary/filter/flipped/n2
-	filter_type = list(/datum/gas/nitrogen = TRUE)
+/obj/machinery/atmospherics/components/trinary/filter/atmos/o2
+	name = "oxygen filter"
+	filter_type = list(/datum/gas/oxygen)
 
-/obj/machinery/atmospherics/components/trinary/filter/flipped/none
-	filter_type = list()
+/obj/machinery/atmospherics/components/trinary/filter/atmos/co2
+	name = "carbon dioxide filter"
+	filter_type = list(/datum/gas/carbon_dioxide)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/n2o
+	name = "nitrous oxide filter"
+	filter_type = list(/datum/gas/nitrous_oxide)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/plasma
+	name = "plasma filter"
+	filter_type = list(/datum/gas/plasma)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/bz
+	name = "bz filter"
+	filter_type = list(/datum/gas/bz)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/freon
+	name = "freon filter"
+	filter_type = list(/datum/gas/freon)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/halon
+	name = "halon filter"
+	filter_type = list(/datum/gas/halon)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/healium
+	name = "healium filter"
+	filter_type = list(/datum/gas/healium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/h2
+	name = "hydrogen filter"
+	filter_type = list(/datum/gas/hydrogen)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/hypernoblium
+	name = "hyper-noblium filter"
+	filter_type = list(/datum/gas/hypernoblium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/miasma
+	name = "miasma filter"
+	filter_type = list(/datum/gas/miasma)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/no2
+	name = "nitrium filter"
+	filter_type = list(/datum/gas/nitrium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/pluoxium
+	name = "pluoxium filter"
+	filter_type = list(/datum/gas/pluoxium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/proto_nitrate
+	name = "proto-nitrate filter"
+	filter_type = list(/datum/gas/proto_nitrate)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/tritium
+	name = "tritium filter"
+	filter_type = list(/datum/gas/tritium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/h2o
+	name = "water vapor filter"
+	filter_type = list(/datum/gas/water_vapor)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/zauker
+	name = "zauker filter"
+	filter_type = list(/datum/gas/zauker)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/helium
+	name = "helium filter"
+	filter_type = list(/datum/gas/helium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/antinoblium
+	name = "anti-noblium filter"
+	filter_type = list(/datum/gas/antinoblium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped //This feels wrong, I know
+	icon_state = "filter_on-0_f"
+	flipped = TRUE
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2
+	name = "nitrogen filter"
+	filter_type = list(/datum/gas/nitrogen)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/o2
+	name = "oxygen filter"
+	filter_type = list(/datum/gas/oxygen)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/co2
+	name = "carbon dioxide filter"
+	filter_type = list(/datum/gas/carbon_dioxide)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/n2o
+	name = "nitrous oxide filter"
+	filter_type = list(/datum/gas/nitrous_oxide)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/plasma
+	name = "plasma filter"
+	filter_type = list(/datum/gas/plasma)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/bz
+	name = "bz filter"
+	filter_type = list(/datum/gas/bz)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/freon
+	name = "freon filter"
+	filter_type = list(/datum/gas/freon)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/halon
+	name = "halon filter"
+	filter_type = list(/datum/gas/halon)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/healium
+	name = "healium filter"
+	filter_type = list(/datum/gas/healium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/h2
+	name = "hydrogen filter"
+	filter_type = list(/datum/gas/hydrogen)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/hypernoblium
+	name = "hyper-noblium filter"
+	filter_type = list(/datum/gas/hypernoblium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/miasma
+	name = "miasma filter"
+	filter_type = list(/datum/gas/miasma)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/no2
+	name = "nitrium filter"
+	filter_type = list(/datum/gas/nitrium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/pluoxium
+	name = "pluoxium filter"
+	filter_type = list(/datum/gas/pluoxium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/proto_nitrate
+	name = "proto-nitrate filter"
+	filter_type = list(/datum/gas/proto_nitrate)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/tritium
+	name = "tritium filter"
+	filter_type = list(/datum/gas/tritium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/h2o
+	name = "water vapor filter"
+	filter_type = list(/datum/gas/water_vapor)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/zauker
+	name = "zauker filter"
+	filter_type = list(/datum/gas/zauker)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/helium
+	name = "helium filter"
+	filter_type = list(/datum/gas/helium)
+
+/obj/machinery/atmospherics/components/trinary/filter/atmos/flipped/antinoblium
+	name = "anti-noblium filter"
+	filter_type = list(/datum/gas/antinoblium)
+
+// These two filter types have critical_machine flagged to on and thus causes the area they are in to be exempt from the Grid Check event.
+
+/obj/machinery/atmospherics/components/trinary/filter/critical
+	critical_machine = TRUE
+
+/obj/machinery/atmospherics/components/trinary/filter/flipped/critical
+	critical_machine = TRUE
