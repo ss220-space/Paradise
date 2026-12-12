@@ -127,7 +127,8 @@
 /// Applies the outcome of a wind push with force ratio `r` = F / R. Returns the AIR_PUSH_* outcome.
 /// Rates are in game time: a stagger at most once per AIR_PUSH_COOLDOWN, a slip or throw at most once per half of it.
 /atom/movable/proc/apply_air_push(r, direction)
-	if(r < SSair.air_push_r_stagger)
+	// A step mid-flight would bump the thrown atom into whatever is beside its path and end the throw there.
+	if(r < SSair.air_push_r_stagger || throwing)
 		return AIR_PUSH_NONE
 	var/since_last = world.time - last_high_pressure_movement_time
 	// A movable carrying a buckled mob (chair, wheelchair, roller bed) only staggers, at most once per AIR_PUSH_COOLDOWN.
@@ -138,7 +139,7 @@
 		air_push(direction, r - 1)
 		return AIR_PUSH_STAGGER
 
-	if(since_last < AIR_PUSH_COOLDOWN / 2 || throwing)
+	if(since_last < AIR_PUSH_COOLDOWN / 2)
 		return AIR_PUSH_NONE
 	last_high_pressure_movement_time = world.time
 	if(r >= SSair.air_push_r_throw && SSair.air_push_throw_budget >= 1)

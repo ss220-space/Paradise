@@ -55,11 +55,18 @@
 	closet.move_resist = old_resist
 	puller.stop_pulling()
 
-	// A mob already in a throw is not slipped or thrown again.
+	// A mob already in a throw is not staggered, slipped or thrown again.
 	var/mob/living/carbon/human/air_push_probe/airborne = make_probe()
 	airborne.throwing = TRUE
+	expect(push(airborne, 700), AIR_PUSH_NONE, "a human already thrown at F = 700")
 	expect(push(airborne, 9003), AIR_PUSH_NONE, "a human already thrown at F = 9003")
 	airborne.throwing = null
+
+	// Blobbernauts and terror spiders hold against any wind, on a tile without ground too, where their gravity grip is gone.
+	for(var/mob_type in list(/mob/living/simple_animal/hostile/blob_minion/blobbernaut, /mob/living/simple_animal/hostile/poison/terror_spider/builder))
+		var/mob/living/gust_proof = allocate(mob_type, run_loc_floor_bottom_left)
+		gust_proof.last_high_pressure_movement_time = -INFINITY
+		expect(gust_proof.experience_pressure_difference(1e9, EAST, null), AIR_PUSH_NONE, "[mob_type] at F = 1e9")
 
 	// The wind is heard from r = 0.25; the sound's cooldown is cleared so only the threshold can hold the second one back.
 	var/mob/living/carbon/human/air_push_probe/listener = make_probe()
