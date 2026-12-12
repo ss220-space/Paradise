@@ -67,8 +67,11 @@
 
 /// Stands in for an atmos machine and logs its id into the test's call list.
 /datum/air_machinery_order_logger
+	/// The test whose `calls` list process_atmos() appends to
 	var/datum/unit_test/air_machinery_order/test
+	/// This logger's number, 1 to 30, in the order the test built the list
 	var/id
+	/// TRUE when process_atmos() returns PROCESS_KILL
 	var/kill
 
 /datum/air_machinery_order_logger/New(datum/unit_test/air_machinery_order/test, id, kill)

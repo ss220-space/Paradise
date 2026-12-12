@@ -51,6 +51,7 @@
 
 /// Fakes one MILLA tick around get_air() reads and records what each read saw; puts SSair, MILLA and the tiles back.
 /datum/milla_safe/milla_mid_tick_read
+	/// TRUE once on_run() has finished, failed or not
 	var/done = FALSE
 	/// SSair's milla_tick and milla_idle are what they were before the callback.
 	var/restored = FALSE

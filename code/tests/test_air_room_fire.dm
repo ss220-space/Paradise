@@ -201,6 +201,7 @@
 
 /// Sets each fire's air on its room's tiles with no hotspot, and records the spawn of the last MILLA tick before it.
 /datum/milla_safe/air_room_fire_set
+	/// TRUE once on_run() has set every room's air.
 	var/done = FALSE
 	/// SSair.last_milla_spawn when the air was set: the next tick reacts it for the game time since then.
 	var/start_spawn
@@ -227,8 +228,11 @@
 
 /// Once the ticks since `start_spawn` cover ROOM_FIRE_RUN_TIME, reads what each fire used and made.
 /datum/milla_safe/air_room_fire_read
+	/// TRUE once on_run() has run; the test clears it before each invoke_async() call.
 	var/ran = FALSE
+	/// TRUE once a run found ROOM_FIRE_RUN_TIME covered and filled `results`
 	var/done = FALSE
+	/// The setter's `start_spawn`, copied here by the test before the first run.
 	var/start_spawn
 	/// The game time the ticks since `start_spawn` covered at the reading, in deciseconds.
 	var/covered

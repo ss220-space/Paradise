@@ -45,9 +45,11 @@
 
 /// Counts wind pushes of every kind instead of moving.
 /obj/item/paper/air_push_counter
+	/// air_push(), air_slip() and air_throw() calls counted; the test resets it between checks.
 	var/pushes = 0
 	/// The force ratio and outcome of the last wind push.
 	var/last_r
+	/// The AIR_PUSH_* outcome apply_air_push() returned for the last wind push; null before the first.
 	var/last_outcome
 
 /obj/item/paper/air_push_counter/apply_air_push(r, direction)

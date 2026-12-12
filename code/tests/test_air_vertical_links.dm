@@ -99,7 +99,9 @@
 /// Changes the turfs of a vertical pair and reads both tiles' bits right after, for [/datum/unit_test/air_vertical_tile_links].
 /// MILLA stays idle while a sleeping callback runs, so each recalculation reaches MILLA before the read.
 /datum/milla_safe_must_sleep/air_vertical_probe
+	/// TRUE once on_run() has finished, failed or not
 	var/done = FALSE
+	/// The runtime caught in on_run(); null when nothing failed
 	var/error
 	/// Label -> list(lower tile's vertical bits, upper tile's vertical bits)
 	var/list/bits = list()
@@ -259,7 +261,9 @@
 			T.ChangeTurf(saved[T])
 
 /datum/milla_safe_must_sleep/air_vertical_flow_step
+	/// TRUE once on_run() has finished the step, failed or not; vertical_flow_step() clears it before each step.
 	var/done = FALSE
+	/// The runtime caught in a step, or the step that never ran; null when nothing failed
 	var/error
 
 /datum/milla_safe_must_sleep/air_vertical_flow_step/on_run(what, x0, y0, z_low)
@@ -298,6 +302,7 @@
 	done = TRUE
 
 /datum/milla_safe_must_sleep/air_vertical_flow_read
+	/// list(total moles of the lower room, total moles of the upper room); null until on_run() has run
 	var/list/moles
 
 /datum/milla_safe_must_sleep/air_vertical_flow_read/on_run(list/lower_room, list/upper_room)
@@ -391,10 +396,15 @@
 
 /// Opens the turf above a reservation tile, builds a floor on the tile and reads the floor's MILLA bits, for [/datum/unit_test/air_vertical_reservation_not_open].
 /datum/milla_safe_must_sleep/air_reservation_probe
+	/// TRUE once on_run() has finished, failed or not
 	var/done = FALSE
+	/// The runtime caught in on_run(); null when nothing failed
 	var/error
+	/// The floor on_run() built on the reservation's lower tile
 	var/turf/floor
+	/// GET_TURF_ABOVE() of the lower tile; null when there is none
 	var/turf/above
+	/// MILLA's airtight direction bits for `floor`, read right after it was built
 	var/bits
 	/// Whether air could cross from the floor into the turf above, as the open bits read it, at the time of the read.
 	var/passes = FALSE

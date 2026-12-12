@@ -68,8 +68,11 @@
 
 /// Counts the HOT exposures SSair runs on it instead of running them.
 /turf/simulated/floor/plating/air_deferred_counter
+	/// While TRUE, temperature_expose() counts its calls; Run() clears it to stop the count.
 	var/counting = TRUE
+	/// temperature_expose() calls counted
 	var/exposures = 0
+	/// The counted temperature_expose() calls that came while a MILLA tick ran (SSair.milla_idle FALSE)
 	var/exposures_during_milla = 0
 
 /turf/simulated/floor/plating/air_deferred_counter/temperature_expose(exposed_temperature, exposed_volume)
@@ -82,8 +85,11 @@
 /// Counts the HOT exposures of the contents of the tile it sits on.
 /obj/air_deferred_probe
 	cares_about_temperature = TRUE
+	/// While TRUE, temperature_expose() counts its calls; Run() clears it to stop the count.
 	var/counting = TRUE
+	/// temperature_expose() calls counted
 	var/exposures = 0
+	/// The counted temperature_expose() calls that came while a MILLA tick ran (SSair.milla_idle FALSE)
 	var/exposures_during_milla = 0
 
 /obj/air_deferred_probe/temperature_expose(exposed_temperature, exposed_volume)
@@ -95,10 +101,15 @@
 
 /// Counts its fire exposures and redraws instead of running them.
 /obj/effect/hotspot/air_deferred_probe
+	/// While TRUE, perform_exposure() and update_visuals() count their calls; Run() clears it to stop the count.
 	var/counting = TRUE
+	/// perform_exposure() calls counted
 	var/exposures = 0
+	/// The counted perform_exposure() calls that came while a MILLA tick ran (SSair.milla_idle FALSE)
 	var/exposures_during_milla = 0
+	/// update_visuals() calls counted
 	var/redraws = 0
+	/// The counted update_visuals() calls that came while a MILLA tick ran (SSair.milla_idle FALSE)
 	var/redraws_during_milla = 0
 
 /obj/effect/hotspot/air_deferred_probe/perform_exposure()

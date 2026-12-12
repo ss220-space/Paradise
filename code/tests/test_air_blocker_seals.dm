@@ -72,7 +72,9 @@
 /// Changes each air blocker and reads MILLA's seals right after, for [/datum/unit_test/room_test/air_blocker_seals].
 /// MILLA stays idle while a sleeping callback runs, so each recalculation reaches MILLA before the read.
 /datum/milla_safe_must_sleep/air_blocker_seals_probe
+	/// TRUE once on_run() has finished, failed or not
 	var/done = FALSE
+	/// What failed in on_run(): a shove that missed its tile or a caught runtime; null when nothing failed
 	var/error
 	/// Label of the check -> MILLA airtight direction bits read at that point
 	var/list/airtight = list()

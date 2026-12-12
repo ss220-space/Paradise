@@ -48,7 +48,9 @@
 /// Closes each door and reads MILLA's seals once the door is solid and again once it has closed.
 /// MILLA stays idle while a sleeping callback runs, so each recalculation reaches MILLA before the read.
 /datum/milla_safe_must_sleep/air_firelock_seal_probe
+	/// TRUE once on_run() has finished, failed or not
 	var/done = FALSE
+	/// What failed: a door that was not open and idle before its close, or a caught runtime; null when nothing failed
 	var/error
 	/// Label of the reading -> MILLA airtight direction bits
 	var/list/airtight = list()

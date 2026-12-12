@@ -153,9 +153,13 @@
 /// watched_tile_value(), the vent and scrubber skips and the slot bookkeeping, on a hand-built SSair.watched_tiles.
 /// Nothing here sleeps, so SSair can't run in between; Destroy() puts back what the test changed.
 /datum/unit_test/room_test/milla_watched_tile_skips
+	/// SSair.watched_tiles as Run() found it; Destroy() puts it back.
 	var/list/saved_watched_tiles
+	/// TRUE once `saved_watched_tiles` holds the saved list, so Destroy() restores it only then
 	var/saved_watched = FALSE
+	/// The pipenet hook_up() gives the test machines; null until the first hook_up(), deleted in Destroy()
 	var/datum/pipeline/fake_pipenet
+	/// Machines hook_up() turned on; Destroy() clears their node and parent.
 	var/list/hooked_up = list()
 
 /datum/unit_test/room_test/milla_watched_tile_skips/Run()
@@ -423,9 +427,13 @@
 /// After real MILLA ticks, a watched tile's pressure, gas bits and scrubbed moles agree with what get_air() reads from MILLA,
 /// so a skip never hides work a normal read would do.
 /datum/unit_test/room_test/milla_watched_tiles_match_air
+	/// The scrubber that watches the test tile; Destroy() unhooks it from `fake_pipenet`.
 	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber
+	/// The pipenet Run() gives the scrubber before its process_atmos(); null until then, deleted in Destroy()
 	var/datum/pipeline/fake_pipenet
+	/// SSair.watched_tiles before Run() swapped in the read's list; Destroy() puts it back.
 	var/list/saved_watched_tiles
+	/// TRUE once `saved_watched_tiles` holds the saved list, so Destroy() restores it only then
 	var/saved_watched = FALSE
 
 /datum/unit_test/room_test/milla_watched_tiles_match_air/Destroy()
@@ -522,6 +530,7 @@
 	TEST_ASSERT(scrubbed_now, "the mapped scrubber did not scrub [reader.watched_scrub_moles] moles of its gases")
 
 /datum/milla_safe/milla_watched_tiles_write
+	/// TRUE once on_run() has written the gases
 	var/done = FALSE
 
 /datum/milla_safe/milla_watched_tiles_write/on_run(turf/T)
@@ -534,11 +543,17 @@
 	done = TRUE
 
 /datum/milla_safe/milla_watched_tiles_read
+	/// TRUE once on_run() has read the watched list and the tile
 	var/done = FALSE
+	/// The tile's pressure in kPa from the watched list
 	var/watched_pressure
+	/// The tile's MILLA_WATCHED_* gas bits from the watched list
 	var/watched_gases
+	/// The tile's summed moles of scrubbed gases from the watched list
 	var/watched_scrub_moles
+	/// The whole list get_watched_atmos_tiles() returned
 	var/list/watched
+	/// A fresh mixture of the tile's air, copied from MILLA in the same callback as the watched list
 	var/datum/gas_mixture/air
 
 /datum/milla_safe/milla_watched_tiles_read/on_run(turf/T, offset)
@@ -557,9 +572,13 @@
 /// A trace of every gas the mapped scrubber filters, written to a real MILLA room: each gas has its watched bit,
 /// so only the summed moles let the scrubber skip, and it skips without reading the tile.
 /datum/unit_test/room_test/milla_watched_trace_skips_scrubber
+	/// The scrubber that watches the test tile; Destroy() unhooks it from `fake_pipenet`.
 	var/obj/machinery/atmospherics/unary/vent_scrubber/scrubber
+	/// The pipenet Run() gives the scrubber before its process_atmos(); null until then, deleted in Destroy()
 	var/datum/pipeline/fake_pipenet
+	/// SSair.watched_tiles before Run() swapped in the read's list; Destroy() puts it back.
 	var/list/saved_watched_tiles
+	/// TRUE once `saved_watched_tiles` holds the saved list, so Destroy() restores it only then
 	var/saved_watched = FALSE
 
 /datum/unit_test/room_test/milla_watched_trace_skips_scrubber/Destroy()
@@ -624,6 +643,7 @@
 	TEST_ASSERT(!scrubber.air_contents.total_moles(), "the scrubber took gas from the trace")
 
 /datum/milla_safe/milla_watched_trace_write
+	/// TRUE once on_run() has written the trace to every tile
 	var/done = FALSE
 
 /datum/milla_safe/milla_watched_trace_write/on_run(list/turfs)
@@ -657,8 +677,11 @@
 
 /// Stands in for an atmos machine in SSair.atmos_machinery and records whether the watched list was there.
 /datum/milla_watched_tiles_probe
+	/// The vent's slot offset in the watched list, set by the test
 	var/offset
+	/// process_atmos() calls counted
 	var/calls = 0
+	/// The counted calls that found SSair.watched_tiles long enough to hold the slot at `offset`
 	var/fetched = 0
 
 /datum/milla_watched_tiles_probe/proc/process_atmos(seconds)
@@ -679,7 +702,9 @@
 	TEST_ASSERT(init.dropped, "initialize_turf kept the watched list")
 
 /datum/milla_safe/initialize_turf/milla_watched_test
+	/// TRUE once on_run() has run the turf init
 	var/done = FALSE
+	/// TRUE when SSair.watched_tiles was null after the turf init
 	var/dropped = FALSE
 
 /datum/milla_safe/initialize_turf/milla_watched_test/on_run(turf/T)

@@ -213,6 +213,7 @@
 
 /// Counts the moles released into it, so a test can see a broken pipe's gas leak out
 /turf/simulated/floor/plating/pipenet_leak_recorder
+	/// Total moles blind_release_air() has released into this tile
 	var/leaked_moles = 0
 
 /turf/simulated/floor/plating/pipenet_leak_recorder/blind_release_air(datum/gas_mixture/air)

@@ -27,6 +27,7 @@
 
 /// Sits in SSair.pipenets and records the stage SSair thinks it is in when it processes this.
 /datum/air_stage_probe
+	/// SSair.currentpart when SSair processed this probe; null until then.
 	var/seen_part
 
 /datum/air_stage_probe/process()
@@ -81,7 +82,9 @@
 
 /// Counts the hotspot updates SSair runs on it, and never keeps a hotspot.
 /turf/simulated/floor/plating/hotspot_update_counter
+	/// While TRUE, update_hotspot() counts its calls; the test clears it to stop the count.
 	var/counting = TRUE
+	/// update_hotspot() calls counted
 	var/hotspot_updates = 0
 
 /turf/simulated/floor/plating/hotspot_update_counter/update_hotspot(update_interval)
@@ -119,8 +122,11 @@
 
 /// Quenches a hot burning tile with each liquid and reads its temperature before MILLA ticks again.
 /datum/milla_safe/air_quench_floor_probe
+	/// TRUE once on_run() has finished, failed or not
 	var/done = FALSE
+	/// The runtime caught in on_run(); null when nothing failed
 	var/error
+	/// Label of the quench -> the tile's temperature in K right after it
 	var/list/temperatures = list()
 
 /datum/milla_safe/air_quench_floor_probe/on_run(turf/simulated/tile)
@@ -214,11 +220,14 @@
 	TEST_ASSERT(result.passes_while_deleting, "a blocker being deleted still blocked air through its turf")
 
 /datum/air_deleting_blocker_result
+	/// TRUE once the blocker's Destroy() has run on a turf and filled this in
 	var/read = FALSE
+	/// Whether the turf's CanAtmosPass(NORTH) let air through from inside the blocker's Destroy()
 	var/passes_while_deleting = FALSE
 
 /// Blocks air on every side and records whether its turf lets air through while it is being deleted.
 /obj/structure/air_deleting_blocker
+	/// Where Destroy() writes what it read; set by the test, cleared in Destroy()
 	var/datum/air_deleting_blocker_result/result
 
 /obj/structure/air_deleting_blocker/CanAtmosPass(direction)

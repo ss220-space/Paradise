@@ -208,6 +208,7 @@
 
 /// Counts lookups of this tile's gravity.
 /turf/simulated/floor/plating/air_push_gravity_counter
+	/// has_gravity() calls on this tile; the test resets it before each check.
 	var/gravity_calls = 0
 
 /turf/simulated/floor/plating/air_push_gravity_counter/has_gravity(turf/gravity_turf)
@@ -282,12 +283,17 @@
 
 /// Empties the throw budget when a cycle reaches it, checks it on every later visit, and takes 5 % of a tick per visit.
 /turf/simulated/floor/plating/air_push_cycle_counter
+	/// The SSair.milla_tick of the cycle that last visited this tile; null before the first visit.
 	var/cycle = null
 	/// The game time of the cycle's first visit; a resumed fire runs in a later server tick.
 	var/first_visit_time = 0
+	/// Air cycles that visited this tile
 	var/cycles = 0
+	/// Visits in a cycle's later server tick than its first visit, after the stage paused and resumed
 	var/resumed_calls = 0
+	/// Later visits within a cycle that found the throw budget no longer 0
 	var/refilled_mid_cycle = 0
+	/// Cycles after the first that found the throw budget still empty at their first visit
 	var/empty_at_start = 0
 
 /turf/simulated/floor/plating/air_push_cycle_counter/high_pressure_movements(flow_x, flow_y, wind_strength)

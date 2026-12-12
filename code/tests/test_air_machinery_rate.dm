@@ -24,7 +24,9 @@
 
 /// Stands in for an atmos machine in SSair.atmos_machinery and counts the calls it gets.
 /datum/air_machinery_rate_counter
+	/// process_atmos() calls counted
 	var/calls = 0
+	/// The `seconds` argument of the last process_atmos() call; null before the first
 	var/last_seconds
 
 /datum/air_machinery_rate_counter/proc/process_atmos(seconds)

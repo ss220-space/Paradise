@@ -4,12 +4,15 @@
 /datum/unit_test/room_test/air_breach_pull
 	/// The wall tile turned to space, and what it was.
 	var/turf/hole
+	/// The type `hole` had before it was turned to space; Destroy() turns it back.
 	var/hole_type
 	/// The floor next to the hole, turned into a sound counter, and what it was.
 	var/turf/sound_tile
+	/// The type `sound_tile` had before it became a sound counter; Destroy() turns it back.
 	var/sound_tile_type
 	/// Floors 2 and 3 tiles from the hole, turned into sound counters, and what they were.
 	var/list/far_sound_tiles = list()
+	/// The types `far_sound_tiles` had, in the same order; Destroy() turns them back.
 	var/list/far_sound_tile_types = list()
 
 /datum/unit_test/room_test/air_breach_pull/Destroy()
@@ -152,12 +155,15 @@
 
 /// A human that logs every wind push with its distance from the breach.
 /mob/living/carbon/human/air_breach_probe
+	/// The x of the breach, east of this probe; set by make_probe().
 	var/hole_x
+	/// Tiles between this probe and the breach when make_probe() placed it.
 	var/start_distance
 	/// "time:distance:r:outcome" per push
 	var/list/pushes = list()
 	/// The strongest outcome anywhere, and while 5 or more tiles from the breach.
 	var/strongest = AIR_PUSH_NONE
+	/// The strongest outcome while 5 or more tiles from the breach.
 	var/strongest_far = AIR_PUSH_NONE
 
 /mob/living/carbon/human/air_breach_probe/apply_air_push(r, direction)
@@ -174,6 +180,7 @@
 
 /// Counts the hole's wind sounds played on this tile.
 /turf/simulated/floor/plasteel/air_breach_sound_counter
+	/// How many times play_wind_hole_sound() ran on this tile.
 	var/sounds = 0
 
 /turf/simulated/floor/plasteel/air_breach_sound_counter/play_wind_hole_sound()

@@ -57,9 +57,13 @@
 
 /// Counts the per-tile effects SSair runs on it instead of running them.
 /turf/simulated/floor/plating/air_effect_counter
+	/// While TRUE, MakeSlippery(), high_pressure_movements() and update_hotspot() count their calls; the test clears it to stop the count.
 	var/counting = TRUE
+	/// MakeSlippery() calls counted
 	var/slips = 0
+	/// update_hotspot() calls counted
 	var/hotspot_updates = 0
+	/// high_pressure_movements() calls counted
 	var/wind_pushes = 0
 	/// The wet setting of the last counted slip; null before the first.
 	var/last_wet_setting
@@ -253,9 +257,13 @@
 
 /// Records each closed window: reported ms/s, game time spanned (measured here), cost added, cycles added.
 /datum/windowed_cost_counter/recording
+	/// One list per closed window: reported ms/s, deciseconds of game time since the last close, cost added in ms, cycles added.
 	var/list/closed = list()
+	/// Cost in ms added by add() since the last close
 	var/added_ms = 0
+	/// add() calls since the last close
 	var/added_cycles = 0
+	/// world.time of the last window close, or of the first mark(); null before the first mark()
 	var/last_close = null
 
 /datum/windowed_cost_counter/recording/add(cost_ms)

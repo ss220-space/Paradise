@@ -169,8 +169,11 @@
 /// With real MILLA ticks: the room's air falls under the alarm's minimum and SSair trips the alarm within one
 /// machinery cycle of MILLA reporting it, with SSmachines' run of that alarm turned off.
 /datum/unit_test/room_test/air_alarm_pressure_trip
+	/// The test room's area; Destroy() resets its fire alarm and refills its air. Null until Run() finds it.
 	var/area/test_area
+	/// The alarm only SSair can trip: SSmachines does not process it, and Run() calls its process() once to watch its tile.
 	var/obj/machinery/alarm/alarm
+	/// The alarm whose tile is never watched and that SSmachines does not process, so only the test's own process() call trips it.
 	var/obj/machinery/alarm/fallback
 
 /datum/unit_test/room_test/air_alarm_pressure_trip/Destroy()
@@ -255,6 +258,7 @@
 
 /// Sets every tile of the room to `fraction` of standard air.
 /datum/milla_safe/air_alarm_trip_test_write
+	/// TRUE once on_run() has written the air
 	var/done = FALSE
 	/// world.time when the write ran
 	var/ran_at

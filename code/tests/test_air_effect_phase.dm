@@ -226,6 +226,7 @@
 
 /// Counts its HOT exposures instead of running them.
 /turf/simulated/floor/plating/air_carry_counter
+	/// temperature_expose() calls on this tile
 	var/exposures = 0
 
 /turf/simulated/floor/plating/air_carry_counter/temperature_expose(exposed_temperature, exposed_volume)

@@ -2,10 +2,13 @@
 
 /// A human that records the wind outcome instead of acting on it, unless `acts` is set.
 /mob/living/carbon/human/air_push_probe
+	/// When TRUE, air_push(), air_slip() and air_throw() run their parent procs; when FALSE, they do nothing.
 	var/acts = FALSE
+	/// What air_push_move_key_held() returns: whether the probe counts as holding a move key
 	var/move_key_held = FALSE
 	/// Times the wind was heard, and the volume of the last one.
 	var/sounds = 0
+	/// The volume of the last air_push_sound() call; null before the first.
 	var/last_volume
 	/// Chat lines about the wind that were shown.
 	var/chats = 0
@@ -38,9 +41,6 @@
 
 /mob/living/carbon/human/air_push_probe/throw_at(atom/target, range, speed, mob/thrower, spin = TRUE, diagonals_first = FALSE, datum/callback/callback, force = INFINITY, dodgeable = TRUE, block_movement = TRUE)
 	thrown = list(target, range, speed)
-
-/datum/unit_test/room_test/air_push_force
-	var/next_x = 0
 
 /// A probe standing in normal gravity, free to be pushed again.
 /datum/unit_test/room_test/air_push_force/proc/make_probe()
@@ -240,7 +240,9 @@
 
 /// Records the wind strength SSair hands to the push, and counts reads of its air by the wind stages.
 /turf/simulated/floor/plating/air_push_record_counter
+	/// The wind_strength of the last high_pressure_movements() call; null before the first.
 	var/seen_strength = null
+	/// get_air() calls made during SSair's wind stages
 	var/get_air_calls = 0
 
 /turf/simulated/floor/plating/air_push_record_counter/high_pressure_movements(flow_x, flow_y, wind_strength)
