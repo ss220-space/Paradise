@@ -221,34 +221,36 @@
 
 	return ..()
 
-/obj/structure/stairs/perspective
+/// Decorative steps drawn in perspective. Not `/obj/structure/stairs`: they never move anyone between z-levels.
+/obj/structure/perspective_stairs
+	name = "stairs"
 	icon = 'icons/obj/perspective_stairs.dmi'
 	icon_state = "np_stair"
-	force_open_above = TRUE
-	terminator_mode = STAIR_TERMINATOR_NO
+	anchored = TRUE
+	move_resist = INFINITY
 
-/obj/structure/stairs/perspective/full
+/obj/structure/perspective_stairs/full
 	icon_state = "p_stair_full"
 
-/obj/structure/stairs/perspective/nf
+/obj/structure/perspective_stairs/nf
 	icon_state = "p_stair_NF"
 
-/obj/structure/stairs/perspective/ew_full_cap
+/obj/structure/perspective_stairs/ew_full_cap
 	icon_state = "p_stair_ew_full_cap"
 
-/obj/structure/stairs/perspective/ew_half_cap
+/obj/structure/perspective_stairs/ew_half_cap
 	icon_state = "p_stair_ew_half_cap"
 
-/obj/structure/stairs/perspective/ew_solo_cap
+/obj/structure/perspective_stairs/ew_solo_cap
 	icon_state = "p_stair_ew_solo_cap"
 
-/obj/structure/stairs/perspective/sn_full_cap
+/obj/structure/perspective_stairs/sn_full_cap
 	icon_state = "p_stair_sn_full_cap"
 
-/obj/structure/stairs/perspective/sn_half_cap
+/obj/structure/perspective_stairs/sn_half_cap
 	icon_state = "p_stair_sn_half_cap"
 
-/obj/structure/stairs/perspective/sn_solo_cap
+/obj/structure/perspective_stairs/sn_solo_cap
 	icon_state = "p_stair_sn_solo_cap"
 
 #undef STAIR_TERMINATOR_AUTOMATIC
