@@ -91,7 +91,7 @@
 	var/obj/machinery/vending/machine
 
 /datum/unit_test/vending_static_data_uses_records/Destroy()
-	// The machine keeps its records past its own deletion, so each UID would stay registered.
+	// The machine's Destroy() leaves its records alone, and only a record's own Destroy() takes its UID out of the registry.
 	if(machine)
 		machine.product_text_cache -= /obj/item/vending_record_probe
 		QDEL_LIST_CONTENTS(machine.product_records)
