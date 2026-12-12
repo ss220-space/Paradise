@@ -116,6 +116,9 @@
 /// from /obj/machinery/atmospherics/components/binary/valve/toggle(): (on)
 #define COMSIG_VALVE_SET_OPEN "valve_toggled"
 
+/// Sent by a trinary tvalve when its state changes: (new_state)
+#define COMSIG_TVALVE_SET_STATE "tvalve_set_state"
+
 /// from /obj/machinery/atmospherics/set_on(active): (on)
 #define COMSIG_ATMOS_MACHINE_SET_ON "atmos_machine_set_on"
 
