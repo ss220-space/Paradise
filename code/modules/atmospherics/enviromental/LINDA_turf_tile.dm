@@ -51,7 +51,19 @@
 	UNSETEMPTY(new_overlay_types)
 	src.atmos_overlay_types = new_overlay_types
 
-/turf/proc/high_pressure_movements(flow_x, flow_y)
+/// Pushes what lies on this windy tile. `wind_strength` is the dynamic pressure q = |flow|^2 * MOLES_CELLSTANDARD / moles from MILLA's record for this tile.
+/turf/proc/high_pressure_movements(flow_x, flow_y, wind_strength)
+	var/direction = wind_direction(flow_x, flow_y)
+	if(direction == NONE)
+		return
+	// One force per tile; each atom divides it by its own grip.
+	var/force = SSair.air_push_force_scale * max(wind_strength, 0)
+	// Strong enough to knock a standing human over: people nearby hear the hole.
+	if(force > 0 && force >= SSair.air_push_r_slip * MOVE_RESIST_DEFAULT)
+		wind_hole_sound()
+	// Objects use the tile's gravity, looked up once and only if one is here; living mobs keep their own.
+	var/gravity
+	var/gravity_known = FALSE
 	for(var/atom/movable/M in src)
 		if(QDELETED(M))
 			continue
@@ -62,10 +74,32 @@
 		if(M.pulledby)
 			continue
 
-		M.experience_pressure_difference(flow_x, flow_y)
+		if(!gravity_known && !ismob(M))
+			gravity = has_gravity(src)
+			gravity_known = TRUE
+
+		M.experience_pressure_difference(force, direction, gravity)
+
+/// Plays the wind at this tile when it borders space, at most once per AIR_PUSH_SOUND_COOLDOWN.
+/turf/proc/wind_hole_sound()
+	return
+
+/turf/simulated/wind_hole_sound()
+	if(world.time < next_wind_hole_sound)
+		return
+	// Also when no space is next to it, so a tile far from the hole does not look again every cycle.
+	next_wind_hole_sound = world.time + AIR_PUSH_SOUND_COOLDOWN
+	for(var/direction in GLOB.cardinal)
+		if(isspaceturf(get_step(src, direction)))
+			play_wind_hole_sound()
+			return
+
+/// Plays the wind sound of a hole into space on this tile.
+/turf/simulated/proc/play_wind_hole_sound()
+	playsound(src, 'sound/effects/space_wind.ogg', 60, TRUE)
 
 /proc/wind_direction(flow_x, flow_y)
-	var/direction = 0
+	var/direction = NONE
 	if(flow_x > 0.5)
 		direction |= EAST
 	if(flow_x < -0.5)
@@ -77,42 +111,69 @@
 
 	return direction
 
-/atom/movable/proc/experience_pressure_difference(flow_x, flow_y)
+/// The wind on this atom's tile pushes with `force` towards `direction`; `gravity` is the tile's gravity for non-mob atoms.
+/atom/movable/proc/experience_pressure_difference(force, direction, gravity)
 	if(move_resist == INFINITY)
-		return
+		return AIR_PUSH_NONE
 
-	var/force_needed = max(move_resist, 1)
+	var/resistance = max(move_resist, 1) * max(gravity, AIR_PUSH_MIN_GRAVITY)
 	if(anchored)
-		force_needed *= MOVE_FORCE_FORCEPUSH_RATIO
+		resistance *= MOVE_FORCE_FORCEPUSH_RATIO
 	else
-		force_needed *= MOVE_FORCE_PUSH_RATIO
+		resistance *= MOVE_FORCE_PUSH_RATIO
 
-	var/turf/my_turf = get_turf(src)
-	var/datum/gas_mixture/my_air = my_turf.get_air()
+	return apply_air_push(force / resistance, direction)
 
-	var/air = my_air.total_moles() / MOLES_CELLSTANDARD
-	var/wind = MAGNITUDE(flow_x, flow_y)
-	var/force = wind * air * (MOVE_FORCE_DEFAULT / 5)
+/// Applies the outcome of a wind push with force ratio `r` = F / R. Returns the AIR_PUSH_* outcome.
+/// Rates are in game time: a stagger at most once per AIR_PUSH_COOLDOWN, a slip or throw at most once per half of it.
+/atom/movable/proc/apply_air_push(r, direction)
+	// A step mid-flight would bump the thrown atom into whatever is beside its path and end the throw there.
+	// No force never pushes, even with a stagger line of 0.
+	if(r <= 0 || r < SSair.air_push_r_stagger || throwing)
+		return AIR_PUSH_NONE
+	var/since_last = world.time - last_high_pressure_movement_time
+	// A movable carrying a buckled mob (chair, wheelchair, roller bed) only staggers, at most once per AIR_PUSH_COOLDOWN.
+	if(r < SSair.air_push_r_slip || has_buckled_mobs())
+		if(since_last < AIR_PUSH_COOLDOWN)
+			return AIR_PUSH_NONE
+		last_high_pressure_movement_time = world.time
+		air_push(direction, r - 1)
+		return AIR_PUSH_STAGGER
 
-	if(force < force_needed)
-		return
+	if(since_last < AIR_PUSH_COOLDOWN / 2)
+		return AIR_PUSH_NONE
+	last_high_pressure_movement_time = world.time
+	if(r >= SSair.air_push_r_throw && SSair.air_push_throw_budget >= 1)
+		SSair.air_push_throw_budget--
+		air_throw(direction, r)
+		return AIR_PUSH_THROW
+	air_slip(direction, r)
+	return AIR_PUSH_SLIP
 
-	var/direction = wind_direction(flow_x, flow_y)
-	if(direction == 0)
-		return
-
-	if(last_high_pressure_movement_time >= SSair.milla_tick - 3)
-		return
-	last_high_pressure_movement_time = SSair.milla_tick
-
-	air_push(direction, (force - force_needed) / force_needed)
-
+/// Stagger: one step with the wind. `strength` is r - 1, below 0 for a stagger under r = 1.
 /atom/movable/proc/air_push(direction, strength)
 	step(src, direction)
 
+/// Slip: one step with the wind.
+/atom/movable/proc/air_slip(direction, r)
+	air_push(direction, r - 1)
+
+/// Throw along the wind, farther and faster as r grows: a push just over the throw line goes a short way.
+/atom/movable/proc/air_throw(direction, r)
+	var/over_line = (r - SSair.air_push_r_throw) / max(SSair.air_push_r_throw * (AIR_PUSH_THROW_RANGE_FULL - 1), 0.001)
+	var/range = clamp(round(AIR_PUSH_THROW_RANGE_MIN + (AIR_PUSH_THROW_RANGE_MAX - AIR_PUSH_THROW_RANGE_MIN) * over_line, 1), AIR_PUSH_THROW_RANGE_MIN, AIR_PUSH_THROW_RANGE_MAX)
+	var/speed = clamp(round(r / AIR_PUSH_THROW_SPEED_DIVISOR, 1), 1, AIR_PUSH_THROW_SPEED_MAX)
+	throw_at(get_ranged_target_turf(src, direction, range), range, speed)
+
 /mob/living/air_push(direction, strength)
 	apply_status_effect(STATUS_EFFECT_UNBALANCED)
-	apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, 1 SECONDS, REVERSE_DIR(direction), min(10, strength * 5))
+	// A negative slowdown would speed the mob up against the wind.
+	if(strength > 0)
+		apply_status_effect(STATUS_EFFECT_DIRECTIONAL_SLOW, AIR_PUSH_SLOW_DURATION, REVERSE_DIR(direction), min(AIR_PUSH_SLOW_MAX, strength * AIR_PUSH_SLOW_PER_STRENGTH))
+
+	// A player holding a movement key is slowed, not stepped.
+	if(air_push_move_key_held())
+		return
 
 	if(!pulling)
 		return ..()
@@ -123,6 +184,27 @@
 	// We were just pulling it, so we can skip all the other stuff in start_pulling and just re-establish the pull.
 	pulling = was_pulling
 	was_pulling.pulledby = src
+
+/// Whether the player is pressing a movement key right now.
+/mob/living/proc/air_push_move_key_held()
+	return client?.intended_direction
+
+/mob/living/air_slip(direction, r)
+	// A standing mob without no-slip shoes falls and lets go, like slipping on a wet floor.
+	if(body_position != LYING_DOWN && !air_push_has_no_slip())
+		stop_pulling()
+		Knockdown(clamp(r * AIR_PUSH_SLIP_KNOCKDOWN_PER_R, AIR_PUSH_SLIP_KNOCKDOWN_MIN, AIR_PUSH_SLIP_KNOCKDOWN_MAX))
+	// The fall does not stop the slide.
+	step(src, direction)
+
+/mob/living/air_throw(direction, r)
+	stop_pulling()
+	Knockdown(AIR_PUSH_THROW_KNOCKDOWN)
+	return ..()
+
+/// Whether the mob's shoes or traits keep it from falling when the wind makes it slip.
+/mob/living/proc/air_push_has_no_slip()
+	return HAS_TRAIT(src, TRAIT_NO_SLIP_WATER) || HAS_TRAIT(src, TRAIT_NO_SLIP_ICE) || HAS_TRAIT(src, TRAIT_NO_SLIP_ALL)
 
 /obj/effect/wind
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -152,7 +234,7 @@
 	if(!air)
 		air = build_initial_air_row()
 		SSair.initial_air_rows[gas_key] = air
-	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) + air + connectivity[2]
+	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) + air + connectivity[2] + connectivity[3]
 	var/turf/parent = parent_type
 	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
 		// milla_data is a new list, so this never writes into the shared row.
@@ -209,22 +291,39 @@
 	// This is one of two places expected to call this otherwise-unsafe method.
 	var/list/connectivity = T.private_unsafe_recalculate_atmos_connectivity()
 
-	set_tile_airtight(T, connectivity[1])
+	var/list/airtight = connectivity[1]
+	var/list/vertical = connectivity[3]
+	RUSTLIB_CALL(milla_set_tile_airtight, T, airtight[1], airtight[2], airtight[3], airtight[4], vertical[1], vertical[2])
 	reset_superconductivity(T)
 	reduce_superconductivity(T, connectivity[2])
 
+/// The turf above (UP) or below (DOWN) that MILLA could join with this one, or null. MILLA joins only the tiles at the
+/// same x and y on linked levels; a reservation's turf above or below can be elsewhere on its level, and is left out
+/// so the open bits never claim a pair MILLA would not open.
+/turf/proc/milla_vertical_turf(dir)
+	var/turf/other = dir == UP ? GET_TURF_ABOVE(src) : GET_TURF_BELOW(src)
+	if(other && other != get_step(src, dir))
+		return null
+	return other
+
 /// This method is unsafe to use because it only updates milla_* properties, but does not write them to MILLA. Use recalculate_atmos_connectivity() instead.
+/// Returns list(airtight N/E/S/W, superconductivity N/E/S/W, open up/down).
 /turf/proc/private_unsafe_recalculate_atmos_connectivity()
 	if(blocks_air)
 		var/milla_atmos_airtight = list(TRUE, TRUE, TRUE, TRUE)
 		var/milla_superconductivity = list(0, 0, 0, 0)
-		return list(milla_atmos_airtight, milla_superconductivity)
+		return list(milla_atmos_airtight, milla_superconductivity, list(FALSE, FALSE))
 
-	var/milla_atmos_airtight = list(
-		!CanAtmosPass(NORTH),
-		!CanAtmosPass(EAST),
-		!CanAtmosPass(SOUTH),
-		!CanAtmosPass(WEST))
+	// Open to the turf above or below as tgstation's can_atmos_pass decides it: air leaves us that way, enters the other
+	// turf that way, and neither blocks air. Objects never block vertical air.
+	var/turf/above = milla_vertical_turf(UP)
+	var/turf/below = milla_vertical_turf(DOWN)
+	var/list/milla_vertical = list(
+		!!(above && !above.blocks_air && zAirOut(UP, above) && above.zAirIn(UP, src)),
+		!!(below && !below.blocks_air && zAirOut(DOWN, below) && below.zAirIn(DOWN, src)))
+
+	// The loop below does what CanAtmosPass() does for the objects here; both skip the ones being deleted.
+	var/milla_atmos_airtight = list(FALSE, FALSE, FALSE, FALSE)
 
 	var/milla_superconductivity = list(
 		OPEN_HEAT_TRANSFER_COEFFICIENT,
@@ -235,6 +334,9 @@
 	for(var/obj/O in src)
 		if(isitem(O))
 			// Items can't block atmos.
+			continue
+		if(QDELING(O))
+			// It's on its way out, so it's not blocking anything.
 			continue
 		if(!O.CanAtmosPass(NORTH))
 			milla_atmos_airtight[INDEX_NORTH] = TRUE
@@ -249,7 +351,7 @@
 		milla_superconductivity[INDEX_SOUTH] = min(milla_superconductivity[INDEX_SOUTH], O.get_superconductivity(SOUTH))
 		milla_superconductivity[INDEX_WEST] = min(milla_superconductivity[INDEX_WEST], O.get_superconductivity(WEST))
 
-	return list(milla_atmos_airtight, milla_superconductivity)
+	return list(milla_atmos_airtight, milla_superconductivity, milla_vertical)
 
 #undef INDEX_NORTH
 #undef INDEX_EAST

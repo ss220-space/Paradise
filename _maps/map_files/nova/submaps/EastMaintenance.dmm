@@ -1787,7 +1787,7 @@
 /obj/structure/window/plasmareinforced{
 	color = "#d70000"
 	},
-/turf/space,
+/turf/simulated/floor/glass/reinforced/plasma,
 /area/station/maintenance/starboard)
 "wH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{

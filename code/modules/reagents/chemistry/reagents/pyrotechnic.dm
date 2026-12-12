@@ -486,7 +486,7 @@
 	if(!istype(T))
 		return
 	new /obj/effect/decal/cleanable/flour/foam(T) //foam mess; clears up quickly.
-	T.quench(1000, cooling_temperature)
+	T.quench(1000, cooling_temperature, min_temperature = T20C)
 
 /datum/reagent/plasma_dust
 	name = "Плазменная пыль"

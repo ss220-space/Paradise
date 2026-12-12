@@ -105,7 +105,9 @@
 		var/datum/gas_mixture/removed = network2.remove(transfer_moles)
 		network1.merge(removed)
 
-		parent.update = TRUE
+		// Facing nothing, it has no pipenet and moves gas only between its own air and the reactor
+		if(parent)
+			parent.update = TRUE
 
 	return TRUE
 
@@ -127,16 +129,23 @@
 	if(!IsReachableBy(user))
 		to_chat(user, span_warning("Вы отошли, не дождавшись завершения работ!"))
 		return TRUE
-	dir = choices[selected]
+	turn_connector(choices[selected])
+	return TRUE
+
+/// Points the connector at `new_dir` and moves the node from the pipe it faced onto the pipe there, if any, then links the reactor behind it
+/obj/machinery/atmospherics/unary/reactor_gas_node/proc/turn_connector(new_dir)
+	if(new_dir != dir)
+		// Leave the old pipe and its pipenet first: otherwise the old line keeps sharing gas with us and the new pipe gets no pipenet.
+		// The old pipe stays even if we were its only connection, so turning the connector back finds it with its gas.
+		if(node)
+			node.disconnect(src, TRUE)
+		node = null
+		nullifyPipenet(parent)
+	dir = new_dir
 	initialize_directions = dir
-	for(var/obj/machinery/atmospherics/target in get_step(src, dir))
-		if(target.initialize_directions & get_dir(target,src))
-			node = target
-			break
 	form_link(FALSE)
 	initialize_atmos_network()
 	update_icon()
-	return TRUE
 
 /obj/machinery/atmospherics/unary/reactor_gas_node/proc/form_link(silent = FALSE)
 	linked_reactor = null

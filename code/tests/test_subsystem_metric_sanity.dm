@@ -21,6 +21,17 @@
 			TEST_FAIL("SS[SS.name] has invalid metrics data! No 'sleep_count' found in [json_encode(data)]")
 			continue
 
-	var/list/air_custom = SSair.get_metrics()["custom"]
+	// MILLA's tick runs on its own thread and may change the fallback count and the tick length while
+	// get_metrics() runs, so the exported values are checked against reads taken just before and after.
+	var/list/model_before = get_milla_air_model()
+	var/list/air_metrics = SSair.get_metrics()
+	var/list/model_after = get_milla_air_model()
+	TEST_ASSERT_EQUAL(air_metrics["cost"], SSair.cost_per_second.ms_per_second, "SSair metrics report another cost than DM ms per game second")
+	var/list/air_custom = air_metrics["custom"]
 	TEST_ASSERT(isnum(air_custom["milla tick ms"]), "SSair metrics lack the MILLA tick time")
 	TEST_ASSERT_EQUAL(air_custom["milla tick ms"], SSair.cost_milla_tick, "SSair metrics report another value as the MILLA tick time")
+	TEST_ASSERT_EQUAL(air_custom["milla vent conductance"], model_after[2], "SSair metrics report another vent conductance than MILLA uses")
+	var/fallbacks = air_custom["milla flux fallbacks"]
+	TEST_ASSERT(isnum(fallbacks) && fallbacks >= model_before[3] && fallbacks <= model_after[3], "SSair metrics report another flux fallback count than MILLA's ([fallbacks], MILLA [model_before[3]]..[model_after[3]])")
+	var/tick_seconds = air_custom["milla tick game s"]
+	TEST_ASSERT(isnum(tick_seconds) && (tick_seconds == model_before[4] || tick_seconds == model_after[4]), "SSair metrics report another tick length than MILLA's last tick ([tick_seconds], MILLA [model_before[4]] / [model_after[4]])")

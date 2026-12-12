@@ -31,7 +31,7 @@
 
 	var/volume = 125
 	var/temperature = FIRE_MINIMUM_TEMPERATURE_TO_EXIST
-	/// The last tick this hotspot should be alive for.
+	/// The last SSair.machinery_tick this hotspot should be alive for.
 	var/death_timer = 0
 	/// How much fuel did we burn this tick?
 	var/fuel_burnt = 0
@@ -75,8 +75,15 @@
 	var/d = (x - (x1 + x2) * 0.5) / ((x2 - x1) / 3)
 	return NUM_E ** -(d * d)
 
+/// The flame size icon_state update_visuals() picks for this much fuel burnt: 1, 2 or 3.
+#define HOTSPOT_FLAME_SIZE(fuel_burnt) ((fuel_burnt) > 1 ? 3 : ((fuel_burnt) > 0.1 ? 2 : 1))
+/// Which set of discrete layers update_visuals() draws at `temperature` (cold fire, sparkle, lightning, fusion); each bound counts once.
+#define HOTSPOT_OVERLAY_BAND(temperature) (((temperature) > 200000) + ((temperature) > 400000) + ((temperature) >= 500000) + ((temperature) >= 1500000) + ((temperature) > 4500000) - ((temperature) < FREON_MAXIMUM_BURN_TEMPERATURE))
+
 /obj/effect/hotspot/proc/update_visuals(fuel_burnt)
-	if(last_temperature == temperature && last_fuel_burnt == fuel_burnt)
+	// Redraws only for a temperature change of 1 % or more (at least 10 K), another flame size or another set of layers; a fire's colour moves in steps, its layers don't.
+	// last_temperature is 0 until the first draw.
+	if(last_temperature && abs(temperature - last_temperature) < max(10, temperature * 0.01) && HOTSPOT_FLAME_SIZE(fuel_burnt) == HOTSPOT_FLAME_SIZE(last_fuel_burnt) && HOTSPOT_OVERLAY_BAND(temperature) == HOTSPOT_OVERLAY_BAND(last_temperature))
 		return
 	var/cached_temperature = temperature
 	last_temperature = temperature
@@ -170,6 +177,8 @@
 	else
 		icon_state = "1"
 
+#undef HOTSPOT_FLAME_SIZE
+#undef HOTSPOT_OVERLAY_BAND
 
 /obj/effect/hotspot/proc/perform_exposure()
 	if(temperature < FREON_MAXIMUM_BURN_TEMPERATURE && coldfire_possible)

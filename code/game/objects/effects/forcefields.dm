@@ -10,6 +10,11 @@
 	. = ..()
 	if(initial_duration > 0 SECONDS)
 		QDEL_IN(src, initial_duration)
+	recalculate_atmos_connectivity()
+
+/obj/effect/forcefield/Destroy()
+	recalculate_atmos_connectivity()
+	return ..()
 
 /obj/effect/forcefield/singularity_pull(atom/singularity, current_size)
 	return

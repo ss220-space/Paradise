@@ -16,6 +16,8 @@
 
 	var/obj/machinery/atmospherics/pipe/target = null
 	var/id
+	/// The display_key() the icon was last drawn from
+	var/drawn_display_key
 
 /obj/machinery/atmospherics/meter/Initialize(mapload)
 	. = ..(mapload)
@@ -36,60 +38,97 @@
 		GLOB.sensors_by_tag -= id
 	return ..()
 
-/obj/machinery/atmospherics/meter/update_icon_state()
+/// display_key() packs `reading * METER_KEY_TINTS + tint`: every tint is below this
+#define METER_KEY_TINTS 16
+/// The reading of a meter with nothing to show, drawn as "meter"
+#define METER_READING_OFF 0
+/// The reading of a meter at or near vacuum, drawn as "meter0"
+#define METER_READING_EMPTY 1
+/// The reading of a meter over the last band, drawn as "meter4"
+#define METER_READING_FULL 40
+/// Band readings are band * METER_READING_BAND + value, drawn as "meter[band]_[value]"
+#define METER_READING_BAND 10
+
+/// What the meter shows now as one number, `reading * METER_KEY_TINTS + tint`, so a pass can tell a change without building a string or list.
+/// `reading` is one of the METER_READING_* values; `tint` indexes meter_colors(), 0 keeps the current colors.
+/obj/machinery/atmospherics/meter/proc/display_key()
 	if(!target)
-		icon_state = "meter"
-		return
+		return 0
 
 	if(stat & (BROKEN|NOPOWER))
-		icon_state = "meter"
-		return
+		return 0
 
 	var/datum/gas_mixture/environment = target.return_obj_air()
 	if(!environment)
-		icon_state = "meter0"
-		return
+		return METER_READING_EMPTY * METER_KEY_TINTS
 
+	var/reading
 	var/env_pressure = environment.return_pressure()
 	if(env_pressure <= 0.15 * ONE_ATMOSPHERE)
-		icon_state = "meter0"
+		reading = METER_READING_EMPTY
 	else if(env_pressure <= 1.8 * ONE_ATMOSPHERE)
-		var/val = round(env_pressure / (ONE_ATMOSPHERE * 0.3) + 0.5)
-		icon_state = "meter1_[val]"
+		reading = METER_READING_BAND + round(env_pressure / (ONE_ATMOSPHERE * 0.3) + 0.5)
 	else if(env_pressure <= 30*ONE_ATMOSPHERE)
-		var/val = round(env_pressure/(ONE_ATMOSPHERE*5)-0.35) + 1
-		icon_state = "meter2_[val]"
+		reading = 2 * METER_READING_BAND + round(env_pressure/(ONE_ATMOSPHERE*5)-0.35) + 1
 	else if(env_pressure <= 59*ONE_ATMOSPHERE)
-		var/val = round(env_pressure / (ONE_ATMOSPHERE*5) - 6) + 1
-		icon_state = "meter3_[val]"
+		reading = 3 * METER_READING_BAND + round(env_pressure / (ONE_ATMOSPHERE*5) - 6) + 1
 	else
-		icon_state = "meter4"
+		reading = METER_READING_FULL
 
 	var/env_temperature = environment.temperature()
-	var/new_colors
+	var/tint
 	if(env_pressure == 0 || env_temperature == 0)
-		new_colors = COLOR_GRAY
+		tint = 1
 	else
 		switch(env_temperature)
 			if(HEAT_WARNING_3 to INFINITY)
-				new_colors = COLOR_RED
+				tint = 2
 			if(HEAT_WARNING_2 to HEAT_WARNING_3)
-				new_colors = COLOR_ORANGE
+				tint = 3
 			if(HEAT_WARNING_1 to HEAT_WARNING_2)
-				new_colors = COLOR_YELLOW
+				tint = 4
 			if(COLD_WARNING_1 to HEAT_WARNING_1)
-				new_colors = COLOR_VIBRANT_LIME
+				tint = 5
 			if(COLD_WARNING_2 to COLD_WARNING_1)
-				new_colors = COLOR_CYAN
+				tint = 6
 			if(COLD_WARNING_3 to COLD_WARNING_2)
-				new_colors = COLOR_BLUE
+				tint = 7
 			else
-				new_colors = COLOR_VIOLET
+				tint = 8
 
-	set_greyscale_colors(colors = new_colors)
+	return reading * METER_KEY_TINTS + tint
+
+/// The greyscale colors display_key() indexes
+/obj/machinery/atmospherics/meter/proc/meter_colors()
+	var/static/list/colors = list(COLOR_GRAY, COLOR_RED, COLOR_ORANGE, COLOR_YELLOW, COLOR_VIBRANT_LIME, COLOR_CYAN, COLOR_BLUE, COLOR_VIOLET)
+	return colors
+
+/// The icon state and greyscale colors for a display_key(). Null colors keep the current ones.
+/obj/machinery/atmospherics/meter/proc/display_state(key = display_key())
+	var/reading = round(key / METER_KEY_TINTS)
+	var/tint = key % METER_KEY_TINTS
+	var/new_icon_state
+	switch(reading)
+		if(METER_READING_OFF)
+			new_icon_state = "meter"
+		if(METER_READING_EMPTY)
+			new_icon_state = "meter0"
+		if(METER_READING_FULL)
+			new_icon_state = "meter4"
+		else
+			new_icon_state = "meter[round(reading / METER_READING_BAND)]_[reading % METER_READING_BAND]"
+	return list(new_icon_state, tint ? meter_colors()[tint] : null)
+
+/obj/machinery/atmospherics/meter/update_icon_state()
+	drawn_display_key = display_key()
+	var/list/display = display_state(drawn_display_key)
+	icon_state = display[1]
+	if(display[2])
+		set_greyscale_colors(colors = display[2])
 
 /obj/machinery/atmospherics/meter/process_atmos()
-	update_appearance(UPDATE_ICON_STATE)
+	if(display_key() != drawn_display_key)
+		update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/atmospherics/meter/get_data()
 	var/datum/gas_mixture/environment = target.return_obj_air()
@@ -193,3 +232,9 @@
 	var/datum/gas_mixture/environment = connected_meter.target.return_obj_air()
 	pressure.set_output(environment.return_pressure())
 	temperature.set_output(environment.temperature())
+
+#undef METER_KEY_TINTS
+#undef METER_READING_OFF
+#undef METER_READING_EMPTY
+#undef METER_READING_FULL
+#undef METER_READING_BAND

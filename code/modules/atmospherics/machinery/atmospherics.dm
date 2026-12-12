@@ -29,6 +29,8 @@ Pipelines + Other Objects -> Pipe network
 	var/welded = FALSE
 	/// The bitflag that's being checked on ventcrawling. Default is to allow ventcrawling and seeing pipes.
 	var/vent_movement = VENTCRAWL_ALLOWED|VENTCRAWL_CAN_SEE
+	/// Whether it joins pipenets or other airs into the air its pipenets share (valves, connectors): its pipenets list it in `reconcile_machinery` and call `add_reconcile_air()`.
+	var/reconciles_air = FALSE
 
 	// Vars below this point are all pipe related
 	// I know not all subtypes are pipes, but this helps
@@ -68,7 +70,6 @@ Pipelines + Other Objects -> Pipe network
 
 /obj/machinery/atmospherics/Destroy()
 	SSair.atmos_machinery -= src
-	SSair.pipenets_to_build -= src
 	for(var/mob/living/mob in contents) //ventcrawling is serious business
 		mob.stop_ventcrawling()
 	QDEL_NULL(pipe_vision_img) //we have to qdel it, or it might keep a ref somewhere else
@@ -169,20 +170,35 @@ Pipelines + Other Objects -> Pipe network
 /obj/machinery/atmospherics/proc/replacePipenet()
 	return
 
-/obj/machinery/atmospherics/proc/build_network(remove_deferral = FALSE)
+/obj/machinery/atmospherics/proc/build_network()
 	// Called to build a network from this node
-	if(remove_deferral)
-		SSair.pipenets_to_build -= src
+	return
 
-/obj/machinery/atmospherics/proc/defer_build_network()
-	SSair.pipenets_to_build += src
-
-/obj/machinery/atmospherics/proc/disconnect(obj/machinery/atmospherics/reference)
+/**
+ * Drops this machine's link to a neighbour that is going away or turning from it.
+ *
+ * Arguments:
+ * * reference - the neighbour to drop
+ * * keep_if_lone - TRUE to keep a pipe that this leaves with no connections, instead of taking it apart
+ */
+/obj/machinery/atmospherics/proc/disconnect(obj/machinery/atmospherics/reference, keep_if_lone = FALSE)
 	return
 
 /obj/machinery/atmospherics/proc/nullifyPipenet(datum/pipeline/P)
 	if(P)
 		P.other_atmosmch -= src
+		P.reconcile_machinery -= src
+
+/**
+ * For a machine with `reconciles_air`: adds what it joins to a pipenet's `reconcile_air()`.
+ *
+ * Arguments:
+ * * origin - the pipenet whose `reconcile_air()` runs
+ * * pipelines - the pipenets sharing their air, to add the ones it opens onto
+ * * gas_mixtures - the airs being shared, to add the ones it holds
+ */
+/obj/machinery/atmospherics/proc/add_reconcile_air(datum/pipeline/origin, list/datum/pipeline/pipelines, list/datum/gas_mixture/gas_mixtures)
+	return
 
 /obj/machinery/atmospherics/wrench_act(mob/living/user, obj/item/I)
 	. = TRUE

@@ -1,6 +1,11 @@
 #define EXTERNAL_PRESSURE_BOUND ONE_ATMOSPHERE
 #define INTERNAL_PRESSURE_BOUND 0
 #define DEFAULT_PRESSURE_CHECKS ONLY_CHECK_EXT_PRESSURE
+/// A vent only moves air when the pressure is more than this many kPa off from what it wants
+#define VENT_MIN_PRESSURE_DELTA 0.5
+/// How much closer than VENT_MIN_PRESSURE_DELTA the pressure MILLA told us must be before we skip reading the air.
+/// MILLA adds the gases up in another order, so near the line the normal check decides.
+#define VENT_WATCHED_PRESSURE_MARGIN 0.05
 
 /obj/machinery/atmospherics/unary/vent_pump
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
@@ -162,6 +167,12 @@
 			update_icon()
 		return FALSE
 
+	if(releasing && pressure_checks == ONLY_CHECK_EXT_PRESSURE)
+		// MILLA already told us this tile's pressure, so a vent with nothing to do doesn't have to read its air.
+		var/pressure = watched_tile_value(T, MILLA_WATCHED_PRESSURE)
+		if(!isnull(pressure) && (external_pressure_bound - pressure) <= VENT_MIN_PRESSURE_DELTA - VENT_WATCHED_PRESSURE_MARGIN)
+			return TRUE
+
 	var/datum/gas_mixture/environment = T.get_air()
 	if(releasing) //internal -> external
 		var/pressure_delta = 10000
@@ -171,7 +182,7 @@
 		if(pressure_checks == ONLY_CHECK_INT_PRESSURE)
 			pressure_delta = min(pressure_delta, (air_contents.return_pressure() - internal_pressure_bound))
 
-		if(pressure_delta > 0.5 && air_contents.temperature() > 0)
+		if(pressure_delta > VENT_MIN_PRESSURE_DELTA && air_contents.temperature() > 0)
 			// 1kPa * 1L = 1J
 			var/wanted_joules = pressure_delta * environment.volume
 			var/transfer_moles = min(max_transfer_joules, wanted_joules) / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
@@ -197,7 +208,7 @@
 	if(vent_pump.pressure_checks == ONLY_CHECK_INT_PRESSURE)
 		pressure_delta = min(pressure_delta, (vent_pump.internal_pressure_bound - vent_pump.air_contents.return_pressure()))
 
-	if(pressure_delta > 0.5 && environment.temperature() > 0)
+	if(pressure_delta > VENT_MIN_PRESSURE_DELTA && environment.temperature() > 0)
 		// 1kPa * 1L = 1J
 		var/wanted_joules = pressure_delta * environment.volume
 		var/transfer_moles = min(vent_pump.max_transfer_joules, wanted_joules) / (environment.temperature() * R_IDEAL_GAS_EQUATION)
@@ -373,4 +384,6 @@
 
 #undef EXTERNAL_PRESSURE_BOUND
 #undef INTERNAL_PRESSURE_BOUND
+#undef VENT_MIN_PRESSURE_DELTA
+#undef VENT_WATCHED_PRESSURE_MARGIN
 #undef DEFAULT_PRESSURE_CHECKS

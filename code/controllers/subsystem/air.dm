@@ -1,12 +1,18 @@
-#define SSAIR_DEFERREDPIPENETS 1
-#define SSAIR_PIPENETS 2
-#define SSAIR_ATMOSMACHINERY 3
-#define SSAIR_INTERESTING_TILES 4
-#define SSAIR_HOTSPOTS 5
-#define SSAIR_WINDY_TILES 6
-#define SSAIR_BOUND_MIXTURES 7
-#define SSAIR_PRESSURE_OVERLAY 8
-#define SSAIR_MILLA_TICK 9
+#define SSAIR_PIPENETS 1
+#define SSAIR_ATMOSMACHINERY 2
+#define SSAIR_INTERESTING_TILES 3
+#define SSAIR_HOTSPOTS 4
+#define SSAIR_WINDY_TILES 5
+#define SSAIR_BOUND_MIXTURES 6
+#define SSAIR_PRESSURE_OVERLAY 7
+#define SSAIR_MILLA_TICK 8
+#define SSAIR_EFFECTS 9
+/// How many phases a hot tile's fire effects are spread over within one machinery_wait, by the tile's place.
+#define AIR_EFFECT_PHASES 5
+/// The machinery window, shifted by the tile's phase, that the time `now` falls in.
+#define AIR_EFFECT_WINDOW(tile, now, wait) floor(((now) + (((tile).x * 7 + (tile).y * 13) % AIR_EFFECT_PHASES) * (wait) / AIR_EFFECT_PHASES) / (wait))
+/// Is a tile whose last effects ran at effect_clock `last` due at `now`? Both windows come from the current wait, so a wait change neither freezes nor bursts a tile.
+#define AIR_EFFECT_DUE(tile, last, now, wait) (isnull(last) || AIR_EFFECT_WINDOW(tile, now, wait) > AIR_EFFECT_WINDOW(tile, last, wait))
 
 SUBSYSTEM_DEF(air)
 	name = "Atmospherics"
@@ -20,8 +26,32 @@ SUBSYSTEM_DEF(air)
 	ss_flags = SS_BACKGROUND | SS_TICKER
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
-	/// How long we actually wait between ticks. Will round up to the next server tick.
-	var/self_wait = 0.15 SECONDS
+	/// How long we actually wait between ticks, counted in game time from the start of the previous cycle. Will round up to the next server tick.
+	var/self_wait = 0.1 SECONDS
+	/// How often the pipenet and atmos machinery phases run, in game time. Most process_atmos() procs ignore their seconds argument, so this keeps machines at the same speed per game second however fast the air cycle runs.
+	var/machinery_wait = 0.25 SECONDS
+	/// When the pipenet and atmos machinery phases are next due, in world.time.
+	var/next_machinery_run = 0
+	/// Does the current cycle run the pipenet and atmos machinery phases and take every kind of interesting-tile report? Other cycles take only the display, wind, resin, hot and condensation reports.
+	/// The hotspot phase runs every cycle; fire, heat and condensation effects keep their own windows on effect_clock. Decided once at the start of the cycle.
+	var/machinery_this_cycle = TRUE
+	/// The game time this cycle's per-tile fire effects count as, set once at the start of the cycle. It keeps up with world.time,
+	/// but after a stall it moves at most one machinery_wait per cycle and owes at most one window, as next_machinery_run does.
+	var/effect_clock = 0
+	/// How many cycles have run machinery, one per machinery_wait of game time. Hotspot timers count in these.
+	var/machinery_tick = 0
+	/// Are we inside a cycle, from its start until the fire effects it put off past its MILLA spawn are done?
+	var/in_cycle = FALSE
+	/// HOT tile exposures put off until this cycle's MILLA tick runs, as turf, temperature pairs. See process_deferred_effects().
+	var/list/deferred_hot = list()
+	/// Hotspots whose fire exposure is put off until this cycle's MILLA tick runs.
+	var/list/deferred_exposures = list()
+	/// Hotspots whose visual update is put off until this cycle's MILLA tick runs.
+	var/list/deferred_visuals = list()
+	/// TRUE while process_hotspots() runs, so update_hotspot() puts the exposure and visual update off instead of running them.
+	var/deferring_effects = FALSE
+	/// How many effects the last cycle put off past its MILLA spawn, shown in SS Info as FX.
+	var/deferred_effect_count = 0
 	/// MC seems to not be good at tracking whether SSair pauses, so track that ourselves.
 	var/was_paused = FALSE
 	/// And that means we also nee a replacement for times_fired.
@@ -29,11 +59,19 @@ SUBSYSTEM_DEF(air)
 
 	/// When did we last finish running a complete tick?
 	var/last_complete_tick = 0
-	/// When did we last start a tick?
+	/// When did we last start a tick? In world.time.
 	var/last_tick_start = 0
+	/// When the last MILLA tick was spawned, in world.time; null before the first.
+	var/last_milla_spawn
+	/// The most game time one MILLA tick may cover. After a pause or a lag spike the air takes one step of this length; MILLA clamps to the same bound.
+	var/milla_max_tick_time = 0.25 SECONDS
+	/// The game time, in seconds, the last spawned MILLA tick covers.
+	var/last_milla_tick_seconds = 0
 
-	/// How long we took for a full pass through the subsystem. Custom-tracked version of `cost`.
+	/// How long we took for a full pass through the subsystem. Custom-tracked version of `cost`, shown in the SS cost as CY.
 	var/datum/resumable_cost_counter/cost_full = new()
+	/// DM cost in ms per game second (per real second while the server keeps up), summed over one machinery_wait window. Exported by get_metrics() and shown first in the SS cost.
+	var/datum/windowed_cost_counter/cost_per_second = new()
 	/// How long we spent sleeping while waiting for MILLA to finish the last tick, shown in SS Info's C block as ZZZ.
 	var/datum/resumable_cost_counter/time_slept = new()
 	/// The cost of a pass through bound gas mixtures, shown in SS Info's C block as BM.
@@ -48,12 +86,12 @@ SUBSYSTEM_DEF(air)
 	var/datum/resumable_cost_counter/cost_windy_tiles = new()
 	/// The cost of a pass through pipenets, shown in SS Info's C block as PN.
 	var/datum/resumable_cost_counter/cost_pipenets = new()
-	/// The cost of a pass through building pipenets, shown in SS Info's C block as DPN.
-	var/datum/resumable_cost_counter/cost_pipenets_to_build = new()
 	/// The cost of a pass through atmos machinery, shown in SS Info's C block as AM.
 	var/datum/resumable_cost_counter/cost_atmos_machinery = new()
 	/// The cost of a pass through loading pressure tiles, shown in SS Info's C block as PT.
 	var/datum/resumable_cost_counter/cost_pressure_tiles = new()
+	/// The cost of the fire effects run while the MILLA tick runs, shown in SS Info's C block as FX.
+	var/datum/resumable_cost_counter/cost_deferred_effects = new()
 
 	/// The set of current bound mixtures. Shown in SS Info as BM:x+y, where x is the length at the start of the most recent processing, and y is the number of mixtures that have been added during processing.
 	var/list/bound_mixtures = list()
@@ -69,8 +107,15 @@ SUBSYSTEM_DEF(air)
 	var/hotspot_count = 0
 	/// The length of the most recent windy tiles list, shown in SS Info as WT.
 	var/windy_tile_count = 0
-	/// The set of pipenets that need to be built. Length shown in SS Info as PTB.
-	var/list/pipenets_to_build = list()
+	/// How many times an air alarm tripped from its watched tile on a machinery cycle, shown in SS Info as AT. See check_alarm_pressures().
+	var/alarm_pressure_trips = 0
+	/// The trip table alarms_to_trip() walks, kept by update_alarm_trip_table(): three lists in step, one entry per air alarm with a watched tile, so the walk reads an alarm only when its tile's pressure is under the minimum.
+	/// The trip table's alarms.
+	var/list/alarm_trip_alarms = list()
+	/// The trip table's index of each alarm's tile pressure in `watched_tiles`.
+	var/list/alarm_trip_pressure_indexes = list()
+	/// The trip table's pressure hazard minimum of each alarm, `TLV[TLV_PRESSURE].min2`, or -1 for an alarm with no pressure limit, which never trips.
+	var/list/alarm_trip_minimums = list()
 	/// The set of active pipenets. Length shown in SS Info as PN.
 	var/list/pipenets = list()
 	/// The set of active atmos machinery. Length shown in SS Info as AM.
@@ -88,6 +133,35 @@ SUBSYSTEM_DEF(air)
 
 	var/list/atmos_gen
 
+	/**
+	 * The pressure and gases of every watched tile, straight from MILLA. Only set while atmos machinery is processing.
+	 *
+	 * Watched tiles let DM code check a tile's air without reading it. Reading a tile with get_air() copies all of its
+	 * gases out of MILLA, one call per tile. Instead, MILLA keeps a list of watched tiles and returns a short summary
+	 * of every one of them in a single call: MILLA_WATCHED_TILE_SIZE numbers per tile, at the MILLA_WATCHED_* indexes.
+	 * Today that is the pressure, a bitmask of the gases present (MILLA_WATCHED_GAS_BIT()) and the summed moles of
+	 * the gases a mapped scrubber filters (MILLA_WATCHED_SCRUB_MOLES).
+	 *
+	 * How to use it, as /obj/machinery/atmospherics/unary/proc/watched_tile_value() does for vents and scrubbers:
+	 * 1. Call watch_tile(T) once and keep the offset it returns. Call unwatch_tile(offset) when you stop caring
+	 *    about the tile: in Destroy(), and before watching another tile when you move.
+	 * 2. Read `watched_tiles[offset + MILLA_WATCHED_PRESSURE]` and the like, only while this list is set.
+	 *
+	 * What the summary can't tell you, so fall back to a normal read:
+	 * - The list is null outside SSAIR_ATMOSMACHINERY, and becomes null again on any watch_tile() or unwatch_tile(),
+	 *   because MILLA reuses freed slots. A tile watched now shows up in the next fetch.
+	 * - A pressure below 0 means MILLA doesn't have the tile. Its gas bitmask then has every bit set, and its
+	 *   scrubbed moles are the largest number MILLA can send.
+	 * - The summary is MILLA's air from the end of its last tick. If DM code already read or changed the tile this tick
+	 *   (`T.bound_air.lastread >= milla_tick`), the DM copy is newer and the summary is out of date. A read made while
+	 *   the tick ran is stamped `milla_tick - 0.5`: it holds the air from before the tick, so it doesn't count.
+	 * - Space turfs keep their own air and are never in MILLA.
+	 *
+	 * To add a value: add it to summarize_watched_tile() and WATCHED_TILE_SIZE in rust/src/milla,
+	 * then a MILLA_WATCHED_* index and MILLA_WATCHED_TILE_SIZE in code/__DEFINES/atmospherics.dm, in the same order.
+	 */
+	var/list/watched_tiles
+
 	/// A list of atmos machinery to set up in Initialize.
 	var/list/machinery_to_construct = list()
 
@@ -98,7 +172,7 @@ SUBSYSTEM_DEF(air)
 	var/list/currentrun = list()
 
 	/// Which step we're currently on, used to let us resume if our time budget elapses.
-	var/currentpart = SSAIR_DEFERREDPIPENETS
+	var/currentpart = SSAIR_PIPENETS
 
 	/// Is MILLA currently idle? TRUE if the MILLA tick has finished, meaning data is fresh and changes can be made. FALSE if MILLA is currently running a tick, meaning data is from last tick and changes cannot be made.
 	var/milla_idle = TRUE
@@ -128,6 +202,24 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
+	// Wind push settings, copied from the config at the start of each air cycle.
+	var/air_push_force_scale = AIR_PUSH_FORCE_SCALE_DEFAULT
+	var/air_push_r_sound = AIR_PUSH_R_SOUND_DEFAULT
+	var/air_push_r_stagger = AIR_PUSH_R_STAGGER_DEFAULT
+	var/air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
+	var/air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT
+	/// Wind throws per game second.
+	var/air_push_throw_cap = AIR_PUSH_THROW_CAP_DEFAULT
+	/// Wind throws still allowed; refilled at air_push_throw_cap per game second when a cycle's interesting-tiles stage starts, not when a paused stage resumes.
+	var/air_push_throw_budget = 0
+	/// The world.time of the last refill of air_push_throw_budget.
+	var/air_push_throw_refill_time = 0
+
+#ifdef UNIT_TESTS
+	/// Interesting-tile entries that unit tests add to every cycle's list from MILLA, in its flat layout.
+	var/list/test_interesting_tiles = list()
+#endif
+
 	/// List of gas string -> initial MILLA air row of `/turf/proc/Initialize_Atmos`: the 21 gas amounts, then the string's temperature. Read-only once built.
 	var/list/initial_air_rows = list()
 
@@ -151,8 +243,37 @@ SUBSYSTEM_DEF(air)
 		return "[round(ongoing_ms, 1)]+"
 	return "[round(last_complete_ms, 1)]"
 
+/// A cost counter that sums costs over a window of game time and reports them per game second.
+/datum/windowed_cost_counter
+	/// Cost added since the current window opened, in ms.
+	var/window_ms = 0
+	/// Game time the current window opened at; null until the first mark().
+	var/window_start = null
+	/// A window closes at the first mark() at least this long after it opened, in deciseconds.
+	var/min_window = 1 SECONDS
+	/// Cost of the last closed window, in ms per game second.
+	var/ms_per_second = 0
+
+/// Adds `cost_ms` to the current window.
+/datum/windowed_cost_counter/proc/add(cost_ms)
+	window_ms += cost_ms
+
+/// Call at the start of each cycle with world.time. Closes the window once it has lasted min_window, dividing by the game time it actually spanned.
+/datum/windowed_cost_counter/proc/mark(now)
+	if(isnull(window_start))
+		window_start = now
+		window_ms = 0
+		return
+	var/window_length = now - window_start
+	if(window_length < min_window)
+		return
+	ms_per_second = window_ms * (1 SECONDS / window_length)
+	window_ms = 0
+	window_start = now
+
+/// Callers append "ms", so this reads as "<ms per game second>ms/s, CY <ms of the last cycle>ms".
 /datum/controller/subsystem/air/get_cost()
-	return cost_full.to_string()
+	return "[round(cost_per_second.ms_per_second, 1)]ms/s, CY [cost_full.to_string()]"
 
 /datum/controller/subsystem/air/get_stat_details()
 	var/list/msg = list()
@@ -164,9 +285,9 @@ SUBSYSTEM_DEF(air)
 	msg += "HS:[cost_hotspots.to_string()]|"
 	msg += "WT:[cost_windy_tiles.to_string()]|"
 	msg += "PN:[cost_pipenets.to_string()]|"
-	msg += "PTB:[cost_pipenets_to_build.to_string()]|"
 	msg += "AM:[cost_atmos_machinery.to_string()]|"
-	msg += "PT:[cost_pressure_tiles.to_string()]"
+	msg += "PT:[cost_pressure_tiles.to_string()]|"
+	msg += "FX:[cost_deferred_effects.to_string()]"
 	msg += "} "
 	msg += "BM:[original_bound_mixtures]+[added_bound_mixtures]|"
 	msg += "IT:[interesting_tile_count]|"
@@ -174,6 +295,8 @@ SUBSYSTEM_DEF(air)
 	msg += "WT:[windy_tile_count]|"
 	msg += "PN:[length(pipenets)]|"
 	msg += "AM:[length(atmos_machinery)]|"
+	msg += "AT:[alarm_pressure_trips]|"
+	msg += "FX:[deferred_effect_count]|"
 	return msg.Join("")
 
 /datum/controller/subsystem/air/get_metrics()
@@ -183,7 +306,12 @@ SUBSYSTEM_DEF(air)
 	cust["hotspots"] = hotspot_count
 	cust["windy turfs"] = windy_tile_count
 	cust["milla tick ms"] = cost_milla_tick
-	.["cost"] = cost_full.last_complete_ms
+	// Read from MILLA's atomics, so no wait on a running tick. Vent times on live are judged from these.
+	var/list/air_model = get_milla_air_model()
+	cust["milla vent conductance"] = air_model[2]
+	cust["milla flux fallbacks"] = air_model[3]
+	cust["milla tick game s"] = air_model[4]
+	.["cost"] = cost_per_second.ms_per_second
 	.["custom"] = cust
 
 /datum/controller/subsystem/air/Initialize()
@@ -196,12 +324,12 @@ SUBSYSTEM_DEF(air)
 	atmos_handbooks_init()
 	for(var/obj/machinery/atmospherics/atmos_machine in machinery_to_construct)
 		atmos_machine.initialize_atmos_network()
+	send_milla_config()
 
 	in_milla_safe_code = FALSE
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/air/Recover()
-	pipenets_to_build = SSair.pipenets_to_build
 	pipenets = SSair.pipenets
 	atmos_machinery = SSair.atmos_machinery
 	machinery_to_construct = SSair.machinery_to_construct
@@ -209,34 +337,76 @@ SUBSYSTEM_DEF(air)
 	currentrun = SSair.currentrun
 	currentpart = SSair.currentpart
 	milla_idle = SSair.milla_idle
+	last_milla_spawn = SSair.last_milla_spawn
 	hotspots = SSair.hotspots
+	// Cut off in its hotspot stage, the old SSair holds the tiles it already went through in new_hotspots, not in hotspots.
+	if(SSair.currentpart == SSAIR_HOTSPOTS && length(SSair.new_hotspots))
+		hotspots = (hotspots || list()) | SSair.new_hotspots
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
+	alarm_trip_alarms = SSair.alarm_trip_alarms
+	alarm_trip_pressure_indexes = SSair.alarm_trip_pressure_indexes
+	alarm_trip_minimums = SSair.alarm_trip_minimums
+	deferred_hot = SSair.deferred_hot
+	deferred_exposures = SSair.deferred_exposures
+	deferred_visuals = SSair.deferred_visuals
+	effect_clock = SSair.effect_clock
+	next_machinery_run = SSair.next_machinery_run
+	machinery_tick = SSair.machinery_tick
+	milla_tick = SSair.milla_tick
+	// A cycle cut off in its effects stage finishes them before the next cycle starts; any other cycle starts afresh.
+	in_cycle = SSair.in_cycle && SSair.currentpart == SSAIR_EFFECTS
 
 /datum/controller/subsystem/air/pause()
 	was_paused = TRUE
 	return ..()
 
 /datum/controller/subsystem/air/Shutdown()
-	while(!milla_idle)
-		sleep(1)
+	stop_milla()
 	return ..()
 
+/// Stops atmos and waits for the running MILLA tick to call back. BYOND unloads rustlibs when the world stops or reboots,
+/// and a MILLA thread still in its tick then crashes the server. Gives up after `give_up_after` of real time.
+/datum/controller/subsystem/air/proc/stop_milla(give_up_after = 10 SECONDS)
+	can_fire = FALSE
+	var/give_up_at = REALTIMEOFDAY + give_up_after
+	// SS_NO_FIRE means MILLA crashed: milla_tick_error() never sets milla_idle, and that tick is already over.
+	while(!milla_idle && !(ss_flags & SS_NO_FIRE) && REALTIMEOFDAY < give_up_at)
+		stoplag()
+	// The tick thread still has to get back out of milla_tick_finished().
+	stoplag()
+
 /datum/controller/subsystem/air/fire(resumed = 0)
+	// The effects a cycle put off past its MILLA spawn need no MILLA access, so they run while the tick does. The next cycle waits for them.
+	if(in_cycle && currentpart == SSAIR_EFFECTS)
+		process_deferred_effects()
+		return
 	// All atmos stuff assumes MILLA is synchronous. Ensure it actually is.
 	var/now = world.timeofday + (world.tick_lag * world.tick_usage) / 100
 	var/elapsed = now - last_complete_tick
-	if(!milla_idle || length(sleepers) || (elapsed >= 0 && elapsed < self_wait))
+	if(!milla_idle || length(sleepers) || (!in_cycle && world.time - last_tick_start < self_wait))
 		return
 
-	if(last_tick_start <= last_complete_tick)
-		last_tick_start = now
+	if(!in_cycle)
+		in_cycle = TRUE
+		last_tick_start = world.time
 		time_slept.record_progress(max(0, elapsed) * 100, TRUE)
+		var/game_now = world.time
+		cost_per_second.mark(game_now)
+		machinery_this_cycle = game_now >= next_machinery_run
+		if(machinery_this_cycle)
+			// Carry the remainder so the average is one pass per machinery_wait; after a stall, at most one pass is owed.
+			next_machinery_run = max(next_machinery_run + machinery_wait, game_now)
+			machinery_tick++
+		// The same rule for the hot tiles, each in its own phase: a stalled cycle takes the oldest window still owed, the next one the current window.
+		effect_clock = max(game_now - machinery_wait, min(game_now, effect_clock + machinery_wait))
 
 		// Run the sleepless callbacks again in case more showed up since on_milla_tick_finished()
 		run_sleepless_callbacks()
 
 	fire_sleepless(resumed || was_paused)
+	if(currentpart == SSAIR_EFFECTS && state != SS_PAUSED && state != SS_PAUSING)
+		process_deferred_effects()
 
 /datum/controller/subsystem/air/proc/fire_sleepless(resumed)
 	// Any proc that wants MILLA to be synchronous should not sleep.
@@ -246,20 +416,11 @@ SUBSYSTEM_DEF(air)
 
 	var/timer = TICK_USAGE_REAL
 
-	if(currentpart == SSAIR_DEFERREDPIPENETS || !resumed)
-		timer = TICK_USAGE_REAL
-
-		build_pipenets(resumed)
-
-		cost_pipenets_to_build.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), state != SS_PAUSED && state != SS_PAUSING)
-		cost_full.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), FALSE)
-		if(state == SS_PAUSED || state == SS_PAUSING)
-			in_milla_safe_code = FALSE
-			return
-		resumed = 0
-		currentpart = SSAIR_PIPENETS
-
 	if(currentpart == SSAIR_PIPENETS || !resumed)
+		// A fresh fire, or a cycle not yet past its first stage, starts at the first stage this cycle runs
+		currentpart = machinery_this_cycle ? SSAIR_PIPENETS : SSAIR_INTERESTING_TILES
+
+	if(machinery_this_cycle && (currentpart == SSAIR_PIPENETS || !resumed))
 		timer = TICK_USAGE_REAL
 
 		process_pipenets(resumed)
@@ -275,7 +436,15 @@ SUBSYSTEM_DEF(air)
 	if(currentpart == SSAIR_ATMOSMACHINERY)
 		timer = TICK_USAGE_REAL
 
+		// Fetched again every time we come back here, other things may have changed tiles while we were paused.
+		watched_tiles = get_watched_atmos_tiles()
+		if(!islist(watched_tiles))
+			watched_tiles = null
+		// Once per machinery cycle: a resumed stage fetched again, but its alarms were checked on the first try.
+		if(!resumed && watched_tiles)
+			check_alarm_pressures(watched_tiles)
 		process_atmos_machinery(resumed)
+		watched_tiles = null
 
 		cost_atmos_machinery.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), state != SS_PAUSED && state != SS_PAUSING)
 		cost_full.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), FALSE)
@@ -351,38 +520,98 @@ SUBSYSTEM_DEF(air)
 		currentpart = SSAIR_MILLA_TICK
 
 	if(currentpart == SSAIR_MILLA_TICK)
+		// The MC resumes a paused fire without checking can_fire, so a stopped SSair could spawn the tick stop_milla() is waiting out.
+		if(!can_fire)
+			// A re-enabled SSair goes straight to the spawn on its next fire, not back to the first stage.
+			was_paused = TRUE
+			in_milla_safe_code = FALSE
+			return
 		timer = TICK_USAGE_REAL
 
-		spawn_milla_tick_thread()
+		var/tick_seconds = milla_tick_seconds(world.time)
+		last_milla_spawn = world.time
+		last_milla_tick_seconds = tick_seconds
+		spawn_milla_tick_thread(tick_seconds)
 		milla_tick++
 		milla_idle = FALSE
 
 		cost_milla_tick = MC_AVERAGE(cost_milla_tick, get_milla_tick_time())
 		cost_full.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), FALSE)
-		if(state == SS_PAUSED || state == SS_PAUSING)
-			in_milla_safe_code = FALSE
-			return
-		resumed = 0
+		// Set before any pause check: a cycle resumed after its spawn goes on with its effects and never spawns twice.
+		currentpart = SSAIR_EFFECTS
+		deferred_effect_count = length(deferred_hot) / 2 + length(deferred_exposures) + length(deferred_visuals)
 
-	currentpart = SSAIR_DEFERREDPIPENETS
-	last_complete_tick = world.timeofday + (world.tick_lag * world.tick_usage) / 100
-	cost_full.record_progress(0, TRUE)
 	in_milla_safe_code = FALSE
 
-/datum/controller/subsystem/air/proc/build_pipenets(resumed = 0)
-	if(!resumed)
-		src.currentrun = pipenets_to_build.Copy()
-	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-	while(length(currentrun))
-		var/obj/machinery/atmospherics/atmos_machine = currentrun[length(currentrun)]
-		currentrun.len--
-		if(atmos_machine)
-			atmos_machine.build_network(remove_deferral = TRUE)
-		else
-			pipenets_to_build.Remove(atmos_machine)
+/**
+ * Runs the fire effects process_interesting_tiles() and process_hotspots() put off, while the MILLA tick this cycle spawned runs,
+ * then ends the cycle. They take their data from the cycle's MILLA records and hotspot vars, set before the spawn.
+ *
+ * This is not MILLA-safe code. Every tile air write in DM goes through a /datum/milla_safe, which SSair.synchronize() holds
+ * until MILLA is idle, or through a bound mixture, whose set_dirty() asserts MILLA-safe code. So these effects cannot write
+ * tile air while MILLA ticks: their writes wait for the tick, as writes from any other code outside SSair do.
+ */
+/datum/controller/subsystem/air/proc/process_deferred_effects()
+	var/timer = TICK_USAGE_REAL
+	var/finished = run_deferred_effects()
+	cost_deferred_effects.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), finished)
+	cost_full.record_progress(TICK_DELTA_TO_MS(TICK_USAGE_REAL - timer), finished)
+	if(!finished)
+		return
+	cost_per_second.add(cost_full.last_complete_ms)
+	was_paused = FALSE
+	currentpart = SSAIR_PIPENETS
+	in_cycle = FALSE
+	last_complete_tick = world.timeofday + (world.tick_lag * world.tick_usage) / 100
+
+/// Pops and runs the put-off effects. Returns FALSE when the MC pauses it before all are done, TRUE when none are left.
+/datum/controller/subsystem/air/proc/run_deferred_effects()
+	var/list/hot = deferred_hot
+	while(length(hot))
+		var/temperature = hot[length(hot)]
+		var/turf/turf = hot[length(hot) - 1]
+		hot.len -= 2
+		turf.temperature_expose(temperature)
+		var/radiated_temperature = temperature * FIRE_SPREAD_RADIOSITY_SCALE
+		for(var/direction in GLOB.cardinal)
+			var/turf/simulated/wall/wall = get_step(turf, direction)
+			if(istype(wall))
+				wall.adjacent_fire_act(radiated_temperature)
+
+		for(var/atom/movable/item in turf)
+			if(item.cares_about_temperature || !isnull(item.reagents))
+				item.temperature_expose(temperature, CELL_VOLUME)
 		if(MC_TICK_CHECK)
-			return
+			return FALSE
+
+	var/list/exposures = deferred_exposures
+	while(length(exposures))
+		var/obj/effect/hotspot/hotspot = exposures[length(exposures)]
+		exposures.len--
+		if(!QDELETED(hotspot))
+			hotspot.perform_exposure()
+		if(MC_TICK_CHECK)
+			return FALSE
+
+	var/list/visuals = deferred_visuals
+	while(length(visuals))
+		var/obj/effect/hotspot/hotspot = visuals[length(visuals)]
+		visuals.len--
+		if(!QDELETED(hotspot))
+			hotspot.update_visuals(hotspot.fuel_burnt)
+		if(MC_TICK_CHECK)
+			return FALSE
+	return TRUE
+
+/// The game time, in seconds, a MILLA tick spawned at `now` covers: the game time since the last spawn (world.time, not wall-clock time, so air keeps pace with the rest of the game while the server lags), at least one server tick and at most milla_max_tick_time. The first tick covers one self_wait.
+/datum/controller/subsystem/air/proc/milla_tick_seconds(now)
+	if(isnull(last_milla_spawn))
+		return self_wait / (1 SECONDS)
+	return clamp(now - last_milla_spawn, world.tick_lag, milla_max_tick_time) / (1 SECONDS)
+
+/// Sends MILLA the air settings from the config.
+/datum/controller/subsystem/air/proc/send_milla_config()
+	set_milla_vent_conductance(CONFIG_GET(number/milla_vent_conductance))
 
 /datum/controller/subsystem/air/proc/process_pipenets(resumed = 0)
 	if(!resumed)
@@ -399,6 +628,51 @@ SUBSYSTEM_DEF(air)
 		if(MC_TICK_CHECK)
 			return
 
+/// Trips each air alarm whose watched tile is under its pressure hazard minimum, as its own process() would on SSmachines
+/// up to 2 seconds later. Runs before the machines, so no watch_tile() has dropped the list yet. Stops when the tick's budget
+/// is spent: the alarms left untripped are checked again on the next machinery cycle, and their own process() still trips them.
+/datum/controller/subsystem/air/proc/check_alarm_pressures(list/watched)
+	for(var/obj/machinery/alarm/alarm as anything in alarms_to_trip(watched, alarm_trip_alarms, alarm_trip_pressure_indexes, alarm_trip_minimums))
+		alarm_pressure_trips++
+		// apply_mode() and firealert() send signals and start the firelocks, which may sleep.
+		INVOKE_ASYNC(alarm, TYPE_PROC_REF(/obj/machinery/alarm, pressure_hazard))
+		// Not MC_TICK_CHECK: a pause would resume the stage with `resumed` set, which skips this check.
+		if(TICK_CHECK)
+			break
+
+/// The alarms in a trip table (see `alarm_trip_alarms`) that watched_pressure_trips() says to trip on `watched`, or null
+/// for none. Runs every machinery cycle over every watched alarm, so the common case (pressure fine) is rejected from
+/// the table's lists alone, without reading the alarm. The proc still checks everything with the live limits: these
+/// checks only skip alarms it would refuse.
+/datum/controller/subsystem/air/proc/alarms_to_trip(list/watched, list/alarms, list/pressure_indexes, list/minimums)
+	for(var/i in 1 to length(alarms))
+		var/pressure = watched[pressure_indexes[i]]
+		if(pressure < 0 || pressure >= minimums[i])
+			continue
+		var/obj/machinery/alarm/alarm = alarms[i]
+		if(alarm.mode == AALARM_MODE_FILTERING && alarm.watched_pressure_trips(watched))
+			LAZYADD(., alarm)
+
+/// Puts `alarm` in the trip table with its current watched tile and pressure minimum, or takes it out when it watches
+/// no tile. Call after the alarm's `watched_offset` or `TLV` changes, and from its Destroy().
+/datum/controller/subsystem/air/proc/update_alarm_trip_table(obj/machinery/alarm/alarm)
+	var/position = alarm_trip_alarms.Find(alarm)
+	if(isnull(alarm.watched_offset))
+		if(position)
+			alarm_trip_alarms.Cut(position, position + 1)
+			alarm_trip_pressure_indexes.Cut(position, position + 1)
+			alarm_trip_minimums.Cut(position, position + 1)
+		return
+	if(!position)
+		alarm_trip_alarms += alarm
+		alarm_trip_pressure_indexes += 0
+		alarm_trip_minimums += 0
+		position = length(alarm_trip_alarms)
+	alarm_trip_pressure_indexes[position] = alarm.watched_offset + MILLA_WATCHED_PRESSURE
+	var/datum/tlv/pressure_tlv = alarm.TLV[TLV_PRESSURE]
+	// -1 never trips
+	alarm_trip_minimums[position] = pressure_tlv ? pressure_tlv.min2 : -1
+
 /datum/controller/subsystem/air/proc/process_atmos_machinery(resumed = 0)
 	var/seconds = wait * 0.1
 
@@ -409,13 +683,20 @@ SUBSYSTEM_DEF(air)
 	var/list/currentrun = src.currentrun
 	//var/list/supermatters = list()
 
-	while(length(currentrun))
-		var/obj/machinery/atmospherics/atmos_machine = currentrun[length(currentrun)]
-		currentrun.len--
+	// Runs from the last machine to the first and checks the tick every 8 machines.
+	// A pause drops the machines already run, so a resumed run starts at the next one.
+	for(var/i = length(currentrun); i > 0; i--)
+		var/obj/machinery/atmospherics/atmos_machine = currentrun[i]
 
 		if(!atmos_machine || (atmos_machine.process_atmos(seconds) == PROCESS_KILL))
 			atmos_machinery.Remove(atmos_machine)
 
+		if(!(i & 7) && MC_TICK_CHECK)
+			currentrun.len = i - 1
+			return
+	if(length(currentrun))
+		// Later stages reuse currentrun.
+		currentrun.len = 0
 		if(MC_TICK_CHECK)
 			return
 	//TODO refactor with two lists
@@ -449,9 +730,21 @@ SUBSYSTEM_DEF(air)
 
 /datum/controller/subsystem/air/proc/process_interesting_tiles(resumed = 0)
 	if(!resumed)
+		load_air_push_config()
+		refill_air_push_throws(world.time)
 		// Fetch the list of interesting tiles from MILLA.
 		src.currentrun = get_interesting_atmos_tiles()
+#ifdef UNIT_TESTS
+		src.currentrun += test_interesting_tiles
+#endif
 		interesting_tile_count = length(src.currentrun) / MILLA_INTERESTING_TILE_SIZE
+	// Air spread, wind and display updates follow the cycle; the other per-tile effects keep the machinery timer's rate per game second.
+	// Halon resin is the exception: MILLA keeps its flag for one tick only, and resin spawns only where no foam is yet.
+	// HOT effects and condensation run every cycle, but each tile takes them once per machinery_wait, in the cycles its phase falls in; see AIR_EFFECT_WINDOW.
+	// Condensation, like resin, can be flagged for a single tick, since the tick that flags it also removes the excess vapor.
+	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND | MILLA_INTERESTING_REASON_CREATE_RESIN | MILLA_INTERESTING_REASON_HOT | MILLA_INTERESTING_REASON_CONDENSATION)
+	var/effect_now = effect_clock
+	var/effect_wait = machinery_wait
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
@@ -464,7 +757,7 @@ SUBSYSTEM_DEF(air)
 				return
 			continue
 
-		var/reasons = currentrun[offset + MILLA_INDEX_INTERESTING_REASONS]
+		var/reasons = currentrun[offset + MILLA_INDEX_INTERESTING_REASONS] & kept_reasons
 
 		// Bind the MILLA tile we got, if needed.
 		if(reasons & MILLA_INTERESTING_REASON_DISPLAY)
@@ -484,7 +777,8 @@ SUBSYSTEM_DEF(air)
 		if(reasons & MILLA_INTERESTING_REASON_CONDENSATION)
 			var/turf/simulated/simulated_turf = turf
 			var/temperature = currentrun[offset + MILLA_INDEX_TEMPERATURE]
-			if(temperature < WATER_VAPOR_CONDENSATION_POINT && istype(simulated_turf))
+			if(temperature < WATER_VAPOR_CONDENSATION_POINT && istype(simulated_turf) && AIR_EFFECT_DUE(simulated_turf, simulated_turf.condensation_effect_time, effect_now, effect_wait))
+				simulated_turf.condensation_effect_time = effect_now
 				simulated_turf.MakeSlippery(temperature > WATER_VAPOR_DEPOSITION_POINT ? TURF_WET_WATER : TURF_WET_ICE, 7.9 SECONDS, randfloat(7.9 SECONDS, 8.2 SECONDS))
 				simulated_turf.wash_tg(CLEAN_WASH | CLEAN_RAD, TRUE)
 
@@ -516,11 +810,15 @@ SUBSYSTEM_DEF(air)
 			var/hotspot_volume = currentrun[offset + MILLA_INDEX_HOTSPOT_VOLUME]
 
 			var/turf/simulated/simulated_turf = turf
-			if(istype(simulated_turf))
-				if(isnull(simulated_turf.active_hotspot))
-					// Wasn't an active hotspot before, add it.
-					hotspots += simulated_turf
-				else
+			// Wasn't an active hotspot before, add it if something burnt here.
+			// MILLA also reports tiles that are only hot, and update_hotspot() would drop those again without making a hotspot.
+			// Gated on the hotspot's own window, not the tile's HOT pass: a tile that was only hot earlier in this window still gets its hotspot when it starts burning.
+			// process_hotspots() runs this window's update for an added tile in the same cycle, which keeps a second add out of the window.
+			if(istype(simulated_turf) && isnull(simulated_turf.active_hotspot) && fuel_burnt >= 0.001 && AIR_EFFECT_DUE(simulated_turf, simulated_turf.hotspot_effect_time, effect_now, effect_wait))
+				hotspots += simulated_turf
+			if(istype(simulated_turf) && AIR_EFFECT_DUE(simulated_turf, simulated_turf.air_effect_time, effect_now, effect_wait))
+				simulated_turf.air_effect_time = effect_now
+				if(!isnull(simulated_turf.active_hotspot))
 					var/obj/effect/hotspot/active_hotspot = simulated_turf.active_hotspot
 					active_hotspot.temperature = temperature
 					active_hotspot.fuel_burnt = fuel_burnt
@@ -533,20 +831,14 @@ SUBSYSTEM_DEF(air)
 						active_hotspot.volume = CELL_VOLUME
 					active_hotspot.coldfire_possible = !!currentrun[offset + MILLA_INDEX_FREON]
 
-				turf.temperature_expose(temperature)
-				var/radiated_temperature = temperature * FIRE_SPREAD_RADIOSITY_SCALE
-				for(var/direction in GLOB.cardinal)
-					var/turf/simulated/wall/wall = get_step(turf, direction)
-					if(istype(wall))
-						wall.adjacent_fire_act(radiated_temperature)
-
-				for(var/atom/movable/item in turf)
-					if(item.cares_about_temperature || !isnull(item.reagents))
-						item.temperature_expose(temperature, CELL_VOLUME)
+				// The exposure of the tile, its walls and its contents runs while the MILLA tick runs; see process_deferred_effects().
+				deferred_hot.Add(turf, temperature)
 
 		if(reasons & MILLA_INTERESTING_REASON_WIND)
 			var/x_flow = currentrun[offset + MILLA_INDEX_AIRFLOW_X]
 			var/y_flow = currentrun[offset + MILLA_INDEX_AIRFLOW_Y]
+			// The gas amount comes with the record, so neither the push nor the wind effect reads the tile's air again.
+			var/wind_strength = (x_flow * x_flow + y_flow * y_flow) * MOLES_CELLSTANDARD / max(MILLA_RECORD_TOTAL_MOLES(currentrun, offset), AIR_PUSH_MOLES_MIN)
 
 			var/turf/simulated/simulated_turf = turf
 			if(istype(simulated_turf))
@@ -556,7 +848,8 @@ SUBSYSTEM_DEF(air)
 				simulated_turf.wind_tick = milla_tick
 				simulated_turf.wind_x = x_flow
 				simulated_turf.wind_y = y_flow
-			turf.high_pressure_movements(x_flow, y_flow)
+				simulated_turf.wind_strength = wind_strength
+			turf.high_pressure_movements(x_flow, y_flow, wind_strength)
 
 		currentrun.len -= MILLA_INTERESTING_TILE_SIZE
 		if(MC_TICK_CHECK)
@@ -569,9 +862,13 @@ SUBSYSTEM_DEF(air)
 		hotspot_count = length(src.currentrun)
 
 	var/update_interval = max(1, floor(hotspot_count / 1000))
+	var/effect_now = effect_clock
+	var/effect_wait = machinery_wait
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	var/list/new_hotspots = src.new_hotspots
+	// update_hotspot() puts each hotspot's exposure and visual update off until the MILLA tick runs.
+	deferring_effects = TRUE
 	while(length(currentrun))
 		var/turf/simulated/simulated_turf = currentrun[length(currentrun)]
 
@@ -579,21 +876,56 @@ SUBSYSTEM_DEF(air)
 			currentrun.len--
 			continue
 
-		if(simulated_turf.update_hotspot(update_interval))
-			// Is still a hotspot, keep it.
+		// Each hotspot updates once per machinery_wait, in the cycles its tile's phase falls in, as its HOT effects do.
+		if(!AIR_EFFECT_DUE(simulated_turf, simulated_turf.hotspot_effect_time, effect_now, effect_wait))
 			new_hotspots += simulated_turf
+		else
+			simulated_turf.hotspot_effect_time = effect_now
+			if(simulated_turf.update_hotspot(update_interval))
+				// Is still a hotspot, keep it.
+				new_hotspots += simulated_turf
 
 		currentrun.len--
 
 		if(MC_TICK_CHECK)
+			deferring_effects = FALSE
 			return
 
+	deferring_effects = FALSE
 	hotspots = new_hotspots
+
+/// Adds the wind throws allowed since the last refill at `now`, air_push_throw_cap per game second, keeping at most AIR_PUSH_THROW_CARRY worth and never less than one throw.
+/datum/controller/subsystem/air/proc/refill_air_push_throws(now)
+	var/carry = air_push_throw_cap > 0 ? max(1, air_push_throw_cap * AIR_PUSH_THROW_CARRY / (1 SECONDS)) : 0
+	air_push_throw_budget = min(air_push_throw_budget + air_push_throw_cap * (now - air_push_throw_refill_time) / (1 SECONDS), carry)
+	air_push_throw_refill_time = now
+
+/// Copies the wind push settings from the config, so the push does not look them up per atom.
+/datum/controller/subsystem/air/proc/load_air_push_config()
+	air_push_force_scale = CONFIG_GET(number/air_push_force_scale)
+	air_push_r_sound = CONFIG_GET(number/air_push_r_sound)
+	air_push_r_stagger = CONFIG_GET(number/air_push_r_stagger)
+	air_push_r_slip = CONFIG_GET(number/air_push_r_slip)
+	air_push_r_throw = CONFIG_GET(number/air_push_r_throw)
+	air_push_throw_cap = CONFIG_GET(number/air_push_throw_cap)
+
+#ifdef UNIT_TESTS
+/// Whether SSair is in a stage that reads windy tiles' air for the wind (interesting tiles or windy tiles); the stage defines are undefined outside this file.
+/datum/controller/subsystem/air/proc/in_wind_stage()
+	return state == SS_RUNNING && (currentpart == SSAIR_INTERESTING_TILES || currentpart == SSAIR_WINDY_TILES)
+
+/// Puts SSair in a cycle at its MILLA spawn part, so the next `fire(TRUE)` goes straight to the spawn. Returns FALSE if a sleeping callback would make that fire return before the spawn.
+/datum/controller/subsystem/air/proc/enter_milla_spawn_part()
+	in_cycle = TRUE
+	currentpart = SSAIR_MILLA_TICK
+	return !length(sleepers)
+#endif
 
 /datum/controller/subsystem/air/proc/process_windy_tiles(resumed = 0)
 	if(!resumed)
 		src.currentrun = windy_tiles
 		new_windy_tiles = list()
+		windy_tile_count = length(windy_tiles)
 	//cache for sanic speed (lists are references anyways)
 	var/list/currentrun = src.currentrun
 	while(length(currentrun))
@@ -784,7 +1116,7 @@ SUBSYSTEM_DEF(air)
 		CHECK_TICK
 
 	for(var/obj/machinery/atmospherics/AM as anything in atmos_machines)
-		AM.build_network(remove_deferral = TRUE)
+		AM.build_network()
 		CHECK_TICK
 
 /datum/controller/subsystem/air/proc/bind_turf(turf/tile, list/milla_tile = null)
@@ -795,9 +1127,21 @@ SUBSYSTEM_DEF(air)
 		milla_tile = new/list(MILLA_TILE_SIZE)
 		get_tile_atmos(tile, milla_tile)
 	turf_air.copy_from_milla(milla_tile)
-	turf_air.lastread = src.milla_tick
+	// A bind while a MILLA tick runs holds air from before the tick, so it is stamped half a tick back, as in /turf/proc/get_air().
+	turf_air.lastread = milla_idle ? milla_tick : milla_tick - 0.5
 	turf_air.dirty = FALSE
 	turf_air.synchronized = FALSE
+
+/// Asks MILLA to put this tile in watched_tiles. Returns where its values start in that list, minus one.
+/datum/controller/subsystem/air/proc/watch_tile(turf/T)
+	// MILLA reuses slots, so what we fetched for this run can't be trusted any more.
+	watched_tiles = null
+	return (milla_watch_tile(T) - 1) * MILLA_WATCHED_TILE_SIZE
+
+/// Stops watching a tile, takes what watch_tile() returned.
+/datum/controller/subsystem/air/proc/unwatch_tile(offset)
+	watched_tiles = null
+	milla_unwatch_tile(offset / MILLA_WATCHED_TILE_SIZE + 1)
 
 /// Similar to addtimer, but triggers once MILLA enters synchronous mode.
 /datum/controller/subsystem/air/proc/synchronize(datum/milla_safe/callback)
@@ -1033,7 +1377,6 @@ SUBSYSTEM_DEF(air)
 	var/datum/gas_mixture/turf_air = get_turf_air(T)
 	turf_air.copy_from(air)
 
-#undef SSAIR_DEFERREDPIPENETS
 #undef SSAIR_PIPENETS
 #undef SSAIR_ATMOSMACHINERY
 #undef SSAIR_INTERESTING_TILES
@@ -1042,3 +1385,7 @@ SUBSYSTEM_DEF(air)
 #undef SSAIR_BOUND_MIXTURES
 #undef SSAIR_PRESSURE_OVERLAY
 #undef SSAIR_MILLA_TICK
+#undef SSAIR_EFFECTS
+#undef AIR_EFFECT_PHASES
+#undef AIR_EFFECT_WINDOW
+#undef AIR_EFFECT_DUE
