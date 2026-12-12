@@ -43,6 +43,7 @@
 	damaged_sound = list('sound/creatures/rat_wound.ogg')
 	death_sound = 'sound/creatures/rat_death.ogg'
 
+	minbodytemp = 0
 	harm_intent_damage = 5
 	melee_damage_lower = 5
 	melee_damage_upper = 5
@@ -56,12 +57,6 @@
 		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
-
-/mob/living/simple_animal/hostile/retaliate/syndirat/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/retaliate/syndirat/handle_automated_action()
 	if(prob(chew_probability) && isturf(loc))

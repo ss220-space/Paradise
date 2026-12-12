@@ -498,7 +498,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 /mob/living/carbon/human/proc/update_mutant_ears()
 	remove_overlay(MUTANT_EARS_LAYER)
 	var/datum/dna/gene/disability/catears/ears_gene = locate(/datum/dna/gene/disability/catears) in GLOB.dna_genes
-	if(!ears_gene.is_active(src))
+	if(!ears_gene.is_active(src) || !get_organ(BODY_ZONE_HEAD))
 		return
 
 	var/mutable_appearance/felinide_ears = mutable_appearance('icons/effects/genetics.dmi', layer = -MUTANT_EARS_LAYER)

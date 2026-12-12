@@ -18,6 +18,7 @@
 	response_harm = "hits the"
 	speak = list("ALERT.", "Hostile-ile-ile entities dee-twhoooo-wected.", "Threat parameterszzzz- szzet.", "Bring sub-sub-sub-systems uuuup to combat alert alpha-a-a.")
 	emote_see = list("beeps menacingly.", "whirrs threateningly.", "scans for targets.")
+	minbodytemp = 0
 	health = 200
 	maxHealth = 200
 	speed = 8
@@ -36,12 +37,6 @@
 	ion_trail = new
 	ion_trail.set_up(src)
 	ion_trail.start()
-
-/mob/living/simple_animal/hostile/malf_drone/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/malf_drone/Destroy()
 	QDEL_NULL(ion_trail)
