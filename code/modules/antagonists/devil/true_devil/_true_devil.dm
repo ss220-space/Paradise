@@ -55,7 +55,7 @@
 	new /obj/item/organ/internal/eyes(src)
 	new /obj/item/organ/internal/ears/invincible(src)
 	create_reagents(300)
-	add_traits(list(TRAIT_HEALS_FROM_HELL_RIFTS, TRAIT_HAS_CARBON_REGENERATION), INNATE_TRAIT)
+	add_traits(list(TRAIT_HEALS_FROM_HELL_RIFTS, TRAIT_HAS_CARBON_REGENERATION, TRAIT_NO_BREATH), INNATE_TRAIT)
 	. = ..()
 
 // Determines if mob has and can use his hands like a human
@@ -176,10 +176,6 @@
 			playsound(loc, 'sound/weapons/thudswoosh.ogg', 50, TRUE, -1)
 			visible_message(span_danger("[DECLENT_RU_CAP(M, NOMINATIVE)] обезоружил[GEND_A_O_I(M)] [declent_ru(ACCUSATIVE)]!"), \
 			span_userdanger("[DECLENT_RU_CAP(M, NOMINATIVE)] обезоружил[GEND_A_O_I(M)] [declent_ru(ACCUSATIVE)]!"))
-
-/mob/living/carbon/true_devil/handle_breathing()
-	return
-	// devils do not need to breathe
 
 /mob/living/carbon/true_devil/is_literate()
 	return TRUE

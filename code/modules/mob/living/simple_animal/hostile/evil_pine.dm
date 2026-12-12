@@ -5,6 +5,7 @@
 	icon = 'icons/mob/evil_pine.dmi'
 	icon_state = "evil_pine"
 
+	minbodytemp = 0
 	health = 120
 	maxHealth = 120
 	atmos_requirements = null
@@ -33,9 +34,3 @@
 
 	speak = list("Your head will be my new ornament!", "I HATE HOLYDAYS!", "I WILL SMASH YOU!")
 	speak_chance = 20
-
-/mob/living/simple_animal/hostile/evil_pine/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
