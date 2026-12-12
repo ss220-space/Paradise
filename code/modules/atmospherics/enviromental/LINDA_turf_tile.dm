@@ -147,16 +147,27 @@
 /turf/proc/Initialize_Atmos(milla_tick)
 	// This is one of two places expected to call this otherwise-unsafe method.
 	var/list/connectivity = private_unsafe_recalculate_atmos_connectivity()
+	var/gas_key = "[initial_gas_mix]"
+	var/list/air = SSair.initial_air_rows[gas_key]
+	if(!air)
+		air = build_initial_air_row()
+		SSair.initial_air_rows[gas_key] = air
+	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) + air + connectivity[2]
+	var/turf/parent = parent_type
+	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
+		// milla_data is a new list, so this never writes into the shared row.
+		milla_data[length(connectivity[1]) + 2 + length(air)] = temperature
+
+/// Builds the initial MILLA air row for `initial_gas_mix`, before any temperature override: the 21 gas amounts, then the temperature.
+/turf/proc/build_initial_air_row()
+	PRIVATE_PROC(TRUE)
 	var/datum/gas_mixture/mix = SSair.parse_gas_string(initial_gas_mix)
 	var/static/list/gas_cache
 	if(!gas_cache)
 		gas_cache = subtypesof(/datum/gas)
 	mix.assert_gases(arglist(gas_cache))
-	var/turf/parent = parent_type
-	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
-		mix.private_temperature = temperature
 	var/list/cached_moles = mix.moles
-	var/list/air = list(
+	return list(
 		cached_moles[/datum/gas/oxygen],
 		cached_moles[/datum/gas/carbon_dioxide],
 		cached_moles[/datum/gas/nitrogen],
@@ -180,7 +191,6 @@
 		cached_moles[/datum/gas/hypernoblium],
 		mix.private_temperature
 	)
-	milla_data = connectivity[1] + list(atmos_mode, SSmapping.environments[atmos_environment]) +  air + connectivity[2]
 
 /turf/simulated/Initialize_Atmos(milla_tick)
 	..()

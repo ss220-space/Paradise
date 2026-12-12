@@ -1878,6 +1878,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 				continue
 			var/obj/item/item = list_to_object(item_data, T)
 			equip_to_slot_if_possible(item, slot, qdel_on_fail = isnull(T), bypass_equip_delay_self = TRUE, bypass_obscured = TRUE, bypass_incapacitated = TRUE, disable_warning = TRUE, initial = TRUE)
+	// After the equipment, as when a dressed body takes new DNA: a gene that drops items (monkey) must see the saved ones.
+	// Forced, because the save already holds the gene state, which must not depend on activation chances or the body's resistances.
+	check_genes(MUTCHK_FORCED)
 	update_icons()
 
 	..()
@@ -2320,3 +2323,32 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 		Knockdown(stun_base_time * 2)
 
 	return TRUE
+
+/// Toggles the moth's wings between spread and folded. Does nothing if the wings are burnt or the organ is missing.
+/mob/living/carbon/human/proc/toggle_wings()
+	if(has_burnt_wings())
+		return
+
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	if(!wing_organ)
+		return
+
+	if(wing_organ.body_accessory != body_accessory)
+		if(!istype(wing_organ.body_accessory, /datum/body_accessory/wing))
+			return
+		body_accessory = wing_organ.body_accessory
+		update_body()
+
+	if(istype(body_accessory, /datum/body_accessory/wing))
+		if(HAS_TRAIT(src, TRAIT_WINGS_OPEN))
+			REMOVE_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		else
+			ADD_TRAIT(src, TRAIT_WINGS_OPEN, TRAIT_WINGS_OPEN)
+		update_wing_layer()
+
+/// TRUE if the moth's wings are currently burnt (burnt_wings effect present).
+/mob/living/carbon/human/proc/has_burnt_wings()
+	if(HAS_TRAIT(src, TRAIT_BURNT_WINGS))
+		return TRUE
+	var/obj/item/organ/external/wing/wing_organ = get_organ(BODY_ZONE_WING)
+	return wing_organ && istype(wing_organ.body_accessory, /datum/body_accessory/wing/burnt_off)
