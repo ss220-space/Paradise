@@ -101,8 +101,10 @@
 	return ..()
 
 /datum/unit_test/vending_static_data_uses_records/Run()
-	// Its cigarette packs pick their text at random, so a fresh instance would show other text than the record
 	machine = allocate(/obj/machinery/vending/cigarette)
+	// A probe record in each group keeps every group's checks running whatever the machine stocks.
+	machine.build_inventory(list(/obj/item/vending_record_probe = 1), machine.hidden_records, list(), premium = TRUE)
+	machine.build_inventory(list(/obj/item/vending_record_probe = 1), machine.premium_records, list(), premium = TRUE)
 	machine.build_inventory(list(/obj/item/vending_record_probe = 1), machine.product_records, list())
 	// Every other record matches the text cache and no cigarette product is colorable, so the probe record differs from both.
 	var/datum/data/vending_product/probe_record = machine.product_records[length(machine.product_records)]
