@@ -592,7 +592,7 @@
 		for(var/datum/material/mat as anything in custom_materials)
 			new mat.sheet_type(drop_location(), custom_materials[mat] / SHEET_MATERIAL_AMOUNT)
 		*/
-		new /obj/item/stack/sheet/metal(drop_location(), TANK_PLATING_SHEETS)
+		new /obj/item/stack/sheet/plasteel(drop_location(), TANK_PLATING_SHEETS)
 
 /obj/structure/tank_frame/update_icon(updates)
 	. = ..()
@@ -637,7 +637,7 @@
 		to_chat(user, span_notice("This material doesn't seem rigid enough to hold the shape of a tank..."))
 		return
 	*/
-	if(!istype(stack, /obj/item/stack/sheet/metal))
+	if(!istype(stack, /obj/item/stack/sheet/plasteel))
 		return
 	. = TRUE
 	to_chat(user, span_notice("You begin adding [stack] to [src]..."))
