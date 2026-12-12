@@ -8,12 +8,14 @@
 #define ATMOS_SETUP_GATE_MOLES_TOLERANCE 0.01
 /// Kelvin a MILLA temperature may differ from the expected one
 #define ATMOS_SETUP_GATE_TEMPERATURE_TOLERANCE 0.5
+/// How far a MILLA heat transfer coefficient may differ from the turf's, which MILLA stores as a 32-bit float
+#define ATMOS_SETUP_GATE_COEFFICIENT_TOLERANCE 0.0001
 /// A turf exposed to the lavaland environment
 #define ATMOS_SETUP_GATE_EXPOSED_TURF /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface
 
 /// Turfs loaded with the map hold the MILLA tile that `SSair.setup_turfs()` builds for them, even though they skip their own MILLA setup before it runs; turfs changed after init still reach MILLA.
 /datum/unit_test/atmos_setup_gate_loaded_tiles
-	// Runs before other tests change map turfs, so the sampled turfs still hold what init gave them.
+	// Runs before other unit tests change map turfs. MILLA has ticked since load, so only what its ticks leave alone is compared.
 	priority = TEST_PRE
 	/// Reserved block that holds the turfs changed after init
 	var/datum/turf_reservation/reservation
@@ -67,7 +69,7 @@
 			return "environment"
 	return "sealed"
 
-/// Compares the MILLA mode, environment and airtight directions of a tile with what the turf gives MILLA
+/// Compares the MILLA mode, environment, airtight directions and, on tiles without a door, heat transfer coefficients of a tile with what the turf gives MILLA
 /datum/unit_test/atmos_setup_gate_loaded_tiles/proc/check_layout(turf/tile, list/raw, list/connectivity, list/messages)
 	var/where = "[tile.type] at [tile.x],[tile.y],[tile.z]"
 	if(raw[MILLA_INDEX_ATMOS_MODE] != tile.atmos_mode)
@@ -85,6 +87,21 @@
 			expected_airtight |= direction_bits[i]
 	if(raw[MILLA_INDEX_AIRTIGHT_DIRECTIONS] != expected_airtight)
 		messages += "[where]: MILLA airtight directions [raw[MILLA_INDEX_AIRTIGHT_DIRECTIONS]], the turf has [expected_airtight]"
+	// An opening door recalculates while still dense (door.dm open()), so MILLA keeps its closed coefficients.
+	if(locate(/obj/machinery/door) in tile)
+		return
+	var/list/coefficients = connectivity[2]
+	var/list/coefficient_indices = list(
+		"north" = MILLA_INDEX_SUPERCONDUCTIVITY_NORTH,
+		"east" = MILLA_INDEX_SUPERCONDUCTIVITY_EAST,
+		"south" = MILLA_INDEX_SUPERCONDUCTIVITY_SOUTH,
+		"west" = MILLA_INDEX_SUPERCONDUCTIVITY_WEST,
+	)
+	for(var/i in 1 to length(coefficient_indices))
+		var/direction = coefficient_indices[i]
+		var/stored = raw[coefficient_indices[direction]]
+		if(abs(stored - coefficients[i]) > ATMOS_SETUP_GATE_COEFFICIENT_TOLERANCE)
+			messages += "[where]: MILLA heat transfer [stored] towards the [direction], the turf has [coefficients[i]]"
 
 /// Compares the gases and temperature of a tile that blocks air, which no neighbour can change, with the turf's environment or else its initial air
 /datum/unit_test/atmos_setup_gate_loaded_tiles/proc/check_sealed_air(turf/tile, list/raw, list/messages)
@@ -169,10 +186,13 @@
 	var/datum/turf_reservation/reservation
 	/// The callback that changes a reserved turf, cancelled when the test stops waiting for it
 	var/datum/milla_safe/atmos_setup_gate_bind_before_setup/binder
+	/// `SSair.turfs_loaded` before the binder could close it, restored in Destroy(); null until Run() reads it
+	var/gate_was_open
 
 /datum/unit_test/atmos_setup_gate_bound_env_air/Destroy()
-	// The binder closes the gate for its callback; reopen it even if the callback runtimed.
-	SSair.turfs_loaded = TRUE
+	// The binder closes the gate for its callback; restore it even if the callback runtimed.
+	if(!isnull(gate_was_open))
+		SSair.turfs_loaded = gate_was_open
 	// A late callback must not change a turf the released reservation may have handed out again.
 	if(binder)
 		binder.cancelled = TRUE
@@ -187,6 +207,8 @@
 	var/turf/bound_before_setup = locate(bottom_left.x, bottom_left.y, bottom_left.z)
 	var/turf/changed_after_init = locate(bottom_left.x + 1, bottom_left.y, bottom_left.z)
 
+	gate_was_open = SSair.turfs_loaded
+	TEST_ASSERT(gate_was_open, "SSair.turfs_loaded is FALSE before the test closes it")
 	binder = new()
 	binder.invoke_async(bound_before_setup)
 	var/deadline = world.time + 30 SECONDS
@@ -198,9 +220,10 @@
 	changed_after_init = changed_after_init.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
 
 	// The first fire writes queued turf air to MILLA; the tick after it resets exposed tiles to their environment.
+	// milla_tick counts ticks started, so the second tick has published its air only once MILLA is idle again.
 	var/start_tick = SSair.milla_tick
-	UNTIL(SSair.milla_tick >= start_tick + 2 || world.time > deadline)
-	TEST_ASSERT(SSair.milla_tick >= start_tick + 2, "MILLA did not tick twice")
+	UNTIL((SSair.milla_tick >= start_tick + 2 && SSair.milla_idle) || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= start_tick + 2 && SSair.milla_idle, "MILLA did not finish two ticks")
 
 	var/datum/gas_mixture/environment = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS)
 	check_air(bound_before_setup, environment, "bound before setup")
@@ -270,4 +293,5 @@
 #undef ATMOS_SETUP_GATE_MAX_REPORTED
 #undef ATMOS_SETUP_GATE_MOLES_TOLERANCE
 #undef ATMOS_SETUP_GATE_TEMPERATURE_TOLERANCE
+#undef ATMOS_SETUP_GATE_COEFFICIENT_TOLERANCE
 #undef ATMOS_SETUP_GATE_EXPOSED_TURF

@@ -5,8 +5,8 @@ Applies to `code/tests/`. The repo-wide rules are in the root [`AGENTS.md`](../.
 ## Layout
 
 - One topic per file, `code/tests/test_<name>.dm`, flat in this folder. A file may hold several related tests.
-- Add `#include "test_<name>.dm"` to [`unit_tests.dm`](unit_tests.dm) inside `#ifdef UNIT_TESTS`, keeping the list roughly alphabetical. CI (`tools/ci/unticked_files.py`) fails a test file that isn't included.
-- A test that must also check every station map goes in a `#if defined(UNIT_TESTS) || defined(MAP_TESTS)` block at the end of `unit_tests.dm`, with a comment saying why. Map tests boot each station with all its z-levels, so the test then runs once per station.
+- By default, add `#include "test_<name>.dm"` to [`unit_tests.dm`](unit_tests.dm) inside `#ifdef UNIT_TESTS`, keeping the list roughly alphabetical. CI (`tools/ci/unticked_files.py`) fails a test file that isn't included.
+- The exception: a test that must also check every station map goes in a `#if defined(UNIT_TESTS) || defined(MAP_TESTS)` block instead, at the end of `unit_tests.dm`, with a comment saying why. Map tests boot each station with all its z-levels, so the test then runs once per station.
 - A test is `/datum/unit_test/<name>/Run()`. Assert with the macros from [`_unit_test.dm`](_unit_test.dm): `TEST_ASSERT`, `TEST_ASSERT_EQUAL`, `TEST_ASSERT_NULL`, `TEST_FAIL` and the rest.
 - A base type that holds shared setup for several tests and is not a test itself sets `abstract_type` to its own path; the runner skips abstract types (`valid_subtypesof()`).
 
