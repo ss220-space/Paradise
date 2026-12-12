@@ -32,7 +32,8 @@ SUBSYSTEM_DEF(air)
 	var/machinery_wait = 0.25 SECONDS
 	/// When the pipenet and atmos machinery phases are next due, in world.time.
 	var/next_machinery_run = 0
-	/// Does the current cycle run the pipenet and atmos machinery phases, the per-tile effects and the hotspot phase? Decided once at the start of the cycle.
+	/// Does the current cycle run the pipenet and atmos machinery phases and take every kind of interesting-tile report? Other cycles take only the display, wind, resin, hot and condensation reports.
+	/// The hotspot phase runs every cycle; fire, heat and condensation effects keep their own windows on effect_clock. Decided once at the start of the cycle.
 	var/machinery_this_cycle = TRUE
 	/// The game time this cycle's per-tile fire effects count as, set once at the start of the cycle. It keeps up with world.time,
 	/// but after a stall it moves at most one machinery_wait per cycle and owes at most one window, as next_machinery_run does.

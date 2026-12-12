@@ -49,7 +49,6 @@
 	TEST_ASSERT(istype(counter), "the test tile did not become a counter tile")
 	counter.air_effect_time = null
 	var/saved_wait = SSair.machinery_wait
-	var/saved_next = SSair.next_machinery_run
 	var/saved_self_wait = SSair.self_wait
 	var/wait = 2 SECONDS
 	var/cycle_gap = 0.5 SECONDS
@@ -78,7 +77,7 @@
 	UNTIL(!SSair.in_cycle || world.time > deadline + 20 SECONDS)
 	SSair.self_wait = saved_self_wait
 	SSair.machinery_wait = saved_wait
-	SSair.next_machinery_run = min(saved_next, world.time)
+	SSair.next_machinery_run = world.time
 	counter.ChangeTurf(original_type)
 
 	TEST_ASSERT(world.time <= deadline + 20 SECONDS, "timed out")
@@ -98,7 +97,6 @@
 	var/obj/effect/hotspot/air_deferred_probe/hotspot = allocate(/obj/effect/hotspot/air_deferred_probe, counter)
 	air_effect_attach_hotspot(counter, hotspot)
 	var/saved_wait = SSair.machinery_wait
-	var/saved_next = SSair.next_machinery_run
 	var/wait = 2 SECONDS
 	SSair.machinery_wait = wait
 	var/phase = ((counter.x * 7 + counter.y * 13) % 5) * wait / 5
@@ -122,7 +120,7 @@
 		hot_per_span += counter.exposures - hot_before
 		hotspot_per_span += hotspot.exposures - hotspot_before
 	SSair.machinery_wait = saved_wait
-	SSair.next_machinery_run = min(saved_next, world.time)
+	SSair.next_machinery_run = world.time
 	counter.active_hotspot = null
 	counter.ChangeTurf(original_type)
 
@@ -140,7 +138,6 @@
 	var/obj/effect/hotspot/air_deferred_probe/hotspot = allocate(/obj/effect/hotspot/air_deferred_probe, counter)
 	air_effect_attach_hotspot(counter, hotspot)
 	var/saved_wait = SSair.machinery_wait
-	var/saved_next = SSair.next_machinery_run
 	SSair.machinery_wait = 1 SECONDS
 
 	var/deadline = world.time + 60 SECONDS
@@ -172,7 +169,7 @@
 	SSair.test_interesting_tiles.Cut()
 	air_effect_drop_hotspot(counter)
 	SSair.machinery_wait = saved_wait
-	SSair.next_machinery_run = min(saved_next, world.time)
+	SSair.next_machinery_run = world.time
 	counter.active_hotspot = null
 	counter.ChangeTurf(original_type)
 
@@ -208,7 +205,6 @@
 	var/turf/simulated/floor/plating/air_effect_counter/counter = run_loc_floor_top_right.ChangeTurf(/turf/simulated/floor/plating/air_effect_counter)
 	TEST_ASSERT(istype(counter), "the test tile did not become a counter tile")
 	var/saved_wait = SSair.machinery_wait
-	var/saved_next = SSair.next_machinery_run
 	// A window long enough to hold two cycles.
 	var/wait = 2 SECONDS
 	SSair.machinery_wait = wait
@@ -248,7 +244,7 @@
 			break
 
 	SSair.machinery_wait = saved_wait
-	SSair.next_machinery_run = min(saved_next, world.time)
+	SSair.next_machinery_run = world.time
 	var/turf/simulated/restored = counter.ChangeTurf(original_type)
 	restored.air_effect_time = null
 	restored.hotspot_effect_time = null
