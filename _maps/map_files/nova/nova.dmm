@@ -5565,6 +5565,19 @@
 	icon_state = "white"
 	},
 /area/station/command/office/cmo)
+"aUq" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/turf/simulated/floor/plasteel{
+	icon_state = "bar"
+	},
+/area/station/maintenance/cafeteria)
 "aUt" = (
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -9487,6 +9500,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/structure/barricade/wooden,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/station/maintenance/secpost)
 "bDn" = (
@@ -22661,12 +22675,8 @@
 /area/space)
 "dUb" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
+/obj/machinery/atmospherics/pipe/cap/hidden/supply,
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /obj/structure/cable,
 /obj/effect/mapping_helpers/turfs/damage,
 /turf/simulated/floor/plating,
@@ -29415,6 +29425,18 @@
 	},
 /turf/simulated/floor/grass,
 /area/station/hallway/secondary/exit)
+"fdn" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/cap/hidden/supply{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers{
+	dir = 1
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/apmaint)
 "fdt" = (
 /obj/machinery/ai_status_display{
 	pixel_y = 32;
@@ -29702,6 +29724,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /mob/living/simple_animal/slime/random,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/xenozoo)
 "ffL" = (
@@ -32809,16 +32832,6 @@
 	icon_state = "blue"
 	},
 /area/station/hallway/primary/fore)
-"fIU" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "MiniSat Maintenance";
-	req_access = list(75)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/ai)
 "fJa" = (
 /obj/machinery/optable,
 /obj/machinery/shower/directional/north,
@@ -43459,12 +43472,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
 /obj/machinery/door/firedoor,
 /obj/machinery/door_control{
 	id = "roboticsshutters";
@@ -44301,6 +44308,12 @@
 	color = "orange"
 	},
 /area/station/command/office/captain)
+"hHF" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel/grimy,
+/area/station/service/bar)
 "hHH" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -48250,6 +48263,9 @@
 /area/station/maintenance/brig)
 "iqo" = (
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
 	},
@@ -52634,12 +52650,6 @@
 	id_tag = "RoboDesk";
 	name = "Robotics Privacy Shutter"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 4
-	},
 /obj/structure/cable,
 /obj/structure/table/reinforced,
 /obj/item/folder,
@@ -53573,9 +53583,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
-	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/structure/cable,
 /obj/machinery/hologram/holopad,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
@@ -62058,6 +62066,9 @@
 "kHu" = (
 /obj/machinery/power/apc/directional/east,
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
 	},
@@ -62988,7 +62999,6 @@
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/plasteel{
 	dir = 1
 	},
@@ -71163,7 +71173,7 @@
 	layer = 3.2
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
-	dir = 4
+	dir = 1
 	},
 /obj/structure/sign/poster/contraband/random{
 	pixel_x = 32
@@ -74819,7 +74829,9 @@
 "mSS" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -81890,6 +81902,9 @@
 "oaf" = (
 /obj/structure/sink/kitchen/directional/east,
 /obj/structure/extinguisher_cabinet/directional/east,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
 /turf/simulated/floor/plasteel/grimy,
 /area/station/service/bar)
 "oak" = (
@@ -87356,6 +87371,9 @@
 	dir = 4
 	},
 /obj/structure/cable/layer3,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/redgrid,
 /area/station/ai/satellite/chamber)
 "oZt" = (
@@ -96142,7 +96160,9 @@
 /area/station/hallway/primary/central/second/north)
 "qxa" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
 /obj/structure/disposalpipe/segment{
 	dir = 10
 	},
@@ -100138,6 +100158,9 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
 	},
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 1
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "arrival"
 	},
@@ -100358,17 +100381,6 @@
 	icon_state = "cafeteria"
 	},
 /area/station/science/break_room)
-"rhP" = (
-/obj/structure/railing{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/obj/structure/chair/wood,
-/obj/effect/decal/cleanable/dust,
-/turf/simulated/floor/wood,
-/area/station/maintenance/casino)
 "rhQ" = (
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/simulated/floor/plasteel{
@@ -108669,7 +108681,9 @@
 	},
 /area/station/commons/locker)
 "sCG" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
+	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
@@ -115381,8 +115395,8 @@
 "tJr" = (
 /obj/structure/cable,
 /obj/effect/landmark/start/chaplain,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 10
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -121910,7 +121924,7 @@
 	pixel_y = 5
 	},
 /obj/machinery/atmospherics/unary/vent_pump/on{
-	dir = 4
+	dir = 1
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "cult"
@@ -124632,13 +124646,6 @@
 	icon_state = "dark"
 	},
 /area/station/ai/satellite/maintenance)
-"vnf" = (
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/glass/reinforced,
-/area/station/maintenance/fore2)
 "vnm" = (
 /obj/machinery/light{
 	dir = 8
@@ -130228,6 +130235,7 @@
 /obj/structure/barricade/wooden,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/station/maintenance/gambling_den)
 "wjI" = (
@@ -130757,8 +130765,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
+/obj/machinery/atmospherics/pipe/cap/hidden/supply{
+	dir = 1
 	},
 /obj/structure/cable,
 /obj/machinery/light,
@@ -132747,11 +132755,11 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers{
+	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 5
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
 	},
 /obj/effect/landmark/start/prisoner,
 /turf/simulated/floor/plating,
@@ -133668,8 +133676,6 @@
 	req_access = list(12,24)
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/structure/barricade/wooden{
 	layer = 3.5
 	},
@@ -139196,6 +139202,7 @@
 "xGL" = (
 /obj/machinery/power/apc/worn_out/directional/east,
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/xenozoo)
 "xGQ" = (
@@ -140507,16 +140514,6 @@
 /obj/effect/spawner/window/reinforced,
 /turf/simulated/floor/plating,
 /area/station/science/rnd)
-"xSg" = (
-/obj/machinery/door/airlock/maintenance_hatch{
-	name = "MiniSat Maintenance";
-	req_access = list(75)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/ai)
 "xSi" = (
 /turf/simulated/floor/plasteel{
 	icon_state = "browncorner"
@@ -179186,7 +179183,7 @@ aKe
 arc
 hdf
 cKY
-aBd
+hHF
 aBd
 vKa
 arc
@@ -179443,7 +179440,7 @@ eDt
 arc
 mOW
 xqJ
-aBd
+hHF
 aBd
 juT
 arc
@@ -233686,7 +233683,7 @@ tgb
 jbc
 rIG
 dHf
-rhP
+eyQ
 tsX
 bdl
 qDi
@@ -245434,7 +245431,7 @@ ojw
 gpa
 mWt
 rLH
-vnf
+cYb
 cGk
 gWF
 rLH
@@ -247057,7 +247054,7 @@ xvf
 jZU
 flC
 flC
-flC
+fdn
 hBw
 mFH
 mOn
@@ -261886,7 +261883,7 @@ uJG
 rxK
 oEL
 oDs
-dCA
+aUq
 pSM
 gJV
 iuU
@@ -265302,7 +265299,7 @@ anl
 anl
 anl
 anl
-xSg
+kth
 anl
 anl
 anl
@@ -267358,7 +267355,7 @@ anl
 anl
 anl
 anl
-fIU
+kth
 anl
 anl
 anl
