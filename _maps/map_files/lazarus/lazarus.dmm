@@ -11544,6 +11544,7 @@
 	},
 /area/planetoid/lazarus/science/break_room)
 "cMh" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/unary/thermomachine/freezer,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel/dark,
@@ -39502,6 +39503,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/toilet/locker_toilet)
 "jJm" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 6
 	},
@@ -58898,6 +58900,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/bar/atrium)
 "oHG" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 10
 	},
@@ -83086,6 +83089,7 @@
 	},
 /area/planetoid/lazarus/security/courtroom)
 "uHU" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/unary/thermomachine/heater,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel/dark,
