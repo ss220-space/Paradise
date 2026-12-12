@@ -158,3 +158,92 @@
 		/obj/item/stack/sheet/metal = 5,
 		/obj/item/stack/rods = 1,
 	)
+
+/obj/item/craft_blueprints/knifesurvival
+	crafting_name = "Нож для выживания"
+	crafting_item = /obj/item/kitchen/knife/combat/survival
+	tools = list(TOOL_WELDER, TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/sheet/plasteel = 5,
+		/obj/item/kitchen/knife = 1,
+	)
+
+/obj/item/craft_blueprints/knifecombat
+	crafting_name = "Боевой нож"
+	crafting_item = /obj/item/kitchen/knife/combat
+	tools = list(TOOL_WELDER, TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/sheet/plasteel = 5,
+		/obj/item/kitchen/knife/combat/survival = 1,
+	)
+
+/obj/item/craft_blueprints/bombplet
+	crafting_name = "Бомбплет"
+	crafting_item = /obj/item/gun/projectile/bombarda/bombplet
+	tools = list(TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/tape_roll = 15,
+		/obj/item/stack/cable_coil = 10,
+		/obj/item/gun/projectile/bombarda = 2,
+	)
+
+/obj/item/craft_blueprints/crossbow
+	crafting_name = "Энерго арбалет"
+	crafting_item = /obj/item/gun/energy/kinetic_accelerator/crossbow/large
+	tools = list(TOOL_WELDER, TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/sheet/plastic = 5,
+		/obj/item/stock_parts/micro_laser = 1,
+		/obj/item/stock_parts/manipulator = 2,
+		/obj/item/stock_parts/matter_bin = 1,
+		/obj/item/gun/throw/crossbow = 1,
+	)
+
+/obj/item/craft_blueprints/multitoolindustrial
+	crafting_name = "Продвинутый мультиметр"
+	crafting_item = /obj/item/multitool/industrial
+	tools = list(TOOL_WELDER, TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/sheet/plastic = 5,
+		/obj/item/stock_parts/manipulator = 1,
+		/obj/item/multitool = 1,
+	)
+
+/obj/item/craft_blueprints/pinkcuffs
+	crafting_name = "Розовые наручники"
+	crafting_item = /obj/item/restraints/handcuffs/pinkcuffs
+	tools = list(TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/tape_roll = 15,
+		/obj/item/restraints/handcuffs = 1,
+	)
+
+/obj/item/craft_blueprints/sunglasses
+	crafting_name = "Солнцезащитные очки"
+	crafting_item = /obj/item/clothing/glasses/sunglasses
+	tools = list(TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/sheet/plastic = 10,
+		/obj/item/stack/sheet/glass = 2,
+	)
+
+/obj/item/craft_blueprints/screwdriverpower
+	crafting_name = "Дрель"
+	crafting_item = /obj/item/screwdriver/power
+	tools = list(TOOL_WELDER)
+	components = list(
+		/obj/item/stack/sheet/plastic = 5,
+		/obj/item/wrench/industrial = 1,
+		/obj/item/screwdriver/industrial = 1,
+		/obj/item/stock_parts/micro_laser = 1,
+		/obj/item/stock_parts/manipulator = 2,
+	)
+
+/obj/item/craft_blueprints/binoculars
+	crafting_name = "Бинокль"
+	crafting_item = /obj/item/binoculars
+	tools = list(TOOL_WELDER, TOOL_SCREWDRIVER)
+	components = list(
+		/obj/item/stack/sheet/glass = 5,
+		/obj/item/stack/sheet/metal = 5,
+	)

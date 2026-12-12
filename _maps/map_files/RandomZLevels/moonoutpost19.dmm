@@ -22,11 +22,7 @@
 /area/moonoutpost19/hive)
 "ae" = (
 /obj/structure/alien/weeds,
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
 "af" = (
@@ -40,11 +36,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
 "ah" = (
@@ -67,11 +59,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
 "al" = (
@@ -240,15 +228,11 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
 /obj/effect/decal/cleanable/blood/gibs{
 	color = "red";
 	icon_state = "gib1_flesh"
 	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/plating/asteroid/airless,
 /area/moonoutpost19/hive)
 "aJ" = (
@@ -939,6 +923,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
+/obj/item/craft_blueprints/screwdriverpower,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/syndicateoutpost)
 "cj" = (
@@ -1937,15 +1922,11 @@
 	status = 2
 	},
 /obj/structure/alien/weeds,
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
 /obj/machinery/camera{
 	c_tag = "Xenobiology Containment North";
 	network = list("MO19X")
 	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "ep" = (
@@ -2120,11 +2101,7 @@
 /area/moonoutpost19/mo19research)
 "eI" = (
 /obj/structure/alien/weeds,
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "eJ" = (
@@ -2209,11 +2186,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds1"
 	},
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "eR" = (
@@ -2409,11 +2382,7 @@
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
 	},
-/obj/structure/alien/weeds{
-	desc = "A large mottled egg.";
-	icon_state = "egg_hatched";
-	name = "egg"
-	},
+/obj/structure/alien/egg/burst,
 /turf/simulated/floor/engine,
 /area/moonoutpost19/mo19research)
 "fq" = (
@@ -3395,6 +3364,7 @@
 "hh" = (
 /obj/machinery/light/small,
 /obj/structure/closet/toolcloset,
+/obj/item/craft_blueprints/multitoolindustrial,
 /turf/simulated/floor/plating,
 /area/moonoutpost19/mo19utilityroom)
 "hi" = (
@@ -5327,6 +5297,7 @@
 /obj/structure/table/wood,
 /obj/item/lighter/zippo,
 /obj/machinery/newscaster/directional/east,
+/obj/random/blueprints,
 /turf/simulated/floor/carpet,
 /area/moonoutpost19/mo19arrivals)
 "lO" = (
@@ -6697,6 +6668,10 @@
 	icon_state = "dark"
 	},
 /area/moonoutpost19/mo19arrivals)
+"QT" = (
+/obj/random/blueprints,
+/turf/simulated/floor/plating/asteroid/airless,
+/area/moonoutpost19/khonsu19)
 "RV" = (
 /obj/structure/alien/weeds{
 	icon_state = "weeds2"
@@ -6745,6 +6720,14 @@
 	icon_state = "cafeteria"
 	},
 /area/moonoutpost19/mo19arrivals)
+"ZP" = (
+/obj/structure/alien/egg/burst,
+/obj/structure/alien/weeds{
+	icon_state = "weeds2"
+	},
+/obj/random/blueprints,
+/turf/simulated/floor/plating/asteroid/airless,
+/area/moonoutpost19/hive)
 
 (1,1,1) = {"
 aa
@@ -7674,7 +7657,7 @@ ab
 ad
 ad
 af
-ae
+ZP
 ag
 af
 ad
@@ -7787,8 +7770,8 @@ ab
 ab
 ac
 ah
-ag
-ak
+ao
+aq
 ah
 ak
 ah
@@ -7900,10 +7883,10 @@ ab
 ab
 ac
 af
-ak
+aq
 ao
-ah
-ak
+ae
+aq
 ba
 aq
 ag
@@ -8241,9 +8224,9 @@ ab
 ab
 ab
 ac
-ag
+ao
 au
-ah
+ae
 ao
 aq
 bb
@@ -8360,9 +8343,9 @@ at
 ao
 ah
 am
-aq
-bj
 ak
+bj
+aq
 ac
 ab
 ab
@@ -8475,7 +8458,7 @@ aq
 ao
 ao
 aq
-ak
+aq
 ao
 af
 ab
@@ -8590,7 +8573,7 @@ ao
 ah
 ah
 aC
-ae
+ah
 ad
 ab
 ab
@@ -8812,7 +8795,7 @@ ab
 ab
 ab
 ac
-ae
+ah
 ao
 ah
 ao
@@ -8927,7 +8910,7 @@ ab
 ab
 af
 ac
-aq
+ak
 ao
 am
 aq
@@ -14094,8 +14077,8 @@ ea
 eq
 eG
 eR
-fp
 eD
+fp
 gg
 eq
 en
@@ -17608,7 +17591,7 @@ ab
 ab
 ab
 ab
-aZ
+QT
 dJ
 ab
 ab

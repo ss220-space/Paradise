@@ -2,6 +2,10 @@
 "a" = (
 /turf/template_noop,
 /area/awaycontent)
+"j" = (
+/obj/item/craft_blueprints/sunglasses,
+/turf/simulated/floor/beach/sand,
+/area/ruin/powered)
 "k" = (
 /mob/living/simple_animal/crab,
 /turf/simulated/floor/beach/coastline_t,
@@ -169,7 +173,7 @@ O
 O
 C
 B
-Z
+j
 H
 s
 A

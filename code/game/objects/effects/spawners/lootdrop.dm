@@ -132,7 +132,14 @@
 		/obj/item/mod/construction/broken_core = 4,
 		/obj/effect/spawner/random_spawners/mod/maint = 10,
 		/obj/item/tripod/camera = 1,
-		/obj/item/book/skill_manual/random = 2,
+		/obj/item/book/skill_manual/random = 4,
+		/obj/item/craft_blueprints/sunglasses = 13,
+		/obj/item/craft_blueprints/knifesurvival = 8,
+		/obj/item/craft_blueprints/knifecombat = 5,
+		/obj/item/craft_blueprints/multitoolindustrial = 6,
+		/obj/item/craft_blueprints/pinkcuffs = 3,
+		/obj/item/craft_blueprints/screwdriverpower = 7,
+		/obj/item/craft_blueprints/binoculars = 5,
 		////////////////CONTRABAND STUFF//////////////////
 		/obj/item/grenade/clown_grenade = 3,
 		/obj/item/seeds/ambrosia/cruciatus = 3,
@@ -162,7 +169,8 @@
 		/obj/item/storage/pill_bottle/fakedeath = 2,
 		/obj/item/storage/box/syndie_kit/mr_chang_technique = 1,
 		/obj/item/clothing/glasses/chameleon/meson = 7,
-		/obj/item/book/skill_manual/combat/random = 1,
+		/obj/item/book/skill_manual/combat/random = 3,
+		/obj/item/craft_blueprints/bombplet = 1,
 		"" = 70,
 	)
 
