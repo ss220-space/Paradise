@@ -27,18 +27,18 @@
 	var/obj/machinery/atmospherics/pipe/simple/pipe = allocate(/obj/machinery/atmospherics/pipe/simple/visible, spot)
 	TEST_ASSERT(!pipe.node1 && !pipe.node2, "the test pipe is connected")
 
-	var/datum/map_per_tile_test/missing_pipe_connection/unmarked = new
+	var/datum/map_per_tile_test/missing_pipe_connection/unmarked = allocate(/datum/map_per_tile_test/missing_pipe_connection)
 	unmarked.CheckTile(spot)
 	TEST_ASSERT(!unmarked.succeeded, "a disconnected pipe on an unmarked tile passes")
 
 	TEST_ASSERT(mark_build_spot(spot), "the helper did not mark its tile or did not delete itself")
-	var/datum/map_per_tile_test/missing_pipe_connection/marked = new
+	var/datum/map_per_tile_test/missing_pipe_connection/marked = allocate(/datum/map_per_tile_test/missing_pipe_connection)
 	marked.CheckTile(spot)
 	TEST_ASSERT(marked.succeeded, "a disconnected pipe on a build spot fails: [jointext(marked.fail_reasons, "; ")]")
 
 	var/turf/neighbour = get_step(spot, EAST)
 	allocate(/obj/machinery/atmospherics/pipe/simple/visible, neighbour)
-	var/datum/map_per_tile_test/missing_pipe_connection/next_to_spot = new
+	var/datum/map_per_tile_test/missing_pipe_connection/next_to_spot = allocate(/datum/map_per_tile_test/missing_pipe_connection)
 	next_to_spot.CheckTile(neighbour)
 	TEST_ASSERT(!next_to_spot.succeeded, "a disconnected pipe next to a build spot passes")
 
@@ -51,16 +51,16 @@
 	var/obj/machinery/atmospherics/unary/vent_pump/vent = allocate(/obj/machinery/atmospherics/unary/vent_pump, spot)
 	TEST_ASSERT_NULL(vent.node, "the test vent is connected")
 
-	var/datum/map_per_tile_test/unary_device_connection/unmarked = new
+	var/datum/map_per_tile_test/unary_device_connection/unmarked = allocate(/datum/map_per_tile_test/unary_device_connection)
 	unmarked.CheckTile(spot)
 	TEST_ASSERT(!unmarked.succeeded, "an unconnected vent on an unmarked tile passes")
 
 	TEST_ASSERT(mark_build_spot(spot), "the helper did not mark its tile or did not delete itself")
-	var/datum/map_per_tile_test/unary_device_connection/marked = new
+	var/datum/map_per_tile_test/unary_device_connection/marked = allocate(/datum/map_per_tile_test/unary_device_connection)
 	marked.CheckTile(spot)
 	TEST_ASSERT(marked.succeeded, "an unconnected vent on a build spot fails: [jointext(marked.fail_reasons, "; ")]")
 
 	allocate(/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers, spot)
-	var/datum/map_per_tile_test/pipe_vent_checker/other_test = new
+	var/datum/map_per_tile_test/pipe_vent_checker/other_test = allocate(/datum/map_per_tile_test/pipe_vent_checker)
 	other_test.CheckTile(spot)
 	TEST_ASSERT(!other_test.succeeded, "a pipe under a vent on a build spot passes the pipe and vent test")
