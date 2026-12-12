@@ -92,6 +92,9 @@
 	anchored = FALSE
 	move_resist = MOVE_FORCE_NORMAL
 	density = FALSE
+	allow_gender_pick = TRUE
+	allow_name_pick = TRUE
+	discount_skill_category = list(/datum/skill/research, /datum/skill/service/mining)
 	var/has_owner = FALSE
 	var/can_transfer = TRUE //if golems can switch bodies to this new shell
 	var/mob/living/owner = null //golem's owner if it has one
@@ -123,6 +126,32 @@
 		flavour_text = "Вы — голем, созданный для служения своему создателю."
 		description = "Вы — голем. Вы двигаетесь медленно, но достаточно устойчивы к жаре, холоду и травмам. Вы не можете носить одежду, но можете использовать большинство инструментов. Служите [creator] и помогайте ему в достижении его целей любой ценой."
 		owner = creator
+		if(length(creator.mind?.discount_skill_category))
+			discount_skill_category = creator.mind.discount_skill_category.Copy()
+
+/obj/effect/mob_spawn/human/golem/gender_prompt()
+	var/new_gender = tgui_alert(usr, "Выберите пол голема.", "Выбор пола", list("Мужской", "Женский", "Средний"))
+	switch(new_gender)
+		if("Мужской")
+			return MALE
+		if("Женский")
+			return FEMALE
+		if("Средний")
+			return NEUTER
+	return pick(MALE, FEMALE)
+
+/obj/effect/mob_spawn/human/golem/name_prompt(_mob_gender, _mob_species)
+	var/datum/species/golem/species_path = _mob_species || mob_species
+	var/datum/species/golem/golem_species = GLOB.all_species[initial(species_path.name)]
+	if(!istype(golem_species))
+		return ..()
+	var/prefix_preview = golem_species.format_golem_name("", _mob_gender)
+	var/max_second_len = max(MAX_NAME_LEN - length_char(prefix_preview), 10)
+	var/second_name = tgui_input_text(usr, "Введите вторую часть имени. Вас будут звать \"[prefix_preview] ...\". Оставьте поле пустым для выбора случайного имени:", "Выбор имени голема", max_length = max_second_len, encode = FALSE)
+	second_name = reject_bad_name(second_name, allow_numbers = TRUE, max_length = max_second_len)
+	if(!second_name)
+		return golem_species.get_random_name(_mob_gender)
+	return golem_species.format_golem_name(second_name, _mob_gender)
 
 /obj/effect/mob_spawn/human/golem/special(mob/living/new_spawn, name)
 	var/datum/species/golem/X = mob_species
@@ -141,10 +170,12 @@
 		if(has_owner)
 			var/datum/species/golem/G = H.dna.species
 			G.owner = owner
-		if(!name || name == UNKNOWN_NAME_RUS)
-			H.rename_character(null, H.dna.species.get_random_name())
-		else
+		if(name && name != UNKNOWN_NAME_RUS)
 			H.rename_character(null, name)
+		else if(H.real_name && H.real_name != mob_name && H.real_name != UNKNOWN_NAME_RUS)
+			H.rename_character(null, H.real_name)
+		else
+			H.rename_character(null, H.dna.species.get_random_name(H.gender))
 		if(is_species(H, /datum/species/golem/tranquillite) && H.mind)
 			new_spawn.AddSpell(new /datum/action/cooldown/spell/mime)
 			new_spawn.AddSpell(new /datum/action/cooldown/spell/forcewall/mime)
@@ -167,7 +198,7 @@
 			return
 		add_game_logs("golem-swapped into [src]", user)
 		user.visible_message(span_notice("Слабый свет покидает [user], перемещаясь в [declent_ru(ACCUSATIVE)] и оживляя его!"), span_notice("Вы покидаете своё старое тело и переноситесь в [declent_ru(ACCUSATIVE)]!)"))
-		create(plr = user, name = user.real_name)
+		create(plr = user, name = user.real_name, _mob_gender = user.gender)
 		user.death()
 		return
 
@@ -175,6 +206,7 @@
 	has_owner = TRUE
 	name = "inert servant golem shell"
 	mob_name = "a servant golem"
+	discount_skill_category = null
 
 /obj/effect/mob_spawn/human/golem/servant/get_ru_names()
 	return alist(
@@ -210,6 +242,9 @@
 	banType = ROLE_CLOCKER
 	offstation_role = FALSE
 	random = TRUE
+	allow_gender_pick = FALSE
+	allow_name_pick = FALSE
+	discount_skill_category = null
 	important_info =  "Вы — антагонист, но вы должны служить другим слугам, чтобы призвать Ратвара!"
 	description = "Вы — голем. Вы двигаетесь медленно. Вы не можете носить одежду, но можете использовать большинство инструментов. Служите Ратвару и завершите ритуал любой ценой."
 	flavour_text = "Вы — часовой голем, созданный для служения Ратвару."

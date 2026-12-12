@@ -103,15 +103,18 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 
 		if(allow_species_pick)
 			_mob_species = species_prompt()
+
+	if(!mob_use_prefs)
 		if(allow_gender_pick)
 			_mob_gender = gender_prompt()
 		if(allow_name_pick)
-			var/m_gender = (_mob_gender)? _mob_gender : mob_gender
-			var/m_species =(_mob_species)? _mob_species : mob_species
+			var/m_gender = (_mob_gender) ? _mob_gender : mob_gender
+			var/m_species = (_mob_species) ? _mob_species : mob_species
 			_mob_name = name_prompt(m_gender, m_species)
-		if(_mob_species)
-			var/datum/species/S = GLOB.all_species[_mob_species]
-			_mob_species = S.type
+
+	if(!mob_use_prefs && allow_prefs_prompt && _mob_species)
+		var/datum/species/S = GLOB.all_species[_mob_species]
+		_mob_species = S.type
 
 	if(!loc || !uses || QDELETED(src) || QDELETED(user))
 		to_chat(user, span_warning("The [name] is no longer usable!"))
