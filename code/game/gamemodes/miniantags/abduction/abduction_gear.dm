@@ -988,10 +988,12 @@
 	name = "alien operating table"
 	icon = 'icons/obj/abductor.dmi'
 	icon_state = "bed"
-	no_icon_updates = 1 //no icon updates for this; it's static.
 	injected_reagents = list(/datum/reagent/medicine/corazone, /datum/reagent/medicine/spaceacillin)
-	reagent_target_amount = 31 //the patient needs at least 30u of spaceacillin to prevent necrotization.
+	reagent_target_amount = 31
 	inject_amount = 10
+
+/obj/machinery/optable/abductor/update_icon_state()
+	return
 
 /obj/machinery/optable/abductor/get_ru_names()
 	return alist(
