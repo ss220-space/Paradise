@@ -186,9 +186,10 @@
 /// Points the connector at `new_dir` and moves the machine from the pipe it faced onto the pipe there, if any
 /obj/machinery/atmospherics/unary/thermomachine/proc/turn_connector(new_dir)
 	if(new_dir != dir)
-		// Leave the old pipe and its pipenet first: otherwise the old line keeps sharing gas with us and the new pipe gets no pipenet
+		// Leave the old pipe and its pipenet first: otherwise the old line keeps sharing gas with us and the new pipe gets no pipenet.
+		// The old pipe stays even if we were its only connection, so turning the connector back finds it with its gas.
 		if(node)
-			node.disconnect(src)
+			node.disconnect(src, TRUE)
 		node = null
 		nullifyPipenet(parent)
 	dir = new_dir

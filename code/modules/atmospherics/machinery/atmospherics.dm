@@ -174,7 +174,14 @@ Pipelines + Other Objects -> Pipe network
 	// Called to build a network from this node
 	return
 
-/obj/machinery/atmospherics/proc/disconnect(obj/machinery/atmospherics/reference)
+/**
+ * Drops this machine's link to a neighbour that is going away or turning from it.
+ *
+ * Arguments:
+ * * reference - the neighbour to drop
+ * * keep_if_lone - TRUE to keep a pipe that this leaves with no connections, instead of taking it apart
+ */
+/obj/machinery/atmospherics/proc/disconnect(obj/machinery/atmospherics/reference, keep_if_lone = FALSE)
 	return
 
 /obj/machinery/atmospherics/proc/nullifyPipenet(datum/pipeline/P)

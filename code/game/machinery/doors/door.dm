@@ -71,11 +71,13 @@
 		layer = initial(layer)
 
 /obj/machinery/door/setDir(newdir)
+	var/old_dir = dir
 	var/list/old_locs = width > 1 ? locs.Copy() : null
 	. = ..()
 	update_dir()
-	// Wide doors cover different tiles after turning.
-	if(!old_locs)
+	// The side a directional door seals follows its direction, and a wide door covers different tiles after turning.
+	// MILLA keeps the seal written at Initialize() until something recalculates it.
+	if(dir == old_dir)
 		return
 	for(var/turf/old_turf as anything in old_locs)
 		old_turf.recalculate_atmos_connectivity()

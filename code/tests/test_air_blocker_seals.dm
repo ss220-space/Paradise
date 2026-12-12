@@ -11,6 +11,7 @@
 #define SEAL_WINDOW_AFTER_POST_BUILD "crafted window after post_build"
 #define SEAL_FIRELOCK_CLOSED "border firelock closed"
 #define SEAL_FIRELOCK_OPENED "border firelock opened"
+#define SEAL_FIRELOCK_TURNED "border firelock turned east while closed"
 #define SEAL_WIDE_DOOR_BEFORE_TURN "wide door before turn, second tile"
 #define SEAL_WIDE_DOOR_TURN_LEFT "wide door after turn, tile it left"
 #define SEAL_WIDE_DOOR_TURN_COVERS "wide door after turn, tile it covers now"
@@ -54,6 +55,7 @@
 		"[SEAL_WINDOW_AFTER_POST_BUILD]" = 0,
 		"[SEAL_FIRELOCK_CLOSED]" = MILLA_NORTH,
 		"[SEAL_FIRELOCK_OPENED]" = 0,
+		"[SEAL_FIRELOCK_TURNED]" = MILLA_EAST,
 		"[SEAL_WIDE_DOOR_BEFORE_TURN]" = all_sides,
 		"[SEAL_WIDE_DOOR_TURN_LEFT]" = 0,
 		"[SEAL_WIDE_DOOR_TURN_COVERS]" = all_sides,
@@ -118,6 +120,14 @@
 		firelock.open(FALSE)
 		airtight[SEAL_FIRELOCK_OPENED] = read_airtight(firelock_tile)
 
+		// A closed border firelock turned in place must seal the side it faces now, not the one it closed on.
+		var/turf/turned_firelock_tile = locate(x + 5, y + 2, z)
+		var/obj/machinery/door/firedoor/border_only/turned_firelock = test.allocate(/obj/machinery/door/firedoor/border_only, turned_firelock_tile)
+		turned_firelock.setDir(NORTH)
+		turned_firelock.close()
+		turned_firelock.setDir(EAST)
+		airtight[SEAL_FIRELOCK_TURNED] = read_airtight(turned_firelock_tile)
+
 		// A two-tile door facing east covers its tile and the one east of it; facing north, its tile and the one north of it.
 		var/turf/door_tile = locate(x + 3, y + 1, z)
 		var/turf/door_east = locate(x + 4, y + 1, z)
@@ -168,6 +178,7 @@
 #undef SEAL_WINDOW_AFTER_POST_BUILD
 #undef SEAL_FIRELOCK_CLOSED
 #undef SEAL_FIRELOCK_OPENED
+#undef SEAL_FIRELOCK_TURNED
 #undef SEAL_WIDE_DOOR_BEFORE_TURN
 #undef SEAL_WIDE_DOOR_TURN_LEFT
 #undef SEAL_WIDE_DOOR_TURN_COVERS
