@@ -339,6 +339,9 @@ SUBSYSTEM_DEF(air)
 	milla_idle = SSair.milla_idle
 	last_milla_spawn = SSair.last_milla_spawn
 	hotspots = SSair.hotspots
+	// Cut off in its hotspot stage, the old SSair holds the tiles it already went through in new_hotspots, not in hotspots.
+	if(SSair.currentpart == SSAIR_HOTSPOTS && length(SSair.new_hotspots))
+		hotspots = (hotspots || list()) | SSair.new_hotspots
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
 	alarm_trip_alarms = SSair.alarm_trip_alarms
