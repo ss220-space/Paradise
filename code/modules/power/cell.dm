@@ -680,6 +680,14 @@
 /obj/item/weapon_cell/get_cell()
 	return internal_cell
 
+/obj/item/weapon_cell/emp_act(severity)
+	. = ..()
+	if(. & EMP_PROTECT_CONTENTS)
+		return
+	internal_cell?.emp_act(severity)
+	if(!QDELETED(src) && !QDELETED(internal_cell))
+		update_icon(UPDATE_OVERLAYS)
+
 /obj/item/weapon_cell/examine(mob/user)
 	. = ..()
 	. += span_notice("<b>Максимальная мощность:</b> [display_power(internal_cell.maxcharge)].")

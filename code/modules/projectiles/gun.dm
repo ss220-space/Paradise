@@ -243,6 +243,14 @@
 	target = null
 	return ..()
 
+/// Returns the magazine currently inserted in this gun, or `null` if it has none.
+/obj/item/gun/proc/get_magazine()
+	return null
+
+/// Returns whether this gun can be reloaded from `check_magazine`.
+/obj/item/gun/proc/can_accept_magazine(obj/item/check_magazine)
+	return FALSE
+
 /obj/item/gun/handle_atom_del(atom/target)
 	if(target == gun_light)
 		set_gun_light(null)
@@ -745,7 +753,9 @@
 	..(severity, protection)
 	if(!(protection & EMP_PROTECT_CONTENTS))
 		for(var/obj/inside in contents)
-			if(energy_gun && inside == energy_gun.cell)
+			// The gun's cell is drained by /obj/item/gun/energy/emp_act. Skip it and the
+			// magazine holding it so the same cell does not lose charge twice.
+			if(energy_gun && energy_gun.cell && (inside == energy_gun.cell || inside.get_cell() == energy_gun.cell))
 				continue
 			inside.emp_act(severity)
 	return protection
