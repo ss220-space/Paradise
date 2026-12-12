@@ -178,6 +178,9 @@
 	var/selected = tgui_input_list(user, "Select a direction for the connector.", "Connector Direction", choices)
 	if(!selected)
 		return
+	// The dialog sleeps: the machine may be gone, its panel closed or the user away by the time they answer.
+	if(QDELETED(src) || !panel_open || !IsReachableBy(user))
+		return
 	turn_connector(choices[selected])
 
 /// Points the connector at `new_dir` and moves the machine from the pipe it faced onto the pipe there, if any

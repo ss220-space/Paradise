@@ -59,7 +59,7 @@
 	// One force per tile; each atom divides it by its own grip.
 	var/force = SSair.air_push_force_scale * max(wind_strength, 0)
 	// Strong enough to knock a standing human over: people nearby hear the hole.
-	if(force >= SSair.air_push_r_slip * MOVE_RESIST_DEFAULT)
+	if(force > 0 && force >= SSair.air_push_r_slip * MOVE_RESIST_DEFAULT)
 		wind_hole_sound()
 	// Objects use the tile's gravity, looked up once and only if one is here; living mobs keep their own.
 	var/gravity
@@ -128,7 +128,8 @@
 /// Rates are in game time: a stagger at most once per AIR_PUSH_COOLDOWN, a slip or throw at most once per half of it.
 /atom/movable/proc/apply_air_push(r, direction)
 	// A step mid-flight would bump the thrown atom into whatever is beside its path and end the throw there.
-	if(r < SSair.air_push_r_stagger || throwing)
+	// No force never pushes, even with a stagger line of 0.
+	if(r <= 0 || r < SSair.air_push_r_stagger || throwing)
 		return AIR_PUSH_NONE
 	var/since_last = world.time - last_high_pressure_movement_time
 	// A movable carrying a buckled mob (chair, wheelchair, roller bed) only staggers, at most once per AIR_PUSH_COOLDOWN.

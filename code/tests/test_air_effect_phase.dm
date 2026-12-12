@@ -200,6 +200,66 @@
 	TEST_ASSERT_EQUAL(kept_hot, hot_time, "the last HOT pass time after ChangeTurf")
 	TEST_ASSERT_EQUAL(kept_hotspot, hotspot_time, "the last hotspot update time after ChangeTurf")
 
+/// A tile MILLA reports hot before it burns gets its hotspot in the window it starts burning in, and still takes one HOT pass in that window.
+/datum/unit_test/room_test/air_effect_late_ignition
+
+/datum/unit_test/room_test/air_effect_late_ignition/Run()
+	var/original_type = run_loc_floor_top_right.type
+	var/turf/simulated/floor/plating/air_effect_counter/counter = run_loc_floor_top_right.ChangeTurf(/turf/simulated/floor/plating/air_effect_counter)
+	TEST_ASSERT(istype(counter), "the test tile did not become a counter tile")
+	var/saved_wait = SSair.machinery_wait
+	var/saved_next = SSair.next_machinery_run
+	// A window long enough to hold two cycles.
+	var/wait = 2 SECONDS
+	SSair.machinery_wait = wait
+	var/phase = ((counter.x * 7 + counter.y * 13) % 5) * wait / 5
+
+	var/deadline = world.time + 40 SECONDS
+	var/same_window = FALSE
+	var/heating_hot_time
+	var/heating_updates
+	var/burning_hot_time
+	var/burning_updates
+	for(var/attempt in 1 to 3)
+		// Between cycles, early in the tile's window, so both reports below are likely to fall in it.
+		UNTIL((!SSair.in_cycle && MODULUS(world.time + phase, wait) >= wait * 0.1 && MODULUS(world.time + phase, wait) <= wait * 0.5) || world.time > deadline)
+		counter.air_effect_time = null
+		counter.hotspot_effect_time = null
+		counter.hotspot_updates = 0
+		counter.counting = TRUE
+		SSair.test_interesting_tiles += air_effect_hot_record(counter, 0)
+		var/milla_tick = SSair.milla_tick
+		UNTIL((SSair.milla_tick != milla_tick && !SSair.in_cycle) || world.time > deadline)
+		var/heating_window = floor((SSair.effect_clock + phase) / wait)
+		heating_hot_time = counter.air_effect_time
+		heating_updates = counter.hotspot_updates
+
+		SSair.test_interesting_tiles.Cut()
+		SSair.test_interesting_tiles += air_effect_hot_record(counter, 1)
+		milla_tick = SSair.milla_tick
+		UNTIL((SSair.milla_tick != milla_tick && !SSair.in_cycle) || world.time > deadline)
+		SSair.test_interesting_tiles.Cut()
+		burning_hot_time = counter.air_effect_time
+		burning_updates = counter.hotspot_updates
+		counter.counting = FALSE
+		air_effect_drop_hotspot(counter)
+		if(floor((SSair.effect_clock + phase) / wait) == heating_window)
+			same_window = TRUE
+			break
+
+	SSair.machinery_wait = saved_wait
+	SSair.next_machinery_run = min(saved_next, world.time)
+	var/turf/simulated/restored = counter.ChangeTurf(original_type)
+	restored.air_effect_time = null
+	restored.hotspot_effect_time = null
+
+	TEST_ASSERT(world.time <= deadline, "timed out")
+	TEST_ASSERT(same_window, "no two cycles in a row fell in one window of the tile in 3 tries")
+	TEST_ASSERT(!isnull(heating_hot_time), "the hot report took no HOT pass")
+	TEST_ASSERT_EQUAL(heating_updates, 0, "hotspot updates after a hot report with nothing burnt")
+	TEST_ASSERT_EQUAL(burning_updates, 1, "hotspot updates after the tile started burning in the same window")
+	TEST_ASSERT_EQUAL(burning_hot_time, heating_hot_time, "the HOT pass time after a second report in the same window")
+
 /// A MILLA record of `tile` reported hot with `fuel_burnt` burning, at room temperature so its exposures change nothing.
 /proc/air_effect_hot_record(turf/tile, fuel_burnt = 0)
 	var/list/entry = new /list(MILLA_INTERESTING_TILE_SIZE)

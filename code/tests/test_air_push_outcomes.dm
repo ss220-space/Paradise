@@ -150,6 +150,14 @@
 	SSair.air_push_r_throw = 0
 	check_throw(0.0004, 4, 1)
 	check_throw(1, 7, 1)
+	// With every line at 0, no force still pushes nothing.
+	var/mob/living/carbon/human/air_push_probe/calm = make_probe()
+	var/turf/calm_start = get_turf(calm)
+	expect(push(calm, 0), AIR_PUSH_NONE, "a human at F = 0 with every line at 0")
+	expect(get_turf(calm), calm_start, "the tile of a human pushed at F = 0")
+	var/obj/item/paper/loose = allocate(/obj/item/paper, run_loc_floor_bottom_left)
+	expect(loose.apply_air_push(0, EAST), AIR_PUSH_NONE, "a paper at r = 0 with every line at 0")
+	expect(get_turf(loose), run_loc_floor_bottom_left, "the tile of a paper pushed at r = 0")
 	SSair.air_push_r_stagger = AIR_PUSH_R_STAGGER_DEFAULT
 	SSair.air_push_r_slip = AIR_PUSH_R_SLIP_DEFAULT
 	SSair.air_push_r_throw = AIR_PUSH_R_THROW_DEFAULT

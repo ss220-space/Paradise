@@ -625,12 +625,16 @@ SUBSYSTEM_DEF(air)
 			return
 
 /// Trips each air alarm whose watched tile is under its pressure hazard minimum, as its own process() would on SSmachines
-/// up to 2 seconds later. Runs before the machines, so no watch_tile() has dropped the list yet.
+/// up to 2 seconds later. Runs before the machines, so no watch_tile() has dropped the list yet. Stops when the tick's budget
+/// is spent: the alarms left untripped are checked again on the next machinery cycle, and their own process() still trips them.
 /datum/controller/subsystem/air/proc/check_alarm_pressures(list/watched)
 	for(var/obj/machinery/alarm/alarm as anything in alarms_to_trip(watched, alarm_trip_alarms, alarm_trip_pressure_indexes, alarm_trip_minimums))
 		alarm_pressure_trips++
 		// apply_mode() and firealert() send signals and start the firelocks, which may sleep.
 		INVOKE_ASYNC(alarm, TYPE_PROC_REF(/obj/machinery/alarm, pressure_hazard))
+		// Not MC_TICK_CHECK: a pause would resume the stage with `resumed` set, which skips this check.
+		if(TICK_CHECK)
+			break
 
 /// The alarms in a trip table (see `alarm_trip_alarms`) that watched_pressure_trips() says to trip on `watched`, or null
 /// for none. Runs every machinery cycle over every watched alarm, so the common case (pressure fine) is rejected from
@@ -802,14 +806,15 @@ SUBSYSTEM_DEF(air)
 			var/hotspot_volume = currentrun[offset + MILLA_INDEX_HOTSPOT_VOLUME]
 
 			var/turf/simulated/simulated_turf = turf
+			// Wasn't an active hotspot before, add it if something burnt here.
+			// MILLA also reports tiles that are only hot, and update_hotspot() would drop those again without making a hotspot.
+			// Gated on the hotspot's own window, not the tile's HOT pass: a tile that was only hot earlier in this window still gets its hotspot when it starts burning.
+			// process_hotspots() runs this window's update for an added tile in the same cycle, which keeps a second add out of the window.
+			if(istype(simulated_turf) && isnull(simulated_turf.active_hotspot) && fuel_burnt >= 0.001 && AIR_EFFECT_DUE(simulated_turf, simulated_turf.hotspot_effect_time, effect_now, effect_wait))
+				hotspots += simulated_turf
 			if(istype(simulated_turf) && AIR_EFFECT_DUE(simulated_turf, simulated_turf.air_effect_time, effect_now, effect_wait))
 				simulated_turf.air_effect_time = effect_now
-				if(isnull(simulated_turf.active_hotspot))
-					// Wasn't an active hotspot before, add it if something burnt here.
-					// MILLA also reports tiles that are only hot, and update_hotspot() would drop those again without making a hotspot.
-					if(fuel_burnt >= 0.001)
-						hotspots += simulated_turf
-				else
+				if(!isnull(simulated_turf.active_hotspot))
 					var/obj/effect/hotspot/active_hotspot = simulated_turf.active_hotspot
 					active_hotspot.temperature = temperature
 					active_hotspot.fuel_burnt = fuel_burnt
