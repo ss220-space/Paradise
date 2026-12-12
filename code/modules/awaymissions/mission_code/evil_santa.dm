@@ -255,3 +255,26 @@
 			Я застрял в его шахте, надеюсь сигнал дойдет до базы и помощь придет... <br> \
 			<br> \
 			ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ. ОН ЗНАЕТ."
+
+/mob/living/simple_animal/hostile/poison/giant_spider/hunter/evil_santa
+	atmos_requirements = null
+	faction = list("scarybat")
+
+/mob/living/simple_animal/hostile/poison/giant_spider/evil_santa
+	atmos_requirements = null
+	faction = list("scarybat")
+
+/mob/living/simple_animal/pet/dog/fox/forest/winter/evil_santa
+	atmos_requirements = null
+	faction = list("hostile", "syndicate", "winter")
+
+/mob/living/simple_animal/pet/penguin/eldrich/evil_santa
+	atmos_requirements = null
+
+/mob/living/simple_animal/pet/penguin/emperor/evil_santa
+	atmos_requirements = null
+	faction = list("hostile", "syndicate", "winter")
+
+/mob/living/simple_animal/pet/penguin/baby/evil_santa
+	atmos_requirements = null
+

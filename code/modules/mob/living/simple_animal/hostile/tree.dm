@@ -10,6 +10,7 @@
 	response_help = "brushes the"
 	response_disarm = "pushes the"
 	response_harm = "hits the"
+	minbodytemp = 0
 	maxHealth = 250
 	health = 250
 	mob_size = MOB_SIZE_LARGE
@@ -32,12 +33,6 @@
 	gold_core_spawnable = HOSTILE_SPAWN
 	deathmessage = "is hacked into pieces!"
 	del_on_death = 1
-
-/mob/living/simple_animal/hostile/tree/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/tree/AttackingTarget()
 	. = ..()

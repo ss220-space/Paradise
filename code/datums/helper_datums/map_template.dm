@@ -120,13 +120,18 @@
 			var/datum/map_template/T = new(path = "[path][map]", rename = "[map]")
 			GLOB.map_templates[T.name] = T
 
-	if(!CONFIG_GET(flag/disable_space_ruins) && !(SSmapping.map_datum.disables & DISABLE_SPACE_RUINS)) // so we don't unnecessarily clutter start-up
-		preloadRuinTemplates()
 	preloadShelterTemplates()
 	preloadShuttleTemplates()
 	preloadBridgeTemplates()
 
-/proc/preloadRuinTemplates()
+/**
+ * Creates the ruin templates and registers them in the global template lists.
+ *
+ * Arguments:
+ * * load_lava - whether Lavaland ruin templates are created
+ * * load_space - whether space ruin templates are created
+ */
+/proc/preloadRuinTemplates(load_lava = TRUE, load_space = TRUE)
 	// Still supporting bans by filename
 	var/list/banned
 	if(fexists("config/spaceRuinBlacklist.txt"))
@@ -139,6 +144,10 @@
 		var/datum/map_template/ruin/ruin_type = item
 		// screen out the abstract subtypes
 		if(!initial(ruin_type.id))
+			continue
+		if(!load_lava && ispath(ruin_type, /datum/map_template/ruin/lavaland))
+			continue
+		if(!load_space && ispath(ruin_type, /datum/map_template/ruin/space))
 			continue
 		var/datum/map_template/ruin/R = new ruin_type()
 
