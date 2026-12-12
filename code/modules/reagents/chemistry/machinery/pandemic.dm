@@ -363,7 +363,7 @@
 	disease = GLOB.archive_diseases[disease.GetDiseaseID()]
 	if(!(printing) && disease)
 		var/reason = tgui_input_text(user,"Укажите причину выпуска", "Указать", multiline = TRUE)
-		reason += "<span class=\"paper_field\"></span>"
+		reason += "\[__________\]"
 		var/symptoms_list = list()
 		for(var/datum/symptom/symptom in disease.symptoms)
 			symptoms_list += symptom.name
@@ -373,7 +373,7 @@
 		if(tgui_alert(user, "Вы хотите подписать этот документ?", "Подпись", list("Да","Нет")) == "Да")
 			signature = "<span style='font-face: \"[SIGNFONT]\";'><i>[user ? user.real_name : UNKNOWN_NAME_RUS]</i></span>"
 		else
-			signature = "<span class=\"paper_field\"></span>"
+			signature = "\[__________\]"
 
 		printing = 1
 		var/obj/item/paper/form = new /obj/item/paper(loc)

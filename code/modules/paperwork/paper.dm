@@ -311,6 +311,7 @@
 	stamp_overlay.pixel_z = rand(-3, 2)
 	add_overlay(stamp_overlay)
 	LAZYADD(stamp_cache, stamp_icon_state)
+	return TRUE
 
 /// Removes all input and all stamps from the paper, clearing it completely.
 /obj/item/paper/proc/clear_paper()
@@ -769,14 +770,16 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 				to_chat(usr, pick("You try to stamp but you miss!", "There is nowhere else you can stamp!"))
 				return TRUE
 
-			add_stamp(stamp_class, stamp_x, stamp_y, stamp_rotation, stamp_icon_state, stamp_icon)
+			if(!add_stamp(stamp_class, stamp_x, stamp_y, stamp_rotation, stamp_icon_state, stamp_icon))
+				return TRUE
+
 			user.visible_message(span_notice("[user] stamps [src] with \the [holding.name]!"), span_notice("You stamp [src] with \the [holding.name]!"))
 			playsound(src, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
-
 			update_appearance()
 			ui.close()
 			update_static_data_for_all_viewers()
 			return TRUE
+
 		if("add_text")
 			var/paper_input = params["text"]
 
@@ -945,10 +948,23 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			if(!input_element)
 				return TRUE
 
-			if(!user.Adjacent(src))
+			if(istype(loc, /obj/structure/noticeboard))
+				var/obj/structure/noticeboard/noticeboard = loc
+				if(!noticeboard.allowed(user))
+					return TRUE
+
+			var/obj/item/new_holding = user.get_active_hand()
+			if(istype(loc, /obj/item/clipboard))
+				var/obj/item/clipboard/clipboard = loc
+				if(!istype(new_holding, /obj/item/stamp) && clipboard.containedpen)
+					new_holding = clipboard.containedpen
+
+			if(!user.can_write(new_holding))
 				return TRUE
 
-			if(!user.can_write(holding))
+			var/field_id = params["field_id"]
+			var/field_num = text2num(field_id)
+			if(isnull(field_num) || field_num < 0 || field_num >= input_field_count)
 				return TRUE
 
 			switch(input_element)
@@ -967,13 +983,13 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 				if(gender_text)
 					input_element = "[user.gender]"
 
-			var/writing_implement_data = holding.get_writing_implement_details()
+			var/writing_implement_data = new_holding.get_writing_implement_details()
 			playsound(src, SFX_WRITING_PEN, 50, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, SOUND_FALLOFF_EXPONENT + 3, ignore_walls = FALSE)
 
 			add_field_input(field_id, input_element, writing_implement_data["font"], writing_implement_data["color"], writing_implement_data["use_bold"], user.real_name)
 
-			if(is_pen(holding))
-				var/obj/item/pen/holding_pen = holding
+			if(is_pen(new_holding))
+				var/obj/item/pen/holding_pen = new_holding
 				holding_pen.on_write(src, user)
 
 			update_static_data_for_all_viewers()
@@ -1109,6 +1125,11 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 /obj/item/paper/proc/can_be_bundled(mob/user)
 	return TRUE
+
+/obj/item/paper/fire_act(exposed_temperature, exposed_volume)
+	. = ..()
+	clear_paper()
+	add_raw_text("<i>Heat-curled corners and sooty words offer little insight. Whatever was once written on this page has been rendered illegible through fire.</i>")
 
 // MARK: Paper datum
 /// A single instance of a saved raw input onto paper.

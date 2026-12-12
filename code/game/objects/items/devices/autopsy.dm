@@ -236,7 +236,7 @@
 	COOLDOWN_START(src, print_cooldown, PRINT_TIMER)
 	var/obj/item/paper/paper = new(user.loc)
 	paper.name = "Отчёт патологоанатома — [dead_name]"
-	paper.add_raw_text("**<center>[station_name()] — Отчёт патологоанатома**</center>\n\n**Имя погибшего:** [dead_name]</br>\n**Должность погибшего:** [dead_rank]\n\n**Время смерти:** [dead_tod]\n\n**Причина смерти:** [dead_cause]\n\n**Химические следы:** [dead_chems]\n\n**Дополнительные детали:** [dead_notes]\n\n**Подпись патологоанатома:** <span class=\"paper_field\">")
+	paper.add_raw_text("**<center>[station_name()] — Отчёт патологоанатома**</center>\n\n**Имя погибшего:** [dead_name]</br>\n**Должность погибшего:** [dead_rank]\n\n**Время смерти:** [dead_tod]\n\n**Причина смерти:** [dead_cause]\n\n**Химические следы:** [dead_chems]\n\n**Дополнительные детали:** [dead_notes]\n\n**Подпись патологоанатома:** \[__________\]")
 	playsound(loc, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	paper.update_appearance(UPDATE_ICON_STATE)
 	user.put_in_hands(paper, ignore_anim = FALSE)
