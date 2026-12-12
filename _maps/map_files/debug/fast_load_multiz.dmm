@@ -360,6 +360,19 @@
 /turf/simulated/floor/mineral/titanium/purple,
 /area/fastload/purple)
 
+"aD" = (
+/obj/structure/lavaland/ash_walker/no_starting_meat,
+/turf/simulated/floor/mineral/titanium/yellow,
+/area/fastload)
+"aE" = (
+/obj/effect/mob_spawn/human/ash_walker,
+/turf/simulated/floor/mineral/titanium/yellow,
+/area/fastload)
+"aF" = (
+/obj/effect/mob_spawn/human/ash_walker/shaman,
+/turf/simulated/floor/mineral/titanium/yellow,
+/area/fastload)
+
 (1,1,1) = {"
 ay
 ay
@@ -11015,8 +11028,8 @@ vR
 vR
 vR
 vR
-vR
-vR
+aE
+aE
 vR
 vR
 vR
@@ -11082,8 +11095,8 @@ vR
 vR
 vR
 eX
-vR
-vR
+aD
+aF
 vR
 vR
 vR
@@ -11147,8 +11160,8 @@ vR
 vR
 vR
 vR
-vR
-vR
+aE
+aE
 vR
 vR
 vR

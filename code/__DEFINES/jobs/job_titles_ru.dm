@@ -91,6 +91,10 @@ GLOBAL_LIST_EMPTY(job_titles_ru_to_en)
 #define JOB_TITLE_RU_AI "Станционный ИИ"
 #define JOB_TITLE_RU_CYBORG "Киборг"
 
+// Lavaland
+#define JOB_TITLE_RU_ASH_WALKER "Пеплоходец"
+#define JOB_TITLE_RU_ASH_WALKER_SHAMAN "Пеплоходец-шаман"
+
 // Central Command
 #define JOB_TITLE_RU_CCOFFICER "Офицер ЦК \"Нанотрейзен\""
 #define JOB_TITLE_RU_CCFIELD "Полевой офицер ЦК \"Нанотрейзен\""
@@ -206,6 +210,10 @@ GLOBAL_LIST_INIT(job_titles_ru, list(
 // Silicons
 	JOB_TITLE_AI = JOB_TITLE_RU_AI,
 	JOB_TITLE_CYBORG = JOB_TITLE_RU_CYBORG,
+
+// Lavaland
+	JOB_TITLE_ASH_WALKER = JOB_TITLE_RU_ASH_WALKER,
+	JOB_TITLE_ASH_WALKER_SHAMAN = JOB_TITLE_RU_ASH_WALKER_SHAMAN,
 
 // Central Command
 	JOB_TITLE_CCOFFICER = JOB_TITLE_RU_CCOFFICER,

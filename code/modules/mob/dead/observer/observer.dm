@@ -262,6 +262,10 @@ GAME_VERB_DESC(/mob/living, ghost, "Призрак", "Relinquish your life and e
 		message_admins("[key_name_admin(src)] tried to ghost while admin frozen")
 		return
 
+	if(HAS_TRAIT(src, TRAIT_CANNOT_GHOST))
+		to_chat(src, span_warning("Вы не можете покинуть своё тело сейчас."))
+		return
+
 	if(P)
 		if(TOO_EARLY_TO_GHOST)
 			warningmsg = "Слишком рано для вхождения в криокамеру."

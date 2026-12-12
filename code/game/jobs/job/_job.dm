@@ -68,6 +68,10 @@
 	var/transfer_allowed = TRUE
 	/// If true, job preferences screen never shows this job.
 	var/hidden_from_job_prefs = FALSE
+	/// If false, roundstart spawning skips the job start landmark.
+	var/landmark_spawn = TRUE
+	/// If false, this job is never handed out by random job selection.
+	var/allow_random_job = TRUE
 	var/list/blocked_race_for_job = list()
 
 	var/admin_only = 0

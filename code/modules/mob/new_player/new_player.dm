@@ -357,7 +357,7 @@
 /mob/new_player/proc/random_job()
 	var/jobs_available = list()
 	for(var/datum/job/job in SSjobs.occupations)
-		if(job && IsJobAvailable(job.title) && !job.barred_by_disability(client) && job.check_custom_requirements(client))
+		if(job && job.allow_random_job && IsJobAvailable(job.title) && !job.barred_by_disability(client) && job.check_custom_requirements(client))
 			jobs_available += job.title
 	if(!length(jobs_available))
 		return FALSE
@@ -524,6 +524,8 @@
 #define ARRIVALS_ANNOUNCEMENT_COMPUTER "Уведомитель о прибытии"
 
 /mob/new_player/proc/AnnounceArrival(mob/living/carbon/human/character, rank, join_message)
+	if(!character.mind || character.mind.offstation_role)
+		return
 	if(SSticker.current_state == GAME_STATE_PLAYING)
 		var/ailist[] = list()
 		for(var/mob/living/silicon/ai/A in GLOB.alive_mob_list)
@@ -554,6 +556,8 @@
 	return message
 
 /proc/add_employment_contract(mob/living/carbon/human/employee)
+	if(employee.mind?.offstation_role)
+		return
 	for(var/obj/structure/filingcabinet/employment/cabinet as anything in GLOB.employmentCabinets)
 		if(cabinet.populated)
 			cabinet.addFile(employee)

@@ -1,6 +1,10 @@
 #define ASH_WALKER_SPAWN_THRESHOLD 2
+#define ASH_WALKER_EGG_MATURATION_TIME (1 MINUTES)
 
-//The ash walker den consumes corpses or unconscious mobs to create ash walker eggs. For more info on those, check ghost_role_spawners.dm
+GLOBAL_LIST_EMPTY(ash_walker_eggs)
+GLOBAL_LIST_EMPTY(ash_walker_dens)
+
+//The ash walker den consumes corpses or unconscious mobs to create ash walker eggs.
 /obj/structure/lavaland/ash_walker
 	name = "necropolis tendril nest"
 	desc = "Щупальце искажённой злобы. Вокруг него обустроено гнездо, полное быстро растущих яиц..."
@@ -43,10 +47,12 @@
 			robot_heal = FALSE, \
 		)
 	START_PROCESSING(SSprocessing, src)
+	GLOB.ash_walker_dens |= src
 
 /obj/structure/lavaland/ash_walker/Destroy()
-	. = ..()
+	GLOB.ash_walker_dens -= src
 	STOP_PROCESSING(SSprocessing, src)
+	return ..()
 
 /obj/structure/lavaland/ash_walker/deconstruct(disassembled)
 	var/core_to_drop = pick(subtypesof(/obj/item/assembly/signaler/core))
@@ -60,38 +66,86 @@
 
 /obj/structure/lavaland/ash_walker/proc/consume()
 	for(var/mob/living/H in view(src, 1)) //Only for corpse right next to/on same tile
-		if(H.stat)
-			visible_message(span_warning("Шипастые усики жадно подтаскивают тело [H.declent_ru(GENITIVE)] и разрывают его на куски, окропляя кровью растущие яйца."))
-			playsound(get_turf(src),'sound/magic/demon_consume.ogg', 100, TRUE)
-			for(var/obj/item/W in H)
-				if(!H.drop_item_ground(W))
-					qdel(W)
-			if(ismegafauna(H))
-				meat_counter += 20
-			else
-				meat_counter++
-			H.gib()
-			repair_damage(max_integrity * 0.05)//restores 5% hp of tendril
+		if(!H.stat || isashwalker(H))
+			continue
+		visible_message(span_warning("Шипастые усики жадно подтаскивают тело [H.declent_ru(GENITIVE)] и разрывают его на куски, окропляя кровью растущие яйца."))
+		playsound(get_turf(src),'sound/magic/demon_consume.ogg', 100, TRUE)
+		for(var/obj/item/W in H)
+			if(!H.drop_item_ground(W))
+				qdel(W)
+		if(ismegafauna(H))
+			meat_counter += 20
+		else
+			meat_counter++
+		H.gib()
+		repair_damage(max_integrity * 0.05)//restores 5% hp of tendril
 
 /obj/structure/lavaland/ash_walker/proc/spawn_mob()
-	if(meat_counter >= ASH_WALKER_SPAWN_THRESHOLD)
-		//spawn a shaman if there isn't a living one, or an egg for one
-		var/shaman = TRUE
-		for(var/mob/living/carbon/human/lizardfinder in GLOB.mob_living_list)
-			if(is_species(lizardfinder, /datum/species/unathi/ashwalker/shaman))
-				shaman = FALSE //lizard found
-		if(shaman)
-			for(var/spawners in GLOB.mob_spawners)//if an admin spawns in a shaman egg somewhere randomly, that will prevent any eggs from spawning normally
-				for(var/egg in GLOB.mob_spawners[spawners])
-					if(istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman))
-						shaman = FALSE
-						break
-		if(shaman)//is a shaman being spawned?
-			new /obj/effect/mob_spawn/human/ash_walker/shaman(get_step(loc, pick(GLOB.alldirs)))
-		else
-			new /obj/effect/mob_spawn/human/ash_walker(get_step(loc, pick(GLOB.alldirs)))
-		visible_message(span_danger("Одно из яиц вырастает до огромных размеров и открепляется от щупальца. Оно готово к вылуплению!"))
-		meat_counter -= ASH_WALKER_SPAWN_THRESHOLD
+	if(meat_counter < ASH_WALKER_SPAWN_THRESHOLD)
+		return
+	var/shaman_egg_exists = FALSE
+	for(var/obj/effect/mob_spawn/human/ash_walker/shaman/egg as anything in GLOB.ash_walker_eggs)
+		if(QDELETED(egg))
+			continue
+		shaman_egg_exists = TRUE
+		break
+	if(shaman_egg_exists)
+		new /obj/effect/mob_spawn/human/ash_walker(get_step(loc, pick(GLOB.alldirs)))
+	else
+		new /obj/effect/mob_spawn/human/ash_walker/shaman(get_step(loc, pick(GLOB.alldirs)))
+	visible_message(span_danger("Одно из яиц вырастает до огромных размеров и открепляется от щупальца. Оно готово к вылуплению!"))
+	meat_counter -= ASH_WALKER_SPAWN_THRESHOLD
+
+/obj/structure/lavaland/ash_walker/no_starting_meat
+	meat_counter = 0
+
+/proc/find_free_ash_walker_egg(mob/living/carbon/human/ash_walker)
+	var/wants_shaman_egg = isashwalkershaman(ash_walker)
+	var/obj/effect/mob_spawn/human/ash_walker/nearest_egg
+	var/nearest_distance = INFINITY
+	for(var/obj/effect/mob_spawn/human/ash_walker/egg as anything in GLOB.ash_walker_eggs)
+		if(QDELETED(egg) || egg.incubating || egg.uses <= 0 || egg.z != ash_walker.z)
+			continue
+		if(wants_shaman_egg != istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman))
+			continue
+		var/distance = get_dist(egg, ash_walker)
+		if(distance >= nearest_distance)
+			continue
+		nearest_egg = egg
+		nearest_distance = distance
+	if(nearest_egg)
+		return nearest_egg
+	for(var/obj/effect/mob_spawn/human/ash_walker/egg as anything in GLOB.ash_walker_eggs)
+		if(QDELETED(egg) || egg.incubating || egg.uses <= 0)
+			continue
+		if(wants_shaman_egg != istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman))
+			continue
+		return egg
+	return null
+
+/proc/get_ash_walker_spawn_turf()
+	var/obj/structure/lavaland/ash_walker/den = pick(GLOB.ash_walker_dens)
+	if(den)
+		return get_step(den, pick(GLOB.alldirs)) || den.loc
+	var/obj/effect/mob_spawn/human/ash_walker/egg = pick(GLOB.ash_walker_eggs)
+	if(egg)
+		return get_turf(egg)
+	return null
+
+/proc/setup_ash_walker(mob/living/carbon/human/ash_walker)
+	if(!ash_walker?.dna)
+		return
+	ash_walker.rename_character(ash_walker.real_name, ash_walker.dna.species.get_random_name(ash_walker.gender))
+	ash_walker.faction += "ashwalker"
+	if(ash_walker.mind)
+		ash_walker.mind.name = ash_walker.real_name
+	var/ash_walker_title = isashwalkershaman(ash_walker) ? JOB_TITLE_ASH_WALKER_SHAMAN : JOB_TITLE_ASH_WALKER
+	ash_walker.job = ash_walker_title
+	if(ash_walker.mind)
+		ash_walker.mind.assigned_role = ash_walker_title
+		ash_walker.mind.offstation_role = TRUE
+	if(!ash_walker.GetComponent(/datum/component/ash_walker_respawn))
+		ash_walker.AddComponent(/datum/component/ash_walker_respawn)
 
 /obj/effect/mob_spawn/human/ash_walker
 	name = "Ash walker egg"
@@ -104,6 +158,7 @@
 	mob_gender = MALE
 	roundstart = FALSE
 	death = FALSE
+	ghost_usable = FALSE
 	anchored = FALSE
 	move_resist = MOVE_FORCE_NORMAL
 	density = FALSE
@@ -113,7 +168,7 @@
 					Вы видели вдали огни... Они предвещают прибытие чужаков, желающих разорить ваши земли и даже сам Некрополь.\n\
 					Но для вас они — лишь очередные подношения для гнезда.\n\n\
 					Добывайте для гнезда трупы гуманоидов и зверей. Щупальце поглотит их, порождая яйца новых пеплоходцев. Слава Некрополю!"
-	assignedrole = "Ash Walker"
+	assignedrole = JOB_TITLE_ASH_WALKER
 	respawn_cooldown = 10 MINUTES
 	skills_ref_job = JOB_TITLE_CIVILIAN
 	discount_skill_category = list(/datum/skill/combat)
@@ -127,6 +182,8 @@
 		/datum/skill/combat/bows = SKILL_LEVEL_BASIC,
 	)
 	var/eggtype = "пеплоходца"
+	var/incubating = FALSE
+	var/mob/living/carbon/human/incubating_mob
 
 /obj/effect/mob_spawn/human/ash_walker/get_ru_names()
 	return alist(
@@ -139,16 +196,60 @@
 	)
 
 /obj/effect/mob_spawn/human/ash_walker/special(mob/living/carbon/human/new_spawn)
-	new_spawn.rename_character(new_spawn.real_name, new_spawn.dna.species.get_random_name(new_spawn.gender))
-	new_spawn.faction += "ashwalker"
+	setup_ash_walker(new_spawn)
 
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
 	. = ..()
-	var/area/A = get_area(src)
-	if(A)
-		notify_ghosts("Яйцо [eggtype] готово вылупиться в [A.name].", source = src, action = NOTIFY_ATTACK, flashwindow = FALSE)
+	if(!ghost_usable)
+		GLOB.ash_walker_eggs |= src
+		return
+	var/area/egg_area = get_area(src)
+	if(egg_area)
+		notify_ghosts("Яйцо [eggtype] готово вылупиться в [egg_area.name].", source = src, action = NOTIFY_ATTACK, flashwindow = FALSE)
 
-//Ash walker shaman eggs: Spawns in ash walker dens in lavaland. Only one can exist at a time, they are squishier than regular ashwalkers, and have the sole purpose of keeping other ashwalkers alive.
+/obj/effect/mob_spawn/human/ash_walker/Destroy(force)
+	GLOB.ash_walker_eggs -= src
+	if(!QDELETED(incubating_mob))
+		REMOVE_TRAIT(incubating_mob, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
+		incubating_mob.SetStunned(0)
+		incubating_mob.forceMove(get_turf(src))
+	incubating_mob = null
+	return ..()
+
+/obj/effect/mob_spawn/human/ash_walker/proc/incubate(mob/living/carbon/human/dead_walker)
+	if(incubating || QDELETED(dead_walker) || !dead_walker.mind)
+		return FALSE
+	var/mob/living/carbon/human/new_walker = create(plr = null, consume = FALSE)
+	if(!new_walker)
+		return FALSE
+	incubating = TRUE
+	incubating_mob = new_walker
+	dead_walker.mind.transfer_to(new_walker)
+	setup_ash_walker(new_walker)
+	ADD_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
+	new_walker.Stun(ASH_WALKER_EGG_MATURATION_TIME)
+	new_walker.forceMove(src)
+	to_chat(new_walker, span_notice("Вы чувствуете, как скорлупа яйца сжимается вокруг вас. Подождите [ASH_WALKER_EGG_MATURATION_TIME / 10] секунд, пока она созреет."))
+	visible_message(span_danger("Одно из яиц начинает пульсировать, внутри угадывается силуэт пеплоходца."))
+	addtimer(CALLBACK(src, PROC_REF(finish_incubation)), ASH_WALKER_EGG_MATURATION_TIME)
+	return TRUE
+
+/obj/effect/mob_spawn/human/ash_walker/proc/finish_incubation()
+	if(QDELETED(src))
+		return
+	var/mob/living/carbon/human/new_walker = incubating_mob
+	incubating = FALSE
+	incubating_mob = null
+	if(!QDELETED(new_walker))
+		REMOVE_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
+		new_walker.SetStunned(0)
+		new_walker.forceMove(get_turf(src))
+		to_chat(new_walker, span_notice("Скорлупа трескается, и вы выбираетесь наружу."))
+		visible_message(span_danger("Яйцо [eggtype] лопается, выпуская нового пеплоходца!"))
+		playsound(get_turf(src), 'sound/magic/demon_consume.ogg', 70, TRUE)
+	qdel(src)
+
+//Ash walker shaman eggs: Spawn in ash walker dens and serve as respawn points for dead shamans.
 /obj/effect/mob_spawn/human/ash_walker/shaman
 	name = "Ash walker shaman egg"
 	desc = "Янтарное яйцо размером с человека, порождённое каким-то непостижимым существом. Внутри проглядывает гуманоидный силуэт."
@@ -157,7 +258,7 @@
 	mob_species = /datum/species/unathi/ashwalker/shaman
 	outfit = /datum/outfit/ashwalker/shaman //might be OP, but the flavour is there
 	description = "Вы — шаман племени пеплоходцев. Ваше племя поклоняется некрополю. Обеспечьте выживание и лечение подконтрольных вам пеплоходцев. Проводите обряды, направленные на исцеление тела и души, обеспечивайте охотников пропитанием."
-	assignedrole = "Ash Walker Shaman"
+	assignedrole = JOB_TITLE_ASH_WALKER_SHAMAN
 	eggtype = "шамана пеплоходцев"
 	skills_ref_job = JOB_TITLE_DOCTOR
 	discount_skill_category = list(/datum/skill/combat, /datum/skill/medical)
@@ -211,3 +312,4 @@ Use about 3 tiles before lava river and 9 to 10 lava river tiles under this land
 	qdel(src, force=TRUE)
 
 #undef ASH_WALKER_SPAWN_THRESHOLD
+#undef ASH_WALKER_EGG_MATURATION_TIME

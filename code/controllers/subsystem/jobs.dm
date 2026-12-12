@@ -235,6 +235,9 @@ SUBSYSTEM_DEF(jobs)
 		if(job.admin_only) // No admin positions either.
 			continue
 
+		if(!job.allow_random_job)
+			continue
+
 		if(jobban_isbanned(player, job.title))
 			Debug("GRJ isbanned failed, Player: [player], Job: [job.title]")
 			continue
@@ -452,7 +455,7 @@ SUBSYSTEM_DEF(jobs)
 					Debug("DO player character not old enough rendering them ineligible for job, Player: [player], Job:[job.title]")
 					continue
 
-				if(player.mind && (job.title in player.mind.restricted_roles))
+				if(player.mind && ((job.title in player.mind.restricted_roles) || (istype(job, /datum/job/ash_walker) && player.mind.special_role)))
 					Debug("DO incompatible with antagonist role, Player: [player], Job:[job.title]")
 					continue
 				if(job.species_in_blacklist(player.client))
@@ -648,7 +651,7 @@ SUBSYSTEM_DEF(jobs)
 	human.job = rank
 
 	var/datum/outfit/outfit_override
-	if(!joined_late)
+	if(!joined_late && job?.landmark_spawn)
 		outfit_override = equip_spawn(human, rank)
 
 	if(outfit_override)
