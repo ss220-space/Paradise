@@ -117,3 +117,40 @@
 				X.throw_at(T, 1 + round(volume / 20), 1 + round(volume / 10))
 			else
 				X.throw_at(get_edge_target_turf(T, get_dir(T, X)), 1 + round(volume / 20), 1 + round(volume / 10))
+
+/**
+ * Helper proc for triggering a reagent-based explosion from a holder.
+ * Arguments:
+ * * holder - the reagent holder containing the exploding reagent
+ * * volume - the volume of the exploding reagent
+ * * modifier - flat bonus to explosion power
+ * * strengthdiv - divisor applied to volume to determine explosion power
+ * * clear_mob_reagents - unused legacy arg for TG parity
+ * * clear_holder_reagents - whether to purge all reagents from the holder afterwards
+ * * flash_factor - multiplier to flash range of the explosion
+ * * flame_factor - multiplier to flame range of the explosion
+ */
+/proc/reagent_explode(datum/reagents/holder, volume, modifier = 0, strengthdiv = 10, clear_mob_reagents = FALSE, clear_holder_reagents = TRUE, flash_factor = null, flame_factor = null)
+	if(QDELETED(holder))
+		return
+
+	var/power = modifier + round(volume / strengthdiv, 1)
+	if(power > 0)
+		var/turf/our_turf = get_turf(holder.my_atom)
+		var/inside_msg
+		if(ismob(holder.my_atom))
+			var/mob/owner = holder.my_atom
+			inside_msg = " inside [ADMIN_LOOKUPFLW(owner)]"
+		var/lastkey = holder.my_atom?.fingerprintslast
+		var/touch_msg = "N/A"
+		if(lastkey)
+			var/mob/toucher = get_mob_by_key(lastkey)
+			touch_msg = toucher ? "[ADMIN_LOOKUPFLW(toucher)]" : lastkey
+		message_admins("Reagent explosion reaction occurred at [ADMIN_COORDJMP(our_turf)][inside_msg]. Last Fingerprint: [touch_msg].")
+		add_game_logs("Reagent explosion reaction occurred at [AREACOORD(our_turf)]. Last Fingerprint: [lastkey ? lastkey : "N/A"].")
+		holder.my_atom?.investigate_log("Reagent explosion reaction occurred at [AREACOORD(our_turf)]. Last Fingerprint: [lastkey ? lastkey : "N/A"].", INVESTIGATE_BOMB)
+		var/datum/effect_system/reagents_explosion/explosion_system = new(our_turf, power, flash_fact = flash_factor, flame_fact = flame_factor)
+		explosion_system.start(holder.my_atom)
+
+	if(clear_holder_reagents && !QDELETED(holder))
+		holder.clear_reagents()

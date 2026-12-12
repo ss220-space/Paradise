@@ -946,6 +946,18 @@
 	},
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/research)
+"aqC" = (
+/obj/machinery/atmospherics/trinary/filter{
+	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
+	name = "Фильтр Токсинов (Плазма)";
+	on = 1;
+	transfer_rate = 200
+	},
+/turf/simulated/floor/plasteel{
+	dir = 9;
+	icon_state = "caution"
+	},
+/area/coldcolony/malta/engineering/atmos)
 "aqO" = (
 /obj/structure/chair/comfy/brown{
 	dir = 4
@@ -1204,6 +1216,22 @@
 /obj/effect/mapping_helpers/turfs/burn,
 /turf/simulated/floor/plating/cold,
 /area/shuttle/pirate_corvette)
+"avm" = (
+/obj/machinery/atmospherics/trinary/filter/n2o{
+	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
+	name = "Фильтр Оксида Азота (NO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "caution"
+	},
+/area/coldcolony/malta/engineering/atmos)
 "avt" = (
 /obj/structure/table,
 /obj/machinery/kitchen_machine/microwave,
@@ -12584,18 +12612,6 @@
 /obj/machinery/hologram/holopad,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/research/hallway)
-"eVG" = (
-/obj/machinery/atmospherics/trinary/filter/n2{
-	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
-	dir = 8;
-	name = "Фильтр Азота (N2)";
-	on = 1;
-	transfer_rate = 200
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/coldcolony/malta/engineering/atmos)
 "eVX" = (
 /turf/simulated/floor/wood,
 /area/coldcolony/malta/security/detectives_office)
@@ -13096,6 +13112,16 @@
 	},
 /turf/simulated/floor/plating/asteroid/cold,
 /area/ruin/unpowered/coldcolony_outside)
+"fif" = (
+/obj/structure/table/wood,
+/obj/machinery/light{
+	active_power_usage = 0;
+	dir = 1;
+	icon_state = "tube-broken";
+	status = 2
+	},
+/turf/simulated/floor/wood,
+/area/coldcolony/malta/quartermaster/ore_production)
 "fih" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
@@ -22772,6 +22798,20 @@
 /obj/structure/closet/crate/can,
 /turf/simulated/floor/wood/cherry/cold,
 /area/coldcolony/ruin/abandoned_banya)
+"jcQ" = (
+/obj/structure/table/wood,
+/obj/item/storage/bible/copy,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 8
+	},
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/coldcolony/malta/chapel/main)
 "jdw" = (
 /obj/structure/table/glass,
 /obj/item/paper_bin,
@@ -24367,18 +24407,6 @@
 "jJU" = (
 /turf/simulated/wall,
 /area/coldcolony/malta/engineering/control)
-"jJY" = (
-/obj/machinery/atmospherics/trinary/filter/o2{
-	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
-	dir = 8;
-	name = "Фильтр Кислорода (O2)";
-	on = 1;
-	transfer_rate = 200
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/coldcolony/malta/engineering/atmos)
 "jKc" = (
 /obj/machinery/light{
 	dir = 8
@@ -25492,22 +25520,6 @@
 	icon_state = "dark"
 	},
 /area/coldcolony/malta/resid_serv/crew_quarters/fitness)
-"kgv" = (
-/obj/machinery/atmospherics/trinary/filter/n2o{
-	desc = "Отфильтровывает оксид азота из трубы и отправляет его в камеру хранения.";
-	name = "Фильтр Оксида Азота (NO2)";
-	on = 1;
-	transfer_rate = 200
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "caution"
-	},
-/area/coldcolony/malta/engineering/atmos)
 "kgB" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
@@ -29111,20 +29123,6 @@
 	icon_state = "whiteyellow"
 	},
 /area/coldcolony/malta/medical/chemistry)
-"lIn" = (
-/obj/structure/table/wood,
-/obj/item/storage/bible/copy,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/effect/turf_decal/siding/white/corner{
-	dir = 8
-	},
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable,
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/coldcolony/malta/chapel/main)
 "lIr" = (
 /obj/machinery/vending/cigarette,
 /turf/simulated/floor/wood/fancy/light,
@@ -45575,13 +45573,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/servicegen)
-"soV" = (
-/obj/structure/table/wood,
-/obj/machinery/bottler,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/coldcolony/malta/resid_serv/bar)
 "soZ" = (
 /turf/simulated/wall,
 /area/coldcolony/malta/resid_serv/clownoffice)
@@ -45914,6 +45905,18 @@
 /obj/item/seeds/orange,
 /turf/simulated/floor/grass,
 /area/coldcolony/malta/security/permabrig)
+"svr" = (
+/obj/machinery/atmospherics/trinary/filter/co2{
+	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
+	name = "Фильтр Углекислого Газа (СO2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "caution"
+	},
+/area/coldcolony/malta/engineering/atmos)
 "svF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -46381,6 +46384,18 @@
 	icon_state = "grimy"
 	},
 /area/coldcolony/malta/resid_serv/library/game_zone)
+"sFa" = (
+/obj/machinery/atmospherics/trinary/filter/o2{
+	desc = "Отфильтровывает кислород из трубы и отправляет его в камеру хранения";
+	dir = 8;
+	name = "Фильтр Кислорода (O2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/coldcolony/malta/engineering/atmos)
 "sFe" = (
 /turf/simulated/wall,
 /area/coldcolony/malta/engineering/monitor)
@@ -47058,18 +47073,6 @@
 	icon_state = "neutralfull"
 	},
 /area/coldcolony/malta/hallway/cargo_escape/north)
-"sSr" = (
-/obj/machinery/atmospherics/trinary/filter/co2{
-	desc = "Отфильтровывает углекислый газ из трубы и отправляет его в камеру хранения";
-	name = "Фильтр Углекислого Газа (СO2)";
-	on = 1;
-	transfer_rate = 200
-	},
-/turf/simulated/floor/plasteel{
-	dir = 8;
-	icon_state = "caution"
-	},
-/area/coldcolony/malta/engineering/atmos)
 "sSw" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/visible{
@@ -52399,6 +52402,18 @@
 	icon_state = "whitebluecorner"
 	},
 /area/coldcolony/malta/medical/genetics)
+"uWa" = (
+/obj/machinery/atmospherics/trinary/filter/n2{
+	desc = "Отфильтровывает азот из трубы и отправляет его в камеру хранения";
+	dir = 8;
+	name = "Фильтр Азота (N2)";
+	on = 1;
+	transfer_rate = 200
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/coldcolony/malta/engineering/atmos)
 "uWm" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 4
@@ -54455,18 +54470,6 @@
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/coldcolony/malta/maintenance/bridge)
-"vMb" = (
-/obj/machinery/atmospherics/trinary/filter{
-	desc = "Отфильтровывает токсины из трубы и отправляет их в камеру хранения";
-	name = "Фильтр Токсинов (Плазма)";
-	on = 1;
-	transfer_rate = 200
-	},
-/turf/simulated/floor/plasteel{
-	dir = 9;
-	icon_state = "caution"
-	},
-/area/coldcolony/malta/engineering/atmos)
 "vMc" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -55558,17 +55561,6 @@
 	},
 /turf/simulated/floor/plating/cold,
 /area/coldcolony/ruin/abandoned_house)
-"wkV" = (
-/obj/structure/table/wood,
-/obj/machinery/bottler,
-/obj/machinery/light{
-	active_power_usage = 0;
-	dir = 1;
-	icon_state = "tube-broken";
-	status = 2
-	},
-/turf/simulated/floor/wood,
-/area/coldcolony/malta/quartermaster/ore_production)
 "wkX" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -89086,7 +89078,7 @@ xrx
 dgw
 pHU
 efO
-soV
+uaO
 xrx
 weS
 hfA
@@ -91174,7 +91166,7 @@ jpa
 kyF
 rSb
 abI
-wkV
+fif
 gZb
 wuY
 vXx
@@ -93394,7 +93386,7 @@ dkR
 hNB
 gpv
 oHT
-lIn
+jcQ
 biA
 hjP
 hjP
@@ -95830,13 +95822,13 @@ rSb
 rSb
 nqm
 ejr
-vMb
+aqC
 oTm
 oTm
-sSr
+svr
 pyB
 wxM
-kgv
+avm
 xYw
 glE
 kIR
@@ -97371,7 +97363,7 @@ nvQ
 blS
 vXE
 aZN
-jJY
+sFa
 fUZ
 xjN
 mea
@@ -98142,7 +98134,7 @@ nvQ
 hzf
 aMv
 aZN
-eVG
+uWa
 teC
 sqp
 cBx

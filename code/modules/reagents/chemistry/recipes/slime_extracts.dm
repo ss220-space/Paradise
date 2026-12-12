@@ -226,7 +226,6 @@
 							)
 	blocked += typesof(/obj/item/reagent_containers/cup/glass/flask)
 	blocked += typesof(/obj/item/reagent_containers/cup/glass/trophy)
-	blocked += typesof(/obj/item/reagent_containers/cup/soda_cans/bottler)
 	borks -= blocked
 	// BORK BORK BORK
 
