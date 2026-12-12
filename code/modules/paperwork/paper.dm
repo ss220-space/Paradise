@@ -948,6 +948,9 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			if(!input_element)
 				return TRUE
 
+			if(!Adjacent(user))
+				return TRUE
+
 			if(istype(loc, /obj/structure/noticeboard))
 				var/obj/structure/noticeboard/noticeboard = loc
 				if(!noticeboard.allowed(user))
@@ -962,8 +965,8 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			if(!user.can_write(new_holding))
 				return TRUE
 
-			var/field_id = params["field_id"]
-			var/field_num = text2num(field_id)
+			field_id = params["field_id"]
+			field_num = text2num(field_id)
 			if(isnull(field_num) || field_num < 0 || field_num >= input_field_count)
 				return TRUE
 
