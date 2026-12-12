@@ -155,7 +155,7 @@
 	if(!isobserver(usr) || ckey || QDELETED(src))
 		return
 	var/confirm = tgui_alert(usr, "Вы хотите сыграть за призрачный огонёк?", "Призрачный огонйк.", list("Да", "Нет"))
-	if(confirm != "Да")
+	if(confirm != "Да" || ckey)
 		return
 	lamp?.current_wisps--
 	possess_by_player(usr.key)
