@@ -347,6 +347,7 @@ SUBSYSTEM_DEF(air)
 	deferred_exposures = SSair.deferred_exposures
 	deferred_visuals = SSair.deferred_visuals
 	effect_clock = SSair.effect_clock
+	next_machinery_run = SSair.next_machinery_run
 	machinery_tick = SSair.machinery_tick
 	milla_tick = SSair.milla_tick
 	// A cycle cut off in its effects stage finishes them before the next cycle starts; any other cycle starts afresh.

@@ -148,10 +148,10 @@
 	if(P == parent1)
 		parent1.other_airs -= air1
 		parent1 = null
-	else if(P == parent2)
+	if(P == parent2)
 		parent2.other_airs -= air2
 		parent2 = null
-	else if(P == parent3)
+	if(P == parent3)
 		parent3.other_airs -= air3
 		parent3 = null
 
@@ -195,9 +195,9 @@
 /obj/machinery/atmospherics/trinary/replacePipenet(datum/pipeline/Old, datum/pipeline/New)
 	if(Old == parent1)
 		parent1 = New
-	else if(Old == parent2)
+	if(Old == parent2)
 		parent2 = New
-	else if(Old == parent3)
+	if(Old == parent3)
 		parent3 = New
 
 /obj/machinery/atmospherics/trinary/unsafe_pressure_release(mob/user, pressures)

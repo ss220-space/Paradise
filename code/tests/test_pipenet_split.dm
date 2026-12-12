@@ -377,6 +377,33 @@
 	problem = check_machine(cut_pump, pipes) || check_pipenets(pipes)
 	TEST_ASSERT_NULL(problem, problem)
 
+/// A pump whose two sides are on one loop moves both sides to the pipenet the loop merges into when a pipe joins it to a line
+/datum/unit_test/room_test/pipenet_split/machine_on_a_merged_loop
+
+/datum/unit_test/room_test/pipenet_split/machine_on_a_merged_loop/Run()
+	// The loop of machine_on_a_loop with a manifold on its east side, whose free arm points at a line that starts a tile away
+	var/obj/machinery/atmospherics/binary/pump/pump = place(/obj/machinery/atmospherics/binary/pump, 1, 3, SOUTH)
+	var/obj/machinery/atmospherics/pipe/manifold/manifold = place(/obj/machinery/atmospherics/pipe/manifold/visible, 2, 3)
+	manifold.dir = WEST
+	manifold.initialize_directions = NORTH|EAST|SOUTH
+	var/list/loop = list(place_bend(1, 4, SOUTHEAST), place_bend(2, 4, SOUTHWEST), manifold, place_bend(2, 2, NORTHWEST), place_bend(1, 2, NORTHEAST))
+	var/list/line = list(place(/obj/machinery/atmospherics/pipe/simple/visible, 4, 3, EAST), place(/obj/machinery/atmospherics/pipe/simple/visible, 5, 3, EAST))
+	link_placed()
+	build_placed()
+	var/datum/pipeline/loop_net = pump.parent1
+	TEST_ASSERT(loop_net && pump.parent2 == loop_net && net(manifold) == loop_net, "the pump's sides and the manifold aren't on one pipenet")
+	TEST_ASSERT(net(line[1]) && net(line[1]) != loop_net, "the line isn't a pipenet of its own")
+
+	// Laid the way a pipe built in the round joins its neighbours; its east neighbour comes first, so the loop is the pipenet merged away
+	var/obj/machinery/atmospherics/pipe/filler = place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 3, EAST)
+	filler.initialize_atmos_network()
+	var/datum/pipeline/joined = filler.parent
+	TEST_ASSERT(joined && QDELETED(loop_net) && net(line[1]) == joined && net(manifold) == joined, "laying the pipe didn't merge the loop into the line's pipenet")
+	TEST_ASSERT(pump.parent1 == joined, "the pump's north side isn't on the merged pipenet")
+	TEST_ASSERT(pump.parent2 == joined, "the pump's south side isn't on the merged pipenet")
+	var/problem = check_machine(pump, loop + line + filler) || check_pipenets(loop + line + filler)
+	TEST_ASSERT_NULL(problem, problem)
+
 /// A three-sided machine: a split moves the side on the cut-off piece, and each side whose own pipe goes leaves its pipenet
 /datum/unit_test/room_test/pipenet_split/trinary
 
