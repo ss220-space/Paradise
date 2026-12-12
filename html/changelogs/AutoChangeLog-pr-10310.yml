@@ -1,0 +1,4 @@
+author: "FlitchTime"
+delete-after: True
+changes:
+  - bugfix: "Починил спагети из труб на каторге Лазаруса. (PR #10310)"
