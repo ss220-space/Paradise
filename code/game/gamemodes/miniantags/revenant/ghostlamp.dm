@@ -8,7 +8,7 @@
 	layer = LARGE_MOB_LAYER
 	density = TRUE
 	anchored = TRUE
-	max_integrity = 100
+	max_integrity = 50
 	var/wisp_max = 4
 	var/wisp_per_creation = 1
 	var/current_wisps = 0
@@ -19,10 +19,10 @@
 	var/mob/living/simple_animal/revenant/revenant_owner
 	var/datum/action/cooldown/spell/aoe/revenant/soul_lamp/spell
 	var/max_stamina_damage = 20
-	var/wisp_heal = 3
+	var/wisp_heal = 1
 	var/wisp_creation_time = 60 SECONDS
 	var/light_increase = 5
-	var/integrity_increase = 50
+	var/integrity_increase = 25
 	var/flame_cd = 40 SECONDS
 	COOLDOWN_DECLARE(wisp_creation)
 	COOLDOWN_DECLARE(flame_cooldown)
