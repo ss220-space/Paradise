@@ -376,10 +376,11 @@
 
 	var/old_blueprint_data = blueprint_data
 
-	// A burning tile rebuilt mid-window keeps its place in SSair's fire effect pace, so it takes no second pass in that window.
+	// A burning or condensing tile rebuilt mid-window keeps its place in SSair's per-tile effect pace, so it takes no second pass in that window.
 	var/turf/simulated/old_simulated = src
 	var/old_air_effect_time = istype(old_simulated) ? old_simulated.air_effect_time : null
 	var/old_hotspot_effect_time = istype(old_simulated) ? old_simulated.hotspot_effect_time : null
+	var/old_condensation_effect_time = istype(old_simulated) ? old_simulated.condensation_effect_time : null
 
 	BeforeChange()
 
@@ -423,6 +424,7 @@
 	if(istype(new_simulated))
 		new_simulated.air_effect_time = old_air_effect_time
 		new_simulated.hotspot_effect_time = old_hotspot_effect_time
+		new_simulated.condensation_effect_time = old_condensation_effect_time
 
 	lighting_corner_NE = old_lighting_corner_NE
 	lighting_corner_SE = old_lighting_corner_SE

@@ -380,7 +380,7 @@
 	var/current_dir
 	if(pushing_mob)
 		current_dir = AM.dir
-	var/list/old_locs = AM.locs.Copy()
+	var/list/old_locs = AM.anchored ? AM.locs.Copy() : null
 	if(AM.Move(get_step(AM.loc, dir_to_target), dir_to_target))
 		// Anchored things can be holding back air, and most don't expect to get moved.
 		if(AM.anchored)

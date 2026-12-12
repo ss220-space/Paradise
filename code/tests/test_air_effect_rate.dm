@@ -61,10 +61,13 @@
 	var/slips = 0
 	var/hotspot_updates = 0
 	var/wind_pushes = 0
+	/// The wet setting of the last counted slip; null before the first.
+	var/last_wet_setting
 
 /turf/simulated/floor/plating/air_effect_counter/MakeSlippery(wet_setting = TURF_WET_WATER, min_wet_time = 0, wet_time_to_add = 0, max_wet_time = MAXIMUM_WET_TIME, permanent = FALSE, should_display_overlay = TRUE)
 	if(counting)
 		slips++
+		last_wet_setting = wet_setting
 
 /turf/simulated/floor/plating/air_effect_counter/high_pressure_movements(flow_x, flow_y, wind_strength)
 	if(counting)
@@ -154,6 +157,52 @@
 
 /datum/unit_test/room_test/air_resin_on_skipped_cycle/proc/has_resin(turf/tile)
 	return (locate(/obj/effect/particle_effect/fluid/foam) in tile) || (locate(/obj/structure/foamedmetal/resin) in tile)
+
+/// Condensation reported on a cycle without machinery still wets the floor: MILLA can flag it for one tick only.
+/datum/unit_test/room_test/air_condensation_on_skipped_cycle
+
+/datum/unit_test/room_test/air_condensation_on_skipped_cycle/Run()
+	var/original_type = run_loc_floor_top_right.type
+	var/turf/simulated/floor/plating/air_effect_counter/counter = run_loc_floor_top_right.ChangeTurf(/turf/simulated/floor/plating/air_effect_counter)
+	TEST_ASSERT(istype(counter), "the test tile did not become a counter tile")
+	// A tile that never condensed is due at once, whatever its phase.
+	counter.condensation_effect_time = null
+	var/list/entry = new /list(MILLA_INTERESTING_TILE_SIZE)
+	entry[MILLA_INDEX_TURF] = counter
+	entry[MILLA_INDEX_INTERESTING_REASONS] = MILLA_INTERESTING_REASON_CONDENSATION
+	entry[MILLA_INDEX_TEMPERATURE] = T0C + 10
+	entry[MILLA_INDEX_AIRFLOW_X] = 0
+	entry[MILLA_INDEX_AIRFLOW_Y] = 0
+
+	// Every cycle from now on skips machinery.
+	var/saved_next_run = SSair.next_machinery_run
+	SSair.next_machinery_run = world.time + 10 MINUTES
+	// A machinery cycle already under way would apply every reason; wait it out.
+	var/deadline = world.time + 10 SECONDS
+	UNTIL(!SSair.machinery_this_cycle || world.time > deadline)
+	var/start_machinery = SSair.machinery_tick
+	var/start_milla = SSair.milla_tick
+	SSair.test_interesting_tiles += entry
+	deadline = world.time + 10 SECONDS
+	UNTIL(counter.slips || (SSair.milla_tick - start_milla >= 10) || world.time > deadline)
+	SSair.test_interesting_tiles.Cut()
+	var/slips = counter.slips
+	var/wet_setting = counter.last_wet_setting
+	var/cycles = SSair.milla_tick - start_milla
+	var/machinery_runs = SSair.machinery_tick - start_machinery
+	SSair.next_machinery_run = saved_next_run
+	counter.counting = FALSE
+	var/stamp = counter.condensation_effect_time
+	var/turf/simulated/restored = counter.ChangeTurf(original_type)
+	var/carried_stamp = istype(restored) ? restored.condensation_effect_time : null
+	if(istype(restored))
+		restored.condensation_effect_time = null
+
+	TEST_ASSERT_EQUAL(machinery_runs, 0, "a machinery pass ran while the test held them off")
+	TEST_ASSERT(slips, "condensation did not wet the floor after [cycles] air cycles without machinery")
+	TEST_ASSERT_EQUAL(wet_setting, TURF_WET_WATER, "condensation above freezing did not make water")
+	TEST_ASSERT(!isnull(stamp), "the tile did not record when it condensed")
+	TEST_ASSERT_EQUAL(carried_stamp, stamp, "rebuilding the tile lost when it last condensed")
 
 /// The SSair cost metric is the cost summed over a window of at least one game second, divided by the game time the window spanned.
 /datum/unit_test/air_cost_per_second

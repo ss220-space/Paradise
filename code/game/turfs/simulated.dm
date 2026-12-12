@@ -12,6 +12,8 @@
 	var/air_effect_time
 	/// The SSair.effect_clock of this tile's last hotspot update; null before the first.
 	var/hotspot_effect_time
+	/// The SSair.effect_clock of the last condensation this tile took; null before the first.
+	var/condensation_effect_time
 
 	/// Current gas overlays.
 	var/list/atmos_overlay_types = null

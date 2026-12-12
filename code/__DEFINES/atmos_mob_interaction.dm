@@ -35,7 +35,7 @@
 #define BASE_LOW_PRESSURE_DAMAGE 2
 #define MAX_LOW_PRESSURE_DAMAGE (BASE_LOW_PRESSURE_DAMAGE * 2.5)
 
-/// Wind pushes the same movable at most once per this much game time (4 air cycles of 250 ms before the cycle got shorter).
+/// Wind push pause on one movable: a stagger waits all of it after the last push, a slip or throw half (see apply_air_push()).
 #define AIR_PUSH_COOLDOWN (1 SECONDS)
 
 // Wind push by force against grip: F = scale * q, with q = |flow|^2 * MOLES_CELLSTANDARD / moles the dynamic pressure of MILLA's

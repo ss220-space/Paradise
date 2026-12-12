@@ -284,14 +284,15 @@
 		TEST_FAIL("rebuilding the pump's side changed the moles on the pipes' pipenets from [moles_before] to [pipe_moles()]")
 
 /// A thermomachine or reactor gas node at the end of a joined line is turned with its panel open, the way its wrench_act() does it.
-/// Afterwards it is only on the pipenet of the pipe it now faces, the old line no longer lists it or its air, the old pipe no longer
-/// points at it, and each line keeps its own gas. The subtypes set the machine and what it is turned toward.
+/// Afterwards it is only on the pipenet of the pipe it now faces, if that pipe's connect type matches; the old line no longer lists it or its air,
+/// the old pipe no longer points at it, and each line keeps its own gas. The subtypes set the machine and what it is turned toward.
 /datum/unit_test/room_test/pipenet_build/machine_turn
 	abstract_type = /datum/unit_test/room_test/pipenet_build/machine_turn
 	/// The machine turned
 	var/machine_type
 	/// "lone": a pipe with nothing on it; "line": a line with its own pipenet; "none": an empty tile;
-	/// "same": the direction it already faces, on a line of a single pipe; "from_none": it faces an empty tile and is turned toward a lone pipe
+	/// "same": the direction it already faces, on a line of a single pipe; "from_none": it faces an empty tile and is turned toward a lone pipe;
+	/// "supply": a supply line with its own pipenet, which the machine's connect types don't match
 	var/target
 
 /datum/unit_test/room_test/pipenet_build/machine_turn/Run()
@@ -311,6 +312,10 @@
 		if("line")
 			new_pipe = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 3, 3, EAST)
 			new_line_end = map_place(/obj/machinery/atmospherics/pipe/simple/visible, 4, 3, EAST)
+		if("supply")
+			// Two pipes, since a pipe with nothing connected gets no pipenet
+			new_pipe = map_place(/obj/machinery/atmospherics/pipe/simple/visible/supply, 3, 3, EAST)
+			new_line_end = map_place(/obj/machinery/atmospherics/pipe/simple/visible/supply, 4, 3, EAST)
 	link_and_build()
 	var/datum/pipeline/old_line = old_pipe.parent
 	if(!(old_line && machine.parent == old_line))
@@ -357,6 +362,14 @@
 		TEST_FAIL("[what]: the old line's pipenet still shares its air")
 	if(abs(old_pipe.parent.air.total_moles() - 100) > 0.01)
 		TEST_FAIL("[what]: the old line's gas went from 100 to [old_pipe.parent.air.total_moles()] mol")
+	if(target == "supply")
+		if(machine.node || machine.parent)
+			TEST_FAIL("[what]: it took node [machine.node] and pipenet [machine.parent] from a pipe of another connect type")
+		if(new_pipe.parent && (machine in new_pipe.parent.other_atmosmch))
+			TEST_FAIL("[what]: the supply line's pipenet lists it in its machines")
+		if(new_line_end.parent && abs(new_line_end.parent.air.total_moles() - 40) > 0.01)
+			TEST_FAIL("[what]: the supply line's gas went from 40 to [new_line_end.parent.air.total_moles()] mol")
+		return
 	if(!new_pipe)
 		if(machine.node || machine.parent)
 			TEST_FAIL("[what]: facing an empty tile it still has node [machine.node] and pipenet [machine.parent]")
@@ -438,3 +451,11 @@
 /datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_same_dir
 	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
 	target = "same"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/thermo_to_supply_pipe
+	machine_type = /obj/machinery/atmospherics/unary/thermomachine
+	target = "supply"
+
+/datum/unit_test/room_test/pipenet_build/machine_turn/gas_node_to_supply_pipe
+	machine_type = /obj/machinery/atmospherics/unary/reactor_gas_node
+	target = "supply"

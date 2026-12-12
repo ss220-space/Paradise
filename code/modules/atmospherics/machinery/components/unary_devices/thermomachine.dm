@@ -189,12 +189,7 @@
 		node = null
 		nullifyPipenet(parent)
 	dir = new_dir
-	var/node_connect = dir
 	initialize_directions = dir
-	for(var/obj/machinery/atmospherics/target in get_step(src,node_connect))
-		if(target.initialize_directions & get_dir(target,src))
-			node = target
-			break
 	initialize_atmos_network()
 	update_icon()
 

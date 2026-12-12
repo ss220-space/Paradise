@@ -723,8 +723,9 @@ SUBSYSTEM_DEF(air)
 		interesting_tile_count = length(src.currentrun) / MILLA_INTERESTING_TILE_SIZE
 	// Air spread, wind and display updates follow the cycle; the other per-tile effects keep the machinery timer's rate per game second.
 	// Halon resin is the exception: MILLA keeps its flag for one tick only, and resin spawns only where no foam is yet.
-	// HOT effects run every cycle, but each tile takes them once per machinery_wait, in the cycles its phase falls in; see AIR_EFFECT_WINDOW.
-	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND | MILLA_INTERESTING_REASON_CREATE_RESIN | MILLA_INTERESTING_REASON_HOT)
+	// HOT effects and condensation run every cycle, but each tile takes them once per machinery_wait, in the cycles its phase falls in; see AIR_EFFECT_WINDOW.
+	// Condensation, like resin, can be flagged for a single tick, since the tick that flags it also removes the excess vapor.
+	var/kept_reasons = machinery_this_cycle ? ALL : (MILLA_INTERESTING_REASON_DISPLAY | MILLA_INTERESTING_REASON_WIND | MILLA_INTERESTING_REASON_CREATE_RESIN | MILLA_INTERESTING_REASON_HOT | MILLA_INTERESTING_REASON_CONDENSATION)
 	var/effect_now = effect_clock
 	var/effect_wait = machinery_wait
 	//cache for sanic speed (lists are references anyways)
@@ -759,7 +760,8 @@ SUBSYSTEM_DEF(air)
 		if(reasons & MILLA_INTERESTING_REASON_CONDENSATION)
 			var/turf/simulated/simulated_turf = turf
 			var/temperature = currentrun[offset + MILLA_INDEX_TEMPERATURE]
-			if(temperature < WATER_VAPOR_CONDENSATION_POINT && istype(simulated_turf))
+			if(temperature < WATER_VAPOR_CONDENSATION_POINT && istype(simulated_turf) && AIR_EFFECT_DUE(simulated_turf, simulated_turf.condensation_effect_time, effect_now, effect_wait))
+				simulated_turf.condensation_effect_time = effect_now
 				simulated_turf.MakeSlippery(temperature > WATER_VAPOR_DEPOSITION_POINT ? TURF_WET_WATER : TURF_WET_ICE, 7.9 SECONDS, randfloat(7.9 SECONDS, 8.2 SECONDS))
 				simulated_turf.wash_tg(CLEAN_WASH | CLEAN_RAD, TRUE)
 
