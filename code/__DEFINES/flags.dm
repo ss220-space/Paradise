@@ -178,6 +178,8 @@
 #define NO_LAVA_GEN (1<<3)
 /// Blocks ruins spawning on the turf.
 #define NO_RUINS (1<<4)
+/// A spot left for players to finish the atmos piping: the pipe and unary device connection map tests skip it.
+#define ATMOS_BUILD_SPOT (1<<5)
 
 //AREA FLAGS
 /// If false, loading multiple maps with this area type will create multiple instances.
