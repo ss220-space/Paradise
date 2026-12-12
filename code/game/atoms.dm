@@ -236,6 +236,8 @@
 	var/custom_acid_overlay = null
 	/// Check if atmos can pass in this atom (ATMOS_PASS_YES, ATMOS_PASS_NO, ATMOS_PASS_DENSITY, ATMOS_PASS_PROC)
 	var/can_atmos_pass = ATMOS_PASS_YES
+	///Holds merger groups currently active on the atom. Do not access directly, use GetMergeGroup() instead.
+	var/list/datum/merger/mergers
 
 /atom/proc/onCentcom()
 	. = FALSE

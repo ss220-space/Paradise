@@ -84,3 +84,7 @@
 
 /// A define for the center of the coordinate map of big machinery
 #define MACH_CENTER 2
+
+//Stationary gas tanks
+#define TANK_FRAME 0
+#define TANK_PLATING_UNSECURED 1

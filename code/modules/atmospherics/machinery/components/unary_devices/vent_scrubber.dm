@@ -183,11 +183,6 @@
 
 	update_mode_power_usage(scrubbing == ATMOS_DIRECTION_SCRUBBING ? IDLE_POWER_USE : ACTIVE_POWER_USE, new_power_usage)
 
-/obj/machinery/atmospherics/components/unary/vent_scrubber/examine(mob/user)
-	. = ..()
-	if(welded)
-		. += span_notice("It seems welded shut.")
-
 /obj/machinery/atmospherics/components/unary/vent_scrubber/proc/set_scrubbing(scrubbing, mob/user)
 	if (src.scrubbing != scrubbing)
 		investigate_log("was toggled to [scrubbing ? "scrubbing" : "siphon"] mode by [isnull(user) ? "the game" : key_name(user)]", INVESTIGATE_ATMOS)

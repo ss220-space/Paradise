@@ -408,3 +408,11 @@
 
 ///from /obj/machinery/default_change_direction_wrench: (mob/user, obj/item/wrench)
 #define COMSIG_MACHINERY_DEFAULT_ROTATE_WRENCH "machinery_default_rotate_wrench"
+
+///from base of [/obj/proc/take_damage]: (damage_amount, damage_type, damage_flag, sound_effect, attack_dir, aurmor_penetration)
+#define COMSIG_OBJ_TAKE_DAMAGE "atom_take_damage"
+	/// Return bitflags for the above signal which prevents the atom taking any damage.
+	#define COMPONENT_NO_TAKE_DAMAGE (1<<0)
+
+/// from /obj/proc/obj_break: (damage_flag)
+#define COMSIG_OBJ_BREAK "atom_break"
