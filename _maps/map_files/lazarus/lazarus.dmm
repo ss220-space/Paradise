@@ -3962,7 +3962,7 @@
 /area/planetoid/lazarus/medical/chemistry)
 "bap" = (
 /obj/structure/vine,
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -8025,7 +8025,7 @@
 /obj/effect/decal/cleanable/cobweb{
 	layer = 4
 	},
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 1;
 	color = "#b29082"
 	},
@@ -12329,7 +12329,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
 "cVT" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -15250,7 +15250,7 @@
 	},
 /area/planetoid/lazarus/science/chem_lab)
 "dEy" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -17257,7 +17257,7 @@
 	},
 /area/planetoid/lazarus/medical/morgue)
 "egt" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -26341,7 +26341,7 @@
 "grA" = (
 /obj/structure/vine,
 /obj/effect/decal/cleanable/cobweb,
-/obj/structure/stairs/perspective/ew_full_cap{
+/obj/structure/perspective_stairs/ew_full_cap{
 	color = "#b29082";
 	dir = 8
 	},
@@ -39594,7 +39594,7 @@
 	},
 /area/planetoid/lazarus/medical/storage)
 "jKA" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 5
 	},
@@ -44776,7 +44776,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/storage/secure)
 "kWB" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082"
 	},
 /turf/simulated/floor/ancient_temple/damaged,
@@ -44791,7 +44791,7 @@
 	},
 /area/planetoid/lazarus/medical/east_hallway)
 "kWF" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082"
 	},
 /turf/simulated/floor/planetoid/grass,
@@ -64462,7 +64462,7 @@
 /area/planetoid/jungle/orbital_strike)
 "qec" = (
 /obj/structure/vine,
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -69714,7 +69714,7 @@
 	},
 /area/planetoid/lazarus/engineering/teg)
 "rtt" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -70498,7 +70498,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
 "rFn" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 5
 	},
@@ -72444,7 +72444,7 @@
 /obj/structure/prop/hunter/stairs/border/stair_cut{
 	dir = 4
 	},
-/obj/structure/stairs/perspective/ew_full_cap{
+/obj/structure/perspective_stairs/ew_full_cap{
 	color = "#b29082"
 	},
 /turf/simulated/floor/planetoid/grass,
@@ -73369,7 +73369,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/temple_outer)
 "sop" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 8;
 	color = "#b29082"
 	},
@@ -74417,7 +74417,7 @@
 	},
 /area/planetoid/lazarus/security/storage)
 "sCt" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -81326,7 +81326,7 @@
 /area/planetoid/jungle/north)
 "uny" = (
 /obj/effect/hunter/ancient_temple/rubble/rubble_5,
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 1;
 	color = "#b29082"
 	},
@@ -81372,7 +81372,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/service/library)
 "unI" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 8;
 	color = "#b29082"
 	},
@@ -84315,7 +84315,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "uXh" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 6
 	},
@@ -91431,7 +91431,7 @@
 /turf/simulated/floor/greengrid,
 /area/coldcolony/malta/bridge/nuke_storage)
 "wMQ" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -94895,7 +94895,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/lakes/east)
 "xCO" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 6
 	},

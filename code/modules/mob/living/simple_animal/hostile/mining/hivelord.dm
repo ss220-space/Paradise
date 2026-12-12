@@ -372,6 +372,8 @@
 	icon_state = "legion"
 	icon_living = "legion"
 	icon_dead = "legion"
+	maxbodytemp = INFINITY
+	atmos_requirements = null
 	health = 450
 	maxHealth = 450
 	melee_damage_lower = 20
@@ -399,12 +401,6 @@
 		ACCUSATIVE = "легион",
 		INSTRUMENTAL = "легионом",
 		PREPOSITIONAL = "легионе",
-	)
-
-/mob/living/simple_animal/hostile/big_legion/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
 	)
 
 /mob/living/simple_animal/hostile/big_legion/Initialize(mapload)

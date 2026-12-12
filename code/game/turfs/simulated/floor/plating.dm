@@ -308,6 +308,10 @@
 /turf/simulated/floor/plating/ice/try_replace_tile(obj/item/stack/tile/T, mob/user, params)
 	return
 
+/turf/simulated/floor/plating/ice/icemoon_atmosphere
+	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
+	atmos_environment = null
+
 /turf/simulated/floor/plating/ice/smooth
 	icon_state = "smooth"
 
