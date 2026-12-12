@@ -350,9 +350,9 @@
 		viewmob.hud_used.plane_masters_update()
 		viewmob.show_other_mob_action_buttons(mymob)
 
-	// To prevent recursion by /datum/component/true_observer/proc/on_hud_refreshed(...)
-	if(!viewmob || !isobserver(screenmob))
-		SEND_SIGNAL(mymob, COMSIG_MOB_HUD_REFRESHED, src)
+
+	//if(!isobserver(viewmob)) // -
+		//SEND_SIGNAL(mymob, COMSIG_MOB_HUD_REFRESHED, src) // -
 	return TRUE
 
 /datum/hud/proc/plane_masters_update()
@@ -366,6 +366,10 @@
 	if(!.)
 		return
 	hidden_inventory_update(viewmob)
+	// previously this function lived in /datum/hud/show_hud. now it is here, // +
+	// cus all subscribers update their huds before hidden_inventory_update is called // +
+	if(!isobserver(viewmob)) // +
+		SEND_SIGNAL(mymob, COMSIG_MOB_HUD_REFRESHED, src) // +
 
 /datum/hud/robot/show_hud(version = 0)
 	. = ..()

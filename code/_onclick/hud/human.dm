@@ -432,12 +432,13 @@
 			crafting.invisibility = initial(crafting.invisibility)
 
 /datum/hud/human/hidden_inventory_update(mob/viewer)
-	if(!mymob?.client)
-		return
 	var/mob/living/carbon/human/H = mymob
 	var/mob/screenmob = viewer || H
 
-	if(screenmob.hud_used.inventory_shown && screenmob.hud_used.hud_shown)
+	if(!screenmob?.client)
+		return
+
+	if(inventory_shown && hud_shown)
 		if(H.shoes)
 			H.shoes.screen_loc = ui_shoes
 			screenmob.client.screen += H.shoes
@@ -496,7 +497,7 @@
 	var/mob/living/carbon/human/H = mymob
 	var/mob/screenmob = viewer || H
 
-	if(screenmob.hud_used.hud_shown)
+	if(hud_shown)
 		if(H.s_store)
 			H.s_store.screen_loc = ui_sstore1
 			screenmob.client.screen += H.s_store

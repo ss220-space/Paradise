@@ -55,7 +55,6 @@
 		RegisterSignal(observe_target, key, value, TRUE)
 	RegisterSignal(observe, COMSIG_ORBITER_ORBIT_STOP, PROC_REF(UnregisterFromParent), TRUE)
 	sync_vision_with_target()
-	observe.show_other_mob_action_buttons(observe_target)
 	on_hud_refreshed(observe_target, observe_target.hud_used)
 
 /datum/component/true_observer/UnregisterFromParent()
@@ -65,6 +64,8 @@
 		return
 	clear_vision()
 	observe.hide_other_mob_action_buttons(observe_target)
+	observe.client.clear_screen()
+	observe.hud_used.show_hud(observe.hud_version)
 
 /datum/component/true_observer/Destroy(force)
 	// null
@@ -74,14 +75,15 @@
 /datum/component/true_observer/InheritComponent(
 	datum/component/true_observer/component,
 	i_am_original,
-	observe,
 	observe_target
 )
+	if(isnull(src.observe_target))
+		CRASH("[UID(src.observe)] got invalid observe_target")
+
 	if(component)
-		observe = component.observe
 		observe_target = component.observe_target
 	UnregisterFromParent()
-	src.observe = observe
+
 	src.observe_target = observe_target
 	RegisterWithParent()
 
@@ -89,6 +91,7 @@
 	observe.nightvision = observe_target.nightvision
 	observe.vision_type = observe_target.vision_type
 	observe.reset_perspective(observe_target)
+	on_hud_refreshed(observe_target, observe_target.hud_used)
 	observe.set_sight(observe_target.sight)
 	observe.set_invis_see(observe_target.see_invisible)
 	observe.sync_lighting_plane_alpha()
@@ -100,8 +103,8 @@
 	observe.reset_perspective(null)
 	observe.sync_lighting_plane_alpha()
 	if(observe.client)
-		observe.client.pixel_w = initial(observe.client.pixel_w)
-		observe.client.pixel_z = initial(observe.client.pixel_z)
+		observe.client.pixel_x = initial(observe.client.pixel_x)
+		observe.client.pixel_y = initial(observe.client.pixel_y)
 	observe.clear_fullscreens()
 
 /// ------------ SIGNAL PROCS ------------
@@ -121,7 +124,7 @@
 
 /datum/component/true_observer/proc/on_unequipped_item(mob/living/mob_source, I, force, newloc, no_move, invdrop, silent)
 	SIGNAL_HANDLER
-	if(!observe.client || !observe_target?.client)
+	if(!observe.client)
 		return
 	observe.client.screen -= I
 
@@ -192,7 +195,7 @@
 // Called when an object is added to the observe_target screen and the event cannot be conveniently handled
 /datum/component/true_observer/proc/on_screen_element(mob/living/mob_source, element, is_added)
 	SIGNAL_HANDLER
-	if(!observe.client || !observe_target?.client)
+	if(!observe.client)
 		return
 	if(is_added)
 		observe.client.screen |= element
@@ -216,8 +219,8 @@
 	SIGNAL_HANDLER
 	if(!observe.client || !observe_target?.client)
 		return
-	observe.client.pixel_w = observe_target.client.pixel_w
-	observe.client.pixel_z = observe_target.client.pixel_z
+	observe.client.pixel_x = observe_target.client.pixel_x
+	observe.client.pixel_y = observe_target.client.pixel_y
 
 /datum/component/true_observer/proc/on_update_sight()
 	SIGNAL_HANDLER
