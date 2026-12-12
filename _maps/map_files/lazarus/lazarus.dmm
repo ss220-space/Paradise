@@ -7352,6 +7352,9 @@
 "bNa" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -11905,6 +11908,7 @@
 /obj/machinery/power/apc/worn_out/directional/east,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/landmark/spawner/ninja_teleport,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "purple"
@@ -15936,6 +15940,9 @@
 /area/planetoid/lazarus/service/chapel/office)
 "dNB" = (
 /obj/machinery/gibber,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -21214,6 +21221,7 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/security/courtroom)
 "feD" = (
@@ -24660,6 +24668,14 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/water/jungle,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
+"fZe" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/planetoid/lazarus/service/kitchen)
 "fZo" = (
 /turf/simulated/floor/planetoid/desert/desert3,
 /area/planetoid/jungle/temple_outer)
@@ -30644,6 +30660,9 @@
 /area/planetoid/lazarus/security/lobby)
 "hwC" = (
 /obj/machinery/chem_master/condimaster,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -33815,6 +33834,7 @@
 	dir = 4
 	},
 /obj/machinery/power/apc/worn_out/directional/south,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/water_purification)
 "ile" = (
@@ -35400,7 +35420,9 @@
 /area/planetoid/lazarus/engineering/smes)
 "iIo" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -37227,6 +37249,7 @@
 "jgq" = (
 /obj/effect/decal/cleanable/ash,
 /obj/machinery/power/apc/worn_out/directional/north,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -37236,6 +37259,9 @@
 /obj/structure/closet/secure_closet/freezer/meat,
 /obj/machinery/camera{
 	c_tag = "Kitchen Backroom"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -39938,13 +39964,16 @@
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/command/office/cmo)
 "jPf" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /obj/effect/spawner/window/reinforced/plasma,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
 	id_tag = "Virology1";
 	layer = 3.2;
 	name = "Virology Shutters"
+	},
+/obj/machinery/atmospherics/pipe/cap/hidden{
+	dir = 1
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
@@ -44156,6 +44185,9 @@
 /area/planetoid/jungle/west)
 "kNZ" = (
 /obj/machinery/vending/wallmed/directional/west,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralcorner"
@@ -49417,6 +49449,12 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
+"mgd" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/wall,
+/area/planetoid/lazarus/service/kitchen)
 "mgj" = (
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/south,
 /area/planetoid/jungle/orbital_strike)
@@ -51141,6 +51179,16 @@
 	icon_state = "darkpurple"
 	},
 /area/planetoid/lazarus/science/robotics/showroom)
+"mDe" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/planetoid/lazarus/medical/break_room)
 "mDk" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
@@ -56184,6 +56232,7 @@
 	pixel_y = 32
 	},
 /obj/machinery/power/apc/directional/north,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -64615,6 +64664,7 @@
 	pixel_y = 6
 	},
 /obj/item/reagent_containers/spray/pestspray,
+/obj/structure/cable,
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/hallway/secondary/garden)
 "qfS" = (
@@ -70321,6 +70371,9 @@
 /area/planetoid/lazarus/security/courtroom)
 "rCS" = (
 /obj/structure/closet/secure_closet/freezer/meat,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -73424,6 +73477,9 @@
 "spk" = (
 /obj/item/kitchen/knife/butcher,
 /obj/effect/decal/cleanable/blood/gibs/old,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -77552,6 +77608,14 @@
 /obj/item/radio/intercom/directional/south,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/science/explab)
+"tnR" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/planetoid/lazarus/service/kitchen)
 "tnV" = (
 /obj/machinery/door/airlock/command{
 	id_tag = "blueshieldofficedoor";
@@ -80286,6 +80350,12 @@
 	icon_state = "brown"
 	},
 /area/planetoid/lazarus/cargo/office)
+"tYS" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/wall,
+/area/planetoid/lazarus/service/kitchen)
 "tYY" = (
 /obj/machinery/camera{
 	c_tag = "Library Games Room";
@@ -81332,6 +81402,15 @@
 	},
 /turf/simulated/floor/ancient_temple/damaged,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
+"unB" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "neutralcorner"
+	},
+/area/planetoid/lazarus/hallway/primary/aft/east)
 "unC" = (
 /obj/effect/turf_decal/siding/wood/corner{
 	dir = 1
@@ -84964,7 +85043,9 @@
 "vfP" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
 /obj/effect/landmark/lightsout,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -88376,7 +88457,9 @@
 "vYc" = (
 /obj/effect/landmark/start/hangover,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -94142,6 +94225,15 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/ai/satellite/chamber)
+"xsb" = (
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/planetoid/lazarus/medical/break_room)
 "xsd" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -94357,6 +94449,16 @@
 	icon_state = "darkredaltstrip"
 	},
 /area/planetoid/lazarus/security/courtroom)
+"xuY" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/hallway/primary/aft/east)
 "xuZ" = (
 /obj/machinery/fishtank/tank,
 /turf/simulated/floor/wood/fancy/light,
@@ -118017,9 +118119,9 @@ gia
 xJx
 gia
 hJA
-doq
+fZe
 fmu
-doq
+tnR
 kEE
 geZ
 gIE
@@ -118276,7 +118378,7 @@ gia
 ePx
 rCS
 doq
-doq
+tnR
 doq
 hJA
 fPD
@@ -119045,9 +119147,9 @@ tnk
 bWw
 tnk
 geZ
+mgd
 geZ
-geZ
-geZ
+tYS
 geZ
 amf
 aSE
@@ -119304,7 +119406,7 @@ vsv
 dWH
 kNZ
 nNn
-vsv
+unB
 nMm
 fqb
 aSE
@@ -119561,7 +119663,7 @@ aIm
 aIm
 vYc
 aIm
-aIm
+xuY
 vgA
 aWQ
 sEh
@@ -131342,7 +131444,7 @@ vIs
 uOi
 aET
 vyX
-oht
+mDe
 oht
 dnA
 sAB
@@ -131856,7 +131958,7 @@ leI
 iij
 qbP
 qbP
-qbP
+xsb
 xXh
 tIE
 ifs
