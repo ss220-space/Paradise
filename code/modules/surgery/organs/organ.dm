@@ -160,7 +160,7 @@
 		return
 
 /obj/item/organ/proc/necrotize(silent = FALSE, ignore_vital_death = FALSE)
-	if(status & (ORGAN_ROBOT|ORGAN_DEAD))
+	if(status & (ORGAN_DEAD))
 		return FALSE
 
 	var/old_damage = damage
