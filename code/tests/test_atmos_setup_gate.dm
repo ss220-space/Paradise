@@ -220,10 +220,12 @@
 	changed_after_init = changed_after_init.ChangeTurf(ATMOS_SETUP_GATE_EXPOSED_TURF)
 
 	// The first fire writes queued turf air to MILLA; the tick after it resets exposed tiles to their environment.
-	// milla_tick counts ticks started, so the second tick has published its air only once MILLA is idle again.
+	// milla_tick counts ticks started, so the second tick has published its air once MILLA is idle again or a third
+	// tick has started: SSair spawns a tick only while MILLA is idle. Back-to-back ticks leave MILLA idle only between
+	// two SSair fires, which this once-a-tick poll can miss.
 	var/start_tick = SSair.milla_tick
-	UNTIL((SSair.milla_tick >= start_tick + 2 && SSair.milla_idle) || world.time > deadline)
-	TEST_ASSERT(SSair.milla_tick >= start_tick + 2 && SSair.milla_idle, "MILLA did not finish two ticks")
+	UNTIL(SSair.milla_tick >= start_tick + 3 || (SSair.milla_tick >= start_tick + 2 && SSair.milla_idle) || world.time > deadline)
+	TEST_ASSERT(SSair.milla_tick >= start_tick + 3 || (SSair.milla_tick >= start_tick + 2 && SSair.milla_idle), "MILLA did not finish two ticks")
 
 	var/datum/gas_mixture/environment = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS)
 	check_air(bound_before_setup, environment, "bound before setup")
