@@ -55,6 +55,7 @@
 	var/photo
 	var/dat
 	var/stamped = 0
+	var/stamp_html = ""
 	var/registered = FALSE
 
 	/// RoboQuest shit
@@ -127,10 +128,10 @@
 		. += span_notice("Шахтёрских очков на аккаунте: <b>[mining_points]</b>. Всего заработано за смену: <b>[total_mining_points]</b>смену.")
 
 /obj/item/card/id/proc/show(mob/user as mob)
-	var/datum/asset/assets = get_asset_datum(/datum/asset/simple/paper)
-	assets.send(user)
-
+	var/datum/asset/spritesheet_batched/stamps/stamp_asset = get_asset_datum(/datum/asset/spritesheet_batched/stamps)
+	stamp_asset.send(user)
 	var/datum/browser/popup = new(user, "idcard", DECLENT_RU_CAP(src, NOMINATIVE), 600, 400)
+	popup.add_head_content("<link rel='stylesheet' type='text/css' href='[stamp_asset.css_filename()]' />")
 	popup.set_content(dat)
 	popup.open()
 
@@ -162,15 +163,15 @@
 	var/photo_side = "'data:image/png;base64,[icon2base64(icon(photo, dir = WEST))]'"
 
 	dat = {"<table><tr><td>
-	Имя: [registered_name]</a><br>
-	Пол: [sex]</a><br>
-	Возраст: [age]</a><br>
-	Должность: [assignment]</a><br>
-	Отпечатки пальцев: [fingerprint_hash]</a><br>
+	Имя: [registered_name]<br>
+	Пол: [sex]<br>
+	Возраст: [age]<br>
+	Должность: [assignment]<br>
+	Отпечатки пальцев: [fingerprint_hash]<br>
 	Группа крови: [blood_type]<br>
 	ДНК-хеш: [dna_hash]<br><br>
 	<td align = center valign = top>Фото:<br><img src=[photo_front] height=80 width=80 border=4>
-	<img src=[photo_side] height=80 width=80 border=4></td></tr></table>"}
+	<img src=[photo_side] height=80 width=80 border=4></td></tr></table>[stamp_html]"}
 
 /// Returns the access list for this ID card.
 /obj/item/card/id/GetAccess()
@@ -243,17 +244,6 @@
 		qdel(decal)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
-	if(istype(I, /obj/item/stamp))
-		add_fingerprint(user)
-		if(stamped)
-			balloon_alert(user, "печать уже поставлена!")
-			return ATTACK_CHAIN_PROCEED
-		dat += "<img src=large_[I.icon_state].png>"
-		stamped = TRUE
-		balloon_alert(user, "печать поставлена")
-		playsound(user, 'sound/items/handling/standard_stamp.ogg', 50, vary = TRUE)
-		return ATTACK_CHAIN_PROCEED_SUCCESS
-
 	if(istype(I, /obj/item/card/id/guest))
 		add_fingerprint(user)
 		if(istype(src, /obj/item/card/id/guest))
@@ -272,6 +262,26 @@
 		if(!user.drop_transfer_item_to_loc(guest_id, src))
 			return ..()
 		guest_pass = guest_id
+		return ATTACK_CHAIN_BLOCKED_ALL
+
+	if(istype(I, /obj/item/stamp))
+		add_fingerprint(user)
+		if(stamped)
+			balloon_alert(user, "печать уже стоит!")
+			return ATTACK_CHAIN_PROCEED
+		var/obj/item/stamp/stamp = I
+		var/list/stamp_details = stamp.get_writing_implement_details()
+		var/stamp_class = stamp_details?["stamp_class"]
+		if(!stamp_class)
+			return ATTACK_CHAIN_PROCEED
+		stamp_html = "<br><span class='[stamp_class]' style='display:inline-block;'></span>"
+		stamped = TRUE
+		RebuildHTML()
+		playsound(src, pick(stamp.stamp_sounds), 50, vary = TRUE)
+		user.visible_message(
+			span_notice("[user.declent_ru(NOMINATIVE)] ставит печать [stamp.declent_ru(INSTRUMENTAL)] на [declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы ставите печать [stamp.declent_ru(INSTRUMENTAL)] на [declent_ru(ACCUSATIVE)]."),
+		)
 		return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
