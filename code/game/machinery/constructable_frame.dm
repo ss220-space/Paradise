@@ -527,6 +527,16 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/cable_coil = 1,
 		/obj/item/stack/sheet/glass = 1,
 	)
+	var/pipe_layer = PIPING_LAYER_DEFAULT
+
+/obj/item/circuitboard/thermomachine/multitool_act(mob/living/user, obj/item/multitool/multitool)
+	. = ..()
+	pipe_layer = (pipe_layer >= PIPING_LAYER_MAX) ? PIPING_LAYER_MIN : (pipe_layer + 1)
+	to_chat(user, span_notice("You change the circuitboard to layer [pipe_layer]."))
+
+/obj/item/circuitboard/thermomachine/examine()
+	. = ..()
+	. += span_notice("It is set to layer [pipe_layer].")
 
 /obj/item/circuitboard/thermomachine/screwdriver_act(mob/living/user, obj/item/I)
 	. = TRUE
