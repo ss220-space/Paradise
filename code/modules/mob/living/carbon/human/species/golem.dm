@@ -134,12 +134,14 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	var/end_pr = ""
 	switch(prefix_type)
 		if(1)
-			end_pr = GOLEM_END_PR_1(target_gender) // Male, Female, Neuter, Plural endings
+			end_pr = GOLEM_END_PR_1(target_gender)
 		if(2)
 			end_pr = GOLEM_END_PR_2(target_gender)
 		if(3)
 			end_pr = ""
 
+	if(prefix_type == 3) // bluespace golems
+		return "[prefix][end_pr]-[surname]"
 	return "[prefix][end_pr] [surname]"
 
 /**
