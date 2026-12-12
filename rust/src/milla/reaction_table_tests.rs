@@ -1,6 +1,6 @@
-//! Step 31a: every reaction scenario's gases and temperature after one game second, pinned in a
-//! table that names what moved. The scenarios are flux.rs's `reaction_scenarios()` (T7) plus the
-//! three T10 adds and four of its own, each alone in a walled 1x1 room, run at 0.1 s ticks (the
+//! Every reaction scenario's gases and temperature after one game second, pinned in a
+//! table that names what moved. The scenarios are flux.rs's `reaction_scenarios()` plus the
+//! three `every_reaction_scales_in_one_tick` adds and four of its own, each alone in a walled 1x1 room, run at 0.1 s ticks (the
 //! live air cycle) and at 0.25 s ticks (the reference tick), under the flux and the legacy air
 //! model. Both models must give the pinned row: a sealed 1x1 room has no flow, so only the
 //! reactions and the sealed-tile cooling move anything.
@@ -142,7 +142,7 @@ impl Map {
     }
 }
 
-/// The scenarios: flux.rs's `reaction_scenarios()`, in its order, then the T10 adds of
+/// The scenarios: flux.rs's `reaction_scenarios()`, in its order, then the adds of
 /// `every_reaction_scales_in_one_tick` under their own names, then four that hold a rate cap or an
 /// energy the others leave unchecked (their gas runs out within the second, or the term is 0 or
 /// below the tolerance there).
@@ -429,7 +429,7 @@ fn compare(row: &Row, model: &str, end: &Tile, failures: &mut Vec<String>) {
     }
 }
 
-/// 31a: every scenario's gases and temperature after one game second, at 0.1 s and 0.25 s ticks,
+/// Every scenario's gases and temperature after one game second, at 0.1 s and 0.25 s ticks,
 /// under both air models, match `PINNED` within a relative 1e-5. A failure lists each value that
 /// moved as "scenario at tick (model): gas expected got".
 #[test]

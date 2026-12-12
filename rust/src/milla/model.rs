@@ -750,7 +750,7 @@ const _: () = assert!(MAP_SIZE % COPY_CHUNK_SIZE == COPY_CHUNK_SIZE - 1);
 /// Tiles in a level.
 pub(crate) const TILES: usize = MAP_SIZE * MAP_SIZE;
 
-/// D-032: a sparse level turns dense when more than this many of its chunks own their tiles after
+/// A sparse level turns dense when more than this many of its chunks own their tiles after
 /// a tick's collapse. Busy levels (a station, Lavaland) pass it; ruin, empty and transit levels
 /// stay well under it.
 pub(crate) const DENSE_ABOVE: usize = 96;
@@ -764,7 +764,7 @@ pub(crate) const SPARSE_CHECK_TICKS: u32 = 32;
 /// How a level stores its tiles.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum StoreKind {
-    /// One array of every tile, by index, as the store before chunks.
+    /// One array of every tile, by index.
     Dense,
     /// Chunks; uniform ones share palette tiles.
     Sparse,
@@ -1095,7 +1095,7 @@ fn dense_kept_chunks(tiles: &[Tile; TILES], limit: usize) -> usize {
 /// level (`ZLevel`, which looks each tile up in its store).
 pub(crate) trait LevelTiles {
     /// True when the tiles are one dense array: loops that walk a sparse level chunk by chunk walk
-    /// this one by index, as the store before chunks did.
+    /// this one by index.
     const DENSE: bool;
     fn get_tile(&self, index: usize) -> &Tile;
     /// The tiles of row `x` that lie in chunk column `chunk_y`.
@@ -1271,7 +1271,7 @@ impl LevelTilesMut for ZLevel {
 }
 
 /// A single Z level in the atmos model. Its tiles are dense or sparse (`Store`), whichever the
-/// level's layout suits (D-032); a switch keeps every tile bit for bit.
+/// level's layout suits; a switch keeps every tile bit for bit.
 pub(crate) struct ZLevel {
     store: Store,
     /// Ticks left until a dense level next checks whether to turn sparse.
@@ -1440,7 +1440,7 @@ impl ZLevel {
         level
     }
 
-    /// Test only: a level that keeps every tile in one array, as the store before chunks did.
+    /// Test only: a level that keeps every tile in one array.
     #[cfg(test)]
     pub(crate) fn new_dense() -> Self {
         ZLevel::new_pinned(StoreKind::Dense)
@@ -1513,7 +1513,7 @@ impl ZLevel {
         }
     }
 
-    /// In place of `choose_store` for a level linked to another one (D-041): the level turns dense
+    /// In place of `choose_store` for a level linked to another one: the level turns dense
     /// and stays so, whatever its chunks call for, since the joint solve runs on dense levels only.
     pub(crate) fn keep_dense(&mut self) {
         if !self.is_pinned() {

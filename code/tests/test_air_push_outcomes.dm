@@ -84,6 +84,7 @@
 	slipper.start_pulling(held)
 	expect(push(slipper, 2500), AIR_PUSH_SLIP, "a standing human at r = 2.5")
 	expect(!!slipper.IsKnockdown(), TRUE, "a standing human who slips is knocked down")
+	expect(slipper.last_self_chat, span_userdanger("Поток воздуха сбивает вас с ног!"), "what a standing human who slips is told")
 	expect(slipper.pulling, null, "what a standing human who slips pulls")
 	expect(get_turf(slipper), get_step(start, EAST), "the tile of a human who slipped")
 	// Each human below slides into the next tile too; one left standing there would block the slide.
@@ -98,6 +99,7 @@
 	expect(push(steady, 2500), AIR_PUSH_SLIP, "a human who can't be knocked down at r = 2.5")
 	expect(steady.body_position, STANDING_UP, "a human who can't be knocked down after a slip")
 	expect(steady.pulling, null, "what a human who can't be knocked down pulls after a slip")
+	expect(steady.last_self_chat, span_userdanger("Поток воздуха тащит вас!"), "what a human who can't be knocked down is told after a slip")
 	qdel(steady)
 
 	// No-slip shoes of each kind: grip 2, and the slip neither knocks down nor breaks the pull.
@@ -278,15 +280,32 @@
 	var/resumed_calls = counter.resumed_calls
 	var/refilled_mid_cycle = counter.refilled_mid_cycle
 	var/empty_at_start = counter.empty_at_start
+	// A paused stage still holds copies of the test entries; they run out by the cycle's spawn, its last part.
+	var/restore_tick = SSair.milla_tick
+	UNTIL(SSair.milla_tick > restore_tick || world.time > deadline + 10 SECONDS)
 	SSair.windy_tiles -= counter
 	SSair.new_windy_tiles?.Remove(counter)
 	QDEL_NULL(counter.wind_effect)
 	counter.ChangeTurf(original_type)
+	// Stray wind lasts one cycle, so it is checked on every server tick until the next spawn, not only after it.
+	var/cleanup_tick = SSair.milla_tick
+	var/left_windy = FALSE
+	var/left_wind = FALSE
+	while(TRUE)
+		if(run_loc_floor_top_right in SSair.windy_tiles)
+			left_windy = TRUE
+		if(locate(/obj/effect/wind) in run_loc_floor_top_right)
+			left_wind = TRUE
+		if(SSair.milla_tick > cleanup_tick || world.time > deadline + 20 SECONDS)
+			break
+		sleep(world.tick_lag)
 
 	TEST_ASSERT(cycles >= 3, "SSair ran [cycles] cycles with the test entries in 60 s, expected 3")
 	TEST_ASSERT(resumed_calls > 0, "the interesting-tiles stage never resumed in a later fire, so nothing was checked")
 	TEST_ASSERT_EQUAL(refilled_mid_cycle, 0, "times the throw budget was refilled while a cycle's interesting-tiles stage resumed")
 	TEST_ASSERT_EQUAL(empty_at_start, 0, "times the throw budget was not refilled when a new cycle started")
+	TEST_ASSERT(!left_windy, "the restored test tile was still windy one MILLA spawn after the test cleaned it up")
+	TEST_ASSERT(!left_wind, "a wind effect was left on the restored test tile")
 
 /// Empties the throw budget when a cycle reaches it, checks it on every later visit, and takes 5 % of a tick per visit.
 /turf/simulated/floor/plating/air_push_cycle_counter

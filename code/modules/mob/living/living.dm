@@ -1051,13 +1051,13 @@ GAME_VERB_SRC(/mob/living, Examine_OOC, view(), "Мета-инфа (OOC)", VERB_
 	var/r = force / (mass * max(my_gravity, AIR_PUSH_MIN_GRAVITY) * grip)
 	if(r >= SSair.air_push_r_sound)
 		air_push_hear(r)
-	// A slip knocks down a mob that was standing before it, as air_slip() decides.
+	// A slip knocks down a mob that was standing before it, as air_slip() decides; a mob immune to knockdown stays up and is only dragged.
 	var/was_standing = body_position != LYING_DOWN
 	. = apply_air_push(r, direction)
 	if(. == AIR_PUSH_THROW)
 		air_push_chat(span_danger("[declent_ru(NOMINATIVE)] уносит потоком воздуха!"), span_userdanger("Вас затягивает потоком воздуха!"))
 	else if(. == AIR_PUSH_SLIP)
-		air_push_chat(null, span_userdanger((was_standing && !air_push_has_no_slip()) ? "Поток воздуха сбивает вас с ног!" : "Поток воздуха тащит вас!"))
+		air_push_chat(null, span_userdanger((was_standing && !air_push_has_no_slip() && IsKnockdown()) ? "Поток воздуха сбивает вас с ног!" : "Поток воздуха тащит вас!"))
 
 /// The wind on us is strong enough to hear: the sound at most once per AIR_PUSH_SOUND_COOLDOWN, louder as `r` grows.
 /mob/living/proc/air_push_hear(r)

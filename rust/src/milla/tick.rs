@@ -149,7 +149,7 @@ pub(crate) fn tick_z_level(
         next.mark_ticked(all_space);
     }
     // Space chunks the tick left uniform go back to one tile each; then the level takes the store
-    // its chunks call for (D-032). The copy at the other buffer's next tick makes it follow.
+    // its chunks call for. The copy at the other buffer's next tick makes it follow.
     next.collapse_touched();
     next.choose_store();
     next.finish_change_record(&prev);
@@ -190,7 +190,7 @@ pub(crate) fn tick_level_group(
 /// Runs a single tick of a group of linked levels, `group` bottom to top (`vertical::level_groups`):
 /// each level as `tick_z_level` does, with one flow phase for all of them, so air crosses between
 /// them in the same solve and is reported by each level's `post_process` in this tick. The levels
-/// stay dense (D-041). A frozen level takes no part, and the levels on either side of it are not
+/// stay dense. A frozen level takes no part, and the levels on either side of it are not
 /// linked through it.
 pub(crate) fn tick_group(
     buffers: &Buffers,
@@ -342,7 +342,7 @@ fn flow_touched(prev: &ZLevel, next: &ZLevel, all_flowed: bool) -> ChunkSet {
 
 #[cfg(test)]
 thread_local! {
-    /// Test only: this thread's ticks skip nothing in `post_process`, as before 27h.
+    /// Test only: this thread's ticks skip nothing in `post_process`.
     pub(crate) static NO_SKIP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Test only: this thread's ticks check `assert_marks_cover` after every flow; off, a missing
     /// mark shows only in what the tick computes.
@@ -1214,7 +1214,7 @@ mod tests {
     }
 
     /// A walled room of still nitrogen that neither cools nor heats, at (100..=140, 100..=140):
-    /// once settled, `post_process` skips its chunks (27h).
+    /// once settled, `post_process` skips its chunks.
     fn build_quiet_room(buffers: &Buffers, z: i32) {
         const NO_DECAY: f32 = 3.0;
         for x in 99..=141 {
@@ -1488,7 +1488,7 @@ mod tests {
         }
     }
 
-    /// E1: the chunk copy gives what the full copy gives, bit for bit, on every tile of both
+    /// The chunk copy gives what the full copy gives, bit for bit, on every tile of both
     /// buffers and every interesting tile, over 64 ticks with BYOND writes before each: a station
     /// with a fire, an idle all-space level, a station frozen and written to until tick 40, and a
     /// station breached to space with a hotspot. Under both air models.
@@ -1530,7 +1530,7 @@ mod tests {
         }
     }
 
-    /// E3: each writer between ticks reaches the next tick. BYOND's writers keep the copy
+    /// Each writer between ticks reaches the next tick. BYOND's writers keep the copy
     /// partial; the raw mutable accessors make the next tick copy the whole level.
     #[test]
     fn writes_between_ticks_reach_the_chunk_copy() {
@@ -1663,7 +1663,7 @@ mod tests {
         }
     }
 
-    /// E4: writes and the air they let loose at chunk edges (x or y = 15, 16, 239, 240, 254),
+    /// Writes and the air they let loose at chunk edges (x or y = 15, 16, 239, 240, 254),
     /// including tiles such as (16, 15) and (240, 239) whose row a width of 256 would get wrong.
     #[test]
     fn chunk_edges_reach_the_chunk_copy() {

@@ -516,6 +516,12 @@ SUBSYSTEM_DEF(air)
 		currentpart = SSAIR_MILLA_TICK
 
 	if(currentpart == SSAIR_MILLA_TICK)
+		// The MC resumes a paused fire without checking can_fire, so a stopped SSair could spawn the tick stop_milla() is waiting out.
+		if(!can_fire)
+			// A re-enabled SSair goes straight to the spawn on its next fire, not back to the first stage.
+			was_paused = TRUE
+			in_milla_safe_code = FALSE
+			return
 		timer = TICK_USAGE_REAL
 
 		var/tick_seconds = milla_tick_seconds(world.time)
@@ -593,7 +599,7 @@ SUBSYSTEM_DEF(air)
 			return FALSE
 	return TRUE
 
-/// The game time, in seconds, a MILLA tick spawned at `now` covers: the game time since the last spawn (world.time, D-019), at least one server tick and at most milla_max_tick_time. The first tick covers one self_wait.
+/// The game time, in seconds, a MILLA tick spawned at `now` covers: the game time since the last spawn (world.time, not wall-clock time, so air keeps pace with the rest of the game while the server lags), at least one server tick and at most milla_max_tick_time. The first tick covers one self_wait.
 /datum/controller/subsystem/air/proc/milla_tick_seconds(now)
 	if(isnull(last_milla_spawn))
 		return self_wait / (1 SECONDS)
@@ -898,6 +904,12 @@ SUBSYSTEM_DEF(air)
 /// Whether SSair is in a stage that reads windy tiles' air for the wind (interesting tiles or windy tiles); the stage defines are undefined outside this file.
 /datum/controller/subsystem/air/proc/in_wind_stage()
 	return state == SS_RUNNING && (currentpart == SSAIR_INTERESTING_TILES || currentpart == SSAIR_WINDY_TILES)
+
+/// Puts SSair in a cycle at its MILLA spawn part, so the next `fire(TRUE)` goes straight to the spawn. Returns FALSE if a sleeping callback would make that fire return before the spawn.
+/datum/controller/subsystem/air/proc/enter_milla_spawn_part()
+	in_cycle = TRUE
+	currentpart = SSAIR_MILLA_TICK
+	return !length(sleepers)
 #endif
 
 /datum/controller/subsystem/air/proc/process_windy_tiles(resumed = 0)

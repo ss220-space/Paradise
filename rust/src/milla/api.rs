@@ -1302,7 +1302,7 @@ fn milla_spawn_tick_thread(byond_tick_seconds: ByondValue) -> ByondResult<ByondV
         .unwrap_or(f32::NAN);
     // Looked up here, on BYOND's own thread. Looked up from the tick thread, it's one more wait for
     // BYOND's thread on top of the call itself. None means the proc name isn't known; the by-name
-    // call then fails the same way, as it did before ids were used.
+    // call then fails the same way as a call to any unknown proc.
     let tick_finished = lookup_string_id("milla_tick_finished");
     let tick_error = lookup_string_id("milla_tick_error");
     thread::spawn(move || -> Result<(), ByondError> {

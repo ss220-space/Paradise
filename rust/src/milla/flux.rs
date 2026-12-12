@@ -1151,7 +1151,7 @@ fn mix_delta(a: &Tile, b: &Tile, share: f32) -> Option<([f32; GAS_COUNT], f32)> 
 /// A tile with more mixing borders than this gives each a smaller share, and no border's share
 /// exceeds `1 / MIXING_BORDERS_FULL`, so that all of a tile's borders together, each reading the
 /// same air, never move more of a gas than the tile holds. Only a tile open up and down as well as
-/// on all four sides has more (D-045).
+/// on all four sides has more.
 const MIXING_BORDERS_FULL: u8 = 5;
 
 /// Whether two tiles with an open border between them mix: not into space, and not between two
@@ -1307,7 +1307,7 @@ const OPEN_BELOW: u8 = 1 << 5;
 /// as `flow` takes one level, `links` which member lies above which, and `parity` each member's
 /// place in its chain mod 2. Under the flux model, a tile open up under a tile open down at the
 /// same x and y is one more border of one joint solve, with the same conductance, mixing and
-/// transfer as a border on a level; `nexts` are dense (D-041), and `prevs` too but on the tick a
+/// transfer as a border on a level; `nexts` are dense, and `prevs` too but on the tick a
 /// level turns dense. Without such a pair, or under the legacy model, each member runs `flow` on
 /// its own, as an unlinked level does. When the joint solve hits its pass cap, every member falls back to legacy
 /// for the tick, and nothing crosses between them.
@@ -2510,7 +2510,7 @@ mod tests {
     }
 
     /// The knob's two ends, in game seconds: the fastest vents a 10x10 room to 10 % in at most
-    /// 1.5 s (and at most 6 ticks of the tuning tick, D-009), the slowest lands in the real-life
+    /// 1.5 s (and at most 6 ticks of the tuning tick), the slowest lands in the real-life
     /// band of 1.2-1.9 s.
     #[test]
     fn vent_speed_knob_ends() {
@@ -2537,7 +2537,7 @@ mod tests {
         );
     }
 
-    /// D-023: the speeds are per game second, so a room and a hall vent in the same game time
+    /// The speeds are per game second, so a room and a hall vent in the same game time
     /// at 0.1, 0.15 and 0.25 s ticks: t50 and t10 within 10 % of each other at either knob end.
     /// Ticks longer than FLUX_SUBSTEP_SECONDS_MAX are solved in substeps; without them the room
     /// would vent ~22 % slower at 0.25 s ticks than at 0.1 s.
@@ -2683,7 +2683,7 @@ mod tests {
         simulate::flow_order::FIXED.set(false);
     }
 
-    /// D-026: gases and heat mix at the same rate per game second at any tick length. Two rooms
+    /// Gases and heat mix at the same rate per game second at any tick length. Two rooms
     /// with the same moles on every tile (so no flux, only mixing) and different gases and
     /// temperatures, joined by a door: after 6 game seconds at 0.1, 0.15 and 0.25 s ticks, the
     /// warm room's energy change and the plasma that crossed into it are within 10 % of each other.
@@ -2798,8 +2798,8 @@ mod tests {
             // Heat and gases spread through the door: each room has moved at least 2 % of the gap
             // towards the other's temperature (heat moves at today's rate,
             // heat_spreads_at_todays_rate_in_still_air) and holds the other's gas, at least 1 % of
-            // its moles. (Before D-036 this was 1 mol, 0.8 % of the hot room's start; at equal
-            // pressure the hot room holds fewer moles.)
+            // its moles: a share, not a fixed amount, since at equal pressure the hot room holds
+            // fewer moles.
             let (a, b) = (map.get(52, 52), map.get(68, 57));
             println!(
                 "SEALED\tknob {knob}\t{tick} s\thot room {:.1} K {:.2} mol, plasma {:.3}\tcold room {:.1} K {:.2} mol, oxygen {:.3}",
@@ -2829,7 +2829,7 @@ mod tests {
 
     /// The rooms of sealed_map_conserves_every_gas_and_energy at one temperature, 300 K, where the
     /// pressure solve is the mole solve: after 45 game seconds at every tick length and both knob
-    /// ends, each room holds more than 1 mol of the other's gas (that test's bound before D-036),
+    /// ends, each room holds more than 1 mol of the other's gas,
     /// the two rooms hold the same moles per tile to 1 % (mixing alone leaves them at 125 and 33),
     /// and every gas and the energy are conserved.
     #[test]
@@ -3063,10 +3063,10 @@ mod tests {
         (pressure, moles)
     }
 
-    /// D-036: the solve equalises pressure, so a hot room pushes air into a cold one. In the hot/cold
+    /// The solve equalises pressure, so a hot room pushes air into a cold one. In the hot/cold
     /// pair, flow phase only: the rooms' mean pressures come within 2 % of each other, the hot room
     /// ends with fewer moles than the cold one, and the game time that takes is the same at 0.1,
-    /// 0.15 and 0.25 s ticks within D-026's 11 %. The knob sets only the conductance towards space,
+    /// 0.15 and 0.25 s ticks within 11 %. The knob sets only the conductance towards space,
     /// so both of its ends give the same time here. On the way the pressure gap only shrinks (no
     /// overshoot past the tolerance), and no tile goes negative, non-finite or above the starting
     /// total. Legacy still moves the air too.
@@ -3868,7 +3868,7 @@ mod tests {
         map.get(x, y).gases.moles() as f64
     }
 
-    /// 18b: the wind is the flow. Over one flow phase each tile's change in moles is what the winds
+    /// The wind is the flow. Over one flow phase each tile's change in moles is what the winds
     /// on its four borders, times the tick's length, carried in (mixing swaps equal moles), and the
     /// border to the hole carries the moles `FlowStats::vented` counts. Rooms with the hole east
     /// and west, so the borders written for a move towards -X are checked too; one and two
@@ -3934,7 +3934,7 @@ mod tests {
         }
     }
 
-    /// 18b: the wind is per game second. On a tick of one substep the hole's border carries the
+    /// The wind is per game second. On a tick of one substep the hole's border carries the
     /// vent conductance per game second times the moles the tile beside it keeps (the implicit
     /// solve's flux), at any tick length; and the hole's wind after 1.2 game seconds is within
     /// 10 % at 0.1, 0.15 and 0.2 s ticks (two substeps).
@@ -3970,7 +3970,7 @@ mod tests {
         );
     }
 
-    /// 18b: still air has no wind, exactly 0, so 27h's chunks can go quiet. A sealed room of still
+    /// Still air has no wind, exactly 0, so their chunks can go quiet in `post_process`. A sealed room of still
     /// air beside a room that vents through a hole in its west wall (the hole's own border carries
     /// the wind there) has none on any tile, tick after tick. Once the hole is walled, the border
     /// has none on the next tick. The vented room keeps a little wind for a long time: the vent
@@ -4018,7 +4018,7 @@ mod tests {
         }
     }
 
-    /// 18b: the legacy model keeps today's wind, report and WIND flag. Its wind is eased from the
+    /// The legacy model keeps today's wind, report and WIND flag. Its wind is eased from the
     /// start-of-tick pressures and wind, +/-WIND_STRENGTH at space borders, 0 across walls, bit
     /// for bit; each tile reports 0.5 times its outgoing wind times its pressure, WIND above 1.
     /// A flux tick that falls back to legacy with a flux wind of thousands on its tiles keeps every
@@ -4197,9 +4197,9 @@ mod tests {
         simulate::flow_order::FIXED.set(false);
     }
 
-    /// 18b: the wind is output only. Full ticks of three venting rooms at three tick lengths, with
+    /// The wind is output only. Full ticks of three venting rooms at three tick lengths, with
     /// the wind written and without (`NO_WIND`): every tile's gases and thermal energy match bit
-    /// for bit, though the reports and 27h's skip differ.
+    /// for bit, though the reports and the `post_process` chunk skip differ.
     #[test]
     fn wind_moves_no_gas() {
         struct Off;
@@ -4241,11 +4241,11 @@ mod tests {
         }
     }
 
-    /// 18b: the WIND flag. A 30x30 hall venting at 230 per second through one tile, 8 game seconds
+    /// The WIND flag. A 30x30 hall venting at 230 per second through one tile, 8 game seconds
     /// at 0.1, 0.15 and 0.2 s ticks: each tile reports its outgoing flow in tiles of standard air
     /// per second and is WIND exactly when its dynamic pressure, flow^2 * MOLES_CELLSTANDARD /
-    /// moles, is at least WIND_REPORT_Q; no tick flags more tiles than 18a measured (42) plus
-    /// 10 %. Prints the peak per tick length with `--nocapture`.
+    /// moles, is at least WIND_REPORT_Q; no tick flags more than 42 tiles (the peak measured when the threshold was
+    /// tuned) plus 10 %. Prints the peak per tick length with `--nocapture`.
     #[test]
     fn wind_report_is_the_dynamic_pressure() {
         for dt in [0.1f32, 0.15, 0.2] {
@@ -4302,8 +4302,7 @@ mod tests {
     /// its east half at the same pressure (so no bulk flow; the cold half holds more moles), flow
     /// phase only. Each tick the cold half's temperature rise (summed over its tiles) is within
     /// 10 % of legacy's, and the flux model keeps the energy exact. The energy each half gains is
-    /// printed too. (Before D-036 the halves held the same moles: the flux model then moved no gas,
-    /// but now a 7 % pressure gap is a wind.)
+    /// printed too.
     #[test]
     fn heat_spreads_at_todays_rate_in_still_air() {
         println!("HEAT\tcase\tmodel\ttick\tcold_rise_K\tcold_energy_gain\thot_energy_loss");
@@ -4369,7 +4368,7 @@ mod tests {
         }
     }
 
-    /// The room of heat_spreads_at_todays_rate_in_still_air as it was set up before D-036: both
+    /// The room of heat_spreads_at_todays_rate_in_still_air with equal moles instead: both
     /// halves hold the same moles, so the 310 K half is at a 7 % higher pressure than the 290 K one
     /// and pushes gas into it. Flow phase only, at 0.1, 0.15 and 0.25 s ticks: the pressure gap is
     /// under 1 % within 0.25 game seconds and only shrinks until then; after that heat moving into
@@ -4712,7 +4711,7 @@ mod tests {
         assert_eq!(pool.free().len(), 4);
     }
 
-    /// The tick lengths the D-033 tests compare: 4, 6.7 and 10 cycles per second.
+    /// The tick lengths the reaction-scaling tests compare: 4, 6.7 and 10 cycles per second.
     const REACTION_TICKS: [f32; 3] = [0.25, 0.15, 0.1];
 
     /// A map of `tick` s ticks holding each tile alone in a walled 1x1 room, three tiles apart.
@@ -4772,7 +4771,7 @@ mod tests {
         }
     }
 
-    /// T1: each fire and the N2O breakdown burns the same per game second at 0.25, 0.15 and 0.1 s
+    /// Each fire and the N2O breakdown burns the same per game second at 0.25, 0.15 and 0.1 s
     /// ticks. Each row holds its rate per tick fixed (efficiency at its cap, a large inert buffer),
     /// so the share compounds exactly: the fuel left and the heat gained after 1.5 s agree within
     /// `tolerance`. Unscaled, the fuel burnt grows 1/x with the tick rate.
@@ -4865,7 +4864,7 @@ mod tests {
         }
     }
 
-    /// T2: a plasma hotspot grows at the same speed per game second. The hotspot gains heat at a
+    /// A plasma hotspot grows at the same speed per game second. The hotspot gains heat at a
     /// share of its own per tick, so the growth compounds; within 10 % after 1.5 s (unscaled it
     /// grows about 1.1^15 vs 1.1^6 at 0.1 s ticks).
     #[test]
@@ -4906,7 +4905,7 @@ mod tests {
         }
     }
 
-    /// T3 and the hydrogen cap (D-033): a hydrogen fire in a hotspot whose boost asks for 1.4 times
+    /// The hydrogen cap: a hydrogen fire in a hotspot whose boost asks for 1.4 times
     /// the tile's hydrogen burns at most what the tile holds, at every tick length: hydrogen plus
     /// water stays as it was (an overburn makes water from hydrogen that `sanitize` then zeroes
     /// from below 0), nothing is NaN, and the burn did happen (`sanitize` would restore a NaN
@@ -4946,7 +4945,7 @@ mod tests {
         }
     }
 
-    /// T4: reactions that make a fixed amount per tick make the same amount per game second, with
+    /// Reactions that make a fixed amount per tick make the same amount per game second, with
     /// stocks large enough to stay far from running out: product made in 1.5 s within 1 %
     /// (unscaled: 1.67 and 2.5 times as much).
     #[test]
@@ -5039,7 +5038,7 @@ mod tests {
         }
     }
 
-    /// T5: a hot sealed tile loses the same heat per game second: energy lost in 3 s within 1 %
+    /// A hot sealed tile loses the same heat per game second: energy lost in 3 s within 1 %
     /// (the loss is a fixed amount per tick, so unscaled it is 1/x as much).
     #[test]
     fn sealed_tile_cools_per_game_second() {
@@ -5057,7 +5056,7 @@ mod tests {
         }
     }
 
-    /// T6: heat crosses a conducting wall at the same rate per game second, below T20C (the raw
+    /// Heat crosses a conducting wall at the same rate per game second, below T20C (the raw
     /// coefficient), hot (capped at 0.4) and hot enough that half of it goes through the hotspot
     /// path: the temperature gap after 1.5 s within 2 %.
     #[test]
@@ -5087,7 +5086,7 @@ mod tests {
         }
     }
 
-    /// T8: what MILLA hands DM stays in per-0.25 s units. One tick from the same state at 0.1 s and
+    /// What MILLA hands DM stays in per-0.25 s units. One tick from the same state at 0.1 s and
     /// 0.25 s gives the same fuel_burnt, radiation, nuclear particles and hallucination strength,
     /// and the same DISPLAY, CREATE_RESIN and RADIATION_PULSE reasons, although the 0.1 s tick
     /// moves less than half the gas.
@@ -5164,7 +5163,7 @@ mod tests {
         assert!(outputs[0][0].0[0] > 0.1 && outputs[0][2].0[1] > 0.0 && outputs[0][3].0[2] > 0.0);
     }
 
-    /// T9: a sealed room on fire at 0.1 s ticks loses and makes gas exactly as the plasma burnt says,
+    /// A sealed room on fire at 0.1 s ticks loses and makes gas exactly as the plasma burnt says,
     /// and gains exactly its energy: every tick, plasma lost = CO2 made / 0.75 = water made / 0.25,
     /// O2 lost = 0.4 per plasma, energy gained = PLASMA_BURN_ENERGY per plasma, nothing negative
     /// or NaN.
@@ -5222,9 +5221,9 @@ mod tests {
         }
     }
 
-    /// The reaction scenarios T7 runs: one 1x1 room each, every scaled rule firing in at least
+    /// The reaction scenarios `quarter_second_tick_is_todays_reaction` runs: one 1x1 room each, every scaled rule firing in at least
     /// one. The hydrogen fire in a hotspot that asks for more than the tile holds is left out: it
-    /// is the one change at 0.25 s ticks (D-033).
+    /// is the one change at 0.25 s ticks.
     fn reaction_scenarios() -> Vec<(&'static str, Tile)> {
         let nd = AtmosMode::NoDecay;
         let mut plasma_hotspot = gas_tile(
@@ -5445,7 +5444,7 @@ mod tests {
             .collect()
     }
 
-    /// T7 (D-033): at 0.25 s ticks every scaled rule does today's arithmetic bit for bit. The
+    /// At 0.25 s ticks every scaled rule does today's arithmetic bit for bit. The
     /// digests were taken from the same scenarios on the code before the scaling (`ad9f6da11f`).
     #[test]
     fn quarter_second_tick_is_todays_reaction() {
@@ -5462,10 +5461,10 @@ mod tests {
         assert!(wrong.is_empty(), "changed at 0.25 s ticks: {wrong:?}");
     }
 
-    /// T10 (D-033): one tick of each reaction scenario at 0.1 s moves every gas, and the heat, by
+    /// One tick of each reaction scenario at 0.1 s moves every gas, and the heat, by
     /// `reaction_scale(f, 0.4)` of what a 0.25 s tick moves, f being the largest share of a gas the
     /// 0.25 s tick uses up; unscaled, both ticks would move the same. Healium and proto-nitrate
-    /// formation get T7's reactants in bulk here (T7's use one up whole, where the scale is 1
+    /// formation get the reactants of `reaction_scenarios()` in bulk here (those use one up whole, where the scale is 1
     /// either way), and an oxygen-lean plasma fire checks that the oxygen share counts. N2O
     /// formation is a one-tick rule and is not scaled.
     #[test]
@@ -5530,7 +5529,7 @@ mod tests {
         }
     }
 
-    /// The T7 digests of `reaction_digests(0.25)` on `ad9f6da11f`, before the scaling.
+    /// The digests of `reaction_digests(0.25)` on `ad9f6da11f`, before the scaling.
     const TODAYS_REACTION_DIGESTS: &[(&str, u64)] = &[
         ("plasma", 0x4a48e13932d14f77),
         ("plasma_hotspot", 0xc745f4153048864c),

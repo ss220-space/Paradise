@@ -419,7 +419,7 @@ pub(crate) fn post_process(
     )
 }
 
-/// The chunks a tick's `post_process` skips (27h), from the `PostRecord`s of both buffers and
+/// The chunks a tick's `post_process` skips, from the `PostRecord`s of both buffers and
 /// what the flow changed (`tick::plan_post`). A chunk is in `skip` when it and its four neighbour
 /// chunks were quiet in the last tick's `post_process` (`PostRecord::quiet`), neither the flow
 /// nor a write changed them since, and the reaction scale is the same: every input its tiles
@@ -1115,7 +1115,7 @@ fn flux_wind_report(borders: [[f32; 2]; 2], tile: &Tile) -> (f32, f32, bool) {
     (flow_x, flow_y, windy)
 }
 
-/// D-033: the factor that scales one per-tick amount to a tick shorter than
+/// The factor that scales one per-tick amount to a tick shorter than
 /// REACTION_REFERENCE_TICK_SECONDS. `share` is the largest share of any stock the unscaled amount
 /// would take, `x` the tick's length over the reference. The scaled amount takes
 /// `1 - (1 - share)^x` of the stock, so 1/x short ticks leave a stock taken at a fixed share where
@@ -2073,7 +2073,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool, x: f32) {
             // Boost up to the minimum.
             hydrogen_burnt = PLASMA_BURN_MIN_MOLES.min(burnable_hydrogen);
         }
-        // D-033: never more than the tile holds. The hotspot pass's boost asks for up to 1.4 times
+        // Never more than the tile holds. The hotspot pass's boost asks for up to 1.4 times
         // the tile's hydrogen.
         hydrogen_burnt = hydrogen_burnt.min(burnable_hydrogen);
         if hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN > fraction * my_next_tile.gases.o2() {
@@ -2700,7 +2700,7 @@ mod tests {
         assert_eq!(wind(20, 4, AXIS_Y), -WIND_STRENGTH, "space to air at +Y");
     }
 
-    /// 18b: under the flux model a space border's wind is the moles vented across it per game
+    /// Under the flux model a space border's wind is the moles vented across it per game
     /// second, pointing into space. (6, 5) and (20, 5) vent on all four sides, (11, 5) on all but
     /// its sealed west side; the borders' winds times the tick's length add up to the vented moles.
     #[test]
@@ -2753,7 +2753,7 @@ mod tests {
         );
     }
 
-    /// 18b: a nearly empty tile reports WIND only above the moles floor's dynamic pressure. An
+    /// A nearly empty tile reports WIND only above the moles floor's dynamic pressure. An
     /// outgoing flow of 0.02 tiles of standard air per second gives flow^2 * MOLES_CELLSTANDARD of
     /// about 0.042: under WIND_REPORT_Q * WIND_REPORT_MOLES_MIN (0.24), but over WIND_REPORT_Q times
     /// the tile's own 1e-5 moles (0.0024), so without the floor a vented room's last trickle is

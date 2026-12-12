@@ -1,4 +1,4 @@
-//! Tests of 27h: `post_process` skips the chunks that provably cannot change this tick
+//! Tests of the chunk skip: `post_process` skips the chunks that provably cannot change this tick
 //! (`simulate::SkipPlan`). Each test ticks a model as `tick::tick` does and a twin of it with the
 //! skip off (`tick::NO_SKIP`), with the same writes, and after every tick checks that every tile of
 //! both buffers of every level (the per-buffer fields included), the frozen and settled flags and
@@ -312,7 +312,7 @@ fn corner_rods(twin: &Twin, pendants: bool) {
     });
 }
 
-/// H1: heat written into (31, 31) on tick 10 runs along the rods in the same tick into chunk
+/// Heat written into (31, 31) on tick 10 runs along the rods in the same tick into chunk
 /// (2, 2), which the tick skips otherwise: the tiles it changes run (`Pokes`).
 #[test]
 fn heat_chain_reaches_skipped_chunks() {
@@ -336,7 +336,7 @@ fn heat_chain_reaches_skipped_chunks() {
     }
 }
 
-/// H2: a rod south of the warmed run, linked to nothing else, runs when the heat reaches its
+/// A rod south of the warmed run, linked to nothing else, runs when the heat reaches its
 /// north neighbour first: that neighbour changed before its turn, and it conducts into it.
 #[test]
 fn tile_below_a_warmed_tile_runs() {
@@ -356,7 +356,7 @@ fn tile_below_a_warmed_tile_runs() {
     }
 }
 
-/// H2 across a chunk border: rods at 270 K along y = 48 (chunk row 3) from (31, 48) in chunk
+/// The same rod case across a chunk border: rods at 270 K along y = 48 (chunk row 3) from (31, 48) in chunk
 /// (1, 3) east to x = 45, and a rod below every other one of them at y = 47, in chunk (2, 2),
 /// linked to nothing else. Heat written into (31, 48), diagonal to chunk (2, 2), reaches the rods
 /// above the pendants before their turn; nothing pokes chunk (2, 2) itself, so its rows run only
@@ -386,7 +386,7 @@ fn tile_below_a_warmed_chunk_runs() {
     }
 }
 
-/// H4: a write in a quiet chunk keeps that chunk and its neighbours out of the skip set.
+/// A write in a quiet chunk keeps that chunk and its neighbours out of the skip set.
 #[test]
 fn written_chunk_runs() {
     for store in STORES {
@@ -469,7 +469,7 @@ fn air_room(twin: &Twin, z: usize, fill: &Tile) {
     twin.each(|m| m.room((40, 40), (120, 120), z, fill));
 }
 
-/// H5: an airtight write at a chunk edge changes the walls of the tile west of it, in the next
+/// An airtight write at a chunk edge changes the walls of the tile west of it, in the next
 /// chunk (`find_walls` marks it, which the marks check after every flow enforces), and the air
 /// around it moves.
 #[test]
@@ -512,7 +512,7 @@ fn gap_that_rounds_away() -> f32 {
     panic!("no gap rounds away at 0.15 s only");
 }
 
-/// H6: two rods, one above the other, a gap apart that conducts at 0.25 s and not at 0.15 s: quiet
+/// Two rods, one above the other, a gap apart that conducts at 0.25 s and not at 0.15 s: quiet
 /// and skipped at 0.15 s, run on the first 0.25 s tick.
 #[test]
 fn tick_length_change_runs_quiet_chunks() {
@@ -540,7 +540,7 @@ fn tick_length_change_runs_quiet_chunks() {
     }
 }
 
-/// H7: hot air in a room (above PLASMA_BURN_MIN_TEMP) is reported every tick, so its chunks are
+/// Hot air in a room (above PLASMA_BURN_MIN_TEMP) is reported every tick, so its chunks are
 /// never skipped though nothing in them changes.
 #[test]
 fn interesting_room_is_reported_every_tick() {
@@ -559,7 +559,7 @@ fn interesting_room_is_reported_every_tick() {
     }
 }
 
-/// H8: a level whose only tiles that are not space sit in skipped chunks is not all space, so it
+/// A level whose only tiles that are not space sit in skipped chunks is not all space, so it
 /// does not settle (the settled flags are compared).
 #[test]
 fn skipped_room_keeps_the_level_unsettled() {
@@ -573,7 +573,7 @@ fn skipped_room_keeps_the_level_unsettled() {
     }
 }
 
-/// H9: proto-nitrate and BZ react for a few ticks, leaving nuclear particles and radiation in the
+/// Proto-nitrate and BZ react for a few ticks, leaving nuclear particles and radiation in the
 /// buffer of the last tick they reacted in, then stop at 280 K; when the chunk is first skipped
 /// in that buffer, its per-buffer fields are zeroed as the uncut tick would.
 #[test]
@@ -600,7 +600,7 @@ fn per_buffer_fields_are_zeroed_when_first_skipped() {
     }
 }
 
-/// H10: tiles exposed to an environment reset to it every tick, the same every tick, so their
+/// Tiles exposed to an environment reset to it every tick, the same every tick, so their
 /// chunks are skipped.
 #[test]
 fn exposed_tiles_are_skipped() {
@@ -650,7 +650,7 @@ fn steady_conduction_into_a_running_chunk() {
     }
 }
 
-/// H11: a write that marks no chunk, then store switches of both buffers, among skipped chunks:
+/// A write that marks no chunk, then store switches of both buffers, among skipped chunks:
 /// the tick after each knows no chunk record and skips nothing until the records are new again.
 #[test]
 fn unmarked_write_and_store_switch_skip_nothing_stale() {
@@ -678,7 +678,7 @@ fn unmarked_write_and_store_switch_skip_nothing_stale() {
     assert!(twin.skipped[0].contains(chunk(80, 80)));
 }
 
-/// H3 and the group version: linked levels, quiet air on each, a hole opened into the level above
+/// The group version of a hole between levels: linked levels, quiet air on each, a hole opened into the level above
 /// on tick 10 (and into the third on tick 14): the air that comes up spreads into chunks that were
 /// skipped on the upper level, written through the joint flow into that member.
 #[test]

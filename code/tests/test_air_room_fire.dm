@@ -11,7 +11,7 @@
  * Three sealed 3x3 rooms in the test room hold a plasma, a hydrogen and a tritium fire, which burn through SSair and
  * MILLA for 5 game seconds with the air cycle at 0.1 s, then again from the same start at 0.2 s. Each fire's fuel and
  * oxygen used, CO2 and water made and mean temperature must be within 2 % of `pinned_rows()` at both rates and within
- * 2 % between the rates: MILLA scales each reaction to the game time its tick covers (D-033). Each fire still has fuel
+ * 2 % between the rates: MILLA scales each reaction to the game time its tick covers. Each fire still has fuel
  * at the end, so the result depends on how fast it burns per game second.
  *
  * The 5 s are counted in MILLA ticks, not on the clock: the air is read right after the first tick whose spawn is 5 s

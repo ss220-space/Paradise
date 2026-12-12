@@ -108,6 +108,8 @@
 			usr.client.try_add_reagent(target)
 
 		if("react_reagents")
+			// The editor sets volumes directly, so the idle cache may predate them; a forced reaction checks everything and recounts the total.
+			target.reagents.reactions_idle = FALSE
 			target.reagents.handle_reactions()
 			log_and_message_admins("[ui.user] has forced a chemical reaction in [target]!")
 

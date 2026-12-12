@@ -344,10 +344,10 @@ fn border_seconds(tick_seconds: f32) -> f64 {
 }
 
 // A stairwell equalises two rooms about as fast as a door between them, and in the same game
-// seconds at every tick length (D-023; D-026's 11 % spread, 12 % for the middle one by D-043). A
+// seconds at every tick length (within 11 %, 12 % for the middle one). A
 // stairwell at the rooms' edge is the vertical twin of one open border in a wall between two
 // rooms: about as fast. One in the rooms' middle is faster (four tiles feed it, not three) and is
-// held to the door's bound one way only: at most 1.5x slower, and it may be faster (D-043).
+// held to the door's bound one way only: at most 1.5x slower, and it may be faster.
 #[test]
 fn stairwell_equalises_like_a_door() {
     let ticks = [0.1f32, 0.15, 0.25];
@@ -688,8 +688,8 @@ fn three_level_group() {
     assert!((energy - energy0).abs() <= 1e-5 * energy0, "energy");
 }
 
-// A linked level is dense on both buffers and stays dense after it settles (D-041); unlinked
-// again, it takes its store by its chunks as before, as the unlinked level beside it always did.
+// A linked level is dense on both buffers and stays dense after it settles; unlinked
+// again, it takes its store by its chunks, as the unlinked level beside it does.
 #[test]
 fn linked_level_stays_dense() {
     let mut stack = Stack::new(3, AirSettings::flux(FLUX_VENT_CONDUCTANCE_DEFAULT));
@@ -719,7 +719,7 @@ fn linked_level_stays_dense() {
     assert_eq!(kinds(&stack), vec![vec![sparse; 3]; 2]);
 }
 
-// Cost of a linked group against the same levels unlinked, research-s11's E6 layout: two full
+// Cost of a linked group against the same levels unlinked, on this layout: two full
 // levels, air below and CO2 above, 630 open pairs in a 30x21 block. Prints the median tick of the
 // group (one thread) and of the two levels ticked one after the other (unlinked; `tick` would run
 // them on two threads, so its wall is about the slower one), each over 35 ticks after 5 warm-up.
@@ -997,7 +997,7 @@ fn shaft_middle_mixes_through_six_borders_without_making_gas() {
     }
 }
 
-/// 18b: a linked pair's joint solve records the wind of the horizontal borders as a level does.
+/// A linked pair's joint solve records the wind of the horizontal borders as a level does.
 /// A room on the lower level vents through its east wall; the room above drains down through one
 /// open pair. On the upper level the tiles beside the pair blow towards it from both sides, and on
 /// the lower level the tile beside the hole blows into it.
@@ -1041,7 +1041,7 @@ fn linked_levels_report_horizontal_wind() {
     }
 }
 
-/// 18b: an environment in a linked pair's joint solve records the wind it blows, as on a level. A
+/// An environment in a linked pair's joint solve records the wind it blows, as on a level. A
 /// vacuum room on the lower level, linked to a vacuum room above through one open pair, with an
 /// exposed tile of air at its west wall: the environment blows into the cell east of it, so its +X
 /// border has a wind into the room.

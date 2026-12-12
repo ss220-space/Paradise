@@ -12,6 +12,8 @@
 	var/last_volume
 	/// Chat lines about the wind that were shown.
 	var/chats = 0
+	/// The text the probe itself saw in the last wind chat line shown; null before the first.
+	var/last_self_chat
 	/// The target, range and speed of the last throw_at call; the probe is not actually thrown.
 	var/list/thrown
 
@@ -38,6 +40,7 @@
 	. = ..()
 	if(.)
 		chats++
+		last_self_chat = self
 
 /mob/living/carbon/human/air_push_probe/throw_at(atom/target, range, speed, mob/thrower, spin = TRUE, diagonals_first = FALSE, datum/callback/callback, force = INFINITY, dodgeable = TRUE, block_movement = TRUE)
 	thrown = list(target, range, speed)

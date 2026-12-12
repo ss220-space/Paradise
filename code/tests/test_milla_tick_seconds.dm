@@ -1,4 +1,4 @@
-/// D-023: SSair tells MILLA how much game time each tick covers, bounded on the first tick and after a long pause.
+/// SSair tells MILLA how much game time each tick covers, so air flows at the same speed per game second at any cycle rate; bounded on the first tick and after a long pause.
 /datum/unit_test/milla_tick_seconds
 
 /datum/unit_test/milla_tick_seconds/Run()

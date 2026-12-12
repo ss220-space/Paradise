@@ -4,7 +4,7 @@
 #define MID_TICK_O2_AFTER 22
 
 /**
- * A tile's air read from MILLA while a MILLA tick runs is not stamped as read for that tick (D-060): the first read
+ * A tile's air read from MILLA while a MILLA tick runs is not stamped as read for that tick: the first read
  * after the tick returns the tick's result, and the watched-tile summary still counts as current. The tick is faked
  * inside one MILLA-safe callback, which can't sleep, so SSair can't start a real tick on the faked state: SSair is set
  * to "tick running", MILLA's oxygen on the tiles goes from MID_TICK_O2_BEFORE to MID_TICK_O2_AFTER, then SSair is set

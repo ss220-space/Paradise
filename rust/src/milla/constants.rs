@@ -259,7 +259,7 @@ pub(crate) const FLUX_TICK_SECONDS_MAX: f32 = 0.25;
 /// The tick length MILLA's per-tick rules besides air flow (reactions, hotspot growth, wall heat
 /// conduction, sealed-tile cooling) were written for, in seconds: a tick this long runs each rule's
 /// amount as it is, a shorter one scales it down to keep the amount per game second
-/// (`simulate::reaction_scale`, D-033). Not FLUX_TUNING_TICK_SECONDS.
+/// (`simulate::reaction_scale`). Not FLUX_TUNING_TICK_SECONDS.
 pub(crate) const REACTION_REFERENCE_TICK_SECONDS: f32 = 0.25;
 
 /// Below this share of a stock, a per-tick amount scales linearly with the tick length: the exact
@@ -324,7 +324,7 @@ pub(crate) const MOLES_CELLSTANDARD: f32 =
 
 /// Flux model: the dynamic pressure from which a tile's outgoing flow is reported as WIND,
 /// q = |flow|^2 * MOLES_CELLSTANDARD / moles, with the flow in tiles of standard air per second.
-/// The q at which a zero-gravity human is thrown at the 18a tuning (D-051).
+/// The q at which a zero-gravity human is thrown with the shipped wind push thresholds.
 pub(crate) const WIND_REPORT_Q: f32 = 240.0;
 
 /// Flux model: the fewest moles the WIND report divides by, so a tile the flow emptied has a

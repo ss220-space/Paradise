@@ -1,4 +1,4 @@
-//! The level stores (D-032) against a level pinned to the dense store, the store before chunks:
+//! The level stores against a level pinned to the dense store:
 //! the same writes and ticks must leave every tile, flag and interesting tile bit for bit the
 //! same, in either store and across a switch between them.
 use crate::milla::api::LoadColumns;
@@ -884,19 +884,19 @@ fn post_process_reads_prev_for_space_chunks() {
     pair.check();
 }
 
-/// 27g: the chunk of the tile at (x, y).
+/// The chunk of the tile at (x, y).
 fn chunk(x: usize, y: usize) -> usize {
     ChunkSet::chunk_of(index(x, y))
 }
 
-/// 27g: ticks `pair` once; the chunks the sparse level's flow filled as empty space.
+/// Ticks `pair` once; the chunks the sparse level's flow filled as empty space.
 fn tick_filled(pair: &mut Pair) -> ChunkSet {
     crate::milla::flux::EMPTY_SPACE_FILLED.set(ChunkSet::default());
     pair.tick();
     crate::milla::flux::EMPTY_SPACE_FILLED.get()
 }
 
-/// 27g: collapses chunk column `chunk_y` of the sparse store's active level, as the loader does,
+/// Collapses chunk column `chunk_y` of the sparse store's active level, as the loader does,
 /// so chunks BYOND wrote whole are uniform in `prev` on the next tick.
 fn collapse_column(pair: &Pair, chunk_y: usize) {
     let active = pair.sparse.get_active().read().unwrap();
@@ -910,7 +910,7 @@ fn tick_lengths() -> [AirSettings; 2] {
     [AirSettings::flux(FLUX_VENT_CONDUCTANCE_MAX), long]
 }
 
-/// 27g: unwalled air written at the first row or column of a chunk, beside untouched empty space
+/// Unwalled air written at the first row or column of a chunk, beside untouched empty space
 /// chunks (two in the map's last row and column of chunks): the space tile next to the air, on
 /// its chunk's last row or at the end of its row run, gets the wind towards space on the tick its
 /// chunk is still empty space, as on a dense level. The rest of the empty level takes the fast
@@ -945,7 +945,7 @@ fn wind_at_empty_space_chunk_edges_matches_dense() {
     }
 }
 
-/// 27g: rooms with their walls on chunk borders, a fire in the map's corner chunk, then breaches
+/// Rooms with their walls on chunk borders, a fire in the map's corner chunk, then breaches
 /// on both axes, over many ticks: the empty space chunks around them take the fast path every
 /// tick and every tile matches the dense level.
 #[test]
@@ -972,7 +972,7 @@ fn empty_space_chunks_beside_rooms_through_a_breach_match_dense() {
     }
 }
 
-/// 27g: a uniform space chunk whose tiles hold a thermal energy that is not a number (BYOND wrote
+/// A uniform space chunk whose tiles hold a thermal energy that is not a number (BYOND wrote
 /// it, the loader collapsed the chunk) is left alone as blocked, as on a dense level: the air
 /// beside it does not vent into it.
 #[test]
@@ -994,7 +994,7 @@ fn uniform_space_chunk_with_bad_energy_matches_dense() {
     pair.ticks(3);
 }
 
-/// 27g: a uniform space chunk whose tiles hold a wind (BYOND wrote it, the loader collapsed the
+/// A uniform space chunk whose tiles hold a wind (BYOND wrote it, the loader collapsed the
 /// chunk) gets its wind cleared, as on a dense level.
 #[test]
 fn uniform_space_chunk_with_wind_matches_dense() {
@@ -1013,7 +1013,7 @@ fn uniform_space_chunk_with_wind_matches_dense() {
     pair.ticks(2);
 }
 
-/// 27g: an airtight write beside an untouched empty space chunk gives one of its tiles a wall in
+/// An airtight write beside an untouched empty space chunk gives one of its tiles a wall in
 /// `next` only (`find_walls`), so the chunk is not empty space for that tick: the air does not
 /// vent through the wall.
 #[test]
