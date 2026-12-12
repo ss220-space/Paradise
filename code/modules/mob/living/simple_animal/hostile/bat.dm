@@ -13,6 +13,7 @@
 	response_harm = "hits the"
 	speed = 4
 	mob_size = MOB_SIZE_TINY
+	minbodytemp = 0
 	harm_intent_damage = 8
 	melee_damage_lower = 10
 	melee_damage_upper = 10
@@ -36,10 +37,6 @@
 		faction += PERSONAL_FACTION(L)
 
 /mob/living/simple_animal/hostile/scarybat/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 	AddElement(/datum/element/simple_flying)
 
 /mob/living/simple_animal/hostile/scarybat/AttackingTarget()

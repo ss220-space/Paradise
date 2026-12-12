@@ -225,6 +225,7 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 	icon_living = "Syndicat"
 	icon_dead = "Syndicat_dead"
 	icon_resting = "Syndicat_rest"
+	minbodytemp = 0
 	meow_sound = null	//Need robo-meow.
 	gender = FEMALE
 	faction = list("syndicate")
@@ -238,12 +239,6 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 	. = ..()
 	add_language(LANGUAGE_GALACTIC_COMMON)
 	ADD_TRAIT(src, TRAIT_NO_BREATH, INNATE_TRAIT)
-
-/mob/living/simple_animal/pet/cat/Syndi/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/pet/cat/cak
 	name = "Keeki"
@@ -328,15 +323,10 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 	icon_living = "spacecat"
 	icon_dead = "spacecat_dead"
 	icon_resting = "spacecat_rest"
+	maxbodytemp = T0C + 40
+	minbodytemp = TCMB
 	unsuitable_atmos_damage = 0
 	holder_type = /obj/item/holder/spacecat
-
-/mob/living/simple_animal/pet/cat/spacecat/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = T0C + 40, \
-		minbodytemp = TCMB, \
-	)
 
 /mob/living/simple_animal/pet/cat/fat
 	name = "FatCat"

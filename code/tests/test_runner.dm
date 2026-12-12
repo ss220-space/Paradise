@@ -30,11 +30,15 @@
 	#endif
 	SSticker.reboot_helper("Unit Test Reboot", "tests ended", 0)
 
+/// Returns the unit test types to run: every subtype of `/datum/unit_test` except abstract ones.
+/datum/test_runner/proc/get_tests_to_run()
+	return valid_subtypesof(/datum/unit_test)
+
 /datum/test_runner/proc/Run()
 	log_world("Test runner: unit tests.")
 	CHECK_TICK
 
-	var/list/tests_to_run = subtypesof(/datum/unit_test) - /datum/unit_test/room_test
+	var/list/tests_to_run = get_tests_to_run()
 	sortTim(tests_to_run, GLOBAL_PROC_REF(cmp_unit_test_priority))
 	for(var/I in tests_to_run)
 		var/datum/unit_test/test = new I

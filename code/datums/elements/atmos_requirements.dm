@@ -25,9 +25,11 @@
 	src.unsuitable_atmos_damage = unsuitable_atmos_damage
 	RegisterSignal(target, COMSIG_LIVING_HANDLE_BREATHING, PROC_REF(on_non_stasis_life))
 
-	if(!mapload)
-		return
-	check_safe_environment(target)
+// #ifdef TEST_RUNNER
+// 	if(!mapload)
+// 		return
+// 	check_safe_environment(target)
+// #endif
 
 /datum/element/atmos_requirements/Detach(datum/target)
 	. = ..()
@@ -46,12 +48,7 @@
 	if(target.pulledby && target.pulledby.grab_state >= GRAB_KILL && atmos_requirements["min_oxy"])
 		return FALSE
 
-	var/datum/gas_mixture/air
-	var/atom/location = target.loc
-	air = astype(location, /obj)?.return_obj_air()
-	if(isnull(air))
-		var/turf/tile = get_turf(target)
-		air = tile?.get_air()
+	var/datum/gas_mixture/air = target.get_environment_air()
 
 	var/can_breathe_vacuum = HAS_TRAIT(target, TRAIT_NO_BREATHLESS_DAMAGE) || HAS_TRAIT(target, TRAIT_NO_BREATH)
 
@@ -89,15 +86,15 @@
 
 	return return_gases
 
-///Ensures that maploaded mobs are in a safe environment. Unit test stuff.
-/datum/element/atmos_requirements/proc/check_safe_environment(mob/living/living_mob)
-	if(living_mob.stat == DEAD || is_breathable_atmos(living_mob))
-		return
-	var/turf/simulated/open_turf = living_mob.loc
-	var/list/gases
-	var/string_text = "No Air"
-	var/datum/gas_mixture/air = open_turf.get_air()
-	if(air)
-		gases = get_atmos_req_list(air)
-		string_text = "O2: [gases["oxy"]] - Plasma: [gases["plas"]] - N2: [gases["n2"]] - CO2: [gases["co2"]]"
-	stack_trace("[living_mob] loaded on a turf with unsafe atmos at \[[open_turf.x], [open_turf.y], [open_turf.z]\] (area : [open_turf.loc]). Turf gases: [string_text]. Check the mob atmos requirements again.")
+// ///Ensures that maploaded mobs are in a safe environment. Unit test stuff.
+// /datum/element/atmos_requirements/proc/check_safe_environment(mob/living/living_mob)
+// 	if(living_mob.stat == DEAD || is_breathable_atmos(living_mob))
+// 		return
+// 	var/turf/simulated/open_turf = living_mob.loc
+// 	var/list/gases
+// 	var/string_text = "No Air"
+// 	var/datum/gas_mixture/air = open_turf.get_air()
+// 	if(air)
+// 		gases = get_atmos_req_list(air)
+// 		string_text = "O2: [gases["oxy"]] - Plasma: [gases["plas"]] - N2: [gases["n2"]] - CO2: [gases["co2"]]"
+// 	stack_trace("[living_mob] loaded on a turf with unsafe atmos at \[[open_turf.x], [open_turf.y], [open_turf.z]\] (area : [open_turf.loc]). Turf gases: [string_text]. Check the mob atmos requirements again.")

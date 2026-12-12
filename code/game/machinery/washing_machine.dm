@@ -409,14 +409,15 @@ GLOBAL_LIST_INIT(dye_registry, list(
 	return ATTACK_CHAIN_BLOCKED_ALL
 
 /obj/machinery/washing_machine/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !(state & STATE_OPENED) || !(state & STATE_HACKED) || !isanimal(grabbed_thing))
-		return .
+		return FALSE
 	var/contents_len = length(contents)
 	add_fingerprint(grabber)
 	grabbed_thing.forceMove(src)
 	if(!contents_len)
 		toggle_state(STATE_FULL)
+	return TRUE
 
 /// All generic checks with feedback for the user
 /obj/machinery/washing_machine/proc/generic_check(mob/living/user, states_to_ignore)

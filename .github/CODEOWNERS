@@ -15,6 +15,13 @@
 _build_dependencies.sh @Bizzonium
 # AI review rules: a PR must not loosen its own review unnoticed
 AGENTS.md @Bizzonium
+CLAUDE.md @Bizzonium
+/.agents/skills/ @Bizzonium
+/.claude/skills/ @Bizzonium
+/.github/CODEOWNERS @Bizzonium
+/.github/CONTRIBUTING.md @Bizzonium
+/.github/PULL_REQUEST_TEMPLATE.md @Bizzonium
+/.github/guides/ @Bizzonium
 /.pr_agent.toml @Bizzonium
 /.greptile/ @Bizzonium
 

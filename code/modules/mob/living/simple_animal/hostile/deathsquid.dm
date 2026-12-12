@@ -21,18 +21,13 @@
 	melee_damage_upper = 100
 	environment_smash = ENVIRONMENT_SMASH_RWALLS
 
+	unsuitable_heat_damage = 0
 	force_threshold = 15
 	atmos_requirements = null
 	unsuitable_atmos_damage = 0
 
 	nightvision = 8
 	mob_size = MOB_SIZE_LARGE
-
-/mob/living/simple_animal/hostile/deathsquid/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		heat_damage = 0, \
-	)
 
 /mob/living/simple_animal/hostile/deathsquid/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)
 	return TRUE //copypasta from carp code

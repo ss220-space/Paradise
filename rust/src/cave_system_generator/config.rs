@@ -117,10 +117,6 @@ pub(super) struct PrefabConfig {
     pub(super) w: usize,
     #[serde(deserialize_with = "de_usize")]
     pub(super) h: usize,
-    #[serde(
-        default,
-        rename = "isEnclosed",
-        deserialize_with = "de_byond_bool"
-    )]
+    #[serde(default, rename = "isEnclosed", deserialize_with = "de_byond_bool")]
     pub(super) is_enclosed: bool,
 }
