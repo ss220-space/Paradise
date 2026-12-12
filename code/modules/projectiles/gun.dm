@@ -243,6 +243,14 @@
 	target = null
 	return ..()
 
+/// Returns the magazine currently inserted in this gun, or `null` if it has none.
+/obj/item/gun/proc/get_magazine()
+	return null
+
+/// Returns whether this gun can be reloaded from `check_magazine`.
+/obj/item/gun/proc/can_accept_magazine(obj/item/check_magazine)
+	return FALSE
+
 /obj/item/gun/handle_atom_del(atom/target)
 	if(target == gun_light)
 		set_gun_light(null)

@@ -466,47 +466,66 @@
 		/obj/item/gun/projectile/automatic = list(
 			SCREENTIP_CONTEXT_LMB = "Быстрая перезарядка",
 		),
+		/obj/item/gun/energy/specter = list(
+			SCREENTIP_CONTEXT_LMB = "Быстрая перезарядка",
+		),
+		/obj/item/gun/energy/accumulator = list(
+			SCREENTIP_CONTEXT_LMB = "Быстрая перезарядка",
+		),
 	)
 	AddElement(/datum/element/contextual_screentip_item_typechecks, hovering_item_typechecks)
 	AddElement(/datum/element/contextual_screentip_bare_hands, ctrl_lmb_text = "Достать магазин")
 
 /obj/item/storage/belt/security/webbing/attackby(obj/item/attack_item, mob/user, list/modifiers)
-	if(!istype(attack_item, /obj/item/gun/projectile/automatic))
+	if(!isgun(attack_item))
+		return ..()
+
+	var/obj/item/gun/gun = attack_item
+	var/obj/item/magazine = find_fast_reload_magazine(gun)
+	if(!magazine)
 		return ..()
 
 	add_fingerprint(user)
-	var/obj/item/gun/projectile/automatic/gun = attack_item
-	for(var/obj/item/ammo_box/magazine/magazine in contents)
-		if(!istype(magazine, gun.mag_type))
-			continue
-		INVOKE_ASYNC(src, PROC_REF(do_fast_reload), user, gun, magazine, modifiers)
-		break
+	INVOKE_ASYNC(src, PROC_REF(do_fast_reload), user, gun, magazine, modifiers)
 	return ATTACK_CHAIN_PROCEED_SUCCESS
 
+/// Finds a magazine in the webbing that `gun` can be reloaded from, if any.
+/obj/item/storage/belt/security/webbing/proc/find_fast_reload_magazine(obj/item/gun/gun)
+	for(var/obj/item/magazine in contents)
+		if(gun.can_accept_magazine(magazine))
+			return magazine
+	return null
 
 /obj/item/storage/belt/security/webbing/CtrlClick(mob/user)
 	if(!IsReachableBy(user) || user.incapacitated)
 		return ..()
-	for(var/obj/item/ammo_box/magazine/magazine in contents)
+	for(var/obj/item/magazine in contents)
+		if(!istype(magazine, /obj/item/ammo_box/magazine) && !istype(magazine, /obj/item/weapon_cell))
+			continue
 		user.put_in_active_hand(magazine)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
 	return ..()
 
-/obj/item/storage/belt/security/webbing/proc/do_fast_reload(mob/user, obj/item/gun/projectile/automatic/gun, obj/item/ammo_box/magazine/magazine, params)
+/obj/item/storage/belt/security/webbing/proc/do_fast_reload(mob/user, obj/item/gun/gun, obj/item/magazine, params)
 	if(!do_after(user, fast_reload_delay, src, DA_IGNORE_USER_LOC_CHANGE | DA_IGNORE_LYING, max_interact_count = 1))
 		return
 	if(QDELETED(src) || QDELETED(user) || QDELETED(gun) || QDELETED(magazine) || magazine.loc != src || !user.is_in_hands(gun) || !IsReachableBy(user))
 		return
 
-	var/obj/item/ammo_box/magazine/gun_magazine = gun.magazine
+	var/obj/item/old_magazine = gun.get_magazine()
 	gun.attackby(magazine, user, params)
-	var/mag_changed = (gun_magazine && gun_magazine.loc != gun)
-	if(!mag_changed || !can_be_inserted(gun_magazine))
+	if(gun.get_magazine() != magazine)
 		return
 
-	handle_item_insertion(gun_magazine)
-	gun_magazine.update_appearance()
+	if(!old_magazine || old_magazine == magazine || QDELETED(old_magazine))
+		return
+	if(!can_be_inserted(old_magazine, TRUE))
+		return
+	if(old_magazine.loc == user && !user.temporarily_remove_item_from_inventory(old_magazine))
+		return
+	handle_item_insertion(old_magazine)
+	old_magazine.update_appearance()
 
 
 /obj/item/storage/belt/security/webbing/srt

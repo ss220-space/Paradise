@@ -30,6 +30,12 @@
 		cell = magazine.get_cell()
 	update_icon()
 
+/obj/item/gun/energy/accumulator/get_magazine()
+	return magazine
+
+/obj/item/gun/energy/accumulator/can_accept_magazine(obj/item/check_magazine)
+	return is_energy_gun_cell(check_magazine)
+
 /obj/item/gun/energy/accumulator/Destroy()
 	if(magazine)
 		cell = null

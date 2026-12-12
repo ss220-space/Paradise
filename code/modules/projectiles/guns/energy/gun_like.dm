@@ -146,6 +146,12 @@
 	cell = magazine.get_cell()
 	update_icon(UPDATE_ICON_STATE)
 
+/obj/item/gun/energy/specter/get_magazine()
+	return magazine
+
+/obj/item/gun/energy/specter/can_accept_magazine(obj/item/check_magazine)
+	return is_spectercell(check_magazine)
+
 /obj/item/gun/energy/specter/sibyl/Initialize(mapload)
 	. = ..()
 	install_sibyl()
