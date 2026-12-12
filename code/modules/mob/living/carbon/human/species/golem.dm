@@ -1300,4 +1300,13 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	H.visible_message(span_danger("[H] crumbles into cogs and gears! Then leftovers suddenly dusts!"))
 	for(var/obj/item/W in H)
 		H.drop_item_ground(W)
-	new /obj/i... (осталось: 1 кб)
+	new /obj/item/clockwork/clockgolem_remains(get_turf(H))
+	H.dust() // One-try only
+
+/datum/species/golem/clockwork/get_heal_material_types()
+	return list(
+		/obj/item/stack/sheet/brass,
+	)
+
+#undef GOLEM_END_PR_1
+#undef GOLEM_END_PR_2
