@@ -1,211 +1,405 @@
-#define EXTERNAL_PRESSURE_BOUND ONE_ATMOSPHERE
-#define INTERNAL_PRESSURE_BOUND 0
-#define DEFAULT_PRESSURE_CHECKS ONLY_CHECK_EXT_PRESSURE
+#define NO_BOUND 3
 
 /obj/machinery/atmospherics/components/unary/vent_pump
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/atmos/vent_pump.dmi'
-	icon_state = "map_vent"
+	icon_state = "vent_map-3"
 
 	name = "air vent"
-	desc = "Has a valve and pump attached to it"
-
-	layer = GAS_PIPE_VISIBLE_LAYER + GAS_SCRUBBER_OFFSET
-	layer_offset = GAS_SCRUBBER_OFFSET
-
-	vent_movement = VENTCRAWL_ALLOWED|VENTCRAWL_CAN_SEE|VENTCRAWL_ENTRANCE_ALLOWED
-
+	desc = "Has a valve and pump attached to it."
+	construction_type = /obj/item/pipe/directional/vent
+	use_power = IDLE_POWER_USE
+	idle_power_usage = BASE_MACHINE_IDLE_CONSUMPTION * 0.15
 	can_unwrench = TRUE
+	welded = FALSE
+	layer = GAS_SCRUBBER_LAYER
+	hide = TRUE
+	shift_underlay_only = FALSE
+	pipe_state = "uvent"
+	has_cap_visuals = TRUE
+	vent_movement = VENTCRAWL_ALLOWED | VENTCRAWL_CAN_SEE | VENTCRAWL_ENTRANCE_ALLOWED
+	// vents are more complex machinery and so are less resistant to damage
+	max_integrity = 100
+	interaction_flags_click = NEED_VENTCRAWL
 
+	///Direction of pumping the gas (ATMOS_DIRECTION_RELEASING or ATMOS_DIRECTION_SIPHONING)
+	var/pump_direction = ATMOS_DIRECTION_RELEASING
+	///Should we check internal pressure, external pressure, both or none? (ATMOS_EXTERNAL_BOUND, ATMOS_INTERNAL_BOUND, NO_BOUND)
+	var/pressure_checks = ATMOS_EXTERNAL_BOUND
+	///The external pressure threshold (default 101 kPa)
+	var/external_pressure_bound = ONE_ATMOSPHERE
+	///The internal pressure threshold (default 0 kPa)
+	var/internal_pressure_bound = 0
+	// ATMOS_EXTERNAL_BOUND: Do not pass external_pressure_bound
+	// ATMOS_INTERNAL_BOUND: Do not pass internal_pressure_bound
+	// NO_BOUND: Do not pass either
+
+	///area this vent is assigned to
+	var/area/assigned_area
+
+	/// Is this vent currently overclocked, removing pressure limits but damaging the fan?
+	var/fan_overclocked = FALSE
+
+	/// Rate of damage per atmos process to the fan when overclocked. Set to 0 to disable damage.
+	var/fan_damage_rate = 0.5
+
+	/// The cached string we show for examine that lets you know how fucked up the fan is.
+	var/examine_condition
+
+	/// Datum for managing the overclock sound loop
+	var/datum/looping_sound/vent_pump_overclock/sound_loop
+
+	/// Multiplier to the amount of mols transferred - updated as it takes integrity damage
+	VAR_PRIVATE/transfer_rate_modifier = 1.0
+
+	var/pressure_checks_default
+	var/external_pressure_bound_default
+	var/internal_pressure_bound_default
 	var/id_tag
-	var/open = FALSE
-
-	var/area/current_area
-
-	var/releasing = TRUE // FALSE = siphoning, TRUE = releasing
-	var/max_transfer_joules = 200 /*kPa*/ * 2 * ONE_ATMOSPHERE
-
-	var/external_pressure_bound = EXTERNAL_PRESSURE_BOUND
-	var/internal_pressure_bound = INTERNAL_PRESSURE_BOUND
-
-	var/pressure_checks = DEFAULT_PRESSURE_CHECKS
-	var/pressure_checks_default = DEFAULT_PRESSURE_CHECKS
-	//1: Do not pass external_pressure_bound
-	//2: Do not pass internal_pressure_bound
-	//3: Do not pass either
-
-	// Used when handling incoming radio signals requesting default settings
-	var/external_pressure_bound_default = EXTERNAL_PRESSURE_BOUND
-	var/internal_pressure_bound_default = INTERNAL_PRESSURE_BOUND
-
-	var/weld_burst_pressure = 50 * ONE_ATMOSPHERE	//the (internal) pressure at which welded covers will burst off
-
-	connect_types = list(CONNECT_TYPE_NORMAL, CONNECT_TYPE_SUPPLY) //connects to regular and supply pipes
-
-/obj/machinery/atmospherics/components/unary/vent_pump/on
-	on = TRUE
-	icon_state = "map_vent_out"
-
-/obj/machinery/atmospherics/components/unary/vent_pump/siphon
-	releasing = FALSE
-
-/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on
-	on = TRUE
-	icon_state = "map_vent_in"
-
-/obj/machinery/atmospherics/components/unary/vent_pump/high_volume
-	name = "large air vent"
-	power_channel = AREA_USAGE_EQUIP
 
 /obj/machinery/atmospherics/components/unary/vent_pump/Initialize(mapload)
+	var/static/list/tool_screentips
+	if(!tool_screentips)
+		tool_screentips = string_assoc_nested_list(list(
+			TOOL_MULTITOOL = list(
+				SCREENTIP_CONTEXT_LMB = "Log to link later with air sensor",
+			),
+			TOOL_SCREWDRIVER = list(
+				SCREENTIP_CONTEXT_LMB = "Repair",
+			),
+		))
+	AddElement(/datum/element/contextual_screentip_tools, tool_screentips)
 	. = ..()
 	GLOB.all_vent_pumps += src
-	icon = null
+	sound_loop = new(src)
 	if(id_tag)
 		register_id(id_tag, src, GLOB.pumps_by_tag)
-	asign_new_area(get_area(src))
+	assign_to_area()
+	pressure_checks_default = pressure_checks
+	external_pressure_bound_default = external_pressure_bound
+	internal_pressure_bound_default = internal_pressure_bound
 
 /obj/machinery/atmospherics/components/unary/vent_pump/Destroy()
 	GLOB.all_vent_pumps -= src
+	disconnect_from_area()
 	if(id_tag && weak_reference == GLOB.pumps_by_tag[id_tag])
 		GLOB.pumps_by_tag -= id_tag
 	return ..()
 
-/obj/machinery/atmospherics/components/unary/vent_pump/proc/asign_new_area(area/area)
-	var/area/cached_current_area = current_area
-	if(cached_current_area)
-		cached_current_area.air_vents -= src
-		current_area = null
+/obj/machinery/atmospherics/components/unary/vent_pump/on_update_integrity(old_value, new_value)
+	. = ..()
+	var/condition_string
+	switch(transfer_rate_modifier)
+		if(1)
+			condition_string = "perfect"
+		if(0.75 to 0.99)
+			condition_string = "good"
+		if(0.50 to 0.74)
+			condition_string = "okay"
+		if(0.25 to 0.49)
+			condition_string = "bad"
+		else
+			condition_string = "terrible"
+	examine_condition = "The fan is in [condition_string] condition."
 
-	if(!area)
-		return
+/obj/machinery/atmospherics/components/unary/vent_pump/on_update_integrity(old_value, new_value)
+	. = ..()
+	transfer_rate_modifier = get_integrity_percentage()
 
-	area.air_vents |= src
-	current_area = area
-	update_appearance(UPDATE_NAME)
+/obj/machinery/atmospherics/components/unary/vent_pump/examine(mob/user)
+	. = ..()
+	. += span_notice("You can link it with an air sensor using a multitool.")
+
+	if(fan_overclocked)
+		. += span_warning("It is currently overclocked causing it to take damage over time.")
+
+	if(get_integrity() > 0)
+		. += span_notice(examine_condition)
+	else
+		. += span_warning("The fan is broken.")
+
+/obj/machinery/atmospherics/components/unary/vent_pump/multitool_act(mob/living/user, obj/item/multitool/multi_tool)
+	if(istype(multi_tool.buffer, /obj/machinery/air_sensor))
+		var/obj/machinery/air_sensor/sensor = multi_tool.buffer
+		multi_tool.set_buffer(src)
+		sensor.multitool_act(user, multi_tool)
+		return ITEM_INTERACT_SUCCESS
+
+	balloon_alert(user, "vent saved in buffer")
+	multi_tool.set_buffer(src)
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/atmospherics/components/unary/vent_pump/screwdriver_act(mob/living/user, obj/item/tool)
+	var/time_to_repair = (10 SECONDS) * (1 - transfer_rate_modifier)
+	if(!time_to_repair)
+		return FALSE
+
+	balloon_alert(user, "repairing vent...")
+	if(do_after(user, time_to_repair, src))
+		balloon_alert(user, "vent repaired")
+		repair_damage(max_integrity)
+
+	else
+		balloon_alert(user, "interrupted!")
+	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/atmospherics/components/unary/vent_pump/obj_fix()
+	set_is_operational(TRUE)
+	update_appearance(UPDATE_ICON)
+	return ..()
+
+/obj/machinery/atmospherics/components/unary/vent_pump/obj_break(damage_flag)
+	set_is_operational(FALSE)
+	update_appearance()
+	return ..()
 
 /obj/machinery/atmospherics/components/unary/vent_pump/Destroy()
-	asign_new_area(null)
+	disconnect_from_area()
+	QDEL_NULL(sound_loop)
+
+	var/area/vent_area = get_area(src)
+	if(vent_area)
+		vent_area.air_vents -= src
+
+	return ..()
+
+/obj/machinery/atmospherics/components/unary/vent_pump/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
 
-/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/Initialize(mapload)
-	. = ..()
-	air_contents.volume = 1000
+	var/area/old_area = get_area(old_loc)
+	var/area/new_area = get_area(src)
 
-/obj/machinery/atmospherics/components/unary/vent_pump/update_name(updates)
-	name = "[current_area.name] Vent Pump #[current_area.air_vents.Find(src)]"
+	if(old_area == new_area)
+		return
+
+	disconnect_from_area(old_area)
+	assign_to_area(new_area)
+
+/obj/machinery/atmospherics/components/unary/vent_pump/on_enter_area(datum/source, area/area_to_register)
+	assign_to_area(area_to_register)
+	return ..()
+
+/obj/machinery/atmospherics/components/unary/vent_pump/proc/assign_to_area(area/target_area = get_area(src))
+	//this vent is already assigned to an area. Unassign it from here first before reassigning it to an new area
+	if(isnull(target_area) || !isnull(assigned_area))
+		return
+	assigned_area = target_area
+	assigned_area.air_vents += src
+	update_appearance(UPDATE_NAME)
+
+/obj/machinery/atmospherics/components/unary/vent_pump/proc/disconnect_from_area(area/target_area = get_area(src))
+	//you cannot unassign from an area we never were assigned to
+	if(isnull(target_area) || assigned_area != target_area)
+		return
+	assigned_area.air_vents -= src
+	assigned_area = null
+
+/obj/machinery/atmospherics/components/unary/vent_pump/on_exit_area(datum/source, area/area_to_unregister)
 	. = ..()
+	disconnect_from_area(area_to_unregister)
 
 /obj/machinery/atmospherics/components/unary/vent_pump/update_overlays()
 	. = ..()
-	SET_PLANE_IMPLICIT(src, FLOOR_PLANE)
-	if(!check_icon_cache())
+	if(!powered())
 		return
 
-	var/vent_icon = "vent"
+	if(get_integrity() <= 0)
+		. += mutable_appearance(icon, "broken")
 
-	var/turf/T = get_turf(src)
-	if(!istype(T))
-		return
+	else if(fan_overclocked)
+		. += mutable_appearance(icon, "overclocked")
 
-	if(T.intact && node && node.level == 1 && istype(node, /obj/machinery/atmospherics/pipe))
-		vent_icon += "h"
-
-	if(welded)
-		vent_icon += "weld"
-	else if(!powered())
-		vent_icon += "off"
+/obj/machinery/atmospherics/components/unary/vent_pump/update_icon_nopipes()
+	cut_overlays()
+	if(underfloor_state)
+		var/image/cap = get_pipe_image(icon, "vent_cap", initialize_directions)
+		add_overlay(cap)
 	else
-		vent_icon += "[on ? "[releasing ? "out" : "in"]" : "off"]"
-
-	. += SSair.icon_manager.get_atmos_icon("device", state = vent_icon)
-
-	update_pipe_image()
-
-/obj/machinery/atmospherics/components/unary/vent_pump/update_underlays()
-	if(..())
-		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
-			return
-		if(T.intact && node && node.level == 1 && istype(node, /obj/machinery/atmospherics/pipe))
-			return
-		else
-			if(node)
-				add_underlay(T, node, dir, node.icon_connect_type)
-			else
-				add_underlay(T, direction = dir)
-
-/obj/machinery/atmospherics/components/unary/vent_pump/process_atmos(seconds)
-	if(stat & (NOPOWER|BROKEN))
-		return FALSE
-
-	if(QDELETED(parent))
-		// We're orphaned!
-		return FALSE
-
-	var/turf/T = get_turf(src)
-	if(T.density) //No, you should not be able to get free air from walls
-		return
-
-	if(!node)
-		on = FALSE
-
-	if(!on)
-		return FALSE
+		PIPING_LAYER_SHIFT(src, PIPING_LAYER_DEFAULT)
 
 	if(welded)
-		if(air_contents.return_pressure() >= weld_burst_pressure && prob(5))	//the weld is on but the cover is welded shut, can it withstand the internal pressure?
-			visible_message(span_danger("The welded cover of [src] bursts open!"))
-			for(var/mob/living/M in range(1, src))
-				unsafe_pressure_release(M, air_contents.return_pressure())	//let's send everyone flying
-			welded = FALSE
-			update_icon()
-		return FALSE
+		icon_state = "vent_welded"
+		return
 
-	var/datum/gas_mixture/environment = T.get_air()
-	if(releasing) //internal -> external
+	if(!nodes[1] || !on || !is_operational)
+		if(icon_state == "vent_welded")
+			icon_state = "vent_off"
+			return
+
+		if(pump_direction & ATMOS_DIRECTION_RELEASING)
+			icon_state = "vent_off"
+			flick("vent_out-shutdown", src)
+		else // pump_direction == SIPHONING
+			icon_state = "vent_off"
+			flick("vent_in-shutdown", src)
+		return
+
+	if(icon_state == "vent_off")
+		if(pump_direction & ATMOS_DIRECTION_RELEASING)
+			icon_state = "vent_out"
+			flick("vent_out-starting", src)
+		else // pump_direction == SIPHONING
+			icon_state = "vent_in"
+			flick("vent_in-starting", src)
+		return
+
+	if(pump_direction & ATMOS_DIRECTION_RELEASING)
+		icon_state = "vent_out"
+	else // pump_direction == SIPHONING
+		icon_state = "vent_in"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/proc/toggle_overclock(source, from_break = FALSE)
+	fan_overclocked = !fan_overclocked
+
+	if(from_break)
+		playsound(src, 'sound/machines/fan/fan_break.ogg', 100)
+		fan_overclocked = FALSE
+
+	if(fan_overclocked)
+		sound_loop.start()
+	else
+		sound_loop.stop()
+
+	investigate_log("had its overlock setting [fan_overclocked ? "enabled" : "disabled"] by [source]", INVESTIGATE_ATMOS)
+
+	update_appearance(UPDATE_ICON)
+
+/obj/machinery/atmospherics/components/unary/vent_pump/obj_destruction(damage_flag)
+	. = ..()
+	if(!damage_flag && fan_overclocked)
+		investigate_log("was destroyed as a result of overclocking", INVESTIGATE_ATMOS)
+
+/obj/machinery/atmospherics/components/unary/vent_pump/process_atmos()
+	if(!is_operational)
+		return
+
+	if(!nodes[1])
+		set_on(FALSE)
+
+	if(!on || welded)
+		return
+
+	var/turf/us = get_turf(src)
+	if(us.blocks_air) //No, you should not be able to get free air from walls
+		return
+
+	if(fan_overclocked)
+		take_damage(fan_damage_rate, sound_effect = FALSE)
+
+	var/datum/gas_mixture/air_contents = airs[1]
+	var/datum/gas_mixture/environment = us.get_air()
+	var/environment_pressure = environment.return_pressure()
+
+	if(pump_direction & ATMOS_DIRECTION_RELEASING) // internal -> external
 		var/pressure_delta = 10000
-		if(pressure_checks == ONLY_CHECK_EXT_PRESSURE)
-			// Only checks difference between set pressure and environment pressure
-			pressure_delta = min(pressure_delta, (external_pressure_bound - environment.return_pressure()))
-		if(pressure_checks == ONLY_CHECK_INT_PRESSURE)
+
+		if(pressure_checks & ATMOS_EXTERNAL_BOUND)
+			pressure_delta = min(pressure_delta, (external_pressure_bound - environment_pressure))
+		if(pressure_checks & ATMOS_INTERNAL_BOUND)
 			pressure_delta = min(pressure_delta, (air_contents.return_pressure() - internal_pressure_bound))
 
-		if(pressure_delta > 0.5 && air_contents.temperature() > 0)
-			// 1kPa * 1L = 1J
-			var/wanted_joules = pressure_delta * environment.volume
-			var/transfer_moles = min(max_transfer_joules, wanted_joules) / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
-			var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
-			// This isn't exactly "blind", but using the data from last tick is good enough for a vent.
-			T.blind_release_air(removed)
-			parent.update = TRUE
+		if(pressure_delta > 0)
+			if(air_contents.temperature() > 0)
+				if(!fan_overclocked && (environment_pressure >= 50 * ONE_ATMOSPHERE))
+					return FALSE
 
-	else //external -> internal
+				var/transfer_moles = (pressure_delta * environment.volume) / (air_contents.temperature() * R_IDEAL_GAS_EQUATION)
+				if(!fan_overclocked)
+					transfer_moles *= transfer_rate_modifier
+
+				var/datum/gas_mixture/removed = air_contents.remove(transfer_moles)
+
+				if(!removed || !removed.total_moles())
+					return
+
+				us.blind_release_air(removed)
+				update_parents()
+
+	else // external -> internal
 		var/datum/milla_safe/vent_pump_siphon/milla = new()
 		milla.invoke_async(src)
 
-	return TRUE
-
 /datum/milla_safe/vent_pump_siphon
 
-/datum/milla_safe/vent_pump_siphon/on_run(obj/machinery/atmospherics/unary/vent_pump/vent_pump)
-	var/turf/T = get_turf(vent_pump)
-	var/datum/gas_mixture/environment = get_turf_air(T)
+/datum/milla_safe/vent_pump_siphon/on_run(obj/machinery/atmospherics/components/unary/vent_pump/vent_pump)
+	vent_pump.siphon()
+
+/obj/machinery/atmospherics/components/unary/vent_pump/proc/siphon()
+	var/turf/us = get_turf(src)
+	if(us.blocks_air) //No, you should not be able to get free air from walls
+		return
+	var/datum/gas_mixture/environment = us.get_air()
+	var/datum/gas_mixture/air_contents = airs[1]
+	var/environment_pressure = environment.return_pressure()
 	var/pressure_delta = 10000
-	if(vent_pump.pressure_checks == ONLY_CHECK_EXT_PRESSURE)
-		pressure_delta = min(pressure_delta, (environment.return_pressure() - vent_pump.external_pressure_bound))
-	if(vent_pump.pressure_checks == ONLY_CHECK_INT_PRESSURE)
-		pressure_delta = min(pressure_delta, (vent_pump.internal_pressure_bound - vent_pump.air_contents.return_pressure()))
+	if(pressure_checks & ATMOS_EXTERNAL_BOUND)
+		pressure_delta = min(pressure_delta, (environment_pressure - external_pressure_bound))
+	if(pressure_checks & ATMOS_INTERNAL_BOUND)
+		pressure_delta = min(pressure_delta, (internal_pressure_bound - air_contents.return_pressure()))
 
-	if(pressure_delta > 0.5 && environment.temperature() > 0)
-		// 1kPa * 1L = 1J
-		var/wanted_joules = pressure_delta * environment.volume
-		var/transfer_moles = min(vent_pump.max_transfer_joules, wanted_joules) / (environment.temperature() * R_IDEAL_GAS_EQUATION)
+	if(pressure_delta > 0 && environment.temperature() > 0)
+		if(!fan_overclocked && (air_contents.return_pressure() >= 50 * ONE_ATMOSPHERE))
+			return FALSE
+
+		var/transfer_moles = (pressure_delta * air_contents.volume) / (environment.temperature() * R_IDEAL_GAS_EQUATION)
+		if(!fan_overclocked)
+			transfer_moles *= transfer_rate_modifier
+
 		var/datum/gas_mixture/removed = environment.remove(transfer_moles)
-		vent_pump.air_contents.merge(removed)
-		vent_pump.parent.update = TRUE
 
-//Radio remote control
+		if(!removed || !removed.total_moles()) //No venting from space 4head
+			return
+
+		air_contents.merge(removed)
+		update_parents()
+
+/obj/machinery/atmospherics/components/unary/vent_pump/update_name()
+	. = ..()
+	if(override_naming)
+		return
+	name = "[get_area_name(src)] [name]"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/welder_act(mob/living/user, obj/item/welder)
+	..()
+	if(!welder.tool_start_check(user, amount=1))
+		return TRUE
+	to_chat(user, span_notice("You begin welding the vent..."))
+	if(welder.use_tool(src, user, 20, volume=50))
+		if(!welded)
+			user.visible_message(span_notice("[user] welds the vent shut."), span_notice("You weld the vent shut."), span_hear("You hear welding."))
+			welded = TRUE
+		else
+			user.visible_message(span_notice("[user] unwelded the vent."), span_notice("You unweld the vent."), span_hear("You hear welding."))
+			welded = FALSE
+		update_appearance(UPDATE_ICON)
+		pipe_vision_img = image(src, loc, dir = dir)
+		SET_PLANE_EXPLICIT(pipe_vision_img, ABOVE_HUD_PLANE, src)
+		investigate_log("was [welded ? "welded shut" : "unwelded"] by [key_name(user)]", INVESTIGATE_ATMOS)
+		add_fingerprint(user)
+	return TRUE
+
+/obj/machinery/atmospherics/components/unary/vent_pump/can_unwrench(mob/user)
+	. = ..()
+	if(. && on && is_operational)
+		to_chat(user, span_warning("You cannot unwrench [src], turn it off first!"))
+		return FALSE
+
+/obj/machinery/atmospherics/components/unary/vent_pump/examine(mob/user)
+	. = ..()
+	if(welded)
+		. += "It seems welded shut."
+
+/obj/machinery/atmospherics/components/unary/vent_pump/power_change()
+	. = ..()
+	update_icon_nopipes()
+
+/obj/machinery/atmospherics/components/unary/vent_pump/attack_alien(mob/user, list/modifiers)
+	if(!welded || !(do_after(user, 2 SECONDS, target = src)))
+		return
+	user.visible_message(span_warning("[user] furiously claws at [src]!"), span_notice("You manage to clear away the stuff blocking the vent."), span_hear("You hear loud scraping noises."))
+	welded = FALSE
+	update_appearance(UPDATE_ICON)
+	pipe_vision_img = image(src, loc, dir = dir)
+	SET_PLANE_EXPLICIT(pipe_vision_img, ABOVE_HUD_PLANE, src)
+	playsound(loc, 'sound/items/weapons/bladeslice.ogg', 100, TRUE)
 
 /obj/machinery/atmospherics/components/unary/vent_pump/get_data()
 	var/list/data = list(
@@ -213,7 +407,7 @@
 		"machine_type" = "AVP",
 		"uid" = UID(),
 		"power" = on,
-		"direction" = releasing? "release" : "siphon",
+		"direction" = pump_direction == ATMOS_DIRECTION_RELEASING? "release" : "siphon",
 		"checks" = pressure_checks,
 		"internal" = internal_pressure_bound,
 		"external" = external_pressure_bound,
@@ -221,22 +415,22 @@
 	return data
 
 /obj/machinery/atmospherics/components/unary/vent_pump/update_params(list/params)
-	if(stat & (NOPOWER|BROKEN))
+	if(!is_operational)
 		return
 
 	if("purge" in params)
 		pressure_checks &= ~ONLY_CHECK_EXT_PRESSURE
-		releasing = FALSE
+		pump_direction = ATMOS_DIRECTION_SIPHONING
 
 	if("stabilize" in params)
 		pressure_checks |= ONLY_CHECK_EXT_PRESSURE
-		releasing = TRUE
+		pump_direction = ATMOS_DIRECTION_RELEASING
 
 	if("power" in params)
-		on = params["power"]
+		set_on(params["power"])
 
 	if("power_toggle" in params)
-		on = !on
+		set_on(!on)
 
 	if("checks" in params)
 		if(params["checks"] == "default")
@@ -248,7 +442,7 @@
 		pressure_checks = (pressure_checks == ONLY_CHECK_EXT_PRESSURE? ONLY_CHECK_EXT_PRESSURE : ONLY_CHECK_INT_PRESSURE)
 
 	if("direction" in params)
-		releasing = params["direction"]
+		pump_direction = params["direction"]
 
 	if("set_internal_pressure" in params)
 		if(params["set_internal_pressure"] == "default")
@@ -285,92 +479,107 @@
 		)
 	update_appearance(UPDATE_ICON)
 
-/obj/machinery/atmospherics/components/unary/vent_pump/attack_alien(mob/user)
-	if(!welded || !do_after(user, 2 SECONDS, src))
-		return
-	user.visible_message(
-		span_warning("[user] furiously claws at [src]!"),
-		span_notice("You manage to clear away the stuff blocking the vent."),
-		span_italics("You hear loud scraping noises."),
-	)
-	set_welded(FALSE)
-	playsound(loc, 'sound/weapons/bladeslice.ogg', 100, TRUE)
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume
+	name = "large air vent"
+	power_channel = AREA_USAGE_EQUIP
 
-/obj/machinery/atmospherics/components/unary/vent_pump/attackby(obj/item/I, mob/user, params)
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/Initialize(mapload)
 	. = ..()
+	var/datum/gas_mixture/air_contents = airs[1]
+	air_contents.volume = 1000
 
-	if(ATTACK_CHAIN_CANCEL_CHECK(.))
-		return .
+// mapping
 
-	if(istype(I, /obj/item/paper) || is_cash(I))
-		add_fingerprint(user)
-		if(welded)
-			to_chat(user, span_warning("The vent is welded."))
-			return .
-		if(!open)
-			to_chat(user, span_warning("You can't shove that down there when it is closed"))
-			return .
-		if(!user.drop_transfer_item_to_loc(I, src))
-			return .
-		return ATTACK_CHAIN_BLOCKED_ALL
+/obj/machinery/atmospherics/components/unary/vent_pump/layer2
+	piping_layer = 2
+	icon_state = "vent_map-2"
 
-/obj/machinery/atmospherics/components/unary/vent_pump/screwdriver_act(mob/user, obj/item/I)
-	if(welded)
-		return FALSE
-	. = TRUE
-	to_chat(user, span_notice("Now [open ? "closing" : "opening"] the vent."))
-	if(!I.use_tool(src, user, 2 SECONDS, volume = I.tool_volume))
-		return .
-	open = !open
-	user.visible_message(
-		"[user] screwdrivers the vent [open ? "open" : "shut"].",
-		"You screwdriver the vent [open ? "open" : "shut"].",
-		"You hear a screwdriver.",
-	)
+/obj/machinery/atmospherics/components/unary/vent_pump/layer4
+	piping_layer = 4
+	icon_state = "vent_map-4"
 
-/obj/machinery/atmospherics/components/unary/vent_pump/welder_act(mob/user, obj/item/I)
-	. = TRUE
-	if(!I.tool_use_check(user, 0))
-		return .
-	WELDER_ATTEMPT_WELD_MESSAGE
-	if(!I.use_tool(src, user, 2 SECONDS, volume = I.tool_volume))
-		return .
-	set_welded(!welded)
-	if(welded)
-		user.visible_message(
-			span_notice("[user] welds [src] shut!"),
-			span_notice("You weld [src] shut!"),
-		)
-	else
-		user.visible_message(
-			span_notice("[user] unwelds [src]!"),
-			span_notice("You unweld [src]!"),
-		)
+/obj/machinery/atmospherics/components/unary/vent_pump/on
+	on = TRUE
+	icon_state = "vent_map_on-3"
 
-/obj/machinery/atmospherics/components/unary/vent_pump/attack_hand(mob/user)
-	if(welded || !open)
-		return ..()
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer2
+	piping_layer = 2
+	icon_state = "vent_map_on-2"
 
-	add_fingerprint(user)
-	var/turf/our_turf = get_turf(src)
-	if(!our_turf)
-		return
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4
+	piping_layer = 4
+	icon_state = "vent_map_on-4"
 
-	for(var/obj/item/thing as anything in src)
-		if(istype(thing, /obj/item/paper) || is_cash(thing))
-			thing.forceMove(our_turf)
-			user.put_in_hands(thing, ignore_anim = FALSE)
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon
+	pump_direction = ATMOS_DIRECTION_SIPHONING
+	pressure_checks = ATMOS_INTERNAL_BOUND
+	internal_pressure_bound = 4000
+	external_pressure_bound = 0
 
-/obj/machinery/atmospherics/components/unary/vent_pump/examine(mob/user)
-	. = ..()
-	if(welded)
-		. += span_notice("It seems welded shut.")
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/layer2
+	piping_layer = 2
+	icon_state = "vent_map-2"
 
-/obj/machinery/atmospherics/components/unary/vent_pump/power_change(forced = FALSE)
-	if(!..())
-		return
-	update_icon()
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/layer4
+	piping_layer = 4
+	icon_state = "vent_map-4"
 
-#undef EXTERNAL_PRESSURE_BOUND
-#undef INTERNAL_PRESSURE_BOUND
-#undef DEFAULT_PRESSURE_CHECKS
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on
+	on = TRUE
+	icon_state = "vent_map_siphon_on-3"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on/layer2
+	piping_layer = 2
+	icon_state = "vent_map_siphon_on-2"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/siphon/on/layer4
+	piping_layer = 4
+	icon_state = "vent_map_siphon_on-4"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/layer2
+	piping_layer = 2
+	icon_state = "vent_map-2"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/layer4
+	piping_layer = 4
+	icon_state = "vent_map-4"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on
+	on = TRUE
+	icon_state = "vent_map_on-3"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on/layer2
+	piping_layer = 2
+	icon_state = "vent_map_on-2"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/on/layer4
+	piping_layer = 4
+	icon_state = "vent_map_on-4"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon
+	pump_direction = ATMOS_DIRECTION_SIPHONING
+	pressure_checks = ATMOS_INTERNAL_BOUND
+	internal_pressure_bound = 2000
+	external_pressure_bound = 0
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/layer2
+	piping_layer = 2
+	icon_state = "vent_map-2"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/layer4
+	piping_layer = 4
+	icon_state = "vent_map-4"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on
+	on = TRUE
+	icon_state = "vent_map_siphon_on-3"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on/layer2
+	piping_layer = 2
+	icon_state = "vent_map_siphon_on-2"
+
+/obj/machinery/atmospherics/components/unary/vent_pump/high_volume/siphon/on/layer4
+	piping_layer = 4
+	icon_state = "vent_map_siphon_on-4"
+
+#undef NO_BOUND

@@ -35,6 +35,8 @@
 	. = new_integrity - obj_integrity
 
 	update_integrity(new_integrity)
+	if(integrity_failure && obj_integrity > integrity_failure * max_integrity)
+		obj_fix()
 
 /// Handles the integrity of an obj changing. This must be called instead of changing integrity directly.
 /obj/proc/update_integrity(new_value, damage_flag = MELEE)
@@ -284,6 +286,11 @@
 
 /// What happens when the obj's health is below integrity_failure level.
 /obj/proc/obj_break(damage_flag)
+	return
+
+/// Called when integrity is repaired above the breaking point having been broken before
+/atom/proc/obj_fix()
+	SHOULD_CALL_PARENT(TRUE)
 	return
 
 /// What happens when the obj's integrity reaches zero.

@@ -1122,6 +1122,7 @@
 #include "code\datums\looping_sounds\swarmer.dm"
 #include "code\datums\looping_sounds\thermal_drill.dm"
 #include "code\datums\looping_sounds\vehicle.dm"
+#include "code\datums\looping_sounds\vents.dm"
 #include "code\datums\looping_sounds\weather.dm"
 #include "code\datums\mapgen\_MapGenerator.dm"
 #include "code\datums\mapgen\CaveGenerator.dm"
