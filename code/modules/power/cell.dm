@@ -685,6 +685,8 @@
 	if(. & EMP_PROTECT_CONTENTS)
 		return
 	internal_cell?.emp_act(severity)
+	if(!QDELETED(src) && !QDELETED(internal_cell))
+		update_icon(UPDATE_OVERLAYS)
 
 /obj/item/weapon_cell/examine(mob/user)
 	. = ..()
