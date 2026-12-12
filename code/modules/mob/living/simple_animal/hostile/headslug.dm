@@ -5,6 +5,8 @@
 	icon_living = "headslug"
 	icon_dead = "headslug_dead"
 	icon = 'icons/mob/mob.dmi'
+	maxbodytemp = 1500
+	minbodytemp = 0
 	health = 50
 	maxHealth = 50
 	melee_damage_lower = 5
@@ -28,13 +30,6 @@
 	sentience_type = SENTIENCE_OTHER
 	holder_type = /obj/item/holder/headslug
 	atmos_requirements = null
-
-/mob/living/simple_animal/hostile/headslug/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/headslug/proc/Infect(mob/living/carbon/victim)
 	var/obj/item/organ/internal/body_egg/changeling_egg/egg = new(victim)

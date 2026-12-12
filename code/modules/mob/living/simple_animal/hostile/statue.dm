@@ -14,6 +14,7 @@
 	response_disarm = "pushes"
 
 	speed = -1
+	minbodytemp = 0
 	maxHealth = 50000
 	health = 50000
 	healable = FALSE
@@ -61,12 +62,6 @@
 	// Set creator
 	if(creator)
 		src.creator = creator
-
-/mob/living/simple_animal/hostile/statue/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/statue/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	if(can_be_seen(newloc))

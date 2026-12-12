@@ -207,9 +207,8 @@
 /datum/dog_fashion/back/hardsuit/apply(mob/living/simple_animal/pet/dog/doggo)
 	..()
 	ADD_TRAIT(doggo, TRAIT_NO_BREATH, CORGI_HARDSUIT_TRAIT)
+	ADD_TRAIT(doggo, TRAIT_RESIST_COLD, CORGI_HARDSUIT_TRAIT)
 	doggo.atmos_requirements = null
-	var/datum/component/animal_temperature/temp = doggo.GetComponent(/datum/component/animal_temperature)
-	temp?.minbodytemp = 0
 
 /datum/dog_fashion/head/fried_vox_empty
 	name = "Colonel REAL_NAME"

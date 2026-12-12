@@ -41,6 +41,8 @@ GLOBAL_LIST_EMPTY(body_accessory_by_species)
 
 	var/blend_mode = null
 
+	var/pixel_x_offset = 0
+
 	var/list/allowed_species = list()
 	/// If true, adds an underlay (in addition to the regular overlay!) to the character sprite, with the state "[icon_state]_BEHIND".
 	var/has_behind = FALSE
@@ -140,6 +142,9 @@ GLOBAL_LIST_EMPTY(body_accessory_by_species)
 	icon_state = "plain"
 	allowed_species = list(SPECIES_MOTH)
 	has_behind = TRUE
+	var/open_icon = 'icons/mob/sprite_accessories/moth/moth_wingsopen.dmi'
+	/// X offset of the spread-wings overlay.
+	var/open_pixel_x = -22
 
 /datum/body_accessory/wing/plain
 
@@ -215,17 +220,33 @@ GLOBAL_LIST_EMPTY(body_accessory_by_species)
 	name = "Witch Wing Wings"
 	icon_state = "witchwing"
 
-/datum/body_accessory/wing/plasmafire
-	name = "Plasmafire Wings"
-	icon_state = "plasmafire"
+/datum/body_accessory/wing/lightbearer
+	name = "Lightbearer Wings"
+	icon_state = "lightbearer"
+
+/datum/body_accessory/wing/rosy
+	name = "Rosy Wings"
+	icon_state = "rosy"
+
+/datum/body_accessory/wing/feathery
+	name = "Feathery Wings"
+	icon_state = "feathery"
 
 /datum/body_accessory/wing/brown
 	name = "Brown Wings"
 	icon_state = "brown"
 
-/datum/body_accessory/wing/feathery
-	name = "Feathery Wings"
-	icon_state = "feathery"
+/datum/body_accessory/wing/plasmafire
+	name = "Plasmafire Wings"
+	icon_state = "plasmafire"
+
+/datum/body_accessory/wing/mothra
+	name = "Mothra Wings"
+	icon_state = "mothra"
+
+/datum/body_accessory/wing/bluespace
+	name = "Bluespace Wings"
+	icon_state = "bluespace"
 
 //Unathi
 /datum/body_accessory/tail/smooth

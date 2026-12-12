@@ -115,12 +115,39 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 	majorChunkChange(c, 1)
 	SEND_SIGNAL(src, COMSIG_CAMERANET_CAMERA_ADDED, c)
 
+/// Returns working cameras whose view reaches the area around the given eye.
+/datum/cameranet/proc/get_cameras_in_view(mob/camera/aiEye/eye, view_range)
+	var/list/obj/machinery/camera/cameras_in_view = list()
+	if(QDELETED(eye))
+		return cameras_in_view
+
+	var/turf/eye_turf = get_turf(eye)
+	if(!eye_turf)
+		return cameras_in_view
+
+	var/list/eye_area = range(view_range, eye_turf)
+
+	for(var/datum/camerachunk/chunk as anything in eye.visibleCameraChunks)
+		for(var/z_key in chunk.cameras)
+			for(var/obj/machinery/camera/camera as anything in chunk.cameras[z_key])
+				if(!camera.can_use() || (camera in cameras_in_view))
+					continue
+				// The camera's own view has to reach into the eye's screen area.
+				if(get_dist(camera, eye_turf) > camera.view_range + view_range)
+					continue
+				if(!length(camera.camera_see() & eye_area))
+					continue
+				cameras_in_view[camera] = TRUE
+
+	return cameras_in_view
+
 // Used for Cyborg cameras. Since portable cameras can be in ANY chunk.
 
 /datum/cameranet/proc/updatePortableCamera(obj/machinery/camera/c)
 	if(c.can_use())
 		majorChunkChange(c, 1)
 		c.update_computers_watched_by()
+		SEND_SIGNAL(src, COMSIG_CAMERANET_CAMERA_UPDATED, c)
 	//else
 	//	majorChunkChange(c, 0)
 

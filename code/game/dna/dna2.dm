@@ -43,21 +43,40 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	var/blood_type = "A+"  // Should probably change to an integer => string map but I'm lazy.
 	var/real_name          // Stores the real name of the person who originally got this dna datum. Used primarily for changelings,
 
-	var/datum/species/species = new /datum/species/human //The type of mutant race the player is if applicable (i.e. potato-man)
+	/// The species instance. Holds a type path only until `New()` runs. Organ and bodypart DNA hold a shared prototype from `GLOB.species_prototypes`.
+	var/datum/species/species = /datum/species/human
 	/// Lazylist of all blocks toggled at roundstart
 	var/list/default_blocks
 	var/tts_seed_dna
 
-// Make a copy of this strand.
-// USE THIS WHEN COPYING STUFF OR YOU'LL GET CORRUPTION!
-/datum/dna/proc/Clone()
-	var/datum/dna/new_dna = new()
+/**
+ * Arguments:
+ * * use_species - a species instance, taken as is, or a species type path to instantiate; anything else gets the default species
+ */
+/datum/dna/New(datum/species/use_species)
+	..()
+	if(istype(use_species))
+		species = use_species
+		return
+	if(ispath(use_species, /datum/species))
+		species = use_species
+	species = new species
+
+/**
+ * Makes a copy of this strand. USE THIS WHEN COPYING STUFF OR YOU'LL GET CORRUPTION!
+ *
+ * Arguments:
+ * * share_species - give the copy the shared prototype of this species instead of its own instance; only for DNA that no mob will hold as its own
+ *
+ * Returns the new `/datum/dna`.
+ */
+/datum/dna/proc/Clone(share_species = FALSE)
+	var/datum/dna/new_dna = new(share_species ? get_species_prototype(species.type) : species.type)
 	new_dna.unique_enzymes = unique_enzymes
 	new_dna.struc_enzymes_original = struc_enzymes_original // will make clone's SE the same as the original, do we want this?
-	new_dna.default_blocks = default_blocks
+	new_dna.default_blocks = LAZYLISTDUPLICATE(default_blocks)
 	new_dna.blood_type = blood_type
 	new_dna.real_name = real_name
-	new_dna.species = new species.type
 
 	for(var/b = 1; b <= DNA_SE_LENGTH; b++)
 		new_dna.SE[b]=SE[b]
@@ -429,15 +448,24 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	data["real_name"] = real_name
 	return data
 
+/// Returns the species path held in serialized DNA `data`.
+/proc/serialized_dna_species(list/data)
+	. = data["species"]
+	// Data loaded through json_decode() holds the path as text
+	if(istext(.))
+		. = text2path(.)
+
+/// Gives the DNA the shared species prototype; a mob's own DNA must then get its own species instance through `set_species()`.
 /datum/dna/deserialize(data)
 	unique_enzymes = data["UE"]
-	// The de-serializer is unlikely to tamper with the lists
-	SE = data["SE"]
-	UI = data["UI"]
+	// Gene changes on the mob write into these lists, so they must not reach the saved data
+	var/list/saved_SE = data["SE"]
+	var/list/saved_UI = data["UI"]
+	SE = saved_SE?.Copy()
+	UI = saved_UI?.Copy()
 	UpdateUI()
 	UpdateSE()
-	var/datum/species/S = data["species"]
-	species = new S
+	species = get_species_prototype(serialized_dna_species(data))
 	blood_type = data["blood_type"]
 	real_name = data["real_name"]
 
@@ -447,10 +475,17 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 
 	// We manually set the species to ensure all proper species change procs are called.
 	destination.set_species(species.type, retain_damage = TRUE, keep_missing_bodyparts = TRUE)
-	var/datum/dna/new_dna = Clone()
-	new_dna.species = destination.dna.species
-	destination.dna = new_dna
+	destination.take_dna_copy(src)
 	destination.dna.species.handle_dna(destination) // Handle DNA has to be re-called as the DNA was changed.
 
 	destination.UpdateAppearance()
 	destination.check_genes(MUTCHK_FORCED)
+
+/**
+ * Arguments:
+ * * species_type - a `/datum/species` type path
+ *
+ * Returns the shared prototype of that species from `GLOB.species_prototypes`, or a new instance before the prototypes exist.
+ */
+/proc/get_species_prototype(species_type)
+	return GLOB.species_prototypes[species_type] || new species_type

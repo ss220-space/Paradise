@@ -1649,19 +1649,19 @@ GAME_VERB(/mob/living, resist, "Сопротивляться", VERB_CATEGORY_IC)
 	return FALSE
 
 /mob/living/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/target = grabbed_thing
 	switch(grabber.a_intent)
 		if(INTENT_HARM)
 			if(target != src || !ishuman(target) || !ishuman(grabber) || target.body_position == LYING_DOWN)
-				return
+				return FALSE
 			var/mob/living/carbon/human/attacker = grabber
 			var/mob/living/carbon/human/victim = target
 			var/obj/item/organ/external/head/head = victim.get_organ(BODY_ZONE_HEAD)
 			if(!head)
-				return
+				return FALSE
 			victim.visible_message(
 				span_danger("[attacker] нанос[PLUR_IT_YAT(attacker)] удар головой в мягкие ткани черепа [victim.name]!"),
 				span_userdanger("[attacker] нанос[PLUR_IT_YAT(attacker)] удар головой в мягкие ткани Вашего черепа!"),
@@ -1675,10 +1675,12 @@ GAME_VERB(/mob/living, resist, "Сопротивляться", VERB_CATEGORY_IC)
 				victim.Knockdown(2 SECONDS)
 			playsound(victim.loc, SFX_DESECRATION, 35, TRUE, -1)
 			add_attack_logs(attacker, victim, "Headbutted")
+			return TRUE
 
 		if(INTENT_GRAB)
 			if(grabber == src)
-				target.devoured(grabber)
+				return target.devoured(grabber)
+	return FALSE
 
 /mob/living/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents = TRUE)
 	..()
@@ -2489,3 +2491,16 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 ///Returns the body temperature at which this mob will start taking cold damage.
 /mob/living/proc/get_body_temp_cold_damage_limit()
 	return BODYTEMP_COLD_DAMAGE_LIMIT
+
+/// Gets the gas mixture the mob is exposed to: the air of the container it is directly inside, if the container holds any, otherwise the air of its turf.
+/mob/living/proc/get_environment_air()
+	var/datum/gas_mixture/environment = astype(loc, /obj)?.return_obj_air()
+	if(!isnull(environment))
+		return environment
+
+	var/turf/location = get_turf(src)
+	if(isnull(location))
+		return null
+
+	return location.get_air()
+

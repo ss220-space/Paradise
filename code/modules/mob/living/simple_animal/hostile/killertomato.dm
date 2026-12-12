@@ -5,6 +5,8 @@
 	icon_living = "tomato"
 	icon_dead = "tomato_dead"
 	turns_per_move = 5
+	maxbodytemp = 500
+	minbodytemp = 150
 	maxHealth = 30
 	health = 30
 	nightvision = 3
@@ -31,11 +33,4 @@
 		ACCUSATIVE = "Помидора-Убийцу",
 		INSTRUMENTAL = "Помидором-убийцей",
 		PREPOSITIONAL = "Помидоре-убийце",
-	)
-
-/mob/living/simple_animal/hostile/killertomato/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 500, \
-		minbodytemp = 150, \
 	)
