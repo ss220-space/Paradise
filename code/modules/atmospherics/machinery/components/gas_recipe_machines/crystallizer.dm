@@ -7,15 +7,16 @@
 	name = "crystallizer"
 	desc = "Used to crystallize or solidify gases."
 	icon = 'icons/obj/pipes_and_stuff/atmospherics/crystallizer.dmi'
+
 	icon_state = "crystallizer-off"
 	base_icon_state = "crystallizer"
+	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 100, BOMB = 0, FIRE = 80, ACID = 30)
 	layer = ABOVE_MOB_LAYER
 	density = TRUE
 	max_integrity = 300
-	armor = list(MELEE = 0, BULLET = 0, LASER = 0, ENERGY = 100, BOMB = 0, FIRE = 80, ACID = 30)
 	//armor_type = /datum/armor/binary_crystallizer
-	//circuit = /obj/item/circuitboard/machine/crystallizer
-	//pipe_flags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY
+	circuit = /obj/item/circuitboard/machine/crystallizer
+	pipe_flags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY
 	vent_movement = NONE
 
 	///Internal Gas mix used for processing the gases that have been put in
@@ -40,7 +41,6 @@
 	. = ..()
 	internal = new
 	register_context()
-	LAZYADD(component_parts, new /obj/item/circuitboard/machine/crystallizer(null))
 
 /obj/machinery/atmospherics/components/binary/crystallizer/on_deconstruction(disassembled)
 	var/turf/local_turf = get_turf(loc)
@@ -53,7 +53,6 @@
 	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
 	if(!held_item)
 		return CONTEXTUAL_SCREENTIP_SET
-
 	switch(held_item.tool_behaviour)
 		if(TOOL_SCREWDRIVER)
 			context[SCREENTIP_CONTEXT_LMB] = "[panel_open ? "Close" : "Open"] panel"
@@ -62,8 +61,7 @@
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/atmospherics/components/binary/crystallizer/screwdriver_act(mob/living/user, obj/item/tool)
-	. = on ? NONE : default_deconstruction_screwdriver(user, tool)
-	update_appearance(UPDATE_ICON)
+	return on ? NONE : default_deconstruction_screwdriver(user, tool)
 
 /obj/machinery/atmospherics/components/binary/crystallizer/wrench_act(mob/living/user, obj/item/tool)
 	return default_change_direction_wrench(user, tool)
@@ -71,17 +69,26 @@
 /obj/machinery/atmospherics/components/binary/crystallizer/crowbar_act(mob/living/user, obj/item/tool)
 	return crowbar_deconstruction_act(user, tool, internal.return_pressure())
 
+/obj/machinery/atmospherics/components/binary/crystallizer/update_overlays()
+	. = ..()
+	var/mutable_appearance/pipe_appearance1 = mutable_appearance('icons/obj/pipes_n_cables/pipe_underlays.dmi', "intact_[dir]_[piping_layer]", layer = GAS_SCRUBBER_LAYER)
+	pipe_appearance1.color = COLOR_LIME
+	var/mutable_appearance/pipe_appearance2 = mutable_appearance('icons/obj/pipes_n_cables/pipe_underlays.dmi', "intact_[REVERSE_DIR(dir)]_[piping_layer]", layer = GAS_SCRUBBER_LAYER)
+	pipe_appearance2.color = COLOR_MOSTLY_PURE_RED
+	. += pipe_appearance1
+	. += pipe_appearance2
+
 /obj/machinery/atmospherics/components/binary/crystallizer/update_icon_state()
 	. = ..()
 	if(panel_open)
 		icon_state = "[base_icon_state]-open"
-	else if(on && !(stat & (NOPOWER|BROKEN)))
+	else if(on && is_operational)
 		icon_state = "[base_icon_state]-on"
 	else
 		icon_state = "[base_icon_state]-off"
 
-/obj/machinery/atmospherics/components/binary/crystallizer/CtrlClick(mob/user)
-	if((stat & (NOPOWER|BROKEN)))
+/obj/machinery/atmospherics/components/binary/crystallizer/click_ctrl(mob/user)
+	if(!is_operational)
 		return CLICK_ACTION_BLOCKING
 	if(panel_open)
 		balloon_alert(user, "close panel!")
@@ -99,11 +106,11 @@
 
 ///Injects the gases from the input inside the internal gasmix, the amount is dependent on the gas_input var
 /obj/machinery/atmospherics/components/binary/crystallizer/proc/inject_gases()
-	var/datum/gas_mixture/contents = air2
-	for(var/gas_type in selected_recipe.requirements)
+	var/datum/gas_mixture/contents = airs[2]
+	for(var/gas_type, required_gas_moles in selected_recipe.requirements)
 		if(!contents.moles[gas_type])
 			continue
-		if(internal.moles[gas_type] >= selected_recipe.requirements[gas_type] * 2)
+		if(internal.moles[gas_type] >= required_gas_moles * 2)
 			continue
 		internal.merge(contents.remove_specific(gas_type, contents.moles[gas_type] * gas_input))
 
@@ -132,12 +139,11 @@
 		quality_loss = max(quality_loss - progress_amount_to_quality, -85)
 
 	internal.set_temperature(max(internal_temperature + (selected_recipe.energy_release / internal.heat_capacity()), TCMB))
-	parent1?.update = TRUE
-	parent2?.update = TRUE
+	update_parents()
 
 ///Conduction between the internal gasmix and the moderating (cooling/heating) gasmix.
 /obj/machinery/atmospherics/components/binary/crystallizer/proc/heat_conduction()
-	var/datum/gas_mixture/cooling_port = air1
+	var/datum/gas_mixture/cooling_port = airs[1]
 	if(cooling_port.total_moles() > MINIMUM_MOLE_COUNT)
 		if(internal.total_moles() > 0)
 			var/coolant_temperature_delta = cooling_port.temperature() - internal.temperature()
@@ -146,23 +152,21 @@
 			var/cooling_heat_amount = HIGH_CONDUCTIVITY_RATIO * coolant_temperature_delta * (cooling_heat_capacity * internal_heat_capacity / (cooling_heat_capacity + internal_heat_capacity))
 			cooling_port.set_temperature(max(cooling_port.temperature() - cooling_heat_amount / cooling_heat_capacity, TCMB))
 			internal.set_temperature(max(internal.temperature() + cooling_heat_amount / internal_heat_capacity, TCMB))
-			parent1?.update = TRUE
-			parent2?.update = TRUE
+			update_parents()
 
 ///Calculate the total moles needed for the recipe
 /obj/machinery/atmospherics/components/binary/crystallizer/proc/moles_calculations()
-	var/amounts = 0
-	for(var/gas_type in selected_recipe.requirements)
-		amounts += selected_recipe.requirements[gas_type]
+	var/amounts = values_sum(selected_recipe.requirements)
 	total_recipe_moles = amounts
 
 ///Removes the gases from the internal gasmix when the recipe is changed
 /obj/machinery/atmospherics/components/binary/crystallizer/proc/dump_gases()
 	var/datum/gas_mixture/remove = internal.remove(internal.total_moles())
-	air2.merge(remove)
+	airs[2].merge(remove)
+	internal.garbage_collect()
 
 /obj/machinery/atmospherics/components/binary/crystallizer/process_atmos()
-	if(!on || (stat & (NOPOWER|BROKEN)) || selected_recipe == null)
+	if(!on || !is_operational || selected_recipe == null)
 		return
 
 	inject_gases()
@@ -180,10 +184,10 @@
 			quality_loss = min(quality_loss + 0.5, 100)
 			progress_bar = max(progress_bar - 1, 0)
 	if(progress_bar != 100)
-		parent1?.update = TRUE
-		parent2?.update = TRUE
+		update_parents()
 		return
 	progress_bar = 0
+
 	for(var/gas_type, required_gas_moles in selected_recipe.requirements)
 		var/amount_consumed = required_gas_moles + (required_gas_moles * (quality_loss * 0.01))
 		if(internal.moles[gas_type] < amount_consumed)
@@ -225,15 +229,7 @@
 
 
 	quality_loss = 0
-	parent1?.update = TRUE
-	parent2?.update = TRUE
-
-/obj/machinery/atmospherics/components/binary/crystallizer/attack_hand(mob/user)
-	if(..())
-		return TRUE
-
-	add_fingerprint(user)
-	ui_interact(user)
+	update_parents()
 
 /obj/machinery/atmospherics/components/binary/crystallizer/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -286,7 +282,7 @@
 		requirements = list("To create [selected_recipe.name] you will need:")
 		for(var/gas_type, amount_consumed in selected_recipe.requirements)
 			var/datum/gas/gas_required = gas_type
-			requirements += "-[amount_consumed] moles of [gas_required.name]"
+			requirements += "-[amount_consumed] moles of [initial(gas_required.name)]"
 		requirements += "In a temperature range between [selected_recipe.min_temp] K and [selected_recipe.max_temp] K"
 		requirements += "The crystallization reaction will be [selected_recipe.energy_release ? (selected_recipe.energy_release > 0 ? "exothermic" : "endothermic") : "thermally neutral"]"
 	data["requirements"] = requirements.Join("\n")
@@ -321,8 +317,7 @@
 			if(recipe && recipe.id != "")
 				selected_recipe = recipe
 				recipe_name = recipe.name
-				parent1?.update = TRUE
-				parent2?.update = TRUE //prevent the machine from stopping because of the recipe change and the pipenet not updating
+				update_parents() //prevent the machine from stopping because of the recipe change and the pipenet not updating
 				moles_calculations()
 			investigate_log("was set to recipe [recipe_name ? recipe_name : "null"] by [key_name(usr)]", INVESTIGATE_ATMOS)
 			. = TRUE
@@ -330,10 +325,10 @@
 			var/_gas_input = params["gas_input"]
 			gas_input = clamp(_gas_input, 0, 250)
 	update_icon()
-/*
+
 /obj/machinery/atmospherics/components/binary/crystallizer/update_layer()
 	return
-*/
+
 #undef MIN_PROGRESS_AMOUNT
 #undef MIN_DEVIATION_RATE
 #undef MAX_DEVIATION_RATE
