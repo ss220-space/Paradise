@@ -423,6 +423,11 @@
 	update_appearance()
 	update_pipe_image()
 
+/obj/machinery/atmospherics/components/examine(mob/user)
+	. = ..()
+	if(welded)
+		. += "It seems welded shut."
+
 /obj/machinery/atmospherics/components/welder_act(mob/living/user, obj/item/welder)
 	. = ..()
 	if(!weldable)

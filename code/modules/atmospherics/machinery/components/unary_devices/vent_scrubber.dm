@@ -366,17 +366,34 @@
 		to_chat(user, span_warning("You cannot unwrench [src], turn it off first!"))
 		return FALSE
 
-/obj/machinery/atmospherics/components/unary/vent_scrubber/examine(mob/user)
-	. = ..()
-	if(welded)
-		. += "It seems welded shut."
+/obj/machinery/atmospherics/components/unary/vent_scrubber/disconnect()
+	..()
+	set_on(FALSE)
 
 #undef SCRUBBER_IDLE_POWER_USAGE
 
+/obj/machinery/atmospherics/components/unary/vent_scrubber/layer2
+	piping_layer = 2
+	icon_state = "scrub_map-2"
+
+/obj/machinery/atmospherics/components/unary/vent_scrubber/layer4
+	piping_layer = 4
+	icon_state = "scrub_map-4"
+
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on
 	on = TRUE
+	icon_state = "scrub_map_on-3"
 	filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide= TRUE, /datum/gas/plasma = TRUE)
+
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2
+	piping_layer = 2
+	icon_state = "scrub_map_on-2"
+
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4
+	piping_layer = 4
+	icon_state = "scrub_map_on-4"
 
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on_tox
 	on = TRUE
+	icon_state = "scrub_map_on-3"
 	filter_types = list(/datum/gas/carbon_dioxide = TRUE, /datum/gas/nitrous_oxide = TRUE)

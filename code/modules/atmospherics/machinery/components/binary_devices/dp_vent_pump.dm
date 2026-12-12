@@ -65,7 +65,7 @@
 	return ..()
 
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/process_atmos(seconds)
-	if(!on)
+	if(!on || welded)
 		return FALSE
 
 	var/datum/milla_safe/dp_vent_pump_process/milla = new()
@@ -80,7 +80,7 @@
 	if(QDELETED(src))
 		return
 
-	if(!on)
+	if(!on || welded)
 		return
 
 	var/turf/location = get_turf(src)
