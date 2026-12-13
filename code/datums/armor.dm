@@ -136,7 +136,8 @@ GLOBAL_LIST_EMPTY(armor_cache)
 		return FALSE
 	. = ..()
 	if(.)
-		tag = ARMORID // update tag in case armor values were edited
+		// The tag names the ratings: set_armor() and Destroy() look it up in GLOB.armor_cache.
+		tag = ARMORID
 
 /// Checks if any of the armor values are non-zero, so this technically also counts negative armor!
 /datum/armor/proc/has_any_armor()

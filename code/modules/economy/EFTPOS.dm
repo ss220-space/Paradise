@@ -183,7 +183,7 @@
 					playsound(src, 'sound/machines/terminal_prompt_deny.ogg', 30, FALSE)
 					return
 			var/trycode = tgui_input_number(user, "Enter a new access code for this device:", "Enter new EFTPOS code", max_value = 999999, min_value = 1000)
-			if(!Adjacent(user) || !isnull(trycode))
+			if(!Adjacent(user) || isnull(trycode))
 				return
 			access_code = trycode
 			print_reference(user)
