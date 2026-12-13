@@ -134,18 +134,24 @@
 	var/set_on_deleted = deleted.set_armor_from_list(new_ratings)
 	var/datum/armor/new_armor = edited.armor
 	var/list/edited_ratings = new_armor.getList()
+	edited.set_armor_from_list(list(MELEE = 21))
+	var/datum/armor/partial_armor = edited.armor
+	var/list/partial_ratings = partial_armor.getList()
 	var/datum/armor/other_armor = other.armor
 	var/list/shared_ratings_after = shared_armor.getList()
 
 	edited.set_armor(shared_armor)
-	if(new_armor != shared_armor && armor_cache_before[new_armor.tag] != new_armor)
-		qdel(new_armor, TRUE)
+	for(var/datum/armor/made as anything in list(new_armor, partial_armor))
+		if(made != shared_armor && armor_cache_before[made.tag] != made)
+			qdel(made, TRUE)
 
 	TEST_ASSERT(set_on_live, "set_armor_from_list() refused a live object")
 	TEST_ASSERT_NOT(set_on_deleted, "set_armor_from_list() set armor on a deleted object")
 	TEST_ASSERT_NOTEQUAL(new_armor, shared_armor, "set_armor_from_list() kept the shared armor datum")
 	for(var/rating in new_ratings)
 		TEST_ASSERT_EQUAL(edited_ratings[rating], new_ratings[rating], "set_armor_from_list() set [rating] wrong")
+	for(var/rating in new_ratings)
+		TEST_ASSERT_EQUAL(partial_ratings[rating], rating == MELEE ? 21 : new_ratings[rating], "set_armor_from_list() with only MELEE set [rating] wrong")
 	TEST_ASSERT_EQUAL(other_armor, shared_armor, "set_armor_from_list() changed another object's armor")
 	for(var/rating in shared_ratings)
 		TEST_ASSERT_EQUAL(shared_ratings_after[rating], shared_ratings[rating], "set_armor_from_list() changed [rating] of the shared armor datum")

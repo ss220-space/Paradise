@@ -76,6 +76,7 @@
 			return
 		datum_flags |= DF_VAR_EDITED
 		var/list/armorlist = armor.getList()
+		var/list/original_ratings = armorlist.Copy()
 		var/list/displaylist
 
 		var/result
@@ -114,9 +115,14 @@
 
 		if(!result || !check_rights(R_DEBUG|R_ADMIN))
 			return
+		// The armor can change while the dialogs are open (an accessory attached), so only the edited ratings are written.
+		for(var/rating in original_ratings)
+			if(armorlist[rating] == original_ratings[rating])
+				armorlist -= rating
 		if(!set_armor_from_list(armorlist))
 			return
+		var/list/new_ratings = armor.getList()
 
-		log_admin("[key_name(usr)] modified the armor on [src] to: melee = [armorlist[MELEE]], bullet = [armorlist[BULLET]], laser = [armorlist[LASER]], energy = [armorlist[ENERGY]], bomb = [armorlist[BOMB]], bio = [armorlist[BIO]], fire = [armorlist[FIRE]], acid = [armorlist[ACID]], magic = [armorlist[MAGIC]]")
-		message_admins(span_adminnotice("[key_name(usr)] modified the armor on [src] to: melee = [armorlist[MELEE]], bullet = [armorlist[BULLET]], laser = [armorlist[LASER]], energy = [armorlist[ENERGY]], bomb = [armorlist[BOMB]], bio = [armorlist[BIO]], fire = [armorlist[FIRE]], acid = [armorlist[ACID]], magic = [armorlist[MAGIC]]"))
+		log_admin("[key_name(usr)] modified the armor on [src] to: melee = [new_ratings[MELEE]], bullet = [new_ratings[BULLET]], laser = [new_ratings[LASER]], energy = [new_ratings[ENERGY]], bomb = [new_ratings[BOMB]], bio = [new_ratings[BIO]], fire = [new_ratings[FIRE]], acid = [new_ratings[ACID]], magic = [new_ratings[MAGIC]]")
+		message_admins(span_adminnotice("[key_name(usr)] modified the armor on [src] to: melee = [new_ratings[MELEE]], bullet = [new_ratings[BULLET]], laser = [new_ratings[LASER]], energy = [new_ratings[ENERGY]], bomb = [new_ratings[BOMB]], bio = [new_ratings[BIO]], fire = [new_ratings[FIRE]], acid = [new_ratings[ACID]], magic = [new_ratings[MAGIC]]"))
 

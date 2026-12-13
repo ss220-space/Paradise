@@ -19,3 +19,19 @@
 				TEST_ASSERT(!is_type_in_list(module, module_to_check.incompatible_modules), "[modpath] initial module [module.type] is incompatible with initial module [module_to_check.type]")
 				TEST_ASSERT(!is_type_in_list(module_to_check, module.incompatible_modules), "[modpath] initial module [module.type] is incompatible with initial module [module_to_check.type]")
 			modules += module
+
+/// Checks that the ash accretion module gives every MODsuit part its mining armor back when it deactivates.
+/datum/unit_test/modsuit_ash_accretion_restores_armor
+
+/datum/unit_test/modsuit_ash_accretion_restores_armor/Run()
+	var/mob/living/carbon/human/wearer = allocate(/mob/living/carbon/human)
+	var/obj/item/mod/control/pre_equipped/mining/mod = allocate(/obj/item/mod/control/pre_equipped/mining)
+	var/obj/item/mod/module/ash_accretion/ash = locate() in mod.modules
+	TEST_ASSERT_NOTNULL(ash, "The mining MODsuit has no ash accretion module")
+	mod.wearer = wearer
+	ash.traveled_tiles = 1
+	ash.on_part_deactivation()
+	mod.wearer = null
+	var/datum/armor/mining = get_armor_by_type(/datum/armor/mod_theme_mining)
+	for(var/obj/item/part as anything in mod.get_parts(TRUE))
+		TEST_ASSERT_EQUAL(part.armor, mining, "[part.type] armor after ash accretion deactivates is [part.armor || "null"]")
