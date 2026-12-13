@@ -311,6 +311,7 @@ export class IntegratedCircuit extends Component<
     }
 
     this.setState({
+      selectedPort: null,
       draggingComponent: component,
       draggingVariable: variable.name,
       variableIsSetter: is_setter,
@@ -358,6 +359,7 @@ export class IntegratedCircuit extends Component<
 
   handleMouseDownComponent(event, component) {
     this.setState({
+      selectedPort: null,
       draggingComponent: component,
     });
 
