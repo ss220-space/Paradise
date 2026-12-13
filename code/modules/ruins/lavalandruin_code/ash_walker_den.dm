@@ -184,6 +184,7 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	var/eggtype = "пеплоходца"
 	var/incubating = FALSE
 	var/mob/living/carbon/human/incubating_mob
+	var/incubation_timer
 
 /obj/effect/mob_spawn/human/ash_walker/get_ru_names()
 	return alist(
@@ -199,6 +200,7 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	setup_ash_walker(new_spawn)
 
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
+	ADD_TRAIT(src, TRAIT_CHASM_DESTROYED, INNATE_TRAIT)
 	. = ..()
 	if(!ghost_usable)
 		GLOB.ash_walker_eggs |= src
@@ -208,6 +210,8 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 		notify_ghosts("Яйцо [eggtype] готово вылупиться в [egg_area.name].", source = src, action = NOTIFY_ATTACK, flashwindow = FALSE)
 
 /obj/effect/mob_spawn/human/ash_walker/Destroy(force)
+	if(incubation_timer)
+		deltimer(incubation_timer)
 	GLOB.ash_walker_eggs -= src
 	if(!QDELETED(incubating_mob))
 		REMOVE_TRAIT(incubating_mob, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
@@ -229,14 +233,42 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	ADD_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
 	new_walker.Stun(ASH_WALKER_EGG_MATURATION_TIME)
 	new_walker.forceMove(src)
-	to_chat(new_walker, span_notice("Вы чувствуете, как скорлупа яйца сжимается вокруг вас. Подождите [ASH_WALKER_EGG_MATURATION_TIME / 10] секунд, пока она созреет."))
-	visible_message(span_danger("Одно из яиц начинает пульсировать, внутри угадывается силуэт пеплоходца."))
-	addtimer(CALLBACK(src, PROC_REF(finish_incubation)), ASH_WALKER_EGG_MATURATION_TIME)
+	to_chat(new_walker, span_notice("Вы чувствуете, как скорлупа яйца сжимается вокруг вас."))
+	addtimer(CALLBACK(src, PROC_REF(prompt_incubation), new_walker), 0)
 	return TRUE
+
+/obj/effect/mob_spawn/human/ash_walker/proc/prompt_incubation(mob/living/carbon/human/new_walker)
+	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
+		return
+	var/choice = tgui_alert(new_walker, "Начать вылупление яйца?", "Яйцо пеплоходца", list("Начать вылупление", "Сдаться и выйти"))
+	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
+		return
+	if(choice != "Начать вылупление")
+		surrender_incubation(new_walker)
+		return
+	start_incubation(new_walker)
+
+/obj/effect/mob_spawn/human/ash_walker/proc/start_incubation(mob/living/carbon/human/new_walker)
+	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
+		return
+	new_walker.Stun(ASH_WALKER_EGG_MATURATION_TIME)
+	to_chat(new_walker, span_notice("Подождите [ASH_WALKER_EGG_MATURATION_TIME / 10] секунд, пока яйцо созреет."))
+	visible_message(span_danger("Одно из яиц начинает пульсировать, внутри угадывается силуэт пеплоходца."))
+	incubation_timer = addtimer(CALLBACK(src, PROC_REF(finish_incubation)), ASH_WALKER_EGG_MATURATION_TIME)
+
+/obj/effect/mob_spawn/human/ash_walker/proc/surrender_incubation(mob/living/carbon/human/new_walker)
+	if(!QDELETED(new_walker))
+		REMOVE_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
+		new_walker.SetStunned(0)
+		new_walker.ghostize()
+		qdel(new_walker)
+	incubating = FALSE
+	incubating_mob = null
 
 /obj/effect/mob_spawn/human/ash_walker/proc/finish_incubation()
 	if(QDELETED(src))
 		return
+	incubation_timer = null
 	var/mob/living/carbon/human/new_walker = incubating_mob
 	incubating = FALSE
 	incubating_mob = null
@@ -248,6 +280,9 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 		visible_message(span_danger("Яйцо [eggtype] лопается, выпуская нового пеплоходца!"))
 		playsound(get_turf(src), 'sound/magic/demon_consume.ogg', 70, TRUE)
 	qdel(src)
+
+/obj/effect/mob_spawn/human/ash_walker/proc/shake_egg()
+	animate_shake(src, shake_count = 3, x_amplitude = 3, y_amplitude = 1)
 
 //Ash walker shaman eggs: Spawn in ash walker dens and serve as respawn points for dead shamans.
 /obj/effect/mob_spawn/human/ash_walker/shaman

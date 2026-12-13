@@ -619,6 +619,7 @@
 		STATION_DEPARTMENT_RU_MEDICAL = list(jobs = list(), titles = GLOB.medical_positions, color = "#99ffe6", colBreak = 1),
 		STATION_DEPARTMENT_RU_SCIENCE = list(jobs = list(), titles = GLOB.science_positions, color = "#e6b3e6"),
 		STATION_DEPARTMENT_RU_SUPPLY = list(jobs = list(), titles = GLOB.supply_positions, color = "#ead4ae"),
+		STATION_DEPARTMENT_RU_ASH_WALKER = list(jobs = list(), titles = list(JOB_TITLE_ASH_WALKER, JOB_TITLE_ASH_WALKER_SHAMAN), color = "#9e6b3f", colBreak = 1),
 	)
 	for(var/datum/job/job in SSjobs.occupations)
 		if(job && IsJobAvailable(job.title) && !job.barred_by_disability(client))
