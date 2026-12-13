@@ -972,17 +972,17 @@
 	return FALSE
 
 /datum/game_mode/proc/generate_traits_list()
-	var/message_text = "<div style='text-align:center;'><img src = ntlogo.png>"
+	var/message_text = "<center>\[logo:ntlogo.png\]</center>\n\n---\n\n"
 
 	var/list/trait_list_strings = list()
 	for(var/datum/station_trait/station_trait as anything in SSstation.station_traits)
 		if(!station_trait.show_in_report)
 			continue
-		trait_list_strings += "[station_trait.get_report()]<br>"
-	if(trait_list_strings.len > 0)
-		message_text += "<hr><b>Выявленные особенности текущей смены:</b><br>" + trait_list_strings.Join()
+		trait_list_strings += "- [station_trait.get_report()]"
+	if(length(trait_list_strings))
+		message_text += "**Выявленные особенности текущей смены:**\n" + trait_list_strings.Join("\n")
 	else
-		message_text += "<hr><b>Аномальных особенностей текущей смены не обнаружено.</b><br>"
+		message_text += "**Аномальных особенностей текущей смены не обнаружено.**"
 	print_command_report(message_text, "Информация о состоянии станции", FALSE)
 
 /datum/game_mode/proc/get_mode_skill_bonuses_for(datum/mind/target_mind)

@@ -173,9 +173,26 @@ export class PreviewView extends Component<PreviewViewProps> {
     });
   };
 
+  autoResizeTextareas = (): void => {
+    requestAnimationFrame(() => {
+      const textareas = document.querySelectorAll<HTMLTextAreaElement>(
+        '.Paper__Page textarea',
+      );
+      textareas.forEach((textarea) => {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+      });
+    });
+  };
+
   componentDidMount() {
     document.addEventListener('input', this.onInputHandler);
     document.addEventListener('contextmenu', this.onContextMenuHandler);
+    this.autoResizeTextareas();
+  }
+
+  componentDidUpdate() {
+    this.autoResizeTextareas();
   }
 
   componentWillUnmount() {
