@@ -16,6 +16,7 @@
 		/obj/item/melee/baton/security,
 		/obj/item/rcs,
 		/obj/item/bodyanalyzer,
+		/obj/item/modular_computer,
 		/obj/item/handheld_chem_dispenser,
 		/obj/item/weapon_cell,
 		/obj/item/twohanded/spear/secspear,

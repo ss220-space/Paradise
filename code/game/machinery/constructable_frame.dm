@@ -1275,6 +1275,17 @@ to destroy them and players will be able to make replacements.
 		/obj/item/stack/cable_coil = 2,
 	)
 
+/obj/item/circuitboard/ntnet_relay
+	board_name = "NTNet Relay"
+	build_path = /obj/machinery/ntnet_relay
+	board_type = "machine"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	origin_tech = "programming=2;engineering=2;bluespace=2"
+	req_components = list(
+		/obj/item/stock_parts/manipulator = 2,
+		/obj/item/stack/cable_coil = 2,
+	)
+
 /obj/item/circuitboard/tcomms/core
 	board_name = "Telecommunications Core"
 	build_path = /obj/machinery/tcomms/core
