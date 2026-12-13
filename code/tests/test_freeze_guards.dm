@@ -1,7 +1,7 @@
 /// Passes after which a test target ends a loop that its progress check failed to end.
 #define FREEZE_GUARD_TEST_PASS_CAP 3
 
-/// Brings a mob's action speed multiplier to 0 in every category, as a shared base edited to 0 once did.
+/// Cancels the base action speed multiplier in every category when added with multiplicative_slowdown = -1.
 /datum/actionspeed_modifier/freeze_guard_test
 	variable = TRUE
 
