@@ -9,6 +9,7 @@
 	throw_range = 5
 	origin_tech = "bluespace=2"
 	slot_flags = ITEM_SLOT_BELT
+	/// Whether activate() consumes this jaunter after creating a portal, even if teleportation fails.
 	var/single_use = TRUE
 
 /obj/item/wormhole_jaunter/Initialize(mapload)
@@ -85,6 +86,7 @@
 		qdel(src)
 	return TRUE
 
+/** Creates a portal at this item's turf to destination for creator user; returns the portal or null on rejection. The portal is independent of this item and self-deletes after lifespan deciseconds when positive. Does not move user or consume this item. */
 /obj/item/wormhole_jaunter/proc/create_portal(mob/user, turf/destination, lifespan)
 	return new /obj/effect/portal/jaunt_tunnel(get_turf(src), destination, src, lifespan, user)
 
@@ -148,6 +150,7 @@
 		return FALSE
 	return ..()
 
+/** Returns a self-managed portal to destination with lifespan in deciseconds, or null if user is not a cyborg or cannot pay energy_cost. Spends charge before calling the parent and destroys any installed armour; missing or broken armour does not block creation. Costs are not refunded if teleportation fails; the jaunter is not consumed. */
 /obj/item/wormhole_jaunter/cyborg/create_portal(mob/user, turf/destination, lifespan)
 	if(!isrobot(user))
 		return
