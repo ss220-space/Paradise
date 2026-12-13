@@ -1,5 +1,5 @@
 #define ASH_WALKER_SPAWN_THRESHOLD 2
-#define ASH_WALKER_EGG_MATURATION_TIME (1 MINUTES)
+#define ASH_WALKER_EGG_MATURATION_TIME (3 MINUTES)
 
 GLOBAL_LIST_EMPTY(ash_walker_eggs)
 GLOBAL_LIST_EMPTY(ash_walker_dens)
@@ -256,6 +256,9 @@ GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 	var/incubating = FALSE
 	var/mob/living/carbon/human/incubating_mob
 	var/incubation_timer
+	var/incubation_end_time
+	var/incubating_see_invisible
+	var/obj/effect/countdown/ash_walker_egg/countdown
 
 /obj/effect/mob_spawn/human/ash_walker/get_ru_names()
 	return alist(
@@ -278,11 +281,14 @@ GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 /obj/effect/mob_spawn/human/ash_walker/Destroy(force)
 	if(incubation_timer)
 		deltimer(incubation_timer)
+	QDEL_NULL(countdown)
 	GLOB.ash_walker_eggs -= src
 	if(!QDELETED(incubating_mob))
 		UnregisterSignal(incubating_mob, COMSIG_QDELETING)
 		REMOVE_TRAIT(incubating_mob, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
 		incubating_mob.SetStunned(0)
+		if(!isnull(incubating_see_invisible))
+			incubating_mob.see_invisible = incubating_see_invisible
 		incubating_mob.forceMove(get_turf(src))
 	incubating_mob = null
 	return ..()
@@ -313,6 +319,8 @@ GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 		return
 	incubating = FALSE
 	incubating_mob = null
+	incubation_end_time = 0
+	QDEL_NULL(countdown)
 	if(incubation_timer)
 		deltimer(incubation_timer)
 		incubation_timer = null
@@ -321,11 +329,29 @@ GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
 		return
 	new_walker.Stun(ASH_WALKER_EGG_MATURATION_TIME)
+	incubating_see_invisible = new_walker.see_invisible
+	new_walker.see_invisible = INVISIBILITY_LEVEL_TWO
 	to_chat(new_walker, span_notice("Подождите [ASH_WALKER_EGG_MATURATION_TIME / 10] секунд, пока яйцо созреет."))
 	visible_message(span_danger("Одно из яиц начинает пульсировать, внутри угадывается силуэт пеплоходца."))
+	incubation_end_time = world.time + ASH_WALKER_EGG_MATURATION_TIME
+	QDEL_NULL(countdown)
+	countdown = new(src)
+	countdown.start()
 	incubation_timer = addtimer(CALLBACK(src, PROC_REF(finish_incubation)), ASH_WALKER_EGG_MATURATION_TIME)
 
+/obj/effect/mob_spawn/human/ash_walker/proc/get_incubation_seconds_left()
+	if(!incubation_end_time)
+		return
+	return round(max(0, (incubation_end_time - world.time) / 10))
+
+/obj/effect/mob_spawn/human/ash_walker/proc/clear_incubation_visuals(mob/living/carbon/human/new_walker)
+	QDEL_NULL(countdown)
+	if(!QDELETED(new_walker) && !isnull(incubating_see_invisible))
+		new_walker.see_invisible = incubating_see_invisible
+		incubating_see_invisible = null
+
 /obj/effect/mob_spawn/human/ash_walker/proc/surrender_incubation(mob/living/carbon/human/new_walker)
+	clear_incubation_visuals(new_walker)
 	if(!QDELETED(new_walker))
 		UnregisterSignal(new_walker, COMSIG_QDELETING)
 		REMOVE_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
@@ -334,6 +360,7 @@ GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 		qdel(new_walker)
 	incubating = FALSE
 	incubating_mob = null
+	incubation_end_time = 0
 
 /obj/effect/mob_spawn/human/ash_walker/proc/finish_incubation()
 	if(QDELETED(src))
@@ -342,6 +369,8 @@ GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 	var/mob/living/carbon/human/new_walker = incubating_mob
 	incubating = FALSE
 	incubating_mob = null
+	clear_incubation_visuals(new_walker)
+	incubation_end_time = 0
 	if(!QDELETED(new_walker))
 		UnregisterSignal(new_walker, COMSIG_QDELETING)
 		REMOVE_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
