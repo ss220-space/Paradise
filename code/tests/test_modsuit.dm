@@ -28,10 +28,14 @@
 	var/obj/item/mod/control/pre_equipped/mining/mod = allocate(/obj/item/mod/control/pre_equipped/mining)
 	var/obj/item/mod/module/ash_accretion/ash = locate() in mod.modules
 	TEST_ASSERT_NOTNULL(ash, "The mining MODsuit has no ash accretion module")
+	var/datum/armor/mining = get_armor_by_type(/datum/armor/mod_theme_mining)
+	// One tile of ash, as the module's move handler adds it.
+	for(var/obj/item/part as anything in mod.get_parts(TRUE))
+		part.armor = part.armor.attachArmor(ash.armor_mod_1.armor)
+		TEST_ASSERT_NOTEQUAL(part.armor, mining, "Ash armor did not change [part.type] armor")
 	mod.wearer = wearer
 	ash.traveled_tiles = 1
 	ash.on_part_deactivation()
 	mod.wearer = null
-	var/datum/armor/mining = get_armor_by_type(/datum/armor/mod_theme_mining)
 	for(var/obj/item/part as anything in mod.get_parts(TRUE))
 		TEST_ASSERT_EQUAL(part.armor, mining, "[part.type] armor after ash accretion deactivates is [part.armor || "null"]")

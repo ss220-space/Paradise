@@ -101,7 +101,7 @@
 	TEST_ASSERT(movespeed_accepted, "vv_edit_var() refused an edit of a per-mob movespeed modifier")
 	TEST_ASSERT_EQUAL(movespeed_after, 2, "The per-mob movespeed modifier was not edited")
 
-/// Checks that View Variables refuses to delete a shared instance and still deletes a per-mob modifier.
+/// Checks that View Variables and admin proc calls refuse to delete a shared instance, and that per-mob datums stay deletable.
 /datum/unit_test/shared_instance_refuses_vv_delete
 
 /datum/unit_test/shared_instance_refuses_vv_delete/Run()
@@ -115,6 +115,17 @@
 	var/own_deletable = own_actionspeed.can_vv_delete()
 	qdel(own_actionspeed)
 	TEST_ASSERT(own_deletable, "A per-mob actionspeed modifier refuses admin deletion")
+
+	var/list/own_strippables = create_strippable_list(list(/datum/strippable_item/pet_collar))
+	var/datum/strippable_item/own_strippable = own_strippables[own_strippables[1]]
+	var/own_strippable_deletable = own_strippable.can_vv_delete()
+	qdel(own_strippable)
+	TEST_ASSERT(own_strippable_deletable, "A per-mob strippable item refuses admin deletion")
+
+	var/datum/proc_target = new
+	var/datum/protected = admin_proccall_protected_deletion(proc_target, "qdel_and_find_ref_if_fail", list(cached, TRUE))
+	qdel(proc_target)
+	TEST_ASSERT_EQUAL(protected, cached, "An admin call of a datum's qdel_and_find_ref_if_fail() can delete a shared instance")
 
 /// Checks that the per-object "Modify Armor" write changes only that object and keeps every rating in its place.
 /datum/unit_test/set_armor_from_list_keeps_ratings
