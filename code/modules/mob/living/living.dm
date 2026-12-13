@@ -574,9 +574,20 @@
 	pullin?.update_icon(UPDATE_ICON_STATE)
 
 /mob/living/proc/stop_hand_bleedsuppress()
-	left_hand_bleed_suppress_lib = null
-	right_hand_bleed_suppress_lib = null
+	release_hand_pressure(ACTIVE_HAND_LEFT)
+	release_hand_pressure(ACTIVE_HAND_RIGHT)
 	update_hands_HUD()
+
+/mob/living/proc/release_hand_pressure(which_hand)
+	var/obj/item/organ/external/part = which_hand == ACTIVE_HAND_LEFT ? left_hand_bleed_suppress_lib : right_hand_bleed_suppress_lib
+	if(which_hand == ACTIVE_HAND_LEFT)
+		left_hand_bleed_suppress_lib = null
+	else
+		right_hand_bleed_suppress_lib = null
+	if(part?.owner)
+		if(part.assistant_applying_pressure?.resolve() == src)
+			part.clear_assisted_pressure()
+		SEND_SIGNAL(part.owner, COMSIG_HUMAN_SURFACE_CHANGED)
 
 //same as above
 /mob/living/pointed(atom/A)
@@ -878,7 +889,10 @@
 	adrenaline_reserve = initial(adrenaline_reserve)
 	cardiac_debt = 0
 	metabolic_acid_load = 0
+	recovering_organs = FALSE
+	cardiac_pump?.detach()
 	burn_shock = 0
+	traumatic_shock = 0
 	perfusion_unconscious = FALSE
 	low_delivery_seconds = 0
 	recovery_seconds = 0
@@ -2147,7 +2161,35 @@ GAME_VERB_HIDDEN(/mob/living, succumb, "succumb")
 	return health < HEALTH_THRESHOLD_CRIT
 
 /mob/living/carbon/human/can_succumb()
-	return uses_field_trauma() ? needs_field_resuscitation() : ..()
+	if(uses_machine_trauma())
+		return FALSE
+	if(!uses_field_trauma())
+		return ..()
+	if(stat == DEAD || !undergoing_cardiac_arrest() || HAS_TRAIT(src, TRAIT_GODMODE))
+		return FALSE
+	var/obj/item/organ/internal/brain/brain = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+	return istype(brain) && !brain.is_robotic() && !brain.is_dead()
+
+/mob/living/carbon/human/do_succumb(cancel_on_no_words)
+	if(!uses_field_trauma())
+		return ..()
+	if(!can_succumb())
+		clear_alert("succumb")
+		return
+	var/obj/item/organ/internal/brain/brain = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+	// Necrosis, not the numeric threshold, keeps this brain dead until reconstruction.
+	var/residual_damage = max(90, brain.damage)
+	create_log(MISC_LOG, "succumbed during cardiac arrest")
+	clear_alert("succumb")
+	handle_brain_death(brain)
+	if(stat != DEAD)
+		return
+	setBrainLoss(residual_damage)
+	brain.field_injury_remainder = 0
+	brain.update_damage_overlay(brain.max_damage)
+	apply_status_effect(STATUS_EFFECT_RECENTLY_SUCCUMBED)
+	to_chat(src, span_notice("Вы сдаётесь и принимаете смерть."))
+	ghostize()
 
 /mob/living/proc/do_succumb(cancel_on_no_words)
 	if(stat == DEAD)

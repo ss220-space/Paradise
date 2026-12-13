@@ -3,6 +3,20 @@
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		return ..()
 
+	if(uses_machine_trauma())
+		var/obj/item/organ/internal/brain/core = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+		set_health(ipc_shutdown_reason() ? 0 : round(maxHealth * (1 - core.damage / core.max_damage), DAMAGE_PRECISION))
+		update_stat(reason, should_log)
+		update_stamina()
+		return
+
+	if(uses_crystal_trauma())
+		// Preserve non-structural damage sources. Local cracks never enter the legacy HP death threshold.
+		set_health(round(maxHealth * crystal_vital_integrity() - getToxLoss() - getCloneLoss() - getOxyLoss(), DAMAGE_PRECISION))
+		update_stat("updatehealth([reason])", should_log)
+		update_stamina()
+		return
+
 	var/total_burn  = 0
 	var/total_brute = 0
 
@@ -55,13 +69,16 @@
 	if(dna.species.has_organ[INTERNAL_ORGAN_BRAIN])
 		var/obj/item/organ/internal/brain/sponge = get_int_organ(/obj/item/organ/internal/brain)
 		if(sponge)
+			if(amount < 0 && uses_field_trauma() && sponge.requires_neural_repair())
+				return STATUS_UPDATE_NONE
 			sponge.damage = clamp(round(sponge.damage + amount, DAMAGE_PRECISION), 0, 120)
 			if(sponge.damage >= 120 && stat != DEAD)
-				if(!uses_field_trauma())
-					visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
-				death()
+				handle_brain_death(sponge)
 	if(updating_health)
-		update_stat("adjustBrainLoss")
+		if(uses_crystal_trauma() || uses_machine_trauma())
+			updatehealth("adjustBrainLoss")
+		else
+			update_stat("adjustBrainLoss")
 	return STATUS_UPDATE_STAT
 
 /mob/living/carbon/human/setBrainLoss(amount, updating_health = TRUE)
@@ -73,12 +90,25 @@
 		if(sponge)
 			sponge.damage = clamp(round(amount, DAMAGE_PRECISION), 0, 120)
 			if(sponge.damage >= 120 && stat != DEAD)
-				if(!uses_field_trauma())
-					visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
-				death()
+				handle_brain_death(sponge)
 	if(updating_health)
-		update_stat("setBrainLoss")
+		if(uses_crystal_trauma() || uses_machine_trauma())
+			updatehealth("setBrainLoss")
+		else
+			update_stat("setBrainLoss")
 	return STATUS_UPDATE_STAT
+
+/// Damage at the brain-death threshold must travel with the actual organ.
+/mob/living/carbon/human/proc/handle_brain_death(obj/item/organ/internal/brain/brain)
+	if(uses_field_trauma())
+		if(!brain.is_robotic() && brain.vital && !brain.is_dead())
+			brain.necrotize(TRUE) // Vital organ necrosis also calls death().
+	else if(uses_machine_trauma())
+		burn_out_ipc_core()
+	else
+		visible_message(span_alert("<b>[DECLENT_RU_CAP(src, NOMINATIVE)]</b> обмяк[GEND_LA_LO_LI(src)], [GEND_HIS_HER(src)] выражение лица совершенно пустое."))
+	if(stat != DEAD)
+		death()
 
 /mob/living/carbon/human/getBrainLoss()
 	. = 0
@@ -118,6 +148,7 @@
 		var/obj/item/organ/internal/heart/hearty = get_int_organ(/obj/item/organ/internal/heart)
 		if(hearty)
 			hearty.damage = clamp(round(amount, DAMAGE_PRECISION), 0, hearty.max_damage)
+			hearty.check_pump_drive()
 			if(hearty.damage >= hearty.max_damage)
 				hearty.necrotize()
 			else if(hearty.damage == 0)
@@ -176,11 +207,17 @@
 	used_weapon = null,
 	sharp = FALSE,
 	silent = FALSE,
-	affect_robotic = TRUE,
+	affect_robotic = null,
 )
 	. = STATUS_UPDATE_NONE
+	if(isnull(affect_robotic))
+		affect_robotic = amount > 0 || !uses_field_trauma()
 	if(amount > 0)
 		. |= take_overall_damage(amount, 0, blocked, forced, updating_health, used_weapon, sharp, silent, affect_robotic)
+	else if(def_zone && !affect_robotic && uses_field_trauma())
+		var/obj/item/organ/external/part = isexternalorgan(def_zone) ? def_zone : get_organ(def_zone)
+		if(part)
+			treat_field_tissue(-amount, 0, part)
 	else
 		. |= heal_overall_damage(amount, 0, updating_health, FALSE, affect_robotic)
 
@@ -193,11 +230,17 @@
 	used_weapon = null,
 	sharp = FALSE,
 	silent = FALSE,
-	affect_robotic = TRUE,
+	affect_robotic = null,
 )
 	. = STATUS_UPDATE_NONE
+	if(isnull(affect_robotic))
+		affect_robotic = amount > 0 || !uses_field_trauma()
 	if(amount > 0)
 		. |= take_overall_damage(0, amount, blocked, forced, updating_health, used_weapon, sharp, silent, affect_robotic)
+	else if(def_zone && !affect_robotic && uses_field_trauma())
+		var/obj/item/organ/external/part = isexternalorgan(def_zone) ? def_zone : get_organ(def_zone)
+		if(part)
+			treat_field_tissue(0, -amount, part)
 	else
 		. |= heal_overall_damage(0, amount, updating_health, FALSE, affect_robotic)
 
@@ -350,10 +393,12 @@
 //Returns a list of damageable organs
 /mob/living/carbon/human/proc/get_damageable_organs(affect_robotic = TRUE)
 	var/list/obj/item/organ/external/parts = list()
+	var/machine = uses_machine_trauma()
+	var/local_injuries = uses_field_trauma() || uses_crystal_trauma()
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		if(!affect_robotic && bodypart.is_robotic())
 			continue
-		if((uses_field_trauma() && !bodypart.is_robotic()) || bodypart.brute_dam + bodypart.burn_dam < bodypart.max_damage)
+		if(machine || (local_injuries && !bodypart.is_robotic()) || bodypart.brute_dam + bodypart.burn_dam < bodypart.max_damage)
 			parts += bodypart
 	return parts
 
@@ -365,6 +410,9 @@
 	affect_robotic = FALSE,
 )
 	. = STATUS_UPDATE_NONE
+	if(uses_field_trauma() && !affect_robotic && !internal)
+		treat_field_tissue(brute, burn, single_part = TRUE)
+		return .
 	var/obj/item/organ/external/picked = safepick(get_damaged_organs(brute, burn, flags = affect_robotic ? AFFECT_ALL_EXTERNAL_PARTS : AFFECT_ORGANIC_EXTERNAL_PARTS))
 	if(!picked)
 		return .
@@ -415,6 +463,9 @@
 	// treat negative args as positive
 	brute = abs(brute)
 	burn = abs(burn)
+	if(uses_field_trauma() && !affect_robotic && !internal)
+		treat_field_tissue(brute, burn)
+		return .
 
 	var/list/obj/item/organ/external/parts = get_damaged_organs(brute, burn, flags = affect_robotic ? AFFECT_ALL_EXTERNAL_PARTS : AFFECT_ORGANIC_EXTERNAL_PARTS)
 
@@ -472,6 +523,7 @@
 
 	var/should_update_health = FALSE
 	var/update_damage_icon = NONE
+	var/defer_pain = uses_field_trauma()
 	while(length(parts) && (brute > 0 || burn > 0))
 		var/obj/item/organ/external/picked = pick(parts)
 		var/brute_per_part = round(brute/length(parts), DAMAGE_PRECISION)
@@ -480,7 +532,7 @@
 		var/brute_was = picked.brute_dam
 		var/burn_was = picked.burn_dam
 
-		update_damage_icon |= picked.external_receive_damage(brute_per_part, burn_per_part, blocked, sharp, used_weapon, forced = forced, updating_health = FALSE, silent = silent)
+		update_damage_icon |= picked.external_receive_damage(brute_per_part, burn_per_part, blocked, sharp, used_weapon, forced = forced, updating_health = FALSE, silent = silent, defer_pain = defer_pain)
 
 		if(QDELETED(picked) || picked.loc != src || picked.brute_dam != brute_was || picked.burn_dam != burn_was)
 			should_update_health = TRUE
@@ -492,6 +544,8 @@
 
 	if(should_update_health)
 		. |= STATUS_UPDATE_HEALTH
+		if(defer_pain)
+			react_to_field_injury()
 		if(updating_health)
 			updatehealth("take overall damage")
 

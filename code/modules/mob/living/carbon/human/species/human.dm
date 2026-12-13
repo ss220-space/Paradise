@@ -1,4 +1,5 @@
 /datum/species/human
+	supports_field_trauma = TRUE
 	name = SPECIES_HUMAN
 	name_plural = "Humans"
 	ru_genitive = "человека"

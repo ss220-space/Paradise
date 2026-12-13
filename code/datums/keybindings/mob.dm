@@ -67,10 +67,7 @@
 			var/mob/living/grabber = user.mob
 			var/suppress_target_bodypart = grabber.hand == ACTIVE_HAND_LEFT ? grabber.left_hand_bleed_suppress_lib : grabber.right_hand_bleed_suppress_lib
 			if(suppress_target_bodypart)
-				if(grabber.hand == ACTIVE_HAND_LEFT)
-					grabber.left_hand_bleed_suppress_lib = null
-				else
-					grabber.right_hand_bleed_suppress_lib = null
+				grabber.release_hand_pressure(grabber.hand)
 				grabber.update_hands_HUD()
 				return TRUE
 

@@ -127,7 +127,7 @@
 	if(Retract())
 		return COMPONENT_CANCEL_DROP
 
-/obj/item/organ/internal/cyberimp/arm/proc/Retract()
+/obj/item/organ/internal/cyberimp/arm/proc/Retract(forced = FALSE)
 	if(!active_item || (active_item in src))
 		return FALSE
 
@@ -142,7 +142,11 @@
 	return TRUE
 
 /obj/item/organ/internal/cyberimp/arm/proc/Extend(obj/item/augment)
-	if(!(augment in src))
+	if(!owner || crit_fail || !(augment in src))
+		return
+	var/obj/item/organ/external/palm = owner.get_organ(parent_organ_zone == BODY_ZONE_R_ARM ? BODY_ZONE_PRECISE_R_HAND : BODY_ZONE_PRECISE_L_HAND)
+	if((owner.uses_field_trauma() || owner.uses_machine_trauma()) && !palm?.is_usable())
+		to_chat(owner, span_warning("Манипулятор не отвечает. Выдвинуть инструмент не удаётся."))
 		return
 
 	active_item = augment
@@ -626,25 +630,42 @@
 
 // lets make IPCs even *more* vulnerable to EMPs!
 /obj/item/organ/internal/cyberimp/arm/power_cord
+	tough = FALSE
 	name = "APC-compatible power adapter implant"
-	desc = "An implant commonly installed inside IPCs in order to allow them to easily collect energy from their environment"
+	desc = "Выдвижной кабель для подзарядки КПБ от контроллера питания. При повреждении разъёма используйте зарядную станцию."
 	icon_state = "toolkit_ipc"
 	species_type = /datum/species/machine
 	origin_tech = "materials=3;biotech=2;powerstorage=3"
 	contents = newlist(/obj/item/apc_powercord)
 
+/obj/item/organ/internal/cyberimp/arm/power_cord/get_ru_names()
+	return alist(
+		NOMINATIVE = "зарядный разъём",
+		GENITIVE = "зарядного разъёма",
+		DATIVE = "зарядному разъёму",
+		ACCUSATIVE = "зарядный разъём",
+		INSTRUMENTAL = "зарядным разъёмом",
+		PREPOSITIONAL = "зарядном разъёме",
+	)
+
+/obj/item/organ/internal/cyberimp/arm/power_cord/internal_receive_damage(amount = 0, silent = FALSE)
+	. = ..()
+	if(!crit_fail && is_traumatized() && owner?.uses_machine_trauma())
+		Retract(forced = TRUE)
+		crit_fail = TRUE
+		to_chat(owner, span_warning("Зарядный разъём повреждён. Для подзарядки используйте зарядную станцию."))
+
 /obj/item/organ/internal/cyberimp/arm/power_cord/emp_act(severity)
-	// To allow repair via nanopaste/screwdriver
-	// also so IPCs don't also catch on fire and fall even more apart upon EMP
 	. = ..()
 	if(. & EMP_PROTECT_SELF)
 		return
-	damage = 1
+	damage = max(1, damage)
+	Retract(forced = TRUE)
 	crit_fail = TRUE
 
 /obj/item/organ/internal/cyberimp/arm/power_cord/surgeryize()
 	if(crit_fail && owner)
-		to_chat(owner, span_notice("Your [src] feels functional again."))
+		to_chat(owner, span_notice("Зарядный разъём снова работает."))
 	crit_fail = FALSE
 
 /obj/item/apc_powercord
@@ -775,8 +796,8 @@
 		return FALSE
 	..()
 
-/obj/item/organ/internal/cyberimp/arm/v1_arm/Retract()
-	if(disabled)
+/obj/item/organ/internal/cyberimp/arm/v1_arm/Retract(forced = FALSE)
+	if(disabled && !forced)
 		to_chat(owner, span_warning("Your arm fails to retract!"))
 		return FALSE
 	..()

@@ -1,4 +1,5 @@
 /datum/species/diona
+	supports_field_trauma = TRUE
 	name = SPECIES_DIONA
 	name_plural = "Dionaea"
 	ru_genitive = "дионы"
@@ -121,8 +122,7 @@
 			return FALSE
 		if(/datum/reagent/medicine/salglu_solution)
 			if(prob(33))
-				H.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-				H.adjustFireLoss(-1, affect_robotic = FALSE)
+				H.regenerate_tissue(1, 1)
 			H.reagents.remove_reagent(R.type, R.metabolization_rate * H.metabolism_efficiency * H.digestion_ratio)
 			return FALSE
 
@@ -145,10 +145,10 @@
 				H.set_nutrition(NUTRITION_LEVEL_ALMOST_FULL)
 
 		if(light_amount > 0.2 && !H.suiciding) //if there's enough light, heal
-			if(!pod && H.health <= 0)
+			if(!pod && (H.uses_field_trauma() ? H.field_condition_band() >= 3 : H.health <= 0))
 				return
 			var/update = NONE
-			update |= H.heal_overall_damage(1, 1, updating_health = FALSE)
+			update |= H.regenerate_tissue(1, 1, updating_health = FALSE)
 			update |= H.heal_damages(tox = 1, oxy = 1, updating_health = FALSE)
 			if(update)
 				H.updatehealth()

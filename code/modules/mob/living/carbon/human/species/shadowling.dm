@@ -93,9 +93,9 @@
 				E.internal_receive_damage(-1)
 			var/update = NONE
 			if(is_species(H, /datum/species/shadow/ling/lesser))
-				update |= H.heal_overall_damage(2, 3, updating_health = FALSE)
+				update |= H.regenerate_tissue(2, 3, updating_health = FALSE)
 			else
-				update |= H.heal_overall_damage(5, 7, updating_health = FALSE)
+				update |= H.regenerate_tissue(5, 7, updating_health = FALSE)
 			update |= H.heal_damages(tox = 5, clone = 1, brain = 25, updating_health = FALSE)
 			if(update)
 				H.updatehealth()

@@ -1,4 +1,5 @@
 /datum/species/tajaran
+	supports_field_trauma = TRUE
 	name = SPECIES_TAJARAN
 	name_plural = "Tajaran"
 	ru_genitive = "таярана"

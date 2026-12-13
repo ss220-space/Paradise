@@ -52,9 +52,8 @@
 			our_mob.AdjustDrunk(-8 SECONDS)
 			our_mob.reagents.remove_all_type(/datum/reagent/consumable/ethanol, 8, 0, 1)
 			//Basic damage types
-			update_flags |= our_mob.adjustBruteLoss(-5, FALSE, affect_robotic = FALSE)
-			update_flags |= our_mob.adjustFireLoss(-5, FALSE, affect_robotic = FALSE)
-			update_flags |= our_mob.adjustOxyLoss(-5, FALSE)
+			update_flags |= our_mob.regenerate_tissue(5, 5)
+			update_flags |= our_mob.relieve_hypoxia(5, FALSE)
 			update_flags |= our_mob.adjustToxLoss(-5, FALSE)
 			//Eyes and ears
 			our_mob.AdjustEyeBlurry(-2 SECONDS)
@@ -96,7 +95,7 @@
 					our_eyes.heal_internal_damage(5, robo_repair = TRUE)
 				var/obj/item/organ/internal/ears/our_ears = mob_human.get_int_organ(/obj/item/organ/internal/ears)
 				if(istype(our_ears))
-					our_ears.heal_internal_damage(-5)
+					our_ears.heal_internal_damage(5)
 					if(our_ears.damage < 25 && prob(30))
 						mob_human.SetDeaf(0)
 				//ALL viruses

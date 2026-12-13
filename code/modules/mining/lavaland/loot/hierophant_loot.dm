@@ -428,7 +428,7 @@
 	if(!istype(target))
 		return
 	var/update = NONE
-	update |= target.heal_overall_damage(15, 15, updating_health = FALSE, affect_robotic = TRUE)
+	update |= target.regenerate_tissue(15, 15, updating_health = FALSE, affect_robotic = TRUE)
 	update |= target.heal_damage_type(15, TOX, updating_health = FALSE)
 	if(update)
 		target.updatehealth()

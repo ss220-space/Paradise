@@ -15,6 +15,10 @@
 	return HAS_TRAIT(src, TRAIT_KNOCKEDOUT) || (check_death_method() && (getOxyLoss() > 50 || (health <= HEALTH_THRESHOLD_CRIT && !dna?.species.ignore_critical_condition)))
 
 /mob/living/carbon/human/should_lose_consciousness()
+	if(uses_machine_trauma())
+		return HAS_TRAIT(src, TRAIT_KNOCKEDOUT) || !!ipc_shutdown_reason()
+	if(uses_crystal_trauma())
+		return ..() || getBrainLoss() >= 80
 	if(uses_field_trauma())
 		var/obj/item/organ/internal/brain/brain = get_organ_slot(INTERNAL_ORGAN_BRAIN)
 		return HAS_TRAIT(src, TRAIT_KNOCKEDOUT) || perfusion_unconscious || pain_blackout > 0 || brain?.concussion_blackout > 0 || getBrainLoss() >= 100

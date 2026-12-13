@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import {
   Box,
   Button,
+  Chart,
   Icon,
   Knob,
   LabeledList,
@@ -13,6 +13,7 @@ import {
 import { round } from 'tgui-core/math';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { TraumaButtons, TraumaDoll, type TraumaSnapshot } from './common/TraumaDoll';
 
 const stats = [
   ['good', 'В сознании'],
@@ -48,7 +49,29 @@ type OperatingComputerData = {
   occupant: Occupant;
 };
 
+type VitalSample = {
+  time: number;
+  pulse: number;
+  flowPressure: number;
+  oxygenDelivery: number;
+  deliveryLabel: string;
+  respiratoryRate?: number;
+  ventilation?: number;
+  saturation?: number | null;
+  saturationLabel?: string;
+};
+
 type Occupant = {
+  current?: VitalSample;
+  history?: VitalSample[];
+  condition?: string;
+  patientId: string;
+  traumaDoll?: TraumaSnapshot;
+  cardiacAdvice?: string;
+  ventilating: boolean;
+  gasSupply: string;
+  ventilatorBlocker?: string;
+  drain?: string;
   stat: number;
   name: string;
   health: number;
@@ -76,18 +99,8 @@ type Surgery = {
 export const OperatingComputer = (_props: unknown) => {
   const { act, data } = useBackend<OperatingComputerData>();
   const { hasOccupant, choice } = data;
-  let body: ReactNode;
-  if (!choice) {
-    body = hasOccupant ? (
-      <OperatingComputerPatient />
-    ) : (
-      <OperatingComputerUnoccupied />
-    );
-  } else {
-    body = <OperatingComputerOptions />;
-  }
   return (
-    <Window width={650} height={455}>
+    <Window width={650} height={610}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
@@ -110,7 +123,13 @@ export const OperatingComputer = (_props: unknown) => {
           </Stack.Item>
           <Stack.Item grow>
             <Section fill scrollable>
-              {body}
+              {choice ? (
+                <OperatingComputerOptions />
+              ) : hasOccupant ? (
+                <OperatingComputerPatient />
+              ) : (
+                <OperatingComputerUnoccupied />
+              )}
             </Section>
           </Stack.Item>
         </Stack>
@@ -123,44 +142,69 @@ const OperatingComputerPatient = (_props: unknown) => {
   const { data } = useBackend<OperatingComputerData>();
   const { occupant } = data;
   return (
-    <Stack fill vertical>
-      <Stack.Item grow>
-        <Section fill title="Пациент">
+    <Stack vertical>
+      <Stack.Item>
+        <Section title="Пациент">
           <LabeledList>
             <LabeledList.Item label="Имя">{occupant.name}</LabeledList.Item>
             <LabeledList.Item label="Состояние" color={stats[occupant.stat][0]}>
               {stats[occupant.stat][1]}
             </LabeledList.Item>
-            <LabeledList.Item label="Оценка здоровья">
-              <ProgressBar
-                minValue={0}
-                maxValue={occupant.maxHealth}
-                value={occupant.health / occupant.maxHealth}
-                ranges={{
-                  good: [0.5, Infinity],
-                  average: [0, 0.5],
-                  bad: [-Infinity, 0],
-                }}
+            {occupant.current && occupant.history?.length ? (
+              <TheatreVitals
+                occupant={occupant}
+                current={occupant.current}
+                history={occupant.history}
               />
-            </LabeledList.Item>
-            {damages.map((d, i) => (
-              <LabeledList.Item key={i} label={d[0]}>
-                <ProgressBar
-                  key={i}
-                  minValue={0}
-                  maxValue={100}
-                  value={occupant[d[1]] / 100}
-                  ranges={damageRange}
-                >
-                  {round(occupant[d[1]], 0)}
-                </ProgressBar>
-              </LabeledList.Item>
-            ))}
+            ) : (
+              <>
+                <LabeledList.Item label="Оценка здоровья">
+                  <ProgressBar
+                    value={occupant.health / Math.max(1, occupant.maxHealth)}
+                    ranges={{
+                      good: [0.5, Infinity],
+                      average: [0, 0.5],
+                      bad: [-Infinity, 0],
+                    }}
+                  />
+                </LabeledList.Item>
+                {damages.map((d, i) => (
+                  <LabeledList.Item key={i} label={d[0]}>
+                    <ProgressBar
+                      key={i}
+                      value={occupant[d[1]] / 100}
+                      ranges={damageRange}
+                    >
+                      {round(occupant[d[1]], 0)}
+                    </ProgressBar>
+                  </LabeledList.Item>
+                ))}
+              </>
+            )}
+            {!!occupant.hasBlood && (
+              <>
+                <LabeledList.Item label="Уровень крови">
+                  <ProgressBar
+                    value={occupant.bloodLevel / Math.max(1, occupant.bloodMax)}
+                    ranges={{
+                      bad: [-Infinity, 0.6],
+                      average: [0.6, 0.9],
+                      good: [0.9, Infinity],
+                    }}
+                  >
+                    {occupant.bloodPercent}%, {occupant.bloodLevel}cl
+                  </ProgressBar>
+                </LabeledList.Item>
+                {!occupant.current && (
+                  <LabeledList.Item label="Пульс">
+                    {occupant.pulse} уд/мин
+                  </LabeledList.Item>
+                )}
+              </>
+            )}
             <LabeledList.Item label="Температура тела">
               <ProgressBar
-                minValue={0}
-                maxValue={occupant.maxTemp}
-                value={occupant.bodyTemperature / occupant.maxTemp}
+                value={occupant.bodyTemperature / Math.max(1, occupant.maxTemp)}
                 color={tempColors[occupant.temperatureSuitability + 3]}
               >
                 {round(occupant.btCelsius, 0)}&deg;C,{' '}
@@ -168,30 +212,22 @@ const OperatingComputerPatient = (_props: unknown) => {
                 &deg;F
               </ProgressBar>
             </LabeledList.Item>
-            {!!occupant.hasBlood && (
-              <>
-                <LabeledList.Item label="Уровень крови">
-                  <ProgressBar
-                    minValue={0}
-                    maxValue={occupant.bloodMax}
-                    value={occupant.bloodLevel / occupant.bloodMax}
-                    ranges={{
-                      bad: [-Infinity, 0.6],
-                      average: [0.6, 0.9],
-                      good: [0.6, Infinity],
-                    }}
-                  >
-                    {occupant.bloodPercent}%, {occupant.bloodLevel}cl
-                  </ProgressBar>
-                </LabeledList.Item>
-                <LabeledList.Item label="Пульс">
-                  {occupant.pulse} уд/мин
-                </LabeledList.Item>
-              </>
-            )}
           </LabeledList>
         </Section>
       </Stack.Item>
+      {occupant.traumaDoll && (
+        <Stack.Item>
+          <Section
+            title="Анализ повреждений"
+            buttons={<TraumaButtons patient={occupant.patientId} />}
+          >
+            <TraumaDoll
+              snapshot={occupant.traumaDoll}
+              patient={occupant.patientId}
+            />
+          </Section>
+        </Stack.Item>
+      )}
       <Stack.Item>
         <Section title="Текущие операции">
           {occupant.inSurgery ? (
@@ -218,6 +254,118 @@ const OperatingComputerPatient = (_props: unknown) => {
   );
 };
 
+const TheatreVitals = ({
+  occupant,
+  current,
+  history,
+}: {
+  occupant: Occupant;
+  current: VitalSample;
+  history: VitalSample[];
+}) => {
+  const { act } = useBackend<OperatingComputerData>();
+  const baseline = history[0];
+  const elapsed = Math.round((current.time - baseline.time) / 10);
+  const row = (
+    label: string,
+    key:
+      | 'pulse'
+      | 'flowPressure'
+      | 'oxygenDelivery'
+      | 'respiratoryRate'
+      | 'ventilation'
+      | 'saturation',
+    unit: string,
+  ) => {
+    const value = current[key];
+    const before = baseline[key];
+    // Only draw a continuous run of valid readings. A missing signal is not a zero.
+    const points: number[][] = [];
+    for (const sample of history) {
+      const reading = sample[key];
+      if (reading == null) {
+        points.length = 0;
+      } else {
+        points.push([sample.time, reading]);
+      }
+    }
+    const change = value != null && before != null ? value - before : null;
+    return (
+      <LabeledList.Item label={label}>
+        {value == null ? 'Нет сигнала' : `${value} ${unit}`}
+        {points.length > 1 && (
+          <Box inline position="relative" width="6rem" height="1rem" ml={1}>
+            <Chart.Line
+              fillPositionedParent
+              data={points}
+              rangeX={[baseline.time, current.time]}
+              rangeY={[
+                0,
+                Math.max(
+                  key === 'pulse' ? 150 : key === 'respiratoryRate' ? 40 : 100,
+                  ...points.map((point) => point[1]),
+                ),
+              ]}
+              strokeColor="#61c9bc"
+            />
+          </Box>
+        )}
+        {!!elapsed && change !== null && (
+          <Box inline ml={1} color="label">
+            {change === 0
+              ? 'без изменений'
+              : `${change > 0 ? '+' : ''}${change} ${unit}`}
+          </Box>
+        )}
+      </LabeledList.Item>
+    );
+  };
+  return (
+    <>
+      <LabeledList.Item label="Состояние органов">
+        {occupant.condition}
+      </LabeledList.Item>
+      {occupant.cardiacAdvice && (
+        <LabeledList.Item label="Ритм">
+          <Box color="average">{occupant.cardiacAdvice}</Box>
+        </LabeledList.Item>
+      )}
+      <LabeledList.Item label="Динамика">
+        {elapsed ? `За последние ${elapsed} с` : 'Первое измерение'}
+      </LabeledList.Item>
+      {row('Пульс', 'pulse', 'уд/мин')}
+      {row('Перфузия', 'flowPressure', '%')}
+      {row(current.deliveryLabel, 'oxygenDelivery', '%')}
+      {current.respiratoryRate != null && (
+        <>
+          {row('Самостоятельное дыхание', 'respiratoryRate', '/мин')}
+          {row('Вентиляция', 'ventilation', '%')}
+          {row(current.saturationLabel || 'Насыщение', 'saturation', '%')}
+          <LabeledList.Item label="Аппаратная вентиляция">
+            <Button
+              selected={!!occupant.ventilating}
+              disabled={!occupant.ventilating && !!occupant.ventilatorBlocker}
+              onClick={() =>
+                act('ventilator', {
+                  patient: occupant.patientId,
+                })
+              }
+            >
+              {occupant.ventilating ? 'Остановить ИВЛ' : 'Начать ИВЛ'}
+            </Button>
+            {occupant.ventilatorBlocker || occupant.gasSupply}
+          </LabeledList.Item>
+        </>
+      )}
+      {occupant.drain && (
+        <LabeledList.Item label="Грудной дренаж">
+          {occupant.drain}
+        </LabeledList.Item>
+      )}
+    </>
+  );
+};
+
 const OperatingComputerUnoccupied = () => {
   return (
     <Stack fill>
@@ -240,7 +388,8 @@ type OptionsData = {
 };
 
 const OperatingComputerOptions = (_props: unknown) => {
-  const { act, data } = useBackend<OptionsData>();
+  const { act, data } = useBackend<OptionsData & OperatingComputerData>();
+  const field = !!data.occupant.current;
   const { verbose, health, healthAlarm, oxy, oxyAlarm, crit } = data;
   return (
     <LabeledList>
@@ -262,10 +411,12 @@ const OperatingComputerOptions = (_props: unknown) => {
           {health ? 'Включено' : 'Выключено'}
         </Button>
       </LabeledList.Item>
-      <LabeledList.Item label="Порог оповещения о состоянии">
+      <LabeledList.Item
+        label={field ? 'Порог перфузии, %' : 'Порог оповещения о состоянии'}
+      >
         <Knob
-          bipolar
-          minValue={-100}
+          bipolar={!field}
+          minValue={field ? 0 : -100}
           maxValue={100}
           value={healthAlarm}
           stepPixelSize={5}
@@ -286,10 +437,12 @@ const OperatingComputerOptions = (_props: unknown) => {
           {oxy ? 'Включено' : 'Выключено'}
         </Button>
       </LabeledList.Item>
-      <LabeledList.Item label="Порог оповещения о дыхании">
+      <LabeledList.Item
+        label={field ? 'Порог вентиляции, %' : 'Порог оповещения о дыхании'}
+      >
         <Knob
-          bipolar
-          minValue={-100}
+          bipolar={!field}
+          minValue={field ? 0 : -100}
           maxValue={100}
           value={oxyAlarm}
           stepPixelSize={5}

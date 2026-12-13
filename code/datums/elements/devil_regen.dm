@@ -86,7 +86,7 @@
 			return
 
 	external = new external(human, ORGAN_MANIPULATION_DEFAULT)
-	human.heal_overall_damage(devil.rank.regen_amount, devil.rank.regen_amount)
+	human.regenerate_tissue(devil.rank.regen_amount, devil.rank.regen_amount)
 	human.CureBlind()
 	human.AdjustEyeBlind(-devil.rank.regen_amount)
 	playsound(get_turf(human), pick(sounds), 50, FALSE, 0)

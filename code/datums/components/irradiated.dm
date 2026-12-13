@@ -93,7 +93,10 @@
 
 	SEND_SIGNAL(parent, COMSIG_IRRADIATED_PROCESS, seconds_per_tick, beginning_of_irradiation)
 
-	if(should_halt_effects(parent))
+	// A radiation-healing species can clear the exposure while handling the signal.
+	if(QDELETED(src) || QDELETED(human_parent))
+		return PROCESS_KILL
+	if(should_halt_effects(human_parent))
 		return
 
 	if(human_parent.stat != DEAD)

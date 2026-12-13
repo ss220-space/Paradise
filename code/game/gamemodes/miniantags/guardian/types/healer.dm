@@ -60,7 +60,7 @@
 			changeNext_move(CLICK_CD_MELEE)
 			if(heal_cooldown <= world.time && !stat)
 				var/update = NONE
-				update |= c_target.heal_overall_damage(5, 5, updating_health = FALSE, affect_robotic = TRUE)
+				update |= c_target.regenerate_tissue(5, 5, updating_health = FALSE, affect_robotic = TRUE)
 				update |= c_target.heal_damages(tox = 5, oxy = 5, clone = 5, brain = 5, updating_health = FALSE)
 				if(update)
 					c_target.updatehealth()

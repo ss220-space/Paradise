@@ -20,6 +20,12 @@ export function loadMappings(
 
     map[name] = url;
 
+    if (name === 'trauma-atlas.png') {
+      document.documentElement.style.setProperty(
+        '--trauma-atlas',
+        `url(${JSON.stringify(url)})`,
+      );
+    }
     if (ext === 'css') {
       Byond.loadCss(url);
     }

@@ -387,6 +387,7 @@ GLOBAL_DATUM_INIT(event_logger, /datum/event_logger, new())
 /datum/event_logger/ui_assets(mob/user)
 	return list(
 		get_asset_datum(/datum/asset/simple/chat_dark),
+		get_asset_datum(/datum/asset/simple/trauma_doll),
 	)
 
 /datum/event_logger/ui_interact(mob/user, datum/tgui/ui)

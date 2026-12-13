@@ -47,7 +47,7 @@
 		qdel(src)
 		return
 	var/update = NONE
-	update |= human.heal_overall_damage(2.5, 2.5, updating_health = FALSE, affect_robotic = TRUE)
+	update |= human.regenerate_tissue(2.5, 2.5, updating_health = FALSE, affect_robotic = TRUE)
 	update |= human.heal_damages(tox = 2, oxy = 5, updating_health = FALSE)
 	update |= human.adjustCloneLoss(-2.5, FALSE)
 	update |= human.setStaminaLoss(0, FALSE)
@@ -93,7 +93,7 @@
 	return ..()
 
 /datum/status_effect/shadow_mend/tick(seconds_between_ticks)
-	owner.heal_overall_damage(15, 15)
+	owner.regenerate_tissue(15, 15)
 
 /datum/status_effect/shadow_mend/on_remove()
 	owner.visible_message(span_warning("Фиолетовый свет вокруг [owner] становится чёрным!"), span_warning("Щупальца вокруг вас сжимаются и забирают свою цену..."))
@@ -117,7 +117,7 @@
 /datum/status_effect/shadow_empower/tick(seconds_between_ticks)
 	if(ishuman(owner) && owner.stat != DEAD)
 		var/mob/living/carbon/human/human = owner
-		human.heal_overall_damage(1,1)
+		human.regenerate_tissue(1,1)
 		human.adjustToxLoss(-0.5)
 		human.adjustBrainLoss(-1)
 		human.adjustCloneLoss(-0.5)
@@ -244,7 +244,7 @@
 			s_owner.adjustHealth(-heal_amount)
 		else
 			var/update = NONE
-			update |= owner.heal_overall_damage(heal_amount, heal_amount, updating_health = FALSE)
+			update |= owner.regenerate_tissue(heal_amount, heal_amount, updating_health = FALSE)
 			update |= owner.heal_damage_type(heal_amount, OXY, FALSE)
 			if(update)
 				owner.updatehealth("banana_power")
@@ -277,7 +277,7 @@
 
 /datum/status_effect/hippocraticOath/on_apply()
 	var/static/list/organ_healing = list(
-		"brain" = 1.4,
+		INTERNAL_ORGAN_BRAIN = 1.4,
 	)
 
 	aura_healing = owner.AddComponent( \
@@ -357,7 +357,7 @@
 			if(itemUser.health < itemUser.maxHealth)
 				new /obj/effect/temp_visual/heal(get_turf(itemUser), "#375637")
 			var/update = NONE
-			update |= itemUser.heal_overall_damage(1.5, 1.5, updating_health = FALSE)
+			update |= itemUser.regenerate_tissue(1.5, 1.5, updating_health = FALSE)
 			update |= itemUser.heal_damages(tox = 1.5, oxy = 1.5, clone = 0.5, stamina = 1.5, brain = 1.5, updating_health = FALSE)
 			if(update)
 				owner.updatehealth("Hippocratic Oath")
@@ -379,7 +379,7 @@
 		var/mob/living/carbon/human/human_owner = owner
 		human_owner.add_fracture_ignore_trait(src)
 
-	owner.heal_overall_damage(25, 25, affect_robotic = TRUE)
+	owner.regenerate_tissue(25, 25, affect_robotic = TRUE)
 	owner.remove_CC()
 	owner.set_bodytemperature(owner.get_body_temp_normal(apply_change = FALSE))
 	if(!ishuman(owner))
@@ -447,7 +447,7 @@
 		var/blood_restore = 30 * length(active_instances)
 		var/update = NONE
 
-		update |= owner.heal_overall_damage(heal_amount, heal_amount, updating_health = FALSE)
+		update |= owner.regenerate_tissue(heal_amount, heal_amount, updating_health = FALSE)
 		update |= owner.heal_damage_type(heal_amount, OXY, FALSE)
 
 		if(update)
@@ -599,7 +599,7 @@
 	alert_type = null
 
 /datum/status_effect/terror/regeneration/tick(seconds_between_ticks)
-	owner.adjustBruteLoss(-6)
+	owner.regenerate_tissue(6)
 
 /datum/status_effect/terror/food_regen
 	id = "terror_food_regen"
@@ -607,7 +607,7 @@
 	alert_type = null
 
 /datum/status_effect/terror/food_regen/tick(seconds_between_ticks)
-	owner.adjustBruteLoss(-(owner.maxHealth/20))
+	owner.regenerate_tissue(owner.maxHealth / 20)
 
 /datum/status_effect/hope
 	id = "hope"
@@ -620,16 +620,19 @@
 	icon_state = "hope"
 
 /datum/status_effect/hope/tick(seconds_between_ticks)
-	if(owner.stat == DEAD || owner.health <= HEALTH_THRESHOLD_DEAD) // No dead healing, or healing in dead crit
+	var/mob/living/carbon/human/patient = owner
+	var/field = istype(patient) && patient.uses_field_trauma()
+	if(owner.stat == DEAD || (!field && owner.health <= HEALTH_THRESHOLD_DEAD))
 		return
-	if(owner.health > 50)
+	var/band = field ? patient.field_condition_band() : 0
+	if(field ? band < 2 : owner.health > 50)
 		if(prob(0.5))
 			hope_message()
 		return
-	var/heal_multiplier = min(3, ((50 - owner.health) / 50 + 1)) // 1 hp at 50 health, 2 at 0, 3 at -50
+	var/heal_multiplier = field ? (band - 1) : min(3, (50 - owner.health) / 50 + 1)
 	var/update = NONE
-	update |= owner.heal_overall_damage(heal_multiplier * 0.5, heal_multiplier * 0.5, updating_health = FALSE)
-	update |= owner.heal_damage_type(heal_multiplier, OXY, FALSE)
+	update |= owner.regenerate_tissue(heal_multiplier * 0.5, heal_multiplier * 0.5, updating_health = FALSE)
+	update |= owner.relieve_hypoxia(heal_multiplier, FALSE)
 	if(update)
 		owner.updatehealth("hope")
 	if(prob(heal_multiplier * 2))
@@ -794,16 +797,19 @@
 	alert_type = null
 
 /datum/status_effect/dragon_strength/tick(seconds_between_ticks)
-	if(owner.stat == DEAD || owner.health <= HEALTH_THRESHOLD_DEAD) // No dead healing, or healing in dead crit
+	var/mob/living/carbon/human/patient = owner
+	var/field = istype(patient) && patient.uses_field_trauma()
+	if(owner.stat == DEAD || (!field && owner.health <= HEALTH_THRESHOLD_DEAD))
 		return
-	if(owner.health > 30)
+	var/band = field ? patient.field_condition_band() : 0
+	if(field ? band < 2 : owner.health > 30)
 		if(prob(2))
 			war_message()
 		return
-	var/heal_multiplier = min(3, ((40 - owner.health) / 50 + 1)) // 1 hp at 40 health, 2 at -10, 3 at -60
+	var/heal_multiplier = field ? (band - 1) : min(3, (40 - owner.health) / 50 + 1)
 	var/update = NONE
-	update |= owner.heal_overall_damage(heal_multiplier * 0.5, heal_multiplier * 0.5, updating_health = FALSE)
-	update |= owner.heal_damage_type(heal_multiplier, OXY, FALSE)
+	update |= owner.regenerate_tissue(heal_multiplier * 0.5, heal_multiplier * 0.5, updating_health = FALSE)
+	update |= owner.relieve_hypoxia(heal_multiplier, FALSE)
 	if(update)
 		owner.updatehealth("dragon strength")
 	if(prob(5))
@@ -877,7 +883,7 @@
 			return
 	if(owner.stat != DEAD)
 		var/update = NONE
-		update |= owner.heal_overall_damage(3, 3, updating_health = FALSE)
+		update |= owner.regenerate_tissue(3, 3, updating_health = FALSE)
 		update |= owner.heal_damage_type(25, STAMINA, FALSE)
 		if(update)
 			owner.updatehealth("drill_payback")
@@ -1036,7 +1042,7 @@
 
 /datum/status_effect/adrenaline/prototype/tick(seconds_between_ticks)
 	var/update = NONE
-	update |= owner.heal_overall_damage(heal_amount, heal_amount, updating_health = FALSE)
+	update |= owner.regenerate_tissue(heal_amount, heal_amount, updating_health = FALSE)
 	if(update)
 		owner.updatehealth("adrenaline")
 
@@ -1054,7 +1060,7 @@
 
 /datum/status_effect/heal/tick(seconds_between_ticks)
 	var/update = NONE
-	update |= owner.heal_overall_damage(heal_amount, heal_amount, updating_health = FALSE)
+	update |= owner.regenerate_tissue(heal_amount, heal_amount, updating_health = FALSE)
 	if(update)
 		owner.updatehealth("heal")
 

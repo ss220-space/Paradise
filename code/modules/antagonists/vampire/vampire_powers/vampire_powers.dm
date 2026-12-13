@@ -135,7 +135,7 @@
 
 	for(var/i in 1 to 5)
 		var/update = NONE
-		update |= user.heal_overall_damage(2 * rejuv_bonus, 2 * rejuv_bonus, updating_health = FALSE, affect_robotic = TRUE)
+		update |= user.regenerate_tissue(2 * rejuv_bonus, 2 * rejuv_bonus, updating_health = FALSE, affect_robotic = TRUE)
 		update |= user.heal_damages(tox = 2 * rejuv_bonus, oxy = 5 * rejuv_bonus, updating_health = FALSE)
 		if(update)
 			user.updatehealth()
@@ -150,7 +150,10 @@
 		return rejuv_multiplier
 
 	if(subclass?.improved_rejuv_healing)
-		rejuv_multiplier = clamp((100 - owner.current.health) / 20, 1, 5) // brute and burn healing between 5 and 50
+		var/mob/living/carbon/human/patient = owner.current
+		if(istype(patient) && patient.uses_field_trauma())
+			return 1 + patient.field_condition_band()
+		rejuv_multiplier = clamp((100 - owner.current.health) / 20, 1, 5)
 		return rejuv_multiplier
 
 	return 1
@@ -474,7 +477,7 @@
 		return
 	if(victim.mind.has_antag_datum(/datum/antagonist/vampire) || victim.mind.special_role == SPECIAL_ROLE_VAMPIRE || victim.mind.special_role == SPECIAL_ROLE_VAMPIRE_THRALL)
 		victim.visible_message(span_notice("[victim] выгляд[PLUR_IT_YAT(victim)] посвежевшим!"))
-		victim.heal_overall_damage(60, 60, affect_robotic = TRUE)
+		victim.regenerate_tissue(60, 60, affect_robotic = TRUE)
 		for(var/obj/item/organ/external/bodypart as anything in victim.bodyparts)
 			if(prob(25))
 				bodypart.mend_fracture()

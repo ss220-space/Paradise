@@ -153,8 +153,8 @@
 /datum/surgery/intermediate/open_cavity/extract/robotic
 	requires_organic_bodypart = FALSE
 
-/datum/surgery_step/cavity/proc/get_max_wclass(obj/item/organ/external/affected)
-	switch(affected.limb_zone)
+/obj/item/organ/external/proc/cavity_capacity()
+	switch(limb_zone)
 		if(BODY_ZONE_HEAD)
 			return WEIGHT_CLASS_TINY
 		if(BODY_ZONE_CHEST)
@@ -173,17 +173,17 @@
 			return "брюшную"
 	return ""
 
-/datum/surgery_step/cavity/proc/get_item_inside(obj/item/organ/external/affected)
-	var/obj/item/extracting
-	for(var/obj/item/I in affected.contents)
-		if(!is_organ(I))
-			extracting = I
-			break
+/obj/item/organ/external/proc/cavity_item()
+	if(hidden)
+		return hidden
+	for(var/obj/item/item in contents)
+		if(!is_organ(item) && item != vessel_clamp(TRUE) && item != vessel_clamp(FALSE) && !(item in embedded_objects))
+			return item
 
-	if(!extracting && affected.hidden)
-		extracting = affected.hidden
-
-	return extracting
+/obj/item/organ/external/proc/can_hide_item(obj/item/tool)
+	if(!tool || tool.w_class > cavity_capacity() || is_organ(tool) || tool.tool_behaviour || HAS_TRAIT(tool, TRAIT_SURGICAL))
+		return FALSE
+	return !istype(tool, /obj/item/robot_parts) && !istype(tool, /obj/item/stack/medical) && !istype(tool, /obj/item/stack/nanopaste)
 
 /datum/surgery_step/cavity/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
@@ -272,16 +272,8 @@
 	return ..()
 
 /datum/surgery_step/cavity/remove_item/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
-	var/obj/item/extracting
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-
-	for(var/obj/item/I in affected.contents)
-		if(!is_organ(I))
-			extracting = I
-			break
-
-	if(!extracting && affected.hidden)
-		extracting = affected.hidden
+	var/obj/item/extracting = affected.cavity_item()
 
 	if(!extracting)
 		to_chat(user, span_warning("Вы ничего не находите в [affected.declent_ru(GENITIVE)] [target]."))
@@ -339,7 +331,7 @@
 /datum/surgery_step/cavity/place_item/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 
-	var/can_fit = !affected.hidden && tool.w_class <= get_max_wclass(affected)
+	var/can_fit = !affected.cavity_item() && tool.w_class <= affected.cavity_capacity()
 	if(!can_fit)
 		to_chat(user, span_warning("[DECLENT_RU_CAP(tool, NOMINATIVE)] не помест[PLUR_IT_YAT(tool)]ся внутри [affected.declent_ru(GENITIVE)]!"))
 		return SURGERY_BEGINSTEP_SKIP
@@ -353,7 +345,7 @@
 
 /datum/surgery_step/cavity/place_item/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
-	if(get_item_inside(affected))
+	if(affected.cavity_item())
 		user.balloon_alert(user, "в полости что-то есть!")
 		return SURGERY_STEP_CONTINUE
 
@@ -361,7 +353,7 @@
 		span_notice("[user] помеща[PLUR_ET_YUT(user)] [tool.declent_ru(ACCUSATIVE)] в [get_cavity(affected)] полость [target]."),
 		span_notice("Вы помещаете [tool.declent_ru(ACCUSATIVE)] в [get_cavity(affected)] полость [target].")
 	)
-	if((tool.w_class > get_max_wclass(affected) / 2 && prob(50) && !affected.is_robotic()))
+	if((tool.w_class > affected.cavity_capacity() / 2 && prob(50) && !affected.is_robotic()))
 		user.visible_message(
 			span_warning("[user] разрыва[PLUR_ET_YUT(user)] кровеносные сосуды в [affected.declent_ru(PREPOSITIONAL)] [target], пытаясь засунуть [tool.declent_ru(ACCUSATIVE)] в полость!"),
 			span_danger("Вы разрываете кровеносные сосуды в [affected.declent_ru(PREPOSITIONAL)] [target], пытаясь засунуть [tool.declent_ru(ACCUSATIVE)] в полость!"),

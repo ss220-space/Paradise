@@ -528,77 +528,17 @@
 	cut_overlay(zap_appearance)
 
 /mob/living/carbon/human/Topic(href, href_list)
-	if(in_range(src, usr) && !usr.incapacitated && !HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
-
-		if(href_list["embedded_object"])
-			var/obj/item/organ/external/bodypart = locateUID(href_list["embedded_limb"])
-
-			if(QDELETED(bodypart) || bodypart.owner != src || !LAZYLEN(bodypart.embedded_objects))
-				return
-
-			var/obj/item/thing = locateUID(href_list["embedded_object"])
-			if(QDELETED(thing) || thing.loc != bodypart) // no item, no limb, or item is not in limb or in the person anymore
-				return
-
-			var/time_taken = thing.embedded_unsafe_removal_time * thing.w_class
-
-			usr.visible_message(
-				span_warning("[usr] пыта[PLUR_ET_YUT(usr)]ся извлечь [thing.declent_ru(ACCUSATIVE)] из [GLOB.body_zone[bodypart.limb_zone][GENITIVE]]."),
-				span_warning("Вы пытаетесь извлечь [thing.declent_ru(ACCUSATIVE)] из [GLOB.body_zone[bodypart.limb_zone][GENITIVE]]."),
-			)
-
-			if(do_after(usr, time_taken, src))
-				if(QDELETED(thing) || QDELETED(bodypart) || bodypart.owner != src || thing.loc != bodypart || !LAZYIN(bodypart.embedded_objects, thing))
-					return
-				bodypart.remove_embedded_object(thing)
-				apply_damage(thing.embedded_unsafe_removal_pain_multiplier * thing.w_class, def_zone = bodypart)	//It hurts to rip it out, get surgery you dingus.
-				usr.put_in_hands(thing)
-				if(ishuman(usr))
-					var/mob/living/carbon/human/h_user = usr
-					if(h_user.has_pain())
-						h_user.emote("scream")
-				usr.visible_message(
-					span_warning("[usr] с усилием извлека[PLUR_ET_YUT(usr)] [thing.declent_ru(ACCUSATIVE)] из [GLOB.body_zone[bodypart.limb_zone][GENITIVE]]!"),
-					span_notice("Вы успешно извлекаете [thing.declent_ru(ACCUSATIVE)] из [GLOB.body_zone[bodypart.limb_zone][GENITIVE]]."),
-				)
+	if(href_list["doll_window"] || href_list["doll_limb"])
+		if(!ishuman(usr))
 			return
-
-		if(href_list["tourniquet_object"])
-			var/obj/item/organ/external/bodypart = locateUID(href_list["limb"])
-			if(QDELETED(bodypart) || !bodypart.tourniquet)
-				return
-			bodypart.tourniquet.remove_from_bodypart(usr)
+		var/mob/living/carbon/human/viewer = usr
+		var/datum/trauma_doll_watch/watch = viewer.trauma_watch
+		if(href_list["doll_window"])
+			if(watch?.patient == src && watch.UID() == href_list["doll_window"])
+				watch.ui_interact(viewer)
 			return
-
-		if(href_list["open_fracture_limb"])
-			var/obj/item/organ/external/bodypart = locateUID(href_list["open_fracture_limb"])
-			if(QDELETED(bodypart) || bodypart.owner != src || bodypart.fracture != FRACTURE_TYPE_OPEN)
-				return
-			GET_SKILL_LEVEL(usr, /datum/skill/medical/heal, heal_skill_level)
-			if(heal_skill_level < SKILL_LEVEL_BEGINNER)
-				balloon_alert(usr, "проблема с навыками")
-				return
-			// level 2 - 20%, levl 3 - 40%, level 4 - 60%, level 5 - 80%, level 6,7 - 100%
-			var/reattach_chance = min(100, 20 * (heal_skill_level - SKILL_LEVEL_NONE))
-			if(usr != src) // double chance
-				reattach_chance = min(100, reattach_chance * 2)
-			if(!do_after(usr, 10 SECONDS, src, max_interact_count = 1))
-				return
-			if(QDELETED(bodypart) || bodypart.owner != src || bodypart.fracture != FRACTURE_TYPE_OPEN)
-				return
-			bodypart.owner.emote("scream")
-			if(prob(reattach_chance)) //success
-				bodypart.fracture = FRACTURE_TYPE_CLOSED
-				bodypart.broken_description = bodypart.fracture.description
-				bodypart.fracture_recovery = 0
-				balloon_alert(usr, "кость вправлена")
-				return
-			bodypart.owner.custom_pain("Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)] горит огнем!")
-			bodypart.external_receive_damage(brute = bodypart.fracture.reattach_fail_damage)
-			if(!bodypart.has_arterial_bleeding())
-				bodypart.bleeding_amount = min(bodypart.bleeding_amount + 1, bodypart.max_bleeding_amount)
-				add_bleeding_bodypart(bodypart)
-			return
+		treat_from_doll(viewer, href_list["doll_limb"], href_list["doll_target"], watch?.patient == src ? watch.clinical : FALSE)
+		return
 
 	if(href_list["criminal"])
 		if(hasHUD(usr, EXAMINE_HUD_SECURITY_WRITE))
@@ -992,42 +932,10 @@
 		dna.real_name = name
 	return name
 
-GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверить пульс", VERB_CATEGORY_HIDDEN)
-	var/self = 0
-
-	if(!isliving(usr) || usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Оценить состояние", VERB_CATEGORY_HIDDEN)
+	if(!isliving(usr) || usr.incapacitated || usr.is_blind() || !usr.Adjacent(src) || !IsReachableBy(usr))
 		return
-
-	if(usr == src)
-		self = 1
-	if(!self)
-		usr.visible_message(
-			span_notice("[usr] склоня[PLUR_ET_YUT(usr)]ся над [declent_ru(INSTRUMENTAL)], нащупыва[PLUR_ET_YUT(usr)] у н[GEND_HIS_HER(src)] артерию и замира[PLUR_ET_YUT(usr)], будто бы что-то считая."),
-			ignored_mobs = usr
-		)
-		balloon_alert(usr, "обнаружение пульса...")
-	else
-		usr.visible_message(
-			span_notice("[usr] прижима[PLUR_ET_YUT(usr)] пальцы к артерии и замира[PLUR_ET_YUT(usr)], будто бы что-то считая."),
-			ignored_mobs = usr
-		)
-		balloon_alert(usr, "обнаружение пульса...")
-
-	sleep(10) // so balloon_alerts won't overlap each other
-	if(uses_field_trauma() ? handle_pulse(0) : pulse)
-		balloon_alert(usr, "пульс есть, измерение...")
-	else
-		balloon_alert(usr, "пульса нет!")//it is REALLY UNLIKELY that a dead person would check his
-
-		return
-
-	var/time = world.time
-	sleep(60)
-	if(usr.l_move_time >= time)	//checks if our mob has moved during the sleep()
-		balloon_alert(usr, "вы подвинулись во время измерения!")
-	else
-		to_chat(usr, span_notice("[self ? "Ваш пульс" : "Пульс [declent_ru(ACCUSATIVE)]"] – [src.get_pulse(GETPULSE_HAND)]."))
-		balloon_alert(usr, "пульс замерен")
+	to_chat(usr, boxed_message("<b>[html_encode(name)]</b> · [inspection_summary(FALSE, FALSE)]<br>[external_trauma_doll(usr)]"))
 
 /**
  * Set up DNA and species.
@@ -1084,6 +992,7 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 		return
 
 	var/datum/species/oldspecies = dna.species
+	var/retain_field_injuries = retain_damage && uses_field_trauma()
 
 	if(oldspecies)
 		if(oldspecies.language)
@@ -1100,6 +1009,11 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 		oldspecies.on_species_loss(src)
 
 	dna.species = new new_species()
+	if(!retain_damage && !transformation && dna.species.supports_field_trauma)
+		var/previous_normal = oldspecies ? oldspecies.bodytemp_normal : BODYTEMP_NORMAL
+		if(previous_normal != dna.species.bodytemp_normal && coretemperature == previous_normal && bodytemperature == previous_normal)
+			set_coretemperature(dna.species.bodytemp_normal)
+			bodytemperature = dna.species.bodytemp_normal
 
 	tail = (save_appearance && oldspecies) ? oldspecies.tail : dna.species.tail
 
@@ -1166,6 +1080,7 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 		old_bodyparts = bodyparts_by_name.Copy()
 
 	if(retain_damage)
+		retain_field_injuries = retain_field_injuries && uses_field_trauma()
 		/// Create a list of body parts which are damaged by burn or brute and save them to apply after new organs are generated. First we just handle external organs.
 		var/bodypart_damages = list()
 		// /Loop through all external organs and save the damage states for brute and burn
@@ -1175,6 +1090,9 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 			stats["brute"] = bodypart.brute_dam
 			stats["burn"] = bodypart.burn_dam
 			stats["status"] = bodypart.status
+			if(retain_field_injuries && !bodypart.is_robotic() && dna.species.has_limbs[bodypart.limb_zone] && !(bodypart.limb_zone in missing_bodyparts))
+				stats["field"] = bodypart.save_field_injuries()
+				stats["fracture"] = bodypart.fracture
 			bodypart_damages += list(stats)
 
 		//Now we do the same for internal organs via the same proceedure.
@@ -1184,6 +1102,8 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 			stats["slot"] = organ.slot
 			stats["damage"] = organ.damage
 			stats["status"] = organ.status
+			if(retain_field_injuries && !organ.is_robotic())
+				stats["field"] = organ.save_field_injuries()
 			internal_damages += list(stats)
 
 		//Create the new organs for the species change
@@ -1196,26 +1116,29 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 				if(bodypart.limb_zone == stats["zone"])
 					var/brute_dmg = stats["brute"]
 					var/burn_dmg = stats["burn"]
-					if(brute_dmg || burn_dmg)
+					if(!stats["field"] && (brute_dmg || burn_dmg))
 						var/brute_was = bodypart.brute_dam
 						var/burn_was = bodypart.burn_dam
-						bodypart.external_receive_damage(brute_dmg, burn_dmg, forced = TRUE, updating_health = FALSE, silent = TRUE)
+						bodypart.external_receive_damage(brute_dmg, burn_dmg, forced = TRUE, updating_health = FALSE, silent = TRUE, transferred = uses_crystal_trauma() || uses_machine_trauma())
 						if(bodypart.brute_dam != brute_was || bodypart.burn_dam != burn_was)
 							should_update_health = TRUE
 					var/status = stats["status"]
 					if(status & ORGAN_INT_BLEED)
 						bodypart.internal_bleeding(silent = TRUE)
 					if(status & ORGAN_BROKEN)
-						bodypart.fracture(silent = TRUE)
+						bodypart.fracture(silent = TRUE, new_fracture = stats["fracture"] || FRACTURE_TYPE_CLOSED)
 					if(status & ORGAN_SPLINTED)
 						bodypart.apply_splint()
 					if(status & ORGAN_DEAD)
 						bodypart.necrotize(silent = TRUE)
 					if(status & ORGAN_MUTATED)
 						bodypart.mutate(silent = TRUE)
+					if(stats["field"])
+						// Fracture and internal bleeding setup reset their recovery clocks.
+						bodypart.restore_field_injuries(stats["field"])
 					break
 
-		if(should_update_health)
+		if(should_update_health && !retain_field_injuries)
 			updatehealth("set_species damage retain")
 
 		for(var/obj/item/organ/internal/organ as anything in internal_organs)
@@ -1226,7 +1149,17 @@ GAME_VERB_SRC(/mob/living/carbon/human, check_pulse, view(1), "Проверит�
 						organ.internal_receive_damage(damage, silent = TRUE)
 					if(stats["status"] & ORGAN_DEAD)
 						organ.necrotize(silent = TRUE)
+					if(stats["field"] && !organ.is_robotic())
+						organ.restore_field_injuries(stats["field"])
 					break
+		if(retain_field_injuries)
+			recalculate_limbs_status()
+			sync_field_arrest()
+			updatehealth("retained field injuries")
+		else if(uses_crystal_trauma())
+			var/datum/species/nucleation/species = dna.species
+			species.update_core_light(src)
+			updatehealth("retained crystal injuries")
 
 	else
 		dna.species.create_organs(src, missing_bodyparts, additional_organs)
@@ -1573,7 +1506,9 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 		if(!field_trauma || (lungs && !lungs.is_dead() && cpr_airway_accessible() && target_human.cpr_airway_accessible()))
 			if(field_trauma)
 				var/turf/location = get_turf(src)
-				lungs.sample_field_atmosphere(target_human, location?.get_air(), assisted = TRUE)
+				// Do not replace a ventilator's gas sample with the rescuer's room air.
+				if(world.time - target_human.last_assisted_breath >= 6 SECONDS || target_human.assisted_breath_rate < 15)
+					lungs.sample_field_atmosphere(target_human, location?.get_air(), assisted = TRUE)
 			else
 				target_human.heal_damage_type(15 + cpr_power * 5, OXY)
 				target_human.SetLoseBreath(0)
@@ -1848,6 +1783,8 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 
 /mob/living/carbon/human/proc/try_update_nutrition_level()
 	update_nutrition_hud()
+	if(uses_machine_trauma() && (nutrition <= 0 || stat == UNCONSCIOUS))
+		updatehealth("IPC charge")
 
 	// If nutrition still in current level thresholds we do nothing
 	if(current_nutrition_level && \

@@ -26,6 +26,7 @@ import {
 } from './constants';
 import { canPageAcceptType, createMessage, isSameMessage } from './model';
 import { highlightNode, linkifyNode } from './replaceInTextNode';
+import { bindTraumaDoll } from './traumaDoll';
 
 const logger = createLogger('chatRenderer');
 
@@ -465,6 +466,9 @@ class ChatRenderer {
         // Payload is HTML
         else if (message.html) {
           node.innerHTML = message.html;
+          if (message.html.includes('TraumaDoll__body')) {
+            bindTraumaDoll(node);
+          }
         } else {
           logger.error('Error: message is missing text payload', message);
         }

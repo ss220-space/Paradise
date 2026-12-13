@@ -96,6 +96,11 @@
 
 	var/breath_noise = "steady in- and exhalation"
 
+	var/pulmonary_contusion = 0
+	var/contusion_swelling = 0
+	/// Local reserve delivered by inhalation. Treatment advances on the organ's physiology clock.
+	var/inhaled_pneumalin = 0
+
 /obj/item/organ/internal/lungs/get_ru_names()
 	return alist(
 		NOMINATIVE = "лёгкие человека",
@@ -248,7 +253,7 @@
 		return
 
 /// Handles oxygen breathing. Always called by things that need o2, no matter what
-/obj/item/organ/internal/lungs/proc/breathe_oxygen(mob/living/carbon/breather, datum/gas_mixture/breath, o2_pp, old_o2_pp)
+/obj/item/organ/internal/lungs/proc/breathe_oxygen(mob/living/carbon/breather, datum/gas_mixture/breath, o2_pp, old_o2_pp, assisted = FALSE)
 	if(o2_pp < safe_oxygen_min && !HAS_TRAIT(breather, TRAIT_NO_BREATHLESS_DAMAGE))
 		// Not safe to check the old pp because of can_breath_vacuum
 		breather.throw_alert(ALERT_NOT_ENOUGH_OXYGEN, /atom/movable/screen/alert/not_enough_oxy)
@@ -266,7 +271,7 @@
 
 	breathe_gas_volume(breath, /datum/gas/oxygen, /datum/gas/carbon_dioxide)
 	// Heal mob if not in crit.
-	if(breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
+	if(!assisted && breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
 		breather.heal_damage_type(HUMAN_MAX_OXYLOSS, OXY)
 
 /// Maximum Oxygen effects. "Too much O2!"
@@ -298,7 +303,7 @@
 		breather.reagents.add_reagent(/datum/reagent/pluoxium, max(0, 1 - existing))
 
 /// If the lungs need Nitrogen to breathe properly, N2 is exchanged with CO2.
-/obj/item/organ/internal/lungs/proc/breathe_nitro(mob/living/carbon/breather, datum/gas_mixture/breath, nitro_pp, old_nitro_pp)
+/obj/item/organ/internal/lungs/proc/breathe_nitro(mob/living/carbon/breather, datum/gas_mixture/breath, nitro_pp, old_nitro_pp, assisted = FALSE)
 	if(nitro_pp < safe_nitro_min && !HAS_TRAIT(breather, TRAIT_NO_BREATHLESS_DAMAGE))
 		// Suffocation side-effects.
 		// Not safe to check the old pp because of can_breath_vacuum
@@ -316,7 +321,7 @@
 	// Inhale N2, exhale equivalent amount of CO2. Look ma, sideways breathing!
 	breathe_gas_volume(breath, /datum/gas/nitrogen, /datum/gas/carbon_dioxide)
 	// Heal mob if not in crit.
-	if(breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
+	if(!assisted && breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
 		breather.heal_damage_type(HUMAN_MAX_OXYLOSS, OXY)
 
 /// Maximum CO2 effects. "Too much CO2!"
@@ -358,7 +363,7 @@
 	breather.clear_alert(ALERT_TOO_MUCH_CO2)
 
 /// If the lungs need Plasma to breathe properly, Plasma is exchanged with CO2.
-/obj/item/organ/internal/lungs/proc/breathe_plasma(mob/living/carbon/breather, datum/gas_mixture/breath, plasma_pp, old_plasma_pp)
+/obj/item/organ/internal/lungs/proc/breathe_plasma(mob/living/carbon/breather, datum/gas_mixture/breath, plasma_pp, old_plasma_pp, assisted = FALSE)
 	// Suffocation side-effects.
 	if(plasma_pp < safe_plasma_min && !HAS_TRAIT(breather, TRAIT_NO_BREATHLESS_DAMAGE))
 		// Could check old_plasma_pp but vacuum breathing hates me
@@ -376,7 +381,7 @@
 	// Inhale Plasma, exhale equivalent amount of CO2.
 	breathe_gas_volume(breath, /datum/gas/plasma, /datum/gas/carbon_dioxide)
 	// Heal mob if not in crit.
-	if(breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
+	if(!assisted && breather.health >= HEALTH_THRESHOLD_CRIT && breather.getOxyLoss())
 		breather.heal_damage_type(HUMAN_MAX_OXYLOSS, OXY)
 
 /// Maximum Plasma effects. "Too much Plasma!"
@@ -652,8 +657,9 @@
  * Arguments:
  * * breath: A gas mixture to test, or null.
  * * breather: A carbon mob that is using the lungs to breathe.
+ * * assisted: The physiology tick handles oxygen delivery for a ventilator breath.
  */
-/obj/item/organ/internal/lungs/proc/check_breath(datum/gas_mixture/breath, mob/living/carbon/human/breather)
+/obj/item/organ/internal/lungs/proc/check_breath(datum/gas_mixture/breath, mob/living/carbon/human/breather, assisted = FALSE)
 	if(HAS_TRAIT(breather, TRAIT_GODMODE))
 		breather.failed_last_breath = FALSE
 		breather.clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
@@ -720,7 +726,7 @@
 			partial_pressures -= convert_into // No negative values jeremy
 
 	if(breather.uses_field_trauma() && (has_moles || !breather.AmountLoseBreath()))
-		sample_field_gases(breather, partial_pressures[/datum/gas/oxygen], partial_pressures[/datum/gas/nitrogen], partial_pressures[/datum/gas/plasma], partial_pressures[/datum/gas/carbon_dioxide])
+		sample_field_gases(breather, partial_pressures[/datum/gas/oxygen], partial_pressures[/datum/gas/nitrogen], partial_pressures[/datum/gas/plasma], partial_pressures[/datum/gas/carbon_dioxide], assisted)
 
 	// First, we breathe the stuff that always wants to be processed
 	// This is typically things like o2, stuff the mob needs to live
@@ -728,7 +734,7 @@
 	for(var/breath_id, inhale in breathe_always)
 		var/partial_pressure = partial_pressures[breath_id] || 0
 		var/old_partial_pressure = last_partial_pressures[breath_id] || 0
-		call(src, inhale)(breather, breath, partial_pressure, old_partial_pressure)
+		call(src, inhale)(breather, breath, partial_pressure, old_partial_pressure, assisted)
 
 	// Now we'll handle the callbacks that want to be run conditionally off our current breath
 	for(var/gas_id in breath_moles)
@@ -797,7 +803,7 @@
 	// Mob is suffocating.
 	suffocator.failed_last_breath = TRUE
 	// Give them a chance to notice something is wrong.
-	if(prob(25))
+	if(!suffocator.uses_field_trauma() && prob(25))
 		suffocator.emote("gasp")
 
 	// note: this is where crit damage is handled for mobs that breathe
@@ -918,7 +924,10 @@
 	QDEL_IN(holder, breath_particle.lifespan)
 
 /obj/item/organ/internal/lungs/on_life()
-	if(owner?.uses_field_trauma() && !owner.field_respiratory_rate())
+	if(owner?.uses_field_trauma())
+		// The respiration tick handles all visible signs for this profile.
+		if(is_bruised() && owner.field_respiratory_rate() && prob(4))
+			owner.AdjustLoseBreath(10 SECONDS)
 		return
 	if(germ_level > INFECTION_LEVEL_ONE)
 		if(prob(5))
@@ -952,6 +961,8 @@
 	available = clamp(available, 0, 1)
 	var/co2_excess = safe_co2_max ? clamp(co2_pp / safe_co2_max - 0.5, 0, 1) : 0
 	if(assisted)
+		H.ventilator_tank_active = FALSE
+		H.assisted_breath_rate = initial(H.assisted_breath_rate)
 		H.last_assisted_breath = world.time
 		H.assisted_breath_gas = available
 		H.assisted_co2_excess = co2_excess

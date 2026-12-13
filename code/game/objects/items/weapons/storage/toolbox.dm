@@ -436,7 +436,7 @@
 	)
 
 /obj/item/storage/toolbox/surgery/populate_contents()
-	new /obj/item/stack/medical/bruise_pack/advanced(src)
+	new /obj/item/storage/box/field_kit/trauma(src)
 	new /obj/item/bonesetter(src)
 	new /obj/item/bonegel(src)
 	new /obj/item/scalpel(src)

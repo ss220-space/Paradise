@@ -438,7 +438,6 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 
 /obj/effect/mob_spawn/human/special(mob/living/carbon/human/H)
 	if(!HAS_TRAIT(H, TRAIT_NO_DNA))
-		H.dna.blood_type = pick("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-") //Чтобы им всем подряд не требовалась кровь одного типа
 		var/datum/dna/D = H.dna
 		if(!D.species.is_monkeybasic)
 			H.change_dna(D, TRUE, TRUE)

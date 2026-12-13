@@ -1,4 +1,5 @@
 /datum/species/vox
+	supports_field_trauma = TRUE
 	name = SPECIES_VOX
 	name_plural = "Vox"
 	ru_genitive = "вокса"
@@ -207,6 +208,7 @@
 	return 1 + (0.01*rand(-tolerance,tolerance))
 
 /datum/species/vox/armalis
+	supports_field_trauma = FALSE
 	name = SPECIES_VOX_ARMALIS
 	name_plural = "Vox Armalis"
 	icobase = 'icons/mob/human_races/r_armalis.dmi'

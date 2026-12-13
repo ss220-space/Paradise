@@ -1,6 +1,7 @@
 #define DRASK_PITCH_SHIFT -0.1 // a bit lower emotes
 
 /datum/species/drask
+	supports_field_trauma = TRUE
 	name = SPECIES_DRASK
 	name_plural = "Drask"
 	ru_genitive = "драска"
@@ -134,7 +135,7 @@
 
 	if(human.bodytemperature < TCRYO)
 		var/update = NONE
-		update |= human.heal_overall_damage(2, 4, updating_health = FALSE)
+		update |= human.regenerate_tissue(2, 4, updating_health = FALSE)
 		update |= human.heal_damages(tox = 0.5, oxy = 2, clone = 1, updating_health = FALSE)
 
 		if(update)
@@ -150,7 +151,7 @@
 			return FALSE
 		if(/datum/reagent/medicine/salglu_solution)
 			if(prob(33))
-				H.heal_overall_damage(1, 1, updating_health = FALSE)
+				H.regenerate_tissue(1, 1, updating_health = FALSE)
 
 			H.reagents.remove_reagent(R.type, REAGENTS_METABOLISM * H.metabolism_efficiency * H.digestion_ratio)
 			return FALSE

@@ -119,8 +119,7 @@
 	improved_rejuv_healing = TRUE
 
 /datum/vampire_subclass/gargantua/on_blood_sucking(mob/living/carbon/human/H)
-	H.adjustBruteLoss(-2)
-	H.adjustFireLoss(-2)
+	H.regenerate_tissue(2, 2)
 
 /datum/vampire_subclass/dantalion
 	name = "dantalion"
@@ -146,9 +145,8 @@
 
 /datum/vampire_subclass/dantalion/on_blood_sucking(mob/living/carbon/human/H)
 	for(var/datum/mind/thrall in H?.mind?.som?.serv)
-		thrall.current?.adjustBruteLoss(-3)
-		thrall.current?.adjustFireLoss(-3)
-		thrall.current?.adjustOxyLoss(-5)
+		thrall.current?.regenerate_tissue(3, 3)
+		thrall.current?.relieve_hypoxia(5)
 
 /datum/vampire_subclass/gargantua/add_subclass_ability(datum/antagonist/vampire/vamp)
 	. = ..()
@@ -183,8 +181,7 @@
 	improved_rejuv_healing = TRUE
 
 /datum/vampire_subclass/bestia/on_blood_sucking(mob/living/carbon/human/H)
-	H.adjustBruteLoss(-2)
-	H.adjustFireLoss(-2)
+	H.regenerate_tissue(2, 2)
 
 /datum/vampire_subclass/ancient
 	name = "ancient"

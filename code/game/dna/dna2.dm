@@ -40,7 +40,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	var/list/UI[DNA_UI_LENGTH]
 
 	// From old dna.
-	var/blood_type = "A+"  // Should probably change to an integer => string map but I'm lazy.
+	var/blood_type
 	var/real_name          // Stores the real name of the person who originally got this dna datum. Used primarily for changelings,
 
 	var/datum/species/species = new /datum/species/human //The type of mutant race the player is if applicable (i.e. potato-man)
@@ -48,14 +48,21 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	var/list/default_blocks
 	var/tts_seed_dna
 
+/// Station population weights. O-negative is the rarest universal donor group.
+/proc/random_blood_group()
+	return pick(1;"O-", 30;"O+", 9;"A-", 28;"A+", 6;"B-", 16;"B+", 3;"AB-", 7;"AB+")
+
+/datum/dna/New(inherited_blood_type)
+	..()
+	blood_type = inherited_blood_type || random_blood_group()
+
 // Make a copy of this strand.
 // USE THIS WHEN COPYING STUFF OR YOU'LL GET CORRUPTION!
 /datum/dna/proc/Clone()
-	var/datum/dna/new_dna = new()
+	var/datum/dna/new_dna = new(blood_type)
 	new_dna.unique_enzymes = unique_enzymes
 	new_dna.struc_enzymes_original = struc_enzymes_original // will make clone's SE the same as the original, do we want this?
 	new_dna.default_blocks = default_blocks
-	new_dna.blood_type = blood_type
 	new_dna.real_name = real_name
 	new_dna.species = new species.type
 
@@ -438,7 +445,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	UpdateSE()
 	var/datum/species/S = data["species"]
 	species = new S
-	blood_type = data["blood_type"]
+	blood_type = data["blood_type"] || blood_type
 	real_name = data["real_name"]
 
 /datum/dna/proc/transfer_identity(mob/living/carbon/human/destination)

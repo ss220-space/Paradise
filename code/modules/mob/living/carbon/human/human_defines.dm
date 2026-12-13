@@ -1,4 +1,6 @@
 /mob/living/carbon/human
+	/// Only the most recent trauma card tracks treatment actions.
+	var/datum/trauma_doll_watch/trauma_watch
 	name = UNKNOWN_NAME_RUS
 	real_name = UNKNOWN_NAME_RUS
 	voice_name = UNKNOWN_STATUS_RUS
@@ -128,3 +130,63 @@
 	VAR_FINAL/seconds_in_low_pressure = 0
 	/// Exposure to damaging heat levels increases stacks, stacks clean over time when temperatures are lower. Stack is consumed to add a wound.
 	var/heat_exposure_stacks = 0
+
+	var/low_delivery_seconds = 0
+	var/recovery_seconds = 0
+	var/perfusion_unconscious = FALSE
+	/// Portion of blood_volume contributed by fluid without an oxygen carrier.
+	var/dilution_volume = 0
+	/// Carry sub-precision volume changes between ticks, including slow seepage during arrest.
+	var/blood_volume_remainder = 0
+	var/last_compression = -1 MINUTES
+	/// Mechanical flow is independent of the heart's own rhythm and pulse.
+	var/obj/item/field_medical/cardiac_pump/cardiac_pump
+	/// Set once per physiology step, regardless of the number of healing organs.
+	var/recovering_organs = FALSE
+	var/systemic_pain = 0
+	var/pain_exposure = 0
+	var/pain_blackout = 0
+	var/pain_faint_recovery = 0
+	/// Available endogenous reagent units. External injections do not refill the reserve.
+	var/adrenaline_reserve = 8
+	/// Accumulated cardiac oxygen deficit, in effective seconds of severe shock.
+	var/cardiac_debt = 0
+	/// Transient pulse increase from active hemorrhage, in beats per minute.
+	var/hemorrhage_tachycardia = 0
+	/// Highest warning shown during the current episode of decompensation.
+	var/cardiac_warning_stage = 0
+	/// Persistent systemic acid burden from underperfused tissue and impaired clearance.
+	var/metabolic_acid_load = 0
+	var/burn_shock = 0
+	/// Recomputed from unhealed tissue at the start of each circulation step. Never a death threshold.
+	var/traumatic_shock = 0
+	var/field_arrest_visible = FALSE
+	var/field_beat_timer
+
+	var/inspired_breathable_gas = 1
+	var/inspired_co2_excess = 0
+	var/arterial_saturation = 1
+	/// Deviation from normal CO2. Negative values indicate excessive washout.
+	var/retained_co2 = 0
+	var/respiratory_rate = 16
+	var/respiratory_fatigue = 0
+	var/last_assisted_breath = -1 MINUTES
+	var/assisted_breath_rate = 12
+	/// The operating table supplies the entire inhaled mixture until disconnected.
+	var/ventilator_tank_active = FALSE
+	var/assisted_breath_gas = 0
+	var/assisted_co2_excess = 0
+
+	var/presyncope_stage = 0
+	var/last_weightbearing_step = -1
+	COOLDOWN_DECLARE(load_pain_message)
+	COOLDOWN_DECLARE(pain_stumble)
+	COOLDOWN_DECLARE(concussion_dizziness)
+	COOLDOWN_DECLARE(pain_voice)
+	COOLDOWN_DECLARE(pain_scream)
+	COOLDOWN_DECLARE(laboured_breath)
+	/// Repeated stimulation temporarily increases the perceived pain of active wounds.
+	var/pain_sensitization = 0
+
+	/// True while the current body has limbs managed by the field wound model.
+	var/using_field_wounds = FALSE

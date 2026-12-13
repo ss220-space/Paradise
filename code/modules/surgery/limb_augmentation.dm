@@ -37,10 +37,9 @@
 
 /datum/surgery_step/augment/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	var/obj/item/robot_parts/p = tool
-	if(p.part)
-		if(!(target_zone in p.part))
-			user.balloon_alert(user, "несовместимая часть тела!")
-			return SURGERY_BEGINSTEP_ABORT
+	if(!LAZYIN(p.part, target_zone) || HAS_TRAIT(target, TRAIT_NO_ROBOPARTS))
+		user.balloon_alert(user, "несовместимая часть тела!")
+		return SURGERY_BEGINSTEP_ABORT
 
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
@@ -50,7 +49,10 @@
 	)
 	return ..()
 
-/datum/surgery_step/augment/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+/datum/surgery_step/augment/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
+	var/datum/surgery/open_access/access = surgery
+	if(istype(access) && !access.can_augment())
+		return SURGERY_STEP_INCOMPLETE
 	var/obj/item/robot_parts/L = tool
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
@@ -59,14 +61,10 @@
 		chat_message_type = MESSAGE_TYPE_COMBAT
 	)
 
-	if(L.part)
-		for(var/part_name in L.part)
-			if(!target.get_organ(part_name))
-				continue
-			affected.robotize(make_tough = TRUE, company = L.model_info, convert_all = FALSE)
-			if(L.obj_flags & EMAGGED)
-				affected.obj_flags |= EMAGGED
-			break
+	affected.mend_fracture()
+	affected.robotize(make_tough = TRUE, company = L.model_info, convert_all = FALSE)
+	if(L.obj_flags & EMAGGED)
+		affected.obj_flags |= EMAGGED
 	target.update_body()
 	target.updatehealth()
 	target.UpdateDamageIcon()

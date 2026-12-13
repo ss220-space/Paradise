@@ -110,7 +110,7 @@
 		if(C.ckey && C.stat != DEAD && C.affects_vampire() && !HAS_TRAIT(C, TRAIT_NO_BLOOD))
 			C.bleed(blood_drain_amount)
 			attacker.adjustStaminaLoss(-20) // security is dead
-			attacker.heal_overall_damage(4, 4) // the station is full
+			attacker.regenerate_tissue(4, 4) // the station is full
 			attacker.AdjustKnockdown(-1 SECONDS) // blood is fuel
 			if(!HAS_TRAIT(C, TRAIT_EXOTIC_BLOOD))
 				V.adjust_blood(C, blood_absorbed_amount)
@@ -499,7 +499,7 @@
 		H.Beam(owner, icon_state = "drainbeam", time = 2 SECONDS)
 		H.adjustBruteLoss(5)
 		var/update = NONE
-		update |= owner.heal_overall_damage(8, 2, updating_health = FALSE, affect_robotic = TRUE)
+		update |= owner.regenerate_tissue(8, 2, updating_health = FALSE, affect_robotic = TRUE)
 		update |= owner.heal_damage_type(15, STAMINA, updating_health = FALSE)
 		if(update)
 			owner.updatehealth()

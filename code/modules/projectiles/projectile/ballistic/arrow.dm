@@ -37,12 +37,12 @@
 	return ..()
 
 // The reusable arrow embeds its own item when it penetrates.
-/obj/projectile/bullet/reusable/arrow/roll_lodging()
+/obj/projectile/bullet/reusable/arrow/roll_lodging(zone)
 	return FALSE
 
 /obj/projectile/bullet/reusable/arrow/apply_effect_on_hit(mob/living/target, blocked, hit_zone)
 	var/obj/item/arrow_type = ammo_type
-	if(!blocked && !HAS_TRAIT(target, TRAIT_EMBEDIMMUNE) && prob(arrow_type.embed_chance))
+	if(!blocked && !HAS_TRAIT(target, TRAIT_EMBEDIMMUNE) && prob(zone_lodging_chance(arrow_type.embed_chance, hit_zone)))
 		target.embed_item_inside(new arrow_type(loc), hit_zone)
 		dropped = TRUE
 	return..()

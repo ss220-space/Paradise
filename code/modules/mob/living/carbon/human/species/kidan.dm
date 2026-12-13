@@ -2,6 +2,7 @@
 #define PHEROMONES_MAX 3
 
 /datum/species/kidan
+	supports_field_trauma = TRUE
 	name = SPECIES_KIDAN
 	name_plural = "Kidan"
 	ru_genitive = "кидана"

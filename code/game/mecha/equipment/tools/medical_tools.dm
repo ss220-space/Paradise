@@ -142,6 +142,10 @@
 		"oxygen_loss" = patient.getOxyLoss(),
 	)
 
+	var/mob/living/carbon/human/field_patient = patient
+	if(istype(field_patient) && field_patient.uses_field_trauma())
+		data["patient"]["treatment"] = field_patient.field_treatment_readout()
+
 	data["contained_reagents"] = get_reagent_data(patient.reagents.reagent_list)
 	data["has_brain_damage"] = patient.getBrainLoss() != 0
 	data["has_clone_damage"] = patient.getCloneLoss() != 0
@@ -209,10 +213,9 @@
 		STOP_PROCESSING(SSobj, src)
 		return
 	var/mob/living/carbon/M = patient
-	if(!M)
+	if(!M || M.stat == DEAD)
 		return
-	if(M.health > 0)
-		M.adjustOxyLoss(-1)
+	M.relieve_hypoxia(1)
 	M.AdjustStunned(-8 SECONDS)
 	M.AdjustWeakened(-8 SECONDS)
 	if(M.reagents.get_reagent_amount(/datum/reagent/medicine/epinephrine) < 5)
@@ -583,7 +586,7 @@
 		return TRUE
 
 /obj/item/mecha_parts/mecha_equipment/medical/beamgun/action(mob/target, list/modifiers)
-	if(!mbeam.fast_fire(target, loc))
+	if(!mbeam.fast_fire(target, loc, zone_override = chassis.occupant?.zone_selected))
 		STOP_PROCESSING(SSobj, src)
 		return
 

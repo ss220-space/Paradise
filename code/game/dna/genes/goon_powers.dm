@@ -230,7 +230,7 @@
 			if(!isexternalorgan(affecting))
 				continue
 			var/brute_was = affecting.brute_dam
-			update_damage_icon |= affecting.heal_damage(4, updating_health = FALSE)
+			update_damage_icon |= affecting.regenerate_local_tissue(4)
 			if(affecting.brute_dam != brute_was)
 				should_update_health = TRUE
 		if(should_update_health)

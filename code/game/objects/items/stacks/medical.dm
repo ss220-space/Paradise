@@ -11,6 +11,9 @@
 	max_integrity = 40
 	/// Wound-specific intervention for ordinary humans.
 	var/field_care
+	/// A sealed charge can dispense one dose. Cyborg tools draw the same dose from energy.
+	var/topical_reagent
+	var/topical_dose = FIELD_WOUND_DOSE
 	var/heal_brute = 0
 	var/heal_burn = 0
 	var/self_delay = 2 SECONDS
@@ -22,7 +25,63 @@
 	var/use_flags = DA_IGNORE_USER_LOC_CHANGE | DA_IGNORE_LYING
 	merge_type = null // do not merge if not defined in subtype
 
+/// Keep sealed, single-ingredient charges in sync when stacks split, merge or are restored.
+/obj/item/stack/proc/sync_sealed_doses(reagent_type, dose)
+	if(is_cyborg)
+		return
+	if(!reagents)
+		create_reagents(max_amount * dose)
+	var/difference = amount * dose - reagents.get_reagent_amount(reagent_type)
+	if(difference > 0)
+		reagents.add_reagent(reagent_type, difference, no_react = TRUE)
+	else if(difference < 0)
+		reagents.remove_reagent(reagent_type, -difference, TRUE)
+
+/obj/item/stack/medical/update_weight()
+	. = ..()
+	if(topical_reagent)
+		sync_sealed_doses(topical_reagent, topical_dose)
+
+/obj/item/stack/medical/examine(mob/user)
+	. = ..()
+	if(topical_reagent)
+		var/datum/reagent/medicine/medicine = GLOB.chemical_reagents_list[topical_reagent]
+		. += span_notice("[medicine.name] — [topical_dose] ед. на одно применение. Осталось применений — [get_amount()].")
+
+/obj/item/stack/medical/can_merge(obj/item/stack/check, inhand = FALSE)
+	var/obj/item/storage/box/field_kit/kit = loc
+	if(istype(kit) && kit.restoring_stock)
+		return FALSE
+	return ..() && check.merge_type == merge_type
+
+/obj/item/stack/medical/vars_to_save()
+	return ..() + NAMEOF(src, amount)
+
+/obj/item/stack/medical/deserialize(list/data)
+	. = ..()
+	update_weight()
+	update_icon(UPDATE_ICON_STATE)
+
+/obj/item/stack/medical/can_use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound, symbol, preview = FALSE)
+	var/mob/living/carbon/human/patient = part.owner
+	if(!field_care || !patient.uses_field_trauma() || !get_amount() || !helper.IsAdvancedToolUser() || isgolem(patient) || patient.covered_with_thick_material(part.limb_zone))
+		return FALSE
+	if(!wound && symbol != "bleed" && symbol != "dressing")
+		return FALSE
+	if(field_care == "emergency")
+		return !part.is_robotic() && part.open == ORGAN_CLOSED && part.surface_bleeding() > part.bleedsuppress && (wound ? wound.bleeding() : symbol == "bleed")
+	if(!wound && field_care == "suture" && !can_suture_vessel(part))
+		return FALSE
+	return can_treat_field_wound(part, wound || part)
+
+/obj/item/stack/medical/use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound)
+	apply_medical(part.owner, helper, part.limb_zone, part, wound || part)
+
 /obj/item/stack/medical/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE, obj/item/organ/external/treatment_part)
+	return apply_medical(target, user, def_zone, treatment_part)
+
+/// Direct clicks can still use automatic targeting and the wound picker.
+/obj/item/stack/medical/proc/apply_medical(mob/living/target, mob/living/user, def_zone, obj/item/organ/external/treatment_part, datum/requested)
 	. = ATTACK_CHAIN_PROCEED
 
 	if(!iscarbon(target) && !isanimal(target))
@@ -54,11 +113,14 @@
 			target.balloon_alert(user, "часть тела неорганическая!")
 			return .
 
+		var/targeted = !isnull(requested)
 		var/datum/selected_wound
 		var/field_treatment = field_care && human_target.uses_field_trauma()
 		if(field_treatment)
-			if(field_care == "emergency")
+			if(field_care == "emergency" || (requested && field_care == "wrap"))
 				selected_wound = affecting
+			else if(requested)
+				selected_wound = requested
 			else
 				selected_wound = choose_field_wound(user, affecting)
 			if(!selected_wound)
@@ -100,6 +162,10 @@
 		if(QDELETED(affecting) || affecting.owner != target || affecting.is_robotic() || human_target.covered_with_thick_material(selected_zone))
 			return .
 		if(field_treatment)
+			if(targeted && (QDELETED(src) || QDELETED(requested) || user.get_active_hand() != src || !human_target.can_use_doll_action(user, affecting) || !human_target.IsReachableBy(user)))
+				return .
+			if(requested && requested != affecting && !can_treat_field_wound(affecting, requested))
+				return .
 			if(QDELETED(src) || !human_target.uses_field_trauma() || affecting.open != ORGAN_CLOSED || !finish_field_care(user, human_target, affecting, selected_wound))
 				return .
 		return .|ATTACK_CHAIN_SUCCESS
@@ -141,6 +207,10 @@
 
 	return .|ATTACK_CHAIN_SUCCESS
 
+/obj/item/stack/medical/proc/can_suture_vessel(obj/item/organ/external/part)
+	var/mob/living/carbon/human/patient = part.owner
+	return !part.has_arterial_bleeding() || part.tourniquet || part.bleedsuppress || part.has_assisted_pressure() || patient.left_hand_bleed_suppress_lib == part || patient.right_hand_bleed_suppress_lib == part
+
 /obj/item/stack/medical/proc/can_treat_field_wound(obj/item/organ/external/part, datum/choice)
 	if(part.is_robotic() || part.open != ORGAN_CLOSED || !choice || QDELETED(choice))
 		return FALSE
@@ -152,8 +222,19 @@
 	if(!(wound in part.field_wounds))
 		return FALSE
 	if(field_care == "suture")
-		return wound.open_rate && !wound.closed && (wound.grade > 1 || wound.bleeding())
-	if(wound.covered || wound.closed)
+		return wound.can_suture()
+	if(wound.operating)
+		return FALSE
+	if(topical_reagent)
+		// Ointment supplies half a course. Permit a second application once the first is spent.
+		if(field_care == "burn" && wound.covered && wound.reagents)
+			return FALSE
+		return wound.topical_capacity(GLOB.chemical_reagents_list[topical_reagent]) > 0
+	if(wound.covered)
+		return FALSE
+	if(field_care == "wrap" && wound.reagents)
+		return TRUE
+	if(wound.closed)
 		return FALSE
 	if(istype(wound, /datum/field_wound/burn))
 		return field_care == "burn" || field_care == "both"
@@ -169,7 +250,18 @@
 			options["[i]. [wound.describe(part)]"] = wound
 	return options
 
+/obj/item/stack/medical/proc/wrap_targets(obj/item/organ/external/part)
+	var/list/sources = list()
+	if(can_treat_field_wound(part, part))
+		sources += part
+	for(var/datum/field_wound/wound as anything in part.field_wounds)
+		if(can_treat_field_wound(part, wound))
+			sources += wound
+	return sources
+
 /obj/item/stack/medical/proc/choose_field_wound(mob/living/user, obj/item/organ/external/part)
+	if(field_care == "wrap")
+		return length(wrap_targets(part)) ? part : null
 	var/list/options = field_care_options(part)
 	if(!length(options))
 		return null
@@ -191,11 +283,27 @@
 			for(var/datum/field_wound/wound as anything in limb.field_wounds)
 				if(wound.bleeding())
 					wound.covered = TRUE
+	else if(field_care == "wrap")
+		// Recheck the actual sources after do_after; another medic may already have dressed them.
+		var/list/sources = wrap_targets(part)
+		if(choice != part || !length(sources) || !use(1))
+			return FALSE
+		for(var/datum/source as anything in sources)
+			if(source == part)
+				part.suppress_bloodloss(user, patient, bleedsuppress, stop_bleeding)
+			else
+				var/datum/field_wound/wound = source
+				wound.covered = TRUE
 	else
 		if(!can_treat_field_wound(part, choice))
 			return FALSE
-		if(choice == part && field_care == "suture" && part.has_arterial_bleeding() && !part.tourniquet && !part.bleedsuppress && !part.has_assisted_pressure() && patient.left_hand_bleed_suppress_lib != part && patient.right_hand_bleed_suppress_lib != part)
+		if(choice == part && field_care == "suture" && !can_suture_vessel(part))
 			patient.balloon_alert(user, "сначала прижмите или перевяжите рану!")
+			return FALSE
+		// The last use can delete the stack. Read the dose before consuming it.
+		var/datum/reagent/medicine/medicine = GLOB.chemical_reagents_list[topical_reagent]
+		var/dose = topical_dose
+		if(medicine && !is_cyborg && reagents.get_reagent_amount(topical_reagent) < dose)
 			return FALSE
 		if(!use(1))
 			return FALSE
@@ -207,13 +315,25 @@
 				part.suppress_bloodloss(user, patient, bleedsuppress, stop_bleeding)
 		else
 			var/datum/field_wound/wound = choice
+			if(medicine)
+				wound.apply_topical(medicine, dose)
+			if(field_care == "spray")
+				playsound(user, 'sound/effects/spray.ogg', 35, TRUE)
+				patient.balloon_alert(user, "мембрана распылена")
+				SEND_SIGNAL(patient, COMSIG_HUMAN_SURFACE_CHANGED)
+				return TRUE
 			if(field_care == "suture")
-				wound.closed = TRUE
+				wound.suture()
 			else
 				wound.covered = TRUE
 	patient.balloon_alert(user, field_care == "suture" ? "наложены швы" : "повязка наложена")
 	playsound(user, field_care == "burn" ? 'sound/items/ointment_spreading.ogg' : 'sound/items/bandage.ogg', 30, TRUE)
 	patient.UpdateDamageIcon()
+	if(field_care == "wrap")
+		if(patient.healthdoll)
+			patient.update_pain_doll()
+		if(SSblood.external_bleed_rate(part, TRUE))
+			to_chat(user, span_warning("Кровь продолжает проступать сквозь повязку."))
 	return TRUE
 
 /obj/item/stack/medical/proc/human_heal(mob/living/carbon/human/target, mob/user, obj/item/organ/external/affecting)
@@ -279,8 +399,8 @@
 
 // MARK: Targeting filter
 
-/obj/item/stack/medical/proc/get_priority_targeting(mob/living/target, mob/living/user)
-	return user.zone_selected
+/obj/item/stack/medical/proc/get_priority_targeting(mob/living/target, mob/living/user, def_zone)
+	return def_zone || user.zone_selected
 
 /obj/item/stack/medical/proc/get_priority_targeting_by_filter(mob/living/target, mob/living/user, filter_proc)
 	. = user.zone_selected
@@ -360,11 +480,11 @@
 // MARK: Bruise Packs
 
 /obj/item/stack/medical/bruise_pack
-	field_care = "dress"
+	field_care = "wrap"
 	name = "roll of gauze"
 	singular_name = "gauze length"
 	desc = "Отрезок марли, скатанный в аккуратный рулон с фиксаторами на конце. \
-			Используется для обработки механически повреждённых тканей и остановки кровотечения."
+			Одним отрезком можно перевязать наружные раны на выбранной части тела."
 	icon_state = "gauze_3"
 	item_state = "gauze"
 	origin_tech = "biotech=2"
@@ -435,7 +555,10 @@
 	target.UpdateDamageIcon()
 	update_icon()
 
-/obj/item/stack/medical/bruise_pack/get_priority_targeting(mob/living/target, mob/living/user)
+/obj/item/stack/medical/bruise_pack/get_priority_targeting(mob/living/target, mob/living/user, def_zone)
+	var/mob/living/carbon/human/patient = target
+	if(field_care == "wrap" && istype(patient) && patient.uses_field_trauma())
+		return def_zone || user.zone_selected
 	return get_priority_targeting_by_filter(target, user, PROC_REF(filter_max_bleeding_bodypart))
 
 /obj/item/stack/medical/bruise_pack/improvised
@@ -517,81 +640,60 @@
 		update_icon()
 	return ATTACK_CHAIN_PROCEED
 
-/obj/item/stack/medical/bruise_pack/advanced
-	name = "advanced trauma kit"
-	singular_name = "advanced trauma kit"
-	desc = "Стандартный набор первой помощи, предназначенный для лечения повреждений механического характера. \
-			Включает в себя комплект гелей, антисептиков, заживляющих мембран и лечебных пластырей."
-	icon_state = "traumakit_4"
+/obj/item/stack/medical/bruise_pack/membrane
+	field_care = "spray"
+	topical_reagent = /datum/reagent/medicine/healing_membrane
+	name = "healing membrane spray"
+	singular_name = "spray dose"
+	desc = "Нажмите на себя или пациента и выберите рану на кукле состояния. Повязка ускоряет заживление. Во время операции одной дозой можно восстановить один открытый для обработки орган."
+	icon_state = "brutegel"
 	item_state = "traumakit"
 	belt_icon = "advanced_trauma_kit"
 	heal_brute = 20
 	amount = 8
 	max_amount = 8
 	stop_bleeding = 0
-	merge_type = /obj/item/stack/medical/bruise_pack/advanced
+	merge_type = /obj/item/stack/medical/bruise_pack/membrane
 	use_flags = DA_IGNORE_LYING
 	custom_price = PAYCHECK_MIN * 1.5
 
-/obj/item/stack/medical/bruise_pack/advanced/get_ru_names()
+/obj/item/stack/medical/bruise_pack/membrane/get_ru_names()
 	return alist(
-		NOMINATIVE = "набор для лечения травм",
-		GENITIVE = "набора для лечения травм",
-		DATIVE = "набору для лечения травм",
-		ACCUSATIVE = "набор для лечения травм",
-		INSTRUMENTAL = "набором для лечения травм",
-		PREPOSITIONAL = "наборе для лечения травм"
+		NOMINATIVE = "спрей с заживляющей мембраной",
+		GENITIVE = "спрея с заживляющей мембраной",
+		DATIVE = "спрею с заживляющей мембраной",
+		ACCUSATIVE = "спрей с заживляющей мембраной",
+		INSTRUMENTAL = "спреем с заживляющей мембраной",
+		PREPOSITIONAL = "спрее с заживляющей мембраной",
 	)
 
-/obj/item/stack/medical/bruise_pack/advanced/update_icon_state()
-	icon_state = "traumakit_[round_down((amount + 1) / 2, 1)]"
+/obj/item/stack/medical/bruise_pack/membrane/update_icon_state()
+	icon_state = initial(icon_state)
 
-/obj/item/stack/medical/bruise_pack/advanced/syndicate
+/obj/item/stack/medical/bruise_pack/membrane/syndicate
 	energy_type = /datum/robot_energy_storage/medical/syndicate
 
-/obj/item/stack/medical/bruise_pack/advanced/get_priority_targeting(mob/living/target, mob/living/user)
-	return get_priority_targeting_by_filter(target, user, PROC_REF(filter_max_brute_damage_bodypart))
+/// Pick an exposed wound on the live doll. Only use_on_doll spends the dose.
+/obj/item/stack/medical/bruise_pack/membrane/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+	if(!ishuman(target) || !target.uses_field_trauma() || !ishuman(user) || !user.IsAdvancedToolUser() || isgolem(target))
+		return ..()
+	if(!target.IsReachableBy(user) || (user != target && user.is_blind()))
+		return ATTACK_CHAIN_PROCEED
+	target.external_trauma_doll(user, window_only = TRUE)
+	return ATTACK_CHAIN_PROCEED_SUCCESS
 
-/obj/item/stack/medical/bruise_pack/extended
-	name = "extended trauma kit"
-	singular_name = "extended trauma kit"
-	desc = "Продвинутый набор первой помощи, предназначенный для лечения тяжёлых повреждений механического характера. \
-			Включает в себя комплект гелей, антисептиков, заживляющих мембран, \
-			лечебных пластырей, местных обезболивающих и травматических повязок."
-	icon_state = "extended_trauma_kit_5"
-	item_state = "extended_trauma_kit"
-	belt_icon = "advanced_trauma_kit"
-	heal_brute = 20
-	amount = 10
-	max_amount = 10
-	stop_bleeding = 0
-	use_flags = DA_IGNORE_LYING
-	merge_type = /obj/item/stack/medical/bruise_pack/extended
-	custom_premium_price = PAYCHECK_LOWER
-
-/obj/item/stack/medical/bruise_pack/extended/get_ru_names()
-	return alist(
-		NOMINATIVE = "продвинутый набор для лечения травм",
-		GENITIVE = "продвинутого набора для лечения травм",
-		DATIVE = "продвинутому набору для лечения травм",
-		ACCUSATIVE = "продвинутый набор для лечения травм",
-		INSTRUMENTAL = "продвинутым набором для лечения травм",
-		PREPOSITIONAL = "продвинутом наборе для лечения травм"
-	)
-
-/obj/item/stack/medical/bruise_pack/extended/update_icon_state()
-	icon_state = "extended_trauma_kit_[round_down((amount+1) / 2, 1)]"
-
-/obj/item/stack/medical/bruise_pack/extended/get_priority_targeting(mob/living/target, mob/living/user)
+/obj/item/stack/medical/bruise_pack/membrane/get_priority_targeting(mob/living/target, mob/living/user)
 	return get_priority_targeting_by_filter(target, user, PROC_REF(filter_max_brute_damage_bodypart))
 
 // MARK: Ointment
 
 /obj/item/stack/medical/ointment
 	field_care = "burn"
+	topical_reagent = /datum/reagent/medicine/silver_sulfadiazine
+	topical_dose = FIELD_WOUND_DOSE / 2
 	name = "ointment"
 	desc = "Тюбик медицинской мази, предназначенной для местного применения при лечении ожогов различного характера. \
-			Обладает антисептическим, обезболивающим и охлаждающим действием."
+			Одна порция покрывает половину курса. При глубоком ожоге повторите нанесение после впитывания первой порции."
 	gender = FEMALE
 	singular_name = "ointment"
 	icon_state = "ointment_3"
@@ -646,106 +748,41 @@
 /obj/item/stack/medical/ointment/update_icon_state()
 	icon_state = "ointment_[amount >= 5 ? 3 : (amount >= 3 ? 2 : 1)]"
 
-/obj/item/stack/medical/ointment/advanced
-	name = "advanced burn kit"
-	singular_name = "advanced burn kit"
-	desc = "Стандартный набор первой помощи, предназначенный для лечения ожогов различного характера. \
-			Включает в себя комплект гелей, антисептиков, заживляющих мембран и лечебных пластырей."
+/obj/item/stack/medical/ointment/burn_dressing
+	topical_dose = FIELD_WOUND_DOSE
+	name = "burn dressing"
+	desc = "Защищает ожог и наносит полную дозу сульфадиазина серебра."
+	singular_name = "burn dressing"
 	gender = MALE
-	icon_state = "burnkit_4"
+	icon_state = "regen_mesh_3"
 	item_state = "burnkit"
 	belt_icon = "advanced_burn_kit"
 	heal_burn = 20
 	amount = 8
 	max_amount = 8
-	merge_type = /obj/item/stack/medical/ointment/advanced
+	merge_type = /obj/item/stack/medical/ointment/burn_dressing
 	custom_price = PAYCHECK_MIN * 1.5
 
-/obj/item/stack/medical/ointment/advanced/get_ru_names()
+/obj/item/stack/medical/ointment/burn_dressing/get_ru_names()
 	return alist(
-		NOMINATIVE = "набор для лечения ожогов",
-		GENITIVE = "набора для лечения ожогов",
-		DATIVE = "набору для лечения ожогов",
-		ACCUSATIVE = "набор для лечения ожогов",
-		INSTRUMENTAL = "набором для лечения ожогов",
-		PREPOSITIONAL = "наборе для лечения ожогов"
+		NOMINATIVE = "противоожоговая повязка",
+		GENITIVE = "противоожоговой повязки",
+		DATIVE = "противоожоговой повязке",
+		ACCUSATIVE = "противоожоговую повязку",
+		INSTRUMENTAL = "противоожоговой повязкой",
+		PREPOSITIONAL = "противоожоговой повязке",
 	)
 
-/obj/item/stack/medical/ointment/advanced/update_icon_state()
-	icon_state = "burnkit_[round_down((amount + 1) / 2, 1)]"
+/obj/item/stack/medical/ointment/burn_dressing/update_icon_state()
+	icon_state = "regen_mesh_[amount > 5 ? 3 : (amount > 2 ? 2 : 1)]"
 
-/obj/item/stack/medical/ointment/advanced/syndicate
+/obj/item/stack/medical/ointment/burn_dressing/syndicate
 	energy_type = /datum/robot_energy_storage/medical/syndicate
-
-/obj/item/stack/medical/ointment/extended
-	name = "extended burn kit"
-	singular_name = "extended burn kit"
-	desc = "Продвинутый набор первой помощи, предназначенный для лечения тяжёлых ожогов различного характера. \
-			Включает в себя комплект гелей, антисептиков, заживляющих мембран, \
-			лечебных пластырей и местных обезболивающих."
-	gender = MALE
-	icon_state = "extended_burn_kit_5"
-	item_state = "extended_burn_kit"
-	belt_icon = "advanced_burn_kit"
-	heal_burn = 20
-	amount = 10
-	max_amount = 10
-	merge_type = /obj/item/stack/medical/ointment/extended
-	custom_premium_price = PAYCHECK_LOWER
-
-/obj/item/stack/medical/ointment/extended/get_ru_names()
-	return alist(
-		NOMINATIVE = "продвинутый набор для лечения ожогов",
-		GENITIVE = "продвинутого набора для лечения ожогов",
-		DATIVE = "продвинутому набору для лечения ожогов",
-		ACCUSATIVE = "продвинутый набор для лечения ожогов",
-		INSTRUMENTAL = "продвинутым набором для лечения ожогов",
-		PREPOSITIONAL = "продвинутом наборе для лечения ожогов"
-	)
-
-/obj/item/stack/medical/ointment/extended/update_icon_state()
-	icon_state = "extended_burn_kit_[round_down((amount+1) / 2, 1)]"
-
-// MARK: Synthflesh kit
-
-/obj/item/stack/medical/bruise_pack/synthflesh_kit
-	field_care = "both"
-	name = "synthflesh trauma kit"
-	singular_name = "synthflesh trauma kit"
-	desc = "Набор первой помощи, предназначенный для заживления \
-			механических и термических повреждений. Включает в себя комплект \
-			гелей, антисептиков, заживляющих мембран и лечебных пластырей на основе синтплоти."
-	icon_state = "synthkit_4"
-	item_state = "traumakit"
-	belt_icon = "advanced_trauma_kit"
-	heal_brute = 12
-	heal_burn = 12
-	amount = 8
-	max_amount = 8
-	stop_bleeding = 0
-	use_flags = DA_IGNORE_LYING
-	merge_type = /obj/item/stack/medical/bruise_pack/synthflesh_kit
-	custom_price = PAYCHECK_LOWER
-
-/obj/item/stack/medical/bruise_pack/synthflesh_kit/get_ru_names()
-	return alist(
-		NOMINATIVE = "набор для лечения из синтплоти",
-		GENITIVE = "набора для лечения из синтплоти",
-		DATIVE = "набору для лечения из синтплоти",
-		ACCUSATIVE = "набор для лечения из синтплоти",
-		INSTRUMENTAL = "набором для лечения из синтплоти",
-		PREPOSITIONAL = "наборе для лечения из синтплоти"
-	)
-
-/obj/item/stack/medical/bruise_pack/synthflesh_kit/update_icon_state()
-	icon_state = "synthkit_[round_down((amount+1) / 2, 1)]"
-
-/obj/item/stack/medical/bruise_pack/synthflesh_kit/get_priority_targeting(mob/living/target, mob/living/user)
-	return get_priority_targeting_by_filter(target, user, PROC_REF(filter_max_damage_bodypart))
 
 // MARK: Medical Herbs
 
 /obj/item/stack/medical/bruise_pack/comfrey
+	field_care = "dress"
 	name = "Comfrey leaf"
 	singular_name = "Comfrey leaf"
 	desc = "Крупный зелёный лист, покрытый шершавыми волосками. \
@@ -780,6 +817,7 @@
 	return get_priority_targeting_by_filter(target, user, PROC_REF(filter_max_brute_damage_bodypart))
 
 /obj/item/stack/medical/ointment/aloe
+	topical_reagent = null
 	name = "Aloe Vera leaf"
 	singular_name = "Aloe Vera leaf"
 	desc = "Вытянутый лист зелёного цвета с маленькими колючками на краях. \
@@ -843,6 +881,17 @@
 		INSTRUMENTAL = "медицинской шиной",
 		PREPOSITIONAL = "медицинской шине"
 	)
+
+/obj/item/stack/medical/splint/can_use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound, symbol, preview = FALSE)
+	if(!get_amount() || !helper.IsAdvancedToolUser() || isgolem(part.owner) || part.is_robotic() || part.owner.covered_with_thick_material(part.limb_zone))
+		return FALSE
+	// Do not diagnose concealed fractures when rendering a surface inspection.
+	if(preview && symbol != "openbone" && symbol != "splint")
+		return FALSE
+	return (part.limb_zone in available_splint_zones) && part.has_fracture() && part.fracture.can_splint && (!part.is_splinted() || symbol == "splint")
+
+/obj/item/stack/medical/splint/use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound)
+	attack(part.owner, helper, def_zone = part.limb_zone)
 
 /obj/item/stack/medical/splint/attack(mob/living/carbon/human/target, mob/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
@@ -927,7 +976,6 @@
 	use_duration = 5 SECONDS
 	merge_type = /obj/item/stack/medical/splint/makeshift
 
-
 /obj/item/stack/medical/splint/makeshift/get_ru_names()
 	return alist(
 		NOMINATIVE = "импровизированная шина",
@@ -938,15 +986,12 @@
 		PREPOSITIONAL = "импровизированной шине"
 	)
 
-
 // MARK: Suture
 
-/obj/item/stack/medical/suture
+/obj/item/stack/medical/suture_thread
 	field_care = "suture"
-	name = "suture kit"
+	name = "suture thread"
 	singular_name = "suture thread"
-	desc = "Набор с хирургической иглой и специальной нитью для сшивания ран \
-			в полевых условиях. Использование без обезболивающего не рекомендуется."
 	icon_state = "suture_3"
 	item_state = "suture"
 	origin_tech = "biotech=3"
@@ -954,23 +999,23 @@
 	var/damage = 5
 	use_flags = DA_IGNORE_LYING
 	energy_type = /datum/robot_energy_storage/medical
-	merge_type = /obj/item/stack/medical/suture
+	merge_type = /obj/item/stack/medical/suture_thread
 	custom_price = PAYCHECK_MIN
 
-/obj/item/stack/medical/suture/get_ru_names()
+/obj/item/stack/medical/suture_thread/get_ru_names()
 	return alist(
-		NOMINATIVE = "набор для зашивания ран",
-		GENITIVE = "набора для зашивания ран",
-		DATIVE = "набору для зашивания ран",
-		ACCUSATIVE = "набор для зашивания ран",
-		INSTRUMENTAL = "набором для зашивания ран",
-		PREPOSITIONAL = "наборе для зашивания ран",
+		NOMINATIVE = "игла с шовной нитью",
+		GENITIVE = "иглы с шовной нитью",
+		DATIVE = "игле с шовной нитью",
+		ACCUSATIVE = "иглу с шовной нитью",
+		INSTRUMENTAL = "иглой с шовной нитью",
+		PREPOSITIONAL = "игле с шовной нитью",
 	)
 
-/obj/item/stack/medical/suture/update_icon_state()
+/obj/item/stack/medical/suture_thread/update_icon_state()
 	icon_state = "suture_[round_down((amount+1) / 2, 1)]"
 
-/obj/item/stack/medical/suture/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+/obj/item/stack/medical/suture_thread/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
 
 	if(!ishuman(target))
@@ -1020,14 +1065,15 @@
 	target.UpdateDamageIcon()
 	update_icon()
 
-/obj/item/stack/medical/suture/get_priority_targeting(mob/living/target, mob/living/user)
+/obj/item/stack/medical/suture_thread/get_priority_targeting(mob/living/target, mob/living/user, def_zone)
+	var/mob/living/carbon/human/patient = target
+	if(istype(patient) && patient.uses_field_trauma())
+		return def_zone || user.zone_selected
 	return get_priority_targeting_by_filter(target, user, PROC_REF(filter_max_bleeding_bodypart))
 
-/obj/item/stack/medical/suture/advanced
-	name = "advanced suture kit"
+/obj/item/stack/medical/suture_thread/advanced
+	name = "surgical suture thread"
 	singular_name = "advanced suture thread"
-	desc = "Набор с хирургической иглой и специальной нитью для сшивания ран. \
-			Позволяет эффективно устранять открытые кровотечения и механические повреждения."
 	icon_state = "advanced_suture"
 	item_state = "advanced_suture"
 	origin_tech = "biotech=5"
@@ -1036,20 +1082,20 @@
 	heal_brute = 10
 	bleeding_heal = 10
 	damage = 0
-	merge_type = /obj/item/stack/medical/suture/advanced
+	merge_type = /obj/item/stack/medical/suture_thread/advanced
 	custom_premium_price = PAYCHECK_LOWER
 
-/obj/item/stack/medical/suture/advanced/get_ru_names()
+/obj/item/stack/medical/suture_thread/advanced/get_ru_names()
 	return alist(
-		NOMINATIVE = "хирургический набор для зашивания ран",
-		GENITIVE = "хирургического набора для зашивания ран",
-		DATIVE = "хирургическому набору для зашивания ран",
-		ACCUSATIVE = "хирургический набор для зашивания ран",
-		INSTRUMENTAL = "хирургическим набором для зашивания ран",
-		PREPOSITIONAL = "хирургическому наборе для зашивания ран",
+		NOMINATIVE = "хирургическая игла с шовной нитью",
+		GENITIVE = "хирургической иглы с шовной нитью",
+		DATIVE = "хирургической игле с шовной нитью",
+		ACCUSATIVE = "хирургическую иглу с шовной нитью",
+		INSTRUMENTAL = "хирургической иглой с шовной нитью",
+		PREPOSITIONAL = "хирургической игле с шовной нитью",
 	)
 
-/obj/item/stack/medical/suture/advanced/update_icon_state()
+/obj/item/stack/medical/suture_thread/advanced/update_icon_state()
 	icon_state = "advanced_suture[amount < max_amount ? "_open" : ""]"
 
 // MARK: Tourniquet
@@ -1074,23 +1120,25 @@
 	var/obj/item/organ/external/applied_bodypart = null
 	/// Addition bodypart on which tourniquet is applied  (hand for arm, foot for leg)
 	var/obj/item/organ/external/applied_addition_bodypart = null
-	/// Duration of limb necrotize if apply tourniquet
-	var/tourniquet_duration = 3 MINUTES
-	/// Limb necrotize timer identifier if apply tourniquet
-	var/tourniquet_timer_id = null
+	/// Relative restriction for the pressure-regulated model.
+	var/ischemia_rate = 1
 
 /obj/item/tourniquet/Destroy()
-	. = ..()
+	detach()
+	return ..()
+
+/obj/item/tourniquet/proc/detach()
+	if(applied_bodypart?.tourniquet == src)
+		applied_bodypart.tourniquet = null
+	if(applied_addition_bodypart?.tourniquet == src)
+		applied_addition_bodypart.tourniquet = null
 	applied_bodypart = null
 	applied_addition_bodypart = null
-	stop_apply_timers()
 
-/obj/item/tourniquet/proc/stop_apply_timers()
-	if(!tourniquet_timer_id)
-		return
-
-	deltimer(tourniquet_timer_id)
-	tourniquet_timer_id = null
+/obj/item/tourniquet/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	if(applied_bodypart && loc != applied_bodypart)
+		detach()
 
 /obj/item/tourniquet/get_ru_names()
 	return alist(
@@ -1102,17 +1150,23 @@
 		PREPOSITIONAL = "турникете"
 	)
 
+/obj/item/tourniquet/can_use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound, symbol, preview = FALSE)
+	return !applied_bodypart && !part.tourniquet && !part.is_robotic() && acceptable_zone(part.limb_zone) && (wound ? wound.bleeding() : symbol == "bleed")
+
 /obj/item/tourniquet/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	. = ATTACK_CHAIN_PROCEED
 	if(!ishuman(target))
 		return .
 
-	if(!acceptable_zone(user.zone_selected))
+	var/zone = def_zone || user.zone_selected
+	if(!acceptable_zone(zone))
 		target.balloon_alert(user, "не является конечностью!")
 		return .
 
 	var/mob/living/carbon/human/human_target = target
-	var/obj/item/organ/external/affecting = human_target.get_organ(user.zone_selected)
+	var/obj/item/organ/external/affecting = human_target.get_organ(zone)
+	if(!affecting || affecting.is_robotic())
+		return .
 	var/obj/item/organ/external/addition_affecting = human_target.get_affecting_limb_bodypart(affecting)
 	if(affecting.tourniquet)
 		target.balloon_alert(user, "уже наложено!")
@@ -1124,24 +1178,24 @@
 	else if(!apply_to_other(user, human_target, affecting, addition_affecting))
 		return .
 
+	if(human_target.get_organ(affecting.limb_zone) != affecting || !user.transfer_item_to_loc(src, affecting))
+		return .
+	addition_affecting = human_target.get_affecting_limb_bodypart(affecting)
 	affecting.tourniquet = src
 	applied_bodypart = affecting
 	if(addition_affecting)
 		addition_affecting.tourniquet = src
 		applied_addition_bodypart = addition_affecting
 
-	user.drop_item_ground(src)
-	src.forceMove(affecting)
 	target.balloon_alert_to_viewers("турникет наложен", "вы наложили турникет")
 	target.UpdateDamageIcon()
 	update_icon()
-	tourniquet_timer_id = addtimer(CALLBACK(src, PROC_REF(tourniquet_duration_end), target), tourniquet_duration, TIMER_STOPPABLE)
 
 /obj/item/tourniquet/attack_self(mob/user)
 	attack(user, user, null, user.zone_selected)
 
 /obj/item/tourniquet/proc/apply_to_self(mob/living/carbon/human/user, obj/item/organ/external/affecting, obj/item/organ/external/addition_affecting)
-	var/selected_zone = user.zone_selected
+	var/selected_zone = affecting.limb_zone
 
 	user.visible_message(
 		span_notice("[user] накладыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] на [affecting.declent_ru(ACCUSATIVE)]."),
@@ -1170,7 +1224,7 @@
 	return TRUE
 
 /obj/item/tourniquet/proc/apply_to_other(mob/living/user, mob/living/carbon/human/human_target, obj/item/organ/external/affecting, obj/item/organ/external/addition_affecting)
-	var/selected_zone = user.zone_selected
+	var/selected_zone = affecting.limb_zone
 
 	user.visible_message(
 		span_notice("[user] накладыва[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] на [affecting.declent_ru(ACCUSATIVE)] [human_target.declent_ru(GENITIVE)]."),
@@ -1198,27 +1252,6 @@
 
 	return TRUE
 
-/obj/item/tourniquet/proc/tourniquet_duration_end(mob/living/user)
-	if(!applied_bodypart)
-		return
-
-	user.balloon_alert_to_viewers("турникет упал!")
-	user.visible_message(
-		span_notice("С [applied_bodypart.declent_ru(GENITIVE)] [user] упал турникет."),
-		blind_message = span_hear("Вы слышите звук падения чего-то."),
-		ignored_mobs = user,
-	)
-
-	applied_bodypart.tourniquet = null
-	applied_bodypart = null
-
-	if(applied_addition_bodypart)
-		applied_addition_bodypart.tourniquet = null
-		applied_addition_bodypart = null
-
-	stop_apply_timers()
-	qdel(src)
-
 /obj/item/tourniquet/proc/remove_from_bodypart(mob/living/user)
 	if(!applied_bodypart)
 		return FALSE
@@ -1228,17 +1261,10 @@
 	if(!do_after(user, remove_duration * skill_duration_mod, applied_bodypart.owner) || !applied_bodypart)
 		return FALSE
 
-	var/drop_loc = applied_bodypart.drop_location()
-	src.forceMove(drop_loc)
-	applied_bodypart.owner.balloon_alert(user, "турникет снят")
-	applied_bodypart.tourniquet = null
-	applied_bodypart = null
-
-	if(applied_addition_bodypart)
-		applied_addition_bodypart.tourniquet = null
-		applied_addition_bodypart = null
-
-	stop_apply_timers()
+	var/obj/item/organ/external/part = applied_bodypart
+	part.owner?.balloon_alert(user, "турникет снят")
+	detach()
+	forceMove(part.drop_location())
 	user.put_in_any_hand_if_possible(src)
 	return TRUE
 
@@ -1265,14 +1291,6 @@
 			continue
 		var/obj/item/tourniquet/tourniquet = affecting.tourniquet
 
-		affecting.tourniquet = null
-		tourniquet.applied_bodypart = null
-
-		if(tourniquet.applied_addition_bodypart)
-			tourniquet.applied_addition_bodypart.tourniquet = null
-			tourniquet.applied_addition_bodypart = null
-
-		tourniquet.stop_apply_timers()
 		qdel(tourniquet)
 
 /obj/item/tourniquet/makeshift
@@ -1305,7 +1323,7 @@
 			Длительное использование без последующей медицинской помощи ведёт к некрозу тканей."
 	icon_state = "advanced_tourniquet"
 	item_state = "advanced_tourniquet"
-	tourniquet_duration = 5 MINUTES
+	ischemia_rate = 0.6
 	self_duration = 1 SECONDS
 	custom_price = PAYCHECK_MIN * 1.2
 

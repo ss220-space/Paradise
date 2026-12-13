@@ -236,69 +236,20 @@
 #undef CABLE_CRAFT_RESTRAINS
 #undef CABLE_CRAFT_TOURNIQUET
 
-//you can use wires to heal robotics
 /obj/item/stack/cable_coil/attack(mob/living/carbon/human/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
-	if(!ishuman(target))
+	if(!ishuman(target) || user.a_intent != INTENT_HELP)
 		return ..()
-
-	if(HAS_TRAIT(target, TRAIT_REPAIRING_LIMB))
-		balloon_alert(user, "уже ремонтируется!")
-		return ATTACK_CHAIN_PROCEED
-
-	var/obj/item/organ/external/target_organ = target.get_organ(check_zone(user.zone_selected))
-	if(!target_organ || !target_organ.is_robotic() || user.a_intent != INTENT_HELP || target_organ.open == ORGAN_SYNTHETIC_OPEN)
+	var/obj/item/organ/external/part = target.get_organ(check_zone(def_zone || user.zone_selected))
+	if(!part?.is_robotic() || part.open == ORGAN_SYNTHETIC_OPEN)
 		return ..()
+	return part.patch_chassis(user, src) ? ATTACK_CHAIN_PROCEED_SUCCESS : ATTACK_CHAIN_PROCEED
 
-	. = ATTACK_CHAIN_PROCEED
-
-	if(target_organ.burn_dam > ROBOLIMB_SELF_REPAIR_CAP)
-		to_chat(user, span_danger("The damage is far too severe to patch over externally."))
-		return .
-
-	if(!target_organ.burn_dam)
-		to_chat(user, span_notice("Nothing to fix!"))
-		return .
-
-	ADD_TRAIT(target, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
-	if(target == user && !do_after(user, target.robotic_limb_repair_time, target, NONE))
-		REMOVE_TRAIT(target, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
-		return .
-
-	. |= ATTACK_CHAIN_SUCCESS
-
-	var/cable_used = 0
-	var/list/childlist = LAZYLEN(target_organ.children) ? target_organ.children.Copy() : null
-	var/parenthealed = FALSE
-	var/should_update_health = FALSE
-	var/update_damage_icon = NONE
-	while(cable_used <= MAXCABLEPERHEAL && amount)
-		var/obj/item/organ/external/current_organ
-		if(target_organ.burn_dam)
-			current_organ = target_organ
-		else if(LAZYLEN(childlist))
-			current_organ = pick_n_take(childlist)
-			if(!current_organ.burn_dam || !current_organ.is_robotic())
-				continue
-		else if(target_organ.parent && !parenthealed)
-			current_organ = target_organ.parent
-			parenthealed = TRUE
-			if(!current_organ.burn_dam || !current_organ.is_robotic())
-				break
-		else
-			break
-		var/burn_was = current_organ.burn_dam
-		while(cable_used <= MAXCABLEPERHEAL && current_organ.burn_dam && amount)
-			use(1)
-			cable_used++
-			update_damage_icon |= current_organ.heal_damage(0, HEALPERCABLE, FALSE, TRUE, FALSE)
-		if(current_organ.burn_dam != burn_was)
-			should_update_health = TRUE
-		user.visible_message(span_alert("[user] repairs some burn damage on [target]'s [current_organ.name] with [src]."))
-	if(should_update_health)
-		target.updatehealth("cable repair")
-	if(update_damage_icon)
-		target.UpdateDamageIcon()
-	REMOVE_TRAIT(target, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
+/obj/item/stack/cable_coil/proc/patch_wiring(obj/item/organ/external/part)
+	var/length_needed = min(MAXCABLEPERHEAL, get_amount(), CEILING(part.burn_dam / HEALPERCABLE, 1))
+	if(!length_needed || !use(length_needed))
+		return FALSE
+	part.heal_damage(0, length_needed * HEALPERCABLE, robo_repair = TRUE)
+	return TRUE
 
 /obj/item/stack/cable_coil/attackby(obj/item/I, mob/user, params)
 	if(iscrayon(I))

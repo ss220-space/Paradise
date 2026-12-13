@@ -21,6 +21,14 @@
 	encased = "грудную клетку"
 	convertable_children = list(/obj/item/organ/external/groin)
 
+	/// Air occupies a fraction of the chest cavity. Blood is stored in actual lost volume units.
+	var/pleural_air = 0
+	/// Internal air leak that continues even when the skin openings are dressed.
+	var/pleural_leak = 0
+	var/pleural_blood = 0
+	var/traps_pleural_air = FALSE
+	var/obj/item/field_medical/chest_drain/attached_drain
+
 /obj/item/organ/external/chest/get_ru_names()
 	return alist(
 		NOMINATIVE = "грудь",
@@ -632,6 +640,7 @@
 	silent = FALSE,
 	transferred = FALSE,
 	direct_impact = FALSE,
+	defer_pain = FALSE,
 )
 	. = ..()
 	if(brute_dam + burn_dam > 50)

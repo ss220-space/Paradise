@@ -100,7 +100,7 @@
 		streak += intent_to_streak(step)
 		var/mob/living/carbon/human/owner = locateUID(owner_UID)
 		if(istype(owner) && !QDELETED(owner))
-			owner.hud_used.combo_display.update_icon(ALL, streak)
+			owner.hud_used?.combo_display?.update_icon(ALL, streak)
 			return check_combos(step, user, target, could_start_new_combo)
 	return FALSE
 
@@ -113,7 +113,7 @@
 	else
 		owner = locateUID(owner_UID)
 	if(istype(owner) && !QDELETED(owner))
-		owner.hud_used.combo_display.update_icon(ALL, streak)
+		owner.hud_used?.combo_display?.update_icon(ALL, streak)
 	for(var/combo_type in combos)
 		current_combos.Add(new combo_type())
 

@@ -147,7 +147,7 @@
  *
  * Produces a signal [COMSIG_ATOM_EXAMINE_MORE]
  */
-/atom/proc/examine_more(mob/user)
+/atom/proc/examine_more(mob/user, preview = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
 	RETURN_TYPE(/list)
 

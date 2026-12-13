@@ -2122,7 +2122,7 @@
 
 /datum/crafting_recipe/advanced_trauma_kit
 	name = "Набор для лечения мех. травм"
-	result = /obj/item/stack/medical/bruise_pack/advanced
+	result = /obj/item/storage/box/field_kit/trauma
 	reqs = list(
 		/obj/item/stack/sheet/cloth = 2,
 		/datum/reagent/medicine/styptic_powder = 120,
@@ -2131,7 +2131,7 @@
 
 /datum/crafting_recipe/advanced_burn_kit
 	name = "Набор для лечения терм. повреждений"
-	result = /obj/item/stack/medical/ointment/advanced
+	result = /obj/item/storage/box/field_kit/burn
 	reqs = list(
 		/obj/item/stack/sheet/cloth = 2,
 		/datum/reagent/medicine/silver_sulfadiazine = 120,
@@ -2140,7 +2140,7 @@
 
 /datum/crafting_recipe/suture_kit
 	name = "Набор для зашивания ран"
-	result = /obj/item/stack/medical/suture
+	result = /obj/item/storage/box/field_kit/suture
 	reqs = list(
 		/obj/item/stack/sheet/cloth = 1,
 		/obj/item/stack/cable_coil = 10,
@@ -2149,7 +2149,7 @@
 
 /datum/crafting_recipe/synth_kit
 	name = "Набор для лечения мех. и терм. повреждений"
-	result = /obj/item/stack/medical/bruise_pack/synthflesh_kit
+	result = /obj/item/storage/box/field_kit/synthflesh
 	reqs = list(
 		/obj/item/stack/sheet/cloth = 2,
 		/datum/reagent/medicine/synthflesh = 120,
@@ -2175,3 +2175,15 @@
 		/obj/item/stack/sheet/metal = 30,
 	)
 	category = CAT_DECORATIONS
+
+/datum/crafting_recipe/medical_stasis_bed
+	name = "Стазис-лежанка"
+	result = /obj/structure/bed/medical_stasis
+	time = 8 SECONDS
+	reqs = list(
+		/obj/item/roller = 1,
+		/obj/item/healthanalyzer = 1,
+		/obj/item/stock_parts/capacitor/adv = 1,
+		/obj/item/stock_parts/cell = 1,
+	)
+	category = CAT_MISC

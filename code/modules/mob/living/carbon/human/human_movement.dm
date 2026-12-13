@@ -10,7 +10,7 @@
 
 	if(!forced && HAS_TRAIT(src, TRAIT_FRACTURE_FALL) && has_gravity())
 		fracture_fall_check()
-	if(!forced && isturf(old_loc) && isturf(loc) && uses_field_trauma())
+	if(!forced && isturf(old_loc) && isturf(loc) && (uses_field_trauma() || uses_machine_trauma()))
 		update_field_gait(taking_step = TRUE)
 
 /mob/living/carbon/human/get_movespeed_modifiers()
@@ -104,6 +104,8 @@
 		var/hunger = HUNGER_FACTOR * 0.1 * dna.species.hunger_drain_mod * physiology.hunger_mod
 		if(m_intent == MOVE_INTENT_RUN)
 			hunger *= 2
+		if(recovering_organs)
+			hunger *= ORGAN_RECOVERY_HUNGER_MULTIPLIER
 		adjust_nutrition(-hunger)
 
 	var/obj/item/clothing/shoes/S = shoes

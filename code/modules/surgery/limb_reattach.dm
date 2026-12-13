@@ -169,6 +169,45 @@
 		return FALSE
 	return TRUE
 
+/// Attachment is a single tool action. The new limb itself remembers whether its tissues are connected.
+/mob/living/carbon/human/proc/attach_missing_limb(mob/living/user, obj/item/tool, zone)
+	if(!dna.species.has_limbs[zone] || zone == BODY_ZONE_CHEST || get_organ(zone))
+		return FALSE
+	for(var/datum/surgery/other as anything in surgeries)
+		if(other.location == zone)
+			return FALSE
+	var/step_type
+	if(isexternalorgan(tool))
+		var/obj/item/organ/external/part = tool
+		if(part.limb_zone != zone || part.owner)
+			return FALSE
+		if(part.is_robotic())
+			step_type = /datum/surgery_step/limb/attach/robo
+		else if(!ismachineperson(src))
+			step_type = /datum/surgery_step/limb/attach
+	else if(istype(tool, /obj/item/robot_parts))
+		var/obj/item/robot_parts/prosthesis = tool
+		if(LAZYIN(prosthesis.part, zone))
+			step_type = /datum/surgery_step/limb/mechanize
+	if(!step_type || (step_type != /datum/surgery_step/limb/attach && HAS_TRAIT(src, TRAIT_NO_ROBOPARTS)))
+		return FALSE
+	if(user == src)
+		if(!ismachineperson(src) || step_type != /datum/surgery_step/limb/attach/robo)
+			return FALSE
+		step_type = /datum/surgery_step/limb/attach/robo/ipc_self
+	else if(!on_operable_surface(src))
+		return FALSE
+	var/datum/surgery/open_access/access = new(src, zone)
+	access.requires_organic_bodypart = step_type == /datum/surgery_step/limb/attach
+	access.self_operable = user == src
+	access.lying_required = !access.self_operable
+	var/datum/surgery_step/step = new step_type
+	step.try_op(user, src, zone, tool, access)
+	qdel(step)
+	qdel(access)
+	SEND_SIGNAL(src, COMSIG_HUMAN_SURFACE_CHANGED)
+	return TRUE
+
 /datum/surgery_step/limb
 
 /datum/surgery_step/limb/attach

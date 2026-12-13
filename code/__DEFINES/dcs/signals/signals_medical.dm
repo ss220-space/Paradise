@@ -20,3 +20,9 @@
 /// From /datum/surgery_step/success(): (datum/surgery_step/step, mob/living/target, target_zone, obj/item/tool, datum/surgery/surgery, default_display_results)
 #define COMSIG_MOB_SURGERY_STEP_SUCCESS "mob_surgery_step_success"
 
+/// Sent by an external organ after it becomes mechanical.
+#define COMSIG_EXTERNAL_ORGAN_ROBOTIZED "external_organ_robotized"
+
+/// Query an external organ or cyborg before applying or displaying repair nanites.
+#define COMSIG_CHECK_NANITE_COATING "check_nanite_coating"
+	#define COMPONENT_NANITES_ACTIVE (1<<0)

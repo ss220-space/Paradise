@@ -5,6 +5,19 @@
 	status = ORGAN_ROBOT
 	destroy_on_removal = TRUE
 	var/obj/item/mmi/stored_mmi
+	var/burned_out = FALSE
+
+/obj/item/organ/internal/brain/mmi_holder/is_dead()
+	return burned_out || ..()
+
+/obj/item/organ/internal/brain/mmi_holder/heal_internal_damage(amount, robo_repair = FALSE)
+	if(!burned_out)
+		return ..()
+
+/obj/item/organ/internal/brain/mmi_holder/surgeryize()
+	. = ..()
+	if(burned_out)
+		damage = max_damage
 
 /obj/item/organ/internal/brain/mmi_holder/Destroy()
 	QDEL_NULL(stored_mmi)
@@ -25,7 +38,13 @@
 			. = stored_mmi
 			if(owner.mind)
 				owner.mind.transfer_to(stored_mmi.brainmob)
-			stored_mmi.forceMove(get_turf(owner))
+			if(burned_out)
+				qdel(stored_mmi)
+				. = null
+			else
+				if(owner.uses_machine_trauma())
+					stored_mmi.chassis_core_damage = damage
+				stored_mmi.forceMove(get_turf(owner))
 			stored_mmi = null
 	..()
 

@@ -85,6 +85,19 @@
 	max_chem = E * 20
 	min_health = -E * 25
 
+/// Better matter bins allow non-emergency medication at lower vital reserves.
+/// An arrest still restricts the dispenser to its emergency formulary.
+/obj/machinery/sleeper/proc/emergency_only()
+	if(!occupant || occupant.stat == DEAD)
+		return TRUE
+	if(!ishuman(occupant) || !occupant.uses_field_trauma())
+		return occupant.medical_crisis(min_health)
+	if(occupant.undergoing_cardiac_arrest())
+		return TRUE
+	if(min_health <= -100)
+		return FALSE
+	return occupant.field_condition_band() >= (min_health <= -50 ? 4 : 3)
+
 /obj/machinery/sleeper/Destroy()
 	for(var/mob/M in contents)
 		M.forceMove(get_turf(src))
@@ -179,13 +192,17 @@
 	if(occupant)
 		occupantData["name"] = occupant.name
 		occupantData["stat"] = occupant.stat
-		occupantData["health"] = occupant.health
-		occupantData["maxHealth"] = occupant.maxHealth
-		occupantData["minHealth"] = HEALTH_THRESHOLD_DEAD
-		occupantData["bruteLoss"] = occupant.getBruteLoss()
-		occupantData["oxyLoss"] = occupant.getOxyLoss()
-		occupantData["toxLoss"] = occupant.getToxLoss()
-		occupantData["fireLoss"] = occupant.getFireLoss()
+		var/mob/living/carbon/human/patient = occupant
+		if(istype(patient) && patient.uses_field_trauma())
+			occupantData["treatment"] = patient.field_treatment_readout()
+		else
+			occupantData["health"] = occupant.health
+			occupantData["maxHealth"] = occupant.maxHealth
+			occupantData["minHealth"] = HEALTH_THRESHOLD_DEAD
+			occupantData["bruteLoss"] = occupant.getBruteLoss()
+			occupantData["oxyLoss"] = occupant.getOxyLoss()
+			occupantData["toxLoss"] = occupant.getToxLoss()
+			occupantData["fireLoss"] = occupant.getFireLoss()
 		occupantData["paralysis"] = occupant.AmountParalyzed()
 		occupantData["hasBlood"] = 0
 		occupantData["bodyTemperature"] = occupant.bodytemperature
@@ -219,7 +236,7 @@
 		occupantData["btCelsius"] = occupant.bodytemperature - T0C
 		occupantData["btFaren"] = ((occupant.bodytemperature - T0C) * (9.0/5.0))+ 32
 
-		crisis = (occupant.health < min_health)
+		crisis = emergency_only()
 		// I'm not sure WHY you'd want to put a simple_animal in a sleeper, but precedent is precedent
 		// Runtime is aptly named, isn't she?
 		if(ishuman(occupant) && !HAS_TRAIT(occupant, TRAIT_NO_BLOOD))
@@ -253,7 +270,7 @@
 
 		var/reagent_amount = 0
 		var/pretty_amount
-		var/injectable = occupant ? 1 : 0
+		var/injectable = occupant && occupant.stat != DEAD
 		var/overdosing = 0
 		var/caution = 0 // To make things clear that you're coming close to an overdose
 		if(crisis && !(reagent_type in emergency_chems))
@@ -297,7 +314,7 @@
 			var/amount = text2num(params["amount"])
 			if(!ispath(chemical) || amount <= 0)
 				return
-			if(occupant.health > min_health || (chemical in emergency_chems))
+			if(!emergency_only() || (chemical in emergency_chems))
 				inject_chemical(usr, chemical, amount)
 			else
 				to_chat(usr, span_danger("Дальнейший ввод веществ неэффективен. Рекомендуется проведение более эффективных лечебных процедур."))

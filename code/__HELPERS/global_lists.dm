@@ -439,7 +439,7 @@
 		EQUIPMENT("The Liberator's Legacy", /obj/item/storage/box/rndboards, 2000),
 	)
 	prize_list["Scum"] = list(
-		EQUIPMENT("Trauma Kit", /obj/item/stack/medical/bruise_pack/advanced, 150),
+		EQUIPMENT("Trauma Kit", /obj/item/storage/box/field_kit/trauma, 150),
 		EQUIPMENT("Whisky", /obj/item/reagent_containers/cup/glass/bottle/whiskey, 100),
 		EQUIPMENT("Beer", /obj/item/reagent_containers/cup/soda_cans/beer, 50),
 		EQUIPMENT("Absinthe", /obj/item/reagent_containers/cup/glass/bottle/absinthe/premium, 250),

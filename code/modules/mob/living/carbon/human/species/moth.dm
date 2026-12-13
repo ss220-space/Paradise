@@ -7,6 +7,7 @@
 #define MOTH_PITCH_SHIFT 0.15 // a bit higher emotes
 
 /datum/species/moth
+	supports_field_trauma = TRUE
 	name = SPECIES_MOTH
 	name_plural = "Nianae"
 	ru_genitive = "луам"
@@ -147,7 +148,7 @@
 		return .
 	if(isspaceturf(user_turf))
 		return .
-	if(user.has_status_effect(STATUS_EFFECT_BURNT_WINGS) || !user.get_organ(BODY_ZONE_WING))
+	if(!can_use_wings(user))
 		return .
 	if(isobj(user.loc))
 		// Can't fly if you're in a box/mech/whatever.
@@ -157,8 +158,11 @@
 		return TRUE
 
 /datum/species/moth/spec_thunk(mob/living/carbon/human/H)
-	if(!H.has_status_effect(STATUS_EFFECT_BURNT_WINGS))
-		return TRUE
+	return can_use_wings(H)
+
+/datum/species/moth/proc/can_use_wings(mob/living/carbon/human/H)
+	var/obj/item/organ/external/wing/wings = H.get_organ(BODY_ZONE_WING)
+	return wings?.is_usable() && !H.has_status_effect(STATUS_EFFECT_BURNT_WINGS)
 
 /datum/species/moth/proc/check_burn_wings(mob/living/carbon/human/H) //do not go into the extremely hot light. you will not survive
 	SIGNAL_HANDLER
@@ -242,7 +246,7 @@
 		H.adjust_nutrition(COCOON_NUTRITION_AMOUNT)
 		H.remove_status_effect(STATUS_EFFECT_BURNT_WINGS)
 		REMOVE_TRAIT(H, TRAIT_KNOCKEDOUT, COCOONED_TRAIT)
-		H.heal_overall_damage(COCON_HEAL_AMOUNT, COCON_HEAL_AMOUNT)
+		H.regenerate_tissue(COCON_HEAL_AMOUNT, COCON_HEAL_AMOUNT)
 	return ..()
 
 /datum/status_effect/burnt_wings

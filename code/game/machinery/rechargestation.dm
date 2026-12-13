@@ -266,14 +266,22 @@
 GAME_VERB_SRC(/obj/machinery/recharge_station, move_eject, oview(1), "Вылезти", VERB_CATEGORY_HIDDEN)
 	go_out(usr)
 
-/obj/machinery/recharge_station/proc/move_inside(mob/user)
+/obj/machinery/recharge_station/mouse_drop_receive(atom/movable/dropped, mob/living/user, params)
+	var/mob/living/carbon/human/patient = dropped
+	if(!istype(patient) || !patient.uses_machine_trauma() || patient.stat != UNCONSCIOUS)
+		return ..()
+	if(patient.buckled || !isturf(patient.loc) || !user.Adjacent(patient) || !patient.Adjacent(src) || !user.can_perform_action(src))
+		return
+	move_inside(patient, TRUE)
+
+/obj/machinery/recharge_station/proc/move_inside(mob/user, assisted = FALSE)
 	if(!user || !istype(user))
 		return
 
 	if(!is_operational())
 		return
 
-	if(user.stat != CONSCIOUS)
+	if(user.stat != CONSCIOUS && !assisted)
 		return
 
 	if(get_dist(src, user) > 2)

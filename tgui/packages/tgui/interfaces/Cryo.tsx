@@ -11,6 +11,7 @@ import {
 } from 'tgui-core/components';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { type TreatmentReadout, TreatmentVitals } from './TreatmentVitals';
 
 const damageTypes = [
   {
@@ -40,7 +41,7 @@ const statNames = [
 export const Cryo = (props: unknown) => {
   return (
     <Window width={520} height={490}>
-      <Window.Content>
+      <Window.Content scrollable>
         <CryoContent />
       </Window.Content>
     </Window>
@@ -50,7 +51,7 @@ export const Cryo = (props: unknown) => {
 type CryoData = {
   isOperating: boolean;
   hasOccupant: boolean;
-  occupant: Occupant;
+  occupant: Occupant & { treatment?: TreatmentReadout };
   cellTemperature: number;
   cellTemperatureStatus: string;
   isBeakerLoaded: boolean;
@@ -91,16 +92,22 @@ const CryoContent = (props: unknown) => {
               <LabeledList.Item label="Пациент">
                 {occupant.name || 'Имя неизвестно'}
               </LabeledList.Item>
-              <LabeledList.Item label="Оценка здоровья">
-                <ProgressBar
-                  minValue={occupant.health}
-                  maxValue={occupant.maxHealth}
-                  value={occupant.health / occupant.maxHealth}
-                  color={occupant.health > 0 ? 'good' : 'average'}
-                >
-                  <AnimatedNumber value={Math.round(occupant.health)} />
-                </ProgressBar>
-              </LabeledList.Item>
+              {occupant.treatment ? (
+                <LabeledList.Item label="Состояние организма">
+                  {occupant.treatment.condition}
+                </LabeledList.Item>
+              ) : (
+                <LabeledList.Item label="Оценка здоровья">
+                  <ProgressBar
+                    minValue={occupant.health}
+                    maxValue={occupant.maxHealth}
+                    value={occupant.health / occupant.maxHealth}
+                    color={occupant.health > 0 ? 'good' : 'average'}
+                  >
+                    <AnimatedNumber value={Math.round(occupant.health)} />
+                  </ProgressBar>
+                </LabeledList.Item>
+              )}
               <LabeledList.Item
                 label="Состояние"
                 color={statNames[occupant.stat][0]}
@@ -112,21 +119,25 @@ const CryoContent = (props: unknown) => {
                 K
               </LabeledList.Item>
               <LabeledList.Divider />
-              {damageTypes.map((damageType) => (
-                <LabeledList.Item
-                  key={damageType.type}
-                  label={damageType.label}
-                >
-                  <ProgressBar
-                    value={occupant[damageType.type] / 100}
-                    ranges={{ bad: [0.01, Infinity] }}
+              {occupant.treatment ? (
+                <TreatmentVitals data={occupant.treatment} />
+              ) : (
+                damageTypes.map((damageType) => (
+                  <LabeledList.Item
+                    key={damageType.type}
+                    label={damageType.label}
                   >
-                    <AnimatedNumber
-                      value={Math.round(occupant[damageType.type])}
-                    />
-                  </ProgressBar>
-                </LabeledList.Item>
-              ))}
+                    <ProgressBar
+                      value={occupant[damageType.type] / 100}
+                      ranges={{ bad: [0.01, Infinity] }}
+                    >
+                      <AnimatedNumber
+                        value={Math.round(occupant[damageType.type])}
+                      />
+                    </ProgressBar>
+                  </LabeledList.Item>
+                ))
+              )}
             </LabeledList>
           ) : (
             <Stack fill textAlign="center">

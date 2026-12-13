@@ -22,6 +22,13 @@
 	/// The original body for this brain, if this valriable is null - brain can apply any body without desease.
 	var/datum/weakref/original_body = null
 
+	/// Remaining seconds of symptoms at rest and of the initial reversible blackout.
+	var/concussion_remaining = 0
+	var/concussion_blackout = 0
+	var/cerebral_contusion = 0
+	var/cerebral_swelling = 0
+	var/intracranial_blood = 0
+
 /obj/item/organ/internal/brain/get_ru_names()
 	return alist(
 		NOMINATIVE = "мозг человека",

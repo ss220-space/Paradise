@@ -282,7 +282,6 @@
 		undershirt = query.item[24]
 		undershirt_color = query.item[25]
 		backbag = query.item[26]
-		b_type = query.item[27]
 
 		//Jobs
 		alternate_option = text2num(query.item[28])
@@ -389,7 +388,6 @@
 	undershirt		= sanitize_text(undershirt, initial(undershirt))
 	undershirt_color= sanitize_hexcolor(undershirt_color)
 	backbag			= sanitize_text(backbag, initial(backbag))
-	b_type			= sanitize_text(b_type, initial(b_type))
 	autohiss_mode	= sanitize_integer(autohiss_mode, 0, 2, initial(autohiss_mode))
 	uplink_pref     = sanitize_text(uplink_pref, initial(uplink_pref))
 	tts_seed		= sanitize_inlist(tts_seed, SStts.tts_seeds, initial(tts_seed))
@@ -515,7 +513,6 @@
 												undershirt=:undershirt,
 												undershirt_color=:undershirt_color,
 												backbag=:backbag,
-												b_type=:b_type,
 												alternate_option=:alternate_option,
 												job_support_high=:job_support_high,
 												job_support_med=:job_support_med,
@@ -582,7 +579,6 @@
 													"undershirt" = undershirt,
 													"undershirt_color" = undershirt_color,
 													"backbag" = backbag,
-													"b_type" = b_type,
 													"alternate_option" = alternate_option,
 													"job_support_high" = job_support_high,
 													"job_support_med" = job_support_med,
@@ -723,7 +719,7 @@
 		"undershirt" = undershirt,
 		"undershirt_color" = undershirt_color,
 		"backbag" = backbag,
-		"b_type" = b_type,
+		"b_type" = "Random",
 		"alternate_option" = alternate_option,
 		"job_support_high" = job_support_high,
 		"job_support_med" = job_support_med,

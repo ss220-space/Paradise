@@ -573,13 +573,13 @@ GAME_VERB_DESC(/mob/dead/observer, jumptomob, "Телепорт к сущест�
 /mob/dead/observer/add_memory()
 	to_chat(src, span_warning("Вы мертвы! У вас нет разума для хранения воспоминаний!"))
 
-GAME_VERB_DESC(/mob/dead/observer, toggle_health_scan, "Анализ здоровья", "Toggles whether you health-scan living beings on click", VERB_CATEGORY_GHOST)
+GAME_VERB_DESC(/mob/dead/observer, toggle_health_scan, "Анализ здоровья", "Показывать полный анализ здоровья и карту органов при клике на персонажа.", VERB_CATEGORY_GHOST)
 
 	if(health_scan) //remove old huds
 		to_chat(src, span_notice("Сканирование здоровья отключено."))
 		health_scan = FALSE
 	else
-		to_chat(src, span_notice("Сканирование здоровья включено. Кликните на существо для анализа."))
+		to_chat(src, span_notice("Полный анализ здоровья включён. Нажмите на персонажа, чтобы увидеть отчёт и карту органов."))
 		health_scan = TRUE
 
 GAME_VERB_DESC(/mob/dead/observer, toggle_gas_scan, "Анализ атмосферы", "Toggles whether you analyze gas contents on click", VERB_CATEGORY_GHOST)

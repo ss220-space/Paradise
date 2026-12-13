@@ -58,6 +58,8 @@
 	var/heat_level_3 = 460 //! Heat damage level 3 above this point; used for body temperature
 
 	var/bodytemp_normal = BODYTEMP_NORMAL //!non-IS_SYNTHETIC species will try to stabilize at this temperature. (also affects temperature processing)
+	/// Uses organ-based circulation and localized wounds for this species' native anatomy.
+	var/supports_field_trauma = FALSE
 	var/reagent_tag //Used for metabolizing reagents.
 
 	var/digestion_ratio = 1 //!How quickly the species digests/absorbs reagents.
@@ -520,7 +522,7 @@
 // (Slime People changing color based on the reagents they consume)
 /datum/species/proc/handle_life(mob/living/carbon/human/H)
 	var/regenerate = TRUE
-	if(HAS_TRAIT(H, TRAIT_NO_BREATH) && H.health <= HEALTH_THRESHOLD_CRIT)
+	if(HAS_TRAIT(H, TRAIT_NO_BREATH) && !H.uses_field_trauma() && H.health <= HEALTH_THRESHOLD_CRIT)
 		regenerate = FALSE
 		H.adjustBruteLoss(1)
 
@@ -569,29 +571,31 @@
 		target.grabbedby(user)
 		return TRUE
 
-/datum/species/proc/try_suppress_bleeding(mob/living/carbon/human/user, mob/living/carbon/human/patient = user)
-	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
-		return
+/mob/living/carbon/human/proc/pressure_hand_error()
+	if(incapacitated || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
+		return "невозможно зажать рану!"
+	if(get_active_hand() || (hand == ACTIVE_HAND_LEFT ? left_hand_bleed_suppress_lib : right_hand_bleed_suppress_lib))
+		return "рука занята!"
+	var/obj/item/organ/external/hand/working_hand = get_organ(hand == ACTIVE_HAND_LEFT ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
+	if(!working_hand?.is_usable())
+		return "рука не работает!"
 
-	if(user.get_active_hand() || (user.hand == ACTIVE_HAND_LEFT ? user.left_hand_bleed_suppress_lib : user.right_hand_bleed_suppress_lib))
-		user.balloon_alert(user, "рука занята!")
+/datum/species/proc/try_suppress_bleeding(mob/living/carbon/human/user, mob/living/carbon/human/patient = user, obj/item/organ/external/target_limb)
+	var/reason = user.pressure_hand_error()
+	if(reason)
+		user.balloon_alert(user, reason)
 		return FALSE
-
-	var/obj/item/organ/external/hand/hand = user.get_organ(user.hand == ACTIVE_HAND_LEFT ? BODY_ZONE_PRECISE_L_HAND : BODY_ZONE_PRECISE_R_HAND)
-	if(!hand || !hand.is_usable())
-		user.balloon_alert(user, "рука не работает!")
-		return FALSE
-
-	var/obj/item/organ/external/target_limb = patient.get_organ(user.zone_selected)
-	if(!target_limb?.surface_bleeding())
+	if(!target_limb)
+		target_limb = patient.get_organ(user.zone_selected)
+	if(target_limb?.owner != patient || !target_limb.surface_bleeding())
 		user.balloon_alert(user, "кровотечения нет!")
-		return
+		return FALSE
 
 	if(user != patient)
 		if(target_limb.has_assisted_pressure())
 			user.balloon_alert(user, "рану уже прижимают!")
 			return
-		target_limb.assistant_applying_pressure = WEAKREF(user)
+		target_limb.begin_assisted_pressure(user)
 
 	user.balloon_alert_to_viewers("зажима[PLUR_ET_YUT(user)] рану на [target_limb.declent_ru_base(PREPOSITIONAL)]", "зажатие раны на [target_limb.declent_ru_base(PREPOSITIONAL)]");
 
@@ -601,6 +605,8 @@
 		user.right_hand_bleed_suppress_lib = target_limb
 
 	user.update_hands_HUD()
+	SEND_SIGNAL(patient, COMSIG_HUMAN_SURFACE_CHANGED)
+	return TRUE
 
 
 /datum/species/proc/harm(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
@@ -1534,6 +1540,8 @@ It'll return null if the organ doesn't correspond, so include null checks when u
  */
 /datum/species/proc/body_temperature_core(mob/living/carbon/human/humi, seconds_per_tick)
 	var/natural_change = get_temp_change_amount(humi.get_body_temp_normal() - humi.coretemperature, BODYTEMP_CORE_CHANGE_RATE * seconds_per_tick)
+	if(natural_change > 0 && humi.uses_field_trauma())
+		natural_change *= humi.effective_blood_flow()
 	humi.adjust_coretemperature(humi.metabolism_efficiency * natural_change)
 
 /**

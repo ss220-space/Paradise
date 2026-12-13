@@ -3,6 +3,10 @@
 	id = "medicine"
 	taste_description = "горечи"
 	harmless = TRUE
+	/// Biological seconds to metabolize one full dose under a dressing. Zero for systemic drugs.
+	var/wound_duration = 0
+	var/treats_brute = FALSE
+	var/treats_burn = FALSE
 
 /datum/reagent/medicine/on_mob_life(mob/living/M)
 	current_cycle++
@@ -102,16 +106,30 @@
 		if(M.reagents.has_reagent(/datum/reagent/mephedrone))
 			heal_modifier -= 0.3 //This lowers the healing to 0.1. As such, you need time off the drug to heal heart damage, but can be on the drug endlessly when not oding IF you keep your supply going.
 		//Mitocholide is hard enough to get, it's probably fair to make this all internal organs
+		var/field = H.uses_field_trauma()
+		if(field)
+			heal_modifier *= H.oxygen_delivery()
 		for(var/obj/item/organ/internal/organ as anything in H.internal_organs)
-			organ.unnecrotize()
+			if(field)
+				if(organ.is_dead() || organ.is_robotic() || !heal_modifier || H.stat == DEAD)
+					continue
+				if(organ.slot == INTERNAL_ORGAN_BRAIN)
+					H.treat_field_brain(heal_modifier)
+					continue
+			else
+				organ.unnecrotize()
 			organ.heal_internal_damage(heal_modifier)
 	return ..()
 
 /datum/reagent/medicine/mitocholide/reaction_obj(obj/O, volume)
-	if(is_organ(O))
-		var/obj/item/organ/Org = O
-		if(!Org.is_robotic())
-			Org.rejuvenate()
+	// Rejuvenating a whole detached limb would also restore every organ inside it.
+	var/obj/item/organ/internal/organ = O
+	if(!istype(organ) || organ.is_robotic())
+		return
+	var/obj/item/organ/internal/brain/brain = organ
+	if(istype(brain) && brain.requires_neural_repair())
+		return
+	organ.rejuvenate()
 
 /datum/reagent/medicine/cryoxadone
 	data = list("diseases" = null)
@@ -147,10 +165,13 @@
 	var/update_flags = STATUS_UPDATE_NONE
 	if(M.bodytemperature < TCRYO && data["method"] == REAGENT_TOUCH)
 		update_flags |= M.adjustCloneLoss(-4, FALSE)
-		update_flags |= M.adjustOxyLoss(-10, FALSE)
+		update_flags |= M.relieve_hypoxia(10, FALSE)
 		update_flags |= M.adjustToxLoss(-03, FALSE)
-		update_flags |= M.adjustBruteLoss(-12, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-12, FALSE, affect_robotic = FALSE)
+		var/mob/living/carbon/human/patient = M
+		if(istype(patient) && patient.uses_field_trauma())
+			update_flags |= patient.receive_field_cryo()
+		else
+			update_flags |= M.heal_overall_damage(12, 12, updating_health = FALSE)
 		M.Stun(4 SECONDS)
 		if(M.stat == CONSCIOUS && prob(25))
 			to_chat(M, span_warning("Ваши мышцы свело судуругой, вы не можете пошевелиться!"))
@@ -181,8 +202,7 @@
 /datum/reagent/medicine/rezadone/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
 	update_flags |= M.adjustCloneLoss(-5, FALSE) //What? We just set cloneloss to 0. Why? Simple; this is so external organs properly unmutate. // why don't you fix the code instead // i fix the code dont worry
-	update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-1, FALSE, affect_robotic = FALSE)
+	update_flags |= M.heal_overall_damage(1, 1, updating_health = FALSE)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/head/head = H.get_organ(BODY_ZONE_HEAD)
@@ -228,7 +248,24 @@
 	M.germ_level = max(M.germ_level - 20, 0) // Reduces the mobs germ level, too
 	return ..()
 
+/datum/reagent/medicine/healing_membrane
+	name = "Заживляющая мембрана"
+	id = "healing_membrane"
+	description = "Распылённая полимерная плёнка ускоряет восстановление механически повреждённых тканей. Повязка ускоряет усвоение."
+	color = "#EFAFAD"
+	wound_duration = 30
+	treats_brute = TRUE
+
+/datum/reagent/medicine/repair_nanites
+	name = "Ремонтные наниты"
+	id = "repair_nanites"
+	description = "Восстанавливают повреждённую обшивку по месту нанесения нанопасты."
+	color = "#9AAAC1"
+	process_flags = SYNTHETIC
+
 /datum/reagent/medicine/silver_sulfadiazine
+	wound_duration = 60
+	treats_burn = TRUE
 	name = "Сульфадиазин серебра"
 	id = "silver_sulfadiazine"
 	description = "Это антибактериальное соединение используется для лечения пострадавших от ожогов."
@@ -254,6 +291,8 @@
 	..()
 
 /datum/reagent/medicine/styptic_powder
+	wound_duration = 90
+	treats_brute = TRUE
 	name = "Кровоостанавливающая пудра"
 	id = "styptic_powder"
 	description = "Кровоостанавливающий порошок (сульфат алюминия), который помогает остановить кровотечение и заживить физические раны."
@@ -294,12 +333,13 @@
 	if(!ishuman(user))
 		return ..()
 	var/mob/living/carbon/human/human = user
-	var/heal_internal_bleed = prob(1) ? TRUE : FALSE  // 1% to heal one internal bleeding
+	// Field bleeding has a progressive clot on the circulation clock. Do not also roll an instant cure.
+	var/heal_internal_bleed = !human.uses_field_trauma() && prob(1)
 	for(var/obj/item/organ/external/bodypart as anything in human.bodyparts)
 		if(heal_internal_bleed && bodypart.has_internal_bleeding())
 			heal_internal_bleed = FALSE
 			bodypart.stop_internal_bleeding()
-		if(bodypart.bleeding_amount <= 0)
+		if(bodypart.bleeding_amount <= 0 || (human.uses_field_trauma() && bodypart.has_arterial_bleeding()))
 			continue
 		bodypart.bleeding_amount = max(0, bodypart.bleeding_amount - 0.025)
 		update_flags |= STATUS_UPDATE_HEALTH
@@ -326,6 +366,9 @@
 	if(!ishuman(user))
 		return ..()
 	var/mob/living/carbon/human/human = user
+	if(human.uses_field_trauma())
+		human.promote_surface_clot(volume, show_message)
+		return ..()
 	var/bleeding_stop = FALSE
 	for(var/obj/item/organ/external/bodypart as anything in human.bodyparts)
 		if(bodypart.bleeding_amount <= 0)
@@ -376,8 +419,7 @@
 /datum/reagent/medicine/salglu_solution/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
 	if(prob(33))
-		update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-1, FALSE, affect_robotic = FALSE)
+		update_flags |= M.heal_overall_damage(1, 1, updating_health = FALSE)
 	if(ishuman(M) && prob(33))
 		var/mob/living/carbon/human/H = M
 		//do not restore blood on things with no blood by nature.
@@ -390,6 +432,9 @@
 	return ..() | update_flags
 
 /datum/reagent/medicine/synthflesh
+	wound_duration = 10
+	treats_brute = TRUE
+	treats_burn = TRUE
 	name = "Синт-плоть"
 	id = "synthflesh"
 	description = "Резорбируемая смесь микрофибриллярного коллагена и белков, способная быстро заживлять повреждения при местном применении."
@@ -496,9 +541,8 @@
 /datum/reagent/medicine/omnizine/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
 	update_flags |= M.adjustToxLoss(-0.5, FALSE)
-	update_flags |= M.adjustOxyLoss(-0.5, FALSE)
-	update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-1, FALSE, affect_robotic = FALSE)
+	update_flags |= M.relieve_hypoxia(0.5, FALSE)
+	update_flags |= M.heal_overall_damage(1, 1, updating_health = FALSE)
 	if(prob(50))
 		M.AdjustLoseBreath(-2 SECONDS)
 	return ..() | update_flags
@@ -555,7 +599,7 @@
 	for(var/datum/reagent/R in M.reagents.reagent_list)
 		if(R != src)
 			M.reagents.remove_reagent(R.type, 5)
-	if(M.health > 20)
+	if(!M.medical_crisis(20))
 		update_flags |= M.adjustToxLoss(2.5, FALSE)
 	if(prob(6))
 		M.fakevomit()
@@ -641,8 +685,11 @@
 
 /datum/reagent/medicine/salbutamol/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustOxyLoss(-3, FALSE)
+	update_flags |= M.relieve_hypoxia(3, FALSE)
 	M.AdjustLoseBreath(-8 SECONDS)
+	var/mob/living/carbon/human/patient = M
+	if(istype(patient) && patient.uses_field_trauma() && patient.field_respiratory_rate())
+		patient.respiratory_fatigue = max(0, patient.respiratory_fatigue - 0.04)
 	return ..() | update_flags
 
 /datum/reagent/medicine/perfluorodecalin
@@ -660,12 +707,11 @@
 
 /datum/reagent/medicine/perfluorodecalin/on_mob_life(mob/living/carbon/human/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustOxyLoss(-12.5, FALSE)
+	update_flags |= M.relieve_hypoxia(12.5, FALSE)
 	if(volume >= 4)
 		M.LoseBreath(12 SECONDS)
 	if(prob(33))
-		update_flags |= M.adjustBruteLoss(-0.5, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-0.5, FALSE, affect_robotic = FALSE)
+		update_flags |= M.heal_overall_damage(0.5, 0.5, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/ephedrine
@@ -692,12 +738,11 @@
 	M.AdjustKnockdown(-2 SECONDS)
 	update_flags |= M.adjustStaminaLoss(-1.5, FALSE)
 	M.AdjustLoseBreath(-2 SECONDS, bound_lower = 10 SECONDS)
-	if(M.getOxyLoss() > 75)
-		update_flags |= M.adjustOxyLoss(-1, FALSE)
-	if(M.health < 0 || M.health > 0 && prob(33))
+	if(M.medical_hypoxia(75))
+		update_flags |= M.relieve_hypoxia(1, FALSE)
+	if(M.medical_crisis() || prob(33))
 		update_flags |= M.adjustToxLoss(-1, FALSE)
-		update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-1, FALSE, affect_robotic = FALSE)
+		update_flags |= M.heal_overall_damage(1, 1, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/ephedrine/overdose_process(mob/living/M, severity)
@@ -815,7 +860,7 @@
 /datum/reagent/medicine/atropine
 	name = "Атропин"
 	id = "atropine"
-	description = "Атропин — мощный сердечный реаниматор, но он может вызвать спутанность сознания, головокружение и гипертермию."
+	description = "Помогает при тяжёлой гипоксии и отравлении зарином. Вызывает головокружение и спутанность сознания. Вне критического состояния повышает токсическую нагрузку."
 	reagent_state = LIQUID
 	metabolization_rate = 0.5 * REAGENTS_METABOLISM
 	overdose_threshold = 25
@@ -830,13 +875,12 @@
 	if(prob(4))
 		M.emote("collapse")
 	M.AdjustLoseBreath(-10 SECONDS, bound_lower = 10 SECONDS)
-	if(M.getOxyLoss() > 65)
-		update_flags |= M.adjustOxyLoss(-5, FALSE)
-	if(M.health < -25)
+	if(M.medical_hypoxia(65))
+		update_flags |= M.relieve_hypoxia(5, FALSE)
+	if(M.medical_crisis(-25))
 		update_flags |= M.adjustToxLoss(-1, FALSE)
-		update_flags |= M.adjustBruteLoss(-1.5, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-1.5, FALSE, affect_robotic = FALSE)
-	else if(M.health > -60)
+		update_flags |= M.heal_overall_damage(1.5, 1.5, updating_health = FALSE)
+	else
 		update_flags |= M.adjustToxLoss(1, FALSE)
 	M.reagents.remove_reagent(/datum/reagent/sarin, 20)
 	return ..() | update_flags
@@ -844,7 +888,7 @@
 /datum/reagent/medicine/epinephrine
 	name = "Эпинефрин"
 	id = "epinephrine"
-	description = "Эпинефрин — мощный нейротрансмиттер, используемый в экстренных медицинских ситуациях для купирования анафилактического шока и предотвращения остановки сердца."
+	description = "Препарат экстренной помощи. Подавляет действие гистамина и ускоряет восстановление сердечного ритма при эффективной СЛР."
 	reagent_state = LIQUID
 	color = "#96B1AE"
 	metabolization_rate = 0.5 * REAGENTS_METABOLISM
@@ -852,7 +896,7 @@
 	harmless = FALSE
 	taste_description = "выигранного времени"
 	tags = REAGENT_TAG_ANTI_STUN
-	chemdesc = "Стабилизирует критическое состояние и медленно исцеляет повреждения от удушья."
+	chemdesc = "Помогает при гипоксии и ускоряет подготовку сердца к разряду при эффективной СЛР. Для действия нужны кровоток и доставка кислорода."
 
 /datum/reagent/medicine/epinephrine/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
@@ -869,12 +913,11 @@
 		update_flags |= M.adjustBrainLoss(-1, FALSE)
 	holder.remove_reagent(/datum/reagent/histamine, 15)
 	M.AdjustLoseBreath(-2 SECONDS, bound_lower = 6 SECONDS)
-	if(M.getOxyLoss() > 35)
-		update_flags |= M.adjustOxyLoss(-5, FALSE)
-	if(M.health < -10 && M.health > -65)
+	if(M.medical_hypoxia(35))
+		update_flags |= M.relieve_hypoxia(5, FALSE)
+	if(M.medical_distress(-65, -10, 3))
 		update_flags |= M.adjustToxLoss(-0.5, FALSE)
-		update_flags |= M.adjustBruteLoss(-0.5, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-0.5, FALSE, affect_robotic = FALSE)
+		update_flags |= M.heal_overall_damage(0.5, 0.5, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/epinephrine/overdose_process(mob/living/M, severity)
@@ -936,7 +979,15 @@
 	if(iscarbon(mob))
 		if(!((method == REAGENT_INGEST || (method == REAGENT_TOUCH && prob(25))) && mob.stat == DEAD))
 			return ..()
-		if(mob.getBruteLoss() + mob.getFireLoss() + mob.getCloneLoss() >= 150)
+		var/mob/living/carbon/human/human = mob
+		var/field = istype(human) && human.uses_field_trauma()
+		var/obj/item/organ/internal/brain/brain
+		if(field)
+			brain = human.get_organ_slot(INTERNAL_ORGAN_BRAIN)
+			if(!istype(brain) || (brain.is_robotic() && human.field_brain_dead()))
+				mob.visible_message(span_warning("[mob] не реагиру[PLUR_ET_YUT(mob)]. Мозговая ткань отсутствует."))
+				return
+		else if(mob.getBruteLoss() + mob.getFireLoss() + mob.getCloneLoss() >= 150)
 			add_attack_logs(mob, mob, "delay gib by [name]")
 			mob.delayed_gib()
 			return
@@ -945,22 +996,24 @@
 			return
 		if(!mob.suiciding && !HAS_TRAIT(mob, TRAIT_NO_CLONE) && (!mob.mind || mob.mind?.is_revivable()))
 			var/time_dead = world.time - mob.timeofdeath
-			mob.visible_message(span_warning("[mob] ожива[PLUR_ET_YUT(mob)]!"))
 			var/update = NONE
 			update |= mob.take_overall_damage(rand(0, 15), rand(0, 15), updating_health = FALSE)
 			update |= mob.apply_damages(tox = rand(0, 15), clone = 50, updating_health = FALSE)
 			update |= mob.setOxyLoss(0, updating_health = FALSE)
 			if(update)
 				mob.updatehealth()
-			if(ishuman(mob))
-				var/mob/living/carbon/human/human = mob
+			if(istype(human))
 				human.special_check_for_transplantation()
 				var/necrosis_prob = 40 * min((20 MINUTES), max((time_dead - (1 MINUTES)), 0)) / ((20 MINUTES) - (1 MINUTES))
 				// Per non-vital body part:
 				// 0% chance of necrosis within 1 minute of death
 				// 40% chance of necrosis after 20 minutes of death
 				necrotize_body(mob, necrosis_prob)
-			mob.update_revive(updating = TRUE, force = FALSE, defib_revive = TRUE)
+			if(field && brain.requires_neural_repair())
+				brain.reconstruct_neurons(60)
+			if(!mob.update_revive(updating = TRUE, force = FALSE, defib_revive = TRUE))
+				return
+			mob.visible_message(span_warning("[mob] ожива[PLUR_ET_YUT(mob)]!"))
 			mob.grab_ghost()
 			add_attack_logs(mob, mob, "Revived with strange reagent") //Yes, the logs say you revived yourself.
 	..()
@@ -987,7 +1040,10 @@
 
 /datum/reagent/medicine/mannitol/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	if(M.getBrainLoss() <= 100)
+	var/mob/living/carbon/human/patient = M
+	if(istype(patient) && patient.uses_field_trauma())
+		update_flags |= patient.treat_field_brain(3)
+	else if(M.getBrainLoss() <= 100)
 		update_flags |= M.adjustBrainLoss(-3, FALSE)
 	return ..() | update_flags
 
@@ -1056,10 +1112,9 @@
 /datum/reagent/medicine/stimulants/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
 	if(volume > 5)
-		update_flags |= M.adjustOxyLoss(-2.5, FALSE)
+		update_flags |= M.relieve_hypoxia(2.5, FALSE)
 		update_flags |= M.adjustToxLoss(-2.5, FALSE)
-		update_flags |= M.adjustBruteLoss(-5, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-5, FALSE, affect_robotic = FALSE)
+		update_flags |= M.heal_overall_damage(5, 5, updating_health = FALSE)
 		update_flags |= M.setStaminaLoss(0, FALSE)
 		M.SetSlowed(0)
 		M.AdjustDizzy(-20 SECONDS)
@@ -1098,10 +1153,9 @@
 
 /datum/reagent/medicine/stimulative_agent/on_mob_life(mob/living/user)
 	var/update_flags = STATUS_UPDATE_NONE
-	if(user.health < 50 && user.health > 0)
-		update_flags |= user.adjustOxyLoss(-2, FALSE)
-		update_flags |= user.adjustBruteLoss(-2, FALSE, affect_robotic = FALSE)
-		update_flags |= user.adjustFireLoss(-2, FALSE, affect_robotic = FALSE)
+	if(user.medical_distress(0, 50, 2))
+		update_flags |= user.relieve_hypoxia(2, FALSE)
+		update_flags |= user.heal_overall_damage(2, 2, updating_health = FALSE)
 	user.AdjustParalysis(-6 SECONDS)
 	user.AdjustStunned(-6 SECONDS)
 	user.AdjustWeakened(-6 SECONDS)
@@ -1279,9 +1333,8 @@
 
 /datum/reagent/medicine/syndicate_nanites/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustBruteLoss(-2.5, FALSE, affect_robotic = FALSE) //A ton of healing - this is a 50 telecrystal investment.
-	update_flags |= M.adjustFireLoss(-2.5, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustOxyLoss(-7.5, FALSE)
+	update_flags |= M.regenerate_tissue(2.5, 2.5, updating_health = FALSE)
+	update_flags |= M.relieve_hypoxia(7.5, FALSE)
 	update_flags |= M.adjustToxLoss(-2.5, FALSE)
 	update_flags |= M.adjustBrainLoss(-7.5, FALSE)
 	update_flags |= M.adjustCloneLoss(-1.5, FALSE)
@@ -1313,9 +1366,8 @@
 /datum/reagent/medicine/omnizine_diluted/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
 	update_flags |= M.adjustToxLoss(-0.25, FALSE)
-	update_flags |= M.adjustOxyLoss(-0.25, FALSE)
-	update_flags |= M.adjustBruteLoss(-0.25, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-0.25, FALSE, affect_robotic = FALSE)
+	update_flags |= M.relieve_hypoxia(0.25, FALSE)
+	update_flags |= M.heal_overall_damage(0.25, 0.25, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/omnizine_diluted/overdose_process(mob/living/M, severity)
@@ -1445,9 +1497,8 @@
 
 /datum/reagent/medicine/earthsblood/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustBruteLoss(-1.5, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-1.5, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustOxyLoss(-7.5, FALSE)
+	update_flags |= M.regenerate_tissue(1.5, 1.5, updating_health = FALSE)
+	update_flags |= M.relieve_hypoxia(7.5, FALSE)
 	update_flags |= M.adjustToxLoss(-1.5, FALSE)
 	update_flags |= M.adjustBrainLoss(1, FALSE) //This does, after all, come from ambrosia, and the most powerful ambrosia in existence, at that!
 	update_flags |= M.adjustCloneLoss(-0.5, FALSE)
@@ -1474,9 +1525,8 @@
 
 /datum/reagent/medicine/syndiezine/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustBruteLoss(-0.5, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-0.5, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustOxyLoss(-4.5, FALSE)
+	update_flags |= M.regenerate_tissue(0.5, 0.5, updating_health = FALSE)
+	update_flags |= M.relieve_hypoxia(4.5, FALSE)
 	update_flags |= M.adjustToxLoss(-0.5, FALSE)
 	update_flags |= M.adjustCloneLoss(-0.5, FALSE)
 	update_flags |= M.adjustStaminaLoss(-10, FALSE)
@@ -1494,11 +1544,10 @@
 /datum/reagent/medicine/corazone
 	name = "Коразон"
 	id = "corazone"
-	description = "Лекарство, используемое для лечения боли, лихорадки и воспаления, а также сердечных приступов."
+	description = "Стабилизирует ритм работающего сердца при достаточной доставке кислорода. После остановки сердца требуется реанимация."
+	chemdesc = "Замедляет развитие аритмии и приближение остановки сердца. Причину нарушения ритма нужно устранить отдельно."
 	color = "#F5F5F5"
 	taste_description = "короткой передышки"
-
-// This reagent's effects are handled in heart attack handling code
 
 /datum/reagent/medicine/nanocalcium
 	name = "Нано-Кальций"
@@ -1515,7 +1564,7 @@
 		/datum/reagent/bath_salts,
 		/datum/reagent/medicine/stimulative_agent,
 		/datum/reagent/medicine/stimulants,
-		/datum/reagent/medicine/adrenaline,
+		/datum/reagent/medicine/implant_analgesic,
 		/datum/reagent/mephedrone,
 	)
 
@@ -1571,11 +1620,10 @@
 						HF.cure() //Won't fix a stopped heart, but it will sure fix a critical one. Shock is not fixed as healing will fix it
 					for(var/datum/disease/virus/zombie/zomb in H.diseases)
 						zomb.cure() // experimental B). Won't save you from the dead organs.
-				if(M.health < 40)
-					update_flags |= M.adjustOxyLoss(-6, FALSE)
+				if(M.medical_crisis(40) || M.medical_distress(0, 40, 2))
+					update_flags |= M.relieve_hypoxia(6, FALSE)
 					update_flags |= M.adjustToxLoss(-2, FALSE)
-					update_flags |= M.adjustBruteLoss(-4, FALSE, affect_robotic = FALSE)
-					update_flags |= M.adjustFireLoss(-4, FALSE, affect_robotic = FALSE)
+					update_flags |= M.regenerate_tissue(4, 4, updating_health = FALSE)
 				else
 					if(prob(50))
 						to_chat(M, span_warning("Ваша кожа словно разрывается на части, а вены горят!")) //It is experimental and does cause scars, after all.
@@ -1594,8 +1642,7 @@
 
 /datum/reagent/medicine/lavaland_extract/on_mob_life(mob/living/carbon/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustBruteLoss(-2.5, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-2.5, FALSE, affect_robotic = FALSE)
+	update_flags |= M.regenerate_tissue(2.5, 2.5, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/lavaland_extract/overdose_process(mob/living/M) // This WILL be brutal
@@ -1618,8 +1665,7 @@
 
 /datum/reagent/medicine/zessulblood/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-1, FALSE, affect_robotic = FALSE)
+	update_flags |= M.heal_overall_damage(1, 1, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/pure_plasma   //unique chemical for plasmaman
@@ -1638,8 +1684,7 @@
 		var/normal_temperature = M?.get_body_temp_normal(apply_change = FALSE)
 		if(M.bodytemperature < normal_temperature)
 			M.adjust_bodytemperature(5 * TEMPERATURE_DAMAGE_COEFFICIENT)
-		update_flags |= M.adjustBruteLoss(-0.25, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-0.25, FALSE, affect_robotic = FALSE)
+		update_flags |= M.heal_overall_damage(0.25, 0.25, updating_health = FALSE)
 	else
 		update_flags |= M.adjustToxLoss(2, FALSE)
 	return ..() | update_flags
@@ -1655,7 +1700,7 @@
 
 /datum/reagent/medicine/grubjuice/on_mob_life(mob/living/carbon/M) //huge heal for huge liver problems
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.heal_overall_damage(4, 4)
+	update_flags |= M.regenerate_tissue(4, 4)
 	return ..() | update_flags
 
 /datum/reagent/medicine/grubjuice/overdose_process(mob/living/M)
@@ -1668,14 +1713,22 @@
 	name = "Адреналин"
 	id = "adrenaline"
 	description = "Гормон стресса. При сильной боли организм выделяет его из ограниченного запаса. Временно притупляет боль и учащает сердцебиение."
+	color = "#D1AD86"
+	metabolization_rate = 0.8 * REAGENTS_METABOLISM
+	can_synth = FALSE
+
+/datum/reagent/medicine/implant_analgesic
+	name = "Имплантный анальгетик"
+	id = "implant_analgesic"
+	description = "Сильное обезболивающее из стимулирующего био-чипа."
 	color = "#C8A5DC"
 	metabolization_rate = 0.8 * REAGENTS_METABOLISM
-	overdose_threshold = 5.1
+	overdose_threshold = 3.1
 	shock_reduction = 100
 	can_synth = FALSE
 	tags = REAGENT_TAG_ANTI_STUN
 
-/datum/reagent/medicine/adrenaline/overdose_process(mob/living/M, severity)
+/datum/reagent/medicine/implant_analgesic/overdose_process(mob/living/M, severity)
 	var/update_flags = STATUS_UPDATE_NONE
 	update_flags |= M.adjustToxLoss(10, FALSE)
 
@@ -1684,7 +1737,7 @@
 /datum/reagent/medicine/adv_lava_extract
 	name = "Модифицированный Экстракт Лазиса"
 	id = "adv_lava_extract"
-	description = "Очень дорогое лекарство, которое помогает перекачивать кровь по телу и предотвращает замедление работы сердца, исцеляя пациента в процессе. Передозировка приводит к сердечным приступам."
+	description = "Ускоряет регенерацию тканей, снижает токсическую нагрузку и помогает при гипоксии. Передозировка может вызвать остановку сердца."
 	reagent_state = LIQUID
 	color = "#F5F5F5"
 	overdose_threshold = 10
@@ -1693,8 +1746,8 @@
 	can_synth = FALSE
 
 /atom/movable/screen/alert/adv_lava_extract
-	name = "Учащённое сердцебиение"
-	desc = "Ваше сердце бьется с огромной силой! Будьте осторожны, чтобы не вызвать сердечный приступ."
+	name = "Действие экстракта Лазиса"
+	desc = "Ваши ткани восстанавливаются. Передозировка экстракта может вызвать остановку сердца."
 	icon_state = "penthrite"
 
 /datum/reagent/medicine/adv_lava_extract/on_mob_add(mob/living/carbon/human/user)
@@ -1703,20 +1756,18 @@
 
 /datum/reagent/medicine/adv_lava_extract/on_mob_life(mob/living/M)
 	var/update_flags = STATUS_UPDATE_NONE
-	update_flags |= M.adjustOxyLoss(-3.5, FALSE)
+	update_flags |= M.relieve_hypoxia(3.5, FALSE)
 	update_flags |= M.adjustToxLoss(-2.5, FALSE)
-	update_flags |= M.adjustBruteLoss(-3, FALSE, affect_robotic = FALSE)
-	update_flags |= M.adjustFireLoss(-3, FALSE, affect_robotic = FALSE)
+	update_flags |= M.regenerate_tissue(3, 3, updating_health = FALSE)
 	if(prob(50))
 		M.AdjustLoseBreath(-2 SECONDS)
 	M.SetConfused(0)
 	M.SetSleeping(0)
 	if(M.getFireLoss() > 35)
-		update_flags |= M.adjustFireLoss(-4, FALSE, affect_robotic = FALSE)
-	if(M.health < 0)
+		update_flags |= M.regenerate_tissue(0, 4, updating_health = FALSE)
+	if(M.medical_crisis())
 		update_flags |= M.adjustToxLoss(-1, FALSE)
-		update_flags |= M.adjustBruteLoss(-1, FALSE, affect_robotic = FALSE)
-		update_flags |= M.adjustFireLoss(-1, FALSE, affect_robotic = FALSE)
+		update_flags |= M.regenerate_tissue(1, 1, updating_health = FALSE)
 	return ..() | update_flags
 
 /datum/reagent/medicine/adv_lava_extract/overdose_process(mob/living/M, severity)
@@ -1865,3 +1916,19 @@
 				human.update_body()
 				break
 	return ..() | update_flags
+
+/datum/reagent/medicine/pneumalin
+	name = "Пневмалин"
+	id = "pneumalin"
+	description = "Ингаляционный препарат, который ускоряет восстановление ушибленной лёгочной ткани."
+	color = "#8154B4"
+	taste_description = "меловой пыли"
+
+/datum/reagent/medicine/pneumalin/reaction_mob(mob/living/target, method = REAGENT_TOUCH, volume, show_message = TRUE)
+	. = ..()
+	if(method != REAGENT_INHALE || !ishuman(target))
+		return
+	var/mob/living/carbon/human/patient = target
+	var/obj/item/organ/internal/lungs/lungs = patient.get_organ_slot(INTERNAL_ORGAN_LUNGS)
+	if(istype(lungs) && !lungs.is_dead() && !lungs.is_robotic())
+		lungs.inhaled_pneumalin = min(15, lungs.inhaled_pneumalin + volume)

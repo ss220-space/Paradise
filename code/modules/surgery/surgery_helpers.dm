@@ -39,14 +39,11 @@
 		return 0.5
 
 ///check if mob is lying down on something we can operate on.
-/proc/on_operable_surface(mob/living/carbon/target)
-	if(locate(/obj/machinery/optable, target.loc) && target.body_position == LYING_DOWN)
-		return TRUE
-	if(locate(/obj/structure/bed, target.loc) && target.body_position == LYING_DOWN)
-		return TRUE
-	if(locate(/obj/structure/table, target.loc) && target.body_position == LYING_DOWN)
-		return TRUE
-	return FALSE
+/proc/on_operable_surface(mob/living/target)
+	// Slimes cannot assume the humanoid lying pose, even after death.
+	if(target.body_position != LYING_DOWN && !(isslime(target) && target.stat == DEAD))
+		return FALSE
+	return (locate(/obj/machinery/optable, target.loc) || locate(/obj/structure/bed, target.loc) || locate(/obj/structure/table, target.loc)) ? TRUE : FALSE
 
 /**
  * Called when a limb containing this object is placed back on a body.
@@ -73,7 +70,7 @@
 			return
 	else if(surgery.requires_bodypart) //mob with no limb in surgery zone when we need a limb
 		return
-	if(surgery.lying_required && body_position != LYING_DOWN)
+	if(surgery.lying_required && !on_operable_surface(src))
 		return
 	if(!surgery.self_operable && src == surgeon)
 		return

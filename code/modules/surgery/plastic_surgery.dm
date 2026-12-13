@@ -67,8 +67,9 @@
 				names += "Субъект [target.gender == MALE ? "I" : "O"]-[pick("A", "B", "C", "D", "E")]-[rand(10000, 99999)]"
 			names += random_name(target.gender, species_names) //give one normal name in case they want to do regular plastic surgery
 		var/chosen_name = tgui_input_list(user, "Выберите новое имя для субъекта.", "Смена имени", names)
-		if(!chosen_name)
-			return
+		var/datum/surgery/open_access/access = surgery
+		if(!chosen_name || QDELETED(surgery) || (istype(access) && !access.can_finish_access(user, tool)))
+			return SURGERY_STEP_INCOMPLETE
 		var/oldname = target.real_name
 		target.real_name = chosen_name
 		var/newname = target.real_name	//something about how the code handles names required that I use this instead of target.real_name

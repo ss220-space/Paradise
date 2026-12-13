@@ -2,6 +2,7 @@
 #define GREYS_WATER_DAMAGE 0.6 // 0.6 burn per unit
 
 /datum/species/grey
+	supports_field_trauma = TRUE
 	name = SPECIES_GREY
 	name_plural = "Greys"
 	ru_genitive = "серого"

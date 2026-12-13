@@ -1430,7 +1430,7 @@
 
 	// damage types
 	var/update = NONE
-	update |= human_vampire.heal_overall_damage(heal_brute, heal_burn, updating_health = FALSE, affect_robotic = TRUE)
+	update |= human_vampire.regenerate_tissue(heal_brute, heal_burn, updating_health = FALSE, affect_robotic = TRUE)
 	update |= human_vampire.heal_damages(tox = heal_tox, oxy = heal_oxy, clone = heal_clone, updating_health = FALSE)
 	if(update)
 		human_vampire.updatehealth()

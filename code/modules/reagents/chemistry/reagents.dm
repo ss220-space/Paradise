@@ -192,6 +192,7 @@
 
 	if(shock_reduction && ishuman(user))
 		user.update_movespeed_damage_modifiers()
+		user.refresh_field_analgesia()
 
 	if(tags & REAGENT_TAG_ANTI_STUN)
 		ADD_TRAIT(user, TRAIT_ANTI_STUN_REAGENT, id)

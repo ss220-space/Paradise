@@ -25,7 +25,7 @@
 		return FALSE
 
 /datum/surgery_step/internal/extract_organ
-	name = "remove heart"
+	name = "извлечь сердце"
 	begin_sound = 'sound/surgery/hemostat1.ogg'
 	fail_sound = 'sound/effects/meatslap.ogg'
 	accept_hand = TRUE
@@ -33,11 +33,9 @@
 	var/obj/item/organ/internal/IC = null
 
 /datum/surgery_step/internal/extract_organ/begin_step(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
-	for(var/obj/item/organ/internal/organ as anything in target.internal_organs)
-		// Allows for multiple subtypes of heart.
-		if(istype(organ, /obj/item/organ/internal/heart))
-			IC = organ
-			break
+	IC = target.get_organ_slot(INTERNAL_ORGAN_HEART)
+	if(IC && (IC.unremovable || IC.parent_organ_zone != target_zone))
+		return SURGERY_BEGINSTEP_ABORT
 	user.visible_message(
 		"[user] starts to remove [target]'s organs.",
 		span_notice("You start to remove [target]'s organs..."),
@@ -48,6 +46,8 @@
 /datum/surgery_step/internal/extract_organ/end_step(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/mob/living/carbon/human/AB = target
 	if(IC)
+		if(QDELETED(IC) || IC.owner != target || IC != target.get_organ_slot(INTERNAL_ORGAN_HEART))
+			return SURGERY_STEP_INCOMPLETE
 		user.visible_message("[user] pulls [IC] out of [target]'s [target_zone]!", span_notice("You pull [IC] out of [target]'s [target_zone]."))
 		IC.remove(target, ORGAN_MANIPULATION_NOEFFECT)
 		IC.forceMove(get_turf(target))
@@ -73,7 +73,7 @@
 	return SURGERY_STEP_RETRY
 
 /datum/surgery_step/internal/gland_insert
-	name = "insert gland"
+	name = "установить экспериментальную железу"
 	begin_sound = 'sound/surgery/organ1.ogg'
 	fail_sound = 'sound/effects/meatslap.ogg'
 	allowed_tools = list(/obj/item/organ/internal/heart/gland = 100)
@@ -87,6 +87,8 @@
 	..()
 
 /datum/surgery_step/internal/gland_insert/end_step(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
+	if(target.get_organ_slot(INTERNAL_ORGAN_HEART))
+		return SURGERY_STEP_INCOMPLETE
 	user.visible_message(
 		"[user] inserts [tool] into [target].",
 		span_notice("You insert [tool] into [target]."),
@@ -118,4 +120,4 @@
 	requires_organic_bodypart = FALSE
 
 /datum/surgery_step/internal/extract_organ/synth
-	name = "remove cell"
+	name = "извлечь микробатарею для эксперимента"

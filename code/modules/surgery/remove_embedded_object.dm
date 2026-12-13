@@ -48,6 +48,8 @@
 
 	time = 3.2 SECONDS
 	accept_hand = TRUE
+	allowed_tools = list(TOOL_HEMOSTAT = 100)
+	var/datum/weakref/chosen_object
 	var/obj/item/organ/external/L = null
 	repeatable = TRUE
 
@@ -71,7 +73,15 @@
 /datum/surgery_step/remove_object/end_step(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	if(L)
-		var/objects_removed = L.remove_all_embedded_objects()
+		var/objects_removed = 0
+		if(istype(surgery, /datum/surgery/open_access))
+			var/obj/item/chosen = chosen_object?.resolve()
+			if(!chosen || !(chosen in L.embedded_objects) || !L.remove_embedded_object(chosen))
+				user.balloon_alert(user, "откройте доступ к нужной ране!")
+				return SURGERY_STEP_INCOMPLETE
+			objects_removed = 1
+		else
+			objects_removed = L.remove_all_embedded_objects()
 		if(objects_removed)
 			user.visible_message(
 				span_notice("[user] извлека[PLUR_ET_YUT(user)] [objects_removed] инородн[DECL_YJ_YH_YH(objects_removed)] объект[DECL_0_A_OV(objects_removed)] из [affected.declent_ru(GENITIVE)] [target]."),

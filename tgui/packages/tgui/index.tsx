@@ -6,6 +6,7 @@
 
 // Themes
 import './styles/main.scss';
+import '../common/trauma/doll.scss';
 import './styles/themes/cargo.scss';
 import './styles/themes/changeling.scss';
 import './styles/themes/clockwork.scss';

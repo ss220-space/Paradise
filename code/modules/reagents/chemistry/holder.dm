@@ -628,6 +628,10 @@
 				var/mob/living/M = my_atom
 				reagent.on_mob_delete(M)
 			cached_reagents -= reagent
+			// on_mob_delete still sees the old contents. Re-evaluate pain after removal.
+			if(reagent.shock_reduction && ishuman(my_atom))
+				var/mob/living/carbon/human/patient = my_atom
+				patient.refresh_field_analgesia()
 			qdel(reagent)
 			update_total()
 			if(my_atom)
@@ -742,6 +746,21 @@
 					if(protection && show_message)
 						to_chat(L, span_alert("Ваша одежда защищает вас от реакции."))
 				var/reacting_volume = R.volume * volume_modifier * clamp(1 - protection + R.clothing_penetration, 0, 1)
+				if(method == REAGENT_TOUCH && ishuman(L) && istype(R, /datum/reagent/medicine))
+					var/datum/reagent/medicine/medicine = R
+					var/mob/living/carbon/human/patient = L
+					if(def_zone && istype(medicine, /datum/reagent/medicine/traneksam_acid) && patient.uses_field_trauma())
+						patient.promote_surface_clot(min(reacting_volume, R.volume), show_message, def_zone)
+						continue
+					if(medicine.wound_duration && patient.uses_field_trauma())
+						if(def_zone)
+							var/obj/item/organ/external/part = patient.get_organ(def_zone)
+							if(part)
+								patient.distribute_topical(medicine, min(reacting_volume, R.volume), part)
+						else
+							// Aerosols use the permeability of each injured site once.
+							patient.distribute_topical(medicine, min(R.volume * volume_modifier, R.volume), check_clothing = !ignore_protection)
+						continue
 				R.reaction_mob(A, method, reacting_volume, show_message)
 
 			if("TURF")

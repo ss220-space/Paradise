@@ -754,7 +754,7 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	item_state = "duffel-syndimed"
 
 /obj/item/storage/backpack/duffel/syndie/surgery/populate_contents()
-	new /obj/item/stack/medical/bruise_pack/advanced(src)
+	new /obj/item/storage/box/field_kit/trauma(src)
 	new /obj/item/scalpel/laser/laser2(src)
 	new /obj/item/hemostat(src)
 	new /obj/item/retractor(src)

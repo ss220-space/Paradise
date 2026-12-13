@@ -176,7 +176,6 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	max_spread = 8
 	spread_increase_step = 1
 
-// min accuracy on range 12 is 50%, summary accuracy = 50% * 200% = 100%
 /datum/gun_accuracy/sniper
 	head = 200
 	chest = 200
@@ -250,7 +249,9 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	return rnd_angle
 
 /obj/projectile/proc/calculate_hit_chance(obj/projectile/projectile, mob/living/target)
-	if(forced_accuracy)
+	// Once the trajectory intersects the selected patient, a failed zone roll
+	// scatters over the body. Do not first roll the same distance and skill to pass through.
+	if(forced_accuracy || (ishuman(target) && projectile.is_aimed_contact(target)))
 		return 100
 	var/distance = get_dist(starting, target)
 	if(distance < 2) //point-back shot (diagonal dist is 1.414)
@@ -259,7 +260,7 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	var/datum/gun_accuracy/gun_accuracy = GLOB.gun_accuracy_sniper
 	if(istype(gun))
 		gun_accuracy = gun.accuracy
-	var/def_zone_accuracy = gun_accuracy.get_accuracy_for(projectile.def_zone)
+	var/def_zone_accuracy = gun_accuracy.get_accuracy_for(projectile.aimed_zone || projectile.def_zone)
 	var/distance_mod = accuracy_for_distance(distance) / 100
 	var/skill_mod = 1
 	if(projectile.firer)
@@ -278,19 +279,89 @@ GLOBAL_DATUM_INIT(gun_accuracy_sniper, /datum/gun_accuracy, GUN_ACCURACY_SNIPER)
 	var/distance_progress = 1 - clamp((distance - FULL_ACCURACY_DISTANCE) / (MIN_ACCURACY_DISTANCE - FULL_ACCURACY_DISTANCE), 0, 1)
 	return clamp(distance_progress * (FULL_ACCURACY_PERCENT - MIN_ACCURACY_PERCENT) + MIN_ACCURACY_PERCENT, 0, 100)
 
-/obj/projectile/proc/calculate_randomize_def_zone_chance(obj/projectile/projectile, distance)
-	var/obj/item/gun/gun = projectile.firer_source_atom
-	var/datum/gun_accuracy/gun_accuracy = GLOB.gun_accuracy_sniper
-	if(istype(gun) && gun.accuracy)
-		gun_accuracy = gun.accuracy
-	var/def_zone_accuracy = gun_accuracy.get_accuracy_for(projectile.def_zone)
-	var/distance_accuracy = max(100 - 3 * distance, 33) / 100
-	var/skill_mod
-	if(projectile.firer)
-		var/accuracy_skill_mod = gun_accuracy.accuracy_skill_mod
-		CALCULATE_SKILL_MOD(projectile.firer, accuracy_skill_mod, skill_modifier)
-		skill_mod = skill_modifier
-	return clamp(def_zone_accuracy * distance_accuracy * skill_mod, 0, 100)
+/// This roll only selects a body part after contact. It never changes the trajectory.
+/// Distance is measured from launch, with same-tile and adjacent contacts at one tile.
+/// Melee has no flight distance and uses a separate progression.
+/proc/aimed_zone_chance(zone, level, distance, datum/gun_accuracy/profile)
+	if(level >= SKILL_LEVEL_LEGEND)
+		return 100
+	if(level <= SKILL_LEVEL_UNAVAILABLE)
+		return 0
+	var/static/list/half_range = list(1, 2, 3.5, 5.5, 8, 12)
+	var/static/list/melee_head = list(3, 7, 13, 22, 34, 50)
+	var/static/list/melee_small = list(5, 10, 17, 26, 38, 55)
+	var/static/list/melee_limb = list(10, 18, 27, 38, 50, 68)
+	var/static/list/melee_abdomen = list(22, 32, 43, 55, 68, 82)
+	var/static/list/melee_chest = list(74, 77, 80, 84, 89, 94)
+	var/static/datum/gun_accuracy/default/standard = new
+	var/radius = half_range[level]
+	zone = check_zone(zone)
+	switch(zone)
+		if(BODY_ZONE_HEAD)
+			if(isnull(distance))
+				return melee_head[level]
+		if(BODY_ZONE_CHEST)
+			if(isnull(distance))
+				return melee_chest[level]
+		if(BODY_ZONE_PRECISE_GROIN)
+			if(isnull(distance))
+				return melee_abdomen[level]
+			radius *= 2
+		if(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+			if(isnull(distance))
+				return melee_limb[level]
+			radius *= 1.5
+		else
+			if(isnull(distance))
+				return melee_small[level]
+			radius *= 1.15
+	// Apply equipment differences to effective range, not to a second hit roll.
+	if(profile)
+		radius *= 1 + clamp((profile.get_accuracy_for(zone) - standard.get_accuracy_for(zone)) / 200, -0.25, 0.15)
+	var/ratio = max(1, distance) / radius
+	var/chance = 100 / (1 + ratio * ratio)
+	// Aiming at the centre must never be worse than aiming elsewhere and scattering.
+	if(zone == BODY_ZONE_CHEST)
+		chance = 70 + chance * 0.30
+	return clamp(round(chance), 1, 99)
+
+/// A failed precision check cannot roll the requested part again. No incidental headshots.
+/proc/scattered_hit_zone(exclude)
+	if(exclude != BODY_ZONE_CHEST && prob(70))
+		return BODY_ZONE_CHEST
+	if(exclude != BODY_ZONE_PRECISE_GROIN && prob(33))
+		return BODY_ZONE_PRECISE_GROIN
+	var/static/list/limbs = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+	var/index = limbs.Find(exclude)
+	if(!index)
+		return pick(limbs)
+	return limbs[1 + ((index - 1 + rand(1, 3)) % 4)]
+
+/proc/roll_aimed_zone(mob/attacker, zone, skill, distance, datum/gun_accuracy/profile)
+	zone = check_zone(zone)
+	GET_SKILL_LEVEL(attacker, skill, level)
+	if(prob(aimed_zone_chance(zone, level, distance, profile)))
+		return zone
+	return scattered_hit_zone(zone)
+
+/obj/projectile/proc/is_aimed_contact(atom/target)
+	if(!firer || !original || !(isnull(aimed_zone) ? def_zone : aimed_zone))
+		return FALSE
+	return target == original || (isturf(original) && get_turf(target) == original)
+
+/// Preserve the original aim across intervening objects and pass-through hits.
+/obj/projectile/proc/resolve_impact_zone(atom/target, distance)
+	if(forced_accuracy || !isliving(target) || target == firer)
+		return
+	if(isnull(aimed_zone))
+		aimed_zone = def_zone
+	if(!is_aimed_contact(target))
+		def_zone = scattered_hit_zone()
+		return
+	var/obj/item/gun/gun = firer_source_atom
+	var/datum/gun_accuracy/profile = istype(gun) ? gun.accuracy : null
+	var/skill = profile?.accuracy_skill_mod == BOW_ACCURACY_MOD ? /datum/skill/combat/bows : /datum/skill/combat/accuracy
+	def_zone = roll_aimed_zone(firer, aimed_zone, skill, distance, profile)
 
 #undef FULL_ACCURACY_DISTANCE
 #undef MIN_ACCURACY_DISTANCE

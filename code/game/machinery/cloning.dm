@@ -30,7 +30,7 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 
 	interaction_flags_mouse_drop = NEED_DEXTERITY
 	var/mob/living/carbon/human/occupant
-	var/heal_level //The clone is released once its health reaches this level.
+	var/heal_level // Release at 100 - heal_level residual cellular damage.
 	var/obj/machinery/computer/cloning/connected = null //So we remember the connected clone machine.
 	var/mess = FALSE //Need to clean out it if it's full of exploded clone.
 	var/attempting = FALSE //One clone attempt at a time thanks
@@ -227,8 +227,17 @@ GLOBAL_LIST_INIT(cloner_biomass_items, list(\
 	GM.set_temperature(T20C)
 	return GM
 
+/// The pod provides circulation and gas exchange while it is growing missing
+/// organs. An ejected clone, another occupant or a failed pod gets no support.
+/mob/living/carbon/human/proc/has_clonepod_support()
+	var/obj/machinery/clonepod/pod = loc
+	return istype(pod) && pod.occupant == src && !(pod.stat & (NOPOWER|BROKEN))
+
 /obj/machinery/clonepod/proc/get_completion()
-	. = (100 * ((occupant.health + 100) / (heal_level + 100)))
+	if(!occupant)
+		return 0
+	var/required = CLONE_INITIAL_DAMAGE - (100 - heal_level)
+	return clamp(100 * (CLONE_INITIAL_DAMAGE - occupant.getCloneLoss()) / required, 0, 100)
 
 /obj/machinery/clonepod/attack_ai(mob/user)
 	return examine(user)

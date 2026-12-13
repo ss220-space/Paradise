@@ -84,77 +84,13 @@ emp_act
 	return (..(P , def_zone))
 
 /mob/living/carbon/human/welder_act(mob/user, obj/item/item)
-	var/mob/living/carbon/human/H = user
-	if(user.a_intent != INTENT_HELP)
+	if(user.a_intent != INTENT_HELP || !item.tool_use_check(user, 1))
 		return
-	if(!item.tool_use_check(user, 1))
+	var/obj/item/organ/external/part = bodyparts_by_name[user.zone_selected]
+	if(!part?.is_robotic() || part.open == ORGAN_SYNTHETIC_OPEN)
 		return
-	var/obj/item/organ/external/S = bodyparts_by_name[user.zone_selected]
-	if(!S)
-		return
-	if(!S.is_robotic() || S.open == ORGAN_SYNTHETIC_OPEN)
-		return
-	. = TRUE
-	if(S.brute_dam > ROBOLIMB_SELF_REPAIR_CAP)
-		balloon_alert(user, "требуется ремонт изнутри!")
-		return
-
-	if(!S.brute_dam)
-		balloon_alert(user, "нечего ремонтировать!")
-		return
-	if(HAS_TRAIT(H, TRAIT_REPAIRING_LIMB))
-		balloon_alert(user, "уже ремонтируется!")
-		return
-	ADD_TRAIT(H, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
-
-	var/surgery_time = 0
-	if(user == src)
-		surgery_time = H.robotic_limb_repair_time
-
-	if(!item.use_tool(src, user, surgery_time, amount = 1, volume = item.tool_volume))
-		REMOVE_TRAIT(H, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
-		return
-	var/rembrute = HEALPERWELD
-	var/nrembrute = 0
-	var/childlist
-	if(LAZYLEN(S.children))
-		childlist = S.children.Copy()
-	var/parenthealed = FALSE
-	var/should_update_health = FALSE
-	var/update_damage_icon = NONE
-	while(rembrute > 0)
-		var/obj/item/organ/external/E
-		if(S.brute_dam)
-			E = S
-		else if(LAZYLEN(childlist))
-			E = pick_n_take(childlist)
-			if(!E.brute_dam || !E.is_robotic())
-				continue
-		else if(S.parent && !parenthealed)
-			E = S.parent
-			parenthealed = TRUE
-			if(!E.brute_dam || !E.is_robotic())
-				break
-		else
-			break
-		nrembrute = max(rembrute - E.brute_dam, 0)
-		var/brute_was = E.brute_dam
-		update_damage_icon |= E.heal_damage(rembrute, 0, FALSE, TRUE, FALSE)
-		if(E.brute_dam != brute_was)
-			should_update_health = TRUE
-		rembrute = nrembrute
-		user.visible_message(span_alert("[user] ремонтиру[PLUR_ET_YUT(src)] вмятины на [E.declent_ru(INSTRUMENTAL)] [src], используя [item.declent_ru(ACCUSATIVE)]."))
-	if(should_update_health)
-		H.updatehealth("welder repair")
-	if(update_damage_icon)
-		H.UpdateDamageIcon()
-	if(bleed_rate && ismachineperson(src))
-		bleed_rate = 0
-		user.visible_message(span_alert("[user] устраня[PLUR_ET_YUT(src)] протечки в корпусе [src], используя [item.declent_ru(ACCUSATIVE)]."))
-	if(IgniteMob())
-		add_attack_logs(user, src, "set on fire with [item]")
-
-	REMOVE_TRAIT(H, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
+	part.patch_chassis(user, item)
+	return TRUE
 
 /mob/living/carbon/human/check_projectile_dismemberment(obj/projectile/P, def_zone)
 	var/obj/item/organ/external/affecting = get_organ(check_zone(def_zone))
@@ -202,6 +138,9 @@ emp_act
 		if((cloth.body_parts_covered & def_zone.limb_body_flag) && cloth.armor)
 			protection *= (100 - min(cloth.armor.getRating(attack_flag), 100)) * 0.01
 	protection *= (100 - min(physiology.armor.getRating(attack_flag), 100)) * 0.01
+	var/obj/item/organ/internal/cyberimp/chest/exoframe/frame = get_organ_slot(INTERNAL_ORGAN_CHEST_EXOFRAME)
+	if(istype(frame) && ismachineperson(src))
+		protection *= 1 - frame.armor.getRating(attack_flag) / 100
 	return 100 - protection
 
 ///Get all the clothing on a specific body part
@@ -495,7 +434,7 @@ emp_act
 		add_mob_blood(src)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
 
-	var/attack_zone = ran_zone(def_zone)
+	var/attack_zone = roll_aimed_zone(user, def_zone, /datum/skill/combat/melee)
 	var/obj/item/organ/external/affecting = get_organ(attack_zone)
 	// if the targeted limb doesn't exist, pick its parent or torso
 	if(!affecting)
@@ -539,7 +478,7 @@ emp_act
 	var/closed_impact = uses_field_trauma() && hit.stopped_by_armor
 	var/impact_force = closed_impact ? hit.remaining_damage() : item.force
 	var/weapon_sharp = item.sharp
-	if(weapon_sharp && (uses_field_trauma() ? closed_impact : prob(getarmor(user.zone_selected, MELEE))))
+	if(weapon_sharp && (uses_field_trauma() ? closed_impact : prob(getarmor(affecting, MELEE))))
 		weapon_sharp = FALSE
 
 	// this can destroy some species (damn nucleo-bombers), so from now on we cannot count on its existance
@@ -668,15 +607,11 @@ emp_act
 		skipcatch = TRUE
 		blocked = TRUE
 
-	else if(item && !(uses_field_trauma() && item.damtype == BRUTE && item.throwforce > 0) && try_embed_thrown_item(item, throwingdatum))
-		hitpush = FALSE
-		skipcatch = TRUE //can't catch the now embedded item
-
 	return ..(AM, skipcatch, hitpush, blocked, throwingdatum)
 
 /mob/living/carbon/human/proc/try_embed_thrown_item(obj/item/item, datum/thrownthing/throwingdatum, zone)
 	var/speed = throwingdatum ? throwingdatum.speed : item.throw_speed
-	if((speed < EMBED_THROWSPEED_THRESHOLD && !item.embedded_ignore_throwspeed_threshold) || !can_embed(item) || HAS_TRAIT(src, TRAIT_EMBEDIMMUNE) || !prob(item.embed_chance))
+	if((speed < EMBED_THROWSPEED_THRESHOLD && !item.embedded_ignore_throwspeed_threshold) || !can_embed(item) || HAS_TRAIT(src, TRAIT_EMBEDIMMUNE) || !prob(zone_lodging_chance(item.embed_chance, zone)))
 		return FALSE
 	if(!embed_item_inside(item, zone))
 		return FALSE
@@ -711,6 +646,11 @@ emp_act
 /mob/living/carbon/human/click_alt(mob/user)
 	if(!ishuman(user) || (user != src && !user.Adjacent(src)))
 		return NONE
+	// The mounted pump is an overlay. Keep pressure on a bleeding chest available.
+	if(cardiac_pump && user.zone_selected == BODY_ZONE_CHEST)
+		var/obj/item/organ/external/chest = get_organ(BODY_ZONE_CHEST)
+		if(!chest?.surface_bleeding())
+			return cardiac_pump.click_alt(user)
 	if(user != src)
 		var/obj/item/organ/external/part = get_organ(user.zone_selected)
 		if(stat == DEAD || !uses_field_trauma() || !part?.surface_bleeding())

@@ -8,7 +8,7 @@
 /datum/skill/combat/accuracy
 	id = "combat.accuracy"
 	name = "Точность стрельбы"
-	desc = "Влияет на меткость стрельбы."
+	desc = "Влияет на разброс и шанс попадания в выбранную часть тела при стрельбе."
 	skills_mods = alist(
 		ACCURACY_MOD = alist(
 			SKILL_LEVEL_NONE = 0.8,
@@ -94,7 +94,7 @@
 /datum/skill/combat/melee
 	id = "combat.melee"
 	name = "Владение оружием ближнего боя"
-	desc = "Влияет на урон и расход выносливости при парировании оружием ближнего боя и щитами."
+	desc = "Влияет на точность ударов оружием и бросков предметов, урон и расход выносливости при парировании."
 	skills_mods = alist(
 		MELEE_DAMAGE_MOD = alist(
 			SKILL_LEVEL_NONE = 0.70,

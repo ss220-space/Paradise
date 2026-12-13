@@ -871,8 +871,8 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 	new /obj/item/circular_saw(src)
 	new /obj/item/bonegel(src)
 	new /obj/item/bonesetter(src)
-	new /obj/item/stack/medical/bruise_pack/advanced(src)
-	new /obj/item/stack/medical/ointment/advanced(src)
+	new /obj/item/storage/box/field_kit/trauma(src)
+	new /obj/item/storage/box/field_kit/burn(src)
 	new /obj/item/surgical_drapes(src)
 
 /obj/item/storage/surgical_tray/update_icon_state()

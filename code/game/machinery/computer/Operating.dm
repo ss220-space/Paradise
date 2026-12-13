@@ -8,6 +8,9 @@
 	circuit = /obj/item/circuitboard/operating
 	light_color = LIGHT_COLOR_BLUE
 	var/obj/machinery/optable/table
+	var/datum/cardiac_monitor/pulse_monitor
+	var/list/vital_history = list()
+	var/mob/living/carbon/human/trend_patient
 	var/verbose = TRUE //general speaker toggle
 	var/oxyAlarm = 30 //oxy damage at which the computer will beep
 	var/choice = FALSE //just for going into and out of the options menu
@@ -38,10 +41,54 @@
 		table = locate(/obj/machinery/optable, get_step(src, dir))
 		if(table)
 			table.computer = src
+			refresh_pulse_monitor()
 			break
 
+/obj/machinery/computer/operating/proc/refresh_pulse_monitor()
+	var/mob/living/carbon/human/patient = table?.patient
+	if(!ishuman(patient) || !patient.uses_field_trauma() || (stat & (NOPOWER|BROKEN)))
+		patient = null
+	if(trend_patient != patient)
+		trend_patient = patient
+		vital_history.Cut()
+	if(trend_patient)
+		sample_vitals()
+	patient = table?.patient
+	if(QDELETED(patient) || !ishuman(patient) || QDELETED(table) || table.computer != src || !verbose || (stat & (NOPOWER|BROKEN)))
+		QDEL_NULL(pulse_monitor)
+		return
+	if(pulse_monitor?.patient == patient)
+		return
+	QDEL_NULL(pulse_monitor)
+	pulse_monitor = new(src, patient)
+
+/obj/machinery/computer/operating/proc/sample_vitals()
+	var/list/last = length(vital_history) ? vital_history[length(vital_history)] : null
+	if(last && world.time - last["time"] < 5 SECONDS)
+		return
+	while(length(vital_history))
+		var/list/oldest = vital_history[1]
+		if(world.time - oldest["time"] <= 1 MINUTES)
+			break
+		vital_history.Cut(1, 2)
+	var/list/sample = trend_patient.field_scan_vitals(FALSE)
+	sample["time"] = world.time
+	sample["pulse"] = trend_patient.field_heart_rate(reading = TRUE)
+	vital_history += list(sample)
+
+/obj/machinery/computer/operating/power_change(forced = FALSE)
+	. = ..()
+	refresh_pulse_monitor()
+
+/obj/machinery/computer/operating/set_broken()
+	. = ..()
+	refresh_pulse_monitor()
+
 /obj/machinery/computer/operating/Destroy()
-	if(table)
+	QDEL_NULL(pulse_monitor)
+	trend_patient = null
+	vital_history.Cut()
+	if(table && table.computer == src)
 		table.computer = null
 		table = null
 	if(currentPatient)
@@ -63,6 +110,9 @@
 
 	add_fingerprint(user)
 	ui_interact(user)
+
+/obj/machinery/computer/operating/ui_assets(mob/user)
+	return list(get_asset_datum(/datum/asset/simple/trauma_doll))
 
 /obj/machinery/computer/operating/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -128,6 +178,22 @@
 			occupantData["bloodPercent"] = round(100*(occupant.blood_volume/H.max_blood), 0.01) //copy pasta ends here
 
 			occupantData["bloodType"] = occupant.dna.blood_type
+		var/mob/living/carbon/human/subject = table.scan_patient()
+		if(subject && table.computer == src)
+			occupantData["patientId"] = subject.UID()
+			occupantData["traumaDoll"] = subject.inspection_data(user, TRAUMA_SCAN_FULL, TRUE)
+		if(occupant == trend_patient && length(vital_history))
+			occupantData["current"] = vital_history[length(vital_history)]
+			occupantData["history"] = vital_history.Copy()
+			occupantData["cardiacAdvice"] = trend_patient.field_cardiac_guidance()
+			occupantData["condition"] = trend_patient.field_condition_text()
+			occupantData["patientId"] = occupant.UID()
+			occupantData["ventilating"] = table.ventilating
+			occupantData["gasSupply"] = table.air_tank ? table.air_tank.declent_ru(NOMINATIVE) : "воздух помещения"
+			occupantData["ventilatorBlocker"] = table.ventilator_blocker()
+			var/obj/item/organ/external/chest/chest = trend_patient.get_organ(BODY_ZONE_CHEST)
+			if(istype(chest) && chest.attached_drain?.is_connected(chest))
+				occupantData["drain"] = "[round(chest.attached_drain.collected_blood, 0.1)] ед. в сборнике. [chest.attached_drain.flow_description()]"
 		if(length(occupant.surgeries))
 			occupantData["inSurgery"] = 1
 			occupantData["surgeries"] = list()
@@ -170,10 +236,26 @@
 
 	. = TRUE
 	switch(action)
+		if("output", "window", "treat")
+			var/mob/living/carbon/human/subject = table?.scan_patient()
+			if(!subject || table.computer != src || subject.UID() != params["patient"])
+				return FALSE
+			if(action == "treat")
+				return subject.treat_from_doll(usr, params["part"], params["target"], TRAUMA_SCAN_FULL)
+			subject.show_trauma_report(usr, action == "window")
+		if("ventilator")
+			if(!table?.patient || table.patient.UID() != params["patient"] || table.computer != src)
+				return FALSE
+			if(table.ventilating)
+				table.stop_ventilator()
+			else
+				table.ventilating = table.ventilator_breath()
 		if("verboseOn")
 			verbose = TRUE
+			refresh_pulse_monitor()
 		if("verboseOff")
 			verbose = FALSE
+			refresh_pulse_monitor()
 		if("healthOn")
 			healthAnnounce = TRUE
 		if("healthOff")
@@ -198,6 +280,9 @@
 			return FALSE
 
 /obj/machinery/computer/operating/process()
+	refresh_pulse_monitor()
+	if(stat & (NOPOWER|BROKEN))
+		return
 	if(!table) //Does this Operating Computer have an Operating Table connected to it?
 		return
 	if(!verbose) //Are the speakers on?
@@ -229,12 +314,20 @@
 
 	if(nextTick < world.time)
 		nextTick=world.time + OP_COMPUTER_COOLDOWN
-		if(crit && table.patient.health <= -50)
-			playsound(src.loc, 'sound/machines/defib_success.ogg', 50, FALSE)
-		if(oxy && table.patient.getOxyLoss()>oxyAlarm)
-			playsound(src.loc, 'sound/machines/defib_saftyoff.ogg', 50, FALSE)
-		if(healthAnnounce && table.patient.health <= healthAlarm)
-			atom_say("Оценка здоровья пациента: [round(table.patient.health)] %.", use_tts = FALSE)
+		if(trend_patient)
+			if(crit && (trend_patient.undergoing_cardiac_arrest() || trend_patient.field_condition_band() >= 4))
+				playsound(src, 'sound/machines/defib_success.ogg', 50, FALSE)
+			if(oxy && !HAS_TRAIT(trend_patient, TRAIT_NO_BREATH) && 100 * trend_patient.field_ventilation() <= oxyAlarm)
+				playsound(src, 'sound/machines/defib_saftyoff.ogg', 50, FALSE)
+			if(healthAnnounce && 100 * trend_patient.field_perfusion_pressure() <= healthAlarm)
+				atom_say("[trend_patient.field_condition_text()]. Перфузия [round(100 * trend_patient.field_perfusion_pressure())] %.", use_tts = FALSE)
+		else
+			if(crit && table.patient.health <= -50)
+				playsound(src, 'sound/machines/defib_success.ogg', 50, FALSE)
+			if(oxy && table.patient.getOxyLoss() > oxyAlarm)
+				playsound(src, 'sound/machines/defib_saftyoff.ogg', 50, FALSE)
+			if(healthAnnounce && table.patient.health <= healthAlarm)
+				atom_say("Оценка здоровья пациента: [round(table.patient.health)] %.", use_tts = FALSE)
 		if(table.patient.stat != patientStatusHolder)
 			atom_say("Состояние пациента: [patientStatus].", use_tts = FALSE)
 			patientStatusHolder = table.patient.stat

@@ -30,7 +30,6 @@
 	var/skipears = 0
 	var/skipeyes = 0
 	var/skipface = 0
-	var/skipprostheses = 0
 
 	//exosuits and helmets obscure our view and stuff.
 	if(wear_suit)
@@ -38,7 +37,6 @@
 		skipsuitstorage = wear_suit.flags_inv & HIDESUITSTORAGE
 		skipjumpsuit = wear_suit.flags_inv & HIDEJUMPSUIT
 		skipshoes = wear_suit.flags_inv & HIDESHOES
-		skipprostheses = wear_suit.flags_inv & (HIDEGLOVES|HIDEJUMPSUIT|HIDESHOES)
 
 	if(head)
 		skipmask = head.flags_inv & HIDEMASK
@@ -218,6 +216,10 @@
 					msg += span_deadsay(" [GEND_HIS_HER_CAP(src)] душа покинула тело")
 		msg += span_deadsay("...\n")
 
+	if(!appears_dead && uses_crystal_trauma())
+		var/datum/species/nucleation/nucleation = dna.species
+		if(nucleation.core_flickering)
+			msg += span_warning("Сквозь трещины в груди пробивается неровный, мерцающий свет.\n")
 	if(!appears_dead && uses_field_trauma() && !HAS_TRAIT(src, TRAIT_NO_BREATH) && user.Adjacent(src))
 		var/rate = field_respiratory_rate()
 		if(!rate && undergoing_cardiac_arrest())
@@ -225,7 +227,7 @@
 		else if(!rate)
 			msg += span_warning("Самостоятельного дыхания не видно.\n")
 		else if(field_airway_patency() < 0.7)
-			msg += span_warning("Воздух со свистом проходит через обожжённые дыхательные пути.\n")
+			msg += span_warning("При дыхании слышен свист.\n")
 		else if(rate > 20 && field_breath_depth() < 0.75)
 			msg += span_warning("Дыхание частое и поверхностное, грудная клетка едва поднимается.\n")
 		else if(field_breath_depth() < 0.75)
@@ -237,82 +239,9 @@
 		else if(field_saturation() < 0.7)
 			msg += span_warning("Заметно, как [GEND_HE_SHE(src)] судорожно хвата[PLUR_ET_YUT(src)] воздух.\n")
 
-	if(!get_int_organ(/obj/item/organ/internal/brain))
-		msg += span_warning("Кажется, у н[GEND_HIS_HER(src)] отсутствует мозг...\n")
-
-	var/list/wound_flavor_text = list()
-	for(var/limb_zone in dna.species.has_limbs)
-
-		var/obj/item/organ/external/bodypart = bodyparts_by_name[limb_zone]
-
-		if(!bodypart)
-			wound_flavor_text[limb_zone] = span_warning("<b>У н[GEND_HIS_HER(src)] отсутствует [GLOB.body_zone[limb_zone][NOMINATIVE]]!</b>\n")
-		else
-			if(!ismachineperson(src) && !skipprostheses)
-				if(bodypart.is_robotic())
-					wound_flavor_text[limb_zone] = span_warning("[GEND_HIS_HER_CAP(src)] [GLOB.body_zone[limb_zone][NOMINATIVE]] роботизированная.\n")
-
-				else if(bodypart.is_splinted())
-					wound_flavor_text[limb_zone] = span_warning("У н[GEND_HIS_HER(src)] наложена шина на [GLOB.body_zone[limb_zone][ACCUSATIVE]]!\n")
-
-				else if(!bodypart.properly_attached)
-					wound_flavor_text[limb_zone] = span_warning("[GEND_HIS_HER_CAP(src)] [GLOB.body_zone[limb_zone][NOMINATIVE]] едва держится!\n")
-
-			if(bodypart.open)
-				if(bodypart.is_robotic())
-					msg += span_warning("<b>Технический люк на [GLOB.body_zone[limb_zone][PREPOSITIONAL]] открыт.</b>\n")
-				else
-					msg += span_warning("<b>У н[GEND_HIS_HER(src)] [bodypart.open != ORGAN_ORGANIC_VIOLENT_OPEN? "открытый разрез" : "жестокое рассечёние"] на [GLOB.body_zone[limb_zone][PREPOSITIONAL]].</b>\n")
-
-			for(var/obj/item/embed in bodypart.embedded_objects)
-				msg += span_warning("<b>В [GEND_HIS_HER(src)] [GLOB.body_zone[limb_zone][PREPOSITIONAL]] застрял [icon2html(embed, user)] [embed.declent_ru(NOMINATIVE)]!</b>\n")
-
-	//Handles the text strings being added to the actual description.
-	//If they have something that covers the limb, and it is not missing, put flavortext.  If it is covered but bleeding, add other flavortext.
-	if(wound_flavor_text[BODY_ZONE_HEAD] && !skipmask && !(wear_mask && istype(wear_mask, /obj/item/clothing/mask/gas)))
-		msg += wound_flavor_text[BODY_ZONE_HEAD]
-	if(wound_flavor_text[BODY_ZONE_CHEST] && !w_uniform && !skipjumpsuit) //No need.  A missing chest gibs you.
-		msg += wound_flavor_text[BODY_ZONE_CHEST]
-	if(wound_flavor_text[BODY_ZONE_L_ARM] && !w_uniform && !skipjumpsuit)
-		msg += wound_flavor_text[BODY_ZONE_L_ARM]
-	if(wound_flavor_text[BODY_ZONE_PRECISE_L_HAND] && !gloves && !skipgloves)
-		msg += wound_flavor_text[BODY_ZONE_PRECISE_L_HAND]
-	if(wound_flavor_text[BODY_ZONE_R_ARM] && !w_uniform && !skipjumpsuit)
-		msg += wound_flavor_text[BODY_ZONE_R_ARM]
-	if(wound_flavor_text[BODY_ZONE_PRECISE_R_HAND] && !gloves && !skipgloves)
-		msg += wound_flavor_text[BODY_ZONE_PRECISE_R_HAND]
-	if(wound_flavor_text[BODY_ZONE_PRECISE_GROIN] && !w_uniform && !skipjumpsuit)
-		msg += wound_flavor_text[BODY_ZONE_PRECISE_GROIN]
-	if(wound_flavor_text[BODY_ZONE_L_LEG] && !w_uniform && !skipjumpsuit)
-		msg += wound_flavor_text[BODY_ZONE_L_LEG]
-	if(wound_flavor_text[BODY_ZONE_PRECISE_L_FOOT] && !shoes && !skipshoes)
-		msg += wound_flavor_text[BODY_ZONE_PRECISE_L_FOOT]
-	if(wound_flavor_text[BODY_ZONE_R_LEG] && !w_uniform && !skipjumpsuit)
-		msg += wound_flavor_text[BODY_ZONE_R_LEG]
-	if(wound_flavor_text[BODY_ZONE_PRECISE_R_FOOT] && !shoes  && !skipshoes)
-		msg += wound_flavor_text[BODY_ZONE_PRECISE_R_FOOT]
-
-	var/damage = getBruteLoss() //no need to calculate each of these twice
-
-	if(damage)
-		var/brute_message = !ismachineperson(src) ? "ушибы" : "вмятины"
-		if(damage < 60)
-			msg += span_warning("У н[GEND_HIS_HER(src)] [damage < 30 ? "незначительные" : "умеренные"] [brute_message].\n")
-		else
-			msg += span_warning("<b>У н[GEND_HIS_HER(src)] серьёзные [brute_message]!</b>\n")
-
-	damage = getFireLoss()
-	if(damage)
-		if(damage < 60)
-			msg += span_warning("У н[GEND_HIS_HER(src)] [damage < 30 ? "незначительные" : "умеренные"] ожоги.\n")
-		else
-			msg += span_warning("<b>У н[GEND_HIS_HER(src)] серьёзные ожоги!</b>\n")
-	damage = getCloneLoss()
-	if(damage)
-		if(damage < 60)
-			msg += span_warning("У н[GEND_HIS_HER(src)] [damage < 30 ? "незначительное" : "умеренное"] клеточное повреждение.\n")
-		else
-			msg += span_warning("<b>У н[GEND_HIS_HER(src)] серьёзное клеточное повреждение.</b>\n")
+	var/injury_summary = visible_injury_summary()
+	if(injury_summary)
+		msg += span_warning("[injury_summary]\n")
 
 	if(fire_stacks > 0)
 		msg += span_warning("[GEND_HE_SHE_CAP(src)] покрыт[GEND_A_O_Y(src)] чем-то легковоспламеняющимся.\n")
@@ -351,82 +280,6 @@
 	var/datum/antagonist/vampire/vampire_datum = mind?.has_antag_datum(/datum/antagonist/vampire)
 	if(istype(vampire_datum) && vampire_datum.draining)
 		msg += span_warning("<b>[GEND_HE_SHE_CAP(src)] впил[GEND_SYA_AS_OS_IS(src)] своими клыками в шею [vampire_datum.draining].\n</b>")
-
-	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-		if(!bodypart.tourniquet)
-			continue
-		if(bodypart.tourniquet.applied_bodypart != bodypart)
-			continue
-		msg += span_warning("<a href='byond://?src=[UID()];tourniquet_object=[bodypart.tourniquet.UID()];limb=[bodypart.UID()]' class='warning'>[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru_base(NOMINATIVE)] пережат[GEND_A_O_Y(src)] [icon2html(bodypart.tourniquet, src)] [bodypart.tourniquet.declent_ru(INSTRUMENTAL)]!</a>\n")
-
-	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-		if(!bodypart.has_fracture() || bodypart.fracture != FRACTURE_TYPE_OPEN)
-			continue
-		msg += span_warning("<a href='byond://?src=[UID()];open_fracture_limb=[bodypart.UID()]' class='warning'>Из [GEND_HIS_HER(src)] [bodypart.declent_ru_base(GENITIVE)] торчит кость!</a>\n")
-
-	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-		if(!bodypart.surface_bleeding())
-			if(bodypart.bleedsuppress)
-				msg += span_warning("У н[GEND_HIS_HER(src)] [bodypart.declent_ru_base(NOMINATIVE)] перевязан[GEND_A_O_Y(src)] чем-то.\n")
-			continue
-
-		var/suppressed = bodypart.surface_bleeding() <= bodypart.bleedsuppress
-		if(suppressed)
-			msg += span_warning("[capitalize(GEND_HIS_HER(src))] [bodypart.declent_ru_base(NOMINATIVE)] перевязан[GEND_A_O_Y(bodypart)] чем-то окровавленным.\n")
-		else if(bodypart.has_arterial_bleeding())
-			msg += span_warning(span_bold("Из [GEND_HIS_HER(src)] [bodypart.declent_ru_base(GENITIVE)] хлещет кровь!\n"))
-		else if(bodypart.has_heavy_bleeding())
-			msg += span_warning(span_bold("[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru_base(NOMINATIVE)] обильно кровоточ[PLUR_IT_AT(bodypart)]!\n"))
-		else
-			msg += span_warning(span_bold("[GEND_HIS_HER_CAP(src)] [bodypart.declent_ru_base(NOMINATIVE)] кровоточ[PLUR_IT_AT(bodypart)]!\n"))
-
-	// Heal skill: 5 - fractures, 6 - blood and internal bleeding, 7 - damages
-	if(in_range(user, src))
-		GET_SKILL_LEVEL(user, /datum/skill/medical/heal, examine_heal_skill_level)
-		if(examine_heal_skill_level >= SKILL_LEVEL_PROFESSIONAL)
-			for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-				if(!bodypart.has_fracture())
-					continue
-				if(bodypart.fracture == FRACTURE_TYPE_CRACK)
-					msg += span_warning(span_bold("У н[GEND_HIS_HER(src)] трещина в [bodypart.declent_ru_base(PREPOSITIONAL)].\n"))
-				else
-					msg += span_warning(span_bold("У н[GEND_HIS_HER(src)] сломан[GEND_A_O_Y(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)].\n"))
-
-			if(examine_heal_skill_level >= SKILL_LEVEL_EXPERT)
-				if(!HAS_TRAIT(src, TRAIT_NO_BLOOD))
-					var/heal_blood_percent = round((blood_volume / BLOOD_VOLUME_NORMAL) * 100)
-					var/heal_blood_text = "Уровень крови: [heal_blood_percent]%"
-					if(blood_volume <= BLOOD_VOLUME_OKAY)
-						heal_blood_text = span_danger("Уровень крови: [heal_blood_percent]% (критический)")
-					else if(blood_volume <= BLOOD_VOLUME_SAFE)
-						heal_blood_text = span_warning("Уровень крови: [heal_blood_percent]% (низкий)")
-					msg += "[heal_blood_text]\n"
-
-				var/list/internal_bleedings = list()
-				for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-					if(bodypart.has_internal_bleeding())
-						internal_bleedings += "в [bodypart.declent_ru_base(PREPOSITIONAL)]"
-				if(length(internal_bleedings))
-					var/internal_bleeding_title = length(internal_bleedings) > 1 ? "Внутренние кровотечения" : "Внутреннее кровотечение"
-					var/internal_bleeding_list = internal_bleedings.Join(", ")
-					msg += span_warning(span_bold("[internal_bleeding_title]: [internal_bleeding_list].\n"))
-
-				if(examine_heal_skill_level >= SKILL_LEVEL_LEGEND)
-					msg += "Уровень повреждений: "
-					msg += "[span_color("удушье [getOxyLoss()]", "#0080ff")], "
-					msg += "[span_color("отравление [getToxLoss()]", "green")], "
-					msg += "[span_color("терм. [getFireLoss()]", "#FF8000")], "
-					msg += "[span_color("мех. [getBruteLoss()]", "red")].\n"
-
-	if(hasHUD(user, EXAMINE_HUD_MEDICAL) && !HAS_TRAIT(src, TRAIT_NO_BLOOD) && blood_volume < max_blood)
-		var/blood_volume_text
-		if(blood_volume >= BLOOD_VOLUME_PALE)
-			blood_volume_text = span_warning("Пониженный уровень крови.")
-		else if(blood_volume >= BLOOD_VOLUME_BAD)
-			blood_volume_text = span_warning("Низкий уровень крови.")
-		else
-			blood_volume_text = span_warning("Критический уровень крови!")
-		msg += "[blood_volume_text]\n"
 
 	if(reagents.has_reagent(/datum/reagent/teslium))
 		msg += span_warning("[GEND_HE_SHE_CAP(src)] излуча[PLUR_ET_YUT(src)] мягкое голубое свечение!\n")

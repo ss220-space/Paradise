@@ -1,4 +1,5 @@
 /datum/species/monkey
+	supports_field_trauma = TRUE
 	name = SPECIES_MONKEY
 	name_plural = "Monkeys"
 	ru_genitive = "обезьяны"

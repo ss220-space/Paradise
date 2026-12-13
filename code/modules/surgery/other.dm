@@ -201,7 +201,7 @@
 
 /datum/surgery_step/fix_vein/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	if(!affected.has_internal_bleeding())
+	if(!affected.has_internal_bleeding() && !affected.has_arterial_bleeding())
 		user.balloon_alert(user, "сосуды в норме!")
 		return SURGERY_BEGINSTEP_SKIP
 
@@ -273,7 +273,8 @@
 		span_notice("Вы срезаете и удаляете мёртвую плоть в [affected.declent_ru(PREPOSITIONAL)] [target], используя [tool.declent_ru(ACCUSATIVE)]."),
 		chat_message_type = MESSAGE_TYPE_COMBAT
 	)
-	affected.open = ORGAN_ORGANIC_OPEN
+	if(!istype(surgery, /datum/surgery/open_access))
+		affected.open = ORGAN_ORGANIC_OPEN
 	affected.owner.add_bleeding_bodypart(affected)
 
 	return SURGERY_STEP_CONTINUE

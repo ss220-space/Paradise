@@ -1,5 +1,3 @@
-#define MIN_SHOCK_REDUCTION 50 //The minimum amount of shock reduction in reagents for absence of pain
-
 /**
  * Whether or not a mob can feel pain.
  *
@@ -22,8 +20,16 @@
 // partname is the name of a body part
 // amount is a num from 1 to 100
 /mob/living/carbon/proc/pain(partname, amount, analgesia_applied = FALSE)
-	if(!client?.prefs || (!analgesia_applied && reagents.has_reagent(/datum/reagent/medicine/sal_acid)))
+	if(!client?.prefs)
 		return
+	if(!analgesia_applied)
+		var/mob/living/carbon/human/patient = src
+		if(istype(patient) && patient.uses_field_trauma())
+			amount = round(amount * pain_sensitivity())
+			if(!amount)
+				return
+		else if(reagents.has_reagent(/datum/reagent/medicine/sal_acid))
+			return
 
 	if(!has_pain())
 		return
@@ -72,6 +78,9 @@
 
 	COOLDOWN_START(src, pain_cd, client.prefs.toggles3 & PREFTOGGLE_3_PAIN_BLURB ? 30 SECONDS : 10 SECONDS)
 
+/obj/item/organ/proc/can_signal_pain()
+	return !hidden_pain && !(status & (ORGAN_DEAD|ORGAN_ROBOT))
+
 /mob/living/carbon/human/proc/handle_pain()
 	// not when sleeping
 
@@ -85,7 +94,7 @@
 	var/field_profile = uses_field_trauma()
 	var/obj/item/organ/external/damaged_organ = null
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
-		if((bodypart.status & (ORGAN_DEAD|ORGAN_ROBOT)) || bodypart.hidden_pain)
+		if(!bodypart.can_signal_pain())
 			continue
 
 		var/dam = field_profile ? round(bodypart.wound_pain() * sensitivity) : bodypart.get_damage()
@@ -100,13 +109,13 @@
 
 	// Damage to internal organs hurts a lot.
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)
-		if(organ.hidden_pain)
+		if(!organ.can_signal_pain())
 			continue
 
 		if(organ.damage < 2 || !prob(2))
 			continue
 
 		var/obj/item/organ/external/parent = get_organ(organ.parent_organ_zone)
+		if(!parent)
+			continue
 		custom_pain("Вы чувствуете острую боль в [parent.declent_ru(PREPOSITIONAL)].")
-
-#undef MIN_SHOCK_REDUCTION

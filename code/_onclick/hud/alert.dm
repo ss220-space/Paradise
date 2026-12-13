@@ -958,6 +958,9 @@
 	icon_state = "succumb"
 	clickable_glow = TRUE
 
+/atom/movable/screen/alert/succumb/cardiac_arrest
+	desc = "Сердце остановилось. Нажмите, чтобы потерять волю к жизни и умертвить свой мозг."
+
 /atom/movable/screen/alert/succumb/Click(location, control, params)
 	. = ..()
 	if(!.)

@@ -97,7 +97,11 @@
 			if(H.stat == DEAD)
 				H.balloon_alert(user, "цель не реагирует!")
 			if(H.stat != DEAD)
-				H.set_heartattack(FALSE)
+				if(field_trauma)
+					var/failure = H.attempt_field_defib(portable = !is_advanced)
+					to_chat(user, span_notice("[src]: [failure || "Пульс восстановлен."]"))
+				else
+					H.set_heartattack(FALSE)
 				var/total_damage = H.getBruteLoss() + H.getFireLoss() + H.getToxLoss()
 				if(!field_trauma && H.health <= HEALTH_THRESHOLD_CRIT)
 					if(total_damage >= 90)

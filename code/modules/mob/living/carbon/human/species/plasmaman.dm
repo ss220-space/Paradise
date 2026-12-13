@@ -1,4 +1,5 @@
 /datum/species/plasmaman
+	supports_field_trauma = TRUE
 	name = SPECIES_PLASMAMAN
 	name_plural = "Plasmamen"
 	ru_genitive = "плазмолюда"
@@ -268,12 +269,12 @@
 /datum/species/plasmaman/handle_reagents(mob/living/carbon/human/H, datum/reagent/R)
 	switch(R.type)
 		if(/datum/reagent/plasma)
-			H.heal_overall_damage(0.5, 0.5)
+			H.regenerate_tissue(0.5, 0.5)
 			H.adjust_alien_plasma(20)
 			H.reagents.remove_reagent(R.type, REAGENTS_METABOLISM)
 			return FALSE //Handling reagent removal on our own. Prevents plasma from dealing toxin damage to Plasmaman
 		if(/datum/reagent/plasma_dust)
-			H.heal_overall_damage(0.25, 0.25)
+			H.regenerate_tissue(0.25, 0.25)
 			H.adjust_alien_plasma(20)
 			if(prob(1))
 				var/list/fractured_organs = H.check_fractures()

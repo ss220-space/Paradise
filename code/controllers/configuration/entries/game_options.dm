@@ -1,6 +1,3 @@
-/datum/config_entry/flag/field_trauma
-	default = TRUE
-
 /datum/config_entry/flag/bones_can_break
 	default = TRUE
 

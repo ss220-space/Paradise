@@ -139,8 +139,7 @@
 		if(iscarbon(candidate)) //another if, because porotic parts
 			if(ishuman(candidate)) //humans, tajarans...
 				var/mob/living/carbon/human/healing = candidate
-				healing.adjustBruteLoss(-brute_heal * seconds_per_tick, updating_health = FALSE, affect_robotic = robot_heal)
-				healing.adjustFireLoss(-burn_heal * seconds_per_tick, updating_health = FALSE, affect_robotic = robot_heal)
+				healing.regenerate_tissue(brute_heal * seconds_per_tick, burn_heal * seconds_per_tick, updating_health = FALSE, affect_robotic = robot_heal)
 			else
 				candidate.adjustBruteLoss(-brute_heal * seconds_per_tick, updating_health = FALSE) //aliens, brains...
 				candidate.adjustFireLoss(-burn_heal * seconds_per_tick, updating_health = FALSE)
@@ -149,12 +148,14 @@
 			// Toxin healing is forced for slime people
 			candidate.adjustToxLoss(-toxin_heal * seconds_per_tick, updating_health = FALSE)
 
-			candidate.adjustOxyLoss(-suffocation_heal * seconds_per_tick, updating_health = FALSE)
+			candidate.relieve_hypoxia(suffocation_heal * seconds_per_tick, updating_health = FALSE)
 			candidate.adjustStaminaLoss(-stamina_heal * seconds_per_tick, updating_health = FALSE)
 			candidate.adjustCloneLoss(-clone_heal * seconds_per_tick, updating_health = FALSE)
 
-			for(var/obj/item/organ/organ in organ_healing)
-				organ.heal_internal_damage(organ_healing[organ] * seconds_per_tick)
+			for(var/slot in organ_healing)
+				var/obj/item/organ/internal/organ = candidate.get_organ_slot(slot)
+				if(organ && !organ.is_dead())
+					organ.heal_internal_damage(organ_healing[slot] * seconds_per_tick, robo_repair = robot_heal)
 
 		else if(isanimal(candidate))
 			var/mob/living/simple_animal/animal_candidate = candidate

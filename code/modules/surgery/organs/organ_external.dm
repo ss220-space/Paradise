@@ -22,6 +22,7 @@
 // MARK: External organs
 
 /obj/item/organ/external
+	COOLDOWN_DECLARE(drive_reboot)
 	name = "external"
 	max_damage = 0
 	light_system = OVERLAY_LIGHT
@@ -118,11 +119,31 @@
 	var/bleedsuppress_timer = null
 	/// Bleeding mod
 	var/bleeding_mod = 1
-	/// Applyed tourniquet, suppress any bloddloss, but can necrotize bodypart after timer
+	var/obj/item/internal_vessel_clamp
+	var/obj/item/arterial_vessel_clamp
+	/// Applied tourniquet suppresses bleeding and distal perfusion.
 	var/obj/item/tourniquet/tourniquet = null
 
 	/// The body zone of this part in english ("chest", "left arm", etc) without the species attached to it
 	var/plaintext_zone
+
+	var/fracture_recovery = 0
+	var/internal_clot_progress = 0
+	var/internal_bleed_severity = 1
+	var/datum/weakref/assistant_applying_pressure
+
+	/// Effort of the most recent step or action that loaded this limb.
+	var/last_pain_effort = 0
+	COOLDOWN_DECLARE(recent_pain_load)
+
+	/// Wound used to access this part while operating.
+	var/datum/field_wound/field_incision
+	var/list/datum/field_wound/field_wounds
+	var/field_wounds_initialized = FALSE
+	/// Accumulated biological seconds of restricted limb perfusion, retained through removal of the band.
+	var/limb_ischemia = 0
+	/// Wound currently preventing use of the limb.
+	var/disabling_wound_type
 
 /obj/item/organ/external/Initialize(mapload, special = ORGAN_MANIPULATION_NOEFFECT)
 	. = ..()
@@ -223,10 +244,12 @@
 	owner.bodyparts_by_name[limb_zone] = src
 	owner.bodyparts |= src
 	if(field_wounds_initialized)
+		sync_field_wound_bleeding()
 		if(owner.uses_field_trauma())
 			owner.using_field_wounds = TRUE
 		else
 			export_field_wounds()
+	disabling_wound_type = get_disabling_wound_type()
 	if(surface_bleeding() > 0 || has_internal_bleeding() || LAZYLEN(embedded_objects) || open)
 		owner.bleeding_bodyparts |= src
 
@@ -325,14 +348,21 @@
 	silent = FALSE,
 	transferred = FALSE,
 	direct_impact = FALSE,
+	defer_pain = FALSE,
 )
 	if(owner && HAS_TRAIT(owner, TRAIT_GODMODE))
 		return FALSE
 
 	var/field_trauma = !is_robotic() && owner?.uses_field_trauma()
+	var/crystal_trauma = !is_robotic() && owner?.uses_crystal_trauma()
+	var/prosthesis = is_field_prosthesis()
+	var/ipc_part = is_robotic() && owner?.uses_machine_trauma()
 	var/localized_hit = field_trauma && direct_impact && !transferred
 	var/obj/projectile/solid_projectile = isprojectile(used_weapon) ? used_weapon : null
 	var/localized_blunt = localized_hit && !sharp && !solid_projectile?.causes_puncture
+	var/local_puncture = localized_hit && solid_projectile?.causes_puncture
+	var/thoracic_puncture = local_puncture && limb_zone == BODY_ZONE_CHEST
+	var/thoracic_cut = localized_hit && sharp && !solid_projectile && limb_zone == BODY_ZONE_CHEST
 	if(field_trauma)
 		import_field_wounds()
 	else if(field_wounds_initialized)
@@ -362,11 +392,11 @@
 		pass_internal_organ_damage = pass_internal_organ_damage || (prob(LIMB_DMG_PROB) && ((sharp && brute >= LIMB_SHARP_THRESH_INT_DMG) || brute >= LIMB_THRESH_INT_DMG))
 		pass_internal_organ_damage = pass_internal_organ_damage || (has_fracture() && fracture.pass_internal_organ_damage)
 		pass_internal_organ_damage = pass_internal_organ_damage && LAZYLEN(internal_organs)
-		if(pass_internal_organ_damage && !localized_blunt && !(localized_hit && limb_zone == BODY_ZONE_HEAD && solid_projectile?.causes_puncture))
+		if(!prosthesis && !ipc_part && !crystal_trauma && pass_internal_organ_damage && !localized_blunt && !thoracic_puncture && !thoracic_cut && !(local_puncture && limb_zone == BODY_ZONE_HEAD && (owner.get_organ_slot(INTERNAL_ORGAN_BRAIN) in internal_organs)))
 			var/obj/item/organ/internal/internal_organ = pick(internal_organs)
 			// Pass full damage if an internal organ is dead
 			var/internal_damage = min(internal_organ.max_damage - internal_organ.damage, brute * 0.5)
-			if(internal_damage)
+			if(internal_damage && !(local_puncture && internal_organ.slot == INTERNAL_ORGAN_BRAIN))
 				internal_organ.internal_receive_damage(internal_damage)
 				brute -= internal_damage
 
@@ -377,6 +407,12 @@
 
 	var/original_brute = brute
 	var/original_burn = burn
+
+	// Sample this site before the new wound, fracture or loss of a splint changes its pain.
+	if(field_trauma && !silent && !defer_pain && !transferred)
+		var/prior_pain = current_wound_pain()
+		if(prior_pain)
+			owner.voice_field_pain(prior_pain * owner.pain_sensitivity(), reinjury = TRUE)
 
 	if(!silent && brute && has_fracture() && owner?.has_pain() && prob(40))
 		if(!field_trauma)
@@ -392,13 +428,39 @@
 	else
 		add_autopsy_data(null, brute + burn)
 
+	if(prosthesis || ipc_part)
+		if(brute + burn <= 0)
+			return FALSE
+		var/old_damage = brute_dam + burn_dam
+		var/retained = clamp(max_damage - brute_dam - burn_dam, 0, brute + burn)
+		var/retained_brute = round(retained * brute / (brute + burn), DAMAGE_PRECISION)
+		brute_dam += retained_brute
+		burn_dam += retained - retained_brute
+		if(ipc_part && !transferred)
+			damage_ipc_modules(brute + burn, old_damage)
+		update_wound_disability()
+		if((prosthesis || limb_zone == BODY_ZONE_HEAD) && !forced && !transferred && direct_impact && dismember_at_max_damage && !cannot_amputate && brute_dam + burn_dam >= max_damage && brute >= max_damage * 0.6)
+			droplimb(clean = FALSE, silent = silent)
+			return TRUE
+		if(updating_health)
+			owner.updatehealth("prosthesis damage")
+		return update_state()
+
+	if(crystal_trauma)
+		take_crystal_impact(brute, burn, transferred)
+		if(updating_health)
+			owner.updatehealth("crystal impact")
+		return update_state()
+
 	if(!forced && owner && !localized_blunt)
 		// See if internal bleeding/fracture has place; distributed damage doesn't inflict it
-		try_internal_bleeding(brute, silent)
-		try_arterial_bleeding(brute, sharp || (field_trauma && solid_projectile?.causes_puncture), silent)
+		// A chest projectile resolves vessels and internal organs together at the rolled wound site.
+		if(!thoracic_puncture && !thoracic_cut)
+			try_internal_bleeding(brute, silent)
+			try_arterial_bleeding(brute, sharp || (field_trauma && solid_projectile?.causes_puncture), silent)
 		var/bone_load = brute
 		if(field_trauma)
-			if(sharp && !solid_projectile)
+			if((sharp && !solid_projectile) || thoracic_puncture)
 				bone_load *= 0.6
 			if(has_fracture() && !is_splinted())
 				bone_load *= 1.4
@@ -409,7 +471,7 @@
 
 	if(field_trauma)
 		var/catastrophic = max(brute, burn) >= max_damage || (has_deep_field_wound() && max(brute, burn) >= max_damage * 0.5)
-		record_field_wound(brute, burn, !transferred && sharp, transferred ? null : solid_projectile, silent, localized_hit, forced)
+		record_field_wound(brute, burn, !transferred && sharp, transferred ? null : solid_projectile, silent, localized_hit, forced, defer_pain)
 		if(!forced && brute > 0 && catastrophic && !cannot_amputate && (dismember_at_max_damage || (sharp && prob(brute / 2))))
 			droplimb(clean = FALSE, disintegrate = burn > brute ? DROPLIMB_BURN : DROPLIMB_SHARP, silent = silent)
 			return TRUE
@@ -538,14 +600,15 @@
 	var/burn_was = burn_dam
 
 	if(!is_robotic() && owner?.uses_field_trauma())
-		import_field_wounds()
-		advance_field_wounds(brute_heal = max(0, brute), burn_heal = max(0, burn))
+		owner.treat_field_tissue(brute, burn, src)
 		if(internal)
 			mend_fracture()
 			stop_internal_bleeding()
-		if(updating_health)
-			owner.updatehealth("field wound healing")
-		return update_state()
+			if(updating_health)
+				owner.updatehealth("field wound healing")
+			return update_state()
+		// Treatment takes effect on the next recovery step. The icon is unchanged now.
+		return FALSE
 	if(field_wounds_initialized)
 		export_field_wounds()
 	if(brute > 0 && bleeding_amount > 0)
@@ -559,6 +622,8 @@
 
 	brute_dam = max(round(brute_dam - brute, DAMAGE_PRECISION), 0)
 	burn_dam  = max(round(burn_dam - burn, DAMAGE_PRECISION), 0)
+	if(is_field_prosthesis() || (owner?.uses_crystal_trauma() && !is_robotic()))
+		update_wound_disability()
 	if(brute_dam == brute_was && burn_dam == burn_was)
 		updating_health = FALSE
 
@@ -583,6 +648,9 @@
 	if(emp_shielded(severity))
 		. |= EMP_PROTECT_SELF
 		return .
+	if(is_field_prosthesis() && owner.uses_machine_trauma() && (severity == EMP_HEAVY || severity == EMP_LIGHT))
+		COOLDOWN_START(src, drive_reboot, max(COOLDOWN_TIMELEFT(src, drive_reboot), severity == EMP_HEAVY ? 6 SECONDS : 3 SECONDS))
+		update_wound_disability()
 	if(tough) // Augmented limbs (remember they take -5 brute/-4 burn damage flat so any value below is compensated)
 		switch(severity)
 			if(EMP_HEAVY)
@@ -629,6 +697,8 @@
 This function completely restores a damaged organ to perfect condition.
 */
 /obj/item/organ/external/rejuvenate()
+	limb_ischemia = 0
+	COOLDOWN_RESET(src, drive_reboot)
 	clear_field_wounds()
 	fracture_recovery = 0
 	internal_clot_progress = 0
@@ -639,6 +709,7 @@ This function completely restores a damaged organ to perfect condition.
 	perma_injury = 0
 	brute_dam = 0
 	burn_dam = 0
+	update_wound_disability()
 	bleeding_amount = 0
 	bleedsuppress = 0
 	if(!HAS_TRAIT(src, TRAIT_I_WANT_BRAINS_ORGAN)) // zombies's wounds don't close. Because thats cool.
@@ -877,18 +948,24 @@ Note that amputating the affected organ does in fact remove the infection from t
 				)
 
 	var/mob/living/carbon/human/victim = owner //Keep a reference for post-removed().
+	var/prosthesis = is_field_prosthesis()
+	var/ipc_part = victim?.uses_machine_trauma()
 	// Let people make limbs become fun things when removed
 	var/atom/movable/dropped_part = remove(victim, ignore_children = ignore_children)
 
 	if(!QDELETED(src) && parent)
 		LAZYREMOVE(parent.children, src)
-		if(!nodamage && victim?.uses_field_trauma() && !is_robotic() && !parent.is_robotic())
+		if(prosthesis)
+			if(!nodamage && !clean && !parent.is_robotic())
+				parent.import_field_wounds()
+				parent.record_field_wound(12, 0, TRUE, silent = silent)
+		else if(!nodamage && victim?.uses_field_trauma() && !is_robotic() && !parent.is_robotic())
 			// The detached limb keeps its own wounds. A traumatic amputation creates a new source on the stump.
 			if(!clean)
 				parent.import_field_wounds()
 				parent.record_field_wound(18, 0, TRUE, silent = silent)
 				parent.arterial_bleeding(silent)
-		else if(!nodamage)
+		else if(!nodamage && !ipc_part && !victim?.uses_crystal_trauma() && !parent.is_field_prosthesis())
 			var/total_brute = brute_dam
 			var/total_burn = burn_dam
 			for(var/obj/item/organ/external/childpart as anything in children) //Factor in the children's brute and burn into how much will transfer
@@ -906,7 +983,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 		if(DROPLIMB_SHARP)
 			if(!QDELETED(src))
 				compile_icon()
-				if(!field_wounds_initialized)
+				if(!field_wounds_initialized && !prosthesis && !ipc_part)
 					brute_dam = 0
 					burn_dam = 0  //Reset the damage on the limb; the damage should have transferred to the parent; we don't want extra damage being re-applied when then limb is re-attached
 
@@ -1111,6 +1188,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 		return FALSE
 
 	status &= ~ORGAN_INT_BLEED
+	release_vessel_clamp(FALSE)
 
 	return TRUE
 
@@ -1152,6 +1230,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	if(!has_arterial_bleeding())
 		return FALSE
 
+	release_vessel_clamp(TRUE)
 	bleeding_amount = 0.1 * max_bleeding_amount //low bleeding exists after stop arterial bleed
 	return TRUE
 
@@ -1271,6 +1350,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	fracture_recovery = 0
 	internal_clot_progress = 0
 	status &= ~ORGAN_INT_BLEED
+	bleeding_amount = 0
 	status &= ~ORGAN_SPLINTED
 	status &= ~ORGAN_DEAD
 	status &= ~ORGAN_MUTATED
@@ -1287,11 +1367,7 @@ Note that amputating the affected organ does in fact remove the infection from t
 	// This is so surgery isn't kaput, let's see how this does
 	encased = null
 
-	// override the existing initiator
-
-	if(!is_robotic())
-		qdel(GetComponent(/datum/component/surgery_initiator/limb))
-		AddComponent(/datum/component/surgery_initiator/limb, forced_surgery = /datum/surgery/reattach_synth)
+	SEND_SIGNAL(src, COMSIG_EXTERNAL_ORGAN_ROBOTIZED)
 
 	if(istext(company))
 		set_company(company)
@@ -1366,14 +1442,95 @@ Note that amputating the affected organ does in fact remove the infection from t
 /obj/item/organ/external/proc/is_usable()
 	if(wound_prevents_use())
 		return FALSE
-	if((is_robotic() && get_damage() >= max_damage) && !tough) //robot limbs just become inoperable at max damage
+	if(is_robotic() && !tough && get_damage() >= max_damage && !is_field_prosthesis())
 		return FALSE
 	if(owner && HAS_TRAIT(owner, TRAIT_I_WANT_BRAINS))
 		return TRUE
 	return !(status & (ORGAN_MUTATED|ORGAN_DEAD))
 
 /obj/item/organ/external/proc/is_malfunctioning()
+	if(is_field_prosthesis())
+		var/wear = (brute_dam + burn_dam) / max_damage
+		return wear >= PROSTHETIC_DRIVE_WEAR && wear < PROSTHETIC_FAILURE && prob(5 + 30 * (wear - PROSTHETIC_DRIVE_WEAR))
 	return (is_robotic() && (brute_dam + burn_dam) >= 10 && prob(brute_dam + burn_dam) && !tough)
+
+/obj/item/organ/external/proc/is_field_prosthesis()
+	return is_robotic() && (limb_body_flag & (ARMS|HANDS|LEGS|FEET)) && (owner?.uses_field_trauma() || owner?.uses_machine_trauma())
+
+/// Extra effort when a worn but functioning drive is actively loaded.
+/obj/item/organ/external/proc/prosthetic_drive_load()
+	if(!is_robotic() || wound_prevents_use())
+		return 0
+	var/wear = (brute_dam + burn_dam) / max_damage
+	return wear >= PROSTHETIC_DRIVE_WEAR ? wear : 0
+
+/// A stalled drive needs access from inside. A temporary EMP reboot is not a broken drive.
+/obj/item/organ/external/proc/needs_panel_repair()
+	return max(brute_dam, burn_dam) > ROBOLIMB_SELF_REPAIR_CAP || (is_field_prosthesis() && brute_dam + burn_dam >= max_damage * PROSTHETIC_FAILURE)
+
+/obj/item/organ/external/proc/plating_description()
+	var/list/lines = list()
+	if(brute_dam)
+		lines += "Деформация корпуса"
+	if(burn_dam)
+		lines += "Повреждение проводки"
+	if(SEND_SIGNAL(src, COMSIG_CHECK_NANITE_COATING) & COMPONENT_NANITES_ACTIVE)
+		lines += "Наниты восстанавливают участок"
+	else if(needs_panel_repair() && !open)
+		lines += "Повреждены внутренние элементы корпуса"
+	return lines.Join("\n")
+
+/obj/item/organ/external/proc/can_patch_chassis(mob/living/user, obj/item/tool)
+	if(!owner || !tool || !is_robotic() || open || needs_panel_repair() || HAS_TRAIT(owner, TRAIT_REPAIRING_LIMB))
+		return FALSE
+	if(tool.tool_behaviour == TOOL_WELDER)
+		return brute_dam && tool.tool_use_check(user, 1, silent = TRUE)
+	var/obj/item/stack/cable_coil/cable = tool
+	return istype(cable) && burn_dam && cable.get_amount()
+
+/// Use exactly the part clicked, not the user's current aim or a neighbouring segment.
+/obj/item/organ/external/proc/patch_chassis(mob/living/user, obj/item/tool)
+	var/mob/living/carbon/human/patient = owner
+	if(!patient || user.get_active_hand() != tool || !user.Adjacent(patient) || !patient.IsReachableBy(user))
+		return FALSE
+	if(!can_patch_chassis(user, tool))
+		if(needs_panel_repair() || open)
+			user.balloon_alert(user, "откройте техпанель!")
+		else
+			user.balloon_alert(user, "ремонт недоступен!")
+		return FALSE
+	var/welding = tool.tool_behaviour == TOOL_WELDER
+	var/delay = user == patient ? patient.robotic_limb_repair_time : 0
+	ADD_TRAIT(patient, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
+	var/finished = welding ? tool.use_tool(patient, user, delay, amount = 1, volume = tool.tool_volume) : (!delay || do_after(user, delay, patient, NONE))
+	REMOVE_TRAIT(patient, TRAIT_REPAIRING_LIMB, UNIQUE_TRAIT_SOURCE(user))
+	if(!finished || QDELETED(src) || QDELETED(patient) || QDELETED(tool) || owner != patient || user.get_active_hand() != tool || !user.Adjacent(patient) || !patient.IsReachableBy(user) || open || !is_robotic() || needs_panel_repair())
+		return FALSE
+	if(welding)
+		heal_damage(HEALPERWELD, 0, robo_repair = TRUE)
+		if(ismachineperson(patient))
+			patient.bleed_rate = 0
+		if(patient.IgniteMob())
+			add_attack_logs(user, patient, "set on fire with [tool]")
+	else
+		var/obj/item/stack/cable_coil/cable = tool
+		if(!cable.patch_wiring(src))
+			return FALSE
+	user.visible_message(span_notice("[user] ремонтиру[PLUR_ET_YUT(user)] [welding ? "корпус" : "проводку"] [declent_ru(GENITIVE)] [patient]."))
+	patient.UpdateDamageIcon()
+	SEND_SIGNAL(patient, COMSIG_HUMAN_SURFACE_CHANGED)
+	return TRUE
+
+/obj/item/organ/external/proc/prosthesis_finding()
+	if(!COOLDOWN_FINISHED(src, drive_reboot))
+		return "перезапуск привода после ЭМИ"
+	var/wear = (brute_dam + burn_dam) / max_damage
+	if(wear >= PROSTHETIC_FAILURE)
+		return "отказ привода протеза"
+	if(wear >= PROSTHETIC_DRIVE_WEAR)
+		return "привод протеза работает с перебоями"
+	if(wear > 0)
+		return burn_dam > brute_dam ? "термическое повреждение протеза" : "вмятины на корпусе протеза"
 
 /obj/item/organ/external/proc/disfigure(silent = FALSE)
 	if(is_disfigured() || is_robotic())
@@ -1484,8 +1641,9 @@ Note that amputating the affected organ does in fact remove the infection from t
 	if(!tourniquet)
 		return
 
-	tourniquet.forceMove(drop_loc ? drop_loc : drop_location())
-	tourniquet = null
+	var/obj/item/tourniquet/band = tourniquet
+	band.detach()
+	band.forceMove(drop_loc ? drop_loc : drop_location())
 
 #undef LIMB_SHARP_THRESH_INT_DMG
 #undef LIMB_THRESH_INT_DMG

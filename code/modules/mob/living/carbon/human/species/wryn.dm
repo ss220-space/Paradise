@@ -1,4 +1,5 @@
 /datum/species/wryn
+	supports_field_trauma = TRUE
 	name = SPECIES_WRYN
 	name_plural = "Wryn"
 	ru_genitive = "врина"

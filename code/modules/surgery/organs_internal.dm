@@ -441,14 +441,50 @@
 /datum/surgery_step/internal/manipulate_organs
 	time = 6.4 SECONDS
 
+/// Organ-specific treatment uses the same anatomy as the diagnostic chart.
+/obj/item/organ/internal/proc/field_repair_needed()
+	// Temporary sensor effects and EMP reboots are not physical damage.
+	return is_robotic() ? damage > 0 : has_damage()
+
+/obj/item/organ/internal/lungs/field_repair_needed()
+	return ..() || pulmonary_contusion > 0 || contusion_swelling > 0
+
+/obj/item/organ/internal/brain/field_repair_needed()
+	return ..() || cerebral_contusion > 0
+
+/obj/item/organ/internal/proc/accepts_field_repair(obj/item/tool)
+	if(is_dead() || !field_repair_needed())
+		return FALSE
+	var/obj/item/organ/internal/brain/brain = src
+	if(istype(brain) && brain.requires_neural_repair())
+		return FALSE
+	var/obj/item/stack/supply = tool
+	if(!istype(supply) || !supply.get_amount())
+		return FALSE
+	return is_robotic() ? istype(tool, /obj/item/stack/nanopaste) : istype(tool, /obj/item/stack/medical/bruise_pack/membrane)
+
+/obj/item/organ/internal/proc/repair_field_tissue()
+	heal_internal_damage(damage, robo_repair = TRUE)
+	field_injury_remainder = 0
+	surgeryize()
+
+/obj/item/organ/internal/lungs/repair_field_tissue()
+	..()
+	pulmonary_contusion = 0
+	contusion_swelling = 0
+
+/obj/item/organ/internal/brain/repair_field_tissue()
+	..()
+	cerebral_contusion = 0
+
 /datum/surgery_step/internal/manipulate_organs/mend
-	name = "заживление органов"
+	name = "восстановление повреждённого органа"
+	var/datum/weakref/repair_site
 	begin_sound = 'sound/surgery/bonegel.ogg'
 	end_sound = 'sound/surgery/organ1.ogg'
 	fail_sound = 'sound/effects/meatslap.ogg'
 	allowed_tools = list(
-		/obj/item/stack/medical/bruise_pack/advanced = 100,
-		/obj/item/stack/medical/bruise_pack/extended = 100,
+		/obj/item/stack/medical/bruise_pack/membrane = 100,
 		/obj/item/stack/medical/bruise_pack = 20,
 		/obj/item/stack/nanopaste = 100,
 	)
@@ -457,10 +493,30 @@
 	var/tool_name = "[tool.declent_ru(ACCUSATIVE)]"
 	if(istype(tool, /obj/item/stack/medical/bruise_pack))
 		tool_name = "лечебный пластырь"
-	if(istype(tool, /obj/item/stack/medical/bruise_pack/advanced) || istype(tool, /obj/item/stack/medical/bruise_pack/extended))
+	if(istype(tool, /obj/item/stack/medical/bruise_pack/membrane))
 		tool_name = "заживляющую мембрану"
 
 	return tool_name
+
+/datum/surgery_step/internal/manipulate_organs/mend/proc/select_site(mob/living/user, obj/item/organ/external/part, obj/item/tool)
+	if(!repair_site)
+		var/list/sites = list()
+		for(var/obj/item/organ/internal/organ as anything in part.internal_organs)
+			if(organ.accepts_field_repair(tool))
+				sites["[length(sites) + 1]. [DECLENT_RU_CAP(organ, NOMINATIVE)]"] = organ
+		if(!length(sites))
+			user.balloon_alert(user, "нет подходящих повреждённых органов!")
+			return
+		var/key = sites[1]
+		if(length(sites) > 1 && user.client)
+			key = tgui_input_list(user, "Выберите повреждённый орган", "Восстановление органа", sites)
+		var/obj/item/organ/internal/selected = sites[key]
+		if(QDELETED(selected))
+			return
+		repair_site = WEAKREF(selected)
+	var/obj/item/organ/internal/chosen = repair_site.resolve()
+	if(chosen && !QDELETED(part) && (chosen in part.internal_organs) && chosen.accepts_field_repair(tool))
+		return chosen
 
 /datum/surgery_step/internal/manipulate_organs/mend/begin_step(mob/living/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/tool_name = get_tool_name(tool)
@@ -470,6 +526,17 @@
 		user.balloon_alert(user, "органы отсутствуют!")
 		// note that we want to return skip here so we can go "back" to the proxy step
 		return SURGERY_BEGINSTEP_SKIP
+
+	if(istype(surgery, /datum/surgery/open_access) || istype(src, /datum/surgery_step/internal/manipulate_organs/mend/mechanical))
+		var/obj/item/organ/internal/chosen = select_site(user, affected, tool)
+		if(!chosen || QDELETED(surgery) || user.get_active_hand() != tool || !user.Adjacent(target))
+			return SURGERY_BEGINSTEP_ABORT
+		user.visible_message(span_notice("[user] начинает восстанавливать [chosen.declent_ru(ACCUSATIVE)] [target]."))
+		if(!chosen.is_robotic() && !chosen.sterile)
+			spread_germs_to_organ(chosen, user, tool)
+		if(!affected.is_robotic())
+			target.custom_pain("Вы чувствуете резкую боль в [affected.declent_ru(PREPOSITIONAL)]!")
+		return ..()
 
 	var/any_organs_damaged = FALSE
 
@@ -508,6 +575,18 @@
 	if(!iscarbon(target))
 		return SURGERY_STEP_INCOMPLETE
 
+	if(istype(surgery, /datum/surgery/open_access) || istype(src, /datum/surgery_step/internal/manipulate_organs/mend/mechanical))
+		var/obj/item/organ/internal/chosen = repair_site?.resolve()
+		var/obj/item/stack/supply = tool
+		if(istype(src, /datum/surgery_step/internal/manipulate_organs/mend/mechanical) && affected?.open != ORGAN_SYNTHETIC_OPEN)
+			return SURGERY_STEP_INCOMPLETE
+		if(!chosen || chosen.owner != target || !(chosen in affected.internal_organs) || !chosen.accepts_field_repair(tool) || !supply.use(1))
+			return SURGERY_STEP_INCOMPLETE
+		chosen.repair_field_tissue()
+		target.updatehealth("organ repair")
+		user.visible_message(span_notice("[user] восстанавливает [chosen.declent_ru(ACCUSATIVE)] [target]."))
+		return SURGERY_STEP_CONTINUE
+
 	for(var/obj/item/organ/internal/organ as anything in get_organ_list(target_zone, target, affected))
 		var/treated_robotic = organ.is_robotic() && istype(tool, /obj/item/stack/nanopaste)
 		var/treated_organic = !organ.is_robotic() && !istype(tool, /obj/item/stack/nanopaste)
@@ -533,9 +612,15 @@
 		span_warning("Вы дёргаете рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] внутренности в [affected.declent_ru(PREPOSITIONAL)] [target]!"),
 	)
 
+	if(istype(surgery, /datum/surgery/open_access) || istype(src, /datum/surgery_step/internal/manipulate_organs/mend/mechanical))
+		var/obj/item/organ/internal/chosen = repair_site?.resolve()
+		if(chosen && (chosen in affected.internal_organs) && !chosen.tough)
+			chosen.internal_receive_damage(2)
+		return SURGERY_STEP_RETRY
+
 	var/dam_amt = 2
 
-	if(istype(tool, /obj/item/stack/medical/bruise_pack/advanced) || istype(tool, /obj/item/stack/medical/bruise_pack/extended))
+	if(istype(tool, /obj/item/stack/medical/bruise_pack/membrane))
 		target.adjustToxLoss(5)
 
 	else if(istype(tool, /obj/item/stack/medical/bruise_pack) || istype(tool, /obj/item/stack/nanopaste))
@@ -574,17 +659,18 @@
 		)
 		return ..()
 
+	var/list/options = list()
 	for(var/obj/item/organ/internal/organ as anything in organs)
 		if(organ.unremovable)
 			continue
 		organ.on_find(user)
-		organs -= organ
-		organs[DECLENT_RU_CAP(organ, NOMINATIVE)] = organ
-
-	var/obj/item/organ/internal/I = tgui_input_list(user, "Выберите орган для извлечения", "Извлечение органа", organs)
-	if(I && user && target && user.Adjacent(target) && user.get_active_hand() == tool)
-		extracting = organs[I]
-		if(!extracting)
+		options["[length(options) + 1]. [DECLENT_RU_CAP(organ, NOMINATIVE)]"] = organ
+	if(!length(options))
+		return SURGERY_BEGINSTEP_SKIP
+	var/choice = length(options) == 1 ? options[1] : tgui_input_list(user, "Выберите орган для извлечения", "Извлечение органа", options)
+	if(choice && user && target && user.Adjacent(target) && user.get_active_hand() == tool)
+		extracting = options[choice]
+		if(QDELETED(extracting) || extracting.owner != target || extracting.unremovable)
 			return SURGERY_BEGINSTEP_SKIP
 		user.visible_message(
 			span_notice("[user] начина[PLUR_ET_YUT(user)] извлекать [extracting.declent_ru(ACCUSATIVE)][affected ? " из [affected.declent_ru(GENITIVE)]" : ""] [target], используя [tool.declent_ru(ACCUSATIVE)]."),
@@ -636,25 +722,19 @@
 	return SURGERY_STEP_CONTINUE
 
 /datum/surgery_step/internal/manipulate_organs/extract/fail_step(mob/living/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
-	var/obj/item/organ/external/body_zone = target.get_organ(target_zone)
-	var/obj/item/organ/internal/affected = target.get_organ(user.zone_selected)
+	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	if(extracting && extracting.owner == target)
+		user.visible_message(
+			span_warning("[user] дёрга[PLUR_ET_YUT(user)] рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] [affected ? affected.declent_ru(ACCUSATIVE) : ""] [target]!"),
+			span_warning("Вы дёргаете рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] [affected ? affected.declent_ru(ACCUSATIVE) : ""] [target]!"),
+		)
 		if(affected)
-			user.visible_message(
-				span_warning("[user] дёрга[PLUR_ET_YUT(user)] рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] [affected ? affected.declent_ru(ACCUSATIVE) : ""] [target]!"),
-				span_warning("Вы дёргаете рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] [affected ? affected.declent_ru(ACCUSATIVE) : ""] [target]!"),
-			)
 			target.apply_damage(20, def_zone = affected)
-		else
-			user.visible_message(
-				span_warning("[user] дёрга[PLUR_ET_YUT(user)] рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] [body_zone.declent_ru(ACCUSATIVE)] [target]!"),
-				span_warning("Вы дёргаете рукой, повреждая [tool.declent_ru(INSTRUMENTAL)] [body_zone.declent_ru(ACCUSATIVE)] [target]!"),
-			)
 		return SURGERY_STEP_RETRY
 	else
 		user.visible_message(
-			span_notice("[user] доста[PLUR_YOT_YUT(user)] [tool.declent_ru(ACCUSATIVE)] из [body_zone.declent_ru(GENITIVE)] [target], ничего не извлекая."),
-			span_notice("Вы достаёте [tool.declent_ru(ACCUSATIVE)] из [body_zone.declent_ru(GENITIVE)] [target], ничего не извлекая."),
+			span_notice("[user] доста[PLUR_YOT_YUT(user)] [tool.declent_ru(ACCUSATIVE)] из [affected?.declent_ru(GENITIVE)] [target], ничего не извлекая."),
+			span_notice("Вы достаёте [tool.declent_ru(ACCUSATIVE)] из [affected?.declent_ru(GENITIVE)] [target], ничего не извлекая."),
 		)
 	return SURGERY_STEP_CONTINUE
 
@@ -776,7 +856,7 @@
 
 	var/obj/item/reagent_containers/container = tool
 
-	var/obj/item/organ/external/affected = target.get_organ(user.zone_selected)
+	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 
 	for(var/obj/item/organ/internal/organ as anything in get_organ_list(target_zone, target, affected))
 		if(container.reagents.total_volume <= 0) //end_step handles if there is not enough reagent
@@ -838,7 +918,7 @@
 				continue
 
 		var/mito_trans
-		if(mito_tot && (organ.is_dead()) && !organ.is_robotic())
+		if(mito_tot && organ.is_dead() && !organ.is_robotic() && organ.slot != INTERNAL_ORGAN_BRAIN)
 			mito_trans = min(mito_tot, C.amount_per_transfer_from_this / length(R.reagent_list)) // How much mito is actually transfered
 			success = TRUE
 		if(!success)

@@ -96,7 +96,7 @@
 		return FALSE
 	amt *= physiology.bleed_mod
 	. = ..()
-	if(!. || !HAS_TRAIT(src, TRAIT_EXOTIC_BLOOD))
+	if(!. || !chest_source || !HAS_TRAIT(src, TRAIT_EXOTIC_BLOOD))
 		return .
 	var/datum/reagent/blood_reagent = GLOB.chemical_reagents_list[get_blood_type()]
 	if(!istype(blood_reagent) || !isturf(loc))
@@ -145,8 +145,19 @@
 /mob/living/carbon/human/receive_blood_volume(amount, dilution_fraction = 0)
 	var/previous_volume = blood_volume
 	. = ..()
-	if(. && uses_field_trauma())
-		dilution_volume += max(0, blood_volume - previous_volume) * clamp(dilution_fraction, 0, 1)
+	if(!uses_field_trauma() || amount <= 0 || HAS_TRAIT(src, TRAIT_NO_BLOOD))
+		return .
+	var/added = max(0, blood_volume - previous_volume)
+	var/incoming_dilution = clamp(dilution_fraction, 0, 1)
+	dilution_volume += added * incoming_dilution
+	// At full volume a compatible, less dilute transfusion can still displace
+	// diluted fluid. Never credit more oxygen carrier than the donor supplied.
+	if(dilution_volume > 0 && blood_volume >= BLOOD_VOLUME_NORMAL)
+		var/exchange = clamp(round(amount, 0.1) - added, 0, blood_volume)
+		var/gain = exchange * max(0, dilution_volume / blood_volume - incoming_dilution)
+		if(gain > 0)
+			dilution_volume = max(0, dilution_volume - gain)
+			return TRUE
 
 /mob/living/proc/setBlood(amount)
 	if(HAS_TRAIT(src, TRAIT_NO_BLOOD))

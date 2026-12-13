@@ -31,6 +31,7 @@
 
 #define REAGENT_TOUCH 1
 #define REAGENT_INGEST 2
+#define REAGENT_INHALE 4
 
 #define GRENADE_EMPTY 0
 #define GRENADE_WIRED 1

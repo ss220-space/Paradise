@@ -411,3 +411,65 @@
 	name = "Удобная лежанка"
 	desc = "Комфортная лежанка для любимейшего питомца отдела."
 	anchored = TRUE
+
+// Roller bed up/down states by SierraBay contributors (CC BY-SA 3.0).
+// https://github.com/SierraBay/SierraBay12/blob/7ca015a2c2e11984b664ea363867a372dc185491/mods/sierra_resprite/icons/rollerbed.dmi
+/// Life and blood run on separate subsystems, each slowed by MEDICAL_STASIS_FACTOR.
+/obj/structure/bed/medical_stasis
+	parent_type = /obj/structure/bed/roller
+	name = "стазис-лежанка"
+	desc = "Замедляет процессы в организме пристёгнутого пациента в десять раз. Защищает мозг и внутренние органы от кислородного голодания. Пустую лежанку можно сложить, перетащив её на себя."
+	icon = 'icons/obj/medicine/stasis_bed.dmi'
+	folded = /obj/item/roller/medical_stasis
+	var/life_phase = 0
+	var/blood_phase = 0
+	var/datum/cardiac_monitor/pulse_monitor
+
+/obj/structure/bed/medical_stasis/get_ru_names()
+	return alist(
+		NOMINATIVE = "стазис-лежанка",
+		GENITIVE = "стазис-лежанки",
+		DATIVE = "стазис-лежанке",
+		ACCUSATIVE = "стазис-лежанку",
+		INSTRUMENTAL = "стазис-лежанкой",
+		PREPOSITIONAL = "стазис-лежанке",
+	)
+
+/obj/item/roller/medical_stasis
+	name = "сложенная стазис-лежанка"
+	gender = FEMALE
+	desc = "Передвижная стазис-лежанка. Разверните её перед укладкой пациента."
+	extended = /obj/structure/bed/medical_stasis
+
+/obj/item/roller/medical_stasis/get_ru_names()
+	return alist(
+		NOMINATIVE = "сложенная стазис-лежанка",
+		GENITIVE = "сложенной стазис-лежанки",
+		DATIVE = "сложенной стазис-лежанке",
+		ACCUSATIVE = "сложенную стазис-лежанку",
+		INSTRUMENTAL = "сложенной стазис-лежанкой",
+		PREPOSITIONAL = "сложенной стазис-лежанке",
+	)
+
+/obj/structure/bed/medical_stasis/post_buckle_mob(mob/living/target)
+	. = ..()
+	life_phase = 0
+	blood_phase = 0
+	if(ishuman(target))
+		pulse_monitor = new(src, target, MEDICAL_STASIS_FACTOR)
+
+/obj/structure/bed/medical_stasis/Destroy()
+	QDEL_NULL(pulse_monitor)
+	return ..()
+
+/obj/structure/bed/medical_stasis/post_unbuckle_mob(mob/living/target)
+	. = ..()
+	QDEL_NULL(pulse_monitor)
+
+/obj/structure/bed/medical_stasis/proc/advance_life_clock()
+	life_phase = (life_phase + 1) % MEDICAL_STASIS_FACTOR
+	return !life_phase
+
+/obj/structure/bed/medical_stasis/proc/advance_blood_clock()
+	blood_phase = (blood_phase + 1) % MEDICAL_STASIS_FACTOR
+	return !blood_phase

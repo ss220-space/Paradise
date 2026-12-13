@@ -434,17 +434,46 @@
 
 /mob/living/simple_animal/bot/medbot/proc/select_medication(mob/living/carbon/C, beaker_injection)
 	var/treatable_virus = assess_viruses(C)
-	var/treatable_brute = C.getBruteLoss() >= heal_threshold
-	var/treatable_fire = C.getFireLoss() >= heal_threshold
-	var/treatable_oxy = C.getOxyLoss() >= (heal_threshold + 15)
+	var/mob/living/carbon/human/patient_human = C
+	var/field = istype(patient_human) && patient_human.uses_field_trauma()
+	var/treatable_brute = FALSE
+	var/treatable_fire = FALSE
+	var/treatable_oxy = C.medical_hypoxia(heal_threshold + 15)
 	var/treatable_tox = C.getToxLoss() >= heal_threshold
+	var/bleeding = FALSE
+	if(field)
+		var/brute = 0
+		var/burn = 0
+		for(var/obj/item/organ/external/part as anything in patient_human.bodyparts)
+			if(part.is_robotic())
+				continue
+			bleeding ||= part.has_internal_bleeding() || part.surface_bleeding() > 0
+			if(!part.accepts_tissue_treatment())
+				continue
+			for(var/datum/field_wound/wound as anything in part.field_wounds)
+				if(!wound.treatment_capacity())
+					continue
+				if(istype(wound, /datum/field_wound/burn))
+					burn += wound.remaining_impact()
+				else
+					brute += wound.remaining_impact()
+		treatable_brute = brute >= heal_threshold
+		treatable_fire = burn >= heal_threshold
+		bleeding = bleeding && !HAS_TRAIT(C, TRAIT_NO_BLOOD)
+	else
+		treatable_brute = C.getBruteLoss() >= heal_threshold
+		treatable_fire = C.getFireLoss() >= heal_threshold
 
-	if((!C.has_organic_damage() || !(treatable_brute || treatable_fire || treatable_oxy || treatable_tox)) && !treatable_virus)
+	if(((!field && !C.has_organic_damage()) || !(bleeding || treatable_brute || treatable_fire || treatable_oxy || treatable_tox)) && !treatable_virus)
 		return //No organic damage or injuries aren't severe enough, and no virus to treat; abort mission
 
 	if(beaker_injection)
 		return beaker_injection //Custom beaker injections have priority
 
+	if(field && treatable_oxy && !C.reagents.has_reagent(treatment_oxy))
+		return treatment_oxy
+	if(bleeding && !C.reagents.has_reagent(/datum/reagent/medicine/traneksam_acid))
+		return /datum/reagent/medicine/traneksam_acid
 	if(treatable_virus && !C.reagents.has_reagent(treatment_virus))
 		return treatment_virus
 	if(treatable_brute && !C.reagents.has_reagent(treatment_brute))
@@ -456,7 +485,7 @@
 	if(treatable_tox && !C.reagents.has_reagent(treatment_tox))
 		return treatment_tox
 
-/mob/living/simple_animal/bot/medbot/proc/assess_patient(mob/living/carbon/C)
+/mob/living/simple_animal/bot/medbot/proc/assess_patient(mob/living/carbon/C, expected_reagent = null)
 	//Time to see if they need medical help!
 	if(C.stat == DEAD)
 		return FALSE //welp too late for them!
@@ -476,11 +505,11 @@
 	if(syndicate_aligned && !("syndicate" in C.faction))
 		return FALSE
 
-	if(declare_crit && C.health <= 0) //Critical condition! Call for help!
+	if(declare_crit && C.medical_crisis()) //Critical condition! Call for help!
 		declare(C)
 
-	if(!isnull(select_medication(C, assess_beaker_injection(C))))
-		return TRUE //If a valid medicine option for the patient exists, they require treatment
+	var/medication = select_medication(C, assess_beaker_injection(C))
+	return !isnull(medication) && (!expected_reagent || medication == expected_reagent)
 
 /mob/living/simple_animal/bot/medbot/OnUnarmedAttack(atom/A, proximity_flag, list/modifiers)
 	if(iscarbon(A))
@@ -548,7 +577,11 @@
 /mob/living/simple_animal/bot/medbot/proc/do_inject(mob/living/carbon/C, inject_beaker, reagent_id)
 	if(QDELETED(src) || QDELETED(C))
 		return
-	if(in_range(src, patient) && on && assess_patient(patient))
+	// A delayed injection must still match this patient and the current indication.
+	var/can_inject = patient == C && in_range(src, C) && on && assess_patient(C, reagent_id)
+	if(can_inject && !emagged && !hijacked && !inject_beaker)
+		can_inject = !check_overdose(C, reagent_id, injection_amount)
+	if(can_inject)
 		if(inject_beaker)
 			if(use_beaker && reagent_glass?.reagents.total_volume)
 				var/fraction = min(injection_amount/reagent_glass.reagents.total_volume, 1)

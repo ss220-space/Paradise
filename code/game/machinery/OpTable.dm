@@ -13,6 +13,8 @@
 	buckle_lying = 90
 	var/mob/living/carbon/patient
 	var/obj/machinery/computer/operating/computer
+	var/ventilating = FALSE
+	var/next_machine_breath = 0
 	var/no_icon_updates = FALSE //set this to TRUE if you don't want the icons ever changing
 	var/list/injected_reagents
 	var/reagent_target_amount = 1
@@ -57,6 +59,7 @@
 /obj/machinery/optable/Destroy()
 	if(computer && computer.table == src)
 		computer.table = null
+		computer.refresh_pulse_monitor()
 	computer = null
 	set_patient(null)
 	QDEL_NULL(air_tank)
@@ -68,6 +71,9 @@
 /obj/machinery/optable/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
 	if(isnull(held_item))
+		if(scan_patient())
+			context[SCREENTIP_CONTEXT_LMB] = "Карта повреждений"
+			. |= CONTEXTUAL_SCREENTIP_SET
 		if(breath_mask?.loc == src)
 			context[SCREENTIP_CONTEXT_RMB] = "Взять маску"
 			. |= CONTEXTUAL_SCREENTIP_SET
@@ -162,17 +168,17 @@
 	for(var/mob/living/replacement_patient in loc)
 		if(!IS_LYING_OR_CANNOT_LIE(replacement_patient))
 			continue
-		if(iscarbon(found_replacement))
-			break
-		else if(isliving(found_replacement) && !iscarbon(replacement_patient))
-			continue // Prefer carbons over non-carbons.
 		found_replacement = replacement_patient
+		if(iscarbon(replacement_patient))
+			break
 
 	set_patient(found_replacement)
 
 
 /// Updates [var/patient] with out new patient, re-registers surgery related signals, updates UI data for operation computers and vital monitors if those connected.
 /obj/machinery/optable/proc/set_patient(mob/living/new_patient)
+	if(new_patient != patient)
+		stop_ventilator()
 	if(patient)
 
 		var/mob/living/carbon/breather_patient = patient
@@ -182,6 +188,7 @@
 	SEND_SIGNAL(src, COMSIG_OPERATING_TABLE_SET_PATIENT, new_patient)
 	patient = new_patient
 	update_appearance()
+	computer?.refresh_pulse_monitor()
 	computer?.update_static_data_for_all_viewers()
 
 /obj/machinery/optable/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -246,6 +253,9 @@
 	balloon_alert(user, "отсоединяем балон...")
 	if(!tool.use_tool(src, user, 3 SECONDS))
 		return ITEM_INTERACT_BLOCKING
+	if(!air_tank)
+		return ITEM_INTERACT_BLOCKING
+	stop_ventilator()
 	air_tank.forceMove(drop_location())
 	tool.play_tool_sound(src, 50)
 	balloon_alert(user, "балон отсоедининён")
@@ -259,6 +269,21 @@
 	update_appearance()
 	return ITEM_INTERACT_SUCCESS
 
+/// Never scan a former occupant or the patient of an unrelated operating computer.
+/obj/machinery/optable/proc/scan_patient()
+	if((stat & (NOPOWER|BROKEN)) || !ishuman(patient) || QDELETED(patient) || patient.loc != loc)
+		return null
+	return patient
+
+/obj/machinery/optable/attack_hand(mob/living/user)
+	if(..())
+		return TRUE
+	var/mob/living/carbon/human/subject = scan_patient()
+	if(!subject || !ishuman(user) || !user.Adjacent(src))
+		return
+	subject.show_trauma_report(user, TRUE)
+	return TRUE
+
 /obj/machinery/optable/attack_hand_secondary(mob/living/user, list/modifiers)
 	. = ..()
 	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
@@ -269,6 +294,8 @@
 
 /obj/machinery/optable/examine(mob/user)
 	. = ..()
+	if(scan_patient())
+		. += span_notice("Имеет монитор повреждений.")
 	if(air_tank)
 		. += span_notice("К нему [EXAMINE_HINT("болтами")] присоединён [air_tank.declent_ru(NOMINATIVE)].")
 		if(patient)
@@ -375,7 +402,53 @@
 	to_chat(user, span_notice("Вы подключаете [air_tank.declent_ru(ACCUSATIVE)] из [src.declent_ru(GENITIVE)] к [internals.declent_ru(DATIVE)] [patient.declent_ru(GENITIVE)]."))
 	to_chat(patient, span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] подключа[PLUR_ET_YUT(user)] [air_tank.declent_ru(ACCUSATIVE)] из [src.declent_ru(GENITIVE)] к вашему [internals.declent_ru(DATIVE)]!"))
 
+/obj/machinery/optable/proc/ventilator_blocker()
+	if(stat & (NOPOWER|BROKEN))
+		return "Стол обесточен или повреждён"
+	var/mob/living/carbon/human/person = patient
+	if(!istype(person) || !person.uses_field_trauma() || person.stat == DEAD || HAS_TRAIT(person, TRAIT_NO_BREATH))
+		return "Нет подходящего пациента"
+	var/obj/item/organ/internal/lungs/lungs = person.get_organ_slot(INTERNAL_ORGAN_LUNGS)
+	if(!istype(lungs) || lungs.is_dead())
+		return "Нет функционирующих лёгких"
+	if(!person.cpr_airway_accessible() && !(breath_mask && person.wear_mask == breath_mask && !(person.head?.flags_cover & HEADCOVERSMOUTH)))
+		return "Лицо закрыто"
+	if(air_tank && !air_tank.air_contents?.total_moles())
+		return "Баллон пуст"
+
+/obj/machinery/optable/proc/stop_ventilator()
+	ventilating = FALSE
+	var/mob/living/carbon/human/person = patient
+	if(istype(person))
+		person.ventilator_tank_active = FALSE
+
+/obj/machinery/optable/proc/ventilator_breath()
+	if(ventilator_blocker())
+		stop_ventilator()
+		return FALSE
+	var/mob/living/carbon/human/person = patient
+	var/obj/item/organ/internal/lungs/lungs = person.get_organ_slot(INTERNAL_ORGAN_LUNGS)
+	if(air_tank)
+		var/datum/gas_mixture/breath = air_tank.remove_air_volume(BREATH_VOLUME)
+		if(!breath?.total_moles())
+			qdel(breath)
+			stop_ventilator()
+			return FALSE
+		breath.volume = BREATH_VOLUME
+		// Process the actual delivered mixture, including anaesthetic and other gas reactions.
+		lungs.check_breath(breath, person, assisted = TRUE)
+		qdel(breath)
+		person.ventilator_tank_active = TRUE
+	else
+		var/turf/location = get_turf(src)
+		lungs.sample_field_atmosphere(person, location.get_air(), assisted = TRUE)
+	person.assisted_breath_rate = 15
+	next_machine_breath = world.time + (1 MINUTES) / person.assisted_breath_rate
+	return TRUE
+
 /obj/machinery/optable/process()
+	if(ventilating && world.time >= next_machine_breath)
+		ventilator_breath()
 	if(patient && LAZYLEN(injected_reagents))
 		for(var/mob/living/carbon/C in get_turf(src))
 			var/datum/reagents/R = C.reagents

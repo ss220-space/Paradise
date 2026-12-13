@@ -55,6 +55,7 @@
 #define REM REAGENTS_EFFECT_MULTIPLIER //! Shorthand for the above define for ease of use in equations and the like
 
 // Factor of how fast mob nutrition decreases
+#define ORGAN_RECOVERY_HUNGER_MULTIPLIER 1.2
 #define HUNGER_FACTOR 0.1
 
 // Factor of how fast vampire nutrition decreases

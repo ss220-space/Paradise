@@ -23,9 +23,9 @@
 	/// Our standart glowstick
 	var/glowstick = /obj/item/flashlight/flare/glowstick/blue
 	/// Our first healing item with premium internals trait
-	var/bruise_pack = /obj/item/stack/medical/bruise_pack/advanced
+	var/bruise_pack = /obj/item/storage/box/field_kit/trauma
 	/// Our second healing item with premium internals trait
-	var/ointment_pack = /obj/item/stack/medical/ointment/advanced
+	var/ointment_pack = /obj/item/storage/box/field_kit/burn
 
 /obj/item/storage/box/survival/populate_contents()
 	if(breathmask)

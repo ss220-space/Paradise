@@ -80,7 +80,7 @@
 		human.take_overall_damage(1,1)
 		human.throw_alert("lightexposure", /atom/movable/screen/alert/lightexposure)
 	else if(light_check(human)) //heal in the dark
-		human.heal_overall_damage(1,1)
+		human.regenerate_tissue(1,1)
 		human.clear_alert("lightexposure")
 	..()
 

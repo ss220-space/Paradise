@@ -180,7 +180,11 @@
 
 /obj/item/gun/medbeam/proc/on_beam_tick(mob/living/carbon/human/target)
 	var/prev_health = target.health
-	target.heal_overall_damage(4, 4)
+	var/tissue_healed = FALSE
+	if(ishuman(target) && target.uses_field_trauma())
+		tissue_healed = target.regenerate_tissue(4, 4)
+	else
+		target.heal_overall_damage(4, 4)
 	var/bones_mended = FALSE
 
 	if(ishuman(target))
@@ -189,7 +193,7 @@
 				bones_mended = TRUE
 				bodypart.mend_fracture()
 
-	if(target.health != prev_health || bones_mended)
+	if(tissue_healed || target.health != prev_health || bones_mended)
 		new /obj/effect/temp_visual/heal(get_turf(target), "#80F5FF")
 
 /obj/item/gun/medbeam/proc/on_beam_release(mob/living/target)

@@ -1,3 +1,4 @@
+import { TreatmentVitals } from '../TreatmentVitals';
 import { useState } from 'react';
 import {
   Box,
@@ -442,34 +443,46 @@ const SnowflakeSleeper = (props) => {
       >
         {patient.patient_name}
       </LabeledList.Item>
-      <LabeledList.Item label="Здоровье">
-        <ProgressBar
-          ranges={{
-            good: [0.75, Infinity],
-            average: [0.25, 0.75],
-            bad: [-Infinity, 0.25],
-          }}
-          value={patient.patient_health}
-        />
-      </LabeledList.Item>
+      {patient.treatment ? (
+        <LabeledList.Item label="Состояние организма">
+          {patient.treatment.condition}
+        </LabeledList.Item>
+      ) : (
+        <LabeledList.Item label="Здоровье">
+          <ProgressBar
+            ranges={{
+              good: [0.75, Infinity],
+              average: [0.25, 0.75],
+              bad: [-Infinity, 0.25],
+            }}
+            value={patient.patient_health}
+          />
+        </LabeledList.Item>
+      )}
       <LabeledList.Item className="candystripe" label="Состояние">
         {patient.patient_state}
       </LabeledList.Item>
       <LabeledList.Item className="candystripe" label="Tемпература">
         {patient.core_temp} C
       </LabeledList.Item>
-      <LabeledList.Item className="candystripe" label="Травмы">
-        {patient.brute_loss}
-      </LabeledList.Item>
-      <LabeledList.Item className="candystripe" label="Ожоги">
-        {patient.burn_loss}
-      </LabeledList.Item>
-      <LabeledList.Item className="candystripe" label="Tоксины">
-        {patient.toxin_loss}
-      </LabeledList.Item>
-      <LabeledList.Item className="candystripe" label="Кислород">
-        {patient.oxygen_loss}
-      </LabeledList.Item>
+      {patient.treatment ? (
+        <TreatmentVitals data={patient.treatment} />
+      ) : (
+        <>
+          <LabeledList.Item className="candystripe" label="Травмы">
+            {patient.brute_loss}
+          </LabeledList.Item>
+          <LabeledList.Item className="candystripe" label="Ожоги">
+            {patient.burn_loss}
+          </LabeledList.Item>
+          <LabeledList.Item className="candystripe" label="Tоксины">
+            {patient.toxin_loss}
+          </LabeledList.Item>
+          <LabeledList.Item className="candystripe" label="Кислород">
+            {patient.oxygen_loss}
+          </LabeledList.Item>
+        </>
+      )}
       {!!has_brain_damage && (
         <LabeledList.Item className="candystripe" label="Обнаружен">
           Урон мозгу

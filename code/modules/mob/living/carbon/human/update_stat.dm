@@ -1,6 +1,13 @@
 /mob/living/carbon/human/update_stat(reason = "none given", should_log = FALSE)
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		return ..()
+	if(uses_machine_trauma())
+		var/datum/species/machine/chassis = dna.species
+		if(chassis.assembling_chassis)
+			return
+		if(burn_out_ipc_core() && stat != DEAD)
+			death()
+			return
 	..()
 
 	if(stat != DEAD)
@@ -11,7 +18,7 @@
 
 	var/obj/item/organ/internal/brain/brain = get_int_organ(/obj/item/organ/internal/brain)
 
-	if(!brain)
+	if(!brain || (uses_machine_trauma() && ipc_shutdown_reason()))
 		return
 
 	if(mind && !mind.is_revivable())
@@ -33,4 +40,4 @@
 	return ..()
 
 /mob/living/carbon/human/check_death_method()
-	return dna.species.dies_at_threshold && !uses_field_trauma()
+	return dna.species.dies_at_threshold && !uses_field_trauma() && !uses_machine_trauma()

@@ -121,7 +121,7 @@
 /obj/item/organ/internal/heart/gland/heals/activate()
 	to_chat(owner, span_notice("Вы ощущаете небывалый прилив сил."))
 	var/update = NONE
-	update |= owner.heal_overall_damage(20, 20, updating_health = FALSE)
+	update |= owner.regenerate_tissue(20, 20, updating_health = FALSE)
 	update |= owner.heal_damages(tox = 20, oxy = 20, updating_health = FALSE)
 	if(update)
 		owner.updatehealth()

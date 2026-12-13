@@ -25,6 +25,12 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 	var/augment_state = null
 	/// Does this organ have a extra render mechanic?
 	var/do_extra_render = FALSE
+	/// Native organs acquire their permanent donor group on removal. A loose organ uses its own DNA.
+	var/donor_blood_group
+	var/rejection_seconds = 0
+
+	/// Carry sub-precision doses with the organ so the dose per second is independent of tick length.
+	var/field_injury_remainder = 0
 
 /obj/item/organ/internal/Initialize(mapload)
 	. = ..()
@@ -85,6 +91,8 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 	if(replaced)
 		replaced.remove(target, ORGAN_MANIPULATION_NOEFFECT)
 
+	if(special != ORGAN_MANIPULATION_INITIALIZE && !is_robotic() && !donor_blood_group)
+		donor_blood_group = dna?.blood_type
 	owner = target
 	target.internal_organs |= src
 	target.internal_organs_slot[slot] = src
@@ -124,6 +132,8 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 	if(target != owner)
 		return
 
+	if(!is_robotic() && !donor_blood_group)
+		donor_blood_group = owner.dna?.blood_type
 	var/mob/living/carbon/organ_owner = target || owner
 	var/send_signal = FALSE
 
@@ -137,7 +147,10 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 				send_signal = TRUE
 
 		if(vital && !special && organ_owner.stat != DEAD)
-			organ_owner.death()
+			if(istype(src, /obj/item/organ/internal/cell) && owner.uses_machine_trauma())
+				owner.updatehealth("IPC battery removed")
+			else
+				organ_owner.death()
 
 	if(ishuman(organ_owner))
 		var/mob/living/carbon/human/h_owner = organ_owner
@@ -173,9 +186,9 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 		return .
 	switch(severity)
 		if(EMP_HEAVY)
-			internal_receive_damage(20 * owner.emp_damage_multiplier_internal, silent = TRUE)
+			internal_receive_damage(20 * (owner ? owner.emp_damage_multiplier_internal : 1), silent = TRUE)
 		if(EMP_LIGHT)
-			internal_receive_damage(7 * owner.emp_damage_multiplier_internal, silent = TRUE)
+			internal_receive_damage(7 * (owner ? owner.emp_damage_multiplier_internal : 1), silent = TRUE)
 	return .
 
 /obj/item/organ/internal/replaced(mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT)
@@ -186,6 +199,44 @@ GLOBAL_LIST_EMPTY(organ_rott_overlay_icons)
 
 /obj/item/organ/internal/proc/on_find(mob/living/finder)
 	return
+
+/obj/item/organ/internal/proc/is_rejecting()
+	if(!donor_blood_group || !owner || is_robotic() || HAS_TRAIT(owner, TRAIT_NO_BLOOD) || !owner.dna?.species.has_organ[slot])
+		return FALSE
+	return !(donor_blood_group in get_safe_blood(owner.dna.blood_type))
+
+/obj/item/organ/internal/proc/advance_rejection(seconds)
+	if(!is_rejecting())
+		rejection_seconds = 0
+		return
+	if(is_dead() || seconds <= 0 || owner.stat == DEAD || HAS_TRAIT(owner, TRAIT_STASIS) || HAS_TRAIT(owner, TRAIT_GODMODE))
+		return
+	var/previous = rejection_seconds
+	rejection_seconds += seconds
+	if(previous < GRAFT_REJECTION_DELAY && rejection_seconds >= GRAFT_REJECTION_DELAY && owner.stat == CONSCIOUS)
+		to_chat(owner, span_warning("Вас знобит. В области пересаженного органа нарастает дискомфорт."))
+	var/active_seconds = clamp(rejection_seconds - GRAFT_REJECTION_DELAY, 0, seconds)
+	if(active_seconds)
+		apply_field_organ_injury(max_damage * active_seconds / 600)
+
+/obj/item/organ/internal/examine(mob/user)
+	. = ..()
+	if(!is_robotic() && !owner && dna?.species.has_organ[slot])
+		. += span_notice("Группа крови донора: [donor_blood_group || dna.blood_type].")
+
+/obj/item/organ/internal/serialize()
+	var/list/data = ..()
+	if(donor_blood_group)
+		data["donor_blood_group"] = donor_blood_group
+		data["rejection_seconds"] = rejection_seconds
+	return data
+
+/obj/item/organ/internal/deserialize(list/data)
+	. = ..()
+	donor_blood_group = data["donor_blood_group"]
+	if(!donor_blood_group && islist(data["dna"]) && !is_robotic())
+		donor_blood_group = dna?.blood_type
+	rejection_seconds = max(0, data["rejection_seconds"] || 0)
 
 /obj/item/organ/internal/proc/on_life()
 	return

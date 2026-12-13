@@ -198,7 +198,16 @@
 
 	. = ATTACK_CHAIN_PROCEED
 
-	if(user == target)
+	var/zone = check_zone(user.zone_selected)
+	if(target.uses_field_trauma())
+		var/obj/item/organ/external/part = target.get_organ(zone)
+		if(!part)
+			return .
+		user.visible_message(
+			span_notice("[user] слуша[PLUR_ET_YUT(user)] [part.declent_ru_base(ACCUSATIVE)] [target.declent_ru(GENITIVE)] стетоскопом."),
+			span_notice("Вы прикладываете стетоскоп к [part.declent_ru_base(DATIVE)]."),
+		)
+	else if(user == target)
 		user.visible_message(
 			"[user] places [src] against [user.p_their()] chest and listens attentively.",
 			"You place [src] against your chest..."
@@ -215,7 +224,7 @@
 	. |= ATTACK_CHAIN_SUCCESS
 
 	if(target.uses_field_trauma())
-		to_chat(user, target.field_auscultation())
+		to_chat(user, target.field_auscultation(zone))
 		return .
 	var/obj/item/organ/internal/heart = target.get_int_organ(/obj/item/organ/internal/heart)
 	var/obj/item/organ/internal/lungs = target.get_int_organ(/obj/item/organ/internal/lungs)

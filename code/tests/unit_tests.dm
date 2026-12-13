@@ -26,7 +26,6 @@
 #include "test_eflowers_summons.dm"
 #include "test_elements.dm"
 #include "test_emotes.dm"
-#include "test_field_trauma.dm"
 #include "test_flick_overlay_client_refs.dm"
 #include "test_gas_analyzer_scan.dm"
 #include "test_get_turf_pixel.dm"

@@ -30,26 +30,30 @@
 	if(exposure_time < MIN_RADIATION_DURATION_FOR_HEALING)
 		return
 
-	process_radiation_healing(human, exposure_time)
+	process_radiation_healing(human, exposure_time, seconds_per_tick)
 
 /datum/element/radiation_healing/proc/process_radiation_healing(mob/living/carbon/human/human, exposure_time, seconds_per_tick)
-	var/heal_brute = 0
-	var/heal_burn = 0
-
-	if(human.getBruteLoss() > 0)
-		heal_brute = BRUTE_HEAL_AMOUNT * seconds_per_tick
-
-	if(human.getFireLoss() > 0)
-		heal_burn = BURN_HEAL_AMOUNT * seconds_per_tick
-
-	if(heal_brute > 0 || heal_burn > 0)
-		human.heal_overall_damage(heal_brute, heal_burn)
+	var/crystal_trauma = human.uses_crystal_trauma()
+	if(crystal_trauma)
+		if(human.stat == DEAD || HAS_TRAIT(human, TRAIT_STASIS))
+			return
+		human.repair_crystal_cracks(BRUTE_HEAL_AMOUNT * seconds_per_tick)
+	else
+		var/heal_brute = human.getBruteLoss() > 0 ? BRUTE_HEAL_AMOUNT * seconds_per_tick : 0
+		var/heal_burn = human.getFireLoss() > 0 ? BURN_HEAL_AMOUNT * seconds_per_tick : 0
+		if(heal_brute || heal_burn)
+			human.regenerate_tissue(heal_brute, heal_burn)
 
 	var/list/obj/item/organ/internal/int_damaged_organs = human.get_damaged_organs(flags = AFFECT_ORGANIC_INTERNAL_PARTS)
 	if(length(int_damaged_organs))
 		var/obj/item/organ/internal/organ = pick(int_damaged_organs)
 		organ.unnecrotize()
 		organ.heal_internal_damage(INTERNAL_HEAL_AMOUNT * seconds_per_tick)
+
+	if(crystal_trauma)
+		var/datum/species/nucleation/species = human.dna.species
+		species.update_core_light(human)
+		human.updatehealth("radiation repair")
 
 	var/list/obj/item/organ/external/fractured_limbs = human.check_fractures()
 	if(length(fractured_limbs))

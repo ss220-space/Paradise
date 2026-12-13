@@ -118,6 +118,12 @@
 	else
 		return 0
 
+/mob/living/proc/thrown_impact_zone(datum/thrownthing/flight)
+	var/mob/thrower = flight?.get_thrower()
+	if(!thrower || !flight.target_zone || (flight.initial_target ? flight.initial_target.resolve() != src : flight.target_turf != get_turf(src)))
+		return scattered_hit_zone()
+	return roll_aimed_zone(thrower, flight.target_zone, /datum/skill/combat/melee, get_dist(flight.starting_turf, src))
+
 /**
  * This proc handles being hit by a thrown atom.
  */
@@ -127,7 +133,13 @@
 		return ..()
 
 	var/obj/item/thrown_item = AM
-	var/zone = ran_zone(BODY_ZONE_CHEST, 65)//Hits a random part of the body, geared towards the chest
+	var/zone = thrown_impact_zone(throwingdatum)
+	// Resolve the part once, including for items which can embed without brute trauma.
+	var/mob/living/carbon/human/patient = src
+	var/check_after_armor = ishuman(src) && patient.uses_field_trauma() && thrown_item.damtype == BRUTE && thrown_item.throwforce > 0
+	if(!blocked && !check_after_armor && ishuman(src) && locateUID(thrown_item.thrownby) != src && patient.try_embed_thrown_item(thrown_item, throwingdatum, zone))
+		hitpush = FALSE
+		skipcatch = TRUE
 	var/nosell_hit = SEND_SIGNAL(thrown_item, COMSIG_MOVABLE_IMPACT_ZONE, src, zone, throwingdatum) // TODO: find a better way to handle hitpush and skipcatch for humans
 	if(nosell_hit)
 		skipcatch = TRUE
@@ -150,14 +162,12 @@
 
 	var/datum/armor_hit/hit = resolve_attack_armor(thrown_item.throwforce, thrown_item.damtype, zone, MELEE, thrown_item.armour_penetration, thrown_item.get_impact_force(thrown_item.throwforce))
 	var/sharp = thrown_item.sharp
-	if(ishuman(src) && thrown_item.damtype == BRUTE)
-		var/mob/living/carbon/human/patient = src
-		if(patient.uses_field_trauma())
-			if(hit.stopped_by_armor)
-				sharp = FALSE
-			else if(hit.remaining_damage() > 0 && locateUID(thrown_item.thrownby) != src && patient.try_embed_thrown_item(thrown_item, throwingdatum, zone))
-				hitpush = FALSE
-				skipcatch = TRUE
+	if(check_after_armor)
+		if(hit.stopped_by_armor)
+			sharp = FALSE
+		else if(hit.remaining_damage() > 0 && thrower != src && patient.try_embed_thrown_item(thrown_item, throwingdatum, zone))
+			hitpush = FALSE
+			skipcatch = TRUE
 	apply_damage(hit.damage, thrown_item.damtype, zone, hit.blocked, sharp, thrown_item)
 
 	if(QDELETED(src)) //Damage can delete the mob.

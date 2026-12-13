@@ -1,4 +1,5 @@
 /datum/species/skrell
+	supports_field_trauma = TRUE
 	name = SPECIES_SKRELL
 	name_plural = "Skrell"
 	ru_genitive = "скрелла"
@@ -96,7 +97,7 @@
 	if(method == REAGENT_TOUCH)
 		var/update = NONE
 		if(M.getFireLoss() < 25 && M.getBruteLoss() < 25 && M.health != 100)
-			update |= M.heal_overall_damage(4, 4, updating_health = FALSE)
+			update |= M.regenerate_tissue(4, 4, updating_health = FALSE)
 			to_chat(M, span_notice("Освежающая вода закрывает ваши мелкие раны!"))
 		update |= M.heal_damage_type(5, OXY, updating_health = FALSE)
 		if(update)
@@ -106,7 +107,7 @@
 	if(R.type == /datum/reagent/water)
 		var/update = NONE
 		if(H.getFireLoss() < 25 && H.getBruteLoss() < 25)
-			update |= H.heal_overall_damage(1, 1, updating_health = FALSE)
+			update |= H.regenerate_tissue(1, 1, updating_health = FALSE)
 		update |= H.heal_damage_type(1, TOX, updating_health = FALSE)
 		return TRUE
 	return ..()

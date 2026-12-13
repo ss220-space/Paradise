@@ -432,7 +432,7 @@ Spear cores. Gives spear special abilities and quirks
 	return "Лечит пользователя за каждое успешное попадание по фауне."
 
 /obj/item/mining_spear_core/healing/charged_effect(mob/living/victim, obj/item/twohanded/mining_spear/spear, mob/living/user)
-	user.heal_overall_damage(heal_amount, heal_amount, affect_robotic = TRUE)
+	user.regenerate_tissue(heal_amount, heal_amount, affect_robotic = TRUE)
 
 /obj/item/mining_spear_core/aoe_effect
 	name = "explosive spear core"

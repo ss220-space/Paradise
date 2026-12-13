@@ -1,0 +1,35 @@
+@use 'sass:list';
+@use 'sass:math';
+
+// State order is shared by trauma_32.dmi and trauma_hd.dmi, one frame per state.
+$rows: (
+  (bruise, cut, puncture, burn, bleed, swelling, missing, loose, dressing, suture),
+  (splint, tourniquet, incision, foreign, fragment, disabled, bone, openbone, crack, ribs),
+  (crystal, plating, implant, mutation, internal, vessel, ischemia, shock, cardiac, rhythm),
+  (rejection, infection, brain, edema, hematoma, concussion, faint, blackout, pain, toxin),
+  (breath, lung, pneumo, tension, hemo, hypocapnia, hypercapnia, acidosis, kidneys, liver)
+);
+
+$width: list.length(list.nth($rows, 1));
+$height: list.length($rows);
+
+.TraumaDoll {
+  &__glyph,
+  &__point,
+  &__badge {
+    background-image: var(--trauma-atlas);
+    background-size: $width * 100% $height * 100%;
+    background-repeat: no-repeat;
+  }
+
+  @for $y from 1 through $height {
+    $row: list.nth($rows, $y);
+    @for $x from 1 through $width {
+      .icon--#{list.nth($row, $x)} {
+        background-position:
+          math.percentage(math.div($x - 1, $width - 1))
+          math.percentage(math.div($y - 1, $height - 1));
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 /datum/species/machine
+	var/assembling_chassis = FALSE
 	name = SPECIES_MACHINEPERSON
 	name_plural = "Machines"
 	ru_genitive = "машины"
@@ -59,6 +60,7 @@
 	has_organ = list(
 		INTERNAL_ORGAN_BRAIN = /obj/item/organ/internal/brain/mmi_holder/posibrain,
 		INTERNAL_ORGAN_HEART = /obj/item/organ/internal/cell,
+		INTERNAL_ORGAN_DRIVE_CONTROLLER = /obj/item/organ/internal/drive_controller,
 		INTERNAL_ORGAN_EYES = /obj/item/organ/internal/eyes/optical_sensor, //Default darksight of 2.
 		INTERNAL_ORGAN_EARS = /obj/item/organ/internal/ears/microphone, //Default darksight of 2.
 		INTERNAL_ORGAN_R_ARM_DEVICE = /obj/item/organ/internal/cyberimp/arm/power_cord,
@@ -116,6 +118,13 @@
 		/datum/skill/research/robotics = 3,
 		/datum/skill/research/xenobiology = 1,
 	)
+
+/datum/species/machine/create_organs(mob/living/carbon/human/target, list/bodyparts_to_omit, list/additional_organs)
+	assembling_chassis = TRUE
+	. = ..()
+	assembling_chassis = FALSE
+	if(target.uses_machine_trauma())
+		target.updatehealth("IPC chassis assembled")
 
 /datum/species/machine/on_species_gain(mob/living/carbon/human/human)
 	. = ..()
@@ -213,8 +222,8 @@
 	return 1 + (0.01*rand(-tolerance,tolerance))
 
 /datum/species/machine/job_pre_equip(mob/living/carbon/human/human)
-	if(human.client.prefs.exoframe_type)
-		var/exoframe_path = GLOB.exoframe_types[human.client.prefs.exoframe_type]
+	var/exoframe_path = GLOB.exoframe_types[human.client?.prefs.exoframe_type]
+	if(exoframe_path)
 		var/obj/item/organ/internal/cyberimp/chest/exoframe/exoframe = new exoframe_path
 		exoframe.insert(human)
 
@@ -222,3 +231,177 @@
 
 /datum/species/machine/compressor_grind(location)
 	new /obj/item/stack/sheet/mineral/titanium(location)
+
+/mob/living/carbon/human/proc/uses_machine_trauma()
+	return ismachineperson(src)
+
+/mob/living/carbon/human/proc/burn_out_ipc_core()
+	var/obj/item/organ/internal/brain/mmi_holder/core = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+	if(!istype(core) || (!core.burned_out && core.damage < core.max_damage))
+		return FALSE
+	core.burned_out = TRUE
+	core.damage = core.max_damage
+	return TRUE
+
+/// A power outage is reversible. The stored mind is lost only when its own module fails.
+/mob/living/carbon/human/proc/ipc_shutdown_reason()
+	var/obj/item/organ/internal/brain/core = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+	if(!core)
+		return "Позитронный модуль отсутствует"
+	if(core.is_dead() || core.damage >= core.max_damage)
+		return "Позитронный модуль разрушен"
+	var/obj/item/organ/internal/cell/cell = get_organ_slot(INTERNAL_ORGAN_HEART)
+	if(!istype(cell))
+		return "Микробатарея отсутствует"
+	if(cell.damage >= cell.max_damage * PROSTHETIC_FAILURE)
+		return "Обрыв цепи питания микробатареи"
+	if(nutrition <= 0)
+		return "Батарея разряжена"
+	if(!COOLDOWN_FINISHED(cell, power_reboot))
+		return "Перезапуск контроллера питания"
+
+/// Only fresh damage reaching past the local casing can hit the hardware mounted here.
+/obj/item/organ/external/proc/damage_ipc_modules(impact, old_damage)
+	var/transmitted = max(0, impact - max(0, max_damage * 0.5 - old_damage))
+	if(!transmitted)
+		return
+	for(var/obj/item/organ/internal/module as anything in internal_organs)
+		switch(module.slot)
+			if(INTERNAL_ORGAN_BRAIN)
+				owner.adjustBrainLoss(transmitted * 0.65, updating_health = FALSE, forced = TRUE)
+			if(INTERNAL_ORGAN_HEART)
+				module.internal_receive_damage(transmitted * 0.4, silent = TRUE)
+			if(INTERNAL_ORGAN_L_ARM_DEVICE, INTERNAL_ORGAN_R_ARM_DEVICE)
+				if(istype(module, /obj/item/organ/internal/cyberimp/arm/power_cord))
+					module.internal_receive_damage(transmitted * 0.5, silent = TRUE)
+			if(INTERNAL_ORGAN_EYES, INTERNAL_ORGAN_EARS, INTERNAL_ORGAN_DRIVE_CONTROLLER)
+				module.internal_receive_damage(transmitted * 0.5, silent = TRUE)
+
+/datum/species/machine/handle_life(mob/living/carbon/human/human)
+	if(!human.uses_machine_trauma())
+		return ..()
+	human.updatehealth("IPC diagnostics")
+	if(human.stat == DEAD || HAS_TRAIT(human, TRAIT_STASIS))
+		return
+	for(var/obj/item/organ/external/part as anything in human.bodyparts)
+		if(part.is_robotic())
+			part.update_wound_disability()
+	if(human.last_weightbearing_step >= 0)
+		human.update_field_gait()
+	var/obj/item/organ/internal/optic = human.get_organ_slot(INTERNAL_ORGAN_EYES)
+	var/obj/item/organ/internal/audio = human.get_organ_slot(INTERNAL_ORGAN_EARS)
+	if(!optic || optic.is_traumatized())
+		human.EyeBlind(3 SECONDS)
+	else if(optic.is_bruised())
+		human.EyeBlurry(3 SECONDS)
+	if(!audio || audio.is_traumatized() || (audio.is_bruised() && !(human.life_tick % 3)))
+		human.Deaf(3 SECONDS)
+	var/obj/item/organ/internal/brain/core = human.get_organ_slot(INTERNAL_ORGAN_BRAIN)
+	if(human.stat == CONSCIOUS && core && core.damage >= core.max_damage * 0.5 && !(human.life_tick % 6))
+		to_chat(human, span_warning("Сбой обработки команд. Позитронный модуль повторно синхронизирует приводы."))
+		human.Stun(2 SECONDS)
+
+/obj/item/organ/external/proc/ipc_doll_level()
+	if(wound_prevents_use())
+		return 5
+	var/wear = (brute_dam + burn_dam) / max_damage
+	if(limb_zone == BODY_ZONE_CHEST && owner?.ipc_shutdown_reason())
+		return 5
+	if(limb_zone == BODY_ZONE_PRECISE_GROIN && !owner?.get_organ_slot(INTERNAL_ORGAN_DRIVE_CONTROLLER))
+		return 5
+	if(limb_zone == BODY_ZONE_HEAD && (!owner?.get_organ_slot(INTERNAL_ORGAN_EYES) || !owner.get_organ_slot(INTERNAL_ORGAN_EARS)))
+		return 5
+	for(var/obj/item/organ/internal/module as anything in internal_organs)
+		if(module.is_robotic() && module.max_damage)
+			if(module.crit_fail)
+				return 5
+			wear = max(wear, module.damage / module.max_damage)
+	return clamp(CEILING(wear * 4, 1), 0, 4)
+
+/mob/living/carbon/human/proc/ipc_power_readout()
+	var/reason = ipc_shutdown_reason()
+	var/power = reason ? "Шасси отключено. [reason]" : "Шасси под питанием"
+	if(!istype(get_organ_slot(INTERNAL_ORGAN_HEART), /obj/item/organ/internal/cell))
+		return power
+	return "[power] · Заряд батареи — [clamp(round(nutrition * 100 / (NUTRITION_LEVEL_FULL - 1)), 0, 100)]%"
+
+/mob/living/carbon/human/proc/add_missing_ipc_modules(list/chart)
+	for(var/slot in dna.species.has_organ)
+		if(get_organ_slot(slot))
+			continue
+		var/obj/item/organ/internal/module = dna.species.has_organ[slot]
+		var/zone = initial(module.parent_organ_zone)
+		if(!bodyparts_by_name[zone])
+			continue
+		var/description
+		switch(slot)
+			if(INTERNAL_ORGAN_BRAIN)
+				description = "Нет позитронного модуля"
+			if(INTERNAL_ORGAN_HEART)
+				description = "Нет микробатареи · Питание отключено"
+			if(INTERNAL_ORGAN_DRIVE_CONTROLLER)
+				description = "Нет контроллера приводов · Аварийный режим движений"
+			if(INTERNAL_ORGAN_EYES)
+				description = "Нет оптического датчика · Нет изображения"
+			if(INTERNAL_ORGAN_EARS)
+				description = "Нет микрофонов · Нет звука"
+			if(INTERNAL_ORGAN_R_ARM_DEVICE)
+				description = "Нет зарядного разъёма · Используйте зарядную станцию"
+		trauma_mark(chart, zone, "implant", description)
+
+/mob/living/carbon/human/proc/ipc_diagnostics()
+	var/list/lines = list(ipc_power_readout())
+	var/obj/item/organ/internal/cyberimp/chest/exoframe/frame = get_organ_slot(INTERNAL_ORGAN_CHEST_EXOFRAME)
+	lines += istype(frame) ? "[DECLENT_RU_CAP(frame, NOMINATIVE)]. [frame.plating_readout()]" : "Каркас экзоскелета отсутствует."
+	for(var/zone in dna.species.has_limbs)
+		var/obj/item/organ/external/part = bodyparts_by_name[zone]
+		if(!part)
+			lines += "[trauma_zone_label(zone)] — отсутствует."
+		else if(part.get_damage() || part.wound_prevents_use())
+			var/finding = part.is_field_prosthesis() ? part.prosthesis_finding() : part.plating_description()
+			lines += "[capitalize(part.declent_ru_base(NOMINATIVE))] — [finding || "отказ привода выше по цепи"]."
+	append_robotic_module_report(lines)
+	var/list/missing = list()
+	add_missing_ipc_modules(missing)
+	for(var/zone in missing)
+		lines += "[trauma_zone_label(zone)] — [replacetext(missing[zone]["implant"], "\n", " · ")]."
+	return lines
+
+/mob/living/carbon/human/proc/append_robotic_module_report(list/lines)
+	var/has_modules = FALSE
+	for(var/obj/item/organ/internal/module as anything in internal_organs)
+		if(!module.is_robotic())
+			continue
+		if(!has_modules)
+			lines += "<b>Внутренние компоненты</b>"
+			has_modules = TRUE
+		var/description = html_encode(module.module_description())
+		if(module.damage || module.is_dead() || module.crit_fail)
+			description = span_warning(description)
+		lines += "[trauma_zone_label(module.parent_organ_zone)] — [description]."
+
+/obj/item/organ/internal/proc/module_description()
+	var/label = capitalize(declent_ru(NOMINATIVE))
+	if(!damage && !is_dead())
+		return "[label] · [crit_fail ? "Устройство недоступно" : "Исправно"] · 0 из [max_damage]"
+	var/state = "[label] · Повреждение [round(damage, 0.1)] из [max_damage] ([round(100 * damage / max(1, max_damage), 0.1)]%)"
+	if(is_dead())
+		return "[state] · Устройство разрушено, восстановление невозможно"
+	if(crit_fail)
+		if(istype(src, /obj/item/organ/internal/cyberimp/arm/power_cord))
+			return "[state] · Зарядка через разъём невозможна"
+		return "[state] · Отказ устройства"
+	if(istype(src, /obj/item/organ/internal/brain/mmi_holder) && damage >= max_damage * 0.5)
+		return "[state] · Сбои обработки команд"
+	if(istype(src, /obj/item/organ/internal/cell))
+		if(damage >= max_damage * PROSTHETIC_FAILURE)
+			return "[state] · Обрыв цепи питания"
+		if(damage >= max_damage * PROSTHETIC_DRIVE_WEAR)
+			return "[state] · Повышенный расход заряда"
+	if(istype(src, /obj/item/organ/internal/drive_controller) && is_bruised())
+		return "[state] · [is_traumatized() ? "Аварийный режим движений" : "Рассинхронизация приводов"]"
+	if(istype(src, /obj/item/organ/internal/eyes/optical_sensor) && is_bruised())
+		return "[state] · [is_traumatized() ? "Нет изображения" : "Помехи изображения"]"
+	if(istype(src, /obj/item/organ/internal/ears/microphone) && is_bruised())
+		return "[state] · [is_traumatized() ? "Нет звука" : "Перебои звука"]"
+	return state

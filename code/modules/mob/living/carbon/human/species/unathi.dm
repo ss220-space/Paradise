@@ -1,4 +1,5 @@
 /datum/species/unathi
+	supports_field_trauma = TRUE
 	name = SPECIES_UNATHI
 	name_plural = "Unathi"
 	ru_genitive = "унатха"

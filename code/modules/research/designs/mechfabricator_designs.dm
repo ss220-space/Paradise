@@ -1458,6 +1458,14 @@
 	construction_time = 20 SECONDS
 	category = list(MECH_FAB_CATEGORY_IPC)
 
+/datum/design/ipc_drive_controller
+	id = "ipc_drive_controller"
+	build_type = MECHFAB
+	build_path = /obj/item/organ/internal/drive_controller
+	materials = list(MAT_METAL = 2000, MAT_GLASS = 1000)
+	construction_time = 20 SECONDS
+	category = list(MECH_FAB_CATEGORY_IPC)
+
 /datum/design/ipc_head
 	id = "ipc_head"
 	build_type = MECHFAB

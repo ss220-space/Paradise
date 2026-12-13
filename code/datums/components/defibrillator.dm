@@ -234,7 +234,15 @@
 				defib_ref.atom_say("Реанимация не удалась — обнаружен некроз сердца!", FALSE)
 			return DEFIB_NO_SHOCK
 
-		target.set_heartattack(FALSE)
+		if(target.uses_field_trauma())
+			var/failure = target.attempt_field_defib()
+			if(failure)
+				set_cooldown(cooldown)
+				playsound(get_turf(defib_ref), 'sound/machines/defib_zap.ogg', 50, TRUE)
+				defib_ref.atom_say(failure, FALSE)
+				return DEFIB_SHOCK_FAILED
+		else
+			target.set_heartattack(FALSE)
 		SEND_SIGNAL(target, COMSIG_LIVING_MINOR_SHOCK, 100)
 		set_cooldown(cooldown)
 		defib_ref.atom_say("Сердечная аритмия устранена!", FALSE)

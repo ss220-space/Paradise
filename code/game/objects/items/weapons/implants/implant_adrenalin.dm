@@ -63,7 +63,7 @@
 	imp_in.reagents.add_reagent(/datum/reagent/medicine/synaptizine, 5)
 	imp_in.reagents.add_reagent(/datum/reagent/medicine/omnizine, 5)
 	imp_in.reagents.add_reagent(/datum/reagent/medicine/stimulative_agent, 5)
-	imp_in.reagents.add_reagent(/datum/reagent/medicine/adrenaline, 3)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/implant_analgesic, 3)
 
 	imp_in.apply_status_effect(/datum/status_effect/adrenaline)
 
@@ -105,7 +105,7 @@
 	imp_in.reagents.add_reagent(/datum/reagent/medicine/synaptizine, 5)
 	imp_in.reagents.add_reagent(/datum/reagent/medicine/omnizine, 5)
 	imp_in.reagents.add_reagent(/datum/reagent/medicine/stimulative_agent, 5)
-	imp_in.reagents.add_reagent(/datum/reagent/medicine/adrenaline, 3)
+	imp_in.reagents.add_reagent(/datum/reagent/medicine/implant_analgesic, 3)
 
 	imp_in.apply_status_effect(/datum/status_effect/adrenaline/prototype)
 

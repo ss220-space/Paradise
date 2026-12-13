@@ -58,6 +58,12 @@
 	message_mime = "делает сильную беззвучную затяжку и выкидывает окурок."
 	emote_type = EMOTE_AUDIBLE|EMOTE_MOUTH
 
+/datum/emote/living/carbon/cough/select_message_type(mob/user, msg, intentional)
+	var/mob/living/carbon/human/patient = user
+	if(!intentional && istype(patient) && patient.uses_field_trauma() && patient.field_bloody_cough())
+		msg = "отхаркива%(ет,ют)% кровь!"
+	return ..(user, msg, intentional)
+
 /datum/emote/living/carbon/cough/get_sound(mob/living/carbon/human/user)
 	if(ishuman(user) && user.dna?.species)
 		if(user.gender == FEMALE)

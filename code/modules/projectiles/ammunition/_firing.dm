@@ -73,6 +73,7 @@
 	// Point blank adjacent mob/object always gets hit.
 	if(target && !isturf(target) && get_dist(user, target) <= 1)
 		BB.starting = curloc
+		BB.resolve_impact_zone(target, get_dist(user, target))
 		BB.prehit(target)
 		if(BB.prehit_cancelled)
 			QDEL_NULL(BB)

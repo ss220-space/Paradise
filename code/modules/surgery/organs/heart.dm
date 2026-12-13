@@ -47,6 +47,21 @@
 	if(..())
 		Stop()
 
+/obj/item/organ/internal/heart/internal_receive_damage(amount, silent)
+	. = ..()
+	if(.)
+		check_pump_drive()
+
+/obj/item/organ/internal/heart/insert(mob/living/carbon/target, special)
+	. = ..()
+	if(. && is_robotic() && owner?.uses_field_trauma())
+		check_pump_drive()
+		owner.sync_field_arrest()
+
+/obj/item/organ/internal/heart/proc/check_pump_drive()
+	if(beating && is_robotic() && owner?.uses_field_trauma() && !field_function())
+		Stop()
+
 /obj/item/organ/internal/heart/attack_self(mob/user)
 	..()
 	if(is_dead())
@@ -77,6 +92,8 @@
 	return TRUE
 
 /obj/item/organ/internal/heart/proc/Restart()
+	if(is_robotic() && owner?.uses_field_trauma() && !field_function())
+		return FALSE
 	field_rhythm = FIELD_RHYTHM_SINUS
 	arrest_seconds = 0
 	resuscitation_seconds = 0
@@ -182,7 +199,7 @@
 				owner.client.color = ""
 
 			var/update = NONE
-			update |= H.heal_overall_damage(cursed_heart.heal_brute, cursed_heart.heal_burn, updating_health = FALSE, affect_robotic = TRUE)
+			update |= H.regenerate_tissue(cursed_heart.heal_brute, cursed_heart.heal_burn, updating_health = FALSE, affect_robotic = TRUE)
 			update |= H.heal_damage_type(cursed_heart.heal_oxy, OXY, updating_health = FALSE)
 			if(update)
 				H.updatehealth()
@@ -241,6 +258,8 @@
 
 /obj/item/organ/internal/heart/cybernetic/upgraded/on_life()
 	if(!ishuman(owner))
+		return
+	if(owner.uses_field_trauma() && !field_function())
 		return
 
 	if(!is_dead() && !attempted_restart && !beating)

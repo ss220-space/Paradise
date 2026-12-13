@@ -1,4 +1,5 @@
 /datum/species/vulpkanin
+	supports_field_trauma = TRUE
 	name = SPECIES_VULPKANIN
 	name_plural = "Vulpkanin"
 	ru_genitive = "вульпканина"

@@ -304,7 +304,7 @@
 	if(!user.dna?.species)
 		return
 
-	if(user.health > 0)
+	if(user.uses_field_trauma() ? (user.stat != DEAD && !user.undergoing_cardiac_arrest()) : user.health > 0)
 		return safepick(user.dna.species.gasp_sound)
 
 	if(user.gender == FEMALE)

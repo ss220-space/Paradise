@@ -297,12 +297,17 @@
 	robot_healthscan(user, target)
 	add_fingerprint(user)
 
-/proc/robot_healthscan(mob/user, mob/living/M)
+/proc/robot_healthscan(mob/user, mob/living/M, clinical = TRAUMA_SCAN_ROBOTIC)
 	var/scan_type
 	var/list/msgs = list()
 	if(isrobot(M))
 		scan_type = "robot"
 	else if(ishuman(M))
+		var/mob/living/carbon/human/patient = M
+		if(patient.uses_machine_trauma())
+			var/list/findings = patient.ipc_diagnostics()
+			to_chat(user, custom_boxed_message("notice", "<b>Диагностика КПБ</b><br>[findings.Join("<br>")]<br>[patient.external_trauma_doll(user, clinical)]"))
+			return
 		scan_type = "prosthetics"
 	else
 		to_chat(user, span_warning("You can't analyze non-robotic things!"))
@@ -341,28 +346,18 @@
 				msgs += (span_warning("\t ERROR: INTERNAL SYSTEMS COMPROMISED"))
 
 		if("prosthetics")
-			var/mob/living/carbon/human/H = M
-			msgs += (span_notice("Analyzing Results for \the [H]:"))
-			msgs += ("Key: <font color='#FFA500'>Electronics</font>/<font color='red'>Brute</font>")
-
-			msgs += (span_notice("External prosthetics:"))
-			var/organ_found = FALSE
-			for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
-				if(!bodypart.is_robotic())
+			var/mob/living/carbon/human/patient = M
+			msgs += "<b>Диагностика протезов</b>"
+			for(var/obj/item/organ/external/part as anything in patient.bodyparts)
+				if(!part.is_robotic())
 					continue
-				organ_found = TRUE
-				msgs += ("[bodypart.name]: <font color='red'>[bodypart.brute_dam]</font> <font color='#FFA500'>[bodypart.burn_dam]</font>")
-			if(!organ_found)
-				msgs += (span_warning("No prosthetics located."))
-			msgs += ("<hr>")
-			msgs += (span_notice("Internal prosthetics:"))
-			organ_found = FALSE
-			for(var/obj/item/organ/internal/organ as anything in H.internal_organs)
-				if(!organ.is_robotic())
-					continue
-				organ_found = TRUE
-				msgs += ("[capitalize(organ.name)]: <font color='red'>[organ.damage]</font>")
-			if(!organ_found)
-				msgs += (span_warning("No prosthetics located."))
+				var/finding = part.is_field_prosthesis() ? part.prosthesis_finding() : part.plating_description()
+				if(!finding && part.wound_prevents_use())
+					finding = "отказ привода выше по цепи"
+				msgs += "[trauma_zone_label(part.limb_zone)] — [finding || "исправно"]."
+			patient.append_robotic_module_report(msgs)
+			if(length(msgs) == 1)
+				msgs += "Механические компоненты не обнаружены."
+			msgs += patient.external_trauma_doll(user, TRAUMA_SCAN_ROBOTIC)
 
 	to_chat(user, custom_boxed_message("blue_box", msgs.Join("<br>")))

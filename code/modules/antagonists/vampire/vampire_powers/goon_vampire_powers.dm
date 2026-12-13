@@ -72,7 +72,7 @@
 
 	counter++
 	var/update = NONE
-	update |= user.heal_overall_damage(2, 2, updating_health = FALSE, affect_robotic = TRUE)
+	update |= user.regenerate_tissue(2, 2, updating_health = FALSE, affect_robotic = TRUE)
 	update |= user.heal_damages(tox = 2, oxy = 5, stamina = 10, updating_health = FALSE)
 	if(update)
 		user.updatehealth()

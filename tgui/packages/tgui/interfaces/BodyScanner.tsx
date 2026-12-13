@@ -14,6 +14,7 @@ import {
 import { round } from 'tgui-core/math';
 import { capitalize } from 'tgui-core/string';
 import { useBackend } from '../backend';
+import { TraumaButtons, TraumaDoll, type TraumaSnapshot } from './common/TraumaDoll';
 import { Window } from '../layouts';
 
 const stats = [
@@ -108,6 +109,10 @@ type BodyScannerData = { occupied: boolean } & BodyScannerProps;
 type BodyScannerProps = { occupant: Occupant };
 
 type Occupant = {
+  traumaDoll?: TraumaSnapshot;
+  condition?: string;
+  summary?: string;
+  vitals?: { flowPressure: number; oxygenDelivery: number; ventilation?: number; deliveryLabel: string };
   name: string;
   maxHealth: number;
   health: number;
@@ -185,7 +190,19 @@ const BodyScannerMain = (props: BodyScannerProps) => {
     <Box>
       <BodyScannerMainOccupant />
       <BodyScannerMainAbnormalities occupant={occupant} />
-      <BodyScannerMainDamage occupant={occupant} />
+      {occupant.traumaDoll && (
+        <Section title="Карта повреждений" buttons={<TraumaButtons />}>
+          <Box mb={1}>{occupant.summary}</Box>
+          {occupant.vitals && (
+            <Box mb={1}>
+              Перфузия {occupant.vitals.flowPressure}% · {occupant.vitals.deliveryLabel} {occupant.vitals.oxygenDelivery}%
+              {occupant.vitals.ventilation != null && <> · Вентиляция {occupant.vitals.ventilation}%</>}
+            </Box>
+          )}
+          <TraumaDoll snapshot={occupant.traumaDoll} />
+        </Section>
+      )}
+      {!occupant.condition && <BodyScannerMainDamage occupant={occupant} />}
       <BodyScannerMainOrgansExternal organs={occupant.extOrgan} />
       <BodyScannerMainOrgansInternal organs={occupant.intOrgan} />
     </Box>
@@ -217,7 +234,7 @@ const BodyScannerMainOccupant = (props) => {
     >
       <LabeledList>
         <LabeledList.Item label="Имя">{occupant.name}</LabeledList.Item>
-        <LabeledList.Item label="Оценка здоровья">
+        {!occupant.condition && <LabeledList.Item label="Оценка здоровья">
           <ProgressBar
             minValue={0}
             maxValue={occupant.maxHealth}
@@ -228,9 +245,9 @@ const BodyScannerMainOccupant = (props) => {
               bad: [-Infinity, 0],
             }}
           />
-        </LabeledList.Item>
+        </LabeledList.Item>}
         <LabeledList.Item label="Состояние" color={stats[occupant.stat][0]}>
-          {stats[occupant.stat][1]}
+          {occupant.condition || stats[occupant.stat][1]}
         </LabeledList.Item>
         <LabeledList.Item label="Температура тела">
           <AnimatedNumber value={round(occupant.bodyTempC, 0)} />

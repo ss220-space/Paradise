@@ -36,6 +36,18 @@
 		PREPOSITIONAL = "странном кристалле",
 	)
 
+/obj/item/organ/internal/nucleation/strange_crystal/necrotize(silent = FALSE, ignore_vital_death = FALSE)
+	. = ..()
+	if(. && owner?.uses_crystal_trauma() && owner.get_organ_slot(slot) == src)
+		var/datum/species/nucleation/species = owner.dna.species
+		species.shatter(owner)
+
+/obj/item/organ/internal/nucleation/strange_crystal/remove(mob/living/carbon/target, special = ORGAN_MANIPULATION_DEFAULT)
+	var/was_vital = !special && owner == target && owner?.uses_crystal_trauma()
+	. = ..()
+	if(. && was_vital)
+		target.death()
+
 /obj/item/organ/internal/eyes/luminescent_crystal
 	species_type = /datum/species/nucleation
 	name = "luminescent eyes"

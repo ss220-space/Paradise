@@ -11,6 +11,7 @@ import {
 import { round } from 'tgui-core/math';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { type TreatmentReadout, TreatmentVitals } from './TreatmentVitals';
 
 const stats = [
   ['good', 'Норма'],
@@ -64,6 +65,7 @@ type Chemical = {
 };
 
 type SleeperOcupant = {
+  treatment?: TreatmentReadout;
   maxTemp: number;
   temperatureSuitability: number;
   btCelsius: number;
@@ -135,20 +137,26 @@ const SleeperOccupant = (_props: unknown) => {
     >
       <LabeledList>
         <LabeledList.Item label="Имя">{occupant.name}</LabeledList.Item>
-        <LabeledList.Item label="Оценка здоровья">
-          <ProgressBar
-            minValue={0}
-            maxValue={occupant.maxHealth}
-            value={occupant.health}
-            ranges={{
-              good: [0.5, Infinity],
-              average: [0, 0.5],
-              bad: [-Infinity, 0],
-            }}
-          >
-            {round(occupant.health, 0)}
-          </ProgressBar>
-        </LabeledList.Item>
+        {occupant.treatment ? (
+          <LabeledList.Item label="Состояние организма">
+            {occupant.treatment.condition}
+          </LabeledList.Item>
+        ) : (
+          <LabeledList.Item label="Оценка здоровья">
+            <ProgressBar
+              minValue={0}
+              maxValue={occupant.maxHealth}
+              value={occupant.health}
+              ranges={{
+                good: [0.5, Infinity],
+                average: [0, 0.5],
+                bad: [-Infinity, 0],
+              }}
+            >
+              {round(occupant.health, 0)}
+            </ProgressBar>
+          </LabeledList.Item>
+        )}
         <LabeledList.Item label="Состояние" color={stats[occupant.stat][0]}>
           {stats[occupant.stat][1]}
         </LabeledList.Item>
@@ -193,21 +201,25 @@ const SleeperDamage = (_props: unknown) => {
   const { data } = useBackend<SleeperData>();
   const { occupant } = data;
   return (
-    <Section title="Общий урон">
+    <Section title={occupant.treatment ? 'Жизненные показатели' : 'Общий урон'}>
       <LabeledList>
-        {damages.map((d, i) => (
-          <LabeledList.Item key={i} label={d[0]}>
-            <ProgressBar
-              key={i}
-              minValue={0}
-              maxValue={100}
-              value={occupant[d[1]]}
-              ranges={damageRange}
-            >
-              {round(occupant[d[1]], 0)}
-            </ProgressBar>
-          </LabeledList.Item>
-        ))}
+        {occupant.treatment ? (
+          <TreatmentVitals data={occupant.treatment} />
+        ) : (
+          damages.map((d, i) => (
+            <LabeledList.Item key={i} label={d[0]}>
+              <ProgressBar
+                key={i}
+                minValue={0}
+                maxValue={100}
+                value={occupant[d[1]]}
+                ranges={damageRange}
+              >
+                {round(occupant[d[1]], 0)}
+              </ProgressBar>
+            </LabeledList.Item>
+          ))
+        )}
       </LabeledList>
     </Section>
   );

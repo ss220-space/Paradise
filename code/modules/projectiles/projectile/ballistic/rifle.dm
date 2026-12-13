@@ -86,7 +86,7 @@
 	damage = 85
 	ricochets_max = 0
 
-/obj/projectile/bullet/sniper/explosive/roll_lodging()
+/obj/projectile/bullet/sniper/explosive/roll_lodging(zone)
 	return FALSE
 
 /obj/projectile/bullet/sniper/explosive/on_hit(atom/target, blocked = 0, hit_zone)
@@ -120,7 +120,7 @@
 	ricochet_chance = 0
 	kinetic_force = 1600
 
-/obj/projectile/bullet/sniper/penetrator/roll_lodging()
+/obj/projectile/bullet/sniper/penetrator/roll_lodging(zone)
 	return FALSE
 
 /obj/projectile/bullet/sniper/penetrator/Initialize(mapload)

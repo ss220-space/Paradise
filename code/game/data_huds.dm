@@ -227,10 +227,11 @@
 
 /mob/living/carbon/med_hud_set_status()
 	if(ismachineperson(src))
+		var/mob/living/carbon/human/machine = src
 		if(stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH))
 			set_hud_image_state(DIAG_STAT_HUD, "kpb_dead")
 
-		else if(health < 0)
+		else if(health < 0 || (machine.uses_machine_trauma() && machine.ipc_shutdown_reason()))
 			set_hud_image_state(DIAG_STAT_HUD, "kpb_alert")
 
 		else if(nutrition < NUTRITION_LEVEL_STARVING)
@@ -316,7 +317,7 @@
 		if(icon_state == STATUS_HUD_FLATLINE)
 			return "Самостоятельное кровообращение отсутствует. Начните СЛР и проверьте ритм."
 		if(icon_state == STATUS_HUD_DEAD)
-			return "Необратимая потеря функции мозга."
+			return "Смерть мозга. Проверьте возможность нейрохирургического восстановления."
 	return ..()
 
 /mob/living/proc/get_desc_for_medical_status(icon_state)

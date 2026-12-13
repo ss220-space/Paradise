@@ -6,14 +6,16 @@
 			update_body()
 
 // Takes care of organ related updates, such as broken and missing limbs
-/mob/living/carbon/human/handle_organs()
-	..()
+/mob/living/carbon/human/handle_organs(seconds = 2)
+	..(seconds)
 	//processing internal organs is pretty cheap, do that first.
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)
 		organ.process()
 
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		bodypart.process()
+		if(stat != DEAD && !HAS_TRAIT(src, TRAIT_STASIS) && (bodypart.tourniquet || bodypart.limb_ischemia))
+			bodypart.advance_limb_ischemia(seconds)
 
 		if(body_position != LYING_DOWN && world.time - l_move_time < 15)	//Moving around with fractured ribs won't do you any good
 			if(bodypart.is_traumatized() && prob(15))
@@ -111,6 +113,24 @@
 			organ.update_DNA(dna)
 
 /mob/living/carbon/human/has_organic_damage()
+	if(uses_field_trauma())
+		if(stat == DEAD || undergoing_cardiac_arrest() || getCloneLoss() || getToxLoss() || medical_hypoxia(10) || field_perfusion_pressure() < 0.75)
+			return TRUE
+		for(var/obj/item/organ/external/part as anything in bodyparts)
+			if(part.is_robotic())
+				continue
+			if(length(part.field_wounds) || part.has_fracture() || part.has_internal_bleeding() || part.bleeding_amount || part.open || part.is_dead())
+				return TRUE
+		var/obj/item/organ/external/chest/chest = get_organ(BODY_ZONE_CHEST)
+		if(istype(chest) && (chest.pleural_air >= 0.10 || chest.pleural_blood >= BLOOD_VOLUME_NORMAL * 0.025 || chest.pleural_leak))
+			return TRUE
+		var/obj/item/organ/internal/brain/brain = get_organ_slot(INTERNAL_ORGAN_BRAIN)
+		if(brain && (brain.intracranial_blood || brain.cerebral_swelling || brain.cerebral_contusion || brain.concussion_remaining))
+			return TRUE
+		for(var/obj/item/organ/internal/organ as anything in internal_organs)
+			if(!organ.is_robotic() && (organ.damage || organ.is_dead()))
+				return TRUE
+		return FALSE
 	var/total_dmg = 0
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		if(bodypart.is_robotic())

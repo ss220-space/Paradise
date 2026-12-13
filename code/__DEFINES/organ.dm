@@ -6,6 +6,11 @@
 #define FIELD_RHYTHM_PEA 4
 #define FIELD_RHYTHM_ASYSTOLE 5
 
+/// Fractions of the installed component's own rated damage capacity.
+#define PROSTHETIC_DRIVE_WEAR 0.50
+#define PROSTHETIC_FAILURE 0.85
+#define CYBER_ORGAN_RESERVE 0.25
+
 #define INTERNAL_ORGAN_HEART "heart"
 #define INTERNAL_ORGAN_LUNGS "lungs"
 #define INTERNAL_ORGAN_LIVER "liver"
@@ -31,6 +36,7 @@
 
 #define INTERNAL_ORGAN_TAIL_DEVICE "tail_device"
 #define INTERNAL_ORGAN_L_ARM_DEVICE "l_arm_device"
+#define INTERNAL_ORGAN_DRIVE_CONTROLLER "drive_controller"
 #define INTERNAL_ORGAN_R_ARM_DEVICE "r_arm_device"
 #define INTERNAL_ORGAN_L_LEG_DEVICE "l_leg_device"
 #define INTERNAL_ORGAN_R_LEG_DEVICE "r_leg_device"
@@ -82,3 +88,18 @@
 
 #define FRACTURE_CLOSED_ITEM_DROP_CHANCE 5
 #define FRACTURE_OPEN_ITEM_DROP_CHANCE 30
+
+#define MEDICAL_STASIS_FACTOR 10
+
+// Doll detail: FALSE for examination, TRUE for injury diagnostics, or a specific scanner.
+#define TRAUMA_SCAN_MEDICAL 2
+#define TRAUMA_SCAN_ROBOTIC 3
+#define TRAUMA_SCAN_FULL 4
+
+/// Units of topical medication needed to treat one fresh injury.
+#define FIELD_WOUND_DOSE 5
+/// Analgesia that completely suppresses perceived wound pain.
+#define MIN_SHOCK_REDUCTION 50
+
+/// Biological seconds before a mismatched graft starts losing function.
+#define GRAFT_REJECTION_DELAY 90

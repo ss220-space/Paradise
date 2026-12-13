@@ -41,6 +41,10 @@
 		span_notice("Вы делаете надрез на [affected.declent_ru(PREPOSITIONAL)] [target], используя [tool.declent_ru(ACCUSATIVE)]."),
 		chat_message_type = MESSAGE_TYPE_COMBAT
 	)
+	if(istype(surgery, /datum/surgery/open_access) && target.uses_field_trauma())
+		var/datum/surgery/open_access/access = surgery
+		if(!access.open_track())
+			return SURGERY_STEP_INCOMPLETE
 	affected.open = ORGAN_ORGANIC_OPEN
 	affected.owner.add_bleeding_bodypart(affected)
 	return SURGERY_STEP_CONTINUE
@@ -108,7 +112,7 @@
 	allowed_tools = list(
 		TOOL_CAUTERY = 100,
 		/obj/item/scalpel/laser = 100,
-		/obj/item/stack/medical/suture = 100,
+		/obj/item/stack/medical/suture_thread = 100,
 		/obj/item/stack/sheet/sinew = 80,
 		/obj/item/stack/cable_coil = 75,
 		/obj/item/clothing/mask/cigarette = 75,
@@ -136,7 +140,25 @@
 		chat_message_type = MESSAGE_TYPE_COMBAT
 	)
 	spread_germs_to_organ(affected, user, tool)
-	affected.bleeding_amount = 0
+	if(istype(surgery, /datum/surgery/open_access))
+		if(istype(tool, /obj/item/stack/medical/suture_thread))
+			var/obj/item/stack/thread = tool
+			if(!thread.use(1))
+				return SURGERY_STEP_INCOMPLETE
+		return SURGERY_STEP_CONTINUE
+	if(affected.owner?.uses_field_trauma() && !affected.is_robotic())
+		// Each pass closes one external wound. Deep bleeding and trapped pleural contents persist.
+		for(var/datum/field_wound/wound as anything in affected.field_wounds)
+			if(!wound.open_rate || wound.closed)
+				continue
+			wound.suture()
+			break
+		if(istype(tool, /obj/item/stack/medical/suture_thread))
+			var/obj/item/stack/thread = tool
+			thread.use(1)
+		affected.owner.update_health_hud()
+	if(!target.uses_field_trauma() || !affected.has_arterial_bleeding())
+		affected.bleeding_amount = 0
 	return SURGERY_STEP_CONTINUE
 
 /datum/surgery_step/generic/suture/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)

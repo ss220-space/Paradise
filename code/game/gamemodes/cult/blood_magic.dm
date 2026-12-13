@@ -782,10 +782,9 @@
 						H.visible_message(span_warning("[H] is partially healed by [H == user ? "[H.p_their()]" : "[H]'s"] blood magic."),
 											span_cultitalic("You are partially healed by [H == user ? "your" : "[user]'s"] blood magic."))
 						uses = 0
-					ratio *= -1
 					var/update = NONE
-					update |= H.heal_overall_damage((overall_damage * ratio) * (H.getBruteLoss() / overall_damage), (overall_damage * ratio) * (H.getFireLoss() / overall_damage), updating_health = FALSE, affect_robotic = TRUE)
-					update |= H.heal_damages(tox = (overall_damage * ratio) * (H.getToxLoss() / overall_damage), oxy = (overall_damage * ratio) * (H.getOxyLoss() / overall_damage), updating_health = FALSE)
+					update |= H.regenerate_tissue(H.getBruteLoss() * ratio, H.getFireLoss() * ratio, updating_health = FALSE, affect_robotic = TRUE)
+					update |= H.heal_damages(tox = H.getToxLoss() * ratio, oxy = H.getOxyLoss() * ratio, updating_health = FALSE)
 					if(update)
 						H.updatehealth("Blood Rite")
 					playsound(get_turf(H), 'sound/magic/staff_healing.ogg', 25)

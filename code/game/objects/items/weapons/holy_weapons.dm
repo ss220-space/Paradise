@@ -603,7 +603,7 @@ GLOBAL_LIST_INIT(nullrod_variants, init_nullrod_variants())
 
 	to_chat(target, span_notice("[user]'s prayer to [SSticker.Bible_deity_name] has eased your pain!"))
 	var/update = NONE
-	update |= target.heal_overall_damage(5, 5, updating_health = FALSE)
+	update |= target.regenerate_tissue(5, 5, updating_health = FALSE)
 	update |= target.heal_damages(tox = 5, oxy = 5, updating_health = FALSE)
 	if(update)
 		target.updatehealth()

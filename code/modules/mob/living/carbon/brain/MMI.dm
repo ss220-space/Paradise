@@ -1,4 +1,6 @@
 /obj/item/mmi
+	/// Damage follows a salvaged core into its next chassis.
+	var/chassis_core_damage = 0
 	name = "Man-Machine Interface"
 	desc = "The Warrior's bland acronym, MMI, obscures the true horror of this monstrosity."
 	icon = 'icons/obj/assemblies.dmi'
@@ -306,6 +308,7 @@
 	holder.parent_organ_zone = parent.limb_zone
 	forceMove(holder)
 	holder.stored_mmi = src
+	holder.damage = chassis_core_damage
 	holder.update_from_mmi()
 	if(brainmob?.mind)
 		brainmob.mind.transfer_to(target)

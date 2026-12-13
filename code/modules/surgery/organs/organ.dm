@@ -409,10 +409,9 @@
 	damage = clamp(round(damage + amount, DAMAGE_PRECISION), 0, max_damage)
 	update_damage_overlay(old_damage)
 
-	//only show this if the organ is not robotic
-	if(owner && parent_organ_zone && amount > 0)
+	if(owner && parent_organ_zone && amount > 0 && !silent && can_signal_pain())
 		var/obj/item/organ/external/parent = owner.get_organ(parent_organ_zone)
-		if(parent && !silent)
+		if(parent)
 			owner.custom_pain("Что-то внутри [GEND_YOURS(parent)] [parent.declent_ru(GENITIVE)] отдаётся резкой болью.")
 
 	//check if we've hit max_damage

@@ -1030,9 +1030,9 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 	new selected_type(src)
 	new /obj/item/clothing/glasses/sunglasses(src)
 	for(var/i in 1 to 2)
-		new /obj/item/stack/medical/ointment/advanced(src)
+		new /obj/item/storage/box/field_kit/burn(src)
 	for(var/i in 1 to 2)
-		new /obj/item/stack/medical/bruise_pack/advanced(src)
+		new /obj/item/storage/box/field_kit/trauma(src)
 	new /obj/item/stack/medical/bruise_pack/military(src)
 	new /obj/item/storage/box/syndie_kit/bonerepair(src)
 

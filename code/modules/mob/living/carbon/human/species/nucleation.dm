@@ -35,6 +35,8 @@
 	dies_at_threshold = TRUE
 	ignore_critical_condition = TRUE // Nucleations do not suffer from complex critical condition
 	var/touched_supermatter = FALSE
+	var/core_flickering = FALSE
+	var/shattering = FALSE
 	max_radiation = NUCLEATION_MAX_RADIATION
 
 	speciesbox = /obj/item/storage/box/survival/species/nucleation
@@ -84,6 +86,10 @@
 	H.RemoveElement(/datum/element/radiation_healing)
 
 /datum/species/nucleation/handle_death(gibbed, mob/living/carbon/human/human)
+	if(human.uses_crystal_trauma())
+		core_flickering = FALSE
+		human.set_light_on(FALSE)
+		return
 	if(human.health <= HEALTH_THRESHOLD_DEAD) // Needed to prevent brain gib on surgery debrain
 		death_explosion(human)
 		return
@@ -92,9 +98,96 @@
 	human.do_jitter_animation(1000, 8)
 
 /datum/species/nucleation/proc/death_explosion(mob/living/carbon/human/human)
+	if(QDELETED(human))
+		return
 	var/turf/turf = get_turf(human)
 
 	human.visible_message(span_warning("Тело [human] взрывается, оставляя после себя множество микроскопических кристаллов!"))
 	explosion(turf, devastation_range = 0, heavy_impact_range = 0, light_impact_range = 3, flash_range = 6, cause = human) // Create a small explosion burst upon death
 
 	qdel(human)
+
+/mob/living/carbon/human/proc/uses_crystal_trauma()
+	return isnucleation(src)
+
+/// The two damage channels describe one local crack. Only the part of a fresh impact that crosses the shell reaches an organ.
+/obj/item/organ/external/proc/take_crystal_impact(brute, burn, transferred)
+	var/old_depth = brute_dam + burn_dam
+	var/impact = brute + burn
+	var/room = clamp(max_damage - old_depth, 0, impact)
+	var/retained_brute = round(room * brute / impact, DAMAGE_PRECISION)
+	brute_dam += retained_brute
+	burn_dam += room - retained_brute
+	update_wound_disability()
+	if(transferred)
+		return
+	var/penetrating = max(0, impact - max(0, max_damage * 0.5 - old_depth))
+	if(limb_zone == BODY_ZONE_HEAD && penetrating > 0)
+		owner.adjustBrainLoss(penetrating, forced = TRUE)
+	if(limb_zone == BODY_ZONE_CHEST)
+		var/obj/item/organ/internal/core = owner.get_organ_slot(INTERNAL_ORGAN_STRANGE_CRYSTAL)
+		if(penetrating > 0 && core && !core.is_dead())
+			core.internal_receive_damage(penetrating, silent = TRUE)
+		var/datum/species/nucleation/species = owner.dna.species
+		species.update_core_light(owner)
+
+/// Levels correspond to the six limb silhouettes already displayed on the health doll.
+/obj/item/organ/external/proc/crystal_crack_level()
+	if(is_robotic() || !max_damage)
+		return 0
+	var/depth = (brute_dam + burn_dam) / max_damage
+	if(depth >= 1)
+		return 5
+	if(depth >= 0.75)
+		return 4
+	if(depth >= 0.5)
+		return 3
+	if(depth >= 0.25)
+		return 2
+	return depth > 0
+
+/mob/living/carbon/human/proc/crystal_vital_integrity()
+	var/obj/item/organ/internal/core = get_organ_slot(INTERNAL_ORGAN_STRANGE_CRYSTAL)
+	if(!core || core.is_dead())
+		return 0
+	return clamp(min(1 - getBrainLoss() / 120, 1 - core.damage / core.max_damage), 0, 1)
+
+/// Spend a single repair budget on local cracks, including cracks caused by a mixture of heat and impact.
+/mob/living/carbon/human/proc/repair_crystal_cracks(amount)
+	var/list/damaged = get_damaged_organs(TRUE, TRUE, AFFECT_ORGANIC_EXTERNAL_PARTS)
+	var/icon_changed = FALSE
+	while(amount > 0 && length(damaged))
+		var/obj/item/organ/external/part = pick_n_take(damaged)
+		var/brute = min(amount, part.brute_dam)
+		var/burn = min(amount - brute, part.burn_dam)
+		icon_changed |= part.heal_damage(brute, burn, updating_health = FALSE)
+		amount -= brute + burn
+	if(icon_changed)
+		UpdateDamageIcon()
+
+/datum/species/nucleation/handle_life(mob/living/carbon/human/human)
+	if(!human.uses_crystal_trauma())
+		return ..()
+	update_core_light(human, pulse = TRUE)
+
+/datum/species/nucleation/proc/update_core_light(mob/living/carbon/human/human, pulse = FALSE)
+	if(human.stat == DEAD || shattering)
+		return
+	var/obj/item/organ/internal/core = human.get_organ_slot(INTERNAL_ORGAN_STRANGE_CRYSTAL)
+	var/obj/item/organ/external/chest = human.get_organ(BODY_ZONE_CHEST)
+	var/unstable = core && (core.damage >= core.max_damage * 0.5 || chest?.crystal_crack_level() >= 3)
+	if(unstable && core_flickering && !pulse)
+		return
+	if(unstable && !core_flickering)
+		human.visible_message(span_warning("Свечение в груди [human.declent_ru(GENITIVE)] начинает мерцать сквозь трещины."), span_userdanger("Свет в вашей груди мерцает. Грудной кристалл под угрозой!"))
+	core_flickering = unstable
+	human.set_light_on(!unstable || (pulse && !(human.life_tick % 2)))
+
+/datum/species/nucleation/proc/shatter(mob/living/carbon/human/human)
+	if(shattering || HAS_TRAIT(human, TRAIT_GODMODE))
+		return
+	if(human.stat != DEAD && !human.death())
+		return
+	shattering = TRUE
+	// Let the damaging hit finish updating its limb before the explosion deletes the body.
+	addtimer(CALLBACK(src, PROC_REF(death_explosion), human), 0)

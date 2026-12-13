@@ -175,11 +175,11 @@
 	if((auto_eject_prefs & AUTO_EJECT_DEAD) && occupant.stat == DEAD)
 		auto_eject(AUTO_EJECT_DEAD)
 		return
-	if((auto_eject_prefs & AUTO_EJECT_HEALTHY) && !occupant.has_organic_damage() && !occupant.has_mutated_organs())
+	if((auto_eject_prefs & AUTO_EJECT_HEALTHY) && occupant.stat != DEAD && !occupant.has_organic_damage() && !occupant.has_mutated_organs())
 		auto_eject(AUTO_EJECT_HEALTHY)
 		return
 
-	if(air_contents)
+	if(on && air_contents)
 		process_occupant()
 
 	return TRUE
@@ -239,13 +239,17 @@
 	if(occupant)
 		occupantData["name"] = occupant.name
 		occupantData["stat"] = occupant.stat
-		occupantData["health"] = occupant.health
-		occupantData["maxHealth"] = occupant.maxHealth
-		occupantData["minHealth"] = HEALTH_THRESHOLD_DEAD
-		occupantData["bruteLoss"] = occupant.getBruteLoss()
-		occupantData["oxyLoss"] = occupant.getOxyLoss()
-		occupantData["toxLoss"] = occupant.getToxLoss()
-		occupantData["fireLoss"] = occupant.getFireLoss()
+		var/mob/living/carbon/human/patient = occupant
+		if(istype(patient) && patient.uses_field_trauma())
+			occupantData["treatment"] = patient.field_treatment_readout()
+		else
+			occupantData["health"] = occupant.health
+			occupantData["maxHealth"] = occupant.maxHealth
+			occupantData["minHealth"] = HEALTH_THRESHOLD_DEAD
+			occupantData["bruteLoss"] = occupant.getBruteLoss()
+			occupantData["oxyLoss"] = occupant.getOxyLoss()
+			occupantData["toxLoss"] = occupant.getToxLoss()
+			occupantData["fireLoss"] = occupant.getFireLoss()
 		occupantData["bodyTemperature"] = occupant.bodytemperature
 	data["occupant"] = occupantData
 
@@ -385,7 +389,7 @@
 		. += mutable_appearance(icon = icon, icon_state = "lid[on]", layer = occupant_overlay.layer + 0.01)
 
 /obj/machinery/atmospherics/unary/cryo_cell/proc/process_occupant()
-	if(air_contents.total_moles() < 10)
+	if(!on || air_contents.total_moles() < 10)
 		return
 
 	if(occupant)
@@ -395,9 +399,9 @@
 			occupant.Paralyse(stun_time)
 			if(air_contents.get_gas(/datum/gas/oxygen) > 2)
 				if(occupant.getOxyLoss())
-					occupant.adjustOxyLoss(-6)
+					occupant.relieve_hypoxia(6)
 			else
-				occupant.adjustOxyLoss(-1.2)
+				occupant.relieve_hypoxia(1.2)
 		if(beaker && next_trans == 0)
 			var/proportion = 10 * min(1/beaker.volume, 1)
 			var/volume = 10
@@ -500,7 +504,7 @@
 		return
 
 	M.forceMove(src)
-	if(M.health > -100 && (M.health < 0 || M.IsSleeping()))
+	if(M.stat != DEAD && (M.medical_crisis() || M.IsSleeping()))
 		to_chat(M, span_boldnotice("Вас окружает холодная жидкость. Кожа начинает замерзать."))
 	occupant = M
 	update_icon(UPDATE_OVERLAYS)

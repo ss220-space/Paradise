@@ -321,7 +321,7 @@
 		return
 	sharp = new_sharp_val
 	SEND_SIGNAL(src, COMSIG_ATOM_UPDATE_SHARPNESS)
-	if(!sharp && new_sharp_val)
+	if(sharp && (isitem(src) || isprojectile(src)) && !HAS_TRAIT(src, TRAIT_SURGERY_INITIATOR))
 		AddComponent(/datum/component/surgery_initiator)
 
 /obj/proc/force_eject_occupant(mob/target)

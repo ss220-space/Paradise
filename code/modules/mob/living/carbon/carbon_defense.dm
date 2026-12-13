@@ -39,11 +39,18 @@
 		adjust_wet_stacks(1)
 
 /mob/living/carbon/attackby(obj/item/item, mob/living/user, list/modifiers)
-	if(!length(surgeries) || user.a_intent != INTENT_HELP)
+	if(user.a_intent != INTENT_HELP)
 		return ..()
 
 	for(var/datum/surgery/surgery as anything in surgeries)
 		if(surgery.next_step(user, src))
+			return ATTACK_CHAIN_BLOCKED_ALL
+
+	// Blunt tools and pills have no sharp-item attack signal.
+	if(ishuman(src) && body_position == LYING_DOWN && !HAS_TRAIT(item, TRAIT_SURGERY_INITIATOR))
+		var/mob/living/carbon/human/patient = src
+		var/obj/item/organ/external/part = patient.get_organ(user.zone_selected)
+		if(part?.can_start_blunt_action(item, user.zone_selected) && patient.use_surgical_tool(user, item))
 			return ATTACK_CHAIN_BLOCKED_ALL
 
 	return ..()
@@ -107,6 +114,8 @@
 	if(!proj.nodamage && !QDELETED(src))
 		var/obj/projectile/wound_source
 		if(proj.causes_puncture && !hit.stopped_by_armor && proj.damage_type == BRUTE)
+			wound_source = proj
+		else if(proj.damage_type == BURN && proj.flag == LASER && istype(proj, /obj/projectile/beam))
 			wound_source = proj
 		apply_damage(hit.damage, proj.damage_type, def_zone, hit.blocked, used_weapon = wound_source)
 		var/final_damage = hit.remaining_damage()

@@ -28,10 +28,10 @@
 			"products" = list(
 				/obj/item/stack/medical/bruise_pack = 10,
 				/obj/item/stack/medical/ointment = 10,
-				/obj/item/stack/medical/bruise_pack/advanced = 5,
-				/obj/item/stack/medical/ointment/advanced = 5,
-				/obj/item/stack/medical/bruise_pack/synthflesh_kit = 5,
-				/obj/item/stack/medical/suture = 10,
+				/obj/item/storage/box/field_kit/trauma = 5,
+				/obj/item/storage/box/field_kit/burn = 5,
+				/obj/item/storage/box/field_kit/synthflesh = 5,
+				/obj/item/storage/box/field_kit/suture = 10,
 				/obj/item/stack/medical/splint = 8,
 				/obj/item/tourniquet = 10,
 				/obj/item/tourniquet/advanced = 5,
@@ -85,6 +85,8 @@
 			"icon" = "pager",
 			"products" = list(
 				/obj/item/healthanalyzer = 5,
+				/obj/item/tissue_stimulator = 2,
+				/obj/item/field_medical/cardiac_pump = 2,
 				/obj/item/healthupgrade = 5,
 				/obj/item/reagent_containers/hypospray/safety = 3,
 				/obj/item/sensor_device = 2,
@@ -104,9 +106,9 @@
 	premium = list(
 		/obj/item/reagent_containers/applicator/brute = 5,
 		/obj/item/reagent_containers/applicator/burn = 5,
-		/obj/item/stack/medical/bruise_pack/extended = 5,
-		/obj/item/stack/medical/ointment/extended = 5,
-		/obj/item/stack/medical/suture/advanced = 5,
+		/obj/item/storage/box/field_kit/trauma/large = 5,
+		/obj/item/storage/box/field_kit/burn/large = 5,
+		/obj/item/storage/box/field_kit/suture/large = 5,
 		/obj/item/stack/medical/bruise_pack/military = 5,
 	)
 	contraband = list(
@@ -150,9 +152,9 @@
 	premium = list(
 		/obj/item/reagent_containers/applicator/brute = 5,
 		/obj/item/reagent_containers/applicator/burn = 5,
-		/obj/item/stack/medical/bruise_pack/extended = 5,
-		/obj/item/stack/medical/ointment/extended = 5,
-		/obj/item/stack/medical/suture/advanced = 5,
+		/obj/item/storage/box/field_kit/trauma/large = 5,
+		/obj/item/storage/box/field_kit/burn/large = 5,
+		/obj/item/storage/box/field_kit/suture/large = 5,
 		/obj/item/stack/medical/bruise_pack/military = 5,
 		/obj/item/gun/medbeam = 1,
 	)

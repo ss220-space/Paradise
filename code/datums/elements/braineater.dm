@@ -86,5 +86,5 @@
 	if(user.nutrition < NUTRITION_LEVEL_FULL - 10) // no fat zombies
 		user.set_nutrition(user.nutrition + 10)
 
-	user.heal_overall_damage(2, 2)
+	user.regenerate_tissue(2, 2)
 	return TRUE

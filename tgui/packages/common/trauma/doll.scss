@@ -1,0 +1,328 @@
+@use 'sass:list';
+@use 'sass:math';
+@use './pixels';
+
+// Layout coordinates are shared by the chat snapshot and the medical scanner.
+// Each limb is a separate, independently coloured polygon on a 36 x 84 grid.
+@mixin silhouette($vertices) {
+  $poly: ();
+  @each $xy in $vertices {
+    $x: math.percentage(math.div(list.nth($xy, 1), 36));
+    $y: math.percentage(math.div(list.nth($xy, 2), 84));
+    $poly: list.append($poly, $x $y, comma);
+  }
+  clip-path: polygon($poly);
+}
+
+.TraumaDoll {
+  container-type: inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 380px;
+  margin: 6px auto;
+  padding: 4px;
+  border: 1px solid #526678;
+  background: #101b28;
+  color: #dbe7f2;
+  white-space: normal;
+  text-align: center;
+  font: 12px/1.3 Arial, sans-serif;
+
+  &__body {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    --px: min(4px, 1.23cqw);
+    --size: clamp(16px, 9cqw, 26px);
+    --reach: min(38cqw, 123px);
+    background-color: #142333;
+    background-image: linear-gradient(#90a9ce0a 1px, transparent 1px),
+      linear-gradient(90deg, #90a9ce0a 1px, transparent 1px);
+    background-position: center;
+    background-size: 16px 16px;
+
+    &::before, &::after {
+      position: absolute;
+      top: 5px;
+      color: #99b4cc;
+      font: bold 11px monospace;
+    }
+    &::before { content: 'П'; left: 6px; }
+    &::after { content: 'Л'; right: 6px; }
+  }
+
+  &__part {
+    position: absolute;
+    top: calc(50% - 168px);
+    left: calc(50% - 18 * var(--px));
+    width: calc(36 * var(--px));
+    height: 336px;
+    background: #599fd7;
+
+    &.level--1 { background: #808ede; }
+    &.level--2 { background: #a979c8; }
+    &.level--3 { background: #cf62a0; }
+    &.level--4 { background: #e74869; }
+    &.level--5 { background: #ff303f; }
+    &.level---1 { background: #000; }
+
+    &.part--robotic {
+      background-image: repeating-linear-gradient(135deg, #aaad 0 2px, transparent 2px 6px);
+    }
+    // Keep the stripes parallel on the mirrored half of the silhouette.
+    &.part--robotic:is(.part--l_arm, .part--l_hand, .part--l_leg, .part--l_foot) {
+      background-image: repeating-linear-gradient(45deg, #aaad 0 2px, transparent 2px 6px);
+    }
+
+    &.part--head {
+      @include silhouette((15 1, 21 1, 21 2, 23 2, 23 4, 24 4, 24 9, 23 9, 23 11, 22 11, 22 12, 21 12, 21 13, 15 13, 15 12, 14 12, 14 11, 13 11, 13 9, 12 9, 12 4, 13 4, 13 2, 15 2));
+    }
+    &.part--chest {
+      @include silhouette((15 14, 21 14, 21 15, 26 15, 26 21, 25 21, 25 25, 24 25, 24 28, 12 28, 12 25, 11 25, 11 21, 10 21, 10 15, 15 15));
+    }
+    &.part--groin {
+      @include silhouette((12 29, 24 29, 24 32, 25 32, 25 38, 22 38, 22 39, 20 39, 20 40, 16 40, 16 39, 14 39, 14 38, 11 38, 11 32, 12 32));
+    }
+    &.part--l_arm, &.part--l_hand, &.part--l_leg, &.part--l_foot {
+      transform: scaleX(-1);
+    }
+    &.part--l_arm, &.part--r_arm {
+      @include silhouette((6 15, 9 15, 9 23, 8 23, 8 28, 7 28, 7 32, 6 32, 6 37, 5 37, 5 42, 1 42, 1 36, 2 36, 2 31, 3 31, 3 24, 4 24, 4 18, 5 18, 5 16, 6 16));
+    }
+    &.part--l_hand, &.part--r_hand {
+      @include silhouette((1 43, 5 43, 5 44, 6 44, 6 47, 5 47, 5 49, 4 49, 4 50, 1 50, 1 49, 0 49, 0 45, 1 45));
+    }
+    &.part--l_leg, &.part--r_leg {
+      @include silhouette((11 39, 14 39, 14 40, 16 40, 16 41, 17.5 41, 17.5 53, 17 53, 17 61, 16 61, 16 69, 15 69, 15 77, 11 77, 11 70, 10 70, 10 63, 11 63, 11 56, 10 56, 10 43, 11 43));
+    }
+    &.part--l_foot, &.part--r_foot {
+      @include silhouette((11 78, 16 78, 16 83, 8 83, 8 81, 9 81, 9 80, 10 80, 10 79, 11 79));
+    }
+    &.part--tail {
+      @include silhouette((11 36, 16 36, 16 41, 10 47, 9 54, 9 63, 12 68, 9 67, 6 63, 5 59, 6 50, 8 41));
+      z-index: -1;
+    }
+    &.part--wing {
+      @include silhouette((18 18, 9 6, 7 6, 4 3, 2 3, 3 6, 1 5, 2 10, 0 9, 3 15, 7 14, 14 22, 22 22, 29 14, 33 15, 36 9, 34 10, 35 5, 33 6, 34 3, 32 3, 29 6, 27 6));
+      z-index: -1;
+    }
+  }
+
+  &--unknown { --signal: #ccd3d9; --plate: #445362; }
+
+  .icon--unknown {
+    background-image: none;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font: bold calc(var(--size, 24px) - 6px) / 1 monospace;
+
+    &::after { content: '?'; }
+  }
+  &__point.icon--unknown { font-size: 12px; }
+
+  &--danger { --signal: #ff747b; --plate: #a5293a; }
+  &--warning { --signal: #ffd273; --plate: #ae791c; }
+  &--treated { --signal: #6de1a0; --plate: #206948; }
+
+  &__site {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --start: calc(50% + var(--x) * var(--px));
+    --end: calc(50% + var(--side) * var(--reach));
+    --from: calc(50% + var(--y));
+    --to: calc(50% + var(--row));
+    --bend: calc(50% + var(--side) * (var(--reach) - var(--size) / 2 - 6px));
+
+    // One leader per site, with a short horizontal landing at the icon.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: var(--signal);
+      clip-path: polygon(
+        var(--start) calc(var(--from) - 1px),
+        var(--bend) calc(var(--to) - 1px),
+        var(--end) calc(var(--to) - 1px),
+        var(--end) calc(var(--to) + 1px),
+        var(--bend) calc(var(--to) + 1px),
+        var(--start) calc(var(--from) + 1px)
+      );
+    }
+    &:hover::before { background: white; z-index: 2; }
+    // A growing link could intercept the next click on a neighbouring site.
+    &:hover > .TraumaDoll__point {
+      z-index: 4;
+      &:not(a) { scale: 1.35; }
+    }
+    .TraumaDoll__icon, a.TraumaDoll__icon {
+      position: absolute;
+      top: var(--to);
+      left: var(--end);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  &__point {
+    position: absolute;
+    left: var(--start);
+    top: var(--from);
+    translate: -50% -50%;
+    z-index: 3;
+    pointer-events: auto;
+    cursor: help;
+    width: min(12px, 4.4cqw);
+    height: 12px;
+    filter: drop-shadow(1px 0 #101829) drop-shadow(-1px 0 #101829)
+      drop-shadow(0 1px #101829) drop-shadow(0 -1px #101829);
+  }
+
+  &__icon {
+    display: inline-block;
+    position: relative;
+    box-sizing: border-box;
+    width: var(--size, 24px);
+    height: var(--size, 24px);
+    margin: 0;
+    padding: 0;
+    pointer-events: auto;
+    z-index: 5;
+    border-radius: 1px;
+    border: 1px solid var(--signal);
+    background: var(--plate);
+    box-shadow: 0 0 0 1px #09111c, inset 0 -2px #0003;
+    cursor: help;
+    &:hover { filter: brightness(1.23); }
+  }
+  a.TraumaDoll__point[href], a.TraumaDoll__icon[href] { cursor: pointer; }
+  a.TraumaDoll__icon.TraumaDoll--ready[href] {
+    outline: 2px solid white;
+    &:hover, &:focus-visible { outline-color: #77fffa; }
+  }
+  &__glyph { position: absolute; inset: 1px; pointer-events: none; }
+  &__badge {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    bottom: -2px;
+    right: -4px;
+    pointer-events: none;
+    background-color: #111e2a;
+    border: 1px solid var(--signal);
+  }
+  // Three icons per row in each margin. The centre and hitboxes stay separate
+  // even at narrow chat widths. Only the active injury draws a leader line.
+  &__region {
+    position: absolute;
+    left: calc(50% + var(--side) * var(--reach));
+    top: calc(50% + var(--row));
+    transform: translate(-50%, -50%);
+    width: 27cqw;
+    font: bold min(12px, 4.25cqw)/16px Arial, sans-serif;
+    color: #c6e3fa;
+    background: #233b51;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  @container (max-width: 315px) {
+    &__region {
+      font-size: 0;
+      &::before {
+        content: attr(data-short);
+        font-size: min(11px, 5cqw);
+      }
+    }
+  }
+
+  &--dense {
+    .TraumaDoll__body {
+      --size: clamp(12px, 6.5cqw, 23px);
+      --px: min(4px, 1.16cqw);
+      --reach: 35.5cqw;
+      &::before, &::after { display: none; }
+    }
+    .TraumaDoll__site {
+      --end: calc(50% + var(--side) * var(--reach) + var(--slot) * 8.5cqw);
+      --bend: var(--end);
+      &::before { display: none; }
+      &:is(:hover, :focus-within):has(.TraumaDoll__point) {
+        &::before { display: block; background: white; }
+        .TraumaDoll__point {
+          z-index: 4;
+          &:not(a) { scale: 1.8; }
+          outline: 1px solid white;
+          background-color: #102132;
+        }
+        .TraumaDoll__icon {
+          outline: 2px solid #77fffa;
+          filter: brightness(1.25);
+        }
+      }
+    }
+    .TraumaDoll__point {
+      width: min(8px, 3cqw);
+      height: 8px;
+    }
+    .TraumaDoll__body:has(.TraumaDoll__site:is(:hover, :focus-within))
+      .TraumaDoll__site:not(:hover, :focus-within) .TraumaDoll__point {
+      opacity: 0.28;
+    }
+    .TraumaDoll__badge {
+      box-sizing: border-box;
+      width: min(11px, 3.5cqw);
+      height: min(11px, 3.5cqw);
+      right: -3px;
+    }
+    a.TraumaDoll__icon.TraumaDoll--ready[href] { outline-width: 1px; }
+  }
+
+  &__extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    padding: 6px 0;
+  }
+  &__fallback { display: none; }
+}
+
+.TraumaDoll {
+  .TraumaDoll__part[href], [data-operable], [role='button'] {
+    cursor: pointer;
+  }
+  .TraumaDoll__part[href]:hover, .TraumaDoll__part[data-operable]:hover {
+    filter: brightness(1.3);
+  }
+  .TraumaDoll__icon.TraumaDoll--ready {
+    outline: 2px solid white;
+  }
+  .TraumaDoll__window {
+    display: block;
+    padding: 5px;
+    margin-top: 4px;
+    color: #b7eeff;
+    background: #25415a;
+    text-decoration: none;
+  }
+}
+
+.TraumaTip {
+  position: fixed;
+  z-index: 2147483646;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(290px, calc(100vw - 12px));
+  padding: 9px 11px;
+  color: #dce8f4;
+  background: #0c1928;
+  border: 1px solid #6c90aa;
+  box-shadow: 0 3px 12px #0009;
+  font: 13px/1.35 Arial, sans-serif;
+  overflow-wrap: anywhere;
+  strong { display: block; color: #fff; margin-bottom: 3px; }
+}

@@ -196,7 +196,7 @@
 				return
 			var/mob/living/living = target
 			if(ishuman(living))
-				living.heal_overall_damage(30, 30, affect_robotic = TRUE)
+				living.regenerate_tissue(30, 30, affect_robotic = TRUE)
 			else if(isanimal(living))
 				var/mob/living/simple_animal/M = living
 				if(M.health < M.maxHealth)
@@ -1519,9 +1519,9 @@
 	if(ismarauder(clocker))
 		if(!heal_marauders)
 			return
-		clocker.heal_overall_damage(100)
+		clocker.regenerate_tissue(100)
 		return
-	clocker.heal_overall_damage(heal, heal, affect_robotic = robo_affect_heal)
+	clocker.regenerate_tissue(heal, heal, affect_robotic = robo_affect_heal)
 	if(!can_adv_heal)
 		return
 	clocker.reagents?.add_reagent(/datum/reagent/medicine/epinephrine, 5)

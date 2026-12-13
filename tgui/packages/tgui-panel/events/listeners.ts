@@ -3,6 +3,7 @@ import { EventBus } from 'tgui-core/eventbus';
 import { loadDonations } from 'tgui-panel/donations/handlers';
 import { playMusic, stopMusic } from '../audio/handlers';
 import { chatMessage } from '../chat/handlers';
+import { updateTraumaDoll } from '../chat/traumaDoll';
 import { pingReply, pingSoft } from '../ping/handlers';
 import {
   handleTelemetryData,
@@ -36,6 +37,7 @@ const listeners = {
   'audio/stopMusic': stopMusic,
   'donations/load_data': loadDonations,
   'chat/message': chatMessage,
+  'chat/trauma': updateTraumaDoll,
   'player/set': playerSet,
   'ping/reply': pingReply,
   'ping/soft': pingSoft,

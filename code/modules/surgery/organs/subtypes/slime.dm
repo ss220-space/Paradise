@@ -37,7 +37,7 @@
 		PREPOSITIONAL = "лёгких слаймолюда",
 	)
 
-/obj/item/organ/internal/lungs/slime/check_breath(datum/gas_mixture/breath, mob/living/carbon/human/breather_slime)
+/obj/item/organ/internal/lungs/slime/check_breath(datum/gas_mixture/breath, mob/living/carbon/human/breather_slime, assisted = FALSE)
 	. = ..()
 	if(breath?.moles[/datum/gas/plasma])
 		var/plasma_pp = breath.get_breath_partial_pressure(breath.moles[/datum/gas/plasma])

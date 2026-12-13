@@ -341,7 +341,7 @@ structure_check() searches for nearby cultist structures required for the invoca
 			var/burndamage = convertee.getFireLoss()
 			if(brutedamage || burndamage) // If the convertee is injured
 				// Heal 90% of all damage, including robotic limbs
-				H.heal_overall_damage(brutedamage * 0.9, burndamage * 0.9, affect_robotic = TRUE)
+				H.regenerate_tissue(brutedamage * 0.9, burndamage * 0.9, affect_robotic = TRUE)
 				if(ismachineperson(H))
 					H.visible_message(
 						span_warning("A dark force repairs [convertee]!"),

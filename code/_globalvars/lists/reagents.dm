@@ -55,7 +55,7 @@ GLOBAL_LIST_INIT(safe_chem_list, list( \
 	/datum/reagent/medicine/mitocholide, /datum/reagent/medicine/rezadone
 ))
 
-GLOBAL_LIST_INIT(safe_chem_applicator_list, list(/datum/reagent/medicine/silver_sulfadiazine, /datum/reagent/medicine/styptic_powder, /datum/reagent/medicine/synthflesh))
+GLOBAL_LIST_INIT(safe_chem_applicator_list, list(/datum/reagent/medicine/silver_sulfadiazine, /datum/reagent/medicine/styptic_powder, /datum/reagent/medicine/synthflesh, /datum/reagent/medicine/healing_membrane))
 
 GLOBAL_LIST_INIT(borer_reagents, list( \
 	/datum/reagent/medicine/charcoal, /datum/reagent/medicine/epinephrine, /datum/reagent/medicine/salbutamol, /datum/reagent/medicine/mannitol, /datum/reagent/capulettium_plus,

@@ -42,8 +42,9 @@
 /datum/skill/research/robotics
 	id = "research.robotics"
 	name = "Робототехника"
-	desc = "Влияет на скорость постройки мехов и печати их запчастей, а так же на работу с проводами роботов и киборгов."
-	duration_mod_names = list(MECH_CONSTRUCT_DURATION_MOD, PROTOLATHE_RESOURCE_MOD)
+	desc = "Влияет на скорость постройки мехов и печати их запчастей, работу с проводами роботов и киборгов, скорость и успешность операций на КПБ и протезах."
+	duration_mod_names = list(MECH_CONSTRUCT_DURATION_MOD, PROTOLATHE_RESOURCE_MOD, ROBOTICS_REPAIR_DURATION_MOD)
+	quality_mod_names = list(ROBOTICS_REPAIR_SUCCESS_MOD)
 	skills_mods = alist(
 		MECH_CONSTRUCT_RAND_BUILD_PROB = alist(
 			SKILL_LEVEL_NONE = 0.5,

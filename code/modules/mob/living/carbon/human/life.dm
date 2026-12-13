@@ -4,7 +4,13 @@
 	if(HAS_TRAIT(src, TRAIT_NO_TRANSFORM))
 		return
 
-	. = ..()
+	var/obj/structure/bed/medical_stasis/bed = buckled
+	if(istype(bed))
+		if(!bed.advance_life_clock())
+			return stat != DEAD
+		times_fired = life_tick + 1
+
+	. = ..(seconds, times_fired)
 
 	if(QDELETED(src))
 		return FALSE
@@ -33,7 +39,7 @@
 
 	if(stat == DEAD)
 		handle_decay()
-		if(isnucleation(src))
+		if(isnucleation(src) && !uses_crystal_trauma())
 			dna.species.handle_death(FALSE, src)
 
 	//Update our name based on whether our face is obscured/disfigured
@@ -105,7 +111,7 @@
 	else if(!vision || vision.is_traumatized())	// Vision organs cut out or broken? Permablind.
 		SetEyeBlind(4 SECONDS)
 
-	if(getBrainLoss() >= 60 && stat != DEAD)
+	if(getBrainLoss() >= 60 && stat != DEAD && !uses_machine_trauma())
 		if(prob(3))
 			var/list/s1 = list(
 				"Я [pick("ПОНИ","ЯЩЕР","ТАЯРА","КОТЁНОК","ВУЛЬП","ДРАСК","ПТИЧКА","ВОКСИК","МАШИНА","БОЕВОЙ МЕХ","РАКЕТА")] [pick("НЬЕЕЕЕЕЕЕЕЕЕ","СКРЭЭЭЭЭЭЭЭЭ","МЯУ","НЯ~","РАВР","ГАВ-ГАВ","ХИССССС","ВРУУУМ-ВРУУУУМ","ПИУ-ПИУ","ЧУ-ЧУ")]!",
@@ -164,6 +170,11 @@
 					emote("drool")
 
 /mob/living/carbon/human/breathe()
+	// A ventilator breath has already passed through the lungs. Do not inhale a second time.
+	if(ventilator_tank_active && world.time - last_assisted_breath < 6 SECONDS)
+		return
+	if(uses_field_trauma() && has_clonepod_support())
+		return
 	if(uses_field_trauma() && !field_respiratory_rate())
 		if(isobj(loc))
 			var/obj/enclosure = loc
@@ -453,6 +464,11 @@
 			for(var/mod in hunger_mods)
 				hunger_rate *= mod
 
+			if(uses_machine_trauma())
+				var/obj/item/organ/internal/cell/cell = get_organ_slot(INTERNAL_ORGAN_HEART)
+				hunger_rate *= istype(cell) ? cell.power_drain_multiplier() : 0
+			if(recovering_organs)
+				hunger_rate *= ORGAN_RECOVERY_HUNGER_MULTIPLIER
 			adjust_nutrition(-hunger_rate)
 
 		if(nutrition > NUTRITION_LEVEL_FULL)
@@ -499,11 +515,19 @@
 	return 0
 
 /mob/living/carbon/human/handle_critical_condition()
+	if(uses_machine_trauma())
+		return
 	if(HAS_TRAIT(src, TRAIT_GODMODE))
 		return 0
 
+	if(uses_crystal_trauma())
+		var/obj/item/organ/internal/core = get_organ_slot(INTERNAL_ORGAN_STRANGE_CRYSTAL)
+		if(getBrainLoss() >= 120 || !core || core.is_dead())
+			death()
+		return
+
 	if(uses_field_trauma())
-		if(getBrainLoss() >= 120)
+		if(field_brain_dead())
 			death()
 		return
 
@@ -589,13 +613,21 @@
 
 		if(healths)
 			var/field_profile = uses_field_trauma()
-			var/health_amount = field_profile ? maxHealth * (1 - field_condition_band() * 0.25) : get_perceived_trauma(shock_reduction)
+			var/crystal_profile = uses_crystal_trauma()
+			var/machine_profile = uses_machine_trauma()
+			var/health_amount = health
+			var/condition_band
+			if(field_profile)
+				condition_band = field_condition_band()
+				health_amount = maxHealth * (1 - condition_band * 0.25)
+			else if(!crystal_profile && !machine_profile)
+				health_amount = get_perceived_trauma(shock_reduction)
 			var/living_hud = ..(health_amount)
 			var/atom/movable/screen/healths/indicator = healths
 			if(istype(indicator))
-				indicator.show_field_skull(field_profile && !HAS_TRAIT(src, TRAIT_FAKEDEATH) && field_brain_dead())
-				indicator.name = field_profile ? field_condition_text() : initial(indicator.name)
-			if(field_profile && (undergoing_cardiac_arrest() || HAS_TRAIT(src, TRAIT_FAKEDEATH)))
+				indicator.show_field_skull((field_profile || crystal_profile || machine_profile) && !HAS_TRAIT(src, TRAIT_FAKEDEATH) && field_brain_dead())
+				indicator.name = field_profile ? field_condition_text(condition_band) : initial(indicator.name)
+			if((field_profile && (undergoing_cardiac_arrest() || HAS_TRAIT(src, TRAIT_FAKEDEATH))) || (machine_profile && ipc_shutdown_reason()))
 				healths.icon_state = "health7"
 			if(living_hud)
 				switch(hal_screwyhud)
@@ -609,13 +641,25 @@
 		if(healthdoll)
 			update_pain_doll(shock_reduction)
 
-		if(uses_field_trauma() ? can_succumb() : (health <= HEALTH_THRESHOLD_CRIT && get_perceived_trauma(shock_reduction) < 0))
+		if(uses_field_trauma())
+			if(can_succumb())
+				throw_alert("succumb", /atom/movable/screen/alert/succumb/cardiac_arrest)
+			else
+				clear_alert("succumb")
+		else if(!uses_machine_trauma() && health <= HEALTH_THRESHOLD_CRIT && get_perceived_trauma(shock_reduction) < 0)
 			throw_alert("succumb", /atom/movable/screen/alert/succumb)
 		else
 			clear_alert("succumb")
 
 /mob/living/carbon/human/proc/update_pain_doll(reduction = shock_reduction())
 	var/list/new_overlays = list()
+	var/crystal_trauma = uses_crystal_trauma()
+	healthdoll.name = crystal_trauma ? "Целостность кристаллического тела" : initial(healthdoll.name)
+	healthdoll.desc = crystal_trauma ? "Цвет показывает глубину трещин. Самая тёмная отметка означает разрушение участка. Нажмите, чтобы осмотреть себя." : initial(healthdoll.desc)
+	var/ipc = uses_machine_trauma()
+	if(ipc)
+		healthdoll.name = "Состояние шасси"
+		healthdoll.desc = "Цвет показывает повреждения обшивки и внутренних модулей. Самая тёмная отметка означает отказ привода, потерю датчика или отключение шасси."
 	healthdoll.icon_state = "healthdoll_DEAD"
 	if(stat == DEAD)
 		var/obj/item/organ/external/tail/tail = get_organ(BODY_ZONE_TAIL)
@@ -630,7 +674,12 @@
 				zone = part.dna.species.tail
 			else if(istype(part, /obj/item/organ/external/wing) && part.dna?.species?.wing)
 				zone = part.dna.species.wing
-			new_overlays += "[zone][part.pain_doll_level(sensitivity, field_profile)]"
+			new_overlays += "[zone][ipc ? part.ipc_doll_level() : (crystal_trauma ? part.crystal_crack_level() : part.pain_doll_level(sensitivity, field_profile))]"
+			if(part.is_robotic())
+				var/mutable_appearance/hatch = healthdoll.robotic_hatch(zone)
+				if(hatch)
+					new_overlays += hatch
+				continue
 			if(!HAS_TRAIT(src, TRAIT_NO_BLOOD) && SSblood.external_bleed_rate(part, field_profile, part.has_assisted_pressure()) > 0)
 				new_overlays += "[zone]_b"
 
@@ -643,13 +692,14 @@
 	for(var/obj/item/organ/external/bodypart as anything in bodyparts)
 		for(var/obj/item/thing in bodypart.embedded_objects)
 			if(istype(thing, /obj/item/embedded/lodged_bullet))
-				if(!HAS_TRAIT(src, TRAIT_STASIS))
+				if(bodypart.can_signal_pain() && !HAS_TRAIT(src, TRAIT_STASIS))
 					var/obj/item/embedded/lodged_bullet/bullet = thing
 					bullet.irritate(src, bodypart)
 				continue
 			if(prob(thing.embedded_pain_chance))
 				apply_damage(thing.w_class * thing.embedded_pain_multiplier, def_zone = bodypart)
-				to_chat(src, span_userdanger("[DECLENT_RU_CAP(thing, NOMINATIVE)] в ваш[GEND_EM_EI_EM_IH(bodypart)] [GLOB.body_zone[bodypart.limb_zone][PREPOSITIONAL]] причиняет боль!"))
+				if(bodypart.can_signal_pain() && has_pain())
+					to_chat(src, span_userdanger("[DECLENT_RU_CAP(thing, NOMINATIVE)] в ваш[GEND_EM_EI_EM_IH(bodypart)] [GLOB.body_zone[bodypart.limb_zone][PREPOSITIONAL]] причиняет боль!"))
 
 			if(prob(thing.embedded_fall_chance))
 				bodypart.remove_embedded_object(thing)
@@ -840,11 +890,12 @@
 			pulse = PULSE_NONE
 			if(!heart.beating && stat != DEAD)
 				return TRUE
-			return heart.Stop(stat == DEAD ? FIELD_RHYTHM_ASYSTOLE : FIELD_RHYTHM_FIBRILLATION)
-		if(heart.is_dead() || stat == DEAD || blood_volume <= BLOOD_VOLUME_SURVIVE)
+			return heart.Stop((stat == DEAD || heart.is_robotic()) ? FIELD_RHYTHM_ASYSTOLE : FIELD_RHYTHM_FIBRILLATION)
+		if(heart.is_dead() || stat == DEAD || field_circulating_volume() <= BLOOD_VOLUME_SURVIVE || (heart.is_robotic() && !heart.field_function()))
 			return FALSE
 		if(!heart.beating)
 			cardiac_debt = 0
+			cardiac_warning_stage = 0
 			heart.Restart()
 		pulse = handle_pulse(0)
 		return TRUE

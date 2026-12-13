@@ -31,7 +31,7 @@
 
 
 /**
- * Attach a new surgery initiating element.
+ * Configure the surgery initiator.
  *
  * Arguments:
  * * forced_surgery - (optional) the surgery that will be started when the parent is used on a mob.
@@ -44,6 +44,7 @@
 	src.forced_surgery = forced_surgery
 
 /datum/component/surgery_initiator/Destroy(force, silent)
+	unregister_signals()
 	last_user_ref = null
 	surgery_target_ref = null
 
@@ -51,34 +52,41 @@
 
 /datum/component/surgery_initiator/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_ITEM_ATTACK, PROC_REF(initiate_surgery_moment))
-	RegisterSignal(parent, COMSIG_ATOM_UPDATE_SHARPNESS, PROC_REF(on_parent_sharpness_change))
+	if(istype(parent, /obj/item/scalpel) || istype(parent, /obj/item/screwdriver))
+		RegisterSignal(parent, COMSIG_ITEM_INTERACTING_WITH_ATOM_SECONDARY, PROC_REF(on_secondary_interaction))
+	if(type == /datum/component/surgery_initiator && !forced_surgery)
+		RegisterSignal(parent, COMSIG_ATOM_UPDATE_SHARPNESS, PROC_REF(on_parent_sharpness_change))
 	ADD_TRAIT(parent, TRAIT_SURGERY_INITIATOR, UNIQUE_TRAIT_SOURCE(src))
 
 /datum/component/surgery_initiator/UnregisterFromParent()
-	UnregisterSignal(parent, COMSIG_ITEM_ATTACK)
-	UnregisterSignal(parent, COMSIG_ATOM_UPDATE_SHARPNESS)
+	UnregisterSignal(parent, list(COMSIG_ITEM_ATTACK, COMSIG_ITEM_INTERACTING_WITH_ATOM_SECONDARY, COMSIG_ATOM_UPDATE_SHARPNESS))
 	unregister_signals()
 	REMOVE_TRAIT(parent, TRAIT_SURGERY_INITIATOR, UNIQUE_TRAIT_SOURCE(src))
 
 /datum/component/surgery_initiator/proc/unregister_signals()
 	var/mob/living/last_user = last_user_ref?.resolve()
-	if(!isnull(last_user_ref))
+	if(last_user)
 		UnregisterSignal(last_user, COMSIG_MOB_SELECTED_ZONE_SET)
 
 	var/mob/living/surgery_target = surgery_target_ref?.resolve()
-	if(!isnull(surgery_target_ref))
+	if(surgery_target)
 		UnregisterSignal(surgery_target, COMSIG_MOB_SURGERY_STARTED)
 
-/// Keep tabs on the attached item's sharpness.
-/// This component gets added in atoms when they're made sharp as well.
 /datum/component/surgery_initiator/proc/on_parent_sharpness_change(datum/source)
 	SIGNAL_HANDLER  // COMSIG_ATOM_UPDATE_SHARPNESS
-	var/obj/item/tool = source
+	var/obj/tool = source
 	if(!tool.sharp)
-		tool.RemoveElement(/datum/component/surgery_initiator)
+		qdel(src)
 
-/// Does the surgery initiation.
-/datum/component/surgery_initiator/proc/initiate_surgery_moment(datum/source, atom/target, mob/user)
+/datum/component/surgery_initiator/proc/on_secondary_interaction(obj/item/source, mob/living/user, atom/target, list/modifiers)
+	SIGNAL_HANDLER
+	if(istype(source, /obj/item/screwdriver) && !ishuman(target))
+		return NONE
+	if(initiate_surgery_moment(source, target, user, modifiers, user.zone_selected) & COMPONENT_CANCEL_ATTACK_CHAIN)
+		return ITEM_INTERACT_SUCCESS
+	return NONE
+
+/datum/component/surgery_initiator/proc/initiate_surgery_moment(datum/source, atom/target, mob/user, list/modifiers, def_zone)
 	SIGNAL_HANDLER	// COMSIG_ITEM_ATTACK
 	if(!isliving(target))
 		return
@@ -89,7 +97,7 @@
 		return
 	if(!can_start_anywhere && !on_operable_surface(L))
 		return
-	if(iscarbon(target))
+	if(iscarbon(target) && !ishuman(target))
 		var/mob/living/carbon/C = target
 		var/obj/item/organ/external/affected = C.get_organ(user.zone_selected)
 		if(affected)
@@ -105,8 +113,13 @@
 	// This signal is actually part of the attack chain, so it needs to return COMPONENT_CANCEL_ATTACK_CHAIN to stop it
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
-/// Meat and potatoes of starting surgery.
 /datum/component/surgery_initiator/proc/do_initiate_surgery_moment(mob/living/target, mob/user)
+	if(ishuman(target))
+		var/mob/living/carbon/human/patient = target
+		if(!patient.use_surgical_tool(user, parent))
+			user.balloon_alert(user, "нет подходящего действия в этой зоне!")
+		return
+
 	var/datum/surgery/current_surgery
 
 	// Check if we've already got a surgery on our target zone
@@ -115,6 +128,10 @@
 		if(surgeryloop.location == user.zone_selected)
 			current_surgery = surgeryloop
 			break
+
+	if(istype(current_surgery, /datum/surgery/open_access))
+		current_surgery.next_step(user, target)
+		return
 
 	if(!isnull(current_surgery) && !current_surgery.step_in_progress)
 		var/datum/surgery_step/current_step = current_surgery.get_surgery_step()
@@ -130,8 +147,6 @@
 
 	var/list/available_surgeries = get_available_surgeries(user, target)
 
-	var/datum/surgery/procedure
-
 	if(!length(available_surgeries))
 		if(target.body_position == LYING_DOWN)
 			user.balloon_alert(user, "нет доступных операций!")
@@ -139,25 +154,16 @@
 			user.balloon_alert(user, "цель не лежит!")
 		return
 
-	// if we have a surgery that should be performed regardless with this item,
-	// make sure it's available to be done
-	if(forced_surgery)
-		for(var/datum/surgery/S in available_surgeries)
-			if(istype(S, forced_surgery))
-				procedure = S
-				break
-		try_choose_surgery(user, target, procedure)
-		return
-
-	unregister_signals()
-
-	last_user_ref = WEAKREF(user)
-	surgery_target_ref = WEAKREF(target)
-
-	RegisterSignal(user, COMSIG_MOB_SELECTED_ZONE_SET, PROC_REF(on_set_selected_zone))
-	RegisterSignal(target, COMSIG_MOB_SURGERY_STARTED, PROC_REF(on_mob_surgery_started))
-
-	ui_interact(user)
+	// Non-humanoid patients have their own anatomy. Never queue a procedure for an unrelated tool.
+	for(var/datum/surgery/possible as anything in available_surgeries)
+		var/datum/surgery_step/first = possible.get_surgery_step()
+		var/valid = first?.is_valid_tool(user, parent)
+		qdel(first)
+		if(valid)
+			var/datum/surgery/started = try_choose_surgery(user, target, possible)
+			started?.next_step(user, target)
+			return
+	user.balloon_alert(user, "инструмент не подходит!")
 
 /datum/component/surgery_initiator/proc/get_available_surgeries(mob/user, mob/living/target)
 	var/list/available_surgeries = list()
@@ -270,7 +276,7 @@
 /datum/component/surgery_initiator/proc/on_mob_surgery_started(mob/source, datum/surgery/surgery, surgery_location)
 	SIGNAL_HANDLER
 
-	var/mob/living/last_user = last_user_ref.resolve()
+	var/mob/living/last_user = last_user_ref?.resolve()
 
 	if(surgery_location != last_user.zone_selected)
 		return
@@ -341,6 +347,7 @@
 	show_starting_message(user, target, procedure)
 
 	log_attack(user, target, "operated on (OPERATION TYPE: [procedure.name]) (TARGET AREA: [selected_zone])")
+	return procedure
 
 /datum/component/surgery_initiator/proc/surgery_needs_exposure(datum/surgery/surgery, mob/living/target, selected_zone)
 	return !surgery.ignore_clothes && !get_location_accessible(target, selected_zone)
@@ -377,7 +384,7 @@
 		return .
 
 	var/mob/user = usr
-	var/mob/living/surgery_target = surgery_target_ref.resolve()
+	var/mob/living/surgery_target = surgery_target_ref?.resolve()
 
 	if(isnull(surgery_target))
 		return TRUE
@@ -420,7 +427,7 @@
 	)
 
 /datum/component/surgery_initiator/ui_data(mob/user)
-	var/mob/living/surgery_target = surgery_target_ref.resolve()
+	var/mob/living/surgery_target = surgery_target_ref?.resolve()
 
 	var/list/surgeries = list()
 	if(!isnull(surgery_target))
@@ -463,7 +470,20 @@
 /datum/component/surgery_initiator/limb
 	can_cancel = FALSE  // don't let a leg cancel a surgery
 
-/datum/component/surgery_initiator/limb/initiate_surgery_moment(datum/source, atom/target, mob/user)
+/datum/component/surgery_initiator/limb/RegisterWithParent()
+	..()
+	if(isexternalorgan(parent))
+		RegisterSignal(parent, COMSIG_EXTERNAL_ORGAN_ROBOTIZED, PROC_REF(on_robotized))
+
+/datum/component/surgery_initiator/limb/UnregisterFromParent()
+	UnregisterSignal(parent, COMSIG_EXTERNAL_ORGAN_ROBOTIZED)
+	return ..()
+
+/datum/component/surgery_initiator/limb/proc/on_robotized(obj/item/organ/external/source)
+	SIGNAL_HANDLER
+	forced_surgery = /datum/surgery/reattach_synth
+
+/datum/component/surgery_initiator/limb/initiate_surgery_moment(datum/source, atom/target, mob/user, list/modifiers, def_zone)
 	var/old_forced = forced_surgery
 	var/old_anywhere = can_start_anywhere
 	if(target == user && ismachineperson(user) && isexternalorgan(source))

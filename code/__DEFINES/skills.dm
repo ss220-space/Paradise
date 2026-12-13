@@ -175,6 +175,9 @@ GLOBAL_LIST_INIT(skill_upgrade_prices_discount, alist(
 #define MECH_CONSTRUCT_RAND_BUILD_PROB "mech_construct_rand_build_prob"
 /// Construction duration modifier for mech construct skill
 #define MECH_CONSTRUCT_DURATION_MOD "mech_construct_duration_mod"
+/// Service speed and success for synthetic parts.
+#define ROBOTICS_REPAIR_DURATION_MOD "robotics_repair_duration_mod"
+#define ROBOTICS_REPAIR_SUCCESS_MOD "robotics_repair_success_mod"
 /// Protolathe сhance to print a random item from the category
 #define PROTOLATHE_RAND_BUILD_PROB "protolathe_rand_build_prob"
 /// Protolathe item creation duration modifier

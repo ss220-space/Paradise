@@ -78,5 +78,5 @@
 	parent.user.adjustHealth(-0.3)
 
 	if(parent.user.host && parent.user.host.stat != DEAD)
-		parent.user.host.heal_overall_damage(0.4, 0.4)
+		parent.user.host.regenerate_tissue(0.4, 0.4)
 		parent.user.add_chemicals(0.3)

@@ -13,6 +13,7 @@
 GLOBAL_LIST_EMPTY(slime_actions)
 
 /datum/species/slime
+	supports_field_trauma = TRUE
 	name = SPECIES_SLIMEPERSON
 	name_plural = "Slime People"
 	ru_genitive = "слаймолюда"

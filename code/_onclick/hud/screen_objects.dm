@@ -838,7 +838,22 @@
 	name = "health doll"
 	icon_state = "healthdoll_DEAD"
 	screen_loc = ui_healthdoll
-	var/list/cached_healthdoll_overlays = list() // List of icon states (strings) for overlays
+	var/list/cached_healthdoll_overlays = list()
+
+/// Cache one transparent hatch per silhouette. Pain, wear and bleeding stay separate overlays.
+/atom/movable/screen/healthdoll/proc/robotic_hatch(zone)
+	var/static/list/hatches = list()
+	if(isnull(hatches[zone]))
+		if(!icon_exists(icon, "[zone]0"))
+			hatches[zone] = FALSE
+			return
+		var/icon/stripe = icon(icon, "[zone]0")
+		for(var/y in 1 to stripe.Height())
+			for(var/x in 1 to stripe.Width())
+				if(stripe.GetPixel(x, y))
+					stripe.DrawBox((x + y) % 3 ? null : "#a5a5a5cc", x, y, x, y)
+		hatches[zone] = mutable_appearance(stripe)
+	return hatches[zone]
 
 /atom/movable/screen/healthdoll/Click()
 	if(ishuman(usr) && !usr.is_dead())
@@ -849,8 +864,8 @@
 	var/filtered = FALSE //so we don't repeatedly create the mask of the mob every update
 
 /atom/movable/screen/healthdoll/pain
-	name = "Карта боли"
-	desc = "Цвет показывает силу боли. Капли крови отмечают наружное кровотечение. Нажмите, чтобы осмотреть себя."
+	name = "Анализ здоровья"
+	desc = "Анализирует здоровье."
 
 /atom/movable/screen/component_button
 	mouse_over_pointer = MOUSE_HAND_POINTER

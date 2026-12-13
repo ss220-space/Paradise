@@ -46,6 +46,9 @@
 	)
 	affected.open = ORGAN_ORGANIC_ENCASED_OPEN
 	affected.owner.add_bleeding_bodypart(affected)
+	if(istype(surgery, /datum/surgery/open_access))
+		var/datum/surgery/open_access/access = surgery
+		access.surgical_fracture = !affected.has_fracture()
 	affected.fracture(silent = TRUE)
 	return SURGERY_STEP_CONTINUE
 

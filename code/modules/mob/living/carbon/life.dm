@@ -9,7 +9,7 @@
 		update_damage_hud()
 
 	if(stat != DEAD)
-		handle_organs()
+		handle_organs(seconds)
 
 	//stuff in the stomach
 	if(LAZYLEN(stomach_contents))
@@ -50,7 +50,11 @@
 		if(heart.damage > heart.min_broken_damage)
 			next_breath--
 
-	if((SSmobs.times_fired % next_breath) == 0 || failed_last_breath)
+	var/breath_tick = SSmobs.times_fired
+	if(ishuman(src) && istype(buckled, /obj/structure/bed/medical_stasis))
+		var/mob/living/carbon/human/patient = src
+		breath_tick = patient.life_tick + 1
+	if((breath_tick % next_breath) == 0 || failed_last_breath)
 		var/datum/milla_safe/carbon_breathe/milla = new()
 		milla.invoke_async(src, seconds_per_tick)//Breathe per 4 ticks if healthy, down to 2 if our lungs or heart are damaged, unless suffocating
 		/*
@@ -571,8 +575,10 @@
 	// To differentiate between no internals and active, but empty internals.
 	return . || FALSE
 
-/mob/living/carbon/proc/handle_organs()
+/mob/living/carbon/proc/handle_organs(seconds = 2)
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)
+		if(organ.donor_blood_group)
+			organ.advance_rejection(seconds)
 		organ.on_life()
 
 /mob/living/carbon/handle_chemicals_in_body()
@@ -695,10 +701,12 @@
 			else
 				clear_fullscreen("oxy")
 
-		//Fire and Brute damage overlay (BSSR)
-		var/percent_damage = (getBruteLoss() + getFireLoss() + damageoverlaytemp)/(maxHealth/100)
-		damageoverlaytemp = 0 // We do this so we can detect if someone hits us or not.
-		if(percent_damage - shock_reduction > 0)
+		// The field model already applied analgesia to systemic pain.
+		var/mob/living/carbon/human/patient = src
+		var/field_pain = istype(patient) && patient.uses_field_trauma()
+		var/percent_damage = field_pain ? patient.systemic_pain : (getBruteLoss() + getFireLoss() + damageoverlaytemp)/(maxHealth/100)
+		damageoverlaytemp = 0
+		if(!HAS_TRAIT(src, TRAIT_NO_PAIN_HUD) && percent_damage > (field_pain ? 0 : shock_reduction))
 			var/severity = 0
 			switch(percent_damage)
 				if(5 to 15) severity = 1

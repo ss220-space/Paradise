@@ -219,7 +219,7 @@
 	if(tox)
 		. |= heal_damage_type(tox, TOX, FALSE)
 	if(oxy)
-		. |= heal_damage_type(oxy, OXY, FALSE)
+		. |= relieve_hypoxia(abs(oxy), FALSE)
 	if(clone)
 		. |= heal_damage_type(clone, CLONE, FALSE)
 	if(stamina)

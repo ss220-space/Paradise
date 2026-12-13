@@ -167,9 +167,9 @@
 			new /obj/effect/temp_visual/heal(get_turf(L), "#960000")
 
 			if(ishuman(L))
-				L.heal_overall_damage(10, 10, affect_robotic = TRUE)
+				L.regenerate_tissue(10, 10, affect_robotic = TRUE)
 			if(isrobot(L))
-				L.heal_overall_damage(5, 5)
+				L.regenerate_tissue(5, 5)
 
 			else if(isanimal(L))
 				var/mob/living/simple_animal/M = L
@@ -350,7 +350,7 @@
 		target.Weaken(20 SECONDS)
 	else // just a living non-clocker civil
 		to_chat(target, span_clocklarge("<b>\"You belong to me now.\"</b>"))
-		target.heal_overall_damage(50, 50)
+		target.regenerate_tissue(50, 50)
 		if(isgolem(target))
 			target.mind.wipe_memory()
 			target.set_species(/datum/species/golem/clockwork)

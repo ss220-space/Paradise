@@ -250,6 +250,9 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 	new /obj/effect/decal/cleanable/blood/gibs/clock(get_turf(src))
 	qdel(src)
 
+/obj/machinery/bodyscanner/ui_assets(mob/user)
+	return list(get_asset_datum(/datum/asset/simple/trauma_doll))
+
 /obj/machinery/bodyscanner/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -265,6 +268,8 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 	var/occupantData[0]
 	if(occupant)
 		occupantData["name"] = occupant.name
+		occupantData["traumaDoll"] = occupant.inspection_data(user, TRAUMA_SCAN_FULL, TRUE, occupantData)
+		occupantData["summary"] = occupant.inspection_summary(TRUE, TRUE, occupantData)
 		occupantData["stat"] = occupant.stat
 		occupantData["health"] = occupant.health
 		occupantData["maxHealth"] = occupant.maxHealth
@@ -395,6 +400,12 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 
 	. = TRUE
 	switch(action)
+		if("output", "window", "treat")
+			if(!occupant || !ishuman(usr) || !usr.Adjacent(src) || usr.incapacitated)
+				return FALSE
+			if(action == "treat")
+				return occupant.treat_from_doll(usr, params["part"], params["target"], TRAUMA_SCAN_FULL)
+			occupant.show_trauma_report(usr, action == "window")
 		if("ejectify")
 			eject()
 		if("print_p")
@@ -440,7 +451,12 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 				t1 = "без сознания"
 			else
 				t1 = "мертв[GEND_A_O_Y(occupant)]"
-		dat += "[occupant.health > 50 ? "<font color='blue'>" : "<font color='red'>"]\tПроцентная оценка состояния: [occupant.health]%, [t1]</font><br>"
+		if(occupant.uses_field_trauma())
+			dat += "[html_encode(occupant.inspection_summary(TRUE, TRUE))]<br>"
+			for(var/finding in occupant.field_trauma_report())
+				dat += "[html_encode(finding)]<br>"
+		else
+			dat += "[occupant.health > 50 ? "<font color='blue'>" : "<font color='red'>"]\tПроцентная оценка состояния: [occupant.health]%, [t1]</font><br>"
 
 		var/found_disease = FALSE
 		for(var/thing in occupant.diseases)
@@ -453,17 +469,18 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 			dat += "<font color='red'>У пациента выявлено заболевание</font><br>"
 
 		var/extra_font = null
-		extra_font = (occupant.getBruteLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
-		dat += "[extra_font]\t-Механические повреждения: [occupant.getBruteLoss()]</font><br>"
+		if(!occupant.uses_field_trauma())
+			extra_font = (occupant.getBruteLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
+			dat += "[extra_font]\t-Механические повреждения: [occupant.getBruteLoss()]</font><br>"
 
-		extra_font = (occupant.getOxyLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
-		dat += "[extra_font]\t-Удушье: [occupant.getOxyLoss()]</font><br>"
+			extra_font = (occupant.getOxyLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
+			dat += "[extra_font]\t-Удушье: [occupant.getOxyLoss()]</font><br>"
 
-		extra_font = (occupant.getToxLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
-		dat += "[extra_font]\t-Отравление: [occupant.getToxLoss()]</font><br>"
+			extra_font = (occupant.getToxLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
+			dat += "[extra_font]\t-Отравление: [occupant.getToxLoss()]</font><br>"
 
-		extra_font = (occupant.getFireLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
-		dat += "[extra_font]\t-Термические повреждения: [occupant.getFireLoss()]</font><br>"
+			extra_font = (occupant.getFireLoss() < 60 ? "<font color='blue'>" : "<font color='red'>")
+			dat += "[extra_font]\t-Термические повреждения: [occupant.getFireLoss()]</font><br>"
 
 		extra_font = (occupant.getCloneLoss() < 1 ?"<font color='blue'>" : "<font color='red'>")
 		dat += "[extra_font]\tГенетические повреждения: [occupant.getCloneLoss()]<br>"

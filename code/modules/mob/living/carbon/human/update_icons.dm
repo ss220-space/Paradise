@@ -102,6 +102,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 //DAMAGE OVERLAYS
 //constructs damage icon for each organ from mask * damage field and saves it in our overlays_ lists
 /mob/living/carbon/human/UpdateDamageIcon()
+	SEND_SIGNAL(src, COMSIG_HUMAN_SURFACE_CHANGED)
 	// first check whether something actually changed about damage appearance
 	var/damage_appearance = ""
 
@@ -1313,7 +1314,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 		remove_overlay(SSD_LAYER)
 
 /mob/living/carbon/human/update_unconscious_overlay()
-	if(stat == UNCONSCIOUS && !HAS_TRAIT(src, TRAIT_FAKEDEATH))
+	if(stat == UNCONSCIOUS && !HAS_TRAIT(src, TRAIT_FAKEDEATH) && !(uses_field_trauma() && undergoing_cardiac_arrest()))
 		var/mutable_appearance/sleep_effect = mutable_appearance('icons/effects/effects.dmi', "sleep", -SLEEP_LAYER, appearance_flags = KEEP_APART|RESET_TRANSFORM|RESET_COLOR)
 		sleep_effect.pixel_z = 8
 		overlays_standing[SLEEP_LAYER] = sleep_effect

@@ -928,3 +928,11 @@
 	materials = list(MAT_METAL = 1000, MAT_GLASS = 6000)
 	build_path = /obj/item/bonegel
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
+
+/datum/design/tissue_stimulator
+	id = "tissue_stimulator"
+	req_tech = list(RESEARCH_TREE_BIOTECH = 3, RESEARCH_TREE_MAGNETS = 2)
+	build_type = PROTOLATHE
+	materials = list(MAT_METAL = 2500, MAT_GLASS = 1500, MAT_SILVER = 500)
+	build_path = /obj/item/gun/medbeam
+	category = list(PROTOLATHE_CATEGORY_MEDICAL)

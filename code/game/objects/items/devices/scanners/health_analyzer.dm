@@ -46,6 +46,7 @@
 
 /obj/item/healthanalyzer/attack(mob/living/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
 	add_fingerprint(user)
+	scanned = null
 	scan_title = "Сканирование: [target]"
 	scan_data = medical_scan_action(user, target, src, mode, advanced)
 	show_results(user)
@@ -80,6 +81,13 @@
 	P.header += "<center><b>[scan_title]</b></center><br>"
 	P.header += "<b>Время сканирования:</b> [station_time_timestamp()]<br><br>"
 	P.header += "<hr>"
+
+	if(scan_data["status"] == "MACHINE")
+		P.header += "[scan_data["fieldStatus"]]<br>"
+		for(var/finding in scan_data["traumaFindings"])
+			P.header += "[finding]<br>"
+		finish_print(P, user)
+		return
 
 	if(scan_data["status"] == 2)
 		P.header += "Состояние: [span_color(scan_data["fieldStatus"] || "Смерть", "red")]<br>"
@@ -155,14 +163,14 @@
 	if(!isnull(scan_data["flowPressure"]))
 		P.header += "Перфузионное давление: [scan_data["flowPressure"]]% нормы.<br>"
 		if(!isnull(scan_data["ventilation"]))
-			P.header += "Вентиляция: [scan_data["ventilation"]]% нормы. Насыщение крови кислородом: [isnull(scan_data["saturation"]) ? "нет сигнала" : "[scan_data["saturation"]]%"].<br>"
+			P.header += "Вентиляция: [scan_data["ventilation"]]% нормы. [scan_data["saturationLabel"] || "Насыщение крови кислородом"]: [isnull(scan_data["saturation"]) ? "нет сигнала" : "[scan_data["saturation"]]%"].<br>"
 		if(!isnull(scan_data["respiratoryRate"]))
 			P.header += "Самостоятельное дыхание: [scan_data["respiratoryRate"]] в мин.<br>"
 		if(scan_data["ecg"])
 			P.header += "ЭКГ: [scan_data["ecg"]].<br>"
 		if(scan_data["metabolism"])
 			P.header += "Газообмен и обмен веществ: [scan_data["metabolism"]].<br>"
-		P.header += "Доставка кислорода: [scan_data["oxygenDelivery"]]% нормы.<br>"
+		P.header += "[scan_data["deliveryLabel"] || "Доставка кислорода"]: [scan_data["oxygenDelivery"]]% нормы.<br>"
 	for(var/finding in scan_data["traumaFindings"])
 		P.header += "[finding]<br>"
 	if(scan_data["bleedingList"])
@@ -234,7 +242,7 @@
 
 	if(scan_data["brainDamage"] == ORGAN_STATUS_LESS)
 		P.header += "[span_color("<b>Мозг не обнаружен.</b>", "#d82020")]<br>"
-	else if(scan_data["brainDamage"] >= 100)
+	else if(scan_data["brainDead"])
 		P.header += "[span_color("<b>Мозг мёртв.</b>", "#d82020")]<br>"
 	else if(scan_data["brainDamage"] >= 60)
 		P.header += "[span_color("<b>Обнаружено серьёзное повреждение мозга.</b>", "#d82020")]<br>"
@@ -252,6 +260,9 @@
 	if(scan_data["insurance"])
 		P.header += "Текущее количество очков страховки: [scan_data["insurance"]].<br>"
 
+	finish_print(P, user)
+
+/obj/item/healthanalyzer/proc/finish_print(obj/item/paper/P, mob/living/user)
 	P.info += "<br><br><b>Заметки:</b><br>"
 
 	if(in_range(user, src))
@@ -273,21 +284,50 @@
 		else
 			. += span_notice("Нужно подойти ближе, чтобы прочесть содержмое.")
 
+/obj/item/healthanalyzer/ui_assets(mob/user)
+	return list(get_asset_datum(/datum/asset/simple/trauma_doll))
+
 /obj/item/healthanalyzer/ui_interact(mob/user, datum/tgui/ui = null)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "Healthanalyzer")
 		ui.open()
 
+/mob/living/carbon/human/proc/show_trauma_report(mob/user, window_only, advanced = TRUE, clinical = TRAUMA_SCAN_FULL)
+	if(window_only)
+		external_trauma_doll(user, clinical, advanced, TRUE)
+	else
+		to_chat(user, boxed_message("<b>[html_encode(name)]</b> · [inspection_summary(clinical, advanced)]<br>[external_trauma_doll(user, clinical, advanced)]"))
+
+/obj/item/healthanalyzer/proc/live_subject(mob/user)
+	var/mob/living/carbon/human/person = scanned
+	if(!scan_data || !istype(person) || QDELETED(person) || !ishuman(user) || user.incapacitated || !user.Adjacent(src) || !user.Adjacent(person) || !person.IsReachableBy(user))
+		return
+	return person
+
 /obj/item/healthanalyzer/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return
 
 	switch(action)
+		if("output", "window", "treat")
+			var/mob/living/carbon/human/person = live_subject(usr)
+			if(!person)
+				if(action == "output" && scan_data?["traumaDoll"] && ishuman(scanned))
+					var/mob/living/carbon/human/previous = scanned
+					to_chat(usr, boxed_message("Сохранённый снимок · [html_encode(scan_title)]<br>[previous.render_trauma_card(scan_data["traumaDoll"])]"))
+				else
+					balloon_alert(usr, "подойдите к пациенту!")
+				return TRUE
+			if(action == "treat")
+				return person.treat_from_doll(usr, params["part"], params["target"], TRAUMA_SCAN_MEDICAL)
+			person.show_trauma_report(usr, action == "window", advanced, TRAUMA_SCAN_MEDICAL)
+			return TRUE
 		if("clear")
 			to_chat(usr, "Вы очистили буфер данных [declent_ru(ACCUSATIVE)].")
 			scan_data = null
 			scan_title = null
+			scanned = null
 		if("localize")
 			to_chat(usr, "Вы переключили локализацию повреждений [declent_ru(ACCUSATIVE)].")
 			toggle_mode()
@@ -309,7 +349,9 @@
 	data["advanced"] = advanced
 	data["scan_title"] = scan_title
 	data["theme"] = theme
-	data["scan_data"] = scan_data
+	var/mob/living/carbon/human/person = live_subject(user)
+	data["live"] = !!person
+	data["scan_data"] = person ? medical_scan_results(person, mode, advanced, user, interactive = TRUE) : scan_data
 
 	return data
 
@@ -328,7 +370,7 @@
 		data["status"] = "FLOOR"
 		return data
 
-	if(!ishuman(target) || ismachineperson(target))
+	if(!ishuman(target))
 		var/list/data = list()
 		data["status"] = "ERROR"
 		return data
@@ -371,41 +413,69 @@
 	scanner.scanned = scan_subject
 	return data
 
-// Scan data to TGUI
-/mob/living/carbon/human/proc/field_scan_vitals(advanced)
+/proc/add_metabolic_finding(list/findings, list/chart, zone, symbol, description)
+	findings += description
+	if(chart)
+		trauma_mark(chart, zone, symbol, description)
+
+/mob/living/carbon/human/proc/field_scan_vitals(advanced, list/chart)
 	var/masked = HAS_TRAIT(src, TRAIT_FAKEDEATH)
-	var/pressure = masked ? 0 : round(100 * field_perfusion_pressure())
+	var/flow = masked ? 0 : effective_blood_flow()
+	var/pressure = masked ? 0 : round(100 * field_perfusion_pressure(flow))
 	var/list/vitals = list(
 		"flowPressure" = pressure,
-		"ventilation" = masked ? 0 : round(100 * field_ventilation()),
-		"respiratoryRate" = masked ? 0 : field_respiratory_rate(),
-		"saturation" = pressure ? round(100 * field_saturation()) : null,
-		"oxygenDelivery" = masked ? 0 : round(100 * oxygen_delivery()),
+		"oxygenDelivery" = masked ? 0 : round(100 * oxygen_delivery(flow)),
+		"deliveryLabel" = "Снабжение тканей",
 	)
+	var/obj/item/organ/internal/lungs/native_lungs = dna.species.has_organ[INTERNAL_ORGAN_LUNGS]
+	if(native_lungs)
+		var/obj/item/organ/internal/lungs/lungs = get_organ_slot(INTERNAL_ORGAN_LUNGS)
+		vitals["ventilation"] = masked ? 0 : round(100 * field_ventilation())
+		vitals["respiratoryRate"] = masked ? 0 : field_respiratory_rate()
+		vitals["saturation"] = pressure ? round(100 * field_saturation()) : null
+		if(lungs ? lungs.safe_plasma_min : initial(native_lungs.safe_plasma_min))
+			vitals["saturationLabel"] = "Насыщение плазмой"
+			vitals["deliveryLabel"] = "Доставка плазмы"
+		else if(lungs ? lungs.safe_nitro_min : initial(native_lungs.safe_nitro_min))
+			vitals["saturationLabel"] = "Насыщение азотом"
+			vitals["deliveryLabel"] = "Доставка азота"
+		else
+			vitals["saturationLabel"] = "Насыщение кислородом"
+			vitals["deliveryLabel"] = "Доставка кислорода"
 	if(advanced)
 		var/rate = field_electrical_rate(reading = TRUE)
+		vitals["cardiacAdvice"] = field_cardiac_guidance()
 		vitals["ecg"] = "[field_rhythm_description()][rate ? ", [rate] комплексов/мин" : ""]"
+		if(chart && (rate < 60 || rate > 100 || undergoing_cardiac_arrest()))
+			trauma_mark(chart, BODY_ZONE_CHEST, "rhythm", vitals["cardiacAdvice"] ? "[vitals["ecg"]] · [vitals["cardiacAdvice"]]" : vitals["ecg"])
 		if(pressure)
 			var/list/findings = list()
 			var/metabolites = reagents.get_reagent_amount(/datum/reagent/toxic_metabolites)
 			if(metabolites >= 5)
-				findings += "токсичные метаболиты в крови ([round(metabolites, 0.1)] ед.)"
+				add_metabolic_finding(findings, chart, "general", "toxin", "токсичные метаболиты ([round(metabolites, 0.1)] ед.)")
 			if(retained_co2 < -0.15)
-				findings += "CO₂ снижен"
+				add_metabolic_finding(findings, chart, BODY_ZONE_CHEST, "hypocapnia", "CO₂ снижен")
 			else if(retained_co2 > 0.35)
-				findings += "CO₂ повышен"
+				add_metabolic_finding(findings, chart, BODY_ZONE_CHEST, "hypercapnia", "CO₂ повышен")
 			if(metabolic_acid_load > 0.25)
-				findings += metabolic_acid_load > 0.65 ? "выраженный метаболический ацидоз" : "метаболический ацидоз"
-			if(field_organ_function(INTERNAL_ORGAN_KIDNEYS) < 0.35)
-				findings += "почечная недостаточность"
+				add_metabolic_finding(findings, chart, "general", "acidosis", metabolic_acid_load > 0.65 ? "выраженный метаболический ацидоз" : "метаболический ацидоз")
+			if(dna.species.has_organ[INTERNAL_ORGAN_KIDNEYS] && field_organ_function(INTERNAL_ORGAN_KIDNEYS) < 0.35)
+				add_metabolic_finding(findings, chart, BODY_ZONE_PRECISE_GROIN, "kidneys", "почечная недостаточность")
 			if(field_clotting_capacity() < 0.35)
-				findings += "печёночная недостаточность"
+				add_metabolic_finding(findings, chart, BODY_ZONE_PRECISE_GROIN, "liver", "печёночная недостаточность")
 			vitals["metabolism"] = length(findings) ? findings.Join(", ") : "в пределах нормы"
 	return vitals
 
-/proc/medical_scan_results(mob/living/M, mode = 1, advanced = FALSE, mob/user)
+/proc/medical_scan_results(mob/living/M, mode = 1, advanced = FALSE, mob/user, interactive = FALSE)
 	var/mob/living/carbon/human/H = M
 	var/list/data = list()
+	var/list/chart = H.clinical_trauma_chart(TRAUMA_SCAN_MEDICAL)
+	if(ismachineperson(H))
+		data["status"] = "MACHINE"
+		data["fieldStatus"] = H.inspection_summary(TRAUMA_SCAN_MEDICAL, advanced)
+		data["traumaFindings"] = H.field_trauma_report(chart)
+		data["traumaDoll"] = H.trauma_doll_data(chart, interactive ? user : null, TRAUMA_SCAN_MEDICAL)
+		return data
 	var/DNR = !H.ghost_can_reenter()
 	if(HAS_TRAIT(H, TRAIT_FAKEDEATH))
 		data["status"] = 2
@@ -416,10 +486,11 @@
 	if(H.uses_field_trauma())
 		data["fieldStatus"] = H.field_condition_text()
 		data["pulse_status"] = H.handle_pulse(0)
-		var/list/vitals = H.field_scan_vitals(advanced)
+		var/list/vitals = H.field_scan_vitals(advanced, chart)
 		for(var/key in vitals)
 			data[key] = vitals[key]
-		data["traumaFindings"] = H.field_trauma_report()
+	data["traumaFindings"] = H.field_trauma_report(chart)
+	data["traumaDoll"] = H.trauma_doll_data(chart, interactive ? user : null, TRAUMA_SCAN_MEDICAL)
 
 	if(H.timeofdeath)
 		data["timeofdeath"] = "[station_time_timestamp("hh:mm:ss", H.timeofdeath)]"
@@ -478,6 +549,8 @@
 		var/list/damageLocalization = list()
 		if(length(damaged) > 0)
 			for(var/obj/item/organ/external/org as anything in damaged)
+				if(org.is_robotic())
+					continue
 				damageLocalization += list(list(
 					name = "[org.name]",
 					burn = "[org.burn_dam]",
@@ -553,6 +626,7 @@
 
 	if(H.get_int_organ(/obj/item/organ/internal/brain))
 		data["brainDamage"] = H.getBrainLoss()
+		data["brainDead"] = H.uses_field_trauma() ? H.field_brain_dead() : H.getBrainLoss() >= 100
 	else
 		data["brainDamage"] = ORGAN_STATUS_LESS
 
@@ -561,7 +635,7 @@
 	var/list/bleedingList = list()
 	for(var/name in H.bodyparts_by_name)
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
-		if(!bodypart)
+		if(!bodypart || bodypart.is_robotic())
 			continue
 		var/limb = bodypart.declent_ru_base(PREPOSITIONAL)
 		if(bodypart.has_fracture())
@@ -590,13 +664,13 @@
 
 	for(var/name in H.bodyparts_by_name)
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
-		if(!bodypart)
+		if(!bodypart || bodypart.is_robotic())
 			continue
 		if(bodypart.has_fracture())
 			data["extraFacture"] = TRUE
 			break
 	for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
-		if(bodypart.has_internal_bleeding())
+		if(!bodypart.is_robotic() && bodypart.has_internal_bleeding())
 			data["extraBleeding"] = TRUE
 			break
 
@@ -621,8 +695,7 @@
 // This is the output to the chat
 /proc/healthscan(mob/user, mob/living/target, mode = 1, advanced = FALSE, tochat = TRUE)
 	var/list/scan_data = list()
-	if(!ishuman(target) || ismachineperson(target))
-		//these sensors are designed for organic life
+	if(!ishuman(target))
 		scan_data += "Состояние: [span_danger("ОШИБКА")]"
 		scan_data += "Тип повреждений: [span_color("Удушье", "#0080ff")]/[span_color("Отравление", "green")]/[span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]"
 		scan_data += "Уровень повреждений: [span_color("?", "#0080ff")] - [span_color("?", "green")] - [span_color("?", "#FF8000")] - [span_color("?", "red")]"
@@ -634,6 +707,9 @@
 		return
 
 	var/mob/living/carbon/human/H = target
+	if(ismachineperson(H))
+		H.show_trauma_report(user, FALSE, advanced, TRAUMA_SCAN_MEDICAL)
+		return
 	var/fake_oxy = max(rand(1,40), H.getOxyLoss(), (300 - (H.getToxLoss() + H.getFireLoss() + H.getBruteLoss())))
 	var/OX = H.getOxyLoss() > 50	?	"<b>[H.getOxyLoss()]</b>"		: H.getOxyLoss()
 	var/TX = H.getToxLoss() > 50	?	"<b>[H.getToxLoss()]</b>"		: H.getToxLoss()
@@ -674,6 +750,8 @@
 		scan_data += "Локализация повреждений, [span_color("Терм.", "#FF8000")]/[span_color("Мех.", "red")]:"
 		if(length(damaged) > 0)
 			for(var/obj/item/organ/external/org as anything in damaged)
+				if(org.is_robotic())
+					continue
 				scan_data += "&emsp;[span_notice(capitalize(org.name))]: [(org.burn_dam > 0) ? "[span_color("[org.burn_dam]", "#FF8000")]" : "[span_color("0", "#FF8000")]"] - [(org.brute_dam > 0) ? "[span_color("[org.brute_dam]", "red")]" : "[span_color("0", "red")]"]"
 	if(advanced)
 		if(H.reagents)
@@ -726,7 +804,7 @@
 		scan_data += span_warning("Обнаружены отклонения в работе мозга.")
 
 	if(H.get_int_organ(/obj/item/organ/internal/brain))
-		if(H.getBrainLoss() >= 100)
+		if(H.uses_field_trauma() ? H.field_brain_dead() : H.getBrainLoss() >= 100)
 			scan_data += span_warning("Мозг мёртв.")
 		else if(H.getBrainLoss() >= 60)
 			scan_data += span_warning("Обнаружено серьёзное повреждение мозга.")
@@ -739,7 +817,7 @@
 
 	for(var/name in H.bodyparts_by_name)
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
-		if(!bodypart)
+		if(!bodypart || bodypart.is_robotic())
 			continue
 		if(bodypart.has_fracture())
 			var/list/check_list = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
@@ -750,7 +828,7 @@
 
 	for(var/name in H.bodyparts_by_name)
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
-		if(!bodypart)
+		if(!bodypart || bodypart.is_robotic())
 			continue
 		if(bodypart.surface_bleeding() > 0)
 			var/bleed_stat = ""
@@ -765,13 +843,13 @@
 			scan_data += span_warning("Обнаружено [bleed_stat]кровотечение в [bodypart.declent_ru(PREPOSITIONAL)].")
 	for(var/name in H.bodyparts_by_name)
 		var/obj/item/organ/external/bodypart = H.bodyparts_by_name[name]
-		if(!bodypart)
+		if(!bodypart || bodypart.is_robotic())
 			continue
 		if(bodypart.has_fracture())
 			scan_data += span_warning("Обнаружены переломы. Локализация невозможна.")
 			break
 	for(var/obj/item/organ/external/bodypart as anything in H.bodyparts)
-		if(bodypart.has_internal_bleeding())
+		if(!bodypart.is_robotic() && bodypart.has_internal_bleeding())
 			scan_data += span_warning("Обнаружено внутреннее кровотечение. Локализация невозможна.")
 			break
 	var/current_blood_type = H.get_blood_type()
@@ -815,14 +893,17 @@
 
 	if(H.uses_field_trauma())
 		var/list/vitals = H.field_scan_vitals(advanced)
-		var/saturation = isnull(vitals["saturation"]) ? "нет сигнала" : "[vitals["saturation"]]%"
-		scan_data += "Самостоятельное дыхание: [vitals["respiratoryRate"]] в мин. Вентиляция: [vitals["ventilation"]]% нормы. Насыщение крови кислородом: [saturation]."
-		scan_data += "Перфузионное давление: [vitals["flowPressure"]]% нормы. Доставка кислорода: [vitals["oxygenDelivery"]]% нормы."
+		if(!isnull(vitals["ventilation"]))
+			var/saturation = isnull(vitals["saturation"]) ? "нет сигнала" : "[vitals["saturation"]]%"
+			scan_data += "Самостоятельное дыхание: [vitals["respiratoryRate"]] в мин. Вентиляция: [vitals["ventilation"]]% нормы. [vitals["saturationLabel"]]: [saturation]."
+		scan_data += "Перфузионное давление: [vitals["flowPressure"]]% нормы. [vitals["deliveryLabel"]]: [vitals["oxygenDelivery"]]% нормы."
 		if(vitals["ecg"])
 			scan_data += "ЭКГ: [vitals["ecg"]]."
+		if(vitals["cardiacAdvice"])
+			scan_data += vitals["cardiacAdvice"]
 		if(vitals["metabolism"])
 			scan_data += "Газообмен и обмен веществ: [vitals["metabolism"]]."
-		scan_data += H.field_trauma_report()
+		scan_data += H.field_trauma_report(H.clinical_trauma_chart(isobserver(user) ? TRUE : TRAUMA_SCAN_MEDICAL))
 	var/pulse_color = (H.pulse == PULSE_NORM ? "#0080ff" : "red")
 	var/pulse_text = "[H.get_pulse(GETPULSE_TOOL)] уд/мин."
 	scan_data += "Пульс: [span_color(pulse_text, pulse_color)]"

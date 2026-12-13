@@ -1,5 +1,8 @@
 // /mob/living/carbon signals
 
+/// An external injury or manual pressure changed. The numerical damage overlay may still be the same.
+#define COMSIG_HUMAN_SURFACE_CHANGED "human_surface_changed"
+
 ///from base of mob/living/carbon/soundbang_act(): (list(intensity))
 #define COMSIG_CARBON_SOUNDBANG "carbon_soundbang"
 ///from /item/organ/proc/Insert() (/obj/item/organ/)

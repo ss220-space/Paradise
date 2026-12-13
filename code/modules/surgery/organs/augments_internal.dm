@@ -717,7 +717,7 @@
 	if(cooldown > world.time || owner.suiciding) // don't heal while you're in cooldown!
 		return
 	if(reviving)
-		if(owner.health <= HEALTH_THRESHOLD_CRIT)
+		if(owner.medical_crisis(HEALTH_THRESHOLD_CRIT))
 			addtimer(CALLBACK(src, PROC_REF(heal)), 30)
 		else
 			reviving = FALSE
@@ -727,7 +727,7 @@
 	reviving = TRUE
 
 /obj/item/organ/internal/cyberimp/chest/reviver/proc/heal()
-	if(QDELETED(owner))
+	if(QDELETED(owner) || owner.stat == DEAD || !owner.medical_crisis() || is_dead())
 		return
 	var/heal_brute = 0
 	var/heal_burn = 0
@@ -742,10 +742,12 @@
 	if(prob(40) && owner.getToxLoss())
 		heal_tox += 1
 		revive_cost += 50
-	if(prob(90) && owner.getOxyLoss())
+	if(prob(90) && owner.medical_hypoxia(1))
 		heal_oxy += 3
 		revive_cost += 5
-	owner.heal_damages(heal_brute, heal_burn, heal_tox, heal_oxy)
+	owner.heal_damages(heal_brute, heal_burn, heal_tox)
+	if(heal_oxy)
+		owner.relieve_hypoxia(heal_oxy)
 
 /obj/item/organ/internal/cyberimp/chest/reviver/emp_act(severity)
 	. = ..()
@@ -827,6 +829,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/exoframe
 	name = "Exoframe"
+	armor = list()
 	desc = "Несущая опора, выполняющая роль \"скелета\" в конструкции гуманоидных роботов. Стандартная модель, не отличающаяся выдающимися характеристиками."
 	implant_color = "#3a3a3aff"
 	implant_overlay = null
@@ -836,12 +839,19 @@
 	var/id = "EXO_DEFAULT"
 	var/given_health = 0
 	var/repair_time = 1 SECONDS
-	var/list/traits_added
+	var/list/traits_added = list()
 	var/strength_gain = 1
 	var/internal_emp_damage = 1
 	var/external_emp_damage = 1
 	var/low_pressure_hazard = HAZARD_LOW_PRESSURE
 	var/low_pressure_warning = WARNING_LOW_PRESSURE
+
+/obj/item/organ/internal/cyberimp/chest/exoframe/proc/plating_readout()
+	return "Ближний бой — [armor.melee], пули — [armor.bullet], лазеры — [armor.laser], поглощение — [armor.absorption]%."
+
+/obj/item/organ/internal/cyberimp/chest/exoframe/examine(mob/user)
+	. = ..()
+	. += span_notice(plating_readout())
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/get_ru_names()
 	return alist(
@@ -854,6 +864,9 @@
 	)
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/insert(mob/living/carbon/human/target)
+	. = ..()
+	if(!.)
+		return
 	if(!crit_fail)
 		target.add_traits(traits_added, UNIQUE_TRAIT_SOURCE(src))
 		target.maxHealth += given_health
@@ -864,9 +877,10 @@
 	target.emp_damage_multiplier_external = external_emp_damage
 	target.emp_damage_multiplier_internal = internal_emp_damage
 	SEND_SIGNAL(target, COMSIG_STRENGTH_LEVEL_UP, strength_gain)
-	return ..()
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/remove(mob/living/carbon/human/target)
+	if(!owner || target != owner)
+		return
 	if(!crit_fail)
 		target.remove_traits(traits_added, UNIQUE_TRAIT_SOURCE(src))
 		target.health -= given_health
@@ -901,7 +915,9 @@
 	damage = 1
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/surgeryize()
-	if(crit_fail && owner)
+	if(!crit_fail)
+		return
+	if(owner)
 		to_chat(owner, span_notice("Приводы вашего экзоскелета вновь активны."))
 	crit_fail = FALSE
 
@@ -917,6 +933,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/reinforced
 	name = "Reinforced exoframe"
+	armor = list(MELEE = 20, BULLET = 20, LASER = 20, ABSORPTION = 0)
 	desc = "Несущая опора, выполняющая роль \"скелета\" в конструкции гуманоидных роботов. Укреплённая модель, способная выдержать больше повреждений."
 	id = "EXO_REINFORCED"
 	icon_state = "exoframe_reinforced"
@@ -937,6 +954,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/industrial
 	name = "Industrial exoframe"
+	armor = list(MELEE = 10, BULLET = 5, LASER = 5, ABSORPTION = 0)
 	desc = "Несущая опора, выполняющая роль \"скелета\" в конструкции гуманоидных роботов. Промышленная модель, созданная специально для работ в открытом космосе."
 	id = "EXO_INDUSTRIAL"
 	icon_state = "exoframe_industrial"
@@ -958,6 +976,7 @@
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/combat
 	name = "Combat exoframe"
+	armor = list(MELEE = 40, BULLET = 40, LASER = 40, ABSORPTION = 30)
 	desc = "Несущая опора, выполняющая роль \"скелета\" в конструкции гуманоидных роботов. Облегченная модель из пластитанового сплава с повышенной прочностью конструкции."
 	id = "EXO_COMBAT"
 	icon_state = "exoframe_combat"
@@ -983,11 +1002,13 @@
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/combat/insert(mob/living/carbon/human/target)
 	. = ..()
-	if(.)
+	if(. && !crit_fail)
 		ADD_TRAIT(target, TRAIT_COMBAT_EXOFRAME_EMP_SHIELD, UNIQUE_TRAIT_SOURCE(src))
 	return .
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/combat/remove(mob/living/carbon/human/target)
+	if(!owner || target != owner)
+		return
 	if(active)
 		ui_action_click()
 	REMOVE_TRAIT(target, TRAIT_COMBAT_EXOFRAME_EMP_SHIELD, UNIQUE_TRAIT_SOURCE(src))
@@ -1010,15 +1031,15 @@
 	return .
 
 /obj/item/organ/internal/cyberimp/chest/exoframe/combat/ui_action_click(mob/user, datum/action/action, leftclick)
-	if(crit_fail)
-		owner.balloon_alert(owner, "каркас не отвечает!")
-		return
-
 	if(active)
 		to_chat(owner, span_notice("Ваши движения замедляются!"))
 		owner.remove_movespeed_modifier(/datum/movespeed_modifier/increaserun)
 		owner.dna.species.hunger_drain_mod /= 4
 		active = FALSE
+		return
+
+	if(crit_fail)
+		owner.balloon_alert(owner, "каркас не отвечает!")
 		return
 
 	to_chat(owner, span_notice("Ваши движения ускоряются!"))

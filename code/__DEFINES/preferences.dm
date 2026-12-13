@@ -225,6 +225,7 @@
 
 // Exoframes (machines only)
 #define PREF_EXOFRAME_REINFORCED "EXO_REINFORCED"
+#define PREF_EXOFRAME_NONE "EXO_NONE"
 #define PREF_EXOFRAME_INDUSTRIAL "EXO_INDUSTRIAL"
 
 /// Anonymous player display label

@@ -118,7 +118,7 @@
 		for(var/obj/item/organ/external/affecting as anything in H.bodyparts)
 			var/brute_was = affecting.brute_dam
 			var/burn_was = affecting.burn_dam
-			update_damage_icon |= affecting.heal_damage(heal_amt, heal_amt, updating_health = FALSE)
+			update_damage_icon |= affecting.regenerate_local_tissue(heal_amt, heal_amt)
 			if(affecting.brute_dam != brute_was || affecting.burn_dam != burn_was)
 				should_update_health = TRUE
 		if(should_update_health)

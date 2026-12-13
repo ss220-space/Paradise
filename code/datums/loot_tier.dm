@@ -807,7 +807,7 @@
 		/obj/item/storage/firstaid/fire,
 		list(
 			/obj/item/storage/firstaid/regular,
-			/obj/item/stack/medical/suture,
+			/obj/item/storage/box/field_kit/suture,
 		),
 		/obj/item/storage/firstaid/toxin,
 		/obj/item/storage/firstaid/doctor/mining_medic,
@@ -819,7 +819,7 @@
 		/obj/item/storage/firstaid/ertm,
 		list(
 			/obj/item/storage/firstaid/ancient,
-			/obj/item/stack/medical/suture,
+			/obj/item/storage/box/field_kit/suture,
 		),
 		/obj/item/storage/firstaid/surgery,
 		list(
@@ -835,7 +835,7 @@
 		/obj/item/reagent_containers/cup/bottle/potassium_iodide,
 		list(
 			/obj/item/stack/medical/bruise_pack/military,
-			/obj/item/stack/medical/suture/advanced,
+			/obj/item/storage/box/field_kit/suture/large,
 		),
 		/obj/item/reagent_containers/cup/bottle/abductor/rezadone,
 		list(

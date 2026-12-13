@@ -334,107 +334,19 @@
 			human_src.w_uniform.add_fingerprint(shaker)
 
 /mob/living/carbon/proc/check_self_for_injuries()
-	var/mob/living/carbon/human/human_src = src
 	visible_message(span_notice("[name] осматрива[PLUR_ET_YUT(src)] себя."),
 					span_notice("Вы осматриваете себя на наличие травм."))
-
-	var/list/status_list = list()
-
-	var/list/missing = list(
-		BODY_ZONE_CHEST,
-		BODY_ZONE_HEAD,
-		BODY_ZONE_L_ARM,
-		BODY_ZONE_R_ARM,
-		BODY_ZONE_L_LEG,
-		BODY_ZONE_R_LEG,
-		BODY_ZONE_PRECISE_L_HAND,
-		BODY_ZONE_PRECISE_R_HAND,
-		BODY_ZONE_PRECISE_L_FOOT,
-		BODY_ZONE_PRECISE_R_FOOT,
-	)
-
-	var/static/list/ignore_fracture_zones = list(
-		BODY_ZONE_HEAD,
-		BODY_ZONE_CHEST,
-		BODY_ZONE_PRECISE_GROIN,
-	)
-
-	for(var/obj/item/organ/external/bodypart as anything in human_src.bodyparts)
-		missing -= bodypart.limb_zone
-		var/list/part_statuses = list()
-		var/brutedamage = bodypart.brute_dam
-		var/burndamage = bodypart.burn_dam
-
-		if(brutedamage > 0)
-			if(brutedamage < 20)
-				part_statuses += "ушиблен[GEND_A_O_Y(bodypart)]"
-			else if(brutedamage < 40)
-				part_statuses += "побит[GEND_A_O_Y(bodypart)]"
-			else
-				part_statuses += "искалечен[GEND_A_O_Y(bodypart)]"
-
-		if(burndamage > 0)
-			if(burndamage < 10)
-				part_statuses += "покрыт[GEND_A_O_Y(bodypart)] волдырями"
-			else if(burndamage < 40)
-				part_statuses += "обожен[GEND_A_O_Y(bodypart)]"
-			else
-				part_statuses += "сло[PLUR_IT_YAT(bodypart)]ся кусками обожжённой плоти"
-
-		if(bodypart.has_fracture())
-			if(!(bodypart.limb_zone in ignore_fracture_zones))
-				if(bodypart.is_splinted())
-					part_statuses += "зафиксирован[GEND_A_O_Y(bodypart)] шиной"
-				else
-					part_statuses += "сломан[GEND_A_O_Y(bodypart)]"
-
-		if(bodypart.surface_bleeding() > 0)
-			var/suppressed = bodypart.surface_bleeding() <= bodypart.bleedsuppress
-			if(suppressed)
-				part_statuses += "перевязан[GEND_A_O_Y(bodypart)] чем-то окровавленным"
-			else if(bodypart.has_arterial_bleeding())
-				part_statuses += "из н[GEND_HIS_HER(bodypart)] хлещет кровь"
-			else if(bodypart.has_heavy_bleeding())
-				part_statuses += "обильно кровоточ[PLUR_IT_AT(bodypart)]"
-			else
-				part_statuses += "кровоточ[PLUR_IT_AT(bodypart)]"
-		else if(bodypart.bleedsuppress > 0)
-			part_statuses += "перевязан[GEND_A_O_Y(bodypart)]"
-
-		if(bodypart.status & ORGAN_MUTATED)
-			part_statuses = list("выгляд[PLUR_IT_YAT(bodypart)] неестественно")
-
-		var/msg
-		if(!length(part_statuses))
-			msg = span_notice("Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)] в порядке.")
-		else
-			var/status_text = russian_list(part_statuses, "")
-			msg = span_warning("Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)] [status_text].")
-
-		status_list += msg
-
-		for(var/obj/item/embedded as anything in bodypart.embedded_objects)
-			status_list += "\t <a href='byond://?src=[UID()];embedded_object=[embedded.UID()];embedded_limb=[bodypart.UID()]' class='warning'>В ваш[GEND_EM_EI_EM_IH(bodypart)] [bodypart.declent_ru_base(GENITIVE)] застрял[GEND_A_O_I(embedded)] [icon2html(embedded, src)] [embedded.declent_ru(NOMINATIVE)]!</a>"
-
-		if(bodypart.tourniquet && bodypart == bodypart.tourniquet.applied_bodypart)
-			status_list += "\t <a href='byond://?src=[UID()];tourniquet_object=[bodypart.tourniquet.UID()];limb=[bodypart.UID()]' class='warning'>Ваш[GEND_A_E_I(bodypart)] [bodypart.declent_ru_base(NOMINATIVE)] пережат[GEND_A_O_Y(bodypart)] [icon2html(bodypart.tourniquet, src)] [bodypart.tourniquet.declent_ru(INSTRUMENTAL)]!</a>"
-		if(bodypart.has_fracture() && bodypart.fracture == FRACTURE_TYPE_OPEN)
-			status_list += "\t <a href='byond://?src=[UID()];open_fracture_limb=[bodypart.UID()]' class='warning'>Из [GEND_YOURS(bodypart)] [bodypart.declent_ru_base(GENITIVE)] торчит кость!</a>"
-
-	if(LAZYLEN(missing))
-		for(var/limb_part in missing)
-			status_list += span_boldannounceic("У вас отсутствует [parse_zone(limb_part)]!")
-
+	var/list/status_list = list(external_trauma_doll(src))
 	if(staminaloss)
 		if(staminaloss > 30)
 			status_list += span_danger("Вы истощены!")
 		else
 			status_list += span_notice("Вы чувствуете усталость.")
-
 	to_chat(src, boxed_message(status_list.Join("\n")))
-
-	if((isskeleton(human_src) || HAS_TRAIT(human_src, TRAIT_SKELETON)) && (!human_src.w_uniform) && (!human_src.wear_suit))
-		human_src.play_xylophone()
+	if(ishuman(src))
+		var/mob/living/carbon/human/patient = src
+		if((isskeleton(patient) || HAS_TRAIT(patient, TRAIT_SKELETON)) && !patient.w_uniform && !patient.wear_suit)
+			patient.play_xylophone()
 
 /mob/living/carbon/flash_eyes(intensity = 1, override_blindness_check, affect_silicon, visual, type = /atom/movable/screen/fullscreen/flash)
 	. = ..()
@@ -822,7 +734,15 @@
 	return !!apply_status_effect(STATUS_EFFECT_DROPNROLL)
 
 /mob/living/carbon/emp_act(severity)
-	..()
+	. = ..()
+	if(ishuman(src))
+		var/mob/living/carbon/human/human = src
+		if(human.uses_machine_trauma())
+			if(. & EMP_PROTECT_CONTENTS)
+				return
+			severity += get_emp_protection()
+			if(severity > EMP_LIGHT)
+				return
 	for(var/obj/item/organ/internal/organ as anything in internal_organs)
 		organ.emp_act(severity)
 

@@ -1,3 +1,6 @@
+/obj/item/organ/external/head
+	var/dental_slot_ready = FALSE
+
 /datum/surgery/dental_implant
 	name = "Зубное имплантирование"
 	steps = list(/datum/surgery_step/generic/drill, /datum/surgery_step/insert_pill)

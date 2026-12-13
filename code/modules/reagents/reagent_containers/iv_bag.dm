@@ -219,6 +219,25 @@
 	return ..()
 
 // MARK: Pre-filled IV Bags
+/obj/item/reagent_containers/iv_bag/field
+	name = "field infusion bag"
+	desc = "Карманный пакет с физиологическим раствором. Подключается к пациенту или к стойке для инфузий."
+	w_class = WEIGHT_CLASS_SMALL
+	volume = 50
+	list_reagents = list(/datum/reagent/medicine/salglu_solution = 50)
+	possible_transfer_amounts = list(1, 5, 10)
+	amount_per_transfer_from_this = 5
+
+/obj/item/reagent_containers/iv_bag/field/get_ru_names()
+	return alist(
+		NOMINATIVE = "полевой инфузионный пакет",
+		GENITIVE = "полевого инфузионного пакета",
+		DATIVE = "полевому инфузионному пакету",
+		ACCUSATIVE = "полевой инфузионный пакет",
+		INSTRUMENTAL = "полевым инфузионным пакетом",
+		PREPOSITIONAL = "полевом инфузионном пакете",
+	)
+
 /obj/item/reagent_containers/iv_bag/salglu
 	list_reagents = list(/datum/reagent/medicine/salglu_solution = 200)
 

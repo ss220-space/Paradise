@@ -30,7 +30,7 @@
 		/obj/item/reagent_containers/hypospray/autoinjector/salbutamol = 2,
 		/obj/item/reagent_containers/hypospray/autoinjector/charcoal = 2,
 		/obj/item/reagent_containers/hypospray/autoinjector/traneksam = 2,
-		/obj/item/stack/medical/suture = 4,
+		/obj/item/storage/box/field_kit/suture = 4,
 		/obj/item/healthanalyzer = 1,
 		/obj/item/tourniquet = 3,
 	)

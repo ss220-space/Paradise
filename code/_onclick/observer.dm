@@ -93,10 +93,15 @@
 	if(!istype(user)) // Make sure user is actually an observer. Revenents also use attack_ghost, but do not have the health_scan var.
 		return
 	if(user.client && user.health_scan)
-		if(issilicon(src) || ismachineperson(src))
+		if(issilicon(src))
 			robot_healthscan(user, src)
 		else if(ishuman(src))
-			healthscan(user, src, 1, TRUE)
+			var/mob/living/carbon/human/patient = src
+			if(patient.uses_machine_trauma())
+				robot_healthscan(user, patient, TRAUMA_SCAN_FULL)
+			else
+				healthscan(user, patient, 1, TRUE)
+				patient.show_trauma_report(user, FALSE)
 	return ..()
 
 // ---------------------------------------

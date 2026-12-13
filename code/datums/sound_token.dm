@@ -45,6 +45,8 @@
 	VAR_PRIVATE/datum/cell_tracker/cell_tracker
 	///Should we destroy the datum when the sound is done?
 	VAR_PRIVATE/delete_on_end = FALSE
+	/// Keep a spatial sound audible to listeners who arrive after its first loop.
+	var/loop_playback = FALSE
 
 /datum/sound_token/New(
 	atom/source,
@@ -58,8 +60,10 @@
 	sound_duration_override,
 	delete_on_end,
 	frequency,
+	loop_playback = FALSE,
 )
 	src.source = source
+	src.loop_playback = loop_playback
 	RegisterSignal(source, COMSIG_QDELETING, PROC_REF(source_deleted))
 	RegisterSignal(source, COMSIG_MOVABLE_MOVED, PROC_REF(source_moved))
 	RegisterSignal(source, COMSIG_ENTER_AREA, PROC_REF(on_enter_area))
@@ -102,6 +106,8 @@
 /// Lets us update the sound to a new one.
 /datum/sound_token/proc/update_sound(sound, start_playing = FALSE)
 	src.sound = sound(sound)
+	if(loop_playback)
+		src.sound.repeat = TRUE
 	if(frequency)
 		src.sound.frequency = frequency
 	if(!sound_channel)
@@ -313,7 +319,8 @@
 	var/elapsed = REALTIMEOFDAY - start_time
 	var/freq_factor = (sound.frequency || 100) / 100
 	var/pitch_factor = (sound.pitch || 100) / 100
-	return elapsed * freq_factor * pitch_factor
+	var/offset = elapsed * freq_factor * pitch_factor
+	return loop_playback && sound_duration ? (offset % sound_duration) : offset
 
 /// Update tracked cells; happens on movement. We need to check if anyone is now out of cell range and kick them out.
 /datum/sound_token/proc/update_tracked_cells()

@@ -26,7 +26,7 @@
 	block = GLOB.regenerateblock
 
 /datum/dna/gene/basic/regenerate/OnMobLife(mob/living/carbon/human/H)
-	H.heal_overall_damage(2.5, 2.5)
+	H.regenerate_tissue(2.5, 2.5)
 
 /datum/dna/gene/basic/increaserun
 	name = "Повышение скорости"

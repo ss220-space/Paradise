@@ -141,6 +141,11 @@
 	else
 		return null
 
+/datum/surgery/proc/advance_step(datum/surgery_step/step, skipped = FALSE)
+	step_number++
+	if(step_number > length(steps))
+		complete(target)
+
 /datum/surgery/proc/complete(mob/living/carbon/human/target)
 	target.surgeries -= src
 	qdel(src)
@@ -269,6 +274,9 @@
 
 	if(is_valid_tool(user, tool))
 		if(target_zone == surgery.location)
+			var/datum/surgery/open_access/access = surgery
+			if(istype(access) && access.working_zone)
+				target_zone = access.working_zone
 			if(get_location_accessible(target, target_zone) || surgery.ignore_clothes)
 				return initiate(user, target, target_zone, tool, surgery)
 			user.balloon_alert(user, "часть тела чем-то закрыта!")
@@ -279,8 +287,8 @@
 		// if you use the wrong tool, though, it'll try to start the next surgery step with the tool you have in your hand.
 		// Note that this separate from returning the surgery_step_* defines in end/fail_step, which will automatically retry the surgery.
 		var/datum/surgery_step/next_step = surgery.get_surgery_next_step()
-		next_step.times_repeated = times_repeated + 1
 		if(next_step)
+			next_step.times_repeated = times_repeated + 1
 			surgery.step_number++
 			if(next_step.try_op(user, target, user.zone_selected, user.get_active_hand(), surgery))
 				return SURGERY_INITIATE_SUCCESS
@@ -319,6 +327,9 @@
 /datum/surgery_step/proc/initiate(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery, try_to_fail = FALSE)
 
 	surgery.step_in_progress = TRUE
+	var/datum/surgery/open_access/access = surgery
+	if(istype(access))
+		access.current_action = name
 
 	var/speed_mod = 1
 	var/advance = FALSE
@@ -330,9 +341,7 @@
 		surgery.step_in_progress = FALSE
 		return SURGERY_INITIATE_FAILURE
 	if(begin_step_result == SURGERY_BEGINSTEP_SKIP)
-		surgery.step_number++
-		if(surgery.step_number > length(surgery.steps))
-			surgery.complete(target)
+		surgery.advance_step(src, skipped = TRUE)
 
 		surgery.step_in_progress = FALSE
 		return SURGERY_INITIATE_SUCCESS
@@ -364,20 +373,22 @@
 
 	var/was_sleeping = (target.stat != DEAD && target.IsSleeping())
 
-	if(!do_after(user, modded_time, target, DA_IGNORE_SLOWDOWNS))
+	if(!do_after(user, modded_time, target, DA_IGNORE_SLOWDOWNS) || QDELETED(surgery))
 		if(target.stat == DEAD && was_sleeping && user.client)
 			user.client.give_award(/datum/award/achievement/jobs/sandman, user)
 		surgery.step_in_progress = FALSE
 		return SURGERY_INITIATE_INTERRUPTED
 
+	if(istype(access) && !access.can_finish_access(user, tool))
+		surgery.step_in_progress = FALSE
+		return SURGERY_INITIATE_INTERRUPTED
 	var/chem_check_result = chem_check(target)
 	var/pain_mod = deal_pain(user, target, target_zone, tool, surgery)
 	prob_success *= pain_mod
 
 	var/step_result
 
-	CALCULATE_SKILL_MOD(user, SURGERY_SUCCESS_MOD, skill_success_mod)
-	prob_success *= skill_success_mod
+	prob_success *= surgery.skill_success_multiplier(user)
 
 	if((prob(prob_success) || silicons_ignore_prob && isrobot(user)) && chem_check_result && !try_to_fail)
 		step_result = end_step(user, target, target_zone, tool, surgery)
@@ -394,6 +405,8 @@
 			if(can_repeat(user, target, target_zone, tool, surgery))
 				retry = TRUE
 
+	if(QDELETED(surgery))
+		return advance ? SURGERY_INITIATE_SUCCESS : SURGERY_INITIATE_INTERRUPTED
 	if(retry)
 		// if at first you don't succeed...
 		return .(user, target, target_zone, tool, surgery, try_to_fail)
@@ -401,9 +414,7 @@
 	// Bump the surgery status
 	// if it's repeatable, don't let it truly "complete" though
 	if(advance && !repeatable)
-		surgery.step_number++
-		if(surgery.step_number > length(surgery.steps))
-			surgery.complete(target)
+		surgery.advance_step(src)
 
 	if(target.stat == DEAD && was_sleeping && user.client)
 		user.client.give_award(/datum/award/achievement/jobs/sandman, user)
@@ -642,11 +653,24 @@
 /mob/living/proc/remove_surgery_speed_mod(id)
 	LAZYREMOVE(mob_surgery_speed_mods, id)
 
+/// Attachment procedures start with an empty socket and have no existing part to check.
+/datum/surgery/proc/uses_robotics_skill()
+	return !requires_organic_bodypart || istype(src, /datum/surgery/reattach_synth) || istype(src, /datum/surgery/robo_attach) || istype(src, /datum/surgery/attach_robotic_limb)
+
+/datum/surgery/proc/skill_success_multiplier(mob/living/user)
+	CALCULATE_SKILL_MOD(user, SURGERY_SUCCESS_MOD, medical)
+	if(uses_robotics_skill())
+		CALCULATE_SKILL_MOD(user, ROBOTICS_REPAIR_SUCCESS_MOD, technical)
+		return max(medical, technical)
+	return medical
+
 /// Returns a time modifier based on the mob's status
 /datum/surgery/proc/get_mob_surgery_speed_mod(mob/living/patient, mob/living/surgeon, tool)
 	var/basemod = 1.0
 	for(var/mod_id, mod_amt in patient.mob_surgery_speed_mods)
 		basemod *= mod_amt
 	CALCULATE_SKILL_MOD(surgeon, SURGERY_DURATION_MOD, surgery_skill_mod)
-	basemod *= surgery_skill_mod
-	return basemod
+	if(uses_robotics_skill())
+		CALCULATE_SKILL_MOD(surgeon, ROBOTICS_REPAIR_DURATION_MOD, technical)
+		surgery_skill_mod = min(surgery_skill_mod, technical)
+	return basemod * surgery_skill_mod

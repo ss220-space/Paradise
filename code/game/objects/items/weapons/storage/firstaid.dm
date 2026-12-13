@@ -88,7 +88,7 @@
 /obj/item/storage/firstaid/regular/populate_contents()
 	new /obj/item/reagent_containers/food/pill/patch/styptic(src)
 	new /obj/item/reagent_containers/food/pill/patch/styptic(src)
-	new /obj/item/reagent_containers/food/pill/salicylic(src)
+	new /obj/item/pill_blister(src)
 	new /obj/item/reagent_containers/food/pill/patch/silver_sulf(src)
 	new /obj/item/reagent_containers/food/pill/patch/silver_sulf(src)
 	new /obj/item/healthanalyzer(src)
@@ -234,10 +234,10 @@
 
 /obj/item/storage/firstaid/adv/populate_contents()
 	new /obj/item/stack/medical/bruise_pack(src)
-	new /obj/item/stack/medical/bruise_pack/advanced(src)
-	new /obj/item/stack/medical/bruise_pack/advanced(src)
-	new /obj/item/stack/medical/ointment/advanced(src)
-	new /obj/item/stack/medical/ointment/advanced(src)
+	new /obj/item/storage/box/field_kit/trauma(src)
+	new /obj/item/storage/box/field_kit/trauma(src)
+	new /obj/item/storage/box/field_kit/burn(src)
+	new /obj/item/storage/box/field_kit/burn(src)
 	new /obj/item/reagent_containers/hypospray/autoinjector(src)
 	new /obj/item/healthanalyzer(src)
 
@@ -262,12 +262,12 @@
 	)
 
 /obj/item/storage/firstaid/premium/populate_contents()
-	new /obj/item/stack/medical/bruise_pack/extended(src)
-	new /obj/item/stack/medical/bruise_pack/extended(src)
-	new /obj/item/stack/medical/ointment/extended(src)
-	new /obj/item/stack/medical/ointment/extended(src)
-	new /obj/item/stack/medical/suture/advanced(src)
-	new /obj/item/stack/medical/suture/advanced(src)
+	new /obj/item/storage/box/field_kit/trauma/large(src)
+	new /obj/item/storage/box/field_kit/trauma/large(src)
+	new /obj/item/storage/box/field_kit/burn/large(src)
+	new /obj/item/storage/box/field_kit/burn/large(src)
+	new /obj/item/storage/box/field_kit/suture/large(src)
+	new /obj/item/storage/box/field_kit/suture/large(src)
 	new /obj/item/stack/medical/splint(src)
 
 /obj/item/storage/firstaid/premium/empty/populate_contents()
@@ -295,9 +295,9 @@
 	new /obj/item/reagent_containers/hypospray/autoinjector/salbutamol(src)
 	new /obj/item/reagent_containers/hypospray/autoinjector/charcoal(src)
 	new /obj/item/reagent_containers/hypospray/autoinjector/traneksam(src)
-	new /obj/item/stack/medical/bruise_pack/synthflesh_kit(src)
-	new /obj/item/stack/medical/bruise_pack/synthflesh_kit(src)
-	new /obj/item/stack/medical/suture/advanced(src)
+	new /obj/item/storage/box/field_kit/synthflesh(src)
+	new /obj/item/storage/box/field_kit/synthflesh(src)
+	new /obj/item/storage/box/field_kit/suture/large(src)
 
 /obj/item/storage/firstaid/paramed/empty/populate_contents()
 	return
@@ -492,7 +492,8 @@
 		/obj/item/reagent_containers/food/pill,
 		/obj/item/stack/medical/bruise_pack,
 		/obj/item/stack/medical/ointment,
-		/obj/item/stack/medical/suture,
+		/obj/item/stack/medical/suture_thread,
+		/obj/item/storage/box/field_kit,
 		/obj/item/tourniquet,
 	)
 	storage_slots = 9

@@ -1,6 +1,7 @@
 import { Box, Button, LabeledList, Section } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
+import { TraumaButtons, TraumaDoll, type TraumaSnapshot } from './common/TraumaDoll';
 import { Window } from '../layouts';
 
 const DAMAGE_LOCALIZATION_MAP = new Map([
@@ -42,6 +43,7 @@ const BLOOD_TYPE_MAP = new Map([
 
 type HealthanalyzerData = {
   scan_data: ScanData;
+  live?: BooleanLike;
   scan_title: string;
   theme: string;
   advanced: BooleanLike;
@@ -65,10 +67,14 @@ type ScanData = {
   ventilation?: number;
   respiratoryRate?: number;
   ecg?: string;
+  cardiacAdvice?: string;
   metabolism?: string;
   saturation?: number | null;
+  saturationLabel?: string;
+  deliveryLabel?: string;
   oxygenDelivery?: number;
   traumaFindings?: string[];
+  traumaDoll?: TraumaSnapshot;
   bloodData: BloodData;
   genes: number;
   timetodefib: number;
@@ -85,6 +91,7 @@ type ScanData = {
   reqInsurance: number;
   insurance: number;
   brainDamage: number | string;
+  brainDead?: BooleanLike;
   bleed: BooleanLike;
   staminaStatus: BooleanLike;
   cloneStatus: number;
@@ -156,6 +163,33 @@ export const Healthanalyzer = (props: unknown) => {
             return (
               <Box textAlign="center" bold>
                 Память анализатора здоровья успешно очищена
+              </Box>
+            );
+          }
+          const machine = scan_data.status === 'MACHINE';
+          const traumaSection = scan_data.traumaDoll && (
+            <Section
+              title={data.live ? 'Карта повреждений' : 'Сохранённый снимок'}
+              buttons={<TraumaButtons live={!!data.live} />}
+            >
+              {machine && <Box mb={1}>{scan_data.fieldStatus}</Box>}
+              {scan_data.cardiacAdvice && <Box mb={1} color="average">{scan_data.cardiacAdvice}</Box>}
+              <TraumaDoll snapshot={scan_data.traumaDoll} />
+              {!!scan_data.traumaFindings?.length && (
+                <details>
+                  <summary>Полное заключение</summary>
+                  {scan_data.traumaFindings.map((finding) => (
+                    <Box key={finding}>{finding}</Box>
+                  ))}
+                </details>
+              )}
+            </Section>
+          );
+          if (machine) {
+            return (
+              <Box>
+                <TopButtons />
+                {traumaSection}
               </Box>
             );
           }
@@ -348,7 +382,7 @@ export const Healthanalyzer = (props: unknown) => {
                         <LabeledList.Item label="Вентиляция">
                           {scan_data.ventilation}% нормы
                         </LabeledList.Item>
-                        <LabeledList.Item label="Насыщение крови кислородом">
+                        <LabeledList.Item label={scan_data.saturationLabel ?? 'Насыщение крови кислородом'}>
                           {scan_data.saturation != null
                             ? `${scan_data.saturation}%`
                             : 'нет сигнала'}
@@ -356,15 +390,8 @@ export const Healthanalyzer = (props: unknown) => {
                       </>
                     )}
                     {scan_data.oxygenDelivery != null && (
-                      <LabeledList.Item label="Доставка кислорода">
+                      <LabeledList.Item label={scan_data.deliveryLabel ?? 'Доставка кислорода'}>
                         {scan_data.oxygenDelivery}% нормы
-                      </LabeledList.Item>
-                    )}
-                    {!!scan_data.traumaFindings?.length && (
-                      <LabeledList.Item label="Травмы">
-                        {scan_data.traumaFindings.map((finding) => (
-                          <Box key={finding}>{finding}</Box>
-                        ))}
                       </LabeledList.Item>
                     )}
                     {scan_data.ecg && (
@@ -422,6 +449,8 @@ export const Healthanalyzer = (props: unknown) => {
                     </Box>
                   </Section>
                 )}
+
+                {traumaSection}
 
                 {!!scan_data.hasIrradiated && (
                   <Section>
@@ -611,19 +640,21 @@ const TopButtons = (props: unknown) => {
     <Section textAlign="center">
       <Box nowrap>
         <Button icon="trash" content="Очистить" onClick={() => act('clear')} />
-        <Button
-          icon="map-marker-alt"
-          onClick={() => act('localize')}
-          color={data.localize ? '' : 'red'}
-        >
-          Локализация
-        </Button>
+        {data.scan_data?.status !== 'MACHINE' && (
+          <Button
+            icon="map-marker-alt"
+            onClick={() => act('localize')}
+            color={data.localize ? '' : 'red'}
+          >
+            Локализация
+          </Button>
+        )}
         {!!data.advanced && (
           <Button icon="print" onClick={() => act('print')}>
             Печать отчёта
           </Button>
         )}
-        {!!data.advanced && (
+        {!!data.advanced && data.scan_data?.status !== 'MACHINE' && (
           <Button icon="file-invoice-dollar" onClick={() => act('insurance')}>
             Списать страховку
           </Button>
@@ -660,15 +691,15 @@ const StatusInfo = (props: unknown) => {
         )
       )}
 
-      {(brainDamage as number) > 100 ? (
+      {data.scan_data.brainDead ? (
         <Box color="#c51e1e" mt={1} bold>
           Мозг мёртв
         </Box>
-      ) : (brainDamage as number) > 60 ? (
+      ) : (brainDamage as number) >= 60 ? (
         <Box color="#c51e1e" mt={1} bold>
           Обнаружено серьёзное повреждение мозга.
         </Box>
-      ) : (brainDamage as number) > 10 ? (
+      ) : (brainDamage as number) >= 10 ? (
         <Box color="#c51e1e" mt={1}>
           Обнаружено значительное повреждение мозга.
         </Box>

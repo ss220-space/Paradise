@@ -42,14 +42,15 @@
 	if(!in_owner)
 		return
 	var/mob/living/current_mob = owner.current
-	current_mob.heal_overall_damage(5, 5)
-	current_mob.adjustOxyLoss(-5)
+	current_mob.regenerate_tissue(5, 5)
+	current_mob.relieve_hypoxia(5)
 	current_mob.adjustToxLoss(-5)
 	current_mob.adjustBrainLoss(-5)
 	current_mob.AdjustBlood(10)
 	current_mob.set_bodytemperature(current_mob.get_body_temp_normal())
-	if(current_mob.health == 100)
-		current_mob.heal_overall_damage(0, 0, internal = TRUE)
+	var/mob/living/carbon/human/patient = current_mob
+	if(istype(patient) && patient.uses_field_trauma() ? !patient.field_condition_band() : current_mob.health == 100)
+		current_mob.regenerate_tissue(0, 0, internal = TRUE)
 
 /datum/antagonist/servant/proc/check_range()
 	SIGNAL_HANDLER

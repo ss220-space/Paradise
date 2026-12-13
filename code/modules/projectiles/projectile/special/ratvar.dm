@@ -84,7 +84,7 @@
 		nodamage = TRUE
 		if(isliving(target))
 			var/mob/living/to_heal = target
-			to_heal.heal_overall_damage(25, 25, TRUE)
+			to_heal.regenerate_tissue(25, 25, TRUE)
 	. = ..()
 
 /obj/projectile/energy/rat/slug/stun
@@ -180,7 +180,7 @@
 		nodamage = TRUE
 		if(isliving(target))
 			var/mob/living/to_heal = target
-			to_heal.heal_overall_damage(50, 50, TRUE)
+			to_heal.regenerate_tissue(50, 50, TRUE)
 	. = ..()
 
 /obj/projectile/energy/rat/snipe/stun
@@ -261,7 +261,7 @@
 /obj/projectile/energy/sphere/heal/process_effects(mob/living/target)
 	if(!isclocker(target))
 		return
-	target.heal_overall_damage(0, 30)
+	target.regenerate_tissue(0, 30)
 	. = ..()
 
 /obj/projectile/energy/sphere/heal/on_hit(atom/target, blocked, hit_zone)
@@ -270,4 +270,4 @@
 	var/mob/living/to_heal = target
 	if(!isclocker(to_heal))
 		return ..()
-	to_heal.heal_overall_damage(0, 75)
+	to_heal.regenerate_tissue(0, 75)

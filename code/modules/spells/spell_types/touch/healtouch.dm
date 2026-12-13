@@ -44,7 +44,7 @@
 	var/mob/living/M = victim
 	new /obj/effect/temp_visual/heal(get_turf(M), "#899d39")
 	var/update = NONE
-	update |= M.heal_overall_damage(brute, burn, updating_health = FALSE)
+	update |= M.regenerate_tissue(brute, burn, updating_health = FALSE)
 	update |= M.heal_damages(tox = tox, oxy = oxy, updating_health = FALSE)
 	if(update)
 		M.updatehealth("healing touch")

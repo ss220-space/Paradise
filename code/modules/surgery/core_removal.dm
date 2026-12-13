@@ -2,6 +2,7 @@
 	name = "Извлечение ядра слайма"
 	steps = list(/datum/surgery_step/slime/cut_flesh, /datum/surgery_step/slime/extract_core)
 	target_mobtypes = list(/mob/living/simple_animal/slime)
+	requires_bodypart = FALSE
 	possible_locs = list(
 		BODY_ZONE_CHEST,
 		BODY_ZONE_HEAD,

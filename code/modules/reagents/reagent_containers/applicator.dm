@@ -92,7 +92,16 @@
 
 	. += applicator_bar
 
+/obj/item/reagent_containers/applicator/can_use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound, symbol, preview = FALSE)
+	return !applying && reagents?.total_volume && can_treat_wound(part.owner, helper, part, wound)
+
+/obj/item/reagent_containers/applicator/use_on_doll(mob/living/carbon/human/helper, obj/item/organ/external/part, datum/field_wound/wound)
+	start_application(part.owner, helper, part.limb_zone, wound)
+
 /obj/item/reagent_containers/applicator/attack(mob/living/carbon/target, mob/living/user, params, def_zone, skip_attack_anim = FALSE)
+	return start_application(target, user, def_zone)
+
+/obj/item/reagent_containers/applicator/proc/start_application(mob/living/carbon/target, mob/living/user, def_zone, datum/field_wound/requested)
 	. = ATTACK_CHAIN_PROCEED
 
 	if(!iscarbon(target) || !target.reagents)
@@ -106,21 +115,22 @@
 		balloon_alert(user, "уже используется!")
 		return .
 
-	var/protection = 0
-	if(!ignore_flags)
-		if(!target.can_inject(user, TRUE))
+	def_zone ||= user.zone_selected
+	var/mob/living/carbon/human/patient = target
+	var/field_treatment = istype(patient) && patient.uses_field_trauma()
+	var/local_only = field_treatment
+	for(var/datum/reagent/medicine/ingredient as anything in reagents.reagent_list)
+		if(!istype(ingredient) || !ingredient.wound_duration)
+			local_only = FALSE
+			break
+	var/list/sites
+	if(local_only)
+		sites = treatment_queue(patient, user, def_zone, requested)
+		if(!length(sites))
+			balloon_alert(user, "нет доступных ран для обработки!")
 			return .
-
-		if(ishuman(target))
-			var/mob/living/carbon/human/human_target = target
-			protection = 1 - human_target.get_permeability_protection_organ(human_target.get_organ(def_zone))
-		else
-			protection = target.get_permeability_protection()
-
-	var/clothing_pen = reagents.get_average_clothing_pen()
-	var/reacting_volume = applied_amount * clamp(1 - protection + clothing_pen, 0, 1)
-
-	var/reacting_to_applied_ratio = reacting_volume / applied_amount
+	else if(!ignore_flags && !target.can_inject(user, TRUE, def_zone))
+		return .
 
 	if(target == user)
 		target.visible_message(
@@ -137,38 +147,102 @@
 
 	applying = TRUE
 	update_appearance(UPDATE_OVERLAYS)
-	apply_to(target, user, APPLICATOR_PRE_LOOP_RATIO * reacting_to_applied_ratio, TRUE, def_zone) // We apply a very weak application up front, then loop.
 	add_attack_logs(user, target, "Started mending with [src] containing ([reagents.log_list()])", ((obj_flags & EMAGGED) && !(reagents.harmless_helper())) ? null : ATKLOG_ALMOSTALL)
 	var/cycle_count = 0
-
-	var/measured_health = 0
 	CALCULATE_SKILL_MOD(user, HEAL_DURATION_MOD, skill_duration_mod)
-	var/cycle_delay = (2 - reacting_to_applied_ratio) * (1 SECONDS) * skill_duration_mod
-	while(do_after(user, cycle_delay, target))
-		measured_health = target.health
-		apply_to(target, user, 1, FALSE, def_zone)
-		if(measured_health == target.health)
-			balloon_alert(user, "авто-мендер выключен!")
-			break
-		if(!reagents.total_volume)
-			balloon_alert(user, "содержимое закончилось!")
-			break
-		cycle_count++
-
+	var/base_delay = (1 SECONDS) * skill_duration_mod
+	if(local_only)
+		for(var/datum/field_wound/wound as anything in sites)
+			var/obj/item/organ/external/part = sites[wound]
+			if(!can_treat_wound(patient, user, part, wound))
+				continue
+			var/ratio = application_ratio(patient, part)
+			if(!do_after(user, (2 - ratio) * base_delay, patient) || QDELETED(src) || QDELETED(patient) || QDELETED(user) || !reagents?.total_volume)
+				break
+			if(user.get_active_hand() != src || !user.Adjacent(patient) || !patient.IsReachableBy(user))
+				break
+			if(can_treat_wound(patient, user, part, wound) && dose_wound(wound))
+				cycle_count++
+				SEND_SIGNAL(patient, COMSIG_HUMAN_SURFACE_CHANGED)
+			if(QDELETED(src) || !reagents?.total_volume)
+				break
+		if(!cycle_count && !QDELETED(src) && !QDELETED(user))
+			balloon_alert(user, "лекарство не нанесено")
+	else
+		var/ratio = application_ratio(target, istype(patient) ? patient.get_organ(def_zone) : null)
+		apply_to(target, user, APPLICATOR_PRE_LOOP_RATIO * ratio, TRUE, def_zone)
+		while(do_after(user, (2 - ratio) * base_delay, target))
+			var/before = target.health
+			apply_to(target, user, 1, FALSE, def_zone)
+			cycle_count++
+			if(field_treatment || before == target.health || !reagents.total_volume)
+				break
+	if(QDELETED(src))
+		return .
 	add_attack_logs(user, target, "Stopped mending after [cycle_count] cycles with [src] containing ([reagents.log_list()])", ((obj_flags & EMAGGED) && !(reagents.harmless_helper())) ? null : ATKLOG_ALMOSTALL)
 	applying = FALSE
 	update_appearance(UPDATE_OVERLAYS)
+	if(local_only && !QDELETED(patient))
+		SEND_SIGNAL(patient, COMSIG_HUMAN_SURFACE_CHANGED)
+
+/obj/item/reagent_containers/applicator/proc/application_ratio(mob/living/carbon/target, obj/item/organ/external/part)
+	var/permeability = 1
+	if(!ignore_flags)
+		var/mob/living/carbon/human/patient = target
+		permeability = istype(patient) ? patient.get_permeability_protection_organ(part) : 1 - target.get_permeability_protection()
+	return clamp(permeability + reagents.get_average_clothing_pen(), 0, 1)
+
+/obj/item/reagent_containers/applicator/proc/can_treat_wound(mob/living/carbon/human/patient, mob/living/user, obj/item/organ/external/part, datum/field_wound/wound)
+	if(QDELETED(part) || part.owner != patient || !part.can_apply_topical(wound) || !has_topical_for(wound))
+		return FALSE
+	return ignore_flags || patient.can_inject(user, FALSE, part.limb_zone)
+
+/// Keep the original wound references. New injuries during treatment need a new click.
+/obj/item/reagent_containers/applicator/proc/treatment_queue(mob/living/carbon/human/patient, mob/living/user, def_zone, datum/field_wound/requested)
+	var/list/sites = list()
+	var/list/parts = patient.bodyparts.Copy()
+	var/priority = parts.Find(patient.get_organ(def_zone))
+	if(priority > 1)
+		parts.Swap(1, priority)
+	for(var/obj/item/organ/external/part as anything in parts)
+		for(var/datum/field_wound/wound as anything in part.field_wounds)
+			if(!can_treat_wound(patient, user, part, wound))
+				continue
+			if(wound == requested)
+				sites.Insert(1, wound)
+			sites[wound] = part
+	return sites
+
+/// Meter only what this site can absorb. No second dose is sent to the bloodstream.
+/obj/item/reagent_containers/applicator/proc/dose_wound(datum/field_wound/wound)
+	var/remaining = applied_amount
+	for(var/datum/reagent/medicine/medicine in reagents.reagent_list.Copy())
+		var/used = wound.apply_topical(medicine, min(medicine.volume, remaining))
+		if(used)
+			remaining -= used
+			reagents.remove_reagent(medicine.type, used, TRUE)
+		if(remaining <= 0)
+			break
+	if(remaining == applied_amount)
+		return FALSE
+	playsound(get_turf(src), pick(apply_sounds), 50, TRUE)
+	return TRUE
 
 /obj/item/reagent_containers/applicator/proc/apply_to(mob/living/carbon/target, mob/user, multiplier = 1, show_message = TRUE, def_zone)
 	var/total_applied_amount = applied_amount * multiplier
 
 	if(reagents?.total_volume)
-		var/fractional_applied_amount = total_applied_amount  / reagents.total_volume
-
-		reagents.reaction(target, REAGENT_TOUCH, fractional_applied_amount, show_message, TRUE, def_zone)
-		reagents.trans_to(target, total_applied_amount * 0.5)
-		reagents.remove_any(total_applied_amount * 0.5)
-
+		// An unlocked applicator can contain a mixture of local and systemic drugs.
+		var/datum/reagents/portion = new(total_applied_amount)
+		reagents.trans_to(portion, total_applied_amount, no_react = TRUE)
+		portion.reaction(target, REAGENT_TOUCH, 1, show_message, TRUE, def_zone)
+		var/mob/living/carbon/human/patient = target
+		if(istype(patient) && patient.uses_field_trauma())
+			for(var/datum/reagent/medicine/medicine in portion.reagent_list.Copy())
+				if(medicine.wound_duration)
+					portion.del_reagent(medicine.type)
+		portion.trans_to(target, portion.total_volume * 0.5)
+		qdel(portion)
 		playsound(get_turf(src), pick(apply_sounds), 50, TRUE)
 
 /obj/item/reagent_containers/applicator/brute

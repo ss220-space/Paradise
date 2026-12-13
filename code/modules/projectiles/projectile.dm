@@ -23,6 +23,8 @@
 	var/miss_sound = SFX_BULLET_MISS
 	/// Body part at which the projectile was aimed.
 	var/def_zone = ""
+	/// Selected zone before resolving any impacts.
+	var/aimed_zone
 	/// Mob who shot projectile.
 	var/mob/firer = null
 	/// The gun or object projectile came from.
@@ -425,12 +427,7 @@
 
 	var/turf/bumped_turf = get_turf(bumped_atom)
 	var/distance = get_dist(bumped_turf, starting) // Get the distance between the turf shot from and the mob we hit and use that for the calculations.
-	if(!forced_accuracy)
-		if(get_dist(bumped_atom, original) <= 1)
-			var/hit_chance = calculate_randomize_def_zone_chance(src, distance)
-			def_zone = ran_zone(def_zone, hit_chance)
-		else
-			def_zone = ran_zone(def_zone, probability = 0) // If we were aiming at one target but another one got hit, no accuracy is applied
+	resolve_impact_zone(bumped_atom, distance)
 
 	if(isturf(bumped_atom) && hitsound_wall)
 		var/volume = clamp(vol_by_damage() + 20, 0, 100)
@@ -469,6 +466,7 @@
 				mobs_list += mob
 			if(length(mobs_list))
 				var/mob/living/picked_mob = pick(mobs_list)
+				resolve_impact_zone(picked_mob, distance)
 				prehit(picked_mob)
 				if(prehit_cancelled)
 					return FALSE

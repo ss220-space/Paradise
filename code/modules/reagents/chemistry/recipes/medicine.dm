@@ -377,3 +377,10 @@
 	required_reagents = list(/datum/reagent/medicine/omnizine = 1, /datum/reagent/medicine/synthflesh = 2, /datum/reagent/iron = 2)
 	result_amount = 5
 	mix_message = "Смесь бурлит короткое время, а затем конденсируется в густую кроваво-красную жидкость."
+
+/datum/chemical_reaction/pneumalin
+	name = "Пневмалин"
+	id = "pneumalin"
+	result = /datum/reagent/medicine/pneumalin
+	required_reagents = list(/datum/reagent/medicine/salbutamol = 1, /datum/reagent/medicine/synthflesh = 1)
+	result_amount = 2

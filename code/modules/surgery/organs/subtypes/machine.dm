@@ -137,7 +137,39 @@
 
 	robotize(company = "Morpheus Cyberkinetics")
 
+/// Loss of the shared controller leaves local drives in a slow fallback mode.
+/obj/item/organ/internal/drive_controller
+	name = "drive controller"
+	desc = "Синхронизирует работу приводов рук и ног КПБ. При потере связи конечности переходят на локальное управление."
+	species_type = /datum/species/machine
+	species_restrictions = list(SPECIES_MACHINEPERSON)
+	slot = INTERNAL_ORGAN_DRIVE_CONTROLLER
+	parent_organ_zone = BODY_ZONE_PRECISE_GROIN
+	status = ORGAN_ROBOT
+	icon = 'icons/obj/robot_component.dmi'
+	icon_state = "actuator"
+	min_bruised_damage = 15
+	min_broken_damage = 40
+	max_damage = 60
+
+/obj/item/organ/internal/drive_controller/get_ru_names()
+	return alist(
+		NOMINATIVE = "контроллер приводов",
+		GENITIVE = "контроллера приводов",
+		DATIVE = "контроллеру приводов",
+		ACCUSATIVE = "контроллер приводов",
+		INSTRUMENTAL = "контроллером приводов",
+		PREPOSITIONAL = "контроллере приводов"
+	)
+
+/mob/living/carbon/human/proc/ipc_drive_penalty()
+	var/obj/item/organ/internal/controller = get_organ_slot(INTERNAL_ORGAN_DRIVE_CONTROLLER)
+	if(!controller || controller.is_traumatized())
+		return 0.8
+	return controller.is_bruised() ? 0.3 : 0
+
 /obj/item/organ/internal/cell
+	COOLDOWN_DECLARE(power_reboot)
 	species_type = /datum/species/machine
 	name = "microbattery"
 	desc = "Маленькая, но мощная батарея, используемая для питания роботизированных систем. Такие устанавливаются в КПБ."
@@ -149,6 +181,32 @@
 	status = ORGAN_ROBOT
 	pickup_sound = 'sound/items/handling/pickup/component_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/component_drop.ogg'
+
+/obj/item/organ/internal/cell/proc/power_drain_multiplier()
+	if(damage >= max_damage * PROSTHETIC_FAILURE)
+		return 0
+	return damage >= max_damage * PROSTHETIC_DRIVE_WEAR ? 1.5 : 1
+
+/obj/item/organ/internal/cell/emp_act(severity)
+	. = ..()
+	if(!(. & EMP_PROTECT_SELF) && (severity == EMP_HEAVY || severity == EMP_LIGHT) && owner?.uses_machine_trauma())
+		COOLDOWN_START(src, power_reboot, max(COOLDOWN_TIMELEFT(src, power_reboot), severity == EMP_HEAVY ? 6 SECONDS : 3 SECONDS))
+		owner.updatehealth("IPC power reboot")
+
+/obj/item/organ/internal/cell/internal_receive_damage(amount = 0, silent = FALSE)
+	. = ..()
+	if(owner?.uses_machine_trauma())
+		owner.updatehealth("IPC power damage")
+
+/obj/item/organ/internal/cell/surgeryize()
+	. = ..()
+	if(owner?.uses_machine_trauma())
+		owner.updatehealth("IPC connector repaired")
+
+/obj/item/organ/internal/cell/heal_internal_damage(amount, robo_repair = FALSE)
+	. = ..()
+	if(owner?.uses_machine_trauma() && robo_repair)
+		owner.updatehealth("IPC power repair")
 
 /obj/item/organ/internal/cell/get_ru_names()
 	return alist(
@@ -172,6 +230,11 @@
 	weld_proof = 1
 	pickup_sound = 'sound/items/handling/pickup/component_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/component_drop.ogg'
+
+/obj/item/organ/internal/eyes/optical_sensor/emp_act(severity)
+	. = ..()
+	if(!(. & EMP_PROTECT_SELF) && (severity == EMP_HEAVY || severity == EMP_LIGHT) && owner?.uses_machine_trauma())
+		owner.EyeBlind(severity == EMP_HEAVY ? 6 SECONDS : 3 SECONDS)
 
 /obj/item/organ/internal/eyes/optical_sensor/get_ru_names()
 	return alist(
@@ -236,6 +299,11 @@
 	dead_icon = "taperecorder_empty"
 	pickup_sound = 'sound/items/handling/pickup/component_pickup.ogg'
 	drop_sound = 'sound/items/handling/drop/component_drop.ogg'
+
+/obj/item/organ/internal/ears/microphone/emp_act(severity)
+	. = ..()
+	if(!(. & EMP_PROTECT_SELF) && (severity == EMP_HEAVY || severity == EMP_LIGHT) && owner?.uses_machine_trauma())
+		owner.Deaf(severity == EMP_HEAVY ? 6 SECONDS : 3 SECONDS)
 
 /obj/item/organ/internal/ears/microphone/get_ru_names()
 	return alist(
