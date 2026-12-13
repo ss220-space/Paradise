@@ -297,7 +297,7 @@
 	if(!interaction_key && ismob(user))
 		if(!islist(target))
 			if(cancel_on_max)
-				interaction_key = "[UID_of(target)]+[max_interact_count]"
+				interaction_key = DO_AFTER_CANCEL_KEY(target, max_interact_count)
 			else
 				interaction_key = target //Use the direct ref to the target
 		else
@@ -318,7 +318,22 @@
 
 	SEND_SIGNAL(user, COMSIG_DO_AFTER_BEGAN)
 
-	var/datum/timed_action/action = new(user, target, delay, show_progress, timed_action_flags, extra_checks, cog_icon, cog_iconstate, bar_override, cancel_on_max, cancel_message, category, interaction_key, max_interact_count)
+	var/datum/timed_action/action = new(
+		user = user,
+		targets = target,
+		delay = delay,
+		show_progress = show_progress,
+		timed_action_flags = timed_action_flags,
+		extra_checks = extra_checks,
+		cog_icon = cog_icon,
+		cog_iconstate = cog_iconstate,
+		bar_override = bar_override,
+		cancel_on_max = cancel_on_max,
+		cancel_message = cancel_message,
+		category = category,
+		interaction_key = interaction_key,
+		max_interact_count = max_interact_count,
+	)
 
 	. = action.await()
 

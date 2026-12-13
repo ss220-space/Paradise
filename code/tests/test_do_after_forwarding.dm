@@ -8,6 +8,8 @@
 
 /// A drill that skips its timers and checks, counts its passes and stops after too many.
 /obj/item/mecha_parts/mecha_equipment/drill/do_after_forwarding_test
+	// No limbs torn off, so a drilled human leaves nothing behind in the test room.
+	drill_level = 0
 	/// Passes the drill loop has started.
 	var/passes = 0
 
@@ -56,6 +58,7 @@
 	var/start = world.time
 	INVOKE_ASYNC(src, PROC_REF(run_first), user, target)
 	TEST_ASSERT_NOT(first_done, "The first do_after returned before it waited")
+	TEST_ASSERT(DOING_INTERACTION(user, DO_AFTER_CANCEL_KEY(target, 1)), "The running do_after does not count under DO_AFTER_CANCEL_KEY()")
 
 	var/second_result = do_after(user, 2 SECONDS, target, max_interact_count = 1, cancel_on_max = TRUE)
 	while(!first_done && world.time < start + 3 SECONDS)
@@ -145,6 +148,24 @@
 	var/mob/living/simple_animal/cow/target = allocate(/mob/living/simple_animal/cow)
 	ADD_TRAIT(target, TRAIT_GODMODE, INNATE_TRAIT)
 	TEST_ASSERT_EQUAL(drill_target_once(target), DRILL_TEST_PASS_CAP + 1, "The drill stopped drilling a live mob whose health did not change")
+
+/// A human whose armour blocks every hit, so the drill can't change its health.
+/mob/living/carbon/human/do_after_forwarding_armoured
+
+/mob/living/carbon/human/do_after_forwarding_armoured/run_armor_check(def_zone, attack_flag = MELEE, absorb_text, soften_text, armour_penetration, penetrated_text)
+	return 100
+
+/// Checks that the exosuit drill keeps drilling a dead human whose health it can't change, since a pass can still take a limb off.
+/datum/unit_test/room_test/drill_dead_human_without_health_change_continues
+
+/datum/unit_test/room_test/drill_dead_human_without_health_change_continues/Run()
+	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/do_after_forwarding_armoured)
+	target.death()
+	var/health_before = target.health
+	var/passes = drill_target_once(target)
+	TEST_ASSERT_EQUAL(target.stat, DEAD, "The drilled human is no longer dead")
+	TEST_ASSERT_EQUAL(target.health, health_before, "The drill changed the health of a fully armoured human")
+	TEST_ASSERT_EQUAL(passes, DRILL_TEST_PASS_CAP + 1, "The drill stopped drilling a dead human whose health did not change")
 
 /// Checks that the exosuit drill keeps drilling a raised turret, which takes damage to its own health rather than its integrity.
 /datum/unit_test/room_test/drill_turret_continues

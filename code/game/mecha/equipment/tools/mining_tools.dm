@@ -51,7 +51,8 @@
 				var/health_before = living_target.health
 				drill_mob(living_target, chassis.occupant)
 				playsound(src, 'sound/weapons/drill.ogg', 40, TRUE)
-				if(QDELETED(living_target) || (living_target.stat == DEAD && living_target.health == health_before))
+				// A pass can still take a limb off a human whose health it doesn't change.
+				if(QDELETED(living_target) || (living_target.stat == DEAD && !ishuman(living_target) && living_target.health == health_before))
 					break
 			else if(isobj(target))
 				var/obj/O = target
