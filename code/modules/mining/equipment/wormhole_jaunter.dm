@@ -9,7 +9,13 @@
 	throw_range = 5
 	origin_tech = "bluespace=2"
 	slot_flags = ITEM_SLOT_BELT
-	var/single_use = TRUE
+
+/obj/item/wormhole_jaunter/Initialize(mapload)
+	. = ..()
+	var/static/list/chasm_connections = list(
+		COMSIG_MOVABLE_CHASM_DROPPED = PROC_REF(chasm_react),
+	)
+	AddComponent(/datum/component/connect_containers, src, chasm_connections)
 
 /obj/item/wormhole_jaunter/get_ru_names()
 	return alist(
@@ -45,6 +51,7 @@
 		if(is_station_level(beacon_turf.z))
 			. += beacon
 
+/// Returns TRUE if a portal was created; this does not guarantee that teleportation succeeded.
 /obj/item/wormhole_jaunter/proc/activate(mob/user, adjacent, teleport)
 	var/turf_check_result = turf_check()
 
@@ -58,7 +65,7 @@
 			balloon_alert(user, "нет доступных маяков!")
 		else
 			visible_message(span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] не нашёл маяков для создания якоря!"))
-		return TRUE // used for chasm code
+		return FALSE
 
 	var/chosen_beacon = pick(destinations)
 
@@ -73,19 +80,37 @@
 	else if(adjacent)
 		try_move_adjacent(tunnel)
 
-	if(single_use)
-		qdel(src)
-	return FALSE // used for chasm code
+	qdel(src)
+	return TRUE
 
 /obj/item/wormhole_jaunter/proc/create_portal(mob/user, turf/destination, lifespan)
 	return new /obj/effect/portal/jaunt_tunnel(get_turf(src), destination, src, lifespan, user)
 
-/obj/item/wormhole_jaunter/proc/chasm_react(mob/user)
-	. = activate(user, FALSE, TRUE)
+/// Whether this device can automatically rescue the falling owner.
+/obj/item/wormhole_jaunter/proc/can_chasm_jaunt(mob/user)
+	return ishuman(user)
 
-	if(!.)
-		to_chat(user, span_notice("Ваш [declent_ru(NOMINATIVE)] активируется, спасая вас от пропасти!"))
-		SSblackbox.record_feedback("tally", "jaunter", 1, "Chasm") // chasm automatic activation
+/obj/item/wormhole_jaunter/proc/chasm_react(mob/user, turf/chasm)
+	SIGNAL_HANDLER
+
+	// Other listeners may already have rescued the owner or deleted this device.
+	if(QDELETED(src) || QDELETED(user) || !chasm || get_turf(user) != chasm || !can_chasm_jaunt(user))
+		return NONE
+
+	// A single-use jaunter deletes itself during activation.
+	var/jaunter_name = declent_ru(NOMINATIVE)
+	if(!activate(user, FALSE, TRUE))
+		return NONE
+
+	var/turf/end_turf = get_turf(user)
+	if(QDELETED(user) || !end_turf || end_turf == chasm)
+		return NONE
+
+	to_chat(user, span_notice("Ваш [jaunter_name] активируется, спасая вас от пропасти!"))
+	if(ishuman(user))
+		chasm.visible_message(span_boldwarning("[DECLENT_RU_CAP(user, NOMINATIVE)] пада[PLUR_ET_YUT(user)] в [chasm.declent_ru(ACCUSATIVE)]!")) // To freak out any bystanders.
+	SSblackbox.record_feedback("tally", "jaunter", 1, "Chasm")
+	return COMPONENT_NO_CHASM_DROP
 
 /obj/item/wormhole_jaunter/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
@@ -101,10 +126,16 @@
 
 /obj/item/wormhole_jaunter/cyborg
 	name = "cyborg wormhole jaunter"
-	desc = "Встроенный экспериментальный многоразовый генератор червоточин, созданный компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Срабатывает автоматически при падении в пропасть; ручная активация недоступна"
-	single_use = FALSE
+	desc = "Встроенный экспериментальный одноразовый генератор червоточин, созданный компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Срабатывает автоматически при падении в пропасть; ручная активация недоступна"
 	/// Charge consumed from the cyborg's cell per portal.
 	var/energy_cost = 10000
+
+/obj/item/wormhole_jaunter/cyborg/can_chasm_jaunt(mob/user)
+	if(!isrobot(user))
+		return FALSE
+
+	var/mob/living/silicon/robot/robot = user
+	return robot.module && (src in robot.module.modules)
 
 /obj/item/wormhole_jaunter/cyborg/attack_self(mob/user)
 	balloon_alert(user, "только при падении в пропасть!")
