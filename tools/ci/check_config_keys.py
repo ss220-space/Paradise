@@ -1,0 +1,251 @@
+"""Checks the tracked config files against the DM config entry types.
+
+Run from the repo root: python tools/ci/check_config_keys.py [config/config.txt]
+
+The files checked are the root config file and its `$include` chain, read the way
+`/datum/controller/configuration/proc/LoadEntries` reads them. Rules:
+1. Every active key line names a config entry the game defines.
+2. A hidden entry (`protection` has `CONFIG_ENTRY_HIDDEN`) has no value in these files.
+3. Every non-abstract config entry appears in these files, active or commented out.
+Values are never printed: a hidden entry's value is a secret.
+"""
+import argparse
+import os
+import re
+import sys
+from dataclasses import dataclass
+
+DEFAULT_ROOT = "config/config.txt"
+DEFAULT_CODE_DIR = "code"
+BASE_TYPE = "/datum/config_entry"
+# Per-server files that are not tracked: they may be missing and are never read.
+UNTRACKED_INCLUDES = frozenset({"overrides.txt"})
+
+# A type definition line; DM allows a trailing `//` comment after the path.
+TYPE_LINE = re.compile(r"^(/datum/config_entry(?:/\w+)*)\s*(?://.*)?$")
+ABSTRACT_ASSIGNMENT = re.compile(r"\babstract_type\s*=\s*(/datum/config_entry(?:/\w+)*)")
+# A var override one tab deep inside a type block; deeper lines belong to procs.
+PROTECTION_LINE = re.compile(r"^\tprotection\s*=(.*)$")
+HIDDEN_FLAG = re.compile(r"\bCONFIG_ENTRY_HIDDEN\b")
+# `# KEY`, `## @KEY value`: an upper-case key, so prose such as `# hub is ...` is not one.
+COMMENTED_KEY = re.compile(r"^#+ ?@?([A-Z0-9_]+)(?:\s|$)")
+# A key safe to print; anything else may hold a value glued on with `=`, `:` or a tab.
+PRINTABLE_KEY = re.compile(r"^[a-z0-9_]+$")
+
+RULE_INCLUDE = "include"
+RULE_UNKNOWN = "unknown key"
+RULE_HIDDEN = "hidden value"
+RULE_UNDOCUMENTED = "undocumented entry"
+RULES = (RULE_INCLUDE, RULE_UNKNOWN, RULE_HIDDEN, RULE_UNDOCUMENTED)
+
+
+@dataclass(frozen=True)
+class Entry:
+    type_path: str
+    name: str
+    filename: str
+    lineno: int
+    hidden: bool
+
+
+@dataclass(frozen=True)
+class Failure:
+    filename: str
+    lineno: int
+    rule: str
+    message: str
+
+    def __str__(self):
+        return f"{self.filename}:{self.lineno}: {self.message}"
+
+
+def parent_type(type_path):
+    return type_path.rsplit("/", 1)[0]
+
+
+def read_lines(filename):
+    # Only `\n` ends a line, as in `file2list`; `splitlines()` also splits on form feeds and other separators.
+    with open(filename, encoding="utf-8", errors="replace", newline="") as file:
+        return [line.removesuffix("\r") for line in file.read().split("\n")]
+
+
+def parse_entries(code_dir):
+    """Returns the non-abstract config entries defined in the `.dm` files under `code_dir`, keyed by name."""
+    definitions = {}
+    own_hidden = {}
+    abstract = {BASE_TYPE}
+    for dirpath, dirnames, filenames in os.walk(code_dir):
+        dirnames.sort()
+        for basename in sorted(filenames):
+            if not basename.endswith(".dm"):
+                continue
+            filename = os.path.join(dirpath, basename)
+            current = None
+            for lineno, line in enumerate(read_lines(filename), 1):
+                for match in ABSTRACT_ASSIGNMENT.finditer(line):
+                    abstract.add(match.group(1))
+                type_match = TYPE_LINE.match(line)
+                if type_match:
+                    current = type_match.group(1)
+                    definitions.setdefault(current, (filename, lineno))
+                    continue
+                if not line.strip() or line.startswith("//"):
+                    continue
+                if not line[0].isspace():
+                    current = None
+                    continue
+                protection_match = PROTECTION_LINE.match(line)
+                if current and protection_match:
+                    value = protection_match.group(1).split("//", 1)[0]
+                    own_hidden[current] = bool(HIDDEN_FLAG.search(value))
+
+    def is_hidden(type_path):
+        while type_path.startswith(BASE_TYPE):
+            if type_path in own_hidden:
+                return own_hidden[type_path]
+            if type_path == BASE_TYPE:
+                break
+            type_path = parent_type(type_path)
+        return False
+
+    entries = {}
+    for type_path, (filename, lineno) in definitions.items():
+        if type_path in abstract:
+            continue
+        name = type_path.rsplit("/", 1)[1].lower()
+        entries.setdefault(name, []).append(Entry(type_path, name, filename, lineno, is_hidden(type_path)))
+    return entries
+
+
+def resolve_include(path, includer, root_dir):
+    """Mirrors `resolve_include_path`: returns the included file's path, or None if it leaves `root_dir`."""
+    path = path.replace("\\", "/")
+    if ":" in path or path.startswith("/"):
+        return None
+    segments = os.path.relpath(includer, root_dir).replace("\\", "/").split("/")[:-1]
+    for segment in path.split("/"):
+        if not segment or segment == ".":
+            continue
+        if segment != "..":
+            segments.append(segment)
+            continue
+        if not segments:
+            return None
+        segments.pop()
+    if not segments:
+        return None
+    return os.path.join(root_dir, *segments)
+
+
+@dataclass(frozen=True)
+class KeyLine:
+    filename: str
+    lineno: int
+    key: str
+    has_value: bool
+
+
+def load_config(root):
+    """Reads `root` and its `$include` chain. Returns (active key lines, commented keys, failures)."""
+    root_dir = os.path.dirname(root) or "."
+    active = []
+    commented = set()
+    failures = []
+    visited = set()
+
+    def load(filename):
+        normalized = os.path.normcase(os.path.normpath(filename))
+        if normalized in visited:
+            return
+        visited.add(normalized)
+        for lineno, raw in enumerate(read_lines(filename), 1):
+            text = raw.strip()
+            if not text:
+                continue
+            if text[0] == "#":
+                match = COMMENTED_KEY.match(text)
+                if match:
+                    commented.add(match.group(1).lower())
+                continue
+            if text[0] == "@":
+                text = text[1:]
+            key, _, value = text.partition(" ")
+            key = key.lower()
+            value = value.strip()
+            if not key:
+                continue
+            if key == "$include":
+                include(filename, lineno, value)
+                continue
+            if key.startswith("$"):
+                continue
+            active.append(KeyLine(filename, lineno, key, bool(value)))
+
+    def include(filename, lineno, value):
+        if not value:
+            failures.append(Failure(filename, lineno, RULE_INCLUDE, "$include without a path"))
+            return
+        target = resolve_include(value, filename, root_dir)
+        if target is None:
+            failures.append(Failure(filename, lineno, RULE_INCLUDE, f"$include {value} leaves the config folder"))
+            return
+        if os.path.basename(target) in UNTRACKED_INCLUDES:
+            return
+        if not os.path.isfile(target):
+            failures.append(Failure(filename, lineno, RULE_INCLUDE, f"$include {value}: {target} does not exist"))
+            return
+        load(target)
+
+    load(root)
+    return active, commented, failures
+
+
+def check(root, code_dir):
+    if not os.path.isfile(root):
+        return [Failure(root, 0, RULE_INCLUDE, "root config file does not exist")]
+    entries = parse_entries(code_dir)
+    active, commented, failures = load_config(root)
+    for line in active:
+        found = entries.get(line.key)
+        if not found:
+            hidden_prefix = next((name for name, candidates in entries.items()
+                if line.key.startswith(name) and any(entry.hidden for entry in candidates)), None)
+            if hidden_prefix:
+                message = (f"unknown key that starts with the hidden config entry {hidden_prefix.upper()}; "
+                    "if it is that entry, put a space before its value")
+            elif PRINTABLE_KEY.match(line.key):
+                message = f"{line.key.upper()} is not a config entry"
+            else:
+                message = "line does not start with a config key followed by a space"
+            failures.append(Failure(line.filename, line.lineno, RULE_UNKNOWN, message))
+            continue
+        if line.has_value and any(entry.hidden for entry in found):
+            failures.append(Failure(line.filename, line.lineno, RULE_HIDDEN,
+                f"{line.key.upper()} is a hidden config entry; set it only in an untracked file, never in the repo"))
+    mentioned = commented | {line.key for line in active}
+    undocumented = [entry for found in entries.values() for entry in found if entry.name not in mentioned]
+    for entry in sorted(undocumented, key=lambda entry: (entry.filename, entry.lineno)):
+        failures.append(Failure(entry.filename, entry.lineno, RULE_UNDOCUMENTED,
+            f"{entry.type_path} has no {entry.name.upper()} line, active or commented, in {root} or its includes"))
+    return failures
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("root", nargs="?", default=DEFAULT_ROOT, help=f"root config file (default {DEFAULT_ROOT})")
+    parser.add_argument("--code-dir", default=DEFAULT_CODE_DIR, help=f"folder with the DM code (default {DEFAULT_CODE_DIR})")
+    args = parser.parse_args(argv)
+
+    failures = check(args.root, args.code_dir)
+    for failure in failures:
+        print(failure)
+    if not failures:
+        print("check_config_keys: no errors")
+        return 0
+    counts = ", ".join(f"{rule}: {sum(f.rule == rule for f in failures)}" for rule in RULES)
+    print(f"check_config_keys: {len(failures)} error(s) ({counts})")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
