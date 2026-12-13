@@ -76,7 +76,7 @@
 			return
 		datum_flags |= DF_VAR_EDITED
 		var/list/armorlist = armor.getList()
-		var/list/original_ratings = armorlist.Copy()
+		var/list/edited_ratings = list()
 		var/list/displaylist
 
 		var/result
@@ -97,6 +97,7 @@
 					continue
 				for(var/key in armorlist)
 					armorlist[key] = (result == "(ADD ALL)" ? armorlist[key] : 0) + proper_amount
+					edited_ratings[key] = TRUE
 			else if(result)
 				var/list/fields = splittext(result, " = ")
 				if(length(fields) != 2)
@@ -111,13 +112,14 @@
 				if(isnull(proper_amount))
 					continue
 				armorlist[type] = proper_amount
+				edited_ratings[type] = TRUE
 		while(result)
 
 		if(!result || !check_rights(R_DEBUG|R_ADMIN))
 			return
 		// The armor can change while the dialogs are open (an accessory attached), so only the edited ratings are written.
-		for(var/rating in original_ratings)
-			if(armorlist[rating] == original_ratings[rating])
+		for(var/rating in armorlist.Copy())
+			if(!edited_ratings[rating])
 				armorlist -= rating
 		if(!set_armor_from_list(armorlist))
 			return
