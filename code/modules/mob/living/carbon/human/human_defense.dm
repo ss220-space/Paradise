@@ -709,8 +709,7 @@ emp_act
 		if(stat != DEAD)
 			L.evolution_points = min(L.evolution_points + L.attack_damage, L.max_evolution_points)
 			var/obj/item/organ/external/affecting = get_organ(ran_zone(L.zone_selected))
-			var/armor_block = get_melee_block(affecting, BRUTE, L.armour_penetration)
-			apply_damage(L.attack_damage, BRUTE, affecting, armor_block)
+			apply_melee_hit(L.attack_damage, affecting, L)
 
 /mob/living/carbon/human/attack_alien(mob/living/carbon/alien/humanoid/M)
 	if(check_shields(M, 0, M.name))
@@ -727,22 +726,18 @@ emp_act
 				visible_message(span_danger("[M] бросил[GEND_SYA_AS_OS_IS(M)] на [src]!"))
 				return 0
 			var/obj/item/organ/external/affecting = get_organ(ran_zone(M.zone_selected))
-			var/armor_block = get_melee_block(affecting, BRUTE, M.armour_penetration)
 
 			playsound(loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
 			visible_message(span_danger("[M] ударил[GEND_A_O_I(M)] [src]!"), \
 				span_userdanger("[M] ударил[GEND_A_O_I(M)] [src]!"))
 
-			apply_damage(damage, BRUTE, affecting, armor_block, TRUE)
+			var/datum/armor_hit/hit = apply_melee_hit(damage, affecting, M, sharp = TRUE)
 			add_attack_logs(M, src, "Alien attacked")
 			var/all_objectives = M?.mind?.get_all_objectives()
 			if(mind && all_objectives)
 				for(var/datum/objective/pain_hunter/objective in all_objectives)
 					if(mind == objective.target)
-						armor_block = (100 - armor_block) / 100
-						if(armor_block <= 0)
-							armor_block= 0
-						objective.take_damage(damage * armor_block, BRUTE)
+						objective.take_damage(hit.remaining_damage(), BRUTE)
 
 		if(M.a_intent == INTENT_DISARM) //Always drop item in hand, if no item, get stun instead.
 			var/obj/item/item = get_active_hand()
@@ -790,16 +785,12 @@ emp_act
 		if(!affecting)
 			affecting = get_organ(BODY_ZONE_CHEST)
 		affecting.add_autopsy_data(M.name, damage) // Add the mob's name to the autopsy data
-		var/armor = get_melee_block(affecting, M.melee_damage_type, M.armour_penetration)
-		apply_damage(damage, M.melee_damage_type, affecting, armor)
+		var/datum/armor_hit/hit = apply_melee_hit(damage, affecting, M, M.melee_damage_type)
 		var/all_objectives = M?.mind?.get_all_objectives()
 		if(mind && all_objectives)
 			for(var/datum/objective/pain_hunter/objective in all_objectives)
 				if(mind == objective.target)
-					armor = (100 - armor) / 100
-					if(armor <= 0)
-						armor = 0
-					objective.take_damage(damage * armor, BRUTE)
+					objective.take_damage(hit.remaining_damage(), BRUTE)
 
 /mob/living/carbon/human/attack_slime(mob/living/simple_animal/slime/M)
 	if(..()) //successful slime attack
@@ -827,16 +818,12 @@ emp_act
 		var/obj/item/organ/external/affecting = get_organ(ran_zone(dam_zone))
 		if(!affecting)
 			affecting = get_organ(BODY_ZONE_CHEST)
-		var/armor_block = get_melee_block(affecting, BRUTE, M.armour_penetration)
-		apply_damage(damage, BRUTE, affecting, armor_block)
+		var/datum/armor_hit/hit = apply_melee_hit(damage, affecting, M)
 		var/all_objectives = M?.mind?.get_all_objectives()
 		if(mind && all_objectives)
 			for(var/datum/objective/pain_hunter/objective in all_objectives)
 				if(mind == objective.target)
-					armor_block = (100 - armor_block) / 100
-					if(armor_block <= 0)
-						armor_block = 0
-					objective.take_damage(damage * armor_block, BRUTE)
+					objective.take_damage(hit.remaining_damage(), BRUTE)
 
 /mob/living/carbon/human/mech_melee_attack(obj/mecha/mech, obj/item/mecha_parts/mecha_equipment/selected_module = null)
 	if(mech.occupant.a_intent == INTENT_HARM)
@@ -900,8 +887,7 @@ emp_act
 	if(check_shields(user, user.melee_damage, "the [user.name]", MELEE_ATTACKS, user.armour_penetration))
 		return FALSE
 	var/obj/item/organ/external/affecting = get_organ(BODY_ZONE_CHEST)
-	var/armor = get_melee_block(affecting, user.melee_damage_type, user.armour_penetration)
-	apply_damage(user.melee_damage, user.melee_damage_type, affecting, armor)
+	apply_melee_hit(user.melee_damage, affecting, user, user.melee_damage_type)
 
 /mob/living/carbon/human/handle_flamer_fire_crossed(obj/flamer_fire/fire)
 	. = ..()

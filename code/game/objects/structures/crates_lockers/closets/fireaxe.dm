@@ -9,7 +9,7 @@
 	anchorable = FALSE
 	density = FALSE
 	no_overlays = TRUE
-	armor = list(MELEE = 50, BULLET = 20, LASER = 0, ENERGY = 100, BOMB = 10, FIRE = 90, ACID = 50)
+	armor = list(MELEE = 50, BULLET = 20, LASER = 0, ENERGY = 100, BOMB = 10, FIRE = 90, ACID = 50, ABSORPTION = 50)
 	ignore_shoves = TRUE
 	var/obj/item/twohanded/fireaxe/fireaxe
 	var/localopened = FALSE //Setting this to keep it from behaviouring like a normal closet and obstructing movement in the map. -Agouri

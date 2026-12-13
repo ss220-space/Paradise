@@ -475,7 +475,7 @@
 				var/mob/living/carbon/human/H = parrot_interest
 				var/obj/item/organ/external/affecting = H.get_organ(ran_zone(pick(parrot_dam_zone)))
 
-				H.apply_damage(damage, BRUTE, affecting, H.get_melee_block(affecting), sharp = TRUE)
+				H.apply_melee_hit(damage, affecting, src, sharp = TRUE)
 				custom_emote(EMOTE_VISIBLE, pick("клюёт [H.declent_ru(ACCUSATIVE)] в [affecting.declent_ru(ACCUSATIVE)].", "царапает [H.declent_ru(ACCUSATIVE)] когтями."))
 			else
 				L.adjustBruteLoss(damage)

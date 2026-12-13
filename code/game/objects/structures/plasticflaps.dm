@@ -10,7 +10,7 @@
 	integrity_failure = 225
 	// This layer only matters for determining when you click it vs other objects
 	layer = BELOW_OPEN_DOOR_LAYER
-	armor = list(MELEE = 100, BULLET = 80, LASER = 80, ENERGY = 100, BOMB = 50, BIO = 100, FIRE = 50, ACID = 50)
+	armor = list(MELEE = 100, BULLET = 80, LASER = 80, ENERGY = 100, BOMB = 50, BIO = 100, FIRE = 50, ACID = 50, ABSORPTION = 95)
 	cares_about_temperature = TRUE
 	/// If TRUE, we can't pass through unless the mob is resting (or fulfills more specific requirements)
 	var/require_resting = TRUE

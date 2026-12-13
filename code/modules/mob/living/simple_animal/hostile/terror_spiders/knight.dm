@@ -23,6 +23,7 @@
 	attack_sound = 'sound/creatures/terrorspiders/bite2.ogg'
 	death_sound = 'sound/creatures/terrorspiders/death1.ogg'
 	armour_penetration = 25
+	melee_kinetic_multiplier = 24
 	move_to_delay = 10 // at 20ticks/sec, this is 2 tile/sec movespeed
 	speed = 0.8
 	spider_opens_doors = 2

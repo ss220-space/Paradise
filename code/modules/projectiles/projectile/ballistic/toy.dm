@@ -38,7 +38,6 @@
 		pen.loc = newdart_FD
 		pen = null
 	newdart.BB.damage = damage
-	newdart.BB.kinetic_force = kinetic_force
 	newdart.BB.nodamage = nodamage
 	newdart.BB.damage_type = damage_type
 	newdart.update_icon()
@@ -49,7 +48,6 @@
 
 /obj/projectile/bullet/reusable/foam_dart/riot
 	armour_penetration = -100
-	kinetic_force = 560
 	name = "riot foam dart"
 	icon_state = "foamdart_riot"
 	ammo_type = /obj/item/ammo_casing/caseless/foam_dart/riot
@@ -84,7 +82,6 @@
 
 /obj/projectile/bullet/reusable/foam_dart/sniper/riot
 	armour_penetration = -100
-	kinetic_force = 2110
 	name = "riot sniper foam dart"
 	icon_state = "foamdartsniper_riot"
 	ammo_type = /obj/item/ammo_casing/caseless/foam_dart/sniper/riot

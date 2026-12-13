@@ -22,6 +22,8 @@
 	obj_damage = 60
 	melee_damage_lower = 15
 	melee_damage_upper = 20
+	melee_kinetic_multiplier = 20
+	armour_penetration = 5
 	faction = list("spiders")
 	pass_flags = PASSTABLE
 	move_to_delay = 6

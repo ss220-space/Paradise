@@ -59,6 +59,8 @@
 
 	melee_damage_lower = 15
 	melee_damage_upper = 30
+	melee_kinetic_multiplier = 24
+	armour_penetration = 15
 	obj_damage = 10
 	vision_range = 16
 	aggro_vision_range = 16
@@ -569,7 +571,7 @@
 				playsound(loc, 'sound/weapons/bite.ogg', 25, 1)
 
 			if(target_living.body_position == LYING_DOWN)
-				target_living.apply_damage(damage, BRUTE)
+				target_living.apply_melee_hit(damage, ran_zone(zone_selected), src)
 				target_living.apply_effect(1, DROWSY)
 				shake_camera(target_living, 1, 2)
 

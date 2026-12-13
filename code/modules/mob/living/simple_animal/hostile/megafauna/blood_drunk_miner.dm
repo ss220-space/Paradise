@@ -32,6 +32,7 @@ Difficulty: Medium
 	speak_emote = list("ревёт")
 	tts_seed = "Chen"
 	speed = 3
+	armour_penetration = 20
 	projectiletype = /obj/projectile/kinetic/miner
 	projectilesound = 'sound/weapons/kenetic_accel.ogg'
 	ranged = TRUE
@@ -74,8 +75,14 @@ Difficulty: Medium
 	)
 /mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/Initialize(mapload)
 	. = ..()
-	miner_saw = new /obj/item/melee/energy/cleaving_saw/miner(src)
+	set_miner_saw(/obj/item/melee/energy/cleaving_saw/miner)
 	AddComponent(/datum/component/boss_music, 'sound/music/boss/bdm_boss.ogg', COMSIG_HOSTILE_FOUND_TARGET)
+
+/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/proc/set_miner_saw(saw_type)
+	QDEL_NULL(miner_saw)
+	miner_saw = new saw_type(src)
+	miner_saw.kinetic_force = get_melee_kinetic_force(miner_saw.force)
+	miner_saw.armour_penetration = armour_penetration
 
 /mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/Destroy()
 	if(miner_saw.loc == src)
@@ -293,9 +300,7 @@ Difficulty: Medium
 	if(!.)
 		return
 
-	var/obj/item/melee/energy/cleaving_saw/old_saw = miner_saw
-	miner_saw = new /obj/item/melee/energy/cleaving_saw(src) //Real saw for real men.
-	qdel(old_saw)
+	set_miner_saw(/obj/item/melee/energy/cleaving_saw)
 	dash_cooldown_to_use = 0.5 SECONDS //Becomes a teleporting shit.
 	ranged_cooldown_time = 5 //They got some cooldown mods.
 	projectiletype = /obj/projectile/kinetic/miner/enraged
@@ -304,9 +309,7 @@ Difficulty: Medium
 
 /mob/living/simple_animal/hostile/megafauna/blood_drunk_miner/unrage()
 	. = ..()
-	var/obj/item/melee/energy/cleaving_saw/old_saw = miner_saw
-	miner_saw = new /obj/item/melee/energy/cleaving_saw/miner(src)
-	qdel(old_saw)
+	set_miner_saw(/obj/item/melee/energy/cleaving_saw/miner)
 	dash_cooldown_to_use = initial(dash_cooldown_to_use)
 	ranged_cooldown_time = initial(ranged_cooldown_time)
 	projectiletype = initial(projectiletype)

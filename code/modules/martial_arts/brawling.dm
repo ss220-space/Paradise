@@ -85,14 +85,13 @@
 		return 1 //returns 1 so that they actually miss and don't switch to attackhand damage
 
 	var/obj/item/organ/external/affecting = D.get_organ(ran_zone(A.zone_selected))
-	var/armor_block = D.get_melee_block(affecting)
 
 	playsound(D.loc, 'sound/weapons/punch1.ogg', 25, TRUE, -1)
 
 	D.visible_message(span_danger("[A] has hit [D] with a [atk_verb]!"), \
 								span_userdanger("[A] has hit [D] with a [atk_verb]!"))
 
-	D.apply_damage(damage, BRUTE, null, armor_block)
+	var/datum/armor_hit/hit = D.apply_melee_hit(damage, affecting, A)
 	objective_damage(A, D, damage, BRUTE)
 
 	D.apply_stamina_hit(damage, affecting)
@@ -102,7 +101,7 @@
 			D.visible_message(span_danger("[A] has knocked [D] out with a haymaker!"), \
 								span_userdanger("[A] has knocked [D] out with a haymaker!"))
 			D.Paralyse(10 SECONDS)
-			D.apply_effect(20 SECONDS, WEAKEN, armor_block)
+			D.apply_effect(20 SECONDS, WEAKEN, hit.effect_block(damage))
 			D.force_say(GLOB.hit_appends)
 		else if(D.body_position == LYING_DOWN)
 			D.force_say(GLOB.hit_appends)

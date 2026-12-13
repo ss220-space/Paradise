@@ -5,7 +5,7 @@
 	icon_state = null
 	density = TRUE
 	max_integrity = 500
-	armor = list(MELEE = 30, BULLET = 20, LASER = 20, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 90, ACID = 80)
+	armor = list(MELEE = 30, BULLET = 20, LASER = 20, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 90, ACID = 80, ABSORPTION = 30)
 	/// The control computer this part is bound to.
 	var/obj/machinery/particle_accelerator/control_box/master = null
 	/// Current assembly stage.

@@ -18,6 +18,8 @@
 	obj_damage = 60
 	melee_damage_lower = 25
 	melee_damage_upper = 25
+	melee_kinetic_multiplier = 22
+	armour_penetration = 20
 	attacktext = "кромсает"
 	speak_emote = list("шипит")
 	tts_seed = "Ladyvashj"
@@ -77,6 +79,8 @@
 
 /mob/living/simple_animal/hostile/alien/queen
 	name = "alien queen"
+	melee_kinetic_multiplier = 24
+	armour_penetration = 30
 	icon_state = "alienq_running"
 	icon_living = "alienq_running"
 	icon_dead = "alienq_dead"

@@ -27,17 +27,16 @@
 	D.visible_message(span_danger("[A] suplexes [D]!"), \
 								span_userdanger("[A] suplexes [D]!"))
 	D.forceMove(A.loc)
-	var/armor_block = D.get_melee_block(null)
-	D.apply_damage(30, BRUTE, null, armor_block)
+	var/datum/armor_hit/hit = D.apply_melee_hit(30, null, A)
 	objective_damage(A, D, 30, BRUTE)
-	D.apply_effect(12 SECONDS, KNOCKDOWN, armor_block)
+	D.apply_effect(12 SECONDS, KNOCKDOWN, hit.effect_block(30))
 	add_attack_logs(A, D, "Melee attacked with [src] (SUPLEX)")
 
 	A.SpinAnimation(10,1)
 
 	D.SpinAnimation(10,1)
 	spawn(3)
-		armor_block = A.run_armor_check(null, MELEE)
+		var/armor_block = A.run_armor_check(null, MELEE)
 		A.apply_effect(8 SECONDS, KNOCKDOWN, armor_block)
 	return
 

@@ -33,7 +33,8 @@
 	status_flags = CANPARALYSE |CANPUSH| CANUNCONSCIOUS
 
 	var/attack_damage = 20
-	var/armour_penetration = 20
+	melee_kinetic_multiplier = 22
+	armour_penetration = 20
 	var/disarm_stamina_damage = 20
 	var/obj_damage = 60
 	var/devour_time = 3 SECONDS

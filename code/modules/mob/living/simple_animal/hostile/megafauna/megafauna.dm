@@ -7,6 +7,7 @@
 	sentience_type = SENTIENCE_BOSS
 	environment_smash = ENVIRONMENT_SMASH_RWALLS
 	obj_damage = 400
+	melee_kinetic_multiplier = 26
 	light_range = 3
 	faction = list("mining", "boss")
 	weather_immunities = list(TRAIT_LAVA_IMMUNE, TRAIT_ASHSTORM_IMMUNE)

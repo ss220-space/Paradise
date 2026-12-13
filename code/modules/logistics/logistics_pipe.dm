@@ -12,7 +12,7 @@
 	level = 1
 	damage_deflection = 10
 	set_dir_on_move = FALSE
-	armor = list(MELEE = 25, BULLET = 10, LASER = 10, ENERGY = 100, BOMB = 0, BIO = 100, FIRE = 90, ACID = 30)
+	armor = list(MELEE = 25, BULLET = 10, LASER = 10, ENERGY = 100, BOMB = 0, BIO = 100, FIRE = 90, ACID = 30, ABSORPTION = 25)
 	var/initialize_dirs = NONE
 	var/dpdir = NONE
 	var/flip_type

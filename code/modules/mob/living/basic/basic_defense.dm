@@ -47,7 +47,7 @@
 			visible_message(span_danger("[user] [response_harm_continuous] [declent_ru(ACCUSATIVE)]!"), \
 				span_userdanger("[user] [response_harm_continuous] вас!"))
 			//to_chat(user, span_danger("Вы [response_harm_simple] [declent_ru(ACCUSATIVE)]!"))
-			attack_threshold_check(user.dna.species.punchdamagehigh)
+			attack_threshold_check(user.dna.species.punchdamagehigh, user)
 			add_attack_logs(user, src, "атаковал")
 			updatehealth()
 			return TRUE
@@ -96,7 +96,7 @@
 				span_userdanger("[user] терзает вас!"),
 			)
 			playsound(loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
-			attack_threshold_check(damage, penetration = user.armour_penetration)
+			attack_threshold_check(damage, user)
 			add_attack_logs(user, src, "атаковал")
 		return TRUE
 
@@ -104,26 +104,26 @@
 	. = ..()
 	if(. && stat != DEAD) //successful larva bite
 		var/damage = rand(5, 10)
-		. = attack_threshold_check(damage, penetration = L.armour_penetration)
+		. = attack_threshold_check(damage, L)
 
 /mob/living/basic/attack_basic_mob(mob/living/basic/user)
 	. = ..()
 	if(.)
 		// var/damage = rand(user.melee_damage_lower, user.melee_damage_upper)
-		return attack_threshold_check(user.melee_damage, user.melee_damage_type, penetration = user.armour_penetration)
+		return attack_threshold_check(user.melee_damage, user, user.melee_damage_type)
 
 /mob/living/basic/attack_animal(mob/living/simple_animal/user)
 	. = ..()
 	if(.)
 		var/damage = rand(user.melee_damage_lower, user.melee_damage_upper)
-		return attack_threshold_check(damage, user.melee_damage_type, penetration = user.armour_penetration)
+		return attack_threshold_check(damage, user, user.melee_damage_type)
 
 /mob/living/basic/attack_slime(mob/living/simple_animal/slime/M)
 	if(..()) //successful slime attack
 		var/damage = 20
-		return attack_threshold_check(damage)
+		return attack_threshold_check(damage, M)
 
-/mob/living/basic/proc/attack_threshold_check(damage, damagetype = BRUTE, armorcheck = MELEE, actuallydamage = TRUE, penetration = 0)
+/mob/living/basic/proc/attack_threshold_check(damage, mob/living/attacker, damagetype = BRUTE)
 	var/temp_damage = damage
 	if(!damage_coeff[damagetype])
 		temp_damage = 0
@@ -133,10 +133,9 @@
 	if(temp_damage >= 0 && temp_damage <= force_threshold)
 		visible_message(span_danger("[src] игнорирует удар."))
 		return FALSE
-	else
-		var/datum/armor_hit/hit = resolve_attack_armor(damage, damagetype, null, armorcheck, penetration)
-		apply_damage(hit.damage, damagetype, blocked = hit.blocked)
-		return TRUE
+
+	apply_melee_hit(damage, null, attacker, damagetype)
+	return TRUE
 
 /mob/living/basic/bullet_act(obj/projectile/Proj, def_zone, piercing_hit = FALSE)
 	if(Proj.flag == BULLET && (Proj.damage_type == BRUTE || Proj.damage_type == STAMINA))

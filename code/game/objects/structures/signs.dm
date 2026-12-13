@@ -3,7 +3,7 @@
 	anchored = TRUE
 	layer = NOT_HIGH_OBJ_LAYER
 	max_integrity = 100
-	armor = list(MELEE = 50, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 50, ACID = 50)
+	armor = list(MELEE = 50, BULLET = 0, LASER = 0, ENERGY = 0, BOMB = 0, BIO = 0, FIRE = 50, ACID = 50, ABSORPTION = 50)
 	var/does_emissive = FALSE
 	var/random_number = FALSE
 	var/buildable_sign = TRUE

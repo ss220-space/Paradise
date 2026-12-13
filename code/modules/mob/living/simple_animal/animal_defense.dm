@@ -77,7 +77,7 @@
 				span_userdanger("[DECLENT_RU_CAP(M, NOMINATIVE)] [response_harm] вас!")
 			)
 			playsound(loc, attacked_sound, 25, TRUE, -1)
-			attack_threshold_check(harm_intent_damage)
+			attack_threshold_check(harm_intent_damage, M)
 			add_attack_logs(M, src, "Melee attacked with fists")
 			return TRUE
 
@@ -98,13 +98,13 @@
 			)
 			playsound(loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
 			add_attack_logs(M, src, "Alien attacked")
-			attack_threshold_check(damage, penetration = M.armour_penetration)
+			attack_threshold_check(damage, M)
 		return TRUE
 
 /mob/living/simple_animal/attack_larva(mob/living/carbon/alien/larva/L)
 	if(..()) //successful larva bite
 		if(stat != DEAD)
-			. = attack_threshold_check(L.attack_damage, penetration = L.armour_penetration)
+			. = attack_threshold_check(L.attack_damage, L)
 			if(.)
 				L.evolution_points = min(L.evolution_points + L.attack_damage, L.max_evolution_points)
 
@@ -112,16 +112,16 @@
 	. = ..()
 	if(.)
 		var/damage = rand(M.melee_damage_lower, M.melee_damage_upper)
-		return attack_threshold_check(damage, M.melee_damage_type, penetration = M.armour_penetration)
+		return attack_threshold_check(damage, M, M.melee_damage_type)
 
 /mob/living/simple_animal/attack_slime(mob/living/simple_animal/slime/M)
 	if(..()) //successful slime attack
 		var/damage = rand(15, 25)
 		if(M.age_state.age != SLIME_BABY)
 			damage = rand(20 + M.age_state.damage, 35 + M.age_state.damage)
-		return attack_threshold_check(damage)
+		return attack_threshold_check(damage, M)
 
-/mob/living/simple_animal/proc/attack_threshold_check(damage, damagetype = BRUTE, armorcheck = MELEE, penetration = 0)
+/mob/living/simple_animal/proc/attack_threshold_check(damage, mob/living/attacker, damagetype = BRUTE)
 	var/temp_damage = damage
 	if(!damage_coeff[damagetype])
 		temp_damage = 0
@@ -131,10 +131,9 @@
 	if(temp_damage >= 0 && temp_damage <= force_threshold)
 		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] выглядит невредимым."))
 		return FALSE
-	else
-		var/datum/armor_hit/hit = resolve_attack_armor(damage, damagetype, null, armorcheck, penetration)
-		apply_damage(hit.damage, damagetype, blocked = hit.blocked)
-		return TRUE
+
+	apply_melee_hit(damage, null, attacker, damagetype)
+	return TRUE
 
 /mob/living/simple_animal/bullet_act(obj/projectile/Proj, def_zone)
 	if(!Proj)
@@ -187,4 +186,4 @@
 /mob/living/simple_animal/attack_basic_mob(mob/living/basic/user, list/modifiers)
 	. = ..()
 	if(.)
-		return attack_threshold_check(user.melee_damage, user.melee_damage_type, penetration = user.armour_penetration)
+		return attack_threshold_check(user.melee_damage, user, user.melee_damage_type)
