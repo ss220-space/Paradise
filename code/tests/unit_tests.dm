@@ -44,6 +44,7 @@
 #include "test_escape_menu_reload.dm"
 #include "test_flat_icon_states_cache.dm"
 #include "test_flick_overlay_client_refs.dm"
+#include "test_freeze_guards.dm"
 #include "test_gas_analyzer_scan.dm"
 #include "test_gas_reaction_results.dm"
 #include "test_get_turf_pixel.dm"
