@@ -149,6 +149,10 @@
 	if(liver && length(liver_traits))
 		liver.add_traits(liver_traits, JOB_TRAIT)
 
+/// Executes after the player has been successfully assigned this job, before their mob is created.
+/datum/job/proc/after_assign(mob/new_player/player)
+	return
+
 
 /datum/job/proc/announce(mob/living/carbon/human/H)
 	return

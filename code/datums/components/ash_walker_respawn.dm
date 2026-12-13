@@ -22,13 +22,17 @@
 		return COMPONENT_CANCEL_BRAIN_TRANSFER
 	if(try_respawn(ash_walker))
 		return COMPONENT_CANCEL_BRAIN_TRANSFER
+	SSblackbox.ReportDeath(ash_walker)
 
 /datum/component/ash_walker_respawn/proc/try_respawn(mob/living/carbon/human/ash_walker)
-	if(QDELETED(ash_walker) || !ash_walker.mind || HAS_TRAIT(ash_walker, TRAIT_CANNOT_GHOST))
+	if(QDELETED(ash_walker) || !ash_walker.mind || !ash_walker.key || HAS_TRAIT(ash_walker, TRAIT_CANNOT_GHOST))
 		return FALSE
 	var/obj/effect/mob_spawn/human/ash_walker/egg = find_free_ash_walker_egg(ash_walker)
 	if(!egg)
 		return FALSE
+	if(istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman) && has_other_living_shaman(ash_walker))
+		return FALSE
+	SSblackbox.ReportDeath(ash_walker)
 	return egg.incubate(ash_walker)
 
 /datum/component/ash_walker_respawn/proc/on_try_speech(mob/living/carbon/human/ash_walker, message)

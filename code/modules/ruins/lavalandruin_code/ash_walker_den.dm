@@ -3,6 +3,7 @@
 
 GLOBAL_LIST_EMPTY(ash_walker_eggs)
 GLOBAL_LIST_EMPTY(ash_walker_dens)
+GLOBAL_LIST_EMPTY(ash_walker_spawn_turfs)
 
 //The ash walker den consumes corpses or unconscious mobs to create ash walker eggs.
 /obj/structure/lavaland/ash_walker
@@ -48,6 +49,11 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 		)
 	START_PROCESSING(SSprocessing, src)
 	GLOB.ash_walker_dens |= src
+	for(var/turf/candidate in range(1, get_turf(src)))
+		if(is_safe_ash_walker_spawn_turf(candidate))
+			GLOB.ash_walker_spawn_turfs |= candidate
+	while(meat_counter >= ASH_WALKER_SPAWN_THRESHOLD)
+		spawn_mob()
 
 /obj/structure/lavaland/ash_walker/Destroy()
 	GLOB.ash_walker_dens -= src
@@ -84,20 +90,51 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	if(meat_counter < ASH_WALKER_SPAWN_THRESHOLD)
 		return
 	var/shaman_egg_exists = FALSE
-	for(var/obj/effect/mob_spawn/human/ash_walker/shaman/egg as anything in GLOB.ash_walker_eggs)
-		if(QDELETED(egg))
+	for(var/obj/effect/mob_spawn/human/ash_walker/egg as anything in GLOB.ash_walker_eggs)
+		if(QDELETED(egg) || !istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman))
 			continue
 		shaman_egg_exists = TRUE
 		break
+	var/turf/egg_turf = get_ash_walker_spawn_turf() || get_turf(src)
 	if(shaman_egg_exists)
-		new /obj/effect/mob_spawn/human/ash_walker(get_step(loc, pick(GLOB.alldirs)))
+		new /obj/effect/mob_spawn/human/ash_walker(egg_turf)
 	else
-		new /obj/effect/mob_spawn/human/ash_walker/shaman(get_step(loc, pick(GLOB.alldirs)))
+		new /obj/effect/mob_spawn/human/ash_walker/shaman(egg_turf)
 	visible_message(span_danger("Одно из яиц вырастает до огромных размеров и открепляется от щупальца. Оно готово к вылуплению!"))
 	meat_counter -= ASH_WALKER_SPAWN_THRESHOLD
 
 /obj/structure/lavaland/ash_walker/no_starting_meat
 	meat_counter = 0
+
+/proc/has_other_living_shaman(mob/living/carbon/human/ash_walker)
+	for(var/mob/living/carbon/human/other_shaman as anything in GLOB.mob_living_list)
+		if(other_shaman == ash_walker || other_shaman.stat == DEAD)
+			continue
+		if(isashwalkershaman(other_shaman))
+			return TRUE
+	return FALSE
+
+/proc/has_living_shaman()
+	return has_other_living_shaman(null)
+
+/proc/count_free_ash_walker_eggs(wants_shaman)
+	var/count = 0
+	for(var/obj/effect/mob_spawn/human/ash_walker/egg as anything in GLOB.ash_walker_eggs)
+		if(QDELETED(egg) || egg.incubating || egg.uses <= 0)
+			continue
+		if(wants_shaman != istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman))
+			continue
+		count++
+	return count
+
+/proc/find_free_ash_walker_egg_of_type(wants_shaman)
+	for(var/obj/effect/mob_spawn/human/ash_walker/egg as anything in GLOB.ash_walker_eggs)
+		if(QDELETED(egg) || egg.incubating || egg.uses <= 0)
+			continue
+		if(wants_shaman != istype(egg, /obj/effect/mob_spawn/human/ash_walker/shaman))
+			continue
+		return egg
+	return null
 
 /proc/find_free_ash_walker_egg(mob/living/carbon/human/ash_walker)
 	var/wants_shaman_egg = isashwalkershaman(ash_walker)
@@ -124,13 +161,47 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	return null
 
 /proc/get_ash_walker_spawn_turf()
-	var/obj/structure/lavaland/ash_walker/den = pick(GLOB.ash_walker_dens)
-	if(den)
-		return get_step(den, pick(GLOB.alldirs)) || den.loc
-	var/obj/effect/mob_spawn/human/ash_walker/egg = pick(GLOB.ash_walker_eggs)
-	if(egg)
-		return get_turf(egg)
+	for(var/obj/structure/lavaland/ash_walker/den as anything in GLOB.ash_walker_dens)
+		var/turf/den_turf = get_turf(den)
+		if(!den_turf)
+			continue
+		var/list/turf/safe_turfs = list()
+		for(var/turf/candidate in range(1, den_turf))
+			if(is_safe_ash_walker_spawn_turf(candidate))
+				safe_turfs += candidate
+		if(length(safe_turfs))
+			return pick(safe_turfs)
+	for(var/turf/candidate as anything in GLOB.ash_walker_spawn_turfs)
+		if(is_safe_ash_walker_spawn_turf(candidate))
+			return candidate
+	for(var/obj/effect/mob_spawn/human/ash_walker/egg as anything in GLOB.ash_walker_eggs)
+		var/turf/egg_turf = get_turf(egg)
+		if(is_safe_ash_walker_spawn_turf(egg_turf))
+			return egg_turf
 	return null
+
+/proc/is_safe_ash_walker_spawn_turf(turf/candidate)
+	if(QDELETED(candidate) || !candidate || candidate.density)
+		return FALSE
+	if(islava(candidate) || ischasm(candidate) || isspaceturf(candidate) || isgroundlessturf(candidate))
+		return FALSE
+	for(var/atom/movable/blocker as anything in candidate)
+		if(blocker.density)
+			return FALSE
+	return TRUE
+
+/proc/ash_walker_prompt_incubation(datum/weakref/egg_ref, mob/living/carbon/human/new_walker)
+	var/obj/effect/mob_spawn/human/ash_walker/egg = egg_ref?.resolve()
+	if(!istype(egg) || QDELETED(egg) || QDELETED(new_walker) || egg.incubating_mob != new_walker)
+		return
+	var/choice = tgui_alert(new_walker, "Начать вылупление яйца?", "Яйцо пеплоходца", list("Начать вылупление", "Сдаться и выйти"), timeout = 30 SECONDS)
+	egg = egg_ref?.resolve()
+	if(!istype(egg) || QDELETED(egg) || QDELETED(new_walker) || egg.incubating_mob != new_walker)
+		return
+	if(choice == "Сдаться и выйти")
+		egg.surrender_incubation(new_walker)
+		return
+	egg.start_incubation(new_walker)
 
 /proc/setup_ash_walker(mob/living/carbon/human/ash_walker)
 	if(!ash_walker?.dna)
@@ -202,18 +273,14 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 /obj/effect/mob_spawn/human/ash_walker/Initialize(mapload)
 	ADD_TRAIT(src, TRAIT_CHASM_DESTROYED, INNATE_TRAIT)
 	. = ..()
-	if(!ghost_usable)
-		GLOB.ash_walker_eggs |= src
-		return
-	var/area/egg_area = get_area(src)
-	if(egg_area)
-		notify_ghosts("Яйцо [eggtype] готово вылупиться в [egg_area.name].", source = src, action = NOTIFY_ATTACK, flashwindow = FALSE)
+	GLOB.ash_walker_eggs |= src
 
 /obj/effect/mob_spawn/human/ash_walker/Destroy(force)
 	if(incubation_timer)
 		deltimer(incubation_timer)
 	GLOB.ash_walker_eggs -= src
 	if(!QDELETED(incubating_mob))
+		UnregisterSignal(incubating_mob, COMSIG_QDELETING)
 		REMOVE_TRAIT(incubating_mob, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
 		incubating_mob.SetStunned(0)
 		incubating_mob.forceMove(get_turf(src))
@@ -226,27 +293,29 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	var/mob/living/carbon/human/new_walker = create(plr = null, consume = FALSE)
 	if(!new_walker)
 		return FALSE
+	new_walker.timeofdeath = dead_walker.timeofdeath || world.time
 	incubating = TRUE
 	incubating_mob = new_walker
+	RegisterSignal(new_walker, COMSIG_QDELETING, PROC_REF(on_incubating_mob_deleted))
 	dead_walker.mind.transfer_to(new_walker)
 	setup_ash_walker(new_walker)
 	ADD_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
 	new_walker.Stun(ASH_WALKER_EGG_MATURATION_TIME)
 	new_walker.forceMove(src)
 	to_chat(new_walker, span_notice("Вы чувствуете, как скорлупа яйца сжимается вокруг вас."))
-	addtimer(CALLBACK(src, PROC_REF(prompt_incubation), new_walker), 0)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(ash_walker_prompt_incubation), WEAKREF(src), new_walker), 0)
 	return TRUE
 
-/obj/effect/mob_spawn/human/ash_walker/proc/prompt_incubation(mob/living/carbon/human/new_walker)
-	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
+/obj/effect/mob_spawn/human/ash_walker/proc/on_incubating_mob_deleted(mob/living/carbon/human/new_walker)
+	SIGNAL_HANDLER
+
+	if(incubating_mob != new_walker)
 		return
-	var/choice = tgui_alert(new_walker, "Начать вылупление яйца?", "Яйцо пеплоходца", list("Начать вылупление", "Сдаться и выйти"))
-	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
-		return
-	if(choice != "Начать вылупление")
-		surrender_incubation(new_walker)
-		return
-	start_incubation(new_walker)
+	incubating = FALSE
+	incubating_mob = null
+	if(incubation_timer)
+		deltimer(incubation_timer)
+		incubation_timer = null
 
 /obj/effect/mob_spawn/human/ash_walker/proc/start_incubation(mob/living/carbon/human/new_walker)
 	if(QDELETED(src) || QDELETED(new_walker) || incubating_mob != new_walker)
@@ -258,6 +327,7 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 
 /obj/effect/mob_spawn/human/ash_walker/proc/surrender_incubation(mob/living/carbon/human/new_walker)
 	if(!QDELETED(new_walker))
+		UnregisterSignal(new_walker, COMSIG_QDELETING)
 		REMOVE_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
 		new_walker.SetStunned(0)
 		new_walker.ghostize()
@@ -273,6 +343,7 @@ GLOBAL_LIST_EMPTY(ash_walker_dens)
 	incubating = FALSE
 	incubating_mob = null
 	if(!QDELETED(new_walker))
+		UnregisterSignal(new_walker, COMSIG_QDELETING)
 		REMOVE_TRAIT(new_walker, TRAIT_CANNOT_GHOST, UNIQUE_TRAIT_SOURCE(src))
 		new_walker.SetStunned(0)
 		new_walker.forceMove(get_turf(src))
