@@ -215,6 +215,7 @@ export class IntegratedCircuit extends Component<
     });
 
     window.removeEventListener('mousemove', this.handleDragging);
+    window.removeEventListener('mouseup', this.handlePortRelease);
   }
 
   handlePortRightClick(portIndex, componentId, port, isOutput, event) {
@@ -455,8 +456,8 @@ export class IntegratedCircuit extends Component<
       };
       connections.push({
         color: portLocation?.color || 'blue',
-        from: isOutput ? mouseCoords : portLocation,
-        to: isOutput ? portLocation : mouseCoords,
+        from: isOutput ? portLocation : mouseCoords,
+        to: isOutput ? mouseCoords : portLocation,
       });
     }
 
@@ -542,7 +543,9 @@ export class IntegratedCircuit extends Component<
               if (this.state.selectedPort) {
                 this.handlePortRelease(e);
               }
-              e.stopPropagation();
+              if (!e.altKey) {
+                e.stopPropagation();
+              }
             }}
             onWheel={(e) => {
               if (e.deltaY === 0) {

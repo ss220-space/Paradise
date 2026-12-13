@@ -218,7 +218,7 @@ export class ObjectComponent extends Component<
                   onClick={(event) =>
                     act('detach_component', {
                       component_id: index,
-                      ctrl: !event.ctrlKey,
+                      ctrl: event.ctrlKey,
                     })
                   }
                 />
