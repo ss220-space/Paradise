@@ -22,6 +22,8 @@
 	obj_damage = 100
 	melee_damage_lower = 25
 	melee_damage_upper = 25
+	melee_kinetic_multiplier = 22
+	armour_penetration = 15
 	attacktext = "сокрушает"
 	attack_sound = 'sound/weapons/punch1.ogg'
 	throw_message = "не наносит вреда его прочной шкуре"

@@ -12,6 +12,7 @@
 	obj_damage = 100
 	time_to_open_doors = 0.2 SECONDS
 	attack_damage = 50
+	melee_kinetic_multiplier = 26
 	disarm_stamina_damage = 60
 	armour_penetration = 60
 	environment_smash = ENVIRONMENT_SMASH_RWALLS

@@ -106,7 +106,8 @@
 		if(ishuman(target))
 			var/mob/living/carbon/human/target_human = target
 			var/obj/item/organ/external/target_part = target_human.get_organ(ran_zone(BODY_ZONE_CHEST))
-			target_human.apply_damage(10, BRUTE, BODY_ZONE_CHEST, target_human.get_melee_block(target_part))
+			var/datum/armor_hit/hit = target_human.resolve_attack_armor(10, BRUTE, target_part, MELEE)
+			target_human.apply_damage(hit.damage, BRUTE, BODY_ZONE_CHEST, hit.blocked)
 
 			//blood splatters
 			var/splatter_color = target_human.get_blood_color()

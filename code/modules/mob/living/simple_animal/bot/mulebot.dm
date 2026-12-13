@@ -766,12 +766,12 @@
 	playsound(loc, 'sound/effects/splat.ogg', 50, TRUE)
 
 	var/damage = rand(5, 15)
-	H.apply_damage(2*damage, BRUTE, BODY_ZONE_HEAD, H.get_melee_block(BODY_ZONE_HEAD))
-	H.apply_damage(2*damage, BRUTE, BODY_ZONE_CHEST, H.get_melee_block(BODY_ZONE_CHEST))
-	H.apply_damage(0.5*damage, BRUTE, BODY_ZONE_L_LEG, H.get_melee_block(BODY_ZONE_L_LEG))
-	H.apply_damage(0.5*damage, BRUTE, BODY_ZONE_R_LEG, H.get_melee_block(BODY_ZONE_R_LEG))
-	H.apply_damage(0.5*damage, BRUTE, BODY_ZONE_L_ARM, H.get_melee_block(BODY_ZONE_L_ARM))
-	H.apply_damage(0.5*damage, BRUTE, BODY_ZONE_R_ARM, H.get_melee_block(BODY_ZONE_R_ARM))
+	H.apply_melee_hit(2 * damage, BODY_ZONE_HEAD, src)
+	H.apply_melee_hit(2 * damage, BODY_ZONE_CHEST, src)
+	H.apply_melee_hit(0.5 * damage, BODY_ZONE_L_LEG, src)
+	H.apply_melee_hit(0.5 * damage, BODY_ZONE_R_LEG, src)
+	H.apply_melee_hit(0.5 * damage, BODY_ZONE_L_ARM, src)
+	H.apply_melee_hit(0.5 * damage, BODY_ZONE_R_ARM, src)
 
 	if(HAS_TRAIT(H, TRAIT_NO_BLOOD))//Does the run over mob have blood?
 		return//If it doesn't it shouldn't bleed (Though a check should be made eventually for things with liquid in them, like slime people.)

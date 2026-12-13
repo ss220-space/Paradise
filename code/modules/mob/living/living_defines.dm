@@ -181,6 +181,8 @@
 
 	//LETTING SIMPLE ANIMALS ATTACK? WHAT COULD GO WRONG. Defaults to zero so Ian can still be cuddly
 	var/melee_damage = 0
+	var/melee_kinetic_multiplier = 16
+	var/armour_penetration = 0
 
 	/// If we are currently leaning on something, and what that object is
 	var/atom/leaned_object

@@ -6,7 +6,7 @@
 	anchorable = FALSE
 	density = FALSE
 	no_overlays = TRUE
-	armor = list(MELEE = 50, BULLET = 20, LASER = 0, ENERGY = 100, BOMB = 10, FIRE = 90, ACID = 50)
+	armor = list(MELEE = 50, BULLET = 20, LASER = 0, ENERGY = 100, BOMB = 10, FIRE = 90, ACID = 50, ABSORPTION = 50)
 	var/obj/item/stored_item
 	var/obj/item/stored_item_type
 	opened = TRUE

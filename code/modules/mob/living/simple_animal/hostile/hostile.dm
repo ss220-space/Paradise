@@ -1,5 +1,6 @@
 /mob/living/simple_animal/hostile
 	abstract_type = /mob/living/simple_animal/hostile
+	melee_kinetic_multiplier = 18
 	faction = list("hostile")
 	stop_automated_movement_when_pulled = 0
 	obj_damage = 40

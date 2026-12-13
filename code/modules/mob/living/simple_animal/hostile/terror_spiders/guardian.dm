@@ -25,6 +25,7 @@
 	attack_sound = 'sound/creatures/terrorspiders/bite2.ogg'
 	death_sound = 'sound/creatures/terrorspiders/death6.ogg'
 	armour_penetration = 10
+	melee_kinetic_multiplier = 22
 	spider_tier = TS_TIER_2
 	move_to_delay = 5 // at 20ticks/sec, this is 4 tile/sec movespeed, same as a human. Faster than a normal spider, so it can intercept attacks on queen.
 	spider_opens_doors = 2
@@ -64,7 +65,7 @@
 	L.apply_damage(15, STAMINA)
 	if(prob(20))
 		visible_message(span_danger("[DECLENT_RU_CAP(src, NOMINATIVE)] врезается в [L.declent_ru(ACCUSATIVE)], сбивая с ног!"))
-		L.adjustBruteLoss(20)
+		L.apply_melee_hit(20, ran_zone(zone_selected), src)
 		L.Weaken(4 SECONDS)
 
 /mob/living/simple_animal/hostile/poison/terror_spider/guardian/death(gibbed)

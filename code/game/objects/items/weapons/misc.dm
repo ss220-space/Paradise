@@ -154,7 +154,7 @@
 		user.apply_stamina_hit(30, def_zone)
 		return ATTACK_CHAIN_BLOCKED_ALL
 	if(user.a_intent == INTENT_HARM)
-		target.apply_damage(10, BRUTE, def_zone, target.get_melee_block(def_zone, armour_penetration = armour_penetration))
+		target.apply_melee_hit(10, def_zone, armour_penetration = armour_penetration)
 		target.apply_stamina_hit(10, def_zone)
 	else
 		target.apply_stamina_hit(15, def_zone)

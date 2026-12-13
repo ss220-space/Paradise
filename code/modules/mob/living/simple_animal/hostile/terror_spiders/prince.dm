@@ -26,6 +26,7 @@
 	melee_damage_lower = 35
 	melee_damage_upper = 45
 	armour_penetration = 20
+	melee_kinetic_multiplier = 24
 	obj_damage = 100
 	environment_smash = ENVIRONMENT_SMASH_RWALLS
 	var/delimb_chance = 10
@@ -64,7 +65,7 @@
 			do_attack_animation(L)
 			if(L.check_shields(src, 25, "[name]", ITEM_ATTACK, armour_penetration))
 				return FALSE
-			L.adjustBruteLoss(25)
+			L.apply_melee_hit(25, ran_zone(zone_selected), src)
 			L.Weaken(2 SECONDS)
 			playsound(src, 'sound/creatures/terrorspiders/rip.ogg', 100, TRUE)
 			var/obj/item/organ/external/NB = pick(L.bodyparts)

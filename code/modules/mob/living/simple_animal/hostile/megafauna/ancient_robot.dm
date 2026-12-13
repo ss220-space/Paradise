@@ -298,7 +298,7 @@ Difficulty: Very Hard
 	bumped_living.visible_message(span_danger("[declent_ru(NOMINATIVE)] врезается в [bumped_living.declent_ru(ACCUSATIVE)]!"), span_userdanger("[declent_ru(NOMINATIVE)] втаптывает вас в землю!"))
 	forceMove(living_turf)
 	var/limb_to_hit = bumped_living.get_organ(pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
-	bumped_living.apply_damage(25, BRUTE, limb_to_hit, bumped_living.get_melee_block(limb_to_hit, BRUTE, armour_penetration))
+	bumped_living.apply_melee_hit(25, limb_to_hit, src)
 	playsound(living_turf, 'sound/effects/meteorimpact.ogg', 100, TRUE)
 	shake_camera(bumped_living, 4, 3)
 	shake_camera(src, 2, 3)
@@ -622,6 +622,7 @@ Difficulty: Very Hard
 	projectiletype = /obj/projectile/bullet/ancient_robot_bullet
 	attacktext = "топчет"
 	armour_penetration = 20
+	melee_kinetic_multiplier = 26
 	melee_damage_lower = 15
 	melee_damage_upper = 15
 	obj_damage = 400
@@ -739,7 +740,7 @@ Difficulty: Very Hard
 	)
 	forceMove(living_turf)
 	var/limb_to_hit = bumped_living.get_organ(pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
-	bumped_living.apply_damage(12.5, BRUTE, limb_to_hit, bumped_living.get_melee_block(limb_to_hit, BRUTE, armour_penetration))
+	bumped_living.apply_melee_hit(12.5, limb_to_hit, src)
 	playsound(living_turf, 'sound/effects/meteorimpact.ogg', 100, TRUE)
 	shake_camera(bumped_living, 4, 3)
 	shake_camera(src, 2, 3)

@@ -89,7 +89,6 @@
 		var/mob/living/carbon/human/target = A
 		add_attack_logs(user, target, "Melee attacked with razor gloves")
 		var/obj/item/organ/external/affecting = target.get_organ(ran_zone(user.zone_selected))
-		var/armor_block = target.get_melee_block(affecting, armour_penetration = armour_penetration)
 		playsound(target.loc, 'sound/weapons/slice.ogg', 25, TRUE, -1)
 
 		target.visible_message(span_danger("[user] cuts [target] with razor gloves!"))
@@ -100,7 +99,7 @@
 				if(target.mind == objective.target)
 					objective.take_damage(damage, BRUTE)
 
-		target.apply_damage(damage, BRUTE, affecting, armor_block, sharp = TRUE)
+		target.apply_melee_hit(damage, affecting, user, armour_penetration = armour_penetration, sharp = TRUE)
 		return TRUE
 
 	if(isliving(A))
@@ -176,7 +175,7 @@
 				if(target.mind == objective.target)
 					objective.take_damage(damage, BRUTE)
 
-		target.apply_damage(damage, BRUTE, affecting, target.get_melee_block(affecting, armour_penetration = armour_penetration))
+		target.apply_melee_hit(damage, affecting, user, armour_penetration = armour_penetration)
 		target.apply_stamina_hit(staminadamage, affecting)
 		return TRUE
 

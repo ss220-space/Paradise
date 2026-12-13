@@ -16,6 +16,7 @@
 	melee_damage_lower = 20
 	melee_damage_upper = 25
 	armour_penetration = 15
+	melee_kinetic_multiplier = 22
 	obj_damage = 50
 	spider_opens_doors = 2
 	speed = -0.3

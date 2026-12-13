@@ -10,6 +10,7 @@
 	caste_movement_delay = 3
 	ventcrawler_trait = null
 	attack_damage = 40
+	melee_kinetic_multiplier = 24
 	disarm_stamina_damage = 50
 	armour_penetration = 50
 	obj_damage = 80

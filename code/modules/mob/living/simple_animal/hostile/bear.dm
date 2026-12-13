@@ -24,6 +24,8 @@
 	obj_damage = 60
 	melee_damage_lower = 20
 	melee_damage_upper = 30
+	melee_kinetic_multiplier = 22
+	armour_penetration = 10
 	attacktext = "терзает"
 	death_sound = 'sound/creatures/bear_death.ogg'
 	talk_sound = list('sound/creatures/bear_talk1.ogg', 'sound/creatures/bear_talk2.ogg', 'sound/creatures/bear_talk3.ogg')

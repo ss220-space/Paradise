@@ -24,6 +24,8 @@
 	if(damage_flag)
 		armor_protection = armor.getRating(damage_flag)
 	if(damage_type == BRUTE && (damage_flag == MELEE || damage_flag == BULLET))
+		if(armor_protection < 0)
+			return round(damage_amount * (1 - armor_protection / 100), DAMAGE_PRECISION)
 		if(penetrates_armor(armor_protection, armour_penetration))
 			return damage_amount
 		return round(damage_amount * (1 - clamp(armor.getRating(ABSORPTION), 0, 100) / 100), DAMAGE_PRECISION)

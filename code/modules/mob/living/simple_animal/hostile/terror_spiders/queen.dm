@@ -23,6 +23,7 @@
 	melee_damage_lower = 25
 	melee_damage_upper = 30
 	armour_penetration = 20
+	melee_kinetic_multiplier = 24
 	obj_damage = 100
 	environment_smash = ENVIRONMENT_SMASH_WALLS
 	ai_break_lights = FALSE

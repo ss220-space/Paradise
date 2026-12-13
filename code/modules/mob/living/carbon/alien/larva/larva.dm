@@ -5,6 +5,8 @@
 	pass_flags = PASSTABLE | PASSMOB | PASSFENCE | PASSVEHICLE | PASSDOOR
 	mob_size = MOB_SIZE_SMALL
 	attack_damage = 3
+	melee_kinetic_multiplier = 12
+	armour_penetration = 5
 	obj_damage = 10
 	maxHealth = 25
 	health = 25
