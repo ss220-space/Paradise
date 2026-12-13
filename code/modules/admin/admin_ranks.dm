@@ -4,14 +4,28 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 //load our rank - > rights associations
 /proc/load_admin_ranks()
 	GLOB.admin_ranks.Cut()
+	var/list/ranks = parse_admin_ranks(world.file2list("config/admin_ranks.txt"))
+	for(var/rank in ranks)
+		GLOB.admin_ranks[rank] = ranks[rank]
 
+	#ifdef TESTING
+	var/msg = "Permission Sets Built:\n"
+	for(var/rank in GLOB.admin_ranks)
+		msg += "\t[rank] - [GLOB.admin_ranks[rank]]\n"
+	testing(msg)
+	#endif
+	GLOB.admin_ranks[DELETED_RANK] = 0
+
+/**
+ * Parses the lines of `admin_ranks.txt`.
+ *
+ * Takes the file's lines; `+@` or `+PREV` on a line adds the rights of the rank on the line above.
+ * Returns a list of rank name -> rights flags in file order, without the reserved ranks.
+ */
+/proc/parse_admin_ranks(list/lines)
+	. = list()
 	var/previous_rights = 0
-
-	//load text from file
-	var/list/Lines = world.file2list("config/admin_ranks.txt")
-
-	//process each line seperately
-	for(var/line in Lines)
+	for(var/line in lines)
 		if(!length(line))
 			continue
 		if(copytext(line,1,2) == "#")
@@ -32,37 +46,57 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 
 		var/rights = 0
 		for(var/i=2, i<=length(List), i++)
-			switch(ckey(List[i]))
-				if("@","prev")					rights |= previous_rights
-				if("buildmode","build")			rights |= R_BUILDMODE
-				if("admin")						rights |= R_ADMIN
-				if("ban")						rights |= R_BAN
-				if("event")						rights |= R_EVENT
-				if("server")					rights |= R_SERVER
-				if("debug")						rights |= R_DEBUG
-				if("permissions","rights")		rights |= R_PERMISSIONS
-				if("possess")					rights |= R_POSSESS
-				if("stealth")					rights |= R_STEALTH
-				if("rejuv","rejuvinate")		rights |= R_REJUVINATE
-				if("varedit")					rights |= R_VAREDIT
-				if("everything","host","all")	rights |= R_HOST
-				if("sound","sounds")			rights |= R_SOUNDS
-				if("spawn","create")			rights |= R_SPAWN
-				if("mod")						rights |= R_MOD
-				if("mentor")					rights |= R_MENTOR
-				if("proccall")					rights |= R_PROCCALL
-				if("viewruntimes")				rights |= R_VIEWRUNTIMES
+			var/keyword = ckey(List[i])
+			if(keyword == "@" || keyword == "prev")
+				rights |= previous_rights
+			else
+				rights |= admin_keyword_to_rights(keyword)
 
-		GLOB.admin_ranks[rank] = rights
+		.[rank] = rights
 		previous_rights = rights
 
-	#ifdef TESTING
-	var/msg = "Permission Sets Built:\n"
-	for(var/rank in GLOB.admin_ranks)
-		msg += "\t[rank] - [GLOB.admin_ranks[rank]]\n"
-	testing(msg)
-	#endif
-	GLOB.admin_ranks[DELETED_RANK] = 0
+/// Returns the rights flag that an `admin_ranks.txt` keyword grants. Takes the keyword after `ckey()`, so `+MODERATOR` arrives as "moderator"; returns 0 for an unknown keyword.
+/proc/admin_keyword_to_rights(keyword)
+	switch(keyword)
+		if("buildmode","build")
+			return R_BUILDMODE
+		if("admin")
+			return R_ADMIN
+		if("ban")
+			return R_BAN
+		if("event")
+			return R_EVENT
+		if("server")
+			return R_SERVER
+		if("debug")
+			return R_DEBUG
+		if("permissions","rights")
+			return R_PERMISSIONS
+		if("possess")
+			return R_POSSESS
+		if("stealth")
+			return R_STEALTH
+		if("rejuv","rejuvinate")
+			return R_REJUVINATE
+		if("varedit")
+			return R_VAREDIT
+		if("everything","host","all")
+			return R_HOST
+		if("sound","sounds")
+			return R_SOUNDS
+		if("spawn","create")
+			return R_SPAWN
+		if("mod","moderator")
+			return R_MOD
+		if("mentor")
+			return R_MENTOR
+		if("proccall")
+			return R_PROCCALL
+		if("viewruntimes")
+			return R_VIEWRUNTIMES
+		if("skins")
+			return R_SKINS
+	return 0
 
 /proc/load_admins(run_async = FALSE)
 	if(IsAdminAdvancedProcCall())
