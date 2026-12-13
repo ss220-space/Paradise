@@ -58,7 +58,7 @@
 				var/obj/O = target
 				O.take_damage(15, BRUTE, 0, FALSE, get_dir(chassis, target))
 				playsound(src, 'sound/weapons/drill.ogg', 40, TRUE)
-				// Some objects keep their own health instead of obj_integrity, so only a target that can't be damaged stops the drill.
+				// Some objects keep their own health instead of obj_integrity, so integrity can't show whether a pass did damage.
 				if(QDELETED(O) || (O.resistance_flags & INDESTRUCTIBLE))
 					break
 			else

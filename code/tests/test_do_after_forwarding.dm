@@ -116,6 +116,16 @@
 	target.resistance_flags |= INDESTRUCTIBLE
 	TEST_ASSERT_EQUAL(drill_target_once(target), 1, "The drill kept drilling an object it could not damage")
 
+/// Checks that the exosuit drill stops once a pass destroys its target.
+/datum/unit_test/room_test/drill_destroyed_target_ends
+
+/datum/unit_test/room_test/drill_destroyed_target_ends/Run()
+	var/obj/item/paper/target = allocate(/obj/item/paper)
+	target.obj_integrity = 1
+	var/passes = drill_target_once(target)
+	TEST_ASSERT(QDELETED(target), "The drill pass did not destroy the object")
+	TEST_ASSERT_EQUAL(passes, 1, "The drill kept drilling an object it had destroyed")
+
 /// Checks that the exosuit drill stops on a dead mob whose damage is already at its cap.
 /datum/unit_test/room_test/drill_dead_mob_without_progress_ends
 
