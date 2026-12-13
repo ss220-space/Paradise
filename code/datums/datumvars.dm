@@ -26,6 +26,14 @@
 
 /// Called when a var is edited with the new value to change to
 /datum/proc/vv_edit_var(var_name, var_value)
+	// Checked before anything else, so an edit can't clear the flag first.
+	if(datum_flags & DF_SHARED_INSTANCE)
+		if(usr)
+			to_chat(usr, span_warning("Это общий экземпляр — его разделяют все владельцы, и правка изменит их всех. Редактируйте владельца."))
+		return FALSE
+	// Set only by the cache that shares the instance: VV can't clear it again, so it can't set it either.
+	if(var_name == NAMEOF(src, datum_flags) && (!isnum(var_value) || ((var_value ^ datum_flags) & DF_SHARED_INSTANCE)))
+		return FALSE
 	if(var_name == NAMEOF(src, datum_protecting_flags))
 		return FALSE
 	if((datum_protecting_flags & DPF_VV_EDIT_VAR) && !check_rights(R_PERMISSIONS, FALSE))
@@ -48,10 +56,14 @@
 /**
  * Whether admins may delete this datum through View Variables, SDQL `DELETE` or a proc call.
  *
- * A type that returns FALSE also returns `QDEL_HINT_LETMELIVE` from `Destroy()` when `refuse_admin_proccall_delete(src)`
- * does: an admin may call a proc that deletes its arguments.
+ * FALSE is enough to refuse those deletes, an admin proc call on the datum or with it as an argument, and a forced
+ * delete during an admin proc call. A type that returns FALSE also returns `QDEL_HINT_LETMELIVE` from `Destroy()` when
+ * `refuse_admin_proccall_delete(src)` does, to refuse a plain delete by a proc an admin calls on something else.
+ * `DF_SHARED_INSTANCE` datums rely on the checks above only.
  */
 /datum/proc/can_vv_delete()
+	if(datum_flags & DF_SHARED_INSTANCE)
+		return FALSE
 	return TRUE
 
 /**

@@ -526,6 +526,7 @@
 
 	for(var/strippable_type in types)
 		var/datum/strippable_item/strippable_item = new strippable_type
+		strippable_item.datum_flags |= DF_SHARED_INSTANCE
 		strippable_items[strippable_item.key] = strippable_item
 
 	return strippable_items

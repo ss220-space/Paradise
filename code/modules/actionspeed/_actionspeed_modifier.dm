@@ -45,13 +45,6 @@ this spits out a final calculated value which is used as a modifer in [/proc/do_
 	if(!id)
 		id = "[type]" //We turn the path into a string.
 
-/// Refuses edits to the cached instance, which every mob with this modifier shares; variable modifiers are per mob and stay editable.
-/datum/actionspeed_modifier/vv_edit_var(var_name, var_value)
-	if(GLOB.actionspeed_modification_cache[type] == src)
-		return FALSE
-
-	return ..()
-
 GLOBAL_LIST_EMPTY(actionspeed_modification_cache)
 
 /// Grabs a STATIC MODIFIER datum from cache. YOU MUST NEVER EDIT THESE DATUMS, OR IT WILL AFFECT ANYTHING ELSE USING IT TOO!
@@ -64,6 +57,7 @@ GLOBAL_LIST_EMPTY(actionspeed_modification_cache)
 	actionspeed_mod = GLOB.actionspeed_modification_cache[modtype]
 	if(!actionspeed_mod)
 		actionspeed_mod = GLOB.actionspeed_modification_cache[modtype] = new modtype
+		actionspeed_mod.datum_flags |= DF_SHARED_INSTANCE
 	return actionspeed_mod
 
 ///Add a action speed modifier to a mob. If a variable subtype is passed in as the first argument, it will make a new datum. If ID conflicts, it will overwrite the old ID.
