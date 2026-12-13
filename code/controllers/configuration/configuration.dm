@@ -1,3 +1,6 @@
+/// The config entry point: every other config file loads only through its `$include` chain
+#define CONFIG_ROOT_FILE "config.txt"
+
 GLOBAL_LIST(twitch_censor_list)
 GLOBAL_LIST_EMPTY(overflow_whitelist)
 
@@ -49,14 +52,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 		CRASH("/datum/controller/configuration/Load() called more than once!")
 	configuration_errors ||= list()
 	InitEntries()
-
-	//Note: `$include`s are supported. Feel free to use them.
-	var/list/configs = list("game_options.txt", "dbconfig.txt", "config.txt", "emojis.txt", "resources.txt", "music.txt", "donations.txt", "events.txt", "game_modes.txt", "logs.txt", "maps.txt", "votes.txt")
-	for(var/I in configs)
-		if(fexists("[directory]/[I]"))
-			for(var/J in configs)
-				LoadEntries(J)
-			break
+	load_config_files()
 
 	LoadModes()
 
@@ -69,6 +65,40 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	if(Master)
 		Master.OnConfigLoad()
 	process_config_errors()
+
+/// Loads `config.txt` from `directory` and its `$include` chain, the only way other config files load. A later line wins over an earlier one.
+/datum/controller/configuration/proc/load_config_files()
+	if(IsAdminAdvancedProcCall())
+		return
+	if(!fexists("[directory]/[CONFIG_ROOT_FILE]"))
+		log_config_error("Error: [directory]/[CONFIG_ROOT_FILE] does not exist, every setting keeps its default!")
+		return
+	LoadEntries(CONFIG_ROOT_FILE)
+
+/**
+ * Resolves an `$include` path against the folder of the file that includes it.
+ *
+ * Both `path` and `includer` are relative to `directory`, a backslash counts as `/`, and `.` and `..` segments are folded.
+ * Returns the resolved path relative to `directory`, or null if `path` is absolute or leaves `directory`.
+ */
+/datum/controller/configuration/proc/resolve_include_path(path, includer)
+	path = replacetext(path, "\\", "/")
+	if(findtext(path, ":") || path[1] == "/")
+		return null
+	var/list/segments = splittext(includer, "/")
+	segments.len--
+	for(var/segment in splittext(path, "/"))
+		if(!segment || segment == ".")
+			continue
+		if(segment != "..")
+			segments += segment
+			continue
+		if(!length(segments))
+			return null
+		segments.len--
+	if(!length(segments))
+		return null
+	return jointext(segments, "/")
 
 /datum/controller/configuration/proc/load_overflow_whitelist()
 	if(fexists("[directory]/ofwhitelist.txt"))
@@ -170,8 +200,14 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 		if(entry == "$include")
 			if(!value)
 				log_config_error("Warning: Invalid $include directive: [value]")
+				continue
+			var/include_file = resolve_include_path(value, filename)
+			if(!include_file)
+				log_config_error("Warning: $include of [value] in [filename] leaves the config directory, skipping!")
+			else if(!fexists("[directory]/[include_file]"))
+				log_config_error("Warning: [include_file], included from [filename], does not exist!")
 			else
-				LoadEntries(value, stack)
+				LoadEntries(include_file, stack)
 				++.
 			continue
 
@@ -348,3 +384,5 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 			probabilities[config_tag] = probabilities_conf[config_tag]
 
 	votable_modes += "secret"
+
+#undef CONFIG_ROOT_FILE

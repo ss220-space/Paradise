@@ -233,7 +233,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 /proc/load_configuration()
 	config = new /datum/controller/configuration()
-	config.Load()
+	config.Load(world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER])
 	// apply some settings from config..
 
 /world/proc/update_status()

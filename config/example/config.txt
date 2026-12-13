@@ -1,5 +1,9 @@
-# You can use the "$include" directive to split your configs however you want
+# The config entry point: the server reads only this file, and every other config file loads through an "$include" line.
+# Lines load from top to bottom, includes where they stand; when a key is set again in a later file, the later value wins.
+# An "$include" path is relative to the file that has it.
 
+$include game_options.txt
+$include dbconfig.txt
 $include testing.txt
 
 ## Server name: This appears at the top of the screen in-game. In this case it will read "spacestation13: station_name" where station_name is the randomly generated name of the station for the round. Remove the # infront of SERVERNAME and replace 'spacestation13' with the name of your choice
@@ -522,3 +526,17 @@ REQUEST_INTERNET_ALLOWED youtube\.com\/watch?v=,youtu\.be\/,soundcloud\.com\/,ba
 TGUI_MAX_CHUNK_COUNT 128
 
 ### INITIALIZATION SETTINGS END ###
+
+### OTHER CONFIG FILES ###
+$include emojis.txt
+$include resources.txt
+$include music.txt
+$include donations.txt
+$include events.txt
+$include game_modes.txt
+$include logs.txt
+$include maps.txt
+$include votes.txt
+
+## Local settings and secrets that stay out of git. Uncomment once the file exists; it loads last, so its keys win.
+#$include overrides.txt
