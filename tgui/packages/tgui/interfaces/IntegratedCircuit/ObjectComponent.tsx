@@ -1,8 +1,14 @@
 import { Component } from 'react';
 import { Box, Button, Stack } from 'tgui-core/components';
 import { classes, shallowDiffers } from 'tgui-core/react';
-import { ABSOLUTE_Y_OFFSET, noop } from './constants';
+import {
+  ABSOLUTE_Y_OFFSET,
+  noop,
+  normalizeCategory,
+  normalizeIcon,
+} from './constants';
 import { Port } from './Port';
+
 import type {
   ComponentType,
   ObjectComponentProps,
@@ -58,7 +64,8 @@ export class ObjectComponent extends Component<
 
   handleDrag(e) {
     const { dragPos, isDragging, lastMousePos } = this.state;
-    const { zoom = 0 } = this.props;
+    const { zoom = 1 } = this.props;
+    const safeZoom = zoom || 1;
     if (dragPos && isDragging) {
       e.preventDefault();
       const { screenZoomX, screenZoomY, screenX, screenY } = e;
@@ -67,8 +74,8 @@ export class ObjectComponent extends Component<
       if (lastMousePos) {
         this.setState({
           dragPos: {
-            x: dragPos.x - (lastMousePos.x - xPos) * zoom ** -1,
-            y: dragPos.y - (lastMousePos.y - yPos) * zoom ** -1,
+            x: dragPos.x - (lastMousePos.x - xPos) / safeZoom,
+            y: dragPos.y - (lastMousePos.y - yPos) / safeZoom,
           },
         });
       }
@@ -103,7 +110,7 @@ export class ObjectComponent extends Component<
       x,
       y,
       index,
-      category = 'Не задано',
+      category = 'Unassigned',
       removable,
       ui_alerts,
       ui_buttons,
@@ -140,7 +147,6 @@ export class ObjectComponent extends Component<
         position="absolute"
         left={`${x_pos}px`}
         top={`${y_pos}px`}
-        onMouseDown={this.handleStartDrag}
         onMouseUp={this.handleStopDrag}
         style={{
           userSelect: 'none',
@@ -150,9 +156,10 @@ export class ObjectComponent extends Component<
         <Box
           py={1}
           px={1}
+          onMouseDown={this.handleStartDrag}
           className={classes([
             'ObjectComponent__Titlebar',
-            `ObjectComponent__Category__${category}`,
+            `ObjectComponent__Category_${normalizeCategory(category)}`,
           ])}
         >
           <Stack>
@@ -161,9 +168,10 @@ export class ObjectComponent extends Component<
               Object.keys(ui_buttons).map((icon) => (
                 <Stack.Item key={icon}>
                   <Button
-                    icon={icon}
+                    color="transparent"
+                    icon={normalizeIcon(icon)}
                     compact
-                    className={`ObjectComponent__Category__${category}`}
+                    className={`ObjectComponent__Category_${normalizeCategory(category)}`}
                     onClick={() =>
                       act('perform_action', {
                         component_id: index,
@@ -177,8 +185,9 @@ export class ObjectComponent extends Component<
               Object.keys(ui_alerts).map((icon) => (
                 <Stack.Item key={icon}>
                   <Button
-                    className={`ObjectComponent__Category__${category}`}
-                    icon={icon}
+                    color="transparent"
+                    className={`ObjectComponent__Category_${normalizeCategory(category)}`}
+                    icon={normalizeIcon(icon)}
                     compact
                     tooltip={ui_alerts[icon]}
                   />
@@ -186,9 +195,10 @@ export class ObjectComponent extends Component<
               ))}
             <Stack.Item>
               <Button
+                color="transparent"
                 icon="info"
                 compact
-                className={`ObjectComponent__Category__${category}`}
+                className={`ObjectComponent__Category_${normalizeCategory(category)}`}
                 onClick={(e) =>
                   act('set_examined_component', {
                     component_id: index,
@@ -201,13 +211,14 @@ export class ObjectComponent extends Component<
             {!!removable && (
               <Stack.Item>
                 <Button
+                  color="transparent"
                   icon="times"
                   compact
-                  className={`ObjectComponent__Category__${category}`}
+                  className={`ObjectComponent__Category_${normalizeCategory(category)}`}
                   onClick={(event) =>
                     act('detach_component', {
                       component_id: index,
-                      ctrl: !!event.ctrlKey,
+                      ctrl: !event.ctrlKey,
                     })
                   }
                 />

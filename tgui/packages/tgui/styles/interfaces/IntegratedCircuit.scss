@@ -5,139 +5,231 @@
 $map-keys: colors.$color-map !default;
 
 .CircuitInfo__Examined {
-  background-color: var(--color-black);
-  padding: var(--space-ml);
-  border-radius: var(--border-radius-large);
+	background-color: var(--color-black);
+	padding: var(--space-ml);
+	border-radius: var(--border-radius-large);
 
-  user-select: none;
-  pointer-events: none;
+	user-select: none;
+	pointer-events: none;
 }
 
 .ObjectComponent {
-  pointer-events: auto;
+	pointer-events: auto;
 }
 
 .ObjectComponent__Titlebar {
-  border-top-left-radius: var(--border-radius-huge);
-  border-top-right-radius: var(--border-radius-huge);
+	border-top-left-radius: var(--border-radius-huge);
+	border-top-right-radius: var(--border-radius-huge);
 
-  white-space: nowrap;
+	white-space: nowrap;
 
-  -ms-user-select: none;
-  user-select: none;
+	-ms-user-select: none;
+	user-select: none;
 }
 
 .ObjectComponent__Content {
-  white-space: nowrap;
-  background-color: hsla(0, 0%, 0%, 0.5);
+	white-space: nowrap;
+	background-color: hsla(0, 0%, 0%, 0.5);
 
-  -ms-user-select: none;
-  user-select: none;
+	-ms-user-select: none;
+	user-select: none;
 }
 
 .ObjectComponent__Greyed_Content {
-  white-space: nowrap;
-  background-color: hsla(0, 0%, 7.5%, 0.5);
+	white-space: nowrap;
+	background-color: hsla(0, 0%, 7.5%, 0.5);
 
-  -ms-user-select: none;
-  user-select: none;
+	-ms-user-select: none;
+	user-select: none;
 }
 
 .ObjectComponent__Port {
-  position: relative;
-  width: 13px;
-  height: 13px;
+	position: relative;
+	width: 13px;
+	height: 13px;
 }
 
 .ObjectComponent__PortPos {
-  position: absolute;
-  inset: 0;
+	position: absolute;
+	inset: 0;
 }
 
 .Tooltip__Port {
-  backdrop-filter: var(--tooltip-blur);
-  background-color: var(--tooltip-background);
-  border-radius: var(--tooltip-border-radius);
-  box-shadow: 0.1em 0.1em 1.25em -0.1em hsla(0, 0%, 0%, 0.5);
-  color: var(--tooltip-color);
-  max-width: base.em(250px);
-  padding: var(--space-m) var(--space-l);
-  text-align: left;
+	backdrop-filter: var(--tooltip-blur);
+	background-color: var(--tooltip-background);
+	border-radius: var(--border-radius-border);
+	box-shadow: 0.1em 0.1em 1.25em -0.1em hsla(0, 0%, 0%, 0.5);
+	color: var(--tooltip-color);
+	max-width: base.em(250px);
+	padding: var(--space-m) var(--space-l);
+	text-align: left;
 }
 
 @each $color-name, $color-value in $map-keys {
-  .color-stroke-#{$color-name} {
-    stroke: hsl(from $color-value h s calc(l + var(--adjust-color))) !important;
-  }
+	.color-stroke-#{$color-name} {
+		stroke: $color-value !important;
+	}
 
-  .color-fill-#{$color-name} {
-    fill: hsl(from $color-value h s calc(l + var(--adjust-color))) !important;
-  }
+	.color-fill-#{$color-name} {
+		fill: $color-value !important;
+	}
 }
 
 .IntegratedCircuit__BlueBorder {
-  border: var(--border-thickness-tiny) solid var(--color-border-primary);
-  border-radius: var(--border-radius-small);
+	border: var(--border-thickness-tiny) solid var(--color-border-primary);
+	border-radius: var(--border-radius-small);
 }
 
 $category-colors: (
-  'Utility': (
-    bg: hsl(136, 77%, 23%),
-    contrast: white,
-  ),
-  'Entity': (
-    bg: hsl(288, 60%, 49%),
-    contrast: white,
-  ),
-  'Sensor': (
-    bg: hsl(337, 67%, 66%),
-    contrast: white,
-  ),
-  'Math': (
-    bg: hsl(113, 65%, 47%),
-    contrast: black,
-  ),
-  'Unassigned': (
-    bg: hsl(208, 65%, 47%),
-    contrast: white,
-  ),
-  'String': (
-    bg: hsl(24, 84%, 48%),
-    contrast: white,
-  ),
-  'List': (
-    bg: hsl(0, 0%, 67%),
-    contrast: black,
-  ),
-  'Action': (
-    bg: hsl(178, 59%, 45%),
-    contrast: black,
-  ),
-  'ID': (
-    bg: hsl(52, 75%, 48%),
-    contrast: black,
-  ),
-  'NTNet': (
-    bg: hsl(239, 64%, 44%),
-    contrast: white,
-  ),
-  'Abstract': (
-    bg: hsl(208, 65%, 47%),
-    contrast: white,
-  ),
-  'Admin': (
-    bg: hsl(0, 72%, 50%),
-    contrast: white,
-  ),
-  'BCI': (
-    bg: black,
-    contrast: white,
-  ),
+	'Utility': (
+		bg: hsl(136, 77%, 23%),
+		contrast: white,
+	),
+	'Entity': (
+		bg: hsl(288, 60%, 49%),
+		contrast: white,
+	),
+	'Sensor': (
+		bg: hsl(337, 67%, 66%),
+		contrast: white,
+	),
+	'Math': (
+		bg: hsl(113, 65%, 47%),
+		contrast: black,
+	),
+	'Logic': (
+		bg: hsl(195, 75%, 38%),
+		contrast: white,
+	),
+	'Time': (
+		bg: hsl(38, 82%, 48%),
+		contrast: black,
+	),
+	'Power': (
+		bg: hsl(52, 85%, 48%),
+		contrast: black,
+	),
+	'Memory': (
+		bg: hsl(265, 58%, 48%),
+		contrast: white,
+	),
+	'Output': (
+		bg: hsl(14, 78%, 48%),
+		contrast: white,
+	),
+	'Input': (
+		bg: hsl(165, 68%, 36%),
+		contrast: white,
+	),
+	'Subsystems': (
+		bg: hsl(220, 62%, 44%),
+		contrast: white,
+	),
+	'Unassigned': (
+		bg: hsl(208, 65%, 47%),
+		contrast: white,
+	),
+	'String': (
+		bg: hsl(24, 84%, 48%),
+		contrast: white,
+	),
+	'List': (
+		bg: hsl(4, 78%, 48%),
+		contrast: white,
+	),
+	'Action': (
+		bg: hsl(178, 59%, 45%),
+		contrast: black,
+	),
+	'ID': (
+		bg: hsl(52, 75%, 48%),
+		contrast: black,
+	),
+	'NTNet': (
+		bg: hsl(239, 64%, 44%),
+		contrast: white,
+	),
+	'Abstract': (
+		bg: hsl(208, 65%, 47%),
+		contrast: white,
+	),
+	'Admin': (
+		bg: hsl(0, 72%, 50%),
+		contrast: white,
+	),
+	'BCI': (
+		bg: black,
+		contrast: white,
+	),
+);
+
+$category-colors: (
+	'Utility': (
+		bg: hsl(142, 65%, 32%),
+		contrast: white,
+	),
+	'Entity': (
+		bg: hsl(288, 62%, 46%),
+		contrast: white,
+	),
+	'Sensor': (
+		bg: hsl(337, 74%, 54%),
+		contrast: white,
+	),
+	'Math': (
+		bg: hsl(118, 58%, 42%),
+		contrast: white,
+	),
+	'Unassigned': (
+		bg: hsl(208, 55%, 42%),
+		contrast: white,
+	),
+	'String': (
+		bg: hsl(24, 85%, 48%),
+		contrast: white,
+	),
+	'List': (
+		bg: hsl(4, 76%, 48%),
+		contrast: white,
+	),
+	'Action': (
+		bg: hsl(176, 68%, 36%),
+		contrast: white,
+	),
+	'ID': (
+		bg: hsl(46, 85%, 46%),
+		contrast: black,
+	),
+	'NTNet': (
+		bg: hsl(228, 68%, 46%),
+		contrast: white,
+	),
+	'Abstract': (
+		bg: hsl(208, 65%, 45%),
+		contrast: white,
+	),
+	'Admin': (
+		bg: hsl(0, 75%, 45%),
+		contrast: white,
+	),
+	'BCI': (
+		bg: hsl(262, 54%, 38%),
+		contrast: white,
+	),
 );
 
 @each $category-name, $values in $category-colors {
-  .ObjectComponent__Category__#{$category-name} {
-    background-color: map.get($values, bg);
-    color: map.get($values, contrast);
-  }
+	.ObjectComponent__Category_#{$category-name} {
+		background-color: map.get($values, bg);
+		color: map.get($values, contrast);
+	}
+}
+
+.ObjectComponent__Titlebar .Button {
+	background-color: transparent !important;
+	color: inherit !important;
+}
+
+.ObjectComponent__Titlebar .Button:hover {
+	background-color: rgba(255, 255, 255, 0.15) !important;
 }
