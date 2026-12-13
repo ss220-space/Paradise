@@ -1,7 +1,3 @@
-/// MILLA's open-up and open-down bits, the same values as rust/src/milla/model.rs AirtightDirections.
-#define VERTICAL_TEST_OPEN_UP (1<<4)
-#define VERTICAL_TEST_OPEN_DOWN (1<<5)
-
 /// MILLA's copy of the level links matches SSmapping for every level, and relinking a level reaches MILLA.
 /datum/unit_test/air_vertical_level_links
 
@@ -71,8 +67,8 @@
 	if(!isnull(probe.error))
 		TEST_FAIL("the probe failed: [probe.error]")
 
-	var/up = VERTICAL_TEST_OPEN_UP
-	var/down = VERTICAL_TEST_OPEN_DOWN
+	var/up = MILLA_OPEN_UP
+	var/down = MILLA_OPEN_DOWN
 	// Label -> list(expected bits of the lower tile, expected bits of the upper tile)
 	var/list/expected = list(
 		"open space over a floor" = list(up, down),
@@ -157,8 +153,8 @@
 /// The other two depend on the levels beyond the pair (e.g. open space above the upper tile on a three-level map).
 /datum/milla_safe_must_sleep/air_vertical_probe/proc/read(label, x, y, z_low)
 	bits[label] = list(
-		read_vertical(locate(x, y, z_low)) & VERTICAL_TEST_OPEN_UP,
-		read_vertical(locate(x, y, z_low + 1)) & VERTICAL_TEST_OPEN_DOWN)
+		read_vertical(locate(x, y, z_low)) & MILLA_OPEN_UP,
+		read_vertical(locate(x, y, z_low + 1)) & MILLA_OPEN_DOWN)
 
 /datum/milla_safe_must_sleep/air_vertical_probe/proc/read_vertical(turf/tile)
 	var/list/milla_tile = new/list(MILLA_TILE_SIZE)
@@ -349,7 +345,7 @@
 	var/list/milla_tile = new/list(MILLA_TILE_SIZE)
 	for(var/turf/T as anything in candidates)
 		get_tile_atmos(T, milla_tile)
-		if(milla_tile[MILLA_INDEX_AIRTIGHT_DIRECTIONS] & VERTICAL_TEST_OPEN_UP)
+		if(milla_tile[MILLA_INDEX_AIRTIGHT_DIRECTIONS] & MILLA_OPEN_UP)
 			found += T
 	open = found
 
@@ -392,7 +388,7 @@
 	TEST_ASSERT(above, "the reservation's lower tile has no turf above")
 	TEST_ASSERT(above != get_step(probe.floor, UP), "the reservation's turf above is right above it")
 	TEST_ASSERT(probe.passes, "[above.type] above the reservation's floor does not let air through")
-	TEST_ASSERT(!(probe.bits & VERTICAL_TEST_OPEN_UP), "the reservation's floor is open up in MILLA: [probe.bits]")
+	TEST_ASSERT(!(probe.bits & MILLA_OPEN_UP), "the reservation's floor is open up in MILLA: [probe.bits]")
 
 /// Opens the turf above a reservation tile, builds a floor on the tile and reads the floor's MILLA bits, for [/datum/unit_test/air_vertical_reservation_not_open].
 /datum/milla_safe_must_sleep/air_reservation_probe
@@ -425,6 +421,3 @@
 	catch(var/exception/e)
 		error = "[e] on [e.file]:[e.line]"
 	done = TRUE
-
-#undef VERTICAL_TEST_OPEN_UP
-#undef VERTICAL_TEST_OPEN_DOWN

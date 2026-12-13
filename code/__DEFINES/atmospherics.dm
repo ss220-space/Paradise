@@ -316,6 +316,9 @@ GLOBAL_LIST_EMPTY(gas_sensors)
 #define MILLA_EAST (1 << 1)
 #define MILLA_SOUTH (1 << 2)
 #define MILLA_WEST (1 << 3)
+/// MILLA's open-up and open-down bits in a tile's airtight directions, the same values as rust/src/milla/model.rs AirtightDirections.
+#define MILLA_OPEN_UP (1 << 4)
+#define MILLA_OPEN_DOWN (1 << 5)
 
 // Vent pump modes
 /// Don't go over the external pressure
