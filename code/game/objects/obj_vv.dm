@@ -88,7 +88,7 @@
 			if(result == "(DONE)")
 				break
 			else if(result == "(ADD ALL)" || result == "(SET ALL)")
-				var/new_amount = tgui_input_number(usr, result == "(ADD ALL)" ? "Enter armor to add to all types:" : "Enter new armor value for all types:", "Modify all types")
+				var/new_amount = tgui_input_number(usr, result == "(ADD ALL)" ? "Enter armor to add to all types:" : "Enter new armor value for all types:", "Modify all types", max_value = 10000, min_value = -10000)
 				if(isnull(new_amount))
 					continue
 				var/proper_amount = text2num(new_amount)
@@ -103,7 +103,7 @@
 				var/type = fields[1]
 				if(isnull(armorlist[type]))
 					continue
-				var/new_amount = tgui_input_number(usr, "Enter new armor value for [type]:", "Modify [type]")
+				var/new_amount = tgui_input_number(usr, "Enter new armor value for [type]:", "Modify [type]", max_value = 10000, min_value = -10000)
 				if(isnull(new_amount))
 					continue
 				var/proper_amount = text2num(new_amount)
@@ -112,10 +112,10 @@
 				armorlist[type] = proper_amount
 		while(result)
 
-		if(!result || QDELETED(src))
+		if(!result || !check_rights(R_DEBUG|R_ADMIN))
 			return
-
-		set_armor_from_list(armorlist)
+		if(!set_armor_from_list(armorlist))
+			return
 
 		log_admin("[key_name(usr)] modified the armor on [src] to: melee = [armorlist[MELEE]], bullet = [armorlist[BULLET]], laser = [armorlist[LASER]], energy = [armorlist[ENERGY]], bomb = [armorlist[BOMB]], bio = [armorlist[BIO]], fire = [armorlist[FIRE]], acid = [armorlist[ACID]], magic = [armorlist[MAGIC]]")
 		message_admins(span_adminnotice("[key_name(usr)] modified the armor on [src] to: melee = [armorlist[MELEE]], bullet = [armorlist[BULLET]], laser = [armorlist[LASER]], energy = [armorlist[ENERGY]], bomb = [armorlist[BOMB]], bio = [armorlist[BIO]], fire = [armorlist[FIRE]], acid = [armorlist[ACID]], magic = [armorlist[MAGIC]]"))

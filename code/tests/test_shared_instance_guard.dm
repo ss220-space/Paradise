@@ -128,7 +128,10 @@
 	var/list/new_ratings = list(MELEE = 11, BULLET = 12, LASER = 13, ENERGY = 14, BOMB = 15, BIO = 16, FIRE = 17, ACID = 18, MAGIC = 19)
 	var/list/armor_cache_before = GLOB.armor_cache.Copy()
 
-	edited.set_armor_from_list(new_ratings)
+	var/set_on_live = edited.set_armor_from_list(new_ratings)
+	var/obj/item/deleted = allocate(/obj/item)
+	qdel(deleted)
+	var/set_on_deleted = deleted.set_armor_from_list(new_ratings)
 	var/datum/armor/new_armor = edited.armor
 	var/list/edited_ratings = new_armor.getList()
 	var/datum/armor/other_armor = other.armor
@@ -138,6 +141,8 @@
 	if(new_armor != shared_armor && armor_cache_before[new_armor.tag] != new_armor)
 		qdel(new_armor, TRUE)
 
+	TEST_ASSERT(set_on_live, "set_armor_from_list() refused a live object")
+	TEST_ASSERT_NOT(set_on_deleted, "set_armor_from_list() set armor on a deleted object")
 	TEST_ASSERT_NOTEQUAL(new_armor, shared_armor, "set_armor_from_list() kept the shared armor datum")
 	for(var/rating in new_ratings)
 		TEST_ASSERT_EQUAL(edited_ratings[rating], new_ratings[rating], "set_armor_from_list() set [rating] wrong")

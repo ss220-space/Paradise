@@ -56,9 +56,10 @@
 /**
  * Whether admins may delete this datum through View Variables, SDQL `DELETE` or a proc call.
  *
- * FALSE is enough to refuse those deletes, an admin proc call on the datum or with it as an argument, and a forced
- * delete during an admin proc call. A type that returns FALSE also returns `QDEL_HINT_LETMELIVE` from `Destroy()` when
- * `refuse_admin_proccall_delete(src)` does, to refuse a plain delete by a proc an admin calls on something else.
+ * FALSE is enough to refuse those deletes, an admin call of a self-deleting proc on the datum, an admin call of a `qdel()` proc
+ * or an `SSgarbage` proc with the datum among its arguments, and a forced delete during an admin proc call. A type that
+ * returns FALSE also returns `QDEL_HINT_LETMELIVE` from `Destroy()` when `refuse_admin_proccall_delete(src)` does, to
+ * refuse a plain delete by a proc an admin calls on something else.
  * `DF_SHARED_INSTANCE` datums rely on the checks above only.
  */
 /datum/proc/can_vv_delete()

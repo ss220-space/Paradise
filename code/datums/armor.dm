@@ -46,8 +46,12 @@ GLOBAL_LIST_EMPTY(armor_cache)
  *
  * Arguments:
  * * armorlist - rating key (`MELEE`, `BIO` and the rest, as in `/datum/armor/proc/getList()`) to value; a missing key keeps the current value
+ *
+ * Returns TRUE when the armor was set, FALSE when this object is being deleted.
  */
 /obj/proc/set_armor_from_list(list/armorlist)
+	if(QDELETED(src))
+		return FALSE
 	set_armor(armor.setRating(
 		melee_value = armorlist[MELEE],
 		bullet_value = armorlist[BULLET],
@@ -59,6 +63,7 @@ GLOBAL_LIST_EMPTY(armor_cache)
 		acid_value = armorlist[ACID],
 		magic_value = armorlist[MAGIC]
 	))
+	return TRUE
 
 /datum/armor
 	var/melee
