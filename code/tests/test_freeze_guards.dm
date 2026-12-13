@@ -1,5 +1,5 @@
-/// Longest a guarded loop may run in these tests before it counts as a freeze.
-#define FREEZE_GUARD_TEST_CAP (3 SECONDS)
+/// Passes after which a test target ends a loop that its progress check failed to end.
+#define FREEZE_GUARD_TEST_PASS_CAP 3
 
 /// Brings a mob's action speed multiplier to 0 in every category, as a shared base edited to 0 once did.
 /datum/actionspeed_modifier/freeze_guard_test
@@ -10,6 +10,28 @@
 
 /datum/surgery_step/freeze_guard_test/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	return SURGERY_STEP_INCOMPLETE
+
+/// A CPR patient that counts the passes done on it and leaves crit after too many, so a regression fails instead of hanging.
+/mob/living/carbon/human/freeze_guard_test
+	/// CPR passes done on this patient.
+	var/cpr_passes = 0
+
+/mob/living/carbon/human/freeze_guard_test/try_cpr_status_cure(heal_skill_level)
+	. = ..()
+	cpr_passes++
+	if(cpr_passes >= FREEZE_GUARD_TEST_PASS_CAP)
+		adjustBruteLoss(-getBruteLoss())
+
+/// A spacepod that counts repair passes and reaches full health after too many, so a regression fails instead of hanging.
+/obj/spacepod/civilian/freeze_guard_test
+	/// Repair passes done on this pod.
+	var/repair_passes = 0
+
+/obj/spacepod/civilian/freeze_guard_test/repair_damage(repair_amount)
+	. = ..()
+	repair_passes++
+	if(repair_passes >= FREEZE_GUARD_TEST_PASS_CAP)
+		health = initial(health)
 
 /// Checks that the cached actionspeed modifier shared by every mob refuses a var edit.
 /datum/unit_test/actionspeed_cached_modifier_refuses_varedit
@@ -74,30 +96,16 @@
 
 /// Checks that CPR by a mob with an action speed multiplier of 0 ends once a pass stops raising the target's health.
 /datum/unit_test/room_test/cpr_without_progress_ends
-	/// Set when `do_cpr` returns.
-	var/cpr_done = FALSE
 
 /datum/unit_test/room_test/cpr_without_progress_ends/Run()
 	var/mob/living/carbon/human/medic = allocate(/mob/living/carbon/human)
-	var/mob/living/carbon/human/patient = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/freeze_guard_test/patient = allocate(/mob/living/carbon/human/freeze_guard_test)
 	medic.add_or_update_variable_actionspeed_modifier(/datum/actionspeed_modifier/freeze_guard_test, multiplicative_slowdown = -1)
 	patient.adjustBruteLoss(150)
 	TEST_ASSERT(patient.health <= HEALTH_THRESHOLD_CRIT && patient.stat != DEAD, "The patient is not in critical condition")
 
-	INVOKE_ASYNC(src, PROC_REF(run_cpr), medic, patient)
-	var/deadline = world.time + FREEZE_GUARD_TEST_CAP
-	while(!cpr_done && world.time < deadline)
-		sleep(world.tick_lag)
-
-	if(!cpr_done)
-		// Lifts the patient out of crit, which ends the runaway loop.
-		patient.adjustBruteLoss(-150)
-	TEST_ASSERT(cpr_done, "CPR on a patient whose health did not rise was still running after [FREEZE_GUARD_TEST_CAP / 10] seconds")
-
-/// Runs CPR and marks it done when it returns, so `Run()` can time it out.
-/datum/unit_test/room_test/cpr_without_progress_ends/proc/run_cpr(mob/living/carbon/human/medic, mob/living/carbon/human/patient)
 	medic.do_cpr(patient)
-	cpr_done = TRUE
+	TEST_ASSERT_EQUAL(patient.cpr_passes, 1, "CPR on a patient whose health did not rise did not stop after one pass")
 
 /// Checks that CPR keeps going while each pass still raises the target's health.
 /datum/unit_test/room_test/cpr_with_progress_continues
@@ -116,31 +124,19 @@
 
 /// Checks that the spacepod repair loop ends after a pass that does not raise health.
 /datum/unit_test/room_test/spacepod_repair_without_progress_ends
-	/// Set when `welder_act` returns.
-	var/repair_done = FALSE
 
 /datum/unit_test/room_test/spacepod_repair_without_progress_ends/Run()
 	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
-	var/obj/spacepod/civilian/pod = allocate(/obj/spacepod/civilian)
+	var/obj/spacepod/civilian/freeze_guard_test/pod = allocate(/obj/spacepod/civilian/freeze_guard_test)
 	var/obj/item/weldingtool/welder = allocate(/obj/item/weldingtool)
 	welder.toolspeed = 0
 	welder.requires_fuel = FALSE
 	welder.toggle_welder()
 	pod.health = 0
 
-	INVOKE_ASYNC(src, PROC_REF(run_repair), user, pod, welder)
-	var/deadline = world.time + FREEZE_GUARD_TEST_CAP
-	while(!repair_done && world.time < deadline)
-		sleep(world.tick_lag)
-
-	// Ends the loop if it is still running.
-	welder.toggle_welder(TRUE)
-	TEST_ASSERT(repair_done, "The spacepod repair loop did not end within [FREEZE_GUARD_TEST_CAP / 10] seconds")
-
-/// Runs the repair and marks it done when it returns, so `Run()` can time it out.
-/datum/unit_test/room_test/spacepod_repair_without_progress_ends/proc/run_repair(mob/living/carbon/human/user, obj/spacepod/pod, obj/item/weldingtool/welder)
 	pod.welder_act(user, welder)
-	repair_done = TRUE
+	welder.toggle_welder(TRUE)
+	TEST_ASSERT_EQUAL(pod.repair_passes, 1, "The spacepod repair loop did not stop after a pass that did not raise health")
 
 /// Checks that the spacepod repair loop keeps going while each pass still raises health.
 /datum/unit_test/room_test/spacepod_repair_with_progress_continues
@@ -159,4 +155,4 @@
 	welder.toggle_welder(TRUE)
 	TEST_ASSERT_EQUAL(pod.health, full_health, "The spacepod repair stopped before full health")
 
-#undef FREEZE_GUARD_TEST_CAP
+#undef FREEZE_GUARD_TEST_PASS_CAP
