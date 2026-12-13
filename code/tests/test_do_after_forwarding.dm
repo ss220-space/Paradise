@@ -97,7 +97,68 @@
 	TEST_ASSERT(first_result, "A repeated do_after without cancel_on_max cancelled the running one")
 	TEST_ASSERT_EQUAL(LAZYLEN(user.do_afters), 0, "A finished do_after left its interaction count behind")
 
-/// Sets up a mech with the test drill and a pilot, then drills `target` once.
+/// A human that records the messages about itself, so a test can read them without a client.
+/mob/living/carbon/human/do_after_forwarding_resister
+	/// Every `self_message` passed to this mob's `visible_message()`.
+	var/list/self_messages = list()
+
+/mob/living/carbon/human/do_after_forwarding_resister/visible_message(message, self_message, blind_message, list/ignored_mobs, chat_message_type, vision_distance = DEFAULT_MESSAGE_RANGE, visible_message_flags = NONE)
+	self_messages += self_message
+	return ..()
+
+/// Checks that a second attempt to unbuckle while restrained tells the mob it stopped trying.
+/datum/unit_test/room_test/resist_buckle_repeat_says_stopped
+	/// Whether the first attempt has returned.
+	var/first_done = FALSE
+
+/// Runs the first attempt to unbuckle and records that it returned.
+/datum/unit_test/room_test/resist_buckle_repeat_says_stopped/proc/run_first(mob/living/carbon/resister)
+	resister.resist_buckle()
+	first_done = TRUE
+
+/datum/unit_test/room_test/resist_buckle_repeat_says_stopped/Run()
+	var/mob/living/carbon/human/do_after_forwarding_resister/resister = allocate(/mob/living/carbon/human/do_after_forwarding_resister)
+	var/obj/structure/chair/chair = allocate(/obj/structure/chair)
+	TEST_ASSERT(chair.buckle_mob(resister, force = TRUE), "The chair did not buckle the resister")
+	ADD_TRAIT(resister, TRAIT_RESTRAINED, INNATE_TRAIT)
+	var/start = world.time
+	INVOKE_ASYNC(src, PROC_REF(run_first), resister)
+	TEST_ASSERT(DOING_INTERACTION(resister, DO_AFTER_CANCEL_KEY(resister, 1)), "The first attempt to unbuckle is not running")
+	resister.resist_buckle()
+	while(!first_done && world.time < start + 1 SECONDS)
+		sleep(world.tick_lag)
+
+	TEST_ASSERT(first_done, "The repeated attempt did not cancel the first one")
+	TEST_ASSERT_EQUAL(length(resister.self_messages), 2, "Expected one message per attempt, got [length(resister.self_messages)]")
+	TEST_ASSERT(findtext(resister.self_messages[1], "Вы пытаетесь себя отстегнуть"), "The first attempt said: [resister.self_messages[1]]")
+	TEST_ASSERT(findtext(resister.self_messages[2], "Вы перестали пытаться отстегнуться"), "The repeated attempt said: [resister.self_messages[2]]")
+
+/// Checks that a second attempt to break restraints tells the mob it stopped trying.
+/datum/unit_test/room_test/cuff_resist_repeat_says_stopped
+	/// Whether the first attempt has returned.
+	var/first_done = FALSE
+
+/// Runs the first attempt to break `cuffs` and records that it returned.
+/datum/unit_test/room_test/cuff_resist_repeat_says_stopped/proc/run_first(mob/living/carbon/resister, obj/item/cuffs)
+	resister.cuff_resist(cuffs, cuff_break = TRUE)
+	first_done = TRUE
+
+/datum/unit_test/room_test/cuff_resist_repeat_says_stopped/Run()
+	var/mob/living/carbon/human/do_after_forwarding_resister/resister = allocate(/mob/living/carbon/human/do_after_forwarding_resister)
+	var/obj/item/restraints/handcuffs/cuffs = allocate(/obj/item/restraints/handcuffs)
+	var/start = world.time
+	INVOKE_ASYNC(src, PROC_REF(run_first), resister, cuffs)
+	TEST_ASSERT(DOING_INTERACTION(resister, DO_AFTER_CANCEL_KEY(resister, 1)), "The first attempt to break the cuffs is not running")
+	resister.cuff_resist(cuffs, cuff_break = TRUE)
+	while(!first_done && world.time < start + 1 SECONDS)
+		sleep(world.tick_lag)
+
+	TEST_ASSERT(first_done, "The repeated attempt did not cancel the first one")
+	TEST_ASSERT_EQUAL(length(resister.self_messages), 2, "Expected one message per attempt, got [length(resister.self_messages)]")
+	TEST_ASSERT(findtext(resister.self_messages[1], "Вы пытаетесь сломать"), "The first attempt said: [resister.self_messages[1]]")
+	TEST_ASSERT(findtext(resister.self_messages[2], "Вы перестали пытаться сломать"), "The repeated attempt said: [resister.self_messages[2]]")
+
+/// Sets up a mech with the test drill and a pilot, runs one drill action on `target` and returns how many passes its loop started.
 /datum/unit_test/room_test/proc/drill_target_once(atom/target)
 	var/obj/mecha/working/ripley/mech = allocate(/obj/mecha/working/ripley)
 	var/mob/living/carbon/human/pilot = allocate(/mob/living/carbon/human)
@@ -151,7 +212,7 @@
 	var/mob/living/simple_animal/cow/target = allocate(/mob/living/simple_animal/cow)
 	TEST_ASSERT_EQUAL(drill_target_once(target), DRILL_TEST_PASS_CAP + 1, "The drill stopped drilling a live mob it damaged")
 
-/// Checks that the exosuit drill keeps drilling a live mob whose health it can't change, since a pass can still take a limb off an armoured one.
+/// Checks that the exosuit drill keeps drilling a live mob whose health it can't change: only a dead mob ends the drill early.
 /datum/unit_test/room_test/drill_live_mob_without_health_change_continues
 
 /datum/unit_test/room_test/drill_live_mob_without_health_change_continues/Run()
