@@ -1030,7 +1030,7 @@
 			to_chat(user, span_warning("You can't access the mech's modification port while it is occupied."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/mecha_modkit/modkit = I
-		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете устанавливать [modkit.declent_ru(ACCUSATIVE)]."), category = DA_CAT_TOOL))
+		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете установку модификации."), category = DA_CAT_TOOL))
 			return ATTACK_CHAIN_PROCEED
 		modkit.install(src, user)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
