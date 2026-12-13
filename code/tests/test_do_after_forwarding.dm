@@ -238,6 +238,28 @@
 	TEST_ASSERT_EQUAL(target.health, health_before, "The drill changed the health of a fully armoured human")
 	TEST_ASSERT_EQUAL(passes, DRILL_TEST_PASS_CAP + 1, "The drill stopped drilling a dead human whose health did not change")
 
+/// A human the drill reads as dead and mangled, whose gib only counts and leaves the body in place, as a delayed deletion does.
+/mob/living/carbon/human/do_after_forwarding_slow_gib
+	/// Times gib() was called.
+	var/gibs = 0
+
+/mob/living/carbon/human/do_after_forwarding_slow_gib/getBruteLoss()
+	return 200
+
+/mob/living/carbon/human/do_after_forwarding_slow_gib/gib()
+	gibs++
+	return TRUE
+
+/// Checks that the exosuit drill stops once a pass gibs its target, even while the body is still there.
+/datum/unit_test/room_test/drill_gibbed_target_ends
+
+/datum/unit_test/room_test/drill_gibbed_target_ends/Run()
+	var/mob/living/carbon/human/do_after_forwarding_slow_gib/target = allocate(/mob/living/carbon/human/do_after_forwarding_slow_gib)
+	target.death()
+	var/passes = drill_target_once(target)
+	TEST_ASSERT_EQUAL(target.gibs, 1, "The drill gibbed the same body [target.gibs] times")
+	TEST_ASSERT_EQUAL(passes, 1, "The drill kept drilling a body it had gibbed")
+
 /// Checks that the exosuit drill keeps drilling a raised turret, which takes damage to its own health rather than its integrity.
 /datum/unit_test/room_test/drill_turret_continues
 

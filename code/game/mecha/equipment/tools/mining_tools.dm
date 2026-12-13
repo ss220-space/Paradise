@@ -49,10 +49,10 @@
 			if(isliving(target))
 				var/mob/living/living_target = target
 				var/health_before = living_target.health
-				drill_mob(living_target, chassis.occupant)
+				var/gibbed = drill_mob(living_target, chassis.occupant)
 				playsound(src, 'sound/weapons/drill.ogg', 40, TRUE)
 				// A pass can still take a limb off a human whose health it doesn't change.
-				if(QDELETED(living_target) || (living_target.stat == DEAD && !ishuman(living_target) && living_target.health == health_before))
+				if(gibbed || QDELETED(living_target) || (living_target.stat == DEAD && !ishuman(living_target) && living_target.health == health_before))
 					break
 			else if(isobj(target))
 				var/obj/O = target
@@ -97,6 +97,11 @@
 		var/obj/mecha/working/R = chassis //we could assume that it's a ripley because it has a clamp, but that's ~unsafe~ and ~bad practice~
 		R.collect_ore()
 
+/**
+ * Runs one drill pass on `target` for `user`: damages it, or gibs or butchers it once it is dead and mangled.
+ *
+ * Returns TRUE when the pass gibbed or butchered `target`. A gibbed body can stay in place until its delayed deletion.
+ */
 /obj/item/mecha_parts/mecha_equipment/drill/proc/drill_mob(mob/living/target, mob/user)
 	target.visible_message(
 		span_danger("[chassis] is drilling [target] with [src]!"),
@@ -109,6 +114,7 @@
 			target.harvest(chassis) // Butcher the mob with our drill.
 		else
 			target.gib()
+		return TRUE
 	else
 		var/splatter_angle = get_angle(chassis, target)
 		if(ishuman(target))
