@@ -327,7 +327,7 @@
 
 /obj/item/borg/upgrade/jaunter
 	name = "mining cyborg wormhole jaunter upgrade"
-	desc = "Модуль для установки в шахтёрского киборга экспериментального одноразового генератора червоточин, созданного компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Генератор срабатывает автоматически при падении в пропасть и не поддерживает ручную активацию."
+	desc = "Модуль для установки в шахтёрского киборга экспериментального многоразового генератора червоточин, созданного компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Генератор срабатывает автоматически при падении в пропасть и не поддерживает ручную активацию."
 	icon_state = "cyborg_upgrade3"
 	origin_tech = "engineering=4;materials=4;bluespace=4"
 	require_module = TRUE
@@ -342,9 +342,7 @@
 			to_chat(user, span_warning("В этом киборге уже установлен генератор червоточин!"))
 		return FALSE
 
-	var/obj/item/wormhole_jaunter/cyborg/jaunter = new(robot.module)
-	RegisterSignal(jaunter, COMSIG_QDELETING, TYPE_PROC_REF(/datum, selfdelete))
-	robot.module.add_module(jaunter)
+	robot.module.add_module(new /obj/item/wormhole_jaunter/cyborg(robot.module))
 	robot.hud_used?.update_robot_modules_display()
 	return TRUE
 
@@ -357,11 +355,9 @@
 
 	var/obj/item/wormhole_jaunter/cyborg/jaunter = locate() in robot.module.modules
 	if(jaunter)
-		UnregisterSignal(jaunter, COMSIG_QDELETING)
 		robot.module.modules -= jaunter
 		robot.uneq_module(jaunter)
-		if(!QDELETED(jaunter))
-			qdel(jaunter)
+		qdel(jaunter)
 
 	robot.module.rebuild()
 	robot.hud_used?.update_robot_modules_display()

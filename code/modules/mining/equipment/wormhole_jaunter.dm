@@ -9,6 +9,7 @@
 	throw_range = 5
 	origin_tech = "bluespace=2"
 	slot_flags = ITEM_SLOT_BELT
+	var/single_use = TRUE
 
 /obj/item/wormhole_jaunter/Initialize(mapload)
 	. = ..()
@@ -80,7 +81,8 @@
 	else if(adjacent)
 		try_move_adjacent(tunnel)
 
-	qdel(src)
+	if(single_use)
+		qdel(src)
 	return TRUE
 
 /obj/item/wormhole_jaunter/proc/create_portal(mob/user, turf/destination, lifespan)
@@ -126,7 +128,8 @@
 
 /obj/item/wormhole_jaunter/cyborg
 	name = "cyborg wormhole jaunter"
-	desc = "Встроенный экспериментальный одноразовый генератор червоточин, созданный компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Срабатывает автоматически при падении в пропасть; ручная активация недоступна"
+	desc = "Встроенный экспериментальный многоразовый генератор червоточин, созданный компанией Ward-Takahashi GMB по заказу Nanotrasen. Создание портала расходует 10000 единиц заряда батареи и разрушает установленную бронеплиту. Срабатывает автоматически при падении в пропасть; ручная активация недоступна"
+	single_use = FALSE
 	/// Charge consumed from the cyborg's cell per portal.
 	var/energy_cost = 10000
 
