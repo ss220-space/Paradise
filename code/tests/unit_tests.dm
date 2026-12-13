@@ -35,6 +35,7 @@
 #include "test_detect_room.dm"
 #include "test_disposal_suck_air.dm"
 #include "test_dna_raw_swaps.dm"
+#include "test_do_after_forwarding.dm"
 #include "test_donations_vv_edit.dm"
 #include "test_dropdel_item_drop.dm"
 #include "test_duplicate_object.dm"

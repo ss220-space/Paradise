@@ -47,12 +47,19 @@
 			return TRUE
 		while(do_after_mecha(target, drill_delay))
 			if(isliving(target))
-				drill_mob(target, chassis.occupant)
+				var/mob/living/living_target = target
+				var/health_before = living_target.health
+				drill_mob(living_target, chassis.occupant)
 				playsound(src, 'sound/weapons/drill.ogg', 40, TRUE)
+				if(QDELETED(living_target) || (living_target.stat == DEAD && living_target.health == health_before))
+					break
 			else if(isobj(target))
 				var/obj/O = target
 				O.take_damage(15, BRUTE, 0, FALSE, get_dir(chassis, target))
 				playsound(src, 'sound/weapons/drill.ogg', 40, TRUE)
+				// Some objects keep their own health instead of obj_integrity, so only a target that can't be damaged stops the drill.
+				if(QDELETED(O) || (O.resistance_flags & INDESTRUCTIBLE))
+					break
 			else
 				set_ready_state(TRUE)
 				return TRUE

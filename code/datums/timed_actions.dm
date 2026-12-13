@@ -318,7 +318,7 @@
 
 	SEND_SIGNAL(user, COMSIG_DO_AFTER_BEGAN)
 
-	var/datum/timed_action/action = new(user, target, delay, show_progress, timed_action_flags, extra_checks, cog_icon, cog_iconstate, bar_override, interaction_key = interaction_key, max_interact_count = max_interact_count)
+	var/datum/timed_action/action = new(user, target, delay, show_progress, timed_action_flags, extra_checks, cog_icon, cog_iconstate, bar_override, cancel_on_max, cancel_message, category, interaction_key, max_interact_count)
 
 	. = action.await()
 
