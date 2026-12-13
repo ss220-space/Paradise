@@ -71,15 +71,14 @@
 		node3.disconnect(src)
 		node3 = null
 
-/obj/machinery/atmospherics/pipe/manifold/disconnect(obj/machinery/atmospherics/reference, keep_if_lone = FALSE)
+/obj/machinery/atmospherics/pipe/manifold/disconnect(obj/machinery/atmospherics/reference)
 	if(reference == node1)
 		node1 = null
 	if(reference == node2)
 		node2 = null
 	if(reference == node3)
 		node3 = null
-	if(!keep_if_lone)
-		check_nodes_exist()
+	check_nodes_exist()
 	update_icon()
 	..()
 

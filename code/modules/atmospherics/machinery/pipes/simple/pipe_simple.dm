@@ -109,13 +109,12 @@
 		node2.disconnect(src)
 		node2 = null
 
-/obj/machinery/atmospherics/pipe/simple/disconnect(obj/machinery/atmospherics/reference, keep_if_lone = FALSE)
+/obj/machinery/atmospherics/pipe/simple/disconnect(obj/machinery/atmospherics/reference)
 	if(reference == node1)
 		node1 = null
 	if(reference == node2)
 		node2 = null
-	if(!keep_if_lone)
-		check_nodes_exist()
+	check_nodes_exist()
 	update_icon()
 	..()
 
