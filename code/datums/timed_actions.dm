@@ -53,7 +53,7 @@
 	if(!ismob(user))
 		timed_action_flags |= DA_IGNORE_HELD_ITEM | DA_IGNORE_INCAPACITATED | DA_IGNORE_SLOWDOWNS
 	else if(!(timed_action_flags & DA_IGNORE_SLOWDOWNS))
-		delay *= astype(user, /mob).get_actionspeed_by_category(category)
+		delay = ACTION_DELAY_FLOOR(delay, delay * astype(user, /mob).get_actionspeed_by_category(category))
 
 	if(show_progress)
 		if(astype(user, /mob)?.client || bar_override?.client)

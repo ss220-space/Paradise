@@ -45,6 +45,12 @@ this spits out a final calculated value which is used as a modifer in [/proc/do_
 	if(!id)
 		id = "[type]" //We turn the path into a string.
 
+/datum/actionspeed_modifier/vv_edit_var(var_name, var_value)
+	if(GLOB.actionspeed_modification_cache[type] == src)
+		return FALSE
+
+	return ..()
+
 GLOBAL_LIST_EMPTY(actionspeed_modification_cache)
 
 /// Grabs a STATIC MODIFIER datum from cache. YOU MUST NEVER EDIT THESE DATUMS, OR IT WILL AFFECT ANYTHING ELSE USING IT TOO!
