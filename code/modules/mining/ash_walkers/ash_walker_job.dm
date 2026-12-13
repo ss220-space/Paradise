@@ -54,7 +54,7 @@
 		return
 	spawned.forceMove(spawn_turf)
 
-/datum/job/ash_walker/proc/after_assign(mob/new_player/player)
+/datum/job/ash_walker/after_assign(mob/new_player/player)
 	if(!player?.mind)
 		return
 	var/obj/effect/mob_spawn/human/ash_walker/egg = find_free_ash_walker_egg_of_type(wants_shaman_egg)
