@@ -11,11 +11,19 @@ REVIVAL_POD_PLANTS 1
 REVIVAL_CLONING 1
 
 ## Amount of time (in hundredths of seconds) for which a brain retains the "spark of life" after the person's death (set to -1 for infinite)
-REVIVAL_BRAIN_LIFE -1
+REVIVAL_BRAIN_LIFE 6000
 
 ### AUTO TOGGLE OOC DURING ROUND ###
 #Uncomment this if you want OOC to be automatically disabled during the round, it will be enabled during the lobby and after the round end results.
 #AUTO_TOGGLE_OOC_DURING_ROUND
+
+### EMERGENCY SHUTTLE ###
+## Time, in deciseconds from round start, before the emergency shuttle can be called. Default 12000 (20 minutes). A nuclear operatives war declaration changes it in game.
+#SHUTTLE_REFUEL_DELAY 12000
+
+### NAMES ###
+## Uncomment to add a random surname to a character name that has no space in it.
+#HUMANS_NEED_SURNAMES
 
 ### MOB MOVEMENT ###
 ## We suggest editing these variabled in-game to find a good speed for your server. To do this you must be a high level admin. Open the 'debug' tab ingame. Select "Debug Controller" and then, in the popup, select "Configuration". These variables should have the same name.
@@ -23,7 +31,7 @@ REVIVAL_BRAIN_LIFE -1
 
 ## These modify the run/walk speed of all mobs before the mob-specific modifiers are applied.
 RUN_DELAY 1
-WALK_DELAY 4
+WALK_DELAY 3
 
 ## The variables below affect the movement of specific mob types. THIS AFFECTS ALL SUBTYPES OF THE TYPE YOU CHOOSE!
 ## Entries completely override all subtypes. Later entries have precedence over earlier entries.
@@ -33,7 +41,7 @@ MULTIPLICATIVE_MOVESPEED /mob/living/carbon/human 1.5
 MULTIPLICATIVE_MOVESPEED /mob/living/silicon/robot 2.5
 MULTIPLICATIVE_MOVESPEED /mob/living/silicon/pai 3.5
 MULTIPLICATIVE_MOVESPEED /mob/living/carbon/alien 1.5
-MULTIPLICATIVE_MOVESPEED /mob/living/simple_animal 2.5
+MULTIPLICATIVE_MOVESPEED /mob/living/simple_animal 1.5
 MULTIPLICATIVE_MOVESPEED /mob/living/simple_animal/slime 1.5
 
 ## Comment for "normal" explosions, which ignore obstacles
@@ -47,9 +55,8 @@ REACTIONARY_EXPLOSIONS
 ## Can be any number between 4 and 128, some examples are provided below.
 
 ## Default (3,7,14)
-#BOMBCAP 14
+BOMBCAP 14
 ## One 'step' up (5,10,20) (recommended if you enable REACTIONARY_EXPLOSIONS above)
-BOMBCAP 20
 ## LagHell (7,14,28)
 #BOMBCAP 28
 
@@ -71,4 +78,4 @@ ENABLE_NIGHT_SHIFTS
 CUBEMONKEY_CAP 32
 
 ## Possibility of conversion by cultists (1 - YES / 0 - NO)
-CAN_CULT_CONVERT 1
+#CAN_CULT_CONVERT 1

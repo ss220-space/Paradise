@@ -31,20 +31,8 @@ fast_paradise.dme
 !/.vscode/launch.json
 !/.vscode/tasks.json
 
-#ignore any files in config/, except those in subdirectories.
-/config/*
-!config/**/*/
-!config/admin_ranks.txt
-!config/donations_text.txt
-!config/emojis.txt
-!config/events.txt
-!config/game_modes.txt
-!config/jobs.txt
-!config/jobs_highpop.txt
-!config/logs.txt
-!config/maps.txt
-!config/motd.txt
-!config/votes.txt
+#config/ is tracked; each server keeps its own settings and secrets in config/overrides.txt
+/config/overrides.txt
 
 # ignore cfg, an internal BYOND folder
 /cfg/*

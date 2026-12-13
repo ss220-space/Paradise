@@ -1,3 +1,6 @@
+## Whether ":name:" emoji codes in chat are turned into emoji images. Default 1 (on); set "EMOJIS 0" to turn them off.
+#EMOJIS 1
+
 ## Emoji list
 ###################
 ## GR - EX emoji ##

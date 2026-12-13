@@ -133,11 +133,7 @@
  */
 /proc/preloadRuinTemplates(load_lava = TRUE, load_space = TRUE)
 	// Still supporting bans by filename
-	var/list/banned
-	if(fexists("config/spaceRuinBlacklist.txt"))
-		banned = generateMapList("config/spaceRuinBlacklist.txt")
-	else
-		banned = generateMapList("config/example/spaceRuinBlacklist.txt")
+	var/list/banned = generateMapList("config/spaceRuinBlacklist.txt")
 	banned += generateMapList("config/lavaRuinBlacklist.txt")
 
 	for(var/item in valid_subtypesof(/datum/map_template/ruin))

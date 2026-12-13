@@ -22,11 +22,12 @@
 #_maps/map_files/RandomRuins/SpaceRuins/intactemptyship.dmm
 #_maps/map_files/RandomRuins/SpaceRuins/mechtransport.dmm
 #_maps/map_files/RandomRuins/SpaceRuins/turretedoutpost.dmm
+_maps/map_files/RandomRuins/SpaceRuins/USSP_gorky17_collapsed.dmm
 
 ### The following ruins are based from past pre-spawned Zlevel content ###
 
 #_maps/map_files/RandomRuins/SpaceRuins/abandonedtele.dmm
-#_maps/map_files/RandomRuins/SpaceRuins/spaceprison.dmm
+#_maps/map_files/RandomRuins/SpaceRuins/blowntcommsat.dmm
 #_maps/map_files/RandomRuins/SpaceRuins/clownmime.dmm
 #_maps/map_files/RandomRuins/SpaceRuins/dj.dmm
 #_maps/map_files/RandomRuins/SpaceRuins/druglab.dmm

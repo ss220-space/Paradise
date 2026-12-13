@@ -179,7 +179,7 @@
 	TEST_ASSERT(!wiki.modified, "game_options.txt was loaded without config.txt")
 	TEST_ASSERT(fixture.has_error(list("config.txt", "does not exist")), "The missing config.txt was not reported")
 
-/// Every entry file in the config folder this run booted from was reached through the config.txt chain.
+/// Every entry file with settings in the config folder this run booted from was reached through the config.txt chain.
 /datum/unit_test/config_entry_files_loaded
 
 /datum/unit_test/config_entry_files_loaded/Run()
@@ -189,7 +189,19 @@
 		var/datum/config_entry/entry = config.entries[entry_name]
 		loaded_files[entry.resident_file] = TRUE
 	for(var/entry_file in entry_files)
-		if(fexists("[config.directory]/[entry_file]"))
-			TEST_ASSERT(loaded_files[entry_file], "[config.directory]/[entry_file] exists, but no setting was loaded from it: is it missing from the $include lines of config.txt?")
+		if(!has_active_setting("[config.directory]/[entry_file]"))
+			continue
+		TEST_ASSERT(loaded_files[entry_file], "[config.directory]/[entry_file] has settings, but none was loaded from it: is it missing from the $include lines of config.txt?")
+
+/// Returns TRUE if `path` exists and has a line that sets a key, the only lines that show whether the file loaded.
+/datum/unit_test/config_entry_files_loaded/proc/has_active_setting(path)
+	if(!fexists(path))
+		return FALSE
+	for(var/line in world.file2list(path))
+		line = trim(line)
+		var/first = copytext(line, 1, 2)
+		if(first && first != "#" && first != "$")
+			return TRUE
+	return FALSE
 
 #undef CONFIG_CHAIN_TEST_DIR
