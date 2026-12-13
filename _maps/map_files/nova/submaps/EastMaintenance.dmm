@@ -832,6 +832,12 @@
 "jJ" = (
 /obj/structure/table/glass,
 /obj/effect/spawner/lootdrop/maintenance,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/carpet/blue,
 /area/station/maintenance/abandonedoffices)
 "ka" = (

@@ -5339,6 +5339,7 @@
 /obj/structure/chair{
 	dir = 8
 	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
 "aMm" = (
@@ -6148,6 +6149,12 @@
 	icon_state = "darkred"
 	},
 /area/station/security/prison/perma)
+"aSO" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/exit)
 "aSP" = (
 /obj/structure/chair{
 	dir = 4
@@ -16862,6 +16869,22 @@
 "ckb" = (
 /turf/simulated/floor/plasteel/airless,
 /area/station/science/toxins/test)
+"ckd" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/door/firedoor,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/structure/cable,
+/obj/machinery/door/airlock/security/glass{
+	name = "Permabrig Solitary Confinement";
+	req_access = list(2)
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/security/prison/perma)
 "ckf" = (
 /obj/item/storage/box/monkeycubes,
 /obj/item/storage/box/monkeycubes/stokcubes,
@@ -25640,7 +25663,6 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -25851,7 +25873,9 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/secondary/exit)
 "dmP" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -29354,9 +29378,7 @@
 	dir = 6
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
-	dir = 4
-	},
+/obj/machinery/atmospherics/pipe/manifold4w/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
@@ -31665,6 +31687,18 @@
 	icon_state = "dark"
 	},
 /area/station/security/prisoner_shuttle)
+"fka" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "blue"
+	},
+/area/station/hallway/secondary/exit)
 "fkb" = (
 /obj/effect/turf_decal/delivery,
 /turf/simulated/floor/plasteel{
@@ -33212,6 +33246,18 @@
 /obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/central/south)
+"fOv" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "blue"
+	},
+/area/station/hallway/secondary/exit)
 "fOS" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -40135,7 +40181,7 @@
 "ilk" = (
 /obj/effect/turf_decal/stripes/white/line,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/pipe/simple/hidden,
+/obj/machinery/atmospherics/pipe/cap/hidden,
 /obj/effect/landmark/start/prisoner,
 /turf/simulated/floor/plasteel,
 /area/station/security/prison/perma)
@@ -41145,10 +41191,10 @@
 /area/station/maintenance/disposal)
 "iCq" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 8
 	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "yellow"
 	},
@@ -44620,7 +44666,6 @@
 /area/station/medical/morgue)
 "jUV" = (
 /obj/machinery/atmospherics/unary/vent_pump/on,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -49483,6 +49528,14 @@
 	icon_state = "neutral"
 	},
 /area/station/hallway/secondary/exit)
+"lEh" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/hallway/secondary/exit)
 "lEt" = (
 /obj/structure/railing,
 /obj/effect/turf_decal/stripes/line{
@@ -49597,7 +49650,9 @@
 /area/station/maintenance/asmaint)
 "lHa" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -66440,23 +66495,6 @@
 	icon_state = "grimy"
 	},
 /area/station/service/chapel/office)
-"saM" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/door/firedoor,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/structure/cable,
-/obj/machinery/door/airlock/security/glass{
-	name = "Permabrig Solitary Confinement";
-	req_access = list(2)
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden,
-/turf/simulated/floor/plasteel{
-	icon_state = "dark"
-	},
-/area/station/security/prison/perma)
 "saZ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -72991,6 +73029,16 @@
 	icon_state = "vault"
 	},
 /area/station/command/vault)
+"uvR" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/turf/simulated/floor/plasteel{
+	dir = 4;
+	icon_state = "blue"
+	},
+/area/station/hallway/secondary/exit)
 "uwh" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -73217,6 +73265,16 @@
 	icon_state = "dark"
 	},
 /area/station/science/toxins/mixing)
+"uAU" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/plating,
+/area/station/maintenance/fsmaint2)
 "uBe" = (
 /obj/structure/railing/corner,
 /obj/structure/railing/corner{
@@ -76277,6 +76335,15 @@
 /obj/item/stack/rods,
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint)
+"vHM" = (
+/obj/structure/chair{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel,
+/area/station/hallway/secondary/exit)
 "vHP" = (
 /obj/effect/landmark/start/hangover,
 /turf/simulated/floor/plasteel{
@@ -78578,11 +78645,11 @@
 /area/station/medical/surgery/north)
 "wxt" = (
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 6
-	},
-/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 6
 	},
 /turf/simulated/floor/plasteel{
 	dir = 1;
@@ -82854,6 +82921,15 @@
 "yes" = (
 /turf/simulated/wall/rust,
 /area/space)
+"yet" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/station/hallway/secondary/exit)
 "yev" = (
 /obj/item/stack/rods,
 /turf/simulated/floor/plasteel{
@@ -102295,7 +102371,7 @@ rbL
 faV
 faV
 fce
-saM
+ckd
 ohn
 vCj
 boz
@@ -120563,7 +120639,7 @@ aZI
 pMg
 twr
 bNs
-grN
+uAU
 kKR
 nXO
 cMN
@@ -121848,7 +121924,7 @@ clP
 xTc
 kvV
 vAn
-grN
+uAU
 kKR
 beb
 nUj
@@ -132653,7 +132729,7 @@ cYN
 dco
 bjR
 dge
-dmP
+lEh
 jUV
 lHa
 dnS
@@ -132666,7 +132742,7 @@ bjR
 bJr
 tNQ
 jEp
-dgd
+yet
 dlJ
 dmP
 jXu
@@ -132910,9 +132986,9 @@ bjp
 aGm
 bEG
 gyY
+vHM
 aMh
-aMh
-bmm
+aSO
 dnX
 cMQ
 bRE
@@ -132923,9 +132999,9 @@ eve
 kOU
 xPF
 bIy
-cZn
-cZn
-cZn
+fka
+uvR
+fOv
 kNZ
 ivl
 rKW

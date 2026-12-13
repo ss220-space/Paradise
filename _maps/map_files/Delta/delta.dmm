@@ -4438,7 +4438,7 @@
 "aWE" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
+	dir = 9
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -18069,6 +18069,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/curtain/black,
 /obj/machinery/power/apc/directional/east,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "caution"
@@ -21917,7 +21918,6 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/asmaint4)
 "eNx" = (
-/obj/machinery/atmospherics/pipe/simple/hidden,
 /obj/structure/cable/layer1,
 /obj/machinery/atmospherics/reactor_chamber,
 /turf/simulated/floor/engine,
@@ -25776,6 +25776,7 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "fDv" = (
@@ -28050,7 +28051,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
+	dir = 5
 	},
 /obj/effect/mob_spawn/human/monkey,
 /turf/simulated/floor/engine,
@@ -29094,6 +29095,15 @@
 	icon_state = "grimy"
 	},
 /area/station/command/office/captain)
+"goo" = (
+/obj/machinery/suit_storage_unit/security,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 10
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "darkredfull"
+	},
+/area/station/security/hallway/armory)
 "got" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -39542,9 +39552,6 @@
 	},
 /obj/machinery/computer/crew{
 	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/supply{
-	dir = 6
 	},
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -50046,9 +50053,6 @@
 /area/station/science/explab)
 "kHA" = (
 /obj/item/beacon,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 5
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
 	},
@@ -53655,6 +53659,12 @@
 /obj/effect/spawner/random_spawners/grille_13,
 /turf/simulated/floor/plating,
 /area/station/maintenance/engineering)
+"lsN" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/engine,
+/area/station/science/chem_lab/chamber)
 "lsO" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -55367,6 +55377,7 @@
 	dir = 4
 	},
 /obj/machinery/power/apc/directional/south,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel,
 /area/station/maintenance/garden)
 "lLv" = (
@@ -70593,6 +70604,7 @@
 	dir = 10
 	},
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -76445,6 +76457,14 @@
 	},
 /turf/simulated/floor/grass,
 /area/hydroponics)
+"qdg" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/security/hallway/armory)
 "qdm" = (
 /turf/simulated/floor/plasteel{
 	dir = 4;
@@ -79079,7 +79099,6 @@
 /obj/machinery/atmospherics/unary/portables_connector{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/item/wrench,
 /turf/simulated/floor/plasteel{
 	dir = 8;
@@ -79604,7 +79623,7 @@
 "qJy" = (
 /obj/machinery/suit_storage_unit/security,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
+	dir = 5
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "darkredfull"
@@ -80503,7 +80522,9 @@
 /obj/machinery/bodyscanner{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
 /obj/machinery/alarm/directional/west,
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -85453,8 +85474,8 @@
 	},
 /area/station/security/hallway/secure)
 "rQc" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 9
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 5
@@ -99540,6 +99561,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/station/command/teleporter/abandoned)
+"uGO" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 6
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "dark"
+	},
+/area/station/security/hallway/armory)
 "uGV" = (
 /obj/structure/window/reinforced,
 /obj/structure/closet/secure_closet/brigdoc{
@@ -100859,6 +100888,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/station/maintenance/garden)
 "uVB" = (
@@ -104950,8 +104980,8 @@
 	},
 /area/station/science/research/south)
 "vQS" = (
-/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
-	dir = 8
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 5
 	},
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
@@ -111566,6 +111596,9 @@
 	},
 /obj/machinery/atmospherics/binary/valve/digital,
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 9
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -113498,9 +113531,6 @@
 	},
 /area/station/ai/satellite)
 "xCl" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
-	dir = 4
-	},
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 8
 	},
@@ -140473,7 +140503,7 @@ eyf
 ewI
 get
 get
-fbg
+lsN
 kHA
 iuk
 mtZ
@@ -140730,7 +140760,7 @@ sHR
 ewI
 eMG
 fHF
-get
+fbg
 gdi
 get
 get
@@ -169476,7 +169506,7 @@ urG
 hGF
 lLl
 lLl
-lLl
+uGO
 aWE
 gSq
 gSq
@@ -169733,7 +169763,7 @@ urG
 tzQ
 lLl
 xYr
-lLl
+qdg
 xCl
 lLl
 qDf
@@ -169990,7 +170020,7 @@ urG
 tzQ
 lLl
 rOO
-jss
+goo
 qJy
 jss
 rOO
