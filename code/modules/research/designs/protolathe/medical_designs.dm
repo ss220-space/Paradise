@@ -374,6 +374,7 @@
 	materials = list(MAT_METAL = 5000, MAT_SILVER = 2000, MAT_DIAMOND = 2000, MAT_BLUESPACE = 2000)
 	construction_time = 10 SECONDS
 	build_path = /obj/item/organ/internal/cyberimp/arm/razorwire
+	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
 /datum/design/cyberimp_sensory_enhancer
@@ -383,6 +384,7 @@
 	materials = list(MAT_METAL = 10000, MAT_SILVER = 2000, MAT_PLASMA = 10000, MAT_DIAMOND = 4000, MAT_BLUESPACE = 4000)
 	construction_time = 10 SECONDS
 	build_path = /obj/item/organ/internal/cyberimp/brain/sensory_enhancer/rnd
+	locked = TRUE
 	category = list(PROTOLATHE_CATEGORY_MEDICAL)
 
 /datum/design/cyberimp_toolset_abductor
