@@ -1,8 +1,10 @@
 GLOBAL_LIST_EMPTY(potentialRandomZlevels)
 
-/// Reads the away missions to pick from out of `away_mission_config.txt` in the config directory. A missing or empty file leaves the list null.
-/proc/load_away_mission_list()
-	GLOB.potentialRandomZlevels = generateMapList(filename = "[config.directory]/away_mission_config.txt")
+/// Reads the away missions to pick from out of `away_mission_config.txt` in the config folder `directory`. A missing or empty file leaves the list null.
+/proc/load_away_mission_list(directory)
+	if(IsAdminAdvancedProcCall())
+		return
+	GLOB.potentialRandomZlevels = generateMapList(filename = "[directory]/away_mission_config.txt")
 
 /proc/empty_rect(low_x,low_y, hi_x,hi_y, z)
 	var/timer = start_watch()

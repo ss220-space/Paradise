@@ -1,6 +1,6 @@
 #define CONFIG_DIRECTORY_TEST_DIR "data/unit_test_config_directory/"
 
-/// The lists loaded after `config.Load()` and the MOTD follow `config.directory`, and a file missing from it leaves its value as empty as before.
+/// The lists that `config.Load()` reads and the MOTD follow the config folder, and a file missing from it leaves its value as empty as before.
 /datum/unit_test/config_directory_readers
 	/// `config.directory` before the test, restored in Destroy()
 	var/original_directory
@@ -49,8 +49,8 @@
 /datum/unit_test/config_directory_readers/proc/check_readers()
 	var/full = "[CONFIG_DIRECTORY_TEST_DIR]full"
 	config.directory = full
-	load_isp_lists()
-	load_away_mission_list()
+	load_isp_lists(config.directory)
+	load_away_mission_list(config.directory)
 	world.load_motd()
 	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), "Blacklisted ISP", "The ISP blacklist was not read from [full]")
 	TEST_ASSERT_EQUAL(jointext(GLOB.isp_whitelist, "|"), "Whitelisted ISP", "The ISP whitelist was not read from [full]")
@@ -59,8 +59,8 @@
 	TEST_ASSERT_EQUAL(GLOB.join_tos, "Test TOS", "The TOS was not read from [full]")
 
 	config.directory = "[CONFIG_DIRECTORY_TEST_DIR]missing"
-	load_isp_lists()
-	load_away_mission_list()
+	load_isp_lists(config.directory)
+	load_away_mission_list(config.directory)
 	world.load_motd()
 	TEST_ASSERT(islist(GLOB.isp_blacklist) && !length(GLOB.isp_blacklist), "The ISP blacklist is not an empty list without its file")
 	TEST_ASSERT(islist(GLOB.isp_whitelist) && !length(GLOB.isp_whitelist), "The ISP whitelist is not an empty list without its file")

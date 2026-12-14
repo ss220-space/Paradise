@@ -9,12 +9,21 @@
 	var/list/saved_overflow_whitelist
 	/// The Twitch censor list from before the test
 	var/list/saved_twitch_censor_list
+	/// The ISP blacklist from before the test, which Load() replaces
+	var/list/saved_isp_blacklist
+	/// The ISP whitelist from before the test, which Load() replaces
+	var/list/saved_isp_whitelist
+	/// The away mission list from before the test, which Load() replaces
+	var/list/saved_away_missions
 
 /datum/unit_test/config_reload/New()
 	. = ..()
 	saved_errors = config.configuration_errors.Copy()
 	saved_overflow_whitelist = GLOB.overflow_whitelist.Copy()
 	saved_twitch_censor_list = GLOB.twitch_censor_list
+	saved_isp_blacklist = GLOB.isp_blacklist
+	saved_isp_whitelist = GLOB.isp_whitelist
+	saved_away_missions = GLOB.potentialRandomZlevels
 
 /datum/unit_test/config_reload/Destroy()
 	QDEL_NULL(fixture)
@@ -24,6 +33,9 @@
 	GLOB.overflow_whitelist.Cut()
 	GLOB.overflow_whitelist += saved_overflow_whitelist
 	GLOB.twitch_censor_list = saved_twitch_censor_list
+	GLOB.isp_blacklist = saved_isp_blacklist
+	GLOB.isp_whitelist = saved_isp_whitelist
+	GLOB.potentialRandomZlevels = saved_away_missions
 	return ..()
 
 /// Writes `files` into a new fixture named `name` and loads its `conf` folder. Returns TRUE if every file was written.
@@ -84,7 +96,7 @@
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
 	TEST_ASSERT(!fixture.loader.reload_in_progress, "A finished reload kept its lock")
 
-/// Two reloads leave the overflow whitelist without duplicates, and a Twitch censor file removed before a reload empties the list.
+/// Two reloads leave the overflow whitelist without duplicates, a reload reads the ISP and away mission lists from the reloaded folder, and a Twitch censor file removed before a reload empties the list.
 /datum/unit_test/config_reload/lists
 
 /datum/unit_test/config_reload/lists/Run()
@@ -92,11 +104,15 @@
 		"conf/config.txt" = list("WIKIURL lists"),
 		"conf/ofwhitelist.txt" = list("# comment", "ckeyone", "", "ckeytwo"),
 		"conf/twitch_censor.txt" = list("bad=good"),
+		"conf/isp/isp_blacklist.txt" = list("Reloaded ISP"),
+		"conf/away_mission_config.txt" = list("_maps/map_files/test/reloaded.dmm"),
 	)), "Could not write the fixture")
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The first reload did not finish")
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
 	TEST_ASSERT(GLOB.overflow_whitelist ~= list("ckeyone", "ckeytwo"), "The overflow whitelist after two reloads is [json_encode(GLOB.overflow_whitelist)]")
 	TEST_ASSERT_EQUAL(GLOB.twitch_censor_list?["bad"], "good", "twitch_censor.txt was not loaded")
+	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), "Reloaded ISP", "The ISP blacklist was not read from the reloaded folder")
+	TEST_ASSERT_EQUAL(jointext(GLOB.potentialRandomZlevels || list(), "|"), "_maps/map_files/test/reloaded.dmm", "The away mission list was not read from the reloaded folder")
 
 	fdel("[fixture.root]conf/twitch_censor.txt")
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The third reload did not finish")

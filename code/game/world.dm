@@ -232,8 +232,6 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 /proc/load_configuration()
 	config = new /datum/controller/configuration()
 	config.Load(world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER])
-	load_isp_lists()
-	load_away_mission_list()
 
 /// Applies the config values that the world adjusts after a load: the port suffix of the server name. Run after every load, since a reload reads the name back from disk.
 /proc/apply_config_to_world()

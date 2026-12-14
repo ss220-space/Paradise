@@ -138,6 +138,10 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 
 	load_twitch_censor_list()
 
+	load_isp_lists(directory)
+
+	load_away_mission_list(directory)
+
 	loaded = TRUE
 
 	if(Master)
