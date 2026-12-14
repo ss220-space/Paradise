@@ -41,6 +41,8 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	var/reload_runtimes = 0
 	/// Names of the entries with `restart_to_unset` that the file or VV set before the last reload(), or that the reload before reported, and that the file doesn't set now; their old effect stays until a restart
 	var/list/reload_stale_settings
+	/// During load_config_files(), names of the entries with `restart_to_unset` that a `$reset` cleared after the load had set them, to the file of the `$reset`
+	var/list/reset_with_side_effects
 
 ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечитать конфигурацию с диска. Правки конфигурации через VV пропадут.", ADMIN_CATEGORY_DEBUG)
 	if(alert(user, "Перечитать конфигурацию с диска? Все правки конфигурации через VV пропадут. Тикрейт, адрес хранилища TGUI (iframe) и команда выключения применятся только после рестарта.", "Перезагрузка конфигурации", "Перечитать", "Отмена") != "Перечитать")
@@ -156,7 +158,13 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	if(!fexists("[directory]/[CONFIG_ROOT_FILE]"))
 		log_config_error("Error: [directory]/[CONFIG_ROOT_FILE] does not exist, every setting keeps its default!")
 		return
+	reset_with_side_effects = list()
 	LoadEntries(CONFIG_ROOT_FILE)
+	for(var/name in reset_with_side_effects)
+		var/datum/config_entry/resetee = entries[name]
+		if(!resetee.modified)
+			log_config_error("Warning: $reset of [name] in [reset_with_side_effects[name]] leaves it unset, but the value set before the $reset stays in effect until a restart")
+	reset_with_side_effects = null
 
 /**
  * Resolves an `$include` path against the folder of the file that includes it.
@@ -295,6 +303,7 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 			continue
 
 		if(entry == "$include")
+			value = trim(value)
 			if(!value)
 				log_config_error("Warning: Invalid $include directive: [value]")
 				continue
@@ -310,10 +319,13 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 
 		// Reset directive, used for setting a config value back to defaults. Useful for string list config types
 		if(entry == "$reset")
+			value = trim(value)
 			var/datum/config_entry/resetee = _entries[lowertext(value)]
 			if(!value || !resetee)
 				log_config_error("Warning: invalid $reset directive: [value]")
 				continue
+			if(resetee.restart_to_unset && resetee.modified)
+				reset_with_side_effects?[resetee.name] = filename
 			resetee.set_default()
 			log_config("Reset configured value for [value] to original defaults")
 			continue

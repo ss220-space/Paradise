@@ -18,7 +18,7 @@ from dataclasses import dataclass
 DEFAULT_ROOT = "config/config.txt"
 DEFAULT_CODE_DIR = "code"
 BASE_TYPE = "/datum/config_entry"
-# Per-server files that are not tracked: they may be missing and are never read.
+# Per-server files that are not tracked, as paths relative to the config folder: they may be missing and are never read.
 UNTRACKED_INCLUDES = frozenset({"overrides.txt"})
 
 # A type definition line; DM allows a trailing `//` comment after the path.
@@ -189,7 +189,7 @@ def load_config(root):
         if target is None:
             failures.append(Failure(filename, lineno, RULE_INCLUDE, f"$include {value} leaves the config folder"))
             return
-        if os.path.basename(target) in UNTRACKED_INCLUDES:
+        if os.path.relpath(target, root_dir).replace("\\", "/") in UNTRACKED_INCLUDES:
             return
         if not os.path.isfile(target):
             failures.append(Failure(filename, lineno, RULE_INCLUDE, f"$include {value}: {target} does not exist"))

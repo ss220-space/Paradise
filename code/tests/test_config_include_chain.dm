@@ -3,8 +3,8 @@
 /**
  * A config folder written for one test and loaded by its own configuration controller, never the global `config`.
  *
- * The loader isn't qdel'd: config entries remove themselves from the global `config` by name in Destroy(),
- * and the controller's Destroy() nulls `config` and empties the static error list. The references are dropped instead.
+ * The loader isn't qdel'd: the controller's Destroy() nulls the global `config` and empties the shared static error list.
+ * The references are dropped instead.
  */
 /datum/config_chain_fixture
 	/// Folder holding this fixture, with a trailing slash. The config directory is its `conf` subfolder.
@@ -166,6 +166,62 @@
 	TEST_ASSERT_EQUAL(wiki.config_entry_value, "overrides", "overrides.txt did not win over game_options.txt")
 	TEST_ASSERT_EQUAL(wiki.resident_file, "overrides.txt", "resident_file of an overridden key does not name overrides.txt")
 	TEST_ASSERT(!fixture.has_error(list("Duplicate setting for wikiurl")), "A key set once in game_options.txt and once in overrides.txt was reported as a duplicate")
+
+/// A key set in the root after an include wins over the included file, and directives take a path or key after more than one space.
+/datum/unit_test/config_include_chain/order
+
+/datum/unit_test/config_include_chain/order/Run()
+	fixture = new("order")
+	TEST_ASSERT(fixture.write(list(
+		"conf/config.txt" = list("$include  game_options.txt", "BANAPPEALS root"),
+		"conf/game_options.txt" = list("BANAPPEALS game_options", "FORUMURL game_options", "WIKIURL game_options", "$reset  wikiurl"),
+	)), "Could not write the fixture under [fixture.root]")
+	fixture.load()
+
+	var/datum/config_entry/appeals = fixture.entry(/datum/config_entry/string/banappeals)
+	TEST_ASSERT_EQUAL(appeals.config_entry_value, "root", "A key set in config.txt after its include of game_options.txt did not win")
+	TEST_ASSERT_EQUAL(appeals.resident_file, "config.txt", "resident_file of a key set last in config.txt does not name config.txt")
+	var/datum/config_entry/forum = fixture.entry(/datum/config_entry/string/forumurl)
+	TEST_ASSERT_EQUAL(forum.config_entry_value, "game_options", "game_options.txt, included with two spaces before its path, was not loaded")
+	var/datum/config_entry/wiki = fixture.entry(/datum/config_entry/string/wikiurl)
+	TEST_ASSERT(!wiki.modified, "A $reset with two spaces before its key did not reset wikiurl")
+	TEST_ASSERT(!fixture.has_error(list("invalid $reset directive")), "A $reset with two spaces before its key was reported as invalid")
+
+/// A $reset that leaves a setting with a lasting effect unset is reported; one followed by a new value, one of a setting never set and one of a setting that undoes cleanly are not.
+/datum/unit_test/config_include_chain/reset_restart_only
+	/// The respawn delay from before the test, which RESPAWN_DELAY sets as it loads
+	var/saved_respawn_delay
+	/// Whether guests could join before the test, which GUEST_BAN sets as it loads
+	var/saved_guests_allowed
+
+/datum/unit_test/config_include_chain/reset_restart_only/New()
+	. = ..()
+	saved_respawn_delay = GLOB.respawn_delay
+	saved_guests_allowed = GLOB.guests_allowed
+
+/datum/unit_test/config_include_chain/reset_restart_only/Destroy()
+	GLOB.respawn_delay = saved_respawn_delay
+	GLOB.guests_allowed = saved_guests_allowed
+	return ..()
+
+/datum/unit_test/config_include_chain/reset_restart_only/Run()
+	fixture = new("reset_restart_only")
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list(
+		"GUEST_BAN",
+		"$reset guest_ban",
+		"RESPAWN_DELAY 30",
+		"$reset respawn_delay",
+		"RESPAWN_DELAY 40",
+		"$reset disable_respawn",
+		"WIKIURL wiki",
+		"$reset wikiurl",
+	))), "Could not write the fixture under [fixture.root]")
+	fixture.load()
+
+	TEST_ASSERT(fixture.has_error(list("$reset of guest_ban in config.txt", "until a restart")), "A $reset that left guest_ban unset after setting it was not reported")
+	TEST_ASSERT(!fixture.has_error(list("$reset of respawn_delay")), "A $reset of respawn_delay followed by a new value was reported")
+	TEST_ASSERT(!fixture.has_error(list("$reset of disable_respawn")), "A $reset of disable_respawn, which nothing set, was reported")
+	TEST_ASSERT(!fixture.has_error(list("$reset of wikiurl")), "A $reset of wikiurl, which undoes cleanly, was reported")
 
 /// Without config.txt nothing loads, not even the other files in the folder, and the missing entry point is reported.
 /datum/unit_test/config_include_chain/no_root

@@ -98,6 +98,21 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 			return R_SKINS
 	return 0
 
+/**
+ * Parses the lines of the legacy `admins.txt`, one `ckey - rank` per line.
+ * Takes the file's lines. Returns a list of ckey -> rank name, trimmed to match the names in `admin_ranks.txt`.
+ */
+/proc/parse_legacy_admins(list/lines)
+	. = list()
+	for(var/line in lines)
+		if(!length(line) || copytext(line, 1, 2) == "#")
+			continue
+		var/list/parts = splittext(line, "-")
+		var/ckey = ckey(parts[1])
+		if(!ckey)
+			continue
+		.[ckey] = length(parts) >= 2 ? trim(parts[2]) : ""
+
 /proc/load_admins(run_async = FALSE)
 	if(IsAdminAdvancedProcCall())
 		to_chat(usr, span_boldannounceooc("Admin reload blocked: Advanced ProcCall detected."), confidential = TRUE)
@@ -116,30 +131,9 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 	load_admin_ranks()
 	if(CONFIG_GET(flag/admin_legacy_system))
 
-		//load text from file
-		var/list/Lines = world.file2list("[config.directory]/admins.txt")
-
-		//process each line seperately
-		for(var/line in Lines)
-			if(!length(line))
-				continue
-			if(copytext(line,1,2) == "#")
-				continue
-
-			//Split the line at every "-"
-			var/list/List = splittext(line, "-")
-			if(!length(List))
-				continue
-
-			//ckey is before the first "-"
-			var/ckey = ckey(List[1])
-			if(!ckey)
-				continue
-
-			//rank follows the first "-"
-			var/rank = ""
-			if(length(List) >= 2)
-				rank = List[2]
+		var/list/legacy_admins = parse_legacy_admins(world.file2list("[config.directory]/admins.txt"))
+		for(var/ckey in legacy_admins)
+			var/rank = legacy_admins[ckey]
 
 			//load permissions associated with this rank
 			var/rights = GLOB.admin_ranks[rank]

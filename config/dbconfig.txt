@@ -51,8 +51,8 @@ FEEDBACK_TABLEPREFIX
 ## Set to 0 for infinite
 ASYNC_QUERY_TIMEOUT 10
 
-## Read and write timeout passed to the Rust SQL connection pool. The value is passed as is; its code default is 10 SECONDS, which is 100.
-#ASYNC_SQL_QUERY_TIMEOUT 100
+## Read and write timeout of the Rust SQL connection pool, in seconds. Default 10.
+#ASYNC_SQL_QUERY_TIMEOUT 10
 
 ## Timeout for blocking queries. Default 5. Nothing in the code reads it at the moment.
 #BLOCKING_QUERY_TIMEOUT 5

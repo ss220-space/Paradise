@@ -280,6 +280,17 @@ class Includes(unittest.TestCase):
         })
         self.assertEqual(tree.check(), [])
 
+    def test_nested_overrides_is_read(self):
+        tree = Tree(self, config={
+            "config/config.txt": ALL_KEYS + "$include sub/overrides.txt\n",
+            "config/sub/overrides.txt": "BOGUS\n",
+        })
+        self.assertEqual(located(tree.check()), [("overrides.txt", 1)])
+
+    def test_missing_nested_overrides_reported(self):
+        tree = Tree(self, config={"config/config.txt": ALL_KEYS + "$include sub/overrides.txt\n"})
+        self.assertEqual(located(tree.check(), check_config_keys.RULE_INCLUDE), [("config.txt", 8)])
+
     def test_missing_include_reported(self):
         tree = Tree(self, config={"config/config.txt": ALL_KEYS + "$include extra.txt\n"})
         self.assertEqual(located(tree.check(), check_config_keys.RULE_INCLUDE), [("config.txt", 8)])

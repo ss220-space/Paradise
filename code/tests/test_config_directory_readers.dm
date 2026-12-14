@@ -26,6 +26,14 @@
 	var/boot_away = jointext(generateMapList(filename = "[config.directory]/away_mission_config.txt") || list(), "|")
 	TEST_ASSERT_EQUAL(jointext(GLOB.potentialRandomZlevels || list(), "|"), boot_away, "The away mission list was not loaded from [config.directory] at boot")
 	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), jointext(world.file2list("[config.directory]/isp/isp_blacklist.txt"), "|"), "The ISP blacklist was not loaded from [config.directory] at boot")
+	var/censor_path = "[config.directory]/twitch_censor.txt"
+	if(fexists(censor_path))
+		for(var/line in world.file2list(censor_path))
+			line = trim(line)
+			if(!line || line[1] == "#")
+				continue
+			var/pattern = copytext(line, 1, findtext(line, "="))
+			TEST_ASSERT(findtext(line, "=") > 1 && (pattern in GLOB.twitch_censor_list), "[censor_path] has the line \"[line]\", which is not in the loaded Twitch censor list: it needs the pattern=replacement format")
 
 /// Writes a `full` config folder with every file the readers take and leaves `missing` absent. Returns TRUE if every file was written.
 /datum/unit_test/config_directory_readers/proc/write_fixture()

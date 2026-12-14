@@ -75,5 +75,6 @@
 /datum/config_entry/number/rust_sql_thread_limit
 	default = 50
 
+/// Read and write timeout of the Rust SQL connection pool, in seconds
 /datum/config_entry/number/async_sql_query_timeout
-	default = 10 SECONDS
+	default = 10

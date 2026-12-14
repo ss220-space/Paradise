@@ -621,5 +621,6 @@ $include maps.txt
 $include votes.txt
 
 ## This server's own settings and secrets, kept out of git: each server has its own overrides.txt next to this file.
-## It loads last, so its keys win. Without the file the server logs a warning and runs on the values above.
+## It loads last, so its keys win. A list key (LOBBY_MUSIC and the like) adds to the list: put `$reset <KEY>` before it to replace the list.
+## Without the file the server logs a warning and runs on the values above.
 $include overrides.txt

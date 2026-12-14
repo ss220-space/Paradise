@@ -15,6 +15,8 @@
 	var/list/saved_isp_whitelist
 	/// The away mission list from before the test, which Load() replaces
 	var/list/saved_away_missions
+	/// The respawn delay from before the test, which RESPAWN_DELAY sets as it loads
+	var/saved_respawn_delay
 
 /datum/unit_test/config_reload/New()
 	. = ..()
@@ -24,6 +26,7 @@
 	saved_isp_blacklist = GLOB.isp_blacklist
 	saved_isp_whitelist = GLOB.isp_whitelist
 	saved_away_missions = GLOB.potentialRandomZlevels
+	saved_respawn_delay = GLOB.respawn_delay
 
 /datum/unit_test/config_reload/Destroy()
 	QDEL_NULL(fixture)
@@ -36,6 +39,7 @@
 	GLOB.isp_blacklist = saved_isp_blacklist
 	GLOB.isp_whitelist = saved_isp_whitelist
 	GLOB.potentialRandomZlevels = saved_away_missions
+	GLOB.respawn_delay = saved_respawn_delay
 	return ..()
 
 /// Writes `files` into a new fixture named `name` and loads its `conf` folder. Returns TRUE if every file was written.

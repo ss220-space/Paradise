@@ -53,6 +53,23 @@
 	TEST_ASSERT_EQUAL(ranks["Middle"], R_MENTOR | R_BAN, "+@ adds the rights of the rank above")
 	TEST_ASSERT_EQUAL(ranks["High"], R_MENTOR | R_BAN | R_SERVER, "+PREV adds the rights of the rank above")
 
+/// Legacy `admins.txt` lines give the rank name without the spaces around the dash, so it matches a rank from `admin_ranks.txt`.
+/datum/unit_test/legacy_admins_parse
+
+/datum/unit_test/legacy_admins_parse/Run()
+	var/list/admins = parse_legacy_admins(list(
+		"# someone - Хост",
+		"",
+		"First Admin - Хост",
+		"second-Game Admin ",
+		"third",
+		" - Хост",
+	))
+	TEST_ASSERT_EQUAL(length(admins), 3, "parsed admins: [json_encode(admins)]")
+	TEST_ASSERT_EQUAL(admins["firstadmin"], "Хост", "The rank of \"First Admin - Хост\" kept its spaces")
+	TEST_ASSERT_EQUAL(admins["second"], "Game Admin", "The rank of \"second-Game Admin \" kept its trailing space")
+	TEST_ASSERT_EQUAL(admins["third"], "", "A line without a rank gave a rank")
+
 /// Every keyword in the tracked `config/admin_ranks.txt` is one the parser knows, so no rank silently loses a right.
 /datum/unit_test/admin_ranks_file_keywords
 
