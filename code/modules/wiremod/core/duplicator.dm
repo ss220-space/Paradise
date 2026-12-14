@@ -26,7 +26,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 /obj/item/integrated_circuit/proc/load_circuit_data(json_data, list/errors, mob/user, is_printer_template = FALSE)
 	var/list/general_data = json_decode(json_data)
 
-	if(!general_data)
+	if(!islist(general_data) || !islist(general_data["components"]))
 		LOG_ERROR(errors, "Invalid json format!")
 		return
 
