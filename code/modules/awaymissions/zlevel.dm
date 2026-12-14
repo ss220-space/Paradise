@@ -4,7 +4,7 @@ GLOBAL_LIST_EMPTY(potentialRandomZlevels)
 /proc/load_away_mission_list(directory)
 	if(IsAdminAdvancedProcCall())
 		return
-	GLOB.potentialRandomZlevels = generateMapList(filename = "[directory]/away_mission_config.txt")
+	GLOB.potentialRandomZlevels = generateMapList(filename = config_file_path("away_mission_config.txt", directory))
 
 /proc/empty_rect(low_x,low_y, hi_x,hi_y, z)
 	var/timer = start_watch()

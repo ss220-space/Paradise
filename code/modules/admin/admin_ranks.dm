@@ -4,7 +4,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 //load our rank - > rights associations
 /proc/load_admin_ranks()
 	GLOB.admin_ranks.Cut()
-	var/list/ranks = parse_admin_ranks(world.file2list("[config.directory]/admin_ranks.txt"))
+	var/list/ranks = parse_admin_ranks(world.file2list(config_file_path("admin_ranks.txt")))
 	for(var/rank in ranks)
 		GLOB.admin_ranks[rank] = ranks[rank]
 
@@ -131,7 +131,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 	load_admin_ranks()
 	if(CONFIG_GET(flag/admin_legacy_system))
 
-		var/list/legacy_admins = parse_legacy_admins(world.file2list("[config.directory]/admins.txt"))
+		var/list/legacy_admins = parse_legacy_admins(world.file2list(config_file_path("admins.txt")))
 		for(var/ckey in legacy_admins)
 			var/rank = legacy_admins[ckey]
 

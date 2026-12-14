@@ -53,6 +53,8 @@ The server reads `config/config.txt`, which includes the other files; its last l
 Put your own settings and secrets in `config/overrides.txt` (git ignores it): a key set there wins over the tracked files.
 Set `SERVER` there to your server location,
 so that all your players don't get disconnected at the end of each round.
+Files the game reads whole, such as `motd.txt` or `jobs.txt`, are not settings: to change one for your server only,
+put your copy beside it as `<name>.local.txt` (`config/motd.local.txt`; git ignores these too), and the game reads it instead.
 It's recommended you don't turn on the gamemodes with probability 0,
 as they have various issues and aren't currently being tested,
 so they may have unknown and bizarre bugs.

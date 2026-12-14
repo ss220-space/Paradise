@@ -97,8 +97,8 @@ SUBSYSTEM_DEF(jobs)
 	for(var/department in department_order)
 		occupations += department_groups[department]
 
-	LoadJobsFile("[config.directory]/jobs.txt", FALSE)
-	LoadJobsFile("[config.directory]/jobs_highpop.txt", TRUE)
+	LoadJobsFile(config_file_path("jobs.txt"), FALSE)
+	LoadJobsFile(config_file_path("jobs_highpop.txt"), TRUE)
 
 /datum/controller/subsystem/jobs/proc/ApplyHighpopConfig()
 	for(var/datum/job/J in occupations)

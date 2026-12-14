@@ -1,6 +1,6 @@
 #define CONFIG_DIRECTORY_TEST_DIR "data/unit_test_config_directory/"
 
-/// The lists that `config.Load()` reads and the MOTD follow the config folder, and a file missing from it leaves its value as empty as before.
+/// The lists that `config.Load()` reads and the MOTD follow the config folder, a `<name>.local.txt` copy beside a file replaces it, and a file missing from it leaves its value as empty as before.
 /datum/unit_test/config_directory_readers
 	/// `config.directory` before the test, restored in Destroy()
 	var/original_directory
@@ -20,13 +20,14 @@
 	if(!write_fixture())
 		return
 	check_readers()
+	check_local_copies()
 
 /// Fails unless the lists loaded at boot match the files in the config directory.
 /datum/unit_test/config_directory_readers/proc/check_boot_loaded()
-	var/boot_away = jointext(generateMapList(filename = "[config.directory]/away_mission_config.txt") || list(), "|")
+	var/boot_away = jointext(generateMapList(filename = config_file_path("away_mission_config.txt")) || list(), "|")
 	TEST_ASSERT_EQUAL(jointext(GLOB.potentialRandomZlevels || list(), "|"), boot_away, "The away mission list was not loaded from [config.directory] at boot")
-	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), jointext(world.file2list("[config.directory]/isp_blacklist.txt"), "|"), "The ISP blacklist was not loaded from [config.directory] at boot")
-	var/censor_path = "[config.directory]/twitch_censor.txt"
+	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), jointext(world.file2list(config_file_path("isp_blacklist.txt")), "|"), "The ISP blacklist was not loaded from [config.directory] at boot")
+	var/censor_path = config_file_path("twitch_censor.txt")
 	if(fexists(censor_path))
 		for(var/line in world.file2list(censor_path))
 			line = trim(line)
@@ -35,18 +36,24 @@
 			var/pattern = copytext(line, 1, findtext(line, "="))
 			TEST_ASSERT(findtext(line, "=") > 1 && (pattern in GLOB.twitch_censor_list), "[censor_path] has the line \"[line]\", which is not in the loaded Twitch censor list: it needs the pattern=replacement format")
 
-/// Writes a `full` config folder with every file the readers take and leaves `missing` absent. Returns TRUE if every file was written.
+/// Writes a `full` config folder with every file the readers take, a `local` one where some files have a `.local.txt` copy, and leaves `missing` absent. Returns TRUE if every file was written.
 /datum/unit_test/config_directory_readers/proc/write_fixture()
 	fdel(CONFIG_DIRECTORY_TEST_DIR)
 	var/list/files = list(
-		"isp_blacklist.txt" = "Blacklisted ISP",
-		"isp_whitelist.txt" = "Whitelisted ISP",
-		"away_mission_config.txt" = "# a comment\n_maps/map_files/test/away.dmm",
-		"motd.txt" = "Test MOTD",
-		"tos.txt" = "Test TOS",
+		"full/isp_blacklist.txt" = "Blacklisted ISP",
+		"full/isp_whitelist.txt" = "Whitelisted ISP",
+		"full/away_mission_config.txt" = "# a comment\n_maps/map_files/test/away.dmm",
+		"full/motd.txt" = "Test MOTD",
+		"full/tos.txt" = "Test TOS",
+		"local/motd.txt" = "Tracked MOTD",
+		"local/motd.local.txt" = "Local MOTD",
+		"local/isp_blacklist.txt" = "Tracked ISP",
+		"local/isp_blacklist.local.txt" = "",
+		"local/isp_whitelist.txt" = "Tracked whitelisted ISP",
+		"local/tos.local.txt" = "Local TOS",
 	)
 	for(var/path in files)
-		var/target = "[CONFIG_DIRECTORY_TEST_DIR]full/[path]"
+		var/target = "[CONFIG_DIRECTORY_TEST_DIR][path]"
 		rustlib_file_write(files[path], target)
 		if(!fexists(target))
 			TEST_FAIL("The fixture [target] was not written")
@@ -75,6 +82,23 @@
 	TEST_ASSERT(!length(GLOB.potentialRandomZlevels), "The away mission list is not empty without its file")
 	TEST_ASSERT(!GLOB.join_motd, "The MOTD is not empty without its file")
 	TEST_ASSERT(!GLOB.join_tos, "The TOS is not empty without its file")
+
+/// Loads the readers from the `local` fixture folder and fails unless each `.local.txt` copy, even an empty one, wins over its tracked file, the tracked file is read without one, and removing the copy brings the tracked file back on the next read.
+/datum/unit_test/config_directory_readers/proc/check_local_copies()
+	var/local_dir = "[CONFIG_DIRECTORY_TEST_DIR]local"
+	TEST_ASSERT_EQUAL(config_file_path("motd.txt", local_dir), "[local_dir]/motd.local.txt", "config_file_path() did not pick the .local.txt copy")
+	TEST_ASSERT_EQUAL(config_file_path("isp_whitelist.txt", local_dir), "[local_dir]/isp_whitelist.txt", "config_file_path() did not fall back to the tracked file")
+	config.directory = local_dir
+	TEST_ASSERT_EQUAL(config_file_path("tos.txt"), "[local_dir]/tos.local.txt", "config_file_path() does not default to config.directory")
+	load_isp_lists(config.directory)
+	world.load_motd()
+	TEST_ASSERT_EQUAL(GLOB.join_motd, "Local MOTD", "The MOTD was not read from motd.local.txt")
+	TEST_ASSERT_EQUAL(GLOB.join_tos, "Local TOS", "The TOS was not read from tos.local.txt without a tracked tos.txt")
+	TEST_ASSERT(islist(GLOB.isp_blacklist) && !length(GLOB.isp_blacklist), "An empty isp_blacklist.local.txt did not replace the tracked list")
+	TEST_ASSERT_EQUAL(jointext(GLOB.isp_whitelist, "|"), "Tracked whitelisted ISP", "The ISP whitelist was not read from the tracked file without a .local.txt copy")
+	fdel("[local_dir]/motd.local.txt")
+	world.load_motd()
+	TEST_ASSERT_EQUAL(GLOB.join_motd, "Tracked MOTD", "The tracked MOTD was not read again after motd.local.txt was removed")
 
 /// Puts back `config.directory` and every global the test overwrote.
 /datum/unit_test/config_directory_readers/proc/restore()

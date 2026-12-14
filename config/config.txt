@@ -1,6 +1,9 @@
 # The config entry point: the server reads only this file, and every other config file loads through an "$include" line.
 # Lines load from top to bottom, includes where they stand; when a key is set again in a later file, the later value wins.
 # An "$include" path is relative to the file that has it.
+# A server's own settings and secrets go in overrides.txt (untracked, included last). Files the game reads whole
+# (motd.txt, jobs.txt, away_mission_config.txt...) are not included here: a server replaces one with an untracked
+# copy beside it named <name>.local.txt, such as motd.local.txt.
 
 $include game_options.txt
 $include dbconfig.txt

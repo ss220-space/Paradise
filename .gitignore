@@ -31,8 +31,10 @@ fast_paradise.dme
 !/.vscode/launch.json
 !/.vscode/tasks.json
 
-#config/ is tracked; each server keeps its own settings and secrets in config/overrides.txt
+#config/ is tracked; each server keeps its own settings and secrets in config/overrides.txt,
+#and its own copy of a whole file as <name>.local.txt beside it (motd.local.txt replaces motd.txt)
 /config/overrides.txt
+/config/**/*.local.*
 
 # ignore cfg, an internal BYOND folder
 /cfg/*

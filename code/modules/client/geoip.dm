@@ -17,8 +17,8 @@ GLOBAL_PROTECT(geoip_ckey_updated)
 /proc/load_isp_lists(directory)
 	if(IsAdminAdvancedProcCall())
 		return
-	GLOB.isp_blacklist = world.file2list("[directory]/isp_blacklist.txt")
-	GLOB.isp_whitelist = world.file2list("[directory]/isp_whitelist.txt")
+	GLOB.isp_blacklist = world.file2list(config_file_path("isp_blacklist.txt", directory))
+	GLOB.isp_whitelist = world.file2list(config_file_path("isp_whitelist.txt", directory))
 
 /**
  * # GeoIP data

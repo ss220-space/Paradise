@@ -4,6 +4,24 @@
 GLOBAL_LIST(twitch_censor_list)
 GLOBAL_LIST_EMPTY(overflow_whitelist)
 
+/**
+ * Returns the path to read the config file `filename` from: its per-server copy `<name>.local.<ext>` beside it
+ * when that file exists, even empty, else the tracked file. Git ignores the `.local` copies.
+ *
+ * Arguments:
+ * * filename - the tracked file's name inside the config folder, such as `"motd.txt"`
+ * * directory - the config folder; defaults to `config.directory`
+ */
+/proc/config_file_path(filename, directory)
+	if(isnull(directory))
+		directory = global.config.directory
+	var/dot = findlasttext(filename, ".")
+	var/local_name = dot ? "[copytext(filename, 1, dot)].local[copytext(filename, dot)]" : "[filename].local"
+	var/local_path = "[directory]/[local_name]"
+	if(fexists(local_path))
+		return local_path
+	return "[directory]/[filename]"
+
 /datum/controller/configuration
 	name = "Configuration"
 
@@ -225,8 +243,9 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 /// Replaces the overflow whitelist with the ckeys in `ofwhitelist.txt`; empties it if the file is gone.
 /datum/controller/configuration/proc/load_overflow_whitelist()
 	GLOB.overflow_whitelist.Cut()
-	if(fexists("[directory]/ofwhitelist.txt"))
-		var/list/Lines = world.file2list("[directory]/ofwhitelist.txt")
+	var/whitelist_path = config_file_path("ofwhitelist.txt", directory)
+	if(fexists(whitelist_path))
+		var/list/Lines = world.file2list(whitelist_path)
 		for(var/t in Lines)
 			if(!t)
 				continue
@@ -461,8 +480,9 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 
 /datum/controller/configuration/proc/load_twitch_censor_list()
 	var/list/twitch_censor_list = list()
-	if(fexists("[directory]/twitch_censor.txt"))
-		var/list/lines = world.file2list("[directory]/twitch_censor.txt")
+	var/censor_path = config_file_path("twitch_censor.txt", directory)
+	if(fexists(censor_path))
+		var/list/lines = world.file2list(censor_path)
 		for(var/L in lines)
 			L = trim(L)
 			if(!L)
@@ -489,7 +509,7 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 		return TRUE
 
 	GLOB.twitch_censor_list = null
-	log_config("[directory]/twitch_censor.txt does not exist, twitch censoring disabled")
+	log_config("[censor_path] does not exist, twitch censoring disabled")
 	return FALSE
 
 //Message admins when you can.

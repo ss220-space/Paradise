@@ -226,8 +226,8 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	to_chat(world, span_boldnotice("The mode is now: [GLOB.master_mode]"))
 
 /world/proc/load_motd()
-	GLOB.join_motd = file2text("[config.directory]/motd.txt")
-	GLOB.join_tos = file2text("[config.directory]/tos.txt")
+	GLOB.join_motd = file2text(config_file_path("motd.txt"))
+	GLOB.join_tos = file2text(config_file_path("tos.txt"))
 
 /proc/load_configuration()
 	config = new /datum/controller/configuration()
