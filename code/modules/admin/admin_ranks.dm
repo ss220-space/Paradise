@@ -113,11 +113,42 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 			continue
 		.[ckey] = length(parts) >= 2 ? trim(parts[2]) : ""
 
-/proc/load_admins(run_async = FALSE)
+/// Scheduled retries of the database admin load since the last load that was not a retry
+GLOBAL_VAR_INIT(admin_sql_retries, 0)
+GLOBAL_PROTECT(admin_sql_retries)
+/// The pending retry of the database admin load, if any
+GLOBAL_VAR(admin_sql_retry_timer)
+GLOBAL_PROTECT(admin_sql_retry_timer)
+
+/**
+ * Loads the admins from the database, or from `admins.txt` when the legacy system is on.
+ *
+ * If SQL is off in the config, switches to the legacy system for the rest of the round. If the database can't be
+ * reached or the query fails, loads `admins.txt` for now and retries the database on a timer; an empty admin table
+ * switches to the legacy system.
+ * * run_async - TRUE to run the query without blocking the server. Only the boot load runs it blocking, right after
+ *   `SSdbcore.CheckSchemaVersion()` tried to connect, so it doesn't try to connect again; other loads do.
+ * * sql_retry - TRUE when called by the retry timer: on another failure the current admins stay loaded
+ */
+/proc/load_admins(run_async = FALSE, sql_retry = FALSE)
 	if(IsAdminAdvancedProcCall())
 		to_chat(usr, span_boldannounceooc("Admin reload blocked: Advanced ProcCall detected."), confidential = TRUE)
 		log_and_message_admins("attempted to reload admins via advanced proc-call")
 		return
+	if(!sql_retry)
+		GLOB.admin_sql_retries = 0
+	var/use_sql = !CONFIG_GET(flag/admin_legacy_system)
+	if(use_sql && !CONFIG_GET(flag/sql_enabled))
+		log_world("SQL is disabled. load_admins() reverts to the legacy system.")
+		CONFIG_SET(flag/admin_legacy_system, TRUE)
+		use_sql = FALSE
+	if(sql_retry && !use_sql)
+		return
+	var/list/sql_admins = use_sql ? query_sql_admins(run_async, reconnect = run_async || sql_retry) : null
+	if(sql_retry && isnull(sql_admins))
+		schedule_admin_sql_retry()
+		return
+
 	//clear the datums references
 	GLOB.admin_datums.Cut()
 	for(var/client/client in GLOB.admins)
@@ -129,47 +160,25 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 	for(var/A in world.GetConfig("admin"))
 		world.SetConfig("APP/admin", A, null)
 	load_admin_ranks()
-	if(CONFIG_GET(flag/admin_legacy_system))
 
-		var/list/legacy_admins = parse_legacy_admins(world.file2list(config_file_path("admins.txt")))
-		for(var/ckey, rank in legacy_admins)
-			//load permissions associated with this rank
-			var/rights = GLOB.admin_ranks[rank]
-
-			//create the admin datum and store it for later use
-			var/datum/admins/D = new /datum/admins(rank, rights, ckey)
-
-			if(D.rights & (R_DEBUG|R_VIEWRUNTIMES)) // Grants profiler access to anyone with R_DEBUG or R_VIEWRUNTIMES
-				world.SetConfig("APP/admin", ckey, "role=admin")
-
-			//find the client for a ckey if they are connected and associate them with the new admin datum
-			D.associate(GLOB.directory[ckey])
-
+	if(!use_sql)
+		load_legacy_admins()
+	else if(isnull(sql_admins))
+		log_world("load_admins() could not read the admins from the database. Loading admins.txt until a retry succeeds.")
+		if(run_async && GLOB.admin_sql_retries < ADMIN_SQL_RETRY_LIMIT)
+			message_admins(span_danger("Не удалось загрузить список админов из базы данных: пока действует admins.txt, база будет опрошена снова."))
+		load_legacy_admins()
+		schedule_admin_sql_retry()
+	else if(!length(sql_admins))
+		log_world("The database query in load_admins() resulted in no admins being added to the list. Reverting to legacy system.")
+		CONFIG_SET(flag/admin_legacy_system, TRUE)
+		load_legacy_admins()
 	else
-		//The current admin system uses SQL
-		if(!SSdbcore.IsConnected())
-			log_world("Failed to connect to database in load_admins(). Reverting to legacy system.")
-			CONFIG_SET(flag/admin_legacy_system, TRUE)
-			load_admins()
-			return
-
-		var/datum/db_query/query = SSdbcore.NewQuery("SELECT ckey, `rank`, level, flags FROM [format_table_name("admin")]")
-		if(!query.warn_execute(async=run_async))
-			qdel(query)
-			log_world("The database query in load_admins() failed. Reverting to legacy system.")
-			CONFIG_SET(flag/admin_legacy_system, TRUE)
-			load_admins()
-			return
-
-		while(query.NextRow())
-			var/ckey = query.item[1]
-			var/rank = query.item[2]
-			if(rank == DELETED_RANK) // This person was de-adminned. They are only in the admin list for archive purposes.
-				continue
-
-			var/rights = query.item[4]
-			if(istext(rights))	rights = text2num(rights)
-			var/datum/admins/D = new /datum/admins(rank, rights, ckey)
+		deltimer(GLOB.admin_sql_retry_timer)
+		GLOB.admin_sql_retry_timer = null
+		for(var/list/row as anything in sql_admins)
+			var/ckey = row[1]
+			var/datum/admins/D = new /datum/admins(row[2], row[3], ckey)
 			GLOB.de_admins -= ckey
 			GLOB.de_mentors -= ckey
 			GLOB.de_devs -= ckey
@@ -179,14 +188,9 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 
 			//find the client for a ckey if they are connected and associate them with the new admin datum
 			D.associate(GLOB.directory[ckey])
-
-		qdel(query)
-
-		if(!length(GLOB.admin_datums))
-			log_world("The database query in load_admins() resulted in no admins being added to the list. Reverting to legacy system.")
-			CONFIG_SET(flag/admin_legacy_system, TRUE)
-			load_admins()
-			return
+		if(sql_retry)
+			log_admin("The admins were loaded from the database on retry [GLOB.admin_sql_retries].")
+			message_admins("Список админов загружен из базы данных после сбоя.")
 
 	#ifdef TESTING
 	var/msg = "Admins Built:\n"
@@ -197,3 +201,65 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 		msg += "\t[ckey] - [rank]\n"
 	testing(msg)
 	#endif
+
+/**
+ * Reads the admins from the database.
+ *
+ * Returns a list of `list(ckey, rank, rights)`, without de-adminned entries, or null if the database can't be reached
+ * or the query fails. A failed connect slower than `ADMIN_SQL_SLOW_CONNECT` uses up the retries.
+ * * run_async - TRUE to run the query without blocking the server
+ * * reconnect - TRUE to try to connect when not connected
+ */
+/proc/query_sql_admins(run_async, reconnect)
+	if(!SSdbcore.IsConnected())
+		if(!reconnect)
+			return null
+		var/connect_started = REALTIMEOFDAY
+		if(!SSdbcore.Connect())
+			if(REALTIMEOFDAY - connect_started > ADMIN_SQL_SLOW_CONNECT)
+				log_world("Connecting to the database for the admin list took [DisplayTimeText(REALTIMEOFDAY - connect_started)] and failed; no more retries.")
+				GLOB.admin_sql_retries = ADMIN_SQL_RETRY_LIMIT
+			return null
+	var/datum/db_query/query = SSdbcore.NewQuery("SELECT ckey, `rank`, level, flags FROM [format_table_name("admin")]")
+	if(!query.warn_execute(async = run_async))
+		qdel(query)
+		return null
+	. = list()
+	while(query.NextRow())
+		var/rank = query.item[2]
+		if(rank == DELETED_RANK) // This person was de-adminned. They are only in the admin list for archive purposes.
+			continue
+		var/rights = query.item[4]
+		if(istext(rights))
+			rights = text2num(rights)
+		. += list(list(query.item[1], rank, rights))
+	qdel(query)
+
+/// Loads the admins listed in `admins.txt` with the rights of their ranks
+/proc/load_legacy_admins()
+	var/list/legacy_admins = parse_legacy_admins(world.file2list(config_file_path("admins.txt")))
+	for(var/ckey, rank in legacy_admins)
+		//create the admin datum and store it for later use
+		var/datum/admins/D = new /datum/admins(rank, GLOB.admin_ranks[rank], ckey)
+
+		if(D.rights & (R_DEBUG|R_VIEWRUNTIMES)) // Grants profiler access to anyone with R_DEBUG or R_VIEWRUNTIMES
+			world.SetConfig("APP/admin", ckey, "role=admin")
+
+		//find the client for a ckey if they are connected and associate them with the new admin datum
+		D.associate(GLOB.directory[ckey])
+
+/// Schedules another try of the database admin load, or tells admins to reload by hand once the retries run out
+/proc/schedule_admin_sql_retry()
+	if(GLOB.admin_sql_retries >= ADMIN_SQL_RETRY_LIMIT)
+		deltimer(GLOB.admin_sql_retry_timer)
+		GLOB.admin_sql_retry_timer = null
+		log_admin("No more retries of the database admin load; the admins from admins.txt stay loaded.")
+		message_admins(span_danger("База данных недоступна: список админов взят из admins.txt. Когда база вернётся, используйте Reload Admins."))
+		return
+	GLOB.admin_sql_retries++
+	GLOB.admin_sql_retry_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(retry_sql_admins)), ADMIN_SQL_RETRY_DELAY, TIMER_UNIQUE | TIMER_STOPPABLE)
+
+/// Timer callback: tries the database admin load again
+/proc/retry_sql_admins()
+	GLOB.admin_sql_retry_timer = null
+	load_admins(run_async = TRUE, sql_retry = TRUE)
