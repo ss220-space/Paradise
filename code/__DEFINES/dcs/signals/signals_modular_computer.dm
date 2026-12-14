@@ -4,6 +4,8 @@
 #define COMSIG_MODULAR_COMPUTER_FILE_DELETE "comsig_modular_computer_file_delete"
 #define COMSIG_COMPUTER_FILE_STORE "comsig_computer_file_store"
 #define COMSIG_COMPUTER_FILE_DELETE "comsig_computer_file_delete"
+/// Sent when the ID leaves the computer, after the slot is cleared.
+#define COMSIG_MODULAR_COMPUTER_REMOVED_ID "modular_computer_removed_id"
 #define COMSIG_MODULAR_COMPUTER_INSERTED_ID "comsig_computer_inserted_id"
 #define COMSIG_COMPUTER_PROGRAM_START "computer_program_start"
 #define COMSIG_COMPUTER_PROGRAM_KILL "computer_program_kill"

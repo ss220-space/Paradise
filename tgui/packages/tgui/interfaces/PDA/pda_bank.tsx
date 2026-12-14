@@ -46,7 +46,8 @@ type AvailableSubscription = {
   uid: string;
 };
 
-type RaingorBankData = {
+export type RaingorBankData = {
+  token?: string;
   balance: number;
   transactions: Transaction[];
   name: string;
@@ -59,7 +60,7 @@ type RaingorBankData = {
   loginState: LoginState;
 };
 
-type Page = 'main' | 'transfer' | 'subscriptions' | 'about';
+export type Page = 'main' | 'transfer' | 'subscriptions' | 'about';
 
 type PageProps = {
   setPage: (page: Page) => void;
@@ -75,38 +76,48 @@ type PageBaseProps = {
 export const pda_bank = () => {
   const [page, setPage] = useState<Page>('main');
   const { data } = useBackend<RaingorBankData>();
+  return (
+    <Window width={580} height={850}>
+      <Window.Content>
+        <BankContent data={data} page={page} setPage={setPage} />
+      </Window.Content>
+    </Window>
+  );
+};
+
+export const BankContent = ({
+  data,
+  page,
+  setPage,
+}: PageProps & { page: Page }) => {
   const { loginState } = data;
 
   if (!loginState.logged_in) {
     return (
-      <Window width={580} height={850}>
-        <Window.Content>
-          <Stack fill vertical>
-            <Section
-              fill
-              title={
-                <Box fontSize="22px" bold textAlign="center">
-                  <Icon name="university" color="blue" mr={1} />
-                  Raingor Interstellar Bank
-                </Box>
-              }
-            >
-              <Box fontSize="20px" bold mb={1} textAlign="center">
-                {data?.name && data.name !== '' && data.name !== 'unknown'
-                  ? `Добрый день, ${data.name}!`
-                  : 'Добро пожаловать'}
-              </Box>
-              <Stack fill vertical align="center" justify="center">
-                <Box textAlign="center" color="label" fontSize="25px" bold>
-                  Для доступа к банковским операциям
-                  <br />
-                  вставьте ID-карту в слот КПК.
-                </Box>
-              </Stack>
-            </Section>
+      <Stack fill vertical>
+        <Section
+          fill
+          title={
+            <Box fontSize="22px" bold textAlign="center">
+              <Icon name="university" color="blue" mr={1} />
+              Raingor Interstellar Bank
+            </Box>
+          }
+        >
+          <Box fontSize="20px" bold mb={1} textAlign="center">
+            {data?.name && data.name !== '' && data.name !== 'unknown'
+              ? `Добрый день, ${data.name}!`
+              : 'Добро пожаловать'}
+          </Box>
+          <Stack fill vertical align="center" justify="center">
+            <Box textAlign="center" color="label" fontSize="25px" bold>
+              Для доступа к банковским операциям
+              <br />
+              вставьте ID-карту в слот КПК.
+            </Box>
           </Stack>
-        </Window.Content>
-      </Window>
+        </Section>
+      </Stack>
     );
   }
   let PageContent;
@@ -130,25 +141,27 @@ export const pda_bank = () => {
   const paddingHeightPercent = 100 - contentHeightPercent;
 
   return (
-    <Window width={580} height={850}>
-      <Window.Content>
-        <Stack fill vertical>
-          <Stack.Item height={`${contentHeightPercent}%`}>
-            <Section fill scrollable>
-              {PageContent}
-            </Section>
-          </Stack.Item>
+    <Stack fill vertical>
+      <Stack.Item height={`${contentHeightPercent}%`}>
+        <Section fill scrollable>
+          {PageContent}
+        </Section>
+      </Stack.Item>
 
-          <Stack.Item height={`${paddingHeightPercent}%`} />
-        </Stack>
-      </Window.Content>
-    </Window>
+      <Stack.Item height={`${paddingHeightPercent}%`} />
+    </Stack>
   );
+};
+
+const useBankAct = ({ token }: RaingorBankData) => {
+  const { act } = useBackend();
+  return (action: string, params = {}) =>
+    act(action, token ? { ...params, token } : params);
 };
 
 const UUMainMenuPage = ({ setPage, data }: PageProps) => {
   const { balance, transactions, name } = data;
-  const { act } = useBackend();
+  const act = useBankAct(data);
 
   const handleLogout = () => {
     act('login_logout');
@@ -359,7 +372,7 @@ const UUMainMenuPage = ({ setPage, data }: PageProps) => {
 
 const UUTransferMenuPage = ({ setPage, data }: PageProps) => {
   const { balance, name, targets } = data;
-  const { act } = useBackend();
+  const act = useBankAct(data);
 
   const [target, setTarget] = useState<string>('');
   const [amount, setAmount] = useState<number>(0);
@@ -508,8 +521,7 @@ const UUTransferMenuPage = ({ setPage, data }: PageProps) => {
 
 const UUSubscriptionsMenuPage = ({ setPage, data }: PageProps) => {
   const { subscriptions, availableSubs } = data;
-  const { act } = useBackend();
-  const [loading, setLoading] = useState(false);
+  const act = useBankAct(data);
 
   return (
     <Box>
@@ -560,9 +572,7 @@ const UUSubscriptionsMenuPage = ({ setPage, data }: PageProps) => {
                 <Button
                   fluid
                   className="btn-bank"
-                  disabled={loading}
                   onClick={() => {
-                    setLoading(true);
                     act('add_subscription', {
                       available_subscription_uid: e.uid,
                     });

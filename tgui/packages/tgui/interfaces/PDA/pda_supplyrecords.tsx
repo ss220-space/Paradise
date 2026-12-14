@@ -1,4 +1,3 @@
-import type { Key } from 'react';
 import { Box, LabeledList, Section } from 'tgui-core/components';
 import { useBackend } from '../../backend';
 
@@ -21,7 +20,7 @@ type Request = {
   Name: string;
   ApprovedBy: string;
   OrderedBy: string;
-} & Key;
+};
 
 export const pda_supplyrecords = (props: unknown) => {
   const { data } = useBackend<SupplyRecordsData>();
@@ -39,30 +38,30 @@ export const pda_supplyrecords = (props: unknown) => {
   return (
     <Box>
       <LabeledList>
-        <LabeledList.Item label="Shuttle Status">
+        <LabeledList.Item label="Шаттл снабжения">
           {shuttle_moving ? (
-            <Box>In transit {shuttle_time}</Box>
+            <Box>В пути {shuttle_time}</Box>
           ) : (
             <Box>{shuttle_loc}</Box>
           )}
         </LabeledList.Item>
       </LabeledList>
-      <Section mt={1} title="Requested Orders">
+      <Section mt={1} title="Заявки">
         {requests_count > 0 &&
           requests.map((o) => (
-            <Box key={o}>
-              #{o.Number} - &quot;{o.Name}&quot; for &quot;{o.OrderedBy}&quot;
+            <Box key={o.Number}>
+              #{o.Number} - &quot;{o.Name}&quot; для &quot;{o.OrderedBy}&quot;
             </Box>
           ))}
       </Section>
-      <Section title="Approved Orders">
+      <Section title="Одобренные заказы">
         {approved_count > 0 &&
           // By the way, ApprovedBy is actually the
           // person who ordered it
           // You can really see the copypaste in cargo code
           approved.map((o) => (
-            <Box key={o}>
-              #{o.Number} - &quot;{o.Name}&quot; for &quot;{o.ApprovedBy}&quot;
+            <Box key={o.Number}>
+              #{o.Number} - &quot;{o.Name}&quot; для &quot;{o.ApprovedBy}&quot;
             </Box>
           ))}
       </Section>

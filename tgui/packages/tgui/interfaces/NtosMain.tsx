@@ -1,8 +1,10 @@
-import { Button, Section, Stack, Table } from 'tgui-core/components';
+import { Box, Button, Section, Stack, Table } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
 import { NtosWindow } from '../layouts';
 import type { NTOSData } from '../layouts/NtosWindow';
+
+import { AppGrid, AppIcon } from './common/AppGrid';
 
 export enum alert_relevancies {
   ALERT_RELEVANCY_SAFE,
@@ -11,7 +13,7 @@ export enum alert_relevancies {
 }
 
 export const NtosMain = (props) => {
-  const { act, data } = useBackend<NTOSData>();
+  const { act, data } = useBackend<NTOSData & { has_pai_card?: boolean }>();
   const {
     alert_style,
     alert_color,
@@ -24,7 +26,8 @@ export const NtosMain = (props) => {
     proposed_login,
   } = data;
   const filtered_programs = programs.filter(
-    (program) => program.header_program,
+    (program) =>
+      program.header_program && !(show_imprint && program.name === 'themeify'),
   );
 
   return (
@@ -37,9 +40,18 @@ export const NtosMain = (props) => {
       height={500}
     >
       <NtosWindow.Content scrollable>
+        {!!data.has_pai_card && (
+          <Section>
+            <Button icon="robot" onClick={() => act('PC_pai')}>
+              Управление пИИ
+            </Button>
+            <Button icon="eject" onClick={() => act('PC_eject_pai')}>
+              Извлечь карту пИИ
+            </Button>
+          </Section>
+        )}
         {Boolean(
-          removable_media.length ||
-            programs.some((program) => program.header_program),
+          removable_media.length || filtered_programs.length || show_imprint,
         ) && (
           <Section>
             <Stack>
@@ -138,7 +150,7 @@ export const NtosMain = (props) => {
             </Table.Row>
           </Table>
         </Section>
-        <ProgramsTable />
+        {show_imprint ? <ProgramsGrid /> : <ProgramsTable />}
       </NtosWindow.Content>
     </NtosWindow>
   );
@@ -189,5 +201,43 @@ const ProgramsTable = (props) => {
         ))}
       </Table>
     </Section>
+  );
+};
+
+const ProgramsGrid = () => {
+  const { act, data } = useBackend<NTOSData>();
+  return (
+    <AppGrid large>
+      {data.flashlight_on !== undefined && (
+        <AppIcon
+          app={{
+            name: data.flashlight_on ? 'Выкл фонарь' : 'Вкл фонарь',
+            icon: 'lightbulb',
+          }}
+          isNotifying={false}
+          onClick={() => act('PC_flashlight')}
+        />
+      )}
+      {data.programs
+        ?.filter((app) => !app.header_program)
+        .map((app) => (
+          <Box key={app.name} position="relative">
+            <AppIcon
+              app={{ name: app.desc, icon: app.icon }}
+              isNotifying={!!app.alert}
+              onClick={() => act('PC_runprogram', { name: app.name })}
+            />
+            {!!app.running && (
+              <Box position="absolute" top={0} right={0}>
+                <Button
+                  icon="times"
+                  tooltip="Закрыть программу"
+                  onClick={() => act('PC_killprogram', { name: app.name })}
+                />
+              </Box>
+            )}
+          </Box>
+        ))}
+    </AppGrid>
   );
 };

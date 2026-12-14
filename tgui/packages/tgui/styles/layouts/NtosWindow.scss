@@ -24,3 +24,88 @@
   font-family: var(--font-family-mono);
   font-size: base.em(14px);
 }
+
+.NtosPda {
+  --app-label: 1.08rem;
+  --app-icon: 2.4rem;
+  --app-color: var(--color-text);
+  --app-height: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 21px 14px 12px;
+  border: 3px solid #252922;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #999b83, #646956 53%, #797d69);
+  box-shadow: inset 3px 4px #b8baa4, inset -4px -5px #444938;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 24px;
+    width: 23px;
+    height: 5px;
+    background: #d3ff85;
+    box-shadow: 0 0 0 2px #383d2f, 0 0 7px #cafa73;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 24px;
+    width: 50px;
+    height: 6px;
+    background: repeating-linear-gradient(110deg, #34392e 0 4px, transparent 4px 8px);
+  }
+
+  .NtosWindow__screen {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border: 5px solid #20251f;
+    border-radius: 8px;
+    background: var(--color-base);
+    box-shadow: 0 -3px #444839, 0 3px #b1b59c, inset 0 2px 6px #0008;
+  }
+}
+
+.NtosPda__controls {
+  display: flex;
+  gap: 10px;
+  margin: 15px 3% 3px;
+  padding: 6px;
+  background: #30342b;
+  border-radius: 10px;
+  box-shadow: 0 2px #b4b69e, inset 0 2px 4px #171a13;
+
+  button {
+    flex: 1;
+    height: clamp(32px, 6vh, 46px);
+    border: 1px solid #181b16;
+    border-radius: 6px;
+    background: linear-gradient(#777e70, #505649);
+    box-shadow: inset 0 2px #a4ab98, 0 3px #191c16;
+    color: #fff;
+    font: bold 14px Arial, sans-serif;
+    text-shadow: 0 1px 2px #111;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    &:enabled:hover {
+      filter: brightness(1.25);
+    }
+
+    &:enabled:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 2px 4px #20241b;
+    }
+  }
+}

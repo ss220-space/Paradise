@@ -10,8 +10,10 @@
 	var/ore_message_reciver_dep
 	var/obj/machinery/requests_console/selected_console
 
-/datum/data/pda/app/request_console/New()
+/datum/data/pda/app/request_console/New(profile_only = FALSE)
 	. = ..()
+	if(profile_only)
+		return
 	for(var/obj/machinery/requests_console/console as anything in GLOB.allRequestConsoles)
 		if(QDELETED(console) || !istype(console))
 			continue

@@ -19,15 +19,9 @@ export const NtosThemeConfigure = (props) => {
   return (
     <NtosWindow width={400} height={600}>
       <NtosWindow.Content scrollable>
-        <Flex
-          height="70%"
-          grow
-          direction="column"
-          textAlign="center"
-          align-items="center"
-        >
+        <Flex direction="column" textAlign="center" align-items="center">
           {themes.map((theme) => (
-            <Flex.Item key={theme} width="100%" grow={1}>
+            <Flex.Item key={theme.theme_ref} width="100%" grow={1}>
               <Button.Checkbox
                 checked={theme.theme_ref === PC_device_theme}
                 width="75%"

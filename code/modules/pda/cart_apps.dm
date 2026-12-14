@@ -372,17 +372,24 @@
 	update = PDA_APP_UPDATE_SLOW
 
 /datum/data/pda/app/supply/update_ui(mob/user as mob, list/data)
+	data["supply"] = get_supply_journal_data()
+
+/// Returns the shuttle status and order lists shared by PDA and NTOS clients.
+/proc/get_supply_journal_data()
 	var/list/supplyData = list()
+
+	if(!SSshuttle.supply)
+		return list("shuttle_loc" = "Нет связи", "approved_count" = 0, "requests_count" = 0)
 
 	if(SSshuttle.supply.mode == SHUTTLE_CALL)
 		supplyData["shuttle_moving"] = 1
 
 	if(is_station_level(SSshuttle.supply.z))
-		supplyData["shuttle_loc"] = "Station"
+		supplyData["shuttle_loc"] = "Станция"
 	else
-		supplyData["shuttle_loc"] = "CentCom"
+		supplyData["shuttle_loc"] = "ЦК"
 
-	supplyData["shuttle_time"] = "([SSshuttle.supply.timeLeft(600)] Mins)"
+	supplyData["shuttle_time"] = "([SSshuttle.supply.timeLeft(600)] мин)"
 
 	var/supplyOrderCount = 0
 	var/list/supplyOrderData = list()
@@ -410,7 +417,7 @@
 	supplyData["requests"] = requestData
 	supplyData["requests_count"] = requestCount
 
-	data["supply"] = supplyData
+	return supplyData
 
 /datum/data/pda/app/janitor
 	name = "Локатор уборщика"
@@ -420,8 +427,12 @@
 	update = PDA_APP_UPDATE_SLOW
 
 /datum/data/pda/app/janitor/update_ui(mob/user as mob, list/data)
+	data["janitor"] = get_janitor_locator_data(pda)
+
+/// Returns nearby janitorial equipment and cleanbots relative to the device.
+/proc/get_janitor_locator_data(atom/device)
 	var/list/jani_data = list()
-	var/turf/pda_turf = get_turf(pda)
+	var/turf/pda_turf = get_turf(device)
 	var/janitorial_equipment_chached = GLOB.janitorial_equipment
 	var/bots_list_chached = GLOB.bots_list
 
@@ -436,8 +447,8 @@
 		if(item_turf)
 			if(!is_valid_z_level(item_turf, pda_turf))
 				continue
-			var/direction = get_dir(pda, mop)
-			mop_data[++mop_data.len] = list ("x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "status" = mop.reagents.total_volume ? "Мокрая" : "Сухая")
+			var/direction = get_dir(device, mop)
+			mop_data[++mop_data.len] = list("uid" = mop.UID(), "x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "status" = mop.reagents.total_volume ? "Мокрая" : "Сухая")
 
 	var/list/bucket_data = list()
 	for(var/obj/structure/mopbucket/bucket in janitorial_equipment_chached)
@@ -445,8 +456,8 @@
 		if(item_turf)
 			if(!is_valid_z_level(item_turf, pda_turf))
 				continue
-			var/direction = get_dir(pda, bucket)
-			bucket_data[++bucket_data.len] = list ("x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "volume" = bucket.reagents.total_volume, "max_volume" = bucket.reagents.maximum_volume)
+			var/direction = get_dir(device, bucket)
+			bucket_data[++bucket_data.len] = list("uid" = bucket.UID(), "x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "volume" = bucket.reagents.total_volume, "max_volume" = bucket.reagents.maximum_volume)
 
 	var/list/cleanbot_data = list()
 	for(var/mob/living/simple_animal/bot/cleanbot/clean_bot in bots_list_chached)
@@ -454,8 +465,8 @@
 		if(item_turf)
 			if(!is_valid_z_level(item_turf, pda_turf))
 				continue
-			var/direction = get_dir(pda, clean_bot)
-			cleanbot_data[++cleanbot_data.len] = list("x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "status" = clean_bot.on ? "Включён" : "Выключен")
+			var/direction = get_dir(device, clean_bot)
+			cleanbot_data[++cleanbot_data.len] = list("uid" = clean_bot.UID(), "x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "status" = clean_bot.on ? "Включён" : "Выключен")
 
 	var/list/jancart_data = list()
 	for(var/obj/structure/janitorialcart/jan_cart_structure in janitorial_equipment_chached)
@@ -463,8 +474,8 @@
 		if(item_turf)
 			if(!is_valid_z_level(item_turf, pda_turf))
 				continue
-			var/direction = get_dir(pda, jan_cart_structure)
-			jancart_data[++jancart_data.len] = list("x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "volume" = jan_cart_structure.reagents.total_volume, "max_volume" = jan_cart_structure.reagents.maximum_volume)
+			var/direction = get_dir(device, jan_cart_structure)
+			jancart_data[++jancart_data.len] = list("uid" = jan_cart_structure.UID(), "x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)), "volume" = jan_cart_structure.reagents.total_volume, "max_volume" = jan_cart_structure.reagents.maximum_volume)
 
 	var/list/cart_key_data = list()
 	for(var/obj/item/key/janitor/jan_key in janitorial_equipment_chached)
@@ -472,8 +483,8 @@
 		if(item_turf)
 			if(!is_valid_z_level(item_turf, pda_turf))
 				continue
-			var/direction = get_dir(pda, jan_key)
-			cart_key_data[++cart_key_data.len] = list("x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)))
+			var/direction = get_dir(device, jan_key)
+			cart_key_data[++cart_key_data.len] = list("uid" = jan_key.UID(), "x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)))
 
 	var/list/vehicle_cart_data = list()
 	for(var/obj/vehicle/ridden/janicart/janicart in janitorial_equipment_chached)
@@ -481,13 +492,13 @@
 		if(item_turf)
 			if(!is_valid_z_level(item_turf, pda_turf))
 				continue
-			var/direction = get_dir(pda, janicart)
-			vehicle_cart_data[++vehicle_cart_data.len] = list("x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)))
+			var/direction = get_dir(device, janicart)
+			vehicle_cart_data[++vehicle_cart_data.len] = list("uid" = janicart.UID(), "x" = item_turf.x, "y" = item_turf.y, "dir" = uppertext(dir2rustext(direction)))
 
 	jani_data["mops"] = length(mop_data) ? mop_data : null
 	jani_data["buckets"] = length(bucket_data) ? bucket_data : null
-	jani_data["pda_turfeanbots"] = length(cleanbot_data) ? cleanbot_data : null
+	jani_data["cleanbots"] = length(cleanbot_data) ? cleanbot_data : null
 	jani_data["carts"] = length(jancart_data) ? jancart_data : null
 	jani_data["keys"] = length(cart_key_data) ? cart_key_data : null
 	jani_data["janicarts"] = length(vehicle_cart_data) ? vehicle_cart_data : null
-	data["janitor"] = jani_data
+	return jani_data

@@ -304,6 +304,10 @@
 "UR" = (
 /turf/simulated/floor/mineral/titanium/blue,
 /area/fastload/blue)
+"US" = (
+/obj/machinery/ntnet_relay,
+/turf/simulated/floor/mineral/titanium/blue,
+/area/fastload/blue)
 "VP" = (
 /obj/structure/table,
 /obj/item/gun/projectile/automatic/ak814,
@@ -2295,7 +2299,7 @@ ay
 ay
 ay
 jk
-UR
+US
 UR
 UR
 UR

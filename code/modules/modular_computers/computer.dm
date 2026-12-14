@@ -10,6 +10,8 @@
 	var/emagged = FALSE
 	///The ID currently stored in the computer.
 	var/obj/item/card/id/stored_id
+	/// Changes even when the same ID is removed and reinserted between UI updates.
+	var/id_slot_revision = 0
 	///The disk in this PDA. If set, this will be inserted on Initialize.
 	var/obj/item/disk/computer/inserted_disk
 	///The power cell the computer uses to run on.
@@ -53,6 +55,8 @@
 	var/base_active_power_usage = 2 WATTS
 	///Power usage when the computer is idle and screen is off.
 	var/base_idle_power_usage = 1 WATTS
+	/// Additional draw while lit. Zero for devices without a flashlight.
+	var/flashlight_power_usage = 0
 	///The full name of the stored ID card's identity. These vars should probably be on the PDA.
 	var/saved_identification
 	///The job title of the stored ID card
@@ -115,6 +119,8 @@
 	. = ..()
 	if(gone == stored_id)
 		stored_id = null
+		id_slot_revision++
+		SEND_SIGNAL(src, COMSIG_MODULAR_COMPUTER_REMOVED_ID)
 		if(active_program && !active_program.can_run())
 			active_program.kill_program()
 	if(gone == inserted_disk)
@@ -247,6 +253,9 @@
 
 	if(!program.is_supported_by_hardware(hardware_flag, loud = TRUE, user = user))
 		return FALSE
+	if(istype(program, /datum/computer_file/program/pda_utility))
+		var/datum/computer_file/program/pda_utility/utility = program
+		return utility.activate(user)
 	program.ntnet_status = get_ntnet_status()
 	if(!program.on_start(user))
 		return FALSE

@@ -73,6 +73,9 @@
 	pda = /obj/item/pda/captain
 	backpack_contents = list(
 		/obj/item/storage/box/ids = 1,
+		/obj/item/modular_computer/pda/crew/heads/captain = 1,
+		/obj/item/modular_computer/pda/crew/heads/admin_test = 1,
+		/obj/item/modular_computer/laptop = 1,
 		/obj/item/melee/baton/telescopic = 1,
 	)
 	implants = list(/obj/item/implant/mindshield/ert)

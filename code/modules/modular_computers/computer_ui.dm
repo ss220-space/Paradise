@@ -61,19 +61,29 @@
 
 /obj/item/modular_computer/ui_static_data(mob/user)
 	var/list/data = list()
+	data["show_imprint"] = istype(src, /obj/item/modular_computer/pda)
 	if(active_program)
 		data += active_program.ui_static_data(user)
-		return data
-
-	data["show_imprint"] = istype(src, /obj/item/modular_computer/pda)
 	return data
 
 /obj/item/modular_computer/ui_data(mob/user)
 	var/list/data = get_header_data()
+	if(istype(src, /obj/item/modular_computer/pda))
+		if(!active_program)
+			var/obj/item/paicard/card = locate() in contents
+			data["has_pai_card"] = !QDELETED(card)
+		var/is_theme = istype(active_program, /datum/computer_file/program/themeify)
+		data["PC_can_theme"] = !is_theme && !!find_file_by_name("themeify")
+		data["PC_can_home"] = active_program && (active_program.program_flags & PROGRAM_HEADER || length(idle_threads) < max_idle_programs) && (!internal_cell || internal_cell.charge)
+		if((!active_program || is_theme) && length(idle_threads))
+			var/datum/computer_file/program/previous = idle_threads[length(idle_threads)]
+			data["PC_previous"] = previous.filename
 	if(active_program)
 		data += active_program.ui_data(user)
 		return data
 
+	if(flashlight_power_usage)
+		data["flashlight_on"] = light_on
 	data["login"] = list(
 		IDName = saved_identification || "Неизвестно",
 		IDJob = saved_job || "Неизвестно",
@@ -89,15 +99,17 @@
 	if(inserted_disk)
 		data["removable_media"] += "Eject Disk"
 
+	var/obj/item/modular_computer/pda/device = src
+	var/datum/computer_file/program/selected_scanner = istype(device) ? device.scanner_source : null
 	data["programs"] = list()
 	for(var/datum/computer_file/program/program in stored_files)
 		data["programs"] += list(list(
 			"name" = program.filename,
-			"desc" = program.filedesc,
+			"desc" = program == selected_scanner ? "Выкл [program.filedesc]" : program.filedesc,
 			"header_program" = !!(program.program_flags & PROGRAM_HEADER),
 			"running" = !!(program in idle_threads),
 			"icon" = program.program_icon,
-			"alert" = program.alert_pending,
+			"alert" = program.alert_pending || program == selected_scanner,
 		))
 
 	data["alert_style"] = SSsecurity_level.get_current_level_as_number()
@@ -113,6 +125,28 @@
 	if(!enabled || !screen_on || !ui.user || ui_status(ui.user, state) != UI_INTERACTIVE || !islist(params))
 		return FALSE
 	switch(action)
+		if("PC_pai", "PC_eject_pai")
+			if(active_program || !istype(src, /obj/item/modular_computer/pda) || !in_range(src, ui.user))
+				return FALSE
+			var/obj/item/paicard/card = locate() in contents
+			if(QDELETED(card) || card.pai == ui.user)
+				return FALSE
+			if(action == "PC_pai")
+				card.attack_self(ui.user)
+				return TRUE
+			var/turf/destination = get_turf(src)
+			if(!destination)
+				return FALSE
+			card.forceMove(destination)
+			playsound(src, 'sound/machines/terminal_eject.ogg', 50, TRUE)
+			return TRUE
+		if("PC_flashlight")
+			if(active_program || !flashlight_power_usage || !internal_cell?.charge)
+				return FALSE
+			set_light_on(!light_on)
+			update_icon(UPDATE_OVERLAYS)
+			playsound(src, 'sound/machines/terminal_select.ogg', 15, TRUE)
+			return TRUE
 		if("PC_exit")
 			active_program?.kill_program(ui.user)
 			return TRUE
@@ -146,15 +180,7 @@
 					media = stored_id
 				if("Eject Disk")
 					media = inserted_disk
-			if(!media || media.loc != src)
-				return FALSE
-			var/turf/destination = get_turf(physical)
-			if(!destination)
-				return FALSE
-			media.forceMove(destination)
-			if(physical.Adjacent(ui.user))
-				ui.user.put_in_hands(media)
-			return TRUE
+			return eject_media(media, ui.user)
 		if("PC_Imprint_ID")
 			if(!stored_id)
 				return FALSE
@@ -166,6 +192,18 @@
 	if((active_program.program_flags & PROGRAM_REQUIRES_NTNET) && !get_ntnet_status())
 		return FALSE
 	return active_program.ui_act(action, params, ui, state)
+
+/// Move the selected media out of its slot and offer it to a nearby user. Return TRUE on ejection.
+/obj/item/modular_computer/proc/eject_media(obj/item/media, mob/user)
+	if(!media || media.loc != src)
+		return FALSE
+	var/turf/destination = get_turf(physical)
+	if(!destination)
+		return FALSE
+	media.forceMove(destination)
+	if(physical.Adjacent(user))
+		user.put_in_hands(media)
+	return TRUE
 
 /obj/item/modular_computer/ui_host(mob/user)
 	if(physical)

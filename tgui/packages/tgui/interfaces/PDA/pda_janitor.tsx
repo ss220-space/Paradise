@@ -1,9 +1,8 @@
-import type { Key } from 'react';
 import { Box, LabeledList } from 'tgui-core/components';
 import { useBackend } from '../../backend';
 
 type JanitorInfo = {
-  user_loc: Location;
+  user_loc: Pick<Location, 'x' | 'y'>;
   mops: Mop[];
   buckets: Bucket[];
   cleanbots: Cleanbot[];
@@ -25,7 +24,8 @@ type Location = {
   x: number;
   y: number;
   dir: string;
-} & Key;
+  uid: string;
+};
 
 export const pda_janitor = (props: unknown) => {
   const { data } = useBackend<JanitorData>();
@@ -42,7 +42,7 @@ export const pda_janitor = (props: unknown) => {
       {mops && (
         <LabeledList.Item label="Локации швабр">
           {mops.map((m) => (
-            <Box key={m}>
+            <Box key={m.uid}>
               {m.x},{m.y} ({m.dir}) - {m.status}
             </Box>
           ))}
@@ -51,7 +51,7 @@ export const pda_janitor = (props: unknown) => {
       {buckets && (
         <LabeledList.Item label="Локации вёдер">
           {buckets.map((b) => (
-            <Box key={b}>
+            <Box key={b.uid}>
               {b.x},{b.y} ({b.dir}) - [{b.volume}/{b.max_volume}]
             </Box>
           ))}
@@ -60,7 +60,7 @@ export const pda_janitor = (props: unknown) => {
       {cleanbots && (
         <LabeledList.Item label="Локации уборочных дронов">
           {cleanbots.map((c) => (
-            <Box key={c}>
+            <Box key={c.uid}>
               {c.x},{c.y} ({c.dir}) - {c.status}
             </Box>
           ))}
@@ -69,7 +69,7 @@ export const pda_janitor = (props: unknown) => {
       {carts && (
         <LabeledList.Item label="Локации тележек">
           {carts.map((c) => (
-            <Box key={c}>
+            <Box key={c.uid}>
               {c.x},{c.y} ({c.dir}) - [{c.volume}/{c.max_volume}]
             </Box>
           ))}
@@ -78,7 +78,7 @@ export const pda_janitor = (props: unknown) => {
       {keys && (
         <LabeledList.Item label="Локации ключей уборочных машин">
           {keys.map((c) => (
-            <Box key={c}>
+            <Box key={c.uid}>
               {c.x},{c.y} ({c.dir})
             </Box>
           ))}
@@ -87,7 +87,7 @@ export const pda_janitor = (props: unknown) => {
       {janicarts && (
         <LabeledList.Item label="Локации уборочных машин">
           {janicarts.map((c) => (
-            <Box key={c}>
+            <Box key={c.uid}>
               {c.x},{c.y} ({c.dir})
             </Box>
           ))}

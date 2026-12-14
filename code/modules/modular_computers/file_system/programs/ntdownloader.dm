@@ -28,6 +28,9 @@
 		PROGRAM_CATEGORY_GAMES,
 		PROGRAM_CATEGORY_SECURITY,
 		PROGRAM_CATEGORY_ENGINEERING,
+		PROGRAM_CATEGORY_SCIENCE,
+		PROGRAM_CATEGORY_SUPPLY,
+		PROGRAM_CATEGORY_SERVICE,
 	)
 
 /datum/computer_file/program/ntnetdownload/kill_program(mob/user)
@@ -50,7 +53,7 @@
 
 	if(!computer.get_ntnet_status() || !check_compatibility(PRG) || !computer.can_store_file(PRG))
 		return FALSE
-	if(!PRG.can_run(user, downloading = TRUE, access = computer.GetAccess()))
+	if(!has_download_access(PRG, user, computer.GetAccess()))
 		return FALSE
 
 	ui_header = "downloader_running.gif"
@@ -72,6 +75,7 @@
 	// If the filesize is 0 (or somehow lower), we instantly download to avoid invalid number issues with stepwise download.
 	if(downloaded_file.size <= 0)
 		complete_file_download()
+	return TRUE
 
 /datum/computer_file/program/ntnetdownload/proc/abort_file_download()
 	if(!downloaded_file)
@@ -87,7 +91,7 @@
 		return
 	generate_network_log("Completed download of file [hacked_download ? "**ENCRYPTED**" : "[downloaded_file.filename].[downloaded_file.filetype]"].")
 	var/mob/user = download_user?.resolve()
-	if(!computer || !computer.get_ntnet_status() || !downloaded_file.can_run(user, downloading = TRUE, access = computer.GetAccess()) || !computer.store_file(downloaded_file, user))
+	if(!computer || !computer.get_ntnet_status() || !check_compatibility(downloaded_file) || !has_download_access(downloaded_file, user, computer.GetAccess()) || !computer.store_file(downloaded_file, user))
 		qdel(downloaded_file)
 		downloaderror = "Не удалось сохранить программу. Проверьте доступ и свободное место."
 	downloaded_file = null
@@ -164,7 +168,7 @@
 			"installed" = !!computer.find_file_by_name(programs.filename),
 			"compatible" = check_compatibility(programs),
 			"size" = programs.size,
-			"access" = programs.can_run(user, downloading = TRUE, access = access),
+			"access" = has_download_access(programs, user, access),
 			"verifiedsource" = !!(programs.program_flags & PROGRAM_ON_NTNET_STORE),
 		))
 
@@ -177,3 +181,10 @@
 	if(!program_to_check || !program_to_check.is_supported_by_hardware(hardware_flag = computer.hardware_flag, loud = FALSE))
 		return FALSE
 	return TRUE
+
+/// Verify the current ID both before downloading and before installing a completed transfer.
+/datum/computer_file/program/ntnetdownload/proc/has_download_access(datum/computer_file/program/program, mob/user, list/access)
+	if(istype(program, /datum/computer_file/program/request_console))
+		var/datum/computer_file/program/request_console/requests = program
+		return !!requests.profile_for_card(computer.stored_id)
+	return program.can_run(user, downloading = TRUE, access = access)

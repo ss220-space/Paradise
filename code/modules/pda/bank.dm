@@ -41,31 +41,38 @@
 	login.law_level = active_card.law_level
 	login.logged_in = TRUE
 
-	data["name"] = owner_bank_account.owner_name
-	data["transactions"] = get_transactions_list(owner_bank_account)
-	data["targets"] = get_possible_targets(owner_bank_account)
+	rib_fill_data(data, owner_bank_account)
 
-	var/list/subscriptions_data = get_active_subscriptions(owner_bank_account)
+/// Populate the account view shared by both PDA implementations.
+/proc/rib_fill_data(list/data, datum/money_account/owner_bank_account)
+	data["name"] = owner_bank_account.owner_name
+	data["transactions"] = rib_get_transactions_list(owner_bank_account)
+	data["targets"] = rib_get_possible_targets(owner_bank_account)
+
+	var/list/subscriptions_data = rib_get_active_subscriptions(owner_bank_account)
 
 	data["subscriptions"] = subscriptions_data
-	data["availableSubs"] = get_available_subscriptions(subscriptions_data, owner_bank_account)
+	data["availableSubs"] = rib_get_available_subscriptions(owner_bank_account)
 	data["balance"] = owner_bank_account.money
 	data["account_suspended"] = owner_bank_account.suspended
 
-/datum/data/pda/app/bank/proc/get_transactions_list(datum/money_account/account)
+/// Collect display data for Raingor Interstellar Bank.
+/proc/rib_get_transactions_list(datum/money_account/account)
 	var/list/transactions_list = list()
 	for(var/datum/transaction/account_transaction as anything in account.transaction_log)
 		transactions_list.Add(list(account_transaction.get_ui_data()))
 	return transactions_list
 
-/datum/data/pda/app/bank/proc/get_possible_targets(datum/money_account/exclude_account)
+/// Collect display data for Raingor Interstellar Bank.
+/proc/rib_get_possible_targets(datum/money_account/exclude_account)
 	var/list/possible_targets = list()
 	for(var/datum/money_account/target_account as anything in GLOB.all_money_accounts)
 		if(!target_account.suspended && !(target_account.owner_name == exclude_account.owner_name))
 			possible_targets.Add(target_account.owner_name)
 	return possible_targets
 
-/datum/data/pda/app/bank/proc/get_active_subscriptions(datum/money_account/user_account)
+/// Collect display data for Raingor Interstellar Bank.
+/proc/rib_get_active_subscriptions(datum/money_account/user_account)
 	var/list/subs_list = list()
 	var/list/subscriptions = user_account.subscriptions
 	for(var/datum/weakref/registered_sub_ref as anything in (subscriptions | user_account.possible_resubscriptions))
@@ -78,7 +85,8 @@
 
 	return subs_list
 
-/datum/data/pda/app/bank/proc/get_available_subscriptions(list/exclude_names, datum/money_account/owner_bank_account)
+/// Collect display data for Raingor Interstellar Bank.
+/proc/rib_get_available_subscriptions(datum/money_account/owner_bank_account)
 	var/list/available_sub_list = list()
 	var/datum/money_account/account = owner_bank_account
 	var/list/subscriptions = account.subscriptions

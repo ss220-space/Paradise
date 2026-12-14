@@ -31,6 +31,8 @@
 ///Charge depends on whether the PC is on, and what programs are running/idle on it.
 /obj/item/modular_computer/proc/handle_power(seconds_per_tick)
 	var/power_usage = screen_on ? base_active_power_usage : base_idle_power_usage
+	if(light_on)
+		power_usage += flashlight_power_usage
 	if(active_program)
 		power_usage += active_program.power_cell_use
 	for(var/datum/computer_file/program/open_programs as anything in idle_threads)
