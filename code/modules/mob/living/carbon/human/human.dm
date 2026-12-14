@@ -1620,6 +1620,7 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 			break
 		if(target_human.stat == DEAD || HAS_TRAIT(target_human, TRAIT_FAKEDEATH))
 			break
+		var/health_before = target_human.health
 		target_human.heal_damage_type(15 + cpr_power * 5, OXY)
 		target_human.SetLoseBreath(0)
 		var/paralysis_reduction = (2 + cpr_power) SECONDS
@@ -1634,6 +1635,8 @@ Eyes need to have significantly high darksight to shine unless the mob has the X
 			add_attack_logs(src, target_human, "CPRed", ATKLOG_ALL)
 			cpr_logged = TRUE
 		target_human.try_cpr_status_cure(heal_skill_level)
+		if(target_human.health <= health_before)
+			break
 	if(!QDELETED(target_human))
 		target_human.receiving_cpr = FALSE
 	return TRUE
