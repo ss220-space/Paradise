@@ -87,6 +87,8 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	var/list/identifiers_to_circuit = list()
 	var/list/matched_builtin = list()
 	var/list/removable_pool = list()
+	var/list/unmatched_removable_ids = list()
+
 	for(var/obj/item/circuit_component/comp as anything in attached_components)
 		if(comp.removable)
 			removable_pool += comp
@@ -120,21 +122,26 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 					if(istext(val) && port.datatype != PORT_TYPE_OPTION)
 						val = sanitize(val, MAX_MESSAGE_LEN)
 					port.set_input(val)
+			LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		else
 			for(var/obj/item/circuit_component/existing as anything in removable_pool)
 				if(existing.type == type && existing.rel_x == component_data["rel_x"] && existing.rel_y == component_data["rel_y"])
 					component = existing
 					removable_pool -= existing
 					break
-			if(!component)
-				for(var/obj/item/circuit_component/existing as anything in removable_pool)
-					if(existing.type == type)
-						component = existing
-						removable_pool -= existing
-						break
+			if(component)
+				LAZYADDASSOC(identifiers_to_circuit, identifier, component)
+			else
+				unmatched_removable_ids += identifier
 
-		if(component)
-			LAZYADDASSOC(identifiers_to_circuit, identifier, component)
+	for(var/identifier in unmatched_removable_ids)
+		var/list/component_data = circuit_data[identifier]
+		var/type = text2path(component_data["type"])
+		for(var/obj/item/circuit_component/existing as anything in removable_pool)
+			if(existing.type == type)
+				removable_pool -= existing
+				LAZYADDASSOC(identifiers_to_circuit, identifier, existing)
+				break
 
 	var/list/errors = list()
 	for(var/identifier in identifiers_to_circuit)
