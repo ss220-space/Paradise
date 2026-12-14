@@ -29,6 +29,7 @@
 #include "test_client_holder_callbacks.dm"
 #include "test_cm_wall_blend.dm"
 #include "test_components.dm"
+#include "test_config_directory_readers.dm"
 #include "test_config_include_chain.dm"
 #include "test_config_secrets_hidden.dm"
 #include "test_copy_from_milla.dm"

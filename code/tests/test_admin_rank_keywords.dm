@@ -57,8 +57,8 @@
 /datum/unit_test/admin_ranks_file_keywords
 
 /datum/unit_test/admin_ranks_file_keywords/Run()
-	var/list/lines = world.file2list("config/admin_ranks.txt")
-	TEST_ASSERT(length(lines), "config/admin_ranks.txt is missing or empty")
+	var/list/lines = world.file2list("[config.directory]/admin_ranks.txt")
+	TEST_ASSERT(length(lines), "[config.directory]/admin_ranks.txt is missing or empty")
 	for(var/line in lines)
 		if(!length(line) || copytext(line, 1, 2) == "#")
 			continue
@@ -67,4 +67,4 @@
 			var/keyword = ckey(parts[i])
 			if(keyword == "@" || keyword == "prev")
 				continue
-			TEST_ASSERT(admin_keyword_to_rights(keyword), "config/admin_ranks.txt: unknown keyword +[parts[i]] in \"[line]\"")
+			TEST_ASSERT(admin_keyword_to_rights(keyword), "[config.directory]/admin_ranks.txt: unknown keyword +[parts[i]] in \"[line]\"")

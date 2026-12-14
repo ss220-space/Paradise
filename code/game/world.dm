@@ -228,12 +228,14 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	to_chat(world, span_boldnotice("The mode is now: [GLOB.master_mode]"))
 
 /world/proc/load_motd()
-	GLOB.join_motd = file2text("config/motd.txt")
-	GLOB.join_tos = file2text("config/tos.txt")
+	GLOB.join_motd = file2text("[config.directory]/motd.txt")
+	GLOB.join_tos = file2text("[config.directory]/tos.txt")
 
 /proc/load_configuration()
 	config = new /datum/controller/configuration()
 	config.Load(world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER])
+	load_isp_lists()
+	load_away_mission_list()
 	// apply some settings from config..
 
 /world/proc/update_status()

@@ -14,7 +14,7 @@ GAME_VERB_PROC_DESC(/client, readmin, "Re-admin self", "Regain your admin powers
 	var/rank = null
 	if(CONFIG_GET(flag/admin_legacy_system))
 		//load text from file
-		var/list/Lines = world.file2list("config/admins.txt")
+		var/list/Lines = world.file2list("[config.directory]/admins.txt")
 		for(var/line in Lines)
 			if(findtext(line, "#")) // Skip comments
 				continue

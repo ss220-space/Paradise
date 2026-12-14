@@ -183,7 +183,7 @@
 			if((head_organ.dna.species.name in tmp_hair.species_allowed) && (robohead.company in tmp_hair.models_allowed)) //Populate the list of available monitor styles only with styles that the monitor-head is allowed to use.
 				hair += key
 
-		var/file = file2text("config/custom_sprites.txt")		//Pulls up the custom_sprites list
+		var/file = file2text("[config.directory]/custom_sprites.txt")		//Pulls up the custom_sprites list
 		var/lines = splittext(file, "\n")
 
 		for(var/line in lines)									// Looks for lines set up as screen:ckey:screen_name
