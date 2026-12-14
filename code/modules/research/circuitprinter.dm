@@ -15,7 +15,7 @@
 	container_type = OPENCONTAINER
 
 	var/export_payload
-	var/import_buffer = ""
+	var/list/import_parts
 	///List of designs scanned and saved
 	var/list/scanned_designs
 	/// The current unlocked circuit component designs. Used by integrated circuits to print off circuit components remotely.
@@ -325,19 +325,17 @@
 
 #undef MAX_CHAR_IN_DESC
 
-/obj/machinery/r_n_d/circuit_imprinter/proc/print_module(list/design)
+/obj/machinery/r_n_d/circuit_imprinter/proc/print_module(list/design, mob/user)
 	flick("[base_icon_state]_ani", src)
-	CALCULATE_SKILL_MOD(usr, PROTOLATHE_DURATION_MOD, skill_duration_mod)
-	addtimer(CALLBACK(src, PROC_REF(finish_module_print), design), 1.6 SECONDS * skill_duration_mod)
+	CALCULATE_SKILL_MOD(user, PROTOLATHE_DURATION_MOD, skill_duration_mod)
+	addtimer(CALLBACK(src, PROC_REF(finish_module_print), design, user), 1.6 SECONDS * skill_duration_mod)
 
-/obj/machinery/r_n_d/circuit_imprinter/proc/finish_module_print(list/design)
+/obj/machinery/r_n_d/circuit_imprinter/proc/finish_module_print(list/design, mob/user)
 	var/atom/movable/created_atom
 	if(design["integrated_circuit"])
 		var/obj/item/integrated_circuit/circuit = new(drop_location())
 		var/list/errors = list()
-		circuit.load_circuit_data(design["dupe_data"], errors)
-		if(length(errors))
-			stack_trace("Error loading saved circuit [errors.Join(", ")].")
+		circuit.load_circuit_data(design["dupe_data"], errors, is_printer_template = TRUE)
 		created_atom = circuit
 	else
 		var/obj/item/circuit_component/module/module = new(drop_location())
@@ -379,9 +377,13 @@
 		balloon_alert(user, "нельзя импортировать админ-схему!")
 		return FALSE
 
-	if(length(general_data["external_objects"]))
-		balloon_alert(user, "схемы с внешними объектами не поддерживаются!")
-		return FALSE
+	var/list/builtin_ids = list()
+	var/list/ext_objects = general_data["external_objects"]
+	if(islist(ext_objects))
+		for(var/ext_id in ext_objects)
+			var/list/ext_data = ext_objects[ext_id]
+			if(islist(ext_data) && islist(ext_data["connected_components"]))
+				builtin_ids |= ext_data["connected_components"]
 
 	var/total_size = 0
 	var/list/components = general_data["components"]
@@ -395,9 +397,8 @@
 			balloon_alert(user, "неизвестный компонент в схеме!")
 			return FALSE
 		var/obj/item/circuit_component/template = type
-		if(!initial(template.removable))
-			balloon_alert(user, "схемы со встроенными модулями оболочек импортируются в саму оболочку!")
-			return FALSE
+		if((identifier in builtin_ids) || !initial(template.removable) || (("removable" in component_data) && !component_data["removable"]))
+			continue
 		if(!istype(template, /obj/item/circuit_component/variable) && !LAZYACCESS(current_unlocked_designs, type))
 			var/comp_name = component_data["display_name"] || initial(template.display_name) || initial(template.name)
 			balloon_alert(user, "модуль «[comp_name]» не изучен в РнД!")
@@ -457,7 +458,7 @@
 			var/list/design = LAZYACCESS(scanned_designs, design_id)
 			var/list/design_materials = design["materials"]
 
-			try_use_materials(design_materials) ? print_module(design) : atom_say("Недостаточно материала для печати!")
+			try_use_materials(design_materials) ? print_module(design, usr) : atom_say("Недостаточно материала для печати!")
 
 		if("del_design")
 			var/design_id = text2num(params["designId"])
@@ -482,20 +483,20 @@
 			export_payload = design["dupe_data"]
 			return TRUE
 
-		if("import_start")
-			import_buffer = ""
-			return TRUE
-
-		if("import_chunk")
-			if(islist(params) && istext(params["chunk"]))
-				import_buffer += params["chunk"]
-			return TRUE
-
-		if("import_finish")
-			var/txt = import_buffer
-			import_buffer = ""
-			if(!istext(txt) || !length(txt))
+		if("import_part")
+			var/idx = text2num(params["index"])
+			var/total = text2num(params["total"])
+			var/part = params["part"]
+			if(!idx || !total || !istext(part))
 				return TRUE
+			if(idx == 1 || !islist(import_parts) || length(import_parts) != total)
+				import_parts = new /list(total)
+			import_parts[idx] = part
+			for(var/i in 1 to total)
+				if(!istext(import_parts[i]))
+					return TRUE
+			var/txt = import_parts.Join("")
+			import_parts = null
 			import_json_design(usr, txt)
 			return TRUE
 

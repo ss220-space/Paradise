@@ -31,7 +31,12 @@ export class IntegratedCircuit extends Component<
   fileInputRef: any = null;
 
   handleExportClick = async () => {
-    const filename = `${this.currentData?.display_name || 'circuit'}.json`;
+    const rawName = this.currentData?.display_name?.trim();
+    if (!rawName) {
+      this.currentAct?.('save_circuit');
+      return;
+    }
+    const filename = `${rawName}.json`;
     try {
       if ('showSaveFilePicker' in window) {
         this.pendingFileHandle = await (window as any).showSaveFilePicker({
@@ -72,17 +77,21 @@ export class IntegratedCircuit extends Component<
       return;
     }
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const content = e.target?.result;
       if (typeof content === 'string' && this.currentAct) {
-        const chunkSize = 1000;
-        this.currentAct('load_circuit_start');
-        for (let i = 0; i < content.length; i += chunkSize) {
-          this.currentAct('load_circuit_chunk', {
-            chunk: content.slice(i, i + chunkSize),
+        const chunkSize = 400;
+        const total = Math.max(1, Math.ceil(content.length / chunkSize));
+        for (let i = 0; i < total; i++) {
+          if (i > 0) {
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          this.currentAct('load_circuit_part', {
+            index: i + 1,
+            total,
+            part: content.slice(i * chunkSize, (i + 1) * chunkSize),
           });
         }
-        this.currentAct('load_circuit_finish');
       }
     };
     reader.readAsText(file);

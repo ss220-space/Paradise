@@ -90,7 +90,8 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 	var/datum/weakref/linked_circuit_imprinter
 
 	var/export_payload
-	var/import_buffer = ""
+	var/list/import_parts
+	var/pending_shell_json
 
 /obj/item/integrated_circuit/get_ru_names()
 	return alist(
@@ -234,6 +235,8 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 		// Their input ports may be updated with user values, but the outputs haven't updated
 		// because on is FALSE
 		attached_component.trigger_component()
+	if(pending_shell_json)
+		addtimer(CALLBACK(src, PROC_REF(apply_pending_shell_connections)), 0.1 SECONDS)
 
 /**
  * Unregisters the current shell attached to this circuit.
@@ -330,6 +333,8 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 	if(shell)
 		to_add.register_shell(shell)
+	if(pending_shell_json)
+		apply_pending_shell_connections()
 	return TRUE
 
 /**
@@ -702,28 +707,31 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 		if("save_circuit")
 			if(admin_only && !check_rights_for(usr.client, R_VAREDIT))
 				return TRUE
+			if(!trim(display_name))
+				balloon_alert(usr, "сначала укажите название схемы!")
+				return TRUE
 			export_payload = convert_to_json()
 			ui.send_update(force = TRUE)
 			. = TRUE
 
-		if("load_circuit_start")
-			import_buffer = ""
-			return TRUE
-
-		if("load_circuit_chunk")
-			if(islist(params) && istext(params["chunk"]))
-				import_buffer += params["chunk"]
-			return TRUE
-
-		if("load_circuit_finish")
+		if("load_circuit_part")
 			if(locked && !check_rights_for(usr.client, R_VAREDIT))
-				import_buffer = ""
+				import_parts = null
 				balloon_alert(usr, "плата заблокирована!")
 				return TRUE
-			var/txt = import_buffer
-			import_buffer = ""
-			if(!istext(txt) || !length(txt))
+			var/idx = text2num(params["index"])
+			var/total = text2num(params["total"])
+			var/part = params["part"]
+			if(!idx || !total || !istext(part))
 				return TRUE
+			if(idx == 1 || !islist(import_parts) || length(import_parts) != total)
+				import_parts = new /list(total)
+			import_parts[idx] = part
+			for(var/i in 1 to total)
+				if(!istext(import_parts[i]))
+					return TRUE
+			var/txt = import_parts.Join("")
+			import_parts = null
 			var/list/errors = list()
 			load_circuit_data(txt, errors, usr)
 			if(length(errors))

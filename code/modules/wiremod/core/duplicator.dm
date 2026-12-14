@@ -8,8 +8,18 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	PORT_TYPE_OPTION,
 ))
 
+/obj/item/integrated_circuit/proc/get_builtin_component_ids(list/general_data)
+	var/list/builtin_ids = list()
+	var/list/ext_objects = general_data["external_objects"]
+	if(islist(ext_objects))
+		for(var/ext_id in ext_objects)
+			var/list/ext_data = ext_objects[ext_id]
+			if(islist(ext_data) && islist(ext_data["connected_components"]))
+				builtin_ids |= ext_data["connected_components"]
+	return builtin_ids
+
 /// Loads a circuit based on json data at a location. Can also load usb connections, such as arrest consoles.
-/obj/item/integrated_circuit/proc/load_circuit_data(json_data, list/errors, mob/user)
+/obj/item/integrated_circuit/proc/load_circuit_data(json_data, list/errors, mob/user, is_printer_template = FALSE)
 	var/list/general_data = json_decode(json_data)
 
 	if(!general_data)
@@ -30,16 +40,19 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 	load_variables(general_data["variables"])
 
-	if(!user || check_rights_for(user.client, R_VAREDIT))
+	if(!user)
 		admin_only = general_data["admin_only"]
 
 	if(general_data["display_name"])
 		set_display_name(general_data["display_name"])
 
+	pending_shell_json = FALSE
+	var/list/builtin_ids = get_builtin_component_ids(general_data)
 	var/list/circuit_data = general_data["components"]
-	var/list/identifiers_to_circuit = load_components(circuit_data, errors, user)
+	var/list/identifiers_to_circuit = load_components(circuit_data, errors, user, builtin_ids)
+	var/has_missing_builtin = pending_shell_json
 
-	if(!user || check_rights_for(user.client, R_VAREDIT))
+	if(!user && !is_printer_template)
 		load_external_objects(general_data["external_objects"], errors, identifiers_to_circuit)
 
 	for(var/identifier in identifiers_to_circuit)
@@ -47,11 +60,83 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		var/list/component_data = circuit_data[identifier]
 		var/list/connections = component_data["connections"]
 
-		component.load_connections(connections, errors, identifiers_to_circuit)
+		component.load_connections(connections, errors, identifiers_to_circuit, ignore_missing_targets = has_missing_builtin)
+
+	if(has_missing_builtin)
+		pending_shell_json = json_data
+	else
+		pending_shell_json = null
 
 	SEND_SIGNAL(src, COMSIG_CIRCUIT_POST_LOAD)
 
-/obj/item/integrated_circuit/proc/load_components(list/components, list/errors, mob/user)
+/obj/item/integrated_circuit/proc/apply_pending_shell_connections()
+	if(!pending_shell_json)
+		return
+	var/list/general_data = json_decode(pending_shell_json)
+	if(!islist(general_data) || !islist(general_data["components"]))
+		pending_shell_json = null
+		return
+
+	var/list/builtin_ids = get_builtin_component_ids(general_data)
+	var/list/circuit_data = general_data["components"]
+	var/list/identifiers_to_circuit = list()
+	var/list/matched_builtin = list()
+	var/list/removable_pool = list()
+	for(var/obj/item/circuit_component/comp as anything in attached_components)
+		if(comp.removable)
+			removable_pool += comp
+
+	for(var/identifier in circuit_data)
+		var/list/component_data = circuit_data[identifier]
+		var/type = text2path(component_data["type"])
+		if(!ispath(type, /obj/item/circuit_component))
+			continue
+		var/obj/item/circuit_component/type_template = type
+		var/obj/item/circuit_component/component
+
+		var/is_builtin = (identifier in builtin_ids) || !initial(type_template.removable) || (("removable" in component_data) && !component_data["removable"])
+		if(is_builtin)
+			for(var/obj/item/circuit_component/existing as anything in attached_components)
+				if(!existing.removable && existing.type == type && !(existing in matched_builtin))
+					component = existing
+					matched_builtin += existing
+					break
+			if(!component)
+				return
+			component.load_data_from_list(component_data)
+			var/list/input_ports_data = component_data["input_ports_stored_data"]
+			for(var/port_name in input_ports_data)
+				var/list/port_data = input_ports_data[port_name]
+				var/datum/port/input/port = component.find_input_port_by_name(port_name)
+				if(port)
+					port.set_input(port_data["stored_data"])
+		else
+			for(var/obj/item/circuit_component/existing as anything in removable_pool)
+				if(existing.type == type && existing.rel_x == component_data["rel_x"] && existing.rel_y == component_data["rel_y"])
+					component = existing
+					removable_pool -= existing
+					break
+			if(!component)
+				for(var/obj/item/circuit_component/existing as anything in removable_pool)
+					if(existing.type == type)
+						component = existing
+						removable_pool -= existing
+						break
+
+		if(component)
+			LAZYADDASSOC(identifiers_to_circuit, identifier, component)
+
+	var/list/errors = list()
+	for(var/identifier in identifiers_to_circuit)
+		var/obj/item/circuit_component/component = identifiers_to_circuit[identifier]
+		var/list/component_data = circuit_data[identifier]
+		component.load_connections(component_data["connections"], errors, identifiers_to_circuit)
+
+	pending_shell_json = null
+	if(shell)
+		shell.balloon_alert_to_viewers("схема подключена к оболочке")
+
+/obj/item/integrated_circuit/proc/load_components(list/components, list/errors, mob/user, list/builtin_ids)
 	var/list/identifiers_to_circuit = list()
 	var/list/matched_builtin = list()
 	var/obj/machinery/r_n_d/circuit_imprinter/printer = linked_circuit_imprinter?.resolve()
@@ -67,14 +152,15 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		var/obj/item/circuit_component/type_template = type
 		var/obj/item/circuit_component/component
 
-		if(!initial(type_template.removable))
+		var/is_builtin = (identifier in builtin_ids) || !initial(type_template.removable) || (("removable" in component_data) && !component_data["removable"])
+		if(is_builtin)
 			for(var/obj/item/circuit_component/existing in attached_components)
 				if(!existing.removable && existing.type == type && !(existing in matched_builtin))
 					component = existing
 					matched_builtin += existing
 					break
-			if(!component && !is_admin_load)
-				LOG_ERROR(errors, "Отсутствует встроенный компонент оболочки: [initial(type_template.name)]")
+			if(!component)
+				pending_shell_json = TRUE
 				continue
 
 		if(!component)
@@ -160,12 +246,12 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 		SEND_SIGNAL(object, COMSIG_MOVABLE_CIRCUIT_LOADED, src, connected_components)
 
-/obj/item/circuit_component/proc/load_connections(list/connections, list/errors, list/identifiers_to_circuit)
+/obj/item/circuit_component/proc/load_connections(list/connections, list/errors, list/identifiers_to_circuit, ignore_missing_targets = FALSE)
 	for(var/port_name in connections)
 		var/datum/port/input/port = find_input_port_by_name(port_name)
 
 		if(!port)
-			LOG_ERROR(errors, "Port [port_name] not found for [type].")
+			LOG_ERROR(errors, "Port '[port_name]' not found for [type].")
 			continue
 
 		var/list/connection_data = connections[port_name]
@@ -174,7 +260,9 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		for(var/list/output_data in (connection_data["connected_ports"] || list(connection_data)))
 			var/obj/item/circuit_component/connected_component = identifiers_to_circuit[output_data["component_id"]]
 			if(!connected_component)
-				LOG_ERROR(errors, "No connected component found for [type] for port [connection_data["port_name"]]. (connected component identifier: [connection_data["component_id"]])")
+				if(ignore_missing_targets)
+					continue
+				LOG_ERROR(errors, "No connected component found for [type] for port [connection_data["port_name"]]. (Connected component identifier: [output_data["component_id"]])")
 				continue
 
 			var/datum/port/output/output_port = connected_component.find_output_port_by_name(output_data["port_name"])
@@ -205,6 +293,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		LAZYADDASSOC(component_data, "connections", connections)
 		LAZYADDASSOC(component_data, "input_ports_stored_data", input_ports_stored_data)
 		LAZYADDASSOC(component_data, "type", component.type)
+		component_data["removable"] = component.removable
 
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_SAVE_DATA, component_data)
 		component.save_data_to_list(component_data)

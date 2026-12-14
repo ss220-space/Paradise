@@ -81,23 +81,27 @@ export const ComponentPrinter = (props) => {
     act('export', { designId: design.id });
   };
 
-  const handleFileUpload = (event) => {
+  const handleFileUpload = async (event) => {
     const file = event.target.files?.[0];
     if (!file) {
       return;
     }
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const content = e.target?.result;
       if (typeof content === 'string') {
-        const chunkSize = 1000;
-        act('import_start');
-        for (let i = 0; i < content.length; i += chunkSize) {
-          act('import_chunk', {
-            chunk: content.slice(i, i + chunkSize),
+        const chunkSize = 400;
+        const total = Math.max(1, Math.ceil(content.length / chunkSize));
+        for (let i = 0; i < total; i++) {
+          if (i > 0) {
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          act('import_part', {
+            index: i + 1,
+            total,
+            part: content.slice(i * chunkSize, (i + 1) * chunkSize),
           });
         }
-        act('import_finish');
       }
     };
     reader.readAsText(file);
