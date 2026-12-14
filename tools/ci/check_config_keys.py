@@ -5,9 +5,10 @@ Run from the repo root: python tools/ci/check_config_keys.py [config/config.txt]
 The files checked are the root config file and its `$include` chain, read the way
 `/datum/controller/configuration/proc/LoadEntries` reads them. Rules:
 1. Every active key line names a config entry the game defines.
-2. A hidden entry (`protection` has `CONFIG_ENTRY_HIDDEN`) has no value in these files.
+2. A secret entry (`protection` has `CONFIG_ENTRY_SECRET`) has no value on an active line,
+   and a commented-out line shows at most the placeholder `CHANGEME`.
 3. Every non-abstract config entry appears in these files, active or commented out.
-Values are never printed: a hidden entry's value is a secret.
+Values are never printed.
 """
 import argparse
 import os
@@ -26,17 +27,25 @@ TYPE_LINE = re.compile(r"^(/datum/config_entry(?:/\w+)*)\s*(?://.*)?$")
 ABSTRACT_ASSIGNMENT = re.compile(r"\babstract_type\s*=\s*(/datum/config_entry(?:/\w+)*)")
 # A var override one tab deep inside a type block; deeper lines belong to procs.
 PROTECTION_LINE = re.compile(r"^\tprotection\s*=(.*)$")
-HIDDEN_FLAG = re.compile(r"\bCONFIG_ENTRY_HIDDEN\b")
+HIDDEN_FLAG = re.compile(r"\bCONFIG_ENTRY_(?:HIDDEN|SECRET)\b")
+SECRET_FLAG = re.compile(r"\bCONFIG_ENTRY_SECRET\b")
+# The one value a commented-out secret line may show.
+SECRET_PLACEHOLDER = "CHANGEME"
 # `# KEY`, `## @KEY value`: an upper-case key, so prose such as `# hub is ...` is not one.
 COMMENTED_KEY = re.compile(r"^#+ ?@?([A-Z0-9_]+)(?:\s|$)")
+# Any word after the hashes, in any case, for the secret check: a commented-out secret may be written loosely.
+COMMENTED_WORD = re.compile(r"^#+\s*@?([A-Za-z0-9_]+)(.*)$")
+# `KEY: text` of several words after the hashes is prose about the key, such as `## KEY: set in overrides.txt`;
+# `KEY: word` may be a value.
+PROSE_AFTER_KEY = re.compile(r"^:\s+\S+\s+\S")
 # A key safe to print; anything else may hold a value glued on with `=`, `:` or a tab.
 PRINTABLE_KEY = re.compile(r"^[a-z0-9_]+$")
 
 RULE_INCLUDE = "include"
 RULE_UNKNOWN = "unknown key"
-RULE_HIDDEN = "hidden value"
+RULE_SECRET = "secret value"
 RULE_UNDOCUMENTED = "undocumented entry"
-RULES = (RULE_INCLUDE, RULE_UNKNOWN, RULE_HIDDEN, RULE_UNDOCUMENTED)
+RULES = (RULE_INCLUDE, RULE_UNKNOWN, RULE_SECRET, RULE_UNDOCUMENTED)
 
 
 @dataclass(frozen=True)
@@ -46,6 +55,7 @@ class Entry:
     filename: str
     lineno: int
     hidden: bool
+    secret: bool
 
 
 @dataclass(frozen=True)
@@ -73,6 +83,7 @@ def parse_entries(code_dir):
     """Returns the non-abstract config entries defined in the `.dm` files under `code_dir`, keyed by name."""
     definitions = {}
     own_hidden = {}
+    own_secret = {}
     abstract = {BASE_TYPE}
     for dirpath, dirnames, filenames in os.walk(code_dir):
         dirnames.sort()
@@ -98,11 +109,12 @@ def parse_entries(code_dir):
                 if current and protection_match:
                     value = protection_match.group(1).split("//", 1)[0]
                     own_hidden[current] = bool(HIDDEN_FLAG.search(value))
+                    own_secret[current] = bool(SECRET_FLAG.search(value))
 
-    def is_hidden(type_path):
+    def inherited(own, type_path):
         while type_path.startswith(BASE_TYPE):
-            if type_path in own_hidden:
-                return own_hidden[type_path]
+            if type_path in own:
+                return own[type_path]
             if type_path == BASE_TYPE:
                 break
             type_path = parent_type(type_path)
@@ -113,7 +125,8 @@ def parse_entries(code_dir):
         if type_path in abstract:
             continue
         name = type_path.rsplit("/", 1)[1].lower()
-        entries.setdefault(name, []).append(Entry(type_path, name, filename, lineno, is_hidden(type_path)))
+        entries.setdefault(name, []).append(Entry(type_path, name, filename, lineno,
+            inherited(own_hidden, type_path), inherited(own_secret, type_path)))
     return entries
 
 
@@ -143,13 +156,18 @@ class KeyLine:
     lineno: int
     key: str
     has_value: bool
+    placeholder: bool = False
 
 
 def load_config(root):
-    """Reads `root` and its `$include` chain. Returns (active key lines, commented keys, failures)."""
+    """Reads `root` and its `$include` chain.
+
+    Returns (active key lines, commented-out keys, commented-out lines that may hold a value, failures).
+    """
     root_dir = os.path.dirname(root) or "."
     active = []
     commented = set()
+    commented_values = []
     failures = []
     visited = set()
 
@@ -166,6 +184,11 @@ def load_config(root):
                 match = COMMENTED_KEY.match(text)
                 if match:
                     commented.add(match.group(1).lower())
+                word = COMMENTED_WORD.match(text)
+                if word and not PROSE_AFTER_KEY.match(word.group(2)):
+                    rest = word.group(2)
+                    value = rest[1:].strip() if rest[:1] in ("=", ":") else rest.strip()
+                    commented_values.append(KeyLine(filename, lineno, word.group(1).lower(), bool(value), value == SECRET_PLACEHOLDER))
                 continue
             if text[0] == "@":
                 text = text[1:]
@@ -197,14 +220,14 @@ def load_config(root):
         load(target)
 
     load(root)
-    return active, commented, failures
+    return active, commented, commented_values, failures
 
 
 def check(root, code_dir):
     if not os.path.isfile(root):
         return [Failure(root, 0, RULE_INCLUDE, "root config file does not exist")]
     entries = parse_entries(code_dir)
-    active, commented, failures = load_config(root)
+    active, commented, commented_values, failures = load_config(root)
     for line in active:
         found = entries.get(line.key)
         if not found:
@@ -219,9 +242,20 @@ def check(root, code_dir):
                 message = "line does not start with a config key followed by a space"
             failures.append(Failure(line.filename, line.lineno, RULE_UNKNOWN, message))
             continue
-        if line.has_value and any(entry.hidden for entry in found):
-            failures.append(Failure(line.filename, line.lineno, RULE_HIDDEN,
-                f"{line.key.upper()} is a hidden config entry; set it only in an untracked file, never in the repo"))
+        if line.has_value and any(entry.secret for entry in found):
+            failures.append(Failure(line.filename, line.lineno, RULE_SECRET,
+                f"{line.key.upper()} is a secret config entry; set it only in an untracked file, never in the repo"))
+    secret_names = [name for name, found in entries.items() if any(entry.secret for entry in found)]
+    for line in commented_values:
+        if line.key in entries:
+            if line.has_value and not line.placeholder and line.key in secret_names:
+                failures.append(Failure(line.filename, line.lineno, RULE_SECRET,
+                    f"{line.key.upper()} is a secret config entry; a commented-out line shows no value or {SECRET_PLACEHOLDER}"))
+            continue
+        glued = next((name for name in secret_names if line.key.startswith(name)), None)
+        if glued:
+            failures.append(Failure(line.filename, line.lineno, RULE_SECRET,
+                f"commented-out line starts with the secret config entry {glued.upper()}; it shows no value or {SECRET_PLACEHOLDER}"))
     mentioned = commented | {line.key for line in active}
     undocumented = [entry for found in entries.values() for entry in found if entry.name not in mentioned]
     for entry in sorted(undocumented, key=lambda entry: (entry.filename, entry.lineno)):

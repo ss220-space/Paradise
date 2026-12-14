@@ -27,11 +27,11 @@
 /datum/config_entry/string/feedback_login
 	restart_only = TRUE
 	default = "root"
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/string/feedback_password
 	restart_only = TRUE
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/string/feedback_tableprefix
 	restart_only = TRUE

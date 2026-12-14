@@ -107,7 +107,10 @@
 /datum/config_entry/string/ValidateAndSet(str_val)
 	if(!VASProcCallGuard(str_val))
 		return FALSE
-	config_entry_value = auto_trim ? trim(str_val) : str_val
+	var/value = auto_trim ? trim(str_val) : str_val
+	if((protection & CONFIG_ENTRY_SECRET) == CONFIG_ENTRY_SECRET && value == CONFIG_SECRET_PLACEHOLDER)
+		return FALSE
+	config_entry_value = value
 	if(lowercase)
 		config_entry_value = lowertext(config_entry_value)
 	return TRUE

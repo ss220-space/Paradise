@@ -38,7 +38,7 @@ ENTRIES_DM = """\
 
 /datum/config_entry/string/beta
 
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/flag/gamma // a trailing comment on the type line
 
@@ -50,7 +50,7 @@ ENTRIES_DM = """\
 
 /datum/config_entry/str_list/hooks
 	abstract_type = /datum/config_entry/str_list/hooks
-	protection = CONFIG_ENTRY_HIDDEN // webhook URLs
+	protection = CONFIG_ENTRY_SECRET // webhook URLs
 
 /datum/config_entry/str_list/hooks/admin_hook
 
@@ -61,11 +61,11 @@ ENTRIES_DM = """\
 	var/static/list/cache
 
 	ValidateAndSet(str_val)
-		protection = CONFIG_ENTRY_HIDDEN
+		protection = CONFIG_ENTRY_SECRET
 		return ..()
 
 /datum/config_entry/flag/delta/proc/reset()
-	protection = CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_SECRET
 """
 
 ALL_KEYS = """\
@@ -76,6 +76,11 @@ RUN_DELAY 2
 ADMIN_HOOK
 PUBLIC_HOOK https://example.org
 DELTA
+"""
+
+HIDDEN_ONLY_DM = """\
+/datum/config_entry/string/host
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 """
 
 
@@ -129,6 +134,12 @@ class Entries(unittest.TestCase):
         hidden = sorted(name for name, found in entries.items() if any(e.hidden for e in found))
         self.assertEqual(hidden, ["admin_hook", "beta"])
 
+    def test_secret_flags(self):
+        tree = Tree(self, code={"code/entries/extra.dm": HIDDEN_ONLY_DM})
+        entries = check_config_keys.parse_entries(tree.code_dir)
+        self.assertEqual(sorted(name for name, found in entries.items() if any(e.secret for e in found)), ["admin_hook", "beta"])
+        self.assertTrue(entries["host"][0].hidden)
+
     def test_comment_line_inside_type_block_keeps_block(self):
         tree = Tree(self, code={"code/entries/extra.dm": "/datum/config_entry/string/epsilon\n// a note\n\tprotection = CONFIG_ENTRY_HIDDEN\n"})
         self.assertTrue(check_config_keys.parse_entries(tree.code_dir)["epsilon"][0].hidden)
@@ -172,31 +183,53 @@ class UnknownKeys(unittest.TestCase):
         self.assertEqual(self.rule_failures("\n   \n# BOGUS 1\n  #BOGUS\n"), [])
 
 
-class HiddenValues(unittest.TestCase):
-    def rule_failures(self, config):
-        tree = Tree(self, config={"config/config.txt": config})
-        return located(tree.check(), check_config_keys.RULE_HIDDEN)
+class SecretValues(unittest.TestCase):
+    def rule_failures(self, config, code=None):
+        tree = Tree(self, config={"config/config.txt": config}, code=code)
+        return located(tree.check(), check_config_keys.RULE_SECRET)
 
-    def test_hidden_value_reported(self):
+    def test_secret_value_reported(self):
         self.assertEqual(self.rule_failures(ALL_KEYS + "BETA hunter2\n"), [("config.txt", 8)])
 
-    def test_locked_hidden_value_reported(self):
+    def test_locked_secret_value_reported(self):
         self.assertEqual(self.rule_failures(ALL_KEYS + "@BETA hunter2\n"), [("config.txt", 8)])
 
-    def test_hidden_without_value_passes(self):
-        self.assertEqual(self.rule_failures(ALL_KEYS + "BETA\nBETA   \n# BETA hunter2\n"), [])
+    def test_active_placeholder_reported(self):
+        self.assertEqual(self.rule_failures(ALL_KEYS + "BETA CHANGEME\n"), [("config.txt", 8)])
 
-    def test_inherited_hidden_value_reported(self):
+    def test_secret_without_value_passes(self):
+        self.assertEqual(self.rule_failures(ALL_KEYS + "BETA\nBETA   \n# BETA\n#BETA CHANGEME\n## @ADMIN_HOOK CHANGEME\n"), [])
+
+    def test_commented_secret_value_reported(self):
+        config = ALL_KEYS + "# BETA hunter2\n## @ADMIN_HOOK https://hook\n#BETA\thunter2\n#BETA changeme\n"
+        self.assertEqual(self.rule_failures(config), [("config.txt", n) for n in (8, 9, 10, 11)])
+
+    def test_commented_prose_is_not_a_value(self):
+        self.assertEqual(self.rule_failures(ALL_KEYS + "## BETA: set in overrides.txt\n# The BETA password\n"), [])
+
+    def test_loose_commented_secret_reported(self):
+        lines = ["## BETA: hunter2", "#BETA:\thunter2", "#  BETA hunter2", "#\tBETA hunter2", "# beta hunter2", "#BETA=hunter2", "#BETA:hunter2", "# @beta\thunter2", "#BETAhunter2", "## admin_hookx"]
+        config = ALL_KEYS + "".join(line + "\n" for line in lines)
+        self.assertEqual(self.rule_failures(config), [("config.txt", 8 + n) for n in range(len(lines))])
+
+    def test_loose_commented_placeholder_passes(self):
+        self.assertEqual(self.rule_failures(ALL_KEYS + "#BETA CHANGEME   \n#BETA=CHANGEME\n#BETA:CHANGEME\n# BETA: CHANGEME\n#  beta\n"), [])
+
+    def test_inherited_secret_value_reported(self):
         self.assertEqual(self.rule_failures(ALL_KEYS + "ADMIN_HOOK https://hook\n"), [("config.txt", 8)])
 
-    def test_subtype_override_is_not_hidden(self):
-        self.assertEqual(self.rule_failures(ALL_KEYS + "PUBLIC_HOOK https://hook\n"), [])
+    def test_subtype_override_is_not_secret(self):
+        self.assertEqual(self.rule_failures(ALL_KEYS + "PUBLIC_HOOK https://hook\n# PUBLIC_HOOK https://hook\n"), [])
+
+    def test_hidden_entry_may_have_value(self):
+        config = ALL_KEYS + "HOST localhost\n# HOST 127.0.0.1\n"
+        self.assertEqual(self.rule_failures(config, code={"code/entries/extra.dm": HIDDEN_ONLY_DM}), [])
 
     def test_protection_in_proc_body_is_ignored(self):
-        self.assertEqual(self.rule_failures(ALL_KEYS + "DELTA 1\n"), [])
+        self.assertEqual(self.rule_failures(ALL_KEYS + "DELTA 1\n# DELTA 1\n"), [])
 
     def test_value_is_never_printed(self):
-        tree = Tree(self, config={"config/config.txt": ALL_KEYS + "BETA hunter2\nADMIN_HOOK s3cr3t\n"})
+        tree = Tree(self, config={"config/config.txt": ALL_KEYS + "BETA hunter2\nADMIN_HOOK s3cr3t\n# BETA t0psecret\n"})
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = check_config_keys.main([tree.root, "--code-dir", tree.code_dir])
@@ -204,6 +237,8 @@ class HiddenValues(unittest.TestCase):
         self.assertIn("config.txt:8: BETA", out.getvalue())
         self.assertNotIn("hunter2", out.getvalue().lower())
         self.assertNotIn("s3cr3t", out.getvalue().lower())
+        self.assertIn("config.txt:10: BETA", out.getvalue())
+        self.assertNotIn("t0psecret", out.getvalue().lower())
 
     def test_value_glued_to_key_is_never_printed(self):
         for line in ["BETA=hunter2", "BETA\thunter2", "@BETA:hunter2", "BETA=hunter2 more", "BETAhunter2", "admin_hookS3CR3T x"]:

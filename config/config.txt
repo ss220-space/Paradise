@@ -127,8 +127,8 @@ PANIC_BUNKER_THRESHOLD 150
 ### This allows you to detect likely proxies by checking ips against getipintel.net
 ## Rating to warn at: (0.90 is good, 1 is 100% likely to be a spammer/proxy, 0.8 is 80%, etc) anything equal to or higher then this number triggers an admin warning
 #IPINTEL_RATING_BAD 0.90
-## Contact email, (required to use the service, leaving blank or default disables IPINTEL)
-#IPINTEL_EMAIL ch@nge.me
+## Contact email, required to use the service. Leaving it unset disables IPINTEL.
+#IPINTEL_EMAIL CHANGEME
 ## IPINTEL_EMAIL: set in overrides.txt (private)
 ## How long to save good matches (ipintel rate limits to 15 per minute and 500 per day. so this shouldn't be too low, getipintel.net suggests 6 hours, time is in hours) (Your ip will get banned if you go over 500 a day too many times)
 #IPINTEL_SAVE_GOOD 72
@@ -403,25 +403,25 @@ BYOND_ACCOUNT_AGE_THRESHOLD 7
 #DISCORD_ADMIN_ROLE_ID 123456789012345678
 
 ## Webhook URLs for the main discord webhook. Separate multiple URLs with enter, like:
-## DISCORD_MAIN_WEBHOOK_URLS https://url1
-## DISCORD_MAIN_WEBHOOK_URLS https://url2
+## DISCORD_MAIN_WEBHOOK_URLS CHANGEME
+## DISCORD_MAIN_WEBHOOK_URLS CHANGEME
 #DISCORD_MAIN_WEBHOOK_URLS
 
 ## Webhook URLs for the admin discord webhook. Separate multiple URLs with enter, like:)
-## DISCORD_ADMIN_WEBHOOK_URLS https://url1
-## DISCORD_ADMIN_WEBHOOK_URLS https://url2
+## DISCORD_ADMIN_WEBHOOK_URLS CHANGEME
+## DISCORD_ADMIN_WEBHOOK_URLS CHANGEME
 #DISCORD_ADMIN_WEBHOOK_URLS
 ## DISCORD_ADMIN_WEBHOOK_URLS: set in overrides.txt (private)
 
 ## Webhook URLs for the requests discord webhook. Separate multiple URLs with enter, like:
-## DISCORD_REQUESTS_WEBHOOK_URLS https://url1
-## DISCORD_REQUESTS_WEBHOOK_URLS https://url2
+## DISCORD_REQUESTS_WEBHOOK_URLS CHANGEME
+## DISCORD_REQUESTS_WEBHOOK_URLS CHANGEME
 #DISCORD_REQUESTS_WEBHOOK_URLS
 ## DISCORD_REQUESTS_WEBHOOK_URLS: set in overrides.txt (private)
 
 ## Webhook URLs for the mentor discord webhook. Separate multiple URLs with enter, like:
-## DISCORD_MENTOR_WEBHOOK_URLS https://url1
-## DISCORD_MENTOR_WEBHOOK_URLS https://url2
+## DISCORD_MENTOR_WEBHOOK_URLS CHANGEME
+## DISCORD_MENTOR_WEBHOOK_URLS CHANGEME
 #DISCORD_MENTOR_WEBHOOK_URLS
 ## DISCORD_MENTOR_WEBHOOK_URLS: set in overrides.txt (private)
 
@@ -477,7 +477,7 @@ ALLOW_HEAD_OF_DEPARTAMENTS_ASSIGN_CIVILIAN
 ## TOPIC_FILTERING_WHITELIST: set in overrides.txt (private)
 
 ## Silero Text-to-speech
-#TTS_TOKEN_SILERO mytoken
+#TTS_TOKEN_SILERO CHANGEME
 ## TTS_TOKEN_SILERO: set in overrides.txt (private)
 #TTS_URL_SILERO https://example.com
 ## TTS_URL_SILERO: set in overrides.txt (private)
@@ -494,7 +494,7 @@ AUTO_EXTENDED_PLAYERS_NUM 10
 ## Example valid values: "0-3" or "1,4-7"
 #FFMPEG_CPUAFFINITY 0-3
 
-## Python interpreter command; an empty value falls back to "/usr/bin/env python2" on Unix and "pythonw" elsewhere. Nothing in the code uses the result at the moment. Hidden entry: set it only in overrides.txt.
+## Python interpreter command; an empty value falls back to "/usr/bin/env python2" on Unix and "pythonw" elsewhere. Nothing in the code uses the result at the moment. Set it per server in overrides.txt.
 #PYTHON_PATH /usr/bin/python3
 
 ## Path of the nudge script. Default nudge.py. Nothing in the code reads it at the moment.
@@ -554,7 +554,7 @@ ENABLE_MULTI_INSTANCE
 ## Enable redis subsystem
 #ENABLE_REDIS
 ## Redis connection string
-#REDIS_CONNSTRING redis://127.0.0.1/
+#REDIS_CONNSTRING CHANGEME
 ## REDIS_CONNSTRING: set in overrides.txt (private)
 
 ## Assets can opt-in to caching their results into `cache/`.

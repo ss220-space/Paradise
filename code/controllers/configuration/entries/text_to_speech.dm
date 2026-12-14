@@ -5,7 +5,7 @@
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/tts_token_silero
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/string/tts_url_silero
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
