@@ -1,3 +1,6 @@
+#define CIRCUIT_IMPORT_MAX_CHUNKS 150
+#define CIRCUIT_IMPORT_MAX_CHUNK_LEN 1024
+
 /// A list of all integrated circuits
 GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
@@ -735,7 +738,7 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			var/part = params["part"]
 			if(!isnum(idx) || !isnum(total) || idx != round(idx) || total != round(total))
 				return TRUE
-			if(total < 1 || total > 150 || idx < 1 || idx > total || !istext(part) || length(part) > 1024)
+			if(total < 1 || total > CIRCUIT_IMPORT_MAX_CHUNKS || idx < 1 || idx > total || !istext(part) || length(part) > CIRCUIT_IMPORT_MAX_CHUNK_LEN)
 				LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
 				return TRUE
 			var/list/user_parts = LAZYACCESS(import_buffers_by_ckey, usr.ckey)
@@ -753,7 +756,7 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			if(length(errors))
 				to_chat(usr, span_warning("<b>При импорте схемы возникли ошибки:</b>"))
 				for(var/error in errors)
-					to_chat(usr, span_warning(error))
+					to_chat(usr, span_warning(html_encode(error)))
 			else
 				balloon_alert(usr, "схема импортирована")
 			ui.send_update(force = TRUE)
@@ -954,3 +957,6 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 		INSTRUMENTAL = "интегральной схемой администрации",
 		PREPOSITIONAL = "интегральной схеме администрации"
 	)
+
+#undef CIRCUIT_IMPORT_MAX_CHUNKS
+#undef CIRCUIT_IMPORT_MAX_CHUNK_LEN

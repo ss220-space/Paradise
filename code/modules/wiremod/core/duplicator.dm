@@ -198,7 +198,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
 		if(islist(component_data) && ("port_count" in component_data))
-			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, 24)
+			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, MAX_BITFIELD_SIZE)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)
 
 		var/list/input_ports_data = component_data["input_ports_stored_data"]

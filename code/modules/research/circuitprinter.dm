@@ -1,3 +1,6 @@
+#define CIRCUIT_IMPORT_MAX_CHUNKS 150
+#define CIRCUIT_IMPORT_MAX_CHUNK_LEN 1024
+
 /*///////////////Circuit Imprinter////////////////////////
 
 	Used to print new circuit boards (for computers and similar systems) and AI modules. Each circuit board pattern are stored in
@@ -502,7 +505,7 @@
 			var/part = params["part"]
 			if(!isnum(idx) || !isnum(total) || idx != round(idx) || total != round(total))
 				return TRUE
-			if(total < 1 || total > 150 || idx < 1 || idx > total || !istext(part) || length(part) > 1024)
+			if(total < 1 || total > CIRCUIT_IMPORT_MAX_CHUNKS || idx < 1 || idx > total || !istext(part) || length(part) > CIRCUIT_IMPORT_MAX_CHUNK_LEN)
 				LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
 				return TRUE
 			var/list/user_parts = LAZYACCESS(import_buffers_by_ckey, usr.ckey)
@@ -590,3 +593,6 @@
 
 	materials.retrieve_all()
 	default_deconstruction_crowbar(user, tool)
+
+#undef CIRCUIT_IMPORT_MAX_CHUNKS
+#undef CIRCUIT_IMPORT_MAX_CHUNK_LEN
