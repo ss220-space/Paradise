@@ -46,8 +46,6 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	var/datum/increw_call_member/call_member
 	/// Signed-in profile, retained on the PDA after the ID is removed.
 	var/datum/weakref/login_profile
-	/// Character allowed to use the automatic sign-in without an ID card.
-	var/datum/weakref/spawn_login_user
 	/// Prevents automatic sign-in after the user explicitly logs out.
 	var/login_paused = FALSE
 	/// Latest composer request ID and whether the message was sent.
@@ -106,7 +104,6 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	if(QDELETED(account))
 		return
 	login_profile = WEAKREF(account.get_messenger_profile())
-	spawn_login_user = WEAKREF(user)
 
 /// Resolves or signs in the profile when the PDA is held by the given character.
 /datum/data/pda/app/increw/proc/get_profile(mob/user, manual_login = FALSE)
@@ -120,7 +117,7 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 
 	var/obj/item/card/id/card = pda.id
 	if(!card || card.loc != pda)
-		return can_use_cached_login(user) ? profile : null
+		return profile
 	if(!card.associated_account_number || !card.registered_name)
 		if(!manual_login)
 			clear_login()
@@ -141,23 +138,18 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 
 /datum/data/pda/app/increw/proc/clear_login()
 	login_profile = null
-	spawn_login_user = null
 	login_paused = FALSE
 	message_result = null
 	if(call_member)
 		call_member.call_session.remove_member(call_member.profile)
 	open_chat(null)
 
-/// Checks whether the character can use the current session without an ID card.
-/datum/data/pda/app/increw/proc/can_use_cached_login(mob/user)
-	return !spawn_login_user || spawn_login_user.resolve() == user
-
 /// Checks whether an existing call participant can still use this PDA.
 /datum/data/pda/app/increw/proc/is_signed_in_as(datum/messenger_account/profile, mob/user)
 	if(pda.loc != user || login_profile?.resolve() != profile)
 		return FALSE
 	var/obj/item/card/id/card = pda.id
-	return card?.loc == pda ? profile.matches_card(card) : can_use_cached_login(user)
+	return card?.loc != pda || profile.matches_card(card)
 
 /datum/data/pda/app/increw/update_ui(mob/user, list/data)
 	var/datum/messenger_account/profile = get_profile(user)
