@@ -96,6 +96,14 @@
 	result_amount = 2
 	mix_message = "The mixture darkens and appears to partially vaporize into a chilling aerosol."
 
+/datum/chemical_reaction/lube/conductive
+	name = "Conductive Lube"
+	id = "conductivelube"
+	result = /datum/reagent/lube/conductive
+	required_reagents = list(/datum/reagent/teslium = 1, /datum/reagent/lube = 1, /datum/reagent/aluminum = 1)
+	result_amount = 3
+	mix_message = "Смесь темнеет и начинает искрить."
+
 /datum/chemical_reaction/surge
 	name = "Surge"
 	id = "surge"
