@@ -21,7 +21,7 @@ type Transaction = {
   time: string;
   target_name: string;
   purpose: string;
-  amount: number | string;
+  amount: number;
   source_terminal: string;
 };
 
@@ -324,7 +324,7 @@ const UUMainMenuPage = ({ setPage, data }: PageProps) => {
               title={`${t.date} ${t.time}`}
               mb={1}
               style={{
-                borderLeft: `3px solid ${Number(t.amount) >= 0 ? '#28a745' : '#dc3545'}`,
+                borderLeft: `3px solid ${t.amount >= 0 ? '#28a745' : '#dc3545'}`,
                 paddingLeft: '8px',
               }}
             >
@@ -342,10 +342,10 @@ const UUMainMenuPage = ({ setPage, data }: PageProps) => {
                   <Box
                     fontSize="16px"
                     bold
-                    className={Number(t.amount) >= 0 ? 'text-gold' : 'text-danger'}
+                    className={t.amount >= 0 ? 'text-gold' : 'text-danger'}
                   >
-                    {Number(t.amount) >= 0 ? '+' : ''}
-                    {String(t.amount).replace(/^\((.+)\)$/, '-$1')} кредитов
+                    {t.amount >= 0 ? '+' : ''}
+                    {t.amount} кредитов
                   </Box>
                 </LabeledList.Item>
               </LabeledList>
