@@ -14,7 +14,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 		msg += "\t[rank] - [GLOB.admin_ranks[rank]]\n"
 	testing(msg)
 	#endif
-	GLOB.admin_ranks[DELETED_RANK] = 0
+	GLOB.admin_ranks[DELETED_RANK] = R_NONE
 
 /**
  * Parses the lines of `admin_ranks.txt`.
@@ -24,7 +24,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
  */
 /proc/parse_admin_ranks(list/lines)
 	. = list()
-	var/previous_rights = 0
+	var/previous_rights = R_NONE
 	for(var/line in lines)
 		if(!length(line))
 			continue
@@ -44,7 +44,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 			if(DELETED_RANK)
 				continue //Reserved
 
-		var/rights = 0
+		var/rights = R_NONE
 		for(var/i=2, i<=length(List), i++)
 			var/keyword = ckey(List[i])
 			if(keyword == "@" || keyword == "prev")
@@ -55,7 +55,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 		.[rank] = rights
 		previous_rights = rights
 
-/// Returns the rights flag that an `admin_ranks.txt` keyword grants. Takes the keyword after `ckey()`, so `+MODERATOR` arrives as "moderator"; returns 0 for an unknown keyword.
+/// Returns the rights flag that an `admin_ranks.txt` keyword grants. Takes the keyword after `ckey()`, so `+MODERATOR` arrives as "moderator"; returns `R_NONE` for an unknown keyword.
 /proc/admin_keyword_to_rights(keyword)
 	switch(keyword)
 		if("buildmode","build")
@@ -96,7 +96,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 			return R_VIEWRUNTIMES
 		if("skins")
 			return R_SKINS
-	return 0
+	return R_NONE
 
 /**
  * Parses the lines of the legacy `admins.txt`, one `ckey - rank` per line.

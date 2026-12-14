@@ -33,7 +33,7 @@
 	)
 	for(var/keyword in expected)
 		TEST_ASSERT_EQUAL(admin_keyword_to_rights(ckey(keyword)), expected[keyword], "+[keyword] grants the wrong rights")
-	TEST_ASSERT_EQUAL(admin_keyword_to_rights("notakeyword"), 0, "an unknown keyword grants rights")
+	TEST_ASSERT_EQUAL(admin_keyword_to_rights("notakeyword"), R_NONE, "an unknown keyword grants rights")
 
 /// `+@` and `+PREV` add the rights of the rank above; reserved and blank ranks are skipped.
 /datum/unit_test/admin_ranks_parse
@@ -41,7 +41,7 @@
 /datum/unit_test/admin_ranks_parse/Run()
 	var/list/ranks = parse_admin_ranks(list(
 		"# Comment +ADMIN",
-		"Low +MENTOR",
+		"Low +@ +MENTOR",
 		"",
 		"Middle +@ +BAN",
 		"High +PREV +SERVER",
@@ -49,7 +49,7 @@
 		" +DEBUG",
 	))
 	TEST_ASSERT_EQUAL(length(ranks), 3, "parsed ranks: [json_encode(ranks)]")
-	TEST_ASSERT_EQUAL(ranks["Low"], R_MENTOR, "Low rank rights")
+	TEST_ASSERT_EQUAL(ranks["Low"], R_MENTOR, "+@ on the first rank added rights")
 	TEST_ASSERT_EQUAL(ranks["Middle"], R_MENTOR | R_BAN, "+@ adds the rights of the rank above")
 	TEST_ASSERT_EQUAL(ranks["High"], R_MENTOR | R_BAN | R_SERVER, "+PREV adds the rights of the rank above")
 
