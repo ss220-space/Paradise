@@ -109,7 +109,10 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 /datum/data/pda/app/increw/proc/get_profile(mob/user, manual_login = FALSE)
 	if(!isliving(user) || pda.loc != user)
 		return null
+	return resolve_device_profile(manual_login)
 
+/// Resolves the PDA's account for delivery even when nobody is holding the device.
+/datum/data/pda/app/increw/proc/resolve_device_profile(manual_login = FALSE)
 	if(login_paused && !manual_login)
 		return null
 
@@ -145,8 +148,8 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	open_chat(null)
 
 /// Checks whether an existing call participant can still use this PDA.
-/datum/data/pda/app/increw/proc/is_signed_in_as(datum/messenger_account/profile, mob/user)
-	if(pda.loc != user || login_profile?.resolve() != profile)
+/datum/data/pda/app/increw/proc/is_signed_in_as(datum/messenger_account/profile)
+	if(login_paused || login_profile?.resolve() != profile)
 		return FALSE
 	var/obj/item/card/id/card = pda.id
 	return card?.loc != pda || profile.matches_card(card)
@@ -194,7 +197,7 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	data["blocked_contacts"] = blocked_contacts
 	data["max_group_members"] = INCREW_MAX_GROUP_MEMBERS
 	data["call_busy"] = !!profile.active_call
-	if(call_member?.profile == profile && call_member.user == user && call_member.is_available())
+	if(call_member?.profile == profile && call_member.can_control(user))
 		data["call"] = call_member.call_session.get_ui_data(call_member)
 
 	var/list/chats = list()
@@ -552,6 +555,9 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 /datum/data/pda/app/increw/proc/start_call(datum/messenger_account/profile, datum/messenger_chat/chat, mob/user)
 	if(!isliving(user) || user.stat == DEAD || !pda.can_use(user) || !user.client)
 		return FALSE
+	if(!increw_has_coverage(pda))
+		to_chat(user, span_warning("InCrew: нет связи."))
+		return FALSE
 	if(!profile.has_increw_plus())
 		return FALSE
 	if(call_member && !call_member.is_available())
@@ -570,8 +576,7 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	var/list/recipients = list()
 	if(length(available_profiles))
 		for(var/obj/item/pda/target_pda as anything in GLOB.PDAs)
-			var/mob/living/holder = target_pda.loc
-			if(!istype(holder) || !holder.client || holder.stat == DEAD)
+			if(QDELETED(target_pda))
 				continue
 			var/obj/item/card/id/card = target_pda.id
 			if(card?.loc == target_pda && !available_profiles["[card.associated_account_number]"])
@@ -579,15 +584,22 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 			var/datum/data/pda/app/increw/target_device = target_pda.find_program(/datum/data/pda/app/increw)
 			if(!target_device || target_device.call_member)
 				continue
-			var/datum/messenger_account/target = target_device.get_profile(holder)
+			var/datum/messenger_account/target = target_device.resolve_device_profile()
 			if(!target)
 				continue
 			var/account_number = "[target.owner.account_number]"
-			if(available_profiles[account_number] == target)
-				recipients[target] = target_device
-				available_profiles -= account_number
-				if(!length(available_profiles))
-					break
+			if(available_profiles[account_number] != target || !increw_has_coverage(target_pda))
+				continue
+			// Prefer a directly held PDA over an unattended copy of the same account.
+			var/mob/living/holder = target_pda.loc
+			if(!istype(holder) || !holder.client || holder.stat == DEAD)
+				if(!recipients[target])
+					recipients[target] = target_device
+				continue
+			recipients[target] = target_device
+			available_profiles -= account_number
+			if(!length(available_profiles))
+				break
 
 	if(!length(recipients))
 		to_chat(user, span_warning("InCrew: никто из собеседников сейчас не на связи."))
@@ -607,7 +619,7 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	return TRUE
 
 /datum/data/pda/app/increw/proc/handle_call_action(action, call_id, datum/messenger_account/profile, mob/user)
-	if(!call_member || call_member.profile != profile || call_member.user != user || !call_member.is_available())
+	if(!call_member || call_member.profile != profile || !call_member.can_control(user))
 		return FALSE
 	var/datum/increw_call/call_session = call_member.call_session
 	if(call_id != call_session.UID())
@@ -615,7 +627,7 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	switch(action)
 		if("accept_call")
 			if(pda.can_use(user))
-				return call_session.accept(call_member)
+				return call_session.accept(call_member, user)
 		if("decline_call")
 			return call_session.decline(call_member)
 		if("leave_call")

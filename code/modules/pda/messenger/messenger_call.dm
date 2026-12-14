@@ -93,10 +93,11 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	return count
 
 /// Answers an invitation and starts voice transmission when the call has quorum.
-/datum/increw_call/proc/accept(datum/increw_call_member/member)
-	if(member.accepted || world.time >= ring_until)
+/datum/increw_call/proc/accept(datum/increw_call_member/member, mob/living/answerer)
+	if(member.accepted || world.time >= ring_until || !member.can_control(answerer))
 		return FALSE
 	member.stop_ringtone()
+	member.user = answerer
 	member.accepted = TRUE
 	member.quiet = FALSE
 	member.device.refresh_alert(member.profile)
@@ -167,7 +168,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	var/datum/messenger_account/profile
 	/// PDA app handling this participant's call controls.
 	var/datum/data/pda/app/increw/device
-	/// Character holding the PDA when they joined the call.
+	/// Caller or answering character. Pending invitations belong to the PDA alone.
 	var/mob/living/user
 	/// Radio created when this participant connects to the voice call.
 	var/obj/item/radio/increw/radio
@@ -183,8 +184,9 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	src.profile = profile
 	src.device = device
 	src.accepted = accepted
-	user = device.pda.loc
-	if(!accepted)
+	if(accepted)
+		user = device.pda.loc
+	else
 		RegisterSignal(device.pda, COMSIG_MOVABLE_MOVED, PROC_REF(on_pda_moved))
 	return ..()
 
@@ -205,23 +207,39 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	user = null
 	return ..()
 
-/// Checks that this participant still holds the PDA with the same active profile.
+/// Pending invitations require a reachable PDA. Conversations also require their original speaker.
 /datum/increw_call_member/proc/is_available()
 	var/obj/item/pda/pda = device?.pda
-	return !QDELETED(pda) && user?.client && user.stat != DEAD && device.is_signed_in_as(profile, user)
+	if(QDELETED(pda) || !device.is_signed_in_as(profile))
+		return FALSE
+	if(!accepted)
+		return increw_has_coverage(pda)
+	return user?.client && user.stat != DEAD && pda.loc == user
+
+/// Only a living direct holder can answer or control a call on this PDA.
+/datum/increw_call_member/proc/can_control(mob/holder)
+	return isliving(holder) && holder.client && holder.stat != DEAD && device.pda?.loc == holder && is_available()
 
 /// Displays the incoming call invitation and updates the PDA notification overlay.
 /datum/increw_call_member/proc/notify_invite()
+	device.refresh_alert(profile)
+	var/mob/living/holder = device.pda.loc
+	if(!istype(holder) || !holder.client || holder.stat == DEAD)
+		return
 	var/chat_name = html_encode(call_session.chat.get_display_name(profile))
 	var/caller_name = html_encode(call_session.caller_name)
-	to_chat(user, span_notice("InCrew: [caller_name] вызывает вас в \"[chat_name]\". Откройте InCrew, чтобы ответить."))
-	device.refresh_alert(profile)
+	to_chat(holder, span_notice("InCrew: [caller_name] вызывает вас в \"[chat_name]\". Откройте InCrew, чтобы ответить."))
 
-/// Ends a pending invitation as soon as the PDA leaves its holder.
+/// Muffle the ringtone inside containers without restarting the current clip.
 /datum/increw_call_member/proc/on_pda_moved(obj/item/pda/source)
 	SIGNAL_HANDLER
-	if(!accepted && source.loc != user)
-		call_session.remove_member(profile)
+	var/datum/sound_token/token = ringtone?.resolve()
+	if(token)
+		token.set_volume(get_ring_volume())
+
+/// Returns the ringtone volume for the PDA's current location.
+/datum/increw_call_member/proc/get_ring_volume()
+	return isobj(device.pda.loc) ? INCREW_CALL_MUFFLED_VOLUME : INCREW_CALL_RING_VOLUME
 
 /// Stops playback for every listener of this invitation.
 /datum/increw_call_member/proc/stop_ringtone()
@@ -230,7 +248,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	if(token)
 		qdel(token)
 
-/// Keeps one looping sound on the holder, who moves while the PDA stays in inventory.
+/// Track the PDA and every enclosing container until the invitation ends.
 /datum/increw_call_member/proc/ring()
 	if(device.pda.silent)
 		stop_ringtone()
@@ -243,14 +261,17 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 		duration = device.admin_call_ringtone_duration
 	else if(sound_file == GLOB.increw_call_ringtones[device.call_ringtone])
 		duration = GLOB.increw_call_ringtone_durations[device.call_ringtone]
-	var/datum/sound_token/token = new(user, sound_file, range = INCREW_CALL_RING_RANGE, volume = 45, sound_duration_override = duration, loop_playback = TRUE)
+	var/datum/sound_token/token = new(device.pda, sound_file, range = INCREW_CALL_RING_RANGE, volume = get_ring_volume(), sound_duration_override = duration, loop_playback = TRUE)
+	var/static/list/container_signals = list(COMSIG_MOVABLE_MOVED = TYPE_PROC_REF(/datum/sound_token, source_moved))
+	token.AddComponent(/datum/component/connect_containers, device.pda, container_signals)
 	ringtone = WEAKREF(token)
 
 /// Plays a private call tone to the holder, respecting silent mode.
 /datum/increw_call_member/proc/play_tone(sound_file)
-	if(!is_available() || device.pda.silent)
+	var/mob/living/holder = device.pda?.loc
+	if(!can_control(holder) || device.pda.silent)
 		return
-	user.playsound_local(get_turf(user), sound_file, 45, FALSE, pressure_affected = FALSE)
+	holder.playsound_local(get_turf(holder), sound_file, 45, FALSE, pressure_affected = FALSE)
 
 /// Creates the participant's radio and connects it to speech heard by the PDA.
 /datum/increw_call_member/proc/connect_radio()
