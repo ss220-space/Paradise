@@ -101,6 +101,8 @@
 	var/mob/living/carbon/human/medic = allocate(/mob/living/carbon/human)
 	var/mob/living/carbon/human/freeze_guard_test/patient = allocate(/mob/living/carbon/human/freeze_guard_test)
 	medic.add_or_update_variable_actionspeed_modifier(/datum/actionspeed_modifier/freeze_guard_test, multiplicative_slowdown = -1)
+	// A critical patient takes oxygen damage on its Life ticks, which a CPR pass would then heal as progress.
+	ADD_TRAIT(patient, TRAIT_NO_BREATH, INNATE_TRAIT)
 	patient.adjustBruteLoss(150)
 	TEST_ASSERT(patient.health <= HEALTH_THRESHOLD_CRIT && patient.stat != DEAD, "The patient is not in critical condition")
 
