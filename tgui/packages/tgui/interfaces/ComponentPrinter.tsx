@@ -27,37 +27,45 @@ type Material = {
   amount: number;
 };
 
+type ExportPayload = {
+  id: number;
+  name: string;
+  json: string;
+};
+
 type ComponentPrinterData = {
   designs: Record<string, Design>;
   materials: Material[];
-  export_json?: string;
+  export_data?: ExportPayload;
 };
 
 export const ComponentPrinter = (props) => {
   const { act, data } = useBackend<ComponentPrinterData>();
-  const { designs, export_json } = data;
+  const { designs, export_data } = data;
   const pendingHandleRef = useRef<any>(null);
+  const lastExportIdRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!export_json) {
+    if (!export_data || export_data.id === lastExportIdRef.current) {
       return;
     }
+    lastExportIdRef.current = export_data.id;
     const writeFile = async () => {
       if (pendingHandleRef.current) {
         const handle = pendingHandleRef.current;
         pendingHandleRef.current = null;
         const writable = await handle.createWritable();
-        await writable.write(export_json);
+        await writable.write(export_data.json);
         await writable.close();
         return;
       }
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(export_json).catch(() => {});
+        await navigator.clipboard.writeText(export_data.json).catch(() => {});
       }
     };
     writeFile();
-  }, [export_json]);
+  }, [export_data?.id]);
 
   const handleExportClick = async (design: Design) => {
     const filename = `${design.name || 'circuit'}.json`;

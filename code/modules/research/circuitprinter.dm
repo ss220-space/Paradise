@@ -14,8 +14,12 @@
 	base_icon_state = "circuit_imprinter"
 	container_type = OPENCONTAINER
 
-	var/export_payload
-	var/list/import_parts
+	/// Pending export payload keyed with sequence id and requester ckey.
+	var/list/export_payload
+	/// Monotonic counter for export requests.
+	var/export_counter = 0
+	/// Per-user chunked import buffers indexed by ckey.
+	var/list/import_buffers_by_ckey
 	///List of designs scanned and saved
 	var/list/scanned_designs
 	/// The current unlocked circuit component designs. Used by integrated circuits to print off circuit components remotely.
@@ -365,16 +369,16 @@
 
 /obj/machinery/r_n_d/circuit_imprinter/proc/import_json_design(mob/user, json_text)
 	if(!linked_console)
-		balloon_alert(user, "не привязано к консоли!")
+		to_chat(user, span_warning("не привязано к консоли!"))
 		return FALSE
 
 	var/list/general_data = json_decode(json_text)
 	if(!islist(general_data) || !islist(general_data["components"]))
-		balloon_alert(user, "неверный формат JSON!")
+		to_chat(user, span_warning("неверный формат JSON!"))
 		return FALSE
 
 	if(general_data["admin_only"])
-		balloon_alert(user, "нельзя импортировать админ-схему!")
+		to_chat(user, span_warning("нельзя импортировать админ-схему!"))
 		return FALSE
 
 	var/list/builtin_ids = list()
@@ -390,18 +394,21 @@
 	for(var/identifier in components)
 		var/list/component_data = components[identifier]
 		if(!islist(component_data))
-			balloon_alert(user, "ошибка в структуре компонентов!")
+			to_chat(user, span_warning("ошибка в структуре компонентов!"))
 			return FALSE
 		var/type = text2path(component_data["type"])
 		if(!ispath(type, /obj/item/circuit_component))
-			balloon_alert(user, "неизвестный компонент в схеме!")
+			to_chat(user, span_warning("неизвестный компонент в схеме!"))
+			return FALSE
+		if(ispath(type, /obj/item/circuit_component/module))
+			to_chat(user, span_warning("Вложенные модули-схемы не поддерживаются!"))
 			return FALSE
 		var/obj/item/circuit_component/template = type
 		if((identifier in builtin_ids) || !initial(template.removable) || (("removable" in component_data) && !component_data["removable"]))
 			continue
 		if(!istype(template, /obj/item/circuit_component/variable) && !LAZYACCESS(current_unlocked_designs, type))
 			var/comp_name = component_data["display_name"] || initial(template.display_name) || initial(template.name)
-			balloon_alert(user, "модуль «[comp_name]» не изучен в РнД!")
+			to_chat(user, span_warning("модуль «[comp_name]» не изучен в РнД!"))
 			return FALSE
 		total_size += initial(template.circuit_size)
 
@@ -433,7 +440,7 @@
 		"desc" = "Импортированная схема пользователем \"[user]\".",
 		"materials" = materials,
 		"integrated_circuit" = TRUE,
-		"icon" = initial(circuit_proto.icon),
+		"Icon" = initial(circuit_proto.icon),
 		"IconState" = initial(circuit_proto.icon_state),
 	)
 
@@ -478,25 +485,36 @@
 				return TRUE
 			var/list/design = LAZYACCESS(scanned_designs, design_id)
 			if(!design["integrated_circuit"])
-				balloon_alert(usr, "экспорт доступен только для схем!")
+				to_chat(usr, span_warning("Экспорт доступен только для схем!"))
 				return TRUE
-			export_payload = design["dupe_data"]
+			export_counter++
+			export_payload = list(
+				"id" = export_counter,
+				"ckey" = usr.ckey,
+				"name" = design["name"],
+				"json" = design["dupe_data"],
+			)
 			return TRUE
 
 		if("import_part")
 			var/idx = text2num(params["index"])
 			var/total = text2num(params["total"])
 			var/part = params["part"]
-			if(!idx || !total || !istext(part))
+			if(!isnum(idx) || !isnum(total) || idx != round(idx) || total != round(total))
 				return TRUE
-			if(idx == 1 || !islist(import_parts) || length(import_parts) != total)
-				import_parts = new /list(total)
-			import_parts[idx] = part
+			if(total < 1 || total > 150 || idx < 1 || idx > total || !istext(part) || length(part) > 1024)
+				LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
+				return TRUE
+			var/list/user_parts = LAZYACCESS(import_buffers_by_ckey, usr.ckey)
+			if(idx == 1 || !islist(user_parts) || length(user_parts) != total)
+				user_parts = new /list(total)
+				LAZYSET(import_buffers_by_ckey, usr.ckey, user_parts)
+			user_parts[idx] = part
 			for(var/i in 1 to total)
-				if(!istext(import_parts[i]))
+				if(!istext(user_parts[i]))
 					return TRUE
-			var/txt = import_parts.Join("")
-			import_parts = null
+			var/txt = user_parts.Join("")
+			LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
 			import_json_design(usr, txt)
 			return TRUE
 
@@ -505,9 +523,12 @@
 /obj/machinery/r_n_d/circuit_imprinter/ui_data(mob/user)
 	var/list/data = list()
 	data["materials"] = materials.ui_data()
-	if(export_payload)
-		data["export_json"] = export_payload
-		export_payload = null
+	if(islist(export_payload) && export_payload["ckey"] == user?.ckey)
+		data["export_data"] = list(
+			"id" = export_payload["id"],
+			"name" = export_payload["name"],
+			"json" = export_payload["json"],
+		)
 	return data
 
 /obj/machinery/r_n_d/circuit_imprinter/ui_static_data(mob/user)
@@ -528,7 +549,7 @@
 			"desc" = design["desc"],
 			"cost" = cost,
 			"id" = "[index]",
-			"icon" = design["icon"],
+			"icon" = design["Icon"],
 			"IconState" = design["IconState"],
 			"categories" = list("/Saved Circuits"),
 		)

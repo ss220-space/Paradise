@@ -46,11 +46,11 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	if(general_data["display_name"])
 		set_display_name(general_data["display_name"])
 
-	pending_shell_json = FALSE
 	var/list/builtin_ids = get_builtin_component_ids(general_data)
 	var/list/circuit_data = general_data["components"]
-	var/list/identifiers_to_circuit = load_components(circuit_data, errors, user, builtin_ids)
-	var/has_missing_builtin = pending_shell_json
+	var/list/load_state = list("missing_builtin" = FALSE)
+	var/list/identifiers_to_circuit = load_components(circuit_data, errors, user, builtin_ids, is_printer_template, load_state)
+	var/has_missing_builtin = load_state["missing_builtin"]
 
 	if(!user && !is_printer_template)
 		load_external_objects(general_data["external_objects"], errors, identifiers_to_circuit)
@@ -136,17 +136,21 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	if(shell)
 		shell.balloon_alert_to_viewers("схема подключена к оболочке")
 
-/obj/item/integrated_circuit/proc/load_components(list/components, list/errors, mob/user, list/builtin_ids)
+/obj/item/integrated_circuit/proc/load_components(list/components, list/errors, mob/user, list/builtin_ids, is_printer_template = FALSE, list/load_state)
 	var/list/identifiers_to_circuit = list()
 	var/list/matched_builtin = list()
 	var/obj/machinery/r_n_d/circuit_imprinter/printer = linked_circuit_imprinter?.resolve()
-	var/is_admin_load = !user
+	var/is_admin_load = !user && !is_printer_template
 
 	for(var/identifier in components)
 		var/list/component_data = components[identifier]
 		var/type = text2path(component_data["type"])
 		if(!ispath(type, /obj/item/circuit_component))
 			LOG_ERROR(errors, "Invalid path for circuit component, expected [/obj/item/circuit_component], got [type]")
+			continue
+
+		if((user || is_printer_template) && ispath(type, /obj/item/circuit_component/module))
+			LOG_ERROR(errors, "Вложенные модули-схемы не поддерживаются при импорте!")
 			continue
 
 		var/obj/item/circuit_component/type_template = type
@@ -160,7 +164,8 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 					matched_builtin += existing
 					break
 			if(!component)
-				pending_shell_json = TRUE
+				if(islist(load_state))
+					load_state["missing_builtin"] = TRUE
 				continue
 
 		if(!component)
@@ -192,6 +197,8 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
+		if(islist(component_data) && ("port_count" in component_data))
+			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, 20)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)
 
 		var/list/input_ports_data = component_data["input_ports_stored_data"]

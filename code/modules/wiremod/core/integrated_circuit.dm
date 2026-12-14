@@ -89,8 +89,13 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 	/// The current linked circuit imprinter. Lets you remotely print off circuit components and places them in the integrated circuit.
 	var/datum/weakref/linked_circuit_imprinter
 
-	var/export_payload
-	var/list/import_parts
+	/// Pending export payload keyed with sequence id and requester ckey.
+	var/list/export_payload
+	/// Monotonic counter for export requests.
+	var/export_counter = 0
+	/// Per-user chunked import buffers indexed by ckey.
+	var/list/import_buffers_by_ckey
+	/// Raw JSON string saved when a circuit with shell components is loaded outside its shell.
 	var/pending_shell_json
 
 /obj/item/integrated_circuit/get_ru_names()
@@ -333,8 +338,6 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 	if(shell)
 		to_add.register_shell(shell)
-	if(pending_shell_json)
-		apply_pending_shell_connections()
 	return TRUE
 
 /**
@@ -394,9 +397,12 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 /obj/item/integrated_circuit/ui_data(mob/user)
 	. = list()
 	.["components"] = list()
-	if(export_payload)
-		.["export_json"] = export_payload
-		export_payload = null
+	if(islist(export_payload) && export_payload["ckey"] == user?.ckey)
+		.["export_data"] = list(
+			"id" = export_payload["id"],
+			"name" = export_payload["name"],
+			"json" = export_payload["json"],
+		)
 	for(var/obj/item/circuit_component/component as anything in attached_components)
 		if(component.circuit_flags & CIRCUIT_FLAG_HIDDEN)
 			.["components"] += null
@@ -710,28 +716,38 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			if(!trim(display_name))
 				balloon_alert(usr, "сначала укажите название схемы!")
 				return TRUE
-			export_payload = convert_to_json()
+			export_counter++
+			export_payload = list(
+				"id" = export_counter,
+				"ckey" = usr.ckey,
+				"name" = display_name,
+				"json" = convert_to_json(),
+			)
 			ui.send_update(force = TRUE)
 			. = TRUE
 
 		if("load_circuit_part")
 			if(locked && !check_rights_for(usr.client, R_VAREDIT))
-				import_parts = null
 				balloon_alert(usr, "плата заблокирована!")
 				return TRUE
 			var/idx = text2num(params["index"])
 			var/total = text2num(params["total"])
 			var/part = params["part"]
-			if(!idx || !total || !istext(part))
+			if(!isnum(idx) || !isnum(total) || idx != round(idx) || total != round(total))
 				return TRUE
-			if(idx == 1 || !islist(import_parts) || length(import_parts) != total)
-				import_parts = new /list(total)
-			import_parts[idx] = part
+			if(total < 1 || total > 150 || idx < 1 || idx > total || !istext(part) || length(part) > 1024)
+				LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
+				return TRUE
+			var/list/user_parts = LAZYACCESS(import_buffers_by_ckey, usr.ckey)
+			if(idx == 1 || !islist(user_parts) || length(user_parts) != total)
+				user_parts = new /list(total)
+				LAZYSET(import_buffers_by_ckey, usr.ckey, user_parts)
+			user_parts[idx] = part
 			for(var/i in 1 to total)
-				if(!istext(import_parts[i]))
+				if(!istext(user_parts[i]))
 					return TRUE
-			var/txt = import_parts.Join("")
-			import_parts = null
+			var/txt = user_parts.Join("")
+			LAZYREMOVE(import_buffers_by_ckey, usr.ckey)
 			var/list/errors = list()
 			load_circuit_data(txt, errors, usr)
 			if(length(errors))

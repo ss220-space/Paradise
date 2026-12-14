@@ -27,7 +27,7 @@ export class IntegratedCircuit extends Component<
   currentData: any = null;
 
   pendingFileHandle: any = null;
-
+  lastHandledExportId: number | null = null;
   fileInputRef: any = null;
 
   handleExportClick = async () => {
@@ -475,8 +475,9 @@ export class IntegratedCircuit extends Component<
     const { act, data } = useBackend<IntegratedCircuitData>();
     this.currentAct = act;
     this.currentData = data;
-    if (data.export_json) {
-      this.writeExportedJson(data.export_json);
+    if (data.export_data && data.export_data.id !== this.lastHandledExportId) {
+      this.lastHandledExportId = data.export_data.id;
+      this.writeExportedJson(data.export_data.json);
     }
     const {
       components,
