@@ -225,6 +225,21 @@
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
 	TEST_ASSERT_EQUAL(length(fixture.loader.reload_restart_pending), 0, "Settings whose file value matches the running one were listed: [json_encode(fixture.loader.reload_restart_pending)]")
 
+/// Settings read only at startup keep their running values through a reload: TTS on or off, which SStts and the lobby must agree on, and hub visibility, which admins toggle for the round.
+/datum/unit_test/config_reload/restart_only_startup_reads
+
+/datum/unit_test/config_reload/restart_only_startup_reads/Run()
+	TEST_ASSERT(load_fixture("reload_startup_reads", list("conf/config.txt" = list("TTS_ENABLED", "HUB 0"))), "Could not write the fixture")
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("HUB"))), "Could not rewrite the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
+	var/datum/config_entry/tts_enabled = fixture.loader.entries["tts_enabled"]
+	TEST_ASSERT_EQUAL(tts_enabled.config_entry_value, TRUE, "The reload turned TTS off while SStts keeps the value it read at startup")
+	var/datum/config_entry/hub = fixture.loader.entries["hub"]
+	TEST_ASSERT_EQUAL(hub.config_entry_value, FALSE, "The reload turned the hub on while the visibility set at startup stays")
+	var/list/pending = fixture.loader.reload_restart_pending
+	TEST_ASSERT_EQUAL(length(pending), 2, "Pending after the reload: [json_encode(pending)]")
+	TEST_ASSERT(("tts_enabled" in pending) && ("hub" in pending), "Pending after the reload: [json_encode(pending)]")
+
 /// A config controller that records, as LoadModes() starts, the ban_legacy_system value that the lists and Master.OnConfigLoad() after it would see
 /datum/controller/configuration/records_load_modes
 	/// The ban_legacy_system value when LoadModes() was called

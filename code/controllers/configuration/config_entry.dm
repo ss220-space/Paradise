@@ -17,7 +17,7 @@
 	var/vv_VAS = TRUE
 	/// TRUE if setting this entry also changes game state outside it, which a reload doesn't undo when the line is removed
 	var/restart_to_unset = FALSE
-	/// TRUE if the server reads this entry only at startup, if code sets it at runtime as a fallback (SQL off, legacy bans or admins), or if requests sent before a reload still carry it (the TTS token, which the HTTP log masks by the current value, and the TTS URL it goes with); a reload keeps the running value
+	/// TRUE if the server reads this entry only at startup or its readers must agree with a value read then (TTS on or off, which SStts reads once; hub visibility, which admins also toggle for the round), if code sets it at runtime as a fallback (SQL off, legacy bans or admins), or if requests sent before a reload still carry it (the TTS token, which the HTTP log masks by the current value, and the TTS URL it goes with); a reload keeps the running value
 	var/restart_only = FALSE
 	/// Controls if error is thrown when duplicate configuration values for this entry type are encountered
 	var/dupes_allowed = FALSE

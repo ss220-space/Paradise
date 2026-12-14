@@ -914,6 +914,7 @@
 
 /// if the game appears on the hub or not
 /datum/config_entry/flag/hub
+	restart_only = TRUE
 	default = TRUE
 
 /datum/config_entry/flag/kick_inactive //force disconnect for inactive players

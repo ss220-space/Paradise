@@ -27,6 +27,7 @@
 
 /datum/unit_test/config_value_parity/Run()
 	check_apply_value_string()
+	check_apply_value_ticklag()
 	var/list/failures = list()
 	var/checked = 0
 	var/list/default_checked = list()
@@ -118,6 +119,18 @@
 	TEST_ASSERT(accepted, "apply_value() refused a string for an entry with side effects")
 	TEST_ASSERT_EQUAL(value, "a command", "apply_value() did not set the trimmed string for an entry with side effects")
 
+/// Checks that apply_value() refuses a TICKLAG that is not positive, as its ValidateAndSet() does, and accepts a positive one.
+/datum/unit_test/config_value_parity/proc/check_apply_value_ticklag()
+	var/datum/config_entry/fresh = new /datum/config_entry/number/ticklag
+	var/negative = apply_value(fresh, "-1")
+	var/zero = apply_value(fresh, "0")
+	var/positive = apply_value(fresh, "0.4")
+	var/value = fresh.config_entry_value
+	qdel(fresh)
+	TEST_ASSERT(!negative && !zero, "apply_value() accepted a TICKLAG that ValidateAndSet() refuses")
+	TEST_ASSERT(positive, "apply_value() refused a positive TICKLAG")
+	TEST_ASSERT_EQUAL(value, 0.4, "apply_value() did not set a positive TICKLAG")
+
 /// Returns TRUE if `entry`'s ValidateAndSet() changes state outside the entry, so the test must not call it.
 /datum/unit_test/config_value_parity/proc/has_side_effects(datum/config_entry/entry)
 	return entry.restart_to_unset || (entry.type in side_effect_types)
@@ -135,7 +148,8 @@
 	if(istype(fresh, /datum/config_entry/number))
 		var/datum/config_entry/number/number_entry = fresh
 		var/num = text2num(trim(value))
-		if(isnull(num))
+		// TICKLAG's ValidateAndSet() refuses a value that is not positive before it clamps
+		if(isnull(num) || (istype(fresh, /datum/config_entry/number/ticklag) && num <= 0))
 			return FALSE
 		number_entry.config_entry_value = clamp(number_entry.integer ? round(num) : num, number_entry.min_val, number_entry.max_val)
 		return TRUE
