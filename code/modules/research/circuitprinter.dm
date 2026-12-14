@@ -375,6 +375,9 @@
 	if(!linked_console)
 		to_chat(user, span_warning("не привязано к консоли!"))
 		return FALSE
+	if(length(scanned_designs) >= 30)
+		to_chat(user, span_warning("В памяти принтера достигнут лимит сохранённых схем (30)!"))
+		return FALSE
 
 	var/list/general_data = json_decode(json_text)
 	if(!islist(general_data) || !islist(general_data["components"]))

@@ -14,8 +14,12 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	if(islist(ext_objects))
 		for(var/ext_id in ext_objects)
 			var/list/ext_data = ext_objects[ext_id]
-			if(islist(ext_data) && islist(ext_data["connected_components"]))
-				builtin_ids |= ext_data["connected_components"]
+			if(!islist(ext_data) || !islist(ext_data["connected_components"]))
+				continue
+			var/ext_type = text2path(ext_data["type"])
+			if(!ispath(ext_type, /atom/movable) || ispath(ext_type, /obj/item/circuit_component))
+				continue
+			builtin_ids |= ext_data["connected_components"]
 	return builtin_ids
 
 /// Loads a circuit based on json data at a location. Can also load usb connections, such as arrest consoles.
@@ -37,6 +41,17 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		if(!printer)
 			LOG_ERROR(errors, "Привязанный принтер схем не найден!")
 			return
+	if(user || is_printer_template)
+		var/list/vars_data = general_data["variables"]
+		if(islist(vars_data))
+			if(length(vars_data) > 50)
+				LOG_ERROR(errors, "Превышен лимит переменных схемы (максимум 50)!")
+				return
+			for(var/var_entry in vars_data)
+				var/var_name = islist(var_entry) ? var_entry["name"] : var_entry
+				if(!istext(var_name) || length(var_name) > 32)
+					LOG_ERROR(errors, "Некорректное имя переменной в схеме!")
+					return
 
 	load_variables(general_data["variables"])
 
@@ -105,17 +120,14 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 			if(!component)
 				return
 			component.load_data_from_list(component_data)
-			component.rel_x = clamp(text2num(component.rel_x) || 0, -5000, 5000)
-			component.rel_y = clamp(text2num(component.rel_y) || 0, -5000, 5000)
+			component.rel_x = clamp(text2num(component.rel_x) || 0, -COMPONENT_MAX_POS, COMPONENT_MAX_POS)
+			component.rel_y = clamp(text2num(component.rel_y) || 0, -COMPONENT_MAX_POS, COMPONENT_MAX_POS)
 			var/list/input_ports_data = component_data["input_ports_stored_data"]
 			for(var/port_name in input_ports_data)
 				var/list/port_data = input_ports_data[port_name]
 				var/datum/port/input/port = component.find_input_port_by_name(port_name)
 				if(port)
-					var/val = port_data["stored_data"]
-					if(istext(val))
-						val = sanitize(val, MAX_MESSAGE_LEN)
-					port.set_input(val)
+					port.set_input(port_data["stored_data"])
 		else
 			for(var/obj/item/circuit_component/existing as anything in removable_pool)
 				if(existing.type == type && existing.rel_x == component_data["rel_x"] && existing.rel_y == component_data["rel_y"])
@@ -204,8 +216,8 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
 		if(user || is_printer_template)
-			component.rel_x = clamp(text2num(component.rel_x) || 0, -5000, 5000)
-			component.rel_y = clamp(text2num(component.rel_y) || 0, -5000, 5000)
+			component.rel_x = clamp(text2num(component.rel_x) || 0, -COMPONENT_MAX_POS, COMPONENT_MAX_POS)
+			component.rel_y = clamp(text2num(component.rel_y) || 0, -COMPONENT_MAX_POS, COMPONENT_MAX_POS)
 		if(islist(component_data) && ("port_count" in component_data))
 			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, MAX_BITFIELD_SIZE)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)
@@ -223,10 +235,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 				LOG_ERROR(errors, "Port '[port_name]' not found on [component.type] when trying to set it to a value of [port_data["stored_data"]]!")
 				continue
 
-			var/val = port_data["stored_data"]
-			if((user || is_printer_template) && istext(val))
-				val = sanitize(val, MAX_MESSAGE_LEN)
-			port.set_input(val)
+			port.set_input(port_data["stored_data"])
 
 	return identifiers_to_circuit
 
