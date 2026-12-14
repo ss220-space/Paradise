@@ -1129,8 +1129,8 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	return TRUE
 
 /obj/item/paper/fire_act(exposed_temperature, exposed_volume)
-	. = ..()
 	clear_paper()
+	. = ..()
 	add_raw_text("<i>Heat-curled corners and sooty words offer little insight. Whatever was once written on this page has been rendered illegible through fire.</i>")
 
 // MARK: Paper datum

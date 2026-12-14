@@ -169,9 +169,9 @@
 	Должность: [assignment]<br>
 	Отпечатки пальцев: [fingerprint_hash]<br>
 	Группа крови: [blood_type]<br>
-	ДНК-хеш: [dna_hash]<br><br>
+	ДНК-хеш: [dna_hash]<br>[stamp_html]
 	<td align = center valign = top>Фото:<br><img src=[photo_front] height=80 width=80 border=4>
-	<img src=[photo_side] height=80 width=80 border=4></td></tr></table>[stamp_html]"}
+	<img src=[photo_side] height=80 width=80 border=4></td></tr></table>"}
 
 /// Returns the access list for this ID card.
 /obj/item/card/id/GetAccess()
@@ -274,7 +274,7 @@
 		var/stamp_class = stamp_details?["stamp_class"]
 		if(!stamp_class)
 			return ATTACK_CHAIN_PROCEED
-		stamp_html = "<br><span class='[stamp_class]' style='display:inline-block;'></span>"
+		stamp_html = "<div style='margin-top: -90px; pointer-events: none;'><span class='[stamp_class]' style='display:inline-block;'></span></div>"
 		stamped = TRUE
 		RebuildHTML()
 		playsound(src, pick(stamp.stamp_sounds), 50, vary = TRUE)
