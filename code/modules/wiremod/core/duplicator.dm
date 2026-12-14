@@ -140,7 +140,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	var/list/identifiers_to_circuit = list()
 	var/list/matched_builtin = list()
 	var/obj/machinery/r_n_d/circuit_imprinter/printer = linked_circuit_imprinter?.resolve()
-	var/is_admin_load = !user && !is_printer_template
+	var/is_admin_load = !user
 
 	for(var/identifier in components)
 		var/list/component_data = components[identifier]
@@ -169,7 +169,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 				continue
 
 		if(!component)
-			if(is_admin_load)
+			if(is_admin_load || is_printer_template)
 				component = load_component(type)
 			else
 				if(istype(type_template, /obj/item/circuit_component/variable))
@@ -198,7 +198,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
 		if(islist(component_data) && ("port_count" in component_data))
-			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, 20)
+			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, 24)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)
 
 		var/list/input_ports_data = component_data["input_ports_stored_data"]

@@ -407,7 +407,7 @@
 		if((identifier in builtin_ids) || !initial(template.removable) || (("removable" in component_data) && !component_data["removable"]))
 			continue
 		if(!istype(template, /obj/item/circuit_component/variable) && !LAZYACCESS(current_unlocked_designs, type))
-			var/comp_name = component_data["display_name"] || initial(template.display_name) || initial(template.name)
+			var/comp_name = html_encode(component_data["display_name"] || initial(template.display_name) || initial(template.name))
 			to_chat(user, span_warning("модуль «[comp_name]» не изучен в РнД!"))
 			return FALSE
 		total_size += initial(template.circuit_size)
