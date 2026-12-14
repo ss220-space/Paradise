@@ -41,17 +41,6 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		if(!printer)
 			LOG_ERROR(errors, "Привязанный принтер схем не найден!")
 			return
-	if(user || is_printer_template)
-		var/list/vars_data = general_data["variables"]
-		if(islist(vars_data))
-			if(length(vars_data) > 50)
-				LOG_ERROR(errors, "Превышен лимит переменных схемы (максимум 50)!")
-				return
-			for(var/var_entry in vars_data)
-				var/var_name = islist(var_entry) ? var_entry["name"] : var_entry
-				if(!istext(var_name) || length(var_name) > 32)
-					LOG_ERROR(errors, "Некорректное имя переменной в схеме!")
-					return
 
 	load_variables(general_data["variables"])
 
@@ -127,7 +116,10 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 				var/list/port_data = input_ports_data[port_name]
 				var/datum/port/input/port = component.find_input_port_by_name(port_name)
 				if(port)
-					port.set_input(port_data["stored_data"])
+					var/val = port_data["stored_data"]
+					if(istext(val) && port.datatype != PORT_TYPE_OPTION)
+						val = sanitize(val, MAX_MESSAGE_LEN)
+					port.set_input(val)
 		else
 			for(var/obj/item/circuit_component/existing as anything in removable_pool)
 				if(existing.type == type && existing.rel_x == component_data["rel_x"] && existing.rel_y == component_data["rel_y"])
@@ -235,7 +227,10 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 				LOG_ERROR(errors, "Port '[port_name]' not found on [component.type] when trying to set it to a value of [port_data["stored_data"]]!")
 				continue
 
-			port.set_input(port_data["stored_data"])
+			var/val = port_data["stored_data"]
+			if((user || is_printer_template) && istext(val) && port.datatype != PORT_TYPE_OPTION)
+				val = sanitize(val, MAX_MESSAGE_LEN)
+			port.set_input(val)
 
 	return identifiers_to_circuit
 

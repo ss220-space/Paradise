@@ -393,8 +393,12 @@
 	if(islist(ext_objects))
 		for(var/ext_id in ext_objects)
 			var/list/ext_data = ext_objects[ext_id]
-			if(islist(ext_data) && islist(ext_data["connected_components"]))
-				builtin_ids |= ext_data["connected_components"]
+			if(!islist(ext_data) || !islist(ext_data["connected_components"]))
+				continue
+			var/ext_type = text2path(ext_data["type"])
+			if(!ispath(ext_type, /atom/movable) || ispath(ext_type, /obj/item/circuit_component))
+				continue
+			builtin_ids |= ext_data["connected_components"]
 
 	var/total_size = 0
 	var/list/components = general_data["components"]
