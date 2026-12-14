@@ -9,24 +9,38 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 ))
 
 /// Loads a circuit based on json data at a location. Can also load usb connections, such as arrest consoles.
-/obj/item/integrated_circuit/proc/load_circuit_data(json_data, list/errors)
+/obj/item/integrated_circuit/proc/load_circuit_data(json_data, list/errors, mob/user)
 	var/list/general_data = json_decode(json_data)
 
 	if(!general_data)
 		LOG_ERROR(errors, "Invalid json format!")
 		return
 
+	if(user)
+		if(locked)
+			LOG_ERROR(errors, "Плата заблокирована!")
+			return
+		if(general_data["admin_only"])
+			LOG_ERROR(errors, "Нельзя импортировать административную схему!")
+			return
+		var/obj/machinery/r_n_d/circuit_imprinter/printer = linked_circuit_imprinter?.resolve()
+		if(!printer)
+			LOG_ERROR(errors, "Привязанный принтер схем не найден!")
+			return
+
 	load_variables(general_data["variables"])
 
-	admin_only = general_data["admin_only"]
+	if(!user || check_rights_for(user.client, R_VAREDIT))
+		admin_only = general_data["admin_only"]
 
 	if(general_data["display_name"])
 		set_display_name(general_data["display_name"])
 
 	var/list/circuit_data = general_data["components"]
-	var/list/identifiers_to_circuit = load_components(circuit_data, errors)
+	var/list/identifiers_to_circuit = load_components(circuit_data, errors, user)
 
-	load_external_objects(general_data["external_objects"], errors, identifiers_to_circuit)
+	if(!user || check_rights_for(user.client, R_VAREDIT))
+		load_external_objects(general_data["external_objects"], errors, identifiers_to_circuit)
 
 	for(var/identifier in identifiers_to_circuit)
 		var/obj/item/circuit_component/component = identifiers_to_circuit[identifier]
@@ -37,8 +51,12 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 	SEND_SIGNAL(src, COMSIG_CIRCUIT_POST_LOAD)
 
-/obj/item/integrated_circuit/proc/load_components(list/components, list/errors)
-	var/list/identifiers_to_circuit
+/obj/item/integrated_circuit/proc/load_components(list/components, list/errors, mob/user)
+	var/list/identifiers_to_circuit = list()
+	var/list/matched_builtin = list()
+	var/obj/machinery/r_n_d/circuit_imprinter/printer = linked_circuit_imprinter?.resolve()
+	var/is_admin_load = !user
+
 	for(var/identifier in components)
 		var/list/component_data = components[identifier]
 		var/type = text2path(component_data["type"])
@@ -46,7 +64,46 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 			LOG_ERROR(errors, "Invalid path for circuit component, expected [/obj/item/circuit_component], got [type]")
 			continue
 
-		var/obj/item/circuit_component/component = load_component(type)
+		var/obj/item/circuit_component/type_template = type
+		var/obj/item/circuit_component/component
+
+		if(!initial(type_template.removable))
+			for(var/obj/item/circuit_component/existing in attached_components)
+				if(!existing.removable && existing.type == type && !(existing in matched_builtin))
+					component = existing
+					matched_builtin += existing
+					break
+			if(!component && !is_admin_load)
+				LOG_ERROR(errors, "Отсутствует встроенный компонент оболочки: [initial(type_template.name)]")
+				continue
+
+		if(!component)
+			if(is_admin_load)
+				component = load_component(type)
+			else
+				if(istype(type_template, /obj/item/circuit_component/variable))
+					if(setter_and_getter_count >= max_setters_and_getters)
+						LOG_ERROR(errors, "Достигнут лимит компонентов получения/записи переменных")
+						continue
+					component = new type(src)
+					if(!add_component(component, user))
+						qdel(component)
+						LOG_ERROR(errors, "Не удалось установить компонент [initial(type_template.name)] (превышен лимит платы)")
+						continue
+					RegisterSignal(component, COMSIG_CIRCUIT_COMPONENT_REMOVED, PROC_REF(clear_setter_or_getter))
+					setter_and_getter_count++
+				else
+					if(!printer)
+						LOG_ERROR(errors, "Привязанный принтер схем потерян при печати [initial(type_template.name)]")
+						break
+					component = printer.print_component(type)
+					if(!component)
+						LOG_ERROR(errors, "Не удалось напечатать [initial(type_template.name)] (не изучено или не хватает материалов)")
+						continue
+					if(!add_component(component, user))
+						LOG_ERROR(errors, "Недостаточно места на плате для [initial(type_template.name)]")
+						continue
+
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)

@@ -26,6 +26,69 @@ export class IntegratedCircuit extends Component<
   currentAct: any = null;
   currentData: any = null;
 
+  pendingFileHandle: any = null;
+
+  fileInputRef: any = null;
+
+  handleExportClick = async () => {
+    const filename = `${this.currentData?.display_name || 'circuit'}.json`;
+    try {
+      if ('showSaveFilePicker' in window) {
+        this.pendingFileHandle = await (window as any).showSaveFilePicker({
+          suggestedName: filename,
+          types: [
+            {
+              description: 'JSON Circuit',
+              accept: { 'application/json': ['.json'] },
+            },
+          ],
+        });
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return;
+      }
+    }
+    this.currentAct?.('save_circuit');
+  };
+
+  writeExportedJson = async (jsonContent: string) => {
+    if (this.pendingFileHandle) {
+      const handle = this.pendingFileHandle;
+      this.pendingFileHandle = null;
+      const writable = await handle.createWritable();
+      await writable.write(jsonContent);
+      await writable.close();
+      return;
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(jsonContent).catch(() => {});
+    }
+  };
+
+  handleFileUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const content = e.target?.result;
+      if (typeof content === 'string' && this.currentAct) {
+        const chunkSize = 1000;
+        this.currentAct('load_circuit_start');
+        for (let i = 0; i < content.length; i += chunkSize) {
+          this.currentAct('load_circuit_chunk', {
+            chunk: content.slice(i, i + chunkSize),
+          });
+        }
+        this.currentAct('load_circuit_finish');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  };
+
   constructor(props: unknown) {
     super(props);
     this.state = {
@@ -403,6 +466,9 @@ export class IntegratedCircuit extends Component<
     const { act, data } = useBackend<IntegratedCircuitData>();
     this.currentAct = act;
     this.currentData = data;
+    if (data.export_json) {
+      this.writeExportedJson(data.export_json);
+    }
     const {
       components,
       display_name,
@@ -515,15 +581,31 @@ export class IntegratedCircuit extends Component<
                 onClick={() => act('toggle_grid_mode')}
               />
             </Stack.Item>
-            {!!is_admin && (
-              <Stack.Item>
-                <Button
-                  color="transparent"
-                  onClick={() => act('save_circuit')}
-                  icon="save"
-                />
-              </Stack.Item>
-            )}
+            <Stack.Item>
+              <Button
+                color="transparent"
+                tooltip="Экспортировать схему"
+                onClick={this.handleExportClick}
+                icon="save"
+              />
+            </Stack.Item>
+            <Stack.Item>
+              <input
+                ref={(el) => {
+                  this.fileInputRef = el;
+                }}
+                type="file"
+                accept=".json,application/json"
+                style={{ display: 'none' }}
+                onChange={this.handleFileUpload}
+              />
+              <Button
+                color="transparent"
+                tooltip="Импортировать схему"
+                onClick={() => this.fileInputRef?.click()}
+                icon="upload"
+              />
+            </Stack.Item>
           </Stack>
         }
       >

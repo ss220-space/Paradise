@@ -77,6 +77,7 @@ export interface IntegratedCircuitData {
   variables: Variables[];
   global_basic_types: string[];
   stored_designs: Record<string, string>;
+  export_json?: string;
 }
 
 export interface PortProps {

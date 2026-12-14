@@ -89,6 +89,9 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 	/// The current linked circuit imprinter. Lets you remotely print off circuit components and places them in the integrated circuit.
 	var/datum/weakref/linked_circuit_imprinter
 
+	var/export_payload
+	var/import_buffer = ""
+
 /obj/item/integrated_circuit/get_ru_names()
 	return alist(
 		NOMINATIVE = "интегральная схема",
@@ -386,6 +389,9 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 /obj/item/integrated_circuit/ui_data(mob/user)
 	. = list()
 	.["components"] = list()
+	if(export_payload)
+		.["export_json"] = export_payload
+		export_payload = null
 	for(var/obj/item/circuit_component/component as anything in attached_components)
 		if(component.circuit_flags & CIRCUIT_FLAG_HIDDEN)
 			.["components"] += null
@@ -694,7 +700,40 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			. = TRUE
 
 		if("save_circuit")
-			return attempt_save_to(usr.client)
+			if(admin_only && !check_rights_for(usr.client, R_VAREDIT))
+				return TRUE
+			export_payload = convert_to_json()
+			ui.send_update(force = TRUE)
+			. = TRUE
+
+		if("load_circuit_start")
+			import_buffer = ""
+			return TRUE
+
+		if("load_circuit_chunk")
+			if(islist(params) && istext(params["chunk"]))
+				import_buffer += params["chunk"]
+			return TRUE
+
+		if("load_circuit_finish")
+			if(locked && !check_rights_for(usr.client, R_VAREDIT))
+				import_buffer = ""
+				balloon_alert(usr, "плата заблокирована!")
+				return TRUE
+			var/txt = import_buffer
+			import_buffer = ""
+			if(!istext(txt) || !length(txt))
+				return TRUE
+			var/list/errors = list()
+			load_circuit_data(txt, errors, usr)
+			if(length(errors))
+				to_chat(usr, span_warning("<b>При импорте схемы возникли ошибки:</b>"))
+				for(var/error in errors)
+					to_chat(usr, span_warning(error))
+			else
+				balloon_alert(usr, "схема импортирована")
+			ui.send_update(force = TRUE)
+			. = TRUE
 
 		if("add_variable")
 			var/variable_identifier = trim(copytext(params["variable_name"], 1, PORT_MAX_NAME_LENGTH))
@@ -869,12 +908,12 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 /// Attempts to save a circuit to a given client
 /obj/item/integrated_circuit/proc/attempt_save_to(client/saver)
-	if(!check_rights_for(saver, R_VAREDIT))
+	if(admin_only && !check_rights_for(saver, R_VAREDIT))
 		return FALSE
-	var/temp_file = file("data/CircuitDownloadTempFile")
-	fdel(temp_file)
-	WRITE_FILE(temp_file, convert_to_json())
-	DIRECT_OUTPUT(saver, ftp(temp_file, "[display_name || "circuit"].json"))
+	var/mob/user = saver.mob
+	if(!user)
+		return FALSE
+	tgui_input_text(user, "Скопируйте текст схемы:", "Экспорт схемы", default = convert_to_json())
 	return TRUE
 
 /obj/item/integrated_circuit/admin

@@ -1,18 +1,21 @@
 /*///////////////Circuit Imprinter////////////////////////
+
 	Used to print new circuit boards (for computers and similar systems) and AI modules. Each circuit board pattern are stored in
-a /datum/desgin on the linked R&D console. You can then print them out in a fasion similar to a regular lathe. However, instead of
-using metal and glass, it uses glass and reagents (usually sulfuric acis).
+	a /datum/desgin on the linked R&D console. You can then print them out in a fasion similar to a regular lathe. However, instead of
+	using metal and glass, it uses glass and reagents (usually sulfuric acis).
 
 */
 /obj/machinery/r_n_d/circuit_imprinter
 	name = "circuit imprinter"
 	desc = "Оборудование, предназначенное для создания печатных плат \
-			на основе шаблонов для печати для последующей установки в различное оборудование. \
-			Управление происходит с помощью подключаемой консоли."
+		на основе шаблонов для печати для последующей установки в различное оборудование. \
+		Управление происходит с помощью подключаемой консоли."
 	icon_state = "circuit_imprinter"
 	base_icon_state = "circuit_imprinter"
 	container_type = OPENCONTAINER
 
+	var/export_payload
+	var/import_buffer = ""
 	///List of designs scanned and saved
 	var/list/scanned_designs
 	/// The current unlocked circuit component designs. Used by integrated circuits to print off circuit components remotely.
@@ -163,7 +166,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		if(panel_open)
 			balloon_alert(user, "панель открыта!")
 			return ATTACK_CHAIN_PROCEED_NO_AFTERATTACK
-		return ATTACK_CHAIN_PROCEED	// afterattack will handle this
+		return ..() // afterattack will handle this
 
 	if(is_circuit(tool))
 		circuit_iteract(user, tool)
@@ -182,8 +185,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		return
 
 	qdel(tool)
-	to_chat(user, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] перерабатывает [tool.declent_ru(ACCUSATIVE)] в [amount_inserted /  SHEET_VOLUME] единиц[DECL_U_Y_0(amount_inserted /  SHEET_VOLUME)] материала."))
-
+	to_chat(user, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] перерабатывает [tool.declent_ru(ACCUSATIVE)] в [amount_inserted / SHEET_VOLUME] ед. металла."))
 
 #define LINK_CIRCUIT "Привязать схему"
 #define SAVE_CIRCUIT "Сохранить схему"
@@ -198,6 +200,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		LINK_CIRCUIT = link_icon,
 		SAVE_CIRCUIT = save_icon,
 	)
+
 	var/choice = show_radial_menu(user, src, choices, custom_check = CALLBACK(src, PROC_REF(check_menu), user, circuit), require_near = TRUE)
 
 	if(!check_menu(user, circuit))
@@ -234,7 +237,6 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		return FALSE
 
 	var/obj/item/integrated_circuit/circuit
-
 	if(is_integrated_circuit(tool))
 		circuit = tool
 
@@ -288,7 +290,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		data["name"] = integrated_circuit.display_name
 
 		var/datum/design/integrated_circuit/circuit_design = new /datum/design/integrated_circuit
-		var/materials = list(MAT_GLASS = integrated_circuit.current_size * cost_per_component)
+		var/list/materials = list(MAT_GLASS = integrated_circuit.current_size * cost_per_component)
 		for(var/material_type in circuit_design.materials)
 			materials[material_type] += circuit_design.materials[material_type]
 
@@ -321,84 +323,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 
 	update_static_data_for_all_viewers()
 
-/obj/machinery/r_n_d/circuit_imprinter/proc/can_save_circuit_by_import(mob/living/user, list/data)
-	if(isnull(data) || !islist(data))
-		return FALSE
-	var/static/list/required_keys = list("dupe_data", "name", "Icon", "IconState", "desc")
-	for(var/key in required_keys)
-		if(!LAZYACCESS(data, key))
-			return FALSE
-	return TRUE
-
-#define MAX_COMPONENT_COUNT 200
-
-/obj/machinery/r_n_d/circuit_imprinter/proc/save_circuit_by_import(mob/living/user, list/data)
-	if(!can_save_circuit_by_import(user, data))
-		tgui_alert(user, "Невозможно сохранить схему!", "Ошибка импорта")
-		return
-
-	var/list/dupe_data = data["dupe_data"]
-	if(istext(dupe_data))
-		dupe_data = json_decode(dupe_data)
-
-	if(!islist(dupe_data) || !islist(dupe_data["components"]) || length(dupe_data["components"]) > MAX_COMPONENT_COUNT)
-		tgui_alert(user, "Некорректный формат данных схемы или превышен лимит компонентов!", "Ошибка импорта")
-		return
-
-	for(var/list/component_data as anything in scanned_designs)
-		if(component_data["name"] == data["name"])
-			to_chat(user, span_alert("Название занято!"))
-			return
-
-	var/current_size = 0
-
-	for(var/component_data, value in dupe_data["components"])
-		var/list/comp = value
-
-		if(!islist(comp))
-			if(!islist(component_data))
-				continue
-			comp = component_data
-
-		var/path = text2path(comp["type"])
-		if(!path || !ispath(path, /obj/item/circuit_component))
-			to_chat(user, span_alert("Неккоректные данные JSON!"))
-			return
-
-		var/obj/item/circuit_component/component_type = path
-
-		current_size += initial(component_type.circuit_size)
-
-	var/materials = list(MAT_GLASS = current_size * cost_per_component)
-
-	if(data["integrated_circuit"])
-		var/datum/design/integrated_circuit/circuit_design = new /datum/design/integrated_circuit
-		for(var/material_type, value in circuit_design.materials)
-			materials[material_type] += value
-		qdel(circuit_design)
-
-	data["materials"] = materials
-
-	var/obj/item/integrated_circuit/circuit = new /obj/item/integrated_circuit
-	data["Icon"] = circuit.icon
-	data["IconState"] = circuit.icon_state
-	qdel(circuit)
-
-	if(!length(data))
-		return
-
-	if(!data["name"])
-		to_chat(user, span_alert("Требуется название!"))
-		return
-
-	LAZYADD(scanned_designs, list(data))
-
-	to_chat(user, "Схема сохранена")
-	playsound(src, 'sound/machines/ping.ogg', 50)
-
-	update_static_data_for_all_viewers()
-
-#undef MAX_COMPONENT_COUNT
+#undef MAX_CHAR_IN_DESC
 
 /obj/machinery/r_n_d/circuit_imprinter/proc/print_module(list/design)
 	flick("[base_icon_state]_ani", src)
@@ -412,7 +337,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 		var/list/errors = list()
 		circuit.load_circuit_data(design["dupe_data"], errors)
 		if(length(errors))
-			stack_trace("Error loading user saved circuit [errors.Join(", ")].")
+			stack_trace("Error loading saved circuit [errors.Join(", ")].")
 		created_atom = circuit
 	else
 		var/obj/item/circuit_component/module/module = new(drop_location())
@@ -440,8 +365,82 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 	CALCULATE_SKILL_MOD(usr, PROTOLATHE_RESOURCE_MOD, skill_mod)
 	return materials.use_amount(design_materials, efficiency_coeff * skill_mod)
 
-/// Maximum number of characters in the name of the circuit
-#define MAX_CHAR_IN_NAME 30
+/obj/machinery/r_n_d/circuit_imprinter/proc/import_json_design(mob/user, json_text)
+	if(!linked_console)
+		balloon_alert(user, "не привязано к консоли!")
+		return FALSE
+
+	var/list/general_data = json_decode(json_text)
+	if(!islist(general_data) || !islist(general_data["components"]))
+		balloon_alert(user, "неверный формат JSON!")
+		return FALSE
+
+	if(general_data["admin_only"])
+		balloon_alert(user, "нельзя импортировать админ-схему!")
+		return FALSE
+
+	if(length(general_data["external_objects"]))
+		balloon_alert(user, "схемы с внешними объектами не поддерживаются!")
+		return FALSE
+
+	var/total_size = 0
+	var/list/components = general_data["components"]
+	for(var/identifier in components)
+		var/list/component_data = components[identifier]
+		if(!islist(component_data))
+			balloon_alert(user, "ошибка в структуре компонентов!")
+			return FALSE
+		var/type = text2path(component_data["type"])
+		if(!ispath(type, /obj/item/circuit_component))
+			balloon_alert(user, "неизвестный компонент в схеме!")
+			return FALSE
+		var/obj/item/circuit_component/template = type
+		if(!initial(template.removable))
+			balloon_alert(user, "схемы со встроенными модулями оболочек импортируются в саму оболочку!")
+			return FALSE
+		if(!istype(template, /obj/item/circuit_component/variable) && !LAZYACCESS(current_unlocked_designs, type))
+			var/comp_name = component_data["display_name"] || initial(template.display_name) || initial(template.name)
+			balloon_alert(user, "модуль «[comp_name]» не изучен в РнД!")
+			return FALSE
+		total_size += initial(template.circuit_size)
+
+	var/base_name = trim(copytext(sanitize(general_data["display_name"]), 1, 32))
+	if(!base_name)
+		base_name = "Импортированная схема"
+
+	var/design_name = base_name
+	var/suffix = 2
+	var/name_taken = TRUE
+	while(name_taken)
+		name_taken = FALSE
+		for(var/list/existing as anything in scanned_designs)
+			if(existing["name"] == design_name)
+				design_name = "[base_name] ([suffix])"
+				suffix++
+				name_taken = TRUE
+				break
+
+	var/datum/design/integrated_circuit/circuit_design = new /datum/design/integrated_circuit
+	var/list/materials = list(MAT_GLASS = total_size * cost_per_component)
+	for(var/material_type in circuit_design.materials)
+		materials[material_type] += circuit_design.materials[material_type]
+
+	var/obj/item/integrated_circuit/circuit_proto = /obj/item/integrated_circuit
+	var/list/data = list(
+		"dupe_data" = json_text,
+		"name" = design_name,
+		"desc" = "Импортированная схема пользователем \"[user]\".",
+		"materials" = materials,
+		"integrated_circuit" = TRUE,
+		"icon" = initial(circuit_proto.icon),
+		"IconState" = initial(circuit_proto.icon_state),
+	)
+
+	LAZYADD(scanned_designs, list(data))
+	balloon_alert(user, "схема импортирована")
+	playsound(src, 'sound/machines/ping.ogg', 50)
+	update_static_data_for_all_viewers()
+	return TRUE
 
 /obj/machinery/r_n_d/circuit_imprinter/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -466,78 +465,48 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 			if(design_id < 1 || design_id > length(scanned_designs))
 				return TRUE
 
-			var/list/design = list(LAZYACCESS(scanned_designs, design_id))
-
-			LAZYREMOVE(scanned_designs, design)
+			scanned_designs.Cut(design_id, design_id + 1)
+			if(!length(scanned_designs))
+				scanned_designs = null
 
 			update_static_data_for_all_viewers()
 
 		if("export")
-			var/mob/user = ui.user
-			tgui_alert(user, "Функция отключена до исправления по соображениям безопасности", "ВНИМАНИЕ!")
-			/*
 			var/design_id = text2num(params["designId"])
-
 			if(design_id < 1 || design_id > length(scanned_designs))
 				return TRUE
-
 			var/list/design = LAZYACCESS(scanned_designs, design_id)
-
-			var/list/data = list(
-				"dupe_data" = design["dupe_data"],
-				"name" = design["name"],
-				"desc" = design["desc"],
-				"integrated_circuit" = design["integrated_circuit"],
-				"Icon" = design["Icon"],
-				"IconState" = design["IconState"]
-			)
-
-			var/json_base64 = rustg_encode_base64(json_encode(data))
-
-			if(!json_base64)
-				tgui_alert(user, message = "Ошибка экспорта!", title = "Ошибка!")
-				return
-
-			tgui_input_text(user, "Скопируйте текст схемы:", "Экспорт схемы", default = json_base64)
-			*/
-
-		if("import")
-			var/mob/user = ui.user
-			tgui_alert(user, "Функция отключена до исправления по соображениям безопасности", "ВНИМАНИЕ!")
-			/*
-			var/json_base64 = params["import"]
-			if(!json_base64)
+			if(!design["integrated_circuit"])
+				balloon_alert(usr, "экспорт доступен только для схем!")
 				return TRUE
+			export_payload = design["dupe_data"]
+			return TRUE
 
-			json_base64 = replacetext(json_base64, "\n", "")
-			json_base64 = trim(json_base64)
+		if("import_start")
+			import_buffer = ""
+			return TRUE
 
-			var/decoded = rustg_decode_base64(json_base64)
-			if(!decoded)
-				tgui_alert(user, "Не удалось декодировать Base64!", "Ошибка импорта")
+		if("import_chunk")
+			if(islist(params) && istext(params["chunk"]))
+				import_buffer += params["chunk"]
+			return TRUE
+
+		if("import_finish")
+			var/txt = import_buffer
+			import_buffer = ""
+			if(!istext(txt) || !length(txt))
 				return TRUE
-
-			var/list/data = json_decode(decoded)
-			if(!islist(data))
-				tgui_alert(user, "Некорректный формат JSON!", "Ошибка импорта")
-				return TRUE
-
-			if(data["name"])
-				data["name"] = copytext(sanitize(data["name"]), 1, MAX_CHAR_IN_NAME)
-			if(data["desc"])
-				data["desc"] = copytext(sanitize(data["desc"]), 1, MAX_CHAR_IN_DESC)
-
-			save_circuit_by_import(user, data)
-			*/
+			import_json_design(usr, txt)
+			return TRUE
 
 	return TRUE
-
-#undef MAX_CHAR_IN_NAME
-#undef MAX_CHAR_IN_DESC
 
 /obj/machinery/r_n_d/circuit_imprinter/ui_data(mob/user)
 	var/list/data = list()
 	data["materials"] = materials.ui_data()
+	if(export_payload)
+		data["export_json"] = export_payload
+		export_payload = null
 	return data
 
 /obj/machinery/r_n_d/circuit_imprinter/ui_static_data(mob/user)
@@ -558,7 +527,7 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 			"desc" = design["desc"],
 			"cost" = cost,
 			"id" = "[index]",
-			"icon" = design["Icon"],
+			"icon" = design["icon"],
 			"IconState" = design["IconState"],
 			"categories" = list("/Saved Circuits"),
 		)
@@ -599,4 +568,3 @@ using metal and glass, it uses glass and reagents (usually sulfuric acis).
 
 	materials.retrieve_all()
 	default_deconstruction_crowbar(user, tool)
-
