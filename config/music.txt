@@ -5,25 +5,25 @@
 #### Classic SS13 Music
 
 ## Space Station 13 Music - Endless Space
-LOBBY_MUSIC https://www.youtube.com/watch?v=Ae2N5310MXE
+#LOBBY_MUSIC https://www.youtube.com/watch?v=Ae2N5310MXE
 
 ## Space Station 13 Music - Title1 (Flip-Flap)
-LOBBY_MUSIC https://www.youtube.com/watch?v=UaD4AiqYDyA
+#LOBBY_MUSIC https://www.youtube.com/watch?v=UaD4AiqYDyA
 
 ## Space Station 13 Music - Title3
-LOBBY_MUSIC https://www.youtube.com/watch?v=YKVmXn-Gv0M
+#LOBBY_MUSIC https://www.youtube.com/watch?v=YKVmXn-Gv0M
 
 ## Space Station 13 Music - THUNDERDOME (Sector11)
-LOBBY_MUSIC https://www.youtube.com/watch?v=-K3ztneTQuA
+#LOBBY_MUSIC https://www.youtube.com/watch?v=-K3ztneTQuA
 
 ## Space Station 13 Music - clown.wmv
-LOBBY_MUSIC https://www.youtube.com/watch?v=9whQIbNmu9s
+#LOBBY_MUSIC https://www.youtube.com/watch?v=9whQIbNmu9s
 
 ## Space Station 14 - Tin Tin On Moon Mark II
-LOBBY_MUSIC https://www.youtube.com/watch?v=d7hc_GrZP4Y
+#LOBBY_MUSIC https://www.youtube.com/watch?v=d7hc_GrZP4Y
 
 ## PILOTPRIEST - Tell Them Now
-LOBBY_MUSIC https://www.youtube.com/watch?v=r4aqBG20ruo
+#LOBBY_MUSIC https://www.youtube.com/watch?v=r4aqBG20ruo
 
 ## PILOTPRIEST - Origin One
 LOBBY_MUSIC https://pilotpriest.bandcamp.com/track/origin-one
@@ -31,6 +31,10 @@ LOBBY_MUSIC https://pilotpriest.bandcamp.com/track/origin-one
 ## PILOTPRIEST - Now Be The Light
 LOBBY_MUSIC https://pilotpriest.bandcamp.com/track/now-be-the-light-2
 
+#### Custom
+
+## joyful - chess (slowed) aka rat dance
+LOBBY_MUSIC https://soundcloud.com/joyful70705/chess-slowed
 
 #### Yogstation Music
 
