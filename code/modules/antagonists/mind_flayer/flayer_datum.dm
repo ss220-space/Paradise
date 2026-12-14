@@ -134,6 +134,16 @@
 		message = "zzt... [message]"
 	to_chat(user, span_userdanger("[message]"))
 
+/// Retracts every manifested weapon when the swarm is suppressed by an implant.
+/datum/antagonist/mindflayer/proc/retract_manifested_weapons()
+	var/mob/living/user = owner?.current
+	if(!user || QDELETED(user))
+		return
+	for(var/datum/action/cooldown/spell/flayer/weapon/weapon_power in powers)
+		var/obj/item/weapon_ref = weapon_power.weapon_ref
+		if(weapon_ref && (user.l_hand == weapon_ref || user.r_hand == weapon_ref))
+			weapon_power.retract(user)
+
 /datum/antagonist/mindflayer/proc/check_valid_harvest(mob/living/carbon/human/H)
 	if(!owner?.current || QDELETED(owner.current) || !H || QDELETED(H))
 		send_swarm_message("Что-то не так...")

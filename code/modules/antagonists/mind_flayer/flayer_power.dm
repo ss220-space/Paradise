@@ -23,6 +23,14 @@
 	/// Whether this power checks for nullification implant
 	var/checks_nullification = TRUE
 
+/// Blocks casting while the flayer is suppressed by a pacification implant.
+/datum/action/cooldown/spell/flayer/can_cast_spell(feedback = TRUE)
+	if(checks_nullification && owner && HAS_TRAIT(owner, TRAIT_MINDFLAYER_NULLIFIED))
+		if(feedback && flayer)
+			flayer.send_swarm_message("У нас нет на это энергии...")
+		return FALSE
+	return ..()
+
 /// Override level_spell to only increase level and cost, not reduce cooldown.
 /// Flayer uses swarm cost for upgrades, not cooldown reduction.
 /datum/action/cooldown/spell/flayer/level_spell(bypass_cap = FALSE)
@@ -58,6 +66,7 @@
 	desc = "Выберите, как мы усовершенствуем себя."
 	button_icon_state = "choose_module"
 	power_type = FLAYER_INNATE_POWER
+	checks_nullification = FALSE
 
 /datum/action/cooldown/spell/flayer/augment_menu/ui_state(mob/user)
 	return GLOB.always_state

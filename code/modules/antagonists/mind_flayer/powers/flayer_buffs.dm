@@ -4,6 +4,7 @@
 	desc = "Исцелите себя и снимите все оглушающие эффекты."
 	upgrade_info = "Увеличьте объём и длительность исцеления."
 	power_type = FLAYER_INNATE_POWER
+	checks_nullification = FALSE
 	button_icon_state = "quick_reboot"
 	spell_max_level = 4
 	cooldown_time = 20 SECONDS
