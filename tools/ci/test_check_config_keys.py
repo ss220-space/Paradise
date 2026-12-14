@@ -205,10 +205,15 @@ class SecretValues(unittest.TestCase):
         self.assertEqual(self.rule_failures(config), [("config.txt", n) for n in (8, 9, 10, 11)])
 
     def test_commented_prose_is_not_a_value(self):
-        self.assertEqual(self.rule_failures(ALL_KEYS + "## BETA: set in overrides.txt\n# The BETA password\n"), [])
+        self.assertEqual(self.rule_failures(ALL_KEYS + "## Set in overrides.txt (private).\n# The BETA password\n"), [])
+
+    def test_commented_secret_of_several_words_reported(self):
+        config = ALL_KEYS + "## BETA: correct horse battery\n# BETA: set in overrides.txt\n"
+        failures = self.rule_failures(config)
+        self.assertEqual(failures, [("config.txt", 8), ("config.txt", 9)])
 
     def test_loose_commented_secret_reported(self):
-        lines = ["## BETA: hunter2", "#BETA:\thunter2", "#  BETA hunter2", "#\tBETA hunter2", "# beta hunter2", "#BETA=hunter2", "#BETA:hunter2", "# @beta\thunter2", "#BETAhunter2", "## admin_hookx"]
+        lines = ["## BETA: hunter2", "#BETA:\thunter2", "#  BETA hunter2", "#\tBETA hunter2", "# beta hunter2", "#BETA=hunter2", "#BETA:hunter2", "# @beta\thunter2", "#@ BETA hunter2", "#BETAhunter2", "## admin_hookx"]
         config = ALL_KEYS + "".join(line + "\n" for line in lines)
         self.assertEqual(self.rule_failures(config), [("config.txt", 8 + n) for n in range(len(lines))])
 

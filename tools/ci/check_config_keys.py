@@ -34,10 +34,7 @@ SECRET_PLACEHOLDER = "CHANGEME"
 # `# KEY`, `## @KEY value`: an upper-case key, so prose such as `# hub is ...` is not one.
 COMMENTED_KEY = re.compile(r"^#+ ?@?([A-Z0-9_]+)(?:\s|$)")
 # Any word after the hashes, in any case, for the secret check: a commented-out secret may be written loosely.
-COMMENTED_WORD = re.compile(r"^#+\s*@?([A-Za-z0-9_]+)(.*)$")
-# `KEY: text` of several words after the hashes is prose about the key, such as `## KEY: set in overrides.txt`;
-# `KEY: word` may be a value.
-PROSE_AFTER_KEY = re.compile(r"^:\s+\S+\s+\S")
+COMMENTED_WORD = re.compile(r"^#+\s*@?\s*([A-Za-z0-9_]+)(.*)$")
 # A key safe to print; anything else may hold a value glued on with `=`, `:` or a tab.
 PRINTABLE_KEY = re.compile(r"^[a-z0-9_]+$")
 
@@ -185,7 +182,7 @@ def load_config(root):
                 if match:
                     commented.add(match.group(1).lower())
                 word = COMMENTED_WORD.match(text)
-                if word and not PROSE_AFTER_KEY.match(word.group(2)):
+                if word:
                     rest = word.group(2)
                     value = rest[1:].strip() if rest[:1] in ("=", ":") else rest.strip()
                     commented_values.append(KeyLine(filename, lineno, word.group(1).lower(), bool(value), value == SECRET_PLACEHOLDER))

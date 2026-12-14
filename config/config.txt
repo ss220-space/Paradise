@@ -176,7 +176,8 @@ PANIC_BUNKER_THRESHOLD 150
 ## Contact email, required to use the service. Leaving it unset disables IPINTEL.
 ## Default: empty
 #IPINTEL_EMAIL CHANGEME
-## IPINTEL_EMAIL: set in overrides.txt (private)
+## Set in overrides.txt (private).
+
 ## How long to save good matches (ipintel rate limits to 15 per minute and 500 per day. so this shouldn't be too low, getipintel.net suggests 6 hours, time is in hours) (Your ip will get banned if you go over 500 a day too many times)
 ## Default: 12
 #IPINTEL_SAVE_GOOD 12
@@ -195,7 +196,7 @@ PANIC_BUNKER_THRESHOLD 150
 ## URL to show to admins to provide more information about an IP address. Leave undefined for default.
 ## Default: https://iphub.info/?ip=
 #IPINTEL_DETAILSURL https://iphub.info/?ip=
-## IPINTEL_DETAILSURL: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## URL to use to link forum accounts. If not set, no link option will be offered.
 ## Default: empty
@@ -381,7 +382,7 @@ CONTINUOUS_ROUNDS
 ## Password used for authorizing external tools via world/Topic.
 ## Default: empty
 #COMMS_PASSWORD
-## COMMS_PASSWORD: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Expected round length, in deciseconds (72000 is 2 hours); event weights use it.
 ## Default: 72000
@@ -553,21 +554,21 @@ ENABLE_GAMEMODE_PLAYER_LIMIT
 ## DISCORD_ADMIN_WEBHOOK_URLS CHANGEME
 ## Default: empty
 #DISCORD_ADMIN_WEBHOOK_URLS
-## DISCORD_ADMIN_WEBHOOK_URLS: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Webhook URLs for the requests discord webhook. Separate multiple URLs with enter, like:
 ## DISCORD_REQUESTS_WEBHOOK_URLS CHANGEME
 ## DISCORD_REQUESTS_WEBHOOK_URLS CHANGEME
 ## Default: empty
 #DISCORD_REQUESTS_WEBHOOK_URLS
-## DISCORD_REQUESTS_WEBHOOK_URLS: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Webhook URLs for the mentor discord webhook. Separate multiple URLs with enter, like:
 ## DISCORD_MENTOR_WEBHOOK_URLS CHANGEME
 ## DISCORD_MENTOR_WEBHOOK_URLS CHANGEME
 ## Default: empty
 #DISCORD_MENTOR_WEBHOOK_URLS
-## DISCORD_MENTOR_WEBHOOK_URLS: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Uncomment to send all ahelps to discord. If the line is commented, only ahelps made when no admins are online will be forwarded
 ## Ahelps forwarded when staff are online will never have the role ping, regardless of the setting above
@@ -582,7 +583,7 @@ ENABLE_GAMEMODE_PLAYER_LIMIT
 ## Add a hash before the line below to disable the system
 ## Default: empty
 #CENTCOM_BAN_DB_URL https://centcom.melonmesa.com/ban/search/
-## CENTCOM_BAN_DB_URL: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 
 ## Uncomment to disable respawning by default.
@@ -632,19 +633,22 @@ ALLOW_HEAD_OF_DEPARTAMENTS_ASSIGN_CIVILIAN
 ## List of IP addresses (separated with space) to be ignored by the world/Topic rate limiting. Useful if you have other services
 ## Default: empty
 #TOPIC_FILTERING_WHITELIST 127.0.0.1
-## TOPIC_FILTERING_WHITELIST: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Silero Text-to-speech
 ## Default: empty
 #TTS_TOKEN_SILERO CHANGEME
-## TTS_TOKEN_SILERO: set in overrides.txt (private)
+## Set in overrides.txt (private).
+
 ## Default: empty
 #TTS_URL_SILERO https://example.com
-## TTS_URL_SILERO: set in overrides.txt (private)
+## Set in overrides.txt (private).
+
 ## Local TTS effects service (tools/tts_effects); the path is this server's --root name. Unset: effects run through ffmpeg in a shell.
 ## Default: empty
 #TTS_EFFECTS_URL http://127.0.0.1:5005/main
-## TTS_EFFECTS_URL: set in overrides.txt (private)
+## Set in overrides.txt (private).
+
 ## Default: off
 #TTS_ENABLED
 ## Default: off
@@ -729,10 +733,11 @@ ENABLE_MULTI_INSTANCE
 #ENABLE_INSTANCE_ANNOUNCE
 ## Default: empty
 #INSTANCE_ID paradise_main
-## INSTANCE_ID: set in overrides.txt (private)
+## Set in overrides.txt (private).
+
 ## Default: empty
 #INTERNAL_IP 127.0.0.1
-## INTERNAL_IP: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## REDIS
 ## Enable redis subsystem
@@ -741,7 +746,7 @@ ENABLE_MULTI_INSTANCE
 ## Redis connection string
 ## Default: redis://127.0.0.1/
 #REDIS_CONNSTRING CHANGEME
-## REDIS_CONNSTRING: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Assets can opt-in to caching their results into `cache/`.
 ## This is important, as preferences assets take upwards of 30 seconds (without sleeps) to collect.
@@ -765,7 +770,7 @@ ENABLE_MULTI_INSTANCE
 ## The default value assumes yt-dlp is in your system PATH
 ## Default: empty
 #INVOKE_YOUTUBEDL yt-dlp
-## INVOKE_YOUTUBEDL: set in overrides.txt (private)
+## Set in overrides.txt (private).
 
 ## Allows players to request internet sounds via the OOC "Заказать музыку" verb.
 ## Admins receive the request with a PLAY link that runs it through yt-dlp. Requires INVOKE_YOUTUBEDL.
