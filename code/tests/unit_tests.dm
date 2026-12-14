@@ -56,6 +56,7 @@
 #include "test_global_protect.dm"
 #include "test_greyscale_config.dm"
 #include "test_hard_delete_client_refs.dm"
+#include "test_http_log_redaction.dm"
 #include "test_http_request_options.dm"
 #include "test_human_serialize_equipment.dm"
 #include "test_init_sanity.dm"

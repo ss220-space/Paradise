@@ -431,6 +431,63 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	msg = "Edit"
 	return ..()
 
+/**
+ * Returns `text` with the value of each entry in `entry_types`, and each text item of a list entry, replaced by `[KEY]`.
+ * Matching ignores case: rust-g lowercases the scheme and host of a URL it quotes in an error. Longer values are
+ * replaced first, so a value that contains another one is not left partly visible, and an inserted `[KEY]` is never
+ * searched again, so a value that occurs in a key name doesn't show up as a mangled key.
+ * Callers pass only entries whose values the text can carry: masking any other value would tell whoever can put text in
+ * and read the result whether a guess is that value. For the same reason an admin proc call gets a constant.
+ */
+/datum/controller/configuration/proc/redact_secrets(text, list/entry_types)
+	if(!text)
+		return text
+	if(IsAdminAdvancedProcCall())
+		log_admin_private("[key_name(usr)] attempted to mask secret config values through a proc call")
+		return "\[REDACTED\]"
+	var/list/value_lengths = list()
+	var/list/value_keys = list()
+	for(var/entry_type in entry_types)
+		var/datum/config_entry/entry = entries_by_type[entry_type]
+		var/value = entry?.config_entry_value
+		var/list/values = islist(value) ? value : list(value)
+		for(var/item in values)
+			if(!istext(item) || !length(item))
+				continue
+			value_lengths[item] = length(item)
+			value_keys[item] = uppertext(entry.name)
+	if(!length(value_lengths))
+		return text
+	sortTim(value_lengths, GLOBAL_PROC_REF(cmp_numeric_dsc), associative = TRUE)
+	// Text pieces still to search, and masked pieces as list(KEY), which later values skip.
+	var/list/parts = list(text)
+	for(var/secret in value_lengths)
+		var/secret_length = length(secret)
+		var/list/next_parts = list()
+		for(var/part in parts)
+			if(!istext(part))
+				next_parts += list(part)
+				continue
+			var/piece_start = 1
+			var/found = findtext(part, secret)
+			while(found)
+				if(found > piece_start)
+					next_parts += copytext(part, piece_start, found)
+				next_parts += list(list(value_keys[secret]))
+				piece_start = found + secret_length
+				found = findtext(part, secret, piece_start)
+			if(piece_start <= length(part))
+				next_parts += copytext(part, piece_start)
+		parts = next_parts
+	var/list/masked = list()
+	for(var/part in parts)
+		if(istext(part))
+			masked += part
+		else
+			var/list/key = part
+			masked += "\[[key[1]]\]"
+	return jointext(masked, "")
+
 /datum/controller/configuration/proc/Get(entry_type)
 	var/datum/config_entry/E = entry_type
 	var/entry_is_abstract = initial(E.abstract_type) == entry_type
