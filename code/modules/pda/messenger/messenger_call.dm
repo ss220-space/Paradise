@@ -175,7 +175,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	var/accepted = FALSE
 	/// Whether this participant has silenced the incoming ring.
 	var/quiet = FALSE
-	/// Spatial sound for this invitation, automatically deleted when the clip ends.
+	/// Spatial sound that loops until this invitation ends or is silenced.
 	var/datum/weakref/ringtone
 
 /datum/increw_call_member/New(datum/increw_call/call_session, datum/messenger_account/profile, datum/data/pda/app/increw/device, accepted)
@@ -230,7 +230,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	if(token)
 		qdel(token)
 
-/// Starts a clip only after the previous one ends. The holder moves while the PDA stays in inventory.
+/// Keeps one looping sound on the holder, who moves while the PDA stays in inventory.
 /datum/increw_call_member/proc/ring()
 	if(device.pda.silent)
 		stop_ringtone()
@@ -243,7 +243,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 		duration = device.admin_call_ringtone_duration
 	else if(sound_file == GLOB.increw_call_ringtones[device.call_ringtone])
 		duration = GLOB.increw_call_ringtone_durations[device.call_ringtone]
-	var/datum/sound_token/token = playsoundtoken(user, sound_file, 45, INCREW_CALL_RING_RANGE, sound_length = duration)
+	var/datum/sound_token/token = new(user, sound_file, range = INCREW_CALL_RING_RANGE, volume = 45, sound_duration_override = duration, loop_playback = TRUE)
 	ringtone = WEAKREF(token)
 
 /// Plays a private call tone to the holder, respecting silent mode.
