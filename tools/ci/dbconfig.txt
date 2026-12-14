@@ -1,5 +1,6 @@
-# CI copies this file to config/overrides.txt: the test database settings only.
+# CI copies this file to config/overrides.txt: the test database settings, and extended rounds as before.
 # DB_VERSION comes from the tracked config/dbconfig.txt.
+DEFAULT_GAME_MODE extended
 SQL_ENABLED
 ADDRESS 127.0.0.1
 PORT 3306

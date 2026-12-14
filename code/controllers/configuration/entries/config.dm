@@ -721,6 +721,11 @@
 /// Whether demos are written, if not set demo SS never initializes
 /datum/config_entry/flag/demos_enabled
 
+/// The game mode a round starts with when no admin saved one in-game (`SAVED_GAME_MODE_FILE`): a mode's config tag, `secret` or `random`. An unknown value starts `extended`
+/datum/config_entry/string/default_game_mode
+	default = "extended"
+	lowercase = TRUE
+
 //Needs proper testing
 /datum/config_entry/keyed_list/probability
 	key_mode = KEY_MODE_TEXT

@@ -16,7 +16,6 @@ Thumbs.db
 *.pyc
 data/
 !data/logs/.keep
-!data/mode.txt
 cfg/
 tmp/
 /cache/**/*

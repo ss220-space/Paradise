@@ -15,6 +15,9 @@ PROTECT_ROLES_FROM_ANTAGONIST
 # Not including escaping/hijacking.
 TRAITOR_OBJECTIVES_AMOUNT 5
 
+## The game mode a round starts with: a mode's tag from the PROBABILITY lines below, secret or random. An admin can save another one in-game (kept in data/mode.txt, which wins at the next start). An unknown value starts extended. Default extended.
+DEFAULT_GAME_MODE secret
+
 ## probablities for game modes chosen in "secret" and "random" modes
 ##
 ## default probablity is 1, increase to make that mode more likely to be picked

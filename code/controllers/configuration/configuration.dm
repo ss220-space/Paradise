@@ -516,6 +516,10 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 /datum/controller/configuration/proc/DelayedMessageAdmins(text)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(message_admins), text), 0)
 
+/// Returns TRUE if `mode` can be the round's master mode: a loaded mode's config tag, `secret` or `random`.
+/datum/controller/configuration/proc/is_master_mode(mode)
+	return mode == "secret" || mode == "random" || (mode in modes)
+
 /datum/controller/configuration/proc/LoadModes()
 	gamemode_cache = typecacheof(/datum/game_mode, TRUE)
 	modes = list()

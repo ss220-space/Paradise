@@ -199,15 +199,32 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 		TgsReboot() // We did a normal reboot. Tell TGS we did a normal reboot.
 		..(0)
 
-/world/proc/load_mode()
-	var/list/Lines = world.file2list("data/mode.txt")
-	if(length(Lines))
-		if(Lines[1])
-			GLOB.master_mode = Lines[1]
-			add_game_logs("Saved mode is '[GLOB.master_mode]'")
+/**
+ * Sets the round's master mode: the one an admin saved in-game, else the `DEFAULT_GAME_MODE` config entry, else `extended`.
+ * A saved or configured mode that is no loaded mode's tag, `secret` or `random` is logged and skipped.
+ *
+ * Arguments:
+ * * saved_path - the file `save_mode()` writes to
+ */
+/world/proc/load_mode(saved_path = SAVED_GAME_MODE_FILE)
+	var/list/lines = world.file2list(saved_path)
+	var/saved_mode = length(lines) ? lowertext(trim(lines[1])) : null
+	if(saved_mode)
+		if(config.is_master_mode(saved_mode))
+			GLOB.master_mode = saved_mode
+			add_game_logs("Saved mode is '[saved_mode]'")
+			return
+		log_config("Ignoring the unknown game mode '[saved_mode]' saved in [saved_path]")
+	var/default_mode = CONFIG_GET(string/default_game_mode)
+	if(config.is_master_mode(default_mode))
+		GLOB.master_mode = default_mode
+		return
+	config.log_config_error("DEFAULT_GAME_MODE '[default_mode]' is not a game mode, secret or random; starting extended")
+	GLOB.master_mode = "extended"
 
-/world/proc/save_mode(the_mode)
-	var/F = file("data/mode.txt")
+/// Saves `the_mode` as the master mode the next rounds start with, over the `DEFAULT_GAME_MODE` config entry.
+/world/proc/save_mode(the_mode, saved_path = SAVED_GAME_MODE_FILE)
+	var/F = file(saved_path)
 	fdel(F)
 	F << the_mode
 

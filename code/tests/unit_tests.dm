@@ -61,6 +61,7 @@
 #include "test_item_onmob_sheets.dm"
 #include "test_leak_fixes.dm"
 #include "test_lighting_sheets.dm"
+#include "test_load_mode.dm"
 #include "test_log_folder_download.dm"
 #include "test_machine_type_lookups.dm"
 #include "test_map_templates.dm"
