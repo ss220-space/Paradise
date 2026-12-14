@@ -261,7 +261,16 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 		duration = device.admin_call_ringtone_duration
 	else if(sound_file == GLOB.increw_call_ringtones[device.call_ringtone])
 		duration = GLOB.increw_call_ringtone_durations[device.call_ringtone]
-	var/datum/sound_token/token = new(device.pda, sound_file, range = INCREW_CALL_RING_RANGE, volume = get_ring_volume(), sound_duration_override = duration, loop_playback = TRUE)
+	var/datum/sound_token/token = new(
+		device.pda,
+		sound_file,
+		range = INCREW_CALL_RING_RANGE,
+		volume = get_ring_volume(),
+		falloff_distance = INCREW_CALL_RING_FULL_RANGE,
+		falloff_exponent = INCREW_CALL_RING_FALLOFF_EXPONENT,
+		sound_duration_override = duration,
+		loop_playback = TRUE,
+	)
 	var/static/list/container_signals = list(COMSIG_MOVABLE_MOVED = TYPE_PROC_REF(/datum/sound_token, source_moved))
 	token.AddComponent(/datum/component/connect_containers, device.pda, container_signals)
 	ringtone = WEAKREF(token)
