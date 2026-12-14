@@ -68,6 +68,7 @@ export const ComponentPrinter = (props) => {
   }, [export_data?.id]);
 
   const handleExportClick = async (design: Design) => {
+    pendingHandleRef.current = null;
     const filename = `${design.name || 'circuit'}.json`;
     try {
       if ('showSaveFilePicker' in window) {
@@ -82,6 +83,7 @@ export const ComponentPrinter = (props) => {
         });
       }
     } catch (err: any) {
+      pendingHandleRef.current = null;
       if (err?.name === 'AbortError') {
         return;
       }
@@ -100,6 +102,9 @@ export const ComponentPrinter = (props) => {
       if (typeof content === 'string') {
         const chunkSize = 400;
         const total = Math.max(1, Math.ceil(content.length / chunkSize));
+        if (total > 150) {
+          return;
+        }
         for (let i = 0; i < total; i++) {
           if (i > 0) {
             await new Promise((r) => setTimeout(r, 50));

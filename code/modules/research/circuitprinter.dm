@@ -373,20 +373,34 @@
 /// Validates decoded circuit JSON data and adds it as a printable design to scanned_designs.
 /obj/machinery/r_n_d/circuit_imprinter/proc/import_json_design(mob/user, json_text)
 	if(!linked_console)
-		to_chat(user, span_warning("не привязано к консоли!"))
+		to_chat(user, span_warning("Не привязано к консоли!"))
 		return FALSE
+
 	if(length(scanned_designs) >= 30)
 		to_chat(user, span_warning("В памяти принтера достигнут лимит сохранённых схем (30)!"))
 		return FALSE
 
-	var/list/general_data = json_decode(json_text)
+	var/list/general_data
+	try
+		general_data = json_decode(json_text)
+	catch()
+		general_data = null
+
 	if(!islist(general_data) || !islist(general_data["components"]))
-		to_chat(user, span_warning("неверный формат JSON!"))
+		to_chat(user, span_warning("Неверный формат JSON!"))
 		return FALSE
 
 	if(general_data["admin_only"])
-		to_chat(user, span_warning("нельзя импортировать админ-схему!"))
+		to_chat(user, span_warning("Нельзя импортировать админ-схему!"))
 		return FALSE
+
+	var/list/vars_data = general_data["variables"]
+	if(islist(vars_data))
+		for(var/var_entry in vars_data)
+			var/var_type = islist(var_entry) ? var_entry["datatype"] : null
+			if(var_type && !(var_type in GLOB.wiremod_fundamental_types))
+				to_chat(user, span_warning("Неизвестный тип переменной в схеме!"))
+				return FALSE
 
 	var/list/builtin_ids = list()
 	var/list/ext_objects = general_data["external_objects"]
@@ -417,7 +431,7 @@
 		var/obj/item/circuit_component/template = type
 		if((identifier in builtin_ids) || !initial(template.removable) || (("removable" in component_data) && !component_data["removable"]))
 			continue
-		if(!istype(template, /obj/item/circuit_component/variable) && !LAZYACCESS(current_unlocked_designs, type))
+		if(!ispath(type, /obj/item/circuit_component/variable) && !LAZYACCESS(current_unlocked_designs, type))
 			var/comp_name = html_encode(component_data["display_name"] || initial(template.display_name) || initial(template.name))
 			to_chat(user, span_warning("модуль «[comp_name]» не изучен в РнД!"))
 			return FALSE
@@ -545,6 +559,7 @@
 			"name" = export_payload["name"],
 			"json" = export_payload["json"],
 		)
+		export_payload = null
 	return data
 
 /obj/machinery/r_n_d/circuit_imprinter/ui_static_data(mob/user)

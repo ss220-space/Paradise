@@ -22,9 +22,12 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 			builtin_ids |= ext_data["connected_components"]
 	return builtin_ids
 
-/// Loads a circuit based on json data at a location. Can also load usb connections, such as arrest consoles.
 /obj/item/integrated_circuit/proc/load_circuit_data(json_data, list/errors, mob/user, is_printer_template = FALSE)
-	var/list/general_data = json_decode(json_data)
+	var/list/general_data
+	try
+		general_data = json_decode(json_data)
+	catch()
+		general_data = null
 
 	if(!islist(general_data) || (!isnull(general_data["components"]) && !islist(general_data["components"])))
 		LOG_ERROR(errors, "Invalid json format!")
@@ -44,7 +47,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 	load_variables(general_data["variables"])
 
-	if(!user)
+	if(!user && !is_printer_template)
 		admin_only = general_data["admin_only"]
 
 	if(general_data["display_name"])
@@ -73,11 +76,14 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 	SEND_SIGNAL(src, COMSIG_CIRCUIT_POST_LOAD)
 
-/// Matches and wires unremovable shell components using saved JSON after the circuit is inserted into a shell.
 /obj/item/integrated_circuit/proc/apply_pending_shell_connections()
 	if(!pending_shell_json)
 		return
-	var/list/general_data = json_decode(pending_shell_json)
+	var/list/general_data
+	try
+		general_data = json_decode(pending_shell_json)
+	catch()
+		general_data = null
 	if(!islist(general_data) || !islist(general_data["components"]))
 		pending_shell_json = null
 		return
@@ -120,7 +126,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 				if(port)
 					var/val = port_data["stored_data"]
 					if(istext(val) && port.datatype != PORT_TYPE_OPTION)
-						val = sanitize(val, MAX_MESSAGE_LEN)
+						val = copytext(sanitize(val), 1, MAX_MESSAGE_LEN)
 					port.set_input(val)
 			LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		else
@@ -157,7 +163,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 	var/list/identifiers_to_circuit = list()
 	var/list/matched_builtin = list()
 	var/obj/machinery/r_n_d/circuit_imprinter/printer = linked_circuit_imprinter?.resolve()
-	var/is_admin_load = !user
+	var/is_admin_load = !user && !is_printer_template
 
 	for(var/identifier in components)
 		var/list/component_data = components[identifier]
@@ -166,7 +172,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 			LOG_ERROR(errors, "Invalid path for circuit component, expected [/obj/item/circuit_component], got [type]")
 			continue
 
-		if((user || is_printer_template) && ispath(type, /obj/item/circuit_component/module))
+		if(user && ispath(type, /obj/item/circuit_component/module))
 			LOG_ERROR(errors, "Вложенные модули-схемы не поддерживаются при импорте!")
 			continue
 
@@ -174,7 +180,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		var/obj/item/circuit_component/component
 
 		var/is_builtin = (identifier in builtin_ids) || !initial(type_template.removable) || (("removable" in component_data) && !component_data["removable"])
-		if(is_builtin)
+		if(is_builtin && !is_admin_load)
 			for(var/obj/item/circuit_component/existing in attached_components)
 				if(!existing.removable && existing.type == type && !(existing in matched_builtin))
 					component = existing
@@ -188,29 +194,29 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 		if(!component)
 			if(is_admin_load || is_printer_template)
 				component = load_component(type)
+			else if(ispath(type, /obj/item/circuit_component/variable))
+				if(setter_and_getter_count >= max_setters_and_getters)
+					LOG_ERROR(errors, "Достигнут лимит компонентов получения/записи переменных")
+					continue
+				component = new type(src)
+				if(!add_component_manually(component, user))
+					qdel(component)
+					LOG_ERROR(errors, "Не удалось установить компонент [initial(type_template.name)] (превышен лимит платы)")
+					continue
+				RegisterSignal(component, COMSIG_CIRCUIT_COMPONENT_REMOVED, PROC_REF(clear_setter_or_getter))
+				setter_and_getter_count++
 			else
-				if(istype(type_template, /obj/item/circuit_component/variable))
-					if(setter_and_getter_count >= max_setters_and_getters)
-						LOG_ERROR(errors, "Достигнут лимит компонентов получения/записи переменных")
-						continue
-					component = new type(src)
-					if(!add_component(component, user))
-						qdel(component)
-						LOG_ERROR(errors, "Не удалось установить компонент [initial(type_template.name)] (превышен лимит платы)")
-						continue
-					RegisterSignal(component, COMSIG_CIRCUIT_COMPONENT_REMOVED, PROC_REF(clear_setter_or_getter))
-					setter_and_getter_count++
-				else
-					if(!printer)
-						LOG_ERROR(errors, "Привязанный принтер схем потерян при печати [initial(type_template.name)]")
-						break
-					component = printer.print_component(type)
-					if(!component)
-						LOG_ERROR(errors, "Не удалось напечатать [initial(type_template.name)] (не изучено или не хватает материалов)")
-						continue
-					if(!add_component(component, user))
-						LOG_ERROR(errors, "Недостаточно места на плате для [initial(type_template.name)]")
-						continue
+				if(!printer)
+					LOG_ERROR(errors, "Привязанный принтер схем потерян при печати [initial(type_template.name)]")
+					break
+				component = printer.print_component(type)
+				if(!component)
+					LOG_ERROR(errors, "Не удалось напечатать [initial(type_template.name)] (не изучено или не хватает материалов)")
+					continue
+				if((SEND_SIGNAL(src, COMSIG_CIRCUIT_ADD_COMPONENT_MANUALLY, component, user) & COMPONENT_CANCEL_ADD_COMPONENT) || !add_component(component))
+					qdel(component)
+					LOG_ERROR(errors, "Недостаточно места на плате или в оболочке для [initial(type_template.name)]")
+					continue
 
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
@@ -218,7 +224,8 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 			component.rel_x = clamp(text2num(component.rel_x) || 0, -COMPONENT_MAX_POS, COMPONENT_MAX_POS)
 			component.rel_y = clamp(text2num(component.rel_y) || 0, -COMPONENT_MAX_POS, COMPONENT_MAX_POS)
 		if(islist(component_data) && ("port_count" in component_data))
-			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, MAX_BITFIELD_SIZE)
+			var/max_ports = isnum(component.vars["maximum_amount"]) ? component.vars["maximum_amount"] : MAX_BITFIELD_SIZE
+			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, max_ports)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)
 
 		var/list/input_ports_data = component_data["input_ports_stored_data"]
@@ -236,7 +243,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 			var/val = port_data["stored_data"]
 			if((user || is_printer_template) && istext(val) && port.datatype != PORT_TYPE_OPTION)
-				val = sanitize(val, MAX_MESSAGE_LEN)
+				val = copytext(sanitize(val), 1, MAX_MESSAGE_LEN)
 			port.set_input(val)
 
 	return identifiers_to_circuit

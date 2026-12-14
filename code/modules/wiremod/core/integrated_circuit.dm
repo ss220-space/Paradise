@@ -341,6 +341,8 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 	if(shell)
 		to_add.register_shell(shell)
+	if(pending_shell_json)
+		apply_pending_shell_connections()
 	return TRUE
 
 /**
@@ -406,6 +408,7 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			"name" = export_payload["name"],
 			"json" = export_payload["json"],
 		)
+		export_payload = null
 	for(var/obj/item/circuit_component/component as anything in attached_components)
 		if(component.circuit_flags & CIRCUIT_FLAG_HIDDEN)
 			.["components"] += null
@@ -945,7 +948,7 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 	var/mob/user = saver.mob
 	if(!user)
 		return FALSE
-	tgui_input_text(user, "Скопируйте текст схемы:", "Экспорт схемы", default = convert_to_json())
+	tgui_input_text(user, "Скопируйте текст схемы:", "Экспорт схемы", default = convert_to_json(), max_length = INFINITY)
 	return TRUE
 
 /obj/item/integrated_circuit/admin

@@ -36,6 +36,7 @@ export class IntegratedCircuit extends Component<
       this.currentAct?.('save_circuit');
       return;
     }
+    this.pendingFileHandle = null;
     const filename = `${rawName}.json`;
     try {
       if ('showSaveFilePicker' in window) {
@@ -50,6 +51,7 @@ export class IntegratedCircuit extends Component<
         });
       }
     } catch (err: any) {
+      this.pendingFileHandle = null;
       if (err?.name === 'AbortError') {
         return;
       }
@@ -82,6 +84,9 @@ export class IntegratedCircuit extends Component<
       if (typeof content === 'string' && this.currentAct) {
         const chunkSize = 400;
         const total = Math.max(1, Math.ceil(content.length / chunkSize));
+        if (total > 150) {
+          return;
+        }
         for (let i = 0; i < total; i++) {
           if (i > 0) {
             await new Promise((r) => setTimeout(r, 50));
