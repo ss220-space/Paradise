@@ -370,6 +370,7 @@
 	CALCULATE_SKILL_MOD(usr, PROTOLATHE_RESOURCE_MOD, skill_mod)
 	return materials.use_amount(design_materials, efficiency_coeff * skill_mod)
 
+/// Validates decoded circuit JSON data and adds it as a printable design to scanned_designs.
 /obj/machinery/r_n_d/circuit_imprinter/proc/import_json_design(mob/user, json_text)
 	if(!linked_console)
 		to_chat(user, span_warning("не привязано к консоли!"))
@@ -522,6 +523,11 @@
 			return TRUE
 
 	return TRUE
+
+/obj/machinery/r_n_d/circuit_imprinter/ui_close(mob/user)
+	. = ..()
+	if(user?.ckey)
+		LAZYREMOVE(import_buffers_by_ckey, user.ckey)
 
 /obj/machinery/r_n_d/circuit_imprinter/ui_data(mob/user)
 	var/list/data = list()

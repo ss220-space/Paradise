@@ -69,6 +69,7 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 	SEND_SIGNAL(src, COMSIG_CIRCUIT_POST_LOAD)
 
+/// Matches and wires unremovable shell components using saved JSON after the circuit is inserted into a shell.
 /obj/item/integrated_circuit/proc/apply_pending_shell_connections()
 	if(!pending_shell_json)
 		return
@@ -104,12 +105,17 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 			if(!component)
 				return
 			component.load_data_from_list(component_data)
+			component.rel_x = clamp(text2num(component.rel_x) || 0, -5000, 5000)
+			component.rel_y = clamp(text2num(component.rel_y) || 0, -5000, 5000)
 			var/list/input_ports_data = component_data["input_ports_stored_data"]
 			for(var/port_name in input_ports_data)
 				var/list/port_data = input_ports_data[port_name]
 				var/datum/port/input/port = component.find_input_port_by_name(port_name)
 				if(port)
-					port.set_input(port_data["stored_data"])
+					var/val = port_data["stored_data"]
+					if(istext(val))
+						val = sanitize(val, MAX_MESSAGE_LEN)
+					port.set_input(val)
 		else
 			for(var/obj/item/circuit_component/existing as anything in removable_pool)
 				if(existing.type == type && existing.rel_x == component_data["rel_x"] && existing.rel_y == component_data["rel_y"])
@@ -197,6 +203,9 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 
 		LAZYADDASSOC(identifiers_to_circuit, identifier, component)
 		component.load_data_from_list(component_data)
+		if(user || is_printer_template)
+			component.rel_x = clamp(text2num(component.rel_x) || 0, -5000, 5000)
+			component.rel_y = clamp(text2num(component.rel_y) || 0, -5000, 5000)
 		if(islist(component_data) && ("port_count" in component_data))
 			component_data["port_count"] = clamp(text2num(component_data["port_count"]), 0, MAX_BITFIELD_SIZE)
 		SEND_SIGNAL(component, COMSIG_CIRCUIT_COMPONENT_LOAD_DATA, component_data)
@@ -214,7 +223,10 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 				LOG_ERROR(errors, "Port '[port_name]' not found on [component.type] when trying to set it to a value of [port_data["stored_data"]]!")
 				continue
 
-			port.set_input(port_data["stored_data"])
+			var/val = port_data["stored_data"]
+			if((user || is_printer_template) && istext(val))
+				val = sanitize(val, MAX_MESSAGE_LEN)
+			port.set_input(val)
 
 	return identifiers_to_circuit
 

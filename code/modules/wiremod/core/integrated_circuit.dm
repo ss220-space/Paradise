@@ -875,6 +875,11 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 
 #undef WITHIN_RANGE
 
+/obj/item/integrated_circuit/ui_close(mob/user)
+	. = ..()
+	if(user?.ckey)
+		LAZYREMOVE(import_buffers_by_ckey, user.ckey)
+
 /obj/item/integrated_circuit/balloon_alert(mob/viewer, text)
 	if(!shell)
 		return ..()
