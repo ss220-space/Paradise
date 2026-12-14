@@ -176,6 +176,29 @@ class UnknownKeys(unittest.TestCase):
     def test_directives_are_not_keys(self):
         self.assertEqual(self.rule_failures("$reset ALPHA\n$RESET BETA\n"), [])
 
+    def test_unknown_directive_reported(self):
+        self.assertEqual(self.rule_failures("$inclde other.txt\n@$bogus\n$\n"), [("config.txt", 8), ("config.txt", 9), ("config.txt", 10)])
+
+    def test_reset_of_unknown_key_reported(self):
+        self.assertEqual(self.rule_failures("$reset BOGUS\n$reset\n$reset ALPHA\n"), [("config.txt", 8), ("config.txt", 9)])
+
+    def test_directive_messages(self):
+        failures = Tree(self, config={"config/config.txt": ALL_KEYS + "$inclde other.txt\n$reset BOGUS\n$reset\n"}).check()
+        self.assertEqual([f.message for f in failures], [
+            "$INCLDE is not a config directive; the loader knows $include and $reset",
+            "$reset of BOGUS, which is not a config entry; the loader skips the line",
+            "$reset without a config key",
+        ])
+
+    def test_directive_names_only_printable_keys(self):
+        lines = "$reset hunter2!\n$s3cr3t!x\n$reset betahunter2\n$betahunter2\n"
+        failures = Tree(self, config={"config/config.txt": ALL_KEYS + lines}).check()
+        unknown = [f for f in failures if f.rule == check_config_keys.RULE_UNKNOWN]
+        self.assertEqual(len(unknown), 4)
+        for failure in unknown:
+            self.assertNotIn("hunter2", failure.message.lower())
+            self.assertNotIn("s3cr3t", failure.message.lower())
+
     def test_line_numbers_count_newlines_only(self):
         self.assertEqual(self.rule_failures("# page\x0cbreak\nBOGUS\n"), [("config.txt", 9)])
 

@@ -4,7 +4,8 @@ Run from the repo root: python tools/ci/check_config_keys.py [config/config.txt]
 
 The files checked are the root config file and its `$include` chain, read the way
 `/datum/controller/configuration/proc/LoadEntries` reads them. Rules:
-1. Every active key line names a config entry the game defines.
+1. Every active key line names a config entry the game defines; a `$` line is `$include` or a
+   `$reset` of such an entry.
 2. A secret entry (`protection` has `CONFIG_ENTRY_SECRET`) has no value on an active line,
    and a commented-out line shows at most the placeholder `CHANGEME`.
 3. Every non-abstract config entry appears in these files, active or commented out.
@@ -159,12 +160,15 @@ class KeyLine:
 def load_config(root):
     """Reads `root` and its `$include` chain.
 
-    Returns (active key lines, commented-out keys, commented-out lines that may hold a value, failures).
+    Returns (active key lines, commented-out keys, commented-out lines that may hold a value,
+    `$reset` lines with the key they reset, lines of unknown `$` directives with the name after `$`, failures).
     """
     root_dir = os.path.dirname(root) or "."
     active = []
     commented = set()
     commented_values = []
+    resets = []
+    unknown_directives = []
     failures = []
     visited = set()
 
@@ -197,7 +201,11 @@ def load_config(root):
             if key == "$include":
                 include(filename, lineno, value)
                 continue
+            if key == "$reset":
+                resets.append(KeyLine(filename, lineno, value.lower(), bool(value)))
+                continue
             if key.startswith("$"):
+                unknown_directives.append(KeyLine(filename, lineno, key[1:], bool(value)))
                 continue
             active.append(KeyLine(filename, lineno, key, bool(value)))
 
@@ -217,19 +225,45 @@ def load_config(root):
         load(target)
 
     load(root)
-    return active, commented, commented_values, failures
+    return active, commented, commented_values, resets, unknown_directives, failures
+
+
+def hidden_entry_prefix(key, entries):
+    """Returns the hidden entry whose name `key` starts with but is longer than, or None: such a key may carry a value."""
+    return next((name for name, candidates in entries.items()
+        if key.startswith(name) and key != name and any(entry.hidden for entry in candidates)), None)
+
+
+def printable_name(key, entries):
+    """Returns `key` upper-cased for a message, or None when it may carry a value."""
+    if not PRINTABLE_KEY.match(key) or hidden_entry_prefix(key, entries):
+        return None
+    return key.upper()
 
 
 def check(root, code_dir):
     if not os.path.isfile(root):
         return [Failure(root, 0, RULE_INCLUDE, "root config file does not exist")]
     entries = parse_entries(code_dir)
-    active, commented, commented_values, failures = load_config(root)
+    active, commented, commented_values, resets, unknown_directives, failures = load_config(root)
+    for line in unknown_directives:
+        name = printable_name(line.key, entries)
+        directive = f"${name}" if name else "this $ directive"
+        failures.append(Failure(line.filename, line.lineno, RULE_UNKNOWN,
+            f"{directive} is not a config directive; the loader knows $include and $reset"))
+    for line in resets:
+        if line.key in entries:
+            continue
+        if not line.has_value:
+            message = "$reset without a config key"
+        else:
+            name = printable_name(line.key, entries)
+            message = f"$reset of {name or 'a value'}, which is not a config entry; the loader skips the line"
+        failures.append(Failure(line.filename, line.lineno, RULE_UNKNOWN, message))
     for line in active:
         found = entries.get(line.key)
         if not found:
-            hidden_prefix = next((name for name, candidates in entries.items()
-                if line.key.startswith(name) and any(entry.hidden for entry in candidates)), None)
+            hidden_prefix = hidden_entry_prefix(line.key, entries)
             if hidden_prefix:
                 message = (f"unknown key that starts with the hidden config entry {hidden_prefix.upper()}; "
                     "if it is that entry, put a space before its value")
