@@ -96,6 +96,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 /datum/increw_call/proc/accept(datum/increw_call_member/member)
 	if(member.accepted || world.time >= ring_until)
 		return FALSE
+	member.stop_ringtone()
 	member.accepted = TRUE
 	member.quiet = FALSE
 	member.device.refresh_alert(member.profile)
@@ -119,6 +120,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	if(!chat.is_group)
 		return remove_member(profile)
 
+	member.stop_ringtone()
 	member.quiet = TRUE
 	member.device.refresh_alert(profile)
 	return TRUE
@@ -133,7 +135,7 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 			if(QDELETED(src))
 				return
 		else if(!member.accepted && !member.quiet)
-			member.play_tone(member.device.get_call_ringtone_sound(), audible_nearby = TRUE)
+			member.ring()
 		else if(member.accepted && !active)
 			member.play_tone('sound/machines/twobeep.ogg')
 	ring_timer = addtimer(CALLBACK(src, PROC_REF(ring)), INCREW_CALL_RING_INTERVAL, TIMER_STOPPABLE)
@@ -173,6 +175,8 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	var/accepted = FALSE
 	/// Whether this participant has silenced the incoming ring.
 	var/quiet = FALSE
+	/// Spatial sound for this invitation, automatically deleted when the clip ends.
+	var/datum/weakref/ringtone
 
 /datum/increw_call_member/New(datum/increw_call/call_session, datum/messenger_account/profile, datum/data/pda/app/increw/device, accepted)
 	src.call_session = call_session
@@ -180,11 +184,14 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	src.device = device
 	src.accepted = accepted
 	user = device.pda.loc
+	if(!accepted)
+		RegisterSignal(device.pda, COMSIG_MOVABLE_MOVED, PROC_REF(on_pda_moved))
 	return ..()
 
 /datum/increw_call_member/Destroy()
+	stop_ringtone()
 	if(device.pda)
-		UnregisterSignal(device.pda, COMSIG_MOVABLE_HEAR)
+		UnregisterSignal(device.pda, list(COMSIG_MOVABLE_HEAR, COMSIG_MOVABLE_MOVED))
 	QDEL_NULL(radio)
 	if(device.call_member == src)
 		device.call_member = null
@@ -210,19 +217,38 @@ GLOBAL_LIST_EMPTY(increw_call_frequencies)
 	to_chat(user, span_notice("InCrew: [caller_name] вызывает вас в \"[chat_name]\". Откройте InCrew, чтобы ответить."))
 	device.refresh_alert(profile)
 
-/// Plays a call tone to the holder or around the PDA, respecting silent mode.
-/datum/increw_call_member/proc/play_tone(sound_file, audible_nearby = FALSE)
-	if(!is_available() || device.pda.silent)
+/// Ends a pending invitation as soon as the PDA leaves its holder.
+/datum/increw_call_member/proc/on_pda_moved(obj/item/pda/source)
+	SIGNAL_HANDLER
+	if(!accepted && source.loc != user)
+		call_session.remove_member(profile)
+
+/// Stops playback for every listener of this invitation.
+/datum/increw_call_member/proc/stop_ringtone()
+	var/datum/sound_token/token = ringtone?.resolve()
+	ringtone = null
+	if(token)
+		qdel(token)
+
+/// Starts a clip only after the previous one ends. The holder moves while the PDA stays in inventory.
+/datum/increw_call_member/proc/ring()
+	if(device.pda.silent)
+		stop_ringtone()
 		return
-	if(audible_nearby)
-		playsound(
-			device.pda,
-			sound_file,
-			45,
-			FALSE,
-			extrarange = INCREW_CALL_RING_RANGE - SOUND_RANGE,
-			ignore_walls = FALSE,
-		)
+	if(ringtone?.resolve())
+		return
+	var/sound_file = device.get_call_ringtone_sound()
+	var/duration
+	if(sound_file == device.admin_call_ringtone)
+		duration = device.admin_call_ringtone_duration
+	else if(sound_file == GLOB.increw_call_ringtones[device.call_ringtone])
+		duration = GLOB.increw_call_ringtone_durations[device.call_ringtone]
+	var/datum/sound_token/token = playsoundtoken(user, sound_file, 45, INCREW_CALL_RING_RANGE, sound_length = duration)
+	ringtone = WEAKREF(token)
+
+/// Plays a private call tone to the holder, respecting silent mode.
+/datum/increw_call_member/proc/play_tone(sound_file)
+	if(!is_available() || device.pda.silent)
 		return
 	user.playsound_local(get_turf(user), sound_file, 45, FALSE, pressure_affected = FALSE)
 

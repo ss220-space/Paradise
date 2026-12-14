@@ -4,6 +4,9 @@ GLOBAL_LIST_INIT(increw_call_ringtones, list(
 	"Гитарный рифф №4" = 'sound/misc/guitar_rifs/guitar_riff_4.ogg',
 ))
 
+/// Durations in deciseconds for shared uploads, keyed by their unique display names.
+GLOBAL_LIST_EMPTY(increw_call_ringtone_durations)
+
 GLOBAL_LIST_INIT(increw_message_sounds, list(
 	INCREW_DEFAULT_MESSAGE_SOUND = 'sound/machines/twobeep_high.ogg',
 	"Ретро-джингл" = 'sound/effects/achievement/beeps_jingle.ogg',
@@ -51,8 +54,41 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 	var/list/message_result
 	/// Selected ringtone for incoming calls on this PDA.
 	var/call_ringtone = INCREW_DEFAULT_CALL_RINGTONE
+	/// Per-device OGG override assigned through VV. Null restores the user's selection.
+	var/admin_call_ringtone
+	/// Uploaded file duration in deciseconds, measured once when assigned.
+	var/admin_call_ringtone_duration
 	/// Selected notification sound for incoming messages on this PDA.
 	var/message_sound = INCREW_DEFAULT_MESSAGE_SOUND
+
+/// Measures an uploaded OGG in deciseconds, returning null if it cannot be read.
+/proc/measure_increw_ringtone(sound_file, datum/owner)
+	if(!isfile(sound_file) || !IS_OGG_FILE(sound_file))
+		return null
+	// Rust needs a filesystem path. Never cache durations by the uploaded filename.
+	var/path = "tmp/increw_[owner.UID()].ogg"
+	if(!fcopy(sound_file, path))
+		return null
+	var/duration
+	try
+		duration = RUSTLIB_CALL(sound_len, path)
+	catch
+		fdel(path)
+		return null
+	fdel(path)
+	return isnum(duration) && duration > 0 ? duration : null
+
+/datum/data/pda/app/increw/vv_edit_var(var_name, var_value)
+	if(var_name != NAMEOF(src, admin_call_ringtone))
+		return ..()
+	var/duration
+	if(!isnull(var_value))
+		duration = measure_increw_ringtone(var_value, src)
+		if(!duration)
+			return FALSE
+	. = ..()
+	if(.)
+		admin_call_ringtone_duration = duration
 
 /datum/data/pda/app/increw/Destroy()
 	clear_login()
@@ -518,8 +554,8 @@ GLOBAL_LIST_INIT(increw_message_sounds, list(
 
 /// Resolves the selected call ringtone using the PDA's sound settings.
 /datum/data/pda/app/increw/proc/get_call_ringtone_sound()
-	var/sound_file = GLOB.increw_call_ringtones[call_ringtone] || GLOB.increw_call_ringtones[INCREW_DEFAULT_CALL_RINGTONE]
-	return pda.get_ringtone_sound(sound_file)
+	var/sound_file = admin_call_ringtone || GLOB.increw_call_ringtones[call_ringtone] || GLOB.increw_call_ringtones[INCREW_DEFAULT_CALL_RINGTONE]
+	return get_sfx(pda.get_ringtone_sound(sound_file))
 
 /datum/data/pda/app/increw/proc/start_call(datum/messenger_account/profile, datum/messenger_chat/chat, mob/user)
 	if(!isliving(user) || user.stat == DEAD || !pda.can_use(user) || !user.client)
