@@ -13,6 +13,7 @@
 	gender = FEMALE
 	icon = 'icons/obj/weapons/gauss.dmi'
 	icon_state = "gauss"
+	item_state = "gauss"
 	w_class = WEIGHT_CLASS_BULKY
 	slot_flags = ITEM_SLOT_BACK
 	weapon_weight = WEAPON_HEAVY
