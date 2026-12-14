@@ -10,6 +10,7 @@ import type { PaperContext } from './PaperSheet/types';
 
 type PaperBundleContext = PaperContext & {
   bundle_page: number;
+  page_uid: string;
   bundle_total: number;
   is_photo: BooleanLike;
   photo_icon?: string;
@@ -23,6 +24,7 @@ export function PaperBundle(props) {
     paper_name,
     held_item_details,
     bundle_page,
+    page_uid,
     bundle_total,
     is_photo,
     photo_icon,
@@ -108,7 +110,7 @@ export function PaperBundle(props) {
                 </Stack>
               </Section>
             ) : (
-              <PrimaryView key={bundle_page} />
+              <PrimaryView key={page_uid} />
             )}
           </Stack.Item>
         </Stack>

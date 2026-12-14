@@ -252,6 +252,7 @@
 		data["is_photo"] = TRUE
 		data["photo_scribble"] = active_photo.scribble
 
+	data["page_uid"] = active_item.UID()
 	data["bundle_page"] = page
 	data["bundle_total"] = length(papers)
 	return data

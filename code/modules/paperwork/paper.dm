@@ -303,14 +303,12 @@
 	var/new_stamp_datum = new /datum/paper_stamp(stamp_class, stamp_x, stamp_y, rotation)
 	LAZYADD(raw_stamp_data, new_stamp_datum);
 
-	if(LAZYLEN(stamp_cache) > MAX_PAPER_STAMPS_OVERLAYS)
-		return FALSE
-
-	var/mutable_appearance/stamp_overlay = mutable_appearance(stamp_icon, "paper_[stamp_icon_state]", appearance_flags = KEEP_APART | RESET_COLOR)
-	stamp_overlay.pixel_w = rand(-2, 2)
-	stamp_overlay.pixel_z = rand(-3, 2)
-	add_overlay(stamp_overlay)
-	LAZYADD(stamp_cache, stamp_icon_state)
+	if(LAZYLEN(stamp_cache) <= MAX_PAPER_STAMPS_OVERLAYS)
+		var/mutable_appearance/stamp_overlay = mutable_appearance(stamp_icon, "paper_[stamp_icon_state]", appearance_flags = KEEP_APART | RESET_COLOR)
+		stamp_overlay.pixel_w = rand(-2, 2)
+		stamp_overlay.pixel_z = rand(-3, 2)
+		add_overlay(stamp_overlay)
+		LAZYADD(stamp_cache, stamp_icon_state)
 	return TRUE
 
 /// Removes all input and all stamps from the paper, clearing it completely.
@@ -322,6 +320,7 @@
 
 	cut_overlays()
 	update_appearance()
+	update_static_data_for_all_viewers()
 
 /obj/item/paper/pickup(user)
 	if(contact_poison && ishuman(user))

@@ -53,8 +53,7 @@
 			return ITEM_INTERACT_BLOCKING
 		to_chat(user, span_notice("You put [tool] in [src]."))
 		icon_state = "[initial(icon_state)]_open"
-		sleep(0.5 SECONDS)
-		icon_state = initial(icon_state)
+		addtimer(VARSET_CALLBACK(src, icon_state, initial(icon_state)), 0.5 SECONDS)
 		return ITEM_INTERACT_SUCCESS
 	if(!(user.a_intent == INTENT_HARM) || (tool.item_flags & NOBLUDGEON))
 		to_chat(user, span_warning("You can't put [tool] in [src]!"))
