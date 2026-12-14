@@ -1,20 +1,4 @@
-# Dictinary of patterns that needs to be replaced
-# format:
-# pattern=replacement
-пидор=п###р
-пидар=п###р
-пидр=п##р
-пiд=п##
-педик=п###к
-нигга=н###а
-ниггер=н####р
-нигер=н###р
-нiг=н##
-гомик=го##к
-хохол=х##ол
-хохлы=х##лы
-nigg=n##g
-niga=n##a
-naga=n##a
-негр=н##р
-даун=д##н
+# Example list. A server keeps its real list in twitch_censor.local.txt beside this file; the game reads that copy when it exists.
+# Used only while TWITCH_CENSOR is on.
+# Format: pattern=replacement, one per line.
+пример=п####р

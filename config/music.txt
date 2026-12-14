@@ -5,6 +5,7 @@
 #### Classic SS13 Music
 
 ## Space Station 13 Music - Endless Space
+## Default: empty
 #LOBBY_MUSIC https://www.youtube.com/watch?v=Ae2N5310MXE
 
 ## Space Station 13 Music - Title1 (Flip-Flap)
