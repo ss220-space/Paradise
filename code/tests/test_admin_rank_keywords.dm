@@ -106,3 +106,15 @@
 			if(keyword == "@" || keyword == "prev")
 				continue
 			TEST_ASSERT(admin_keyword_to_rights(keyword), "[config.directory]/admin_ranks.txt: unknown keyword +[parts[i]] in \"[line]\"")
+
+/// load_admin_ranks() gives each rank of the tracked `config/admin_ranks.txt` its parsed rights, and the deleted rank none.
+/datum/unit_test/admin_ranks_loaded
+
+/datum/unit_test/admin_ranks_loaded/Run()
+	var/list/expected = parse_admin_ranks(world.file2list("[config.directory]/admin_ranks.txt"))
+	TEST_ASSERT(length(expected), "The tracked admin_ranks.txt has no ranks")
+	load_admin_ranks()
+	TEST_ASSERT_EQUAL(length(GLOB.admin_ranks), length(expected) + 1, "Ranks loaded: [json_encode(GLOB.admin_ranks)]")
+	for(var/rank, rights in expected)
+		TEST_ASSERT_EQUAL(GLOB.admin_ranks[rank], rights, "Rights of the rank [rank]")
+	TEST_ASSERT_EQUAL(GLOB.admin_ranks[DELETED_RANK], R_NONE, "Rights of the deleted rank")

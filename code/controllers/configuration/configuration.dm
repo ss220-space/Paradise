@@ -120,13 +120,13 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 		return null
 	reload_in_progress = TRUE
 	var/list/set_with_side_effects = reload_stale_settings ? reload_stale_settings.Copy() : list()
-	for(var/name in entries)
-		var/datum/config_entry/old_entry = entries[name]
+	for(var/name, entry_value in entries)
+		var/datum/config_entry/old_entry = entry_value
 		if(old_entry.restart_to_unset && (old_entry.modified || (old_entry.datum_flags & DF_VAR_EDITED)))
 			set_with_side_effects |= name
 	reload_kept_values = list()
-	for(var/name in entries)
-		var/datum/config_entry/old_entry = entries[name]
+	for(var/name, entry_value in entries)
+		var/datum/config_entry/old_entry = entry_value
 		if(old_entry.restart_only)
 			var/value = old_entry.config_entry_value
 			reload_kept_values[name] = islist(value) ? deep_copy_list(value) : value
@@ -158,11 +158,10 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 /// During reload(), puts back the running values of the entries with `restart_only`, lists in `reload_restart_pending` those whose file value differs and clears `reload_kept_values`. Does nothing outside a reload.
 /datum/controller/configuration/proc/keep_restart_only_values()
 	PRIVATE_PROC(TRUE)
-	for(var/name in reload_kept_values)
+	for(var/name, kept in reload_kept_values)
 		var/datum/config_entry/entry = entries[name]
 		if(!entry)
 			continue
-		var/kept = reload_kept_values[name]
 		var/loaded = entry.config_entry_value
 		if(islist(kept) && islist(loaded) ? (kept ~= loaded) : (kept == loaded))
 			continue
@@ -209,10 +208,10 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 		return
 	reset_with_side_effects = list()
 	LoadEntries(CONFIG_ROOT_FILE)
-	for(var/name in reset_with_side_effects)
+	for(var/name, reset_file in reset_with_side_effects)
 		var/datum/config_entry/resetee = entries[name]
 		if(!resetee.modified)
-			log_config_error("Warning: $reset of [name] in [reset_with_side_effects[name]] leaves it unset, but the value set before the $reset stays in effect until a restart")
+			log_config_error("Warning: $reset of [name] in [reset_file] leaves it unset, but the value set before the $reset stays in effect until a restart")
 	reset_with_side_effects = null
 
 /**
@@ -307,8 +306,8 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 
 /// Returns how to name an unknown key in the config log: the key itself, or only the name of the hidden entry it starts with, since the rest may be that entry's value typed with no space before it.
 /datum/controller/configuration/proc/loggable_unknown_key(key)
-	for(var/name in entries)
-		var/datum/config_entry/candidate = entries[name]
+	for(var/name, entry_value in entries)
+		var/datum/config_entry/candidate = entry_value
 		if((candidate.protection & CONFIG_ENTRY_HIDDEN) && length(key) > length(name) && findtext(key, name) == 1)
 			return "[name]*hidden*"
 	return key

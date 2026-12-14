@@ -5,8 +5,8 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 /proc/load_admin_ranks()
 	GLOB.admin_ranks.Cut()
 	var/list/ranks = parse_admin_ranks(world.file2list(config_file_path("admin_ranks.txt")))
-	for(var/rank in ranks)
-		GLOB.admin_ranks[rank] = ranks[rank]
+	for(var/rank, rights in ranks)
+		GLOB.admin_ranks[rank] = rights
 
 	#ifdef TESTING
 	var/msg = "Permission Sets Built:\n"
@@ -132,9 +132,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 	if(CONFIG_GET(flag/admin_legacy_system))
 
 		var/list/legacy_admins = parse_legacy_admins(world.file2list(config_file_path("admins.txt")))
-		for(var/ckey in legacy_admins)
-			var/rank = legacy_admins[ckey]
-
+		for(var/ckey, rank in legacy_admins)
 			//load permissions associated with this rank
 			var/rights = GLOB.admin_ranks[rank]
 
