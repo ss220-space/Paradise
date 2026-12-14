@@ -70,6 +70,27 @@
 	TEST_ASSERT_EQUAL(admins["second"], "Game Admin", "The rank of \"second-Game Admin \" kept its trailing space")
 	TEST_ASSERT_EQUAL(admins["third"], "", "A line without a rank gave a rank")
 
+/// With a database that holds no admins, as on CI, the boot load fell back to `admins.txt`. Without a database (the msk pool) there is nothing to check.
+/datum/unit_test/admins_empty_db_fallback
+
+/datum/unit_test/admins_empty_db_fallback/Run()
+	if(!SSdbcore.IsConnected())
+		return
+	var/datum/db_query/query = SSdbcore.NewQuery("SELECT COUNT(*) FROM [format_table_name("admin")] WHERE `rank` != :deleted", list("deleted" = DELETED_RANK))
+	if(!query.warn_execute())
+		qdel(query)
+		TEST_FAIL("Could not count the admins in the database")
+		return
+	query.NextRow()
+	var/db_admins = text2num(query.item[1])
+	qdel(query)
+	if(db_admins)
+		return
+
+	TEST_ASSERT(CONFIG_GET(flag/admin_legacy_system), "The database has no admins, but load_admins() did not fall back to the legacy system")
+	for(var/ckey in parse_legacy_admins(world.file2list("[config.directory]/admins.txt")))
+		TEST_ASSERT(GLOB.admin_datums[ckey], "[ckey] from admins.txt was not loaded after the fallback from an empty database")
+
 /// Every keyword in the tracked `config/admin_ranks.txt` is one the parser knows, so no rank silently loses a right.
 /datum/unit_test/admin_ranks_file_keywords
 

@@ -25,7 +25,7 @@
 /datum/unit_test/config_directory_readers/proc/check_boot_loaded()
 	var/boot_away = jointext(generateMapList(filename = "[config.directory]/away_mission_config.txt") || list(), "|")
 	TEST_ASSERT_EQUAL(jointext(GLOB.potentialRandomZlevels || list(), "|"), boot_away, "The away mission list was not loaded from [config.directory] at boot")
-	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), jointext(world.file2list("[config.directory]/isp/isp_blacklist.txt"), "|"), "The ISP blacklist was not loaded from [config.directory] at boot")
+	TEST_ASSERT_EQUAL(jointext(GLOB.isp_blacklist, "|"), jointext(world.file2list("[config.directory]/isp_blacklist.txt"), "|"), "The ISP blacklist was not loaded from [config.directory] at boot")
 	var/censor_path = "[config.directory]/twitch_censor.txt"
 	if(fexists(censor_path))
 		for(var/line in world.file2list(censor_path))
@@ -39,8 +39,8 @@
 /datum/unit_test/config_directory_readers/proc/write_fixture()
 	fdel(CONFIG_DIRECTORY_TEST_DIR)
 	var/list/files = list(
-		"isp/isp_blacklist.txt" = "Blacklisted ISP",
-		"isp/isp_whitelist.txt" = "Whitelisted ISP",
+		"isp_blacklist.txt" = "Blacklisted ISP",
+		"isp_whitelist.txt" = "Whitelisted ISP",
 		"away_mission_config.txt" = "# a comment\n_maps/map_files/test/away.dmm",
 		"motd.txt" = "Test MOTD",
 		"tos.txt" = "Test TOS",

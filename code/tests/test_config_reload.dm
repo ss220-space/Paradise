@@ -108,7 +108,7 @@
 		"conf/config.txt" = list("WIKIURL lists"),
 		"conf/ofwhitelist.txt" = list("# comment", "ckeyone", "", "ckeytwo"),
 		"conf/twitch_censor.txt" = list("bad=good"),
-		"conf/isp/isp_blacklist.txt" = list("Reloaded ISP"),
+		"conf/isp_blacklist.txt" = list("Reloaded ISP"),
 		"conf/away_mission_config.txt" = list("_maps/map_files/test/reloaded.dmm"),
 	)), "Could not write the fixture")
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The first reload did not finish")
@@ -164,7 +164,7 @@
 /datum/controller/configuration/load_stops_early/Load(_directory)
 	return FALSE
 
-/// A reload whose load stops after the wipe recreates every entry with its default and releases its lock.
+/// A reload whose load stops after the wipe recreates every entry with its default, keeps the running values of restart-only entries and releases its lock.
 /datum/unit_test/config_reload/recovers_after_failed_load
 
 /datum/unit_test/config_reload/recovers_after_failed_load/Run()
@@ -173,6 +173,8 @@
 	stopping.configuration_errors ||= list()
 	stopping.directory = fixture.loader.directory
 	stopping.InitEntries()
+	var/datum/config_entry/old_ban_legacy = stopping.entries["ban_legacy_system"]
+	old_ban_legacy.config_entry_value = TRUE
 	fixture.loader.entries = null
 	fixture.loader.entries_by_type = null
 	fixture.loader = stopping
@@ -182,3 +184,67 @@
 	var/datum/config_entry/wiki = fixture.entry(/datum/config_entry/string/wikiurl)
 	TEST_ASSERT_NOTNULL(wiki, "No wikiurl entry after a reload whose load stopped early")
 	TEST_ASSERT_EQUAL(wiki.config_entry_value, wiki.default, "wikiurl did not fall back to its default")
+	var/datum/config_entry/ban_legacy = stopping.entries["ban_legacy_system"]
+	TEST_ASSERT(ban_legacy != old_ban_legacy, "The reload kept the old ban_legacy_system entry")
+	TEST_ASSERT_EQUAL(ban_legacy.config_entry_value, TRUE, "A reload whose load stopped early dropped the running ban_legacy_system value")
+
+/// Restart-only settings keep their running values through a reload, runtime fallbacks included; a changed file value is listed by name for after a restart, and other settings reload.
+/datum/unit_test/config_reload/restart_only
+
+/datum/unit_test/config_reload/restart_only/Run()
+	TEST_ASSERT(load_fixture("reload_restart_only", list("conf/config.txt" = list("SQL_ENABLED", "FEEDBACK_PASSWORD old_s3ntinel", "WIKIURL old"))), "Could not write the fixture")
+	var/datum/config_entry/sql_enabled = fixture.loader.entries["sql_enabled"]
+	sql_enabled.config_entry_value = FALSE
+	var/datum/config_entry/ban_legacy = fixture.loader.entries["ban_legacy_system"]
+	ban_legacy.config_entry_value = TRUE
+	var/datum/config_entry/admin_legacy = fixture.loader.entries["admin_legacy_system"]
+	admin_legacy.config_entry_value = TRUE
+
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("SQL_ENABLED", "FEEDBACK_PASSWORD new_s3ntinel", "WIKIURL new"))), "Could not rewrite the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
+	sql_enabled = fixture.loader.entries["sql_enabled"]
+	TEST_ASSERT_EQUAL(sql_enabled.config_entry_value, FALSE, "The reload turned SQL back on after a runtime fallback turned it off")
+	ban_legacy = fixture.loader.entries["ban_legacy_system"]
+	TEST_ASSERT_EQUAL(ban_legacy.config_entry_value, TRUE, "The reload turned legacy bans off after a runtime fallback turned them on")
+	admin_legacy = fixture.loader.entries["admin_legacy_system"]
+	TEST_ASSERT_EQUAL(admin_legacy.config_entry_value, TRUE, "The reload turned legacy admins off after a runtime fallback turned them on")
+	var/datum/config_entry/password = fixture.loader.entries["feedback_password"]
+	TEST_ASSERT_EQUAL(password.config_entry_value, "old_s3ntinel", "The reload changed the running database password")
+	var/datum/config_entry/wiki = fixture.loader.entries["wikiurl"]
+	TEST_ASSERT_EQUAL(wiki.config_entry_value, "new", "wikiurl, not restart-only, was not reloaded")
+	var/list/pending = fixture.loader.reload_restart_pending
+	TEST_ASSERT_EQUAL(length(pending), 4, "Pending after the reload: [json_encode(pending)]")
+	TEST_ASSERT(("sql_enabled" in pending) && ("ban_legacy_system" in pending) && ("admin_legacy_system" in pending) && ("feedback_password" in pending), "Pending after the reload: [json_encode(pending)]")
+	TEST_ASSERT(!findtext(json_encode(pending), "s3ntinel"), "The pending list shows a hidden value")
+
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("BAN_LEGACY_SYSTEM", "ADMIN_LEGACY_SYSTEM", "FEEDBACK_PASSWORD old_s3ntinel", "WIKIURL new"))), "Could not rewrite the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
+	TEST_ASSERT_EQUAL(length(fixture.loader.reload_restart_pending), 0, "Settings whose file value matches the running one were listed: [json_encode(fixture.loader.reload_restart_pending)]")
+
+/// A config controller that records, as LoadModes() starts, the ban_legacy_system value that the lists and Master.OnConfigLoad() after it would see
+/datum/controller/configuration/records_load_modes
+	/// The ban_legacy_system value when LoadModes() was called
+	var/ban_legacy_in_load_modes
+
+/datum/controller/configuration/records_load_modes/LoadModes()
+	var/datum/config_entry/ban_legacy = entries["ban_legacy_system"]
+	ban_legacy_in_load_modes = ban_legacy.config_entry_value
+	return ..()
+
+/// The running values of restart-only entries are back before LoadModes(), the lists and Master.OnConfigLoad() run, so nothing loaded after the files sees the file's value.
+/datum/unit_test/config_reload/restart_only_before_dependents
+
+/datum/unit_test/config_reload/restart_only_before_dependents/Run()
+	TEST_ASSERT(load_fixture("reload_restart_order", list("conf/config.txt" = list("WIKIURL order"))), "Could not write the fixture")
+	var/datum/controller/configuration/records_load_modes/recording = new
+	recording.configuration_errors ||= list()
+	recording.directory = fixture.loader.directory
+	recording.InitEntries()
+	var/datum/config_entry/ban_legacy = recording.entries["ban_legacy_system"]
+	ban_legacy.config_entry_value = TRUE
+	fixture.loader.entries = null
+	fixture.loader.entries_by_type = null
+	fixture.loader = recording
+
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
+	TEST_ASSERT_EQUAL(recording.ban_legacy_in_load_modes, TRUE, "LoadModes() saw the file's ban_legacy_system value instead of the running one")

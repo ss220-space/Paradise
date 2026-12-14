@@ -43,9 +43,13 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	var/list/reload_stale_settings
 	/// During load_config_files(), names of the entries with `restart_to_unset` that a `$reset` cleared after the load had set them, to the file of the `$reset`
 	var/list/reset_with_side_effects
+	/// During reload(), the values of the entries with `restart_only` from before the wipe, by name; Load() puts them back
+	var/list/reload_kept_values
+	/// Names of the entries with `restart_only` whose file value differed from the running value at the last reload(); the file value applies after a restart
+	var/list/reload_restart_pending
 
 ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечитать конфигурацию с диска. Правки конфигурации через VV пропадут.", ADMIN_CATEGORY_DEBUG)
-	if(alert(user, "Перечитать конфигурацию с диска? Все правки конфигурации через VV пропадут. Тикрейт, адрес хранилища TGUI (iframe) и команда выключения применятся только после рестарта.", "Перезагрузка конфигурации", "Перечитать", "Отмена") != "Перечитать")
+	if(alert(user, "Перечитать конфигурацию с диска? Все правки конфигурации через VV пропадут. Настройки базы данных, банов и списка админов, тикрейт, доставка ассетов и команда выключения применятся только после рестарта.", "Перезагрузка конфигурации", "Перечитать", "Отмена") != "Перечитать")
 		return
 	if(QDELETED(user) || !check_rights_for(user, R_DEBUG))
 		return
@@ -72,6 +76,8 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	apply_config_to_world()
 	update_world_name()
 	world.update_status()
+	if(loaded_fully && length(reload_restart_pending))
+		message_admins(span_warning("Эти настройки изменены в файле, но применятся только после рестарта: [english_list(reload_restart_pending)]."))
 	if(length(reload_stale_settings))
 		message_admins(span_warning("Эти настройки больше не заданы в файле, но их прежнее действие сохранится до рестарта: [english_list(reload_stale_settings)]."))
 	if(loaded_fully && !reload_runtimes)
@@ -84,7 +90,7 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
  * Wipes every setting and loads them again from `_directory`.
  *
  * Refused, with the current settings kept, during another reload or if `_directory` has no `config.txt`.
- * If the load stops on a runtime error after the wipe, every setting it had not reached keeps its default.
+ * If the load stops on a runtime error after the wipe, every setting it had not reached keeps its default, except the `restart_only` ones, which keep their running values.
  * Runtime errors raised meanwhile are counted in `reload_runtimes`; the proc can't sleep, so all of them are the reload's.
  * Returns TRUE if the load finished, FALSE if it stopped early, or null if it was refused.
  */
@@ -100,12 +106,21 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 		var/datum/config_entry/old_entry = entries[name]
 		if(old_entry.restart_to_unset && (old_entry.modified || (old_entry.datum_flags & DF_VAR_EDITED)))
 			set_with_side_effects |= name
+	reload_kept_values = list()
+	for(var/name in entries)
+		var/datum/config_entry/old_entry = entries[name]
+		if(old_entry.restart_only)
+			var/value = old_entry.config_entry_value
+			reload_kept_values[name] = islist(value) ? deep_copy_list(value) : value
+	reload_restart_pending = list()
 	var/runtimes_before = GLOB.total_runtimes
 	. = wipe_and_load(_directory)
 	reload_runtimes = GLOB.total_runtimes - runtimes_before
 	if(!length(entries_by_type))
 		entries = null
 		InitEntries()
+	if(reload_kept_values)
+		keep_restart_only_values()
 	reload_stale_settings = list()
 	for(var/name in set_with_side_effects)
 		var/datum/config_entry/new_entry = entries[name]
@@ -122,6 +137,21 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	full_wipe()
 	return Load(_directory)
 
+/// During reload(), puts back the running values of the entries with `restart_only`, lists in `reload_restart_pending` those whose file value differs and clears `reload_kept_values`. Does nothing outside a reload.
+/datum/controller/configuration/proc/keep_restart_only_values()
+	PRIVATE_PROC(TRUE)
+	for(var/name in reload_kept_values)
+		var/datum/config_entry/entry = entries[name]
+		if(!entry)
+			continue
+		var/kept = reload_kept_values[name]
+		var/loaded = entry.config_entry_value
+		if(islist(kept) && islist(loaded) ? (kept ~= loaded) : (kept == loaded))
+			continue
+		reload_restart_pending += name
+		entry.config_entry_value = kept
+	reload_kept_values = null
+
 /// Loads every setting from `_directory`, or from `directory` if it is empty, then the files and lists that depend on them. Returns TRUE when done.
 /datum/controller/configuration/proc/Load(_directory)
 	if(IsAdminAdvancedProcCall()) //If admin proccall is detected down the line it will horribly break everything.
@@ -133,6 +163,7 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	configuration_errors ||= list()
 	InitEntries()
 	load_config_files()
+	keep_restart_only_values()
 
 	LoadModes()
 
@@ -372,7 +403,7 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	return (var_name != NAMEOF(src, entries_by_type) || !hiding_entries_by_type) && ..()
 
 /datum/controller/configuration/vv_edit_var(var_name, var_value)
-	var/list/banned_edits = list(NAMEOF(src, entries_by_type), NAMEOF(src, entries), NAMEOF(src, directory), NAMEOF(src, loaded), NAMEOF(src, reload_in_progress), NAMEOF(src, reload_runtimes))
+	var/list/banned_edits = list(NAMEOF(src, entries_by_type), NAMEOF(src, entries), NAMEOF(src, directory), NAMEOF(src, loaded), NAMEOF(src, reload_in_progress), NAMEOF(src, reload_runtimes), NAMEOF(src, reload_kept_values))
 	return !(var_name in banned_edits) && ..()
 
 /datum/controller/configuration/CanProcCall(procname)

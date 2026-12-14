@@ -159,6 +159,7 @@
 /datum/config_entry/flag/popup_admin_pm
 
 /datum/config_entry/number/ticklag
+	restart_only = TRUE
 	default = 0.5
 	integer = FALSE
 	var/sync_validate = FALSE
@@ -178,6 +179,7 @@
 		sync_validate = FALSE
 
 /datum/config_entry/number/fps
+	restart_only = TRUE
 	default = 20
 	integer = FALSE
 	min_val = 1
@@ -383,10 +385,12 @@
 
 ///Defines whether the server uses the legacy admin system with admins.txt or the SQL system
 /datum/config_entry/flag/admin_legacy_system
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 
 ///Defines whether the server uses the legacy banning system with the files in /data or the SQL system. Config option in config.txt
 /datum/config_entry/flag/ban_legacy_system
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 
 ///Do jobs use account age restrictions? --requires database

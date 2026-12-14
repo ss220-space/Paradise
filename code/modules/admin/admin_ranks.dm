@@ -158,6 +158,9 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 		var/datum/db_query/query = SSdbcore.NewQuery("SELECT ckey, `rank`, level, flags FROM [format_table_name("admin")]")
 		if(!query.warn_execute(async=run_async))
 			qdel(query)
+			log_world("The database query in load_admins() failed. Reverting to legacy system.")
+			CONFIG_SET(flag/admin_legacy_system, TRUE)
+			load_admins()
 			return
 
 		while(query.NextRow())
@@ -181,7 +184,7 @@ GLOBAL_PROTECT(admin_ranks) // this shit is being protected for obvious reasons
 
 		qdel(query)
 
-		if(!GLOB.admin_datums)
+		if(!length(GLOB.admin_datums))
 			log_world("The database query in load_admins() resulted in no admins being added to the list. Reverting to legacy system.")
 			CONFIG_SET(flag/admin_legacy_system, TRUE)
 			load_admins()
