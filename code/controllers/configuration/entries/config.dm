@@ -436,7 +436,7 @@
 	default = list(1, 3, 4, 5, 6, 7)
 
 /datum/config_entry/number/expected_round_length
-	default = 2 HOURS
+	default = 3 HOURS
 
 /datum/config_entry/number/antag_paradise_double_antag_chance
 	max_val = 100
