@@ -737,6 +737,16 @@
 /obj/item/melee/baton/security/flayerprod/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+	START_PROCESSING(SSobj, src)
+
+/obj/item/melee/baton/security/flayerprod/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/melee/baton/security/flayerprod/process()
+	if(!QDELETED(cell))
+		if(cell.charge >= cell_hit_cost && !active)
+			active = TRUE
 
 /obj/item/melee/baton/security/flayerprod/update_icon_state()
 	return

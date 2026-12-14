@@ -163,6 +163,12 @@
 	camera.network = list("camera_bug[the_bug.UID()]")
 	camera.c_tag = "[camera_tag] [index]"
 
+/obj/item/wall_bug/Destroy()
+	if(camera && !QDELETED(camera))
+		qdel(camera)
+	camera = null
+	return ..()
+
 /// Created by a mind flayer ability — a nanobot-style wall bug
 /obj/item/wall_bug/computer_bug
 	name = "nanobot"

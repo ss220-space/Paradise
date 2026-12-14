@@ -71,11 +71,11 @@
 	var/obj/target = cast_on
 
 	if(!is_type_in_typecache(target, machine_typecache))
-		flayer.send_swarm_message("неподходящая цель!")
+		flayer.send_swarm_message("Неподходящая цель!")
 		skip_next_cooldown = TRUE
-		return
+		unset_click_ability(user)
+		return FALSE
 
-	// Если старая метка ведёт на удалённую машинерию — сбрасываем её, чтобы можно было пометить новую
 	var/obj/mc = null
 	if(marked_computer)
 		mc = marked_computer.resolve()
@@ -88,7 +88,7 @@
 		flayer.send_swarm_message("Вы незаметно касаетесь [target.declent_ru(ACCUSATIVE)] и помечаете его как свой домашний компьютер.")
 		skip_next_cooldown = TRUE
 		unset_click_ability(user)
-		return
+		return FALSE
 
 	mc = marked_computer.resolve()
 	if(!mc || QDELETED(mc))
@@ -96,7 +96,11 @@
 		marked_computer = null
 		skip_next_cooldown = TRUE
 		unset_click_ability(user)
-		return
+		return FALSE
+
+	if(QDELETED(target) || !target.IsReachableBy(user))
+		skip_next_cooldown = TRUE
+		return FALSE
 
 	if(SEND_SIGNAL(user, COMSIG_MOVABLE_TELEPORTING, get_turf(user)) & COMPONENT_BLOCK_TELEPORT)
 		skip_next_cooldown = TRUE

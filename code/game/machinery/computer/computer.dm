@@ -43,6 +43,9 @@
 	if(istype(frame))
 		qdel(frame)
 
+	for(var/obj/item/wall_bug/computer_bug/bug in src)
+		qdel(bug)
+
 	frame = null
 
 	return ..()
@@ -184,6 +187,9 @@
 				if(user)
 					loc.balloon_alert(user, "монитор отключён")
 			frame.update_icon()
+
+		for(var/obj/item/wall_bug/computer_bug/bug in src)
+			qdel(bug)
 
 		for(var/obj/C in src)
 			C.forceMove(get_turf(src))

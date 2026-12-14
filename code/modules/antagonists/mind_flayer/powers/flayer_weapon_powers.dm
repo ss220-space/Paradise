@@ -6,6 +6,9 @@
 
 /datum/action/cooldown/spell/flayer/weapon/Destroy(force)
 	QDEL_NULL(weapon_ref)
+	if(owner && !QDELETED(owner))
+		UnregisterSignal(owner, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
+		UnregisterSignal(owner, COMSIG_CARBON_LOSE_ORGAN)
 	return ..()
 
 /datum/action/cooldown/spell/flayer/weapon/proc/create_new_weapon()
@@ -43,6 +46,7 @@
 		return FALSE
 
 	RegisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN, PROC_REF(dropkey), override = TRUE)
+	RegisterSignal(user, COMSIG_CARBON_LOSE_ORGAN, PROC_REF(on_organ_lost))
 	return TRUE
 
 /datum/action/cooldown/spell/flayer/weapon/proc/dropkey(mob/living/host)
@@ -58,6 +62,7 @@
 		return
 
 	UnregisterSignal(user, COMSIG_MOB_KEY_DROP_ITEM_DOWN)
+	UnregisterSignal(user, COMSIG_CARBON_LOSE_ORGAN)
 
 	if(QDELETED(weapon_ref))
 		weapon_ref = null
@@ -69,6 +74,27 @@
 	// and is not reset to full on the next manifestation.
 	weapon_ref.move_to_null_space()
 	user.update_held_items()
+
+/datum/action/cooldown/spell/flayer/weapon/proc/on_organ_lost(datum/source, obj/item/organ/organ)
+	SIGNAL_HANDLER
+	if(!weapon_ref || QDELETED(weapon_ref))
+		return
+	var/mob/living/carbon/mob = source
+	if(!mob)
+		return
+	if(!(mob.l_hand == weapon_ref || mob.r_hand == weapon_ref))
+		return
+	var/obj/item/organ/external/ext_organ = organ
+	if(!istype(ext_organ))
+		return
+	var/is_right_hand = (mob.r_hand == weapon_ref)
+	if(is_right_hand)
+		if(!(ext_organ.limb_zone == BODY_ZONE_R_ARM || ext_organ.limb_zone == BODY_ZONE_PRECISE_R_HAND))
+			return
+	else
+		if(!(ext_organ.limb_zone == BODY_ZONE_L_ARM || ext_organ.limb_zone == BODY_ZONE_PRECISE_L_HAND))
+			return
+	retract(mob)
 
 // Swarmprod - shape arm into sparking nanites (melee baton).
 /datum/action/cooldown/spell/flayer/weapon/swarmprod

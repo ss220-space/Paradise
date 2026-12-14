@@ -357,12 +357,8 @@ const Menu = () => {
     }
     const currentStage = stageByCategory[currentTab.category_name] ?? 1;
     const abilities = currentTab.abilities
-      .filter((ability) => ability.stage <= currentStage)
       .filter((ability) => matchesSearch(ability.name, ability.desc))
       .sort((a, b) => a.stage - b.stage || a.name.localeCompare(b.name, 'ru'));
-    const hiddenAhead = currentTab.abilities.some(
-      (ability) => ability.stage > currentStage,
-    );
 
     if (abilities.length === 0) {
       return renderEmpty('Способности не найдены.');
@@ -384,8 +380,13 @@ const Menu = () => {
             : known
               ? known.cost
               : ability.cost;
+          const stageLocked = ability.stage > currentStage;
           const capstoneBlocked =
             ability.stage >= CAPSTONE_STAGE && !can_pick_capstone && !known;
+          const locked = stageLocked || capstoneBlocked;
+          const lockedReason = stageLocked
+            ? `Нужен этап ${ability.stage}`
+            : 'Вы уже выбрали высшую форму';
           return (
             <AbilityCard
               key={ability.ability_path}
@@ -401,8 +402,8 @@ const Menu = () => {
               swarms={swarms}
               owned={!!known}
               stage={ability.stage}
-              locked={capstoneBlocked}
-              lockedReason="Вы уже выбрали высшую форму"
+              locked={locked}
+              lockedReason={lockedReason}
               pending={isPending}
               busy={!!pending}
               onPurchase={() =>
@@ -417,13 +418,6 @@ const Menu = () => {
             />
           );
         })}
-        {hiddenAhead && (
-          <Box className="AugmentMenu__hint">
-            <Icon name="lock" mr={0.5} />
-            Следующий этап откроется после приобретения способности текущего
-            этапа.
-          </Box>
-        )}
       </Box>
     );
   };

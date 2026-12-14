@@ -80,7 +80,7 @@
 	var/list/messages = list()
 	SEND_SOUND(owner.current, sound('sound/ambience/antag/mindflayer_alert.ogg'))
 	messages.Add(span_userdanger("Вы чувствуете, как внутри вашего корпуса что-то шевелится... Вы <b>Пожиратель Разума!</b>"))
-	messages.Add("Поглощайте интеллект, целясь в голову пустой рукой с намерением <b>Вредить (4)</b>, чтобы усиливать свой рой!")
+	messages.Add("Поглощайте интеллект, нацеливая пустую руку на область мозга жертвы с намерением <b>Вред (4)</b>, чтобы усилить свой рой!");
 	return messages
 
 /datum/antagonist/mindflayer/Destroy(force)
