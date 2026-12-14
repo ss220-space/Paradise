@@ -101,7 +101,6 @@
 	id = "conductivelube"
 	result = /datum/reagent/lube/conductive
 	required_reagents = list(/datum/reagent/teslium = 1, /datum/reagent/lube = 1, /datum/reagent/aluminum = 1)
-	result_amount = 3
 	mix_message = "Смесь темнеет и начинает искрить."
 
 /datum/chemical_reaction/surge
