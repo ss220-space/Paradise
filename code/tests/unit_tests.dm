@@ -31,6 +31,7 @@
 #include "test_components.dm"
 #include "test_config_directory_readers.dm"
 #include "test_config_include_chain.dm"
+#include "test_config_reload.dm"
 #include "test_config_secrets_hidden.dm"
 #include "test_copy_from_milla.dm"
 #include "test_create_and_destroy.dm"

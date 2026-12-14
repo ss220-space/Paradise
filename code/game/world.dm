@@ -52,9 +52,7 @@ GLOBAL_DATUM(test_runner, /datum/test_runner)
 	if(byond_version < MIN_COMPILER_VERSION || byond_build < MIN_COMPILER_BUILD)
 		log_world("Your server's byond version does not meet the recommended requirements for this code. Please update BYOND")
 
-	if(config && CONFIG_GET(string/servername) != null && CONFIG_GET(number/server_suffix) && world.port > 0)
-		// dumb and hardcoded but I don't care~
-		CONFIG_SET(string/servername, CONFIG_GET(string/servername) + " #[(world.port % 1000) / 100]")
+	apply_config_to_world()
 
 	GLOB.timezoneOffset = timezone * 36000
 
@@ -236,7 +234,11 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	config.Load(world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER])
 	load_isp_lists()
 	load_away_mission_list()
-	// apply some settings from config..
+
+/// Applies the config values that the world adjusts after a load: the port suffix of the server name. Run after every load, since a reload reads the name back from disk.
+/proc/apply_config_to_world()
+	if(config && CONFIG_GET(string/servername) != null && CONFIG_GET(number/server_suffix) && world.port > 0)
+		CONFIG_SET(string/servername, CONFIG_GET(string/servername) + " #[(world.port % 1000) / 100]")
 
 /world/proc/update_status()
 	status = get_status_text()

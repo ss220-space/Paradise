@@ -35,14 +35,92 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	/// A list of configuration errors that occurred during load
 	var/static/list/configuration_errors
 
-/datum/controller/configuration/proc/admin_reload()
+	/// TRUE while reload() runs; another reload is refused until it ends
+	var/reload_in_progress = FALSE
+	/// Runtime errors raised during the last reload(), stack traces of invalid values included
+	var/reload_runtimes = 0
+	/// Names of the entries with `restart_to_unset` that the file or VV set before the last reload(), or that the reload before reported, and that the file doesn't set now; their old effect stays until a restart
+	var/list/reload_stale_settings
+
+ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечитать конфигурацию с диска. Правки конфигурации через VV пропадут.", ADMIN_CATEGORY_DEBUG)
+	if(alert(user, "Перечитать конфигурацию с диска? Все правки конфигурации через VV пропадут. Тикрейт, адрес хранилища TGUI (iframe) и команда выключения применятся только после рестарта.", "Перезагрузка конфигурации", "Перечитать", "Отмена") != "Перечитать")
+		return
+	if(QDELETED(user) || !check_rights_for(user, R_DEBUG))
+		return
+	config.admin_reload(user)
+	BLACKBOX_LOG_ADMIN_VERB("Reload Configuration")
+
+/// Reloads the configuration for `user` from the folder the server booted with, then re-applies the values the world copies at startup. Reports the outcome to admins.
+/datum/controller/configuration/proc/admin_reload(client/user)
 	if(IsAdminAdvancedProcCall())
 		return
-	log_admin("[key_name_admin(usr)] has forcefully reloaded the configuration from disk.")
-	message_admins("[key_name_admin(usr)] has forcefully reloaded the configuration from disk.")
-	full_wipe()
-	Load(world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER])
+	if(reload_in_progress)
+		to_chat(user, span_warning("Конфигурация уже перезагружается."))
+		return
+	var/target_directory = world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER] || directory
+	if(!fexists("[target_directory]/[CONFIG_ROOT_FILE]"))
+		to_chat(user, span_warning("Перезагрузка отменена: нет файла [target_directory]/[CONFIG_ROOT_FILE]. Текущие настройки сохранены."))
+		return
+	log_admin("[key_name(user)] is reloading the configuration from [target_directory].")
+	message_admins("[key_name_admin(user)] перезагружает конфигурацию с диска.")
+	var/loaded_fully = reload(target_directory)
+	if(isnull(loaded_fully))
+		to_chat(user, span_warning("Перезагрузка отменена, текущие настройки сохранены."))
+		return
+	apply_config_to_world()
+	update_world_name()
+	world.update_status()
+	if(length(reload_stale_settings))
+		message_admins(span_warning("Эти настройки больше не заданы в файле, но их прежнее действие сохранится до рестарта: [english_list(reload_stale_settings)]."))
+	if(loaded_fully && !reload_runtimes)
+		message_admins("Конфигурация перезагружена. Ошибок конфигурации: [length(configuration_errors)].")
+		return
+	log_admin("The configuration reload by [key_name(user)] raised [reload_runtimes] runtime error(s)[loaded_fully ? "" : " and stopped early"]; settings it did not reach keep their defaults.")
+	message_admins(span_danger("Перезагрузка конфигурации завершилась с ошибками выполнения: [reload_runtimes][loaded_fully ? "" : ", загрузка прервана"]. Настройки, до которых она не дошла, имеют значения по умолчанию; подробности в runtime-логе."))
 
+/**
+ * Wipes every setting and loads them again from `_directory`.
+ *
+ * Refused, with the current settings kept, during another reload or if `_directory` has no `config.txt`.
+ * If the load stops on a runtime error after the wipe, every setting it had not reached keeps its default.
+ * Runtime errors raised meanwhile are counted in `reload_runtimes`; the proc can't sleep, so all of them are the reload's.
+ * Returns TRUE if the load finished, FALSE if it stopped early, or null if it was refused.
+ */
+/datum/controller/configuration/proc/reload(_directory)
+	SHOULD_NOT_SLEEP(TRUE)
+	if(IsAdminAdvancedProcCall())
+		return null
+	if(reload_in_progress || !fexists("[_directory]/[CONFIG_ROOT_FILE]"))
+		return null
+	reload_in_progress = TRUE
+	var/list/set_with_side_effects = reload_stale_settings ? reload_stale_settings.Copy() : list()
+	for(var/name in entries)
+		var/datum/config_entry/old_entry = entries[name]
+		if(old_entry.restart_to_unset && (old_entry.modified || (old_entry.datum_flags & DF_VAR_EDITED)))
+			set_with_side_effects |= name
+	var/runtimes_before = GLOB.total_runtimes
+	. = wipe_and_load(_directory)
+	reload_runtimes = GLOB.total_runtimes - runtimes_before
+	if(!length(entries_by_type))
+		entries = null
+		InitEntries()
+	reload_stale_settings = list()
+	for(var/name in set_with_side_effects)
+		var/datum/config_entry/new_entry = entries[name]
+		if(!new_entry?.modified)
+			reload_stale_settings += name
+	reload_in_progress = FALSE
+	return . ? TRUE : FALSE
+
+/// Wipes every setting and loads `_directory`. A separate proc so that a runtime error inside ends only this call, and reload() still releases its lock. Returns TRUE if the load finished.
+/datum/controller/configuration/proc/wipe_and_load(_directory)
+	PRIVATE_PROC(TRUE)
+	if(IsAdminAdvancedProcCall())
+		return FALSE
+	full_wipe()
+	return Load(_directory)
+
+/// Loads every setting from `_directory`, or from `directory` if it is empty, then the files and lists that depend on them. Returns TRUE when done.
 /datum/controller/configuration/proc/Load(_directory)
 	if(IsAdminAdvancedProcCall()) //If admin proccall is detected down the line it will horribly break everything.
 		return
@@ -65,6 +143,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	if(Master)
 		Master.OnConfigLoad()
 	process_config_errors()
+	return TRUE
 
 /// Loads `config.txt` from `directory` and its `$include` chain, the only way other config files load. A later line wins over an earlier one.
 /datum/controller/configuration/proc/load_config_files()
@@ -100,7 +179,9 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 		return null
 	return jointext(segments, "/")
 
+/// Replaces the overflow whitelist with the ckeys in `ofwhitelist.txt`; empties it if the file is gone.
 /datum/controller/configuration/proc/load_overflow_whitelist()
+	GLOB.overflow_whitelist.Cut()
 	if(fexists("[directory]/ofwhitelist.txt"))
 		var/list/Lines = world.file2list("[directory]/ofwhitelist.txt")
 		for(var/t in Lines)
@@ -117,10 +198,11 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 /datum/controller/configuration/proc/full_wipe()
 	if(IsAdminAdvancedProcCall())
 		return
-	entries_by_type.Cut()
+	entries_by_type?.Cut()
 	QDEL_LIST_ASSOC_VAL(entries)
 	entries = null
 	configuration_errors?.Cut()
+	warned_deprecated_configs = FALSE
 
 /datum/controller/configuration/Destroy()
 	full_wipe()
@@ -154,9 +236,20 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 		_entries[entry_name] = entry
 		_entries_by_type[entry_type] = entry
 
+/// Forgets `CE` if it is this controller's entry for its name and type. An entry of another controller, or a duplicate, leaves the entry stored under the same name alone.
 /datum/controller/configuration/proc/RemoveEntry(datum/config_entry/CE)
-	entries -= CE.name
-	entries_by_type -= CE.type
+	if(entries?[CE.name] == CE)
+		entries -= CE.name
+	if(entries_by_type?[CE.type] == CE)
+		entries_by_type -= CE.type
+
+/// Returns how to name an unknown key in the config log: the key itself, or only the name of the hidden entry it starts with, since the rest may be that entry's value typed with no space before it.
+/datum/controller/configuration/proc/loggable_unknown_key(key)
+	for(var/name in entries)
+		var/datum/config_entry/candidate = entries[name]
+		if((candidate.protection & CONFIG_ENTRY_HIDDEN) && length(key) > length(name) && findtext(key, name) == 1)
+			return "[name]*hidden*"
+	return key
 
 /datum/controller/configuration/proc/LoadEntries(filename, list/stack = list())
 	if(IsAdminAdvancedProcCall())
@@ -223,7 +316,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 
 		var/datum/config_entry/E = _entries[entry]
 		if(!E)
-			log_config_error("Unknown setting in configuration: '[entry]'")
+			log_config_error("Unknown setting in configuration: '[loggable_unknown_key(entry)]'")
 			continue
 
 		if(lockthis)
@@ -233,7 +326,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 			var/datum/config_entry/new_ver = entries_by_type[E.deprecated_by]
 			var/new_value = E.DeprecationUpdate(value)
 			var/good_update = istext(new_value)
-			log_config("Entry [entry] is deprecated and will be removed soon. Migrate to [new_ver.name]![good_update ? " Suggested new value is: [new_value]" : ""]")
+			log_config("Entry [entry] is deprecated and will be removed soon. Migrate to [new_ver.name]![good_update ? " Suggested new value is: [E.loggable(new_ver.loggable(new_value))]" : ""]")
 			if(!warned_deprecated_configs)
 				DelayedMessageAdmins("This server is using deprecated configuration settings. Please check the logs and update accordingly.")
 				warned_deprecated_configs = TRUE
@@ -245,12 +338,12 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 
 		var/validated = E.ValidateAndSet(value)
 		if(!validated)
-			var/log_message = "Failed to validate setting \"[value]\" for [entry]"
+			var/log_message = "Failed to validate setting \"[E.loggable(value)]\" for [entry]"
 			log_config(log_message)
 			stack_trace(log_message)
 		else
 			if(E.modified && !E.dupes_allowed && E.resident_file == filename)
-				log_config_error("Duplicate setting for [entry] ([value], [E.resident_file]) detected! Using latest.")
+				log_config_error("Duplicate setting for [entry] ([E.loggable(value)], [E.resident_file]) detected! Using latest.")
 
 		E.resident_file = filename
 
@@ -263,7 +356,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	return (var_name != NAMEOF(src, entries_by_type) || !hiding_entries_by_type) && ..()
 
 /datum/controller/configuration/vv_edit_var(var_name, var_value)
-	var/list/banned_edits = list(NAMEOF(src, entries_by_type), NAMEOF(src, entries), NAMEOF(src, directory), NAMEOF(src, loaded))
+	var/list/banned_edits = list(NAMEOF(src, entries_by_type), NAMEOF(src, entries), NAMEOF(src, directory), NAMEOF(src, loaded), NAMEOF(src, reload_in_progress), NAMEOF(src, reload_runtimes))
 	return !(var_name in banned_edits) && ..()
 
 /datum/controller/configuration/CanProcCall(procname)
@@ -295,7 +388,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 	if(!E)
 		CRASH("Missing config entry for [entry_type]!")
 	if((E.protection & CONFIG_ENTRY_LOCKED) && IsAdminAdvancedProcCall() && GLOB.LastAdminCalledProc == "Set" && GLOB.LastAdminCalledTargetUID == "[UID()]")
-		log_admin_private("Config rewrite of [entry_type] to [new_val] attempted by [key_name(usr)]")
+		log_admin_private("Config rewrite of [entry_type] to [E.loggable(new_val)] attempted by [key_name(usr)]")
 		return
 	return E.ValidateAndSet("[new_val]")
 
@@ -348,6 +441,7 @@ GLOBAL_LIST_EMPTY(overflow_whitelist)
 		GLOB.twitch_censor_list = twitch_censor_list
 		return TRUE
 
+	GLOB.twitch_censor_list = null
 	log_config("[directory]/twitch_censor.txt does not exist, twitch censoring disabled")
 	return FALSE
 

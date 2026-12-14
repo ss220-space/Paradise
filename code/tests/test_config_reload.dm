@@ -1,0 +1,164 @@
+/// Base for the tests that reload a fixture config folder; not a test itself. Puts back the globals and the shared config error list that a reload replaces.
+/datum/unit_test/config_reload
+	abstract_type = /datum/unit_test/config_reload
+	/// The fixture this test writes and reloads
+	var/datum/config_chain_fixture/fixture
+	/// Copy of the shared config error list from before the test, which a reload empties
+	var/list/saved_errors
+	/// The overflow whitelist from before the test
+	var/list/saved_overflow_whitelist
+	/// The Twitch censor list from before the test
+	var/list/saved_twitch_censor_list
+
+/datum/unit_test/config_reload/New()
+	. = ..()
+	saved_errors = config.configuration_errors.Copy()
+	saved_overflow_whitelist = GLOB.overflow_whitelist.Copy()
+	saved_twitch_censor_list = GLOB.twitch_censor_list
+
+/datum/unit_test/config_reload/Destroy()
+	QDEL_NULL(fixture)
+	var/list/errors = config.configuration_errors
+	errors.Cut()
+	errors += saved_errors
+	GLOB.overflow_whitelist.Cut()
+	GLOB.overflow_whitelist += saved_overflow_whitelist
+	GLOB.twitch_censor_list = saved_twitch_censor_list
+	return ..()
+
+/// Writes `files` into a new fixture named `name` and loads its `conf` folder. Returns TRUE if every file was written.
+/datum/unit_test/config_reload/proc/load_fixture(name, list/files)
+	fixture = new(name)
+	if(!fixture.write(files))
+		return FALSE
+	fixture.load()
+	return TRUE
+
+/// Reloads the fixture's `conf` folder and returns what reload() returned
+/datum/unit_test/config_reload/proc/reload()
+	return fixture.loader.reload(fixture.loader.directory)
+
+/// A reload creates new entries: type-level hidden and locked flags come back, an `@` lock comes back from the file and goes when the file drops it. The global config keeps its entries.
+/datum/unit_test/config_reload/flags
+
+/datum/unit_test/config_reload/flags/Run()
+	TEST_ASSERT(load_fixture("reload_flags", list("conf/config.txt" = list("@WIKIURL locked_wiki", "TARGET_DONATION 5"))), "Could not write the fixture")
+	var/datum/config_entry/old_wiki = fixture.entry(/datum/config_entry/string/wikiurl)
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
+
+	var/datum/config_entry/wiki = fixture.entry(/datum/config_entry/string/wikiurl)
+	TEST_ASSERT(wiki != old_wiki, "The reload kept the old wikiurl entry")
+	TEST_ASSERT_EQUAL(wiki.config_entry_value, "locked_wiki", "wikiurl was not read again")
+	TEST_ASSERT(wiki.protection & CONFIG_ENTRY_LOCKED, "The @ lock on wikiurl was lost on reload")
+	var/datum/config_entry/donation = fixture.entry(/datum/config_entry/number/target_donation)
+	TEST_ASSERT_EQUAL(donation.config_entry_value, 5, "target_donation was not read again")
+	TEST_ASSERT(donation.protection & CONFIG_ENTRY_HIDDEN, "target_donation is not hidden after a reload")
+	TEST_ASSERT(donation.protection & CONFIG_ENTRY_LOCKED, "target_donation is not locked after a reload")
+
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("WIKIURL open_wiki"))), "Could not rewrite the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
+	wiki = fixture.entry(/datum/config_entry/string/wikiurl)
+	TEST_ASSERT_EQUAL(wiki.config_entry_value, "open_wiki", "wikiurl was not read again")
+	TEST_ASSERT(!(wiki.protection & CONFIG_ENTRY_LOCKED), "wikiurl stayed locked after its @ was removed")
+
+	TEST_ASSERT(config.entries["wikiurl"], "Reloading another controller removed wikiurl from the global config")
+	TEST_ASSERT(config.entries_by_type[/datum/config_entry/string/wikiurl], "Reloading another controller removed wikiurl from the global config's types")
+
+/// A reload is refused, with the entries kept, while another one runs or when the folder has no config.txt; a finished reload releases its lock.
+/datum/unit_test/config_reload/refused
+
+/datum/unit_test/config_reload/refused/Run()
+	TEST_ASSERT(load_fixture("reload_refused", list("conf/config.txt" = list("WIKIURL kept"))), "Could not write the fixture")
+	var/datum/config_entry/wiki = fixture.entry(/datum/config_entry/string/wikiurl)
+
+	fixture.loader.reload_in_progress = TRUE
+	var/busy_result = reload()
+	fixture.loader.reload_in_progress = FALSE
+	TEST_ASSERT_NULL(busy_result, "A reload during another one was not refused")
+	TEST_ASSERT(fixture.entry(/datum/config_entry/string/wikiurl) == wiki, "A refused reload replaced the entries")
+
+	TEST_ASSERT_NULL(fixture.loader.reload("[fixture.root]no_such_folder"), "A reload from a folder without config.txt was not refused")
+	TEST_ASSERT(fixture.entry(/datum/config_entry/string/wikiurl) == wiki, "A reload from a folder without config.txt replaced the entries")
+	TEST_ASSERT_EQUAL(wiki.config_entry_value, "kept", "A refused reload changed wikiurl")
+
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
+	TEST_ASSERT(!fixture.loader.reload_in_progress, "A finished reload kept its lock")
+
+/// Two reloads leave the overflow whitelist without duplicates, and a Twitch censor file removed before a reload empties the list.
+/datum/unit_test/config_reload/lists
+
+/datum/unit_test/config_reload/lists/Run()
+	TEST_ASSERT(load_fixture("reload_lists", list(
+		"conf/config.txt" = list("WIKIURL lists"),
+		"conf/ofwhitelist.txt" = list("# comment", "ckeyone", "", "ckeytwo"),
+		"conf/twitch_censor.txt" = list("bad=good"),
+	)), "Could not write the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The first reload did not finish")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
+	TEST_ASSERT(GLOB.overflow_whitelist ~= list("ckeyone", "ckeytwo"), "The overflow whitelist after two reloads is [json_encode(GLOB.overflow_whitelist)]")
+	TEST_ASSERT_EQUAL(GLOB.twitch_censor_list?["bad"], "good", "twitch_censor.txt was not loaded")
+
+	fdel("[fixture.root]conf/twitch_censor.txt")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The third reload did not finish")
+	TEST_ASSERT_NULL(GLOB.twitch_censor_list, "The Twitch censor list outlived its file")
+
+/// Values of hidden entries stay out of the duplicate-setting error, the unknown-setting error for a value glued to the key, and the validation-failure log and stack trace.
+/datum/unit_test/config_reload/hidden_values
+
+/datum/unit_test/config_reload/hidden_values/Run()
+	var/exception/caught
+	try
+		load_fixture("reload_hidden", list("conf/config.txt" = list("COMMS_PASSWORD dup_s3ntinel_one", "COMMS_PASSWORD dup_s3ntinel_two", "COMMS_PASSWORDglued_s3ntinel", "TARGET_DONATION bad_s3ntinel")))
+	catch(var/exception/stack)
+		caught = stack
+	TEST_ASSERT(caught, "The bad target_donation value raised no stack trace")
+	TEST_ASSERT(findtext(caught.name, "target_donation"), "The stack trace does not name target_donation: [caught.name]")
+	TEST_ASSERT(!findtext(caught.name, "s3ntinel"), "The stack trace shows the hidden target_donation value")
+	TEST_ASSERT(fixture.has_error(list("Duplicate setting for comms_password", "*hidden*")), "The duplicate comms_password was not reported with its value masked")
+	TEST_ASSERT(fixture.has_error(list("Unknown setting", "comms_password*hidden*")), "A value glued to comms_password was not reported as masked")
+	var/list/errors = fixture.loader.configuration_errors
+	for(var/i in fixture.error_baseline + 1 to length(errors))
+		TEST_ASSERT(!findtext(errors[i], "s3ntinel"), "A config error shows a hidden value")
+
+/// A setting that changes game state outside its entry, set by the file or through VV and no longer set by the file after a reload, is reported until the file sets it again, since the reload can't undo its effect.
+/datum/unit_test/config_reload/stale_settings
+
+/datum/unit_test/config_reload/stale_settings/Run()
+	TEST_ASSERT(load_fixture("reload_stale", list("conf/config.txt" = list("WIKIURL stale", "RESPAWN_DELAY 20"))), "Could not write the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The first reload did not finish")
+	TEST_ASSERT_EQUAL(length(fixture.loader.reload_stale_settings), 0, "A setting still in the file was reported: [json_encode(fixture.loader.reload_stale_settings)]")
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("FORUMURL stale"))), "Could not rewrite the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
+	TEST_ASSERT(fixture.loader.reload_stale_settings ~= list("respawn_delay"), "Stale settings after removing RESPAWN_DELAY and WIKIURL: [json_encode(fixture.loader.reload_stale_settings)]")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The third reload did not finish")
+	TEST_ASSERT(fixture.loader.reload_stale_settings ~= list("respawn_delay"), "A stale setting was dropped by the next reload: [json_encode(fixture.loader.reload_stale_settings)]")
+	var/datum/config_entry/guest_ban = fixture.loader.entries["guest_ban"]
+	guest_ban.datum_flags |= DF_VAR_EDITED
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("FORUMURL stale", "RESPAWN_DELAY 20"))), "Could not rewrite the fixture")
+	TEST_ASSERT_EQUAL(reload(), TRUE, "The fourth reload did not finish")
+	TEST_ASSERT(fixture.loader.reload_stale_settings ~= list("guest_ban"), "Stale settings after restoring RESPAWN_DELAY and a VV edit of GUEST_BAN: [json_encode(fixture.loader.reload_stale_settings)]")
+
+/// A config controller whose Load() stops before loading anything, as a runtime error right after the wipe would
+/datum/controller/configuration/load_stops_early
+
+/datum/controller/configuration/load_stops_early/Load(_directory)
+	return FALSE
+
+/// A reload whose load stops after the wipe recreates every entry with its default and releases its lock.
+/datum/unit_test/config_reload/recovers_after_failed_load
+
+/datum/unit_test/config_reload/recovers_after_failed_load/Run()
+	TEST_ASSERT(load_fixture("reload_recover", list("conf/config.txt" = list("WIKIURL recover"))), "Could not write the fixture")
+	var/datum/controller/configuration/load_stops_early/stopping = new
+	stopping.configuration_errors ||= list()
+	stopping.directory = fixture.loader.directory
+	stopping.InitEntries()
+	fixture.loader.entries = null
+	fixture.loader.entries_by_type = null
+	fixture.loader = stopping
+
+	TEST_ASSERT_EQUAL(reload(), FALSE, "A reload whose load stopped early reported success")
+	TEST_ASSERT(!stopping.reload_in_progress, "A reload whose load stopped early kept its lock")
+	var/datum/config_entry/wiki = fixture.entry(/datum/config_entry/string/wikiurl)
+	TEST_ASSERT_NOTNULL(wiki, "No wikiurl entry after a reload whose load stopped early")
+	TEST_ASSERT_EQUAL(wiki.config_entry_value, wiki.default, "wikiurl did not fall back to its default")

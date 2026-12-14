@@ -15,6 +15,8 @@
 	var/protection = NONE
 	/// Force validate and set on VV. VAS proccall guard will run regardless.
 	var/vv_VAS = TRUE
+	/// TRUE if setting this entry also changes game state outside it, which a reload doesn't undo when the line is removed
+	var/restart_to_unset = FALSE
 	/// Controls if error is thrown when duplicate configuration values for this entry type are encountered
 	var/dupes_allowed = FALSE
 	/// Stores the original protection configuration, used for set_default()
@@ -71,10 +73,14 @@
 		return FALSE
 	return ..()
 
+/// Returns `value` for a log or error message, or a placeholder if this entry's value is hidden.
+/datum/config_entry/proc/loggable(value)
+	return (protection & CONFIG_ENTRY_HIDDEN) ? "*hidden*" : value
+
 /datum/config_entry/proc/VASProcCallGuard(str_val)
 	. = !((protection & CONFIG_ENTRY_LOCKED) && IsAdminAdvancedProcCall())
 	if(!.)
-		log_admin_private("[key_name(usr)] attempted to set locked config entry [type] to '[str_val]'")
+		log_admin_private("[key_name(usr)] attempted to set locked config entry [type] to '[loggable(str_val)]'")
 
 /datum/config_entry/proc/ValidateAndSet(str_val)
 	VASProcCallGuard(str_val)
@@ -118,7 +124,7 @@
 	if(!isnull(temp))
 		config_entry_value = clamp(integer ? round(temp) : temp, min_val, max_val)
 		if(config_entry_value != temp && !(datum_flags & DF_VAR_EDITED))
-			log_config("Changing [name] from [temp] to [config_entry_value]!")
+			log_config("Changing [name] from [loggable(temp)] to [loggable(config_entry_value)]!")
 		return TRUE
 	return FALSE
 
@@ -240,7 +246,7 @@
 	else
 		// If config_entry_words only has 1 or 0 words in it and isn't value_mode == VALUE_MODE_FLAG then it's an invalid config entry.
 		if(length(config_entry_words) <= 1)
-			log_config("ERROR: Could not parse value from config entry string: [option_string]")
+			log_config("ERROR: Could not parse value from config entry string: [loggable(option_string)]")
 			return null
 
 		config_value = pop(config_entry_words)
@@ -256,7 +262,7 @@
 
 	// If there are multiple splitters, it's definitely ambiguous and we'll warn about how we parsed it. Helps with debugging config issues.
 	if(is_ambiguous)
-		log_config("WARNING: Multiple splitter characters (\"[splitter]\") found. Using \"[config_key]\" as config key and \"[config_value]\" as config value.")
+		log_config("WARNING: Multiple splitter characters (\"[splitter]\") found. Using \"[loggable(config_key)]\" as config key and \"[loggable(config_value)]\" as config value.")
 
 	return list("config_key" = config_key, "config_value" = config_value)
 
@@ -271,7 +277,7 @@
 
 			var/key_path = text2path(key)
 			if(isnull(key_path))
-				log_config("ERROR: Invalid KEY_MODE_TYPE typepath. Is not a valid typepath: [key]")
+				log_config("ERROR: Invalid KEY_MODE_TYPE typepath. Is not a valid typepath: [loggable(key)]")
 				return
 
 			return key_path
@@ -287,7 +293,7 @@
 
 			var/value_num = text2num(value)
 			if(isnull(value_num))
-				log_config("ERROR: Invalid VALUE_MODE_NUM number. Could not parse a valid number: [value]")
+				log_config("ERROR: Invalid VALUE_MODE_NUM number. Could not parse a valid number: [loggable(value)]")
 				return
 
 			return value_num

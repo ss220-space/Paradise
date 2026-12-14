@@ -510,6 +510,7 @@
 
 //Made that way because compatibility reasons.
 /datum/config_entry/keyed_list/event_delay_lower
+	restart_to_unset = TRUE
 	default = list("ev_level_mundane" = 10, "ev_level_moderate" = 30, "ev_level_major" = 50) //minutes
 
 	key_mode = KEY_MODE_TEXT
@@ -523,6 +524,7 @@
 
 //Made that way because compatibility reasons.
 /datum/config_entry/keyed_list/event_delay_upper
+	restart_to_unset = TRUE
 	default = list("ev_level_mundane" = 15, "ev_level_moderate" = 45, "ev_level_major" = 70) //minutes
 	key_mode = KEY_MODE_TEXT
 	value_mode = VALUE_MODE_NUM
@@ -671,6 +673,7 @@
 
 // Delay before respawning for players and drones (minutes)
 /datum/config_entry/number/respawn_delay
+	restart_to_unset = TRUE
 	default = 20
 
 /datum/config_entry/number/respawn_delay/ValidateAndSet(str_val)
@@ -732,6 +735,7 @@
 /datum/config_entry/number/shadowling_max_age
 
 /datum/config_entry/flag/guest_ban
+	restart_to_unset = TRUE
 
 /datum/config_entry/flag/guest_ban/ValidateAndSet(str_val)
 	. = ..()
@@ -740,6 +744,7 @@
 
 ///CPU Affinity for FFmpeg. Check out taskset man page.
 /datum/config_entry/string/ffmpeg_cpuaffinity
+	restart_to_unset = TRUE
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Example valid values: "0-3" or "1,4-7"
@@ -752,6 +757,7 @@
 		GLOB.ffmpeg_cpuaffinity = config_entry_value
 
 /datum/config_entry/string/python_path
+	restart_to_unset = TRUE
 	default = null
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
@@ -780,6 +786,7 @@
 		GLOB.shutdown_shell_command = config_entry_value
 
 /datum/config_entry/flag/disable_respawn
+	restart_to_unset = TRUE
 
 /datum/config_entry/flag/disable_respawn/ValidateAndSet(str_val)
 	. = ..()
