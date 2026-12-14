@@ -192,7 +192,7 @@
 /datum/unit_test/config_reload/restart_only
 
 /datum/unit_test/config_reload/restart_only/Run()
-	TEST_ASSERT(load_fixture("reload_restart_only", list("conf/config.txt" = list("SQL_ENABLED", "FEEDBACK_PASSWORD old_s3ntinel", "WIKIURL old"))), "Could not write the fixture")
+	TEST_ASSERT(load_fixture("reload_restart_only", list("conf/config.txt" = list("SQL_ENABLED", "FEEDBACK_PASSWORD old_s3ntinel", "TTS_TOKEN_SILERO old_t0ken", "TTS_URL_SILERO http://old.invalid", "WIKIURL old"))), "Could not write the fixture")
 	var/datum/config_entry/sql_enabled = fixture.loader.entries["sql_enabled"]
 	sql_enabled.config_entry_value = FALSE
 	var/datum/config_entry/ban_legacy = fixture.loader.entries["ban_legacy_system"]
@@ -200,7 +200,7 @@
 	var/datum/config_entry/admin_legacy = fixture.loader.entries["admin_legacy_system"]
 	admin_legacy.config_entry_value = TRUE
 
-	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("SQL_ENABLED", "FEEDBACK_PASSWORD new_s3ntinel", "WIKIURL new"))), "Could not rewrite the fixture")
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("SQL_ENABLED", "FEEDBACK_PASSWORD new_s3ntinel", "TTS_TOKEN_SILERO new_t0ken", "TTS_URL_SILERO http://new.invalid", "WIKIURL new"))), "Could not rewrite the fixture")
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The reload did not finish")
 	sql_enabled = fixture.loader.entries["sql_enabled"]
 	TEST_ASSERT_EQUAL(sql_enabled.config_entry_value, FALSE, "The reload turned SQL back on after a runtime fallback turned it off")
@@ -210,14 +210,18 @@
 	TEST_ASSERT_EQUAL(admin_legacy.config_entry_value, TRUE, "The reload turned legacy admins off after a runtime fallback turned them on")
 	var/datum/config_entry/password = fixture.loader.entries["feedback_password"]
 	TEST_ASSERT_EQUAL(password.config_entry_value, "old_s3ntinel", "The reload changed the running database password")
+	var/datum/config_entry/tts_token = fixture.loader.entries["tts_token_silero"]
+	TEST_ASSERT_EQUAL(tts_token.config_entry_value, "old_t0ken", "The reload changed the running TTS token, which requests in flight still carry")
+	var/datum/config_entry/tts_url = fixture.loader.entries["tts_url_silero"]
+	TEST_ASSERT_EQUAL(tts_url.config_entry_value, "http://old.invalid", "The reload changed the TTS URL, so the running token would go to another provider")
 	var/datum/config_entry/wiki = fixture.loader.entries["wikiurl"]
 	TEST_ASSERT_EQUAL(wiki.config_entry_value, "new", "wikiurl, not restart-only, was not reloaded")
 	var/list/pending = fixture.loader.reload_restart_pending
-	TEST_ASSERT_EQUAL(length(pending), 4, "Pending after the reload: [json_encode(pending)]")
-	TEST_ASSERT(("sql_enabled" in pending) && ("ban_legacy_system" in pending) && ("admin_legacy_system" in pending) && ("feedback_password" in pending), "Pending after the reload: [json_encode(pending)]")
-	TEST_ASSERT(!findtext(json_encode(pending), "s3ntinel"), "The pending list shows a hidden value")
+	TEST_ASSERT_EQUAL(length(pending), 6, "Pending after the reload: [json_encode(pending)]")
+	TEST_ASSERT(("sql_enabled" in pending) && ("ban_legacy_system" in pending) && ("admin_legacy_system" in pending) && ("feedback_password" in pending) && ("tts_token_silero" in pending) && ("tts_url_silero" in pending), "Pending after the reload: [json_encode(pending)]")
+	TEST_ASSERT(!findtext(json_encode(pending), "s3ntinel") && !findtext(json_encode(pending), "t0ken") && !findtext(json_encode(pending), ".invalid"), "The pending list shows a hidden value")
 
-	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("BAN_LEGACY_SYSTEM", "ADMIN_LEGACY_SYSTEM", "FEEDBACK_PASSWORD old_s3ntinel", "WIKIURL new"))), "Could not rewrite the fixture")
+	TEST_ASSERT(fixture.write(list("conf/config.txt" = list("BAN_LEGACY_SYSTEM", "ADMIN_LEGACY_SYSTEM", "FEEDBACK_PASSWORD old_s3ntinel", "TTS_TOKEN_SILERO old_t0ken", "TTS_URL_SILERO http://old.invalid", "WIKIURL new"))), "Could not rewrite the fixture")
 	TEST_ASSERT_EQUAL(reload(), TRUE, "The second reload did not finish")
 	TEST_ASSERT_EQUAL(length(fixture.loader.reload_restart_pending), 0, "Settings whose file value matches the running one were listed: [json_encode(fixture.loader.reload_restart_pending)]")
 
