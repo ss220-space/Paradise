@@ -1,14 +1,14 @@
 ### HEALTH ###
 ## Determines whether bones can be broken through excessive damage to the organ
 ## 0 means bones can't break, 1 means they can
-BONES_CAN_BREAK 1
+#BONES_CAN_BREAK 1
 
 ### REVIVAL ###
 ## Whether pod plants work or not
-REVIVAL_POD_PLANTS 1
+#REVIVAL_POD_PLANTS 1
 
 ## Whether cloning tubes work or not
-REVIVAL_CLONING 1
+#REVIVAL_CLONING 1
 
 ## Amount of time (in hundredths of seconds) for which a brain retains the "spark of life" after the person's death (set to -1 for infinite)
 REVIVAL_BRAIN_LIFE 6000

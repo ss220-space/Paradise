@@ -6,7 +6,7 @@ TRAITOR_SCALING 10
 USE_AGE_RESTRICTION_FOR_ANTAGS
 
 ## Maximum cycles shadowlings can remain unhatched before they take damage. 1800 = 60 minutes, 900 = 30 minutes, 0 = feature disabled.
-SHADOWLING_MAX_AGE 0
+#SHADOWLING_MAX_AGE 0
 
 ## If security is prohibited from being most antagonists
 PROTECT_ROLES_FROM_ANTAGONIST
@@ -131,4 +131,4 @@ MINPLAYERS SPACE-NINJA 25
 ANTAG_PARADISE_SPECIAL_ANTAGS_WEIGHTS DEVIL 0
 
 ## Chance for traitors to roll additional antag role in ANTAG-PARADISE gamemode. Leave it commented for default 10% chance.
-ANTAG_PARADISE_DOUBLE_ANTAG_CHANCE 0
+#ANTAG_PARADISE_DOUBLE_ANTAG_CHANCE 0

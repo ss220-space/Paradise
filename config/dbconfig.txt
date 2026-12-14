@@ -13,7 +13,7 @@ DB_VERSION 40
 
 ## Server the MySQL database can be found at.
 # Examples: localhost, 200.135.5.43, www.mysqldb.com, etc.
-#ADDRESS localhost
+#ADDRESS 127.0.0.1
 ## ADDRESS: set in overrides.txt (private)
 
 ## MySQL server port (default is 3306).
@@ -49,7 +49,7 @@ FEEDBACK_TABLEPREFIX
 
 ## Time in seconds for asynchronous queries to timeout
 ## Set to 0 for infinite
-ASYNC_QUERY_TIMEOUT 10
+#ASYNC_QUERY_TIMEOUT 10
 
 ## Read and write timeout of the Rust SQL connection pool, in seconds. Default 10.
 #ASYNC_SQL_QUERY_TIMEOUT 10
@@ -71,4 +71,4 @@ RUST_SQL_THREAD_LIMIT 100
 #BSQL_THREAD_LIMIT 50
 
 ## Path of the MariaDB server executable (mariadbd.exe), for a local EZDB database. Leave unset on production servers. Nothing in the code reads it at the moment. Set it per server in overrides.txt.
-#DB_DAEMON mariadbd.exe
+## DB_DAEMON mariadbd.exe
