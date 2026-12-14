@@ -13,18 +13,17 @@ $include game_options.txt
 $include dbconfig.txt
 $include testing.txt
 
-## Server name: This appears at the top of the screen in-game. In this case it will read "spacestation13: station_name" where station_name is the randomly generated name of the station for the round. Remove the # infront of SERVERNAME and replace 'spacestation13' with the name of your choice
-## Set per server in overrides.txt.
+## Server name: shown at the top of the game window as "<name> — <station name>", in the hub entry, in cross-server announcements, and in note and ban records. Set per server in overrides.txt.
 ## Default: empty
-#SERVERNAME [RU] SS1984 Paradise Main
+SERVERNAME SS1984 Paradise
 
-## Server tagline: This appears on the hub entry. Set per server in overrides.txt.
+## Server tagline: shown in the hub entry. Set per server in overrides.txt.
 ## Default: empty
-#SERVER_TAG_LINE REBRANDING: SS220 => SS1984
+SERVER_TAG_LINE Space Station 13 on the SS1984 Paradise codebase
 
-## Server extra features: This appears in the feature list on the hub entry. Set per server in overrides.txt.
+## Server extra features: shown in the feature list of the hub entry. Set per server in overrides.txt.
 ## Default: empty
-#SERVER_EXTRA_FEATURES russian language, Text-to-Speech, 781 voices, all races
+SERVER_EXTRA_FEATURES russian language, all races
 
 ## Any non-zero number appends " #" and (port mod 1000) / 100 to SERVERNAME at world start. Not rounded: port 1234 gives " #2.34". Default 0 (off).
 ## Default: 0
