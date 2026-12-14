@@ -369,8 +369,6 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 	UnregisterSignal(to_remove, COMSIG_MOVABLE_MOVED)
 	current_size -= to_remove.circuit_size
 	attached_components -= to_remove
-	if(to_remove.removable)
-		pending_shell_json = null
 	to_remove.disconnect()
 	to_remove.parent = null
 	SEND_SIGNAL(to_remove, COMSIG_CIRCUIT_COMPONENT_REMOVED, src)
