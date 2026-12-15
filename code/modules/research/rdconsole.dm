@@ -472,7 +472,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(user)
 				menu = MENU_MAIN
 				submenu = SUBMENU_MAIN
-			SStgui.update_uis(src)
+				SStgui.update_uis(src)
+		else
+			linked_destroy.busy = FALSE
+			linked_destroy.update_icon(UPDATE_ICON_STATE)
+			if(user)
+				to_chat(user, span_warning("Не удалось завершить разбор объекта!"))
+				SStgui.update_uis(src)
 
 	return actually_increased
 

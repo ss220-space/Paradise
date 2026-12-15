@@ -50,6 +50,7 @@
 	var/datum/port/output/output_error
 	var/datum/port/output/output_design
 	var/datum/port/output/output_all_designs
+	COOLDOWN_DECLARE(search_cooldown)
 
 /obj/item/circuit_component/rd_search/populate_ports()
 	input_id = add_input_port("ID Чертежа", PORT_TYPE_STRING)
@@ -66,6 +67,10 @@
 /obj/item/circuit_component/rd_search/proc/execute_search(datum/port/input/port)
 	if(port == input_search && !input_search.value)
 		return
+	if(!COOLDOWN_FINISHED(src, search_cooldown))
+		output_error.set_output(COMPONENT_SIGNAL)
+		return
+	COOLDOWN_START(src, search_cooldown, 0.5 SECONDS)
 
 	output_design.set_output(null)
 	output_found.set_output(null)
@@ -329,7 +334,7 @@
 		return
 	if(console.linked_destroy.busy && console.linked_destroy.loaded_item)
 		return
-	addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), WEAKREF(arrived), 0), 1.1 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), WEAKREF(arrived), 0), 1.1 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 /obj/item/circuit_component/rd_destructor/proc/trigger_item_inserted(datum/weakref/arrived_ref, attempts = 0)
 	var/obj/item/arrived = arrived_ref?.resolve()
@@ -338,7 +343,7 @@
 		return
 	if(console.linked_destroy.busy)
 		if(attempts < 5)
-			addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), arrived_ref, attempts + 1), 0.3 SECONDS)
+			addtimer(CALLBACK(src, PROC_REF(trigger_item_inserted), arrived_ref, attempts + 1), 0.3 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 		return
 	if(console.linked_destroy.loaded_item != arrived)
 		return
