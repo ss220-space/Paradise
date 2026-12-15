@@ -168,8 +168,14 @@
 	clear_held_item()
 	return TRUE
 
-/obj/item/circuit_component/rd_lathe/proc/execute_print()
-	if(!input_print.value)
+/obj/item/circuit_component/rd_lathe/input_received(datum/port/input/port, list/return_values)
+	if(input_eject.value)
+		execute_eject(port)
+	else
+		execute_print(port)
+
+/obj/item/circuit_component/rd_lathe/proc/execute_print(datum/port/input/port)
+	if(port == input_print && !input_print.value)
 		return
 
 	output_printed.set_output(null)
@@ -205,8 +211,8 @@
 	if(!console.start_machine(target_machine, target_design.id, 1, null) && !target_machine.busy)
 		output_error.set_output(COMPONENT_SIGNAL)
 
-/obj/item/circuit_component/rd_lathe/proc/execute_eject()
-	if(!input_eject.value)
+/obj/item/circuit_component/rd_lathe/proc/execute_eject(datum/port/input/port)
+	if(port == input_eject && !input_eject.value)
 		return
 
 	output_error.set_output(null)
@@ -299,8 +305,11 @@
 	SIGNAL_HANDLER
 	update_destroyer_tracking()
 
-/obj/item/circuit_component/rd_destructor/proc/execute_recycle()
-	if(!input_recycle.value)
+/obj/item/circuit_component/rd_destructor/input_received(datum/port/input/port, list/return_values)
+	execute_recycle(port)
+
+/obj/item/circuit_component/rd_destructor/proc/execute_recycle(datum/port/input/port)
+	if(port == input_recycle && !input_recycle.value)
 		return
 
 	output_tech_up.set_output(null)
