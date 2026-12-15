@@ -3962,7 +3962,7 @@
 /area/planetoid/lazarus/medical/chemistry)
 "bap" = (
 /obj/structure/vine,
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -7352,6 +7352,9 @@
 "bNa" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/turf_decal/delivery/blue/hollow,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "white"
 	},
@@ -8025,7 +8028,7 @@
 /obj/effect/decal/cleanable/cobweb{
 	layer = 4
 	},
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 1;
 	color = "#b29082"
 	},
@@ -11544,6 +11547,7 @@
 	},
 /area/planetoid/lazarus/science/break_room)
 "cMh" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/unary/thermomachine/freezer,
 /obj/effect/turf_decal/delivery/blue,
 /turf/simulated/floor/plasteel/dark,
@@ -11905,6 +11909,7 @@
 /obj/machinery/power/apc/worn_out/directional/east,
 /obj/effect/decal/cleanable/dust,
 /obj/effect/landmark/spawner/ninja_teleport,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 4;
 	icon_state = "purple"
@@ -12329,7 +12334,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/storage)
 "cVT" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -15250,7 +15255,7 @@
 	},
 /area/planetoid/lazarus/science/chem_lab)
 "dEy" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -15936,6 +15941,9 @@
 /area/planetoid/lazarus/service/chapel/office)
 "dNB" = (
 /obj/machinery/gibber,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -17257,7 +17265,7 @@
 	},
 /area/planetoid/lazarus/medical/morgue)
 "egt" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -21214,6 +21222,7 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/security/courtroom)
 "feD" = (
@@ -24660,6 +24669,14 @@
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/water/jungle,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
+"fZe" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/planetoid/lazarus/service/kitchen)
 "fZo" = (
 /turf/simulated/floor/planetoid/desert/desert3,
 /area/planetoid/jungle/temple_outer)
@@ -26341,7 +26358,7 @@
 "grA" = (
 /obj/structure/vine,
 /obj/effect/decal/cleanable/cobweb,
-/obj/structure/stairs/perspective/ew_full_cap{
+/obj/structure/perspective_stairs/ew_full_cap{
 	color = "#b29082";
 	dir = 8
 	},
@@ -30644,6 +30661,9 @@
 /area/planetoid/lazarus/security/lobby)
 "hwC" = (
 /obj/machinery/chem_master/condimaster,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -33815,6 +33835,7 @@
 	dir = 4
 	},
 /obj/machinery/power/apc/worn_out/directional/south,
+/obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/maintenance/water_purification)
 "ile" = (
@@ -35400,7 +35421,9 @@
 /area/planetoid/lazarus/engineering/smes)
 "iIo" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -37227,6 +37250,7 @@
 "jgq" = (
 /obj/effect/decal/cleanable/ash,
 /obj/machinery/power/apc/worn_out/directional/north,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -37236,6 +37260,9 @@
 /obj/structure/closet/secure_closet/freezer/meat,
 /obj/machinery/camera{
 	c_tag = "Kitchen Backroom"
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
@@ -39502,6 +39529,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/commons/toilet/locker_toilet)
 "jJm" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 6
 	},
@@ -39594,7 +39622,7 @@
 	},
 /area/planetoid/lazarus/medical/storage)
 "jKA" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 5
 	},
@@ -39938,13 +39966,16 @@
 /turf/simulated/floor/carpet,
 /area/planetoid/lazarus/command/office/cmo)
 "jPf" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/cap/hidden/scrubbers,
 /obj/effect/spawner/window/reinforced/plasma,
 /obj/machinery/door/poddoor/shutters/preopen{
 	dir = 1;
 	id_tag = "Virology1";
 	layer = 3.2;
 	name = "Virology Shutters"
+	},
+/obj/machinery/atmospherics/pipe/cap/hidden{
+	dir = 1
 	},
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/medical/virology/lab)
@@ -44156,6 +44187,9 @@
 /area/planetoid/jungle/west)
 "kNZ" = (
 /obj/machinery/vending/wallmed/directional/west,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "neutralcorner"
@@ -44776,7 +44810,7 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/engineering/storage/secure)
 "kWB" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082"
 	},
 /turf/simulated/floor/ancient_temple/damaged,
@@ -44791,7 +44825,7 @@
 	},
 /area/planetoid/lazarus/medical/east_hallway)
 "kWF" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082"
 	},
 /turf/simulated/floor/planetoid/grass,
@@ -49417,6 +49451,12 @@
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/prison/perma)
+"mgd" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/wall,
+/area/planetoid/lazarus/service/kitchen)
 "mgj" = (
 /turf/simulated/floor/planetoid/grass/sandcorner2/directional/south,
 /area/planetoid/jungle/orbital_strike)
@@ -51141,6 +51181,16 @@
 	icon_state = "darkpurple"
 	},
 /area/planetoid/lazarus/science/robotics/showroom)
+"mDe" = (
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/structure/cable,
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/planetoid/lazarus/medical/break_room)
 "mDk" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
@@ -56184,6 +56234,7 @@
 	pixel_y = 32
 	},
 /obj/machinery/power/apc/directional/north,
+/obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "red"
@@ -58898,6 +58949,7 @@
 /turf/simulated/floor/wood/dark,
 /area/planetoid/lazarus/service/bar/atrium)
 "oHG" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 10
 	},
@@ -64462,7 +64514,7 @@
 /area/planetoid/jungle/orbital_strike)
 "qec" = (
 /obj/structure/vine,
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -64615,6 +64667,7 @@
 	pixel_y = 6
 	},
 /obj/item/reagent_containers/spray/pestspray,
+/obj/structure/cable,
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/hallway/secondary/garden)
 "qfS" = (
@@ -69714,7 +69767,7 @@
 	},
 /area/planetoid/lazarus/engineering/teg)
 "rtt" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -70321,6 +70374,9 @@
 /area/planetoid/lazarus/security/courtroom)
 "rCS" = (
 /obj/structure/closet/secure_closet/freezer/meat,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -70498,7 +70554,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/south)
 "rFn" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 5
 	},
@@ -72444,7 +72500,7 @@
 /obj/structure/prop/hunter/stairs/border/stair_cut{
 	dir = 4
 	},
-/obj/structure/stairs/perspective/ew_full_cap{
+/obj/structure/perspective_stairs/ew_full_cap{
 	color = "#b29082"
 	},
 /turf/simulated/floor/planetoid/grass,
@@ -73369,7 +73425,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/temple_outer)
 "sop" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 8;
 	color = "#b29082"
 	},
@@ -73424,6 +73480,9 @@
 "spk" = (
 /obj/item/kitchen/knife/butcher,
 /obj/effect/decal/cleanable/blood/gibs/old,
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "freezerfloor"
 	},
@@ -74417,7 +74476,7 @@
 	},
 /area/planetoid/lazarus/security/storage)
 "sCt" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -77552,6 +77611,14 @@
 /obj/item/radio/intercom/directional/south,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/science/explab)
+"tnR" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "freezerfloor"
+	},
+/area/planetoid/lazarus/service/kitchen)
 "tnV" = (
 /obj/machinery/door/airlock/command{
 	id_tag = "blueshieldofficedoor";
@@ -80286,6 +80353,12 @@
 	icon_state = "brown"
 	},
 /area/planetoid/lazarus/cargo/office)
+"tYS" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/wall,
+/area/planetoid/lazarus/service/kitchen)
 "tYY" = (
 /obj/machinery/camera{
 	c_tag = "Library Games Room";
@@ -81326,12 +81399,21 @@
 /area/planetoid/jungle/north)
 "uny" = (
 /obj/effect/hunter/ancient_temple/rubble/rubble_5,
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 1;
 	color = "#b29082"
 	},
 /turf/simulated/floor/ancient_temple/damaged,
 /area/planetoid/lazarus/abandoned_building/temple_inner)
+"unB" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	dir = 8;
+	icon_state = "neutralcorner"
+	},
+/area/planetoid/lazarus/hallway/primary/aft/east)
 "unC" = (
 /obj/effect/turf_decal/siding/wood/corner{
 	dir = 1
@@ -81372,7 +81454,7 @@
 /turf/simulated/floor/wood,
 /area/planetoid/lazarus/service/library)
 "unI" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 8;
 	color = "#b29082"
 	},
@@ -83086,6 +83168,7 @@
 	},
 /area/planetoid/lazarus/security/courtroom)
 "uHU" = (
+/obj/effect/mapping_helpers/atmos_build_spot,
 /obj/machinery/atmospherics/unary/thermomachine/heater,
 /obj/effect/turf_decal/delivery/red,
 /turf/simulated/floor/plasteel/dark,
@@ -84315,7 +84398,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/east)
 "uXh" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 6
 	},
@@ -84964,7 +85047,9 @@
 "vfP" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 8
+	},
 /obj/effect/landmark/lightsout,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -88376,7 +88461,9 @@
 "vYc" = (
 /obj/effect/landmark/start/hangover,
 /obj/structure/cable,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/supply{
+	dir = 4
+	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
@@ -91434,7 +91521,7 @@
 /turf/simulated/floor/greengrid,
 /area/coldcolony/malta/bridge/nuke_storage)
 "wMQ" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	dir = 4;
 	color = "#b29082"
 	},
@@ -94145,6 +94232,15 @@
 	icon_state = "dark"
 	},
 /area/planetoid/lazarus/ai/satellite/chamber)
+"xsb" = (
+/obj/structure/disposalpipe/segment,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "white"
+	},
+/area/planetoid/lazarus/medical/break_room)
 "xsd" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -94360,6 +94456,16 @@
 	icon_state = "darkredaltstrip"
 	},
 /area/planetoid/lazarus/security/courtroom)
+"xuY" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
+	dir = 4
+	},
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
+/area/planetoid/lazarus/hallway/primary/aft/east)
 "xuZ" = (
 /obj/machinery/fishtank/tank,
 /turf/simulated/floor/wood/fancy/light,
@@ -94898,7 +95004,7 @@
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/lakes/east)
 "xCO" = (
-/obj/structure/stairs/perspective/full{
+/obj/structure/perspective_stairs/full{
 	color = "#b29082";
 	dir = 6
 	},
@@ -118020,9 +118126,9 @@ gia
 xJx
 gia
 hJA
-doq
+fZe
 fmu
-doq
+tnR
 kEE
 geZ
 gIE
@@ -118279,7 +118385,7 @@ gia
 ePx
 rCS
 doq
-doq
+tnR
 doq
 hJA
 fPD
@@ -119048,9 +119154,9 @@ tnk
 bWw
 tnk
 geZ
+mgd
 geZ
-geZ
-geZ
+tYS
 geZ
 amf
 aSE
@@ -119307,7 +119413,7 @@ vsv
 dWH
 kNZ
 nNn
-vsv
+unB
 nMm
 fqb
 aSE
@@ -119564,7 +119670,7 @@ aIm
 aIm
 vYc
 aIm
-aIm
+xuY
 vgA
 aWQ
 sEh
@@ -131345,7 +131451,7 @@ vIs
 uOi
 aET
 vyX
-oht
+mDe
 oht
 dnA
 sAB
@@ -131859,7 +131965,7 @@ leI
 iij
 qbP
 qbP
-qbP
+xsb
 xXh
 tIE
 ifs
