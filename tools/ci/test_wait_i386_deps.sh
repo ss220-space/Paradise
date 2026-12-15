@@ -87,7 +87,7 @@ fi
 # stub that logs its calls; a cached BYOND in a fake HOME keeps the BYOND step offline.
 install="$(cd "$(dirname "$0")" && pwd)/install_byond.sh"
 # usage: check_install <name> <expected exit code> <background install exit code, or "unset" for no background install>
-#   <glob pattern of the sudo call that fails, or ""> <expect an apt install of libcurl4:i386: yes|no>
+#   <glob pattern of the sudo call that fails, or ""> <apt use: yes (an install of libcurl4:i386) or no (no sudo call)>
 check_install() {
 	local name=$1 expected=$2 install_rc=$3 fail_on=$4 want_apt=$5 tmp got apt cached pid=
 	tmp=$(mktemp -d)
@@ -102,13 +102,17 @@ check_install() {
 	PATH="$tmp/bin:$PATH" FAKE_SUDO_FAIL="$fail_on" HOME="$tmp/home" RUNNER_TEMP="$tmp" I386_DEPS_PID="$pid" BYOND_MAJOR=1 BYOND_MINOR=2 \
 		bash "$install" > "$tmp/out" 2>&1
 	got=$?
-	apt=no; grep -q 'apt.* install.*libcurl4:i386' "$tmp/sudo.log" 2>/dev/null && apt=yes
+	apt=no
+	if [ -s "$tmp/sudo.log" ]; then
+		apt=other
+		grep -q 'apt.* install.*libcurl4:i386' "$tmp/sudo.log" && apt=yes
+	fi
 	cached=no; grep -q 'Using cached directory' "$tmp/out" && cached=yes
 	if [ "$got" = "$expected" ] && [ "$apt" = "$want_apt" ] && { [ "$expected" = 0 ] || [ "$cached" = no ]; }; then
 		echo "ok: $name"
 	else
 		echo "FAIL: $name: exit $got (expected $expected), apt=$apt (expected $want_apt), BYOND step reached=$cached"
-		cat "$tmp/out"
+		cat "$tmp/out" "$tmp/sudo.log" 2>/dev/null
 		failures=$((failures + 1))
 	fi
 	rm -rf "$tmp"
