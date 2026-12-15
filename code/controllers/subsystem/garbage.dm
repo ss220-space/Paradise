@@ -311,6 +311,8 @@ SUBSYSTEM_DEF(garbage)
 							continue
 						INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(log_gc), "## REF SEARCH Live search for [hunted_ref] did not end within [DisplayTimeText(LIVE_HUNT_TIMEOUT)], hard deleting its object.")
 						hunted_ref = null
+						// Nothing else starts the pending types if the timed-out search never returns.
+						addtimer(CALLBACK(src, PROC_REF(hunt_next_pending)), world.tick_lag)
 					hunt_counted_refs -= queued_ref
 				#endif
 				HardDelete(D)

@@ -1,5 +1,7 @@
 #ifdef REFERENCE_TRACKING
 #define REFSEARCH_RECURSE_LIMIT 64
+/// How many elements of one list the live reference hunt checks between two tick checks.
+#define REFSEARCH_LIST_CHECK_EVERY 100
 
 #ifdef FAST_REFERENCE_TRACKING
 // typecache of types that almost certainly have no refs, and thus can be safely skipped when finding references
@@ -198,7 +200,15 @@ GLOBAL_ALIST_EMPTY(reftracker_skip_typecache_b)
 	else if(islist(potential_container))
 		var/list/potential_cache = potential_container
 		var/is_alist = isalist(potential_cache)
+		#if defined(LIVE_REFERENCE_HUNT) && !defined(FIND_REF_NO_CHECK_TICK)
+		// The tick check on entry does not cover a long flat list, such as GLOB.station_turfs, and the live hunt runs during the round.
+		var/checked_in_list = 0
+		#endif
 		for(var/element_in_list in potential_cache)
+			#if defined(LIVE_REFERENCE_HUNT) && !defined(FIND_REF_NO_CHECK_TICK)
+			if(++checked_in_list % REFSEARCH_LIST_CHECK_EVERY == 0)
+				CHECK_TICK
+			#endif
 			//Check normal sublists
 			if(islist(element_in_list))
 				if(length(element_in_list))
@@ -266,6 +276,7 @@ GLOBAL_ALIST_EMPTY(reftracker_skip_typecache_b)
 					log_reftracker("Curiosity: [container_name] lead to an error when acessing [element_in_list], what is it?")
 
 #undef REFSEARCH_RECURSE_LIMIT
+#undef REFSEARCH_LIST_CHECK_EVERY
 
 #ifndef LIVE_REFERENCE_HUNT
 ADMIN_VERB(find_refs, R_DEBUG, "Find References", "Find references.", ADMIN_CATEGORY_DEBUG)

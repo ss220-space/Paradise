@@ -248,7 +248,7 @@
 	TEST_ASSERT(reply["truncated"], "a cut text is not flagged as cut")
 	TEST_ASSERT(!findtext(raw_reply, test_uid), "a reply carries the target's UID")
 
-/// Checks that a set writes a number, text or null over the same kind of value through the VV setter, and refuses anything else.
+/// Checks that a set writes a number or null over the same kind of value through the VV setter, and refuses text and anything else.
 /datum/unit_test/world_topic_vv/set_value
 
 /datum/unit_test/world_topic_vv/set_value/run_checks()
@@ -260,8 +260,7 @@
 	reply = vv_set(test_uid, "number_var", "-3", "num")
 	TEST_ASSERT_EQUAL(test_target.number_var, -3, "number_var after a negative set: [json_encode(reply)]")
 	reply = vv_set(test_uid, "text_var", "world", "text")
-	TEST_ASSERT_EQUAL(test_target.text_var, "world", "text_var after a set: [json_encode(reply)]")
-	TEST_ASSERT_EQUAL(reply["old_value"], "hello", "old_value of the text set")
+	TEST_ASSERT_EQUAL(reply["error"], "type takes num or null", "a text set over text: [json_encode(reply)]")
 	reply = vv_set(test_uid, "null_var", "", "null")
 	TEST_ASSERT(!reply["error"], "null over null was refused: [json_encode(reply)]")
 
@@ -296,7 +295,7 @@
 	reply = call_vv("vv=set&target=[test_uid]&var=number_var&value=1&value=2&type=num&key=[VV_TEST_KEY]")
 	TEST_ASSERT(reply["error"], "a set with the value twice was accepted: [json_encode(reply)]")
 	TEST_ASSERT_EQUAL(test_target.number_var, -3, "number_var after refused sets")
-	TEST_ASSERT_EQUAL(test_target.text_var, "world", "text_var after refused sets")
+	TEST_ASSERT_EQUAL(test_target.text_var, "hello", "text_var after refused sets")
 	TEST_ASSERT_NULL(test_target.null_var, "null_var after refused sets")
 	TEST_ASSERT_EQUAL(length(test_target.list_var), 3, "list_var after refused sets")
 	TEST_ASSERT(istype(test_target.datum_var, /datum/world_topic_vv_test_target/inner), "datum_var after refused sets")
@@ -456,12 +455,15 @@
 /datum/unit_test/world_topic_vv/log/run_checks()
 	vv_get(test_uid, "number_var")
 	vv_set(test_uid, "number_var", "8", "num")
-	vv_set(test_uid, "text_var", "<b>bold</b>", "text")
+	test_target.text_var = "<b>bold</b>"
+	vv_get(test_uid, "text_var")
 	var/long_text = ""
 	for(var/i in 1 to VV_TEST_MAX_LOG_TEXT + 1)
 		long_text += "a"
-	vv_set(test_uid, "text_var", long_text, "text")
-	vv_set(test_uid, "text_var", "line1\nline2[ascii2text(13)]line3", "text")
+	test_target.text_var = long_text
+	vv_get(test_uid, "text_var")
+	test_target.text_var = "line1\nline2[ascii2text(13)]line3"
+	vv_get(test_uid, "text_var")
 	call_vv("vv=get&target=[test_uid]&var=number_var&key=wrong_[VV_TEST_KEY]")
 	call_vv("vv=get&target=[test_uid]&var=number_var&key=[VV_TEST_COMMS_KEY]")
 	call_vv("vv=get&target=[test_uid]&var=number_var&key=[VV_TEST_KEY]", VV_TEST_REMOTE_ADDR)
@@ -470,8 +472,8 @@
 	var/list/expected_lines = list(
 		"World topic vv from [VV_TEST_LOCAL_ADDR] read [target_name].number_var = 5",
 		"World topic vv from [VV_TEST_LOCAL_ADDR] set [target_name].number_var from 5 to 8.",
-		"World topic vv from [VV_TEST_LOCAL_ADDR] set [target_name].text_var from \"hello\" to \"&lt;b&gt;bold&lt;/b&gt;\".",
-		"World topic vv from [VV_TEST_LOCAL_ADDR] set [target_name].text_var from \"&lt;b&gt;bold&lt;/b&gt;\" to \"[copytext(long_text, 1, VV_TEST_MAX_LOG_TEXT + 1)]\" (cut).",
+		"World topic vv from [VV_TEST_LOCAL_ADDR] read [target_name].text_var = \"&lt;b&gt;bold&lt;/b&gt;\"",
+		"World topic vv from [VV_TEST_LOCAL_ADDR] read [target_name].text_var = \"[copytext(long_text, 1, VV_TEST_MAX_LOG_TEXT + 1)]\" (cut)",
 		"World topic vv from [VV_TEST_LOCAL_ADDR] refused: bad key",
 		"World topic vv called from [VV_TEST_REMOTE_ADDR]",
 	)
@@ -479,14 +481,14 @@
 		TEST_ASSERT(line in GLOB.admin_log, "admin log has no `[line]`")
 	var/escaped_found = FALSE
 	for(var/line in GLOB.admin_log)
-		if(findtext(line, "to \"line1\\nline2\\rline3\"."))
+		if(findtext(line, "text_var = \"line1\\nline2\\rline3\""))
 			escaped_found = TRUE
 		if(findtext(line, "World topic vv"))
 			TEST_ASSERT(!findtext(line, "\n") && !findtext(line, ascii2text(13)), "vv admin log line has a line break: [line]")
 		TEST_ASSERT(!findtext(line, VV_TEST_KEY), "admin log line has the vv key: [line]")
 		TEST_ASSERT(!findtext(line, VV_TEST_COMMS_KEY), "admin log line has the comms key: [line]")
 		TEST_ASSERT(!findtext(line, test_uid), "admin log line has the target's UID: [line]")
-	TEST_ASSERT(escaped_found, "admin log has no set of text_var with its line breaks escaped")
+	TEST_ASSERT(escaped_found, "admin log has no read of text_var with its line breaks escaped")
 	TEST_ASSERT(!findtext(file2text(GLOB.world_game_log), VV_TEST_KEY), "the game log has the vv key")
 	for(var/raw_reply in raw_replies)
 		TEST_ASSERT(!findtext(raw_reply, VV_TEST_KEY), "a reply has the vv key: [raw_reply]")

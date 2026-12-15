@@ -6,7 +6,7 @@
 	var/topic_key
 	/// Set this to TRUE if the topic handler needs an authorised comms key
 	var/requires_commskey = FALSE
-	/// Set this to TRUE if the topic handler answers only [WORLD_TOPIC_LOCALHOST]. Every call to such a handler is written to the admin log.
+	/// Set this to TRUE if the topic handler answers only [WORLD_TOPIC_LOCALHOST]. Every call to such a handler is written to the admin log file; a call from another address also to the admin log window.
 	var/requires_localhost = FALSE
 	/// The address the topic came from, set by [/datum/world_topic_handler/proc/invoke]
 	var/source_addr
@@ -24,8 +24,10 @@
 	SHOULD_NOT_OVERRIDE(TRUE)
 	source_addr = addr
 	if(requires_localhost)
-		log_admin("World topic [topic_key] called from [addr]")
-		if(addr != WORLD_TOPIC_LOCALHOST)
+		var/local_call = (addr == WORLD_TOPIC_LOCALHOST)
+		// Watchers poll these topics all round, and the admin log window keeps every line it gets.
+		log_admin("World topic [topic_key] called from [addr]", skip_glob = local_call)
+		if(!local_call)
 			return json_encode(list("error" = "Address not allowed"))
 
 	var/authorised = (CONFIG_GET(string/comms_password) && input["key"] == CONFIG_GET(string/comms_password)) // No password means no comms, not any password

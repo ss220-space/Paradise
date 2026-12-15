@@ -1056,7 +1056,7 @@
 	reply = call_topic("listcensus=stop&key=[LISTCENSUS_TEST_KEY]")
 	TEST_ASSERT_EQUAL(reply["error"], "no census is running", "listcensus=stop after the census stopped")
 
-	TEST_ASSERT("World topic listcensus called from [LISTCENSUS_TEST_LOCAL_ADDR]" in GLOB.admin_log, "admin log has no local listcensus call")
+	TEST_ASSERT(!("World topic listcensus called from [LISTCENSUS_TEST_LOCAL_ADDR]" in GLOB.admin_log), "the admin log window has a local listcensus call")
 	TEST_ASSERT("World topic listcensus called from [LISTCENSUS_TEST_REMOTE_ADDR]" in GLOB.admin_log, "admin log has no remote listcensus call")
 	TEST_ASSERT("World topic listcensus from [LISTCENSUS_TEST_LOCAL_ADDR] started a list census." in GLOB.admin_log, "admin log has no census start")
 	TEST_ASSERT("World topic listcensus from [LISTCENSUS_TEST_LOCAL_ADDR] stopped the list census." in GLOB.admin_log, "admin log has no census stop")

@@ -326,11 +326,14 @@
 	TEST_ASSERT_EQUAL(SSgarbage.max_client_checks, TOPIC_TEST_CLIENT_CHECKS_HIGHEST, "max_client_checks after a refused gchunt with a valid clientchecks")
 #endif
 
-/// Fails unless every stats topic call was written to the admin log, and no admin log line has the key.
+/// Fails unless every stats topic call was written to the admin log file, only calls from another address reached the admin log window, and no admin log line has the key.
 /datum/unit_test/world_topic_stats/proc/check_admin_log()
+	var/game_log = CONFIG_GET(flag/log_admin) ? file2text(GLOB.world_game_log) : null
 	for(var/datum/world_topic_handler/handler_type as anything in localhost_handlers)
-		var/expected_line = "World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_LOCAL_ADDR]"
-		TEST_ASSERT(expected_line in GLOB.admin_log, "admin log has no `[expected_line]`")
+		var/local_line = "World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_LOCAL_ADDR]"
+		TEST_ASSERT(!(local_line in GLOB.admin_log), "the admin log window has `[local_line]`")
+		if(game_log)
+			TEST_ASSERT(findtext(game_log, local_line), "the game log has no `[local_line]`")
 		TEST_ASSERT("World topic [initial(handler_type.topic_key)] called from [TOPIC_TEST_REMOTE_ADDR]" in GLOB.admin_log, "admin log has no call of [handler_type] from [TOPIC_TEST_REMOTE_ADDR]")
 	#ifdef LIVE_REFERENCE_HUNT
 	var/expected_change = "World topic gchunt from [TOPIC_TEST_LOCAL_ADDR] changed SSgarbage.max_hunted_types from [TOPIC_TEST_HUNT_LOWEST] to [TOPIC_TEST_HUNT_HIGHEST]."

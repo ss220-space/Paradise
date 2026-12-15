@@ -100,7 +100,7 @@ GLOBAL_VAR_INIT(input_watch_next_admin_message, 0)
 		GLOB.input_watch_next_admin_message = now + INPUT_WATCH_ADMIN_MESSAGE_DS
 		message_admins(text)
 
-/// Called by [INPUT_WATCH_BEGIN] when the last item never reached [INPUT_WATCH_END] because it ended in a runtime: logs it if slow and clears the record.
+/// Called by [INPUT_WATCH_BEGIN] when the last item never reached [INPUT_WATCH_END] because a `try` above SSinput caught its runtime: logs it if slow and clears the record.
 /proc/input_watch_end_leftover()
 	try
 		if(!isnull(GLOB.input_watch_started) && REALTIMEOFDAY - GLOB.input_watch_started >= INPUT_WATCH_SLOW_DS)

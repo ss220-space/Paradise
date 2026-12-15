@@ -479,6 +479,113 @@
 	TEST_ASSERT_EQUAL(not_due_entries_past, 1, "entries of an object not yet due past the timeout")
 	TEST_ASSERT_EQUAL(queue_length_past, 1, "hard delete queue length past the timeout")
 
+/**
+ * Checks that a search past its timeout lets a pending type's search start without a new failure.
+ *
+ * Runs HandleQueue() on test queues swapped in and swapped back before any sleep, so no fire of SSgarbage sees them.
+ */
+/datum/unit_test/live_hunt_timeout_next_pending
+	/// Most ticks to wait for the pending search.
+	var/max_wait_ticks = 10
+
+/datum/unit_test/live_hunt_timeout_next_pending/Run()
+	TEST_ASSERT_NULL(SSgarbage.hunted_ref, "a live search is running before the test")
+	TEST_ASSERT_EQUAL(length(SSgarbage.pending_hunts), 0, "searches are pending before the test")
+	var/datum/live_hunt_hold_target/stuck = new
+	var/datum/live_hunt_search_target/pending/waiting = new
+	var/hard_delete_wait = SSgarbage.collection_timeout[GC_QUEUE_HARDDELETE]
+	var/old_hunt_enabled = CONFIG_GET(flag/live_reference_hunt)
+	var/old_max_hunted_types = SSgarbage.max_hunted_types
+	var/old_last_hunt_end = SSgarbage.last_hunt_end
+	var/old_can_fire = SSgarbage.can_fire
+	var/old_hunt_started_at = SSgarbage.hunt_started_at
+	var/list/old_hunted_types = SSgarbage.hunted_types.Copy()
+	var/list/old_pending_hunts = SSgarbage.pending_hunts.Copy()
+	var/list/old_counted_refs = SSgarbage.hunt_counted_refs
+	var/old_totaldels = SSgarbage.totaldels
+	var/old_delslasttick = SSgarbage.delslasttick
+	var/old_fail_count = SSgarbage.fail_counts[GC_QUEUE_HARDDELETE]
+	var/old_highest_del_ms = SSgarbage.highest_del_ms
+	var/old_highest_del_type_string = SSgarbage.highest_del_type_string
+	var/had_item = !isnull(SSgarbage.items[/datum/live_hunt_hold_target])
+	if(!had_item)
+		SSgarbage.items[/datum/live_hunt_hold_target] = new /datum/qdel_item(/datum/live_hunt_hold_target)
+	var/datum/qdel_item/item = SSgarbage.items[/datum/live_hunt_hold_target]
+	var/old_hard_deletes = item.hard_deletes
+	var/old_hard_delete_time = item.hard_delete_time
+	var/old_hard_delete_max = item.hard_delete_max
+
+	// No real failed object may take the search while the hunt is on.
+	SSgarbage.can_fire = FALSE
+	CONFIG_SET(flag/live_reference_hunt, TRUE)
+	SSgarbage.max_hunted_types = length(SSgarbage.hunted_types) + 1
+	SSgarbage.last_hunt_end = -1
+	waiting.gc_destroyed = world.time
+	SSgarbage.pending_hunts[waiting.type] = text_ref(waiting)
+
+	// A fire that paused leaves HandleQueue() a count of handled entries to cut on its next call. This call cuts them from the real queue and handles nothing.
+	SSgarbage.collection_timeout[GC_QUEUE_HARDDELETE] = INFINITY
+	SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	SSgarbage.collection_timeout[GC_QUEUE_HARDDELETE] = hard_delete_wait
+
+	// No search runs for `stuck`, as when one never returns, and it is past its timeout.
+	var/list/real_queues = SSgarbage.queues
+	SSgarbage.queues = list(list(), list(), list())
+	var/list/hard_queue = SSgarbage.queues[GC_QUEUE_HARDDELETE]
+	var/due_at = world.time - hard_delete_wait - 1
+	stuck.gc_destroyed = due_at
+	SSgarbage.hunted_ref = text_ref(stuck)
+	SSgarbage.hunt_started_at = -INFINITY
+	SSgarbage.hunt_counted_refs = list()
+	hard_queue[++hard_queue.len] = list(due_at, stuck, stuck.gc_destroyed)
+	// Outside a fire HandleQueue() returns after its first hard delete and cuts the entry on the next call.
+	SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	SSgarbage.HandleQueue(GC_QUEUE_HARDDELETE)
+	SSgarbage.queues = real_queues
+	var/stuck_deleted = isnull(stuck)
+	var/hunted_ref_after = SSgarbage.hunted_ref
+	var/started_in_call = !isnull(waiting.searched_at)
+	for(var/i in 1 to max_wait_ticks)
+		if(!isnull(waiting.searched_at))
+			break
+		sleep(world.tick_lag)
+	// The pending search's end sets its own hunt_next_pending() timer; let it fire before the state is restored.
+	if(!isnull(waiting.searched_at))
+		for(var/i in 1 to 3)
+			sleep(world.tick_lag)
+	var/waiting_searched_at = waiting.searched_at
+
+	CONFIG_SET(flag/live_reference_hunt, old_hunt_enabled)
+	SSgarbage.max_hunted_types = old_max_hunted_types
+	SSgarbage.last_hunt_end = old_last_hunt_end
+	SSgarbage.hunted_types = old_hunted_types
+	SSgarbage.pending_hunts = old_pending_hunts
+	SSgarbage.hunted_ref = null
+	SSgarbage.hunt_started_at = old_hunt_started_at
+	SSgarbage.hunt_counted_refs = old_counted_refs
+	SSgarbage.totaldels = old_totaldels
+	SSgarbage.delslasttick = old_delslasttick
+	SSgarbage.fail_counts[GC_QUEUE_HARDDELETE] = old_fail_count
+	SSgarbage.highest_del_ms = old_highest_del_ms
+	SSgarbage.highest_del_type_string = old_highest_del_type_string
+	SSgarbage.can_fire = old_can_fire
+	if(had_item)
+		item.hard_deletes = old_hard_deletes
+		item.hard_delete_time = old_hard_delete_time
+		item.hard_delete_max = old_hard_delete_max
+	else
+		SSgarbage.items -= /datum/live_hunt_hold_target
+	if(stuck)
+		stuck.gc_destroyed = null
+		qdel(stuck)
+	waiting.gc_destroyed = null
+	qdel(waiting)
+
+	TEST_ASSERT(stuck_deleted, "the object of the timed-out search was not hard deleted")
+	TEST_ASSERT_NULL(hunted_ref_after, "the timed-out search still counts as running")
+	TEST_ASSERT_NOT(started_in_call, "the pending search started inside HandleQueue()")
+	TEST_ASSERT_NOTNULL(waiting_searched_at, "the pending search did not start within [max_wait_ticks] ticks of the timeout")
+
 /// Returns how many entries of `queue` hold `thing`.
 /datum/unit_test/live_hunt_hold_timeout/proc/count_entries(list/queue, datum/thing)
 	. = 0

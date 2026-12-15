@@ -361,3 +361,93 @@
 		var/list/data = json_decode(line)
 		reasons += data["reason"]
 	TEST_ASSERT_EQUAL(jointext(reasons, ","), "interval,round_end,shutdown", "flush reasons in the file")
+
+/// A failed write keeps the windy counts, and the next flush writes them. Only the first failure in a row is logged.
+/datum/unit_test/wind_histogram_write_error
+
+/datum/unit_test/wind_histogram_write_error/Run()
+	var/old_log_game = CONFIG_GET(flag/log_game)
+	CONFIG_SET(flag/log_game, TRUE)
+	var/failure_line = "Wind histogram could not write data:"
+	var/failures_logged_before = count_lines(failure_line)
+	// A folder cannot be appended to.
+	var/datum/wind_histogram/histogram = new("data")
+	histogram.sample(list(), SSair.milla_tick, FALSE)
+	histogram.flush("failed")
+	histogram.flush("failed again")
+	var/flushes_failed = histogram.flushes
+	var/counts_failed = length(histogram.windy_counts)
+	var/failures_logged_in_row = count_lines(failure_line) - failures_logged_before
+	var/path = "data/wind_histogram_retry_test.jsonl"
+	fdel(path)
+	histogram.output_path = path
+	histogram.flush("retried")
+	var/text = file2text(path)
+	fdel(path)
+	var/flushes_retried = histogram.flushes
+	var/counts_retried = length(histogram.windy_counts)
+	histogram.output_path = "data"
+	histogram.flush("failed after a write")
+	var/failures_logged_after_write = count_lines(failure_line) - failures_logged_before
+	CONFIG_SET(flag/log_game, old_log_game)
+	qdel(histogram)
+
+	TEST_ASSERT_EQUAL(failures_logged_in_row, 1, "failures logged for two failed writes in a row")
+	TEST_ASSERT_EQUAL(failures_logged_after_write, 2, "failures logged once a write between them succeeded")
+	TEST_ASSERT_EQUAL(flushes_failed, 0, "a failed write was counted as a line")
+	TEST_ASSERT_EQUAL(counts_failed, 1, "a failed write dropped the windy counts")
+	TEST_ASSERT_EQUAL(flushes_retried, 1, "the flush after a failed write wrote no line")
+	TEST_ASSERT_EQUAL(counts_retried, 0, "the written flush kept its windy counts")
+	var/list/line = json_decode(trim(text))
+	TEST_ASSERT_EQUAL(length(line["windy_counts_since_last"]), 1, "the written line lost the count kept from the failed write")
+
+/// Returns how many times `text` is in the game log.
+/datum/unit_test/wind_histogram_write_error/proc/count_lines(text)
+	. = 0
+	var/game_log = file2text(GLOB.world_game_log)
+	var/at = findtext(game_log, text)
+	while(at)
+		.++
+		at = findtext(game_log, text, at + length(text))
+
+/// A subsystem that replaces a broken one keeps its histogram and round state, and its fire() samples into that histogram.
+/datum/unit_test/wind_histogram_recover
+
+/datum/unit_test/wind_histogram_recover/Run()
+	var/datum/controller/subsystem/wind_histogram/real = SSwind_histogram
+	// With the global cleared, making the stand-in for the broken instance neither recovers nor deletes the real one.
+	SSwind_histogram = null
+	var/datum/controller/subsystem/wind_histogram/broken = new
+	var/datum/wind_histogram/kept = new(null)
+	broken.histogram = kept
+	broken.next_flush = world.time + 10 MINUTES
+	broken.round_end_written = TRUE
+	var/datum/controller/subsystem/wind_histogram/replacement = new
+	var/replaced_global = (SSwind_histogram == replacement)
+	var/broken_deleted = QDELETED(broken)
+	var/same_histogram = (replacement.histogram == kept)
+	var/same_next_flush = (replacement.next_flush == broken.next_flush)
+	var/same_round_end_written = replacement.round_end_written
+	var/registered = !isnull(replacement._signal_procs?[SSticker]?[COMSIG_TICKER_GAME_STATE_CHANGED])
+	var/fire_error
+	try
+		replacement.fire()
+	catch(var/exception/error)
+		fire_error = "[error]"
+	var/samples = kept.samples
+	// The MC that re-initializes every subsystem calls Initialize() after Recover().
+	replacement.Initialize()
+	var/kept_after_initialize = (replacement.histogram == kept)
+	SSwind_histogram = real
+	qdel(replacement)
+	qdel(kept)
+
+	TEST_ASSERT(replaced_global, "the replacement did not become SSwind_histogram")
+	TEST_ASSERT(broken_deleted, "the broken instance was not deleted")
+	TEST_ASSERT(same_histogram, "the replacement did not keep the broken instance's histogram")
+	TEST_ASSERT(same_next_flush, "the replacement did not keep next_flush")
+	TEST_ASSERT(same_round_end_written, "the replacement did not keep round_end_written")
+	TEST_ASSERT(registered, "the replacement does not listen for the round end")
+	TEST_ASSERT_NULL(fire_error, "fire() on the replacement failed")
+	TEST_ASSERT_EQUAL(samples, 1, "fire() on the replacement did not sample into the kept histogram")
+	TEST_ASSERT(kept_after_initialize, "Initialize() on the replacement dropped the kept histogram")

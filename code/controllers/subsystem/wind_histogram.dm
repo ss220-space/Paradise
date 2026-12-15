@@ -88,6 +88,8 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 	var/cost_ms_max = 0
 	/// Lines written.
 	var/flushes = 0
+	/// Set while writes to output_path fail, so only the first failure in a row is logged.
+	var/write_failing = FALSE
 
 /// Makes empty histograms; flush() appends to `output_path`, or does nothing when it is null.
 /datum/wind_histogram/New(output_path)
@@ -228,11 +230,17 @@ GLOBAL_LIST_INIT(windhist_dir_index, list(1, 2, 6, 1, 4, 3, 5, 1, 8, 9, 7))
 	)
 	return json_encode(data)
 
-/// Appends one JSON line with the totals so far, then starts a new list of windy counts.
+/// Appends one JSON line with the totals so far, then starts a new list of windy counts. A failed write keeps the counts for the next flush.
 /datum/wind_histogram/proc/flush(reason)
 	if(!output_path)
 		return
-	rustg_file_append("[to_json(reason)]\n", output_path)
+	var/error = rustg_file_append("[to_json(reason)]\n", output_path)
+	if(length(error))
+		if(!write_failing)
+			log_game("Wind histogram could not write [output_path]: [error]")
+		write_failing = TRUE
+		return
+	write_failing = FALSE
 	flushes++
 	windy_counts.Cut()
 
@@ -255,10 +263,19 @@ SUBSYSTEM_DEF(wind_histogram)
 	var/round_end_written = FALSE
 
 /datum/controller/subsystem/wind_histogram/Initialize()
-	histogram = new("[GLOB.log_directory]/wind_histogram.jsonl")
-	next_flush = world.time + flush_interval
-	RegisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED, PROC_REF(on_game_state_changed))
+	if(!histogram)
+		histogram = new("[GLOB.log_directory]/wind_histogram.jsonl")
+		next_flush = world.time + flush_interval
+	// Recover() has already registered when this instance replaced a broken one.
+	RegisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED, PROC_REF(on_game_state_changed), override = TRUE)
 	return SS_INIT_SUCCESS
+
+/datum/controller/subsystem/wind_histogram/Recover()
+	histogram = SSwind_histogram.histogram
+	next_flush = SSwind_histogram.next_flush
+	round_end_written = SSwind_histogram.round_end_written
+	if(histogram)
+		RegisterSignal(SSticker, COMSIG_TICKER_GAME_STATE_CHANGED, PROC_REF(on_game_state_changed))
 
 /datum/controller/subsystem/wind_histogram/fire(resumed)
 	// The windy list is popped in place while SSair's wind stage is between its start and its end.

@@ -41,7 +41,6 @@
 	var/datum/input_watch_test_target/target = new
 	var/mob/mover = new
 
-	// A slow queued click.
 	var/datum/callback/verb_callback/slow = VERB_CALLBACK(target, TYPE_PROC_REF(/datum/input_watch_test_target, slow_click))
 	target.expected_item = slow
 	SSinput.verb_queue += slow
@@ -54,7 +53,6 @@
 	var/next_after_click = GLOB.input_watch_next_admin_message
 	GLOB.input_watch_next_admin_message = started_at + 10 MINUTES
 
-	// A fast queued click.
 	target.seen_kind = null
 	target.expected_item = null
 	SSinput.verb_queue += VERB_CALLBACK(target, TYPE_PROC_REF(/datum/input_watch_test_target, fast_click))
@@ -62,7 +60,6 @@
 	var/fast_kind = target.seen_kind
 	var/kept_after_fast = length(GLOB.input_watch_slow)
 
-	// A slow movement step.
 	target.seen_kind = null
 	target.seen_item_matches = FALSE
 	target.expected_item = mover

@@ -19,9 +19,9 @@
 /**
  * Reads, or with the TOPIC_VV_SET config flag sets, one var of one object, for perf work from the server's own shell.
  *
- * `vv=get&target=<t>&var=<name>&key=<k>` and `vv=set&target=<t>&var=<name>&value=<v>&type=num|text|null&key=<k>`.
+ * `vv=get&target=<t>&var=<name>&key=<k>` and `vv=set&target=<t>&var=<name>&value=<v>&type=num|null&key=<k>`.
  * `<t>` is `GLOB`, `Master`, `SS<id>` (the subsystem's global name: `SS` and the last part of its type path, as SUBSYSTEM_DEF names it),
- * or the UID of a datum that already has one. Only subsystems are set; GLOB, Master and UID targets are read-only. `<k>` is the TOPIC_VV_KEY config value; the comms key never passes.
+ * or the UID of a datum that already has one. Only subsystems are set, and only with a number or null: other code shows a subsystem's text vars as HTML. GLOB, Master and UID targets are read-only. `<k>` is the TOPIC_VV_KEY config value; the comms key never passes.
  * Values are serialized here, never through the VV window's procs, which mint UIDs and show the admin href token.
  */
 /datum/world_topic_handler/vv
@@ -251,19 +251,13 @@
 				return refuse("bad number", "num takes a finite decimal number")
 			if(!isnum(old_value))
 				return refuse("[target_label].[var_name] is not a number", "the var does not hold a number")
-		if("text")
-			if(!istext(raw_value) || length_char(raw_value) > TOPIC_VV_MAX_REPLY_TEXT)
-				return refuse("bad text", "text takes one value of at most [TOPIC_VV_MAX_REPLY_TEXT] characters")
-			if(!istext(old_value))
-				return refuse("[target_label].[var_name] is not text", "the var does not hold text")
-			new_value = raw_value
 		if("null")
 			if(!isnull(raw_value) && raw_value != "")
 				return refuse("bad null", "null takes no value")
 			if(!isnull(old_value))
 				return refuse("[target_label].[var_name] is not null", "the var is not null")
 		else
-			return refuse("bad type", "type takes num, text or null")
+			return refuse("bad type", "type takes num or null")
 
 	var/list/attempted_shown = serialize_value(new_value)
 	if(!target.vv_edit_var(var_name, new_value))

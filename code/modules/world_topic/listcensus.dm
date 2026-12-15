@@ -28,7 +28,7 @@
 #define LIST_CENSUS_KEYS_PER_WRITE 200
 /// Vars, list elements and roots the walk reads between two budget checks.
 #define LIST_CENSUS_CHECK_EVERY 32
-/// Bitmap slots or owner keys freed between two budget checks when the census ends; on the box, 1,024 keys whose strings go with them cost under 2 ms.
+/// Bitmap slots or owner keys freed between two budget checks when the census ends; each key's string is freed with it.
 #define LIST_CENSUS_FREE_CHUNK 1024
 /// The stop reason of a census stopped by `listcensus=stop`.
 #define LIST_CENSUS_TOPIC_STOP "stopped by topic"
@@ -70,6 +70,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
  * so a DNA walked before its holder still ends under it. If that DNA has no holder, the species takes the first owner key that reached
  * it directly, if any; an instance no key reached counts under [LIST_CENSUS_HOLDER_UNKNOWN].
  * Instances are known by their `ref()` text only, so a DNA freed during the walk and one made under its ref later count once.
+ * Never by `UID()`: it would give every walked instance a UID, and the census changes nothing it reads.
  */
 /datum/list_census
 	/// [LIST_CENSUS_RUNNING], [LIST_CENSUS_DONE], [LIST_CENSUS_STOPPED] or [LIST_CENSUS_FAILED].
@@ -337,7 +338,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 		if(!held_types[thing_ref])
 			held_types[thing_ref] = type
 	var/list/thing_vars = thing.vars
-	// Reading a vars list by index costs time that grows with the index (3.5 ms for a 158-var turf on the box); by name it does not.
+	// Reading a vars list by index costs time that grows with the index; by name it does not.
 	for(var/name in thing_vars)
 		if(name == "vars" || (skip_builtins && builtin_atom_vars[name]))
 			continue
@@ -564,7 +565,7 @@ GLOBAL_DATUM(list_census, /datum/list_census)
 	log_admin(message)
 	message_admins(message)
 
-/// Frees the bitmap and the per-key counters [var/free_chunk] entries at a time, yielding as the walk does: dropping them whole cost 80 ms in one tick on the box (74,408 keys).
+/// Frees the bitmap and the per-key counters [var/free_chunk] entries at a time, yielding as the walk does: dropping tens of thousands of keys at once overruns a tick.
 /datum/list_census/proc/release_state()
 	phase = LIST_CENSUS_FREEING
 	for(var/list/counter in list(seen_ids, lists_by_key, elements_by_key, shared_by_key, held_types, holder_by_ref, dna_by_ref, holder_counts))
