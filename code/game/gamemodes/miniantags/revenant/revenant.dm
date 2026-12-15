@@ -299,7 +299,7 @@
 			new_title = ANNOUNCE_CCPARANORMAL_RU,
 			new_sound = SSstation.announcer.get_rand_report_sound()
 		)
-	if(essence >= 00 && !announced_major)
+	if(essence >= 800 && !announced_major)
 		announced_major = TRUE
 		GLOB.major_announcement.announce(
 			message = "Зафиксирован высокий уровень паранормальной активности. Остановите источник любой ценой.",
