@@ -3,7 +3,7 @@
 	abstract_type = /datum/unit_test/sql_error_probe
 	causes_sql_errors = TRUE
 
-/// Deleting a test that declares `causes_sql_errors` puts back the database error counters it raised; deleting one that doesn't leaves them as they are.
+/// Deleting a test that declares `causes_sql_errors` puts back the database error counters it raised, unless `end_sql_errors()` already did, which keeps later errors; deleting one that doesn't declare it leaves them as they are.
 /datum/unit_test/unit_test_restores_sql_errors
 
 /datum/unit_test/unit_test_restores_sql_errors/Run()
@@ -24,6 +24,19 @@
 	qdel(probe)
 	TEST_ASSERT_EQUAL(SSdbcore.total_errors, errors_start, "Deleting a test with causes_sql_errors did not put back the SQL error count")
 	TEST_ASSERT_EQUAL(SSdbcore.failed_connections, failed_start, "Deleting a test with causes_sql_errors did not put back the failed connection count")
+
+	probe = new
+	SSdbcore.total_errors += 3
+	SSdbcore.failed_connections += 2
+	probe.end_sql_errors()
+	// Errors after end_sql_errors() are real ones: deleting the test must keep them
+	SSdbcore.total_errors += 1
+	SSdbcore.failed_connections += 1
+	qdel(probe)
+	TEST_ASSERT_EQUAL(SSdbcore.total_errors, errors_start + 1, "Deleting a test after end_sql_errors() dropped an SQL error made after it")
+	TEST_ASSERT_EQUAL(SSdbcore.failed_connections, failed_start + 1, "Deleting a test after end_sql_errors() dropped a failed connection made after it")
+	SSdbcore.total_errors = errors_start
+	SSdbcore.failed_connections = failed_start
 
 	probe = new
 	probe.causes_sql_errors = FALSE

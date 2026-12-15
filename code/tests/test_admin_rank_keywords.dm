@@ -141,6 +141,8 @@
 	deltimer(GLOB.admin_sql_retry_timer)
 	GLOB.admin_sql_retry_timer = null
 	GLOB.admin_sql_retries = 0
+	// The errors above were on purpose; an error in the reload below is real and must reach sql_version
+	end_sql_errors()
 	SSdbcore.failed_connections = 0
 	load_admins()
 
