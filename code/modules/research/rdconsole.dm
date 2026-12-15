@@ -178,6 +178,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(linked_destroy == null)
 				linked_destroy = D
 				D.linked_console = src
+				SEND_SIGNAL(src, COMSIG_CIRCUIT_RND_DESTROYER_CHANGED)
 
 		else if(istype(D, /obj/machinery/r_n_d/protolathe))
 			if(linked_lathe == null)
@@ -854,12 +855,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			add_wait_message("Syncing with nearby devices...", SYNC_DEVICE_DELAY)
 			addtimer(CALLBACK(src, PROC_REF(find_devices)), SYNC_DEVICE_DELAY)
 
-		if("disconnect") //The R&D console disconnects with a specific device.
+		if("disconnect")//The R&D console disconnects with a specific device.
 			switch(params["item"])
 				if("destroy")
 					if(linked_destroy)
 						linked_destroy.linked_console = null
 						linked_destroy = null
+						SEND_SIGNAL(src, COMSIG_CIRCUIT_RND_DESTROYER_CHANGED)
 				if("lathe")
 					if(linked_lathe)
 						linked_lathe.linked_console = null
@@ -1074,12 +1076,26 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(!files || !linked_destroy || linked_destroy.busy || linked_destroy.hacked)
 		return FALSE
 
-	if(isitem(item_to_recycle))
-		if(linked_destroy.loaded_item && linked_destroy.loaded_item != item_to_recycle)
-			linked_destroy.loaded_item.forceMove(linked_destroy.loc)
-			linked_destroy.loaded_item = null
-		item_to_recycle.forceMove(linked_destroy)
-		linked_destroy.loaded_item = item_to_recycle
+	if(!isnull(item_to_recycle))
+		if(!isitem(item_to_recycle) || QDELETED(item_to_recycle))
+			return FALSE
+
+		var/is_inside_destroyer = (item_to_recycle.loc == linked_destroy)
+		var/is_inside_console = (item_to_recycle.loc == src)
+		var/is_nearby_floor = (isturf(item_to_recycle.loc) && !item_to_recycle.anchored && (item_to_recycle.Adjacent(linked_destroy) || item_to_recycle.Adjacent(src)))
+		if(!is_inside_destroyer && !is_inside_console && !is_nearby_floor)
+			return FALSE
+
+		var/list/check_tech = linked_destroy.ConvertReqString2List(item_to_recycle.origin_tech)
+		if(!length(check_tech))
+			return FALSE
+
+		if(!is_inside_destroyer)
+			if(linked_destroy.loaded_item && linked_destroy.loaded_item != item_to_recycle)
+				linked_destroy.loaded_item.forceMove(linked_destroy.loc)
+				linked_destroy.loaded_item = null
+			item_to_recycle.forceMove(linked_destroy)
+			linked_destroy.loaded_item = item_to_recycle
 
 	if(!linked_destroy.loaded_item)
 		return FALSE

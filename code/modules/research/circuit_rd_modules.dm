@@ -275,14 +275,24 @@
 
 /obj/item/circuit_component/rd_destructor/connect_console(obj/machinery/computer/rdconsole/console)
 	. = ..()
+	var/obj/machinery/computer/rdconsole/current_console = get_console()
+	if(current_console)
+		RegisterSignal(current_console, COMSIG_CIRCUIT_RND_DESTROYER_CHANGED, PROC_REF(on_destroyer_changed))
 	update_destroyer_tracking()
 
 /obj/item/circuit_component/rd_destructor/disconnect_console()
+	var/obj/machinery/computer/rdconsole/current_console = get_console()
+	if(current_console)
+		UnregisterSignal(current_console, COMSIG_CIRCUIT_RND_DESTROYER_CHANGED)
 	var/obj/machinery/r_n_d/destructive_analyzer/old_destroyer = get_tracked_destroyer()
 	if(old_destroyer)
 		UnregisterSignal(old_destroyer, COMSIG_ATOM_ENTERED)
 	tracked_destroyer_ref = null
 	return ..()
+
+/obj/item/circuit_component/rd_destructor/proc/on_destroyer_changed(datum/source)
+	SIGNAL_HANDLER
+	update_destroyer_tracking()
 
 /obj/item/circuit_component/rd_destructor/proc/execute_recycle()
 	if(!input_recycle.value)
