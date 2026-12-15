@@ -12,7 +12,7 @@
 
 /datum/config_entry/string/kofi_url
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
-	default = " https://ko-fi.com/ss220"
+	default = "https://ko-fi.com/ss220"
 
 /datum/config_entry/string/discord_url
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN

@@ -14,7 +14,7 @@ GAME_VERB_PROC_DESC(/client, readmin, "Re-admin self", "Regain your admin powers
 	var/rank = null
 	if(CONFIG_GET(flag/admin_legacy_system))
 		//load text from file
-		var/list/Lines = world.file2list("config/admins.txt")
+		var/list/Lines = world.file2list(config_file_path("admins.txt"))
 		for(var/line in Lines)
 			if(findtext(line, "#")) // Skip comments
 				continue
@@ -33,7 +33,7 @@ GAME_VERB_PROC_DESC(/client, readmin, "Re-admin self", "Regain your admin powers
 			return
 
 		var/datum/db_query/rank_read = SSdbcore.NewQuery(
-			"SELECT rank FROM [format_table_name("admin")] WHERE ckey=:ckey",
+			"SELECT `rank` FROM [format_table_name("admin")] WHERE ckey=:ckey",
 			list("ckey" = ckey)
 		)
 
@@ -59,7 +59,7 @@ GAME_VERB_PROC_DESC(/client, readmin, "Re-admin self", "Regain your admin powers
 				return
 
 			var/datum/db_query/admin_read = SSdbcore.NewQuery(
-				"SELECT ckey, rank, flags FROM [format_table_name("admin")] WHERE ckey=:ckey",
+				"SELECT ckey, `rank`, flags FROM [format_table_name("admin")] WHERE ckey=:ckey",
 				list("ckey" = ckey)
 			)
 

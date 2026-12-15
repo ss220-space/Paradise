@@ -126,6 +126,8 @@
 /datum/map_per_tile_test/missing_pipe_connection
 
 /datum/map_per_tile_test/missing_pipe_connection/CheckTile(turf/T)
+	if(T.turf_flags & ATMOS_BUILD_SPOT)
+		return
 	var/obj/machinery/atmospherics/pipe/simple/pipe = locate() in T.contents
 	if(isnull(pipe))
 		return
@@ -142,6 +144,8 @@
 /datum/map_per_tile_test/unary_device_connection
 
 /datum/map_per_tile_test/unary_device_connection/CheckTile(turf/T)
+	if(T.turf_flags & ATMOS_BUILD_SPOT)
+		return
 	var/obj/machinery/atmospherics/unary/unary_device = locate() in T.contents
 	if(isnull(unary_device))
 		return

@@ -44,7 +44,7 @@
 	if(isnull(admin_id) || !isnum(admin_id))
 		return
 
-	var/datum/db_query/insert_query = SSdbcore.NewQuery("UPDATE [format_table_name("admin")] SET rank=:new_rank, flags=:new_flags WHERE id=:admin_id", list(
+	var/datum/db_query/insert_query = SSdbcore.NewQuery("UPDATE [format_table_name("admin")] SET `rank`=:new_rank, flags=:new_flags WHERE id=:admin_id", list(
 		"new_rank" = new_rank,
 		"new_flags" = new_rigths,
 		"admin_id" = admin_id,
@@ -86,7 +86,7 @@
 
 	flag_account_for_forum_sync(adm_ckey)
 
-	var/datum/db_query/insert_query = SSdbcore.NewQuery("UPDATE [format_table_name("admin")] SET rank=:new_rank WHERE id=:admin_id", list(
+	var/datum/db_query/insert_query = SSdbcore.NewQuery("UPDATE [format_table_name("admin")] SET `rank`=:new_rank WHERE id=:admin_id", list(
 		"new_rank" = new_rank,
 		"admin_id" = admin_id,
 	))

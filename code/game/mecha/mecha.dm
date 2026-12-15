@@ -86,6 +86,8 @@
 
 	/// Type that the mecha becomes when destroyed
 	var/obj/structure/mecha_wreckage/wreckage = null
+	/// Percent chance that each salvageable module survives in the wreckage when the mecha is destroyed
+	var/equipment_salvage_chance = 30
 
 	var/list/equipment = new
 	var/list/list/equipment_in_hands
@@ -1028,7 +1030,7 @@
 			to_chat(user, span_warning("You can't access the mech's modification port while it is occupied."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/mecha_modkit/modkit = I
-		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("You stop installing [modkit]."), category = DA_CAT_TOOL))
+		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете установку модификации."), category = DA_CAT_TOOL))
 			return ATTACK_CHAIN_PROCEED
 		modkit.install(src, user)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -1835,9 +1837,8 @@
 			occupant = null
 		var/obj/structure/mecha_wreckage/WR = new wreckage(loc, AI)
 		for(var/obj/item/mecha_parts/mecha_equipment/E in equipment)
-			if(E.salvageable && prob(30))
+			if(E.salvageable && !E.integrated && prob(equipment_salvage_chance) && E.detach(WR))
 				WR.crowbar_salvage += E
-				E.detach(WR) //detaches from src into WR
 				E.active = TRUE
 			else
 				E.detach(loc)
