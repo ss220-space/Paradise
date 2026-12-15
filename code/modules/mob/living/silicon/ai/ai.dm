@@ -898,7 +898,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_hologram_change, "Сменить 
 	if(check_unable())
 		return
 	if(!custom_hologram) //Check to see if custom sprite time, checking the appopriate file to change a var
-		var/file = file2text("config/custom_sprites.txt")
+		var/file = file2text(config_file_path("custom_sprites.txt"))
 		var/lines = splittext(file, "\n")
 
 		for(var/line in lines)
