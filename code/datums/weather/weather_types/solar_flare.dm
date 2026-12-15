@@ -19,6 +19,21 @@
 
 	weather_flags = WEATHER_MOBS
 
+/// Solar arrays sit on the hull outside the station, so the flare has to reach them even though their
+/// areas do not inherit from [area_type].
+/datum/weather/solar_flare/get_candidate_areas()
+	. = ..()
+	for(var/area/solar_area as anything in get_areas(/area/station/solars))
+		if(!(solar_area.z in impacted_z_levels))
+			continue
+		. |= solar_area
+
+/// Solar arrays are station areas without an outdoors flag, but the panels themselves stand in the open,
+/// so the flare treats them as exposed. Their control rooms live under /area/station/maintenance/solars and
+/// are not matched here, which keeps the staff inside safe.
+/datum/weather/solar_flare/is_weather_exposed_area(area/checked_area)
+	return istype(checked_area, /area/station/solars)
+
 /datum/weather/solar_flare/start()
 	..()
 	// Solars produce 40x as much power. 240KW becomes 9.6MW. Enough to cause APCs to arc all over the station if >=2 solars are hotwired.
@@ -37,5 +52,11 @@
 		message = "Солнечная вспышка прошла.",
 		new_title = ANNOUNCE_SOLAR_FLARE_RU
 	)
-	// Ends the temporary 40x increase that happened during the weather event
-	SSsun.solar_gen_rate = initial(SSsun.solar_gen_rate)
+
+/// Ends the temporary 40x increase that happened during the weather event. Also runs when the flare is
+/// deleted early, so solars never keep the boosted rate after the weather is gone.
+/datum/weather/solar_flare/revert_effects()
+	var/default_rate = initial(SSsun.solar_gen_rate)
+	if(SSsun.solar_gen_rate == default_rate)
+		return
+	SSsun.solar_gen_rate = default_rate

@@ -30,6 +30,9 @@
 
 /datum/weather/web_storm/telegraph(list/weather_data)
 	. = ..(weather_data)
+	// Aborted telegraph: no biohazard alarm, announcement or turfs for a storm that never starts.
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Зафиксирована сигнатура Императрицы Ужаса на борту станции [station_name()]. Запущено глубокое сканирование.",
@@ -37,11 +40,8 @@
 		new_sound = 'sound/effects/siren-spooky.ogg'
 	)
 
-	for(var/area/area as anything in impacted_areas)
-		for(var/turf/turf in area.get_turfs_from_all_zlevels())
-			if(is_space_or_openspace(turf) || turf.density)
-				continue
-			affected_turfs_list += turf
+	affected_turfs_list = generate_turf_list()
+	return TRUE
 
 /datum/weather/web_storm/fire()
 	if(!length(affected_turfs_list))

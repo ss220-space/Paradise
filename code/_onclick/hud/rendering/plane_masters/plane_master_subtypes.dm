@@ -328,6 +328,9 @@
 	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
 	hud_changed(null, null, home.our_hud)
 
+/// Rebinds the per-mob refresh listener when this plane master group gains a different hud, then re-applies
+/// the visibility rules for whichever client now owns it.
+/// Called with the signal arguments of [COMSIG_GROUP_HUD_CHANGED]; `old_hud` and `new_hud` may be null.
 /atom/movable/screen/plane_master/weather/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
 	SIGNAL_HANDLER
 	if(old_hud?.mymob)
@@ -336,10 +339,15 @@
 		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
 	update_state()
 
+/// Re-applies the visibility rules after the owning mob's hud is rebuilt (login, ghost re-entry), which
+/// drops the state this plane master derived from the previous hud.
+/// Called with the signal arguments of [COMSIG_MOB_HUD_REFRESHED].
 /atom/movable/screen/plane_master/weather/proc/hud_refreshed(datum/source, datum/hud/refreshed)
 	SIGNAL_HANDLER
 	update_state()
 
+/// Shows this tiled weather plane only for the client it currently serves, when that client has particle
+/// weather off and this plane sits at or above their view level. Does nothing without a client attached.
 /atom/movable/screen/plane_master/weather/proc/update_state()
 	var/mob/mymob = home?.our_hud?.mymob
 	if(!mymob)
@@ -400,6 +408,9 @@
 	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
 	hud_changed(null, null, home.our_hud)
 
+/// Rebinds the per-mob refresh listener when this plane master group gains a different hud, then re-applies
+/// the visibility rules for whichever client now owns it.
+/// Called with the signal arguments of [COMSIG_GROUP_HUD_CHANGED]; `old_hud` and `new_hud` may be null.
 /atom/movable/screen/plane_master/weather_glow/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
 	SIGNAL_HANDLER
 	if(old_hud?.mymob)
@@ -408,11 +419,15 @@
 		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
 	update_state()
 
+/// Re-applies the visibility rules after the owning mob's hud is rebuilt (login, ghost re-entry), which
+/// drops the state this plane master derived from the previous hud.
+/// Called with the signal arguments of [COMSIG_MOB_HUD_REFRESHED].
 /atom/movable/screen/plane_master/weather_glow/proc/hud_refreshed(datum/source, datum/hud/refreshed)
 	SIGNAL_HANDLER
 	update_state()
 
 /// Per-client: glow_weather.dmi works only together with particles, hide when particle weather is OFF.
+/// Also keeps the layer hidden for offsets below the client's view, and does nothing without a client.
 /atom/movable/screen/plane_master/weather_glow/proc/update_state()
 	var/mob/mymob = home?.our_hud?.mymob
 	if(!mymob)

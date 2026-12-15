@@ -22,7 +22,7 @@
 	spawning = 0
 	width = 800
 	height = 800
-	count = 8000
+	count = 10000
 	// Droplets only need enough life to cross the view; anything longer just parks off-screen drops in count.
 	lifespan = 3 SECONDS
 	fade = 1 SECONDS

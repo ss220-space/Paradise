@@ -660,28 +660,23 @@
 	// Update mining and labor shuttle ash storm audio
 	if((mobile_port.id in list("mining", "laborcamp")) && !CONFIG_GET(flag/disable_lavaland) && !(SSmapping.map_datum.disables & DISABLE_LAVALAND))
 		var/mining_zlevel = level_name_to_num(MINING)
-		var/datum/weather/particle/ash_storm/W = SSweather.get_weather(mining_zlevel, /area/lavaland/surface/outdoors)
-		if(W)
-			for(var/area/impacted_area in W.impacted_areas)
-				if(impacted_area.outdoors)
-					W.weak_sounds[impacted_area] = /datum/looping_sound/weak_outside_ashstorm
-					W.strong_sounds[impacted_area] = /datum/looping_sound/active_outside_ashstorm
-				else
-					W.weak_sounds[impacted_area] = /datum/looping_sound/weak_inside_ashstorm
-					W.strong_sounds[impacted_area] = /datum/looping_sound/active_inside_ashstorm
-
-			switch(W.stage)
+		var/datum/weather/particle/ash_storm/storm = SSweather.get_weather(mining_zlevel, /area/lavaland/surface/outdoors)
+		if(storm)
+			// The shuttle changed which areas exist outdoors, so rebuild the per-area playlists and then put
+			// the one matching the current stage back into the shared playlist.
+			storm.rebuild_sound_playlists(storm.get_areas_in_impacted_zlevels())
+			switch(storm.stage)
 				if(STARTUP_STAGE)
-					GLOB.ash_storm_sounds += W.weak_sounds
+					GLOB.ash_storm_sounds += storm.weak_sounds
 				if(MAIN_STAGE)
-					GLOB.ash_storm_sounds -= W.weak_sounds
-					GLOB.ash_storm_sounds += W.strong_sounds
+					GLOB.ash_storm_sounds -= storm.weak_sounds
+					GLOB.ash_storm_sounds += storm.strong_sounds
 				if(WIND_DOWN_STAGE)
-					GLOB.ash_storm_sounds -= W.strong_sounds
-					GLOB.ash_storm_sounds += W.weak_sounds
+					GLOB.ash_storm_sounds -= storm.strong_sounds
+					GLOB.ash_storm_sounds += storm.weak_sounds
 				if(END_STAGE)
-					GLOB.ash_storm_sounds -= W.weak_sounds
-					GLOB.ash_storm_sounds -= W.strong_sounds
+					GLOB.ash_storm_sounds -= storm.weak_sounds
+					GLOB.ash_storm_sounds -= storm.strong_sounds
 	#endif
 	mobile_port.unlockPortDoors(new_dock)
 	areaInstance.parallax_movedir = mobile_port.preferred_direction

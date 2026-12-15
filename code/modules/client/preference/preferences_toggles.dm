@@ -756,6 +756,9 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 	disable_message = "Теперь погода будет работать через заготовленные анимации."
 	blackbox_message = "Переключение визуализации погоды на частицы"
 
+/// Re-applies the particle weather pref to everything that renders weather for this client: every weather plane
+/// master, the particle plates, and the tiled overlays on the impacted areas.
+/// Takes the client whose pref was just written; returns nothing and does nothing without a hud.
 /datum/preference_toggle/toggle_particle_weather/set_toggles(client/user)
 	. = ..()
 	var/datum/hud/our_hud = user?.mob?.hud_used

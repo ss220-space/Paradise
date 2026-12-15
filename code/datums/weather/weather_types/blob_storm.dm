@@ -38,16 +38,21 @@
 			mass = overmind.blobs_legit.len
 			color = overmind.blobstrain.color
 
+	// The colour is picked before the telegraph so it is in place for update_areas() if it goes through.
 	if(color)
 		weather_color = color
 
-	..(weather_data)
+	. = ..(weather_data)
+	// Aborted telegraph: no biohazard alarm or announcement for a storm that never starts.
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Биологической угроза 5-го уровня достигла критической массы на борту [station_name()]. Выброс спор и массовое заражение неизбежно.",
 		new_title = ANNOUNCE_BIOHAZARD_RU,
 		new_sound = SSstation.announcer.get_rand_report_sound()
 	)
+	return TRUE
 
 /datum/weather/blob_storm/can_weather_act_mob(mob/living/mob_to_check)
 	if(prob(50))
@@ -103,4 +108,5 @@
 				to_chat(M, weather_message)
 			if(weather_sound)
 				SEND_SOUND(M, sound(weather_sound))
-	addtimer(CALLBACK(src, PROC_REF(wind_down)), weather_duration)
+	// Stored on the datum so Destroy() can cancel it: a deleted blob storm must not be called back.
+	wind_down_timer = addtimer(CALLBACK(src, PROC_REF(wind_down)), weather_duration, TIMER_UNIQUE|TIMER_STOPPABLE|TIMER_OVERRIDE)

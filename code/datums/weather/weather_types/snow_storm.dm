@@ -54,12 +54,11 @@
 
 /datum/weather/snow_storm/telegraph(list/weather_data)
 	. = ..(weather_data)
-	affected_turfs_list = list()
-	for(var/area/A in impacted_areas)
-		for(var/turf/T in A)
-			if(!(T.z in impacted_z_levels))
-				continue
-			affected_turfs_list += T
+	// Aborted telegraph: there is nowhere to snow, so leave the list empty rather than half filling it.
+	if(!.)
+		return FALSE
+	affected_turfs_list = generate_turf_list()
+	return TRUE
 
 /datum/weather/snow_storm/start()
 	GLOB.snowstorm_sounds.Cut() // it's passed by ref

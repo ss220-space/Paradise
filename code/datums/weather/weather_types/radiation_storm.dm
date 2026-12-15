@@ -16,6 +16,12 @@
 	end_duration = 100
 	end_message = span_notice_alt("The air seems to be cooling off again.")
 	var/pre_maint_all_access
+	/// TRUE once this storm has deferred the revoke, so end() and Destroy() cannot both schedule it.
+	var/revoke_scheduled = FALSE
+	/// TRUE if this storm opened maintenance access and therefore owes the world a revoke.
+	/// Kept apart from [pre_maint_all_access] so a later normal finish cannot revoke access that was
+	/// already open before the storm started.
+	var/opened_maint_access = FALSE
 	area_type = /area
 	protected_areas = list(
 		/area/station/maintenance,
@@ -48,13 +54,18 @@
 	weather_duration_upper = 10 HOURS
 
 /datum/weather/rad_storm/telegraph(list/weather_data)
-	..(weather_data)
+	. = ..(weather_data)
+	// Aborted telegraph: do not raise the alarm or open maintenance access for a storm that never starts.
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	pre_maint_all_access = SSmapping.maint_all_access
 	if(SSmapping.maint_all_access)
-		return
+		return TRUE
 
+	opened_maint_access = TRUE
 	SSmapping.make_maint_all_access()
+	return TRUE
 
 /datum/weather/rad_storm/can_weather_act_mob(mob/living/mob_to_check)
 	if(!prob(40))
@@ -100,13 +111,34 @@
 			message = "Радиационная угроза миновала. Пожалуйста, вернитесь на свои рабочие места. Доступ к дверям будет немедленно восстановлен.",
 			new_title = ANNOUNCE_ANOMALY_RU
 		)
+		// Nothing to hand back: the access was already open before this storm, so it is not ours to close.
+		opened_maint_access = FALSE
 		return
 
 	GLOB.minor_announcement.announce(
 		message = "Радиационная угроза миновала. Пожалуйста, вернитесь на свои рабочие места.",
 		new_title = ANNOUNCE_ANOMALY_RU
 	)
-	addtimer(CALLBACK(SSmapping, TYPE_PROC_REF(/datum/controller/subsystem/mapping, revoke_maint_all_access)), 10 SECONDS) // Bit of time to get out / break into somewhere.
+	// Bit of time to get out / break into somewhere. The revoke itself lives in revert_effects(), which
+	// also runs if the storm is deleted early instead of finishing normally.
+	schedule_revoke()
+
+/// Defers the access revoke once. A storm deleted early calls revert_effects() directly, so this keeps
+/// end() and Destroy() from revoking twice.
+/datum/weather/rad_storm/proc/schedule_revoke()
+	if(revoke_scheduled || !opened_maint_access)
+		return
+	revoke_scheduled = TRUE
+	addtimer(CALLBACK(src, PROC_REF(revert_effects)), 10 SECONDS)
+
+/// Restores maintenance access, and only if this storm is the one that opened it. Access that was
+/// already open when the storm started stays open, as someone else requested it.
+/datum/weather/rad_storm/revert_effects()
+	status_alarm(FALSE)
+	if(!opened_maint_access)
+		return
+	opened_maint_access = FALSE
+	SSmapping.revoke_maint_all_access()
 
 /datum/weather/rad_storm/proc/status_alarm(active)	//Makes the status displays show the radiation warning for those who missed the announcement.
 	if(active)

@@ -24,7 +24,6 @@
 	var/severity_cooldown = 2 SECONDS
 	/// Fraction of optimal_severity the telegraph starts at, so drops never stop spawning mid-storm.
 	var/severity_telegraph_floor = 0.2
-	var/particle_weather_alpha = 255
 
 	/// Current weather severity (0 to max_severity).
 	var/severity = 0
@@ -79,16 +78,16 @@
 	return ..()
 
 /datum/weather/particle/telegraph(list/weather_data)
-	var/stage_before = stage
-	..(weather_data)
-	if(stage == stage_before)
+	. = ..(weather_data)
+	if(!.)
 		// The base bailed out because nothing is impacted. New() already made the emitters, so drop them
 		// rather than leaving holders registered with SSweather for a storm that will never start.
-		if(stage_before == END_STAGE)
+		if(stage == END_STAGE)
 			clear_weather_objects()
-		return
+		return FALSE
 	animate_severity(0)
 	update_particle_visibility()
+	return TRUE
 
 /datum/weather/particle/start()
 	. = ..()
@@ -151,9 +150,9 @@
 
 /**
  * Walks severity along a deterministic curve tied to each stage's real duration and applies it to the emitters.
- * Called by SSweather every fire (weather frame).
+ * This is the particle type's per-frame visual upkeep, so SSweather reaches it through the base hook.
  */
-/datum/weather/particle/proc/process_particles()
+/datum/weather/particle/process_visuals()
 	// Stage transitions are driven by addtimer() in the base weather procs, so latch the clock here.
 	if(stage != last_stage)
 		last_stage = stage
@@ -219,6 +218,10 @@
 /**
  * Adds a full-tile mask overlay on WEATHER_MASK_PLANE over impacted areas only. The particle weather render plate
  * masks its particles against this, so drops don't render over protected/indoor areas.
+ *
+ * The tiled sprite itself comes from the base cache, drawn only onto the planes in overlay_planes. Particle
+ * types list WEATHER_PLANE alone, so a client with particles on sees the field and the glow layer, and a client
+ * with them off sees the tiles, with no layer drawn twice.
  */
 /datum/weather/particle/generate_overlay_cache()
 	. = ..()
@@ -226,12 +229,5 @@
 	if(stage == END_STAGE)
 		return
 
-	// The base cache already draws weather_effects.dmi onto every plane in overlay_planes; in particle
-	// mode the tiled copy on PARTICLE_WEATHER_PLANE is only a faint backdrop (particle_weather_alpha).
-	for(var/mutable_appearance/overlay as anything in .)
-		if(PLANE_TO_TRUE(overlay.plane) == PARTICLE_WEATHER_PLANE)
-			overlay.alpha = particle_weather_alpha
-
 	for(var/offset in 0 to SSmapping.max_plane_offset)
 		. += mutable_appearance('icons/effects/weather_overlay.dmi', "weather_overlay", overlay_layer, plane = WEATHER_MASK_PLANE, offset_const = offset)
-

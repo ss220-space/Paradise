@@ -20,8 +20,7 @@
 	emissive_type = /particles/weather/ash_storm/embers
 	/// The storm opens on the glowing embers alone; the ash field joins at MAIN_STAGE and runs through the wind-down.
 	startup_emissive_only = TRUE
-	/// Keep the tiled ash overlay faint so the particles and the glow layer carry the visual.
-	particle_weather_alpha = 100
+	overlay_planes = list(WEATHER_PLANE)
 	immunity_type = TRAIT_ASHSTORM_IMMUNE
 
 	probability = 90
@@ -29,6 +28,7 @@
 	barometer_predictable = TRUE
 
 	weather_flags = (WEATHER_MOBS | WEATHER_BAROMETER)
+	whitelist_weather_reagents = list(/datum/reagent/ash)
 
 	/// Fire loss per tick, split between body zones by their thermal protection weights.
 	var/fire_loss_per_tick = 4
@@ -56,11 +56,27 @@
 
 	return S.id == dockId
 
-/datum/weather/particle/ash_storm/telegraph(list/weather_data)
-	// Rebuild the map entries before announcing; re-running telegraph() must not duplicate them.
-	weak_sounds = list()
-	strong_sounds = list()
-	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
+/// Rebuilds the per-area storm playlists. Runs as preparation, so a storm that finds nowhere to happen never
+/// adds entries to the shared [GLOB.ash_storm_sounds] that no end() would come back for.
+/datum/weather/particle/ash_storm/prepare_weather(list/weather_data)
+	rebuild_sound_playlists(get_areas_in_impacted_zlevels())
+	GLOB.ash_storm_sounds += weak_sounds
+	if(!..(weather_data))
+		GLOB.ash_storm_sounds -= weak_sounds
+		return FALSE
+	return TRUE
+
+/**
+ * Refills [weak_sounds] and [strong_sounds] for the given areas, by whether each one is outdoors. Also usable
+ * after the storm started, when a shuttle docked and an area needs its ambience brought up to date.
+ *
+ * The existing lists are mutated in place on purpose: components and start()/wind_down() hold a reference to
+ * them, and replacing them would make those references point at a list the shared playlist no longer contains.
+ */
+/datum/weather/particle/ash_storm/proc/rebuild_sound_playlists(list/areas)
+	weak_sounds.Cut()
+	strong_sounds.Cut()
+	for(var/area/impacted_area as anything in areas)
 		if(is_area_shuttle(impacted_area))
 			continue
 		if(impacted_area.outdoors)
@@ -69,11 +85,6 @@
 		else
 			weak_sounds[impacted_area] = /datum/looping_sound/weak_inside_ashstorm
 			strong_sounds[impacted_area] = /datum/looping_sound/active_inside_ashstorm
-
-	// We modify this list instead of setting it to weak/strong sounds in order to preserve things that hold a reference to it.
-	// It's essentially a playlist for a bunch of components that chose what sound to loop based on the area a player is in.
-	GLOB.ash_storm_sounds += weak_sounds
-	..(weather_data)
 
 /datum/weather/particle/ash_storm/start()
 	GLOB.ash_storm_sounds -= weak_sounds
@@ -86,13 +97,17 @@
 	return ..()
 
 /datum/weather/particle/ash_storm/end()
+	return ..()
+
+/// Drops the storm's playlists and refills the basalt it dug up. Both are pure world state, so this also
+/// runs when the storm is deleted early instead of winding down on its own.
+/datum/weather/particle/ash_storm/revert_effects()
 	GLOB.ash_storm_sounds -= weak_sounds
 	GLOB.ash_storm_sounds -= strong_sounds
 	for(var/turf/simulated/floor/plating/asteroid/basalt/basalt as anything in GLOB.dug_up_basalt)
 		if(!(basalt.loc in impacted_areas) || !(basalt.z in impacted_z_levels))
 			continue
 		basalt.refill_dug()
-	return ..()
 
 /datum/weather/particle/ash_storm/recursive_weather_protection_check(atom/to_check)
 	. = ..()
@@ -141,7 +156,7 @@
 
 /particles/weather/ash_storm
 	icon = 'icons/effects/particles/smoke.dmi'
-	icon_state = list("chill_1" = 4, "chill_2" = 3, "chill_3" = 2)
+	icon_state = list("ash_1" = 1, "ash_2" = 1, "chill_1" = 3, "chill_2" = 3)
 	position = generator(GEN_BOX, list(-510, -256, 0), list(400, 512, 0))
 	grow = list(-0.01, -0.01)
 	gravity_y_min = -4
@@ -149,7 +164,7 @@
 	drift = generator(GEN_BOX, list(-1, -1, 0), list(1, 0, 0))
 	friction = 0.3
 	min_spawn = 15
-	max_spawn = 220
+	max_spawn = 120
 	wind_strength = 6
 	spin = generator(GEN_NUM, -5, 5, NORMAL_RAND)
 
@@ -160,8 +175,8 @@
 	fadein = 1 SECONDS
 	gravity_y_min = -1
 	gravity_y_max = -3
-	max_spawn = 110
 	min_spawn = 25
+	max_spawn = 110
 	color = LIGHT_COLOR_FIRE
 
 /particles/weather/ash_storm/emberfall

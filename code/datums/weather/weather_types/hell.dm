@@ -39,14 +39,13 @@
 
 /datum/weather/hell/telegraph(list/weather_data)
 	. = ..(weather_data)
+	// No areas means the telegraph aborted; no evac, no transformations, no turfs for a storm that never runs.
+	if(!.)
+		return FALSE
 	SSshuttle.emergency.request(null, coefficient = 0.3)
 	transform_mobs()
-	affected_turfs_list = list()
-	for(var/area/A in impacted_areas)
-		for(var/turf/T in A)
-			if(!(T.z in impacted_z_levels))
-				continue
-			affected_turfs_list += T
+	affected_turfs_list = generate_turf_list()
+	return TRUE
 
 /datum/weather/hell/proc/transform_mobs()
 	var/list/devils

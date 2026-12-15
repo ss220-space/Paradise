@@ -13,10 +13,22 @@ SUBSYSTEM_DEF(weather)
 	var/list/eligible_zlevels = list()
 	/// Used by barometers to know when the next storm is coming
 	var/list/next_hit_by_zlevel = list()
+	/// Pending "make this z level eligible again" timers, keyed by z. Kept apart from
+	/// [next_hit_by_zlevel], which holds world.time values that barometers subtract from.
+	var/list/eligible_timer_by_zlevel = list()
 	/// Alist of particle holder to display in the form z_level -> alist(plane -> holder)
 	var/alist/z_particles = alist()
 	/// Live cleanables bucketed by the area they occupy, so cleaning weathers only visit their own areas.
 	var/alist/cleanables_by_area = alist()
+	/// Open reagent containers bucketed by the area they sit in, so precipitation fills them directly instead
+	/// of sampling random turfs and hoping one of them happens to hold a container.
+	var/alist/reagent_containers_by_area = alist()
+	/// Snapshot of the weather queue taken at the start of a pass, so a resumed pass walks the same
+	/// order instead of restarting from the head of `processing`.
+	var/list/current_run = list()
+	/// Position in `current_run` of the weather that ran out of tick, and therefore resumes next pass.
+	/// 0 means the paused pass had nothing left to do.
+	var/current_run_index = 0
 
 /datum/controller/subsystem/weather/get_metrics()
 	. = ..()
@@ -28,9 +40,7 @@ SUBSYSTEM_DEF(weather)
 /datum/controller/subsystem/weather/fire(resumed = FALSE)
 	if(!resumed)
 		for(var/datum/weather/weather_event as anything in processing)
-			if(istype(weather_event, /datum/weather/particle))
-				var/datum/weather/particle/particle_event = weather_event
-				particle_event.process_particles()
+			weather_event.process_visuals()
 
 			// Aesthetic weather is purely visual: no turf or mob effects, no fire().
 			if(weather_event.aesthetic)
@@ -42,45 +52,57 @@ SUBSYSTEM_DEF(weather)
 			if(weather_event.stage == MAIN_STAGE)
 				weather_event.fire()
 
-	// process active weather
-	for(var/datum/weather/weather_event as anything in processing)
-		if(!length(weather_event.subsystem_tasks) || weather_event.aesthetic)
+		current_run = processing.Copy()
+		current_run_index = 0
+
+	var/list/run = current_run
+	var/datum/weather/paused_event = (resumed && current_run_index) ? run[current_run_index] : null
+	var/index = (resumed && current_run_index) ? current_run_index : 1
+
+	while(index <= length(run))
+		var/datum/weather/weather_event = run[index]
+		if(QDELETED(weather_event) || weather_event.aesthetic || !length(weather_event.subsystem_tasks) || weather_event.stage != MAIN_STAGE)
+			index++
 			continue
 
-		if(weather_event.stage != MAIN_STAGE)
-			continue
+		var/continuing_batch = (weather_event == paused_event)
 
 		if(weather_event.subsystem_tasks[weather_event.task_index] == SSWEATHER_MOBS)
-			if(!resumed)
-				weather_event.current_mobs = GLOB.mob_living_list.Copy()
-			var/list/current_mobs_cache = weather_event.current_mobs // cache for performance
-			while(current_mobs_cache.len)
-				var/mob/living/target = current_mobs_cache[current_mobs_cache.len]
-				current_mobs_cache.len--
+			var/list/mobs = GLOB.mob_living_list
+			if(!continuing_batch)
+				weather_event.mob_iteration = 1
+			var/mob_index = weather_event.mob_iteration
+			while(mob_index <= length(mobs))
+				var/mob/living/target = mobs[mob_index]
+				mob_index++
+				weather_event.mob_iteration = mob_index
 				if(QDELETED(target))
 					continue
 				if(weather_event.can_weather_act_mob(target))
 					weather_event.weather_act_mob(target)
 				if(MC_TICK_CHECK)
+					current_run_index = index
 					return
-			resumed = FALSE
+			weather_event.mob_iteration = 1
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
-		if(weather_event.subsystem_tasks[weather_event.task_index] == SSWEATHER_TURFS)
-			if(!resumed)
-				weather_event.turf_iteration = ROUND_PROB(weather_event.weather_turfs_per_tick)
-			while(weather_event.turf_iteration)
-				weather_event.turf_iteration--
-				var/turf/selected_turf = weather_event.pick_turf()
-				if(selected_turf && weather_event.can_weather_act_turf(selected_turf))
-					weather_event.weather_act_turf(selected_turf)
+		if(weather_event.subsystem_tasks[weather_event.task_index] == SSWEATHER_REAGENTS)
+			if(!continuing_batch)
+				weather_event.weather_containers = weather_event.collect_precipitation_containers()
+			var/list/containers = weather_event.weather_containers
+			while(length(containers))
+				var/obj/item/reagent_containers/container = containers[length(containers)]
+				containers.len--
+				if(QDELETED(container) || !weather_event.can_weather_act_container(container))
+					continue
+				weather_event.weather_act_container(container)
 				if(MC_TICK_CHECK)
+					current_run_index = index
 					return
-			resumed = FALSE
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
 		if(weather_event.subsystem_tasks[weather_event.task_index] == SSWEATHER_THUNDER)
-			if(!resumed)
+			if(!continuing_batch)
 				weather_event.thunder_iteration = ROUND_PROB(weather_event.thunder_turfs_per_tick)
 			while(weather_event.thunder_iteration)
 				weather_event.thunder_iteration--
@@ -88,34 +110,68 @@ SUBSYSTEM_DEF(weather)
 				if(selected_turf && weather_event.can_weather_act_turf(selected_turf))
 					weather_event.thunder_act_turf(selected_turf)
 				if(MC_TICK_CHECK)
+					current_run_index = index
 					return
-			resumed = FALSE
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
-	// start random weather on relevant levels
+		index++
+
+	current_run_index = 0
+
 	for(var/z in eligible_zlevels)
 		var/possible_weather = eligible_zlevels[z]
 		var/datum/weather/weather_event = pickweight(possible_weather)
 		run_weather(weather_event, list(text2num(z)))
 		eligible_zlevels -= z
-		var/randTime = rand(5 MINUTES, 10 MINUTES)
-		next_hit_by_zlevel["[z]"] = addtimer(CALLBACK(src, PROC_REF(make_eligible), z, possible_weather), randTime + initial(weather_event.weather_duration_upper), TIMER_UNIQUE|TIMER_STOPPABLE)
+		var/randTime = rand(initial(weather_event.weather_cooldown_lower), initial(weather_event.weather_cooldown_upper))
+		next_hit_by_zlevel["[z]"] = world.time + randTime + initial(weather_event.telegraph_duration)
+		eligible_timer_by_zlevel["[z]"] = addtimer(CALLBACK(src, PROC_REF(make_eligible), z, possible_weather), randTime + initial(weather_event.weather_duration_upper), TIMER_UNIQUE|TIMER_STOPPABLE)
 
-/// Washes decals in the weather's impacted areas. Visits only those area buckets, never the whole world.
+/// Washes decals in the weather's impacted areas, a bounded batch per call. The cursors live on the weather,
+/// so the next pass continues from where this one stopped instead of rescanning the same buckets, and a dense
+/// mess is spread over several ticks rather than burning one.
 /datum/controller/subsystem/weather/proc/clean_impacted_areas(datum/weather/weather_event)
-	for(var/area/impacted_area as anything in weather_event.impacted_areas)
+	var/list/areas = weather_event.impacted_areas
+	var/area_index = weather_event.clean_area_index
+	var/budget = weather_event.clean_per_tick
+
+	while(budget > 0 && area_index <= length(areas))
+		var/area/impacted_area = areas[area_index]
 		var/list/area_cleanables = cleanables_by_area[impacted_area]
 		if(!length(area_cleanables))
+			area_index++
+			weather_event.clean_decal_index = 1
 			continue
 
-		for(var/obj/effect/decal/cleanable/cleanable as anything in area_cleanables)
+		var/decal_index = weather_event.clean_decal_index
+		var/bucket_len = length(area_cleanables)
+		if(weather_event.clean_bucket_len > bucket_len)
+			decal_index = max(1, decal_index - (weather_event.clean_bucket_len - bucket_len))
+
+		while(budget > 0 && decal_index <= length(area_cleanables))
+			var/obj/effect/decal/cleanable/cleanable = area_cleanables[decal_index]
+			decal_index++
+			budget--
 			if(QDELETED(cleanable) || cleanable.cleaning_animation || !cleanable.washable_by_rain)
 				continue
-			// A single area can span several z levels, so keep the per-z filter.
 			if(!(cleanable.z in weather_event.impacted_z_levels))
 				continue
 			if(prob(weather_event.clean_chance))
 				cleanable.fade_and_disappear()
+
+		if(decal_index > length(area_cleanables))
+			area_index++
+			weather_event.clean_decal_index = 1
+			weather_event.clean_bucket_len = 0
+		else
+			weather_event.clean_decal_index = decal_index
+			weather_event.clean_bucket_len = length(area_cleanables)
+
+	weather_event.clean_area_index = area_index
+	if(area_index > length(areas))
+		weather_event.clean_area_index = 1
+		weather_event.clean_decal_index = 1
+		weather_event.clean_bucket_len = 0
 
 /// Buckets a cleanable under its current area, moving it out of the previous bucket first.
 /datum/controller/subsystem/weather/proc/register_cleanable(obj/effect/decal/cleanable/cleanable)
@@ -139,6 +195,30 @@ SUBSYSTEM_DEF(weather)
 		if(!length(area_cleanables))
 			cleanables_by_area -= old_area
 	cleanable.cleanable_area = null
+
+/// Buckets an open reagent container under its current area, moving it out of the previous bucket first.
+/// Containers register once on Initialize and follow their own moves afterwards.
+/datum/controller/subsystem/weather/proc/register_reagent_container(obj/item/reagent_containers/container)
+	var/area/new_area = get_area(container)
+	if(new_area == container.weather_area)
+		return
+	unregister_reagent_container(container)
+	if(isnull(new_area))
+		return
+	container.weather_area = new_area
+	LAZYADD(reagent_containers_by_area[new_area], container)
+
+/// Removes a reagent container from the area bucket it was registered in.
+/datum/controller/subsystem/weather/proc/unregister_reagent_container(obj/item/reagent_containers/container)
+	var/area/old_area = container.weather_area
+	if(isnull(old_area))
+		return
+	var/list/area_containers = reagent_containers_by_area[old_area]
+	if(area_containers)
+		area_containers -= container
+		if(!length(area_containers))
+			reagent_containers_by_area -= old_area
+	container.weather_area = null
 
 /datum/controller/subsystem/weather/Initialize()
 	generate_holders(1, world.maxz)
@@ -221,15 +301,19 @@ SUBSYSTEM_DEF(weather)
 /datum/controller/subsystem/weather/proc/make_eligible(z, possible_weather)
 	eligible_zlevels[z] = possible_weather
 	next_hit_by_zlevel["[z]"] = null
+	eligible_timer_by_zlevel["[z]"] = null
 
-/datum/controller/subsystem/weather/proc/get_weather(z, area/active_area)
-	var/datum/weather/A
-	for(var/V in processing)
-		var/datum/weather/W = V
-		if((z in W.impacted_z_levels) && W.area_type == active_area.type)
-			A = W
-			break
-	return A
+/// Returns the active weather of the given type running on [z], or null.
+/// Takes an area *path* to match against [datum/weather/var/area_type], because callers know the type and
+/// not an instance. Passing an instance still works: it is reduced to its type.
+/datum/controller/subsystem/weather/proc/get_weather(z, area_path)
+	if(isarea(area_path))
+		var/area/area_instance = area_path
+		area_path = area_instance.type
+	for(var/datum/weather/active as anything in processing)
+		if((z in active.impacted_z_levels) && active.area_type == area_path)
+			return active
+	return null
 
 ///Returns an active storm by its type
 /datum/controller/subsystem/weather/proc/get_weather_by_type(type)

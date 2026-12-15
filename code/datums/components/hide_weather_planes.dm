@@ -150,7 +150,8 @@
 /datum/component/hide_weather_planes/proc/prune_active_weather()
 	var/list/still_active = list()
 	for(var/datum/weakref/weather_ref as anything in active_weather)
-		if(QDELETED(weather_ref.resolve()))
+		var/datum/weather/still_alive = weather_ref.resolve()
+		if(QDELETED(still_alive))
 			continue
 		still_active += weather_ref
 	active_weather = still_active

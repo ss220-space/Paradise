@@ -38,6 +38,8 @@
 	var/adjust_color_contrast = FALSE
 	var/temperature_min = 0 // To limit the temperature of a reagent container can atain when exposed to heat/cold
 	var/temperature_max = 10000
+	/// Area this container is bucketed under in SSweather.reagent_containers_by_area; kept in sync on move.
+	var/area/weather_area
 	/// Pass open check in empty verb
 	var/pass_open_check = FALSE
 	var/chem_master_made = FALSE
@@ -67,8 +69,19 @@
 		list_reagents = string_assoc_list(list_reagents)
 	if(possible_transfer_amounts)
 		possible_transfer_amounts = string_list(possible_transfer_amounts)
+	// Registered so weather can fill this container directly, instead of sampling turfs hoping to find it.
+	SSweather.register_reagent_container(src)
 	add_initial_reagents()
 	update_icon()
+
+/// Keeps the weather bucket in step when a container is carried to another area.
+/obj/item/reagent_containers/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	. = ..()
+	SSweather.register_reagent_container(src)
+
+/obj/item/reagent_containers/Destroy()
+	SSweather.unregister_reagent_container(src)
+	return ..()
 
 /obj/item/reagent_containers/examine()
 	. = ..()

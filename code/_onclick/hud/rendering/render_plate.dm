@@ -228,6 +228,9 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
 	hud_changed(null, null, home.our_hud)
 
+/// Rebinds the z/eye/refresh listeners when this plate gains a different hud, then re-resolves which weather
+/// holder it should display.
+/// Called with the signal arguments of [COMSIG_GROUP_HUD_CHANGED]; `old_hud` and `new_hud` may be null.
 /atom/movable/screen/plane_master/rendering_plate/particle_weather/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
 	SIGNAL_HANDLER
 	if(old_hud)
@@ -241,6 +244,10 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 			RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(update_state))
 	update_state()
 
+/// Points this plate's `vis_contents` at the shared weather holder for the viewer's current z level, or clears
+/// it when the client disabled particle weather or nothing applies to that level.
+/// Runs on a pref change, a z/eye move and a full hud rebuild; cheap enough for all three, and safe to call
+/// with no client attached.
 /atom/movable/screen/plane_master/rendering_plate/particle_weather/proc/update_state(datum/source)
 	SIGNAL_HANDLER
 	var/mob/viewer = home?.our_hud?.mymob
@@ -282,6 +289,8 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 		if(holder)
 			vis_contents += holder
 
+/// Re-resolves the displayed holder whenever the plate is shown to a new mob, since the previous viewer's
+/// z level and preferences no longer apply.
 /atom/movable/screen/plane_master/rendering_plate/particle_weather/show_to(mob/mymob)
 	. = ..()
 	if(.)

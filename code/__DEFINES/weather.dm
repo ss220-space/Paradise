@@ -7,7 +7,7 @@
 #define THUNDER_VOLUME 80
 
 //WEATHER FLAGS
-/// If weather will affect turfs
+/// If weather will fill open reagent containers standing in its affected areas
 #define WEATHER_TURFS (1<<0)
 /// If weather will affect mobs
 #define WEATHER_MOBS (1<<1)
@@ -29,7 +29,8 @@
 
 // Subsystem task indexes for /datum/controller/subsystem/weather
 #define SSWEATHER_MOBS 1
-#define SSWEATHER_TURFS 2
+/// Fills open reagent containers standing in the affected areas.
+#define SSWEATHER_REAGENTS 2
 #define SSWEATHER_THUNDER 3
 
 // Indexes for weather_data list to override behaviors
@@ -41,10 +42,9 @@
 #define WEATHER_FORCED_END "End Duration"
 #define WEATHER_FORCED_DURATION "Weather Duration"
 
-/// The amount of reagent units that is applied when an object comes into contact with rain
+/// Reagent units an open container collects per weather tick. Every eligible container gets this much,
+/// so the rate no longer depends on a random turf landing on it.
 #define WEATHER_REAGENT_VOLUME 5
-/// Weather reagent volume applied to randomly selected turfs/objects is scaled by this multiplier to compensate for reduced processing frequency
-#define TURF_REAGENT_VOLUME_MULTIPLIER 3
 
 /// 1 / 400 chance for a turf to get a thunder strike per tick (death and destruction to mobs/equipment in area)
 #define THUNDER_CHANCE_INSANE 0.0025

@@ -14,7 +14,7 @@
 	end_overlay = "light_rain"
 	use_glow = FALSE
 	cleaning = TRUE
-	clean_chance = 3
+	clean_chance = 5
 
 	area_type = /area/planetoid
 	target_trait = ZTRAIT_RAIN
@@ -26,6 +26,7 @@
 	)
 
 	probability = 50
+	lightning_chance = 5
 	barometer_predictable = TRUE
 
 	min_severity = 5
@@ -42,10 +43,12 @@
 /datum/weather/particle/rain/get_playlist_ref()
 	return GLOB.rain_sounds
 
-/datum/weather/particle/rain/telegraph(list/weather_data)
-	// Rebuild the map entries before announcing; re-running telegraph() must not duplicate them.
-	weak_sounds = list()
-	strong_sounds = list()
+/// Rebuilds the per-area rain playlists. Runs as preparation, so a rain that finds nowhere to fall never
+/// adds entries to the shared [GLOB.rain_sounds] that no end() would come back for.
+/datum/weather/particle/rain/prepare_weather(list/weather_data)
+	// Mutate in place rather than replacing: start()/wind_down() and the sound components hold these lists.
+	weak_sounds.Cut()
+	strong_sounds.Cut()
 	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
 		if(is_area_shuttle(impacted_area))
 			continue
@@ -58,7 +61,11 @@
 
 	// We modify this list instead of setting it to weak/strong sounds in order to preserve things that hold a reference to it.
 	GLOB.rain_sounds += weak_sounds
-	..(weather_data)
+	// Noop when the parent already returned FALSE; a failed preparation must leave the globals alone.
+	if(!..(weather_data))
+		GLOB.rain_sounds -= weak_sounds
+		return FALSE
+	return TRUE
 
 /datum/weather/particle/rain/start()
 	GLOB.rain_sounds -= weak_sounds
@@ -71,9 +78,12 @@
 	return ..()
 
 /datum/weather/particle/rain/end()
+	return ..()
+
+/// Clears both rain playlists. They are shared globals, so a rain deleted early has to let go of them too.
+/datum/weather/particle/rain/revert_effects()
 	GLOB.rain_sounds -= weak_sounds
 	GLOB.rain_sounds -= strong_sounds
-	return ..()
 
 /datum/weather/particle/rain/weather_act_mob(mob/living/victim)
 	if(!iscarbon(victim))
@@ -130,18 +140,20 @@
 
 /particles/weather/rain
 	icon = 'icons/effects/particles/generic.dmi'
-	icon_state = list("dot" = 1, "drop" = 4)
-	color = "#f4ffff"
+	icon_state = list("dot" = 2, "drop" = 6, "long_drop" = 1)
+	color = "#d7ffff"
 	position = generator(GEN_BOX, list(-510, -256, 0), list(400, 512, 0))
-	scale = list(1.6, 1.2)
-	grow = list(-0.016, -0.032)
-	rotation_max = -30
-	drift = generator(GEN_CIRCLE, 0, 1)
+	grow = list(-0.02, -0.04)
+	rotation_max = -25
+	drift = generator(GEN_CIRCLE, 0, 1.5)
 	friction = 0.2
-	min_spawn = 30
-	max_spawn = 500
-	gravity_x_max = 8
-	gravity_y_min = -10
+	min_spawn = 50
+	max_spawn = 750
+	gravity_x_max = 12
+	gravity_y_min = -15
+	gravity_y_max = -25
+	fade = 0.5 SECONDS
+	fadein = 0.2 SECONDS
 
 /particles/weather/rain/acid
 	color = "#b7ffc9"

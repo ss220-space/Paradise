@@ -25,6 +25,9 @@
 
 /datum/weather/xeno_storm/telegraph(list/weather_data)
 	. = ..(weather_data)
+	// Aborted telegraph: no biohazard alarm or announcement for a storm that never starts.
+	if(!.)
+		return FALSE
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Зафиксирована сигнатура Императрицы Ксеноморфов на борту станции [station_name()]. Запущено глубокое сканирование.",
@@ -36,6 +39,7 @@
 		var/area = get_area(vent)
 		if(area in impacted_areas)
 			affected_vents_list[vent] = TRUE
+	return TRUE
 
 /datum/weather/xeno_storm/fire()
 	if(!length(affected_vents_list))
