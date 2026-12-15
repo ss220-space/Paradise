@@ -11,6 +11,8 @@
 	icon_state = "cursedclown"
 	icon_living = "cursedclown"
 	icon_gib = "clown_gib"
+	maxbodytemp = 1500
+	minbodytemp = 0
 	maxHealth = 200
 	health = 200
 	speed = -1
@@ -52,13 +54,6 @@
 			admincluwne = TRUE
 			return
 		Acquire_Victim()
-
-/mob/living/simple_animal/hostile/floor_cluwne/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = 1500, \
-	)
 
 /mob/living/simple_animal/hostile/floor_cluwne/Destroy()
 	return ..()

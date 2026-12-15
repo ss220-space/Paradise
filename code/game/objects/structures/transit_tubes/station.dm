@@ -98,9 +98,9 @@
 			L.Weaken(10 SECONDS)
 
 /obj/structure/transit_tube/station/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || hatch_state != TRANSIT_TUBE_OPEN || !isliving(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/target = grabbed_thing
 	for(var/obj/structure/transit_tube_pod/pod in loc)
 		pod.visible_message(span_warning("[grabber] starts putting [target] into [pod]!"))
@@ -108,6 +108,7 @@
 			target.Weaken(10 SECONDS)
 			Bumped(target)
 		break
+	return TRUE
 
 /obj/structure/transit_tube/station/proc/open_hatch()
 	if(hatch_state == TRANSIT_TUBE_CLOSED)

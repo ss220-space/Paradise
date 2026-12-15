@@ -341,6 +341,8 @@
 		. += mutable_appearance(icon, "mask_[breath_mask.icon_state]")
 
 /obj/machinery/optable/update_icon_state()
+	if(no_icon_updates)
+		return
 	icon_state = "table2-[(patient?.pulse) ? "active" : "idle"]"
 
 /obj/machinery/optable/mouse_drop_dragged(atom/over, mob/living/user, src_location, over_location, params)
@@ -383,12 +385,14 @@
 				R.check_and_add(chemical, reagent_target_amount, inject_amount)
 
 /obj/machinery/optable/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(!iscarbon(grabbed_thing))
-		return .
+		return FALSE
 	add_fingerprint(grabber)
-	if(buckle_mob(grabbed_thing, check_loc = FALSE))
-		mark_patient(potential_patient = grabbed_thing)
+	if(!buckle_mob(grabbed_thing, check_loc = FALSE))
+		return FALSE
+	mark_patient(potential_patient = grabbed_thing)
+	return TRUE
 
 /obj/machinery/optable/crowbar_act(mob/living/user, obj/item/tool)
 	. = ..()

@@ -56,7 +56,7 @@
 
 /obj/machinery/kitchen_machine/grill/special_grab_attack(atom/movable/grabbed_thing, mob/living/grabber)
 	if(!ishuman(grabbed_thing) || !Adjacent(grabbed_thing))
-		return
+		return FALSE
 	var/mob/living/carbon/human/victim = grabbed_thing
 	add_fingerprint(grabber)
 	victim.visible_message(
@@ -69,4 +69,4 @@
 	add_attack_logs(grabber, victim, "Burned with [src]")
 	//Removes the grip to prevent rapid sears and give you a chance to run
 	grabber.stop_pulling()
-
+	return TRUE

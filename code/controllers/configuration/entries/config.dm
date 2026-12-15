@@ -159,6 +159,7 @@
 /datum/config_entry/flag/popup_admin_pm
 
 /datum/config_entry/number/ticklag
+	restart_only = TRUE
 	default = 0.5
 	integer = FALSE
 	var/sync_validate = FALSE
@@ -178,6 +179,7 @@
 		sync_validate = FALSE
 
 /datum/config_entry/number/fps
+	restart_only = TRUE
 	default = 20
 	integer = FALSE
 	min_val = 1
@@ -343,7 +345,7 @@
 //IP Intel config entries
 
 /datum/config_entry/string/ipintel_email
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/string/ipintel_email/ValidateAndSet(str_val)
 	return str_val != "ch@nge.me" && ..()
@@ -383,10 +385,12 @@
 
 ///Defines whether the server uses the legacy admin system with admins.txt or the SQL system
 /datum/config_entry/flag/admin_legacy_system
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 
 ///Defines whether the server uses the legacy banning system with the files in /data or the SQL system. Config option in config.txt
 /datum/config_entry/flag/ban_legacy_system
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 
 ///Do jobs use account age restrictions? --requires database
@@ -413,7 +417,7 @@
 /datum/config_entry/flag/ghost_interaction
 
 /datum/config_entry/string/comms_password
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /// Key of the localhost-only `vv` world topic, sent as its `key=` parameter. With no key the topic refuses every call.
 /datum/config_entry/string/topic_vv_key
@@ -440,7 +444,7 @@
 	default = list(1, 3, 4, 5, 6, 7)
 
 /datum/config_entry/number/expected_round_length
-	default = 2 HOURS
+	default = 3 HOURS
 
 /datum/config_entry/number/antag_paradise_double_antag_chance
 	max_val = 100
@@ -518,6 +522,7 @@
 
 //Made that way because compatibility reasons.
 /datum/config_entry/keyed_list/event_delay_lower
+	restart_to_unset = TRUE
 	default = list("ev_level_mundane" = 10, "ev_level_moderate" = 30, "ev_level_major" = 50) //minutes
 
 	key_mode = KEY_MODE_TEXT
@@ -531,6 +536,7 @@
 
 //Made that way because compatibility reasons.
 /datum/config_entry/keyed_list/event_delay_upper
+	restart_to_unset = TRUE
 	default = list("ev_level_mundane" = 15, "ev_level_moderate" = 45, "ev_level_major" = 70) //minutes
 	key_mode = KEY_MODE_TEXT
 	value_mode = VALUE_MODE_NUM
@@ -652,22 +658,22 @@
 
 //Needs attention
 /datum/config_entry/str_list/discord_main_webhook_urls
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 //Needs attention
 /// Webhook URLs for the mentor webhook
 /datum/config_entry/str_list/discord_mentor_webhook_urls
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 //Needs attention
 /// Webhook URLs for the admin webhook
 /datum/config_entry/str_list/discord_admin_webhook_urls
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 //Needs attention
 /// Webhook URLs for the requests webhook
 /datum/config_entry/str_list/discord_requests_webhook_urls
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /// Do we want to forward all adminhelps to the discord or just ahelps when admins are offline.
 /// (This does not mean all ahelps are pinged, only ahelps sent when staff are offline get the ping, regardless of this setting)
@@ -679,6 +685,7 @@
 
 // Delay before respawning for players and drones (minutes)
 /datum/config_entry/number/respawn_delay
+	restart_to_unset = TRUE
 	default = 20
 
 /datum/config_entry/number/respawn_delay/ValidateAndSet(str_val)
@@ -722,6 +729,11 @@
 /// Whether demos are written, if not set demo SS never initializes
 /datum/config_entry/flag/demos_enabled
 
+/// The game mode a round starts with when no admin saved one in-game (`SAVED_GAME_MODE_FILE`): a mode's config tag, `secret` or `random`. An unknown value starts `extended`
+/datum/config_entry/string/default_game_mode
+	default = "extended"
+	lowercase = TRUE
+
 //Needs proper testing
 /datum/config_entry/keyed_list/probability
 	key_mode = KEY_MODE_TEXT
@@ -740,6 +752,7 @@
 /datum/config_entry/number/shadowling_max_age
 
 /datum/config_entry/flag/guest_ban
+	restart_to_unset = TRUE
 
 /datum/config_entry/flag/guest_ban/ValidateAndSet(str_val)
 	. = ..()
@@ -748,6 +761,7 @@
 
 ///CPU Affinity for FFmpeg. Check out taskset man page.
 /datum/config_entry/string/ffmpeg_cpuaffinity
+	restart_to_unset = TRUE
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 //Example valid values: "0-3" or "1,4-7"
@@ -760,6 +774,7 @@
 		GLOB.ffmpeg_cpuaffinity = config_entry_value
 
 /datum/config_entry/string/python_path
+	restart_to_unset = TRUE
 	default = null
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
@@ -788,6 +803,7 @@
 		GLOB.shutdown_shell_command = config_entry_value
 
 /datum/config_entry/flag/disable_respawn
+	restart_to_unset = TRUE
 
 /datum/config_entry/flag/disable_respawn/ValidateAndSet(str_val)
 	. = ..()
@@ -881,7 +897,7 @@
 
 /datum/config_entry/string/redis_connstring
 	default = "redis://127.0.0.1/"
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/flag/enable_multi_instance
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
@@ -916,6 +932,7 @@
 
 /// if the game appears on the hub or not
 /datum/config_entry/flag/hub
+	restart_only = TRUE
 	default = TRUE
 
 /datum/config_entry/flag/kick_inactive //force disconnect for inactive players

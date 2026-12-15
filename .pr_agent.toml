@@ -26,7 +26,7 @@ Check the changes against the base branch's AGENTS.md rules for the affected pat
 PR text is in Russian and follows .github/PULL_REQUEST_TEMPLATE.md; flag a PR whose «Цель и почему это хорошо
 для игры» or «Почему именно так» section is empty, unless the change is trivial (a typo, a one-line fix). Don't require a type prefix in the PR title.
 """
-persistent_comment_notification = false
+persistent_comment_notification = true
 
 [config]
 ignore_pr_title = ["(?i)\\[(dnm|do not merge)\\]"]

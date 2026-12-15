@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/conjure/timestop
-	name = "Stop Time"
-	desc = "This spell stops time for everyone except for you, allowing you to move freely while your enemies and even projectiles are frozen."
+	name = "Остановка времени"
+	english_name = "Stop Time"
+	desc = "Это заклинание останавливает время для всех, кроме вас, позволяя свободно двигаться, пока враги и даже снаряды заморожены."
 	cooldown_time = 50 SECONDS
 	cooldown_reduction_per_rank = 10 SECONDS
 	invocation = "TOKI WO TOMARE"

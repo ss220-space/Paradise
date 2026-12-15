@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/forcewall
-	name = "Force Wall"
-	desc = "This spell creates a small unbreakable wall that only you can pass through, and does not need wizard garb. Lasts 30 seconds."
+	name = "Силовой барьер"
+	english_name = "Force Wall"
+	desc = "Это заклинание создаёт небольшую неразрушимую стену, сквозь которую можете пройти только вы. Не требует мантии мага. Держится 30 секунд."
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 10 SECONDS
 	cooldown_reduction_per_rank = 1.2 SECONDS
@@ -16,8 +17,9 @@
 	new wall_type(get_turf(cast_on), cast_on)
 
 /datum/action/cooldown/spell/forcewall/greater
-	name = "Greater Force Wall"
-	desc = "Create a larger magical barrier that only you can pass through, but requires wizard garb. Lasts 30 seconds."
+	name = "Великий силовой барьер"
+	english_name = "Greater Force Wall"
+	desc = "Создаёт более крупный магический барьер, сквозь который можете пройти только вы, но требует мантии мага. Держится 30 секунд."
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_WIZARD_GARB
 	invocation = "TARCOL GRANDI ZHERI"
 	invocation_type = INVOCATION_SHOUT
