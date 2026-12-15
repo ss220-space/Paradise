@@ -35,17 +35,19 @@ echo "::warning::Background i386 library install failed (exit code: $rc); instal
 # The time limits keep a stalled mirror from using up the job: a stalled connection fails after 20 s and apt
 # retries it, and `timeout` stops a mirror that is merely slow. The download and the install get separate limits: a
 # kill during the download leaves dpkg clean, and the install from the local cache normally takes 10-20 s, so its
-# limit stops only a hang. A background install stopped inside dpkg leaves packages that apt refuses to install over;
-# `dpkg --configure -a` and `-f` repair them. dpkg doesn't wait for the lock, so its failure is ignored and apt waits
-# for the lock instead. A stalled mirror costs about 7 minutes; even with dpkg hanging too, both installs stay under
-# 13 of the jobs' 15.
+# limit stops only a hang. A background install stopped inside dpkg leaves packages unconfigured or unpacked without
+# their dependencies, and apt then refuses any install that names packages: `dpkg --configure -a` finishes the first,
+# and `apt-get install -f` with no packages repairs the second (on a healthy system it does nothing). dpkg doesn't wait
+# for the lock, so its failure is ignored and apt waits for the lock instead. A stalled mirror costs about 7 minutes;
+# even with dpkg hanging too, both installs stay under 14 of the jobs' 15.
 packages=(libgcc-s1:i386 libcurl4:i386)
 apt_opts=(-o Acquire::http::Timeout=20 -o DPkg::Lock::Timeout=60)
 rc=0
 {
 	sudo dpkg --add-architecture i386 \
-		&& { sudo timeout -k 10 60 dpkg --configure -a || true; } \
+		&& { sudo timeout -k 10 30 dpkg --configure -a || true; } \
 		&& { sudo timeout -k 10 60 apt-get "${apt_opts[@]}" update || true; } \
+		&& sudo timeout -k 10 60 apt-get "${apt_opts[@]}" install -f -y --no-install-recommends \
 		&& sudo timeout -k 10 120 apt-get "${apt_opts[@]}" install -y --no-install-recommends --download-only "${packages[@]}" \
 		&& sudo timeout -k 10 120 apt-get "${apt_opts[@]}" install -f -y --no-install-recommends "${packages[@]}"
 } || rc=$?
