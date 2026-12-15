@@ -16,9 +16,6 @@
 	disconnect_console()
 	return ..()
 
-/obj/item/circuit_component/rd_base/input_received(datum/port/input/port)
-	return
-
 /obj/item/circuit_component/rd_base/proc/get_console()
 	var/obj/machinery/computer/rdconsole/console = attached_console_ref?.resolve()
 	if(QDELETED(console))
@@ -56,27 +53,20 @@
 
 /obj/item/circuit_component/rd_search/populate_ports()
 	input_id = add_input_port("ID Чертежа", PORT_TYPE_STRING)
-	input_search = add_input_port("Поиск", PORT_TYPE_SIGNAL)
+	input_search = add_input_port("Поиск", PORT_TYPE_SIGNAL, trigger = PROC_REF(execute_search))
 
 	output_found = add_output_port("Чертеж найден", PORT_TYPE_SIGNAL)
 	output_error = add_output_port("Ошибка поиска", PORT_TYPE_SIGNAL)
 	output_design = add_output_port("Выход чертежа", PORT_TYPE_DATUM)
 	output_all_designs = add_output_port("Список доступных чертежей", PORT_TYPE_LIST(PORT_TYPE_STRING))
 
-/obj/item/circuit_component/rd_search/trigger_component()
-	if(!ensure_console())
-		return ..()
+/obj/item/circuit_component/rd_search/input_received(datum/port/input/port, list/return_values)
+	execute_search(port)
 
-	var/obj/machinery/computer/rdconsole/console = get_console()
-	output_all_designs.set_output(console.usb_get_all_designs())
+/obj/item/circuit_component/rd_search/proc/execute_search(datum/port/input/port)
+	if(port == input_search && !input_search.value)
+		return
 
-	if(input_search.value)
-		input_search.value = null
-		execute_search()
-
-	return ..()
-
-/obj/item/circuit_component/rd_search/proc/execute_search()
 	output_design.set_output(null)
 	output_found.set_output(null)
 	output_error.set_output(null)
@@ -85,12 +75,14 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
+	var/obj/machinery/computer/rdconsole/console = get_console()
+	output_all_designs.set_output(console.usb_get_all_designs())
+
 	var/search_query = input_id.value
 	if(!search_query)
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
-	var/obj/machinery/computer/rdconsole/console = get_console()
 	var/datum/design/found_design = console.usb_find_design(search_query)
 	if(found_design)
 		output_design.set_output(found_design)
@@ -117,8 +109,8 @@
 
 /obj/item/circuit_component/rd_lathe/populate_ports()
 	input_design = add_input_port("Вход чертежа", PORT_TYPE_DATUM)
-	input_print = add_input_port("Печать", PORT_TYPE_SIGNAL)
-	input_eject = add_input_port("Выброс", PORT_TYPE_SIGNAL)
+	input_print = add_input_port("Печать", PORT_TYPE_SIGNAL, trigger = PROC_REF(execute_print))
+	input_eject = add_input_port("Выброс", PORT_TYPE_SIGNAL, trigger = PROC_REF(execute_eject))
 
 	output_printed = add_output_port("Предмет распечатан", PORT_TYPE_SIGNAL)
 	output_error = add_output_port("Ошибка печати", PORT_TYPE_SIGNAL)
@@ -141,17 +133,6 @@
 	var/obj/machinery/computer/rdconsole/current_console = get_console()
 	if(current_console)
 		UnregisterSignal(current_console, COMSIG_CIRCUIT_RND_PRINT_COMPLETE)
-	return ..()
-
-/obj/item/circuit_component/rd_lathe/trigger_component()
-	if(input_print.value)
-		input_print.value = null
-		execute_print()
-
-	if(input_eject.value)
-		input_eject.value = null
-		execute_eject()
-
 	return ..()
 
 /obj/item/circuit_component/rd_lathe/proc/clear_held_item()
@@ -183,6 +164,9 @@
 	return TRUE
 
 /obj/item/circuit_component/rd_lathe/proc/execute_print()
+	if(!input_print.value)
+		return
+
 	output_printed.set_output(null)
 	output_error.set_output(null)
 	output_missing_resources.set_output(null)
@@ -217,6 +201,9 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 
 /obj/item/circuit_component/rd_lathe/proc/execute_eject()
+	if(!input_eject.value)
+		return
+
 	output_error.set_output(null)
 
 	if(!ensure_console() || !eject_held_item())
@@ -228,7 +215,7 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
-	clear_held_item()
+	eject_held_item()
 	held_item = printed_result
 	RegisterSignal(held_item, COMSIG_QDELETING, PROC_REF(on_held_item_qdel))
 	output_item.set_output(held_item)
@@ -255,7 +242,7 @@
 
 /obj/item/circuit_component/rd_destructor/populate_ports()
 	input_item = add_input_port("Предмет разбора", PORT_TYPE_DATUM)
-	input_recycle = add_input_port("Разбор объекта", PORT_TYPE_SIGNAL)
+	input_recycle = add_input_port("Разбор объекта", PORT_TYPE_SIGNAL, trigger = PROC_REF(execute_recycle))
 
 	output_tech_up = add_output_port("Повышение технологий", PORT_TYPE_SIGNAL)
 	output_error = add_output_port("Провал изучений", PORT_TYPE_SIGNAL)
@@ -276,7 +263,7 @@
 		return
 	if(old_destroyer)
 		UnregisterSignal(old_destroyer, COMSIG_ATOM_ENTERED)
-	tracked_destroyer_ref = null
+		tracked_destroyer_ref = null
 	if(!QDELETED(current_destroyer))
 		tracked_destroyer_ref = WEAKREF(current_destroyer)
 		RegisterSignal(current_destroyer, COMSIG_ATOM_ENTERED, PROC_REF(on_destroyer_entered))
@@ -297,14 +284,10 @@
 	tracked_destroyer_ref = null
 	return ..()
 
-/obj/item/circuit_component/rd_destructor/trigger_component()
-	if(input_recycle.value)
-		input_recycle.value = null
-		execute_recycle()
-
-	return ..()
-
 /obj/item/circuit_component/rd_destructor/proc/execute_recycle()
+	if(!input_recycle.value)
+		return
+
 	output_tech_up.set_output(null)
 	output_error.set_output(null)
 
@@ -312,9 +295,13 @@
 		output_error.set_output(COMPONENT_SIGNAL)
 		return
 
-	var/obj/item/item_to_recycle = input_item.value
-	if(QDELETED(item_to_recycle))
-		item_to_recycle = null
+	var/raw_item = input_item.value
+	var/obj/item/item_to_recycle = null
+	if(!isnull(raw_item))
+		if(!isitem(raw_item))
+			output_error.set_output(COMPONENT_SIGNAL)
+			return
+		item_to_recycle = raw_item
 
 	var/obj/machinery/computer/rdconsole/console = get_console()
 	var/result = console.usb_recycle_item(item_to_recycle)
