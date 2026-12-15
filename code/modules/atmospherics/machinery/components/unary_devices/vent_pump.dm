@@ -118,12 +118,13 @@
 		. += span_warning("The fan is broken.")
 
 /obj/machinery/atmospherics/components/unary/vent_pump/multitool_act(mob/living/user, obj/item/multitool/multi_tool)
+	/*
 	if(istype(multi_tool.buffer, /obj/machinery/air_sensor))
 		var/obj/machinery/air_sensor/sensor = multi_tool.buffer
 		multi_tool.set_buffer(src)
 		sensor.multitool_act(user, multi_tool)
 		return ITEM_INTERACT_SUCCESS
-
+	*/
 	balloon_alert(user, "vent saved in buffer")
 	multi_tool.set_buffer(src)
 	return ITEM_INTERACT_SUCCESS

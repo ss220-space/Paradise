@@ -26,7 +26,7 @@
 
 /datum/action/cooldown/spell/pointed/break_vent/cast(atom/cast_on)
 	. = ..()
-	var/obj/machinery/atmospherics/vent = cast_on
+	var/obj/machinery/atmospherics/components/vent = cast_on
 	if(!vent)
 		to_chat(owner, span_warning("No nearby welded vents found!"))
 		reset_spell_cooldown()

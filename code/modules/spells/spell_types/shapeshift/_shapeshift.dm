@@ -125,7 +125,7 @@
 
 
 	for(var/obj/machinery/atmospherics/components/unary/possible_vent in range(10, get_turf(cast_on)))
-		if(length(possible_vent.parent) && possible_vent.parent == our_pipeline)
+		if(length(possible_vent.parents) && possible_vent.parents[1] == our_pipeline)
 			new gib_type(get_turf(possible_vent))
 			playsound(possible_vent, 'sound/misc/reee.ogg', 75, TRUE)
 

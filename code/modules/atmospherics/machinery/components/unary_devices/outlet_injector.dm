@@ -41,6 +41,9 @@
 	. = ..()
 	context[SCREENTIP_CONTEXT_CTRL_LMB] = "Turn [on ? "off" : "on"]"
 	context[SCREENTIP_CONTEXT_ALT_LMB] = "Maximize transfer rate"
+	if(ismultitool(held_item))
+		context[SCREENTIP_CONTEXT_RMB] = "Open menu"
+		context[SCREENTIP_CONTEXT_LMB] = "Set in buffer"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/atmospherics/components/unary/outlet_injector/examine(mob/user)
@@ -48,15 +51,19 @@
 	. += span_notice("You can link it with an air sensor using a multitool.")
 
 /obj/machinery/atmospherics/components/unary/outlet_injector/multitool_act(mob/living/user, obj/item/multitool/multi_tool)
+	/*
 	if(istype(multi_tool.buffer, /obj/machinery/air_sensor))
 		var/obj/machinery/air_sensor/sensor = multi_tool.buffer
 		multi_tool.set_buffer(src)
 		sensor.multitool_act(user, multi_tool)
 		return ITEM_INTERACT_SUCCESS
-
+	*/
 	balloon_alert(user, "injector saved in buffer")
 	multi_tool.set_buffer(src)
 	return ITEM_INTERACT_SUCCESS
+
+/obj/machinery/atmospherics/components/unary/outlet_injector/multitool_act_secondary(mob/living/user, obj/item/tool)
+	multitool_menu_interact(user, tool)
 
 /obj/machinery/atmospherics/components/unary/outlet_injector/CtrlClick(mob/user)
 	if(is_operational)

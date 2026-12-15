@@ -1355,10 +1355,9 @@
 	atom_say(message, use_tts = FALSE)
 
 /obj/machinery/vending/obj_break(damage_flag)
-	if(machine_stat & BROKEN)
+	. = ..()
+	if(!.)
 		return
-	set_machine_stat(machine_stat | BROKEN)
-	update_icon(UPDATE_OVERLAYS)
 
 	if(vandal_secure)
 		return

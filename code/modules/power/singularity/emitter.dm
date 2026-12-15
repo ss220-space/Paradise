@@ -237,6 +237,8 @@
 	return FALSE
 
 /obj/machinery/power/emitter/proc/fire_beam()
+	set waitfor = FALSE
+
 	var/obj/projectile/projectile = new projectile_type(get_turf(src))
 	playsound(src, projectile_sound, 50, TRUE)
 	if(prob(35))

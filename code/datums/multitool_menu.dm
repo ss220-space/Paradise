@@ -324,74 +324,25 @@
 	return FALSE
 
 ////////////////////////////////
-// Multitool menu "frequency_and_tag"
-//  ABSTRACT
-////////////////////////////////
-/datum/multitool_menu/idtag/freq
-	menu_id = "frequency_and_tag"
-
-/datum/multitool_menu/idtag/freq/_ui_data()
-	var/list/data = list()
-	. = ..()
-	if(.)
-		data.Add(.)
-	var/my_frequency = get_frequency()
-	var/my_default_frequency = get_default_frequency()
-	data["frequency"] = my_frequency
-	data["minFrequency"] = RADIO_LOW_FREQ
-	data["maxFrequency"] = RADIO_HIGH_FREQ
-	data["canReset"] = my_frequency == my_default_frequency ? FALSE : TRUE
-	return data
-
-/datum/multitool_menu/idtag/freq/_ui_act(mob/user, action, list/params)
-	. = TRUE
-	switch(action)
-		if("set_frequency")
-			var/new_frequency = text2num(params["frequency"])
-			set_frequency(sanitize_frequency(new_frequency, RADIO_LOW_FREQ, RADIO_HIGH_FREQ))
-		if("reset_frequency")
-			set_frequency(get_default_frequency())
-		else
-			return ..()
-
-/datum/multitool_menu/idtag/freq/proc/get_frequency()
-	return
-
-/datum/multitool_menu/idtag/freq/proc/get_default_frequency()
-	return
-
-/datum/multitool_menu/idtag/freq/proc/set_frequency(new_frequency)
-	return
-
-/datum/multitool_menu/idtag/freq/proc/get_all_air_sensor_tags(frequency)
-	var/list/tags = list()
-	if(!frequency)
-		return tags
-	for(var/obj/machinery/atmospherics/air_sensor/sensor as anything in GLOB.gas_sensors)
-		if(!(sensor.id_tag && sensor.frequency == frequency))
-			continue
-		tags |= sensor.id_tag
-	return tags
-
-////////////////////////////////
 // air_sensor
 ////////////////////////////////
-/datum/multitool_menu/idtag/freq/air_sensor
+/datum/multitool_menu/air_sensor
 	holder_type = /obj/machinery/atmospherics/air_sensor
 	menu_id = "air_sensor"
 
-/datum/multitool_menu/idtag/freq/air_sensor/_ui_data()
+/datum/multitool_menu/air_sensor/_ui_data()
 	var/list/data = list()
 	. = ..()
 	if(.)
 		data.Add(.)
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
+	var/obj/machinery/air_sensor/my_holder = holder
 	data["bolts"] = my_holder.bolts
 	data["pressureCheck"] = my_holder.output & SENSOR_SCAN_PRESSURE
 	data["temperatureCheck"] = my_holder.output & SENSOR_SCAN_TEMPERATURE
+	data["gasses"] = my_holder.output_gasses
 	return data
 
-/datum/multitool_menu/idtag/freq/air_sensor/_ui_act(mob/user, action, list/params)
+/datum/multitool_menu/air_sensor/_ui_act(mob/user, action, list/params)
 	. = TRUE
 	switch(action)
 		if("toggle_bolts")
@@ -402,215 +353,10 @@
 		else
 			return ..()
 
-/datum/multitool_menu/idtag/freq/air_sensor/get_tag()
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
-	return my_holder.id_tag
-
-/datum/multitool_menu/idtag/freq/air_sensor/set_tag(new_tag)
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
-	if(my_holder.id_tag == new_tag)
-		return
-	if(!is_unique_tag(new_tag, my_holder.frequency))
-		service_message("There is already the same ID tag on this frequency.")
-		return
-	my_holder.id_tag = new_tag
-
-/datum/multitool_menu/idtag/freq/air_sensor/get_frequency()
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
-	return my_holder.frequency
-
-/datum/multitool_menu/idtag/freq/air_sensor/get_default_frequency()
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
-	return initial(my_holder.frequency)
-
-/datum/multitool_menu/idtag/freq/air_sensor/set_frequency(new_frequency)
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
-	if(my_holder.frequency == new_frequency)
-		return
-	if(!is_unique_tag(my_holder.id_tag, new_frequency))
-		service_message("There is already the same ID tag on this frequency.")
-		return
-	my_holder.set_frequency(new_frequency)
-
-/datum/multitool_menu/idtag/freq/air_sensor/proc/toggle_out_flag(bitflag_value)
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
+/datum/multitool_menu/air_sensor/proc/toggle_out_flag(bitflag_value)
+	var/obj/machinery/air_sensor/my_holder = holder
 	my_holder.toggle_out_flag(bitflag_value)
 
-/datum/multitool_menu/idtag/freq/air_sensor/proc/toggle_bolts()
-	var/obj/machinery/atmospherics/air_sensor/my_holder = holder
+/datum/multitool_menu/air_sensor/proc/toggle_bolts()
+	var/obj/machinery/air_sensor/my_holder = holder
 	my_holder.toggle_bolts()
-
-/datum/multitool_menu/idtag/freq/air_sensor/proc/is_unique_tag(tag, frequency)
-	/*!
-	The id_tag of an air_sensor must be unique.
-	If there are two identical tags, it is undefined which sensor data will be output to the console.
-	*/
-	if(!tag)
-		return TRUE
-	var/tags_on_freq = get_all_air_sensor_tags(frequency)
-	if(tag in tags_on_freq)
-		return FALSE
-	return TRUE
-
-////////////////////////////////
-// general_air_control
-//  Does not use the id_tag stuff, only the frequency stuff.
-////////////////////////////////
-/datum/multitool_menu/idtag/freq/general_air_control
-	holder_type = /obj/machinery/computer/general_air_control
-	menu_id = "general_air_control"
-
-/datum/multitool_menu/idtag/freq/general_air_control/_ui_data()
-	var/list/data = list()
-	. = ..()
-	if(.)
-		data.Add(.)
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	data["sensors"] = my_holder.sensors
-	return data
-
-/datum/multitool_menu/idtag/freq/general_air_control/_ui_act(mob/user, action, list/params)
-	. = TRUE
-	switch(action)
-		/*if("add_sensor")
-			var/obj/machinery/computer/general_air_control/my_holder = holder
-			var/frequency = get_frequency()
-			var/list/sensors = get_all_air_sensor_tags(frequency) - my_holder.sensors
-			if(!length(sensors))
-				service_message("No sensors on this frequency.")
-				return FALSE
-			var/sensor_tag = tgui_input_list(user, "Select a sensor", "Sensors on the frequency", sensors)
-			if(!sensor_tag || notify_if_cannot_apply(user))
-				return FALSE
-			add_sensor(sensor_tag)
-		if("del_sensor")
-			var/sensor_tag = params["sensor_tag"]
-			del_sensor(sensor_tag)*/
-		if("change_label")
-			var/sensor_tag = params["sensor_tag"]
-			var/new_label = enter_new_label(user, sensor_tag)
-			if(!new_label || notify_if_cannot_apply(user))
-				return FALSE
-			change_label(sensor_tag, new_label)
-		if("clear_label")
-			var/sensor_tag = params["sensor_tag"]
-			change_label(sensor_tag, "")
-		if("set_frequency")
-			// vent pumps on ATMOS_VENTSCRUB frequency use a different radio filter and cannot communicate with air_control consoles
-			if(text2num(params["frequency"]) == ATMOS_VENTSCRUB)
-				service_message("This frequency is reserved. Try another one.")
-				return FALSE
-			return ..()
-		else
-			return ..()
-
-/datum/multitool_menu/idtag/freq/general_air_control/proc/enter_new_label(mob/user, sensor_tag)
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	var/title = "Sensor label"
-	var/message = "Choose a sensor label"
-	var/default = my_holder.sensors[sensor_tag]
-	return reject_bad_text(tgui_input_text(user, message, title, default))
-
-/datum/multitool_menu/idtag/freq/general_air_control/get_frequency()
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	return my_holder.frequency
-
-/datum/multitool_menu/idtag/freq/general_air_control/get_default_frequency()
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	return initial(my_holder.frequency)
-
-/datum/multitool_menu/idtag/freq/general_air_control/set_frequency(new_frequency)
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	if(my_holder.frequency == new_frequency)
-		return
-	my_holder.set_frequency(new_frequency)
-/*
-/datum/multitool_menu/idtag/freq/general_air_control/proc/add_sensor(sensor_tag)
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	my_holder.sensors[sensor_tag] = ""
-
-/datum/multitool_menu/idtag/freq/general_air_control/proc/del_sensor(sensor_tag)
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	my_holder.sensors.Remove(sensor_tag)
-	my_holder.sensor_information.Remove(sensor_tag)
-*/
-/datum/multitool_menu/idtag/freq/general_air_control/proc/change_label(sensor_tag, new_label)
-	var/obj/machinery/computer/general_air_control/my_holder = holder
-	my_holder.sensors[sensor_tag] = new_label
-
-////////////////////////////////
-// large_tank_control
-////////////////////////////////
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control
-	holder_type = /obj/machinery/computer/general_air_control/large_tank_control
-	menu_id = "large_tank_control"
-
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control/_ui_data()
-	var/list/data = list()
-	. = ..()
-	if(.)
-		data.Add(.)
-	var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-	data["inputTag"] = my_holder.input_tag
-	data["outputTag"] = my_holder.output_tag
-	data["bufferFitsInput"] = multitool ? my_holder.can_link_to_input(multitool.buffer) : FALSE
-	data["bufferFitsOutput"] = multitool ? my_holder.can_link_to_output(multitool.buffer) : FALSE
-	data["doNotLinkAndNotify"] = is_null_idtag() || is_idtag_already_linked()
-	return data
-
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control/_ui_act(mob/user, action, list/params)
-	. = TRUE
-	switch(action)
-		if("link_input")
-			if(notify_if_bad_buffer())
-				return FALSE
-			var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-			if(!my_holder.link_input(multitool.buffer))
-				return FALSE
-			frequency_change_reminder(multitool.buffer)
-		if("link_output")
-			if(notify_if_bad_buffer())
-				return FALSE
-			var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-			if(!my_holder.link_output(multitool.buffer))
-				return FALSE
-			frequency_change_reminder(multitool.buffer)
-		if("unlink_input")
-			var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-			my_holder.unlink_input()
-		if("unlink_output")
-			var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-			my_holder.unlink_output()
-		else
-			return ..()
-
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control/proc/is_null_idtag()
-	var/buffer_tag = multitool?.buffer?.multitool_menu?.get_tag()
-	if(!buffer_tag)
-		return TRUE
-	return FALSE
-
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control/proc/is_idtag_already_linked()
-	var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-	var/buffer_tag = multitool?.buffer?.multitool_menu?.get_tag()
-	if((buffer_tag == my_holder.input_tag) || (buffer_tag == my_holder.output_tag))
-		return TRUE
-	return FALSE
-
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control/proc/notify_if_bad_buffer()
-	if(is_null_idtag())
-		service_message("The ID tag of the device must not be null.")
-		return TRUE
-	if(is_idtag_already_linked())
-		service_message("A device with the same ID tag is already connected to [holder].")
-		return TRUE
-	return FALSE
-
-/datum/multitool_menu/idtag/freq/general_air_control/large_tank_control/proc/frequency_change_reminder(obj/device_linked)
-	if(!istype(device_linked.multitool_menu, /datum/multitool_menu/idtag/freq))
-		return
-	var/datum/multitool_menu/idtag/freq/menu_linked = device_linked.multitool_menu
-	var/obj/machinery/computer/general_air_control/large_tank_control/my_holder = holder
-	if(my_holder.frequency == menu_linked.get_frequency())
-		return
-	service_message("[holder] and [device_linked] are not on the same frequency, so they will not be able to communicate until the frequency is adjusted.", class="notice")

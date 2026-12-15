@@ -1,121 +1,6 @@
-/obj/machinery/atmospherics/air_sensor
-	icon_state = "gsensor1"
-	name = "gas sensor"
-
-	//multitool_menu_type = /datum/multitool_menu/idtag/freq/air_sensor
-	frequency = ATMOS_TANKS_FREQ
-	on = TRUE
-
-	var/bolts = TRUE
-	var/id_tag
-
-	var/list/sensor_data = list()
-
-	var/output = SENSOR_SCAN_PRESSURE|SENSOR_SCAN_TEMPERATURE
-	var/list/output_gasses = list()
-
-/obj/machinery/atmospherics/air_sensor/Initialize(mapload)
-	. = ..()
-	GLOB.gas_sensors += src
-	SSair.start_processing_machine(src)
-	if(output_gasses)
-		output_gasses = string_assoc_list(output_gasses)
-	if(id_tag)
-		register_id(id_tag, src, GLOB.sensors_by_tag)
-
-/obj/machinery/atmospherics/air_sensor/Destroy()
-	GLOB.gas_sensors -= src
-	SSair.stop_processing_machine(src)
-	if(id_tag && weak_reference == GLOB.sensors_by_tag[id_tag])
-		GLOB.sensors_by_tag -= id_tag
-	return ..()
-
-/obj/machinery/atmospherics/air_sensor/get_data()
-	var/list/data = sensor_data.Copy()
-	data["name"] = name
-	return sensor_data
-
-/obj/machinery/atmospherics/air_sensor/update_icon_state()
-	icon_state = "gsensor[on]"
-
-/obj/machinery/atmospherics/air_sensor/proc/toggle_out_flag(bitflag_value)
-	if(!isnum(bitflag_value))
-		return
-	if(output & bitflag_value)
-		output &= ~bitflag_value
-	else
-		output |= bitflag_value
-
-/obj/machinery/atmospherics/air_sensor/proc/toggle_bolts()
-	bolts = !bolts
-	if(bolts)
-		visible_message("You hear a quite click as the [src] bolts to the floor", "You hear a quite click")
-	else
-		visible_message("You hear a quite click as the [src]'s floor bolts raise", "You hear a quite click")
-/*
-/obj/machinery/atmospherics/air_sensor/multitool_act(mob/user, obj/item/I)
-	. = TRUE
-	multitool_menu_interact(user, I)
-*/
-/obj/machinery/atmospherics/air_sensor/wrench_act(mob/user, obj/item/I)
-	. = TRUE
-	if(bolts)
-		to_chat(user, "[src] is bolted to the floor! You can't detach it like this.")
-		return .
-	to_chat(user, span_notice("You begin to unfasten [src]..."))
-	if(!I.use_tool(src, user, 4 SECONDS, volume = I.tool_volume) || bolts)
-		return .
-	user.visible_message("[user] unfastens [src].", span_notice("You have unfastened [src]."), "You hear ratchet.")
-	new /obj/item/pipe_gsensor(loc)
-	qdel(src)
-
-/obj/machinery/atmospherics/air_sensor/process_atmos()
-	if(!on)
-		return
-
-	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/air_sample = location.get_air()
-
-	if(output & SENSOR_SCAN_PRESSURE)
-		sensor_data[TLV_PRESSURE] = round(air_sample.return_pressure(), 0.1)
-
-	if(output & SENSOR_SCAN_TEMPERATURE)
-		sensor_data[TLV_TEMPERATURE] = round(air_sample.temperature(), 0.1)
-
-	if(!length(output_gasses))
-		return
-
-	var/total_moles = air_sample.total_moles()
-	sensor_data[TLV_TOTAL_MOLES] = total_moles
-
-	if(total_moles <= 0)
-		return
-
-	var/list/cached_moles = air_sample.moles
-	for(var/gas_key in output_gasses & cached_moles)
-		sensor_data[gas_key] = round(100 * cached_moles[gas_key] / total_moles, 0.1)
-
-/obj/machinery/atmospherics/air_sensor/o2
-	output_gasses = list(/datum/gas/oxygen = TRUE)
-
-/obj/machinery/atmospherics/air_sensor/n2
-	output_gasses = list(/datum/gas/nitrogen = TRUE)
-
-/obj/machinery/atmospherics/air_sensor/pl
-	output_gasses = list(/datum/gas/plasma = TRUE)
-
-/obj/machinery/atmospherics/air_sensor/n2o
-	output_gasses = list(/datum/gas/nitrous_oxide = TRUE)
-
-/obj/machinery/atmospherics/air_sensor/co2
-	output_gasses = list(/datum/gas/carbon_dioxide = TRUE)
-
-/obj/machinery/atmospherics/air_sensor/all
-	output = ALL
-
-/obj/machinery/atmospherics/air_sensor/all/Initialize(mapload)
-	output_gasses = typecacheof(/datum/gas, TRUE)
-	return ..()
+#define AIR_COMPUTER_MULTITOOL_SENSOR "Сенсор"
+#define AIR_COMPUTER_MULTITOOL_INPUT "Ввод"
+#define AIR_COMPUTER_MULTITOOL_OUTPUT "Вывод"
 
 /obj/machinery/computer/general_air_control
 	name = "Computer"
@@ -124,17 +9,26 @@
 	circuit = /obj/item/circuitboard/air_management
 	req_access = list(ACCESS_ENGINE, ACCESS_ATMOSPHERICS)
 
-	//multitool_menu_type = /datum/multitool_menu/idtag/freq/general_air_control
-
 	var/show_sensors = TRUE
 	var/list/sensors
 	var/list/sensors_objects = list()
+	var/static/list/sensor_types = typecache(list(
+		/obj/machinery/air_sensor,
+		/obj/machinery/meter,
+	))
 
 /obj/machinery/computer/general_air_control/Initialize(mapload)
 	. = ..()
 	if(!sensors)
 		sensors = list()
-	initial_linkage()
+	register_context()
+
+/obj/machinery/computer/general_air_control/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	if(ismultitool(held_item))
+		context[SCREENTIP_CONTEXT_RMB] = "Load from buffer"
+		context[SCREENTIP_CONTEXT_LMB] = "Unlink machine"
+	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/computer/general_air_control/post_machine_initialize()
 	initial_linkage()
@@ -144,7 +38,7 @@
 	var/list/cached_sensors = GLOB.sensors_by_tag
 	var/list/cached_sensors_objects = sensors_objects
 	for(var/sensor_id in sensors)
-		cached_sensors_objects[sensor_id] = cached_sensors[sensor_id]
+		cached_sensors_objects[cached_sensors[sensor_id]] = TRUE
 
 /obj/machinery/computer/general_air_control/Destroy()
 	LAZYCLEARLIST(sensors)
@@ -153,31 +47,61 @@
 /obj/machinery/computer/general_air_control/attack_hand(mob/user)
 	ui_interact(user)
 
+/obj/machinery/computer/general_air_control/proc/get_possible_slots(machinery_path)
+	var/list/data = list()
+	if(sensor_types[machinery_path])
+		data += AIR_COMPUTER_MULTITOOL_SENSOR
+	return data
+
+/obj/machinery/computer/general_air_control/proc/link_device(datum/weakref/machine, slot)
+	if(slot == AIR_COMPUTER_MULTITOOL_SENSOR)
+		if(!(machine in sensors_objects))
+			continue
+		sensors[machine] = TRUE
+
+/obj/machinery/computer/general_air_control/proc/unlink(datum/weakref/machine)
+	sensors -= machine
+
+/obj/machinery/computer/general_air_control/proc/get_linked_machines()
+	return sensors
+
+/obj/machinery/computer/general_air_control/multitool_act(mob/living/user, obj/item/multitool/tool)
+	if(!tool.buffer)
+		return
+	var/list/possible_variants = get_possible_slots(tool.buffer.type)
+	var/slot = tgui_input_list(user, "Выберите слот для привязки", "Привязка", possible_variants)
+	if(isnull(slot))
+		return
+	link_device(WEAKREF(tool.buffer), slot)
+
+/obj/machinery/computer/general_air_control/multitool_act_secondary(mob/living/user, obj/item/tool)
+	var/list/linked_machines = list()
+	for(var/datum/weakref/link as anything in get_linked_machines())
+		var/obj/machinery/result = link.resolve()
+		if(!result)
+			return
+		linked_machines[result] = link
+	var/machine = tgui_input_list(user, "Выберите слот для привязки", "Привязка", linked_machines)
+	if(isnull(machine))
+		return
+	unlink(linked_machines[machine])
+
 /obj/machinery/computer/general_air_control/ui_state(mob/user)
 	return GLOB.default_state
 
 /obj/machinery/computer/general_air_control/ui_interact(mob/user, datum/tgui/ui = null)
-	if(!(datum_flags & DF_ISPROCESSING))
-		START_PROCESSING(SSmachines, src)
-
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		// We can use the same template here for sensors and for tanks with inlets/outlets with TGUI memes
 		ui = new(user, src, "AtmosTankControl", name)
 		ui.open()
 
-/obj/machinery/computer/general_air_control/process()
-	if(SStgui.update_uis(src))
-		return
-
-	return PROCESS_KILL
-
 /obj/machinery/computer/general_air_control/ui_data(mob/user)
 	var/list/data = ..()
 	var/list/sensors = list()
 	for(var/id, ref in sensors_objects)
 		var/datum/weakref/object_ref = ref
-		var/obj/machinery/atmospherics/air_sensor/sensor = object_ref.resolve()
+		var/obj/machinery/air_sensor/sensor = object_ref.resolve()
 		if(!sensor)
 			continue
 		var/list/sensor_data = sensor.get_data()
@@ -193,13 +117,12 @@
 	if(..())
 		return
 
-
 	if(action == "command")
 		var/device_id = params["uid"]
 		var/command = params["cmd"]
 		var/value = params["val"]
 		var/obj/machinery/atmospherics/machine = locateUID(device_id)
-		if(machine && (machine.stat & (NOPOWER|BROKEN)))
+		if(machine && (machine.machine_stat & (NOPOWER|BROKEN)))
 			return
 		var/list/result = list()
 		if(value)
@@ -209,16 +132,9 @@
 		machine.update_params(result)
 		return TRUE
 
-/*
-/obj/machinery/computer/general_air_control/multitool_act(mob/user, obj/item/I)
-	. = TRUE
-	multitool_menu_interact(user, I)
-*/
-
 /obj/machinery/computer/general_air_control/large_tank_control
 	circuit = /obj/item/circuitboard/large_tank_control
 	req_access = list(ACCESS_ENGINE, ACCESS_ATMOSPHERICS)
-	//multitool_menu_type = /datum/multitool_menu/idtag/freq/general_air_control/large_tank_control
 
 	var/input_tag
 	var/output_tag
@@ -227,14 +143,13 @@
 
 	var/datum/weakref/output_ref
 
-
-	var/static/list/input_linkable = list(
-		/obj/machinery/atmospherics/components/unary/outlet_injector,
-		/obj/machinery/atmospherics/components/unary/vent_pump,
-	)
-	var/static/list/output_linkable = list(
-		/obj/machinery/atmospherics/components/unary/vent_pump,
-	)
+	var/static/list/input_linkable = typecache(list(
+		/obj/machinery/atmospherics/components/unary/outlet_injector = TRUE,
+		/obj/machinery/atmospherics/components/unary/vent_pump = TRUE,
+	))
+	var/static/list/output_linkable = typecache(list(
+		/obj/machinery/atmospherics/components/unary/vent_pump = TRUE,
+	))
 
 	var/pressure_setting = ONE_ATMOSPHERE * 45
 
@@ -245,11 +160,47 @@
 		input_ref = GLOB.pumps_by_tag[input_tag]
 	output_ref = GLOB.pumps_by_tag[output_tag]
 
-/*
-/obj/machinery/computer/general_air_control/large_tank_control/multitool_act(mob/user, obj/item/I)
-	. = TRUE
-	multitool_menu_interact(user, I)
-*/
+/obj/machinery/computer/general_air_control/large_tank_control/get_possible_slots(machinery_path)
+	var/list/data = ..()
+	if(can_link_to_input(machinery_path))
+		data += AIR_COMPUTER_MULTITOOL_INPUT
+	if(can_link_to_output(machinery_path))
+		data += AIR_COMPUTER_MULTITOOL_OUTPUT
+	return data
+
+/obj/machinery/computer/general_air_control/large_tank_control/link_device(datum/weakref/machine, slot)
+	if(slot == AIR_COMPUTER_MULTITOOL_OUTPUT)
+		if(output_ref)
+			return
+		output_ref = machine
+		return
+	if(slot == AIR_COMPUTER_MULTITOOL_INPUT)
+		if(input_ref)
+			return
+		input_ref = machine
+		return
+	return ..()
+
+/obj/machinery/computer/general_air_control/large_tank_control/get_linked_machines()
+	var/list/data = ..()
+	if(input_ref)
+		if(!input_ref.resolve())
+			input_ref = null
+		else
+			data[input_ref] = TRUE
+	if(output_ref)
+		if(!output_ref.resolve())
+			output_ref = null
+		else
+			data[output_ref] = TRUE
+	return data
+
+/obj/machinery/computer/general_air_control/large_tank_control/unlink(datum/weakref/machine)
+	. = ..()
+	if(input_ref == machine)
+		input_ref = null
+	if(output_ref == machine)
+		output_ref = null
 
 /obj/machinery/computer/general_air_control/large_tank_control/proc/can_link_to_input(obj/device_to_link)
 	if(is_type_in_list(device_to_link, input_linkable))
@@ -320,6 +271,34 @@
 
 /obj/machinery/computer/general_air_control/fuel_injection/initial_linkage()
 	device_ref = GLOB.injectors_by_tag[device_tag]
+
+/obj/machinery/computer/general_air_control/fuel_injection/get_possible_slots(machinery_path)
+	var/list/data = ..()
+	if(ispath(machinery_path, /obj/machinery/atmospherics/components/unary/outlet_injector))
+		data += AIR_COMPUTER_MULTITOOL_OUTPUT
+	return data
+
+/obj/machinery/computer/general_air_control/fuel_injection/link_device(datum/weakref/machine, slot)
+	if(slot == AIR_COMPUTER_MULTITOOL_OUTPUT)
+		if(device_ref)
+			return
+		device_ref = machine
+		return
+	return ..()
+
+/obj/machinery/computer/general_air_control/fuel_injection/get_linked_machines()
+	var/list/data = ..()
+	if(device_ref)
+		if(!device_ref.resolve())
+			device_ref = null
+		else
+			data[device_ref] = TRUE
+	return data
+
+/obj/machinery/computer/general_air_control/fuel_injection/unlink(datum/weakref/machine)
+	. = ..()
+	if(device_ref == machine)
+		device_ref = null
 
 /obj/machinery/computer/general_air_control/fuel_injection/ui_data(mob/user)
 	var/list/data = ..()
