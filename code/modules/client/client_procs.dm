@@ -150,7 +150,7 @@
 		stat_panel.reinitialize()
 
 	if(href_list["reload_tguipanel"])
-		nuke_chat()
+		nuke_chat(show_panel = FALSE)
 
 	//byond bug ID:2256651
 	if(asset_cache_job && (asset_cache_job in completed_asset_jobs))

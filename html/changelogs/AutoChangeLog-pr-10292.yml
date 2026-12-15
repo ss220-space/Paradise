@@ -1,0 +1,4 @@
+author: "vovakons"
+delete-after: True
+changes:
+  - tweak: "Мелкие фиксы дронов. (PR #10292)"
