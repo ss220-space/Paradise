@@ -20,6 +20,10 @@
 	harm_intent_damage = 8
 	melee_damage_lower = 10
 	melee_damage_upper = 10
+	minbodytemp = 270
+	maxbodytemp = 370
+	unsuitable_heat_damage = 7.5
+	unsuitable_cold_damage = 5
 	attack_sound = 'sound/items/bikehorn.ogg'
 	obj_damage = 0
 	environment_smash = 0
@@ -34,15 +38,6 @@
 		ACCUSATIVE = "клоуна",
 		INSTRUMENTAL = "клоуном",
 		PREPOSITIONAL = "клоуне",
-	)
-
-/mob/living/simple_animal/hostile/retaliate/clown/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 270, \
-		maxbodytemp = 370, \
-		heat_damage = 15, \
-		cold_damage = 10, \
 	)
 
 /mob/living/simple_animal/hostile/retaliate/clown/goblin
@@ -86,6 +81,8 @@
 	speak = list("ХЕ-ХЕНК!")
 	speak_emote = list("злобно пищит")
 	emote_see = list("хе-хенкает")
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = 150
 	health = 150
 	harm_intent_damage = 15
@@ -105,11 +102,3 @@
 		INSTRUMENTAL = "неуклюжим гоблином",
 		PREPOSITIONAL = "неуклюжем гоблине",
 	)
-
-/mob/living/simple_animal/hostile/retaliate/clown/goblin/cluwne/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = INFINITY, \
-	)
-

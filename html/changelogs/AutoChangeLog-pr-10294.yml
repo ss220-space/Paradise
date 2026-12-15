@@ -1,4 +1,0 @@
-author: "Dimempers"
-delete-after: True
-changes:
-  - bugfix: "Облачко при указывании в руке отрисовывает предмет вместе с его оверлеями. (PR #10294)"

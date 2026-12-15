@@ -301,7 +301,7 @@
 		return
 
 	var/list/temp_blood_DNA
-	var/list/b_data = get_blood_data(check_blood)
+	var/blood_color = get_blood_data_color(check_blood)
 
 	if(small_drip)
 		// Only a certain number of drips (or one large splatter) can be on a given turf.
@@ -311,7 +311,8 @@
 				drop.drips++
 				drop.overlays |= pick(drop.random_icon_states)
 				drop.transfer_mob_blood_dna(src)
-				drop.basecolor = b_data["blood_color"]
+				if(blood_color)
+					drop.basecolor = blood_color
 				drop.update_icon()
 			else
 				temp_blood_DNA = list()
@@ -320,7 +321,8 @@
 		else
 			drop = new(T)
 			drop.transfer_mob_blood_dna(src)
-			drop.basecolor = b_data["blood_color"]
+			if(blood_color)
+				drop.basecolor = blood_color
 			drop.update_icon()
 			return
 

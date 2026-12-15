@@ -1,4 +1,0 @@
-author: "Bizzonium"
-delete-after: True
-changes:
-  - admin: "SDQL DELETE и вызов процедур больше не удаляют объекты, удаление которых запрещено через VV; DELETE сообщает, сколько объектов пропущено. (PR #10274)"
