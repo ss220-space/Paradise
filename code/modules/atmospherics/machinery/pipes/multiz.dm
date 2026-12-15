@@ -1,96 +1,60 @@
-/obj/machinery/atmospherics/pipe/multiz ///This is an atmospherics pipe which can relay air up and down deck (Z+1).
+/// This is an atmospherics pipe which can relay air up/down a deck.
+/obj/machinery/atmospherics/pipe/multiz
 	name = "multi deck pipe adapter"
 	desc = "An adapter which allows pipes to connect to other pipenets on different decks."
-	icon = 'icons/obj/pipes_and_stuff/atmospherics/pipes.dmi'
-	icon_state = "multiz"
-	layer = GAS_PIPE_VISIBLE_LAYER+0.1
+	icon_state = "adapter-3"
+	icon = 'icons/obj/pipes_n_cables/multiz.dmi'
 
-	volume = 105
+	dir = SOUTH
+	initialize_directions = SOUTH
 
-	var/obj/machinery/atmospherics/node
-	var/obj/machinery/atmospherics/pipe/multiz/above
-	var/obj/machinery/atmospherics/pipe/multiz/below
-	can_be_undertile = FALSE
-	can_buckle = FALSE
+	layer = HIGH_OBJ_LAYER
+	device_type = TRINARY
+	paintable = FALSE
 
-/*
-/obj/machinery/atmospherics/pipe/multiz/update_icon()
-	. = ..()
-	cut_overlays() //This adds the overlay showing it's a multiz pipe. This should go above turfs and such
-	var/image/multiz_overlay_node = new(src) //If we have a firing state, light em up!
-	multiz_overlay_node.icon = 'icons/obj/atmos.dmi'
-	multiz_overlay_node.icon_state = "multiz_pipe"
-	multiz_overlay_node.layer = HIGH_OBJ_LAYER
-	add_overlay(multiz_overlay_node)
-*/
+	construction_type = /obj/item/pipe/directional
+	pipe_state = "multiz"
 
-/obj/machinery/atmospherics/pipe/multiz/Initialize(mapload)
-	. = ..()
-	
+	has_gas_visuals = FALSE
+
+	///Our central icon
+	var/mutable_appearance/center = null
+	///The pipe icon
+	var/mutable_appearance/pipe = null
+
+/obj/machinery/atmospherics/pipe/multiz/Initialize(mapload, process, setdir, init_dir)
+	icon_state = ""
+	center = mutable_appearance(icon, "adapter_center", layer = HIGH_OBJ_LAYER)
+	pipe = mutable_appearance(icon, "pipe-[piping_layer]")
+	return ..()
+
+/obj/machinery/atmospherics/pipe/multiz/set_init_directions()
 	initialize_directions = dir
 
-/obj/machinery/atmospherics/pipe/multiz/pipeline_expansion()
-	return list(node, above, below)
+/obj/machinery/atmospherics/pipe/multiz/update_layer()
+	return // Noop because we're moving this to /obj/machinery/atmospherics/pipe
 
-/obj/machinery/atmospherics/pipe/multiz/Destroy()
+/obj/machinery/atmospherics/pipe/multiz/update_overlays()
 	. = ..()
-	if(node)
-		node.disconnect(src)
-		node.defer_build_network()
-		node = null
-	if(above)
-		above.disconnect(src)
-		above.defer_build_network()
-		above = null
-	if(below)
-		below.disconnect(src)
-		below.defer_build_network()
-		below = null
 
-/obj/machinery/atmospherics/pipe/multiz/disconnect(obj/machinery/atmospherics/reference)
-	if(reference == node)
-		if(istype(node, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
-		node = null
-	if(reference == above)
-		if(istype(above, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
-		above = null
-	if(reference == below)
-		if(istype(below, /obj/machinery/atmospherics/pipe))
-			qdel(parent)
-		below = null
+	pipe.appearance_flags |= RESET_COLOR|KEEP_APART
+	pipe.color = SELECT_ATMOS_NODE_COLOR(src, nodes[1])
+	pipe.icon_state = "pipe-[piping_layer]"
+	. += pipe
 
-	check_nodes_exist()
-	update_icon()
+	center.pixel_w = PIPING_LAYER_P_X * (piping_layer - PIPING_LAYER_DEFAULT)
+	. += center
 
-	..()
-
-/obj/machinery/atmospherics/pipe/multiz/atmos_init()
-	..()
-	for(var/obj/machinery/atmospherics/target in get_step(src, dir))
-		if(target.initialize_directions & get_dir(target,src))
-			var/c = check_connect_types(target,src)
-			if(c)
-				target.connected_to = c
-				src.connected_to = c
-				node = target
-				break
-	var/obj/machinery/atmospherics/above_temp = locate(/obj/machinery/atmospherics/pipe/multiz) in get_step_multiz(src, UP)
-	var/obj/machinery/atmospherics/below_temp = locate(/obj/machinery/atmospherics/pipe/multiz) in get_step_multiz(src, DOWN)
-	if(above_temp)
-		above = above_temp
-	if(below_temp)
-		below = below_temp
-
-	update_icon()
-
-// self-delete if they aren't present
-/obj/machinery/atmospherics/pipe/multiz/check_nodes_exist()
-	if(!node && !above && !below)
-		deconstruct()
-		return FALSE //No nodes exist
-	return TRUE
-
-/obj/machinery/atmospherics/pipe/multiz/change_color(new_color)
-	return // no
+///Attempts to locate a multiz pipe that's above us, if it finds one it merges us into its pipenet
+/obj/machinery/atmospherics/pipe/multiz/pipeline_expansion()
+	var/turf/local_turf = get_turf(src)
+	for(var/obj/machinery/atmospherics/pipe/multiz/above in GET_TURF_ABOVE(local_turf))
+		if(!is_connectable(above, piping_layer))
+			continue
+		nodes[2] = above
+		above.nodes[3] = src //Two way travel :)
+	for(var/obj/machinery/atmospherics/pipe/multiz/below in GET_TURF_BELOW(local_turf))
+		if(!is_connectable(below, piping_layer))
+			continue
+		below.pipeline_expansion() //If we've got one below us, force it to add us on facebook
+	return ..()

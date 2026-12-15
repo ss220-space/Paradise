@@ -50,8 +50,8 @@
 	QDEL_NULL(parent)
 
 	if(air_temporary)
-		var/turf/T = loc
-		T.assume_air(air_temporary)
+		var/turf/location = loc
+		location.blind_release_air(air_temporary)
 
 	return ..()
 
@@ -77,7 +77,7 @@
 	replace_pipenet(parent, new /datum/pipeline)
 	return parent
 
-/obj/machinery/atmospherics/pipe/return_air()
+/obj/machinery/atmospherics/pipe/return_obj_air()
 	if(air_temporary)
 		return air_temporary
 	return parent.air
@@ -97,7 +97,7 @@
 		return ..()
 
 	var/obj/item/pipe_meter/meter = tool
-	user.dropItemToGround(meter)
+	user.drop_item_ground(meter)
 	meter.setAttachLayer(piping_layer)
 	return ITEM_INTERACT_SUCCESS
 

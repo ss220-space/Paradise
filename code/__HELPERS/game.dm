@@ -454,11 +454,11 @@
 					break
 			if(visible_by_mobs)
 				continue
-		if(!vent.parent) // This seems to have been an issue in the past, so this is here until it's definitely fixed
+		if(!vent.parents[1]) // This seems to have been an issue in the past, so this is here until it's definitely fixed
 			// Can cause heavy message spam in some situations (e.g. pipenets breaking)
 			// log_debug("get_valid_vent_spawns(), vent has no parent: [vent], qdeled: [QDELETED(vent)], loc: [vent.loc]")
 			continue
-		if(length(vent.parent.other_atmos_machines) <= min_network_size)
+		if(length(vent.parents[1].other_atmos_machines) <= min_network_size)
 			continue
 		. += vent
 

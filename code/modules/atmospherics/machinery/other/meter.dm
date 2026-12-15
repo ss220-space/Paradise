@@ -74,7 +74,7 @@
 	return target?.return_obj_air() || ..()
 
 /obj/machinery/meter/process_atmos()
-	var/datum/gas_mixture/pipe_air = target?.return_air()
+	var/datum/gas_mixture/pipe_air = target?.return_obj_air()
 	var/new_meter_value = "0"
 	var/new_button_value = "0"
 
@@ -229,7 +229,7 @@
 	CIRCUIT_TRIGGER
 	if(!connected_meter)
 		return
-	var/datum/gas_mixture/environment = connected_meter.target.return_air()
+	var/datum/gas_mixture/environment = connected_meter.target.return_obj_air()
 	pressure.set_output(environment.return_pressure())
 	temperature.set_output(environment.temperature())
 

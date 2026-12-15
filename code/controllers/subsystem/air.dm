@@ -128,6 +128,8 @@ SUBSYSTEM_DEF(air)
 	/// List of gas string -> canonical gas mixture
 	var/list/strings_to_mix = list()
 
+	var/list/pipe_init_dirs_cache = list()
+
 /// A cost counter for resumable, repeating processes.
 /datum/resumable_cost_counter
 	var/last_complete_ms = 0
@@ -208,6 +210,7 @@ SUBSYSTEM_DEF(air)
 	hotspots = SSair.hotspots
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
+	pipe_init_dirs_cache = SSair.pipe_init_dirs_cache
 
 /datum/controller/subsystem/air/pause()
 	was_paused = TRUE
@@ -1016,6 +1019,21 @@ SUBSYSTEM_DEF(air)
 		if(packet[SSAIR_REBUILD_PIPELINE] == line)
 			expansion_queue -= packet
 			return
+
+/datum/controller/subsystem/air/proc/get_init_dirs(type, dir, init_dir)
+
+	if(!pipe_init_dirs_cache[type])
+		pipe_init_dirs_cache[type] = list()
+
+	if(!pipe_init_dirs_cache[type]["[init_dir]"])
+		pipe_init_dirs_cache[type]["[init_dir]"] = list()
+
+	if(!pipe_init_dirs_cache[type]["[init_dir]"]["[dir]"])
+		var/obj/machinery/atmospherics/temp = new type(null, FALSE, dir, init_dir)
+		pipe_init_dirs_cache[type]["[init_dir]"]["[dir]"] = temp.get_init_directions()
+		qdel(temp)
+
+	return pipe_init_dirs_cache[type]["[init_dir]"]["[dir]"]
 
 /proc/milla_tick_finished()
 	// Any proc that wants MILLA to be synchronous should not sleep.
