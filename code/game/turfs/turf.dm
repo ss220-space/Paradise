@@ -960,6 +960,8 @@
 	return target_space_turf
 
 /turf/proc/initialize_milla()
+	if(!SSair.turfs_loaded)
+		return
 	var/datum/milla_safe/initialize_turf/milla = new()
 	milla.invoke_async(src)
 

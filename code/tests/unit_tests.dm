@@ -6,6 +6,7 @@
 #ifdef TEST_RUNNER
 #include "_unit_test.dm"
 #include "_map_per_tile_test.dm"
+#include "test_map_tests.dm"
 #include "test_runner.dm"
 #endif
 
@@ -15,6 +16,7 @@
 #include "test_admin_verb_unique_names.dm"
 #include "test_air_alarm_missing_gas.dm"
 #include "test_announcements.dm"
+#include "test_area_turf_removal.dm"
 #include "test_asset_smart_cache.dm"
 #include "test_atmos_requirements_damage.dm"
 #include "test_barsign_ai_click.dm"
@@ -33,6 +35,7 @@
 #include "test_detect_room.dm"
 #include "test_disposal_suck_air.dm"
 #include "test_dna_raw_swaps.dm"
+#include "test_do_after_forwarding.dm"
 #include "test_donations_vv_edit.dm"
 #include "test_dropdel_item_drop.dm"
 #include "test_duplicate_object.dm"
@@ -42,6 +45,7 @@
 #include "test_escape_menu_reload.dm"
 #include "test_flat_icon_states_cache.dm"
 #include "test_flick_overlay_client_refs.dm"
+#include "test_freeze_guards.dm"
 #include "test_gas_analyzer_scan.dm"
 #include "test_gas_reaction_results.dm"
 #include "test_get_turf_pixel.dm"
@@ -57,6 +61,7 @@
 #include "test_log_folder_download.dm"
 #include "test_machine_type_lookups.dm"
 #include "test_map_templates.dm"
+#include "test_map_test_build_spot.dm"
 #include "test_maploader_model_cache.dm"
 #include "test_mecha_equipment_detach.dm"
 #include "test_modsuit.dm"
@@ -77,6 +82,7 @@
 #include "test_research_shared_designs.dm"
 #include "test_sdql_delete_guard.dm"
 #include "test_security_levels.dm"
+#include "test_shared_instance_guard.dm"
 #include "test_shuttle_dock_air.dm"
 #include "test_shuttle_dock_light.dm"
 #include "test_shuttle_mobile_once.dm"
@@ -113,6 +119,7 @@
 #include "test_uid_pin.dm"
 #include "test_vampire_rally_thralls.dm"
 #include "test_vampire_thrall_removal.dm"
+#include "test_vending_record_cache.dm"
 #include "test_vent_scrubber_params.dm"
 #include "test_vent_scrubber_threshold.dm"
 #include "test_vsz_guard.dm"
@@ -127,6 +134,7 @@
 #include "test_gc_failures.dm"
 #endif
 
-#ifdef MAP_TESTS
-#include "test_map_tests.dm"
+// Also run with the map tests, which load every z-level of the station maps.
+#if defined(UNIT_TESTS) || defined(MAP_TESTS)
+#include "test_atmos_setup_gate.dm"
 #endif
