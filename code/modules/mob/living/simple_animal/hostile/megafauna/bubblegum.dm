@@ -66,6 +66,8 @@ Difficulty: Hard
 	var/maximum_enraged_healing = 500
 	/// Enraged healing recived
 	var/enraged_healing = 0
+	/// Summoned by Vazz: not counted by the "only one Bubblegum" rule, and charges through him without a collision.
+	var/is_vazz_summon = FALSE
 	achievement_type = /datum/award/achievement/boss/bubblegum_kill
 	crusher_achievement_type = /datum/award/achievement/boss/bubblegum_crusher
 	score_achievement_type = /datum/award/score/bubblegum_score
@@ -92,7 +94,7 @@ Difficulty: Hard
 	. = ..()
 	if(true_spawn)
 		for(var/mob/living/simple_animal/hostile/megafauna/bubblegum/B in GLOB.alive_mob_list)
-			if(B != src)
+			if(B != src && !B.is_vazz_summon)
 				qdel(src) //There can be only one
 				return
 	ADD_TRAIT(src, TRAIT_NO_FLOATING_ANIM, INNATE_TRAIT)
@@ -343,9 +345,15 @@ Difficulty: Hard
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodsmack(turf/T, handedness)
 	if(handedness)
-		new /obj/effect/temp_visual/bubblegum_hands/rightsmack(T)
+		if(istype(src, /mob/living/simple_animal/hostile/megafauna/bubblegum/shadow))
+			new /obj/effect/temp_visual/bubblegum_hands/shadow_rightsmack(T)
+		else
+			new /obj/effect/temp_visual/bubblegum_hands/rightsmack(T)
 	else
-		new /obj/effect/temp_visual/bubblegum_hands/leftsmack(T)
+		if(istype(src, /mob/living/simple_animal/hostile/megafauna/bubblegum/shadow))
+			new /obj/effect/temp_visual/bubblegum_hands/shadow_leftsmack(T)
+		else
+			new /obj/effect/temp_visual/bubblegum_hands/leftsmack(T)
 	SLEEP_CHECK_DEATH(src, 4)
 	for(var/mob/living/L in T)
 		if(!faction_check_mob(L))
@@ -357,11 +365,19 @@ Difficulty: Hard
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/proc/bloodgrab(turf/T, handedness)
 	if(handedness)
-		new /obj/effect/temp_visual/bubblegum_hands/rightpaw(T)
-		new /obj/effect/temp_visual/bubblegum_hands/rightthumb(T)
+		if(istype(src, /mob/living/simple_animal/hostile/megafauna/bubblegum/shadow))
+			new /obj/effect/temp_visual/bubblegum_hands/shadow_rightpaw(T)
+			new /obj/effect/temp_visual/bubblegum_hands/shadow_rightthumb(T)
+		else
+			new /obj/effect/temp_visual/bubblegum_hands/rightpaw(T)
+			new /obj/effect/temp_visual/bubblegum_hands/rightthumb(T)
 	else
-		new /obj/effect/temp_visual/bubblegum_hands/leftpaw(T)
-		new /obj/effect/temp_visual/bubblegum_hands/leftthumb(T)
+		if(istype(src, /mob/living/simple_animal/hostile/megafauna/bubblegum/shadow))
+			new /obj/effect/temp_visual/bubblegum_hands/shadow_leftpaw(T)
+			new /obj/effect/temp_visual/bubblegum_hands/shadow_leftthumb(T)
+		else
+			new /obj/effect/temp_visual/bubblegum_hands/leftpaw(T)
+			new /obj/effect/temp_visual/bubblegum_hands/leftthumb(T)
 	SLEEP_CHECK_DEATH(src, 6)
 	for(var/mob/living/L in T)
 		if(!faction_check_mob(L))
@@ -376,8 +392,7 @@ Difficulty: Hard
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/proc/hit_up_narsi()
 	SetRecoveryTime(20)
-	visible_message(
-	span_colossus("<b>[pick("[SSticker.cultdat.entity_name], я взываю к ТЕБЕ для одной услуги, которую ты мне должен!","[SSticker.cultdat.entity_title1], я взываю к тебе за поддержкой...","Давай посмотрим, как тебе понравятся приспешники [SSticker.cultdat.entity_title2]!","О, [SSticker.cultdat.entity_title3] присоединись ко мне, чтобы РАЗОРВАТЬ ЭТОГО ЩЕНКА НА ЧАСТИ!")]</b>"))
+	narsi_call(pick("[SSticker.cultdat.entity_name], я взываю к ТЕБЕ для одной услуги, которую ты мне должен!","[SSticker.cultdat.entity_title1], я взываю к тебе за поддержкой...","Давай посмотрим, как тебе понравятся приспешники [SSticker.cultdat.entity_title2]!","О, [SSticker.cultdat.entity_title3] присоединись ко мне, чтобы РАЗОРВАТЬ ЭТОГО ЩЕНКА НА ЧАСТИ!"))
 	var/list/turfs = list()
 	var/constructs = 0
 	for(var/turf/T in view(6, target))
@@ -393,7 +408,16 @@ Difficulty: Hard
 				return
 			var/mob/living/simple_animal/hostile/construct/wraith/hostile/bubblegum/summon = new /mob/living/simple_animal/hostile/construct/wraith/hostile/bubblegum(spot)
 			summon.faction = faction.Copy()
+			on_narsi_summon(summon)
 			constructs++
+
+/// The line hit_up_narsi() opens with.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/narsi_call(line)
+	visible_message(span_colossus("<b>[line]</b>"))
+
+/// Called for every construct hit_up_narsi() makes.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/on_narsi_summon(mob/living/minion)
+	return
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/proc/blood_warp()
 	if(Adjacent(target))
@@ -486,6 +510,10 @@ Difficulty: Hard
 /obj/effect/decal/cleanable/blood/bubblegum/can_bloodcrawl_in()
 	return TRUE
 
+/// Makes one decoy for hallucination_charge_around().
+/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/create_hallucination(turf/place)
+	return new /mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination(place)
+
 /mob/living/simple_animal/hostile/megafauna/bubblegum/proc/hallucination_charge_around(times = 4, delay = 9, chargepast = 0, useoriginal = TRUE, radius)
 	var/startingangle = rand(1, 360)
 	if(!target)
@@ -508,7 +536,7 @@ Difficulty: Hard
 				forceMove(place)
 				srcplaced = TRUE
 				continue
-		var/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/hallucination = new(place)
+		var/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/hallucination = create_hallucination(place)
 		INVOKE_ASYNC(hallucination, PROC_REF(charge), chargeat, delay, chargepast)
 
 	if(useoriginal)
@@ -625,6 +653,19 @@ Difficulty: Hard
 	icon = 'icons/effects/bubblegum.dmi'
 	icon_state = null
 	duration = 9
+	/// Shadow hands only: the ordinary state, drawn darkened while the icon file has no shadow one.
+	var/fallback_state
+
+/obj/effect/temp_visual/bubblegum_hands/Initialize(mapload)
+	. = ..()
+	if(!fallback_state)
+		return
+	var/static/list/hand_states
+	if(!hand_states)
+		hand_states = icon_states('icons/effects/bubblegum.dmi')
+	if(!(icon_state in hand_states))
+		icon_state = fallback_state
+		color = "#6a4c8c"
 
 /obj/effect/temp_visual/bubblegum_hands/rightthumb
 	icon_state = "rightthumbgrab"
@@ -645,6 +686,33 @@ Difficulty: Hard
 
 /obj/effect/temp_visual/bubblegum_hands/leftsmack
 	icon_state = "leftsmack"
+
+// Shadow Bubblegum uses its own hand states from bubblegum.dmi.
+/obj/effect/temp_visual/bubblegum_hands/shadow_rightthumb
+	icon_state = "shadow_rightthumbgrab"
+	fallback_state = "rightthumbgrab"
+
+/obj/effect/temp_visual/bubblegum_hands/shadow_leftthumb
+	icon_state = "shadow_leftthumbgrab"
+	fallback_state = "leftthumbgrab"
+
+/obj/effect/temp_visual/bubblegum_hands/shadow_rightpaw
+	icon_state = "shadow_rightpawgrab"
+	fallback_state = "rightpawgrab"
+	layer = BELOW_MOB_LAYER
+
+/obj/effect/temp_visual/bubblegum_hands/shadow_leftpaw
+	icon_state = "shadow_leftpawgrab"
+	fallback_state = "leftpawgrab"
+	layer = BELOW_MOB_LAYER
+
+/obj/effect/temp_visual/bubblegum_hands/shadow_rightsmack
+	icon_state = "shadow_rightsmack"
+	fallback_state = "rightsmack"
+
+/obj/effect/temp_visual/bubblegum_hands/shadow_leftsmack
+	icon_state = "shadow_leftsmack"
+	fallback_state = "leftsmack"
 
 /mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination
 	name = "bubblegum's hallucination"
@@ -732,6 +800,262 @@ Difficulty: Hard
 	for(var/mob/living/carbon/human/H in range(20))
 		to_chat(H, span_colossus("<b>МОИ РУКИ НАСЛАДЯТСЯ, РАЗРЫВАЯ ТЕБЯ... ПРЯМО ЗДЕСЬ И СЕЙЧАС!</b>"))
 		FindTarget(list(H))
+
+// --------------------------------------------------------------------------
+// Shadow Bubblegum: Vazz's companion for his final attack (see vazz_duo_summon in vazz.dm)
+// --------------------------------------------------------------------------
+
+/// Gives the shadow sprite. While the icon file has no such state a darkened Bubblegum stands in, so it is never invisible.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/proc/apply_shadow_look()
+	if("shadow_bubblegum" in icon_states(icon))
+		icon_state = "shadow_bubblegum"
+		icon_living = "shadow_bubblegum"
+		return
+	icon_state = "bubblegum"
+	icon_living = "bubblegum"
+	add_atom_colour("#6a4c8c", FIXED_COLOUR_PRIORITY)
+
+/**
+ * Fights like Bubblegum, without the blood warp (and so without the blood enrage it leads to), the curse, the second life
+ * or any reward. While it has a summoner it attacks only when told to, see vazz_duo_coordinate().
+ */
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow
+	name = "shadow bubblegum"
+	desc = "Тень короля демонов резни, явившаяся на зов Вазза."
+	health = 1500
+	maxHealth = 1500
+	icon_state = "shadow_bubblegum"
+	icon_living = "shadow_bubblegum"
+	enraged = FALSE // Follows Vazz, see shadow_set_difficulty().
+	true_spawn = FALSE
+	is_vazz_summon = TRUE
+	elimination = TRUE // No achievement or kill statistics.
+	crusher_loot = null
+	loot = null
+	achievement_type = null
+	crusher_achievement_type = null
+	score_achievement_type = null
+	deathmessage = "рассыпается в тёмную кровь."
+	attack_action_types = list(
+		/datum/action/innate/megafauna_attack/triple_charge,
+		/datum/action/innate/megafauna_attack/hallucination_charge,
+		/datum/action/innate/megafauna_attack/hallucination_surround,
+	)
+	/// The Vazz that called it. Without one it picks its attacks itself.
+	var/mob/living/simple_animal/hostile/megafauna/vazz/summoner
+	/// An attack started by shadow_attack() is still running.
+	var/shadow_attacking = FALSE
+	/// Set on removal: the delayed steps of running attacks must not go on.
+	var/dismissed = FALSE
+	/// Weak references to the hallucinations and constructs it made, removed together with it.
+	var/list/shadow_minions = list()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/get_ru_names()
+	return alist(
+		NOMINATIVE = "теневой Бубльгум",
+		GENITIVE = "теневого Бубльгума",
+		DATIVE = "теневому Бубльгуму",
+		ACCUSATIVE = "теневого Бубльгума",
+		INSTRUMENTAL = "теневым Бубльгумом",
+		PREPOSITIONAL = "теневом Бубльгуме",
+	)
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/Initialize(mapload, mob/living/simple_animal/hostile/megafauna/vazz/new_summoner)
+	. = ..()
+	apply_shadow_look()
+	if(!istype(new_summoner))
+		return
+	summoner = new_summoner
+	faction = summoner.faction.Copy()
+	shadow_set_difficulty(summoner.enraged)
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/Destroy()
+	dismissed = TRUE
+	for(var/datum/weakref/minion_ref in shadow_minions)
+		var/datum/minion = minion_ref.resolve()
+		if(minion)
+			qdel(minion)
+	shadow_minions.Cut()
+	summoner = null
+	return ..()
+
+/// No bait chest, portal or exit: Bubblegum leaves those only while enraged or on its second life.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/death(gibbed)
+	enraged = FALSE
+	return ..()
+
+/// Matches Vazz's difficulty: only the combat side of hard mode, with no curse, second health pool, loot or taunt.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/proc/shadow_set_difficulty(hard_mode)
+	enraged = hard_mode
+	rapid_melee = hard_mode ? 12 : initial(rapid_melee)
+	vision_range = hard_mode ? 18 : initial(vision_range)
+
+/// Difficulty follows Vazz only, so a hard mode grenade does nothing here and Bubblegum's curse is never registered.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/enrage()
+	return FALSE
+
+/// Vazz has his own curse: the shadow never applies, refreshes or stacks Bubblegum's.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/i_see_you(source, target)
+	return
+
+/// Rises out of the blood, passive until shadow_wake().
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/proc/shadow_rise(rise_time)
+	toggle_ai(AI_OFF)
+	var/full_alpha = alpha
+	alpha = 0
+	animate(src, alpha = full_alpha, time = rise_time)
+	playsound(src, 'sound/misc/exit_blood.ogg', 100, TRUE, -1)
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/proc/shadow_wake(mob/living/opponent)
+	toggle_ai(AI_ON)
+	GiveTarget(opponent)
+
+/// Removes the shadow without a death: no messages, no rewards.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/proc/shadow_dismiss()
+	dismissed = TRUE
+	toggle_ai(AI_OFF)
+	lose_target() // Also stops a charge in progress.
+	new /obj/effect/temp_visual/decoy/fading(loc, src)
+	playsound(src, 'sound/misc/enter_blood.ogg', 100, TRUE, -1)
+	qdel(src)
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/OpenFire(atom/A)
+	if(client)
+		return ..() // The manual choices. The blood warp does nothing here.
+	if(!summoner)
+		shadow_attack()
+	// Otherwise Vazz starts the attacks, so that the two take turns.
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/blood_warp()
+	return FALSE
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/proc/shadow_is_attacking()
+	return shadow_attacking || charging
+
+/// Bubblegum's choice of attack, without the blood warp. Returns when the attack is over.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/proc/shadow_attack()
+	if(shadow_is_attacking() || dismissed || client || stat == DEAD || !target)
+		return
+	shadow_attacking = TRUE
+	anger_modifier = clamp(((maxHealth - health) / 60), 0, 20)
+	ranged_cooldown = world.time + 50
+	try_bloodattack()
+	if(!BUBBLEGUM_SMASH)
+		triple_charge()
+	else if(enraged && prob(25))
+		hit_up_narsi()
+	else if(prob(50 + anger_modifier))
+		hallucination_charge()
+	else
+		surround_with_hallucinations()
+	shadow_attacking = FALSE
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/charge(atom/chargeat = target, delay = 5, chargepast = 2)
+	if(dismissed || QDELETED(src))
+		return
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/hallucination_charge_around(times = 4, delay = 9, chargepast = 0, useoriginal = TRUE, radius)
+	if(dismissed || QDELETED(src))
+		return
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/try_bloodattack()
+	if(dismissed)
+		return FALSE
+	return ..()
+
+/// Blood attacks only reach whom Vazz may harm, and leave the dead alone.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/get_mobs_on_blood()
+	var/list/targets = ..()
+	if(!summoner)
+		return targets
+	. = list()
+	for(var/mob/living/victim in targets)
+		if(victim.stat != DEAD && summoner.vazz_can_harm(victim))
+			. += victim
+
+/// Fights exactly whom Vazz may fight, and leaves the dead alone.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/CanAttack(atom/the_target)
+	if(isliving(the_target) && summoner)
+		var/mob/living/victim = the_target
+		if(victim.stat == DEAD || !summoner.vazz_can_harm(victim))
+			return FALSE
+		if(summoner.vazz_is_ashwalker(victim))
+			return TRUE
+	return ..()
+
+/// In the final phase the call goes straight to the participants' chat: a line seen only nearby is easy to miss.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/narsi_call(line)
+	if(!summoner?.final_active)
+		return ..()
+	summoner.vazz_duo_say(line)
+
+/// Nothing is eaten: Vazz decides what happens to the defeated.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/devour(mob/living/L)
+	return FALSE
+
+/// The charge only tramples whom Vazz may harm: never Vazz, his allies or neutral bystanders.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/Bump(atom/bumped_atom)
+	if(isliving(bumped_atom) && summoner && !summoner.vazz_can_harm(bumped_atom))
+		return
+	return ..()
+
+// Attacking the shadow provokes Vazz too. Otherwise a Kidan would stay neutral, and a fight outside his territory would be forgotten.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/attackby(obj/item/I, mob/user, ...)
+	if(summoner && user && user.a_intent != INTENT_HELP)
+		summoner.vazz_note_provoker(user)
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/attack_hand(mob/user, ...)
+	if(summoner && user && user.a_intent == INTENT_HARM)
+		summoner.vazz_note_provoker(user)
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/mech_melee_attack(obj/mecha/mech, obj/item/mecha_parts/mecha_equipment/selected_module = null)
+	if(summoner && mech?.occupant && mech.occupant.a_intent == INTENT_HARM)
+		summoner.vazz_note_provoker(mech.occupant)
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/bullet_act(obj/projectile/P)
+	if(summoner && P)
+		if(P.firer == summoner)
+			return -1 // Vazz's shots never hurt his friend.
+		summoner.vazz_note_provoker(P.firer)
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/create_hallucination(turf/place)
+	var/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow/hallucination = new(place, summoner)
+	hallucination.faction = faction.Copy()
+	shadow_minions += WEAKREF(hallucination)
+	return hallucination
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/shadow/on_narsi_summon(mob/living/minion)
+	shadow_minions += WEAKREF(minion)
+
+/// The shadow's decoys: they look like it, trample only whom it may, and leave nothing behind when destroyed.
+/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow
+	enraged = FALSE // An enraged Bubblegum's death leaves the bait chest and exit of its second life.
+	elimination = TRUE
+	is_vazz_summon = TRUE
+	var/mob/living/simple_animal/hostile/megafauna/vazz/summoner
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow/Initialize(mapload, mob/living/simple_animal/hostile/megafauna/vazz/new_summoner)
+	. = ..()
+	apply_shadow_look()
+	summoner = new_summoner
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow/Destroy()
+	summoner = null
+	return ..()
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow/enrage()
+	return FALSE
+
+/mob/living/simple_animal/hostile/megafauna/bubblegum/hallucination/shadow/Bump(atom/bumped_atom)
+	if(isliving(bumped_atom) && summoner && !summoner.vazz_can_harm(bumped_atom))
+		return
+	return ..()
 
 #undef BUBBLEGUM_SMASH
 #undef BUBBLEGUM_CAN_ENRAGE
