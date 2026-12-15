@@ -11,6 +11,13 @@ jobs:
       matrix:
         byondtype: ["STABLE"]
     steps:
+      # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
+      # downloads. tools/ci/wait_i386_deps.sh waits for it.
+      - name: Start i386 library install
+        run: |
+          nohup bash -c 'sudo dpkg --add-architecture i386 && { sudo apt-get update || true; } && sudo apt-get install -y --no-install-recommends libgcc-s1:i386 libcurl4:i386; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
+          echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
 
       - name: Setup Bun
