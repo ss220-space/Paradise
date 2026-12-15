@@ -47,8 +47,8 @@
 /datum/weather/rad_storm/endless
 	weather_duration_upper = 10 HOURS
 
-/datum/weather/rad_storm/telegraph()
-	..()
+/datum/weather/rad_storm/telegraph(list/weather_data)
+	..(weather_data)
 	status_alarm(TRUE)
 	pre_maint_all_access = SSmapping.maint_all_access
 	if(SSmapping.maint_all_access)

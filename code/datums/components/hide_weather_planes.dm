@@ -106,9 +106,12 @@
 	var/mob/our_lad = home.our_hud?.mymob
 	var/atom/perspective = our_lad?.client?.eye || our_lad
 	var/our_offset = GET_TURF_PLANE_OFFSET(perspective)
+	// The glow layer is only meaningful next to the particle weather, so do not let the offset pass
+	// switch it back on for clients that turned particles off. Their own update_state() re-applies it.
+	var/allow_glow = client_wants_particle_weather(our_lad?.canon_client)
 	for(var/atom/movable/screen/plane_master/weather_concious as anything in plane_masters)
 		weather_concious.unhide_plane(our_lad)
-		if(weather_concious.offset >= our_offset)
+		if(weather_concious.offset >= our_offset && (allow_glow || !istype(weather_concious, /atom/movable/screen/plane_master/weather_glow)))
 			weather_concious.enable_alpha()
 		else
 			weather_concious.disable_alpha()
@@ -143,8 +146,18 @@
 	else
 		hide_planes()
 
+/// Forgets weather datums that were deleted without sending COMSIG_WEATHER_END, so they cannot pin the planes on forever.
+/datum/component/hide_weather_planes/proc/prune_active_weather()
+	var/list/still_active = list()
+	for(var/datum/weakref/weather_ref as anything in active_weather)
+		if(QDELETED(weather_ref.resolve()))
+			continue
+		still_active += weather_ref
+	active_weather = still_active
+
 /datum/component/hide_weather_planes/proc/weather_started(datum/source, datum/weather/starting)
 	SIGNAL_HANDLER
+	prune_active_weather()
 	var/datum/plane_master_group/home = parent
 	var/mob/eye = home.our_hud?.mymob?.client?.eye
 	var/turf/viewing_from = get_turf(eye)
@@ -156,12 +169,18 @@
 		active_weather += WEAKREF(starting)
 
 	if(!length(active_weather))
+		hide_planes()
 		return
 	display_planes()
 
 /datum/component/hide_weather_planes/proc/weather_finished(datum/source, datum/weather/stopping)
 	SIGNAL_HANDLER
-	active_weather -= WEAKREF(stopping)
+	// WEAKREF() returns null for a datum that is already being deleted, which is exactly the case when this
+	// signal comes from Destroy(). Reuse the reference we stored instead of making a new one.
+	var/datum/weakref/stopping_ref = stopping.weak_reference
+	if(stopping_ref)
+		active_weather -= stopping_ref
+	prune_active_weather()
 
 	if(length(active_weather))
 		return

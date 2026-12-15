@@ -304,6 +304,13 @@
 	plane = AREA_PLANE
 
 // MARK: Weather
+/// Does this client render weather through screen-space particles (and therefore want the glow layer with it)?
+/// False when the client has no preferences loaded yet, which keeps weather on the tiled path until they are.
+/proc/client_wants_particle_weather(client/viewer_client)
+	if(!viewer_client?.prefs)
+		return FALSE
+	return !!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER)
+
 /atom/movable/screen/plane_master/weather
 	name = "Weather"
 	documentation = "Holds the main tiling 32x32 sprites of weather. Used when the player has particle weather disabled."
@@ -342,7 +349,7 @@
 		return
 
 	// The particle weather pref selects exactly one of the two weather planes.
-	var/wants_particle_weather = !!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER)
+	var/wants_particle_weather = client_wants_particle_weather(viewer_client)
 	if(wants_particle_weather != particle_weather)
 		disable_alpha()
 		return
@@ -414,7 +421,7 @@
 	if(!viewer_client)
 		return
 
-	if(!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER))
+	if(!client_wants_particle_weather(viewer_client))
 		disable_alpha()
 		return
 

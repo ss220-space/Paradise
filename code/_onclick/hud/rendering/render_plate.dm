@@ -250,11 +250,12 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 	if(!viewer_client)
 		return
 
-	if(!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER))
+	if(!client_wants_particle_weather(viewer_client))
 		vis_contents.Cut()
 		return
 
 	if(!SSmapping.initialized || !length(SSweather.z_particles))
+		vis_contents.Cut()
 		return
 
 	var/turf/eye_turf = get_turf(viewer_client.eye || viewer)
@@ -263,22 +264,23 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 
 	var/list/stack_levels = SSmapping.get_connected_levels(eye_turf)
 	if(!length(stack_levels) || offset >= length(stack_levels))
+		// Our offset is outside the stack we are looking at; nothing of ours can render.
+		vis_contents.Cut()
 		return
 
 	var/our_z = stack_levels[offset + 1]
 	if(!our_z || GET_Z_PLANE_OFFSET(our_z) != offset)
+		vis_contents.Cut()
 		return
 
 	var/alist/holders_by_plane = SSweather.z_particles[our_z]
-	if(isnull(holders_by_plane))
-		return
-	var/obj/effect/abstract/weather_holder/z_level/holder = holders_by_plane[plane]
-
-	// Only replace the visible holder once a valid one is resolved, so a transient
-	// state (camera/login/ghost transfer) cannot blank the weather until a pref toggle.
+	// We know which level we are looking at now, so anything still in vis_contents from a previous
+	// level is stale. Only the transient states above keep the old holder to avoid flicker.
 	vis_contents.Cut()
-	if(holder)
-		vis_contents += holder
+	if(!isnull(holders_by_plane))
+		var/obj/effect/abstract/weather_holder/z_level/holder = holders_by_plane[plane]
+		if(holder)
+			vis_contents += holder
 
 /atom/movable/screen/plane_master/rendering_plate/particle_weather/show_to(mob/mymob)
 	. = ..()
@@ -713,13 +715,3 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 	var/offset_plane = real_plane - (PLANE_RANGE * new_offset)
 	var/new_layer = (offset_plane + abs(LOWEST_EVER_PLANE * 30))
 	rpr.layer = new_layer
-
-/atom/movable/screen/weather_effects_overlay
-	screen_loc = "CENTER"
-	layer = -1
-	plane = RENDER_PLANE_PARTICLE_WEATHER
-	appearance_flags = PASS_MOUSE | NO_CLIENT_COLOR | KEEP_TOGETHER
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	icon = 'icons/effects/weather_effects.dmi'
-	icon_state = null
-	alpha = 255

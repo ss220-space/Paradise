@@ -18,6 +18,8 @@
 	target_trait = ZTRAIT_ASHSTORM
 	particle_type = /particles/weather/ash_storm
 	emissive_type = /particles/weather/ash_storm/embers
+	/// The storm opens on the glowing embers alone; the ash field joins at MAIN_STAGE and runs through the wind-down.
+	startup_emissive_only = TRUE
 	/// Keep the tiled ash overlay faint so the particles and the glow layer carry the visual.
 	particle_weather_alpha = 100
 	immunity_type = TRAIT_ASHSTORM_IMMUNE
@@ -27,8 +29,6 @@
 	barometer_predictable = TRUE
 
 	weather_flags = (WEATHER_MOBS | WEATHER_BAROMETER)
-	turf_thunder_chance = THUNDER_CHANCE_VERY_RARE
-	thunder_color = "#7a0000"
 
 	/// Fire loss per tick, split between body zones by their thermal protection weights.
 	var/fire_loss_per_tick = 4
@@ -56,7 +56,10 @@
 
 	return S.id == dockId
 
-/datum/weather/particle/ash_storm/telegraph()
+/datum/weather/particle/ash_storm/telegraph(list/weather_data)
+	// Rebuild the map entries before announcing; re-running telegraph() must not duplicate them.
+	weak_sounds = list()
+	strong_sounds = list()
 	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
 		if(is_area_shuttle(impacted_area))
 			continue
@@ -70,7 +73,7 @@
 	// We modify this list instead of setting it to weak/strong sounds in order to preserve things that hold a reference to it.
 	// It's essentially a playlist for a bunch of components that chose what sound to loop based on the area a player is in.
 	GLOB.ash_storm_sounds += weak_sounds
-	return ..()
+	..(weather_data)
 
 /datum/weather/particle/ash_storm/start()
 	GLOB.ash_storm_sounds -= weak_sounds
@@ -130,6 +133,8 @@
 	end_sound = null
 	particle_type = /particles/weather/ash_storm/emberfall
 	emissive_type = /particles/weather/ash_storm/embers/emberfall
+	/// The emberfall shows both fields from the start, unlike its parent ash storm.
+	startup_emissive_only = FALSE
 	aesthetic = TRUE
 
 	probability = 10

@@ -42,7 +42,10 @@
 /datum/weather/particle/rain/get_playlist_ref()
 	return GLOB.rain_sounds
 
-/datum/weather/particle/rain/telegraph()
+/datum/weather/particle/rain/telegraph(list/weather_data)
+	// Rebuild the map entries before announcing; re-running telegraph() must not duplicate them.
+	weak_sounds = list()
+	strong_sounds = list()
 	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
 		if(is_area_shuttle(impacted_area))
 			continue
@@ -55,7 +58,7 @@
 
 	// We modify this list instead of setting it to weak/strong sounds in order to preserve things that hold a reference to it.
 	GLOB.rain_sounds += weak_sounds
-	return ..()
+	..(weather_data)
 
 /datum/weather/particle/rain/start()
 	GLOB.rain_sounds -= weak_sounds

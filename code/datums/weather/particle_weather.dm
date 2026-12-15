@@ -8,6 +8,9 @@
 	var/particles/weather/particle_type = null
 	/// Optional secondary particle type rendered onto the emissive particle weather plane (for glowing embers etc).
 	var/particles/weather/emissive_type = null
+	/// If TRUE, the primary particle_type emitter stays silent during the telegraph,
+	/// so the stage opens on the emissive_type alone and the main field joins at MAIN_STAGE.
+	var/startup_emissive_only = FALSE
 
 	/// Minimum possible severity, (0~100].
 	var/min_severity = 1
@@ -19,7 +22,7 @@
 	var/optimal_severity = 70
 	/// How often (in deciseconds) severity may change. Don't set this too low or it'll look jank.
 	var/severity_cooldown = 2 SECONDS
-	/// Fraction of min_severity the telegraph starts at, so drops never stop spawning mid-storm.
+	/// Fraction of optimal_severity the telegraph starts at, so drops never stop spawning mid-storm.
 	var/severity_telegraph_floor = 0.2
 	var/particle_weather_alpha = 255
 
@@ -37,6 +40,8 @@
 	var/alist/weather_objects = alist()
 	/// Current wind direction sign (-1 or 1), picked once per storm.
 	var/wind_sign = 0
+	/// Render planes whose emitters are currently muted by [startup_emissive_only].
+	var/list/muted_particle_planes = list()
 
 /datum/weather/particle/New(list/z_levels, list/weather_data)
 	. = ..()
@@ -70,11 +75,32 @@
 /datum/weather/particle/Destroy()
 	clear_weather_objects()
 	weather_objects = null
+	muted_particle_planes = null
 	return ..()
 
 /datum/weather/particle/telegraph(list/weather_data)
-	..()
+	var/stage_before = stage
+	..(weather_data)
+	if(stage == stage_before)
+		// The base bailed out because nothing is impacted. New() already made the emitters, so drop them
+		// rather than leaving holders registered with SSweather for a storm that will never start.
+		if(stage_before == END_STAGE)
+			clear_weather_objects()
+		return
 	animate_severity(0)
+	update_particle_visibility()
+
+/datum/weather/particle/start()
+	. = ..()
+	if(.)
+		update_particle_visibility()
+	return .
+
+/datum/weather/particle/wind_down()
+	. = ..()
+	if(.)
+		update_particle_visibility()
+	return .
 
 /datum/weather/particle/end()
 	. = ..()
@@ -82,6 +108,46 @@
 		return
 	animate_severity(0)
 	clear_weather_objects()
+
+/// Render plane an emitter for the given z level ends up on, after multiz offsetting.
+/datum/weather/particle/proc/particle_plane_for_z(render_plane, z_level)
+	return GET_NEW_PLANE(render_plane, GET_Z_PLANE_OFFSET(z_level) || 0)
+
+/**
+ * Mutes or unmutes every emitter rendered onto the given render plane.
+ * A muted emitter keeps its place in vis_contents but stops spawning new particles;
+ * those already alive finish their lifespan.
+ * Returns TRUE if the mute state of any emitter actually changed.
+ */
+/datum/weather/particle/proc/set_particle_plane_active(render_plane, active)
+	var/changed = FALSE
+	for(var/z_level in weather_objects)
+		var/target_plane = particle_plane_for_z(render_plane, z_level)
+		var/was_muted = (target_plane in muted_particle_planes)
+		if(active)
+			muted_particle_planes -= target_plane
+		else
+			LAZYADD(muted_particle_planes, target_plane)
+		if(was_muted != !active) // The plane was in the other state, so this call just switched it.
+			changed = TRUE
+
+		for(var/obj/effect/abstract/weather_holder/holder as anything in weather_objects[z_level])
+			if(holder.plane != target_plane)
+				continue
+			var/particles/weather/particle_effect = holder.particles
+			if(particle_effect && !active)
+				particle_effect.animate_severity(0, wind_sign)
+	return changed
+
+/// Applies [startup_emissive_only]: the main field is kept silent through the telegraph and joins at MAIN_STAGE.
+/datum/weather/particle/proc/update_particle_visibility()
+	var/show_main_field = !(startup_emissive_only && stage == STARTUP_STAGE)
+	if(!set_particle_plane_active(RENDER_PLANE_PARTICLE_WEATHER, show_main_field))
+		return
+	if(!show_main_field)
+		return
+	// Unmuting only lifts the block; push the current severity so the field appears at once instead of on the next fire.
+	animate_severity(severity)
 
 /**
  * Walks severity along a deterministic curve tied to each stage's real duration and applies it to the emitters.
@@ -93,6 +159,7 @@
 		last_stage = stage
 		stage_started_at = world.time
 		stage_start_severity = severity
+		update_particle_visibility()
 
 	if(last_severity_tick + severity_cooldown <= world.time)
 		last_severity_tick = world.time
@@ -101,19 +168,22 @@
 		switch(stage)
 			if(STARTUP_STAGE)
 				// Ramp from a small floor straight to the peak across the telegraph, so MAIN_STAGE opens at full intensity.
-				stage_progress = INVERSE_LERP(0, max(telegraph_duration, 1), world.time - stage_started_at)
+				// The timer can fire late, so clamp the progress before it can overshoot the peak.
+				stage_progress = clamp(INVERSE_LERP(0, max(telegraph_duration, 1), world.time - stage_started_at), 0, 1)
 				new_severity = optimal_severity * (severity_telegraph_floor + (1 - severity_telegraph_floor) * stage_progress)
 			if(MAIN_STAGE)
 				// Hold the peak; the jitter below keeps it from looking frozen.
 				new_severity = optimal_severity
 			if(WIND_DOWN_STAGE)
 				// Fade from wherever the storm actually got to, so short storms don't jump back up.
-				stage_progress = INVERSE_LERP(0, max(end_duration, 1), world.time - stage_started_at)
+				stage_progress = clamp(INVERSE_LERP(0, max(end_duration, 1), world.time - stage_started_at), 0, 1)
 				new_severity = stage_start_severity * (1 - stage_progress)
 
 		// A little symmetric jitter so the rain doesn't fall metronomically.
 		new_severity += (rand() * severity_variation) - (severity_variation * 0.5)
-		new_severity = clamp(new_severity, 0, max_severity)
+		// min_severity keeps an active stage from dying out mid-storm; the wind-down has to be allowed to reach 0.
+		var/severity_floor = (stage == WIND_DOWN_STAGE) ? 0 : min_severity
+		new_severity = clamp(new_severity, severity_floor, max_severity)
 
 		animate_severity(new_severity)
 
@@ -137,7 +207,11 @@
 	severity = new_severity
 	var/ratio = severity / MAXIMUM_WEATHER_SEVERITY
 	for(var/z_level in weather_objects)
+		var/main_plane = particle_plane_for_z(RENDER_PLANE_PARTICLE_WEATHER, z_level)
+		var/main_muted = (main_plane in muted_particle_planes)
 		for(var/obj/effect/abstract/weather_holder/holder as anything in weather_objects[z_level])
+			if(main_muted && holder.plane == main_plane)
+				continue
 			var/particles/weather/particle_effect = holder.particles
 			if(particle_effect)
 				particle_effect.animate_severity(ratio, wind_sign)
@@ -152,25 +226,12 @@
 	if(stage == END_STAGE)
 		return
 
-	// Change alpha of overlays on the particle weather plane
+	// The base cache already draws weather_effects.dmi onto every plane in overlay_planes; in particle
+	// mode the tiled copy on PARTICLE_WEATHER_PLANE is only a faint backdrop (particle_weather_alpha).
 	for(var/mutable_appearance/overlay as anything in .)
-		if (PLANE_TO_TRUE(overlay.plane) == PARTICLE_WEATHER_PLANE)
+		if(PLANE_TO_TRUE(overlay.plane) == PARTICLE_WEATHER_PLANE)
 			overlay.alpha = particle_weather_alpha
 
-	var/weather_state = ""
-	switch(stage)
-		if(STARTUP_STAGE)
-			weather_state = telegraph_overlay
-		if(MAIN_STAGE)
-			weather_state = weather_overlay
-		if(WIND_DOWN_STAGE)
-			weather_state = end_overlay
-
-	if(weather_state)
-		for(var/offset in 0 to SSmapping.max_plane_offset)
-			var/mutable_appearance/old_weather = mutable_appearance('icons/effects/weather_effects.dmi', weather_state, overlay_layer, plane = WEATHER_PLANE, offset_const = offset)
-			old_weather.color = weather_color
-			. += old_weather
-
-	for (var/offset in 0 to SSmapping.max_plane_offset)
+	for(var/offset in 0 to SSmapping.max_plane_offset)
 		. += mutable_appearance('icons/effects/weather_overlay.dmi', "weather_overlay", overlay_layer, plane = WEATHER_MASK_PLANE, offset_const = offset)
+

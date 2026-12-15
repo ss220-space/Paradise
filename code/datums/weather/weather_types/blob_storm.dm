@@ -26,7 +26,7 @@
 
 	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
 
-/datum/weather/blob_storm/telegraph()
+/datum/weather/blob_storm/telegraph(list/weather_data)
 	var/list/blobs = SSticker?.mode?.blobs[BLOB_GROUP_INFECTED] + SSticker?.mode?.blobs[BLOB_GROUP_OFFSPRINGS]
 	var/color
 	var/mass = 0
@@ -41,7 +41,7 @@
 	if(color)
 		weather_color = color
 
-	..()
+	..(weather_data)
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Биологической угроза 5-го уровня достигла критической массы на борту [station_name()]. Выброс спор и массовое заражение неизбежно.",

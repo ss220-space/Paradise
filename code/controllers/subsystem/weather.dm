@@ -1,4 +1,4 @@
- /// Used for all kinds of weather, ex. lavaland ash storms.
+/// Used for all kinds of weather, ex. lavaland ash storms.
 SUBSYSTEM_DEF(weather)
 	name = "Weather"
 	ss_flags = SS_BACKGROUND
@@ -119,8 +119,7 @@ SUBSYSTEM_DEF(weather)
 
 /// Buckets a cleanable under its current area, moving it out of the previous bucket first.
 /datum/controller/subsystem/weather/proc/register_cleanable(obj/effect/decal/cleanable/cleanable)
-	var/turf/cleanable_turf = get_turf(cleanable)
-	var/area/new_area = cleanable_turf?.loc
+	var/area/new_area = get_area(cleanable)
 	if(new_area == cleanable.cleanable_area)
 		return
 	unregister_cleanable(cleanable)
@@ -148,7 +147,7 @@ SUBSYSTEM_DEF(weather)
 		var/target_trait = initial(weather.target_trait)
 
 		// any weather with a probability set may occur at random
-		if (probability)
+		if(probability)
 			for(var/z in levels_by_trait(target_trait))
 				LAZYINITLIST(eligible_zlevels["[z]"])
 				eligible_zlevels["[z]"][weather] = probability
@@ -179,6 +178,8 @@ SUBSYSTEM_DEF(weather)
 		holder.vis_contents += new_object
 
 /// Detaches weather holders from the shared container for this z level.
+/// The container itself is kept: clients leave it in vis_contents, so the next storm on this z
+/// only has to fill it again instead of waiting for a HUD refresh.
 /datum/controller/subsystem/weather/proc/remove_weather_objects(list/old_objects, z_level)
 	var/alist/holders_by_plane = z_particles[z_level]
 	if(isnull(holders_by_plane))
@@ -198,19 +199,19 @@ SUBSYSTEM_DEF(weather)
 			eligible_zlevels["[z]"][weather] = probability
 
 /datum/controller/subsystem/weather/proc/run_weather(datum/weather/weather_datum_type, z_levels, list/weather_data)
-	if (istext(weather_datum_type))
-		for (var/datum/weather/weather as anything in subtypesof(/datum/weather))
-			if (initial(weather.name) == weather_datum_type)
+	if(istext(weather_datum_type))
+		for(var/datum/weather/weather as anything in subtypesof(/datum/weather))
+			if(initial(weather.name) == weather_datum_type)
 				weather_datum_type = weather
 				break
-	if (!ispath(weather_datum_type, /datum/weather))
+	if(!ispath(weather_datum_type, /datum/weather))
 		CRASH("run_weather called with invalid weather_datum_type: [weather_datum_type]")
 
-	if (isnull(z_levels))
+	if(isnull(z_levels))
 		z_levels = levels_by_trait(initial(weather_datum_type.target_trait))
-	else if (isnum(z_levels))
+	else if(isnum(z_levels))
 		z_levels = list(z_levels)
-	else if (!islist(z_levels))
+	else if(!islist(z_levels))
 		CRASH("run_weather called with invalid z_levels: [z_levels]")
 
 	var/datum/weather/weather = new weather_datum_type(z_levels, weather_data)

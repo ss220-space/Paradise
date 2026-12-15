@@ -23,8 +23,8 @@
 	var/vents_per_tick = 15
 	var/list/affected_vents_list = list()
 
-/datum/weather/xeno_storm/telegraph()
-	. = ..()
+/datum/weather/xeno_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Зафиксирована сигнатура Императрицы Ксеноморфов на борту станции [station_name()]. Запущено глубокое сканирование.",

@@ -37,8 +37,8 @@
 	var/static/list/possible_modes = list(LAVA_MODE = 10, PORTAL_MODE = 5, METEOR_MODE = 10, EMPTY_MODE = 50)
 	var/static/music = 'sound/music/dies_irae.ogg'
 
-/datum/weather/hell/telegraph()
-	. = ..()
+/datum/weather/hell/telegraph(list/weather_data)
+	. = ..(weather_data)
 	SSshuttle.emergency.request(null, coefficient = 0.3)
 	transform_mobs()
 	affected_turfs_list = list()

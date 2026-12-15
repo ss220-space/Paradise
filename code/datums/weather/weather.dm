@@ -187,10 +187,27 @@
 	if(weather_flags & WEATHER_THUNDER)
 		subsystem_tasks += SSWEATHER_THUNDER
 
-	setup_weather_areas(weather_data?[WEATHER_FORCED_AREAS])
-	setup_weather_turfs()
+	// Areas are resolved in telegraph(), once the forced-area list from an admin run is known.
 
 /datum/weather/Destroy()
+	// A datum deleted without going through end() would otherwise leave its tiled overlays stuck on the areas,
+	// and everything listening for COMSIG_WEATHER_END waiting for a storm that will never report its end.
+	if(stage != END_STAGE && SSdcs)
+		SEND_GLOBAL_SIGNAL(COMSIG_WEATHER_END(type), src)
+		UnregisterSignal(SSdcs, COMSIG_GLOB_MOB_CREATED)
+		for(var/area/impacted as anything in impacted_areas)
+			if(!QDELETED(impacted))
+				SEND_SIGNAL(impacted, COMSIG_WEATHER_ENDED_IN_AREA(type), src)
+	if(length(overlay_cache))
+		for(var/area/impacted as anything in impacted_areas)
+			if(QDELETED(impacted))
+				continue
+			impacted.overlays -= overlay_cache
+			if(impacted_areas_blend_modes[impacted])
+				impacted.blend_mode = impacted_areas_blend_modes[impacted]
+	overlay_cache = null
+	impacted_areas_blend_modes = null
+	SSweather.processing -= src
 	QDEL_NULL(weather_reagent_holder)
 	return ..()
 
@@ -198,13 +215,15 @@
 /datum/weather/proc/telegraph(list/weather_data)
 	if(stage == STARTUP_STAGE)
 		return
+	// Resolve the areas before anything is announced or scheduled: a weather with nowhere to happen
+	// must not sit in SSweather.processing waiting for a start() that never comes.
+	setup_weather_areas(weather_data?[WEATHER_FORCED_AREAS])
+	if(!length(impacted_areas))
+		return
 	stage = STARTUP_STAGE
 	SEND_GLOBAL_SIGNAL(COMSIG_WEATHER_TELEGRAPH(type), src)
 	weather_duration = isnull(weather_data?[WEATHER_FORCED_DURATION]) ? rand(weather_duration_lower, weather_duration_upper) : weather_data[WEATHER_FORCED_DURATION]
 	SSweather.processing |= src
-	setup_weather_areas(weather_data?[WEATHER_FORCED_AREAS])
-	if(!length(impacted_areas))
-		return
 	update_areas()
 	send_alert(telegraph_message, telegraph_sound, telegraph_sound_vol)
 	addtimer(CALLBACK(src, PROC_REF(start)), telegraph_duration, TIMER_UNIQUE)
@@ -292,6 +311,8 @@
 	our_comp.RegisterSignal(SSdcs, COMSIG_WEATHER_END(type), TYPE_PROC_REF(/datum/component/area_sound_manager, handle_removal))
 
 /datum/weather/proc/setup_weather_areas(list/forced_areas)
+	// Called exactly once, from telegraph(). Areas and the weight lists are accumulated here, and the
+	// fields that hold them are final, so a second call would both double count and be rejected.
 	for(var/area/affected_area as anything in (forced_areas || get_areas(area_type)))
 		if(is_type_in_list(affected_area, protected_areas))
 			continue
@@ -471,9 +492,6 @@
 		temperature_delta = (temperature_delta > 0) ? (temperature_delta / BODYTEMP_HEAT_DIVISOR) : (temperature_delta / BODYTEMP_COLD_DIVISOR)
 		temperature_delta = (temperature_delta > 0) ? min(temperature_delta, BODYTEMP_HEATING_MAX) : max(temperature_delta, BODYTEMP_COOLING_MAX)
 		living.adjust_bodytemperature(temperature_delta)
-
-	if(!weather_reagent || !weather_reagent_holder || living.IsObscured())
-		return
 
 /** Affects the turf with whatever the weather does */
 /datum/weather/proc/weather_act_turf(turf/weather_turf)

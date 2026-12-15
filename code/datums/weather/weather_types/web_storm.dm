@@ -28,8 +28,8 @@
 	var/turfs_per_tick = 40
 	var/list/affected_turfs_list = list()
 
-/datum/weather/web_storm/telegraph()
-	. = ..()
+/datum/weather/web_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
 	status_alarm(TRUE)
 	GLOB.major_announcement.announce(
 		message = "Зафиксирована сигнатура Императрицы Ужаса на борту станции [station_name()]. Запущено глубокое сканирование.",

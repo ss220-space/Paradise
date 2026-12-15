@@ -52,8 +52,8 @@
 
 	var/snow_per_tick = 60
 
-/datum/weather/snow_storm/telegraph()
-	. = ..()
+/datum/weather/snow_storm/telegraph(list/weather_data)
+	. = ..(weather_data)
 	affected_turfs_list = list()
 	for(var/area/A in impacted_areas)
 		for(var/turf/T in A)
