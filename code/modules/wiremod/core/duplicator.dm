@@ -251,7 +251,17 @@ GLOBAL_LIST_INIT(circuit_dupe_whitelisted_types, list(
 /obj/item/integrated_circuit/proc/load_variables(list/variable_data)
 	for(var/list/variable as anything in variable_data)
 		var/variable_name = variable["name"]
-		var/datum/circuit_variable/variable_datum = new(variable_name, variable["datatype"])
+		var/datatype = variable["datatype"]
+		if(!istext(variable_name) || !(datatype in GLOB.wiremod_fundamental_types))
+			continue
+		if(variable_name in circuit_variables)
+			var/datum/circuit_variable/old_variable = circuit_variables[variable_name]
+			circuit_variables -= variable_name
+			assoc_list_variables -= variable_name
+			list_variables -= variable_name
+			modifiable_circuit_variables -= variable_name
+			qdel(old_variable)
+		var/datum/circuit_variable/variable_datum = new(variable_name, datatype)
 		circuit_variables[variable_name] = variable_datum
 
 		if(variable["is_assoc_list"])

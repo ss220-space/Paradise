@@ -68,8 +68,11 @@ export class IntegratedCircuit extends Component<
       await writable.close();
       return;
     }
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(jsonContent).catch(() => {});
+    try {
+      await navigator.clipboard.writeText(jsonContent);
+      this.currentAct?.('export_clipboard_status', { ok: 1 });
+    } catch {
+      this.currentAct?.('export_clipboard_status', { ok: 0 });
     }
   };
 

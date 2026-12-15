@@ -60,8 +60,11 @@ export const ComponentPrinter = (props) => {
         await writable.close();
         return;
       }
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(export_data.json).catch(() => {});
+      try {
+        await navigator.clipboard.writeText(export_data.json);
+        act('export_clipboard_status', { ok: 1 });
+      } catch {
+        act('export_clipboard_status', { ok: 0 });
       }
     };
     writeFile();
@@ -88,7 +91,7 @@ export const ComponentPrinter = (props) => {
         return;
       }
     }
-    act('export', { designId: design.id });
+    act('export', { designId: design.id, designName: design.name });
   };
 
   const handleFileUpload = async (event) => {

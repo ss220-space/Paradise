@@ -509,6 +509,9 @@
 			if(design_id < 1 || design_id > length(scanned_designs))
 				return TRUE
 			var/list/design = LAZYACCESS(scanned_designs, design_id)
+			if(istext(params["designName"]) && design["name"] != params["designName"])
+				to_chat(usr, span_warning("Список схем изменился, попробуйте снова!"))
+				return TRUE
 			if(!design["integrated_circuit"])
 				to_chat(usr, span_warning("Экспорт доступен только для схем!"))
 				return TRUE
@@ -519,6 +522,13 @@
 				"name" = design["name"],
 				"json" = design["dupe_data"],
 			)
+			return TRUE
+
+		if("export_clipboard_status")
+			if(text2num(params["ok"]))
+				balloon_alert(usr, "схема скопирована в буфер обмена")
+			else
+				balloon_alert(usr, "не удалось сохранить файл схемы!")
 			return TRUE
 
 		if("import_part")

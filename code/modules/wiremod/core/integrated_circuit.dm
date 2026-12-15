@@ -732,6 +732,13 @@ GLOBAL_LIST_EMPTY_TYPED(integrated_circuits, /obj/item/integrated_circuit)
 			ui.send_update(force = TRUE)
 			. = TRUE
 
+		if("export_clipboard_status")
+			if(text2num(params["ok"]))
+				balloon_alert(usr, "схема скопирована в буфер обмена")
+			else
+				balloon_alert(usr, "не удалось сохранить файл схемы!")
+			return TRUE
+
 		if("load_circuit_part")
 			if(locked && !check_rights_for(usr.client, R_VAREDIT))
 				balloon_alert(usr, "плата заблокирована!")
