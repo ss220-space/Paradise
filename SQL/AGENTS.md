@@ -9,7 +9,7 @@ The database is MariaDB/MySQL. A schema change touches all of these in one PR:
 1. `SQL/updates/<N>-<N+1>.sql`: the migration from the current version `N`. New migrations are `.sql` only; `tools/ci/generate_sql_scripts.py` treats `.py` files as a fixed historical exception.
 2. [`paradise_schema.sql`](paradise_schema.sql): the full schema, so a fresh install matches a migrated one.
 3. `SQL_VERSION` in [`code/__DEFINES/configuration.dm`](../code/__DEFINES/configuration.dm).
-4. `DB_VERSION` in [`config/example/dbconfig.txt`](../config/example/dbconfig.txt) and in [`tools/ci/dbconfig.txt`](../tools/ci/dbconfig.txt). The `sql_version` unit test fails when these differ from `SQL_VERSION`.
+4. `DB_VERSION` in [`config/dbconfig.txt`](../config/dbconfig.txt). The `sql_version` unit test fails when it differs from `SQL_VERSION`. CI loads [`tools/ci/dbconfig.txt`](../tools/ci/dbconfig.txt) as `config/overrides.txt`; it holds no `DB_VERSION`.
 
 [CI](../.github/workflows/run_unit_tests.yml) starts MySQL and validates the migration chain from version zero. It then recreates the test database from the full schema before running the server. Keep both paths in sync. [SQL validation script generator](../tools/ci/generate_sql_scripts.py)
 

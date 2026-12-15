@@ -57,6 +57,7 @@ GLOBAL_LIST_EMPTY(actionspeed_modification_cache)
 	actionspeed_mod = GLOB.actionspeed_modification_cache[modtype]
 	if(!actionspeed_mod)
 		actionspeed_mod = GLOB.actionspeed_modification_cache[modtype] = new modtype
+		actionspeed_mod.datum_flags |= DF_SHARED_INSTANCE
 	return actionspeed_mod
 
 ///Add a action speed modifier to a mob. If a variable subtype is passed in as the first argument, it will make a new datum. If ID conflicts, it will overwrite the old ID.
