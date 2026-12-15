@@ -65,6 +65,8 @@
 		"LastAdminCalledProc" = TRUE,
 		"LastAdminCalledTarget" = TRUE,
 		"LastAdminCalledTargetUID" = TRUE,
+		"admin_sql_retries" = TRUE,
+		"admin_sql_retry_timer" = TRUE,
 		"admin_states" = TRUE,
 		"banlist_savefile" = TRUE,
 		"geoip_ckey_updated" = TRUE,
