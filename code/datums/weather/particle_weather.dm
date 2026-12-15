@@ -18,7 +18,7 @@
 	/// Optimal severity the weather reaches at the peak of its main stage.
 	var/optimal_severity = 70
 	/// How often (in deciseconds) severity may change. Don't set this too low or it'll look jank.
-	var/severity_cooldown = 5 SECONDS
+	var/severity_cooldown = 2 SECONDS
 	/// Fraction of min_severity the telegraph starts at, so drops never stop spawning mid-storm.
 	var/severity_telegraph_floor = 0.2
 	var/particle_weather_alpha = 255
@@ -73,9 +73,7 @@
 	return ..()
 
 /datum/weather/particle/telegraph(list/weather_data)
-	. = ..()
-	if(!.)
-		return
+	..()
 	animate_severity(0)
 
 /datum/weather/particle/end()

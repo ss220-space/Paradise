@@ -769,6 +769,8 @@ GAME_VERB_DESC(/client, silence_current_midi, "Заглушить MIDI", "Заг
 
 	for(var/atom/movable/screen/plane_master/weather/weather_plate as anything in our_hud.get_true_plane_masters(WEATHER_PLANE))
 		weather_plate.update_state()
+	for(var/atom/movable/screen/plane_master/weather/particle/particle_plate as anything in our_hud.get_true_plane_masters(PARTICLE_WEATHER_PLANE))
+		particle_plate.update_state()
 	for(var/atom/movable/screen/plane_master/weather_glow/glow_plate as anything in our_hud.get_true_plane_masters(WEATHER_GLOW_PLANE))
 		glow_plate.update_state()
 

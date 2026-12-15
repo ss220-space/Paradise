@@ -40,6 +40,8 @@
 
 	immunity_type = TRAIT_SNOWSTORM_IMMUNE
 
+	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
+
 	weather_cooldown_upper = 20 MINUTES
 	weather_cooldown_lower = 10 MINUTES
 
@@ -50,11 +52,6 @@
 
 	var/snow_per_tick = 60
 
-/datum/weather/snow_storm/proc/update_eligible_areas()
-	var/list/eligible_areas = list()
-	for(var/z in impacted_z_levels)
-		eligible_areas += SSmapping.areas_in_z["[z]"]
-
 /datum/weather/snow_storm/telegraph()
 	. = ..()
 	affected_turfs_list = list()
@@ -63,8 +60,6 @@
 			if(!(T.z in impacted_z_levels))
 				continue
 			affected_turfs_list += T
-	if(.)
-		update_eligible_areas()
 
 /datum/weather/snow_storm/start()
 	GLOB.snowstorm_sounds.Cut() // it's passed by ref
@@ -73,6 +68,8 @@
 	return ..()
 
 /datum/weather/snow_storm/fire()
+	if(!length(affected_turfs_list))
+		return
 	for(var/i in 1 to snow_per_tick)
 		var/turf/turf = pick(affected_turfs_list)
 		var/turf_hotness = T0C

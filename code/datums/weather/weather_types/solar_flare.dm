@@ -17,6 +17,8 @@
 	protected_areas = list()
 	immunity_type = TRAIT_SOLARFLARE_IMMUNE
 
+	weather_flags = WEATHER_MOBS
+
 /datum/weather/solar_flare/start()
 	..()
 	// Solars produce 40x as much power. 240KW becomes 9.6MW. Enough to cause APCs to arc all over the station if >=2 solars are hotwired.
@@ -28,7 +30,8 @@
 		to_chat(target, span_warning("Солнечная вспышка сжигает вас! Ищите укрытие!"))
 
 /datum/weather/solar_flare/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	GLOB.minor_announcement.announce(
 		message = "Солнечная вспышка прошла.",

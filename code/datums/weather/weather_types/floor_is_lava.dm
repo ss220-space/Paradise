@@ -22,6 +22,8 @@
 	overlay_planes = list(FLOOR_PLANE)
 	immunity_type = TRAIT_LAVA_IMMUNE
 
+	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
+
 /datum/weather/floor_is_lava/can_weather_act_mob(mob/living/mob_to_check)
 	if(!mob_to_check.client) //Only sentient people are going along with it!
 		return FALSE

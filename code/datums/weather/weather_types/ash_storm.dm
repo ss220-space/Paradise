@@ -18,6 +18,8 @@
 	target_trait = ZTRAIT_ASHSTORM
 	particle_type = /particles/weather/ash_storm
 	emissive_type = /particles/weather/ash_storm/embers
+	/// Keep the tiled ash overlay faint so the particles and the glow layer carry the visual.
+	particle_weather_alpha = 100
 	immunity_type = TRAIT_ASHSTORM_IMMUNE
 
 	probability = 90
@@ -27,6 +29,23 @@
 	weather_flags = (WEATHER_MOBS | WEATHER_BAROMETER)
 	turf_thunder_chance = THUNDER_CHANCE_VERY_RARE
 	thunder_color = "#7a0000"
+
+	/// Fire loss per tick, split between body zones by their thermal protection weights.
+	var/fire_loss_per_tick = 4
+	/// Body zone -> share of the total damage. Shares sum to 1, matching THERMAL_PROTECTION_*.
+	var/static/list/thermal_protection_by_zone = list(
+		BODY_ZONE_HEAD = THERMAL_PROTECTION_HEAD,
+		BODY_ZONE_CHEST = THERMAL_PROTECTION_UPPER_TORSO,
+		BODY_ZONE_PRECISE_GROIN = THERMAL_PROTECTION_LOWER_TORSO,
+		BODY_ZONE_L_ARM = THERMAL_PROTECTION_ARM_LEFT,
+		BODY_ZONE_PRECISE_L_HAND = THERMAL_PROTECTION_HAND_LEFT,
+		BODY_ZONE_R_ARM = THERMAL_PROTECTION_ARM_RIGHT,
+		BODY_ZONE_PRECISE_R_HAND = THERMAL_PROTECTION_HAND_RIGHT,
+		BODY_ZONE_L_LEG = THERMAL_PROTECTION_LEG_LEFT,
+		BODY_ZONE_PRECISE_L_FOOT = THERMAL_PROTECTION_FOOT_LEFT,
+		BODY_ZONE_R_LEG = THERMAL_PROTECTION_LEG_RIGHT,
+		BODY_ZONE_PRECISE_R_FOOT = THERMAL_PROTECTION_FOOT_RIGHT,
+	)
 
 	var/list/weak_sounds = list()
 	var/list/strong_sounds = list()
@@ -38,7 +57,9 @@
 	return S.id == dockId
 
 /datum/weather/particle/ash_storm/telegraph()
-	for(var/area/impacted_area as anything in impacted_areas)
+	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
+		if(is_area_shuttle(impacted_area))
+			continue
 		if(impacted_area.outdoors)
 			weak_sounds[impacted_area] = /datum/looping_sound/weak_outside_ashstorm
 			strong_sounds[impacted_area] = /datum/looping_sound/active_outside_ashstorm
@@ -72,14 +93,29 @@
 
 /datum/weather/particle/ash_storm/recursive_weather_protection_check(atom/to_check)
 	. = ..()
-	if(. || !ishuman(to_check))
-		return
-	var/mob/living/carbon/human/human_to_check = to_check
-	if(human_to_check.get_main_thermal_protection() >= FIRE_IMMUNITY_MAX_TEMP_PROTECT)
+	if(.)
 		return TRUE
+	if(ishuman(to_check))
+		var/mob/living/carbon/human/human_to_check = to_check
+		if(human_to_check.get_main_thermal_protection() >= FIRE_IMMUNITY_MAX_TEMP_PROTECT)
+			return TRUE
+	else if(isborer(to_check))
+		var/mob/living/simple_animal/borer/borer = to_check
+		if(borer.host?.get_main_thermal_protection() >= FIRE_IMMUNITY_MAX_TEMP_PROTECT)
+			return TRUE
 
 /datum/weather/particle/ash_storm/weather_act_mob(mob/living/victim)
-	victim.adjustFireLoss(4)
+	// Only living humans benefit from zone armor; mindless roundstart corpses and non-humans take flat damage.
+	if(!ishuman(victim) || (!victim.mind && victim.stat == DEAD))
+		victim.adjustFireLoss(fire_loss_per_tick)
+		return ..()
+
+	var/mob/living/carbon/human/human_victim = victim
+	for(var/zone, protection_weight in thermal_protection_by_zone)
+		var/armor = min(human_victim.getarmor(zone, FIRE), 100)
+		var/damage = (1 - armor / 100) * protection_weight * fire_loss_per_tick
+		if(damage > 0)
+			human_victim.apply_damage(damage, BURN, zone)
 	return ..()
 
 //Emberfalls are the result of an ash storm passing by close to the playable area of lavaland. They have a 10% chance to trigger in place of an ash storm.
@@ -103,13 +139,13 @@
 	icon_state = list("chill_1" = 4, "chill_2" = 3, "chill_3" = 2)
 	position = generator(GEN_BOX, list(-510, -256, 0), list(400, 512, 0))
 	grow = list(-0.01, -0.01)
-	gravity_y_min = -12
-	gravity_y_max = -12
+	gravity_y_min = -4
+	gravity_y_max = -9
 	drift = generator(GEN_BOX, list(-1, -1, 0), list(1, 0, 0))
 	friction = 0.3
-	min_spawn = 20
-	max_spawn = 400
-	wind_strength = 16
+	min_spawn = 15
+	max_spawn = 220
+	wind_strength = 6
 	spin = generator(GEN_NUM, -5, 5, NORMAL_RAND)
 
 /particles/weather/ash_storm/embers
@@ -117,16 +153,18 @@
 	icon_state = list("dot" = 4, "cross" = 2, "curl" = 1)
 	fade = 2 SECONDS
 	fadein = 1 SECONDS
-	max_spawn = 250
-	min_spawn = 50
+	gravity_y_min = -1
+	gravity_y_max = -3
+	max_spawn = 110
+	min_spawn = 25
 	color = LIGHT_COLOR_FIRE
 
 /particles/weather/ash_storm/emberfall
-	min_spawn = 20
-	max_spawn = 200
-	wind_strength = 3
+	min_spawn = 30
+	max_spawn = 90
+	wind_strength = 2
 
 /particles/weather/ash_storm/embers/emberfall
 	min_spawn = 20
-	max_spawn = 200
-	wind_strength = 3
+	max_spawn = 50
+	wind_strength = 2

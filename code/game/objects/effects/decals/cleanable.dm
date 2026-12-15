@@ -15,6 +15,8 @@
 	var/washable_by_rain = TRUE
 	/// Internal guard: TRUE while fade_and_disappear() is playing, so SSweather skips this decal.
 	var/cleaning_animation = FALSE
+	/// Area this decal is bucketed under in SSweather.cleanables_by_area; kept in sync on move.
+	var/area/cleanable_area
 
 /obj/effect/decal/cleanable/Initialize(mapload)
 	. = ..()
@@ -39,10 +41,10 @@
 	if(our_turf && is_station_level(our_turf.z))
 		SSblackbox.record_feedback("tally", "station_mess_created", 1, name)
 
-	SSweather.cleanable_list += src
+	SSweather.register_cleanable(src)
 
 /obj/effect/decal/cleanable/Destroy()
-	SSweather.cleanable_list -= src
+	SSweather.unregister_cleanable(src)
 
 	var/turf/our_turf = get_turf(src)
 	if(our_turf && is_station_level(our_turf.z))
@@ -52,6 +54,11 @@
 		QUEUE_SMOOTH_NEIGHBORS(src)
 
 	return ..()
+
+/obj/effect/decal/cleanable/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	. = ..()
+	// Keep the SSweather area bucket in sync if the decal is moved (shuttle moves, admin edits).
+	SSweather.register_cleanable(src)
 
 /// Check if we should give up in favor of the pre-existing decal
 /obj/effect/decal/cleanable/proc/replace_decal(obj/effect/decal/cleanable/other)

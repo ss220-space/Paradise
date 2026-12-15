@@ -29,6 +29,8 @@
 
 	immunity_type = TRAIT_WEATHER_IMMUNE
 
+	weather_flags = WEATHER_INDOORS
+
 	self_fire = TRUE
 
 	var/list/affected_turfs_list
@@ -133,6 +135,8 @@
 		))
 
 /datum/weather/hell/fire()
+	if(!length(affected_turfs_list))
+		return
 	switch(pickweight(possible_modes))
 		if(LAVA_MODE)
 			prosses_turfs(PROC_REF(run_lava), TURF_LAVA_COUNT)

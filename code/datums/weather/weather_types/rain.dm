@@ -43,7 +43,9 @@
 	return GLOB.rain_sounds
 
 /datum/weather/particle/rain/telegraph()
-	for(var/area/impacted_area as anything in impacted_areas)
+	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
+		if(is_area_shuttle(impacted_area))
+			continue
 		if(impacted_area.outdoors)
 			weak_sounds[impacted_area] = /datum/looping_sound/weak_outside_rain
 			strong_sounds[impacted_area] = /datum/looping_sound/active_outside_rain

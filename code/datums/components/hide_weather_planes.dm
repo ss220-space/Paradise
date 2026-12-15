@@ -66,13 +66,32 @@
 
 /datum/component/hide_weather_planes/proc/new_hud_attached(datum/source, datum/hud/old_hud, datum/hud/new_hud)
 	SIGNAL_HANDLER
+	if(old_hud)
+		UnregisterSignal(old_hud, COMSIG_HUD_Z_CHANGED, PROC_REF(z_changed))
+		if(old_hud.mymob)
+			UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
 	attach_hud(new_hud)
 
 /datum/component/hide_weather_planes/proc/attach_hud(datum/hud/new_hud)
+	if(!new_hud)
+		return
 	RegisterSignal(new_hud, COMSIG_HUD_Z_CHANGED, PROC_REF(z_changed))
-	var/mob/eye = new_hud?.mymob?.client?.eye
+	if(new_hud.mymob)
+		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
+	var/mob/eye = new_hud.mymob?.client?.eye
 	var/turf/eye_location = get_turf(eye)
 	z_changed(new_hud, eye_location?.z)
+
+/// Re-evaluate visibility after a full HUD rebuild (login, ghost re-entry, HUD refresh).
+/datum/component/hide_weather_planes/proc/hud_refreshed(datum/source, datum/hud/refreshed)
+	SIGNAL_HANDLER
+	var/datum/plane_master_group/home = parent
+	var/mob/our_lad = home?.our_hud?.mymob
+	var/atom/perspective = our_lad?.client?.eye || our_lad
+	var/turf/viewing_from = get_turf(perspective)
+	if(!viewing_from)
+		return
+	z_changed(null, viewing_from.z)
 
 /datum/component/hide_weather_planes/proc/plane_master_deleted(atom/movable/screen/plane_master/source)
 	SIGNAL_HANDLER

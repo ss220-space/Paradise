@@ -17,6 +17,8 @@
 
 	immunity_type = TRAIT_WEATHER_IMMUNE
 
+	weather_flags = WEATHER_INDOORS
+
 	self_fire = TRUE
 	var/vents_per_tick = 15
 	var/list/affected_vents_list = list()
@@ -29,9 +31,6 @@
 		new_title = ANNOUNCE_BIOHAZARD_RU,
 		new_sound = 'sound/effects/siren-spooky.ogg'
 	)
-
-	if(!.)
-		return
 
 	for(var/obj/vent as anything in GLOB.all_vent_pumps)
 		var/area = get_area(vent)
@@ -50,7 +49,8 @@
 	affected_vents_list -= vents
 
 /datum/weather/xeno_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	if(!SSticker || !SSticker.mode)
 		return

@@ -231,16 +231,18 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 /atom/movable/screen/plane_master/rendering_plate/particle_weather/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
 	SIGNAL_HANDLER
 	if(old_hud)
-		UnregisterSignal(old_hud, COMSIG_HUD_Z_CHANGED, PROC_REF(update_state))
+		UnregisterSignal(old_hud, list(COMSIG_HUD_Z_CHANGED, COMSIG_HUD_EYE_CHANGED))
+		if(old_hud.mymob)
+			UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
 	if(new_hud)
 		RegisterSignal(new_hud, COMSIG_HUD_Z_CHANGED, PROC_REF(update_state))
 		RegisterSignal(new_hud, COMSIG_HUD_EYE_CHANGED, PROC_REF(update_state))
+		if(new_hud.mymob)
+			RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(update_state))
 	update_state()
 
 /atom/movable/screen/plane_master/rendering_plate/particle_weather/proc/update_state(datum/source)
 	SIGNAL_HANDLER
-	vis_contents.Cut()
-
 	var/mob/viewer = home?.our_hud?.mymob
 	if(!viewer)
 		return
@@ -249,6 +251,7 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 		return
 
 	if(!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER))
+		vis_contents.Cut()
 		return
 
 	if(!SSmapping.initialized || !length(SSweather.z_particles))
@@ -270,6 +273,10 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 	if(isnull(holders_by_plane))
 		return
 	var/obj/effect/abstract/weather_holder/z_level/holder = holders_by_plane[plane]
+
+	// Only replace the visible holder once a valid one is resolved, so a transient
+	// state (camera/login/ghost transfer) cannot blank the weather until a pref toggle.
+	vis_contents.Cut()
 	if(holder)
 		vis_contents += holder
 

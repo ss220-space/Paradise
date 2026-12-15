@@ -245,6 +245,16 @@
 			zs_without_trait += z
 	return zs_without_trait
 
+/// Returns every area on the impacted z levels, including indoor areas that the effects skip.
+/// Used for ambient sound playlists, which must cover shelters as well as the weather itself.
+/datum/weather/proc/get_areas_in_impacted_zlevels()
+	var/list/areas = list()
+	for(var/z in impacted_z_levels)
+		var/list/z_areas = SSmapping.areas_in_z["[z]"]
+		if(z_areas)
+			areas += z_areas
+	return areas
+
 /datum/weather/proc/handle_new_mob_sound_manager(datum/source, mob/the_mob)
 	SIGNAL_HANDLER
 

@@ -22,6 +22,8 @@
 
 	immunity_type = TRAIT_WEATHER_IMMUNE
 
+	weather_flags = WEATHER_INDOORS
+
 	self_fire = TRUE
 	var/turfs_per_tick = 40
 	var/list/affected_turfs_list = list()
@@ -35,8 +37,6 @@
 		new_sound = 'sound/effects/siren-spooky.ogg'
 	)
 
-	if(!.)
-		return
 	for(var/area/area as anything in impacted_areas)
 		for(var/turf/turf in area.get_turfs_from_all_zlevels())
 			if(is_space_or_openspace(turf) || turf.density)
@@ -44,6 +44,8 @@
 			affected_turfs_list += turf
 
 /datum/weather/web_storm/fire()
+	if(!length(affected_turfs_list))
+		return
 	var/list/turfs = list()
 	for(var/i = 1; i < turfs_per_tick; i++)
 		var/turf = pick(affected_turfs_list)
@@ -52,7 +54,8 @@
 	affected_turfs_list -= turfs
 
 /datum/weather/web_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	if(!SSticker || !SSticker.mode)
 		return

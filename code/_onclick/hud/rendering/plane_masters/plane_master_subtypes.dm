@@ -306,16 +306,32 @@
 // MARK: Weather
 /atom/movable/screen/plane_master/weather
 	name = "Weather"
-	documentation = "Holds the main tiling 32x32 sprites of weather."
+	documentation = "Holds the main tiling 32x32 sprites of weather. Used when the player has particle weather disabled."
 	plane = WEATHER_PLANE
 	start_hidden = TRUE
 	critical = PLANE_CRITICAL_DISPLAY
+	/// Whether this master carries the tile overlays meant for the particle weather pref.
+	var/particle_weather = FALSE
 
 /atom/movable/screen/plane_master/weather/set_home(datum/plane_master_group/home)
 	. = ..()
 	if(!.)
 		return
 	home.AddComponent(/datum/component/hide_weather_planes, src)
+	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
+	hud_changed(null, null, home.our_hud)
+
+/atom/movable/screen/plane_master/weather/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
+	SIGNAL_HANDLER
+	if(old_hud?.mymob)
+		UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
+	if(new_hud?.mymob)
+		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
+	update_state()
+
+/atom/movable/screen/plane_master/weather/proc/hud_refreshed(datum/source, datum/hud/refreshed)
+	SIGNAL_HANDLER
+	update_state()
 
 /atom/movable/screen/plane_master/weather/proc/update_state()
 	var/mob/mymob = home?.our_hud?.mymob
@@ -325,7 +341,9 @@
 	if(!viewer_client)
 		return
 
-	if(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER)
+	// The particle weather pref selects exactly one of the two weather planes.
+	var/wants_particle_weather = !!(viewer_client.prefs.toggles3 & PREFTOGGLE_3_PARTICLE_WEATHER)
+	if(wants_particle_weather != particle_weather)
 		disable_alpha()
 		return
 
@@ -335,6 +353,12 @@
 		enable_alpha()
 	else
 		disable_alpha()
+
+/atom/movable/screen/plane_master/weather/particle
+	name = "Particle Weather"
+	documentation = "Holds the main tiling 32x32 sprites of weather. Used when the player has particle weather enabled."
+	plane = PARTICLE_WEATHER_PLANE
+	particle_weather = TRUE
 
 /atom/movable/screen/plane_master/weather_mask
 	name = "Weather Mask"
@@ -366,6 +390,20 @@
 	if(!.)
 		return
 	home.AddComponent(/datum/component/hide_weather_planes, src)
+	RegisterSignal(home, COMSIG_GROUP_HUD_CHANGED, PROC_REF(hud_changed))
+	hud_changed(null, null, home.our_hud)
+
+/atom/movable/screen/plane_master/weather_glow/proc/hud_changed(datum/source, datum/hud/old_hud, datum/hud/new_hud)
+	SIGNAL_HANDLER
+	if(old_hud?.mymob)
+		UnregisterSignal(old_hud.mymob, COMSIG_MOB_HUD_REFRESHED)
+	if(new_hud?.mymob)
+		RegisterSignal(new_hud.mymob, COMSIG_MOB_HUD_REFRESHED, PROC_REF(hud_refreshed))
+	update_state()
+
+/atom/movable/screen/plane_master/weather_glow/proc/hud_refreshed(datum/source, datum/hud/refreshed)
+	SIGNAL_HANDLER
+	update_state()
 
 /// Per-client: glow_weather.dmi works only together with particles, hide when particle weather is OFF.
 /atom/movable/screen/plane_master/weather_glow/proc/update_state()

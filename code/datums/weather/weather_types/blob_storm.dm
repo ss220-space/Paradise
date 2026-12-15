@@ -24,6 +24,8 @@
 
 	immunity_type = TRAIT_BLOBSTORM_IMMUNE
 
+	weather_flags = (WEATHER_MOBS | WEATHER_INDOORS)
+
 /datum/weather/blob_storm/telegraph()
 	var/list/blobs = SSticker?.mode?.blobs[BLOB_GROUP_INFECTED] + SSticker?.mode?.blobs[BLOB_GROUP_OFFSPRINGS]
 	var/color
@@ -70,7 +72,8 @@
 	target.mind.add_antag_datum(blob_datum)
 
 /datum/weather/blob_storm/end()
-	if(..())
+	. = ..()
+	if(!.)
 		return
 	if(!SSticker || !SSticker.mode)
 		return

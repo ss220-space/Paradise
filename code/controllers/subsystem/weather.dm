@@ -15,9 +15,8 @@ SUBSYSTEM_DEF(weather)
 	var/list/next_hit_by_zlevel = list()
 	/// Alist of particle holder to display in the form z_level -> alist(plane -> holder)
 	var/alist/z_particles = alist()
-	/// All live cleanables on the map. Populated by /obj/effect/decal/cleanable/Initialize, pruned on Destroy.
-	/// Cleaning weathers iterate this list and progressively wash away decals in their impacted areas.
-	var/list/obj/effect/decal/cleanable/cleanable_list = list()
+	/// Live cleanables bucketed by the area they occupy, so cleaning weathers only visit their own areas.
+	var/alist/cleanables_by_area = alist()
 
 /datum/controller/subsystem/weather/get_metrics()
 	. = ..()
@@ -27,14 +26,26 @@ SUBSYSTEM_DEF(weather)
 
 /// Process active weather using a task-based system to prevent lag.
 /datum/controller/subsystem/weather/fire(resumed = FALSE)
+	if(!resumed)
+		for(var/datum/weather/weather_event as anything in processing)
+			if(istype(weather_event, /datum/weather/particle))
+				var/datum/weather/particle/particle_event = weather_event
+				particle_event.process_particles()
+
+			// Aesthetic weather is purely visual: no turf or mob effects, no fire().
+			if(weather_event.aesthetic)
+				continue
+
+			if(weather_event.cleaning && weather_event.stage == MAIN_STAGE)
+				clean_impacted_areas(weather_event)
+
+			if(weather_event.stage == MAIN_STAGE)
+				weather_event.fire()
+
 	// process active weather
 	for(var/datum/weather/weather_event as anything in processing)
-		if(!length(weather_event.subsystem_tasks))
+		if(!length(weather_event.subsystem_tasks) || weather_event.aesthetic)
 			continue
-
-		if(istype(weather_event, /datum/weather/particle))
-			var/datum/weather/particle/particle_event = weather_event
-			particle_event.process_particles()
 
 		if(weather_event.stage != MAIN_STAGE)
 			continue
@@ -81,33 +92,6 @@ SUBSYSTEM_DEF(weather)
 			resumed = FALSE
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
-	// Progressive cleanable removal for active cleaning weathers
-	if(length(cleanable_list))
-		var/list/datum/weather/cleaning_weathers = null
-		for(var/datum/weather/W in processing)
-			if(W.cleaning && W.stage == MAIN_STAGE)
-				LAZYADD(cleaning_weathers, W)
-
-		if(cleaning_weathers)
-			for(var/obj/effect/decal/cleanable/cleanable as anything in cleanable_list)
-				if(QDELETED(cleanable))
-					cleanable_list -= cleanable
-					continue
-				if(cleanable.cleaning_animation || !cleanable.washable_by_rain)
-					continue
-				var/turf/cleanable_turf = get_turf(cleanable)
-				if(!cleanable_turf)
-					continue
-
-				for(var/datum/weather/W in cleaning_weathers)
-					if(!(cleanable_turf.z in W.impacted_z_levels))
-						continue
-					if(!(get_area(cleanable_turf) in W.impacted_areas))
-						continue
-					if(prob(W.clean_chance))
-						cleanable.fade_and_disappear()
-						break
-
 	// start random weather on relevant levels
 	for(var/z in eligible_zlevels)
 		var/possible_weather = eligible_zlevels[z]
@@ -116,6 +100,46 @@ SUBSYSTEM_DEF(weather)
 		eligible_zlevels -= z
 		var/randTime = rand(5 MINUTES, 10 MINUTES)
 		next_hit_by_zlevel["[z]"] = addtimer(CALLBACK(src, PROC_REF(make_eligible), z, possible_weather), randTime + initial(weather_event.weather_duration_upper), TIMER_UNIQUE|TIMER_STOPPABLE)
+
+/// Washes decals in the weather's impacted areas. Visits only those area buckets, never the whole world.
+/datum/controller/subsystem/weather/proc/clean_impacted_areas(datum/weather/weather_event)
+	for(var/area/impacted_area as anything in weather_event.impacted_areas)
+		var/list/area_cleanables = cleanables_by_area[impacted_area]
+		if(!length(area_cleanables))
+			continue
+
+		for(var/obj/effect/decal/cleanable/cleanable as anything in area_cleanables)
+			if(QDELETED(cleanable) || cleanable.cleaning_animation || !cleanable.washable_by_rain)
+				continue
+			// A single area can span several z levels, so keep the per-z filter.
+			if(!(cleanable.z in weather_event.impacted_z_levels))
+				continue
+			if(prob(weather_event.clean_chance))
+				cleanable.fade_and_disappear()
+
+/// Buckets a cleanable under its current area, moving it out of the previous bucket first.
+/datum/controller/subsystem/weather/proc/register_cleanable(obj/effect/decal/cleanable/cleanable)
+	var/turf/cleanable_turf = get_turf(cleanable)
+	var/area/new_area = cleanable_turf?.loc
+	if(new_area == cleanable.cleanable_area)
+		return
+	unregister_cleanable(cleanable)
+	if(isnull(new_area))
+		return
+	cleanable.cleanable_area = new_area
+	LAZYADD(cleanables_by_area[new_area], cleanable)
+
+/// Removes a cleanable from the area bucket it was registered in.
+/datum/controller/subsystem/weather/proc/unregister_cleanable(obj/effect/decal/cleanable/cleanable)
+	var/area/old_area = cleanable.cleanable_area
+	if(isnull(old_area))
+		return
+	var/list/area_cleanables = cleanables_by_area[old_area]
+	if(area_cleanables)
+		area_cleanables -= cleanable
+		if(!length(area_cleanables))
+			cleanables_by_area -= old_area
+	cleanable.cleanable_area = null
 
 /datum/controller/subsystem/weather/Initialize()
 	generate_holders(1, world.maxz)
