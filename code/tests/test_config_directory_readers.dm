@@ -21,6 +21,7 @@
 		return
 	check_readers()
 	check_local_copies()
+	check_ruin_blacklists()
 
 /// Fails unless the lists loaded at boot match the files in the config directory.
 /datum/unit_test/config_directory_readers/proc/check_boot_loaded()
@@ -51,6 +52,12 @@
 		"local/isp_blacklist.local.txt" = "",
 		"local/isp_whitelist.txt" = "Tracked whitelisted ISP",
 		"local/tos.local.txt" = "Local TOS",
+		"full/spaceRuinBlacklist.txt" = "_maps/test/space_ruin.dmm",
+		"full/lavaRuinBlacklist.txt" = "# a comment\n_maps/test/lava_ruin.dmm",
+		"local/spaceRuinBlacklist.txt" = "_maps/test/tracked_space_ruin.dmm",
+		"local/spaceRuinBlacklist.local.txt" = "",
+		"local/lavaRuinBlacklist.txt" = "_maps/test/tracked_lava_ruin.dmm",
+		"local/lavaRuinBlacklist.local.txt" = "",
 	)
 	for(var/path in files)
 		var/target = "[CONFIG_DIRECTORY_TEST_DIR][path]"
@@ -99,6 +106,15 @@
 	fdel("[local_dir]/motd.local.txt")
 	world.load_motd()
 	TEST_ASSERT_EQUAL(GLOB.join_motd, "Tracked MOTD", "The tracked MOTD was not read again after motd.local.txt was removed")
+
+/// Fails unless the ruin blacklist joins both files of a folder, and is an empty list when both are missing or both `.local.txt` copies are empty (ruin loading calls Find() on it).
+/datum/unit_test/config_directory_readers/proc/check_ruin_blacklists()
+	var/list/banned = load_ruin_blacklist("[CONFIG_DIRECTORY_TEST_DIR]full")
+	TEST_ASSERT_EQUAL(jointext(banned, "|"), "_maps/test/space_ruin.dmm|_maps/test/lava_ruin.dmm", "The ruin blacklist did not join both files")
+	banned = load_ruin_blacklist("[CONFIG_DIRECTORY_TEST_DIR]local")
+	TEST_ASSERT(islist(banned) && !length(banned), "Empty .local.txt copies of both ruin blacklists did not give an empty list")
+	banned = load_ruin_blacklist("[CONFIG_DIRECTORY_TEST_DIR]missing")
+	TEST_ASSERT(islist(banned) && !length(banned), "Missing ruin blacklists did not give an empty list")
 
 /// Puts back `config.directory` and every global the test overwrote.
 /datum/unit_test/config_directory_readers/proc/restore()

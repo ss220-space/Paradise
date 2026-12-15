@@ -28,6 +28,7 @@
 /datum/unit_test/config_value_parity/Run()
 	check_apply_value_string()
 	check_apply_value_ticklag()
+	check_collect_locked_include()
 	var/list/failures = list()
 	var/checked = 0
 	var/list/default_checked = list()
@@ -78,18 +79,35 @@
 	if(length(failures))
 		TEST_FAIL("[length(failures)] tracked config line(s) break the default rule:\n[jointext(failures, "\n")]")
 
-/// Adds `filename` and the files its `$include` lines name, in load order, to `files`. `overrides.txt` is untracked and left out.
-/datum/unit_test/config_value_parity/proc/collect_files(filename, list/files)
+/// Adds `filename` and the files its `$include` lines name (locked `@$include` too, as the loader reads it), in load order, to `files`.
+/// `overrides.txt` is untracked and left out. `directory` defaults to `config.directory`.
+/datum/unit_test/config_value_parity/proc/collect_files(filename, list/files, directory)
+	if(isnull(directory))
+		directory = config.directory
 	if((filename in files) || filename == "overrides.txt")
 		return
 	files += filename
-	for(var/line in world.file2list("[config.directory]/[filename]"))
+	for(var/line in world.file2list("[directory]/[filename]"))
 		line = trim(line)
+		if(length(line) && line[1] == "@")
+			line = copytext(line, 2)
 		if(lowertext(copytext(line, 1, 10)) != "$include ")
 			continue
 		var/include_file = config.resolve_include_path(trim(copytext(line, 10)), filename)
-		if(include_file && fexists("[config.directory]/[include_file]"))
-			collect_files(include_file, files)
+		if(include_file && fexists("[directory]/[include_file]"))
+			collect_files(include_file, files, directory)
+
+/// Fails unless `collect_files()` follows a locked `@$include` line and the include nested under it.
+/datum/unit_test/config_value_parity/proc/check_collect_locked_include()
+	var/fixture_dir = "data/unit_test_config_parity"
+	fdel("[fixture_dir]/")
+	rustlib_file_write("@$include b.txt", "[fixture_dir]/a.txt")
+	rustlib_file_write("$include c.txt", "[fixture_dir]/b.txt")
+	rustlib_file_write("", "[fixture_dir]/c.txt")
+	var/list/files = list()
+	collect_files("a.txt", files, fixture_dir)
+	fdel("[fixture_dir]/")
+	TEST_ASSERT_EQUAL(jointext(files, "|"), "a.txt|b.txt|c.txt", "A locked @$include line or a nested include was not followed")
 
 /**
  * Splits a trimmed, non-empty config line the way the loader does.
