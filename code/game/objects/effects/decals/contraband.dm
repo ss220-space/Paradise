@@ -1103,6 +1103,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/official/fruit_bowl, 32, 
 	desc = "Без труда не выловишь карпа из космоса. Ассистентка готова к упорному труду для достижения цели!"
 	icon_state = "hardwork"
 
+/obj/structure/sign/poster/joker
+	name = "Шутничёк"
+	desc = "Это плакат клоуна в очках, выполненный в основном из цветов чёрного и красного тона, используя в некоторых местах белый цвет"
+	icon_state = "joker"
+
 // MARK: Secret posters
 
 /obj/structure/sign/poster/secret
