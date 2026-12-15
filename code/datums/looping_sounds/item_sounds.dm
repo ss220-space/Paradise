@@ -31,3 +31,9 @@
 	ignore_walls = FALSE
 	reserve_random_channel = TRUE
 	use_sound_tokens = TRUE
+
+/datum/looping_sound/fpv_drone
+	mid_sounds = list('sound/items/drone_fly.ogg' = 1)
+	mid_length = 5 SECONDS
+	volume = 40
+	use_sound_tokens = TRUE

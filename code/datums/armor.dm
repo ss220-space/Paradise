@@ -9,6 +9,7 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	. = cached_armor_cache[armor_id]
 	if(!.)
 		var/datum/armor/new_armor = new (melee, bullet, laser, energy, bomb, bio, fire, acid, magic)
+		new_armor.datum_flags |= DF_SHARED_INSTANCE
 		cached_armor_cache[armor_id] = new_armor
 		. = new_armor
 
@@ -16,6 +17,7 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	var/list/armor_cache = list()
 	for(var/datum/armor/armor_type as anything in subtypesof(/datum/armor))
 		armor_type = new armor_type
+		armor_type.datum_flags |= DF_SHARED_INSTANCE
 		armor_cache[armor_type.type] = armor_type
 	return armor_cache
 
@@ -38,6 +40,30 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	if(obj_armor && !((obj_armor.type in GLOB.armor_by_type) || (obj_armor.tag in GLOB.armor_cache)))
 		qdel(obj_armor)
 	src.armor = ispath(armor) ? get_armor_by_type(armor) : armor
+
+/**
+ * Gives this object the armor rated as in `armorlist`, without changing the shared armor datum other objects hold.
+ *
+ * Arguments:
+ * * armorlist - rating key (`MELEE`, `BIO` and the rest, as in `/datum/armor/proc/getList()`) to value; a missing key keeps the current value
+ *
+ * Returns TRUE when the armor was set, FALSE when this object is being deleted.
+ */
+/obj/proc/set_armor_from_list(list/armorlist)
+	if(QDELETED(src))
+		return FALSE
+	set_armor(armor.setRating(
+		melee_value = armorlist[MELEE],
+		bullet_value = armorlist[BULLET],
+		laser_value = armorlist[LASER],
+		energy_value = armorlist[ENERGY],
+		bomb_value = armorlist[BOMB],
+		bio_value = armorlist[BIO],
+		fire_value = armorlist[FIRE],
+		acid_value = armorlist[ACID],
+		magic_value = armorlist[MAGIC]
+	))
+	return TRUE
 
 /datum/armor
 	var/melee
@@ -109,7 +135,9 @@ GLOBAL_LIST_EMPTY(armor_cache)
 	if(var_name == NAMEOF(src, tag))
 		return FALSE
 	. = ..()
-	tag = ARMORID // update tag in case armor values were edited
+	if(.)
+		// The tag names the ratings: set_armor() and Destroy() look it up in GLOB.armor_cache.
+		tag = ARMORID
 
 /// Checks if any of the armor values are non-zero, so this technically also counts negative armor!
 /datum/armor/proc/has_any_armor()

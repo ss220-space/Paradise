@@ -501,12 +501,6 @@
 	if(!dna)
 		dna = new()
 
-/mob/living/carbon/proc/getDNA()
-	return dna
-
-/mob/living/carbon/proc/setDNA(datum/dna/newDNA)
-	dna = newDNA
-
 /mob/living/carbon/can_ventcrawl(obj/machinery/atmospherics/ventcrawl_target, provide_feedback = TRUE, entering = FALSE)
 	. = ..()
 	if(!. || !entering)
@@ -789,7 +783,7 @@
 	for(var/mod in breakouttime_modifiers)
 		breakout_time *= mod
 
-	var/is_processed = LAZYACCESS(do_afters, src)
+	var/is_processed = DOING_INTERACTION(src, DO_AFTER_CANCEL_KEY(src, 1))
 
 	if(is_processed)
 		visible_message(

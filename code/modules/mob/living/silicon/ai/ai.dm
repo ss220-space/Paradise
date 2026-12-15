@@ -54,6 +54,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	var/mutable_appearance/portrait_appearance
 	var/list/network = list("SS13","Telecomms","Research Outpost","Mining Outpost")
 	var/obj/machinery/camera/current = null
+	/// Associative list of weakrefs to cameras in range of the AI eye, used for the red indicator light
+	var/list/datum/weakref/watched_cameras = list()
 	var/list/connected_robots = list()
 	var/aiRestorePowerRoutine = POWER_RESTORATION_OFF
 	//var/list/laws = list()
@@ -179,6 +181,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	announcer = new(config_type = /datum/announcement_configuration/ai)
 	announcer.author = name
 
+	RegisterSignals(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED), PROC_REF(on_cameranet_camera_update))
+
 	var/list/possibleNames = GLOB.ai_names
 
 	var/pickedName = null
@@ -259,6 +263,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	update_appearance()
 
 /mob/living/silicon/ai/Destroy()
+	clear_watched_cameras()
+	UnregisterSignal(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED))
 	GLOB.ai_list -= src
 	GLOB.shuttle_caller_list -= src
 	SSshuttle.autoEvac()
@@ -793,6 +799,22 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, botcall, "Диспетчер роб�
 
 	return TRUE
 
+/mob/living/silicon/ai/proc/update_watched_cameras()
+	if(stat == DEAD || !client || client.eye != eyeobj)
+		clear_watched_cameras()
+		return
+
+	sync_camera_watchers(src, watched_cameras, GLOB.cameranet.get_cameras_in_view(eyeobj, AI_CAMERA_WATCH_RANGE))
+
+/mob/living/silicon/ai/proc/clear_watched_cameras()
+	sync_camera_watchers(src, watched_cameras, list())
+
+/// Refreshes the watched cameras when one is added to, removed from or moved within the cameranet.
+/mob/living/silicon/ai/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/camera)
+	SIGNAL_HANDLER
+
+	update_watched_cameras()
+
 //Replaces /mob/living/silicon/ai/verb/change_network() in ai.dm & camera.dm
 //Adds in /mob/living/silicon/ai/proc/ai_network_change() instead
 //Addition by Mord_Sith to define AI's network change ability
@@ -854,24 +876,21 @@ GAME_VERB_PROC(/mob/living/silicon/ai, ai_statuschange, "Статус ИИ", VER
 	if(check_unable())
 		return
 
-	for(var/obj/machinery/ai_status_display/display as anything in GLOB.ai_displays) //change status
+	set_ai_status_displays(emote)
+
+/**
+ * Shows an emotion on every AI status display, and the Friend Computer face on every status display when chosen.
+ *
+ * Arguments:
+ * * emote - the emotion name from the AI status verb's list.
+ */
+/proc/set_ai_status_displays(emote)
+	for(var/obj/machinery/ai_status_display/display as anything in GLOB.ai_displays)
 		display.emotion = emote
-		display.update_icon(UPDATE_OVERLAYS)
+		display.update_icon()
 
-	for(var/obj/machinery/machine in SSmachines.get_by_type(/obj/machinery)) //change status
-		if(istype(machine, /obj/machinery/ai_status_display))
-			var/obj/machinery/ai_status_display/display = machine
-			display.emotion = emote
-			display.update_icon()
-
-		//if Friend Computer, change ALL displays
-		else if(istype(machine, /obj/machinery/status_display))
-
-			var/obj/machinery/status_display/display = machine
-			if(emote=="Friend Computer")
-				display.friendc = TRUE
-			else
-				display.friendc = FALSE
+	for(var/obj/machinery/status_display/display as anything in SSmachines.get_by_type(/obj/machinery/status_display))
+		display.friendc = (emote == "Friend Computer")
 
 //I am the icon meister. Bow fefore me.	//>fefore
 GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_hologram_change, "Сменить голограмму", "Change the default hologram available to AI to something else.", VERB_CATEGORY_AICOMMANDS)
@@ -1072,7 +1091,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, change_arrival_message, "Сообщ�
 	for(var/datum/camerachunk/chunk as anything in eyeobj.visibleCameraChunks)
 		for(var/z_key in chunk.cameras)
 			for(var/obj/machinery/camera/camera as anything in chunk.cameras[z_key])
-				if(!camera.can_use() || get_dist(camera, eyeobj) > 7 || !camera.internal_light)
+				if(!camera.can_use() || get_dist(camera, eyeobj) > AI_CAMERA_WATCH_RANGE || !camera.internal_light)
 					continue
 				visible |= camera
 

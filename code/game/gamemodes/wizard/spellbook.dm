@@ -3,14 +3,16 @@
 // MARK: BLOCK 1.1: SPELLBOOK BASE & PROCS
 
 /datum/spellbook_entry
-	var/name = "Entry Name"
+	var/name = "Название"
 	var/is_ragin_restricted = FALSE // FALSE if this is buyable on ragin mages, TRUE if it's not.
 	var/desc = ""
-	var/category = "Атакующие"
+	var/category = SPELLBOOK_CATEGORY_OFFENSIVE
 	var/cost = 2
 	var/refundable = TRUE
 	var/spell_type = /datum/action/cooldown/spell
 	var/datum/action/cooldown/spell/spell = null //Since spellbooks can be used by only one person anyway we can track the actual spell
+	/// English name used for blackbox statistics when `name` is localized.
+	var/feedback_name = null
 	var/buy_word = "Выучить"
 	var/limit //used to prevent a spellbook_entry from being bought more than X times with one wizard spellbook
 
@@ -29,17 +31,17 @@
 	for(var/datum/action/cooldown/spell/aspell in user.mind.spell_list)
 		if(initial(newspell.name) == initial(aspell.name)) // Not using directly in case it was learned from one spellbook then upgraded in another
 			if(aspell.spell_level >= aspell.spell_max_level)
-				to_chat(user, span_warning("This spell cannot be improved further."))
+				to_chat(user, span_warning("Это заклинание уже нельзя улучшить."))
 				return FALSE
 			else
 				aspell.level_spell()
 				if(aspell.spell_level >= aspell.spell_max_level)
-					to_chat(user, span_notice("This spell cannot be strengthened any further."))
+					to_chat(user, span_notice("Это заклинание уже нельзя усилить."))
 				return TRUE
 	//No same spell found - just learn it
-	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, name)
+	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, feedback_name || newspell.english_name || name)
 	user.mind.AddSpell(newspell)
-	to_chat(user, span_notice("You have learned [newspell.name]."))
+	to_chat(user, span_notice("Вы изучили \"[newspell.name]\"."))
 	return TRUE
 
 /datum/spellbook_entry/proc/CanRefund(mob/living/carbon/human/user, obj/item/spellbook/book)
@@ -55,7 +57,7 @@
 /datum/spellbook_entry/proc/Refund(mob/living/carbon/human/user, obj/item/spellbook/book)//return point value or -1 for failure
 	var/area/centcom/wizard_station/A = locate()
 	if(!(user in A.contents))
-		to_chat(user, span_warning("You can only refund spells at the wizard lair."))
+		to_chat(user, span_warning("Вернуть заклинания можно только в логове мага."))
 		return -1
 	if(!spell) //This happens when the spell's source is from another spellbook, from loadouts, or adminery, this create a new template temporary spell
 		spell = new spell_type()
@@ -74,10 +76,10 @@
 		spell = new spell_type()
 	var/dat =""
 	dat += "<b>[name]</b>"
-	dat += " Cooldown:[spell.cooldown_time/10]"
-	dat += " Cost:[cost]<br>"
+	dat += " Перезарядка:[spell.cooldown_time/10] секунд[DECL_U_Y_0(spell.cooldown_time/10)]"
+	dat += " Стоимость:[cost] очк[DECL_O_A_OV(cost)]<br>"
 	dat += "<i>[spell.desc][desc]</i><br>"
-	dat += "[(spell.spell_requirements & SPELL_REQUIRES_WIZARD_GARB)?"Needs wizard garb":"Can be cast without wizard garb"]<br>"
+	dat += "[(spell.spell_requirements & SPELL_REQUIRES_WIZARD_GARB)?"Нужна мантия мага":"Можно колдовать без мантии"]<br>"
 	return dat
 
 
@@ -85,241 +87,232 @@
 
 // --- Offensive ---
 /datum/spellbook_entry/blind
-	name = "Blind"
+	name = "Слепота"
 	spell_type = /datum/action/cooldown/spell/aoe/blind
-	category = "Offensive"
 	cost = 1
 
 /datum/spellbook_entry/lightningbolt
-	name = "Tesla Blast"
+	name = "Удар молнии"
 	spell_type = /datum/action/cooldown/spell/charged/beam/tesla
-	category = "Offensive"
 	cost = 1
 
 /datum/spellbook_entry/cluwne
-	name = "Curse of the Cluwne"
+	name = "Проклятие клувни"
 	spell_type = /datum/action/cooldown/spell/touch/cluwne
-	category = "Offensive"
 
 /datum/spellbook_entry/banana_touch
-	name = "Banana Touch"
+	name = "Банановое касание"
 	spell_type = /datum/action/cooldown/spell/touch/banana_touch
 	cost = 1
 
 /datum/spellbook_entry/mime_malaise
-	name = "Mime Malaise"
+	name = "Мимическое недомогание"
 	spell_type = /datum/action/cooldown/spell/touch/mime_malaise
 	cost = 1
 
 /datum/spellbook_entry/horseman
-	name = "Curse of the Horseman"
+	name = "Проклятие лошадиноголового"
 	spell_type = /datum/action/cooldown/spell/pointed/horsemask
-	category = "Offensive"
 
 /datum/spellbook_entry/disintegrate
-	name = "Disintegrate"
+	name = "Дезинтегрирование"
 	spell_type = /datum/action/cooldown/spell/touch/disintegrate
-	category = "Offensive"
 
 /datum/spellbook_entry/fireball
-	name = "Fireball"
+	name = "Огненный шар"
 	spell_type = /datum/action/cooldown/spell/pointed/projectile/fireball
-	category = "Offensive"
 
 /datum/spellbook_entry/fleshtostone
-	name = "Flesh to Stone"
+	name = "Плоть в камень"
 	spell_type = /datum/action/cooldown/spell/touch/flesh_to_stone
-	category = "Offensive"
 
 /datum/spellbook_entry/mutate
-	name = "Mutate"
+	name = "Мутация"
 	spell_type = /datum/action/cooldown/spell/mutate
-	category = "Offensive"
 
 /datum/spellbook_entry/rod_form
-	name = "Rod Form"
+	name = "Форма прута"
 	spell_type = /datum/action/cooldown/spell/rod_form
-	category = "Offensive"
 
 /datum/spellbook_entry/infinite_guns
-	name = "Lesser Summon Guns"
+	name = "Слабый призыв оружия"
 	spell_type = /datum/action/cooldown/spell/conjure_item/infinity_guns
-	category = "Offensive"
 
 /datum/spellbook_entry/goliath_tentacles
-	name = "Summon Tentacles"
+	name = "Призыв щупалец"
 	spell_type = /datum/action/cooldown/spell/pointed/goliath_tentacles
-	category = "Offensive"
 	cost = 1
 
 /datum/spellbook_entry/legion_skulls
-	name = "Summon Skulls"
+	name = "Призыв черепов"
 	spell_type = /datum/action/cooldown/spell/conjure/legion_skulls
-	category = "Offensive"
 	cost = 1
 
 /datum/spellbook_entry/goliath_dash
-	name = "Goliath Dash"
+	name = "Рывок голиафа"
 	spell_type = /datum/action/cooldown/spell/pointed/goliath_dash
-	category = "Offensive"
 	cost = 1
 
 /datum/spellbook_entry/watchers_look
-	name = "Watcher's Look"
+	name = "Взгляд наблюдателя"
 	spell_type = /datum/action/cooldown/spell/pointed/projectile/watchers_look
-	category = "Offensive"
 	cost = 1
 
 // --- Defensive ---
 /datum/spellbook_entry/disabletech
-	name = "Disable Tech"
+	name = "Отключение технологий"
 	spell_type = /datum/action/cooldown/spell/emplosion/disable_tech
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/forcewall
-	name = "Force Wall"
+	name = "Силовой барьер"
 	spell_type = /datum/action/cooldown/spell/forcewall
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/greaterforcewall
-	name = "Greater Force Wall"
+	name = "Великий силовой барьер"
 	spell_type = /datum/action/cooldown/spell/forcewall/greater
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/rathens
-	name = "Rathen's Secret"
+	name = "Секрет Ратена"
 	spell_type = /datum/action/cooldown/spell/aoe/rathens_secret
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
 /datum/spellbook_entry/repulse
-	name = "Repulse"
+	name = "Отталкивание"
 	spell_type = /datum/action/cooldown/spell/aoe/repulse
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/smoke
-	name = "Smoke"
+	name = "Дым"
 	spell_type = /datum/action/cooldown/spell/smoke
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	cost = 1
 
 /datum/spellbook_entry/lichdom
-	name = "Bind Soul"
+	name = "Связь души"
 	spell_type = /datum/action/cooldown/spell/lichdom
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/magicm
-	name = "Magic Missile"
+	name = "Магические снаряды"
 	spell_type = /datum/action/cooldown/spell/aoe/magic_missile
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
 /datum/spellbook_entry/timestop
-	name = "Time Stop"
+	name = "Остановка времени"
+	feedback_name = "Time Stop"
 	spell_type = /datum/action/cooldown/spell/conjure/timestop
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
 /datum/spellbook_entry/sacred_flame
-	name = "Sacred Flame and Fire Immunity"
+	name = "Священное пламя и иммунитет к огню"
+	feedback_name = "Sacred Flame and Fire Immunity"
 	spell_type = /datum/action/cooldown/spell/aoe/sacred_flame
 	cost = 1
-	category = "Defensive"
+	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
 /datum/spellbook_entry/sacred_flame/LearnSpell(mob/living/carbon/human/user, obj/item/spellbook/book, datum/action/cooldown/spell/newspell)
-	to_chat(user, span_notice("You feel fireproof."))
+	to_chat(user, span_notice("Вы чувствуете себя огнеупорн[GEND_YM_OI_YM_YMI(user)]."))
 	ADD_TRAIT(user, TRAIT_RESIST_HEAT, MAGIC_TRAIT)
 	return ..()
 
 /datum/spellbook_entry/sacred_flame/Refund(mob/living/carbon/human/user, obj/item/spellbook/book)
-	to_chat(user, span_warning("You no longer feel fireproof."))
+	to_chat(user, span_warning("Вы больше не чувствуете себя огнеупорн[GEND_YM_OI_YM_YMI(user)]."))
 	REMOVE_TRAIT(user, TRAIT_RESIST_HEAT, MAGIC_TRAIT)
 	return ..()
 
 // --- Mobility ---
 /datum/spellbook_entry/knock
-	name = "Knock"
+	name = "Стук"
 	spell_type = /datum/action/cooldown/spell/aoe/knock
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 	cost = 1
 
 /datum/spellbook_entry/greaterknock
-	name = "Greater Knock"
+	name = "Великий стук"
 	spell_type = /datum/action/cooldown/spell/greater_knock
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 	refundable = 0 //global effect on cast
 
 /datum/spellbook_entry/blink
-	name = "Blink"
+	name = "Прыжок"
 	spell_type = /datum/action/cooldown/spell/teleport/radius_turf/blink
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/jaunt
-	name = "Ethereal Jaunt"
+	name = "Эфирный прыжок"
 	spell_type = /datum/action/cooldown/spell/jaunt/ethereal_jaunt
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/spacetime_dist
-	name = "Spacetime Distortion"
+	name = "Искажение пространства-времени"
 	spell_type = /datum/action/cooldown/spell/aoe/spacetime_dist
 	cost = 1 //Better defence than greater forcewall (maybe) but good luck hitting anyone, so 1 point.
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/mindswap
-	name = "Mindswap"
+	name = "Подмена сознания"
+	feedback_name = "Mindswap"
 	spell_type = /datum/action/cooldown/spell/pointed/mindswap
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/teleport
-	name = "Teleport"
+	name = "Телепортация"
 	spell_type = /datum/action/cooldown/spell/teleport/area_teleport/wizard
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 
 /datum/spellbook_entry/nullspace_box
 	name = "Призыв блюспейс коробки"
 	spell_type = /datum/action/cooldown/spell/nullbox
 	cost = 1
-	category = "Mobility"
+	category = SPELLBOOK_CATEGORY_MOBILITY
 
 // --- Assistance ---
 /datum/spellbook_entry/shapeshift
-	name = "Shapechange"
+	name = "Изменение формы"
 	spell_type = /datum/action/cooldown/spell/shapeshift/animal_form
-	category = "Assistance"
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
 /datum/spellbook_entry/charge
-	name = "Charge"
+	name = "Заряд"
 	spell_type = /datum/action/cooldown/spell/charge
-	category = "Assistance"
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
 	cost = 1
 
 /datum/spellbook_entry/summonitem
-	name = "Summon Item"
+	name = "Мгновенные призывы"
+	feedback_name = "Summon Item"
 	spell_type = /datum/action/cooldown/spell/summon_item
-	category = "Assistance"
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
 	cost = 1
 
 /datum/spellbook_entry/noclothes
-	name = "Remove Clothes Requirement"
+	name = "Без одежды"
+	feedback_name = "Remove Clothes Requirement"
 	spell_type = /datum/action/cooldown/spell/no_clothes
-	category = "Assistance"
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
 /datum/spellbook_entry/healtouch
-	name = "Healing Touch"
+	name = "Целебное касание"
 	spell_type = /datum/action/cooldown/spell/touch/healtouch
-	category = "Assistance"
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
 	cost = 1
 
 
 // MARK: BLOCK 1.3: RITUALS & EVENTS
 
 /datum/spellbook_entry/summon
-	name = "Summon Stuff"
-	category = "Rituals"
+	name = "Призыв"
+	category = SPELLBOOK_CATEGORY_RITUALS
 	refundable = FALSE
-	buy_word = "Cast"
+	buy_word = "Прочесть"
 	var/active = FALSE
 
 /datum/spellbook_entry/summon/CanBuy(mob/living/carbon/human/user, obj/item/spellbook/book)
@@ -329,60 +322,63 @@
 	var/dat =""
 	dat += "<b>[name]</b>"
 	if(cost>0)
-		dat += " Cost:[cost]<br>"
+		dat += " Стоимость:[cost] очк[DECL_O_A_OV(cost)]<br>"
 	else
-		dat += " No Cost<br>"
+		dat += " Бесплатно<br>"
 	dat += "<i>[desc]</i><br>"
 	if(active)
-		dat += "<b>Already cast!</b><br>"
+		dat += "<b>Уже произнесено!</b><br>"
 	return dat
 
 /datum/spellbook_entry/summon/ghosts
-	name = "Summon Ghosts"
-	desc = "Spook the crew out by making them see dead people. Be warned, ghosts are capricious and occasionally vindicative, and some will use their incredibly minor abilities to frustrate you."
+	name = "Призыв призраков"
+	feedback_name = "Summon Ghosts"
+	desc = "Напугайте экипаж, заставив их увидеть мёртвых. Учтите: призраки капризны и порой злопамятны, а некоторые используют свои крайне скромные способности, чтобы досадить вам."
 	cost = 0
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/summon/ghosts/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
 	new /datum/event/wizard/ghost()
 	active = TRUE
-	to_chat(user, span_notice("You have cast summon ghosts!"))
+	to_chat(user, span_notice("Вы призвали призраков!"))
 	playsound(get_turf(user), 'sound/effects/ghost2.ogg', 50, TRUE)
 	return TRUE
 
 /datum/spellbook_entry/summon/guns
-	name = "Summon Guns"
-	desc = "Nothing could possibly go wrong with arming a crew of lunatics just itching for an excuse to kill you. There is a good chance that they will shoot each other first."
+	name = "Призыв оружия"
+	feedback_name = "Summon Guns"
+	desc = "Ничего не может пойти не так, если вооружить экипаж безумцев, только и ждущих повода убить вас. Велика вероятность, что они сначала перестреляют друг друга."
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/summon/guns/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
-	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, name)
+	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, feedback_name || name)
 	rightandwrong(SUMMON_GUNS, user, 10)
 	active = TRUE
 	playsound(get_turf(user), 'sound/magic/castsummon.ogg', 50, TRUE)
-	to_chat(user, span_notice("You have cast summon guns!"))
+	to_chat(user, span_notice("Вы призвали оружие!"))
 	return TRUE
 
 /datum/spellbook_entry/summon/magic
-	name = "Summon Magic"
-	desc = "Share the wonders of magic with the crew and show them why they aren't to be trusted with it at the same time."
+	name = "Призыв заклинаний"
+	feedback_name = "Summon Magic"
+	desc = "Поделитесь чудесами магии с экипажем и одновременно покажите, почему им нельзя её доверять."
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/summon/magic/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
-	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, name)
+	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, feedback_name || name)
 	rightandwrong(SUMMON_MAGIC, user, 10)
 	active = TRUE
 	playsound(get_turf(user), 'sound/magic/castsummon.ogg', 50, TRUE)
-	to_chat(user, span_notice("You have cast summon magic!"))
+	to_chat(user, span_notice("Вы призвали магию!"))
 	return TRUE
 
 
 // MARK: BLOCK 1.4: MAGICAL ITEMS
 
 /datum/spellbook_entry/item
-	name = "Buy Item"
+	name = "Купить предмет"
 	refundable = 0
-	buy_word = "Summon"
+	buy_word = "Призвать"
 	var/spawn_on_floor = FALSE
 	var/item_path = null
 
@@ -391,28 +387,30 @@
 		user.put_in_hands(new item_path)
 	else
 		new item_path(user.loc)
-	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, name)
+	SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, feedback_name || name)
 	return TRUE
 
 /datum/spellbook_entry/item/GetInfo()
 	var/dat =""
 	dat += "<b>[name]</b>"
-	dat += " Cost:[cost]<br>"
+	dat += " Стоимость:[cost] очк[DECL_O_A_OV(cost)]<br>"
 	dat += "<i>[desc]</i><br>"
 	return dat
 
 // --- Artefacts ---
 /datum/spellbook_entry/item/necrostone
-	name = "A Necromantic Stone"
-	desc = "A Necromantic stone is able to resurrect three dead individuals as skeletal thralls for you to command."
+	name = "Некромантический камень"
+	feedback_name = "A Necromantic Stone"
+	desc = "Некромантический камень способен воскресить трёх мёртвых как скелетов-прислужников, которыми вы сможете командовать."
 	item_path = /obj/item/necromantic_stone
-	category = "Artefacts"
+	category = SPELLBOOK_CATEGORY_ARTEFACTS
 
 /datum/spellbook_entry/item/scryingorb
-	name = "Scrying Orb"
-	desc = "An incandescent orb of crackling energy, using it will allow you to ghost while alive, allowing you to spy upon the station with ease. In addition, buying it will permanently grant you x-ray vision."
+	name = "Всевидящая сфера"
+	feedback_name = "Scrying Orb"
+	desc = "Раскалённая сфера потрескивающей энергии. Если использовать её, вы сможете становиться призраком — это позволит вам без труда шпионить за станцией. Кроме того, покупка сферы навсегда даёт вам рентгеновское зрение."
 	item_path = /obj/item/scrying
-	category = "Artefacts"
+	category = SPELLBOOK_CATEGORY_ARTEFACTS
 
 /datum/spellbook_entry/item/scryingorb/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
 	if(..())
@@ -420,14 +418,15 @@
 			ADD_TRAIT(user, TRAIT_XRAY_VISION, MAGIC_TRAIT)
 			ADD_TRAIT(user, TRAIT_NIGHT_VISION, MAGIC_TRAIT)
 			user.update_sight()
-			to_chat(user, span_notice("The walls suddenly disappear."))
+			to_chat(user, span_notice("Стены внезапно исчезают."))
 	return TRUE
 
 /datum/spellbook_entry/item/soulstones
-	name = "Six Soul Stone Shards and the spell Artificer"
-	desc = "Soul Stone Shards are ancient tools capable of capturing and harnessing the spirits of the dead and dying. The spell Artificer allows you to create arcane machines for the captured souls to pilot."
+	name = "Шесть осколков камня души и заклинание \"Создатель\""
+	feedback_name = "Six Soul Stone Shards and the spell Artificer"
+	desc = "Осколки камня души — древние инструменты, способные захватывать и использовать души мёртвых и умирающих. Заклинание \"Создатель\" позволяет создавать тайные машины, которыми управляют пойманные души."
 	item_path = /obj/item/storage/belt/soulstone/full
-	category = "Artefacts"
+	category = SPELLBOOK_CATEGORY_ARTEFACTS
 
 /datum/spellbook_entry/item/soulstones/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
 	. = ..()
@@ -436,250 +435,277 @@
 	return .
 
 /datum/spellbook_entry/item/wands
-	name = "Wand Assortment"
-	desc = "A collection of wands that allow for a wide variety of utility. Wands do not recharge, so be conservative in use. Comes in a handy belt."
+	name = "Набор жезлов"
+	feedback_name = "Wand Assortment"
+	desc = "Коллекция жезлов на все случаи жизни. Жезлы не перезаряжаются, поэтому расходуйте их расчётливо. Поставляется в удобном поясе."
 	item_path = /obj/item/storage/belt/wands/full
-	category = "Artefacts"
+	category = SPELLBOOK_CATEGORY_ARTEFACTS
 
 // --- Spell books ---
 /datum/spellbook_entry/item/kit_spell_book
-	name = "Kit random spell book"
-	desc = " Kit random spell book! Gives you 4 books at once for the price of 4 books? Or more expensive!"
+	name = "Набор случайных книг заклинаний"
+	feedback_name = "Kit random spell book"
+	desc = "Набор случайных книг заклинаний! Даёт четыре книги сразу по цене четырёх книг? Или дороже!"
 	item_path = /obj/item/storage/box/wizard/kit_spell_book
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 4
 
 /datum/spellbook_entry/item/fireball_spell_book
-	name = "Fireball spell book"
-	desc = "Teaches the fireball spell."
+	name = "Книга заклинаний \"Огненный шар\""
+	feedback_name = "Fireball spell book"
+	desc = "Обучает заклинанию \"Огненный шар\"."
 	item_path = /obj/item/spellbook/oneuse/fireball
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 
 /datum/spellbook_entry/item/smoke_spell_book
-	name = "Smoke spell book"
-	desc = "Teaches the smoke spell."
+	name = "Книга заклинаний \"Дым\""
+	feedback_name = "Smoke spell book"
+	desc = "Обучает заклинанию \"Дым\"."
 	item_path = /obj/item/spellbook/oneuse/smoke
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/blind_spell_book
-	name = "Blind spell book"
-	desc = "Teaches the blind spell."
+	name = "Книга заклинаний \"Слепота\""
+	feedback_name = "Blind spell book"
+	desc = "Обучает заклинанию \"Слепота\"."
 	item_path = /obj/item/spellbook/oneuse/blind
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/mindswap_spell_book
-	name = "Mindswap spell book"
-	desc = "Teaches the mindswap spell."
+	name = "Книга заклинаний \"Подмена сознания\""
+	feedback_name = "Mindswap spell book"
+	desc = "Обучает заклинанию \"Подмена сознания\"."
 	item_path = /obj/item/spellbook/oneuse/mindswap
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 
 /datum/spellbook_entry/item/forcewall_spell_book
-	name = "Forcewall spell book"
-	desc = "Teaches the forcewall spell."
+	name = "Книга заклинаний \"Силовой барьер\""
+	feedback_name = "Forcewall spell book"
+	desc = "Обучает заклинанию \"Силовой барьер\"."
 	item_path = /obj/item/spellbook/oneuse/forcewall
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/knock_spell_book
-	name = "Knock spell book"
-	desc = "Teaches the knock spell."
+	name = "Книга заклинаний \"Стук\""
+	feedback_name = "Knock spell book"
+	desc = "Обучает заклинанию \"Стук\"."
 	item_path = /obj/item/spellbook/oneuse/knock
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/horsemask_spell_book
-	name = "Horsemask spell book"
-	desc = "Teaches the horsemask spell."
+	name = "Книга заклинаний \"Проклятие лошадиноголового\""
+	feedback_name = "Horsemask spell book"
+	desc = "Обучает заклинанию \"Проклятие лошадиноголового\"."
 	item_path = /obj/item/spellbook/oneuse/horsemask
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 
 /datum/spellbook_entry/item/charge_spell_book
-	name = "Charge spell book"
-	desc = "Teaches the charge spell."
+	name = "Книга заклинаний \"Заряд\""
+	feedback_name = "Charge spell book"
+	desc = "Обучает заклинанию \"Заряд\"."
 	item_path = /obj/item/spellbook/oneuse/charge
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/summonitem_spell_book
-	name = "Summon item spell book"
-	desc = "Teaches the summon item spell."
+	name = "Книга заклинаний \"Мгновенные призывы\""
+	feedback_name = "Summon item spell book"
+	desc = "Обучает заклинанию \"Мгновенные призывы\"."
 	item_path = /obj/item/spellbook/oneuse/summonitem
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/sacredflame_spell_book
-	name = "Sacred flame spell book"
-	desc = "Teaches the sacred flame spell."
+	name = "Книга заклинаний \"Священное пламя\""
+	feedback_name = "Sacred flame spell book"
+	desc = "Обучает заклинанию \"Священное пламя\"."
 	item_path = /obj/item/spellbook/oneuse/sacredflame
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/goliath_dash_spell_book
-	name = "Goliath dash spell book"
-	desc = "Teaches the goliath dash spell."
+	name = "Книга заклинаний \"Рывок голиафа\""
+	feedback_name = "Goliath dash spell book"
+	desc = "Обучает заклинанию \"Рывок голиафа\"."
 	item_path = /obj/item/spellbook/oneuse/goliath_dash
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 /datum/spellbook_entry/item/watchers_look_spell_book
-	name = "Watchers look spell book"
-	desc = "Teaches the watchers look spell."
+	name = "Книга заклинаний \"Взгляд наблюдателя\""
+	feedback_name = "Watchers look spell book"
+	desc = "Обучает заклинанию \"Взгляд наблюдателя\"."
 	item_path = /obj/item/spellbook/oneuse/watchers_look
-	category = "Spell books"
+	category = SPELLBOOK_CATEGORY_SPELL_BOOKS
 	cost = 1
 
 // --- Weapons and Armors ---
 /datum/spellbook_entry/item/battlemage
-	name = "Battlemage Armour"
-	desc = "An ensorceled suit of armour, protected by a powerful shield. The shield can completely negate sixteen attacks before being permanently depleted. Despite appearance it is NOT spaceproof."
+	name = "Броня боевого мага"
+	feedback_name = "Battlemage Armour"
+	desc = "Зачарованная броня, защищённая мощным щитом. Щит полностью поглощает шестнадцать атак, после чего навсегда истощается. Несмотря на внешний вид, броня НЕ защищает от космоса."
 	item_path = /obj/item/storage/box/wizard/hardsuit
 	limit = 1
-	category = "Weapons and Armors"
+	category = SPELLBOOK_CATEGORY_WEAPONS
 
 /datum/spellbook_entry/item/battlemage_charge
-	name = "Battlemage Armour Charges"
-	desc = "A powerful defensive rune, it will grant eight additional charges to a suit of battlemage armour."
+	name = "Заряды брони боевого мага"
+	feedback_name = "Battlemage Armour Charges"
+	desc = "Мощная защитная руна, дающая броне боевого мага восемь дополнительных зарядов."
 	item_path = /obj/item/storage/box/wizard/recharge
-	category = "Weapons and Armors"
+	category = SPELLBOOK_CATEGORY_WEAPONS
 	cost = 1
 
 /datum/spellbook_entry/item/mjolnir
-	name = "Mjolnir"
-	desc = "A mighty hammer on loan from Thor, God of Thunder. It crackles with barely contained power."
+	name = "Мьёльнир"
+	feedback_name = "Mjolnir"
+	desc = "Могучий молот, одолженный у Тора, бога грома. Он потрескивает едва сдерживаемой силой."
 	item_path = /obj/item/twohanded/mjollnir
-	category = "Weapons and Armors"
+	category = SPELLBOOK_CATEGORY_WEAPONS
 
 /datum/spellbook_entry/item/singularity_hammer
-	name = "Singularity Hammer"
-	desc = "A hammer that creates an intensely powerful field of gravity where it strikes, pulling everthing nearby to the point of impact."
+	name = "Молот сингулярности"
+	feedback_name = "Singularity Hammer"
+	desc = "Молот, создающий в точке удара чрезвычайно мощное гравитационное поле, притягивающее всё поблизости к месту удара."
 	item_path = /obj/item/twohanded/singularityhammer
-	category = "Weapons and Armors"
+	category = SPELLBOOK_CATEGORY_WEAPONS
 
 /datum/spellbook_entry/item/spellblade
-	name = "Spellblade"
-	desc = "A deadly combination of laziness and bloodlust, this blade allows the user to dismember their enemies without all the hard work of actually swinging the sword."
+	name = "Клинок заклинателя"
+	feedback_name = "Spellblade"
+	desc = "Смертоносное сочетание лени и жажды крови: этот клинок позволяет расчленять врагов без утомительных взмахов мечом."
 	item_path = /obj/item/gun/magic/staff/spellblade
-	category = "Weapons and Armors"
+	category = SPELLBOOK_CATEGORY_WEAPONS
 
 // --- Staves ---
 /datum/spellbook_entry/item/staffdoor
-	name = "Staff of Door Creation"
-	desc = "A particular staff that can mold solid metal into ornate wooden doors. Useful for getting around in the absence of other transportation. Does not work on glass."
+	name = "Посох создания дверей"
+	feedback_name = "Staff of Door Creation"
+	desc = "Особый посох, превращающий твёрдый металл в изящные деревянные двери. Полезен для передвижения без иных средств. Не работает со стеклом."
 	item_path = /obj/item/gun/magic/staff/door
-	category = "Staves"
+	category = SPELLBOOK_CATEGORY_STAVES
 	cost = 1
 
 /datum/spellbook_entry/item/staffhealing
-	name = "Staff of Healing"
-	desc = "An altruistic staff that can heal the lame and raise the dead."
+	name = "Посох исцеления"
+	feedback_name = "Staff of Healing"
+	desc = "Альтруистичный посох, способный исцелять хромых и поднимать мёртвых."
 	item_path = /obj/item/gun/magic/staff/healing
-	category = "Staves"
+	category = SPELLBOOK_CATEGORY_STAVES
 	cost = 1
 
 /datum/spellbook_entry/item/staffslipping
-	name = "Staff of Slipping"
-	desc = "A staff that shoots magical bananas. These bananas will either slip or stun the target when hit. Surprisingly reliable!"
+	name = "Посох скольжения"
+	feedback_name = "Staff of Slipping"
+	desc = "Посох, стреляющий магическими бананами. При попадании бананы либо подскальзывают цель, либо оглушают её. Удивительно надёжно!"
 	item_path = /obj/item/gun/magic/staff/slipping
-	category = "Staves"
+	category = SPELLBOOK_CATEGORY_STAVES
 	cost = 1
 
 /datum/spellbook_entry/item/staffanimation
-	name = "Staff of Animation"
-	desc = "An arcane staff capable of shooting bolts of eldritch energy which cause inanimate objects to come to life. This magic doesn't affect machines."
+	name = "Посох оживления"
+	feedback_name = "Staff of Animation"
+	desc = "Тайный посох, стреляющий сгустками потусторонней энергии, оживляющей неодушевлённые предметы. Магия не действует на машины."
 	item_path = /obj/item/gun/magic/staff/animate
-	category = "Staves"
+	category = SPELLBOOK_CATEGORY_STAVES
 
 /datum/spellbook_entry/item/staffchange
-	name = "Staff of Change"
-	desc = "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself."
+	name = "Посох изменений"
+	feedback_name = "Staff of Change"
+	desc = "Артефакт, извергающий сгустки переливающейся энергии, заставляющей цель менять свою форму."
 	item_path = /obj/item/gun/magic/staff/change
-	category = "Staves"
+	category = SPELLBOOK_CATEGORY_STAVES
 	is_ragin_restricted = TRUE
 
 /datum/spellbook_entry/item/staffchaos
-	name = "Staff of Chaos"
-	desc = "A caprious tool that can fire all sorts of magic without any rhyme or reason. Using it on people you care about is not recommended."
+	name = "Посох хаоса"
+	feedback_name = "Staff of Chaos"
+	desc = "Своенравный инструмент, способный выпускать любую магию без всякой логики. Применять его к близким людям не рекомендуется."
 	item_path = /obj/item/gun/magic/staff/chaos
-	category = "Staves"
+	category = SPELLBOOK_CATEGORY_STAVES
 
 // --- Summons ---
 /datum/spellbook_entry/item/oozebottle
-	name = "Bottle of Ooze"
-	desc = "A bottle of magically infused ooze, which will awake an all-consuming Morph, capable of cunningly disguising itself as any object it comes in contact with and even casting some very basic spells. Be careful though, as Morph diet includes Wizards."
+	name = "Бутылка слизи"
+	feedback_name = "Bottle of Ooze"
+	desc = "Бутылка с магически насыщенной слизью, пробуждающая всепоглощающего морфа, способного хитро маскироваться под любой предмет, с которым соприкасается, и даже применять простейшие заклинания. Осторожно: рацион морфа включает магов."
 	item_path = /obj/item/antag_spawner/morph
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 	limit = 3
 	cost = 1
 
 /datum/spellbook_entry/item/hugbottle
-	name = "Bottle of Tickles"
-	desc = "A bottle of magically infused fun, the smell of which will \
-		attract adorable extradimensional beings when broken. These beings \
-		are similar to slaughter demons, but are a little weaker and they do not permamently \
-		kill their victims, instead putting them in an extradimensional hugspace, \
-		to be released on the demon's death. Chaotic, but not ultimately \
-		damaging. The crew's reaction to the other hand could be very \
-		destructive."
+	name = "Бутылка щекотки"
+	feedback_name = "Bottle of Tickles"
+	desc = "Бутылка магически насыщенного веселья, запах которой при разбитии привлечёт милых межпространственных существ. Они похожи на демонов резни, но немного слабее и не убивают жертв навсегда, а помещают их в межпространственное обнимательное измерение, откуда освобождают после смерти демона. Хаотично, но в конечном счёте не смертельно. Реакция экипажа, впрочем, может быть очень разрушительной."
 	item_path = /obj/item/antag_spawner/slaughter_demon/laughter
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 	limit = 3
 	cost = 1 // Non-destructive; it's just a jape, sibling!
 
 /datum/spellbook_entry/item/bloodbottle
-	name = "Bottle of Blood"
-	desc = "A bottle of magically infused blood, the smell of which will attract extradimensional beings when broken. Be careful though, the kinds of creatures summoned by blood magic are indiscriminate in their killing, and you yourself may become a victim."
+	name = "Бутылка крови"
+	feedback_name = "Bottle of Blood"
+	desc = "Бутылка магически насыщенной крови, запах которой при разбитии привлечёт межпространственных существ. Осторожно: существа, призванные магией крови, убивают без разбора, и вы сами можете стать жертвой."
 	item_path = /obj/item/antag_spawner/slaughter_demon
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 	limit = 3
 
 /datum/spellbook_entry/item/shadowbottle
-	name = "Bottle of Shadows"
-	desc = "A bottle of pure darkness, the smell of which will attract extradimensional beings when broken. Be careful though, the kinds of creatures summoned from the shadows are indiscriminate in their killing, and you yourself may become a victim."
+	name = "Бутылка теней"
+	feedback_name = "Bottle of Shadows"
+	desc = "Бутылка чистой тьмы, запах которой при разбитии привлечёт межпространственных существ. Осторожно: существа, призванные из теней, убивают без разбора, и вы сами можете стать жертвой."
 	item_path = /obj/item/antag_spawner/slaughter_demon/shadow
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 	limit = 3
 	cost = 1 //Unless you blackout the station this ain't going to do much, wizard doesn't get NV, still dies easily to a group of 2 and it doesn't eat bodies.
 
 /datum/spellbook_entry/item/pulsedemonbottle
-	name = "Living Lightbulb"
-	desc = "A magically sealed lightbulb confining some manner of electricity based creature. Beware, these creatures are indiscriminate in their shocking antics, and you yourself may become a victim."
+	name = "Живая лампочка"
+	feedback_name = "Living Lightbulb"
+	desc = "Магически запечатанная лампочка, удерживающая существо из электричества. Осторожно: эти существа бьют током без разбора, и вы сами можете стать жертвой."
 	item_path = /obj/item/antag_spawner/pulse_demon
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 	limit = 3
 	cost = 1 //Needs station power to live. Also can kill the wizard trivially in maints (get shock protection).
 
 /datum/spellbook_entry/item/mayhembottle
-	name = "Mayhem in a Bottle"
-	desc = "A magically infused bottle of blood, the scent of which will drive anyone nearby into a murderous frenzy."
+	name = "Безумие в бутылке"
+	feedback_name = "Mayhem in a Bottle"
+	desc = "Бутылка магически насыщенной крови, запах которой ввергает всех поблизости в убийственную ярость."
 	item_path = /obj/item/mayhem
-	category = "Artefacts"
+	category = SPELLBOOK_CATEGORY_ARTEFACTS
 	limit = 1
 
 /datum/spellbook_entry/item/contract
-	name = "Contract of Apprenticeship"
-	desc = "A magical contract binding an apprentice wizard to your service, using it will summon them to your side."
+	name = "Контракт подмастерья"
+	feedback_name = "Contract of Apprenticeship"
+	desc = "Магический контракт, привязывающий мага-ученика к вашей службе. Использование призовёт его к вам."
 	item_path = /obj/item/contract/apprentice
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 
 /datum/spellbook_entry/item/tarotdeck
-	name = "Guardian Deck"
-	desc = "A deck of guardian tarot cards, capable of binding a personal guardian to your body. There are multiple types of guardian available, but all of them will transfer some amount of damage to you. \
-	It would be wise to avoid buying these with anything capable of causing you to swap bodies with others."
+	name = "Колода хранителей"
+	feedback_name = "Guardian Deck"
+	desc = "Колода карт таро хранителей, способная привязать личного хранителя к вашему телу. Существует несколько видов хранителей, но все они переносят часть урона на вас. \
+	Не стоит покупать её вместе с чем-либо, что может поменять ваше тело с чужим."
 	item_path = /obj/item/guardiancreator
-	category = "Summons"
+	category = SPELLBOOK_CATEGORY_SUMMONS
 	limit = 1
 
 
 // MARK: BLOCK 1.5: LOADOUTS
 
 /datum/spellbook_entry/loadout
-	name = "Standard Loadout"
+	name = "Стандартный набор"
 	cost = 10
-	category = "Standard"
+	category = SPELLBOOK_CATEGORY_STANDARD
 	refundable = FALSE
-	buy_word = "Summon"
+	buy_word = "Призвать"
 	var/list/items_path = list()
 	var/list/spells_path = list()
 	var/destroy_spellbook = FALSE //Destroy the spellbook when bought, for loadouts containing non-standard items/spells, otherwise wiz can refund spells
@@ -689,22 +715,22 @@
 	var/dat = ""
 	dat += "<b>[name]</b>"
 	if(cost > 0)
-		dat += " Cost:[cost]<br>"
+		dat += " Стоимость:[cost] очк[DECL_O_A_OV(cost)]<br>"
 	else
-		dat += " No Cost<br>"
+		dat += " Бесплатно<br>"
 	dat += "<i>[desc]</i><br>"
 	return dat
 
 /datum/spellbook_entry/loadout/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)
 	if(destroy_spellbook)
-		var/response = tgui_alert(user, "The [src] loadout cannot be refunded once bought. Are you sure this is what you want?", "No refunds!", list("No", "Yes"))
-		if(response != "Yes")
+		var/response = tgui_alert(user, "Набор \"[name]\" нельзя вернуть после покупки. Вы уверены, что хотите именно его?", "Возврата не будет!", list("Нет", "Да"))
+		if(response != "Да")
 			return FALSE
-		to_chat(user, span_notice("[book] crumbles to ashes as you acquire its knowledge."))
+		to_chat(user, span_notice("[DECLENT_RU_CAP(book, NOMINATIVE)] рассыпается в прах, когда вы получаете заключённые в ней знания."))
 		qdel(book)
 	else if(length(items_path))
-		var/response = tgui_alert(user, "The [src] loadout contains items that will not be refundable if bought. Are you sure this is what you want?", "No refunds!", list("No", "Yes"))
-		if(response != "Yes")
+		var/response = tgui_alert(user, "В наборе \"[name]\" есть предметы, которые нельзя будет вернуть после покупки. Вы уверены, что хотите приобрести набор?", "Возврата не будет!", list("Нет", "Да"))
+		if(response != "Да")
 			return FALSE
 	if(length(items_path))
 		var/obj/item/storage/box/wizard/B = new(src)
@@ -742,10 +768,10 @@
 	var/mob/living/carbon/human/owner
 	var/list/datum/spellbook_entry/entries = list()
 	var/list/categories = list()
-	var/static/list/main_categories = list("Spells", "Magical Items", "Loadouts")
-	var/static/list/spell_categories = list("Offensive", "Defensive", "Mobility", "Assistance", "Rituals")
-	var/static/list/item_categories = list("Artefacts", "Spell books", "Weapons and Armors", "Staves", "Summons")
-	var/static/list/loadout_categories = list("Standard", "Unique")
+	var/static/list/main_categories = list(SPELLBOOK_MAIN_CATEGORY_SPELLS, SPELLBOOK_MAIN_CATEGORY_ITEMS, SPELLBOOK_MAIN_CATEGORY_LOADOUTS)
+	var/static/list/spell_categories = list(SPELLBOOK_CATEGORY_OFFENSIVE, SPELLBOOK_CATEGORY_DEFENSIVE, SPELLBOOK_CATEGORY_MOBILITY, SPELLBOOK_CATEGORY_ASSISTANCE, SPELLBOOK_CATEGORY_RITUALS)
+	var/static/list/item_categories = list(SPELLBOOK_CATEGORY_ARTEFACTS, SPELLBOOK_CATEGORY_SPELL_BOOKS, SPELLBOOK_CATEGORY_WEAPONS, SPELLBOOK_CATEGORY_STAVES, SPELLBOOK_CATEGORY_SUMMONS)
+	var/static/list/loadout_categories = list(SPELLBOOK_CATEGORY_STANDARD, SPELLBOOK_CATEGORY_UNIQUE)
 
 /obj/item/spellbook/get_ru_names()
 	return alist(
@@ -777,12 +803,12 @@
 /obj/item/spellbook/magic_charge_act(mob/user)
 	. = RECHARGE_SUCCESSFUL|RECHARGE_BURNOUT
 
-	to_chat(user, span_caution("Glowing red letters appear on the front cover..."))
-	to_chat(user, span_warning(pick("NICE TRY BUT NO!", \
-				"CLEVER BUT NOT CLEVER ENOUGH!", \
-				"SUCH FLAGRANT CHEESING IS WHY WE ACCEPTED YOUR APPLICATION!", \
-				"CUTE!", \
-				"YOU DIDN'T THINK IT'D BE THAT EASY, DID YOU?")))
+	to_chat(user, span_caution("На обложке проступают светящиеся красные буквы..."))
+	to_chat(user, span_warning(pick("ХОРОШАЯ ПОПЫТКА, НО НЕТ!", \
+				"УМНО, НО НЕДОСТАТОЧНО УМНО!", \
+				"ИМЕННО ИЗ-ЗА ТАКОЙ НАГЛОЙ ХИТРОСТИ МЫ И ПРИНЯЛИ ВАШУ ЗАЯВКУ!", \
+				"МИЛО!", \
+				"ВЫ ЖЕ НЕ ДУМАЛИ, ЧТО ВСЁ БУДЕТ ТАК ПРОСТО?")))
 
 
 // MARK: BLOCK 2.2: ITEM/SPELL REFUND
@@ -795,9 +821,9 @@
 		add_fingerprint(user)
 		var/obj/item/contract/apprentice/contract = I
 		if(contract.used)
-			to_chat(user, span_warning("The contract has been used, you can't get your points back now!"))
+			to_chat(user, span_warning("Контракт уже использован, вернуть очки не получится!"))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You feed the contract back into the spellbook, refunding your points."))
+		to_chat(user, span_notice("Вы вкладываете контракт обратно в книгу заклинаний, возвращая свои очки."))
 		uses += 2
 		qdel(I)
 		return ATTACK_CHAIN_BLOCKED_ALL
@@ -806,9 +832,9 @@
 		add_fingerprint(user)
 		var/obj/item/guardiancreator/guardian = I
 		if(guardian.used)
-			to_chat(user, span_warning("The deck of tarot cards has been used, you can't get your points back now!"))
+			to_chat(user, span_warning("Колода карт таро уже использована, вернуть очки не получится!"))
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You feed the deck of tarot cards back into the spellbook, refunding your points.<"))
+		to_chat(user, span_notice("Вы вкладываете колоду карт таро обратно в книгу заклинаний, возвращая свои очки."))
 		uses += 2
 		for(var/datum/spellbook_entry/item/tarotdeck/deck in entries)
 			if(!isnull(deck.limit))
@@ -818,7 +844,7 @@
 
 	if(istype(I, /obj/item/antag_spawner/slaughter_demon))
 		add_fingerprint(user)
-		to_chat(user, span_notice("On second thought, maybe summoning a demon is a bad idea. You refund your points."))
+		to_chat(user, span_notice("Поразмыслив, вы решаете, что призывать демона — плохая идея. Очки возвращены."))
 		switch(I.type)
 			if(/obj/item/antag_spawner/slaughter_demon/laughter)
 				uses += 1
@@ -840,7 +866,7 @@
 
 	if(istype(I, /obj/item/antag_spawner/morph))
 		add_fingerprint(user)
-		to_chat(user, span_notice("On second thought, maybe awakening a morph is a bad idea. You refund your points."))
+		to_chat(user, span_notice("Поразмыслив, вы решаете, что будить морфа — плохая идея. Очки возвращены."))
 		uses += 1
 		for(var/datum/spellbook_entry/item/oozebottle/bottle in entries)
 			if(!isnull(bottle.limit))
@@ -852,11 +878,11 @@
 
 /obj/item/spellbook/attack_self(mob/user as mob)
 	if(!owner)
-		to_chat(user, span_notice("You bind the spellbook to yourself."))
+		to_chat(user, span_notice("Вы привязываете книгу заклинаний к себе."))
 		owner = user
 		return
 	if(user != owner)
-		to_chat(user, span_warning("The [name] does not recognize you as it's owner and refuses to open!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не признаёт вас своим владельцем и отказывается открываться!"))
 		return
 
 	ui_interact(user)
@@ -925,7 +951,7 @@
 		return
 
 	if(user.mind && user.mind.special_role == SPECIAL_ROLE_WIZARD_APPRENTICE)
-		to_chat(user, span_warning("If you got caught sneaking a peak from your teacher's spellbook, you'd likely be expelled from the Wizard Academy. Better not."))
+		to_chat(user, span_warning("Если вас поймают за подглядыванием в книгу заклинаний наставника, вас, скорее всего, исключат из Академии магии. Лучше не надо."))
 		return
 
 	switch(action)
@@ -1077,7 +1103,7 @@
 /obj/item/spellbook/oneuse/mindswap
 	spell_type = /datum/action/cooldown/spell/pointed/mindswap
 	spellname = "mindswap"
-	spellname_ru = "Перемещения разума"
+	spellname_ru = "Подмены сознания"
 	icon_state = "bookmindswap"
 	item_state = "bookmindswap"
 	desc = "Обложка этой книги выглядит нетронутой, хотя её страницы выглядят изношенными и истрёпанными."
@@ -1102,11 +1128,11 @@
 		if("blind")
 			spellname_ru = "Слепоты"
 		if("forcewall")
-			spellname_ru = "Силовой стены"
+			spellname_ru = "Силового барьера"
 		if("knock")
-			spellname_ru = "Открывания"
+			spellname_ru = "Стука"
 		if("horses")
-			spellname_ru = "Лошадиной силы"
+			spellname_ru = "Проклятия лошадиноголового"
 		if("charge")
 			spellname_ru = "Заряда"
 
@@ -1138,7 +1164,7 @@
 /obj/item/spellbook/oneuse/forcewall
 	spell_type = /datum/action/cooldown/spell/forcewall
 	spellname = "forcewall"
-	spellname_ru = "Силовой стены"
+	spellname_ru = "Силового барьера"
 	icon_state = "bookforcewall"
 	item_state = "bookforcewall"
 	desc = "На обложке этой книги всё кричит о любви к мимам."
@@ -1153,7 +1179,7 @@
 /obj/item/spellbook/oneuse/knock
 	spell_type = /datum/action/cooldown/spell/aoe/knock
 	spellname = "knock"
-	spellname_ru = "Открывания"
+	spellname_ru = "Стука"
 	icon_state = "bookknock"
 	item_state = "bookknock"
 	desc = "Эту книгу тяжело держать закрытой."
@@ -1166,7 +1192,7 @@
 /obj/item/spellbook/oneuse/horsemask
 	spell_type = /datum/action/cooldown/spell/pointed/horsemask
 	spellname = "horses"
-	spellname_ru = "Лошадиной силы"
+	spellname_ru = "Проклятия лошадиноголового"
 	icon_state = "bookhorses"
 	item_state = "bookhorses"
 	desc = "В этой книге больше лошадиных сил, чем во всех челноках в обозримой вселенной."
@@ -1202,10 +1228,10 @@
 /obj/item/spellbook/oneuse/summonitem
 	spell_type = /datum/action/cooldown/spell/summon_item
 	spellname = "instant summons"
-	spellname_ru = "Мгновенного вызова"
+	spellname_ru = "Мгновенных призывов"
 	icon_state = "booksummons"
 	item_state = "booksummons"
-	desc = "Эта книга яркая и броская, ее очень трудно не заметить."
+	desc = "Эта книга яркая и броская, её очень трудно не заметить."
 
 /obj/item/spellbook/oneuse/summonitem/recoil(mob/user)
 	..()
@@ -1215,7 +1241,7 @@
 /obj/item/spellbook/oneuse/fake_gib
 	spell_type = /datum/action/cooldown/spell/touch/fake_disintegrate
 	spellname = "disintegrate"
-	spellname_ru = "Распада"
+	spellname_ru = "Дезинтегрирования"
 	icon_state = "bookfireball"
 	item_state = "bookfireball"
 	desc = "При прикосновении к этой книге у вас складывается чувство, будто она способна разорвать что угодно на мелкие кусочки."
@@ -1226,12 +1252,12 @@
 	spellname_ru = "Священного пламени"
 	icon_state = "booksacredflame"
 	item_state = "booksacredflame"
-	desc = "Эта книга призывает вас стать единным с пламенем, сжигающим изнутри... И позвать остальных присоединиться к вам."
+	desc = "Эта книга призывает вас стать единым с пламенем, сжигающим изнутри... И позвать остальных присоединиться к вам."
 
 /obj/item/spellbook/oneuse/goliath_dash
 	spell_type = /datum/action/cooldown/spell/pointed/goliath_dash
 	spellname = "goliath dash"
-	spellname_ru = "Рывка Голиафа"
+	spellname_ru = "Рывка голиафа"
 	icon_state = "bookgoliathdash"
 	item_state = "bookgoliathdash"
 	desc = "Эта книга достаточно горяча, а щупальца, что лезут из неё, извиваются и держат ваши руки."
@@ -1292,7 +1318,7 @@
 		recoil(user)
 	else
 		user.mind.AddSpell(new spell_type)
-		to_chat(user, span_notice("Вы впитываете в себя содержимое книги, приобретая новую способность - <b>\"[spellname]\"</b>!"))
+		to_chat(user, span_notice("Вы впитываете в себя содержимое книги, приобретая новую способность — <b>\"[spellname]\"</b>!"))
 		user.create_log(MISC_LOG, "learned the spell [spellname]")
 		user.create_attack_log("<font color='orange'>[key_name(user)] learned the spell [spellname].</font>")
 		onlearned(user)
@@ -1323,7 +1349,7 @@
 	name = "Пять чумных талисманов"
 	desc = "Особые гравированные руны, используемые для поднятия мёртвых в виде поражённых чумой одушевлённых трупов."
 	item_path = /obj/item/storage/belt/plague_talisman
-	category = "Artefacts"
+	category = SPELLBOOK_CATEGORY_ARTEFACTS
 	cost = 1
 
 /datum/spellbook_entry/item/plague_talisman/Buy(mob/living/carbon/human/user, obj/item/spellbook/book)

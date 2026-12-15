@@ -1332,6 +1332,32 @@ GAME_VERB_SRC(/obj/item/clothing/under, toggle, usr, "Датчики костю�
 		to_chat(user, span_notice("Вы прикрепили [accessory.declent_ru(ACCUSATIVE)] к [declent_ru(DATIVE)]."))
 	return TRUE
 
+/obj/item/clothing/under/serialize()
+	var/list/data = ..()
+	var/list/accessory_list = list()
+	for(var/obj/item/clothing/accessory/accessory as anything in accessories)
+		accessory_list += list(accessory.serialize())
+	if(length(accessory_list))
+		data["accessories"] = accessory_list
+	return data
+
+/obj/item/clothing/under/deserialize(list/data)
+	..()
+	var/list/accessory_list = data["accessories"]
+	if(!islist(accessory_list))
+		return
+	// The JSON can come from an admin: only entries that hold an accessory are used
+	for(var/entry in accessory_list)
+		if(!islist(entry))
+			continue
+		var/list/accessory_data = entry
+		if(!ispath(text2path("[accessory_data["type"]]"), /obj/item/clothing/accessory))
+			continue
+		// Made outside the jumpsuit: a uniform_check() that searches its contents (head strips) would find the new accessory itself
+		var/obj/item/clothing/accessory/accessory = list_to_object(accessory_data, null)
+		if(!attach_accessory(accessory))
+			qdel(accessory)
+
 /obj/item/clothing/under/click_alt(mob/user)
 	if(handle_accessories_removal(user))
 		return CLICK_ACTION_SUCCESS

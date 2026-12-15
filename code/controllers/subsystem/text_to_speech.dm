@@ -44,6 +44,14 @@ SUBSYSTEM_DEF(tts)
 	var/list/tts_effects_queue = list()
 	/// voice file => watchdog timer id, for effects service requests in flight
 	var/list/tts_effects_in_flight = list()
+	/// Effects service failures in a row since its last success; TTS_EFFECTS_BREAKER_FAILURES of them trip the breaker
+	var/tts_effects_failures = 0
+	/// world.time until which no effect requests are sent and voices play without effects
+	var/tts_effects_breaker_until = 0
+#ifdef UNIT_TESTS
+	/// Unit tests only: when set, the effects fallback invokes it with (effect, filename_input, voice) instead of running ffmpeg
+	var/datum/callback/effect_fallback_stub
+#endif
 
 	var/sanitized_messages_caching = TRUE
 	var/list/sanitized_messages_cache = list()
@@ -415,27 +423,10 @@ SUBSYSTEM_DEF(tts)
 			voice = "[filename]_old_vocoder.ogg"
 		else
 			CRASH("Invalid sound effect chosen.")
-	if(effect != SOUND_EFFECT_NONE)
-		if(!fexists(voice))
-			// The effects service and its fallback already ran for this file and failed; both logged it.
-			if(effect_attempted)
-				return
-			var/use_effects_service = !!CONFIG_GET(string/tts_effects_url)
-			var/datum/callback/play_tts_cb = CALLBACK(src, PROC_REF(play_tts), speaker, listener, filename, is_local, effect, preSFX, postSFX, whisper, use_effects_service)
-			if(LAZYLEN(tts_effects_queue[voice]))
-				LAZYADD(tts_effects_queue[voice], play_tts_cb)
-				return
-			LAZYADD(tts_effects_queue[voice], play_tts_cb)
-			if(use_effects_service)
-				request_sound_effect(effect, "[filename].ogg", voice)
-				return
-			apply_sound_effect(effect, "[filename].ogg", voice)
-			for(var/datum/callback/cb in tts_effects_queue[voice])
-				tts_effects_queue[voice] -= cb
-				if(cb == play_tts_cb)
-					continue
-				cb.InvokeAsync()
-			tts_effects_queue -= voice
+	if(effect != SOUND_EFFECT_NONE && !fexists(voice))
+		voice = missing_effect_voice(speaker, listener, filename, is_local, effect, preSFX, postSFX, whisper, effect_attempted, voice)
+		if(!voice)
+			return
 
 	var/turf/turf_source = get_turf(speaker)
 
@@ -473,6 +464,41 @@ SUBSYSTEM_DEF(tts)
 
 	if(postSFX)
 		play_sfx(listener, postSFX, output.channel, output.volume, output.environment)
+
+/**
+ * Decides what play_tts plays when the effect file `voice` doesn't exist yet. The arguments are play_tts's.
+ *
+ * Returns the plain voice file while the effects service breaker is open, and `voice` after applying the effect
+ * with ffmpeg when no effects service is configured. Returns null when play_tts should stop: the line waits in
+ * tts_effects_queue for the effect, or its effect already failed.
+ */
+/datum/controller/subsystem/tts/proc/missing_effect_voice(atom/speaker, mob/listener, filename, is_local, effect, preSFX, postSFX, whisper, effect_attempted, voice)
+	var/use_effects_service = !!CONFIG_GET(string/tts_effects_url)
+	if(use_effects_service && tts_effects_breaker_open())
+		return "[filename].ogg"
+	// The effects service and its fallback already ran for this file and failed; both logged it.
+	if(effect_attempted)
+		return null
+	var/datum/callback/play_tts_cb = CALLBACK(src, PROC_REF(play_tts), speaker, listener, filename, is_local, effect, preSFX, postSFX, whisper, use_effects_service)
+	if(LAZYLEN(tts_effects_queue[voice]))
+		LAZYADD(tts_effects_queue[voice], play_tts_cb)
+		return null
+	LAZYADD(tts_effects_queue[voice], play_tts_cb)
+	if(use_effects_service)
+		request_sound_effect(effect, "[filename].ogg", voice)
+		return null
+	apply_sound_effect(effect, "[filename].ogg", voice)
+	for(var/datum/callback/cb in tts_effects_queue[voice])
+		tts_effects_queue[voice] -= cb
+		if(cb == play_tts_cb)
+			continue
+		cb.InvokeAsync()
+	tts_effects_queue -= voice
+	return voice
+
+/// Whether the effects service breaker is open: effect requests are skipped and voices play without effects.
+/datum/controller/subsystem/tts/proc/tts_effects_breaker_open()
+	return world.time < tts_effects_breaker_until
 
 /**
  * Applies a sound effect through the local effects service (config TTS_EFFECTS_URL), so DreamDaemon does not fork.
@@ -521,29 +547,65 @@ SUBSYSTEM_DEF(tts)
 	// A late reply after the watchdog already ran the fallback.
 	if(!end_sound_effect_request(voice))
 		return
-	var/error
-	if(response.errored)
-		error = "request error: [response.error]"
-	else
-		var/list/result = safe_json_decode(response.body)
-		if(response.status_code != 200 || !islist(result) || !result["ok"])
-			error = "status [response.status_code]: [islist(result) ? result["error"] : "invalid response"]"
-		else if(!fexists(voice))
-			error = "output file missing"
-
+	var/error = effects_response_error(response, voice)
 	if(error)
 		sound_effect_failed(effect, filename_input, voice, error)
 		return
 
+	tts_effects_failures = 0
+	tts_effects_breaker_until = 0
 	flush_tts_effects_queue(voice)
 
-/// Logs a failed effects service request and applies the effect with the synchronous ffmpeg call instead.
+/// Returns why an effects service reply for `voice` failed, or null when the effect file is ready.
+/datum/controller/subsystem/tts/proc/effects_response_error(datum/http_response/response, voice)
+	if(response.errored)
+		. = "request error: [response.error]"
+		if(findtextEx(response.error, TTS_RUST_G_STATUS_ERROR))
+			. += "; rust_g drops the reply body of an error status, the effects service log has the reason"
+		return
+	var/list/result = safe_json_decode(response.body)
+	if(response.status_code != 200 || !islist(result) || !result["ok"])
+		return "status [response.status_code]: [islist(result) ? result["error"] : "invalid response"]"
+	if(!fexists(voice))
+		return "output file missing"
+	return null
+
+/**
+ * Logs a failed effects service request and applies the effect with the synchronous ffmpeg call instead.
+ * Once TTS_EFFECTS_BREAKER_FAILURES requests in a row have failed, trips the breaker and plays the waiting lines
+ * without the effect: ffmpeg through the shell costs the main thread tens of milliseconds per file.
+ */
 /datum/controller/subsystem/tts/proc/sound_effect_failed(effect, filename_input, voice, error)
+	error = format_effects_error(error)
+	tts_effects_failures++
+	if(tts_effects_failures >= TTS_EFFECTS_BREAKER_FAILURES)
+		if(!tts_effects_breaker_open())
+			tts_effects_breaker_until = world.time + TTS_EFFECTS_BREAKER_COOLDOWN
+			log_debug("TTS effects service failed [tts_effects_failures] times in a row; voices play without effects for [TTS_EFFECTS_BREAKER_COOLDOWN / (1 MINUTES)] minutes.")
+		log_debug("TTS effects service failed for [voice] ([error]), playing it without the effect.")
+		flush_tts_effects_queue(voice)
+		return
 	log_debug("TTS effects service failed for [voice] ([error]), falling back to ffmpeg via shell.")
 	// The fallback blocks on ffmpeg, so it runs from a timer rather than inside the SShttp callback.
 	addtimer(CALLBACK(src, PROC_REF(apply_sound_effect_fallback), effect, filename_input, voice))
 
+/// Returns the effects service or rust_g error text cut to TTS_EFFECTS_ERROR_LOG_LENGTH characters and HTML-encoded, since log_debug also reaches admins' chat.
+/datum/controller/subsystem/tts/proc/format_effects_error(error)
+	return html_encode(copytext_char("[error]", 1, TTS_EFFECTS_ERROR_LOG_LENGTH + 1))
+
+/// Applies the effect with ffmpeg through the shell after a failed service request, then plays the lines waiting for `voice`; skips ffmpeg when the breaker tripped after the failure.
 /datum/controller/subsystem/tts/proc/apply_sound_effect_fallback(effect, filename_input, voice)
+	// The breaker may have tripped between the failure and this timer.
+	if(tts_effects_breaker_open())
+		log_debug("TTS effects breaker tripped before the ffmpeg fallback for [voice] ran, playing it without the effect.")
+		flush_tts_effects_queue(voice)
+		return
+#ifdef UNIT_TESTS
+	if(effect_fallback_stub)
+		effect_fallback_stub.Invoke(effect, filename_input, voice)
+		flush_tts_effects_queue(voice)
+		return
+#endif
 	apply_sound_effect(effect, filename_input, voice)
 	flush_tts_effects_queue(voice)
 

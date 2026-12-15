@@ -140,6 +140,7 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 	return arguments
 
 /datum/unit_test/room_test
+	abstract_type = /datum/unit_test/room_test
 	var/list/available_turfs
 	var/testing_area_name = "test_generic.dmm"
 	var/obj/effect/landmark/bottom_left

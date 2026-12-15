@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/conjure/construct
-	name = "Artificer"
-	desc = "This spell conjures a construct which may be controlled by Shades"
+	name = "Создатель"
+	english_name = "Artificer"
+	desc = "Это заклинание создаёт конструкта, которым могут управлять тени."
 
 	cooldown_time = 60 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
