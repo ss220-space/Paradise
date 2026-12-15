@@ -82,14 +82,28 @@ GLOBAL_LIST_EMPTY(unit_test_tguis)
 	/// List of atoms that we don't want to ever initialize in an agnostic context, like for Create and Destroy. Stored on the base datum for usability in other relevant tests that need this data.
 	var/static/list/uncreatables = null
 
+	/// Set on a test that makes SQL queries or connections fail on purpose: the database subsystem's error counters are saved before it and put back after it, so `sql_version` doesn't count its errors
+	var/causes_sql_errors = FALSE
+	/// `SSdbcore.total_errors` before a test with `causes_sql_errors` ran
+	var/saved_sql_errors
+	/// `SSdbcore.failed_connections` before a test with `causes_sql_errors` ran
+	var/saved_failed_connections
+
 /proc/cmp_unit_test_priority(datum/unit_test/a, datum/unit_test/b)
 	return initial(a.priority) - initial(b.priority)
 
 /datum/unit_test/New()
 	if(isnull(uncreatables))
 		uncreatables = build_list_of_uncreatables()
+	if(causes_sql_errors)
+		saved_sql_errors = SSdbcore.total_errors
+		saved_failed_connections = SSdbcore.failed_connections
 
 /datum/unit_test/Destroy()
+	// Restored here rather than at the end of Run(), which a failed assert leaves early
+	if(causes_sql_errors)
+		SSdbcore.total_errors = saved_sql_errors
+		SSdbcore.failed_connections = saved_failed_connections
 	QDEL_LIST(allocated)
 	// clear the whole test area, not just the bounds of the landmarks
 	for(var/turf/turf in get_area_turfs(/area/misc/testroom))

@@ -121,6 +121,7 @@
 
 /// With SQL on and the admin query failing (no database in the msk pool, a missing table on CI), load_admins() loads admins.txt for now, leaves the legacy system off and retries the database on a timer; a failed retry keeps the admins, and the retries stop at the limit.
 /datum/unit_test/admins_sql_failure_retry
+	causes_sql_errors = TRUE
 
 /datum/unit_test/admins_sql_failure_retry/Run()
 	var/list/saved_config = list(
@@ -129,7 +130,6 @@
 		/datum/config_entry/string/feedback_tableprefix = CONFIG_GET(string/feedback_tableprefix),
 		/datum/config_entry/number/port = CONFIG_GET(number/port),
 	)
-	var/saved_sql_errors = SSdbcore.total_errors
 	CONFIG_SET(flag/sql_enabled, TRUE)
 	CONFIG_SET(flag/admin_legacy_system, FALSE)
 	CONFIG_SET(string/feedback_tableprefix, "unit_test_missing_")
@@ -142,8 +142,6 @@
 	GLOB.admin_sql_retry_timer = null
 	GLOB.admin_sql_retries = 0
 	SSdbcore.failed_connections = 0
-	// The failed queries on CI would otherwise fail sql_version, which counts every SQL error since startup
-	SSdbcore.total_errors = saved_sql_errors
 	load_admins()
 
 /// The checks of Run(), in their own proc so that a failed assert still lets Run() restore the config and the admins
