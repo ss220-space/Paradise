@@ -74,6 +74,20 @@ jobs:
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: python tools/ci/test_check_grep2.py
 
+      - name: Check Config Keys
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/check_config_keys.py
+
+      - name: Run Config Key Check Self-Tests
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: python tools/ci/test_check_config_keys.py
+
+      - name: Check Config Paths
+        if: steps.linter-setup.conclusion == 'success' && !cancelled()
+        run: |
+          python tools/ci/check_config_paths.py
+          python tools/ci/test_check_config_paths.py
+
       - name: Run CI Script Self-Tests
         if: steps.linter-setup.conclusion == 'success' && !cancelled()
         run: bash tools/ci/test_wait_i386_deps.sh
