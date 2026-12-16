@@ -786,8 +786,8 @@ SUBSYSTEM_DEF(jobs)
 	if(human.client.donator_level > 0)
 		money_amount += human.client.donator_level * START_CREDITS_BY_DONATION_TIER
 	var/datum/money_account/M = create_account(human.real_name, money_amount, null, job, TRUE)
-	if(human.dna)
-		GLOB.dna2account[human.dna] = M
+	if(ishuman(human))
+		set_insurance_account_DNA(human, M)
 
 	var/remembered_info = ""
 
