@@ -5,7 +5,11 @@
 #define ANALYZER_HISTORY_MODE_MOL "mol"
 
 /obj/item/analyzer
+<<<<<<< Updated upstream
 	desc = "Ручной газоанализатор для мониторинга уровня загазованности."
+=======
+	desc = "Ручной газоанализатор для мониторинга уровня газов."
+>>>>>>> Stashed changes
 	name = "analyzer"
 	icon = 'icons/obj/device.dmi'
 	icon_state = "atmos"
