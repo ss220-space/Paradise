@@ -15208,10 +15208,7 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/tile/red,
-/obj/structure/noticeboard{
-	dir = 8;
-	pixel_x = 30
-	},
+/obj/structure/noticeboard/directional/east,
 /obj/structure/bed/dogbed{
 	desc = "A comfy-looking snake bed. You can even strap your pet in, just in case the gravity turns off.";
 	name = "Snake bed"
