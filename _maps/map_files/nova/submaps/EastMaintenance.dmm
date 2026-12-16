@@ -198,9 +198,7 @@
 /area/station/maintenance/abandonedoffices)
 "ca" = (
 /obj/structure/filingcabinet/chestdrawer,
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/plating,
 /area/station/maintenance/abandonedoffices)
@@ -2253,9 +2251,7 @@
 	pixel_x = 2;
 	pixel_y = -1
 	},
-/obj/structure/noticeboard{
-	pixel_y = -28
-	},
+/obj/structure/noticeboard/directional/south,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
@@ -2409,9 +2405,7 @@
 /area/station/maintenance/abandonedoffices)
 "DN" = (
 /obj/structure/filingcabinet/white,
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)
 "DT" = (
@@ -3071,9 +3065,7 @@
 	pixel_x = -5;
 	pixel_y = 5
 	},
-/obj/structure/noticeboard{
-	pixel_y = -28
-	},
+/obj/structure/noticeboard/directional/south,
 /obj/effect/decal/cleanable/dust,
 /turf/simulated/floor/carpet/black,
 /area/station/maintenance/abandonedoffices)

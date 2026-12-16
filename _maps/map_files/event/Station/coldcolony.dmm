@@ -52920,9 +52920,7 @@
 	},
 /area/coldcolony/malta/maintenance/kitchen)
 "vfX" = (
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /turf/simulated/floor/carpet/cold,
 /area/coldcolony/ruin/abandoned_banya)
 "vfZ" = (

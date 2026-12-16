@@ -61,8 +61,7 @@
 "cZ" = (
 /obj/effect/decal/cleanable/dust,
 /obj/structure/cable,
-/obj/structure/noticeboard{
-	pixel_x = -32;
+/obj/structure/noticeboard/directional/west{
 	pixel_y = -1
 	},
 /turf/simulated/floor/wood,

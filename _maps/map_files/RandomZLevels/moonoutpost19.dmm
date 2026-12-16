@@ -3636,9 +3636,8 @@
 	},
 /area/moonoutpost19/mo19research)
 "hF" = (
-/obj/structure/noticeboard{
-	dir = 1;
-	pixel_y = -32
+/obj/structure/noticeboard/directional/south{
+	dir = 1
 	},
 /obj/machinery/light/small{
 	active_power_usage = 0;
@@ -4542,9 +4541,7 @@
 	},
 /area/moonoutpost19/mo19research)
 "jK" = (
-/obj/structure/noticeboard{
-	pixel_y = 32
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/item/paper{
 	name = "Specials This Week";
 	default_raw_text = "<b><h2>I Can't Believe It's Not Pasta: Half off on Wednesdays</h2></b><br><br><b><h2><font color=blue>Burger night every Friday 6PM-10PM, free drinks with purchase of meal!</font></h2></b><br><br><b><h2><font color=red>Premiering Tonight: The comedy stylings of Shoe Snatching Willy! 11AM-7PM</font></h2></b>"
@@ -6119,9 +6116,8 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/noticeboard{
-	dir = 8;
-	pixel_x = 32
+/obj/structure/noticeboard/directional/east{
+	dir = 8
 	},
 /obj/item/paper{
 	name = "Welcome Notice";

@@ -1214,9 +1214,7 @@
 	},
 /area/ruin/space/graveyard/church)
 "BW" = (
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /turf/simulated/floor/wood/oak,
 /area/ruin/space/graveyard/church)
 "Ch" = (
