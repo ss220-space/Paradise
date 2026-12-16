@@ -1,6 +1,7 @@
 /obj/item/storage/box/syndie_kit/contractor
 	name = "contractor kit"
 	desc = "Коробка с вещами, предназначенными Контрактникам \"Синдиката\"."
+	storage_slots = 8
 	// Settings
 	/// Amount of random items to be added to the contractor kit.
 	/// See [/obj/item/storage/box/syndie_kit/contractor/var/item_list] for the available items.
@@ -47,6 +48,7 @@
 /obj/item/storage/box/syndie_kit/contractor/populate_contents()
 	new /obj/item/paper/contractor_guide(src)
 	new /obj/item/contractor_uplink(src)
+	new /obj/item/implanter/adrenalin/prototype(src)
 	new /obj/item/storage/box/syndie_kit/contractor_loadout(src)
 	new /obj/item/storage/box/syndie_kit/bowman_conversion_kit(src)
 	// Add the random items
