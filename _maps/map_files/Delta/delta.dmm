@@ -22600,10 +22600,7 @@
 /obj/machinery/power/apc/directional/west,
 /obj/structure/cable,
 /obj/machinery/cell_charger,
-/obj/item/stock_parts/cell/high{
-	pixel_x = 5;
-	pixel_y = 6
-	},
+/obj/item/stock_parts/cell/high,
 /turf/simulated/floor/plasteel{
 	dir = 8;
 	icon_state = "whitepurple"
@@ -25200,7 +25197,7 @@
 /obj/structure/sign/electricshock{
 	pixel_y = 32
 	},
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -41135,7 +41132,7 @@
 "iOW" = (
 /obj/structure/cable,
 /obj/machinery/light/small,
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /turf/simulated/floor/greengrid,
 /area/station/engineering/supermatter/room)
 "iPb" = (
@@ -42363,7 +42360,7 @@
 /obj/effect/decal/cleanable/cobweb2,
 /obj/structure/extinguisher_cabinet/directional/east,
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /obj/structure/cable/layer3,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/gravity_generator)
@@ -43981,7 +43978,7 @@
 	},
 /area/station/command/office/blueshield)
 "jup" = (
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /obj/structure/cable,
 /turf/simulated/floor/engine,
 /area/station/engineering/engine/reactor)
@@ -44344,7 +44341,7 @@
 "jyz" = (
 /obj/structure/cable,
 /obj/item/radio/intercom/directional/south,
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /turf/simulated/floor/greengrid,
 /area/station/engineering/supermatter/room)
 "jyA" = (
@@ -57169,7 +57166,7 @@
 "mcY" = (
 /obj/structure/cable/layer1,
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /turf/simulated/floor/plasteel,
 /area/station/engineering/engine)
 "mda" = (
@@ -65622,9 +65619,7 @@
 	},
 /area/station/cargo/office)
 "nSw" = (
-/obj/machinery/power/smes{
-	charge = 5e+006
-	},
+/obj/machinery/power/smes/full,
 /obj/structure/cable/layer3,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
@@ -88909,10 +88904,7 @@
 "svV" = (
 /obj/structure/table,
 /obj/machinery/cell_charger,
-/obj/item/stock_parts/cell/high{
-	charge = 100;
-	maxcharge = 15000
-	},
+/obj/item/stock_parts/cell/high,
 /obj/item/clothing/glasses/welding,
 /obj/item/storage/belt/utility,
 /obj/item/extinguisher,
@@ -114808,7 +114800,7 @@
 /obj/structure/sign/electricshock{
 	pixel_y = 32
 	},
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /obj/structure/cable/layer3,
 /turf/simulated/floor/plating,
 /area/station/ai/satellite/maintenance)

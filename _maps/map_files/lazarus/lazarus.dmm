@@ -28102,7 +28102,7 @@
 	},
 /area/planetoid/lazarus/science/research/lobby)
 "gQi" = (
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
@@ -34339,7 +34339,7 @@
 /turf/simulated/floor/planetoid/grass/sandcorner/directional/north,
 /area/planetoid/caves/west_eng_cave)
 "itc" = (
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /turf/simulated/floor/engine,
@@ -48285,10 +48285,7 @@
 	},
 /area/planetoid/lazarus/engineering/atmos)
 "lQG" = (
-/obj/machinery/power/smes{
-	charge = 5e+006;
-	output_level = 150000
-	},
+/obj/machinery/power/smes/full,
 /obj/structure/cable,
 /turf/simulated/floor/plasteel{
 	dir = 10;
@@ -93657,7 +93654,7 @@
 	},
 /area/planetoid/lazarus/science/hallway/main)
 "xlt" = (
-/obj/machinery/power/smes/full,
+/obj/machinery/power/smes,
 /obj/structure/cable,
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
