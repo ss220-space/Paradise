@@ -57,14 +57,9 @@
 	add_fingerprint(user)
 	attack_self(user)
 
-/obj/item/radio/intercom/can_receive(freq, level)
-	if(!is_listening())
+/obj/item/radio/intercom/can_receive(freq, level, obj/machinery/tcomms/core/network = null, list/shortwave_origin = null)
+	if(!is_listening() || !in_reception_range(level, network, shortwave_origin))
 		return FALSE
-	if(!(0 in level))
-		var/turf/position = get_turf(src)
-		// TODO: Integrate radio with the space manager
-		if(isnull(position) || !(position.z in level))
-			return FALSE
 	if(freq in SSradio.ANTAG_FREQS)
 		if(!(syndiekey))
 			return FALSE//Prevents broadcast of messages over devices lacking the encryption
