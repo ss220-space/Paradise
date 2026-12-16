@@ -771,11 +771,9 @@
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
 "fu" = (
-/obj/machinery/door/airlock/external{
-	glass = 1;
+/obj/machinery/door/airlock/external/glass{
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
 	req_access = list(48)
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -3845,11 +3843,9 @@
 /turf/simulated/floor/plating,
 /area/mine/living_quarters)
 "wG" = (
-/obj/machinery/door/airlock/external{
-	glass = 1;
+/obj/machinery/door/airlock/external/glass{
 	id_tag = "mining_away";
 	name = "Mining Shuttle Airlock";
-	opacity = 0;
 	req_access = list(48)
 	},
 /obj/effect/turf_decal/delivery/hollow,
@@ -5866,13 +5862,10 @@
 	name = "interior access button";
 	pixel_y = 25
 	},
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_inner";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /turf/simulated/floor/plasteel{
@@ -7764,13 +7757,10 @@
 	name = "exterior access button";
 	pixel_y = -25
 	},
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_outer";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /turf/simulated/floor/plasteel{
