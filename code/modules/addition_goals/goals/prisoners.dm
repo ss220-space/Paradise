@@ -87,7 +87,7 @@
 	var/obj/item/paper/paper = new (location)
 	var/number = "[request_number]-[rand(1000, 9999)]"
 	paper.name = "Приказ о заключении под стражу №[number]"
-	paper.add_raw_text({"<center>**Приказ о заключении [number]**</center>\n)
+	paper.add_raw_text({"<center>**Приказ о заключении [number]**</center>\n
 		Настоящим подтверждается, что гражданин [prisoner.real_name] подлежит тюремному заключению сроком в [data.duration] минут в камере брига.<br>
 		<b>Вменяемые статьи:</b> [data.crimes]."}
 	)

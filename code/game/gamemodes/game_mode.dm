@@ -841,7 +841,7 @@
 	var/list/goals = list()
 	for(var/datum/station_goal/goal in station_goals)
 
-		var/message_text = "<div style='text-align:center;'><img src = ntlogo.png>"
+		var/message_text = "<center>\[logo:ntlogo.png\]</center>"
 		message_text += "<h3>Приказания [command_name()]</h3></div><hr>"
 		message_text += "<b>Особые указания для [station_name()]</b><br><br>"
 		goal.on_report()

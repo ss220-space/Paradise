@@ -20,7 +20,7 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 	playsound(_loc, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	reqform.name = "Requisition Form - [crates] '[object.name]' for [orderedby]"
 
-	reqform.add_raw_text({"\n### Syndicate RaMSS 'Taipan' Supply Requisition Form\n\n---\n)
+	reqform.add_raw_text({"\n### Syndicate RaMSS 'Taipan' Supply Requisition Form\n\n---\n
 					INDEX: #[ordernum]<br>
 					REQUESTED BY: [orderedby]<br>
 					RANK: [orderedbyRank]<br>
@@ -56,7 +56,7 @@ GLOBAL_LIST_EMPTY(data_storages) //list of all cargo console data storage datums
 
 	slip.name = "Shipping Manifest - '[object.name]' for [orderedby]"
 
-	slip.add_raw_text({"\n### Syndicate RaMSS 'Taipan' Shipping Manifest\n\n---\n\n)
+	slip.add_raw_text({"\n### Syndicate RaMSS 'Taipan' Shipping Manifest\n\n---\n\n
 				Order: #[ordernum]<br>
 				Destination: [stationName]<br>
 				Requested By: [orderedby]<br>

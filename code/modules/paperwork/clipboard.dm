@@ -92,17 +92,21 @@
 	paper_overlay.overlays += top_paper.overlays
 	return paper_overlay
 
-/obj/item/clipboard/attack_hand(mob/user, list/modifiers)
-	if(LAZYACCESS(modifiers, RIGHT_CLICK))
+/obj/item/clipboard/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+
+	if(loc == user && user.is_in_hands(src))
 		if(!integrated_pen && containedpen)
 			remove_pen(user)
-		else
+		else if(top_paper)
 			remove_paper(top_paper, user)
-		return TRUE
-	. = ..()
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	return .
 
 /obj/item/clipboard/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(istype(tool, /obj/item/paper) || istype(tool, /obj/item/photo))
+	if(istype(tool, /obj/item/paper))
 		if(!user.drop_transfer_item_to_loc(tool, src))
 			return ITEM_INTERACT_BLOCKING
 		set_top_paper(tool)
@@ -210,6 +214,9 @@
 /obj/item/clipboard/IsContainedAtomAccessible(atom/contained, atom/movable/user)
 	return ..() || (contained == top_paper)
 
+/// Sets the new top paper of the clipboard, updating appearance signals and icon state.
+/// Accepts a `/obj/item/paper` instance or `null` when the clipboard becomes empty.
+/// Returns early if `new_top` is already the active top paper.
 /obj/item/clipboard/proc/set_top_paper(obj/item/paper/new_top)
 	if(top_paper == new_top)
 		return

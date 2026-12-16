@@ -407,7 +407,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 	playsound(loc, 'sound/goonstation/machines/printer_dotmatrix.ogg', 50, TRUE)
 	var/obj/item/paper/P = new /obj/item/paper(get_turf(src))
 	P.name = "'КОНФИДЕНЦИАЛЬНО' - [station_name()] Коды от ядерной боеголовки"
-	P.add_raw_text("<center>&ZeroWidthSpace;<img src='ntlogo.png'>\n**КОНФИДЕНЦИАЛЬНО**</center>\n\n---\n")
+	P.add_raw_text("<center>\[logo:ntlogo.png\]\n**КОНФИДЕНЦИАЛЬНО**</center>\n\n---\n")
 
 	P.add_raw_text("Коды от ядерной боеголовки станции [station_name()] - [get_nuke_code()].\n")
 	switch(get_nuke_status())
@@ -417,6 +417,7 @@ GLOBAL_VAR_INIT(captain_auth_access, ACCESS_CAPTAIN)
 			P.add_raw_text("Сканеры дальнего действия не обнаруживают радиоактивных сигнатур внутри устройства.")
 
 	P.add_raw_text(span_fontsize1("\n\n---\nНесоблюдение нормативных требований компании по конфиденциальности может привести к немедленному увольнению по приказу сотрудников Центрального командования."))
+	P.update_appearance()
 
 /proc/directive_7_12()
 	var/nukecode = GLOB.nuke_codes[/obj/machinery/nuclearbomb]

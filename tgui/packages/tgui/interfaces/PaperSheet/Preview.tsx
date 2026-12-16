@@ -274,6 +274,50 @@ export class PreviewView extends Component<PreviewViewProps> {
     return { text: output, newFieldCount: fieldCount };
   };
 
+  // Escapes raw HTML tags and converts supported BBCode tags to match server-side pencode_to_tgui() sanitization.
+  simulateServerSanitize = (raw: string): string => {
+    const text = raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    const { data } = useBackend<PaperContext>();
+    const isCrayon = data.held_item_details?.use_bold;
+    if (isCrayon) {
+      return text.replace(
+        /\[\/?(b|i|u|h1|h2|h3|center|br|large|\*|hr|small|list|table|grid|row|cell|logo|slogo|ussplogo|solgov|field|sign)\]/gi,
+        '',
+      );
+    }
+
+    return text
+      .replace(/\[b\]/gi, '<b>')
+      .replace(/\[\/b\]/gi, '</b>')
+      .replace(/\[i\]/gi, '<i>')
+      .replace(/\[\/i\]/gi, '</i>')
+      .replace(/\[u\]/gi, '<u>')
+      .replace(/\[\/u\]/gi, '</u>')
+      .replace(/\[h1\]/gi, '<h1>')
+      .replace(/\[\/h1\]/gi, '</h1>')
+      .replace(/\[h2\]/gi, '<h2>')
+      .replace(/\[\/h2\]/gi, '</h2>')
+      .replace(/\[h3\]/gi, '<h3>')
+      .replace(/\[\/h3\]/gi, '</h3>')
+      .replace(/\[center\]/gi, '<center>')
+      .replace(/\[\/center\]/gi, '</center>')
+      .replace(/\[br\]/gi, '<br>')
+      .replace(/\[large\]/gi, '<h3>')
+      .replace(/\[\/large\]/gi, '</h3>')
+      .replace(/\[small\]/gi, '<small>')
+      .replace(/\[\/small\]/gi, '</small>')
+      .replace(/\[hr\]/gi, '<hr>')
+      .replace(/\[logo\]/gi, '[logo:ntlogo.png]')
+      .replace(/\[slogo\]/gi, '[logo:syndielogo.png]')
+      .replace(/\[ussplogo\]/gi, '[logo:ussplogo.png]')
+      .replace(/\[solgov\]/gi, '[logo:solgovlogo.png]')
+      .replace(/\[field\]/gi, '[__________]');
+  };
+
   // Creates the partial inline HTML for previewing or reading the paper from
   // the text input area.
   createPreviewFromTextArea = (fieldCount: number = 0): string => {
@@ -298,7 +342,7 @@ export class PreviewView extends Component<PreviewViewProps> {
     const fontBold = held_item_details?.use_bold || false;
 
     const processingOutput = this.formatAndProcessRawText(
-      textArea,
+      this.simulateServerSanitize(textArea),
       fontFace,
       fontColor,
       paper_color,

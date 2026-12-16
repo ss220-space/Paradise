@@ -170,14 +170,6 @@
 	else
 		. += "It doesn't contain anything."
 
-/obj/item/paper_bin/update_icon_state()
-	var/initial_state = "[initial(icon_state)]"
-	if(total_paper < 1)
-		icon_state = "[initial_state]0"
-	else
-		icon_state = initial_state
-	return ..()
-
 /obj/item/paper_bin/update_overlays()
 	. = ..()
 

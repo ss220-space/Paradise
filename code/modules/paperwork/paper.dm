@@ -763,6 +763,11 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			var/stamp_x = text2num(params["x"])
 			var/stamp_y = text2num(params["y"])
 			var/stamp_rotation = text2num(params["rotation"])
+
+			if(isnull(stamp_x) || isnull(stamp_y) || isnull(stamp_rotation))
+				log_paper("[key_name(user)] tried to stamp on null coords or rotation angle")
+				return TRUE
+
 			var/stamp_icon_state = stamp_info["stamp_icon_state"]
 			var/stamp_icon = stamp_info["stamp_icon"]
 
@@ -863,6 +868,8 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 			// Safe to assume there are writing implement details as user.can_write(...) fails with an invalid writing implement.
 			var/writing_implement_data = holding.get_writing_implement_details()
 			var/list/field_data = params["field_data"]
+			if(!islist(field_data))
+				return TRUE
 
 			for(var/field_key in field_data)
 				var/field_text = field_data[field_key]
@@ -881,9 +888,7 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 				field_text = sanitize(field_text)
 
 				if(!add_field_input(field_key, field_text, writing_implement_data["font"], writing_implement_data["color"], writing_implement_data["use_bold"], user.real_name))
-					log_paper("[key_name(user)] ")
-
-				log_paper("[key_name(user)] wrote to field [field_key] of [name]: \"[field_text]\"")
+					log_paper("[key_name(user)] wrote to field [field_key] of [name]: \"[field_text]\"")
 
 			if(is_pen(holding))
 				var/obj/item/pen/holding_pen = holding

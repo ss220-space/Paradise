@@ -59,7 +59,7 @@
 	num_check++
 	var/obj/item/paper/check/ch = new(drop_location())
 	ch.name = "Receipt: [machine_name]"
-	ch.add_raw_text({"<tt>**<big>Receipt No.[num_check]</big>** \n)
+	ch.add_raw_text({"<tt>**<big>Receipt No.[num_check]</big>** \n
 		-------------------------------------- <br>
 		<b>Transaction purpose:</b> [transaction_purpose] <br>
 		<b>Transaction amount:</b> [transaction_amount] <br>
@@ -75,7 +75,7 @@
 	playsound(src, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	var/obj/item/paper/check/ref = new(drop_location())
 	ref.name = "Reference: [machine_name]"
-	ref.add_raw_text({"<tt>**<big>EFTPOS Reference</big>** \n)
+	ref.add_raw_text({"<tt>**<big>EFTPOS Reference</big>** \n
 		-------------------------------------- <br>
 		<b>Access code:</b> [access_code] <br>
 		Do not lose or misplace this note.</tt>"}

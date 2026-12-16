@@ -117,7 +117,7 @@ GLOBAL_DATUM(CC_account, /datum/money_account)
 		var/datum/ui_login/L = source_db.ui_login_get()
 		if(L.id)
 			overseer = L.id.registered_name
-		R.add_raw_text({"**Account details (confidential)**\n\n---\n\n)
+		R.add_raw_text({"**Account details (confidential)**\n\n---\n\n
 			<i>Account holder:</i> [M.owner_name]<br>
 			<i>Account number:</i> [M.account_number]<br>
 			<i>Account pin:</i> [M.remote_access_pin]<br>

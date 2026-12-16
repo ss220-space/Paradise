@@ -458,7 +458,7 @@
 	var/obj/item/paper/P = new(loc)
 	P.add_raw_text("<center>**Security Record**</center>\n")
 	if(record_general && GLOB.data_core.general.Find(record_general))
-		P.add_raw_text({"Name: [record_general.fields["name"]] ID: [record_general.fields["id"]])
+		P.add_raw_text({"Name: [record_general.fields["name"]] ID: [record_general.fields["id"]]
 				<br>\nSex: [record_general.fields["sex"]]
 				<br>\nAge: [record_general.fields["age"]]
 				<br>\nFingerprint: [record_general.fields["fingerprint"]]
@@ -477,7 +477,7 @@
 	else
 		P.add_raw_text("**General Record Lost!**\n")
 	if(record_security && GLOB.data_core.security.Find(record_security))
-		P.add_raw_text({"\n\n<center>**Security Data**</center>)
+		P.add_raw_text({"\n\n<center>**Security Data**</center>
 		<br>\nCriminal Status: [record_security.fields["criminal"]]<br>\n
 		<br>\nMinor Crimes: [record_security.fields["mi_crim"]]
 		<br>\nDetails: [record_security.fields["mi_crim_d"]]<br>\n

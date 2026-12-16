@@ -393,7 +393,7 @@
 	P.add_raw_text("<center>**Медицинская запись**</center>\n")
 	if(istype(active1, /datum/data/record) && GLOB.data_core.general.Find(active1))
 		P.name = "Медицинская запись: [active1.fields["name"]]"
-		P.add_raw_text({"Имя: [active1.fields["name"]] ID: [active1.fields["id"]])
+		P.add_raw_text({"Имя: [active1.fields["name"]] ID: [active1.fields["id"]]
 		<br>\nПол: [active1.fields["sex"]]
 		<br>\nВозраст: [active1.fields["age"]]
 		<br>\nОтпечатки пальцев: [active1.fields["fingerprint"]]
@@ -403,7 +403,7 @@
 	else
 		P.add_raw_text("**Основная информация утрачена!**\n")
 	if(istype(active2, /datum/data/record) && GLOB.data_core.medical.Find(active2))
-		P.add_raw_text({"\n\n<center>**Медицинские данные**</center>)
+		P.add_raw_text({"\n\n<center>**Медицинские данные**</center>
 		<br>\nГруппа крови: [active2.fields["blood_type"]]
 		<br>\nДНК: [active2.fields["b_dna"]]<br>\n
 		<br>\nНезначительные отклонения: [active2.fields["mi_dis"]]

@@ -344,7 +344,7 @@
 /obj/machinery/computer/roboquest/proc/print_task(datum/roboquest/quest)
 	playsound(loc, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 	var/obj/item/paper/paper = new(get_turf(src))
-	paper.add_raw_text("<p><img style='display: block; margin-left: auto; margin-right: auto;' src='ntlogo.png' width='220' height='135' /></p><hr noshade size='4'>")
+	paper.add_raw_text("<center>\[logo:ntlogo.png\]</center>\n\n---\n")
 	paper.add_raw_text("<center> \n##  Mecha request form \n </center>")
 	paper.add_raw_text(" \n###  Mecha info:\n")
 	paper.add_raw_text("-  Mecha type: [quest.name]\n\n")
@@ -359,6 +359,7 @@
 	paper.stamp(stamp)
 	paper.update_icon()
 	paper.name = "NT-CC-RND-[rand(10, 51)] \"Mecha request form\" "
+	paper.update_appearance()
 
 /obj/machinery/computer/roboquest/proc/cooldown_end(obj/item/card/id/penaltycard)
 	penaltycard.bounty_penalty = null

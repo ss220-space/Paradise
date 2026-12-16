@@ -338,7 +338,7 @@ log transactions
 				playsound(loc, 'sound/goonstation/machines/printer_thermal.ogg', 50, TRUE)
 				var/obj/item/paper/R = new(loc)
 				R.name = "Account balance: [authenticated_account.owner_name]"
-				R.add_raw_text({"**NT Automated Teller Account Statement**\n\n)
+				R.add_raw_text({"**NT Automated Teller Account Statement**\n\n
 					<i>Account holder:</i> [authenticated_account.owner_name]<br>
 					<i>Account number:</i> [authenticated_account.account_number]<br>
 					<i>Balance:</i> $[authenticated_account.money]<br>
@@ -347,6 +347,7 @@ log transactions
 				)
 				//stamp the paper
 				R.stamp(/obj/item/stamp, TRUE, "<i>This paper has been stamped by the Automatic Teller Machine.</i>", "stamp-cent")
+				R.update_appearance()
 
 			playsound(loc, pick('sound/items/polaroid1.ogg', 'sound/items/polaroid2.ogg'), 50, TRUE)
 
