@@ -3328,14 +3328,6 @@
 	},
 /turf/simulated/floor/carpet/purple,
 /area/planetoid/lazarus/command/office/rd)
-"aSy" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 5
-	},
-/turf/simulated/floor/plasteel{
-	icon_state = "neutralfull"
-	},
-/area/planetoid/lazarus/cargo/office)
 "aSz" = (
 /turf/simulated/floor/planetoid/desert/beachcorner2/directional/south,
 /area/planetoid/caves/central_cave_network)
@@ -11375,11 +11367,6 @@
 	},
 /area/planetoid/lazarus/command/office/hos)
 "cKI" = (
-/obj/effect/turf_decal/delivery/hollow,
-/obj/effect/turf_decal/loading_area{
-	dir = 4
-	},
-/obj/machinery/telepad_cargo,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 10
 	},
@@ -11387,6 +11374,9 @@
 	dir = 10
 	},
 /obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -14310,6 +14300,14 @@
 /obj/structure/vine/medium,
 /turf/simulated/floor/planetoid/grass,
 /area/planetoid/jungle/colony)
+"dsL" = (
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/camera{
+	c_tag = "Cargo Supply North";
+	dir = 8
+	},
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "dsO" = (
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_x = -4;
@@ -23040,9 +23038,6 @@
 /turf/simulated/floor/planetoid/grass/grass2,
 /area/planetoid/jungle/north)
 "fBB" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
@@ -25977,9 +25972,6 @@
 /turf/simulated/floor/wood,
 /area/planetoid/caves/underground_lake)
 "goq" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -25987,6 +25979,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
+/obj/effect/turf_decal/stripes/corner,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "gos" = (
@@ -29031,6 +29024,14 @@
 	},
 /turf/simulated/floor/engine,
 /area/planetoid/lazarus/engineering/engine/reactor)
+"hef" = (
+/obj/machinery/telepad_cargo,
+/obj/effect/turf_decal/loading_area{
+	dir = 8
+	},
+/obj/effect/turf_decal/delivery/hollow,
+/turf/simulated/floor/plasteel,
+/area/planetoid/lazarus/cargo/office)
 "hej" = (
 /obj/structure/rack,
 /obj/structure/window/reinforced{
@@ -46089,7 +46090,6 @@
 	},
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
-/obj/effect/turf_decal/stripes/corner,
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
 "lnu" = (
@@ -54101,6 +54101,7 @@
 /obj/effect/turf_decal/delivery/hollow,
 /obj/effect/spawner/lootdrop/maintenance,
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/closet/crate,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -59256,14 +59257,14 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/hallway/primary/aft/south)
 "oMw" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 5
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment{
 	dir = 10
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -60659,12 +60660,12 @@
 /turf/simulated/floor/wood/fancy/oak,
 /area/planetoid/lazarus/service/bar)
 "pfr" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/conveyor/inverted{
-	id = "QMLoad";
-	dir = 10
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
 	},
-/turf/simulated/floor/plasteel,
+/turf/simulated/floor/plasteel{
+	icon_state = "neutralfull"
+	},
 /area/planetoid/lazarus/cargo/office)
 "pfv" = (
 /turf/simulated/floor/plasteel{
@@ -63743,8 +63744,8 @@
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/security/range)
 "pUe" = (
-/obj/effect/turf_decal/delivery/hollow,
 /obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/delivery/hollow,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutralfull"
 	},
@@ -71166,10 +71167,10 @@
 /turf/simulated/floor/plating,
 /area/planetoid/lazarus/nexus/maintenance)
 "rMI" = (
-/obj/effect/turf_decal/stripes/line,
-/obj/machinery/camera{
-	c_tag = "Cargo Supply North";
-	dir = 8
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/conveyor/inverted{
+	id = "QMLoad";
+	dir = 10
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -91950,9 +91951,6 @@
 	dir = 1;
 	name = "Waste Disposals Junction";
 	sortType = 1
-	},
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
 	},
 /turf/simulated/floor/plasteel,
 /area/planetoid/lazarus/cargo/office)
@@ -144546,7 +144544,7 @@ hBR
 kbU
 qsB
 krs
-aSy
+pfr
 msD
 iAk
 iXj
@@ -145835,7 +145833,7 @@ tQt
 wYr
 kbU
 qsB
-hBR
+hef
 any
 aJP
 yjb
@@ -146093,7 +146091,7 @@ oLW
 cFo
 mtQ
 eyX
-pfr
+rMI
 cBp
 vZw
 nJK
@@ -146600,7 +146598,7 @@ kyI
 aMe
 wMo
 nVF
-rMI
+dsL
 txB
 lSQ
 atp
