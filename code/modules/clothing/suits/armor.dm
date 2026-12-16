@@ -705,7 +705,7 @@
 	item_state = "goliath_cloak"
 	desc = "Прочный и практичный плащ, созданный из различных материалов, добытых из монстров. Он пользуется большим спросом у тех, кто ведёт жизнь отшельника или изгнанника."
 	allowed = ALLOWED_MINING_SUIT_ITEMS
-	armor = list(MELEE = 40, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 30, BIO = 0, FIRE = 60, ACID = 60)
+	armor = list(MELEE = 40, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 20, BIO = 0, FIRE = 60, ACID = 60)
 	resistance_flags = FIRE_PROOF
 	hoodtype = /obj/item/clothing/head/hooded/goliath
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|ARMS
@@ -727,8 +727,9 @@
 	icon_state = "golhood"
 	item_state = "golhood"
 	desc = "Защитный и скрывающий капюшон."
-	armor = list(MELEE = 40, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 30, BIO = 0, FIRE = 60, ACID = 60)
+	armor = list(MELEE = 40, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 20, BIO = 0, FIRE = 60, ACID = 60)
 	resistance_flags = FIRE_PROOF
+	max_heat_protection_temperature = FIRE_HELM_MAX_TEMP_PROTECT
 	flags_cover = HEADCOVERSEYES
 
 /obj/item/clothing/head/hooded/goliath/get_ru_names()
@@ -781,7 +782,7 @@
 	allowed = ALLOWED_MINING_SUIT_ITEMS
 	icon_state = "pathcloak"
 	item_state = "pathcloak"
-	armor = list(MELEE = 60, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 30, BIO = 60, FIRE = 100, ACID = 100)
+	armor = list(MELEE = 50, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 30, BIO = 60, FIRE = 80, ACID = 100)
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|ARMS
 	max_heat_protection_temperature = FIRE_IMMUNITY_MAX_TEMP_PROTECT
@@ -817,7 +818,7 @@
 	icon_state = "pathhead"
 	item_state = "pathhead"
 	flags_cover = HEADCOVERSEYES
-	armor = list(MELEE = 60, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 30, BIO = 60, FIRE = 100, ACID = 100)
+	armor = list(MELEE = 50, BULLET = 10, LASER = 20, ENERGY = 10, BOMB = 30, BIO = 60, FIRE = 80, ACID = 100)
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	max_heat_protection_temperature = FIRE_IMMUNITY_MAX_TEMP_PROTECT
 	sprite_sheets = list(

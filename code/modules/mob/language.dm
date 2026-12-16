@@ -888,8 +888,11 @@
 	exclaim_verbs = list("рыч%(ит,ят)%")
 	colour = "ashwalker"
 	key = "sh"
-	flags = RESTRICTED | HIVEMIND | NOBABEL
+	flags = RESTRICTED | HIVEMIND | NOBABEL | NO_STUTTER
 	follow = TRUE
+
+/datum/language/ashwalkers/broadcast(mob/living/speaker, message, speaker_mask)
+	..(speaker,message,speaker.real_name)
 
 // Can we speak this language, as opposed to just understanding it?
 /mob/proc/can_speak_language(datum/language/speaking)

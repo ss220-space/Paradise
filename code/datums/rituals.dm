@@ -100,9 +100,6 @@
 			if(islist(success_sounds) && length(success_sounds))
 				chosen_sound = pick(success_sounds)
 			playsound(ritual_object.loc, chosen_sound, 50, TRUE)
-			for(var/mob/a in GLOB.player_list)
-				if(HAS_MIND_TRAIT(a, TRAIT_ASH_WALKER  && prob (10)))
-					a.playsound_local(a, 'sound/music/ash_ritual.ogg', 200, FALSE, channel = CHANNEL_JUKEBOX, pressure_affected = FALSE, use_reverb = FALSE)
 		if(RITUAL_FAILED)
 			var/chosen_sound = fail_sounds
 			if(islist(fail_sounds) && length(fail_sounds))
@@ -238,9 +235,9 @@
 	description = "Проведение данного ритуала обращает тело пленника в подобного нам. Выбранная жертва должна быть жива и иметь душу. \
 					Катастрофическая неудача приведёт к освобождению пленника и его побегу."
 	disaster_prob = 30
-	fail_chance = 50
+	fail_chance = 30
 	extra_invokers = 1
-	cooldown_after_cast = 480 SECONDS
+	cooldown_after_cast = 300 SECONDS
 	cast_time = 15 SECONDS
 	ritual_should_del_things_on_fail = TRUE
 	fluff_tgui_dye = "Киноварная краска"
@@ -283,12 +280,12 @@
 	description = "Проведение данного ритуала позволяет шаману призвать к руне любого пеплоходца вне зависимости от его текущего состояния. \
 					Катастрофическая неудача приведёт к насильственной потере конечностей."
 	disaster_prob = 30
-	fail_chance = 30
+	fail_chance = 20
 	shaman_only = TRUE
 	fluff_tgui_dye = "Кровавая краска"
 	needed_dye = "Crimson Dyes"
 	totem_dye = "crimson"
-	cooldown_after_cast = 900 SECONDS
+	cooldown_after_cast = 180 SECONDS
 	cast_time = 15 SECONDS
 	extra_invokers = 1
 
@@ -433,11 +430,11 @@
 /datum/ritual/ashwalker/power
 	name = "Ритуал Силы"
 	description = "Проведение данного ритуала значительно увеличит силу и регенерацию здоровья у всех его участников, позволяя им таскать тяжести без замедления. \
-					Катастрофическая неудача приведёт к случайной плохой мутации у всех участников ритуала."
-	disaster_prob = 40
-	fail_chance = 40
+					Катастрофическая неудача сделает всех участников ритуала слабыми."
+	disaster_prob = 30
+	fail_chance = 30
 	charges = 2
-	cooldown_after_cast = 800 SECONDS
+	cooldown_after_cast = 450 SECONDS
 	cast_time = 12 SECONDS
 	shaman_only = TRUE
 	extra_invokers = 2
@@ -446,11 +443,15 @@
 	totem_dye = "indigo"
 	required_things = list(
 		/obj/item/organ/internal/regenerative_core = 1,
+		/mob/living/simple_animal/hostile/asteroid/goliath/beast/ancient = 1,
 	)
 
 /datum/ritual/ashwalker/power/del_things(list/used_things)
-	for(var/mob/living/living in used_things)
-		living.gib()
+	var/obj/item/organ/internal/regenerative_core/core = locate() in used_things
+	qdel(core)
+
+	var/mob/living/simple_animal/hostile/asteroid/goliath/beast/ancient/mob = locate() in used_things
+	qdel(mob)
 
 	return
 
@@ -476,6 +477,10 @@
 
 		human.force_gene_block(GLOB.strongblock, TRUE)
 		human.force_gene_block(GLOB.regenerateblock, TRUE)
+		human.apply_status_effect(STATUS_EFFECT_POWER_RITUAL)
+
+	var/mob/living/simple_animal/hostile/asteroid/goliath/beast/ancient/mob = locate() in used_things
+	qdel(mob)
 
 	return RITUAL_SUCCESSFUL
 
@@ -491,12 +496,12 @@
 	if(!LAZYLEN(targets))
 		return
 
-	invoker.force_gene_block(pick(GLOB.bad_blocks), TRUE)
+	invoker.force_gene_block(GLOB.weakblock)
 	for(var/mob/living/carbon/human/human in invokers)
-		human.force_gene_block(pick(GLOB.bad_blocks), TRUE)
+		human.force_gene_block(GLOB.weakblock)
 
 	var/mob/living/carbon/human/human = pick(targets)
-	human.force_gene_block(pick(GLOB.bad_blocks), TRUE)
+	human.force_gene_block(GLOB.weakblock)
 
 	return
 
@@ -506,7 +511,7 @@
 					Катастрофическая неудача приведёт к сильнейшему повреждению мозга у всех, кто находится рядом с руной."
 	charges = 3
 	extra_invokers = 2
-	cooldown_after_cast = 180 SECONDS
+	cooldown_after_cast = 120 SECONDS
 	cast_time = 5 SECONDS
 	shaman_only = TRUE
 	disaster_prob = 25
@@ -554,7 +559,7 @@
 					Катастрофическая неудача приведёт к заражению опухолью Легиона у случайного соплеменника."
 	extra_invokers = 3
 	disaster_prob = 30
-	fail_chance = 50
+	fail_chance = 30
 	cooldown_after_cast = 360 SECONDS
 	cast_time = 6 SECONDS
 	shaman_only = TRUE
@@ -718,7 +723,7 @@
 	description = "Проведение данного ритуала позволяет призывающему возвыситься до драконида. \
 					Катастрофическая неудача приведёт к ужасающим ожогам всем участникам ритуала."
 	extra_invokers = 3
-	cooldown_after_cast = 1200 SECONDS
+	cooldown_after_cast = 460 SECONDS
 	cast_time = 6 SECONDS
 	fluff_tgui_dye = "Кровавая краска"
 	needed_dye = "Crimson Dyes"
@@ -779,7 +784,7 @@
 
 		if(!isturf(human.loc))
 			continue
-
+		human.adjust_fire_stacks(5)	
 		human.IgniteMob()
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(turf)
@@ -851,6 +856,7 @@
 		if(!isturf(human.loc))
 			continue
 
+		human.adjust_fire_stacks(5)	
 		human.IgniteMob()
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(get_turf(ritual_object))
@@ -972,6 +978,7 @@
 		hotspot.temperature = 1000
 		hotspot.recolor()
 		turf.hotspot_expose(700, 50)
+		human.adjust_fire_stacks(5)	
 		human.IgniteMob()
 
 	return
@@ -1066,7 +1073,7 @@
 					Катастрофическая неудача приведёт к ужасающим ожогам всех участников ритуала."
 	disaster_prob = 100
 	fail_chance = 25
-	charges = 3
+	charges = 2
 	cooldown_after_cast = 180 SECONDS
 	cast_time = 8 SECONDS
 	extra_invokers = 2
@@ -1104,7 +1111,9 @@
 	LAZYADD(invokers, invoker)
 
 	for(var/mob/living/carbon/human/human in invokers)
+		human.apply_status_effect(STATUS_EFFECT_COLDRESIST_RITUAL)
 		ADD_TRAIT(human, TRAIT_RESIST_COLD, name)
+		ADD_TRAIT(human, TRAIT_RESIST_HEAT, name)
 	return RITUAL_SUCCESSFUL
 
 /datum/ritual/ashwalker/coldresist/disaster(mob/living/carbon/invoker, list/invokers, list/used_things)
@@ -1114,7 +1123,7 @@
 
 		if(!isturf(human.loc))
 			continue
-
+		human.adjust_fire_stacks(5)	
 		human.IgniteMob()
 		var/turf/turf = human.loc
 		var/obj/effect/hotspot/hotspot = new /obj/effect/hotspot/fake(turf)
@@ -1128,7 +1137,7 @@
 					Катастрофическая неудача приведёт к медленному замерзанию всех участников ритуала."
 	disaster_prob = 100
 	fail_chance = 25
-	charges = 3
+	charges = 2
 	cooldown_after_cast = 180 SECONDS
 	cast_time = 8 SECONDS
 	extra_invokers = 2
@@ -1166,6 +1175,7 @@
 	LAZYADD(invokers, invoker)
 	for(var/mob/living/carbon/human/human in invokers)
 		ADD_TRAIT(human, TRAIT_FLASH_PROTECTION, name)
+		human.apply_status_effect(STATUS_EFFECT_ENDURE_RITUAL)
 	return RITUAL_SUCCESSFUL
 
 /datum/ritual/ashwalker/endure/disaster(mob/living/carbon/invoker, list/invokers, list/used_things)

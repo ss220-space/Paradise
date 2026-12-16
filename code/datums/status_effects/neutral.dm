@@ -315,6 +315,50 @@
 		var/current_effect = difference > 0 ? -temp_effect : temp_effect
 		owner.adjust_bodytemperature(current_effect * TEMPERATURE_DAMAGE_COEFFICIENT)
 
+/datum/status_effect/coldresist_ritual
+	id = "ritual temperature stabilisation"
+	duration = -1
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/coldresist_ritual
+
+/atom/movable/screen/alert/status_effect/coldresist_ritual
+	name = "Ритуал согревания"
+	desc = "Ваше тело защищено от экстримальных температур."
+	icon_state = "magma_gem"
+
+/datum/status_effect/endure_ritual
+	id = "endure ritual"
+	duration = -1
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/endure_ritual
+
+/atom/movable/screen/alert/status_effect/endure_ritual
+	name = "Ритуал стойкости"
+	desc = "Ваши глаза защищены от вспышек."
+	icon_state = "fdiamond_gem"
+
+/datum/status_effect/coldresist_ritual
+	id = "ritual temperature stabilisation"
+	duration = -1
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/coldresist_ritual
+
+/atom/movable/screen/alert/status_effect/coldresist_ritual
+	name = "Ритуал согревания"
+	desc = "Ваше тело защищено от экстремальных температур."
+	icon_state = "magma_gem"
+
+/datum/status_effect/power_ritual
+	id = "power ritual"
+	duration = -1
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/power_ritual
+
+/atom/movable/screen/alert/status_effect/power_ritual
+	name = "Ритуал силы"
+	desc = "Ваша сила многократно возросла, а раны затягиваются прямо на глазах."
+	icon_state = "power_ritual"
+
 /datum/status_effect/leaning
 	id = "leaning"
 	tick_interval = STATUS_EFFECT_NO_TICK

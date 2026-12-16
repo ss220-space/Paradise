@@ -306,7 +306,7 @@
 /obj/structure/stone_tile/surrounding_tile/burnt{
 	dir = 8
 	},
-/obj/effect/rune_fluff_marks,
+/obj/rune_fluff_marks,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "jv" = (
@@ -402,7 +402,7 @@
 /area/lavaland/surface/outdoors)
 "mb" = (
 /obj/structure/stone_tile/surrounding_tile/cracked,
-/obj/effect/rune_fluff_marks,
+/obj/rune_fluff_marks,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "mp" = (
@@ -755,8 +755,8 @@
 /obj/structure/stone_tile/surrounding_tile/cracked{
 	dir = 1
 	},
-/obj/effect/rune_animation_landmark,
-/obj/effect/rune_fluff_marks,
+/obj/rune_fluff_marks,
+/obj/rune_animation_landmark,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "tm" = (
@@ -1037,11 +1037,6 @@
 /area/ruin/unpowered/ash_walkers)
 "zx" = (
 /obj/structure/flora/ash/tall_shroom,
-/turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
-/area/ruin/unpowered/ash_walkers)
-"zD" = (
-/obj/item/pickaxe,
-/obj/structure/closet/crate/miningcar,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "zI" = (
@@ -1367,7 +1362,7 @@
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "Fu" = (
-/obj/effect/rune_fluff_marks,
+/obj/rune_fluff_marks,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "FV" = (
@@ -1378,7 +1373,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
-/obj/effect/rune_fluff_marks,
+/obj/rune_fluff_marks,
 /turf/simulated/floor/plating/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "Gs" = (
@@ -2185,7 +2180,7 @@ jv
 to
 sJ
 WI
-zD
+Qy
 AS
 AS
 je
