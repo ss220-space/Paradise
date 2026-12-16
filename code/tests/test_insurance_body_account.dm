@@ -18,7 +18,6 @@
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
 	var/datum/dna/dna = human.dna
 	var/datum/money_account/account = new
-	// Counts are read into locals before any assert, as in test_browser_release.dm.
 	var/dna_refs_before = refcount(dna)
 	var/mob_refs_before = refcount(human)
 	set_insurance_account_DNA(human, account)
@@ -28,3 +27,19 @@
 	TEST_ASSERT(mob_refs_after == mob_refs_before, "linking an account added a reference to the mob: refcount [mob_refs_before] -> [mob_refs_after]")
 	human.body_account = null
 	qdel(account)
+
+/// The account a job hands out at spawn must become the body's insurance account.
+/datum/unit_test/insurance_account_from_job/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	human.mind_initialize()
+	var/datum/job/job = SSjobs.GetJob(JOB_TITLE_CIVILIAN)
+	TEST_ASSERT_NOTNULL(job, "no [JOB_TITLE_CIVILIAN] job to create the account for")
+	SSjobs.CreateMoneyAccount(human, JOB_TITLE_CIVILIAN, job)
+	var/datum/money_account/account = human.mind.initial_account
+	var/datum/money_account/insurance_account = get_insurance_account(human)
+	GLOB.all_money_accounts -= account
+	human.body_account = null
+	human.mind.initial_account = null
+	qdel(account)
+	TEST_ASSERT_NOTNULL(account, "CreateMoneyAccount() created no account")
+	TEST_ASSERT_EQUAL(insurance_account, account, "the insurance lookup does not find the account created for the job")

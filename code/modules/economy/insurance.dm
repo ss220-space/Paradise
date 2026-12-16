@@ -4,9 +4,6 @@
 	if(message_server)
 		message_server.send_pda_message(acc.owner_name, "Insurance NT Department", "Медицинской страховки недостаточно на покрытие расходов на лечение. С вашего счета списанно [amount_spent] кредитов.")
 
-// if have id -> acc from id
-// else -> the account linked to the body
-
 /proc/get_insurance_account(mob/living/carbon/human/user)
 	var/obj/item/card/id/user_id = user.get_id_card()
 	if(istype(user_id) && user_id.associated_account_number)
