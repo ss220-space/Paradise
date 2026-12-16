@@ -498,6 +498,87 @@
 		swing_sound = SFX_BLADE_SWING_LIGHT \
 	)
 
+/obj/item/melee/claymore/magmite_sword
+	name = "magmite sword"
+	desc = "Примитивный костяной клинок, покрыт зубьями из магмита. Из-за своей хрупкости, зубья откалываются и застревают в теле при ударе."
+	icon_state = "magmite_sword"
+	item_state = "magmite_sword"
+	hitsound = 'sound/effects/wounds/sizzle2.ogg'
+	slot_flags = ITEM_SLOT_BELT|ITEM_SLOT_BACK
+	force = 14
+	damtype = "fire"
+	armour_penetration = 10
+	w_class = WEIGHT_CLASS_BULKY
+	resistance_flags = FIRE_PROOF | LAVA_PROOF
+
+/obj/item/melee/claymore/magmite_sword/get_ru_names()
+	return alist(
+		NOMINATIVE = "магмитовый меч",
+		GENITIVE = "магмитового меча",
+		DATIVE = "магмитовому мечу",
+		ACCUSATIVE = "магмитовый меч",
+		INSTRUMENTAL = "магмитовым мечом",
+		PREPOSITIONAL = "магмитовом мече",
+	)
+
+/obj/item/melee/claymore/magmite_sword/add_parry_component()
+	AddComponent(/datum/component/parry, _stamina_constant = 2, _stamina_coefficient = 0.5, _parryable_attack_types = ALL_ATTACK_TYPES)
+
+/obj/item/melee/claymore/magmite_sword/ComponentInitialize()
+	. = ..()
+	AddComponent( \
+		/datum/component/cleave_attack, \
+		arc_size = 180, \
+		swing_speed_mod = 2, \
+		afterswing_slowdown = 0.25, \
+		slowdown_duration = 0.75 SECONDS, \
+		swing_sound = SFX_BLADE_SWING_LIGHT \
+	)
+
+/obj/item/melee/claymore/magmite_sword/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
+	if(!isliving(target) || !proximity_flag || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+		return
+
+	if(ishuman(target))
+		var/mob/living/carbon/human/victim = target
+		
+		if(victim.stat == DEAD)
+			return
+
+		if(victim.check_shields(src, 25))
+			return
+
+		if(check_martial_counter(victim, user))
+			return
+
+		if(prob(25))
+			var/obj/item/embedded/magmite_shard/magmite = new /obj/item/embedded/magmite_shard(victim.loc)
+			victim.embed_item_inside(magmite)
+
+/obj/item/embedded/magmite_shard
+	name = "magmite shard"
+	desc = "Магмитовый осколок, непригоден для использования"
+	icon_state = "magmite_shard"
+	icon = 'icons/obj/mining.dmi'
+	item_state = null
+	throwforce = 10
+	throw_speed = EMBED_THROWSPEED_THRESHOLD
+	embed_chance = 20
+	embedded_fall_chance = 1
+	w_class = WEIGHT_CLASS_SMALL
+	sharp = TRUE
+	hitsound = 'sound/weapons/pierce.ogg'
+
+/obj/item/embedded/magmite_shard/get_ru_names()
+	return alist(
+		NOMINATIVE = "магмитовый осколок",
+		GENITIVE = "магмитового осколка",
+		DATIVE = "магмитовому осколку",
+		ACCUSATIVE = "магмитовый осколок",
+		INSTRUMENTAL = "магмитовым осколком",
+		PREPOSITIONAL = "магмитовом осколке",
+	)
+
 /obj/item/melee/nutcracker
 	name = "nutcracker"
 	desc = "Простейшая дубина из кости. Воплощение силы первобытного разума и природной мощи. Настоящая классика."
