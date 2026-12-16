@@ -49,25 +49,26 @@
 	var/deadline = world.time + 30 SECONDS
 	UNTIL(length(results) == 2 || world.time > deadline)
 	TEST_ASSERT_EQUAL(length(results), 2, "The track list builds did not finish within 30 seconds")
-	var/list/result = results[2]
-	TEST_ASSERT(results[1] != result, "Two track list builds returned the same list")
+	TEST_ASSERT(results[1] != results[2], "Two track list builds returned the same list")
 
-	var/list/test_names = list()
-	var/list/test_mobs = list()
-	for(var/name in result)
-		if(findtext(name, TRACK_TEST_NAME) == 1)
-			test_names += name
-			test_mobs += result[name]
-	TEST_ASSERT_EQUAL(length(test_names), 2, "The track list holds [length(test_names)] names for the 2 test mobs left: [jointext(test_names, ", ")]")
-	TEST_ASSERT(TRACK_TEST_NAME in test_names, "No test mob is tracked under the plain name")
-	TEST_ASSERT("[TRACK_TEST_NAME] (2)" in test_names, "No test mob is tracked under the numbered name")
-	TEST_ASSERT((first in test_mobs) && (second in test_mobs), "A test mob is missing from the track list")
-	TEST_ASSERT(!(deleted in test_mobs), "The mob deleted during the build is in the track list")
-	TEST_ASSERT_EQUAL(result[TRACK_TEST_ANIMAL_NAME], crab, "The test crab is not tracked under its name")
-	var/human_index = result.Find(TRACK_TEST_NAME)
-	var/animal_index = result.Find(TRACK_TEST_ANIMAL_NAME)
-	TEST_ASSERT(human_index && animal_index, "collect_mobs() did not return the tracked test mobs")
-	TEST_ASSERT(human_index < animal_index, "collect_mobs() put the test crab before the humans")
+	for(var/build in 1 to 2)
+		var/list/result = results[build]
+		var/list/test_names = list()
+		var/list/test_mobs = list()
+		for(var/name in result)
+			if(findtext(name, TRACK_TEST_NAME) == 1)
+				test_names += name
+				test_mobs += result[name]
+		TEST_ASSERT_EQUAL(length(test_names), 2, "Build [build] holds [length(test_names)] names for the 2 test mobs left: [jointext(test_names, ", ")]")
+		TEST_ASSERT(TRACK_TEST_NAME in test_names, "Build [build] tracks no test mob under the plain name")
+		TEST_ASSERT("[TRACK_TEST_NAME] (2)" in test_names, "Build [build] tracks no test mob under the numbered name")
+		TEST_ASSERT((first in test_mobs) && (second in test_mobs), "A test mob is missing from build [build]")
+		TEST_ASSERT(!(deleted in test_mobs), "The mob deleted during the builds is in build [build]")
+		TEST_ASSERT_EQUAL(result[TRACK_TEST_ANIMAL_NAME], crab, "Build [build] does not track the test crab under its name")
+		var/human_index = result.Find(TRACK_TEST_NAME)
+		var/animal_index = result.Find(TRACK_TEST_ANIMAL_NAME)
+		TEST_ASSERT(human_index && animal_index, "Build [build] did not return the tracked test mobs")
+		TEST_ASSERT(human_index < animal_index, "Build [build] put the test crab before the humans")
 
 #undef TRACK_TEST_NAME
 #undef TRACK_TEST_ANIMAL_NAME
