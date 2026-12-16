@@ -571,7 +571,9 @@
 	},
 /area/mine/laborcamp/security)
 "ce" = (
-/obj/machinery/power/smes,
+/obj/machinery/power/smes{
+	charge = 1e+006
+	},
 /obj/structure/cable,
 /turf/simulated/floor/plating,
 /area/mine/laborcamp)
@@ -733,7 +735,7 @@
 	},
 /area/mine/living_quarters)
 "cO" = (
-/obj/machinery/power/smes,
+/obj/machinery/power/smes/full,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
