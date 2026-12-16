@@ -106,7 +106,7 @@
 
 /datum/action/cooldown/spell/Destroy()
 	// Some callers delete a spell without RemoveSpell(), so it takes itself out of its owner's spell lists.
-	// A list can hold the spell more than once (a mind transfer adds its spells again), and -= drops one copy.
+	// A caller can list the spell twice without AddSpell(), and -= drops one copy.
 	var/mob/spell_owner = owner
 	if(spell_owner)
 		while(src in spell_owner.mob_spell_list)
