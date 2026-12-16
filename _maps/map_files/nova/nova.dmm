@@ -36492,8 +36492,10 @@
 /area/station/maintenance/tourist)
 "grc" = (
 /obj/structure/table/wood,
-/obj/item/stack/tape_roll,
 /obj/structure/extinguisher_cabinet/directional/west,
+/obj/item/paper_bin/construction,
+/obj/item/pen,
+/obj/item/stack/tape_roll,
 /turf/simulated/floor/wood,
 /area/station/service/library)
 "grk" = (
@@ -108474,6 +108476,8 @@
 	dir = 4
 	},
 /obj/structure/cable,
+/obj/item/paper_bin/carbon,
+/obj/item/pen/fountain,
 /turf/simulated/floor/carpet/royalblack,
 /area/station/command/meeting_room)
 "sAY" = (
@@ -117205,15 +117209,16 @@
 /area/station/engineering/mechanic_workshop/hangar)
 "tZy" = (
 /obj/structure/table,
-/obj/item/stamp/granted{
-	pixel_x = 3;
-	pixel_y = -4
-	},
+/obj/item/radio/intercom/directional/north,
+/obj/item/paper_bin/carbon,
 /obj/item/stamp/denied{
 	pixel_x = -4;
 	pixel_y = 4
 	},
-/obj/item/radio/intercom/directional/north,
+/obj/item/stamp/granted{
+	pixel_x = 3;
+	pixel_y = -4
+	},
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "brown"

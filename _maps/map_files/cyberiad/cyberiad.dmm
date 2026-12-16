@@ -12352,10 +12352,11 @@
 /area/station/command/meeting_room)
 "bHa" = (
 /obj/structure/table/wood,
-/obj/item/lighter/zippo/engraved,
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 4
 	},
+/obj/item/paper_bin/carbon,
+/obj/item/lighter/zippo/engraved,
 /turf/simulated/floor/carpet,
 /area/station/command/meeting_room)
 "bHg" = (
@@ -49684,6 +49685,10 @@
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/simulated/floor/plasteel,
 /area/station/hallway/primary/starboard/west)
+"lHF" = (
+/obj/structure/noticeboard/captain,
+/turf/simulated/wall/r_wall,
+/area/station/command/office/captain)
 "lHG" = (
 /obj/structure/transit_tube/curved/flipped{
 	dir = 4
@@ -76115,6 +76120,8 @@
 /area/station/engineering/mechanic_workshop)
 "vCE" = (
 /obj/structure/table,
+/obj/item/paper_bin/construction,
+/obj/item/pen,
 /turf/simulated/floor/plasteel{
 	icon_state = "blue"
 	},
@@ -112693,7 +112700,7 @@ bDZ
 fXw
 gID
 bxv
-bxv
+lHF
 bxv
 bxv
 bQt

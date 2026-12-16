@@ -138,6 +138,13 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/noticeboard, 32, 32)
 	result_path = /obj/structure/noticeboard
 	pixel_shift = 32
 
+/obj/structure/noticeboard/screwdriver_act(mob/living/user, obj/item/tool)
+	if(!tool.use_tool(src, user, 0, volume = tool.tool_volume))
+		return TRUE
+	to_chat(user, span_notice("You unfasten [src] from the wall."))
+	deconstruct(TRUE)
+	return TRUE
+
 // Notice boards for the heads of staff (plus the qm)
 
 /obj/structure/noticeboard/captain

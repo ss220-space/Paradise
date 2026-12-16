@@ -25,7 +25,7 @@
 	if(!copied)
 		to_chat(user, span_notice("Take off the carbon copy first."))
 		return CLICK_ACTION_BLOCKING
-	return CLICK_ACTION_SUCCESS
+	return ..()
 
 /obj/item/paper/carbon/proc/removecopy(mob/living/user)
 	if(copied)
@@ -47,6 +47,7 @@
 	if(loc == user && user.is_in_hands(src))
 		removecopy(user)
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	return .
 
 /obj/item/paper/carbon_copy
 	icon_state = "cpaper"

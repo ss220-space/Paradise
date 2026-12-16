@@ -79,11 +79,15 @@
 		to_chat(user, span_notice("You remove [item] from [src]."))
 		update_icon()
 
-/obj/item/folder/attack_hand(mob/user, list/modifiers)
-	if(length(contents) && LAZYACCESS(modifiers, RIGHT_CLICK))
-		remove_item(contents[1], user)
-		return TRUE
+/obj/item/folder/attack_hand_secondary(mob/user, list/modifiers)
 	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+
+	if(length(contents) && loc == user && user.is_in_hands(src))
+		remove_item(contents[1], user)
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	return .
 
 /obj/item/folder/update_overlays()
 	. = ..()
