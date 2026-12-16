@@ -1,0 +1,4 @@
+author: "Bizzonium"
+delete-after: True
+changes:
+  - bugfix: "Открытие списка слежения ИИ больше не замораживает сервер. (PR #10355)"
