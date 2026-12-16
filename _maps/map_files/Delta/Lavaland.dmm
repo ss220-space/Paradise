@@ -4560,13 +4560,10 @@
 /area/mine/laborcamp)
 "xw" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_inner";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /obj/machinery/access_button{
@@ -5873,13 +5870,10 @@
 /area/lavaland/surface/outdoors/necropolis)
 "Gj" = (
 /obj/effect/turf_decal/delivery/hollow,
-/obj/machinery/door/airlock/external{
+/obj/machinery/door/airlock/external/glass{
 	frequency = 1379;
-	glass = 1;
 	id_tag = "mining_outer";
-	locked = 1;
 	name = "Mining External Airlock";
-	opacity = 0;
 	req_access = list(54)
 	},
 /obj/machinery/access_button{
