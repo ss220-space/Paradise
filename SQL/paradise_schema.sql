@@ -771,6 +771,18 @@ CREATE TABLE `instance_data_cache` (
 ) COLLATE='utf8mb4_unicode_ci' ENGINE=MEMORY;
 
 --
+-- Table structure for table `character_survival_series`
+--
+DROP TABLE IF EXISTS `character_survival_series`;
+CREATE TABLE `character_survival_series` (
+	`ckey` VARCHAR(32) NOT NULL,
+	`slot` INT(2) NOT NULL,
+	`survival_series` INT UNSIGNED NOT NULL DEFAULT 0,
+	`last_updated` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY (`ckey`,`slot`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
 -- Table structure for table `achievements`
 --
 DROP TABLE IF EXISTS `achievements`;
