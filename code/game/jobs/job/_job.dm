@@ -388,6 +388,8 @@
 		PDA.ownjob = C.assignment
 		PDA.ownrank = C.rank
 		PDA.update_appearance(UPDATE_NAME)
+		var/datum/data/pda/app/increw/increw = PDA.find_program(/datum/data/pda/app/increw)
+		increw?.sign_in_at_spawn(H)
 
 /datum/outfit/job/proc/skill_select_offer(mob/living/carbon/human/user)
 	var/choice = tgui_alert(user, message = "Хотите настроить навыки?", title = "Настройка навыков", buttons = list("Да", "Позже"))
