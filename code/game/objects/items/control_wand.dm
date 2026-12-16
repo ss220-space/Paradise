@@ -389,6 +389,20 @@
 	busy = FALSE
 	update_icon(UPDATE_ICON_STATE)
 
+/obj/item/door_remote/omni/access_tuner/flayer
+	name = "integrated access tuner"
+	hack_speed = 5 SECONDS
+
+/obj/item/door_remote/omni/access_tuner/flayer/get_ru_names()
+	return alist(
+		NOMINATIVE = "встроенный настройщик доступа",
+		GENITIVE = "встроенного настройщика доступа",
+		DATIVE = "встроенному настройщику доступа",
+		ACCUSATIVE = "встроенный настройщик доступа",
+		INSTRUMENTAL = "встроенным настройщиком доступа",
+		PREPOSITIONAL = "встроенном настройщике доступа",
+	)
+
 /// How long before you can "jangle" your keyring again (to prevent spam)
 #define JANGLE_COOLDOWN 10 SECONDS
 
