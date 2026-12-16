@@ -36,7 +36,7 @@
 	copy.name = "\improper Copy - [name]"
 	to_chat(user, span_notice("You tear off the carbon-copy!"))
 	copied = TRUE
-	update_icon_state()
+	update_appearance()
 	user.put_in_hands(copy)
 
 /obj/item/paper/carbon/attack_hand_secondary(mob/user, list/modifiers)
