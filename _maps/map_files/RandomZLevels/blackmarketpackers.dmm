@@ -2411,6 +2411,7 @@
 	pixel_x = -3;
 	pixel_y = 4
 	},
+/obj/random/blueprints,
 /turf/simulated/floor/pod,
 /area/awaymission/BMPship/Shelter)
 "kA" = (
@@ -4464,6 +4465,10 @@
 /obj/item/clothing/head/helmet/space/nasavoid/ltblue,
 /turf/simulated/floor/plating,
 /area/awaymission/BMPship/Buffer)
+"CR" = (
+/obj/random/blueprints,
+/turf/simulated/floor/plating,
+/area/awaymission/BMPship/ChemLab)
 "CY" = (
 /obj/structure/cable,
 /obj/item/stock_parts/cell/empty,
@@ -4573,6 +4578,7 @@
 	},
 /obj/structure/rack,
 /obj/structure/alien/weeds,
+/obj/item/craft_blueprints/crossbow,
 /turf/simulated/floor/wood,
 /area/awaymission/BMPship/Armory)
 "DL" = (
@@ -6283,6 +6289,10 @@
 "UT" = (
 /turf/simulated/wall/shuttle,
 /area/awaymission/BMPship/TurretsNorth)
+"Va" = (
+/obj/random/blueprints,
+/turf/simulated/floor/engine,
+/area/awaymission/BMPship/Engines)
 "Vb" = (
 /obj/structure/alien/weeds,
 /obj/structure/alien/resin,
@@ -6320,6 +6330,7 @@
 /obj/item/clothing/suit/space/nasavoid/captain,
 /obj/item/clothing/head/helmet/space/nasavoid/captain,
 /obj/item/clothing/accessory/medal/heart,
+/obj/random/blueprints,
 /turf/simulated/floor/wood,
 /area/awaymission/BMPship/Fore)
 "Vo" = (
@@ -15066,7 +15077,7 @@ hj
 hj
 hj
 iL
-iK
+CR
 iK
 ja
 hj
@@ -20638,7 +20649,7 @@ jg
 jg
 It
 JJ
-JJ
+Va
 jg
 jg
 ik

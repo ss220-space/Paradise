@@ -1734,6 +1734,13 @@
 /obj/item/paper/crumpled/hotel_scrap_6,
 /turf/template_noop,
 /area/awaymission/spacehotel)
+"gK" = (
+/obj/structure/closet/crate/plastic,
+/obj/random/blueprints,
+/turf/simulated/floor/indestructible{
+	icon_state = "floor"
+	},
+/area/awaymission/spacehotel)
 "gM" = (
 /obj/structure/table,
 /obj/item/reagent_containers/food/snacks/dough,
@@ -2710,7 +2717,7 @@
 /turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "ka" = (
-/obj/item/gun/projectile/shotgun/toy/crossbow,
+/obj/item/gun/energy/kinetic_accelerator/crossbow/toy,
 /turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "kb" = (
@@ -3135,6 +3142,10 @@
 	icon_state = "cult";
 	name = "engraved floor"
 	},
+/area/awaymission/spacehotel)
+"Do" = (
+/obj/random/blueprints,
+/turf/simulated/floor/indestructible/carpet,
 /area/awaymission/spacehotel)
 "Dv" = (
 /turf/simulated/wall/indestructible{
@@ -4631,7 +4642,7 @@ cl
 cl
 cl
 ip
-iF
+gK
 ip
 ip
 ip
@@ -21274,7 +21285,7 @@ eb
 eb
 eb
 cl
-eb
+Do
 jN
 jY
 cl

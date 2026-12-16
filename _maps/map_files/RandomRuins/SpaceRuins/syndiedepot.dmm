@@ -130,6 +130,7 @@
 "ay" = (
 /obj/item/reagent_containers/cup/glass/flask/barflask,
 /obj/structure/table,
+/obj/item/craft_blueprints/knifecombat,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -404,6 +405,7 @@
 "bl" = (
 /obj/structure/table,
 /obj/effect/spawner/random_spawners/syndicate/loot/stetchkin,
+/obj/item/craft_blueprints/binoculars,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -669,6 +671,7 @@
 /obj/structure/table,
 /obj/item/folder/syndicate/yellow,
 /obj/item/pen,
+/obj/item/craft_blueprints/crossbow,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},

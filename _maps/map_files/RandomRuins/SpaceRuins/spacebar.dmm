@@ -377,6 +377,7 @@
 /obj/machinery/newscaster/directional/west,
 /obj/structure/closet/crate,
 /obj/effect/spawner/lootdrop/maintenance/double,
+/obj/item/craft_blueprints/sunglasses,
 /turf/simulated/floor/carpet/blue,
 /area/ruin/powered/space_bar)
 "pi" = (
@@ -503,6 +504,7 @@
 /obj/structure/bed,
 /obj/item/bedsheet/brown,
 /obj/structure/curtain/black,
+/obj/item/craft_blueprints/binoculars,
 /turf/simulated/floor/wood,
 /area/ruin/powered/space_bar)
 "AN" = (
