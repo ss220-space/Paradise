@@ -141,6 +141,20 @@ GLOBAL_DATUM_INIT(cameranet, /datum/cameranet, new())
 
 	return cameras_in_view
 
+/// Returns TRUE if a change to the camera can change which cameras supply the eye's view:
+/// the camera is in `watched`, an associative list of camera weakrefs, or it sits in one of the eye's visible chunks.
+/datum/cameranet/proc/camera_change_reaches_eye(obj/machinery/camera/camera, mob/camera/aiEye/eye, list/datum/weakref/watched)
+	// A removed camera has left its chunks before the signal, and a moved one carries only its new chunks.
+	var/datum/weakref/camera_ref = camera.weak_reference
+	if(camera_ref && watched[camera_ref])
+		return TRUE
+	if(!eye)
+		return FALSE
+	for(var/datum/camerachunk/chunk as anything in camera.camera_chunks)
+		if(chunk in eye.visibleCameraChunks)
+			return TRUE
+	return FALSE
+
 // Used for Cyborg cameras. Since portable cameras can be in ANY chunk.
 
 /datum/cameranet/proc/updatePortableCamera(obj/machinery/camera/c)
