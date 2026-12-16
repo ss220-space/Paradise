@@ -76,6 +76,13 @@
 
 #define DELETED_RANK "Удален"
 
+/// Delay between retries of the database admin load after it failed
+#define ADMIN_SQL_RETRY_DELAY (1 MINUTES)
+/// Retries of the database admin load before admins are asked to use Reload Admins
+#define ADMIN_SQL_RETRY_LIMIT 10
+/// A failed connect that took longer than this ends the retries: the host doesn't answer, and each try would freeze the server as long
+#define ADMIN_SQL_SLOW_CONNECT (5 SECONDS)
+
 #define PLAYER_RANK "Игрок"
 
 #define NONE_SELECT "*none*"

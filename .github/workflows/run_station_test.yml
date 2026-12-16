@@ -46,7 +46,7 @@ jobs:
           bash tools/ci/wait_i386_deps.sh
           bash tools/ci/install_rustg.sh
 
-      # config/maps.txt is read as tracked; tools/ci/run_server.sh copies only config/example/* over config/.
+      # config/maps.txt is tracked; tools/ci/run_server.sh writes only config/overrides.txt.
       - name: Skip Taipan and away mission
         if: ${{ !inputs.all_levels }}
         # The leading newline keeps the flags off the file's last line if it has no line break.

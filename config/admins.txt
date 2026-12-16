@@ -5,4 +5,5 @@
 # Ranks can be anything defined in admin_ranks.txt           	     #
 ######################################################################
 
-# example - Hosting Provider
+## Read only while ADMIN_LEGACY_SYSTEM is set or the database is unreachable; otherwise admins come from the database.
+azizonkg - Хост
