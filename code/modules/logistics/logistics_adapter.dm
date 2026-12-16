@@ -430,6 +430,10 @@
 		"stored_count" = stored_count,
 	)
 
+/**
+ * Applies the capacity rule of can_accept_stock() to every id from one snapshot instead of reading the fridge per id.
+ * A change to that rule has to be made in both procs; the logistics UI test compares their answers.
+ */
 /datum/logistics_adapter/smartfridge/get_accepted_stock_ids(list/stock_ids, list/snapshot)
 	. = list()
 	var/obj/machinery/smartfridge/fridge = get_fridge()
