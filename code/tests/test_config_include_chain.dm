@@ -2,9 +2,6 @@
 
 /**
  * A config folder written for one test and loaded by its own configuration controller, never the global `config`.
- *
- * The loader isn't qdel'd: the controller's Destroy() nulls the global `config` and empties the shared static error list.
- * The references are dropped instead.
  */
 /datum/config_chain_fixture
 	/// Folder holding this fixture, with a trailing slash. The config directory is its `conf` subfolder.
@@ -24,9 +21,7 @@
 		var/list/errors = loader.configuration_errors
 		if(length(errors) > error_baseline)
 			errors.Cut(error_baseline + 1)
-		loader.entries = null
-		loader.entries_by_type = null
-		loader = null
+		QDEL_NULL(loader)
 	return ..()
 
 /// Writes each file of `files`, an assoc list of path relative to `root` to its list of lines. Returns TRUE if every file exists afterwards.
@@ -261,3 +256,32 @@
 	return FALSE
 
 #undef CONFIG_CHAIN_TEST_DIR
+
+/// Deleting a configuration controller other than the global `config` deletes that controller's entries and leaves the global config, its entries and the shared error list alone.
+/datum/unit_test/config_destroy_keeps_global
+
+/datum/unit_test/config_destroy_keeps_global/Run()
+	var/datum/controller/configuration/global_config = config
+	var/datum/config_entry/global_wiki = config.entries_by_type[/datum/config_entry/string/wikiurl]
+	var/datum/controller/configuration/other = new
+	other.configuration_errors ||= list()
+	other.InitEntries()
+	var/datum/config_entry/other_wiki = other.entries_by_type[/datum/config_entry/string/wikiurl]
+	var/has_own_entry = other_wiki && other_wiki != global_wiki
+	// The list is empty after a clean load, so a sentinel shows whether Destroy() emptied it
+	var/list/errors = config.configuration_errors
+	var/sentinel = "config_destroy_keeps_global sentinel"
+	errors += sentinel
+	var/error_count = length(errors)
+
+	qdel(other)
+	var/errors_kept = config.configuration_errors == errors && length(errors) == error_count && errors[error_count] == sentinel
+	errors -= sentinel
+	TEST_ASSERT(has_own_entry, "The second controller did not create its own wikiurl entry")
+	TEST_ASSERT(config == global_config, "Deleting another configuration controller changed the global config")
+	TEST_ASSERT(config.entries_by_type[/datum/config_entry/string/wikiurl] == global_wiki, "Deleting another configuration controller removed the global wikiurl entry by type")
+	TEST_ASSERT(config.entries["wikiurl"] == global_wiki, "Deleting another configuration controller removed the global wikiurl entry by name")
+	TEST_ASSERT(!QDELETED(global_wiki), "Deleting another configuration controller deleted a global entry")
+	TEST_ASSERT(errors_kept, "Deleting another configuration controller changed the shared config error list")
+	TEST_ASSERT(QDELETED(other_wiki), "Deleting a configuration controller left its entries undeleted")
+	TEST_ASSERT(isnull(other.entries_by_type), "Deleting a configuration controller kept its entries_by_type list")
