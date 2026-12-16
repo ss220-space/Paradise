@@ -46,7 +46,6 @@
 /// Rebuilds the per-area rain playlists. Runs as preparation, so a rain that finds nowhere to fall never
 /// adds entries to the shared [GLOB.rain_sounds] that no end() would come back for.
 /datum/weather/particle/rain/prepare_weather(list/weather_data)
-	// Mutate in place rather than replacing: start()/wind_down() and the sound components hold these lists.
 	weak_sounds.Cut()
 	strong_sounds.Cut()
 	for(var/area/impacted_area as anything in get_areas_in_impacted_zlevels())
@@ -59,9 +58,7 @@
 			weak_sounds[impacted_area] = /datum/looping_sound/weak_inside_rain
 			strong_sounds[impacted_area] = /datum/looping_sound/active_inside_rain
 
-	// We modify this list instead of setting it to weak/strong sounds in order to preserve things that hold a reference to it.
 	GLOB.rain_sounds += weak_sounds
-	// Noop when the parent already returned FALSE; a failed preparation must leave the globals alone.
 	if(!..(weather_data))
 		GLOB.rain_sounds -= weak_sounds
 		return FALSE

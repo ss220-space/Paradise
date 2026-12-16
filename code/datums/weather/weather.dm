@@ -156,7 +156,7 @@
 	var/list/blacklist_weather_reagents
 	/// The reagents this weather puts into containers, as reagent path -> units per fill.
 	var/list/weather_reagent_mix = list()
-	/// The selected reagent that will be rained down, for code that wants a single representative colour.
+	/// The first reagent in [weather_reagent_mix], for code that wants a single representative reagent.
 	var/datum/reagent/weather_reagent
 	/// The actual atom that holds our reagents that is held in nullspace
 	var/obj/effect/abstract/weather_reagent_holder
@@ -212,14 +212,8 @@
 			continue
 		weather_reagent_mix[reagent_path] = units
 
-	var/list/mix_paths = weather_reagent_mix
-	if(isnull(weather_color) && length(mix_paths))
-		var/datum/reagent/representative = GLOB.chemical_reagents_list[mix_paths[1]]
-		if(representative)
-			weather_color = representative.color
-
 	// Kept for callers that want one reagent, and to remember the flavour of the rain.
-	weather_reagent = GLOB.chemical_reagents_list[mix_paths[1]]
+	weather_reagent = GLOB.chemical_reagents_list[weather_reagent_mix[1]]
 
 	weather_reagent_holder = new(null) // spawns in nullspace
 	weather_reagent_holder.create_reagents(WEATHER_REAGENT_VOLUME)

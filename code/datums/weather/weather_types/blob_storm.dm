@@ -38,12 +38,10 @@
 			mass = overmind.blobs_legit.len
 			color = overmind.blobstrain.color
 
-	// The colour is picked before the telegraph so it is in place for update_areas() if it goes through.
 	if(color)
 		weather_color = color
 
 	. = ..(weather_data)
-	// Aborted telegraph: no biohazard alarm or announcement for a storm that never starts.
 	if(!.)
 		return FALSE
 	status_alarm(TRUE)

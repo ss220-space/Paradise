@@ -57,7 +57,6 @@
 
 /datum/weather/rad_storm/telegraph(list/weather_data)
 	. = ..(weather_data)
-	// Aborted telegraph: do not raise the alarm or open maintenance access for a storm that never starts.
 	if(!.)
 		return FALSE
 	status_alarm(TRUE)
@@ -112,7 +111,6 @@
 			message = "Радиационная угроза миновала. Пожалуйста, вернитесь на свои рабочие места. Доступ к дверям будет немедленно восстановлен.",
 			new_title = ANNOUNCE_ANOMALY_RU
 		)
-		// Nothing to hand back: the access was already open before this storm, so it is not ours to close.
 		opened_maint_access = FALSE
 		return
 
@@ -120,8 +118,6 @@
 		message = "Радиационная угроза миновала. Пожалуйста, вернитесь на свои рабочие места.",
 		new_title = ANNOUNCE_ANOMALY_RU
 	)
-	// Bit of time to get out / break into somewhere. An early deletion skips this grace period and
-	// closes the access in Destroy() immediately.
 	schedule_revoke()
 
 /// A storm removed early still owes the revoke, but unlike a normal finish it cannot wait out the

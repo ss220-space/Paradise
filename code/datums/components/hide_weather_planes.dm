@@ -106,8 +106,6 @@
 	var/mob/our_lad = home.our_hud?.mymob
 	var/atom/perspective = our_lad?.client?.eye || our_lad
 	var/our_offset = GET_TURF_PLANE_OFFSET(perspective)
-	// The glow layer is only meaningful next to the particle weather, so do not let the offset pass
-	// switch it back on for clients that turned particles off. Their own update_state() re-applies it.
 	var/allow_glow = client_wants_particle_weather(our_lad?.canon_client)
 	for(var/atom/movable/screen/plane_master/weather_concious as anything in plane_masters)
 		weather_concious.unhide_plane(our_lad)
@@ -115,7 +113,6 @@
 			weather_concious.enable_alpha()
 		else
 			weather_concious.disable_alpha()
-		// Pref-sensitive planes must re-apply their alpha after the offset pass.
 		if(istype(weather_concious, /atom/movable/screen/plane_master/weather))
 			var/atom/movable/screen/plane_master/weather/weather_plate = weather_concious
 			weather_plate.update_state()
@@ -176,8 +173,6 @@
 
 /datum/component/hide_weather_planes/proc/weather_finished(datum/source, datum/weather/stopping)
 	SIGNAL_HANDLER
-	// WEAKREF() returns null for a datum that is already being deleted, which is exactly the case when this
-	// signal comes from Destroy(). Reuse the reference we stored instead of making a new one.
 	var/datum/weakref/stopping_ref = stopping.weak_reference
 	if(stopping_ref)
 		active_weather -= stopping_ref

@@ -54,7 +54,6 @@
 
 /datum/weather/snow_storm/telegraph(list/weather_data)
 	. = ..(weather_data)
-	// Aborted telegraph: there is nowhere to snow, so leave the list empty rather than half filling it.
 	if(!.)
 		return FALSE
 	affected_turfs_list = generate_turf_list()

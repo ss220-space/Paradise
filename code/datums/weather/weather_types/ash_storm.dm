@@ -28,7 +28,6 @@
 	barometer_predictable = TRUE
 
 	weather_flags = (WEATHER_MOBS | WEATHER_BAROMETER)
-	whitelist_weather_reagents = list(/datum/reagent/ash)
 
 	/// Fire loss per tick, split between body zones by their thermal protection weights.
 	var/fire_loss_per_tick = 4

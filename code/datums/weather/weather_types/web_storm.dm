@@ -30,7 +30,6 @@
 
 /datum/weather/web_storm/telegraph(list/weather_data)
 	. = ..(weather_data)
-	// Aborted telegraph: no biohazard alarm, announcement or turfs for a storm that never starts.
 	if(!.)
 		return FALSE
 	status_alarm(TRUE)

@@ -662,8 +662,6 @@
 		var/mining_zlevel = level_name_to_num(MINING)
 		var/datum/weather/particle/ash_storm/storm = SSweather.get_weather(mining_zlevel, /area/lavaland/surface/outdoors)
 		if(storm)
-			// The shuttle changed which areas exist outdoors, so rebuild the per-area playlists and then put
-			// the one matching the current stage back into the shared playlist.
 			storm.rebuild_sound_playlists(storm.get_areas_in_impacted_zlevels())
 			switch(storm.stage)
 				if(STARTUP_STAGE)

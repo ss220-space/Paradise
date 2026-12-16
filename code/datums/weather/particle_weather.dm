@@ -80,8 +80,6 @@
 /datum/weather/particle/telegraph(list/weather_data)
 	. = ..(weather_data)
 	if(!.)
-		// The base bailed out because nothing is impacted. New() already made the emitters, so drop them
-		// rather than leaving holders registered with SSweather for a storm that will never start.
 		if(stage == END_STAGE)
 			clear_weather_objects()
 		return FALSE
@@ -145,7 +143,6 @@
 		return
 	if(!show_main_field)
 		return
-	// Unmuting only lifts the block; push the current severity so the field appears at once instead of on the next fire.
 	animate_severity(severity)
 
 /**
@@ -153,7 +150,6 @@
  * This is the particle type's per-frame visual upkeep, so SSweather reaches it through the base hook.
  */
 /datum/weather/particle/process_visuals()
-	// Stage transitions are driven by addtimer() in the base weather procs, so latch the clock here.
 	if(stage != last_stage)
 		last_stage = stage
 		stage_started_at = world.time
@@ -166,21 +162,15 @@
 		var/new_severity = severity
 		switch(stage)
 			if(STARTUP_STAGE)
-				// Ramp from a small floor straight to the peak across the telegraph, so MAIN_STAGE opens at full intensity.
-				// The timer can fire late, so clamp the progress before it can overshoot the peak.
 				stage_progress = clamp(INVERSE_LERP(0, max(telegraph_duration, 1), world.time - stage_started_at), 0, 1)
 				new_severity = optimal_severity * (severity_telegraph_floor + (1 - severity_telegraph_floor) * stage_progress)
 			if(MAIN_STAGE)
-				// Hold the peak; the jitter below keeps it from looking frozen.
 				new_severity = optimal_severity
 			if(WIND_DOWN_STAGE)
-				// Fade from wherever the storm actually got to, so short storms don't jump back up.
 				stage_progress = clamp(INVERSE_LERP(0, max(end_duration, 1), world.time - stage_started_at), 0, 1)
 				new_severity = stage_start_severity * (1 - stage_progress)
 
-		// A little symmetric jitter so the rain doesn't fall metronomically.
 		new_severity += (rand() * severity_variation) - (severity_variation * 0.5)
-		// min_severity keeps an active stage from dying out mid-storm; the wind-down has to be allowed to reach 0.
 		var/severity_floor = (stage == WIND_DOWN_STAGE) ? 0 : min_severity
 		new_severity = clamp(new_severity, severity_floor, max_severity)
 

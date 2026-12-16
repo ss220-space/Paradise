@@ -34,7 +34,7 @@ SUBSYSTEM_DEF(weather)
 	. = ..()
 	var/list/custom_data = list()
 	custom_data["processing"] = length(processing)
-	.[ "custom"] = custom_data
+	.["custom"] = custom_data
 
 /// Process active weather using a task-based system to prevent lag.
 /datum/controller/subsystem/weather/fire(resumed = FALSE)

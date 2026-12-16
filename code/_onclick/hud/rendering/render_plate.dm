@@ -271,7 +271,6 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 
 	var/list/stack_levels = SSmapping.get_connected_levels(eye_turf)
 	if(!length(stack_levels) || offset >= length(stack_levels))
-		// Our offset is outside the stack we are looking at; nothing of ours can render.
 		vis_contents.Cut()
 		return
 
@@ -281,8 +280,6 @@ INITIALIZE_IMMEDIATE(/atom/movable/render_plane_relay)
 		return
 
 	var/alist/holders_by_plane = SSweather.z_particles[our_z]
-	// We know which level we are looking at now, so anything still in vis_contents from a previous
-	// level is stale. Only the transient states above keep the old holder to avoid flicker.
 	vis_contents.Cut()
 	if(!isnull(holders_by_plane))
 		var/obj/effect/abstract/weather_holder/z_level/holder = holders_by_plane[plane]
