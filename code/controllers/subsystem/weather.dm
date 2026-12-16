@@ -41,8 +41,6 @@ SUBSYSTEM_DEF(weather)
 	if(!resumed)
 		for(var/datum/weather/weather_event as anything in processing)
 			weather_event.process_visuals()
-
-			// Aesthetic weather is purely visual: no turf or mob effects, no fire().
 			if(weather_event.aesthetic)
 				continue
 
@@ -84,6 +82,7 @@ SUBSYSTEM_DEF(weather)
 					current_run_index = index
 					return
 			weather_event.mob_iteration = 1
+			continuing_batch = FALSE
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
 		if(weather_event.subsystem_tasks[weather_event.task_index] == SSWEATHER_REAGENTS)
@@ -99,6 +98,7 @@ SUBSYSTEM_DEF(weather)
 				if(MC_TICK_CHECK)
 					current_run_index = index
 					return
+			continuing_batch = FALSE
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
 		if(weather_event.subsystem_tasks[weather_event.task_index] == SSWEATHER_THUNDER)
@@ -112,6 +112,7 @@ SUBSYSTEM_DEF(weather)
 				if(MC_TICK_CHECK)
 					current_run_index = index
 					return
+			continuing_batch = FALSE
 			weather_event.task_index = WRAP_UP(weather_event.task_index, weather_event.subsystem_tasks.len)
 
 		index++
@@ -245,7 +246,6 @@ SUBSYSTEM_DEF(weather)
 /datum/controller/subsystem/weather/proc/add_weather_objects(list/obj/effect/abstract/weather_holder/new_objects, z_level)
 	var/alist/holders_by_plane = z_particles[z_level]
 	if(isnull(holders_by_plane))
-		// A z level created after SSweather.Initialize() has no slot yet.
 		holders_by_plane = alist()
 		z_particles[z_level] = holders_by_plane
 

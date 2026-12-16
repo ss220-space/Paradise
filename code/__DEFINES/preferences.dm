@@ -91,7 +91,7 @@
 #define PREFTOGGLE_3_WINE_COMPAT_MODE (1<<7) // 128
 #define PREFTOGGLE_3_PARTICLE_WEATHER (1<<8) // 256
 
-#define TOGGLES_3_TOTAL 257 // If you add or remove a preference toggle above, make sure you update this define with the total value of the toggles combined.
+#define TOGGLES_3_TOTAL 511 // If you add or remove a preference toggle above, make sure you update this define with the total value of the toggles combined.
 
 #define TOGGLES_3_DEFAULT (PREFTOGGLE_3_RUNECHAT_LOOC|PREFTOGGLE_3_PARTICLE_WEATHER)
 

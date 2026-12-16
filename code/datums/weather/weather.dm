@@ -184,15 +184,20 @@
 	if(custom_reagent)
 		reagent_ids[custom_reagent] = 1
 	else if(whitelist_weather_reagents)
-		// Every listed reagent goes into the mix in its listed proportion, so acid rain can carry fluorine
-		// and acid at once instead of rolling once and picking a single one for the whole storm.
-		for(var/reagent_path, weight in whitelist_weather_reagents)
+		for(var/reagent_path, weight in fill_with_ones(whitelist_weather_reagents))
 			reagent_ids[reagent_path] = weight
 	else if(blacklist_weather_reagents) // a single random reagent, as before
 		reagent_ids[get_random_reagent_id(blacklist = blacklist_weather_reagents)] = 1
 
 	if(length(reagent_ids))
 		build_weather_reagent_mix(reagent_ids)
+
+	if(weather_flags & WEATHER_MOBS)
+		subsystem_tasks += SSWEATHER_MOBS
+	if(weather_flags & WEATHER_TURFS)
+		subsystem_tasks += SSWEATHER_REAGENTS
+	if(weather_flags & WEATHER_THUNDER)
+		subsystem_tasks += SSWEATHER_THUNDER
 
 /// Splits the configured proportions into per-fill doses and builds the reagent holder that backs them.
 /datum/weather/proc/build_weather_reagent_mix(list/reagent_ids)
@@ -221,16 +226,7 @@
 	for(var/reagent_path in weather_reagent_mix)
 		weather_reagent_holder.reagents.add_reagent(reagent_path, weather_reagent_mix[reagent_path])
 
-	if(weather_flags & WEATHER_MOBS)
-		subsystem_tasks += SSWEATHER_MOBS
-	if(weather_flags & WEATHER_TURFS)
-		subsystem_tasks += SSWEATHER_REAGENTS
-	if(weather_flags & WEATHER_THUNDER)
-		subsystem_tasks += SSWEATHER_THUNDER
-
 /datum/weather/Destroy()
-	// Cancel the pending stage transitions first: they would otherwise call start()/wind_down()/end()
-	// on a datum that is already being deleted.
 	cancel_stage_timers()
 	if(stage != END_STAGE && SSdcs)
 		SEND_GLOBAL_SIGNAL(COMSIG_WEATHER_END(type), src)
@@ -288,8 +284,6 @@
 /datum/weather/proc/telegraph(list/weather_data)
 	if(stage == STARTUP_STAGE)
 		return FALSE
-	// Resolve the areas before anything is announced or scheduled: a weather with nowhere to happen
-	// must not sit in SSweather.processing waiting for a start() that never comes.
 	setup_weather_areas(weather_data?[WEATHER_FORCED_AREAS])
 	if(!length(impacted_areas))
 		return FALSE
@@ -303,8 +297,6 @@
 	send_alert(telegraph_message, telegraph_sound, telegraph_sound_vol)
 	start_timer = addtimer(CALLBACK(src, PROC_REF(start)), telegraph_duration, TIMER_UNIQUE|TIMER_STOPPABLE|TIMER_OVERRIDE)
 
-	// so /datum/element/weather_listener relies on z traits to determine when to set up sound managers
-	// thus if we force weather on a z level that doesn't match the target trait, we need to manually set up sound managers
 	if(target_trait)
 		manually_setup_sound_manager()
 	return TRUE
@@ -322,14 +314,11 @@
 /datum/weather/proc/manually_setup_sound_manager()
 	var/list/filtered_zs = get_impacted_zs_without_trait()
 	var/list/playlist = get_playlist_ref()
-	// we only need to manually handle sound managers if there are zs without the trait being affected
 	if(!length(filtered_zs) || isnull(playlist))
 		return
 
-	// add in dead mobs so we can get observers covered too
 	for(var/mob/living/affected as anything in GLOB.mob_living_list | GLOB.dead_mob_list)
 		if(isnull(affected.client))
-			// this registers 400+ odd signals... maybe we should reconsider
 			RegisterSignal(affected, COMSIG_MOB_LOGIN, PROC_REF(handle_mob_log_in))
 			continue
 
@@ -396,8 +385,6 @@
 	our_comp.RegisterSignal(SSdcs, COMSIG_WEATHER_END(type), TYPE_PROC_REF(/datum/component/area_sound_manager, handle_removal))
 
 /datum/weather/proc/setup_weather_areas(list/forced_areas)
-	// Called exactly once, from telegraph(). Areas and the weight lists are accumulated here, and the
-	// fields that hold them are final, so a second call would both double count and be rejected.
 	var/list/candidates = forced_areas || get_candidate_areas()
 	for(var/area/affected_area as anything in candidates)
 		if(is_type_in_list(affected_area, protected_areas))
@@ -453,9 +440,6 @@
 	var/area/selected_area = pick_weight_recursive(impacted_areas_weighted[z_string])
 	var/z = text2num(z_string)
 	var/list/available_turfs = selected_area.get_turfs_by_zlevel(z)
-	// Areas or turfs may change during weather events. For example, a shuttle
-	// landing and departing might leave an area in 'impacted_areas' but without
-	// turfs on the expected z-level, resulting in an empty 'available_turfs' list.
 	if(length(available_turfs))
 		return pick(available_turfs)
 	return
@@ -513,10 +497,6 @@
 /datum/weather/proc/end()
 	if(stage == END_STAGE)
 		return FALSE
-	// Undo reversible state before the end signal goes out. The signal is what sound managers listen to,
-	// and they resolve the next track by looking their area up in the playlist: if the playlist still
-	// held entries pointing at looping sounds, a shrink would drop every area and the loop could not be
-	// replaced, leaving rain audio playing after the storm.
 	revert_effects()
 	SEND_GLOBAL_SIGNAL(COMSIG_WEATHER_END(type), src)
 	UnregisterSignal(SSdcs, COMSIG_GLOB_MOB_CREATED)
@@ -627,13 +607,10 @@
 
 /** Returns TRUE if the turf can be affected by the weather */
 /datum/weather/proc/can_weather_act_turf(turf/valid_weather_turf)
-	// applying weather effects to solid walls is a waste since nothing will happen
 	if(isclosedturf(valid_weather_turf))
 		return
-	// same logic for space and openspace turfs
 	if(is_space_or_openspace(valid_weather_turf))
 		return
-	// solid windows are also worth skipping
 	var/obj/structure/window/window = locate() in valid_weather_turf
 	if(window?.fulltile)
 		return
@@ -671,16 +648,25 @@
 		return FALSE
 	if(!container.is_open_container() || container.reagents.holder_full())
 		return FALSE
-	// Only the surface gets rained on; a container under a roof stays dry.
 	var/area/container_area = get_area(container)
 	if(!container_area?.outdoors && !is_weather_exposed_area(container_area))
 		return FALSE
-	return TRUE
+	return is_container_weather_exposed(container)
+
+/// Returns TRUE if nothing shields the container from the sky: it is on a turf or carried by a mob,
+/// with no storage in between. A beaker inside a backpack or a crate stays dry even though the area
+/// around them is outdoors.
+/datum/weather/proc/is_container_weather_exposed(obj/item/reagent_containers/container)
+	var/atom/container_holder = container.loc
+	while(container_holder && !isturf(container_holder))
+		if(!ismob(container_holder))
+			return FALSE
+		container_holder = container_holder.loc
+	return !isnull(container_holder)
 
 /// Adds this weather's reagent mix to one container.
 /datum/weather/proc/weather_act_container(obj/item/reagent_containers/container)
 	for(var/reagent_path in weather_reagent_mix)
-		// Reactions on the receiving holder are the point of catching rain, so they are left enabled.
 		container.reagents.add_reagent(reagent_path, weather_reagent_mix[reagent_path])
 
 /** Affects the turf with thunder */
@@ -723,7 +709,6 @@
 
 /// Returns a list of visual offset -> overlays to use
 /datum/weather/proc/generate_overlay_cache()
-	// We're ending, so no overlays at all
 	if(stage == END_STAGE)
 		return list()
 
@@ -743,7 +728,6 @@
 			glow_overlay.color = weather_color
 			gen_overlay_cache += glow_overlay
 
-		// By default we render ourselves to both particle and non-particle weather
 		for(var/overlay_plane in overlay_planes)
 			var/mutable_appearance/new_weather_overlay = mutable_appearance('icons/effects/weather_effects.dmi', weather_state, overlay_layer, plane = overlay_plane, alpha = weather_alpha, offset_const = offset)
 			new_weather_overlay.color = weather_color
