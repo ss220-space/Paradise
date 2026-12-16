@@ -9,7 +9,7 @@
 		message_admins("Debug mode enabled, call not blocked. Please ask your coders to review this round's logs.")
 		log_world("UAH: [href]")
 		return TRUE
-	log_admin_private("[key_name(usr)] clicked an href with [msg] authorization key! [href]")
+	log_admin_private("[key_name(usr)] clicked an href with [msg] authorization key! [href]", usr)
 
 #define POWER_ALL "Power all APCs"
 #define REPAIR_ALL "Repair all APCs"
@@ -3292,13 +3292,13 @@
 				if(!you_realy_want_do_this())
 					return
 				SSblackbox.record_feedback("tally", "admin_secrets_fun_used", 1,  "Weather Ash Storm")
-				SSweather.run_weather(/datum/weather/ash_storm)
+				SSweather.run_weather(/datum/weather/particle/ash_storm)
 				message_admins("[key_name_admin(usr)] spawned an ash storm on the mining level")
 			if("weatherrain")
 				if(!you_realy_want_do_this())
 					return
 				SSblackbox.record_feedback("tally", "admin_secrets_fun_used", 1, "Weather Rain")
-				SSweather.run_weather(pick(/datum/weather/rain, /datum/weather/rain/drizzle, /datum/weather/rain/acid))
+				SSweather.run_weather(pick(/datum/weather/particle/rain, /datum/weather/particle/rain/drizzle, /datum/weather/particle/rain/acid))
 				message_admins("[key_name_admin(usr)] вызвал дождь на планетоиде")
 			if("polymorph")
 				SSadmin_verbs.dynamic_invoke_verb(usr, /datum/admin_verb/polymorph_all)

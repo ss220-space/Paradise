@@ -53,6 +53,9 @@
 /obj/structure/fence/play_attack_sound(damage_amount, damage_type = BRUTE, damage_flag = 0)
 	playsound(src.loc, 'sound/effects/fencehit.ogg', 25, TRUE)
 
+/obj/structure/fence/play_attack_sound(damage_amount, damage_type = BRUTE, damage_flag = 0)
+	playsound(src.loc, 'sound/effects/fencehit.ogg', 25, TRUE)
+
 /obj/structure/fence/end
 	icon_state = "end"
 	base_icon_state = "end"
