@@ -128,25 +128,45 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	return info_text = "Будучи [span_danger("железным големом")], вы не обладаете отличительными особенностями."
 
 /**
+ * Formats a golem name from its genderized material prefix and surname.
+ */
+/datum/species/golem/proc/format_golem_name(surname, target_gender = gender_name)
+	var/end_pr = ""
+	switch(prefix_type)
+		if(1)
+			end_pr = GOLEM_END_PR_1(target_gender)
+		if(2)
+			end_pr = GOLEM_END_PR_2(target_gender)
+		if(3)
+			end_pr = ""
+
+	if(prefix_type == 3) // bluespace golems
+		return "[prefix][end_pr]-[surname]"
+	return "[prefix][end_pr] [surname]"
+
+/**
  * Generates a random name for a golem
  *
- * Determines a random gender for the name based on configured probabilities,
- * then selects an appropriate name from various sources including special golem names,
- * human names, or fallback names. Handles Russian language genderization for prefixes.
+ * Uses the provided gender if specified, otherwise determines a random gender
+ * based on configured probabilities, then selects an appropriate name from
+ * various sources including special golem names, human names, or fallback names.
  */
-/datum/species/golem/get_random_name()
-	// Determine random gender for the golem's NAME. If all chances fail, use default gender
-	if(prob(chance_name_male))
-		gender_name = MALE
-	else if(prob(chance_name_female))
-		gender_name = FEMALE
-	else if(prob(chance_name_neuter))
-		gender_name = NEUTER
+/datum/species/golem/get_random_name(gender)
+	var/target_gender = gender
+	if(!target_gender)
+		// Determine random gender for the golem's NAME. If all chances fail, use default gender
+		if(prob(chance_name_male))
+			gender_name = MALE
+		else if(prob(chance_name_female))
+			gender_name = FEMALE
+		else if(prob(chance_name_neuter))
+			gender_name = NEUTER
+		target_gender = gender_name
 
 	var/golem_surname // Golem's name
 
 	// Initially select a random golem name like "Andesite"
-	switch(gender_name)
+	switch(target_gender)
 		if(MALE)
 			if(length(GLOB.golem_male)) // BYOND has a habit of file failures. We check file length to prevent this
 				golem_surname = "[pick(GLOB.golem_male)]"
@@ -159,13 +179,14 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 
 	// 10% chance to choose a special name, or use one if no name has been selected yet
 	// (provided the golem has special names for this gender)
-	if(special_names && length(special_names) && (prob(special_name_chance) || (golem_surname == null)))
-		golem_surname = pick(special_names[gender_name])
+	var/list/gender_special_names = special_names?[target_gender]
+	if(length(gender_special_names) && (prob(special_name_chance) || !golem_surname))
+		golem_surname = pick(gender_special_names)
 
 	// 5% chance to choose a human first or last name, or if golem still doesn't have a name
 	// The game still doesn't consider empty string elements != null, hence this check
-	if(prob(human_surname_chance) || (golem_surname == null) || golem_surname == "" || golem_surname == " ")
-		switch(gender_name)
+	if(prob(human_surname_chance) || !golem_surname || golem_surname == "" || golem_surname == " ")
+		switch(target_gender)
 			if(MALE)
 				if(prob(50)) // Choose male first name or last name
 					golem_surname = pick(GLOB.first_names_male)
@@ -176,26 +197,10 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 					golem_surname = pick(GLOB.first_names_female)
 				else
 					golem_surname = pick(GLOB.last_names_female)
-			if(NEUTER)
+			if(NEUTER, PLURAL)
 				golem_surname = pick("Нечто", "Чудо") // Neuter gender golem
 
-	// Set the adjective ending for prefix (e.g., "golden" becomes "golden" instead of "gold")
-	var/end_pr
-	switch(prefix_type)
-		if(1)
-			end_pr = GOLEM_END_PR_1(gender_name) // Male, Female, Neuter, Plural endings
-		if(2)
-			end_pr = GOLEM_END_PR_2(gender_name)
-		if(3)
-			end_pr = ""
-
-	// Genderize the adjective prefix and append our gender-specific name
-	var/golem_name
-	if(prefix_type == 3)
-		golem_name = "[prefix][end_pr]-[golem_surname]"
-	else
-		golem_name = "[prefix][end_pr] [golem_surname]"
-	return golem_name
+	return format_golem_name(golem_surname, target_gender)
 
 /datum/species/golem/on_species_gain(mob/living/carbon/human/human)
 	. = ..()
@@ -1155,10 +1160,9 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 	. = ..()
 	H.RemoveElement(/datum/element/waddling)
 
-/datum/species/golem/bananium/get_random_name()
+/datum/species/golem/bananium/get_random_name(gender)
 	var/clown_name = pick(GLOB.clown_names)
-	var/golem_name = "[prefix][GOLEM_END_PR_1(gender_name)] [clown_name]"
-	return golem_name
+	return format_golem_name(clown_name, gender || gender_name)
 
 /datum/species/golem/bananium/spec_attack_hand(mob/living/carbon/human/M, mob/living/carbon/human/H, datum/martial_art/attacker_style)
 	..()
@@ -1237,10 +1241,9 @@ GLOBAL_LIST_EMPTY(cached_heal_materials)
 /datum/species/golem/tranquillite/get_info_text()
 	return info_text = "Будучи [span_danger("транквилитовым големом")], вы можете создавать невидимые стены и регенерировать, выпивая бутылки с ничем."
 
-/datum/species/golem/tranquillite/get_random_name()
+/datum/species/golem/tranquillite/get_random_name(gender)
 	var/mime_name = pick(GLOB.mime_names)
-	var/golem_name = "[prefix][GOLEM_END_PR_1(gender_name)] [mime_name]"
-	return golem_name
+	return format_golem_name(mime_name, gender || gender_name)
 
 /datum/species/golem/tranquillite/on_species_gain(mob/living/carbon/human/H)
 	. = ..()
