@@ -116,18 +116,20 @@
 
 /// Adds, moves, removes and deletes a camera far from the eye.
 /datum/unit_test/room_test/camera_watch/proc/change_far_camera(turf/far)
-	// A camera is only put into chunks that already exist.
-	GLOB.cameranet.getCameraChunk(far.x, far.y, far.z)
 	var/obj/machinery/camera/camera = make_camera(far)
 	move_camera(camera, locate(far.x + 1, far.y, far.z))
 	camera.toggle_cam(null, FALSE)
 	camera.toggle_cam(null, FALSE)
 	qdel(camera)
 
-/// Returns a turf 48 tiles right of the room: the eye sees chunks up to 31 tiles away and a camera reaches chunks 8 tiles around it, so they share none.
+/// Returns a turf 48 tiles right of the room, with its camera chunk made: the eye sees chunks up to 31 tiles away and a camera reaches chunks 8 tiles around it, so they share none.
 /datum/unit_test/room_test/camera_watch/proc/far_turf()
 	var/turf/start = run_loc_floor_bottom_left
-	return locate(start.x + 48, start.y, start.z)
+	var/turf/far = locate(start.x + 48, start.y, start.z)
+	// A camera is only put into chunks that already exist.
+	if(far)
+		GLOB.cameranet.getCameraChunk(far.x, far.y, far.z)
+	return far
 
 /// Checks that a camera changing far from the AI eye does not rebuild the AI's watched list.
 /datum/unit_test/room_test/camera_watch/ai_far_change
@@ -182,7 +184,6 @@
 	var/turf/start = run_loc_floor_bottom_left
 	var/turf/far = far_turf()
 	TEST_ASSERT_NOTNULL(far, "The test level is too narrow for a camera chunk out of the eye's sight")
-	GLOB.cameranet.getCameraChunk(far.x, far.y, far.z)
 	var/mob/living/silicon/ai/camera_watch_test/ai = make_ai(start)
 	var/obj/machinery/computer/camera_advanced/camera_watch_test/console = make_console(start)
 	check_watched(ai, console, "moving the eyes")
@@ -220,7 +221,6 @@
 	var/turf/start = run_loc_floor_bottom_left
 	var/turf/far = far_turf()
 	TEST_ASSERT_NOTNULL(far, "The test level is too narrow for a camera chunk out of the eye's sight")
-	GLOB.cameranet.getCameraChunk(far.x, far.y, far.z)
 	var/mob/living/silicon/ai/camera_watch_test/ai = make_ai(start)
 	var/obj/machinery/computer/camera_advanced/camera_watch_test/console = make_console(start)
 	var/obj/machinery/camera/near = make_camera(locate(start.x + 1, start.y, start.z))
@@ -252,7 +252,6 @@
 	var/turf/start = run_loc_floor_bottom_left
 	var/turf/far = far_turf()
 	TEST_ASSERT_NOTNULL(far, "The test level is too narrow for a camera chunk out of the eye's sight")
-	GLOB.cameranet.getCameraChunk(far.x, far.y, far.z)
 	var/mob/living/silicon/ai/camera_watch_test/ai = make_ai(start)
 	var/obj/machinery/camera/near = make_camera(locate(start.x + 1, start.y, start.z))
 	TEST_ASSERT(ai.watched_cameras[WEAKREF(near)], "The AI does not watch through the camera next to its eye")
@@ -271,7 +270,6 @@
 	var/turf/start = run_loc_floor_bottom_left
 	var/turf/far = far_turf()
 	TEST_ASSERT_NOTNULL(far, "The test level is too narrow for a camera chunk out of the eye's sight")
-	GLOB.cameranet.getCameraChunk(far.x, far.y, far.z)
 	var/mob/living/silicon/ai/camera_watch_test/ai = make_ai(start)
 	var/obj/machinery/camera/near = make_camera(locate(start.x + 1, start.y, start.z))
 	TEST_ASSERT(ai.watched_cameras[WEAKREF(near)], "The AI does not watch through the camera next to its eye")
