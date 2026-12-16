@@ -26,6 +26,7 @@
 #include "test_blood_color.dm"
 #include "test_browser_release.dm"
 #include "test_camera_chunk_leftovers.dm"
+#include "test_camera_console_filter.dm"
 #include "test_camera_watch_near_eye.dm"
 #include "test_chameleon_random_look.dm"
 #include "test_client_holder_callbacks.dm"
