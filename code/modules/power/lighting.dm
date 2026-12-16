@@ -536,6 +536,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0, 0)
 	if(istype(I, /obj/item/toy/crayon/spraycan))
 		add_fingerprint(user)
 		var/obj/item/toy/crayon/spraycan/spraycan = I
+		if(spraycan.capped)
+			to_chat(user, span_warning("Снимите колпачок с баллончика!"))
+			return ATTACK_CHAIN_BLOCKED_ALL
+		if(spraycan.uses <= 0)
+			to_chat(user, span_warning("В баллончике закончилась краска!"))
+			return ATTACK_CHAIN_BLOCKED_ALL
 		if(spraycan.colour == light_color)
 			return ATTACK_CHAIN_BLOCKED_ALL
 		/* Реализация проверки цвета, который был выбран в распылителе
