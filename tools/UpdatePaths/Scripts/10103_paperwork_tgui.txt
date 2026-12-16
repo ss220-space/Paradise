@@ -4,3 +4,11 @@
 /obj/item/paper/@SUBTYPES{footer=@ANY} : /obj/item/paper/@SUBTYPES{@OLD;footer=@SKIP}
 /obj/structure/filingcabinet/filingcabinet : /obj/structure/filingcabinet/white{@OLD}
 /obj/@SUBTYPES{icon='icons/obj/bureaucracy.dmi'} : /obj/@SUBTYPES{@OLD;icon='icons/obj/service/bureaucracy.dmi'}
+
+/obj/item/paper_bin/human : /obj/item/paper_bin{@OLD}
+/obj/item/paper_bin{amount=@ANY} : /obj/item/paper_bin{@OLD; amount=@SKIP; total_paper=@OLD:amount}
+/obj/item/paper_bin/@SUBTYPES{amount=@ANY} : /obj/item/paper_bin/@SUBTYPES{@OLD; amount=@SKIP; total_paper=@OLD:amount}
+/obj/item/paper_bin{papers=@ANY} : /obj/item/paper_bin{@OLD; papers=@SKIP}
+/obj/item/paper_bin/@SUBTYPES{papers=@ANY} : /obj/item/paper_bin/@SUBTYPES{@OLD; papers=@SKIP}
+/obj/item/paper_bin{letterhead_type=@ANY} : /obj/item/paper_bin{@OLD; letterhead_type=@SKIP}
+/obj/item/paper_bin/@SUBTYPES{letterhead_type=@ANY} : /obj/item/paper_bin/@SUBTYPES{@OLD; letterhead_type=@SKIP}
