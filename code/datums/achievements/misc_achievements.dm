@@ -94,6 +94,16 @@
 	database_id = MEDAL_DISKPLEASE
 	icon_state = "rocket_holdup"
 
+/datum/award/achievement/misc/dance_arcade_clear
+	name = "Король танцпола"
+	desc = "Пройдите все песни в танцевальном автомате на любой сложности."
+	database_id = MEDAL_DANCE_ARCADE_CLEAR
+
+/datum/award/achievement/misc/dance_arcade_extreme
+	name = "Балбесс"
+	desc = "Пройдите все песни в танцевальном автомате на сложности \"Экстрим\"."
+	database_id = MEDAL_DANCE_ARCADE_EXTREME
+
 //TODO Uncomment when be implemented
 /*
 /datum/award/achievement/misc/round_and_full
