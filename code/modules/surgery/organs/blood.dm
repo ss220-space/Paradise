@@ -238,7 +238,7 @@
 			blood_data["real_name"] = real_name
 			blood_data["blood_color"] = dna.species.blood_color
 			blood_data["factions"] = faction
-			blood_data["dna"] = dna.Clone()
+			blood_data["dna"] = dna.Clone(share_species = TRUE)
 
 		if(/datum/reagent/slimejelly)
 			blood_data["colour"] = dna.species.blood_color
