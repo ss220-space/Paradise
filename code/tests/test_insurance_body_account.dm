@@ -43,3 +43,26 @@
 	qdel(account)
 	TEST_ASSERT_NOTNULL(account, "CreateMoneyAccount() created no account")
 	TEST_ASSERT_EQUAL(insurance_account, account, "the insurance lookup does not find the account created for the job")
+
+/// Taking another body's DNA must keep the recipient's own account and must not hand over the donor's.
+/datum/unit_test/insurance_account_after_foreign_dna/Run()
+	var/mob/living/carbon/human/donor = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/unlinked = allocate(/mob/living/carbon/human)
+	var/datum/money_account/donor_account = new
+	var/datum/money_account/recipient_account = new
+	set_insurance_account_DNA(donor, donor_account)
+	set_insurance_account_DNA(recipient, recipient_account)
+
+	recipient.take_dna_copy(donor.dna)
+	unlinked.take_dna_copy(donor.dna)
+	var/datum/money_account/recipient_lookup = get_insurance_account(recipient)
+	var/datum/money_account/recipient_body_lookup = get_insurance_account_DNA(recipient)
+	var/datum/money_account/unlinked_lookup = get_insurance_account(unlinked)
+	donor.body_account = null
+	recipient.body_account = null
+	qdel(donor_account)
+	qdel(recipient_account)
+	TEST_ASSERT_EQUAL(recipient_lookup, recipient_account, "the insurance lookup of the recipient does not return its own account after taking the donor's DNA")
+	TEST_ASSERT_EQUAL(recipient_body_lookup, recipient_account, "the body lookup of the recipient does not return its own account after taking the donor's DNA")
+	TEST_ASSERT_NULL(unlinked_lookup, "a body with no linked account got one by taking the donor's DNA")
