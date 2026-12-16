@@ -137,9 +137,9 @@
 "yj" = (
 /obj/structure/table/wood,
 /obj/item/paper_bin{
-	amount = 3;
 	pixel_x = -2;
-	pixel_y = 7
+	pixel_y = 7;
+	total_paper = 3
 	},
 /obj/effect/decal/cleanable/cobweb,
 /obj/machinery/light_construct{

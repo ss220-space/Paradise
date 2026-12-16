@@ -9475,9 +9475,9 @@
 "eKh" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/paper_bin/nanotrasen{
-	amount = 50;
 	pixel_x = 3;
-	pixel_y = 12
+	pixel_y = 12;
+	total_paper = 50
 	},
 /obj/item/pen/fountain,
 /obj/item/stamp/chameleon,
