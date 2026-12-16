@@ -380,7 +380,11 @@
 	var/current_dir
 	if(pushing_mob)
 		current_dir = AM.dir
+	var/list/old_locs = AM.anchored ? AM.locs.Copy() : null
 	if(AM.Move(get_step(AM.loc, dir_to_target), dir_to_target))
+		// Anchored things can be holding back air, and most don't expect to get moved.
+		if(AM.anchored)
+			AM.move_update_air(old_locs)
 		AM.add_fingerprint(src)
 		Move(get_step(loc, dir_to_target), dir_to_target)
 		if(pushing_mob && mob_to_push.buckled)
@@ -1021,11 +1025,61 @@ GAME_VERB_SRC(/mob/living, Examine_OOC, view(), "Мета-инфа (OOC)", VERB_
 	else
 		return pick("trails_1", "trails_2")
 
-/mob/living/experience_pressure_difference(flow_x, flow_y, pressure_resistance_prob_delta = 0)
-	playsound(src, 'sound/effects/space_wind.ogg', 50, TRUE)
-	if(buckled || mob_negates_gravity())
+/mob/living/experience_pressure_difference(force, direction, gravity)
+	// Buckled mobs are held by what they are buckled to. Gust protection: immune.
+	if(buckled || move_resist == INFINITY || HAS_TRAIT(src, TRAIT_GUSTPROTECTION))
+		return AIR_PUSH_NONE
+
+	var/mass = max(move_resist, 1)
+	// What we pull is skipped by the wind, so its mass holds us back instead.
+	if(pulling && pulling.move_resist != INFINITY)
+		mass += max(pulling.move_resist, 1)
+
+	var/my_gravity = (movement_type & (FLYING | FLOATING)) ? 0 : gravity_state
+	var/grip = 1
+	// Magboots also give no-slip; their grip already covers it.
+	if(mob_negates_gravity())
+		grip *= AIR_PUSH_GRIP_NEGATES_GRAVITY
+		my_gravity = max(my_gravity, 1)
+	else if(air_push_has_no_slip())
+		grip *= AIR_PUSH_GRIP_NO_SLIP
+	if(body_position == LYING_DOWN)
+		grip *= AIR_PUSH_GRIP_LYING
+	if(m_intent == MOVE_INTENT_WALK)
+		grip *= AIR_PUSH_GRIP_WALKING
+
+	var/r = force / (mass * max(my_gravity, AIR_PUSH_MIN_GRAVITY) * grip)
+	if(r >= SSair.air_push_r_sound)
+		air_push_hear(r)
+	// A slip knocks down a mob that was standing before it, as air_slip() decides; a mob immune to knockdown stays up and is only dragged.
+	var/was_standing = body_position != LYING_DOWN
+	. = apply_air_push(r, direction)
+	if(. == AIR_PUSH_THROW)
+		air_push_chat(span_danger("[declent_ru(NOMINATIVE)] уносит потоком воздуха!"), span_userdanger("Вас затягивает потоком воздуха!"))
+	else if(. == AIR_PUSH_SLIP)
+		air_push_chat(null, span_userdanger((was_standing && !air_push_has_no_slip() && IsKnockdown()) ? "Поток воздуха сбивает вас с ног!" : "Поток воздуха тащит вас!"))
+
+/// The wind on us is strong enough to hear: the sound at most once per AIR_PUSH_SOUND_COOLDOWN, louder as `r` grows.
+/mob/living/proc/air_push_hear(r)
+	if(world.time < next_air_push_sound)
+		return
+	next_air_push_sound = world.time + AIR_PUSH_SOUND_COOLDOWN
+	air_push_sound(clamp(30 + 10 * r, 30, 80))
+
+/// Plays the wind to this mob alone at `volume`.
+/mob/living/proc/air_push_sound(volume)
+	playsound_local(get_turf(src), 'sound/effects/space_wind.ogg', volume, TRUE)
+
+/// Tells us, and shows those around when `seen` is set, that the wind slipped or threw us; at most once per AIR_PUSH_CHAT_COOLDOWN. Returns TRUE when shown.
+/mob/living/proc/air_push_chat(seen, self)
+	if(world.time < next_air_push_chat)
 		return FALSE
-	return ..()
+	next_air_push_chat = world.time + AIR_PUSH_CHAT_COOLDOWN
+	if(seen)
+		visible_message(seen, self)
+	else
+		to_chat(src, self)
+	return TRUE
 
 /*//////////////////////
 	START RESIST PROCS

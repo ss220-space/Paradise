@@ -6,7 +6,14 @@
 
 #define get_tile_atmos(T, L) RUSTLIB_CALL(milla_get_tile, T, L)
 
-#define spawn_milla_tick_thread(...) RUSTLIB_CALL(milla_spawn_tick_thread)
+/// Starts a MILLA tick that covers `tick_seconds` of game time; the flux air model's speeds scale with it.
+#define spawn_milla_tick_thread(tick_seconds) RUSTLIB_CALL(milla_spawn_tick_thread, tick_seconds)
+
+/// MILLA's air model settings: list(model (1 flux, 0 legacy), vent conductance per game second, flux fallback count, game seconds the last tick covered).
+#define get_milla_air_model(...) RUSTLIB_CALL(milla_get_air_model)
+
+/// Sets the flux air model's vent speed, a conductance from a tile to space per game second. MILLA clamps it to its range. The air model stays as it is.
+#define set_milla_vent_conductance(vent_conductance) RUSTLIB_CALL(milla_set_air_model, get_milla_air_model()[1], vent_conductance)
 
 #define get_milla_tick_time(...) RUSTLIB_CALL(milla_get_tick_time)
 
@@ -25,14 +32,6 @@
 
 /proc/reset_superconductivity(turf/T)
 	return RUSTLIB_CALL(milla_reset_superconductivity, T)
-
-/proc/set_tile_airtight(turf/T, list/airtight)
-	var/north = airtight[1]
-	var/east = airtight[2]
-	var/south = airtight[3]
-	var/west = airtight[4]
-
-	return RUSTLIB_CALL(milla_set_tile_airtight, T, north, east, south, west)
 
 /proc/create_hotspot(turf/turf, hotspot_temperature, hotspot_volume)
 	return RUSTLIB_CALL(milla_create_hotspot, turf, hotspot_temperature, hotspot_volume)
@@ -56,3 +55,9 @@
 	return RUSTLIB_CALL(milla_set_zlevel_frozen, z, bool_frozen)
 
 #define milla_reset(...) RUSTLIB_CALL(milla_reset)
+
+#define milla_watch_tile(T) RUSTLIB_CALL(milla_watch_tile, T)
+
+#define milla_unwatch_tile(slot) RUSTLIB_CALL(milla_unwatch_tile, slot)
+
+#define get_watched_atmos_tiles(...) RUSTLIB_CALL(milla_get_watched_tiles)

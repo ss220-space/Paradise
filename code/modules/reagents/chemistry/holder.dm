@@ -20,6 +20,13 @@
 	var/min_fire_int = 3
 	var/min_fire_dur = 3
 	var/trigger_volatiles = FALSE
+	/**
+	 * TRUE when the last handle_reactions() found every reaction of these reagents missing a required reagent or catalyst type.
+	 * Only a reagent type joining the holder can change that, so handle_reactions() returns at once while it is set.
+	 * Amounts, reagent data, the temperature, the container and required_other are not part of it: a reaction that fails
+	 * only on them leaves this FALSE. add_reagent(), remove_reagent(), del_reagent(), clear_reagents() and update_total() clear it.
+	 */
+	var/reactions_idle = FALSE
 
 /datum/reagents/New(maximum = 100, temperature_minimum, temperature_maximum)
 	maximum_volume = maximum
@@ -404,10 +411,16 @@
 /datum/reagents/proc/handle_reactions()
 	if(flags & REAGENT_NOREACT)
 		return //Yup, no reactions here. No siree.
+	// Heat on an ash pile and the like: nothing changed that could start a reaction since the last check.
+	if(reactions_idle && !trigger_volatiles)
+		return FALSE
 
 	var/reaction_occured = FALSE
+	var/reaction_possible = FALSE
 	do
 		reaction_occured = FALSE
+		// Judged on the last pass, the one that found nothing to react.
+		reaction_possible = FALSE
 		for(var/A in reagent_list) // Usually a small list
 			var/datum/reagent/R = A
 			for(var/reaction in GLOB.chemical_reactions_list[R.type]) // Was a big list but now it should be smaller since we filtered it with our reagent id
@@ -424,9 +437,14 @@
 				var/list/multipliers = new/list()
 				var/min_temp = C.min_temp			//Minimum temperature required for the reaction to occur (heat to/above this)
 				var/max_temp = C.max_temp			//Maximum temperature allowed for the reaction to occur (cool to/below this)
+				// A required reagent type is missing. A reagent that is only short, or blood of another group, does not count:
+				// code outside this file can change volume and data without telling the holder.
+				var/missing_type = FALSE
+				var/present_catalysts = 0
 				for(var/B in C.required_reagents)
 					var/datum/reagent/required_reagent = has_reagent(B, C.required_reagents[B])
 					if(!required_reagent)
+						missing_type = !has_reagent(B, 0)
 						break
 					if((B == /datum/reagent/blood) && (C.required_blood_group || C.required_blood_species))
 						if(C.required_blood_group)
@@ -440,6 +458,11 @@
 				for(var/B in C.required_catalysts)
 					if(has_reagent(B, C.required_catalysts[B]))
 						total_matching_catalysts++
+						present_catalysts++
+					else if(has_reagent(B, 0))
+						present_catalysts++
+				if(!missing_type && present_catalysts >= total_required_catalysts)
+					reaction_possible = TRUE
 
 				if(!C.required_container)
 					matching_container = TRUE
@@ -510,6 +533,7 @@
 			combust(get_turf(my_atom), combust_data[COMBUST_DATA_RADIUS], combust_data[COMBUST_DATA_INTENSITY], combust_data[COMBUST_DATA_DURATION], combust_data[COMBUST_DATA_SUPPLEMENTED], combust_data[COMBUST_DATA_FIRECOLOR], combust_data[COMBUST_DATA_PENETRATING])
 		trigger_volatiles = FALSE
 	update_total()
+	reactions_idle = !reaction_possible
 	return FALSE
 
 /datum/reagents/proc/calc_combust_data()
@@ -618,6 +642,7 @@
 			update_total()
 
 /datum/reagents/proc/del_reagent(reagent_type)
+	reactions_idle = FALSE
 	var/list/cached_reagents = reagent_list
 	for(var/datum/reagent/reagent as anything in cached_reagents)
 		if(reagent.type == reagent_type)
@@ -636,6 +661,7 @@
 	return TRUE
 
 /datum/reagents/proc/update_total()
+	reactions_idle = FALSE
 	total_volume = 0
 	for(var/A in reagent_list)
 		var/datum/reagent/R = A
@@ -646,6 +672,7 @@
 	return FALSE
 
 /datum/reagents/proc/clear_reagents()
+	reactions_idle = FALSE
 	for(var/A in reagent_list)
 		var/datum/reagent/R = A
 		del_reagent(R.type)
@@ -744,6 +771,7 @@
 		add_reagent(r_id, amt, data)
 
 /datum/reagents/proc/add_reagent(reagent_type, amount, list/data=null, reagtemp = T20C, no_react = FALSE)
+	reactions_idle = FALSE
 	if(!ispath(reagent_type))
 		stack_trace("invalid reagent passed to add reagent [reagent_type]")
 		return FALSE
@@ -806,6 +834,7 @@
 		return TRUE
 
 /datum/reagents/proc/remove_reagent(reagent, amount, safety) //Added a safety check for the trans_id_to
+	reactions_idle = FALSE
 	if(!ispath(reagent))
 		stack_trace("invalid reagent passed to remove reagent [reagent]")
 		return FALSE

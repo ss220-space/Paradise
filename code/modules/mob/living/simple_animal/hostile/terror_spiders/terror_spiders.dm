@@ -145,6 +145,7 @@ GLOBAL_LIST_EMPTY(ts_spiderling_list)
 /mob/living/simple_animal/hostile/poison/terror_spider/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NEGATES_GRAVITY, INNATE_TRAIT)
+	ADD_TRAIT(src, TRAIT_GUSTPROTECTION, INNATE_TRAIT)
 	GLOB.ts_spiderlist += src
 	add_language(LANGUAGE_HIVE_TERRORSPIDER)
 	for(var/spell in special_abillity)
@@ -430,7 +431,3 @@ GLOBAL_LIST_EMPTY(ts_spiderling_list)
 	. = ..()
 	if(istype(mover, /obj/projectile/terrorspider))
 		return TRUE
-
-/mob/living/simple_animal/hostile/poison/terror_spider/experience_pressure_difference(pressure_difference, direction)
-	if(!HAS_TRAIT(src, TRAIT_NEGATES_GRAVITY))
-		return ..()
