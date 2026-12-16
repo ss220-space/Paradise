@@ -317,8 +317,6 @@
 
 /datum/status_effect/coldresist_ritual
 	id = "ritual temperature stabilisation"
-	duration = -1
-	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/coldresist_ritual
 
 /atom/movable/screen/alert/status_effect/coldresist_ritual
@@ -328,8 +326,6 @@
 
 /datum/status_effect/endure_ritual
 	id = "endure ritual"
-	duration = -1
-	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/endure_ritual
 
 /atom/movable/screen/alert/status_effect/endure_ritual
@@ -339,8 +335,6 @@
 
 /datum/status_effect/coldresist_ritual
 	id = "ritual temperature stabilisation"
-	duration = -1
-	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/coldresist_ritual
 
 /atom/movable/screen/alert/status_effect/coldresist_ritual
@@ -350,8 +344,6 @@
 
 /datum/status_effect/power_ritual
 	id = "power ritual"
-	duration = -1
-	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/power_ritual
 
 /atom/movable/screen/alert/status_effect/power_ritual
