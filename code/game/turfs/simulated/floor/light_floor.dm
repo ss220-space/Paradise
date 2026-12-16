@@ -1,14 +1,4 @@
-#define LIGHTFLOOR_ON 1
-#define LIGHTFLOOR_WHITE 2
-#define LIGHTFLOOR_RED 3
-#define LIGHTFLOOR_GREEN 4
-#define LIGHTFLOOR_YELLOW 5
-#define LIGHTFLOOR_BLUE 6
-#define LIGHTFLOOR_PURPLE 7
-
-#define LIGHTFLOOR_GENERICCYCLE 8
-#define LIGHTFLOOR_CYCLEA 9
-#define LIGHTFLOOR_CYCLEB 10
+#define LIGHTFLOOR_RADIAL_RADIUS 48
 
 /turf/simulated/floor/light
 	name = "light floor"
@@ -16,56 +6,46 @@
 	icon_state = "light_on"
 	floor_tile = /obj/item/stack/tile/light
 	var/on = TRUE
-	var/state = LIGHTFLOOR_ON
+	var/bulb_broken = FALSE
+	var/state
+	/// Currently selected light floor mode singleton (or initial typepath before Initialize).
+	var/datum/lightfloor_mode/mode = /datum/lightfloor_mode/cyan
+	/// Whether players can toggle the light by hand or change its mode with a multitool.
 	var/can_modify_colour = TRUE
+	/// Cached associative list of mode names to radial menu icon images.
+	var/static/list/choices
 
 /turf/simulated/floor/light/Initialize(mapload)
 	. = ..()
+	if(!isnull(state))
+		if(state == 0)
+			bulb_broken = TRUE
+		else
+			for(var/mode_name in GLOB.lightfloor_modes)
+				var/datum/lightfloor_mode/floor_mode = GLOB.lightfloor_modes[mode_name]
+				if(floor_mode.legacy_state == state)
+					mode = floor_mode
+					break
+	if(ispath(mode))
+		mode = GLOB.lightfloor_modes[initial(mode.name)]
+	if(!LAZYLEN(choices))
+		choices = list()
+		for(var/mode_name in GLOB.lightfloor_modes)
+			var/datum/lightfloor_mode/floor_mode = GLOB.lightfloor_modes[mode_name]
+			choices[mode_name] = image(icon = icon, icon_state = floor_mode.icon_state)
 	update_icon()
 
 /turf/simulated/floor/light/broken_states()
 	return list("light_broken")
 
 /turf/simulated/floor/light/update_icon_state()
-	if(!on)
+	if(!on || bulb_broken || !mode)
 		set_light_on(FALSE)
 		icon_state = "light_off"
 		return
 
-	switch(state)
-		if(LIGHTFLOOR_ON)
-			icon_state = "light_on"
-			set_light(5, null,LIGHT_COLOR_BLUE, l_on = TRUE)
-		if(LIGHTFLOOR_WHITE)
-			icon_state = "light_on-w"
-			set_light(5, null,COLOR_WHITE, l_on = TRUE)
-		if(LIGHTFLOOR_RED)
-			icon_state = "light_on-r"
-			set_light(5, null,COLOR_SOFT_RED, l_on = TRUE)
-		if(LIGHTFLOOR_GREEN)
-			icon_state = "light_on-g"
-			set_light(5, null,LIGHT_COLOR_ELECTRIC_GREEN, l_on = TRUE)
-		if(LIGHTFLOOR_YELLOW)
-			icon_state = "light_on-y"
-			set_light(5, null,LIGHT_COLOR_DIM_YELLOW, l_on = TRUE)
-		if(LIGHTFLOOR_BLUE)
-			icon_state = "light_on-b"
-			set_light(5, null,LIGHT_COLOR_DARK_BLUE, l_on = TRUE)
-		if(LIGHTFLOOR_PURPLE)
-			icon_state = "light_on-p"
-			set_light(5, null,LIGHT_COLOR_PURPLE, l_on = TRUE)
-		if(LIGHTFLOOR_GENERICCYCLE)
-			icon_state = "light_on-cycle_all"
-			set_light(5, null,COLOR_WHITE, l_on = TRUE)
-		if(LIGHTFLOOR_CYCLEA)
-			icon_state = "light_on-dancefloor_A"
-			set_light(5,null,COLOR_RED, l_on = TRUE)
-		if(LIGHTFLOOR_CYCLEB)
-			icon_state = "light_on-dancefloor_B"
-			set_light(5, null,LIGHT_COLOR_DARK_BLUE, l_on = TRUE)
-		else
-			icon_state = "light_off"
-			set_light_on(FALSE)
+	icon_state = mode.icon_state
+	set_light(light_range, null, mode.light_color, l_on = TRUE)
 
 /turf/simulated/floor/light/BeforeChange()
 	set_light_on(FALSE)
@@ -76,43 +56,67 @@
 		return
 	toggle_light(!on)
 
-/turf/simulated/floor/light/attackby(obj/item/I, mob/user, params)
+/turf/simulated/floor/light/attackby(obj/item/attacking_item, mob/user, params)
 	. = ..()
 
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))
 		return .
 
-	if(istype(I, /obj/item/light/bulb)) //only for light tiles
-		if(state)
-			to_chat(user, span_notice("The light bulb seems fine, no need to replace it."))
+	if(istype(attacking_item, /obj/item/light/bulb))
+		if(!bulb_broken)
+			to_chat(user, span_notice("Лампочка выглядит исправной, менять её не нужно."))
 			return .
-		if(!user.drop_transfer_item_to_loc(I, src))
+		if(!user.drop_transfer_item_to_loc(attacking_item, src))
 			return .
-		qdel(I)
-		state = LIGHTFLOOR_ON
+		qdel(attacking_item)
+		bulb_broken = FALSE
+		var/datum/lightfloor_mode/default_mode = /datum/lightfloor_mode/cyan
+		mode = GLOB.lightfloor_modes[initial(default_mode.name)]
 		update_icon()
-		to_chat(user, span_notice("You replace the light bulb."))
-		return .|ATTACK_CHAIN_BLOCKED_ALL
+		to_chat(user, span_notice("Вы заменили лампочку."))
+		return . | ATTACK_CHAIN_BLOCKED_ALL
 
-/turf/simulated/floor/light/multitool_act(mob/user, obj/item/I)
+/turf/simulated/floor/light/multitool_act(mob/user, obj/item/multitool)
 	. = TRUE
 	if(!can_modify_colour)
 		return
-	if(!I.use_tool(src, user, 0, volume = I.tool_volume))
+	if(bulb_broken)
+		to_chat(user, span_warning("Похоже, лампочка перегорела."))
 		return
-	if(state != 0)
-		if(state < LIGHTFLOOR_PURPLE)
-			state++
-		else
-			state = LIGHTFLOOR_ON
-		to_chat(user, span_notice("You change [src]'s light bulb color."))
-		update_icon()
-	else
-		to_chat(user, span_warning("[src]'s light bulb appears to have burned out."))
+
+	var/choice = show_radial_menu(
+		user,
+		src,
+		choices,
+		radius = LIGHTFLOOR_RADIAL_RADIUS,
+		require_near = TRUE,
+		tooltips = TRUE,
+		custom_check = CALLBACK(src, PROC_REF(check_menu), user, multitool),
+	)
+	if(!choice || !check_menu(user, multitool) || !can_modify_colour || bulb_broken)
+		return
+
+	var/datum/lightfloor_mode/new_mode = GLOB.lightfloor_modes[choice]
+	if(!new_mode || new_mode == mode)
+		return
+
+	if(!multitool.use_tool(src, user, 0, volume = multitool.tool_volume))
+		return
+
+	mode = new_mode
+	update_icon()
+
+/// Validates that the floor tile, user, and active multitool remain valid while the radial menu is open.
+/turf/simulated/floor/light/proc/check_menu(mob/user, obj/item/multitool)
+	if(!istype(src, /turf/simulated/floor/light))
+		return FALSE
+	if(!user || !user.client || user.stat != CONSCIOUS || !Adjacent(user))
+		return FALSE
+	if(user.get_active_hand() != multitool || multitool.tool_behaviour != TOOL_MULTITOOL)
+		return FALSE
+	return TRUE
 
 /turf/simulated/floor/light/proc/toggle_light(light)
-	// 0 = OFF
-	// 1 = ON
 	on = light
 	update_icon()
 
@@ -121,22 +125,19 @@
 		toggle_light(FALSE)
 		visible_message(span_danger("[src] flickers and falls dark."))
 
-//Cycles through all of the colours
 /turf/simulated/floor/light/colour_cycle
-	state = LIGHTFLOOR_GENERICCYCLE
+	mode = /datum/lightfloor_mode/rainbow
 	can_modify_colour = FALSE
 
-//Two different "dancefloor" types so that you can have a checkered pattern
-// (also has a longer delay than colour_cycle between cycling colours)
 /turf/simulated/floor/light/colour_cycle/dancefloor_a
 	name = "dancefloor"
 	desc = "Funky floor."
-	state = LIGHTFLOOR_CYCLEA
+	mode = /datum/lightfloor_mode/dancefloor_a
 
 /turf/simulated/floor/light/colour_cycle/dancefloor_b
 	name = "dancefloor"
 	desc = "Funky floor."
-	state = LIGHTFLOOR_CYCLEB
+	mode = /datum/lightfloor_mode/dancefloor_b
 
 /turf/simulated/floor/light/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
@@ -146,14 +147,4 @@
 /turf/simulated/floor/light/airless
 	initial_gas_mix = AIRLESS_ATMOS
 
-#undef LIGHTFLOOR_ON
-#undef LIGHTFLOOR_WHITE
-#undef LIGHTFLOOR_RED
-#undef LIGHTFLOOR_GREEN
-#undef LIGHTFLOOR_YELLOW
-#undef LIGHTFLOOR_BLUE
-#undef LIGHTFLOOR_PURPLE
-
-#undef LIGHTFLOOR_GENERICCYCLE
-#undef LIGHTFLOOR_CYCLEA
-#undef LIGHTFLOOR_CYCLEB
+#undef LIGHTFLOOR_RADIAL_RADIUS
