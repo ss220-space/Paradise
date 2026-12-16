@@ -1245,9 +1245,7 @@
 /turf/simulated/floor/plating,
 /area/station/engineering/engine)
 "FX" = (
-/obj/machinery/power/smes{
-	charge = 5e+006
-	},
+/obj/machinery/power/smes/full,
 /obj/machinery/alarm/directional/north{
 	locked = 0
 	},
