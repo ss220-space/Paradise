@@ -2,24 +2,21 @@
 // Sorts before the humans' name, so the list order shows that humans still come first.
 #define TRACK_TEST_ANIMAL_NAME "a track list test crab"
 
-/// Checks that the AI's track list yields when the tick runs over, and that two builds running at once still give each mob one name.
+/// Checks that the AI's track list yields when the tick runs over, and that two builds running at once each return their own list with one name per mob.
 /datum/unit_test/room_test/ai_track_list_yields
 	/// The track lists under test
 	var/datum/trackable/track
-	/// How many collect_mobs() calls have returned
-	var/finished = 0
-	/// What the last collect_mobs() call returned
-	var/list/result
+	/// What each collect_mobs() call returned, in the order they returned
+	var/list/results = list()
 
 /datum/unit_test/room_test/ai_track_list_yields/Destroy()
 	QDEL_NULL(track)
-	result = null
+	results = null
 	return ..()
 
-/// Runs one track list build and counts it when it returns.
+/// Runs one track list build and keeps what it returns.
 /datum/unit_test/room_test/ai_track_list_yields/proc/collect()
-	result = track.collect_mobs()
-	finished++
+	results += list(track.collect_mobs())
 
 /// Starts a track list build with the tick marked as over, so its first tick check yields.
 /datum/unit_test/room_test/ai_track_list_yields/proc/start_collect_over_tick()
@@ -46,25 +43,27 @@
 	track = new
 
 	start_collect_over_tick()
-	TEST_ASSERT_EQUAL(finished, 0, "The track list was built in one go with the tick over its limit")
+	TEST_ASSERT_EQUAL(length(results), 0, "The track list was built in one go with the tick over its limit")
 	start_collect_over_tick()
 	qdel(deleted)
 	var/deadline = world.time + 30 SECONDS
-	UNTIL(finished == 2 || world.time > deadline)
-	TEST_ASSERT_EQUAL(finished, 2, "The track list builds did not finish within 30 seconds")
+	UNTIL(length(results) == 2 || world.time > deadline)
+	TEST_ASSERT_EQUAL(length(results), 2, "The track list builds did not finish within 30 seconds")
+	var/list/result = results[2]
+	TEST_ASSERT(results[1] != result, "Two track list builds returned the same list")
 
 	var/list/test_names = list()
 	var/list/test_mobs = list()
-	for(var/name in track.humans)
+	for(var/name in result)
 		if(findtext(name, TRACK_TEST_NAME) == 1)
 			test_names += name
-			test_mobs += track.humans[name]
+			test_mobs += result[name]
 	TEST_ASSERT_EQUAL(length(test_names), 2, "The track list holds [length(test_names)] names for the 2 test mobs left: [jointext(test_names, ", ")]")
 	TEST_ASSERT(TRACK_TEST_NAME in test_names, "No test mob is tracked under the plain name")
 	TEST_ASSERT("[TRACK_TEST_NAME] (2)" in test_names, "No test mob is tracked under the numbered name")
 	TEST_ASSERT((first in test_mobs) && (second in test_mobs), "A test mob is missing from the track list")
 	TEST_ASSERT(!(deleted in test_mobs), "The mob deleted during the build is in the track list")
-	TEST_ASSERT_EQUAL(track.others[TRACK_TEST_ANIMAL_NAME], crab, "The test crab is not tracked under its name")
+	TEST_ASSERT_EQUAL(result[TRACK_TEST_ANIMAL_NAME], crab, "The test crab is not tracked under its name")
 	var/human_index = result.Find(TRACK_TEST_NAME)
 	var/animal_index = result.Find(TRACK_TEST_ANIMAL_NAME)
 	TEST_ASSERT(human_index && animal_index, "collect_mobs() did not return the tracked test mobs")
