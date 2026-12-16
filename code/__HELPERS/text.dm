@@ -666,7 +666,7 @@
 	input_text = replacetext(input_text, "\[u\]", "<u>")
 	input_text = replacetext(input_text, "\[/u\]", "</u>")
 
-	input_text = replacetext(input_text, "\[sign\]", "<i>[sanitize(user_mob ? user_mob.real_name : "Anonymous")]</i>")
+	input_text = replacetext(input_text, "\[sign\]", "<font face=\"[SIGNATURE_FONT]\">[sanitize(user_mob ? user_mob.real_name : "Anonymous")]</font>")
 	input_text = replacetext(input_text, "\[time\]", station_time_timestamp())
 	input_text = replacetext(input_text, "\[date\]", GLOB.current_date_string)
 	input_text = replacetext(input_text, "\[station\]", sanitize(station_name()))

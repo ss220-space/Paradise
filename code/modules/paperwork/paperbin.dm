@@ -10,7 +10,6 @@
 	lefthand_file = 'icons/mob/inhands/storage_lefthand.dmi'
 	throwforce = 1
 	throw_speed = 3
-	throw_range = 7
 	pressure_resistance = 8
 	var/obj/item/paper/papertype = /obj/item/paper
 	var/total_paper = 30
@@ -145,7 +144,7 @@
 		update_appearance()
 		return ITEM_INTERACT_SUCCESS
 
-	if(istype(tool, /obj/item/pen) && !bin_pen)
+	if(is_pen(tool) && !bin_pen)
 		if(!user.transfer_item_to_loc(tool, src, silent = FALSE))
 			return ITEM_INTERACT_BLOCKING
 		to_chat(user, span_notice("You put [tool] in [src]."))
@@ -183,7 +182,7 @@
 	. = ..()
 
 	var/static/obj/item/paper/reference_paper
-	if (isnull(reference_paper))
+	if(isnull(reference_paper))
 		reference_paper = new /obj/item/paper
 
 	if(bin_pen)

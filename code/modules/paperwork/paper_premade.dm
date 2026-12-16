@@ -1,6 +1,3 @@
-/obj/item/paper/crumpled/bloody
-	icon_state = "scrap_bloodied"
-
 /obj/item/paper/construction
 	name = "construction paper"
 	icon = 'icons/effects/random_spawners.dmi'

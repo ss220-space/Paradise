@@ -35,6 +35,7 @@
 
 /obj/item/folder/syndicate/red
 	icon_state = "folder_sred"
+	folder_theme = "syncicate"
 
 /obj/item/folder/syndicate/red/Initialize(mapload)
 	. = ..()

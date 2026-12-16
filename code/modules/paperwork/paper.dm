@@ -303,7 +303,7 @@
 	var/new_stamp_datum = new /datum/paper_stamp(stamp_class, stamp_x, stamp_y, rotation)
 	LAZYADD(raw_stamp_data, new_stamp_datum);
 
-	if(LAZYLEN(stamp_cache) <= MAX_PAPER_STAMPS_OVERLAYS)
+	if(LAZYLEN(stamp_cache) < MAX_PAPER_STAMPS_OVERLAYS)
 		var/mutable_appearance/stamp_overlay = mutable_appearance(stamp_icon, "paper_[stamp_icon_state]", appearance_flags = KEEP_APART | RESET_COLOR)
 		stamp_overlay.pixel_w = rand(-2, 2)
 		stamp_overlay.pixel_z = rand(-3, 2)
@@ -317,6 +317,7 @@
 	LAZYNULL(raw_stamp_data)
 	LAZYNULL(raw_field_input_data)
 	LAZYNULL(stamp_cache)
+	input_field_count = 0
 
 	cut_overlays()
 	update_appearance()

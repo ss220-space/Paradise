@@ -1,41 +1,52 @@
 /obj/item/paper/carbon
+	name = "sheet of carbon"
 	icon_state = "paper_stack"
+	show_written_words = FALSE
 	var/copied = FALSE
-	var/iscopy = FALSE
-
-/obj/item/paper/carbon/update_icon_state()
-	. = ..()
-	var/has_text = LAZYLEN(raw_text_inputs) && show_written_words
-	if(iscopy)
-		icon_state = has_text ? "cpaper_words" : "cpaper"
-	else if(copied)
-		icon_state = has_text ? "paper_words" : "paper"
-	else
-		icon_state = has_text ? "paper_stack_words" : "paper_stack"
 
 /obj/item/paper/carbon/can_be_bundled(mob/user)
-	if(!iscopy && !copied)
-		if(user)
-			to_chat(user, span_notice("Take off the carbon copy first."))
-		return FALSE
-	return TRUE
+	return FALSE
 
-GAME_VERB_SRC(/obj/item/paper/carbon, removecopy, usr, "Удалить копию", VERB_CATEGORY_HIDDEN)
-	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+/obj/item/paper/carbon/update_icon_state()
+	if(copied)
+		icon_state = "paper"
+	else
+		icon_state = "paper_stack"
+	if(get_total_length())
+		icon_state = "[icon_state]_words"
+
+/obj/item/paper/carbon/examine()
+	. = ..()
+	if(copied)
+		return
+	. += span_notice("Right-click to tear off the carbon-copy (you must use both hands).")
+
+/obj/item/paper/carbon/click_alt(mob/living/user)
+	if(!copied)
+		to_chat(user, span_notice("Take off the carbon copy first."))
+		return CLICK_ACTION_BLOCKING
+	return CLICK_ACTION_SUCCESS
+
+/obj/item/paper/carbon/proc/removecopy(mob/living/user)
+	if(copied)
+		to_chat(user, span_notice("There are no more carbon copies attached to this paper!"))
 		return
 
-	if(!copied)
-		var/obj/item/paper/carbon/copy = copy(/obj/item/paper/carbon, usr.loc, colored = FALSE)
-		copy.name = "Copy - [name]"
-		copy.iscopy = TRUE
-		copy.copied = TRUE
-		LAZYNULL(copy.raw_stamp_data)
-		LAZYNULL(copy.stamp_cache)
-		copy.cut_overlays()
-		copy.update_appearance()
+	var/obj/item/paper/carbon/copy = copy(/obj/item/paper/carbon_copy, loc.drop_location(), FALSE)
+	copy.name = "\improper Copy - [name]"
+	to_chat(user, span_notice("You tear off the carbon-copy!"))
+	copied = TRUE
+	update_icon_state()
+	user.put_in_hands(copy)
 
-		copied = TRUE
-		update_appearance()
-		to_chat(usr, span_notice("You tear off the carbon-copy!"))
-	else
-		to_chat(usr, span_warning("There are no more carbon copies attached to this paper!"))
+/obj/item/paper/carbon/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(. == SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN)
+		return
+
+	if(loc == user && user.is_in_hands(src))
+		removecopy(user)
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/item/paper/carbon_copy
+	icon_state = "cpaper"
