@@ -66,6 +66,7 @@
 #include "test_lighting_sheets.dm"
 #include "test_load_mode.dm"
 #include "test_log_folder_download.dm"
+#include "test_logistics_stock_ids.dm"
 #include "test_machine_type_lookups.dm"
 #include "test_map_templates.dm"
 #include "test_map_test_build_spot.dm"

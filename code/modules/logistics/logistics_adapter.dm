@@ -38,6 +38,32 @@
 /datum/logistics_adapter/proc/can_accept_stock(stock_id)
 	return FALSE
 
+/**
+ * Reads what one UI refresh needs from the storage.
+ *
+ * Returns a list with "stock" (as list_stock() returns it) and "fill_percent" (as get_fill_percent() returns it).
+ * A subtype may add what its get_accepted_stock_ids() needs to answer without reading the storage again.
+ * The result describes the storage at the time of the call: use it within one refresh only.
+ */
+/datum/logistics_adapter/proc/read_stock_snapshot()
+	return list(
+		"stock" = list_stock(),
+		"fill_percent" = get_fill_percent(),
+	)
+
+/**
+ * Returns the ids from stock_ids that can_accept_stock() accepts, in the order given.
+ *
+ * Arguments:
+ * * stock_ids - stock ids to check
+ * * snapshot - this adapter's read_stock_snapshot() from the same refresh, or null
+ */
+/datum/logistics_adapter/proc/get_accepted_stock_ids(list/stock_ids, list/snapshot)
+	. = list()
+	for(var/stock_id in stock_ids)
+		if(can_accept_stock(stock_id))
+			. += stock_id
+
 /datum/logistics_adapter/proc/can_insert_item(obj/item/item)
 	return FALSE
 
@@ -71,14 +97,35 @@
 /datum/logistics_adapter/proc/extract(stock_id, amount, atom/target)
 	return 0
 
+/**
+ * Returns the shared map of stack types to material stock ids, built on the first call.
+ *
+ * Each material's sheet type and all its subtypes map to "[sheet_type]". When sheet types overlap,
+ * the first material in `valid_subtypesof(/datum/material)` order wins.
+ */
+/proc/logistics_sheet_stock_ids()
+	var/static/list/stock_ids
+	if(stock_ids)
+		return stock_ids
+	stock_ids = list()
+	for(var/datum/material/mat as anything in valid_subtypesof(/datum/material))
+		var/sheet_path = initial(mat.sheet_type)
+		if(!sheet_path)
+			continue
+		var/stock_id = "[sheet_path]"
+		for(var/stack_type in typesof(sheet_path))
+			if(!stock_ids[stack_type])
+				stock_ids[stack_type] = stock_id
+	return stock_ids
+
 /proc/logistics_stock_id_for_item(obj/item/item)
 	if(!item)
 		return null
 	if(isstack(item))
-		for(var/datum/material/mat as anything in valid_subtypesof(/datum/material))
-			var/sheet_path = initial(mat.sheet_type)
-			if(sheet_path && istype(item, sheet_path))
-				return "[sheet_path]"
+		var/list/sheet_stock_ids = logistics_sheet_stock_ids()
+		var/sheet_stock_id = sheet_stock_ids[item.type]
+		if(sheet_stock_id)
+			return sheet_stock_id
 		var/obj/item/stack/stack = item
 		if(stack.merge_type)
 			return "[stack.merge_type]"
@@ -233,10 +280,9 @@
 	return TRUE
 
 /datum/logistics_adapter/smartfridge/list_stock()
-	. = list()
 	var/obj/machinery/smartfridge/fridge = get_fridge()
 	if(!fridge)
-		return
+		return list()
 	var/list/amounts = list()
 	var/list/samples = list()
 	for(var/obj/item/item in fridge.contents)
@@ -248,6 +294,17 @@
 		amounts[stock_id] += logistics_item_units(item)
 		if(!samples[stock_id])
 			samples[stock_id] = item
+	return build_stock_entries(amounts, samples)
+
+/**
+ * Returns list_stock() entries for the given tallies.
+ *
+ * Arguments:
+ * * amounts - stock id to its total units
+ * * samples - stock id to one stored item of that id, for its name and icon
+ */
+/datum/logistics_adapter/smartfridge/proc/build_stock_entries(list/amounts, list/samples)
+	. = list()
 	for(var/stock_id, amount in amounts)
 		var/obj/item/sample = samples[stock_id]
 		. += list(list(
@@ -334,6 +391,73 @@
 	if(!ispath(path, /obj/item))
 		return FALSE
 	return is_type_in_typecache(path, fridge.accepted_items_typecache)
+
+/**
+ * Reads the fridge's contents once.
+ *
+ * Besides "stock" and "fill_percent", returns "amounts" (stock id to units, as get_amount() counts them),
+ * "merge_room" (stock id to the units its stored stacks can still take) and "stored_count" (stored items).
+ */
+/datum/logistics_adapter/smartfridge/read_stock_snapshot()
+	var/obj/machinery/smartfridge/fridge = get_fridge()
+	if(!fridge)
+		return list(
+			"stock" = list(),
+			"fill_percent" = null,
+		)
+	var/list/amounts = list()
+	var/list/samples = list()
+	var/list/merge_room = list()
+	var/stored_count = 0
+	for(var/obj/item/item in fridge.contents)
+		if(!is_storage_item(item))
+			continue
+		stored_count++
+		var/stock_id = logistics_stock_id_for_item(item)
+		if(!stock_id)
+			continue
+		amounts[stock_id] += logistics_item_units(item)
+		if(!samples[stock_id])
+			samples[stock_id] = item
+		if(isstack(item))
+			var/obj/item/stack/stack = item
+			merge_room[stock_id] += max(stack.max_amount - stack.get_amount(), 0)
+	return list(
+		"stock" = build_stock_entries(amounts, samples),
+		"fill_percent" = fridge.max_n_of_items > 0 ? round(100 * stored_count / fridge.max_n_of_items) : null,
+		"amounts" = amounts,
+		"merge_room" = merge_room,
+		"stored_count" = stored_count,
+	)
+
+/datum/logistics_adapter/smartfridge/get_accepted_stock_ids(list/stock_ids, list/snapshot)
+	. = list()
+	var/obj/machinery/smartfridge/fridge = get_fridge()
+	if(!fridge)
+		return
+	if(!snapshot)
+		snapshot = read_stock_snapshot()
+	var/list/amounts = snapshot["amounts"]
+	var/list/merge_room = snapshot["merge_room"]
+	var/free_slots = max(fridge.max_n_of_items - snapshot["stored_count"], 0)
+	for(var/stock_id in stock_ids)
+		if(!stock_id)
+			continue
+		var/capacity = free_slots
+		if(logistics_stock_counts_amount(stock_id))
+			var/obj/item/stack/stack_path = logistics_stock_path(stock_id)
+			var/max_amt = initial(stack_path.max_amount)
+			if(max_amt <= 0)
+				max_amt = 1
+			capacity = merge_room[stock_id] + free_slots * max_amt
+		if(capacity <= 0)
+			continue
+		if(amounts[stock_id] > 0)
+			. += stock_id
+			continue
+		var/path = logistics_stock_path(stock_id)
+		if(ispath(path, /obj/item) && is_type_in_typecache(path, fridge.accepted_items_typecache))
+			. += stock_id
 
 /datum/logistics_adapter/smartfridge/can_insert_item(obj/item/item)
 	var/obj/machinery/smartfridge/fridge = get_fridge()
