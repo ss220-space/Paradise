@@ -95,46 +95,39 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_remove_location, "Удалить 
 
 // Used to allow the AI is write in mob names/camera name from the CMD line.
 /datum/trackable
-	var/list/names = list()
-	var/list/namecounts = list()
 	var/list/humans = list()
 	var/list/others = list()
 	var/list/cameras = list()
 
-/mob/living/silicon/ai/proc/trackable_mobs()
-
-	track.names.Cut()
-	track.namecounts.Cut()
-	track.humans.Cut()
-	track.others.Cut()
-
-	if(usr.stat == 2)
-		return list()
-
-	for(var/mob/living/M in GLOB.mob_list)
-		if(!M.can_track(usr))
+/// Fills the track lists with every living mob `user` can track and returns the humans, then the others, each sorted by name.
+/// Yields when the tick runs over: the camera checks can build many camera chunks at once.
+/datum/trackable/proc/collect_mobs(mob/user)
+	// Built in locals and swapped in at the end, so a second call during a yield doesn't count each name twice.
+	var/list/namecounts = list()
+	var/list/new_humans = list()
+	var/list/new_others = list()
+	for(var/mob/living/target in GLOB.mob_list)
+		CHECK_TICK
+		if(!target.can_track(user))
 			continue
-
-		// Human check
-		var/human = 0
-		if(ishuman(M))
-			human = 1
-
-		var/name = M.name
-		if(name in track.names)
-			track.namecounts[name]++
-			name = text("[] ([])", name, track.namecounts[name])
+		var/name = avoid_assoc_duplicate_keys(target.name, namecounts)
+		if(!name)
+			continue
+		if(ishuman(target))
+			new_humans[name] = target
 		else
-			track.names.Add(name)
-			track.namecounts[name] = 1
-		if(human)
-			track.humans[name] = M
-		else
-			track.others[name] = M
+			new_others[name] = target
 
-	var/list/targets = sortList(track.humans) + sortList(track.others)
+	humans = new_humans
+	others = new_others
+	return sortList(humans) + sortList(others)
 
-	return targets
+/mob/living/silicon/ai/proc/trackable_mobs()
+	if(usr.stat == DEAD)
+		track.humans.Cut()
+		track.others.Cut()
+		return list()
+	return track.collect_mobs(usr)
 
 GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_camera_track, "Режим слежения", "Select who you would like to track.", VERB_CATEGORY_AICOMMANDS) //Don't display it on the verb lists. This verb exists purely so you can type "track Oldman Robustin" and follow his ass
 	var/target_name = tgui_input_list(src, "Выберите цель для отслеживания", "Объекты слежения", trackable_mobs())

@@ -15,6 +15,7 @@
 #include "test_achievements.dm"
 #include "test_admin_rank_keywords.dm"
 #include "test_admin_verb_unique_names.dm"
+#include "test_ai_track_list.dm"
 #include "test_air_alarm_missing_gas.dm"
 #include "test_announcements.dm"
 #include "test_area_turf_removal.dm"
