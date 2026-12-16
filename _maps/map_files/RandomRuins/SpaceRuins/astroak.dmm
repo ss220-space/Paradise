@@ -210,7 +210,9 @@
 /turf/simulated/wall/mineral/wood/nonmetal,
 /area/ruin/unpowered)
 "pB" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /turf/simulated/floor/grass,
 /area/ruin/unpowered)
 "qF" = (

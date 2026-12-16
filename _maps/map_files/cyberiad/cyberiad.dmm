@@ -27573,7 +27573,9 @@
 /area/station/maintenance/engineering)
 "dKz" = (
 /obj/structure/cable,
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 28
+	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},

@@ -3199,7 +3199,10 @@
 	},
 /area/awaymission/southblock)
 "jJ" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	dir = 1;
+	pixel_y = 32
+	},
 /obj/structure/chair{
 	dir = 8
 	},

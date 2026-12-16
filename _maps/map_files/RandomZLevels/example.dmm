@@ -707,7 +707,9 @@
 /turf/simulated/floor/plasteel,
 /area/awaymission/example)
 "cl" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 32
+	},
 /obj/item/paper{
 	name = "friday night";
 	default_raw_text = "Remember, friday is David Bowie night! You guys had better fucking <i>be there!</i>"

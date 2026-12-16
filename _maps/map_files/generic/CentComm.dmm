@@ -4972,7 +4972,9 @@
 	},
 /area/centcom/central_command_areas/prison)
 "cBE" = (
-/obj/structure/noticeboard/directional/west,
+/obj/structure/noticeboard{
+	pixel_x = -32
+	},
 /obj/item/paper{
 	default_raw_text = "Переговорить с ОЦК по поводу пиццы с ананасами"
 	},
@@ -12275,7 +12277,9 @@
 	},
 /area/centcom/central_command_areas/prison)
 "fWV" = (
-/obj/structure/noticeboard/directional/south,
+/obj/structure/noticeboard{
+	pixel_y = -30
+	},
 /obj/item/paper/syndimemo/yt,
 /turf/simulated/floor/plasteel{
 	icon_state = "neutral"
@@ -22701,7 +22705,9 @@
 	},
 /area/centcom/central_command_areas/prison)
 "kMc" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /obj/item/paper{
 	default_raw_text = "Уволить клоуна."
 	},
@@ -38842,7 +38848,10 @@
 	},
 /area/centcom/syndicate_base/infiltrators)
 "rKq" = (
-/obj/structure/noticeboard/directional/west,
+/obj/structure/noticeboard{
+	pixel_x = -32;
+	pixel_y = 32
+	},
 /obj/item/paper{
 	default_raw_text = "Передвинуть бойлер с водой"
 	},
@@ -39010,7 +39019,10 @@
 /obj/effect/turf_decal/stripes/black{
 	dir = 9
 	},
-/obj/structure/noticeboard/directional/west,
+/obj/structure/noticeboard{
+	pixel_x = -32;
+	pixel_y = 32
+	},
 /obj/item/paper/syndimemo{
 	default_raw_text = "Дней без рассекречивания Тайпана: 0"
 	},
@@ -42981,7 +42993,9 @@
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 8
 	},
-/obj/structure/noticeboard/directional/south,
+/obj/structure/noticeboard{
+	pixel_y = -30
+	},
 /turf/simulated/floor/wood,
 /area/centcom/central_command_areas/zone/one)
 "tyD" = (
@@ -50078,7 +50092,9 @@
 	},
 /area/centcom/central_command_areas/supplypod/loading/one)
 "wPq" = (
-/obj/structure/noticeboard/directional/west,
+/obj/structure/noticeboard{
+	pixel_x = -32
+	},
 /obj/item/paper/syndimemo{
 	default_raw_text = "ПОЛУЧИТЕ ЭТОТ ЕБУЧИЙ ДИСК!"
 	},

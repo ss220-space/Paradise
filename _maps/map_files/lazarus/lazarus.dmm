@@ -40213,7 +40213,9 @@
 /turf/simulated/wall,
 /area/planetoid/lazarus/medical/break_room)
 "jSu" = (
-/obj/structure/noticeboard/directional/south,
+/obj/structure/noticeboard{
+	pixel_y = -30
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "darkbluealt"
 	},

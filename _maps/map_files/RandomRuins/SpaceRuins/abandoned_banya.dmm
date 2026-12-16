@@ -61,7 +61,10 @@
 "cZ" = (
 /obj/effect/decal/cleanable/dust,
 /obj/structure/cable,
-/obj/structure/noticeboard/directional/west,
+/obj/structure/noticeboard{
+	pixel_x = -32;
+	pixel_y = -1
+	},
 /turf/simulated/floor/wood,
 /area/ruin/ussp_space_banya)
 "dr" = (

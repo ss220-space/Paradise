@@ -956,7 +956,9 @@
 /turf/simulated/floor/plasteel,
 /area/ruin/unpowered)
 "pt" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 32
+	},
 /turf/simulated/floor/plating/airless{
 	icon = 'icons/turf/shuttle/floors.dmi';
 	icon_state = "floor13";

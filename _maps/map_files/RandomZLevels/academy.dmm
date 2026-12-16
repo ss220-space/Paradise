@@ -1175,7 +1175,9 @@
 	},
 /area/awaymission/academy/classrooms)
 "fk" = (
-/obj/structure/noticeboard/directional/south,
+/obj/structure/noticeboard{
+	pixel_y = -32
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -6088,7 +6090,9 @@
 /turf/simulated/wall/indestructible/sandstone,
 /area/awaymission/academy/academyaft)
 "Uw" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 32
+	},
 /obj/structure/table/wood,
 /obj/machinery/recharger,
 /turf/simulated/floor/plasteel{

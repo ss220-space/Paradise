@@ -1638,7 +1638,9 @@
 /area/station/maintenance/solars/starboard)
 "anD" = (
 /obj/structure/table/wood,
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /obj/item/paper_bin{
 	pixel_y = 7
 	},
@@ -11900,7 +11902,9 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 32
+	},
 /obj/item/radio/intercom/directional/west,
 /turf/simulated/floor/wood,
 /area/station/medical/psych)
@@ -17917,7 +17921,9 @@
 	},
 /area/station/command/bridge)
 "cYE" = (
-/obj/structure/noticeboard/directional/east,
+/obj/structure/noticeboard{
+	pixel_x = 32
+	},
 /obj/machinery/light{
 	dir = 4
 	},
@@ -101873,7 +101879,9 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/spacebridge/somsec)
 "rvq" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /obj/item/paper_bin{
 	pixel_y = 6
 	},
@@ -103646,7 +103654,9 @@
 	pixel_y = -6
 	},
 /obj/machinery/pdapainter,
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /obj/machinery/light{
 	dir = 1;
 	in_use = 1
@@ -104572,7 +104582,9 @@
 /turf/simulated/wall,
 /area/station/commons/cabin/one)
 "rSC" = (
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/wood,
 /area/station/security/detectives_office)
@@ -122662,7 +122674,9 @@
 /area/station/hallway/primary/central/ne)
 "uWT" = (
 /obj/structure/filingcabinet,
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /obj/machinery/camera{
 	c_tag = "NT Representative's Office"
 	},
@@ -137976,7 +137990,9 @@
 /obj/item/reagent_containers/cup/glass/bottle/wine{
 	pixel_x = 9
 	},
-/obj/structure/noticeboard/directional/south,
+/obj/structure/noticeboard{
+	pixel_y = -30
+	},
 /obj/machinery/camera{
 	c_tag = "Bar";
 	dir = 1

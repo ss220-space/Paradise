@@ -38147,7 +38147,9 @@
 	},
 /obj/item/hand_labeler,
 /obj/structure/table/wood,
-/obj/structure/noticeboard/directional/north,
+/obj/structure/noticeboard{
+	pixel_y = 30
+	},
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -89198,7 +89200,9 @@
 /area/station/security/customs)
 "sVN" = (
 /obj/structure/table,
-/obj/structure/noticeboard/directional/west,
+/obj/structure/noticeboard{
+	pixel_x = -32
+	},
 /obj/item/paper_bin/nanotrasen,
 /obj/item/pen/multi{
 	pixel_x = -7;
