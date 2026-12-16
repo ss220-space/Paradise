@@ -7,6 +7,8 @@
 	var/mob/living/carbon/human/current_user = null
 	/// Associative list of weakrefs to cameras supplying the eye's view, used for the red "being watched" light
 	var/list/datum/weakref/watched_cameras = list()
+	/// TRUE while `watched_cameras` holds a full rebuild made while someone used the console; FALSE once it is cleared
+	var/watched_cameras_synced = FALSE
 	var/list/networks = list("SS13")
 	var/datum/action/innate/camera_off/off_action = new
 	var/datum/action/innate/camera_jump/jump_action = new
@@ -75,16 +77,21 @@
 		return
 
 	sync_camera_watchers(src, watched_cameras, GLOB.cameranet.get_cameras_in_view(eyeobj, AI_CAMERA_WATCH_RANGE))
+	watched_cameras_synced = TRUE
 
 /obj/machinery/computer/camera_advanced/proc/clear_watched_cameras()
 	sync_camera_watchers(src, watched_cameras, list())
+	watched_cameras_synced = FALSE
 
-/// Refreshes the watched cameras when one is added to, removed from or moved within the cameranet.
+/// Refreshes the watched cameras when a camera near the eye, or one already watched, is added to, removed from or moved within the cameranet.
 /obj/machinery/computer/camera_advanced/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/camera)
 	SIGNAL_HANDLER
 
-	if(current_user)
-		update_watched_cameras()
+	if(!current_user)
+		return
+	if(watched_cameras_synced && !GLOB.cameranet.camera_change_reaches_eye(camera, eyeobj, watched_cameras))
+		return
+	update_watched_cameras()
 
 /obj/machinery/computer/camera_advanced/Destroy()
 	UnregisterSignal(GLOB.cameranet, list(COMSIG_CAMERANET_CAMERA_ADDED, COMSIG_CAMERANET_CAMERA_REMOVED, COMSIG_CAMERANET_CAMERA_UPDATED))
