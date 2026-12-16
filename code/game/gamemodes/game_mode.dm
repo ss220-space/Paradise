@@ -60,8 +60,10 @@
 	var/list/datum/mind/sst = list()
 	var/list/datum/mind/sit = list()
 	var/list/datum/mind/victims = list()	//Свободные жертвы PREVENT/ASSASINATE целей для PROTECT (или не повтора целей)
-	/// A list of all station goals for this game mode
+	/// Projects assigned by Central Command, used for reports and round-end rewards.
 	var/list/datum/station_goal/station_goals = list()
+	/// Projects the crew can work on, including voluntary projects.
+	var/list/datum/station_goal/station_projects = list()
 
 	/// A list of all minds which have the traitor antag datum.
 	var/list/datum/mind/traitors = list()
@@ -251,7 +253,9 @@
 	INVOKE_ASYNC(src, PROC_REF(set_mode_in_db)) // Async query, dont bother slowing roundstart
 
 	SScargo_quests.roll_start_quests()
+	#ifndef UNIT_TESTS
 	generate_station_goals()
+	#endif
 	generate_traits_list()
 	GLOB.start_state = new /datum/station_state()
 	GLOB.start_state.count()
@@ -814,18 +818,13 @@
 
 /datum/game_mode/proc/generate_station_goals()
 	var/list/possible = list()
-
-	for(var/T in subtypesof(/datum/station_goal))
-		var/datum/station_goal/goal = new T
-		if(config_tag in goal.gamemode_blacklist)
-			continue
-
-		if(!goal.can_gain())
-			continue
-
-		#ifndef UNIT_TESTS
-		possible += goal
-		#endif
+	for(var/goal_type in valid_subtypesof(/datum/station_goal))
+		var/datum/station_goal/goal = new goal_type
+		goal.roundstart_project = TRUE
+		station_projects += goal
+		goal.prepare_project()
+		if(!(config_tag in goal.gamemode_blacklist) && goal.can_gain())
+			possible += goal
 
 	var/goal_weights = 0
 	while(length(possible) && goal_weights < STATION_GOAL_BUDGET)
@@ -844,7 +843,6 @@
 		var/message_text = "<div style='text-align:center;'><img src = ntlogo.png>"
 		message_text += "<h3>Приказания [command_name()]</h3></div><hr>"
 		message_text += "<b>Особые указания для [station_name()]</b><br><br>"
-		goal.on_report()
 		message_text += goal.get_report()
 		print_command_report(message_text, "Приказания [command_name()]", FALSE, goal)
 		goals += goal.name

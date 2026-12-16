@@ -23,16 +23,7 @@
 	<br><br>
 	Вы можете заказать доставку спутников и системы их управления через шаттл отдела снабжения."}
 
-/datum/station_goal/station_shield/on_report()
-	//Unlock
-	var/datum/supply_packs/pack = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/shield_sat]"]
-	pack.special_enabled = TRUE
-	supply_list.Add(pack)
-
-	pack = SSshuttle.supply_packs["[/datum/supply_packs/misc/station_goal/shield_sat_control]"]
-	pack.special_enabled = TRUE
-	supply_list.Add(pack)
-	//Changes
+/datum/station_goal/station_shield/prepare_project()
 	var/list/station_levels = levels_by_trait(STATION_LEVEL)
 	max_meteor = max_meteor * station_levels.len
 	coverage_goal = max_meteor - 25 //225 to 300 or 150 to 200 feels weird

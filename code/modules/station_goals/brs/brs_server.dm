@@ -64,7 +64,7 @@
 
 	// init data list
 	data = list()
-	for(var/datum/station_goal/bluespace_rift/goal in SSticker.mode.station_goals)
+	for(var/datum/station_goal/bluespace_rift/goal in SSticker.mode.station_projects)
 		var/record = get_record(goal.UID())
 		data[record][DATA_RECORD_GOAL_POINTS] = goal.get_current_research_points()
 
@@ -286,7 +286,7 @@
 	uidata["cooldown"] = cooldown_ends_in / (1 SECONDS)
 
 	uidata["goals"] = list()
-	for(var/datum/station_goal/bluespace_rift/goal in SSticker.mode.station_goals)
+	for(var/datum/station_goal/bluespace_rift/goal in SSticker.mode.station_projects)
 		var/rift_id = goal.UID()
 		var/record = get_record(rift_id)
 		uidata["goals"] += list(list(
@@ -327,7 +327,7 @@
 			continue
 
 		var/list/server_probe_points = list()
-		for(var/datum/station_goal/bluespace_rift/goal in SSticker.mode.station_goals)
+		for(var/datum/station_goal/bluespace_rift/goal in SSticker.mode.station_projects)
 			var/record = server.get_record(goal.UID())
 			server_probe_points += list(list(
 				"riftName" = goal.rift ? goal.rift.name : UNKNOWN_STATUS_RUS,
