@@ -384,6 +384,16 @@ CONTINUOUS_ROUNDS
 #COMMS_PASSWORD
 ## Set in overrides.txt (private).
 
+## Key of the vv world topic, which reads one var of an object from the server's own shell (127.0.0.1 only).
+## Leave it unset to turn the topic off. Use a key different from COMMS_PASSWORD: the topic refuses the comms key.
+## Default: empty
+#TOPIC_VV_KEY
+## Set in overrides.txt (private).
+
+## Uncomment to let the vv world topic also set vars of subsystems (numbers and text only). Every set is told to admins.
+## Default: off
+#TOPIC_VV_SET
+
 ## Expected round length, in deciseconds (108000 is 3 hours); event weights use it.
 ## Default: 108000
 #EXPECTED_ROUND_LENGTH 108000
@@ -784,6 +794,17 @@ ENABLE_MULTI_INSTANCE
 ## Enable the replay demo recording subsystem
 ## Default: off
 #DEMOS_ENABLED
+
+## Uncomment to turn on the live reference hunt (needs a build with LIVE_REFERENCE_HUNT in code/_compile_options.dm).
+## Nothing is searched until an admin raises SSgarbage.max_hunted_types (or the gchunt world topic does) or SSgarbage.max_client_checks.
+## Results go to gc_debug.log in the round's log folder.
+## Default: off
+#LIVE_REFERENCE_HUNT
+
+## Seconds an object that failed to garbage collect waits in the hard delete queue before it is hard deleted (GC_DEL_QUEUE in code/__DEFINES/qdel.dm).
+## A wait longer than a round (such as 99999) turns hard deletes off: failed objects stay in memory until the restart, and the live reference hunt can search each of them in turn.
+## Default: 10
+#HARD_DELETE_WAIT 10
 
 ### INITIALIZATION SETTINGS ###
 ## This section contains settings directly affecting initializing progress. Uncomment these to make your world load faster.
