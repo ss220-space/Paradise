@@ -43,3 +43,30 @@
 		INSTRUMENTAL = "гильзой 0,9 мм",
 		PREPOSITIONAL = "гильзе 0,9 мм",
 	)
+
+// MARK: Gauss rifle
+/obj/item/ammo_casing/gauss
+	name = "metall ball"
+	desc = "Металлический шарик, который электромагниты гаусс-винтовки разгоняют до опасной скорости."
+	icon_state = "gaussball"
+	caliber = CALIBER_GAUSS
+	ammo_marking = "11-мм шарики"
+	projectile_type = /obj/projectile/bullet/gauss
+	no_update_names = TRUE
+	no_update_desc = TRUE
+	muzzle_flash_color = LIGHT_COLOR_BLUE
+	muzzle_flash_range = MUZZLE_FLASH_RANGE_NORMAL
+	muzzle_flash_strength = MUZZLE_FLASH_STRENGTH_NORMAL
+
+/obj/item/ammo_casing/gauss/get_ru_names()
+	return alist(
+		NOMINATIVE = "стальной шарик",
+		GENITIVE = "стального шарика",
+		DATIVE = "стальному шарику",
+		ACCUSATIVE = "стальной шарик",
+		INSTRUMENTAL = "стальным шариком",
+		PREPOSITIONAL = "стальном шарике",
+	)
+
+/obj/item/ammo_casing/gauss/burst
+	projectile_type = /obj/projectile/bullet/gauss/burst

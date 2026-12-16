@@ -69,3 +69,23 @@
 	. = ..()
 	set_light(range, intensity, color)
 	owner = owner_key
+
+/// Fading blue beam segment left on the flight path by gauss projectiles.
+/obj/effect/temp_visual/gauss_beam
+	icon = 'icons/effects/gauss_tracer.dmi'
+	icon_state = "gauss_beam"
+	duration = 0.3 SECONDS
+	randomdir = FALSE
+
+/obj/effect/temp_visual/gauss_beam/Initialize(mapload, angle = 0, offset_x = 0, offset_y = 0, length = ICON_SIZE_ALL)
+	. = ..()
+	pixel_x = offset_x
+	pixel_y = offset_y
+
+	var/matrix/beam_matrix = matrix()
+	beam_matrix.Scale(0.4, length / ICON_SIZE_ALL)
+	beam_matrix.Turn(angle)
+	transform = beam_matrix
+
+	alpha = 180
+	animate(src, alpha = 0, time = duration, easing = EASE_OUT)
