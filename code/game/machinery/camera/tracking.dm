@@ -95,6 +95,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_remove_location, "Удалить 
 
 // Used to allow the AI is write in mob names/camera name from the CMD line.
 /datum/trackable
+	/// Camera tags (" (Deactivated)" added for cameras out of use) mapped to cameras, from the AI's last `get_camera_list()`; the camera list verb looks the pick up here
 	var/list/cameras = list()
 
 /// Returns a new list of every living mob `user` can track, each mob under its own unique name: the humans first, then the others, each sorted by name.
