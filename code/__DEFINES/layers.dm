@@ -9,6 +9,8 @@
 // Doesn't really layer, just throwing this in here cause it's the best place imo
 #define FIELD_OF_VISION_BLOCKER_PLANE -45
 #define FIELD_OF_VISION_BLOCKER_RENDER_TARGET "*FIELD_OF_VISION_BLOCKER_RENDER_TARGET"
+#define FOV_MESON_PLANE -44
+#define FOV_MESON_RENDER_TARGET "*fov_meson_occlusion"
 
 #define CLICKCATCHER_PLANE -40
 

@@ -132,6 +132,7 @@
 	if(opacity)
 		directional_opacity = ALL_CARDINALS
 		if(. != directional_opacity)
+			SEND_GLOBAL_SIGNAL(COMSIG_GLOB_SIGHT_BLOCKER_CHANGED, src)
 			reconsider_lights()
 		return .
 	directional_opacity = NONE
@@ -145,8 +146,10 @@
 	else
 		for(var/atom/movable/content as anything in contents)
 			SEND_SIGNAL(content, COMSIG_TURF_NO_LONGER_BLOCK_LIGHT)
-	if(. != directional_opacity && (. == ALL_CARDINALS || directional_opacity == ALL_CARDINALS))
-		reconsider_lights() //The lighting system only cares whether the tile is fully concealed from all directions or not.
+	if(. != directional_opacity)
+		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_SIGHT_BLOCKER_CHANGED, src)
+		if(. == ALL_CARDINALS || directional_opacity == ALL_CARDINALS)
+			reconsider_lights() //The lighting system only cares whether the tile is fully concealed from all directions or not.
 
 /turf/set_opacity(new_opacity)
 	. = ..()
