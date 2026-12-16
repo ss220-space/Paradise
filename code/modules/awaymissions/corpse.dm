@@ -162,7 +162,7 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 /obj/effect/mob_spawn/proc/after_possess(mob/M)
 	return
 
-/obj/effect/mob_spawn/proc/create(mob/plr, flavour = TRUE, name, prefs = FALSE, _mob_name = FALSE, _mob_gender = FALSE, _mob_species = FALSE)
+/obj/effect/mob_spawn/proc/create(mob/plr, flavour = TRUE, name, prefs = FALSE, _mob_name = FALSE, _mob_gender = FALSE, _mob_species = FALSE, consume = TRUE)
 	var/mob/living/mob = new mob_type(get_turf(src)) // Living mobs only
 	if(!random)
 		mob.real_name = mob_name ? mob_name : mob.name
@@ -220,11 +220,12 @@ GLOBAL_VAR_INIT(off_mob_spawns, FALSE)
 		if(allow_tts_pick)
 			mob.change_voice()
 
-	if(uses > 0)
-		uses--
+	if(consume)
+		if(uses > 0)
+			uses--
 
-	if(!permanent && !uses)
-		qdel(src)
+		if(!permanent && !uses)
+			qdel(src)
 
 	return mob
 
