@@ -315,15 +315,6 @@
 		var/current_effect = difference > 0 ? -temp_effect : temp_effect
 		owner.adjust_bodytemperature(current_effect * TEMPERATURE_DAMAGE_COEFFICIENT)
 
-/datum/status_effect/coldresist_ritual
-	id = "ritual temperature stabilisation"
-	alert_type = /atom/movable/screen/alert/status_effect/coldresist_ritual
-
-/atom/movable/screen/alert/status_effect/coldresist_ritual
-	name = "Ритуал согревания"
-	desc = "Ваше тело защищено от экстримальных температур."
-	icon_state = "magma_gem"
-
 /datum/status_effect/endure_ritual
 	id = "endure ritual"
 	alert_type = /atom/movable/screen/alert/status_effect/endure_ritual
