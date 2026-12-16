@@ -130,19 +130,25 @@
 		paper_bin_act(dropping, user)
 
 /obj/machinery/computer/portrait_printer/proc/paper_bin_act(obj/item/paper_bin/bin, mob/user)
-	if(bin.amount == 0)
+	if(bin.total_paper <= 0)
 		balloon_alert(user, "корзина пустая!")
 		return
-	for(var/obj/item/paper/paper in bin.contents)
-		if(stored_paper >= max_paper)
-			return
+
+	if(stored_paper >= max_paper)
+		balloon_alert(user, "принтер полон!")
+		return
+
+	while(length(bin.paper_stack) && stored_paper < max_paper)
+		var/obj/item/paper/paper = pop(bin.paper_stack)
 		qdel(paper)
 		stored_paper++
-		bin.amount--
-	var/transfer_amount = min(bin.amount, max_paper - stored_paper)
+		bin.total_paper--
+
+	var/transfer_amount = min(bin.total_paper, max_paper - stored_paper)
 	stored_paper += transfer_amount
-	bin.amount -= transfer_amount
-	bin.update_appearance(UPDATE_ICON)
+	bin.total_paper -= transfer_amount
+
+	bin.update_appearance()
 	playsound(src, 'sound/machines/computer/paper_insert.ogg', 40, vary = TRUE)
 
 /*
