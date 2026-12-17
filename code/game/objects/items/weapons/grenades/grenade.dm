@@ -19,6 +19,8 @@
 	var/det_time = 5 SECONDS
 	/// Are we able to see the detonation time on examine?
 	var/display_timer = TRUE
+	/// Whether post-round pacifism prevents arming this grenade by hand.
+	var/block_arming_after_greentext = FALSE
 
 	// dealing with creating a [/datum/component/pellet_cloud] on detonate
 	/// if set, will spew out projectiles of this type
@@ -87,7 +89,14 @@
 	. += span_notice("Механизм активации может быть настроен <b>закручивающим</b> инструментом.")
 
 /obj/item/grenade/attack_self(mob/user)
-	if(!active && clown_check(user))
+	if(active)
+		return
+
+	if(block_arming_after_greentext && GLOB.pacifism_after_gt)
+		to_chat(user, span_warning("Вы не хотите причинять кому-либо вред!"))
+		return
+
+	if(clown_check(user))
 		arm_grenade(user)
 
 /obj/item/grenade/proc/prime(mob/user)
