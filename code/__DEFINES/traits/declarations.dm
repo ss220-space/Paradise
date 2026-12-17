@@ -183,6 +183,8 @@
 #define TRAIT_GUSTPROTECTION "gustprotection"
 /// This mob can strip other mobs.
 #define TRAIT_CAN_STRIP "can_strip"
+/// Immunity to loss of consciousness (UNCONSCIOUS stat). Applied by the Terminator form effect.
+#define TRAIT_UNCONSCIOUS_IMMUNE "unconscious_immune"
 
 /// Unlinks gliding from movement speed, meaning that there will be a delay between movements rather than a single move movement between tiles
 #define TRAIT_NO_GLIDE "no_glide"
@@ -230,6 +232,12 @@
 #define TRAIT_IGNORING_GRAVITY "ignores_gravity"
 /// We have some form of forced gravity acting on us
 #define TRAIT_FORCED_GRAVITY "forced_gravity"
+/// Reflection of projectiles like carp
+#define TRAIT_DEFLECTS_PROJECTILES "deflects_projectiles"
+
+#define TRAIT_EMP_RESIST "emp_resist"
+#define TRAIT_EMP_IMMUNE "emp_immune"
+#define TRAIT_IPC_JOINTS_SEALED "ipc_joints_sealed"
 
 // MARK: item traits
 /// Trait to toggle Inugami Gloves built-in defibrillator mode

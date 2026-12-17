@@ -466,6 +466,13 @@
 		PREPOSITIONAL = "ЭМИ-защищённой батарее А",
 	)
 
+/obj/item/stock_parts/cell/flayerprod
+	name = "mindflayer prod internal power cell"
+	desc = "If you can see this, make an issue report to GitHub."
+	maxcharge = 4000
+	self_recharge = TRUE
+	chargerate = 200
+
 /obj/item/stock_parts/cell/emproof/ComponentInitialize()
 	. = ..()
 	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)

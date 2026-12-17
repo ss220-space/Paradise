@@ -1026,6 +1026,42 @@
 	owner.dna.species.hunger_drain_mod *= 4
 	active = TRUE
 
+/obj/item/organ/internal/cyberimp/chest/flayer_pacification
+	name = "Nanite pacifier"
+	desc = "Этот имплант действует на Рой Пожирателя Разума так же, как дым на пчёл: делает их заметно более покладистыми."
+	implant_color = COLOR_BLACK
+	slot = INTERNAL_ORGAN_JOINTS
+	species_restrictions = list(SPECIES_MACHINEPERSON)
+	origin_tech = "materials=4;programming=4;biotech=5;combat=4"
+	materials = list(MAT_METAL = 10000, MAT_SILVER = 8000, MAT_GOLD = 3000, MAT_PLASMA = 10000)
+
+/obj/item/organ/internal/cyberimp/chest/flayer_pacification/get_ru_names()
+	return alist(
+		NOMINATIVE = "нанитный усмиритель",
+		GENITIVE = "нанитного усмирителя",
+		DATIVE = "нанитному усмирителю",
+		ACCUSATIVE = "нанитный усмиритель",
+		INSTRUMENTAL = "нанитным усмирителем",
+		PREPOSITIONAL = "нанитном усмирителе",
+	)
+
+/obj/item/organ/internal/cyberimp/chest/flayer_pacification/insert(mob/living/carbon/target, special = ORGAN_MANIPULATION_DEFAULT)
+	var/mob/living/carbon/previous_owner = owner
+	. = ..()
+	if(!.)
+		return
+	if(previous_owner && previous_owner != target)
+		REMOVE_TRAIT(previous_owner, TRAIT_MINDFLAYER_NULLIFIED, UNIQUE_TRAIT_SOURCE(src))
+	ADD_TRAIT(target, TRAIT_MINDFLAYER_NULLIFIED, UNIQUE_TRAIT_SOURCE(src))
+	var/datum/antagonist/mindflayer/flayer = target.mind?.has_antag_datum(/datum/antagonist/mindflayer)
+	if(flayer)
+		flayer.retract_manifested_weapons()
+
+/obj/item/organ/internal/cyberimp/chest/flayer_pacification/remove(mob/living/carbon/target, special = ORGAN_MANIPULATION_DEFAULT)
+	if(owner)
+		REMOVE_TRAIT(owner, TRAIT_MINDFLAYER_NULLIFIED, UNIQUE_TRAIT_SOURCE(src))
+	return ..()
+
 //BOX O' IMPLANTS
 
 /obj/item/storage/box/cyber_implants

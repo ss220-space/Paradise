@@ -1695,6 +1695,24 @@ GLOBAL_LIST_INIT(all_supply_groups, list(SUPPLY_EMERGENCY,SUPPLY_SECURITY,SUPPLY
 		PREPOSITIONAL = "ящике с блюспейс якорем",
 	)
 
+/datum/supply_packs/security/armory/flayer_nullifier
+	name = "Набор для сдерживания Пожирателя Разума"
+	contains = list(
+		/obj/item/organ/internal/cyberimp/chest/flayer_pacification,
+		/obj/item/storage/box/handcuffs,
+		/obj/item/toy/plushie/ipcplushie,
+	)
+	cost = 250
+	containername = "ящик для сдерживания Пожирателя Разума"
+	container_ru_names = alist(
+		NOMINATIVE = "ящик для сдерживания Пожирателя Разума",
+		GENITIVE = "ящика для сдерживания Пожирателя Разума",
+		DATIVE = "ящику для сдерживания Пожирателя Разума",
+		ACCUSATIVE = "ящик для сдерживания Пожирателя Разума",
+		INSTRUMENTAL = "ящиком для сдерживания Пожирателя Разума",
+		PREPOSITIONAL = "ящике для сдерживания Пожирателя Разума",
+	)
+
 /datum/supply_packs/security/armory/ion_carbine
 	name = "Ионные карабины"
 	cost = 120
