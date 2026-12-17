@@ -771,7 +771,7 @@
 	. = ..()
 	if(!. || !mute_on_hit)
 		return
-	target.AdjustSilence(10 SECONDS, bound_upper = 10 SECONDS)
+	target.AdjustSilence(5 SECONDS, bound_upper = 10 SECONDS)
 
 /obj/item/melee/baton/security/flayerprod/proc/enable_parry()
 	if(GetComponent(/datum/component/parry))
