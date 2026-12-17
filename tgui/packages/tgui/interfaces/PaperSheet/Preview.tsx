@@ -275,8 +275,12 @@ export class PreviewView extends Component<PreviewViewProps> {
   };
 
   // Escapes raw HTML tags and converts supported BBCode tags to match server-side pencode_to_tgui() sanitization.
+  // Escapes raw HTML tags and converts supported BBCode tags to match server-side pencode_to_tgui sanitization.
   simulateServerSanitize = (raw: string): string => {
     const text = raw
+      .replace(/\r/g, '')
+      .replace(/\n/g, '[br]')
+      .replace(/[\u1160\u202F\u2800]/g, ' ')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
@@ -284,10 +288,12 @@ export class PreviewView extends Component<PreviewViewProps> {
     const { data } = useBackend<PaperContext>();
     const isCrayon = data.held_item_details?.use_bold;
     if (isCrayon) {
-      return text.replace(
-        /\[\/?(b|i|u|h1|h2|h3|center|br|large|\*|hr|small|list|table|grid|row|cell|logo|slogo|ussplogo|solgov|field|sign)\]/gi,
-        '',
-      );
+      return text
+        .replace(/&lt;br\s*\/?&gt;/gi, '')
+        .replace(
+          /\[\/?(b|i|u|h1|h2|h3|center|br|large|\*|hr|small|list|table|grid|row|cell|logo|slogo|ussplogo|solgov|field|sign)\]/gi,
+          '',
+        );
     }
 
     return text
@@ -312,11 +318,23 @@ export class PreviewView extends Component<PreviewViewProps> {
       .replace(/\[small\]/gi, '<small>')
       .replace(/\[\/small\]/gi, '</small>')
       .replace(/\[hr\]/gi, '<hr>')
+      .replace(/\[list\]/gi, '<ul>')
+      .replace(/\[\/list\]/gi, '</ul>')
+      .replace(/\[\*\]/gi, '<li>')
+      .replace(/\[table\]/gi, '<table>')
+      .replace(/\[\/table\]/gi, '</td></tr></table>')
+      .replace(/\[grid\]/gi, '<table>')
+      .replace(/\[\/grid\]/gi, '</td></tr></table>')
+      .replace(/\[row\]/gi, '<tr>')
+      .replace(/\[\/row\]/gi, '</tr>')
+      .replace(/\[cell\]/gi, '<td>')
       .replace(/\[logo\]/gi, '[logo:ntlogo.png]')
       .replace(/\[slogo\]/gi, '[logo:syndielogo.png]')
       .replace(/\[ussplogo\]/gi, '[logo:ussplogo.png]')
       .replace(/\[solgov\]/gi, '[logo:solgovlogo.png]')
-      .replace(/\[field\]/gi, '[__________]');
+      .replace(/\[field\]/gi, '[__________]')
+      .replace(/<small>\*/gi, '<small>&#42;')
+      .replace(/<br>\*/gi, '<br>&#42;');
   };
 
   // Creates the partial inline HTML for previewing or reading the paper from
