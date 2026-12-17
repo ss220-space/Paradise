@@ -159,7 +159,7 @@
 		else
 			balloon_alert(src, "попытка снять [cuffs.declent_ru(ACCUSATIVE)]...")
 
-		var/reduce_breakout_stages = breakout_mod < 1 && (cuffs.type == /obj/item/restraints/handcuffs || istype(cuffs, /obj/item/restraints/handcuffs/cable/zipties))
+		var/reduce_breakout_stages = breakout_mod < 1 && cuffs.breakout_time > 0 && ishandcuffs(cuffs)
 		if(reduce_breakout_stages)
 			breakout_iter = 10 SECONDS
 			breakout_time = round(breakout_time, 1)
