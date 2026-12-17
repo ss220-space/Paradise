@@ -10,7 +10,8 @@
 	var/obj/item/l_store = null
 	var/caste = ""
 	var/next_attack = 0
-	/// If set, this caste uses its own icon file with "[prefix]_[pose]" icon_states (e.g. "hunter_run")
+	/// If set, this caste uses its own icon file with "[prefix]" for walk/run,
+	/// "[prefix]_[pose]" for other poses (e.g. "hunter_dead", "hunter_knockdown"),
 	/// and the shared alien_wounded_*/alien_fire* overlays contained in it. Empty means the legacy
 	/// "alien[caste]_[pose]" states from 'icons/mob/alien.dmi' are used and no wound overlays exist.
 	var/caste_icon_prefix = ""
@@ -71,6 +72,12 @@ GLOBAL_LIST_INIT(strippable_alien_humanoid_items, create_strippable_list(list(
 			AdjustDeaf(60 SECONDS)
 
 	take_overall_damage(b_loss, f_loss)
+
+/mob/living/carbon/alien/humanoid/toggle_move_intent(new_move_intent)
+	var/old_m_intent = m_intent
+	. = ..()
+	if(old_m_intent != m_intent)
+		update_icons()
 
 /mob/living/carbon/alien/humanoid/get_permeability_protection()
 	return 0.8

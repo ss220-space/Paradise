@@ -14,12 +14,16 @@
 	animation.master = src
 
 	playsound(src.loc, 'sound/goonstation/effects/gib.ogg', 50, TRUE)
-	animation.icon = old_icon
-	flick("gib", animation)
+	if(icon_exists(old_icon, "gib"))
+		animation.icon = old_icon
+		flick("gib", animation)
+	else
+		flick("gibbed-a", animation)
 	xgibs(loc)
 	var/obj/effect/decal/remains/xeno/xeno_remains = new(loc)
-	xeno_remains.icon = old_icon
-	xeno_remains.icon_state = "corpse"
+	if(icon_exists(old_icon, "corpse"))
+		xeno_remains.icon = old_icon
+		xeno_remains.icon_state = "corpse"
 	remove_from_dead_mob_list()
 
 	QDEL_IN(animation, 15)
@@ -52,6 +56,9 @@
 /mob/living/carbon/alien/death(gibbed)
 	// Only execute the below if we successfully died
 	. = ..(gibbed)
+	clear_off_resin_slow()
+	if(stat == DEAD)
+		move_resist = MOVE_RESIST_DEFAULT
 
 	if(stat == DEAD && gibbed)
 		for(var/mob/living/mob_in_stomach in stomach_contents)

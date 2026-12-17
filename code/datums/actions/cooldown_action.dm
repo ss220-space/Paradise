@@ -247,7 +247,7 @@
 
 	// If we're cancelling our own active click_to_activate state,
 	// bypass the cooldown availability check - user should always be able to cancel
-	if(click_to_activate && user.client.click_intercept == src)
+	if(click_to_activate && user?.client?.click_intercept == src)
 		trigger_flags |= TRIGGER_FORCE_AVAILABLE
 
 	. = ..()
@@ -266,7 +266,7 @@
 				return FALSE
 			return InterceptClickOn(user, null, target)
 
-		var/datum/action/cooldown/already_set = user.client.click_intercept
+		var/datum/action/cooldown/already_set = user?.client?.click_intercept
 		if(already_set == src)
 			return unset_click_ability(user, refund_cooldown = TRUE)
 

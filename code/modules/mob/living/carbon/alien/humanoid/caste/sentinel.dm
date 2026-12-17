@@ -1,15 +1,14 @@
 /mob/living/carbon/alien/humanoid/sentinel
 	name = "alien sentinel"
 	caste = "s"
-	maxHealth = 350
-	health = 350
-	attack_damage = 25
+	maxHealth = 300
+	health = 300
 	time_to_open_doors = 0.2 SECONDS
 	icon = 'icons/mob/xeno/warrior.dmi'
 	icon_state = "sentinel"
 	caste_icon_prefix = "sentinel"
 	ventcrawler_trait = null
-	caste_movement_delay = 0.7
+	caste_movement_delay = 0.75
 	role_text = "Вы — Страж. Ваша основная задача — защита гнезда от непрошенных гостей."
 	can_evolve = TRUE
 	base_pixel_x = -16
@@ -49,11 +48,11 @@
 	caste = "s"
 	base_pixel_x = -16
 	pixel_x = -16
-	maxHealth = 550
-	health = 550
+	maxHealth = 500
+	health = 500
 	status_flags = CANPARALYSE
 	large = TRUE
-	caste_movement_delay = 1.5
+	caste_movement_delay = 1
 	ventcrawler_trait = null
 	disarm_stamina_damage = 34
 	armour_penetration = 30
@@ -62,9 +61,8 @@
 	environment_smash = ENVIRONMENT_SMASH_WALLS
 	role_text = "Вы — Преторианец. Вы являетесь более сильной и неповоротливой версией Часового. Ваша основная задача — защита гнезда от непрошенных гостей."
 	var/shield_active = FALSE
-	var/shield_end_time = 0
-	var/datum/action/cooldown/praetorian_shield/praetorian_shield
-	var/caste_movement_delay_backup
+	var/shield_timer_id
+	var/datum/action/cooldown/spell/praetorian_shield/praetorian_shield
 
 /mob/living/carbon/alien/humanoid/praetorian/get_ru_names()
 	return alist(
@@ -83,6 +81,12 @@
 	real_name = name
 	AddSpell(new /datum/action/cooldown/spell/praetorian_shield)
 	praetorian_count++
+
+/mob/living/carbon/alien/humanoid/praetorian/Destroy()
+	if(shield_timer_id)
+		deltimer(shield_timer_id)
+		shield_timer_id = null
+	return ..()
 
 /mob/living/carbon/alien/humanoid/praetorian/death(gibbed)
 	// Only execute the below if we successfully died
@@ -122,12 +126,14 @@
 
 /mob/living/carbon/alien/humanoid/praetorian/proc/activate_shield(duration)
 	shield_active = TRUE
-	shield_end_time = world.time + duration
 	SetSlowed(duration, 2)
 	update_icons()
-	addtimer(CALLBACK(src, PROC_REF(deactivate_shield)), duration, TIMER_UNIQUE | TIMER_OVERRIDE)
+	shield_timer_id = addtimer(CALLBACK(src, PROC_REF(deactivate_shield)), duration, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_STOPPABLE)
 
 /mob/living/carbon/alien/humanoid/praetorian/proc/deactivate_shield()
+	if(shield_timer_id)
+		deltimer(shield_timer_id)
+		shield_timer_id = null
 	if(!shield_active)
 		return
 	shield_active = FALSE
@@ -146,7 +152,7 @@
 /mob/living/carbon/alien/humanoid/praetorian/bullet_act(obj/projectile/proj, def_zone)
 	var/impact_dir = NONE
 	if(shield_active)
-		var/atom/source = proj.starting ? proj.starting : proj.firer
+		var/atom/source = proj.firer || proj.starting
 		if(source)
 			impact_dir = get_dir(src, source)
 		if(impact_dir == src.dir || impact_dir == turn(src.dir, 90) || impact_dir == turn(src.dir, -90))
@@ -176,10 +182,9 @@
 	return proj.on_hit(src, armor, def_zone)
 
 /mob/living/carbon/alien/humanoid/praetorian/ex_act(severity, target)
-	. = ..()
 	var/shielded = shield_active ? 1 : 0
-	var/b_loss = null
-	var/f_loss = null
+	var/b_loss = 0
+	var/f_loss = 0
 	switch(severity)
 		if(EXPLODE_DEVASTATE)
 			gib()
@@ -193,6 +198,7 @@
 			b_loss += 30
 			if(prob(50) && !shielded)
 				Paralyse(2 SECONDS)
+			AdjustDeaf(60 SECONDS)
 	take_overall_damage(b_loss, f_loss)
 
 /mob/living/carbon/alien/humanoid/praetorian/getarmor(def_zone, attack_flag)
@@ -200,22 +206,42 @@
 	if(shield_active && attack_flag == BOMB)
 		. += 25
 
-/mob/living/carbon/alien/humanoid/praetorian/Paralyse()
+/mob/living/carbon/alien/humanoid/praetorian/Paralyse(amount, ignore_canparalyse = FALSE)
 	if(shield_active)
 		return
-	. = ..()
+	return ..(amount, ignore_canparalyse)
 
-/mob/living/carbon/alien/humanoid/praetorian/Weaken()
+/mob/living/carbon/alien/humanoid/praetorian/SetParalysis(amount, ignore_canparalyse = FALSE)
 	if(shield_active)
 		return
-	. = ..()
+	return ..(amount, ignore_canparalyse)
 
-/mob/living/carbon/alien/humanoid/praetorian/Stun()
+/mob/living/carbon/alien/humanoid/praetorian/Weaken(amount, ignore_canweaken = FALSE)
 	if(shield_active)
 		return
-	. = ..()
+	return ..(amount, ignore_canweaken)
 
-/mob/living/carbon/alien/humanoid/praetorian/Knockdown()
+/mob/living/carbon/alien/humanoid/praetorian/SetWeakened(amount, ignore_canweaken = FALSE)
 	if(shield_active)
 		return
-	. = ..()
+	return ..(amount, ignore_canweaken)
+
+/mob/living/carbon/alien/humanoid/praetorian/Stun(amount, ignore_canstun = FALSE)
+	if(shield_active)
+		return
+	return ..(amount, ignore_canstun)
+
+/mob/living/carbon/alien/humanoid/praetorian/SetStunned(amount, ignore_canstun = FALSE)
+	if(shield_active)
+		return
+	return ..(amount, ignore_canstun)
+
+/mob/living/carbon/alien/humanoid/praetorian/Knockdown(amount, ignore_canknockdown = FALSE)
+	if(shield_active)
+		return
+	return ..(amount, ignore_canknockdown)
+
+/mob/living/carbon/alien/humanoid/praetorian/SetKnockdown(amount, ignore_canknockdown = FALSE)
+	if(shield_active)
+		return
+	return ..(amount, ignore_canknockdown)

@@ -19,7 +19,7 @@
 		return scrubber.welded
 
 	if(istype(cast_on, /obj/machinery/atmospherics/unary/vent_pump))
-		var/obj/machinery/atmospherics/unary/vent_scrubber/vent = cast_on
+		var/obj/machinery/atmospherics/unary/vent_pump/vent = cast_on
 		return vent.welded
 
 	return FALSE

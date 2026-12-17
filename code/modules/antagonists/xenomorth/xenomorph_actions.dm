@@ -11,14 +11,13 @@
 
 /datum/action/innate/start_evolve_to_empress/Activate()
 	. = ..()
-	var/mob/living/carbon/alien/humanoid/queen/queen = owner
 	var/datum/team/xenomorph/team = xeno_team.resolve()
 
-	if(queen.stat)
-		return
-
-	if(!istype(queen))
+	if(!istype(owner, /mob/living/carbon/alien/humanoid/queen))
 		to_chat(owner, span_warning("Данное действие может выполнить только королева ксеноморфов."))
+		return
+	var/mob/living/carbon/alien/humanoid/queen/queen = owner
+	if(queen.stat)
 		return
 
 	if(tgui_alert(queen, "Вы действительно хотите начать эволюцию? После начала вы не сможете что-либо делать, пока процесс эволюции не завершится.", "Подтверждение", list("Да", "Нет")) != "Да")
@@ -56,6 +55,8 @@
 	if(isnull(queen?.stat) || queen.stat == DEAD)
 		return
 
+	if(QDELETED(ghost))
+		return
 	ghost.can_reenter_corpse = TRUE
 	ghost.reenter_corpse()
 

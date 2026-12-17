@@ -42,7 +42,7 @@ This was also the case with the verb implementation, it's just much more obvious
 
 /mob/living/carbon/proc/use_plasma_spell(amount, mob/living/carbon/user)
 	var/obj/item/organ/internal/xenos/plasmavessel/vessel = get_int_organ(/obj/item/organ/internal/xenos/plasmavessel)
-	if(amount > vessel.stored_plasma)
+	if(!vessel || amount > vessel.stored_plasma)
 		return FALSE
 	adjust_alien_plasma(-amount)
 	return TRUE

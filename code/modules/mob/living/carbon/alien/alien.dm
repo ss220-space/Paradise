@@ -32,9 +32,9 @@
 
 	status_flags = CANPARALYSE |CANPUSH| CANUNCONSCIOUS
 
-	var/attack_damage = 30
+	var/attack_damage = 25
 	var/armour_penetration = 20
-	var/disarm_stamina_damage = 35
+	var/disarm_stamina_damage = 30
 	var/obj_damage = 60
 	var/devour_time = 3 SECONDS
 	var/environment_smash = ENVIRONMENT_SMASH_STRUCTURES
@@ -64,6 +64,11 @@
 
 	var/datum/action/innate/alien/toggle_queen_arrow/queen_arrow
 	var/datum/action/innate/alien/sprite_toggle/sprite_toggle
+	/// Delay before a speed penalty outside the resin.
+	var/off_resin_grace = 8 SECONDS
+	var/off_resin_timer_id
+	/// Is the speed penalty active outside of resin?
+	var/off_resin_slowed = FALSE
 
 /mob/living/carbon/alien/Initialize(mapload)
 	. = ..()
@@ -78,16 +83,18 @@
 	if(caste_movement_delay)
 		update_alien_speed()
 
-	if(!isalienqueen(src))
+	if(!isalienqueen(src) && !istype(src, /mob/living/carbon/alien/larva) && !istype(src, /mob/living/carbon/alien/humanoid/empress))
 		queen_arrow = new
 		queen_arrow.Grant(src)
 
-	sprite_toggle = new
-	sprite_toggle.Grant(src)
+	if(!istype(src, /mob/living/carbon/alien/larva))
+		sprite_toggle = new
+		sprite_toggle.Grant(src)
 
 	GLOB.aliens_list += src
 
 /mob/living/carbon/alien/Destroy()
+	clear_off_resin_slow()
 	if(thermal_toogle)
 		thermal_toogle.Remove(src)
 		thermal_toogle = null
@@ -168,6 +175,12 @@
 			. *= ALIEN_BRUTE_MOD
 		if(BURN)
 			. *= ALIEN_BURN_MOD
+	if(is_on_alien_weeds())
+		. *= 0.9
+	if(has_status_effect(/datum/status_effect/xeno_pheromone/warding))
+		. *= 0.9
+	if(has_status_effect(/datum/status_effect/xeno_fruit_protection))
+		. *= 0.85
 
 /mob/living/carbon/alien/check_eye_prot()
 	return FLASH_PROTECTION_WELDER
@@ -246,6 +259,38 @@
 
 /mob/living/carbon/alien/proc/update_alien_speed()
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/alien_speed, multiplicative_slowdown = caste_movement_delay)
+
+/mob/living/carbon/alien/proc/is_off_resin_slow_exempt()
+	if(istype(src, /mob/living/carbon/alien/larva))
+		return TRUE
+	if(isalienhunter(src))
+		return TRUE
+	return FALSE
+
+/mob/living/carbon/alien/proc/handle_resin_movement()
+	if(stat == DEAD || is_off_resin_slow_exempt() || is_on_alien_weeds())
+		clear_off_resin_slow()
+		return
+	if(off_resin_slowed || off_resin_timer_id)
+		return
+	off_resin_timer_id = addtimer(CALLBACK(src, PROC_REF(apply_off_resin_slow)), off_resin_grace, TIMER_UNIQUE | TIMER_STOPPABLE)
+
+/mob/living/carbon/alien/proc/apply_off_resin_slow()
+	off_resin_timer_id = null
+	if(QDELETED(src) || stat == DEAD || is_off_resin_slow_exempt() || is_on_alien_weeds())
+		return
+	off_resin_slowed = TRUE
+	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/alien_off_resin, multiplicative_slowdown = 0.25)
+	apply_status_effect(/datum/status_effect/xeno_off_resin)
+
+/mob/living/carbon/alien/proc/clear_off_resin_slow()
+	if(off_resin_timer_id)
+		deltimer(off_resin_timer_id)
+		off_resin_timer_id = null
+	if(off_resin_slowed)
+		off_resin_slowed = FALSE
+		remove_movespeed_modifier(/datum/movespeed_modifier/alien_off_resin)
+	remove_status_effect(/datum/status_effect/xeno_off_resin)
 
 /mob/living/carbon/alien/getDNA()
 	return null
@@ -404,7 +449,9 @@ Des: Removes all infected images from the alien.
 /mob/living/carbon/alien/can_be_pulled(atom/movable/puller, grab_state, force, supress_message)
 	if(isalien(puller))
 		return TRUE
-	return ..()
+	if(stat != DEAD)
+		return FALSE
+	return ..(puller, grab_state, INFINITY, supress_message)
 
 #undef ALIEN_BURN_MOD
 #undef ALIEN_BRUTE_MOD

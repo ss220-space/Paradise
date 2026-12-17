@@ -1,5 +1,6 @@
 /mob/living/carbon/alien/Life(seconds, times_fired)
 	. = ..()
+	handle_resin_movement()
 	if(. && can_evolve && evolution_points < max_evolution_points)
 		var/points_to_add = 1
 		if(locate(/obj/structure/alien/weeds) in loc)
@@ -10,7 +11,7 @@
 		var/datum/action/cooldown/spell/evolve/evolution = locate() in actions
 		evolution?.build_all_button_icons()
 
-	if(client)
+	if(client && times_fired && (times_fired % 5 == 0))
 		for(var/datum/action/innate/alien/toggle_queen_arrow/arrow_action in actions)
 			if(arrow_action.arrow)
 				arrow_action.update_arrow()
@@ -60,7 +61,10 @@
 	. = ..()
 	if(!.) //if the mob isn't on fire anymore
 		return
-	adjust_bodytemperature(BODYTEMP_HEATING_MAX) //If you're on fire, you heat up!
+	if(is_on_alien_weeds() && fire_stacks > 0)
+		adjust_fire_stacks(-0.25)
+	if(on_fire)
+		adjust_bodytemperature(BODYTEMP_HEATING_MAX) //If you're on fire, you heat up!
 
 /mob/living/carbon/alien/handle_stomach(times_fired)
 	for(var/thing in stomach_contents)

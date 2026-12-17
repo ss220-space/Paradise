@@ -26,8 +26,8 @@
 		return
 	log_say("(AWHISPER to [key_name(target)]) [msg]", owner)
 	target.balloon_alert(target, "вы слышите голос в голове...")
-	to_chat(target, "<span class='noticealien'>Вы слышите странный, чужеродный голос...<span class='noticealien'> [msg]")
-	to_chat(owner, span_noticealien("You said: [msg] to [target]"))
+	to_chat(target, span_noticealien("Вы слышите странный, чужеродный голос... [msg]"))
+	to_chat(owner, span_noticealien("Вы сказали: [msg] — [target.declent_ru(DATIVE)]."))
 	for(var/mob/dead/observer/ghosts in GLOB.player_list)
 		ghosts.show_message("<i>Ксеноморф ([ghost_follow_link(owner, ghost = ghosts)]) <b>[owner.declent_ru(NOMINATIVE)]</b> говорит ([ghost_follow_link(target, ghost = ghosts)]) <b>[target.declent_ru(DATIVE)]</b>: [msg]</i>")
 

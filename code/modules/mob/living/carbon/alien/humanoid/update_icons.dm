@@ -33,7 +33,18 @@
 		if(pose == "walk" || pose == "run")
 			return caste_icon_prefix
 		return "[caste_icon_prefix]_[pose]"
-	return null
+	switch(pose)
+		if("walk")
+			return "alien[caste]_s"
+		if("run")
+			return "alien[caste]_running"
+		if("sleep")
+			return "alien[caste]_sleep"
+		if("knockdown")
+			return "alien[caste]_unconscious"
+		if("dead")
+			return "alien[caste]_dead"
+	return "alien[caste]_s"
 
 /mob/living/carbon/alien/humanoid/regenerate_icons()
 	if(HAS_TRAIT(src, TRAIT_NO_TRANSFORM))

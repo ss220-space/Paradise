@@ -69,8 +69,9 @@
 	var/turf/T = get_turf(src)
 	playdestroysound(T)
 	. = ..()
-	T.recalculate_atmos_connectivity()
-	update_neighbours(T)
+	if(T)
+		T.recalculate_atmos_connectivity()
+		update_neighbours(T)
 
 /obj/structure/alien/resin/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	var/turf/T = loc
@@ -93,6 +94,8 @@
 	if(!centre)
 		return
 	for(var/obj/structure/alien/resin/neighbour in range(1, centre))
+		if(QDELETED(neighbour))
+			continue
 		neighbour.update_connections()
 		neighbour.update_icon()
 
@@ -186,7 +189,7 @@
 	walltype = "thickresin"
 	max_integrity = 350
 
-/obj/structure/alien/resin/wall/get_ru_names()
+/obj/structure/alien/resin/wall/thick/get_ru_names()
 	return alist(
 		NOMINATIVE = "толстая смоляная стена",
 		GENITIVE = "толстой смоляной стены",
@@ -234,7 +237,10 @@
 	. = ..()
 	var/door_mask = 0
 	for(var/direction in GLOB.cardinal)
-		if(locate(/obj/structure/alien/resin/door) in get_step(src, direction))
+		var/turf/neighbour_turf = get_step(src, direction)
+		if(!neighbour_turf)
+			continue
+		if(locate(/obj/structure/alien/resin/door) in neighbour_turf)
 			door_mask |= direction
 	if(door_mask & (NORTH|SOUTH))
 		setDir(WEST)
@@ -441,6 +447,12 @@
 		PREPOSITIONAL = "смоляном полу",
 	)
 
+/atom/movable/proc/is_on_alien_weeds()
+	var/turf/our_turf = get_turf(src)
+	if(!our_turf)
+		return FALSE
+	return locate(/obj/structure/alien/weeds) in our_turf
+
 /obj/structure/alien/weeds/Initialize(mapload, node)
 	. = ..()
 	linked_node = node
@@ -454,7 +466,8 @@
 	update_neighbours()
 
 	addtimer(CALLBACK(src, PROC_REF(Life)), rand(15 SECONDS, 20 SECONDS))
-	RegisterSignal(linked_node, COMSIG_QDELETING, PROC_REF(clear_linked_node))
+	if(linked_node)
+		RegisterSignal(linked_node, COMSIG_QDELETING, PROC_REF(clear_linked_node))
 
 /obj/structure/alien/weeds/Destroy()
 	var/turf/old_loc = loc
@@ -500,7 +513,9 @@
 			smoothing_mask |= direction
 
 	if(smoothing_mask == 15)
-		icon_state = "weed[rand(0, 15)]"
+		var/turf/our_turf = get_turf(src)
+		var/variant = our_turf ? (abs(our_turf.x * 3 + our_turf.y * 5) % 16) : 0
+		icon_state = "weed[variant]"
 	else if(!smoothing_mask)
 		icon_state = "base"
 	else

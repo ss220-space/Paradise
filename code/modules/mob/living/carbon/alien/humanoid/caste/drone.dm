@@ -54,6 +54,9 @@
 	ventcrawler_trait = null
 	can_evolve = FALSE
 	role_text = "Вы — смоляной дрон. Вы можете строить смоляные стены, которые прочнее обычных. Вы больше не можете эволюционировать в Королеву."
+	var/max_fruits = 6
+	var/list/current_fruits = list()
+	var/datum/action/innate/alien/plant_resin_fruit/plant_fruit_action
 
 /mob/living/carbon/alien/humanoid/drone/resin_drone/Initialize(mapload)
 	. = ..()
@@ -61,9 +64,15 @@
 		name = "alien resin drone ([rand(1, 1000)])"
 	real_name = name
 	AddSpell(new /datum/action/cooldown/spell/aoe/resin_drone_healing)
+	plant_fruit_action = new
+	plant_fruit_action.Grant(src)
 
 /mob/living/carbon/alien/humanoid/drone/resin_drone/get_caste_organs()
-	. = ..()
-	. += list(
+	return list(
+		/obj/item/organ/internal/brain/xeno,
+		/obj/item/organ/internal/xenos/hivenode,
+		/obj/item/organ/internal/ears,
 		/obj/item/organ/internal/xenos/plasmavessel/drone/resin_drone,
+		/obj/item/organ/internal/xenos/acidgland,
+		/obj/item/organ/internal/xenos/resinspinner,
 	)

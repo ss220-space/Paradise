@@ -57,8 +57,8 @@
 		arrow = null
 		return
 
-	var/mob/living/carbon/alien/humanoid/queen/Q = locate(/mob/living/carbon/alien/humanoid/queen) in GLOB.aliens_list
-	if(!Q || Q.stat == DEAD)
+	var/mob/living/carbon/alien/humanoid/Q = find_queen()
+	if(!Q)
 		host.balloon_alert(host, "королевы нет!")
 		return
 
@@ -66,11 +66,19 @@
 	host.client.screen += arrow
 	update_arrow()
 
+/datum/action/innate/alien/toggle_queen_arrow/proc/find_queen()
+	for(var/mob/living/carbon/alien/humanoid/possible_queen in GLOB.aliens_list)
+		if(possible_queen.stat == DEAD)
+			continue
+		if(isalienqueen(possible_queen) || istype(possible_queen, /mob/living/carbon/alien/humanoid/empress))
+			return possible_queen
+	return null
+
 /datum/action/innate/alien/toggle_queen_arrow/proc/update_arrow()
 	if(!arrow || !owner?.client)
 		return
-	var/mob/living/carbon/alien/humanoid/queen/Q = locate(/mob/living/carbon/alien/humanoid/queen) in GLOB.aliens_list
-	if(!Q || Q.stat == DEAD)
+	var/mob/living/carbon/alien/humanoid/Q = find_queen()
+	if(!Q)
 		owner.client.screen -= arrow
 		qdel(arrow)
 		arrow = null
@@ -92,6 +100,11 @@
 	cooldown_time = 50 SECONDS
 	sound = 'sound/creatures/alien/alien_queen_screech.ogg'
 	targeting_type = /datum/aoe_targeting/living_non_alien
+	var/plasma_cost = 250
+
+/datum/action/cooldown/spell/aoe/terror_shriek_princess/xeno/create_new_handler()
+	var/datum/spell_handler/alien/handler = new(src, plasma_cost)
+	return handler
 
 /datum/action/cooldown/spell/aoe/terror_shriek_princess/xeno/cast(atom/cast_on)
 	. = ..()
@@ -105,14 +118,13 @@
 	addtimer(CALLBACK(src, PROC_REF(cleanup_shriek_wave), queen), 2.5 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 /datum/action/cooldown/spell/aoe/terror_shriek_princess/xeno/proc/cleanup_shriek_wave(mob/living/carbon/alien/humanoid/queen/queen)
-	if(!queen.shriek_wave_overlay)
+	if(QDELETED(queen) || !queen.shriek_wave_overlay)
 		return
 
 	queen.cut_overlay(queen.shriek_wave_overlay)
 	queen.shriek_wave_overlay = null
 
 /datum/action/cooldown/spell/aoe/terror_shriek_princess/xeno/cast_on_thing_in_aoe(atom/victim, atom/caster)
-	. = ..()
 	if(iscarbon(victim))
 		var/mob/living/carbon/carbon_victim = victim
 		carbon_victim.Slowed(12 SECONDS)
@@ -139,6 +151,11 @@
 	background_icon_state = "bg_alien"
 	targeting_type = /datum/aoe_targeting/living_non_alien
 	invocation_type = INVOCATION_NONE
+	var/plasma_cost = 100
+
+/datum/action/cooldown/spell/aoe/repulse/tail_lash/create_new_handler()
+	var/datum/spell_handler/alien/handler = new(src, plasma_cost)
+	return handler
 
 /datum/action/cooldown/spell/aoe/repulse/tail_lash/cast(atom/cast_on)
 	. = ..()
@@ -153,13 +170,12 @@
 	playsound(queen.loc, 'sound/creatures/alien/alien_tail_swipe.ogg', 80, TRUE)
 
 /datum/action/cooldown/spell/aoe/repulse/tail_lash/proc/cleanup_tail_swing_overlay(mob/living/carbon/alien/humanoid/queen/queen)
-	if(queen.tail_swing_overlay)
-		queen.cut_overlay(queen.tail_swing_overlay)
-		queen.tail_swing_overlay = null
+	if(QDELETED(queen) || !queen.tail_swing_overlay)
+		return
+	queen.cut_overlay(queen.tail_swing_overlay)
+	queen.tail_swing_overlay = null
 
 /datum/action/cooldown/spell/aoe/repulse/tail_lash/cast_on_thing_in_aoe(atom/victim, atom/caster)
-	. = ..()
-
 	if(iscarbon(victim))
 		var/mob/living/carbon/carbon_victim = victim
 		var/dir = get_dir(caster, victim)
@@ -169,7 +185,7 @@
 
 		carbon_victim.Knockdown(3 SECONDS)
 		carbon_victim.Weaken(5 SECONDS)
-		carbon_victim.apply_damage(30, BRUTE)
+		carbon_victim.apply_damage(30, BRUTE, null, carbon_victim.run_armor_check(null, MELEE))
 		to_chat(carbon_victim, span_danger("<b>Хвост ксеноморфа сбивает вас с ног!</b>"))
 
 	if(issilicon(victim))
@@ -209,7 +225,7 @@
 	desc = "Излечить ксеноморфов на смоляных зарослях вокруг."
 	button_icon_state = "alien_health"
 	background_icon_state = "bg_alien"
-	cooldown_time = 30 SECONDS
+	cooldown_time = 40 SECONDS
 	aoe_radius = 6
 	spell_requirements = NONE
 	targeting_type = /datum/aoe_targeting/alien_on_resin
@@ -217,26 +233,21 @@
 	var/heal_amount = 30
 	var/plasma_cost = 100
 
+/datum/action/cooldown/spell/aoe/resin_drone_healing/create_new_handler()
+	var/datum/spell_handler/alien/handler = new(src, plasma_cost)
+	return handler
+
 /datum/action/cooldown/spell/aoe/resin_drone_healing/cast(atom/cast_on)
-	var/mob/living/carbon/alien/alien_owner = owner
-	if(alien_owner.get_plasma() < plasma_cost)
-		to_chat(alien_owner, span_warning("Недостаточно плазмы!"))
-		return
-	alien_owner.adjust_alien_plasma(-plasma_cost)
 	. = ..()
-	owner.visible_message(span_green("[DECLENT_RU_CAP(owner, NOMINATIVE)] источает целительные феромоны!"))
+	if(!QDELETED(owner))
+		owner.visible_message(span_green("[DECLENT_RU_CAP(owner, NOMINATIVE)] источает целительные феромоны!"))
 
 /datum/action/cooldown/spell/aoe/resin_drone_healing/cast_on_thing_in_aoe(atom/victim, atom/caster)
-	. = ..()
+	if(!istype(victim, /mob/living/carbon/alien))
+		return
 	var/mob/living/carbon/alien/alien_victim = victim
 	alien_victim.adjustBruteLoss(-heal_amount)
 	new /obj/effect/temp_visual/heal(get_turf(alien_victim), "#00ff0d")
-
-/datum/action/cooldown/spell/aoe/resin_drone_healing/IsAvailable(feedback = TRUE)
-	if(!..())
-		return FALSE
-	var/mob/living/carbon/alien/alien_owner = owner
-	return alien_owner.get_plasma() >= plasma_cost
 
 /datum/action/cooldown/spell/praetorian_shield
 	name = "Щит преторианца"
@@ -254,15 +265,71 @@
 	return handler
 
 /datum/action/cooldown/spell/praetorian_shield/cast(atom/cast_on)
+	if(!istype(cast_on, /mob/living/carbon/alien/humanoid/praetorian))
+		return
 	. = ..()
 	var/mob/living/carbon/alien/humanoid/praetorian/praetorian = cast_on
 	praetorian.activate_shield(duration)
 	status_text = "ACTIVE"
 	UpdateButtonIcon()
 
-/datum/action/cooldown/spell/praetorian_shield/IsAvailable(feedback = TRUE)
-	if(!..())
-		return FALSE
+/datum/action/cooldown/spell/praetorian_shield/IsAvailable(feedback = FALSE)
 	var/mob/living/carbon/alien/humanoid/praetorian/praetorian = owner
-	return !praetorian.shield_active
+	if(!istype(praetorian))
+		return FALSE
+	if(praetorian.shield_active)
+		if(feedback)
+			to_chat(praetorian, span_warning("Щит уже активен!"))
+		return FALSE
+	return ..()
+
+/datum/action/innate/alien/queen_pheromones
+	name = "Феромоны королевы"
+	desc = "Выберите феромоны для улья или прекратите их выделение."
+	button_icon_state = "emit_pheromones"
+	background_icon_state = "bg_alien"
+	check_flags = AB_CHECK_CONSCIOUS
+
+/datum/action/innate/alien/queen_pheromones/Activate()
+	if(!IsAvailable())
+		return
+	var/mob/living/carbon/alien/humanoid/queen/Q = owner
+	if(!istype(Q))
+		return
+	var/static/list/phero_images = list(
+		"Восстановление" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_recov"),
+		"Защита" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_warding"),
+		"Ярость" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "phero_frenzy"),
+		"Прекратить" = image(icon = 'icons/mob/actions/actions.dmi', icon_state = "emit_pheromones"),
+	)
+	var/choice = show_radial_menu(Q, Q, phero_images, src, radius = 40)
+	if(!choice)
+		return
+	if(choice == "Прекратить")
+		Q.stop_pheromone_aura()
+		to_chat(Q, span_notice("Мы перестаём выделять феромоны."))
+		return
+	var/new_aura
+	switch(choice)
+		if("Восстановление")
+			new_aura = "recovery"
+		if("Защита")
+			new_aura = "warding"
+		if("Ярость")
+			new_aura = "frenzy"
+	if(!new_aura)
+		return
+	if(Q.current_pheromone == new_aura)
+		Q.stop_pheromone_aura()
+		to_chat(Q, span_notice("Мы перестаём выделять феромоны."))
+		return
+	if(Q.get_plasma() < Q.pheromone_activation_cost)
+		Q.balloon_alert(Q, "недостаточно плазмы!")
+		return
+	Q.adjust_alien_plasma(-Q.pheromone_activation_cost)
+	Q.stop_pheromone_aura()
+	Q.current_pheromone = new_aura
+	Q.visible_message(span_noticealien("[DECLENT_RU_CAP(Q, NOMINATIVE)] начинает выделять феромоны \"[lowertext(choice)]\"."))
+	playsound(Q, 'sound/creatures/alien/xeno_talk2.ogg', 25, TRUE)
+
 

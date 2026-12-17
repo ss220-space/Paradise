@@ -1,7 +1,7 @@
 // Defines include required plasma in brackets
 #define ALIEN_RESIN_WALL "Смоляная стена (60)"
 #define ALIEN_RESIN_DOOR "Смоляная дверь (50)"
-#define ALIEN_RESIN_THICK_WALL "Толстая смоляная стена (60)"
+#define ALIEN_RESIN_THICK_WALL "Толстая смоляная стена (100)"
 #define ALIEN_RESIN_THICK_DOOR "Толстая смоляная дверь (50)"
 #define ALIEN_RESIN_NEST "Смоляное гнездо (30)"
 
@@ -26,7 +26,7 @@
 	var/mob/living/carbon/alien/host = cast_on
 
 	if(in_process)
-		reset_spell_cooldown(owner)
+		reset_spell_cooldown()
 		return
 
 	var/list/resin_params = list()
@@ -36,7 +36,7 @@
 
 	if(is_resin_drone)
 		resin_params["Plasma Amount"] = list(
-			ALIEN_RESIN_THICK_WALL = 60,
+			ALIEN_RESIN_THICK_WALL = 100,
 			ALIEN_RESIN_THICK_DOOR = 50,
 			ALIEN_RESIN_NEST = 30
 		)
@@ -98,7 +98,7 @@
 	var/choice = show_radial_menu(host, host, resin_params["Image"], radius = 40, custom_check = CALLBACK(src, PROC_REF(check_availability), host))
 
 	if(!choice || !check_availability(host, resin_params["Plasma Amount"][choice]))
-		reset_spell_cooldown(host)
+		reset_spell_cooldown()
 		return
 
 	host.visible_message(span_warning("[DECLENT_RU_CAP(host, NOMINATIVE)] изрыгает густую фиолетовую субстанцию и формирует из неё структуру!"))
@@ -106,12 +106,12 @@
 	in_process = TRUE
 	if(!do_after(host, resin_params["Process Time"][choice], host))
 		in_process = FALSE
-		reset_spell_cooldown(host)
+		reset_spell_cooldown()
 		return
 	in_process = FALSE
 
 	if(!check_availability(host, resin_params["Plasma Amount"][choice]))
-		reset_spell_cooldown(host)
+		reset_spell_cooldown()
 		return
 
 	cooldown_time = resin_params["Cooldown"][choice]

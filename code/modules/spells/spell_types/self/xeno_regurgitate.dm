@@ -13,11 +13,19 @@
 
 /datum/action/cooldown/spell/regurgitate/cast(atom/cast_on)
 	. = ..()
-	var/mob/living/carbon/alien/humanoid/xeno = cast_on
-	for(var/mob/mob in xeno.stomach_contents)
-		var/turf/output_loc = xeno.loc
-		mob.forceMove(output_loc)
-		xeno.visible_message(span_alertalien("<b>[DECLENT_RU_CAP(xeno, NOMINATIVE)] изрыга[PLUR_ET_UT(xeno)] содержимое своего желудка!</b>"))
+	if(!istype(cast_on, /mob/living/carbon/alien/humanoid))
 		return
-	xeno.visible_message(span_alertalien("<b>[DECLENT_RU_CAP(xeno, NOMINATIVE)] содрога[PLUR_ET_UT(xeno)]ся в рвотных позывах!"))
+	var/mob/living/carbon/alien/humanoid/xeno = cast_on
+	var/regurgitated = FALSE
+	if(length(xeno.stomach_contents))
+		for(var/mob/mob in xeno.stomach_contents.Copy())
+			if(QDELETED(mob))
+				continue
+			mob.forceMove(xeno.loc)
+			LAZYREMOVE(xeno.stomach_contents, mob)
+			regurgitated = TRUE
+	if(regurgitated)
+		xeno.visible_message(span_alertalien("<b>[DECLENT_RU_CAP(xeno, NOMINATIVE)] изрыга[PLUR_ET_UT(xeno)] содержимое своего желудка!</b>"))
+	else
+		xeno.visible_message(span_alertalien("<b>[DECLENT_RU_CAP(xeno, NOMINATIVE)] содрога[PLUR_ET_UT(xeno)]ся в рвотных позывах!</b>"))
 

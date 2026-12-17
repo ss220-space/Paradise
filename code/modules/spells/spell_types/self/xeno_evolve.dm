@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/evolve
 	name = "Эволюционировать"
-	desc = "Эволюционируйте, чтобы сообщить об этой проблеме."
+	desc = "Эволюционируйте в следующую касту ксеноморфов."
 	check_flags = AB_CHECK_CONSCIOUS
 	button_icon_state = "alien_evolve"
 	background_icon_state = "bg_alien"
@@ -26,8 +26,7 @@
 	desc = "Эволюционируйте в касту рабочих или королеву."
 
 /datum/action/cooldown/spell/evolve/drone/cast(atom/cast_on)
-	var/mob/living/carbon/alien/xeno = cast_on
-	if(!xeno)
+	if(!istype(cast_on, /mob/living/carbon/alien))
 		return
 	to_chat(cast_on, span_boldnotice("Вы эволюционируете в продвинутую касту рабочих! Пришло время выбрать свой путь."))
 	to_chat(cast_on, span_notice("Есть два пути на выбор:"))
@@ -37,21 +36,24 @@
 		"Смоляной дрон" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
 	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40)
 	if(!choosen_type)
+		reset_spell_cooldown()
 		return
 	var/datum/team/xenomorph/team = locate(/datum/team/xenomorph) in GLOB.antagonist_teams
 	switch(choosen_type)
 		if("Королева")
 			if(xeno.queen_count >= xeno.queen_maximum)
 				to_chat(cast_on, span_warning("У нас уже есть королева."))
+				reset_spell_cooldown()
 				return
 			if(team?.current_queen?.current && team.current_queen.current.stat != DEAD)
 				to_chat(cast_on, span_warning("Королева всё ещё жива."))
+				reset_spell_cooldown()
 				return
 			evolution_path = /mob/living/carbon/alien/humanoid/queen
-			xeno.queen_count++
 		if("Смоляной дрон")
 			if(!team?.current_queen?.current || team.current_queen.current.stat == DEAD)
 				to_chat(cast_on, span_warning("Нет живой королевы — смоляной дрон не может эволюционировать."))
+				reset_spell_cooldown()
 				return
 			evolution_path = /mob/living/carbon/alien/humanoid/drone/resin_drone
 	..()
@@ -81,6 +83,9 @@
 /datum/action/cooldown/spell/evolve/cast(atom/cast_on)
 	. = ..()
 	var/mob/living/carbon/alien/user = cast_on
+	if(!istype(user) || !user.mind)
+		reset_spell_cooldown()
+		return
 
 	to_chat(user, span_noticealien("Вы начинаете эволюционировать!"))
 	user.visible_message(span_alertalien("[DECLENT_RU_CAP(user, NOMINATIVE)] начина[PLUR_ET_YUT(user)] извиваться и корчиться!"))
@@ -89,6 +94,10 @@
 	user.mind.transfer_to(new_xeno)
 	SEND_SIGNAL(new_xeno.mind, COMSIG_ALIEN_EVOLVE, user.type, evolution_path)
 	new_xeno.mind.name = new_xeno.name
+	if(istype(new_xeno, /mob/living/carbon/alien/humanoid/queen))
+		var/mob/living/carbon/alien/humanoid/queen/new_queen = new_xeno
+		new_queen.queen_counted = TRUE
+		new_queen.queen_count++
 
 	if(HAS_TRAIT(user, TRAIT_MOVE_VENTCRAWLING))
 		var/obj/machinery/atmospherics/pipe = user.loc
@@ -122,6 +131,7 @@
 									"Дрон" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
 	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40)
 	if(!choosen_type)
+		reset_spell_cooldown()
 		return
 	switch(choosen_type)
 		if("Охотник")
@@ -133,9 +143,9 @@
 	..()
 
 /datum/action/cooldown/spell/evolve/praetorian/cast(atom/cast_on)
-	var/mob/living/carbon/alien/spell_owner = cast_on
-	if(!istype(spell_owner))
+	if(!istype(cast_on, /mob/living/carbon/alien))
 		return
+	var/mob/living/carbon/alien/spell_owner = cast_on
 
 	var/living_players_count = 0
 	for(var/mob/living/player in GLOB.player_list)
@@ -146,28 +156,4 @@
 		..()
 	else
 		to_chat(spell_owner, span_warning("У нас слишком много преторианцев."))
-
-/datum/action/cooldown/spell/evolve/queen/can_cast_spell(feedback)
-	if(!..())
-		return FALSE
-	var/mob/living/carbon/alien/humanoid/xeno = owner
-	if(xeno.queen_count >= xeno.queen_maximum)
-		if(feedback)
-			xeno.balloon_alert(xeno, "уже есть королева!")
-		return FALSE
-	var/datum/team/xenomorph/team = locate(/datum/team/xenomorph) in GLOB.antagonist_teams
-	if(team?.current_queen?.current && team.current_queen.current.stat != DEAD)
-		if(feedback)
-			xeno.balloon_alert(xeno, "королева всё ещё жива!")
-		return FALSE
-
-	return TRUE
-
-/datum/action/cooldown/spell/evolve/queen/cast(atom/cast_on)
-	. = ..()
-	var/mob/living/carbon/alien/user = cast_on
-	if(!user)
-		return
-	user.queen_count++
-
-#undef XENO_PLAYERS_FOR_PRAETORIAN
+		reset_spell_cooldown()

@@ -24,11 +24,13 @@
 		return FALSE
 	return TRUE
 
-/// Remove second can_cast_spell so we wont check plasma cost again
+/// Override to avoid the handler's second can_cast_spell plasma check; still runs can_cast_spell for status/shield checks.
 /datum/action/cooldown/spell/touch/corrosive_acid_spit/can_hit_with_hand(atom/victim, mob/living/caster)
 	if(!can_cast_on_self && victim == caster)
 		return FALSE
 	if(!is_valid_target(victim))
+		return FALSE
+	if(!can_cast_spell(feedback = TRUE))
 		return FALSE
 	var/obj/item/organ/internal/xenos/plasmavessel/vessel = caster.get_int_organ(/obj/item/organ/internal/xenos/plasmavessel)
 	if(!vessel)
@@ -45,12 +47,16 @@
 
 /datum/action/cooldown/spell/touch/corrosive_acid_spit/cast_on_hand_hit(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster)
 	var/mob/living/carbon/alien/alien_caster = caster
+	var/obj/item/organ/internal/xenos/plasmavessel/vessel = alien_caster.get_int_organ(/obj/item/organ/internal/xenos/plasmavessel)
+	if(!vessel || vessel.stored_plasma < plasma_cost)
+		to_chat(alien_caster, span_warning("Для использования этой способности нужно как минимум [plasma_cost] плазм[DECL_U_Y_Y(plasma_cost)]!"))
+		return FALSE
 
 	if(!victim.acid_act(acid_power, 100))
 		to_chat(alien_caster, span_noticealien("Вы не можете растворить этот объект."))
 		return FALSE
 	playsound(victim, 'sound/items/welder.ogg', 150, TRUE)
-	caster.visible_message(span_alertalien("[alien_caster] изрыгает комки мерзкой субстанции на [victim.declent_ru(ACCUSATIVE)]. Она начинает шипеть и плавиться под пузырящейся массой кислоты!"))
+	caster.visible_message(span_alertalien("[DECLENT_RU_CAP(alien_caster, NOMINATIVE)] изрыгает комки мерзкой субстанции на [victim.declent_ru(ACCUSATIVE)]. [GEND_HE_SHE_CAP(victim)] начинает шипеть и плавиться под пузырящейся массой кислоты!"))
 	add_attack_logs(alien_caster, victim, "Applied corrosive acid") // Want this logged
 	alien_caster.adjust_alien_plasma(-plasma_cost)
 	return TRUE
