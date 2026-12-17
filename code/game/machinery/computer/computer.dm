@@ -231,7 +231,11 @@
 			active_download_effect = new /obj/effect/temp_visual/computer_download(get_turf(src), src)
 
 			if(do_after(user, 18 SECONDS, target = src))
-				download_objective.complete_objective()
+				// The objective may have moved to another console (or been completed by a parallel transfer) while we waited.
+				if(QDELETED(download_objective) || QDELETED(src) || download_objective.completed || download_objective.target_console != src)
+					to_chat(user, span_warning("Передача прервана: консоль больше не является целью."))
+				else
+					download_objective.complete_objective(src)
 			else
 				to_chat(user, span_warning("Кабель выдернут, передача прервана."))
 

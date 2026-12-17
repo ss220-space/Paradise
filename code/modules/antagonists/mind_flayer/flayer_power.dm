@@ -280,6 +280,11 @@
 			return FALSE
 		to_add.current_cost = existing_passive.current_cost
 
+	if(!owner?.current || !to_add.can_apply_to(owner.current))
+		send_swarm_message("Наше тело не подходит для этой функции.")
+		qdel(to_add)
+		return FALSE
+
 	if(to_add.current_cost > get_swarms())
 		send_swarm_message("Нам нужно ещё [to_add.current_cost - get_swarms()] единиц роя для этого...")
 		qdel(to_add)
@@ -295,15 +300,17 @@
 			send_swarm_message("Мы уже отказались от этого знания.")
 			qdel(to_add)
 			return FALSE
-		can_pick_capstone = FALSE
 		send_swarm_message("Мы эволюционируем до высшего существа.")
-	if(category_stage[to_add.category] == to_add.stage)
-		category_stage[to_add.category] += 1
 
 	adjust_swarms(-to_add.current_cost)
 	if(!add_passive(to_add))
-		adjust_swarms(to_add.current_cost) // Refund if the passive could not be applied
+		refund_swarms(to_add.current_cost) // Refund without counting the returned swarms as harvested
 		return FALSE
+
+	if(to_add.stage == FLAYER_CAPSTONE_STAGE)
+		can_pick_capstone = FALSE
+	if(category_stage[to_add.category] == to_add.stage)
+		category_stage[to_add.category] += 1
 	return TRUE
 /*
  * Mindflayer code relies on on_purchase to grant powers and passives.

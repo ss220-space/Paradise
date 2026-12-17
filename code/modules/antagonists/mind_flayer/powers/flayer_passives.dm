@@ -36,6 +36,8 @@
 	var/desc = "A mindflayer passive."
 	/// Owner mob
 	var/mob/owner
+	/// Runtime-only guard set while effects are re-applied after a body transfer, so on_apply() does not level up or message again.
+	var/reapplying = FALSE
 
 /datum/mindflayer_passive/New()
 	. = ..()
@@ -54,6 +56,8 @@
 ///This is where most passive's effects get applied
 /datum/mindflayer_passive/proc/on_apply()
 	SHOULD_CALL_PARENT(TRUE)
+	if(reapplying)
+		return TRUE
 	flayer.send_swarm_message(level ? upgrade_text : gain_text) //This will only be false when level = 0, when first bought
 	level++
 	current_cost += static_upgrade_increase
@@ -61,8 +65,30 @@
 		SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, "[name] upgraded [level]")
 	return TRUE
 
+/// Re-applies the passive's current level effects to a new body after a mind transfer.
+///
+/// Arguments:
+/// * new_body - body that now owns the passive's antag datum
+/datum/mindflayer_passive/proc/transfer_to_body(mob/living/new_body)
+	if(!new_body || QDELETED(new_body))
+		return
+	on_remove()
+	owner = new_body
+	reapplying = TRUE
+	on_apply()
+	reapplying = FALSE
+
 /datum/mindflayer_passive/proc/on_remove()
 	return
+
+/// Checks whether this passive can be applied to the given mob.
+///
+/// Arguments:
+/// * user - mob that is about to receive the passive
+///
+/// Returns TRUE if the passive's requirements are met.
+/datum/mindflayer_passive/proc/can_apply_to(mob/living/user)
+	return TRUE
 
 /datum/mindflayer_passive/process()
 	return PROCESS_KILL
@@ -290,15 +316,20 @@
 	base_cost = 40
 	var/obj/item/organ/internal/eyes/optical_sensor/user_eyes
 
+/datum/mindflayer_passive/telescopic_eyes/can_apply_to(mob/living/user)
+	if(!ishuman(user))
+		return FALSE
+	var/mob/living/carbon/human/human = user
+	return !!human.get_int_organ(/obj/item/organ/internal/eyes)
+
 /datum/mindflayer_passive/telescopic_eyes/on_apply()
-	. = ..()
 	var/mob/living/carbon/human/human = owner
 	if(!ishuman(human))
-		return
+		return FALSE
 	user_eyes = human.get_int_organ(/obj/item/organ/internal/eyes)
 	if(!user_eyes)
-		flayer.adjust_swarms(current_cost) // Nothing to attach the scope to, so give the swarm back
-		return
+		return FALSE
+	. = ..()
 	user_eyes.AddComponent(/datum/component/scope, item_action_type = /datum/action/item_action/organ_action/toggle, flags = SCOPE_CLICK_MIDDLE, zoom_method = ZOOM_METHOD_ITEM_ACTION)
 	for(var/datum/action/action in user_eyes.actions)
 		action.background_icon_state = "bg_flayer"

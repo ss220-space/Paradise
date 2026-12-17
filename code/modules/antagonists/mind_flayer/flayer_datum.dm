@@ -38,6 +38,8 @@
 	var/mimicking = ""
 	/// TTS seed used in mimic voice ability.
 	var/tts_mimicking = ""
+	/// Last rounded swarm amount rendered into the HUD counter's maptext.
+	var/displayed_swarms = null
 
 /datum/antagonist/mindflayer/New()
 	. = ..()
@@ -76,6 +78,18 @@
 	if(user)
 		user.faction -= "flayer"
 
+/// Moves passive effects from the old body to the new one when the owner's mind changes bodies.
+///
+/// Arguments:
+/// * old_body - body the mind is leaving
+/// * new_body - body the mind is entering
+/datum/antagonist/mindflayer/on_body_transfer(mob/living/old_body, mob/living/new_body)
+	. = ..()
+	if(!new_body || QDELETED(new_body))
+		return
+	for(var/datum/mindflayer_passive/passive in powers)
+		passive.transfer_to_body(new_body)
+
 /datum/antagonist/mindflayer/greet()
 	var/list/messages = list()
 	SEND_SOUND(owner.current, sound('sound/ambience/antag/mindflayer_alert.ogg'))
@@ -108,9 +122,15 @@
 	if(var_name == "usable_swarms")
 		update_swarm_hud()
 
+/// Returns the amount of swarm points available to the mindflayer.
 /datum/antagonist/mindflayer/proc/get_swarms()
 	return usable_swarms
 
+/// Sets the available swarm points and refreshes the swarm HUD.
+///
+/// Arguments:
+/// * amount - new amount of usable swarms
+/// * update_total - if TRUE, a positive change is added to `total_swarms_gathered`
 /datum/antagonist/mindflayer/proc/set_swarms(amount, update_total = FALSE)
 	var/old_swarm_amount = usable_swarms
 	usable_swarms = amount
@@ -120,12 +140,30 @@
 			total_swarms_gathered += difference
 	update_swarm_hud()
 
+/// Changes the available swarm points by `amount`, clamped to the given bounds, and refreshes the HUD.
+///
+/// Arguments:
+/// * amount - delta applied to `usable_swarms`, may be negative
+/// * bound_lower - minimum allowed swarm amount
+/// * bound_upper - maximum allowed swarm amount
 /datum/antagonist/mindflayer/proc/adjust_swarms(amount, bound_lower = 0, bound_upper = INFINITY)
 	set_swarms(clamp(usable_swarms + amount, bound_lower, bound_upper), TRUE)
 
+/// Returns spent swarm points to the flayer without counting them as harvested.
+///
+/// Arguments:
+/// * amount - swarm amount to give back
+/datum/antagonist/mindflayer/proc/refund_swarms(amount)
+	set_swarms(clamp(usable_swarms + amount, 0, INFINITY), FALSE)
+
+/// Refreshes the swarm counter shown on the mindflayer's HUD.
 /datum/antagonist/mindflayer/proc/update_swarm_hud()
 	handle_mindflayer()
 
+/// Sends a swarm message to the mindflayer's current mob, garbling it while the flayer is nullified.
+///
+/// Arguments:
+/// * message - text to show
 /datum/antagonist/mindflayer/proc/send_swarm_message(message)
 	var/mob/living/user = owner?.current
 	if(!user || QDELETED(user))
@@ -144,8 +182,20 @@
 		if(weapon_ref && (user.l_hand == weapon_ref || user.r_hand == weapon_ref))
 			weapon_power.retract(user)
 
+/// Returns TRUE while this datum is alive and still held by its owner's mind.
+/datum/antagonist/mindflayer/proc/is_role_active()
+	if(QDELETED(src) || !owner)
+		return FALSE
+	return owner.has_antag_datum(/datum/antagonist/mindflayer) == src
+
+/// Checks whether the given human can be drained right now and registers them in `drained_humans` on first contact.
+///
+/// Arguments:
+/// * H - human to validate as a harvest target
+///
+/// Returns TRUE if draining may continue, DRAIN_BUT_NO_SWARMS if the victim has already given the maximum amount of swarms, or FALSE if the target is invalid.
 /datum/antagonist/mindflayer/proc/check_valid_harvest(mob/living/carbon/human/H)
-	if(!owner?.current || QDELETED(owner.current) || !H || QDELETED(H))
+	if(!is_role_active() || !owner.current || QDELETED(owner.current) || !H || QDELETED(H))
 		send_swarm_message("Что-то не так...")
 		return FALSE
 
@@ -181,6 +231,10 @@
 
 	return TRUE
 
+/// Starts and runs the swarm harvest of the given human: waits for a short wind-up, then repeatedly deals brain damage and awards swarm points until the target is invalid or the action is interrupted.
+///
+/// Arguments:
+/// * H - human to harvest
 /datum/antagonist/mindflayer/proc/handle_harvest(mob/living/carbon/human/H)
 	var/mob/living/carbon/human/user = owner?.current
 	if(!user || QDELETED(user) || !H || QDELETED(H) || harvesting)
@@ -206,9 +260,16 @@
 			has_notified = FALSE
 		return
 
+	if(!is_role_active())
+		if(!QDELETED(src))
+			harvesting = null
+		return
+
 	var/unique_drain_id = H.UID()
 
 	while(do_after(user, DRAIN_TIME, H, NONE, interaction_key = DOAFTER_SOURCE_MINDFLAYER_HARVEST, max_interact_count = 1, show_progress = FALSE))
+		if(!is_role_active())
+			break
 		var/check_harvest = check_valid_harvest(H)
 		if(!check_harvest || check_harvest == DRAIN_BUT_NO_SWARMS)
 			break
@@ -225,11 +286,13 @@
 			adjust_swarms(damage_to_deal)
 			drained_humans[unique_drain_id] += damage_to_deal
 
-	send_swarm_message("Наша связь обрывается.")
 	if(!QDELETED(src))
+		if(is_role_active())
+			send_swarm_message("Наша связь обрывается.")
 		harvesting = null
 		has_notified = FALSE
 
+/// Creates the swarm counter HUD element for the flayer if it is missing and re-renders its text only when the displayed swarm amount changed.
 /datum/antagonist/mindflayer/proc/handle_mindflayer()
 	var/mob/living/user = owner?.current
 	if(!user || QDELETED(user))
@@ -239,6 +302,7 @@
 	if(!hud || QDELETED(hud))
 		return
 
+	var/display_created = FALSE
 	if(!hud.flayer_swarm_display)
 		hud.flayer_swarm_display = new /atom/movable/screen()
 		hud.flayer_swarm_display.name = "Usable Swarms"
@@ -246,9 +310,16 @@
 		hud.flayer_swarm_display.screen_loc = "WEST:7,CENTER-1:15"
 		hud.static_inventory += hud.flayer_swarm_display
 		hud.show_hud(hud.hud_version)
+		display_created = TRUE
 
-	hud.flayer_swarm_display.maptext = "<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='[COLOR_BLUE_LIGHT]'>[round(usable_swarms)]</font></div>"
+	var/rounded_swarms = round(usable_swarms)
+	if(!display_created && rounded_swarms == displayed_swarms)
+		return
 
+	displayed_swarms = rounded_swarms
+	hud.flayer_swarm_display.maptext = "<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='[COLOR_BLUE_LIGHT]'>[rounded_swarms]</font></div>"
+
+/// Removes the swarm counter from the HUD and deletes its screen element.
 /datum/hud/proc/remove_mindflayer_hud()
 	if(flayer_swarm_display)
 		static_inventory -= flayer_swarm_display
@@ -290,9 +361,13 @@
 	owner.AddSpell(to_add)
 	powers += to_add
 	to_add.spell_purchased()
-	check_special_stage_ability(to_add)
+	check_special_stage_ability(to_add.category)
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
 
+/// Removes a spell ability from the mindflayer and from its owner's spell list.
+///
+/// Arguments:
+/// * to_remove - spell whose type should be removed
 /datum/antagonist/mindflayer/proc/remove_ability(datum/action/cooldown/spell/flayer/to_remove)
 	var/datum/action/cooldown/spell/flayer/existing = has_spell(to_remove.type)
 	if(!existing)
@@ -335,7 +410,7 @@
 		qdel(to_add)
 		return TRUE
 
-	if(!owner.current)
+	if(!owner.current || !to_add.can_apply_to(owner.current))
 		qdel(to_add)
 		return FALSE
 
@@ -346,7 +421,7 @@
 	to_add.on_apply()
 	if(to_add.should_process)
 		START_PROCESSING(SSobj, to_add)
-	check_special_stage_ability(to_add)
+	check_special_stage_ability(to_add.category)
 	SSblackbox.record_feedback("nested tally", "mindflayer_abilities", 1, list(to_add.name, "purchased"))
 	return TRUE
 
@@ -358,12 +433,15 @@
 	powers -= existing
 	qdel(existing)
 
-/// Checks if we are eligible to get a special ability for reaching the third stage in a given subclass
-/datum/antagonist/mindflayer/proc/check_special_stage_ability(datum/action/cooldown/spell/flayer/adding_spell)
-	if(!istype(adding_spell) || category_stage[adding_spell.category] < 3)
+/// Grants the special third-stage reward for the given power category, if the category has reached stage 3 and the reward is not owned yet.
+///
+/// Arguments:
+/// * category - power category string (FLAYER_CATEGORY_*) to check
+/datum/antagonist/mindflayer/proc/check_special_stage_ability(category)
+	if(!category || category_stage[category] < 3)
 		return
 
-	switch(adding_spell.category)
+	switch(category)
 		if(FLAYER_CATEGORY_DESTROYER)
 			if(has_spell(/datum/action/cooldown/spell/flayer/techno_wall))
 				return

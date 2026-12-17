@@ -122,27 +122,34 @@
 
 	user.set_body_position(STANDING_UP)
 	var/matrix/previous = user.transform
+	var/previous_pixel_x = user.pixel_x
+	var/previous_pixel_y = user.pixel_y
 	var/matrix/shrank = user.transform.Scale(0.25)
 	var/direction = get_dir(user, target)
 	var/list/direction_signs = list((direction & EAST) ? 1 : ((direction & WEST) ? -1 : 0), (direction & NORTH) ? 1 : ((direction & SOUTH) ? -1 : 0))
 	animate(user, 0.5 SECONDS, 0, transform = shrank, pixel_x = 32 * direction_signs[1], pixel_y = 32 * direction_signs[2], dir = direction, easing = BACK_EASING|EASE_IN)
 	user.Immobilize(0.5 SECONDS)
-	addtimer(CALLBACK(src, PROC_REF(finish_recall), user, target, WEAKREF(mc), previous, start_turf, end_turf), 0.5 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(finish_recall), user, target, WEAKREF(mc), previous, start_turf, end_turf, previous_pixel_x, previous_pixel_y), 0.5 SECONDS)
 	return TRUE
 
-/datum/action/cooldown/spell/flayer/computer_recall/proc/finish_recall(mob/living/user, obj/target, datum/weakref/destination_ref, matrix/previous, turf/start_turf, turf/end_turf)
+/datum/action/cooldown/spell/flayer/computer_recall/proc/finish_recall(mob/living/user, obj/target, datum/weakref/destination_ref, matrix/previous, turf/start_turf, turf/end_turf, previous_pixel_x = 0, previous_pixel_y = 0)
+	if(QDELETED(user))
+		return
 	var/obj/destination = null
 	if(destination_ref)
 		destination = destination_ref.resolve()
-	if(QDELETED(user) || QDELETED(target) || !destination || QDELETED(destination) || !end_turf)
+	if(QDELETED(target) || !destination || QDELETED(destination) || !end_turf)
+		user.transform = previous
+		user.pixel_x = previous_pixel_x
+		user.pixel_y = previous_pixel_y
 		return
 	target.Beam(destination, icon_state = "rped_upgrade", icon = 'icons/effects/effects.dmi', time = 3 SECONDS, maxdistance = INFINITY)
 	if(start_turf)
 		playsound(start_turf, 'sound/items/pshoom.ogg', 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	playsound(end_turf, 'sound/items/pshoom.ogg', 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	user.forceMove(end_turf)
-	user.pixel_x = 0
-	user.pixel_y = 0
+	user.pixel_x = previous_pixel_x
+	user.pixel_y = previous_pixel_y
 	user.set_body_position(STANDING_UP)
 	animate(user, 0.5 SECONDS, 0, transform = previous)
 	user.visible_message(span_warning("[user] внезапно пролеза[PLUR_ET_YUT(user)] сквозь монитор [destination.declent_ru(GENITIVE)]!"))

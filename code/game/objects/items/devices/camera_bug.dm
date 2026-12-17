@@ -145,13 +145,21 @@
 	icon = 'icons/obj/device.dmi'
 	icon_state = "wall_bug"
 	w_class = WEIGHT_CLASS_TINY
+	/// Portable camera that provides the view for this wall bug, created on link
 	var/obj/machinery/camera/portable/camera_bug/camera
+	/// Number of this bug in the linked camera bug's list, shown in the camera tag
 	var/index = "REPORT THIS TO CODERS"
 	/// What name shows up on the camera bug list
 	var/camera_tag = "Hidden Camera"
 	/// If it sticks to whatever you throw at it
 	var/is_sticky = TRUE
 
+/// Links the wall bug to the given camera bug and creates its portable camera.
+///
+/// Does nothing if the camera bug is invalid or the wall bug is already linked.
+///
+/// Arguments:
+/// * the_bug - camera bug item to link this wall bug to
 /obj/item/wall_bug/proc/link_to_camera(obj/item/camera_bug/the_bug)
 	if(!istype(the_bug))
 		return
@@ -182,5 +190,6 @@
 	flayer = null
 	return ..()
 
+/// Links the nanobot the same way as a regular wall bug.
 /obj/item/wall_bug/computer_bug/link_to_camera(obj/item/camera_bug/the_bug)
 	..()

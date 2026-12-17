@@ -43,6 +43,20 @@
 	var/scanned_consoles = 0
 	/// Consoles already used by this objective, so every upload is a fresh one.
 	var/list/used_consoles = list()
+	/// Console types the objective never targets, so the flayer cannot pick an objective console that is trivial to complete.
+	var/static/list/restricted_area_computer_types = list(
+		/obj/machinery/computer/card,
+		/obj/machinery/computer/card/minor/hos,
+		/obj/machinery/computer/card/minor/cmo,
+		/obj/machinery/computer/card/minor/qm,
+		/obj/machinery/computer/card/minor/rd,
+		/obj/machinery/computer/card/minor/ce,
+		/obj/machinery/computer/prisoner,
+		/obj/machinery/computer/brigcells,
+		/obj/machinery/computer/communications,
+		/obj/machinery/computer/teleporter,
+		/obj/machinery/computer/message_monitor,
+	)
 
 /datum/objective/flayer_download/New(text, datum/team/team_to_join)
 	. = ..(text, team_to_join)
@@ -97,20 +111,6 @@
 
 	var/list/possible_computers = list()
 	var/list/computer_areas = list()
-
-	var/list/restricted_area_computer_types = list(
-		/obj/machinery/computer/card,
-		/obj/machinery/computer/card/minor/hos,
-		/obj/machinery/computer/card/minor/cmo,
-		/obj/machinery/computer/card/minor/qm,
-		/obj/machinery/computer/card/minor/rd,
-		/obj/machinery/computer/card/minor/ce,
-		/obj/machinery/computer/prisoner,
-		/obj/machinery/computer/brigcells,
-		/obj/machinery/computer/communications,
-		/obj/machinery/computer/teleporter,
-		/obj/machinery/computer/message_monitor,
-	)
 
 	for(var/computer_type in restricted_area_computer_types)
 		var/list/computers_of_type = SSmachines.get_by_type(computer_type, subtypes = FALSE)
@@ -178,9 +178,19 @@
 			implant.update_transform()
 			implant.insert(H)
 
-/datum/objective/flayer_download/proc/complete_objective()
+/// Marks the console that the transfer was started on as scanned and advances the objective.
+///
+/// Arguments:
+/// * expected_console - console the transfer was started on; the objective is only advanced if it is still the current target
+///
+/// Returns TRUE if the transfer was counted.
+/datum/objective/flayer_download/proc/complete_objective(obj/machinery/computer/expected_console)
 	if(completed)
-		return
+		return FALSE
+	if(expected_console && target_console != expected_console)
+		return FALSE
+	if(expected_console && QDELETED(expected_console))
+		return FALSE
 	if(target_console && !QDELETED(target_console))
 		UnregisterSignal(target_console, COMSIG_QDELETING)
 	if(target_console)
@@ -214,6 +224,7 @@
 		SEND_SOUND(M.current, sound('sound/ambience/misc/alarm4.ogg'))
 		var/list/messages = M.prepare_announce_objectives(FALSE)
 		to_chat(M.current, custom_boxed_message("red_box center", messages.Join("<br>")))
+	return TRUE
 
 /datum/objective/flayer_download/check_completion()
 	return completed

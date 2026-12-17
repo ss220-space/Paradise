@@ -1173,6 +1173,16 @@
 	should_deflect = reflect_projectiles
 	return ..()
 
+/datum/status_effect/quicksilver_form/refresh(effect, extra_duration, reflect_projectiles)
+	. = ..()
+	if(isnum(extra_duration))
+		duration += extra_duration
+	should_deflect = reflect_projectiles
+	if(should_deflect)
+		ADD_TRAIT(owner, TRAIT_DEFLECTS_PROJECTILES, UNIQUE_TRAIT_SOURCE(src))
+	else
+		REMOVE_TRAIT(owner, TRAIT_DEFLECTS_PROJECTILES, UNIQUE_TRAIT_SOURCE(src))
+
 /datum/status_effect/quicksilver_form/on_apply()
 	var/obj/item/item_one = owner.get_active_hand()
 	if(item_one && !HAS_TRAIT(item_one, TRAIT_NODROP))
@@ -1188,7 +1198,7 @@
 	ADD_TRAIT(owner, TRAIT_HANDS_BLOCKED, "[id]")
 	temporary_flag_storage = owner.pass_flags
 	owner.pass_flags |= (PASSTABLE | PASSGLASS | PASSGRILLE | PASSMOB | PASSFENCE | PASSDOOR)
-	owner.add_atom_colour(COLOR_SILVER, TEMPORARY_COLOUR_PRIORITY)
+	owner.add_atom_colour(COLOR_WEBSAFE_DARK_GRAY, TEMPORARY_COLOUR_PRIORITY)
 	return TRUE
 
 /datum/status_effect/quicksilver_form/on_remove()
@@ -1266,3 +1276,7 @@
 	REMOVE_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, UNIQUE_TRAIT_SOURCE(src))
 	REMOVE_TRAIT(owner, TRAIT_UNCONSCIOUS_IMMUNE, UNIQUE_TRAIT_SOURCE(src))
 	owner.cut_overlay(eye)
+	owner.update_stat("terminator form removed")
+	if(ishuman(owner))
+		var/mob/living/carbon/human/human_owner = owner
+		human_owner.handle_critical_condition()
