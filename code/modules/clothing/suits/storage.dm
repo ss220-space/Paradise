@@ -7,6 +7,16 @@
 	. = ..()
 	create_storage(max_slots = pockets_count, max_specific_storage = WEIGHT_CLASS_SMALL, max_total_storage = pockets_max_combined_w_class, storage_type = /datum/storage/pockets)
 
+/obj/item/clothing/suit/storage/hear_talk(mob/M, list/message_pieces)
+	..()
+	for(var/obj/O in contents)
+		O.hear_talk(M, message_pieces)
+
+/obj/item/clothing/suit/storage/hear_message(mob/M, msg)
+	..()
+	for(var/obj/O in contents)
+		O.hear_message(M, msg)
+
 /obj/item/clothing/suit/storage/proc/return_inv()
 	return atom_storage ? atom_storage.return_inv() : list()
 

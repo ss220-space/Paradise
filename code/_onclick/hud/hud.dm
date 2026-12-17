@@ -315,7 +315,7 @@
 			hud_shown = TRUE	//Governs behavior of other procs
 			if(length(static_inventory)) //TODO vakons datum_storage: delete it later
 				screenmob.client.screen += static_inventory
-			if (length(group_static))
+			if(length(group_static))
 				screenmob.client.screen += group_static
 			if(length(toggleable_inventory) && screenmob.hud_used && screenmob.hud_used.inventory_shown)
 				screenmob.client.screen += toggleable_inventory
@@ -332,7 +332,7 @@
 			hud_shown = FALSE	//Governs behavior of other procs
 			if(length(static_inventory))
 				screenmob.client.screen -= static_inventory
-			if (length(group_static))
+			if(length(group_static))
 				screenmob.client.screen -= group_static
 			if(length(toggleable_inventory))
 				screenmob.client.screen -= toggleable_inventory

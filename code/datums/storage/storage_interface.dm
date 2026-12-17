@@ -60,7 +60,7 @@
 	place_items.alpha = 0
 	place_items.mouse_opacity = MOUSE_OPACITY_OPAQUE
 
-	for (var/atom/movable/screen/ui_elem as anything in list_ui_elements(initializing = TRUE))
+	for(var/atom/movable/screen/ui_elem as anything in list_ui_elements(initializing = TRUE))
 		ui_elem.icon = ui_style
 
 /// Returns all UI elements under this theme
@@ -139,7 +139,7 @@
 	cell_anchor.overlays.Cut()
 
 	var/list/obj/storage_contents = list()
-	if (islist(numbered_contents))
+	if(islist(numbered_contents))
 		for(var/content_type in numbered_contents)
 			var/datum/numbered_display/numberdisplay = numbered_contents[content_type]
 			storage_contents[numberdisplay.sample_object] = MAPTEXT("<font color='white'>[(numberdisplay.number > 1)? "[numberdisplay.number]" : ""]</font>")

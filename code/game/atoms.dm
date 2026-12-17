@@ -149,6 +149,9 @@
 	// Can it be drained of energy by ninja?
 	var/drain_act_protected = FALSE
 
+	/// the datum handler for our contents - see create_storage() for creation method
+	var/datum/storage/atom_storage
+
 	// Use SET_BASE_PIXEL(x, y) to set these in typepath definitions, it'll handle pixel_x and y for you
 	/// Default pixel x shifting for the atom's icon.
 	var/base_pixel_x = 0

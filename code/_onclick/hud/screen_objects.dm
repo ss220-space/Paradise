@@ -298,7 +298,7 @@
 			datum_storage.attempt_insert(dropped, user)
 		return
 
-	if(!istype(resolved, /obj/item/storage))
+	if(!isstorage(resolved))
 		return
 
 	var/obj/item/storage/storage = resolved
@@ -336,13 +336,13 @@
 /atom/movable/screen/storage/cell/mouse_drop_receive(atom/target, mob/living/user, params)
 	var/datum/storage/storage = master_ref?.resolve()
 
-	if (isnull(storage) || !istype(user) || storage != user.active_storage)
+	if(isnull(storage) || !istype(user) || storage != user.active_storage)
 		return
 
 	if(is_ventcrawling(user) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
 		return
 
-	if (target.loc != storage.real_location)
+	if(target.loc != storage.real_location)
 		return
 
 	/// Due to items in storage ignoring transparency for click hitboxes, this only can happen if we drag onto a free cell - aka after all current contents
@@ -363,7 +363,6 @@
 	icon_state = "storage_corner_bottomright"
 
 /atom/movable/screen/storage/rowjoin
-	name = "storage"
 	icon_state = "storage_rowjoin_left"
 	alpha = 0
 

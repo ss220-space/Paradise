@@ -7,6 +7,8 @@
 	focus = null
 	if(s_active)
 		s_active.close(src)
+	if(active_storage)
+		active_storage.hide_contents(src)
 	for(var/mob/dead/observer/observe in orbiters)
 		if(!istype(observe))
 			continue

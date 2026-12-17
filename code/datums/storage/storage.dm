@@ -245,6 +245,7 @@
 		real_location.flags &= ~HAS_DISASSOCIATED_STORAGE_1
 		if(should_drop)
 			remove_all()
+		real_location = null
 
 	if(isnull(new_real_location))
 		return
@@ -261,6 +262,7 @@
 /datum/storage/proc/real_location_deleted(datum/deleting_real_location)
 	SIGNAL_HANDLER
 
+	close_all()
 	set_real_location(null)
 
 /datum/storage/proc/topic_handle(datum/source, user, href_list)
@@ -307,7 +309,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  */
 /datum/storage/proc/set_holdable(list/can_hold_list, list/cant_hold_list, list/exception_hold_list)
 	can_hold = null
-	if (length(can_hold_list))
+	if(length(can_hold_list))
 		if(!islist(can_hold_list))
 			can_hold_list = list(can_hold_list)
 
@@ -317,7 +319,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		can_hold = GLOB.cached_storage_typecaches[unique_key]
 
 	cant_hold = null
-	if (length(cant_hold_list))
+	if(length(cant_hold_list))
 		if(!islist(cant_hold_list))
 			cant_hold_list = list(cant_hold_list)
 
@@ -327,7 +329,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		cant_hold = GLOB.cached_storage_typecaches[unique_key]
 
 	exception_hold = null
-	if (length(exception_hold_list))
+	if(length(exception_hold_list))
 		if(!islist(exception_hold_list))
 			exception_hold_list = list(exception_hold_list)
 
@@ -499,7 +501,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(get(real_location, /mob) != user)
 		to_insert.do_pickup_animation(real_location, user)
 	SEND_SIGNAL(parent, COMSIG_ITEM_INSERTED_INTO_STORAGE)
-	if (messages)
+	if(messages)
 		item_insertion_feedback(user, to_insert, override)
 	parent.update_appearance()
 	return TRUE
@@ -508,13 +510,13 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 /datum/storage/proc/mousedrop_receive(atom/dropped_onto, atom/movable/target, mob/user, params)
 	SIGNAL_HANDLER
 
-	if (src != user.active_storage)
+	if(src != user.active_storage)
 		return
 
-	if (!user.can_perform_action(parent, FORBID_TELEKINESIS_REACH))
+	if(!user.can_perform_action(parent, FORBID_TELEKINESIS_REACH))
 		return
 
-	if (target.loc != real_location) // what even
+	if(target.loc != real_location) // what even
 		return
 
 	if(numerical_stacking)
@@ -552,7 +554,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			rejections += thing.type // therefore full bags are still a little spammy
 			continue
 
-		if (TICK_CHECK)
+		if(TICK_CHECK)
 			progress.update(progress.goal - things.len)
 			return TRUE
 
@@ -720,7 +722,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	SIGNAL_HANDLER
 
 	for(var/mob/user as anything in is_using)
-		if (user.hud_used?.screen_groups[HUD_GROUP_STORAGE])
+		if(user.hud_used?.screen_groups[HUD_GROUP_STORAGE])
 			user.hud_used.screen_groups[HUD_GROUP_STORAGE] -= gone
 
 		if(!user.client)
@@ -797,7 +799,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(ismecha(user.loc) || user.incapacitated || !user.canUseStorage())
 		return NONE
 
-	if(istype(parent, /obj/item/storage))
+	if(isstorage(parent))
 		var/obj/item/storage/storage_parent = parent
 		var/hook_result = storage_parent.on_mouse_drop_dragged(source, over_object, user)
 		if(hook_result & COMPONENT_CANCEL_MOUSEDROP_ONTO)
@@ -830,7 +832,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		INVOKE_ASYNC(src, PROC_REF(open_storage), user)
 		return COMPONENT_CANCEL_MOUSEDROP_ONTO
 
-	if(istype(over_object, /atom/movable/screen) || ismob(over_object))
+	if(is_screen_atom(over_object) || ismob(over_object))
 		return NONE
 
 	if(!user.can_perform_action(over_object, FORBID_TELEKINESIS_REACH))
@@ -843,7 +845,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		return NONE
 
 	/// Don't dump *onto* objects in the same storage as ourselves
-	if (over_object.loc == parent.loc && !isnull(parent.loc.atom_storage) && isnull(over_object.atom_storage))
+	if(over_object.loc == parent.loc && !isnull(parent.loc.atom_storage) && isnull(over_object.atom_storage))
 		return NONE
 
 	INVOKE_ASYNC(src, PROC_REF(dump_content_at), over_object, dump_loc, user)
@@ -1014,7 +1016,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		if(!to_remove)
 			return TRUE
 
-		if (remove_single(to_show, to_remove))
+		if(remove_single(to_show, to_remove))
 			INVOKE_ASYNC(src, PROC_REF(put_in_hands_async), to_show, to_remove)
 			if(!silent)
 				to_show.visible_message(
@@ -1079,7 +1081,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	SIGNAL_HANDLER
 
 	for(var/mob/user in can_see_contents())
-		if (!isobserver(user) && !can_be_reached_by(user))
+		if(!isobserver(user) && !can_be_reached_by(user))
 			hide_contents(user)
 
 /// Signal handler for viewer HUD reconstruction, which drops our screen objects.
@@ -1094,7 +1096,9 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 /// Close the storage UI for everyone viewing us.
 /datum/storage/proc/close_all()
-	for(var/mob/user as anything in is_using)
+	if(!LAZYLEN(is_using))
+		return
+	for(var/mob/user as anything in is_using.Copy())
 		hide_contents(user)
 
 /// Closes the storage UIs of this and everything inside the parent for everyone viewing them.
@@ -1105,7 +1109,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 /// Refresh the views of everyone currently viewing the storage.
 /datum/storage/proc/refresh_views()
-	for (var/mob/user in can_see_contents())
+	for(var/mob/user in can_see_contents())
 		show_contents(user)
 
 /// Checks who is currently capable of viewing our storage (and is.)
@@ -1113,7 +1117,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	var/list/seeing = list()
 	if(!LAZYLEN(is_using))
 		return seeing
-	for (var/mob/user as anything in is_using.Copy())
+	for(var/mob/user as anything in is_using.Copy())
 		if(!QDELETED(user) && user.active_storage == src && user.client && (isobserver(user) || can_be_reached_by(user)))
 			seeing += user
 		else
@@ -1156,7 +1160,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	var/ui_style = ui_style2icon(to_show.client.prefs.UI_style)
 
-	if (isnull(storage_interfaces[to_show]))
+	if(isnull(storage_interfaces[to_show]))
 		storage_interfaces[to_show] = new storage_type(ui_style, src, to_show)
 
 	orient_storage()
@@ -1204,11 +1208,13 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(to_hide.client)
 		if(interface)
 			to_hide.client.screen -= interface.list_ui_elements()
-		to_hide.client.screen -= real_location.contents
+		if(real_location)
+			to_hide.client.screen -= real_location.contents
 	if(to_hide.hud_used?.screen_groups[HUD_GROUP_STORAGE])
 		if(interface)
 			to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= interface.list_ui_elements()
-		to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= real_location.contents
+		if(real_location)
+			to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= real_location.contents
 	if(interface)
 		qdel(interface)
 
@@ -1241,8 +1247,8 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	var/columns = clamp(max_slots, 1, screen_max_columns)
 	var/rows = clamp(ceil(adjusted_contents / columns) + additional_row, 1, screen_max_rows)
 
-	for (var/mob/ui_user as anything in storage_interfaces)
-		if (isnull(storage_interfaces[ui_user]))
+	for(var/mob/ui_user as anything in storage_interfaces)
+		if(isnull(storage_interfaces[ui_user]))
 			continue
 		storage_interfaces[ui_user].update_position(
 			screen_start_x,

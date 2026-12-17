@@ -1,7 +1,3 @@
-/atom
-	/// the datum handler for our contents - see create_storage() for creation method
-	var/datum/storage/atom_storage
-
 /// A quick and easy way to create a storage datum for an atom
 /atom/proc/create_storage(max_slots, max_specific_storage, max_total_storage, list/canhold, list/canthold, storage_type = /datum/storage, rustle_sound, remove_rustle_sound, list/exception_hold)
 	RETURN_TYPE(/datum/storage)

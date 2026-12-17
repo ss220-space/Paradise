@@ -540,6 +540,7 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 	icon = 'icons/obj/mining.dmi'
 	icon_state = "sheetsnatcher"
 	gender = MALE
+	storage_type = /datum/storage/sheetsnatcher
 	/// Maximum number of sheets it can hold.
 	var/capacity = 300
 
@@ -560,61 +561,10 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 		. += sheet_stack.amount
 
 /obj/item/storage/bag/sheetsnatcher/can_be_inserted(obj/item/inserted_item, stop_messages = FALSE)
-	if(!istype(inserted_item, /obj/item/stack/sheet) || istype(inserted_item, /obj/item/stack/sheet/mineral/sandstone) || istype(inserted_item, /obj/item/stack/sheet/wood))
-		if(!stop_messages)
-			to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не принимает [inserted_item.declent_ru(ACCUSATIVE)]."))
-		return FALSE
-
-	var/total_sheets = get_total_sheets()
-	if(total_sheets >= capacity)
-		if(!stop_messages)
-			to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] полон[GEND_A_O_Y(src)]."))
-		return FALSE
-	return TRUE
+	return atom_storage.can_insert(inserted_item, usr, messages = !stop_messages)
 
 /obj/item/storage/bag/sheetsnatcher/handle_item_insertion(obj/item/inserted_item, prevent_warning = FALSE)
-	var/obj/item/stack/sheet/sheet_stack = inserted_item
-	if(!istype(sheet_stack))
-		return FALSE
-
-	// Preliminary check with proper warnings if not prevented.
-	if(!can_be_inserted(sheet_stack, prevent_warning))
-		return FALSE
-
-	var/total_sheets = get_total_sheets()
-	var/free_space = capacity - total_sheets
-	var/amount_to_insert = min(sheet_stack.amount, free_space)
-
-	if(amount_to_insert <= 0)
-		if(!prevent_warning)
-			to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] полон[GEND_A_O_Y(src)]."))
-		return FALSE
-
-	// Try to merge with an existing stack of the same type.
-	var/merged_with_existing = FALSE
-	for(var/obj/item/stack/sheet/stored_stack in contents)
-		if(stored_stack.type == sheet_stack.type)
-			stored_stack.amount += amount_to_insert
-			sheet_stack.amount -= amount_to_insert
-			merged_with_existing = TRUE
-			break
-
-	if(!merged_with_existing)
-		// No matching stack — create a new one inside the bag.
-		var/obj/item/stack/sheet/new_stack = new sheet_stack.type(src)
-		new_stack.amount = amount_to_insert
-		sheet_stack.amount -= amount_to_insert
-
-	// If the original stack is now empty, delete it.
-	if(sheet_stack.amount <= 0)
-		qdel(sheet_stack)
-	// else it remains where it was, partially used.
-
-	// Update UI if open.
-	if(usr.s_active)
-		usr.s_active.show_to(usr)
-	update_icon()
-	return TRUE
+	return atom_storage.attempt_insert(inserted_item, usr, override = prevent_warning, messages = !prevent_warning)
 
 /obj/item/storage/bag/sheetsnatcher/remove_from_storage(obj/item/removed_item, atom/new_location)
 	var/obj/item/stack/sheet/sheet_stack = removed_item

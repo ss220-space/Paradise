@@ -509,12 +509,12 @@
 	var/obj/item/sample_object
 	var/number
 
-/datum/numbered_display/New(obj/item/sample)
+/datum/numbered_display/New(obj/item/sample, amount = 1)
 	if(!istype(sample))
 		qdel(src)
 		return
 	sample_object = sample
-	number = 1
+	number = amount
 
 //This proc determins the size of the inventory to be displayed. Please touch it only if you know what you're doing.
 /obj/item/storage/proc/orient2hud(mob/user)
@@ -793,6 +793,16 @@ GAME_PROC_SRC(/obj/item/storage, toggle_gathering_mode, usr, "Режим сбо�
  */
 /obj/item/storage/proc/populate_contents()
 	return // Override
+
+/obj/item/storage/hear_talk(mob/living/M, list/message_pieces)
+	..()
+	for(var/obj/O in contents)
+		O.hear_talk(M, message_pieces)
+
+/obj/item/storage/hear_message(mob/living/M, msg)
+	..()
+	for(var/obj/O in contents)
+		O.hear_message(M, msg)
 
 /obj/item/storage/proc/fold(mob/user)
 	if(length(contents))
