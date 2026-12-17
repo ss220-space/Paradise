@@ -76,6 +76,6 @@
 #SMART_CACHE_ASSETS
 
 ## While this is uncommented, server initialization will include some asset generation usually useful for development.
-## It increases initialization time significantly so you'll want to disable this in live environments.
+## It increases initialization time significantly, so it stays off here; set it in overrides.txt to regenerate icons/map_icons/ after changing a greyscale item.
 ## Default: off
-GENERATE_ASSETS_IN_INIT
+#GENERATE_ASSETS_IN_INIT

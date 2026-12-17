@@ -266,8 +266,14 @@ ADMIN_VERB(reload_configuration, R_DEBUG, "Reload Configuration", "Перечи�
 	warned_deprecated_configs = FALSE
 
 /datum/controller/configuration/Destroy()
-	full_wipe()
-	config = null
+	if(config == src)
+		full_wipe()
+		config = null
+		return ..()
+	// The error list is static, shared with the global config, so another instance leaves it alone
+	QDEL_LIST_ASSOC_VAL(entries)
+	entries = null
+	entries_by_type = null
 	return ..()
 
 /datum/controller/configuration/proc/log_config_error(error_message)
