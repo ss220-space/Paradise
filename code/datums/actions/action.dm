@@ -198,21 +198,21 @@
 		return FALSE
 	if((check_flags & AB_CHECK_HANDS_BLOCKED) && HAS_TRAIT(owner, TRAIT_HANDS_BLOCKED))
 		if(feedback)
-			owner.balloon_alert(owner, "hands blocked!")
+			owner.balloon_alert(owner, "руки заняты!")
 		return FALSE
 	if((check_flags & AB_CHECK_IMMOBILE) && HAS_TRAIT(owner, TRAIT_IMMOBILIZED))
 		if(feedback)
-			owner.balloon_alert(owner, "can't move!")
+			owner.balloon_alert(owner, "нельзя двигаться!")
 		return FALSE
 	if((check_flags & AB_CHECK_INCAPACITATED) && HAS_TRAIT(owner, TRAIT_INCAPACITATED))
 		if(feedback)
-			owner.balloon_alert(owner, "incapacitated!")
+			owner.balloon_alert(owner, "обездвижен!")
 		return FALSE
 	if((check_flags & AB_CHECK_LYING) && isliving(owner))
 		var/mob/living/action_owner = owner
 		if(action_owner.body_position == LYING_DOWN)
 			if(feedback)
-				owner.balloon_alert(owner, "must stand up!")
+				owner.balloon_alert(owner, "нужно встать!")
 			return FALSE
 	if((check_flags & AB_CHECK_CONSCIOUS) && (stat_allowed < owner.stat)) // If current state is "worse" than allowed
 		if(feedback)
@@ -226,7 +226,7 @@
 		return FALSE
 	if((check_flags & AB_CHECK_TURF) && !isturf(owner.loc))
 		if(feedback)
-			owner.balloon_alert(owner, "not enough space!")
+			owner.balloon_alert(owner, "недостаточно места!")
 		return FALSE
 	return TRUE
 

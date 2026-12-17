@@ -63,7 +63,9 @@
 /datum/chatmessage/New(text, atom/target, mob/owner, datum/language/language, list/extra_classes, lifespan = CHAT_MESSAGE_LIFESPAN)
 	. = ..()
 	if(!isatom(target) || isarea(target))
-		CRASH("Invalid target given for chatmessage")
+		stack_trace("Invalid target given for chatmessage: [isnull(target) ? "null" : target.type]")
+		qdel(src)
+		return
 	if(QDELETED(owner) || !istype(owner) || !owner.client)
 		stack_trace("/datum/chatmessage created with [isnull(owner) ? "null" : "invalid"] mob owner")
 		qdel(src)

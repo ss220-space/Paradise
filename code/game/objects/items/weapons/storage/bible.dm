@@ -69,7 +69,7 @@
 
 /// When the plant our gene is hosted in is drained of all of its anti-magic charges.
 /obj/item/storage/bible/proc/expire_antimagic(mob/user)
-	to_chat(user, span_warning("[src] rapidly turns into ash!"))
+	to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] стремительно обраща[PLUR_ET_YUT(src)]ся в пепел!"))
 	new /obj/effect/decal/cleanable/ash(drop_location())
 	qdel(src)
 
