@@ -1,12 +1,22 @@
 /obj/item/hand_labeler
 	name = "hand labeler"
-	desc = "A combined label printer, applicator, and remover, all in a single portable device. Designed to be easy to operate and use."
+	desc = "Совмещённый принтер, наклейщик и удалитель этикеток в одном портативном корпусе. Прост в обращении и использовании."
 	icon = 'icons/obj/bureaucracy.dmi'
 	icon_state = "labeler_off"
 	item_state = "labeler"
 	var/label = null
 	var/labels_left = 30
 	var/mode = FALSE
+
+	/obj/item/hand_labeler/get_ru_names()
+	return alist(
+		NOMINATIVE = "ручной этикетировщик",
+		GENITIVE = "ручного этикетировщика",
+		DATIVE = "ручному этикетировщику",
+		ACCUSATIVE = "ручной этикетировщик",
+		INSTRUMENTAL = "ручным этикетировщиком",
+		PREPOSITIONAL = "ручном этикетировщике",
+	)
 
 /obj/item/hand_labeler/afterattack(atom/target, mob/user, proximity_flag, list/modifiers, status)
 	if(!proximity_flag)

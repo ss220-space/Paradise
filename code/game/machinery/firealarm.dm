@@ -353,7 +353,7 @@ Just a object used in constructing fire alarms
 	name = "fire alarm electronics"
 	icon = 'icons/obj/doors/door_assembly.dmi'
 	icon_state = "door_electronics"
-	desc = "A circuit. It has a label on it, it says \"Can handle heat levels up to 40 degrees celsius!\""
+	desc = "Плата. Надпись на ней: «Выдерживает до 40 градусов тепла!»"
 	w_class = WEIGHT_CLASS_SMALL
 	materials = list(MAT_METAL=50, MAT_GLASS=50)
 	origin_tech = "engineering=2;programming=1"
@@ -374,6 +374,16 @@ Just a object used in constructing fire alarms
 	var/datum/port/output/reset
 
 	var/obj/machinery/firealarm/attached_alarm
+
+	/obj/item/firealarm_electronics/get_ru_names()
+	return alist(
+		NOMINATIVE = "плата пожарной сигнализации",
+		GENITIVE = "платы пожарной сигнализации",
+		DATIVE = "плате пожарной сигнализации",
+		ACCUSATIVE = "плату пожарной сигнализации",
+		INSTRUMENTAL = "платой пожарной сигнализации",
+		PREPOSITIONAL = "плате пожарной сигнализации",
+	)
 
 /obj/item/circuit_component/firealarm/Destroy()
 	if(attached_alarm)

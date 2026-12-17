@@ -27,6 +27,16 @@
 	var/region_min = REGION_GENERAL
 	var/region_max = REGION_COMMAND
 
+/obj/item/electronics/airlock/get_ru_names()
+	return alist(
+		NOMINATIVE = "контроллер доступа электроники",
+		GENITIVE = "контроллера доступа электроники",
+		DATIVE = "контроллеру доступа электроники",
+		ACCUSATIVE = "контроллер доступа электроники",
+		INSTRUMENTAL = "контроллером доступа электроники",
+		PREPOSITIONAL = "контроллере доступа электроники",
+	)
+
 /obj/item/access_control/Initialize(mapload)
 	. = ..()
 	if(!length(door_accesses_list))

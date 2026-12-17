@@ -406,11 +406,21 @@
 	name = "firelock electronics"
 	icon = 'icons/obj/doors/door_assembly.dmi'
 	icon_state = "door_electronics"
-	desc = "A circuit board used in construction of firelocks."
+	desc = "Плата, применяемая при строительстве пожарных шлюзов."
 	w_class = WEIGHT_CLASS_SMALL
 	materials = list(MAT_METAL=50, MAT_GLASS=50)
 	origin_tech = "engineering=2;programming=1"
 	usesound = 'sound/items/deconstruct.ogg'
+
+	/obj/item/firelock_electronics/get_ru_names()
+	return alist(
+		NOMINATIVE = "плата пожарного шлюза",
+		GENITIVE = "платы пожарного шлюза",
+		DATIVE = "плате пожарного шлюза",
+		ACCUSATIVE = "плату пожарного шлюза",
+		INSTRUMENTAL = "платой пожарного шлюза",
+		PREPOSITIONAL = "плате пожарного шлюза",
+	)
 
 /obj/structure/firelock_frame
 	name = "firelock frame"

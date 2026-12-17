@@ -221,7 +221,7 @@
 
 /obj/item/apc_electronics
 	name = "power control module"
-	desc = "Heavy-duty switching circuits for power control."
+	desc = "Тяжёлые переключательные цепи управления питанием."
 	icon = 'icons/obj/module.dmi'
 	icon_state = "power_mod"
 	w_class = WEIGHT_CLASS_SMALL
@@ -229,6 +229,16 @@
 	item_state = "electronic"
 	flags = CONDUCT
 	usesound = 'sound/items/deconstruct.ogg'
+
+	/obj/item/apc_electronics/get_ru_names()
+	return alist(
+		NOMINATIVE = "плата ЛКП",
+		GENITIVE = "платы ЛКП",
+		DATIVE = "плате ЛКП",
+		ACCUSATIVE = "плату ЛКП",
+		INSTRUMENTAL = "платой ЛКП",
+		PREPOSITIONAL = "плате ЛКП",
+	)
 
 /obj/machinery/power/apc/get_cell()
 	return cell
