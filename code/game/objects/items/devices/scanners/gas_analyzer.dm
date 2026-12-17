@@ -5,7 +5,7 @@
 #define ANALYZER_HISTORY_MODE_MOL "mol"
 
 /obj/item/analyzer
-	desc = "A hand-held environmental scanner which reports current gas levels."
+	desc = "Ручной газоанализатор для мониторинга уровня газов."
 	name = "analyzer"
 	icon = 'icons/obj/device.dmi'
 	icon_state = "atmos"
@@ -32,6 +32,16 @@
 	var/atom/scan_target
 	/// Max scan distance
 	var/ranged_scan_distance = 5
+
+/obj/item/analyzer/get_ru_names()
+	 return alist(
+        NOMINATIVE = "анализатор",
+        GENITIVE = "анализатора",
+        DATIVE = "анализатору",
+        ACCUSATIVE = "анализатор",
+        INSTRUMENTAL = "анализатором",
+        PREPOSITIONAL = "анализаторе",
+    )
 
 /obj/item/analyzer/examine(mob/user)
 	. = ..()
