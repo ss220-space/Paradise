@@ -644,7 +644,12 @@
 	if(!input_text)
 		return ""
 
-	input_text = sanitize(input_text)
+	// Preserve line breaks and common unicode alignment spaces before sanitize() turns them into '#'
+	input_text = replacetext(input_text, ascii2text(13), "")
+	input_text = replacetext(input_text, "\n", "\[br\]")
+	input_text = replacetext(input_text, "\u1160", " ")
+	input_text = replacetext(input_text, "\u202F", " ")
+	input_text = replacetext(input_text, "\u2800", " ")
 
 	if(pen_item && iscrayon(pen_item))
 		var/list/strip_tags = list(
@@ -683,6 +688,9 @@
 	input_text = replacetext(input_text, "\[center\]", "<center>")
 	input_text = replacetext(input_text, "\[/center\]", "</center>")
 	input_text = replacetext(input_text, "\[br\]", "<br>")
+	input_text = replacetext(input_text, "&lt;br&gt;", "<br>")
+	input_text = replacetext(input_text, "&lt;br/&gt;", "<br>")
+	input_text = replacetext(input_text, "&lt;br /&gt;", "<br>")
 	input_text = replacetext(input_text, "\[large\]", "<h3>")
 	input_text = replacetext(input_text, "\[/large\]", "</h3>")
 	input_text = replacetext(input_text, "\[small\]", "<small>")
@@ -705,8 +713,8 @@
 	input_text = replacetext(input_text, "\[ussplogo\]", "\[logo:ussplogo.png\]")
 	input_text = replacetext(input_text, "\[solgov\]", "\[logo:solgovlogo.png\]")
 
-	input_text = replacetext(input_text, "<small>*", "<small>\\*")
-	input_text = replacetext(input_text, "<br>*", "<br>\\*")
+	input_text = replacetext(input_text, "<small>*", "<small>&#42;")
+	input_text = replacetext(input_text, "<br>*", "<br>&#42;")
 
 	return input_text
 

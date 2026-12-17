@@ -306,6 +306,7 @@ export class PreviewView extends Component<PreviewViewProps> {
       .replace(/\[center\]/gi, '<center>')
       .replace(/\[\/center\]/gi, '</center>')
       .replace(/\[br\]/gi, '<br>')
+      .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
       .replace(/\[large\]/gi, '<h3>')
       .replace(/\[\/large\]/gi, '</h3>')
       .replace(/\[small\]/gi, '<small>')
@@ -420,7 +421,38 @@ export class PreviewView extends Component<PreviewViewProps> {
     let processedText = this.runMarkedDefault(rawText);
 
     // Third, we sanitize the text of html first time
-    processedText = sanitizeText(processedText, advanced_html);
+    const SAFE_PAPER_TAGS = [
+      'b',
+      'i',
+      'u',
+      'br',
+      'hr',
+      'center',
+      'small',
+      'h1',
+      'h2',
+      'h3',
+      'p',
+      'ul',
+      'ol',
+      'li',
+      'table',
+      'tr',
+      'td',
+      'th',
+      'tbody',
+      'thead',
+      'blockquote',
+      'code',
+      'pre',
+      'strong',
+      'em',
+      'del',
+      'ins',
+    ];
+    processedText = advanced_html
+      ? sanitizeText(processedText, true)
+      : sanitizeText(processedText, false, SAFE_PAPER_TAGS);
 
     // Check for allowed logos
     const ALLOWED_LOGOS = new Set([
