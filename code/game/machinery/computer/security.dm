@@ -445,7 +445,7 @@
 						return
 					is_printing = TRUE
 					playsound(loc, 'sound/goonstation/machines/printer_dotmatrix.ogg', 50, TRUE)
-					addtimer(CALLBACK(src, PROC_REF(print_cell_log_finish), T.name, T.get_raw_text()), 5 SECONDS)
+					addtimer(CALLBACK(src, PROC_REF(print_cell_log_finish), T), 5 SECONDS)
 				else
 					return FALSE
 		else
@@ -496,10 +496,11 @@
 /**
  * Called when the print cell log timer finishes
  */
-/obj/machinery/computer/secure_data/proc/print_cell_log_finish(name, info)
-	var/obj/item/paper/P = new(loc)
-	P.name = name
-	P.add_raw_text(info)
+/obj/machinery/computer/secure_data/proc/print_cell_log_finish(obj/item/paper/source_log)
+	if(!QDELETED(source_log))
+		var/obj/item/paper/printed = source_log.copy(/obj/item/paper, loc)
+		printed.name = source_log.name
+		printed.update_appearance()
 	is_printing = FALSE
 	SStgui.update_uis(src)
 

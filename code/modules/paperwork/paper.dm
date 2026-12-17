@@ -542,7 +542,7 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 	return ui_interact(user)
 
 /obj/item/paper/proc/can_show_to_mob_through_camera(mob/living/user)
-	var/obj/machinery/camera/held_to_camera = camera_holder.resolve()
+	var/obj/machinery/camera/held_to_camera = camera_holder?.resolve()
 
 	if(!held_to_camera)
 		return FALSE
@@ -554,10 +554,15 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 
 		return TRUE
 
-	if(user.client?.eye != held_to_camera)
-		return FALSE
+	if(user.client?.eye == held_to_camera)
+		return TRUE
 
-	return TRUE
+	var/user_uid = user.UID()
+	for(var/obj/machinery/computer/security/console as anything in held_to_camera.computers_watched_by)
+		if(user_uid in console.concurrent_users)
+			return TRUE
+
+	return FALSE
 
 /obj/item/paper/ui_assets(mob/user)
 	return list(

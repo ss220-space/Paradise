@@ -799,6 +799,13 @@
 				if(skills)
 					to_chat(usr, "[span_deptradio("Employment records: [skills]")]\n")
 
+	if(href_list["show_paper_note"])
+		var/obj/item/paper/paper_note = locateUID(href_list["show_paper_note"])
+		if(!paper_note)
+			return
+
+		paper_note.show_through_camera(usr)
+
 	. = ..()
 
 /// check_eye_prot()

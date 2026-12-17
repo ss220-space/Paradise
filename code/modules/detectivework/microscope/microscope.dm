@@ -54,7 +54,7 @@
 
 	to_chat(user, span_notice("Печать отчета..."))
 	var/obj/item/paper/report = new(get_turf(src))
-	report.stamp(/obj/item/stamp)
+	report.stamp(/obj/item/stamp/warden)
 	report_num++
 
 	if(istype(sample, /obj/item/forensics/swab))
@@ -94,10 +94,7 @@
 		else
 			report.add_raw_text("Информация по анализу отсутствует.")
 
-	if(report)
-		report.update_icon()
-		if(!report.is_empty())
-			to_chat(user, report.get_raw_text())
+	report?.update_appearance()
 	return
 
 /obj/machinery/microscope/proc/remove_sample(mob/living/remover)
