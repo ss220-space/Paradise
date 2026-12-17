@@ -2063,18 +2063,26 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	else
 		remove_movespeed_modifier(/datum/movespeed_modifier/fractures)
 
+/// Refresh the fracture slowdown after a successful change of active hand.
+/mob/living/carbon/human/swap_hand()
+	. = ..()
+	if(.)
+		update_fractures_workspeed()
+
 /mob/living/carbon/human/proc/update_fractures_workspeed()
-	var/static/list/possible_limbs = list(
-		BODY_ZONE_R_ARM,
+	var/static/list/left_arm_zones = list(
 		BODY_ZONE_L_ARM,
 		BODY_ZONE_PRECISE_L_HAND,
+	)
+	var/static/list/right_arm_zones = list(
+		BODY_ZONE_R_ARM,
 		BODY_ZONE_PRECISE_R_HAND,
 	)
-
+	var/list/active_arm_zones = (hand == ACTIVE_HAND_LEFT) ? left_arm_zones : right_arm_zones
 	var/modifier = 0
 
 	if(!HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
-		for(var/zone in possible_limbs)
+		for(var/zone in active_arm_zones)
 			var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
 			if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
 				continue
