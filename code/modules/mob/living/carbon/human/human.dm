@@ -495,12 +495,23 @@
 				to_chat(src, span_warning("Вы чувствуете, как ваше сердце вновь бьётся!"))
 
 	if(!(flags & SHOCK_NO_HUMAN_ANIM))
-		electrocution_animation(4 SECONDS)
+		electrocution_animation(4 SECONDS, client_only = (flags & SHOCK_ILLUSION))
 
 	dna.species.spec_electrocute_act(src, shock_damage, source, siemens_coeff, flags, jitter_time, stutter_time, stun_duration)
 
-/// Turns a mob black, flashes a skeleton overlay. Just like a cartoon!
-/mob/living/carbon/human/proc/electrocution_animation(anim_duration)
+/// Flashes a skeleton overlay for the given duration, recoloring the mob only for a public animation.
+/mob/living/carbon/human/proc/electrocution_animation(anim_duration, client_only = FALSE)
+	if(client_only)
+		if(!client)
+			return
+
+		var/skeleton_state = dna?.species ? "electrocuted_base" : "electrocuted_generic"
+		var/image/skeleton = image('icons/mob/human.dmi', src, icon_state = skeleton_state, layer = ABOVE_MOB_LAYER)
+		skeleton.appearance_flags |= RESET_COLOR|KEEP_APART
+		SET_PLANE_EXPLICIT(skeleton, ABOVE_GAME_PLANE, src)
+		flick_overlay(skeleton, list(client), anim_duration)
+		return
+
 	var/mutable_appearance/zap_appearance
 
 	// If we have a species, we need to handle mutant parts and stuff
