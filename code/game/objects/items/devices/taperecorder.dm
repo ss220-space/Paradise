@@ -351,6 +351,7 @@
 
 	transcript.add_raw_text(paper_info.Join(""))
 	transcript.name = "paper- 'Transcript'"
+	transcript.update_appearance()
 	cooldown = world.time + 3 SECONDS
 
 	if(!QDELETED(user) && in_range(user, transcript))
