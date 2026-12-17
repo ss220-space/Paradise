@@ -2063,27 +2063,50 @@ GAME_VERB_DESC(/mob/living/carbon/human, set_flavor, "Описание внеш�
 	else
 		remove_movespeed_modifier(/datum/movespeed_modifier/fractures)
 
-/mob/living/carbon/human/proc/update_fractures_workspeed()
-	var/static/list/possible_limbs = list(
-		BODY_ZONE_R_ARM,
+/// Refresh the fracture action-speed penalty after a successful change of active hand.
+/mob/living/carbon/human/swap_hand()
+	. = ..()
+	if(.)
+		update_fractures_workspeed()
+
+/// Sum unsplinted arm and hand fractures on the side selected by hand_selection.
+/mob/living/carbon/human/proc/get_fractures_workspeed_for_hand(hand_selection)
+	if(HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
+		return 0
+
+	var/static/list/left_arm_zones = list(
 		BODY_ZONE_L_ARM,
 		BODY_ZONE_PRECISE_L_HAND,
+	)
+	var/static/list/right_arm_zones = list(
+		BODY_ZONE_R_ARM,
 		BODY_ZONE_PRECISE_R_HAND,
 	)
-
+	var/list/arm_zones = (hand_selection == ACTIVE_HAND_LEFT) ? left_arm_zones : right_arm_zones
 	var/modifier = 0
+	for(var/zone in arm_zones)
+		var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
+		if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
+			continue
+		modifier += bodypart.fracture.workspeed_mod
+	return modifier
 
-	if(!HAS_TRAIT(src, TRAIT_IGNORE_FRACTURE))
-		for(var/zone in possible_limbs)
-			var/obj/item/organ/external/bodypart = bodyparts_by_name[zone]
-			if(isnull(bodypart) || !bodypart.has_fracture() || bodypart.is_splinted())
-				continue
-			modifier += bodypart.fracture.workspeed_mod
-
+/mob/living/carbon/human/proc/update_fractures_workspeed()
+	var/modifier = get_fractures_workspeed_for_hand(hand)
 	if(modifier)
 		add_or_update_variable_actionspeed_modifier(/datum/actionspeed_modifier/fractures, multiplicative_slowdown = modifier)
 	else
 		remove_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+
+/// Replace the selected hand's fracture penalty when used_item is held in the other hand.
+/mob/living/carbon/human/get_item_actionspeed_adjustment(obj/item/used_item)
+	if(!used_item || used_item.loc != src || used_item != get_inactive_hand())
+		return 0
+	if(LAZYACCESS(actionspeed_mod_immunities, "[/datum/actionspeed_modifier/fractures]"))
+		return 0
+
+	var/datum/actionspeed_modifier/active_fracture = has_actionspeed_modifier(/datum/actionspeed_modifier/fractures)
+	return get_fractures_workspeed_for_hand(!hand) - (active_fracture?.multiplicative_slowdown || 0)
 
 /mob/living/carbon/human/proc/update_fractures_fall()
 	var/static/list/possible_limbs = list(
