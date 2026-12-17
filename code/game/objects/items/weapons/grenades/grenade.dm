@@ -38,6 +38,14 @@
 	if(!QDELETED(src))
 		qdel(src)
 
+/// Checks whether a new fuse can start, warning the user if post-round pacifism blocks it.
+/obj/item/grenade/proc/can_arm_grenade(mob/user)
+	if(!GLOB.pacifism_after_gt)
+		return TRUE
+	if(user)
+		to_chat(user, span_warning("Вы не хотите причинять кому-либо вред!"))
+	return FALSE
+
 /obj/item/grenade/proc/clown_check(mob/living/user)
 	if(HAS_TRAIT(user, TRAIT_CLUMSY) && prob(50))
 		to_chat(user, span_warning("А? Как эта штука вообще работает?"))
@@ -50,6 +58,9 @@
  * Grenades with other triggers like remote igniters probably skip this step and go straight to [/obj/item/grenade/proc/detonate]
  */
 /obj/item/grenade/proc/arm_grenade(mob/user, delayoverride = det_time, msg = TRUE, volume = 75)
+	if(!can_arm_grenade(user))
+		return
+
 	var/turf/bombturf = get_turf(src)
 	message_admins("[key_name_admin(usr)] has primed a [name] for detonation at [ADMIN_COORDJMP(bombturf)]")
 	investigate_log("[key_name_log(usr)] has primed a [name] for detonation", INVESTIGATE_BOMB)
@@ -87,7 +98,10 @@
 	. += span_notice("Механизм активации может быть настроен <b>закручивающим</b> инструментом.")
 
 /obj/item/grenade/attack_self(mob/user)
-	if(!active && clown_check(user))
+	if(active || !can_arm_grenade(user))
+		return
+
+	if(clown_check(user))
 		arm_grenade(user)
 
 /obj/item/grenade/proc/prime(mob/user)

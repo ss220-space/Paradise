@@ -289,7 +289,7 @@
 		wall.take_damage(50)
 		playsound(src, 'sound/weapons/smash.ogg', 50, TRUE)
 
-	else if(ishuman(target))
+	else if(ishuman(target) && !GLOB.pacifism_after_gt)
 		var/mob/living/carbon/human/human = target
 		var/obj/item/organ/external/organ = human.get_organ(user.zone_selected)
 		organ.fracture()
