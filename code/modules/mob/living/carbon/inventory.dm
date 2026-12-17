@@ -117,6 +117,8 @@
 
 	update_worn_legcuffs()
 
+#define CUFF_BREAKOUT_STAGE_TIME (10 SECONDS)
+
 /// General proc to resist passed item.
 /mob/living/carbon/proc/cuff_resist(obj/item/cuffs, cuff_break = FALSE)
 	. = FALSE
@@ -129,7 +131,7 @@
 		breakout_mod *= mod
 
 	breakout_time *= breakout_mod
-	var/breakout_iter = (10 SECONDS) * breakout_mod
+	var/breakout_iter = CUFF_BREAKOUT_STAGE_TIME * breakout_mod
 
 	var/is_processed = DOING_INTERACTION(src, DO_AFTER_CANCEL_KEY(src, 1))
 
@@ -161,7 +163,7 @@
 
 		var/reduce_breakout_stages = breakout_mod < 1 && cuffs.breakout_time > 0 && ishandcuffs(cuffs)
 		if(reduce_breakout_stages)
-			breakout_iter = 10 SECONDS
+			breakout_iter = CUFF_BREAKOUT_STAGE_TIME
 			breakout_time = round(breakout_time, 1)
 
 		while(TRUE)
@@ -199,6 +201,8 @@
 			. = clear_cuffs(cuffs, cuff_break)
 		else
 			balloon_alert(src, "не вышло снять [cuffs.declent_ru(ACCUSATIVE)]!!")
+
+#undef CUFF_BREAKOUT_STAGE_TIME
 
 /mob/living/carbon/proc/clear_cuffs(obj/item/I, cuff_break)
 	if(!I.loc)
