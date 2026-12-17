@@ -159,8 +159,21 @@
 		else
 			balloon_alert(src, "попытка снять [cuffs.declent_ru(ACCUSATIVE)]...")
 
-		while(do_after(src, breakout_iter, src, breakout_flags, max_interact_count = 1,
-			cancel_on_max = TRUE, cancel_message = ""))
+		var/reduce_breakout_stages = breakout_mod < 1 && (cuffs.type == /obj/item/restraints/handcuffs || istype(cuffs, /obj/item/restraints/handcuffs/cable/zipties))
+		if(reduce_breakout_stages)
+			breakout_iter = 10 SECONDS
+			breakout_time = round(breakout_time, 1)
+
+		while(TRUE)
+			var/stage_time = breakout_iter
+			if(reduce_breakout_stages)
+				var/remaining_time = breakout_time - cuff_breakout_attempts * breakout_iter
+				// Resuming with enough saved progress still requires a cancellable stage.
+				if(remaining_time > 0)
+					stage_time = min(breakout_iter, remaining_time)
+			if(!do_after(src, stage_time, src, breakout_flags, max_interact_count = 1,
+				cancel_on_max = TRUE, cancel_message = ""))
+				break
 			cuff_breakout_attempts++
 			if(!handcuffed && !wear_suit?.breakout_time) //if someone uncuffs us
 				break
