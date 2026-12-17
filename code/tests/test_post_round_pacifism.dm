@@ -11,21 +11,39 @@
 /obj/item/grenade/confetti/post_round_pacifism_test/prime()
 	return TRUE
 
+/obj/item/grenade/chem_grenade/post_round_pacifism_test
+	stage = GRENADE_READY
+
+/obj/item/grenade/chem_grenade/post_round_pacifism_test/prime()
+	return TRUE
+
+/obj/item/grenade/iedcasing/post_round_pacifism_test/prime()
+	return TRUE
+
 /datum/unit_test/room_test/post_round_grenade_arming/Run()
 	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
-	var/list/combat_grenade_types = list(
+	var/list/grenade_types = list(
 		/obj/item/grenade/frag/post_round_pacifism_test,
 		/obj/item/grenade/frag/contact/post_round_pacifism_test,
 		/obj/item/grenade/syndieminibomb/post_round_pacifism_test,
+		/obj/item/grenade/confetti/post_round_pacifism_test,
+		/obj/item/grenade/chem_grenade/post_round_pacifism_test,
+		/obj/item/grenade/iedcasing/post_round_pacifism_test,
 	)
-	for(var/grenade_type in combat_grenade_types)
+	for(var/grenade_type in grenade_types)
 		var/obj/item/grenade/ordinary_round = allocate(grenade_type)
 		var/obj/item/grenade/pacifist_round = allocate(grenade_type)
 		TEST_ASSERT(arm_during(ordinary_round, user, FALSE), "[grenade_type] did not arm in an ordinary round")
 		TEST_ASSERT_NOT(arm_during(pacifist_round, user, TRUE), "[grenade_type] armed during post-round pacifism")
 
 	var/obj/item/grenade/confetti/confetti = allocate(/obj/item/grenade/confetti/post_round_pacifism_test)
-	TEST_ASSERT(arm_during(confetti, user, TRUE), "Post-round pacifism prevented arming a confetti grenade")
+	TEST_ASSERT(arm_during(confetti, user, FALSE), "Confetti did not arm in an ordinary round")
+	TEST_ASSERT_EQUAL(length(confetti._active_timers), 1, "Expected one fuse on the armed grenade")
+	var/datum/timedevent/fuse = confetti._active_timers[1]
+
+	TEST_ASSERT(arm_during(confetti, user, TRUE), "Post-round pacifism disarmed a grenade")
+	TEST_ASSERT_EQUAL(length(confetti._active_timers), 1, "Using an armed grenade changed its number of fuses")
+	TEST_ASSERT(confetti._active_timers[1] == fuse, "Using an armed grenade replaced its fuse")
 
 /// Calls the hand-arming path and returns its active state after restoring the round flag.
 /datum/unit_test/room_test/post_round_grenade_arming/proc/arm_during(obj/item/grenade/grenade, mob/living/user, post_round)

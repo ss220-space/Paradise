@@ -5,6 +5,9 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/grenade/gas_crystal/arm_grenade(mob/user, delayoverride, msg = TRUE, volume = 60)
+	if(!can_arm_grenade(user))
+		return
+
 	var/turf/bombturf = get_turf(src)
 	message_admins("[key_name_admin(usr)] has primed a [name] for detonation at [ADMIN_COORDJMP(bombturf)]")
 	investigate_log("[key_name_log(usr)] has primed a [name] for detonation", INVESTIGATE_BOMB)

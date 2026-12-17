@@ -5,7 +5,6 @@
 	icon_state = "frag"
 	origin_tech = "materials=3;magnets=4"
 	det_time = 3 SECONDS
-	block_arming_after_greentext = TRUE
 	shrapnel_type = /obj/projectile/shrapnel/grenade
 	shrapnel_radius = 4
 	var/range = 5

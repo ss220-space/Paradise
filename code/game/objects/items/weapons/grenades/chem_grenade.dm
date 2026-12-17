@@ -110,7 +110,7 @@
 		nadeassembly.attack_self(user)
 		update_appearance(UPDATE_ICON)
 
-	else if(clown_check(user))
+	else if(can_arm_grenade(user) && clown_check(user))
 		// This used to go before the assembly check, but that has absolutely zero to do with priming the damn thing.  You could spam the admins with it.
 		investigate_log("[key_name_log(usr)] has primed a [name] for detonation [contained].", INVESTIGATE_BOMB)
 		add_attack_logs(user, src, "has primed (contained [contained])", ATKLOG_FEW)

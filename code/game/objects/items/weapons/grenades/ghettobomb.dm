@@ -43,7 +43,7 @@
 	. = ..()
 
 /obj/item/grenade/iedcasing/attack_self(mob/user) //
-	if(!active)
+	if(!active && can_arm_grenade(user))
 		if(clown_check(user))
 			to_chat(user, span_warning("You light the [name]!"))
 			active = TRUE
