@@ -928,15 +928,15 @@
 		add_fingerprint(user)
 		//if a pen is used on the sack, dialogue to change its design appears
 		if(length(contents))
-			to_chat(user, span_warning("You cannot modify [src] with the items inside!"))
+			to_chat(user, span_warning("Нельзя изменить [declent_ru(ACCUSATIVE)] с предметами внутри!"))
 			return ATTACK_CHAIN_PROCEED
 		var/static/list/designs = list(NODESIGN, NANOTRASEN, SYNDI, HEART, SMILE)
-		var/switchDesign = tgui_input_list(user, "Select a Design:", "Paper Sack Design", designs)
+		var/switchDesign = tgui_input_list(user, "Выберите дизайн:", "Дизайн бумажного пакета", designs)
 		if(!switchDesign || !Adjacent(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 			return ATTACK_CHAIN_BLOCKED_ALL
 		if(design == switchDesign)
 			return ATTACK_CHAIN_PROCEED
-		to_chat(user, span_notice("You make some modifications to [src] using your pen."))
+		to_chat(user, span_notice("Вы немного изменяете [declent_ru(ACCUSATIVE)] с помощью ручки."))
 		design = switchDesign
 		update_appearance(UPDATE_DESC|UPDATE_ICON_STATE)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -944,7 +944,7 @@
 	if(I.sharp)
 		add_fingerprint(user)
 		if(length(contents))
-			to_chat(user, span_warning("You cannot modify [src] with the items inside!"))
+			to_chat(user, span_warning("Нельзя изменить [declent_ru(ACCUSATIVE)] с предметами внутри!"))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/clothing/head/papersack/papersack
 		if(design == SMILE)
@@ -952,7 +952,7 @@
 		else
 			papersack = new /obj/item/clothing/head/papersack(drop_location())
 		papersack.add_fingerprint(user)
-		to_chat(user, span_notice("You cut eyeholes into [src] and modify the design."))
+		to_chat(user, span_notice("Вы прорезаете отверстия для глаз и меняете дизайн [declent_ru(GENITIVE)]."))
 		if(loc == user)
 			user.temporarily_remove_item_from_inventory(src)
 		user.put_in_hands(papersack, ignore_anim = FALSE)
@@ -1084,20 +1084,31 @@
 
 /obj/item/storage/box/hug
 	name = "box of hugs"
-	desc = "A special box for sensitive people."
+	desc = "Особая коробка для чувствительных людей."
+	gender = FEMALE
 	icon_state = "hugbox"
 	item_state = "hugbox"
 	foldable = null
 
+/obj/item/storage/box/hug/get_ru_names()
+	return alist(
+		NOMINATIVE = "коробка с обнимашками",
+		GENITIVE = "коробки с обнимашками",
+		DATIVE = "коробке с обнимашками",
+		ACCUSATIVE = "коробку с обнимашками",
+		INSTRUMENTAL = "коробкой с обнимашками",
+		PREPOSITIONAL = "коробке с обнимашками",
+	)
+
 /obj/item/storage/box/hug/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] clamps the box of hugs on [user.p_their()] jugular! Guess it wasn't such a hugbox after all.."))
+	user.visible_message(span_suicide("[user] зажима[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] себе на сонной артерии! Похоже, это была не такая уж и коробка с обнимашками..."))
 	return (BRUTELOSS)
 
 /obj/item/storage/box/hug/attack_self(mob/user)
 	..()
 	user.changeNext_move(CLICK_CD_MELEE)
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
-	user.visible_message(span_notice("[user] hugs \the [src]."),span_notice("You hug \the [src]."))
+	user.visible_message(span_notice("[user] обнима[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)]."), span_notice("Вы обнимаете [declent_ru(ACCUSATIVE)]."))
 
 /obj/item/storage/box/wizard
 	name = "magical box"

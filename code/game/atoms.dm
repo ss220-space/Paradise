@@ -700,7 +700,7 @@
 	// return
 	if(COOLDOWN_FINISHED(src, buckle_message_cd))
 		COOLDOWN_START(src, buckle_message_cd, 2.5 SECONDS)
-		balloon_alert(user, "can't move while buckled!")
+		balloon_alert(user, "нельзя двигаться, пока вы пристёгнуты!")
 	return
 
 /atom/proc/ex_act(severity, target)

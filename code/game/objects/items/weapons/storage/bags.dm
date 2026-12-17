@@ -51,13 +51,24 @@
 	icon = 'icons/obj/janitor.dmi'
 	icon_state = "trashbag"
 	item_state = "trashbag"
+	gender = MALE
 	slot_flags_2 = NONE
 	storage_slots = 30
 	max_combined_w_class = 30
 	cant_hold = list(/obj/item/disk/nuclear)
 
+/obj/item/storage/bag/trash/get_ru_names()
+	return alist(
+		NOMINATIVE = "мусорный пакет",
+		GENITIVE = "мусорного пакета",
+		DATIVE = "мусорному пакету",
+		ACCUSATIVE = "мусорный пакет",
+		INSTRUMENTAL = "мусорным пакетом",
+		PREPOSITIONAL = "мусорном пакете",
+	)
+
 /obj/item/storage/bag/trash/suicide_act(mob/user)
-	user.visible_message(span_suicide("[user] puts the [name] over [user.p_their()] head and starts chomping at the insides! Disgusting!"))
+	user.visible_message(span_suicide("[user] надева[PLUR_ET_YUT(user)] [declent_ru(ACCUSATIVE)] на голову и начина[PLUR_ET_YUT(user)] вгрызаться во внутренности! Отвратительно!"))
 	playsound(loc, 'sound/items/eatfood.ogg', 50, TRUE, -1)
 	return TOXLOSS
 
@@ -83,6 +94,16 @@
 	max_combined_w_class = 60
 	storage_slots = 60
 	item_flags = NO_MAT_REDEMPTION
+
+/obj/item/storage/bag/trash/bluespace/get_ru_names()
+	return alist(
+		NOMINATIVE = "блюспейс мусорный пакет",
+		GENITIVE = "блюспейс мусорного пакета",
+		DATIVE = "блюспейс мусорному пакету",
+		ACCUSATIVE = "блюспейс мусорный пакет",
+		INSTRUMENTAL = "блюспейс мусорным пакетом",
+		PREPOSITIONAL = "блюспейс мусорном пакете",
+	)
 
 /obj/item/storage/bag/trash/bluespace/cyborg
 
@@ -132,6 +153,7 @@
 /obj/item/storage/bag/plasticbag
 	name = "plastic bag"
 	desc = "It's a very flimsy, very noisy alternative to a bag."
+	gender = MALE
 	icon = 'icons/obj/trash.dmi'
 	icon_state = "plasticbag"
 	item_state = "plasticbag"
@@ -140,10 +162,20 @@
 	display_contents_with_number = FALSE //or else this will lead to stupid behavior.
 	cant_hold = list(/obj/item/disk/nuclear)
 
+/obj/item/storage/bag/plasticbag/get_ru_names()
+	return alist(
+		NOMINATIVE = "полиэтиленовый пакет",
+		GENITIVE = "полиэтиленового пакета",
+		DATIVE = "полиэтиленовому пакету",
+		ACCUSATIVE = "полиэтиленовый пакет",
+		INSTRUMENTAL = "полиэтиленовым пакетом",
+		PREPOSITIONAL = "полиэтиленовом пакете",
+	)
+
 /obj/item/storage/bag/plasticbag/mob_can_equip(mob/M, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, bypass_obscured = FALSE, bypass_incapacitated = FALSE)
 	if(slot == ITEM_SLOT_HEAD && length(contents))
 		if(!disable_warning)
-			to_chat(M, span_warning("You need to empty the bag first!"))
+			to_chat(M, span_warning("Сначала нужно опустошить пакет!"))
 		return FALSE
 	return ..()
 
@@ -507,8 +539,19 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 	desc = "A patented Nanotrasen storage system designed for any kind of mineral sheet."
 	icon = 'icons/obj/mining.dmi'
 	icon_state = "sheetsnatcher"
+	gender = MALE
 	/// Maximum number of sheets it can hold.
 	var/capacity = 300
+
+/obj/item/storage/bag/sheetsnatcher/get_ru_names()
+	return alist(
+		NOMINATIVE = "сборщик листов",
+		GENITIVE = "сборщика листов",
+		DATIVE = "сборщику листов",
+		ACCUSATIVE = "сборщик листов",
+		INSTRUMENTAL = "сборщиком листов",
+		PREPOSITIONAL = "сборщике листов",
+	)
 
 // Helper to calculate total sheets currently stored.
 /obj/item/storage/bag/sheetsnatcher/proc/get_total_sheets()
@@ -519,13 +562,13 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 /obj/item/storage/bag/sheetsnatcher/can_be_inserted(obj/item/inserted_item, stop_messages = FALSE)
 	if(!istype(inserted_item, /obj/item/stack/sheet) || istype(inserted_item, /obj/item/stack/sheet/mineral/sandstone) || istype(inserted_item, /obj/item/stack/sheet/wood))
 		if(!stop_messages)
-			to_chat(usr, "The snatcher does not accept [inserted_item].")
+			to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] не принимает [inserted_item.declent_ru(ACCUSATIVE)]."))
 		return FALSE
 
 	var/total_sheets = get_total_sheets()
 	if(total_sheets >= capacity)
 		if(!stop_messages)
-			to_chat(usr, span_warning("The snatcher is full."))
+			to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] полон[GEND_A_O_Y(src)]."))
 		return FALSE
 	return TRUE
 
@@ -544,7 +587,7 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 
 	if(amount_to_insert <= 0)
 		if(!prevent_warning)
-			to_chat(usr, span_warning("The snatcher is full."))
+			to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] полон[GEND_A_O_Y(src)]."))
 		return FALSE
 
 	// Try to merge with an existing stack of the same type.
@@ -627,6 +670,16 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 	name = "Sheet Snatcher 9000"
 	desc = ""
 	capacity = 500 // Borgs get more because > specialization
+
+/obj/item/storage/bag/sheetsnatcher/borg/get_ru_names()
+	return alist(
+		NOMINATIVE = "сборщик листов 9000",
+		GENITIVE = "сборщика листов 9000",
+		DATIVE = "сборщику листов 9000",
+		ACCUSATIVE = "сборщик листов 9000",
+		INSTRUMENTAL = "сборщиком листов 9000",
+		PREPOSITIONAL = "сборщике листов 9000",
+	)
 
 ////////////////////////////////////////
 // MARK:	Cash bag

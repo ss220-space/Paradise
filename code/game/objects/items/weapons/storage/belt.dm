@@ -1021,11 +1021,11 @@
 
 	if(length(contents))
 		var/obj/item/I = contents[1]
-		H.visible_message(span_notice("[H] takes [I] out of [src]."), span_notice("You take [I] out of [src]."))
+		H.visible_message(span_notice("[H] доста[PLUR_ET_YUT(H)] [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."), span_notice("Вы достаёте [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 		H.put_in_hands(I, ignore_anim = FALSE)
 		update_icon()
 	else
-		to_chat(user, span_warning("[src] is empty!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] пуст[GEND_A_O_Y(src)]!"))
 
 /obj/item/storage/belt/rapier/handle_item_insertion(obj/item/W, prevent_warning)
 	if(!..())
@@ -1413,11 +1413,11 @@
 
 	if(length(contents))
 		var/obj/item/I = contents[1]
-		H.visible_message(span_notice("[H] takes [I] out of [src]."), span_notice("You take [I] out of [src]."))
+		H.visible_message(span_notice("[H] доста[PLUR_ET_YUT(H)] [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."), span_notice("Вы достаёте [I.declent_ru(ACCUSATIVE)] из [declent_ru(GENITIVE)]."))
 		H.put_in_hands(I, ignore_anim = FALSE)
 		update_icon(UPDATE_ICON_STATE)
 	else
-		to_chat(user, span_warning("[src] is empty!"))
+		to_chat(user, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] пуст[GEND_A_O_Y(src)]!"))
 
 /obj/item/storage/belt/claymore/handle_item_insertion(obj/item/W, prevent_warning)
 	if(!..())

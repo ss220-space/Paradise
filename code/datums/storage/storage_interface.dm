@@ -7,11 +7,16 @@
 	var/atom/movable/screen/storage/top
 	var/atom/movable/screen/storage/bottom
 
-	/// Background covering the whole grid of cells (gives the "cell division" look)
+	/// Transparent hitbox covering the whole grid of cells
 	var/atom/movable/screen/storage/place_items
+	/// Anchor for per-item cell backgrounds; positioned at the bottom-left cell
+	var/atom/movable/screen/storage/cell_anchor
 
 	/// Storage closer ref
 	var/atom/movable/screen/close/closer
+
+	/// Per-item background boxes currently attached to cell_anchor
+	var/list/datum/item_storage_box/item_boxes
 
 	/// Storage that owns us
 	var/datum/storage/parent_storage
@@ -47,22 +52,31 @@
 	bottom = new(null, owner_hud, parent_storage)
 	bottom.icon_state = "storage_bottom"
 
+	cell_anchor = new(null, owner_hud, parent_storage)
+	cell_anchor.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
 	place_items = new(null, owner_hud, parent_storage)
+	place_items.icon_state = "stored_continue"
+	place_items.alpha = 0
+	place_items.mouse_opacity = MOUSE_OPACITY_OPAQUE
 
 	for (var/atom/movable/screen/ui_elem as anything in list_ui_elements(initializing = TRUE))
 		ui_elem.icon = ui_style
 
 /// Returns all UI elements under this theme
 /datum/storage_interface/proc/list_ui_elements(initializing = FALSE)
-	return list(start, end, continued, top, bottom, place_items, closer)
+	return list(start, end, continued, top, bottom, cell_anchor, place_items, closer)
 
 /datum/storage_interface/Destroy(force)
+	QDEL_LIST(item_boxes)
+	item_boxes = null
 	QDEL_NULL(closer)
 	QDEL_NULL(start)
 	QDEL_NULL(end)
 	QDEL_NULL(continued)
 	QDEL_NULL(top)
 	QDEL_NULL(bottom)
+	QDEL_NULL(cell_anchor)
 	QDEL_NULL(place_items)
 	parent_storage = null
 	return ..()
@@ -105,15 +119,24 @@
 
 	closer.screen_loc = "[4]:[line_width + 16 + 2 + 1],[2]:[16]"
 
-	var/end_cell_x = screen_start_x + columns
-	var/end_cell_y = screen_start_y + rows
-	place_items.screen_loc = "[screen_start_x]:[screen_pixel_x],[screen_start_y]:[screen_pixel_y] to [end_cell_x]:[screen_pixel_x],[end_cell_y]:[screen_pixel_y]"
+	cell_anchor.screen_loc = "[screen_start_x]:[screen_pixel_x],[screen_start_y]:[screen_pixel_y]"
+
+	var/start_pixel_x = screen_start_x * ICON_SIZE_X + screen_pixel_x
+	var/start_pixel_y = screen_start_y * ICON_SIZE_Y + screen_pixel_y
+	var/end_pixel_x = start_pixel_x + (columns - 1) * ICON_SIZE_X
+	var/end_pixel_y = start_pixel_y + (rows - 1) * (ICON_SIZE_Y - 3)
+	place_items.screen_loc = spanning_screen_loc(start_pixel_x, start_pixel_y, end_pixel_x, end_pixel_y)
 
 	add_items(screen_start_x, screen_pixel_x, screen_start_y, screen_pixel_y, columns, rows, user_looking, real_location, numbered_contents)
 
 /datum/storage_interface/proc/add_items(screen_start_x, screen_pixel_x, screen_start_y, screen_pixel_y, columns, rows, mob/user_looking, atom/real_location, list/datum/numbered_display/numbered_contents)
 	var/current_x = screen_start_x
 	var/current_y = screen_start_y + rows - 1
+
+	if(LAZYLEN(item_boxes))
+		QDEL_LIST(item_boxes)
+		item_boxes = null
+	cell_anchor.overlays.Cut()
 
 	var/list/obj/storage_contents = list()
 	if (islist(numbered_contents))
@@ -124,14 +147,29 @@
 		for(var/obj/item as anything in real_location)
 			storage_contents[item] = ""
 
+	var/column = 0
 	for(var/obj/item as anything in storage_contents)
+		var/row_from_bottom = current_y - screen_start_y
 		item.mouse_opacity = MOUSE_OPACITY_OPAQUE
-		item.screen_loc = "[current_x]:[screen_pixel_x],[current_y]:[screen_pixel_y]"
+		item.screen_loc = "[current_x]:[screen_pixel_x],[screen_start_y]:[screen_pixel_y + (ICON_SIZE_Y - 3) * row_from_bottom]"
 		if(parent_storage.numerical_stacking)
 			item.maptext = storage_contents[item]
 		SET_PLANE_EXPLICIT(item, ABOVE_HUD_PLANE, real_location)
+
+		// Restore the per-slot background box behind the item icon
+		var/startpoint = column * ICON_SIZE_X + 1
+		var/endpoint = startpoint + ICON_SIZE_X - 1
+		var/datum/item_storage_box/item_box = new()
+		item_box.modify(startpoint, endpoint, rows, rows - row_from_bottom - 1, cell_anchor.icon, null)
+		for(var/atom/movable/screen/box_piece as anything in item_box.screens_list())
+			box_piece.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		cell_anchor.add_overlay(item_box.screens_list())
+		LAZYADD(item_boxes, item_box)
+
+		column++
 		current_x++
-		if(current_x - screen_start_x >= columns)
+		if(column >= columns)
+			column = 0
 			current_x = screen_start_x
 			current_y--
 			if(current_y < screen_start_y)

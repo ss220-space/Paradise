@@ -4,18 +4,20 @@
 	max_total_storage = 50
 	do_rustle = FALSE
 
-/datum/storage/pockets/attempt_insert(obj/item/to_insert, mob/user, override, force, messages)
-	. = ..()
+/datum/storage/pockets/attempt_insert(obj/item/to_insert, mob/user, override = FALSE, force = STORAGE_NOT_LOCKED, messages = TRUE)
+	if(!messages)
+		return ..()
+	. = ..(to_insert, user, override = TRUE, force = force, messages = messages)
 	if(!.)
 		return
 
-	if(!silent || override)
+	if(silent || override || !user)
 		return
 
 	if(quickdraw)
-		to_chat(user, span_notice("You discreetly slip [to_insert] into [parent]. Right-click to remove it."))
+		to_chat(user, span_notice("Вы незаметно кладёте [to_insert.declent_ru(ACCUSATIVE)] в [parent.declent_ru(ACCUSATIVE)]. Нажмите ПКМ, чтобы достать."))
 	else
-		to_chat(user, span_notice("You discreetly slip [to_insert] into [parent]."))
+		to_chat(user, span_notice("Вы незаметно кладёте [to_insert.declent_ru(ACCUSATIVE)] в [parent.declent_ru(ACCUSATIVE)]."))
 
 
 /datum/storage/pockets/belt_shoulder_system

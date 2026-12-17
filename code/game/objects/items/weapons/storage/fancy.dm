@@ -34,11 +34,9 @@
 	if(in_range(user, src))
 		var/len = LAZYLEN(contents)
 		if(len <= 0)
-			. += "There are no [icon_type]s left in the box."
-		else if(len == 1)
-			. += "There is one [icon_type] left in the box."
+			. += "В коробке больше нет содержимого ([icon_type])."
 		else
-			. += "There are [length(contents)] [icon_type]s in the box."
+			. += "В коробке [len] [declension_ru(len, "предмет", "предмета", "предметов")] ([icon_type])."
 
 /*
  * MARK: Donut Box
@@ -204,11 +202,11 @@
 		switch(crayon.colourName)
 			if("mime")
 				add_fingerprint(user)
-				to_chat(user, span_notice("This crayon is too sad to be contained in this box."))
+				to_chat(user, span_notice("Этот мелок слишком грустный, чтобы лежать в этой коробке."))
 				return ATTACK_CHAIN_PROCEED
 			if("rainbow")
 				add_fingerprint(user)
-				to_chat(user, span_notice("This crayon is too powerful to be contained in this box."))
+				to_chat(user, span_notice("Этот мелок слишком могущественный, чтобы лежать в этой коробке."))
 				return ATTACK_CHAIN_PROCEED
 	return ..()
 

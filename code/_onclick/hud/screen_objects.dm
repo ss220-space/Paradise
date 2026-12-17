@@ -107,7 +107,6 @@
 	master_ref = WEAKREF(new_master)
 
 /atom/movable/screen/close/Click()
-	// TODO vakons datum_storage: delete it later
 	var/obj/item/storage/storage = master_ref?.resolve()
 	if(istype(storage))
 		storage.close(usr)
@@ -230,7 +229,6 @@
 		var/mob/living/carbon/C = usr
 		C.toggle_throw_mode()
 
-// TODO vakons datum_storage: delete it later
 /atom/movable/screen/storage
 	name = "storage"
 
@@ -253,7 +251,6 @@
 
 	var/obj/item/inserted = usr.get_active_hand()
 
-	// TODO vakons datum_storage delete it later
 	var/obj/item/storage/storage_master = master_ref?.resolve()
 	if(istype(storage_master) && inserted)
 		storage_master.attempt_insert(inserted)
@@ -268,16 +265,43 @@
 	return TRUE
 
 /atom/movable/screen/storage/mouse_drop_receive(obj/item/dropped, mob/user, params)
-	var/obj/item/storage/storage = master_ref?.resolve()
-	if(!istype(storage))
-		return
-
-	if(!user || !storage || !istype(dropped) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
+	var/datum/resolved = master_ref?.resolve()
+	if(!user || !resolved || !istype(dropped) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
 		return
 
 	if(is_ventcrawling(user))
 		return
 
+	if(istype(resolved, /datum/storage))
+		var/datum/storage/datum_storage = resolved
+		var/atom/real_location = datum_storage.real_location
+		if(dropped.loc == real_location) // If the item is already in the storage, move it to the end of the list
+			if(real_location.contents[length(real_location.contents)] == dropped)
+				return
+
+			var/list/new_contents = real_location.contents.Copy()
+			if(datum_storage.numerical_stacking)
+				var/list/obj/item/to_append = list()
+				for(var/obj/item/stored_item in real_location.contents)
+					if(stored_item.type == dropped.type && stored_item.name == dropped.name)
+						new_contents -= stored_item
+						to_append += stored_item
+				new_contents.Add(to_append)
+			else
+				new_contents -= dropped
+				new_contents += dropped
+			real_location.contents = new_contents
+
+			if(user.active_storage == datum_storage)
+				datum_storage.refresh_views()
+		else // If it's not in the storage, try putting it inside
+			datum_storage.attempt_insert(dropped, user)
+		return
+
+	if(!istype(resolved, /obj/item/storage))
+		return
+
+	var/obj/item/storage/storage = resolved
 	if(dropped in storage.contents) // If the item is already in the storage, move them to the end of the list
 		if(storage.contents[length(storage.contents)] == dropped) // No point moving them at the end if they're already there!
 			return

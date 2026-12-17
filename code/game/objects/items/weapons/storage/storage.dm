@@ -63,7 +63,7 @@
 	// "w_class" of storage when something inside it
 	var/storage_with_item_size = WEIGHT_CLASS_BULKY
 
-	var/storage_type = /datum/storage/backpack
+	var/storage_type = /datum/storage
 
 /obj/item/storage/Initialize(mapload)
 	. = ..()
@@ -73,7 +73,7 @@
 
 	create_storage(storage_slots, max_w_class, max_combined_w_class, can_hold, cant_hold, storage_type, use_sound, drop_sound, exception_hold = w_class_override)
 	atom_storage.silent = silent
-	atom_storage.numerical_stacking = display_contents_with_number
+	atom_storage.numerical_stacking = !!display_contents_with_number
 	atom_storage.allow_quick_empty = allow_quick_empty
 	atom_storage.allow_quick_gather = allow_quick_gather
 	atom_storage.collection_mode = pickup_all_on_tile ? COLLECT_EVERYTHING : COLLECT_ONE
