@@ -27,15 +27,15 @@
 	var/region_min = REGION_GENERAL
 	var/region_max = REGION_COMMAND
 
-/obj/item/electronics/airlock/get_ru_names()
-	return alist(
-		NOMINATIVE = "контроллер доступа электроники",
-		GENITIVE = "контроллера доступа электроники",
-		DATIVE = "контроллеру доступа электроники",
-		ACCUSATIVE = "контроллер доступа электроники",
-		INSTRUMENTAL = "контроллером доступа электроники",
-		PREPOSITIONAL = "контроллере доступа электроники",
-	)
+/obj/item/access_control/get_ru_names()
+     return alist(
+        NOMINATIVE = "контроллер доступа электроники",
+        GENITIVE = "контроллера доступа электроники",
+        DATIVE = "контроллеру доступа электроники",
+        ACCUSATIVE = "контроллер доступа электроники",
+        INSTRUMENTAL = "контроллером доступа электроники",
+        PREPOSITIONAL = "контроллере доступа электроники",
+    )
 
 /obj/item/access_control/Initialize(mapload)
 	. = ..()
@@ -144,6 +144,16 @@
 	var/static/list/syndie_door_accesses_list = list()
 	region_min = REGION_TAIPAN
 	region_max = REGION_TAIPAN
+
+/obj/item/access_control/syndicate/get_ru_names()
+	 return alist(
+		NOMINATIVE = "подозрительный контроллер доступа",
+		GENITIVE = "подозрительного контроллера доступа",
+		DATIVE = "подозрительному контроллеру доступа",
+		ACCUSATIVE = "подозрительный контроллер доступа",
+		INSTRUMENTAL = "подозрительным контроллером доступа",
+		PREPOSITIONAL = "подозрительном контроллере доступа",
+	)
 
 /obj/item/access_control/syndicate/Initialize(mapload)
 	. = ..()

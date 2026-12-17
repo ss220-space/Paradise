@@ -375,15 +375,15 @@ Just a object used in constructing fire alarms
 
 	var/obj/machinery/firealarm/attached_alarm
 
-	/obj/item/firealarm_electronics/get_ru_names()
-	return alist(
-		NOMINATIVE = "плата пожарной сигнализации",
-		GENITIVE = "платы пожарной сигнализации",
-		DATIVE = "плате пожарной сигнализации",
-		ACCUSATIVE = "плату пожарной сигнализации",
-		INSTRUMENTAL = "платой пожарной сигнализации",
-		PREPOSITIONAL = "плате пожарной сигнализации",
-	)
+/obj/item/firealarm_electronics/get_ru_names()
+     return alist(
+        NOMINATIVE = "плата пожарной сигнализации",
+        GENITIVE = "платы пожарной сигнализации",
+        DATIVE = "плате пожарной сигнализации",
+        ACCUSATIVE = "плату пожарной сигнализации",
+        INSTRUMENTAL = "платой пожарной сигнализации",
+        PREPOSITIONAL = "плате пожарной сигнализации",
+    )
 
 /obj/item/circuit_component/firealarm/Destroy()
 	if(attached_alarm)

@@ -1057,14 +1057,14 @@ Just an object used in constructing air alarms
 	usesound = 'sound/items/deconstruct.ogg'
 
 /obj/item/airalarm_electronics/get_ru_names()
-	return alist(
-		NOMINATIVE = "плата датчика атмосферы",
-		GENITIVE = "платы датчика атмосферы",
-		DATIVE = "плате датчика атмосферы",
-		ACCUSATIVE = "плату датчика атмосферы",
-		INSTRUMENTAL = "платой датчика атмосферы",
-		PREPOSITIONAL = "плате датчика атмосферы",
-	)
+     return alist(
+        NOMINATIVE = "плата датчика атмосферы",
+        GENITIVE = "платы датчика атмосферы",
+        DATIVE = "плате датчика атмосферы",
+        ACCUSATIVE = "плату датчика атмосферы",
+        INSTRUMENTAL = "платой датчика атмосферы",
+        PREPOSITIONAL = "плате датчика атмосферы",
+    )
 
 /obj/machinery/alarm/old
 	name = "old air alarm"

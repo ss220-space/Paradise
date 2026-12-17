@@ -230,8 +230,8 @@
 	flags = CONDUCT
 	usesound = 'sound/items/deconstruct.ogg'
 
-	/obj/item/apc_electronics/get_ru_names()
-	return alist(
+/obj/item/apc_electronics/get_ru_names()
+     return alist(
 		NOMINATIVE = "плата ЛКП",
 		GENITIVE = "платы ЛКП",
 		DATIVE = "плате ЛКП",

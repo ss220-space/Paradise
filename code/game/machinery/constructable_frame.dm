@@ -392,15 +392,15 @@ to destroy them and players will be able to make replacements.
 		"PlasmaMate" = /obj/machinery/vending/plasmamate,
 	)
 
-	/obj/item/circuitboard/vendor/get_ru_names()
-	return alist(
-		NOMINATIVE = "плата Booze-O-Mat",
-		GENITIVE = "платы Booze-O-Mat",
-		DATIVE = "плате Booze-O-Mat",
-		ACCUSATIVE = "плату Booze-O-Mat",
-		INSTRUMENTAL = "платой Booze-O-Mat",
-		PREPOSITIONAL = "плате Booze-O-Mat",
-	)
+/obj/item/circuitboard/vendor/get_ru_names()
+    return alist(
+       NOMINATIVE = "плата Booze-O-Mat",
+       GENITIVE = "платы Booze-O-Mat",
+       DATIVE = "плате Booze-O-Mat",
+       ACCUSATIVE = "плату Booze-O-Mat",
+       INSTRUMENTAL = "платой Booze-O-Mat",
+       PREPOSITIONAL = "плате Booze-O-Mat",
+   )
 
 /obj/item/circuitboard/vendor/screwdriver_act(mob/user, obj/item/I)
 	. = TRUE

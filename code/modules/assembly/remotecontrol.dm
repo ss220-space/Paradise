@@ -67,15 +67,15 @@
 	/// FALSE is closed, TRUE is open.
 	var/desiredstate = FALSE
 
-	/obj/item/assembly/control/airlock/get_ru_names()
-	return alist(
-		NOMINATIVE = "контроллер шлюза",
-		GENITIVE = "контроллера шлюза",
-		DATIVE = "контроллеру шлюза",
-		ACCUSATIVE = "контроллер шлюза",
-		INSTRUMENTAL = "контроллером шлюза",
-		PREPOSITIONAL = "контроллере шлюза",
-	)
+/obj/item/assembly/control/airlock/get_ru_names()
+     return alist(
+        NOMINATIVE = "контроллер шлюза",
+        GENITIVE = "контроллера шлюза",
+        DATIVE = "контроллеру шлюза",
+        ACCUSATIVE = "контроллер шлюза",
+        INSTRUMENTAL = "контроллером шлюза",
+        PREPOSITIONAL = "контроллере шлюза",
+    )
 
 /obj/item/assembly/control/airlock/activate()
 	if(!..())
