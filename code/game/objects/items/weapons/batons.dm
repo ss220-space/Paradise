@@ -588,7 +588,10 @@
 	if(iscarbon(target))
 		target.shock_internal_organs(33)
 
-	addtimer(CALLBACK(src, PROC_REF(apply_stun_effect_end), target), knockdown_delay_time)
+	if(knockdown_delay_time > 0)
+		addtimer(CALLBACK(src, PROC_REF(apply_stun_effect_end), target), knockdown_delay_time)
+	else
+		apply_stun_effect_end(target)
 
 /// After the initial stun period, we check to see if the target needs to have the stun applied.
 /obj/item/melee/baton/security/proc/apply_stun_effect_end(mob/living/target)
@@ -723,6 +726,8 @@
 	active = TRUE
 	cell = /obj/item/stock_parts/cell/flayerprod
 	var/radio_disable_time = 8 SECONDS
+	/// Whether a successful hit silences the target. Enabled by the level 2 upgrade.
+	var/mute_on_hit = FALSE
 
 /obj/item/melee/baton/security/flayerprod/get_ru_names()
 	return alist(
@@ -759,7 +764,41 @@
 
 /obj/item/melee/baton/security/flayerprod/baton_effect(mob/living/target, mob/living/user, stun_override)
 	. = ..()
-	disable_radio(target)
+	if(.)
+		disable_radio(target)
+
+/obj/item/melee/baton/security/flayerprod/additional_effects_non_cyborg(mob/living/carbon/target, mob/living/user)
+	. = ..()
+	if(!. || !mute_on_hit)
+		return
+	target.AdjustSilence(10 SECONDS, bound_upper = 10 SECONDS)
+
+/obj/item/melee/baton/security/flayerprod/proc/enable_parry()
+	if(GetComponent(/datum/component/parry))
+		return
+	AddComponent(/datum/component/parry, \
+		_stamina_constant = 2, \
+		_stamina_coefficient = 0.7, \
+		_parryable_attack_types = ALL_ATTACK_TYPES, \
+		_parry_cooldown = (7 / 3) SECONDS, \
+		_requires_activation = FALSE, \
+	)
+	var/datum/component/parry/parry = GetComponent(/datum/component/parry)
+	if(!parry || !isliving(loc))
+		return
+	var/mob/living/holder = loc
+	if(holder.l_hand == src || holder.r_hand == src)
+		parry.equipped(src, holder, ITEM_SLOT_HANDS)
+
+/obj/item/melee/baton/security/flayerprod/proc/disable_parry()
+	var/datum/component/parry/parry = GetComponent(/datum/component/parry)
+	if(!parry)
+		return
+	if(isliving(loc))
+		var/mob/living/holder = loc
+		if(holder.l_hand == src || holder.r_hand == src)
+			parry.dropped(src, holder)
+	parry.RemoveComponent()
 
 /obj/item/melee/baton/security/flayerprod/proc/disable_radio(mob/living/L)
 	for(var/obj/item/radio/radio in L.contents)

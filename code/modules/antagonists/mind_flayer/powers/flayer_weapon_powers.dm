@@ -100,9 +100,9 @@
 /datum/action/cooldown/spell/flayer/weapon/swarmprod
 	name = "Свармпрод"
 	desc = "Мы превращаем свою руку в вытянутую массу искрящихся нанитов."
-	upgrade_info = "Ускоряет зарядку внутреннего источника питания."
+	upgrade_info = "Ускоряет зарядку внутреннего источника питания. 2 уровень: удар лишает цель способности говорить. 3 уровень: позволяет парировать атаки, используя свармпрод как щит. 4 уровень: цель оглушается сразу после удара, без задержки."
 	button_icon_state = "swarmprod"
-	spell_max_level = 3
+	spell_max_level = 4
 	base_cost = 50
 	static_upgrade_increase = 50
 	power_type = FLAYER_INNATE_POWER
@@ -111,13 +111,20 @@
 /datum/action/cooldown/spell/flayer/weapon/swarmprod/on_apply()
 	..()
 	var/obj/item/melee/baton/security/flayerprod/prod = weapon_ref
-	if(!prod)
+	if(!istype(prod) || QDELETED(prod))
+		weapon_ref = null
 		create_new_weapon()
-		if(!weapon_ref)
-			return
 		prod = weapon_ref
-	var/obj/item/stock_parts/cell/flayerprod/cell = prod.cell
-	cell.chargerate = initial(cell.chargerate) + 200 * spell_level
+	if(!istype(prod) || QDELETED(prod))
+		return
+	if(prod.cell)
+		prod.cell.chargerate = initial(prod.cell.chargerate) + 200 * spell_level
+	prod.mute_on_hit = spell_level >= FLAYER_POWER_LEVEL_TWO
+	if(spell_level >= FLAYER_POWER_LEVEL_THREE)
+		prod.enable_parry()
+	else
+		prod.disable_parry()
+	prod.knockdown_delay_time = spell_level >= FLAYER_POWER_LEVEL_FOUR ? 0 : initial(prod.knockdown_delay_time)
 
 /datum/action/cooldown/spell/flayer/weapon/laser
 	name = "Интегрированное лазерное оружие"
