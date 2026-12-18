@@ -876,24 +876,21 @@ GAME_VERB_PROC(/mob/living/silicon/ai, ai_statuschange, "Статус ИИ", VER
 	if(check_unable())
 		return
 
-	for(var/obj/machinery/ai_status_display/display as anything in GLOB.ai_displays) //change status
+	set_ai_status_displays(emote)
+
+/**
+ * Shows an emotion on every AI status display, and the Friend Computer face on every status display when chosen.
+ *
+ * Arguments:
+ * * emote - the emotion name from the AI status verb's list.
+ */
+/proc/set_ai_status_displays(emote)
+	for(var/obj/machinery/ai_status_display/display as anything in GLOB.ai_displays)
 		display.emotion = emote
-		display.update_icon(UPDATE_OVERLAYS)
+		display.update_icon()
 
-	for(var/obj/machinery/machine in SSmachines.get_by_type(/obj/machinery)) //change status
-		if(istype(machine, /obj/machinery/ai_status_display))
-			var/obj/machinery/ai_status_display/display = machine
-			display.emotion = emote
-			display.update_icon()
-
-		//if Friend Computer, change ALL displays
-		else if(istype(machine, /obj/machinery/status_display))
-
-			var/obj/machinery/status_display/display = machine
-			if(emote=="Friend Computer")
-				display.friendc = TRUE
-			else
-				display.friendc = FALSE
+	for(var/obj/machinery/status_display/display as anything in SSmachines.get_by_type(/obj/machinery/status_display))
+		display.friendc = (emote == "Friend Computer")
 
 //I am the icon meister. Bow fefore me.	//>fefore
 GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_hologram_change, "Сменить голограмму", "Change the default hologram available to AI to something else.", VERB_CATEGORY_AICOMMANDS)
@@ -901,7 +898,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_hologram_change, "Сменить 
 	if(check_unable())
 		return
 	if(!custom_hologram) //Check to see if custom sprite time, checking the appopriate file to change a var
-		var/file = file2text("config/custom_sprites.txt")
+		var/file = file2text(config_file_path("custom_sprites.txt"))
 		var/lines = splittext(file, "\n")
 
 		for(var/line in lines)

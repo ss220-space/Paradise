@@ -10,6 +10,8 @@
 
 	pass_flags = PASSTABLE
 
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = 75
 	health = 75
 	speed = 0.5
@@ -65,11 +67,6 @@
 	)
 
 /mob/living/simple_animal/hostile/bingle/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = INFINITY, \
-		minbodytemp = 0, \
-	)
 	AddComponent(\
 		/datum/component/ghost_direct_control, \
 		ban_type = ROLE_BINGLE, \

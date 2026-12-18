@@ -44,3 +44,25 @@
 	entry.config_entry_value = old_value
 	TEST_ASSERT(!edit_allowed, "[entry.type] value can be changed through VV")
 	TEST_ASSERT(!changed, "[entry.type] value changed on a refused VV edit")
+
+/// A secret string entry refuses the placeholder that tracked config files show, so a copied example line leaves its feature off
+/// (IPINTEL_EMAIL would send player IPs, COMMS_PASSWORD would authorise world/Topic with a public key).
+/datum/unit_test/config_secret_placeholder
+
+/datum/unit_test/config_secret_placeholder/Run()
+	var/checked = 0
+	for(var/entry_type in subtypesof(/datum/config_entry/string))
+		var/datum/config_entry/string/entry = config.entries_by_type[entry_type]
+		if(!entry || (entry.protection & CONFIG_ENTRY_SECRET) != CONFIG_ENTRY_SECRET)
+			continue
+		checked++
+		var/datum/config_entry/string/fresh = new entry_type
+		var/accepted = fresh.ValidateAndSet(" [CONFIG_SECRET_PLACEHOLDER] ")
+		var/changed = fresh.config_entry_value != fresh.default
+		qdel(fresh)
+		TEST_ASSERT(!accepted, "[entry_type] accepts the placeholder [CONFIG_SECRET_PLACEHOLDER]")
+		TEST_ASSERT(!changed, "[entry_type] changed on a refused placeholder")
+	TEST_ASSERT(checked >= 2, "Found [checked] secret string entries, expected IPINTEL_EMAIL and COMMS_PASSWORD at least")
+	var/datum/config_entry/string/ipintel_email/ipintel = new
+	TEST_ASSERT(!ipintel.ValidateAndSet("ch@nge.me"), "IPINTEL_EMAIL accepts the old placeholder ch@nge.me")
+	qdel(ipintel)
