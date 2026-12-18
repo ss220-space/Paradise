@@ -37,14 +37,14 @@ path, re-aim only periodically with limited turning, lunge once when they reach 
 Priority actions outside the sequence:
 — Charge: when the target is far away and the ability is ready.
 — Teleport shot: when a player stays at point-blank range for too long (Vazz retreats and fires).
-— Arena: below 50% health, used ONCE (12 waves). Vazz takes position in front of the arena and becomes
+— Arena: below 50% health, used ONCE (6 waves). Vazz takes position in front of the arena and becomes
 	invulnerable for its duration.
-	In hard mode, the arena is 15 waves long and repeats, but never sooner than VAZZ_ARENA_DOWNTIME after the previous
+	In hard mode, the arena is 8 waves long and repeats, but never sooner than VAZZ_ARENA_DOWNTIME after the previous
 	arena has completely finished.
 	Waves: skull beams, projectile fans, and barrage fire with safe lanes. The energy-grid attack has been removed from the arena.
 	A player who was inside the arena and leaves it alive during the encounter triggers a one-time retaliation
 	(vazz_arena_escape_enrage).
-— Blood Jump and Blood Fall (outside the arena only, own cooldown): Vazz marks a landing turf, disappears, launches white
+— Blood Leap (outside the arena only, own cooldown): Vazz marks a landing turf, disappears, launches white
 	orbs around the target area, and the orbs form a crossing beam web before he lands with a slam. See vazz_blood_leap_attack.
 — Melee: regular attacks.
 
@@ -60,8 +60,10 @@ while another player remains. If everybody escapes alive, Vazz restores 2000 hea
 after the retry cooldown. Once the duo defeats a participant, the final attack is spent. See vazz_duo_summon and
 vazz_duo_coordinate.
 
-Pose sprites are stored in icons/mob/lavaland/vazz.dmi, except the Blood Jump takeoff pose, which is in the shared
-icons/mob/lavaland/96x96megafauna.dmi atlas. Missing states are skipped safely.
+Pose sprites are stored in icons/mob/lavaland/vazz.dmi. During the final attack Vazz floats above a rotating blood circle:
+his flying sprite (vazz_fly_bloody, also in vazz.dmi) is a separate visual object that animate() lifts, sways and lowers,
+while the mob itself stays on its tile (so its health bar stays put) and is hidden. The flight lasts until
+vazz_duo_cleanup() ends the final phase. Missing states are skipped safely.
 
 Each beam deals damage ONCE, at the moment of discharge, to the tiles recorded at the beginning of its telegraph.
 There are no repeating damage timers, so the same beam cannot hit a target more than once.
@@ -81,7 +83,7 @@ Difficulty: Insane
 #define VAZZ_ATTACK_CRUSHER 6
 /// Infected swarm of hounds hounds (also part of the main sequence).
 #define VAZZ_ATTACK_HOUNDS 7
-/// Blood Jump and Blood Fall: a leap, orb volley and crossing beam web outside the arena.
+/// A leap, orb volley and crossing beam web outside the arena.
 #define VAZZ_ATTACK_BLOOD_LEAP 8
 
 /// Number of consecutive melee engagements before the next attack becomes a teleport shot.
@@ -390,11 +392,10 @@ Difficulty: Insane
 
 // Arena
 #define VAZZ_ARENA_RADIUS 4
-/// Total number of waves in one arena. The waves rotate blasters -> projectile fan (+ lightning) -> barrage, so both
-/// totals are multiples of 3 and the arena always ends on a barrage wave.
-#define VAZZ_ARENA_WAVES_NORMAL 12
-/// Hard mode: exactly 3 waves more than normal mode.
-#define VAZZ_ARENA_WAVES_ENRAGED (VAZZ_ARENA_WAVES_NORMAL + 3)
+/// Total number of waves in one arena. The waves rotate blasters -> projectile fan (+ lightning) -> barrage.
+#define VAZZ_ARENA_WAVES_NORMAL 6
+/// Hard mode: 2 waves more than normal mode.
+#define VAZZ_ARENA_WAVES_ENRAGED (VAZZ_ARENA_WAVES_NORMAL + 2)
 #define VAZZ_ARENA_SETUP (1.5 SECONDS)
 #define VAZZ_ARENA_WAVE_PERIOD (2.6 SECONDS)
 #define VAZZ_ARENA_RECOVERY (3.0 SECONDS)
@@ -444,9 +445,21 @@ Difficulty: Insane
 /// How many random skull positions are compared when a fan is planned. The one where most projectiles can fly is used.
 #define VAZZ_BOLT_SPOT_CANDIDATES 3
 
-/// Blood Jump takeoff uses vazz_blood_jump in the shared 96x96 megafauna atlas; Blood Fall remains an optional Vazz pose.
-#define VAZZ_POSE_BLOOD_JUMP "vazz_blood_jump"
-#define VAZZ_POSE_BLOOD_FALL "vazz_blood_fall"
+// Flight during the Shadow Bubblegum summon. The flying sprite is a state of vazz.dmi; the ascent, the hover and the
+// descent are all animate() calls on a separate visual object.
+#define VAZZ_FLIGHT_STATE "vazz_fly_bloody"
+/// Hover height in pixels (pixel_z of the visual; Vazz himself is never lifted).
+#define VAZZ_FLIGHT_HEIGHT 20
+/// One half of a hover cycle. The first half is also the ascent, so Vazz is up by the end of the summon warning.
+#define VAZZ_FLIGHT_STEP_TIME VAZZ_DUO_WARNING
+/// Vertical drift in pixels and sideways tilt in degrees of the hover.
+#define VAZZ_FLIGHT_BOB 2
+#define VAZZ_FLIGHT_SWAY 3
+/// One full turn of the blood circle. It fades in during the first quarter of the first turn.
+#define VAZZ_FLIGHT_CIRCLE_TURN_TIME (6 SECONDS)
+#define VAZZ_FLIGHT_CIRCLE_ALPHA 220
+/// How long Vazz takes to come down, and the circle to fade, once the final phase is over.
+#define VAZZ_FLIGHT_DESCENT_TIME (1.2 SECONDS)
 #define VAZZ_LEAP_COOLDOWN (15 SECONDS)
 /// Chance to choose the leap when it is available and the target is in range.
 #define VAZZ_LEAP_CHANCE 35
@@ -464,9 +477,10 @@ Difficulty: Insane
 #define VAZZ_LEAP_WEB_DAMAGE 30
 #define VAZZ_LEAP_THROW_RANGE 3
 #define VAZZ_LEAP_WEB_COLOR "#65eaff"
-#define VAZZ_LEAP_FALL_POSE_TIME (0.8 SECONDS)
 #define VAZZ_LEAP_RECOVERY (2.0 SECONDS)
 #define VAZZ_LEAP_TRAIT "vazz_leap"
+/// Trait source of the temporary non-solid state during the Shadow Bubblegum flight. Separate from VAZZ_LEAP_TRAIT, so the two can never release each other.
+#define VAZZ_SUMMON_TRAIT "vazz_summon"
 
 // Final attack: Shadow Bubblegum
 /// Health fraction at which the final attack becomes owed.
@@ -475,12 +489,14 @@ Difficulty: Insane
 #define VAZZ_FINAL_VICTORY_HEAL 500
 /// Health restored only when every participant abandons the final encounter alive.
 #define VAZZ_DUO_ESCAPE_HEAL 2000
-/// Summoning: warning before the takeoff, pause in the air, the companion rising, and Vazz's return.
+/// Summoning: the warning (Vazz rises above a blood circle), the blood omen, the companion rising, and a short pause.
 #define VAZZ_DUO_WARNING (1.6 SECONDS)
 #define VAZZ_DUO_SUMMON_TIME (2 SECONDS)
 #define VAZZ_DUO_RISE_TIME (1.5 SECONDS)
-#define VAZZ_DUO_RETURN_DELAY (1 SECONDS)
-/// Distance from the opponent at which the companion rises and Vazz comes down.
+#define VAZZ_DUO_POSE_HOLD (1 SECONDS)
+/// Keeps Vazz locked through the companion's rise and the short final pose hold.
+#define VAZZ_DUO_VICTORY_LOCK_TIME (1.2 SECONDS)
+/// Distance from the opponent at which the companion rises.
 #define VAZZ_DUO_SUMMON_MIN_DISTANCE 3
 #define VAZZ_DUO_SUMMON_MAX_DISTANCE 5
 /// How often the final phase and its independent attackers are checked.
@@ -598,7 +614,7 @@ Difficulty: Insane
 	desc = "Барьер из мерцающего света. Пока он стоит, выйти из круга не получится."
 	duration = VAZZ_ARENA_WALL_DURATION
 
-/// A white orb launched during Blood Jump. It is generated from a built-in effect state, so no new DMI asset is required.
+/// A white orb launched during Blood Leap. It is generated from a built-in effect state, so no new DMI asset is required.
 /obj/effect/temp_visual/vazz_leap_orb
 	name = "светящаяся сфера"
 	icon_state = "at_shield2"
@@ -1055,7 +1071,7 @@ Difficulty: Insane
 	var/charge_ready_at = 0
 	/// When the arena can next be activated.
 	var/arena_ready_at = 0
-	/// Blood Jump and Blood Fall: TRUE from takeoff until landing (or until the leap is aborted). Vazz is invisible and non-solid meanwhile.
+	/// TRUE from takeoff until landing (or until the leap is aborted). Vazz is invisible and non-solid meanwhile.
 	var/leaping = FALSE
 	/// Incremented when a leap starts and when it is aborted, so that a leap that was cut short cannot continue.
 	var/leap_token = 0
@@ -1089,11 +1105,17 @@ Difficulty: Insane
 	var/phase_two = FALSE
 	/// Until when the attack pose remains active (see vazz_pose).
 	var/pose_until = 0
-	/// Saved appearance while the takeoff pose temporarily uses the 96x96 megafauna atlas.
-	var/pose_mega_icon_active = FALSE
-	var/pose_saved_icon
-	var/pose_saved_pixel_x = 0
-	var/pose_saved_base_pixel_x = 0
+	/// TRUE from the start of the Shadow Bubblegum flight until Vazz has landed again. The mob itself is hidden and not solid meanwhile; the visuals below are what is seen.
+	var/summon_animation_active = FALSE
+	/// TRUE while Vazz is coming down. Only an instant end can still cut that short.
+	var/summon_landing = FALSE
+	/// Identifies the running flight, so a landing timer of an earlier flight does nothing.
+	var/summon_flight_serial = 0
+	/// Vazz's flying double (vazz_fly_bloody) and the blood circle under him. Vazz's own icon, tile and health bar are never touched.
+	var/obj/effect/vazz_flight/summon_flight_visual
+	var/obj/effect/vazz_flight_circle/summon_flight_circle
+	/// Vazz's original alpha, restored when he lands.
+	var/summon_saved_alpha = 255
 	/// Have we used our final attack yet? Spent only when the final phase is won or the companion is destroyed.
 	var/final_available = TRUE
 	/// The final attack is owed: set once health drops to VAZZ_FINAL_HEALTH_FRACTION. It survives healing and interruptions.
@@ -1291,7 +1313,8 @@ Difficulty: Insane
 	addtimer(CALLBACK(src, PROC_REF(vazz_death_watch_tick)), VAZZ_DEATH_WATCH_IDLE_TICK)
 
 /mob/living/simple_animal/hostile/megafauna/vazz/Destroy()
-	vazz_duo_cleanup()
+	vazz_duo_cleanup(TRUE)
+	vazz_summon_animation_end(TRUE)
 	vazz_leap_abort()
 	vazz_clear_arena()
 	vazz_clear_hounds()
@@ -1335,7 +1358,8 @@ Difficulty: Insane
 	return ..()
 
 /mob/living/simple_animal/hostile/megafauna/vazz/death(gibbed)
-	vazz_duo_cleanup()
+	vazz_duo_cleanup(TRUE)
+	vazz_summon_animation_end(TRUE)
 	vazz_leap_abort()
 	vazz_clear_arena()
 	vazz_clear_hounds()
@@ -1359,7 +1383,7 @@ Difficulty: Insane
 	if(!forced && amount > 0 && (final_active || world.time < arena_shield_until))
 		return FALSE
 	return ..()
-/// During the arena, the charge punish window, a leap, or the final duo phase, Vazz cannot walk. Deliberate forceMove teleports remain available for the scripted summon/landing.
+/// During the arena, the charge punish window, a leap, or the final duo phase, Vazz cannot walk. Deliberate forceMove teleports remain available for scripted relocations such as the post-victory landing.
 /mob/living/simple_animal/hostile/megafauna/vazz/Move(atom/newloc, direct = NONE, glide_size_override = 0, update_dir = TRUE)
 	if(final_active || world.time < arena_shield_until || world.time < charge_punish_until || leaping)
 		return FALSE
@@ -1556,7 +1580,7 @@ Difficulty: Insane
 	var/attack_type
 	if(client)
 		attack_type = chosen_attack
-		// During the final phase Vazz may only support from his position; no charge, teleport, arena or Blood Jump.
+		// During the final phase Vazz may only support from his position; no charge, teleport, arena or Blood Leap.
 		if(final_active && !(attack_type == VAZZ_ATTACK_CROSS || attack_type == VAZZ_ATTACK_BLASTERS || attack_type == VAZZ_ATTACK_HOUNDS))
 			return
 	else
@@ -2494,53 +2518,13 @@ Difficulty: Insane
 		victim.electrocute_act(vazz_damage(VAZZ_THUNDER_DAMAGE), src, flags = SHOCK_NOGLOVES)
 
 // --------------------------------------------------------------------------
-// Poses. The ordinary attack poses remain in icons/mob/lavaland/vazz.dmi.
-// The takeoff pose vazz_blood_jump is stored in the shared 96x96 megafauna atlas,
-// alongside Bubblegum. It uses Bubblegum's -32 horizontal offset for centering.
-// If a requested state is missing from its expected sheet, Vazz keeps his current sprite.
+// Poses. Attack poses are states of icons/mob/lavaland/vazz.dmi. If a requested state is missing, Vazz keeps his sprite.
 // --------------------------------------------------------------------------
 
-/// Restores the original Vazz sprite after the temporary 96x96 takeoff pose.
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pose_restore_mega_icon()
-	if(!pose_mega_icon_active)
-		return
-	icon = pose_saved_icon
-	icon_state = icon_living
-	pixel_x = pose_saved_pixel_x
-	base_pixel_x = pose_saved_base_pixel_x
-	pose_mega_icon_active = FALSE
-	pose_saved_icon = null
-
-/// Shows a pose for the given duration. The takeoff pose temporarily switches to the megafauna atlas.
+/// Shows an attack pose for the given duration.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pose(state, duration)
 	if(duration <= 0)
 		return
-	if(state == VAZZ_POSE_BLOOD_JUMP)
-		var/static/list/megafauna_states
-		if(!megafauna_states)
-			megafauna_states = icon_states('icons/mob/lavaland/96x96megafauna.dmi')
-		if(state in megafauna_states)
-			if(!pose_mega_icon_active)
-				pose_saved_icon = icon
-				pose_saved_pixel_x = pixel_x
-				pose_saved_base_pixel_x = base_pixel_x
-				pose_mega_icon_active = TRUE
-			icon = 'icons/mob/lavaland/96x96megafauna.dmi'
-			pixel_x = -32
-			base_pixel_x = -32
-			icon_state = state
-			pose_until = world.time + duration
-			addtimer(CALLBACK(src, PROC_REF(vazz_pose_expire)), duration)
-			return
-		// If the new atlas state is not present yet, retain the previous safe fallback.
-		var/static/list/vazz_states
-		if(!vazz_states)
-			vazz_states = icon_states('icons/mob/lavaland/vazz.dmi')
-		if(!(state in vazz_states))
-			return
-	else if(pose_mega_icon_active)
-		vazz_pose_restore_mega_icon()
-
 	var/static/list/known_states
 	if(!known_states)
 		known_states = icon_states('icons/mob/lavaland/vazz.dmi')
@@ -2554,24 +2538,159 @@ Difficulty: Insane
 	if(QDELETED(src) || stat == DEAD || world.time < pose_until)
 		return
 	pose_until = 0
-	if(pose_mega_icon_active)
-		vazz_pose_restore_mega_icon()
-	else
-		icon_state = icon_living
+	icon_state = icon_living
 
 /// Resets the pose immediately.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_pose_clear()
 	pose_until = 0
 	if(stat != DEAD)
-		if(pose_mega_icon_active)
-			vazz_pose_restore_mega_icon()
-		else
-			icon_state = icon_living
+		icon_state = icon_living
 
 /// Resets the task pose, but leaves the combat attack pose alone once a fight has started.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_task_pose_clear()
 	if(!target && world.time >= busy_until)
 		vazz_pose_clear()
+
+// --------------------------------------------------------------------------
+// Flight during the Shadow Bubblegum summon. Vazz creates a blood circle beneath himself and magic lifts him into the air.
+// The real mob never leaves its tile or changes its pixel offsets (its health bar and every other mob system stay as they
+// are): it is only hidden, and a separate visual object with his flying sprite is animated instead. The ascent, the hover
+// and the descent are animate() calls on that object, not frames in the DMI.
+// --------------------------------------------------------------------------
+
+/// Vazz's flying double. Not clickable, so every click still reaches the real Vazz.
+/obj/effect/vazz_flight
+	name = "Вазз"
+	icon = 'icons/mob/lavaland/vazz.dmi'
+	icon_state = VAZZ_FLIGHT_STATE
+	layer = ABOVE_ALL_MOB_LAYER
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/obj/effect/vazz_flight/Initialize(mapload)
+	. = ..()
+	// A single chain with no timers. Its first step is the ascent and the first half of the hover; when the chain loops,
+	// that pixel_z is already reached, so only the drift and the tilt remain. SINE_EASING with both ends eased keeps it smooth.
+	var/easing_type = SINE_EASING | EASE_IN | EASE_OUT
+	animate(src, pixel_z = VAZZ_FLIGHT_HEIGHT, transform = hover_pose(VAZZ_FLIGHT_BOB, -VAZZ_FLIGHT_SWAY), time = VAZZ_FLIGHT_STEP_TIME, easing = easing_type, loop = -1)
+	animate(transform = hover_pose(-VAZZ_FLIGHT_BOB, VAZZ_FLIGHT_SWAY), time = VAZZ_FLIGHT_STEP_TIME, easing = easing_type)
+
+/// A small vertical drift combined with a tilt, relative to the sprite's own center.
+/obj/effect/vazz_flight/proc/hover_pose(bob, sway)
+	var/matrix/pose = new
+	pose.Turn(sway)
+	pose.Translate(0, bob)
+	return pose
+
+/// Lowers the double to the ground. The new animation replaces the hover loop and starts from wherever it is.
+/obj/effect/vazz_flight/proc/descend()
+	animate(src, pixel_z = 0, transform = matrix(), time = VAZZ_FLIGHT_DESCENT_TIME, easing = SINE_EASING | EASE_IN | EASE_OUT)
+	QDEL_IN(src, VAZZ_FLIGHT_DESCENT_TIME + 5 SECONDS) // failsafe: the landing normally deletes it first
+
+/// The blood-red magic circle (a pentagram in a ring) under the floating Vazz.
+/obj/effect/vazz_flight_circle
+	name = "кровавая пентаграмма"
+	icon = 'icons/effects/96x96.dmi'
+	icon_state = "rune_large"
+	layer = SIGIL_LAYER
+	pixel_x = -32 // the sprite is 3x3 tiles
+	pixel_y = -32
+	color = VAZZ_BLOOD_COLOR
+	alpha = 0
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/obj/effect/vazz_flight_circle/Initialize(mapload)
+	. = ..()
+	// BYOND turns a matrix along the shortest arc, so one full turn is four quarter turns. The circle fades in during the
+	// first quarter; on later turns that step only rotates, because the alpha is already reached.
+	var/quarter = VAZZ_FLIGHT_CIRCLE_TURN_TIME / 4
+	animate(src, alpha = VAZZ_FLIGHT_CIRCLE_ALPHA, transform = matrix(90, MATRIX_ROTATE), time = quarter, loop = -1)
+	animate(transform = matrix(180, MATRIX_ROTATE), time = quarter)
+	animate(transform = matrix(270, MATRIX_ROTATE), time = quarter)
+	animate(transform = matrix(360, MATRIX_ROTATE), time = quarter)
+
+/// Fades the circle out.
+/obj/effect/vazz_flight_circle/proc/vanish()
+	animate(src, alpha = 0, time = VAZZ_FLIGHT_DESCENT_TIME)
+	QDEL_IN(src, VAZZ_FLIGHT_DESCENT_TIME + 5 SECONDS) // failsafe: the landing normally deletes it first
+
+/**
+ * Starts the flight: the circle appears under Vazz, fades in and turns, and his double rises above it and hovers.
+ *
+ * The real mob is hidden and made non-solid for the whole flight (a dedicated trait source) and keeps its tile. If the
+ * flying state is missing from vazz.dmi nothing changes: Vazz stays visible and solid. The flight lasts until
+ * vazz_summon_animation_end(), which vazz_duo_cleanup() calls on every way out of the final phase.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_summon_animation_start()
+	if(summon_animation_active)
+		if(!summon_landing)
+			return
+		vazz_summon_animation_landed() // a flight that is still coming down is finished first
+	var/static/list/vazz_states
+	if(!vazz_states)
+		vazz_states = icon_states('icons/mob/lavaland/vazz.dmi')
+	if(!(VAZZ_FLIGHT_STATE in vazz_states))
+		return
+	var/turf/here = get_turf(src)
+	if(!here)
+		return
+	summon_animation_active = TRUE
+	summon_flight_serial++
+	summon_saved_alpha = alpha
+	summon_flight_circle = new /obj/effect/vazz_flight_circle(here)
+	var/obj/effect/vazz_flight/flight = new /obj/effect/vazz_flight(here)
+	flight.pixel_x = pixel_x
+	flight.pixel_y = pixel_y
+	flight.dir = dir
+	summon_flight_visual = flight
+	alpha = 0
+	ADD_TRAIT(src, TRAIT_UNDENSE, VAZZ_SUMMON_TRAIT)
+	RegisterSignal(src, COMSIG_MOVABLE_MOVED, PROC_REF(vazz_summon_flight_follow))
+
+/**
+ * Ends the flight: Vazz comes down, the circle fades, and then the visuals are removed and he is visible and solid again.
+ *
+ * Safe to call at any time, also when no flight is running or one is already coming down.
+ *
+ * Arguments:
+ * * instant - Skip the descent: for death and deletion, and when a leap that hides Vazz follows at once.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_summon_animation_end(instant = FALSE)
+	if(!summon_animation_active)
+		return
+	if(instant || QDELETED(src) || stat == DEAD || !summon_flight_visual)
+		vazz_summon_animation_landed()
+		return
+	if(summon_landing)
+		return
+	summon_landing = TRUE
+	summon_flight_visual.descend()
+	summon_flight_circle?.vanish()
+	// Nothing that would hide Vazz again (a leap) may start before he has landed.
+	if(busy_until < world.time + VAZZ_FLIGHT_DESCENT_TIME)
+		vazz_lock_state(VAZZ_FLIGHT_DESCENT_TIME, VAZZ_FLIGHT_DESCENT_TIME)
+	addtimer(CALLBACK(src, PROC_REF(vazz_summon_animation_landed), summon_flight_serial), VAZZ_FLIGHT_DESCENT_TIME)
+
+/// The flight is over: the visuals are removed and Vazz is visible, solid and hittable as before.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_summon_animation_landed(serial)
+	if(!summon_animation_active || (serial && serial != summon_flight_serial))
+		return
+	summon_animation_active = FALSE
+	summon_landing = FALSE
+	summon_flight_serial++
+	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
+	QDEL_NULL(summon_flight_visual)
+	QDEL_NULL(summon_flight_circle)
+	REMOVE_TRAIT(src, TRAIT_UNDENSE, VAZZ_SUMMON_TRAIT)
+	alpha = summon_saved_alpha
+
+/// The blink that keeps Vazz near the shadow can still move the real mob: the circle and his double move with it.
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_summon_flight_follow(atom/movable/source)
+	SIGNAL_HANDLER
+	var/turf/here = get_turf(src)
+	if(!here)
+		return
+	summon_flight_visual?.forceMove(here)
+	summon_flight_circle?.forceMove(here)
 
 // --------------------------------------------------------------------------
 // Patrol. While there is no target, Vazz explores the allowed areas. His GPS signal keeps moving (the internal GPS
@@ -4971,7 +5090,7 @@ Difficulty: Insane
 /**
  * The arena attack.
  *
- * Shield on, barrier ring, skulls on the inner edge, waves of blasters, projectiles and barrage fire (plus lightning): 12 waves in normal mode, 15 in hard mode. In normal mode there is one arena, after which the second phase starts; in hard mode the arena repeats, with VAZZ_ARENA_DOWNTIME after each one has finished. A participant who leaves the arena alive triggers a one-time retaliation (vazz_arena_escape_enrage).
+ * Shield on, barrier ring, skulls on the inner edge, waves of blasters, projectiles and barrage fire (plus lightning): 6 waves in normal mode, 8 in hard mode. In normal mode there is one arena, after which the second phase starts; in hard mode the arena repeats, with VAZZ_ARENA_DOWNTIME after each one has finished. A participant who leaves the arena alive triggers a one-time retaliation (vazz_arena_escape_enrage).
  *
  * Arguments:
  * * aim_target - The target the arena is built around.
@@ -4982,7 +5101,7 @@ Difficulty: Insane
 	var/turf/center = get_turf(aim_target)
 	if(!center || center.z != z)
 		return
-	// Normal mode: one arena (12 waves) — the turning point of the fight. Hard mode: 15 waves, repeating with a guaranteed downtime.
+	// Normal mode: one arena (6 waves) — the turning point of the fight. Hard mode: 8 waves, repeating with a guaranteed downtime.
 	var/waves = enraged ? VAZZ_ARENA_WAVES_ENRAGED : VAZZ_ARENA_WAVES_NORMAL
 	var/wave_period = vazz_time(VAZZ_ARENA_WAVE_PERIOD)
 	var/recovery = vazz_time(VAZZ_ARENA_RECOVERY)
@@ -5077,9 +5196,8 @@ Difficulty: Insane
 		vazz_speak(100)
 
 // --------------------------------------------------------------------------
-// Blood Jump and Blood Fall (outside the arena). The landing turf and orb positions are chosen once; while invisible and
+// Blood Leap (outside the arena). The landing turf and orb positions are chosen once; while invisible and
 // non-solid, Vazz launches white orbs that form a crossing beam web. He is not invulnerable during the flight.
-// The takeoff and landing poses use sprites that may not exist yet; vazz_pose() ignores missing icon states.
 // --------------------------------------------------------------------------
 
 /// A free turf for the landing: the target's own turf if possible, otherwise the nearest free turf within two cells. Never rock, lava, a chasm, space or an obstacle.
@@ -5193,9 +5311,9 @@ Difficulty: Insane
 				victim.throw_at(get_edge_target_turf(landing, get_dir(landing, victim) || pick(GLOB.alldirs)), VAZZ_LEAP_THROW_RANGE, 1.3, src)
 
 /**
- * Blood Jump and Blood Fall.
+ * Blood Leap.
  *
- * Vazz picks a landing turf and eight orb positions once. After the warning he jumps and disappears; white orbs travel to
+ * Vazz picks a landing turf and eight orb positions once. After the warning he disappears; white orbs travel to
  * those positions and connect into a crossing web of beams. The beam paths are fixed and telegraphed before they fire.
  * Vazz then lands with a compact impact. Never used during the arena.
  *
@@ -5240,7 +5358,6 @@ Difficulty: Insane
 	if(token != leap_token)
 		return
 	// Takeoff: Vazz disappears while the white orbs fly to their stored positions.
-	vazz_pose(VAZZ_POSE_BLOOD_JUMP, takeoff_time)
 	vazz_leap_hide(takeoff_time)
 	playsound(src, 'sound/effects/bamf.ogg', 100, TRUE)
 	vazz_leap_launch_orbs(takeoff_turf, orb_turfs, orb_travel, orb_travel + web_windup + 2 SECONDS)
@@ -5262,7 +5379,6 @@ Difficulty: Insane
 		return
 	forceMove(landing)
 	vazz_leap_show()
-	vazz_pose(VAZZ_POSE_BLOOD_FALL, VAZZ_LEAP_FALL_POSE_TIME)
 	vazz_leap_slam(landing)
 	leap_effects.Cut() // the marker and orbs expire by themselves
 
@@ -5277,7 +5393,7 @@ Difficulty: Insane
 // - all participants escape alive: Vazz restores 2000 health and may summon the shadow again after the retry cooldown.
 // A single escape never interrupts the fight while another participant remains.
 // While it runs, Shadow Bubblegum fights autonomously on its own attack cooldown. Vazz stays stationary and invulnerable,
-// supporting it with skull blasters, hounds and cross discharges; he does not use charge, teleport, arena or Blood Jump.
+// supporting it with skull blasters, hounds and cross discharges; he does not use charge, teleport, arena or Blood Leap.
 // --------------------------------------------------------------------------
 
 /// Marks the final attack as owed once health is low enough.
@@ -5322,7 +5438,8 @@ Difficulty: Insane
 	return TRUE
 
 /**
- * The transition into the final phase: a warning, the takeoff, the companion rising near the opponent, Vazz's return.
+ * The transition into the final phase: a warning during which Vazz rises above a blood circle, and the companion rising near the opponent.
+ * Vazz stays on his current turf throughout the summon; he floats above a blood circle (see vazz_summon_animation_start) until the final phase ends.
  *
  * final_active is set before the first sleep, so a second summon cannot start. Every step after a sleep checks
  * final_serial, which vazz_duo_cleanup() advances.
@@ -5364,33 +5481,30 @@ Difficulty: Insane
 	vazz_leap_abort()
 	vazz_clear_hounds()
 	vazz_clear_marks()
-	// Vazz stays in this position for the whole final phase; only his scripted summon/landing can relocate him.
+	// Vazz stays on this turf during the summon and the final phase; only the separate post-victory sequence relocates him.
 	if(!client)
 		vazz_lose_target()
 	walk(src, 0)
 	GLOB.move_manager.stop_looping(src)
-	vazz_lock_state(VAZZ_DUO_WARNING + VAZZ_DUO_SUMMON_TIME + VAZZ_DUO_RISE_TIME + VAZZ_DUO_RETURN_DELAY)
+	vazz_lock_state(VAZZ_DUO_WARNING + VAZZ_DUO_SUMMON_TIME + VAZZ_DUO_RISE_TIME + VAZZ_DUO_POSE_HOLD)
 	swat_suppressed_until = busy_until
 	addtimer(CALLBACK(src, PROC_REF(vazz_duo_tick), serial), VAZZ_DUO_TICK)
 
 	var/turf/opponent_turf = get_turf(opponent)
 	var/turf/summon_turf = vazz_pick_turf_around(opponent_turf, VAZZ_DUO_SUMMON_MIN_DISTANCE, VAZZ_DUO_SUMMON_MAX_DISTANCE, TRUE) || vazz_leap_landing_turf(opponent_turf) || get_turf(src)
 	face_atom(opponent)
+	vazz_summon_animation_start() // the circle forms and Vazz rises while the warning lasts; vazz_duo_cleanup() brings him down
 	visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] припадает к земле. Кровь вокруг начинает кипеть!"))
 	if(final_escapees[opponent.UID()])
 		to_chat(opponent, span_colossus("<b>Ты думал, сбежав от нас, ты действительно не будешь сражаться с моим другом? Как наивно...</b>"))
 	else
-		to_chat(opponent, span_colossus("<b>[pick("Мой друг уже почувствовал твоё присутствие. Не разочаруй его.", "Он долго ждал достойного противника. Покажи, что не зря привлёк его внимание.")]</b>"))
+		to_chat(opponent, span_colossus("<b>[pick("Он долго ждал достойного противника. Покажи, что не зря привлёк его внимание.")]</b>"))
 	playsound(src, 'sound/effects/meteorimpact.ogg', 100, TRUE)
 	vazz_blood_spike_ring()
 	SLEEP_CHECK_DEATH(src, VAZZ_DUO_WARNING)
 	if(serial != final_serial)
 		return
 
-	// The takeoff of the Blood Jump, without its orbs and beam web.
-	vazz_pose(VAZZ_POSE_BLOOD_JUMP, VAZZ_LEAP_TAKEOFF_TIME)
-	vazz_leap_hide(VAZZ_LEAP_TAKEOFF_TIME)
-	playsound(src, 'sound/effects/bamf.ogg', 100, TRUE)
 	leap_effects = list(new /obj/effect/temp_visual/dragon_swoop/vazz_landing(summon_turf, VAZZ_DUO_SUMMON_TIME))
 	// Blood wells up where the companion will rise: the omen, and the first pools for its blood attacks.
 	for(var/turf/pool_turf in RANGE_TURFS(1, summon_turf))
@@ -5407,11 +5521,9 @@ Difficulty: Insane
 		return
 	final_companion = companion
 	companion.shadow_rise(VAZZ_DUO_RISE_TIME)
-	vazz_duo_say("Ты достойный соперник, мой друг желает боя!")
 	for(var/mob/living/player as anything in vazz_clients_near(summon_turf, VAZZ_COMBAT_RADIUS))
 		shake_camera(player, 4, 3)
 		to_chat(player, span_userdanger("Из лужи крови поднимается тень Бубльгума!"))
-	vazz_duo_say("МОЙ ДРУГ ПОЗВАЛ МЕНЯ... ТВОЯ КРОВЬ БУДЕТ МОЕЙ!") // The shadow's own greeting.
 	SLEEP_CHECK_DEATH(src, VAZZ_DUO_RISE_TIME)
 	if(serial != final_serial)
 		return
@@ -5421,13 +5533,14 @@ Difficulty: Insane
 	var/mob/living/first_target = vazz_duo_pick_shadow_target(active_participants)
 	companion.shadow_wake(first_target || opponent)
 	final_companion_awake = TRUE
-	SLEEP_CHECK_DEATH(src, VAZZ_DUO_RETURN_DELAY)
+	SLEEP_CHECK_DEATH(src, VAZZ_DUO_POSE_HOLD)
 	if(serial != final_serial)
 		return
-	vazz_duo_land(get_turf(first_target || opponent))
+	// The flight continues for as long as the shadow lives. vazz_duo_tick() detects its death and routes through
+	// vazz_duo_companion_lost() -> vazz_duo_cleanup(), which brings Vazz down at the moment his invulnerability ends.
 	final_next_vazz_attack_at = world.time + VAZZ_DUO_VAZZ_ATTACK_GAP
 
-/// Vazz comes down a few tiles from near. Unlike the Blood Fall, this landing harms no one.
+/// After victory, Vazz reappears near the battle area. This landing does not harm anyone.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_duo_land(turf/near)
 	if(near && near.z == z)
 		var/turf/landing = vazz_pick_turf_around(near, VAZZ_DUO_SUMMON_MIN_DISTANCE, VAZZ_DUO_SUMMON_MAX_DISTANCE, TRUE) || vazz_leap_landing_turf(near)
@@ -5436,7 +5549,6 @@ Difficulty: Insane
 	vazz_leap_abort() // Visible and solid again; final_active still protects Vazz from damage and movement.
 	walk(src, 0)
 	GLOB.move_manager.stop_looping(src)
-	vazz_pose(VAZZ_POSE_BLOOD_FALL, VAZZ_LEAP_FALL_POSE_TIME)
 	vazz_tremor()
 
 /// Returns the participants who are still actively fighting; escaped and defeated players are removed from the roster.
@@ -5673,7 +5785,7 @@ Difficulty: Insane
 		defeated_victims += victim
 	final_available = FALSE
 	final_pending = FALSE
-	vazz_duo_cleanup()
+	vazz_duo_cleanup(TRUE) // an instant landing: Vazz hides for the leap that follows
 	vazz_lose_target()
 	visible_message(span_boldwarning("[DECLENT_RU_CAP(src, NOMINATIVE)] вскидывает руку. Бой окончен, тень уходит в кровь."))
 	for(var/mob/living/defeated_victim as anything in defeated_victims)
@@ -5687,7 +5799,7 @@ Difficulty: Insane
 	var/heal = min(VAZZ_FINAL_VICTORY_HEAL, maxHealth - health)
 	if(heal > 0)
 		adjustHealth(-heal)
-	vazz_lock_state(VAZZ_LEAP_TAKEOFF_TIME + VAZZ_LEAP_FALL_POSE_TIME)
+	vazz_lock_state(VAZZ_DUO_VICTORY_LOCK_TIME)
 	INVOKE_ASYNC(src, PROC_REF(vazz_duo_victory_landing), battle_turf)
 
 /// Normal mode: the defeated player is moved to a station beacon, like the bodies Vazz rescues (and, as there, not an Ash Walker).
@@ -5713,10 +5825,9 @@ Difficulty: Insane
 	playsound(destination, 'sound/weapons/resonator_blast.ogg', 50, TRUE)
 	to_chat(victim, span_userdanger("Вазз вышвыривает вас с поля боя."))
 
-/// The leap that ends the fight: the takeoff and fall of the Blood Jump, with no damage.
+/// Vazz leaves and returns near the defeated participants, without dealing damage.
 /mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_duo_victory_landing(turf/battle_turf)
 	var/token = ++leap_token
-	vazz_pose(VAZZ_POSE_BLOOD_JUMP, VAZZ_LEAP_TAKEOFF_TIME)
 	vazz_leap_hide(VAZZ_LEAP_TAKEOFF_TIME)
 	playsound(src, 'sound/effects/bamf.ogg', 100, TRUE)
 	SLEEP_CHECK_DEATH(src, VAZZ_LEAP_TAKEOFF_TIME)
@@ -5746,9 +5857,12 @@ Difficulty: Insane
 /**
  * Ends the running final phase and removes everything temporary: the companion, skulls, projectiles and hounds.
  *
- * Safe to call at any time, including on death and deletion. It does not spend the attack.
+ * Safe to call at any time, including on death and deletion. It does not spend the attack. It also ends the flight.
+ *
+ * Arguments:
+ * * instant_flight - Skip the smooth descent (death, deletion, or a leap that hides Vazz right after).
  */
-/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_duo_cleanup()
+/mob/living/simple_animal/hostile/megafauna/vazz/proc/vazz_duo_cleanup(instant_flight = FALSE)
 	if(!final_active)
 		return
 	final_active = FALSE
@@ -5778,6 +5892,7 @@ Difficulty: Insane
 	vazz_pose_clear()
 	if(world.time < busy_until)
 		vazz_lock_state(1 SECONDS, 1 SECONDS)
+	vazz_summon_animation_end(instant_flight) // after the lock above, which it may extend for the descent
 
 #undef VAZZ_FINAL_HEALTH_FRACTION
 #undef VAZZ_FINAL_VICTORY_HEAL
@@ -5785,7 +5900,8 @@ Difficulty: Insane
 #undef VAZZ_DUO_WARNING
 #undef VAZZ_DUO_SUMMON_TIME
 #undef VAZZ_DUO_RISE_TIME
-#undef VAZZ_DUO_RETURN_DELAY
+#undef VAZZ_DUO_POSE_HOLD
+#undef VAZZ_DUO_VICTORY_LOCK_TIME
 #undef VAZZ_DUO_VAZZ_ATTACK_GAP
 #undef VAZZ_DUO_FOLLOW_DISTANCE
 #undef VAZZ_DUO_SUMMON_MIN_DISTANCE
@@ -5797,8 +5913,14 @@ Difficulty: Insane
 #undef VAZZ_ATTACK_BLOOD_LEAP
 #undef VAZZ_BOLT_MIN_FLIGHT
 #undef VAZZ_BOLT_SPOT_CANDIDATES
-#undef VAZZ_POSE_BLOOD_JUMP
-#undef VAZZ_POSE_BLOOD_FALL
+#undef VAZZ_FLIGHT_STATE
+#undef VAZZ_FLIGHT_HEIGHT
+#undef VAZZ_FLIGHT_STEP_TIME
+#undef VAZZ_FLIGHT_BOB
+#undef VAZZ_FLIGHT_SWAY
+#undef VAZZ_FLIGHT_CIRCLE_TURN_TIME
+#undef VAZZ_FLIGHT_CIRCLE_ALPHA
+#undef VAZZ_FLIGHT_DESCENT_TIME
 #undef VAZZ_LEAP_COOLDOWN
 #undef VAZZ_LEAP_CHANCE
 #undef VAZZ_LEAP_MIN_DISTANCE
@@ -5810,12 +5932,12 @@ Difficulty: Insane
 #undef VAZZ_LEAP_WEB_DAMAGE
 #undef VAZZ_LEAP_WEB_COLOR
 #undef VAZZ_LEAP_TAKEOFF_TIME
-#undef VAZZ_LEAP_FALL_POSE_TIME
 #undef VAZZ_LEAP_RECOVERY
 #undef VAZZ_LEAP_CORE_RADIUS
 #undef VAZZ_LEAP_CORE_DAMAGE
 #undef VAZZ_LEAP_THROW_RANGE
 #undef VAZZ_LEAP_TRAIT
+#undef VAZZ_SUMMON_TRAIT
 #undef VAZZ_ATTACK_CHARGE
 #undef VAZZ_ATTACK_CROSS
 #undef VAZZ_ATTACK_SHOT
