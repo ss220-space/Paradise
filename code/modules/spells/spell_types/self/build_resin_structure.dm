@@ -138,7 +138,7 @@
 		user.balloon_alert(user, "недостаточно плазмы!")
 		return FALSE
 
-	if(user.incapacitated())
+	if(user.incapacitated)
 		user.balloon_alert(user, "невозможно!")
 		return FALSE
 
