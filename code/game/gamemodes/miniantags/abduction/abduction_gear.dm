@@ -429,6 +429,7 @@
 /obj/item/paper/abductor
 	name = "Dissection Guide"
 	icon_state = "alienpaper_words"
+	color = "#4CC7E0"
 	default_raw_text = "<b>Dissection for Dummies</b><br> \
 	<br> \
 	1. Добудьте свежий образец.<br> \

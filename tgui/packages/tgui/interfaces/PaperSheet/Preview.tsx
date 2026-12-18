@@ -333,6 +333,12 @@ export class PreviewView extends Component<PreviewViewProps> {
       .replace(/\[ussplogo\]/gi, '[logo:ussplogo.png]')
       .replace(/\[solgov\]/gi, '[logo:solgovlogo.png]')
       .replace(/\[field\]/gi, '[__________]')
+      .replace(/\[fieldbig\]/gi, '[_______________]')
+      .replace(/\[fieldname\]/gi, '[______________________________]')
+      .replace(
+        /\[fieldarea\]/gi,
+        '[_______________________________________________________]',
+      )
       .replace(/<small>\*/gi, '<small>&#42;')
       .replace(/<br>\*/gi, '<br>&#42;');
   };

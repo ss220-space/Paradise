@@ -675,9 +675,13 @@
 	input_text = replacetext(input_text, "\[time\]", station_time_timestamp())
 	input_text = replacetext(input_text, "\[date\]", GLOB.current_date_string)
 	input_text = replacetext(input_text, "\[station\]", sanitize(station_name()))
-	input_text = replacetext(input_text, "\[field\]", "\[__________\]")
 	input_text = replacetext(input_text, "\[gender\]", "[user_mob ? user_mob.gender : "neuter"]")
 	input_text = replacetext(input_text, "\[species\]", "[user_mob?.dna?.species ? user_mob.dna.species : UNKNOWN_STATUS_RUS]")
+
+	input_text = replacetext(input_text, "\[field\]", "\[__________\]")
+	input_text = replacetext(input_text, "\[fieldbig\]", "\[_______________\]")
+	input_text = replacetext(input_text, "\[fieldname\]", "\[______________________________\]")
+	input_text = replacetext(input_text, "\[fieldarea\]", "\[_______________________________________________________\]")
 
 	input_text = replacetext(input_text, "\[h1\]", "<h1>")
 	input_text = replacetext(input_text, "\[/h1\]", "</h1>")
