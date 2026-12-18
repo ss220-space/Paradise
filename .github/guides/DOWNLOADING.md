@@ -48,17 +48,19 @@ If you see any errors or warnings,
 something has gone wrong - possibly a corrupt download or the files extracted wrong,
 or a code issue on the main repo. Feel free to ask on Discord.
 
-Once that's done, open up the config folder.
-Firstly, you will want to copy everything from the example folder into the regular config folder.
-EG: Move `config/example/config.txt` to `config/config.txt`, and do the same for all the other files.
-You'll want to edit `config.txt` to set your server location,
+Once that's done, open up the config folder. It works as is for a local test server.
+The server reads `config/config.txt`, which includes the other files; its last line includes `config/overrides.txt`.
+Put your own settings and secrets in `config/overrides.txt` (git ignores it): a key set there wins over the tracked files.
+Set `SERVER` there to your server location,
 so that all your players don't get disconnected at the end of each round.
+Files the game reads whole, such as `motd.txt` or `jobs.txt`, are not settings: to change one for your server only,
+put your copy beside it as `<name>.local.txt` (`config/motd.local.txt`; git ignores these too), and the game reads it instead.
 It's recommended you don't turn on the gamemodes with probability 0,
 as they have various issues and aren't currently being tested,
 so they may have unknown and bizarre bugs.
 
-You'll also want to edit admins.txt to remove the default admins and add your own.
 If you are connecting from localhost to your own test server, you should automatically be admin.
+Admins otherwise come from the database; `admins.txt` is read only while `ADMIN_LEGACY_SYSTEM` is set or the database is unreachable.
 "Host" is the highest level of access, and the other recommended admin levels for now are
 "Game Admin" and "Moderator". The format is:
 
@@ -105,5 +107,5 @@ When you have done this, you'll need to recompile the code, but then it should w
 
 The SQL backend is required for storing character saves, preferences, administrative data, and many other things.
 We recommend running a database if your server is going to be used as more than just a local test server.
-Your SQL server details go in `config/dbconfig.txt`,
+Your SQL server details go in `config/overrides.txt` (`SQL_ENABLED`, `ADDRESS`, `PORT`, `FEEDBACK_DATABASE`, `FEEDBACK_LOGIN`, `FEEDBACK_PASSWORD`; see `config/dbconfig.txt`),
 and the SQL schema is in `SQL/paradise_schema.sql`.
