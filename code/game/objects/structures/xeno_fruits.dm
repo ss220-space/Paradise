@@ -83,10 +83,10 @@
 		return pick_up(user)
 	return ..()
 
-/obj/structure/alien/fruit/MouseDrop(atom/over, src_location, over_location, src_control, over_control, params)
-	if(!isliving(over) || !isalien(over) || !Adjacent(over))
-		return ..()
-	var/mob/living/living_over = over
+/obj/structure/alien/fruit/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
+	if(!isliving(over_object) || !isalien(over_object) || !Adjacent(over_object))
+		return
+	var/mob/living/living_over = over_object
 	return pick_up(living_over)
 
 /obj/structure/alien/fruit/proc/pick_up(mob/living/user)
@@ -237,7 +237,7 @@
 	var/mob/living/living_user = user
 	feed(living_user, living_user)
 
-/obj/item/xeno_fruit/attack(mob/living/target, mob/living/user, params)
+/obj/item/xeno_fruit/attack(mob/living/target, mob/living/user, list/modifiers, def_zone, skip_attack_anim = FALSE)
 	if(!isalien(user))
 		return ..()
 	if(!isalien(user))

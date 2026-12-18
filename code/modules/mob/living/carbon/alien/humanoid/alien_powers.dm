@@ -122,7 +122,7 @@
 	if(!queen)
 		return
 	var/mutable_appearance/shriek = mutable_appearance('icons/effects/64x64.dmi', "shriek_waves", FLOAT_LAYER)
-	shriek.pixel_x = 12
+	shriek.pixel_x = 8
 	queen.shriek_wave_overlay = shriek
 	queen.add_overlay(shriek)
 	addtimer(CALLBACK(src, PROC_REF(cleanup_shriek_wave), queen), 2.5 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)

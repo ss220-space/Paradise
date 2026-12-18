@@ -36,7 +36,6 @@
 	. = ..()
 	. += list(
 		/obj/item/organ/internal/xenos/plasmavessel/drone,
-		/obj/item/organ/internal/xenos/acidgland,
 		/obj/item/organ/internal/xenos/resinspinner,
 	)
 
@@ -72,6 +71,5 @@
 		/obj/item/organ/internal/xenos/hivenode,
 		/obj/item/organ/internal/ears,
 		/obj/item/organ/internal/xenos/plasmavessel/drone/resin_drone,
-		/obj/item/organ/internal/xenos/acidgland,
 		/obj/item/organ/internal/xenos/resinspinner,
 	)

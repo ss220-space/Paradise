@@ -40,7 +40,6 @@
 	. = ..()
 	. += list(
 		/obj/item/organ/internal/xenos/plasmavessel/queen,
-		/obj/item/organ/internal/xenos/acidgland/queen,
 		/obj/item/organ/internal/xenos/eggsac,
 		/obj/item/organ/internal/xenos/resinspinner,
 		/obj/item/organ/internal/xenos/neurotoxin

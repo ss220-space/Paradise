@@ -103,10 +103,10 @@
 			return I.w_class <= WEIGHT_CLASS_SMALL || (I.slot_flags_2 & ITEM_FLAG_POCKET_LARGE)
 
 		if(ITEM_SLOT_HANDCUFFED)
-			return !handcuffed && (I.slot_flags & ITEM_SLOT_HANDCUFFED)
+			return FALSE
 
 		if(ITEM_SLOT_LEGCUFFED)
-			return !legcuffed && (I.slot_flags & ITEM_SLOT_LEGCUFFED)
+			return FALSE
 
 /mob/living/carbon/alien/humanoid/get_item_by_slot(slot_flag)
 	switch(slot_flag)

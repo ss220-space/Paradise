@@ -4422,7 +4422,6 @@
 #include "code\modules\spells\spell_types\touch\_touch.dm"
 #include "code\modules\spells\spell_types\touch\banana_touch.dm"
 #include "code\modules\spells\spell_types\touch\cluwne.dm"
-#include "code\modules\spells\spell_types\touch\corrosive_acid_spit.dm"
 #include "code\modules\spells\spell_types\touch\disintergate.dm"
 #include "code\modules\spells\spell_types\touch\fake_disintegrate.dm"
 #include "code\modules\spells\spell_types\touch\flesh_to_stone.dm"

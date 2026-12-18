@@ -34,7 +34,6 @@
 	. = ..()
 	. += list(
 		/obj/item/organ/internal/xenos/plasmavessel/sentinel,
-		/obj/item/organ/internal/xenos/acidgland/sentinel,
 		/obj/item/organ/internal/xenos/neurotoxin/sentinel
 	)
 
@@ -101,7 +100,6 @@
 	. = ..()
 	. += list(
 		/obj/item/organ/internal/xenos/plasmavessel/praetorian,
-		/obj/item/organ/internal/xenos/acidgland/praetorian,
 		/obj/item/organ/internal/xenos/neurotoxin
 	)
 
