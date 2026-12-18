@@ -9,10 +9,6 @@
 #define ALIEN_RESIN_BURN_MOD 2
 #define ALIEN_RESIN_BRUTE_MOD 0.25
 
-#define RESIN_CORNER_COUNTERCLOCKWISE 1
-#define RESIN_CORNER_DIAGONAL 2
-#define RESIN_CORNER_CLOCKWISE 4
-
 /obj/structure/alien
 	icon = 'icons/mob/alien.dmi'
 	max_integrity = 100
@@ -114,7 +110,7 @@
 		if(istype(neighbour, /obj/structure/alien/resin/door) && !(direction in GLOB.cardinal))
 			continue
 		smoothing_dirs += direction
-	wall_connections = corner_states(smoothing_dirs)
+	wall_connections = dirs_to_corner_states(smoothing_dirs)
 
 /obj/structure/alien/resin/update_icon_state()
 	. = ..()
@@ -128,26 +124,6 @@
 		return
 	for(var/i in 1 to 4)
 		. += image(icon = icon, icon_state = "[walltype][wall_connections[i]]", dir = 1 << (i - 1))
-
-/**
- * Converts a list of directions into the four per-corner states (NW, SE, NE, SW),
- * each a "0".."7" string, used by the CM-SS13 wall corner sprites.
- */
-/proc/corner_states(list/dirs)
-	if(!islist(dirs))
-		return
-	var/list/ret = list(NORTHWEST, SOUTHEAST, NORTHEAST, SOUTHWEST)
-	for(var/i in 1 to length(ret))
-		var/corner_dir = ret[i]
-		var/state = 0
-		if(corner_dir in dirs)
-			state |= RESIN_CORNER_DIAGONAL
-		if(turn(corner_dir, 45) in dirs)
-			state |= RESIN_CORNER_COUNTERCLOCKWISE
-		if(turn(corner_dir, -45) in dirs)
-			state |= RESIN_CORNER_CLOCKWISE
-		ret[i] = "[state]"
-	return ret
 
 /obj/structure/alien/resin/wall
 	name = "resin wall"
@@ -727,7 +703,3 @@
 
 #undef ALIEN_RESIN_BURN_MOD
 #undef ALIEN_RESIN_BRUTE_MOD
-
-#undef RESIN_CORNER_COUNTERCLOCKWISE
-#undef RESIN_CORNER_DIAGONAL
-#undef RESIN_CORNER_CLOCKWISE

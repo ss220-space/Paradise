@@ -13,7 +13,6 @@
 
 /datum/status_effect/xeno_off_resin
 	id = "xeno_off_resin"
-	duration = STATUS_EFFECT_PERMANENT
 	tick_interval = -1
 	alert_type = /atom/movable/screen/alert/status_effect/xeno_off_resin
 
@@ -37,7 +36,6 @@
 /datum/status_effect/xeno_fruit_heal
 	id = "xeno_fruit_heal"
 	duration = 8 SECONDS
-	tick_interval = 1 SECONDS
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/xeno_fruit_heal
 
@@ -55,7 +53,6 @@
 /datum/status_effect/xeno_fruit_plasma
 	id = "xeno_fruit_plasma"
 	duration = 10 SECONDS
-	tick_interval = 1 SECONDS
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/xeno_fruit_plasma
 

@@ -8,8 +8,6 @@
 	desc = "Пульсирующий смоляной плод, растущий на траве улья."
 	icon = 'icons/mob/xeno/fruits.dmi'
 	icon_state = "fruit_greater_immature"
-	density = FALSE
-	opacity = FALSE
 	anchored = TRUE
 	max_integrity = 50
 	layer = ABOVE_OBJ_LAYER
@@ -116,9 +114,6 @@
 
 /obj/structure/alien/fruit/heal
 	name = "heal fruit"
-	mature_time = 40 SECONDS
-	immature_icon_state = "fruit_greater_immature"
-	mature_icon_state = "fruit_greater"
 	effect_type = /datum/status_effect/xeno_fruit_heal
 	item_type = /obj/item/xeno_fruit/heal
 
@@ -152,7 +147,6 @@
 
 /obj/structure/alien/fruit/protection
 	name = "protection fruit"
-	mature_time = 40 SECONDS
 	immature_icon_state = "fruit_unstable_immature"
 	mature_icon_state = "fruit_unstable"
 	effect_type = /datum/status_effect/xeno_fruit_protection
@@ -272,7 +266,6 @@
 
 /obj/item/xeno_fruit/heal
 	name = "heal fruit"
-	icon_state = "fruit_greater_item"
 	effect_type = /datum/status_effect/xeno_fruit_heal
 
 /obj/item/xeno_fruit/heal/get_ru_names()
@@ -338,7 +331,6 @@
 	name = "Посадить смоляной плод (100)"
 	desc = "Посадить смоляной плод на траве улья. Максимум 6 растущих плодов."
 	button_icon_state = "gardener_plant"
-	background_icon_state = "bg_alien"
 	check_flags = AB_CHECK_CONSCIOUS
 
 /datum/action/innate/alien/plant_resin_fruit/Activate()

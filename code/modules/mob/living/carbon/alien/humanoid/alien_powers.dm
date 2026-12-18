@@ -107,7 +107,6 @@
 	desc = "Издать пронзительный крик, ослабляющий и замедляющий врагов вокруг."
 	background_icon_state = "bg_alien"
 	aoe_radius = 8
-	cooldown_time = 60 SECONDS
 	sound = 'sound/creatures/alien/alien_queen_screech.ogg'
 	targeting_type = /datum/aoe_targeting/living_non_alien
 	var/plasma_cost = 250
@@ -298,7 +297,6 @@
 	name = "Феромоны королевы"
 	desc = "Выберите феромоны для улья или прекратите их выделение."
 	button_icon_state = "emit_pheromones"
-	background_icon_state = "bg_alien"
 	check_flags = AB_CHECK_CONSCIOUS
 
 /datum/action/innate/alien/queen_pheromones/Activate()
