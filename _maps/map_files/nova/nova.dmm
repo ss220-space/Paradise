@@ -1638,9 +1638,7 @@
 /area/station/maintenance/solars/starboard)
 "anD" = (
 /obj/structure/table/wood,
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/item/paper_bin{
 	pixel_y = 7
 	},
@@ -11898,13 +11896,11 @@
 /turf/simulated/floor/plasteel,
 /area/station/science/xenobiology)
 "bXt" = (
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/noticeboard{
-	pixel_y = 32
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/item/radio/intercom/directional/west,
 /turf/simulated/floor/wood,
 /area/station/medical/psych)
@@ -16465,7 +16461,7 @@
 /turf/simulated/floor/plating,
 /area/station/maintenance/livingcomplex)
 "cLL" = (
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/plasteel,
 /area/station/cargo/sorting)
@@ -17921,9 +17917,7 @@
 	},
 /area/station/command/bridge)
 "cYE" = (
-/obj/structure/noticeboard{
-	pixel_x = 32
-	},
+/obj/structure/noticeboard/directional/east,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -26136,7 +26130,7 @@
 "ezm" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light_construct,
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "grimy"
 	},
@@ -36492,8 +36486,10 @@
 /area/station/maintenance/tourist)
 "grc" = (
 /obj/structure/table/wood,
-/obj/item/stack/tape_roll,
 /obj/structure/extinguisher_cabinet/directional/west,
+/obj/item/paper_bin/construction,
+/obj/item/pen,
+/obj/item/stack/tape_roll,
 /turf/simulated/floor/wood,
 /area/station/service/library)
 "grk" = (
@@ -91400,7 +91396,7 @@
 "pHS" = (
 /obj/machinery/power/apc/directional/north,
 /obj/structure/cable,
-/obj/structure/filingcabinet/filingcabinet,
+/obj/structure/filingcabinet/white,
 /turf/simulated/floor/plasteel{
 	icon_state = "dark"
 	},
@@ -101877,9 +101873,7 @@
 /turf/simulated/floor/plasteel,
 /area/station/hallway/spacebridge/somsec)
 "rvq" = (
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/item/paper_bin{
 	pixel_y = 6
 	},
@@ -103652,9 +103646,7 @@
 	pixel_y = -6
 	},
 /obj/machinery/pdapainter,
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/machinery/light{
 	dir = 1;
 	in_use = 1
@@ -104580,9 +104572,7 @@
 /turf/simulated/wall,
 /area/station/commons/cabin/one)
 "rSC" = (
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/item/twohanded/required/kirbyplants,
 /turf/simulated/floor/wood,
 /area/station/security/detectives_office)
@@ -108474,6 +108464,8 @@
 	dir = 4
 	},
 /obj/structure/cable,
+/obj/item/paper_bin/carbon,
+/obj/item/pen/fountain,
 /turf/simulated/floor/carpet/royalblack,
 /area/station/command/meeting_room)
 "sAY" = (
@@ -117205,15 +117197,16 @@
 /area/station/engineering/mechanic_workshop/hangar)
 "tZy" = (
 /obj/structure/table,
-/obj/item/stamp/granted{
-	pixel_x = 3;
-	pixel_y = -4
-	},
+/obj/item/radio/intercom/directional/north,
+/obj/item/paper_bin/carbon,
 /obj/item/stamp/denied{
 	pixel_x = -4;
 	pixel_y = 4
 	},
-/obj/item/radio/intercom/directional/north,
+/obj/item/stamp/granted{
+	pixel_x = 3;
+	pixel_y = -4
+	},
 /turf/simulated/floor/plasteel{
 	dir = 1;
 	icon_state = "brown"
@@ -122669,9 +122662,7 @@
 /area/station/hallway/primary/central/ne)
 "uWT" = (
 /obj/structure/filingcabinet,
-/obj/structure/noticeboard{
-	pixel_y = 30
-	},
+/obj/structure/noticeboard/directional/north,
 /obj/machinery/camera{
 	c_tag = "NT Representative's Office"
 	},
@@ -137985,9 +137976,7 @@
 /obj/item/reagent_containers/cup/glass/bottle/wine{
 	pixel_x = 9
 	},
-/obj/structure/noticeboard{
-	pixel_y = -30
-	},
+/obj/structure/noticeboard/directional/south,
 /obj/machinery/camera{
 	c_tag = "Bar";
 	dir = 1
