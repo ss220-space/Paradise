@@ -119,6 +119,7 @@
 		if(hand_owner)
 			to_chat(hand_owner, drop_message)
 		reset_spell_cooldown()
+		should_go_on_cooldown = TRUE
 	else
 		StartCooldown()
 		build_all_button_icons()
@@ -216,15 +217,14 @@
 
 	SEND_SIGNAL(src, COMSIG_SPELL_TOUCH_HAND_HIT, victim, caster, hand)
 
-//	var/mob/mob_victim = victim
-//	No antimagic yet
-//	if(istype(mob_victim) && mob_victim.can_block_magic(antimagic_flags))
-//		on_antimagic_triggered(hand, victim, caster)
+	var/mob/mob_victim = victim
+	if(istype(mob_victim) && mob_victim.can_block_magic(antimagic_flags))
+		on_antimagic_triggered(hand, victim, caster)
 
 	if(!cast_on_hand_hit(hand, victim, caster))
 		return NONE
 
-	add_attack_logs(caster, victim, "cast the touch spell [name] on", hand)
+	add_attack_logs(caster, victim, "cast the touch spell [english_name || name] on", hand)
 	INVOKE_ASYNC(src, PROC_REF(spell_feedback), caster)
 	caster.do_attack_animation(victim)
 	caster.changeNext_move(CLICK_CD_MELEE)
@@ -246,7 +246,7 @@
 	switch(secondary_result)
 		// Continue will remove the hand here and stop
 		if(SECONDARY_ATTACK_CONTINUE_CHAIN)
-			add_attack_logs(caster, victim, "cast the touch spell [name] on", hand, "(secondary / alt cast)")
+			add_attack_logs(caster, victim, "cast the touch spell [english_name || name] on", hand, "(secondary / alt cast)")
 			INVOKE_ASYNC(src, PROC_REF(spell_feedback), caster)
 			caster.do_attack_animation(victim)
 			caster.changeNext_move(CLICK_CD_MELEE)
@@ -308,8 +308,8 @@
 /**
  * Called whenever our spell is cast, but blocked by antimagic.
  */
-/*/datum/action/cooldown/spell/touch/proc/on_antimagic_triggered(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster)
-	return*/
+/datum/action/cooldown/spell/touch/proc/on_antimagic_triggered(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster)
+	return
 
 /**
  * ## Touch attack item
@@ -323,7 +323,7 @@
  */
 
 /obj/item/melee/touch_attack
-	name = "\improper outstretched hand"
+	name = "outstretched hand"
 	desc = "High Five?"
 	item_state = "lgloves"
 	w_class = WEIGHT_CLASS_HUGE

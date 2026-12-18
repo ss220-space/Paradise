@@ -22,6 +22,8 @@
 	speak_chance = 1
 	turns_per_move = 5
 	nightvision = 10
+	maxbodytemp = 323
+	minbodytemp = 223
 	maxHealth = 10
 	health = 10
 	blood_volume = BLOOD_VOLUME_SURVIVE
@@ -33,7 +35,7 @@
 	ventcrawler_trait = TRAIT_VENTCRAWLER_ALWAYS
 	pass_flags = PASSTABLE | PASSGRILLE | PASSMOB
 	mob_size = MOB_SIZE_TINY
-	atmos_requirements = list("min_oxy" = 16, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 16, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 1, "min_co2" = 0, "max_co2" = 5, "min_n2" = 0, "max_n2" = 0)
 	can_hide = 1
 	holder_type = /obj/item/holder/frog
 	can_collar = 1
@@ -46,13 +48,6 @@
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
 	add_traits(list(TRAIT_NODROWN, TRAIT_SWIMMER), INNATE_TRAIT)
-
-/mob/living/simple_animal/frog/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 323, \
-		minbodytemp = 223, \
-	)
 
 /mob/living/simple_animal/frog/attack_hand(mob/living/carbon/human/M)
 	if(M.a_intent == INTENT_HELP)
@@ -77,7 +72,7 @@
 	icon_dead = "rare_frog_dead"
 	icon_resting = "rare_frog"
 	var/toxin_per_touch = 2.5
-	var/toxin_type = "toxin"
+	var/toxin_type = /datum/reagent/toxin
 	gold_core_spawnable = HOSTILE_SPAWN
 	holder_type = /obj/item/holder/frog/toxic
 
@@ -145,7 +140,9 @@
 /mob/living/simple_animal/frog/scream/mapper
 	name = "Лягушка"
 	real_name = "Маппер"
-	atmos_requirements = list("min_oxy"=0,"max_oxy"=0,"min_tox"=0,"max_tox"=0,"min_co2"=0,"max_co2"=0,"min_n2"=0,"max_n2"=0)
+	atmos_requirements = null
+	maxbodytemp = 1000
+	unsuitable_cold_damage = 0
 	butcher_results = list(/obj/item/areaeditor/blueprints=1)
 	damage_coeff = list(BRUTE = 0, FIRE = 0, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
 	death_sound = 'sound/creatures/mapper_death.ogg'
@@ -162,9 +159,3 @@
 	. = ..()
 	AddComponent(/datum/component/squeak, squeak_sound, 50, extrarange = SILENCED_SOUND_EXTRARANGE) //as quiet as a frog or whatever
 
-/mob/living/simple_animal/frog/scream/mapper/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1000, \
-		cold_damage = 0, \
-	)

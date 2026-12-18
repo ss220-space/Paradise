@@ -10,6 +10,10 @@
 	armour_penetration = 100
 	ricochet_chance = 0
 	flag = "magic"
+	/// determines what type of antimagic can block the spell projectile
+	var/antimagic_flags = MAGIC_RESISTANCE
+	/// determines the drain cost on the antimagic item
+	var/antimagic_charge_cost = 1
 
 /obj/projectile/magic/get_ru_names()
 	return alist(
@@ -21,7 +25,27 @@
 		PREPOSITIONAL = "разряде пустоты",
 	)
 
+/obj/projectile/magic/prehit(atom/target)
+	. = ..()
 
+	if(isliving(target))
+		var/mob/living/victim = target
+		if(victim.can_block_magic(antimagic_flags, antimagic_charge_cost))
+			visible_message(span_warning("[src] fizzles on contact with [victim]!"))
+			prehit_cancelled = TRUE
+			qdel(src)
+			return
+/*
+	if(istype(target, /obj/machinery/hydroponics))
+		var/obj/machinery/hydroponics/plant_tray = target
+		if(!plant_tray.myseed)
+			return
+
+		if(plant_tray.myseed.get_gene(/datum/plant_gene/trait/anti_magic))
+			visible_message(span_warning("[src] fizzles on contact with [plant_tray]!"))
+			qdel(src)
+			return
+*/
 /// Gives magic projectiles an area of effect radius that will bump into any nearby mobs
 /obj/projectile/magic/aoe
 
@@ -346,7 +370,16 @@
 	. = ..()
 	wabbajack(change)
 
-/proc/wabbajack(mob/living/M)
+/**
+ * Turns a living mob into a random new mob and deletes the old one.
+ *
+ * Arguments:
+ * * M - the mob to transform
+ * * forced_outcome - the outcome to take instead of a random one ("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК" or "ЖИВОТНОЕ"), for tests
+ *
+ * Returns the new mob, or null when the mob can't be transformed.
+ */
+/proc/wabbajack(mob/living/M, forced_outcome)
 	if(istype(M) && M.stat == DEAD || HAS_TRAIT(M, TRAIT_NO_TRANSFORM))
 		return
 
@@ -378,7 +411,7 @@
 	var/briefing_msg
 	var/is_new_mind = FALSE
 
-	var/randomize = pick("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК", "ЖИВОТНОЕ")
+	var/randomize = forced_outcome || pick("РОБОТ", "ТЕРРОР", "КСЕНОМОРФ", "ЧЕЛОВЕК", "ЖИВОТНОЕ")
 	switch(randomize)
 		if("РОБОТ")
 			is_new_mind = TRUE
@@ -394,9 +427,10 @@
 			new_mob.invisibility = 0
 			new_mob.job = JOB_TITLE_CYBORG
 			var/mob/living/silicon/robot/Robot = new_mob
+			QDEL_NULL(Robot.mmi)
 			if(ishuman(M))
-				Robot.mmi = new /obj/item/mmi(new_mob)
-				Robot.mmi.transfer_identity(M)	//Does not transfer key/client.
+				var/mob/living/carbon/human/human_target = M
+				Robot.mmi = human_target.create_cyborg_mmi(new_mob)
 			else
 				Robot.mmi = new /obj/item/mmi/robotic_brain(new_mob)
 				Robot.mmi.brainmob.timeofhostdeath = M.timeofdeath
@@ -644,7 +678,7 @@
 		if(ishuman(target))
 			var/mob/living/carbon/human/H = target
 			if(H.stat != DEAD)
-				H.reagents.add_reagent("unholywater", 4)
+				H.reagents.add_reagent(/datum/reagent/fuel/unholywater, 4)
 		if(isshade(target) || isconstruct(target))
 			var/mob/living/simple_animal/M = target
 			if(M.health + 5 < M.maxHealth)

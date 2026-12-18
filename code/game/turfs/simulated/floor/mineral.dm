@@ -58,7 +58,7 @@
 
 /turf/simulated/floor/mineral/plasma/proc/PlasmaBurn()
 	make_plating(FALSE)
-	atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, 20)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(GAS_PLASMA, 20, PLASMA_HEAT_TEMP))
 
 /turf/simulated/floor/mineral/plasma/proc/ignite(exposed_temperature)
 	if(exposed_temperature > 300)
@@ -85,7 +85,8 @@
 
 /turf/simulated/floor/mineral/silver/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/silver/fancy
 	icon_state = "silverfancy"
@@ -103,34 +104,26 @@
 	return list("titanium_dam1","titanium_dam2","titanium_dam3","titanium_dam4","titanium_dam5")
 
 /turf/simulated/floor/mineral/titanium/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/mineral/titanium/blue
 	icon_state = "titanium_blue"
 
 /turf/simulated/floor/mineral/titanium/blue/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/mineral/titanium/yellow
 	icon_state = "titanium_yellow"
 
 /turf/simulated/floor/mineral/titanium/yellow/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/mineral/titanium/purple
 	icon_state = "titanium_purple"
 	floor_tile = /obj/item/stack/tile/mineral/titanium/purple
 
 /turf/simulated/floor/mineral/titanium/purple/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 //PLASTITANIUM (syndieshuttle)
 /turf/simulated/floor/mineral/plastitanium
@@ -140,7 +133,8 @@
 
 /turf/simulated/floor/mineral/plastitanium/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/plastitanium/broken_states()
 	return list("plastitanium_dam1","plastitanium_dam2","plastitanium_dam3","plastitanium_dam4","plastitanium_dam5")
@@ -150,23 +144,20 @@
 
 /turf/simulated/floor/mineral/plastitanium/red/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/plastitanium/red/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/mineral/plastitanium/red/nitrogen
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/mineral/plastitanium/red/brig
 	name = "brig floor"
 
 /turf/simulated/floor/mineral/plastitanium/nitrogen
-	oxygen = 0
-	nitrogen = MOLES_N2STANDARD + MOLES_O2STANDARD
+	initial_gas_mix = NITROGEN_ATMOS
 
 /turf/simulated/floor/mineral/plastitanium/nitrogen/yellow
 	color = "#fff894"
@@ -214,9 +205,7 @@
 		sound_cooldown = world.time + 10
 
 /turf/simulated/floor/mineral/bananium/airless
-	oxygen = 0
-	nitrogen = 0
-	temperature = TCMB
+	initial_gas_mix = AIRLESS_ATMOS
 
 /turf/simulated/floor/mineral/bananium/lubed/Initialize(mapload)
 	. = ..()
@@ -231,7 +220,8 @@
 
 /turf/simulated/floor/mineral/bananium/lubed/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 //TRANQUILLITE
 /turf/simulated/floor/mineral/tranquillite
@@ -326,10 +316,11 @@
 
 /turf/simulated/floor/mineral/abductor/lavaland_air
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/mineral/abductor/cold
-	atmos_environment = ENVIRONMENT_COLD
+	initial_gas_mix = ICEMOON_DEFAULT_ATMOS
 
 /turf/simulated/floor/plating/abductor2
 	name = "alien plating"

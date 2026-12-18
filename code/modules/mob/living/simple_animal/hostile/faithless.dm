@@ -8,6 +8,7 @@
 	response_help = "проходит мимо"
 	response_harm = "бьёт"
 	speed = 0
+	minbodytemp = 0
 	maxHealth = 80
 	health = 80
 	obj_damage = 50
@@ -21,7 +22,7 @@
 	taunt_chance = 25
 	footstep_type = FOOTSTEP_MOB_SHOE
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	faction = list("faithless")
 	gold_core_spawnable = HOSTILE_SPAWN
@@ -35,12 +36,6 @@
 		ACCUSATIVE = "неверующего",
 		INSTRUMENTAL = "неверующим",
 		PREPOSITIONAL = "неверующем",
-	)
-
-/mob/living/simple_animal/hostile/faithless/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/hostile/faithless/Process_Spacemove(movement_dir = NONE, continuous_move = FALSE)

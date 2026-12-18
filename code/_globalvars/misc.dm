@@ -1,16 +1,3 @@
-GLOBAL_LIST_EMPTY(plmaster)
-GLOBAL_LIST_EMPTY(slmaster)
-GLOBAL_LIST_EMPTY(wvmaster)
-GLOBAL_LIST_EMPTY(frmaster)
-GLOBAL_LIST_EMPTY(nitmaster)
-GLOBAL_LIST_EMPTY(trmaster)
-GLOBAL_LIST_EMPTY(mimaster)
-GLOBAL_LIST_EMPTY(hemaster)
-GLOBAL_LIST_EMPTY(pnmaster)
-GLOBAL_LIST_EMPTY(zamaster)
-GLOBAL_LIST_EMPTY(hamaster)
-GLOBAL_LIST_EMPTY(antmaster)
-
 GLOBAL_VAR_INIT(CELLRATE, 0.002)  // conversion ratio between a watt-tick and kilojoule
 GLOBAL_VAR_INIT(CHARGELEVEL, 0.001) // Cap for how fast cells charge, as a percentage-per-tick (.001 means cellcharge is capped to 1% per second)
 
@@ -77,6 +64,8 @@ GLOBAL_VAR_INIT(pacifism_after_gt, FALSE)
 
 GLOBAL_VAR_INIT(full_lockdown, FALSE)
 
+GLOBAL_LIST_EMPTY(giant_lizards_alive)
+
 GLOBAL_VAR_INIT(communications_blackout, FALSE)
 
 ///All currently running polls held as datums
@@ -98,3 +87,5 @@ GLOBAL_LIST_INIT(mod_themes, setup_mod_themes())
 GLOBAL_DATUM(lone_operative_meta, /datum/event_meta/lone_operative)
 
 GLOBAL_DATUM(main_fission_reactor, /obj/machinery/atmospherics/fission_reactor)
+
+GLOBAL_VAR(holy_weapon_type) //TODO: If religions from TG are added, move them to the religions file.

@@ -101,9 +101,15 @@
 		forceMove(voring_core)
 
 /mob/living/emp_act(severity)
-	..()
-	for(var/obj/O in contents)
-		O.emp_act(severity)
+	. = ..()
+	if(. & EMP_PROTECT_CONTENTS)
+		return
+	severity += get_emp_protection()
+	for(var/obj/inside in contents)
+		inside.emp_act(severity)
+
+/mob/living/proc/get_emp_protection()
+	return emp_protection
 
 /obj/item/proc/get_volume_by_throwforce_and_or_w_class()
 	if(throwforce && w_class)
@@ -244,8 +250,8 @@
 		ExtinguishMob()
 		return FALSE
 	var/turf/location = get_turf(src)
-	var/datum/gas_mixture/gas = location?.get_readonly_air() // Check if we're standing in an oxygenless environment
-	if(!gas || gas.oxygen() < 1)
+	var/datum/gas_mixture/gas = location?.get_air() // Check if we're standing in an oxygenless environment
+	if(!gas || gas.moles[/datum/gas/oxygen] < 1)
 		ExtinguishMob() //If there's no oxygen in the tile we're on, put out the fire
 		return FALSE
 	location.hotspot_expose(700, 10)
@@ -362,7 +368,10 @@
 			to_chat(grabber, span_warning("Вы не хотите навредить [name]!"))
 		return FALSE
 
-	return grippedby(grabber)
+	var/result = grippedby(grabber)
+	update_incapacitated()
+
+	return result
 
 /// Proc to upgrade a simple pull into a more aggressive grab.
 /mob/living/proc/grippedby(mob/living/grabber, grab_state_override)

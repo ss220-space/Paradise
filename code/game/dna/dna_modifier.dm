@@ -43,7 +43,7 @@
 
 /datum/dna2/record/proc/copy()
 	var/datum/dna2/record/newrecord = new /datum/dna2/record
-	newrecord.dna = dna.Clone()
+	newrecord.dna = dna.Clone(share_species = TRUE)
 	newrecord.types = types
 	newrecord.name = name
 	newrecord.mind = mind
@@ -129,7 +129,7 @@
 
 GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь субъект", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 	eject_occupant(usr)
 	add_fingerprint(usr)
@@ -152,7 +152,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 		return
 	if(dropped.loc == user) //no you can't pull things out of your ass
 		return
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
 		return
 	if(dropped.anchored || get_dist(user, src) > 1 || get_dist(user, dropped) > 1 || user.contents.Find(src)) // is the mob anchored, too far away from you, or are you too far away from the source
 		return
@@ -203,24 +203,25 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 	return ..()
 
 /obj/machinery/dna_scannernew/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
-		return .
+		return FALSE
 	if(panel_open)
 		balloon_alert(grabber, "техпанель открыта!")
-		return .
+		return FALSE
 	var/mob/target = grabbed_thing
 	if(occupant)
 		balloon_alert(grabber, "внутри кто-то есть!")
-		return .
+		return FALSE
 	if(target.abiotic())
 		balloon_alert(grabber, "руки субъекта заняты!")
-		return .
+		return FALSE
 	if(target.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[target] не помест[PLUR_IT_YAT(target)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(target)] сидит слайм!"))
-		return .
+		return FALSE
 	put_in(target, grabber)
 	add_fingerprint(grabber)
+	return TRUE
 
 /obj/machinery/dna_scannernew/crowbar_act(mob/user, obj/item/I)
 	if(default_deconstruction_crowbar(user, I))
@@ -236,7 +237,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 		return TRUE
 
 /obj/machinery/dna_scannernew/relaymove(mob/user)
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return FALSE //maybe they should be able to get out with cuffs, but whatever
 	go_out()
 
@@ -688,7 +689,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 					if(connected.occupant && connected.occupant.dna)
 						var/datum/dna2/record/databuf = new
 						databuf.types = DNA2_BUF_UI // DNA2_BUF_UE
-						databuf.dna = connected.occupant.dna.Clone()
+						databuf.dna = connected.occupant.dna.Clone(share_species = TRUE)
 						if(ishuman(connected.occupant))
 							databuf.dna.real_name=connected.occupant.name
 						databuf.name = "Уникальные Идентификаторы"
@@ -697,7 +698,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 					if(connected.occupant && connected.occupant.dna)
 						var/datum/dna2/record/databuf = new
 						databuf.types = DNA2_BUF_UI|DNA2_BUF_UE
-						databuf.dna = connected.occupant.dna.Clone()
+						databuf.dna = connected.occupant.dna.Clone(share_species = TRUE)
 						if(ishuman(connected.occupant))
 							databuf.dna.real_name=connected.occupant.dna.real_name
 						databuf.name = "Уникальные Идентификаторы + Уникальные Ферменты"
@@ -706,7 +707,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 					if(connected.occupant && connected.occupant.dna)
 						var/datum/dna2/record/databuf = new
 						databuf.types = DNA2_BUF_SE
-						databuf.dna = connected.occupant.dna.Clone()
+						databuf.dna = connected.occupant.dna.Clone(share_species = TRUE)
 						if(ishuman(connected.occupant))
 							databuf.dna.real_name = connected.occupant.dna.real_name
 						databuf.name = "Структурные Ферменты"

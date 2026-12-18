@@ -405,7 +405,7 @@
 			if(spirited)
 				cancel_spirit_form()
 
-	ninja.adjust_bodytemperature(BODYTEMP_NORMAL - ninja.bodytemperature)
+	ninja.adjust_bodytemperature(ninja.get_body_temp_normal() - ninja.bodytemperature)
 
 /obj/item/clothing/suit/space/space_ninja/ui_action_click(mob/ninja, datum/action/action, leftclick)
 	if(!isninja(ninja) && !anyone)
@@ -722,8 +722,11 @@
 	for(var/obj/item/organ/bodypart in bodyparts)
 		if(toggle_to)
 			bodypart.emp_proof = TRUE
+			bodypart.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 		else
 			bodypart.emp_proof = initial(bodypart.emp_proof)
+			if(!bodypart.emp_proof)
+				bodypart.RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 
 //Эффекты призванные "Намекнуть", что рядом есть ниндзя
 /obj/item/clothing/suit/space/space_ninja/proc/stealth_creepy_effects()

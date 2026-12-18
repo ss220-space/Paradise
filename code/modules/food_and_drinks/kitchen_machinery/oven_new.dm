@@ -56,12 +56,12 @@
 
 /obj/machinery/kitchen_machine/oven/special_grab_attack(atom/movable/grabbed_thing, mob/living/grabber)
 	if(!ishuman(grabbed_thing) || !Adjacent(grabbed_thing))
-		return
+		return FALSE
 	var/mob/living/carbon/human/victim = grabbed_thing
 	var/obj/item/organ/external/head/head = victim.get_organ(BODY_ZONE_HEAD)
 	if(!head)
 		balloon_alert(grabber, "нет головы!")
-		return
+		return FALSE
 	add_fingerprint(grabber)
 	victim.visible_message(
 		span_danger("[grabber.declent_ru(NOMINATIVE)] ударя[PLUR_ET_YUT(grabber)] [victim.declent_ru(ACCUSATIVE)] головой о дверцу [declent_ru(GENITIVE)]!"),
@@ -76,3 +76,4 @@
 	add_attack_logs(grabber, victim, "Smashed with [src]")
 	//Removes the grip to prevent rapid bashes. With the knockdown, you PROBABLY can't run unless they are slow to grab you again...
 	grabber.stop_pulling()
+	return TRUE

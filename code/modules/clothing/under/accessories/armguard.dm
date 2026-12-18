@@ -27,17 +27,19 @@
 	var/fire_aim_duration = 1
 
 /obj/item/clothing/accessory/armguard/syndicate/Destroy()
-	QDEL_NULL(blade_action)
+	// The parent detaches the armguard, which takes the action from the wearer
 	. = ..()
+	QDEL_NULL(blade_action)
 
 /obj/item/clothing/accessory/armguard/syndicate/on_attached(obj/item/clothing/under/new_suit, mob/attacher)
 	. = ..()
-	if(!has_suit)
+	// A jumpsuit that is not on a mob gets the action from attached_equip() when worn
+	if(!has_suit || !ismob(has_suit.loc))
 		return
 	grant_action(has_suit.loc)
 
 /obj/item/clothing/accessory/armguard/syndicate/on_removed(mob/detacher)
-	if(!has_suit)
+	if(!has_suit || !ismob(has_suit.loc))
 		return ..()
 	remove_action(has_suit.loc)
 	. = ..()
@@ -166,7 +168,7 @@
 	var/cached_force = force
 	var/cached_armour_penetration = armour_penetration
 	var/cached_sound = hitsound
-	if(user != target && user.dir == target.dir && COOLDOWN_FINISHED(src, backstab_cooldown) && !target.incapacitated(IGNORE_RESTRAINTS))
+	if(user != target && user.dir == target.dir && COOLDOWN_FINISHED(src, backstab_cooldown) && !INCAPACITATED_IGNORING(target, INCAPABLE_RESTRAINTS))
 		force = backstab_damage
 		armour_penetration = backstab_armour_penetration
 		hitsound = null

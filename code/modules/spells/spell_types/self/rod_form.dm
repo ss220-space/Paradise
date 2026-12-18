@@ -1,8 +1,9 @@
 /// The base distance a wizard rod will go without upgrades.
 #define BASE_WIZ_ROD_RANGE 15
 /datum/action/cooldown/spell/rod_form
-	name = "Rod Form"
-	desc = "Take on the form of an immovable rod, destroying all in your path."
+	name = "Форма прута"
+	english_name = "Rod Form"
+	desc = "Примите форму неостановимого стержня, сметающего всё на своём пути."
 	cooldown_time = 1 MINUTES
 	cooldown_reduction_per_rank = 8 SECONDS
 	invocation = "CLANG!"
@@ -57,9 +58,27 @@
 
 /// Should never happen, but better safe than sorry
 /obj/effect/immovablerod/wizard/penetrate(mob/living/smeared_mob)
+	if(smeared_mob.can_block_magic())
+		smeared_mob.visible_message(
+			span_danger("[src] hits [smeared_mob], but it bounces back, then vanishes!"),
+			span_userdanger("[src] hits you... but it bounces back, then vanishes!"),
+			span_danger("You hear a weak, sad, CLANG.")
+			)
+		stop_travel()
+		return
+
 	if(smeared_mob == wizard)
 		return
 	return ..()
+
+/**
+ * Called when the wizard rod reaches its maximum distance
+ * or is otherwise stopped by something.
+ * Dumps out the wizard, and deletes.
+ */
+/obj/effect/immovablerod/wizard/proc/stop_travel()
+	eject_wizard()
+	qdel(src)
 
 /**
  * Set wizard as our_wizard, placing them in the rod
@@ -79,6 +98,7 @@
 	if(QDELETED(wizard))
 		wizard = null
 		return
+
 	wizard.remove_traits(list(TRAIT_GODMODE, TRAIT_NO_TRANSFORM), UNIQUE_TRAIT_SOURCE(src))
 	wizard.forceMove(get_turf(src))
 	wizard = null

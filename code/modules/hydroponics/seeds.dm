@@ -63,7 +63,8 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 
 	if(!icon_harvest && !get_gene(/datum/plant_gene/trait/plant_type/fungal_metabolism) && yield != -1)
 		icon_harvest = "[species]-harvest"
-
+	if(mutatelist)
+		mutatelist = string_list(mutatelist)
 	src.nogenes = nogenes
 	GLOB.plant_seeds += src
 
@@ -83,6 +84,16 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 				genes -= plant_gene
 				genes += new plant_gene
 
+		if(yield != -1)
+			yield = min(yield, get_max_yield())
+			var/datum/plant_gene/core/yield/yield_gene = get_gene(/datum/plant_gene/core/yield)
+			if(yield_gene)
+				yield_gene.value = yield
+
+		// Go through all traits in their genes and call on_new_seed from them.
+		for(var/datum/plant_gene/trait/traits in genes)
+			traits.on_new_seed(src)
+
 		for(var/reag_id in reagents_add)
 			genes += new /datum/plant_gene/reagent(reag_id, reagents_add[reag_id])
 
@@ -95,7 +106,10 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	AddElement(/datum/element/contextual_screentip_item_typechecks, hovering_item_typechecks)
 
 /obj/item/seeds/Destroy()
-	QDEL_LIST(genes)
+	// No AS ANYTHING here, because the list/genes could have typepaths in it.
+	for(var/datum/plant_gene/gene in genes)
+		gene.on_removed(src)
+		qdel(gene)
 	GLOB.plant_seeds -= src
 	return ..()
 
@@ -113,9 +127,10 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	S.variant = variant
 	S.apply_variant_name()
 	S.genes = list()
-	for(var/g in genes)
-		var/datum/plant_gene/G = g
-		S.genes += G.Copy()
+	for(var/datum/plant_gene/gene as anything in genes)
+		var/datum/plant_gene/copied_gene = gene.Copy()
+		S.genes += copied_gene
+		copied_gene.on_new_seed(S)
 	S.reagents_add = reagents_add.Copy() // Faster than grabbing the list from genes.
 	return S
 
@@ -144,6 +159,11 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	else
 		return ..()
 
+/obj/item/seeds/proc/get_max_yield()
+	if(get_gene(/datum/plant_gene/trait/anti_magic))
+		return 1
+	return 10
+
 // Harvest procs
 /obj/item/seeds/proc/getYield()
 	var/return_yield = yield
@@ -154,6 +174,9 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 			return_yield = min(return_yield, 1)//1 if above zero, 0 otherwise
 		else
 			return_yield *= (parent.yieldmod)
+
+	if(get_gene(/datum/plant_gene/trait/anti_magic))
+		return_yield = min(return_yield, 1)
 
 	return return_yield
 
@@ -184,9 +207,9 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 		var/amount = 1 + round(potency * reagents_add[rid], 1)
 
 		var/list/data = null
-		if(rid == "blood") // Hack to make blood in plants always O- but always Human
+		if(rid == /datum/reagent/blood) // Hack to make blood in plants always O- but always Human
 			data = list("blood_type" = "O-", "blood_species" = "Human")
-		if(rid == "nutriment" || rid == "vitamin" || rid == "protein" || rid == "plantmatter")
+		if(rid == /datum/reagent/consumable/nutriment || rid == /datum/reagent/consumable/nutriment/vitamin || rid == /datum/reagent/consumable/nutriment/protein || rid == /datum/reagent/consumable/nutriment/plantmatter)
 			// apple tastes of apple.
 			if(istype(T, /obj/item/reagent_containers/food/snacks/grown))
 				var/obj/item/reagent_containers/food/snacks/grown/grown_edible = T
@@ -197,7 +220,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 /// Setters procs ///
 /obj/item/seeds/proc/adjust_yield(adjustamt)
 	if(yield != -1) // Unharvestable shouldn't suddenly turn harvestable
-		yield = clamp(yield + adjustamt, 0, 10)
+		yield = clamp(yield + adjustamt, 0, get_max_yield())
 
 		if(yield <= 0 && get_gene(/datum/plant_gene/trait/plant_type/fungal_metabolism))
 			yield = 1 // Mushrooms always have a minimum yield of 1.
@@ -247,7 +270,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 
 /obj/item/seeds/proc/set_yield(adjustamt)
 	if(yield != -1) // Unharvestable shouldn't suddenly turn harvestable
-		yield = clamp(adjustamt, 0, 10)
+		yield = clamp(adjustamt, 0, get_max_yield())
 
 		if(yield <= 0 && get_gene(/datum/plant_gene/trait/plant_type/fungal_metabolism))
 			yield = 1 // Mushrooms always have a minimum yield of 1.
@@ -350,7 +373,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 
 /obj/item/seeds/proc/variant_prompt(mob/user, obj/item/container = null)
 	var/prev = variant
-	var/V = tgui_input_text(user, "Choose variant name:", "Plant Variant Naming", variant, encode = FALSE)
+	var/V = tgui_input_text(user, "Choose variant name:", "Plant Variant Naming", variant)
 	if(isnull(V)) // Did the user cancel?
 		return
 	if(container && (loc != container)) // Was the seed removed from the container, if there is a container?
@@ -412,7 +435,7 @@ GLOBAL_LIST_EMPTY(plant_seeds)
 	var/amount_random_reagents = rand(lower, upper)
 	for(var/i in 1 to amount_random_reagents)
 		var/random_amount = rand(4, 15) * 0.01 // this must be multiplied by 0.01, otherwise, it will not properly associate
-		var/datum/plant_gene/reagent/R = new(get_random_reagent_id(), random_amount)
+		var/datum/plant_gene/reagent/R = new(get_random_reagent_type(), random_amount)
 		if(R.can_add(src))
 			genes += R
 		else

@@ -95,6 +95,8 @@ SUBSYSTEM_DEF(shuttle)
 
 /datum/controller/subsystem/shuttle/proc/initial_load()
 	for(var/obj/docking_port/D in world)
+		if(D in mobile)
+			continue
 		D.register()
 		CHECK_TICK
 

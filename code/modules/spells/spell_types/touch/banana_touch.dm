@@ -1,8 +1,9 @@
 /datum/action/cooldown/spell/touch/banana_touch
-	name = "Banana Touch"
-	desc = "A spell popular at wizard birthday parties, this spell will put on a clown costume on the target, \
-		stun them with a loud HONK, and mutate them to make them more entertaining! \
-		Warning : Effects are permanent on non-wizards."
+	name = "Банановое касание"
+	english_name = "Banana Touch"
+	desc = "Заклинание, популярное на днях рождения магов: оно надевает на цель клоунский костюм, \
+		оглушает её громким ГУДКОМ и мутирует, делая забавнее! \
+		Внимание: на не-магах эффект остаётся навсегда."
 	hand_path = /obj/item/melee/touch_attack/banana_touch
 	school = SCHOOL_TRANSMUTATION
 	sound = 'sound/items/AirHorn.ogg'
@@ -18,7 +19,12 @@
 	item_state = "banana_touch"
 
 /datum/action/cooldown/spell/touch/banana_touch/is_valid_target(atom/cast_on)
-	return ishuman(cast_on)
+	if(!ishuman(cast_on))
+		return FALSE
+	var/mob/living/carbon/human/target = cast_on
+	if(target.can_block_magic(antimagic_flags))
+		return FALSE
+	return TRUE
 
 /datum/action/cooldown/spell/touch/banana_touch/cast_on_hand_hit(obj/item/melee/touch_attack/hand, atom/victim, mob/living/carbon/caster)
 	var/datum/effect_system/fluid_spread/smoke/smoke = new

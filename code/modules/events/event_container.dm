@@ -195,6 +195,8 @@ GLOBAL_LIST_EMPTY(event_last_fired)
 			EVENT_LEVEL_MUNDANE, EVENT_KOI_MIGRATION, /datum/event/carp_migration/koi, 80),
 		new /datum/event_meta(
 			EVENT_LEVEL_MUNDANE, EVENT_APPENDIX, /datum/event/spontaneous_appendicitis, 0, list(ASSIGNMENT_MEDICAL = 10), TRUE),
+		new /datum/event_meta(
+			EVENT_LEVEL_MUNDANE, EVENT_DISPOSAL_PIPE_EXPLOSION, /datum/event/disposals_explosion, 100),
 	)
 
 /datum/event_container/moderate
@@ -311,6 +313,8 @@ GLOBAL_LIST_EMPTY(event_last_fired)
 			EVENT_LEVEL_MAJOR, EVENT_SHADOW_DEMON, /datum/event/spawn_slaughter/shadow,	20, is_one_shot = TRUE),
 		new /datum/event_meta(
 			EVENT_LEVEL_MAJOR, EVENT_SPACE_DRAGON, /datum/event/space_dragon, 20, list(ASSIGNMENT_SECURITY = 4), TRUE),
+		new /datum/event_meta(
+			EVENT_LEVEL_MAJOR, EVENT_ZOMBIE, /datum/event/zombie, 20, is_one_shot = TRUE),
 	)
 
 #undef ASSIGNMENT_ANY

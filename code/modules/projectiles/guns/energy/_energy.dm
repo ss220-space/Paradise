@@ -38,6 +38,9 @@
 	/// If our charge overlay is dependent for shot colour
 	var/colour_denendent = FALSE
 
+	/// Divisor for EMP damage to the weapon's cell. Higher values mean more resistance.
+	var/emp_resistance = 1
+
 /obj/item/gun/energy/examine(mob/user)
 	. = ..()
 	if(sibyl_mod)
@@ -119,17 +122,30 @@ GAME_PROC_SRC(/obj/item/gun/energy, toggle_voice, usr, "Сменить голо�
 		sibyl_mod.toggle_voice(usr)
 
 /obj/item/gun/energy/emp_act(severity)
-	cell?.use(round(cell.charge / severity))
-	if(chambered)//phil235
-		if(chambered.BB)
-			qdel(chambered.BB)
-			chambered.BB = null
-		chambered = null
-	newshot() //phil235
-	update_icon()
+	var/protection = SEND_SIGNAL(src, COMSIG_ATOM_PRE_EMP_ACT, severity)
+	// Strange: the flags weren't getting through via the parent emp_act(), so we’re passing them explicitly.
+	..(severity, protection)
+	if(!(protection & EMP_PROTECT_CONTENTS))
+		cell?.use(round(min(cell.charge, cell.charge / emp_resistance / severity)))
+	if(protection & EMP_PROTECT_SELF)
+		return protection
+	if(chambered?.BB)
+		qdel(chambered.BB)
+		chambered.BB = null
+	chambered = null
+	newshot()
+	update_appearance()
+	return protection
 
 /obj/item/gun/energy/get_cell()
 	return cell
+
+/// Charges the cell the gun fires from. The cell can belong to a detachable magazine, so it is not
+/// necessarily inside the gun's own contents, where the default contents search would look for it.
+/obj/item/gun/energy/magic_charge_act(mob/user)
+	if(!cell)
+		return NONE
+	return cell.magic_charge_act(user)
 
 /obj/item/gun/energy/Initialize(mapload)
 	. = ..()
@@ -298,7 +314,7 @@ GAME_PROC_SRC(/obj/item/gun/energy, toggle_voice, usr, "Сменить голо�
 			chambered.BB = null
 		chambered = null
 	newshot()
-	gun_user.hud_used?.update_ammo_hud(src, get_display_ammo_count())
+	gun_user?.hud_used?.update_ammo_hud(src, get_display_ammo_count())
 	update_icon()
 
 /obj/item/gun/energy/update_icon(updates = ALL)

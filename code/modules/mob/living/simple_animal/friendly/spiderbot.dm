@@ -7,6 +7,8 @@
 	icon_dead = "spiderbot-smashed"
 	wander = 0
 	universal_speak = 1
+	maxbodytemp = 500
+	minbodytemp = 0
 	health = 40
 	maxHealth = 40
 	pass_flags = PASSTABLE
@@ -25,7 +27,7 @@
 	speak_emote = list("пикает", "пощёлкивает", "гудит")
 	tts_seed = "Antimage"
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	can_hide = TRUE
 	ventcrawler_trait = TRAIT_VENTCRAWLER_ALWAYS
@@ -38,13 +40,6 @@
 	var/obj/item/mmi/mmi = null
 	/// Who emagged the spiderbot
 	var/mob/emagged_master = null
-
-/mob/living/simple_animal/spiderbot/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 500, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/spiderbot/Destroy()
 	if(emagged)
@@ -134,21 +129,22 @@
 	add_fingerprint(user)
 	user.visible_message("[user] repairs [src]!",span_notice("You repair [src]."))
 
-/mob/living/simple_animal/spiderbot/emag_act(mob/living/user)
+/mob/living/simple_animal/spiderbot/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
 	if(emagged)
 		to_chat(user, span_warning("[src] doesn't seem to respond."))
-		return 0
-	else if(istype(user))
-		emagged = 1
+		return FALSE
+	emagged = TRUE
+	to_chat(src, span_userdanger("You have been emagged; you are now completely loyal to [user] and [user.p_their()] every order!"))
+	emagged_master = user
+	maxHealth = 60
+	health = 60
+	melee_damage_lower = 15
+	melee_damage_upper = 15
+	attack_sound = 'sound/machines/defib_zap.ogg'
+	if(user)
 		to_chat(user, span_notice("You short out the security protocols and rewrite [src]'s internal memory."))
-		to_chat(src, span_userdanger("You have been emagged; you are now completely loyal to [user] and [user.p_their()] every order!"))
-		emagged_master = user
-		add_attack_logs(user, src, "Emagged")
-		maxHealth = 60
-		health = 60
-		melee_damage_lower = 15
-		melee_damage_upper = 15
-		attack_sound = 'sound/machines/defib_zap.ogg'
+	return TRUE
 
 /mob/living/simple_animal/spiderbot/proc/transfer_personality(obj/item/mmi/M)
 	mind = M.brainmob.mind

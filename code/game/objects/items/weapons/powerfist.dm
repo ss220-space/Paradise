@@ -117,7 +117,9 @@
 	if(!tank)
 		to_chat(user, span_warning("[src] can't operate without a source of gas!"))
 		return
-	if(tank && !tank.air_contents.boolean_remove(((gasperfist * fisto_setting) * tank.air_contents.return_volume()) / (R_IDEAL_GAS_EQUATION * tank.air_contents.temperature())))
+	var/moles_required = ((gasperfist * fisto_setting) * tank.air_contents.return_volume()) / (R_IDEAL_GAS_EQUATION * tank.air_contents.temperature())
+	var/datum/gas_mixture/gas_used = tank.air_contents.remove(moles_required)
+	if(!gas_used || !molar_cmp_equals(gas_used.total_moles(), moles_required))
 		to_chat(user, span_warning("[src]'s piston-ram lets out a weak hiss, it needs more gas!"))
 		playsound(loc, 'sound/effects/refill.ogg', 50, TRUE)
 		return
@@ -135,7 +137,7 @@
 		mobtarget.visible_message(span_danger("[user]'s powerfist lets out a loud hiss as [user.p_they()] punch[user.p_es()] [mobtarget.name]!"), \
 			span_userdanger("You cry out in pain as [user]'s punch flings you backwards!"))
 		if(cell?.charge > 0)
-			mobtarget.emp_act(1)
+			mobtarget.emp_act(EMP_HEAVY)
 			spark_system.start()
 			if(cell.charge >= 15000)
 				mobtarget.electrocute_act(cell.charge / 1250, src)
@@ -144,7 +146,7 @@
 	else
 		target.visible_message(span_danger("As [user]'s powerfist comes into contact with an [target.name], you see how it remain cracked at the point of impact!"))
 		if(cell?.charge > 0)
-			target.emp_act(1)
+			target.emp_act(EMP_HEAVY)
 			cell.use(cell.maxcharge)
 			spark_system.start()
 			to_chat(user, "[src] sparkles violently")

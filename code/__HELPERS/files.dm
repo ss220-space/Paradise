@@ -17,7 +17,9 @@
 		var/list/choices = flist(path)
 		if(path != root)
 			choices.Insert(1, "/")
-		choices = sort_list(choices) + "Download Folder"
+		choices = sort_list(choices)
+		if(!CONFIG_GET(flag/forbid_log_download))
+			choices += "Download Folder"
 
 		var/choice = tgui_input_list(src, "Choose a file to access:", "Download", choices, null)
 		switch(choice)
@@ -27,10 +29,20 @@
 				path = root
 				continue
 			if("Download Folder")
-				var/list/comp_flist = flist(path)
+				var/list/comp_flist = list()
+				for(var/entry in flist(path))
+					if(copytext_char(entry, -1) != "/")
+						comp_flist += entry
+				var/denial = log_folder_download_denial(length(comp_flist))
+				if(denial)
+					to_chat(src, span_warning("Нельзя скачать папку [path]: [denial]."))
+					continue
 				var/confirmation = tgui_input_list(src, "Are you SURE you want to download all the files in this folder? (This will open [length(comp_flist)] prompt[length(comp_flist) == 1 ? "" : "s"])", "Confirmation", list("Да", "Нет"))
 				if(confirmation != "Да")
 					continue
+				if(file_spam_check())
+					return
+				log_and_message_admins("downloaded folder: [path] ([length(comp_flist)] files)")
 				for(var/file in comp_flist)
 					src << ftp(path + file)
 				return
@@ -49,6 +61,14 @@
 		return
 
 	return path
+
+/// Returns why a log folder of file_count files may not be downloaded at once, or null when it may.
+/proc/log_folder_download_denial(file_count)
+	if(CONFIG_GET(flag/forbid_log_download))
+		return "скачивание логов запрещено конфигом сервера"
+	if(file_count > BROWSE_FOLDER_DOWNLOAD_MAX_FILES)
+		return "в ней [file_count] файлов, можно не больше [BROWSE_FOLDER_DOWNLOAD_MAX_FILES]"
+	return null
 
 /// 200 tick delay to discourage spam
 #define FTPDELAY 200

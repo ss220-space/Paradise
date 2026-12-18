@@ -215,6 +215,8 @@
 	var/self_knockover_factor = 1.5
 	/// All possible crits that could be applied. We only need to build this up once
 	var/static/list/all_possible_crits = list()
+	/// Record text of each product type, shared by all machines: typepath => list("name", "short_name", "desc", "colorable"). See get_product_text().
+	var/static/list/product_text_cache = list()
 	/// Possible crit effects from this vending machine tipping.
 	var/list/possible_crits = list(
 		/datum/vendor_crit/embed,
@@ -267,6 +269,20 @@
 		INSTRUMENTAL = "торговым автоматом",
 		PREPOSITIONAL = "торговом автомате",
 	)
+
+/obj/machinery/vending/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	context[SCREENTIP_CONTEXT_LMB] = "Посмотреть содержимое"
+	if(!held_item)
+		return CONTEXTUAL_SCREENTIP_SET
+
+	switch(held_item.tool_behaviour)
+		if(TOOL_SCREWDRIVER)
+			context[SCREENTIP_CONTEXT_LMB] = "[panel_open ? "Закрыть" : "Открыть"] панель"
+		if(TOOL_WRENCH)
+			context[SCREENTIP_CONTEXT_LMB] = "[anchored ? "Ослабить" : "Затянуть"] болты"
+		if(TOOL_CROWBAR)
+			context[SCREENTIP_CONTEXT_LMB] = "Разобрать"
+	return CONTEXTUAL_SCREENTIP_SET
 
 /**
  * Initialize the vending machine
@@ -330,6 +346,7 @@
 		)
 
 	update_icon(UPDATE_OVERLAYS)
+	register_context()
 
 /obj/machinery/vending/click_alt(mob/user)
 	if(!tilted)
@@ -516,27 +533,53 @@
 		if(isnull(amount))
 			amount = 0
 
-		var/obj/item/item = new typepath(src)
+		var/list/product_text = get_product_text(typepath)
 		var/datum/data/vending_product/new_record = new /datum/data/vending_product()
-		new_record.name = DECLENT_RU_CAP(item, NOMINATIVE)
-		new_record.short_name = capitalize(item.get_short_name())
-		new_record.desc = item.desc
-		qdel(item)
+		new_record.name = product_text["name"]
+		new_record.short_name = product_text["short_name"]
+		new_record.desc = product_text["desc"]
 		new_record.product_path = typepath
 		if(!start_empty)
 			new_record.amount = amount
 		new_record.max_amount = amount
 
-		var/custom_price = initial(item.custom_price)
+		var/obj/item/item_type = typepath
+		var/custom_price = initial(item_type.custom_price)
 		if(!premium)
 			new_record.price = custom_price || default_price
 		else
-			var/custom_premium_price = initial(item.custom_premium_price)
+			var/custom_premium_price = initial(item_type.custom_premium_price)
 			new_record.price = custom_premium_price || default_premium_price
 
-		new_record.colorable = !!(item.greyscale_config && item.greyscale_colors)
+		new_record.colorable = product_text["colorable"]
 		new_record.category = product_to_category[typepath]
 		recordlist += new_record
+
+/**
+ * Returns the record text of a product type: `list("name", "short_name", "desc", "colorable")`.
+ *
+ * The first call for a type makes one instance of it inside src, reads the text and deletes it.
+ * Later calls for that type, from any machine, return the cached text.
+ * A type that picks its text at random in Initialize() shows one variant for the whole round.
+ * Arguments:
+ * * typepath - the product type
+ */
+/obj/machinery/vending/proc/get_product_text(typepath)
+	var/list/product_text = product_text_cache[typepath]
+	if(product_text)
+		return product_text
+
+	// The Russian names come from get_ru_names() and get_short_name() overrides, which initial() can't read
+	var/obj/item/item = new typepath(src)
+	product_text = list(
+		"name" = DECLENT_RU_CAP(item, NOMINATIVE),
+		"short_name" = capitalize(item.get_short_name()),
+		"desc" = item.desc,
+		"colorable" = !!(item.greyscale_config && item.greyscale_colors),
+	)
+	qdel(item)
+	product_text_cache[typepath] = product_text
+	return product_text
 
 /**
  * Builds all available inventories for the vendor - standard, contraband and premium
@@ -954,10 +997,14 @@
 	inserted_item = null
 	SStgui.update_uis(src)
 
-/obj/machinery/vending/emag_act(mob/user)
-	emagged = TRUE
+/obj/machinery/vending/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
+		return FALSE
+	obj_flags |= EMAGGED
 	if(user)
 		balloon_alert(user, "взломано")
+	return TRUE
 
 /obj/machinery/vending/attack_ai(mob/user)
 	return attack_hand(user)
@@ -1018,19 +1065,19 @@
 	var/list/out_records = list()
 
 	for(var/datum/data/vending_product/product_record as anything in records)
-		var/obj/item/item = new product_record.product_path(src)
+		var/obj/item/item_type = product_record.product_path
 		var/list/static_record = list(
 			path = replacetext(replacetext("[product_record.product_path]", "/obj/item/", ""), "/", "-"),
-			name = DECLENT_RU_CAP(item, NOMINATIVE),
-			short_name = capitalize(item.get_short_name()),
-			desc = item.desc,
+			name = product_record.name,
+			short_name = product_record.short_name,
+			desc = product_record.desc,
 			colorable = product_record.colorable,
 			price = product_record.price,
 			ref = product_record.UID()
 		)
 
-		static_record["icon"] = initial(item.icon)
-		static_record["icon_state"] = initial(item.icon_state)
+		static_record["icon"] = initial(item_type.icon)
+		static_record["icon_state"] = initial(item_type.icon_state)
 
 		var/list/category = product_record.category || default_category
 		if(!isnull(category))
@@ -1192,7 +1239,7 @@
 		to_chat(usr, "Товар \"[product_record.name]\" закончился!")
 		flick_vendor_overlay(FLICK_VEND)
 		return
-	if(!allowed(usr) && !usr.can_admin_interact() && !emagged && scan_id)
+	if(!allowed(usr) && !usr.can_admin_interact() && !(obj_flags & EMAGGED) && scan_id)
 		balloon_alert(usr, "в доступе отказано!")
 		flick_vendor_overlay(FLICK_DENY)
 		return
@@ -1250,7 +1297,7 @@
 		vend_ready = TRUE
 
 /obj/machinery/vending/proc/vend(datum/data/vending_product/product_record, mob/user, list/greyscale_colors)
-	if(!allowed(user) && !user.can_admin_interact() && !emagged && scan_id)	//For SECURE VENDING MACHINES YEAH
+	if(!allowed(user) && !user.can_admin_interact() && !(obj_flags & EMAGGED) && scan_id)	//For SECURE VENDING MACHINES YEAH
 		to_chat(user, span_warning("В доступе отказано!"))//Unless emagged of course
 		flick_vendor_overlay(FLICK_DENY)
 		vend_ready = TRUE

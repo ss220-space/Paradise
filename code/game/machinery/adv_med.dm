@@ -72,26 +72,26 @@
 	RefreshParts()
 
 /obj/machinery/bodyscanner/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ishuman(grabbed_thing))
-		return .
+		return FALSE
 	if(panel_open)
 		balloon_alert(grabber, "техпанель открыта!")
-		return .
+		return FALSE
 	var/mob/living/carbon/human/target = grabbed_thing
 	if(occupant)
 		balloon_alert(grabber, "внутри кто-то есть!")
-		return .
+		return FALSE
 	if(target.abiotic())
 		balloon_alert(grabber, "руки субъекта заняты!")
-		return .
+		return FALSE
 	if(target.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[target] не помест[PLUR_IT_YAT(target)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(target)] сидит слайм!"))
-		return .
+		return FALSE
 
 	visible_message("[grabber] начина[PLUR_ET_YUT(grabber)] укладывать [target] в [declent_ru(ACCUSATIVE)].")
 	if(!do_after(grabber, 2 SECONDS, target) || panel_open || !target || !grabber || grabber.pulling != target || !grabber.Adjacent(src))
-		return .
+		return FALSE
 
 	target.forceMove(src)
 	occupant = target
@@ -99,6 +99,7 @@
 	to_chat(target, span_boldnotice("Крышка [declent_ru(GENITIVE)] закрывается и окружающие звуки сразу становятся тише. Вы видите вокруг множество датчиков и слышите тихое гудение внутренних систем аппарата."))
 	add_fingerprint(grabber)
 	SStgui.update_uis(src)
+	return TRUE
 
 /obj/machinery/bodyscanner/crowbar_act(mob/user, obj/item/I)
 	if(default_deconstruction_crowbar(user, I))
@@ -124,7 +125,7 @@
 /obj/machinery/bodyscanner/mouse_drop_receive(mob/living/carbon/human/H, mob/user, params)
 	if(!istype(H))
 		return //not human
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return //user shouldn't be doing things
 	if(H.anchored)
 		return //mob is anchored???
@@ -196,13 +197,13 @@
 	. = ..()
 
 /obj/machinery/bodyscanner/relaymove(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE //maybe they should be able to get out with cuffs, but whatever
 	go_out()
 
 GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь пациента", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 	go_out()
 	add_fingerprint(usr)
@@ -382,6 +383,7 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 		occupantData["blind"] = HAS_TRAIT(occupant, TRAIT_BLIND)
 		occupantData["colourblind"] = HAS_TRAIT(occupant, TRAIT_COLORBLIND)
 		occupantData["nearsighted"] = HAS_TRAIT(occupant, TRAIT_NEARSIGHTED)
+		occupantData["hasIrradiated"] = HAS_TRAIT(occupant, TRAIT_IRRADIATED)
 
 	data["occupant"] = occupantData
 	return data
@@ -485,17 +487,17 @@ GAME_VERB_SRC(/obj/machinery/bodyscanner, eject, oview(1), "Извлечь па�
 		dat += "[extra_font]\tУровень крови: [blood_percent] ([occupant.blood_volume] u)</font><br>"
 
 		if(occupant.reagents)
-			dat += "Эпинефрин: [occupant.reagents.get_reagent_amount("epinephrine")] u<br>"
-			dat += "Эфир: [occupant.reagents.get_reagent_amount("ether")] u<br>"
+			dat += "Эпинефрин: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/epinephrine)] u<br>"
+			dat += "Эфир: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/ether)] u<br>"
 
-			extra_font = (occupant.reagents.get_reagent_amount("silver_sulfadiazine") < 30 ? "<font color='black'>" : "<font color='red'>")
-			dat += "[extra_font]\tСульфадиазин серебра: [occupant.reagents.get_reagent_amount("silver_sulfadiazine")] u</font><br>"
+			extra_font = (occupant.reagents.get_reagent_amount(/datum/reagent/medicine/silver_sulfadiazine) < 30 ? "<font color='black'>" : "<font color='red'>")
+			dat += "[extra_font]\tСульфадиазин серебра: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/silver_sulfadiazine)] u</font><br>"
 
-			extra_font = (occupant.reagents.get_reagent_amount("styptic_powder") < 30 ? "<font color='black'>" : "<font color='red'>")
-			dat += "[extra_font]\tКровоостанавливающая пудра: [occupant.reagents.get_reagent_amount("styptic_powder")] u<br>"
+			extra_font = (occupant.reagents.get_reagent_amount(/datum/reagent/medicine/styptic_powder) < 30 ? "<font color='black'>" : "<font color='red'>")
+			dat += "[extra_font]\tКровоостанавливающая пудра: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/styptic_powder)] u<br>"
 
-			extra_font = (occupant.reagents.get_reagent_amount("salbutamol") < 30 ? "<font color='black'>" : "<font color='red'>")
-			dat += "[extra_font]\tСальбутамол: [occupant.reagents.get_reagent_amount("salbutamol")] u<br>"
+			extra_font = (occupant.reagents.get_reagent_amount(/datum/reagent/medicine/salbutamol) < 30 ? "<font color='black'>" : "<font color='red'>")
+			dat += "[extra_font]\tСальбутамол: [occupant.reagents.get_reagent_amount(/datum/reagent/medicine/salbutamol)] u<br>"
 
 		dat += "<hr><table border='1'>"
 		dat += "<tr>"

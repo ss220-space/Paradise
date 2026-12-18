@@ -248,6 +248,7 @@
 	if(QDELETED(src) || stat == DEAD)
 		return
 
+	. = ..()
 	silence_time = world.timeofday + 120 * 10		// Silence for 2 minutes
 	to_chat(src, span_danger("Системы связи перегружены! Инициирована перезагрузка повреждённых систем. Все модули коммуникации недоступны на время перезагрузки."))
 	if(prob(20))
@@ -359,7 +360,7 @@
 
 	//check for custom_sprite
 	if(!custom_sprite)
-		var/file = file2text("config/custom_sprites.txt")
+		var/file = file2text(config_file_path("custom_sprites.txt"))
 		var/lines = splittext(file, "\n")
 
 		for(var/line in lines)
@@ -615,7 +616,7 @@ GAME_VERB_PROC(/mob/living/silicon/pai, choose_verbs, "Модуляция реч
 		icon_state = "[chassis]"
 		resting = 0
 	if(custom_sprite)
-		H.onmob_sheets[ITEM_SLOT_HEAD_STRING] = 'icons/mob/custom_synthetic/custom_head.dmi'
+		H.set_onmob_sheet(ITEM_SLOT_HEAD_STRING, 'icons/mob/custom_synthetic/custom_head.dmi')
 		H.lefthand_file = 'icons/mob/custom_synthetic/custom_lefthand.dmi'
 		H.righthand_file = 'icons/mob/custom_synthetic/custom_righthand.dmi'
 		H.item_state = "[icon_state]_hand"

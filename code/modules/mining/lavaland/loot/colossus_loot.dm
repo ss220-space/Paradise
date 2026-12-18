@@ -288,6 +288,8 @@
 	response_disarm = "отталкивает"
 	response_harm = "разрушает"
 	speak_emote = list("пульсирует")
+	maxbodytemp = 1500
+	minbodytemp = 0
 	maxHealth = 2
 	health = 2
 	harm_intent_damage = 1
@@ -330,13 +332,6 @@
 	var/datum/atom_hud/med_hud = GLOB.huds[DATA_HUD_MEDICAL_ADVANCED]
 	med_hud.hide_from(src)
 	return ..()
-
-/mob/living/simple_animal/hostile/lightgeist/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/lightgeist/AttackingTarget()
 	. = ..()
@@ -427,6 +422,7 @@
 		holder_animal = loc
 	START_PROCESSING(SSobj, src)
 	posession_spell = new
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/structure/closet/stasis/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	. = ..()
@@ -446,9 +442,6 @@
 		if(kill || !isanimal(loc))
 			L.death(0)
 	..()
-
-/obj/structure/closet/stasis/emp_act()
-	return
 
 /obj/structure/closet/stasis/ex_act()
 	return

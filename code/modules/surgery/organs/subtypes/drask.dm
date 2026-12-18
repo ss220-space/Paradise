@@ -130,23 +130,11 @@
 		PREPOSITIONAL = "лёгких драска",
 	)
 
-/obj/item/organ/internal/lungs/drask/insert(mob/living/carbon/target, special = ORGAN_MANIPULATION_DEFAULT)
+/obj/item/organ/internal/lungs/drask/handle_breath_temperature(datum/gas_mixture/breath, mob/living/carbon/human/breather) // called by human/life, handles temperatures
+	var/breath_temperature = breath.temperature()
 	. = ..()
-
-	if(!.)
-		return FALSE
-
-	RegisterSignal(owner, COMSIG_HUMAN_EARLY_HANDLE_ENVIRONMENT, PROC_REF(regulate_temperature))
-
-/obj/item/organ/internal/lungs/drask/proc/regulate_temperature(mob/living/source, datum/gas_mixture/environment)
-	SIGNAL_HANDLER
-
-	if(source.stat == DEAD)
+	if(breather.stat == DEAD)
 		return
 
-	if(owner.bodytemperature > cooling_start_temp && environment.temperature() <= cooling_stop_temp)
+	if(owner.bodytemperature > cooling_start_temp && breath_temperature <= cooling_stop_temp)
 		owner.adjust_bodytemperature(-5)
-
-/obj/item/organ/internal/lungs/drask/remove(mob/living/user, special = ORGAN_MANIPULATION_DEFAULT)
-	UnregisterSignal(owner, COMSIG_HUMAN_EARLY_HANDLE_ENVIRONMENT)
-	return ..()

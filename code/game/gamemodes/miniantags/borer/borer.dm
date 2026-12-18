@@ -69,6 +69,9 @@
 	real_name = "мозговой червь"
 	desc = "Маленькое дрожащее существо, похожее на слизня."
 
+	maxbodytemp = 1500
+	minbodytemp = 0
+
 	speak_emote = list("щебечет", "стрекочет")
 	emote_hear = list("щебечет", "стрекочет")
 
@@ -97,7 +100,7 @@
 	stop_automated_movement = TRUE
 	speed = 5
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	var/static/list/borer_names = list(
 		"Первичный", "Вторичный", "Третичный", "Четвертичный", "Пятеричный", "Шестеричный",
@@ -172,13 +175,6 @@
 
 	detach()
 
-/mob/living/simple_animal/borer/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 1500, \
-		minbodytemp = 0, \
-	)
-
 /mob/living/simple_animal/borer/attack_ghost(mob/user)
 	if(cannotPossess(user))
 		to_chat(user, span_boldnotice("Используя antagHUD, вы отказываетесь от возможности присоединиться к раунду."))
@@ -219,7 +215,7 @@
 
 	for(var/datum/multilingual_say_piece/S in message_pieces)
 		if(S.speaking != GLOB.all_languages[LANGUAGE_HIVE_BORER] && loc == host && !talk_inside_host)
-			Communicate(message)
+			INVOKE_ASYNC(src, PROC_REF(Communicate), message)
 			return
 
 	return ..()
@@ -322,7 +318,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 
 		if(!stat && host.stat != DEAD)
 
-			if(host.reagents.has_reagent("sugar"))
+			if(host.reagents.has_reagent(/datum/reagent/consumable/sugar))
 
 				if(!docile)
 
@@ -361,7 +357,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 	var/to_add = amount || chem_gain
 	chemicals += to_add
 
-/mob/living/simple_animal/borer/handle_environment()
+/mob/living/simple_animal/borer/handle_environment(datum/gas_mixture/readonly_environment, seconds_per_tick)
 	if(host)
 		return // Snuggled up, nice and warm, in someone's head
 	else
@@ -392,7 +388,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 	content += "<table>"
 
 	for(var/datum/reagent/reagent as anything in subtypesof(/datum/reagent))
-		if(!LAZYIN(GLOB.borer_reagents, reagent.id) || !reagent.name)
+		if(!LAZYIN(GLOB.borer_reagents, reagent) || !reagent.name)
 			continue
 
 		content += "<tr><td><a class='chem-select' href='byond://?_src_=[UID()];src=[UID()];borer_use_chem=[reagent]'>[reagent.name] ([initial(reagent.chemuse)])</a><p>[reagent.chemdesc ? initial(reagent.chemdesc) : initial(reagent.description)]</p></td></tr>"
@@ -430,7 +426,7 @@ GAME_VERB_DESC(/mob/living/simple_animal/borer, toggle_silence_inside_host, "Р�
 			return
 
 		to_chat(src, span_userdanger("Вы впрыскиваете [reagent.name] из своих резервуаров в кровь [host]."))
-		host.reagents.add_reagent(reagent.id, reagent.quantity)
+		host.reagents.add_reagent(reagent.type, reagent.quantity)
 		chemicals -= reagent.chemuse
 		add_attack_logs(src, host, "injected [reagent.name]")
 

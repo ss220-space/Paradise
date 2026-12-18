@@ -14,6 +14,7 @@
 	AddElement(/datum/element/connect_loc, loc_connections)
 
 /obj/effect/mine/proc/mineEffect(mob/living/victim)
+	set waitfor = FALSE
 	to_chat(victim, span_danger("*click*"))
 
 /obj/effect/mine/proc/on_entered(datum/source, mob/living/arrived, atom/old_loc, list/atom/old_locs)
@@ -89,18 +90,20 @@
 /obj/effect/mine/gas
 	name = "oxygen mine"
 	var/gas_amount = 360
-	var/gas_type = LINDA_SPAWN_OXYGEN
+	var/gas_type = GAS_O2
+	var/gas_temperature = T20C
 
 /obj/effect/mine/gas/mineEffect(mob/living/victim)
-	atmos_spawn_air(gas_type, gas_amount)
+	atmos_spawn_air(ATMOS_GAS_SPAWN(gas_type, gas_amount, gas_temperature))
 
 /obj/effect/mine/gas/plasma
 	name = "plasma mine"
-	gas_type = LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS
+	gas_type = GAS_PLASMA
+	gas_temperature = PLASMA_HEAT_TEMP
 
 /obj/effect/mine/gas/n2o
 	name = "N2O mine"
-	gas_type = LINDA_SPAWN_N2O
+	gas_type = GAS_N2O
 
 /obj/effect/mine/sound
 	name = "honkblaster 1000"
@@ -148,7 +151,7 @@
 	var/pure_red = list(0,0,0,0,0,0,0,0,0,1,0,0)
 
 	spawn(0)
-		new /obj/effect/hallucination/delusion(victim.loc, victim, force_kind = "demon", duration = duration, skip_nearby = 0)
+		victim.cause_hallucination(/datum/hallucination/delusion/preset/demon, "mine hallucination", duration = duration, skip_nearby = FALSE)
 
 	var/obj/item/twohanded/chainsaw_handmade/doomslayer/chainsaw = new(victim.loc)
 	ADD_TRAIT(chainsaw, TRAIT_NODROP, CURSED_ITEM_TRAIT(chainsaw.type))
@@ -158,7 +161,7 @@
 	victim.put_in_hands(chainsaw)
 	chainsaw.attack_self(victim)
 	victim.mode()	// Same as wielded
-	victim.reagents.add_reagent("adminordrazine", 25)
+	victim.reagents.add_reagent(/datum/reagent/medicine/adminordrazine, 25)
 
 	victim.client.color = pure_red
 	animate(victim.client,color = red_splash, time = 10, easing = SINE_EASING|EASE_OUT)

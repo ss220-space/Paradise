@@ -10,9 +10,10 @@
 	light_color = COLOR_PALE_LIME
 	stop_automated_movement = TRUE
 	wander = FALSE
+	minbodytemp = 0
 	healable = FALSE
 	damage_coeff = list(BRUTE = 1, BURN = 1, TOX = 0, CLONE = 0, STAMINA = 0, OXY = 0)
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	has_unlimited_silicon_privilege = TRUE
 	sentience_type = SENTIENCE_ARTIFICIAL
 	status_flags = NONE //no default canpush
@@ -145,12 +146,6 @@
 	var/reset_access_timer_id
 
 	hud_possible = list(DIAG_STAT_HUD, DIAG_BOT_HUD, DIAG_HUD, DIAG_PATH_HUD = HUD_LIST_LIST)//Diagnostic HUD views
-
-/mob/living/simple_animal/bot/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/bot/Destroy()
 	if(paicard)
@@ -308,17 +303,19 @@
 /mob/living/simple_animal/bot/proc/explode()
 	qdel(src)
 
-/mob/living/simple_animal/bot/emag_act(mob/user)
+/mob/living/simple_animal/bot/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	return bot_emagged(user, emag_card)
+
+/mob/living/simple_animal/bot/proc/bot_emagged(mob/user, obj/item/card/emag/emag_card)
 	if(locked) //First emag application unlocks the bot's interface. Apply a screwdriver to use the emag again.
 		locked = FALSE
 		emagged = 1
 		if(user)
 			to_chat(user, span_notice("Вы взламываете систему управления [declent_ru(GENITIVE)]."))
-		return
+		return TRUE
 
 	if(!locked && open) //Bot panel is unlocked by ID or emag, and the panel is screwed open. Ready for emagging.
-		if(user)
-			add_attack_logs(user, src, "emagged")
 		emagged = 2
 		remote_disabled = TRUE //Manually emagging the bot locks out the AI built in panel.
 		locked = TRUE //Access denied forever!
@@ -326,10 +323,11 @@
 		turn_on() //The bot automatically turns on when emagged, unless recently hit with EMP.
 		to_chat(src, span_userdanger("ПЕРЕГРУЗКА ВНУТРЕННИХ СИСТЕМ"))
 		show_laws()
-		return
+		return TRUE
 
 	if(user) //Bot is unlocked, but the maint panel has not been opened with a screwdriver yet.
 		balloon_alert(user, "техпанель закрыта!")
+	return FALSE
 
 /mob/living/simple_animal/bot/examine(mob/user)
 	. = ..()
@@ -528,6 +526,9 @@
 	return ..()
 
 /mob/living/simple_animal/bot/emp_act(severity)
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
+		return
 	var/was_on = on
 	stat |= EMPED
 	var/obj/effect/overlay/pulse2 = new/obj/effect/overlay(loc)
@@ -1115,7 +1116,7 @@ Pass the desired type path itself, declaring a temporary var beforehand is not r
 /mob/living/simple_animal/bot/proc/topic_denied(mob/user)
 	if(user.can_admin_interact())
 		return FALSE
-	if(user.incapacitated() || !(issilicon(user) || in_range(src, user)))
+	if(user.incapacitated || !(issilicon(user) || in_range(src, user)))
 		return TRUE
 	if(emagged == 2) //An emagged bot cannot be controlled by humans, silicons can if one hacked it.
 		if(!hacked) //Manually emagged by a human - access denied to all.

@@ -57,7 +57,7 @@
 		owner.adjustToxLoss(toxin_healing * PROCESS_ACCURACY)
 
 	//High toxins levels are dangerous
-	if(owner.getToxLoss() >= 60 && !owner.reagents.has_reagent("charcoal"))
+	if(owner.getToxLoss() >= 60 && !owner.reagents.has_reagent(/datum/reagent/medicine/charcoal))
 		//Healthy liver suffers on its own
 		if(damage < min_broken_damage)
 			internal_receive_damage(0.2 * PROCESS_ACCURACY)
@@ -69,7 +69,7 @@
 
 	if(damage)
 		//Detox can heal small amounts of damage
-		if((damage < min_bruised_damage && owner.reagents.has_reagent("charcoal")))
+		if((damage < min_bruised_damage && owner.reagents.has_reagent(/datum/reagent/medicine/charcoal)))
 			internal_receive_damage(-0.2 * PROCESS_ACCURACY)
 		//Upgraded cyber liver heals all the time when we dont have toxins
 		if(regeneration && (owner.getToxLoss() == 0))
@@ -111,15 +111,15 @@
 			owner.vomit()
 		if(LIVER_FAILURE_STAGE_ACID)
 			to_chat(owner, span_userdanger("Вы чувствуете болезненное ощущение кислоты в горле!"))
-			owner.vomit(0, VOMIT_BLOOD, 0 SECONDS)
+			owner.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, stun_base_time = 0 SECONDS)
 		if(LIVER_FAILURE_STAGE_COLLAPSE)
 			to_chat(owner, span_userdanger("Невыносимая боль сбивает вас с ног!"))
-			owner.vomit(0, VOMIT_BLOOD, distance = rand(1,2))
+			owner.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, distance = rand(1, 2))
 			owner.emote("Scream")
 			owner.AdjustDizzy(2.5 SECONDS)
 		if(LIVER_FAILURE_STAGE_MELT)
 			to_chat(owner, span_userdanger("У вас ощущение, будто ваши внутренности вот-вот расплавятся!"))
-			owner.vomit(0, VOMIT_BLOOD, distance = rand(1,3))
+			owner.vomit(lost_nutrition = 0, vomit_flags = VOMIT_CATEGORY_BLOOD, distance = rand(1, 3))
 			owner.emote("Scream")
 			owner.AdjustDizzy(5 SECONDS)
 

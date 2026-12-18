@@ -28,7 +28,7 @@
 	var/max_interact_count
 	var/datum/weakref/user_loc
 
-/datum/timed_action/New(atom/movable/user, list/targets, delay, show_progress = TRUE, timed_action_flags = NONE, datum/callback/extra_checks = null, cog_icon = null, cog_iconstate = null, mob/bar_override = null, cancel_on_max = FALSE, cancel_message = span_warning("Attempt cancelled."), category = DA_CAT_ALL, interaction_key = null, max_interact_count = null)
+/datum/timed_action/New(atom/movable/user, list/targets, delay, show_progress = TRUE, timed_action_flags = NONE, datum/callback/extra_checks = null, cog_icon = null, cog_iconstate = null, mob/bar_override = null, cancel_on_max = FALSE, cancel_message = span_warning("Попытка прервана."), category = DA_CAT_ALL, interaction_key = null, max_interact_count = null)
 	. = ..()
 	src.user = user
 	src.timed_action_flags = timed_action_flags
@@ -50,6 +50,11 @@
 
 	drifting = !!GLOB.move_manager.processing_on(user, SSspacedrift)
 
+	if(!ismob(user))
+		timed_action_flags |= DA_IGNORE_HELD_ITEM | DA_IGNORE_INCAPACITATED | DA_IGNORE_SLOWDOWNS
+	else if(!(timed_action_flags & DA_IGNORE_SLOWDOWNS))
+		delay = ACTION_DELAY_FLOOR(delay, delay * astype(user, /mob).get_actionspeed_by_category(category))
+
 	if(show_progress)
 		if(astype(user, /mob)?.client || bar_override?.client)
 			progressbar = new(bar_override || user, delay, targets[1] || user)
@@ -60,11 +65,6 @@
 #ifdef UNIT_TESTS
 	timed_action_flags &= ~DA_IGNORE_SLOWDOWNS // Test dummies are a special case
 #endif
-
-	if(!ismob(user))
-		timed_action_flags |= DA_IGNORE_HELD_ITEM | DA_IGNORE_INCAPACITATED | DA_IGNORE_SLOWDOWNS
-	else if(!(timed_action_flags & DA_IGNORE_SLOWDOWNS))
-		delay *= astype(user, /mob).get_actionspeed_by_category(category)
 
 	start_time = world.time
 	end_time = world.time + delay
@@ -173,10 +173,8 @@
 	SIGNAL_HANDLER
 	if(interaction_key == src.interaction_key)
 		var/reduced_interaction_count = LAZYACCESS(source.do_afters, interaction_key)
-		if(reduced_interaction_count >= max_interact_count)
-			if(cancel_message)
-				to_chat(user, "[cancel_message]")
-			cancel()
+		if(reduced_interaction_count >= max_interact_count && cancel() && cancel_message)
+			to_chat(user, "[cancel_message]")
 
 /datum/timed_action/proc/on_target_deleted(datum/source)
 	SIGNAL_HANDLER
@@ -277,7 +275,7 @@
  * - cancel_message - Message shown to the user if cancel_on_max is set to `TRUE` and they exceeds max interaction count. Use empty string ("") to skip default cancel message.
  * - category - Used to apply proper action speed modifier to passed delay.
  */
-/proc/do_after(atom/movable/user, delay, atom/target, timed_action_flags = DEFAULT_DOAFTER_IGNORE, show_progress = TRUE, datum/callback/extra_checks, interaction_key, max_interact_count = INFINITY, cog_icon = 'icons/effects/progressbar.dmi', cog_iconstate = "cog", mob/bar_override = null, cancel_on_max = FALSE, cancel_message = span_warning("Attempt cancelled."), category = DA_CAT_ALL)
+/proc/do_after(atom/movable/user, delay, atom/target, timed_action_flags = DEFAULT_DOAFTER_IGNORE, show_progress = TRUE, datum/callback/extra_checks, interaction_key, max_interact_count = INFINITY, cog_icon = 'icons/effects/progressbar.dmi', cog_iconstate = "cog", mob/bar_override = null, cancel_on_max = FALSE, cancel_message = span_warning("Попытка прервана."), category = DA_CAT_ALL)
 	if(!user)
 		return FALSE
 	var/mob/as_mob = astype(user, /mob)
@@ -297,7 +295,7 @@
 	if(!interaction_key && ismob(user))
 		if(!islist(target))
 			if(cancel_on_max)
-				interaction_key = "[UID_of(target)]+[max_interact_count]"
+				interaction_key = DO_AFTER_CANCEL_KEY(target, max_interact_count)
 			else
 				interaction_key = target //Use the direct ref to the target
 		else
@@ -318,7 +316,22 @@
 
 	SEND_SIGNAL(user, COMSIG_DO_AFTER_BEGAN)
 
-	var/datum/timed_action/action = new(user, target, delay, show_progress, timed_action_flags, extra_checks, cog_icon, cog_iconstate, bar_override, interaction_key = interaction_key, max_interact_count = max_interact_count)
+	var/datum/timed_action/action = new(
+		user = user,
+		targets = target,
+		delay = delay,
+		show_progress = show_progress,
+		timed_action_flags = timed_action_flags,
+		extra_checks = extra_checks,
+		cog_icon = cog_icon,
+		cog_iconstate = cog_iconstate,
+		bar_override = bar_override,
+		cancel_on_max = cancel_on_max,
+		cancel_message = cancel_message,
+		category = category,
+		interaction_key = interaction_key,
+		max_interact_count = max_interact_count,
+	)
 
 	. = action.await()
 

@@ -39,6 +39,12 @@
 
 #define LIGHTING_MINIMUM_POWER 0.1
 
+/// Largest light reach, in tiles (range rounded up plus the visual offset), that gets a cached lighting sheet.
+/// Static lights reach at most 15 tiles plus 1 of visual offset; farther lights compute each corner's falloff directly.
+#define LIGHTING_SHEET_MAX_RANGE 16
+/// Most lighting sheets kept in GLOB.lighting_sheets; the oldest is dropped to make room for a new one.
+#define LIGHTING_SHEET_CACHE_MAX 512
+
 /// icon used for lighting shading effects
 #define LIGHTING_ICON 'icons/effects/lighting_object.dmi'
 
@@ -92,6 +98,7 @@
 #define ALPHA_SOURCE_SHADOWLING "shadowling"
 #define ALPHA_SOURCE_NINJA "ninja"
 #define ALPHA_SOURCE_CLOCKROBE "clockrobe"
+#define ALPHA_SOURCE_ZOMBIE "zombie"
 
 //code assumes higher numbers override lower numbers.
 #define LIGHTING_NO_UPDATE 0

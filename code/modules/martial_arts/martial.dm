@@ -76,6 +76,15 @@
 /datum/martial_art/proc/can_use(mob/living/carbon/human/human)
 	return !HAS_TRAIT(human, TRAIT_PACIFISM) && !HAS_TRAIT(human, TRAIT_MARTIAL_ARTS_SUPPRESSED)
 
+/// Whether this style can use the rapid attack speed from Polar Star gloves and clockwork FASTPUNCH gauntlets.
+/datum/martial_art/proc/can_use_rapid_gloves()
+	return FALSE
+
+/// Whether the mob can use the rapid attack speed from Polar Star gloves and clockwork FASTPUNCH gauntlets.
+/mob/living/proc/can_use_rapid_gloves()
+	var/datum/martial_art/martial_art = mind?.martial_art
+	return !martial_art || martial_art.can_use_rapid_gloves()
+
 /datum/martial_art/proc/act(step, mob/living/carbon/human/user, mob/living/carbon/human/target, could_start_new_combo = TRUE)
 	if(!can_use(user))
 		return MARTIAL_ARTS_CANNOT_USE
@@ -139,8 +148,8 @@
 
 /datum/martial_art/proc/basic_hit(mob/living/carbon/human/A, mob/living/carbon/human/D)
 
-	var/damage = rand(A.dna.species.punchdamagelow + A.physiology.punch_damage_low, A.dna.species.punchdamagehigh + A.physiology.punch_damage_high)
-	var/datum/unarmed_attack/attack = A.dna.species.unarmed
+	var/damage = rand((A.dna.species.punchdamagelow + A.physiology.punch_damage_low) * A.physiology.punch_damage_low_mod, (A.dna.species.punchdamagehigh + A.physiology.punch_damage_high) * A.physiology.punch_damage_high_mod)
+	var/datum/unarmed_attack/attack = A.get_unarmed_attack()
 
 	var/atk_verb = "[pick(attack.attack_verb)]"
 	if(D.body_position == LYING_DOWN)
@@ -179,7 +188,7 @@
 	return TRUE
 
 /datum/martial_art/proc/attack_reaction(mob/living/carbon/human/defender, mob/living/carbon/human/attacker, obj/item/I, visible_message, self_message)
-	if(can_use(defender) && defender.in_throw_mode && !defender.incapacitated(IGNORE_GRAB))
+	if(can_use(defender) && defender.in_throw_mode && !INCAPACITATED_IGNORING(defender, INCAPABLE_GRAB))
 		if(prob(block_chance))
 			if(visible_message || self_message)
 				defender.visible_message(visible_message, self_message)
@@ -255,6 +264,9 @@
 	return TRUE
 
 /datum/martial_art/proc/add_martial_art_verbs(mob/living/carbon/human/human)
+	if(!ishuman(human))
+		return
+
 	if(has_explaination_verb)
 		ASSIGN_GAME_VERB(human, /mob/living/carbon/human, martial_arts_help)
 

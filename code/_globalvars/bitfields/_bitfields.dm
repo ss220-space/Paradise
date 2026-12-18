@@ -11,6 +11,11 @@ GLOBAL_LIST_INIT(bitfields, generate_bitfields())
 /datum/bitfield/can_vv_delete()
 	return FALSE
 
+/datum/bitfield/Destroy(force)
+	if(refuse_admin_proccall_delete(src))
+		return QDEL_HINT_LETMELIVE
+	return ..()
+
 /datum/bitfield/vv_edit_var(var_name, var_value)
 	return FALSE
 

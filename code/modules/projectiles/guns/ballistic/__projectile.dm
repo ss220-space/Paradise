@@ -15,6 +15,7 @@
 	var/can_air_shoot = FALSE
 	/// Magazine reload duration
 	var/reload_duration = 1.2 SECONDS
+	var/can_sawoff = FALSE
 
 /obj/item/gun/projectile/Initialize(mapload)
 	. = ..()
@@ -27,6 +28,12 @@
 	if(!base_icon_state)
 		base_icon_state = initial(icon_state)
 	update_appearance(UPDATE_ICON_STATE|UPDATE_OVERLAYS)
+
+/obj/item/gun/projectile/get_magazine()
+	return magazine
+
+/obj/item/gun/projectile/can_accept_magazine(obj/item/check_magazine)
+	return istype(check_magazine, mag_type)
 
 /obj/item/gun/projectile/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
@@ -258,6 +265,8 @@
 
 /obj/item/gun/projectile/proc/sawoff(mob/user)
 	. = FALSE
+	if(!can_sawoff)
+		return
 	if(sawn_state == SAWN_OFF)
 		balloon_alert(user, "уже укорочено!")
 		return .

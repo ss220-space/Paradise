@@ -52,9 +52,7 @@ GLOBAL_DATUM(test_runner, /datum/test_runner)
 	if(byond_version < MIN_COMPILER_VERSION || byond_build < MIN_COMPILER_BUILD)
 		log_world("Your server's byond version does not meet the recommended requirements for this code. Please update BYOND")
 
-	if(config && CONFIG_GET(string/servername) != null && CONFIG_GET(number/server_suffix) && world.port > 0)
-		// dumb and hardcoded but I don't care~
-		CONFIG_SET(string/servername, CONFIG_GET(string/servername) + " #[(world.port % 1000) / 100]")
+	apply_config_to_world()
 
 	GLOB.timezoneOffset = timezone * 36000
 
@@ -99,7 +97,13 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 
 /world/Topic(T, addr, master, key)
 	TGS_TOPIC
-	log_misc("WORLD/TOPIC: \"[T]\", from:[addr], master:[master], key:[key == CONFIG_GET(string/comms_password) ? "*secret*" : key]")
+	var/list/input = params2list(T)
+	var/logged_query = T
+	if(input["key"])
+		var/list/logged_input = input.Copy()
+		logged_input["key"] = "SECRET"
+		logged_query = list2params(logged_input)
+	log_misc("WORLD/TOPIC: \"[logged_query]\", from:[addr], master:[master], key:[key == CONFIG_GET(string/comms_password) ? "*secret*" : key]")
 
 	// Handle spam prevention
 	if(!(addr in CONFIG_GET(str_list/topic_filtering_whitelist)))
@@ -111,8 +115,6 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 		// Lock the user out and cancel their topic if needed
 		if(sph.check_lockout())
 			return
-
-	var/list/input = params2list(T)
 
 	var/datum/world_topic_handler/wth
 
@@ -197,15 +199,32 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 		TgsReboot() // We did a normal reboot. Tell TGS we did a normal reboot.
 		..(0)
 
-/world/proc/load_mode()
-	var/list/Lines = world.file2list("data/mode.txt")
-	if(length(Lines))
-		if(Lines[1])
-			GLOB.master_mode = Lines[1]
-			add_game_logs("Saved mode is '[GLOB.master_mode]'")
+/**
+ * Sets the round's master mode: the one an admin saved in-game, else the `DEFAULT_GAME_MODE` config entry, else `extended`.
+ * A saved or configured mode that is no loaded mode's tag, `secret` or `random` is logged and skipped.
+ *
+ * Arguments:
+ * * saved_path - the file `save_mode()` writes to
+ */
+/world/proc/load_mode(saved_path = SAVED_GAME_MODE_FILE)
+	var/list/lines = world.file2list(saved_path)
+	var/saved_mode = length(lines) ? lowertext(trim(lines[1])) : null
+	if(saved_mode)
+		if(config.is_master_mode(saved_mode))
+			GLOB.master_mode = saved_mode
+			add_game_logs("Saved mode is '[saved_mode]'")
+			return
+		log_config("Ignoring the unknown game mode '[saved_mode]' saved in [saved_path]")
+	var/default_mode = CONFIG_GET(string/default_game_mode)
+	if(config.is_master_mode(default_mode))
+		GLOB.master_mode = default_mode
+		return
+	config.log_config_error("DEFAULT_GAME_MODE '[default_mode]' is not a game mode, secret or random; starting extended")
+	GLOB.master_mode = "extended"
 
-/world/proc/save_mode(the_mode)
-	var/F = file("data/mode.txt")
+/// Saves `the_mode` as the master mode the next rounds start with, over the `DEFAULT_GAME_MODE` config entry.
+/world/proc/save_mode(the_mode, saved_path = SAVED_GAME_MODE_FILE)
+	var/F = file(saved_path)
 	fdel(F)
 	F << the_mode
 
@@ -224,13 +243,17 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	to_chat(world, span_boldnotice("The mode is now: [GLOB.master_mode]"))
 
 /world/proc/load_motd()
-	GLOB.join_motd = file2text("config/motd.txt")
-	GLOB.join_tos = file2text("config/tos.txt")
+	GLOB.join_motd = file2text(config_file_path("motd.txt"))
+	GLOB.join_tos = file2text(config_file_path("tos.txt"))
 
 /proc/load_configuration()
 	config = new /datum/controller/configuration()
-	config.Load()
-	// apply some settings from config..
+	config.Load(world.params[OVERRIDE_CONFIG_DIRECTORY_PARAMETER])
+
+/// Applies the config values that the world adjusts after a load: the port suffix of the server name. Run after every load, since a reload reads the name back from disk.
+/proc/apply_config_to_world()
+	if(config && CONFIG_GET(string/servername) != null && CONFIG_GET(number/server_suffix) && world.port > 0)
+		CONFIG_SET(string/servername, CONFIG_GET(string/servername) + " #[(world.port % 1000) / 100]")
 
 /world/proc/update_status()
 	status = get_status_text()
@@ -295,6 +318,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	GLOB.sql_log = "[GLOB.log_directory]/sql.log"
 	GLOB.mapmanip_log = "[GLOB.log_directory]/mapmanip.log"
 	GLOB.signal_log = "[GLOB.log_directory]/signal.log"
+	GLOB.circuit_log = "[GLOB.log_directory]/circuit.log"
 
 	start_log(GLOB.world_game_log)
 	start_log(GLOB.world_href_log)
@@ -305,6 +329,7 @@ GLOBAL_LIST_EMPTY(world_topic_handlers)
 	start_log(GLOB.sql_log)
 	start_log(GLOB.mapmanip_log)
 	start_log(GLOB.signal_log)
+	start_log(GLOB.circuit_log)
 
 	#ifdef REFERENCE_TRACKING
 	GLOB.gc_log = "[GLOB.log_directory]/gc_debug.log"

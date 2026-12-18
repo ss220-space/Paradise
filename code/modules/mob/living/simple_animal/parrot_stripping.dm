@@ -1,7 +1,7 @@
 GLOBAL_LIST_INIT(strippable_parrot_items, create_strippable_list(list(
 	/datum/strippable_item/parrot_headset,
 	/datum/strippable_item/pet_collar
-)))
+), shared = TRUE))
 
 /datum/strippable_item/parrot_headset
 	key = STRIPPABLE_ITEM_PARROT_HEADSET
@@ -32,6 +32,7 @@ GLOBAL_LIST_INIT(strippable_parrot_items, create_strippable_list(list(
 
 	equipping.forceMove(parrot_source)
 	parrot_source.ears = radio
+	radio.set_listening(radio.should_be_listening)
 	parrot_source.update_available_channels()
 	parrot_source.update_speak()
 

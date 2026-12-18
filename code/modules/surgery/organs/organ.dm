@@ -57,6 +57,12 @@
 	var/emp_proof = FALSE
 	/// Will it skip pain messages?
 	var/hidden_pain = FALSE
+	/// Should this organ be destroyed on removal?
+	var/destroy_on_removal = FALSE
+
+	/// What was the last pain message that was sent?
+	var/last_pain_message
+	COOLDOWN_DECLARE(pain_cd)
 
 /obj/item/organ/Initialize(mapload)
 	. = ..()
@@ -89,7 +95,7 @@
 		QDEL_NULL(dna)
 
 	if(istype(new_dna))
-		dna = new_dna.Clone()
+		dna = new_dna.Clone(share_species = TRUE)
 
 	if(!dna && !randomize)
 		return
@@ -101,10 +107,10 @@
 		return
 
 	if(!dna)
-		dna = new
+		dna = new(get_species_prototype(/datum/dna::species))
 
 	if(use_species_type && species_type && dna.species.type != species_type)
-		dna.species = new species_type
+		dna.species = get_species_prototype(species_type)
 
 	if(randomize)
 		if(dna.species.language)
@@ -134,6 +140,11 @@
 /obj/item/organ/proc/update_health()
 	return
 
+/obj/item/organ/ComponentInitialize()
+	. = ..()
+	if(emp_proof)
+		AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
+
 /obj/item/organ/proc/emp_shielded(severity)
 	if(!owner || !HAS_TRAIT(owner, TRAIT_COMBAT_EXOFRAME_EMP_SHIELD))
 		return FALSE
@@ -143,7 +154,12 @@
 	owner.adjust_nutrition(-nutrition_cost)
 	return TRUE
 
-/obj/item/organ/proc/necrotize(silent = FALSE)
+/obj/item/organ/emp_act(severity)
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
+		return
+
+/obj/item/organ/proc/necrotize(silent = FALSE, ignore_vital_death = FALSE)
 	if(status & (ORGAN_ROBOT|ORGAN_DEAD))
 		return FALSE
 
@@ -319,7 +335,8 @@
 			germ_level += germs_amount
 
 	if(germ_level >= INFECTION_LEVEL_ONE)
-		var/fever_temperature = (owner.dna.species.heat_level_1 - owner.dna.species.body_temperature - 5) * min(germ_level / INFECTION_LEVEL_TWO, 1) + owner.dna.species.body_temperature
+		var/body_temperature = owner.get_body_temp_normal()
+		var/fever_temperature = (owner.dna.species.heat_level_1 - body_temperature - 5) * min(germ_level / INFECTION_LEVEL_TWO, 1) + body_temperature
 		owner.adjust_bodytemperature(between(0, (fever_temperature - T20C) / BODYTEMP_COLD_DIVISOR + 1, fever_temperature - owner.bodytemperature))
 
 	if(germ_level >= INFECTION_LEVEL_TWO)
@@ -441,6 +458,9 @@
 		owner.death()
 
 	owner = null
+	if(destroy_on_removal && !QDELETED(src))
+		qdel(src)
+		return
 	return src
 
 /obj/item/organ/proc/replaced(mob/living/carbon/human/target, special = ORGAN_MANIPULATION_DEFAULT)
@@ -502,6 +522,7 @@
 		// The only thing the official proc does is
 		//instantiate the list and call this proc
 		dna.deserialize(data["dna"])
+		dna.species = get_species_prototype(dna.species.type)
 		..()
 
 /obj/item/organ/wash_tg(clean_types)
@@ -516,3 +537,16 @@
 		else
 			blood_dna["UNKNOWN DNA"] = "X*"
 		transfer_blood_dna(blood_dna)
+
+// A proc to send a pain message to the owner.
+/obj/item/organ/proc/custom_pain(message)
+	if(!owner.has_pain() || !message)
+		return
+
+	var/msg = span_userdanger("[message]")
+
+	// Anti message spam checks
+	if(msg != last_pain_message || !COOLDOWN_FINISHED(src, pain_cd))
+		last_pain_message = msg
+		to_chat(owner, msg)
+		COOLDOWN_START(src, pain_cd, 10 SECONDS)

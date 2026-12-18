@@ -93,7 +93,7 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
 	acquired_powers = list()
 	absorbed_languages = list()
 
-	store_dna(owner.current.dna.Clone())
+	store_dna(owner.current.dna.Clone(share_species = TRUE))
 
 	..()
 
@@ -403,7 +403,7 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
  */
 /datum/antagonist/changeling/proc/absorb_dna(mob/living/carbon/user)
 	user.dna.real_name = user.real_name
-	store_dna(user.dna.Clone(), user.mind?.assigned_role)
+	store_dna(user.dna.Clone(share_species = TRUE), user.mind?.assigned_role)
 	add_new_languages(user.languages)
 	absorbed_count++
 	// Absorbing another changeling grants no bonus.
@@ -491,6 +491,19 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
 		absorbed_dna.Cut(1, 2)
 
 /**
+ * Gives the changeling's human body a copy of the first stored DNA, its species included, and keeps its flavor text.
+ * The stored record stays the changeling's own: the mob never holds it or its species instance.
+ *
+ * Returns TRUE when the body took the DNA, FALSE when there is no stored DNA or the body is not a human.
+ */
+/datum/antagonist/changeling/proc/reset_to_first_dna()
+	var/mob/living/carbon/human/body = owner?.current
+	if(!ishuman(body) || !length(absorbed_dna))
+		return FALSE
+	body.change_dna(absorbed_dna[1], include_species_change = TRUE, keep_flavor_text = TRUE)
+	return TRUE
+
+/**
  * Returns TRUE if the changeling can absorb the target mob's DNA.
  *
  * Arguments:
@@ -548,7 +561,7 @@ GLOBAL_LIST_INIT(possible_changeling_IDs, list("Alpha","Beta","Gamma","Delta","E
 
 	addtimer(CALLBACK(src, PROC_REF(calculate_stasis_delay), user), 0)	// We need this timer to register missing head
 
-	if(!h_user.get_organ_slot("brain"))
+	if(!h_user.get_organ_slot(INTERNAL_ORGAN_BRAIN))
 		to_chat(user, span_changeling("Мозги не обязательный орган для нас, мы способны к его регенерации!"))
 	else
 		to_chat(user, span_changeling("Хотя наш сосуд мёртв, для нас это ещё не конец. Мы можем регенерировать!"))

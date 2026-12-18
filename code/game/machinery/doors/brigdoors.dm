@@ -54,16 +54,13 @@
 			targets += brigdoor
 			INVOKE_ASYNC(brigdoor, TYPE_PROC_REF(/obj/machinery/door, open))
 
-	for(var/obj/machinery/machine in SSmachines.get_by_type(/obj/machinery))
-		if(istype(machine, /obj/machinery/flasher))
-			var/obj/machinery/flasher/flasher = machine
-			if(flasher.id == id)
-				targets += flasher
+	for(var/obj/machinery/flasher/flasher as anything in SSmachines.get_by_type(/obj/machinery/flasher))
+		if(flasher.id == id)
+			targets += flasher
 
-		if(istype(machine, /obj/machinery/treadmill_monitor))
-			var/obj/machinery/treadmill_monitor/monitor = machine
-			if(monitor.id == id)
-				targets += monitor
+	for(var/obj/machinery/treadmill_monitor/monitor as anything in SSmachines.get_by_type(/obj/machinery/treadmill_monitor))
+		if(monitor.id == id)
+			targets += monitor
 
 	for(var/obj/structure/closet/secure_closet/brig/brig_closet in GLOB.closets)
 		if(brig_closet.id == id)
@@ -157,7 +154,7 @@
 		update_display()
 		return PROCESS_KILL
 	if(timing)
-		if(emagged)
+		if(obj_flags & EMAGGED)
 			timer_end()
 			return PROCESS_KILL
 		if(timeleft() <= 0)
@@ -314,17 +311,19 @@
 	ui_interact(user)
 
 /obj/machinery/door_timer/emp_act(severity)
-	if((stat & (BROKEN|NOPOWER)) || emagged)
+	if((stat & (BROKEN|NOPOWER)) || (obj_flags & EMAGGED))
 		..(severity)
 		return
 	if(timing && prob(100 / severity))
-		emagged = TRUE
+		obj_flags |= EMAGGED
 	..(severity)
 
-/obj/machinery/door_timer/emag_act()
-	if((stat & (BROKEN|NOPOWER)) || emagged || !timing)
-		return
-	emagged = TRUE
+/obj/machinery/door_timer/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if((stat & (BROKEN|NOPOWER)) || (obj_flags & EMAGGED) || !timing)
+		return FALSE
+	obj_flags |= EMAGGED
+	return TRUE
 
 //Allows humans to use door_timer
 //Opens dialog window when someone clicks on door timer
@@ -383,7 +382,7 @@
 			if(params["prisoner_name"])
 				prisoner_name = params["prisoner_name"]
 			else
-				var/new_name = tgui_input_text(usr, "Prisoner Name:", name, prisoner_name, MAX_NAME_LEN, encode = FALSE)
+				var/new_name = tgui_input_text(usr, "Prisoner Name:", name, prisoner_name, MAX_NAME_LEN)
 				if(isnull(new_name))
 					return
 				prisoner_name = new_name
@@ -394,7 +393,7 @@
 				else
 					prisoner_hasrecord = FALSE
 		if("prisoner_charge")
-			var/new_charge = tgui_input_text(usr, "Prisoner Charge:", name, prisoner_charge, encode = FALSE)
+			var/new_charge = tgui_input_text(usr, "Prisoner Charge:", name, prisoner_charge)
 			if(isnull(new_charge))
 				return
 			prisoner_charge = new_charge
@@ -471,7 +470,7 @@
 
 /obj/machinery/door_timer/update_overlays()
 	. = ..()
-	if(!(stat & NOPOWER) && ((stat & BROKEN) || emagged))
+	if(!(stat & NOPOWER) && ((stat & BROKEN) || (obj_flags & EMAGGED)))
 		. += "ai_bsod"
 
 /obj/machinery/door_timer/cell_1

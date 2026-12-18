@@ -342,6 +342,7 @@
 				deal_damage(50)
 
 /obj/spacepod/emp_act(severity)
+	. = ..()
 	occupant_sanity_check()
 	cargo_hold.emp_act(severity)
 
@@ -352,9 +353,9 @@
 		COOLDOWN_START(src, cooldown_emp, 80 SECONDS / severity)
 
 	switch(severity)
-		if(1)
+		if(EMP_HEAVY)
 			message_to_riders(span_warning("Консоль челнока мигает: ОБНАРУЖЕНА МОЩНАЯ ЭМИ-ВОЛНА!"))
-		if(2)
+		if(EMP_LIGHT)
 			message_to_riders(span_warning("Консоль челнока мигает: ОБНАРУЖЕНА ЭМИ-ВОЛНА!"))
 
 /obj/spacepod/proc/play_sound_to_riders(mysound)
@@ -516,7 +517,10 @@
 		if(!welder.use_tool(src, user, 20, volume = welder.tool_volume))
 			break
 
+		var/health_before = health
 		repair_damage(10)
+		if(health <= health_before)
+			break
 		to_chat(user, span_notice("Вы устраняете [pick("вмятины","повреждения","дефекты")] при помощи [welder.declent_ru(GENITIVE)]."))
 
 	if(health >= initial(health))
@@ -768,7 +772,7 @@
 	update_icons()
 
 /obj/spacepod/proc/toggle_internal_tank(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -782,8 +786,8 @@
 	cabin_air = new
 	cabin_air.set_temperature(T20C)
 	cabin_air.volume = 200
-	cabin_air.set_oxygen(O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
-	cabin_air.set_nitrogen(N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	cabin_air.set_gas(/datum/gas/oxygen, O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	cabin_air.set_gas(/datum/gas/nitrogen, N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
 	return cabin_air
 
 /obj/spacepod/proc/add_airtank()
@@ -800,13 +804,13 @@
 		return 1
 
 /obj/spacepod/mouse_drop_receive(mob/living/dropping, mob/living/user, params)
-	if(user == pilot || (user in passengers) || !isliving(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user == pilot || (user in passengers) || !isliving(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(isliving(dropping))
 		occupant_sanity_check()
 
-		if(dropping != user && unlocked && (dropping.stat == DEAD || dropping.incapacitated()))
+		if(dropping != user && unlocked && (dropping.stat == DEAD || dropping.incapacitated))
 			if(length(passengers) >= max_passengers && !pilot)
 				to_chat(user, span_danger("<b>Этот человек не может управлять челноком!</b>"))
 				return
@@ -847,7 +851,7 @@
 		balloon_alert(user, "нет места!")
 
 /obj/spacepod/proc/enter_pod(mob/user)
-	if(!ishuman(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!ishuman(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return FALSE
 
 	if(equipment_system.lock_system && !unlocked)
@@ -937,7 +941,7 @@
 	to_chat(user, span_notice("Вы выбрались из [declent_ru(GENITIVE)]."))
 
 /obj/spacepod/proc/lock_pod(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if((user in passengers) && user != pilot)
@@ -952,7 +956,7 @@
 		to_chat(user, span_warning("Вы [unlocked ? "разблокировали" : "заблокировали"] двери."))
 
 /obj/spacepod/proc/toggleDoors(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -985,7 +989,7 @@
 	to_chat(user, span_warning("Рядом нет шлюзов."))
 
 /obj/spacepod/proc/fireWeapon(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -999,7 +1003,7 @@
 	equipment_system.weapon_system.fire_weapons()
 
 /obj/spacepod/proc/unload(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -1013,7 +1017,7 @@
 	equipment_system.cargo_system.unload()
 
 /obj/spacepod/proc/toggleLights(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -1030,7 +1034,7 @@
 	visible_message("Прожекторы [lights ? "включены" : "выключены"].")
 
 /obj/spacepod/proc/checkSeat(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	to_chat(user, span_notice("Вы начинаете искать потерянные вещи под сиденьем."))
@@ -1051,7 +1055,7 @@
 		to_chat(user, span_notice("Вы решаете не обыскивать [declent_ru(ACCUSATIVE)]."))
 
 /obj/spacepod/proc/startScan(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(user != pilot)
@@ -1183,7 +1187,7 @@
 
 		if(pressure_delta < 0) //cabin pressure higher than release pressure
 			var/turf/location = get_turf(src)
-			var/datum/gas_mixture/t_air = location.get_readonly_air()
+			var/datum/gas_mixture/t_air = location.get_air()
 			pressure_delta = cabin_pressure - release_pressure
 
 			if(t_air)

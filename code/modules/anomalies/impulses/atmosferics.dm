@@ -110,7 +110,7 @@
 		if(!ishuman(mob))
 			continue
 
-		mob.reagents.add_reagent("frostoil", 15)
+		mob.reagents.add_reagent(/datum/reagent/consumable/frostoil, 15)
 
 /datum/anomaly_impulse/fire
 	name = "Пожар"
@@ -128,8 +128,11 @@
 	. = ..()
 	for(var/turf/simulated/turf in view(scale_by_strength(range_low, range_high), owner))
 		var/gases_amount = scale_by_strength(gases_low, gases_high)
-		turf.atmos_spawn_air(LINDA_SPAWN_OXYGEN, gases_amount * 2/7)
-		turf.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, gases_amount * 5/7)
+		var/datum/gas_mixture/mix = new
+		mix.set_gas(/datum/gas/plasma, gases_amount * 5 / 7)
+		mix.set_gas(/datum/gas/oxygen, gases_amount * 2 / 7)
+		mix.set_temperature(PLASMA_HEAT_TEMP)
+		turf.blind_release_air(mix)
 
 /datum/anomaly_impulse/fire/tier1
 	period_low = 15 SECONDS
@@ -191,8 +194,11 @@
 		try_x = clamp(try_x, 1, world.maxx)
 		try_y = clamp(try_y, 1, world.maxy)
 		var/turf/simulated/spawn_pos = get_turf(locate(try_x, try_y, start.z))
-		spawn_pos?.atmos_spawn_air(LINDA_SPAWN_OXYGEN, gases_amount * 2/7)
-		spawn_pos?.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, gases_amount * 5/7)
+		var/datum/gas_mixture/mix = new
+		mix.set_gas(/datum/gas/plasma, gases_amount * 5 / 7)
+		mix.set_gas(/datum/gas/oxygen, gases_amount * 2 / 7)
+		mix.set_temperature(PLASMA_HEAT_TEMP)
+		spawn_pos?.blind_release_air(mix)
 
 /datum/anomaly_impulse/atmosfastmove
 	name = "Рывок"
@@ -216,6 +222,9 @@
 	for(var/i = 0 to scale_by_strength(range_low, range_high))
 		owner.do_move(dir)
 		var/turf/simulated/spawn_pos = get_turf(owner)
-		spawn_pos?.atmos_spawn_air(LINDA_SPAWN_OXYGEN, gases_amount * 2/7)
-		spawn_pos?.atmos_spawn_air(LINDA_SPAWN_HEAT | LINDA_SPAWN_TOXINS, gases_amount * 5/7)
+		var/datum/gas_mixture/mix = new
+		mix.set_gas(/datum/gas/plasma, gases_amount * 5 / 7)
+		mix.set_gas(/datum/gas/oxygen, gases_amount * 2 / 7)
+		mix.set_temperature(PLASMA_HEAT_TEMP)
+		spawn_pos?.blind_release_air(mix)
 		sleep(2)

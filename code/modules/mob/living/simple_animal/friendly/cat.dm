@@ -166,7 +166,7 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 				custom_emote(EMOTE_VISIBLE, pick("вылизыва%(ет,ют)% шерсть.", "подёргива%(ет,ют)% усами.", "отряхива%(ет,ют)% шерсть."))
 
 	//MICE!
-	if(eats_mice && isturf(loc) && !incapacitated())
+	if(eats_mice && isturf(loc) && !incapacitated)
 		for(var/mob/living/simple_animal/mouse/mouse in view(1, src))
 			if(!mouse.stat && Adjacent(mouse))
 				custom_emote(EMOTE_VISIBLE, "броса%(ет,ют)%ся на мышь!")
@@ -225,12 +225,13 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 	icon_living = "Syndicat"
 	icon_dead = "Syndicat_dead"
 	icon_resting = "Syndicat_rest"
+	minbodytemp = 0
 	meow_sound = null	//Need robo-meow.
 	gender = FEMALE
 	faction = list("syndicate")
 	gold_core_spawnable = NO_SPAWN
 	eats_mice = 0
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	melee_damage_lower = 5
 	melee_damage_upper = 15
 
@@ -238,12 +239,6 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 	. = ..()
 	add_language(LANGUAGE_GALACTIC_COMMON)
 	ADD_TRAIT(src, TRAIT_NO_BREATH, INNATE_TRAIT)
-
-/mob/living/simple_animal/pet/cat/Syndi/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/pet/cat/cak
 	name = "Keeki"
@@ -277,14 +272,14 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 		if(D.icon_state != "donut2")
 			D.name = "frosted donut"
 			D.icon_state = "donut2"
-			D.reagents.add_reagent("sprinkles", 2)
+			D.reagents.add_reagent(/datum/reagent/consumable/sprinkles, 2)
 			D.filling_color = "#FF69B4"
 
 /mob/living/simple_animal/pet/cat/cak/attack_hand(mob/living/L)
 	..()
 	if(L.a_intent == INTENT_HARM && L.reagents && !stat)
-		L.reagents.add_reagent("nutriment", 0.4)
-		L.reagents.add_reagent("vitamin", 0.4)
+		L.reagents.add_reagent(/datum/reagent/consumable/nutriment, 0.4)
+		L.reagents.add_reagent(/datum/reagent/consumable/nutriment/vitamin, 0.4)
 
 /mob/living/simple_animal/pet/cat/cak/CheckParts(list/parts)
 	..()
@@ -328,15 +323,10 @@ GAME_VERB(/mob/living/simple_animal/pet/cat, sit, "Сесть", VERB_CATEGORY_IC
 	icon_living = "spacecat"
 	icon_dead = "spacecat_dead"
 	icon_resting = "spacecat_rest"
+	maxbodytemp = T0C + 40
+	minbodytemp = TCMB
 	unsuitable_atmos_damage = 0
 	holder_type = /obj/item/holder/spacecat
-
-/mob/living/simple_animal/pet/cat/spacecat/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = T0C + 40, \
-		minbodytemp = TCMB, \
-	)
 
 /mob/living/simple_animal/pet/cat/fat
 	name = "FatCat"

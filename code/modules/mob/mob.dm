@@ -61,6 +61,7 @@
 		add_to_dead_mob_list()
 	else
 		add_to_alive_mob_list()
+	update_incapacitated()
 	set_focus(src)
 	prepare_huds()
 	become_hearing_sensitive()
@@ -75,6 +76,12 @@
 		ADD_TRAIT(src, TRAIT_CAN_STRIP, GENERIC_TRAIT)
 
 	AddComponent(/datum/component/pref_holder)
+
+/// Shows `attack_log_old` as its dated lines through `debug_timed_records()`; other vars go to the parent.
+/mob/vv_get_var(var_name)
+	if(var_name == NAMEOF(src, attack_log_old))
+		return debug_timed_records(var_name, attack_log_old, src)
+	return ..()
 
 /mob/vv_edit_var(var_name, var_value)
 	switch(var_name)
@@ -494,7 +501,7 @@ GAME_VERB_CONTEXT(/mob, examinate, "Осмотреть", VERB_NO_DESCRIPTION, VE
 
 /mob/living/blind_examine_check(atom/examined_thing)
 	//need to be next to something and awake
-	if(!Adjacent(examined_thing) || incapacitated())
+	if(!Adjacent(examined_thing) || incapacitated)
 		to_chat(src, span_warning("Здесь что-то есть, но вы не можете это разглядеть!"))
 		return FALSE
 
@@ -970,11 +977,11 @@ GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEG
 		if(green)
 			if(!no_text)
 				visible_message(span_warning("[src.name] вырвало зелёной липкой массой!"),span_warning("Вас вырвало зелёной липкой массой!"))
-			location.add_vomit_floor(FALSE, TRUE)
+			location.add_vomit_floor(src, vomit_type = /obj/effect/decal/cleanable/vomit/green)
 		else
 			if(!no_text)
 				visible_message(span_warning("[src.name] наблевал[GEND_A_O_I(src)] на себя!"),span_warning("Вы наблевали на себя!"))
-			location.add_vomit_floor(TRUE)
+			location.add_vomit_floor(src, vomit_type = /obj/effect/decal/cleanable/vomit/toxic)
 
 /mob/proc/AddSpell(datum/action/cooldown/spell/spell)
 	if(!istype(spell))
@@ -1082,48 +1089,10 @@ GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEG
 	var/datum/log_record/record = new(log_type, src, what, target, where, world.time)
 	GLOB.logging.add_log(real_ckey, record)
 
-/mob/proc/create_attack_log(text, collapse = TRUE)
+/// Adds a line to the mob's admin attack log (`attack_log_old`) as a timed record. See [/proc/add_timed_record]
+/mob/proc/create_attack_log(text)
 	LAZYINITLIST(attack_log_old)
-	create_log_in_list(attack_log_old, text, collapse, last_log)
-	last_log = world.timeofday
-
-/mob/proc/create_debug_log(text, collapse = TRUE)
-	LAZYINITLIST(debug_log)
-	create_log_in_list(debug_log, text, collapse, world.timeofday)
-
-/proc/create_log_in_list(list/target, text, collapse = TRUE, last_log)//forgive me code gods for this shitcode proc
-	//this proc enables lovely stuff like an attack log that looks like this: "[18:20:29-18:20:45]21x John Smith attacked Andrew Jackson with a crowbar."
-	//That makes the logs easier to read, but because all of this is stored in strings, weird things have to be used to get it all out.
-	var/new_log = "\[[time_stamp()]\] [text]"
-
-	if(length(target))//if there are other logs already present
-		var/previous_log = target[length(target)]//get the latest log
-		var/last_log_is_range = (copytext(previous_log, 10, 11) == "-") //whether the last log is a time range or not. The "-" will be an indicator that it is.
-		var/x_sign_position = findtext(previous_log, "x")
-
-		if(world.timeofday - last_log > 100)//if more than 10 seconds from last log
-			collapse = 0//don't collapse anyway
-
-		//the following checks if the last log has the same contents as the new one
-		if(last_log_is_range)
-			if(!(copytext(previous_log, x_sign_position + 13) == text))//the 13 is there because of span classes; you won't see those normally in-game
-				collapse = 0
-		else
-			if(!(copytext(previous_log, 12) == text))
-				collapse = 0
-
-		if(collapse == 1)
-			var/rep = 0
-			var/old_timestamp = copytext(previous_log, 2, 10)//copy the first time value. This one doesn't move when it's a timespan, so no biggie
-			//An attack log entry can either be a time range with multiple occurences of an action or a single one, with just one time stamp
-			if(last_log_is_range)
-
-				rep = text2num(copytext(previous_log, 44, x_sign_position))//get whatever number is right before the 'x'
-
-			new_log = "\[[old_timestamp]-[time_stamp()]\]<font color='purple'><b>[rep?rep+1:2]x</b></font> [text]"
-			target -= target[length(target)]//remove the last log
-
-	target += new_log
+	add_timed_record(attack_log_old, " [text]")
 
 ///Can this mob resist (default FALSE)
 /mob/proc/can_resist()
@@ -1197,6 +1166,9 @@ GAME_VERB(/mob/dead/observer, respawn, "Стать животным", VERB_CATEG
 
 	if(examine_cursor_icon && client.keys_held["Shift"]) //mouse shit is hardcoded, make this non hard-coded once we make mouse modifiers bindable
 		client.mouse_pointer_icon = examine_cursor_icon
+
+	if(scope_pointer_icon)
+		client.mouse_pointer_icon = scope_pointer_icon
 
 	if(client.mouse_override_icon)
 		client.mouse_pointer_icon = client.mouse_override_icon
@@ -1449,6 +1421,86 @@ GLOBAL_LIST_INIT(holy_areas, typecacheof(list(
 	return restrict_magic_flags == NONE
 
 /**
+ * Checks to see if the mob can block magic
+ *
+ * args:
+ * * casted_magic_flags (optional) A bitfield with the types of magic resistance being checked (see flags at: /datum/component/anti_magic)
+ * * charge_cost (optional) The cost of charge to block a spell that will be subtracted from the protection used
+**/
+/mob/proc/can_block_magic(casted_magic_flags = MAGIC_RESISTANCE, charge_cost = 1, list/antimagic_sources = null)
+	if(casted_magic_flags == NONE) // magic with the NONE flag is immune to blocking
+		return FALSE
+
+	// A list of all things which are providing anti-magic to us
+	if(!antimagic_sources)
+		antimagic_sources = list()
+	var/is_magic_blocked = FALSE
+
+	if(SEND_SIGNAL(src, COMSIG_MOB_RECEIVE_MAGIC, casted_magic_flags, charge_cost, antimagic_sources) & COMPONENT_BLOCK_MAGIC)
+		is_magic_blocked = TRUE
+	if(HAS_TRAIT(src, TRAIT_ANTIMAGIC))
+		is_magic_blocked = TRUE
+	if((casted_magic_flags & MAGIC_RESISTANCE_HOLY) && HAS_MIND_TRAIT(src, TRAIT_HOLY))
+		is_magic_blocked = TRUE
+
+	if(is_magic_blocked && charge_cost > 0 && !HAS_TRAIT(src, TRAIT_RECENTLY_BLOCKED_MAGIC))
+		on_block_magic_effects(casted_magic_flags, antimagic_sources)
+
+	return is_magic_blocked
+
+/// Blocks magic and returns one source of anti-magic that blocked it.
+/// Returns the mob itself when the protection comes from an anti-magic trait.
+/// Returns FALSE if the magic was not blocked.
+/mob/proc/can_block_magic_and_get_source(casted_magic_flags = MAGIC_RESISTANCE, charge_cost = 1)
+	var/list/antimagic_sources = list()
+	if(!can_block_magic(casted_magic_flags, charge_cost, antimagic_sources))
+		return FALSE
+	return length(antimagic_sources) ? pick(antimagic_sources) : src
+
+/// Called whenever a magic effect with a charge cost is blocked and we haven't recently blocked magic.
+/mob/proc/on_block_magic_effects(magic_flags, list/antimagic_sources)
+	return
+
+/mob/living/on_block_magic_effects(magic_flags, list/antimagic_sources)
+	ADD_TRAIT(src, TRAIT_RECENTLY_BLOCKED_MAGIC, MAGIC_TRAIT)
+	addtimer(TRAIT_CALLBACK_REMOVE(src, TRAIT_RECENTLY_BLOCKED_MAGIC, MAGIC_TRAIT), 6 SECONDS)
+
+	var/mutable_appearance/antimagic_effect
+	var/antimagic_color
+	var/atom/antimagic_source = length(antimagic_sources) ? pick(antimagic_sources) : src
+
+	if(magic_flags & MAGIC_RESISTANCE)
+		visible_message(
+			span_warning("[src] pulses red as [ismob(antimagic_source) ? p_they() : antimagic_source] absorbs magic energy!"),
+			span_userdanger("An intense magical aura pulses around [ismob(antimagic_source) ? "you" : antimagic_source] as it dissipates into the air!"),
+		)
+		antimagic_effect = mutable_appearance('icons/effects/effects.dmi', "shield-red", MOB_SHIELD_LAYER)
+		antimagic_color = LIGHT_COLOR_BLOOD_MAGIC
+		playsound(src, 'sound/effects/magic_block.ogg', 50, TRUE)
+
+	else if(magic_flags & MAGIC_RESISTANCE_HOLY)
+		visible_message(
+			span_warning("[src] starts to glow as [ismob(antimagic_source) ? p_they() : antimagic_source] emits a halo of light!"),
+			span_userdanger("A feeling of warmth washes over [ismob(antimagic_source) ? "you" : antimagic_source] as rays of light surround your body and protect you!"),
+		)
+		antimagic_effect = mutable_appearance('icons/effects/genetics.dmi', "servitude", -MUTATIONS_LAYER)
+		antimagic_color = LIGHT_COLOR_HOLY_MAGIC
+		playsound(src, 'sound/effects/magic_block_holy.ogg', 50, TRUE)
+
+	else if(magic_flags & MAGIC_RESISTANCE_MIND)
+		visible_message(
+			span_warning("[src] forehead shines as [ismob(antimagic_source) ? p_they() : antimagic_source] repulses magic from their mind!"),
+			span_userdanger("A feeling of cold splashes on [ismob(antimagic_source) ? "you" : antimagic_source] as your forehead reflects magic usering your mind!"),
+		)
+		antimagic_effect = mutable_appearance('icons/effects/genetics.dmi', "telekinesishead_s", MOB_SHIELD_LAYER)
+		antimagic_color = LIGHT_COLOR_DARK_BLUE
+		playsound(src, 'sound/effects/magic_block_mind.ogg', 50, TRUE)
+
+	mob_light(range = 2, power = 2, color = antimagic_color, duration = 5 SECONDS)
+	add_overlay(antimagic_effect)
+	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, cut_overlay), antimagic_effect), 5 SECONDS)
+
+/**
  * Checks if there is enough light where the mob is located
  *
  * Args:
@@ -1483,3 +1535,33 @@ GAME_VERB(/mob, reset_ui_positions_for_mob, "Reset UI Positions", VERB_CATEGORY_
 /mob/key_down(key, client/client, full_key)
 	..()
 	SEND_SIGNAL(src, COMSIG_MOB_KEYDOWN, key, client, full_key)
+
+/// Called whenever anything that modifes incapacitated is ran, updates it and sends a signal if it changes
+/// Returns TRUE if anything changed, FALSE otherwise
+/mob/proc/update_incapacitated()
+	SIGNAL_HANDLER
+	var/old_incap = incapacitated
+	incapacitated = build_incapacitated()
+	if(old_incap == incapacitated)
+		return FALSE
+
+	SEND_SIGNAL(src, COMSIG_MOB_INCAPACITATE_CHANGED, old_incap, incapacitated)
+	return TRUE
+
+/// Returns an updated incapacitated bitflag. If a flag is set it means we're incapacitated in that case
+/mob/proc/build_incapacitated()
+	return NONE
+
+/// Can this mob read
+/mob/proc/can_read(atom/viewed_atom, reading_check_flags = (READING_CHECK_LITERACY|READING_CHECK_LIGHT), silent = FALSE)
+	if((reading_check_flags & READING_CHECK_LITERACY) && !is_literate())
+		if(!silent)
+			to_chat(src, span_warning("Вы пытаетесь прочитать [declent_ru(viewed_atom, ACCUSATIVE)], но не можете понять ни слова."))
+		return FALSE
+
+	if((reading_check_flags & READING_CHECK_LIGHT) && !has_light_nearby() && !has_nightvision())
+		if(!silent)
+			to_chat(src, span_warning("Здесь слишком темно, чтобы читать!"))
+		return FALSE
+
+	return TRUE

@@ -1,0 +1,25 @@
+/datum/unit_test/http_request_options/Run()
+	var/datum/http_request/plain = new()
+	plain.prepare(RUSTG_HTTP_METHOD_GET, "http://localhost")
+	var/list/options = json_decode(plain.build_options())
+	TEST_ASSERT_EQUAL(options["timeout_seconds"], HTTP_REQUEST_TIMEOUT_SECONDS, "A request without an explicit limit did not get the default timeout")
+	TEST_ASSERT_NOT("output_filename" in options, "A request without an output file asked for one")
+
+	var/datum/http_request/download = new()
+	download.prepare(RUSTG_HTTP_METHOD_GET, "http://localhost", _output_file = "data/test_download", _timeout_seconds = TTS_REQUEST_TIMEOUT_SECONDS)
+	options = json_decode(download.build_options())
+	TEST_ASSERT_EQUAL(options["output_filename"], "data/test_download", "The output file was lost from the options")
+	TEST_ASSERT_EQUAL(options["timeout_seconds"], TTS_REQUEST_TIMEOUT_SECONDS, "An explicit timeout was not passed on")
+
+	var/datum/http_request/unlimited = new()
+	unlimited.prepare(RUSTG_HTTP_METHOD_GET, "http://localhost", _timeout_seconds = 0)
+	TEST_ASSERT_NULL(unlimited.build_options(), "A request with no file and no limit still sent options")
+
+	var/datum/http_request/fractional = new()
+	fractional.prepare(RUSTG_HTTP_METHOD_GET, "http://localhost", _timeout_seconds = 0.5)
+	options = json_decode(fractional.build_options())
+	TEST_ASSERT_EQUAL(options["timeout_seconds"], 1, "A fractional timeout was not turned into whole seconds of at least 1")
+
+	fractional.prepare(RUSTG_HTTP_METHOD_GET, "http://localhost", _timeout_seconds = 2.5)
+	options = json_decode(fractional.build_options())
+	TEST_ASSERT_EQUAL(options["timeout_seconds"], 2, "A fractional timeout was not rounded down to whole seconds")

@@ -162,7 +162,7 @@
 			update_icon()
 		return FALSE
 
-	var/datum/gas_mixture/environment = T.get_readonly_air()
+	var/datum/gas_mixture/environment = T.get_air()
 	if(releasing) //internal -> external
 		var/pressure_delta = 10000
 		if(pressure_checks == ONLY_CHECK_EXT_PRESSURE)

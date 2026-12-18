@@ -99,10 +99,28 @@
 /// Decode a given base64 string
 #define rustlib_decode_base64(str) RUSTLIB_CALL(decode_base64, str)
 
+/**
+ * Saves the base64 audio of a Silero TTS response `body` to the file at `path`.
+ * The write is atomic: on any failure the file at `path` stays as it was.
+ * Returns the JSON text of a list with the response's "003_tts_time", "lastSecondRequestCount" and "requestInQueue"
+ * (absent if `body` is not a JSON object), plus "error" when nothing was written.
+ */
+#define rustlib_tts_save_silero(body, path) RUSTLIB_CALL(tts_save_silero, body, path)
+/// Transliterates the Latin letters of `text` to Cyrillic for TTS
+#define rustlib_latin_to_cyrillic(text) RUSTLIB_CALL(latin_to_cyrillic, "[text]")
+
 #ifdef RUSTLIB_OVERRIDE_BUILTINS
 	#define md5(thing) (isfile(thing) ? rustlib_hash_file(RUSTLIB_HASH_MD5, "[thing]") : rustlib_hash_string(RUSTLIB_HASH_MD5, thing))
 #endif
 
+
+/**
+ * Generates a cave system layout for a whole z-level.
+ * width/height - size of the grid to generate
+ * prefabs_json - JSON array of structures that already exist on the grid and should be treated as immutable while the caves are shaped
+ * settings_json - JSON object with the tuning values
+*/
+#define rustlib_cave_system_generator_generate(width, height, prefabs_json, settings_json) RUSTLIB_CALL(cave_system_generator_generate, width, height, prefabs_json, settings_json)
 
 /// Generates a spritesheet at: [file_path][spritesheet_name]_[size_id].[png or dmi]
 /// The resulting spritesheet arranges icons in a random order, with the position being denoted in the "sprites" return value.
@@ -188,6 +206,15 @@
 #define rustlib_clear_uuid_storage(...) RUSTLIB_CALL(clear_uuid_storage)
 
 #define rustlib_exit_byond_process(...) RUSTLIB_CALL(exit_byond_process)
+
+#define rustlib_process_physical_memory(...) RUSTLIB_CALL(process_physical_memory)
+
+#define rustlib_process_virtual_memory(...) RUSTLIB_CALL(process_virtual_memory)
+
+#define rustlib_uuid_v4(...) RUSTLIB_CALL(uuid_v4)
+
+#define rustlib_uuid_v7(...) RUSTLIB_CALL(uuid_v7)
+
 
 #define RUSTLIB_ICONFORGE_BLEND_COLOR "BlendColor"
 #define RUSTLIB_ICONFORGE_BLEND_ICON "BlendIcon"

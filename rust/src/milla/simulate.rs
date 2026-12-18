@@ -464,14 +464,14 @@ pub(crate) fn check_interesting(
             reasons |= ReasonFlags::DISPLAY;
         }
 
-        if (my_next_tile.gases.toxins() >= TOXINS_MIN_VISIBILITY_MOLES)
-            != (my_tile.gases.toxins() >= TOXINS_MIN_VISIBILITY_MOLES)
+        if (my_next_tile.gases.plasma() >= TOXINS_MIN_VISIBILITY_MOLES)
+            != (my_tile.gases.plasma() >= TOXINS_MIN_VISIBILITY_MOLES)
         {
             reasons |= ReasonFlags::DISPLAY;
         }
 
-        if (my_next_tile.gases.sleeping_agent() >= SLEEPING_GAS_VISIBILITY_MOLES)
-            != (my_tile.gases.sleeping_agent() >= SLEEPING_GAS_VISIBILITY_MOLES)
+        if (my_next_tile.gases.n2o() >= SLEEPING_GAS_VISIBILITY_MOLES)
+            != (my_tile.gases.n2o() >= SLEEPING_GAS_VISIBILITY_MOLES)
         {
             reasons |= ReasonFlags::DISPLAY;
         }
@@ -630,20 +630,20 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // Agent B converting CO2 to O2
     if cached_temperature > AGENT_B_CONVERSION_TEMP
         && my_next_tile.gases.agent_b() > 0.0
-        && my_next_tile.gases.carbon_dioxide() > 0.0
-        && my_next_tile.gases.toxins() > 0.0
+        && my_next_tile.gases.co2() > 0.0
+        && my_next_tile.gases.plasma() > 0.0
     {
         let co2_converted = fraction
-            * (my_next_tile.gases.carbon_dioxide() * 0.75)
-                .min(my_next_tile.gases.toxins() * 0.25)
+            * (my_next_tile.gases.co2() * 0.75)
+                .min(my_next_tile.gases.plasma() * 0.25)
                 .min(my_next_tile.gases.agent_b() * 0.05);
 
         my_next_tile
             .gases
-            .set_carbon_dioxide(my_next_tile.gases.carbon_dioxide() - co2_converted);
+            .set_co2(my_next_tile.gases.co2() - co2_converted);
         my_next_tile
             .gases
-            .set_oxygen(my_next_tile.gases.oxygen() + co2_converted);
+            .set_o2(my_next_tile.gases.o2() + co2_converted);
         my_next_tile
             .gases
             .set_agent_b(my_next_tile.gases.agent_b() - co2_converted * 0.05);
@@ -658,7 +658,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
     // NITRIUM DECOMPOSITION
     if cached_temperature <= NITRIUM_DECOMPOSITION_MAX_TEMP
-        && my_next_tile.gases.oxygen() >= 0.0
+        && my_next_tile.gases.o2() >= 0.0
         && my_next_tile.gases.nitrium() >= 0.0
     {
         let nitrium = my_next_tile.gases.nitrium();
@@ -674,7 +674,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
                 .set_hydrogen(my_next_tile.gases.hydrogen() + heat_efficiency);
             my_next_tile
                 .gases
-                .set_nitrogen(my_next_tile.gases.nitrogen() + heat_efficiency);
+                .set_n2(my_next_tile.gases.n2() + heat_efficiency);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
 
@@ -692,10 +692,10 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // HALON COMBUSTION
     if cached_temperature >= HALON_COMBUSTION_MIN_TEMPERATURE
         && my_next_tile.gases.halon() >= 0.0
-        && my_next_tile.gases.oxygen() >= 0.0
+        && my_next_tile.gases.o2() >= 0.0
     {
         let halon = my_next_tile.gases.halon();
-        let oxygen = my_next_tile.gases.oxygen();
+        let oxygen = my_next_tile.gases.o2();
 
         let heat_efficiency = (cached_temperature / HALON_COMBUSTION_TEMPERATURE_SCALE)
             .min(halon)
@@ -703,9 +703,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
         if heat_efficiency > 0.0 {
             my_next_tile.gases.set_halon(halon - heat_efficiency);
-            my_next_tile
-                .gases
-                .set_oxygen(oxygen - heat_efficiency * 20.0);
+            my_next_tile.gases.set_o2(oxygen - heat_efficiency * 20.0);
             my_next_tile
                 .gases
                 .set_pluoxium(my_next_tile.gases.pluoxium() + heat_efficiency * 2.5);
@@ -799,13 +797,13 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             my_next_tile.gases.set_bz(bz - consumed_amount);
             my_next_tile
                 .gases
-                .set_nitrogen(my_next_tile.gases.nitrogen() + consumed_amount * 0.4);
+                .set_n2(my_next_tile.gases.n2() + consumed_amount * 0.4);
             my_next_tile
                 .gases
                 .set_helium(my_next_tile.gases.helium() + consumed_amount * 1.6);
             my_next_tile
                 .gases
-                .set_toxins(my_next_tile.gases.toxins() + consumed_amount * 0.8);
+                .set_plasma(my_next_tile.gases.plasma() + consumed_amount * 0.8);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
             let energy_released = PN_BZASE_ENERGY * consumed_amount;
@@ -834,25 +832,23 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // N2O FORMATION
     if cached_temperature >= N2O_FORMATION_MIN_TEMPERATURE
         && cached_temperature <= N2O_FORMATION_MAX_TEMPERATURE
-        && my_next_tile.gases.oxygen() >= 10.0
-        && my_next_tile.gases.nitrogen() >= 20.0
+        && my_next_tile.gases.o2() >= 10.0
+        && my_next_tile.gases.n2() >= 20.0
         && my_next_tile.gases.bz() >= 5.0
     {
-        let oxygen = my_next_tile.gases.oxygen();
-        let nitrogen = my_next_tile.gases.nitrogen();
+        let oxygen = my_next_tile.gases.o2();
+        let nitrogen = my_next_tile.gases.n2();
 
         let heat_efficiency = (oxygen * 2.0).min(nitrogen);
 
         if heat_efficiency > 0.0 {
             let old_heat_capacity = cached_heat_capacity;
 
+            my_next_tile.gases.set_o2(oxygen - heat_efficiency * 0.5);
+            my_next_tile.gases.set_n2(nitrogen - heat_efficiency);
             my_next_tile
                 .gases
-                .set_oxygen(oxygen - heat_efficiency * 0.5);
-            my_next_tile.gases.set_nitrogen(nitrogen - heat_efficiency);
-            my_next_tile
-                .gases
-                .set_sleeping_agent(my_next_tile.gases.sleeping_agent() + heat_efficiency);
+                .set_n2o(my_next_tile.gases.n2o() + heat_efficiency);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
             let energy_released = N2O_FORMATION_ENERGY * heat_efficiency;
@@ -867,15 +863,15 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
     // BZ FORMATION
     if cached_temperature <= BZ_FORMATION_MAX_TEMPERATURE
-        && my_next_tile.gases.sleeping_agent() >= 10.0
-        && my_next_tile.gases.toxins() >= 10.0
+        && my_next_tile.gases.n2o() >= 10.0
+        && my_next_tile.gases.plasma() >= 10.0
     {
         let pressure = my_next_tile.pressure();
         let volume = TILE_VOLUME;
 
         let environment_efficiency = volume / pressure.max(1.0);
-        let n2o = my_next_tile.gases.sleeping_agent();
-        let plasma = my_next_tile.gases.toxins();
+        let n2o = my_next_tile.gases.n2o();
+        let plasma = my_next_tile.gases.plasma();
         let ratio_efficiency = (n2o / plasma).min(1.0);
         let n2o_decomposed_factor = (4.0 * (plasma / (n2o + plasma) - 0.75)).max(0.0);
 
@@ -901,19 +897,19 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
                 let amount_decomposed = 0.4 * bz_formed * n2o_decomposed_factor;
                 my_next_tile
                     .gases
-                    .set_nitrogen(my_next_tile.gases.nitrogen() + amount_decomposed);
+                    .set_n2(my_next_tile.gases.n2() + amount_decomposed);
                 my_next_tile
                     .gases
-                    .set_oxygen(my_next_tile.gases.oxygen() + amount_decomposed * 0.5);
+                    .set_o2(my_next_tile.gases.o2() + amount_decomposed * 0.5);
             }
 
             my_next_tile
                 .gases
                 .set_bz(my_next_tile.gases.bz() + bz_formed * (1.0 - n2o_decomposed_factor));
-            my_next_tile.gases.set_sleeping_agent(n2o - bz_formed * 0.4);
+            my_next_tile.gases.set_n2o(n2o - bz_formed * 0.4);
             my_next_tile
                 .gases
-                .set_toxins(plasma - 0.8 * bz_formed * (1.0 - n2o_decomposed_factor));
+                .set_plasma(plasma - 0.8 * bz_formed * (1.0 - n2o_decomposed_factor));
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
 
@@ -932,12 +928,12 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // PLUOXIUM FORMATION
     if cached_temperature >= PLUOXIUM_FORMATION_MIN_TEMP
         && cached_temperature <= PLUOXIUM_FORMATION_MAX_TEMP
-        && my_next_tile.gases.carbon_dioxide() >= 0.0
-        && my_next_tile.gases.oxygen() >= 0.0
+        && my_next_tile.gases.co2() >= 0.0
+        && my_next_tile.gases.o2() >= 0.0
         && my_next_tile.gases.tritium() >= 0.0
     {
-        let co2 = my_next_tile.gases.carbon_dioxide();
-        let oxygen = my_next_tile.gases.oxygen();
+        let co2 = my_next_tile.gases.co2();
+        let oxygen = my_next_tile.gases.o2();
         let tritium = my_next_tile.gases.tritium();
 
         let produced_amount = PLUOXIUM_FORMATION_MAX_RATE
@@ -948,10 +944,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         if produced_amount > 0.0 {
             let old_heat_capacity = cached_heat_capacity;
 
-            my_next_tile.gases.set_carbon_dioxide(co2 - produced_amount);
-            my_next_tile
-                .gases
-                .set_oxygen(oxygen - produced_amount * 0.5);
+            my_next_tile.gases.set_co2(co2 - produced_amount);
+            my_next_tile.gases.set_o2(oxygen - produced_amount * 0.5);
             my_next_tile
                 .gases
                 .set_tritium(tritium - produced_amount * 0.01);
@@ -977,11 +971,11 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // NITRIUM FORMATION
     if cached_temperature >= NITRIUM_FORMATION_MIN_TEMP
         && my_next_tile.gases.tritium() >= 20.0
-        && my_next_tile.gases.nitrogen() >= 10.0
+        && my_next_tile.gases.n2() >= 10.0
         && my_next_tile.gases.bz() >= 5.0
     {
         let tritium = my_next_tile.gases.tritium();
-        let nitrogen = my_next_tile.gases.nitrogen();
+        let nitrogen = my_next_tile.gases.n2();
         let bz = my_next_tile.gases.bz();
 
         let heat_efficiency = (cached_temperature / NITRIUM_FORMATION_TEMP_DIVISOR)
@@ -997,7 +991,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             let old_heat_capacity = cached_heat_capacity;
 
             my_next_tile.gases.set_tritium(tritium - heat_efficiency);
-            my_next_tile.gases.set_nitrogen(nitrogen - heat_efficiency);
+            my_next_tile.gases.set_n2(nitrogen - heat_efficiency);
             my_next_tile.gases.set_bz(bz - heat_efficiency * 0.05);
             my_next_tile
                 .gases
@@ -1017,12 +1011,12 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
     // FREON FORMATION
     if cached_temperature >= FREON_FORMATION_MIN_TEMPERATURE
-        && my_next_tile.gases.toxins() >= 0.0 * 6.0
-        && my_next_tile.gases.carbon_dioxide() >= 0.0 * 3.0
+        && my_next_tile.gases.plasma() >= 0.0 * 6.0
+        && my_next_tile.gases.co2() >= 0.0 * 3.0
         && my_next_tile.gases.bz() >= 0.0
     {
-        let plasma = my_next_tile.gases.toxins();
-        let co2 = my_next_tile.gases.carbon_dioxide();
+        let plasma = my_next_tile.gases.plasma();
+        let co2 = my_next_tile.gases.co2();
         let bz = my_next_tile.gases.bz();
 
         let minimal_mole_factor = (plasma / 0.6).min(bz / 0.1).min(co2 / 0.3);
@@ -1043,10 +1037,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         {
             let old_heat_capacity = cached_heat_capacity;
 
-            my_next_tile.gases.set_toxins(plasma - freon_formed * 0.6);
-            my_next_tile
-                .gases
-                .set_carbon_dioxide(co2 - freon_formed * 0.3);
+            my_next_tile.gases.set_plasma(plasma - freon_formed * 0.6);
+            my_next_tile.gases.set_co2(co2 - freon_formed * 0.3);
             my_next_tile.gases.set_bz(bz - freon_formed * 0.1);
             my_next_tile
                 .gases
@@ -1071,10 +1063,10 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // HYPER-NOBLIUM FORMATION
     if cached_temperature >= NOBLIUM_FORMATION_MIN_TEMP
         && cached_temperature <= NOBLIUM_FORMATION_MAX_TEMP
-        && my_next_tile.gases.nitrogen() >= 10.0
+        && my_next_tile.gases.n2() >= 10.0
         && my_next_tile.gases.tritium() >= 5.0
     {
-        let nitrogen = my_next_tile.gases.nitrogen();
+        let nitrogen = my_next_tile.gases.n2();
         let tritium = my_next_tile.gases.tritium();
         let bz = my_next_tile.gases.bz();
 
@@ -1087,9 +1079,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             my_next_tile
                 .gases
                 .set_tritium(tritium - 5.0 * nob_formed * reduction_factor);
-            my_next_tile
-                .gases
-                .set_nitrogen(nitrogen - 10.0 * nob_formed);
+            my_next_tile.gases.set_n2(nitrogen - 10.0 * nob_formed);
             my_next_tile
                 .gases
                 .set_hypernoblium(my_next_tile.gases.hypernoblium() + nob_formed);
@@ -1257,7 +1247,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
                 my_next_tile.gases.set_miasma(miasma - cleaned_air);
                 my_next_tile
                     .gases
-                    .set_oxygen(my_next_tile.gases.oxygen() + cleaned_air);
+                    .set_o2(my_next_tile.gases.o2() + cleaned_air);
 
                 cached_heat_capacity = fraction * my_next_tile.heat_capacity();
                 let energy_released = MIASTER_STERILIZATION_ENERGY * cleaned_air;
@@ -1268,23 +1258,22 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     }
 
     // Nitrous Oxide breaking down into nitrogen and oxygen.
-    if cached_temperature > SLEEPING_GAS_BREAKDOWN_TEMP && my_next_tile.gases.sleeping_agent() > 0.0
-    {
+    if cached_temperature > SLEEPING_GAS_BREAKDOWN_TEMP && my_next_tile.gases.n2o() > 0.0 {
         let reaction_percent = (0.00002
             * (cached_temperature - (0.00001 * (cached_temperature.powi(2)))))
         .max(0.0)
         .min(1.0);
-        let nitrous_decomposed = reaction_percent * fraction * my_next_tile.gases.sleeping_agent();
+        let nitrous_decomposed = reaction_percent * fraction * my_next_tile.gases.n2o();
 
         my_next_tile
             .gases
-            .set_sleeping_agent(my_next_tile.gases.sleeping_agent() - nitrous_decomposed);
+            .set_n2o(my_next_tile.gases.n2o() - nitrous_decomposed);
         my_next_tile
             .gases
-            .set_nitrogen(my_next_tile.gases.nitrogen() + nitrous_decomposed);
+            .set_n2(my_next_tile.gases.n2() + nitrous_decomposed);
         my_next_tile
             .gases
-            .set_oxygen(my_next_tile.gases.oxygen() + nitrous_decomposed / 2.0);
+            .set_o2(my_next_tile.gases.o2() + nitrous_decomposed / 2.0);
 
         // Recalculate heat capacity.
         cached_heat_capacity = fraction * my_next_tile.heat_capacity();
@@ -1297,8 +1286,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     }
 
     // ZAUKER DECOMPOSITION
-    if my_next_tile.gases.nitrogen() >= 0.0 && my_next_tile.gases.zauker() >= 0.0 {
-        let nitrogen = my_next_tile.gases.nitrogen();
+    if my_next_tile.gases.n2() >= 0.0 && my_next_tile.gases.zauker() >= 0.0 {
+        let nitrogen = my_next_tile.gases.n2();
         let zauker = my_next_tile.gases.zauker();
 
         let burned_fuel = ZAUKER_DECOMPOSITION_MAX_RATE.min(nitrogen).min(zauker);
@@ -1307,10 +1296,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             my_next_tile.gases.set_zauker(zauker - burned_fuel);
             my_next_tile
                 .gases
-                .set_oxygen(my_next_tile.gases.oxygen() + burned_fuel * 0.3);
-            my_next_tile
-                .gases
-                .set_nitrogen(nitrogen + burned_fuel * 0.7);
+                .set_o2(my_next_tile.gases.o2() + burned_fuel * 0.3);
+            my_next_tile.gases.set_n2(nitrogen + burned_fuel * 0.7);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
             let energy_released = ZAUKER_DECOMPOSITION_ENERGY * burned_fuel;
@@ -1323,10 +1310,10 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // TRITIUM COMBUSTION
     if cached_temperature > TRITIUM_MINIMUM_BURN_TEMPERATURE
         && my_next_tile.gases.tritium() > 0.0
-        && my_next_tile.gases.oxygen() > 0.0
+        && my_next_tile.gases.o2() > 0.0
     {
         let tritium = my_next_tile.gases.tritium();
-        let oxygen = my_next_tile.gases.oxygen();
+        let oxygen = my_next_tile.gases.o2();
 
         let tritium_burnt = fraction
             * (tritium / FIRE_TRITIUM_BURN_RATE_DELTA)
@@ -1336,7 +1323,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
         if tritium_burnt > 0.0 {
             my_next_tile.gases.set_tritium(tritium - tritium_burnt);
-            my_next_tile.gases.set_oxygen(oxygen - tritium_burnt * 0.5);
+            my_next_tile.gases.set_o2(oxygen - tritium_burnt * 0.5);
             my_next_tile
                 .gases
                 .set_water_vapor(my_next_tile.gases.water_vapor() + tritium_burnt);
@@ -1363,12 +1350,12 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
     // Plasmafire!
     if cached_temperature > PLASMA_BURN_MIN_TEMP
-        && my_next_tile.gases.toxins() > 0.0
-        && my_next_tile.gases.oxygen() > 0.0
+        && my_next_tile.gases.plasma() > 0.0
+        && my_next_tile.gases.o2() > 0.0
     {
-        let toxins = my_next_tile.gases.toxins();
-        let oxygen = my_next_tile.gases.oxygen();
-        let is_super_saturated = (oxygen / toxins) >= SUPER_SATURATION_THRESHOLD;
+        let plasma = my_next_tile.gases.plasma();
+        let oxygen = my_next_tile.gases.o2();
+        let is_super_saturated = (oxygen / plasma) >= SUPER_SATURATION_THRESHOLD;
         // How efficient is the burn?
         // Linear scaling fom 0 to 1 as temperatue goes from minimum to optimal.
         let efficiency = ((cached_temperature - PLASMA_BURN_MIN_TEMP)
@@ -1377,7 +1364,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             .min(1.0);
 
         // How much plasma is available to burn?
-        let burnable_plasma = fraction * toxins;
+        let burnable_plasma = fraction * plasma;
         let burnable_oxygen = fraction * oxygen;
 
         // Actual burn amount.
@@ -1397,10 +1384,10 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             plasma_burnt = burnable_oxygen / PLASMA_BURN_OXYGEN_PER_PLASMA;
         }
 
-        my_next_tile.gases.set_toxins(toxins - plasma_burnt);
+        my_next_tile.gases.set_plasma(plasma - plasma_burnt);
         my_next_tile
             .gases
-            .set_oxygen(oxygen - (plasma_burnt * oxygen_burn_ratio));
+            .set_o2(oxygen - (plasma_burnt * oxygen_burn_ratio));
 
         if is_super_saturated {
             my_next_tile
@@ -1409,7 +1396,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
         } else {
             my_next_tile
                 .gases
-                .set_carbon_dioxide(my_next_tile.gases.carbon_dioxide() + plasma_burnt * 0.75);
+                .set_co2(my_next_tile.gases.co2() + plasma_burnt * 0.75);
             my_next_tile
                 .gases
                 .set_water_vapor(my_next_tile.gases.water_vapor() + plasma_burnt * 0.25);
@@ -1429,7 +1416,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // Hydrogen BURNING, also know as Knallgas, which is Swedish. The more you know.
     if cached_temperature > HYDROGEN_MIN_IGNITE_TEMP
         && my_next_tile.gases.hydrogen() > 0.0
-        && my_next_tile.gases.oxygen() > 0.0
+        && my_next_tile.gases.o2() > 0.0
     {
         // How efficient is the burn?
         // Linear scaling fom 0 to 1 as temperatue goes from minimum to optimal.
@@ -1448,20 +1435,17 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
             // Boost up to the minimum.
             hydrogen_burnt = PLASMA_BURN_MIN_MOLES.min(burnable_hydrogen);
         }
-        if hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN
-            > fraction * my_next_tile.gases.oxygen()
-        {
+        if hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN > fraction * my_next_tile.gases.o2() {
             // Restrict based on available oxygen.
-            hydrogen_burnt =
-                fraction * my_next_tile.gases.oxygen() / HYDROGEN_BURN_OXYGEN_PER_HYDROGEN;
+            hydrogen_burnt = fraction * my_next_tile.gases.o2() / HYDROGEN_BURN_OXYGEN_PER_HYDROGEN;
         }
 
         my_next_tile
             .gases
             .set_hydrogen(my_next_tile.gases.hydrogen() - hydrogen_burnt);
-        my_next_tile.gases.set_oxygen(
-            my_next_tile.gases.oxygen() - hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN,
-        );
+        my_next_tile
+            .gases
+            .set_o2(my_next_tile.gases.o2() - hydrogen_burnt * HYDROGEN_BURN_OXYGEN_PER_HYDROGEN);
         my_next_tile
             .gases
             .set_water_vapor(my_next_tile.gases.water_vapor() + hydrogen_burnt);
@@ -1480,8 +1464,8 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
     // FREON COMBUSTION
     if cached_temperature >= FREON_TERMINAL_TEMPERATURE
         && cached_temperature <= FREON_MAXIMUM_BURN_TEMPERATURE
-        && my_next_tile.gases.freon() > 0.0
-        && my_next_tile.gases.oxygen() > 0.0
+        && my_next_tile.gases.freon() > MOLAR_ACCURACY
+        && my_next_tile.gases.o2() > MOLAR_ACCURACY
     {
         let temp_scale = if cached_temperature < FREON_LOWER_TEMPERATURE {
             0.5
@@ -1494,7 +1478,7 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
 
         let oxygen_burn_ratio = OXYGEN_BURN_RATIO_BASE - temp_scale;
         let freon = fraction * my_next_tile.gases.freon();
-        let oxygen = fraction * my_next_tile.gases.oxygen();
+        let oxygen = fraction * my_next_tile.gases.o2();
 
         let mut freon_burnt = if oxygen < freon * FREON_OXYGEN_FULLBURN {
             ((oxygen / FREON_OXYGEN_FULLBURN) / FREON_BURN_RATE_DELTA) * temp_scale
@@ -1510,10 +1494,10 @@ pub(crate) fn react(my_next_tile: &mut Tile, hotspot_step: bool) {
                 .set_freon(my_next_tile.gases.freon() - freon_burnt);
             my_next_tile
                 .gases
-                .set_oxygen(my_next_tile.gases.oxygen() - freon_burnt * oxygen_burn_ratio);
+                .set_o2(my_next_tile.gases.o2() - freon_burnt * oxygen_burn_ratio);
             my_next_tile
                 .gases
-                .set_carbon_dioxide(my_next_tile.gases.carbon_dioxide() + freon_burnt);
+                .set_co2(my_next_tile.gases.co2() + freon_burnt);
 
             cached_heat_capacity = fraction * my_next_tile.heat_capacity();
             let energy_consumed = FIRE_FREON_ENERGY_CONSUMED * freon_burnt;
@@ -1748,7 +1732,7 @@ pub(crate) fn normalise_hotspot(tile: &mut Tile) {
         return;
     }
 
-    let has_fuel = (tile.gases.toxins() > REACTION_SIGNIFICANCE_MOLES)
+    let has_fuel = (tile.gases.plasma() > REACTION_SIGNIFICANCE_MOLES)
         || (tile.gases.tritium() > REACTION_SIGNIFICANCE_MOLES)
         || (tile.gases.hydrogen() > REACTION_SIGNIFICANCE_MOLES)
         || (tile.gases.freon() > REACTION_SIGNIFICANCE_MOLES);
@@ -1761,7 +1745,7 @@ pub(crate) fn normalise_hotspot(tile: &mut Tile) {
 
     if tile.hotspot_temperature < min_temp
         || !has_fuel
-        || tile.gases.oxygen() <= REACTION_SIGNIFICANCE_MOLES
+        || tile.gases.o2() <= REACTION_SIGNIFICANCE_MOLES
         || tile.temperature() < min_temp
     {
         tile.thermal_energy += hotspot_extra_thermal_energy;

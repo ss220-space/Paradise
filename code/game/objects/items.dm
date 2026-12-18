@@ -1,4 +1,6 @@
 GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/goonstation/effects/fire.dmi', "fire"))
+/// Item type -> the `onmob_sheets` list every item of that type starts with, shared (see `/obj/item/proc/set_onmob_sheet()`).
+GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 
 /// Anything you can pick up and hold.
 /obj/item
@@ -19,6 +21,7 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	suicidal_hands = TRUE
 
 	obj_flags = IGNORE_HITS
+	scatter_distance = 5
 
 	// Item flags
 	/// Flags only used with items.
@@ -41,6 +44,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	var/dye_color
 	/// Whether the item is unaffected by standard dying.
 	var/undyeable = FALSE
+	/// Chameleon items never take this item's look, for items that cannot be built on their own
+	var/chameleon_forbidden = FALSE
 	/// What dye registry should be looked at when dying this item; see washing_machine.dm
 	var/dying_key
 
@@ -199,7 +204,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	/// Used to override inhand items. Use a single .dmi and suffix the icon states inside with _l and _r for each hand.
 	var/list/sprite_sheets_inhand = null
 
-	/// Sprite sheets used to render clothing, if none of sprite_sheets are used
+	/// Sprite sheets used to render clothing, if none of sprite_sheets are used. Shared by the items of a type from `Initialize()`:
+	/// change it only through `set_onmob_sheet()`.
 	var/list/onmob_sheets = list(
 		ITEM_SLOT_EAR_LEFT_STRING = DEFAULT_ICON_LEFT_EAR,
 		ITEM_SLOT_EAR_RIGHT_STRING = DEFAULT_ICON_RIGHT_EAR,
@@ -220,6 +226,8 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 		ITEM_SLOT_ACCESSORY_STRING = DEFAULT_ICON_ACCESSORY,
 		ITEM_SLOT_COLLAR_STRING = DEFAULT_ICON_COLLAR
 	)
+	/// The `onmob_sheets` list this item owns and may change; any other list there is shared.
+	var/list/owned_onmob_sheets
 	var/belt_icon = null
 	var/item_state = null
 	///Dimensions of the icon file used when this item is worn, eg: hats.dmi (32x32 sprite, 64x64 sprite, etc.). Allows inhands/worn sprites to be of any size, but still centered on a mob properly
@@ -288,20 +296,17 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 
 	/// Special flags applied to clothing items only
 	var/clothing_flags = NONE
-	var/visor_flags = NONE
-	/// Same as visor_flags, but for flags_inv
-	var/visor_flags_inv = NONE
-	/// Same as visor_flags_inv, but for flags_inv_transparent
-	var/visor_flags_inv_transparent = NONE
-	/// Same as visor_flags_inv_transparent, but for flags_cover
-	var/visor_flags_cover = NONE
-	/// What to toggle when toggled with weldingvisortoggle()
-	var/visor_vars_to_toggle = VISOR_FLASHPROTECT|VISOR_TINT|VISOR_VISIONFLAGS|VISOR_DARKNESSVIEW|VISOR_INVISVIEW|VISOR_FULL_HUD
-
 	/// In tiles, how far this weapon can reach; 1 for adjacent, which is default
 	var/reach = 1
 
 /obj/item/Initialize(mapload)
+	// Before the parent call: `update_greyscale()` writes worn sheets from `/atom/Initialize()`.
+	var/list/type_sheets = GLOB.onmob_sheets_by_type[type]
+	if(!type_sheets && islist(onmob_sheets))
+		type_sheets = string_assoc_list(onmob_sheets)
+		GLOB.onmob_sheets_by_type[type] = type_sheets
+	if(type_sheets)
+		onmob_sheets = type_sheets
 	. = ..()
 
 	/// marks all items in storage as being such
@@ -469,9 +474,9 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	.[weight_class_to_text(w_class)] = weight_class_to_tooltip(w_class)
 
 	if(siemens_coefficient == 0)
-		.["изолирующий"] = "Сделано из хорошо изолированного материала, блокирующего прохождение любого электрического тока."
+		.["изолирующ[genderize_examine_descriptor("ий", "яя", "ее", "ие")]"] = "Сделано из хорошо изолированного материала, блокирующего прохождение любого электрического тока."
 	else if(siemens_coefficient <= 0.5)
-		.["частично изолирующий"] = "Сделано из плохо изолированного материала, который лишь ослабит, но не заблокирует прохождение электрического тока."
+		.["частично изолирующ[genderize_examine_descriptor("ий", "яя", "ее", "ие")]"] = "Сделано из плохо изолированного материала, который лишь ослабит, но не заблокирует прохождение электрического тока."
 
 /obj/item/examine_descriptor(mob/user)
 	return "предмет"
@@ -571,23 +576,7 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 	//if(anchored)
 	//	return
 
-	if(loc == user)
-		if(!allow_attack_hand_drop(user))
-			return
-
-		// inventory unequip delay
-		if(equip_delay_self > 0 && !user.is_general_slot(user.get_slot_by_item(src)))
-			user.visible_message(
-				span_notice("[user] начинает снимать [declent_ru(ACCUSATIVE)]..."),
-				span_notice("Вы начинаете снимать [declent_ru(ACCUSATIVE)]..."),
-			)
-			if(!do_after(user, equip_delay_self, user, timed_action_flags = (DA_IGNORE_LYING|DA_IGNORE_USER_LOC_CHANGE), max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Снятие [declent_ru(GENITIVE)] было прервано!")))
-				return
-
-		if(!user.temporarily_remove_item_from_inventory(src, silent = FALSE))
-			return
-
-	else if(isliving(loc))
+	if(!can_pickup(user))
 		return
 
 	. = pickup(user)
@@ -597,6 +586,31 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 		return FALSE
 
 	add_fingerprint(user)
+
+/obj/item/proc/can_pickup(mob/user)
+	if(HAS_TRAIT(user, TRAIT_I_WANT_BRAINS))
+		return FALSE
+
+	if(loc == user)
+		if(!allow_attack_hand_drop(user))
+			return FALSE
+
+		// inventory unequip delay
+		if(equip_delay_self > 0 && !user.is_general_slot(user.get_slot_by_item(src)))
+			user.visible_message(
+				span_notice("[user] начинает снимать [declent_ru(ACCUSATIVE)]..."),
+				span_notice("Вы начинаете снимать [declent_ru(ACCUSATIVE)]..."),
+			)
+			if(!do_after(user, equip_delay_self, user, timed_action_flags = (DA_IGNORE_LYING|DA_IGNORE_USER_LOC_CHANGE), max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Снятие [declent_ru(GENITIVE)] было прервано!")))
+				return FALSE
+
+		if(!user.temporarily_remove_item_from_inventory(src, silent = FALSE))
+			return FALSE
+
+	else if(isliving(loc))
+		return FALSE
+
+	return TRUE
 
 /**
  * If we want to stop manual unequipping of item by hands, but only for user himself (almost NODROP)
@@ -964,7 +978,7 @@ GLOBAL_DATUM_INIT(fire_overlay, /mutable_appearance, mutable_appearance('icons/g
 
 GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || !isturf(loc) || !Adjacent(usr))
+	if(usr.incapacitated || !isturf(loc) || !Adjacent(usr))
 		return
 	if(!iscarbon(usr))
 		to_chat(usr, span_warning("Вы не можете поднимать предметы!"))
@@ -1015,7 +1029,7 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	if(!iscarbon(user))
 		target.LAssailant = null
 	else
-		target.LAssailant = user
+		target.LAssailant = WEAKREF(user)
 
 	add_fingerprint(user)
 	playsound(loc, hitsound, 30, TRUE, -1)
@@ -1170,7 +1184,7 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 			return
 
 		var/mob/living/living_user = user
-		if(istype(living_user) && living_user.incapacitated())
+		if(istype(living_user) && living_user.incapacitated)
 			apply_outline(living_user, COLOR_RED_GRAY) //if they're dead or handcuffed, let's show the outline as red to indicate that they can't interact with that right now
 		else
 			apply_outline(living_user) //if the player's alive and well we send the command with no color set, so it uses the theme's color
@@ -1181,7 +1195,7 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	remove_outline()
 
 /obj/item/mouse_drop_receive(atom/dropping, mob/user, params)
-	if(!user || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || src == dropping)
+	if(!user || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || src == dropping)
 		return
 
 	if(loc && dropping.loc == loc && isstorage(loc) && loc.Adjacent(user)) // Are we trying to swap two items in the storage?
@@ -1305,6 +1319,14 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	. = ..()
 	update_equipped_item()
 
+/// Sets the worn sprite sheet for one slot. `onmob_sheets` starts as the list shared by every item of the type, so it is
+/// copied before this item's first change.
+/obj/item/proc/set_onmob_sheet(slot, sheet)
+	if(!owned_onmob_sheets || onmob_sheets != owned_onmob_sheets)
+		owned_onmob_sheets = LAZYCOPY(onmob_sheets)
+		onmob_sheets = owned_onmob_sheets
+	owned_onmob_sheets[slot] = sheet
+
 /// Checks if this atom uses the GAS system and if so updates the worn and inhand icons
 /obj/item/update_greyscale()
 	. = ..()
@@ -1312,7 +1334,7 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 		return
 	if(greyscale_config_worn)
 		for(var/config in greyscale_config_worn)
-			onmob_sheets[config] = SSgreyscale.get_colored_icon_by_type(greyscale_config_worn[config], greyscale_colors)
+			set_onmob_sheet(config, SSgreyscale.get_colored_icon_by_type(greyscale_config_worn[config], greyscale_colors))
 	if(greyscale_config_worn_species)
 		for(var/config in greyscale_config_worn_species)
 			sprite_sheets[config] = SSgreyscale.get_colored_icon_by_type(greyscale_config_worn_species[config], greyscale_colors)
@@ -1547,8 +1569,8 @@ GAME_VERB_SRC(/obj/item, verb_pickup, oview(1), "Pick up", VERB_CATEGORY_HIDDEN)
 	. = ..()
 	. += {"
 		<br><font size='1'>
-			DAMTYPE: <font size='1'><a href='byond://?_src_=vars;item_to_tweak=[UID_of(src)];var_tweak=damtype' id='damtype'>[uppertext(damtype)]</a>
-			FORCE: <font size='1'><a href='byond://?_src_=vars;item_to_tweak=[UID_of(src)];var_tweak=force' id='force'>[force]</a>
+			DAMTYPE: <font size='1'><a href='byond://?_src_=vars;[HrefToken()];item_to_tweak=[UID_of(src)];var_tweak=damtype' id='damtype'>[uppertext(damtype)]</a>
+			FORCE: <font size='1'><a href='byond://?_src_=vars;[HrefToken()];item_to_tweak=[UID_of(src)];var_tweak=force' id='force'>[force]</a>
 		</font>
 	"}
 

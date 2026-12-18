@@ -147,40 +147,46 @@
 
 /mob/living/simple_animal/demon/slaughter/cult/Initialize(mapload)
 	. = ..()
-	spawn(0.5 SECONDS)
-		var/list/demon_candidates = SSghost_spawns.poll_candidates("Хотите сыграть за демона резни?", ROLE_DEMON, TRUE, 10 SECONDS, source = /mob/living/simple_animal/demon/slaughter/cult)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(poll_for_cult_slaughter_demon), WEAKREF(src)), 0.5 SECONDS)
 
-		if(QDELETED(src))
-			return
+/// Polls ghosts for a player to control the cult slaughter demon behind `demon_ref`.
+/// Takes a weakref: the poll sleeps for 10 seconds and must not keep a demon deleted meanwhile.
+/proc/poll_for_cult_slaughter_demon(datum/weakref/demon_ref)
+	if(!demon_ref?.resolve())
+		return
+	var/list/demon_candidates = SSghost_spawns.poll_candidates("Хотите сыграть за демона резни?", ROLE_DEMON, TRUE, 10 SECONDS, source = /mob/living/simple_animal/demon/slaughter/cult)
+	var/mob/living/simple_animal/demon/slaughter/cult/demon = demon_ref.resolve()
+	demon?.take_candidate(demon_candidates)
 
-		if(!length(demon_candidates))
-			log_game("[src] has failed to spawn, because no one enrolled.")
-			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] исчезает во вспышке красного света!"))
-			qdel(src)
-			return
-		var/mob/M = pick(demon_candidates)
-		var/mob/living/simple_animal/demon/slaughter/cult/S = src
-		if(!M || !M.client)
-			log_game("[src] has failed to spawn, because enrolled player is missing.")
-			visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] исчезает во вспышке красного света!"))
-			qdel(src)
-			return
-		var/client/C = M.client
+/// Gives the demon to a random player from `demon_candidates`, or deletes it when there is none.
+/mob/living/simple_animal/demon/slaughter/cult/proc/take_candidate(list/demon_candidates)
+	if(!length(demon_candidates))
+		log_game("[src] has failed to spawn, because no one enrolled.")
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] исчезает во вспышке красного света!"))
+		qdel(src)
+		return
+	var/mob/M = pick(demon_candidates)
+	if(!M || !M.client)
+		log_game("[src] has failed to spawn, because enrolled player is missing.")
+		visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] исчезает во вспышке красного света!"))
+		qdel(src)
+		return
+	var/client/C = M.client
 
-		S.possess_by_player(C.key)
-		S.mind.assigned_role = "Harbinger of the Slaughter"
-		S.mind.special_role = "Harbinger of the Slaughter"
-		to_chat(S, playstyle_string)
-		SSticker.mode.add_cultist(S.mind)
-		var/datum/action/cooldown/spell/sense_victims/SV = new
-		SV.Grant(src)
-		var/datum/objective/new_objective = new /datum/objective
-		new_objective.owner = S.mind
-		new_objective.explanation_text = "Устройте Резню неверующим!"
-		S.mind.objectives += new_objective
-		var/list/messages = list(S.mind.prepare_announce_objectives(FALSE))
-		to_chat(S, custom_boxed_message("red_box center", messages.Join("<br>")))
-		log_game("[S.key] has become Slaughter demon.")
+	possess_by_player(C.key)
+	mind.assigned_role = "Harbinger of the Slaughter"
+	mind.special_role = "Harbinger of the Slaughter"
+	to_chat(src, playstyle_string)
+	SSticker.mode.add_cultist(mind)
+	var/datum/action/cooldown/spell/sense_victims/SV = new
+	SV.Grant(src)
+	var/datum/objective/new_objective = new /datum/objective
+	new_objective.owner = mind
+	new_objective.explanation_text = "Устройте Резню неверующим!"
+	mind.objectives += new_objective
+	var/list/messages = list(mind.prepare_announce_objectives(FALSE))
+	to_chat(src, custom_boxed_message("red_box center", messages.Join("<br>")))
+	log_game("[key] has become Slaughter demon.")
 
 /**
  * The loot from killing a slaughter demon - can be consumed to allow the user to blood crawl.

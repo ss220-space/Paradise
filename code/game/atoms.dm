@@ -16,7 +16,9 @@
 	var/resistance_flags = NONE
 	var/flags_ricochet = NONE
 	var/list/fingerprints
+	/// Touch pairs: station time of the touch as a number, then the full print. See [/proc/add_touch_record]
 	var/list/fingerprints_time
+	/// Hidden prints for admins as timed records: a time, then who touched the atom. See [/proc/add_timed_record]
 	var/list/fingerprintshidden
 	var/fingerprintslast = null
 	var/list/interactors
@@ -169,6 +171,7 @@
 
 	/// List of fibers that this atom has
 	var/list/suit_fibers
+	/// Touch pairs: station time of the touch as a number, then the fibre text. See [/proc/add_touch_record]
 	var/list/time_of_touch
 
 	var/smooth = NONE
@@ -432,8 +435,35 @@
 /atom/proc/HasProximity(atom/movable/proximity_check_mob as mob|obj)
 	return
 
-/atom/proc/emp_act(severity)
-	SEND_SIGNAL(src, COMSIG_ATOM_EMP_ACT, severity)
+/**
+ * React to an EMP of the given severity
+ *
+ * Default behaviour is to send the [COMSIG_ATOM_PRE_EMP_ACT] and [COMSIG_ATOM_EMP_ACT] signal
+ *
+ * If the pre-signal does not return protection, and there are attached wires then we call
+ * [emp_pulse][/datum/wires/proc/emp_pulse] on the wires
+ *
+ * We then return the protection value
+ */
+/atom/proc/emp_act(severity, pre_calculated_protection = null)
+	SHOULD_CALL_PARENT(TRUE)
+	var/protection = isnull(pre_calculated_protection) ? SEND_SIGNAL(src, COMSIG_ATOM_PRE_EMP_ACT, severity) : pre_calculated_protection
+	if("wires" in src.vars)
+		var/wires = src.vars["wires"]
+		if(!(protection & EMP_PROTECT_WIRES) && istype(wires, /datum/wires))
+			var/datum/wires/wire_datum = wires
+			wire_datum.emp_pulse()
+
+	if(flags & HOLOGRAM) // holograms should ignore EMP_PROTECT flags (since the protection itself is also a hologram)
+		if(prob(75 / severity))
+			// avoid spamming messages for anything inside the holodeck directly
+			if(!istype(get_area(src), /area/holodeck))
+				visible_message(span_warning("[src] fades away!"))
+			animate(alpha = 0, time = 1 SECONDS)
+			QDEL_IN(src, 1 SECONDS)
+
+	SEND_SIGNAL(src, COMSIG_ATOM_EMP_ACT, severity, protection)
+	return protection // Pass the protection value collected here upwards
 
 //amount of water acting : temperature of water in kelvin : object that called it (for shennagins)
 /atom/proc/water_act(volume, temperature, source, method = REAGENT_TOUCH)
@@ -695,14 +725,26 @@
 	if(reagents)
 		reagents.temperature_reagents(exposed_temperature)
 
-/atom/proc/emag_act(mob/user)
-	SEND_SIGNAL(src, COMSIG_ATOM_EMAG_ACT, user)
+/**
+ * Respond to an emag being used on our atom
+ *
+ * Args:
+ * * mob/user: The mob that used the emag. Nullable.
+ * * obj/item/card/emag/emag_card: The emag that was used. Nullable.
+ *
+ * Returns:
+ * TRUE if the emag had any effect, falsey otherwise.
+ */
+/atom/proc/emag_act(mob/user, obj/item/card/emag/emag_card)
+	SHOULD_CALL_PARENT(TRUE)
+	return (SEND_SIGNAL(src, COMSIG_ATOM_EMAG_ACT, user, emag_card))
 
 /atom/proc/unemag()
 	return
 
-/atom/proc/cmag_act(mob/user)
-	return
+/atom/proc/cmag_act(mob/user, obj/item/card/cmag/cmag_card)
+	SHOULD_CALL_PARENT(TRUE)
+	return (SEND_SIGNAL(src, COMSIG_ATOM_CMAG_ACT, user, cmag_card))
 
 /**
  * Special treatment of [/datum/emote/living/carbon/human/fart].
@@ -755,10 +797,12 @@
  * * grabber - Mob performing grab attack.
  * * grabbed_thing - Movable pulled by grabber, equals to grabber.pulling.
  *
- * Return `TRUE` to skip further actions in unarmed attack chain.
+ * Return `TRUE` if the grab attack was performed (applies click cooldown), `FALSE` otherwise. The unarmed attack chain stops in both cases.
+ * Sends COMSIG_ATOM_GRAB_ATTACK to src.
  */
 /atom/proc/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	return TRUE
+	SHOULD_CALL_PARENT(TRUE)
+	return(SEND_SIGNAL(src, COMSIG_ATOM_GRAB_ATTACK, grabber, grabbed_thing))
 
 /// This proc applies special effects of a mob hitting something, be it a wall, structure, or window. You can set mob_hurt to false to avoid double dipping through subtypes if returning ..()
 /atom/proc/hit_by_thrown_mob(mob/living/throwned_mob, datum/thrownthing/throwingdatum, damage, mob_hurt = FALSE, self_hurt = FALSE)
@@ -796,7 +840,7 @@
 				//Add the list if it does not exist.
 				if(!fingerprintshidden)
 					fingerprintshidden = list()
-				fingerprintshidden += text("\[[time_stamp()]\] (Wearing gloves). Real name: [], Key: []", H.real_name, H.key)
+				add_timed_record(fingerprintshidden, " (Wearing gloves). Real name: [H.real_name], Key: [H.key]")
 				fingerprintslast = H.ckey
 			return FALSE
 		if(!fingerprints)
@@ -804,7 +848,7 @@
 				//Add the list if it does not exist.
 				if(!fingerprintshidden)
 					fingerprintshidden = list()
-				fingerprintshidden += text("\[[time_stamp()]\] Real name: [], Key: []", H.real_name, H.key)
+				add_timed_record(fingerprintshidden, " Real name: [H.real_name], Key: [H.key]")
 				fingerprintslast = H.ckey
 			return TRUE
 	else
@@ -812,7 +856,7 @@
 			//Add the list if it does not exist.
 			if(!fingerprintshidden)
 				fingerprintshidden = list()
-			fingerprintshidden += text("\[[time_stamp()]\] Real name: [], Key: []", M.real_name, M.key)
+			add_timed_record(fingerprintshidden, " Real name: [M.real_name], Key: [M.key]")
 			fingerprintslast = M.ckey
 	return
 
@@ -836,7 +880,7 @@
 		//He has no prints!
 		if(HAS_TRAIT(M, TRAIT_NO_FINGERPRINTS))
 			if(fingerprintslast != M.key)
-				fingerprintshidden += "(Has no fingerprints) Real name: [M.real_name], Key: [M.key]"
+				add_timed_record(fingerprintshidden, "(Has no fingerprints) Real name: [M.real_name], Key: [M.key]", untimed = TRUE)
 				fingerprintslast = M.key
 			return FALSE //Now, lets get to the dirty work.
 		//First, make sure their DNA makes sense.
@@ -857,14 +901,14 @@
 		if(!ignoregloves)
 			if(H.gloves && H.gloves != src)
 				if(fingerprintslast != H.ckey)
-					fingerprintshidden += text("\[[]\](Wearing gloves). Real name: [], Key: []", time_stamp(), H.real_name, H.key)
+					add_timed_record(fingerprintshidden, "(Wearing gloves). Real name: [H.real_name], Key: [H.key]")
 					fingerprintslast = H.ckey
 				H.gloves.add_fingerprint(M)
 				return FALSE
 
 		//More adminstuffz
 		if(fingerprintslast != H.ckey)
-			fingerprintshidden += text("\[[]\]Real name: [], Key: []", time_stamp(), H.real_name, H.key)
+			add_timed_record(fingerprintshidden, "Real name: [H.real_name], Key: [H.key]")
 			fingerprintslast = H.ckey
 
 		//Make the list if it does not exist.
@@ -879,15 +923,14 @@
 
 		// Add the fingerprints
 		fingerprints[full_print] = full_print
-		fingerprints_time += "[station_time_timestamp()] — [full_print]"
-		if(length(fingerprints_time) > 20)
-			fingerprints_time -= fingerprints_time[1]
+		add_touch_record(fingerprints_time, full_print)
 
 		return TRUE
 	else
 		//Smudge up dem prints some
 		if(fingerprintslast != M.ckey)
-			fingerprintshidden += text("\[[]\]Real name: [], Key: []", time_stamp(), M.real_name, M.key)
+			LAZYINITLIST(fingerprintshidden)
+			add_timed_record(fingerprintshidden, "Real name: [M.real_name], Key: [M.key]")
 			fingerprintslast = M.ckey
 
 	return
@@ -912,9 +955,10 @@
 	if(fingerprints)
 		A.fingerprints |= fingerprints.Copy() //detective
 	if(fingerprints_time)
-		A.fingerprints_time |= fingerprints_time.Copy()
+		A.fingerprints_time += fingerprints_time.Copy()
+		trim_touch_records(A.fingerprints_time)
 	if(fingerprintshidden)
-		A.fingerprintshidden |= fingerprintshidden.Copy() //admin
+		merge_timed_records(A.fingerprintshidden, fingerprintshidden)
 	A.fingerprintslast = fingerprintslast
 
 /**
@@ -927,13 +971,13 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 
 //returns the mob's dna info as a list, to be inserted in an object's blood_DNA list
 /mob/living/proc/get_blood_dna_list()
-	if(get_blood_id() != "blood")
+	if(get_blood_type() != /datum/reagent/blood)
 		return
 	return list("ANIMAL DNA" = "Y-")
 
 /mob/living/carbon/get_blood_dna_list()
-	var/static/list/acceptable_blood = list("blood", "cryoxadone", "slimejelly")
-	var/check_blood = get_blood_id()
+	var/static/list/acceptable_blood = list(/datum/reagent/blood, /datum/reagent/medicine/cryoxadone, /datum/reagent/slimejelly)
+	var/check_blood = get_blood_type()
 	if(!check_blood || !(check_blood in acceptable_blood))
 		return
 	var/list/blood_dna = list()
@@ -1061,21 +1105,50 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 			GLOB.blood_splatter_icons["[blood_color]"] = params
 		add_filter("blood_splatter", 1, params)
 
-/atom/proc/add_vomit_floor(toxvomit = FALSE, green = FALSE)
+/turf/proc/add_vomit_floor(mob/living/vomiter, vomit_type = /obj/effect/decal/cleanable/vomit, vomit_flags, purge_ratio = 0.1)
 	playsound(src, 'sound/effects/splat.ogg', 50, TRUE)
-	if(!isspaceturf(src))
-		var/type = green ? /obj/effect/decal/cleanable/vomit/green : /obj/effect/decal/cleanable/vomit
-		var/vomit_reagent = green ? "green_vomit" : "vomit"
-		for(var/obj/effect/decal/cleanable/vomit/V in get_turf(src))
-			if(V.type == type)
-				V.reagents.add_reagent(vomit_reagent, 5)
-				return
+	var/turf/spawn_location = get_turf(src)
+	if(isspaceturf(spawn_location))
+		return
+	new vomit_type(spawn_location, vomiter?.get_static_viruses())
+	/*
+	// if the vomit combined, apply toxicity and reagents to the old vomit
+	if(QDELETED(throw_up))
+		throw_up = locate() in src
 
-		var/obj/effect/decal/cleanable/vomit/this = new type(src)
+	if(isnull(throw_up))
+		return
 
-		// Make toxins vomit look different
-		if(toxvomit)
-			this.icon_state = "vomittox_[pick(1, 4)]"
+	if(!iscarbon(vomiter) || (purge_ratio == 0))
+		return
+
+	clear_reagents_to_vomit_pool(vomiter, throw_up, purge_ratio)
+	*/
+
+/*
+/proc/clear_reagents_to_vomit_pool(mob/living/carbon/owner, obj/effect/decal/cleanable/vomit/vomit, purge_ratio = 0.1)
+	var/obj/item/organ/stomach/belly = owner.get_organ_slot(ORGAN_SLOT_STOMACH)
+	if(!belly?.reagents.total_volume)
+		return
+
+	var/chemicals_lost = belly.reagents.total_volume * purge_ratio
+	if(vomit.reagents)
+		vomit.reagents.maximum_volume += chemicals_lost
+	else
+		vomit.create_reagents(chemicals_lost)
+
+	belly.reagents.trans_to(vomit, chemicals_lost, transferred_by = owner)
+	// Clear the stomach of anything even not food
+	for(var/bile in belly.reagents.reagent_list)
+		var/datum/reagent/reagent = bile
+		if(!belly.food_reagents[reagent.type])
+			belly.reagents.remove_reagent(reagent.type, min(reagent.volume, 10))
+			continue
+
+		var/bit_vol = reagent.volume - belly.food_reagents[reagent.type]
+		if(bit_vol > 0)
+			belly.reagents.remove_reagent(reagent.type, min(bit_vol, 10))
+*/
 
 /atom/proc/get_global_map_pos()
 	if(!islist(GLOB.global_map) || isemptylist(GLOB.global_map))
@@ -1283,7 +1356,7 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 	// Sanity check that the user can, indeed, rename the thing.
 	// This, sadly, means you can't rename things with a telekinetic pen, but that's
 	// too much of a hassle to make work nicely.
-	if((implement && implement.loc != user) || !in_range(src, user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if((implement && implement.loc != user) || !in_range(src, user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return null
 
 	add_fingerprint(user)
@@ -1318,7 +1391,7 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 	else if(!in_range(src, user))
 		balloon_alert(user, "слишком далеко!")
 		return null
-	else if(user.incapacitated())
+	else if(user.incapacitated)
 		balloon_alert(user, "невозможно в данный момент!")
 		return null
 
@@ -1419,6 +1492,46 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 	if(mover.throwing && (pass_flags_self & LETPASSTHROW))
 		return TRUE
 	return !density
+
+/*
+ * Checks whether an atom can pass through the calling atom into its target turf.
+ * Returns the blocking direction.
+ * If the atom's movement is not blocked, returns 0.
+ * If the object is completely solid, returns ALL
+ */
+/atom/proc/BlockedPassDirs(atom/movable/mover, target_dir)
+	if(!mover)
+		return NONE
+
+	if(CanAllowThrough(mover, target_dir))
+		return NONE
+
+	if(flags & ON_BORDER)
+		var/reverse_dir = REVERSE_DIR(dir)
+		if(!(target_dir & reverse_dir))
+			return NONE
+
+		// This is to properly handle diagonal movement (a cade to your NE facing west when you are trying to move NE should block for north instead of east)
+		if(target_dir in GLOB.diagonals)
+			return target_dir - (target_dir & reverse_dir)
+		return target_dir & reverse_dir
+	else
+		return ALL
+
+/*
+ * Checks whether an atom can leave its current turf through the calling atom.
+ * Returns the blocking direction.
+ * If the atom's movement is not blocked, returns 0 (no directions)
+ * If the object is completely solid, returns all directions
+ */
+/atom/proc/BlockedExitDirs(atom/movable/mover, target_dir)
+	if(!mover)
+		return NONE
+
+	if(flags & ON_BORDER && !CanAllowThrough(mover, target_dir))
+		return target_dir & dir
+
+	return NONE
 
 /**
  * Returns `TRUE` if this atom has gravity for the passed in turf
@@ -1701,3 +1814,10 @@ GLOBAL_LIST_EMPTY(blood_splatter_icons)
 
 /atom/proc/get_lootpanel_cache_key()
 	return "[type]"
+
+/atom/proc/get_get_click_overrite_turf(real = TRUE)
+	return
+
+/atom/proc/get_get_click_overrite_params()
+	return
+

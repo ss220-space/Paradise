@@ -55,11 +55,11 @@
 	refresh_light()
 	if(!smooth) // is it need?
 		update_appearance()
-	RegisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_inited))
+	RegisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, TYPE_PROC_REF(/turf, on_atom_inited))
 
 ///We lazily add the immerse element when something is spawned or crosses this turf and not before.
-/turf/simulated/floor/lava/proc/on_atom_inited(datum/source, atom/movable/movable)
-	SIGNAL_HANDLER
+/turf/simulated/floor/lava/on_atom_inited(datum/source, atom/movable/movable)
+	. = ..()
 	if(burn_stuff(movable))
 		START_PROCESSING(SSobj, src)
 	if(immerse_added || is_type_in_typecache(movable, GLOB.immerse_ignored_movable))
@@ -334,7 +334,8 @@
 
 /turf/simulated/floor/lava/lava_land_surface
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 	baseturf = /turf/simulated/floor/chasm/straight_down/lava_land_surface
 	/// Check for plasma river, subtype of lava, prevents simple fishing
 	var/can_be_fished_on = TRUE
@@ -468,14 +469,15 @@
 
 // It's not the liquid itself. It's the atmos over it. Don't wanna spend resources on simulating over snow and lava.
 /turf/simulated/floor/lava/lava_land_surface/plasma/cold
-	atmos_environment = ENVIRONMENT_COLD
+	atmos_environment = ICEMOON_DEFAULT_ATMOS
 
 /turf/simulated/floor/lava/mapping_lava
 	name = "Adaptive lava / chasm / plasma"
 	icon_state = "mappinglava"
 	baseturf = /turf/simulated/floor/lava/mapping_lava
 	atmos_mode = ATMOS_MODE_EXPOSED_TO_ENVIRONMENT
-	atmos_environment = ENVIRONMENT_LAVALAND
+	atmos_environment = LAVALAND_DEFAULT_ATMOS
+	initial_gas_mix = null
 
 /turf/simulated/floor/lava/mapping_lava/Initialize(mapload)
 	. = ..()

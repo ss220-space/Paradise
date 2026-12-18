@@ -5,6 +5,7 @@
 
 #define PI 3.1415
 #define INFINITY 1e31 //closer than enough
+#define SQRT_2 1.41421356237
 
 #define SHORT_REAL_LIMIT 16777216
 
@@ -156,7 +157,7 @@
 /// Tests if the value is in the given range.
 #define IS_IN_BOUNDS(val, lower, upper) ((val) >= (lower) && (val) <= (upper))
 
-#define POW2(x) ((x) * (x))
+#define POW2(x) ((x) ** 2)
 
 #define POW3(x) ((x) * (x) * (x))
 

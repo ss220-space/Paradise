@@ -11,8 +11,9 @@
 	icon_living = "mining_drone"
 	status_flags = CANSTUN|CANWEAKEN|CANKNOCKDOWN|CANPUSH
 	faction = list("neutral")
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	move_to_delay = 10
+	minbodytemp = 0
 	health = 125
 	maxHealth = 125
 	melee_damage_lower = 15
@@ -71,13 +72,8 @@
 	QDEL_NULL(stored_gun)
 	return ..()
 
-/mob/living/simple_animal/hostile/mining_drone/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
-
 /mob/living/simple_animal/hostile/mining_drone/emp_act(severity)
+	. = ..()
 	adjustHealth(100 / severity)
 	to_chat(src, span_userdanger("ВНИМАНИЕ: Обнаружен ЭМИ, системы повреждены!"))
 	visible_message(span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] яростно трещит и искрит!"))

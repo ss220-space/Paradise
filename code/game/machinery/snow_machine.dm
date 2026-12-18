@@ -35,7 +35,7 @@
 /obj/machinery/snow_machine/Initialize(mapload)
 	. = ..()
 	create_reagents(300) //Makes 100 snow tiles!
-	reagents.add_reagent("water", 300) //But any reagent will do
+	reagents.add_reagent(/datum/reagent/water, 300) //But any reagent will do
 	reagents.flags |= REAGENT_NOREACT //Because a) this doesn't need to process and b) this way we can use any reagents without needing to worry about explosions and shit
 	container_type = REFILLABLE
 	component_parts = list()
@@ -162,7 +162,7 @@
 	if(target_turf.density)
 		return
 
-	if(target_turf.get_readonly_air().temperature() > T0C + 1)
+	if(target_turf.get_air().temperature() > T0C + 1)
 		return
 
 	if(locate(/obj/effect/snowcloud, target_turf)) //Ice to see you

@@ -344,6 +344,9 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	var/icon/head_accessory_s = icon(head_accessory.icon, "[head_accessory.icon_state]_s")
 	if(head_accessory.do_colouration)
 		head_accessory_s.Blend(head_organ.headacc_colour, ICON_ADD)
+	if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
+		head_accessory_s.ColorTone(COLORTONE_DEAD_EXT_ORGAN)
+		head_accessory_s.SetIntensity(0.7)
 	//head_accessory_standing.Blend(head_accessory_s, ICON_OVERLAY)
 	//Having it this way preserves animations. Useful for animated antennae.
 	head_accessory_standing = head_accessory_s
@@ -380,10 +383,13 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	var/mutable_appearance/MA = new()
 	MA.appearance_flags = KEEP_TOGETHER
 	MA.layer = -HAIR_LAYER
-
+	var/icon/hair_icon = new /icon(hair.icon, "[hair.icon_state]_s")
+	if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
+		hair_icon.ColorTone(COLORTONE_DEAD_EXT_ORGAN)
+		hair_icon.SetIntensity(0.7)
 	// Base hair
-	var/mutable_appearance/img_hair = mutable_appearance(hair.icon, "[hair.icon_state]_s")
-	if(head_organ.dna.species.name == SPECIES_SLIMEPERSON)
+	var/mutable_appearance/img_hair = mutable_appearance(hair_icon)
+	if(!HAS_TRAIT(src, TRAIT_I_WANT_BRAINS) && head_organ.dna.species.name == SPECIES_SLIMEPERSON)
 		img_hair.color = COLOR_MATRIX_OVERLAY("[skin_colour]A0")
 	else if(hair.do_colouration)
 		img_hair.color = COLOR_MATRIX_ADD(head_organ.hair_colour)
@@ -492,7 +498,7 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 /mob/living/carbon/human/proc/update_mutant_ears()
 	remove_overlay(MUTANT_EARS_LAYER)
 	var/datum/dna/gene/disability/catears/ears_gene = locate(/datum/dna/gene/disability/catears) in GLOB.dna_genes
-	if(!ears_gene.is_active(src))
+	if(!ears_gene.is_active(src) || !get_organ(BODY_ZONE_HEAD))
 		return
 
 	var/mutable_appearance/felinide_ears = mutable_appearance('icons/effects/genetics.dmi', layer = -MUTANT_EARS_LAYER)
@@ -939,14 +945,32 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 			return
 		bodypart_wing.body_accessory = GLOB.body_accessory_by_name[dna.species.default_bodyacc]
 
-	var/mutable_appearance/wings = mutable_appearance(bodypart_wing.body_accessory.icon, bodypart_wing.body_accessory.icon_state, layer = -WING_LAYER)
-	overlays_standing[WING_LAYER] = wings
+	var/datum/body_accessory/wing/wings = bodypart_wing.body_accessory
 
-	if(bodypart_wing.body_accessory.has_behind)
-		var/mutable_appearance/under_wing = mutable_appearance(bodypart_wing.body_accessory.icon, "[bodypart_wing.body_accessory.icon_state]_BEHIND", layer = -WING_UNDERLIMBS_LAYER)
+	var/wings_icon_file = wings.icon
+	var/pixel_x_offset = wings.pixel_x_offset
+	if(!HAS_TRAIT(src, TRAIT_BURNT_WINGS) && HAS_TRAIT(src, TRAIT_WINGS_OPEN))
+		wings_icon_file = wings.open_icon
+		pixel_x_offset = wings.open_pixel_x
+
+	var/icon/wings_icon = new /icon(wings_icon_file, wings.icon_state)
+	if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
+		wings_icon.ColorTone(COLORTONE_DEAD_EXT_ORGAN)
+		wings_icon.SetIntensity(0.7)
+	var/mutable_appearance/wing_overlay = mutable_appearance(wings_icon, layer = -WING_LAYER)
+	wing_overlay.pixel_x = pixel_x_offset
+	overlays_standing[WING_LAYER] = wing_overlay
+
+	if(wings.has_behind)
+		var/icon/under_wing_icon = new /icon(wings_icon_file, "[wings.icon_state]_BEHIND")
+		if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
+			under_wing_icon.ColorTone(COLORTONE_DEAD_EXT_ORGAN)
+			under_wing_icon.SetIntensity(0.7)
+		var/mutable_appearance/under_wing = mutable_appearance(under_wing_icon, layer = -WING_UNDERLIMBS_LAYER)
+		under_wing.pixel_x = pixel_x_offset
 		overlays_standing[WING_UNDERLIMBS_LAYER] = under_wing
 
-		var/icon/accessory_s = icon(bodypart_wing.body_accessory.icon, bodypart_wing.body_accessory.icon_state)
+		var/icon/accessory_s = icon(wings_icon_file, wings.icon_state)
 		var/icon/tempicon = icon(accessory_s, dir = NORTH)
 		tempicon.Flip(SOUTH)
 		accessory_s.Insert(tempicon, dir = SOUTH)
@@ -979,11 +1003,15 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 	if(bodypart_tail.body_accessory)
 		if(bodypart_tail.body_accessory.try_restrictions(src))
 			var/icon/accessory_s = new/icon("icon" = bodypart_tail.body_accessory.icon, "icon_state" = bodypart_tail.body_accessory.icon_state)
-			if(bodypart_tail.dna.species.bodyflags & HAS_SKIN_COLOR)
-				if(!(bodypart_tail.dna.species.bodyflags & HAS_ICON_SKIN_TONE))
-					accessory_s.Blend(bodypart_tail.s_col, bodypart_tail.body_accessory.blend_mode)
-			if(tail_marking_icon && (bodypart_tail.body_accessory.name in tail_marking_style.tails_allowed))
-				accessory_s.Blend(tail_marking_icon, ICON_OVERLAY)
+			if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
+				accessory_s.ColorTone(COLORTONE_DEAD_EXT_ORGAN)
+				accessory_s.SetIntensity(0.7)
+			else
+				if(bodypart_tail.dna.species.bodyflags & HAS_SKIN_COLOR)
+					if(!(bodypart_tail.dna.species.bodyflags & HAS_ICON_SKIN_TONE))
+						accessory_s.Blend(bodypart_tail.s_col, bodypart_tail.body_accessory.blend_mode)
+				if(tail_marking_icon && (bodypart_tail.body_accessory.name in tail_marking_style.tails_allowed))
+					accessory_s.Blend(tail_marking_icon, ICON_OVERLAY)
 			if(istype(bodypart_tail.body_accessory, /datum/body_accessory/tail) && bodypart_tail.dna.species.bodyflags & TAIL_OVERLAPPED) // If the player has a species whose tail is overlapped by limbs... (having a non-tail body accessory like the snake body will override this)
 				// Gives the underlimbs layer SEW direction icons since it's overlayed by limbs and just about everything else anyway.
 				var/icon/under = new/icon("icon" = 'icons/mob/clothing/body_accessory.dmi', "icon_state" = "accessory_none_s")
@@ -1027,11 +1055,15 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 					tail_s = new/icon("icon" = 'icons/effects/species.dmi', "icon_state" = "[bodypart_tail.dna.species.tail]_dgrn_s")
 				else  //Default behaviour
 					tail_s = new/icon("icon" = 'icons/effects/species.dmi', "icon_state" = "[bodypart_tail.dna.species.tail]_s")
-			if(bodypart_tail.dna.species.bodyflags & HAS_SKIN_COLOR)
-				if(!(bodypart_tail.dna.species.bodyflags & HAS_ICON_SKIN_TONE))
-					tail_s.Blend(bodypart_tail.s_col, ICON_ADD)
-			if(tail_marking_icon && !tail_marking_style.tails_allowed)
-				tail_s.Blend(tail_marking_icon, ICON_OVERLAY)
+			if(HAS_TRAIT(src, TRAIT_I_WANT_BRAINS))
+				tail_s.ColorTone(COLORTONE_DEAD_EXT_ORGAN)
+				tail_s.SetIntensity(0.7)
+			else
+				if(bodypart_tail.dna.species.bodyflags & HAS_SKIN_COLOR)
+					if(!(bodypart_tail.dna.species.bodyflags & HAS_ICON_SKIN_TONE))
+						tail_s.Blend(bodypart_tail.s_col, ICON_ADD)
+				if(tail_marking_icon && !tail_marking_style.tails_allowed)
+					tail_s.Blend(tail_marking_icon, ICON_OVERLAY)
 			if(istype(bodypart_tail.body_accessory, /datum/body_accessory/tail) && bodypart_tail.dna.species.bodyflags & TAIL_OVERLAPPED) // If the player has a species whose tail is overlapped by limbs... (having a non-tail body accessory like the snake body will override this)
 				// Gives the underlimbs layer SEW direction icons since it's overlayed by limbs and just about everything else anyway.
 				var/icon/under = new/icon("icon" = 'icons/effects/species.dmi', "icon_state" = "blank")
@@ -1159,6 +1191,19 @@ GLOBAL_LIST_EMPTY(damage_icon_parts)
 
 	overlays_standing[INTORGAN_LAYER] = standing
 	apply_overlay(INTORGAN_LAYER)
+	update_hand_int_organs()
+
+/mob/living/carbon/human/proc/update_hand_int_organs()
+	remove_overlay(HAND_INTORGAN_LAYER)
+
+	var/list/standing = list()
+	for(var/obj/item/organ/internal/organ as anything in internal_organs)
+		var/extra_render = organ.extra_render()
+		if(extra_render)
+			standing += extra_render
+
+	overlays_standing[HAND_INTORGAN_LAYER] = standing
+	apply_overlay(HAND_INTORGAN_LAYER)
 
 /mob/living/carbon/human/handle_transform_change()
 	..()

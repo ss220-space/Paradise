@@ -20,10 +20,14 @@
 	harm_intent_damage = 8
 	melee_damage_lower = 10
 	melee_damage_upper = 10
+	minbodytemp = 270
+	maxbodytemp = 370
+	unsuitable_heat_damage = 7.5
+	unsuitable_cold_damage = 5
 	attack_sound = 'sound/items/bikehorn.ogg'
 	obj_damage = 0
 	environment_smash = 0
-	unsuitable_atmos_damage = 10
+	unsuitable_atmos_damage = 5
 	footstep_type = FOOTSTEP_MOB_SHOE
 
 /mob/living/simple_animal/hostile/retaliate/clown/get_ru_names()
@@ -34,15 +38,6 @@
 		ACCUSATIVE = "клоуна",
 		INSTRUMENTAL = "клоуном",
 		PREPOSITIONAL = "клоуне",
-	)
-
-/mob/living/simple_animal/hostile/retaliate/clown/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 270, \
-		maxbodytemp = 370, \
-		heat_damage = 15, \
-		cold_damage = 10, \
 	)
 
 /mob/living/simple_animal/hostile/retaliate/clown/goblin
@@ -86,12 +81,14 @@
 	speak = list("ХЕ-ХЕНК!")
 	speak_emote = list("злобно пищит")
 	emote_see = list("хе-хенкает")
+	maxbodytemp = INFINITY
+	minbodytemp = 0
 	maxHealth = 150
 	health = 150
 	harm_intent_damage = 15
 	melee_damage_lower = 17
 	melee_damage_upper = 20
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 	move_to_delay = 2
 
 	loot = list(/obj/item/clothing/mask/false_cluwne_mask, /obj/item/clothing/shoes/clown_shoes/false_cluwne_shoes) // We'd rather not give them ACTUAL cluwne stuff you know?
@@ -105,11 +102,3 @@
 		INSTRUMENTAL = "неуклюжим гоблином",
 		PREPOSITIONAL = "неуклюжем гоблине",
 	)
-
-/mob/living/simple_animal/hostile/retaliate/clown/goblin/cluwne/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-		maxbodytemp = INFINITY, \
-	)
-

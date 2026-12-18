@@ -121,6 +121,7 @@
 
 /obj/item/clothing/head/hooded
 	flags_inv = HIDEHAIR
+	chameleon_forbidden = TRUE
 
 /obj/item/clothing/head/hooded/Initialize(mapload, obj/item/clothing/suit/hooded/parent)
 	. = ..()

@@ -1,32 +1,40 @@
 /datum/config_entry/flag/sql_enabled // for sql switching
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED
 
 /datum/config_entry/string/address
+	restart_only = TRUE
 	default = "127.0.0.1"
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/number/port
+	restart_only = TRUE
 	default = 3306
 	min_val = 0
 	max_val = 65535
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/feedback_database
+	restart_only = TRUE
 	default = "feedback"
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/utility_database
+	restart_only = TRUE
 	default = "feedback"
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/string/feedback_login
+	restart_only = TRUE
 	default = "root"
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/string/feedback_password
-	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
+	restart_only = TRUE
+	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_SECRET
 
 /datum/config_entry/string/feedback_tableprefix
+	restart_only = TRUE
 	default = "erro_"
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
@@ -68,12 +76,16 @@
 /// The exe for mariadbd.exe.
 /// Shouldn't really be set on production servers, primarily for EZDB.
 /datum/config_entry/string/db_daemon
+	restart_only = TRUE
 	protection = CONFIG_ENTRY_LOCKED | CONFIG_ENTRY_HIDDEN
 
 /datum/config_entry/number/db_version
 
 /datum/config_entry/number/rust_sql_thread_limit
+	restart_only = TRUE
 	default = 50
 
+/// Read and write timeout of the Rust SQL connection pool, in seconds
 /datum/config_entry/number/async_sql_query_timeout
-	default = 10 SECONDS
+	restart_only = TRUE
+	default = 10

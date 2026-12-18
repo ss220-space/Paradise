@@ -5,6 +5,8 @@
 	icon_living = "tomato"
 	icon_dead = "tomato_dead"
 	turns_per_move = 5
+	maxbodytemp = 500
+	minbodytemp = 150
 	maxHealth = 30
 	health = 30
 	nightvision = 3
@@ -19,7 +21,7 @@
 	ventcrawler_trait = TRAIT_VENTCRAWLER_ALWAYS
 	faction = list("plants")
 
-	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = list("min_oxy" = 5, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
 	gold_core_spawnable = HOSTILE_SPAWN
 	AI_delay_max = 0 SECONDS
 
@@ -31,11 +33,4 @@
 		ACCUSATIVE = "Помидора-Убийцу",
 		INSTRUMENTAL = "Помидором-убийцей",
 		PREPOSITIONAL = "Помидоре-убийце",
-	)
-
-/mob/living/simple_animal/hostile/killertomato/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		maxbodytemp = 500, \
-		minbodytemp = 150, \
 	)

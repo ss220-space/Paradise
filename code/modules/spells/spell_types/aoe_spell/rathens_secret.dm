@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/aoe/rathens_secret
-	name = "Rathen's Secret"
-	desc = "Summons a powerful shockwave around you that tears the appendix out of enemies, and occasionally removes their limbs."
+	name = "Секрет Ратена"
+	english_name = "Rathen's Secret"
+	desc = "Призывает мощную ударную волну вокруг вас, вырывающую аппендикс у врагов и иногда отрывающую им конечности."
 	cooldown_time = 50 SECONDS
 	cooldown_reduction_per_rank = 7.5 SECONDS
 	invocation = "APPEN NATH!"
@@ -15,7 +16,11 @@
 	new /obj/effect/warp_effect/rathens(cast_on.loc)
 
 /datum/action/cooldown/spell/aoe/rathens_secret/cast_on_thing_in_aoe(atom/victim, atom/caster)
+	if(!ishuman(victim))
+		return
 	var/mob/living/carbon/human/target = victim
+	if(target.can_block_magic(antimagic_flags))
+		return
 	var/datum/effect_system/fluid_spread/smoke/s = new
 	s.set_up(amount = 5, location = target)
 	s.start()

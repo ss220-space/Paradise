@@ -58,8 +58,6 @@
 	var/cargo_capacity = 1
 	/// for wide cargo module
 	var/cargo_expanded = FALSE
-	/// emp protection
-	var/emp_protection = FALSE
 	/// mech equipment types
 	var/allowed_equipment = MECH_EQUIPMENT_WORKING
 
@@ -88,6 +86,8 @@
 
 	/// Type that the mecha becomes when destroyed
 	var/obj/structure/mecha_wreckage/wreckage = null
+	/// Percent chance that each salvageable module survives in the wreckage when the mecha is destroyed
+	var/equipment_salvage_chance = 30
 
 	var/list/equipment = new
 	var/list/list/equipment_in_hands
@@ -278,8 +278,9 @@
 	cabin_air = new
 	cabin_air.set_temperature(T20C)
 	cabin_air.volume = 200
-	cabin_air.set_oxygen(O2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
-	cabin_air.set_nitrogen(N2STANDARD * cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature()))
+	var/pressure_to_moles = cabin_air.volume / (R_IDEAL_GAS_EQUATION * cabin_air.temperature())
+	cabin_air.set_gas(/datum/gas/oxygen, O2STANDARD * pressure_to_moles)
+	cabin_air.set_gas(/datum/gas/nitrogen, N2STANDARD * pressure_to_moles)
 	return cabin_air
 
 /obj/mecha/proc/add_radio()
@@ -319,7 +320,7 @@
 		return
 	if(completely_disabled)
 		return
-	if(user.incapacitated())
+	if(user.incapacitated)
 		return
 	if(phasing)
 		occupant_message(span_warning("Нельзя взаимодействовать с объектами, пока [declent_ru(NOMINATIVE)] находится в режиме фазового перехода!"))
@@ -399,10 +400,10 @@
 /obj/mecha/proc/mech_toxin_damage(mob/living/target)
 	playsound(src, 'sound/effects/spray2.ogg', 50, TRUE)
 	if(target.reagents)
-		if(target.reagents.get_reagent_amount("atropine") + force < force*2)
-			target.reagents.add_reagent("atropine", force/2)
-		if(target.reagents.get_reagent_amount("toxin") + force < force*2)
-			target.reagents.add_reagent("toxin", force/2.5)
+		if(target.reagents.get_reagent_amount(/datum/reagent/medicine/atropine) + force < force*2)
+			target.reagents.add_reagent(/datum/reagent/medicine/atropine, force/2)
+		if(target.reagents.get_reagent_amount(/datum/reagent/toxin) + force < force*2)
+			target.reagents.add_reagent(/datum/reagent/toxin, force/2.5)
 
 /obj/mecha/proc/range_action(atom/target)
 	return
@@ -887,8 +888,9 @@
 
 //TODO
 /obj/mecha/emp_act(severity)
-	if(emp_protection)
-		return FALSE
+	. = ..()
+	if(. & EMP_PROTECT_SELF)
+		return
 	if(get_charge())
 		use_power((cell.charge/3)/(severity*2))
 		take_damage(30 / severity, BURN, ENERGY, 1)
@@ -1030,7 +1032,7 @@
 			to_chat(user, span_warning("You can't access the mech's modification port while it is occupied."))
 			return ATTACK_CHAIN_PROCEED
 		var/obj/item/mecha_modkit/modkit = I
-		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("You stop installing [modkit]."), category = DA_CAT_TOOL))
+		if(!do_after(user, modkit.install_time, src, max_interact_count = 1, cancel_on_max = TRUE, cancel_message = span_warning("Вы прекращаете установку модификации."), category = DA_CAT_TOOL))
 			return ATTACK_CHAIN_PROCEED
 		modkit.install(src, user)
 		return ATTACK_CHAIN_PROCEED_SUCCESS
@@ -1172,20 +1174,23 @@
 		add_attack_logs(mech.occupant, src, "Mecha-attacked with [mech] ([uppertext(mech.occupant.a_intent)]) ([uppertext(mech.damtype)])")
 		. = ..()
 
-/obj/mecha/emag_act(mob/user)
-	if(emagged)
+/obj/mecha/emag_act(mob/user, obj/item/card/emag/emag_card)
+	. = ..()
+	if(obj_flags & EMAGGED)
 		return FALSE
+
 	if(!emaggable)
 		if(user)
 			to_chat(user, span_warning("ID слот меха [src] отклоняет карту."))
-		return
-	add_attack_logs(user, src, "emagged")
-	emagged = TRUE
+		return FALSE
+
+	obj_flags |= EMAGGED
 	allowed_equipment |= MECH_EQUIPMENT_COMBAT
-	if(user)
-		to_chat(user, span_notice("Вы проводите картой по ID слоту меха [src]."))
 	playsound(loc, SFX_SPARKS, 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	desc += emag_desc
+	if(user)
+		to_chat(user, span_notice("Вы проводите картой по ID слоту меха [src]."))
+	return TRUE
 
 /////////////////////////////////////
 //////////// AI piloting ////////////
@@ -1362,7 +1367,7 @@
 	if(frozen)
 		to_chat(user, span_warning("Do not enter Admin-Frozen mechs."))
 		return
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 	if(user != M)
 		return
@@ -1526,7 +1531,7 @@
 
 	if(occupant?.client)
 		occupant.client.mouse_override_icon = null
-		occupant.client.mouse_pointer_icon = initial(occupant.client.mouse_pointer_icon)
+		occupant.update_mouse_pointer()
 
 	if(ishuman(occupant))
 		mob_container = occupant
@@ -1834,9 +1839,8 @@
 			occupant = null
 		var/obj/structure/mecha_wreckage/WR = new wreckage(loc, AI)
 		for(var/obj/item/mecha_parts/mecha_equipment/E in equipment)
-			if(E.salvageable && prob(30))
+			if(E.salvageable && !E.integrated && prob(equipment_salvage_chance) && E.detach(WR))
 				WR.crowbar_salvage += E
-				E.detach(WR) //detaches from src into WR
 				E.active = TRUE
 			else
 				E.detach(loc)
@@ -1883,7 +1887,7 @@
 /obj/mecha/proc/check_menu(mob/living/L)
 	if(L != occupant || !istype(L))
 		return FALSE
-	if(L.incapacitated())
+	if(L.incapacitated)
 		return FALSE
 	return TRUE
 

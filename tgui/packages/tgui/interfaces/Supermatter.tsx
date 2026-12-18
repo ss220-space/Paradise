@@ -11,7 +11,7 @@ import {
 import { toFixed } from 'tgui-core/math';
 import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
-import { getGasColor, getGasLabel } from '../constants';
+import { getGasFromPath } from '../constants';
 import { Window } from '../layouts';
 
 const logScale = (value: number) => Math.log2(16 + Math.max(0, value)) - 4;
@@ -341,13 +341,13 @@ export const SupermatterContent = (props: SupermatterProps) => {
           }
         >
           <Stack vertical>
-            {gas_composition.map(([gas_tlv, amount]) => (
+            {gas_composition.map(([gas_path, amount]) => (
               <SupermatterEntry
-                key={gas_tlv}
-                title={getGasLabel(gas_tlv) || 'Неизвестно'}
+                key={gas_path}
+                title={getGasFromPath(gas_path)?.label || 'Unknown'}
                 content={
                   <ProgressBar
-                    color={getGasColor(gas_tlv)}
+                    color={getGasFromPath(gas_path)?.color}
                     value={amount}
                     minValue={0}
                     maxValue={1}
@@ -356,16 +356,16 @@ export const SupermatterContent = (props: SupermatterProps) => {
                   </ProgressBar>
                 }
                 detail={
-                  gas_metadata[gas_tlv] ? (
+                  gas_metadata[gas_path] ? (
                     <>
-                      {gas_metadata[gas_tlv].desc && <br />}
-                      {gas_metadata[gas_tlv].numeric_data.length ? (
+                      {gas_metadata[gas_path].desc && <br />}
+                      {gas_metadata[gas_path].numeric_data.length ? (
                         <>
                           <Box mb={1}>
                             При <b>100% концентрации</b> даёт:
                           </Box>
                           <LabeledList>
-                            {gas_metadata[gas_tlv].numeric_data.map(
+                            {gas_metadata[gas_path].numeric_data.map(
                               (effect, id) =>
                                 effect.amount !== 0 && (
                                   <LabeledList.Item

@@ -10,7 +10,7 @@
 
 	for(var/datum/action/innate/admin/action as anything in subtypesof(/datum/action/innate/admin))
 		if(check_rights(action.rights_required, FALSE, src))
-			var/datum/action/innate/admin/given_action = new action()
+			var/datum/action/innate/admin/given_action = new action(src)
 			given_action.Grant(src)
 
 /datum/action/innate/admin

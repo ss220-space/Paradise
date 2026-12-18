@@ -1,6 +1,7 @@
 /datum/action/cooldown/spell/pointed/mindswap
-	name = "Mind Transfer"
-	desc = "This spell allows the user to switch bodies with a target."
+	name = "Подмена сознания"
+	english_name = "Mind Transfer"
+	desc = "Это заклинание позволяет поменяться телами с целью."
 
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 60 SECONDS
@@ -21,6 +22,8 @@
 	if(!isliving(cast_on))
 		return FALSE
 	var/mob/living/target = cast_on
+	if(target.can_block_magic(antimagic_flags))
+		return FALSE
 	return target.stat != DEAD && target.key && target.mind && !HAS_TRAIT(target, TRAIT_MIND_TEMPORARILY_GONE)
 
 /*

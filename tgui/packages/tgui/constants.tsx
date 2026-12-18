@@ -210,8 +210,6 @@ export const GASES = [
     name: 'Oxygen',
     label: 'O₂',
     color: 'blue',
-    tlv: 'oxygen',
-    scrubFlag: 1 << 0,
   },
   {
     id: 'n2',
@@ -219,8 +217,6 @@ export const GASES = [
     name: 'Nitrogen',
     label: 'N₂',
     color: 'yellow',
-    tlv: 'nitrogen',
-    scrubFlag: 1 << 1,
   },
   {
     id: 'co2',
@@ -228,8 +224,6 @@ export const GASES = [
     name: 'Carbon Dioxide',
     label: 'CO₂',
     color: 'grey',
-    tlv: 'carbon_dioxide',
-    scrubFlag: 1 << 2,
   },
   {
     id: 'plasma',
@@ -237,8 +231,6 @@ export const GASES = [
     name: 'Plasma',
     label: 'Plasma',
     color: 'pink',
-    tlv: 'plasma',
-    scrubFlag: 1 << 3,
   },
   {
     id: 'water_vapor',
@@ -246,8 +238,6 @@ export const GASES = [
     name: 'Water Vapor',
     label: 'H₂O',
     color: 'lightsteelblue',
-    tlv: 'water_vapor',
-    scrubFlag: 1 << 6,
   },
   {
     id: 'hypernoblium',
@@ -255,8 +245,6 @@ export const GASES = [
     name: 'Hyper-noblium',
     label: 'Hyper-nob',
     color: 'teal',
-    tlv: 'hypernoblium',
-    scrubFlag: 1 << 19,
   },
   {
     id: 'n2o',
@@ -264,8 +252,13 @@ export const GASES = [
     name: 'Nitrous Oxide',
     label: 'N₂O',
     color: 'bisque',
-    tlv: 'nitrous_oxide',
-    scrubFlag: 1 << 4,
+  },
+  {
+    id: 'no2',
+    path: '/datum/gas/nitrium',
+    name: 'Nitrium',
+    label: 'Nitrium',
+    color: 'brown',
   },
   {
     id: 'tritium',
@@ -273,8 +266,6 @@ export const GASES = [
     name: 'Tritium',
     label: 'Tritium',
     color: 'limegreen',
-    tlv: 'tritium',
-    scrubFlag: 1 << 7,
   },
   {
     id: 'bz',
@@ -282,8 +273,6 @@ export const GASES = [
     name: 'BZ',
     label: 'BZ',
     color: 'mediumpurple',
-    tlv: 'bz',
-    scrubFlag: 1 << 8,
   },
   {
     id: 'pluoxium',
@@ -291,8 +280,6 @@ export const GASES = [
     name: 'Pluoxium',
     label: 'Pluoxium',
     color: 'mediumslateblue',
-    tlv: 'pluoxium',
-    scrubFlag: 1 << 9,
   },
   {
     id: 'miasma',
@@ -300,8 +287,6 @@ export const GASES = [
     name: 'Miasma',
     label: 'Miasma',
     color: 'olive',
-    tlv: 'miasma',
-    scrubFlag: 1 << 10,
   },
   {
     id: 'freon',
@@ -309,8 +294,6 @@ export const GASES = [
     name: 'Freon',
     label: 'Freon',
     color: 'paleturquoise',
-    tlv: 'freon',
-    scrubFlag: 1 << 11,
   },
   {
     id: 'hydrogen',
@@ -318,8 +301,6 @@ export const GASES = [
     name: 'Hydrogen',
     label: 'H₂',
     color: 'white',
-    tlv: 'hydrogen',
-    scrubFlag: 1 << 5,
   },
   {
     id: 'healium',
@@ -327,8 +308,6 @@ export const GASES = [
     name: 'Healium',
     label: 'Healium',
     color: 'salmon',
-    tlv: 'healium',
-    scrubFlag: 1 << 13,
   },
   {
     id: 'proto_nitrate',
@@ -336,8 +315,6 @@ export const GASES = [
     name: 'Proto Nitrate',
     label: 'Proto-Nitrate',
     color: 'greenyellow',
-    tlv: 'proto_nitrate',
-    scrubFlag: 1 << 14,
   },
   {
     id: 'zauker',
@@ -345,8 +322,6 @@ export const GASES = [
     name: 'Zauker',
     label: 'Zauker',
     color: 'darkgreen',
-    tlv: 'zauker',
-    scrubFlag: 1 << 15,
   },
   {
     id: 'halon',
@@ -354,8 +329,6 @@ export const GASES = [
     name: 'Halon',
     label: 'Halon',
     color: 'purple',
-    tlv: 'halon',
-    scrubFlag: 1 << 16,
   },
   {
     id: 'helium',
@@ -363,8 +336,6 @@ export const GASES = [
     name: 'Helium',
     label: 'He',
     color: 'aliceblue',
-    tlv: 'helium',
-    scrubFlag: 1 << 17,
   },
   {
     id: 'antinoblium',
@@ -372,8 +343,6 @@ export const GASES = [
     name: 'Antinoblium',
     label: 'Anti-Noblium',
     color: 'maroon',
-    tlv: 'antinoblium',
-    scrubFlag: 1 << 18,
   },
   {
     id: 'nitrium',
@@ -381,8 +350,6 @@ export const GASES = [
     name: 'Nitrium',
     label: 'Nitrium',
     color: 'brown',
-    tlv: 'nitrium',
-    scrubFlag: 1 << 12,
   },
   {
     id: 'ab',
@@ -390,29 +357,37 @@ export const GASES = [
     name: 'Agent B',
     label: 'Agent B',
     color: 'purple',
-    tlv: 'agent_b',
-    scrubFlag: 0,
   },
 ] as const;
 
 // Returns gas label based on gasId
 export const getGasLabel = (gasId: string, fallbackValue?: string) => {
+  if (!gasId) return fallbackValue || 'None';
+
   const gasSearchString = gasId.toLowerCase();
-  const gas = GASES.find(
-    (gas) =>
-      gas.tlv === gasSearchString || gas.name.toLowerCase() === gasSearchString,
-  );
-  return gas?.label || fallbackValue || gasId;
+
+  for (let idx = 0; idx < GASES.length; idx++) {
+    if (GASES[idx].id === gasSearchString) {
+      return GASES[idx].label;
+    }
+  }
+
+  return fallbackValue || 'None';
 };
 
 // Returns gas color based on gasId
 export const getGasColor = (gasId: string) => {
+  if (!gasId) return 'black';
+
   const gasSearchString = gasId.toLowerCase();
-  const gas = GASES.find(
-    (gas) =>
-      gas.tlv === gasSearchString || gas.name.toLowerCase() === gasSearchString,
-  );
-  return gas?.color;
+
+  for (let idx = 0; idx < GASES.length; idx++) {
+    if (GASES[idx].id === gasSearchString) {
+      return GASES[idx].color;
+    }
+  }
+
+  return 'black';
 };
 
 // Returns gas object based on gasId

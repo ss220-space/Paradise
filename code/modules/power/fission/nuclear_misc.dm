@@ -155,9 +155,10 @@
 	var/list/gasdata = list()
 	var/max_moles = air.total_moles()
 	var/list/datum/reactor_gas_effect/gas_data = GLOB.reactor_coolant_effects
-	for(var/gas, amount in air.get_interesting())
+	var/list/gas_ids = GAS_META[META_GAS_ID]
+	for(var/gas, amount in air.moles)
 		var/list/gas_info = list()
-		gas_info["name"] = gas
+		gas_info["name"] = gas_ids[gas]
 		gas_info["amount"] = amount
 		gas_info["portion"] = round(100 * amount / max_moles, 0.01)
 		gas_info["desc"] = gas_data[gas]?.desc
@@ -166,9 +167,9 @@
 	gasdata = list()
 	max_moles = active.moderator_gas.total_moles()
 	gas_data = GLOB.reactor_moderator_effects
-	for(var/gas, amount in active.moderator_gas.get_interesting())
+	for(var/gas, amount in active.moderator_gas.moles)
 		var/list/gas_info = list()
-		gas_info["name"] = gas
+		gas_info["name"] = gas_ids[gas]
 		gas_info["amount"] = amount
 		gas_info["portion"] = round(100 * amount / max_moles, 0.01)
 		gas_info["desc"] = gas_data[gas]?.desc
@@ -228,7 +229,7 @@
 
 /obj/item/slag/Initialize(mapload)
 	. = ..()
-	//scatter_atom()
+	scatter_atom()
 	AddElement(/datum/element/radioactive, 10, chance = 80)
 	START_PROCESSING(SSprocessing, src)
 
@@ -316,7 +317,7 @@
 /turf/simulated/floor/plasteel/reactor_pool/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_ATOM_INITIALIZED_ON, PROC_REF(initialized_on))
-	RegisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_inited))
+	RegisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, TYPE_PROC_REF(/turf, on_atom_inited))
 	AddElement(/datum/element/watery_tile)
 	return INITIALIZE_HINT_LATELOAD
 
@@ -325,8 +326,8 @@
 	effect = new(src)
 
 ///We lazily add the immerse element when something is spawned or crosses this turf and not before.
-/turf/simulated/floor/plasteel/reactor_pool/proc/on_atom_inited(datum/source, atom/movable/movable)
-	SIGNAL_HANDLER
+/turf/simulated/floor/plasteel/reactor_pool/on_atom_inited(datum/source, atom/movable/movable)
+	. = ..()
 	UnregisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON)
 	make_immersed(movable)
 

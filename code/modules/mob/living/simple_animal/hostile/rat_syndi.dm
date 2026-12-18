@@ -33,7 +33,7 @@
 	stop_automated_movement = 1
 	AI_delay_max = 0 SECONDS
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 	ranged =  1
 	projectiletype = /obj/projectile/beam/disabler
@@ -43,6 +43,7 @@
 	damaged_sound = list('sound/creatures/rat_wound.ogg')
 	death_sound = 'sound/creatures/rat_death.ogg'
 
+	minbodytemp = 0
 	harm_intent_damage = 5
 	melee_damage_lower = 5
 	melee_damage_upper = 5
@@ -56,12 +57,6 @@
 		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
-
-/mob/living/simple_animal/hostile/retaliate/syndirat/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 
 /mob/living/simple_animal/hostile/retaliate/syndirat/handle_automated_action()
 	if(prob(chew_probability) && isturf(loc))
@@ -87,7 +82,7 @@
 
 /mob/living/simple_animal/hostile/retaliate/syndirat/handle_automated_speech()
 	..()
-	if(prob(speak_chance) && !incapacitated())
+	if(prob(speak_chance) && !incapacitated)
 		playsound(src, squeak_sound, 100, TRUE)
 
 /mob/living/simple_animal/hostile/retaliate/syndirat/handle_automated_movement()

@@ -1,56 +1,75 @@
 ## log OOC channel
+## Default: off
 LOG_OOC
 
 ## log client Say
+## Default: off
 LOG_SAY
 
 ## log admin actions
+## Default: off
 LOG_ADMIN
 
 ## log debug messages
+## Default: off
 LOG_DEBUG
 
 ## log admin chat
+## Default: off
 LOG_ADMINCHAT
 
 ## log client access (logon/logoff)
+## Default: off
 LOG_ACCESS
 
 ## log game actions (start of round, results, etc.)
+## Default: off
 LOG_GAME
 
 ## log mapmanip json + loaded submaps
+## Default: off
 LOG_MAPMANIP
 
 ## log player votes
+## Default: off
 LOG_VOTE
 
 ## log client Whisper
+## Default: off
 LOG_WHISPER
 
 ## log emotes
+## Default: off
 LOG_EMOTE
 
 ## log attack messages
+## Default: off
 LOG_ATTACK
 
 ## log conversion mobs
+## Default: off
 LOG_CONVERSION
 
 ## log pda messages
+## Default: off
 LOG_PDA
 
 ## log world.log and runtime errors to a file
+## Default: off
 LOG_RUNTIME
 
 ## log world.log messages
+## Default: off
 LOG_WORLD_OUTPUT
 
 # Do not write world logs to DreamDaemon log window/stdout on Unix
+## Default: off
 #ENABLE_ROOT_LOG
 
 ## log all Topic() calls (for use by coders in tracking down Topic issues)
-# LOG_HREFS
+## Default: off
+#LOG_HREFS
 
 ## log admin warning messages
+## Default: off
 LOG_ADMINWARN

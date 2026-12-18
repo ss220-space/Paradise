@@ -102,11 +102,12 @@
 	startgibbing(user)
 
 /obj/machinery/gibber/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE)
-		return .
+		return FALSE
 	add_fingerprint(grabber)
 	move_into_gibber(grabber, grabbed_thing)
+	return TRUE
 
 /obj/machinery/gibber/screwdriver_act(mob/living/user, obj/item/I)
 	return default_deconstruction_screwdriver(user, "grinder_open", "grinder", I)
@@ -127,7 +128,7 @@
 	return ..()
 
 /obj/machinery/gibber/mouse_drop_receive(mob/target, mob/user, params)
-	if(!ishuman(user) || user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
+	if(!ishuman(user) || user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED))
 		return
 
 	if(!isliving(target))
@@ -171,7 +172,7 @@
 
 GAME_VERB_SRC(/obj/machinery/gibber, eject, oview(1), "Опустошить мясорубку", VERB_CATEGORY_HIDDEN)
 
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
 
 	go_out()
@@ -240,7 +241,7 @@ GAME_VERB_SRC(/obj/machinery/gibber, eject, oview(1), "Опустошить мя
 
 /obj/machinery/gibber/proc/startgibbing(mob/user, UserOverride=0)
 	if(!istype(user) && !UserOverride)
-		log_debug("Some shit just went down with the gibber at X[x], Y[y], Z[z] with an invalid user. (<a href='byond://?_src_=holder;adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
+		log_debug("Some shit just went down with the gibber at X[x], Y[y], Z[z] with an invalid user. (<a href='byond://?_src_=holder;[HrefToken()];adminplayerobservecoodjump=1;X=[x];Y=[y];Z=[z]'>JMP</a>)")
 		return
 
 	if(UserOverride)
@@ -310,6 +311,10 @@ GAME_VERB_SRC(/obj/machinery/gibber, eject, oview(1), "Опустошить мя
 		pixel_x = initial(pixel_x) //return to it's spot after shaking
 		operating = FALSE
 		update_icon(UPDATE_OVERLAYS)
+
+/obj/machinery/gibber/pre_emagged
+	desc = "The name isn't descriptive enough? Safety lamp doesn't light!"
+	obj_flags = parent_type::obj_flags|EMAGGED
 
 /* AUTOGIBBER */
 

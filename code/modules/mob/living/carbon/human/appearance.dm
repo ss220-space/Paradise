@@ -322,6 +322,11 @@
 	force_update_limbs()
 	return 1
 
+/// Sets the blood colour of this mob and of its species to `colour`.
+/mob/living/carbon/human/proc/set_blood_colour(colour)
+	blood_color = colour
+	dna.species.blood_color = colour
+
 /mob/living/carbon/human/proc/change_skin_tone(tone)
 	if(s_tone == tone || !((dna.species.bodyflags & HAS_SKIN_TONE) || (dna.species.bodyflags & HAS_ICON_SKIN_TONE)))
 		return
@@ -380,7 +385,7 @@
 		if(hairstyle == "Bald") //Just in case.
 			valid_hairstyles += hairstyle
 			continue
-		if(S.gender && H.gender != S.gender)
+		if(S.gender && gender != S.gender)
 			continue
 		if(H.dna.species.bodyflags & ALL_RPARTS) //If the user is a species who can have a robotic head...
 			var/datum/robolimb/robohead = GLOB.all_robolimbs[H.model]

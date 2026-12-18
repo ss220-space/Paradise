@@ -4,7 +4,7 @@
 	agent = "Космическая грибковая туберкулезная бацилла"
 	desc = "Редкий высокозаразный вирус. Существует лишь несколько образцов, которые, по слухам, тщательно выращиваются и культивируются специалистами по биологическому оружию. Вызывает лихорадку, кровавую рвоту, повреждение лёгких, потерю веса и усталость."
 	spread_flags = AIRBORNE
-	cures = list("spaceacillin", "salbutamol")
+	cures = list(/datum/reagent/medicine/spaceacillin, /datum/reagent/medicine/salbutamol)
 	cure_prob = 5
 	required_organs = list(/obj/item/organ/internal/lungs)
 	severity = DISEASE_SEVERITY_HARMFUL
@@ -48,7 +48,7 @@
 				to_chat(H, span_userdanger("Вы чувствуете, как ваш разум расслабляется, а мысли уплывают!"))
 				H.AdjustConfused(16 SECONDS, bound_lower = 0, bound_upper = 200 SECONDS)
 			if(prob(10))
-				H.vomit(20)
+				H.vomit(lost_nutrition = 20)
 			if(prob(3))
 				to_chat(H, span_warning("<i>[pick("Ваш желудок тихо урчит...", "Ваш желудок сводит судорогой, мышцы становятся вялыми и безжизненными.", "Вы бы съели мелок")]</i>"))
 				H.overeatduration = max(H.overeatduration - 100, 0)

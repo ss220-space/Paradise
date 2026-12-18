@@ -409,7 +409,7 @@
 	return ATTACK_CHAIN_PROCEED_SUCCESS
 
 /obj/machinery/bci_implanter/attack_hand(mob/user)
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ..())
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ..())
 		return FALSE
 
 	if(istype(occupant))
@@ -450,7 +450,7 @@
 	if(target.loc == user) //no you can't pull things out of your ass
 		return
 
-	if(user.incapacitated() || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
+	if(user.incapacitated || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED)) //are you cuffed, dying, lying, stunned or other
 		return
 
 	if(target.anchored || get_dist(user, src) > 1 || get_dist(user, target) > 1 || user.contents.Find(src)) // is the mob anchored, too far away from you, or are you too far away from the source
@@ -483,30 +483,31 @@
 	put_in(target, user)
 
 /obj/machinery/bci_implanter/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
-		return .
+		return FALSE
 
 	if(panel_open)
 		balloon_alert(grabber, "техпанель открыта!")
-		return .
+		return FALSE
 
 	var/mob/target = grabbed_thing
 
 	if(occupant)
 		balloon_alert(grabber, "внутри кто-то есть!")
-		return .
+		return FALSE
 
 	if(target.abiotic())
 		balloon_alert(grabber, "руки субъекта заняты!")
-		return .
+		return FALSE
 
 	if(target.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[target] не помест[PLUR_IT_YAT(target)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(target)] сидит слайм!"))
-		return .
+		return FALSE
 
 	put_in(target, grabber)
 	add_fingerprint(grabber)
+	return TRUE
 
 /obj/machinery/bci_implanter/proc/put_in(mob/target, mob/living/user)
 	add_fingerprint(user)
@@ -539,8 +540,9 @@
 		icon_state = "bci_implanter_occupied"
 
 GAME_VERB_SRC(/obj/machinery/bci_implanter, eject, oview(1), "Извлечь цель изнутри", VERB_CATEGORY_HIDDEN)
-	if(usr.incapacitated() || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
+	if(usr.incapacitated || HAS_TRAIT(usr, TRAIT_HANDS_BLOCKED))
 		return
+
 	go_out(usr)
 	add_fingerprint(usr)
 
