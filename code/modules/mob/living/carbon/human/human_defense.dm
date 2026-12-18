@@ -704,7 +704,7 @@ emp_act
 			apply_damage(L.attack_damage, BRUTE, affecting, armor_block)
 
 /mob/living/carbon/human/attack_alien(mob/living/carbon/alien/humanoid/M)
-	if(check_shields(M, 0, M.name))
+	if(check_shields(M, M.attack_damage, M.name, UNARMED_ATTACK, M.armour_penetration))
 		visible_message(span_danger("[M] попытал[GEND_SYA_AS_OS_IS(M)] коснуться [src]!"))
 		return 0
 

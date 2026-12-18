@@ -1,6 +1,7 @@
 #define XENO_FRUIT_PLASMA_COST 100
 #define XENO_FRUIT_DECAY_TIME 2 MINUTES
 #define XENO_FRUIT_FEED_TIME 2 SECONDS
+#define XENO_FRUIT_PICKUP_TIME 2 SECONDS
 
 /obj/structure/alien/fruit
 	name = "resin fruit"
@@ -75,11 +76,11 @@
 		return
 	if(user.a_intent == INTENT_HARM)
 		return ..()
-	return try_eat(user)
+	return pick_up(user)
 
 /obj/structure/alien/fruit/attack_hand(mob/living/user)
 	if(isalien(user) && user.a_intent != INTENT_HARM)
-		return try_eat(user)
+		return pick_up(user)
 	return ..()
 
 /obj/structure/alien/fruit/MouseDrop(atom/over, src_location, over_location, src_control, over_control, params)
@@ -88,26 +89,6 @@
 	var/mob/living/living_over = over
 	return pick_up(living_over)
 
-/obj/structure/alien/fruit/proc/try_eat(mob/living/user)
-	if(picked)
-		return FALSE
-	if(!mature)
-		user.balloon_alert(user, "ещё не созрел!")
-		return FALSE
-	picked = TRUE
-	user.visible_message(span_noticealien("[DECLENT_RU_CAP(user, NOMINATIVE)] начинает поедать [declent_ru(ACCUSATIVE)]."))
-	if(!do_after(user, XENO_FRUIT_FEED_TIME, src, max_interact_count = 1))
-		picked = FALSE
-		return FALSE
-	if(QDELETED(src) || !mature)
-		return FALSE
-	user.apply_status_effect(effect_type)
-	to_chat(user, span_noticealien("Мы съедаем [declent_ru(ACCUSATIVE)] и чувствуем прилив сил."))
-	if(loc)
-		playsound(loc, 'sound/creatures/alien/xeno_talk.ogg', 30, TRUE)
-	qdel(src)
-	return TRUE
-
 /obj/structure/alien/fruit/proc/pick_up(mob/living/user)
 	if(picked)
 		return FALSE
@@ -115,6 +96,12 @@
 		user.balloon_alert(user, "ещё не созрел!")
 		return FALSE
 	picked = TRUE
+	user.visible_message(span_noticealien("[DECLENT_RU_CAP(user, NOMINATIVE)] начинает срывать [declent_ru(ACCUSATIVE)]."))
+	if(!do_after(user, XENO_FRUIT_PICKUP_TIME, src, max_interact_count = 1))
+		picked = FALSE
+		return FALSE
+	if(QDELETED(src) || !mature)
+		return FALSE
 	var/obj/item/xeno_fruit/item = new item_type(get_turf(src))
 	if(!QDELETED(bound_xeno))
 		item.bound_xeno = bound_xeno
@@ -417,3 +404,4 @@
 #undef XENO_FRUIT_PLASMA_COST
 #undef XENO_FRUIT_DECAY_TIME
 #undef XENO_FRUIT_FEED_TIME
+#undef XENO_FRUIT_PICKUP_TIME

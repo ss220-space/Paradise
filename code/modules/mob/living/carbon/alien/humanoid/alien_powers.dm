@@ -43,6 +43,8 @@
 	desc = "Переключить указатель направления к Королеве"
 	button_icon_state = "alien_queen_arrow"
 	var/atom/movable/screen/navigate_arrow/arrow
+	var/arrow_update_timer
+	var/arrow_update_interval = 0.5 SECONDS
 
 /datum/action/innate/alien/toggle_queen_arrow/Activate()
 	if(!IsAvailable())
@@ -52,9 +54,7 @@
 		return
 
 	if(arrow)
-		host.client.screen -= arrow
-		qdel(arrow)
-		arrow = null
+		remove_arrow()
 		return
 
 	var/mob/living/carbon/alien/humanoid/Q = find_queen()
@@ -64,6 +64,7 @@
 
 	arrow = new
 	host.client.screen += arrow
+	arrow_update_timer = addtimer(CALLBACK(src, PROC_REF(update_arrow)), arrow_update_interval, TIMER_UNIQUE | TIMER_LOOP | TIMER_STOPPABLE)
 	update_arrow()
 
 /datum/action/innate/alien/toggle_queen_arrow/proc/find_queen()
@@ -74,22 +75,31 @@
 			return possible_queen
 	return null
 
+/datum/action/innate/alien/toggle_queen_arrow/proc/stop_arrow_timer()
+	if(arrow_update_timer)
+		deltimer(arrow_update_timer)
+		arrow_update_timer = null
+
+/datum/action/innate/alien/toggle_queen_arrow/proc/remove_arrow()
+	stop_arrow_timer()
+	if(arrow)
+		if(owner?.client)
+			owner.client.screen -= arrow
+		QDEL_NULL(arrow)
+
 /datum/action/innate/alien/toggle_queen_arrow/proc/update_arrow()
 	if(!arrow || !owner?.client)
+		remove_arrow()
 		return
 	var/mob/living/carbon/alien/humanoid/Q = find_queen()
 	if(!Q)
-		owner.client.screen -= arrow
-		qdel(arrow)
-		arrow = null
+		remove_arrow()
 		owner.balloon_alert(owner, "королева мертва!")
 		return
 	arrow.start_effect(get_turf(Q), "#947BA1", owner)
 
 /datum/action/innate/alien/toggle_queen_arrow/Destroy()
-	if(arrow)
-		owner?.client?.screen -= arrow
-		QDEL_NULL(arrow)
+	remove_arrow()
 	return ..()
 
 /datum/action/cooldown/spell/aoe/terror_shriek_princess/xeno
@@ -97,7 +107,7 @@
 	desc = "Издать пронзительный крик, ослабляющий и замедляющий врагов вокруг."
 	background_icon_state = "bg_alien"
 	aoe_radius = 8
-	cooldown_time = 50 SECONDS
+	cooldown_time = 60 SECONDS
 	sound = 'sound/creatures/alien/alien_queen_screech.ogg'
 	targeting_type = /datum/aoe_targeting/living_non_alien
 	var/plasma_cost = 250
@@ -112,7 +122,7 @@
 	if(!queen)
 		return
 	var/mutable_appearance/shriek = mutable_appearance('icons/effects/64x64.dmi', "shriek_waves", FLOAT_LAYER)
-	shriek.pixel_x = -28
+	shriek.pixel_x = 12
 	queen.shriek_wave_overlay = shriek
 	queen.add_overlay(shriek)
 	addtimer(CALLBACK(src, PROC_REF(cleanup_shriek_wave), queen), 2.5 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
@@ -143,7 +153,7 @@
 	name = "Удар хвостом"
 	desc = "Отбрасывайте нападающих ударом хвоста."
 	sound = 'sound/magic/tail_swing.ogg'
-	cooldown_time = 20 SECONDS
+	cooldown_time = 30 SECONDS
 	aoe_radius = 2
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 	sparkle_path = null
@@ -163,6 +173,7 @@
 	if(!queen)
 		return
 	var/mutable_appearance/swing = mutable_appearance('icons/effects/96x96.dmi', "tail_swing", FLOAT_LAYER)
+	swing.pixel_x = -16
 	queen.tail_swing_overlay = swing
 	queen.add_overlay(swing)
 	addtimer(CALLBACK(src, PROC_REF(cleanup_tail_swing_overlay), queen), 1.0 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
@@ -231,7 +242,7 @@
 	targeting_type = /datum/aoe_targeting/alien_on_resin
 	sound = 'sound/creatures/terrorspiders/heal.ogg'
 	var/heal_amount = 30
-	var/plasma_cost = 100
+	var/plasma_cost = 150
 
 /datum/action/cooldown/spell/aoe/resin_drone_healing/create_new_handler()
 	var/datum/spell_handler/alien/handler = new(src, plasma_cost)
@@ -254,11 +265,11 @@
 	desc = "Укрепить броню спереди и по бокам на короткое время."
 	button_icon_state = "praetorian_shield"
 	background_icon_state = "bg_alien"
-	cooldown_time = 30 SECONDS
+	cooldown_time = 40 SECONDS
 	check_flags = AB_CHECK_CONSCIOUS
 	spell_requirements = NONE
-	var/plasma_cost = 80
-	var/duration = 6 SECONDS
+	var/plasma_cost = 120
+	var/duration = 8 SECONDS
 
 /datum/action/cooldown/spell/praetorian_shield/create_new_handler()
 	var/datum/spell_handler/alien/handler = new(src, plasma_cost)

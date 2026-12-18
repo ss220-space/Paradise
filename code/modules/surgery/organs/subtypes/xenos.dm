@@ -127,7 +127,6 @@
 	name = "large xeno plasma vessel"
 	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала дрону."
 	icon_state = "plasma_large"
-	max_plasma = 500
 	stored_plasma = 200
 	plasma_rate = 25
 
@@ -161,7 +160,7 @@
 /obj/item/organ/internal/xenos/plasmavessel/sentinel
 	name = "medium xeno plasma vessel"
 	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала стражу."
-	max_plasma = 450
+	max_plasma = 350
 	stored_plasma = 100
 	plasma_rate = 25
 
@@ -239,8 +238,8 @@
 			plasma_amt = plasma_rate / off_weed_plasma_divisor
 
 	if(on_alien_weeds && owner.has_status_effect(/datum/status_effect/xeno_pheromone/recovery))
-		heal_amt *= 1.5
-		plasma_amt *= 1.25
+		heal_amt *= 1.25
+		plasma_amt *= 1.15
 
 	if(!isalien(owner))
 		heal_amt *= 0.2

@@ -1,6 +1,5 @@
 /mob/living/carbon/alien/humanoid/drone
 	name = "alien drone"
-	caste = "d"
 	maxHealth = 220
 	health = 220
 	icon = 'icons/mob/xeno/drone.dmi'

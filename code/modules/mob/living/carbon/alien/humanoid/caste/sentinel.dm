@@ -1,6 +1,5 @@
 /mob/living/carbon/alien/humanoid/sentinel
 	name = "alien sentinel"
-	caste = "s"
 	maxHealth = 300
 	health = 300
 	time_to_open_doors = 0.2 SECONDS
@@ -45,7 +44,6 @@
 	icon = 'icons/mob/xeno/warrior.dmi'
 	icon_state = "praetorian"
 	caste_icon_prefix = "praetorian"
-	caste = "s"
 	base_pixel_x = -16
 	pixel_x = -16
 	maxHealth = 500
@@ -54,6 +52,7 @@
 	large = TRUE
 	caste_movement_delay = 1
 	ventcrawler_trait = null
+	attack_damage = 30
 	disarm_stamina_damage = 34
 	armour_penetration = 30
 	obj_damage = 80

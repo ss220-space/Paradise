@@ -202,13 +202,12 @@
 /obj/structure/alien/resin/attack_alien(mob/living/carbon/alien/humanoid/A)
 	if(A.a_intent == INTENT_HARM)
 		var/damage = 0
-		switch(A.caste)
-			if("d") //drone breaks wall in 2 hits
-				damage = max_integrity/2/ALIEN_RESIN_BRUTE_MOD
-			if("q") //queen breaks wall in 1 hit
-				damage = max_integrity/ALIEN_RESIN_BRUTE_MOD
-			else
-				return ..()
+		if(istype(A, /mob/living/carbon/alien/humanoid/queen) || istype(A, /mob/living/carbon/alien/humanoid/empress))
+			damage = max_integrity/ALIEN_RESIN_BRUTE_MOD
+		else if(istype(A, /mob/living/carbon/alien/humanoid/drone))
+			damage = max_integrity/2/ALIEN_RESIN_BRUTE_MOD
+		else
+			return ..()
 		if(attack_generic(A, damage, BRUTE, MELEE, 0, 100))
 			playsound(loc, 'sound/effects/attackblob.ogg', 50, TRUE)
 

@@ -1,50 +1,25 @@
 /mob/living/carbon/alien/humanoid/update_icons()
 	cut_overlays()
 
+	var/pose
 	if(stat == DEAD)
-		//If we mostly took damage from fire. Castes with their own icon file have no separate husked state.
-		if(getFireLoss() > 125 && !caste_icon_prefix)
-			icon_state = "alien[caste]_husked"
-		else
-			icon_state = get_caste_icon_state("dead")
-
+		pose = "dead"
 	else if((stat == UNCONSCIOUS && !IsSleeping()) || IsWeakened() || IsParalyzed())
-		icon_state = get_caste_icon_state("knockdown")
+		pose = "knockdown"
 	else if(body_position == LYING_DOWN)
-		icon_state = get_caste_icon_state("sleep")
-	else if(m_intent == MOVE_INTENT_RUN)
-		icon_state = get_caste_icon_state("run")
+		pose = "sleep"
+
+	if(!caste_icon_prefix)
+		icon_state = initial(icon_state)
+	else if(pose)
+		icon_state = "[caste_icon_prefix]_[pose]"
 	else
-		icon_state = get_caste_icon_state("walk")
+		icon_state = caste_icon_prefix
 
 	update_held_items()
 	update_pockets()
 	update_fire()
 	update_wounds()
-
-/**
- * Returns the icon_state for the given pose ("walk", "run", "sleep", "knockdown", "dead").
- *
- * Castes with their own icon file (see [var/caste_icon_prefix]) use "[prefix]" for walk/run,
- * and "[prefix]_[pose]" for other poses.
- */
-/mob/living/carbon/alien/humanoid/proc/get_caste_icon_state(pose)
-	if(caste_icon_prefix)
-		if(pose == "walk" || pose == "run")
-			return caste_icon_prefix
-		return "[caste_icon_prefix]_[pose]"
-	switch(pose)
-		if("walk")
-			return "alien[caste]_s"
-		if("run")
-			return "alien[caste]_running"
-		if("sleep")
-			return "alien[caste]_sleep"
-		if("knockdown")
-			return "alien[caste]_unconscious"
-		if("dead")
-			return "alien[caste]_dead"
-	return "alien[caste]_s"
 
 /mob/living/carbon/alien/humanoid/regenerate_icons()
 	if(HAS_TRAIT(src, TRAIT_NO_TRANSFORM))

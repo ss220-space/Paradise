@@ -5,7 +5,6 @@
  */
 /mob/living/carbon/alien/humanoid/queen
 	name = "alien queen"
-	caste = "q"
 	maxHealth = 750
 	health = 750
 	icon = 'icons/mob/xeno/queen.dmi'
@@ -38,7 +37,7 @@
 	/// The range of pheromones.
 	var/pheromone_range = 9
 	/// Cost of including pheromones.
-	var/pheromone_activation_cost = 30
+	var/pheromone_activation_cost = 50
 	/// Plasma consumption per Life-tick when pheromones are active.
 	var/pheromone_upkeep = 7
 	var/datum/action/innate/alien/queen_pheromones/pheromone_action

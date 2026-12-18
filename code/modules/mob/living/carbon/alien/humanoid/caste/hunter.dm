@@ -1,8 +1,7 @@
 /mob/living/carbon/alien/humanoid/hunter
 	name = "alien hunter"
-	caste = "h"
-	maxHealth = 280
-	health = 280
+	maxHealth = 240
+	health = 240
 	devour_time = 2 SECONDS
 	icon = 'icons/mob/xeno/hunter.dmi'
 	icon_state = "hunter"

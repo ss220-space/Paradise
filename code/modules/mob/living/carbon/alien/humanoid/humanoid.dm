@@ -5,15 +5,12 @@
 	slowed_by_pull_and_push = FALSE
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/monstermeat/xenomeat= 5, /obj/item/stack/sheet/animalhide/xeno = 1)
 	hud_type = /datum/hud/alien
-	move_resist = MOVE_FORCE_STRONG
 	var/obj/item/r_store = null
 	var/obj/item/l_store = null
-	var/caste = ""
 	var/next_attack = 0
-	/// If set, this caste uses its own icon file with "[prefix]" for walk/run,
+	/// If set, this caste uses its own icon file with "[prefix]" for walk/run and
 	/// "[prefix]_[pose]" for other poses (e.g. "hunter_dead", "hunter_knockdown"),
-	/// and the shared alien_wounded_*/alien_fire* overlays contained in it. Empty means the legacy
-	/// "alien[caste]_[pose]" states from 'icons/mob/alien.dmi' are used and no wound overlays exist.
+	/// plus the shared alien_wounded_*/alien_fire* overlays contained in it.
 	var/caste_icon_prefix = ""
 
 GLOBAL_LIST_INIT(strippable_alien_humanoid_items, create_strippable_list(list(

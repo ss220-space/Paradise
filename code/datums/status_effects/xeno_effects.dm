@@ -1,15 +1,15 @@
 /datum/movespeed_modifier/alien_off_resin
 	variable = TRUE
-	multiplicative_slowdown = 1.55
+	multiplicative_slowdown = 0.5
 
 /datum/movespeed_modifier/alien_weeds_slow
-	multiplicative_slowdown = 1.55
+	multiplicative_slowdown = 0.5
 
 /datum/movespeed_modifier/xeno_fruit_speed
-	multiplicative_slowdown = -2.30
+	multiplicative_slowdown = -0.35
 
 /datum/movespeed_modifier/xeno_pheromone_frenzy
-	multiplicative_slowdown = -2.10
+	multiplicative_slowdown = -0.15
 
 /datum/status_effect/xeno_off_resin
 	id = "xeno_off_resin"
@@ -44,17 +44,7 @@
 /datum/status_effect/xeno_fruit_heal/tick(seconds_between_ticks)
 	if(!owner || owner.stat == DEAD)
 		return
-	var/heal_left = 10
-	var/brute_loss = owner.getBruteLoss()
-	if(brute_loss > 0)
-		var/heal_brute = min(brute_loss, heal_left)
-		owner.adjustBruteLoss(-heal_brute, updating_health = FALSE)
-		heal_left -= heal_brute
-	if(heal_left > 0)
-		var/burn_loss = owner.getFireLoss()
-		if(burn_loss > 0)
-			owner.adjustFireLoss(-min(burn_loss, heal_left), updating_health = FALSE)
-	owner.updatehealth()
+	owner.heal_overall_damage(5, 5)
 
 /atom/movable/screen/alert/status_effect/xeno_fruit_heal
 	name = "Плод лечения"

@@ -28,10 +28,11 @@
 /datum/action/cooldown/spell/evolve/drone/cast(atom/cast_on)
 	if(!istype(cast_on, /mob/living/carbon/alien))
 		return
-	to_chat(cast_on, span_boldnotice("Вы эволюционируете в продвинутую касту рабочих! Пришло время выбрать свой путь."))
-	to_chat(cast_on, span_notice("Есть два пути на выбор:"))
-	to_chat(cast_on, span_notice("<b>Королева</b> — матриарх улья, способная откладывать яйца и производить новых ксеносов."))
-	to_chat(cast_on, span_notice("<b>Смоляной дрон</b> — улучшенный строитель, способный возводить толстые смоляные стены."))
+	var/mob/living/carbon/alien/xeno = cast_on
+	to_chat(xeno, span_boldnotice("Вы эволюционируете в продвинутую касту рабочих! Пришло время выбрать свой путь."))
+	to_chat(xeno, span_notice("Есть два пути на выбор:"))
+	to_chat(xeno, span_notice("<b>Королева</b> — матриарх улья, способная откладывать яйца и производить новых ксеносов."))
+	to_chat(xeno, span_notice("<b>Смоляной дрон</b> — улучшенный строитель, способный возводить толстые смоляные стены."))
 	var/static/list/to_evolve = list("Королева" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "queen"),
 		"Смоляной дрон" = image(icon = 'icons/mob/xeno/radial_xenos.dmi', icon_state = "drone"))
 	var/choosen_type = show_radial_menu(cast_on, cast_on, to_evolve, src, radius = 40)

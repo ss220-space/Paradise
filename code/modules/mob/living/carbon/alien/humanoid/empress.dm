@@ -1,10 +1,10 @@
 /mob/living/carbon/alien/humanoid/empress
 	name = "alien empress"
-	caste = "q"
 	maxHealth = 900
 	health = 900
 	icon = 'icons/mob/xeno/empress.dmi'
 	icon_state = "empress"
+	caste_icon_prefix = "empress"
 	pixel_x = -32 // huge sprite, keep it centered on the tile (was set on the removed /empress/large subtype)
 	base_pixel_x = -32 // same shift for the add_offsets() base, so lying/standing, grabs, nests don't reset pixel_x
 	status_flags = CANPARALYSE

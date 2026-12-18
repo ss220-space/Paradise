@@ -39,11 +39,11 @@
 		return FALSE
 
 	if(target.get_int_organ(/obj/item/organ/internal/xenos/plasmavessel))
-		to_chat(user, span_noticealien("Связь [declent_ru(target, GENITIVE)] с ульем не позволяет вам закрепить их в [declent_ru(src, ACCUSATIVE)]."))
+		to_chat(user, span_noticealien("Связь [target.declent_ru(GENITIVE)] с ульем не позволяет вам закрепить их в [src.declent_ru(ACCUSATIVE)]."))
 		return FALSE
 
 	if(!user.get_int_organ(/obj/item/organ/internal/xenos/plasmavessel))
-		to_chat(user, span_noticealien("Отсутствие связи с ульем не позволяет вам пристегнуть [declent_ru(target, ACCUSATIVE)] к [declent_ru(src, ACCUSATIVE)]."))
+		to_chat(user, span_noticealien("Отсутствие связи с ульем не позволяет вам пристегнуть [target.declent_ru(ACCUSATIVE)] к [src.declent_ru(ACCUSATIVE)]."))
 		return FALSE
 
 	if(has_buckled_mobs())
@@ -52,8 +52,8 @@
 	. = buckle_mob(target)
 	if(.)
 		target.visible_message(
-			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] выделя[PLUR_ET_UT(user)] густую мерзкую слизь, закрепляя [declent_ru(target, ACCUSATIVE)] в [declent_ru(src, ACCUSATIVE)]!"),
-			span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] облива[PLUR_ET_UT(user)] вас вонючей смолой, заточая вас в [declent_ru(src, ACCUSATIVE)]!"),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] выделя[PLUR_ET_UT(user)] густую мерзкую слизь, закрепляя [target.declent_ru(ACCUSATIVE)] в [src.declent_ru(ACCUSATIVE)]!"),
+			span_userdanger("[DECLENT_RU_CAP(user, NOMINATIVE)] облива[PLUR_ET_UT(user)] вас вонючей смолой, заточая вас в [src.declent_ru(ACCUSATIVE)]!"),
 			span_italics("Вы слышите чавканье..."),
 		)
 		if(isalien(user))
@@ -65,7 +65,7 @@
 
 	if(target != user)
 		target.visible_message(
-			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] освобожда[PLUR_ET_UT(user)] [declent_ru(target, ACCUSATIVE)] из липкого гнезда!"),
+			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] освобожда[PLUR_ET_UT(user)] [target.declent_ru(ACCUSATIVE)] из липкого гнезда!"),
 			span_notice("[DECLENT_RU_CAP(user, NOMINATIVE)] освобожда[PLUR_ET_UT(user)] вас из гнезда."),
 			span_italics("Вы слышите чавканье..."),
 		)
@@ -77,7 +77,7 @@
 		)
 		if(!do_after(target, 2 MINUTES, src))
 			if(target?.buckled)
-				to_chat(target, span_warning("Вы не можете выбраться из [declent_ru(src, GENITIVE)]!"))
+				to_chat(target, span_warning("Вы не можете выбраться из [src.declent_ru(GENITIVE)]!"))
 			return
 		if(!target.buckled)
 			return

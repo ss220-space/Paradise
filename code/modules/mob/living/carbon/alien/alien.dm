@@ -36,6 +36,8 @@
 	var/armour_penetration = 20
 	var/disarm_stamina_damage = 30
 	var/obj_damage = 60
+	/// Durability damage dealt to a shield when it parries this alien's unarmed attack.
+	var/shield_damage = 120
 	var/devour_time = 3 SECONDS
 	var/environment_smash = ENVIRONMENT_SMASH_STRUCTURES
 	var/time_to_open_doors = 5 SECONDS
