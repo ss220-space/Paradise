@@ -14613,7 +14613,6 @@
 	},
 /obj/item/organ/internal/xenos/neurotoxin/sentinel,
 /obj/item/organ/internal/xenos/plasmavessel/hunter,
-/obj/item/organ/internal/xenos/acidgland,
 /obj/item/organ/internal/xenos/resinspinner,
 /obj/machinery/light/small{
 	dir = 4

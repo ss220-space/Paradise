@@ -55,11 +55,6 @@
 		if(ITEM_SLOT_POCKET_LEFT)
 			l_store = I
 			update_pockets()
-		if(ITEM_SLOT_HANDCUFFED)
-			set_handcuffed(I)
-		if(ITEM_SLOT_LEGCUFFED)
-			set_legcuffed(I)
-			update_legcuffed_status()
 
 	return I.equipped(src, slot, initial)
 
@@ -108,10 +103,10 @@
 			return I.w_class <= WEIGHT_CLASS_SMALL || (I.slot_flags_2 & ITEM_FLAG_POCKET_LARGE)
 
 		if(ITEM_SLOT_HANDCUFFED)
-			return !handcuffed && (I.slot_flags & ITEM_SLOT_HANDCUFFED)
+			return FALSE
 
 		if(ITEM_SLOT_LEGCUFFED)
-			return !legcuffed && (I.slot_flags & ITEM_SLOT_LEGCUFFED)
+			return FALSE
 
 /mob/living/carbon/alien/humanoid/get_item_by_slot(slot_flag)
 	switch(slot_flag)
@@ -158,7 +153,7 @@
 
 /mob/living/carbon/alien/humanoid/has_organ_for_slot(slot_flag)
 	switch(slot_flag)
-		if(ITEM_SLOT_BACK, ITEM_SLOT_MASK, ITEM_SLOT_CLOTH_OUTER, ITEM_SLOT_HAND_LEFT, ITEM_SLOT_HAND_RIGHT, ITEM_SLOT_HANDS, ITEM_SLOT_POCKET_LEFT, ITEM_SLOT_POCKET_RIGHT, ITEM_SLOT_POCKETS, ITEM_SLOT_HANDCUFFED, ITEM_SLOT_LEGCUFFED)
+		if(ITEM_SLOT_BACK, ITEM_SLOT_MASK, ITEM_SLOT_CLOTH_OUTER, ITEM_SLOT_HAND_LEFT, ITEM_SLOT_HAND_RIGHT, ITEM_SLOT_HANDS, ITEM_SLOT_POCKET_LEFT, ITEM_SLOT_POCKET_RIGHT, ITEM_SLOT_POCKETS)
 			return TRUE
 		else
 			return FALSE

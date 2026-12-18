@@ -19,36 +19,36 @@
 		if(owner.pulling != target)
 			continue
 		if(owner.grab_state < GRAB_AGGRESSIVE)
-			to_chat(owner, span_warning("Схватите цель крепче!"))
+			owner.balloon_alert(owner, "усильте хватку!")
 			continue
 		targets += target
 	return targets
 
 /datum/action/cooldown/spell/list_target/impregnate/proc/can_impregnate(mob/living/carbon/human/victim)
 	if(victim.is_mouth_covered())
-		to_chat(owner, span_warning("Victim's mouth is obstructed!"))
+		owner.balloon_alert(owner, "рот цели закрыт!")
 		return FALSE
 	if(!victim.check_has_mouth())
-		to_chat(owner, span_warning("It appears victim doesn't have mouth..."))
+		owner.balloon_alert(owner, "нет рта!")
 		return FALSE
 	if(victim.is_dead())
-		to_chat(owner, span_warning("Victim is dead!"))
+		owner.balloon_alert(owner, "цель мертва!")
 		return FALSE
 	return TRUE
 
 /datum/action/cooldown/spell/list_target/impregnate/proc/impregnate(mob/living/carbon/human/victim)
 	if(!victim)
-		to_chat(owner, span_warning("No victims found"))
+		owner.balloon_alert(owner, "цель не найдена!")
 		return
 
 	if(!do_after(owner, 5 SECONDS, victim, max_interact_count = 1))
-		to_chat(owner, span_danger("Victim managed to escape!"))
+		to_chat(owner, span_danger("Цель удалось вырваться!"))
 		return
 
 	if(!victim.get_int_organ(/obj/item/organ/internal/body_egg/alien_embryo))
 		new /obj/item/organ/internal/body_egg/alien_embryo(victim)
-		to_chat(owner, span_notice("You have impregnated your victim."))
-		to_chat(victim, span_danger("You feel something is wrong..."))
+		owner.balloon_alert(owner, "заражено")
+		to_chat(victim, span_danger("Вы чувствуете, что что-то не так..."))
 		impregnated = TRUE
 		return
 
@@ -63,5 +63,3 @@
 		reset_spell_cooldown()
 	impregnated = FALSE
 	return ..()
-
-#undef XENO_VECTOR_INJECT_COOLDOWN

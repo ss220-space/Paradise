@@ -10,10 +10,12 @@
  * This adds and removes alien spells upon addition, if a noncarbon tries to do this well... I blame adminbus
  */
 /obj/item/organ/internal/xenos/insert(mob/living/carbon/user, special = ORGAN_MANIPULATION_DEFAULT)
-	..()
+	if(!..())
+		return FALSE
 	if(length(alien_powers))
 		for(var/power_to_add in alien_powers)
 			user.AddSpell(new power_to_add)
+	return TRUE
 
 /obj/item/organ/internal/xenos/remove(mob/living/carbon/user, special = ORGAN_MANIPULATION_DEFAULT)
 	if(length(alien_powers))
@@ -67,6 +69,10 @@
 	var/passive_heal_rate = 1
 	/// Gained plasma amount per Life() cycle.
 	var/plasma_rate = 10
+	/// Plasma regeneration splitter (external to the resin zone) for non-hunters.
+	var/off_weed_plasma_divisor = 20
+	/// A plasma threshold below which regeneration occurs outside of the resin zone for non-hunters.
+	var/off_weed_plasma_threshold = 50
 
 /obj/item/organ/internal/xenos/plasmavessel/get_ru_names()
 	return alist(
@@ -102,7 +108,7 @@
 	name = "huge xeno plasma vessel"
 	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала преторианцу."
 	icon_state = "plasma_large"
-	max_plasma = 750
+	max_plasma = 550
 	stored_plasma = 100
 	plasma_rate = 15
 
@@ -118,37 +124,53 @@
 
 /obj/item/organ/internal/xenos/plasmavessel/drone
 	name = "large xeno plasma vessel"
-	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала рабочему."
+	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала дрону."
 	icon_state = "plasma_large"
-	max_plasma = 300
 	stored_plasma = 200
 	plasma_rate = 25
 
 /obj/item/organ/internal/xenos/plasmavessel/drone/get_ru_names()
 	return alist(
-		NOMINATIVE = "плазменная железа рабочего",
-		GENITIVE = "плазменной железы рабочего",
-		DATIVE = "плазменной железе преторианца",
-		ACCUSATIVE = "плазменную железу рабочего",
-		INSTRUMENTAL = "плазменной железой рабочего",
-		PREPOSITIONAL = "плазменной железе рабочего",
+		NOMINATIVE = "плазменная железа дрона",
+		GENITIVE = "плазменной железы дрона",
+		DATIVE = "плазменной железе дрона",
+		ACCUSATIVE = "плазменную железу дрона",
+		INSTRUMENTAL = "плазменной железой дрона",
+		PREPOSITIONAL = "плазменной железе дрона",
+	)
+
+/obj/item/organ/internal/xenos/plasmavessel/drone/resin_drone
+	name = "enhanced xeno plasma vessel"
+	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала смоляному дрону."
+	max_plasma = 700
+	stored_plasma = 300
+	plasma_rate = 35
+
+/obj/item/organ/internal/xenos/plasmavessel/drone/resin_drone/get_ru_names()
+	return alist(
+		NOMINATIVE = "плазменная железа смоляного рабочего",
+		GENITIVE = "плазменной железы смоляного рабочего",
+		DATIVE = "плазменной железе смоляного рабочего",
+		ACCUSATIVE = "плазменную железу смоляного рабочего",
+		INSTRUMENTAL = "плазменной железой смоляного рабочего",
+		PREPOSITIONAL = "плазменной железе смоляного рабочего",
 	)
 
 /obj/item/organ/internal/xenos/plasmavessel/sentinel
 	name = "medium xeno plasma vessel"
-	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала часовому."
-	max_plasma = 200
+	desc = "Орган, ответственный за секрецию плазмы в организме ксеноморфа. Эта принадлежала стражу."
+	max_plasma = 350
 	stored_plasma = 100
 	plasma_rate = 25
 
 /obj/item/organ/internal/xenos/plasmavessel/sentinel/get_ru_names()
 	return alist(
-		NOMINATIVE = "плазменная железа часового",
-		GENITIVE = "плазменной железы часового",
-		DATIVE = "плазменной железе часового",
-		ACCUSATIVE = "плазменную железу часового",
-		INSTRUMENTAL = "плазменной железой часового",
-		PREPOSITIONAL = "плазменной железе часового",
+		NOMINATIVE = "плазменная железа стража",
+		GENITIVE = "плазменной железы стража",
+		DATIVE = "плазменной железе стража",
+		ACCUSATIVE = "плазменную железу стража",
+		INSTRUMENTAL = "плазменной железой стража",
+		PREPOSITIONAL = "плазменной железе стража",
 	)
 
 /obj/item/organ/internal/xenos/plasmavessel/hunter
@@ -200,15 +222,23 @@
 
 	var/heal_amt = passive_heal_rate
 	var/plasma_amt = 0
-	if(locate(/obj/structure/alien/weeds) in owner.loc)
+	var/on_alien_weeds = locate(/obj/structure/alien/weeds) in owner.loc
+	if(on_alien_weeds)
 		if(owner.health >= owner.maxHealth)
 			plasma_amt = plasma_rate
 		else
 			heal_amt += heal_rate
 			plasma_amt = plasma_rate/2
 	else
-		if(stored_plasma < 50)
-			plasma_amt = plasma_rate/10
+		if(isalienhunter(owner))
+			if(stored_plasma < 50)
+				plasma_amt = plasma_rate / 10
+		else if(stored_plasma < off_weed_plasma_threshold)
+			plasma_amt = plasma_rate / off_weed_plasma_divisor
+
+	if(on_alien_weeds && owner.has_status_effect(/datum/status_effect/xeno_pheromone/recovery))
+		heal_amt *= 1.25
+		plasma_amt *= 1.15
 
 	if(!isalien(owner))
 		heal_amt *= 0.2
@@ -226,71 +256,6 @@
 	if(old_plasma_amount != stored_plasma)
 		old_plasma_amount = stored_plasma
 		owner.update_plasma_display(owner)
-
-/obj/item/organ/internal/xenos/acidgland
-	name = "xeno acid gland"
-	desc = "Орган, ответственный за секрецию кислоты в организме ксеноморфа."
-	gender = FEMALE
-	icon_state = "acid"
-	parent_organ_zone = BODY_ZONE_HEAD
-	slot = INTERNAL_ORGAN_ACIDGLAND
-	origin_tech = "biotech=5;materials=2;combat=2"
-	alien_powers = list(/datum/action/cooldown/spell/touch/corrosive_acid_spit)
-
-/obj/item/organ/internal/xenos/acidgland/get_ru_names()
-	return alist(
-		NOMINATIVE = "кислотная железа",
-		GENITIVE = "кислотной железы",
-		DATIVE = "кислотной железе",
-		ACCUSATIVE = "кислотную железу",
-		INSTRUMENTAL = "кислотной железой",
-		PREPOSITIONAL = "кислотной железе",
-	)
-
-/obj/item/organ/internal/xenos/acidgland/sentinel
-	name = "medium xeno acid gland"
-	desc = "Орган, ответственный за секрецию кислоты в организме ксеноморфа. Эта принадлежала часовому."
-	alien_powers = list(/datum/action/cooldown/spell/touch/corrosive_acid_spit/sentinel)
-
-/obj/item/organ/internal/xenos/acidgland/sentinel/get_ru_names()
-	return alist(
-		NOMINATIVE = "кислотная железа часового",
-		GENITIVE = "кислотной железы часового",
-		DATIVE = "кислотной железе часового",
-		ACCUSATIVE = "кислотную железу часового",
-		INSTRUMENTAL = "кислотной железой часового",
-		PREPOSITIONAL = "кислотной железе часового",
-	)
-
-/obj/item/organ/internal/xenos/acidgland/praetorian
-	name = "massive xeno acid gland"
-	desc = "Орган, ответственный за секрецию кислоты в организме ксеноморфа. Эта принадлежала преторианцу."
-	alien_powers = list(/datum/action/cooldown/spell/touch/corrosive_acid_spit/praetorian)
-
-/obj/item/organ/internal/xenos/acidgland/praetorian/get_ru_names()
-	return alist(
-		NOMINATIVE = "кислотная железа преторианца",
-		GENITIVE = "кислотной железы преторианца",
-		DATIVE = "кислотной железе преторианца",
-		ACCUSATIVE = "кислотную железу преторианца",
-		INSTRUMENTAL = "кислотной железой преторианца",
-		PREPOSITIONAL = "кислотной железе преторианца",
-	)
-
-/obj/item/organ/internal/xenos/acidgland/queen
-	name = "royal xeno acid gland"
-	desc = "Орган, ответственный за секрецию кислоты в организме ксеноморфа. Эта принадлежала королеве ксеноморфов."
-	alien_powers = list(/datum/action/cooldown/spell/touch/corrosive_acid_spit/queen)
-
-/obj/item/organ/internal/xenos/acidgland/queen/get_ru_names()
-	return alist(
-		NOMINATIVE = "кислотная железа королевы ксеноморфов",
-		GENITIVE = "кислотной железы королевы ксеноморфов",
-		DATIVE = "кислотной железе королевы ксеноморфов",
-		ACCUSATIVE = "кислотную железу королевы ксеноморфов",
-		INSTRUMENTAL = "кислотной железой королевы ксеноморфов",
-		PREPOSITIONAL = "кислотной железе королевы ксеноморфов",
-	)
 
 /obj/item/organ/internal/xenos/hivenode
 	name = "xeno hive node"

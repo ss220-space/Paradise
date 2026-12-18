@@ -595,3 +595,28 @@ GLOBAL_LIST_INIT(adjacent_direction_lookup, generate_adjacent_directions())
 	icon_state = "smooth"
 	smooth = SMOOTH_TRUE|SMOOTH_DIAGONAL|SMOOTH_BORDER
 	canSmoothWith = null
+
+/**
+ * Converts a list of neighbouring directions into the four per-corner states (NW, SE, NE, SW),
+ * each a "0".."7" string, used by CMSS13-style corner sprites.
+ *
+ * Arguments:
+ * * dirs - list of connected directions (`GLOB.cardinal`/`GLOB.alldirs` members or diagonal masks)
+ *
+ * Returns a list of four strings, or null when `dirs` is not a list.
+ */
+/proc/dirs_to_corner_states(list/dirs)
+	if(!islist(dirs))
+		return
+	var/static/list/corner_dirs = list(NORTHWEST, SOUTHEAST, NORTHEAST, SOUTHWEST)
+	var/list/ret = list()
+	for(var/corner_dir in corner_dirs)
+		var/state = CORNER_NONE
+		if(corner_dir in dirs)
+			state |= CORNER_DIAGONAL
+		if(turn(corner_dir, 45) in dirs)
+			state |= CORNER_COUNTERCLOCKWISE
+		if(turn(corner_dir, -45) in dirs)
+			state |= CORNER_CLOCKWISE
+		ret += "[state]"
+	return ret

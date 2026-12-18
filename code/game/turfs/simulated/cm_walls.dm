@@ -1,10 +1,5 @@
 // CMSS13-style directional wall smoothing.
 
-#define CORNER_NONE 0
-#define CORNER_COUNTERCLOCKWISE 1
-#define CORNER_DIAGONAL 2
-#define CORNER_CLOCKWISE 4
-
 /turf/simulated/wall/cm
 	abstract_type = /turf/simulated/wall/cm
 	desc = "A wall."
@@ -95,7 +90,7 @@
 	for(var/connected_direction in wall_dirs)
 		neighbors_bitfield |= connected_direction
 
-	wall_connections = cm_dirs_to_corner_states(wall_dirs)
+	wall_connections = dirs_to_corner_states(wall_dirs)
 
 /**
  * Checks whether this wall merges with a neighbouring cm wall.
@@ -144,22 +139,6 @@
 		return
 	for(var/i in 1 to 4)
 		. += image(icon = icon, icon_state = "[walltype][wall_connections[i]]", dir = 1 << (i - 1))
-
-/proc/cm_dirs_to_corner_states(list/dirs)
-	if(!islist(dirs))
-		return
-	var/list/ret = list(NORTHWEST, SOUTHEAST, NORTHEAST, SOUTHWEST)
-	for(var/i in 1 to length(ret))
-		var/dir = ret[i]
-		. = CORNER_NONE
-		if(dir in dirs)
-			. |= CORNER_DIAGONAL
-		if(turn(dir, 45) in dirs)
-			. |= CORNER_COUNTERCLOCKWISE
-		if(turn(dir, -45) in dirs)
-			. |= CORNER_CLOCKWISE
-		ret[i] = "[.]"
-	return ret
 
 // ==================== INDESTRUCTIBLE (TURF_HULL) ====================
 
@@ -305,8 +284,3 @@
 
 /turf/simulated/wall/cm/sandstone/runed/decor_3
 	icon = 'icons/turf/hunter/hunter_temple_deco_3.dmi'
-
-#undef CORNER_NONE
-#undef CORNER_COUNTERCLOCKWISE
-#undef CORNER_DIAGONAL
-#undef CORNER_CLOCKWISE

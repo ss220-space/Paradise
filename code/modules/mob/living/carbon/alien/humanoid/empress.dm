@@ -1,14 +1,17 @@
 /mob/living/carbon/alien/humanoid/empress
 	name = "alien empress"
-	caste = "q"
 	maxHealth = 900
 	health = 900
-	icon_state = "alienq_s"
+	icon = 'icons/mob/xeno/empress.dmi'
+	icon_state = "empress"
+	caste_icon_prefix = "empress"
+	pixel_x = -32 // huge sprite, keep it centered on the tile (was set on the removed /empress/large subtype)
+	base_pixel_x = -32 // same shift for the add_offsets() base, so lying/standing, grabs, nests don't reset pixel_x
 	status_flags = CANPARALYSE
 	mob_size = MOB_SIZE_LARGE
 	bubble_icon = "alienroyal"
 	large = TRUE
-	move_resist = MOVE_FORCE_STRONG
+	caste_movement_delay = 3
 	obj_damage = 100
 	time_to_open_doors = 0.2 SECONDS
 	attack_damage = 50
@@ -18,23 +21,6 @@
 	ventcrawler_trait = null
 	pressure_resistance = 200 //Because big, stompy xenos should not be blown around like paper.
 	antag_datum_type = /datum/antagonist/xenomorph/queen
-
-/mob/living/carbon/alien/humanoid/empress/large
-	icon = 'icons/mob/alienhuge.dmi'
-	pixel_x = -32
-
-/mob/living/carbon/alien/humanoid/empress/large/update_icons()
-	cut_overlays()
-
-	if(stat == DEAD)
-		icon_state = "alien[caste]_dead"
-	else if(stat == UNCONSCIOUS || body_position == LYING_DOWN)
-		icon_state = "alien[caste]_sleep"
-	else
-		icon_state = "alien[caste]_s"
-
-	for(var/image/I in overlays_standing)
-		add_overlay(I)
 
 /mob/living/carbon/alien/humanoid/empress/Initialize(mapload)
 	. = ..()
@@ -54,7 +40,6 @@
 	. = ..()
 	. += list(
 		/obj/item/organ/internal/xenos/plasmavessel/queen,
-		/obj/item/organ/internal/xenos/acidgland/queen,
 		/obj/item/organ/internal/xenos/eggsac,
 		/obj/item/organ/internal/xenos/resinspinner,
 		/obj/item/organ/internal/xenos/neurotoxin
