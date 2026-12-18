@@ -26,7 +26,7 @@
 	desc = "Эволюционируйте в касту рабочих или королеву."
 
 /datum/action/cooldown/spell/evolve/drone/cast(atom/cast_on)
-	if(!istype(cast_on, /mob/living/carbon/alien))
+	if(!isalien(cast_on))
 		return
 	var/mob/living/carbon/alien/xeno = cast_on
 	to_chat(xeno, span_boldnotice("Вы эволюционируете в продвинутую касту рабочих! Пришло время выбрать свой путь."))
@@ -95,7 +95,7 @@
 	user.mind.transfer_to(new_xeno)
 	SEND_SIGNAL(new_xeno.mind, COMSIG_ALIEN_EVOLVE, user.type, evolution_path)
 	new_xeno.mind.name = new_xeno.name
-	if(istype(new_xeno, /mob/living/carbon/alien/humanoid/queen))
+	if(isalienqueen(new_xeno))
 		var/mob/living/carbon/alien/humanoid/queen/new_queen = new_xeno
 		new_queen.queen_counted = TRUE
 		new_queen.queen_count++
@@ -144,7 +144,7 @@
 	..()
 
 /datum/action/cooldown/spell/evolve/praetorian/cast(atom/cast_on)
-	if(!istype(cast_on, /mob/living/carbon/alien))
+	if(!isalien(cast_on))
 		return
 	var/mob/living/carbon/alien/spell_owner = cast_on
 

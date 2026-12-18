@@ -44,7 +44,6 @@
 	var/time_to_open_doors = 5 SECONDS
 
 	var/large = FALSE
-	var/heat_protection = 0.5
 	var/leaping = FALSE
 	dirslash_enabled = TRUE
 
@@ -87,11 +86,11 @@
 	if(caste_movement_delay)
 		update_alien_speed()
 
-	if(!isalienqueen(src) && !istype(src, /mob/living/carbon/alien/larva) && !istype(src, /mob/living/carbon/alien/humanoid/empress))
+	if(!isalienqueen(src) && !islarva(src) && !istype(src, /mob/living/carbon/alien/humanoid/empress))
 		queen_arrow = new
 		queen_arrow.Grant(src)
 
-	if(!istype(src, /mob/living/carbon/alien/larva))
+	if(!islarva(src))
 		sprite_toggle = new
 		sprite_toggle.Grant(src)
 
@@ -247,7 +246,7 @@
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/alien_speed, multiplicative_slowdown = caste_movement_delay)
 
 /mob/living/carbon/alien/proc/is_off_resin_slow_exempt()
-	if(istype(src, /mob/living/carbon/alien/larva))
+	if(islarva(src))
 		return TRUE
 	if(isalienhunter(src))
 		return TRUE
@@ -277,12 +276,6 @@
 		off_resin_slowed = FALSE
 		remove_movespeed_modifier(/datum/movespeed_modifier/alien_off_resin)
 	remove_status_effect(/datum/status_effect/xeno_off_resin)
-
-/mob/living/carbon/alien/getDNA()
-	return null
-
-/mob/living/carbon/alien/setDNA()
-	return
 
 /mob/living/carbon/alien/proc/nightvisiontoggle()
 	if(!nightvision_enabled)

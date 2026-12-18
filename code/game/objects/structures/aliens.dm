@@ -202,7 +202,7 @@
 /obj/structure/alien/resin/attack_alien(mob/living/carbon/alien/humanoid/A)
 	if(A.a_intent == INTENT_HARM)
 		var/damage = 0
-		if(istype(A, /mob/living/carbon/alien/humanoid/queen) || istype(A, /mob/living/carbon/alien/humanoid/empress))
+		if(isalienqueen(A) || istype(A, /mob/living/carbon/alien/humanoid/empress))
 			damage = max_integrity/ALIEN_RESIN_BRUTE_MOD
 		else if(istype(A, /mob/living/carbon/alien/humanoid/drone))
 			damage = max_integrity/2/ALIEN_RESIN_BRUTE_MOD

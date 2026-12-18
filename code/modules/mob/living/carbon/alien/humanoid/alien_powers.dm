@@ -254,7 +254,7 @@
 		owner.visible_message(span_green("[DECLENT_RU_CAP(owner, NOMINATIVE)] источает целительные феромоны!"))
 
 /datum/action/cooldown/spell/aoe/resin_drone_healing/cast_on_thing_in_aoe(atom/victim, atom/caster)
-	if(!istype(victim, /mob/living/carbon/alien))
+	if(!isalien(victim))
 		return
 	var/mob/living/carbon/alien/alien_victim = victim
 	alien_victim.adjustBruteLoss(-heal_amount)

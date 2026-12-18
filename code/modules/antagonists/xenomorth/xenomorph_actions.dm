@@ -13,7 +13,7 @@
 	. = ..()
 	var/datum/team/xenomorph/team = xeno_team.resolve()
 
-	if(!istype(owner, /mob/living/carbon/alien/humanoid/queen))
+	if(!isalienqueen(owner))
 		to_chat(owner, span_warning("Данное действие может выполнить только королева ксеноморфов."))
 		return
 	var/mob/living/carbon/alien/humanoid/queen/queen = owner

@@ -24,7 +24,7 @@
 	icon_state = "agility_off"
 
 /mob/living/proc/handle_alien_weeds_slowdown()
-	if(stat == DEAD || isalien(src) || istype(src, /mob/living/simple_animal/hostile/facehugger))
+	if(stat == DEAD || isalien(src) || isfacehugger(src))
 		if(has_movespeed_modifier(/datum/movespeed_modifier/alien_weeds_slow))
 			remove_movespeed_modifier(/datum/movespeed_modifier/alien_weeds_slow)
 		return
@@ -62,7 +62,7 @@
 /datum/status_effect/xeno_fruit_plasma/tick(seconds_between_ticks)
 	if(!owner || owner.stat == DEAD)
 		return
-	if(istype(owner, /mob/living/carbon))
+	if(iscarbon(owner))
 		var/mob/living/carbon/carbon_owner = owner
 		carbon_owner.adjust_alien_plasma(20)
 
@@ -94,11 +94,11 @@
 
 /datum/status_effect/xeno_fruit_speed/on_apply()
 	. = ..()
-	if(istype(owner, /mob/living))
+	if(isliving(owner))
 		owner.add_movespeed_modifier(/datum/movespeed_modifier/xeno_fruit_speed)
 
 /datum/status_effect/xeno_fruit_speed/on_remove()
-	if(istype(owner, /mob/living))
+	if(isliving(owner))
 		owner.remove_movespeed_modifier(/datum/movespeed_modifier/xeno_fruit_speed)
 	return ..()
 
@@ -139,11 +139,11 @@
 
 /datum/status_effect/xeno_pheromone/frenzy/on_apply()
 	. = ..()
-	if(istype(owner, /mob/living))
+	if(isliving(owner))
 		owner.add_movespeed_modifier(/datum/movespeed_modifier/xeno_pheromone_frenzy)
 
 /datum/status_effect/xeno_pheromone/frenzy/on_remove()
-	if(istype(owner, /mob/living))
+	if(isliving(owner))
 		owner.remove_movespeed_modifier(/datum/movespeed_modifier/xeno_pheromone_frenzy)
 	return ..()
 

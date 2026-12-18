@@ -13,7 +13,7 @@
 
 /datum/action/cooldown/spell/regurgitate/cast(atom/cast_on)
 	. = ..()
-	if(!istype(cast_on, /mob/living/carbon/alien/humanoid))
+	if(!isalienadult(cast_on))
 		return
 	var/mob/living/carbon/alien/humanoid/xeno = cast_on
 	var/regurgitated = FALSE
