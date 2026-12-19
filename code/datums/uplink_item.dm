@@ -810,9 +810,9 @@
 	race = list(SPECIES_UNATHI)
 
 /datum/uplink_item/racial/magmite_quiver
-	name "Колчан магмитовых стрел"
+	name = "Колчан магмитовых стрел"
 	desc = "Колчан, полный магмитовых стрел."
-	item = /obj/item/twohanded/spear/bonespear/magmite_spear
+	item = /obj/item/storage/backpack/quiver/weaver/gibtonite
 	cost = 20
 	race = list(SPECIES_UNATHI)
 

@@ -1164,6 +1164,16 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 /obj/item/storage/box/syndie_kit/ashwalker_kit
 	name = "ashwalker kit"
 
+/obj/item/storage/box/syndie_kit/ashwalker_kit/get_ru_names()
+	return alist(
+		NOMINATIVE = "набор пеплоходца",
+		GENITIVE = "набора пеплоходца",
+		DATIVE = "набору пеплоходца",
+		ACCUSATIVE = "набор пеплоходца",
+		INSTRUMENTAL = "набором пеплоходца",
+		PREPOSITIONAL = "наборе пеплоходца",
+	)
+
 /obj/item/storage/box/syndie_kit/ashwalker_kit/populate_contents()
 	new /obj/item/clothing/accessory/necklace/skullcodpiece(src)
 	new /obj/item/clothing/accessory/necklace/talisman(src)
@@ -1174,4 +1184,4 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 	new /obj/item/clothing/shoes/footwraps/goliath(src)
 	new /obj/item/gun/projectile/bow/ashen/magmite_bow(src)
 	new /obj/item/storage/backpack/quiver/weaver/gibtonite(src)
-	new /obj/item/twohanded/spear/bonespear/magmite_spear(scr)
+	new /obj/item/twohanded/spear/bonespear/magmite_spear(src)
