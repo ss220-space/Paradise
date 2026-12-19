@@ -11,7 +11,7 @@
 ## If this value does not match, the SQL database will not be loaded and an error will be generated.
 ## Roundstart will be delayed.
 ## Default: 0
-DB_VERSION 40
+DB_VERSION 41
 
 ## Server the MySQL database can be found at.
 # Examples: localhost, 200.135.5.43, www.mysqldb.com, etc.

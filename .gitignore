@@ -107,6 +107,9 @@ dmdoc/
 .claude/*
 !.claude/skills/
 
+# Project-local OpenCode settings and agents
+.opencode/
+
 # dotenv
 .env
 

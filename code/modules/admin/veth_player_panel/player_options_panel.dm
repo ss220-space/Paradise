@@ -65,6 +65,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 			"webreq" = FALSE
 		),
 		"adminRights" = "",
+		"oocBanned" = FALSE,
 	)
 	if(!length(ckey) || ckey[1] == "@")
 		var/mob/player = vuap_selected_mob(user.client)
@@ -77,6 +78,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 	else
 		var/mob/player = get_mob_by_ckey(ckey)
 		var/client/client_info = player?.client
+		player_data["oocBanned"] = is_ooc_banned(ckey)
 		if(player && client_info)
 			player_data["characterName"] = player.real_name || "NO_CHARACTER"
 			player_data["ipAddress"] = client_info.address || "0.0.0.0"
@@ -110,11 +112,65 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(vuap_personal, R_ADMIN|R_MOD, "Open TGUI PP", /mob)
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
+/// Toggles the permanent OOC ban for the player currently selected in the player panel.
+/// Arguments:
+/// * ui - the TGUI datum providing the selected player ckey and update method
+/datum/vuap_personal/proc/handle_toggle_ooc_ban(datum/tgui/ui)
+	if(!check_rights(R_ADMIN|R_MOD))
+		return
+	var/target_ckey = ui.user.client?.selectedPlayerCkey
+	if(!length(target_ckey))
+		var/mob/fallback_mob = vuap_selected_mob(ui.user.client)
+		if(fallback_mob)
+			target_ckey = fallback_mob.ckey
+	if(!length(target_ckey) || target_ckey[1] == "@" || is_guest_key(target_ckey))
+		to_chat(usr, span_danger("Не удалось определить корректный ckey игрока."), confidential = TRUE)
+		return
+	target_ckey = ckey(target_ckey)
+	if(!length(target_ckey) || length(target_ckey) > OOC_BAN_CKEY_MAX_LENGTH)
+		to_chat(usr, span_danger("Некорректный ckey игрока."), confidential = TRUE)
+		return
+	var/reason = ""
+	if(is_ooc_banned(target_ckey))
+		if(alert(usr, "Снять OOC-бан с [target_ckey]?", "OOC-бан", "Да", "Нет") != "Да")
+			return
+	else
+		if(alert(usr, "Забанить [target_ckey] в OOC и LOOC?", "OOC-бан", "Да", "Нет") != "Да")
+			return
+		reason = tgui_input_text(usr, "Укажите причину OOC-бана для [target_ckey].", "OOC-бан", multiline = TRUE, encode = FALSE, max_length = MAX_MESSAGE_LEN)
+		if(isnull(reason))
+			return
+		reason = trim(reason)
+		if(!length(reason))
+			to_chat(usr, span_danger("Необходимо указать причину OOC-бана."), confidential = TRUE)
+			return
+	var/new_state = toggle_ooc_ban(target_ckey, usr.ckey, reason)
+	if(isnull(new_state))
+		to_chat(usr, span_danger("Не удалось изменить OOC-бан. Проверьте соединение с БД."), confidential = TRUE)
+		return
+	ui.send_update()
+	var/client/target_client = GLOB.directory[target_ckey]
+	if(new_state)
+		if(target_client)
+			to_chat(target_client, span_danger("Вы забанены в OOC и LOOC."), MESSAGE_TYPE_WARNING, confidential = TRUE)
+		to_chat(usr, span_notice("Игрок [target_ckey] забанен в OOC и LOOC."), confidential = TRUE)
+		log_and_message_admins("has banned [target_ckey] from OOC. Reason: [html_encode(reason)]")
+		BLACKBOX_LOG_VUAP("OOCBan")
+	else
+		if(target_client)
+			to_chat(target_client, span_notice("OOC-бан снят."), confidential = TRUE)
+		to_chat(usr, span_notice("OOC-бан для игрока [target_ckey] снят."), confidential = TRUE)
+		log_and_message_admins("has unbanned [target_ckey] from OOC.")
+		BLACKBOX_LOG_VUAP("OOCUnban")
+
 /datum/vuap_personal/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return
 	if(action == "refresh")
 		ui.send_update()
+		return
+	if(action == "toggleOocBan")
+		handle_toggle_ooc_ban(ui)
 		return
 	var/mob/selected_mob = vuap_selected_mob(ui.user.client)
 	var/mob/selected_player = get_mob_by_ckey(ui.user.client.selectedPlayerCkey) || selected_mob
