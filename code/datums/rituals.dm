@@ -431,8 +431,8 @@
 	name = "Ритуал Силы"
 	description = "Проведение данного ритуала значительно увеличит силу и регенерацию здоровья у всех его участников, позволяя им таскать тяжести без замедления. \
 					Катастрофическая неудача сделает всех участников ритуала слабыми."
-	disaster_prob = 30
-	fail_chance = 30
+	disaster_prob = 100
+	fail_chance = 25
 	charges = 2
 	cooldown_after_cast = 450 SECONDS
 	cast_time = 12 SECONDS
@@ -507,15 +507,12 @@
 
 /datum/ritual/ashwalker/resurrection
 	name = "Ритуал Воскрешения"
-	description = "Проведение данного ритуала позволит оживить погибшего гуманоида, находящегося на руне. \
+	description = "Проведение данного ритуала позволит оживить погибшего гуманоида, находящегося на руне. Может быть провален, если проводится не шаманом. \
 					Катастрофическая неудача приведёт к сильнейшему повреждению мозга у всех, кто находится рядом с руной."
 	charges = 3
-	extra_invokers = 2
+	extra_invokers = 1
 	cooldown_after_cast = 120 SECONDS
 	cast_time = 5 SECONDS
-	shaman_only = TRUE
-	disaster_prob = 25
-	fail_chance = 35
 	fluff_tgui_dye = "Мятная краска"
 	needed_dye = "Mint Dyes"
 	totem_dye = "mint"
@@ -537,6 +534,18 @@
 
 	return TRUE
 
+/datum/ritual/ashwalker/ressurection/check_invokers(mob/living/carbon/invoker, list/invokers)
+	. = ..()
+
+	if(!.)
+		return FALSE
+
+	if(!isashwalkershaman(invoker))
+		disaster_prob = 35
+		fail_chance = 35
+
+	return TRUE
+
 /datum/ritual/ashwalker/resurrection/do_ritual(mob/living/carbon/invoker, list/invokers, list/used_things)
 	var/mob/living/carbon/human/human = locate() in used_things
 	human.revive()
@@ -552,6 +561,10 @@
 		human.adjustBrainLoss(15)
 
 	return
+
+/datum/ritual/ashwalker/resurrection/del_things(list/used_things)
+	var/obj/item/organ/internal/regenerative_core/core = locate() in used_things
+	qdel(core)
 
 /datum/ritual/ashwalker/recharge
 	name = "Ритуал Восстановления"
@@ -572,7 +585,8 @@
 	var/list/blacklisted_rituals = list(/datum/ritual/ashwalker/power)
 
 /datum/ritual/ashwalker/recharge/del_things(list/used_things)
-	. = ..()
+	var/obj/item/organ/internal/regenerative_core/core = locate() in used_things
+	qdel(core)
 
 	for(var/mob/living/living in used_things)
 		living.gib()
@@ -628,7 +642,7 @@
 
 /datum/ritual/ashwalker/population
 	name = "Ритуал Населения"
-	description = "Проведение данного ритуала позволит племени пеплоходцев получить второго шамана. \
+	description = "Проведение данного ритуала позволит племени пеплоходцев получить второго шамана. Может быть провален, если проводится не шаманом. \
 					Катастрофическая неудача приведёт к выпадению всех вещей на пол у случайных соплеменников."
 	charges = 1
 	cooldown_after_cast = 120 SECONDS
@@ -651,8 +665,8 @@
 		return FALSE
 
 	if(!isashwalkershaman(invoker))
-		disaster_prob = 25
-		fail_chance = 25
+		disaster_prob = 35
+		fail_chance = 35
 
 	return TRUE
 
@@ -722,7 +736,7 @@
 	name = "Ритуал Души"
 	description = "Проведение данного ритуала позволяет призывающему возвыситься до драконида. \
 					Катастрофическая неудача приведёт к ужасающим ожогам всем участникам ритуала."
-	extra_invokers = 3
+	extra_invokers = 2
 	cooldown_after_cast = 460 SECONDS
 	cast_time = 6 SECONDS
 	fluff_tgui_dye = "Кровавая краска"
@@ -731,21 +745,6 @@
 	required_things = list(
 		/obj/item/stack/sheet/animalhide/ashdrake = 1,
 	)
-
-/datum/ritual/ashwalker/soul/check_invokers(mob/living/carbon/invoker, list/invokers)
-	. = ..()
-
-	if(!.)
-		return FALSE
-
-	if(!ishuman(invoker))
-		return FALSE
-
-	if(!isashwalkershaman(invoker))
-		disaster_prob = 40
-		fail_chance = 70
-
-	return TRUE
 
 /datum/ritual/ashwalker/population/del_things(list/used_things)
 	var/obj/item/stack/sheet/animalhide/ashdrake/stack = locate() in used_things
@@ -1076,6 +1075,7 @@
 	charges = 2
 	cooldown_after_cast = 180 SECONDS
 	cast_time = 8 SECONDS
+	shaman_only = TRUE
 	extra_invokers = 2
 	fluff_tgui_dye = "Киноварная краска"
 	needed_dye = "Cinnabar Dyes"
@@ -1139,6 +1139,7 @@
 	fail_chance = 25
 	charges = 2
 	cooldown_after_cast = 180 SECONDS
+	shaman_only = TRUE
 	cast_time = 8 SECONDS
 	extra_invokers = 2
 	fluff_tgui_dye = "Кровавая краска"
