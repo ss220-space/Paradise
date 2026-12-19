@@ -8,7 +8,7 @@
 
 /obj/effect/spawner/new_year/Initialize(mapload)
 	. = ..()
-	if(GLOB.new_year_celebration)
+	if(GLOB.new_year_celebration && celebration_decorations)
 		new celebration_decorations(get_turf(src))
 
 	return INITIALIZE_HINT_QDEL
