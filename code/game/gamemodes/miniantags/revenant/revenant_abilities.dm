@@ -52,6 +52,9 @@
 			to_chat(target, "Вы чувствуете, будто за вами наблюдают.")
 		return
 
+	if(target.can_block_magic(MAGIC_RESISTANCE)) //protected targets can't be harvested; nothing has been started yet
+		return
+
 	draining = TRUE
 	essence_drained = rand(15, 20)
 	to_chat(src, span_revennotice("Вы ищете душу [target]."))
@@ -84,6 +87,11 @@
 					draining = FALSE
 					return //hey, wait a minute...
 
+				if(target.can_block_magic(MAGIC_RESISTANCE)) //protection appeared during the wind-up, abort before the drain starts
+					draining = FALSE
+					essence_drained = 0
+					return
+
 				to_chat(src, span_revenminor("Вы начинаете вытягивать эссенцию души [target]."))
 				if(target.stat != DEAD)
 					to_chat(target, span_warning("Вы чувствуете ужасное ощущение истощения, как будто ваша хватка за жизнь ослабевает..."))
@@ -93,7 +101,7 @@
 				target.visible_message(span_warning("[target] внезапно слегка поднима[PLUR_ET_YUT(target)]ся в воздух, [GEND_HIS_HER(target)] кожа становится пепельно-серой."))
 				target.Beam(src,icon_state="drain_life",icon='icons/effects/effects.dmi',time=26)
 
-				if(do_after(src, 3 SECONDS, target, DEFAULT_DOAFTER_IGNORE|DA_IGNORE_HELD_ITEM)) //As one cannot prove the existance of ghosts, ghosts cannot prove the existance of the target they were draining.
+				if(do_after(src, 3 SECONDS, target, DEFAULT_DOAFTER_IGNORE|DA_IGNORE_HELD_ITEM) && !target.can_block_magic(MAGIC_RESISTANCE)) //As one cannot prove the existance of ghosts, ghosts cannot prove the existance of the target they were draining.
 					change_essence_amount(essence_drained, 0, target)
 					if(essence_drained > 90)
 						essence_regen_cap += 25
@@ -148,6 +156,9 @@
 
 	if(!msg)
 		reset_spell_cooldown()
+		return
+
+	if(target.can_block_magic(MAGIC_RESISTANCE_MIND))
 		return
 
 	log_say("(REVENANT to [key_name(target)]) [msg]", owner)
@@ -260,6 +271,9 @@
 	flick("[L.base_icon_state]2", L)
 	for(var/mob/living/M in view(shock_range, L))
 		if(M == user)
+			continue
+
+		if(M.can_block_magic(MAGIC_RESISTANCE))
 			continue
 
 		M.Beam(L, icon_state = "purple_lightning", icon = 'icons/effects/effects.dmi', time = 0.5 SECONDS)
@@ -424,6 +438,9 @@
 
 /datum/action/cooldown/spell/aoe/revenant/hallucinations/cast_on_thing_in_aoe(atom/victim, atom/caster)
 	var/mob/living/carbon/human/target = victim
+	if(target.can_block_magic(MAGIC_RESISTANCE))
+		return
+
 	target.AdjustHallucinate(60 SECONDS, bound_upper = 300 SECONDS) //Lets not let them get more than 5 minutes of hallucinations
 	new /obj/effect/temp_visual/revenant(get_turf(target))
 
@@ -450,6 +467,9 @@
 
 /datum/action/cooldown/spell/aoe/revenant/blight/cast_on_thing_in_aoe(atom/victim, atom/caster)
 	var/mob/living/carbon/human/human = victim
+	if(human.can_block_magic(MAGIC_RESISTANCE))
+		return
+
 	var/datum/disease/ectoplasmic/disease = new
 	disease.Contract(human)
 	new /obj/effect/temp_visual/revenant(get_turf(human))
@@ -504,6 +524,9 @@
 	open()
 
 /mob/living/carbon/human/defile()
+	if(can_block_magic(MAGIC_RESISTANCE))
+		return
+
 	to_chat(src, span_warning("Вы внезапно чувствуете [pick("усталость и растерянность", "тошноту", "головокружение")]."))
 	apply_damages(tox = 5, stamina = 60)
 	AdjustConfused(40 SECONDS, bound_lower = 0, bound_upper = 60 SECONDS)
@@ -538,6 +561,9 @@
  */
 
 /mob/living/carbon/human/rev_malfunction(cause_emp = TRUE)
+	if(can_block_magic(MAGIC_RESISTANCE))
+		return
+
 	to_chat(src, span_warning("Вы чувствуете [pick("потерю ориентации", "резкую боль в голове", "как мозг заполняет ледяная статика")]."))
 	new /obj/effect/temp_visual/revenant(loc)
 	if(cause_emp)

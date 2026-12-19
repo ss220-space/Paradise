@@ -348,6 +348,9 @@
 		return
 	var/mob/living/simple_animal/M = target
 	if(istype(M))
+		if(istype(M, /mob/living/simple_animal/hostile/megafauna/vazz))
+			to_chat(user, span_warning("Ваз слишком своенравен, чтобы его можно было приручить."))
+			return
 		if(M.client)
 			to_chat(user, span_warning("[DECLENT_RU_CAP(M, NOMINATIVE)] слишком умён для приручения!"))
 			return
