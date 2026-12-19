@@ -203,7 +203,7 @@
 	desc = "Личная броня, выкованная её владельцем с помощью сил Лаваленда. Его происхождение известно лишь немногим."
 	icon_state = "hostile_env_mk2"
 	item_state = "hostile_env_mk2"
-	armor = list(MELEE = 80, BULLET = 55, LASER = 55, ENERGY = 55, BOMB = 90, BIO = 100, FIRE = 100, ACID = 100)
+	armor = list(MELEE = 80, BULLET = 60, LASER = 60, ENERGY = 60, BOMB = 90, BIO = 100, FIRE = 100, ACID = 100)
 	allowed = ALLOWED_MINING_SUIT_ITEMS
 
 	sprite_sheets = list(
@@ -259,9 +259,9 @@
 	if(!new_turf)
 		return
 	if(!is_mining_level(new_turf.z))
-		armor = getArmor(melee = 55, bullet = 35, laser = 30, energy = 35, bomb = 60, bio = 100, fire = 100, acid = 60)
+		armor = getArmor(melee = 60, bullet = 40, laser = 40, energy = 40, bomb = 60, bio = 100, fire = 100, acid = 100)
 		return
-	armor = getArmor(melee = 80, bullet = 60, laser = 55, energy = 55, bomb = 90, bio = 100, fire = 100, acid = 100)
+	armor = getArmor(melee = 80, bullet = 60, laser = 60, energy = 60, bomb = 90, bio = 100, fire = 100, acid = 100)
 
 /obj/item/clothing/head/helmet/space/hostile_environment/mk2
 	name = "H.E.C.K. helmet Mk II"
@@ -269,7 +269,7 @@
 	icon_state = "hostile_env_mk2"
 	item_state = "hostile_env_mk2"
 	add_glass_overlay = FALSE
-	armor = list(MELEE = 80, BULLET = 55, LASER = 55, ENERGY = 55, BOMB = 90, BIO = 100, FIRE = 100, ACID = 100)
+	armor = list(MELEE = 80, BULLET = 60, LASER = 60, ENERGY = 60, BOMB = 90, BIO = 100, FIRE = 100, ACID = 100)
 
 	sprite_sheets = list(
 		SPECIES_VULPKANIN = 'icons/mob/clothing/species/vulpkanin/helmet.dmi',
@@ -300,9 +300,9 @@
 	if(!new_turf)
 		return
 	if(!is_mining_level(new_turf.z))
-		armor = getArmor(melee = 55, bullet = 35, laser = 30, energy = 35, bomb = 60, bio = 100, fire = 100, acid = 60)
+		armor = getArmor(melee = 60, bullet = 40, laser = 40, energy = 40, bomb = 60, bio = 100, fire = 100, acid = 100)
 		return
-	armor = getArmor(melee = 80, bullet = 60, laser = 55, energy = 55, bomb = 90, bio = 100, fire = 100, acid = 100)
+	armor = getArmor(melee = 80, bullet = 60, laser = 60, energy = 60, bomb = 90, bio = 100, fire = 100, acid = 100)
 
 /obj/item/clothing/head/helmet/space/hardsuit/champion
 	name = "champion's helmet"
