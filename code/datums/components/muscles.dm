@@ -115,7 +115,7 @@
 #define REQ_NUTRITION_FOR_STRENGTH_POINT 25
 #define MIN_NUTRITION_FOR_STRENGTH_CHANGE NUTRITION_LEVEL_STARVING
 
-/datum/component/muscles/proc/try_add_strength_points(mob/living/user, delta)
+/datum/component/muscles/proc/try_add_strength_points(mob/living/user, delta, stamina_cost = null, nutrition_cost = null)
 	SIGNAL_HANDLER
 	if(user.nutrition < MIN_NUTRITION_FOR_STRENGTH_CHANGE)
 		to_chat(user, span_warning("Вы слишком голодны!"))
@@ -124,15 +124,18 @@
 	var/datum/status_effect/sport_grouped/swing_stamina_mod = user.has_status_effect(/datum/status_effect/sport_grouped/swing_stamina_mod)
 	var/stamina_mod = swing_stamina_mod ? swing_stamina_mod.get_mult() : 1
 
-	if(user.getStaminaLoss() + delta * REQ_STAMINA_FOR_STRENGTH_POINT * stamina_mod > MAX_STAMINA_LOSS)
+	var/used_stamina = isnull(stamina_cost) ? delta * REQ_STAMINA_FOR_STRENGTH_POINT : max(0, stamina_cost)
+	var/used_nutrition = isnull(nutrition_cost) ? delta * REQ_NUTRITION_FOR_STRENGTH_POINT : max(0, nutrition_cost)
+
+	if(user.getStaminaLoss() + used_stamina * stamina_mod > MAX_STAMINA_LOSS)
 		to_chat(user, span_warning("Вы слишком устали!"))
 		return FALSE
 
 	if(!can_become_stronger)
 		return TRUE
 
-	user.adjustStaminaLoss(delta * REQ_STAMINA_FOR_STRENGTH_POINT * stamina_mod)
-	user.adjust_nutrition(-delta * REQ_NUTRITION_FOR_STRENGTH_POINT)
+	user.adjustStaminaLoss(used_stamina * stamina_mod)
+	user.adjust_nutrition(-used_nutrition)
 
 	var/datum/status_effect/sport_grouped/swing_effect_mod = user.has_status_effect(/datum/status_effect/sport_grouped/swing_effect_mod)
 	delta *= swing_effect_mod ? swing_effect_mod.get_mult() : 1
