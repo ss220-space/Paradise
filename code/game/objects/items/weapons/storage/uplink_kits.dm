@@ -1160,3 +1160,18 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 /obj/item/storage/box/syndie_kit/chemical_canister/populate_contents()
 	new /obj/item/chemical_canister/extended/nuclear(src)
 	new /obj/item/chemical_canister/extended/nuclear(src)
+
+/obj/item/storage/box/syndie_kit/ashwalker_kit
+	name = "ashwalker kit"
+
+/obj/item/storage/box/syndie_kit/ashwalker_kit/populate_contents()
+	new /obj/item/clothing/accessory/necklace/skullcodpiece(src)
+	new /obj/item/clothing/accessory/necklace/talisman(src)
+	new /obj/item/clothing/under/ash_walker(src)
+	new /obj/item/clothing/head/helmet/skull(src)
+	new /obj/item/clothing/suit/armor/cartilage(src)
+	new /obj/item/clothing/gloves/color/black/goliath(src)
+	new /obj/item/clothing/shoes/footwraps/goliath(src)
+	new /obj/item/gun/projectile/bow/ashen/magmite_bow(src)
+	new /obj/item/storage/backpack/quiver/weaver/gibtonite(src)
+	new /obj/item/twohanded/spear/bonespear/magmite_spear(scr)

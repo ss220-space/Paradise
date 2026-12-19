@@ -801,6 +801,21 @@
 	cost = 8
 	race = list(SPECIES_GREY)
 
+// Unathi
+/datum/uplink_item/racial/ashwalker_kit
+	name = "Набор пеплоходца"
+	desc = "Коробка с базовыми вещами для внедрения пеплоходца на станцию. Включает в себя одежду, броню, магмитовый лук, колчан магмитовых стрел и копье."
+	item = /obj/item/storage/box/syndie_kit/ashwalker_kit
+	cost = 65
+	race = list(SPECIES_UNATHI)
+
+/datum/uplink_item/racial/magmite_quiver
+	name "Колчан магмитовых стрел"
+	desc = "Колчан, полный магмитовых стрел."
+	item = /obj/item/twohanded/spear/bonespear/magmite_spear
+	cost = 20
+	race = list(SPECIES_UNATHI)
+
 /**
  * MARK: Dangerous Weapons
  */
