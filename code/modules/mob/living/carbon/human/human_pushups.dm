@@ -12,8 +12,7 @@
 #define PUSHUP_KNEES_STRENGTH_PER_STRENGTH 0.25
 #define PUSHUP_MIN_NUTRITION_COST 10
 #define PUSHUP_NUTRITION_PER_STRENGTH 25
-#define PUSHUP_ANIMATION_CYCLES 4
-#define PUSHUP_ANIMATION_AMPLITUDE 2
+#define PUSHUP_ANIMATION_AMPLITUDE 7
 #define PUSHUP_ANIMATION_TAG "pushup_animation"
 
 /datum/emote/living/carbon/human/pushups
@@ -128,9 +127,10 @@
 		return
 	if(duration <= 0)
 		return
-	var/cycle_time = duration / (PUSHUP_ANIMATION_CYCLES * 2)
-	animate(src, pixel_z = PUSHUP_ANIMATION_AMPLITUDE, time = cycle_time, loop = PUSHUP_ANIMATION_CYCLES, flags = ANIMATION_RELATIVE, tag = PUSHUP_ANIMATION_TAG)
-	animate(pixel_z = -PUSHUP_ANIMATION_AMPLITUDE, time = cycle_time, flags = ANIMATION_RELATIVE)
+	var/up_time = duration / 2
+	var/down_time = duration - up_time
+	animate(src, pixel_z = PUSHUP_ANIMATION_AMPLITUDE, time = up_time, flags = ANIMATION_RELATIVE, tag = PUSHUP_ANIMATION_TAG)
+	animate(pixel_z = -PUSHUP_ANIMATION_AMPLITUDE, time = down_time, flags = ANIMATION_RELATIVE)
 	pushup_animation_active = TRUE
 
 /mob/living/carbon/human/proc/stop_pushup_animation()
@@ -139,10 +139,70 @@
 	pushup_animation_active = FALSE
 	if(QDELETED(src))
 		return
-	var/final_pixel_z = base_pixel_z + has_offset(pixel = PIXEL_Z_OFFSET)
-	animate(src, pixel_z = final_pixel_z, time = 0, flags = ANIMATION_END_NOW, tag = PUSHUP_ANIMATION_TAG)
+	animate(src, tag = PUSHUP_ANIMATION_TAG)
+
+/// Locks the human's facing direction and lying angle to face down for pushups.
+/mob/living/carbon/human/proc/begin_pushup_direction_lock()
+	if(pushup_direction_locked || QDELETED(src))
+		return FALSE
+	pushup_restore_forced_look = forced_look
+	if(pushup_restore_forced_look)
+		clear_forced_look(TRUE)
+	var/locked_lying = lying_angle == LYING_ANGLE_WEST ? LYING_ANGLE_WEST : LYING_ANGLE_EAST
+	set_lying_angle(locked_lying)
+	setDir(locked_lying == LYING_ANGLE_WEST ? WEST : EAST)
+	pushup_direction_locked = TRUE
+	RegisterSignal(src, COMSIG_ATOM_PRE_DIR_CHANGE, PROC_REF(on_pushup_pre_dir_change))
+	return TRUE
+
+/mob/living/carbon/human/proc/on_pushup_pre_dir_change(datum/source, old_dir, new_dir)
+	SIGNAL_HANDLER
+	if(new_dir != dir)
+		return COMPONENT_ATOM_BLOCK_DIR_CHANGE
+	return NONE
+
+/// Ends the pushup direction lock
+/mob/living/carbon/human/proc/end_pushup_direction_lock()
+	if(!pushup_direction_locked)
+		return
+	UnregisterSignal(src, COMSIG_ATOM_PRE_DIR_CHANGE)
+	pushup_direction_locked = FALSE
+	if(QDELETED(src))
+		pushup_restore_forced_look = null
+		return
+	if(pushup_restore_forced_look)
+		if(isnum(pushup_restore_forced_look))
+			apply_pushup_forced_look(pushup_restore_forced_look)
+		else
+			var/atom/look_at = locateUID(pushup_restore_forced_look)
+			if(istype(look_at))
+				apply_pushup_forced_look(pushup_restore_forced_look)
+	pushup_restore_forced_look = null
+
+/mob/living/carbon/human/proc/apply_pushup_forced_look(forced_look_value)
+	forced_look = forced_look_value
+	setDir()
+	add_movespeed_modifier(/datum/movespeed_modifier/forced_look)
+	throw_alert(ALERT_DIRECTION_LOCK, /atom/movable/screen/alert/direction_lock)
+
+/mob/living/carbon/human/set_lying_angle(new_lying)
+	if(pushup_direction_locked && IS_HORIZONTAL(src))
+		return
+	return ..()
+
+/mob/living/carbon/human/set_forced_look(atom/tartget, track = FALSE)
+	if(pushup_direction_locked)
+		return
+	return ..()
 
 /mob/living/carbon/human/proc/start_pushups(pushup_type)
+	if(!can_continue_pushups(pushup_type))
+		return
+	if(DOING_INTERACTION(src, DOAFTER_SOURCE_PUSHUPS))
+		return
+	if(!begin_pushup_direction_lock())
+		return
+	var/pushups_done = 0
 	while(can_continue_pushups(pushup_type))
 		var/strength_level = get_strength_level_number()
 		var/duration = get_pushup_duration(pushup_type, strength_level)
@@ -158,7 +218,13 @@
 			break
 		if(!SEND_SIGNAL(src, COMSIG_MOB_EXERCISED, gain, stamina, nutrition))
 			break
+		pushups_done++
+		visible_message(
+			span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] отжал[GEND_SYA_AS_OS_IS(src)] [pushups_done] раз[DECL_0_A_0(pushups_done)]."),
+			span_notice("Вы отжались [pushups_done] раз[DECL_0_A_0(pushups_done)]."),
+		)
 		apply_status_effect(STATUS_EFFECT_EXERCISED)
+	end_pushup_direction_lock()
 
 #undef PUSHUP_HANDS_DURATION_BASE
 #undef PUSHUP_HANDS_DURATION_PER_STRENGTH
@@ -174,6 +240,5 @@
 #undef PUSHUP_KNEES_STRENGTH_PER_STRENGTH
 #undef PUSHUP_MIN_NUTRITION_COST
 #undef PUSHUP_NUTRITION_PER_STRENGTH
-#undef PUSHUP_ANIMATION_CYCLES
 #undef PUSHUP_ANIMATION_AMPLITUDE
 #undef PUSHUP_ANIMATION_TAG

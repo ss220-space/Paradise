@@ -133,3 +133,7 @@
 
 	/// Whether the human currently has the pushup pixel animation sequence running.
 	var/pushup_animation_active = FALSE
+	/// Whether the human's pushup facing direction and lying angle are locked.
+	var/pushup_direction_locked = FALSE
+	/// Forced look value restored when the pushup direction lock ends.
+	var/pushup_restore_forced_look = null
