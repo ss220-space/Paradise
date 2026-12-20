@@ -30,6 +30,7 @@
 	response_help  = "shoos"
 	response_disarm = "swats away"
 	response_harm   = "squashes"
+	minbodytemp = 0
 	maxHealth = 10
 	health = 10
 	faction = list("hostile")
@@ -69,12 +70,6 @@
 		/datum/element/reagent_attack/bee, \
 		reagent_id = /datum/reagent/bee_venom, \
 		reagent_amount = 5, \
-	)
-
-/mob/living/simple_animal/hostile/poison/bees/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
 	)
 
 /mob/living/simple_animal/hostile/poison/bees/Destroy()

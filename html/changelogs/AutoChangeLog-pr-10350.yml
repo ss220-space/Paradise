@@ -1,0 +1,4 @@
+author: "Bizzonium"
+delete-after: True
+changes:
+  - bugfix: "Медицинская страховка больше не теряет банковский счёт тела после смены ДНК. (PR #10350)"

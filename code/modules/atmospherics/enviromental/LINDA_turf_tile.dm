@@ -197,6 +197,8 @@
 	update_visuals(TRUE)
 
 /turf/proc/recalculate_atmos_connectivity()
+	if(!SSair.turfs_loaded)
+		return
 	var/datum/milla_safe/recalculate_atmos_connectivity/milla = new()
 	milla.invoke_async(src)
 

@@ -43,7 +43,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 	var/blood_type = "A+"  // Should probably change to an integer => string map but I'm lazy.
 	var/real_name          // Stores the real name of the person who originally got this dna datum. Used primarily for changelings,
 
-	/// The species instance. Holds a type path only until `New()` runs. Organ and bodypart DNA hold a shared prototype from `GLOB.species_prototypes`.
+	/// The species instance. Holds a type path only until `New()` runs; null in genes, which have no species. Organ DNA and DNA records hold a shared prototype from `GLOB.species_prototypes`.
 	var/datum/species/species = /datum/species/human
 	/// Lazylist of all blocks toggled at roundstart
 	var/list/default_blocks
@@ -51,7 +51,7 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 
 /**
  * Arguments:
- * * use_species - a species instance, taken as is, or a species type path to instantiate; anything else gets the default species
+ * * use_species - a species instance, taken as is, or a species type path to instantiate; anything else gets the type's default species, if it has one
  */
 /datum/dna/New(datum/species/use_species)
 	..()
@@ -60,7 +60,8 @@ GLOBAL_LIST_EMPTY(bad_blocks)
 		return
 	if(ispath(use_species, /datum/species))
 		species = use_species
-	species = new species
+	if(ispath(species, /datum/species))
+		species = new species
 
 /**
  * Makes a copy of this strand. USE THIS WHEN COPYING STUFF OR YOU'LL GET CORRUPTION!

@@ -21,7 +21,7 @@ GLOBAL_LIST_INIT(strippable_alien_humanoid_items, create_strippable_list(list(
 		/datum/strippable_item/mob_item_slot/legcuffs,
 		/datum/strippable_item/mob_item_slot/pocket/left,
 		/datum/strippable_item/mob_item_slot/pocket/right,
-)))
+), shared = TRUE))
 
 //This is fine right now, if we're adding organ specific damage this needs to be updated
 /mob/living/carbon/alien/humanoid/Initialize(mapload)

@@ -30,7 +30,7 @@
 
 /datum/http_request/can_vv_get(var_name)
 	. = ..()
-	if(var_name == "body")
+	if(var_name == NAMEOF(src, body) || var_name == NAMEOF(src, url) || var_name == NAMEOF(src, headers))
 		return FALSE
 
 /*

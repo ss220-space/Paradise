@@ -9,6 +9,10 @@
 #define CONFIG_ENTRY_LOCKED (1<<0)
 /// can't see value
 #define CONFIG_ENTRY_HIDDEN (1<<1)
+/// A hidden secret: tracked config files leave it empty, or show `CONFIG_SECRET_PLACEHOLDER` on a commented-out line (`tools/ci/check_config_keys.py`)
+#define CONFIG_ENTRY_SECRET ((1<<2) | CONFIG_ENTRY_HIDDEN)
+/// The example value tracked config files show for a secret; a secret string entry refuses it, so a copied example line leaves the feature off
+#define CONFIG_SECRET_PLACEHOLDER "CHANGEME"
 
 /// Force the config directory to be something other than "config"
 #define OVERRIDE_CONFIG_DIRECTORY_PARAMETER "config-directory"
