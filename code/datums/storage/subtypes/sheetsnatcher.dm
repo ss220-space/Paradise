@@ -61,8 +61,6 @@
 /// The sheet snatcher limits contents by sheet count in can_insert(), not by weight class,
 /// so stored stacks must not be ejected when their weight class changes.
 /datum/storage/sheetsnatcher/contents_changed_w_class(datum/source, obj/item/changed, old_w_class, new_w_class)
-	SIGNAL_HANDLER
-
 	return NONE
 
 /datum/storage/sheetsnatcher/attempt_insert(obj/item/to_insert, mob/user, override = FALSE, force = STORAGE_NOT_LOCKED, messages = TRUE)

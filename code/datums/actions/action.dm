@@ -457,7 +457,7 @@
 	SIGNAL_HANDLER
 
 	// Grant() calls Remove() from the existing owner so we're covered on that
-	Grant(source.current)
+	INVOKE_ASYNC(src, PROC_REF(Grant), source.current)
 
 /// Checks if our action is actively selected. Used for selecting icons primarily.
 /datum/action/proc/is_action_active(atom/movable/screen/movable/action_button/current_button)
