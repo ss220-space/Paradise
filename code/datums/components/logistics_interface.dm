@@ -189,9 +189,10 @@
 	data["sound_notify"] = sound_notify
 	data["blocked"] = orders_blocked
 	data["uid"] = UID()
-	data["fill_percent"] = adapter ? adapter.get_fill_percent() : null
+	var/list/own_snapshot = adapter?.read_stock_snapshot()
+	data["fill_percent"] = own_snapshot ? own_snapshot["fill_percent"] : null
 	data["network_id"] = net ? net.net_id : null
-	data["local_stock"] = adapter ? adapter.list_stock() : list()
+	data["local_stock"] = own_snapshot ? own_snapshot["stock"] : list()
 	data["nodes"] = list()
 	data["net_stock"] = list()
 	if(!net)
@@ -202,10 +203,13 @@
 	var/list/net_names = list()
 	var/list/node_entries = list()
 	var/list/datum/component/logistics_interface/ordered_interfaces = list()
+	var/list/snapshots = list()
 
 	for(var/datum/component/logistics_interface/interface as anything in net.interfaces)
+		var/list/snapshot = (interface == src) ? own_snapshot : interface.adapter?.read_stock_snapshot()
 		ordered_interfaces += interface
-		node_entries += list(interface.ui_node_data(src, net_amounts, net_names, net_icons))
+		snapshots += list(snapshot)
+		node_entries += list(interface.ui_node_data(src, net_amounts, net_names, net_icons, snapshot))
 
 	for(var/stock_id, net_amount in net_amounts)
 		data["net_stock"] += list(list(
@@ -219,11 +223,7 @@
 	for(var/i in 1 to length(node_entries))
 		var/list/node_entry = node_entries[i]
 		var/datum/component/logistics_interface/interface = ordered_interfaces[i]
-		var/list/accepted = list()
-		if(interface?.adapter)
-			for(var/stock_id in net_amounts)
-				if(interface.adapter.can_accept_stock(stock_id))
-					accepted += stock_id
+		var/list/accepted = interface?.adapter ? interface.adapter.get_accepted_stock_ids(net_amounts, snapshots[i]) : list()
 		node_entry["accepted"] = accepted
 		data["nodes"] += list(node_entry)
 
@@ -288,11 +288,16 @@
 			net.create_request(source, dest, cleaned, usr, src)
 			return TRUE
 
-/datum/component/logistics_interface/proc/ui_node_data(datum/component/logistics_interface/viewer, list/net_amounts, list/net_names, list/net_icons)
+/**
+ * Returns this interface's node entry for viewer's UI and adds its stock to the net tallies.
+ *
+ * snapshot is this interface's adapter.read_stock_snapshot() from the same refresh, or null when it has no adapter.
+ */
+/datum/component/logistics_interface/proc/ui_node_data(datum/component/logistics_interface/viewer, list/net_amounts, list/net_names, list/net_icons, list/snapshot)
 	var/obj/machinery/other = parent
 	var/list/node_stock = list()
-	if(adapter)
-		for(var/list/entry as anything in adapter.list_stock())
+	if(snapshot)
+		for(var/list/entry as anything in snapshot["stock"])
 			var/stock_id = entry["id"]
 			var/amount = entry["amount"]
 			node_stock += list(list(
@@ -314,6 +319,6 @@
 		"self" = (src == viewer),
 		"icon" = other.icon,
 		"icon_state" = other.icon_state,
-		"fill_percent" = adapter ? adapter.get_fill_percent() : null,
+		"fill_percent" = snapshot ? snapshot["fill_percent"] : null,
 		"stock" = node_stock,
 	)

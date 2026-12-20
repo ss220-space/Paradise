@@ -191,13 +191,19 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 #define LUM_FALLOFF(C) _sheet[C.x - _turf_x + _range_offset][C.y  - _turf_y + _range_offset]
 #define LUM_FALLOFF_MULTIZ(C) _multiz_sheet[C.z - _turf_z + _multiz_offset][C.x - _turf_x + _range_offset][C.y - _turf_y + _range_offset]
 
+/// Light without a sheet: the value the sheet would hold for this corner, computed directly
+#define LUM_FALLOFF_DIRECT(C) falloff_at_coord(C.x - _turf_x + offset_x, C.y - _turf_y + offset_y, C.z - _turf_z, max(1, light_range), light_dir, light_angle, light_height)
+
 /// Macro that applies light to a new corner.
 /// It is a macro in the interest of speed, yet not having to copy paste it.
 /// If you're wondering what's with the backslashes, the backslashes cause BYOND to not automatically end the line.
 /// As such this all gets counted as a single line.
 /// The braces and semicolons are there to be able to do this on a single line.
 #define APPLY_CORNER(C) \
-	if(C.z == _turf_z) { \
+	if(!_sheet) { \
+		. = LUM_FALLOFF_DIRECT(C); \
+	} \
+	else if(C.z == _turf_z) { \
 		. = LUM_FALLOFF(C); \
 	} \
 	else { \
@@ -224,15 +230,22 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 /// Returns a list of lists, indexed with ints, that can be read to get the lighting multiplier at any one point
 /// If the requested sheet is multiz, this will be 3 lists deep, first handling z level then x and y
 /// otherwise it's just two, x then y
+/// Returns null when the light reaches farther than [LIGHTING_SHEET_MAX_RANGE]: a sheet covers every cell in its square,
+/// while the light reads only the corners it sees, so a far reaching light costs less without one
 /datum/light_source/proc/get_sheet(multiz = FALSE)
 	var/range = max(1, light_range);
 	var/key = "[range]-[visual_offset]-[offset_x]-[offset_y]-[light_dir]-[light_angle]-[light_height]-[multiz]"
 	var/list/hand_back = GLOB.lighting_sheets[key]
 	if(!hand_back)
+		if(ceil(range) + visual_offset > LIGHTING_SHEET_MAX_RANGE)
+			return null
 		if(multiz)
 			hand_back = generate_sheet_multiz(range, visual_offset, offset_x, offset_y, light_dir, light_angle, light_height)
 		else
 			hand_back = generate_sheet(range, visual_offset, offset_x, offset_y, light_dir, light_angle, light_height)
+		// Computed ranges (supermatter, reactor, disco) change by fractions and each value is its own key
+		if(length(GLOB.lighting_sheets) >= LIGHTING_SHEET_CACHE_MAX)
+			GLOB.lighting_sheets.Cut(1, 2)
 		GLOB.lighting_sheets[key] = hand_back
 	return hand_back
 
@@ -296,6 +309,9 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 /// Dumps the content of a lighting sheet to chat, for debugging
 /datum/light_source/proc/print_sheet()
 	var/list/sheet = get_sheet()
+	if(!sheet)
+		to_chat(usr, "This light reaches past [LIGHTING_SHEET_MAX_RANGE] tiles and has no sheet.")
+		return
 	var/list/output = list()
 	var/multiz_depth = 1
 	// If we have a list 3 layers down we're multiz
@@ -552,6 +568,7 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 #undef GENERATE_MISSING_CORNERS
 #undef INSERT_CORNERS
 #undef LUM_FALLOFF
+#undef LUM_FALLOFF_DIRECT
 #undef LUM_FALLOFF_MULTIZ
 #undef REMOVE_CORNER
 #undef SETUP_CORNERS_CACHE

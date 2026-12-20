@@ -1188,7 +1188,7 @@ GAME_VERB_SRC(/obj/item/clothing/under/fluff/jane_sidsuit, toggle_zipper, usr, "
 	desc = "A cute, soft, fuzzy, fluffy, and cuddly plushie. This has a small tag on it that is signed 'Fox McCloud'."
 	icon_state = "orangefox"
 	attack_verb = list("тыкнул")
-	actions_types = list(/datum/action/item_action/adjust)
+	actions_types = list(/datum/action/item_action/select_color)
 	var/prompting_change = FALSE
 	var/list/plush_colors = list(
 		"red fox plushie" = "redfox", "black fox plushie" = "blackfox", "marble fox plushie" = "marblefox", "blue fox plushie" = "bluefox", "orange fox plushie" = "orangefox",

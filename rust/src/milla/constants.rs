@@ -52,11 +52,11 @@ pub(crate) const SLEEPING_GAS_BREAKDOWN_TEMP: f32 = 1400.0;
 /// How much water vapor is produced per plasma burnt.
 pub(crate) const WATER_VAPOR_PER_PLASMA_BURNT: f32 = 6.0;
 
-pub(crate) const GAS_OXYGEN: usize = 0;
-pub(crate) const GAS_CARBON_DIOXIDE: usize = 1;
-pub(crate) const GAS_NITROGEN: usize = 2;
-pub(crate) const GAS_TOXINS: usize = 3;
-pub(crate) const GAS_SLEEPING_AGENT: usize = 4;
+pub(crate) const GAS_O2: usize = 0;
+pub(crate) const GAS_CO2: usize = 1;
+pub(crate) const GAS_N2: usize = 2;
+pub(crate) const GAS_PLASMA: usize = 3;
+pub(crate) const GAS_N2O: usize = 4;
 pub(crate) const GAS_AGENT_B: usize = 5;
 pub(crate) const GAS_HYDROGEN: usize = 6;
 pub(crate) const GAS_WATER_VAPOR: usize = 7;

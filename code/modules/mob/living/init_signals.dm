@@ -246,8 +246,8 @@
 	clear_alert(ALERT_TOO_MUCH_OXYGEN)
 	clear_alert(ALERT_NOT_ENOUGH_OXYGEN)
 
-	clear_alert(ALERT_TOO_MUCH_TOX)
-	clear_alert(ALERT_NOT_ENOUGH_TOX)
+	clear_alert(ALERT_TOO_MUCH_PLASMA)
+	clear_alert(ALERT_NOT_ENOUGH_PLASMA)
 
 	clear_alert(ALERT_TOO_MUCH_NITRO)
 	clear_alert(ALERT_NOT_ENOUGH_NITRO)

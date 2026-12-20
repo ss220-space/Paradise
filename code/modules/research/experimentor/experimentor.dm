@@ -324,6 +324,8 @@
 		if(new_level)
 			LAZYADD(tech_log, "[tech_id] [new_level], ")
 
+	if(tech_log)
+		research_data.RefreshResearch()
 	return tech_log
 
 /obj/machinery/r_n_d/experimentor/proc/calculate_bonus(datum/tech/tech, value)

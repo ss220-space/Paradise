@@ -58,6 +58,23 @@ async function getDmPath(namedVersion?: string | null): Promise<string> {
   return dmPath;
 }
 
+/**
+ * Identifies the compiler a build would use: its resolved path, size and mtime.
+ * Size and mtime catch a BYOND upgrade installed over the same path.
+ */
+export async function getDmIdentity(
+  namedVersion?: string | null,
+): Promise<string> {
+  const dmPath = await getDmPath(namedVersion);
+  const resolved = Bun.which(dmPath) ?? dmPath;
+  try {
+    const stat = fs.statSync(resolved);
+    return `${resolved}:${stat.size}:${stat.mtimeMs}`;
+  } catch {
+    return resolved;
+  }
+}
+
 async function getNamedByondVersionPath(namedVersion: string): Promise<string> {
   const all_entries = await getAllNamedDmVersions(true);
   const map_entry = all_entries.find((x) => x.name === namedVersion);

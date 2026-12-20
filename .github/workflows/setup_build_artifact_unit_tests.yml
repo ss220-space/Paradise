@@ -11,6 +11,15 @@ jobs:
       matrix:
         byondtype: ["STABLE"]
     steps:
+      # rust_g and libbyond.so need 32-bit libraries; apt takes 25-40 s, so it runs while the job checks out and
+      # downloads. tools/ci/wait_i386_deps.sh waits for it and installs again in the foreground if it fails or
+      # times out. The time limits keep a stalled mirror from using up the job's timeout; the download and the
+      # install are bounded apart, since stopping dpkg mid-install leaves packages that need repair.
+      - name: Start i386 library install
+        run: |
+          nohup bash -c 'o="-o Acquire::http::Timeout=20"; p="libgcc-s1:i386 libcurl4:i386"; sudo dpkg --add-architecture i386 && { sudo timeout -k 10 90 apt-get $o update || true; } && sudo timeout -k 10 120 apt-get $o install -y --no-install-recommends --download-only $p && sudo timeout -k 10 120 apt-get install -y --no-install-recommends $p; echo $? > "$RUNNER_TEMP/i386-deps.rc"' < /dev/null > "$RUNNER_TEMP/i386-deps.log" 2>&1 &
+          echo "I386_DEPS_PID=$!" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
 
       - name: Setup Bun

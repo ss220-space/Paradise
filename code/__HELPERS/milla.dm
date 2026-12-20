@@ -1,8 +1,8 @@
 /proc/milla_init_z(z)
 	return RUSTLIB_CALL(milla_initialize, z)
 
-/proc/set_tile_atmos(turf/turf, airtight_north, airtight_east, airtight_south, airtight_west, atmos_mode, environment_id, oxygen, carbon_dioxide, nitrogen, toxins, sleeping_agent, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature, innate_heat_capacity, hotspot_temperature, hotspot_volume)
-	return RUSTLIB_CALL(milla_set_tile, turf, airtight_north, airtight_east, airtight_south, airtight_west, atmos_mode, environment_id, oxygen, carbon_dioxide, nitrogen, toxins, sleeping_agent, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature, innate_heat_capacity, hotspot_temperature, hotspot_volume)
+/proc/set_tile_atmos(turf/turf, airtight_north, airtight_east, airtight_south, airtight_west, atmos_mode, environment_id, o2, co2, n2, plasma, n2o, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature, innate_heat_capacity, hotspot_temperature, hotspot_volume)
+	return RUSTLIB_CALL(milla_set_tile, turf, airtight_north, airtight_east, airtight_south, airtight_west, atmos_mode, environment_id, o2, co2, n2, plasma, n2o, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature, innate_heat_capacity, hotspot_temperature, hotspot_volume)
 
 #define get_tile_atmos(T, L) RUSTLIB_CALL(milla_get_tile, T, L)
 
@@ -44,8 +44,8 @@
 
 #define get_random_interesting_tile(...) RUSTLIB_CALL(milla_get_random_interesting_tile)
 
-/proc/create_environment(oxygen, carbon_dioxide, nitrogen, toxins, sleeping_agent, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature)
-	return RUSTLIB_CALL(milla_create_environment, oxygen, carbon_dioxide, nitrogen, toxins, sleeping_agent, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature)
+/proc/create_environment(o2, co2, n2, plasma, n2o, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature)
+	return RUSTLIB_CALL(milla_create_environment, o2, co2, n2, plasma, n2o, agent_b, hydrogen, water_vapor, tritium, bz, pluoxium, miasma, freon, nitrium, healium, proto_nitrate, zauker, halon, helium, antinoblium, hypernoblium, temperature)
 
 /proc/milla_load_turfs(turf/low_corner, turf/high_corner)
 	ASSERT(istype(low_corner))

@@ -6,12 +6,12 @@
 	if(!canister_mix.total_moles())
 		return
 
-	var/list/canister_gas = canister_mix.get_interesting()
+	var/list/canister_gas = canister_mix.moles
 
 	var/worth = 0
-	var/list/gas_meta = GLOB.gas_meta
-	for(var/gasID, value in canister_gas)
-		worth += ROUND_UP(gas_meta[gasID][META_BASE_VALUE] * value)
+	var/list/gas_values = GLOB.meta_gas_info[META_BASE_VALUE]
+	for(var/gas_id, value in canister_gas)
+		worth += ROUND_UP(gas_values[gas_id] * value)
 		if(worth > MAX_GAS_CREDITS)
 			worth = MAX_GAS_CREDITS
 			break

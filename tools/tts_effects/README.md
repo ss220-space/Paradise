@@ -50,8 +50,15 @@ TTS_EFFECTS_URL http://127.0.0.1:5005/main
 Effects: `radio`, `robot`, `radio_robot`, `megaphone`, `megaphone_robot`, `maskfilter`, `radio_maskfilter`, `old_vocoder`.
 
 The reply is `{"ok": true}` (HTTP 200) or `{"ok": false, "error": "<short>"}` (HTTP 4xx or 5xx).
-On any failure, or with no reply within 20 seconds, DreamDaemon logs it (`log_debug`) and falls back to the shell ffmpeg call for that file.
-A wrong root name in `TTS_EFFECTS_URL` therefore does not break voices, but every effect forks again: look for `TTS effects service` lines in the debug log after setting it up.
+DreamDaemon logs every failure, and no reply within 20 seconds counts as one (`log_debug`).
+The first two failures in a row fall back to the shell ffmpeg call for that file. The third, `TTS_EFFECTS_BREAKER_FAILURES` (3), trips the breaker and plays that file's lines without the effect: for `TTS_EFFECTS_BREAKER_COOLDOWN` (5 minutes) it sends no effect requests and plays voices without the effect, and it logs `voices play without effects` once per trip. A fallback still queued when the breaker trips is skipped the same way.
+After the cooldown, effect requests go to the service again until one is answered: a success resets the count, a failure trips the breaker again at once. Both defines are in `code/__DEFINES/tts.dm`.
+A wrong root name in `TTS_EFFECTS_URL` therefore does not break voices, but effects stop: look for `TTS effects service` lines in the debug log after setting it up.
+
+rust_g drops the reply body of a 4xx or 5xx status, so for those the debug log shows only `status code <N>`; the service's own log (`journalctl -u tts-effects`) has the `error` text.
+
+Each root's `sound/tts_cache` is resolved on every request, so it may be replaced by a symlink while the service runs. Its new target must be writable for the service: with the example unit, add it to `ReadWritePaths` and restart the service once.
+If the folder is missing at request time, the reply is HTTP 500 `cache directory missing`.
 
 ffmpeg writes to a temporary file in the output's folder, which replaces the output only when ffmpeg succeeds, so a late reply never leaves a half-written file over the fallback's.
 

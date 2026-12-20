@@ -1,0 +1,4 @@
+author: "Dimempers"
+delete-after: True
+changes:
+  - tweak: "Вес ивента \"Взрыв мусоропровода\" понижен с 200 до 100 (PR #10332)"

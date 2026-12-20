@@ -152,8 +152,8 @@ mod tests {
                     .oxygen(100.0)
                     .carbon_dioxide(0.0)
                     .nitrogen(0.0)
-                    .toxins(0.0)
-                    .sleeping_agent(0.0)
+                    .plasma(0.0)
+                    .n2o(0.0)
                     .agent_b(0.0)
                     .hydrogen(0.0)
                     .water_vapor(0.0)
@@ -162,8 +162,8 @@ mod tests {
                     .oxygen(0.0)
                     .carbon_dioxide(0.0)
                     .nitrogen(0.0)
-                    .toxins(0.0)
-                    .sleeping_agent(0.0)
+                    .plasma(0.0)
+                    .n2o(0.0)
                     .agent_b(0.0)
                     .hydrogen(0.0)
                     .water_vapor(0.0)
@@ -242,23 +242,23 @@ mod tests {
             self
         }
         fn oxygen(mut self, value: f32) -> Self {
-            self.0.gases.set_oxygen(value);
+            self.0.gases.set_o2(value);
             self
         }
         fn carbon_dioxide(mut self, value: f32) -> Self {
-            self.0.gases.set_carbon_dioxide(value);
+            self.0.gases.set_co2(value);
             self
         }
         fn nitrogen(mut self, value: f32) -> Self {
-            self.0.gases.set_nitrogen(value);
+            self.0.gases.set_n2(value);
             self
         }
-        fn toxins(mut self, value: f32) -> Self {
-            self.0.gases.set_toxins(value);
+        fn plasma(mut self, value: f32) -> Self {
+            self.0.gases.set_plasma(value);
             self
         }
-        fn sleeping_agent(mut self, value: f32) -> Self {
-            self.0.gases.set_sleeping_agent(value);
+        fn n2o(mut self, value: f32) -> Self {
+            self.0.gases.set_n2o(value);
             self
         }
         fn agent_b(mut self, value: f32) -> Self {
@@ -294,8 +294,8 @@ mod tests {
         oxygen_: Option<f32>,
         carbon_dioxide_: Option<f32>,
         nitrogen_: Option<f32>,
-        toxins_: Option<f32>,
-        sleeping_agent_: Option<f32>,
+        plasma_: Option<f32>,
+        n2o_: Option<f32>,
         agent_b_: Option<f32>,
         hydrogen_: Option<f32>,
         water_vapor_: Option<f32>,
@@ -309,8 +309,8 @@ mod tests {
                 oxygen_: None,
                 carbon_dioxide_: None,
                 nitrogen_: None,
-                toxins_: None,
-                sleeping_agent_: None,
+                plasma_: None,
+                n2o_: None,
                 agent_b_: None,
                 hydrogen_: None,
                 water_vapor_: None,
@@ -321,9 +321,9 @@ mod tests {
         fn check(self, tile: &Tile, x: i32, y: i32) {
             if let Some(value) = self.oxygen_ {
                 assert!(
-                    (tile.gases.oxygen() - value).abs() < TEST_TOLERANCE,
+                    (tile.gases.o2() - value).abs() < TEST_TOLERANCE,
                     "{} != {} @ ({}, {})",
-                    tile.gases.oxygen(),
+                    tile.gases.o2(),
                     value,
                     x,
                     y
@@ -331,9 +331,9 @@ mod tests {
             }
             if let Some(value) = self.carbon_dioxide_ {
                 assert!(
-                    (tile.gases.carbon_dioxide() - value).abs() < TEST_TOLERANCE,
+                    (tile.gases.co2() - value).abs() < TEST_TOLERANCE,
                     "{} != {} @ ({}, {})",
-                    tile.gases.carbon_dioxide(),
+                    tile.gases.co2(),
                     value,
                     x,
                     y
@@ -341,29 +341,29 @@ mod tests {
             }
             if let Some(value) = self.nitrogen_ {
                 assert!(
-                    (tile.gases.nitrogen() - value).abs() < TEST_TOLERANCE,
+                    (tile.gases.n2() - value).abs() < TEST_TOLERANCE,
                     "{} != {} @ ({}, {})",
-                    tile.gases.nitrogen(),
+                    tile.gases.n2(),
                     value,
                     x,
                     y
                 );
             }
-            if let Some(value) = self.toxins_ {
+            if let Some(value) = self.plasma_ {
                 assert!(
-                    (tile.gases.toxins() - value).abs() < TEST_TOLERANCE,
+                    (tile.gases.plasma() - value).abs() < TEST_TOLERANCE,
                     "{} != {} @ ({}, {})",
-                    tile.gases.toxins(),
+                    tile.gases.plasma(),
                     value,
                     x,
                     y
                 );
             }
-            if let Some(value) = self.sleeping_agent_ {
+            if let Some(value) = self.n2o_ {
                 assert!(
-                    (tile.gases.sleeping_agent() - value).abs() < TEST_TOLERANCE,
+                    (tile.gases.n2o() - value).abs() < TEST_TOLERANCE,
                     "{} != {} @ ({}, {})",
-                    tile.gases.sleeping_agent(),
+                    tile.gases.n2o(),
                     value,
                     x,
                     y
@@ -432,12 +432,12 @@ mod tests {
             self.nitrogen_ = Some(value);
             self
         }
-        fn toxins(mut self, value: f32) -> Self {
-            self.toxins_ = Some(value);
+        fn plasma(mut self, value: f32) -> Self {
+            self.plasma_ = Some(value);
             self
         }
-        fn sleeping_agent(mut self, value: f32) -> Self {
-            self.sleeping_agent_ = Some(value);
+        fn n2o(mut self, value: f32) -> Self {
+            self.n2o_ = Some(value);
             self
         }
         fn agent_b(mut self, value: f32) -> Self {

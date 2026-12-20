@@ -176,6 +176,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 	icon_state = "syndicate-helm-contractor"
 	item_state = "syndicate-helm-contractor"
+	has_visor = TRUE
 
 /obj/item/clothing/suit/space/syndicate/contractor
 	name = "contractor space suit"

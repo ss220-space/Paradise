@@ -32,7 +32,7 @@ Bonus
 		var/mob/living/M = A.affected_mob
 		switch(A.stage)
 			if(3)
-				to_chat(M, span_warning(pick("Вам стало жарко.", "Вы слышите треск.", "Вы чувствуете запах дыма.")))
+				warn_mob(M)
 			if(4)
 				Firestacks_stage_4(M, A)
 				M.IgniteMob()
@@ -44,6 +44,15 @@ Bonus
 				to_chat(M, span_userdanger("Ваша кожа превращается в адское пламя!"))
 				M.emote("scream")
 	return
+
+/datum/symptom/fire/proc/warn_mob(mob/living/living_mob)
+	if(prob(33.33))
+		living_mob.show_message(span_hear("Вы слышите треск."), type = EMOTE_AUDIBLE)
+	else
+		if(HAS_TRAIT(living_mob, TRAIT_ANOSMIA)) //Anosmia quirk holder can't smell anything.
+			to_chat(living_mob, span_warning("Вам стало жарко."))
+		else
+			to_chat(living_mob, span_warning("[pick("Вам стало жарко.", "Вы чувствуете запах дыма.")]"))
 
 /datum/symptom/fire/proc/Firestacks_stage_4(mob/living/M, datum/disease/virus/advance/A)
 	var/get_stacks = max((sqrtor0(20 + A.totalStageSpeed() * 2)) - (sqrtor0(16 + A.totalStealth())), 1)

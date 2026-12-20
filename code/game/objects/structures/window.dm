@@ -244,9 +244,9 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 	..()
 
 /obj/structure/window/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
+	. = ..()
 	if(grabber.grab_state < GRAB_AGGRESSIVE || !isliving(grabbed_thing) || !can_be_reached(grabber) || !Adjacent(grabbed_thing))
-		return .
+		return FALSE
 	var/mob/living/victim = grabbed_thing
 	add_fingerprint(grabber)
 	playsound(loc, 'sound/effects/glasshit.ogg', 150, TRUE)
@@ -276,6 +276,7 @@ GLOBAL_LIST_INIT(wcCommon, pick(list("#379963", "#0d8395", "#58b5c3", "#49e46e",
 			victim.Knockdown(6 SECONDS)
 			victim.apply_damage(20)
 			take_damage(50)
+	return TRUE
 
 /obj/structure/window/attackby(obj/item/I, mob/living/user, params)
 	if(!can_be_reached(user))

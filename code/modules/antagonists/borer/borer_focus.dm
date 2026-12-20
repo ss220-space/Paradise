@@ -170,7 +170,7 @@
 			additional_borers = 2
 
 	for(var/count in 1 to additional_borers)
-		turf.add_vomit_floor()
+		turf.add_vomit_floor(source.host)
 		new /mob/living/simple_animal/borer(turf, source.generation + 1)
 
 /datum/borer_focus/reproductive/Destroy(force)

@@ -3,7 +3,7 @@ import re
 import os
 import sys
 import time
-from collections import namedtuple
+from collections import Counter, namedtuple
 from concurrent.futures import ProcessPoolExecutor
 
 Failure = namedtuple("Failure", ["filename", "lineno", "message"])
@@ -376,6 +376,11 @@ def check_manual_verb(idx, line):
     if CHECK_MANUAL_VERB_RE.search(line):
         return [(idx + 1, "Manual verb attribute detected. Use GAME_VERB() or ADMIN_VERB() instead.")]
 
+ONMOB_SHEETS_WRITE = re.compile(r"\bonmob_sheets(?:\??\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*(?:[-+*/%|&^]|\|\||&&)?=(?!=)|\s*(?:[-+|&^]|\|\||&&)=|\??\.(?:Cut|Add|Remove|Insert|Swap|Splice)\()|LAZY(?:ADD|ADDASSOC|ADDASSOCLIST|CLEARLIST|INSERT|OR|ORASSOCLIST|REMOVE|REMOVEASSOC|SET|SETLEN)\(\s*[\w.]*\bonmob_sheets\b")
+def check_onmob_sheets_write(idx, line):
+    if ONMOB_SHEETS_WRITE.search(line):
+        return [(idx + 1, "onmob_sheets is shared by every item of a type. Change it with set_onmob_sheet(), which copies it first.")]
+
 CODE_CHECKS = [
     check_space_indentation,
     check_mixed_indentation,
@@ -411,6 +416,7 @@ CODE_CHECKS = [
     check_rand_floating_point,
     check_bitwise_operator_order,
     check_516_href_style,
+    check_onmob_sheets_write,
 ]
 
 def run_multiline_check(lines, filename, patterns, strip_comments=False):
@@ -480,8 +486,116 @@ def check_new_definitions_count(lines, filename):
             failures.append(Failure(filename, line_no, f"Found excessive New() definition. It should be replaced with Initialize(mapload)."))
     return failures
 
+# An index may hold one level of nested brackets: blackboard[keys[i]].
+BLACKBOARD_INDEX = r"\[(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]"
+# An assignment, a compound assignment, or ++ and -- on either side.
+RAW_BLACKBOARD_WRITE = re.compile(
+    rf"(?:\+\+|--)\s*(?:[\w?.]+\.)?blackboard{BLACKBOARD_INDEX}"
+    rf"|\bblackboard{BLACKBOARD_INDEX}(?:{BLACKBOARD_INDEX})*\s*(?:(?:\|\||&&|%%|<<|>>|[-+*/%|&^:])?=(?!=)|\+\+|--)"
+)
+RAW_BLACKBOARD_WRITE_OWNER = "code/datums/ai/_ai_controller.dm"
+RAW_BLACKBOARD_WRITE_ALLOWLIST = "tools/ci/blackboard_raw_writes_allowlist.txt"
+def load_raw_blackboard_write_allowlist():
+    allowed = Counter()
+    with open(RAW_BLACKBOARD_WRITE_ALLOWLIST, encoding="UTF-8") as allowlist:
+        for entry in allowlist:
+            entry = entry.rstrip("\n")
+            if not entry or entry.startswith("#"):
+                continue
+            path, _, text = entry.partition(":")
+            allowed[(path, text)] += 1
+    return allowed
+
+# What ends or opens something in each lexer state of strip_comments().
+DM_CODE_TOKEN = re.compile(r'//|/\*|\{"|["\'\[\]]')
+DM_BLOCK_COMMENT_TOKEN = re.compile(r"/\*|\*/")
+DM_STRING_TOKEN = re.compile(r'\\.|"|\[', re.DOTALL)
+DM_LONG_STRING_TOKEN = re.compile(r'\\.|"\}|\[', re.DOTALL)
+DM_FILE_STRING_TOKEN = re.compile(r"\\.|'", re.DOTALL)
+DM_STATE_TOKENS = {None: DM_CODE_TOKEN, "[": DM_CODE_TOKEN, '"': DM_STRING_TOKEN, '{"': DM_LONG_STRING_TOKEN, "'": DM_FILE_STRING_TOKEN}
+
+def strip_comments(lines):
+    """Yields each line without its comments.
+
+    /* */ comments span lines and nest, as in DM. Comment markers inside a "...", '...' or {"..."} string,
+    or inside a string of an embedded [expression], are text. Only {"..."} strings continue on the next line.
+    """
+    depth = 0
+    contexts = []
+    for line in lines:
+        kept = []
+        keep_from = None if depth else 0
+        pos = 0
+        while True:
+            if depth:
+                match = DM_BLOCK_COMMENT_TOKEN.search(line, pos)
+                if not match:
+                    break
+                pos = match.end()
+                depth += 1 if match.group() == "/*" else -1
+                if not depth:
+                    keep_from = pos
+                continue
+            state = contexts[-1] if contexts else None
+            match = DM_STATE_TOKENS[state].search(line, pos)
+            if not match:
+                break
+            token = match.group()
+            pos = match.end()
+            if state in (None, "["):
+                if token == "//":
+                    kept.append(line[keep_from:match.start()])
+                    keep_from = None
+                    break
+                if token == "/*":
+                    kept.append(line[keep_from:match.start()])
+                    keep_from = None
+                    depth = 1
+                elif token == "]":
+                    if state == "[":
+                        contexts.pop()
+                elif token == "[":
+                    if state == "[":
+                        contexts.append("[")
+                else:
+                    contexts.append(token)
+            elif token in ('"', '"}', "'"):
+                contexts.pop()
+            elif token == "[":
+                contexts.append("[")
+        if keep_from is not None:
+            kept.append(line[keep_from:])
+        if '{"' in contexts:
+            del contexts[contexts.index('{"') + 1:]
+        else:
+            contexts.clear()
+        yield "".join(kept)
+
+def check_raw_blackboard_writes(lines, filename):
+    path = os.path.normpath(filename).replace(os.path.sep, "/")
+    if path == RAW_BLACKBOARD_WRITE_OWNER:
+        return []
+    if not any("blackboard[" in line for line in lines):
+        return []
+    failures = []
+    allowed = None
+    for idx, code in enumerate(strip_comments(lines)):
+        if "blackboard[" not in code:
+            continue
+        if not RAW_BLACKBOARD_WRITE.search(code):
+            continue
+        if allowed is None:
+            allowed = load_raw_blackboard_write_allowlist()
+        key = (path, code.strip())
+        if allowed[key] > 0:
+            allowed[key] -= 1
+            continue
+        failures.append(Failure(filename, idx + 1, "Raw write to an AI blackboard. Use set_blackboard_key(), clear_blackboard_key() or another blackboard helper of /datum/ai_controller, so deleted datums leave the blackboard."))
+    return failures
+
 FILE_CHECKS = [
 #    check_new_definitions_count,
+    check_raw_blackboard_writes,
 ]
 
 def check_updatepaths_validity():

@@ -389,13 +389,6 @@
 	data["bolts"] = my_holder.bolts
 	data["pressureCheck"] = my_holder.output & SENSOR_SCAN_PRESSURE
 	data["temperatureCheck"] = my_holder.output & SENSOR_SCAN_TEMPERATURE
-	data["oxygenCheck"] = my_holder.output & SENSOR_COMPOSITION_OXYGEN
-	data["toxinsCheck"] = my_holder.output & SENSOR_COMPOSITION_TOXINS
-	data["nitrogenCheck"] = my_holder.output & SENSOR_COMPOSITION_NITROGEN
-	data["carbonDioxideCheck"] = my_holder.output & SENSOR_COMPOSITION_CO2
-	data["nitrousOxideCheck"] = my_holder.output & SENSOR_COMPOSITION_N2O
-	data["hydrogenCheck"] = my_holder.output & SENSOR_COMPOSITION_H2
-	data["waterVaporCheck"] = my_holder.output & SENSOR_COMPOSITION_H2O
 	return data
 
 /datum/multitool_menu/idtag/freq/air_sensor/_ui_act(mob/user, action, list/params)

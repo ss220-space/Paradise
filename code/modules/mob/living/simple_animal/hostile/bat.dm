@@ -13,6 +13,7 @@
 	response_harm = "hits the"
 	speed = 4
 	mob_size = MOB_SIZE_TINY
+	minbodytemp = 0
 	harm_intent_damage = 8
 	melee_damage_lower = 10
 	melee_damage_upper = 10
@@ -22,7 +23,7 @@
 	emote_taunt = list("flutters")
 	taunt_chance = 20
 
-	atmos_requirements = list("min_oxy" = 0, "max_oxy" = 0, "min_tox" = 0, "max_tox" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
+	atmos_requirements = null
 
 //	break_stuff_probability = 2
 
@@ -36,10 +37,6 @@
 		faction += PERSONAL_FACTION(L)
 
 /mob/living/simple_animal/hostile/scarybat/ComponentInitialize()
-	AddComponent( \
-		/datum/component/animal_temperature, \
-		minbodytemp = 0, \
-	)
 	AddElement(/datum/element/simple_flying)
 
 /mob/living/simple_animal/hostile/scarybat/AttackingTarget()

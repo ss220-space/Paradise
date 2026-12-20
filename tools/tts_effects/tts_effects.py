@@ -89,6 +89,14 @@ def _is_inside(path, directory):
     return os.path.commonpath([path, directory]) == directory and path != directory
 
 
+def resolve_cache_dir(root):
+    """Returns the real path of root's cache folder.
+
+    Resolved on every request, not once at start: sound/tts_cache may become a symlink while the service runs.
+    """
+    return os.path.realpath(os.path.join(root, CACHE_DIR))
+
+
 def resolve_cache_path(cache_dir, root, relative_path):
     """Joins a relative request path with root and checks that it resolves inside the TTS cache."""
     if not isinstance(relative_path, str) or not relative_path:
@@ -222,7 +230,12 @@ class EffectsHandler(BaseHTTPRequestHandler):
         name = self.path.split("?", 1)[0].strip("/") or DEFAULT_ROOT_NAME
         if name not in self.server.roots:
             raise RequestError("unknown root", status=404)
-        return self.server.roots[name]
+        root = self.server.roots[name]
+        cache_dir = resolve_cache_dir(root)
+        if not os.path.isdir(cache_dir):
+            log.warning("root %s: cache directory missing: %s", name, cache_dir)
+            raise RequestError("cache directory missing", status=500)
+        return root, cache_dir
 
     def _read_json(self):
         if self.headers.get("Transfer-Encoding"):
@@ -320,16 +333,14 @@ def parse_args(argv=None):
 
 
 def make_server(config):
-    roots = {}
-    for name, root in config.root.items():
-        cache_dir = os.path.realpath(os.path.join(root, CACHE_DIR))
+    for root in config.root.values():
+        cache_dir = resolve_cache_dir(root)
         if not os.path.isdir(cache_dir):
             raise SystemExit(f"cache directory not found: {cache_dir}")
-        roots[name] = (root, cache_dir)
     server = ThreadingHTTPServer((config.host, config.port), EffectsHandler)
     server.daemon_threads = True
     server.config = config
-    server.roots = roots
+    server.roots = dict(config.root)
     server.jobs = threading.BoundedSemaphore(config.max_jobs)
     return server
 
@@ -344,8 +355,8 @@ def main(argv=None):
         os.sched_setaffinity(0, config.cpu_affinity)
     server = make_server(config)
     host, port = server.server_address[:2]
-    for name, (_root, cache_dir) in sorted(server.roots.items()):
-        log.info("root %s: cache %s", name, cache_dir)
+    for name, root in sorted(server.roots.items()):
+        log.info("root %s: cache %s", name, resolve_cache_dir(root))
     log.info("listening on %s:%s, %d ffmpeg run(s) at once", host, port, config.max_jobs)
     try:
         server.serve_forever()

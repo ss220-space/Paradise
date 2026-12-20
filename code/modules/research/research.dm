@@ -54,8 +54,8 @@ research holder datum.
 	var/list/possible_tech = list()
 	/// List of locally known tech.
 	var/list/known_tech = list()
-	/// List of all designs
-	var/list/possible_designs = list()
+	/// Every design: the shared `GLOB.rnd_designs`, so never change the list or the designs in it.
+	var/list/possible_designs
 	/// List of available designs
 	var/list/known_designs = list()
 
@@ -67,9 +67,16 @@ research holder datum.
 	// I imagine nothing good.
 	for(var/T in subtypesof(/datum/tech))
 		possible_tech += new T(src)
-	for(var/D in subtypesof(/datum/design))
-		possible_designs += new D(src)
+	possible_designs = get_rnd_designs()
 	RefreshResearch()
+
+/// Returns `GLOB.rnd_designs`, filled on the first call. Made lazily, not at global init: a design's `New()` creates its item
+/// to read its name.
+/proc/get_rnd_designs()
+	if(!length(GLOB.rnd_designs))
+		for(var/path in subtypesof(/datum/design))
+			GLOB.rnd_designs += new path
+	return GLOB.rnd_designs
 
 /// Checks to see if tech has all the required pre-reqs.
 /// Input: datum/tech; Output: 0/1 (false/true)
@@ -192,9 +199,8 @@ research holder datum.
 /datum/research/biogenerator/New()
 	for(var/T in (subtypesof(/datum/tech)))
 		possible_tech += new T(src)
-	for(var/path in subtypesof(/datum/design))
-		var/datum/design/D = new path(src)
-		possible_designs += D
+	possible_designs = get_rnd_designs()
+	for(var/datum/design/D as anything in possible_designs)
 		if((D.build_type & BIOGENERATOR) && ("initial" in D.category))
 			AddDesign2Known(D)
 
@@ -207,9 +213,8 @@ research holder datum.
 /datum/research/smelter/New()
 	for(var/T in (subtypesof(/datum/tech)))
 		possible_tech += new T(src)
-	for(var/path in subtypesof(/datum/design))
-		var/datum/design/D = new path(src)
-		possible_designs += D
+	possible_designs = get_rnd_designs()
+	for(var/datum/design/D as anything in possible_designs)
 		if((D.build_type & SMELTER) && ("initial" in D.category))
 			AddDesign2Known(D)
 

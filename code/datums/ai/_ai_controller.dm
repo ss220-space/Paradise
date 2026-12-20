@@ -58,6 +58,7 @@ multiple modular subtrees with behaviors
 /datum/ai_controller/Destroy(force, ...)
 	set_ai_status(AI_STATUS_OFF)
 	UnpossessPawn(FALSE)
+	untrack_blackboard()
 	return ..()
 
 /// Overrides the current ai_movement of this controller with a new one
@@ -276,3 +277,186 @@ multiple modular subtrees with behaviors
 		if(iter_behavior.required_distance < minimum_distance)
 			minimum_distance = iter_behavior.required_distance
 	return minimum_distance
+
+/**
+ * Makes the controller follow the deletion of a datum stored in its blackboard
+ *
+ * Every key gets its own trait source, so the signal stays registered while any key of this controller still holds the datum.
+ * The signal is registered again even when the source is already there: a perfect copy of a tracked atom gets the original's traits, but not its signals.
+ * A datum holds one handler per signal for each listener, so a controller must not keep its own COMSIG_QDELETING handler on a datum it stores here: tracking replaces it.
+ *
+ * * tracked_datum - something being added to an ai blackboard
+ * * key - the associated key
+ */
+#define TRACK_AI_DATUM_TARGET(tracked_datum, key) do { \
+	if(isdatum(tracked_datum)) { \
+		var/datum/_tracked_datum = tracked_datum; \
+		RegisterSignal(_tracked_datum, COMSIG_QDELETING, PROC_REF(sig_remove_from_blackboard), override = TRUE); \
+		ADD_TRAIT(_tracked_datum, TRAIT_AI_TRACKING, "[UID()]_[key]"); \
+	}; \
+} while(FALSE)
+
+/**
+ * Stops following the deletion of a datum once no controller tracks it
+ *
+ * A controller whose keys no longer hold the datum keeps its signal while another controller still tracks it: on deletion the handler finds nothing to remove, and the registration goes away when the datum or this controller is deleted.
+ *
+ * * tracked_datum - something being removed from an ai blackboard
+ * * key - the associated key
+ */
+#define CLEAR_AI_DATUM_TARGET(tracked_datum, key) do { \
+	if(isdatum(tracked_datum)) { \
+		var/datum/_tracked_datum = tracked_datum; \
+		REMOVE_TRAIT(_tracked_datum, TRAIT_AI_TRACKING, "[UID()]_[key]"); \
+		if(!HAS_TRAIT(_tracked_datum, TRAIT_AI_TRACKING)) { \
+			UnregisterSignal(_tracked_datum, COMSIG_QDELETING); \
+		}; \
+	}; \
+} while(FALSE)
+
+/// Trait whose sources are "[controller UID]_[blackboard key]", one for each key that tracks the datum.
+#define TRAIT_AI_TRACKING "tracked_by_ai"
+
+/// Returns TRUE if the value is a datum that is being deleted or already deleted.
+/datum/ai_controller/proc/is_deleted_datum(value)
+	if(!isdatum(value))
+		return FALSE
+	var/datum/checked = value
+	return QDELETED(checked)
+
+/**
+ * Sets the key to the passed "thing".
+ *
+ * A datum that is already being deleted is not stored: it could not be tracked and would stay in the blackboard. The key is cleared instead, so it doesn't keep an older value.
+ *
+ * * key - A blackboard key
+ * * thing - a value to set the blackboard key to.
+ */
+/datum/ai_controller/proc/set_blackboard_key(key, thing)
+	// Assume it is an error when trying to set a value overtop a list
+	if(islist(blackboard[key]))
+		CRASH("set_blackboard_key attempting to set a blackboard value to key [key] when it's a list!")
+	if(blackboard[key] == thing)
+		return
+	if(is_deleted_datum(thing))
+		clear_blackboard_key(key)
+		return
+
+	if(!isnull(blackboard[key]))
+		clear_blackboard_key(key)
+
+	TRACK_AI_DATUM_TARGET(thing, key)
+	blackboard[key] = thing
+
+/**
+ * Sets the key at index thing to the passed value
+ *
+ * Assumes the key value is already a list, if not throws an error.
+ * A replaced inner value stops being tracked unless the list still holds it as another key or value.
+ *
+ * * key - A blackboard key, with its value set to a list
+ * * thing - a value which becomes the inner list value's key
+ * * value - what to set the inner list's value to
+ */
+/datum/ai_controller/proc/set_blackboard_key_assoc(key, thing, value)
+	if(!islist(blackboard[key]))
+		CRASH("set_blackboard_key_assoc called on non-list key [key]!")
+	var/list/inner_list = blackboard[key]
+	var/old_value = inner_list[thing]
+	if(old_value == value)
+		return
+	if(is_deleted_datum(thing) || is_deleted_datum(value))
+		return
+
+	TRACK_AI_DATUM_TARGET(thing, key)
+	TRACK_AI_DATUM_TARGET(value, key)
+	inner_list[thing] = value
+	// The trait source is one per key, so clearing it while the list still holds the datum elsewhere would stop its deletion from reaching this key.
+	if(isdatum(old_value) && !list_holds(inner_list, old_value))
+		CLEAR_AI_DATUM_TARGET(old_value, key)
+
+/**
+ * Returns TRUE if the list holds the value as a key or as an associated value.
+ *
+ * * checked - the list to search
+ * * value - the value to look for
+ */
+/datum/ai_controller/proc/list_holds(list/checked, value)
+	if(value in checked)
+		return TRUE
+	for(var/inner_key in checked)
+		// A number entry would be read as an index.
+		if(!isnum(inner_key) && checked[inner_key] == value)
+			return TRUE
+	return FALSE
+
+/**
+ * Clears the passed key, resetting it to null
+ *
+ * Not intended for use with list keys.
+ *
+ * * key - A blackboard key
+ */
+/datum/ai_controller/proc/clear_blackboard_key(key)
+	if(isnull(blackboard[key]))
+		return
+	CLEAR_AI_DATUM_TARGET(blackboard[key], key)
+	blackboard[key] = null
+
+/// Removes the tracking traits this controller put on the datums in its blackboard, top-level values and the keys and values of lists one level down.
+/datum/ai_controller/proc/untrack_blackboard()
+	var/uid = UID()
+	for(var/key in blackboard)
+		var/value = blackboard[key]
+		var/source = "[uid]_[key]"
+		if(isdatum(value))
+			var/datum/tracked = value
+			REMOVE_TRAIT(tracked, TRAIT_AI_TRACKING, source)
+			continue
+		if(!islist(value))
+			continue
+		var/list/inner_list = value
+		for(var/inner_key in inner_list)
+			if(isdatum(inner_key))
+				var/datum/tracked_key = inner_key
+				REMOVE_TRAIT(tracked_key, TRAIT_AI_TRACKING, source)
+			var/inner_value = inner_list[inner_key]
+			if(isdatum(inner_value))
+				var/datum/tracked_value = inner_value
+				REMOVE_TRAIT(tracked_value, TRAIT_AI_TRACKING, source)
+
+/// Signal proc to go through every key and remove the datum from all keys it finds, then stop listening for its deletion.
+/datum/ai_controller/proc/sig_remove_from_blackboard(datum/source)
+	SIGNAL_HANDLER // COMSIG_QDELETING
+
+	// A replaced turf keeps its signals, so the registration would carry over to the new turf.
+	UnregisterSignal(source, COMSIG_QDELETING)
+	var/list/list/remove_queue = list(blackboard)
+	var/index = 1
+	while(index <= length(remove_queue))
+		var/list/next_to_clear = remove_queue[index]
+		for(var/inner_value in next_to_clear)
+			var/associated_value = next_to_clear[inner_value]
+			// Nested lists go to the queue, so references inside them are removed too. A list already queued is skipped, so a list that holds itself can't loop forever.
+			if(islist(inner_value))
+				if(length(inner_value) && !(inner_value in remove_queue))
+					UNTYPED_LIST_ADD(remove_queue, inner_value)
+			else if(inner_value == source)
+				next_to_clear -= inner_value
+
+			if(islist(associated_value))
+				if(length(associated_value) && !(associated_value in remove_queue))
+					UNTYPED_LIST_ADD(remove_queue, associated_value)
+			else if(associated_value == source)
+				next_to_clear -= inner_value
+
+		index += 1
+
+	// A queued behavior keeps its target here until it finishes, and it can't finish while the AI can't run.
+	if(current_movement_target == source)
+		CancelActions()
+		current_movement_target = null
+
+#undef TRACK_AI_DATUM_TARGET
+#undef CLEAR_AI_DATUM_TARGET
+#undef TRAIT_AI_TRACKING

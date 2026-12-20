@@ -31,6 +31,8 @@
 		/datum/greyscale_config/canister/double_stripe,
 		/datum/greyscale_config/canister/hazard,
 	)
+	/// Stores the path of the gas for mapped canisters
+	var/datum/gas/gas_type
 
 /obj/machinery/portable_atmospherics/canister/Initialize(mapload)
 	if(!alpha_filter)
@@ -41,6 +43,9 @@
 			new_configs += "[config]"
 		possible_configs = new_configs
 
+	if(ispath(gas_type, /datum/gas))
+		desc = "[GLOB.meta_gas_info[META_GAS_NAME][gas_type]]. [GLOB.meta_gas_info[META_GAS_DESC][gas_type]]"
+
 	. = ..()
 	update_icon()
 	RegisterSignal(SSdcs, COMSIG_GLOB_SUBSYSTEMS_INIT_ENDED, PROC_REF(on_subsystems_init_ended))
@@ -49,6 +54,10 @@
 	SIGNAL_HANDLER
 	update_window()
 	UnregisterSignal(SSdcs, COMSIG_GLOB_SUBSYSTEMS_INIT_ENDED)
+
+/obj/machinery/portable_atmospherics/canister/init_internal_atmos()
+	. = ..()
+	create_gas()
 
 /obj/machinery/portable_atmospherics/canister/update_overlays()
 	. = ..()
@@ -98,7 +107,7 @@
 	if(!tile)
 		return
 
-	for(var/visual in air_contents.return_visuals(tile.z))
+	for(var/visual in air_contents.return_visuals(tile))
 		var/image/new_visual = image(visual, layer = FLOAT_PLANE)
 		new_visual.filters = alpha_filter
 		window_overlays += new_visual
@@ -315,13 +324,13 @@
 				logmsg = "Valve was <b>opened</b> by [key_name_log(usr)], starting a transfer into [holding || "air"]."
 				if(!holding)
 					logmsg = "Valve was <b>opened</b> by [key_name_log(usr)], starting a transfer into the air."
-					if(air_contents.toxins() > 0)
+					if(air_contents.moles[/datum/gas/plasma] > 0)
 						message_admins("[key_name_admin(usr)] opened a canister that contains plasma in [ADMIN_VERBOSEJMP(src)]!")
 						log_admin("[key_name(usr)] opened a canister that contains plasma at [AREACOORD(src)]")
-					if(air_contents.sleeping_agent() > 0)
+					if(air_contents.moles[/datum/gas/nitrous_oxide] > 0)
 						message_admins("[key_name_admin(usr)] opened a canister that contains N2O in [ADMIN_VERBOSEJMP(src)]!")
 						log_admin("[key_name(usr)] opened a canister that contains N2O at [AREACOORD(src)]")
-					if(air_contents.sleeping_agent() > 0)
+					if(air_contents.moles[/datum/gas/hydrogen] > 0)
 						message_admins("[key_name_admin(usr)] opened a canister that contains Hydrogen in [ADMIN_VERBOSEJMP(src)]!")
 						log_admin("[key_name(usr)] opened a canister that contains Hydrogen at [AREACOORD(src)]")
 			else
@@ -360,11 +369,21 @@
 	message_admins("[ADMIN_LOOKUPFLW(user)] turned [suppress_reactions ? "on" : "off"] [wire_pulsed ? "via wire pulse" : ""] the [src] reaction suppression.")
 	user.investigate_log("turned [suppress_reactions ? "on" : "off"] [wire_pulsed ? "via wire pulse" : ""] the [src] reaction suppression.", INVESTIGATE_ATMOS)
 
+/**
+ * Called on Initialize(), fill the canister with the gas_type specified up to the filled level (half if 0.5, full if 1)
+ * Used for canisters spawned in maps and by admins
+ */
+/obj/machinery/portable_atmospherics/canister/proc/create_gas()
+	if(!gas_type)
+		return
+	air_contents.adjust_gas(gas_type, (maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
+
 /obj/machinery/portable_atmospherics/canister/toxins
-	name = "Canister \[Toxin (Plasma)\]"
+	name = "Canister \[Plasma\]"
 	icon_state = "/obj/machinery/portable_atmospherics/canister/toxins"
 	greyscale_colors = "#ff6100#000000"
 	can_label = FALSE
+	gas_type = /datum/gas/plasma
 
 /obj/machinery/portable_atmospherics/canister/oxygen
 	name = "Canister: \[O2\]"
@@ -372,6 +391,7 @@
 	greyscale_config = /datum/greyscale_config/canister/stripe
 	greyscale_colors = "#2786e5#e8fefe"
 	can_label = FALSE
+	gas_type = /datum/gas/oxygen
 
 /obj/machinery/portable_atmospherics/canister/sleeping_agent
 	name = "Canister: \[N2O\]"
@@ -379,6 +399,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#c63e3b#f7d5d3"
 	can_label = FALSE
+	gas_type = /datum/gas/nitrous_oxide
 
 /obj/machinery/portable_atmospherics/canister/nitrogen
 	name = "Canister: \[N2\]"
@@ -386,6 +407,7 @@
 	greyscale_config = /datum/greyscale_config/canister
 	greyscale_colors = "#d41010"
 	can_label = FALSE
+	gas_type = /datum/gas/nitrogen
 
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide
 	name = "Canister \[CO2\]"
@@ -393,6 +415,7 @@
 	greyscale_config = /datum/greyscale_config/canister
 	greyscale_colors = "#4e4c48"
 	can_label = FALSE
+	gas_type = /datum/gas/carbon_dioxide
 
 /obj/machinery/portable_atmospherics/canister/hydrogen
 	name = "Canister \[H2\]"
@@ -400,6 +423,7 @@
 	greyscale_config = /datum/greyscale_config/canister/stripe
 	greyscale_colors = "#bdc2c0#ffffff"
 	can_label = FALSE
+	gas_type = /datum/gas/hydrogen
 
 /obj/machinery/portable_atmospherics/canister/water_vapor
 	name = "Canister \[H2O\]"
@@ -407,6 +431,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#4c4e4d#f7d5d3"
 	can_label = FALSE
+	gas_type = /datum/gas/water_vapor
 
 /obj/machinery/portable_atmospherics/canister/air
 	name = "Canister \[Air\]"
@@ -427,6 +452,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#9b5d7f#d0d2a0"
 	can_label = FALSE
+	gas_type = /datum/gas/bz
 
 /obj/machinery/portable_atmospherics/canister/freon
 	name = "Canister \[Freon\]"
@@ -434,6 +460,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#6696ee#fefb30"
 	can_label = FALSE
+	gas_type = /datum/gas/freon
 
 /obj/machinery/portable_atmospherics/canister/halon
 	name = "Canister \[Halon\]"
@@ -441,6 +468,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#9b5d7f#368bff"
 	can_label = FALSE
+	gas_type = /datum/gas/halon
 
 /obj/machinery/portable_atmospherics/canister/healium
 	name = "Canister \[Healium\]"
@@ -448,6 +476,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#009823#ff0e00"
 	can_label = FALSE
+	gas_type = /datum/gas/healium
 
 /obj/machinery/portable_atmospherics/canister/helium
 	name = "Canister \[Helium\]"
@@ -455,6 +484,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#9b5d7f#368bff"
 	can_label = FALSE
+	gas_type = /datum/gas/helium
 
 /obj/machinery/portable_atmospherics/canister/miasma
 	name = "Canister \[Miasma\]"
@@ -462,24 +492,28 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#009823#f7d5d3"
 	can_label = FALSE
+	gas_type = /datum/gas/miasma
 
 /obj/machinery/portable_atmospherics/canister/nitrium
 	name = "Canister \[Nitrium\]"
 	greyscale_config = /datum/greyscale_config/canister
 	greyscale_colors = "#7b4732"
 	can_label = FALSE
+	gas_type = /datum/gas/nitrium
 
 /obj/machinery/portable_atmospherics/canister/nob
 	name = "Canister \[Hyper-noblium\]"
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#6399fc#b2b2b2"
 	can_label = FALSE
+	gas_type = /datum/gas/hypernoblium
 
 /obj/machinery/portable_atmospherics/canister/pluoxium
 	name = "Canister \[Pluoxium\]"
 	greyscale_config = /datum/greyscale_config/canister
 	greyscale_colors = "#2786e5"
 	can_label = FALSE
+	gas_type = /datum/gas/pluoxium
 
 /obj/machinery/portable_atmospherics/canister/proto_nitrate
 	name = "Canister \[Proto Nitrate\]"
@@ -487,11 +521,13 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#008200#33cc33"
 	can_label = FALSE
+	gas_type = /datum/gas/proto_nitrate
 
 /obj/machinery/portable_atmospherics/canister/tritium
 	name = "Canister \[Tritium\]"
 	greyscale_colors = "#3fcd40#000000"
 	can_label = FALSE
+	gas_type = /datum/gas/tritium
 
 /obj/machinery/portable_atmospherics/canister/zauker
 	name = "Canister \[Zauker\]"
@@ -499,6 +535,7 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#009a00#006600"
 	can_label = FALSE
+	gas_type = /datum/gas/zauker
 
 /obj/machinery/portable_atmospherics/canister/antinoblium
 	name = "Canister \[Antinoblium\]"
@@ -506,91 +543,11 @@
 	greyscale_config = /datum/greyscale_config/canister/double_stripe
 	greyscale_colors = "#333333#fefb30"
 	can_label = FALSE
+	gas_type = /datum/gas/antinoblium
 
-/obj/machinery/portable_atmospherics/canister/toxins/init_internal_atmos()
-	. = ..()
-	air_contents.set_toxins((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/oxygen/init_internal_atmos()
-	. = ..()
-	air_contents.set_oxygen((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/sleeping_agent/init_internal_atmos()
-	. = ..()
-	air_contents.set_sleeping_agent((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/nitrogen/init_internal_atmos()
-	. = ..()
-	air_contents.set_nitrogen((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/carbon_dioxide/init_internal_atmos()
-	. = ..()
-	air_contents.set_carbon_dioxide((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/hydrogen/init_internal_atmos()
-	. = ..()
-	air_contents.set_hydrogen((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/water_vapor/init_internal_atmos()
-	. = ..()
-	air_contents.set_water_vapor((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/air/init_internal_atmos()
-	. = ..()
-	air_contents.set_oxygen((O2STANDARD * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-	air_contents.set_nitrogen((N2STANDARD * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/bz/init_internal_atmos()
-	. = ..()
-	air_contents.set_bz((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/freon/init_internal_atmos()
-	. = ..()
-	air_contents.set_freon((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/healium/init_internal_atmos()
-	. = ..()
-	air_contents.set_healium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/helium/init_internal_atmos()
-	. = ..()
-	air_contents.set_helium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/miasma/init_internal_atmos()
-	. = ..()
-	air_contents.set_miasma((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/nitrium/init_internal_atmos()
-	. = ..()
-	air_contents.set_nitrium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/nob/init_internal_atmos()
-	. = ..()
-	air_contents.set_hypernoblium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/pluoxium/init_internal_atmos()
-	. = ..()
-	air_contents.set_pluoxium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/proto_nitrate/init_internal_atmos()
-	. = ..()
-	air_contents.set_proto_nitrate((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/tritium/init_internal_atmos()
-	. = ..()
-	air_contents.set_tritium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/zauker/init_internal_atmos()
-	. = ..()
-	air_contents.set_zauker((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/antinoblium/init_internal_atmos()
-	. = ..()
-	air_contents.set_antinoblium((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
-
-/obj/machinery/portable_atmospherics/canister/halon/init_internal_atmos()
-	. = ..()
-	air_contents.set_halon((maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
+/obj/machinery/portable_atmospherics/canister/air/create_gas()
+	air_contents.set_gas(/datum/gas/oxygen, (O2STANDARD * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
+	air_contents.set_gas(/datum/gas/nitrogen, (N2STANDARD * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature()))
 
 /obj/machinery/portable_atmospherics/canister/bullet_act(obj/projectile/proj)
 	. = ..()

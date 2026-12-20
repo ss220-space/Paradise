@@ -41,7 +41,7 @@
 	brainmob = new(src)
 	if(isnull(dna)) // someone didn't set this right...
 		stack_trace("[src] at [loc] did not contain a dna datum at time of removal.")
-		dna = H.dna.Clone()
+		dna = H.dna.Clone(share_species = TRUE)
 	name = "[dna.real_name]’s [initial(src.name)]"
 	if(ru_names)
 		for(var/i in NOMINATIVE to PREPOSITIONAL)

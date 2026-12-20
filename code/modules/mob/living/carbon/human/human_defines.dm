@@ -17,6 +17,8 @@
 	status_flags = parent_type::status_flags|CANSTAMCRIT
 	hud_type = /datum/hud/human
 	looting_icon_mode = LOOT_ICON_FLAT_ICON_TYPE_CACHABLE
+	/// The money account made for this body when it took a job; insurance charges it when the mob carries no ID with an account. Stays with the mob when `take_dna_copy()` replaces its DNA datum.
+	var/datum/money_account/body_account
 	//Marking colour and style
 	var/list/m_colours = DEFAULT_MARKING_COLOURS //All colours set to #000000.
 	var/list/m_styles = DEFAULT_MARKING_STYLES //All markings set to None.
@@ -122,3 +124,9 @@
 	var/cached_body_min_x_offset = 0
 	/// Rightmost offset of our overlays
 	var/cached_body_min_y_offset = 0
+
+	var/coretemperature = BODYTEMP_NORMAL
+	/// Tracks how long in seconds we've been in a low pressure environment
+	VAR_FINAL/seconds_in_low_pressure = 0
+	/// Exposure to damaging heat levels increases stacks, stacks clean over time when temperatures are lower. Stack is consumed to add a wound.
+	var/heat_exposure_stacks = 0

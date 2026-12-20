@@ -208,13 +208,6 @@
 				occupantData["temperatureSuitability"] = 2
 			else if(occupant.bodytemperature > sp.heat_level_1)
 				occupantData["temperatureSuitability"] = 1
-		else if(isanimal(occupant))
-			var/mob/living/simple_animal/silly = occupant
-			var/datum/component/animal_temperature/temp = silly.GetComponent(/datum/component/animal_temperature)
-			if(silly.bodytemperature < temp?.minbodytemp)
-				occupantData["temperatureSuitability"] = -3
-			else if(silly.bodytemperature > temp?.maxbodytemp)
-				occupantData["temperatureSuitability"] = 3
 		// Blast you, imperial measurement system
 		occupantData["btCelsius"] = occupant.bodytemperature - T0C
 		occupantData["btFaren"] = ((occupant.bodytemperature - T0C) * (9.0/5.0))+ 32
@@ -338,26 +331,26 @@
 	return ..()
 
 /obj/machinery/sleeper/grab_attack(mob/living/grabber, atom/movable/grabbed_thing)
-	. = TRUE
-	if(grabber.grab_state < GRAB_AGGRESSIVE || !ismob(grabbed_thing))
-		return .
+	. = ..()
+	if(grabber.grab_state < GRAB_AGGRESSIVE || !iscarbon(grabbed_thing))
+		return FALSE
 	var/mob/target = grabbed_thing
 	if(panel_open)
 		balloon_alert(grabber, "техпанель открыта!")
-		return .
+		return FALSE
 	if(occupant)
 		balloon_alert(grabber, "внутри кто-то есть!")
-		return .
+		return FALSE
 	if(target.abiotic())
 		balloon_alert(grabber, "руки субъекта заняты!")
-		return .
+		return FALSE
 	if(target.has_buckled_mobs()) //mob attached to us
 		to_chat(grabber, span_warning("[target] не помест[PLUR_IT_YAT(target)]ся в [declent_ru(ACCUSATIVE)], пока на [GEND_ON_IN_HIM(target)] сидит слайм!"))
-		return .
+		return FALSE
 
 	visible_message("[grabber] начина[PLUR_ET_YUT(grabber)] укладывать [target] в [declent_ru(ACCUSATIVE)].")
 	if(!do_after(grabber, 2 SECONDS, target) || panel_open || !target || !grabber || grabber.pulling != target || !grabber.Adjacent(src))
-		return .
+		return FALSE
 
 	target.forceMove(src)
 	occupant = target
@@ -365,6 +358,7 @@
 	to_chat(target, span_boldnotice("Вы чувствуете, как вас окутывает холод. Вы цепенеете и расслабляетесь, внутренние процессы организма замедляются."))
 	add_fingerprint(grabber)
 	SStgui.update_uis(src)
+	return TRUE
 
 /obj/machinery/sleeper/crowbar_act(mob/user, obj/item/I)
 	if(default_deconstruction_crowbar(user, I))

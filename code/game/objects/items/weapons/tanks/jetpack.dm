@@ -49,9 +49,9 @@
 		return
 	switch(gas_type)
 		if("oxygen")
-			air_contents.set_oxygen(((6 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C)))
+			air_contents.set_gas(/datum/gas/oxygen, (6 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C))
 		if("carbon dioxide")
-			air_contents.set_carbon_dioxide(((6 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C)))
+			air_contents.set_gas(/datum/gas/nitrogen, (6 * ONE_ATMOSPHERE) * volume / (R_IDEAL_GAS_EQUATION * T20C))
 
 /obj/item/tank/jetpack/item_action_slot_check(slot, mob/user, datum/action/action)
 	if(slot & ITEM_SLOT_BACK)

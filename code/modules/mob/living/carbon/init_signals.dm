@@ -16,3 +16,7 @@
 	else
 		REMOVE_TRAIT(brain, TRAIT_NO_SCAN, DNA_TRAIT)
 
+
+/mob/living/carbon/on_hearing_loss(datum/source)
+	. = ..()
+	breathing_loop.stop()
