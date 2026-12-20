@@ -94,7 +94,7 @@
 				continue
 			if(pod)
 				// A turf can't ride inside a pod, so replace it once the pod lands and opens.
-				addtimer(CALLBACK(src, PROC_REF(replace_turf), target_turf.x, target_turf.y, target_turf.z, atom_to_spawn, atom_name), pod.delays[POD_TRANSIT] + pod.delays[POD_FALLING] + pod.delays[POD_OPENING])
+				addtimer(CALLBACK(src, PROC_REF(replace_turf), target_turf.x, target_turf.y, target_turf.z, atom_to_spawn, atom_name, pod), pod.delays[POD_TRANSIT] + pod.delays[POD_FALLING] + pod.delays[POD_OPENING])
 			else
 				replace_turf(target_turf.x, target_turf.y, target_turf.z, atom_to_spawn, atom_name)
 			continue
@@ -103,7 +103,7 @@
 			// Create it when the pod opens, not inside it: an atom that isn't on a turf has x/y/z = 0, which breaks multitile machines.
 			var/turf/drop_turf = get_turf(target)
 			if(drop_turf)
-				addtimer(CALLBACK(src, PROC_REF(spawn_after_pod), atom_to_spawn, drop_turf.x, drop_turf.y, drop_turf.z, spawn_params, atom_dir, atom_name), pod.delays[POD_TRANSIT] + pod.delays[POD_FALLING] + pod.delays[POD_OPENING])
+				addtimer(CALLBACK(src, PROC_REF(spawn_after_pod), atom_to_spawn, drop_turf.x, drop_turf.y, drop_turf.z, spawn_params, atom_dir, atom_name, pod), pod.delays[POD_TRANSIT] + pod.delays[POD_FALLING] + pod.delays[POD_OPENING])
 			continue
 
 		var/atom/created_atom = new atom_to_spawn(target)
@@ -113,9 +113,6 @@
 
 		setup_spawned_atom(created_atom, spawn_params, atom_dir, atom_name)
 
-		if(created_atom.smooth && isturf(created_atom.loc))
-			QUEUE_SMOOTH(created_atom)
-			QUEUE_SMOOTH_NEIGHBORS(created_atom)
 
 		if((where_target_type == WHERE_MOB_HAND || where_target_type == WHERE_TARGETED_MOB_HAND) && isliving(target) && isitem(created_atom))
 			var/mob/living/living_target = target
@@ -134,7 +131,20 @@
 	log_admin("[key_name(user)] created [amount == 1 ? "an instance" : "[amount] instances"] of [atom_to_spawn.type]")
 	message_admins("[key_name_admin(user)] created [amount == 1 ? "an instance" : "[amount] instances"] of [atom_to_spawn.type]")
 
-/datum/spawnpanel/proc/replace_turf(pos_x, pos_y, pos_z, turf_type, turf_name)
+/**
+ * Replaces the turf at the given coordinates with a new one.
+ * Called directly, or from a timer when the spawn is delivered by a pod (a turf can't ride inside one).
+ * The turf is resolved with locate() at call time, because the original may have been replaced meanwhile.
+ *
+ * Arguments:
+ * * pos_x, pos_y, pos_z - coordinates of the turf to replace
+ * * turf_type - typepath of the new turf
+ * * turf_name - optional name for the new turf
+ * * source_pod - optional pod delivering this; if it was deleted before opening, nothing is replaced
+ */
+/datum/spawnpanel/proc/replace_turf(pos_x, pos_y, pos_z, turf_type, turf_name, obj/structure/closet/supplypod/source_pod)
+	if(source_pod && QDELETED(source_pod))
+		return
 	var/turf/current_turf = locate(pos_x, pos_y, pos_z)
 	if(!current_turf)
 		return
@@ -142,7 +152,20 @@
 	if(created_turf && turf_name)
 		created_turf.name = turf_name
 
-/datum/spawnpanel/proc/spawn_after_pod(atom_to_spawn, pos_x, pos_y, pos_z, list/spawn_params, atom_dir, atom_name)
+/**
+ * Creates an atom once its delivery pod has opened, instead of creating it inside the pod.
+ * An atom whose loc isn't a turf has x/y/z = 0, which breaks multitile machines (the reactor).
+ * The drop turf is resolved with locate() at call time. Does nothing if the pod was deleted before opening.
+ *
+ * Arguments:
+ * * atom_to_spawn - typepath to create
+ * * pos_x, pos_y, pos_z - coordinates of the drop turf
+ * * spawn_params, atom_dir, atom_name - passed through to setup_spawned_atom()
+ * * source_pod - the pod that was delivering it
+ */
+/datum/spawnpanel/proc/spawn_after_pod(atom_to_spawn, pos_x, pos_y, pos_z, list/spawn_params, atom_dir, atom_name, obj/structure/closet/supplypod/source_pod)
+	if(QDELETED(source_pod))
+		return
 	var/turf/drop_turf = locate(pos_x, pos_y, pos_z)
 	if(!drop_turf)
 		return
@@ -151,6 +174,16 @@
 		return
 	setup_spawned_atom(created_atom, spawn_params, atom_dir, atom_name)
 
+/**
+ * Applies the panel's settings to a freshly created atom: ADMIN_SPAWNED flag, icon override,
+ * mob size, direction and name. Also queues icon smoothing for the atom and its neighbours
+ * (structures created before the round starts are never queued by their own Initialize).
+ *
+ * Arguments:
+ * * created_atom - the atom that was just created
+ * * spawn_params - the spawn parameters list from create-atom-action
+ * * atom_dir, atom_name - direction and name to apply (falsy = leave as is)
+ */
 /datum/spawnpanel/proc/setup_spawned_atom(atom/created_atom, list/spawn_params, atom_dir, atom_name)
 	created_atom.flags |= ADMIN_SPAWNED
 
