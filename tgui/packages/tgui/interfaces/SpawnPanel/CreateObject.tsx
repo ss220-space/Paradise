@@ -14,11 +14,7 @@ import { useFuzzySearch } from 'tgui-core/fuzzysearch';
 import { useBackend } from '../../backend';
 import { CreateObjectSettings } from './CreateObjectSettings';
 import { listNames, listTypes } from './constants';
-import type {
-  AtomData,
-  CreateObjectProps,
-  SpawnPanelPreferences,
-} from './types';
+import type { CreateObjectProps, SpawnPanelPreferences } from './types';
 
 type SpawnPanelData = {
   icon: string;
