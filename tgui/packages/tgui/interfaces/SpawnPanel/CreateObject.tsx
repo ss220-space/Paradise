@@ -52,7 +52,6 @@ export const CreateObject = (props: CreateObjectProps) => {
   // flattening the object lists
   const allObjects = objList.atoms;
 
-  const currentList = objList;
   const currentType = allObjects[data.copied_type ?? '']?.type || 'Objects';
 
   const getSearchString = useCallback(
@@ -81,31 +80,29 @@ export const CreateObject = (props: CreateObjectProps) => {
   useEffect(() => {
     if (data.selected_object) {
       setSelectedObj(data.selected_object);
-      if (currentList[data.selected_object]) {
+      if (allObjects[data.selected_object]) {
         props.onIconSettingsChange?.({
-          icon: currentList[data.selected_object].icon,
-          iconState: currentList[data.selected_object].icon_state,
+          icon: allObjects[data.selected_object].icon,
+          iconState: allObjects[data.selected_object].icon_state,
         });
       }
     }
   }, [data.selected_object]);
 
   useEffect(() => {
-    if (data.copied_type) {
-      setSelectedObj(data.copied_type);
-      setQuery(data.copied_type);
+    if (!data.copied_type) return;
 
-      const copiedAtom: AtomData = objList.atoms[data.copied_type];
+    setSelectedObj(data.copied_type);
+    setQuery(data.copied_type);
+    setSearchBy(true);
+
+    const copiedAtom = objList.atoms[data.copied_type];
+    if (copiedAtom) {
       setSortBy(listTypes[copiedAtom.type]);
-      setSearchBy(true);
-
-      const list = objList.atoms;
-      if (list[data.copied_type]) {
-        props.onIconSettingsChange?.({
-          icon: list[data.copied_type].icon,
-          iconState: list[data.copied_type].icon_state,
-        });
-      }
+      props.onIconSettingsChange?.({
+        icon: copiedAtom.icon,
+        iconState: copiedAtom.icon_state,
+      });
     }
   }, [data.copied_type]);
 

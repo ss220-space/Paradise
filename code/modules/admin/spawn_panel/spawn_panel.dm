@@ -6,6 +6,8 @@
 	var/where_target_type = WHERE_FLOOR_BELOW_MOB
 	/// The atom selected from the panel.
 	var/atom/selected_atom = null
+	/// Type path (as text) of the atom copied via precise mode. Tells the UI to jump to it in the list. Reset when the user picks something else.
+	var/copied_type = null
 	/// The icon selected for the atom from the panel.
 	var/selected_atom_icon = null
 	/// The icon state selected for the atom from the panel.
@@ -102,6 +104,7 @@
 			return TRUE
 
 		if("selected-atom-changed")
+			copied_type = null
 			var/path = text2path(params["newObj"])
 			if(path)
 				var/atom/temp_atom = path
@@ -242,7 +245,11 @@
 
 		if(PRECISE_MODE_COPY)
 			to_chat(user, span_notice("Выбранный объект: [icon2html(target, user)] [span_bold("[target]")]"))
-			selected_atom = target
+			selected_atom = target.type
+			copied_type = "[target.type]"
+			selected_atom_icon = initial(target.icon)
+			selected_atom_icon_state = initial(target.icon_state)
+			available_icon_states = icon_states(selected_atom_icon)
 			toggle_precise_mode(PRECISE_MODE_OFF)
 			SStgui.update_uis(src)
 
@@ -261,6 +268,7 @@
 	data["iconStates"] = states
 	data["precise_mode"] = precise_mode
 	data["selected_object"] = selected_atom ? "[selected_atom.type]" : ""
+	data["copied_type"] = copied_type
 	return data
 
 /datum/spawnpanel/ui_assets(mob/user)
