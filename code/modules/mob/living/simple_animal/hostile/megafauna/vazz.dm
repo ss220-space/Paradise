@@ -1143,6 +1143,8 @@ Difficulty: Insane
 	var/final_step = 1
 	var/final_next_vazz_attack_at = 0
 	var/final_retry_at = 0
+	/// Whether this Vazz has already started the supermassive ash storm. Set together with the call, so the storm is requested only once.
+	var/reward_storm_started = FALSE
 	/// Station pacifism, editable at runtime through View Variables. TRUE: on the station Vazz is peaceful and only retaliates against mobs that attacked him (see vazz_can_harm). FALSE: on the station he behaves like an ordinary hostile megafauna. It is read on every check, so a change takes effect immediately. It has no effect off the station.
 	var/station_pacifism = TRUE
 	/// Patrol is enabled.
@@ -1368,6 +1370,29 @@ Difficulty: Insane
 	watched_players.Cut()
 	new /obj/effect/temp_visual/dir_setting/vazz(get_turf(src), dir)
 	return ..()
+
+/**
+ * Starts the supermassive ash storm once the boss reward chest has really been created.
+ *
+ * The trigger is the chest, not death(): drop_loot() is reached only after a successful death, and the turf is checked
+ * afterwards for a new Vazz chest (the regular one or its crusher variant, which replaces it on a crusher kill). Hardmode
+ * disks and the other loot do not count. The Z-level is taken from the drop turf before Vazz is deleted (del_on_death),
+ * and the weather is started through INVOKE_ASYNC so that src is not used afterwards and its setup cannot stall the death.
+ */
+/mob/living/simple_animal/hostile/megafauna/vazz/drop_loot()
+	var/turf/loot_turf = get_turf(drop_location())
+	var/list/old_chests = list()
+	for(var/obj/structure/closet/crate/necropolis/vazz/chest in loot_turf)
+		old_chests += chest
+	. = ..()
+	if(reward_storm_started || !loot_turf)
+		return
+	for(var/obj/structure/closet/crate/necropolis/vazz/chest in loot_turf)
+		if(chest in old_chests)
+			continue
+		reward_storm_started = TRUE
+		INVOKE_ASYNC(SSweather, TYPE_PROC_REF(/datum/controller/subsystem/weather, run_weather), /datum/weather/ash_storm/supermassive, loot_turf.z)
+		return
 
 /obj/effect/temp_visual/dir_setting/vazz
 	icon_state = "cultout"
