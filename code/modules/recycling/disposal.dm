@@ -190,11 +190,11 @@
 	if(isstorage(tool))
 		var/obj/item/storage/storage = tool
 		if((storage.allow_quick_empty || storage.allow_quick_gather) && length(storage.contents))
-			storage.hide_from_all_viewers()
+			storage.atom_storage?.close_all()
 			for(var/obj/item/item as anything in storage.contents)
 				if(!can_be_inserted(item, TRUE))
 					continue
-				storage.remove_from_storage(item, src)
+				storage.atom_storage?.attempt_remove(item, src, silent = TRUE)
 				item.add_fingerprint(user)
 			if(length(storage))
 				user.visible_message(

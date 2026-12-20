@@ -29,6 +29,12 @@
 	var/list/datum/storage_interface/storage_interfaces
 	/// Containers currently holding our parent while its UI is shown, so we can close the UI when the carrier moves away.
 	var/list/atom/movable/container_move_listeners
+	/// Observers that received this storage view only because another mob opened it.
+	var/list/mob/inventory_observer_viewers
+	/// While TRUE, refresh_views() does nothing so bulk operations can update the UI once.
+	var/defer_refresh = FALSE
+	/// While TRUE, handle_exit() skips removal signals because attempt_remove() sends them itself.
+	var/suppress_removal_signals = FALSE
 
 	/// Typecache of items that can be inserted into this storage.
 	/// By default, all item types can be inserted (assuming other conditions are met).
@@ -55,7 +61,7 @@
 	/// Path for the item's rustle sound when removing items.
 	var/remove_rustle_sound = null
 	/// The sound to play when we open/access the storage
-	var/open_sound
+	var/open_sound = SFX_RUSTLE
 	var/open_sound_vary = TRUE
 
 	/// The maximum amount of items that can be inserted into this storage.
@@ -77,8 +83,12 @@
 
 	/// If TRUE, we can click on items with the storage object to pick them up and insert them.
 	var/allow_quick_gather = FALSE
+	/// Whether clicking items with this storage picks them up.
+	var/use_to_pickup = FALSE
 	/// The mode for collection when allow_quick_gather is enabled. See [code/__DEFINES/storage.dm]
 	var/collection_mode = COLLECT_EVERYTHING
+	/// The smallest weight class this storage can hold.
+	var/min_specific_storage = 0
 
 	/// If TRUE, we can use-in-hand the storage object to dump all of its contents.
 	var/allow_quick_empty = FALSE
@@ -146,6 +156,7 @@
 			hide_contents(person)
 
 	LAZYCLEARLIST(is_using)
+	LAZYCLEARLIST(inventory_observer_viewers)
 	QDEL_LIST_ASSOC_VAL(storage_interfaces)
 	for(var/atom/movable/container as anything in container_move_listeners)
 		UnregisterSignal(container, COMSIG_MOVABLE_MOVED, PROC_REF(on_movable_moved))
@@ -180,7 +191,7 @@
 
 	arrived.item_flags |= IN_STORAGE
 	refresh_views()
-	arrived.on_enter_storage(src)
+	arrived.on_enter_storage(parent)
 	RegisterSignal(arrived, COMSIG_MOUSEDROPPED_ONTO, PROC_REF(mousedrop_receive))
 	SEND_SIGNAL(arrived, COMSIG_ITEM_STORED, src)
 	parent.update_appearance()
@@ -195,9 +206,13 @@
 
 	gone.item_flags &= ~IN_STORAGE
 	remove_and_refresh(gone)
-	gone.on_exit_storage(src)
+	gone.on_exit_storage(parent)
 	UnregisterSignal(gone, COMSIG_MOUSEDROPPED_ONTO)
 	SEND_SIGNAL(gone, COMSIG_ITEM_UNSTORED, src)
+	if(!suppress_removal_signals)
+		SEND_SIGNAL(parent, COMSIG_ITEM_REMOVED_FROM_STORAGE)
+		SEND_SIGNAL(parent, COMSIG_ATOM_REMOVED_ITEM, gone, gone.loc, FALSE)
+		SEND_SIGNAL(src, COMSIG_STORAGE_REMOVED_ITEM, gone, gone.loc, FALSE)
 	parent.update_appearance()
 
 /// Set the passed atom as the parent
@@ -211,7 +226,7 @@
 	RegisterSignals(parent, list(COMSIG_ATOM_ATTACK_PAW, COMSIG_ATOM_ATTACK_HAND), PROC_REF(on_attack))
 	RegisterSignal(parent, COMSIG_MOUSEDROP_ONTO, PROC_REF(on_mousedrop_onto))
 	RegisterSignal(parent, COMSIG_MOUSEDROPPED_ONTO, PROC_REF(on_mousedropped_onto))
-	RegisterSignal(parent, COMSIG_ATOM_ATTACKBY, PROC_REF(on_preattack))
+	RegisterSignal(parent, COMSIG_ITEM_PRE_ATTACKBY, PROC_REF(on_pre_attackby))
 	RegisterSignal(parent, COMSIG_ITEM_ATTACK_SELF, PROC_REF(mass_empty))
 	RegisterSignals(parent, list(COMSIG_ATOM_ATTACK_GHOST, COMSIG_ATOM_ATTACK_HAND_SECONDARY), PROC_REF(open_storage_on_signal))
 	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(on_movable_moved))
@@ -386,11 +401,6 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	//stops you from putting stuff like off-hand thingy inside. Hologram storages can accept only hologram items
 	if(to_insert.item_flags & ABSTRACT)
 		return FALSE
-	// if(parent.flags_1 & HOLOGRAM_1)
-		// if(!(to_insert.flags_1 & HOLOGRAM_1))
-			// return FALSE
-	// else if(to_insert.flags_1 & HOLOGRAM_1)
-		// return FALSE
 	if(!to_insert.can_enter_storage(parent, user))
 		return FALSE
 
@@ -403,7 +413,9 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 				user.balloon_alert(user, "слишком далеко!")
 			return FALSE
 
-	if(SEND_SIGNAL(parent, COMSIG_PRE_INSERT_INTO_STORAGE, usr) & BLOCK_INSERTING_ITEM)
+	if(SEND_SIGNAL(parent, COMSIG_PRE_INSERT_INTO_STORAGE, user) & BLOCK_INSERTING_ITEM)
+		return FALSE
+	if(!parent.can_insert_into_storage(src, to_insert, user, messages))
 		return FALSE
 
 	if(locked > force)
@@ -411,11 +423,13 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			user.balloon_alert(user, "закрыто!")
 		return FALSE
 
-	if((to_insert == parent) || (to_insert == real_location))
+	if((to_insert == parent) || (to_insert == real_location) || (parent.loc == to_insert))
 		return FALSE
 
+	var/is_exception = is_type_in_typecache(to_insert, exception_hold)
+	var/size_exception = FALSE
 	if(to_insert.w_class > max_specific_storage)
-		if(!is_type_in_typecache(to_insert, exception_hold))
+		if(!is_exception)
 			if(messages && user)
 				user.balloon_alert(user, "слишком большой объект!")
 			return FALSE
@@ -423,24 +437,40 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			if(messages && user)
 				user.balloon_alert(user, "нет места!")
 			return FALSE
+		size_exception = TRUE
+
+	if(to_insert.w_class < min_specific_storage)
+		if(!is_exception)
+			if(messages && user)
+				user.balloon_alert(user, "слишком маленький объект!")
+			return FALSE
+		size_exception = TRUE
 
 	if(real_location.contents.len >= max_slots)
 		if(messages && user)
 			user.balloon_alert(user, "нет места!")
 		return FALSE
 
-	if(to_insert.w_class + get_total_weight() > max_total_storage)
-		if(messages && user)
-			user.balloon_alert(user, "нет места!")
-		return FALSE
-
-	var/can_hold_it = !length(can_hold) || is_type_in_typecache(to_insert, can_hold) || is_type_in_typecache(to_insert, exception_hold)
+	var/can_hold_it = !length(can_hold) || is_type_in_typecache(to_insert, can_hold)
 	var/cant_hold_it = is_type_in_typecache(to_insert, cant_hold)
 	var/trait_says_no = HAS_TRAIT(to_insert, TRAIT_NO_STORAGE_INSERT)
 	if(!can_hold_it || cant_hold_it || trait_says_no)
 		if(messages && user)
 			to_chat(user, span_warning("[DECLENT_RU_CAP(parent, NOMINATIVE)] не подход[PLUR_IT_YAT(parent)] для [to_insert.declent_ru(GENITIVE)]!"))
 		return FALSE
+
+	if(!size_exception && to_insert.w_class + get_total_weight() > max_total_storage)
+		if(messages && user)
+			user.balloon_alert(user, "нет места!")
+		return FALSE
+
+	if(!size_exception && isstorage(to_insert) && isitem(parent) && !allow_big_nesting)
+		var/using_differentiant_size_component = SEND_SIGNAL(parent, COMSIG_CHECK_DIFFERENTIATE_SIZE_COMPONENT) & HAS_DIFFERENTIATE_SIZE_COMPONENT
+		var/obj/item/parent_item = parent
+		if(!using_differentiant_size_component && to_insert.w_class >= parent_item.w_class && !istype(parent, /obj/item/storage/backpack/holding))
+			if(messages && user)
+				user.balloon_alert(user, "слишком большой объект!")
+			return FALSE
 
 	if(HAS_TRAIT(to_insert, TRAIT_NODROP))
 		if(messages && user)
@@ -453,6 +483,18 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 		if(messages && user)
 			user.balloon_alert(user, "[parent.loc.declent_ru(NOMINATIVE)] мешает!")
 		return FALSE
+
+	// item unequip delay
+	if(user && to_insert.equip_delay_self > 0 && to_insert.loc == user && !user.is_general_slot(user.get_slot_by_item(to_insert)))
+		user.visible_message(
+			span_notice("[user] начина[PLUR_ET_YUT(user)] снимать [to_insert.declent_ru(ACCUSATIVE)]."),
+			span_notice("Вы начинаете снимать [to_insert.declent_ru(ACCUSATIVE)]."),
+		)
+		if(!do_after(user, to_insert.equip_delay_self, user, timed_action_flags = (DA_IGNORE_LYING|DA_IGNORE_USER_LOC_CHANGE), max_interact_count = 1, cancel_on_max = TRUE))
+			user.balloon_alert(user, "снятие прервано!")
+			return FALSE
+		if(!user.can_unEquip(to_insert))
+			return FALSE
 
 	return TRUE
 
@@ -482,8 +524,6 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  * * messages - if TRUE, we will create balloon alerts for the user.
  */
 /datum/storage/proc/attempt_insert(obj/item/to_insert, mob/user, override = FALSE, force = STORAGE_NOT_LOCKED, messages = TRUE)
-	SHOULD_NOT_SLEEP(TRUE)
-
 	if(!can_insert(to_insert, user, messages = messages, force = force))
 		return FALSE
 	if(SEND_SIGNAL(parent, COMSIG_ATOM_PRE_STORED_ITEM, to_insert, user, force, messages) & BLOCK_STORAGE_INSERT)
@@ -491,13 +531,30 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(SEND_SIGNAL(to_insert, COMSIG_ITEM_PRE_STORAGE_INSERTION, parent, user, force, messages) & BLOCK_STORAGE_INSERT)
 		return FALSE
 
-	SEND_SIGNAL(parent, COMSIG_ATOM_STORED_ITEM, to_insert, user, force)
-	SEND_SIGNAL(src, COMSIG_STORAGE_STORED_ITEM, to_insert, user, force)
+	return finish_insert(to_insert, user, override = override, force = force, messages = messages)
+
+/**
+ * Finishes inserting an item into the storage without re-running insertion checks or pre-insertion signals.
+ *
+ * Arguments
+ * * obj/item/to_insert - the item we're inserting
+ * * mob/user - (optional) the user who is inserting the item.
+ * * override - skip feedback, only do the animation
+ * * force - bypass locked storage up to a certain level. See [code/__DEFINES/storage.dm]
+ * * messages - if TRUE, we will create balloon alerts for the user.
+ */
+/datum/storage/proc/finish_insert(obj/item/to_insert, mob/user, override = FALSE, force = STORAGE_NOT_LOCKED, messages = TRUE)
 	if(ismob(to_insert.loc))
 		var/mob/item_carrier = to_insert.loc
-		item_carrier.transferItemToLoc(to_insert, real_location, animated = FALSE) // This allows has_unequipped() to be properly called.
-	else
-		to_insert.forceMove(real_location)
+		if(!item_carrier.transfer_item_to_loc(to_insert, real_location, silent = TRUE)) // This allows has_unequipped() to be properly called.
+			return FALSE
+	else if(!to_insert.forceMove(real_location))
+		return FALSE
+	if(QDELETED(to_insert) || to_insert.loc != real_location)
+		return FALSE
+
+	SEND_SIGNAL(parent, COMSIG_ATOM_STORED_ITEM, to_insert, user, force)
+	SEND_SIGNAL(src, COMSIG_STORAGE_STORED_ITEM, to_insert, user, force)
 	if(get(real_location, /mob) != user)
 		to_insert.do_pickup_animation(real_location, user)
 	SEND_SIGNAL(parent, COMSIG_ITEM_INSERTED_INTO_STORAGE)
@@ -542,6 +599,8 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  * * datum/progressbar/progress - the progressbar used to show the progress of the insertion
  */
 /datum/storage/proc/handle_mass_pickup(mob/user, list/things, atom/thing_loc, list/rejections, datum/progressbar/progress)
+	var/was_deferred = defer_refresh
+	defer_refresh = TRUE
 	for(var/obj/item/thing in things)
 		things -= thing
 		if(thing.loc != thing_loc)
@@ -556,8 +615,14 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 		if(TICK_CHECK)
 			progress.update(progress.goal - things.len)
+			defer_refresh = was_deferred
+			if(!was_deferred)
+				refresh_views()
 			return TRUE
 
+	defer_refresh = was_deferred
+	if(!was_deferred)
+		refresh_views()
 	progress.update(progress.goal - things.len)
 	return FALSE
 
@@ -603,28 +668,39 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 /datum/storage/proc/attempt_remove(obj/item/thing, atom/remove_to_loc, silent = FALSE, visual_updates = TRUE)
 	SHOULD_NOT_SLEEP(TRUE)
 
-	if(istype(thing) && ismob(parent.loc))
-		var/mob/mob_parent = parent.loc
-		thing.dropped(mob_parent, /*silent = */TRUE)
+	if(QDELETED(thing) || thing.loc != real_location)
+		return FALSE
 
+	if(istype(thing) && ismob(parent.loc) && (thing.item_flags & IN_INVENTORY) && !(thing.item_flags & DROPDEL))
+		var/mob/mob_parent = parent.loc
+		thing.dropped(mob_parent, null, silent = TRUE)
+
+	var/old_loc = thing.loc
+	var/left_real_location = (old_loc == real_location)
+	var/was_suppressed = suppress_removal_signals
+	suppress_removal_signals = TRUE
+	var/moved
 	if(remove_to_loc)
 		reset_item(thing)
-		thing.forceMove(remove_to_loc)
-
-		if(!silent && do_rustle)
-			if(remove_rustle_sound)
-				playsound(parent, remove_rustle_sound, 50, TRUE, -5)
-			else if(rustle_sound)
-				playsound(parent, rustle_sound, 50, TRUE, -5)
+		moved = thing.forceMove(remove_to_loc)
 	else
-		thing.moveToNullspace()
+		moved = thing.moveToNullspace()
+	suppress_removal_signals = was_suppressed
+	if(!moved || old_loc == thing.loc)
+		return FALSE
+
+	if(remove_to_loc && !silent && do_rustle)
+		if(remove_rustle_sound)
+			playsound(parent, remove_rustle_sound, 50, TRUE, -5)
+		else if(rustle_sound)
+			playsound(parent, rustle_sound, 50, TRUE, -5)
 
 	if(visual_updates)
 		if(animated)
 			animate_parent()
-
-		refresh_views()
-		parent.update_appearance()
+		if(left_real_location)
+			refresh_views()
+			parent.update_appearance()
 
 	SEND_SIGNAL(parent, COMSIG_ITEM_REMOVED_FROM_STORAGE)
 	SEND_SIGNAL(parent, COMSIG_ATOM_REMOVED_ITEM, thing, remove_to_loc, silent)
@@ -639,11 +715,17 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  * * update_storage - should we update the parent to show visual effects
  */
 /datum/storage/proc/remove_all(atom/drop_loc = parent.drop_location(), update_storage = TRUE)
-	for(var/obj/item/thing in real_location)
-		if(!attempt_remove(thing, drop_loc, silent = TRUE, visual_updates = update_storage))
+	var/was_deferred = defer_refresh
+	defer_refresh = TRUE
+	for(var/obj/item/thing in real_location.contents.Copy())
+		if(!attempt_remove(thing, drop_loc, silent = TRUE, visual_updates = FALSE))
 			continue
 		thing.pixel_x = thing.base_pixel_x + rand(-8, 8)
 		thing.pixel_y = thing.base_pixel_y + rand(-8, 8)
+	defer_refresh = was_deferred
+	if(update_storage && !was_deferred)
+		refresh_views()
+		parent.update_appearance()
 
 /**
  * Allows a mob to attempt to remove a single item from the storage
@@ -744,21 +826,26 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	for(var/obj/item/thing in real_location)
 		thing.emp_act(severity)
 
-/// Signal handler for preattack from an object.
-/datum/storage/proc/on_preattack(datum/source, obj/item/thing, mob/user, list/modifiers)
-	SIGNAL_HANDLER
+/// Signal handler for when our parent storage is used on another atom.
+/datum/storage/proc/on_pre_attackby(datum/source, atom/target, mob/user, list/modifiers)
 
-	if(!istype(thing) || thing == parent.loc || !allow_quick_gather || thing.atom_storage)
-		return
+	if(!use_to_pickup || !isitem(target))
+		return NONE
+
+	var/obj/item/thing = target
+	if(thing == parent.loc)
+		return NONE
 
 	if(collection_mode == COLLECT_ONE)
-		return
+		if(attempt_insert(thing, user))
+			return COMPONENT_CANCEL_ATTACK_CHAIN | COMPONENT_NO_AFTERATTACK
+		return NONE
 
 	if(!isturf(thing.loc))
-		return
+		return NONE
 
 	INVOKE_ASYNC(src, PROC_REF(collect_on_turf), thing, user)
-	return COMPONENT_CANCEL_ATTACK_CHAIN
+	return COMPONENT_CANCEL_ATTACK_CHAIN | COMPONENT_NO_AFTERATTACK
 
 /**
  * Collects every item of a type on a turf.
@@ -841,7 +928,7 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	parent.add_fingerprint(user)
 
 	var/atom/dump_loc = over_object.get_dumping_location()
-	if(isnull(dump_loc))
+	if(isnull(dump_loc) && !over_object.atom_storage)
 		return NONE
 
 	/// Don't dump *onto* objects in the same storage as ourselves
@@ -948,11 +1035,15 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	if(!attack_hand_interact)
 		return
-	if(user.active_storage == src && parent.loc == user)
-		user.active_storage.hide_contents(user)
-		hide_contents(user)
-		return COMPONENT_CANCEL_ATTACK_CHAIN
 	if(parent.loc == user)
+		if(ishuman(user))
+			var/mob/living/carbon/human/human = user
+			if((human.l_store == parent || human.r_store == parent) && !human.get_active_hand())
+				return NONE
+		if(user.active_storage == src)
+			user.active_storage.hide_contents(user)
+			hide_contents(user)
+			return COMPONENT_CANCEL_ATTACK_CHAIN
 		INVOKE_ASYNC(src, PROC_REF(open_storage), user)
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 
@@ -1029,8 +1120,8 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	if(!show_contents(to_show))
 		return FALSE
 
-	if(do_rustle && !silent)
-		playsound(parent, (open_sound ? open_sound : SFX_RUSTLE), 50, open_sound_vary, -5)
+	if(do_rustle && !silent && open_sound)
+		playsound(parent, open_sound, 50, open_sound_vary, -5)
 
 	return TRUE
 
@@ -1109,8 +1200,10 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 /// Refresh the views of everyone currently viewing the storage.
 /datum/storage/proc/refresh_views()
+	if(defer_refresh)
+		return
 	for(var/mob/user in can_see_contents())
-		show_contents(user)
+		show_contents(user, LAZYIN(inventory_observer_viewers, user))
 
 /// Checks who is currently capable of viewing our storage (and is.)
 /datum/storage/proc/can_see_contents()
@@ -1129,45 +1222,51 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  *
  * Arguments
  * * mob/to_show - the mob to show the storage to
+ * * from_inventory_observer - if TRUE, the mob is an observer mirroring another mob's inventory
  *
  * Returns
  * * FALSE if the show failed
  * * TRUE otherwise
  */
-/datum/storage/proc/show_contents(mob/to_show)
-	if(!to_show.client)
+/datum/storage/proc/show_contents(mob/to_show, from_inventory_observer = FALSE)
+	if(!to_show?.client)
 		return FALSE
 
 	// You can only inspect hidden contents if you're an observer
 	if(!isobserver(to_show) && !display_contents)
 		return FALSE
 
-	if(to_show.active_storage != src && (to_show.stat == CONSCIOUS))
+	var/needs_init = (to_show.active_storage != src)
+	if(needs_init && to_show.stat == CONSCIOUS)
 		for(var/obj/item/thing in real_location)
 			if(thing.on_found(to_show))
 				to_show.active_storage?.hide_contents(to_show)
 				return FALSE
 
-	to_show.active_storage?.hide_contents(to_show)
+	if(needs_init)
+		to_show.active_storage?.hide_contents(to_show)
 
-	to_show.active_storage = src
+		to_show.active_storage = src
 
-	if(ismovable(real_location))
-		var/atom/movable/movable_loc = real_location
-		movable_loc.become_active_storage(src)
+		if(ismovable(real_location))
+			var/atom/movable/movable_loc = real_location
+			movable_loc.become_active_storage(src)
 
-	LAZYINITLIST(storage_interfaces)
+		LAZYINITLIST(storage_interfaces)
+		var/ui_style = ui_style2icon(to_show.client.prefs.UI_style)
+		if(isnull(storage_interfaces[to_show]))
+			storage_interfaces[to_show] = new storage_type(ui_style, src, to_show)
 
-	var/ui_style = ui_style2icon(to_show.client.prefs.UI_style)
-
-	if(isnull(storage_interfaces[to_show]))
-		storage_interfaces[to_show] = new storage_type(ui_style, src, to_show)
+		LAZYOR(is_using, to_show)
+		RegisterSignal(to_show, COMSIG_MOB_HUD_CREATED, PROC_REF(on_viewer_hud_created))
+		refresh_container_move_listeners()
+	else
+		LAZYINITLIST(storage_interfaces)
+		if(isnull(storage_interfaces[to_show]))
+			var/ui_style = ui_style2icon(to_show.client.prefs.UI_style)
+			storage_interfaces[to_show] = new storage_type(ui_style, src, to_show)
 
 	orient_storage()
-
-	LAZYOR(is_using, to_show)
-	RegisterSignal(to_show, COMSIG_MOB_HUD_CREATED, PROC_REF(on_viewer_hud_created))
-	refresh_container_move_listeners()
 
 	// Don't add to screen_objects as that one gets its contents actually deleted
 	if(to_show.hud_used?.screen_groups)
@@ -1176,6 +1275,21 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 	to_show.client.screen |= storage_interfaces[to_show].list_ui_elements()
 	to_show.client.screen |= real_location.contents
 
+	if(from_inventory_observer)
+		LAZYOR(inventory_observer_viewers, to_show)
+	else
+		LAZYREMOVE(inventory_observer_viewers, to_show)
+		if(LAZYLEN(to_show.inventory_observers))
+			for(var/mob/dead/observer/observe in to_show.inventory_observers.Copy())
+				if(!observe.client)
+					hide_contents(observe, TRUE)
+					observe.handle_when_autoobserve_move()
+					LAZYREMOVE(to_show.inventory_observers, observe)
+					continue
+				if(observe.active_storage == src && !LAZYIN(inventory_observer_viewers, observe))
+					continue
+				show_contents(observe, TRUE)
+
 	return TRUE
 
 /**
@@ -1183,8 +1297,9 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
  *
  * Arguments
  * * mob/to_hide - the mob to hide the storage from
+ * * from_inventory_observer - if TRUE, this hide was triggered by the mob this observer mirrors closing their storage
  */
-/datum/storage/proc/hide_contents(mob/to_hide)
+/datum/storage/proc/hide_contents(mob/to_hide, from_inventory_observer = FALSE)
 	if(!to_hide)
 		return TRUE
 
@@ -1193,6 +1308,8 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 
 	if(LAZYLEN(is_using))
 		is_using -= to_hide
+	if(LAZYLEN(inventory_observer_viewers))
+		inventory_observer_viewers -= to_hide
 
 	if(!LAZYLEN(is_using) && ismovable(real_location))
 		var/atom/movable/movable_loc = real_location
@@ -1210,13 +1327,23 @@ GLOBAL_LIST_EMPTY(cached_storage_typecaches)
 			to_hide.client.screen -= interface.list_ui_elements()
 		if(real_location)
 			to_hide.client.screen -= real_location.contents
-	if(to_hide.hud_used?.screen_groups[HUD_GROUP_STORAGE])
+	if(to_hide.hud_used?.screen_groups?[HUD_GROUP_STORAGE])
 		if(interface)
 			to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= interface.list_ui_elements()
 		if(real_location)
 			to_hide.hud_used.screen_groups[HUD_GROUP_STORAGE] -= real_location.contents
 	if(interface)
 		qdel(interface)
+
+	if(!from_inventory_observer && LAZYLEN(to_hide.inventory_observers))
+		for(var/mob/dead/observer/observe in to_hide.inventory_observers.Copy())
+			if(!observe.client)
+				hide_contents(observe, TRUE)
+				observe.handle_when_autoobserve_move()
+				LAZYREMOVE(to_hide.inventory_observers, observe)
+				continue
+			if(LAZYIN(inventory_observer_viewers, observe))
+				hide_contents(observe, TRUE)
 
 	refresh_container_move_listeners()
 	return TRUE

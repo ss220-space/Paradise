@@ -107,10 +107,6 @@
 	master_ref = WEAKREF(new_master)
 
 /atom/movable/screen/close/Click()
-	var/obj/item/storage/storage = master_ref?.resolve()
-	if(istype(storage))
-		storage.close(usr)
-		return TRUE
 	var/datum/storage/datum_storage = master_ref?.resolve()
 	if(istype(datum_storage))
 		datum_storage.hide_contents(usr)
@@ -251,11 +247,6 @@
 
 	var/obj/item/inserted = usr.get_active_hand()
 
-	var/obj/item/storage/storage_master = master_ref?.resolve()
-	if(istype(storage_master) && inserted)
-		storage_master.attempt_insert(inserted)
-		return TRUE
-
 	var/datum/storage/datum_storage = master_ref?.resolve()
 	if(!istype(datum_storage))
 		return FALSE
@@ -297,77 +288,6 @@
 		else // If it's not in the storage, try putting it inside
 			datum_storage.attempt_insert(dropped, user)
 		return
-
-	if(!isstorage(resolved))
-		return
-
-	var/obj/item/storage/storage = resolved
-	if(dropped in storage.contents) // If the item is already in the storage, move them to the end of the list
-		if(storage.contents[length(storage.contents)] == dropped) // No point moving them at the end if they're already there!
-			return
-
-		var/list/new_contents = storage.contents.Copy()
-		if(storage.display_contents_with_number)
-			// Basically move all occurences of dropped to the end of the list.
-			var/list/obj/item/to_append = list()
-			for(var/obj/item/stored_item in storage.contents)
-				if(storage.can_items_stack(stored_item, dropped))
-					new_contents -= stored_item
-					to_append += stored_item
-
-			new_contents.Add(to_append)
-		else
-			new_contents -= dropped
-			new_contents += dropped // oof
-		storage.contents = new_contents
-
-		if(user.s_active == storage)
-			storage.orient2hud(user)
-			storage.show_to(user)
-	else // If it's not in the storage, try putting it inside
-		storage.attempt_insert(dropped)
-
-/atom/movable/screen/storage/space_box
-	screen_loc = "7,7 to 10,8"
-
-/atom/movable/screen/storage/cell
-	icon_state = "stored_continue"
-
-/atom/movable/screen/storage/cell/mouse_drop_receive(atom/target, mob/living/user, params)
-	var/datum/storage/storage = master_ref?.resolve()
-
-	if(isnull(storage) || !istype(user) || storage != user.active_storage)
-		return
-
-	if(is_ventcrawling(user) || INCAPACITATED_IGNORING(user, INCAPABLE_RESTRAINTS|INCAPABLE_GRAB) || HAS_TRAIT(user, TRAIT_HANDS_BLOCKED) || ismecha(user.loc))
-		return
-
-	if(target.loc != storage.real_location)
-		return
-
-	/// Due to items in storage ignoring transparency for click hitboxes, this only can happen if we drag onto a free cell - aka after all current contents
-	storage.real_location.contents -= target
-	storage.real_location.contents += target
-	storage.refresh_views()
-
-/atom/movable/screen/storage/corner
-	icon_state = "storage_corner_topleft"
-
-/atom/movable/screen/storage/corner/top_right
-	icon_state = "storage_corner_topright"
-
-/atom/movable/screen/storage/corner/bottom_left
-	icon_state = "storage_corner_bottomleft"
-
-/atom/movable/screen/storage/corner/bottom_right
-	icon_state = "storage_corner_bottomright"
-
-/atom/movable/screen/storage/rowjoin
-	icon_state = "storage_rowjoin_left"
-	alpha = 0
-
-/atom/movable/screen/storage/rowjoin/right
-	icon_state = "storage_rowjoin_right"
 
 
 /atom/movable/screen/zone_sel

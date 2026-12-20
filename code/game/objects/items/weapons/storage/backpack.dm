@@ -1027,14 +1027,17 @@ GAME_VERB_SRC(/obj/item/storage/backpack/satchel, switch_strap, usr, "Перек
 	can_hold = list(/obj/item/instrument, /obj/item/gun)
 	cant_hold = list(/obj/item/instrument/accordion, /obj/item/instrument/harmonica)
 
-/obj/item/storage/backpack/guitarbag/handle_item_insertion(obj/item/W, prevent_warning)
-	if(!..())
-		return
+/obj/item/storage/backpack/guitarbag/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_ATOM_STORED_ITEM, PROC_REF(on_item_stored))
+	RegisterSignal(src, COMSIG_ATOM_REMOVED_ITEM, PROC_REF(on_item_removed))
+
+/obj/item/storage/backpack/guitarbag/proc/on_item_stored(datum/source, obj/item/inserted, mob/user, force)
+	SIGNAL_HANDLER
 	playsound(src, 'sound/items/zip.ogg', 20)
 
-/obj/item/storage/backpack/guitarbag/remove_from_storage(obj/item/W, atom/new_location)
-	if(!..())
-		return
+/obj/item/storage/backpack/guitarbag/proc/on_item_removed(datum/source, obj/item/removed, atom/remove_to_loc, silent)
+	SIGNAL_HANDLER
 	playsound(src, 'sound/items/zip.ogg', 20)
 
 /obj/item/storage/backpack/guitarbag/with_guitar/populate_contents()

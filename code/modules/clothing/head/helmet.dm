@@ -84,7 +84,7 @@
 	if(slot == ITEM_SLOT_HEAD)
 		ADD_TRAIT(user, TRAIT_MESON_VISION, UNIQUE_TRAIT_SOURCE(src))
 
-/obj/item/clothing/head/helmet/meson/dropped(mob/user)
+/obj/item/clothing/head/helmet/meson/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(user)
 		REMOVE_TRAIT(user, TRAIT_MESON_VISION, UNIQUE_TRAIT_SOURCE(src))

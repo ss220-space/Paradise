@@ -207,13 +207,6 @@
 					if(length(code) > 5)
 						code = "ERROR"
 
-/obj/item/storage/secure/can_be_inserted(obj/item/W, stop_messages = 0)
-	if(!locked)
-		return ..()
-	if(!stop_messages)
-		to_chat(usr, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] заперт[GEND_A_O_Y(src)]!"))
-	return FALSE
-
 /obj/item/storage/secure/hear_talk(mob/living/M, list/message_pieces)
 	if(locked)
 		return
@@ -256,15 +249,10 @@
 	if((loc == user) && locked)
 		to_chat(usr, span_warning("[DECLENT_RU_CAP(src, NOMINATIVE)] заперт[GEND_A_O_Y(src)] и не может быть открыт[GEND_A_O_Y(src)]!"))
 	else if((loc == user) && !locked)
-		playsound(loc, 'sound/effects/briefcase.ogg', 50, TRUE, -5)
-		user.s_active?.close(user) //Close and re-open
-		show_to(user)
+		atom_storage?.open_storage(user)
 	else
 		..()
-		for(var/mob/M in range(1))
-			if(M.s_active == src)
-				close(M)
-		orient2hud(user)
+		atom_storage?.close_all()
 	add_fingerprint(user)
 	return
 

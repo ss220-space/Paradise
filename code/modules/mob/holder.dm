@@ -117,13 +117,13 @@
 
 	switch(mob_size)
 		if(MOB_SIZE_TINY)
-			H.w_class = WEIGHT_CLASS_TINY
+			H.update_weight_class(WEIGHT_CLASS_TINY)
 		if(MOB_SIZE_SMALL)
-			H.w_class = WEIGHT_CLASS_SMALL
+			H.update_weight_class(WEIGHT_CLASS_SMALL)
 		if(MOB_SIZE_HUMAN)
-			H.w_class = WEIGHT_CLASS_NORMAL
+			H.update_weight_class(WEIGHT_CLASS_NORMAL)
 		if(MOB_SIZE_LARGE)
-			H.w_class = WEIGHT_CLASS_HUGE
+			H.update_weight_class(WEIGHT_CLASS_HUGE)
 
 	return H
 

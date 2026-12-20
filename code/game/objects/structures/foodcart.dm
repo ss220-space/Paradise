@@ -1,3 +1,4 @@
+// TODO convert to use datum storage
 /obj/structure/foodcart
 	name = "food cart"
 	desc = "A cart for transporting food and drinks."
@@ -13,6 +14,7 @@
 	inventory.storage_slots = 18 //three lines of 7 slots
 	inventory.max_w_class = WEIGHT_CLASS_NORMAL
 	inventory.max_combined_w_class = 36
+	inventory.sync_storage_settings()
 
 /obj/structure/foodcart/Destroy(force)
 	QDEL_NULL(inventory)

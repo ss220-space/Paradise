@@ -363,7 +363,7 @@ LIGHTERS ARE IN LIGHTERS.DM
 	STOP_PROCESSING(SSobj, src)
 	qdel(src)
 
-/obj/item/clothing/mask/cigarette/dropped(mob/user, slot, initial)
+/obj/item/clothing/mask/cigarette/dropped(mob/user, slot, silent = FALSE)
 	if(slot == ITEM_SLOT_MASK && (smoketime != 0) && (lit == TRUE))
 		if(COOLDOWN_FINISHED(src, smoking_cooldown))
 			user.emote("smoking")

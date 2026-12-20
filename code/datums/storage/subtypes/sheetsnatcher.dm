@@ -36,7 +36,9 @@
 			if(messages)
 				user.balloon_alert(user, "слишком далеко!")
 			return FALSE
-	if(SEND_SIGNAL(parent, COMSIG_PRE_INSERT_INTO_STORAGE, usr) & BLOCK_INSERTING_ITEM)
+	if(SEND_SIGNAL(parent, COMSIG_PRE_INSERT_INTO_STORAGE, user) & BLOCK_INSERTING_ITEM)
+		return FALSE
+	if(!parent.can_insert_into_storage(src, to_insert, user, messages))
 		return FALSE
 	if(locked > force)
 		if(messages && user)
@@ -56,6 +58,13 @@
 		return FALSE
 	return TRUE
 
+/// The sheet snatcher limits contents by sheet count in can_insert(), not by weight class,
+/// so stored stacks must not be ejected when their weight class changes.
+/datum/storage/sheetsnatcher/contents_changed_w_class(datum/source, obj/item/changed, old_w_class, new_w_class)
+	SIGNAL_HANDLER
+
+	return NONE
+
 /datum/storage/sheetsnatcher/attempt_insert(obj/item/to_insert, mob/user, override = FALSE, force = STORAGE_NOT_LOCKED, messages = TRUE)
 	if(!can_insert(to_insert, user, messages = messages, force = force))
 		return FALSE
@@ -71,13 +80,12 @@
 			to_chat(user, span_warning("[DECLENT_RU_CAP(parent, NOMINATIVE)] полон[GEND_A_O_Y(parent)]."))
 		return FALSE
 
-	SEND_SIGNAL(parent, COMSIG_ATOM_STORED_ITEM, to_insert, user, force)
-	SEND_SIGNAL(src, COMSIG_STORAGE_STORED_ITEM, to_insert, user, force)
-
 	var/merged_with_existing = FALSE
 	for(var/obj/item/stack/sheet/stored_stack as anything in real_location)
 		if(stored_stack.type == sheet_stack.type)
 			stored_stack.amount += amount_to_insert
+			stored_stack.update_weight()
+			stored_stack.update_icon()
 			sheet_stack.amount -= amount_to_insert
 			merged_with_existing = TRUE
 			break
@@ -85,9 +93,17 @@
 	if(!merged_with_existing)
 		var/obj/item/stack/sheet/new_stack = new sheet_stack.type(null)
 		new_stack.amount = amount_to_insert
+		new_stack.update_weight()
 		sheet_stack.amount -= amount_to_insert
 		new_stack.forceMove(real_location)
-		new_stack.update_weight()
+		new_stack.update_icon()
+
+	if(sheet_stack.amount > 0)
+		sheet_stack.update_weight()
+		sheet_stack.update_icon()
+
+	SEND_SIGNAL(parent, COMSIG_ATOM_STORED_ITEM, to_insert, user, force)
+	SEND_SIGNAL(src, COMSIG_STORAGE_STORED_ITEM, to_insert, user, force)
 
 	var/delete_input = sheet_stack.amount <= 0
 	refresh_views()
@@ -98,3 +114,50 @@
 	if(delete_input)
 		qdel(sheet_stack)
 	return TRUE
+
+/datum/storage/sheetsnatcher/attempt_remove(obj/item/thing, atom/remove_to_loc, silent = FALSE, visual_updates = TRUE)
+	if(!istype(thing, /obj/item/stack/sheet) || thing.loc != real_location)
+		return ..()
+
+	var/obj/item/stack/sheet/sheet_stack = thing
+	if(sheet_stack.amount <= sheet_stack.max_amount)
+		return ..()
+
+	var/total_amount = sheet_stack.amount
+	sheet_stack.amount = sheet_stack.max_amount
+	sheet_stack.update_weight()
+	sheet_stack.update_icon()
+
+	var/obj/item/stack/sheet/remainder = new sheet_stack.type(null)
+	remainder.amount = total_amount - sheet_stack.max_amount
+	remainder.update_weight()
+	remainder.update_icon()
+	remainder.forceMove(real_location)
+
+	if(!..(sheet_stack, remove_to_loc, silent, visual_updates))
+		if(QDELETED(sheet_stack))
+			return FALSE
+		sheet_stack.amount = total_amount
+		sheet_stack.update_weight()
+		sheet_stack.update_icon()
+		qdel(remainder)
+		return FALSE
+
+	if(ismob(remove_to_loc))
+		var/mob/destination = remove_to_loc
+		destination.put_in_hands(sheet_stack)
+	return TRUE
+
+/datum/storage/sheetsnatcher/remove_all(atom/drop_loc = parent.drop_location(), update_storage = TRUE)
+	var/was_deferred = defer_refresh
+	defer_refresh = TRUE
+	while(LAZYLEN(real_location?.contents))
+		var/obj/item/thing = real_location.contents[1]
+		if(!attempt_remove(thing, drop_loc, silent = TRUE, visual_updates = FALSE))
+			break
+		thing.pixel_x = thing.base_pixel_x + rand(-8, 8)
+		thing.pixel_y = thing.base_pixel_y + rand(-8, 8)
+	defer_refresh = was_deferred
+	if(update_storage && !was_deferred)
+		refresh_views()
+		parent.update_appearance()

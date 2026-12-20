@@ -213,7 +213,7 @@
 
 	if(bag)
 		bag.forceMove(user)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 
 	add_fingerprint(carbon_mob)
 
@@ -375,7 +375,7 @@
 		if(!bag)
 			return
 		bag.forceMove(user)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 	else
 		..()
 
@@ -385,14 +385,14 @@
 	if(!ishuman(user) || !Adjacent(user) || user.incapacitated || !bag)
 		return
 	bag.forceMove(user)
-	bag.show_to(user)
+	bag.atom_storage?.show_contents(user)
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 	add_fingerprint(user)
 	return CLICK_ACTION_SUCCESS
 
 /obj/item/mod/control/attack_ghost(mob/user)
 	if(isobserver(user) && bag)
-		bag.show_to(user)
+		bag.atom_storage?.show_contents(user)
 		return
 	return ..()
 
@@ -446,7 +446,7 @@
 	if(bag)
 		bag.emp_act(severity)
 
-/obj/item/mod/control/dropped(mob/user)
+/obj/item/mod/control/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(!wearer)
 		return

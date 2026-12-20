@@ -299,20 +299,20 @@
 	else
 		user.balloon_alert(user, "рот цели чем-то занят!")
 
-/obj/item/storage/fancy/cigarettes/can_be_inserted(obj/item/item , stop_messages = 0)
+/obj/item/storage/fancy/cigarettes/can_insert_into_storage(datum/storage/storage, obj/item/item, mob/user, messages = TRUE)
 	if(istype(item, /obj/item/match))
 		var/obj/item/match/match = item
 		if(match.lit)
-			if(!stop_messages)
-				usr.balloon_alert(usr, "сначала потушите!")
+			if(messages && user)
+				user.balloon_alert(user, "сначала потушите!")
 			return FALSE
 	if(istype(item, /obj/item/lighter))
 		var/obj/item/lighter/lighter = item
 		if(lighter.lit)
-			if(!stop_messages)
-				usr.balloon_alert(usr, "сначала выключите!")
+			if(messages && user)
+				user.balloon_alert(user, "сначала выключите!")
 			return FALSE
-	return ..()
+	return TRUE
 
 /obj/item/storage/fancy/cigarettes/decompile_act(obj/item/matter_decompiler/C, mob/user)
 	if(!length(contents))

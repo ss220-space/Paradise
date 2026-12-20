@@ -128,13 +128,13 @@
 		if(item == src || item.anchored)
 			continue
 
-		if(!can_be_inserted(item, stop_messages = TRUE))
+		if(!atom_storage.can_insert(item, user, messages = FALSE))
 			failure = TRUE
 			continue
 
 		success = TRUE
 		item.do_pickup_animation(user)
-		handle_item_insertion(item, prevent_warning = TRUE)
+		atom_storage.attempt_insert(item, user, override = TRUE, messages = FALSE)
 
 	if(!success)
 		user.balloon_alert(user, "не удалось собрать!")
@@ -184,6 +184,7 @@
 
 	if(slot==ITEM_SLOT_HEAD)
 		storage_slots = 0
+		sync_storage_settings()
 		START_PROCESSING(SSobj, src)
 	return
 
@@ -197,6 +198,7 @@
 				H.AdjustLoseBreath(2 SECONDS)
 	else
 		storage_slots = 7
+		sync_storage_settings()
 		STOP_PROCESSING(SSobj, src)
 	return
 
@@ -246,7 +248,7 @@
 	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_user_moved))
 	listening_to = user
 
-/obj/item/storage/bag/ore/dropped(mob/user)
+/obj/item/storage/bag/ore/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	if(!listening_to)
 		return
@@ -285,8 +287,7 @@
 		ore.forceMove(box)
 		return TRUE
 
-	if(can_be_inserted(ore, stop_messages = TRUE))
-		handle_item_insertion(ore, prevent_warning = TRUE)
+	if(atom_storage?.attempt_insert(ore, user, override = TRUE, messages = FALSE))
 		return TRUE
 	return FALSE
 
@@ -524,9 +525,7 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 		return
 	for(var/obj/item/O in contents)
 		seedify(O, 1)
-	for(var/mob/M in range(1))
-		if(M.s_active == src)
-			close(M)
+	atom_storage?.close_all()
 
 ////////////////////////////////////////
 // MARK:	Sheet snatcher
@@ -566,54 +565,22 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 /obj/item/storage/bag/sheetsnatcher/handle_item_insertion(obj/item/inserted_item, prevent_warning = FALSE)
 	return atom_storage.attempt_insert(inserted_item, usr, override = prevent_warning, messages = !prevent_warning)
 
-/obj/item/storage/bag/sheetsnatcher/remove_from_storage(obj/item/removed_item, atom/new_location)
-	var/obj/item/stack/sheet/sheet_stack = removed_item
-	if(!istype(sheet_stack))
-		return ..() // Let parent handle non-sheets (shouldn't happen).
-
-	// Normal removal — let parent handle moving the whole stack.
+/obj/item/storage/bag/sheetsnatcher/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(!istype(gone, /obj/item/stack/sheet) || gone.loc == src)
+		return
+	var/obj/item/stack/sheet/sheet_stack = gone
 	if(sheet_stack.amount <= sheet_stack.max_amount)
-		return ..(sheet_stack, new_location)
-
-	// If the stack is larger than max_amount, we split it.
-	// Create a new stack with max_amount to be moved.
-	var/obj/item/stack/sheet/new_stack = new sheet_stack.type(new_location)
-	new_stack.amount = sheet_stack.max_amount
-	sheet_stack.amount -= sheet_stack.max_amount
-	// The original stack stays in the bag.
-	// Move the new stack to the target location.
-	if(ismob(new_location))
-		var/mob/mob = new_location
-		mob.put_in_hands(new_stack)
-	else if(isturf(new_location))
-		new_stack.forceMove(new_location)
-	// Update UI.
-	if(usr.s_active)
-		usr.s_active.show_to(usr)
-	update_icon()
-	return TRUE
-
-/obj/item/storage/bag/sheetsnatcher/orient2hud(mob/user)
-	var/adjusted_contents = length(contents)
-	var/list/datum/numbered_display/numbered_displays
-	if(display_contents_with_number)
-		numbered_displays = list()
-		adjusted_contents = 0
-		for(var/obj/item/stack/sheet/sheet_stack in contents)
-			adjusted_contents++
-			var/datum/numbered_display/display = new/datum/numbered_display(sheet_stack)
-			display.number = sheet_stack.amount
-			numbered_displays.Add(display)
-
-	var/row_num = 0
-	var/col_count = min(7, storage_slots) - 1
-	if(adjusted_contents > 7)
-		row_num = round((adjusted_contents - 1) / 7)
-
-	if(!display_contents_with_number)
-		space_orient_objs(numbered_displays)
-	else
-		standard_orient_objs(row_num, col_count, numbered_displays)
+		return
+	var/remainder = sheet_stack.amount - sheet_stack.max_amount
+	sheet_stack.amount = sheet_stack.max_amount
+	sheet_stack.update_weight()
+	sheet_stack.update_icon()
+	var/obj/item/stack/sheet/remainder_stack = new sheet_stack.type(null)
+	remainder_stack.amount = remainder
+	remainder_stack.update_weight()
+	remainder_stack.update_icon()
+	remainder_stack.forceMove(src)
 
 // Sheet Snatcher (Cyborg)
 /obj/item/storage/bag/sheetsnatcher/borg
@@ -813,7 +780,7 @@ GAME_VERB_SRC(/obj/item/storage/bag/plants/portaseeder, dissolve_contents, usr, 
 /obj/item/storage/bag/tray/cookies_tray/populate_contents()
 	for(var/i in 1 to 6)
 		var/obj/item/cookie = new cookie_type(src)
-		handle_item_insertion(cookie) // Done this way so the tray actually has the cookies visible when spawned
+		atom_storage?.attempt_insert(cookie, null, override = TRUE, messages = FALSE) // Done this way so the tray actually has the cookies visible when spawned
 
 /obj/item/storage/bag/tray/cookies_tray/sugarcookie
 	cookie_type = /obj/item/reagent_containers/food/snacks/sugarcookie

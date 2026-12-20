@@ -223,7 +223,7 @@
 	if(extend)
 		to_chat(user, span_warning("With a flick of your wrist, you extend the scythe. It's reaping time!"))
 		slot_flags = ITEM_SLOT_BACK	//won't fit on belt, but can be worn on belt when extended
-		w_class = WEIGHT_CLASS_BULKY		//won't fit in backpacks while extended
+		update_weight_class(WEIGHT_CLASS_BULKY)		//won't fit in backpacks while extended
 		force = 15		//slightly better than normal scythe damage
 		attack_verb = list("рубанул", "порезал", "скосил")
 		hitsound = 'sound/weapons/bladeslice.ogg'
@@ -232,7 +232,7 @@
 	else
 		to_chat(user, span_notice("You collapse the scythe, folding it away for easy storage."))
 		slot_flags = ITEM_SLOT_BELT	//can be worn on belt again, but no longer makes sense to wear on the back
-		w_class = WEIGHT_CLASS_SMALL
+		update_weight_class(WEIGHT_CLASS_SMALL)
 		force = 3
 		attack_verb = list("ударил", "ткнул")
 		hitsound = SFX_SWING_HIT

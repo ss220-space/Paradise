@@ -63,8 +63,8 @@
 		update_icon()
 		if(locked)
 			to_chat(user, span_warning("Вы запираете [declent_ru(ACCUSATIVE)]!"))
-			if(user.s_active == src)
-				user.s_active.close(user)
+			if(atom_storage && user.active_storage == atom_storage)
+				atom_storage.hide_contents(user)
 		else
 			to_chat(user, span_warning("Вы отпираете [declent_ru(ACCUSATIVE)]!"))
 			origin_tech = null //wipe out any origin tech if it's unlocked in any way so you can't double-dip tech levels at R&D.
@@ -82,25 +82,12 @@
 
 	return ..()
 
-/obj/item/storage/lockbox/dump_storage(mob/user, obj/item/storage/target)
-	if(locked)
-		user?.balloon_alert(user, "заперто")
-		return
-	return ..()
-
 /obj/item/storage/lockbox/show_to(mob/user)
 	if(locked)
 		to_chat(user, span_warning("Заперто!"))
 	else
 		..()
 	return
-
-/obj/item/storage/lockbox/can_be_inserted(obj/item/W, stop_messages = 0)
-	if(!locked)
-		return ..()
-	if(!stop_messages)
-		to_chat(usr, span_notice("[DECLENT_RU_CAP(src, NOMINATIVE)] заперт[GEND_A_O_Y(src)]!"))
-	return FALSE
 
 /obj/item/storage/lockbox/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()

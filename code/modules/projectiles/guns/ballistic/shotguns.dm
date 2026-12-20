@@ -116,7 +116,7 @@
 
 /obj/item/gun/projectile/shotgun/riot/proc/post_sawoff()
 	desc = initial(desc) + " [sawn_desc]"
-	w_class = WEIGHT_CLASS_NORMAL
+	update_weight_class(WEIGHT_CLASS_NORMAL)
 	weapon_weight = WEAPON_MEDIUM
 	current_skin = icon_state + "-short"
 	item_state = item_state + "-short"		//phil235 is it different with different skin?
@@ -183,7 +183,7 @@
 
 /obj/item/gun/projectile/shotgun/riot/proc/post_unsaw()
 	desc = initial(desc)
-	w_class = initial(w_class)
+	update_weight_class(initial(w_class))
 	weapon_weight = initial(weapon_weight)
 	current_skin = "riotshotgun"
 	item_state = initial(item_state)
@@ -457,11 +457,11 @@
 /obj/item/gun/projectile/automatic/shotgun/bulldog/update_weight()
 	if(magazine)
 		if(istype(magazine, /obj/item/ammo_box/magazine/m12g/XtrLrg))
-			w_class = WEIGHT_CLASS_BULKY
+			update_weight_class(WEIGHT_CLASS_BULKY)
 		else
-			w_class = WEIGHT_CLASS_NORMAL
+			update_weight_class(WEIGHT_CLASS_NORMAL)
 	else
-		w_class = WEIGHT_CLASS_NORMAL
+		update_weight_class(WEIGHT_CLASS_NORMAL)
 
 /obj/item/gun/projectile/automatic/shotgun/bulldog/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/ammo_box/magazine/m12g/XtrLrg) && isstorage(loc))	// To prevent inventory exploits

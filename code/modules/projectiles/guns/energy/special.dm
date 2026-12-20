@@ -382,7 +382,7 @@
 	if(prob(100 / severity) && overloaded)
 		discharge()
 
-/obj/item/gun/energy/plasma_pistol/dropped(mob/user)
+/obj/item/gun/energy/plasma_pistol/dropped(mob/user, slot, silent = FALSE)
 	. = ..()
 	charge_failure = TRUE
 	if(overloaded)

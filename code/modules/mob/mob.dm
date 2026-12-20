@@ -5,8 +5,6 @@
 	remove_from_alive_mob_list()
 	remove_from_dead_mob_list()
 	focus = null
-	if(s_active)
-		s_active.close(src)
 	if(active_storage)
 		active_storage.hide_contents(src)
 	for(var/mob/dead/observer/observe in orbiters)
