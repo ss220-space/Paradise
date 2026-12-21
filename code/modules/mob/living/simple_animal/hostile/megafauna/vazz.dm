@@ -1028,7 +1028,7 @@ Difficulty: Insane
 	crusher_loot = list(/obj/structure/closet/crate/necropolis/vazz/crusher)
 	loot = list(/obj/structure/closet/crate/necropolis/vazz)
 	enraged_loot = /obj/item/disk/fauna_research/vazz
-	enraged_unique_loot = list(/obj/item/melee/spellblade/other/random, /obj/item/gun/projectile/shotgun/automatic/colossus)
+	enraged_unique_loot = /obj/item/crusher_trophy/unstable_redspace_crystal
 	light_color = "#A5603A"
 	speak_emote = list("говорит")
 	tts_seed = "Wrathion_Deathwing"

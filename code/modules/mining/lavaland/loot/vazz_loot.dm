@@ -32,4 +32,5 @@
 
 /obj/structure/closet/crate/necropolis/vazz/crusher/Initialize(mapload)
 	. = ..()
-	new /obj/item/crusher_trophy/unstable_redspace_crystal(src)
+	new /obj/item/melee/spellblade/other/random(src)
+	new /obj/item/gun/projectile/shotgun/automatic/colossus(src)
