@@ -106,6 +106,16 @@
 	desc = "Небольшой колышек из дерева, способный удержать на себе кабель и какое-нибудь взрывное устройство."
 	icon_state = "tripwire_base_wood"
 
+/obj/item/tripwire/wood/get_ru_names()
+	return alist(
+		NOMINATIVE = "деревянная растяжка",
+		GENITIVE = "деревянной растяжки",
+		DATIVE = "деревянной растяжке",
+		ACCUSATIVE = "деревянную растяжку",
+		INSTRUMENTAL = "деревянной растяжкой",
+		PREPOSITIONAL = "деревянной растяжке",
+	)
+
 /obj/item/tripwire/Destroy()
 	if(is_active)
 		break_wire()
@@ -290,7 +300,7 @@
 
 	var/wire_color = custom_color
 	if(!wire_color && cable_thing)
-		wire_color = istype(cable_thing, /obj/item/stack/sheet/sinew) ? "#8B6C47" : cable_thing.color
+		wire_color = istype(cable_thing, /obj/item/stack/sheet/sinew) ? COLOR_DARK_MODERATE_ORANGE : cable_thing.color
 	if(!wire_color)
 		wire_color = COLOR_RED
 
@@ -380,6 +390,12 @@
 
 	. += payload_appearance
 
+/**
+ * Anchors the tripwire base to a wall in the specified cardinal direction without player interaction.
+ *
+ * Arguments:
+ * * target_wall_dir - Cardinal direction pointing into the supporting wall.
+ */
 /obj/item/tripwire/proc/anchor_to_direction(target_wall_dir)
 	anchored = TRUE
 	anchored_to_wall = TRUE
@@ -388,6 +404,14 @@
 	apply_wall_offset()
 	update_appearance(UPDATE_OVERLAYS | UPDATE_ICON_STATE)
 
+/**
+ * Directly attaches a compatible payload item to this tripwire base without player interaction.
+ *
+ * Arguments:
+ * * item - Item to attach (must have TRAIT_CAN_ATTACH_TO_TRIPWIRE).
+ *
+ * Returns TRUE if the payload was successfully attached, FALSE otherwise.
+ */
 /obj/item/tripwire/proc/attach_payload_direct(obj/item/item)
 	if(!item || attached_item || (linked_to && linked_to.attached_item))
 		return FALSE

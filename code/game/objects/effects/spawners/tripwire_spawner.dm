@@ -1,4 +1,17 @@
 // MARK: Tripwire map spawner
+
+/**
+ * Creates a complete tripwire trap between two turfs and optionally attaches a payload.
+ *
+ * Arguments:
+ * * start_turf - Turf where the primary tripwire base and payload are placed.
+ * * wire_dir - Cardinal direction the wire extends toward from start_turf.
+ * * tripwire_length - Total wire length in turfs, including both bases (minimum 1).
+ * * base_type - Typepath of the tripwire base to spawn.
+ * * wire_color - Color applied to the spawned wire segments.
+ * * preset_payload_type - Optional item typepath spawned and attached if no valid item is already on start_turf.
+ * * check_obstacles - If TRUE, stops extending the wire when encountering a dense turf.
+ */
 /proc/create_tripwire_trap(turf/start_turf, wire_dir = SOUTH, tripwire_length = 3, base_type = /obj/item/tripwire, wire_color = COLOR_RED, preset_payload_type = null, check_obstacles = TRUE)
 	if(!start_turf)
 		return
@@ -24,8 +37,10 @@
 			payload = candidate
 			break
 
+	var/spawned_new = FALSE
 	if(!payload && ispath(preset_payload_type, /obj/item))
 		payload = new preset_payload_type(start_turf)
+		spawned_new = TRUE
 
 	// wall_dir points into the supporting wall, so the starting base faces away from the wire direction.
 	var/obj/item/tripwire/first_base = new base_type(start_turf)
@@ -34,8 +49,8 @@
 	var/obj/item/tripwire/second_base = new base_type(end_turf)
 	second_base.anchor_to_direction(wire_dir)
 
-	if(payload)
-		first_base.attach_payload_direct(payload)
+	if(payload && !first_base.attach_payload_direct(payload) && spawned_new)
+		qdel(payload)
 
 	first_base.connect_to(second_base, null, wire_color)
 
@@ -43,11 +58,12 @@
 	name = "tripwire spawner"
 	icon = 'icons/obj/tripwire.dmi'
 	icon_state = "tripwire_spawner"
-	dir = SOUTH
 
 	/// Total wire length in turfs, including both anchor turfs (minimum 1).
 	var/tripwire_length = 3
+	/// Typepath of the tripwire base spawned by this spawner.
 	var/base_type = /obj/item/tripwire
+	/// Color applied to the spawned wire segments.
 	var/wire_color = COLOR_RED
 	/// Fallback payload path if no valid item is placed on the spawner's turf in the map editor.
 	var/preset_payload_type = null
@@ -76,10 +92,12 @@
 	name = "lavaland tripwire spawner"
 	icon_state = "tripwire_spawner_wood"
 	base_type = /obj/item/tripwire/wood
-	wire_color = "#8B6C47"
-	tripwire_length = 3
+	wire_color = COLOR_DARK_MODERATE_ORANGE
+	/// Minimum randomized wire length in turfs.
 	var/min_length = 1
+	/// Maximum randomized wire length in turfs.
 	var/max_length = 3
+	/// If TRUE, tests cardinal directions in random order instead of using the spawner's fixed dir.
 	var/randomize_dir = TRUE
 	/// Weighted pool of payloads used if no item is placed on the turf and preset_payload_type is null.
 	var/static/list/random_payload_pool = list(
@@ -92,6 +110,15 @@
 		/obj/item/grenade/chem_grenade/napalm_trap = 15,
 	)
 
+/**
+ * Checks whether a straight line of turfs from src is free of dense turfs and dense objects.
+ *
+ * Arguments:
+ * * check_dir - Cardinal direction to check.
+ * * target_length - Total length in turfs to validate, including the starting turf.
+ *
+ * Returns TRUE if the entire path is unobstructed, FALSE otherwise.
+ */
 /obj/effect/spawner/tripwire/lavaland/proc/is_dir_clear(check_dir, target_length)
 	var/turf/iter_turf = get_turf(src)
 	if(!iter_turf)
@@ -118,7 +145,7 @@
 	var/rock_neighbors = 0
 	for(var/cardinal_dir in GLOB.cardinal)
 		var/turf/neighbor = get_step(start_turf, cardinal_dir)
-		if(!neighbor || istype(neighbor, /turf/simulated/mineral))
+		if(!neighbor || ismineralturf(neighbor))
 			rock_neighbors++
 
 	// If wedged into a mountain or wall notch, seal the 1x1 turf back into volcanic rock.
@@ -190,7 +217,7 @@ ADMIN_VERB(spawn_tripwire_trap, R_EVENT, "Создать растяжку", "С�
 		"Жёлтый" = COLOR_YELLOW,
 		"Зелёный" = COLOR_GREEN,
 		"Синий" = COLOR_BLUE,
-		"Жила (коричневый)" = "#8B6C47",
+		"Жила (коричневый)" = COLOR_DARK_MODERATE_ORANGE,
 		"Свой цвет (палитра)" = "CUSTOM",
 	)
 	var/chosen_color_name = tgui_input_list(user, "Цвет провода:", "Создание растяжки", colors)
@@ -210,14 +237,17 @@ ADMIN_VERB(spawn_tripwire_trap, R_EVENT, "Создать растяжку", "С�
 		"Зажигательная граната (/obj/item/grenade/chem_grenade/incendiary)" = /obj/item/grenade/chem_grenade/incendiary,
 		"Напалмовая граната (/obj/item/grenade/chem_grenade/napalm_trap)" = /obj/item/grenade/chem_grenade/napalm_trap,
 		"Самодельная бомба (/obj/item/grenade/iedcasing/filled)" = /obj/item/grenade/iedcasing/filled,
-		"Указать свой путь..." = "CUSTOM_PATH",
 	)
+	if(check_rights(R_SPAWN, FALSE, user.mob))
+		payload_options["Указать свой путь..."] = "CUSTOM_PATH"
 	var/chosen_payload_name = tgui_input_list(user, "Выберите снаряд:", "Создание растяжки", payload_options)
 	if(!chosen_payload_name)
 		return
 
 	var/final_payload_path = payload_options[chosen_payload_name]
 	if(final_payload_path == "CUSTOM_PATH")
+		if(!check_rights(R_SPAWN, TRUE, user.mob))
+			return
 		var/raw_path = tgui_input_text(user, "Введите точный путь предмета (с TRAIT_CAN_ATTACH_TO_TRIPWIRE):", "Путь снаряда", "/obj/item/grenade/")
 		if(!raw_path)
 			return

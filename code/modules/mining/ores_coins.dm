@@ -517,6 +517,12 @@ GLOBAL_LIST_INIT(sand_recipes, list(\
 	if(!QDELETED(src))
 		qdel(src)
 
+/**
+ * Executes the gibtonite explosion based on its quality once the detonation timer expires.
+ *
+ * Arguments:
+ * * notify_admins - Whether the explosion should be logged to administrators.
+ */
 /obj/item/twohanded/required/gibtonite/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
 	var/turf/turf = get_turf(base)
 	forceMove(turf)

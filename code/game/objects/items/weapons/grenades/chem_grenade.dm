@@ -693,7 +693,7 @@
 	var/obj/item/reagent_containers/cup/beaker/B1 = new(src)
 	var/obj/item/reagent_containers/cup/beaker/B2 = new(src)
 
-	// Ignition catalyst (1u Aluminium + 1u Phoron + 1u Sulfuric acid)
+	// Ignition catalyst
 	B1.reagents.add_reagent(/datum/reagent/aluminum, 1)
 	B1.reagents.add_reagent(/datum/reagent/toxin/phoron, 1)
 	B2.reagents.add_reagent(/datum/reagent/acid, 1)
@@ -719,6 +719,7 @@
 	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
 	return ..()
 
+/// Listening COMSIG_MOVABLE_MOVED some time after initilialization and arming grenade if someone or something move grenade. Dont steal powerfull grenades!
 /obj/item/grenade/chem_grenade/napalm_trap/proc/on_stolen_or_moved(datum/source, atom/old_loc, dir, forced)
 	SIGNAL_HANDLER
 	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
@@ -731,4 +732,4 @@
 	base.attached_item = null
 	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
 	if(!active)
-		arm_grenade(null, delayoverride = 0.4 SECONDS, msg = FALSE)
+		arm_grenade(null, delayoverride = 0.4 SECONDS, msg = FALSE, notice_admins = FALSE)

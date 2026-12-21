@@ -321,11 +321,7 @@
 /datum/map_template/ruin/lavaland/tripwire_trap
 	name = "Lavaland Tripwire Trap"
 	id = "lavaland-tripwire-trap"
-	description = "A makeshift tripwire trap hidden in the volcanic caverns."
+	description = "Самодельная растяжка, установленная посреди пустошей."
 	suffix = "lavaland_surface_tripwire_trap.dmm"
-	cost = 0
-	allow_duplicates = TRUE
 	placement_weight = 4
-	can_found = FALSE
-	terrain_padding = 0
 	enclosed_for_terrain = FALSE
