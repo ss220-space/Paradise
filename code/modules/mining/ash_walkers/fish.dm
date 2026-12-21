@@ -354,6 +354,10 @@ GLOBAL_LIST_INIT(shore_fish, subtypesof(/obj/item/lavaland_fish/shoreline))
 		/obj/item/lavaland_dye/amber = 1,
 	)
 
+/obj/item/lavaland_fish/deep_water/sulfuric_tramp/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_CAN_ATTACH_TO_TRIPWIRE, INNATE_TRAIT)
+
 /obj/item/lavaland_fish/deep_water/sulfuric_tramp/get_ru_names()
 	return alist(
 		NOMINATIVE = "сернистый странник",
@@ -372,3 +376,11 @@ GLOBAL_LIST_INIT(shore_fish, subtypesof(/obj/item/lavaland_fish/shoreline))
 	var/datum/effect_system/fluid_spread/smoke/chem/smoke = new
 	smoke.set_up(range = 2, carry = reagents_list, location = location)
 	smoke.start()
+
+/obj/item/lavaland_fish/deep_water/sulfuric_tramp/on_tripwire_trigger(obj/item/tripwire/base, mob/user)
+	forceMove(base.loc)
+	base.attached_item = null
+	base.UnregisterSignal(base, COMSIG_TRIPWIRE_TRIGGERED)
+	base.update_appearance(UPDATE_OVERLAYS)
+	check_special_harvest()
+	qdel(src)

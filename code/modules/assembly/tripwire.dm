@@ -101,6 +101,11 @@
 		PREPOSITIONAL = "растяжке",
 	)
 
+/obj/item/tripwire/wood
+	name = "wooden tripwire base"
+	desc = "Небольшой колышек из дерева, способный удержать на себе кабель и какое-нибудь взрывное устройство."
+	icon_state = "tripwire_base_wood"
+
 /obj/item/tripwire/Destroy()
 	if(is_active)
 		break_wire()
@@ -123,8 +128,6 @@
 
 	unanchor_base()
 	return ..()
-
-/obj/item/tripwire/two_for_craft
 
 /obj/item/tripwire/two_for_craft/Initialize(mapload)
 	. = ..()
@@ -195,7 +198,7 @@
 	if(ATTACK_CHAIN_CANCEL_CHECK(.))
 		return .
 
-	if(iscoil(I))
+	if(iscoil(I) || istype(I, /obj/item/stack/sheet/sinew))
 		if(setup_wire(I, user))
 			return . | ATTACK_CHAIN_BLOCKED_ALL
 
@@ -244,7 +247,7 @@
 
 	return best_target
 
-/obj/item/tripwire/proc/setup_wire(obj/item/stack/cable_coil/cable, mob/user)
+/obj/item/tripwire/proc/setup_wire(obj/item/stack/cable_thing, mob/user)
 	if(is_active)
 		to_chat(user, span_warning("Провод уже натянут!"))
 		return
@@ -255,20 +258,20 @@
 		return
 
 	var/needed_cable = max(get_dist(src, target_base) + 1, 1)
-	if(cable.amount < needed_cable)
+	if(cable_thing.amount < needed_cable)
 		to_chat(user, span_warning("Вам нужен кабель длиной [needed_cable] для такой дистанции!"))
 		return
 
 	to_chat(user, span_notice("Вы начинаете протягивать кабель к [target_base.declent_ru(DATIVE)]..."))
 	var/initial_target_loc = target_base.loc
 
-	if(!cable.use_tool(src, user, 3 SECONDS, volume = 50))
+	if(!cable_thing.use_tool(src, user, 3 SECONDS, volume = 50))
 		return
 
-	if(QDELETED(target_base) || target_base.loc != initial_target_loc || z != target_base.z || is_active || target_base.is_active || QDELETED(cable) || cable.amount < needed_cable)
+	if(QDELETED(target_base) || target_base.loc != initial_target_loc || z != target_base.z || is_active || target_base.is_active || QDELETED(cable_thing) || cable_thing.amount < needed_cable)
 		return
 
-	if(!connect_to(target_base, cable))
+	if(!connect_to(target_base, cable_thing))
 		return
 
 	if(user.mind)
@@ -277,15 +280,21 @@
 		target_base.creator_mind = mind_weakref
 
 	to_chat(user, span_notice("Вы успешно натянули провод между растяжками."))
-	cable.use(needed_cable)
+	cable_thing.use(needed_cable)
 
-/obj/item/tripwire/proc/connect_to(obj/item/tripwire/target, obj/item/stack/cable_coil/cable)
+/obj/item/tripwire/proc/connect_to(obj/item/tripwire/target, obj/item/stack/cable_thing, custom_color = null)
 	linked_to = target
 	is_active = TRUE
 	target.linked_to = src
 	target.is_active = TRUE
 
-	draw_wire(target, cable.color)
+	var/wire_color = custom_color
+	if(!wire_color && cable_thing)
+		wire_color = istype(cable_thing, /obj/item/stack/sheet/sinew) ? "#8B6C47" : cable_thing.color
+	if(!wire_color)
+		wire_color = COLOR_RED
+
+	draw_wire(target, wire_color)
 	update_appearance(UPDATE_OVERLAYS | UPDATE_ICON_STATE)
 	target.update_appearance(UPDATE_OVERLAYS | UPDATE_ICON_STATE)
 
@@ -359,13 +368,37 @@
 	if(!attached_item)
 		return
 
-	var/mutable_appearance/mutable_appearance = mutable_appearance(attached_item.icon, attached_item.icon_state)
+	var/mutable_appearance/payload_appearance = new(attached_item)
+	payload_appearance.layer = FLOAT_LAYER
+	payload_appearance.plane = FLOAT_PLANE
+
 	var/matrix/matrix = matrix()
 	matrix.Scale(0.8, 0.8)
 	matrix.Turn(180)
 	matrix.Translate(0, 8)
-	mutable_appearance.transform = matrix
-	. += mutable_appearance
+	payload_appearance.transform = matrix
+
+	. += payload_appearance
+
+/obj/item/tripwire/proc/anchor_to_direction(target_wall_dir)
+	anchored = TRUE
+	anchored_to_wall = TRUE
+	wall_dir = target_wall_dir
+	setDir(wall_dir)
+	apply_wall_offset()
+	update_appearance(UPDATE_OVERLAYS | UPDATE_ICON_STATE)
+
+/obj/item/tripwire/proc/attach_payload_direct(obj/item/item)
+	if(!item || attached_item || (linked_to && linked_to.attached_item))
+		return FALSE
+	if(!can_be_used_on_tripwire(item))
+		return FALSE
+
+	item.forceMove(src)
+	attached_item = item
+	RegisterSignal(src, COMSIG_TRIPWIRE_TRIGGERED, PROC_REF(on_payload_activate), override = TRUE)
+	update_appearance(UPDATE_OVERLAYS | UPDATE_ICON_STATE)
+	return TRUE
 
 ////////////////////////////////////////
 // MARK:	Tripwire Dismantling

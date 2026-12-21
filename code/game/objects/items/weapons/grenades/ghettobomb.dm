@@ -68,6 +68,15 @@
 	. = ..()
 	. += span_warning("You can't tell when it will explode!")
 
+/obj/item/grenade/iedcasing/filled
+	name = "assembled improvised firebomb"
+
+/obj/item/grenade/iedcasing/filled/Initialize(mapload)
+	. = ..()
+	var/can_type = pick(subtypesof(/obj/item/reagent_containers/cup/soda_cans))
+	var/obj/item/reagent_containers/cup/soda_cans/can = new can_type(src)
+	CheckParts(list(can))
+
 /obj/item/grenade/iedsatchel
 	name = "plastic explosive"
 	desc = "Used to put holes in specific areas without too much extra hole."
