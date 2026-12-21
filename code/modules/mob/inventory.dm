@@ -614,6 +614,9 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 			to_chat(src, span_warning("Неведомая сила не позволяет Вам снять [I.name]."))
 		return FALSE
 
+	if(!force && !I.can_mob_unequip(src))
+		return FALSE
+
 	// Checking clothing obscuration
 	if(!force && (get_slot_by_item(I) & check_obscured_slots()))
 		if(!silent)

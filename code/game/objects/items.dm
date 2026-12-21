@@ -592,6 +592,9 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 		return FALSE
 
 	if(loc == user)
+		if(!can_mob_unequip(user))
+			return FALSE
+
 		if(!allow_attack_hand_drop(user))
 			return FALSE
 
@@ -896,7 +899,7 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 		return FALSE
 
 	//If storage is active - insert there
-	if(user.active_storage && user.active_storage.attempt_insert(src, user, messages = FALSE))
+	if(user.active_storage && user.active_storage.attempt_insert(src, user, messages = !silent))
 		return TRUE
 
 	//Checking for storage item in offhand, then belt, then backpack
@@ -909,11 +912,11 @@ GLOBAL_LIST_EMPTY(onmob_sheets_by_type)
 	for(var/obj/item/storage/container in possible)
 		if(!container)
 			continue
-		if(container.atom_storage?.attempt_insert(src, user, messages = FALSE))
+		if(container.atom_storage?.attempt_insert(src, user, messages = !silent))
 			return TRUE
 
 	for(var/obj/item/mod/control/control in possible)
-		if(control.bag?.atom_storage?.attempt_insert(src, user, messages = FALSE))
+		if(control.bag?.atom_storage?.attempt_insert(src, user, messages = !silent))
 			return TRUE
 
 	if(drop_on_fail)

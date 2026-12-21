@@ -112,6 +112,7 @@
 	new_core?.install(src)
 	update_speed()
 	RegisterSignal(src, COMSIG_ATOM_EXITED, PROC_REF(on_exit))
+	RegisterSignal(src, COMSIG_MOUSEDROP_ONTO, PROC_REF(on_mousedrop_onto))
 	for(var/obj/item/mod/module/module as anything in theme.inbuilt_modules)
 		module = new module(src)
 		install(module)
@@ -193,6 +194,13 @@
 		return
 	clean_up()
 
+/obj/item/mod/control/proc/on_mousedrop_onto(datum/source, atom/over_object, mob/user)
+	SIGNAL_HANDLER
+
+	if(istype(over_object, /atom/movable/screen/inventory/hand) && !can_mob_unequip(user))
+		return COMPONENT_CANCEL_MOUSEDROP_ONTO
+	return NONE
+
 /obj/item/mod/control/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
 	if(!iscarbon(user) || !over_object || ismecha(user.loc))
 		return
@@ -201,11 +209,8 @@
 	playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 
 	if(istype(over_object, /atom/movable/screen/inventory/hand))
-		for(var/obj/item/part as anything in get_parts())
-			if(part.loc != src)
-				balloon_alert(wearer, "сверните костюм!")
-				playsound(src, 'sound/machines/scanbuzz.ogg', 25, FALSE, SILENCED_SOUND_EXTRARANGE)
-				return
+		if(!can_mob_unequip(user))
+			return
 
 		if(carbon_mob.temporarily_remove_item_from_inventory(src, silent = TRUE))
 			carbon_mob.put_in_any_hand_if_possible(src, TRUE)
@@ -364,7 +369,9 @@
 		return ..()
 	if(bag && istype(attacking_item))
 		bag.forceMove(user)
-		bag.attackby(attacking_item, user, params)
+		var/bag_result = bag.attackby(attacking_item, user, params)
+		if(ATTACK_CHAIN_CANCEL_CHECK(bag_result) || (bag_result & ATTACK_CHAIN_NO_AFTERATTACK))
+			return bag_result
 
 	return ..()
 

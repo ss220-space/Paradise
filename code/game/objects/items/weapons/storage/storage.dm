@@ -341,6 +341,37 @@
 		CHECK_TICK
 	return ..()
 
+/// Returns examine lines describing how full this storage item is.
+/obj/item/storage/proc/storage_fullness_examine(mob/user)
+	. = list()
+	if(!in_range(user, src))
+		return
+
+	var/space_used = 0
+	var/max_space = 0
+	if(!QDELETED(atom_storage) && atom_storage.max_total_storage > 0)
+		space_used = atom_storage.get_total_weight()
+		max_space = atom_storage.max_total_storage
+	else
+		for(var/obj/item/contained_item as anything in contents)
+			space_used += contained_item.w_class
+		max_space = max_combined_w_class
+
+	if(space_used <= 0)
+		. += span_boldnotice("Пусто.")
+		return
+	if(max_space <= 0)
+		. += span_boldnotice("Заполнено.")
+		return
+	if(space_used <= max_space * 0.6)
+		. += span_boldnotice("Место начинает заканчиваться.")
+	else if(space_used <= max_space * 0.8)
+		. += span_boldnotice("Близится к заполнению.")
+	else if(space_used < max_space)
+		. += span_boldnotice("Почти заполнено.")
+	else
+		. += span_boldnotice("Заполнено.")
+
 /obj/item/storage/proc/can_items_stack(obj/item/item_1, obj/item/item_2)
 	if(!item_1 || !item_2)
 		return

@@ -37,21 +37,8 @@
 		playsound(loc, SFX_RUSTLE, 50, TRUE, -5)
 
 /obj/item/storage/backpack/examine(mob/user)
-	var/space_used = 0
 	. = ..()
-	if(in_range(user, src))
-		for(var/obj/item/I in contents)
-			space_used += I.w_class
-		if(!space_used)
-			. += span_boldnotice("Пусто.")
-		else if(space_used <= max_combined_w_class*0.6)
-			. += span_boldnotice("Место начинает заканчиваться.")
-		else if(space_used <= max_combined_w_class*0.8)
-			. += span_boldnotice("Близится к заполнению.")
-		else if(space_used < max_combined_w_class)
-			. += span_boldnotice("Почти заполнено.")
-		else
-			. += span_boldnotice("Заполнено.")
+	. += storage_fullness_examine(user)
 
 /*
  * Backpack Types
