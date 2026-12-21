@@ -82,13 +82,14 @@
 	var/max_length = 3
 	var/randomize_dir = TRUE
 	/// Weighted pool of payloads used if no item is placed on the turf and preset_payload_type is null.
-	var/list/random_payload_pool = list(
+	var/static/list/random_payload_pool = list(
 		/obj/item/grenade/flashbang = 25,
 		/obj/item/grenade/smokebomb = 25,
 		/obj/item/lavaland_fish/deep_water/sulfuric_tramp = 15,
 		/obj/item/flash = 10,
 		/obj/item/camera = 5,
 		/obj/item/grenade/iedcasing/filled = 20,
+		/obj/item/grenade/chem_grenade/napalm_trap = 15,
 	)
 
 /obj/effect/spawner/tripwire/lavaland/proc/is_dir_clear(check_dir, target_length)
@@ -207,6 +208,8 @@ ADMIN_VERB(spawn_tripwire_trap, R_EVENT, "Создать растяжку", "С�
 		"Осколочная граната (/obj/item/grenade/frag)" = /obj/item/grenade/frag,
 		"Светошумовая граната (/obj/item/grenade/flashbang)" = /obj/item/grenade/flashbang,
 		"Зажигательная граната (/obj/item/grenade/chem_grenade/incendiary)" = /obj/item/grenade/chem_grenade/incendiary,
+		"Напалмовая граната (/obj/item/grenade/chem_grenade/napalm_trap)" = /obj/item/grenade/chem_grenade/napalm_trap,
+		"Самодельная бомба (/obj/item/grenade/iedcasing/filled)" = /obj/item/grenade/iedcasing/filled,
 		"Указать свой путь..." = "CUSTOM_PATH",
 	)
 	var/chosen_payload_name = tgui_input_list(user, "Выберите снаряд:", "Создание растяжки", payload_options)
