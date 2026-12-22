@@ -56,6 +56,8 @@ GLOBAL_LIST_INIT(ai_verbs_default, list(
 	var/obj/machinery/camera/current = null
 	/// Associative list of weakrefs to cameras in range of the AI eye, used for the red indicator light
 	var/list/datum/weakref/watched_cameras = list()
+	/// TRUE while `watched_cameras` holds a full rebuild made while the AI could watch; FALSE once it is cleared
+	var/watched_cameras_synced = FALSE
 	var/list/connected_robots = list()
 	var/aiRestorePowerRoutine = POWER_RESTORATION_OFF
 	//var/list/laws = list()
@@ -799,20 +801,37 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, botcall, "Диспетчер роб�
 
 	return TRUE
 
+/// Returns TRUE if the AI looks through its eye, so the cameras supplying that view count as watched.
+/mob/living/silicon/ai/proc/can_watch_cameras()
+	return stat != DEAD && looks_through_eye()
+
+/// Returns TRUE if the AI's client views through its eye rather than a camera or another object.
+/mob/living/silicon/ai/proc/looks_through_eye()
+	return client && client.eye == eyeobj
+
 /mob/living/silicon/ai/proc/update_watched_cameras()
-	if(stat == DEAD || !client || client.eye != eyeobj)
+	if(!can_watch_cameras())
 		clear_watched_cameras()
 		return
 
 	sync_camera_watchers(src, watched_cameras, GLOB.cameranet.get_cameras_in_view(eyeobj, AI_CAMERA_WATCH_RANGE))
+	watched_cameras_synced = TRUE
 
 /mob/living/silicon/ai/proc/clear_watched_cameras()
 	sync_camera_watchers(src, watched_cameras, list())
+	watched_cameras_synced = FALSE
 
-/// Refreshes the watched cameras when one is added to, removed from or moved within the cameranet.
+/// Refreshes the watched cameras when a camera near the eye, or one already watched, is added to, removed from or moved within the cameranet.
 /mob/living/silicon/ai/proc/on_cameranet_camera_update(datum/source, obj/machinery/camera/camera)
 	SIGNAL_HANDLER
 
+	if(!can_watch_cameras())
+		if(watched_cameras_synced)
+			clear_watched_cameras()
+		return
+	// Logging in or getting the view back moves no eye, so the first camera change after it rebuilds the list.
+	if(watched_cameras_synced && !GLOB.cameranet.camera_change_reaches_eye(camera, eyeobj, watched_cameras))
+		return
 	update_watched_cameras()
 
 //Replaces /mob/living/silicon/ai/verb/change_network() in ai.dm & camera.dm
@@ -898,7 +917,7 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, ai_hologram_change, "Сменить 
 	if(check_unable())
 		return
 	if(!custom_hologram) //Check to see if custom sprite time, checking the appopriate file to change a var
-		var/file = file2text("config/custom_sprites.txt")
+		var/file = file2text(config_file_path("custom_sprites.txt"))
 		var/lines = splittext(file, "\n")
 
 		for(var/line in lines)

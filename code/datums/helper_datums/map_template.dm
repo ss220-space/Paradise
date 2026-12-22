@@ -125,6 +125,19 @@
 	preloadBridgeTemplates()
 
 /**
+ * Returns the map paths banned by `spaceRuinBlacklist.txt` and `lavaRuinBlacklist.txt` in `directory`, or their `.local.txt` copies;
+ * an empty list when both are empty or missing.
+ *
+ * Arguments:
+ * * directory - the config folder; defaults to `config.directory`
+ */
+/proc/load_ruin_blacklist(directory)
+	var/list/banned = list()
+	banned += generateMapList(config_file_path("spaceRuinBlacklist.txt", directory)) || list()
+	banned += generateMapList(config_file_path("lavaRuinBlacklist.txt", directory)) || list()
+	return banned
+
+/**
  * Creates the ruin templates and registers them in the global template lists.
  *
  * Arguments:
@@ -133,12 +146,7 @@
  */
 /proc/preloadRuinTemplates(load_lava = TRUE, load_space = TRUE)
 	// Still supporting bans by filename
-	var/list/banned
-	if(fexists("config/spaceRuinBlacklist.txt"))
-		banned = generateMapList("config/spaceRuinBlacklist.txt")
-	else
-		banned = generateMapList("config/example/spaceRuinBlacklist.txt")
-	banned += generateMapList("config/lavaRuinBlacklist.txt")
+	var/list/banned = load_ruin_blacklist()
 
 	for(var/item in valid_subtypesof(/datum/map_template/ruin))
 		var/datum/map_template/ruin/ruin_type = item

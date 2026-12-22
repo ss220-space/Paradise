@@ -43,7 +43,7 @@
 
 /datum/dna2/record/proc/copy()
 	var/datum/dna2/record/newrecord = new /datum/dna2/record
-	newrecord.dna = dna.Clone()
+	newrecord.dna = dna.Clone(share_species = TRUE)
 	newrecord.types = types
 	newrecord.name = name
 	newrecord.mind = mind
@@ -692,7 +692,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 					if(connected.occupant && connected.occupant.dna)
 						var/datum/dna2/record/databuf = new
 						databuf.types = DNA2_BUF_UI // DNA2_BUF_UE
-						databuf.dna = connected.occupant.dna.Clone()
+						databuf.dna = connected.occupant.dna.Clone(share_species = TRUE)
 						if(ishuman(connected.occupant))
 							databuf.dna.real_name=connected.occupant.name
 						databuf.name = "Уникальные Идентификаторы"
@@ -701,7 +701,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 					if(connected.occupant && connected.occupant.dna)
 						var/datum/dna2/record/databuf = new
 						databuf.types = DNA2_BUF_UI|DNA2_BUF_UE
-						databuf.dna = connected.occupant.dna.Clone()
+						databuf.dna = connected.occupant.dna.Clone(share_species = TRUE)
 						if(ishuman(connected.occupant))
 							databuf.dna.real_name=connected.occupant.dna.real_name
 						databuf.name = "Уникальные Идентификаторы + Уникальные Ферменты"
@@ -710,7 +710,7 @@ GAME_VERB_SRC(/obj/machinery/dna_scannernew, eject, oview(1), "Извлечь с
 					if(connected.occupant && connected.occupant.dna)
 						var/datum/dna2/record/databuf = new
 						databuf.types = DNA2_BUF_SE
-						databuf.dna = connected.occupant.dna.Clone()
+						databuf.dna = connected.occupant.dna.Clone(share_species = TRUE)
 						if(ishuman(connected.occupant))
 							databuf.dna.real_name = connected.occupant.dna.real_name
 						databuf.name = "Структурные Ферменты"
