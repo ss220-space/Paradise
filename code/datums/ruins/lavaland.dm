@@ -324,4 +324,3 @@
 	description = "Самодельная растяжка, установленная посреди пустошей."
 	suffix = "lavaland_surface_tripwire_trap.dmm"
 	placement_weight = 4
-	enclosed_for_terrain = FALSE
