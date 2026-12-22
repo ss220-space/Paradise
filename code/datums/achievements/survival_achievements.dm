@@ -10,7 +10,9 @@
 	if(!database_id || !holder.owner_ckey || !name)
 		return
 	var/survival_series = holder.data[type]
-	if(isnull(survival_series) || survival_series == holder.original_cached_data[type])
+	if(isnull(survival_series))
+		return
+	if(!isnull(holder.original_cached_data[type]) && survival_series == holder.original_cached_data[type])
 		return
 	return list(
 		"ckey" = holder.owner_ckey,

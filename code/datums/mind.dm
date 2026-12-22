@@ -132,6 +132,8 @@
 	var/free_skill_points = DEFAULT_FREE_POINTS
 	/// Actual free skill points
 	var/actual_free_skill_points = ACTUAL_FREE_SKILL_POINTS_NOT_SET
+	/// Survival series skill points already included in free_skill_points; null until skills are first recalculated
+	var/applied_survival_skill_points
 	/// Discount skills category
 	var/list/discount_skill_category = list()
 	/// Temp variable for skill leveling (for skill_select_win works)

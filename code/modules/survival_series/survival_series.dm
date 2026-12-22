@@ -8,21 +8,21 @@
 
 /// Returns the survival series stored in the persistent client's achievements
 /proc/get_survival_series(datum/persistent_client/persistent_client)
-	var/datum/achievement_data/achievements = persistent_client?.achievements
-	if(!achievements)
-		return 0
-	if(isnull(achievements.data[SURVIVAL_SERIES_AWARD]))
-		achievements.ensure_award_loaded(SURVIVAL_SERIES_AWARD)
-	return achievements.data[SURVIVAL_SERIES_AWARD] || 0
+	return persistent_client?.achievements?.get_award_value(SURVIVAL_SERIES_AWARD) || 0
 
-/// Writes the survival series into the persistent client's achievements, loading them first when needed
+/// Writes the survival series into the persistent client's achievements
 /proc/set_survival_series(datum/persistent_client/persistent_client, value)
 	var/datum/achievement_data/achievements = persistent_client?.achievements
 	if(!achievements)
 		return
-	if(isnull(achievements.data[SURVIVAL_SERIES_AWARD]) && !achievements.ensure_award_loaded(SURVIVAL_SERIES_AWARD))
-		return
-	achievements.data[SURVIVAL_SERIES_AWARD] = value
+	achievements.set_award_value(SURVIVAL_SERIES_AWARD, value)
+
+/// Checks if the survival series has been loaded from the database
+/proc/is_survival_series_loaded(datum/persistent_client/persistent_client)
+	var/datum/achievement_data/achievements = persistent_client?.achievements
+	if(!achievements)
+		return FALSE
+	return !isnull(achievements.data[SURVIVAL_SERIES_AWARD])
 
 /// Returns the persistent client that owns the mind's player
 /proc/get_persistent_client_for_mind(datum/mind/mind)
@@ -95,6 +95,8 @@
 
 /// Increments the survival series, notifies the player and grants milestone medals
 /proc/increase_survival_series(datum/persistent_client/persistent_client, mob/living/living)
+	if(!is_survival_series_loaded(persistent_client))
+		return
 	var/series = get_survival_series(persistent_client) + 1
 	set_survival_series(persistent_client, series)
 	to_chat(living, span_notice("Серия выживаний: [series]."))
