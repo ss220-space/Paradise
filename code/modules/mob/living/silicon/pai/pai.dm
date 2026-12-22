@@ -454,6 +454,7 @@ GAME_VERB_PROC(/mob/living/silicon/pai, choose_verbs, "Модуляция реч
 	if(sight_mode & SILICONTHERM)
 		add_sight(SEE_MOBS)
 		lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
+		apply_thermal_sight_limits()
 
 	if(sight_mode & SILICONNIGHTVISION)
 		nightvision = 8

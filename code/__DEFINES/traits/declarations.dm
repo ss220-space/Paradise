@@ -426,6 +426,8 @@
 #define TRAIT_NOSELFIGNITION_HEAD_ONLY "no_selfignition_head_only"
 #define TRAIT_XRAY_VISION "xray_vision"
 #define TRAIT_THERMAL_VISION "thermal_vision"
+/// This mob is hidden from thermal vision.
+#define TRAIT_HIDE_FROM_THERMALS "hide_from_thermals"
 #define TRAIT_MESON_VISION "meson_vision"
 #define TRAIT_FLASH_PROTECTION "flash_protection"
 #define TRAIT_NIGHT_VISION "night_vision"

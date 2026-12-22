@@ -2072,6 +2072,12 @@ GAME_VERB_PROC(/mob/living, toggle_resting, "Лечь", VERB_CATEGORY_IC)
 	for(var/atom/movable/screen/inventory/hand/hand_box as anything in hud_used.hand_slots)
 		hand_box.update_icon(UPDATE_OVERLAYS)
 
+/// Limits thermal vision viewers so they cannot see mobs hidden by [TRAIT_HIDE_FROM_THERMALS].
+/mob/living/proc/apply_thermal_sight_limits()
+	if(sight & SEE_MOBS)
+		set_invis_see(min(see_invisible, SEE_INVISIBLE_THERMALS))
+		add_sight(SEE_SELF)
+
 /// Gets movable in currently active hand.
 /mob/living/proc/get_active_pull_hand(skip_handless_pull = TRUE)
 	if(!pulling || isnull(pull_hand))

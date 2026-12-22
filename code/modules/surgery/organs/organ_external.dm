@@ -1060,6 +1060,31 @@ Note that amputating the affected organ does in fact remove the infection from t
 
 	return TRUE
 
+/// Starts heavy normal bleeding on the limb without raising it to arterial levels.
+/obj/item/organ/external/proc/heavy_bleeding(silent = FALSE)
+	if(owner && (HAS_TRAIT(owner, TRAIT_GODMODE) || HAS_TRAIT(owner, TRAIT_NO_BLOOD) || HAS_TRAIT(owner, TRAIT_BLEEDING_IMMUNE)))
+		return FALSE
+
+	if(is_robotic())
+		return FALSE
+
+	if(max_bleeding_amount <= 0)
+		return FALSE
+
+	if(bleeding_amount >= max_bleeding_amount)
+		return FALSE
+
+	bleeding_amount = max_bleeding_amount
+	if(owner)
+		owner.add_bleeding_bodypart(src)
+		INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
+
+	if(owner && !silent)
+		owner.custom_pain("Из [declent_ru(GENITIVE)] обильно течёт кровь!")
+		owner.visible_message(span_warning("Из [declent_ru(GENITIVE)] [owner.declent_ru(GENITIVE)] обильно течёт кровь!"))
+
+	return TRUE
+
 
 /obj/item/organ/external/proc/has_arterial_bleeding()
 	return bleeding_amount > max_bleeding_amount

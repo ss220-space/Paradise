@@ -68,6 +68,8 @@
 	. = ..()
 	if(QDELETED(target) || buff_active)
 		return
+	if(!can_start_buff(target))
+		return
 	buff_active = TRUE
 	active_target = target
 	on_start_buff(target)
@@ -77,6 +79,10 @@
 	if(exists_debuff && debuff_start_delay)
 		debuff_timer_id = addtimer(CALLBACK(src, PROC_REF(start_debuff), target), debuff_start_delay, TIMER_STOPPABLE)
 	buff_timer_id = addtimer(CALLBACK(src, PROC_REF(finish_buff_timer), target), buff_duration, TIMER_STOPPABLE)
+
+/// Returns whether the buff effect can be started on the target. Override to block the effect while keeping the injection sound and spent injector.
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/can_start_buff(mob/living/carbon/target)
+	return TRUE
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_start_buff(mob/living/carbon/target)
 	return
@@ -428,7 +434,7 @@
 
 // MARK: Stimulator SJ-12
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12
-	name = "battle stimulator SJ-12"
+	name = "battle stimulator SJ-12 \"Krolik\""
 	desc = "Боевой стимулятор для бойцов спецподразделений. Повышает скорость и внимательность, снижая температуру тела."
 	icon_state = "SJ12"
 	buff_alert = /atom/movable/screen/alert/tarkov/sj12
@@ -436,12 +442,12 @@
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12/get_ru_names()
 	return alist(
-		NOMINATIVE = "боевой стимулятор SJ-12",
-		GENITIVE = "боевого стимулятора SJ-12",
-		DATIVE = "боевому стимулятору SJ-12",
-		ACCUSATIVE = "боевой стимулятор SJ-12",
-		INSTRUMENTAL = "боевым стимулятором SJ-12",
-		PREPOSITIONAL = "боевом стимуляторе SJ-12",
+		NOMINATIVE = "боевой стимулятор SJ-12 \"Кролик\"",
+		GENITIVE = "боевого стимулятора SJ-12 \"Кролик\"",
+		DATIVE = "боевому стимулятору SJ-12 \"Кролик\"",
+		ACCUSATIVE = "боевой стимулятор SJ-12 \"Кролик\"",
+		INSTRUMENTAL = "боевым стимулятором SJ-12 \"Кролик\"",
+		PREPOSITIONAL = "боевом стимуляторе SJ-12 \"Кролик\"",
 	)
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12/on_start_buff(mob/living/carbon/target)
@@ -453,7 +459,7 @@
 	remove_movespeed_slowdown(target)
 
 /atom/movable/screen/alert/tarkov/sj12
-	name = "Боевой стимулятор SJ-12"
+	name = "Боевой стимулятор SJ-12 \"Кролик\""
 	desc = "Ваша скорость и внимательность повышены."
 	icon_state = "SJ12"
 
@@ -539,6 +545,12 @@
 		PREPOSITIONAL = "экспериментальном стимуляторе SJ-9",
 	)
 
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/on_start_buff(mob/living/carbon/target)
+	add_trait(target, TRAIT_HIDE_FROM_THERMALS)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/on_finish_buff(mob/living/carbon/target)
+	remove_trait(target, TRAIT_HIDE_FROM_THERMALS)
+
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/on_buff_tick(mob/living/carbon/target)
 	tick_counter++
 	if(tick_counter % 5 || !prob(5))
@@ -569,10 +581,8 @@
 		PREPOSITIONAL = "гемостатическом средстве \"Загустин\"",
 	)
 
-/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
-	if(target.reagents.has_reagent(/datum/reagent/medicine/traneksam_acid) || has_active_effect(target))
-		return
-	return ..()
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/can_start_buff(mob/living/carbon/target)
+	return !(target.reagents.has_reagent(/datum/reagent/medicine/traneksam_acid) || has_active_effect(target))
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_start_buff(mob/living/carbon/target)
 	add_bleeding_mod(target, 0.1)
@@ -601,6 +611,10 @@
 	buff_tick_interval = 1 SECONDS
 	var/negative_effect
 	var/flatulence_cooldown = 0
+	/// Timer id for the delayed negative effect.
+	var/negative_effect_timer_id
+	/// Timer id for restoring stamina regeneration after exhaustion.
+	var/restore_stam_regen_timer_id
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/get_ru_names()
 	return alist(
@@ -627,7 +641,18 @@
 		OBDOLBOS_FLATULENCE,
 		OBDOLBOS_HALLUCINATIONS,
 	)
-	addtimer(CALLBACK(src, PROC_REF(apply_negative_effect), target, negative_effect), rand(5, 30) SECONDS, TIMER_STOPPABLE)
+	negative_effect_timer_id = addtimer(CALLBACK(src, PROC_REF(apply_negative_effect), target, negative_effect), rand(5, 30) SECONDS, TIMER_STOPPABLE)
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/Destroy()
+	if(negative_effect_timer_id)
+		deltimer(negative_effect_timer_id)
+		negative_effect_timer_id = null
+	if(restore_stam_regen_timer_id)
+		deltimer(restore_stam_regen_timer_id)
+		if(!QDELETED(active_target))
+			restore_stam_regen(active_target)
+		restore_stam_regen_timer_id = null
+	return ..()
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/on_buff_tick(mob/living/carbon/target)
 	if(prob(20))
@@ -647,6 +672,7 @@
 	remove_movespeed_slowdown(target)
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/proc/apply_negative_effect(mob/living/carbon/target, effect)
+	negative_effect_timer_id = null
 	if(QDELETED(target) || QDELETED(src) || !ishuman(target))
 		return
 	var/mob/living/carbon/human/human_target = target
@@ -668,7 +694,7 @@
 			target.setStaminaLoss(target.get_max_stamina())
 			target.Knockdown(30 SECONDS)
 			target.stam_regen_start_modifier *= 2
-			addtimer(CALLBACK(src, PROC_REF(restore_stam_regen), target), 180 SECONDS, TIMER_STOPPABLE)
+			restore_stam_regen_timer_id = addtimer(CALLBACK(src, PROC_REF(restore_stam_regen), target), 180 SECONDS, TIMER_STOPPABLE)
 		if(OBDOLBOS_NECROSIS)
 			target.emote("cry")
 			var/list/obj/item/organ/external/limbs = list()
@@ -685,7 +711,7 @@
 				bodypart.internal_bleeding()
 			for(var/i in 1 to 2)
 				var/obj/item/organ/external/bodypart = pick(human_target.bodyparts)
-				bodypart.arterial_bleeding()
+				bodypart.heavy_bleeding()
 			human_target.add_splatter_floor(get_turf(human_target))
 		if(OBDOLBOS_PERSONALITY)
 			scramble(TRUE, target, 100)
@@ -695,6 +721,7 @@
 			target.hallucinate_living(pick("sounds", "message", "fake_alert", "battle"))
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/proc/restore_stam_regen(mob/living/carbon/target)
+	restore_stam_regen_timer_id = null
 	if(!QDELETED(target))
 		target.stam_regen_start_modifier /= 2
 
@@ -734,7 +761,6 @@
 /datum/status_effect/pnb_aftermath
 	id = "pnb_aftermath"
 	duration = 60 SECONDS
-	tick_interval = 1 SECONDS
 	alert_type = /atom/movable/screen/alert/tarkov/pnb
 	var/tick_counter = 0
 
@@ -810,7 +836,6 @@
 /datum/status_effect/tarkov_btg_withdrawal
 	id = "tarkov_btg_withdrawal"
 	duration = 1 MINUTES
-	tick_interval = 1 SECONDS
 
 /datum/status_effect/tarkov_btg_withdrawal/tick(seconds_between_ticks)
 	shake_camera(owner, 2 SECONDS, 1)
@@ -881,6 +906,8 @@
 	debuff_start_delay = 60 SECONDS
 	debuff_tick_interval = 1 SECONDS
 	debuff_alert = /atom/movable/screen/alert/tarkov/trimadol/debuff
+	/// Timer id for removing the stamina regeneration block during the debuff.
+	var/remove_stamina_block_timer_id
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/get_ru_names()
 	return alist(
@@ -912,10 +939,18 @@
 		var/mob/living/carbon/human/human_target = target
 		human_target.physiology.knockdown_mod /= 0.5
 
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/Destroy()
+	if(remove_stamina_block_timer_id)
+		deltimer(remove_stamina_block_timer_id)
+		remove_stamina_block_timer_id = null
+	if(!QDELETED(active_target))
+		remove_trait(active_target, TRAIT_BLOCK_STAMINA_REGEN)
+	return ..()
+
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_start_debuff(mob/living/carbon/target)
 	add_trait(target, TRAIT_BLOCK_STAMINA_REGEN)
 	target.adjust_nutrition(-60)
-	addtimer(CALLBACK(src, PROC_REF(remove_stamina_block), target), 30 SECONDS, TIMER_STOPPABLE)
+	remove_stamina_block_timer_id = addtimer(CALLBACK(src, PROC_REF(remove_stamina_block), target), 30 SECONDS, TIMER_STOPPABLE)
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_debuff_tick(mob/living/carbon/target)
 	shake_camera(target, 2 SECONDS, 1)
@@ -924,6 +959,7 @@
 	remove_stamina_block(target)
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/proc/remove_stamina_block(mob/living/carbon/target)
+	remove_stamina_block_timer_id = null
 	if(!QDELETED(src) && !QDELETED(target))
 		remove_trait(target, TRAIT_BLOCK_STAMINA_REGEN)
 
@@ -961,7 +997,6 @@
 /datum/status_effect/propital_heal
 	id = "propital_heal"
 	duration = 30 SECONDS
-	tick_interval = 1 SECONDS
 	alert_type = /atom/movable/screen/alert/status_effect/tarkov/propital
 	var/heal_amount = 10
 
@@ -1086,13 +1121,15 @@
 		PREPOSITIONAL = "стимуляторе Перфоторан",
 	)
 
-/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/can_start_buff(mob/living/carbon/target)
 	if(has_active_effect(target))
-		target.adjustToxLoss(35)
-		return
+		return FALSE
 	var/obj/item/organ/internal/liver/liver = target.get_int_organ(/obj/item/organ/internal/liver)
-	if(!liver || liver.is_dead())
-		return
+	return liver && !liver.is_dead()
+
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	if(!QDELETED(target) && has_active_effect(target))
+		target.adjustToxLoss(35)
 	return ..()
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/on_buff_tick(mob/living/carbon/target)
@@ -1232,6 +1269,8 @@
 	buff_duration = 300 SECONDS
 	buff_tick_interval = 3 SECONDS
 	var/bleeding_immunity_timer_id
+	/// Timer id for healing one internal bleeding after the buff starts.
+	var/heal_internal_bleeding_timer_id
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/get_ru_names()
 	return alist(
@@ -1246,6 +1285,10 @@
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/Destroy()
 	if(bleeding_immunity_timer_id)
 		deltimer(bleeding_immunity_timer_id)
+		bleeding_immunity_timer_id = null
+	if(heal_internal_bleeding_timer_id)
+		deltimer(heal_internal_bleeding_timer_id)
+		heal_internal_bleeding_timer_id = null
 	return ..()
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/on_start_buff(mob/living/carbon/target)
@@ -1258,7 +1301,7 @@
 	add_bleeding_regen(human_target, 2)
 	add_trait(human_target, TRAIT_BLEEDING_IMMUNE)
 	bleeding_immunity_timer_id = addtimer(CALLBACK(src, PROC_REF(remove_bleeding_immunity), human_target), 180 SECONDS, TIMER_STOPPABLE)
-	addtimer(CALLBACK(src, PROC_REF(heal_internal_bleeding), human_target), 180 SECONDS, TIMER_STOPPABLE)
+	heal_internal_bleeding_timer_id = addtimer(CALLBACK(src, PROC_REF(heal_internal_bleeding), human_target), 180 SECONDS, TIMER_STOPPABLE)
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/on_buff_tick(mob/living/carbon/target)
 	target.adjust_nutrition(-1)
@@ -1273,6 +1316,7 @@
 		remove_trait(target, TRAIT_BLEEDING_IMMUNE)
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/proc/heal_internal_bleeding(mob/living/carbon/human/target)
+	heal_internal_bleeding_timer_id = null
 	if(QDELETED(src) || QDELETED(target))
 		return
 	for(var/obj/item/organ/external/bodypart as anything in target.bodyparts)

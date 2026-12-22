@@ -1207,6 +1207,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 
 /datum/species/proc/update_sight(mob/living/carbon/human/human)
 	human.set_sight(initial(human.sight))
+	var/thermal_vision = FALSE
 
 	var/obj/item/organ/internal/eyes/eyes = human.get_int_organ(/obj/item/organ/internal/eyes)
 	if(eyes)
@@ -1228,19 +1229,24 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 	if(vamp)
 		if(vamp.get_ability(/datum/vampire_passive/xray))
 			human.add_sight(SEE_TURFS|SEE_MOBS|SEE_OBJS)
+			thermal_vision = TRUE
 			human.nightvision += 8
 			human.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 		else if(vamp.get_ability(/datum/vampire_passive/full))
 			human.add_sight(SEE_MOBS)
+			thermal_vision = TRUE
 			human.nightvision += 8
 			human.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 		else if(vamp.get_ability(/datum/vampire_passive/vision))
 			human.add_sight(SEE_MOBS)
+			thermal_vision = TRUE
 			human.nightvision += 1 // base of 2, 2+1 is 3
 			human.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
 
 	for(var/obj/item/organ/internal/cyberimp/eyes/cyber_eyes in human.internal_organs)
 		human.add_sight(cyber_eyes.vision_flags)
+		if(cyber_eyes.vision_flags & SEE_MOBS)
+			thermal_vision = TRUE
 		if(cyber_eyes.see_in_dark)
 			human.nightvision = max(human.nightvision, cyber_eyes.see_in_dark)
 		if(cyber_eyes.see_invisible)
@@ -1252,6 +1258,8 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 	if(human.glasses)
 		var/obj/item/clothing/glasses/glasses = human.glasses
 		human.add_sight(glasses.vision_flags)
+		if(glasses.vision_flags & SEE_MOBS)
+			thermal_vision = TRUE
 		human.nightvision = max(glasses.see_in_dark, human.nightvision)
 
 		human.set_invis_see(min(glasses.invis_view, human.see_invisible))
@@ -1264,6 +1272,8 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 		if(istype(human.head, /obj/item/clothing/head))
 			var/obj/item/clothing/head/hat = human.head
 			human.add_sight(hat.vision_flags)
+			if(hat.vision_flags & SEE_MOBS)
+				thermal_vision = TRUE
 			human.nightvision = max(hat.see_in_dark, human.nightvision)
 
 			if(!isnull(hat.lighting_alpha))
@@ -1271,6 +1281,8 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 
 	if(human.vision_type)
 		human.add_sight(human.vision_type.sight_flags)
+		if(human.vision_type.sight_flags & SEE_MOBS)
+			thermal_vision = TRUE
 		human.nightvision = max(human.nightvision, human.vision_type.see_in_dark)
 
 		if(!isnull(human.vision_type.lighting_alpha))
@@ -1285,6 +1297,7 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 
 	if(HAS_TRAIT(human, TRAIT_THERMAL_VISION))
 		human.add_sight(SEE_MOBS)
+		thermal_vision = TRUE
 		human.lighting_alpha = min(human.lighting_alpha, LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE)
 
 	if(HAS_TRAIT(human, TRAIT_XRAY_VISION))
@@ -1300,6 +1313,9 @@ It'll return null if the organ doesn't correspond, so include null checks when u
 	if(HAS_TRAIT(human, TRAIT_MESON_VISION))
 		human.add_sight(SEE_TURFS)
 		human.lighting_alpha = min(human.lighting_alpha, LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE)
+
+	if(thermal_vision)
+		human.apply_thermal_sight_limits()
 
 	if(human.has_status_effect(STATUS_EFFECT_SUMMONEDGHOST))
 		human.set_invis_see(SEE_INVISIBLE_OBSERVER)

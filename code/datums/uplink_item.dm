@@ -2174,14 +2174,14 @@
 	cost = 1
 
 /datum/uplink_item/medical/tarkov_sj12
-	name = "Боевой стимулятор SJ-12"
+	name = "Боевой стимулятор SJ-12 \"Кролик\""
 	desc = "Повышает скорость и внимательность на три минуты."
 	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12
 	cost = 3
 	excludefrom = list(UPLINK_TYPE_NUCLEAR)
 
 /datum/uplink_item/medical/tarkov_sj12_nuclear
-	name = "Боевой стимулятор SJ-12"
+	name = "Боевой стимулятор SJ-12 \"Кролик\""
 	desc = "Повышает скорость и внимательность на три минуты."
 	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12
 	cost = 20

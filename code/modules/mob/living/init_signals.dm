@@ -48,6 +48,8 @@
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_PRESSURE_VISION), PROC_REF(on_pressure_vision_trait_gain))
 	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_PRESSURE_VISION), PROC_REF(on_pressure_vision_trait_loss))
 
+	RegisterSignals(src, list(SIGNAL_ADDTRAIT(TRAIT_HIDE_FROM_THERMALS), SIGNAL_REMOVETRAIT(TRAIT_HIDE_FROM_THERMALS)), PROC_REF(on_hide_from_thermals))
+
 	// We hook for forced grav changes from our turf and ourselves
 	var/static/list/loc_connections = list(
 		SIGNAL_ADDTRAIT(TRAIT_FORCED_GRAVITY) = PROC_REF(on_loc_force_gravity),
@@ -276,6 +278,15 @@
 	var/datum/atom_hud/data/pressure/hud = GLOB.huds[DATA_HUD_PRESSURE]
 	if(src in hud.hud_users_all_z_levels)
 		hud.hide_from(src)
+
+/// Called when [TRAIT_HIDE_FROM_THERMALS] is added or removed. Hides the mob from thermal vision by raising its invisibility above thermal observers' see_invisible.
+/mob/living/proc/on_hide_from_thermals(datum/source)
+	SIGNAL_HANDLER
+
+	if(HAS_TRAIT(src, TRAIT_HIDE_FROM_THERMALS))
+		SetInvisibility(SEE_INVISIBLE_LIVING, id = TRAIT_HIDE_FROM_THERMALS)
+	else
+		RemoveInvisibility(TRAIT_HIDE_FROM_THERMALS)
 
 /// Called when [TRAIT_DEAF] is added to the mob.
 /mob/living/proc/on_hearing_loss()
