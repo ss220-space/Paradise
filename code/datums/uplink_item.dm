@@ -2196,7 +2196,7 @@
 
 /datum/uplink_item/medical/tarkov_sj9
 	name = "Экспериментальный стимулятор SJ-9"
-	desc = "Понижает температуру тела и затрудняет обнаружение тепловизорами на пять минут."
+	desc = "Полностью скрывает от термального зрения на пять минут и понижает температуру тела."
 	item = /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9
 	cost = 2
 
@@ -2262,7 +2262,7 @@
 
 /datum/uplink_item/medical/tarkov_injectors
 	name = "Набор инъекторов Таркова"
-	desc = "Набор из пятнадцати различных инъекторов, стимуляторов и препаратов Terra Group Labs."
+	desc = "Случайный набор инъекторов, стимуляторов и препаратов Terra Group Labs."
 	item = /obj/item/storage/box/syndie_kit/tarkov_injectors
 	cost = 20
 	surplus = 0

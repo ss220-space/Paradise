@@ -154,10 +154,11 @@ SUBSYSTEM_DEF(blood)
 	var/internal_bleeding_rate = 0
 	var/has_arterial_bleed = FALSE
 	var/bleeding_regeneration = BLEEDING_DECREASE
-	var/list/bleeding_regen_mods = list()
-	SEND_SIGNAL(target, COMSIG_MOB_GET_BLEEDING_REGEN_MOD, bleeding_regen_mods)
-	for(var/new_mod in bleeding_regen_mods)
-		bleeding_regeneration *= new_mod
+	if(target._listen_lookup?[COMSIG_MOB_GET_BLEEDING_REGEN_MOD])
+		var/list/bleeding_regen_mods = list()
+		SEND_SIGNAL(target, COMSIG_MOB_GET_BLEEDING_REGEN_MOD, bleeding_regen_mods)
+		for(var/new_mod in bleeding_regen_mods)
+			bleeding_regeneration *= new_mod
 	// calculate total bleeding from bodyparts
 	var/list/bleeding_bodyparts_cache = target.bleeding_bodyparts
 	for(var/obj/item/organ/external/bodypart as anything in bleeding_bodyparts_cache)
@@ -242,10 +243,11 @@ SUBSYSTEM_DEF(blood)
 	if(traneksam_amount > 0)
 		mod -= round(clamp((traneksam_amount / 10), 0, 1) * 0.75, 0.05) //traneksam acid suppress existing bleeding
 
-	var/list/bleeding_mods = list()
-	SEND_SIGNAL(target, COMSIG_MOB_GET_BLEEDING_MOD, bleeding_mods)
-	for(var/new_mod in bleeding_mods)
-		mod *= new_mod
+	if(target._listen_lookup?[COMSIG_MOB_GET_BLEEDING_MOD])
+		var/list/bleeding_mods = list()
+		SEND_SIGNAL(target, COMSIG_MOB_GET_BLEEDING_MOD, bleeding_mods)
+		for(var/new_mod in bleeding_mods)
+			mod *= new_mod
 
 	return mod
 

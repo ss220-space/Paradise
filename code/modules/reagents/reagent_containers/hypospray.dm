@@ -35,11 +35,7 @@
 	if(!iscarbon(target) || !target.reagents)
 		return .
 
-	if(!reagents || !reagents.total_volume)
-		if(allow_empty)
-			. |= ATTACK_CHAIN_SUCCESS
-			return
-
+	if((!reagents || !reagents.total_volume) && !allow_empty)
 		balloon_alert(user, "пусто!")
 		return .
 
@@ -50,6 +46,10 @@
 
 	to_chat(target, span_warning("Вы чувствуете едва заметный укол!"))
 	to_chat(user, span_notice("Вы делаете [target] укол [declent_ru(INSTRUMENTAL)]."))
+
+	if(!reagents || !reagents.total_volume)
+		add_attack_logs(user, target, "Injected with [src].")
+		return .
 
 	var/list/injected = list()
 	for(var/datum/reagent/reagent as anything in reagents.reagent_list)
@@ -474,11 +474,12 @@
 		balloon_alert(user, "только для самоиспользования!")
 		return ATTACK_CHAIN_PROCEED
 	. = ..()
-	if(allow_empty || ATTACK_CHAIN_SUCCESS_CHECK(.))
+	if(ATTACK_CHAIN_SUCCESS_CHECK(.))
 		spent = TRUE
 		update_icon(UPDATE_ICON_STATE)
 		on_success_inject(target, user, def_zone)
 
+/// Called after the autoinjector was successfully used on a valid target. Plays the injection sound.
 /obj/item/reagent_containers/hypospray/autoinjector/proc/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	playsound(loc, 'sound/effects/stimpak.ogg', 35, TRUE)
 

@@ -13,17 +13,24 @@
 	icon_state = "Obdolbos2"
 	list_reagents = list()
 	allow_empty = TRUE
+	/// Movespeed modifier applied during the main buff phase.
 	var/datum/movespeed_modifier/tarkov/movespeed_mod
+	/// Movespeed modifier applied during the debuff phase.
 	var/datum/movespeed_modifier/tarkov/debuff_movespeed_mod
+	/// Damage type modifiers applied while the effect is active.
 	var/alist/damage_mods
+	/// Multiplier applied to the owner's bleeding rate while the effect is active.
 	var/bleeding_mod = 1
+	/// Multiplier applied to the owner's bleeding regeneration while the effect is active.
 	var/bleeding_regen = 1
 	/// Override for injectors whose empty sprite does not match the default naming scheme.
 	var/empty_icon_state
 
+/// Updates the injector sprite for the spent state.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/update_icon_state()
 	icon_state = spent ? (empty_icon_state || "[initial(icon_state)]_empty") : initial(icon_state)
 
+/// Returns the target's alert for this injector, or null when the effect is not active.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/has_active_effect(mob/living/target)
 	return LAZYACCESS(target.alerts, name)
 
@@ -39,33 +46,88 @@
 	desc = "Вы не должны это видеть в игре."
 	icon_state = "Obdolbos2"
 
+/// Movespeed modifier type applied by Tarkov injector buffs.
 /datum/movespeed_modifier/tarkov
 	movetypes = GROUND
 	blacklisted_movetypes = (FLYING|FLOATING)
 	conflicts_with = MOVE_CONFLICT_GOTTAGOFAST
 
+/// Movespeed modifier type applied by Tarkov injector debuffs.
 /datum/movespeed_modifier/tarkov/debuff
+
+/// Status effect that owns a logical injector instance and keeps its effect alive independently of the spent item.
+/datum/status_effect/tarkov_injector
+	id = "tarkov_injector"
+	status_type = STATUS_EFFECT_MULTIPLE
+	alert_type = null
+	/// Injector type whose effect this status executes.
+	var/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/injector_type
+	/// Logical injector instance applying the effect, never placed in the world.
+	var/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/logic
+
+/// Creates the logical injector instance, computes the total effect duration and starts the buff.
+/datum/status_effect/tarkov_injector/on_creation(mob/living/new_owner, obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/item_type)
+	if(!ispath(item_type, /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff))
+		qdel(src)
+		return FALSE
+	injector_type = item_type
+	logic = new item_type()
+	duration = logic.buff_duration
+	if(logic.exists_debuff)
+		var/debuff_start = logic.debuff_start_delay ? logic.debuff_start_delay : logic.buff_duration
+		duration = max(duration, debuff_start + logic.debuff_duration)
+	tick_interval = -1
+	. = ..()
+	if(!. || QDELETED(src))
+		if(!QDELETED(logic))
+			qdel(logic)
+		logic = null
+		return FALSE
+	logic.start_buff(owner)
+	return TRUE
+
+/// Deletes the logical injector instance, which cancels its timers and removes its effects.
+/datum/status_effect/tarkov_injector/Destroy()
+	if(!QDELETED(logic))
+		qdel(logic)
+	logic = null
+	return ..()
 
 // MARK: Buff injector
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff
+	/// Duration of the main buff phase in deciseconds.
 	var/buff_duration = 0
+	/// Alert type shown while the main buff is active.
 	var/buff_alert
+	/// Interval between main buff ticks in deciseconds; 0 disables ticking.
 	var/buff_tick_interval = 0
+	/// Whether the injector has a debuff phase after the main buff.
 	var/exists_debuff = FALSE
+	/// Duration of the debuff phase in deciseconds.
 	var/debuff_duration = 0
+	/// Alert type shown while the debuff is active.
 	var/debuff_alert
+	/// Interval between debuff ticks in deciseconds; 0 disables ticking.
 	var/debuff_tick_interval = 0
+	/// Delay before the debuff starts, relative to injection; 0 starts it when the buff ends.
 	var/debuff_start_delay = 0
+	/// Whether the main buff phase is currently running.
 	var/buff_active = FALSE
+	/// Whether the debuff phase is currently running.
 	var/debuff_active = FALSE
+	/// Timer id for the main buff end.
 	var/buff_timer_id
+	/// Timer id for periodic main buff ticks.
 	var/buff_tick_timer_id
+	/// Timer id for the debuff phase start.
 	var/debuff_timer_id
+	/// Timer id for periodic debuff ticks.
 	var/debuff_tick_timer_id
+	/// Mob currently affected by this injector's logical instance.
 	var/mob/living/carbon/active_target
 
-/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
-	. = ..()
+/// Starts the main buff phase, its timers and its alert. Called only on the logical instance owned by the status effect.
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/start_buff(mob/living/carbon/target)
 	if(QDELETED(target) || buff_active)
 		return
 	if(!can_start_buff(target))
@@ -80,40 +142,63 @@
 		debuff_timer_id = addtimer(CALLBACK(src, PROC_REF(start_debuff), target), debuff_start_delay, TIMER_STOPPABLE)
 	buff_timer_id = addtimer(CALLBACK(src, PROC_REF(finish_buff_timer), target), buff_duration, TIMER_STOPPABLE)
 
+/// Replaces any active effect of the same injector type on the target with a new status effect.
+/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
+	. = ..()
+	if(QDELETED(target) || !can_start_buff(target))
+		return
+	if(LAZYLEN(target.status_effects))
+		for(var/datum/status_effect/tarkov_injector/existing in target.status_effects)
+			if(existing.injector_type == type)
+				qdel(existing)
+				break
+	target.apply_status_effect(/datum/status_effect/tarkov_injector, type)
+
 /// Returns whether the buff effect can be started on the target. Override to block the effect while keeping the injection sound and spent injector.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/can_start_buff(mob/living/carbon/target)
 	return TRUE
 
+/// Called when the main buff phase starts; applies the buff's ongoing effects.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_start_buff(mob/living/carbon/target)
 	return
 
+/// Called on every main buff tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_buff_tick(mob/living/carbon/target)
 	return
 
+/// Timer callback for a main buff tick; skips if the target or logical injector is gone.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/process_buff_tick(mob/living/carbon/target)
 	if(QDELETED(target) || QDELETED(src))
 		return
 	on_buff_tick(target)
 
+/// Timer callback that ends the main buff phase and starts the debuff phase when configured.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/finish_buff_timer(mob/living/carbon/target)
 	if(!buff_active)
 		return
 	buff_active = FALSE
-	buff_timer_id = null
+	if(buff_timer_id)
+		deltimer(buff_timer_id)
+		buff_timer_id = null
 	if(buff_tick_timer_id)
 		deltimer(buff_tick_timer_id)
 		buff_tick_timer_id = null
 	if(!QDELETED(target))
 		on_finish_buff(target)
-	if(!debuff_active)
-		clear_alert(target)
-	if(!exists_debuff || debuff_active)
+	if(exists_debuff && !debuff_active)
+		if(!QDELETED(target))
+			start_debuff(target)
+			return
+	if(debuff_active)
 		return
-	start_debuff(target)
+	clear_alert(target)
+	active_target = null
 
+/// Called when the main buff phase ends; removes the buff's ongoing effects.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_finish_buff(mob/living/carbon/target)
 	return
 
+/// Starts the debuff phase, its timers and its alert.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/start_debuff(mob/living/carbon/target)
 	if(debuff_active || QDELETED(target))
 		return
@@ -124,32 +209,43 @@
 		debuff_tick_timer_id = addtimer(CALLBACK(src, PROC_REF(process_debuff_tick), target), debuff_tick_interval, TIMER_LOOP|TIMER_STOPPABLE)
 	debuff_timer_id = addtimer(CALLBACK(src, PROC_REF(finish_debuff_timer), target), debuff_duration, TIMER_STOPPABLE)
 
+/// Called when the debuff phase starts; applies the debuff's ongoing effects.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_start_debuff(mob/living/carbon/target)
 	return
 
+/// Called on every debuff tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_debuff_tick(mob/living/carbon/target)
 	return
 
+/// Timer callback for a debuff tick; skips if the target or logical injector is gone.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/process_debuff_tick(mob/living/carbon/target)
 	if(QDELETED(target) || QDELETED(src))
 		return
 	on_debuff_tick(target)
 
+/// Timer callback that ends the debuff phase.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/finish_debuff_timer(mob/living/carbon/target)
 	if(!debuff_active)
 		return
 	debuff_active = FALSE
-	debuff_timer_id = null
+	if(debuff_timer_id)
+		deltimer(debuff_timer_id)
+		debuff_timer_id = null
 	if(debuff_tick_timer_id)
 		deltimer(debuff_tick_timer_id)
 		debuff_tick_timer_id = null
 	if(!QDELETED(target))
 		on_finish_debuff(target)
+	if(buff_active && !QDELETED(target))
+		return
 	clear_alert(target)
+	active_target = null
 
+/// Called when the debuff phase ends; removes the debuff's ongoing effects.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/proc/on_finish_debuff(mob/living/carbon/target)
 	return
 
+/// Cancels all timers, removes active effects and clears the target reference.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/Destroy()
 	if(buff_timer_id)
 		deltimer(buff_timer_id)
@@ -170,56 +266,70 @@
 	return ..()
 
 // MARK: Template methods
+/// Shows the given alert type on the target under this injector's alert id.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/show_alert(mob/living/target, alert_type)
 	if(alert_type && !QDELETED(target))
 		target.throw_alert(name, alert_type)
 
+/// Clears this injector's alert from the target.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/clear_alert(mob/living/target)
 	if(!QDELETED(target))
 		target.clear_alert(name)
 
+/// Applies a strength level delta status effect sourced from this injector.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_strength_buff(mob/living/target, strength_delta)
 	target.apply_status_effect(/datum/status_effect/sport_grouped/strength_level_delta, src, strength_delta)
 
+/// Removes the strength level delta status effect applied by this injector.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_strength_buff(mob/living/target)
 	target.remove_status_effect(/datum/status_effect/sport_grouped/strength_level_delta, src)
 
+/// Adds a uniquely identified movespeed modifier from this injector to the target; negative slowdown speeds the target up.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_movespeed_slowdown(mob/living/target, slowdown)
 	remove_movespeed_slowdown(target)
 	movespeed_mod = new()
+	movespeed_mod.id = "[src.type]-buff-[UID()]"
 	movespeed_mod.multiplicative_slowdown = slowdown
 	target.add_movespeed_modifier(movespeed_mod)
 
+/// Removes the main movespeed modifier from the target and clears the reference.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_movespeed_slowdown(mob/living/target)
 	if(!movespeed_mod)
 		return
 	target.remove_movespeed_modifier(movespeed_mod)
 	movespeed_mod = null
 
+/// Adds a uniquely identified debuff movespeed modifier from this injector to the target.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_debuff_movespeed_slowdown(mob/living/target, slowdown)
 	remove_debuff_movespeed_slowdown(target)
 	debuff_movespeed_mod = new /datum/movespeed_modifier/tarkov/debuff()
+	debuff_movespeed_mod.id = "[src.type]-debuff-[UID()]"
 	debuff_movespeed_mod.multiplicative_slowdown = slowdown
 	target.add_movespeed_modifier(debuff_movespeed_mod)
 
+/// Removes the debuff movespeed modifier from the target and clears the reference.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_debuff_movespeed_slowdown(mob/living/target)
 	if(!debuff_movespeed_mod)
 		return
 	target.remove_movespeed_modifier(debuff_movespeed_mod)
 	debuff_movespeed_mod = null
 
+/// Grants a trait to the target using this injector as the trait source.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_trait(mob/living/carbon/target, trait)
 	ADD_TRAIT(target, trait, UNIQUE_TRAIT_SOURCE(src))
 
+/// Removes a trait from the target that was granted by this injector.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_trait(mob/living/carbon/target, trait)
 	REMOVE_TRAIT(target, trait, UNIQUE_TRAIT_SOURCE(src))
 
+/// Registers a damage multiplier for the damage type and listens for the target's damage modifier signal.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_damage_mod(mob/living/carbon/target, damage_type, damage_mod)
 	if(!damage_mods)
 		damage_mods = alist()
 		RegisterSignal(target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(get_damage_mod))
 	damage_mods[damage_type] = damage_mod
 
+/// Removes the damage multiplier for the damage type and unregisters the signal when none remain.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_damage_mod(mob/living/carbon/target, damage_type)
 	if(!damage_mods)
 		return
@@ -228,69 +338,98 @@
 		UnregisterSignal(target, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
 		damage_mods = null
 
+/// Signal handler that adds this injector's multiplier for the incoming damage type.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/get_damage_mod(datum/source, list/damage_mods, damage_amount, damagetype, def_zone, sharp, obj/item/used_weapon)
 	SIGNAL_HANDLER
 	if(damagetype in src.damage_mods)
 		damage_mods += src.damage_mods[damagetype]
 
+/// Makes the target ignore fracture effects from this injector.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_fracture_effect_ignore(mob/living/carbon/target)
 	var/mob/living/carbon/human/human_target = target
 	if(!istype(human_target))
 		return
 	human_target.add_fracture_ignore_trait(src)
 
+/// Removes the fracture effect ignore granted by this injector.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_fracture_effect_ignore(mob/living/carbon/target)
 	var/mob/living/carbon/human/human_target = target
 	if(!istype(human_target))
 		return
 	human_target.remove_fracture_ignore_trait(src)
 
+/// Registers a bleeding rate multiplier signal on the target.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_bleeding_mod(mob/living/carbon/target, bleeding_mod)
 	RegisterSignal(target, COMSIG_MOB_GET_BLEEDING_MOD, PROC_REF(get_bleeding_mod))
 	src.bleeding_mod = bleeding_mod
 
+/// Unregisters the bleeding rate multiplier signal and resets the multiplier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_bleeding_mod(mob/living/carbon/target)
 	UnregisterSignal(target, COMSIG_MOB_GET_BLEEDING_MOD)
 	bleeding_mod = 1
 
+/// Signal handler that appends this injector's bleeding rate multiplier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/get_bleeding_mod(datum/source, list/bleeding_mods)
 	SIGNAL_HANDLER
 	bleeding_mods += bleeding_mod
 
+/// Registers a bleeding regeneration multiplier signal on the target.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/add_bleeding_regen(mob/living/carbon/target, bleeding_regen)
 	RegisterSignal(target, COMSIG_MOB_GET_BLEEDING_REGEN_MOD, PROC_REF(get_bleeding_regen))
 	src.bleeding_regen = bleeding_regen
 
+/// Unregisters the bleeding regeneration multiplier signal and resets the multiplier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/remove_bleeding_regen(mob/living/carbon/target)
 	UnregisterSignal(target, COMSIG_MOB_GET_BLEEDING_REGEN_MOD)
 	bleeding_regen = 1
 
+/// Signal handler that appends this injector's bleeding regeneration multiplier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/get_bleeding_regen(datum/source, list/bleeding_regen_mods)
 	SIGNAL_HANDLER
 	bleeding_regen_mods += bleeding_regen
 
+/// Deals the given damage to the target's eyes if they have any.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/damage_eyes(mob/living/carbon/human/target, damage)
 	var/obj/item/organ/internal/eyes/eyes = target.get_int_organ(/obj/item/organ/internal/eyes)
 	if(eyes)
 		eyes.internal_receive_damage(damage)
 
+/// Restores one missing organic limb whose parent organ is still present. Returns TRUE if a limb was regrown.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/regrow_one_limb(mob/living/carbon/human/target)
 	var/datum/species/species = target.dna?.species
 	if(!species)
 		return FALSE
 	var/list/missing_limbs = list()
 	for(var/limb_zone in species.has_limbs)
-		if(!target.bodyparts_by_name[limb_zone])
-			missing_limbs += limb_zone
+		if(limb_zone == BODY_ZONE_HEAD || target.bodyparts_by_name[limb_zone])
+			continue
+		var/list/organ_data = species.has_limbs[limb_zone]
+		if(!islist(organ_data))
+			continue
+		var/obj/item/organ/external/limb_path = organ_data["path"]
+		if(!ispath(limb_path, /obj/item/organ/external))
+			continue
+		if(initial(limb_path.status) & ORGAN_ROBOT)
+			continue
+		var/parent_zone = initial(limb_path.parent_organ_zone)
+		if(parent_zone && !target.get_organ(parent_zone))
+			continue
+		missing_limbs += limb_zone
 	if(!length(missing_limbs))
 		return FALSE
-	var/limb_zone = pick(missing_limbs)
-	var/list/organ_data = species.has_limbs[limb_zone]
-	var/limb_path = organ_data["path"]
-	new limb_path(target)
+	var/chosen_zone = pick(missing_limbs)
+	var/list/chosen_data = species.has_limbs[chosen_zone]
+	var/obj/item/organ/external/regrow_path = chosen_data["path"]
+	var/obj/item/organ/external/new_limb = new regrow_path(target, ORGAN_MANIPULATION_DEFAULT)
+	if(!new_limb)
+		return FALSE
+	target.update_body()
+	target.updatehealth()
+	target.UpdateDamageIcon()
 	target.recalculate_limbs_status()
 	return TRUE
 
+/// Mends fractures and stops all bleeding on each of the target's bodyparts.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/proc/mend_body(mob/living/carbon/human/target)
 	for(var/obj/item/organ/external/bodypart as anything in target.bodyparts)
 		bodypart.mend_fracture()
@@ -305,6 +444,7 @@
 	icon_state = "P22"
 	buff_alert = /atom/movable/screen/alert/tarkov/p22
 	buff_duration = 300 SECONDS
+	/// Multiplier applied to incoming brute damage while the buff is active.
 	var/damage_mod = 1.25
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22/get_ru_names()
@@ -317,11 +457,13 @@
 		PREPOSITIONAL = "препарате 22",
 	)
 
+/// Applies the brute damage multiplier, fracture prevention and bleeding immunity.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22/on_start_buff(mob/living/carbon/target)
 	add_damage_mod(target, BRUTE, damage_mod)
 	add_trait(target, TRAIT_PREVENT_FRACTURE)
 	add_trait(target, TRAIT_BLEEDING_IMMUNE)
 
+/// Removes the brute damage multiplier, fracture prevention and bleeding immunity.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22/on_finish_buff(mob/living/carbon/target)
 	remove_damage_mod(target, BRUTE)
 	remove_trait(target, TRAIT_PREVENT_FRACTURE)
@@ -349,21 +491,29 @@
 		PREPOSITIONAL = "антидоте XTG-12",
 	)
 
+/// Applies the antidote status effect to the target.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	. = ..()
 	if(!QDELETED(target))
 		target.apply_status_effect(/datum/status_effect/antidote_xtg_12)
 
+/// Status effect that removes reagents and heals toxins while converting them into brute damage.
 /datum/status_effect/antidote_xtg_12
 	id = "antidote_xtg_12"
 	duration = 60 SECONDS
 	alert_type = /atom/movable/screen/alert/status_effect/tarkov/xtg_12
+	/// Reagent volume above which the owner vomits and loses a larger dose.
 	var/normal_tox_reduce_reagents = 50
+	/// Reagent volume removed per tick at normal reagent levels.
 	var/normal_tox_reduce = 10
+	/// Reagent volume removed per tick when the owner has too many reagents.
 	var/force_tox_reduce = 100
+	/// Toxin damage healed per tick.
 	var/tox_heal_amount = 5
+	/// Brute damage applied per tick in exchange for the healed toxins.
 	var/brute_damage_amount = 3
 
+/// Removes reagents and converts toxin damage into brute damage every tick.
 /datum/status_effect/antidote_xtg_12/tick(seconds_between_ticks)
 	if(owner.reagents.total_volume > 0)
 		if(owner.reagents.total_volume > normal_tox_reduce_reagents)
@@ -408,19 +558,23 @@
 		PREPOSITIONAL = "стимуляторе SJ-1",
 	)
 
+/// Reduces stamina damage, raises strength and ignores damage slowdown.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1/on_start_buff(mob/living/carbon/target)
 	add_damage_mod(target, STAMINA, 0.9)
 	add_strength_buff(target, 1)
 	add_trait(target, TRAIT_IGNOREDAMAGESLOWDOWN)
 
+/// Removes the stamina damage reduction, strength bonus and damage slowdown immunity.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1/on_finish_buff(mob/living/carbon/target)
 	remove_damage_mod(target, STAMINA)
 	remove_strength_buff(target)
 	remove_trait(target, TRAIT_IGNOREDAMAGESLOWDOWN)
 
+/// Slows the target during the weakness debuff.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1/on_start_debuff(mob/living/carbon/target)
 	add_movespeed_slowdown(target, 0.3)
 
+/// Removes the weakness slowdown.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1/on_finish_debuff(mob/living/carbon/target)
 	remove_movespeed_slowdown(target)
 
@@ -450,10 +604,12 @@
 		PREPOSITIONAL = "боевом стимуляторе SJ-12 \"Кролик\"",
 	)
 
+/// Grants the speed trait and a negative movespeed modifier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12/on_start_buff(mob/living/carbon/target)
 	add_trait(target, TRAIT_BADASS)
 	add_movespeed_slowdown(target, -0.2)
 
+/// Removes the speed trait and movespeed modifier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj12/on_finish_buff(mob/living/carbon/target)
 	remove_trait(target, TRAIT_BADASS)
 	remove_movespeed_slowdown(target)
@@ -475,6 +631,7 @@
 	debuff_duration = 60 SECONDS
 	debuff_tick_interval = 2 SECONDS
 	debuff_alert = /atom/movable/screen/alert/tarkov/sj6_debuff
+	/// Whether the owner already had an active jump gene block before the injection.
 	var/had_jump_gene = FALSE
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/get_ru_names()
@@ -487,6 +644,7 @@
 		PREPOSITIONAL = "боевом стимуляторе SJ-6",
 	)
 
+/// Raises strength and enables the jump gene block when the owner does not have it yet.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/on_start_buff(mob/living/carbon/target)
 	add_strength_buff(target, 1)
 	if(ishuman(target))
@@ -497,9 +655,11 @@
 		if(!had_jump_gene)
 			human_target.force_gene_block(GLOB.jumpblock, TRUE)
 
+/// Slowly heals brute and burn damage every tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/on_buff_tick(mob/living/carbon/target)
 	target.heal_overall_damage(0.5, 0.5)
 
+/// Removes the strength bonus and disables the jump gene block if this injector enabled it.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/on_finish_buff(mob/living/carbon/target)
 	remove_strength_buff(target)
 	if(ishuman(target) && !had_jump_gene)
@@ -507,12 +667,15 @@
 		if(human_target.dna)
 			human_target.force_gene_block(GLOB.jumpblock, FALSE)
 
+/// Slows the target during the exhaustion debuff.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/on_start_debuff(mob/living/carbon/target)
 	add_movespeed_slowdown(target, 0.2)
 
+/// Shakes the target's camera every debuff tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/on_debuff_tick(mob/living/carbon/target)
 	shake_camera(target, 2 SECONDS, 1)
 
+/// Removes the exhaustion slowdown.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6/on_finish_debuff(mob/living/carbon/target)
 	remove_movespeed_slowdown(target)
 
@@ -527,12 +690,13 @@
 // MARK: Stimulator SJ-9
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9
 	name = "experimental stimulator SJ-9"
-	desc = "Экспериментальный стимулятор для скрытных операций. Понижает температуру тела и затрудняет обнаружение тепловизорами."
+	desc = "Экспериментальный стимулятор для скрытных операций. Полностью скрывает от термального зрения (очки, импланты, гены и прочие тепловизоры) и понижает температуру тела."
 	icon_state = "SJ9"
 	empty_icon_state = "S9_empty"
 	buff_alert = /atom/movable/screen/alert/tarkov/sj9
 	buff_duration = 300 SECONDS
 	buff_tick_interval = 1 SECONDS
+	/// Counter of buff ticks used to throttle body temperature reduction.
 	var/tick_counter = 0
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/get_ru_names()
@@ -545,12 +709,15 @@
 		PREPOSITIONAL = "экспериментальном стимуляторе SJ-9",
 	)
 
+/// Hides the target from thermal vision.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/on_start_buff(mob/living/carbon/target)
 	add_trait(target, TRAIT_HIDE_FROM_THERMALS)
 
+/// Removes thermal vision hiding.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/on_finish_buff(mob/living/carbon/target)
 	remove_trait(target, TRAIT_HIDE_FROM_THERMALS)
 
+/// Occasionally lowers the target's body temperature.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9/on_buff_tick(mob/living/carbon/target)
 	tick_counter++
 	if(tick_counter % 5 || !prob(5))
@@ -559,7 +726,7 @@
 
 /atom/movable/screen/alert/tarkov/sj9
 	name = "Экспериментальный стимулятор SJ-9"
-	desc = "Температура тела понижена, вас сложнее заметить тепловизорами."
+	desc = "Температура тела понижена, вы полностью невидимы для термального зрения."
 	icon_state = "SJ9"
 
 // MARK: Zagustin
@@ -581,17 +748,21 @@
 		PREPOSITIONAL = "гемостатическом средстве \"Загустин\"",
 	)
 
+/// Blocks the buff while traneksam acid is present or the effect is already active.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/can_start_buff(mob/living/carbon/target)
 	return !(target.reagents.has_reagent(/datum/reagent/medicine/traneksam_acid) || has_active_effect(target))
 
+/// Reduces bleeding rate and increases bleeding regeneration.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_start_buff(mob/living/carbon/target)
 	add_bleeding_mod(target, 0.1)
 	add_bleeding_regen(target, 5)
 
+/// Ends the buff early if the target has heparin.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_buff_tick(mob/living/carbon/target)
 	if(target.reagents.has_reagent(/datum/reagent/heparin))
 		finish_buff_timer(target)
 
+/// Removes the bleeding rate and regeneration modifiers.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin/on_finish_buff(mob/living/carbon/target)
 	remove_bleeding_mod(target)
 	remove_bleeding_regen(target)
@@ -609,7 +780,9 @@
 	buff_alert = /atom/movable/screen/alert/tarkov/obdolbos
 	buff_duration = 600 SECONDS
 	buff_tick_interval = 1 SECONDS
+	/// Chosen negative effect id, or null when no side effect was rolled.
 	var/negative_effect
+	/// World time when the next flatulence emote is allowed.
 	var/flatulence_cooldown = 0
 	/// Timer id for the delayed negative effect.
 	var/negative_effect_timer_id
@@ -626,6 +799,7 @@
 		PREPOSITIONAL = "экспериментальном коктейле \"Обдолбос\"",
 	)
 
+/// Raises strength and speed, and schedules a random negative side effect with 50% chance.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/on_start_buff(mob/living/carbon/target)
 	var/current_strength = target.get_strength_level_number()
 	add_strength_buff(target, current_strength < 3 ? 3 - current_strength : 1)
@@ -643,6 +817,7 @@
 	)
 	negative_effect_timer_id = addtimer(CALLBACK(src, PROC_REF(apply_negative_effect), target, negative_effect), rand(5, 30) SECONDS, TIMER_STOPPABLE)
 
+/// Cancels pending negative effect timers and restores stamina regeneration if needed.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/Destroy()
 	if(negative_effect_timer_id)
 		deltimer(negative_effect_timer_id)
@@ -654,6 +829,7 @@
 		restore_stam_regen_timer_id = null
 	return ..()
 
+/// Heals damage occasionally and applies flatulence or hallucination effects from active side effects.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/on_buff_tick(mob/living/carbon/target)
 	if(prob(20))
 		target.heal_overall_damage(2, 2)
@@ -667,10 +843,12 @@
 	if(prob(2))
 		shake_camera(target, 5 SECONDS, 1)
 
+/// Removes the strength bonus and speed modifier.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/on_finish_buff(mob/living/carbon/target)
 	remove_strength_buff(target)
 	remove_movespeed_slowdown(target)
 
+/// Applies the rolled negative side effect to the human target.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/proc/apply_negative_effect(mob/living/carbon/target, effect)
 	negative_effect_timer_id = null
 	if(QDELETED(target) || QDELETED(src) || !ishuman(target))
@@ -720,6 +898,7 @@
 		if(OBDOLBOS_HALLUCINATIONS)
 			target.hallucinate_living(pick("sounds", "message", "fake_alert", "battle"))
 
+/// Restores the stamina regeneration modifier after the exhaustion side effect ends.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos/proc/restore_stam_regen(mob/living/carbon/target)
 	restore_stam_regen_timer_id = null
 	if(!QDELETED(target))
@@ -746,6 +925,7 @@
 		PREPOSITIONAL = "экспериментальном стимуляторе ПНБ",
 	)
 
+/// Regrows a limb, mends the body, heals damage and applies the aftermath status effect.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/pnb/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	. = ..()
 	if(QDELETED(target) || !ishuman(target))
@@ -758,12 +938,15 @@
 	human_target.Weaken(15 SECONDS)
 	human_target.apply_status_effect(/datum/status_effect/pnb_aftermath)
 
+/// Status effect representing the painful aftermath of the PNB stimulator.
 /datum/status_effect/pnb_aftermath
 	id = "pnb_aftermath"
 	duration = 60 SECONDS
 	alert_type = /atom/movable/screen/alert/tarkov/pnb
+	/// Counter of elapsed ticks used to throttle screaming.
 	var/tick_counter = 0
 
+/// Makes the owner scream periodically and shakes the camera every tick.
 /datum/status_effect/pnb_aftermath/tick(seconds_between_ticks)
 	tick_counter++
 	if(tick_counter % 3 == 0 && tick_counter <= 15)
@@ -783,7 +966,9 @@
 	buff_alert = /atom/movable/screen/alert/tarkov/btg
 	buff_duration = 10 MINUTES
 	buff_tick_interval = 1 SECONDS
+	/// Percent chance per buff tick to damage the owner's eyes.
 	var/eye_damage_chance = 2
+	/// Eye damage dealt when the buff ends.
 	var/withdrawal_damage = 5
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/btg/get_ru_names()
@@ -796,16 +981,19 @@
 		PREPOSITIONAL = "экспериментальном препарате \"Ворон\"",
 	)
 
+/// Grants thermal vision and refreshes sight.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/btg/on_start_buff(mob/living/carbon/target)
 	add_trait(target, TRAIT_THERMAL_VISION)
 	target.update_sight()
 
+/// Chance to damage the target's eyes every buff tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/btg/on_buff_tick(mob/living/carbon/target)
 	if(!ishuman(target) || !prob(eye_damage_chance))
 		return
 	var/mob/living/carbon/human/human_target = target
 	damage_eyes(human_target, 1)
 
+/// Removes thermal vision and applies eye damage, blurriness and withdrawal.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/btg/on_finish_buff(mob/living/carbon/target)
 	remove_trait(target, TRAIT_THERMAL_VISION)
 	target.update_sight()
@@ -833,10 +1021,12 @@
 		PREPOSITIONAL = "повреждённом экспериментальном препарате \"Ворон\"",
 	)
 
+/// Status effect representing the temporary vision withdrawal after 3-(b-TG) ends.
 /datum/status_effect/tarkov_btg_withdrawal
 	id = "tarkov_btg_withdrawal"
 	duration = 1 MINUTES
 
+/// Shakes the owner's camera every tick.
 /datum/status_effect/tarkov_btg_withdrawal/tick(seconds_between_ticks)
 	shake_camera(owner, 2 SECONDS, 1)
 
@@ -857,6 +1047,7 @@
 	debuff_duration = 60 SECONDS
 	debuff_tick_interval = 1 SECONDS
 	debuff_alert = /atom/movable/screen/alert/tarkov/meldonin/debuff
+	/// Counter of elapsed debuff ticks used to limit oxygen damage.
 	var/debuff_tick_counter = 0
 
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin/get_ru_names()
@@ -869,20 +1060,25 @@
 		PREPOSITIONAL = "препарате Мельдонин",
 	)
 
+/// Grants resistance to low pressure decompression.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin/on_start_buff(mob/living/carbon/target)
 	add_trait(target, TRAIT_RESIST_LOW_PRESSURE)
 
+/// Removes low pressure resistance.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin/on_finish_buff(mob/living/carbon/target)
 	remove_trait(target, TRAIT_RESIST_LOW_PRESSURE)
 
+/// Slows the target during the oxygen deprivation debuff.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin/on_start_debuff(mob/living/carbon/target)
 	add_debuff_movespeed_slowdown(target, 0.15)
 
+/// Deals oxygen damage during the first half of the debuff.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin/on_debuff_tick(mob/living/carbon/target)
 	debuff_tick_counter++
 	if(debuff_tick_counter <= 30)
 		target.adjustOxyLoss(5)
 
+/// Removes the debuff slowdown.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin/on_finish_debuff(mob/living/carbon/target)
 	remove_debuff_movespeed_slowdown(target)
 
@@ -919,6 +1115,7 @@
 		PREPOSITIONAL = "препарате Тримадол",
 	)
 
+/// Removes pain, speeds up stamina regeneration and slightly increases movement speed.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_start_buff(mob/living/carbon/target)
 	add_trait(target, TRAIT_IGNOREDAMAGESLOWDOWN)
 	add_trait(target, TRAIT_NO_PAIN)
@@ -929,6 +1126,7 @@
 		var/mob/living/carbon/human/human_target = target
 		human_target.physiology.knockdown_mod *= 0.5
 
+/// Reverts the pain relief, stamina regeneration and knockdown modifiers.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_finish_buff(mob/living/carbon/target)
 	remove_trait(target, TRAIT_IGNOREDAMAGESLOWDOWN)
 	remove_trait(target, TRAIT_NO_PAIN)
@@ -939,6 +1137,7 @@
 		var/mob/living/carbon/human/human_target = target
 		human_target.physiology.knockdown_mod /= 0.5
 
+/// Cancels the stamina block timer and removes the stamina regeneration block trait.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/Destroy()
 	if(remove_stamina_block_timer_id)
 		deltimer(remove_stamina_block_timer_id)
@@ -947,17 +1146,21 @@
 		remove_trait(active_target, TRAIT_BLOCK_STAMINA_REGEN)
 	return ..()
 
+/// Blocks stamina regeneration, drains nutrition and schedules the block removal.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_start_debuff(mob/living/carbon/target)
 	add_trait(target, TRAIT_BLOCK_STAMINA_REGEN)
 	target.adjust_nutrition(-60)
 	remove_stamina_block_timer_id = addtimer(CALLBACK(src, PROC_REF(remove_stamina_block), target), 30 SECONDS, TIMER_STOPPABLE)
 
+/// Shakes the target's camera every debuff tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_debuff_tick(mob/living/carbon/target)
 	shake_camera(target, 2 SECONDS, 1)
 
+/// Removes the stamina regeneration block when the debuff ends.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/on_finish_debuff(mob/living/carbon/target)
 	remove_stamina_block(target)
 
+/// Removes the stamina regeneration block trait if the injector and target still exist.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol/proc/remove_stamina_block(mob/living/carbon/target)
 	remove_stamina_block_timer_id = null
 	if(!QDELETED(src) && !QDELETED(target))
@@ -987,6 +1190,7 @@
 		PREPOSITIONAL = "инъекторе \"Пропитал\"",
 	)
 
+/// Applies the regeneration status effect and deals genetic damage.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/propital/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	. = ..()
 	if(QDELETED(target))
@@ -994,12 +1198,15 @@
 	target.apply_status_effect(/datum/status_effect/propital_heal)
 	target.adjustCloneLoss(15)
 
+/// Status effect that heals damage, occasionally mends an injury and drains nutrition.
 /datum/status_effect/propital_heal
 	id = "propital_heal"
 	duration = 30 SECONDS
 	alert_type = /atom/movable/screen/alert/status_effect/tarkov/propital
+	/// Brute and burn damage healed per tick.
 	var/heal_amount = 10
 
+/// Heals damage, occasionally repairs an injury and drains nutrition every tick.
 /datum/status_effect/propital_heal/tick(seconds_between_ticks)
 	var/update = NONE
 	update |= owner.heal_overall_damage(heal_amount, heal_amount, updating_health = FALSE)
@@ -1009,6 +1216,7 @@
 		owner.updatehealth("heal")
 	owner.adjust_nutrition(-5)
 
+/// Mends one random fracture or stops one random bleeding on the human. Returns TRUE if an injury was treated.
 /datum/status_effect/propital_heal/proc/heal_random_injure(mob/living/carbon/human/human)
 	var/list/obj/item/organ/external/injures = list()
 	for(var/obj/item/organ/external/bodypart as anything in human.bodyparts)
@@ -1054,6 +1262,7 @@
 		PREPOSITIONAL = "стимуляторе eTG",
 	)
 
+/// Instantly removes stuns, slowdowns and half of the target's stamina damage.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/etg/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	. = ..()
 	if(QDELETED(target))
@@ -1071,7 +1280,7 @@
 // MARK: MULE
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule
 	name = "stimulator M.U.L.E."
-	desc = "Muscule Ultra Large Exciter. Позволяет организму долгое время переносить повышенные нагрузки и игнорировать замедление от переноски грузов. После окончания действия расходует силы."
+	desc = "Стимулятор M.U.L.E. Позволяет организму долгое время переносить повышенные нагрузки и игнорировать замедление от переноски грузов. После окончания действия расходует силы."
 	icon_state = "MULE"
 	buff_alert = /atom/movable/screen/alert/tarkov/mule
 	buff_duration = 300 SECONDS
@@ -1086,11 +1295,13 @@
 		PREPOSITIONAL = "стимуляторе MULE",
 	)
 
+/// Raises the target's strength level up to five.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule/on_start_buff(mob/living/carbon/target)
 	var/current_strength = target.get_strength_level_number()
 	if(current_strength < 5)
 		add_strength_buff(target, 5 - current_strength)
 
+/// Removes the strength bonus and drains nutrition and stamina.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/mule/on_finish_buff(mob/living/carbon/target)
 	remove_strength_buff(target)
 	target.adjust_nutrition(-30)
@@ -1121,17 +1332,20 @@
 		PREPOSITIONAL = "стимуляторе Перфоторан",
 	)
 
+/// Blocks the buff while already active or when the target's liver is dead.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/can_start_buff(mob/living/carbon/target)
 	if(has_active_effect(target))
 		return FALSE
 	var/obj/item/organ/internal/liver/liver = target.get_int_organ(/obj/item/organ/internal/liver)
 	return liver && !liver.is_dead()
 
+/// Deals toxin damage when the injector is used while the effect is already active, then applies the injection.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	if(!QDELETED(target) && has_active_effect(target))
 		target.adjustToxLoss(35)
 	return ..()
 
+/// Ends the buff if the liver dies; otherwise removes reagents, radiation and heals toxins and oxygen damage.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa/on_buff_tick(mob/living/carbon/target)
 	var/obj/item/organ/internal/liver/liver = target.get_int_organ(/obj/item/organ/internal/liver)
 	if(!liver || liver.is_dead())
@@ -1165,6 +1379,7 @@
 		PREPOSITIONAL = "инъекторе норадреналина",
 	)
 
+/// Instantly removes stuns, restores stamina and applies the adrenaline status effect.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/l1/on_success_inject(mob/living/carbon/target, mob/living/user, def_zone)
 	. = ..()
 	if(QDELETED(target))
@@ -1197,6 +1412,7 @@
 		PREPOSITIONAL = "инъекторе адреналина",
 	)
 
+/// Speeds up the target, improves stamina regeneration and ignores pain and fractures at the cost of brute damage.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/adrenaline/on_start_buff(mob/living/carbon/target)
 	add_movespeed_slowdown(target, -0.3)
 	target.stam_regen_start_modifier *= 0.5
@@ -1204,6 +1420,7 @@
 	add_fracture_effect_ignore(target)
 	add_damage_mod(target, BRUTE, 1.2)
 
+/// Reverts the speed, stamina regeneration, pain and fracture modifiers.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/adrenaline/on_finish_buff(mob/living/carbon/target)
 	remove_movespeed_slowdown(target)
 	target.stam_regen_start_modifier *= 2
@@ -1236,18 +1453,21 @@
 		PREPOSITIONAL = "инъекторе с морфием",
 	)
 
+/// Removes pain and ignores fracture slowdowns.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine/on_start_buff(mob/living/carbon/target)
 	add_trait(target, TRAIT_IGNOREDAMAGESLOWDOWN)
 	add_trait(target, TRAIT_NO_PAIN)
 	add_trait(target, TRAIT_NO_PAIN_HUD)
 	add_fracture_effect_ignore(target)
 
+/// May put the target to sleep or make them yawn.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine/on_buff_tick(mob/living/carbon/target)
 	if(prob(1))
 		target.Sleeping(10 SECONDS)
 	if(prob(5))
 		target.emote("yawn")
 
+/// Removes the pain relief and fracture ignore.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine/on_finish_buff(mob/living/carbon/target)
 	remove_trait(target, TRAIT_IGNOREDAMAGESLOWDOWN)
 	remove_trait(target, TRAIT_NO_PAIN)
@@ -1268,6 +1488,7 @@
 	buff_alert = /atom/movable/screen/alert/tarkov/ahf1m
 	buff_duration = 300 SECONDS
 	buff_tick_interval = 3 SECONDS
+	/// Timer id for removing bleeding immunity.
 	var/bleeding_immunity_timer_id
 	/// Timer id for healing one internal bleeding after the buff starts.
 	var/heal_internal_bleeding_timer_id
@@ -1282,6 +1503,7 @@
 		PREPOSITIONAL = "кровоостанавливающем препарате AHF1-M",
 	)
 
+/// Cancels pending bleeding timers.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/Destroy()
 	if(bleeding_immunity_timer_id)
 		deltimer(bleeding_immunity_timer_id)
@@ -1291,6 +1513,7 @@
 		heal_internal_bleeding_timer_id = null
 	return ..()
 
+/// Suppresses existing bleeding, improves bleeding regeneration and schedules immunity removal and internal bleeding healing.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/on_start_buff(mob/living/carbon/target)
 	if(!ishuman(target))
 		return
@@ -1303,18 +1526,22 @@
 	bleeding_immunity_timer_id = addtimer(CALLBACK(src, PROC_REF(remove_bleeding_immunity), human_target), 180 SECONDS, TIMER_STOPPABLE)
 	heal_internal_bleeding_timer_id = addtimer(CALLBACK(src, PROC_REF(heal_internal_bleeding), human_target), 180 SECONDS, TIMER_STOPPABLE)
 
+/// Drains one unit of nutrition per buff tick.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/on_buff_tick(mob/living/carbon/target)
 	target.adjust_nutrition(-1)
 
+/// Removes bleeding regeneration and bleeding immunity.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/on_finish_buff(mob/living/carbon/target)
 	remove_bleeding_regen(target)
 	remove_trait(target, TRAIT_BLEEDING_IMMUNE)
 
+/// Removes bleeding immunity from the target if both the injector and target still exist.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/proc/remove_bleeding_immunity(mob/living/carbon/target)
 	bleeding_immunity_timer_id = null
 	if(!QDELETED(src) && !QDELETED(target))
 		remove_trait(target, TRAIT_BLEEDING_IMMUNE)
 
+/// Stops one internal bleeding on the target's bodyparts if present.
 /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m/proc/heal_internal_bleeding(mob/living/carbon/human/target)
 	heal_internal_bleeding_timer_id = null
 	if(QDELETED(src) || QDELETED(target))

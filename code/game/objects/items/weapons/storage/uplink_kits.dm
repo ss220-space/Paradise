@@ -924,6 +924,8 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 /obj/item/storage/box/syndie_kit/tarkov_injectors
 	name = "Tarkov injectors kit"
 	desc = "Коробка с набором инъекторов и стимуляторов Terra Group Labs."
+	storage_slots = 15
+	max_combined_w_class = 30
 
 /obj/item/storage/box/syndie_kit/tarkov_injectors/get_ru_names()
 	return alist(
@@ -936,36 +938,35 @@ To apply, hold the injector a short distance away from the outer thigh before ap
 	)
 
 /obj/item/storage/box/syndie_kit/tarkov_injectors/populate_contents()
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/propital(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/l1(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/adrenaline(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine(src)
-	if(prob(50))
-		new /obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m(src)
+	var/static/list/injector_types = list(
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/p22,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/xtg_12,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj6,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/sj9,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/zagustin,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/obdolbos,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/meldonin,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/trimadol,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/propital,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/perfa,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/l1,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/adrenaline,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/morphine,
+		/obj/item/reagent_containers/hypospray/autoinjector/tarkov/buff/ahf1m,
+	)
+	var/list/remaining_types = list()
+	var/spawned_count = 0
+	for(var/injector_type in injector_types)
+		if(prob(50))
+			new injector_type(src)
+			spawned_count++
+		else
+			remaining_types += injector_type
+	while(spawned_count < 8 && length(remaining_types))
+		var/spawned_type = pick_n_take(remaining_types)
+		new spawned_type(src)
+		spawned_count++
 
 /obj/item/storage/box/syndie_kit/kedr_kit
 	name = "smg K-45 kit"
