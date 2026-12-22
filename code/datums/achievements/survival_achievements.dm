@@ -1,7 +1,9 @@
 /datum/award/score/survival_series
 	name = "Серия выживаний"
-	desc = "Самая длинная серия смен подряд, которую пережил ваш персонаж."
+	desc = "Текущая серия смен подряд, которую пережил ваш персонаж."
 	database_id = SURVIVAL_SERIES_SCORE
+	category = ACHIEVEMENT_CATEGORY_SURVIVAL
+	track_high_scores = FALSE
 
 /// The record is saved as an absolute value instead of the increment used by other scores
 /datum/award/score/survival_series/get_changed_rows(datum/achievement_data/holder)

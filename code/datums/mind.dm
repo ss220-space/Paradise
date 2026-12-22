@@ -122,10 +122,6 @@
 	///a list of objectives that a player with this job could complete for space credit rewards
 	var/list/job_objectives = list()
 
-	/// Character slot (preferences save slot) this mind plays, the survival series belongs to it
-	var/survival_series_slot
-	/// Persistent client the survival series is stored in
-	var/datum/persistent_client/survival_series_client
 	/// Flag for skills initialization
 	var/datum/weakref/skills_initialized
 	/// List of skill levels (associative map of type to level (number))

@@ -60,16 +60,28 @@
 		var/datum/award/award = SSachievements.awards[award_type]
 		if(!award || !award.name) //Skip abstract achievements types
 			continue
+		if(!isnull(data[award_type]))
+			continue
 		award.on_achievement_data_init(src, key_value[award.database_id])
+
+///Loads the data for the given achievement type if it wasn't loaded yet, returning whether it is loaded now.
+/datum/achievement_data/proc/ensure_award_loaded(award_type)
+	if(!isnull(data[award_type]))
+		return TRUE
+	var/datum/award/award = SSachievements.awards[award_type]
+	if(!award || !award.name)
+		return FALSE
+	award.load(src)
+	return !isnull(data[award_type])
 
 ///Updates local cache with db data for the given achievement type if it wasn't loaded yet.
 /datum/achievement_data/proc/get_data(achievement_type)
 	var/datum/award/award = SSachievements.awards[achievement_type]
 
-	if(!award.name)
+	if(!award || !award.name)
 		return FALSE
 
-	if(data[achievement_type])
+	if(!isnull(data[achievement_type]))
 		return
 
 	award.load(src)
